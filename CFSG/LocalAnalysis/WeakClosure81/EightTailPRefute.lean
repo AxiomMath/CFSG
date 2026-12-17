@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.EightTailPThreeSym
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKDefs
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -17,7 +22,7 @@ open scoped commutatorElement
 
 private theorem w85g_mem_commE {E Y : Type} [CommGroup E] [Group Y] (α : Y →* MulAut E)
     (d : Y) (z : E) : z ∈ commE α d ↔ ∃ w : E, w * (α d w)⁻¹ = z := by
-  simp [commE, MonoidHom.mem_range, div_eq_mul_inv]
+  simp [commE, div_eq_mul_inv]
 
 private theorem w85g_map_commE_le {E Y : Type} [CommGroup E] [Group Y] (α : Y →* MulAut E)
     (u d : Y) : (commE α d).map (α u).toMonoidHom ≤ commE α (u * d * u⁻¹) := by
@@ -132,35 +137,6 @@ private theorem w85g_odd_card_fusionOddCore {Y : Type} [Group Y] [Finite Y] :
   rw [h]
   exact Nat.coprime_two_left.1 CFSG.pPrimeCore_coprime_card
 
-private theorem w85g_zpow_eq_one_or_of_sq {Y : Type} [Group Y] {t : Y} (ht : t * t = 1)
-    (n : ℤ) : t ^ n = 1 ∨ t ^ n = t := by
-  have h2 : t ^ (2 : ℕ) = 1 := by rw [pow_two]; exact ht
-  have hdvd : orderOf t ∣ 2 := orderOf_dvd_iff_pow_eq_one.mpr h2
-  have hcases : orderOf t = 1 ∨ orderOf t = 2 :=
-    (Nat.dvd_prime (by norm_num : Nat.Prime 2)).mp hdvd
-  rcases hcases with h1 | h2'
-  · left
-    have ht1 : t = 1 := by
-      have := pow_orderOf_eq_one t
-      rwa [h1, pow_one] at this
-    rw [ht1, one_zpow]
-  · rw [← zpow_mod_orderOf t n, show (orderOf t : ℤ) = (2 : ℤ) by exact_mod_cast h2']
-    rcases Int.emod_two_eq_zero_or_one n with h0 | h1'
-    · left; rw [h0, zpow_zero]
-    · right; rw [h1', zpow_one]
-
-private theorem w85g_exists_third {m : ℕ} (hm : 3 ≤ m) {a b : Fin m} (hab : a ≠ b) :
-    ∃ j : Fin m, j ≠ a ∧ j ≠ b := by
-  have hb : b ∈ (Finset.univ : Finset (Fin m)).erase a :=
-    Finset.mem_erase.mpr ⟨hab.symm, Finset.mem_univ b⟩
-  have hcard : ((Finset.univ.erase a).erase b).card = m - 2 := by
-    rw [Finset.card_erase_of_mem hb, Finset.card_erase_of_mem (Finset.mem_univ a),
-      Finset.card_univ, Fintype.card_fin]
-    omega
-  have hpos : 0 < ((Finset.univ.erase a).erase b).card := by omega
-  obtain ⟨j, hj⟩ := Finset.card_pos.mp hpos
-  exact ⟨j, (Finset.mem_erase.mp (Finset.mem_erase.mp hj).2).1, (Finset.mem_erase.mp hj).1⟩
-
 private theorem w85g_center_perm_eq_bot {m : ℕ} (hm : 3 ≤ m) :
     Subgroup.center (Perm (Fin m)) = ⊥ := by
   rw [eq_bot_iff]
@@ -225,7 +201,7 @@ theorem commE_sup_eq_top {Y E : Type} [Group Y] [Finite Y] [CommGroup E] [Finite
       commE α ⁅g₁, g₂⁆ ≤ F := by
     intro g₁ hg₁ g₂ hg₂
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg₂
-    rcases w85g_zpow_eq_one_or_of_sq h.mul_self n with hn | hn
+    rcases zpow_eq_one_or_eq h.mul_self n with hn | hn
     · rw [hn]
       have h1 : ⁅g₁, (1 : Y)⁆ = 1 := by simp [commutatorElement_def]
       rw [h1, w85g_commE_one]; exact bot_le
@@ -375,7 +351,7 @@ theorem exists_disjoint_centralizes {Y E : Type} [Group Y] [Finite Y] [CommGroup
     have horder_x : orderOf ((y * t * y⁻¹) * (o * t * o⁻¹)) = 2 :=
       orderOf_eq_prime hx2 hne_x
     have hcomm : Commute (y * t * y⁻¹) (o * t * o⁻¹) := by
-      rw [CFSG.Timmesfeld.commute_iff_mul_sq_eq_one hσ2 hd2]
+      rw [commute_iff_sq_eq_one hσ2 hd2]
       exact hx2
     have hfix : (y * t * y⁻¹) * (o * t * o⁻¹) * (y * t * y⁻¹)⁻¹ = (o * t * o⁻¹) := by
       rw [inv_eq_of_mul_eq_one_right hσ2, hcomm.eq, mul_assoc, hσ2, mul_one]
@@ -495,26 +471,6 @@ private theorem w85g_exists_conjAction (s : TailSetup V H T φ) :
     rw [Subgroup.normalizerMonoidHom_apply_apply_coe]
     rfl
 
-private theorem w85g_gap5_commutator_mem {V H T : Subgroup G} (h83 : Hyp83 V H T) {h : G}
-    (hh : h ∈ H) {c : G} (hc : c ∈ conjSubgroup V h) {e : G} (he : e ∈ eSub V H T) :
-    e * c * e⁻¹ * c⁻¹ ∈ eSub V H T ∧ e * c * e⁻¹ * c⁻¹ ∈ conjSubgroup V h := by
-  have heC : e ∈ Subgroup.centralizer (eSub V H T : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro a ha
-    exact congrArg Subtype.val (h83.isMulCommutative_eSub.is_comm.comm ⟨a, ha⟩ ⟨e, he⟩)
-  have hN : e ∈ Subgroup.normalizer (conjSubgroup V h : Set G) :=
-    h83.mem_normalizer_conjSubgroup_of_mem_centralizer hh heC
-  have h1 : e * c * e⁻¹ ∈ conjSubgroup V h := (Subgroup.mem_normalizer_iff.1 hN c).1 hc
-  have hcH : c ∈ H := by
-    have h2 : h * c * h⁻¹ ∈ V := mem_conjSubgroup_iff.1 hc
-    have h3 : h⁻¹ * (h * c * h⁻¹) * h ∈ H :=
-      H.mul_mem (H.mul_mem (H.inv_mem hh) (h83.le_H h2)) hh
-    rwa [show h⁻¹ * (h * c * h⁻¹) * h = c by group] at h3
-  have hE := (Subgroup.normal_subgroupOf_iff h83.eSub_le_H).mp h83.eSub_subgroupOf_normal
-  have h4 : c * e⁻¹ * c⁻¹ ∈ eSub V H T := hE e⁻¹ c ((eSub V H T).inv_mem he) hcH
-  refine ⟨?_, (conjSubgroup V h).mul_mem h1 ((conjSubgroup V h).inv_mem hc)⟩
-  simpa [mul_assoc] using (eSub V H T).mul_mem he h4
-
 omit [Finite X] in
 private theorem w85g_commE_ti (s : TailSetup V H T φ) {t : X}
     (ht : barSub (kGenIn V H) φ V = Subgroup.zpowers t)
@@ -563,12 +519,12 @@ private theorem w85g_commE_ti (s : TailSetup V H T φ) {t : X}
     rw [← hw', ← hk', ← hvφ, map_mul, map_mul, map_inv]
   have hbar_d : barSub (kGenIn V H) φ X = Subgroup.zpowers d := by
     show barSub (kGenIn V H) φ (conjSubgroup V (k₁ : G)) = Subgroup.zpowers d
-    rw [barSub_conjSubgroup, hk1, ht, conjSubgroup, inv_inv, MonoidHom.map_zpowers]
+    rw [DichCfg.w16q_barSub_conjSubgroup, hk1, ht, conjSubgroup, inv_inv, MonoidHom.map_zpowers]
     change Subgroup.zpowers ((MulAut.conj w) t) = Subgroup.zpowers d
     rw [MulAut.conj_apply, ← hw]
   have hbar_d' : barSub (kGenIn V H) φ Y = Subgroup.zpowers d' := by
     show barSub (kGenIn V H) φ (conjSubgroup V (k₁' : G)) = Subgroup.zpowers d'
-    rw [barSub_conjSubgroup, hk1', ht, conjSubgroup, inv_inv, MonoidHom.map_zpowers]
+    rw [DichCfg.w16q_barSub_conjSubgroup, hk1', ht, conjSubgroup, inv_inv, MonoidHom.map_zpowers]
     change Subgroup.zpowers ((MulAut.conj w') t) = Subgroup.zpowers d'
     rw [MulAut.conj_apply, ← hw']
   have hXmem : ((k * v * k⁻¹ : ↥(kGenIn V H)) : G) ∈ X := by
@@ -638,7 +594,7 @@ private theorem w85g_commE_ti (s : TailSetup V H T φ) {t : X}
     have hd'2 : d' * d' = 1 := by
       rw [← hw', show (w' * t * (w')⁻¹) * (w' * t * (w')⁻¹) = w' * (t * t) * (w')⁻¹ by group, ht2]
       group
-    rcases w85g_zpow_eq_one_or_of_sq hd'2 n with h | h
+    rcases zpow_eq_one_or_eq hd'2 n with h | h
     · exact absurd (hn.symm.trans h) hd1
     · exact hn.symm.trans h
   rw [eq_bot_iff]
@@ -666,65 +622,6 @@ theorem exists_moduleData (s : TailSetup V H T φ) {t : X}
           commE α d ⊓ commE α d' = ⊥ := by
   obtain ⟨E, cE, fE, α, ι, hM⟩ := w85g_exists_conjAction s
   exact ⟨E, cE, fE, α, ι, hM, w85g_commE_ti s ht hM⟩
-
-private theorem w85g_commutator_commutator_eq_of_coprime {A : Type} [Group A]
-    {P X : Subgroup A} (hXP : X ≤ Subgroup.normalizer (P : Set A))
-    (hcop : Nat.Coprime (Nat.card X) (Nat.card P)) :
-    ⁅⁅P, X⁆, X⁆ = ⁅P, X⁆ := by
-  classical
-  have : Subgroup.Normalizes X P := ⟨hXP⟩
-  have h2 : CFSG.commutatorAction₂ (A := ↥X) (G := ↥P) =
-      CFSG.commutatorAction (A := ↥X) (G := ↥P) :=
-    CFSG.commutatorAction₂_eq_commutatorAction_of_coprime (G := ↥P) (A := ↥X) hcop
-  have hmap : (CFSG.commutatorAction (A := ↥X) (G := ↥P)).map P.subtype = ⁅P, X⁆ :=
-    CFSG.commutatorAction_subgroup_conj_map_eq_commutator P X hXP
-  have hmap2 : (CFSG.commutatorAction₂ (A := ↥X) (G := ↥P)).map P.subtype ≤ ⁅⁅P, X⁆, X⁆ := by
-    let C : Subgroup ↥P := CFSG.commutatorAction (A := ↥X) (G := ↥P)
-    let S : Set ↥P := {x : ↥P | ∃ a : ↥X, ∃ h : ↥P, h ∈ C ∧ x = h⁻¹ * (a • h)}
-    calc (CFSG.commutatorAction₂ (A := ↥X) (G := ↥P)).map P.subtype =
-          (Subgroup.closure S).map P.subtype := rfl
-      _ = Subgroup.closure (P.subtype '' S) := by
-        simpa using (MonoidHom.map_closure (f := P.subtype) S)
-      _ ≤ ⁅⁅P, X⁆, X⁆ := by
-        refine (Subgroup.closure_le (K := ⁅⁅P, X⁆, X⁆)).2 ?_
-        rintro _ ⟨y, hy, rfl⟩
-        rcases hy with ⟨a, h, hhC, rfl⟩
-        have hhcomm : (h : A) ∈ ⁅P, X⁆ := by
-          rw [← hmap]
-          exact Subgroup.mem_map_of_mem P.subtype hhC
-        have hcomm : ⁅(h : A)⁻¹, (a : A)⁆ ∈ ⁅⁅P, X⁆, X⁆ :=
-          Subgroup.commutator_mem_commutator ((⁅P, X⁆ : Subgroup A).inv_mem hhcomm) a.2
-        simpa [commutatorElement_def, Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe,
-          hXP, mul_assoc] using hcomm
-  refine le_antisymm ?_ fun x hx => ?_
-  · exact (Subgroup.le_normalizer_iff_commutator_le_left).mp
-      (Subgroup.normalizer_commutator_ge_right P X)
-  · rw [← hmap, ← h2] at hx
-    exact hmap2 hx
-
-private theorem w85g_exists_ne_one_fixed {W : Type} [CommGroup W] [Finite W]
-    (hW : Even (Nat.card W)) (T : Subgroup (MulAut W)) (hT : IsPGroup 2 T) :
-    ∃ v : W, v ≠ 1 ∧ ∀ x ∈ T, x v = v := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h := hT.card_modEq_card_fixedPoints W
-  have hF1 : (1 : W) ∈ MulAction.fixedPoints ↥T W := fun t => by
-    show (t : MulAut W) 1 = 1
-    exact map_one _
-  have : Nonempty (MulAction.fixedPoints ↥T W) := ⟨⟨1, hF1⟩⟩
-  have h' : Nat.card W % 2 = Nat.card (MulAction.fixedPoints ↥T W) % 2 := h
-  have hFeven : Nat.card (MulAction.fixedPoints ↥T W) % 2 = 0 := by
-    rw [← h']
-    exact Nat.even_iff.mp hW
-  have hgt : 1 < Nat.card (MulAction.fixedPoints ↥T W) := by
-    by_contra hle
-    have hpos : 0 < Nat.card (MulAction.fixedPoints ↥T W) := Nat.card_pos
-    have : Nat.card (MulAction.fixedPoints ↥T W) = 1 := by omega
-    omega
-  have : Nontrivial (MulAction.fixedPoints ↥T W) := Finite.one_lt_card_iff_nontrivial.mp hgt
-  obtain ⟨c, hc⟩ := exists_ne (⟨1, hF1⟩ : MulAction.fixedPoints ↥T W)
-  refine ⟨c, fun h1 => hc (Subtype.ext h1), fun x hx => ?_⟩
-  have := c.2 ⟨x, hx⟩
-  exact this
 
 private theorem w85g_R_ne_bot {Y : Type} [Group Y] [Finite Y] {m : ℕ}
     {e : Y ⧸ fusionOddCore Y ≃* Perm (Fin m)} {t : Y} {P : Sylow 2 Y} (hS : SymSetting e t P)
@@ -775,7 +672,7 @@ private theorem w85g_R_not_centralizes_t {Y : Type} [Group Y] [Finite Y] {m : �
     exact le_top
   have heq : (⁅⁅fusionOddCore Y, Subgroup.zpowers t⁆, Subgroup.zpowers t⁆ : Subgroup Y) =
       ⁅fusionOddCore Y, Subgroup.zpowers t⁆ :=
-    w85g_commutator_commutator_eq_of_coprime hnorm hcop
+    GH74.GLS.Stage2.Signalizer.Odd87.CoreA.commutator_commutator_eq_of_coprime hnorm hcop
   have hsub : (⁅⁅fusionOddCore Y, Subgroup.zpowers t⁆, Subgroup.zpowers t⁆ : Subgroup Y) ≤ ⊥ := by
     rw [Subgroup.commutator_le]
     intro r hr s hs
@@ -877,7 +774,7 @@ private theorem w85g_conjAut_R (s : TailSetup V H T φ) (_hV : Hyp7 V)
         rw [h, map_one]
       exact ht1 (hcji h')
     obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hmem
-    rcases w85g_zpow_eq_one_or_of_sq hS.mul_self n with h | h
+    rcases zpow_eq_one_or_eq hS.mul_self n with h | h
     · exact absurd (hn.symm.trans h) hne
     · exact hn.symm.trans h
   refine ⟨σ, fun k => hσ k, ?_⟩
@@ -900,7 +797,7 @@ private theorem w85g_normalizer_zpowers_eq_centralizer (A : Type) [Group A] :
     rw [Subgroup.mem_normalizer_iff] at hx
     have h1 : x * u * x⁻¹ ∈ Subgroup.zpowers u := (hx u).mp (Subgroup.mem_zpowers u)
     obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp h1
-    rcases w85g_zpow_eq_one_or_of_sq hu n with h | h
+    rcases zpow_eq_one_or_eq hu n with h | h
     · have hx1 : x * u * x⁻¹ = 1 := hn.symm.trans h
       have hu1 : u = 1 := by
         have h2 : x * u = x * 1 := by
@@ -1179,7 +1076,7 @@ theorem noncentralO_not_normalizersInMTwo (hF : W3Lem85ThreeFirst' G) (hV : Hyp7
     ¬ NormalizersInMTwo V H (E3.wClos V 0 T) := by
   intro hii
   have h83 : Hyp83 V H T := Hyp83.of_hyp7 hV hH hH0 hT
-  have hVp : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian h83.elemAbelian
+  have hVp : IsPGroup 2 V := G92.isPGroup_two_of_elem h83.elemAbelian
   have hVne : V ≠ ⊥ := h83.ne_bot
   have hrk : 0 < rk ↥V := Nat.pos_of_ne_zero fun h0 =>
     hVne ((rk_eq_zero_iff_of_isPGroup hVp).mp h0)

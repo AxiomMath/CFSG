@@ -139,7 +139,7 @@ theorem isSolvable_centralizer_image_L
   have hNnorm : (T.subgroupOf (nH c)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hTH).mpr hTnorm
   have hTR : T.subgroupOf (nH c) ≤ CFSG.pPrimeCore 3 ↥(nH c) :=
-    CFSG.le_pPrimeCore_of_normal_coprime hNnorm hN3
+    LocalAnalysis.ComponentInitial.le_pPrimeCore hNnorm hN3
   have hmem : ∀ x : ↥L, (ψ.comp (Subgroup.inclusion hLH)) x ∈ Lh := by
     intro x
     rw [hLh]
@@ -346,7 +346,7 @@ theorem solvMod3'_cQuot_sup_inf_nH
     obtain ⟨m, hm⟩ := isPGroup_iff_card_dvd_pow.mp hQ2
     have hcop : Nat.Coprime 3 (Nat.card ↥((CFSG.Open.pCoreOf 2 Y₀).subgroupOf (nH c))) :=
       Nat.Coprime.coprime_dvd_right hm (Nat.Coprime.pow_right m (by norm_num))
-    exact CFSG.le_pPrimeCore_of_normal_coprime hQN' hcop
+    exact LocalAnalysis.ComponentInitial.le_pPrimeCore hQN' hcop
   have hDsub : (cQuot Y₀ ⊔ T) ⊓ nH c ≤ nH c := inf_le_right
   have hDC : ∀ d : ↥((cQuot Y₀ ⊔ T) ⊓ nH c), (d : G) ∈ cQuot Y₀ ⊔ T :=
     fun d => (Subgroup.mem_inf.mp d.2).1

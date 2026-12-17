@@ -63,7 +63,7 @@ theorem levUp_mem_lFamilyOf {G₁ S : Subgroup G} (hSG : IsSylowTwoOf S G₁) (h
   have hAQ : A ≤ Subgroup.normalizer ((pCoreOf 2 L : Subgroup G) : Set G) :=
     (levUp_le _).trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L)
   have hN : A ⊔ S ≤ Subgroup.normalizer ((pCoreOf 2 L ⊓ A : Subgroup G) : Set G) :=
-    sup_le (le_normalizer_inf hAQ Subgroup.le_normalizer) (le_normalizer_inf hSQ hSA)
+    sup_le (St84.Setup.s46sp4q_le_normalizer_inf hAQ Subgroup.le_normalizer) (St84.Setup.s46sp4q_le_normalizer_inf hSQ hSA)
   have h2 : IsPGroup 2 ↥(pCoreOf 2 L ⊓ A) :=
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L).to_le inf_le_left
   have h3 : pCoreOf 2 L ⊓ A ≤ pCoreOf 2 (A ⊔ S) :=

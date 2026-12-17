@@ -2,6 +2,8 @@ module
 
 import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.Quasithin.Vol2.Ch12Sec5Cfg
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -196,7 +198,7 @@ theorem le_V1_or_V7_le (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G 
     exact h4
   have hU : ∀ (i j : Fin 5) (h : i < j), Matrix.SpecialLinearGroup.transvection h.ne (1 : ZMod 2) ∈
       CFSG.LocalAnalysis.ComponentInitial.LinearFlag.unitriangular 5 (ZMod 2) := fun i j h =>
-    CFSG.LocalAnalysis.ComponentInitial.LinearFlag.transvection_mem_unitriangular h 1
+    QuasithinUnique.K1.transvection_mem_unitriangular h 1
   have hfix := fix2 x
     (by simpa [Matrix.SpecialLinearGroup.transvection_coe] using hcond _ (hU 0 1 (by decide)))
     (by simpa [Matrix.SpecialLinearGroup.transvection_coe] using hcond _ (hU 1 2 (by decide)))
@@ -324,10 +326,6 @@ theorem not_card_eq_sixteen (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp1
     rw [h16, card_V7 F] at this
     omega
 
-omit [Finite G] in
-theorem mem_pCoreOf_iff {K : Subgroup G} (x : ↥K) :
-    (x : G) ∈ pCoreOf 2 K ↔ x ∈ CFSG.pCore 2 ↥K := CFSG.mem_openPCoreOf_iff x
-
 theorem V_le_pCoreOf_of_beta {Q : Type} [Group Q]
     (hβ : ∀ (X : Type) [Group X] [Finite X], Nonempty (X ≃* Q) →
       ∀ S N D E : Subgroup X, QuasithinUnique.IsSylowTwoOf S ⊤ → S125KG.Config63 S N D →
@@ -355,7 +353,7 @@ theorem V_le_pCoreOf_of_beta {Q : Type} [Group Q]
   have hEN : E ≤ S125Cfg.img K₁ (mi T L F.V1) := S125Cfg.img_mono hVM
   have hNE : S125Cfg.img K₁ (mi T L F.V1) ≤ Subgroup.normalizer (E : Set _) := by
     rintro _ ⟨m, hm, rfl⟩
-    apply S125St.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     rintro _ ⟨v, hv, rfl⟩
     refine ⟨m * v * m⁻¹, ?_, by simp⟩
     show ((m : G) * v * (m : G)⁻¹) ∈ V
@@ -372,16 +370,16 @@ theorem V_le_pCoreOf_of_beta {Q : Type} [Group Q]
       ⟨fun x => ⟨(x : ↥V), ⟨(x : ↥V).2, ?_⟩⟩, fun y => ⟨⟨y, y.2.1⟩, ?_⟩, fun _ => rfl,
         fun _ => rfl⟩
     · have hx : π (Subgroup.inclusion hVK (x : ↥V)) = 1 := MonoidHom.mem_ker.1 x.2
-      rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← mem_pCoreOf_iff] at hx
+      rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523] at hx
       exact hx
     · show π (Subgroup.inclusion hVK ⟨y, y.2.1⟩) = 1
-      rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← mem_pCoreOf_iff]
+      rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523]
       exact y.2.2
   have hcard := Subgroup.card_ker_mul_card_range ρ
   rw [hrange, hkerc, hf.card] at hcard
   have hW : mi T L F.V1 ≤ Subgroup.normalizer ((V ⊓ pCoreOf 2 K₁ : Subgroup G) : Set G) :=
     fun m hm => Subgroup.inf_normalizer_le_normalizer_inf ⟨hMV hm,
-      S125Fin.normalizer_le_normalizer_pCoreOf K₁
+      RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf K₁
         (hK₁n ((inf_le_right : mi T L F.V1 ≤ Subgroup.normalizer (F.V1 : Set G)) hm))⟩
   rcases hβ _ ⟨e⟩ _ _ _ E hS hc hEO hNE with hb | h64
   ·
@@ -389,11 +387,11 @@ theorem V_le_pCoreOf_of_beta {Q : Type} [Group Q]
       intro v hv
       have h1 : π ⟨v, hVK hv⟩ ∈ E := ⟨⟨v, hVK hv⟩, hv, rfl⟩
       rw [hb, Subgroup.mem_bot, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-        ← mem_pCoreOf_iff] at h1
+        ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523] at h1
       exact h1
     exact hVO.trans (LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       ((LieType.BorelTits.pCoreOf_le 2 K₁).trans hKG)
-      (hK₁n.trans (S125Fin.normalizer_le_normalizer_pCoreOf K₁))
+      (hK₁n.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf K₁))
       (LieType.BorelTits.pCoreOf_isPGroup 2 K₁))
   · exfalso
     rw [h64] at hcard

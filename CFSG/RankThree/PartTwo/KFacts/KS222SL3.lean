@@ -20,7 +20,7 @@ theorem mapL_inf_centralizer_eq_of_conj {L : Subgroup G} {Y : Subgroup M} (ε : 
     mapL ε (L ⊓ Subgroup.centralizer ({b} : Set G)) = Y ⊓ Subgroup.centralizer ({y} : Set M) := by
   have hfix : ∀ x : L, (x : G) * b = b * x ↔ L.normalizerMonoidHom ⟨b, hN⟩ x = x := by
     intro x
-    rw [← Subtype.coe_inj, Sec4.normalizerMonoidHom_apply_coe]
+    rw [← Subtype.coe_inj, StandardType.GGRootNorm.coe_normalizerMonoidHom]
     constructor
     · intro h
       rw [← h, mul_inv_cancel_right]

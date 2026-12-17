@@ -5,6 +5,12 @@ public import CFSG.Quasithin.EmptyFaithful.E22QWr
 public import CFSG.Quasithin.EmptyFaithful.E22PFinal
 public import CFSG.Quasithin.Background.C2Inputs
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -31,22 +37,6 @@ theorem plumb_dihedral_center_rot {n : ℕ} [NeZero n] (hn : 3 ≤ n) {x : Dihed
     have h4 := (ZMod.natCast_eq_zero_iff 2 n).mp h3
     have := Nat.le_of_dvd (by norm_num) h4
     omega
-
-theorem plumb_zmod_half {n : ℕ} [NeZero n] {i j : ZMod n} (hi : 2 * i = 0) (hj : 2 * j = 0)
-    (hi0 : i ≠ 0) (hj0 : j ≠ 0) : i = j := by
-  have key : ∀ k : ZMod n, 2 * k = 0 → k ≠ 0 → 2 * k.val = n := by
-    intro k hk hk0
-    have h1 : ((2 * k.val : ℕ) : ZMod n) = 0 := by
-      push_cast
-      rw [ZMod.natCast_zmod_val]
-      exact hk
-    have h2 := (ZMod.natCast_eq_zero_iff (2 * k.val) n).mp h1
-    have h3 : k.val ≠ 0 := fun h => hk0 ((ZMod.val_eq_zero k).mp h)
-    have h4 : k.val < n := ZMod.val_lt k
-    exact Nat.eq_of_dvd_of_lt_two_mul (by omega) h2 (by omega)
-  have := key i hi hi0
-  have := key j hj hj0
-  exact ZMod.val_injective n (by omega)
 
 theorem plumb_dihedral_center_unique {n : ℕ} [NeZero n] (hn : 3 ≤ n) {x y : DihedralGroup n}
     (hx : x ∈ Subgroup.center (DihedralGroup n)) (hy : y ∈ Subgroup.center (DihedralGroup n))
@@ -255,28 +245,6 @@ section W
 
 variable {G : Type} [Group G]
 
-theorem plumb_conj_inf (g : G) (A B : Subgroup G) :
-    A1b.conjSub g (A ⊓ B) = A1b.conjSub g A ⊓ A1b.conjSub g B :=
-  Subgroup.map_inf A B _ (MulAut.conj g).injective
-
-theorem plumb_conj_sup (g : G) (A B : Subgroup G) :
-    A1b.conjSub g (A ⊔ B) = A1b.conjSub g A ⊔ A1b.conjSub g B :=
-  Subgroup.map_sup A B _
-
-theorem plumb_le_normalizer_of_comm {J₁ J₂ : Subgroup G}
-    (hcomm : ∀ a ∈ J₁, ∀ b ∈ J₂, a * b = b * a) : J₁ ≤ Subgroup.normalizer (J₂ : Set G) :=
-  fun a ha => Subgroup.centralizer_le_normalizer _
-    (Subgroup.mem_centralizer_iff.mpr fun b hb => (hcomm a ha b hb).symm)
-
-theorem plumb_mem_sup_of_comm {J₁ J₂ : Subgroup G} (hcomm : ∀ a ∈ J₁, ∀ b ∈ J₂, a * b = b * a)
-    {x : G} (hx : x ∈ J₁ ⊔ J₂) : ∃ a ∈ J₁, ∃ b ∈ J₂, x = a * b := by
-  have hle := plumb_le_normalizer_of_comm hcomm
-  have : x ∈ (J₁ : Set G) * (J₂ : Set G) := by
-    rw [← Subgroup.coe_mul_of_left_le_normalizer_right J₁ J₂ hle]
-    exact hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := this
-  exact ⟨a, ha, b, hb, rfl⟩
-
 theorem plumb_swap_or_fix {T J₁ J₂ : Subgroup G} (hne : J₁ ≠ J₂)
     (hperm : ∀ t ∈ T, A1b.conjSub t J₁ = J₁ ∨ A1b.conjSub t J₁ = J₂) {t₀ : G} (ht₀ : t₀ ∈ T)
     (hswap : A1b.conjSub t₀ J₁ = J₂) :
@@ -302,53 +270,10 @@ theorem plumb_conj_X {T J₁ J₂ : Subgroup G}
       (A1b.conjSub s J₁ = J₂ ∧ A1b.conjSub s J₂ = J₁)) :
     ∀ s ∈ T, A1b.conjSub s (J₁ ⊔ J₂) = J₁ ⊔ J₂ := by
   intro s hs
-  rw [plumb_conj_sup]
+  rw [RonanE111.wr_conjSub_sup]
   rcases hfix s hs with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · rw [h1, h2]
   · rw [h1, h2, sup_comm]
-
-theorem plumb_isSolvable_sup_of_le_normalizer {N T : Subgroup G}
-    (hTN : T ≤ Subgroup.normalizer (N : Set G)) (hN : Group.IsSolvable N)
-    (hT : Group.IsSolvable T) : Group.IsSolvable (N ⊔ T : Subgroup G) := by
-  set V := N ⊔ T
-  have hNV : N ≤ V := le_sup_left
-  have hTV : T ≤ V := le_sup_right
-  have hVN : V ≤ Subgroup.normalizer (N : Set G) := sup_le Subgroup.le_normalizer hTN
-  have : (N.subgroupOf V).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNV).mpr hVN
-  set π := QuotientGroup.mk' (N.subgroupOf V)
-  set f : T →* V ⧸ N.subgroupOf V := π.comp (Subgroup.inclusion hTV)
-  have hf : Function.Surjective f := by
-    intro q
-    obtain ⟨v, rfl⟩ := QuotientGroup.mk'_surjective _ q
-    have hv : (v : G) ∈ ((T ⊔ N : Subgroup G) : Set G) := by
-      rw [sup_comm]
-      exact v.2
-    rw [Subgroup.coe_mul_of_left_le_normalizer_right T N hTN] at hv
-    obtain ⟨t, ht, n, hn, htn⟩ := hv
-    refine ⟨⟨t, ht⟩, ?_⟩
-    change π (Subgroup.inclusion hTV ⟨t, ht⟩) = π v
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, Subgroup.mem_subgroupOf]
-    have h : ((Subgroup.inclusion hTV ⟨t, ht⟩)⁻¹ * v : V) = (t⁻¹ * v : G) := rfl
-    rw [h, ← htn, inv_mul_cancel_left]
-    exact hn
-  have hNVsol : Group.IsSolvable (N.subgroupOf V) :=
-    Group.isSolvable_of_isSolvable_injective
-      (f := (Subgroup.subgroupOfEquivOfLe hNV).toMonoidHom)
-      (Subgroup.subgroupOfEquivOfLe hNV).injective
-  have hQsol : Group.IsSolvable (V ⧸ N.subgroupOf V) := Group.isSolvable_of_surjective hf
-  refine Group.isSolvable_of_ker_le_range (N.subgroupOf V).subtype π ?_
-  rw [QuotientGroup.ker_mk', Subgroup.range_subtype]
-
-theorem plumb_eq_one_of_central {J : Subgroup G} (hs : IsSimpleGroup ↥J)
-    (hnc : ∃ a b : ↥J, a * b ≠ b * a) {a : G} (ha : a ∈ J) (hc : ∀ x ∈ J, a * x = x * a) :
-    a = 1 := by
-  have hZ : Subgroup.center ↥J = ⊥ := (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnc).2
-  have hmem : (⟨a, ha⟩ : ↥J) ∈ Subgroup.center ↥J := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact Subtype.ext (hc y y.2).symm
-  rw [hZ, Subgroup.mem_bot] at hmem
-  exact congrArg Subtype.val hmem
 
 theorem plumb_cent [Finite G] {T J₁ J₂ : Subgroup G} (hT2 : IsPGroup 2 T)
     (hs₁ : IsSimpleGroup ↥J₁) (hnc₁ : ∃ a b : ↥J₁, a * b ≠ b * a)
@@ -363,7 +288,7 @@ theorem plumb_cent [Finite G] {T J₁ J₂ : Subgroup G} (hT2 : IsPGroup 2 T)
   have hCn : C.Normal := inferInstance
   have hCX : ∀ c ∈ C, c ∈ X → c = 1 := by
     intro c hcC hcX
-    obtain ⟨a, ha, b, hb, rfl⟩ := plumb_mem_sup_of_comm hcomm hcX
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hcX
     have hc := Subgroup.mem_centralizer_iff.mp hcC
     have h1 : a = 1 := by
       refine plumb_eq_one_of_central hs₁ hnc₁ ha fun x hx => ?_
@@ -595,7 +520,7 @@ theorem plumb_wr_of_data [Finite G] {p : ℕ} {T M J₁ J₂ : Subgroup G}
     rw [plumb_conj_inf, hMT t₀ ht₀T, hswap]
   have hDfix : ∀ s ∈ T, A1b.conjSub s ((M ⊓ J₁) ⊔ (M ⊓ J₂)) = (M ⊓ J₁) ⊔ (M ⊓ J₂) := by
     intro s hs
-    rw [plumb_conj_sup, plumb_conj_inf, plumb_conj_inf, hMT s hs]
+    rw [RonanE111.wr_conjSub_sup, plumb_conj_inf, plumb_conj_inf, hMT s hs]
     rcases hfix s hs with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · rw [h1, h2]
     · rw [h1, h2, sup_comm]
@@ -610,7 +535,7 @@ theorem plumb_wr_of_data [Finite G] {p : ℕ} {T M J₁ J₂ : Subgroup G}
     exact Group.isSolvable_of_isSolvable_injective (f := e.symm.toMonoidHom) e.symm.injective
   have hDsol : Group.IsSolvable ↥((M ⊓ J₁) ⊔ (M ⊓ J₂)) := by
     have h := plumb_isSolvable_sup_of_le_normalizer (N := M ⊓ J₂) (T := M ⊓ J₁)
-      (plumb_le_normalizer_of_comm fun a ha b hb => hcomm a ha.2 b hb.2) hD₂sol hD₁sol
+      (CFSG.q_normalizes_of_comm fun a ha b hb => hcomm a ha.2 b hb.2) hD₂sol hD₁sol
     rwa [sup_comm] at h
   have hTsol : Group.IsSolvable ↥T := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -634,7 +559,7 @@ theorem plumb_wr_of_data [Finite G] {p : ℕ} {T M J₁ J₂ : Subgroup G}
     have hsX : s ∈ J₁ ⊔ J₂ := by
       have := (J₁ ⊔ J₂).mul_mem ((J₁ ⊔ J₂).inv_mem (hDX hd)) hxX
       simpa using this
-    obtain ⟨a, ha, b, hb, rfl⟩ := plumb_mem_sup_of_comm hcomm hsX
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hsX
     have haT : a ∈ T := plumb_factor_mem hT.isPGroup hcomm hdisj hP ha hb hs
     have hbT : b ∈ T := by
       have hba : b * a = a * b := (hcomm a ha b hb).symm
@@ -674,22 +599,6 @@ end W
 section Main
 
 variable {Γ : Type} [Group Γ]
-
-theorem plumb_star_mono {M H S S' : Subgroup Γ} (h : S ≤ S') :
-    E2.star M H S ≤ E2.star M H S' :=
-  Subgroup.map_mono (Subgroup.subgroupOf_mono H h)
-
-theorem plumb_star_sup {M H S S' : Subgroup Γ} (hS : S ≤ H) (hS' : S' ≤ H) :
-    E2.star M H (S ⊔ S') = E2.star M H S ⊔ E2.star M H S' := by
-  unfold E2.star
-  rw [Subgroup.subgroupOf_sup hS hS', Subgroup.map_sup]
-
-theorem plumb_conj_le {H S : Subgroup Γ} {g : Γ} (hg : g ∈ H) (hS : S ≤ H) :
-    A1b.conjSub g S ≤ H := by
-  intro x hx
-  have h1 := hS (A1b.mem_conjSub_iff.mp hx)
-  have h2 : g * (g⁻¹ * x * g) * g⁻¹ ∈ H := H.mul_mem (H.mul_mem hg h1) (H.inv_mem hg)
-  simpa [mul_assoc] using h2
 
 theorem plumb_star_conj {M H S : Subgroup Γ} (hSH : S ≤ H) {s : Γ} (hs : s ∈ H) :
     E2.star M H (A1b.conjSub s S) = A1b.conjSub (E2P.starMap M H ⟨s, hs⟩) (E2.star M H S) := by
@@ -764,14 +673,14 @@ theorem plumb_isSylow_star_inf [Finite Γ] {H T M K : Subgroup Γ} (hT : IsSylow
       exact hy
     · intro hx
       exact ⟨⟨x, hx.2⟩, hx, rfl⟩
-  have hSyl := E2P.isSylowTwoOf_map_hom hS ρ
+  have hSyl := AGLEmbeddingD2.McLaughlin.isSylowTwoOf_map_hom' hS ρ
   rwa [himage, hrange] at hSyl
 
 theorem plumb_pCore_quotient {X : Type} [Group X] [Finite X] (N : Subgroup X) [N.Normal]
     (hN : N = CFSG.Open.pCore 2 X) : pCoreOf 2 (⊤ : Subgroup (X ⧸ N)) = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   subst hN
-  rw [pCoreOf_top]
+  rw [F6.GoldAmL.pCoreOf_top_eq]
   set N : Subgroup X := CFSG.Open.pCore 2 X with hNdef
   set K : Subgroup X := (CFSG.Open.pCore 2 (X ⧸ N)).comap (QuotientGroup.mk' N) with hK
   have hKn : K.Normal := Subgroup.normal_comap _
@@ -953,7 +862,7 @@ theorem e22NParamW_of_wrCore
     exact nonabelian_of_perfect_surjective
       ((π.subgroupMap (K.subgroupOf H)).comp (Subgroup.subgroupOfEquivOfLe hKH).symm.toMonoidHom)
       ((π.subgroupMap_surjective _).comp (Subgroup.subgroupOfEquivOfLe hKH).symm.surjective)
-  have hSQK : SQTKGroup ↥Ks := sqtkGroup_subgroup hSQs Ks
+  have hSQK : SQTKGroup ↥Ks := SBd19F.sqtkGroup_subgroup hSQs Ks
   have h114' : E114OneRes := e114OneRes_of_noA6 h114a
   have hP : TypeOneRes ↥Ks → ∀ (X : Type) [Group X] [Finite X] [IsSimpleGroup X],
       (∃ a b : X, a * b ≠ b * a) → Nonempty (X ≃* ↥Ks) → ∀ B : Subgroup (MulAut X),
@@ -961,7 +870,7 @@ theorem e22NParamW_of_wrCore
         (MulAut.conj : X →* MulAut X).range →
       E1.nParam ((MulAut.conj : X →* MulAut X).range ⊔ B) ≤ ((1 : ℕ) : ℕ∞) :=
     fun hty X _ _ _ hnabX ⟨e⟩ B hB hBI => by
-      have hSQX : SQTKGroup X := sqtkGroup_of_mulEquiv e hSQK
+      have hSQX : SQTKGroup X := B5.sqtk_of_mulEquiv e hSQK
       simpa using nParam_sup_le_one_of_res h114' hnabX hSQX (TypeOneRes.of_mulEquiv e hty) hB hBI
   have hfin : E1.nParam (T ⊔ oTwoUpper H) ≤ 1 → E1.nParam H = 1 :=
     fun h => by

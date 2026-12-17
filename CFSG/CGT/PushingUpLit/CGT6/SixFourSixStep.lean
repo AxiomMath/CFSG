@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourSixBasic
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourNormal
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -104,7 +105,7 @@ theorem sixFourConcl_of_sup_ne_top (hK : KProper InCatalog G) (hchar : IsCharact
   have hHsub : (H.subgroupOf ⊤).IsSubnormal :=
     isSubnormal_subgroupOf_of_le_normalizer le_top (Subgroup.normalizer_eq_top H).ge
   have hXG : (X.subgroupOf ⊤).IsSubnormal :=
-    CFSG.GroupTheory.isSubnormal_subgroupOf_trans hXH le_top hXHsub hHsub
+    fj_isSubnormal_subgroupOf_trans hXH le_top hXHsub hHsub
   exact ⟨X, hYX, isSubnormal_of_subgroupOf_top hXG, hXcl, hYXarr⟩
 
 theorem sixFourNormalFor_of_core

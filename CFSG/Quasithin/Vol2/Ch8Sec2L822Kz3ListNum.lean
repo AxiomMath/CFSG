@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S146zXGOrder
 public import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.Adapters.StatedClassicalOrders
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,56 +41,6 @@ theorem dvd_prime_of_card_form_kz3 {N p : ℕ} (hN : ∃ a : ℕ, N = 2 ^ a * 36
     rcases (Nat.Prime.dvd_mul hp).1 hpN with h | h
     · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h))
     · exact h3 (by norm_num; exact h)
-
-theorem card_isHat_kz3 {X S : Type} [Group X] [Group S] (h : IsHat X S) :
-    Nat.card X = 3 * Nat.card S := by
-  obtain ⟨-, hZ, ⟨e⟩⟩ := h
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center X), hZ,
-    Nat.card_congr e.toEquiv, mul_comm]
-
-theorem card_isE2_kz3 {n : ℕ} {V : Type} [Group V] (h : IsE2 n V) : Nat.card V = 2 ^ n := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv]
-  change Nat.card (Fin n → ZMod 2) = 2 ^ n
-  rw [Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-
-theorem card_isZ4Cubed_kz3 {V : Type} [Group V] (h : IsZ4Cubed V) : Nat.card V = 64 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv]
-  change Nat.card (Fin 3 → ZMod 4) = 64
-  rw [Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-  norm_num
-
-theorem two_pow_card_isZ4StarExtra2_kz3 {V : Type} [Group V] [Finite V] (h : IsZ4StarExtra2 V) :
-    ∃ k : ℕ, Nat.card V = 2 ^ k := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Z, E, hZ, -, hE, hZc, hZE, -⟩ := h
-  have hZn : Z.Normal := ⟨fun z hz g => by
-    rw [Subgroup.mem_center_iff.mp (hZc hz) g, mul_inv_cancel_right]
-    exact hz⟩
-  have hp : IsPGroup 2 ↥(Z ⊔ E) :=
-    IsPGroup.to_sup_of_normal_left (IsPGroup.of_card (n := 2) (by rw [hZ]; norm_num))
-      (IsPGroup.of_card hE.2)
-  rw [hZE] at hp
-  exact IsPGroup.iff_card.mp (hp.of_equiv Subgroup.topEquiv)
-
-theorem two_mul_card_alternatingGroup_kz3 (n : ℕ) (hn : 2 ≤ n) :
-    2 * Nat.card (alternatingGroup (Fin n)) = n.factorial := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.mpr hn
-  rw [two_mul_nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_perm,
-    Fintype.card_fin]
-
-theorem card_alternatingGroup_five_kz3 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  have h : 2 * Nat.card (alternatingGroup (Fin 5)) = 120 := by
-    rw [two_mul_card_alternatingGroup_kz3 5 (by norm_num)]
-    rfl
-  omega
-
-theorem card_alternatingGroup_seven_kz3 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  have h : 2 * Nat.card (alternatingGroup (Fin 7)) = 5040 := by
-    rw [two_mul_card_alternatingGroup_kz3 7 (by norm_num)]
-    rfl
-  omega
 
 theorem card_isAlt_kz3 {n : ℕ} {X : Type} [Group X] (h : IsAlt n X) :
     Nat.card X = Nat.card (alternatingGroup (Fin n)) := by
@@ -156,32 +109,10 @@ theorem two_and_seventeen_dvd_card_psp_kz3 {E : Type} [Group E] {m : ℕ}
   · rw [hc, hfor]
     exact Dvd.dvd.mul_left (Dvd.dvd.mul_left h17 _) _
 
-theorem card_statedSL_three_zmod_three_kz3 : Nat.card (StatedSL 3 (ZMod 3)) = 5616 := by
-  have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  rw [CFSG.Open.StatedAPI.card_statedSL_eq_prod (by norm_num : 1 ≤ 3), Nat.card_zmod]
-  norm_num [Finset.prod_Icc_succ_top]
-
-theorem central_conj_kz3 {X : Type} [Group X] {z : X} (hz : z ∈ Subgroup.center X) (g : X) :
-    z * g * z⁻¹ = g := by
-  have := Subgroup.mem_center_iff.mp hz g
-  rw [← this, mul_assoc, mul_inv_cancel, mul_one]
-
-theorem commutatorElement_mul_central_left_kz3 {X : Type} [Group X] {y w z : X}
-    (hz : z ∈ Subgroup.center X) : ⁅y * z, w⁆ = ⁅y, w⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc y * z * w * (y * z)⁻¹ * w⁻¹ = y * (z * w * z⁻¹) * y⁻¹ * w⁻¹ := by group
-    _ = y * w * y⁻¹ * w⁻¹ := by rw [central_conj_kz3 hz]
-
-theorem commutatorElement_mul_central_right_kz3 {X : Type} [Group X] {y w z : X}
-    (hz : z ∈ Subgroup.center X) : ⁅y, w * z⁆ = ⁅y, w⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc y * (w * z) * y⁻¹ * (w * z)⁻¹ = y * w * (z * y⁻¹ * z⁻¹) * w⁻¹ := by group
-    _ = y * w * y⁻¹ * w⁻¹ := by rw [central_conj_kz3 hz]
-
 theorem oddCore_le_center_kz3 {X : Type} [Group X] [Finite X]
     (hc : commutator X = ⊤) (hs : IsSimpleGroup (X ⧸ Subgroup.center X))
     (hev : Even (Nat.card X)) : CFSG.oddCore X ≤ Subgroup.center X := by
-  have hOodd : Odd (Nat.card (CFSG.oddCore X)) := CFSG.Quasithin.A312.odd_card_oddCore X
+  have hOodd : Odd (Nat.card (CFSG.oddCore X)) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X
   have hN : (CFSG.oddCore X ⊔ Subgroup.center X).Normal := inferInstance
   have hM : ((CFSG.oddCore X ⊔ Subgroup.center X).map (QuotientGroup.mk' (Subgroup.center X))).Normal :=
     hN.map _ (QuotientGroup.mk'_surjective _)
@@ -214,7 +145,7 @@ theorem oddCore_le_center_kz3 {X : Type} [Group X] [Finite X]
       intro a _ b _
       obtain ⟨y, hy, z, hz, rfl⟩ := (Subgroup.mem_sup_of_normal_left).mp (hall a)
       obtain ⟨y', hy', z', hz', rfl⟩ := (Subgroup.mem_sup_of_normal_left).mp (hall b)
-      rw [commutatorElement_mul_central_left_kz3 hz, commutatorElement_mul_central_right_kz3 hz']
+      rw [commutator_mul_central_left hz, commutator_mul_center_right hz']
       rw [commutatorElement_def]
       have h1 : y * y' * y⁻¹ ∈ CFSG.oddCore X :=
         (CFSG.oddCore_normal X).conj_mem y' hy' y
@@ -227,24 +158,6 @@ theorem oddCore_le_center_kz3 {X : Type} [Group X] [Finite X]
       exact Subgroup.card_top
     rw [hcardO] at hOodd
     exact (Nat.not_even_iff_odd.mpr hOodd) hev
-
-theorem commutator_map_kz3 {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) :
-    (commutator X).map (e.toMonoidHom) = commutator Y := by
-  rw [commutator_def, commutator_def, Subgroup.map_commutator,
-    Subgroup.map_top_of_surjective _ e.surjective]
-
-theorem isQuasisimple_of_mulEquiv_kz3 {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : CFSG.IsQuasisimple X) : CFSG.IsQuasisimple Y := by
-  obtain ⟨hp, hs, a, b, hab⟩ := h
-  have hcY : commutator Y = ⊤ := by
-    rw [← commutator_map_kz3 e, hp.commutator_eq_top,
-      Subgroup.map_top_of_surjective _ e.surjective]
-  have hZ : (Subgroup.center X).map (e.toMonoidHom) = Subgroup.center Y :=
-    Subgroup.map_center_eq e
-  let e' : X ⧸ Subgroup.center X ≃* Y ⧸ Subgroup.center Y := QuotientGroup.congr (Subgroup.center X) (Subgroup.center Y) e hZ
-  have : IsSimpleGroup (X ⧸ Subgroup.center X) := hs
-  have hsY : IsSimpleGroup (Y ⧸ Subgroup.center Y) := MulEquiv.isSimpleGroup e'.symm
-  exact ⟨⟨hcY⟩, hsY, e' a, e' b, fun h => hab (e'.injective (by rw [map_mul, map_mul]; exact h))⟩
 
 theorem nonquasi_false_kz3 {Gq : Type} [Group Gq] [Finite Gq] {B Q : Subgroup Gq}
     (hQ : CFSG.IsQuasisimple ↥Q) (hev : Even (Nat.card ↥Q)) (h : A312Nonquasi B Q) : False := by

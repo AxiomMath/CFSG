@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellNatAc
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerOrig
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathAct
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathSolvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -52,7 +55,7 @@ theorem V_le_R : V ≤ R := by
   have hn : (V.subgroupOf (⊤ : Subgroup H)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer le_top).mpr g.reduced.2.1
   have hV2 : IsPGroup 2 ↥V := fun x => ⟨1, Subtype.ext (by simpa using g.V_elem.2 _ x.2)⟩
-  exact (CFSG.RankThreeEvenClassification.Helpers.normal_pSubgroup_le_pCoreOf 2 V ⊤ le_top hn
+  exact (RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 V ⊤ le_top hn
     hV2).trans g.sylow.pCoreOf_le
 
 theorem frattini :
@@ -184,7 +187,7 @@ theorem GateHyp.S3Wreath_model (g : GateHyp R M V) (θ : ↥V ≃* Multiplicativ
   obtain ⟨-, -, hCX, hTC, -⟩ := g.frattini
   have hΛ : CFSG.Open.pCoreOf 2 (autOn (⊤ : Subgroup H) V) = ⊥ := pCoreOf_autOn_eq_bot g.reduced
   have hsyl : IsSylowTwoOf (autOn R V) (autOn (⊤ : Subgroup H) V) :=
-    isSylowTwoOf_autOn g.sylow hP
+    AutOn.isSylowTwoOf_autOn g.sylow hP
   have hnnΛ : ¬ ((autOn R V).subgroupOf (autOn (⊤ : Subgroup H) V)).Normal :=
     not_normal_autOn g.sylow hP hΛ hTC g.not_top_le_normalizer
   have hmaxΛ := autOn_max hP g.le_M g.M_lt g.M_max hCX g.sylow.1
@@ -197,7 +200,7 @@ theorem GateHyp.S3Wreath_model (g : GateHyp R M V) (θ : ↥V ≃* Multiplicativ
       (N.subgroupOf ((⊤ : Subgroup H).map (modelRho θ))).Normal → IsPGroup 2 N → N = ⊥ := by
     intro N hN hNn hNp
     rw [hmap ⊤] at hN hNn
-    have hNN₀ : (N.map ψ.symm.toMonoidHom).map ψ.toMonoidHom = N := Layer.map_map_symm ψ N
+    have hNN₀ : (N.map ψ.symm.toMonoidHom).map ψ.toMonoidHom = N := map_symm_map' ψ N
     have hN₀le : N.map ψ.symm.toMonoidHom ≤ autOn (⊤ : Subgroup H) V := by
       rw [← Subgroup.map_le_map_iff_of_injective ψ.injective (f := ψ.toMonoidHom), hNN₀]
       exact hN
@@ -230,7 +233,7 @@ theorem GateHyp.S3Wreath_model (g : GateHyp R M V) (θ : ↥V ≃* Multiplicativ
     rw [hmap R] at hSX'
     rw [hmap ⊤] at hX'Λ
     rw [hmap M]
-    have hXX' : (X'.map ψ.symm.toMonoidHom).map ψ.toMonoidHom = X' := Layer.map_map_symm ψ X'
+    have hXX' : (X'.map ψ.symm.toMonoidHom).map ψ.toMonoidHom = X' := map_symm_map' ψ X'
     have h1 : autOn R V ≤ X'.map ψ.symm.toMonoidHom := by
       rw [← Subgroup.map_le_map_iff_of_injective ψ.injective (f := ψ.toMonoidHom), hXX']
       exact hSX'
@@ -251,7 +254,7 @@ theorem GateHyp.S3Wreath_model (g : GateHyp R M V) (θ : ↥V ≃* Multiplicativ
     exact Layer.isElementaryAbelian_map (modelRho θ) A
   have hcardA : Nat.card ↥(A.map (modelRho θ)) =
       (A ⊓ Subgroup.centralizer (V : Set H)).relIndex A := by
-    have h1 := card_map_mul_card_inf_ker (modelRho θ) A
+    have h1 := card_map_mul_card_inf (modelRho θ) A
     rw [ker_modelRho] at h1
     have h2 := Subgroup.relIndex_mul_card (A ⊓ Subgroup.centralizer (V : Set H)) A
     rw [inf_of_le_left inf_le_left] at h2

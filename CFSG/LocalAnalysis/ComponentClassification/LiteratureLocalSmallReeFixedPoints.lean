@@ -41,8 +41,8 @@ theorem G2_xElement_zero_ne_xElement_one :
     intro he
     have he' := congrFun (congrArg Subtype.val (Sum.inr.inj he)) ⟨0, by decide⟩
     simp at he'
-  simp only [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h2
-  rw [Finsupp.single_apply, ite_eq_right hne, mul_zero] at h2
+  simp only [smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h2
+  rw [Finsupp.single_apply, ite_eq_right hne.symm, mul_zero] at h2
   have hc : (ReeTag.G2.tag.cartan ⟨0, by decide⟩ ⟨0, by decide⟩).natAbs = 2 := by decide
   rw [hc] at h2
   have h3 : ((2 : ℕ) : K) = 0 := h2

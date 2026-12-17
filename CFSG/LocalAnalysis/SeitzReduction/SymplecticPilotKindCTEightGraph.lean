@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTOddParam
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.ClassicalGroups.Symplectic.Model
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -72,7 +76,7 @@ theorem CtLinParam.exists_mulAut_conj (hK : 4 ≤ Nat.card K) {k : Fin (m + 1)}
     rw [h1]
     rfl
   refine ⟨MulEquiv.ofBijective θ₀ ⟨hθ₀i, hθ₀s⟩, hconj, fun y => ?_⟩
-  have : Group.IsPerfect (StatedSp m K) := isPerfect_statedSp_of_four_le hK m
+  have : Group.IsPerfect (StatedSp m K) := LocalAnalysis.ComponentInitial.SymplecticSixCover.isPerfect_statedSp_of_four_le hK m
   set ιB : StatedSp m K →* q2Block ε K ({k} : Finset (Fin (m + 1))) :=
     ((ctEmbed ε).comp (spEmbed k.succAbove Fin.succAbove_right_injective)).codRestrict _
       (ctEmbed_spEmbed_mem_q2Block_eps k) with hιB
@@ -131,12 +135,6 @@ theorem exists_plane_notMem_singleton {N : ℕ} (hN : 2 ≤ N) (k : Fin N) :
     rw [← Finset.card_pos, Finset.card_compl, Finset.card_singleton, Fintype.card_fin]
     omega
   exact ⟨p, Finset.mem_compl.1 hp⟩
-
-omit [Finite K] in
-theorem ctEight_eq_one_of_mul_self_eq_one {u : K} (h : u * u = 1) : u = 1 := by
-  rcases mul_self_eq_one_iff.1 h with h1 | h1
-  · exact h1
-  · rw [h1, CharTwo.neg_eq]
 
 end Model
 
@@ -252,7 +250,7 @@ theorem exists_ctLinParam_conj_ctTor_ctGraph {m f : ℕ}
         Matrix.one_apply_ne (q2Coord_inl_ne_ctV _), zero_add]
     rw [ctTorEntry_of_ne (q2Coord_inl_ne_ctV _), ctTorEntry_ctV, hent, one_mul, one_mul,
       one_mul] at h2
-    have ha : ((a⁻¹ : Kˣ) : K) = 1 := ctEight_eq_one_of_mul_self_eq_one h2
+    have ha : ((a⁻¹ : Kˣ) : K) = 1 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one h2
     have ha1 : a = 1 := by
       have : a⁻¹ = 1 := Units.ext ha
       rwa [inv_eq_one] at this

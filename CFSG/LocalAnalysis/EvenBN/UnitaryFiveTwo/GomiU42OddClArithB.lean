@@ -1,14 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42OddClOrd
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo
-
-theorem u42_arithB_not_three_dvd_sub_one {g : ℕ} (hg : 1 ≤ g) : ¬ 3 ∣ 3 ^ g - 1 := by
-  have h := u42_not_three_dvd_pow_sub_one (f := g) (i := 1) hg le_rfl
-  rwa [pow_one] at h
 
 theorem u42_arithB_not_three_dvd_sq_sub_one {g : ℕ} (hg : 1 ≤ g) :
     ¬ 3 ∣ 3 ^ (2 * g) - 1 := by
@@ -17,7 +14,7 @@ theorem u42_arithB_not_three_dvd_sq_sub_one {g : ℕ} (hg : 1 ≤ g) :
 
 theorem u42_arithB_factorization_three_pow_four_mul {m : ℕ} (hm : ¬ 3 ∣ m) (hm0 : m ≠ 0) :
     (3 ^ 4 * m).factorization 3 = 4 := by
-  rw [Nat.factorization_mul (by positivity : (3 : ℕ) ^ 4 ≠ 0) hm0, Finsupp.add_apply,
+  rw [Nat.factorization_mul (by positivity : (3 : ℕ) ^ 4 ≠ 0) hm0, add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Nat.factorization_eq_zero_of_not_dvd hm,
     Finsupp.single_eq_same, add_zero]
 
@@ -62,12 +59,12 @@ theorem u42_arith_psl_field {g n e C₀ : ℕ} (hg : 1 ≤ g) (hn : 2 ≤ n)
     · rw [show (51840 : ℕ) = 3 ^ 4 * 640 by norm_num]
       exact u42_arithB_factorization_three_pow_four_mul (by norm_num) (by norm_num)
   have h1 : (C₀ * e).factorization 3 = 4 := by
-    rw [Nat.factorization_mul hC0 he0, Finsupp.add_apply, hv_C0,
+    rw [Nat.factorization_mul hC0 he0, add_apply, hv_C0,
       Nat.factorization_eq_zero_of_not_dvd h3e, add_zero]
   have h2 : (3 ^ g - 1).factorization 3 = 0 :=
-    Nat.factorization_eq_zero_of_not_dvd (u42_arithB_not_three_dvd_sub_one hg)
+    Nat.factorization_eq_zero_of_not_dvd (not_three_dvd_three_pow_sub_one hg)
   have hL : (C₀ * e * (3 ^ g - 1)).factorization 3 = 4 := by
-    rw [Nat.factorization_mul (mul_ne_zero hC0 he0) hsub, Finsupp.add_apply, h1, h2, add_zero]
+    rw [Nat.factorization_mul (mul_ne_zero hC0 he0) hsub, add_apply, h1, h2, add_zero]
   have hkey : g * (n * (n - 1) / 2) = 4 := by
     rw [← u42_factorization_three_u42GL hg n, ← h]
     exact hL

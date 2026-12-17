@@ -134,10 +134,6 @@ theorem wordW_eq_iffC (l l' : List (Fin Tag.E6.rank)) :
     wordW Tag.E6 l = wordW Tag.E6 l' ↔ SMC l = SMC l' :=
   ⟨matrix_eq_of_wordW_eq Tag.E6 l l', wordW_eq_of_matrix Tag.E6 l l'⟩
 
-theorem wordW_reverseC (l : List (Fin Tag.E6.rank)) :
-    wordW Tag.E6 l.reverse = (wordW Tag.E6 l)⁻¹ :=
-  (coxeterSystem Tag.E6).wordProd_reverse l
-
 theorem wordW_Lc (i : Fin 45) :
     wordW Tag.E6 (LcE6 i) = wordW Tag.E6 (cwE6 i) * ww6 * (wordW Tag.E6 (cwE6 i))⁻¹ := by
   rw [LcE6, wordW_append, wordW_append, wordW_reverseC]
@@ -227,7 +223,7 @@ theorem card_centralizer_e6Two :
     Nat.card (Subgroup.centralizer
       ({(coxeterSystem Tag.E6).wordProd e6TwoWord} : Set (WeylGroup Tag.E6))) = 1152 := by
   have h := card_conjClass_mul_card_centralizer ww6
-  rw [card_conjClass_e6Two, CFSG.RankThree.E6.card_weylGroup_E6] at h
+  rw [card_conjClass_e6Two, Timmesfeld.Tables.T1b.card_weylGroup_E6] at h
   rw [← ww6_eq]
   omega
 
@@ -285,8 +281,6 @@ theorem exists_conj_centralizer_mem
   rw [hS, Subgroup.mem_subgroupOf] at hg
   exact ⟨g.1, g.2, hg⟩
 
-theorem QE_card : Nat.card Q6 = 9 := Q6_card
-
 theorem QE_le_centralizer :
     Q6 ≤ Subgroup.centralizer
       ({(coxeterSystem Tag.E6).wordProd e6TwoWord} : Set (WeylGroup Tag.E6)) :=
@@ -299,7 +293,7 @@ theorem exists_conj_centralizer_mem_Q6 {x : WeylGroup Tag.E6}
     ∃ g ∈ Subgroup.centralizer
       ({(coxeterSystem Tag.E6).wordProd e6TwoWord} : Set (WeylGroup Tag.E6)),
       g * x * g⁻¹ ∈ Q6 :=
-  exists_conj_centralizer_mem QE_le_centralizer QE_card hx hx3
+  exists_conj_centralizer_mem QE_le_centralizer CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.Q6_card hx hx3
 
 end Weyl
 

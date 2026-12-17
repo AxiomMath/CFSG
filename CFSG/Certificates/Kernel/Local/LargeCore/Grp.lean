@@ -82,3 +82,11 @@ open CFSG.KC.Loop
 end CFSG.KC.LL
 
 end
+
+namespace CFSG.KS.SporSch.HNXP
+open CFSG.KC.LL
+set_option maxRecDepth 100000
+
+public theorem letB_eq' (v : Nat) (k : Nat → Bool) : letB v k = k v := by cases v <;> rfl
+
+end CFSG.KS.SporSch.HNXP

@@ -25,11 +25,11 @@ theorem elementaryCommonFixedSubspace_mem (x : Additive V) :
 
 @[expose] def elementaryCommonFixedSubspaceEquiv :
     let : IsElementaryAbelian p (fixedPointSubgroup A V) :=
-      elementary_subgroup (fixedPointSubgroup A V)
+      RankThree.PartOne.CTP.isElementaryAbelian_of_subgroup (fixedPointSubgroup A V)
     Additive (fixedPointSubgroup A V) ≃ₗ[ZMod p]
       elementaryCommonFixedSubspace (A := A) (V := V) (p := p) := by
   let : IsElementaryAbelian p (fixedPointSubgroup A V) :=
-    elementary_subgroup (fixedPointSubgroup A V)
+    RankThree.PartOne.CTP.isElementaryAbelian_of_subgroup (fixedPointSubgroup A V)
   let e : Additive (fixedPointSubgroup A V) ≃+
       elementaryCommonFixedSubspace (A := A) (V := V) (p := p) :=
     { toFun := fun x => ⟨Additive.ofMul (x.toMul : V),
@@ -43,12 +43,12 @@ theorem elementaryCommonFixedSubspace_mem (x : Additive V) :
 
 theorem elementaryCommonFixedSubspace_finrank :
     let : IsElementaryAbelian p (fixedPointSubgroup A V) :=
-      elementary_subgroup (fixedPointSubgroup A V)
+      RankThree.PartOne.CTP.isElementaryAbelian_of_subgroup (fixedPointSubgroup A V)
     Module.finrank (ZMod p) (Additive (fixedPointSubgroup A V)) =
       Module.finrank (ZMod p)
         (elementaryCommonFixedSubspace (A := A) (V := V) (p := p)) := by
   let : IsElementaryAbelian p (fixedPointSubgroup A V) :=
-    elementary_subgroup (fixedPointSubgroup A V)
+    RankThree.PartOne.CTP.isElementaryAbelian_of_subgroup (fixedPointSubgroup A V)
   exact (elementaryCommonFixedSubspaceEquiv (A := A) (V := V) (p := p)).finrank_eq
 
 theorem elementary_common_fixed_card_eq_pow_subspace_finrank [Finite V] :
@@ -56,14 +56,14 @@ theorem elementary_common_fixed_card_eq_pow_subspace_finrank [Finite V] :
       p ^ Module.finrank (ZMod p)
         (elementaryCommonFixedSubspace (A := A) (V := V) (p := p)) := by
   let : IsElementaryAbelian p (fixedPointSubgroup A V) :=
-    elementary_subgroup (fixedPointSubgroup A V)
+    RankThree.PartOne.CTP.isElementaryAbelian_of_subgroup (fixedPointSubgroup A V)
   rw [elementary_card_eq_pow_finrank (p := p), elementaryCommonFixedSubspace_finrank]
 
 theorem elementary_fixed_card_eq_pow_subspace_finrank [Finite V] (a : A) :
     Nat.card (actorFixedSubgroup (I := V) a) =
       p ^ Module.finrank (ZMod p) (elementaryActorFixedSubspace (V := V) (p := p) a) := by
   let : IsElementaryAbelian p (actorFixedSubgroup (I := V) a) :=
-    elementary_subgroup (actorFixedSubgroup (I := V) a)
+    RankThree.PartOne.CTP.isElementaryAbelian_of_subgroup (actorFixedSubgroup (I := V) a)
   rw [elementary_card_eq_pow_finrank (p := p), elementaryActorFixedSubspace_finrank]
 
 theorem klein_four_exact_fixed_space_dimension_identity [Finite A] [IsKleinFour A]

@@ -4,6 +4,12 @@ public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.ComponentClassification.Quasisimple
 public import CFSG.Quasithin.Background.B1MoreElevenA
 public import CFSG.Quasithin.Background.B1MoreNineD
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -18,10 +24,6 @@ section Group
 
 variable {Ω : Type*} [Group Ω]
 
-theorem conj_mem_pCoreOf_gen {H : Subgroup Ω} {h q : Ω} (hh : h ∈ H) (hq : q ∈ pCoreOf 2 H) :
-    h * q * h⁻¹ ∈ pCoreOf 2 H :=
-  (Subgroup.mem_normalizer_iff.mp (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H hh) q).mp hq
-
 theorem pCoreOf_commute_of_odd_normal [Finite Ω] {H R : Subgroup Ω} (hRH : R ≤ H)
     (hRn : ∀ h ∈ H, ∀ r ∈ R, h * r * h⁻¹ ∈ R) (hRodd : ∀ r ∈ R, Odd (orderOf r)) :
     ∀ q ∈ pCoreOf 2 H, ∀ r ∈ R, q * r = r * q := by
@@ -31,13 +33,13 @@ theorem pCoreOf_commute_of_odd_normal [Finite Ω] {H R : Subgroup Ω} (hRH : R �
   have h1 : q * r * q⁻¹ * r⁻¹ ∈ R := R.mul_mem (hRn q hqH r hr) (R.inv_mem hr)
   have h2 : q * r * q⁻¹ * r⁻¹ ∈ pCoreOf 2 H := by
     have : r * q⁻¹ * r⁻¹ ∈ pCoreOf 2 H :=
-      conj_mem_pCoreOf_gen (hRH hr) ((pCoreOf 2 H).inv_mem hq)
+      EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj (hRH hr) ((pCoreOf 2 H).inv_mem hq)
     have e : q * r * q⁻¹ * r⁻¹ = q * (r * q⁻¹ * r⁻¹) := by group
     rw [e]
     exact (pCoreOf 2 H).mul_mem hq this
   obtain ⟨k, hk⟩ := hQ2 ⟨_, h2⟩
   have hk' : (q * r * q⁻¹ * r⁻¹) ^ 2 ^ k = 1 := congrArg Subtype.val hk
-  have h3 : q * r * q⁻¹ * r⁻¹ = 1 := B19Aux.eq_one_of_odd_orderOf_of_pow (hRodd _ h1) hk'
+  have h3 : q * r * q⁻¹ * r⁻¹ = 1 := eq_one_of_odd_orderOf (hRodd _ h1) hk'
   calc q * r = (q * r * q⁻¹ * r⁻¹) * (r * q) := by group
     _ = r * q := by rw [h3, one_mul]
 
@@ -125,7 +127,7 @@ theorem commutator_autSub_eq [Finite V] {K A : Subgroup (MulAut V)} {U : Subgrou
   have hAn : ∀ a ∈ A, ∀ k ∈ K, a * k * a⁻¹ ∈ K := fun a ha k hk =>
     conj_mem_of_commutator_eq hKA ha hk
   apply le_antisymm
-  · refine commutator_le_of_normalizes (le_normalizer_of_conj fun φ hφ ψ hψ => ?_)
+  · refine comm_le_of_le_normalizer (LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun φ hφ ψ hψ => ?_)
     exact autSub_conj_mem hAn hφ hψ
   · intro φ hφ
     obtain ⟨k, hkK, rfl⟩ := mem_autSub.1 hφ

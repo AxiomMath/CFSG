@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch1Rank
 public import CFSG.Quasithin.EmptyFaithful.S153D35
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -48,46 +49,6 @@ namespace S153I
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ Yp I L : Subgroup G} {t : G}
 
-theorem isPGroup_three_OTwoQuot_Yp (hF : Facts15311 T M V₁ Yp I) : IsPGroup 3 (OTwoQuot Yp) := by
-  rcases hF.struct_Yp with he | ⟨-, hcard, -⟩
-  · obtain ⟨e⟩ := he
-    have h3 : ∀ m : Multiplicative (Fin 2 → ZMod 3), m ^ 3 ^ 1 = 1 := by
-      intro m
-      apply Multiplicative.toAdd.injective
-      funext i
-      have h1 : ∀ a : ZMod 3, 3 • a = 0 := by decide
-      simpa [toAdd_pow] using h1 (Multiplicative.toAdd m i)
-    intro x
-    refine ⟨1, ?_⟩
-    apply e.injective
-    rw [map_pow, map_one]
-    exact h3 _
-  · exact IsPGroup.of_card (n := 3) hcard
-
-theorem exists_orderOf_eq_three_pow (hF : Facts15311 T M V₁ Yp I) {x : G} (hx : x ∈ Yp)
-    (hodd : Odd (orderOf x)) : ∃ k : ℕ, orderOf x = 3 ^ k := by
-  have hP := isPGroup_three_OTwoQuot_Yp hF
-  let y : ↥Yp := ⟨x, hx⟩
-  obtain ⟨k, hk⟩ := hP (QuotientGroup.mk y : OTwoQuot Yp)
-  have hmem : y ^ 3 ^ k ∈ CFSG.Open.pCore 2 ↥Yp := by
-    have : (QuotientGroup.mk (y ^ 3 ^ k) : OTwoQuot Yp) = 1 := by
-      rw [QuotientGroup.mk_pow]
-      exact hk
-    exact (QuotientGroup.eq_one_iff _).mp this
-  obtain ⟨j, hj⟩ := (CFSG.LieType.BorelTits.pCore_isPGroup 2 :
-    IsPGroup 2 (CFSG.Open.pCore 2 ↥Yp)) ⟨y ^ 3 ^ k, hmem⟩
-  have hpow : y ^ (3 ^ k * 2 ^ j) = 1 := by
-    have := congrArg Subtype.val hj
-    simpa [pow_mul] using this
-  have hord : orderOf y ∣ 3 ^ k * 2 ^ j := orderOf_dvd_of_pow_eq_one hpow
-  have hx' : orderOf y = orderOf x := Subgroup.orderOf_mk x hx
-  have hodd' : Odd (orderOf y) := hx' ▸ hodd
-  have hcop : Nat.Coprime (orderOf y) (2 ^ j) :=
-    Nat.Coprime.pow_right j (Nat.coprime_two_right.mpr hodd')
-  have h3 : orderOf y ∣ 3 ^ k := hcop.dvd_of_dvd_mul_right hord
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp h3
-  exact ⟨i, hx' ▸ hi⟩
-
 theorem concl15337_one_of_ne (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h122 : Lemma122A)
     (c : CtxComp2 T Mc M V₁ V₂ Yp I L t) (hne : L ≠ conjClosure L (Sgp153 T V₁)) :
     Yp ≤ conjClosure L (Sgp153 T V₁) := by
@@ -109,7 +70,7 @@ theorem concl15337_one_of_ne (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h122 : Lemma
     intro h
     apply hsz
     have : s * z * s⁻¹ ∈ L'' := by
-      rw [hL'', A38.mem_map_conj]
+      rw [hL'', burnsideJ27_mem_map_conj]
       have e : s⁻¹ * (s * z * s⁻¹) * s = z := by group
       rw [e]
       exact hz
@@ -153,7 +114,7 @@ theorem concl15337_one_of_ne (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h122 : Lemma
       _ ≤ _ := by
         rw [oTwoUpper, Subgroup.closure_le]
         rintro x ⟨hx, hodd⟩
-        exact Subgroup.subset_closure ⟨hYI hx, exists_orderOf_eq_three_pow c.facts11 hx hodd⟩
+        exact Subgroup.subset_closure ⟨hYI hx, S153F.exists_orderOf_eq_three_pow c.facts11 hx hodd⟩
   exact hYle.trans (h122'.le.trans hcc)
 
 theorem input15337_of_named_inputs (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h122 : Lemma122A)

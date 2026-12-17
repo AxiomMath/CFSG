@@ -2,6 +2,7 @@ module
 
 public import CFSG.Certificates.Kernel.BalanceSC.SylowEq
 import CFSG.Certificates.Kernel.Spor.RawOrbHead
+import CFSG.Init.Data.Nat.Fold
 
 public section
 
@@ -24,7 +25,7 @@ theorem zipAll_cons_nil {α β : Type} (f : α → β → Bool) (a : α) (as : L
 theorem zipAll_cons_cons {α β : Type} (f : α → β → Bool) (a : α) (as : List α) (b : β)
     (bs : List β) : zipAll f (a :: as) (b :: bs) = (f a b && zipAll f as bs) := by
   change bAnd(f a b, zipAll f as bs) = _
-  rw [bAnd_eq]
+  rw [KS.Raw.Orb.bAnd_eq]
 
 theorem zipAll_mem {α β : Type} {f : α → β → Bool} :
     ∀ {as : List α} {bs : List β}, zipAll f as bs = true → ∀ a ∈ as, ∃ b ∈ bs, f a b = true
@@ -100,7 +101,7 @@ theorem gen_eqA {k : ℕ} (hk : k < 3) : eqA n (gensA n)[k]! (unpack n 4 (G k)) 
   rw [List.all_eq_true] at h1
   rw [eqA, nat_all_iff]
   intro i hi
-  rw [CFSG.KS.Raw.Orb.unpack_get hi, beq_iff_eq]
+  rw [KS.SporSch.unpack_getT hi, beq_iff_eq]
   exact Nat.eq_of_beq_eq_true (h1 i (List.mem_range.2 hi))
 
 variable [NeZero n] (hn : 8 ≤ n) (hn' : n ≤ 11)

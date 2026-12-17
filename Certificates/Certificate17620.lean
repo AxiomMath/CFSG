@@ -10,7 +10,4 @@ namespace Certificates
 
 open CertificateChecks
 
-open CFSG.HardMathSupport.Dickson.I271.TabCo1ThreeA in
-theorem certificate17620 : threeACheck () = true := KernelCo1B.Bound17620.c17620
-
 end Certificates

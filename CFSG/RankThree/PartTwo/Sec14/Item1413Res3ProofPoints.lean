@@ -25,6 +25,8 @@ import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsometry
 import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 import CFSG.RankThree.GroupTheory.SteinbergBYAlphaTransport
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -82,12 +84,6 @@ theorem pow_eq_mod [Finite G] (h : Frame2 L c a) {i j k l : ℕ}
 
 end Frame2
 
-theorem zpowers_sq_eq {x : G} (hx : x ^ 3 = 1) : Subgroup.zpowers (x ^ 2) = Subgroup.zpowers x := by
-  refine le_antisymm (Subgroup.zpowers_le.mpr (Subgroup.npow_mem_zpowers x 2))
-    (Subgroup.zpowers_le.mpr ?_)
-  have h2 : (x ^ 2) ^ 2 ∈ Subgroup.zpowers (x ^ 2) := Subgroup.npow_mem_zpowers _ 2
-  rwa [← pow_mul, show 2 * 2 = 3 + 1 by norm_num, pow_add, hx, one_mul, pow_one] at h2
-
 namespace Frame2
 
 variable {L : Subgroup G} {c a : G}
@@ -101,7 +97,7 @@ theorem zpowers_ca2 (h : Frame2 L c a) :
     rw [h.pow_pow, show 2 * 2 = 3 + 1 by norm_num, pow_add, h.hc3, one_mul]
   calc Subgroup.zpowers (c * a ^ 2) = Subgroup.zpowers ((c ^ 2 * a ^ 1) ^ 2) := by
         rw [h2, pow_one]
-    _ = Subgroup.zpowers (c ^ 2 * a ^ 1) := zpowers_sq_eq h3
+    _ = Subgroup.zpowers (c ^ 2 * a ^ 1) := Proof1510Fuse.zpowers_pow_two_eq_of_pow_three h3
     _ = Subgroup.zpowers (c ^ 2 * a) := by rw [pow_one]
 
 theorem zpowers_c2a2 (h : Frame2 L c a) :
@@ -111,7 +107,7 @@ theorem zpowers_c2a2 (h : Frame2 L c a) :
     simp only [one_mul, h.hc3, h.ha3]
   have h2 : (c ^ 1 * a ^ 1) ^ 2 = c ^ 2 * a ^ 2 := by
     rw [h.pow_pow]
-  rw [← h2, zpowers_sq_eq h3, pow_one, pow_one]
+  rw [← h2, Proof1510Fuse.zpowers_pow_two_eq_of_pow_three h3, pow_one, pow_one]
 
 theorem zpowers_cases (h : Frame2 L c a) {i j : ℕ} (hne : c ^ i * a ^ j ≠ 1) :
     Subgroup.zpowers (c ^ i * a ^ j) = Subgroup.zpowers c ∨
@@ -127,14 +123,14 @@ theorem zpowers_cases (h : Frame2 L c a) {i j : ℕ} (hne : c ^ i * a ^ j ≠ 1)
   · exact absurd (by simp) hne
   · simp
   · right; left
-    rw [pow_zero, one_mul, zpowers_sq_eq h.ha3]
+    rw [pow_zero, one_mul, Proof1510Fuse.zpowers_pow_two_eq_of_pow_three h.ha3]
   · simp
   · simp
   · right; right; right
     rw [pow_one]
     exact h.zpowers_ca2
   · left
-    rw [pow_zero, mul_one, zpowers_sq_eq h.hc3]
+    rw [pow_zero, mul_one, Proof1510Fuse.zpowers_pow_two_eq_of_pow_three h.hc3]
   · right; right; right
     rw [pow_one]
   · right; right; left
@@ -247,7 +243,7 @@ theorem not_mem_of_type
   rcases htype with hA7 | hL3 | hM12 | hM22
   · obtain ⟨φ⟩ := hA7
     exact Sec13.not_mem_of_center_eq_bot hD
-      (Sec13.center_eq_bot_of_mulEquiv φ Sec13.isPerfect_center_alt7.2)
+      (GorensteinWalter.center_eq_bot_of_mulEquiv φ Sec13.isPerfect_center_alt7.2)
   · have hq := Sec6.isQuasisimple_of_mem_thetaComponentsAt hD.mem_thetaComponentsAt
     have : Nontrivial (↥L ⧸ aschbacherSolvableCore 3 ↥L) := by
       obtain ⟨-, -, a, b, hab⟩ := hq
@@ -279,13 +275,6 @@ theorem facts_of_type
   · exact ⟨h9, eq_sup_of_card_nine hD h9 (fun h => hcL h.2)⟩
   · exact absurd hP hPGL
   · exact absurd hcL' hcL
-
-omit [Finite G] in
-theorem three_dvd_card_of_card_inf {A L : Subgroup G} (h9 : Nat.card (A ⊓ L : Subgroup G) = 9) :
-    3 ∣ Nat.card L := by
-  have h1 : Nat.card (A ⊓ L : Subgroup G) ∣ Nat.card L := Subgroup.card_dvd_of_le inf_le_right
-  rw [h9] at h1
-  exact (show (3 : ℕ) ∣ 9 by norm_num).trans h1
 
 theorem nonempty_thetaQuot_map_conj (L : Subgroup G) (w : G) :
     Nonempty (↥L ⧸ aschbacherSolvableCore 3 ↥L ≃*

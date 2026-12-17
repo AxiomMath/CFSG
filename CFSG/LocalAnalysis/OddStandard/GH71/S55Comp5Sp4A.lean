@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.GH71.S55Comp5Gen
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.RootSp2
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -14,11 +15,6 @@ open scoped MatrixGroups
 variable {K : Type} [Field K]
 
 namespace C5
-
-theorem coords_compl : (coords (0 : Fin 2) : Set (Fin 2 ⊕ Fin 2))ᶜ = coords 1 := by
-  ext a
-  rw [Set.mem_compl_iff, mem_coords, mem_coords]
-  rcases a with a | a <;> fin_cases a <;> simp
 
 theorem longBlock_mem_supp0 (A : SL(2, K)) : longBlock K 2 0 A ∈ suppGroup (coords 0) := by
   rw [← longRootSp2_eq_suppGroup]
@@ -89,7 +85,7 @@ theorem range_blockPair_le_normalizer [Finite K] :
     (blockPair (K := K)).range ≤ normalizer (longRootSp2 K 2 0 : Set (StatedSp 2 K)) := by
   have : Fintype K := Fintype.ofFinite K
   rintro _ ⟨⟨A, B⟩, rfl⟩
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   rintro _ ⟨C, rfl⟩
   rw [blockPair_apply]
   refine ⟨A * C * A⁻¹, ?_⟩

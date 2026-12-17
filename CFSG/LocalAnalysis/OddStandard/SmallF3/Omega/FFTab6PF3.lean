@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFFundamental
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -10,17 +12,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.OddStandard.SmallF3.Omega
 
 open Subgroup CFSG.Blueprint
-
-private theorem ff_sq_of_orderOf_eq_two {G : Type} [Group G] {x : G} (hx : orderOf x = 2) :
-    x * x = 1 := by
-  rw [← pow_two, ← hx]
-  exact pow_orderOf_eq_one x
-
-private theorem ff_dinv_of_kindP {G : Type} [Group G] [Finite G] {L : Subgroup G} {s : G}
-    (hGA : CFSG.Open.GriessAllModelsStatement) (hL : IsOm6P L) (hs2 : orderOf s = 2)
-    (hsn : s ∈ Subgroup.normalizer (L : Set G)) {k : ℕ} (h : KindP L s k) (hk : k < 5) :
-    DInv L s k :=
-  (ff_kindP_iff_dinv (k := k) hGA hL hs2 hsn hk).mp h
 
 private theorem ff_orderOf_eq_two_of_induces_i2 {G : Type} [Group G] [Finite G] {L : Subgroup G}
     (hGA : CFSG.Open.GriessAllModelsStatement) (hL : IsOm6P L) {v : G} (hv : v ∈ L)
@@ -59,7 +50,7 @@ theorem ff_prod_i2 (hGA : CFSG.Open.GriessAllModelsStatement) :
   intro G _ _ L hL v hv hType u hu hu2
   have hz := ff_center_eq_bot_six_plus hGA hL
   have hv2 : orderOf v = 2 := ff_orderOf_eq_two_of_induces_i2 hGA hL hv hType
-  have hss : v * v = 1 := ff_sq_of_orderOf_eq_two hv2
+  have hss : v * v = 1 := mul_self_eq_one_of_orderOf_eq_two hv2
   obtain ⟨V, _, _, _, Q, hQ, e, hdim, hsgn⟩ := ff_exists_model_six_plus hL
   have h5 : 5 ≤ Module.finrank (ZMod 3) V := by omega
   let y : ↥(omegaProj hQ) := ffPhi hz e ⟨v, hv⟩
@@ -69,7 +60,7 @@ theorem ff_prod_i2 (hGA : CFSG.Open.GriessAllModelsStatement) :
   have hD1 : DInv L v 1 :=
     ff_dinv_of_kindP hGA hL hv2 hsn (show KindP L v 1 from hType) (by norm_num)
   have hyKM1 : KM1 (projOrthToProjSim Q (y : ProjOrth Q)) :=
-    ff_KM1_of_dinv1 hQ hdim hsgn hz e hInd hss hD1
+    ff_KM1_of_dinv1_aux hQ hdim hsgn hz e hInd hss hD1
   have huL : u ∈ L := ff_XOut_le L v hu
   have hwmem : ffPhi hz e ⟨u, huL⟩ ∈
       twoPrimeRes (twoRes (ffFix hQ (by omega) (projOrthToProjSim Q (y : ProjOrth Q)))) :=
@@ -94,7 +85,7 @@ theorem ff_excl (hGA : CFSG.Open.GriessAllModelsStatement) :
     ∀ s : G, orderOf s = 2 → s ∈ normalizer (L : Set G) →
       ∀ i j : ℕ, i < 5 → j < 5 → i ≠ j → KindP L s i → ¬ KindP L s j := by
   intro G _ _ L hL s hs2 hsn i j hi hj hij hI hJ
-  exact hij (ff_dinv_excl L s hi hj (ff_dinv_of_kindP hGA hL hs2 hsn hI hi)
+  exact hij (ff_dinv_excl_aux L s hi hj (ff_dinv_of_kindP hGA hL hs2 hsn hI hi)
     (ff_dinv_of_kindP hGA hL hs2 hsn hJ hj))
 
 theorem ff_xout_eq (hGA : CFSG.Open.GriessAllModelsStatement) :
@@ -104,13 +95,13 @@ theorem ff_xout_eq (hGA : CFSG.Open.GriessAllModelsStatement) :
   intro G _ _ L hL s hs2 hsn hl
   have hz := ff_center_eq_bot_six_plus hGA hL
   have hev := ff_two_dvd_card_of_isOmega6Plus hL.2
-  rcases ff_dinv_classify hGA hL hs2 hsn with hc | h0 | h1 | h2 | h3 | h4
+  rcases ff_dinv_classify_aux hGA hL hs2 hsn with hc | h0 | h1 | h2 | h3 | h4
   · obtain ⟨hLay, hX⟩ := ff_layerCent_eq_of_central hL.1 hz hev hc
     exact hX.trans hLay.symm
-  · exact absurd (ff_layerCent_eq_bot_of_solvable L s h0.2.2) hl
+  · exact absurd (ff_layerCent_eq_bot_of_solvable_aux L s h0.2.2) hl
   · exact h1.2.2.2
   · exact h2.2.2
-  · exact absurd (ff_layerCent_eq_bot_of_solvable L s h3.2) hl
+  · exact absurd (ff_layerCent_eq_bot_of_solvable_aux L s h3.2) hl
   · exact h4.2.2
 
 theorem ff_xout_i3 (hGA : CFSG.Open.GriessAllModelsStatement) :
@@ -123,10 +114,10 @@ theorem ff_xout_i3 (hGA : CFSG.Open.GriessAllModelsStatement) :
   obtain ⟨V, _, _, _, Q, hQ, e, hdim, hsgn⟩ := ff_exists_model_six_plus hL
   have h5 : 5 ≤ Module.finrank (ZMod 3) V := by omega
   obtain ⟨x, hs⟩ := ff_exists_induces hQ (Or.inr ⟨hdim, Or.inl hsgn⟩) e hsn
-  have hss : s * s = 1 := ff_sq_of_orderOf_eq_two hs2
+  have hss : s * s = 1 := mul_self_eq_one_of_orderOf_eq_two hs2
   have hD3 : DInv L s 3 :=
     ff_dinv_of_kindP hGA hL hs2 hsn (show KindP L s 3 from h) (by norm_num)
-  have hKM3 : KM3 x := ff_KM3_of_dinv3 hQ hdim hsgn hz e hs hss hD3
+  have hKM3 : KM3 x := ff_KM3_of_dinv3_aux hQ hdim hsgn hz e hs hss hD3
   have hxTC : XTwoCore ↥(ffFix hQ (by omega) x) := ff_K3_xTwoCore hQ hdim hsgn hKM3
   obtain ⟨f, _⟩ := ff_exists_centEquiv hQ h5 hz e hs
   exact (ff_X_eq_pCore_iff (C := L ⊓ centralizer ({s} : Set G)) f).mpr hxTC

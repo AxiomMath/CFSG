@@ -112,7 +112,7 @@ theorem kd264X1UnTorusGood7 {N : ℕ} (hN : 7 ≤ N) (A : Subgroup (MulAut (xunM
     have h3 : Nat.card xunKˣ ^ 3 ≤ 3 ^ 3 := Nat.pow_le_pow_left hunit_card 3
     omega
   have hcardPl : Nat.card Pl = Nat.card ψ.range * Nat.card Tp :=
-    card_eq_card_range_mul_card_ker ψ
+    GH74.GLS.Stage2.Signalizer.Odd87.card_eq_range_mul_ker ψ
   have hTpcard : 27 ≤ Nat.card Tp := by
     have h1 : Nat.card ψ.range * Nat.card Tp ≤ 27 * Nat.card Tp :=
       Nat.mul_le_mul_right _ hrange_card
@@ -126,7 +126,7 @@ theorem kd264X1UnTorusGood7 {N : ℕ} (hN : 7 ≤ N) (A : Subgroup (MulAut (xunM
   have hφTrange : φT.range = F := by
     rw [hφT, MonoidHom.range_comp, Subgroup.range_subtype]
   have hFcard : Nat.card F * Nat.card φT.ker = Nat.card T := by
-    have := card_eq_card_range_mul_card_ker φT
+    have := GH74.GLS.Stage2.Signalizer.Odd87.card_eq_range_mul_ker φT
     rw [hφTrange] at this
     exact this.symm
   have hkerφ : Nat.card φT.ker ≤ 4 := by
@@ -171,7 +171,7 @@ theorem kd264X1UnTorusGood7 {N : ℕ} (hN : 7 ≤ N) (A : Subgroup (MulAut (xunM
     omega
   have hgood := isGood_of_torus hN1 hN4 i0 rfl T hTdiag hTfour hsepT
   have hFA : F ≤ A := Subgroup.map_le_iff_le_comap.2 hTle
-  have hFel : IsElemAbelian 3 F := isElemAbelian_mono hA hFA
+  have hFel : IsElemAbelian 3 F := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hA hFA
   exact ⟨F, hFA, hFel, two_le_pRank_of_card7 hFel hF7, hgood⟩
 
 end CFSG.LocalAnalysis.GLTheoremA.KD264Lie.RowX1Un

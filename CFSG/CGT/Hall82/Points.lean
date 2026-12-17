@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4NXAct
 public import CFSG.LocalAnalysis.GL83PartI.I_22_5.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -44,13 +46,6 @@ theorem mem_normalizer_of_conj_smul_eq_self {W : Subgroup G} {g : G}
     _ ↔ g⁻¹ * x * g ∈ W := by simp
 
 omit [Finite G] in
-theorem conj_smul_eq_self_of_mem_normalizer {W : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (W : Set G)) : MulAut.conj g • W = W := by
-  ext x
-  rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, MulAut.smul_def, MulAut.conj_inv_apply]
-  exact (Subgroup.mem_normalizer_iff''.mp hg x).symm
-
-omit [Finite G] in
 theorem conj_smul_inf_centralizer {V : Subgroup G} {g s : G}
     (hg : g ∈ Subgroup.normalizer (V : Set G)) :
     MulAut.conj g • (V ⊓ Subgroup.centralizer ({s} : Set G)) =
@@ -72,26 +67,6 @@ theorem conj_smul_inf_centralizer {V : Subgroup G} {g s : G}
     · calc (g⁻¹ * x * g) * s = g⁻¹ * (x * (g * s * g⁻¹)) * g := by group
         _ = g⁻¹ * ((g * s * g⁻¹) * x) * g := by rw [hxs]
         _ = s * (g⁻¹ * x * g) := by group
-
-omit [Finite G] in
-theorem centralizer_singleton_eq_of_zpowers_eq {a b : G}
-    (h : Subgroup.zpowers a = Subgroup.zpowers b) :
-    Subgroup.centralizer ({a} : Set G) = Subgroup.centralizer ({b} : Set G) := by
-  have hca : Subgroup.centralizer (Subgroup.zpowers a : Set G) =
-      Subgroup.centralizer ({a} : Set G) := by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  have hcb : Subgroup.centralizer (Subgroup.zpowers b : Set G) =
-      Subgroup.centralizer ({b} : Set G) := by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  apply le_antisymm
-  · rw [← hca]
-    apply Subgroup.centralizer_le
-    rw [Set.singleton_subset_iff, h]
-    exact Subgroup.mem_zpowers b
-  · rw [← hcb]
-    apply Subgroup.centralizer_le
-    rw [Set.singleton_subset_iff, ← h]
-    exact Subgroup.mem_zpowers a
 
 theorem conj_smul_eq_self_of_le_centralizer {W : Subgroup G} {c : G}
     (hc : W ≤ Subgroup.centralizer ({c} : Set G)) :
@@ -343,7 +318,7 @@ theorem PointsHyp.card_fix (h : PointsHyp V L z) {s : G} (hs : s ∈ L) (h5 : or
     Nat.card ↥(V ⊓ Subgroup.centralizer ({s} : Set G)) = 4 := by
   classical
   have hsN : s ∈ Subgroup.normalizer (V : Set G) := h.norm hs
-  have hfix : MulAut.conj s • V = V := conj_smul_eq_self_of_mem_normalizer hsN
+  have hfix : MulAut.conj s • V = V := conj_smul_eq_of_mem_normalizer hsN
   have hmod := card_inf_centralizer_modEq_of_conj_smul_eq_self (W := V) h5 hfix
   have hdvd : Nat.card ↥(V ⊓ Subgroup.centralizer ({s} : Set G)) ∣ 64 := by
     rw [← h.card]
@@ -781,7 +756,7 @@ theorem PointsHyp.inf_sup_eq_bot (h : PointsHyp V L z) :
   have hPP'bot : P ⊓ P' = ⊥ := h.inf_eq_bot_of_ne hP hP' hPP'
   have hℓcard : Nat.card ℓ = 16 := by
     dsimp only [ℓ]
-    rw [GL83.CompFam.card_sup_of_commute_of_inf_eq_bot
+    rw [Quasithin.H13.S126L26.card_sup_of_comm
       (fun x hx y hy => h.comm x (hPle hx) y (hP'le hy)) hPP'bot]
     rw [hPcard, hP'card]
   have hzℓ : MulAut.conj z • ℓ = ℓ := by

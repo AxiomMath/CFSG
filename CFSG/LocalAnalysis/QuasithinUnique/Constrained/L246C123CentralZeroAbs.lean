@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C123SylowA7
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 public import CFSG.Quasithin.Background.B1MoreQuot
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

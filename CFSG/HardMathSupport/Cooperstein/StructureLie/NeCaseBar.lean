@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Cooperstein.StructureLie.NeCaseNoA4
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput.Defs
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86ModelCore
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.ParabolicCase
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_11
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -134,7 +137,7 @@ theorem hlie_of_centralizerInRadical (hA : Asc81bHyp X S) (hL : IsTwoPrimeCompon
     rw [← pow_mul, mul_comm, pow_mul, ha', one_pow]
   have hK : IsSubnormal Lb ⊤ := hL.component.2.1
   have hH : CFSG.pCore 2 (↥X ⧸ CFSG.pCore 2 ↥X) = ⊥ :=
-    CFSG.AGLEmbedding.pCore_quotient_pCore_eq_bot' 2
+    SteinbergBS.pCore_quotient_pCore_eq_bot 2
   have h3 : r ^ 3 = 1 := eq_one_of_central_two_element hH hK hr3L hr3c hr3two
   have hr1 : r = 1 := eq_one_of_pow_three_of_pow_two h3 ha'
   simp only [hr1, one_mul] at hrz

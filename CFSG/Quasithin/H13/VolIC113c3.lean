@@ -11,13 +11,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G] {L T : Subgroup G}
 
-theorem blockZ_eq_bot_of_alt3 (hL : IsShort2 L) (h3 : IsAltType L 3) : blockZ L = ⊥ := by
-  obtain ⟨-, -, -, -, -, hZ, -⟩ := hL.alt3_structure h3
-  rw [eq_bot_iff]
-  rintro z ⟨hzU, hzC⟩
-  exact hZ z ((C1.blockU_le_blockQ hL).trans (C1.blockQ_le L) hzU) fun l hl =>
-    (Subgroup.mem_centralizer_iff.mp hzC l hl).symm
-
 theorem pCoreOf_eq_sup_of_alt3 (hL : IsShort2 L) (hT : IsSylowTwoOf T (L ⊔ T))
     (hTN : T ≤ Subgroup.normalizer (L : Set G)) (h3 : IsAltType L 3) :
     pCoreOf 2 (L ⊔ T) = blockU L ⊔ (T ⊓ Subgroup.centralizer (L : Set G)) := by

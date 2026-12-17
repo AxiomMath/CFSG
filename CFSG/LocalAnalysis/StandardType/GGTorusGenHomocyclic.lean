@@ -7,6 +7,7 @@ import CFSG.GH74.Uniqueness.Section14Primary
 import CFSG.RankThree.PartOne.K1214.CycAlg
 import CFSG.GroupTheory.ConjClassGeneration
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -318,8 +319,8 @@ theorem ggTorusGenR_of_torusIrred {p r n e : ℕ} [Fact p.Prime] {R : Type} [Gro
   have hJ' : IsComponentOf J' (Subgroup.centralizer {x'}) := by
     have hJ_open : CFSG.Open.IsComponentOf J (Subgroup.centralizer {x}) :=
       (CFSG.Assembly.isComponentOf_iff_open).1 hJ
-    have h := CFSG.isComponentOf_map_mulEquiv (MulAut.conj c₀⁻¹) hJ_open
-    rw [CFSG.centralizer_singleton_map] at h
+    have h := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map (MulAut.conj c₀⁻¹) hJ_open
+    rw [map_centralizer_singleton_eq] at h
     exact (CFSG.Assembly.isComponentOf_iff_open).2 (by simpa [hJ'_def, hx'_def] using h)
   obtain ⟨s, hsJ', hsT, hse⟩ := hcomp x' hx'A hx'1 J' hJ'
   set S₀ : Subgroup R := Subgroup.zpowers s with hS₀_def

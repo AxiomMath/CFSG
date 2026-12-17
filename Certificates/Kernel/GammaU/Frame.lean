@@ -5,6 +5,8 @@ public import Certificates.Kernel.GammaU.FrameOK
 public import Certificates.Kernel.GammaU.Triple
 public import Certificates.Kernel.GammaU.CensusCfgOK
 public import CFSG.Certificates.Kernel.GammaUFrameSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 set_option maxRecDepth 100000
 
@@ -64,7 +66,7 @@ theorem sa_perm {s j : Nat} (hs : s < 2) (hj : j < 108) :
   have hUP : IsP U (nthD 0 SA s) := by
     rw [hSA, nthD_map _ _ _ #[] hlen]
     have hmem : saGens.getD s #[] ∈ saGens := by
-      rw [getD_of_lt _ hlen]
+      rw [KC.Mtx.getD_of_lt _ hlen]
       exact List.getElem_mem hlen
     exact (isP_packR (List.all_eq_true.1 hrows _ hmem) U).2 hU
   have hd : D0F = d0 := rfl

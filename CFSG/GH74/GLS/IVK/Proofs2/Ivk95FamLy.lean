@@ -14,10 +14,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.IVK CFSG.GH74.GLS.LU.Lo
   CFSG.ClassicalInvolution CFSG.Sporadic.Ly CFSG.Sporadic.Schreier
 open Certificates.certificate3085 (lySeed)
 
-theorem ivk95x_isQuasisimple_of_open {G : Type*} [Group G] (h : CFSG.Open.IsQuasisimple G) :
-    CFSG.IsQuasisimple G :=
-  (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native G).1 h
-
 theorem ivk95_ly :
     Ivk95Empty (fun X _ => NativeSporadic.IsSporadic X .Ly) := by
   obtain ⟨hkey, hq, -, hcardK⟩ := LyProof.K_facts
@@ -49,7 +45,7 @@ theorem ivk95_ly :
         (t := ((LyProof.zJ : J lySeed) : GL (Fin 111) (ZMod 5))) (g := (c : GL (Fin 111) (ZMod 5))) c.2
         (by rw [hc]; simp)).trans
         ((GHInv.centralizerSubtypeEquiv (J lySeed) LyProof.zJ).symm.trans (MulEquiv.subgroupCongr hkey)),
-      ivk95x_isQuasisimple_of_open hq, hcardK⟩
+      Quasithin.B1Red.isQuasisimple_of_open hq, hcardK⟩
   have hq' : CFSG.IsQuasisimple ↥(centralizer ({y} : Set L)) :=
     LocalCores.isQuasisimple_of_mulEquiv φ.symm hqG
   refine hy.false_of_quasisimple_centralizer hq' (fun q hq5 => ?_)

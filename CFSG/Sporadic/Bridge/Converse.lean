@@ -6,9 +6,9 @@ public import CFSG.Sporadic.J1
 public import CFSG.Sporadic.J2
 public import CFSG.Sporadic.ON
 public import CFSG.Milestones.FAM_Th_simplicity
-public import CFSG.Sporadic.B
 public import CFSG.Sporadic.Bridge.Y443Relabel
 public import CFSG.Sporadic.Bridge.Catalogue
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -47,7 +47,7 @@ theorem carrier_finite_simple_of_ne_M :
   | .HN, _ => finite_simple_of Sporadic.HN.fam_hn_simplicity
   | .Ly, _ => finite_simple_of Sporadic.Ly.fam_ly_simplicity
   | .Th, _ => ⟨inferInstanceAs (Finite Th), Milestones.fam_th_simplicity⟩
-  | .B, _ => ⟨inferInstanceAs (Finite B), Sporadic.B.fam_b_simplicity⟩
+  | .B, _ => ⟨inferInstanceAs (Finite B), CFSG.Monster.B.isSimpleGroup_B⟩
   | .M, hs => absurd rfl hs
 
 theorem carrier_M_finite_simple (hcard : Nat.card MonsterY443Derived = monsterOrder)
@@ -79,7 +79,7 @@ theorem tauCeti_finite_simple
     (hcard : Nat.card MonsterY443Derived = monsterOrder)
     (hsimple : IsSimpleGroup MonsterY443Derived) (s : TauCeti.SporadicName) :
     Finite s.Group ∧ IsSimpleGroup s.Group := by
-  obtain ⟨e⟩ := nonempty_carrier_mulEquiv_group s
+  obtain ⟨e⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group s
   obtain ⟨h1, h2⟩ := carrier_finite_simple hcard hsimple s
   exact ⟨Finite.of_equiv _ e.toEquiv, e.symm.isSimpleGroup⟩
 

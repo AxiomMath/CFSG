@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.F6CatAutM12ShapeChk
 public import CFSG.Quasithin.Background.F6CatShapeG22
 public import CFSG.Quasithin.Recognition.M12AmalAutLFacts
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -20,7 +23,7 @@ theorem B_le_normalizer_of_normOK {Q : Subgroup AutG} {L : List ℕ} (hlt : ∀ 
     (hQ : ∀ g, g ∈ Q ↔ ∃ i ∈ L, g = telG i) (hN : NormOK L) :
     autData.B ≤ Subgroup.normalizer (Q : Set AutG) := by
   show Subgroup.closure ({genG 0, genG 1, genG 2, genG 4} : Set AutG) ≤ _
-  refine closure_le_normalizer_of_conj' _ _ ?_
+  refine closure_le_normalizer_of_conj _ _ ?_
   intro s hs k hk
   obtain ⟨j, hj, rfl⟩ := (hQ k).mp hk
   have hj128 := hlt j hj
@@ -46,7 +49,7 @@ theorem B_le_normalizer_of_normOK {Q : Subgroup AutG} {L : List ℕ} (hlt : ∀ 
   · exact key 4 (by simp) h
 
 theorem mem_pCore_of_mem_pCoreOf {H : Subgroup AutG} {b : ↥H} (hb : (b : AutG) ∈ pCoreOf 2 H) :
-    b ∈ Open.pCore 2 ↥H := (CFSG.mem_openPCoreOf_iff_open b).mp hb
+    b ∈ Open.pCore 2 ↥H := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff b).mp hb
 
 theorem shPowIdx_lt {i : ℕ} (hi : i < 128) (m : ℕ) : shPowIdx i m < 128 := by
   induction m with
@@ -55,12 +58,12 @@ theorem shPowIdx_lt {i : ℕ} (hi : i < 128) (m : ℕ) : shPowIdx i m < 128 := b
 
 theorem telG_pow {i : ℕ} (hi : i < 128) (m : ℕ) : telG i ^ m = telG (shPowIdx i m) := by
   induction m with
-  | zero => rw [pow_zero]; exact telG_zero_idx.symm
+  | zero => rw [pow_zero]; exact CFSG.Quasithin.M12AmalAut.tel_zero.symm
   | succ m ih => rw [pow_succ, ih, telG_mul (shPowIdx_lt hi m) hi]; rfl
 
 @[expose] noncomputable def z4Hom : Multiplicative (ZMod 4) × Multiplicative (ZMod 4) →* AutG where
   toFun g := telG (shZ4Idx g)
-  map_one' := by rw [sh_z4_one_chk]; exact telG_zero_idx
+  map_one' := by rw [sh_z4_one_chk]; exact CFSG.Quasithin.M12AmalAut.tel_zero
   map_mul' g h := by
     rw [telG_mul (sh_N_lt_chk _ (sh_z4_mem_chk g)) (sh_N_lt_chk _ (sh_z4_mem_chk h)),
       sh_z4_mul_chk]
@@ -301,7 +304,7 @@ theorem exists_conj {K₁ K₂ : Subgroup AutG} (hK₁ : IsMaximalTwoLocal K₁)
   let φ : AutG ≃* AutG := (MulAut.conj g).symm
   have hTφ : (K₁ ⊓ K₂).map φ.toMonoidHom = autData.T := by
     rw [hTmap]
-    exact map_map_symm_eq (MulAut.conj g) autData.T
+    exact map_symm_map_mulEquiv (MulAut.conj g) autData.T
   have hT₁ : autData.T ≤ K₁.map φ.toMonoidHom := hTφ ▸ Subgroup.map_mono inf_le_left
   have hT₂ : autData.T ≤ K₂.map φ.toMonoidHom := hTφ ▸ Subgroup.map_mono inf_le_right
   have hne' : K₁.map φ.toMonoidHom ≠ K₂.map φ.toMonoidHom :=

@@ -8,6 +8,11 @@ import CFSG.LocalAnalysis.StandardType.ZS.MonomialCard
 import CFSG.LocalAnalysis.StandardType.GGRCMonomialHom
 import CFSG.LocalAnalysis.StandardType.ZS.MonomialStab
 import CFSG.LocalAnalysis.StandardType.ZS.ReflQuotient
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Mathlib.NumberTheory.LucasPrimality
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -55,77 +60,6 @@ private lemma zs4a_isRefl_reflection {a : U} {φ : U →ₗ[ZMod p] ZMod p} (hφ
   · rw [zs4a_range_reflection hφ hne]
     exact finrank_span_singleton ha
 
-private theorem zs4a_isRefl_permMap_swap {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U)
-    {i j : Fin n} (hij : i ≠ j) : IsRefl p (permMap p f (Equiv.swap i j)) := by
-  let φ : U →ₗ[ZMod p] ZMod p :=
-    { toFun := fun x => f.equivFun x i - f.equivFun x j
-      map_add' := fun x y => by simp only [map_add, Pi.add_apply]; ring
-      map_smul' := fun c x => by simp [map_smul, smul_eq_mul]; ring }
-  have hφi : φ (f i) = 1 := by
-    change f.equivFun (f i) i - f.equivFun (f i) j = 1
-    rw [Module.Basis.equivFun_self f i i, Module.Basis.equivFun_self f i j]
-    simp [hij]
-  have hφj : φ (f j) = -1 := by
-    change f.equivFun (f j) i - f.equivFun (f j) j = -1
-    rw [Module.Basis.equivFun_self f j i, Module.Basis.equivFun_self f j j]
-    simp [Ne.symm hij]
-  have hφ0 : ∀ k, k ≠ i → k ≠ j → φ (f k) = 0 := by
-    intro k hki hkj
-    change f.equivFun (f k) i - f.equivFun (f k) j = 0
-    rw [Module.Basis.equivFun_self f k i, Module.Basis.equivFun_self f k j]
-    simp [hki, hkj]
-  have hφ : φ (f i - f j) = 2 := by
-    rw [map_sub, hφi, hφj, sub_neg_eq_add]
-    exact one_add_one_eq_two
-  have hne : φ ≠ 0 := by
-    intro h
-    have := congrArg (fun ψ : U →ₗ[ZMod p] ZMod p => ψ (f i)) h
-    simp [hφi] at this
-  have hrefl : (permMap p f (Equiv.swap i j) : U ≃ₗ[ZMod p] U) = Module.reflection hφ := by
-    refine f.ext' fun k => ?_
-    rw [permMap_apply_basis, Module.reflection_apply]
-    by_cases hki : k = i
-    · subst hki; rw [Equiv.swap_apply_left, hφi, one_smul]; abel
-    · by_cases hkj : k = j
-      · subst hkj; rw [Equiv.swap_apply_right, hφj]
-        rw [show (-1 : ZMod p) • (f i - f k) = -(f i - f k) by
-          exact neg_one_smul (ZMod p) (f i - f k)]
-        abel
-      · rw [Equiv.swap_apply_of_ne_of_ne hki hkj, hφ0 k hki hkj]; simp
-  rw [hrefl]
-  exact zs4a_isRefl_reflection hφ hne (sub_ne_zero.mpr (fun h => hij (f.injective h)))
-
-private theorem zs4a_isRefl_twist {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U)
-    {i j : Fin n} (hij : i ≠ j) (c : (ZMod p)ˣ) :
-    IsRefl p (diagMap p f (pairUnit p i j c) * permMap p f (Equiv.swap i j)) := by
-  let e : Fin n → (ZMod p)ˣ := fun k => if k = i then 1 else if k = j then c⁻¹ else 1
-  let d : U ≃ₗ[ZMod p] U := diagMap p f e
-  have h_eq2 : diagMap p f (pairUnit p i j c) * permMap p f (Equiv.swap i j) * d
-      = d * permMap p f (Equiv.swap i j) := by
-    refine f.ext' fun k => ?_
-    dsimp only [d, e]
-    rw [mul_apply_eq_comp, mul_apply_eq_comp, mul_apply_eq_comp]
-    simp only [diagMap_apply_basis, permMap_apply_basis, map_smul, smul_smul]
-    by_cases hki : k = i
-    · rw [hki]
-      simp only [Equiv.swap_apply_left, ite_true, ite_eq_right hij, ite_eq_right (Ne.symm hij), pairUnit,
-        Units.val_one, one_mul]
-    · by_cases hkj : k = j
-      · rw [hkj]
-        simp only [Equiv.swap_apply_right, ite_true, ite_eq_right hij, ite_eq_right (Ne.symm hij), pairUnit,
-          Units.val_one, Units.inv_mul, one_smul]
-      · have hswap : Equiv.swap i j k = k := Equiv.swap_apply_of_ne_of_ne hki hkj
-        rw [hswap]
-        simp only [ite_eq_right hki, ite_eq_right hkj, pairUnit, Units.val_one, one_mul, one_smul]
-  have h_eq : diagMap p f (pairUnit p i j c) * permMap p f (Equiv.swap i j)
-      = d * permMap p f (Equiv.swap i j) * d⁻¹ := by
-    calc diagMap p f (pairUnit p i j c) * permMap p f (Equiv.swap i j)
-        = diagMap p f (pairUnit p i j c) * permMap p f (Equiv.swap i j) * d * d⁻¹ := by
-          rw [mul_assoc, mul_inv_cancel, mul_one]
-      _ = d * permMap p f (Equiv.swap i j) * d⁻¹ := by rw [h_eq2]
-  rw [h_eq]
-  exact (zs4a_isRefl_permMap_swap f hij).conj d
-
 private theorem zs4a_isRefl_sign (hp : p ≠ 2) {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U)
     (a : Fin n) : IsRefl p (diagMap p f (fun k => if k = a then (-1 : (ZMod p)ˣ) else 1)) := by
   let φ : U →ₗ[ZMod p] ZMod p :=
@@ -143,7 +77,7 @@ private theorem zs4a_isRefl_sign (hp : p ≠ 2) {n : ℕ} (f : Module.Basis (Fin
   have hrefl : (diagMap p f (fun k => if k = a then (-1 : (ZMod p)ˣ) else 1) :
       U ≃ₗ[ZMod p] U) = Module.reflection hφa := by
     refine f.ext' fun k => ?_
-    rw [diagMap_apply_basis, Module.reflection_apply]
+    rw [wMon_diagMap_apply, Module.reflection_apply]
     by_cases hka : k = a
     · subst hka; rw [ite_eq_left rfl, hφa]; module
     · rw [hφ0 k hka, ite_eq_right hka]; simp
@@ -172,16 +106,16 @@ theorem reflGen_gmmn {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U) {i₀ i₁ 
       obtain ⟨τ, hτl, rfl⟩ := hg
       obtain ⟨i, j, hij, rfl⟩ := hl.2 τ hτl
       exact Subgroup.subset_closure ⟨Subgroup.subset_closure (Or.inl ⟨Equiv.swap i j, rfl⟩),
-        zs4a_isRefl_permMap_swap f hij⟩
+        isRefl_permMap_swap f hij⟩
     · simp only [Set.mem_singleton_iff] at hx
       subst hx
       let τ : U ≃ₗ[ZMod p] U := permMap p f (Equiv.swap i₀ i₁)
-      have hτ_refl : IsRefl p τ := zs4a_isRefl_permMap_swap f hi
+      have hτ_refl : IsRefl p τ := isRefl_permMap_swap f hi
       have hτ_mem : τ ∈ gmmn p f i₀ i₁ ζ := by
         rw [gmmn]
         exact Subgroup.subset_closure (Or.inl ⟨Equiv.swap i₀ i₁, rfl⟩)
       have ht_refl : IsRefl p (diagMap p f (pairUnit p i₀ i₁ ζ) * τ) :=
-        zs4a_isRefl_twist f hi ζ
+        isRefl_diagMap_mul_permMap_swap f hi ζ
       have ht_mem : diagMap p f (pairUnit p i₀ i₁ ζ) * τ ∈ gmmn p f i₀ i₁ ζ := by
         rw [gmmn]
         exact Subgroup.mul_mem _ (Subgroup.subset_closure (Or.inr (Set.mem_singleton _))) hτ_mem
@@ -216,7 +150,7 @@ private theorem zs4a_reflGen_g2mmn_perm {n : ℕ} (f : Module.Basis (Fin n) (ZMo
   obtain ⟨τ, hτl, rfl⟩ := hg
   obtain ⟨i, j, hij, rfl⟩ := hl.2 τ hτl
   exact Subgroup.subset_closure ⟨Subgroup.subset_closure (Or.inl ⟨Equiv.swap i j, rfl⟩),
-    zs4a_isRefl_permMap_swap f hij⟩
+    isRefl_permMap_swap f hij⟩
 
 private theorem zs4a_reflGen_g2mmn_sign {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U)
     {i₀ i₁ : Fin n} (ζ : (ZMod p)ˣ) :
@@ -241,12 +175,12 @@ private theorem zs4a_reflGen_g2mmn_twist {n : ℕ} (f : Module.Basis (Fin n) (ZM
     diagMap p f (pairUnit p i₀ i₁ ζ) ∈
       Subgroup.closure {t | t ∈ g2mmn p f i₀ i₁ ζ ∧ IsRefl p t} := by
   let τ : U ≃ₗ[ZMod p] U := permMap p f (Equiv.swap i₀ i₁)
-  have hτ_refl : IsRefl p τ := zs4a_isRefl_permMap_swap f hi
+  have hτ_refl : IsRefl p τ := isRefl_permMap_swap f hi
   have hτ_mem : τ ∈ g2mmn p f i₀ i₁ ζ := by
     rw [g2mmn]
     exact Subgroup.subset_closure (Or.inl ⟨Equiv.swap i₀ i₁, rfl⟩)
   have ht_refl : IsRefl p (diagMap p f (pairUnit p i₀ i₁ ζ) * τ) :=
-    zs4a_isRefl_twist f hi ζ
+    isRefl_diagMap_mul_permMap_swap f hi ζ
   have ht_mem : diagMap p f (pairUnit p i₀ i₁ ζ) * τ ∈ g2mmn p f i₀ i₁ ζ := by
     rw [g2mmn]
     exact Subgroup.mul_mem _ (Subgroup.subset_closure (Or.inr (Or.inr rfl))) hτ_mem
@@ -306,22 +240,6 @@ private theorem zs4a_pairUnit_apply_right (p : ℕ) {n : ℕ} (i j : Fin n) (ζ 
     (h : i ≠ j) : (pairUnit p i j ζ j : ZMod p) = ζ⁻¹ := by
   simp only [pairUnit, ite_eq_right (Ne.symm h), ite_true]
 
-private theorem zs4a_exists_perm_pair {n : ℕ} {i₀ i₁ i j : Fin n} (hi : i₀ ≠ i₁) (hij : i ≠ j) :
-    ∃ π : Equiv.Perm (Fin n), π i₀ = i ∧ π i₁ = j := by
-  by_cases h1 : i₀ = j
-  · by_cases h2 : i₁ = i
-    · exact ⟨Equiv.swap i₀ i₁, by rw [Equiv.swap_apply_left, h2],
-        by rw [Equiv.swap_apply_right, h1]⟩
-    · have hik : i₀ ≠ i := fun h => hij (h.symm.trans h1)
-      refine ⟨Equiv.swap i i₁ * Equiv.swap i₁ i₀, ?_, ?_⟩
-      · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_right, Equiv.swap_apply_right]
-      · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left,
-          Equiv.swap_apply_of_ne_of_ne hik hi, h1]
-  · refine ⟨Equiv.swap i i₀ * Equiv.swap j i₁, ?_, ?_⟩
-    · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne h1 hi, Equiv.swap_apply_right]
-    · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_right,
-        Equiv.swap_apply_of_ne_of_ne (Ne.symm hij) (Ne.symm h1)]
-
 private theorem zs4a_exists_third {n : ℕ} (hn : 3 ≤ n) {i j : Fin n} :
     ∃ k : Fin n, k ≠ i ∧ k ≠ j := by
   have hne : ({i, j} : Finset (Fin n)) ≠ Finset.univ := by
@@ -344,7 +262,7 @@ private theorem zs4a_exists_third {n : ℕ} (hn : 3 ≤ n) {i j : Fin n} :
 private theorem zs4a_pairUnit_mem_gmmn {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U)
     {i₀ i₁ : Fin n} (hi : i₀ ≠ i₁) {ζ : (ZMod p)ˣ} {i j : Fin n} (hij : i ≠ j) :
     diagMap p f (pairUnit p i j ζ) ∈ gmmn p f i₀ i₁ ζ := by
-  obtain ⟨π, hπ₀, hπ₁⟩ := zs4a_exists_perm_pair hi hij
+  obtain ⟨π, hπ₀, hπ₁⟩ := exists_perm_pair hi hij
   have hconj : permMap p f π * diagMap p f (pairUnit p i₀ i₁ ζ) * (permMap p f π)⁻¹ =
       diagMap p f (pairUnit p i j ζ) := by
     rw [permMap_mul_diagMap_mul_inv]
@@ -357,24 +275,6 @@ private theorem zs4a_pairUnit_mem_gmmn {n : ℕ} (f : Module.Basis (Fin n) (ZMod
     Subgroup.subset_closure (Or.inl (Set.mem_range_self _))
   rw [← hconj]
   exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hperm hgen) (Subgroup.inv_mem _ hperm)
-
-private theorem zs4a_sign_mem_g2mmn {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U)
-    {i₀ i₁ : Fin n} (_hi : i₀ ≠ i₁) (ζ : (ZMod p)ˣ) (i : Fin n) :
-    diagMap p f (fun l => if l = i then (-1 : (ZMod p)ˣ) else 1) ∈ g2mmn p f i₀ i₁ ζ := by
-  have hconj : permMap p f (Equiv.swap i₀ i) *
-      diagMap p f (fun l => if l = i₀ then (-1 : (ZMod p)ˣ) else 1) *
-      (permMap p f (Equiv.swap i₀ i))⁻¹ =
-      diagMap p f (fun l => if l = i then (-1 : (ZMod p)ˣ) else 1) := by
-    rw [permMap_mul_diagMap_mul_inv]
-    congr 1
-    funext x
-    simp only [Function.comp_apply, Equiv.symm_apply_eq, Equiv.swap_apply_left]
-  rw [← hconj]
-  have hperm : permMap p f (Equiv.swap i₀ i) ∈ g2mmn p f i₀ i₁ ζ :=
-    Subgroup.subset_closure (Or.inl (Set.mem_range_self _))
-  have hsign : diagMap p f (fun l => if l = i₀ then (-1 : (ZMod p)ˣ) else 1) ∈ g2mmn p f i₀ i₁ ζ :=
-    Subgroup.subset_closure (Or.inr (Or.inl rfl))
-  exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hperm hsign) (Subgroup.inv_mem _ hperm)
 
 private theorem zs4a_equivFun_sub_id {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U)
     (d : Fin n → (ZMod p)ˣ) (v : U) :
@@ -575,7 +475,7 @@ theorem irreducible_gmmn {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U) {i₀ i
     · have hperm : permMap p f (Equiv.swap i j) ∈ gmmn p f i₀ i₁ ζ :=
         Subgroup.subset_closure (Or.inl (Set.mem_range_self _))
       have hval : permMap p f (Equiv.swap i j) (f i) = f j := by
-        rw [permMap_apply_basis, Equiv.swap_apply_left]
+        rw [HdRo7C.hdRo7CGenAux_permMap_apply, Equiv.swap_apply_left]
       rw [← hval]
       exact hW _ hperm _ hfi
   apply top_le_iff.mp
@@ -603,7 +503,7 @@ theorem irreducible_g2mmn (hp : p ≠ 2) {n : ℕ} (f : Module.Basis (Fin n) (ZM
     · exact hp h1
   have hneg2 : (-2 : ZMod p) ≠ 0 := neg_ne_zero.mpr h2ne
   have hsign : diagMap p f (fun l => if l = i then (-1 : (ZMod p)ˣ) else 1) ∈
-      g2mmn p f i₀ i₁ ζ := zs4a_sign_mem_g2mmn f hi ζ i
+      g2mmn p f i₀ i₁ ζ := diagMap_signMap_mem_g2mmn f hi ζ i
   have hD : (diagMap p f (fun l => if l = i then (-1 : (ZMod p)ˣ) else 1) :
       U →ₗ[ZMod p] U) w ∈ W := hW _ hsign w hwW
   have hmem : ((diagMap p f (fun l => if l = i then (-1 : (ZMod p)ˣ) else 1) :
@@ -625,19 +525,12 @@ theorem irreducible_g2mmn (hp : p ≠ 2) {n : ℕ} (f : Module.Basis (Fin n) (ZM
     · have hperm : permMap p f (Equiv.swap i j) ∈ g2mmn p f i₀ i₁ ζ :=
         Subgroup.subset_closure (Or.inl (Set.mem_range_self _))
       have hval : permMap p f (Equiv.swap i j) (f i) = f j := by
-        rw [permMap_apply_basis, Equiv.swap_apply_left]
+        rw [HdRo7C.hdRo7CGenAux_permMap_apply, Equiv.swap_apply_left]
       rw [← hval]
       exact hW _ hperm _ hfi
   apply top_le_iff.mp
   rw [← f.span_eq]
   exact Submodule.span_le.mpr (by rintro _ ⟨j, rfl⟩; exact hall j)
-
-private theorem zs4a_two_ne_zero (hp : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have hdvd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h
-  rcases (Nat.dvd_prime (by norm_num : Nat.Prime 2)).mp hdvd with h1 | h1
-  · exact (Fact.out : p.Prime).ne_one h1
-  · exact hp h1
 
 private theorem zs4a_exists_refl_not_map_eq {A : Subgroup (U ≃ₗ[ZMod p] U)} (hA : ReflGen p A)
     (hirr : ∀ W : Submodule (ZMod p) U, (∀ g ∈ A, ∀ w ∈ W, g w ∈ W) → W = ⊥ ∨ W = ⊤)
@@ -856,7 +749,7 @@ private theorem zs4a_monomial_gmmn {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) 
   intro a ha
   obtain ⟨d, σ, -, -, haeq⟩ := exists_eq_diagMap_mul_permMap_of_mem_gmmn f hi ha
   refine ⟨σ, fun i => (d (σ i) : ZMod p), fun i => (d (σ i)).ne_zero, fun i => ?_⟩
-  rw [haeq, mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]
+  rw [haeq, mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, wMon_diagMap_apply]
 
 private theorem zs4a_monomial_g2mmn {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U) {i₀ i₁ : Fin n}
     (hi : i₀ ≠ i₁) (ζ : (ZMod p)ˣ) :
@@ -865,16 +758,7 @@ private theorem zs4a_monomial_g2mmn {n : ℕ} (f : Module.Basis (Fin n) (ZMod p)
   intro a ha
   obtain ⟨d, σ, -, -, haeq⟩ := exists_eq_diagMap_mul_permMap_of_mem_g2mmn f hi ha
   refine ⟨σ, fun i => (d (σ i) : ZMod p), fun i => (d (σ i)).ne_zero, fun i => ?_⟩
-  rw [haeq, mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis]
-
-private theorem zs4a_index_eq {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U) {c c' : ZMod p}
-    (hc : c ≠ 0) {j j' : Fin n} (h : c • f j = c' • f j') : j = j' := by
-  by_contra hne
-  have h1 := congrArg (fun x => f.repr x j) h
-  rw [map_smul, map_smul, Finsupp.smul_apply, Finsupp.smul_apply, f.repr_self, f.repr_self,
-    Finsupp.single_apply, Finsupp.single_apply, ite_eq_left rfl, ite_eq_right (Ne.symm hne), smul_eq_mul,
-    mul_one, smul_zero] at h1
-  exact hc h1
+  rw [haeq, mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, wMon_diagMap_apply]
 
 private theorem zs4a_pi_eq {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U)
     {A : Subgroup (U ≃ₗ[ZMod p] U)}
@@ -886,7 +770,7 @@ private theorem zs4a_pi_eq {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U)
   apply Equiv.ext
   intro i
   obtain ⟨c', hc', hc'eq⟩ := hπ a i
-  exact zs4a_index_eq f hc' (hc'eq.symm.trans (ha i))
+  exact zsnc_smul_index_eq f hc' (hc'eq.symm.trans (ha i))
 
 private theorem zs4a_exists_mem_apply_eq {n : ℕ} {H : Subgroup (Equiv.Perm (Fin n))}
     (hH : H.Normal) (hne : H ≠ ⊥) (k l : Fin n) : ∃ τ ∈ H, τ k = l := by
@@ -899,8 +783,8 @@ private theorem zs4a_exists_mem_apply_eq {n : ℕ} {H : Subgroup (Equiv.Perm (Fi
       fun h => hσne' (Equiv.coe_fn_injective h)
     obtain ⟨i, hi⟩ : ∃ i, (σ : Equiv.Perm (Fin n)) i ≠ i := by
       simpa using Function.ne_iff.mp hσne''
-    obtain ⟨π, hπk, hπσ⟩ := zs4a_exists_perm_pair (i₀ := i) (i₁ := (σ : Equiv.Perm (Fin n)) i)
-      (i := k) (j := l) (Ne.symm hi) hkl
+    obtain ⟨π, hπk, hπσ⟩ := exists_perm_pair (i := i) (j := (σ : Equiv.Perm (Fin n)) i)
+      (a := k) (b := l) (Ne.symm hi) hkl
     refine ⟨π * (σ : Equiv.Perm (Fin n)) * π.symm,
       hH.conj_mem (σ : Equiv.Perm (Fin n)) σ.2 π, ?_⟩
     rw [← hπk, ← hπσ, Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, Equiv.symm_apply_apply]
@@ -955,7 +839,7 @@ private theorem zs4a_exists_scalar {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) 
     have hxa2 : (e * c i) • f i = (c i₀ * e) • f i := hL.trans (hxa.trans hR)
     have heq : e * c i = e * c i₀ := by
       have h2 := congrArg (fun y => f.repr y i) hxa2
-      simp only [map_smul, Finsupp.smul_apply, f.repr_self, Finsupp.single_apply, ite_true,
+      simp only [map_smul, smul_apply, f.repr_self, Finsupp.single_apply, ite_true,
         smul_eq_mul, mul_one, mul_comm (c i₀) e] at h2
       exact h2
     exact mul_left_cancel₀ he heq
@@ -989,15 +873,15 @@ private theorem zs4a_scalar_unit_gmmn {n : ℕ} (f : Module.Basis (Fin n) (ZMod 
   have hm : ∀ i, (d (σ i) : ZMod p) • f (σ i) = c • f i := by
     intro i
     have h := hc i
-    rw [haeq, mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis] at h
+    rw [haeq, mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, wMon_diagMap_apply] at h
     exact h
-  have hσi : ∀ i, σ i = i := fun i => zs4a_index_eq f (d (σ i)).ne_zero (hm i)
+  have hσi : ∀ i, σ i = i := fun i => zsnc_smul_index_eq f (d (σ i)).ne_zero (hm i)
   have hdi : ∀ i, (d i : ZMod p) = c := by
     intro i
     have h := hm i
     rw [hσi i] at h
     have h2 := congrArg (fun y => f.repr y i) h
-    simp only [map_smul, Finsupp.smul_apply, f.repr_self, Finsupp.single_apply, ite_true,
+    simp only [map_smul, smul_apply, f.repr_self, Finsupp.single_apply, ite_true,
       smul_eq_mul, mul_one] at h2
     exact h2
   have hd_const : ∀ k, d k = d i₀ := fun k => Units.ext ((hdi k).trans (hdi i₀).symm)
@@ -1022,15 +906,15 @@ private theorem zs4a_scalar_unit_g2mmn {n : ℕ} (f : Module.Basis (Fin n) (ZMod
   have hm : ∀ i, (d (σ i) : ZMod p) • f (σ i) = c • f i := by
     intro i
     have h := hc i
-    rw [haeq, mul_apply_eq_comp, permMap_apply_basis, diagMap_apply_basis] at h
+    rw [haeq, mul_apply_eq_comp, HdRo7C.hdRo7CGenAux_permMap_apply, wMon_diagMap_apply] at h
     exact h
-  have hσi : ∀ i, σ i = i := fun i => zs4a_index_eq f (d (σ i)).ne_zero (hm i)
+  have hσi : ∀ i, σ i = i := fun i => zsnc_smul_index_eq f (d (σ i)).ne_zero (hm i)
   have hdi : ∀ i, (d i : ZMod p) = c := by
     intro i
     have h := hm i
     rw [hσi i] at h
     have h2 := congrArg (fun y => f.repr y i) h
-    simp only [map_smul, Finsupp.smul_apply, f.repr_self, Finsupp.single_apply, ite_true,
+    simp only [map_smul, smul_apply, f.repr_self, Finsupp.single_apply, ite_true,
       smul_eq_mul, mul_one] at h2
     exact h2
   have hd_const : ∀ k, d k = d i₀ := fun k => Units.ext ((hdi k).trans (hdi i₀).symm)
@@ -1074,20 +958,6 @@ private theorem zs4a_two_pow_pred {n : ℕ} (hn : 5 ≤ n) : n < 2 ^ (n - 2) := 
         rw [pow_succ, mul_comm (2 ^ (k + 3)) 2]
         exact Nat.mul_lt_mul_of_pos_left h3 (by norm_num : 0 < 2)
       have h4 : Nat.succ k + 5 - 2 = k + 4 := by omega
-      rw [h4]
-      exact lt_trans h1 h2
-
-private theorem zs4a_two_pow_pred2 {n : ℕ} (hn : 3 ≤ n) : n < 2 ^ (n - 1) := by
-  obtain ⟨k, rfl⟩ : ∃ k, n = k + 3 := ⟨n - 3, by omega⟩
-  induction k with
-  | zero => norm_num
-  | succ k ih =>
-      have h1 : k + 4 < 2 * (k + 3) := by omega
-      have h2 : 2 * (k + 3) < 2 ^ (k + 3) := by
-        have h3 : k + 3 < 2 ^ (k + 2) := ih (by omega)
-        rw [pow_succ, mul_comm (2 ^ (k + 2)) 2]
-        exact Nat.mul_lt_mul_of_pos_left h3 (by norm_num : 0 < 2)
-      have h4 : Nat.succ k + 3 - 1 = k + 3 := by omega
       rw [h4]
       exact lt_trans h1 h2
 
@@ -1144,7 +1014,7 @@ private theorem zs4a_arith2 {M n : ℕ} (hM : 2 ≤ M) (hn : 2 ≤ n)
         _ ≤ n := h1
     by_contra h4
     push Not at h4
-    exact absurd h3 (not_le.mpr (zs4a_two_pow_pred2 (n := n) (by omega)))
+    exact absurd h3 (not_le.mpr (lt_two_pow_pred (n := n) (by omega)))
   have hn_eq : n = 2 := by omega
   subst hn_eq
   refine ⟨rfl, ?_⟩
@@ -1192,7 +1062,7 @@ private theorem zs4a_pi_surjective {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) 
   intro σ
   refine ⟨⟨permMap p f σ, hmem σ⟩, ?_⟩
   exact zs4a_pi_eq f π hπ1 _ (σ := σ) (c := fun _ => 1) (fun _ => one_ne_zero)
-    (fun j => by rw [permMap_apply_basis, one_smul])
+    (fun j => by rw [HdRo7C.hdRo7CGenAux_permMap_apply, one_smul])
 
 private theorem zs4a_pi_diagMap_eq_one {n : ℕ} (f : Module.Basis (Fin n) (ZMod p) U)
     {A : Subgroup (U ≃ₗ[ZMod p] U)} (π : A →* Equiv.Perm (Fin n))
@@ -1201,7 +1071,7 @@ private theorem zs4a_pi_diagMap_eq_one {n : ℕ} (f : Module.Basis (Fin n) (ZMod
     {d : Fin n → (ZMod p)ˣ} (hd : diagMap p f d ∈ A) :
     π ⟨diagMap p f d, hd⟩ = 1 :=
   zs4a_pi_eq f π hπ1 _ (σ := 1) (c := fun j => (d j : ZMod p)) (fun j => (d j).ne_zero)
-    (fun j => by simpa using diagMap_apply_basis f d j)
+    (fun j => by simpa using wMon_diagMap_apply f d j)
 
 private theorem zs4a_comm_and_trans {n : ℕ} {A : Subgroup (U ≃ₗ[ZMod p] U)} {r : ℕ}
     (ρ : A →* Equiv.Perm (Fin r)) (π : A →* Equiv.Perm (Fin n))
@@ -1462,7 +1332,7 @@ theorem eq_span_of_isImprimSystem_g2mmn (hp : p ≠ 2) {n : ℕ} (hn : 2 ≤ n)
   refine eq_span_of_map_diagMap_eq (D := {d | diagMap p f d ∈ g2mmn p f i₀ i₁ ζ}) f ?_ hL ?_
   · intro j j' hjj'
     refine ⟨fun l => if l = j then (-1 : (ZMod p)ˣ) else 1,
-      zs4a_sign_mem_g2mmn f hi ζ j, fun h => ?_⟩
+      diagMap_signMap_mem_g2mmn f hi ζ j, fun h => ?_⟩
     have hcoe := congrArg (fun u : (ZMod p)ˣ => (u : ZMod p)) h
     have hj : ((fun l => if l = j then (-1 : (ZMod p)ˣ) else 1) j : ZMod p) = -1 := by
       dsimp only
@@ -1471,7 +1341,7 @@ theorem eq_span_of_isImprimSystem_g2mmn (hp : p ≠ 2) {n : ℕ} (hn : 2 ≤ n)
       dsimp only
       rw [ite_eq_right (Ne.symm hjj'), Units.val_one]
     rw [hj, hj'] at hcoe
-    exact (zs4a_two_ne_zero (p := p) hp) (by
+    exact (two_ne_zero_of_ne_two (p := p) hp) (by
       have htwo := congrArg (fun x : ZMod p => x + 1) hcoe
       ring_nf at htwo
       exact htwo.symm)

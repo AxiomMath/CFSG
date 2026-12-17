@@ -27,7 +27,7 @@ private theorem commute_of_mem_normal_odd_g45id {Γ : Type*} [Group Γ] [Finite 
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAH).toEquiv]
     exact Nat.coprime_two_left.mpr hodd
   have hAle : A.subgroupOf H ≤ CFSG.pPrimeCore 2 ↥H :=
-    CFSG.le_pPrimeCore_of_normal_coprime hAnorm hcop
+    LocalAnalysis.ComponentInitial.le_pPrimeCore hAnorm hcop
   intro a ha h hh
   have haH : a ∈ H := hAH ha
   have hmem : (⟨a, haH⟩ : ↥H) ∈ Subgroup.center ↥H := by
@@ -147,7 +147,7 @@ private theorem false_of_commute_g45id (h : GomiThm45Counterexample c G S)
     obtain ⟨B, hB⟩ := hne
     have hBeven : Even (Nat.card B) :=
       E3.even_card_of_isPGroup (X := B) (A := B) le_rfl
-        (E3.isPGroup_of_isElemAbelian2 (h𝒮 hB).1.2.2.1) (h𝒮 hB).1.2.1
+        (IsElemAbelian2.isPGroup (h𝒮 hB).1.2.2.1) (h𝒮 hB).1.2.1
     exact (even_iff_two_dvd.mp hBeven).trans
       (Subgroup.card_dvd_of_le
         (le_sSup hB : B ≤ (sSup 𝒮 : Subgroup (MulAut ↥(gomiV M)))))

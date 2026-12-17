@@ -52,7 +52,7 @@ theorem IsInnerOutConf417.false_of_e81 (h : IsInnerOutConf417 L A E c m)
     rw [hZ, Subgroup.mem_bot] at hz
     rw [Subgroup.mem_bot]
     exact congrArg Subtype.val hz
-  refine false_of_star417 h.1 h.2.2.2.1 hcC hc3 (isElemAbelian_map ι hP) (fun a ha =>
+  refine false_of_star417 h.1 h.2.2.2.1 hcC hc3 (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map ι hP) (fun a ha =>
       (Subgroup.mem_centralizer_iff.mp hcC a (hPL ha))) (Subgroup.map_mono hE₀P)
     (by rw [Subgroup.card_map_of_injective hιinj, hE₀9]) hE₀C (T₀ := T₀.map ι)
     (by rintro _ ⟨x, -, rfl⟩; exact hιL x) (hT₀.map ι)

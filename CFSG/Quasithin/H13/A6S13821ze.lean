@@ -181,11 +181,11 @@ theorem mem_QH_of_quotPerm_eq_one {H : Subgroup G} (hH : H ∈ S.Hz) {K : Subgro
     (hg : quotPerm hKn e g = 1) : (g : G) ∈ pCoreOf 2 H := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hTH : T ≤ H := le_sup_right.trans hH.1.1
-  have hT2 : IsPGroup 2 T := (isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow hTH).2.1
+  have hT2 : IsPGroup 2 T := (isSylowTwoOf_of_isSylowTwo S.h13.sylow hTH).2.1
   have hTN : T ≤ Subgroup.normalizer (K : Set G) := hTH.trans hKn
   have hp : IsPGroup 2 (quotPerm hKn e).ker := by
     intro y
-    obtain ⟨a, ha⟩ := E1.exists_pow_mem_of_mem_sup hT2 hTN
+    obtain ⟨a, ha⟩ := RankThree.PartTwo.Sec3.Sims321.exists_pow_mem_of_sup hT2 hTN
       (hHT ▸ (y : ↥H).2 : ((y : ↥H) : G) ∈ K ⊔ T)
     have h1 : quotPerm hKn e ((y : ↥H) ^ 2 ^ a) = 1 := by
       rw [map_pow, MonoidHom.mem_ker.mp y.2, one_pow]
@@ -197,7 +197,7 @@ theorem mem_QH_of_quotPerm_eq_one {H : Subgroup G} (hH : H ∈ S.Hz) {K : Subgro
     rw [pow_add, pow_mul, hb']
   have h1 : g ∈ CFSG.pCore 2 ↥H := by
     exact le_pCore 2 (MonoidHom.normal_ker _) hp (MonoidHom.mem_ker.mpr hg)
-  exact (A6L24.mem_pCore_iff' g).mp h1
+  exact (szN4_mem_pCore_iff g).mp h1
 
 theorem false_of_transv_l24
     (h1334 : Stmt13_3_4) (hS : S.Hyp138) {H : Subgroup G} (hH : H ∈ S.Hz) {K : Subgroup G}

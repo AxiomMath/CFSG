@@ -2,6 +2,9 @@ module
 
 public import CFSG.Sporadic.Recognition.LyonsAS44McL
 public import CFSG.Sporadic.Recognition.LyonsLocalCentralizerA3
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -74,7 +77,7 @@ theorem exists_mclFacts_of_lyData (hnrm : nrmCheck = true) (D : LyData G t ρ)
     have := congrArg Subtype.val hu₂
     simpa [uM, LyData.x₂M, LyData.x₃M] using this
   have hc3 : Nat.card ↥(centralizer ({D.x₃Q S} : Set (CentQuot (x₁ : G)))) = 29160 := by
-    rw [← card_centralizer_eq_of_isConj hconj]; exact hc2
+    rw [← natCard_centralizer_eq_of_isConj hconj]; exact hc2
   exact exists_mclFacts hnrm e hy3 hc2 hz3 hc3 (D.x₂Q_mul_x₃Q S)
 
 theorem normQuotAut_surjective (D : LyData G t ρ) (hx3 : x₁ ^ 3 = 1) (hx : ρ x₁ = x1p) :
@@ -82,7 +85,7 @@ theorem normQuotAut_surjective (D : LyData G t ρ) (hx3 : x₁ ^ 3 = 1) (hx : ρ
   obtain ⟨e⟩ := D.centQuot_mcl hx3 hx
   have hout : Nat.card (Outer (CentQuot (x₁ : G))) = 2 := outer_card_of_equiv_mcl e
   obtain ⟨hsimple, hnab, -⟩ := D.centQuot_facts hx3 hx
-  have hcen := center_eq_bot_of_simple hsimple hnab
+  have hcen := sd_center_eq_bot_of_simple hsimple hnab
   have hinj := D.normQuotAutQuot_injective hx3 hx
   have hcard : Nat.card (MulAut (CentQuot (x₁ : G))) ≤ Nat.card (NormQuot (x₁ : G)) := by
     rw [card_mulAut_of_outer hcen hout, D.card_normQuot hx3 hx]

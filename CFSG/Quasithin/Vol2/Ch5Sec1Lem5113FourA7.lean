@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113BlockSteps
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113Cmp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -97,7 +98,7 @@ theorem le_omegaOneCenterOf_thompsonJ [Finite G] {T W : Subgroup G} (hW : IsElem
 theorem baum_eq_of_baum_le {T R : Subgroup G} (hBR : baum T ≤ R) (hRT : R ≤ T) :
     baum R = baum T := by
   have hJ : thompsonJ R = thompsonJ T :=
-    B6.thompsonJ_eq_of_le ((B6.thompsonJ_le_baum T).trans hBR) hRT
+    GammaExtra.thompsonJ_eq_of_le ((C5.thompsonJ_le_baum' T).trans hBR) hRT
   unfold baum
   rw [hJ]
   refine le_antisymm (inf_le_inf_right _ hRT) (le_inf hBR inf_le_right)

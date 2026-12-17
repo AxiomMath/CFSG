@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherSemilinearAut
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommUniDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -168,10 +169,6 @@ theorem flagCuts_of_smul_hypFlag (hε : ε ≤ 1) {I : Finset ℕ} (hI : IsTopCu
     ⟨fun c hc => cutPat_of_smul_posFlag M⁻¹ (hMiF c hc),
       cutPat_orth_of_smul hε (Nat.le_add_right t s) M⁻¹ hsim' (hMiF t hI.mem)⟩⟩
 
-theorem coe_scalar_eq_smul_one {ι : Type} [Fintype ι] [DecidableEq ι] (c : Kˣ) :
-    ((GeneralLinearGroup.scalar ι c : GL ι K) : Matrix ι ι K) = (c : K) • 1 := by
-  rw [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]
-
 variable (h) in
 theorem rel_of_normFix (hr : 1 ≤ t + s) (hε : ε ≤ 1) {I : Finset ℕ} (hI : IsTopCut I t)
     (γ : semilinearSimilitudes h (t + s) ε) (x : ↥(flagStabilizer h (t + s) ε ↑I))
@@ -211,7 +208,7 @@ theorem rel_of_normFix (hr : 1 ≤ t + s) (hε : ε ≤ 1) {I : Finset ℕ} (hI 
     rw [Subgroup.coe_mul, Subgroup.coe_mul, hcz]
   have h3 := congrArg (fun g : GL (HypIndex (t + s) ε) K =>
     (g : Matrix (HypIndex (t + s) ε) (HypIndex (t + s) ε) K)) h2
-  simp only [Units.val_mul, coe_scalar_eq_smul_one, Matrix.mul_smul, Matrix.smul_mul,
+  simp only [Units.val_mul, scalar_val, Matrix.mul_smul, Matrix.smul_mul,
     Matrix.mul_one] at h3
   rw [hg'] at h3
   simpa [coe_glAut, Units.val_mul, Matrix.mul_assoc] using h3

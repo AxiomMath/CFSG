@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenForty
 import CFSG.RankThree.PartOne.KC.OrthogonalAutSemilinearTags
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataCoordinates
 import CFSG.RankThree.PartOne.KC.OrthogonalAutSemilinearBridge
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -14,17 +15,6 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
 open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
 open CFSG.RankThree.PartOne.KCOrthogonalAut
 open CFSG.ClassicalGroups.Orthogonal
-
-private theorem scalar_mulVec {K : Type} [Field K] {d : ℕ} (c : Kˣ) (v : Fin d → K) :
-    (GeneralLinearGroup.scalar (Fin d) c : Matrix (Fin d) (Fin d) K) *ᵥ v = (c : K) • v := by
-  funext i
-  rw [Matrix.mulVec, dotProduct, Pi.smul_apply]
-  rw [Finset.sum_eq_single i]
-  · simp
-  · intro j _ hj
-    simp [Ne.symm hj]
-  · intro hi
-    simp at hi
 
 private theorem polarBilin_isometry {K : Type} [Field K] {d : ℕ}
     {Q : QuadraticForm K (Fin d → K)} {A : GL (Fin d) K}
@@ -60,7 +50,7 @@ private theorem scalar_isometry_eq_one {K : Type} [Field K] {d : ℕ}
     (hc : GeneralLinearGroup.scalar (Fin d) c ∈ matrixIsometries Q) (hc31 : c ^ 31 = 1) :
     c = 1 := by
   have h := (mem_matrixIsometries_iff Q _).mp hc v
-  rw [matrixLinearEquiv_apply, scalar_mulVec, QuadraticMap.map_smul] at h
+  rw [matrixLinearEquiv_apply, gl_scalar_mulVec, QuadraticMap.map_smul] at h
   have h' : (c : K) * (c : K) * Q v = Q v := by
     simpa [smul_eq_mul, mul_assoc] using h
   have hcc : (c : K) * (c : K) = 1 := by

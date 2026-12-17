@@ -28,7 +28,7 @@ theorem kFactL32SimpleNormalizerAll_of_families
       · exact f1L3Even_proved K d q h2 hq hd he'
       · exact h3o K d q h2 hq hd he'
     · by_cases h2 : q.p = 2
-      · exact f1U3Even_proved K d q h2 hq hd he'
+      · exact f1For_of_twistedA_even K d q h2 hq hd he'
       · exact huo K d q h2 hq hd he'
     · exact f1J1_proved K he'
     · exact f1For_of_A5 K he'

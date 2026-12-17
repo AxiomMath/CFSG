@@ -34,7 +34,7 @@ theorem noDatumSp4_holds : NoDatumSp4 := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hm
   have hodd : Odd (Nat.card K) := by rw [hK]; exact (hp.odd_of_ne_two hp2).pow
   have h4 : 4 ≤ Nat.card K := by rw [hK]; omega
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := Models.two_ne_zero_of_odd_natCard hodd
   have ht : orderOf (e t) = 2 := by rw [MulEquiv.orderOf_eq]; exact hD.order
   obtain ⟨g, hg⟩ := CatFactsSp4.exists_conj_of_orderOf_eq_two hodd ht
   let e' : X ≃* StatedProj (StatedSp 2 K) := e.trans (MulAut.conj g⁻¹)

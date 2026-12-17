@@ -5,6 +5,10 @@ public import CFSG.Monster.GMS.S365CentDefs
 public import CFSG.Monster.GMS.S365Root
 import CFSG.Assembly.Defs
 import CFSG.Monster.GMS.Leech.OddPhi
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -102,19 +106,19 @@ theorem Embedded.xy_comm
 omit [Finite G] in
 theorem Embedded.sq_q (hG : GMSF1Type d₀ a z₀) {q x y w : G} (h : Embedded a z₀ q x y w) :
     q * q = 1 :=
-  mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj h.q2B).symm.trans hG.2.1)
+  mul_self_of_orderOf_eq_two ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h.q2B).symm.trans hG.2.1)
 
 omit [Finite G] in
 theorem Embedded.sq_w (hG : GMSF1Type d₀ a z₀) {q x y w : G} (h : Embedded a z₀ q x y w) :
     w * w = 1 :=
-  mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj h.w2B).symm.trans hG.2.1)
+  mul_self_of_orderOf_eq_two ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h.w2B).symm.trans hG.2.1)
 
 omit [Finite G] in
 theorem Embedded.comm_xw (hG : GMSF1Type d₀ a z₀) {q x y w : G} (h : Embedded a z₀ q x y w) :
     x * w = w * x := by
   have hxx : x * x = 1 := sq_of_isConj_a hG.1.1 h.line.1
   have hwx : w * x * (w * x) = 1 :=
-    mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj h.wx2B).symm.trans hG.2.1)
+    mul_self_of_orderOf_eq_two ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h.wx2B).symm.trans hG.2.1)
   exact (mul_comm_of_mul_self_eq_one (h.sq_w hG) hxx hwx).symm
 
 omit [Finite G] in
@@ -122,7 +126,7 @@ theorem Embedded.comm_yw (hG : GMSF1Type d₀ a z₀) {q x y w : G} (h : Embedde
     y * w = w * y := by
   have hyy : y * y = 1 := sq_of_isConj_a hG.1.1 h.line.2.1
   have hwy : w * y * (w * y) = 1 :=
-    mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj h.wy2B).symm.trans hG.2.1)
+    mul_self_of_orderOf_eq_two ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h.wy2B).symm.trans hG.2.1)
   exact (mul_comm_of_mul_self_eq_one (h.sq_w hG) hyy hwy).symm
 
 theorem Embedded.q_mem_pivot
@@ -159,7 +163,7 @@ theorem comm_of_inIm
   obtain ⟨p₂, hp₂⟩ := hv₂
   have hfix : r • L.vec q₂ = L.vec q₂ := by
     have h1 : co1Act r (L.vec q₂) = L.vec q₂ := by
-      rw [hp₂, map_add, co1Act_co1Act_of_mul_self hr, add_comm]
+      rw [hp₂, map_add, Leech.co1Act_co1Act_of_mul_self_eq_one hr, add_comm]
     exact h1
   have hb : bil₀ (L.vec q₁) (L.vec q₂) = 0 := by
     rw [hp]

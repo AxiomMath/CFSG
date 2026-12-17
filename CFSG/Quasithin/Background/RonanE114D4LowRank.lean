@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -9,16 +10,6 @@ namespace CFSG.Quasithin.RonanE114Low
 open CFSG.Open CFSG.LieType.BorelTits
 
 variable {G : Type*} [Group G] {V : Type*} [MulAction G V]
-
-private theorem le_normalizer_inf_self {H L : Subgroup G}
-    (hHL : H ≤ Subgroup.normalizer (L : Set G)) :
-    H ≤ Subgroup.normalizer ((H ⊓ L : Subgroup G) : Set G) := by
-  intro h hh
-  refine Subgroup.mem_normalizer_iff.mpr fun x => ?_
-  have h1 := Subgroup.mem_normalizer_iff.mp (Subgroup.le_normalizer hh) x
-  have h2 := Subgroup.mem_normalizer_iff.mp (hHL hh) x
-  simp only [Subgroup.mem_inf]
-  exact and_congr h1 h2
 
 theorem rank_one_dichotomy [Finite G] {P K A S : Subgroup G} {Ω : Set V} {u : V}
     (hu : u ∈ Ω) (hPΩ : ∀ g ∈ P, ∀ w ∈ Ω, g • w ∈ Ω)
@@ -175,7 +166,7 @@ theorem fix_of_isSolvable {J R E : Subgroup G} {Ω : Set V} {u : V} {e₁ e₂ :
     intro k hk
     exact fix_step (M := (Subgroup.derivedSeries ↥R k).map R.subtype) hu hJΩ hJtr hEJ hEu hEtr hEfree
       hE2 he₁ he₂ he₁1 he₂1 he₁₂ hΩ2
-      (fun j hj => normalizer_le_normalizer_map_of_characteristic (Subgroup.derivedSeries ↥R k) (hRJ hj))
+      (fun j hj => Holt.General.NoRelevant.normalizer_le_normalizer_map (Subgroup.derivedSeries ↥R k) (hRJ hj))
       (fun m hm w hw => hRΩ m (Subgroup.map_subtype_le _ hm) w hw)
       (fun g hg h hh w hw => hk (g * h * g⁻¹ * h⁻¹) (by
         rw [hsucc k]

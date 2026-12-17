@@ -126,13 +126,6 @@ theorem sxi_nt_sub {X A : Subgroup (MulAut Y)}
     have : w ∈ Z := by rw [h]; exact hw
     exact hne (this.2 x hx)
 
-theorem sxi_rk_autSec_add {A : Subgroup (MulAut Y)} {I J : Subgroup Y} (hAI : A ≤ stabSub I)
-    (hAJ : A ≤ stabSub J) : rk (autSec A I J) + rk ↥(A ⊓ centSec I J) = rk A := by
-  have h := card_autSec_mul hAI hAJ
-  unfold rk
-  simp only [Nat.padicValNat_def]
-  rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', h]
-
 theorem sxi_qhat_le {X A : Subgroup (MulAut Y)} (hAel : IsElemAbelian2 A) {M I J : Subgroup Y}
     (hIM : I ≤ M) (hAM : A ≤ stabSub M) (hAI : A ≤ stabSub I)
     (hcubic : commSeries A 3 = ⊥) (hne : autSec A I J ≠ ⊥) :
@@ -214,13 +207,13 @@ theorem suzXirr_proved (hB42 : AsB42) (hA21 : AsA21SQTKSection) : SuzXirr := by
       have hst : a ∈ stabSub I₀ := centSub_le_stabSub I₀ (fun u hu => ha.2 u (hI₀M hu))
       exact ⟨hA₁full a ha.1 hst, hst, fun w hw => by rw [ha.2 w (hI₀M hw)]; simp⟩
   have hrk1 : rk (autSec A₁ I₀ J) + rk ↥(A ⊓ centSub M) = rk A₁ := by
-    have := sxi_rk_autSec_add hA₁I₀ hA₁J
+    have := sxc_rk_autSec_add hA₁I₀ hA₁J
     rwa [hker] at this
   have hrkA : rk (autSub A M) + rk ↥(A ⊓ centSub M) = rk A := rk_autSub_add_rk_inf hAM
   have hrkle : rk A₁ ≤ rk A := rk_mono hA₁A
   have hexp₀ : ∀ v : Sec I₀ J, v ^ 2 = 1 := sq_eq_one_sec hexp I₀ J
   have hyp : B4Hyp (autSec (X ⊔ A₁) I₀ J) (autSec X I₀ J) :=
-    suz_b4hyp hA21 d.loc.std.hyp.qsqtk hexp d.hXΓ (hA₁A.trans hAΓ) hXq hAel₁
+    suz_b4hyp_proved hA21 d.loc.std.hyp.qsqtk hexp d.hXΓ (hA₁A.trans hAΓ) hXq hAel₁
       (hA₁A.trans d.hAX) hJI₀.le hXI₀ hXJ hA₁I₀ hA₁J hirr₀ hnt₀
   have hρpos : 1 ≤ rk (Sec I₀ J) := by
     have h1 := rk_sec_add_gen hJI₀.le

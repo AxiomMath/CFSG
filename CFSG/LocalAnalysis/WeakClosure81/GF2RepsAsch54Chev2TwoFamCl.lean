@@ -335,7 +335,7 @@ private theorem not_hasCompFactor_spinMinus_node
   · have : Fact (∀ r : F, r ^ 2 ≠ -c + b * r) := fact_shortField hirr
     have : Finite (ShortField b c) := finite_shortField (b := b) (c := c)
     have h4 : Nat.card (ShortField b c) ≤ 4 := by
-      rw [SpinMinusClosed.card_shortField, hF2]
+      rw [HardMathSupport.Cooperstein.Coordinator.LieInput.card_shortField, hF2]
       norm_num
     exact not_hasCompFactor_of_sl2_range hO h4 (shortBlock hirr n k)
       (rankOne_minusDatum_short hirr hk)
@@ -401,7 +401,7 @@ variable {X : Type} [Group X] {n f : ℕ}
 theorem hasBQSmall_psl (hO : LieOrderFormulasInput) (hm : CFSG.Models.LieModel X .PSL n 2 f)
     (h : f = 1 ∧ 4 ≤ n ∨ f = 2 ∧ n = 4) : HasBQSmall X := by
   obtain ⟨⟨-, -, -, -, -⟩, F, hF, hFfin, hcard, ⟨e⟩⟩ :=
-    CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide)
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide)
       (CFSG.StandardType.ChevTwo.blueprintLieModel_of_modelsLieModel (by decide) hm)
   let : Field F := hF
   let : Finite F := hFfin
@@ -426,7 +426,7 @@ theorem hasBQSmall_psl (hO : LieOrderFormulasInput) (hm : CFSG.Models.LieModel X
 theorem hasBQSmall_psu (hO : LieOrderFormulasInput) (hm : CFSG.Models.LieModel X .PSU n 2 1)
     (hn : 4 ≤ n) : HasBQSmall X := by
   obtain ⟨⟨-, -, -, -⟩, F, hF, hFfin, hcard, ⟨e⟩⟩ :=
-    CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide)
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide)
       (CFSG.StandardType.ChevTwo.blueprintLieModel_of_modelsLieModel (by decide) hm)
   let : Field F := hF
   let : Finite F := hFfin
@@ -454,7 +454,7 @@ theorem hasBQSmall_psu (hO : LieOrderFormulasInput) (hm : CFSG.Models.LieModel X
 theorem hasBQSmall_psp (hO : LieOrderFormulasInput) (hm : CFSG.Models.LieModel X .PSp n 2 f)
     (h : f = 1 ∧ 3 ≤ n ∨ f = 2 ∧ n = 3) : HasBQSmall X := by
   obtain ⟨⟨-, -, hn, -⟩, F, hF, hFfin, hcard, ⟨e⟩⟩ :=
-    CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide)
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide)
       (CFSG.StandardType.ChevTwo.blueprintLieModel_of_modelsLieModel (by decide) hm)
   let : Field F := hF
   let : Finite F := hFfin
@@ -474,7 +474,7 @@ theorem hasBQSmall_psp (hO : LieOrderFormulasInput) (hm : CFSG.Models.LieModel X
 theorem hasBQSmall_pomegaPlus (hO : LieOrderFormulasInput)
     (hm : CFSG.Models.LieModel X .POmegaPlus n 2 1) : HasBQSmall X := by
   obtain ⟨⟨-, -, hn⟩, F, hF, hFfin, hcard, ⟨e⟩⟩ :=
-    CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide)
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide)
       (CFSG.StandardType.ChevTwo.blueprintLieModel_of_modelsLieModel (by decide) hm)
   let : Field F := hF
   let : Finite F := hFfin
@@ -496,7 +496,7 @@ theorem hasBQSmall_pomegaMinus
     (hO : LieOrderFormulasInput)
     (hm : CFSG.Models.LieModel X .POmegaMinus n 2 1) : HasBQSmall X := by
   obtain ⟨⟨-, -, hn⟩, F, hF, hFfin, hcard, b, c, hirr, ⟨e⟩⟩ :=
-    CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide)
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide)
       (CFSG.StandardType.ChevTwo.blueprintLieModel_of_modelsLieModel (by decide) hm)
   let : Field F := hF
   let : Finite F := hFfin

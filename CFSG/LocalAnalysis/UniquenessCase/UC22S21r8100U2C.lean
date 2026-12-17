@@ -21,6 +21,10 @@ import CFSG.LocalAnalysis.StronglyEmbedded.Normalizer
 import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki.Local
 import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_FinalAux
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
+import CFSG.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22S21a
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 
 public section
 
@@ -51,7 +55,7 @@ private theorem uc22r8u2_card_bar2_of_isSz {L : Subgroup G} {n : ℕ} (hSz : IsS
   obtain ⟨a, ha, rfl, ⟨e⟩⟩ :=
     CFSG.LocalAnalysis.EvenBN.GMSK.exists_mulEquiv_sz_of_lieModel_twistedB2 hSz
   rw [Nat.card_congr (e.trans (CFSG.SignalizerFunctorTheorem.McBride.SzModel.szEquiv a)).toEquiv,
-    CFSG.SectionRank.card_suzukiMatrixGroup a ha]
+    BenderSuzuki.lemma114_suzukiMatrixGroup_card_formula a ha]
 
 private theorem uc22r8u2_dvd_card_of_dvd {L : Subgroup G} {n q : ℕ}
     (hLS : IsL2 (Bar2 L) n ∨ IsSz (Bar2 L) n) (hq : q ∣ 2 ^ n - 1) : q ∣ Nat.card L := by
@@ -99,13 +103,13 @@ private theorem uc22r8u2_center_bot {M L : Subgroup G} (hL : L ∈ calC M) {n : 
   rcases hLS with hX | hX
   · exact uc22p22g_center_bot hX
   · have := CFSG.LocalAnalysis.EvenBN.GMSK.isSimpleGroup_of_lieModel_twistedB2 hX
-    exact uc22p21k_center_eq_bot hL.2.2
+    exact GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2
 
 omit [Finite G] in
 private theorem uc22r8u2_exists_comm_subgroup (M Y : Subgroup G) : ∃ S : Subgroup G,
     ∀ g, g ∈ S ↔ g ∈ M ∧ ∀ y ∈ Y, g * y * g⁻¹ * y⁻¹ ∈ pCoreOf 2 M := by
   have hMO : M ≤ normalizer (pCoreOf 2 M : Set G) :=
-    Subgroup.le_normalizer.trans (UC6S846.normalizer_le_normalizer_pCoreOf M)
+    Subgroup.le_normalizer.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf M)
   refine ⟨{ carrier := {g | g ∈ M ∧ ∀ y ∈ Y, g * y * g⁻¹ * y⁻¹ ∈ pCoreOf 2 M}
             mul_mem' := fun {g h} hg hh => ⟨M.mul_mem hg.1 hh.1, fun y hy => by
               have h1 := (Subgroup.mem_normalizer_iff.1 (hMO hg.1) _).1 (hh.2 y hy)
@@ -125,7 +129,7 @@ omit [Finite G] in
 private theorem uc22r8u2_pCoreOf_comm {M Y : Subgroup G} (hYM : Y ≤ M) {o : G}
     (ho : o ∈ pCoreOf 2 M) {y : G} (hy : y ∈ Y) : o * y * o⁻¹ * y⁻¹ ∈ pCoreOf 2 M := by
   have hMO : M ≤ normalizer (pCoreOf 2 M : Set G) :=
-    Subgroup.le_normalizer.trans (UC6S846.normalizer_le_normalizer_pCoreOf M)
+    Subgroup.le_normalizer.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf M)
   have h1 := (Subgroup.mem_normalizer_iff.1 (hMO (hYM hy)) _).1 ((pCoreOf 2 M).inv_mem ho)
   have e : o * y * o⁻¹ * y⁻¹ = o * (y * o⁻¹ * y⁻¹) := by group
   rw [e]
@@ -192,12 +196,12 @@ theorem uc22r8u2_exists_B₀ {M L K : Subgroup G} (hL : L ∈ calC M) (hK : K �
   have hLM : L ≤ M := uc22p22a_le_of_isSubnormal hL.1
   have hKM : K ≤ M := uc22p22a_le_of_isSubnormal hK.1
   have hMO : M ≤ normalizer (pCoreOf 2 M : Set G) :=
-    Subgroup.le_normalizer.trans (UC6S846.normalizer_le_normalizer_pCoreOf M)
+    Subgroup.le_normalizer.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf M)
   have hKmem : K ∈ conjSetOf M L := by
     rw [hset]
     exact Set.mem_insert_of_mem L (Set.mem_singleton K)
   have hZK : center (Bar2 K) = ⊥ :=
-    uc22r8u2_center_bot hK (uc22s21ru4e_shape_conj hKmem (hcong.imp And.left And.left))
+    uc22r8u2_center_bot hK (shape_conj hKmem (hcong.imp And.left And.left))
   have hpK : p ∣ Nat.card K := by
     rw [uc22r8u2_card_eq hKmem]
     exact uc22r8u2_dvd_card_of_cong hcong
@@ -316,7 +320,7 @@ theorem uc22r8u2_exists_omega {M L K : Subgroup G} (hL : L ∈ calC M) (hK : K �
     have hRK' := (hR.of_le (le_inf hRM (hRN K hKmem)) inf_le_left).inf_of_le_normalizer
       (le_inf hKM Subgroup.le_normalizer) inf_le_right
     have hrK : r ∣ Nat.card K :=
-      uc22r8u2_dvd_card_of_dvd (uc22s21ru4e_shape_conj hKmem hLS) hrn
+      uc22r8u2_dvd_card_of_dvd (shape_conj hKmem hLS) hrn
     have hv : 1 ≤ (Nat.card K).factorization r :=
       (Nat.Prime.dvd_iff_one_le_factorization hr Nat.card_pos.ne').1 hrK
     have hc := hRK'.card_eq
@@ -366,7 +370,7 @@ theorem uc22r8u2_mem_uniqueSet_of_cent {D : Data G} (hSg : UC6S846.SigmaStd D)
   obtain ⟨hpP, hp2⟩ := D.sig_prime p hp
   have : Fact p.Prime := ⟨hpP⟩
   have : Fact r.Prime := ⟨hr⟩
-  have hr7 : 7 ≤ r := PartTwo.s13_seven_le_of_dvd hs hr hrs
+  have hr7 : 7 ≤ r := seven_le_of_prime_dvd_two_pow_sub_one hs hr hrs
   have hr2 : r ≠ 2 := by omega
   have hrn : r ∣ 2 ^ n - 1 := hrs.trans (Nat.pow_sub_one_dvd_pow_sub_one 2 hsn)
   have h2 := uc22r8u2_pRank_le_two hSg h13 he hp hr hr7 hrσ
@@ -374,12 +378,12 @@ theorem uc22r8u2_mem_uniqueSet_of_cent {D : Data G} (hSg : UC6S846.SigmaStd D)
   have hKmem : K ∈ conjSetOf D.M L := by
     rw [hset]
     exact Set.mem_insert_of_mem L (Set.mem_singleton K)
-  have hKS : IsL2 (Bar2 K) n ∨ IsSz (Bar2 K) n := uc22s21ru4e_shape_conj hKmem hLS
+  have hKS : IsL2 (Bar2 K) n ∨ IsSz (Bar2 K) n := shape_conj hKmem hLS
   have hthin : F08.Thin8 L := fun q hq hq2 => by
     rw [← pRank_bar2_eq_of_odd (Y := L) hq hq2]
     exact pRank_le_one_of_isL2_or_isSz hLS hq hq2
   have hMO : D.M ≤ normalizer (pCoreOf 2 D.M : Set G) :=
-    Subgroup.le_normalizer.trans (UC6S846.normalizer_le_normalizer_pCoreOf D.M)
+    Subgroup.le_normalizer.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf D.M)
   have hNA : normalizer (A : Set G) ≤ D.M := by
     rcases h847 L hL hthin p hp (uc22r8u2_exists_B₀ hL hK hne hset hcong hpP hp2 hcM hco hcX)
         A hAL r hr hr2 hAr with h | ⟨rfl, h⟩

@@ -11,8 +11,12 @@ public import CFSG.Quasithin.EmptyFaithful.Insp7NumJ
 public import CFSG.Quasithin.EmptyFaithful.Insp7NumR
 public import CFSG.Quasithin.EmptyFaithful.Insp7NumTits
 public import CFSG.Quasithin.EmptyFaithful.Insp7NumW
-public import Certificates.Certificate2199
-public import Certificates.Certificate2267
+public import CFSG.Sporadic.Schreier.M11
+public meta import CFSG.Sporadic.Schreier.M11
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM11Data
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM11Data
+public import Certificates.Certificate2264
+public meta import Certificates.Certificate2264
 
 public section
 

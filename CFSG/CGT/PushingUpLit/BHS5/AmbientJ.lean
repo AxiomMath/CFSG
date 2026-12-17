@@ -20,7 +20,7 @@ theorem autOn_ne_bot_of_not_le_centralizer {V A : Subgroup Γ}
   intro a ha
   have h1 : conjAct V ⟨a, hAN ha⟩ ∈ autOn A V := mem_autOn_iff.2 ⟨⟨a, hAN ha⟩, ha, rfl⟩
   rw [hbot, Subgroup.mem_bot] at h1
-  exact (conjAct_eq_one_iff V ⟨a, hAN ha⟩).1 h1
+  exact (Quasithin.conjAct_eq_one_iff''' V ⟨a, hAN ha⟩).1 h1
 
 variable [Finite Γ] {G T M V : Subgroup Γ} (hv : VHyp G T M V)
 
@@ -57,7 +57,7 @@ theorem VHyp.autOn_thompsonJ_le (hsym : BHSSymType) :
     have hτ : conjAct V ⟨g⁻¹, hgN⟩ ∈ autOn G V :=
       mem_autOn_iff.2 ⟨⟨g⁻¹, hgN⟩, G.inv_mem hgG, rfl⟩
     have hτY : conjSub (conjAct V ⟨g⁻¹, hgN⟩) (genD (autOn G V)) = genD (autOn G V) :=
-      conjSub_eq_of_mem_normalizer' (le_normalizer_genD h51 hV2 hτ)
+      BHS.conjSub_eq_of_mem_normalizer (le_normalizer_genD h51 hV2 hτ)
     have hAY : autOn A V ≤ genD (autOn G V) := by
       rw [h1]
       calc conjSub (conjAct V ⟨g⁻¹, hgN⟩) (autOn (cjSub g A) V)

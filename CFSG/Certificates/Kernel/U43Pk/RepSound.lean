@@ -54,7 +54,7 @@ theorem idK_dig : Dig IDK := by
 
 theorem powK_succ (G n : ℕ) : powK G (n + 1) = mulK G (powK G n) := by
   change strictN (powK G n) (fun a => mulK G a) = _
-  rw [strictN_eq]
+  rw [QMdlK.strictN_q]
 
 theorem powK_lt (G : ℕ) : ∀ n, powK G n < 16 ^ 17
   | 0 => (by decide +kernel : IDK < 16 ^ 17)
@@ -82,7 +82,7 @@ theorem wordK_cons (X X1 X2 : ℕ) (l : ℕ × ℕ) (w : List (ℕ × ℕ)) (acc
     wordK X X1 X2 (l :: w) acc = wordK X X1 X2 w (mulK acc (powK (selK X X1 X2 l.1) l.2)) := by
   change strictN (strictN (selK X X1 X2 l.1) fun L => powK L l.2)
     (fun Q => strictN (mulK acc Q) (wordK X X1 X2 w)) = _
-  rw [strictN_eq, strictN_eq, strictN_eq]
+  rw [QMdlK.strictN_q, QMdlK.strictN_q, QMdlK.strictN_q]
 
 theorem foldl_dec {X X1 X2 : ℕ} (hX : Dig X) (hX1 : Dig X1) (hX2 : Dig X2) :
     ∀ (w : List (ℕ × ℕ)) (acc : ℕ), Dig acc → w.all (fun l => decide (l.1 < 3)) = true →

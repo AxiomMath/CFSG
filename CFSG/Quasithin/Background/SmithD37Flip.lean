@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.FixVZPowersMem
 public import CFSG.Quasithin.Background.SmithD37Core
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -10,11 +11,6 @@ namespace CFSG.Quasithin.SmithD37
 open Matrix
 
 variable {U : Type} [CommGroup U] {L₁ L₂ : Subgroup (MulAut U)} {F : Type} [Field F] {d : ℕ}
-
-private theorem sum_vecMulVec_col (X : Matrix (Fin d) (Fin d) F) :
-    ∑ i, vecMulVec (fun m => X m i) (Pi.single i 1) = X := by
-  ext m n
-  simp [Matrix.sum_apply, vecMulVec_apply, Pi.single_apply]
 
 theorem exists_smul_of_comm (Mm : MatModel L₁ L₂ F d)
     (S : Matrix (Fin d) (Fin d) F →+ Matrix (Fin d) (Fin d) F)
@@ -371,15 +367,11 @@ def swapInvOf (Mm : MatModel L₁ L₂ F d) (t : MulAut U) (ht : t * t = 1)
     rw [h1, h2, Mm.act₁]
     rfl
 
-private theorem mem_fixV_zpowers {t : MulAut U} {u : U} :
-    u ∈ fixV (Subgroup.zpowers t) ↔ t u = u :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
 theorem natCard_fixV_zpowers_eq [Fintype F] (Mm : MatModel L₁ L₂ F d) (t : MulAut U) :
     Nat.card ↥(fixV (Subgroup.zpowers t)) = Nat.card {X // coordAut Mm t X = X} := by
   refine Nat.card_congr (Equiv.subtypeEquiv (Mm.β.toEquiv.trans Multiplicative.toAdd) ?_)
   intro u
-  rw [mem_fixV_zpowers]
+  rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp]
   show _ ↔ coordAut Mm t (Multiplicative.toAdd (Mm.β u)) = Multiplicative.toAdd (Mm.β u)
   rw [coordAut_β, Multiplicative.toAdd.injective.eq_iff, Mm.β.injective.eq_iff]
 

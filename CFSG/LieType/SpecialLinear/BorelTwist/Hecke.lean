@@ -23,7 +23,7 @@ variable (A : GL (Fin (m + 1)) F)
     ⟨A, TauCeti.UpperTriangularGroup.mem_iff.mpr hA⟩
 
 @[expose] noncomputable def upperDiagGL (hA : IsUpperGL A) : GL (Fin (m + 1)) F :=
-  TauCeti.diagGL (upperDiag m F A hA)
+  Matrix.GeneralLinearGroup.diagonal (upperDiag m F A hA)
 
 @[expose] noncomputable def upperUnipotentGL (hA : IsUpperGL A) : GL (Fin (m + 1)) F :=
   A * (upperDiagGL m F A hA)⁻¹
@@ -33,7 +33,7 @@ theorem coe_upperDiagGL (hA : IsUpperGL A) (i j : Fin (m + 1)) :
     ((upperDiagGL m F A hA : GL (Fin (m + 1)) F) :
         Matrix (Fin (m + 1)) (Fin (m + 1)) F) i j =
       if i = j then ((upperDiag m F A hA i : Fˣ) : F) else 0 := by
-  rw [upperDiagGL, TauCeti.diagGL_apply]
+  rw [upperDiagGL, Matrix.GeneralLinearGroup.coe_diagonal_apply_apply]
 
 omit [Finite F] [CharP F 2] in
 theorem upperDiag_apply_val (hA : IsUpperGL A) (i : Fin (m + 1)) :
@@ -55,10 +55,10 @@ theorem coe_upperDiagGL_inv (hA : IsUpperGL A) (i j : Fin (m + 1)) :
         Matrix (Fin (m + 1)) (Fin (m + 1)) F) i j =
       if i = j then (((upperDiag m F A hA i)⁻¹ : Fˣ) : F) else 0 := by
   have h : (upperDiagGL m F A hA)⁻¹ =
-      TauCeti.diagGL (fun i => (upperDiag m F A hA i)⁻¹) := by
+      Matrix.GeneralLinearGroup.diagonal (fun i => (upperDiag m F A hA i)⁻¹) := by
     rw [upperDiagGL]
-    exact (map_inv TauCeti.diagGL (upperDiag m F A hA)).symm
-  rw [h, TauCeti.diagGL_apply]
+    exact (map_inv Matrix.GeneralLinearGroup.diagonal (upperDiag m F A hA)).symm
+  rw [h, Matrix.GeneralLinearGroup.coe_diagonal_apply_apply]
 
 omit [Finite F] [CharP F 2] in
 theorem eq_upperUnipotent_mul_diag (hA : IsUpperGL A) :
@@ -113,14 +113,14 @@ theorem upperUnipotentSL_mem_U (hA : IsUpperGL A) :
 
 omit [Finite F] [CharP F 2] in
 theorem coe_diagGL (d : Fin (m + 1) → Fˣ) :
-    ((TauCeti.diagGL d : GL (Fin (m + 1)) F) :
+    ((Matrix.GeneralLinearGroup.diagonal d : GL (Fin (m + 1)) F) :
         Matrix (Fin (m + 1)) (Fin (m + 1)) F) =
       Matrix.diagonal (fun i => (d i : F)) :=
-  TauCeti.diagGL_coe d
+  Matrix.GeneralLinearGroup.coe_diagonal_apply d
 
 omit [Finite F] [CharP F 2] in
 theorem coe_diagGL_inv (d : Fin (m + 1) → Fˣ) :
-    (((TauCeti.diagGL d)⁻¹ : GL (Fin (m + 1)) F) :
+    (((Matrix.GeneralLinearGroup.diagonal d)⁻¹ : GL (Fin (m + 1)) F) :
         Matrix (Fin (m + 1)) (Fin (m + 1)) F) =
       Matrix.diagonal (fun i => ((d i)⁻¹ : F)) := by
   rw [← map_inv, coe_diagGL]
@@ -141,7 +141,7 @@ theorem diagonal_mul_single_mul_diagonal (d : Fin (m + 1) → F) (i j : Fin (m +
 omit [Finite F] [CharP F 2] in
 theorem slConjugation_diagGL_transvection (d : Fin (m + 1) → Fˣ)
     {i j : Fin (m + 1)} (hij : i ≠ j) (a : F) :
-    CatalogueBHigherLinearAction.slConjugation (m + 1) F (TauCeti.diagGL d)
+    CatalogueBHigherLinearAction.slConjugation (m + 1) F (Matrix.GeneralLinearGroup.diagonal d)
         (SpecialLinearGroup.transvection hij a) =
       SpecialLinearGroup.transvection hij ((d i : F) * a * ((d j)⁻¹ : F)) := by
   apply Subtype.ext
@@ -167,7 +167,7 @@ theorem diagonal_mul_permMatrix_mul_diagonal (d : Fin (m + 1) → F)
 
 omit [Finite F] in
 theorem slConjugation_diagGL_weylRep (d : Fin (m + 1) → Fˣ) (s : Fin m) :
-    CatalogueBHigherLinearAction.slConjugation (m + 1) F (TauCeti.diagGL d)
+    CatalogueBHigherLinearAction.slConjugation (m + 1) F (Matrix.GeneralLinearGroup.diagonal d)
         (weylRep m F s) =
       hdiag m F s (d s.castSucc * (d s.succ)⁻¹) * weylRep m F s := by
   apply Subtype.ext
@@ -180,7 +180,7 @@ theorem slConjugation_diagGL_weylRep (d : Fin (m + 1) → Fˣ) (s : Fin m) :
       Matrix.diagonal (fun r => if r = s.castSucc then
           ((d s.castSucc : F) * ((d s.succ)⁻¹ : F)) else
         if r = s.succ then ((d s.succ : F) * ((d s.castSucc)⁻¹ : F)) else 1) := by
-    simpa using hdiag_matrix m F s (d s.castSucc * (d s.succ)⁻¹)
+    simpa using hdiag_coe' m F s (d s.castSucc * (d s.succ)⁻¹)
   rw [hh]
   rw [diagonal_mul_permMatrix_mul_diagonal (m := m) (F := F)
     (fun i => (d i : F)) (Equiv.swap s.castSucc s.succ)]
@@ -205,7 +205,7 @@ theorem hdiag_mul_transvection (s : Fin m) (c : Fˣ) (a : F) :
     if i = s.castSucc then (c : F) else if i = s.succ then ((c⁻¹ : Fˣ) : F) else 1
   have hdiag_eq : ((hdiag m F s c : SpecialLinearGroup (Fin (m + 1)) F) :
       Matrix (Fin (m + 1)) (Fin (m + 1)) F) = Matrix.diagonal d := by
-    rw [hdiag_matrix]
+    rw [hdiag_coe']
   have hconj := conj_transvection_of_coe_eq_diagonal (g := hdiag m F s c) (d := d)
     hdiag_eq (Fin.castSucc_lt_succ (i := s)).ne a
   have hd : d s.castSucc * a * (d s.succ)⁻¹ = ((c : F) * (c : F)) * a := by
@@ -262,7 +262,7 @@ theorem stdAut_zero_factor (hA : IsUpperGL A) (σ : F ≃+* F) :
       have hconj : CatalogueBHigherLinearAction.slConjugation (m + 1) F
           (Matrix.SpecialLinearGroup.toGL u) = MulAut.conj u := by
         ext g
-        rw [slConjugation_toGL, MulAut.conj_apply]
+        rw [ClassicalInvolution.Balance.StrongBalance.Linear.slConjugation_toGL, MulAut.conj_apply]
       rw [hconj]
 
 private theorem heckeT_comp_stdAut_zero_apply (A : GL (Fin (m + 1)) F) (hA : IsUpperGL A)
@@ -288,7 +288,7 @@ private theorem heckeT_comp_stdAut_zero_apply (A : GL (Fin (m + 1)) F) (hA : IsU
     rw [coverId_datum_U, hu]
     exact inv_mem (upperUnipotentSL_mem_U m F A hA)
   have hdtv (a : F) : (CatalogueBHigherLinearAction.slConjugation (m + 1) F
-      (TauCeti.diagGL (upperDiag m F A hA)))
+      (Matrix.GeneralLinearGroup.diagonal (upperDiag m F A hA)))
       (SpecialLinearGroup.transvection (Fin.castSucc_lt_succ (i := s)).ne (σ a)) =
       SpecialLinearGroup.transvection (Fin.castSucc_lt_succ (i := s)).ne ((lam : F) * σ a) := by
     rw [slConjugation_diagGL_transvection]
@@ -296,7 +296,7 @@ private theorem heckeT_comp_stdAut_zero_apply (A : GL (Fin (m + 1)) F) (hA : IsU
     simp only [lam, Units.val_mul, Units.val_inv_eq_inv_val]
     ring
   have hdw : (CatalogueBHigherLinearAction.slConjugation (m + 1) F
-      (TauCeti.diagGL (upperDiag m F A hA))) (weylRep m F s) =
+      (Matrix.GeneralLinearGroup.diagonal (upperDiag m F A hA))) (weylRep m F s) =
       hdiag m F s lam * weylRep m F s := by
     rw [slConjugation_diagGL_weylRep]
   have hfull : ∀ a : F,

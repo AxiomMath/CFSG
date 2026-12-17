@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.SPOR.I613Plane
 public import CFSG.RankThree.PartOne.S11c.PlaneLift
 public import CFSG.RankThree.PartOne.N143.Statements
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 

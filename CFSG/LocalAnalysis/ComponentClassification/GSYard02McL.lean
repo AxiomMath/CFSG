@@ -16,8 +16,8 @@ open CFSG Subgroup Blueprint CFSG.Sporadic.Recognition.McLAS CFSG.Sporadic.Th
 
 theorem factorization_mclP_two : (898128000 : ℕ).factorization 2 = 7 := by
   rw [show (898128000 : ℕ) = 2 ^ 7 * 7016625 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply, Nat.factorization_pow,
-    Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply, Nat.factorization_pow,
+    smul_apply, Nat.Prime.factorization_self Nat.prime_two,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬2 ∣ 7016625)]
   rfl
 
@@ -35,7 +35,7 @@ theorem sylowFourJoined_mclP :
       exact Array.getElem_mem hk
     have h1 := Rep.compT hrep hrep
     have h2 := rep_of_tblEq h1 (Array.all_eq_true'.1 hAsq _ hmem)
-    exact rep_unique h2 (Rep.idT (by norm_num))
+    exact EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique h2 (Rep.idT (by norm_num))
   have hnorm : closure (tp 275 '' {x | x ∈ sylTwoGens}) ≤
       normalizer ((closure (tp 275 '' {x | x ∈ sylAGens}) : Subgroup (Equiv.Perm (Fin 275))) :
         Set (Equiv.Perm (Fin 275))) := by

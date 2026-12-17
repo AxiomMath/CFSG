@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenElevenOneLieClRankFourSL4
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,7 +11,7 @@ open CFSG.Open CFSG.AGLEmbedding CFSG.QuasithinUnique CFSG.LocalAnalysis.RankThr
 open Subgroup Matrix CFSG.LocalAnalysis.ComponentInitial LinearFlag
 open CFSG.ComponentClassification.OuterAutomorphisms (inner inner_normal)
 open CFSG.ComponentClassification.OddSelector (conjAut_mem_inner exists_conjAut_of_mem_inner
-  eq_of_conjAut_eq_normalForm fieldAut_conj_conjAut)
+  eq_of_conjAut_eq_normalForm)
 open CFSG.ComponentClassification.UnbalancedCatalog.EvenLinearSL (mem_semilinearAutGroup_of_odd)
 
 namespace LieClAut
@@ -25,7 +26,7 @@ theorem conjAut_mul_fieldAut_pow (B : GL (Fin m) K) (σ : K ≃+* K) (k : ℕ) :
   | succ k ih =>
     obtain ⟨B', hB'⟩ := ih
     refine ⟨B' * GeneralLinearGroup.map ((σ ^ k : K ≃+* K) : K →+* K) B, ?_⟩
-    have hc := fieldAut_conj_conjAut (m := m) (σ ^ k) B
+    have hc := RankFourTheoremC.PEmpty.I292CaseA.fieldAut_conj_conjAut (p := m) (σ ^ k) B
     rw [pow_succ, hB', pow_succ σ k, map_mul (fieldAut m K), map_mul (conjAut m K), ← hc]
     group
 
@@ -67,7 +68,7 @@ theorem exists_rankFour_psl_diag {X A : Type} [Group X] [Finite X] [Finite K]
       obtain ⟨b, hb⟩ := ih
       obtain ⟨b', hb'⟩ := hδmap (τ ^ k) a
       refine ⟨b * b', ?_⟩
-      have hc := fieldAut_conj_conjAut (m := m) (τ ^ k) (δ a)
+      have hc := RankFourTheoremC.PEmpty.I292CaseA.fieldAut_conj_conjAut (p := m) (τ ^ k) (δ a)
       rw [hb'] at hc
       rw [pow_succ, hb, pow_succ τ k, map_mul (fieldAut m K), map_mul δ, map_mul (conjAut m K),
         ← hc]
@@ -315,7 +316,7 @@ theorem kFactOuterThreeRankFourRestSL4_of_sl7 (h : KFactOuterThreeRankFourRestSL
   obtain ⟨α, hαH, hαk, hαn⟩ := hα
   exact LieClAut.exists_rankFour_psl_diag (m := 7) (by norm_num) h3K (e'.trans b.symm) hc hinn
     hαH hαk hαn SpE27.delta7 SpE27.det_delta7 SpE27.map_delta7 SpE27.slE7
-    SpE27.projSlE7_injective SpE27.pow_three_eq_one SpE27.card_e27
+    SpE27.projSlE7_injective pow_three_multiplicative_fin_three SpE27.card_e27
     (fun τ _ a => SpE27.map_slE7 τ a) SpE27.delta7_comm
 
 theorem kFactTenElevenOneLieAutRes_of_rankFourSL7

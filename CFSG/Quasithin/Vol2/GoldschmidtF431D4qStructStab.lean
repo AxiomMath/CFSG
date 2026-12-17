@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4qStructAut
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsD4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -130,7 +132,7 @@ theorem fieldActor_map_Pst (δ : K ≃+* K) :
     · exfalso
       apply hP1
       have := congrArg (Subgroup.map (fieldActor σ δ).symm.toMonoidHom) h
-      rwa [map_symm_map, Subgroup.map_top_of_surjective _ (fieldActor σ δ).symm.surjective]
+      rwa [map_symm_map_mulEquiv, Subgroup.map_top_of_surjective _ (fieldActor σ δ).symm.surjective]
         at this
   have hn01 : ¬ Pst0 σ ≤ Pst1 σ := fun h => by
     rcases hS.coatom₀.le_iff.1 h with h' | h'

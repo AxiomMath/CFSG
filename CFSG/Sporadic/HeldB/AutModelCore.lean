@@ -2,8 +2,9 @@ module
 
 public import CFSG.Sporadic.HeldB.OuterArith
 public import CFSG.Sporadic.HeldB.CertPBridge
-public import CFSG.Sporadic.HeldB.AutModelCheck
 public import CFSG.Sporadic.Schreier.Outer
+import Certificates.Kernel.Sporadic.He.Stab2110
+public import CFSG.Sporadic.HeldB.CertPFieldsData
 
 public noncomputable section
 
@@ -26,11 +27,11 @@ theorem heStab_fix0
     {j : ℕ} (hj : j ∈ heStabIdx) : heStrongPerm j 0 = 0 := by
   apply Fin.ext
   rw [← rep_heStrong (heStabIdx_lt hj), Fin.val_zero]
-  exact heStab_check.1 j hj
+  exact CertificateChecks.KernelSpor.HeText.facts.1 j hj
 
 theorem heStab_moves
     (y : Fin 8330) (hy : y ≠ 0) : ∃ j ∈ heStabIdx, heStrongPerm j y ≠ y := by
-  rcases heStab_check.2 y.val y.isLt with h | ⟨j, hj, hmove⟩
+  rcases CertificateChecks.KernelSpor.HeText.facts.2 y.val y.isLt with h | ⟨j, hj, hmove⟩
   · exact absurd (Fin.ext h) hy
   · refine ⟨j, hj, fun h => hmove ?_⟩
     rw [rep_heStrong (heStabIdx_lt hj), h]
@@ -102,18 +103,10 @@ theorem card_inner_heP :
     Nat.card (inner heP) = 4030387200 := by
   rw [card_inner_of_center_eq_bot heP_center_eq_bot, card_heP]
 
-theorem card_mulAut_le_of_equiv {G H : Type*} [Group G] [Group H] [Finite G] {k : ℕ}
-    (hout : Nat.card (Outer G) ≤ k) (f : G ≃* H) : Nat.card (MulAut H) ≤ k * Nat.card G := by
-  rw [← Nat.card_congr (MulAut.congr f).toEquiv,
-    (inner G).card_eq_card_quotient_mul_card_subgroup]
-  have hinn : Nat.card (inner G) ≤ Nat.card G :=
-    Nat.card_le_card_of_surjective _ (MonoidHom.rangeRestrict_surjective _)
-  exact Nat.mul_le_mul hout hinn
-
 theorem card_mulAut_heP_le
     (hout : Nat.card (Outer Blueprint.NativeSporadic.He) ≤ 2) :
     Nat.card (MulAut heP) ≤ 8060774400 := by
-  have h := card_mulAut_le_of_equiv hout heEquivP
+  have h := GH74.GLS.Stage2.Signalizer.Ivk8.mulAut_card_le_of_outer hout heEquivP
   rw [CFSG.Sporadic.He.card_He] at h
   exact h
 

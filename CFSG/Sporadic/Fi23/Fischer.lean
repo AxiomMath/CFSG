@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Fi23.Centralizer
 public import CFSG.Sporadic.Fi23.Classes
 public import CFSG.Sporadic.Fi22.Fischer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -34,7 +35,7 @@ theorem ExistenceF23.congr
     simpa using congrArg φ h
   · let e : commutator G ≃* commutator H :=
       ((commutator G).equivMapOfInjective (φ : G →* H) φ.injective).trans
-        (MulEquiv.subgroupCongr (map_commutator_mulEquiv φ))
+        (MulEquiv.subgroupCongr (map_commutator_equiv φ))
     exact e.symm.isSimpleGroup
   · have h1 := hU _ (pair_map hE φ.symm)
     rw [← h1, ← Set.image_comp]

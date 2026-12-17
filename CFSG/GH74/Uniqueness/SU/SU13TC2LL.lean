@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU13Data9
 public import CFSG.GH74.Uniqueness.SU.SU13TB1Main
 public import CFSG.GH74.Uniqueness.SU.SU13TB2Ord
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,8 +16,8 @@ variable {G : Type} [Group G]
 
 @[expose] noncomputable def kfour {z : G} (hz : orderOf z = 2) (e : Elts G z) : Subgroup G :=
   CFSG.GorensteinWalter.kleinFourOfCommutingInvolutions e.t z
-    (by rw [← pow_two]; exact sq_eq_one_of_orderOf_eq_two e.t_ord)
-    (by rw [← pow_two]; exact sq_eq_one_of_orderOf_eq_two hz) e.t_comm
+    (by rw [← pow_two]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf e.t_ord)
+    (by rw [← pow_two]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hz) e.t_comm
 
 section KF
 
@@ -40,18 +42,10 @@ theorem isKleinFour_kfour (hz : orderOf z = 2) (e : Elts G z) : IsKleinFour (kfo
   have ht1 : e.t ≠ 1 := by
     intro h; have := e.t_ord; rw [h, orderOf_one] at this; exact absurd this (by norm_num)
   exact CFSG.GorensteinWalter.isKleinFour_kleinFourOfCommutingInvolutions e.t z
-    (by rw [← pow_two]; exact sq_eq_one_of_orderOf_eq_two e.t_ord)
-    (by rw [← pow_two]; exact sq_eq_one_of_orderOf_eq_two hz) ht1 hz1 e.t_ne e.t_comm
+    (by rw [← pow_two]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf e.t_ord)
+    (by rw [← pow_two]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hz) ht1 hz1 e.t_ne e.t_comm
 
 end KF
-
-theorem mem_normalizer_of_forall {N C : Subgroup G} (hNC : ∀ c ∈ C, ∀ n ∈ N, c * n * c⁻¹ ∈ N) {k : G}
-    (hk : k ∈ C) : k ∈ normalizer (N : Set G) := by
-  rw [mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => hNC k hk h hh, fun hh => ?_⟩
-  have := hNC k⁻¹ (C.inv_mem hk) _ hh
-  simpa [mul_assoc] using this
 
 variable [Finite G] {z : G}
 
@@ -80,19 +74,19 @@ theorem lattice_card (hz : orderOf z = 2) (e : Elts G z) (l : Lem232 z e) {E : S
     · exact C.one_mem
   have hNodd : Odd (Nat.card N) :=
     Odd.of_dvd_nat (odd_card_oc C) (Subgroup.card_dvd_of_le hNY)
-  have hTn : kfour hz e ≤ normalizer (N : Set G) := fun x hx => mem_normalizer_of_forall hNC (hTC hx)
+  have hTn : kfour hz e ≤ normalizer (N : Set G) := fun x hx => fzl_nrm_of_mem hNC (hTC hx)
   have hBW := CFSG.ABGLocalTools.card_mul_card_centralizer_four_sq (T := kfour hz e) (K := N) hNodd hTn
     (a := e.t) (b := z) (t_mem_kfour hz e) (z_mem_kfour hz e) ht1 hz1 e.t_ne
   have hNt : Nat.card (N ⊓ centralizer ({e.t} : Set G) : Subgroup G) =
       Nat.card (N ⊓ centralizer ({z} : Set G) : Subgroup G) := by
     obtain ⟨k, hk, hkz⟩ := l.k₁
-    have := card_inf_centralizer_conj (mem_normalizer_of_forall hNC (mem_centralizer_singleton_iff.mpr hk)) z
+    have := card_inf_centralizer_conj (fzl_nrm_of_mem hNC (mem_centralizer_singleton_iff.mpr hk)) z
     rw [hkz] at this
     exact this
   have hNtz : Nat.card (N ⊓ centralizer ({e.t * z} : Set G) : Subgroup G) =
       Nat.card (N ⊓ centralizer ({z} : Set G) : Subgroup G) := by
     obtain ⟨k, hk, hkz⟩ := l.k₂
-    have := card_inf_centralizer_conj (mem_normalizer_of_forall hNC (mem_centralizer_singleton_iff.mpr hk)) z
+    have := card_inf_centralizer_conj (fzl_nrm_of_mem hNC (mem_centralizer_singleton_iff.mpr hk)) z
     rw [hkz] at this
     exact this
   have hNT : N ⊓ centralizer ((kfour hz e : Subgroup G) : Set G) = N ⊓ zpowers e.s₂ := by

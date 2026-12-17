@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.WreathCase
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.XbarWreath
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OddKernelCentralizerSurjective
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -22,7 +24,7 @@ theorem eq_one_of_mem_oddCore_centralizer {X : Type} [Group X] [Finite X] {z : X
     (e : centralizer ({z} : Set X) ≃* Multiplicative (ZMod 2) × alternatingGroup (Fin 7))
     {c : X} (hc : c ∈ centralizer ({z} : Set X)) (hcO : c ∈ fusionOddCore X) : c = 1 := by
   classical
-  have hOodd : Odd (Nat.card (fusionOddCore X)) := natCard_fusionOddCore_odd X
+  have hOodd : Odd (Nat.card (fusionOddCore X)) := CGT.Timmesfeld75.odd_card_fusionOddCore X
   have hsimple : IsSimpleGroup (alternatingGroup (Fin 7)) :=
     alternatingGroup.isSimpleGroup (by simp)
   have hCbot : fusionOddCore (centralizer ({z} : Set X)) = ⊥ :=
@@ -80,7 +82,7 @@ theorem exists_centralizer_piY (hcen : ∀ y : Ybar L1, y * piY L1 S.zX = piY L1
     rw [h, orderOf_one] at this
     omega
   obtain ⟨x, hx, hxy⟩ := CFSG.GorensteinWalter.exists_centralizer_lift_of_odd_kernel
-    (fusionOddCore (Xbar L1)) (natCard_fusionOddCore_odd (Xbar L1))
+    (fusionOddCore (Xbar L1)) (CGT.Timmesfeld75.odd_card_fusionOddCore (Xbar L1))
     ⟨hz1, by rw [pow_two]; exact hz2⟩ y (mem_centralizer_singleton_iff.2 (hcen y))
   rw [S.centralizer_zbar_eq] at hx
   obtain ⟨c, hc, rfl⟩ := hx
@@ -142,7 +144,7 @@ theorem eq_or_eq_mul_of_mem_sup {c : G} (hc : c ∈ zpowers z ⊔ (normalizer (F
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 ha
     exact (Commute.zpow_left (show Commute z d from S.one.z_comm d (mem_inf.1 hd).2) k).eq
   obtain ⟨a, ha, d, hd, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer hDc hc
-  rcases mem_zpowers_involution S.one.z_mul_self ha with rfl | rfl
+  rcases zpowers_cases S.one.z_mul_self ha with rfl | rfl
   · exact Or.inl ⟨d, hd, by rw [one_mul]⟩
   · exact Or.inr ⟨d, hd, rfl⟩
 

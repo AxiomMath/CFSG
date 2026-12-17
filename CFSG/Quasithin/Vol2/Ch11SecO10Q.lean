@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecO10P
 public import CFSG.Quasithin.Vol2.Ch11SecE42S3b
 public import CFSG.Quasithin.Vol2.Ch11SecSCartanT2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -13,23 +14,10 @@ open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G} {n : ℕ} {V₁ : Subgroup G} {z : G}
 
-theorem fsuV_le_reducedAggregate_of_fsu {K I' : Subgroup G} (hfsu : FSU G T K I') :
-    fsuV T I' ≤ reducedAggregate (K ⊔ T) := by
-  have hN := (SecA.reducedAggregate_props (K ⊔ T)).2.2.2
-  refine conjClosure_le fun t ht x hx => ?_
-  exact (Subgroup.mem_normalizer_iff.mp (hN (Subgroup.mem_sup_right ht)) x).mp
-    (hfsu.irrPlus.1 hx)
-
-theorem isElemAbelian_fsuV_of_fsu {K I' : Subgroup G} (hfsu : FSU G T K I') :
-    IsElemAbelian 2 (fsuV T I') := by
-  obtain ⟨hsq, hcomm, -⟩ := SecA.reducedAggregate_props (K ⊔ T)
-  have hV := fsuV_le_reducedAggregate_of_fsu hfsu
-  exact ⟨⟨⟨fun a b => Subtype.ext (hcomm _ (hV a.2) _ (hV b.2))⟩⟩, fun x hx => hsq x (hV hx)⟩
-
 theorem fsuV_le_T_of_fsu {K I' : Subgroup G} (hfsu : FSU G T K I')
     (hT : QuasithinUnique.IsSylowTwoOf T (K ⊔ T)) : fsuV T I' ≤ T :=
   (fsuV_le_reducedAggregate_of_fsu hfsu).trans ((SecA.reducedAggregate_props (K ⊔ T)).2.2.1.trans
-    (B6.pCoreOf_two_le_of_isSylowTwoOf hT))
+    (pCoreOf_le_of_isSylowTwoOf hT))
 
 theorem kz_setting (hF : Facts42) (hS : Facts42S3) (hF43 : Facts43) (h1102 : Stmt11_0_2)
     (h1110 : Stmt11_1_0) (h1111 : Stmt11_1_1) (h1141 : Stmt11_4_1)
@@ -88,6 +76,6 @@ theorem isFFModule_fsuV_kz (hF : Facts42) (hS : Facts42S3) (hF43 : Facts43) (h70
     inf_centralizer_fsuV_le_kz hF hS hF43 h701 h1102 h1110 h1111 h1141 hc hfsu
       ⟨hAT ha, hle ha⟩
   obtain ⟨B, hB, hB1, hBe, hBc⟩ := isFFModule_autOn hVe hVR hTV hAT hA hAV
-  exact ⟨hVe.1, B, hB.trans (SecS.autOn_le_normalizer hTK), hB1, hBe, hBc⟩
+  exact ⟨hVe.1, B, hB.trans (L1296.autOn_le_normalizer hTK), hB1, hBe, hBc⟩
 
 end CFSG.Quasithin.Vol2.Ch11.O10

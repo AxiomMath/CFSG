@@ -78,7 +78,7 @@ theorem R3Hyp.main [Finite Γ] [Finite W] (h : R3Hyp π K θ τW ι D B τ) :
 noncomputable def slEquivF4 (F : Type) [Field F] [Finite F] (hF : Nat.card F = 4) : SL(4, F) ≃* SL4 :=
   have : Fintype F := Fintype.ofFinite F
   let e : F ≃+* F4 := FiniteField.ringEquivOfCardEq (by
-    rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hF, card_F4])
+    rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, hF, LocalAnalysis.GLTheoremA.CatB.I2016U6.F4_card_four])
   { toFun := SpecialLinearGroup.map e.toRingHom
     invFun := SpecialLinearGroup.map e.symm.toRingHom
     left_inv := fun g => Subtype.ext (by ext i j; simp)
@@ -135,6 +135,6 @@ theorem R3Hyp.main_factor [Finite Γ] [Finite W] (h : R3Hyp π K θ τW ι D B �
       exact map_one ψ
     · have hinj : Function.Injective f₁ := fun x y hxy =>
         congrArg Prod.fst (ψ.injective hxy)
-      exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (MonoidHom.ofInjective hinj) lieModel_SU42b
+      exact Blueprint.LieModel.of_mulEquiv (MonoidHom.ofInjective hinj) lieModel_SU42b
 
 end CFSG.EvenSmallLie.UnitarySix.YamadaPar

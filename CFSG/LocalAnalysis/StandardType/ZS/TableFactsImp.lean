@@ -23,6 +23,7 @@ public import CFSG.LocalAnalysis.StandardType.ZS.OrthExtSix
 public import CFSG.LocalAnalysis.StandardType.ZS.OrthExtTable
 public import CFSG.LocalAnalysis.StandardType.ZS.PrimExtTable
 import CFSG.LocalAnalysis.StandardType.ZS.OrthExtStab
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -158,13 +159,6 @@ theorem eq_g2mmn_of_monomial_three (hp : p ≠ 2) (b : Module.Basis (Fin 3) (ZMo
       rwa [pow_two] at hdvd
     rw [hJeq]
     exact g2mmn_eq_g2mmn_of_mul_self_eq_one b hi (by decide : (0 : Fin 3) ≠ 1) hζ2
-
-private theorem tfim_five_le_of_prime_ne_two_ne_three {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
-    (hp3 : p ≠ 3) : 5 ≤ p := by
-  have hodd : Odd p := ((Fact.out : Nat.Prime p).eq_two_or_odd').resolve_left hp2
-  obtain ⟨k, hk⟩ := hodd
-  have h2 : 2 ≤ p := (Fact.out : Nat.Prime p).two_le
-  omega
 
 private theorem tfim_false_of_linWeyl_small_three (hp : p ≠ 2) [Module.Finite (ZMod p) V]
     (hdim : Module.finrank (ZMod p) V = 3) {J : Subgroup (V ≃ₗ[ZMod p] V)} (hL : LinWeyl p J)
@@ -363,7 +357,7 @@ theorem false_of_h4Mats_corank (hp : p ≠ 2) [Module.Finite (ZMod p) W]
     basisDiagForm_nondegenerate hp f hw
   have hQY : ∀ y ∈ Y, IsIsom p (basisDiagForm f w) y := by
     intro y hy
-    exact isIsom_basisDiagForm_of_mem_basisClosure f w (h4Mats_orthogonal hp hα) (hYX hy)
+    exact isIsom_basisDiagForm_of_mem_basisClosure f w (tfmd_h4Mats_orth hp hα) (hYX hy)
   have hdYmg : DMax p (movedGroup Y) 5 := (dmax_movedGroup_iff hsY 5).mpr hdY
   have hpair : ∃ x ∈ movedGroup Y, ∃ y ∈ movedGroup Y, IsRefl p x ∧ IsRefl p y ∧
       orderOf (x * y) = 5 :=
@@ -406,7 +400,7 @@ theorem card_eq_of_f4ExtMats_corank (hp : p ≠ 2) [Module.Finite (ZMod p) W]
     basisDiagForm_nondegenerate hp f (fun _ => one_ne_zero)
   have hQY : ∀ y ∈ Y, IsIsom p (basisDiagForm f (1 : Fin 5 → ZMod p)) y := by
     intro y hy
-    exact isIsom_basisDiagForm_of_mem_basisClosure f 1 (f4ExtMats_orthogonal hp) (hYX hy)
+    exact isIsom_basisDiagForm_of_mem_basisClosure f 1 (tfmd_f4ExtMats_orth hp) (hYX hy)
   rcases hrow with hrow | hrow
   · exact (tfim_false_of_gmmn_f4 hp hW hsY hdY g hj ζ hrow hQ hQY).elim
   · rw [← card_movedGroup_of_splitSupport hsY]

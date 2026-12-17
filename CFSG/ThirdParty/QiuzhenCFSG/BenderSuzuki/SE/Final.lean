@@ -14,6 +14,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.Suzuki
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Lemma312
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 namespace CFSG
 end CFSG
@@ -64,7 +67,7 @@ public theorem IsStronglyEmbedded.theorem6InvolutionData
     hM.exists_proposition84_with_modelSupport_of_source_endpoints
       hX hrank hinduction ht htM
   obtain ⟨z, s, hzM, hz, hsM, hs, hzs⟩ :=
-    exists_two_distinct_involutions_in_involutionCore hrank
+    exists_two_distinct_involutions_in_base hrank
   obtain ⟨k, hk, hzk⟩ :=
     hM.exists_mem_peterfalviKSet_of_involution_mem
       hzM hz ht htM hsM hs
@@ -337,7 +340,7 @@ public theorem IsStronglyEmbedded.isBorelSubgroup_of_normal_complement
     let : Group.IsSolvable (M ⧸ QM) :=
       Group.isSolvable_of_surjective eQuot.symm.toEquiv.surjective
         (f := eQuot.symm.toMonoidHom)
-    exact isSolvable_of_normal_subgroup_and_quotient QM
+    exact Group.isSolvable_of_subgroup_quotient QM
   have hQnormalizer : M ≤ Subgroup.normalizer (Q : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hQ.le_M).mp hQMnormal
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -366,7 +369,7 @@ public theorem IsStronglyEmbedded.isBorelSubgroup_of_normal_complement
       simpa [rightConjugateElem, mul_assoc] using hmem
     exact hM.2.2 hgM hzM hzRight hz
   obtain ⟨S, hS⟩ :=
-    exists_sylow_map_eq_of_normalizer_le PM (by
+    exists_sylow_eq_map_of_normalizer_le PM (by
       simpa [hPM] using hnormalizer_le)
   refine ⟨hMsolv, S, ?_⟩
   have hSQ : (S : Subgroup G) = Q := hS.trans hPM
@@ -625,7 +628,7 @@ public theorem simple_recognition_borel
     rw [involutionCore_eq_closure, Subgroup.closure_le]
     intro x hx
     exact isPGroup_le_twoPrimeResidual
-      (isPGroup_two_zpowers_of_isInvolution hx)
+      (isPGroup_zpowers_of_involution hx)
       (Subgroup.mem_zpowers x)
   have hcoreTop : involutionCore X = ⊤ :=
     hM.involutionCore_eq_top_of_isSimple hX
@@ -734,7 +737,7 @@ public theorem theoremSEMinimalStep
         exact IsStronglyEmbedded.map_quotient_of_odd_kernel
           hM hOLeM hOodd
       have hQcard : Nat.card (X ⧸ O) < Nat.card X := by
-        simpa [O] using natCard_quotient_lt_of_ne_bot O hObot
+        simpa [O] using normal_quotient_card_strict O hObot
       have hSEQ : TheoremSEConclusion MQ :=
         hinduction (Y := (X ⧸ O)) hQcard MQ hMQ
       have hQrank : TwoRankAtLeastTwo (X ⧸ O) :=

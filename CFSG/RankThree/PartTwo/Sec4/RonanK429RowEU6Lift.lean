@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowEU6Data
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIVU62Model
 public import CFSG.GH74.GLS.Stage2.Final.ModelOrd
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
 
 public section
 
@@ -191,11 +192,6 @@ theorem exists_conj_pow_eq {r : ℕ} (hr : r.Prime) (hr2 : ¬ r ^ 2 ∣ Nat.card
   have h3 := congrArg Subtype.val h2
   rwa [Subgroup.coe_zpow, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv] at h3
 
-theorem units_pow_three (c : F4ˣ) : c ^ 3 = 1 := by
-  apply Units.ext
-  rw [Units.val_pow_eq_pow_val, Units.val_one]
-  exact pow_three_F4 c.ne_zero
-
 theorem scalar_comm (c : F4ˣ) (x : GL (Fin 6) F4) :
     Matrix.GeneralLinearGroup.scalar (Fin 6) c * x =
       x * Matrix.GeneralLinearGroup.scalar (Fin 6) c :=
@@ -222,7 +218,7 @@ theorem exists_lift_commute (A : GU6) {g : P6} (hg : conj6 A g = g) {m : ℕ} (h
   have hcs : Commute G (Matrix.GeneralLinearGroup.scalar (Fin 6) c)⁻¹ :=
     ((show Commute (Matrix.GeneralLinearGroup.scalar (Fin 6) c) G from scalar_comm c G).inv_left).symm
   have hs3 : ((Matrix.GeneralLinearGroup.scalar (Fin 6) c)⁻¹) ^ 3 = 1 := by
-    rw [inv_pow, ← map_pow, units_pow_three, map_one, inv_one]
+    rw [inv_pow, ← map_pow, AGLEmbedding.U62ThreeCent.units_pow_three, map_one, inv_one]
   have hA3 : Ag * G ^ 3 * Ag⁻¹ = G ^ 3 := by
     rw [← conj_pow, hAG, hcs.mul_pow, hs3]
     exact mul_one _
@@ -230,7 +226,7 @@ theorem exists_lift_commute (A : GU6) {g : P6} (hg : conj6 A g = g) {m : ℕ} (h
   · apply Subtype.ext
     have hpow : ((g' ^ 3) ^ m : gramSU uData M6) = (g' ^ m) ^ 3 := by
       rw [← pow_mul, ← pow_mul, Nat.mul_comm 3 m]
-    rw [hpow, Subgroup.coe_pow, hd, ← map_pow, units_pow_three, map_one, Subgroup.coe_one]
+    rw [hpow, Subgroup.coe_pow, hd, ← map_pow, AGLEmbedding.U62ThreeCent.units_pow_three, map_one, Subgroup.coe_one]
   · rw [Subgroup.coe_pow]
     calc Ag * G ^ 3 = Ag * G ^ 3 * Ag⁻¹ * Ag := by group
       _ = G ^ 3 * Ag := by rw [hA3]

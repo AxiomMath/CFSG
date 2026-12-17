@@ -5,6 +5,10 @@ public import CFSG.Certificates.Kernel.SporSch.PtCntSound
 public import CFSG.Certificates.Kernel.SporSch.J1CentSound
 public import CFSG.Certificates.Kernel.SporSch.ChainKPack
 public import CFSG.Certificates.Kernel.SporSch.ClassOneSound
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.GetElem
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -30,7 +34,7 @@ theorem rep_listTbl_of_bind {n w P : Nat} (hn : n < 2 ^ 32) {l : List Nat}
   have e : l.getD x 0 = (g ⟨x, hx⟩ : Nat) := by
     have e1 : l[x] = (unpack n w P)[x]! := by
       rw [← ha, getElem!_pos l.toArray x (by simpa using hx'), List.getElem_toArray]
-    rw [List.getD_eq_getElem _ _ hx', e1, Orb.unpack_get hx]
+    rw [List.getD_eq_getElem _ _ hx', e1, unpack_getT hx]
     exact hg ⟨x, hx⟩
   rw [CFSG.Sporadic.Th.idx_of_lt _ hx, listTbl, CFSG.Sporadic.Th.ap_ofFn _ hx,
     UInt32.toNat_ofNat', e, Nat.mod_eq_of_lt ((g ⟨x, hx⟩).isLt.trans hn)]
@@ -215,22 +219,22 @@ theorem clsPtK_facts {n w m nw BP nb N A Ai B Bi : Nat} {LR TR E IA IB PA LB DP 
          (LB k ≠ 0 ∧ eqB w m BP nb (apL w m (elemT n nw LR TR nb (E k)))
             (conjF w m B Bi (apL w m (elemT n nw LR TR nb (E (PA k))))) = true))) := by
   unfold clsPtK at h
-  rw [show Nat.blt k c = true by rw [Nat.blt_eq]; exact hk, CIdx.strictB_eq] at h
-  obtain ⟨h1, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨h2, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨h3, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨h4, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨h5, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  obtain ⟨h6, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-  refine ⟨J1C.blt_iff.1 h1, fun hk1 => ?_, J1C.blt_iff.1 h3, J1C.blt_iff.1 h4, h5, h6,
+  rw [show Nat.blt k c = true by rw [Nat.blt_eq]; exact hk, CFSG.KS.PF.strictB_eqP] at h
+  obtain ⟨h1, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨h2, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨h3, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨h4, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨h5, h⟩ := (bAnd_iff _ _).1 h
+  obtain ⟨h6, h⟩ := (bAnd_iff _ _).1 h
+  refine ⟨blt_eq_true.1 h1, fun hk1 => ?_, blt_eq_true.1 h3, blt_eq_true.1 h4, h5, h6,
     fun hr => ?_⟩
-  · rw [show Nat.blt (Nat.succ k) c = true from J1C.blt_iff.2 hk1] at h2
-    exact J1C.blt_iff.1 h2
+  · rw [show Nat.blt (Nat.succ k) c = true from blt_eq_true.2 hk1] at h2
+    exact blt_eq_true.1 h2
   · rw [show Nat.beq k r0 = false from Bool.eq_false_iff.2 fun e => hr (Nat.eq_of_beq_eq_true e)]
       at h
-    obtain ⟨h7, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-    obtain ⟨h8, h⟩ := (CIdx.bAnd_iff' _ _).1 h
-    refine ⟨J1C.blt_iff.1 h7, J1C.blt_iff.1 h8, ?_⟩
+    obtain ⟨h7, h⟩ := (bAnd_iff _ _).1 h
+    obtain ⟨h8, h⟩ := (bAnd_iff _ _).1 h
+    refine ⟨blt_eq_true.1 h7, blt_eq_true.1 h8, ?_⟩
     by_cases hl : LB k = 0
     · rw [show Nat.beq (LB k) 0 = true by rw [Nat.beq_eq]; exact hl] at h
       exact Or.inl ⟨hl, h⟩
@@ -250,10 +254,6 @@ theorem pairTest_rep {n r s mx my : Nat} {x y : Table} {xg yg : Equiv.Perm (Fin 
     ordW_iff perm_faithful hc hs]
   simp [List.prod_append, List.prod_replicate]
 
-theorem orderOf_conj' {M : Type*} [Group M] (h x : M) : orderOf (h * x * h⁻¹) = orderOf x := by
-  rw [← MulAut.conj_apply]
-  exact MulEquiv.orderOf_eq _ _
-
 abbrev Pp {M : Type*} [Group M] (mx my r s : Nat) (x g : M) : Prop :=
   orderOf g = my ∧ orderOf (x * g) = r ∧ orderOf (x * (g * (x ^ (mx - 1) * g ^ (my - 1)))) = s
 
@@ -265,7 +265,7 @@ theorem pp_conj {M : Type*} [Group M] (mx my r s : Nat) (h x g : M) :
     rw [conj_pow, conj_pow]
     simp only [mul_assoc, inv_mul_cancel_left]
   unfold Pp
-  rw [e1, e2, orderOf_conj', orderOf_conj', orderOf_conj']
+  rw [e1, e2, Monster.GMS.orderOf_conj_aux, Monster.GMS.orderOf_conj_aux, Monster.GMS.orderOf_conj_aux]
 
 theorem card_conj {M : Type*} [Group M] (G : Subgroup M) {h : M} (hh : h ∈ G) (mx my r s : Nat)
     (x : M) : Nat.card {g // g ∈ G ∧ Pp mx my r s (h * x * h⁻¹) g} =
@@ -283,14 +283,6 @@ theorem card_conj {M : Type*} [Group M] (G : Subgroup M) {h : M} (hh : h ∈ G) 
   · apply Subtype.ext
     simp only
     group
-
-theorem arr2_get0 {α : Type} [Inhabited α] (a b : α) : (#[a, b] : Array α)[0]! = a := by
-  rw [getElem!_pos _ 0 (by simp)]
-  rfl
-
-theorem arr2_get1 {α : Type} [Inhabited α] (a b : α) : (#[a, b] : Array α)[1]! = b := by
-  rw [getElem!_pos _ 1 (by simp)]
-  rfl
 
 theorem forall₂_head {α β : Type*} [Inhabited α] {R : α → β → Prop} :
     ∀ {l : List α} {m : List β}, List.Forall₂ R l m → (h : 0 < m.length) →
@@ -343,13 +335,13 @@ theorem cls_sound {mx cap jR : Nat} {E IA IB PA LB DP : Nat → Nat} {c r0 : Nat
       ∀ x, (∃ k < c, el n S base 3 (E k) = x) ↔
         ∃ g ∈ Gen n S 2, g * el n S base 3 jR * g⁻¹ = x := by
   unfold clsPtHdK at hhd
-  obtain ⟨h1, hhd⟩ := (CIdx.bAnd_iff' _ _).1 hhd
-  obtain ⟨h2, hhd⟩ := (CIdx.bAnd_iff' _ _).1 hhd
-  obtain ⟨h3, hhd⟩ := (CIdx.bAnd_iff' _ _).1 hhd
-  obtain ⟨h4, h5⟩ := (CIdx.bAnd_iff' _ _).1 hhd
-  have hc0 : 0 < c := J1C.blt_iff.1 h1
+  obtain ⟨h1, hhd⟩ := (bAnd_iff _ _).1 hhd
+  obtain ⟨h2, hhd⟩ := (bAnd_iff _ _).1 hhd
+  obtain ⟨h3, hhd⟩ := (bAnd_iff _ _).1 hhd
+  obtain ⟨h4, h5⟩ := (bAnd_iff _ _).1 hhd
+  have hc0 : 0 < c := blt_eq_true.1 h1
   have hcc : c ≤ cap := Nat.le_of_ble_eq_true h2
-  have hr0 : r0 < c := J1C.blt_iff.1 h3
+  have hr0 : r0 < c := blt_eq_true.1 h3
   have hE0 : E r0 = jR := Nat.eq_of_beq_eq_true h4
   have F := fun k (hk : k < c) => clsPtK_facts (hcl k hk) hk
   have hlt : ∀ k < c, E k < ordK LR 3 := fun k hk => (F k hk).1
@@ -446,7 +438,7 @@ theorem pairF_iff {mx my r s jR : Nat} (hjR : jR < ordK LR 3) {T : List Nat}
     rw [acts_itF hT (Nat.sub my 1) y, acts_itF hR (Nat.sub mx 1), hT, hR]
     rfl
   unfold pairF
-  rw [CIdx.bAnd_iff', ordF_iff hQ a1 (Subgroup.mul_mem _ hx hp),
+  rw [bAnd_iff, ordF_iff hQ a1 (Subgroup.mul_mem _ hx hp),
     ordF_iff hQ a2 (Subgroup.mul_mem _ hx (Subgroup.mul_mem _ hp (Subgroup.mul_mem _
       (Subgroup.pow_mem _ hx _) (Subgroup.pow_mem _ hp _))))]
 
@@ -476,7 +468,7 @@ theorem mem_orderList {e : Nat} (x : Equiv.Perm (Fin n)) :
       decide (orderOf h = e)).reverse ++ [] ↔ x ∈ Gen n S 2 ∧ orderOf x = e := by
   obtain ⟨hm, -⟩ := products_spec hQ 3 0 (by omega)
   simp only [List.append_nil, List.mem_reverse, List.mem_filter, List.mem_map, one_mul,
-    exists_eq_right, decide_eq_true_eq, hm, fix_zero]
+    exists_eq_right, decide_eq_true_eq, hm, CFSG.KS.Raw.Orb.Fix_zero]
 
 theorem nodup_orderList (e : Nat) :
     ((((products (CIdx.trLists n S base 0 3)).map (1 * ·)).filter fun h =>
@@ -586,7 +578,7 @@ theorem ptCount_sound {n w kS BP mx my r s cap : Nat} {PS PSI LR TR TRI : Nat �
         fun h => decide (orderOf h = mx)).reverse ++ [])} := fun x hx => by
       obtain ⟨g, hg, rfl⟩ := (hiff x).1 hx
       exact (mem_orderList hQ _).2 ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hx0)
-        (Subgroup.inv_mem _ hg), by rw [orderOf_conj']; exact ho0⟩
+        (Subgroup.inv_mem _ hg), by rw [Monster.GMS.orderOf_conj_aux]; exact ho0⟩
     have hn2 : {x | x ∈ ((((products (CIdx.trLists n S base 0 3)).map (1 * ·)).filter
         fun h => decide (orderOf h = mx)).reverse ++ [])}.ncard = c := by
       rw [show {x | x ∈ ((((products (CIdx.trLists n S base 0 3)).map (1 * ·)).filter

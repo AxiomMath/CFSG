@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.SolK.SevenFusion
 public import CFSG.CGT.PushingUpLit.SolK.TwoA
 public import CFSG.CGT.PushingUpLit.SolK.TwoB
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -95,7 +97,7 @@ theorem normalizer_TOf_le_M_two_seven (hT : TightData S) (hQe : QElem S) (hR : R
   have hx1 : w * r ≠ 1 := S.mul_ne_one hw hr (by omega)
   obtain ⟨i, j, hij, hI⟩ := Finset.card_eq_two.1 hcard
   have hTQ := S.not_TOf_le_Q hT hxQ hx1 hKM
-  obtain ⟨t, htT, htQ⟩ := IsConcreteLE.not_le_iff_exists.1 hTQ
+  obtain ⟨t, htT, htQ⟩ := not_le_iff_exists_mem_notMem.1 hTQ
   have htM : t ∈ M := TOf_le_M M _ htT
   have hθt : S.θ ⟨t, htM⟩ = swap i j := by
     rcases S.eq_one_or_swap_of_two hw hr hcard hij hI (TOf_le_M M _) (TOf_le_C M _)
@@ -185,7 +187,7 @@ theorem sup_eq_TOf_two' (hT : TightData S) (hR : RSmall S)
   have hPQ : ¬ pCoreOf 2 (CGOf (w * r)) ≤ pCoreOf 2 M := S.not_P_le_Q hT hxQ hx1 hKM
   have hQH : pCoreOf 2 M ≠ pCoreOf 2 (CGOf (w * r)) ⊔ pCoreOf 2 M := fun h' =>
     hPQ (by rw [h']; exact le_sup_left)
-  obtain ⟨t, htH, htQ, htN⟩ := exists_mem_normalizer_of_lt hH2 le_sup_right hQH
+  obtain ⟨t, htH, htQ, htN⟩ := sec11_exists_normalizing_of_lt hH2 le_sup_right hQH
   have htM : t ∈ M := by rw [← S.normalizer_Q_eq]; exact htN
   have htU : t ∈ (pCoreOf 2 (CGOf (w * r)) ⊔ pCoreOf 2 M) ⊓ M := ⟨htH, htM⟩
   have hQU : pCoreOf 2 M ≤ (pCoreOf 2 (CGOf (w * r)) ⊔ pCoreOf 2 M) ⊓ M :=
@@ -194,7 +196,7 @@ theorem sup_eq_TOf_two' (hT : TightData S) (hR : RSmall S)
     S.le_of_swap hw hr hcard hij hI hR hQU htU (hUT htU) htQ
   have hTH : TOf M (w * r) ≤ pCoreOf 2 (CGOf (w * r)) ⊔ pCoreOf 2 M := hTU.trans inf_le_left
   by_contra hne'
-  obtain ⟨h, hhH, hhT, hhN⟩ := exists_mem_normalizer_of_lt hH2 hTH (Ne.symm hne')
+  obtain ⟨h, hhH, hhT, hhN⟩ := sec11_exists_normalizing_of_lt hH2 hTH (Ne.symm hne')
   have hhM : h ∈ M := hNT hhN
   exact hhT (hUT ⟨hhH, hhM⟩)
 
@@ -222,7 +224,7 @@ theorem centralizer_le_M_of_len_two_seven (hT : TightData S) (hQe : QElem S) (hR
     (hcard : (vsupp (S.D.β ⟨w, hw⟩)).card = 2) : CGOf (w * r) ≤ M := by
   classical
   by_contra hKM
-  obtain ⟨g, hgK, hgM⟩ := IsConcreteLE.not_le_iff_exists.1 hKM
+  obtain ⟨g, hgK, hgM⟩ := not_le_iff_exists_mem_notMem.1 hKM
   have hxQ : w * r ∈ pCoreOf 2 M := S.mul_mem_Q hw hr
   have hx1 : w * r ≠ 1 := S.mul_ne_one hw hr (by omega)
   obtain ⟨i, j, hij, hI⟩ := Finset.card_eq_two.1 hcard
@@ -235,9 +237,9 @@ theorem centralizer_le_M_of_len_two_seven (hT : TightData S) (hQe : QElem S) (hR
     S.not_Q_le_P_two' hT hR hw hr hcard hKM hNT
   have hB0 : Subgroup.zpowers (w * r) ≠ ⊥ := by simpa [Subgroup.zpowers_eq_bot] using hx1
   have hB2 : IsPGroup 2 (Subgroup.zpowers (w * r)) :=
-    isPGroup_of_le (isPGroup_pCoreOf' M) (Subgroup.zpowers_le.2 hxQ)
+    S36_isPGroup_mono (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) (Subgroup.zpowers_le.2 hxQ)
   have hcons := centralizer_two_constrained S.hyp.charTwo hB0 hB2
-  obtain ⟨t', ht'P, ht'Q⟩ := IsConcreteLE.not_le_iff_exists.1 hPQ
+  obtain ⟨t', ht'P, ht'Q⟩ := not_le_iff_exists_mem_notMem.1 hPQ
   have ht'M : t' ∈ M := hPM ht'P
   have hcasesP : ∀ s : G, ∀ hs : s ∈ pCoreOf 2 (CGOf (w * r)),
       S.θ ⟨s, hPM hs⟩ = 1 ∨ S.θ ⟨s, hPM hs⟩ = swap i j := fun s hs =>
@@ -316,7 +318,7 @@ theorem centralizer_le_M_of_len_two_seven (hT : TightData S) (hQe : QElem S) (hR
       · exact absurd (Subtype.ext (hmy.symm.trans (by rw [h]; rfl))) hy
       · exact Subtype.ext (hmy.symm.trans h)
   have hPcard : Nat.card ↥P = 2 * Nat.card ↥B := by
-    have h1 := S.card_eq_card_inf_mul hT hPM (isPGroup_pCoreOf' _)
+    have h1 := S.card_eq_card_inf_mul hT hPM (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf _)
     rw [h1, hN'2, mul_comm]
   have hBgP : conjSubgroup g B ≤ P := by
     intro x hx
@@ -406,7 +408,7 @@ theorem centralizer_le_M_of_len_two_seven (hT : TightData S) (hQe : QElem S) (hR
       (S.elemOf (pairVec i j * pairVec c e))⁻¹ = S.elemOf (pairVec a b * pairVec c e) := by
     rw [← S.elemOf_inv, ← S.elemOf_mul]
     congr 1
-    rw [coreMod_inv_eq]
+    rw [SmithC27.coreMod_inv_eq]
     refine vcoord_ext fun m => ?_
     simp only [vcoord_mul]
     generalize vcoord (pairVec i j) m = x
@@ -423,7 +425,7 @@ theorem centInM_seven (hT : TightData S) (hR : RSmall S) (hn : n = 3) : CentInM 
   intro x hx hx1 k hk
   obtain ⟨l, hl⟩ := S.exists_hasLen hx
   have hkC : k ∈ CGOf x := by
-    rw [CGOf, ← centralizer_singleton_eq_zpowers]
+    rw [CGOf, ← y10xA_centralizer_singleton_eq]
     exact hk
   by_cases hl2 : l = 2
   · subst hl2

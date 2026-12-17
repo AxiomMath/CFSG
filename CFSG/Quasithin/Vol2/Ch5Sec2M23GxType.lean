@@ -97,7 +97,7 @@ theorem exists_fixed_point_of_projStabilizer {F : Type} [Field F] (κ : F ≃+* 
     funext i
     have h1 := RingHom.map_mulVec κ.toRingHom (g : Matrix (Fin 3) (Fin 3) F) w i
     rw [hc'] at h1
-    simp only [Pi.smul_apply, smul_eq_mul, RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom,
+    simp only [Pi.smul_apply, smul_eq_mul, RingEquiv.toRingHom_eq_coe, 
       map_mul] at h1
     rw [Pi.smul_apply, smul_eq_mul, hudef]
     exact h1.symm

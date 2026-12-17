@@ -19,12 +19,6 @@ section Twists
 variable {F : Type} [Field F] [Fintype F] {b : Fˣ} {m : ℕ} {hm : 0 < m} {heven : Even m}
   {Sigma : Subgroup (F ≃+* F)} (hSigma : ∀ σ ∈ Sigma, σ (b : F) = b)
 
-theorem classFunction_of_blocksIrr {K : Type} [Group K] {χ : K → ℂ} (hχ : χ ∈ BlocksIrr K) :
-    BlocksIsClassFunction χ := by
-  obtain ⟨W, _, _, _, σ, _, rfl⟩ := hχ
-  intro g h
-  exact Representation.char_conj σ g h
-
 omit [Fintype F] in
 theorem fieldTwist_mem_blocksIrr {θ : CentralExtension F b m hm heven → ℂ}
     (hθ : θ ∈ BlocksIrr (CentralExtension F b m hm heven)) (σ : Sigma) :
@@ -169,7 +163,7 @@ theorem twist_clifford {θ : CentralExtension F b m hm heven → ℂ}
       twistInduced hSigma θ χ ρ ⟨g, τ⟩ = 0) := by
   set N := baseLayer F b m hm heven Sigma hSigma with hN
   set θN := layerFunction (Sigma := Sigma) (hSigma := hSigma) θ with hθNdef
-  have hθclass := classFunction_of_blocksIrr hθ
+  have hθclass := blocksIrr_classFunction hθ
   have hθN : θN ∈ BlocksIrr N := layerFunction_mem_blocksIrr hθ
   have hJ : characterInertiaSubgroup N θN = semilinearInertia (twistStabilizer hSigma θ) := by
     rw [hθNdef, characterInertiaSubgroup_layer hSigma hθclass]

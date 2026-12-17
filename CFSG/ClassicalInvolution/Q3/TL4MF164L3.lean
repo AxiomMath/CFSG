@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4MF164Fr
 public import CFSG.ClassicalInvolution.Q3.TL4MF164M11
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -82,7 +85,7 @@ theorem exists_sl3_conj {K : Type} [Field K] [Finite K] (hK : Nat.card K = 3) (Q
   have hg : SpecialLinearGroup.toGL g = Q' := Units.ext rfl
   rw [Q5L3.toGL_blkP, blk_eq_blockSL, map_mul, map_mul, map_inv, hg, hQ']
   set x := SpecialLinearGroup.toGL (WeakCT.blockSL K 3 2 0 (by omega) B)
-  have hc := Q5L3.scalar_mul_comm₃ d⁻¹ x
+  have hc := km4_scalar_comm d⁻¹ x
   calc Q * x * Q⁻¹ = Q * (GeneralLinearGroup.scalar (Fin 3) d⁻¹ * x *
         (GeneralLinearGroup.scalar (Fin 3) d⁻¹)⁻¹) * Q⁻¹ := by rw [hc]; group
     _ = _ := by group
@@ -150,7 +153,7 @@ theorem model164L3_proved : Model164L3 := by
   swap
   · exact (false_of_l3_ne_three hm.datum hp hp2 hL h3).elim
   obtain ⟨K, _, _, hK, ⟨e₀⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hL
+    LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hL
   rw [h3] at hK
   have hodd : Odd (Nat.card K) := by rw [hK]; decide
   let e : ↥(⊤ : Subgroup X) ≃* projectiveSL 3 K := Subgroup.topEquiv.trans e₀

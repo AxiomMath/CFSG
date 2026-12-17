@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.SP.Local.SPLSL2Input
 public import CFSG.CharacterTheory.Semidihedral.ProjectiveSL2Cover
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -61,15 +63,6 @@ theorem relIndex_zpowers_inf_map {S G : Type*} [Group S] [Group G] {ι : S →* 
   rw [← MonoidHom.map_zpowers, ← Subgroup.map_inf_eq _ _ _ hι,
     Subgroup.relIndex_map_map_of_injective _ _ hι]
 
-theorem le_normalizer_of_conj_mem {G : Type*} [Group G] {K Φ : Subgroup G}
-    (hΦK : ∀ f ∈ Φ, ∀ x ∈ K, f * x * f⁻¹ ∈ K) : Φ ≤ normalizer (K : Set G) := by
-  intro f hf
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨hΦK f hf x, fun hx => ?_⟩
-  have := hΦK f⁻¹ (Φ.inv_mem hf) _ hx
-  simpa [mul_assoc] using this
-
 theorem exists_autSubgroup {G : Type*} [Group G] (K Φ : Subgroup G) {S : Type*} [Group S]
     (ε : ↥K ≃* S) (hΦK : ∀ f ∈ Φ, ∀ x ∈ K, f * x * f⁻¹ ∈ K) :
     ∃ Φ' : Subgroup (MulAut S),
@@ -77,7 +70,7 @@ theorem exists_autSubgroup {G : Type*} [Group G] (K Φ : Subgroup G) {S : Type*}
         ((ε.symm (φ s) : ↥K) : G) = f * ((ε.symm s : ↥K) : G) * f⁻¹) ∧
       (∀ φ ∈ Φ', ∃ f ∈ Φ, orderOf φ ∣ orderOf f ∧ ∀ s : S,
         ((ε.symm (φ s) : ↥K) : G) = f * ((ε.symm s : ↥K) : G) * f⁻¹) := by
-  have hle : Φ ≤ normalizer (K : Set G) := le_normalizer_of_conj_mem hΦK
+  have hle : Φ ≤ normalizer (K : Set G) := HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward hΦK
   let ρ : ↥Φ →* MulAut S :=
     (MulAut.congr ε).toMonoidHom.comp (K.normalizerMonoidHom.comp (Subgroup.inclusion hle))
   have key : ∀ (f : ↥Φ) (s : S),

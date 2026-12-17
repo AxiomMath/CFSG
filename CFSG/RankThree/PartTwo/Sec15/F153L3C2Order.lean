@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.F153L3C2Defs
 public import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.Sporadic.ON
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -65,7 +66,7 @@ theorem kL3Char2NotList148_holds : KL3Char2NotList148 := by
   ·
     have hN : Nat.card T = 360 := by
       rw [Nat.card_congr e.toEquiv,
-        KFacts.KS14.card_alternatingGroup_fin (n := 6) (by norm_num)]
+        card_altGroup (m := 6) (by norm_num)]
       decide
     rw [hN] at hdiv hord
     have hf1 := f_le_of_two_pow_dvd (k := 1) hdiv (by norm_num)
@@ -86,7 +87,7 @@ theorem kL3Char2NotList148_holds : KL3Char2NotList148 := by
     interval_cases f <;> norm_num at hord
   ·
     have hN : Nat.card T = 460815505920 := by
-      rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.ON.card_ON]
+      rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.ON.card_ON_eq]
     rw [hN] at hdiv hord
     have hf3 := f_le_of_two_pow_dvd (k := 3) hdiv (by norm_num)
     interval_cases f <;> norm_num at hord

@@ -342,7 +342,7 @@ theorem qtnqVc_isElementaryAbelian (_h : QTNQ T L M) : IsElementaryAbelian 2 (qt
 
 theorem le_normalizer_qtnqVc (h : QTNQ T L M) : M ≤ normalizer (qtnqVc M : Set G) := by
   obtain ⟨-, hchar, -⟩ := NQTerm.nonquasisimple_normalizer_internal_module_properties h
-  exact le_normalizer.trans (LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+  exact le_normalizer.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
 
 theorem commutator_qtnqU_eq (h : QTNQ T L M) : ⁅qtnqU L M, L⁆ = qtnqU L M := by
   classical

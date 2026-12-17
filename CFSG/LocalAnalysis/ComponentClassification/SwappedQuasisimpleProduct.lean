@@ -32,7 +32,7 @@ theorem diagonal_quasisimple {G : Type*} [Group G] (factor : Subgroup G)
   let diagonal := InvolutionDiagonal.homomorphism factor automorphism hcommutes
   have hkernel := diagonal_kernel_central factor automorphism hcommutes
   have hquasiQuotient := Quasisimple.central_quotient hquasisimple diagonal.ker hkernel
-  exact Components.quasisimple_of_equiv (QuotientGroup.quotientKerEquivRange diagonal).symm hquasiQuotient
+  exact Open.IsQuasisimple.of_mulEquiv (QuotientGroup.quotientKerEquivRange diagonal).symm hquasiQuotient
 
 theorem diagonal_le_fixed {G : Type*} [Group G] (factor : Subgroup G)
     (automorphism : MulAut G) (hinvolutive : Function.Involutive automorphism)
@@ -281,7 +281,7 @@ theorem derived_product_fixed_eq_diagonal {G : Type*} [Group G] (factor : Subgro
     rw [Subgroup.map_sup, hlocalImage, hfactorMap, hpartnerMap,
       ← MonoidHom.range_eq_map, Subgroup.range_subtype]
   have hlocalQuasi : IsQuasisimple localFactor :=
-    Components.quasisimple_of_equiv (Subgroup.subgroupOfEquivOfLe le_sup_left) hquasisimple
+    Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe le_sup_left) hquasisimple
   have hlocalInvolutive : Function.Involutive localAutomorphism := by
     intro member
     exact Subtype.ext (hinvolutive member.val)

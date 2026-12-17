@@ -1,16 +1,13 @@
 module
 
 public import CFSG.Permutation.FiveTransitive.ThreeSwapTwoGroup
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG
 
 namespace FiveTransitive.ThreeSwapNormalizerConjugators
-
-theorem conjugate_swap {F : Type*} [DecidableEq F] (g : Equiv.Perm F) (a b : F) :
-    g * Equiv.swap a b * g⁻¹ = Equiv.swap (g a) (g b) := by
-  rw [Equiv.mul_swap_eq_swap_mul, mul_assoc, mul_inv_cancel, mul_one]
 
 theorem exists_conjugators {F : Type*} [DecidableEq F] (e : Fin 6 ↪ F) :
     let t0 := Equiv.swap (e 0) (e 1)

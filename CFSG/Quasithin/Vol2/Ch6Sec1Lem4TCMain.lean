@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TCRank
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TCLift
 public import CFSG.Quasithin.EmptyFaithfulMultiple.TheoremE
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4TCAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -13,28 +17,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem centralizer_le_normalizer614 (S : Subgroup G) :
-    Subgroup.centralizer (S : Set G) ≤ Subgroup.normalizer (S : Set G) := by
-  have fwd : ∀ y ∈ Subgroup.centralizer (S : Set G), ∀ s ∈ S, y * s * y⁻¹ ∈ S := by
-    intro y hy s hs
-    have hc := (Subgroup.mem_centralizer_iff.mp hy) s hs
-    have e : y * s * y⁻¹ = s := by
-      rw [← hc]
-      group
-    rw [e]
-    exact hs
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro s
-  constructor
-  · intro hs
-    exact fwd g hg s hs
-  · intro hs
-    have := fwd g⁻¹ (Subgroup.inv_mem _ hg) _ hs
-    have e : g⁻¹ * (g * s * g⁻¹) * g⁻¹⁻¹ = s := by group
-    rwa [e] at this
 
 theorem zV_le_pCoreOf614 {T M L V : Subgroup G} (h : Hyp611 G T M L V 4)
     (_hZV : Nat.card ↥(ZV614 T L V) = 4) :
@@ -85,7 +67,7 @@ theorem step7_false614 (hB : TitsBasicFact) {T M L V K : Subgroup G} {E : Subgro
       actModO2_614_of_mem K hdKm
     have h1 : MulAut.conj (mk614 K ⟨d, hdKm⟩) = MulAut.conj (1 : ModO2 K) := by
       rw [map_one, ← h0, hΦ]
-    have hm : mk614 K ⟨d, hdKm⟩ = 1 := conj_inj614 (hB _ htits).2.2 h1
+    have hm : mk614 K ⟨d, hdKm⟩ = 1 := eq_of_conj_eq_conj (hB _ htits).2.2 h1
     have hpc := mem_pCoreOf_of_mk614_eq_one hdKm hm
     obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K ⟨d, hpc⟩
     have hdk : d ^ 2 ^ k = 1 := by
@@ -131,7 +113,7 @@ theorem step7_false614 (hB : TitsBasicFact) {T M L V K : Subgroup G} {E : Subgro
       rw [hel, map_mul, map_mul, map_inv, map_mul, hfx, hgy]
       simp only [← map_mul, ← map_inv, hxy, mul_inv_cancel, map_one]
     have hm : mk614 K ⟨f * g * (g * f)⁻¹, hcK⟩ = 1 :=
-      conj_inj614 (hB _ htits).2.2 (by
+      eq_of_conj_eq_conj (hB _ htits).2.2 (by
         rw [map_one]
         exact (actModO2_614_of_mem K hcK).symm.trans hΦ1)
     exact mem_pCoreOf_of_mk614_eq_one hcK hm
@@ -145,7 +127,7 @@ theorem step7_false614 (hB : TitsBasicFact) {T M L V K : Subgroup G} {E : Subgro
     have hΦ3 : actModO2_614 K ⟨f ^ 3, Subgroup.le_normalizer hcK⟩ = 1 := by
       rw [hel, map_pow, hfx, ← map_pow, hx3, map_one]
     have hm : mk614 K ⟨f ^ 3, hcK⟩ = 1 :=
-      conj_inj614 (hB _ htits).2.2 (by
+      eq_of_conj_eq_conj (hB _ htits).2.2 (by
         rw [map_one]
         exact (actModO2_614_of_mem K hcK).symm.trans hΦ3)
     exact mem_pCoreOf_of_mk614_eq_one hcK hm
@@ -179,11 +161,11 @@ theorem step7_false614 (hB : TitsBasicFact) {T M L V K : Subgroup G} {E : Subgro
       (fun f hf => hexpN f hf) hcard27
   have hFH : Aprime614 K E ⊔ Subgroup.zpowers d ≤
       Subgroup.normalizer ((ZV614 T L V : Subgroup G) : Set G) :=
-    sup_le (fun x hx => centralizer_le_normalizer614 _ (hKZ (hA'K hx)))
+    sup_le (fun x hx => centralizer_le_normalizer_self _ (hKZ (hA'K hx)))
       (Subgroup.zpowers_le.mpr (normalizer_ZV614 hdV hdTL))
   have hr3 : 3 ≤ CFSG.Open.pRank 3
       (Subgroup.normalizer ((ZV614 T L V : Subgroup G) : Set G)) :=
-    CFSG.Quasithin.le_pRank Nat.prime_three (hSF.trans hFH) ⟨hSab, hSexp⟩ (k := 3)
+    HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_three (hSF.trans hFH) ⟨hSab, hSexp⟩ (k := 3)
       (by rw [hScard]; norm_num)
   have hpH : pCoreOf 2 (Subgroup.normalizer ((ZV614 T L V : Subgroup G) : Set G)) ≠ ⊥ := by
     intro h0
@@ -191,7 +173,7 @@ theorem step7_false614 (hB : TitsBasicFact) {T M L V K : Subgroup G} {E : Subgro
     rw [h0, le_bot_iff] at hle
     rw [hle, Subgroup.card_bot] at hZV
     norm_num at hZV
-  have hr2 := CFSG.Quasithin.EmptyFaithfulMultiple.pRank_le_two_of_pCoreOf_ne_bot_cat
+  have hr2 := pRank_le_two_of_pCoreOf_ne_bot
     h.qtke hpH Nat.prime_three (by norm_num)
   omega
 

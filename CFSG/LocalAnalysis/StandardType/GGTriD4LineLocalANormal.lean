@@ -3,6 +3,9 @@ module
 public import CFSG.Assembly.Defs
 public import CFSG.LocalAnalysis.StandardType.GGTriD4LineModel
 import CFSG.LocalAnalysis.StandardType.GGTriD4LineDiagonalize
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.RingTheory.Norm.Defs
 
 public section
 
@@ -32,12 +35,6 @@ private lemma triD4Line_det_diag_three (k : Type) [Field k] (ω : k) (hω : ω ^
     Matrix.tail_cons, one_mul]
   rw [← pow_succ', hω]
 
-private lemma triD4Line_pow_mod_three {M : Type*} [Monoid M] {x : M} (hx : x ^ 3 = 1) (n : ℕ) :
-    x ^ n = x ^ (n % 3) := by
-  have h : x ^ n = x ^ (n / 3 * 3) * x ^ (n % 3) := by
-    rw [← pow_add, Nat.div_add_mod']
-  rw [h, mul_comm (n / 3) 3, pow_mul, hx, one_pow, one_mul]
-
 private lemma triD4Line_isPrimitiveRoot_cube (k : Type) [Field k] (ω : k) (hω : ω ^ 3 = 1)
     (hω1 : ω ≠ 1) : IsPrimitiveRoot ω 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -47,14 +44,7 @@ private lemma triD4Line_isPrimitiveRoot_cube (k : Type) [Field k] (ω : k) (hω 
 
 private lemma triD4Line_pow_eq_of_mod_three {M : Type*} [Monoid M] {x : M} (hx : x ^ 3 = 1)
     {m n : ℕ} (h : m % 3 = n % 3) : x ^ m = x ^ n := by
-  rw [triD4Line_pow_mod_three hx m, triD4Line_pow_mod_three hx n, h]
-
-private lemma triD4Line_zpow_eq_pow_mod {G : Type*} [Group G] {x : G} (hx : x ^ 3 = 1) (i : ℤ) :
-    x ^ i = x ^ (i % 3).toNat := by
-  rw [zpow_eq_zpow_emod i (n := 3)
-      (by rw [show (3 : ℤ) = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast]; exact hx),
-    ← zpow_natCast,
-    Int.toNat_of_nonneg (Int.emod_nonneg i (by norm_num : (3 : ℤ) ≠ 0))]
+  rw [pow_eq_pow_mod_three hx m, pow_eq_pow_mod_three hx n, h]
 
 private lemma triD4Line_exists_pow_mul_of_mem {G : Type*} [Group G] (E : Subgroup G)
     (hEcomm : IsMulCommutative E) (z s : G) (hzE : z ∈ E) (hsE : s ∈ E)
@@ -108,7 +98,7 @@ private lemma triD4Line_exists_pow_mul_of_mem {G : Type*} [Group G] (E : Subgrou
   refine ⟨(i % 3).toNat, (j % 3).toNat, ?_⟩
   have h : (⟨e, he⟩ : E) = zE ^ i * sE ^ j := by rw [← hyw, hi, hj]
   have hval : e = z ^ i * s ^ j := by simpa using congrArg Subtype.val h
-  rw [hval, triD4Line_zpow_eq_pow_mod hz3 i, triD4Line_zpow_eq_pow_mod hs3 j]
+  rw [hval, zpow_eq_natpow_mod hz3 i, zpow_eq_natpow_mod hs3 j]
 
 theorem triD4LineSL3_apply (k K : Type) [Field k] [Field K] [Algebra k K]
     (m : Matrix.SpecialLinearGroup (Fin 3) k)
@@ -170,14 +160,6 @@ theorem triD4LineSL3_range (k K : Type) [Field k] [Field K] [Algebra k K] :
     · rw [map_one, one_mul]; exact htoGL.symm
     · rw [map_one, one_mul]
 
-private lemma triD4Line_det_mul_norm (k K : Type) [Field k] [Field K] [Algebra k K]
-    (g g' : GL (Fin 3) k) (c c' : Kˣ)
-    (h : Matrix.GeneralLinearGroup.det g = Units.map (Algebra.norm k (S := K)) c)
-    (h' : Matrix.GeneralLinearGroup.det g' = Units.map (Algebra.norm k (S := K)) c') :
-    Matrix.GeneralLinearGroup.det (g * g') =
-      Units.map (Algebra.norm k (S := K)) (c * c') := by
-  rw [map_mul, map_mul, h, h']
-
 private lemma triD4Line_det_mul_one_norm (k K : Type) [Field k] [Field K] [Algebra k K]
     (g g' : GL (Fin 3) k) (c : Kˣ)
     (h : Matrix.GeneralLinearGroup.det g = Units.map (Algebra.norm k (S := K)) c)
@@ -185,13 +167,6 @@ private lemma triD4Line_det_mul_one_norm (k K : Type) [Field k] [Field K] [Algeb
     Matrix.GeneralLinearGroup.det (g * g') =
       Units.map (Algebra.norm k (S := K)) (c * 1) := by
   rw [map_mul, map_mul, hg', h, mul_one, map_one, mul_one]
-
-private lemma triD4Line_det_inv_norm (k K : Type) [Field k] [Field K] [Algebra k K]
-    (g : GL (Fin 3) k) (c : Kˣ)
-    (h : Matrix.GeneralLinearGroup.det g = Units.map (Algebra.norm k (S := K)) c) :
-    Matrix.GeneralLinearGroup.det g⁻¹ =
-      Units.map (Algebra.norm k (S := K)) c⁻¹ := by
-  rw [map_inv, map_inv, h]
 
 theorem triD4LineMk_mul_SL3_mul_inv (k K : Type) [Field k] [Field K] [Algebra k K]
     (g : GL (Fin 3) k) (c : Kˣ)
@@ -210,7 +185,7 @@ theorem triD4LineMk_mul_SL3_mul_inv (k K : Type) [Field k] [Field K] [Algebra k 
   rw [triD4LineMk_mul k K g (Matrix.SpecialLinearGroup.toGL m) c 1 h hSL3 hdet1]
   rw [triD4LineMk_mul k K (g * Matrix.SpecialLinearGroup.toGL m) g⁻¹ (c * 1) c⁻¹ hdet1
     (triD4Line_det_inv_norm k K g c h)
-    (triD4Line_det_mul_norm k K (g * Matrix.SpecialLinearGroup.toGL m) g⁻¹ (c * 1) c⁻¹ hdet1
+    (triD4Line_det_mul k K (g * Matrix.SpecialLinearGroup.toGL m) g⁻¹ (c * 1) c⁻¹ hdet1
       (triD4Line_det_inv_norm k K g c h))]
   rw [triD4LineSL3_apply k K m'
     (by rw [map_one]; exact Matrix.SpecialLinearGroup.coeToGL_det m')]

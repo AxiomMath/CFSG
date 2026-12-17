@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCo1Cen2ATests
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCo1Root
 public import CFSG.Sporadic.Co1Block.TwoACent
+import Certificates.Kernel.Co1B.C2044
 
 public section
 
@@ -48,7 +49,7 @@ theorem comm_twoAQ_of_comm {g : GL24} (hq : ∀ k < 8, g * twoAQg k = twoAQg k *
     show Subgroup.closure (twoAQg '' {l | l < twoAQRows.length}) ≤ _
     rw [Subgroup.closure_le]
     rintro _ ⟨k, hk, rfl⟩
-    rw [twoAQRows_length] at hk
+    rw [CertificateChecks.KernelCo1B.C2044.qRows_len] at hk
     exact Subgroup.mem_centralizer_singleton_iff.mpr (hq k hk).symm
   intro q hqQ
   exact (Subgroup.mem_centralizer_singleton_iff.mp (hle hqQ)).symm
@@ -57,8 +58,8 @@ theorem eq_one_or_eq_aG_of_comm
     {g : GL24}
     (hg : g ∈ GA ⊓ Subgroup.centralizer {aG}) (hq : ∀ k < 8, g * twoAQg k = twoAQg k * g) :
     g = 1 ∨ g = aG := by
-  obtain ⟨b, hb⟩ := exists_roots qRep_twoA twoA_q_check
-  have hT := card_mul_card_towerStab_brayE_le rep_iotaA twoA_cent_check twoA_q_check
+  obtain ⟨b, hb⟩ := exists_roots qRep_twoA CertificateChecks.KernelCo1B.C2044.twoA_q_check
+  have hT := card_mul_card_towerStab_brayE_le rep_iotaA CertificateChecks.KernelCo1B.C2044.twoA_cent_check CertificateChecks.KernelCo1B.C2044.twoA_q_check
     (fun i hi => (hb i hi).2)
   have hE : brayE aG twoAD1 twoABray = GA ⊓ Subgroup.centralizer {aG} := twoAE_eq
   rw [twoA_tower_prod, hE, card_cent_aG] at hT

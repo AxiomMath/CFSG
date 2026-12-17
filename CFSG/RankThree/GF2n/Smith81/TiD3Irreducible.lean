@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.TiD3KForm
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 

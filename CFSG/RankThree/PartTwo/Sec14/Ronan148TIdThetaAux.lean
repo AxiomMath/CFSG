@@ -5,6 +5,7 @@ import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiProj
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -46,8 +47,8 @@ theorem exists_gens_of_heisAct {X : Type} [Group X] [Finite X] {P : Subgroup (Mu
       (m₁ ^ (i σ σ.2 % 3) * m₂ ^ (j σ σ.2 % 3)) * (φ z : ProjGenLinGroup (Fin 3) F) *
         (m₁ ^ (i σ σ.2 % 3) * m₂ ^ (j σ σ.2 % 3))⁻¹ := by
     intro σ z
-    rw [hij σ σ.2 z, map_mul, map_zpow, map_zpow, ← Sec4.zpow_emod_three hm₁,
-      ← Sec4.zpow_emod_three hm₂]
+    rw [hij σ σ.2 z, map_mul, map_zpow, map_zpow, ← zpow_emod_three hm₁,
+      ← zpow_emod_three hm₂]
   let ι : P → ZMod 3 × ZMod 3 := fun σ => ((i σ σ.2 : ZMod 3), (j σ σ.2 : ZMod 3))
   have hι : Function.Injective ι := by
     intro σ τ hστ

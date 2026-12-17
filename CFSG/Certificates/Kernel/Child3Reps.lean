@@ -7,6 +7,9 @@ public import Certificates.Data.CFSGNative.SporadicSchreier.MathieuOddCore
 public import CFSG.Certificates.Kernel.SporSch.KeyBfsSound
 import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.SporSch.ConjClosureSpec
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -17,12 +20,9 @@ open CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier.Native CFSG.ComponentClassif
 
 noncomputable abbrev tabP (n w X : Nat) : Table := arrTable n (unpack n w X)
 
-theorem unpack_get' {n w P i : Nat} (hi : i < n) : (unpack n w P)[i]! = pg w (mask w) P i := by
-  rw [unpack, getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
 theorem tabP_get {n w X i : Nat} (hi : i < n) :
     (tabP n w X)[i]! = UInt32.ofNat (pg w (mask w) X i) := by
-  rw [tabP, arrTable, getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn, unpack_get' hi]
+  rw [tabP, arrTable, getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn, SporSch.unpack_getT hi]
 
 theorem ap_tabP {n w X i : Nat} (hi : i < n) (hX : pg w (mask w) X i < 2 ^ 32) :
     ap (tabP n w X) i = pg w (mask w) X i := by
@@ -57,17 +57,12 @@ theorem eq_of_key_tabP {n w X Y : Nat} (hX : canonK n w (mask w) (n * w) X = tru
   have hb : ∀ {Z : Nat}, (∀ i < n, pg w (mask w) Z i < n) → ∀ i < n,
       ap (tabP n w Z) i = pg w (mask w) Z i :=
     fun hZ i hi => ap_tabP hi (by have := hZ i hi; omega)
-  have hd := CFSG.KS.SporSch.ClsSpec.foldr_digits_inj (ap (tabP n w X)) (ap (tabP n w Y)) n 0 n
+  have hd := foldr_digits_inj (ap (tabP n w X)) (ap (tabP n w Y)) n 0 n
     (fun i _ hi => by rw [hb hXr i (by omega), hb hYr i (by omega)]; exact ⟨hXr i (by omega),
       hYr i (by omega)⟩) h
   refine PF.eq_of_fields (PF.w_pos hw) hX0 hY0 fun i hi => ?_
   have := hd i (Nat.zero_le _) (by omega)
   rwa [hb hXr i hi, hb hYr i hi] at this
-
-theorem lget_eq : ∀ (L : List Nat) (i : Nat), lget L i = L.getD i 0
-  | [], _ => rfl
-  | _ :: _, 0 => rfl
-  | _ :: L, i + 1 => lget_eq L i
 
 theorem offR_facts {N : Nat} : ∀ (CS : List Nat) (s : Nat) (O : List Nat),
     List.rec (motive := fun _ => Nat → List Nat → Bool)
@@ -93,22 +88,11 @@ theorem offR_facts {N : Nat} : ∀ (CS : List Nat) (s : Nat) (O : List Nat),
 theorem offOK_facts {CS OFF : List Nat} {N : Nat} (h : offOK CS OFF N = true) :
     (∀ i < CS.length, lget OFF i = (CS.take i).sum) ∧ CS.sum = N := by
   obtain ⟨h1, h2⟩ := offR_facts CS 0 OFF h
-  exact ⟨fun i hi => by rw [lget_eq, h1 i hi, Nat.zero_add], by simpa using h2⟩
+  exact ⟨fun i hi => by rw [E3.lget_eq3, h1 i hi, Nat.zero_add], by simpa using h2⟩
 
 theorem sum_take_succ' (CS : List Nat) {i : Nat} (hi : i < CS.length) :
     (CS.take (i + 1)).sum = (CS.take i).sum + CS.getD i 0 := by
   rw [List.sum_take_succ _ _ hi, List.getD_eq_getElem _ _ hi]
-
-theorem sum_take_mono (CS : List Nat) {a b : Nat} (h : a ≤ b) :
-    (CS.take a).sum ≤ (CS.take b).sum := by
-  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le h
-  rw [List.take_add, List.sum_append]
-  omega
-
-theorem sum_take_le (CS : List Nat) (a : Nat) : (CS.take a).sum ≤ CS.sum := by
-  conv_rhs => rw [← List.take_append_drop a CS]
-  rw [List.sum_append]
-  omega
 
 theorem class_unique {CS : List Nat} {i i' j : Nat} (hi : i < CS.length) (hi' : i' < CS.length)
     (h1 : (CS.take i).sum ≤ j) (h2 : j < (CS.take i).sum + CS.getD i 0)
@@ -136,10 +120,6 @@ theorem lexLtK_iff (a b c d : Nat) : lexLtK a b c d = true ↔ LexLt a b c d := 
     change bAnd(Nat.beq a c, Nat.blt b d) = true ↔ _
     rw [bAnd_iff, Nat.beq_eq, Nat.blt_eq]
     exact ⟨Or.inr, fun h' => h'.resolve_left h⟩
-
-theorem bIf_false (t e : Bool) : Bool.rec (motive := fun _ => Bool) e t false = e := rfl
-
-theorem bIf_true (t e : Bool) : Bool.rec (motive := fun _ => Bool) e t true = t := rfl
 
 structure RepFacts (n w : Nat) (GP GIP : Nat → Nat) (g : Nat) (CS OFF : List Nat)
     (CI E P L K S SI : Nat → Nat) (N cap j : Nat) : Prop where
@@ -231,7 +211,7 @@ theorem ci_eq (hoff : offOK CS OFF N = true)
     (h : ∀ j < N, repK n w GP GIP g CS OFF CI E P L K S SI N cap j = true) {i k : Nat}
     (hi : i < CS.length) (hk : k < lget CS i) : lget OFF i + k < N ∧ CI (lget OFF i + k) = i := by
   obtain ⟨ho, hs⟩ := offOK_facts hoff
-  have hc : lget CS i = CS.getD i 0 := lget_eq CS i
+  have hc : lget CS i = CS.getD i 0 := E3.lget_eq3 CS i
   have hN : lget OFF i + k < N := by
     have := sum_take_le CS (i + 1)
     rw [sum_take_succ' CS hi] at this
@@ -243,7 +223,7 @@ theorem ci_eq (hoff : offOK CS OFF N = true)
   have h1 := F.off_le
   have h2 := F.loc_lt
   rw [ho _ hi'] at h1 h2
-  rw [lget_eq CS] at h2
+  rw [E3.lget_eq3 CS] at h2
   have hoi := ho i hi
   symm
   exact class_unique hi hi' (by omega) (by omega) h1 (by omega)
@@ -264,7 +244,7 @@ theorem replay_class {i : Nat} (hi : i < CS.length) :
       (fun k => if k = 0 then 0 else L (lget OFF i + k))
       (fun h l => K (g * (lget OFF i + h) + l)) := by
   have hc0 : 0 < lget CS i := by
-    rw [lget_eq, List.getD_eq_getElem _ _ hi]
+    rw [E3.lget_eq3, List.getD_eq_getElem _ _ hi]
     exact hpos _ (List.getElem_mem hi)
   have CI' := fun k (hk : k < lget CS i) => ci_eq hoff h hi hk
   have F := fun k (hk : k < lget CS i) => repK_facts (h _ (CI' k hk).1)
@@ -325,10 +305,6 @@ theorem closure_rep {i : Nat} (hi : i < CS.length) :
 
 end Records
 
-theorem ofFn_get' {β : Type} [Inhabited β] {cnt i : Nat} (f : Nat → β) (hi : i < cnt) :
-    (Array.ofFn (n := cnt) fun j => f j.val)[i]! = f i := by
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
 theorem conjTreeOK_of {n cnt : Nat} {gens gensInv : Array Table} {x : Table} {U : Nat → Table}
     {par lab : Nat → Nat} {pos : Nat → Nat → Nat}
     (R : KReplay n (fun j y => conjT n gens[j]! gensInv[j]! y) gens.size x cnt U par lab pos) :
@@ -337,19 +313,19 @@ theorem conjTreeOK_of {n cnt : Nat} {gens gensInv : Array Table} {x : Table} {U 
         true := by
   unfold conjTreeOK
   simp only [Bool.and_eq_true, decide_eq_true_eq, Array.size_ofFn]
-  refine ⟨⟨R.pos_cnt, ?_⟩, CFSG.Sporadic.Th.allIn_eq_true.2 fun i h1 h2 => ?_⟩
-  · rw [ofFn_get' _ R.pos_cnt, R.root_eq]
+  refine ⟨⟨R.pos_cnt, ?_⟩, PK.mth_allIn_iff.2 fun i h1 h2 => ?_⟩
+  · rw [ofFnH_get _ R.pos_cnt, R.root_eq]
     exact CFSG.KS.SporSch.ClsSpec.tblEq_self _
   · obtain ⟨a1, a2, a3⟩ := R.tree i (by omega) h2
     simp only [Bool.and_eq_true, decide_eq_true_eq]
-    rw [ofFn_get' _ h2, ofFn_get' _ h2, ofFn_get' _ h2, ofFn_get' _ (by omega), ← a3]
+    rw [ofFnH_get _ h2, ofFnH_get _ h2, ofFnH_get _ h2, ofFnH_get _ (by omega), ← a3]
     exact ⟨⟨a1, a2⟩, CFSG.KS.SporSch.ClsSpec.tblEq_self _⟩
 
 theorem map_range_lget (CS : List Nat) : (List.range CS.length).map (fun i => lget CS i) = CS := by
   apply List.ext_getElem (by simp)
   intro i h1 h2
   simp only [List.getElem_map, List.getElem_range]
-  rw [lget_eq, List.getD_eq_getElem _ _ h2]
+  rw [E3.lget_eq3, List.getD_eq_getElem _ _ h2]
 
 section Assembly
 

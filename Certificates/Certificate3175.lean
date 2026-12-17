@@ -1,7 +1,6 @@
 
 module
 
-public import Certificates.Certificate3175Base
 
 public import CFSG.Monster.B.TwoA.Unitary.PlanesInputs
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408PlanesInputsBase
@@ -12,6 +11,9 @@ import all CFSG.Fischer.F4
 public import Certificates.Certificate3124
 public import CFSG.Monster.B.TwoA.Co2Inv.KerElts
 public import CFSG.Monster.B.TwoA.Sp8.QuadCosetC
+import CFSG.Init.Data.Bool
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -54,8 +56,6 @@ set_option maxRecDepth 100000
 @[expose] noncomputable def imgK (PL M F I P k : Nat) : Bool :=
   allN 891 fun j => allN 3 fun a => imgPt PL M F I P k j a
 
-theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
 theorem cF4_ite (a b : Fin 3) : cF4 (nIf(Nat.beq (a : ℕ) b, 1, 0)) = if a = b then 1 else 0 := by
   by_cases h : a = b
   · subst h
@@ -75,7 +75,7 @@ theorem testBit_aboveM {n o i l : ℕ} (hl : l < n) :
     rw [pw2_eq]
   have hm : Nat.min n (Nat.sub (Nat.succ i) o) = min n (i + 1 - o) := rfl
   unfold aboveM
-  rw [testBit_nxor, e, e, hm, Nat.testBit_two_pow_sub_one, Nat.testBit_two_pow_sub_one,
+  rw [CFSG.testBit_nxor, e, e, hm, Nat.testBit_two_pow_sub_one, Nat.testBit_two_pow_sub_one,
     decide_eq_true hl, Bool.true_xor]
   by_cases h : i < o + l
   · rw [decide_eq_true h, decide_eq_false (by omega)]
@@ -128,10 +128,6 @@ theorem b6Mat_eq (k : Fin 17) : b6Mat k = Matrix.of fun r : Fin 6 => vec6 (permT
   unfold b6Mat
   exact congrArg Matrix.of (funext fun r => by rw [(mat_spec.2 k k.2 r r.2).2])
 
-theorem b6Iso_val (j : Fin 891) : (b6Iso j : ℕ) = fget ISO j 10 := by
-  change b6IsoArr[(j : ℕ)]! % 891 = _
-  rw [Nat.mod_eq_of_lt (iso_spec.2 j j.2).1, (iso_spec.2 j j.2).2]
-
 theorem iso_lt (j : ℕ) (hj : j < 891) : fget ISO j 10 < 891 := by
   rw [(iso_spec.2 j hj).2]
   exact (iso_spec.2 j hj).1
@@ -151,7 +147,7 @@ theorem rref_spec {p : ℕ} (hp : p < 891) (a b : Fin 3) :
   have h2 := h1 a a.2
   rw [allN_iff] at h2
   have h3 := h2 b b.2
-  rw [andB_eq, Bool.and_eq_true, beq_true_iff, beq_true_iff] at h3
+  rw [KernelCo1B.andB_eq_and, Bool.and_eq_true, CFSG.beq_eq_true, CFSG.beq_eq_true] at h3
   exact h3
 
 theorem rrefOK_all : ∀ j, rrefOK j := by
@@ -169,8 +165,8 @@ theorem planes_xr {X n o b : ℕ} (h : xrK PLP X n o b = true) {l : ℕ} (hl : l
   intro t s hs
   unfold xrK at h
   rw [allN_iff] at h
-  rw [beq_true_iff.1 (h (t + t + s) (by omega)), testBit_maskB, decide_eq_true hl, Bool.true_and,
-    bit_eq, fb_vec6 _ _ hs, two_mul]
+  rw [CFSG.beq_eq_true.1 (h (t + t + s) (by omega)), testBit_maskB, decide_eq_true hl, Bool.true_and,
+    CFSG.KC.F2Mat.bit_eq_testBit, fb_vec6 _ _ hs, two_mul]
   rfl
 
 theorem dist_of {X0 X1 X2 n o : ℕ} (hd : distK PLP X0 X1 X2 n o = true)
@@ -179,8 +175,8 @@ theorem dist_of {X0 X1 X2 n o : ℕ} (hd : distK PLP X0 X1 X2 n o = true)
     ∃ b : Fin 3, expand ⟨i, hi⟩ (planeRow ⟨o + l, hj⟩ b) ≠ planeRow ⟨o + l, hj⟩ b := by
   unfold distK at hd
   rw [allN_iff] at hd
-  have e := congrArg (fun A => A.testBit l) (beq_true_iff.1 (hd i hi))
-  simp only [testBit_nland, testBit_nlor, testBit_aboveM hl, decide_eq_true hil, Bool.true_and] at e
+  have e := congrArg (fun A => A.testBit l) (CFSG.beq_eq_true.1 (hd i hi))
+  simp only [CFSG.tb_land, CFSG.tb_lor, testBit_aboveM hl, decide_eq_true hil, Bool.true_and] at e
   have key : ∀ (b : Fin 3) {X : ℕ}, xrK PLP X n o b = true → (planeD X (rowP PLP i)).testBit l = true →
       expand ⟨i, hi⟩ (planeRow ⟨o + l, hj⟩ b) ≠ planeRow ⟨o + l, hj⟩ b := by
     intro b X hX hb
@@ -220,7 +216,7 @@ theorem mat_spec' (k : Fin 17) : det (matK MATP k) = 1 ∧ gramOK (fun r => perm
   unfold matOK at h
   rw [allN_iff] at h
   have h' := h k k.2
-  rw [andB_eq, Bool.and_eq_true, beq_true_iff] at h'
+  rw [KernelCo1B.andB_eq_and, Bool.and_eq_true, CFSG.beq_eq_true] at h'
   exact h'
 
 theorem b6Mat_det : ∀ k : Fin 17, (b6Mat k).det = 1 := by
@@ -256,19 +252,19 @@ theorem imgOK : ∀ (k : Fin 17) (j : Fin 891) (a : Fin 3),
   intro k j a
   have h := img_spec k j a
   unfold imgPt at h
-  replace h := beq_true_iff.1 h
+  replace h := CFSG.beq_eq_true.1 h
   have hrow : imgRow k j a = vec6 (imK (bit FRB k) (fun r => permTab 6 12 MATP r k)
       (rowP PLP (fget ISO j 10) a)) := by
     unfold imgRow
     rw [imK_eq, ← imV_eq k k.2]
-    have e : b6Iso j = ⟨fget ISO j 10, iso_lt j j.2⟩ := Fin.ext (b6Iso_val j)
+    have e : b6Iso j = ⟨fget ISO j 10, iso_lt j j.2⟩ := Fin.ext (CertificateChecks.Batch3124.iso_lt j)
     rw [e, planeRow_eq]
   have hlt : fget ISO (permTab 891 10 NP j k) 10 < 891 := by
     rw [← n6perm_val]
     exact iso_lt _ (n6perm k j).2
   have hp : b6Iso (n6perm k j) = ⟨fget ISO (permTab 891 10 NP j k) 10, hlt⟩ := by
     apply Fin.ext
-    rw [b6Iso_val, n6perm_val]
+    rw [CertificateChecks.Batch3124.iso_lt, n6perm_val]
   rw [hrow, hp, expand_eq, ← expK_eq, h]
 
 end CertificateChecks.Batch3175

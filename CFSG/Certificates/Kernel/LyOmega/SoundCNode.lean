@@ -7,6 +7,11 @@ import all CFSG.Certificates.Kernel.LyOmega.TreeCoreMul
 import all CFSG.Certificates.Kernel.LyOmega.SoundMulCore
 import all CFSG.Certificates.Kernel.LyOmega.SoundB1
 import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_3
 
 public section
 
@@ -70,19 +75,6 @@ private theorem lc_of_lanes {w r c X : ℕ} (hX : X < 2 ^ (w * (c * r)))
   rw [e]
   exact this
 
-private theorem vecU_eq' (w S d RM v M : ℕ) : vecU w S d RM v M =
-    ∑ k ∈ Finset.range d, bitsN v (w * k) w * ((M >>> (S * k)) &&& RM) := by
-  unfold vecU
-  induction d with
-  | zero => rfl
-  | succ d ih =>
-    rw [Finset.sum_range_succ, ← ih]
-    rfl
-
-private theorem bitsN_eq (v o m : ℕ) : bitsN v o m = v / 2 ^ o % 2 ^ m := by
-  change (v >>> o) &&& (1 <<< m - 1) = _
-  rw [Nat.one_shiftLeft, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
-
 private theorem vec_core {w r m d S T : ℕ} {v b : ℕ → ℕ} (hw : 0 < w) (hS : S = w * r)
     (h5 : 5 ≤ 2 ^ w) (hv : ∀ k < d, v k < 5) (hb : ∀ t < r * m, b t < 5) (hdm : d ≤ m)
     (hT : 5 * 2 ^ T ≤ 2 ^ (w - 1)) (hB : 16 * d < 2 ^ (w - 1)) (hB2 : 16 * d < 5 * 2 ^ (T + 1)) :
@@ -93,12 +85,12 @@ private theorem vec_core {w r m d S T : ℕ} {v b : ℕ → ℕ} (hw : 0 < w) (h
   have hb' : ∀ t < r * m, b t < 2 ^ w := fun t ht => lt_of_lt_of_le (hb t ht) h5
   have hsum : vecU w S d (2 ^ S - 1) (pk w d v) (pk w (r * m) b) =
       pk w r (fun j => ∑ k ∈ Finset.range d, v k * b (r * k + j)) := by
-    rw [vecU_eq']
+    rw [KC.LQT.SecS.vecU_eq]
     subst hS
     calc _ = ∑ k ∈ Finset.range d, v k * pk w r (fun j => b (r * k + j)) := by
           refine Finset.sum_congr rfl fun k hk => ?_
           have hk' := Finset.mem_range.1 hk
-          rw [bitsN_eq, tcm_row hw hb' (by omega : k < m)]
+          rw [KC.GMSW.bitsN_eq, tcm_row hw hb' (by omega : k < m)]
           have := lane_pk hv' hk'
           unfold lane at this
           rw [this]
@@ -112,7 +104,7 @@ private theorem vec_core {w r m d S T : ℕ} {v b : ℕ → ℕ} (hw : 0 < w) (h
           ring
   rw [hsum]
   have hbd : ∀ j < r, ∑ k ∈ Finset.range d, v k * b (r * k + j) ≤ 16 * d :=
-    fun j hj => tcm_bound (fun k hk => hv k hk) (fun k hk => hb _ (idx (by omega) hj))
+    fun j hj => slj_bound (fun k hk => hv k hk) (fun k hk => hb _ (idx (by omega) hj))
   exact redP_pk hw hT (fun t ht => by have := hbd t ht; omega)
     (fun t ht => by have := hbd t ht; omega)
 
@@ -157,7 +149,7 @@ private theorem witOK_sound {C : BConsts} (hC : bConstsOK C = true) {WC : ℕ �
   intro e he
   unfold witOK at h
   have he' := (SB1.recAnd_iff _ c).1 h e he
-  simp only [SB1.letB_eq, SB1.bAnd_eq, Bool.and_eq_true] at he'
+  simp only [SporSch.HNXP.letB_eq', KC.C690.gcBA, Bool.and_eq_true] at he'
   generalize fldW w (Nat.mul 84 e) 84 = x at he'
   obtain ⟨hx0, hxv, hz⟩ := he'
   have hx0' : x ≠ 0 := by
@@ -173,7 +165,7 @@ private theorem witOK_sound {C : BConsts} (hC : bConstsOK C = true) {WC : ℕ �
     le_rfl
   have hge' : WC (Nat.add c (Nat.mul 8 e)) = pk 12 (111 * 111) g := hge
   rw [hxe, hye, bVec7_pk hC hxl hy, hge', bVec_pk hC (fun t _ => Nat.mod_lt _ (by norm_num)) hg,
-    SB1.fldW_eq] at hz
+    SporSch.HNXP.fldW_eq] at hz
   have hz' := Nat.eq_of_beq_eq_true hz
   set z : ℕ → ℕ := fun k => (∑ l ∈ Finset.range 7, xv l * y (111 * l + k)) % 5 with hz_def
   have hlane : ∀ j < 7, (∑ k ∈ Finset.range 111, z k * g (111 * k + (104 + j))) % 5 = 0 := by
@@ -246,7 +238,7 @@ private theorem last7_one {C : BConsts} (hC : bConstsOK C = true) {N : ℕ} (hN 
     (idx i.isLt (show j.val < 111 by omega))
   unfold lane at h2
   rw [h2] at hl
-  have hk : (111 * i.val + j.val) % 111 < 7 := by rw [(dm_eq (by omega)).2]; exact j.isLt
+  have hk : (111 * i.val + j.val) % 111 < 7 := by rw [(Ord.dm_eq (by omega)).2]; exact j.isLt
   simp only [hk, ↓reduceIte] at hl
   simp only [lastCols, blkM, Matrix.one_apply]
   rw [hye, ent_pk (c := 111) (by norm_num) (fun t ht => lt_of_lt_of_le (hy t ht) (by norm_num))
@@ -290,18 +282,18 @@ private theorem cNode_core {C : BConsts} (hC : bConstsOK C = true) {KX PT WT GT 
             bigM (GT (fldW (getRec PT 32 i) 20 4 + 2 * chartOf (getRec PT 32 (fldW (getRec PT 32 i) 0 20))
               + 16 * chartOf (getRec PT 32 i))) = M * blkM (getRec KX 9324 i)) := by
   unfold cNode at h
-  simp only [SB1.letB_eq, SB1.bAnd_eq, Bool.and_eq_true] at h
+  simp only [SporSch.HNXP.letB_eq', KC.C690.gcBA, Bool.and_eq_true] at h
   obtain ⟨hc, hv, hl7, hw, hpar⟩ := h
   have hN : LCanon 12 7 111 (getRec KX 9324 i) := bVld_sound hC hv
-  have hc' := SB1.blt_iff.1 hc
+  have hc' := blt_eq_true.1 hc
   refine ⟨hc', hN, last7_one hC hN (Nat.eq_of_beq_eq_true hl7),
     fun e he => witOK_sound hC hN (hWC hc') hw e he, fun hi => ?_⟩
-  have hi0 : Nat.beq i 0 = false := Bool.eq_false_iff.2 fun hh => by rw [SB1.beq_iff] at hh; omega
+  have hi0 : Nat.beq i 0 = false := Bool.eq_false_iff.2 fun hh => by rw [beq_eq_true] at hh; omega
   rw [hi0] at hpar
   simp only [Bool.and_eq_true] at hpar
   obtain ⟨hp, hs, hsp⟩ := hpar
-  have hp' := SB1.blt_iff.1 hp
-  have hs' := SB1.blt_iff.1 hs
+  have hp' := blt_eq_true.1 hp
+  have hs' := blt_eq_true.1 hs
   refine ⟨hp', hs', ?_⟩
   have hG := hGT _ hp' _ hs' hc'
   rw [Nat.add_assoc] at hG

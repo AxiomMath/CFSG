@@ -10,8 +10,6 @@ open CFSG.ClassicalInvolution.Q3.AE CFSG.ClassicalInvolution.Q3.AE.Wr
 
 variable {n : ℕ}
 
-theorem supportedOn_one (s : Set (Fin n)) : SupportedOn (1 : Wr n) s := fun _ _ => ⟨rfl, rfl⟩
-
 theorem card_off (ι : Fin 4 ↪ Fin n) :
     (Finset.univ.filter fun t : Fin n => t ∉ Set.range ι).card = n - 4 := by
   classical
@@ -67,18 +65,18 @@ theorem pow_four_eq_one_of_sq (c : Wr n) (hc : ∀ x, c.perm (c.perm x) = x) : c
     show c.perm * c.perm = 1
     exact Equiv.ext fun x => hc x
   calc c ^ 4 = (c * c) * (c * c) := by rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, sq]
-    _ = 1 := by rw [h2, ofVec_mul_self]
+    _ = 1 := by rw [h2, TL4.ofVec_mul_self]
 
 theorem supportedOn_e {ι : Fin 4 ↪ Fin n} {e : Wr n} (he : e = 1 ∨ e = zOf ι) :
     SupportedOn e (Set.range ι) := by
   rcases he with rfl | rfl
-  · exact supportedOn_one _
+  · exact CFSG.ClassicalInvolution.Q3.AE.supportedOn_one _
   · exact embed_supportedOn ι zQ
 
 theorem e_sq {ι : Fin 4 ↪ Fin n} {e : Wr n} (he : e = 1 ∨ e = zOf ι) : e * e = 1 := by
   rcases he with rfl | rfl
   · simp
-  · exact zOf_mul_self ι
+  · exact Sec13.e16k_zOf_sq ι
 
 theorem three_pow_mod_four (a : ℕ) : 3 ^ a % 4 = 1 ∨ 3 ^ a % 4 = 3 := by
   induction a with

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec4GammaBasic
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec4GammaElem
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec4GammaSub
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec4GenMain
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -65,11 +67,6 @@ theorem comap_altEmb_succAbove (C : CoverSetup 9 K) (i : Fin 9) :
   · intro h
     exact ⟨fun y hy => hy ▸ h, C.sign_ρ x⟩
 
-theorem factorization_two_factorial_eight : (Nat.factorial 8).factorization 2 = 7 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [Nat.factorization_def _ Nat.prime_two, multiplicity_factorial (b := 5) (by norm_num)]
-  decide
-
 theorem factorization_two_factorial_nine : (Nat.factorial 9).factorization 2 = 7 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [Nat.factorization_def _ Nat.prime_two, multiplicity_factorial (b := 5) (by norm_num)]
@@ -80,18 +77,19 @@ theorem fixes_point_of_mem_normalizer_nine [Finite K] (C : CoverSetup 9 K) {T : 
     ∀ g ∈ normalizer (T : Set K), C.ρ g i = i := by
   obtain ⟨x, hxT, hx1, hx2, h8⟩ := C.exists_involution_of_two_le_pRank (by norm_num) hT
   intro g hg
-  have hcard : (C.ρ x).support.card = 8 := by
-    have h1 : (C.ρ x).support.card ≤ 9 := by
-      simpa using Finset.card_le_univ (C.ρ x).support
-    have h2 : (C.ρ x).support.card ≠ 0 := fun h => hx1 (Equiv.Perm.card_support_eq_zero.1 h)
+  have hcard : (C.ρ x).supportFinset.card = 8 := by
+    have h1 : (C.ρ x).supportFinset.card ≤ 9 := by
+      simpa using Finset.card_le_univ (C.ρ x).supportFinset
+    have h2 : (C.ρ x).supportFinset.card ≠ 0 := fun h => hx1 (Equiv.Perm.card_supportFinset_eq_zero.1 h)
     obtain ⟨c, hc⟩ := h8
+    have hc' : (C.ρ x).supportFinset.card = 8 * c := hc
     omega
   have huniq : ∀ y, C.ρ x y = y → C.ρ x i = i → y = i := by
     intro y hy hyi
     by_contra hne
-    have hsub : (C.ρ x).support ⊆ ({i, y} : Finset (Fin 9))ᶜ := by
+    have hsub : (C.ρ x).supportFinset ⊆ ({i, y} : Finset (Fin 9))ᶜ := by
       intro z hz
-      rw [Perm.mem_support] at hz
+      rw [Perm.mem_supportFinset_iff] at hz
       simp only [Finset.mem_compl, Finset.mem_insert, Finset.mem_singleton, not_or]
       exact ⟨fun h => hz (h ▸ hyi), fun h => hz (h ▸ hy)⟩
     have := Finset.card_le_card hsub
@@ -146,7 +144,7 @@ theorem exists_point_gamma_eq_stabilizer
       rw [hy']
       exact fixes_point_of_mem_normalizer_nine C hTfix hT g hg
     · exact le_gamma_of_sylow_subcover hL₀ S₁ (S := (P : Subgroup K)) (by rw [hPcoe])
-  obtain ⟨g, hg⟩ := exists_sylow_map_conj_eq P S
+  obtain ⟨g, hg⟩ := exists_map_conj_eq P S
   refine ⟨C.ρ g i₀, ?_, ?_⟩
   · rw [hg, gamma_conj, hΓP, hL₀eq, comap_altEmb_succAbove]
     ext x

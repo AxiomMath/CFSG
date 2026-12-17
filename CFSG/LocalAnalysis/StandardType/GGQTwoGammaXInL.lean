@@ -16,67 +16,6 @@ open CFSG CFSG.Assembly Module QTwoLin
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem ggQ2xXL_gamma_of_normalizer_le {G : Type} [Group G] [Finite G] {p : ℕ}
-    {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} (u : ↥Bs)
-    (h : Subgroup.normalizer (Bs : Set G) ≤ Subgroup.normalizer (ggG0 p B x L D J : Set G)) :
-    GGGammaAt p B Bs x L D J u := by
-  intro φ hφ _
-  rw [mem_ggAutomizer_iff] at hφ ⊢
-  obtain ⟨g, -, hgN, hg⟩ := hφ
-  exact ⟨g, h hgN, hgN, hg⟩
-
-private lemma ggQ2xXLg2_zsmul_model {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
-    {Bs : Subgroup G} {x y : G} {D L J K : Subgroup G} (M : GGQTwoModel p Bs x y D L J K)
-    (n : ℤ) (b : ↥Bs) :
-    M.model (n • Additive.ofMul b) = n • M.model (Additive.ofMul b) :=
-  (M.model.toAddMonoidHom).map_zsmul n (Additive.ofMul b)
-
-private lemma ggQ2xXLg2_nsmul_model {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
-    {Bs : Subgroup G} {x y : G} {D L J K : Subgroup G} (M : GGQTwoModel p Bs x y D L J K)
-    (n : ℕ) (b : ↥Bs) :
-    M.model (n • Additive.ofMul b) = n • M.model (Additive.ofMul b) :=
-  (M.model.toAddMonoidHom).map_nsmul n (Additive.ofMul b)
-
-private lemma ggQ2xXLg2_model_mem_span {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
-    {Bs : Subgroup G} {x y : G} {D L J K : Subgroup G} (M : GGQTwoModel p Bs x y D L J K)
-    (c d : ↥Bs) (h : c ∈ Subgroup.zpowers d) :
-    M.model (Additive.ofMul c) ∈ Submodule.span (ZMod p) {M.model (Additive.ofMul d)} := by
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp h
-  rw [← hm, ofMul_zpow, ggQ2xXLg2_zsmul_model M m d]
-  rw [← Int.cast_smul_eq_zsmul (R := ZMod p)]
-  exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
-
-private theorem ggQ2xXLg2_ggLin_simple {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
-    {Bs : Subgroup G} {x y : G} {D L J K : Subgroup G} (M : GGQTwoModel p Bs x y D L J K)
-    (k : M.ι) : ggLin (p := p) M.model (M.simple k) = M.toLin.simpleRefl k := by
-  refine LinearEquiv.ext fun v => ?_
-  rw [M.simple_apply]
-  exact (Module.reflection_apply v (M.toLin.root_coroot_self k)).symm
-
-private theorem ggQ2xXLg2_image_eq {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
-    {Bs : Subgroup G} {x y : G} {D L J K : Subgroup G} (M : GGQTwoModel p Bs x y D L J K)
-    (S : Set M.ι) :
-    ggLin (p := p) M.model '' (M.simple '' S) = M.toLin.simpleRefl '' S := by
-  ext t
-  constructor
-  · rintro ⟨φ, ⟨k, hk, rfl⟩, rfl⟩
-    exact ⟨k, hk, (ggQ2xXLg2_ggLin_simple M k).symm⟩
-  · rintro ⟨k, hk, rfl⟩
-    exact ⟨M.simple k, ⟨k, hk, rfl⟩, ggQ2xXLg2_ggLin_simple M k⟩
-
-private theorem ggQ2xXLg2_parabL_eq {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
-    {Bs : Subgroup G} {x y : G} {D L J K : Subgroup G} (M : GGQTwoModel p Bs x y D L J K)
-    (S : Set M.ι) :
-    M.parabL S = (Subgroup.closure (M.simple '' S)).map (ggLin (p := p) M.model) := by
-  rw [show M.parabL S = Subgroup.closure (M.toLin.simpleRefl '' S) from rfl,
-    MonoidHom.map_closure, ggQ2xXLg2_image_eq]
-  rfl
-
-private theorem ggQ2xXLg2_parabL_L {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
-    {Bs : Subgroup G} {x y : G} {D L J K : Subgroup G} (M : GGQTwoModel p Bs x y D L J K) :
-    M.parabL {k | k ≠ M.a} = (ggAutomizer L Bs).map (ggLin (p := p) M.model) := by
-  rw [ggQ2xXLg2_parabL_eq, ← M.automizer_L]
-
 private lemma ggQ2xXLg2_pow_scalar_one {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
     {Bs : Subgroup G} {x y : G} {D L J K : Subgroup G} (M : GGQTwoModel p Bs x y D L J K)
     (b : ↥Bs) :
@@ -99,7 +38,7 @@ private lemma ggQ2xXLg2_xV_pow {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
   have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
   rw [GGQTwoModel.xV]
   conv_lhs => rw [← ZMod.natCast_zmod_val c]
-  rw [Nat.cast_smul_eq_nsmul, ← ggQ2xXLg2_nsmul_model M c.val ⟨x, M.hx⟩, ← ofMul_pow,
+  rw [Nat.cast_smul_eq_nsmul, ← ggQ2x_model_nsmul M c.val ⟨x, M.hx⟩, ← ofMul_pow,
     zpow_natCast]
 
 private lemma ggQ2xXLg2_T_w {G : Type} [Group G] {p : ℕ} [Fact p.Prime] {Bs : Subgroup G}
@@ -149,26 +88,26 @@ private theorem ggQ2xXL_scalar_mod_x {G : Type} [Group G] [Finite G] {p : ℕ} [
   have hT : T = ggLin (p := p) M.model φ := rfl
   have hTnorm : T ∈ Subgroup.normalizer
       (M.parabL {k | k ≠ M.a} : Set (M.V ≃ₗ[ZMod p] M.V)) := by
-    rw [ggQ2xXLg2_parabL_L M]
+    rw [ggQ2x_parabL_L M]
     exact Subgroup.le_normalizer_map (ggLin (p := p) M.model)
       (Subgroup.mem_map.mpr ⟨φ, hφN, rfl⟩)
   have hTx : T M.xV ∈ Submodule.span (ZMod p) {M.xV} := by
     have h1 : T M.xV = M.model (Additive.ofMul (φ ⟨x, M.hx⟩)) := by
       rw [hT, GGQTwoModel.xV, ggLin_apply_ofMul]
     rw [h1]
-    exact ggQ2xXLg2_model_mem_span M (φ ⟨x, M.hx⟩) ⟨x, M.hx⟩ hφx
+    exact ggQ2gc_model_mem_span M (φ ⟨x, M.hx⟩) ⟨x, M.hx⟩ hφx
   have hfix : ∀ v : M.V, (∀ g ∈ M.parabL {k | k ≠ M.a}, g v = v) ↔
       v ∈ Submodule.span (ZMod p) {M.xV} := (ggQ2_fixed_lin M).1
   have hTFW : TransvectionFree (M.parabL {k | k ≠ M.a}) := by
     intro g hg htr
     exact hTF g (by
       change g ∈ (ggAutomizer ⊤ Bs).map (ggLin (p := p) M.model)
-      rw [ggQ2xXLg2_parabL_L M] at hg
+      rw [ggQ2x_parabL_L M] at hg
       exact Subgroup.map_mono (ggAutomizer_mono Bs le_top) hg) htr
   obtain ⟨w, hwW, ε, hε, hwε⟩ :=
     GGQ2Lin.pmW_of_span hp M.toLin M.xV hx0 hind hspan hdim h4 hTFW hfix T hTnorm hTx
   have hwW' : w ∈ M.parabL {k | k ≠ M.a} := hwW
-  rw [ggQ2xXLg2_parabL_L M] at hwW'
+  rw [ggQ2x_parabL_L M] at hwW'
   obtain ⟨ψ, hψ, hψw⟩ := Subgroup.mem_map.mp hwW'
   refine ⟨ψ, hψ, ?_⟩
   rcases hε with hε1 | hεneg
@@ -264,28 +203,6 @@ private theorem ggQ2xXL_finish {G : Type} [Group G] [Finite G] {p : ℕ} (hLB : 
     simpa using h
   exact mem_ggAutomizer_iff.mpr ⟨g, hgG0, hgBs, hφg⟩
 
-private theorem ggQ2xXLg1_stable {G : Type} [Group G] {Bs : Subgroup G} {x : G} (hx : x ∈ Bs)
-    {u : ↥Bs} (hu : Subgroup.zpowers (u : G) = Subgroup.zpowers x) {φ : MulAut ↥Bs}
-    (hφu : φ u ∈ Subgroup.zpowers u) :
-    φ ⟨x, hx⟩ ∈ Subgroup.zpowers (⟨x, hx⟩ : ↥Bs) := by
-  obtain ⟨r, hr⟩ := Subgroup.mem_zpowers_iff.mp hφu
-  have hxmem : x ∈ Subgroup.zpowers (u : G) := by
-    rw [hu]
-    exact Subgroup.mem_zpowers x
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hxmem
-  have hux : (⟨x, hx⟩ : ↥Bs) = u ^ k := by
-    apply Subtype.ext
-    rw [Subgroup.coe_zpow, hk]
-  rw [Subgroup.mem_zpowers_iff]
-  refine ⟨r, ?_⟩
-  calc (⟨x, hx⟩ : ↥Bs) ^ r = (u ^ k) ^ r := by rw [hux]
-    _ = u ^ (k * r) := (zpow_mul u k r).symm
-    _ = u ^ (r * k) := by rw [mul_comm]
-    _ = (u ^ r) ^ k := zpow_mul u r k
-    _ = (φ u) ^ k := by rw [hr]
-    _ = φ (u ^ k) := (map_zpow φ u k).symm
-    _ = φ ⟨x, hx⟩ := by rw [← hux]
-
 private theorem ggQ2xXL_model_case {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     (hp : p = 3) (hLN : GGLNoncyclicInput) (hLB : GGLBalanceInput) (hP : GGStdSubPrimeInput)
     (h8 : GGQTwoXInLDatum) {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
@@ -297,7 +214,7 @@ private theorem ggQ2xXL_model_case {G : Type} [Group G] [Finite G] {p : ℕ} [Fa
   obtain ⟨hind, hspan, hdim⟩ := h8 G p B Bs x L D J hS hxL y K hnb M
   intro φ hφ hφu
   have hφx : φ ⟨x, M.hx⟩ ∈ Subgroup.zpowers (⟨x, M.hx⟩ : ↥Bs) :=
-    ggQ2xXLg1_stable M.hx hu hφu
+    ggQ2xa_x_stable M.hx hu hφu
   have hφN : φ ∈ Subgroup.normalizer (ggAutomizer L Bs : Set (MulAut ↥Bs)) :=
     ggLineStabNormalizesInput_of_noncyclic hLN G p B Bs x L D J hS.1 M.hx φ hφ hφx
   have hxne : x ≠ 1 := hS.1.1.1.2.2.2.2.2.2.1.2.2.1
@@ -333,7 +250,7 @@ theorem ggQ2_gammaXInL_holds (hLN : GGLNoncyclicInput) (hLB : GGLBalanceInput)
   by_cases hrow : ∃ (y : G) (K : Subgroup G),
       GGNbr p B x D J y K ∧ GGQTwoTwoNodeRowAt p K J ∧ y ∉ K
   · obtain ⟨y, K, hnb, hKrow, hy⟩ := hrow
-    exact ggQ2xXL_gamma_of_normalizer_le u (hnode hp hS hI1 hnb (Or.inr ⟨hKrow, hy⟩))
+    exact ggQ2gc_gamma_of_normalizer_le u (hnode hp hS hI1 hnb (Or.inr ⟨hKrow, hy⟩))
   · have hAJ : ggAutomizer J Bs ≠ ⊥ := ggQ2_ajOfSetting hP h5 hS
     have hH := hS.1
     have hRG : ∀ (y : G) (K : Subgroup G), GGNbr p B x D J y K →

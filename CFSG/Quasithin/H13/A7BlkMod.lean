@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.A7BlkAct
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -50,15 +51,8 @@ theorem permWeight_omega (σ : Perm (Fin 7)) (j : Fin 7) :
 variable (hshort : IsShort2 K)
 include hshort
 
-theorem blockU_le_blockQ : blockU K ≤ blockQ K := fun _ hu => (hshort.2.2.1.1 hu).1
-
 theorem comm_blockU_blockQ {u q : G} (hu : u ∈ blockU K) (hq : q ∈ blockQ K) : u * q = q * u :=
   (Subgroup.mem_centralizer_iff.mp (hshort.2.2.1.1 hu).2 q hq).symm
-
-theorem comm_blockU {u u' : G} (hu : u ∈ blockU K) (hu' : u' ∈ blockU K) : u * u' = u' * u :=
-  comm_blockU_blockQ hshort hu (blockU_le_blockQ hshort hu')
-
-theorem sq_blockU {u : G} (hu : u ∈ blockU K) : u ^ 2 = 1 := hshort.2.2.1.2 u hu
 
 omit hshort in
 theorem comm_blockZ {z k : G} (hz : z ∈ blockZ K) (hk : k ∈ K) : k * z = z * k :=
@@ -137,7 +131,7 @@ theorem exists_fixed_lift [Finite G] (j : Fin 7) :
                 (a : G)⁻¹) := by group
           _ = _ := by rw [hc, mul_inv_cancel_right] }
   have hfZ : ∀ a b : ↥(ptPre D.α j), f a * f b = f b * f a := fun a b =>
-    Subtype.ext (comm_blockU hshort (f a).2.1 (f b).2.1)
+    Subtype.ext (AppC.blockU_comm_blockU hshort (f a).2.1 (f b).2.1)
   have hf1 : ∀ a b : ↥(ptPre D.α j), f ⁅a, b⁆ = 1 := fun a b => by
     rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm, hfZ]
   have hfix : ∀ a : ↥(ptPre D.α j), f a = 1 → (a : G) * x * (a : G)⁻¹ = x := fun a ha => by
@@ -176,7 +170,7 @@ theorem exists_fixed_lift [Finite G] (j : Fin 7) :
 
 abbrev commU : CommGroup ↥(blockU K) :=
   { (inferInstance : Group ↥(blockU K)) with
-    mul_comm := fun a b => Subtype.ext (comm_blockU hshort a.2 b.2) }
+    mul_comm := fun a b => Subtype.ext (AppC.blockU_comm_blockU hshort a.2 b.2) }
 
 omit hshort in
 theorem exists_alt_apply (i j : Fin 7) :
@@ -236,12 +230,6 @@ theorem conj_yj (k : ↥K) (j : Fin 7) :
         (kj D j' * h * (kj D j : G)⁻¹ : G)⁻¹ =
       (kj D j' : G) * ((h : G) * y6 D hshort * (h : G)⁻¹) * ((kj D j' : G))⁻¹ := by group
     _ = _ := by rw [h1]
-
-omit hshort [Finite G] in
-theorem zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  fin_cases a
-  · exact Or.inl rfl
-  · exact Or.inr rfl
 
 @[expose] noncomputable def psi (f : Fin 7 → ZMod 2) : ↥(blockU K) :=
   @Finset.prod (Fin 7) ↥(blockU K) (commU hshort).toCommMonoid Finset.univ

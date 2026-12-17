@@ -4,6 +4,7 @@ public import Certificates.Kernel.LocalComp.L34E16
 public import Certificates.Kernel.LocalComp.L34Cert
 import CFSG.Certificates.Kernel.L34KSnd.Tab
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -36,13 +37,13 @@ theorem fold_unpack : ∀ (wd : List Nat) (acc : Nat), Cn acc →
       Cn (wfoldL lg acc wd)
   | [], acc, h => ⟨rfl, h⟩
   | j :: wd, acc, h => by
-    rw [List.foldl_cons, (lg_parts j).1, comp_unpack' h (lg_parts j).2]
+    rw [List.foldl_cons, (lg_parts j).1, CFSG.KD.LQT.HO.comp_unp h (lg_parts j).2]
     exact fold_unpack wd _ (CFSG.KC.BfsPin.canonK_pcomp h (lg_parts j).2)
 
 theorem wordTab_unpack (wd : List Nat) :
     wordTab wd = unpack 42 6 (wfoldL lg (pidn 42 6) wd) ∧ Cn (wfoldL lg (pidn 42 6) wd) := by
   unfold wordTab
-  rw [idTab_unpack' hsz]
+  rw [PEnum.idTab_unpack hsz]
   exact fold_unpack wd _ (canon_pidn hsz)
 
 theorem parts : ETE.k = 4 ∧ (∀ j < 4, ETE.G j = wfoldL lg (pidn 42 6) (lget2 wT₀ j)) ∧
@@ -125,12 +126,12 @@ theorem e16_true : l34E16Check (wordTabs wT₀) = true := by
     intro a ha
     obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 (CFSG.KS.Raw.Orb.allN_iff.1 k_ab a ha)
     have ca := penumPt_canon (ptE a (hds.2.2 ▸ ha))
-    rw [Bool.and_eq_true, recE_get ha, comp_unpack' ca ca, idTab_unpack' hsz,
+    rw [Bool.and_eq_true, recE_get ha, CFSG.KD.LQT.HO.comp_unp ca ca, PEnum.idTab_unpack hsz,
       CFSG.KC.L34KSnd.beq_unpack (CFSG.KC.BfsPin.canonK_pcomp ca ca) (canon_pidn hsz),
       CFSG.KS.BfsReplay.allBelow_iff]
     refine ⟨h1, fun b hb => ?_⟩
     have cb := penumPt_canon (ptE b (hds.2.2 ▸ hb))
-    rw [recE_get hb, comp_unpack' ca cb, comp_unpack' cb ca,
+    rw [recE_get hb, CFSG.KD.LQT.HO.comp_unp ca cb, CFSG.KD.LQT.HO.comp_unp cb ca,
       CFSG.KC.L34KSnd.beq_unpack (CFSG.KC.BfsPin.canonK_pcomp ca cb)
         (CFSG.KC.BfsPin.canonK_pcomp cb ca)]
     exact CFSG.KS.Raw.Orb.allN_iff.1 h2 b hb

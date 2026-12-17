@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS143W2CompQ
 public import CFSG.Quasithin.EmptyFaithful.S1422Center
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -94,8 +95,8 @@ theorem exists_exp_two_of_three {K₁ K₂ K₃ : Subgroup Y} (hp₁ : Group.IsP
   have e3 := hsq S₃ hc3 hS₃c
   refine ⟨S₁ ⊔ S₂ ⊔ S₃, hA2, by rw [hcard123, hc1, hc2, hc3], ?_⟩
   intro a ha
-  obtain ⟨u, hu, c, hc, rfl⟩ := mem_sup_of_commute hcen3 ha
-  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := mem_sup_of_commute hcen12 hu
+  obtain ⟨u, hu, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer' hcen3 ha
+  obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer' hcen12 hu
   have c12 : Commute a₁ a₂ := h12 a₁ (hS₁K ha₁) a₂ (hS₂K ha₂)
   have c13 : Commute a₁ c := h13 a₁ (hS₁K ha₁) c (hS₃K hc)
   have c23 : Commute a₂ c := h23 a₂ (hS₂K ha₂) c (hS₃K hc)

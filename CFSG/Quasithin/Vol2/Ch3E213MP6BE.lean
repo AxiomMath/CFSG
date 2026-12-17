@@ -4,6 +4,8 @@ public import CFSG.Quasithin.SteinbergBSSymplecticRoots
 public import CFSG.Quasithin.Vol2.Ch3E213MP6BB
 public import CFSG.Quasithin.Vol2.Ch3E213MP6CA
 public import CFSG.Quasithin.Vol2.Ch3E213MP6CC
+import CFSG.Mathlib.Tactic.NormNum.Result
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -12,9 +14,8 @@ namespace CFSG.Quasithin.Ch3E213M.P6B
 open CFSG.ComponentClassification.UnbalancedCatalog.SpChain (antiSp glMat uElt antiSp_ext
   antiUnipotent antiUnipotentCenter minorAut uElt_mem_antiUnipotent)
 open CFSG.Quasithin.SteinbergBS (rootLong conj_uElt_coords upper_relations upper_diag_ne_zero
-  minorAut_uElt minorAut_odd_pow_uElt zero_pow_two_pow upper_of_mem_normalizer
-  map_minorAut_pow_antiUnipotent)
-open CFSG.QuasithinUnique.Setup.X7b (uElt_inj uElt_zero_eq_one)
+  minorAut_uElt upper_of_mem_normalizer map_minorAut_pow_antiUnipotent)
+open CFSG.QuasithinUnique.Setup.X7b (uElt_inj)
 
 variable {k : Type} [Field k] [CharP k 2]
 
@@ -50,21 +51,15 @@ theorem sigma_uElt_center [Finite k] {h : antiSp k} (hh : IsUpper h) (r : ℕ) (
     (MulAut.conj h * minorAut k ^ (2 * r + 1)) (uElt 0 b c 0) =
       uElt 0 (glMat (h : GL (Fin 4) k) 0 0 * glMat (h : GL (Fin 4) k) 1 1 * c ^ 2 ^ r)
         (glMat (h : GL (Fin 4) k) 0 0 ^ 2 * (b ^ 2 ^ r) ^ 2) 0 := by
-  rw [MulAut.mul_apply, minorAut_odd_pow_uElt]
+  rw [MulAut.mul_apply, LocalAnalysis.EvenBN.TwoF4.Sp4.eta_uElt]
   simp only [zero_pow_two_pow, zero_mul, mul_zero, add_zero, ne_eq, OfNat.ofNat_ne_zero,
     not_false_eq_true, zero_pow]
   rw [MulAut.conj_apply, conj_uElt_center hh]
 
-omit [CharP k 2] in
-theorem eq_of_pow_two_pow_eq [CharP k 2] {x y : k} {r : ℕ} (h : x ^ 2 ^ r = y ^ 2 ^ r) :
-    x = y := by
-  have h1 : (x - y) ^ 2 ^ r = 0 := by rw [sub_pow_char_pow, h, sub_self]
-  exact sub_eq_zero.mp (pow_eq_zero_iff (pow_ne_zero r two_ne_zero) |>.mp h1)
-
 theorem eq_zero_of_long_mem {W : Subgroup (antiSp k)} (hl : W ⊓ rootLong k = ⊥) {c : k}
     (hc : uElt 0 0 c 0 ∈ W) : c = 0 := by
   have h1 : uElt 0 0 c 0 ∈ W ⊓ rootLong k := ⟨hc, c, rfl⟩
-  rw [hl, Subgroup.mem_bot, ← uElt_zero_eq_one] at h1
+  rw [hl, Subgroup.mem_bot, ← LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one] at h1
   exact (uElt_inj h1).2.2.1
 
 omit [CharP k 2] in
@@ -137,11 +132,11 @@ theorem eq_of_mem_orth {Q : QuadraticForm k (Fin 4 → k)}
     funext i
     fin_cases i <;> simp
   have hs2 : spBil (Pi.single 2 1 : Fin 4 → k) (b • Pi.single 0 1) = 0 := by
-    simp [spBil_apply]
+    simp [G41.bil_apply]
   have hs3 : spBil (Pi.single 3 1 : Fin 4 → k) (c • Pi.single 0 1) = c := by
-    simp [spBil_apply]
+    simp [G41.bil_apply]
   have hs3' : spBil (Pi.single 3 1 + c • Pi.single 0 1 : Fin 4 → k) (b • Pi.single 1 1) = 0 := by
-    simp [spBil_apply]
+    simp [G41.bil_apply]
   have q2 := hz (Pi.single 2 1)
   rw [hz2, hpol, QuadraticMap.map_smul, hs2, add_zero] at q2
   have h0 : Q (Pi.single 0 1) = 0 := by
@@ -201,7 +196,7 @@ theorem map_minorAut_inf_rootLong {W : Subgroup (antiSp k)} (hWZ : W ≤ antiUni
   obtain ⟨-, hc, -, -⟩ := uElt_inj ht
   subst hc
   rw [eq_zero_of_short_mem hl hh hσ hw]
-  rw [Subgroup.mem_bot, MulEquiv.coe_toMonoidHom, uElt_zero_eq_one, map_one]
+  rw [Subgroup.mem_bot, MulEquiv.coe_toMonoidHom, LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one, map_one]
 
 theorem spansCenter_map_minorAut {W : Subgroup (antiSp k)} (hWZ : W ≤ antiUnipotentCenter k)
     (hsp : SpansCenter W) {h : antiSp k} (hh : IsUpper h) {r : ℕ}

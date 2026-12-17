@@ -8,6 +8,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Item219LieProofD4Torus
 public import CFSG.Models.PGLSimple
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.D4TrialityAux.ExtendProps
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -33,7 +35,7 @@ private theorem ordTrialityD4_eq_ordA_mul {n : ℕ} (hn : 1 ≤ n) (hev : Even n
   have hq31 : 1 ≤ q ^ 3 := Nat.one_le_pow 3 q (by omega)
   have hmod : q % 3 = 1 := by
     rw [hq]
-    exact two_pow_mod_three_of_even hev
+    exact two_pow_mod_three_even hev
   have h3q : 3 ∣ q - 1 := by
     rw [Nat.dvd_iff_mod_eq_zero]
     omega
@@ -132,7 +134,7 @@ private theorem three_dvd_card_trialityFixedField_sub_one {n : ℕ} (hev : Even 
     {σ : K ≃+* K} (hk : Nat.card (trialityFixedField K σ.toRingHom) = 2 ^ n) :
     3 ∣ Nat.card (trialityFixedField K σ.toRingHom) - 1 := by
   rw [hk, Nat.dvd_iff_mod_eq_zero]
-  have := two_pow_mod_three_of_even hev
+  have := two_pow_mod_three_even hev
   omega
 
 omit [Finite K] in
@@ -326,7 +328,7 @@ private theorem fieldActor_fixes_d4Torsion {n : ℕ} (hev : Even n) (hn3 : ¬ 3 
     calc σ (a : K) = (a : K) ^ (2 ^ n) := hσ _
       _ = (a : K) ^ ((2 ^ n) % 3) :=
         pow_eq_pow_mod (a := (a : K)) (n := 3) (m := 2 ^ n) haK3
-      _ = (a : K) ^ 1 := by rw [two_pow_mod_three_of_even hev]
+      _ = (a : K) ^ 1 := by rw [two_pow_mod_three_even hev]
       _ = (a : K) := pow_one _
   have hδaK : δ (a : K) = (a : K) := hδk a hσa
   have hδa : Units.map δ.toRingHom.toMonoidHom a = a := Units.ext hδaK
@@ -336,7 +338,7 @@ private theorem fieldActor_fixes_d4Torsion {n : ℕ} (hev : Even n) (hn3 : ¬ 3 
     change δ ((b : K)) = (b : K)
     exact hδk (b : K) b.val.2
   have hC1 : trialityOuterTorus K σ a ∈ graphFixedRootGroup TwistTag.D4 K σ.toRingHom := by
-    rw [← trialityTorusHom_one_right (σ := σ) a]
+    rw [← LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5.trialityTorusHom_fst (σ := σ) a]
     exact trialityTorusHom_mem_graphFixedRootGroup hσ3 (a, 1)
   have hC2 : trialityMiddleTorus K σ b ∈ graphFixedRootGroup TwistTag.D4 K σ.toRingHom := by
     rw [← trialityTorusHom_one_left (σ := σ) b]
@@ -432,7 +434,7 @@ private theorem exists_t_of_even {J : Type} [Group J] [Finite J] {n : ℕ}
       set I := (MulAut.conj : C →* MulAut C).range with hI
       have hIn : I.Normal := ⟨fun d hd β' => by
         obtain ⟨w, rfl⟩ := hd
-        exact ⟨β' w, (mul_mulAutConj_mul_inv β' w).symm⟩⟩
+        exact ⟨β' w, (Fischer.mul_conj_mul_inv β' w).symm⟩⟩
       have hcI : MulAut.conj y ∈ I := ⟨y, rfl⟩
       have hmk : ((MulAut.conj y * fieldActor σ δ : MulAut C) : MulAut C ⧸ I) =
           ((fieldActor (t := TwistTag.D4) σ δ : MulAut C) : MulAut C ⧸ I) := by
@@ -486,7 +488,7 @@ private theorem exists_t_of_even {J : Type} [Group J] [Finite J] {n : ℕ}
   have hβs : β s = s := by
     have hcomm : (y : C) * s = s * y := by
       apply Subtype.ext
-      exact K133H.graphFixedRootTorus_comm σ.toRingHom hyH hsH
+      exact LocalAnalysis.GLTheoremA.I2015.td4n_graphFixedRootTorus_comm σ.toRingHom hyH hsH
     rw [hβy, MulAut.mul_apply, hsfixδ, MulAut.conj_apply]
     rw [hcomm, mul_assoc, mul_inv_cancel, mul_one]
   refine ⟨ψ.symm s, ?_, ?_, ?_, ?_, ?_⟩
@@ -507,7 +509,7 @@ private theorem exists_t_of_even {J : Type} [Group J] [Finite J] {n : ℕ}
       exact Subgroup.mem_subgroupOf.1 hmem
     have hcomm : ψ e * s = s * ψ e := by
       apply Subtype.ext
-      exact K133H.graphFixedRootTorus_comm σ.toRingHom hψeV.1 hsH
+      exact LocalAnalysis.GLTheoremA.I2015.td4n_graphFixedRootTorus_comm σ.toRingHom hψeV.1 hsH
     have h := congrArg (fun w : C => ψ.symm w) hcomm
     simpa only [map_mul, MulEquiv.symm_apply_apply] using h
 
@@ -631,7 +633,7 @@ private theorem even_contradiction
         CFSG.PGLModel.isSimpleGroup_projSL_of_two_le (GaloisField 2 n) (by norm_num)
           (Or.inl (by norm_num)) (Or.inl (by norm_num))
       exact MulEquiv.isSimpleGroup e
-    · exact absurd h2 (by rw [two_pow_mod_three_of_even hev]; norm_num)
+    · exact absurd h2 (by rw [two_pow_mod_three_even hev]; norm_num)
   have htop : (L ⊓ CFSG.conjugate L t₀).subgroupOf L = ⊤ :=
     (Subgroup.IsSubnormal.eq_bot_or_top_of_isSimpleGroup hLsimple hsubL).resolve_left hne
   have hLle : L ≤ CFSG.conjugate L t₀ := by
@@ -755,7 +757,7 @@ private theorem even_contradiction
   have hcardL : Nat.card ↥L = ordA 2 (2 ^ n) := by
     rcases hLiso with ⟨-, ⟨e⟩⟩ | ⟨h2, -⟩
     · rw [Nat.card_congr e.toEquiv, card_projSL_three_galois (by omega)]
-    · exact absurd h2 (by rw [two_pow_mod_three_of_even hev]; norm_num)
+    · exact absurd h2 (by rw [two_pow_mod_three_even hev]; norm_num)
   have hdvd : ordA 2 (2 ^ n) * r ∣ ordTrialityD4 (2 ^ n) := by
     rw [← hcardL, ← hcardjoin, ← hcardJ]
     have hcardtop : Nat.card ↥(⊤ : Subgroup J) = Nat.card J :=

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.MS93.S37Bad
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -32,7 +34,7 @@ theorem relIndex_inf_inf_le (A B X : Subgroup G) : (B ⊓ X).relIndex (A ⊓ X) 
     simp only [Subgroup.mem_inf]
     tauto
   rw [e]
-  exact Subgroup.relIndex_le_of_le_right inf_le_left (Cfg.relIndex_pos' _ _).ne'
+  exact Subgroup.relIndex_le_of_le_right inf_le_left (relIndex_pos' _ _).ne'
 
 namespace Cfg
 
@@ -42,7 +44,7 @@ include C
 theorem rhoIm_Ut_le (θ : MulAut ↥(T1 M T L)) : C.rhoIm (Ut M T L θ) ≤ C.rhoIm (Qt M θ) := by
   intro g hg
   obtain ⟨x, hxK, hx, rfl⟩ := (C.mem_rhoIm).1 hg
-  exact (C.mem_rhoIm).2 ⟨x, hxK, tImage_mono' θ C.Uq_le_pCore hx, rfl⟩
+  exact (C.mem_rhoIm).2 ⟨x, hxK, S36.tImage_mono θ C.Uq_le_pCore hx, rfl⟩
 
 theorem rhoIm_Qt_eq_X₂ (θ : MulAut ↥(T1 M T L)) (hE : C.rhoIm (Ut M T L θ) = X₂ F)
     (h : ∀ (z : G) (hz : z ∈ Qt M θ), C.rho ⟨z, Qt_le_sup θ hz⟩ ∈ X₂ F) :
@@ -85,7 +87,7 @@ theorem card_UD_eq : Nat.card ↥(Uq M T L ⊔ Dq M L) =
   set UD := Uq M T L ⊔ Dq M L
   have hPUD : P ≤ UD := sup_le_sup_right (C.Usub_le _) _
   have hn : UD ≤ Subgroup.normalizer (Uq M T L : Set G) :=
-    (sup_le C.Uq_le_pCore inf_le_left).trans ((pCoreOf_le' M).trans C.hMU)
+    (sup_le C.Uq_le_pCore inf_le_left).trans ((LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M).trans C.hMU)
   have hsup : Uq M T L ⊔ P = UD := by
     refine le_antisymm (sup_le le_sup_left hPUD) (sup_le le_sup_left ?_)
     exact le_sup_right.trans le_sup_right
@@ -116,7 +118,7 @@ theorem relIndex_Qt_eq_mul (ψ : MulAut ↥(T1 M T L)) (hE : C.rhoIm (Ut M T L �
       le_sup_right
   have hPQ : P ≤ pCoreOf 2 M := sup_le ((C.Usub_le _).trans C.Uq_le_pCore) hDQ
   have hn : P ≤ Subgroup.normalizer (Dq M L : Set G) :=
-    (hPQ.trans (pCoreOf_le' M)).trans (le_normalizer_Dq C.h.le_normalizer)
+    (hPQ.trans (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)).trans (le_normalizer_Dq C.h.le_normalizer)
   have e1 := relIndex_eq_of_sup (le_sup_right : Dq M L ≤ P) hHP hn hsup
   have e2 : H.relIndex (Dq M L) = (Qt M ψ).relIndex (Dq M L) := by
     rw [← Subgroup.inf_relIndex_right H, ← Subgroup.inf_relIndex_right (Qt M ψ)]
@@ -144,7 +146,7 @@ theorem conj_mem_Qt_of_T1 (θ : MulAut ↥(T1 M T L)) {t x : G} (ht : t ∈ T1 M
   obtain ⟨y, hyS, hyQ, rfl⟩ := mem_tImage.1 hx
   set s := θ.symm ⟨t, ht⟩
   have hs : (s : G) * y * (s : G)⁻¹ ∈ pCoreOf 2 M :=
-    (Subgroup.mem_normalizer_iff.1 (le_normalizer_pCoreOf M (C.h.le (T1_le_T s.2))) y).1 hyQ
+    (Subgroup.mem_normalizer_iff.1 (AGLEmbeddingD2.le_normalizer_twoCore M (C.h.le (T1_le_T s.2))) y).1 hyQ
   refine mem_tImage.2 ⟨_, (T1 M T L).mul_mem ((T1 M T L).mul_mem s.2 hyS)
     ((T1 M T L).inv_mem s.2), hs, ?_⟩
   have e : (⟨(s : G) * y * (s : G)⁻¹, (T1 M T L).mul_mem ((T1 M T L).mul_mem s.2 hyS)
@@ -196,7 +198,7 @@ theorem exists_fix_Dt (θ : MulAut ↥(T1 M T L)) (hE : C.rhoIm (Ut M T L θ) = 
   have hHn := C.le_normalizer_Dq_sup_Qt θ
   have hUDQ : UD ≤ pCoreOf 2 M := sup_le C.Uq_le_pCore hDQ
   have hUL : Uq M T L ≤ T ⊓ L := le_inf C.Uq_le_T (Uq_le_L C.h)
-  have hUt : Ut M T L θ ≤ T0' := tImage_mono' θ hUL
+  have hUt : Ut M T L θ ≤ T0' := S36.tImage_mono θ hUL
   have hu1 : T0' ⊓ UD ≤ H := by
     rintro y ⟨hyT, hyUD⟩
     have hn : Uq M T L ≤ Subgroup.normalizer (Dq M L : Set G) :=
@@ -247,7 +249,7 @@ theorem exists_fix_Dt (θ : MulAut ↥(T1 M T L)) (hE : C.rhoIm (Ut M T L θ) = 
           have e : ⁅a, b⁆ = ⁅b, a⁆⁻¹ := by simp only [commutatorElement_def]; group
           rw [e]
           exact (Ut M T L θ).inv_mem h)
-      exact tImage_mono' θ C.Uq_le_pCore hr'
+      exact S36.tImage_mono θ C.Uq_le_pCore hr'
     have e : u * d = r * ((r⁻¹ * u) * d) := by group
     rw [e]
     exact H.mul_mem (Subgroup.mem_sup_right hrQt)
@@ -276,7 +278,7 @@ theorem exists_fix_Dt (θ : MulAut ↥(T1 M T L)) (hE : C.rhoIm (Ut M T L θ) = 
       rw [e, map_mul, map_inv, hρ, ← C.rho1_apply, inv_mul_cancel]
     have hyT0 : u'⁻¹ * l' ∈ T0' :=
       T0'.mul_mem (T0'.inv_mem (hUt hu')) (mem_tImage.2 ⟨l, hlT, hl, rfl⟩)
-    have hu'Qt : u' ∈ Qt M θ := tImage_mono' θ C.Uq_le_pCore hu'
+    have hu'Qt : u' ∈ Qt M θ := S36.tImage_mono θ C.Uq_le_pCore hu'
     have hqQt : ((θ ⟨q, hqT⟩ : ↥(T1 M T L)) : G) ∈ Qt M θ := mem_tImage.2 ⟨q, hqT, hq, rfl⟩
     have hyT1 : u'⁻¹ * l' ∈ T1 M T L := C.pCore_le_T1 hyQ
     have hz : (u'⁻¹ * l')⁻¹ * u' * (u'⁻¹ * l') ∈ Qt M θ := by
@@ -294,7 +296,7 @@ theorem exists_fix_Dt (θ : MulAut ↥(T1 M T L)) (hE : C.rhoIm (Ut M T L θ) = 
     have h1 : (T0' ⊓ pCoreOf 2 M) ⊓ UD ≤ H := fun x hx => hu1 ⟨hx.1.1, hx.2⟩
     have h2 := Subgroup.relIndex_le_of_le_left (L := T0' ⊓ pCoreOf 2 M)
       (le_inf h1 inf_le_left : (T0' ⊓ pCoreOf 2 M) ⊓ UD ≤ H ⊓ (T0' ⊓ pCoreOf 2 M))
-      (Cfg.relIndex_pos' _ _).ne'
+      (relIndex_pos' _ _).ne'
     rw [Subgroup.inf_relIndex_right] at h2
     have h3 := relIndex_inf_inf_le (pCoreOf 2 M) UD T0'
     have e3 : (UD ⊓ T0').relIndex (pCoreOf 2 M ⊓ T0') =
@@ -327,7 +329,7 @@ theorem exists_fix_Dt (θ : MulAut ↥(T1 M T L)) (hE : C.rhoIm (Ut M T L θ) = 
       obtain ⟨u, hu, hud⟩ := C.inf_Qt_of_rhoIm θ hE z ⟨hzQ, hz⟩
       have e : d * z = (d * u * d⁻¹) * (d * (u⁻¹ * z)) := by group
       have hdu : d * u * d⁻¹ * u⁻¹ ∈ Dq M L := by
-        have hdM : d ∈ M := (pCoreOf_le' M) (hDQ hd)
+        have hdM : d ∈ M := (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M) (hDQ hd)
         have hu' := C.Usub_le _ hu
         have e4 : d * u * d⁻¹ * u⁻¹ = d * (u * d⁻¹ * u⁻¹) := by group
         rw [e4]
@@ -340,7 +342,7 @@ theorem exists_fix_Dt (θ : MulAut ↥(T1 M T L)) (hE : C.rhoIm (Ut M T L θ) = 
       have := (Subgroup.mem_normalizer_iff.1 (le_normalizer_Dq C.h.le_normalizer
         ((Uq_le C.h.L_le) ((Uq M T L).inv_mem hu'))) _).1 hdu
       simpa using this
-    have h2 := Subgroup.relIndex_le_of_le_left (L := pCoreOf 2 M) h1 (Cfg.relIndex_pos' _ _).ne'
+    have h2 := Subgroup.relIndex_le_of_le_left (L := pCoreOf 2 M) h1 (relIndex_pos' _ _).ne'
     rw [Subgroup.inf_relIndex_right] at h2
     have hPUD : P ≤ UD := sup_le_sup_right (C.Usub_le _) _
     have h3 := Subgroup.relIndex_mul_relIndex P UD (pCoreOf 2 M) hPUD hUDQ
@@ -351,7 +353,7 @@ theorem exists_fix_Dt (θ : MulAut ↥(T1 M T L)) (hE : C.rhoIm (Ut M T L θ) = 
     rw [h4] at h3
     rw [mul_comm, h3]
     exact h2
-  have hr : 0 < UD.relIndex (pCoreOf 2 M) := Cfg.relIndex_pos' _ _
+  have hr : 0 < UD.relIndex (pCoreOf 2 M) := relIndex_pos' _ _
   have hq := C.q_ge_four
   have : UD.relIndex (pCoreOf 2 M) * Nat.card F ≤ UD.relIndex (pCoreOf 2 M) * 1 :=
     (hlower.trans hupper).trans (by rw [mul_one])

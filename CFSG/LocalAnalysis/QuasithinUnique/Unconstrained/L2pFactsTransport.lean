@@ -11,12 +11,6 @@ open CFSG.QuasithinUnique
 
 variable {X Y : Type} [Group X] [Group Y]
 
-theorem isSylowTwoOf_top_map [Finite X] [Finite Y] (e : X ≃* Y) {P : Subgroup X}
-    (hP : IsSylowTwoOf P ⊤) : IsSylowTwoOf (P.map e.toMonoidHom) ⊤ := by
-  refine isSylowTwoOf_of_card_eq le_top (hP.isPGroup.map e.toMonoidHom) ?_
-  rw [Subgroup.card_map_of_injective e.injective, hP.card_eq]
-  simp only [twoPart, Subgroup.card_top, Nat.card_congr e.toEquiv]
-
 theorem l2pData_of_mulEquiv [Finite X] (e : X ≃* Y) (h : L2pData Y) : L2pData X := by
   have : Finite Y := Finite.of_equiv X e.toEquiv
   have := h.simple
@@ -85,12 +79,12 @@ theorem l2pData_of_mulEquiv [Finite X] (e : X ≃* Y) (h : L2pData Y) : L2pData 
         simpa using congrArg e this
       exact e.injective (by simpa using h1)
   · intro P hP
-    obtain ⟨y, hy, hy2⟩ := h.nonab (P.map e.toMonoidHom) (isSylowTwoOf_top_map e hP)
+    obtain ⟨y, hy, hy2⟩ := h.nonab (P.map e.toMonoidHom) (Quasithin.GoldS146R.isSylowTwoOf_map_equiv' e hP)
     obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.mp hy
     refine ⟨z, hz, fun hz2 => hy2 ?_⟩
     simp [← map_pow, hz2]
   · intro P hP α hα x
-    have key := h.aut_two (P.map e.toMonoidHom) (isSylowTwoOf_top_map e hP) (MulAut.congr e α)
+    have key := h.aut_two (P.map e.toMonoidHom) (Quasithin.GoldS146R.isSylowTwoOf_map_equiv' e hP) (MulAut.congr e α)
       (fun y hy => by
         obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.mp hy
         simp [MulAut.congr_apply, hα z hz]) (e x)

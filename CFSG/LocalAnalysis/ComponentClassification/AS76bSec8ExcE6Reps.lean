@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassListE6
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcF4Residual
 public import CFSG.LieType.Chevalley.E6EvenRootTorusLevi
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bSec8ExcSub
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public noncomputable section
 
@@ -15,8 +19,7 @@ open Subgroup CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFS
 open CFSG.LieType.Chevalley.E6EvenInvolution (jRep frame₁ frame₂ frame₃)
 open CFSG.LieType.Chevalley.E6GraphLevi (setA thetaRankOneGroup)
 open CFSG.ComponentClassification.RankTwoExceptional.Exc CFSG.ComponentClassification.AS76b
-open CFSG.ComponentClassification.RankTwoExceptional.F4Sec8 (OddCommWitness residualMem_of_witness
-  exists_card_eq_two_pow)
+open CFSG.ComponentClassification.RankTwoExceptional.F4Sec8 (OddCommWitness residualMem_of_witness)
 open scoped commutatorElement
 
 variable {K : Type} [Field K]
@@ -122,29 +125,7 @@ section Residual
 
 variable {C : Type*} [Group C]
 
-theorem residualMem_conj_of {x : C} {P : Subgroup C} (hP : IsPGroup 2 P)
-    (hPx : P ≤ Subgroup.closure {c | c * x = x * c ∧ Odd (orderOf c)}) (hx : x ∈ ⁅P, P⁆)
-    (g : C) :
-    ResidualMem (g * x * g⁻¹) := by
-  have hg : g * x * g⁻¹ = MulAut.conj g x := (MulAut.conj_apply g x).symm
-  rw [hg]
-  have h1 : Subgroup.closure {c : C | c * MulAut.conj g x = MulAut.conj g x * c ∧
-      Odd (orderOf c)} ≤
-      oUpperTwo (cent (MulAut.conj g x)) :=
-    closure_mono fun c hc => ⟨mem_centralizer_singleton_iff.2 hc.1, hc.2⟩
-  have hP' := (map_mono hPx).trans (F4Sec8.map_closure_odd_le (MulAut.conj g) x)
-  refine commutator_le_admResidual_of_isPGroup (hP'.trans (h1.trans le_sup_left))
-    (hP.map _) ?_
-  rw [← map_commutator]
-  exact mem_map_of_mem _ hx
-
 end Residual
-
-theorem eq_of_ofFn {a b : Fin Tag.E6.rank → ℤ} (h : List.ofFn a = List.ofFn b) : a = b :=
-  List.ofFn_injective h
-
-theorem ne_of_ofFn {a b : Fin Tag.E6.rank → ℤ} (h : List.ofFn a ≠ List.ofFn b) : a ≠ b :=
-  fun e => h (congrArg List.ofFn e)
 
 theorem mem_of_getElem {l : List (Fin Tag.E6.rank → ℤ)} {a : Fin Tag.E6.rank → ℤ} (i : ℕ)
     (hi : i < l.length) (h : List.ofFn l[i] = List.ofFn a) : a ∈ l := by
@@ -191,7 +172,7 @@ theorem residual_witness_x
     ∃ P : Subgroup (adjointGroup .E6 K), IsPGroup 2 P ∧
       P ≤ Subgroup.closure {c | c * frameRep [highRoot .E6] = frameRep [highRoot .E6] * c ∧
         Odd (orderOf c)} ∧ frameRep [highRoot .E6] ∈ ⁅P, P⁆ := by
-  obtain ⟨n, hn1, hK⟩ := exists_card_eq_two_pow (K := K)
+  obtain ⟨n, hn1, hK⟩ := spFlag_card_eq_two_pow (K := K)
   have hβ : IsRoot .E6 ![1, 1, 2, 3, 2, 1] := isRoot_of_pos 68 (by decide) (by decide +kernel)
   have hα : IsRoot .E6 ![0, 1, 0, 0, 0, 0] := isRoot_of_pos 1 (by decide) (by decide +kernel)
   have hS : ∀ γ ∈ ({![1, 1, 2, 3, 2, 1], ![0, 1, 0, 0, 0, 0]} : Set (Fin Tag.E6.rank → ℤ)),
@@ -213,7 +194,7 @@ theorem residual_witness_x
       Subtype.ext (by rw [ht])
     rw [e, rootElt_eq_commutator (c := highRoot .E6) hβ hα (ne_of_ofFn (by decide +kernel))
       (ne_of_ofFn (by decide +kernel)) (isRoot_of_pos 70 (by decide) (by decide +kernel))
-      (eq_of_ofFn (by decide +kernel))]
+      (KC.E6Syl3.ofFn_inj' (by decide +kernel))]
     exact commutator_mem_commutator (subset_closure ⟨_, Or.inl rfl, rfl⟩)
       (subset_closure ⟨_, Or.inr rfl, rfl⟩)
 
@@ -250,9 +231,9 @@ theorem residual_witness_y
       frameRep_pair _ _
     rw [e, rootElt_eq_commutator (c := ![1, 1, 2, 2, 1, 1]) ha hb (ne_of_ofFn (by decide +kernel))
       (ne_of_ofFn (by decide +kernel)) (isRoot_of_pos 61 (by decide) (by decide +kernel))
-      (eq_of_ofFn (by decide +kernel)), rootElt_eq_commutator (c := ![1, 1, 1, 2, 2, 1]) hc hd
+      (KC.E6Syl3.ofFn_inj' (by decide +kernel)), rootElt_eq_commutator (c := ![1, 1, 1, 2, 2, 1]) hc hd
       (ne_of_ofFn (by decide +kernel)) (ne_of_ofFn (by decide +kernel))
-      (isRoot_of_pos 62 (by decide) (by decide +kernel)) (eq_of_ofFn (by decide +kernel))]
+      (isRoot_of_pos 62 (by decide) (by decide +kernel)) (KC.E6Syl3.ofFn_inj' (by decide +kernel))]
     exact mul_mem (commutator_mem_commutator (subset_closure ⟨_, Or.inl rfl, rfl⟩)
       (subset_closure ⟨_, Or.inr (Or.inl rfl), rfl⟩))
       (commutator_mem_commutator (subset_closure ⟨_, Or.inr (Or.inr (Or.inl rfl)), rfl⟩)
@@ -299,12 +280,12 @@ theorem residual_witness_z
       frameRep_triple _ _ _
     rw [e, rootElt_eq_commutator (c := ![0, 1, 1, 2, 2, 1]) ha hb (ne_of_ofFn (by decide +kernel))
       (ne_of_ofFn (by decide +kernel)) (isRoot_of_pos 58 (by decide) (by decide +kernel))
-      (eq_of_ofFn (by decide +kernel)), rootElt_eq_commutator (c := ![1, 1, 1, 2, 1, 1]) hc hd
+      (KC.E6Syl3.ofFn_inj' (by decide +kernel)), rootElt_eq_commutator (c := ![1, 1, 1, 2, 1, 1]) hc hd
       (ne_of_ofFn (by decide +kernel)) (ne_of_ofFn (by decide +kernel))
-      (isRoot_of_pos 56 (by decide) (by decide +kernel)) (eq_of_ofFn (by decide +kernel)),
+      (isRoot_of_pos 56 (by decide) (by decide +kernel)) (KC.E6Syl3.ofFn_inj' (by decide +kernel)),
       rootElt_eq_commutator (c := ![1, 1, 2, 2, 1, 0]) he hf (ne_of_ofFn (by decide +kernel))
       (ne_of_ofFn (by decide +kernel)) (isRoot_of_pos 55 (by decide) (by decide +kernel))
-      (eq_of_ofFn (by decide +kernel))]
+      (KC.E6Syl3.ofFn_inj' (by decide +kernel))]
     refine mul_mem (commutator_mem_commutator (subset_closure ⟨_, Or.inl rfl, rfl⟩)
       (subset_closure ⟨_, Or.inr (Or.inl rfl), rfl⟩)) (mul_mem ?_ ?_)
     · exact commutator_mem_commutator (subset_closure ⟨_, Or.inr (Or.inr (Or.inl rfl)), rfl⟩)

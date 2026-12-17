@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YF3A3
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTdict2
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -12,26 +13,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-private theorem mem_sup_zpowers_normal {H : Type*} [Group H] {c : H} {Z : Subgroup H}
-    (hZ : Subgroup.zpowers c ⊔ Z ≤ Subgroup.normalizer (Z : Set H)) {x : H}
-    (hx : x ∈ Subgroup.zpowers c ⊔ Z) :
-    ∃ k : ℤ, ∃ z ∈ Z, c ^ k * z = x := by
-  let L : Subgroup H := Subgroup.zpowers c ⊔ Z
-  have : (Z.subgroupOf L).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hZ
-  have htop : (⊤ : Subgroup ↥L) = (Subgroup.zpowers c).subgroupOf L ⊔ Z.subgroupOf L := by
-    rw [← Subgroup.subgroupOf_sup (show Subgroup.zpowers c ≤ L from le_sup_left)
-      (show Z ≤ L from le_sup_right), Subgroup.subgroupOf_self]
-  have hxtop : (⟨x, hx⟩ : ↥L) ∈ (⊤ : Subgroup ↥L) := trivial
-  rw [htop] at hxtop
-  obtain ⟨y, hy, z, hz, hyz⟩ :=
-    (Subgroup.mem_sup_of_normal_right (s := (Subgroup.zpowers c).subgroupOf L)
-      (t := Z.subgroupOf L) (x := (⟨x, hx⟩ : ↥L))).mp hxtop
-  have hy' : (y : H) ∈ Subgroup.zpowers c := hy
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hy'
-  refine ⟨k, (z : H), hz, ?_⟩
-  rw [hk]
-  exact congrArg Subtype.val hyz
 
 theorem f3_P_le_X0 (s : Setting3 G L) : f3P s ≤ f3X0 s :=
   le_inf (f3_P_le_H s) (f3_P_le_cent_V s)
@@ -44,7 +25,7 @@ theorem f3_X0_inf_M {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
     sup_le (Subgroup.zpowers_le.mpr
       (Subgroup.centralizer_le_normalizer (L : Set G) s.t_mem))
       (Subgroup.le_normalizer (H := L))
-  obtain ⟨k, z, hzL, hkz⟩ := mem_sup_zpowers_normal hnorm hM
+  obtain ⟨k, z, hzL, hkz⟩ := y5_mem_sup_zpowers_normal hnorm hM
   have haC : a ∈ Subgroup.centralizer (cen s.fr.B : Set G) := ha.2
   have hle : (cen s.fr.B : Set G) ⊆ (L : Set G) :=
     fun x hx => f3_B_le_L s (Subgroup.mem_inf.mp hx).1
@@ -107,7 +88,7 @@ theorem f3_extCtx {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
     ExtCtx (f3P s) (f3X0 s) (f3Y s) (f3N s) := by
   refine ⟨f3_P_le_X0 s, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro a ha
-    exact ⟨(f3_X0_le_N hH).trans (f3_N_le_X s) ha, ha.2⟩
+    exact ⟨(f3X0_le_N_aux hH).trans (f3_N_le_X s) ha, ha.2⟩
   · intro n hn y hy
     exact f3_Y_normal hH n (f3_N_le_X s hn) y hy
   · intro y hy p hp

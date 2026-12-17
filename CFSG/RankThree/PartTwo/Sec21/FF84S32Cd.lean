@@ -15,14 +15,6 @@ open CFSG CFSG.RankThree.PartTwo.Sec21
 section Helpers
 variable {G : Type} [Group G] [Finite G]
 
-theorem card_Opp3_coprime (H : Subgroup G) : Nat.Coprime 3 (Nat.card (Opp 3 H)) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have e := (pPrimeCore 3 H).equivMapOfInjective H.subtype H.subtype_injective
-  have h : Nat.card (Opp 3 H) = Nat.card (pPrimeCore 3 H) :=
-    (Nat.card_congr e.toEquiv.symm)
-  rw [h]
-  exact pPrimeCore_coprime_card
-
 omit [Finite G] in
 theorem le_Opp3_of_normal_coprime (H M : Subgroup G)
     (hMH : M ≤ H) (hMn : (M.subgroupOf H).Normal) (hcop : Nat.Coprime 3 (Nat.card M)) :
@@ -39,9 +31,6 @@ theorem le_Opp3_of_normal_coprime (H M : Subgroup G)
   exact Subgroup.mem_map.2 ⟨⟨m, hMH hm⟩, hle hmem, rfl⟩
 
 omit [Finite G] in
-theorem Opp3_le (H : Subgroup G) : Opp 3 H ≤ H := Subgroup.map_subtype_le _
-
-omit [Finite G] in
 theorem mem_Nor_Opp3 {H : Subgroup G} {g : G} (hg : g ∈ H) : g ∈ Nor (Opp 3 H) := by
   rw [Subgroup.mem_normalizer_iff]
   intro x
@@ -52,7 +41,7 @@ theorem mem_Nor_Opp3 {H : Subgroup G} {g : G} (hg : g ∈ H) : g ∈ Nor (Opp 3 
     simpa [mul_assoc] using this
 
 theorem coprime_of_le_Opp3 {H M : Subgroup G} (hM : M ≤ Opp 3 H) : Nat.Coprime 3 (Nat.card M) :=
-  Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le hM) (card_Opp3_coprime H)
+  Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le hM) (FF79.coprime_three_card_opp H)
 
 theorem Opp3_inf_zpowers {H : Subgroup G} {b : G} (hb : orderOf b = 3) :
     Opp 3 H ⊓ Subgroup.zpowers b = ⊥ := by
@@ -76,7 +65,7 @@ theorem S2_Cb (h : FF84Sec3 b L B b₁ b₂) (hX : Opp 3 (Cen b) = ⊥) (hZ : Su
     Opp 3 (Cen (b₁ * b₂)) ⊓ Cen b = ⊥ := by
   have hM3 := M3_O3'_Y h hX hZ
   have hle : Opp 3 (Cen (b₁ * b₂)) ⊓ Cen b ≤ Cen b ⊓ Cen (b₁ * b₂) :=
-    le_inf inf_le_right (inf_le_left.trans (Opp3_le _))
+    le_inf inf_le_right (inf_le_left.trans (FF81.opp_le _))
   have hn : ((Opp 3 (Cen (b₁ * b₂)) ⊓ Cen b).subgroupOf (Cen b ⊓ Cen (b₁ * b₂))).Normal := by
     refine ⟨fun n hn g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hn ⊢
@@ -122,7 +111,7 @@ theorem S2_Cd (h : FF84Sec3 b L B b₁ b₂) (hX : Opp 3 (Cen b) = ⊥) (hZ : Su
   rw [eq_bot_iff]
   intro r hr
   obtain ⟨hrS, hrd⟩ := Subgroup.mem_inf.1 hr
-  have hrc : r ∈ Cen (b₁ * b₂) := Opp3_le _ hrS
+  have hrc : r ∈ Cen (b₁ * b₂) := FF81.opp_le _ hrS
   have hrE := cen_E_of_cen_c_d h hrc hrd
   have hrN : r ∈ Nor (Subgroup.zpowers b) := (M2_norm h hZ).2 hrE
   have hrb : r * b * r⁻¹ ∈ Subgroup.zpowers b :=
@@ -153,7 +142,7 @@ theorem S2_elemab (hH : LemmaH) (h : FF84Sec3 b L B b₁ b₂) (hX : Opp 3 (Cen 
   have hKc : K ≤ Cen (b₁ * b₂) := hKle.trans inf_le_right
   have hd3 : orderOf (b₁ * b₂ ^ 2) = 3 := orderOf_eq_prime (d_pow3 h) (d_ne_one h)
   have hnd : ¬ 3 ∣ Nat.card (Opp 3 (Cen (b₁ * b₂))) :=
-    (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1 (card_Opp3_coprime _)
+    (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1 (FF79.coprime_three_card_opp _)
   obtain ⟨hcomm, hsq, r, hr⟩ := hH G K (Opp 3 (Cen (b₁ * b₂))) ⊥ (b₁ * b₂ ^ 2) hK60 hKs hnd
     (fun k hk => mem_Nor_Opp3 (hKc hk)) bot_le (Subgroup.le_normalizer_of_normal)
     (by rw [Subgroup.bot_subgroupOf]; infer_instance) hdK hd3 (by

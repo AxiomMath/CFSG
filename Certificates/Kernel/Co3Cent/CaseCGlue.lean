@@ -28,8 +28,6 @@ open CFSG.HardMathSupport.Dickson.I271.L28Presentation
 open CFSG.Monster.B.Co2 (allLt_iff permOfArr eqA_iff rep_idA)
 open CFSG.KS.Raw.Orb (PRep prep_of_rep)
 
-theorem keys_lt : ∀ q ∈ keys, q < 276 := by decide
-
 theorem arr_eq : ∀ k < 38, arr k = unpack 276 9 (CH.F k) := by
   intro k hk
   rw [arr, CH.eq]
@@ -70,7 +68,7 @@ theorem pp_posWord {G : ℕ → ℕ} :
   | [], _, _, h => h
   | l :: wd, hG, acc, h => by
     change PP 276 9 (strictN (pcomp 276 9 (mask 9) acc (G l)) _)
-    rw [CFSG.KC.OrbRow.strictN_apply]
+    rw [CFSG.KS.PF.strictN_eqP]
     exact pp_posWord wd (fun l' hl' => hG l' (List.mem_cons_of_mem _ hl')) _
       (PP.mul h (hG l List.mem_cons_self))
 
@@ -96,7 +94,7 @@ theorem okL : bfsK 276 9 EL.ng EL.G EL.N EL.T EL.E EL.S = true :=
 
 theorem enumL : enumOK 276 (lGens ()) keys (lCert ()) = true ∧ (lCert ()).pts.size = EL.N ∧
     ∀ i < EL.N, (lCert ()).pts[i]! = unpack 276 9 (EL.T i) := by
-  exact enum_of (fuel := 520) bindL pL okL keys_lt EL.keys (by rw [nL]; norm_num)
+  exact enum_of (fuel := 520) bindL pL okL CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3T.keys_lt EL.keys (by rw [nL]; norm_num)
 
 theorem sizeL : (lGens ()).size = 2 := bindL.1.trans ngL
 
@@ -135,7 +133,7 @@ theorem gL_mem {k : ℕ} (hk : k < 2) :
     exact prep_of_rep h
   have hw' := CFSG.KC.OrbRow.posWordK_rep (n := 276) (w := 9) (by norm_num) (by norm_num) hrC
   rw [← gL_word hk] at hw'
-  rw [CFSG.KC.OrbRow.prep_unique hrL hw']
+  rw [Suz27216.suzPrep_eq hrL hw']
   refine list_prod_mem fun g hg => ?_
   obtain ⟨l, hl, rfl⟩ := List.mem_map.1 hg
   exact subset_closure ⟨l, by change l < (cGens ()).size; rw [sizeC]; exact letL hk l hl, rfl⟩
@@ -150,7 +148,7 @@ theorem caseC :
         (fun i : Fin 2 => permOfArr 276 (lGens ())[i.val]!) w = 1 := by
   have hval : ∀ k < (cGens ()).size, validA 276 (cGens ())[k]! = true :=
     fun k hk => enumOK_gens_valid cEnum hk
-  obtain ⟨hder, hLcard⟩ := commutator_le_of_derivedLeOK keys_lt hval derived_ok
+  obtain ⟨hder, hLcard⟩ := commutator_le_of_derivedLeOK CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3T.keys_lt hval derived_ok
   have hLC : closure (permsA 276 (lGens ())) ≤ closure (permsA 276 (cGens ())) := by
     rw [closure_le]
     rintro _ ⟨k, hk, rfl⟩

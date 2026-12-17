@@ -17,6 +17,8 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75GH71Defs
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Goldschmidt
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Reduce
 public import CFSG.Milestones.SG_two_signalizer_completeness
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -35,22 +37,10 @@ private theorem rckp2_longRoot_proof_irrel {F : Type} [Field F] {n : ℕ} (hn : 
   congrArg (fun h => (Spin.plusFrame n F hn).longRoot h s t (Multiplicative.ofAdd c))
     (Subsingleton.elim h₁ h₂)
 
-private theorem rckp2_eq_zero_or_one {F : Type} [Field F] [Finite F] (hF : Nat.card F = 2)
-    (c : F) : c = 0 ∨ c = 1 := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  have hcard : ({0, 1} : Finset F).card = 2 := by
-    rw [Finset.card_insert_of_notMem (by simp [zero_ne_one]), Finset.card_singleton]
-  have hcF : Fintype.card F = 2 := by rwa [Nat.card_eq_fintype_card] at hF
-  have huniv : ({0, 1} : Finset F) = Finset.univ :=
-    Finset.eq_univ_of_card _ (by rw [hcard, hcF])
-  have : c ∈ ({0, 1} : Finset F) := huniv ▸ Finset.mem_univ c
-  simpa using this
-
 private theorem rckp2_mult_eq_one_or_ofAdd_one {F : Type} [Field F] [Finite F]
     (hF : Nat.card F = 2) (c : Multiplicative F) :
     c = 1 ∨ c = Multiplicative.ofAdd 1 := by
-  rcases rckp2_eq_zero_or_one hF (Multiplicative.toAdd c) with h | h
+  rcases eq_zero_or_one_of_card_two hF (Multiplicative.toAdd c) with h | h
   · left
     exact Multiplicative.toAdd.injective (by simpa using h)
   · right

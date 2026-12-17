@@ -9,6 +9,8 @@ import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.GraphTwisted
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.TypeA.Agreement
 import all TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.GraphAutomorphism
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.PreambleHSU
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -192,7 +194,7 @@ noncomputable def fixedPointCandidateEquivPSU3Model (hn : n ≠ 0)
         simpa using congrArg Subtype.val h1
       have h3 : e h ∈ Subgroup.center ↥(specialUnitary n K) :=
         Subgroup.mem_center_iff.mpr fun y => Subtype.ext (Subgroup.mem_center_iff.mp h2 y)
-      simpa using GorensteinWalter.preambleCenter_mem_map e.symm h3
+      simpa using mem_center_map e.symm h3
 
 section Index
 

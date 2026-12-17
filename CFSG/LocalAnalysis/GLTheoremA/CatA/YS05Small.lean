@@ -104,7 +104,7 @@ theorem card_le_cube_mulAut_unitaryPSU {ℓ r f : ℕ} {K : Type} [Field K] [Fin
       (A : GL (Fin 3) K) ∈ Subgroup.center (GL (Fin 3) K) := fun A => by
     rw [psuConj_eq_one_iff, Matrix.GeneralLinearGroup.center_eq_range_scalar]
     rfl
-  have hBN : CFSG.Open.IsElemAbelian ℓ (B ⊓ N) := isElemAbelian_mono hB inf_le_left
+  have hBN : CFSG.Open.IsElemAbelian ℓ (B ⊓ N) := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hB inf_le_left
   have hN := CFSG.HardMathSupport.Timmesfeld.LinearRank.card_le_of_scalar_kernel hℓ hℓ2 hℓK
     (by norm_num : 0 < 3) (unitaryIsom3 h)
     (psuConj h) hker (B ⊓ N) inf_le_right hBN
@@ -128,7 +128,7 @@ theorem i71U3At_holds (G : Type) [Group G] [Finite G] (p : ℕ) : I71U3At G p :=
     subst hd
     have hQ3 : 3 ≤ Q.card := ((TauCeti.LieTypeIndex.inStandardRange_iff _).mp
       ((TauCeti.LieTypeIndex.valid_iff _).mp hv).1).2 rfl
-    have hm := lieModel_twistedA' 2 Q hv e
+    have hm := lieModel_twistedA_pp 2 Q hv e
     rcases hm.2 with hcl | ⟨h0, -⟩
     swap
     · exact absurd h0 (by norm_num)

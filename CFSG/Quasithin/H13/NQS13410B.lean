@@ -4,6 +4,13 @@ public import CFSG.Quasithin.EmptyFaithful.SBd5Perf
 public import CFSG.Quasithin.H13.NQS1345B
 public import CFSG.Quasithin.H13.U3S1343
 public import CFSG.Quasithin.H13.U3S134Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Quasithin.H13.StatementsFSU
+import CFSG.Shared.Quasithin.H13.StatementsFSU_2
+import CFSG.Shared.Quasithin.H13.StatementsFSU_3
 
 public section
 
@@ -20,7 +27,7 @@ omit [Finite G] in
 theorem conjClosure_sup_eq {T K Z : Subgroup G} (hTK : T ≤ normalizer (K : Set G))
     (hTZ : T ≤ centralizer (Z : Set G)) : conjClosure Z (K ⊔ T) = conjClosure Z K := by
   refine le_antisymm (conjClosure_le fun x hx z hz => ?_) (conjClosure_mono le_rfl le_sup_left)
-  obtain ⟨k, hk, t, ht, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hTK hx
+  obtain ⟨k, hk, t, ht, rfl⟩ := SBd8.mem_sup_of_le_normalizer hTK hx
   have htz : t * z * t⁻¹ = z := by
     rw [← (mem_centralizer_iff.mp (hTZ ht) z hz), mul_inv_cancel_right]
   have e : k * t * z * (k * t)⁻¹ = k * (t * z * t⁻¹) * k⁻¹ := by group
@@ -37,14 +44,14 @@ theorem isTwoReducedIn_vH :
     IsTwoReducedIn (K ⊔ T) (conjClosure (quasithinOmegaOneCenter T) K) := by
   have hred := isTwoReducedIn_conjClosure_of_sylowIn hTsyl.1 hTsyl.2.1 hTsyl.2.2 hchar
     (le_rfl : quasithinOmegaOneCenter T ≤ quasithinOmegaOneCenter T)
-  rwa [conjClosure_sup_eq hTK ((U3.s134_Z_le_center T).trans inf_le_right |>
+  rwa [conjClosure_sup_eq hTK ((SzF53B2.B2Base.zb_le_S T).trans inf_le_right |>
     le_centralizer_iff.mp)] at hred
 
 theorem vH_le_R2 : conjClosure (quasithinOmegaOneCenter T) K ≤ reducedAggregate (K ⊔ T) :=
-  le_R2_of_isTwoReducedIn (isTwoReducedIn_vH hTsyl hchar hTK)
+  A7.le_reducedAggregate_of_isTwoReducedIn (isTwoReducedIn_vH hTsyl hchar hTK)
 
 theorem vH_le_T : conjClosure (quasithinOmegaOneCenter T) K ≤ T :=
-  ((vH_le_R2 hTsyl hchar hTK).trans (R2_le_pCoreOf (K ⊔ T))).trans
+  ((vH_le_R2 hTsyl hchar hTK).trans (reducedAggregate_le_pCoreOf (K ⊔ T))).trans
     (EscapingLocal.pCoreOf_le_of_isSylowTwoOf hTsyl)
 
 theorem vH_eq_sup :
@@ -53,7 +60,7 @@ theorem vH_eq_sup :
   set Z := quasithinOmegaOneCenter T with hZdef
   set VH := conjClosure Z K with hVHdef
   have hTZ : T ≤ centralizer (Z : Set G) :=
-    le_centralizer_iff.mp ((U3.s134_Z_le_center T).trans inf_le_right)
+    le_centralizer_iff.mp ((SzF53B2.B2Base.zb_le_S T).trans inf_le_right)
   have hred := isTwoReducedIn_vH hTsyl hchar hTK
   have hVHe : IsElemAbelian 2 VH := hred.2.2.1
   have hcomm : ∀ a ∈ VH, ∀ b ∈ VH, a * b = b * a := fun a ha b hb =>
@@ -109,9 +116,9 @@ theorem vH_eq_sup :
   have hKTle : ⁅VH, K ⊔ T⁆ ≤ ⁅VH, K⁆ := by
     rw [commutator_le]
     intro w hw x hx
-    obtain ⟨k, hk, t, ht, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer hTK hx
+    obtain ⟨k, hk, t, ht, rfl⟩ := SBd8.mem_sup_of_le_normalizer hTK hx
     have hKVK : K ≤ normalizer ((⁅VH, K⁆ : Subgroup G) : Set G) := fun g hg =>
-      SBd5.mem_normalizer_commutator_of (hKN hg) (le_normalizer hg)
+      mem_normalizer_commutator_of_mem (hKN hg) (le_normalizer hg)
     have h1 : w * k * w⁻¹ * k⁻¹ ∈ ⁅VH, K⁆ := by
       have := commutator_mem_commutator hw hk
       rwa [commutatorElement_def] at this
@@ -144,7 +151,7 @@ theorem cent_vH_eq :
   refine mem_inf.mpr ⟨hx, ?_⟩
   have hcZ : K ⊔ T ≤ centralizer (U3.cZ T K : Set G) := by
     refine sup_le (le_centralizer_iff.mp inf_le_right) ?_
-    exact le_centralizer_iff.mp (inf_le_left.trans ((U3.s134_Z_le_center T).trans inf_le_right))
+    exact le_centralizer_iff.mp (inf_le_left.trans ((SzF53B2.B2Base.zb_le_S T).trans inf_le_right))
   rw [vH_eq_sup hTsyl hchar hTK]
   rw [mem_centralizer_iff] at hxc ⊢
   have hab : ∀ a ∈ ⁅conjClosure (quasithinOmegaOneCenter T) K, K⁆, ∀ b ∈ U3.cZ T K,
@@ -156,8 +163,8 @@ theorem cent_vH_eq :
     have hbV : b ∈ conjClosure (quasithinOmegaOneCenter T) K := le_conjClosure _ K hb.1
     exact congrArg Subtype.val (hred.2.2.1.1.is_comm.comm ⟨a, haV⟩ ⟨b, hbV⟩)
   intro y hy
-  obtain ⟨a, ha, b, hb, rfl⟩ := Vol2.Ch11.SecC.mem_sup_of_le_normalizer
-    (Vol2.Ch11.SecC.le_normalizer_of_commute hab) hy
+  obtain ⟨a, ha, b, hb, rfl⟩ := SBd8.mem_sup_of_le_normalizer
+    (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hab) hy
   have h1 := hxc a ha
   have h2 := mem_centralizer_iff.mp (hcZ hx) b hb
   calc a * b * x = a * (x * b) := by rw [mul_assoc, h2]
@@ -189,10 +196,10 @@ theorem comm_R2_eq_vK {T K : Subgroup G} [IsMulCommutative ↥(reducedAggregate 
       ∀ b ∈ conjClosure (quasithinOmegaOneCenter T) K, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hred.2.2.1.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hKW : K ≤ normalizer (reducedAggregate (K ⊔ T) : Set G) :=
-    le_sup_left.trans (twoReduced_R2 (K ⊔ T)).2.1
+    le_sup_left.trans (NQBlock.isTwoReducedIn_reducedAggregate (K ⊔ T)).2.1
   have hKV : K ≤ normalizer ((⁅conjClosure (quasithinOmegaOneCenter T) K, K⁆ : Subgroup G) :
       Set G) := fun g hg =>
-    SBd5.mem_normalizer_commutator_of (le_normalizer_conjClosure _ K hg) (le_normalizer hg)
+    mem_normalizer_commutator_of_mem (le_normalizer_conjClosure _ K hg) (le_normalizer hg)
   exact U3.eq_of_irrPlus hKW hirr ((vK_le_comm hTsyl hchar hTK).trans
     (le_normalizer_iff_commutator_le_left.mp hKW)) hKV (vK_comm hK hab) hne
 

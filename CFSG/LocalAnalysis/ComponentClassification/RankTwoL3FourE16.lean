@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoL3FourE16Tests
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoL3FourHypII
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -10,17 +12,6 @@ namespace CFSG.ComponentClassification.RankTwoL3Four.HypII
 open Subgroup CFSG.Open CFSG.ComponentClassification.RankTwoSporadic CFSG.ABGLocalTools
 open CFSG.ComponentClassification.RankTwoSporadic.Cert CFSG.ComponentClassification.PSL3Four
 open CFSG.RankThree.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Monster.B.Fischer
-
-theorem exists_mem_not_mem_finset {G : Type*} [Group G] [Finite G] (E : Subgroup G)
-    (F : Finset G) (h : F.card < Nat.card E) : ∃ x ∈ E, x ∉ F := by
-  by_contra hcon
-  push Not at hcon
-  have hsub : (E : Set G) ⊆ (F : Set G) := fun x hx => hcon x hx
-  have h1 : Nat.card E ≤ F.card := by
-    have hE : Nat.card E = (E : Set G).ncard := (Nat.card_coe_set_eq _).symm
-    rw [hE, ← Set.ncard_coe_finset]
-    exact Set.ncard_le_ncard hsub (Finset.finite_toSet F)
-  omega
 
 theorem isInvA_of_rep {a : Array ℕ} {u : Equiv.Perm (Fin 42)} (ha : Rep 42 a u)
     (hu2 : u * u = 1) (hu1 : u ≠ 1) : isInvA a = true := by
@@ -52,7 +43,7 @@ theorem le_of_e16OKW {inS : Array ℕ → Bool}
   rw [Bool.or_eq_true] at hfu
   rcases hfu with hin | hfu
   · exact huS (hS hau hin)
-  obtain ⟨v, hvE, hvF⟩ := exists_mem_not_mem_finset E [1, u].toFinset
+  obtain ⟨v, hvE, hvF⟩ := exists_mem_notMem_of_card_lt E [1, u].toFinset
     (lt_of_le_of_lt (List.toFinset_card_le _) (by simp; omega))
   simp only [List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false, not_or] at hvF
   obtain ⟨hv1, hvu⟩ := hvF
@@ -63,7 +54,7 @@ theorem le_of_e16OKW {inS : Array ℕ → Bool}
   · rw [(commA_iff hau hav).2 (hcomm u huE v hvE)] at hc
     exact Bool.noConfusion hc
   · exact hvu ((eqA_iff hav hau).1 hc)
-  obtain ⟨w, hwE, hwF⟩ := exists_mem_not_mem_finset E [1, u, v, u * v].toFinset
+  obtain ⟨w, hwE, hwF⟩ := exists_mem_notMem_of_card_lt E [1, u, v, u * v].toFinset
     (lt_of_le_of_lt (List.toFinset_card_le _) (by simp; omega))
   simp only [List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false, not_or] at hwF
   obtain ⟨hw1, hwu, hwv, hwuv⟩ := hwF
@@ -78,7 +69,7 @@ theorem le_of_e16OKW {inS : Array ℕ → Bool}
   · exact hwu ((eqA_iff haw hau).1 hc)
   · exact hwv ((eqA_iff haw hav).1 hc)
   · exact hwuv ((eqA_iff haw (rep_compA hau hav)).1 hc)
-  obtain ⟨t, htE, htF⟩ := exists_mem_not_mem_finset E
+  obtain ⟨t, htE, htF⟩ := exists_mem_notMem_of_card_lt E
     [1, u, v, w, u * v, u * w, v * w, u * (v * w)].toFinset
     (lt_of_le_of_lt (List.toFinset_card_le _) (by simp; omega))
   simp only [List.mem_toFinset, List.mem_cons, List.not_mem_nil, or_false, not_or] at htF
@@ -141,7 +132,7 @@ theorem l34_le_of_sixteen_le {d : L34E16Cert}
     have hidx : Tc.index = 945 := by omega
     rw [hidx] at h2
     omega
-  obtain ⟨m, -, hm⟩ := exists_conj_le_of_isSylowOf hTsyl (isPGroup_of_isElemAbelian hE) le_top
+  obtain ⟨m, -, hm⟩ := exists_conj_le_of_isSylowOf hTsyl (Quasithin.G92.isPGroup_two_of_elem hE) le_top
   set σ := MulAut.conj m⁻¹
   have hle : E.map σ.toMonoidHom ≤ Tc := by
     rintro _ ⟨x, hx, rfl⟩

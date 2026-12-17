@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.HeringSec217OutFrame
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -218,7 +221,7 @@ theorem CoverOut.dgroup_decomp (h45 : Sec4.Item4_5) (h : CoverOut A E U c L) {a 
     apply le_antisymm
     · rintro x ⟨hxD, hxL⟩
       rw [hDeq] at hxD
-      obtain ⟨y, hy, z, hz, hyz⟩ := (mem_sup_of_commute hcomm').1 hxD
+      obtain ⟨y, hy, z, hz, hyz⟩ := (GL83.CompFam.mem_sup_of_commute hcomm').1 hxD
       have hyL : y ∈ L := by
         obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
         exact L.zpow_mem l.2 j
@@ -251,7 +254,7 @@ theorem CoverOut.frame_of_zpowers_eq_inf (h45 : Sec4.Item4_5) (h : CoverOut A E 
       rw [← QuotientGroup.mk_pow]
       have : l ^ 3 = 1 := Subtype.ext hl3
       rw [this]; rfl
-    rcases mem_zpowers_of_pow_three hl3 hdl with h1 | h1 | h1
+    rcases mem_zpowers_cube hl3 hdl with h1 | h1 | h1
     · exact absurd h1 hd1
     · have : (⟨d, hdDL.2⟩ : ↥L) = l := Subtype.ext h1
       rw [this]

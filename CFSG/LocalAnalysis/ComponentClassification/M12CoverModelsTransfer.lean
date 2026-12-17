@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverModelsTransversal
 public import CFSG.LocalAnalysis.ComponentClassification.CentralCoverTransferComparison
+import Certificates.Kernel.M12Cover.T25C
+import Certificates.Kernel.M12Cover.T25TR
 
 public section
 
@@ -76,7 +78,7 @@ theorem F_d (j l : Fin 64) : F (d j) (d l) = ((FSum j l : ℕ) : ZMod 2) := by
 
 theorem transferCheck_spec {h k : ℕ} (hh : h < 64) (hk : k < 64) :
     (FSum h k + muIdx h + muIdx k + muIdx (mIdx h k)) % 2 = fIdx h k :=
-  Nat.eq_of_beq_eq_true (all_range (all_range transferCheck_eq hh) hk)
+  Nat.eq_of_beq_eq_true (all_range (all_range CertificateChecks.KernelM12T.transC hh) hk)
 
 theorem F_add_mu (h k : S) : F h k + mu h + mu k + mu (h * k) = f h k := by
   obtain ⟨j, rfl⟩ := d_surjective h
@@ -116,7 +118,7 @@ theorem coef_d (i : Fin 1485) (j : Fin 64) : coef i (d j) = ((cIdx i j : ℕ) : 
 
 theorem lambdaCheck_spec {h : ℕ} (hh : h < 64) :
     (LamSum h + muIdx h + muIdx (bIdx h)) % 2 = lamIdx h :=
-  Nat.eq_of_beq_eq_true (all_range lambdaCheck_eq hh)
+  Nat.eq_of_beq_eq_true (all_range CertificateChecks.KernelM12T.lamC hh)
 
 theorem lam_eq (h : S) : lam h = Λ h + mu h + mu (βS h) := by
   obtain ⟨j, rfl⟩ := d_surjective h

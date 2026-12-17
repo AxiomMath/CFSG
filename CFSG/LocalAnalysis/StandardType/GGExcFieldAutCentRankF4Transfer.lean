@@ -19,13 +19,11 @@ import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 import CFSG.LocalAnalysis.SectionRank.TitsCover
 import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 import CFSG.Monster.B.Geometry.CoxeterWords
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.A3ComponentsAmbient
 import CFSG.Quasithin.Background.A3Structure36BAction
 import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -40,11 +38,12 @@ import CFSG.RankThree.PartOne.KLR.Master
 import CFSG.RankThree.PartOne.KLR.SectorAssembly
 import CFSG.RankThree.PartOne.S8.Statements
 import CFSG.Sporadic.J4.Simple
-import CFSG.Sporadic.J4Base
 import CFSG.Sporadic.Mathieu.M12
 import CFSG.Sporadic.Mathieu.M24
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
+import Certificates.Data.CFSGNative.SectionRank.J4Local
+meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -55,32 +54,6 @@ open CFSG.Open (IsElemAbelian)
 
 section Transfer
 
-
-private theorem card_fixSubfield_two {K : Type} [Field K] {n : ℕ} (hn : 1 ≤ n)
-    (hK : Nat.card K = 2 ^ n) (σ : K ≃+* K) :
-    orderOf σ ∣ n ∧ Nat.card (fixSubfield σ) = 2 ^ (n / orderOf σ) := by
-  obtain ⟨-, -, -, -, -, hA⟩ :=
-    CFSG.LocalAnalysis.ComponentInitial.finite_field_automorphism_fixed_field_cardinality
-      Nat.prime_two hn hK
-  obtain ⟨hdvd, S, hS, hcard⟩ := hA (Subgroup.zpowers σ)
-  rw [Nat.card_zpowers] at hdvd hcard
-  refine ⟨hdvd, ?_⟩
-  have hSeq : fixSubfield σ = S := by
-    ext c
-    have hc : c ∈ S ↔ ∀ τ ∈ Subgroup.zpowers σ, τ c = c := by
-      rw [← SetLike.mem_coe, hS]
-      rfl
-    rw [hc, mem_fixSubfield]
-    constructor
-    · intro h τ hτ
-      have hle : Subgroup.zpowers σ ≤ MulAction.stabilizer (K ≃+* K) c := by
-        rw [Subgroup.zpowers_le, MulAction.mem_stabilizer_iff]
-        exact h
-      exact hle hτ
-    · intro h
-      exact h σ (Subgroup.mem_zpowers σ)
-  rw [hSeq]
-  exact hcard
 
 private theorem dvd_pow_sub_one_iff_of_cast_eq {p q q₀ d : ℕ} (hq : 0 < q) (hq₀ : 0 < q₀)
     (h : (q : ZMod p) = (q₀ : ZMod p)) : p ∣ q ^ d - 1 ↔ p ∣ q₀ ^ d - 1 := by
@@ -185,7 +158,7 @@ theorem exists_elemAbelian_fixSubfield {K : Type} [Field K] [Finite K] [CharP K 
       obtain ⟨x, hx⟩ :=
         exists_prime_orderOf_dvd_card' (G := adjointGroup .F4 ↥(fixSubfield σ)) p hpdvd
       refine ⟨Subgroup.zpowers x,
-        CFSG.Open.isElemAbelian_zpowers (by rw [← hx]; exact pow_orderOf_eq_one x), ?_⟩
+        Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hx]; exact pow_orderOf_eq_one x), ?_⟩
       have hcardE : Nat.card (Subgroup.zpowers x) = p := by rw [Nat.card_zpowers, hx]
       calc Nat.card B ≤ p ^ 2 := hB2
         _ = p * Nat.card (Subgroup.zpowers x) := by rw [hcardE, pow_two]
@@ -201,7 +174,7 @@ theorem exists_elemAbelian_fixSubfield {K : Type} [Field K] [Finite K] [CharP K 
         have hpm : p ∣ Nat.card B := by rw [hm]; exact dvd_pow_self p h
         exact hpm.trans (Subgroup.card_subgroup_dvd_card B)
       have hBcard : Nat.card B = 1 := by rw [hm, hm0, pow_zero]
-      refine ⟨⊥, CFSG.Open.isElemAbelian_bot p, ?_⟩
+      refine ⟨⊥, LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux p, ?_⟩
       rw [hBcard, Subgroup.card_bot, mul_one]
       exact Nat.one_le_iff_ne_zero.2 hp.ne_zero
 

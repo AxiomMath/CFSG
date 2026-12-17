@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,22 +11,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {X : Type*} [Group X]
-
-theorem mem_conjugate_iff_conj_mem {H : Subgroup X} {g x : X} :
-    x ∈ conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  simpa [conjugate, MulAut.conj_symm_apply] using
-    (mem_map_equiv (f := MulAut.conj g⁻¹) (K := H) (x := x))
-
-theorem inv_mul_mul_mem_centralizer_of_mem_normalizer {E : Subgroup X} {g x : X}
-    (hg : g ∈ normalizer (E : Set X)) (hx : x ∈ centralizer (E : Set X)) :
-    g⁻¹ * x * g ∈ centralizer (E : Set X) := by
-  rw [mem_centralizer_iff] at hx ⊢
-  intro e he
-  have hge : g * e * g⁻¹ ∈ E := (mem_normalizer_iff.mp hg e).mp he
-  have hcomm := hx _ hge
-  calc e * (g⁻¹ * x * g) = g⁻¹ * ((g * e * g⁻¹) * x) * g := by group
-    _ = g⁻¹ * (x * (g * e * g⁻¹)) * g := by rw [hcomm]
-    _ = g⁻¹ * x * g * e := by group
 
 theorem abelian_p_subgroup_normalizer_preserves_sylow_power_counts [Finite X] {p : ℕ}
     [Fact p.Prime] {E P : Subgroup X} (hEcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x)
@@ -67,7 +52,7 @@ theorem abelian_p_subgroup_normalizer_preserves_sylow_power_counts [Finite X] {p
     intro g hg
     have hPg : conjugate P g ≤ C := by
       intro x hx
-      rw [mem_conjugate_iff_conj_mem] at hx
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx
       have h := inv_mul_mul_mem_centralizer_of_mem_normalizer hg (hPC hx)
       rwa [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at h
     have hcardQ : Nat.card (Q : Subgroup C) = Nat.card P := by
@@ -80,10 +65,10 @@ theorem abelian_p_subgroup_normalizer_preserves_sylow_power_counts [Finite X] {p
     refine ⟨(c⁻¹ : C), (c⁻¹ : C).2, ?_, ?_⟩
     · apply Subgroup.eq_of_le_of_card_ge _ (hcardConj _).ge
       intro x hx
-      rw [mem_conjugate_iff_conj_mem] at hx
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hx
       set y := g * ((c⁻¹ : C) : X) * x * (g * ((c⁻¹ : C) : X))⁻¹ with hydef
       have hyg : g⁻¹ * y * g ∈ conjugate P g := by
-        rw [mem_conjugate_iff_conj_mem, show g * (g⁻¹ * y * g) * g⁻¹ = y by group]
+        rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, show g * (g⁻¹ * y * g) * g⁻¹ = y by group]
         exact hx
       have hmem : (⟨g⁻¹ * y * g, hPg hyg⟩ : C) ∈ (Q' : Subgroup C) := by
         change _ ∈ (conjugate P g).subgroupOf C
@@ -114,7 +99,7 @@ theorem abelian_p_subgroup_normalizer_preserves_sylow_power_counts [Finite X] {p
     simp only [MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv, MulAut.conj_apply, inv_inv]
     rw [← hEc e he]
     have hmem : x ∈ P ↔ h⁻¹ * x * h ∈ P := by
-      conv_rhs => rw [← hPc, mem_conjugate_iff_conj_mem,
+      conv_rhs => rw [← hPc, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv,
         show h * (h⁻¹ * x * h) * h⁻¹ = x by group]
     have hpow : (h⁻¹ * x * h) ^ d = h⁻¹ * x ^ d * h := by
       have := map_pow (MulAut.conj h⁻¹) x d
@@ -137,3 +122,36 @@ theorem abelian_p_subgroup_normalizer_preserves_sylow_power_counts [Finite X] {p
     rw [hcount d g hg e he, hge]
 
 end CFSG.ComponentClassification.UnbalancedGS
+
+end
+
+namespace CFSG.EvenSporadicStandard.Induction.Fi
+open Subgroup
+set_option linter.unusedSectionVars false
+
+public theorem oddCore_eq_bot_of_center_two {X : Type} [Group X] [Finite X] (hq : CFSG.IsQuasisimple X)
+    (hZ : Nat.card (center X) = 2) (heven : Even (Nat.card (X ⧸ center X))) :
+    CFSG.oddCore X = ⊥ := by
+  refine le_bot_iff.1 (sSup_le fun M hM => ?_)
+  obtain ⟨hMn, hModd⟩ := hM
+  have hs : IsSimpleGroup (X ⧸ center X) := hq.2.1
+  have hMc : M ≤ center X := by
+    have hn : (M.map (QuotientGroup.mk' (center X))).Normal :=
+      hMn.map _ (QuotientGroup.mk'_surjective _)
+    rcases hn.eq_bot_or_eq_top with h | h
+    · rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
+      exact h
+    · exfalso
+      have hd : Nat.card (M.map (QuotientGroup.mk' (center X))) ∣ Nat.card M :=
+        Subgroup.card_map_dvd _ _
+      rw [h, Subgroup.card_top] at hd
+      exact (Nat.not_even_iff_odd.2 (hModd.of_dvd_nat hd)) heven
+  have hdvd : Nat.card M ∣ 2 := hZ ▸ Subgroup.card_dvd_of_le hMc
+  have h1 : Nat.card M = 1 := by
+    rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h | h
+    · exact h
+    · rw [h] at hModd
+      exact absurd hModd (by decide)
+  exact le_of_eq (Subgroup.eq_bot_of_card_eq _ h1)
+
+end CFSG.EvenSporadicStandard.Induction.Fi

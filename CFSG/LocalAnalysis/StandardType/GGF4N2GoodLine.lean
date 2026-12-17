@@ -167,7 +167,7 @@ theorem isSolvable_centralizer_projOrthDerived (hF : Nat.card F = 4)
     rw [Subgroup.orderOf_coe, ← orderOf_injective (piOrth Q) (piOrth_injective hQ) y]
     exact ht
   have hyO : (y : V ≃ₗ[F] V) ∈ TauCeti.QuadraticMap.orthogonalGroup Q :=
-    N2Chart.commutator_le_self _ y.2
+    Subgroup.commutator_le_self _ y.2
   have := isSolvable_isometryCentralizer hF hQ hV hyO hy7
   let ι : ↥((isometryCentralizer Q (y : V ≃ₗ[F] V)).subgroupOf (orthDerived Q)) →*
       ↥(isometryCentralizer Q (y : V ≃ₗ[F] V)) :=

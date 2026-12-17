@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34E16
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34InputsParChief
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem518D5T
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -91,7 +92,7 @@ theorem three_le_of_parabolic {K U K₂ : Subgroup G} (hX : LieModel (O2Q K) .PS
     exact oTwoUpper_mono inf_le_left
   have hK₂K₂ : oTwoUpper K₂ = K₂ := by
     rw [hK₂]
-    exact D14.oTwoUpper_oTwoUpper _
+    exact Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' _
   have hOK₂ : pCoreOf 2 K ≤ Subgroup.normalizer (K₂ : Set G) := by
     have h1 : pCoreOf 2 K ≤ K ⊓ Subgroup.normalizer (U : Set G) :=
       le_inf hOK (hOU.trans Subgroup.le_normalizer)
@@ -134,7 +135,7 @@ theorem three_le_of_parabolic {K U K₂ : Subgroup G} (hX : LieModel (O2Q K) .PS
     exact hr
   have hUK₂P₂ : U ⊓ K₂ ≤ pCoreOf 2 K₂ :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right
-      (F7.le_normalizer_inf hK₂U Subgroup.le_normalizer) (hU2.to_le inf_le_left)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hK₂U Subgroup.le_normalizer) (hU2.to_le inf_le_left)
   have hnot : ¬ ⁅pCoreOf 2 K₂, K₂⁆ ≤ pCoreOf 2 K := by
     intro hle
     have hc := hle (Subgroup.commutator_mem_commutator (hUK₂P₂ ⟨hk₁U, hk₁K₂⟩) hk₀K₂)
@@ -172,7 +173,7 @@ theorem three_le_of_parabolic {K U K₂ : Subgroup G} (hX : LieModel (O2Q K) .PS
   have hKA : K ≤ Subgroup.normalizer (A : Set G) := D14.le_normalizer_of_isNormalIn hstep.1
   have hKB : K ≤ Subgroup.normalizer (B : Set G) := D14.le_normalizer_of_isNormalIn hstep.2.1
   have hQN : K₂ ≤ Subgroup.normalizer ((pCoreOf 2 K ⊓ K₂ : Subgroup G) : Set G) :=
-    F7.le_normalizer_inf (hK₂K.trans hKO) Subgroup.le_normalizer
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hK₂K.trans hKO) Subgroup.le_normalizer
   have hQP₂ : pCoreOf 2 K ⊓ K₂ ≤ pCoreOf 2 K₂ :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right hQN (hO2.to_le inf_le_left)
   have hCA : ⁅A, K₂⁆ ≤ A := F112W.commutator_le_self_of_le_normalizer (hK₂K.trans hKA)
@@ -181,7 +182,7 @@ theorem three_le_of_parabolic {K U K₂ : Subgroup G} (hX : LieModel (O2Q K) .PS
     exact F112W.commutator_le_self_of_le_normalizer (hAO.trans hOK₂)
   have hCQ : ⁅A, K₂⁆ ≤ pCoreOf 2 K ⊓ K₂ := le_inf (hCA.trans hAO) hCK₂
   have hCN : K₂ ≤ Subgroup.normalizer ((⁅A, K₂⁆ : Subgroup G) : Set G) := fun g hg =>
-    A4.mem_normalizer_commutator (hKA (hK₂K hg)) (Subgroup.le_normalizer hg)
+    mem_normalizer_commutator' (hKA (hK₂K hg)) (Subgroup.le_normalizer hg)
   have hP₂n : IsNormalIn K₂ (pCoreOf 2 K₂) (pCoreOf 2 K₂) :=
     F112W.isNormalIn_of_le_normalizer le_rfl hK₂P₂
   have hQn : IsNormalIn K₂ (pCoreOf 2 K₂) (pCoreOf 2 K ⊓ K₂) :=
@@ -190,7 +191,7 @@ theorem three_le_of_parabolic {K U K₂ : Subgroup G} (hX : LieModel (O2Q K) .PS
     F112W.isNormalIn_of_le_normalizer (hCQ.trans hQP₂) hCN
   have hC'n : IsNormalIn K₂ (pCoreOf 2 K₂) (⁅A, K₂⁆ ⊓ B) :=
     F112W.isNormalIn_of_le_normalizer (inf_le_left.trans (hCQ.trans hQP₂))
-      (F7.le_normalizer_inf hCN (hK₂K.trans hKB))
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hCN (hK₂K.trans hKB))
   obtain ⟨a, ha⟩ := F112W.exists_isChiefSeriesBetween hQn _ hP₂n hQP₂
   have hPa := F112W.eta_eq_add hP₂K₂ hQn ha
   have ha0 : a ≠ 0 := by

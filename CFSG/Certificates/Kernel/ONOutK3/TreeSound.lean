@@ -2,6 +2,9 @@ module
 
 public import CFSG.Certificates.Kernel.ONOutK3.Bfs3
 public import CFSG.Sporadic.Schreier.ONPermArr
+import CFSG.Certificates.Kernel.Spor.TBfsSound
+import CFSG.Init.Data.List.Control
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -9,10 +12,6 @@ namespace CFSG.KS.ONK3
 
 open CFSG.KS.Bfs3 CFSG.KS.BfsReplay CFSG.ComponentClassification.SolMax.ONOut
 open CFSG.ONSchreier.Native
-
-theorem ofFn_get3 {α : Type} [Inhabited α] {n k : Nat} {f : Nat → α} (hk : k < n) :
-    (Array.ofFn (n := n) fun i => f i.val)[k]! = f k := by
-  rw [getElem!_pos _ k (by simpa using hk), Array.getElem_ofFn]
 
 theorem treeOK_iff {n ng : Nat} {step : Nat → Pt3 → Pt3} {start : Pt3} {par lab : Array Nat}
     {im : Array Pt3} :
@@ -34,9 +33,9 @@ theorem treeOK_of_R3 {step : Nat → Pt3 → Pt3} {k : Nat} {root : Pt3} {cnt : 
     treeOK cnt k step root (Array.ofFn (n := cnt) fun i => par i.val)
       (Array.ofFn (n := cnt) fun i => lab i.val) (Array.ofFn (n := cnt) fun i => T i.val) = true := by
   rw [treeOK_iff]
-  refine ⟨by rw [ofFn_get3 R.pos_cnt, R.root_eq], fun i hi h0 => ?_⟩
+  refine ⟨by rw [TBfs.ofFn_get R.pos_cnt, R.root_eq], fun i hi h0 => ?_⟩
   obtain ⟨a1, a2, a3⟩ := R.tree i (Nat.pos_of_ne_zero h0) hi
-  rw [ofFn_get3 hi, ofFn_get3 hi, ofFn_get3 hi, ofFn_get3 (Nat.lt_trans a1 hi)]
+  rw [TBfs.ofFn_get hi, TBfs.ofFn_get hi, TBfs.ofFn_get hi, TBfs.ofFn_get (Nat.lt_trans a1 hi)]
   exact ⟨a1, a2, a3⟩
 
 @[expose] def TTInv (step : Nat → Pt3 → Pt3) (start : Pt3) (par lab : Array Nat) (m : Nat)

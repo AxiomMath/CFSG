@@ -25,6 +25,10 @@ public import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
 public import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 public import Mathlib
 import CFSG.FeitThompson.Local.CoprimeSolvableCommutatorDecomposition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -96,14 +100,6 @@ theorem map_subtype_commutator_subgroupOf {E A B : Subgroup G} (hAE : A ≤ E) (
   rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, Subgroup.subgroupOf_map_subtype,
     inf_eq_left.2 hAE, inf_eq_left.2 hBE]
 
-theorem map_fixedPoints_conjOnNormalized_subgroupOf {Q E B : Subgroup G}
-    (hEN : E ≤ normalizer (Q : Set G)) (hBE : B ≤ E) :
-    Subgroup.map Q.subtype (FixedPoints.subgroup
-        ((conjOnNormalized Q hEN).comp (B.subgroupOf E).subtype).range ↥Q)
-      = Q ⊓ centralizer (B : Set G) := by
-  rw [map_subtype_fixedPoints_conjOnNormalized hEN (B.subgroupOf E),
-    Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hBE]
-
 theorem map_fixedPoints_conjOnNormalized_zpowers {Q E : Subgroup G}
     (hEN : E ≤ normalizer (Q : Set G)) (k : ↥E) :
     Subgroup.map Q.subtype (FixedPoints.subgroup
@@ -111,7 +107,7 @@ theorem map_fixedPoints_conjOnNormalized_zpowers {Q E : Subgroup G}
       = Q ⊓ centralizer ({(k : G)} : Set G) := by
   rw [map_subtype_fixedPoints_conjOnNormalized hEN (zpowers k), MonoidHom.map_zpowers]
   simp only [Subgroup.coe_subtype]
-  rw [centralizer_coe_zpowers]
+  rw [centralizer_zpowers_om]
 
 theorem factorization_natCard_eq_of_isHallPiOf [Finite G] {π : Set ℕ} {V M : Subgroup G} {r : ℕ}
     (hr : r.Prime) (h : Prep03.IsHallPiOf π V M) (hrπ : r ∈ π) :
@@ -175,7 +171,7 @@ theorem prime_natCard_of_frobenius_on_normalized [Finite G] {Q E V K : Subgroup 
     exact hCQk (k : G) (mem_subgroupOf.1 hk) fun hc => hk1 (Subtype.ext hc)
   have hprime := prime_natCard_of_fixedPoints_eq (ρ := ρ) hcop hsd.normal_subgroupOf
     (isComplement'_subgroupOf_of_isInternalSemidirectProduct hsd)
-    (subgroupOf_ne_bot hKE hKbot) (inf_centralizer_subgroupOf_eq_bot hfree) hCD hCK
+    (subgroupOf_ne_bot_of_ne_bot hKE hKbot) (inf_centralizer_subgroupOf_eq_bot hfree) hCD hCK
   rwa [natCard_subgroupOf hKE] at hprime
 
 theorem commutator_eq_of_free_coprime [Finite G] {E V K : Subgroup G}
@@ -270,7 +266,7 @@ theorem FBG_kappa_residual_fixed_space_and_prime_order
     have hX := hCSX (zpowers k) hzle hznb
     change sigmaCore M ⊓ centralizer ((zpowers k : Subgroup G) : Set G)
       = sigmaCore M ⊓ centralizer (K : Set G) at hX
-    rwa [centralizer_coe_zpowers] at hX
+    rwa [centralizer_zpowers_om] at hX
   have hKprime : (Nat.card ↥K).Prime :=
     prime_natCard_of_frobenius_on_normalized hsemiVK' hEN hcopSE.symm hKbot
       (fun k hk hk1 => hCVk k hk hk1) hCSV hCSk

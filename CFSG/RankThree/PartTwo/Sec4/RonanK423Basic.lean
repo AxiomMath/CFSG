@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census423Three.GoodGroupGen
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.RankThree.PartTwo.Sec13.Item135SimpleReduce
 
 public section
 
@@ -12,27 +16,6 @@ open CFSG.AGLEmbeddingD2.Wilson.Census423Three
 open scoped commutatorElement
 
 variable {X : Type} [Group X]
-
-omit [Group X] in
-theorem isSimpleGroup_of_isQuasisimple_center_eq_bot {X : Type} [Group X]
-    (hq : CFSG.IsQuasisimple X) (hZ : Subgroup.center X = ⊥) : IsSimpleGroup X := by
-  have : IsSimpleGroup (X ⧸ Subgroup.center X) := hq.2.1
-  exact ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.isSimpleGroup
-
-theorem derived_le (C : Subgroup X) : ⁅C, C⁆ ≤ C :=
-  Subgroup.commutator_le.2 fun v hv w hw => by
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem hv hw) (inv_mem hv)) (inv_mem hw)
-
-theorem conj_mem_derived {C : Subgroup X} {x r : X} (hx : x ∈ C) (hr : r ∈ ⁅C, C⁆) :
-    x * r * x⁻¹ ∈ ⁅C, C⁆ := by
-  have h1 : ⁅x, r⁆ ∈ ⁅C, ⁅C, C⁆⁆ := Subgroup.commutator_mem_commutator hx hr
-  have h2 : ⁅C, ⁅C, C⁆⁆ ≤ ⁅C, C⁆ := Subgroup.commutator_mono_right (derived_le C)
-  have h3 : x * r * x⁻¹ = ⁅x, r⁆ * r := by
-    rw [commutatorElement_def]
-    group
-  rw [h3]
-  exact mul_mem (h2 h1) hr
 
 theorem qRes_eq_derived [Finite X] {b : X}
     (hP : ⁅⁅Subgroup.centralizer ({b} : Set X), Subgroup.centralizer ({b} : Set X)⁆,
@@ -53,7 +36,7 @@ theorem qRes_eq_derived [Finite X] {b : X}
       induction n with
       | zero =>
         rw [Subgroup.derivedSeries_zero, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-        exact derived_le C
+        exact sd_commutator_self_le C
       | succ n ih =>
         rw [Subgroup.derivedSeries_succ, Subgroup.map_commutator, ← hP]
         exact Subgroup.commutator_mono ih ih
@@ -82,8 +65,8 @@ theorem theta_central_of_derived (b : X)
   set C := Subgroup.centralizer ({b} : Set X) with hC
   set R : Subgroup X := ⁅C, C⁆ with hR
   set Θ := inSubgroup (aschbacherSolvableCore 3) C with hΘ
-  have hΘC : Θ ≤ C := inSubgroup_theta_le C
-  have hRC : R ≤ C := derived_le C
+  have hΘC : Θ ≤ C := Sec6.theta_le C
+  have hRC : R ≤ C := sd_commutator_self_le C
   have hΘ3 : ¬ 3 ∣ Nat.card Θ := not_three_dvd_card_inSubgroup_theta C
   have hbot : ∀ x ∈ Θ, x ∈ R → x = 1 := by
     intro x hxΘ hxR
@@ -142,7 +125,7 @@ theorem thetaJ_eq_bot_of_central (hZ : Subgroup.center X = ⊥) {D : Subgroup X}
         x * c = c * x)
     {Y : Subgroup (MulAut X)} (hY : (MulAut.conj : X →* MulAut X).range ≤ Y) :
     thetaJ 3 ((D.map (MulAut.conj : X →* MulAut X)).subgroupOf Y) = ⊥ := by
-  have hinj := conj_injective_of_center hZ
+  have hinj := conj_inj_of_center_bot hZ
   set B := (D.map (MulAut.conj : X →* MulAut X)).subgroupOf Y with hB
   refine eq_bot_iff.mpr (iSup_le fun b => iSup_le fun hb => iSup_le fun hb1 => ?_)
   obtain ⟨b₀, hb₀, hbb₀⟩ := Subgroup.mem_subgroupOf.mp hb
@@ -183,7 +166,7 @@ theorem thetaJ_eq_bot_of_central (hZ : Subgroup.center X = ⊥) {D : Subgroup X}
   apply Subtype.ext
   simp only [Subgroup.coe_mul]
   rw [← hdd₀]
-  have h1 := mulAut_mul_conj_mul_inv (q : MulAut X) d₀
+  have h1 := mul_conj_mul_inv (q : MulAut X) d₀
   rw [hqd] at h1
   calc (q : MulAut X) * MulAut.conj d₀ =
       (q : MulAut X) * MulAut.conj d₀ * (q : MulAut X)⁻¹ * (q : MulAut X) := by group
@@ -197,7 +180,7 @@ theorem alphaVanishes_of_local_central (hZ : Subgroup.center X = ⊥) {D : Subgr
     (H3 : (⊤ : Subgroup X) ≤ Subgroup.closure {x : X | ∃ b ∈ D, b ≠ 1 ∧ x ∈ qRes b}) :
     AlphaVanishes X D := by
   intro Y hY
-  have hinj := conj_injective_of_center hZ
+  have hinj := conj_inj_of_center_bot hZ
   set B := (D.map (MulAut.conj : X →* MulAut X)).subgroupOf Y with hB
   have hJ : thetaJ 3 B = ⊥ := thetaJ_eq_bot_of_central hZ hDc hDexp Hc hY
   have hT : thetaT 3 B = ⊥ := by
@@ -290,7 +273,7 @@ theorem layers_gen [IsSimpleGroup X] {D : Subgroup X}
       have hzb : z ∈ Subgroup.centralizer ({b} : Set X) := by
         rw [Subgroup.mem_centralizer_singleton_iff]
         exact (hz b hb).symm
-      exact Subgroup.subset_closure ⟨b, hb, hb1, conj_mem_derived hzb hx⟩
+      exact Subgroup.subset_closure ⟨b, hb, hb1, mul_mul_inv_mem_commutator_of_mem hzb hx⟩
     refine Subgroup.mem_normalizer_fintype fun m hm => ?_
     exact hmap ⟨m, hm, rfl⟩
   have hC : ∀ b ∈ D, b ≠ 1 → ∀ c ∈ Subgroup.centralizer ({b} : Set X),
@@ -330,7 +313,7 @@ theorem alphaVanishes_of_derived (hX : CFSG.IsQuasisimple X) (hZ : Subgroup.cent
         Subgroup.centralizer (D : Set X))
     (hgen : (⊤ : Subgroup X) ≤ Subgroup.closure {x : X | ∃ b ∈ D, b ≠ 1 ∧ x * b = b * x}) :
     AlphaVanishes X D := by
-  have : IsSimpleGroup X := isSimpleGroup_of_isQuasisimple_center_eq_bot hX hZ
+  have : IsSimpleGroup X := Quasithin.H13.Ch4.FFG2.isSimpleGroup_of_quasisimple hX hZ
   obtain ⟨b, hb, hb1⟩ : ∃ b ∈ D, b ≠ 1 := by
     by_contra hcon
     push Not at hcon

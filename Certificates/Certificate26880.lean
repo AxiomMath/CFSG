@@ -17,7 +17,7 @@ open CertificateChecks
 
 open CFSG.EvenSporadicStandard.M22Std.HS08Check in
 theorem certificate26880 : dCheck = true := by
-  have hs := Certificates.certificate24800
+  have hs := Batch24800.s0Check_0
   simp only [s0Check, Bool.and_eq_true, decide_eq_true_eq] at hs
   have hj := jTabs_eq_jLit KernelEvenSporM22.jOK_jLit
   have hl := KernelEvenSporM22.hs08dLens

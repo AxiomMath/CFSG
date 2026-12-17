@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S4AL2
 public import CFSG.Quasithin.MS93.ML3Stmt
 public import CFSG.Quasithin.MS93.S4ASL3
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -27,17 +28,9 @@ theorem mk_mem_barSub {A : Subgroup 𝒰} {k : ↥K} (hk : (k : 𝒰) ∈ A) :
     QuotientGroup.mk' (N.subgroupOf K) k ∈ barSub K N A :=
   mem_barSub.mpr ⟨k, hk, rfl⟩
 
-theorem subgroupOf_commutator {A B : Subgroup 𝒰} (hA : A ≤ K) (hB : B ≤ K) :
-    ⁅A, B⁆.subgroupOf K = ⁅A.subgroupOf K, B.subgroupOf K⁆ := by
-  apply Subgroup.map_injective K.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA,
-    Subgroup.map_subgroupOf_eq_of_le hB,
-    Subgroup.map_subgroupOf_eq_of_le ((Subgroup.commutator_mono hA hB).trans
-      (Subgroup.commutator_le_self K))]
-
 theorem barSub_commutator {A B : Subgroup 𝒰} (hA : A ≤ K) (hB : B ≤ K) :
     barSub K N ⁅A, B⁆ = ⁅barSub K N A, barSub K N B⁆ := by
-  rw [barSub, subgroupOf_commutator hA hB, Subgroup.map_commutator]
+  rw [barSub, commutator_subgroupOf_insp hA hB, Subgroup.map_commutator]
   rfl
 
 theorem barSub_le_barSub_iff {A B : Subgroup 𝒰} (hA : A ≤ K) (hB : B ≤ K) (hN : N ≤ K) :

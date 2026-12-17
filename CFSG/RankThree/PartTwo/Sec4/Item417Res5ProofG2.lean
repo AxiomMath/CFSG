@@ -37,7 +37,7 @@ theorem item417InG2Rest_of (hK : K417G2CoverCent) : Item417InG2Rest := by
   have hA := hconf.2.2.2.2.1.1.prop
   have hcomm : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hA.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  have hFe : CFSG.Assembly.IsElemAbelian 3 F := isElemAbelian_of_le hA hFA
+  have hFe : CFSG.Assembly.IsElemAbelian 3 F := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hA hFA
   obtain ⟨R, hRL, hRe, hR27, hZR, hFR, hRFC⟩ := hK G L F T₁ hconf.2.2.1.1 hZ hM hFe hF9
     (hFA.trans hconf.2.2.2.2.2.1) (fun f hf => hconf.inner f (hFA hf)) hFC hT₁L hT₁ hFT₁ hT₁F
   have hcC := hconf.mem_centralizer
@@ -56,7 +56,7 @@ theorem item417InG2Rest_of (hK : K417G2CoverCent) : Item417InG2Rest := by
     norm_num at hc3
   set AD := F ⊔ Subgroup.zpowers c with hAD
   have hADA : AD ≤ A := sup_le hFA (Subgroup.zpowers_le.mpr hcA)
-  have hADe : CFSG.Assembly.IsElemAbelian 3 AD := isElemAbelian_of_le hA hADA
+  have hADe : CFSG.Assembly.IsElemAbelian 3 AD := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hA hADA
   have hAD27 : Nat.card AD = 27 := by
     rw [hAD, card_sup_zpowers_eq_three_mul hc3 hcF fun a ha b hb =>
       hcomm a (hFA ha) b ((Subgroup.zpowers_le.mpr hcA) hb), hF9]

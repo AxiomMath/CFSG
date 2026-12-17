@@ -3,6 +3,7 @@ module
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LargeExtraspecial.S3Thompson
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -156,7 +157,7 @@ omit [Finite G] in
 theorem eq_z_of_commute_QG {x : G} (hx : ∀ q ∈ S.QG, q * x = x * q) (hx1 : x ≠ 1) :
     x = S.z := by
   have hxc : x ∈ centralizer (S.QG : Set G) := mem_centralizer_iff.mpr hx
-  rw [S.centralizer_QG_eq, mem_zpowers_iff_of_mul_self S.z_mul_z] at hxc
+  rw [S.centralizer_QG_eq, SectionRank.mem_zpowers_iff_eq_or_of_sq S.z_mul_z] at hxc
   exact hxc.resolve_left hx1
 
 theorem z_mem_of_normalized {K : Subgroup G} (hK : ∀ q ∈ S.QG, ∀ k ∈ K, q * k * q⁻¹ ∈ K)
@@ -246,7 +247,7 @@ theorem map_center_eq_zpowers {T : Subgroup G} (hT : IsPGroup 2 T) (hQT : S.QG �
   obtain ⟨c, hc, hc1⟩ := (Subgroup.nontrivial_iff_exists_ne_one (center T)).mp hT.center_nontrivial
   have hcz : (c : G) = S.z := by
     have := hsub ⟨c, hc, rfl⟩
-    rw [mem_zpowers_iff_of_mul_self S.z_mul_z] at this
+    rw [SectionRank.mem_zpowers_iff_eq_or_of_sq S.z_mul_z] at this
     exact this.resolve_left fun h => hc1 (Subtype.ext h)
   refine le_antisymm hsub ?_
   rw [zpowers_le, ← hcz]

@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Defs
 public import CFSG.GH74.QTGen4.Recog.G23.HSL
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Fintype.Quotient
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,29 +14,6 @@ namespace CFSG.GH74.QTGen4.Recog.G23.P7.Cor37
 open CFSG.GH74.QTGen4.Recog.G23 CFSG.GH74.QTGen4.Recog.G23.P7
 
 section PartA
-
-theorem inverts_of_fixed_free {X : Type*} [Group X] [Finite X] (α : X ≃* X)
-    (hα : ∀ x, α (α x) = x) (hfix : ∀ x, α x = x → x = 1) (x : X) :
-    α x = x⁻¹ := by
-  have hinj : Function.Injective (fun y : X => y⁻¹ * α y) := by
-    intro a b hab
-    have hab' : a⁻¹ * α a = b⁻¹ * α b := hab
-    have h1 : α a = a * b⁻¹ * α b := by
-      calc α a = a * (a⁻¹ * α a) := by group
-        _ = a * (b⁻¹ * α b) := by rw [hab']
-        _ = a * b⁻¹ * α b := by group
-    have h2 : α (a * b⁻¹) = a * b⁻¹ := by
-      rw [map_mul, map_inv, h1]
-      group
-    have h3 := hfix _ h2
-    exact (mul_inv_eq_one.mp h3)
-  have hsurj : Function.Surjective (fun y : X => y⁻¹ * α y) :=
-    Finite.injective_iff_surjective.mp hinj
-  obtain ⟨w, hw⟩ := hsurj x
-  have hw' : w⁻¹ * α w = x := hw
-  rw [← hw']
-  rw [map_mul, map_inv, hα]
-  group
 
 theorem commute_of_inverts {X : Type*} [Group X] (α : X ≃* X)
     (h : ∀ x, α x = x⁻¹) (a b : X) : a * b = b * a := by
@@ -254,20 +235,6 @@ theorem stab_card_dvd_three {L V : Type*} [Group L] [Finite L] [Group V]
     exact hdvd
   exact hc3.dvd_of_dvd_mul_left h24
 
-theorem act_mul_apply {L V : Type*} [Group L] [Group V] (ρ : L →* MulAut V) (a b : L) (w : V) :
-    ρ (a * b) w = ρ a (ρ b w) := by
-  rw [map_mul, MulAut.mul_apply]
-
-theorem act_inv_cancel {L V : Type*} [Group L] [Group V] (ρ : L →* MulAut V) (g : L) (w : V) :
-    ρ g⁻¹ (ρ g w) = w := by
-  rw [← act_mul_apply, inv_mul_cancel, map_one]
-  rfl
-
-theorem act_cancel' {L V : Type*} [Group L] [Group V] (ρ : L →* MulAut V) (g : L) (w : V) :
-    ρ g (ρ g⁻¹ w) = w := by
-  rw [← act_mul_apply, mul_inv_cancel, map_one]
-  rfl
-
 theorem fix_iff_inv {L V : Type*} [Group L] [Group V] (ρ : L →* MulAut V) (σ : L) (v : V) :
     ρ σ⁻¹ v = v ↔ ρ σ v = v := by
   constructor
@@ -284,7 +251,7 @@ theorem fix_card_conj {L V : Type*} [Group L] [Group V] [Fintype V] [DecidableEq
       (Finset.univ.filter (fun v : V => ρ σ v = v)).card := by
   have hexp : ∀ w, ρ (g * σ * g⁻¹) w = ρ g (ρ σ (ρ g⁻¹ w)) := by
     intro w
-    rw [act_mul_apply, act_mul_apply]
+    rw [hom_mul_apply, hom_mul_apply]
   apply Finset.card_nbij' (fun v => ρ g⁻¹ v) (fun v => ρ g v)
   · intro v hv
     simp only [Finset.coe_filter, Set.mem_ofPred_eq,
@@ -521,12 +488,6 @@ section Central
 
 variable {G : Type*} [Group G]
 
-theorem mem_zpowers_commute {a b : G} (h : a * b = b * a) {p : G} (hp : p ∈ Subgroup.zpowers b) :
-    a * p = p * a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hp
-  have hc : Commute a b := h
-  exact (hc.zpow_right k).eq
-
 theorem actV_fixed_free [Finite G] {M : Subgroup G} {τ z : G} (hτM : τ ∈ M)
     [((Subgroup.zpowers τ).subgroupOf M).Normal]
     (hzz : z * z = 1) (hzn : NormH M (Subgroup.zpowers τ) z)
@@ -592,19 +553,6 @@ theorem cmt_conj_z (σ z a : G) (hσz : σ * z = z * σ) :
     _ = z * σ * a * σ⁻¹ * z⁻¹ * (z * a⁻¹ * z⁻¹) := by rw [hσz2, hσz3]
     _ = z * (σ * a * σ⁻¹ * a⁻¹) * z⁻¹ := by group
 
-theorem pow_three_eq_one_of_mem_zpowers {τ c : G} (hτ3 : orderOf τ = 3)
-    (hc : c ∈ Subgroup.zpowers τ) : c ^ 3 = 1 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
-  have h3 : τ ^ (3 : ℕ) = 1 := by
-    rw [← hτ3]
-    exact pow_orderOf_eq_one τ
-  have hcomm : Commute (τ ^ k) (τ ^ k) := Commute.refl _
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul]
-  have : τ ^ ((3 : ℕ) : ℤ) = 1 := by
-    rw [zpow_natCast]
-    exact h3
-  rw [this, one_zpow]
-
 theorem cmt_eq_one_of_mem_zpowers {M : Subgroup G} {τ z σ : G}
     (hcentM : ∀ m ∈ M, m * τ = τ * m) (hτ3 : orderOf τ = 3)
     (hστ : σ * τ = τ * σ) (hσz : σ * z = z * σ) (hzτ : z * τ = τ * z)
@@ -636,7 +584,7 @@ theorem cmt_eq_one_of_mem_zpowers {M : Subgroup G} {τ z σ : G}
   have hc2 : c * c = 1 := by
     nth_rewrite 2 [← hinv]
     exact mul_inv_cancel c
-  have hc3 : c ^ 3 = 1 := pow_three_eq_one_of_mem_zpowers hτ3 hc
+  have hc3 : c ^ 3 = 1 := solv_cube_of_mem hτ3 hc
   calc c = c ^ 3 * (c * c)⁻¹ := by group
     _ = 1 := by rw [hc3, hc2]; simp
 
@@ -653,7 +601,7 @@ theorem actV_inv_of [Finite G] {M : Subgroup G} {τ z : G} (hτM : τ ∈ M)
       actV_congr M (Subgroup.zpowers τ) hzz _ (NormH.one' M _), actV_one]
   have hfix : ∀ x, actE M (Subgroup.zpowers τ) z hzn x = x → x = 1 := fun x hx =>
     actV_fixed_free hτM hzz hzn hodd hCz x hx
-  exact inverts_of_fixed_free (actE M (Subgroup.zpowers τ) z hzn) hα hfix v
+  exact fpf_inverts (actE M (Subgroup.zpowers τ) z hzn) hα hfix v
 
 theorem inv_mem_of_quot [Finite G] {M : Subgroup G} {τ z : G} (hτM : τ ∈ M)
     [((Subgroup.zpowers τ).subgroupOf M).Normal]
@@ -1011,10 +959,6 @@ section PartC
 
 variable {G : Type} [Group G]
 
-theorem conj_pow_eq (g x : G) (n : ℕ) : (g * x * g⁻¹) ^ n = g * x ^ n * g⁻¹ := by
-  have h := map_pow (MulAut.conj g).toMonoidHom x n
-  exact h.symm
-
 theorem pow_three_of_card_nine_cent [Finite G] {H H₁ H₂ : Subgroup G} {e : Fin 6 → G}
     (hF : HFacts H H₁ H₂ e) (hO : OneClass e)
     (hHC : ∀ y : G, y ∈ H ↔ y * zOf e = zOf e * y)
@@ -1060,7 +1004,7 @@ theorem pow_three_of_card_nine_cent [Finite G] {H H₁ H₂ : Subgroup G} {e : F
   have hy3 : ((MulAut.conj g⁻¹) x) ^ 3 = 1 := by
     rw [← hpy]
     show (h * p * h⁻¹) ^ 3 = 1
-    rw [conj_pow_eq, hp3]
+    rw [conj_pow_W, hp3]
     group
   have hxy : x = g * ((MulAut.conj g⁻¹) x) * g⁻¹ := by
     show x = g * (g⁻¹ * x * g⁻¹⁻¹) * g⁻¹
@@ -1068,7 +1012,7 @@ theorem pow_three_of_card_nine_cent [Finite G] {H H₁ H₂ : Subgroup G} {e : F
     group
   generalize hyy : (MulAut.conj g⁻¹) x = y at hy3 hxy
   rw [hxy]
-  rw [conj_pow_eq, hy3]
+  rw [conj_pow_W, hy3]
   group
 
 end PartC

@@ -57,7 +57,7 @@ theorem pres_of_relB {s : Fin 4 → adjointGroup ReeTag.F4.tag K}
 theorem relN_spec (W4 L4 W5 L5 : ℕ) : relN W4 L4 W5 L5 =
     (relB [saltOf (sBits 0), saltOf (sBits 1), saltOf (sBits 2), saltOf (sBits 3)]
       (wordS W4 L4) (wordS W5 L5)).toNat := by
-  simp only [relN, strictN_eq]
+  simp only [relN, KS.Ord.strictN_eqO]
 
 theorem relB_of_relN {W4 L4 W5 L5 : ℕ} (h : relN W4 L4 W5 L5 = 1) :
     relB [saltOf (sBits 0), saltOf (sBits 1), saltOf (sBits 2), saltOf (sBits 3)]

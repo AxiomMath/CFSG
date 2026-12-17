@@ -18,11 +18,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.K1419
 
 open CFSG.Open CFSG.Open.StatedAPI CFSG.Yardstones.Md0ec50421ce4
 
-private theorem orderA_two_eq (q : ℕ) :
-    orderA 2 q = q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) / Nat.gcd 3 (q - 1) := by
-  have h : Finset.Icc 2 3 = ({2, 3} : Finset ℕ) := by decide
-  simp [orderA, h]
-
 private theorem ordTwistedA_two_eq {q : ℕ} (hq : 1 ≤ q) :
     ordTwistedA 2 q = q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1)) / Nat.gcd 3 (q + 1) := by
   have h : Finset.Icc 2 3 = ({2, 3} : Finset ℕ) := by decide
@@ -40,7 +35,7 @@ private theorem ordTwistedA_two_eq {q : ℕ} (hq : 1 ≤ q) :
   rw [ordTwistedA, h, Finset.prod_pair (by norm_num), h2, h3]
 
 private theorem orderA_two_gt_720 {q : ℕ} (hq : 4 ≤ q) : 720 < orderA 2 q := by
-  rw [orderA_two_eq]
+  rw [I137C3.Core3Arith.orderA_two]
   set X := q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) with hX
   have hgpos : 0 < Nat.gcd 3 (q - 1) := Nat.gcd_pos_of_pos_left _ (by norm_num)
   have hgle : Nat.gcd 3 (q - 1) ≤ 3 := Nat.gcd_le_left _ (by norm_num)

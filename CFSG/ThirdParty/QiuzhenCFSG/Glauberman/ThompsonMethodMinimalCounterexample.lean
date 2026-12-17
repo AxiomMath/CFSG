@@ -95,48 +95,8 @@ public def ThompsonMethodCore (p : ℕ) [Fact p.Prime]
 
 /-! ## Normal-`p`-complement conversions (local copies, avoiding `ZJTheorem`) -/
 
-/-- Convert Glauberman's `O_{p',p}(G) = G` convention to the transfer-API
-existential convention. -/
-private theorem hasNormalPComplement_of_normalPComplement
-    {p : ℕ} [Fact p.Prime] {G : Type u} [Group G] [Finite G]
-    (h : NormalPComplement p G) : HasNormalPComplement p G := by
-  classical
-  let Q := G ⧸ pPrimeCore p G
-  let q : G →* Q := QuotientGroup.mk' (pPrimeCore p G)
-  have hOp : Op_p'p p G = ⊤ := normalPComplement_eq_top h
-  have hcomap : (pCore p Q).comap q = ⊤ := by
-    simpa [Op_p'p, Q, q] using hOp
-  have hpcore : pCore p Q = ⊤ := by
-    calc
-      pCore p Q = ((pCore p Q).comap q).map q := by
-        rw [Subgroup.map_comap_eq_self_of_surjective (f := q)
-          (QuotientGroup.mk'_surjective (pPrimeCore p G)) (pCore p Q)]
-      _ = (⊤ : Subgroup G).map q := by rw [hcomap]
-      _ = ⊤ := by
-        exact Subgroup.map_top_of_surjective q (QuotientGroup.mk'_surjective (pPrimeCore p G))
-  have hqtop : IsPGroup p (⊤ : Subgroup Q) := by
-    rw [← hpcore]
-    exact pCore_isPGroup (G := Q) (p := p)
-  have hQp : IsPGroup p Q := hqtop.of_equiv Subgroup.topEquiv
-  exact ⟨pPrimeCore p G, inferInstance, pPrimeCore_coprime_card (G := G) (p := p), hQp⟩
-
-/-- Convert the transfer-API existential convention back to Glauberman's
-`O_{p',p}(G) = G` convention. -/
-private theorem normalPComplement_of_hasNormalPComplement
-    {p : ℕ} [Fact p.Prime] {G : Type u} [Group G] [Finite G]
-    (h : HasNormalPComplement p G) : NormalPComplement p G := by
-  let Q := G ⧸ pPrimeCore p G
-  have hq : IsPGroup p Q :=
-    isPGroup_quotient_pPrimeCore_of_hasNormalPComplement (p := p) G h
-  have hqtop : IsPGroup p (⊤ : Subgroup Q) := hq.to_subgroup ⊤
-  have hpcore : pCore p Q = ⊤ := by
-    apply top_unique
-    exact le_sSup ⟨inferInstance, hqtop⟩
-  apply normalPComplement_of_eq_top
-  simp [Op_p'p, Q, hpcore]
-
 /-- A normal `p`-complement descends to every subgroup. -/
-private theorem normalPComplement_of_subgroup
+public theorem normalPComplement_of_subgroup
     {p : ℕ} [Fact p.Prime] {G : Type u} [Group G] [Finite G]
     (H : Subgroup G) (h : NormalPComplement p G) :
     NormalPComplement p (↥H) := by

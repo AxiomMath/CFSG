@@ -3,6 +3,7 @@ public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Tactic.Abel
 public import Mathlib.Tactic.NormNum.Inv
 public import Mathlib.Tactic.NormNum.Pow
+import CFSG.Mathlib.Algebra.Ring.Parity
 public section
 namespace CFSG.LocalAnalysis.WeakClosure81.OddCentral
 
@@ -10,11 +11,6 @@ variable {Γ A : Type*} [Group Γ] [AddCommGroup A] [DistribMulAction Γ A]
 
 @[expose] def TIPair (u u' : Γ) : Prop :=
   ∀ a b : A, u • a - a = u' • b - b → u • a - a = 0
-
-omit [Group Γ] [DistribMulAction Γ A] in
-theorem nsmul_odd_eq (h2 : ∀ a : A, a + a = 0) {n : ℕ} (hn : Odd n) (c : A) : n • c = c := by
-  obtain ⟨m, rfl⟩ := hn
-  rw [add_nsmul, mul_nsmul, two_nsmul, h2, nsmul_zero, zero_add, one_nsmul]
 
 theorem pow_smul_of_fix {x : Γ} {a : A} (h : x • (x • a - a) = x • a - a) (k : ℕ) :
     x ^ k • a = a + k • (x • a - a) := by

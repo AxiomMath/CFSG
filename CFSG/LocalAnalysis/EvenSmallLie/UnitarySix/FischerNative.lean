@@ -2,7 +2,8 @@ module
 
 public import CFSG.Fischer.Polar.Basic
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.NativeModel
-public import Certificates.Certificate3145
+import Certificates.Kernel.UnitarySix.FischerBase
+public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.FischerNativeInputs
 
 public section
 
@@ -17,7 +18,7 @@ theorem tvP_val (p q : Fin 693) :
   rfl
 
 theorem swapOK_eq : swapOK = true :=
-  Certificates.certificate3145.1
+  CertificateChecks.KernelU6.cert3145.1
 
 theorem tvP_swap
     {p q : Fin 693} (hpq : ¬ perp p q) : tvP p q = tvP q
@@ -30,7 +31,7 @@ theorem tvP_swap
   · exact Fin.ext (by rw [tvP_val, tvP_val, h])
 
 theorem fixOK_eq : fixOK = true :=
-  Certificates.certificate3145.2
+  CertificateChecks.KernelU6.cert3145.2
 
 theorem mem_fixA_of_maps {m : Fin 693}
     (h : ∀ q ∈ finSet 693 fixA, tvP m q ∈ finSet 693 fixA) : m ∈ finSet 693 fixA := by

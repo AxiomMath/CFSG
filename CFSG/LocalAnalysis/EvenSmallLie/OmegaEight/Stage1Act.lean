@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Setup
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Perm
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -170,7 +171,7 @@ theorem affF_eq_self_iff {g : G} (hg : g ∈ normalizer ((Q ⊔ zpowers t : Subg
   · intro hgE v
     rw [hS.affF_eq_iff hNQ hg]
     have hc : (t * ψ v) * g = g * (t * ψ v) := hS.E_comm (mul_mem (t_mem_sup (X := Q))
-      (mem_sup_left (hS.rad.ψ_mem v))) hgE
+      (Subgroup.mem_sup_left (hS.rad.ψ_mem v))) hgE
     rw [← hc, mul_inv_cancel_right]
 
 theorem card_range_affHom [Finite G] :

@@ -740,10 +740,6 @@ private theorem v1NZ' [Finite G] (F : G24Frame1 L1 L2 S) {G' : Type} [Group G']
       exact h2'.symm.trans h3
     simpa [inv_inv] using hgoal
 
-private theorem centerOf_le_self (X : Subgroup G) : centerOf X ≤ X := by
-  rw [centerOf]
-  exact inf_le_left
-
 private theorem v1Fix [Finite G] (F : G24Frame1 L1 L2 S)
     (hD : G24LocalData L1 L2 S) {G' : Type} [Group G'] {Z' R' : Subgroup G'}
     (e : ↥((L1 ⊔ bigB L1 L2 S) ⊓ Subgroup.centralizer ({F.k} : Set G)) ≃* ↥R')
@@ -877,17 +873,17 @@ private theorem v1Fix [Finite G] (F : G24Frame1 L1 L2 S)
   obtain ⟨u, y, hyZ, hq⟩ := F.exists_eElt_mul hD q q.2
   have hq' : q = (⟨eElt (v1Frame F.k F.e) u,
       eElt_mem_of_forall_mem hQ u⟩ : ↥(dsQ L1 L2 S)) *
-      ⟨y, centerOf_le_self _ hyZ⟩ := Subtype.ext hq
+      ⟨y, GH74.QTGen4.DSGen4.dsa2_centerOf_le _ hyZ⟩ := Subtype.ext hq
   apply Subtype.ext
   rw [hq', map_mul]
   change (φ (⟨eElt (v1Frame F.k F.e) u,
       eElt_mem_of_forall_mem hQ u⟩ : ↥(dsQ L1 L2 S)) : G') *
-      (φ ⟨y, centerOf_le_self _ hyZ⟩ : G') = 1
+      (φ ⟨y, GH74.QTGen4.DSGen4.dsa2_centerOf_le _ hyZ⟩ : G') = 1
   rw [show (φ (⟨eElt (v1Frame F.k F.e) u,
         eElt_mem_of_forall_mem hQ u⟩ : ↥(dsQ L1 L2 S)) : G') = 1 from
       congrArg Subtype.val (hchi_one u),
-    show (φ ⟨y, centerOf_le_self _ hyZ⟩ : G') = 1 from
-      congrArg Subtype.val (hφZ ⟨y, centerOf_le_self _ hyZ⟩ hyZ)]
+    show (φ ⟨y, GH74.QTGen4.DSGen4.dsa2_centerOf_le _ hyZ⟩ : G') = 1 from
+      congrArg Subtype.val (hφZ ⟨y, GH74.QTGen4.DSGen4.dsa2_centerOf_le _ hyZ⟩ hyZ)]
   simp
 
 theorem G24Frame1.crossedHomPrincipal [Finite G] {G' : Type} [Group G'] [Finite G']

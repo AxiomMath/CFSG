@@ -2,37 +2,25 @@ module
 
 public import CFSG.Monster.Existence.BabyW2
 public import CFSG.Monster.B.CTIB.FourClasses
-public import Certificates.Certificate3011
-public import Certificates.Certificate3012
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3049
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
-public import Certificates.Certificate3098
 public import Certificates.Certificate3099
 public import Certificates.Certificate3100
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
 public import Certificates.Certificate3110
 public import Certificates.Certificate3111
-public import Certificates.Certificate3114
 public import Certificates.Certificate3115
-public import Certificates.Certificate3116
-public import Certificates.Certificate3117
 public import Certificates.Certificate3118
 public import Certificates.Certificate3027
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -53,14 +41,6 @@ theorem rank_sub_one_of_isConj {X Y : NativeSporadic.B} (h : IsConj X Y) :
   rw [hX, hY, ← hc, map_mul, map_mul, rank_conj_sub_one]
   · rw [← map_mul, mul_inv_cancel, map_one]
   · rw [← map_mul, inv_mul_cancel, map_one]
-
-theorem natCard_centralizer_eq_of_isConj {G : Type*} [Group G] {a b : G} (h : IsConj a b) :
-    Nat.card (Subgroup.centralizer ({a} : Set G)) =
-      Nat.card (Subgroup.centralizer ({b} : Set G)) := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  have e := centralizerMulEquiv (MulAut.conj c) a
-  rw [MulAut.conj_apply, hc] at e
-  exact Nat.card_congr e.toEquiv
 
 theorem isConj_rep_zero_of_rank
     {X : NativeSporadic.B} (hX : orderOf X = 2)

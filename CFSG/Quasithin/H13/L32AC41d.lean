@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32AC41b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -76,7 +78,7 @@ theorem l1T_le_normalizer_szS1' (hN1 : LieSylowOver3) (h1222 : Stmt12_2_2) (h133
         (isSylowTwoOf_subgroupOf hS) (fun x hx => hSY hx)
         (by rw [Subgroup.relIndex_subgroupOf hYK]; exact h3)
       intro y hy
-      exact (mem_normalizer_subgroupOf_iff hS.le ⟨y, hYK hy⟩).mp
+      exact (mem_normalizer_subgroupOf_iff_coe_mem hS.le ⟨y, hYK hy⟩).mp
         (h (show (⟨y, hYK hy⟩ : ↥Kb) ∈ Y₀.subgroupOf Kb from hy))
   have hP2 : ∀ P : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H), IsPGroup 2 ↥P → P ≤ Y₀ → P ≤ S₁ := by
     intro P hP hPY
@@ -127,7 +129,7 @@ theorem isSolvable_szB1_l1T' (hN1 : LieSylowOver3) (h1222 : Stmt12_2_2) (h1332 :
     have hzS := hN hz
     obtain ⟨w, -, rfl⟩ := mem_modO2Image'.mp hz
     exact mem_normalizer_szB1 hzS (mk_mem_normalizer hKH (hKn w.2))
-  exact isSolvable_sup_of_le_normalizer' hBN (isSolvable_szB1_of S hK)
+  exact plumb_isSolvable_sup_of_le_normalizer hBN (isSolvable_szB1_of S hK)
     (isSolvable_l1T_star h1222 h1332 h1334 S)
 
 theorem l1_le_of_star_le (S : Setting147 G T L V H) {K : Subgroup G} (hK : K ∈ cComp H)
@@ -152,7 +154,7 @@ theorem l1_le_of_star_le (S : Setting147 G T L V H) {K : Subgroup G} (hK : K ∈
   have hq : ((κ⁻¹ * ⟨w, hwH⟩ : ↥H) : G) ∈ pCoreOf 2 H := by
     have h1 : QuotientGroup.mk' (CFSG.pCore 2 ↥H) (κ⁻¹ * ⟨w, hwH⟩) = 1 := by
       rw [map_mul, map_inv, hκ, inv_mul_cancel]
-    rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← pCoreOf_subgroupOf',
+    rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq,
       Subgroup.mem_subgroupOf] at h1
   obtain ⟨k', hk'⟩ : ∃ k : ℕ, ((κ⁻¹ * ⟨w, hwH⟩ : ↥H) : G) ^ 2 ^ k = 1 := by
     obtain ⟨k, hk⟩ := S.hyp.fsu.sylow.1 ⟨_, L32A.pCoreOf_le_of_le S.hyp hTH hq⟩

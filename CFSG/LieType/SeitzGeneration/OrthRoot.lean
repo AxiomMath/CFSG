@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.OrthFixed
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

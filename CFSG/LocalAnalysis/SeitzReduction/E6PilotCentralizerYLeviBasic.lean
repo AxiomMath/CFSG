@@ -209,11 +209,11 @@ theorem weylElt_two_mul_weylElt_four_mem_yLeviF4 :
   have cYX : ∀ a b : K, Commute (yUnit .E6 K 2 a) (xUnit .E6 K 4 b) := fun a b => by
     rw [← pinnedX_neg_single, ← pinnedX_single]
     exact classD4_commute_pinnedX e6_simplyLaced (IsRoot.neg r2) r4
-      (by rw [iform_neg_left, h0]; norm_num) a b
+      (by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, h0]; norm_num) a b
   have cXY : ∀ a b : K, Commute (xUnit .E6 K 2 a) (yUnit .E6 K 4 b) := fun a b => by
     rw [← pinnedX_single, ← pinnedX_neg_single]
     exact classD4_commute_pinnedX e6_simplyLaced r2 (IsRoot.neg r4)
-      (by rw [iform_neg_right, h0]; norm_num) a b
+      (by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, h0]; norm_num) a b
   rw [CFSG.Blueprint.Chevalley.weylElt_eq_xUnit_mul, CFSG.Blueprint.Chevalley.weylElt_eq_xUnit_mul,
     Units.val_one]
   set u : K := -((1⁻¹ : Kˣ) : K)
@@ -399,7 +399,7 @@ theorem conj_e6RepConj_pinnedX [CharP K 2] {γ : Fin Tag.E6.rank → ℤ} (hγ :
     MulAut.conj (e6RepConj K 1 : ModGL .E6 K) (pinnedX .E6 K γ c) =
       pinnedX .E6 K (e6RepWeyl 1 • γ) c := by
   rw [MulAut.conj_apply, coe_e6RepConj]
-  exact canonicalRep_mul_pinnedX_mul_inv_of_charTwo _ hγ c
+  exact QuasithinUnique.K1.canonicalRep_conj_charTwo _ hγ c
 
 theorem yLeviGL_eq_map_yLeviF4 [CharP K 2] :
     yLeviGL K = (yLeviF4 K).map (MulAut.conj (e6RepConj K 1 : ModGL .E6 K)).toMonoidHom := by
@@ -462,7 +462,7 @@ theorem yLeviGL_eq_map_yLeviF4 [CharP K 2] :
       · rw [f4OrbitYUnit_two, ← pinnedX_neg_single, ← pinnedX_neg_single]
         have hc : Commute (pinnedX .E6 K (-Pi.single 2 1) c) (pinnedX .E6 K (-Pi.single 4 1) c) :=
           classD4_commute_pinnedX e6_simplyLaced (IsRoot.neg r2) (IsRoot.neg r4)
-            (by rw [iform_neg_left, iform_neg_right, neg_neg, h24]) c c
+            (by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, neg_neg, h24]) c c
         rw [hc.eq, ← h43]
         exact hpair ⟨IsRoot.neg r4, h41, h42⟩ (by rw [h43]; exact IsRoot.neg r2) c
 

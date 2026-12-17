@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryU1Cent
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -90,7 +91,7 @@ theorem card_u3U₁_of_card_sylow (h : U3Start G L f t T)
     rw [eq_bot_iff]
     intro x hx
     obtain ⟨hxt, hxU₁⟩ := mem_inf.mp hx
-    rcases mem_zpowers_involution_eq_one_or_eq hR.t_sq hxt with hx1 | hx1
+    rcases mem_zpowers_of_sq hR.t_sq hxt with hx1 | hx1
     · rw [hx1]
       exact one_mem _
     · rw [hx1] at hxU₁

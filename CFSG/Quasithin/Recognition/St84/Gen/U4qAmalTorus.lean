@@ -6,6 +6,9 @@ import CFSG.Quasithin.Recognition.St84.Gen.U4qAmalFieldInner
 import CFSG.Quasithin.Recognition.St84.Gen.L2SectionBorel
 import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Counting
 import CFSG.Quasithin.Recognition.St84.Gen.AmalVertexLocal
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -14,9 +17,6 @@ namespace CFSG.Quasithin.F112R.St84
 open Matrix CFSG.Open CFSG.Quasithin CFSG.Quasithin.F1 CFSG.QuasithinUnique
 open CFSG.ClassicalGroups.PCoreSection CFSG.LieType.BorelTits CFSG.CGT.Timmesfeld75
 open scoped MatrixGroups
-
-private theorem odd_two_pow_sub_one_of_ne_zero {k : ℕ} (hk : k ≠ 0) : Odd (2 ^ k - 1) :=
-  Nat.Even.sub_odd Nat.one_le_two_pow ((show Even 2 by norm_num).pow_of_ne_zero hk) odd_one
 
 section Amalgam
 
@@ -76,7 +76,7 @@ theorem U4qLocalData.borelOf_inf_borelOf (hH : Hyp111 L1 L2 S) (hD : U4qLocalDat
     simp [Matrix.mul_apply, Fin.sum_univ_two, ← hA_def] at h
     linear_combination -1 * h
   have hdet : A 0 0 * A 1 1 = 1 := by
-    have h := sl2_det A
+    have h := det_two A
     rw [hA10] at h
     linear_combination h
   have hdet' : A 0 0 ^ 2 ^ f * A 1 1 ^ 2 ^ f = 1 := by
@@ -255,9 +255,9 @@ theorem U4qLocalData.exists_hall_bigB (hH : Hyp111 L1 L2 S) (hD : U4qLocalData L
       Nat.card H = (2 ^ f - 1) * (4 ^ f - 1) ∧ ∀ a ∈ H, ∀ b ∈ H, a * b = b * a := by
   have hf := hD.one_le
   have hodd : Odd ((2 ^ f - 1) * (4 ^ f - 1)) := by
-    refine (odd_two_pow_sub_one_of_ne_zero (by omega)).mul ?_
+    refine (osg_odd_two_pow_sub_one (by omega)).mul ?_
     rw [show (4 : ℕ) ^ f = 2 ^ (2 * f) by rw [pow_mul]; norm_num]
-    exact odd_two_pow_sub_one_of_ne_zero (by omega)
+    exact osg_odd_two_pow_sub_one (by omega)
   have hcop : Nat.Coprime (2 ^ (6 * f)) ((2 ^ f - 1) * (4 ^ f - 1)) :=
     Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hodd)
   have hBN : bigB L1 L2 S ≤ Subgroup.normalizer (S : Set G) :=
@@ -371,7 +371,7 @@ theorem U4qLocalData.exists_torus_complement (hH : Hyp111 L1 L2 S)
   have hSL1 : S ≤ L1 := hD.le_left hH hS
   have hodd : Odd (4 ^ f - 1) := by
     rw [show (4 : ℕ) ^ f = 2 ^ (2 * f) by rw [pow_mul]; norm_num]
-    exact odd_two_pow_sub_one_of_ne_zero (by omega)
+    exact osg_odd_two_pow_sub_one (by omega)
   have hQX := hD.pCoreOf_le_inf_trivOTwoQuot hH hS
   have hXN : bigB L1 L2 S ⊓ trivOTwoQuot L1 ≤ Subgroup.normalizer (pCoreOf 2 L1 : Set G) :=
     inf_le_left.trans ((hD.bigB_le_normalizer hH hS).trans

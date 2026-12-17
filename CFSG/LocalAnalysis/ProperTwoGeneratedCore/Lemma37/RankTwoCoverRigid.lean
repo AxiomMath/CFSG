@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -11,15 +12,12 @@ variable {J : Type*} [Group J]
 @[expose] def IsRigid (x : J) : Prop :=
   ∀ g : J, g * x * g⁻¹ * x⁻¹ ∈ Subgroup.center J → g * x * g⁻¹ = x
 
-theorem conj_eq_of_mem_center {c : J} (hc : c ∈ Subgroup.center J) (y : J) : y * c * y⁻¹ = c := by
-  rw [Subgroup.mem_center_iff.mp hc y, mul_inv_cancel_right]
-
 theorem IsRigid.conj {x : J} (hx : IsRigid x) (y : J) : IsRigid (y * x * y⁻¹) := by
   intro g hg
   have h1 : (y⁻¹ * g * y) * x * (y⁻¹ * g * y)⁻¹ * x⁻¹ ∈ Subgroup.center J := by
     have heq : (y⁻¹ * g * y) * x * (y⁻¹ * g * y)⁻¹ * x⁻¹ =
         y⁻¹ * (g * (y * x * y⁻¹) * g⁻¹ * (y * x * y⁻¹)⁻¹) * y⁻¹⁻¹ := by group
-    rw [heq, conj_eq_of_mem_center hg]
+    rw [heq, conj_central hg]
     exact hg
   calc g * (y * x * y⁻¹) * g⁻¹ = y * ((y⁻¹ * g * y) * x * (y⁻¹ * g * y)⁻¹) * y⁻¹ := by group
     _ = y * x * y⁻¹ := by rw [hx _ h1]

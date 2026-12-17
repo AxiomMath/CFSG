@@ -110,13 +110,6 @@ section Unitary
 
 variable (n p e : ℕ) [hp : Fact p.Prime]
 
-theorem nonempty_ringEquiv_of_natCard_eq {F F' : Type} [Field F] [Field F'] [Finite F]
-    [Finite F'] (h : Nat.card F = Nat.card F') : Nonempty (F ≃+* F') := by
-  have := Fintype.ofFinite F
-  have := Fintype.ofFinite F'
-  exact ⟨FiniteField.ringEquivOfCardEq (by
-    rw [← Nat.card_eq_fintype_card, ← Nat.card_eq_fintype_card, h])⟩
-
 theorem fundamentalSL2_PSU (hp2 : p ≠ 2) (hadm : StatedLieAdmissible .PSU n p e) :
     FundamentalSL2 p .PSU n e := by
   have hf : 1 ≤ e := hadm.2.1

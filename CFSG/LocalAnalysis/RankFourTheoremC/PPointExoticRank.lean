@@ -14,37 +14,14 @@ public import CFSG.Sporadic.Bridge.J4Surj
 public import CFSG.Sporadic.Schreier.J4SSimple
 public import CFSG.Sporadic.J4
 public import CFSG.LocalAnalysis.AGLEmbedding.SporadicBetaSmall2
-public import Certificates.Certificate2168
-public import Certificates.Certificate2170
-public import Certificates.Certificate2171
-public import Certificates.Certificate2172
 public import Certificates.Certificate2173
-public import Certificates.Certificate2174
-public import Certificates.Certificate2177
-public import Certificates.Certificate2178
-public import Certificates.Certificate2179
-public import Certificates.Certificate2180
-public import Certificates.Certificate2181
-public import Certificates.Certificate2182
-public import Certificates.Certificate2183
-public import Certificates.Certificate2240
-public import Certificates.Certificate2241
-public import Certificates.Certificate2242
-public import Certificates.Certificate2243
 public import Certificates.Certificate2244
 public import Certificates.Certificate2245
-public import Certificates.Certificate2246
-public import Certificates.Certificate3017
 public import Certificates.Certificate3084
-public import Certificates.Certificate3170
 public import Certificates.Certificate8024
-public import Certificates.Certificate9123
 public import Certificates.Certificate9125
-public import Certificates.Certificate9126
 public import Certificates.Certificate9212
 public import Certificates.Certificate9215
-public import Certificates.Certificate9216
-public import Certificates.Certificate9357
 public import Certificates.Certificate10095
 public import Certificates.Certificate14954
 public import Certificates.Certificate43
@@ -92,16 +69,9 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2265
 public import Certificates.Certificate2266
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
@@ -134,19 +104,15 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowA
 public import CFSG.Monster.GMS.Fi23Gen
 public import CFSG.Monster.GMS.Fi23GenIso
 public import CFSG.Monster.GMS.Fi23GenSix
-public import CFSG.Monster.GMS.LeechCoh
 public import CFSG.Monster.GMS.LeechCohGroup
 public import CFSG.Monster.GMS.S365Center
-public import CFSG.Monster.GMS.S37
 public import CFSG.Monster.GMS.S4Assembly
-public import CFSG.Monster.GMS.S4CohB
 public import CFSG.Monster.GMS.S5Inputs
 public import CFSG.RankThree.PartOne.CTP.StrongPSylow
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.Co1.Module.Co2Stab
 public import CFSG.Sporadic.Fi23.StarKernel
 public import CFSG.Sporadic.ONOddCore.LiftHomCheckInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import Certificates.Certificate100
@@ -160,20 +126,9 @@ public import Certificates.Certificate107
 public import Certificates.Certificate108
 public import Certificates.Certificate109
 public import Certificates.Certificate16005
-public import Certificates.Certificate2022
-public import Certificates.Certificate2022Base
-public import Certificates.Certificate2053
-public import Certificates.Certificate2056
 public import Certificates.Certificate2057
 public import Certificates.Certificate2058
-public import Certificates.Certificate2121
-public import Certificates.Certificate2122
-public import Certificates.Certificate2123
-public import Certificates.Certificate2136
-public import Certificates.Certificate2139
-public import Certificates.Certificate2140
 public import Certificates.Certificate2145
-public import Certificates.Certificate2214
 public import Certificates.Certificate2215
 public import Certificates.Certificate2217
 public import Certificates.Certificate3044
@@ -184,8 +139,6 @@ public import Certificates.Certificate3133
 public import Certificates.Certificate3134
 public import Certificates.Certificate3136
 public import Certificates.Certificate3137
-public import Certificates.Certificate3171
-public import Certificates.Certificate3171Base
 public import Certificates.Certificate3176
 public import Certificates.Certificate3179
 public import Certificates.Certificate7000
@@ -200,7 +153,6 @@ public import Certificates.Certificate7008
 public import Certificates.Certificate7009
 public import Certificates.Certificate7010
 public import Certificates.Certificate7011
-public import Certificates.Certificate8026Base
 public import Certificates.Certificate8046
 public import Certificates.Certificate8049
 public import Certificates.Certificate8052
@@ -208,6 +160,25 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+public import CFSG.Sporadic.ONOddCore.LiftCountInputs
+public import CFSG.Sporadic.ONOddCore.LiftGraphInputs
+public import CFSG.Sporadic.ONOddCore.LocalAutDataCheckInputs
+public import CFSG.Sporadic.Co2Schreier.KerCheckInputs
+public import CFSG.Sporadic.Co2Schreier.QCheckInputs
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+public import CFSG.Sporadic.Schreier.ONCheckR3EInputs
+public import CFSG.Sporadic.Schreier.PairMcLTotal2Inputs
+public meta import Certificates.Certificate2145
+public import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+public import CFSG.Monster.GMS.S46A12
+public import CFSG.Monster.GMS.S4FamilyTwoB
+public import Certificates.Data.CFSGNative.PSL3Four.Certificate
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -225,27 +196,6 @@ theorem card_le_pow_of_pRank_le {G : Type*} [Group G] [Finite G] {p a : ℕ} (hp
     CFSG.SectionRank.le_pRank hp.one_lt le_top hB hk
   rw [hk]
   exact Nat.pow_le_pow_right hp.pos (hkB.trans hG)
-
-theorem pRank_le_one_of_sylow_isCyclic {E : Type} [Group E] [Finite E] {p : ℕ} (hp : p.Prime)
-    (hcyc : ∀ R : Sylow p E, IsCyclic (R : Subgroup E)) :
-    CFSG.Open.pRank p (⊤ : Subgroup E) ≤ 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  refine CFSG.SectionRank.pRank_le hp.one_lt fun B _ hB => ?_
-  have hpg : IsPGroup p B := fun x => ⟨1, Subtype.ext (by simpa using hB.2 x x.2)⟩
-  obtain ⟨R, hBR⟩ := hpg.exists_le_sylow
-  have := hcyc R
-  have hexp : Monoid.exponent (B.subgroupOf (R : Subgroup E)) ∣ p := by
-    refine Monoid.exponent_dvd_of_forall_pow_eq_one fun g => ?_
-    refine Subtype.ext (Subtype.ext ?_)
-    have hg : ((g : (R : Subgroup E)) : E) ∈ B := Subgroup.mem_subgroupOf.1 g.2
-    simpa using hB.2 _ hg
-  have hcard : Nat.card (B.subgroupOf (R : Subgroup E)) = Nat.card B :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBR).toEquiv
-  have hdvd : Nat.card B ∣ p := by
-    rw [← hcard, ← IsCyclic.exponent_eq_card]
-    exact hexp
-  rw [pow_one]
-  exact Nat.le_of_dvd hp.pos hdvd
 
 theorem card_le_pow_of_mulAut {K : Type} [Group K] [Finite K] {p a : ℕ} (hp : p.Prime)
     (hZ : Subgroup.center K = ⊥) (hK : CFSG.Open.pRank p (⊤ : Subgroup K) ≤ a)
@@ -265,27 +215,13 @@ theorem card_le_pow_of_mulAut_add {K : Type} [Group K] [Finite K] {p a b : ℕ} 
   have h1 := GL83.I713.pRank_mulAut_le hp hZ
   omega
 
-theorem not_prime_of_two_dvd {N : ℕ} (h2 : 2 ∣ N) (hN : 2 < N) : ¬ N.Prime := fun hp => by
-  rcases hp.eq_one_or_self_of_dvd 2 h2 with h | h <;> omega
-
-theorem center_eq_bot_of_simple_of_not_prime {K : Type} [Group K] [Finite K] [IsSimpleGroup K]
-    (hK : ¬ (Nat.card K).Prime) : Subgroup.center K = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center K) with h | h
-  · exact h
-  · exfalso
-    have hcomm : ∀ a b : K, a * b = b * a := fun a b => by
-      have hb : b ∈ Subgroup.center K := h ▸ Subgroup.mem_top b
-      exact Subgroup.mem_center_iff.mp hb a
-    have : IsMulCommutative K := ⟨⟨fun a b => hcomm a b⟩⟩
-    exact hK ((Group.is_simple_iff_prime_card (α := K)).mp inferInstance)
-
 theorem autRankTwoAt_of_hasNoncommPair {K H : Type} [Group K] [Finite K] [Group H]
     [IsSimpleGroup H] {p : ℕ} (hp : p.Prime) (e : K ≃* H) (hK : ¬ (Nat.card K).Prime)
     (h4 : ¬ p ^ 4 ∣ Nat.card K) (hN : CFSG.RankThree.PartOne.StrongP.HasNoncommPair p H)
     (h0 : CFSG.Open.pRank p (⊤ : Subgroup (Outer K)) = 0) {B : Subgroup (MulAut K)}
     (hB : IsElemAbelian p B) : Nat.card B ≤ p ^ 2 := by
   have : IsSimpleGroup K := e.isSimpleGroup
-  have hZ : Subgroup.center K = ⊥ := center_eq_bot_of_simple_of_not_prime hK
+  have hZ : Subgroup.center K = ⊥ := center_eq_bot_of_card_not_prime hK
   have hN' : CFSG.RankThree.PartOne.StrongP.HasNoncommPair p K :=
     hN.map e.symm.toMonoidHom e.symm.injective
   have hK2 : CFSG.Open.pRank p (⊤ : Subgroup K) ≤ 2 :=
@@ -305,8 +241,8 @@ theorem autRankTwoAt_alt (h : 5 ≤ 2 * 5) : AutRankTwoAt 5 (.alternating (2 * 5
     alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup K := e'.isSimpleGroup
   have hZ : Subgroup.center K = ⊥ :=
-    center_eq_bot_of_simple_of_not_prime
-      (not_prime_of_two_dvd (by rw [hcard]; norm_num) (by rw [hcard]; norm_num))
+    center_eq_bot_of_card_not_prime
+      (not_prime_of_dvd_two (by rw [hcard]; norm_num) (by rw [hcard]; norm_num))
   have hnot : ¬ 5 ^ 3 ∣ Nat.card K := by rw [hcard]; norm_num
   have hK2 : CFSG.Open.pRank 5 (⊤ : Subgroup K) ≤ 2 :=
     CFSG.SectionRank.pRank_le (by norm_num) fun E _ hE =>
@@ -330,7 +266,7 @@ theorem autRankTwoAt_mcl :
   have hcard : Nat.card K = 898128000 :=
     (Nat.card_congr eK.toEquiv).trans CFSG.Sporadic.McL.card_McL
   have hK' : ¬ (Nat.card K).Prime :=
-    not_prime_of_two_dvd (by rw [hcard]; norm_num) (by rw [hcard]; norm_num)
+    not_prime_of_dvd_two (by rw [hcard]; norm_num) (by rw [hcard]; norm_num)
   have h4 : ¬ 5 ^ 4 ∣ Nat.card K := by rw [hcard]; norm_num
   have hN : CFSG.RankThree.PartOne.StrongP.HasNoncommPair 5
       (Blueprint.NativeSporadic.Carrier .McL) :=
@@ -352,7 +288,7 @@ theorem autRankTwoAt_jFour :
   have hcard : Nat.card K = 86775571046077562880 :=
     (Nat.card_congr eK.toEquiv).trans CFSG.Sporadic.J4.card_J4
   have hK' : ¬ (Nat.card K).Prime :=
-    not_prime_of_two_dvd (by rw [hcard]; norm_num) (by rw [hcard]; norm_num)
+    not_prime_of_dvd_two (by rw [hcard]; norm_num) (by rw [hcard]; norm_num)
   have h4 : ¬ 11 ^ 4 ∣ Nat.card K := by rw [hcard]; norm_num
   have hN : CFSG.RankThree.PartOne.StrongP.HasNoncommPair 11
       (Blueprint.NativeSporadic.Carrier .J4) :=
@@ -371,7 +307,7 @@ theorem autRankTwoAt_tits
   subst hd'
   intro K _ _ hK B hB
   obtain ⟨eK⟩ := hK
-  have hR := CFSG.HardMathSupport.Timmesfeld.DefChar.lot_reeTitsModel_tits_of_index hv eK
+  have hR := HardMathSupport.Cooperstein.Coordinator.reeTitsModel_tits_of_lie hv eK
   obtain ⟨eT⟩ := CFSG.Sporadic.Schreier.Tits.titsModelEquiv K 2 1 hR
   have : IsSimpleGroup K := by
     have := CFSG.Sporadic.Schreier.Tits.titsD_simple
@@ -379,8 +315,8 @@ theorem autRankTwoAt_tits
   have hcard : Nat.card K = 17971200 :=
     (Nat.card_congr eT.toEquiv).trans CFSG.Sporadic.Schreier.Tits.card_titsD
   have hK' : ¬ (Nat.card K).Prime :=
-    not_prime_of_two_dvd (by rw [hcard]; norm_num) (by rw [hcard]; norm_num)
-  have hZ : Subgroup.center K = ⊥ := center_eq_bot_of_simple_of_not_prime hK'
+    not_prime_of_dvd_two (by rw [hcard]; norm_num) (by rw [hcard]; norm_num)
+  have hZ : Subgroup.center K = ⊥ := center_eq_bot_of_card_not_prime hK'
   have hnot : ¬ 5 ^ 3 ∣ Nat.card K := by rw [hcard]; norm_num
   have hK2 : CFSG.Open.pRank 5 (⊤ : Subgroup K) ≤ 2 :=
     CFSG.SectionRank.pRank_le (by norm_num) fun E _ hE =>
@@ -401,7 +337,7 @@ theorem autRankTwoAt_suzuki
   intro K _ _ hK B hB
   obtain ⟨eK⟩ := hK
   have hSM : CFSG.Blueprint.SuzukiModel K 2 5 :=
-    CFSG.CGT.Timmesfeld75.suzukiModel_of_mulEquiv eK.symm
+    SectionRank.QTK.suzuki_mulEquiv eK.symm
       (CFSG.RankThree.PartTwo.Sec4.Census.suzukiModel_of_index 2 hv)
   have hOut := GL83.I713.outClauseFor_suzuki hSM
   obtain ⟨-, a, ha, F, hFld, hFfin, hf, hF, ⟨eF⟩⟩ := hSM
@@ -410,7 +346,7 @@ theorem autRankTwoAt_suzuki
   obtain ⟨hsimple, hnonab, -⟩ :=
     isSimpleGroup_and_not_isSolvable_of_equiv_suzukiGroup (by norm_num) hF eF
   have : IsSimpleGroup K := hsimple
-  have hZ : Subgroup.center K = ⊥ := GL83.I713.center_eq_bot_of_simple hnonab
+  have hZ : Subgroup.center K = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab
   have eKS : K ≃* CFSG.BenderSuzuki.MatrixGroups.SuzukiMatrixGroup 2 :=
     eK.trans (CFSG.BenderSuzuki.Catalog.groupEquivSuzukiMatrixGroup hv)
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩

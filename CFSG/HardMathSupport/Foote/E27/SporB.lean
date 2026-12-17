@@ -12,16 +12,6 @@ open CFSG.Blueprint CFSG.Monster.B.Pinned Subgroup
 section Certificates
 
 
-theorem factorization_card_nativeB :
-    (Nat.card NativeSporadic.B).factorization 3 = 13 := by
-  have h2 : CFSG.Open.monsterBabyOrder =
-      3 ^ 13 * (2 ^ 41 * 5 ^ 6 * 7 ^ 2 * 11 * 13 * 17 * 19 * 23 * 31 * 47) := by
-    unfold CFSG.Open.monsterBabyOrder
-    ring
-  rw [CFSG.Monster.Existence.card_nativeB, h2, Nat.factorization_mul (by positivity)
-    (by positivity), Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three,
-    Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
 theorem three_pow_thirteen_dvd_card_LThree :
     3 ^ 13 ∣ Nat.card LThree := by
   have := finite_B

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabHub
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeCore
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeCover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -18,7 +19,7 @@ theorem _root_.CFSG.AGLEmbedding.ParabHub.BorelQuotient.pow_eq_one_of_mem_iSup
     (h : BorelQuotient D n H π M) {t : K}
     (ht : t ∈ ⨆ i, H i) : t ^ M = 1 := by
   rw [Subgroup.iSup_eq_closure] at ht
-  refine pow_eq_one_of_mem_closure (S := ⋃ i, (H i : Set K)) ?_ ?_ ht
+  refine pow_eq_one_of_mem_closure_of_pairwise_commute (S := ⋃ i, (H i : Set K)) ?_ ?_ ht
   · intro a ha b hb _
     obtain ⟨i, hi⟩ := Set.mem_iUnion.1 ha
     obtain ⟨j, hj⟩ := Set.mem_iUnion.1 hb

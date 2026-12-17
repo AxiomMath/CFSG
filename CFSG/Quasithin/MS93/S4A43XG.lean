@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.MS93.S4A43XF
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -64,13 +67,13 @@ theorem commutator_vcirc_zm_eq {α α' ρ μ γ γ' : Vtx 𝔛} (hs : Star 𝔛 
   have h2 : ⁅Vcirc h.le L μ, ZM 𝔛 γ⁆ ≤ Uloc h.le L γ := by
     rw [Subgroup.commutator_comm, commutator_zm_eq_uloc h c.full hγ hVs]
     exact Subgroup.le_normalizer_iff_commutator_le_left.mp
-      (hVs.trans (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) γ))
-  obtain ⟨z, hzZ, hzQ⟩ := IsConcreteLE.not_le_iff_exists.mp (c.not_zm_le_qv hs)
+      (hVs.trans (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) γ))
+  obtain ⟨z, hzZ, hzQ⟩ := not_le_iff_exists_mem_notMem.mp (c.not_zm_le_qv hs)
   have h3 : ⁅Vcirc h.le L μ, ZM 𝔛 γ⁆ ≤ Usup 𝔛 α (geo 𝔛 α α' 1) := fun u hu =>
     c.mem_usup_of_commute hα hαβ (zm_le_qv_geo_one_of_star h hs hzZ) hzQ
       (c.usup_le_uloc hα hαρ (h1 hu))
       (Subgroup.mem_centralizer_iff.mp (hZc (uloc_le_zm h c.full hγ (h2 hu))) z hzZ)
-  obtain ⟨x, hxV, hxQ⟩ := IsConcreteLE.not_le_iff_exists.mp hVγ
+  obtain ⟨x, hxV, hxQ⟩ := not_le_iff_exists_mem_notMem.mp hVγ
   have h4 : Fintype.card F ≤ Nat.card ↥⁅Vcirc h.le L μ, ZM 𝔛 γ⁆ := by
     refine (c.le_card_commutator_uloc hγ hγγ' (hVγ' hxV) hxQ).trans ?_
     have hfin : Finite ↥⁅Vcirc h.le L μ, ZM 𝔛 γ⁆ := by
@@ -240,7 +243,7 @@ theorem commutator_wnab_ltil_le {α α' ρ : Vtx 𝔛} (hs : Star 𝔛 α α') (
     rw [← hgen]
     refine sup_le ((le_inf hWn (inf_le_left.trans hVn)).trans
       (Subgroup.inf_normalizer_le_normalizer_sup _ _)) ?_
-    exact le_normalizer_sup_of_comm_le (hZs.trans hVn) (hWZ.trans le_sup_right)
+    exact le_normalizer_sup_of_commutator_le (hZs.trans hVn) (hWZ.trans le_sup_right)
   have hker := commutator_ltil_le_of_comm_le h c.full hα hαβ hNn
     (zm_le_qv_geo_one_of_star h hs) (c.not_zm_le_qv hs) hVn hNZ
   exact commutator_ltil_le_vcirc h hα (sup_le hWs hVs) hker
@@ -264,7 +267,7 @@ theorem concl437i_of_le {α α' ρ : Vtx 𝔛} (hs : Star 𝔛 α α') (hαρ : 
     Subgroup.le_normalizer_iff_commutator_le_left.mp ((ltil_le_stab h α).trans hVn)
   rw [stab_eq_ltil_sup_qv h c.full hα]
   refine sup_le ?_ ?_
-  · refine le_normalizer_sup_of_comm_le ((ltil_le_stab h α).trans hVn) ?_
+  · refine le_normalizer_sup_of_commutator_le ((ltil_le_stab h α).trans hVn) ?_
     exact hVL.trans (hVcV.trans le_sup_right)
   · refine (le_inf ?_ ((qv_le_stab _ α).trans hVn)).trans
       (Subgroup.inf_normalizer_le_normalizer_sup _ _)
@@ -405,18 +408,18 @@ theorem concl437_i {α α' : Vtx 𝔛} (hs : Star 𝔛 α α') {μ : Vtx 𝔛}
   obtain ⟨hN, hC⟩ := c.concl437i_of_le hs hαρ hgen hW2 hρgμ hαgμ
   have hVgμ : Vv 𝔛 (g • μ) = (Vv 𝔛 μ).map (MulAut.conj g).toMonoidHom := vi_smul _ g μ 2
   have hVα : (Vv 𝔛 α).map (MulAut.conj g).toMonoidHom = Vv 𝔛 α :=
-    map_conj_eq_of_mem_normalizer (stab_le_normalizer_vv h α hg)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (stab_le_normalizer_vv h α hg)
   have hLα : (Ltil h.le L α).map (MulAut.conj g).toMonoidHom = Ltil h.le L α :=
-    map_conj_eq_of_mem_normalizer (stab_le_normalizer_ltil h α hg)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (stab_le_normalizer_ltil h α hg)
   have hVcα : (Vcirc h.le L α).map (MulAut.conj g).toMonoidHom = Vcirc h.le L α :=
-    map_conj_eq_of_mem_normalizer
-      (le_normalizer_commutator (stab_le_normalizer_vv h α) (stab_le_normalizer_ltil h α) hg)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
+      (CFSG.le_normalizer_commutator_of (stab_le_normalizer_vv h α) (stab_le_normalizer_ltil h α) hg)
   constructor
   · intro s hs'
     have hgs : g * s * g⁻¹ ∈ stab 𝔛 α :=
       Subgroup.mul_mem _ (Subgroup.mul_mem _ hg hs') (Subgroup.inv_mem _ hg)
     have h1 := hN hgs
-    rw [hVgμ, ← hVα, ← Subgroup.map_sup, normalizer_map_conj, mem_map_conj] at h1
+    rw [hVgμ, ← hVα, ← Subgroup.map_sup, burnsideJ4NP_normalizer_map_conj, mem_map_conj_iff'] at h1
     simpa [mul_assoc] using h1
   · have h2 := hC
     rw [hVgμ, ← hLα, ← Subgroup.map_commutator, ← hVcα] at h2

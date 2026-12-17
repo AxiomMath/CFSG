@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.StandardType.FS81.TwD7M0Model
 public import CFSG.LocalAnalysis.StandardType.FS81.D6MarkOfModel
 public import CFSG.LocalAnalysis.StandardType.FS81.TwD7BetaNormElements
 public import CFSG.LocalAnalysis.StandardType.FS81.SplitEAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -50,8 +52,8 @@ theorem mem_E_of_three_element_centralizer_E_twD7 {G : Type} [Group G] [Finite G
     exact Subgroup.mem_centralizer_singleton_iff.mp (hKC hk)
   have hcommK : ∀ a ∈ Subgroup.zpowers b₀, ∀ b ∈ K, a * b = b * a := fun a ha b hb =>
     (Subgroup.mem_centralizer_iff.mp (hzK ha) b hb).symm
-  obtain ⟨r, hr, s, hs, rfl⟩ := fs81Sp_mem_sup_of_commute hcommR (hCeq ▸ hxC)
-  obtain ⟨z, hz, k, hk, rfl⟩ := fs81Sp_mem_sup_of_commute hcommK hs
+  obtain ⟨r, hr, s, hs, rfl⟩ := exists_mul_of_mem_sup_of_comm hcommR (hCeq ▸ hxC)
+  obtain ⟨z, hz, k, hk, rfl⟩ := exists_mul_of_mem_sup_of_comm hcommK hs
   have hsE : z * k ∈ Subgroup.centralizer (E : Set G) := by
     have : z * k = r⁻¹ * (r * (z * k)) := by group
     rw [this]
@@ -146,7 +148,7 @@ private theorem conj_eq_of_mem_zpowers_of_pow_eq_one {X : Type} [Group X] {n z :
 open TwD7Q in
 theorem card_zb_twD7 {G : Type} [Group G] (B : Basis3 G 8) :
     Nat.card ↥(zb (B.b 0 * B.b 1)) = 3 := by
-  rw [zb, card_subgroupOf_eq (zpowers_le_cen _), Nat.card_zpowers]
+  rw [zb, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf (zpowers_le_cen _), Nat.card_zpowers]
   exact orderOf_b_mul_b B (by decide)
 
 open TwD7Q in
@@ -263,7 +265,7 @@ theorem card_le_nine_of_isPGroup_centralizer_m0_inf_centralizer_beta_twD7
       mem_centralizer_singleton_iff.mp (hKC hx)
     have hcomm1 : ∀ a ∈ zpowers (B.b 0), ∀ b ∈ E ⊓ K, a * b = b * a := fun a ha b hb =>
       (mem_centralizer_iff.mp (zpowers_le.mpr hb₀K ha) b hb.2).symm
-    obtain ⟨z, hz, y, hy, rfl⟩ := fs81Sp_mem_sup_of_commute hcomm1 (by rw [hsup]; exact hgE')
+    obtain ⟨z, hz, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm1 (by rw [hsup]; exact hgE')
     have hzc : z ∈ centralizer ({B.b 1} : Set G) := by
       refine zpowers_le.mpr ?_ hz
       rw [mem_centralizer_singleton_iff]
@@ -278,7 +280,7 @@ theorem card_le_nine_of_isPGroup_centralizer_m0_inf_centralizer_beta_twD7
     rw [hCdec'] at hyCK
     have hcomm2 : ∀ a ∈ zpowers (B.b 1), ∀ b ∈ twD7M0 K B, a * b = b * a := fun a ha b hb =>
       (mem_centralizer_iff.mp (zpowers_le.mpr hb₁M ha) b hb).symm
-    obtain ⟨w, hw, m, hm, rfl⟩ := fs81Sp_mem_sup_of_commute hcomm2 hyCK
+    obtain ⟨w, hw, m, hm, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm2 hyCK
     have hmC : m ∈ centralizer (twD7M0 K B : Set G) := by
       have hmeq : m = w⁻¹ * (z⁻¹ * (z * (w * m))) := by group
       rw [hmeq]
@@ -326,12 +328,12 @@ theorem card_le_nine_of_isPGroup_centralizer_m0_inf_centralizer_beta_twD7
     exact mem_subgroupOf.mp this
   have hPcard : Nat.card ↥(P : Subgroup ↥C₁) ≤ 9 := by
     calc Nat.card ↥(P : Subgroup ↥C₁) ≤ Nat.card ↥(F.subgroupOf C₁) := card_le_of_le hPF
-      _ = Nat.card F := card_subgroupOf_eq hFC
+      _ = Nat.card F := LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hFC
       _ = 9 := hFcard
   have hS'3 : IsPGroup 3 (S.subgroupOf C₁) :=
     h3.comap_of_injective C₁.subtype C₁.subtype_injective
   obtain ⟨P', hSP'⟩ := hS'3.exists_le_sylow
-  calc Nat.card S = Nat.card ↥(S.subgroupOf C₁) := (card_subgroupOf_eq hS).symm
+  calc Nat.card S = Nat.card ↥(S.subgroupOf C₁) := (LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hS).symm
     _ ≤ Nat.card ↥(P' : Subgroup ↥C₁) := card_le_of_le hSP'
     _ = Nat.card ↥(P : Subgroup ↥C₁) := by
       rw [Sylow.card_eq_multiplicity, Sylow.card_eq_multiplicity]

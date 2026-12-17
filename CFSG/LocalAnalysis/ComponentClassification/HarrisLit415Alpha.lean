@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415Z2
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -40,9 +43,9 @@ theorem exists_alpha [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a) {�
   set α := g₀⁻¹ * t * g₀ with hα
   have hαSyl : IsSylowOf 2 (𝒱 ⊓ centralizer {α}) (centralizer {α}) := isSylowOf_iff.mpr hext
   have hSα : IsSylowOf 2 (S.map (MulAut.conj g₀⁻¹).toMonoidHom) (centralizer {α}) := by
-    have h1 := HarrisLit.isSylowOf_map (MulAut.conj g₀⁻¹).toMonoidHom hs.sylow
-    rwa [L415.map_conj_centralizer, show g₀⁻¹ * t * g₀⁻¹⁻¹ = α by rw [hα, inv_inv]] at h1
-  obtain ⟨k, hk, hkS⟩ := L415.exists_map_conj hSα hαSyl
+    have h1 := LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map (MulAut.conj g₀⁻¹).toMonoidHom hs.sylow
+    rwa [conjugation_centralizer_singleton_eq, show g₀⁻¹ * t * g₀⁻¹⁻¹ = α by rw [hα, inv_inv]] at h1
+  obtain ⟨k, hk, hkS⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hSα hαSyl
   set g := k * g₀⁻¹ with hg
   have hkα : k * α = α * k := mem_centralizer_singleton_iff.mp hk
   have hgt : g * t * g⁻¹ = α := by
@@ -172,13 +175,13 @@ theorem exists_alpha [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a) {�
     group
   obtain ⟨hB₁c, hB₁2⟩ := L415.elem_zpowers hz₁2'
   have hz₂B₁ : t * z₁ * t⁻¹ ∉ zpowers z₁ := fun h1 => by
-    rcases L415.mem_zpowers_two hz₁2' h1 with h2 | h2
+    rcases mem_zpowers_involution hz₁2' h1 with h2 | h2
     · apply hz₁1
       calc z₁ = t⁻¹ * (t * z₁ * t⁻¹) * t := by group
         _ = 1 := by rw [h2]; group
     · exact hc.z₁_ne h2.symm
   obtain ⟨hB₂c, hB₂2, hB₂⟩ := L415.elem_sup hB₁c hB₁2 hz₂2 hz₂B₁ (fun a ha => by
-    rcases L415.mem_zpowers_two hz₁2' ha with rfl | rfl
+    rcases mem_zpowers_involution hz₁2' ha with rfl | rfl
     · simp
     · exact hc.z₁_comm_z₂)
   have hαB₂ : α ∉ zpowers z₁ ⊔ zpowers (t * z₁ * t⁻¹) := by

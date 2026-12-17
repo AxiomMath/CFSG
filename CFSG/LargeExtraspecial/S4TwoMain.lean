@@ -92,7 +92,7 @@ theorem lemma_4_2_core (hBen : BenderConjCountInput) (hWT : WeaklyClosedTITransi
         exact Nat.pow_right_injective le_rfl h'
       refine ⟨hw, Or.inl ?_⟩
       subst hs3
-      exact statedClassicalModel_PSL_of_mulEquiv ψ hmod
+      exact QuasithinUnique.Unc25Small.statedClassicalModel_psl_of_mulEquiv ψ hmod
     · obtain ⟨-, K', hF, hfin, hK', ⟨e⟩⟩ := hmod
       exact (hpslmeet m K' s hm3 hK' e).elim
   ·
@@ -127,7 +127,7 @@ theorem lemma_4_2_core (hBen : BenderConjCountInput) (hWT : WeaklyClosedTITransi
     rcases Nat.lt_or_ge k 9 with hk9' | hk9'
     · exfalso
       obtain rfl : k = 8 := by omega
-      obtain ⟨e⟩ := nonempty_mulEquiv_psl_of_alternating_eight eA
+      obtain ⟨e⟩ := GH74.Exceptional.nonempty_mulEquiv_statedProj_of_alternating_eight eA
       exact hpslmeet 4 (ZMod 2) 1 (by norm_num) (by simp) e
     · obtain rfl : k = 9 := by omega
       exact ⟨hw, Or.inr ⟨ψ.trans eA⟩⟩

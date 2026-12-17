@@ -16,10 +16,6 @@ open CFSG.RankThree.OrthogonalInvolutions (mem_commSpace sub_mem_commSpace
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-private theorem quadSign_restrict_congr' {A B : Submodule (ZMod 3) V} (h : A = B) :
-    quadSign (Q.restrict A) = quadSign (Q.restrict B) := by
-  rw [h]
-
 omit [FiniteDimensional (ZMod 3) V] in
 theorem mem_fixSp_of_polar_eq_zero (hQ : Q.Nondegenerate) {g : OGroup Q} (hg : g * g = 1) {w : V}
     (hw : ∀ v ∈ commSp g, QuadraticMap.polar Q v w = 0) : w ∈ fixSp g := by
@@ -158,7 +154,7 @@ theorem invType_mul_of_orth (hQ : Q.Nondegenerate) {g h : OGroup Q} (hg : g * g 
   have hsign : quadSign (Q.restrict (commSp (g * h))) = quadSign (Q.restrict (commSp g)) *
       quadSign (Q.restrict (commSp h)) *
         (-1) ^ (Module.finrank (ZMod 3) ↥(commSp g) * Module.finrank (ZMod 3) ↥(commSp h)) := by
-    rw [quadSign_restrict_congr' hcomm, ← quadSign_congr (hA.prod hB) hequiv]
+    rw [aux_quadSign_restrict_congr hcomm, ← quadSign_congr (hA.prod hB) hequiv]
     exact quadSign_prod hA hB
   refine Prod.ext ?_ hsign
   show Module.finrank (ZMod 3) ↥(commSp (g * h)) = _

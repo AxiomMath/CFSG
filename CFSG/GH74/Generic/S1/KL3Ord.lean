@@ -38,7 +38,7 @@ theorem kl3_false_sporadic
     (h : 5616 ∣ Nat.card S) : False := by
   rcases hS with hS | hS | hS | hS | hS | hS | hS | hS | hS
   · exact kl3_false_of_card (N := 7920)
-      (card_eq_of_isSporadic (s := .M11) CFSG.Sporadic.Mathieu.card_M11 hS) (by decide) h
+      (EvenSporadicStandard.Induction.Fi.card_of_isSporadic (s := .M11) CFSG.Sporadic.Mathieu.card_M11 hS) (by decide) h
   · exact kl3_false_of_card (N := 95040) ((card_of_isSporadic_M12 hS).trans (by norm_num))
       (by decide) h
   · exact kl3_false_of_card (N := 443520) ((card_of_isSporadic_M22 hS).trans (by norm_num))
@@ -66,7 +66,7 @@ theorem kl3_false_small {S : Type} [Group S]
       (by decide)) (by decide) h
   · exact kl3_false_of_card (N := 20160) ((card_of_lieModel_PSL (n := 3) (by norm_num) hS).trans
       (by decide)) (by decide) h
-  · have hc := kl5_card_mul_gcd_psu_three (statedClassicalModel_of_lieModel (by norm_num) hS)
+  · have hc := kl5_card_mul_gcd_psu_three (LieModel.statedClassicalModel_of_ne_zero (by norm_num) hS)
     norm_num at hc
     exact kl3_false_of_card (N := 62400) hc (by decide) h
   · exact kl3_false_of_card (N := 29120) ((card_of_lieModel_twistedB2 hS).trans

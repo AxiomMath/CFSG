@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KFCL.Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -11,21 +12,12 @@ variable {Γ : Type} [Group Γ]
 @[expose] def blockOrbit (W : Subgroup Γ) (Std : Set (Subgroup Γ)) : Set (Subgroup Γ) :=
   {B | ∃ w ∈ W, ∃ S ∈ Std, B = S.map (MulAut.conj w).toMonoidHom}
 
-theorem conj_mul_toMonoidHom (w w' : Γ) :
-    (MulAut.conj (w * w')).toMonoidHom = (MulAut.conj w).toMonoidHom.comp (MulAut.conj w').toMonoidHom := by
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
 theorem conj_mem_blockOrbit {W : Subgroup Γ} {Std : Set (Subgroup Γ)} {B : Subgroup Γ}
     (hB : B ∈ blockOrbit W Std) {w : Γ} (hw : w ∈ W) :
     B.map (MulAut.conj w).toMonoidHom ∈ blockOrbit W Std := by
   obtain ⟨w', hw', S, hS, rfl⟩ := hB
   refine ⟨w * w', W.mul_mem hw hw', S, hS, ?_⟩
-  rw [Subgroup.map_map, conj_mul_toMonoidHom]
-
-theorem mem_map_conj_iff' {H : Subgroup Γ} {w x : Γ} :
-    x ∈ H.map (MulAut.conj w).toMonoidHom ↔ w⁻¹ * x * w ∈ H := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
+  rw [Subgroup.map_map, fcc_conj_mul]
 
 theorem map_conj_inf_centralizer {T : Subgroup Γ} {w : Γ} (hw : w ∈ Subgroup.normalizer (T : Set Γ))
     (B : Subgroup Γ) :
@@ -33,7 +25,7 @@ theorem map_conj_inf_centralizer {T : Subgroup Γ} {w : Γ} (hw : w ∈ Subgroup
       T ⊓ Subgroup.centralizer ((B.map (MulAut.conj w).toMonoidHom : Subgroup Γ) : Set Γ) := by
   rw [Subgroup.mem_normalizer_iff] at hw
   ext x
-  rw [mem_map_conj_iff', Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_centralizer_iff,
+  rw [mem_conj_map, Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_centralizer_iff,
     Subgroup.mem_centralizer_iff]
   have hT : w⁻¹ * x * w ∈ T ↔ x ∈ T := by
     have h2 := hw (w⁻¹ * x * w)
@@ -207,11 +199,11 @@ theorem hinj_of_std {T W : Subgroup Γ} (hW : W ≤ Subgroup.normalizer (T : Set
       simp [MulAut.conj_apply, mul_assoc]
     rw [this, Subgroup.map_id]
   have e2 : (S'.map (MulAut.conj w').toMonoidHom).map (MulAut.conj w⁻¹).toMonoidHom = B'' := by
-    rw [Subgroup.map_map, hB'', hu, conj_mul_toMonoidHom]
+    rw [Subgroup.map_map, hB'', hu, fcc_conj_mul]
   rw [e1, e2] at h1
   have hB''S := hred S hS B'' hB''orb h1
   have e3 : B''.map (MulAut.conj w).toMonoidHom = S'.map (MulAut.conj w').toMonoidHom := by
-    rw [hB'', Subgroup.map_map, ← conj_mul_toMonoidHom, hu, mul_inv_cancel_left]
+    rw [hB'', Subgroup.map_map, ← fcc_conj_mul, hu, mul_inv_cancel_left]
   rw [← e3, hB''S]
 
 end CFSG.RankThree.PartOne.KFCL

@@ -13,6 +13,8 @@ import CFSG.Quasithin.Vol2.Ch10SecKRRc
 public import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrdersLie
 public import CFSG.Timmesfeld.Orders.Bang
 import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -61,17 +63,6 @@ theorem s208k_dvd_card_of_perfectDvd {p : ℕ} (h : S208kPerfectDvd X p) (hp : p
   obtain ⟨V, hVP, hV, hpV⟩ := h T P hTP (s208k_ne_normalizer hQ T)
   exact s208k_dvd_card_bar2 hVP hV hp hp2 hpV
 
-theorem s208k_exists_prime_five_le {g : ℕ} (hg : 3 ≤ g) :
-    ∃ p : ℕ, p.Prime ∧ 5 ≤ p ∧ p ∣ 2 ^ g - 1 := by
-  by_cases h6 : g = 6
-  · subst h6
-    exact ⟨7, by norm_num, by norm_num, by norm_num⟩
-  obtain ⟨p, hp⟩ := CFSG.Timmesfeld.exists_isPrimitivePrimeDivisor (k := g) (by omega) h6
-  refine ⟨p, hp.prime, hp.prime.five_le_of_ne_two_of_ne_three (hp.ne_two (by omega))
-    fun h => ?_, hp.dvd⟩
-  have := hp.eq_two_of_dvd_three (by omega) (dvd_of_eq h)
-  omega
-
 theorem s208k_exists_bang_prime {m : ℕ} (hm : 3 ≤ m) :
     ∃ r : ℕ, r.Prime ∧ 5 ≤ r ∧ r ∣ (2 ^ m) ^ 2 - 1 ∧ ∀ a : ℕ, r ∣ 2 ^ (2 * a) - 1 → m ∣ a := by
   by_cases h3 : m = 3
@@ -117,7 +108,7 @@ theorem s208k_exists_dvd_of_factor {A : Type} [Group A] {m n r : ℕ} (hm : 3 �
   rcases hr.dvd_mul.mp hrA with h | h
   · rcases hr.dvd_mul.mp h with h | h
     · have h4 : r ∣ 2 ^ (2 * (2 * (2 * a + 1))) - 1 := by
-        rw [CFSG.Timmesfeld.IsPrimitivePrimeDivisor.two_pow_two_mul_sub_one]
+        rw [two_pow_double_sub_one]
         exact dvd_mul_of_dvd_right (hsq _ ▸ h) _
       have hmd := hrm _ h4
       by_cases h2m : 2 ∣ m
@@ -153,7 +144,7 @@ theorem s208k_exists_prime_of_core {m : ℕ} (hm : 3 ≤ m)
   obtain ⟨A, _, hA, hrA⟩ := s208k_exists_factor hQ hr
     (s208k_dvd_card_of_perfectDvd (hcore r hr hr5 hrq) hr (by omega) hP hQ)
   obtain ⟨g, hg, hgm, hgn⟩ := s208k_exists_dvd_of_factor hm hr (by omega) hrm hA hrA
-  obtain ⟨p, hp, hp5, hpg⟩ := s208k_exists_prime_five_le hg
+  obtain ⟨p, hp, hp5, hpg⟩ := uc22p22c_exists_prime_ge_five hg
   exact ⟨p, hp, hp5, hpg.trans (Nat.pow_sub_one_dvd_pow_sub_one 2 hgm),
     hpg.trans (Nat.pow_sub_one_dvd_pow_sub_one 2 hgn)⟩
 
@@ -171,13 +162,6 @@ theorem s208k_goal_of_core_three {m : ℕ} (hm : 3 ≤ m)
     {P : Subgroup X} (hP : IsParabolicTwo X P) {n : ℕ} (hQ : S208kQ P n) : S208kGoal P n := by
   obtain ⟨p, hp, hp5, hpm, hpn⟩ := s208k_exists_prime_of_core hm hcore hP hQ
   exact s208k_goal_of_three_le hQ hp (by omega) hpn (hrank p hp hp5 hpm)
-
-private theorem s208k_dvd_sq_sub_one {p q : ℕ} (h : p ∣ q - 1) : p ∣ q ^ 2 - 1 :=
-  h.trans (by simpa using Nat.sub_dvd_pow_sub_pow q 1 2)
-
-private theorem s208k_not_dvd_two_pow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (k : ℕ) :
-    ¬ p ∣ 2 ^ k :=
-  fun h => hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h))
 
 section Tori
 
@@ -201,7 +185,7 @@ theorem s208k_le_pRank_of_psp {k : ℕ} (hY : LieModel Y .PSp k 2 m) (hp : p.Pri
     charP_of_card_eq_prime_pow (f := m) (by rw [← Nat.card_eq_fintype_card]; exact hcard)
   rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.one_lt e]
   exact CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194.le_pRank_statedProj_sp hp
-    (hcard ▸ s208k_dvd_sq_sub_one hpm)
+    (hcard ▸ dvd_sq_sub_one_of_dvd hpm)
 
 theorem s208k_two_le_pRank_of_isU4 (hY : IsU4 Y m) (hp : p.Prime) (hp2 : p ≠ 2)
     (hpm : p ∣ (2 ^ m) ^ 2 - 1) : 2 ≤ CFSG.Open.pRank p (⊤ : Subgroup Y) :=
@@ -211,7 +195,7 @@ theorem s208k_two_le_pRank_of_isU4 (hY : IsU4 Y m) (hp : p.Prime) (hp2 : p ≠ 2
 theorem s208k_three_le_pRank_of_psl4 (hY : LieModel Y .PSL 4 2 m) (hp : p.Prime) (hp2 : p ≠ 2)
     (hpm : p ∣ 2 ^ m - 1) : 3 ≤ CFSG.Open.pRank p (⊤ : Subgroup Y) :=
   LieModel.le_pRank_psl_of_dvd hY hp hpm (by norm_num)
-    (Or.inr fun h => s208k_not_dvd_two_pow hp hp2 2 (by norm_num; exact h))
+    (Or.inr fun h => not_dvd_two_pow hp hp2 2 (by norm_num; exact h))
 
 theorem s208k_three_le_pRank_of_isOmega8m (hY : IsOmega8m Y m) (hp : p.Prime) (hp2 : p ≠ 2)
     (hpm : p ∣ 2 ^ m - 1) : 3 ≤ CFSG.Open.pRank p (⊤ : Subgroup Y) := by
@@ -241,7 +225,7 @@ theorem s208k_goal_of_classical_rankTwo {m : ℕ} (hX : IsL3 X m ∨ IsSL3 X m �
   · exact s208k_goal_of_core_two hm (s208k_core_of_parabCore
       (CFSG.AGLEmbedding.ParabPrime.parabCore_of_model_psu
         (LieModel.statedClassicalModel h (by decide)) hm.le))
-      (fun p hp hp5 hpm => s208k_two_le_pRank_of_isU4 h hp (by omega) (s208k_dvd_sq_sub_one hpm))
+      (fun p hp hp5 hpm => s208k_two_le_pRank_of_isU4 h hp (by omega) (dvd_sq_sub_one_of_dvd hpm))
       hP hQ
 
 theorem s208k_goal_of_rankThree {m : ℕ}
@@ -320,7 +304,7 @@ theorem s208k_goal_of_isOmega8m_two (hX : IsOmega8m X 2) {P : Subgroup X}
       rw [CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_two_two
         (LieModel.statedClassicalModel h (by decide))] at h5
       have h5' := (Nat.prime_five.dvd_mul.mp h5).resolve_left
-        (s208k_not_dvd_two_pow Nat.prime_five (by norm_num) n)
+        (not_dvd_two_pow Nat.prime_five (by norm_num) n)
       have hp5 : CFSG.Timmesfeld.IsPrimitivePrimeDivisor 5 4 :=
         ⟨by norm_num, by norm_num, fun j hj0 hj => by interval_cases j <;> norm_num⟩
       have h4 := (hp5.dvd_sub_one_iff (by norm_num) (2 * n)).mp
@@ -358,7 +342,7 @@ theorem s208k_goal_of_isG2 {m : ℕ} (hX : IsG2 X m) (hm : 2 < m) {P : Subgroup 
       charP_of_card_eq_prime_pow (f := m) (by rw [← Nat.card_eq_fintype_card]; exact hK)
     rw [← hK]
     exact CFSG.AGLEmbedding.ParabPrime.parabCore_g2 e
-      (hK ▸ CFSG.AGLEmbedding.ParabHub.four_le_two_pow_of_le hm.le)
+      (hK ▸ four_le_two_pow hm.le)
   · rw [← CFSG.SectionRank.pRank_eq_open_pRank_top]
     exact CFSG.Quasithin.Vol2.Ch10.SecB.KRR.two_le_pRank_G2_of_dvd hp hpm hU
 

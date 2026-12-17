@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Families
 public import Certificates.Certificate4099
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSixCount
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -16,8 +18,6 @@ theorem stabilizer_trivial :
     ∀ σ : Perm (Fin 6), (∀ i, act σ (total i) = total i) → σ = 1 :=
   Certificates.certificate4099.1
 
-theorem epsPerm_apply (σ : Perm (Fin 6)) (i : Fin 6) : epsPerm σ i = epsFun σ i := rfl
-
 theorem epsPerm_injective : Function.Injective epsPerm := by
   rw [injective_iff_map_eq_one]
   intro σ hσ
@@ -25,31 +25,18 @@ theorem epsPerm_injective : Function.Injective epsPerm := by
   intro i
   have : epsFun σ i = i := by
     have := DFunLike.congr_fun hσ i
-    simpa [epsPerm_apply] using this
+    simpa [CFSG.KD.LQT.Six4099.epsPerm_apply] using this
   rw [act_total_epsFun, this]
 
-theorem flat_eq (σ : Perm (Fin 6)) : flat σ = σ := Equiv.ext fun i => tabOf_getD σ i
-
-theorem epsFast_eq : ∀ a : Perm (Fin 6), epsFast a = epsPerm a :=
-  Certificates.certificate4099.2.1
-
-theorem sign_epsFast :
-    ∀ σ : Perm (Fin 6), Perm.sign (epsFast σ) = Perm.sign σ :=
-  Certificates.certificate4099.2.2.1
-
-theorem sign_epsPerm (σ : Perm (Fin 6)) : Perm.sign (epsPerm σ) = Perm.sign σ := by
-  rw [← epsFast_eq]
-  exact sign_epsFast σ
-
 theorem support_epsPerm_threeCycle :
-    (epsPerm (swap 0 1 * swap 1 2)).support.card = 6 :=
+    (epsPerm (swap 0 1 * swap 1 2)).supportFinset.card = 6 :=
   Certificates.certificate4099.2.2.2.1
 
 @[expose] def epsAutHom : alternatingGroup (Fin 6) →* alternatingGroup (Fin 6) :=
   (epsPerm.comp (alternatingGroup (Fin 6)).subtype).codRestrict (alternatingGroup (Fin 6))
     fun a => by
       show epsPerm (a : Perm (Fin 6)) ∈ alternatingGroup (Fin 6)
-      rw [Perm.mem_alternatingGroup, sign_epsPerm]
+      rw [Perm.mem_alternatingGroup, CFSG.KD.LQT.Six4099.sign_epsPerm]
       exact Perm.mem_alternatingGroup.mp a.2
 
 theorem epsAutHom_bijective : Function.Bijective epsAutHom := by
@@ -64,13 +51,6 @@ theorem epsAutHom_bijective : Function.Bijective epsAutHom := by
 theorem epsAut_apply (a : alternatingGroup (Fin 6)) :
     ((epsAut a : alternatingGroup (Fin 6)) : Perm (Fin 6)) = epsPerm (a : Perm (Fin 6)) := rfl
 
-theorem central6 :
-    ∀ τ : Perm (Fin 6), τ * (swap 0 1 * swap 1 2) = (swap 0 1 * swap 1 2) * τ →
-    τ * (swap 1 2 * swap 2 3) = (swap 1 2 * swap 2 3) * τ →
-    τ * (swap 2 3 * swap 3 4) = (swap 2 3 * swap 3 4) * τ →
-    τ * (swap 3 4 * swap 4 5) = (swap 3 4 * swap 4 5) * τ → τ = 1 :=
-  Certificates.certificate4099.2.2.2.2.1
-
 theorem conj_inj {σ τ : Perm (Fin 6)}
     (h : ∀ a : Perm (Fin 6), Perm.sign a = 1 → σ * a * σ⁻¹ = τ * a * τ⁻¹) : σ = τ := by
   have h' : ∀ a : Perm (Fin 6), Perm.sign a = 1 → (τ⁻¹ * σ) * a = a * (τ⁻¹ * σ) := by
@@ -79,14 +59,14 @@ theorem conj_inj {σ τ : Perm (Fin 6)}
     calc τ⁻¹ * σ * a = τ⁻¹ * (σ * a * σ⁻¹) * σ := by group
       _ = τ⁻¹ * (τ * a * τ⁻¹) * σ := by rw [this]
       _ = a * (τ⁻¹ * σ) := by group
-  have h1 := central6 (τ⁻¹ * σ) (h' _ (by decide)) (h' _ (by decide)) (h' _ (by decide))
+  have h1 := center_gens (τ⁻¹ * σ) (h' _ (by decide)) (h' _ (by decide)) (h' _ (by decide))
     (h' _ (by decide))
   exact (inv_mul_eq_one.mp h1).symm
 
 theorem phi_false (σ x : Perm (Fin 6)) : phi σ false x = σ * x * σ⁻¹ := rfl
 
 theorem phi_true (σ x : Perm (Fin 6)) : phi σ true x = σ * epsPerm x * σ⁻¹ := by
-  simp only [phi, twist, epsFast_eq]
+  simp only [phi, twist, CFSG.KD.LQT.Six4099.epsFast_eq]
 
 @[expose] noncomputable def autOf (σ : Perm (Fin 6)) :
     Bool → MulAut (alternatingGroup (Fin 6))
@@ -107,8 +87,8 @@ theorem autOf_injective : Function.Injective fun p : Perm (Fin 6) × Bool => aut
       exact congrArg (fun f : MulAut (alternatingGroup (Fin 6)) =>
         ((f a : alternatingGroup (Fin 6)) : Perm (Fin 6))) h
   have hsupp : ∀ (ρ : Perm (Fin 6)) (x : Perm (Fin 6)),
-      (ρ * x * ρ⁻¹).support.card = x.support.card :=
-    fun ρ x => by rw [Equiv.Perm.support_conj, Finset.card_map]
+      (ρ * x * ρ⁻¹).supportFinset.card = x.supportFinset.card :=
+    fun ρ x => by rw [Equiv.Perm.supportFinset_conj, Finset.card_map]
   have hnot : ∀ ρ : Perm (Fin 6), ¬ ∀ a : alternatingGroup (Fin 6),
       epsPerm (a : Perm (Fin 6)) = ρ * (a : Perm (Fin 6)) * ρ⁻¹ := by
     intro ρ hρ
@@ -116,7 +96,7 @@ theorem autOf_injective : Function.Injective fun p : Perm (Fin 6) × Bool => aut
       hρ ⟨swap 0 1 * swap 1 2, Perm.mem_alternatingGroup.mpr (by decide)⟩
     have h2 := hsupp ρ (swap 0 1 * swap 1 2)
     rw [← h1, support_epsPerm_threeCycle] at h2
-    have h3 : (swap (0 : Fin 6) 1 * swap 1 2).support.card = 3 := by decide
+    have h3 : (swap (0 : Fin 6) 1 * swap 1 2).supportFinset.card = 3 := by decide
     omega
   cases b <;> cases c
   ·
@@ -176,12 +156,12 @@ theorem classification :
 
 theorem involution_types_fast :
     ∀ σ : Perm (Fin 6), σ * σ = 1 → σ ≠ 1 →
-    Perm.sign σ = 1 ∨ σ.support.card = 2 ∨ (epsFast σ).support.card = 2 :=
+    Perm.sign σ = 1 ∨ σ.supportFinset.card = 2 ∨ (epsFast σ).supportFinset.card = 2 :=
   Certificates.certificate4099.2.2.2.2.2.2
 
 theorem involution_types (σ : Perm (Fin 6)) (h1 : σ * σ = 1) (h2 : σ ≠ 1) :
-    Perm.sign σ = 1 ∨ σ.support.card = 2 ∨ (epsPerm σ).support.card = 2 := by
-  rw [← epsFast_eq]
+    Perm.sign σ = 1 ∨ σ.supportFinset.card = 2 ∨ (epsPerm σ).supportFinset.card = 2 := by
+  rw [← CFSG.KD.LQT.Six4099.epsFast_eq]
   exact involution_types_fast σ h1 h2
 
 section Assembly
@@ -277,14 +257,14 @@ theorem invCases_of_altSix (e : K ≃* alternatingGroup (Fin 6)) {β : K ≃* K}
     rw [hσinv]
   ·
     refine Or.inr (Or.inr (Or.inl ⟨ψ.symm.trans e, σ, hcenter,
-      Equiv.Perm.card_support_eq_two.mp hs, fun x => ?_⟩))
+      Equiv.Perm.card_supportFinset_eq_two.mp hs, fun x => ?_⟩))
     show (((ψ.symm.trans e) (QuotientGroup.mk (β x)) : alternatingGroup (Fin 6)) : Perm (Fin 6)) =
       σ⁻¹ * (((ψ.symm.trans e) (QuotientGroup.mk x) : alternatingGroup (Fin 6)) : Perm (Fin 6)) * σ
     rw [MulEquiv.trans_apply, MulEquiv.trans_apply, hψ, hψ, hBe x, hσinv]
   ·
     have hτ : (epsPerm σ)⁻¹ = epsPerm σ := by rw [← map_inv, hσinv]
     refine Or.inr (Or.inr (Or.inl ⟨(ψ.symm.trans e).trans epsAut, epsPerm σ, hcenter,
-      Equiv.Perm.card_support_eq_two.mp hs, fun x => ?_⟩))
+      Equiv.Perm.card_supportFinset_eq_two.mp hs, fun x => ?_⟩))
     show ((epsAut ((ψ.symm.trans e) (QuotientGroup.mk (β x))) : alternatingGroup (Fin 6)) :
         Perm (Fin 6)) = (epsPerm σ)⁻¹ * ((epsAut ((ψ.symm.trans e) (QuotientGroup.mk x)) :
         alternatingGroup (Fin 6)) : Perm (Fin 6)) * epsPerm σ

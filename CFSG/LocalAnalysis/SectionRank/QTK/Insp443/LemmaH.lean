@@ -5,21 +5,13 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.DescentConfig
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.M22Cases
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
 namespace CFSG.SectionRank.QTK.Insp443
 
 open CFSG.Blueprint CFSG.Quasithin.KGC31 CFSG.Quasithin.KGC31.M22
-
-private theorem card_map_mk_mul_card_inf_lemmaH {X : Type*} [Group X] (N H : Subgroup X)
-    [N.Normal] :
-    Nat.card (H.map (QuotientGroup.mk' N)) * Nat.card ↥(N ⊓ H) = Nat.card H := by
-  have h1 := Subgroup.relIndex_ker (K := H) (QuotientGroup.mk' N)
-  have h2 := Subgroup.relIndex_mul_card (H := (QuotientGroup.mk' N).ker) (K := H)
-  rw [QuotientGroup.ker_mk'] at h1 h2
-  rw [← h1]
-  exact h2
 
 theorem KConf.card_V_of_threeA6
     {K : Type} [Group K] [Finite K] {L V MK : Subgroup K}
@@ -44,7 +36,7 @@ theorem KConf.card_V_of_threeA6
     calc x = x ^ 3 * (x ^ 2)⁻¹ := by group
       _ = 1 := by rw [hx2, hx3, inv_one, mul_one]
   have hVcard : Nat.card ↥(V.map (QuotientGroup.mk' Z)) = Nat.card V := by
-    have := card_map_mk_mul_card_inf_lemmaH Z V
+    have := card_map_mk_mul_card_inf Z V
     rwa [hVZ, Subgroup.card_bot, mul_one] at this
   have hQ : 5 ∣ Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) := by
     obtain ⟨-, hc, ⟨φ⟩⟩ := h3
@@ -58,7 +50,7 @@ theorem KConf.card_V_of_threeA6
     norm_num
   have hL5 : 5 ∣ Nat.card L := hQ.trans (Subgroup.card_quotient_dvd_card (CFSG.pCore 2 ↥L))
   have hLb5 : 5 ∣ Nat.card ↥(L.map (QuotientGroup.mk' Z)) := by
-    have hmul := card_map_mk_mul_card_inf_lemmaH Z L
+    have hmul := card_map_mk_mul_card_inf Z L
     have hd : Nat.card ↥(Z ⊓ L) ∣ 3 := by
       rw [← hZ3]
       exact Subgroup.card_dvd_of_le inf_le_left

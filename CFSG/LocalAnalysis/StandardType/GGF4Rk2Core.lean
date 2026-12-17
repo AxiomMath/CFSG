@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGF4B3CoreRep
 public import Mathlib.GroupTheory.Coxeter.Matrix
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -252,7 +255,7 @@ theorem pair_core {a : Fin 3 → W} (ha : ∀ k, R.IsRefl (a k)) (ha01 : orderOf
   have hordM : orderOf ((Rm x).mul (Rm y)).toMat = CoxeterMatrix.F₄ i j := by
     rw [← R.rho_mul hρx hρy, orderOf_injective R.ρ R.inj,
       show g * (w * R.s i * w⁻¹) * g⁻¹ * (g * (w * R.s j * w⁻¹) * g⁻¹) =
-        g * w * (R.s i * R.s j) * (g * w)⁻¹ by group, orderOf_conj_eq, hord]
+        g * w * (R.s i * R.s j) * (g * w)⁻¹ by group, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hord]
   have hpow : ∀ n : ℕ, orderOf ((Rm x).mul (Rm y)).toMat = n →
       ((Rm x).mul (Rm y)).toMat ^ n = 1 := fun n hn => hn ▸ pow_orderOf_eq_one _
   have hword : ∀ v : List (Fin 3), R.wd (v.map σ) = g * (v.map a).prod * g⁻¹ := by
@@ -312,7 +315,7 @@ theorem pair_core {a : Fin 3 → W} (ha : ∀ k, R.IsRefl (a k)) (ha01 : orderOf
   ·
     have hp4 : pw4 ((Rm x).mul (Rm y)) = M4.one := by
       apply M4.toMat_injective
-      rw [M4.toMat_pw4, M4.toMat_one, ← pow_four_eq]
+      rw [M4.toMat_pw4, M4.toMat_one, ← kl_pow_four]
       exact hpow 4 (hordM.trans hl)
     have hp2 : pw2 ((Rm x).mul (Rm y)) ≠ M4.one := by
       intro h

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.GGWeylCasePrime
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLTypeA
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLLabel
 import TauCeti.LinearAlgebra.RootSystem.FiniteType.Classical
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -88,10 +91,6 @@ theorem range_ggTypeANearFam (fθ : X) (fJ : ℕ → X) (fb : X) :
 
 end Families
 
-theorem ggCoxeterMatrix_reindex_refl {B : Type*} (M : CoxeterMatrix B) :
-    M.reindex (Equiv.refl B) = M :=
-  CoxeterMatrix.ext (Matrix.ext fun _ _ => rfl)
-
 section Pairing
 
 variable {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M] {m : ℕ} {hJ : ℕ → M}
@@ -157,36 +156,37 @@ theorem GGChainPairing.apply_chainCoroot_zero (hP : GGChainPairing m hJ αJ ha �
 
 theorem GGChainPairing.typeA_pairing_D (hPa : GGChainPairing m hJ αJ ha αa)
     (hPb : GGChainPairing m hJ αJ hb αb) (hu : αa hb = 0) (hv : αb ha = 0) (i j : Fin (m + 2)) :
-    ggTypeAFam m αJ αb αa i (ggTypeAFam m hJ hb ha j) = ((CartanMatrix.D (m + 2) i j : ℤ) : R) := by
+    ggTypeAFam m αJ αb αa i (ggTypeAFam m hJ hb ha j) =
+      (((CartanMatrix.D (m + 2)).submatrix Fin.rev Fin.rev i j : ℤ) : R) := by
   have hi' := i.isLt
   have hj' := j.isLt
   rcases ggTypeA_trichotomy i with hi | hi | hi <;> rcases ggTypeA_trichotomy j with hj | hj | hj
   · rw [ggTypeAFam_of_lt hi, ggTypeAFam_of_lt hj, hPa.jj _ _ hi hj]
-    simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+    simp only [D_apply']
     split_ifs <;> first | (exfalso; omega) | simp
   · rw [ggTypeAFam_of_lt hi, ggTypeAFam_of_eq hj, hPb.ja _ hi]
-    simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+    simp only [D_apply']
     split_ifs <;> first | (exfalso; omega) | simp
   · rw [ggTypeAFam_of_lt hi, ggTypeAFam_of_eq_succ hj, hPa.ja _ hi]
-    simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+    simp only [D_apply']
     split_ifs <;> first | (exfalso; omega) | simp
   · rw [ggTypeAFam_of_eq hi, ggTypeAFam_of_lt hj, hPb.aj _ hj]
-    simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+    simp only [D_apply']
     split_ifs <;> first | (exfalso; omega) | simp
   · rw [ggTypeAFam_of_eq hi, ggTypeAFam_of_eq hj, hPb.aa]
-    simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+    simp only [D_apply']
     split_ifs <;> first | (exfalso; omega) | simp
   · rw [ggTypeAFam_of_eq hi, ggTypeAFam_of_eq_succ hj, hv]
-    simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+    simp only [D_apply']
     split_ifs <;> first | (exfalso; omega) | simp
   · rw [ggTypeAFam_of_eq_succ hi, ggTypeAFam_of_lt hj, hPa.aj _ hj]
-    simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+    simp only [D_apply']
     split_ifs <;> first | (exfalso; omega) | simp
   · rw [ggTypeAFam_of_eq_succ hi, ggTypeAFam_of_eq hj, hu]
-    simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+    simp only [D_apply']
     split_ifs <;> first | (exfalso; omega) | simp
   · rw [ggTypeAFam_of_eq_succ hi, ggTypeAFam_of_eq_succ hj, hPa.aa]
-    simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+    simp only [D_apply']
     split_ifs <;> first | (exfalso; omega) | simp
 
 theorem GGChainPairing.typeA_pairing_A (hm : 2 ≤ m) (hPa : GGChainPairing m hJ αJ ha αa)
@@ -292,7 +292,7 @@ theorem GGChainPairing.chainCoroot_self_eq {p : ℕ} [Fact p.Prime] (hp2 : p ≠
     rw [map_smul, map_smul, h3, h4, smul_eq_mul, smul_eq_mul] at this
     linear_combination this
   rw [h5] at h2
-  exact smul_right_injective V (zmod_two_ne_zero hp2) h2
+  exact smul_right_injective V (two_ne_zero_of_ne_two hp2) h2
 
 theorem linearIndependent_ggTypeANearFam {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     {m : ℕ} {hJ : ℕ → V} {ha hb : V} (hcm : ggChainCoroot m hJ ha m = ha)
@@ -388,7 +388,7 @@ theorem ggWeylReflectionGroup_typeA_of_eq_zero (hp2 : p ≠ 2) (hNT : GGNoTransv
     (ggTypeA_cross_iff hp2 hNT ι (by omega) hφJ hφa hφb hPa hPb hlinJ hlina hlinb).1.mp hu
   have hpair := hPa.typeA_pairing_D hPb hu hv
   have hα : ∀ i, ggTypeAFam m αJ αb αa i (ggTypeAFam m hJ hb ha i) = 2 := fun i => by
-    rw [hpair, CartanMatrix.D_diag]
+    rw [hpair, Matrix.submatrix_apply, CartanMatrix.D_diag]
     norm_num
   have hlin : ∀ i, ggLin (p := p) ι (ggTypeAFam m φJ φb φa i) = reflection (hα i) := fun i =>
     ggLin_eq_reflection ι (hα i) (ggLin_ggTypeAFam ι hlinJ hlina hlinb i)
@@ -402,13 +402,14 @@ theorem ggWeylReflectionGroup_typeA_of_eq_zero (hp2 : p ≠ 2) (hNT : GGNoTransv
       exact hφa
   have hM : GGIsWeylMatrix (ggCoxeterMatrixD (m + 2)) :=
     Or.inl ⟨m + 2, Equiv.refl _, by omega,
-      Or.inr (Or.inr ⟨by omega, (ggCoxeterMatrix_reindex_refl _).symm⟩)⟩
-  have hCba : CartanMatrix.D (m + 2) ⟨m, by omega⟩ ⟨m + 1, by omega⟩ = 0 := by
-    simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+      Or.inr (Or.inr ⟨by omega, (ggBCDE_reindex_refl _).symm⟩)⟩
+  have hCba : (CartanMatrix.D (m + 2)).submatrix Fin.rev Fin.rev ⟨m, by omega⟩
+      ⟨m + 1, by omega⟩ = 0 := by
+    simp only [D_apply']
     split_ifs <;> first | rfl | (exfalso; omega)
   have key := ggWeylReflectionGroup_of_label_of_isFiniteType hp2 hNT hM (ggIntCartan_D (m + 2))
-    (TauCeti.isFiniteType_cartanMatrix_D (m + 2)) _ hφ ι _ _ hα hlin hind ⟨m + 1, by omega⟩
-    ⟨m, by omega⟩ (fun i j _ => hpair i j) hCba
+    ((TauCeti.isFiniteType_cartanMatrix_D (m + 2)).submatrix Fin.rev_injective) _ hφ ι _ _ hα
+    hlin hind ⟨m + 1, by omega⟩ ⟨m, by omega⟩ (fun i j _ => hpair i j) hCba
   rwa [range_ggTypeAFam, Subgroup.closure_union] at key
 
 theorem ggWeylReflectionGroup_typeA_of_eq_one (hp2 : p ≠ 2) (hNT : GGNoTransvection p Bs)
@@ -459,7 +460,7 @@ theorem ggWeylReflectionGroup_typeA_of_eq_one (hp2 : p ≠ 2) (hNT : GGNoTransve
     · rw [ggTypeANearFam_of_eq_succ hi]
       exact hφb
   have hM : GGIsWeylMatrix (CoxeterMatrix.A (m + 2)) :=
-    Or.inl ⟨m + 2, Equiv.refl _, by omega, Or.inl (ggCoxeterMatrix_reindex_refl _).symm⟩
+    Or.inl ⟨m + 2, Equiv.refl _, by omega, Or.inl (ggBCDE_reindex_refl _).symm⟩
   have hCba : CartanMatrix.A (m + 2) ⟨m + 1, by omega⟩ ⟨0, by omega⟩ = 0 := by
     simp only [CartanMatrix.A, Matrix.of_apply, Fin.ext_iff]
     split_ifs <;> first | rfl | (exfalso; omega) | simp_all
@@ -521,5 +522,78 @@ theorem ggCoxeterLabelTypeAInput_of_crossLabel (hX : GGTypeACrossLabelInput) :
     (by rw [hK]; exact Subgroup.subset_closure (Or.inr rfl))
   rw [hL, hK]
   exact ggWeylReflectionGroup_typeA hp2 hNT ι hm hφJ hφa hφb hPa hPb hlinJ hlina hlinb hu hind
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public theorem ggIsWeylMatrix_F₄ : GGIsWeylMatrix CoxeterMatrix.F₄ :=
+  Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨Equiv.refl _, (ggBCDE_reindex_refl _).symm⟩))))
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem ggIsWeylMatrix_B {n : ℕ} (hn : 2 ≤ n) : GGIsWeylMatrix (CoxeterMatrix.B n) :=
+  Or.inl ⟨n, Equiv.refl _, by omega, Or.inr (Or.inl ⟨hn, (ggBCDE_reindex_refl _).symm⟩)⟩
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem ggQ2mcr_weylMatrix_ne_six {Γ : Type} [Fintype Γ] {M : CoxeterMatrix Γ}
+    (hM : GGIsWeylMatrix M) (hrk : 3 ≤ Fintype.card Γ) (i j : Γ) : M.M i j ≠ 6 := by
+  rcases hM with ⟨n, e, hn, h | ⟨hn2, h⟩ | ⟨hn4, h⟩⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩ | ⟨e, h⟩ |
+    ⟨e, h⟩
+  · subst h
+    rw [CoxeterMatrix.reindex_apply]
+    exact ggQ2mcr_A_ne_six n _ _
+  · subst h
+    rw [CoxeterMatrix.reindex_apply]
+    exact ggQ2x_Bn_ne_six n _ _
+  · subst h
+    rw [CoxeterMatrix.reindex_apply]
+    exact ggQ2mcr_D_ne_six n _ _
+  · subst h
+    rw [CoxeterMatrix.reindex_apply]
+    exact ggQ2mcr_E6_ne_six _ _
+  · subst h
+    rw [CoxeterMatrix.reindex_apply]
+    exact ggQ2mcr_E7_ne_six _ _
+  · subst h
+    rw [CoxeterMatrix.reindex_apply]
+    exact ggQ2mcr_E8_ne_six _ _
+  · subst h
+    rw [CoxeterMatrix.reindex_apply]
+    exact pks_F4_no6 _ _
+  · exfalso
+    have hc : Fintype.card Γ = 2 := (Fintype.card_congr e).symm.trans (Fintype.card_fin 2)
+    omega
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem ggQ2mcr_intCartan_ne {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
+    {Γ : Type} [Fintype Γ] {M : CoxeterMatrix Γ} {C : Matrix Γ Γ ℤ}
+    (hM : GGIsWeylMatrix M) (hrk : 3 ≤ Fintype.card Γ) (hC : GGIntCartan M C)
+    {i j : Γ} (hij : i ≠ j) (hlab : M.M i j ≠ 2) :
+    (C i j : ZMod p) ≠ 0 ∧ (C j i : ZMod p) ≠ 0 := by
+  rcases hC.entries hij with ⟨hm2, -, -⟩ | ⟨hm3, h1, h2⟩ | ⟨hm4, h1 | h1⟩ | ⟨hm6, h1 | h1⟩
+  · exact absurd hm2 hlab
+  · exact ⟨by rw [h1]; exact ggQ2mcr_intCast_ne_zero hp2 (Or.inl rfl),
+      by rw [h2]; exact ggQ2mcr_intCast_ne_zero hp2 (Or.inl rfl)⟩
+  · exact ⟨by rw [h1.1]; exact ggQ2mcr_intCast_ne_zero hp2 (Or.inl rfl),
+      by rw [h1.2]; exact ggQ2mcr_intCast_ne_zero hp2 (Or.inr rfl)⟩
+  · exact ⟨by rw [h1.1]; exact ggQ2mcr_intCast_ne_zero hp2 (Or.inr rfl),
+      by rw [h1.2]; exact ggQ2mcr_intCast_ne_zero hp2 (Or.inl rfl)⟩
+  · exact absurd hm6 (ggQ2mcr_weylMatrix_ne_six hM hrk i j)
+  · exact absurd hm6 (ggQ2mcr_weylMatrix_ne_six hM hrk i j)
 
 end CFSG.StandardType

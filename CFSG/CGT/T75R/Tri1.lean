@@ -44,7 +44,7 @@ theorem s3_relation (hS : Sec3 P Q) (hI : Sec3Iso P Q)
   obtain ⟨t, htX, htt, hconj, hord⟩ := hS.exists_swap_orderOf_three_of_mem hf hiso hp hpM
   have hM : IsElemAbelian 2 (cfgM P Q) := hS.cfg.isElemAbelian_cfgM
   have hpX : p ∈ P ⊔ Q := Subgroup.mem_sup_left hp
-  have haa : p * p = 1 := elemAbelian_mul_self hS.cfg.wc.1 hp
+  have haa : p * p = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hS.cfg.wc.1 hp
   have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
   have hodd : Odd (orderOf (p * t)) := by rw [hord]; decide
   have hne : p * t ≠ 1 := fun h1 => by

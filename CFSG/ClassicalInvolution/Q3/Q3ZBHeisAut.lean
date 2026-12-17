@@ -16,21 +16,6 @@ theorem f3_three_eq_zero : (3 : F3) = 0 := by
   have : CharP F3 3 := inferInstance
   exact_mod_cast CharP.cast_eq_zero F3 3
 
-theorem f3_eq_zero_or_one_or_neg_one (a : F3) : a = 0 ∨ a = 1 ∨ a = -1 := by
-  classical
-  have : Fintype F3 := Fintype.ofFinite _
-  have hcard : Fintype.card F3 = 3 := by
-    rw [← Nat.card_eq_fintype_card, GaloisField.card 3 1 one_ne_zero]
-    norm_num
-  have h := FiniteField.pow_card a
-  rw [hcard] at h
-  have h3 : a * (a - 1) * (a + 1) = 0 := by linear_combination h
-  rcases mul_eq_zero.mp h3 with h4 | h4
-  · rcases mul_eq_zero.mp h4 with h5 | h5
-    · exact Or.inl h5
-    · exact Or.inr (Or.inl (sub_eq_zero.mp h5))
-  · exact Or.inr (Or.inr (eq_neg_of_add_eq_zero_left h4))
-
 theorem eq_one_of_heisAct_eq {s : StatedSp 2 F3} (h : ∀ x, heisAct s x = x) : s = 1 := by
   apply mat_injective
   rw [map_one, Matrix.ext_iff_mulVec]

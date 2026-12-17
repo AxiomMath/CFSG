@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartOne.AUTSL.Interface
 public import CFSG.RankThree.PartTwo.KFacts.L34Centralizers
 public import CFSG.Quasithin.Background.C41PfF
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_14
 
 public section
 
@@ -105,7 +109,7 @@ private theorem isSolvable_centralizer_projectiveSL
       _ = 1 * (Ψ α * Ψ β) := by rw [h1]
       _ = Ψ α * Ψ β := one_mul _
   obtain ⟨u, hu1⟩ := exists_units_ne_one hK
-  have hu3 : u ^ 3 = 1 := units_pow_three hK u
+  have hu3 : u ^ 3 = 1 := units_pow_three_of_card_four hK u
   rcases involution_cases_card hK hσ hα with
     hinn | ⟨⟨H, hH⟩, hcard⟩ | ⟨⟨H, hH⟩, hcard⟩ | ⟨⟨_, _⟩, hcard⟩
   · exact absurd hinn hout
@@ -129,18 +133,18 @@ private theorem isSolvable_centralizer_projectiveSL
     have hQcard : Nat.card ↥Q = 72 := by
       rw [hQmap, Subgroup.card_map_of_injective (conj_injective hK), hcard]
     have : Group.IsSolvable ↥Q :=
-      CFSG.Quasithin.C41Pf.isSolvable_of_card_eq_pow_mul_pow (p := 2) (q := 3) (a := 3) (b := 2)
+      SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 3) (b := 2)
         Nat.prime_two Nat.prime_three (by norm_num) (by rw [hQcard]; norm_num)
     have hScard : Nat.card (Kˣ ⋊[inversionAction Kˣ]
         (Multiplicative (ZMod 2) × Multiplicative (ZMod 2))) = 12 := by
-      rw [SemidirectProduct.card, Nat.card_prod, card_units_eq_three hK]
+      rw [SemidirectProduct.card, Nat.card_prod, nat_card_units_of_card_four hK]
       simp [Nat.card_eq_fintype_card]
     have : Finite (Kˣ ⋊[inversionAction Kˣ]
         (Multiplicative (ZMod 2) × Multiplicative (ZMod 2))) :=
       Nat.finite_of_card_ne_zero (by rw [hScard]; norm_num)
     have : Group.IsSolvable (Kˣ ⋊[inversionAction Kˣ]
         (Multiplicative (ZMod 2) × Multiplicative (ZMod 2))) :=
-      CFSG.Quasithin.C41Pf.isSolvable_of_card_eq_pow_mul_pow (p := 2) (q := 3) (a := 2) (b := 1)
+      SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 2) (b := 1)
         Nat.prime_two Nat.prime_three (by norm_num) (by rw [hScard]; norm_num)
     have hker_eq : (Ψ.comp C.subtype).ker = Q.subgroupOf C := by
       rw [← MonoidHom.comap_ker, Subgroup.comap_subtype, hker]
@@ -161,7 +165,7 @@ private theorem isSolvable_centralizer_projectiveSL
 
 theorem card_outer_psl_three_four {L : Type} [Group L]
     (hL : CFSG.Blueprint.LieModel L .PSL 3 2 2) : Nat.card (Outer L) = 12 := by
-  obtain ⟨K, _, _, hK, ⟨φ⟩⟩ := CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hL
+  obtain ⟨K, _, _, hK, ⟨φ⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hL
   have hK4 : Nat.card K = 4 := by rw [hK]; norm_num
   have : Finite K := LinearFieldFour.finite_of_card_eq_four hK4
   have hcard : Nat.card (Outer L) = Nat.card (Outer (projectiveSL 3 K)) :=
@@ -180,7 +184,7 @@ theorem isSolvable_centralizer_of_graphField_psl_three_four {L : Type} [Group L]
     (hL : CFSG.Blueprint.LieModel L .PSL 3 2 2) (α : MulAut L) (hα : α ^ 2 = 1)
     (hout : α ∉ inner L) (hcentral : ∀ β : MulAut L, β * α * β⁻¹ * α⁻¹ ∈ inner L) :
     Group.IsSolvable ↥(Subgroup.centralizer ({α} : Set (MulAut L))) := by
-  obtain ⟨K, _, _, hK, ⟨φ⟩⟩ := CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hL
+  obtain ⟨K, _, _, hK, ⟨φ⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hL
   have hK4 : Nat.card K = 4 := by rw [hK]; norm_num
   have : Finite K := LinearFieldFour.finite_of_card_eq_four hK4
   let e : MulAut L ≃* MulAut (projectiveSL 3 K) := MulAut.congr φ

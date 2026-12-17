@@ -9,6 +9,7 @@ public import CFSG.Holt.H78.Sec4AltSylow
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264RowData
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264SevenSq
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.ThreeCycleElemAbelian
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -112,7 +113,7 @@ theorem isQuasisimple_altFix {Λ : Set (Fin 12)} [DecidablePred (· ∈ Λᶜ)]
   have hs : IsSimpleGroup (alternatingGroup ↥Λᶜ) := alternatingGroup.isSimpleGroup (by omega)
   have : IsSimpleGroup (altFix Λ) := @MulEquiv.isSimpleGroup _ _ _ _ hs (altFixEquiv Λ).symm
   have hnc : ∃ a b : altFix Λ, a * b ≠ b * a :=
-    CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card
       (by rw [card_altFix h6]; norm_num)
   have hperf : commutator (altFix Λ) = ⊤ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator (altFix Λ)) with h | h
@@ -129,7 +130,7 @@ theorem tri012_apply0 : tri 0 1 2 (0 : Fin 12) = 1 := by unfold tri; decide
 theorem tri012_apply1 : tri 0 1 2 (1 : Fin 12) = 2 := by unfold tri; decide
 theorem tri012_sq_apply0 : (tri 0 1 2 ^ 2) (0 : Fin 12) = 2 := by unfold tri; decide
 
-theorem support_tri012 : ∀ i : Fin 12, i ∈ (tri 0 1 2).support ↔ i.val < 3 := by
+theorem support_tri012 : ∀ i : Fin 12, i ∈ (tri 0 1 2).supportFinset ↔ i.val < 3 := by
   unfold tri; decide
 
 theorem exists_comp_of_elemAbelian {A : Subgroup (alternatingGroup (Fin 12))}
@@ -167,12 +168,12 @@ theorem exists_comp_of_elemAbelian {A : Subgroup (alternatingGroup (Fin 12))}
     rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
     exact MulAction.card_orbit_mul_card_stabilizer_eq_card_group B 0
   have horb3 : Nat.card (MulAction.orbit B (0 : Fin 12)) ≤ 3 := by
-    have hsub : MulAction.orbit B (0 : Fin 12) ⊆ (t.support : Set (Fin 12)) := by
+    have hsub : MulAction.orbit B (0 : Fin 12) ⊆ (t.supportFinset : Set (Fin 12)) := by
       rintro _ ⟨g, rfl⟩
-      show (g : Perm (Fin 12)) 0 ∈ t.support
+      show (g : Perm (Fin 12)) 0 ∈ t.supportFinset
       exact mem_support_of_commute (hBt g g.2) ((support_tri012 0).2 (by decide))
     calc Nat.card (MulAction.orbit B (0 : Fin 12))
-        ≤ Nat.card (t.support : Set (Fin 12)) := Nat.card_mono (Set.toFinite _) hsub
+        ≤ Nat.card (t.supportFinset : Set (Fin 12)) := Nat.card_mono (Set.toFinite _) hsub
       _ = 3 := by rw [Nat.card_coe_set_eq, Set.ncard_coe_finset]; unfold t tri; decide
   have hB0card : 27 ≤ Nat.card B0 := by
     rw [hB0, Subgroup.card_map_of_injective B.subtype_injective]
@@ -215,12 +216,12 @@ theorem exists_comp_of_elemAbelian {A : Subgroup (alternatingGroup (Fin 12))}
     rw [← hσAe, h, Subgroup.coe_pow, tri012A_val, tri012_sq_apply0] at this
     exact absurd this (by decide)
   refine ⟨σA, hσA, hσ1, hσt, hσt2, ?_⟩
-  set Λf : Finset (Fin 12) := Finset.univ.filter (fun i => i.val < 3) ∪ σ.support with hΛf
-  have hdisj : Disjoint (Finset.univ.filter (fun i : Fin 12 => i.val < 3)) σ.support := by
+  set Λf : Finset (Fin 12) := Finset.univ.filter (fun i => i.val < 3) ∪ σ.supportFinset with hΛf
+  have hdisj : Disjoint (Finset.univ.filter (fun i : Fin 12 => i.val < 3)) σ.supportFinset := by
     rw [Finset.disjoint_left]
     intro i hi hiσ
     rw [Finset.mem_filter] at hi
-    exact (Perm.mem_support.1 hiσ) (hσfix i hi.2)
+    exact (Perm.mem_supportFinset_iff.1 hiσ) (hσfix i hi.2)
   have hΛcard : Λf.card = 6 := by
     rw [hΛf, Finset.card_union_of_disjoint hdisj, hσ3]
     rfl
@@ -242,13 +243,13 @@ theorem exists_comp_of_elemAbelian {A : Subgroup (alternatingGroup (Fin 12))}
     by_contra h
     apply hi
     simp only [hΛ, hΛf, Finset.coe_union, Finset.coe_filter, Set.mem_union, Set.mem_ofPred_eq]
-    exact Or.inl ⟨Finset.mem_univ _, (support_tri012 i).1 (Perm.mem_support.2 h)⟩
+    exact Or.inl ⟨Finset.mem_univ _, (support_tri012 i).1 (Perm.mem_supportFinset_iff.2 h)⟩
   have hσΛ : ∀ i ∉ Λ, σ i = i := by
     intro i hi
     by_contra h
     apply hi
     simp only [hΛ, hΛf, Finset.coe_union, Set.mem_union, Finset.mem_coe]
-    exact Or.inr (Perm.mem_support.2 h)
+    exact Or.inr (Perm.mem_supportFinset_iff.2 h)
   have hle : altFix Λ ≤ Subgroup.centralizer {tri012A} ⊓ Subgroup.centralizer {σA} := by
     intro τ hτ
     have hτΛ := mem_altFix.1 hτ

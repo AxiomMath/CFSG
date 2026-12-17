@@ -13,32 +13,6 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private theorem isQuasisimple_of_inFStar' [Finite G] {Y : Subgroup G} (hY : InFStar Y) :
-    IsQuasisimple Y := by
-  unfold InFStar IsFStarGroup IsFGroup at hY
-  rcases hY with h | h
-  · exact h.1
-  · exact h.1
-
-private theorem inF_of_inFStar_of_ctrQ_gt' [Finite G] {Y : Subgroup G} (hY : InFStar Y)
-    (hgt : 265680 < ctrQ Y) : InF Y := by
-  have hq : IsQuasisimple Y := isQuasisimple_of_inFStar' hY
-  rcases ctrQ_cases_of_inFStar hY with
-    ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ |
-      ⟨_, hc⟩ | ⟨_, hc⟩ | ⟨_, hc⟩ | ⟨_, hc⟩
-  · exact ⟨hq, Or.inl (Or.inl h)⟩
-  · exact ⟨hq, Or.inl (Or.inr (Or.inl h))⟩
-  · rcases h with h | h
-    · exact ⟨hq, Or.inl (Or.inr (Or.inr (Or.inl h)))⟩
-    · exact ⟨hq, Or.inr h⟩
-  · exact ⟨hq, Or.inl (Or.inr (Or.inr (Or.inr (Or.inl h))))⟩
-  · exact ⟨hq, Or.inl (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h)))))⟩
-  · exact ⟨hq, Or.inl (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h)))))⟩
-  · rw [hc] at hgt; exact absurd hgt (by norm_num)
-  · rw [hc] at hgt; exact absurd hgt (by norm_num)
-  · rw [hc] at hgt; exact absurd hgt (by norm_num)
-  · rw [hc] at hgt; exact absurd hgt (by norm_num)
-
 theorem asc82Lemma51_of (h7 : AschOmega7) (h38 : Asc82Lemma38) (h311 : Asc82Lemma311) :
     Asc82Lemma51 := by
   intro G _ _ t L h
@@ -61,13 +35,13 @@ theorem asc82Lemma51_of (h7 : AschOmega7) (h38 : Asc82Lemma38) (h311 : Asc82Lemm
   · rw [hc] at hdvd'; exact absurd hdvd' (by norm_num)
   · rw [hc, hLq]
   · exfalso
-    have hFY : InF Y := inF_of_inFStar_of_ctrQ_gt' hYF (by rw [hc]; norm_num)
+    have hFY : InF Y := inF_of_inFStar_of_ctrQ_gt hYF (by rw [hc]; norm_num)
     exact h7 G y Y (hset Y hYc hFY) h7Y
   · exfalso
-    have hFY : InF Y := inF_of_inFStar_of_ctrQ_gt' hYF (by rw [hc]; norm_num)
+    have hFY : InF Y := inF_of_inFStar_of_ctrQ_gt hYF (by rw [hc]; norm_num)
     exact h311 G y Y (hset Y hYc hFY) hplus
   · exfalso
-    have hFY : InF Y := inF_of_inFStar_of_ctrQ_gt' hYF (by rw [hc]; norm_num)
+    have hFY : InF Y := inF_of_inFStar_of_ctrQ_gt hYF (by rw [hc]; norm_num)
     exact h38 G y Y (hset Y hYc hFY) hminus
   · rw [hc] at hle; exact absurd hle (by norm_num)
   · rw [hc] at hle; exact absurd hle (by norm_num)

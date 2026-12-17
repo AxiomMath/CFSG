@@ -36,9 +36,9 @@ theorem exists_symSetting {m : ℕ} (hm : 2 ≤ m) (hchar : CharTwo G) (hsylow :
     (inf_le_inf_left G (Subgroup.centralizer_le fun x hx => hVT hx)).trans
       (centralizer_le_cStarIn G T)
   have hOT : pCoreOf 2 G ≤ T := hT.pCoreOf_le
-  have hVQ' : V ≤ pCoreOf 2 G := hVQ.trans (C1GN.omegaOneCenterOf_le_self _)
+  have hVQ' : V ≤ pCoreOf 2 G := hVQ.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _)
   have hVT' : V ≤ T := hVQ'.trans hOT
-  have hVe : IsElemAbelian 2 V := isElemAbelian_of_le' hVQ (isElemAbelian_omegaOneCenterOf' _)
+  have hVe : IsElemAbelian 2 V := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isElemAbelian_of_le hVQ (isElemAbelian_omegaOneCenterOf' _)
   have hbaum : ¬ baum T ≤ Subgroup.centralizer (V : Set Γ) :=
     baum_not_le_centralizer hT hT0 hVn hC hne
   have hJ : ¬ thompsonJ T ≤ Subgroup.centralizer (V : Set Γ) :=

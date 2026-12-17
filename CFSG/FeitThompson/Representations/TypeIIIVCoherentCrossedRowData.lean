@@ -9,6 +9,8 @@ import CFSG.FeitThompson.Representations.TypeVMaximalExclusion
 import CFSG.FeitThompson.OddOrder.TypeIIIVCoreAbelianizationBound
 import all CFSG.FeitThompson.Representations.UniformLocalBridgePuncturedSupportNorm
 import all CFSG.FeitThompson.Definitions.NormalInducedCharacterFamily
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -23,19 +25,6 @@ open Subgroup Pointwise CFSG.FeitThompson.Prep06
 
 variable {G : Type*} [Group G] {M U W₁ W₂ : Subgroup G}
 
-theorem map_subtype_subgroupOf_sup (h₁ : W₁ ≤ M) (h₂ : W₂ ≤ M) :
-    (W₁.subgroupOf M ⊔ W₂.subgroupOf M).map M.subtype = W₁ ⊔ W₂ := by
-  rw [← Subgroup.subgroupOf_sup h₁ h₂, Subgroup.map_subgroupOf_eq_of_le (sup_le h₁ h₂)]
-
-theorem cyclicTIDiff_map_subtype_eq (h₁ : W₁ ≤ M) (h₂ : W₂ ≤ M) :
-    cyclicTIDiff ((W₁.subgroupOf M ⊔ W₂.subgroupOf M).map M.subtype)
-        ((W₁.subgroupOf M).map M.subtype) ((W₂.subgroupOf M).map M.subtype)
-      = cyclicTIset W₁ W₂ := by
-  rw [map_subtype_subgroupOf_sup h₁ h₂, Subgroup.map_subgroupOf_eq_of_le h₁,
-    Subgroup.map_subgroupOf_eq_of_le h₂]
-  ext x
-  rw [mem_cyclicTIDiff, mem_cyclicTIset]
-
 theorem setOf_conj_eq_of_isWitnessedPConfiguration [Finite G]
     (hc : IsWitnessedPConfiguration M U W₁ W₂) :
     {g : G | (fun x => g⁻¹ * x * g) ''
@@ -44,8 +33,8 @@ theorem setOf_conj_eq_of_isWitnessedPConfiguration [Finite G]
       = cyclicTIDiff ((W₁.subgroupOf M ⊔ W₂.subgroupOf M).map M.subtype)
           ((W₁.subgroupOf M).map M.subtype) ((W₂.subgroupOf M).map M.subtype)}
       = (((W₁.subgroupOf M ⊔ W₂.subgroupOf M).map M.subtype : Subgroup G) : Set G) := by
-  rw [cyclicTIDiff_map_subtype_eq hc.le_M_W₁ hc.le_M_W₂, setOf_conj_eq_self_eq_normalizer,
-    hc.normalizer_cyclicTIset, map_subtype_subgroupOf_sup hc.le_M_W₁ hc.le_M_W₂]
+  rw [cyclicTIDiff_map_subgroupOf hc.le_M_W₁ hc.le_M_W₂, setOf_conj_eq_self_eq_normalizer,
+    hc.normalizer_cyclicTIset, map_sup_subgroupOf hc.le_M_W₁ hc.le_M_W₂]
 
 theorem inter_eq_empty_of_isWitnessedPConfiguration [Finite G]
     (hc : IsWitnessedPConfiguration M U W₁ W₂) :
@@ -56,8 +45,8 @@ theorem inter_eq_empty_of_isWitnessedPConfiguration [Finite G]
         ∩ cyclicTIDiff ((W₁.subgroupOf M ⊔ W₂.subgroupOf M).map M.subtype)
             ((W₁.subgroupOf M).map M.subtype) ((W₂.subgroupOf M).map M.subtype) = ∅ := by
   intro g hg
-  rw [map_subtype_subgroupOf_sup hc.le_M_W₁ hc.le_M_W₂] at hg
-  rw [cyclicTIDiff_map_subtype_eq hc.le_M_W₁ hc.le_M_W₂, Set.inter_comm]
+  rw [map_sup_subgroupOf hc.le_M_W₁ hc.le_M_W₂] at hg
+  rw [cyclicTIDiff_map_subgroupOf hc.le_M_W₁ hc.le_M_W₂, Set.inter_comm]
   exact Set.disjoint_iff_inter_eq_empty.1
     (hc.isTIWithNormalizer_cyclicTIset.disjoint_image_conj_inv hg)
 
@@ -72,7 +61,7 @@ theorem isCyclicTIPair_map_subtype [Finite G] (hodd : Odd (Nat.card G))
 theorem isCyclicTIPair_sup [Finite G] (hodd : Odd (Nat.card G))
     (hc : IsWitnessedPConfiguration M U W₁ W₂) : IsCyclicTIPair (W₁ ⊔ W₂) W₁ W₂ := by
   have h := isCyclicTIPair_map_subtype hodd hc
-  rwa [map_subtype_subgroupOf_sup hc.le_M_W₁ hc.le_M_W₂,
+  rwa [map_sup_subgroupOf hc.le_M_W₁ hc.le_M_W₂,
     Subgroup.map_subgroupOf_eq_of_le hc.le_M_W₁,
     Subgroup.map_subgroupOf_eq_of_le hc.le_M_W₂] at h
 
@@ -122,7 +111,7 @@ theorem image_primeTIbridgeSupport_subset_dadeA0 [Finite G]
   have hmapK : Subgroup.map M.subtype (derivedOf M) = (⁅M, M⁆ : Subgroup G) :=
     map_subtype_derivedOf M
   have hsup : Subgroup.map M.subtype (W₁.subgroupOf M ⊔ W₂.subgroupOf M) = W₁ ⊔ W₂ :=
-    map_subtype_subgroupOf_sup hc.le_M_W₁ hc.le_M_W₂
+    map_sup_subgroupOf hc.le_M_W₁ hc.le_M_W₂
   have hcTI : ∀ a : ↥M, a ∈ cyclicTIset (W₁.subgroupOf M) (W₂.subgroupOf M) →
       (a : G) ∈ cyclicTIset W₁ W₂ := by
     intro a ha
@@ -174,7 +163,7 @@ theorem exists_uniformBridgeData [Fintype G] (hG : IsMinimalOddSimple G)
     have hh : derivedOf M = commutator ↥M := rfl
     rw [hh]; infer_instance
   have hcard2 : Nat.card ↥(W₂.subgroupOf M) = Nat.card ↥W₂ :=
-    natCard_subgroupOf_eq_of_le hc.le_M_W₂
+    LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hc.le_M_W₂
   have hp : (Nat.card ↥(W₂.subgroupOf M)).Prime := by rw [hcard2]; exact hprime
   have hW₂le : W₂.subgroupOf M ≤ commutator ↥M := derivedOf_eq M ▸ h.right_le
   obtain ⟨σ, hσ⟩ := h.exists_isCyclicTIIsometry
@@ -348,7 +337,7 @@ theorem exists_crossed_row_data [Fintype G] (_hG : IsMinimalOddSimple G)
     exists_uniformBridgeData _hG _hc _hprime _hD _hcoh hloc
   obtain ⟨ρ, hρIrr, hρnr, hρorth, hρsupp, hρrow⟩ :=
     exists_row_witness_of_isUniformBridgeData
-      (map_subtype_subgroupOf_sup _hc.le_M_W₁ _hc.le_M_W₂)
+      (map_sup_subgroupOf _hc.le_M_W₁ _hc.le_M_W₂)
       (Subgroup.map_subgroupOf_eq_of_le _hc.le_M_W₁)
       (Subgroup.map_subgroupOf_eq_of_le _hc.le_M_W₂)
       hB _hG.odd _hD (image_primeTIbridgeSupport_subset_dadeA0 _hc) hWpair _hη.isometry

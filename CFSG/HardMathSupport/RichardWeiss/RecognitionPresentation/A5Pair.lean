@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.A5Clique
 public import CFSG.HardMathSupport.RichardWeiss.Proving.ConjugateGenerator
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.Setup
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -23,7 +26,7 @@ theorem card_closure_pair_le_twelve {p q : J} (hp : p ^ 3 = 1) (hq : q ^ 3 = 1)
       fin_cases i <;> fin_cases j
       · exact absurd rfl hij
       · simpa using h
-      · simpa using sq_comm_eq_one h
+      · simpa using sq_swap_eq_one h
       · exact absurd rfl hij)
   have hrange : Set.range (![p, q] : Fin 2 → J) = {p, q} := by
     ext x
@@ -36,42 +39,6 @@ theorem card_closure_pair_le_twelve {p q : J} (hp : p ^ 3 = 1) (hq : q ^ 3 = 1)
       · exact ⟨1, rfl⟩
   rw [hrange] at key
   exact ⟨key.1, by simpa [Nat.factorial] using key.2⟩
-
-theorem closure_pair_comm {p q : J} (h : p * q = q * p) {a b : J}
-    (ha : a ∈ Subgroup.closure ({p, q} : Set J)) (hb : b ∈ Subgroup.closure ({p, q} : Set J)) :
-    a * b = b * a := by
-  have hs : ∀ x ∈ ({p, q} : Set J), ∀ y ∈ ({p, q} : Set J), y * x = x * y := by
-    intro x hx y hy
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx hy
-    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
-    · rfl
-    · exact h.symm
-    · exact h
-    · rfl
-  have h1 : ∀ k ∈ Subgroup.closure ({p, q} : Set J), ∀ x ∈ ({p, q} : Set J), x * k = k * x := by
-    intro k hk x hx
-    have : Subgroup.closure ({p, q} : Set J) ≤ Subgroup.centralizer ({x} : Set J) := by
-      rw [Subgroup.closure_le]
-      intro y hy
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-      intro z hz
-      rw [Set.mem_singleton_iff] at hz
-      rw [hz]; exact (hs x hx y hy).symm
-    have := this hk
-    rw [Subgroup.mem_centralizer_iff] at this
-    exact this x rfl
-  have h2 : Subgroup.closure ({p, q} : Set J) ≤ Subgroup.centralizer ({a} : Set J) := by
-    rw [Subgroup.closure_le]
-    intro y hy
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro z hz
-    rw [Set.mem_singleton_iff] at hz
-    rw [hz]; exact (h1 a ha y hy).symm
-  have := h2 hb
-  rw [Subgroup.mem_centralizer_iff] at this
-  exact this a rfl
-
-theorem alt_five_not_comm : ∃ u v : alternatingGroup (Fin 5), u * v ≠ v * u := by decide +kernel
 
 end Generic
 
@@ -114,12 +81,12 @@ theorem exists_aalt_of_pairGen_iso {Y : Subgroup S} (hY : Nat.card Y = 3)
     rw [← mul_inv_eq_one.1 h1]
     exact Subgroup.mem_zpowers a
   · exfalso
-    obtain ⟨u, v, huv⟩ := alt_five_not_comm
+    obtain ⟨u, v, huv⟩ := RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
     have hcomm : ∀ x y : ↥(pairGen Y g h), x * y = y * x := by
       intro x y
       have hle : pairGen Y g h ≤ Subgroup.closure ({a, b} : Set S) :=
         hKle _ (Subgroup.subset_closure (by simp)) (Subgroup.subset_closure (by simp))
-      exact Subtype.ext (closure_pair_comm h1 (hle x.2) (hle y.2))
+      exact Subtype.ext (AGLEmbeddingD2.CentralExt.commute_of_mem_closure_pair h1 (hle x.2) (hle y.2))
     apply huv
     have := congrArg e (hcomm (e.symm u) (e.symm v))
     simpa using this

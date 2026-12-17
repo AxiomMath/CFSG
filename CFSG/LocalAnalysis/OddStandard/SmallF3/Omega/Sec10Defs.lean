@@ -100,3 +100,134 @@ open Matrix in
     LieModel (L ⧸ oddCore L) .PSp 2 3 1 → oddCore L = ⊥
 
 end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem mem_twoCoreIn_iff {X : Subgroup G} {x : G} (hx : x ∈ X) :
+    x ∈ twoCoreIn X ↔ (⟨x, hx⟩ : ↥X) ∈ CFSG.pCore 2 ↥X := by
+  unfold twoCoreIn CFSG.inSubgroup
+  constructor
+  · rintro ⟨y, hy, hyx⟩
+    have : y = ⟨x, hx⟩ := Subtype.ext hyx
+    rwa [this] at hy
+  · intro h
+    exact ⟨⟨x, hx⟩, h, rfl⟩
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem le_twoCoreIn_of_normal {X P : Subgroup G} (hPX : P ≤ X) (hP2 : IsPGroup 2 P)
+    (hn : (P.subgroupOf X).Normal) : P ≤ twoCoreIn X := by
+  have hP2' : IsPGroup 2 (P.subgroupOf X) := hP2.comap_subtype
+  have hle : P.subgroupOf X ≤ CFSG.pCore 2 ↥X := le_sSup ⟨hn, hP2'⟩
+  calc P = (P.subgroupOf X).map X.subtype := (Subgroup.map_subgroupOf_eq_of_le hPX).symm
+    _ ≤ (CFSG.pCore 2 ↥X).map X.subtype := Subgroup.map_mono hle
+    _ = twoCoreIn X := rfl
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem twoCoreIn_le (X : Subgroup G) : twoCoreIn X ≤ X := by
+  unfold twoCoreIn CFSG.inSubgroup
+  exact Subgroup.map_subtype_le _
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem isPGroup_twoCoreIn (X : Subgroup G) : IsPGroup 2 (twoCoreIn X) := by
+  unfold twoCoreIn CFSG.inSubgroup
+  exact (CFSG.pCore_isPGroup (G := ↥X) (p := 2)).map X.subtype
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem conj_mem_twoCoreIn {X : Subgroup G} {x y : G} (hx : x ∈ X)
+    (hy : y ∈ twoCoreIn X) : x * y * x⁻¹ ∈ twoCoreIn X := by
+  obtain ⟨m, hm, rfl⟩ := Subgroup.mem_map.mp hy
+  refine Subgroup.mem_map.mpr ⟨⟨x, hx⟩ * m * ⟨x, hx⟩⁻¹, ?_, ?_⟩
+  · exact (CFSG.pCore_normal (p := 2) (G := ↥X)).conj_mem m hm ⟨x, hx⟩
+  · simp
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem mem_twoCoreIn_of_mem_pCore {X : Subgroup G} {x : ↥X}
+    (hx : x ∈ CFSG.pCore 2 ↥X) : (x : G) ∈ twoCoreIn X := by
+  unfold twoCoreIn CFSG.inSubgroup
+  exact Subgroup.mem_map.mpr ⟨x, hx, rfl⟩
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem sec5z_twoCoreIn_map (φ : G ≃* G) (H H' : Subgroup G)
+    (h : H.map φ.toMonoidHom = H') :
+    twoCoreIn H' = (twoCoreIn H).map φ.toMonoidHom := by
+  have key := CFSG.pCore_map_iso 2 ((MulEquiv.subgroupMap φ H).trans (MulEquiv.subgroupCongr h))
+  unfold twoCoreIn CFSG.inSubgroup
+  rw [← key, Subgroup.map_map, Subgroup.map_map]
+  congr 1
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega.PspFrame
+open Subgroup
+variable {G : Type} [Group G] {X : Subgroup G}
+
+public theorem oTwoRes_le (X : Subgroup G) : oTwoRes X ≤ X :=
+  (Subgroup.closure_le X).2 fun _ hx => hx.1
+
+end CFSG.OddStandard.SmallF3.Omega.PspFrame
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem twoCoreIn_normal_in (X : Subgroup G) : (twoCoreIn X).subgroupOf X |>.Normal := by
+  rw [Subgroup.normal_subgroupOf_iff (twoCoreIn_le X)]
+  intro h k hh hk
+  unfold twoCoreIn CFSG.inSubgroup at hh ⊢
+  obtain ⟨h', hh', rfl⟩ := Subgroup.mem_map.mp hh
+  refine Subgroup.mem_map.mpr ⟨⟨k, hk⟩ * h' * ⟨k, hk⟩⁻¹, ?_, ?_⟩
+  · exact (CFSG.pCore_normal (p := 2) (G := ↥X)).conj_mem h' hh' ⟨k, hk⟩
+  · simp
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem sec11_twoCoreIn_conj {K K' : Subgroup G} {a : G}
+    (hK : CFSG.conjugate K a = K') {x : G} (hx : x ∈ twoCoreIn K) :
+    a⁻¹ * x * a ∈ twoCoreIn K' := by
+  have h : K.map (MulAut.conj a⁻¹).toMonoidHom = K' := hK
+  rw [sec5z_twoCoreIn_map (MulAut.conj a⁻¹) K K' h]
+  refine Subgroup.mem_map.mpr ⟨x, hx, ?_⟩
+  simp
+
+end CFSG.OddStandard.SmallF3.Omega

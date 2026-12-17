@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTwE6ToralInner
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutInnerExcAssembly
 public import CFSG.Timmesfeld.Orders.ExceptionalTwisted
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -18,7 +19,7 @@ theorem not_dvd_mul_geomSums_twistedE6 {p q : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p
     ¬ p ∣ q ^ 36 * (geomSum 2 2 q * geomSum 3 2 q *
       (geomSum 2 5 q * geomSum 2 3 q * geomSum 2 1 q) *
         (geomSum 2 9 q * geomSum 2 6 q * geomSum 2 4 q * geomSum 3 1 q)) := by
-  have hq1 := TableBExc.cast_eq_one_of_dvd_sub_one hq hpq
+  have hq1 := cast_eq_one_of_dvd_sub_one hq hpq
   have h1152 : ¬ p ∣ 1152 := by
     intro h
     have h' : p ∣ 2 ^ 7 * 3 ^ 2 := by norm_num; exact h
@@ -98,7 +99,7 @@ theorem exists_conj_le_twTorusPow {p : ℕ} (hp : p.Prime)
       E.map (MulAut.conj g).toMonoidHom ≤ twTorusPow K σ p := by
   have : Finite (Module.End K (RootModule TwistTag.E6.tag K)) := Module.finite_of_finite K
   obtain ⟨g, hg⟩ := TableBF4.exists_conj_le_of_not_dvd_index hp hidx
-    (TableB.isPGroup_of_isElemAbelian hE)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   refine ⟨g, fun x hx => ⟨?_, ?_⟩⟩
   · have hx' : (x : ModGL TwistTag.E6.tag K) ∈ graphFixedRootTorus TwistTag.E6 K σ :=
       Subgroup.mem_subgroupOf.mp (hg hx)
@@ -121,7 +122,7 @@ section Univ
 theorem ggOrdPToralMax_twistedE6_split {f p : ℕ} (hf : 1 ≤ f) (hp : p.Prime) (hp5 : 5 ≤ p)
     (hpq : p ∣ 2 ^ f - 1) : GGOrdPToralMax (twistedE6Group 2 f) p := by
   obtain ⟨π, hπ, hkerπ, -, -⟩ := LayerSixE.exists_model_twistedE6 hf
-  have hC := ggOrdPToralMax_graphFixedRootGroup_E6 hf (card_galoisField_two_mul f hf)
+  have hC := ggOrdPToralMax_graphFixedRootGroup_E6 hf (LieKnownR2.ExcPos.excU7Cover_card_field f hf)
     (frobQ_apply 2 f) hp hp5 hpq
   have : Finite (Module.End (GaloisField 2 (2 * f))
     (RootModule TwistTag.E6.tag (GaloisField 2 (2 * f)))) :=

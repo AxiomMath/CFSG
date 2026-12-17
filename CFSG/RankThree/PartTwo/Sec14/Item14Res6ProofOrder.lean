@@ -106,7 +106,7 @@ theorem relIndex_modEq_one (h415 : Sec4.Item4_15)
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv]
         simpa [mul_assoc] using ht''
       have heq := conjugate_eq_of_le_normalizer h415 hX P hconj
-      have hhN : (h : X) ∈ N := conjugate_eq_iff_mem_normalizer.mp heq
+      have hhN : (h : X) ∈ N := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp heq
       rw [QuotientGroup.eq]
       exact Subgroup.mem_subgroupOf.mpr (by simpa using inv_mem hhN)
     have hTd : Nat.card T ∣ 3 ^ 3 := Dvd.intro_left _ (by rw [horb]; norm_num)
@@ -195,10 +195,10 @@ theorem le_normalizer_of_solvable (h415 : Sec4.Item4_15)
       rw [hj']
       interval_cases j <;> omega
   intro g hg
-  refine conjugate_eq_iff_mem_normalizer.mp (hwc g ?_)
+  refine OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp (hwc g ?_)
   refine (Subgroup.map_mono hZU).trans ?_
   change conjugate U' g ≤ P
-  rw [conjugate_eq_of_mem_normalizer (hHN hg)]
+  rw [Quasithin.SteinbergBS.conjugate_of_mem_normalizer (hHN hg)]
   exact hU'P
 
 theorem false_of_card_five

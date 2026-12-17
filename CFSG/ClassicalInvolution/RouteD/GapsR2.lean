@@ -251,9 +251,6 @@ theorem r2_correspondence [Finite G] {Ω : Set (Subgroup G)} (hΩ : InClass p f 
   · exact corr_commutes hΩ hP1 (hperf i) (he N) hR₀
   · exact corr_commutes hΩ hP1 (hperf i) (he N) hRβ
 
-theorem commutes_symm {H : Type*} [Group H] {A B : Subgroup H} (h : Commutes A B) :
-    Commutes B A := fun a ha b hb => (h b hb a ha).symm
-
 theorem le_centralizer_iff_locImg [Finite G] {Ω : Set (Subgroup G)} (hΩ : InClass p f Ω) {x : G}
     (hP1 : LocalOddCentral Ω {x}) {L : Subgroup G} (hL : L ∈ centralizingMembers Ω {x})
     (y : ↥(locLayer Ω x)) :
@@ -333,8 +330,8 @@ theorem commutes_iff_le_centralizer {Ω : Set (Subgroup G)} [Finite G] (hMFZ : F
   · intro h
     have hKβt : Kβ ∈ centralizingMembers Ω {t} := ⟨hKβ, le_centralizer_of_isClassicalMember ht⟩
     rcases commutes_or_eq_of_involution hMFZ hΩ hex hP1 D hKβt ⟨hN, h⟩ ht with hc | rfl
-    · exact commutes_symm hc
-    · exact absurd (commutes_symm hN0) hnc
+    · exact Commutes.symm hc
+    · exact absurd (Commutes.symm hN0) hnc
 
 theorem ncard_eq_of_equiv {α β : Type*} {A : Set α} {B : Set β} (e : A ≃ B) (P : α → Prop)
     (Q : β → Prop) (h : ∀ a : A, P a.1 ↔ Q (e a).1) :

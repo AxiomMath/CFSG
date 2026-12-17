@@ -9,28 +9,13 @@ import CFSG.LocalAnalysis.StandardType.GGTablePThreeLinJNoTriD4
 import CFSG.LocalAnalysis.StandardType.GGTablePThreeLinJNoD4Odd
 import CFSG.LocalAnalysis.StandardType.GGTablePThreeLinJA1
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeLinMark
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.StandardType.TablePThreeKG
 
 open CFSG CFSG.Assembly
-
-private theorem charP_two_of_card_pow {F : Type} [Field F] [Finite F] {k : ℕ} (hk : 1 ≤ k)
-    (h : Nat.card F = 2 ^ k) : CharP F 2 := by
-  have : Fintype F := Fintype.ofFinite F
-  apply ringChar.of_eq
-  rw [FiniteField.even_card_iff_char_two, ← Nat.card_eq_fintype_card, h]
-  apply Nat.mod_eq_zero_of_dvd
-  obtain ⟨t, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : k ≠ 0)
-  exact ⟨2 ^ t, by rw [pow_succ]; ring⟩
-
-private theorem two_le_of_three_dvd_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) (h : 3 ∣ 2 ^ n - 1) :
-    2 ≤ n := by
-  by_contra hlt
-  have hn1 : n = 1 := by omega
-  subst hn1
-  norm_num at h
 
 private theorem label_eq_of_rank {lab : LargeEvenLabel} {r : ℕ} (htag : lab.tag = .A)
     (hrank : lab.rank = r) : lab = ⟨.A, r, lab.n⟩ := by
@@ -75,7 +60,7 @@ private theorem linFrame {X : Type} [Group X] [Finite X] {A : Subgroup (MulAut X
     have h := hlab
     simp only [LargeEvenInLambda2] at h
     exact h.2.1
-  have hcharK : CharP K 2 := charP_two_of_card_pow hn1 hcardK
+  have hcharK : CharP K 2 := ASVolI.burnsideB49_charP_two hn1 hcardK
   have hsplitK : 3 ∣ Nat.card K - 1 ∨ Nat.card K = 2 := by
     have hsplit := hPK.2.1
     rw [hcardK]
@@ -91,7 +76,7 @@ private theorem linFrame {X : Type} [Group X] [Finite X] {A : Subgroup (MulAut X
     hj2p', hm3p', hm2p'⟩ := hshape
   have hcardE : Nat.card E = (2 ^ n) ^ j := by rw [hEcard, hcardK]
   have hcharE : CharP E 2 :=
-    charP_two_of_card_pow (Nat.mul_pos hn1 hj1) (by rw [hcardE, pow_mul])
+    ASVolI.burnsideB49_charP_two (Nat.mul_pos hn1 hj1) (by rw [hcardE, pow_mul])
   have hLinJ : LinJ J m E := ⟨hm2, hm2E, hJiso⟩
   have hj3p : j = 3 → 3 ∣ 2 ^ n - 1 ∧ rank + 1 = 3 * m := by
     intro hj
@@ -179,7 +164,7 @@ private theorem linCell2
   have hmarkX8 : LargeEvenMarking X (fun l _ _ _ _ _ => l = ⟨.A, 8, lab.n⟩) :=
     largeEvenMarking_mono (fun l R _ I F' θ h => h.trans hlab_eq) hmark
   have hAll := linMark_holds X 8 lab.n (by norm_num) hn2 hmarkX8
-  exact ggMarkingAll_mono (fun lab R _ I F' θ hEq hsp => by
+  exact NbrLangTypeA.ggMarkingAll_mono (fun lab R _ I F' θ hEq hsp => by
     rw [hEq]
     exact Or.inr (Or.inr (Or.inl ⟨rfl, rfl, h3n⟩))) hAll
 
@@ -254,7 +239,7 @@ private theorem linCell6
   have hmarkX5 : LargeEvenMarking X (fun l _ _ _ _ _ => l = ⟨.A, 5, lab.n⟩) :=
     largeEvenMarking_mono (fun l R _ I F' θ h => h.trans hlab_eq) hmark
   have hAll := linMark_holds X 5 lab.n (by norm_num) hn2 hmarkX5
-  exact ggMarkingAll_mono (fun lab R _ I F' θ hEq hsp => by
+  exact NbrLangTypeA.ggMarkingAll_mono (fun lab R _ I F' θ hEq hsp => by
     rw [hEq]
     exact Or.inl ⟨rfl, rfl, h3n⟩) hAll
 

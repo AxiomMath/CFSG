@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec6Model
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec6Quot
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78UnitaryLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -87,7 +91,7 @@ theorem exists_u3TorusK {L P : Subgroup G} (hZ : Odd (Nat.card (center L))) {f :
     · rintro ⟨x, rfl⟩
       exact ⟨⟨x, hP.le x.2⟩, x.2, rfl⟩
   have hPZ : P' ⊓ center L = ⊥ :=
-    AschbacherTightEmbedding.two_subgroup_of_odd_eq_bot _ (center L) hP'.to_inf_left hZ
+    two_in_odd_eq_bot _ (center L) hP'.to_inf_left hZ
       inf_le_right
   have hinjP : ∀ p ∈ P', ρ p = 1 → p = 1 := fun p hp h1 => by
     have : p ∈ P' ⊓ center L := mem_inf.mpr ⟨hp, hker ▸ MonoidHom.mem_ker.mpr h1⟩
@@ -173,7 +177,7 @@ theorem exists_u3TorusK {L P : Subgroup G} (hZ : Odd (Nat.card (center L))) {f :
     inferInstance, card_unitaryCoverFixedField hfixed, ?_⟩
   ·
     rw [show Nat.card K = Nat.card K' from Subgroup.card_map_of_injective L.subtype_injective,
-      card_comap_of_surjective' ρ hρ, hker]
+      ggRCSS_card_comap_of_surjective ρ hρ, hker]
     exact (u3_odd_card_torusK J hJ hf hcard hfixed).mul hZ
   · apply le_antisymm
     · refine sup_le (le_inf (le_inf hP.le le_normalizer) ?_) ?_
@@ -246,7 +250,7 @@ theorem exists_u3TorusK {L P : Subgroup G} (hZ : Odd (Nat.card (center L))) {f :
         intro y
         obtain ⟨w, rfl⟩ := eJ.surjective y
         rw [← map_mul, ← map_mul, (mem_center_iff.mp hz) w]
-      rw [u3_center_SL2_eq_bot, mem_bot] at h1
+      rw [center_sl_eq_bot, mem_bot] at h1
       rw [mem_bot]
       exact eJ.injective (h1.trans (map_one eJ).symm)
     obtain ⟨eX⟩ := nonempty_quotCenter_commutator_equiv ρ hρ hker.le

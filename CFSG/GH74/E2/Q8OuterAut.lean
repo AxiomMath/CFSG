@@ -41,6 +41,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -81,9 +82,6 @@ private theorem q8aut_twisted :
     ∀ σ : MulAut (QuaternionGroup 2), IsInvAut σ → ¬ IsInnerAut σ →
     ∀ q, q * σ q = 1 → ∃ d, q = d * (σ d)⁻¹ :=
   Certificates.certificate5017.2.2
-
-private theorem q8_sq_eq_one : ∀ x : QuaternionGroup 2, x * x = 1 →
-    x = 1 ∨ x = QuaternionGroup.a 2 := by decide
 
 end Q8AutFacts
 
@@ -147,7 +145,7 @@ theorem q8_fixed_pts
         rw [← map_mul]
         have : (⟨t, htQ⟩ : ↥Q) * ⟨t, htQ⟩ = 1 := Subtype.ext ht2
         rw [this, map_one]
-      rcases q8_sq_eq_one _ h1 with h2 | h2
+      rcases quat_mul_self _ h1 with h2 | h2
       · exfalso
         apply ht1
         have : (⟨t, htQ⟩ : ↥Q) = 1 := by

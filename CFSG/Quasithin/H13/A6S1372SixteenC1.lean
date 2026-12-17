@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A6S1372SixteenB51
 public import CFSG.Quasithin.H13.A6S1372SixteenNat
 public import CFSG.Quasithin.H13.A6S1372Seventeen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -55,7 +57,7 @@ theorem cLT_le_normalizer_I_sup :
     (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) ≤
       Subgroup.normalizer ((C.I ⊔ pCoreOf 2 H : Subgroup G) : Set G) := by
   have hF := S.hypF91 hNS h13315 h1356two hH
-  refine A5.le_normalizer_of_forall_conj_mem fun q hq x hx => ?_
+  refine CFSG.le_normalizer_of_conj fun q hq x hx => ?_
   have h1 := C.cLT_le_normalizer_I hNS h13315 h1356two hH hhat hq
   have h2 : q ∈ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
     le_normalizer_pCoreOf 2 H (hF.T_le_H (S.cLT_le_T hhat hq))
@@ -76,7 +78,7 @@ theorem mem_I_sup_of_mem_L
   have hnorm := C.cLT_le_normalizer_I_sup hNS h13315 h1356two hH hhat hal
   obtain ⟨k, hk⟩ := S.h13.sylow.1 ⟨_, S.cLT_le_T hhat hal⟩
   have hqk : (a⁻¹ * l) ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  obtain ⟨a', ha', he⟩ := A5.pow_mem_mul_of_normalizes ha hnorm (2 ^ k)
+  obtain ⟨a', ha', he⟩ := exists_pow_eq_mul ha hnorm (2 ^ k)
   rw [hqk, mul_one, mul_inv_cancel_left] at he
   have h4 : l = (l ^ 2 ^ k) ^ 2 ^ k := by
     rw [← pow_mul, ← mul_pow, show (2 * 2 : ℕ) = 4 by norm_num, pow_eq_pow_mod _ hl3,
@@ -302,7 +304,7 @@ theorem KData.fix_commV_tilde (hhat : ¬ IsHatA6 L)
     have hle : commSub (commSub W0 Kt) D ≤ fixV (Subgroup.zpowers ct) := by
       rw [commSub, Subgroup.closure_le]
       rintro _ ⟨d, hd, v, hv, rfl⟩
-      rw [SetLike.mem_coe, CFSG.Quasithin.H.mem_fixV_zpowers_iff]
+      rw [SetLike.mem_coe, mem_fixV_zpowers_iff_apply]
       obtain ⟨⟨a, haH⟩, ha, rfl⟩ := (A6Mod.mem_autSec_iff hHU hHV
         (C.UHg_le_H hNS h13315 h1356two hH hab hhat)).1 (hDUg hd)
       obtain ⟨u, hu, rfl⟩ := commSub_le_of_invariant hKW0 hv
@@ -316,7 +318,7 @@ theorem KData.fix_commV_tilde (hhat : ¬ IsHatA6 L)
       congr 1
       apply Subtype.ext
       rw [Setup.rho_apply_coe, ← hcz, mul_inv_cancel_right]
-    exact fun x hx => CFSG.Quasithin.H.mem_fixV_zpowers_iff.1 (hle hx)
+    exact fun x hx => mem_fixV_zpowers_iff_apply.1 (hle hx)
   have hfix := A6NatPair.fix_of_two_nat hF2 hind hreal hDmin.1 hDL hNL hNU' hN hUN hcKt hcN
     hcUU hc3' hcD
   intro x hx
@@ -362,7 +364,7 @@ theorem KData.le_centralizer_U0 (hhat : ¬ IsHatA6 L)
       fixV (Subgroup.zpowers (A6Mod.secAct hHU hHC ⟨c, hcH⟩)) := by
     rw [commV, Subgroup.closure_le]
     rintro _ ⟨ψ, hψ, v, rfl⟩
-    rw [SetLike.mem_coe, CFSG.Quasithin.H.mem_fixV_zpowers_iff]
+    rw [SetLike.mem_coe, mem_fixV_zpowers_iff_apply]
     obtain ⟨k, hkK, rfl⟩ := (A6Mod.mem_autSec_iff hHU hHC hKH).1 hψ
     obtain ⟨u, rfl⟩ := InternalSec.secMk_surjective _ v
     set x := InternalSec.secMk ((fsuV1 T V).subgroupOf (conjClosure S.V3 H)) u with hx
@@ -389,7 +391,7 @@ theorem KData.le_centralizer_U0 (hhat : ¬ IsHatA6 L)
         ((Subgroup.centralizer (pCoreOf 2 H : Set G)).subgroupOf (conjClosure S.V3 H))) := by
       rw [hK.2.2.2.2.2.2.2.1]
       exact Subgroup.mem_top w
-    exact Subgroup.mem_bot.2 (hcfix w hw (CFSG.Quasithin.H.mem_fixV_zpowers_iff.1 (hle hwK)))
+    exact Subgroup.mem_bot.2 (hcfix w hw (mem_fixV_zpowers_iff_apply.1 (hle hwK)))
   have hcard := S.card_V3_plus hNS h13315 h1356two hH h13314
   rw [hbot, Subgroup.card_bot] at hcard
   omega

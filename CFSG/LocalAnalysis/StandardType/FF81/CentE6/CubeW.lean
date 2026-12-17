@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.FF81.CentE6.MatJ
+import CFSG.Init.Core
 
 public section
 
@@ -60,12 +61,6 @@ private theorem u_update_zero_eq_zero (v : Fin 3 → Fin 6) (t0 t1 : Fin 3)
   rw [u]
   exact hz
 
-private theorem coe_elem (i j : Fin 6) (hij : i ≠ j) :
-    (elem i j : Matrix (Fin 6) (Fin 6) (ZMod 2)) = 1 + Matrix.single i j 1 := by
-  unfold elem
-  rw [dite_eq_right hij]
-  exact Matrix.SpecialLinearGroup.transvection_coe hij 1
-
 private theorem cubeAct_elem_u (i j : Fin 6) (hij : i ≠ j) (v : Fin 3 → Fin 6)
     (t0 : Fin 3) (ht0 : v t0 = j) (huniq : ∀ t, v t = j → t = t0) :
     cubeAct (elem i j) (u v) = u v + u (Function.update v t0 i) := by
@@ -80,12 +75,12 @@ private theorem cubeAct_elem_u (i j : Fin 6) (hij : i ≠ j) (v : Fin 3 → Fin 
         from Matrix.SpecialLinearGroup.coe_GL_coe_matrix _]
     by_cases ht : t = t0
     · subst ht
-      rw [Function.comp_apply, Function.update_self, ht0, coe_elem i j hij, Matrix.add_mulVec,
+      rw [Function.comp_apply, Function.update_self, ht0, elem_coe_of_ne i j hij, Matrix.add_mulVec,
         Matrix.one_mulVec, Matrix.single_mulVec_eq]
       simp [A5Cube.e, mul_one]
     · rw [Function.comp_apply, Function.update_of_ne ht]
       have hvj : v t ≠ j := fun h => ht (huniq t h)
-      rw [coe_elem i j hij, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.single_mulVec_eq]
+      rw [elem_coe_of_ne i j hij, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.single_mulVec_eq]
       simp [A5Cube.e, hvj]
   rw [u, cubeAct, A5Cube.rho_ιMulti, hfun]
   rw [AlternatingMap.map_update_add]
@@ -104,14 +99,10 @@ private theorem cubeAct_elem_u_of_notMem (i j : Fin 6) (hij : i ≠ j) (v : Fin 
     rw [show (↑(Matrix.SpecialLinearGroup.toGL (elem i j)) :
         Matrix (Fin 6) (Fin 6) (ZMod 2)) = (elem i j : Matrix (Fin 6) (Fin 6) (ZMod 2))
         from Matrix.SpecialLinearGroup.coe_GL_coe_matrix _]
-    rw [Function.comp_apply, coe_elem i j hij, Matrix.add_mulVec, Matrix.one_mulVec,
+    rw [Function.comp_apply, elem_coe_of_ne i j hij, Matrix.add_mulVec, Matrix.one_mulVec,
       Matrix.single_mulVec_eq]
     simp [A5Cube.e, h t]
   rw [u, cubeAct, A5Cube.rho_ιMulti, hfun]
-
-private theorem elem_zero_five : elem (0 : Fin 6) 5 = CFSG.Holt.SL6.stdTransvection := by
-  unfold elem CFSG.Holt.SL6.stdTransvection
-  rw [dite_eq_right (show (0 : Fin 6) ≠ 5 by decide)]
 
 private def Good (v : Fin 3 → Fin 6) : Prop :=
   (∀ t, v t ≠ 5) ∧ ∃ t, v t = 0
@@ -321,7 +312,7 @@ private theorem generator_mem_FixVec_zero (i j : Fin 6) (hij : i ≠ j) (hj : 1 
     elem i j ∈ FixVec (A5Cube.e (ZMod 2) 0) := by
   change (elem i j : Matrix (Fin 6) (Fin 6) (ZMod 2)).mulVec (A5Cube.e (ZMod 2) 0)
     = A5Cube.e (ZMod 2) 0
-  rw [coe_elem i j hij, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.single_mulVec_eq]
+  rw [elem_coe_of_ne i j hij, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.single_mulVec_eq]
   rw [show (A5Cube.e (ZMod 2) 0) j = 0 from by
     simp [A5Cube.e, show j ≠ 0 from fun h => by rw [h] at hj; simp at hj]]
   simp
@@ -330,7 +321,7 @@ private theorem generator_mem_FixVec_five (i j : Fin 6) (hij : i ≠ j) (hj : j.
     elem i j ∈ FixVec (A5Cube.e (ZMod 2) 5) := by
   change (elem i j : Matrix (Fin 6) (Fin 6) (ZMod 2)).mulVec (A5Cube.e (ZMod 2) 5)
     = A5Cube.e (ZMod 2) 5
-  rw [coe_elem i j hij, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.single_mulVec_eq]
+  rw [elem_coe_of_ne i j hij, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.single_mulVec_eq]
   rw [show (A5Cube.e (ZMod 2) 5) j = 0 from by
     simp [A5Cube.e, show j ≠ 5 from fun h => by rw [h] at hj; simp at hj]]
   simp
@@ -339,8 +330,8 @@ private theorem generator_mem_StabM0 (i j : Fin 6) (hij : i ≠ j)
     (hi1 : 1 ≤ i.val) (hi4 : i.val ≤ 4) : elem i j ∈ StabM0 := by
   intro x
   change x ∈ M0 ↔ (Matrix.SpecialLinearGroup.toLin' (elem i j)) x ∈ M0
-  rw [Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply]
-  rw [coe_elem i j hij, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.single_mulVec_eq]
+  rw [Matrix.SpecialLinearGroup.toLin'_apply]
+  rw [elem_coe_of_ne i j hij, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.single_mulVec_eq]
   simp only [one_mul]
   have hei : Pi.single i (1 : ZMod 2) ∈ M0 := by
     refine (mem_M0_iff (x := Pi.single i (1 : ZMod 2))).mpr ⟨?_, ?_⟩ <;>
@@ -417,7 +408,7 @@ private theorem enum_I3 (a b : Fin 4) (hab : a < b) :
 private theorem ym_mem_M0 {j : SL(6, ZMod 2)} (hj : j ∈ Jgrp) (i : Fin 4) :
     (j : Matrix (Fin 6) (Fin 6) (ZMod 2)).mulVec (A5Cube.e (ZMod 2) (mid i)) ∈ M0 := by
   have hx := (Jgrp_le_StabM0 hj (A5Cube.e (ZMod 2) (mid i))).mp (e_mid_mem_M0 i)
-  rwa [Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply] at hx
+  rwa [Matrix.SpecialLinearGroup.toLin'_apply] at hx
 
 private theorem jj_fix_zero {j : SL(6, ZMod 2)} (hj : j ∈ Jgrp) :
     (j : Matrix (Fin 6) (Fin 6) (ZMod 2)).mulVec (A5Cube.e (ZMod 2) 0) = A5Cube.e (ZMod 2) 0 :=
@@ -458,9 +449,6 @@ private theorem minor_eq {j : SL(6, ZMod 2)} (hj : j ∈ Jgrp)
     Matrix.cons_val_zero, Matrix.cons_val_one] at hc
   simpa [ym, cv, eq_comm, mul_comm] using hc
 
-private theorem exists_ne_two : ∀ i a : Fin 4, i ≠ a → ∃ k : Fin 4, k ≠ i ∧ k ≠ a := by
-  decide
-
 private theorem minor_eq_all {j : SL(6, ZMod 2)} (hj : j ∈ Jgrp)
     (h : ∀ w ∈ Wsp, cubeAct j w = w) (i k a b : Fin 4) :
     ym j i a * ym j k b - ym j i b * ym j k a =
@@ -481,7 +469,7 @@ private theorem minor_eq_all {j : SL(6, ZMod 2)} (hj : j ∈ Jgrp)
 
 private theorem ym_offdiag {j : SL(6, ZMod 2)} (hj : j ∈ Jgrp)
     (h : ∀ w ∈ Wsp, cubeAct j w = w) {i a : Fin 4} (hia : i ≠ a) : ym j i a = 0 := by
-  obtain ⟨k, hki, hka⟩ := exists_ne_two i a hia
+  obtain ⟨k, hki, hka⟩ := fin4_other i a hia
   have hE1 := minor_eq_all hj h i k i k
   have hE2 := minor_eq_all hj h i k i a
   have hE3 := minor_eq_all hj h i k a k

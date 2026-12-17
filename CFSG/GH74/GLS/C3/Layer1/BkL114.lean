@@ -38,7 +38,7 @@ theorem b_lemma114_nonEven_of_leaves57 (hA : B_L114_fusion57) (hF : B_L114_final
     have hnoV2 : ¬ ∃ (x' y' : G) (K' : Subgroup G), IsV2Triple x' y' K' := by
       intro hex
       rcases p91.2.2.2 hex with h5 | h7
-      · have := card_eq_of_hasL2Model_five h5
+      · have := Th2.L625.card_of_l2_five h5
         omega
       · obtain ⟨e7⟩ := h7
         have h2520 : Nat.card (kBar K) = 2520 := by

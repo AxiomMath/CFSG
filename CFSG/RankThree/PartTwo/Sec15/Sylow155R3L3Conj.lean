@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiField
 public import CFSG.RankThree.PartTwo.KFacts.K72SLPiAut
 import CFSG.RankThree.PartTwo.KFacts.K72SLPiInndiag
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -70,13 +71,13 @@ theorem commutator_le_range_slPiConj (hK : PiField π 2 f K) (hq2 : 2 < 2 ^ f) :
   have := hK.finite
   cases π
   · have h := hK.unitary
-    have hmem := KFacts.map_mem_commutator
+    have hmem := map_mem_commutator
       ((MulAut.congr (KFacts.suCenterEquiv h hq2)).toMonoidHom.comp
         ((KFacts.centerDescend _).comp (MulAut.congr (slPiFalseEquiv 2 f K)).toMonoidHom)) hζ
     obtain ⟨y, hy, hsa⟩ := KFacts.exists_conj_of_psuConj_mem h hq2
       (KFacts.commutator_le_psuConj_range h hq2 hmem)
     exact ⟨⟨y, hy⟩, (slPiConj_eq_of_semiAct hK hy hsa).symm⟩
-  · have hmem := KFacts.map_mem_commutator
+  · have hmem := map_mem_commutator
       ((descendAut 3 K).comp (MulAut.congr (slPiTrueEquiv (2 ^ f) K)).toMonoidHom) hζ
     obtain ⟨y, hsa⟩ := KFacts.exists_conj_of_descendAut_mem
       (KFacts.commutator_le_linearAutGroup hmem)

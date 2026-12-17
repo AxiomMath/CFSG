@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6DInputs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,56 +16,6 @@ section Center
 
 variable {K : Type} [Field K]
 
-theorem statedSL_eq_range_toGL (n : ℕ) (K : Type) [Field K] :
-    StatedSL n K = (SpecialLinearGroup.toGL :
-      SpecialLinearGroup (Fin n) K →* GL (Fin n) K).range :=
-  CFSG.Open.StatedAPI.statedSL_eq_range_toGL n K
-
-theorem center_statedSL_two_eq_bot [CharP K 2] :
-    Subgroup.center ↥(StatedSL 2 K) = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hzr : (z : GL (Fin 2) K) ∈ (SpecialLinearGroup.toGL :
-      SpecialLinearGroup (Fin 2) K →* GL (Fin 2) K).range := by
-    rw [← statedSL_eq_range_toGL]; exact z.2
-  obtain ⟨s, hs⟩ := hzr
-  have hsc : s ∈ Subgroup.center (SpecialLinearGroup (Fin 2) K) := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    apply SpecialLinearGroup.toGL_injective
-    rw [map_mul, map_mul, hs]
-    have hg : (SpecialLinearGroup.toGL g : GL (Fin 2) K) ∈ StatedSL 2 K := by
-      rw [statedSL_eq_range_toGL]; exact ⟨g, rfl⟩
-    have := Subgroup.mem_center_iff.mp hz ⟨_, hg⟩
-    exact congrArg (fun w : ↥(StatedSL 2 K) => (w : GL (Fin 2) K)) this
-  obtain ⟨r, hr, hrs⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hsc
-  rw [Fintype.card_fin] at hr
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have hr0 : (r + 1) ^ 2 = 0 := by linear_combination hr + (r + 1) * h2
-  have hr1 : r = 1 := by
-    have h := pow_eq_zero_iff (two_ne_zero) |>.mp hr0
-    have : r = -1 := eq_neg_of_add_eq_zero_left h
-    rw [this, CharTwo.neg_eq]
-  rw [hr1, map_one] at hrs
-  have h1 : s = 1 := Subtype.ext hrs.symm
-  rw [h1, map_one] at hs
-  rw [Subgroup.mem_bot]
-  exact Subtype.ext hs.symm
-
-theorem charP_two_of_card_eq_two_pow [Finite K] {n : ℕ} (h : Nat.card K = 2 ^ n) :
-    CharP K 2 := by
-  obtain ⟨p, hp⟩ := CharP.exists K
-  have := hp
-  have := Fintype.ofFinite K
-  obtain ⟨m, hpp, hm⟩ := FiniteField.card K p
-  have hpd : p ∣ 2 ^ n := by
-    rw [← h, Nat.card_eq_fintype_card, hm]
-    exact dvd_pow_self p m.ne_zero
-  have hp2 : p = 2 :=
-    (Nat.prime_dvd_prime_iff_eq hpp Nat.prime_two).mp (hpp.dvd_of_dvd_pow hpd)
-  rw [hp2] at hp
-  exact hp
-
 theorem exists_central_ne_one_of_scalar_mem {H : Subgroup (GL (Fin 3) K)} {ω : Kˣ} (hω : ω ≠ 1)
     (hmem : Matrix.GeneralLinearGroup.scalar (Fin 3) ω ∈ H) :
     ∃ c ∈ Subgroup.center ↥H, c ≠ 1 := by
@@ -75,14 +26,9 @@ theorem exists_central_ne_one_of_scalar_mem {H : Subgroup (GL (Fin 3) K)} {ω : 
   simp only [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, diagonal_apply_eq] at h'
   exact Units.ext h'
 
-theorem exists_units_orderOf_three [Finite K] (h3 : 3 ∣ Nat.card K - 1) :
-    ∃ ω : Kˣ, orderOf ω = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact exists_prime_orderOf_dvd_card' (G := Kˣ) 3 (by rwa [Nat.card_units])
-
 theorem exists_central_ne_one_statedSL_three [Finite K] (h3 : 3 ∣ Nat.card K - 1) :
     ∃ c ∈ Subgroup.center ↥(StatedSL 3 K), c ≠ 1 := by
-  obtain ⟨ω, hω⟩ := exists_units_orderOf_three h3
+  obtain ⟨ω, hω⟩ := exists_unit_orderOf_three h3
   have hω3 : ω ^ 3 = 1 := hω ▸ pow_orderOf_eq_one ω
   have hω1 : ω ≠ 1 := fun h => by rw [h, orderOf_one] at hω; omega
   refine exists_central_ne_one_of_scalar_mem hω1 ?_
@@ -108,7 +54,7 @@ theorem exists_central_ne_one_statedSU_three [Finite K] {q : ℕ} (hK : Nat.card
       ring
     rw [this]
     exact Dvd.dvd.mul_left h3 _
-  obtain ⟨ω, hω⟩ := exists_units_orderOf_three h3K
+  obtain ⟨ω, hω⟩ := exists_unit_orderOf_three h3K
   have hω3 : ω ^ 3 = 1 := hω ▸ pow_orderOf_eq_one ω
   have hω1 : ω ≠ 1 := fun h => by rw [h, orderOf_one] at hω; omega
   refine exists_central_ne_one_of_scalar_mem hω1 ?_
@@ -133,7 +79,7 @@ end Center
 theorem not_isLTwoOddPow_of_central {X : Type*} [Group X] (hc : ∃ c ∈ Subgroup.center X, c ≠ 1) :
     ¬ IsLTwoOddPow X := by
   rintro ⟨K', _, _, n, -, -, hK, ⟨e⟩⟩
-  have : CharP K' 2 := charP_two_of_card_eq_two_pow hK
+  have : CharP K' 2 := YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨c, hcz, hc1⟩ := hc
   have hz : e c ∈ Subgroup.center ↥(StatedSL 2 K') := by
     rw [Subgroup.mem_center_iff] at hcz ⊢
@@ -141,7 +87,7 @@ theorem not_isLTwoOddPow_of_central {X : Type*} [Group X] (hc : ∃ c ∈ Subgro
     apply e.symm.injective
     rw [map_mul, map_mul, e.symm_apply_apply]
     exact hcz _
-  rw [center_statedSL_two_eq_bot, Subgroup.mem_bot] at hz
+  rw [GroupTheory.GomiThm45Counterexample.center_statedSL_two_eq_bot_g45ja, Subgroup.mem_bot] at hz
   exact hc1 (e.injective (hz.trans e.map_one.symm))
 
 theorem not_isLTwoOddPow_of_isSLThreeExc {X : Type*} [Group X] (h : IsSLThreeExc X) :

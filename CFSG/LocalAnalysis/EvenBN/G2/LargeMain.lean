@@ -10,8 +10,6 @@ public section
 namespace CFSG.LocalAnalysis.EvenBN.G2
 
 open Subgroup CFSG.Open CFSG.Blueprint
-open CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1SylowAux
-  (conj_inf conj_eq_of_mem_normalizer)
 open scoped CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductCase
 
 
@@ -26,12 +24,12 @@ theorem complement₂_of_eight (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L
   have hQ := h.qFacts_of_eight d hK h8
   obtain ⟨hsup, hlevi⟩ := h.yamada_5_60_2 hW d hK hQ
   have htN₂ : t ∈ normalizer (yamadaN₂ d t : Set G) :=
-    ProductK2Aux.t_mem_normalizer_N₂_aux hW h d hK hQ
+    SeriesCentersAux.t_mem_normalizer_N₂ hW h d hK hQ
   have hJ₄ : ∀ j ∈ (d.J₄ : Subgroup G), j * t = t * j := fun j hj =>
     mem_centralizer_singleton_iff.1
       (Subgroup.mem_inf.1 (h.J_le_centralizer_inf_normalizer_S d (J₄_le_J d hj))).1
   refine ⟨le_rfl, h.yamada_5_60_3 hW d hK h8, hsup, ?_, hlevi⟩
-  rw [conj_inf, conj_eq_of_mem_normalizer htN₂, ProductN3Aux.conj_centralizer_of_commute hJ₄]
+  rw [TrialityD4.ProductCase.ProductN1Aux.conjg_inf, TrialityD4.ProductCase.ProductN2Aux.conjT_eq_self_of_mem_normalizer htN₂, ProductN3Aux.conj_centralizer_of_commute hJ₄]
 
 end Setup
 

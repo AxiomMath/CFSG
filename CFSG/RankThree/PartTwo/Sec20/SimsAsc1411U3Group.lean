@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SteinbergBNUnitaryThreeOuterInvolutionRigidity
 import CFSG.RankThree.PartTwo.Sec20.SimsAsc1411U3Four
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -45,19 +46,6 @@ theorem exists_odd_dvd_orderOf_mul_inv_U3 {D : Type} [Group D] {m : ℕ} (hm : 2
   refine ⟨ζ x₀, n, hn, hn105, ?_⟩
   rw [hζ, ← map_inv, ← map_mul, MulEquiv.orderOf_eq]
   exact hdvd
-
-theorem congr_mem_range_conj_iff {G H : Type*} [Group G] [Group H] (e : G ≃* H) (β : MulAut G) :
-    MulAut.congr e β ∈ (MulAut.conj : H →* MulAut H).range ↔
-      β ∈ (MulAut.conj : G →* MulAut G).range := by
-  constructor
-  · rintro ⟨y, hy⟩
-    refine ⟨e.symm y, MulEquiv.ext fun g => e.injective ?_⟩
-    have h1 := congrArg (fun γ : MulAut H => γ (e g)) hy
-    simp only [MulAut.conj_apply, MulAut.congr_apply] at h1
-    simp [MulAut.conj_apply, h1]
-  · rintro ⟨y, rfl⟩
-    refine ⟨e y, MulEquiv.ext fun g => ?_⟩
-    simp [MulAut.conj_apply, MulAut.congr_apply]
 
 theorem exists_hom_ringEquiv_of_U3 {D : Type} [Group D] {m : ℕ} (hm : 2 ≤ m)
     (hD : StatedClassicalModel D .PSU 3 2 m) :

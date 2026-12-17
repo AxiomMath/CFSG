@@ -19,6 +19,9 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section2.AppendixIInpu
 import Mathlib.NumberTheory.Multiplicity
 import Mathlib.Data.Nat.MaxPowDiv
 import Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.QuotientGroup.Defs
 
 namespace CFSG
 end CFSG
@@ -85,7 +88,7 @@ private noncomputable def chapter2_claim10_ringAutToAlgAut
     {F : Type*} [Field F] (ell : ℕ) [Fact (Nat.Prime ell)]
     [CharP F ell] [Algebra (ZMod ell) F] :
     (F ≃+* F) →* (F ≃ₐ[ZMod ell] F) where
-  toFun e := AlgEquiv.ofRingEquiv (R := ZMod ell) (A₁ := F) (A₂ := F) (f := e) (by
+  toFun e := AlgEquiv.ofCommutes (R := ZMod ell) (A₁ := F) (A₂ := F) (e := e) (by
     intro x
     have h :
         (e.toRingHom.comp (algebraMap (ZMod ell) F) : ZMod ell →+* F) =
@@ -265,28 +268,6 @@ private theorem chapter2_claim10_fixed_field_classification_of_local_control
     · exact ⟨hAprime, Or.inr (Or.inl (by simpa [hellFive] using hFieldEll))⟩
   · exact ⟨hAprime, Or.inr (Or.inr hFieldNine)⟩
 
-
-private theorem chapter2_claim10_nearField_commutative_of_unitEquiv
-    {G F : Type*} [Group G] [PFAppendixII.RightNearField F]
-    (Q P : Subgroup G) (unitEquiv : nearFieldStar Q P ≃* Fˣ)
-    (hstar : IsMulCommutative (nearFieldStar Q P)) :
-    IsMulCommutative F := by
-  have hUnits : IsMulCommutative Fˣ := by
-    let : IsMulCommutative (nearFieldStar Q P) := hstar
-    refine ⟨⟨fun x y => ?_⟩⟩
-    apply unitEquiv.symm.injective
-    rw [map_mul, map_mul]
-    exact (IsMulCommutative.is_comm (M := nearFieldStar Q P)).comm _ _
-  let : IsMulCommutative Fˣ := hUnits
-  refine ⟨⟨fun x y => ?_⟩⟩
-  by_cases hx : x = 0
-  · simp [hx]
-  by_cases hy : y = 0
-  · simp [hy]
-  let ux : Fˣ := Units.mk0 x hx
-  let uy : Fˣ := Units.mk0 y hy
-  exact congrArg Units.val
-    ((IsMulCommutative.is_comm (M := Fˣ)).comm ux uy)
 
 
 /-- Checked characteristic restriction in the fixed-field argument.  This is
@@ -584,45 +565,10 @@ private theorem chapter2_claim10_proposition_one_unit_conjugation
           (PFAppendixIII.rightConjugateElem (unitLift x) (d : X)) := by rw [hy]
       _ = addLift (sigmaAct d (x : F)) := hconjAction
   exact ⟨y, hvalue, hy.symm⟩
-/-- Checked quotient-map equivalence on a subgroup disjoint from the quotient
-kernel, retaining its pointwise quotient computation. -/
-private theorem chapter2_claim10_quotientMap_subgroup_equiv_of_disjoint
-    {G : Type*} [Group G] (N Q : Subgroup G) [N.Normal]
-    (hdis : Disjoint Q N) :
-    ∃ e : Q ≃* Q.map (QuotientGroup.mk' N),
-      ∀ q : Q, (e q : G ⧸ N) = QuotientGroup.mk' N q := by
-  let pi : G →* G ⧸ N := QuotientGroup.mk' N
-  let f : Q →* Q.map pi :=
-    (pi.domRestrict Q).codRestrict (Q.map pi) (fun q => ⟨q, q.2, rfl⟩)
-  have hf_injective : Function.Injective f := by
-    intro x y hxy
-    apply Subtype.ext
-    have hpi : pi (x : G) = pi (y : G) := by
-      have hxy' := congrArg Subtype.val hxy
-      change pi (x : G) = pi (y : G) at hxy'
-      exact hxy'
-    have hdivN : (x : G) / (y : G) ∈ N :=
-      QuotientGroup.eq_iff_div_mem.mp hpi
-    have hdivQ : (x : G) / (y : G) ∈ Q := Q.div_mem x.2 y.2
-    have hdivBot : (x : G) / (y : G) ∈ (⊥ : Subgroup G) :=
-      (Subgroup.disjoint_def.mp hdis) hdivQ hdivN
-    exact div_eq_one.mp (Subgroup.mem_bot.mp hdivBot)
-  have hf_surjective : Function.Surjective f := by
-    intro z
-    rcases z.2 with ⟨g, hgQ, hg⟩
-    refine ⟨⟨g, hgQ⟩, ?_⟩
-    apply Subtype.ext
-    change pi g = (z : G ⧸ N)
-    exact hg
-  let e : Q ≃* Q.map pi := MulEquiv.ofBijective f ⟨hf_injective, hf_surjective⟩
-  refine ⟨e, ?_⟩
-  intro q
-  change pi (q : G) = (QuotientGroup.mk' N) (q : G)
-  rfl
 
 /-- Checked Proposition-One unit-coordinate equivalence, retaining the exact
 underlying `unitLift` formula. -/
-private theorem chapter2_claim10_proposition_one_units_equiv
+public theorem chapter2_claim10_proposition_one_units_equiv
     {G : Type u} {F : Type v} [Group G] [PFAppendixII.RightNearField F]
     (D Q : Subgroup G)
     (addLift : F → G) (unitLift : Fˣ → G)
@@ -966,7 +912,7 @@ public theorem chapter2_fixed_field_orders_of_Q1_ne_bot
         ⟨hxQG, hP_le_D hxP⟩
     simpa using hxBot
   obtain ⟨qpToQbar, hqpToQbar⟩ :=
-    chapter2_claim10_quotientMap_subgroup_equiv_of_disjoint
+    claim_11_quotientMap_subgroup_equiv_of_disjoint
       core QP hQP_core_disjoint
   obtain ⟨unitToQbar, hunitToQbar⟩ :=
     chapter2_claim10_proposition_one_units_equiv
@@ -999,7 +945,7 @@ public theorem chapter2_fixed_field_orders_of_Q1_ne_bot
         exact congrArg Subtype.val hq
       _ = unitLift y := hunitToQbar y
   have hFcomm : IsMulCommutative F :=
-    chapter2_claim10_nearField_commutative_of_unitEquiv
+    claim6_nearField_commutative_of_unitEquiv
       Q P unitEquivCoord hStarComm
   have hcardBridge :
       Nat.card (nearFieldStar Q P) + 1 = Nat.card F := by
@@ -1294,21 +1240,8 @@ private theorem chapter2_claim10_Q_card_eq_S_mul_Q1
   have hcomp : Q1Q.IsComplement' SQ :=
     isComplement'_of_disjoint_sup_eq_top_of_normal Q1Q SQ hdisjQ hsupQ
   have hcard := hcomp.card_mul_card
-  simpa [Q1Q, SQ, natCard_subgroupOf_eq Q1 Q hQ1_le,
-    natCard_subgroupOf_eq S Q hS_le, Nat.mul_comm] using hcard.symm
-
-private theorem chapter2_claim10_S_card_power_two
-    {G : Type*} [Group G] [Finite G]
-    (Q S : Subgroup G)
-    (hsyl : ∃ P2 : Sylow 2 Q, S = (P2 : Subgroup Q).map Q.subtype) :
-    ∃ n : ℕ, Nat.card S = 2 ^ n := by
-  obtain ⟨P2, rfl⟩ := hsyl
-  refine ⟨(Nat.card Q).factorization 2, ?_⟩
-  calc
-    Nat.card ((P2 : Subgroup Q).map Q.subtype) = Nat.card (P2 : Subgroup Q) :=
-      Subgroup.card_map_of_injective (K := (P2 : Subgroup Q))
-        (f := Q.subtype) Q.subtype_injective
-    _ = 2 ^ (Nat.card Q).factorization 2 := Sylow.card_eq_multiplicity P2
+  simpa [Q1Q, SQ, rankThree_card_subgroupOf_eq Q1 Q hQ1_le,
+    rankThree_card_subgroupOf_eq S Q hS_le, Nat.mul_comm] using hcard.symm
 
 private theorem chapter2_claim10_prime_dvd_Q1_of_dvd_nearFieldStar
     {G : Type*} [Group G] [Finite G]
@@ -1329,7 +1262,7 @@ private theorem chapter2_claim10_prime_dvd_Q1_of_dvd_nearFieldStar
       (show nearFieldStar Q P ≤ Q from inf_le_left))
   rw [hQcard] at hrQ
   rcases hr.dvd_mul.mp hrQ with hrS | hrQ1
-  · rcases chapter2_claim10_S_card_power_two Q S hsyl with ⟨n, hS⟩
+  · rcases claim3_S_card_power_two Q S hsyl with ⟨n, hS⟩
     rw [hS] at hrS
     have hrTwo : r ∣ 2 := hr.dvd_of_dvd_pow hrS
     have hre : r = 2 :=
@@ -1541,8 +1474,8 @@ private theorem chapter2_claim10_G_card
     isComplement'_of_disjoint_sup_eq_top_of_normal QH DH hdisjH hsupH
   have hHcard : Nat.card H = Nat.card Q * Nat.card D := by
     have hcard := hcompH.card_mul_card
-    rw [natCard_subgroupOf_eq Q H hA1.Q_le_H,
-      natCard_subgroupOf_eq D H hA1.D_le_H] at hcard
+    rw [rankThree_card_subgroupOf_eq Q H hA1.Q_le_H,
+      rankThree_card_subgroupOf_eq D H hA1.D_le_H] at hcard
     exact hcard.symm
   have hGQD :
       Nat.card G = (Nat.card Q + 1) * Nat.card Q * Nat.card D := by
@@ -1555,7 +1488,7 @@ private theorem chapter2_claim10_G_card
   let Z : Set G :=
     {x : G | x ∈ D ∧ PFAppendixIII.rightConjugateElem x t = x⁻¹}
   have htNormD : t ∈ Subgroup.normalizer (D : Set G) :=
-    PFchapter1section2.hypothesisA1_t_mem_normalizer_D H D Q t hA1
+    PFchapter1section1.proposition_5_involution_t_mem_normalizer_D H D Q t hA1
   have hDYZ : Nat.card D = Nat.card Y * Nat.card Z := by
     simpa [Y, Z] using
       (PFchapter1section1.lemma_a (M := G) t D hA1.involution_t
@@ -1602,8 +1535,8 @@ private theorem chapter2_claim10_G_card
     isComplement'_of_disjoint_sup_eq_top_of_normal WV PV hdisjV hsupV
   have hVcard : Nat.card V = Nat.card W * p := by
     have hcard := hcompV.card_mul_card
-    rw [natCard_subgroupOf_eq W V hWleV,
-      natCard_subgroupOf_eq P V hPleV, hch.B1.P_card] at hcard
+    rw [rankThree_card_subgroupOf_eq W V hWleV,
+      rankThree_card_subgroupOf_eq P V hPleV, hch.B1.P_card] at hcard
     exact hcard.symm
   rw [hGQD, hDcard, hVcard]
   ring
@@ -1703,7 +1636,7 @@ private theorem chapter2_claim10_card_structure
             Nat.card (fixedPointSubgroup (↥P) (↥W)) := rfl
         _ = Nat.card ((subgroupCentralizerIn W P).subgroupOf W) := by rw [hfix]
         _ = Nat.card (subgroupCentralizerIn W P) :=
-          natCard_subgroupOf_eq (subgroupCentralizerIn W P) W hcentLe
+          rankThree_card_subgroupOf_eq (subgroupCentralizerIn W P) W hcentLe
         _ = Nat.card Sigma := by rw [hSigma]; rfl
     have hmod : Nat.card W ≡ Nat.card Sigma [MOD p] := by
       rw [← hfixcard]
@@ -1761,7 +1694,7 @@ private theorem chapter2_claim10_p_part
   have hStarCard : Nat.card (nearFieldStar Q P) = p ^ m - 1 := by
     omega
   have hQplus : Nat.card Q + 1 = (p ^ m - 1) ^ p + 1 := by
-    have h4 := claim_4 H D Q K V W Q0 S Q1 P t s p hch
+    have h4 := claim_4_fixed_point_formula_obligation H D Q K V W Q0 S Q1 P t s p hch
     calc
       Nat.card Q + 1 = Nat.card (nearFieldStar Q P) ^ p + 1 := by
         simpa [nearFieldStar] using congrArg (fun n : ℕ => n + 1) h4
@@ -1996,7 +1929,7 @@ public theorem claim_10
       · rw [hS_eq_Q] at hSsuzuki
         exact hSsuzuki
     have hQcard : Nat.card Q = Nat.card Q0 ^ 3 := by
-      have h4 := claim_4 H D Q K V W Q0 S Q1 P t s p hch
+      have h4 := claim_4_fixed_point_formula_obligation H D Q K V W Q0 S Q1 P t s p hch
       have hQ0card := (claim_1 H D Q K V W Q0 S Q1 P t s p hch).2.1
       calc
         Nat.card Q = Nat.card (nearFieldStar Q P) ^ p := by

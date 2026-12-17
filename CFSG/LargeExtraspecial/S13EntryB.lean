@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.S13EntryA
 public import CFSG.LargeExtraspecial.S10EightG
 public import CFSG.LargeExtraspecial.S13Lin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
 
 public section
 
@@ -17,11 +19,6 @@ open CFSG.LargeExtraspecial.S4 CFSG.LargeExtraspecial.S6 CFSG.LargeExtraspecial.
 universe u
 
 variable {G : Type u} [Group G] [Finite G] {S : Setting G} {g : G} {t : S.O}
-
-theorem exists_ne_one_of_ne_bot {X : Type*} [Group X] {H : Subgroup X} (hH : H ≠ ⊥) :
-    ∃ x ∈ H, x ≠ 1 := by
-  obtain ⟨⟨x, hx⟩, hx1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hH
-  exact ⟨x, hx, fun h => hx1 (Subtype.ext h)⟩
 
 section Ten
 
@@ -87,7 +84,7 @@ theorem le_Rbar_of : P ≤ Rbar S g t := by
     rw [hbot, mem_bot] at h1
     calc p * r = p * r * p⁻¹ * r⁻¹ * (r * p) := by group
       _ = r * p := by rw [h1, one_mul]
-  apply cl_conj_z_ne_zero S X.haQ X.H.conj_ne
+  apply Setting.cl_conj_z_ne_zero S X.haQ X.H.conj_ne
   apply hfpf
   intro k hk
   apply fix_of_mem_normalizer X.H

@@ -1,13 +1,14 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec14.Item1418Res2ProofDefs
-public import CFSG.RankThree.PartTwo.Sec14.Item1418Res2ProofTools
 import CFSG.RankThree.PartTwo.Sec14.Item1413Res3ProofTools
 import CFSG.RankThree.PartTwo.Sec13.Item13Theta
 import CFSG.LocalAnalysis.SignalizerFunctor.AmbientCommutators
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 public import CFSG.RankThree.PartTwo.Sec14.Item1413ProofTransv
 public import CFSG.RankThree.PartTwo.Sec14.Item1413Res2ProofTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -98,7 +99,7 @@ theorem mem_scriptQ_of_m22
   obtain ⟨-, h9, hAa, -⟩ := Proof1413Res2.m22_point h131 hD' φ
   have hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := fun x hx y hy => hD'.commute hx hy
   have hc'A : c' ∈ A := hD'.mem_A
-  have hU3 : ¬ 3 ∣ Nat.card U := Proof1413Res3.not_three_dvd_of_isPGroup_two hU2
+  have hU3 : ¬ 3 ∣ Nat.card U := Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hU2
   refine ⟨⟨le_top, (isPiSubgroup_piCompl_iff Nat.prime_three U).mpr hU3, hAU⟩, fun D hD => ?_⟩
   have hD9 : Nat.card D = 9 := by
     have h := hD.2
@@ -108,10 +109,10 @@ theorem mem_scriptQ_of_m22
     Subgroup.mem_centralizer_iff.mpr fun y hy => hcomm y (hD.1 hy) x hx
   have hAUD : A ≤ Subgroup.normalizer
       ((U ⊓ Subgroup.centralizer (D : Set G) : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf hAU (hAD.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAU (hAD.trans Subgroup.le_normalizer)
   have hUD2 : IsPGroup 2 (U ⊓ Subgroup.centralizer (D : Set G) : Subgroup G) :=
     hU2.to_le inf_le_left
-  have hUD3 := Proof1413Res3.not_three_dvd_of_isPGroup_two hUD2
+  have hUD3 := Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hUD2
   have hbound : ∀ Q ∈ scriptQ A (lB A), Q ≤ Subgroup.centralizer (D : Set G) →
       Q ≤ qBound A (lB A) D := fun Q hQ hQD => by
     have h := hQ.2 D hD
@@ -129,9 +130,9 @@ theorem mem_scriptQ_of_m22
       have hVY : ⁅Y, A⁆ ≤ Y := Subgroup.le_normalizer_iff_commutator_le_left.mp hAUD
       have hAV : A ≤ Subgroup.normalizer ((⁅Y, A⁆ : Subgroup G) : Set G) := by
         intro x hx
-        refine mem_normalizer_of_map_conj_self ?_
-        rw [Subgroup.map_commutator, Late.map_conj_eq_of_mem_normalizer (hAUD hx),
-          Late.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hx)]
+        refine mem_normalizer_of_map_conj_eq_self ?_
+        rw [Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hAUD hx),
+          LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hx)]
       have hVV := CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_idempotent 3
         Nat.prime_three A Y hA.isPGroup hUD3 hAUD
       have hV := hIQB G A c L hR hfail c' hc'Γ L' hL' ⟨φ⟩ hBW
@@ -146,8 +147,8 @@ theorem mem_scriptQ_of_m22
         Subgroup.le_centralizer_iff_isMulCommutative.mpr hA.1.1
       exact Proof1413Res3.mem_scriptQ_of_le_normalizer h142 hS14 hc'Γ.1
         (inf_le_right.trans (hAc.trans (Sec13.centralizer_le_normalizer_zpowers c')))
-        (Late.le_normalizer_inf hAUD (hAC.trans Subgroup.le_normalizer))
-        (Proof1413Res3.not_three_dvd_of_isPGroup_two (hUD2.to_le inf_le_left))
+        (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAUD (hAC.trans Subgroup.le_normalizer))
+        (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two (hUD2.to_le inf_le_left))
   ·
     obtain ⟨a, haD, haB⟩ : ∃ a ∈ D, a ∉ A ⊓ L' := by
       by_contra hno

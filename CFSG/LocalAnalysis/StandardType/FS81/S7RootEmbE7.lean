@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.StandardType.FS81.RootE8Defs
 public import CFSG.LocalAnalysis.StandardType.FS81.S7Model
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotMainLift
-public import Certificates.Certificate8064
 import CFSG.LocalAnalysis.StandardType.FS81.S7R120
 import CFSG.LocalAnalysis.StandardType.FS81.S7AutAt
 import CFSG.LocalAnalysis.StandardType.FS81.S7ModelIdent
@@ -20,6 +19,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourFix
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNeighbourLift
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotInnerField
 public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -40,7 +40,7 @@ theorem exists_rootEmbedding_E7 {G : Type} [Group G] [Finite G] {b₀ : G} {K E 
     ∃ ι : adjointGroup .E8 GF₂ →* G, Function.Injective ι ∧ ι.range = Y ∧
       ι sθ = rowRootElt Row.E7 B b₀ ∧ s79A Row.E7 B ≤ (Dθ).map ι := by
   let F := GaloisField 2 1
-  have hK2 : Nat.card F = 2 := natCard_galoisField_two_one
+  have hK2 : Nat.card F = 2 := card_galoisField_two_one
   have hA : E8AutAt Row.E7 := e8AutAt_E7
   obtain ⟨ι, hι_inj, hι_range⟩ := exists_injective_hom_range_eq_of_isEm_eight h.isEm
   have h120 : (normalizerLines ι.range E b₀).ncard = 120 := by

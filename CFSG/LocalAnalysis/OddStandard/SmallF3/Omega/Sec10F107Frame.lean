@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10F1051Frame
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -111,7 +112,7 @@ theorem phiG_t : F.phiG t = 1 :=
   (F.phiG_eq_one_iff h.t_mem_N).2 h.t_cent
 
 theorem phiG_eq_one_iff_S {s : G} (hs : s ∈ S) : F.phiG s = 1 ↔ s = 1 ∨ s = t := by
-  rw [F.phiG_eq_one_iff (h.S_le_N hs), ← mem_zpowers_of_sq h.t_sq, ← h.cent_S, Subgroup.mem_inf]
+  rw [F.phiG_eq_one_iff (h.S_le_N hs), ← mem_zpowers_iff_of_sq h.t_sq, ← h.cent_S, Subgroup.mem_inf]
   exact ⟨fun hc => ⟨hc, hs⟩, fun hc => hc.1⟩
 
 theorem phiG_eq_iff {s s' : G} (hs : s ∈ S) (hs' : s' ∈ S) :
@@ -175,7 +176,7 @@ theorem card_eq_ker {X : Subgroup G} (hXS : X ≤ S) :
   · intro ht
     have hk : f.ker = (zpowers t).subgroupOf X := by
       ext x
-      rw [hker, Subgroup.mem_subgroupOf, mem_zpowers_of_sq h.t_sq]
+      rw [hker, Subgroup.mem_subgroupOf, mem_zpowers_iff_of_sq h.t_sq]
     rw [hk, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (zpowers_le.2 ht)).toEquiv,
       Nat.card_zpowers]
     exact orderOf_eq_prime (by rw [pow_two]; exact h.t_sq) h.t_ne

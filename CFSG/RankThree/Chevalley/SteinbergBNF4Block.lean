@@ -19,22 +19,23 @@ variable {τ : Tag} {K : Type} [Field K]
 
 open _root_.Classical in
 @[expose] def rootCoord (γ : Fin τ.rank → ℤ) : RootModule τ K →ₗ[K] K :=
-  if h : IsRoot τ γ then Finsupp.lapply (Sum.inr ⟨γ, h⟩) else 0
+  if h : IsRoot τ γ then FunLike.evalLinearMap K (RootModule τ K) (Sum.inr ⟨γ, h⟩) else 0
 
 theorem rootCoord_apply {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) (m : RootModule τ K) :
     rootCoord γ m = m (Sum.inr ⟨γ, hγ⟩) := by
-  rw [rootCoord, dite_eq_left hγ, Finsupp.lapply_apply]
+  rw [rootCoord, dite_eq_left hγ, FunLike.evalLinearMap_apply]
 
 theorem rootCoord_rootVec {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) (δ : Fin τ.rank → ℤ) :
     rootCoord γ (rootVec τ K δ) = if δ = γ then 1 else 0 := by
   rw [rootCoord_apply hγ]
   by_cases hδ : IsRoot τ δ
-  · rw [rootVec_eq_single_of_isRoot hδ, Finsupp.single_apply]
+  · rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hδ, Finsupp.single_apply]
     by_cases h : δ = γ
     · subst h
       rw [ite_eq_left rfl, ite_eq_left rfl]
-    · rw [ite_eq_right fun e => h (congrArg Subtype.val (Sum.inr_injective e)), ite_eq_right h]
-  · rw [rootVec, dite_eq_right hδ, Finsupp.zero_apply, ite_eq_right]
+    · rw [ite_eq_right fun e => h (congrArg Subtype.val (Sum.inr_injective e)).symm,
+        ite_eq_right h]
+  · rw [rootVec, dite_eq_right hδ, zero_apply, ite_eq_right]
     rintro rfl
     exact hδ hγ
 
@@ -134,38 +135,16 @@ end Injective
 theorem blockMat_baseChangeGL {L : Type} [Field L] (σ : K →+* L) (hβ : ∀ k, IsRoot τ (β k))
     (g : ModGL τ K) : blockMat β (baseChangeGL σ g) = (blockMat β g).map σ := by
   ext a b
-  rw [blockMat_apply, Matrix.map_apply, blockMat_apply, rootVec_eq_single_of_isRoot (hβ b),
-    rootVec_eq_single_of_isRoot (hβ b), baseChangeGL_apply_single, rootCoord_apply (hβ a),
+  rw [blockMat_apply, Matrix.map_apply, blockMat_apply, Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (hβ b),
+    Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (hβ b), baseChangeGL_apply_single, rootCoord_apply (hβ a),
     rootCoord_apply (hβ a), Finsupp.mapRange_apply]
-
-theorem mem_of_mem_subsystemGroup_of_gen {X : Set (Fin τ.rank)}
-    {M : Submodule K (RootModule τ K)}
-    (hx : ∀ i ∈ X, ∀ c : K, ∀ v ∈ M, xOp τ K i c v ∈ M)
-    (hy : ∀ i ∈ X, ∀ c : K, ∀ v ∈ M, yOp τ K i c v ∈ M)
-    {g : ModGL τ K} (hg : g ∈ subsystemGroup τ K X) :
-    ∀ v ∈ M, (g : Module.End K (RootModule τ K)) v ∈ M := by
-  induction hg using Subgroup.closure_induction'' with
-  | mem g hg =>
-    obtain ⟨i, hi, c, rfl | rfl⟩ := hg
-    · exact hx i hi c
-    · exact hy i hi c
-  | inv_mem g hg =>
-    obtain ⟨i, hi, c, rfl | rfl⟩ := hg
-    · intro v hv
-      rw [coe_xUnit_inv]
-      exact hx i hi (-c) v hv
-    · intro v hv
-      rw [coe_yUnit_inv]
-      exact hy i hi (-c) v hv
-  | one => exact fun v hv => hv
-  | mul g h _ _ hg hh => exact fun v hv => hg _ (hh v hv)
 
 theorem xOp_rootVec_eq_sum (i : Fin τ.rank) (c : K) {α : Fin τ.rank → ℤ} (hα : IsRoot τ α)
     (h₁ : α ≠ Pi.single i 1) (h₂ : α ≠ -Pi.single i 1) :
     xOp τ K i c (rootVec τ K α) = ∑ k ∈ Finset.range (stringUp τ i α + 1),
       (((stringDown τ i α + k).choose k : K) * c ^ k) •
         rootVec τ K (α + (k : ℤ) • Pi.single i 1) := by
-  rw [rootVec_eq_single_of_isRoot hα, xOp, Finsupp.linearCombination_single, one_smul]
+  rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα, xOp, Finsupp.linearCombination_single, one_smul]
   simp only [ite_eq_right h₁, ite_eq_right h₂]
 
 theorem yOp_rootVec_eq_sum (i : Fin τ.rank) (c : K) {α : Fin τ.rank → ℤ} (hα : IsRoot τ α)
@@ -173,7 +152,7 @@ theorem yOp_rootVec_eq_sum (i : Fin τ.rank) (c : K) {α : Fin τ.rank → ℤ} 
     yOp τ K i c (rootVec τ K α) = ∑ k ∈ Finset.range (stringDown τ i α + 1),
       (((stringUp τ i α + k).choose k : K) * c ^ k) •
         rootVec τ K (α - (k : ℤ) • Pi.single i 1) := by
-  rw [rootVec_eq_single_of_isRoot hα, yOp, Finsupp.linearCombination_single, one_smul]
+  rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα, yOp, Finsupp.linearCombination_single, one_smul]
   simp only [ite_eq_right h₁, ite_eq_right h₂]
 
 theorem mem_blockSpan_of_mem_slice {J : Set (Fin τ.rank)} {o : Fin τ.rank → ℤ}
@@ -302,33 +281,6 @@ theorem baseChangeGL_mem_subsystemGroup {L : Type} [Field L] (σ : K →+* L)
   | mul x y _ _ hx hy => rw [map_mul]; exact mul_mem hx hy
   | inv x _ hx => rw [map_inv]; exact inv_mem hx
 
-theorem list_prod_weylElt_rootVec_unit (ω : List (Fin τ.rank)) {α : Fin τ.rank → ℤ}
-    (hα : IsRoot τ α) : ∃ ε : K, ε ≠ 0 ∧
-      (((ω.map fun i => weylElt τ K i 1).prod : ModGL τ K) :
-        Module.End K (RootModule τ K)) (rootVec τ K α) =
-      ε • rootVec τ K ((coxeterSystem τ).wordProd ω • α) := by
-  induction ω with
-  | nil => exact ⟨1, one_ne_zero, by simp⟩
-  | cons i ω ih =>
-    obtain ⟨ε, hε, h⟩ := ih
-    refine ⟨ε * ((-1) ^ stringDown τ i ((coxeterSystem τ).wordProd ω • α) *
-      (((1 : Kˣ) ^ (-∑ j, τ.cartan i j * ((coxeterSystem τ).wordProd ω • α) j) : Kˣ) :
-        K)), mul_ne_zero hε (by simp), ?_⟩
-    have e : (coxeterSystem τ).wordProd (i :: ω) • α =
-        reflect τ i ((coxeterSystem τ).wordProd ω • α) := by
-      rw [CoxeterSystem.wordProd_cons, mul_smul]
-      exact simple_smul i _
-    rw [e, List.map_cons, List.prod_cons, Units.val_mul, mul_apply_eq_comp, h, map_smul,
-      weylElt_rootVec i 1 (IsRoot.smul hα _), smul_smul]
-
-theorem canonicalRep_rootVec_unit (w : WeylGroup τ) {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
-    ∃ ε : K, ε ≠ 0 ∧
-      (canonicalRep (coxeterSystem τ) K w : Module.End K (RootModule τ K))
-        (rootVec τ K α) = ε • rootVec τ K (w • α) := by
-  obtain ⟨ω, hω, rfl⟩ := (coxeterSystem τ).exists_isReduced w
-  rw [canonicalRep_wordProd hω]
-  exact list_prod_weylElt_rootVec_unit ω hα
-
 section Slice
 
 variable {J : Set (Fin τ.rank)} {o : Fin τ.rank → ℤ}
@@ -418,8 +370,8 @@ theorem mem_subsystemBorel_of_fix
     have h0 := (triangular_borel_structure.{0, 0} τ K).2.2.2.2.2.2.2.2.2.1 _
       (mul_mem (inv_mem hbB) (inv_mem hvB)) (Sum.inr ⟨β j', hβ j'⟩) (Sum.inr ⟨β j, hβ j⟩)
       (hprec j j' hlt)
-    rw [← rootVec_eq_single_of_isRoot (hβ j), ← hn j, hne', ← hj',
-      rootVec_eq_single_of_isRoot (hβ j'), Finsupp.smul_apply, Finsupp.single_eq_same,
+    rw [← Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (hβ j), ← hn j, hne', ← hj',
+      Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (hβ j'), smul_apply, Finsupp.single_eq_same,
       smul_eq_mul, mul_one] at h0
     exact hε h0
   have hw1 : w = 1 := eq_one_of_smul_eq hsimple hw

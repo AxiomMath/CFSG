@@ -3,6 +3,9 @@ module
 public import Certificates.Data.Kernel.PlusRealizeK
 public import CFSG.OddTranspositions.PartThree.Eleven.Plus.RealizeCheck
 import all CFSG.OddTranspositions.PartThree.Eleven.Plus.RealizeCheck
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Shared.Mathlib.Data.ZMod.Defs_2
 
 public section
 
@@ -16,10 +19,6 @@ attribute [-instance] CFSG.RankThree.Native.fact_prime_five
 theorem zinv_mul {x : ZMod 5} (h : x ≠ 0) : x⁻¹ * x = 1 := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   exact inv_mul_cancel₀ h
-
-theorem zmul_inv' {x : ZMod 5} (h : x ≠ 0) : x * x⁻¹ = 1 := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  exact mul_inv_cancel₀ h
 
 theorem zmul_inv (x y : ZMod 5) : (x * y)⁻¹ = x⁻¹ * y⁻¹ := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
@@ -104,13 +103,6 @@ theorem leadN_cases (a b c d : Nat) :
 
 @[expose] def dv4 (a b c d : Nat) : Fin 4 → ZMod 5 := ![(a : ZMod 5), b, c, d]
 
-theorem form_eq (x y : Fin 4 → ZMod 5) :
-    fiveForm 3 true x y = x 0 * y 0 + x 1 * y 1 + x 2 * y 2 - x 3 * y 3 := by
-  simp only [fiveForm, Fin.sum_univ_three, ↓reduceIte, one_mul]
-  rfl
-
-theorem h5 : (5 : ZMod 5) = 0 := rfl
-
 theorem form_symm (x y : Fin 4 → ZMod 5) : fiveForm 3 true x y = fiveForm 3 true y x := by
   rw [form_eq, form_eq]
   ring
@@ -144,13 +136,13 @@ theorem qN_cast (a b c d : Nat) :
     ((qN a b c d : Nat) : ZMod 5) = fiveForm 3 true (dv4 a b c d) (dv4 a b c d) := by
   rw [form_eq, qN, ZMod.natCast_mod, dv0, dv1, dv2, dv3]
   push_cast
-  linear_combination ((d : ZMod 5) * d) * h5
+  linear_combination ((d : ZMod 5) * d) * five_eq_zero
 
 theorem bN_cast (a b c d e f g h : Nat) :
     ((bN a b c d e f g h : Nat) : ZMod 5) = fiveForm 3 true (dv4 a b c d) (dv4 e f g h) := by
   rw [form_eq, bN, ZMod.natCast_mod, dv0, dv1, dv2, dv3, dv0, dv1, dv2, dv3]
   push_cast
-  linear_combination ((d : ZMod 5) * h) * h5
+  linear_combination ((d : ZMod 5) * h) * five_eq_zero
 
 theorem lin1 (q e r a : Nat) :
     ((((q * e + r * a) % 5 : Nat)) : ZMod 5) = (q : ZMod 5) * e + (r : ZMod 5) * a := by
@@ -178,7 +170,7 @@ theorem reflMat_mulVec (u x : Fin 4 → ZMod 5) : reflMat u *ᵥ x = sg u x := b
   fin_cases a <;> simp <;> ring
 
 theorem mat_ext {M N : Matrix (Fin 4) (Fin 4) (ZMod 5)} (h : ∀ x, M *ᵥ x = N *ᵥ x) : M = N :=
-  Matrix.toLin'.injective (LinearMap.ext fun x => by simpa [Matrix.toLin'_apply] using h x)
+  Matrix.toLin'.injective (LinearMap.ext fun x => by simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h x)
 
 theorem sg_sg {u : Fin 4 → ZMod 5} (hu : fiveForm 3 true u u ≠ 0) (x : Fin 4 → ZMod 5) :
     sg u (sg u x) = x := by
@@ -231,7 +223,7 @@ theorem eq_smul_of_sg {u v : Fin 4 → ZMod 5} (hu : fiveForm 3 true u u ≠ 0)
   funext a
   have ha := congrFun h a
   simp only [sg, Pi.sub_apply, Pi.smul_apply, smul_eq_mul] at ha ⊢
-  linear_combination (-3) * ha + (-6 * u a) * hq + (-(u a)) * h5
+  linear_combination (-3) * ha + (-6 * u a) * hq + (-(u a)) * five_eq_zero
 
 theorem pow4 {l : Nat} (h0 : 0 < l) (h5' : l < 5) : ((l : Nat) : ZMod 5) ^ 4 = 1 := by
   interval_cases l <;> decide
@@ -276,9 +268,6 @@ theorem decode_of_toList {w : Array Nat} {a b c d : Nat} (h : w.toList = [a, b, 
 theorem sq1 : IsSquare (1 : ZMod 5) := ⟨1, by decide⟩
 theorem sq4 : IsSquare (4 : ZMod 5) := ⟨2, by decide⟩
 theorem nsq2 : ¬IsSquare (2 : ZMod 5) := by
-  rintro ⟨r, hr⟩
-  fin_cases r <;> revert hr <;> decide
-theorem nsq3 : ¬IsSquare (3 : ZMod 5) := by
   rintro ⟨r, hr⟩
   fin_cases r <;> revert hr <;> decide
 
@@ -476,11 +465,11 @@ theorem table_MA (hT : tabOK (VSof A) (VSof plusTable) = true)
       fiveForm 3 true (dv4 a b c d) (dv4 a b c d) • sg (dv4 a b c d) (dv4 e f g k) := by
     rw [dv4_lin, Nat.cast_mul, qN_cast, bN_cast]
     have hq : fiveForm 3 true (dv4 a b c d) (dv4 a b c d) *
-        (fiveForm 3 true (dv4 a b c d) (dv4 a b c d))⁻¹ = 1 := zmul_inv' hu
+        (fiveForm 3 true (dv4 a b c d) (dv4 a b c d))⁻¹ = 1 := five_mul_inv_cancel hu
     funext z
     simp only [sg, Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
     push_cast
-    linear_combination (fiveForm 3 true (dv4 e f g k) (dv4 a b c d) * dv4 a b c d z) * h5 +
+    linear_combination (fiveForm 3 true (dv4 e f g k) (dv4 a b c d) * dv4 a b c d z) * five_eq_zero +
       (2 * fiveForm 3 true (dv4 e f g k) (dv4 a b c d) * dv4 a b c d z) * hq
   have hsw : sg (dv4 a b c d) (dv4 e f g k) =
       ((fiveForm 3 true (dv4 a b c d) (dv4 a b c d))⁻¹ * l) • dv4 p q r s := by

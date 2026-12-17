@@ -1,25 +1,13 @@
 module
 
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.LieType.SemisimpleCentralizers.HeldLang
 
 open scoped commutatorElement
-
-theorem commutatorElement_mul_central {G : Type*} [Group G] {a b z : G} (hz : z ∈ Subgroup.center G) :
-    ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  have hzb : z * b = b * z := (Subgroup.mem_center_iff.1 hz b).symm
-  calc a * z * b * (a * z)⁻¹ * b⁻¹ = a * (z * b) * z⁻¹ * a⁻¹ * b⁻¹ := by group
-    _ = a * (b * z) * z⁻¹ * a⁻¹ * b⁻¹ := by rw [hzb]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem commutatorElement_mul_central_mul_central {G : Type*} [Group G] {a b z z' : G}
-    (hz : z ∈ Subgroup.center G) (hz' : z' ∈ Subgroup.center G) : ⁅a * z, b * z'⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_mul_central hz, ← commutatorElement_inv, commutatorElement_mul_central hz',
-    commutatorElement_inv]
 
 variable {S L X : Type} [Group S] [Group L] [Group X]
 
@@ -67,7 +55,7 @@ theorem nonempty_mulEquiv_of_central_covers [Finite S] [Finite L]
     intro x y
     obtain ⟨g, z, hz, rfl⟩ := hdec x
     obtain ⟨g', z', hz', rfl⟩ := hdec y
-    rw [commutatorElement_mul_central_mul_central hz hz']
+    rw [commutatorElement_mul_center hz hz']
     exact ⟨⁅g, g'⁆, by simp [commutatorElement_def]⟩
   have hsurj : Function.Surjective φ := by
     have h1 : commutator L ≤ φ.range := by

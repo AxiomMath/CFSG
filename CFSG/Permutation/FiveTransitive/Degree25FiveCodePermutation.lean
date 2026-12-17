@@ -16,16 +16,16 @@ private theorem fourFiveBase_support_card_eq_five_mul_weight_twenty
     (a : Degree20.FourFiveBase) :
     ((MulAction.toPermHom
       Degree20.FourFiveBase Degree20.TwentyFivePoints)
-        a).support.card =
+        a).supportFinset.card =
       5 * fiveWeight a := by
   classical
   let F : Finset (Fin 4) := Finset.univ.filter (fun i => a i ≠ 1)
   have hs : ((MulAction.toPermHom
-      Degree20.FourFiveBase Degree20.TwentyFivePoints) a).support =
+      Degree20.FourFiveBase Degree20.TwentyFivePoints) a).supportFinset =
       F ×ˢ Finset.univ := by
     ext x
     rcases x with ⟨i, z⟩
-    simp only [Equiv.Perm.mem_support]
+    simp only [Equiv.Perm.mem_supportFinset_iff]
     change (i, a i * z) ≠ (i, z) ↔ _
     simp [F, mul_eq_right]
   rw [hs, Finset.card_product, Finset.card_univ]
@@ -44,7 +44,7 @@ theorem exists_fourFive_model_of_subgroup_card_one_hundred_twenty_five
         ∃ d : X ≃ Degree20.TwentyFivePoints,
           Nat.card A = 125 ∧
           (∀ a : A,
-            ((eAR a : R) : Equiv.Perm X).support.card =
+            ((eAR a : R) : Equiv.Perm X).supportFinset.card =
               5 * fiveWeight
                 ((a : A) : Degree20.FourFiveBase)) ∧
           ∀ (a : A) (x : X),
@@ -130,18 +130,18 @@ theorem exists_fourFive_model_of_subgroup_card_one_hundred_twenty_five
         Nat.card_congr eAR.toEquiv
       _ = 125 := hRcard
   have hstandardSupport (a : Degree20.FourFiveBase) :
-      (standardMap a).support.card =
+      (standardMap a).supportFinset.card =
         ((MulAction.toPermHom
           Degree20.FourFiveBase Degree20.TwentyFivePoints)
-            a).support.card := by
+            a).supportFinset.card := by
     change
       (e.symm.permCongr
         ((MulAction.toPermHom
           Degree20.FourFiveBase Degree20.TwentyFivePoints)
-            a)).support.card =
+            a)).supportFinset.card =
         ((MulAction.toPermHom
           Degree20.FourFiveBase Degree20.TwentyFivePoints)
-            a).support.card
+            a).supportFinset.card
     exact Degree20.card_support_permCongr _ _
   have hconj (a : A) :
       conjugation ((eAR a : R) : Equiv.Perm X) =
@@ -155,21 +155,21 @@ theorem exists_fourFive_model_of_subgroup_card_one_hundred_twenty_five
     rw [eRR'.apply_symm_apply]
     rfl
   have hsupport (a : A) :
-      ((eAR a : R) : Equiv.Perm X).support.card =
+      ((eAR a : R) : Equiv.Perm X).supportFinset.card =
         5 * fiveWeight
           ((a : A) : Degree20.FourFiveBase) := by
     calc
-      ((eAR a : R) : Equiv.Perm X).support.card =
+      ((eAR a : R) : Equiv.Perm X).supportFinset.card =
           (conjugation
-            ((eAR a : R) : Equiv.Perm X)).support.card := by
-        exact Equiv.Perm.card_support_conj.symm
+            ((eAR a : R) : Equiv.Perm X)).supportFinset.card := by
+        exact Equiv.Perm.card_supportFinset_conj.symm
       _ = (standardMap
-          ((a : A) : Degree20.FourFiveBase)).support.card := by
+          ((a : A) : Degree20.FourFiveBase)).supportFinset.card := by
         rw [hconj a]
       _ = ((MulAction.toPermHom
           Degree20.FourFiveBase Degree20.TwentyFivePoints)
             ((a : A) :
-              Degree20.FourFiveBase)).support.card :=
+              Degree20.FourFiveBase)).supportFinset.card :=
         hstandardSupport _
       _ = 5 * fiveWeight
           ((a : A) : Degree20.FourFiveBase) :=

@@ -4,6 +4,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.StrongEmbedding
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Compat
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.proposition_1_16
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG
 end CFSG
@@ -26,37 +28,6 @@ open scoped IsMulCommutative
 open PFAppendixIII PFchapter1section1
 
 universe u
-
-public theorem isMulCommutative_of_forall_sq_one
-    {A : Type*} [Group A] (hA : ∀ x : A, x ^ 2 = 1) :
-    IsMulCommutative A := by
-  refine IsMulCommutative.mk <| Std.Commutative.mk ?_
-  intro a b
-  have hinv : ∀ x : A, x⁻¹ = x := by
-    intro x
-    have hx : x * x = 1 := by
-      simpa [pow_two] using hA x
-    calc
-      x⁻¹ = x⁻¹ * 1 := by simp
-      _ = x⁻¹ * (x * x) := by rw [hx]
-      _ = x := by simp
-  calc
-    a * b = (a * b)⁻¹ := (hinv (a * b)).symm
-    _ = b⁻¹ * a⁻¹ := by simp
-    _ = b * a := by rw [hinv a, hinv b]
-
-public theorem noncyclic_of_card_four_and_sq_one
-    {A : Type*} [Group A] [Finite A]
-    (hcard : Nat.card A = 4) (hsq : ∀ x : A, x ^ 2 = 1) :
-    ¬ IsCyclic A := by
-  intro hcyc
-  rcases (isCyclic_iff_exists_orderOf_eq_natCard (α := A)).mp hcyc with
-    ⟨a, ha⟩
-  have horder_dvd : orderOf a ∣ 2 :=
-    orderOf_dvd_iff_pow_eq_one.mpr (hsq a)
-  rw [hcard] at ha
-  rw [ha] at horder_dvd
-  norm_num at horder_dvd
 
 /-- A four-group in a strongly embedded subgroup controls every normalized
 odd-order subgroup.  This is the coprime-action core used in Lemma 3.13. -/
@@ -85,7 +56,7 @@ public theorem fourGroup_odd_subgroup_le_stronglyEmbedded
   have hgen :
       (⨆ (u : U) (_ : u ≠ 1),
         fixedPointSubgroup (↥(Subgroup.zpowers u)) W) = ⊤ := by
-    exact proposition_1_16_a (G := W) (A := U) 2 hWcop hUnoncyclic
+    exact iSup_fixedPointSubgroup_zpowers_eq_top_of_noncyclic_abelian_pGroup_action (G := W) (A := U) 2 hWcop hUnoncyclic
   have hfixed_map_le :
       ∀ u : U, ∀ hu_ne : u ≠ 1,
         (fixedPointSubgroup (↥(Subgroup.zpowers u)) W).map W.subtype ≤ M := by

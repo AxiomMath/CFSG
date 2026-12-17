@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryModelPointStructure
 public import CFSG.Quasithin.EmptyFaithful.E22PGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
 
 public section
 
@@ -43,7 +46,7 @@ theorem commute_of_mem_rootZ {z u : ProjectiveSpecialUnitaryMatrixGroup J}
   obtain ⟨z, hz, rfl⟩ := hz
   obtain ⟨w, rfl⟩ := hu
   rw [← map_mul, ← map_mul,
-    coord_mul_comm_of_fst_eq_zero J (show z.1.1 = 0 from congrArg Multiplicative.toAdd hz) w]
+    UnitaryRootAutomorphism.mul_comm_of_fst_eq_zero J (show z.1.1 = 0 from congrArg Multiplicative.toAdd hz) w]
 
 theorem isElemAbelian_rootZ [CharP K 2] : IsElemAbelian 2 (rootZ J hJ) :=
   ⟨⟨⟨fun x y => Subtype.ext (commute_of_mem_rootZ J hJ x.2 (rootZ_le_rootU J hJ y.2)).symm⟩⟩,
@@ -59,21 +62,12 @@ theorem card_rootZ [Finite K] [CharP K 2] {f : ℕ}
         right_inv := fun _ => rfl }
     exact (Nat.card_congr c).trans hfixed
   rw [Subgroup.card_map_of_injective
-    (CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ)]
+    (BenderSuzuki.Converse.hUPSU_injective J hJ)]
   exact (Nat.card_congr (unitaryCoverZeroFirstEquiv J).toEquiv).trans
     ((Nat.card_congr (Multiplicative.toAdd :
       Multiplicative (unitaryCoverFixedField J) ≃ _)).trans hfixcard)
 
 end Root
-
-theorem commute_of_isCyclic {X : Type*} [Group X] {C : Subgroup X} (hC : IsCyclic C) {a b : X}
-    (ha : a ∈ C) (hb : b ∈ C) : a * b = b * a := by
-  obtain ⟨g, hg⟩ := hC.exists_generator
-  obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨a, ha⟩)
-  obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨b, hb⟩)
-  have h := congrArg Subtype.val (Commute.zpow_zpow_self g i j).eq
-  rw [hi, hj] at h
-  exact h
 
 theorem isSolvable_sup_of_normal {X : Type*} [Group X] {N C : Subgroup X}
     (hN : (N.subgroupOf (N ⊔ C)).Normal) (hNs : Group.IsSolvable ↥N)
@@ -120,7 +114,7 @@ theorem isSolvable_stabilizer : Group.IsSolvable ↥(unitaryCoordinateStabilizer
     rwa [hS] at h
   have := hU2.isNilpotent
   exact isSolvable_sup_of_normal hnormal inferInstance fun a ha b hb =>
-    commute_of_isCyclic hcyc ha hb
+    cyc_comm hcyc ha hb
 
 theorem card_le_of_isElemAbelian {E : Subgroup (ProjectiveSpecialUnitaryMatrixGroup J)}
     (hE : IsElemAbelian 2 E) : Nat.card E ≤ 2 ^ f := by
@@ -130,7 +124,7 @@ theorem card_le_of_isElemAbelian {E : Subgroup (ProjectiveSpecialUnitaryMatrixGr
   let : Fintype K := Fintype.ofFinite K
   have : CharP K 2 := charP_of_card_eq_prime_pow (p := 2) (f := f * 2) (by
     simpa only [Nat.card_eq_fintype_card, ← pow_mul] using hcard)
-  obtain ⟨P, hEP⟩ := (E1.isPGroup_of_isElemAbelian hE).exists_le_sylow
+  obtain ⟨P, hEP⟩ := (IsElemAbelian.isPGroup hE).exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (ProjectiveSpecialUnitaryMatrixGroup J) P S
   have hle : A1b.conjSub g E ≤ rootZ J hJ := by
     rintro _ ⟨e, he, rfl⟩

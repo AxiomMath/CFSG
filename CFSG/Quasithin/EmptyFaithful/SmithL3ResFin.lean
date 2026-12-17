@@ -44,7 +44,7 @@ theorem le_of_stabChar {G : Type*} [Group G] {L K H : Subgroup G} {α : ↥L →
     (hα : Function.Surjective α) {e₀ : Vec} (he₀ : e₀ ≠ 0) (hK : ∀ l : ↥L, (l : G) ∈ K ↔
       act (α l) e₀ = e₀) (hKH : K ≤ H) (hHL : H ≤ L) (hH : H ≠ L) : H ≤ K := by
   by_contra hcon
-  obtain ⟨h, hhH, hhK⟩ := IsConcreteLE.not_le_iff_exists.mp hcon
+  obtain ⟨h, hhH, hhK⟩ := not_le_iff_exists_mem_notMem.mp hcon
   apply hH
   refine le_antisymm hHL fun l hl => ?_
   set lL : ↥L := ⟨l, hl⟩ with hlL

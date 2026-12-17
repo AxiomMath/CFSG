@@ -27,7 +27,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Shared.LocalAnalysis.StandardType.ClassicalPosition.IDPOmegaMinus
 
 public section
 
@@ -36,28 +37,6 @@ namespace CFSG.StandardType.RCKRP
 open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem CFSG.StandardType
   CFSG.StandardType.ClassicalPosition
 open scoped Matrix
-
-private lemma rckLiftHom_rho_mul_POmegaMinus {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-    {ε : Matrix ι ι F} (hε : IsIdempotentElem ε) {x y : Matrix ι ι F}
-    (_hx : x * ε = ε * x) (hy : y * ε = ε * y) :
-    (x * ε + (1 - ε)) * (y * ε + (1 - ε)) = (x * y) * ε + (1 - ε) := by
-  have hε' : ε * ε = ε := hε.eq
-  have h1 : (1 - ε) * (1 - ε) = 1 - ε := by
-    rw [sub_mul, one_mul, mul_sub, mul_one, hε']
-    abel
-  have hx0 : x * ε * (1 - ε) = 0 := by
-    rw [mul_assoc, hε.mul_one_sub_self, mul_zero]
-  have hy0 : (1 - ε) * (y * ε) = 0 := by
-    rw [hy, ← mul_assoc, hε.one_sub_mul_self, zero_mul]
-  calc
-    (x * ε + (1 - ε)) * (y * ε + (1 - ε))
-        = x * ε * (y * ε) + x * ε * (1 - ε) + (1 - ε) * (y * ε) +
-            (1 - ε) * (1 - ε) := by noncomm_ring
-    _ = x * ε * (y * ε) + (1 - ε) * (1 - ε) := by simp [hx0, hy0]
-    _ = x * (ε * y) * ε + (1 - ε) * (1 - ε) := by noncomm_ring
-    _ = x * (y * ε) * ε + (1 - ε) * (1 - ε) := by rw [hy]
-    _ = x * y * ε + (1 - ε) := by
-      rw [mul_assoc x (y * ε) ε, mul_assoc y ε ε, hε', ← mul_assoc x y ε, h1]
 
 private lemma rckLiftHom_s₁_mul_POmegaMinus {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
     {B : Type} [Group B] {s' s₁ : B → GL ι F} {ε : Matrix ι ι F}
@@ -71,7 +50,7 @@ private lemma rckLiftHom_s₁_mul_POmegaMinus {ι F : Type} [Fintype ι] [Decida
   intro b b'
   apply Units.ext
   rw [Units.val_mul, hform (b * b'), hform b, hform b', hs'_mul b b']
-  exact (rckLiftHom_rho_mul_POmegaMinus hε (hεcomm b) (hεcomm b')).symm
+  exact (rckLiftHom_rho_mul hε (hεcomm b) (hεcomm b')).symm
 
 private lemma rckLiftHom_isUnit_det_polarGram_POmegaMinus {n : ℕ} {F : Type} [Field F]
     [Finite F] {bq cq : F} (hirr : ∀ s : F, s ^ 2 + bq * s + cq ≠ 0) :

@@ -13,19 +13,6 @@ open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_isSylowTwoOf_ge_of_isPGroup {P H : Subgroup G} (hPH : P ≤ H) (hP : IsPGroup 2 P) :
-    ∃ S : Subgroup G, IsSylowTwoOf S H ∧ P ≤ S := by
-  have hPH' : IsPGroup 2 (P.subgroupOf H) := hP.of_equiv (Subgroup.subgroupOfEquivOfLe hPH).symm
-  obtain ⟨Q, hQ⟩ := hPH'.exists_le_sylow
-  refine ⟨(Q : Subgroup ↥H).map H.subtype, ⟨Subgroup.map_subtype_le _, Q.isPGroup.map _, ?_⟩, ?_⟩
-  · have : ((Q : Subgroup ↥H).map H.subtype).subgroupOf H = (Q : Subgroup ↥H) :=
-      Subgroup.comap_map_eq_self_of_injective H.subtype_injective _
-    rw [this]
-    exact Q.not_dvd_index
-  · intro x hx
-    have hx' : (⟨x, hPH hx⟩ : ↥H) ∈ (Q : Subgroup ↥H) := hQ (Subgroup.mem_subgroupOf.mpr hx)
-    exact ⟨⟨x, hPH hx⟩, hx', rfl⟩
-
 omit [Finite G] in
 theorem le_normalizer_sup_of_forall {ι : Type*} [DecidableEq ι] {A : Subgroup G} (L : ι → Subgroup G)
     (h : ∀ i, A ≤ Subgroup.normalizer (L i : Set G)) (s : Finset ι) :
@@ -79,7 +66,7 @@ theorem isSylowTwoOf_of_forall_inf_isSylow {ι : Type*} [Fintype ι] [DecidableE
   obtain ⟨T, hTY, hRT⟩ := exists_isSylowTwoOf_ge_of_isPGroup hRY hR2
   have hT2 := hTY.2.1
   have hTL' : ∀ i, IsSylowTwoOf (T ⊓ L i) (L i) := fun i =>
-    isSylowTwoOf_inf_of_isSubnormal (hsub i) hTY
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (hsub i) hTY
   have hTL : ∀ i, T ⊓ L i ≤ R := by
     intro i
     have h2 := ((A4.isSylowTwoOf_iff_maximal).mp (hsyl i)).2.2 (T ⊓ L i) inf_le_right
@@ -102,20 +89,6 @@ theorem isSylowTwoOf_of_forall_inf_isSylow {ι : Type*} [Fintype ι] [DecidableE
   have hRTeq : T = R := le_antisymm hTR hRT
   rw [← hRTeq]
   exact hTY
-
-theorem isSylowTwoOf_map_conj {S A : Subgroup G} (h : IsSylowTwoOf S A) (g : G) :
-    IsSylowTwoOf (S.map (MulAut.conj g).toMonoidHom) (A.map (MulAut.conj g).toMonoidHom) := by
-  rw [A4.isSylowTwoOf_iff_maximal] at h ⊢
-  obtain ⟨hSA, hS2, hmax⟩ := h
-  set e : G ≃* G := MulAut.conj g with he
-  refine ⟨Subgroup.map_mono hSA, hS2.map _, fun P hPA hP2 hSP => ?_⟩
-  have hP1 : P.comap e.toMonoidHom ≤ A := by
-    have := Subgroup.comap_mono (f := e.toMonoidHom) hPA
-    rwa [Subgroup.comap_map_eq_self_of_injective e.injective] at this
-  have hP3 : IsPGroup 2 (P.comap e.toMonoidHom) := hP2.comap_of_injective _ e.injective
-  have hP4 : S ≤ P.comap e.toMonoidHom := Subgroup.map_le_iff_le_comap.mp hSP
-  have := Subgroup.map_mono (f := e.toMonoidHom) (hmax _ hP1 hP3 hP4)
-  rwa [Subgroup.map_comap_eq_self_of_surjective e.surjective] at this
 
 omit [Finite G] in
 theorem conjClosure_eq_sup (L R : Subgroup G) [Fintype ↥R] :
@@ -186,7 +159,7 @@ theorem conjClosure_sup_le {M R L : Subgroup G} (hRM : R ≤ M) (hLM : L ≤ M) 
 
 theorem isSylowTwoOf_inf_conjByElt {R L : Subgroup G} {r : G} (hr : r ∈ R)
     (hsyl : IsSylowTwoOf (R ⊓ L) L) : IsSylowTwoOf (R ⊓ conjByElt r L) (conjByElt r L) := by
-  have h1 := isSylowTwoOf_map_conj hsyl r
+  have h1 := H13.Ch4.isSylowTwoOf_map_conj' hsyl r
   have h2 : (R ⊓ L).map (MulAut.conj r).toMonoidHom = R ⊓ conjByElt r L := by
     rw [inf_comm R L, map_conj_inf_of_mem hr, inf_comm]
     rfl

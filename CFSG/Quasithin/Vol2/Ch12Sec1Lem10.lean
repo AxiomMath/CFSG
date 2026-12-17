@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec1H9Conj
 public import CFSG.Quasithin.Vol2.Ch7Setup
 public import CFSG.Quasithin.Vol2.Ch12Sec1H91
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -19,7 +21,7 @@ theorem lem12110_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (hH91 : LemH91) (h12
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   by_contra hW
   obtain ⟨hTL, hNV⟩ := Sec121Thm.normalizer_eq_of_hyp121 h1001 h331 hyp
-  have hV := Sec121Thm.isElemAbelian_of_isPrimeReduced hyp.le hyp.reduced
+  have hV := S126L1b.isElemAbelian_of_reduced hyp.le hyp.reduced
   have hcV : IsMulCommutative ↥V := hV.1
   have hV2 : IsPGroup 2 ↥V := fun x => ⟨1, Subtype.ext (by simpa using hV.2 x x.2)⟩
   have hMV : Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (V : Set G) := hNV.ge
@@ -29,7 +31,7 @@ theorem lem12110_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (hH91 : LemH91) (h12
   obtain ⟨-, -, hcardV⟩ := Sec1212.card_eq_of_hyp121 hyp
   have hVT : V ≤ T :=
     (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hyp.le hMV hV2).trans
-      (B6.pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hTL))
+      (pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_of_isSylowTwo hyp.sylow hTL))
   have h322 : HypE322 T V :=
     ⟨⟨le_top, hyp.sylow.1, by rw [Subgroup.relIndex_top_right]; exact hyp.sylow.2⟩, hVT,
       hTL.trans hMV⟩
@@ -48,7 +50,7 @@ theorem lem12110_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (hH91 : LemH91) (h12
   have hAM : conjSubgroup V g ⊓ Subgroup.normalizer (V : Set G) ≤
       Subgroup.normalizer (L : Set G) := inf_le_right.trans hNV.le
   have hAe : IsElemAbelian 2 (conjSubgroup V g ⊓ Subgroup.normalizer (V : Set G)) :=
-    B2F.isElemAbelian_mono inf_le_left (isElemAbelian_conjSubgroup hV g)
+    Fan86.Sigma3.elem_mono inf_le_left (isElemAbelian_conjSubgroup hV g)
   have hĀe : IsElemAbelian2 (autI hV (conjSubgroup V g ⊓ Subgroup.normalizer (V : Set G))) :=
     isElemAbelian2_autI hV hAe inf_le_right
   have hĀM := autI_mono hV hAM
@@ -63,7 +65,7 @@ theorem lem12110_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (hH91 : LemH91) (h12
     exact_mod_cast h2.trans h1
   have hcardĀ :
       2 ^ n ≤ Nat.card (autI hV (conjSubgroup V g ⊓ Subgroup.normalizer (V : Set G))) := by
-    rw [card_eq_two_pow_of_isPGroup (isPGroup_of_isElemAbelian2 hĀe)]
+    rw [card_eq_two_pow_of_isPGroup (IsElemAbelian2.isPGroup hĀe)]
     exact Nat.pow_le_pow_right (by norm_num) hrkA
   have hk : ((n - 1 : ℕ) : ℕ∞) + wParam T V + 1 ≤ rParam V := by
     rw [hw2]
@@ -99,7 +101,7 @@ theorem lem12110_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (hH91 : LemH91) (h12
       have h4 : gammaCheck 4 (autI hV (conjSubgroup V g ⊓ Subgroup.normalizer (V : Set G))) =
           ⊤ := by
         rw [eq_top_iff, ← htop]
-        exact gammaCheck_mono (by norm_num) _
+        exact Sec1217.gammaCheck_mono (by norm_num) _
       show 2 ^ 5 * 2 ^ 5 ≤ Nat.card (gammaCheck 4
         (autI hV (conjSubgroup V g ⊓ Subgroup.normalizer (V : Set G)))) * 2
       rw [h4, Subgroup.card_top, card_W hH9]

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeNonembedCore
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeNonembedModel
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeOmegaUniqueTorusMinus
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -81,23 +82,13 @@ theorem ne_two_of_dvd_sq_add_add_one {r ℓ : ℕ} (hdvd : ℓ ∣ r ^ 2 + r + 1
   rw [e] at this
   omega
 
-theorem dvd_cube_sub_one_of_dvd {r ℓ : ℕ} (hr : 1 ≤ r) (hdvd : ℓ ∣ r ^ 2 + r + 1) :
-    ℓ ∣ r ^ 3 - 1 := by
-  have : r ^ 3 - 1 = (r - 1) * (r ^ 2 + r + 1) := by
-    obtain ⟨s, rfl⟩ : ∃ s, r = s + 1 := ⟨r - 1, by omega⟩
-    simp only [Nat.add_sub_cancel]
-    have : (s + 1) ^ 3 = s * ((s + 1) ^ 2 + (s + 1) + 1) + 1 := by ring
-    omega
-  rw [this]
-  exact Dvd.dvd.mul_left hdvd _
-
 end Arith
 
 theorem omegaMinusEightSpSixNonembeddingInput_holds : OmegaMinusEightSpSixNonembeddingInput := by
   intro Y _ g hg hY K _ _ hK φ hφ
   have : CharP K 2 := LinearPilot.charP_two_of_card_eq_two_pow hK
   obtain ⟨-, F, _, _, hF, b, c, hirr, ⟨eE⟩⟩ :=
-    CFSG.ComponentClassification.EvenOrthSelector.statedModel_of_lieModel (by decide) hY
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hY
   have : CharP F 2 := LinearPilot.charP_two_of_card_eq_two_pow hF
   have hr2 : 2 ≤ 2 ^ g := by
     calc 2 = 2 ^ 1 := by norm_num
@@ -109,7 +100,7 @@ theorem omegaMinusEightSpSixNonembeddingInput_holds : OmegaMinusEightSpSixNonemb
     have := Fintype.ofFinite F
     rw [Matrix.card_GL_field, ← Nat.card_eq_fintype_card, hF]
     refine dvd_trans ?_ (Finset.dvd_prod_of_mem _ (Finset.mem_univ (0 : Fin (4 - 1))))
-    simpa using dvd_cube_sub_one_of_dvd (by omega) hℓdvd
+    simpa using dvd_cube_sub_one (by omega) hℓdvd
   obtain ⟨A, hAord⟩ := exists_prime_orderOf_dvd_card' ℓ hcard
   have hA : A ^ ℓ = 1 := by
     rw [← hAord]

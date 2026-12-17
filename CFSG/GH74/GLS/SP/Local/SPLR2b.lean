@@ -43,13 +43,8 @@ section Block
 variable {G : Type} [Group G] [Finite G] (D : SPLNot3 G)
 
 omit [Finite G] in
-theorem V₂_le_C₂ : D.V₂ ≤ D.C₂ := by
-  unfold SPLNot3.V₂ pPrimeCoreOf
-  exact Subgroup.map_subtype_le _
-
-omit [Finite G] in
 theorem V₂_comm_X₂ {v : G} (hv : v ∈ D.V₂) {x : G} (hx : x ∈ D.X₂) : x * v = v * x :=
-  mem_centralizer_iff.mp (V₂_le_C₂ D hv) x hx
+  mem_centralizer_iff.mp (R2AFacts.V₂_le_C₂ D hv) x hx
 
 omit [Finite G] in
 theorem X₂_exp (h3 : SPL3X D) : ∀ x ∈ D.X₂, x ^ D.p = 1 :=

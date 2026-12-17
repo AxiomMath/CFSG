@@ -60,7 +60,7 @@ theorem fh_smul_of_conj {a c θ : V₈ ≃ₗ[𝔽₃] V₈} {β : MulAut (D4P �
     (hL : Levi.embSL 𝔽₃ 4 fhLevL * c = c * Levi.embSL 𝔽₃ 4 fhLevL) :
     β • statedPointFamily (coe_quadPlus 4 𝔽₃) = statedPointFamily (coe_quadPlus 4 𝔽₃) := by
   have hK : Nat.card 𝔽₃ = 3 :=
-    CFSG.ClassicalInvolution.ModelFacts.TG3.natCard_galoisField_three
+    Q3Z.natCard_galoisField_three
   obtain ⟨h3, -⟩ := three_eq_zero_two_ne_zero_of_card_eq_three hK
   have hconj : ∀ X : V₈ ≃ₗ[𝔽₃] V₈, X * c = c * X → (θ * X * θ⁻¹) * a = a * (θ * X * θ⁻¹) := by
     intro X hX

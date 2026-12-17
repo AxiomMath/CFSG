@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4E3Odd
 public import CFSG.ClassicalInvolution.Q3.TL4VtxFam
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -65,7 +67,7 @@ theorem E3.le_coreAt_sup {G : Type} [Group G] [Finite G] {R' M N : Subgroup G}
       (fun x hx => ⟨M.mul_mem (hwM x (hBM hx)) (M.inv_mem (hBM hx)), htriv x (hBM hx)⟩)
     have hPc : P ≤ coreAt w M := le_coreAt w hP.2.1 (hP.1.trans hBM) hPw
     obtain ⟨b, hb, hyb⟩ := Sec7.exists_conj_le_of_isSylow2In hP hy2 le_sup_right
-    obtain ⟨m, hm, r, hr, rfl⟩ := T7L.mem_sup_normalForm hyB hb
+    obtain ⟨m, hm, r, hr, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hyB hb
     have hp : (m * r)⁻¹ * y * (m * r) ∈ P := mem_conjSub_iff.mp (hyb (Subgroup.mem_zpowers y))
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hr
     have hyM' : y⁻¹ ∈ Subgroup.normalizer (NM : Set G) := hMNM (M.inv_mem hyM)
@@ -134,7 +136,7 @@ theorem E3.tightInO2_of_secInO2 {G : Type} [Group G] [Finite G] {r : ℕ}
   have hOX : O ≤ X := oddCoreOf_le_self X
   have hXO : X ≤ Subgroup.normalizer (O : Set G) := fun l hl =>
     mem_normalizer_of_conjSub_eq (E3.conjSub_oddCoreOf hl)
-  have ha2 : IsPGroup 2 (Subgroup.zpowers a) := Balance.isPGroup_zpowers_of_mul_self_eq_one ha
+  have ha2 : IsPGroup 2 (Subgroup.zpowers a) := RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq ha
   have hcomm : ∀ x ∈ X, a * x * a⁻¹ * x⁻¹ ∈ O := fun x hx => by
     have := hc x hx
     rwa [commutatorElement_def] at this
@@ -193,7 +195,7 @@ theorem E3.tightInO2_of_secInO2 {G : Type} [Group G] [Finite G] {r : ℕ}
     have hx' : x ∈ O ⊔ Xa := by
       rw [sup_comm]
       exact hXXa hx
-    obtain ⟨o, ho, y, hy, rfl⟩ := T7L.mem_sup_normalForm hXaO hx'
+    obtain ⟨o, ho, y, hy, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hXaO hx'
     refine ⟨y, hy, ?_⟩
     have := (Subgroup.mem_normalizer_iff.mp (hXaO (Xa.inv_mem hy)) o).mp ho
     have e : y⁻¹ * (o * y) = y⁻¹ * o * y⁻¹⁻¹ := by group

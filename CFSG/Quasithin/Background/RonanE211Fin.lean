@@ -37,19 +37,6 @@ theorem sD_mem_S06 : sD ∈ S06 := Or.inl sD_mem
 
 theorem zB_mem_S06 : zB ∈ S06 := zB_mem_extZ
 
-theorem commutator_alt_six : commutator ↥(alternatingGroup (Fin 6)) = ⊤ := by
-  have hs : IsSimpleGroup ↥(alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-  rcases (commutator ↥(alternatingGroup (Fin 6))).normal_of_characteristic.eq_bot_or_eq_top
-    with h | h
-  · exfalso
-    have hc : ⁅(⟨rD, D0_le_A6 rD_mem⟩ : ↥(alternatingGroup (Fin 6))), ⟨sD, D0_le_A6 sD_mem⟩⁆ ∈
-        commutator ↥(alternatingGroup (Fin 6)) := by
-      rw [commutator_def]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-    exact rD_sD_ne (congrArg Subtype.val hc)
-  · exact h
-
 theorem chk_zcent : ∀ y : P6, R6.enc y ∈ s06L → y * rD = rD * y → y * sD = sD * y →
     y * zB = zB * y → y = 1 ∨ y = zA ∨ y = zB ∨ y = zA * zB := by
   decide +kernel
@@ -71,10 +58,6 @@ theorem chk_pow60 : ∀ c : P6, r6pow (R6.enc c) 60 = 1 := by decide +kernel
 
 theorem pow_sixty (c : P6) : c ^ 60 = 1 :=
   R6.enc_inj (by rw [enc_pow, chk_pow60 c, R6.enc_one])
-
-theorem card_perm_six : Nat.card P6 = 720 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  decide
 
 theorem not_closure_pair_eq_top {y y' : P6} (hy : y * y = 1) (hy' : y' * y' = 1) :
     Subgroup.closure ({y, y'} : Set P6) ≠ ⊤ := by

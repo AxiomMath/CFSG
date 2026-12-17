@@ -2,6 +2,8 @@ module
 
 public import CFSG.Sporadic.SuzRecog.LocalRFusionModel
 public import CFSG.Sporadic.SuzRecog.Rigid
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -17,18 +19,6 @@ open scoped commutatorElement
 section General
 
 variable {G : Type*} [Group G]
-
-theorem card_centralizer_mulEquiv {Y : Type*} [Group Y] (e : G ≃* Y) (u : G) :
-    Nat.card (centralizer ({e u} : Set Y)) = Nat.card (centralizer ({u} : Set G)) := by
-  refine (Nat.card_congr (Equiv.subtypeEquiv e.toEquiv fun x => ?_)).symm
-  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  simp only [MulEquiv.toEquiv_eq_coe, EquivLike.coe_coe]
-  exact ⟨fun h => h.map e, fun h => by simpa using h.map e.symm⟩
-
-theorem card_centralizer_of_isConj {a b : G} (h : IsConj a b) :
-    Nat.card (centralizer ({a} : Set G)) = Nat.card (centralizer ({b} : Set G)) := by
-  obtain ⟨c, rfl⟩ := isConj_iff.mp h
-  exact (card_centralizer_mulEquiv (MulAut.conj c) a).symm
 
 theorem eq_of_isConj_of_mem_center {a b : G} (h : IsConj a b) (hb : b ∈ center G) : a = b := by
   obtain ⟨c, hc⟩ := isConj_iff.mp h
@@ -52,34 +42,26 @@ theorem exists_mem_normalizer_of_lt {P V : Subgroup G} (hP : IsPGroup 2 P) (hlt 
   set VP : Subgroup P := V.subgroupOf P with hVP
   have hne : VP < ⊤ := by
     refine lt_of_le_of_ne le_top fun h => ?_
-    obtain ⟨x, hxP, hxV⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨x, hxP, hxV⟩ := exists_mem_notMem_of_lt hlt
     have hx : (⟨x, hxP⟩ : P) ∈ VP := h ▸ mem_top _
     exact hxV (mem_subgroupOf.mp hx)
   have : Group.IsNilpotent P := hP.isNilpotent
   have hlt' := Group.normalizerCondition_of_isNilpotent (G := P) VP hne
-  obtain ⟨y, hyN, hyV⟩ := IsConcreteLE.exists_of_lt hlt'
+  obtain ⟨y, hyN, hyV⟩ := exists_mem_notMem_of_lt hlt'
   refine ⟨y, y.2, fun h => hyV (mem_subgroupOf.mpr h), fun v hv => ?_⟩
   have hvP : v ∈ P := hlt.le hv
   have h := (mem_normalizer_iff.mp hyN ⟨v, hvP⟩).mp (mem_subgroupOf.mpr hv)
   rw [mem_subgroupOf] at h
   simpa using h
 
-omit [Finite G] in
-theorem exists_isSylowOf_le {V K : Subgroup G} (hVK : V ≤ K) (hV : IsPGroup 2 V) :
-    ∃ P, IsSylowOf 2 P K ∧ V ≤ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ⟩ := (hV.comap_of_injective K.subtype K.subtype_injective).exists_le_sylow
-  refine ⟨(Q : Subgroup K).map K.subtype, ⟨Q, rfl⟩, fun x hx => ?_⟩
-  exact ⟨⟨x, hVK hx⟩, hQ hx, rfl⟩
-
 theorem factorization_61440 : (61440 : ℕ).factorization 2 = 12 := by
   rw [show (61440 : ℕ) = 2 ^ 12 * 15 by norm_num, Nat.factorization_mul (by norm_num)
-    (by norm_num), Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
+    (by norm_num), add_apply, Nat.Prime.factorization_pow Nat.prime_two,
     Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem factorization_3317760 : (3317760 : ℕ).factorization 2 = 13 := by
   rw [show (3317760 : ℕ) = 2 ^ 13 * 405 by norm_num, Nat.factorization_mul (by norm_num)
-    (by norm_num), Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
+    (by norm_num), add_apply, Nat.Prime.factorization_pow Nat.prime_two,
     Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 end General
@@ -139,7 +121,7 @@ omit
 theorem card_centralizer_inf (σ : S.M ≃* ↥(invE 1)) (t : S.M) :
     Nat.card ↥(centralizer ({(t : G)} : Set G) ⊓ centralizer ({S.z} : Set G)) =
       Nat.card (centralizer ({σ t} : Set ↥(invE 1))) := by
-  rw [card_centralizer_mulEquiv σ t, card_centralizer_coe S.M t, inf_comm]
+  rw [card_centralizer_map_equiv σ t, CFSG.card_centralizer_subgroup S.M t, inf_comm]
 
 omit
   [Finite G] in
@@ -158,7 +140,7 @@ theorem sylow_of_isConj_lambda4 (σ : S.M ≃* ↥(invE 1)) {t : S.M} (ht : IsCo
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set V := centralizer ({(t : G)} : Set G) ⊓ centralizer ({S.z} : Set G) with hV
   have hcard : Nat.card V = 512 := by
-    rw [hV, card_centralizer_inf S σ t, card_centralizer_of_isConj ht,
+    rw [hV, card_centralizer_inf S σ t, natCard_centralizer_eq_of_isConj ht,
       card_centralizer_lambda4]
   obtain ⟨c, hc⟩ := isConj_iff.mp ht
   have hσz := map_zM S σ
@@ -212,7 +194,7 @@ theorem sylow_of_isConj_lambda4 (σ : S.M ≃* ↥(invE 1)) {t : S.M} (ht : IsCo
     simpa using congrArg Subtype.val this
   have hVK : V ≤ centralizer ({(t : G)} : Set G) := inf_le_left
   have hV2 : IsPGroup 2 V := IsPGroup.of_card (n := 9) (by rw [hcard]; norm_num)
-  obtain ⟨P, hP, hVP⟩ := exists_isSylowOf_le hVK hV2
+  obtain ⟨P, hP, hVP⟩ := LocalAnalysis.EvenBN.G2.LocalN60FourAux.exists_isSylowOf_ge hVK hV2
   refine ⟨?_, hcard⟩
   by_cases hVPe : V = P
   · rw [hVPe]
@@ -240,7 +222,7 @@ theorem not_isConj_z_of_isConj_lambda4 (σ : S.M ≃* ↥(invE 1)) {t : S.M}
   obtain ⟨hsyl, hcard⟩ := sylow_of_isConj_lambda4 S σ ht
   have h1 := hsyl.card_eq
   have h2 : Nat.card (centralizer ({(t : G)} : Set G)) = 3317760 := by
-    rw [card_centralizer_of_isConj hc]
+    rw [natCard_centralizer_eq_of_isConj hc]
     exact card_M S σ
   rw [h2, hcard, factorization_3317760] at h1
   norm_num at h1
@@ -293,9 +275,9 @@ theorem isConj_lambda3 (hw : S.width = 3) (hΩ : S.Mbar.map S.O.subtype = timmes
     rw [hT.card_eq, hKcard, factorization_61440]
     norm_num
   have hCx : Nat.card (centralizer ({(x' : G)} : Set G)) = 3317760 := by
-    rw [← card_centralizer_of_isConj hxz]
+    rw [← natCard_centralizer_eq_of_isConj hxz]
     exact card_M S σ
-  obtain ⟨P, hP, hTP⟩ := exists_isSylowOf_le (hT.le.trans inf_le_left) hT.isPGroup
+  obtain ⟨P, hP, hTP⟩ := LocalAnalysis.EvenBN.G2.LocalN60FourAux.exists_isSylowOf_ge (hT.le.trans inf_le_left) hT.isPGroup
   have hPcard : Nat.card P = 8192 := by
     rw [hP.card_eq, hCx, factorization_3317760]
     norm_num
@@ -402,13 +384,13 @@ theorem isConj_lambda3 (hw : S.width = 3) (hΩ : S.Mbar.map S.O.subtype = timmes
       _ = S.z * l := by rw [hlz]
   have hHP : T ⊔ zpowers l ≤ P := sup_le hTP (zpowers_le.mpr hlP)
   have hHK : T ⊔ zpowers l ≤ K := sup_le hTK (zpowers_le.mpr hlK)
-  obtain ⟨Q', hQ', hHQ'⟩ := exists_isSylowOf_le hHK (hP.isPGroup.to_le hHP)
+  obtain ⟨Q', hQ', hHQ'⟩ := LocalAnalysis.EvenBN.G2.LocalN60FourAux.exists_isSylowOf_ge hHK (hP.isPGroup.to_le hHP)
   have hQ'card : Nat.card Q' = 4096 := by
     rw [hQ'.card_eq, hKcard, factorization_61440]
     norm_num
   have hTQ' : T = Q' := Subgroup.eq_of_le_of_card_ge (le_sup_left.trans hHQ')
     (by rw [hTcard, hQ'card])
-  exact hlT (hTQ' ▸ hHQ' (mem_sup_right (mem_zpowers l)))
+  exact hlT (hTQ' ▸ hHQ' (Subgroup.mem_sup_right (mem_zpowers l)))
 
 theorem not_isConj_iff (hw : S.width = 3) (hΩ : S.Mbar.map S.O.subtype = timmesfeldOmega S.q)
     (hNWC : ∃ g : G, g * S.z * g⁻¹ ∈ S.QG ∧ g * S.z * g⁻¹ ≠ S.z) (σ : S.M ≃* ↥(invE 1))

@@ -33,10 +33,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item426A6
 public import CFSG.RankThree.PartTwo.Sec4.Statements423
 public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.PartTwo.Sec8.Steps
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.OrderSylow
 
 public section
 
@@ -146,7 +143,7 @@ theorem u3BorelFacts_holds :
       exact Subgroup.card_bot
     have hN := u3_card_N_P hu
     obtain ⟨h2, h3, h4, h5⟩ := u3_conclude (g := Nat.gcd 3 (2 ^ n + 1)) (zc := 1) hU ψ
-      (u3_isSylow_P hu) (u3_card_U_P hu) (hN.trans (mul_one _).symm) (u3_coatom_P hu)
+      (Vol2.Ch11.SecD.BK10.U3.isSylowTwoOf_hyp hu) (u3_card_U_P hu) (hN.trans (mul_one _).symm) (u3_coatom_P hu)
       (u3_cyc_N_P hu) (u3_aut_P hu hn)
     rw [hc1]
     exact ⟨h2, h3, h4, h5⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6M.FiveHeisTransfer
 public import CFSG.RankThree.PartTwo.Census.Criteria
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -19,7 +20,7 @@ theorem not_isCyclic_sylow_of_exists_noncomm_isPGroup {G : Type*} [Group G] [Fin
   have hT : p ^ (Nat.card G).factorization p ∣ Nat.card (T : Subgroup G) := by
     rw [Sylow.card_eq_multiplicity]
   obtain ⟨c, hc⟩ :=
-    CFSG.RankThree.PartOne.HNRed.exists_conj_le_of_card_dvd_pow (T : Subgroup G) hT hS
+    exists_conj_le_of_card_dvd (T : Subgroup G) hT hS
   have hTcomm : IsMulCommutative ↥(T : Subgroup G) := IsCyclic.isMulCommutative
   let f : ↥S →* ↥(T : Subgroup G) :=
     { toFun := fun x => ⟨c * (x : G) * c⁻¹, hc x x.2⟩

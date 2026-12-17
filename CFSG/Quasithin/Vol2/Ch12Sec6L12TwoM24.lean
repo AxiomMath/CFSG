@@ -4,8 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6L12A6Transport
 public import CFSG.Quasithin.H13.LocDblProfY
 public import CFSG.Quasithin.H13.LocDblProfSmall
 public import CFSG.Quasithin.H13.LocDblProfSextet
-public import CFSG.Quasithin.H13.LocDblProfM24
 public import CFSG.Quasithin.H13.LocDblM24Facts
+import Certificates.Kernel.EaLat318002.Final
 
 public section
 
@@ -39,7 +39,7 @@ theorem a6LocM24_holds :
   have hnormal2 := normal2_of_a6Config h'
   have hnofix := nofix_of_a6Config h' hF' m24_stab_two
   obtain ⟨j', -, hY'⟩ := card_of_a6Config_of_le h' hF'
-  have hprof : ProfileOK (F.map e.toMonoidHom) := m24_profile _ h'.2.2.2.1 hF'
+  have hprof : ProfileOK (F.map e.toMonoidHom) := CertificateChecks.KernelEaLat318002.m24_profile_kc _ h'.2.2.2.1 hF'
   have h9 : 9 ∣ Nat.card (Y.map e.toMonoidHom) := by
     rw [hY']
     exact Dvd.dvd.mul_right (by norm_num) _

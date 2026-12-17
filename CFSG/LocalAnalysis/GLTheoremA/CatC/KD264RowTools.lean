@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264RowData
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1Gen
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264SporAll
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma25
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -69,7 +70,7 @@ theorem exists_glaPComponent_of_bound {Q : Type} [Group Q] [Finite Q] {p : ℕ} 
       rw [Subgroup.mem_center_iff]
       intro b
       exact Subtype.ext (hm b b.2)
-    rw [CFSG.HardMathSupport.Dickson.I271.center_eq_bot_of_simple_nonab hnab, Subgroup.mem_bot] at hmem
+    rw [center_eq_bot_of_nonabelian hnab, Subgroup.mem_bot] at hmem
     exact congrArg Subtype.val hmem
   have hxC : x ∈ C := Subgroup.mem_centralizer_singleton_iff.2 rfl
   have hKL : Subgroup.zpowers x ⊔ L ≤ C := sup_le (Subgroup.zpowers_le.2 hxC) hLC
@@ -104,7 +105,7 @@ theorem exists_glaPComponent_of_index2 {Q : Type} [Group Q] [Finite Q] {p : ℕ}
   have hcomm : ∀ l ∈ L, l * x = x * l := fun l hl =>
     Subgroup.mem_centralizer_singleton_iff.1 (hLC hl)
   have hZL : Subgroup.center ↥L = ⊥ :=
-    CFSG.HardMathSupport.Dickson.I271.center_eq_bot_of_simple_nonab hnab
+    center_eq_bot_of_nonabelian hnab
   have hZ : ∀ l ∈ L, (∀ m ∈ L, m * l = l * m) → l = 1 := by
     intro l hl hm
     have hmem : (⟨l, hl⟩ : ↥L) ∈ Subgroup.center ↥L := by
@@ -122,7 +123,7 @@ theorem exists_glaPComponent_of_index2 {Q : Type} [Group Q] [Finite Q] {p : ℕ}
     refine (Subgroup.zpowers_le.2 ?_).trans (Subgroup.centralizer_le_normalizer _)
     exact Subgroup.mem_centralizer_iff.2 fun l hl => (hcomm l hl)
   have hKcard : Nat.card ↥K ≤ p * Nat.card ↥L := by
-    have h := CFSG.LocalAnalysis.GLTheoremA.card_sup_mul_card_inf_of_le_normalizer hxN
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hxN
     rw [sup_comm] at h
     have hpos : 0 < Nat.card ↥(L ⊓ Subgroup.zpowers x) := Nat.card_pos
     rw [Nat.card_zpowers, hord] at h
@@ -148,12 +149,12 @@ theorem exists_glaPComponent_of_index2 {Q : Type} [Group Q] [Finite Q] {p : ℕ}
       infer_instance
     · exact Subgroup.normal_of_index_eq_two h
   have hKsn : IsSubnormal K C := IsSubnormal.step hKC hKn (IsSubnormal.refl C)
-  have hLq := KD264Gen.isQuasisimple_of_simple hnab
+  have hLq := UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple hnab
   have hcent : IsPGroup p ↥(K ⊓ Subgroup.centralizer (L : Set Q)) := by
     set H := K ⊓ Subgroup.centralizer (L : Set Q) with hH
     have hHN : H ≤ Subgroup.normalizer (L : Set Q) :=
       inf_le_right.trans (Subgroup.centralizer_le_normalizer _)
-    have hcard := CFSG.LocalAnalysis.GLTheoremA.card_sup_mul_card_inf_of_le_normalizer hHN
+    have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hHN
     have hinf : L ⊓ H = ⊥ := by
       rw [eq_bot_iff]
       intro l hl
@@ -188,7 +189,7 @@ theorem kd264RowData_of_sq {T : Type} [Group T] [Finite T] {p : ℕ} (hp : p.Pri
   have : Fact p.Prime := ⟨hp⟩
   have hno3 : ∀ S : Subgroup T, IsElemAbelian p S → Nat.card S < p ^ 3 := by
     intro S hS
-    obtain ⟨n, hn⟩ := (isPGroup_of_isElemAbelian hS).exists_card_eq
+    obtain ⟨n, hn⟩ := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hS).exists_card_eq
     by_contra hge
     push Not at hge
     have hn3 : 3 ≤ n := (Nat.pow_le_pow_iff_right hp.one_lt).1 (hn ▸ hge)

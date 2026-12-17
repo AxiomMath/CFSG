@@ -57,20 +57,6 @@ theorem isSQTKTC_of_isSQTKIn {X : Subgroup G} (h : IsSQTKIn X) : IsSQTKTC X := b
   exact C1GN.isSQTKTC_iff_sqtkGroup.mpr h
 
 omit [Finite G] in
-private theorem c116_autOn_commutator {V A B : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (V : Set G)) (hB : B ≤ Subgroup.normalizer (V : Set G)) :
-    autOn ⁅A, B⁆ V = ⁅autOn A V, autOn B V⁆ := by
-  set N := Subgroup.normalizer (V : Set G)
-  have h1 : ⁅A, B⁆.subgroupOf N = ⁅A.subgroupOf N, B.subgroupOf N⁆ := by
-    have e : ⁅A.subgroupOf N, B.subgroupOf N⁆.map N.subtype = ⁅A, B⁆ := by
-      rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA,
-        Subgroup.map_subgroupOf_eq_of_le hB]
-    rw [← e]
-    exact Subgroup.comap_map_eq_self_of_injective N.subtype_injective _
-  unfold autOn
-  rw [h1, Subgroup.map_commutator]
-
-omit [Finite G] in
 theorem not_commutator_le_centralizer {X V L J : Subgroup G} (hred : IsTwoReducedIn X V)
     (hL : L ≤ X) (hJ : J ≤ X) (h : ⁅autOn L V, autOn J V⁆ ≠ ⊥) :
     ¬ ⁅L, J⁆ ≤ Subgroup.centralizer (V : Set G) := by
@@ -83,7 +69,7 @@ theorem not_commutator_le_centralizer {X V L J : Subgroup G} (hred : IsTwoReduce
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ (hLN hl) (hJN hj))
       (Subgroup.inv_mem _ (hLN hl))) (Subgroup.inv_mem _ (hJN hj))
   apply h
-  rw [← c116_autOn_commutator hLN hJN]
+  rw [← CGT.PushingUpLit.BHS7.autOn_commutator_eq hLN hJN]
   exact (autI_eq_bot_iff hred.2.2.1 hcomm).mpr hle
 
 omit [Finite G] in

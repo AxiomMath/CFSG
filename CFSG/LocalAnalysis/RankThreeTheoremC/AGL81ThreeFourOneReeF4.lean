@@ -6,6 +6,10 @@ import CFSG.HardMathSupport.Malle.LocalAction.ReeF4SocleFacts
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimGeneric
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81NineEightTwoCriteria
 import CFSG.RankThree.PartOne.K133.KillBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,8 +19,7 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 
 open CFSG.LieType.Ree (ReeTag)
 
-open CFSG.HardMathSupport.Malle.LocalAction
-  (card_sup_of_commute_of_inf_eq_bot exists_centralizer_decomp exists_plane_of_sylow)
+open CFSG.HardMathSupport.Malle.LocalAction (exists_centralizer_decomp exists_plane_of_sylow)
 
 private theorem eq_bot_of_isPGroup_three_reeGamma {F : Type}
     [Field F] [Finite F] [CharP F ReeTag.F4.prime] (hF : Nat.card F = 2 ^ (2 * 2 + 1))
@@ -33,7 +36,7 @@ private theorem eq_bot_of_isPGroup_three_reeGamma {F : Type}
     exists_centralizer_decomp hF P E hEP hE b hb hb1
   have hC : Nat.card (Subgroup.centralizer ({b} : Set (ReeTag.F4.reeGamma F 2))) =
       25 * 32537600 := by
-    rw [← hsup, card_sup_of_commute_of_inf_eq_bot hcomm hinf, hA, hS]
+    rw [← hsup, card_sup_of_comm hcomm hinf, hA, hS]
   rcases (hV.to_le (inf_le_left (b := Subgroup.centralizer ({b} : Set _)))).card_eq_or_dvd
     with h1 | h3
   · exact Subgroup.card_eq_one.mp h1
@@ -55,8 +58,8 @@ theorem signalizerThreeOn_reeF4 {d : TauCeti.ValidLieTypeIndex} (hd : d.1 = .ree
   have h25 : 5 ^ 2 ∣ Nat.card K := by
     rw [Nat.card_congr e.toEquiv, CFSG.AGLEmbedding.card_catGroup_reeF4 hd]
     norm_num [CFSG.Open.ordTwistedF4]
-  have hZ : Subgroup.center K = ⊥ := CFSG.AGLEmbedding.center_bot_of_simple_nonab
-    (CFSG.AGLEmbedding.nonabelian_of_simple_of_sq_dvd Nat.prime_five h25)
+  have hZ : Subgroup.center K = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative
+    (nonabelian_of_simple_of_sq_dvd Nat.prime_five h25)
   have hOut : ¬ 3 ∣ Nat.card (Outer K) := by
     rw [Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence eΓ).toEquiv]
     intro h3

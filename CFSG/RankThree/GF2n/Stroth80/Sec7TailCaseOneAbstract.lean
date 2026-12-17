@@ -4,6 +4,9 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec7TailSimpleFactorsAut
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailCaseOneLie
 public import CFSG.RankThree.GF2n.Basic
 public import CFSG.ThirdParty.BrauerInduction.Background.Group.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -127,16 +130,16 @@ theorem no_beta
       (hSF.normal i) (hSF.simple i) (hSF.nonab i)
   have hinj := fun i => proj_injOn_of_ne hSF hπ V hVGs hV2 hti i (hne i)
   have hKnV' : ∀ k ∈ K, conjSubgroup k V = V := fun k hk =>
-    conjSubgroup_eq_self_iff.mpr (hKnV k hk)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hKnV k hk)
   have hpc' : ∀ P : Subgroup Y, P ≤ K → (∀ k ∈ K, conjSubgroup k P = P) → IsPGroup 2 P → P ≤ N :=
-    fun P hPK hP hP2 => hpc P hPK (fun k hk => conjSubgroup_eq_self_iff.mp (hP k hk)) hP2
+    fun P hPK hP hP2 => hpc P hPK (fun k hk => LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (hP k hk)) hP2
   have hcard9 : Fintype.card ι ≤ 9 :=
     card_le_nine hSF hπ V N K hVGs hV2 hinj hKnV' hKV hpc' q (by omega) hVcard hNcard
   obtain ⟨hsimp4, hnab4⟩ := statedProj_statedSL_four_simple_nonabelian K₀
   have : IsSimpleGroup (StatedProj (StatedSL 4 K₀)) := hsimp4
   have : Finite (StatedProj (StatedSL 4 K₀)) := Finite.of_equiv _ eRN.toEquiv
   have hperf4 : Group.IsPerfect (StatedProj (StatedSL 4 K₀)) :=
-    isPerfect_of_simple_nonabelian hnab4
+    Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnab4
   have hperfRN : commutator (↥R ⧸ N.subgroupOf R) = ⊤ :=
     (Group.IsPerfect.ofSurjective (f := eRN.symm.toMonoidHom) eRN.symm.surjective
       (G := StatedProj (StatedSL 4 K₀))).commutator_eq_top
@@ -219,9 +222,9 @@ theorem caseOne_abstract
     · exact tail (Or.inl hlist)
     · refine tail (Or.inr ⟨hextra, ?_⟩)
       have : Nontrivial ↥Gs := by
-        obtain ⟨v, hv, hv1⟩ := Subgroup.exists_mem_ne_one_of_ne_bot hVne
+        obtain ⟨v, hv, hv1⟩ := exists_ne_one_of_ne_bot hVne
         exact ⟨⟨⟨v, hVGs hv⟩, 1, fun h => hv1 (congrArg Subtype.val h)⟩⟩
-      exact exists_noncomm_of_perfect (Group.isPerfect_def.mpr hα.1)
+      exact exists_ne_comm_of_isPerfect (Group.isPerfect_def.mpr hα.1)
   · exfalso
     exact no_beta hOut hBorel q hq4 V N R K Gs hO2 hO hCGs hVGs hVab hti hKV hKnV hNR hRK hN2 hpc
       hNn hCKN hVcard hNcard K₀ hK₀ hRN r X hXn hXc hXgen hXcov

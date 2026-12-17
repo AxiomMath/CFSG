@@ -36,9 +36,4 @@ theorem act_pow_fix {γ : L3.Γ} {x : L3.Vec} (h : L3.act γ x = x) (n : ℕ) :
   | zero => exact L3.act_one x
   | succ n ih => rw [pow_succ, L3.act_mul, h, ih]
 
-theorem act_injective (γ : L3.Γ) : Function.Injective (L3.act γ) := by
-  intro x y h
-  have := congrArg (L3.act γ⁻¹) h
-  rwa [← L3.act_mul, ← L3.act_mul, inv_mul_cancel, L3.act_one, L3.act_one] at this
-
 end CFSG.Quasithin.Vol2.Ch10.SecC.C10P4F

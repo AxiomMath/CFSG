@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.N143.JDiag
 public import CFSG.RankThree.PartOne.KFOUT3.CycCent
 public import CFSG.RankThree.PartOne.KFOUT3.CycMono
 public import CFSG.RankThree.PartOne.KFOUT3.SLCard
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -15,29 +17,10 @@ section Field
 
 variable {K : Type} [Field K]
 
-theorem eq_one_of_pow_three [Finite K] (h3 : ¬ 3 ∣ Nat.card K - 1) {r : K} (hr : r ^ 3 = 1) :
-    r = 1 := by
-  have hr0 : r ≠ 0 := by
-    rintro rfl
-    simp at hr
-  let u : Kˣ := Units.mk0 r hr0
-  have hu3 : u ^ 3 = 1 := Units.ext (by simpa [u] using hr)
-  by_contra hne
-  have hu1 : u ≠ 1 := fun h => hne (congrArg Units.val h)
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hord : orderOf u = 3 := orderOf_eq_prime hu3 hu1
-  have hdvd : orderOf u ∣ Nat.card Kˣ := orderOf_dvd_natCard u
-  rw [Nat.card_units, hord] at hdvd
-  exact h3 hdvd
-
-theorem units_eq_one_of_pow_three [Finite K] (h3 : ¬ 3 ∣ Nat.card K - 1) {u : Kˣ}
-    (hu : u ^ 3 = 1) : u = 1 :=
-  Units.ext (eq_one_of_pow_three h3 (by simpa using congrArg Units.val hu))
-
 theorem SL3_center_eq_one [Finite K] (h3 : ¬ 3 ∣ Nat.card K - 1) {z : SL3 K}
     (hz : z ∈ Subgroup.center (SL3 K)) : z = 1 := by
   obtain ⟨r, hr, hzr⟩ := exists_scalar_of_mem_center hz
-  have hr1 : r = 1 := eq_one_of_pow_three h3 hr
+  have hr1 : r = 1 := eq_one_of_pow_three_eq_one h3 hr
   apply Subtype.ext
   rw [hzr, hr1, map_one]
   rfl
@@ -209,7 +192,7 @@ theorem jLemmaB_holds (hGA : CFSG.Open.GriessAllModelsStatement) :
   obtain ⟨K, hKf, hKfin, hK, ρ, hρ⟩ := exists_psl3Data hGA h hpf hmodel
   have hp := h.hyp.prime
   have h5 := Sec12Three.five_le h.hyp
-  have hchar : CharP K 2 := charP_two_of_card hK
+  have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨ζ, hζ⟩ := exists_isZeta hp h5 (by rw [hK]; exact hpf)
   have hq : Nat.card K % 3 = 2 := by rw [hK]; exact h2mod
   have h3 : ¬ 3 ∣ Nat.card K - 1 := by omega

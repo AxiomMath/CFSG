@@ -19,34 +19,6 @@ theorem sl2_exists_entries (B : SL2 F) :
     (B : Matrix (Fin 2) (Fin 2) F) 1 0, (B : Matrix (Fin 2) (Fin 2) F) 1 1,
     Matrix.eta_fin_two _, det_SL2 B⟩
 
-theorem HSL_conj_uSL_A2 (a : Fˣ) (c : F) :
-    HSL a * uSL c * (HSL a)⁻¹ = uSL ((a : F) ^ 2 * c) := by
-  rw [mul_inv_eq_iff_eq_mul]
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-  fin_cases i <;> fin_cases j <;> simp [HSL, uSL, Matrix.mul_apply, Fin.sum_univ_two]
-  field_simp
-
-theorem HSL_conj_vSL_A2 (a : Fˣ) (c : F) :
-    HSL a * vSL c * (HSL a)⁻¹ = vSL (((a⁻¹ : Fˣ) : F) ^ 2 * c) := by
-  rw [mul_inv_eq_iff_eq_mul]
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
-  fin_cases i <;> fin_cases j <;> simp [HSL, vSL, Matrix.mul_apply, Fin.sum_univ_two]
-  field_simp
-
-theorem HSL_mul_HSL_A2 (a b : Fˣ) : HSL a * HSL b = HSL (a * b) := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;>
-    simp [coe_HSL, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two,
-      mul_comm]
-
-theorem HSL_neg_one_eq_neg_one_A2 : (HSL (-1 : Fˣ) : SL2 F) = -1 := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;> simp [coe_HSL]
-
-theorem HSL_neg_one_mul_comm_A2 (g : SL2 F) : HSL (-1 : Fˣ) * g = g * HSL (-1) := by
-  rw [HSL_neg_one_eq_neg_one_A2]
-  simp
-
 theorem sl2_sq_eq_one_A2 (h2 : (2 : F) ≠ 0) {B : SL2 F} (h : B * B = 1) :
     B = 1 ∨ B = HSL (-1) := by
   obtain ⟨a, b, c, d, hB, hdet⟩ := sl2_exists_entries B

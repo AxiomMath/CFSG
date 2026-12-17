@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog82P29
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -53,28 +55,6 @@ theorem kernel_eq_centralizer {J : Subgroup H} (hO : pPrimeCore 2 J = ⊥) :
 theorem oddCoreIn_eq_bot {J : Subgroup H} (hO : pPrimeCore 2 J = ⊥) : oddCoreIn J = ⊥ := by
   rw [oddCoreIn, hO, Subgroup.map_bot]
 
-theorem map_conjugate_eq (φ : H →* M) (X : Subgroup H) (g : H) :
-    (conjugate X g).map φ = conjugate (X.map φ) (φ g) := by
-  rw [conjugate, conjugate, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
-  rw [MulAut.conj_apply, MulAut.conj_apply]
-  simp only [map_mul, map_inv]
-
-theorem map_inf_centralizer {φ : H →* M} (hφ : Function.Injective φ) (X J : Subgroup H) :
-    (X ⊓ centralizer (J : Set H)).map φ = X.map φ ⊓ centralizer (J.map φ : Set M) := by
-  ext x
-  constructor
-  · rintro ⟨y, ⟨hyX, hyC⟩, rfl⟩
-    refine ⟨mem_map_of_mem φ hyX, mem_centralizer_iff.mpr ?_⟩
-    rintro _ ⟨j, hj, rfl⟩
-    rw [← map_mul, ← map_mul, mem_centralizer_iff.mp hyC j hj]
-  · rintro ⟨⟨y, hyX, rfl⟩, hyC⟩
-    refine ⟨y, ⟨hyX, mem_centralizer_iff.mpr fun j hj => hφ ?_⟩, rfl⟩
-    rw [map_mul, map_mul]
-    exact mem_centralizer_iff.mp hyC (φ j) ⟨j, hj, rfl⟩
-
 theorem prop29Concl_of_model {H : Type} [Group H] (φ : H →* M) (hφ : Function.Injective φ)
     {ι : H} {J₁ S₁ : Subgroup H} (hO : pPrimeCore 2 J₁ = ⊥)
     (h : ModelConcl ((generalizedFitting H).map φ) (φ ι) (J₁.map φ) (S₁.map φ)
@@ -83,7 +63,7 @@ theorem prop29Concl_of_model {H : Type} [Group H] (φ : H →* M) (hφ : Functio
   obtain ⟨_, ⟨t, htF, rfl⟩, hN, hnS, htt, hbot, hcomm, hsup, hidx, hι, hιc, hcyc, hout⟩ := h
   have hD : S₁.map φ ⊓ J₁.map φ = (S₁ ⊓ J₁).map φ := (map_inf_eq _ _ φ hφ).symm
   have hD' : conjugate ((S₁ ⊓ J₁).map φ) (φ t) = (conjugate (S₁ ⊓ J₁) t).map φ :=
-    (map_conjugate_eq φ _ t).symm
+    (GH74.GLS.Stage1.Thm2.Recip.IG327B.map_conjugate' φ _ t).symm
   rw [hD, hD'] at hbot hcomm hsup hidx hι hιc hcyc hout
   have hK := kernel_eq_centralizer hO
   unfold Prop29Concl
@@ -102,22 +82,22 @@ theorem prop29Concl_of_model {H : Type} [Group H] (φ : H →* M) (hφ : Functio
   · apply map_injective hφ
     rw [Subgroup.map_sup, map_inf_eq S₁ (generalizedFitting H) φ hφ]
     exact hsup
-  · rw [hK, ← relIndex_map_map_of_injective _ _ hφ, map_inf_centralizer hφ]
+  · rw [hK, ← relIndex_map_map_of_injective _ _ hφ, map_inf_centralizer_of_injective hφ]
     exact hidx
-  · rw [hK, ← mem_map_iff_mem hφ, map_inf_centralizer hφ]
+  · rw [hK, ← mem_map_iff_mem hφ, map_inf_centralizer_of_injective hφ]
     exact hι
   · rw [map_mul, map_mul]
     exact hιc (φ e) (mem_map_of_mem φ he)
   · rw [hK]
     have := hcyc hA
-    rw [← map_inf_centralizer hφ] at this
+    rw [← map_inf_centralizer_of_injective hφ] at this
     exact isCyclic_of_surjective (equivMapOfInjective _ φ hφ).symm (MulEquiv.surjective _)
   · rw [hK] at hdK
     have hdK' : φ d ∉ centralizer (J₁.map φ : Set M) := by
       intro hc
       apply hdK
       have h1 : φ d ∈ (conjugate (S₁ ⊓ J₁) t ⊓ centralizer (J₁ : Set H)).map φ := by
-        rw [map_inf_centralizer hφ]
+        rw [map_inf_centralizer_of_injective hφ]
         exact ⟨mem_map_of_mem φ hd, hc⟩
       exact ((mem_map_iff_mem hφ).mp h1).2
     obtain ⟨_, ⟨w, hw, rfl⟩, hne⟩ :=
@@ -137,16 +117,6 @@ theorem eq_of_isSylowIn {X : Type} [Group X] {S Y Q : Subgroup X} (hS : Seven.Is
   have h1 : Q.subgroupOf Y = S.subgroupOf Y :=
     hR ▸ R.maximal_isPGroup.eq_of_ge hQ.comap_subtype hle
   rwa [subgroupOf_inj, inf_of_le_left hQY, inf_of_le_left hSY] at h1
-
-theorem mem_smul_sylow_iff {X : Type*} [Group X] {p : ℕ} (P : Sylow p X) (g d : X) :
-    d ∈ ((g • P : Sylow p X) : Subgroup X) ↔ g⁻¹ * d * g ∈ (P : Subgroup X) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [MulAut.smul_def, MulAut.conj_apply, show g⁻¹ * (g * y * g⁻¹) * g = y by group]
-    exact hy
-  · intro h
-    exact ⟨_, h, by rw [MulAut.smul_def, MulAut.conj_apply]; group⟩
 
 theorem exists_conj_map_eq {H : Type} [Group H] [Finite H] [Finite M] (φ : H →* M)
     (hφ : Function.Injective φ) {ι : H} {S₁ : Subgroup H}
@@ -173,7 +143,7 @@ theorem exists_conj_map_eq {H : Type} [Group H] [Finite H] [Finite M] (φ : H �
     have h1 : (⟨φ s, hSC (mem_map_of_mem φ hs)⟩ : C) ∈ ((g • Pc : Sylow 2 C) : Subgroup C) := by
       rw [hg]
       exact hQ (mem_map_of_mem φ hs)
-    exact (mem_smul_sylow_iff Pc g _).mp h1
+    exact (mem_sylow_smul_iff Pc g _).mp h1
   refine ⟨(g : M)⁻¹, C.inv_mem g.2, ?_⟩
   set ψ := (MulAut.conj (g : M)⁻¹).toMonoidHom.comp φ
   have hψa : ∀ h, ψ h = (g : M)⁻¹ * φ h * g := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S151Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -26,7 +27,7 @@ theorem lemma_15_2_2 {T Mc M : Subgroup G} (h : quasithinQTFE14Cat G T Mc) (hM :
   have hM₁T : InM T M₁ := ⟨hM₁.1, hTX.trans hM₁.2⟩
   have hord : OrdLE T M₁ M := htwo.2 M₁ hM₁T
   have hVE : IsElemAbelian 2 (V154 T Mc M) :=
-    isElemAbelian_mono151 (V154_le_VZ T Mc M) (isElemAbelian_VZ h hMT)
+    HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le (V154_le_VZ T Mc M) (isElemAbelian_VZ h hMT)
   have hVp : IsPGroup 2 (V154 T Mc M) := fun x => ⟨1, Subtype.ext (by simpa using hVE.2 x x.2)⟩
   have hgen : V154 T Mc M =
       conjClosure (V154 T Mc M ⊓ quasithinOmegaOneCenter T) (M₁ ⊓ M) := by

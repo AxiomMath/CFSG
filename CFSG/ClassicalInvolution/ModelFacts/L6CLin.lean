@@ -24,7 +24,7 @@ local notation "𝕄₄" => Matrix (Fin 4) (Fin 4) F
 theorem eq_of_proj_eq (α α' : MulAut SL(4, F))
     (h : ∀ g, proj 4 F (α g) = proj 4 F (α' g)) : α = α' := by
   have hperf : Group.IsPerfect SL(4, F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by norm_num)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)
   have hπk : (proj 4 F).ker ≤ Subgroup.center SL(4, F) := by
     rw [ker_proj, scalars_eq_center]
   have := UnitaryAut.hom_eq_of_central_ker_perfect hπk α.toMonoidHom α'.toMonoidHom h

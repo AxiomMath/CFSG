@@ -69,7 +69,7 @@ theorem false_of_moved_crit (h : TwoSys A B z V c V₂) (hmv : ∃ g ∈ A, g * 
   obtain ⟨t, ht1, htp, htF⟩ := exists_commutator2 h (x := β) (y := μ₁) (p := p) (q := α')
     hμ₁adj.symm hβp.symm hββ hμ₁p hnotβ
   have htβ : t ∈ Nm A B V V₂ β := (mem_Fx.mp htp).1
-  obtain ⟨f, hfα, hfn⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨f, hfα, hfn⟩ := not_le_iff_exists_mem_notMem.mp hnot
   have hfε : f ∈ ballStab 1 ε := hαε hfα
   have hf_st : f ∈ stab α' := ballStab_le_stab_of_dist_le (n := 1) (γ := ε) (δ := α')
     (dist_eq_one_iff_adj.mpr hα'ε.symm).le hfε

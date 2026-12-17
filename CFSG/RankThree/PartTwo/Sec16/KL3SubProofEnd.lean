@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec16.KL3SubProofUT
 public import CFSG.Quasithin.Background.A1cTransferVariants
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.RankOneQuaternionRecognition
 public import CFSG.Milestones.LR_Brauer_Suzuki_central_involution
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -16,12 +17,6 @@ open Matrix
 section Groups
 
 variable {X : Type*} [Group X]
-
-theorem mul_comm_of_forall_sq_eq_one (h : ∀ x : X, x ^ 2 = 1) (a b : X) : a * b = b * a := by
-  have hinv : ∀ x : X, x⁻¹ = x := fun x => inv_eq_of_mul_eq_one_right (by rw [← pow_two, h])
-  calc a * b = (a * b)⁻¹ := (hinv _).symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [hinv, hinv]
 
 theorem three_dvd_card_of_conj_orbit [Finite X] (S : Subgroup X) {t u v : X}
     (hS : ∀ s ∈ S, s * t * s⁻¹ = t ∨ s * t * s⁻¹ = u ∨ s * t * s⁻¹ = v)
@@ -258,7 +253,7 @@ theorem false_of_unitriangular {X : Type*} [Group X] [Finite X] [IsSimpleGroup X
     apply hP
     have hsq : ∀ y : (P : Subgroup X), y ^ 2 = 1 := fun y =>
       Subtype.ext (by rw [Subgroup.coe_pow]; exact h y y.2)
-    exact ⟨⟨mul_comm_of_forall_sq_eq_one hsq⟩⟩
+    exact ⟨⟨gold_comm_of_sq_eq_one hsq⟩⟩
   have hx0U := hPUT x0 hx0P
   set a := m x0 0 1 with ha
   set b := m x0 1 2 with hb
@@ -658,7 +653,7 @@ theorem false_of_unitriangular {X : Type*} [Group X] [Finite X] [IsSimpleGroup X
       exact ⟨φ.symm⟩
     have hzord : orderOf z = 2 := orderOf_eq_prime (by rw [pow_two]; exact hzz) hz1
     obtain ⟨hne, hcen⟩ :=
-      CFSG.Milestones.brauer_suzuki_central_involution (e + 2) (by omega) P hq z hzP hzord
+      Adapters.brauer_suzuki (e + 2) (by omega) P hq z hzP hzord
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (CFSG.oddCore X) with hb | ht
     · apply hP
       have hzc : z ∈ Subgroup.center X := by

@@ -5,6 +5,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62zH1Basic
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62zMSylow
 import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512
 import CFSG.HardMathSupport.Solomon.Coordinator.I18_3Family
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,23 +19,12 @@ variable {G : Type} [Group G]
 
 theorem k631b_isSubnormal_inf {J X Z : Subgroup G} (hJ : IsSubnormal J X) (hZX : Z ≤ X) :
     IsSubnormal (J ⊓ Z) Z := by
-  have h1 := CFSG.LocalAnalysis.GLTheoremB.isSubnormal_comap' Z.subtype hJ
+  have h1 := Open.IsSubnormal.comap Z.subtype hJ
   have h2 : X.comap Z.subtype = ⊤ := eq_top_iff.2 fun z _ => hZX z.2
   rw [h2] at h1
-  have h3 := CFSG.LocalAnalysis.GLTheoremB.isSubnormal_map' Z.subtype h1
+  have h3 := Open.IsSubnormal.map Z.subtype h1
   have h4 : (J.comap Z.subtype).map Z.subtype = J ⊓ Z := Subgroup.subgroupOf_map_subtype J Z
   rwa [h4, Subgroup.map_top, Subgroup.range_subtype] at h3
-
-theorem k631b_centralizer_zpowers (u : G) :
-    centralizer ((zpowers u : Subgroup G) : Set G) = centralizer ({u} : Set G) := by
-  ext g
-  rw [mem_centralizer_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    exact (h u (mem_zpowers u)).symm
-  · intro h y hy
-    obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hy
-    exact (Commute.zpow_left (show Commute u g from h.symm) n).eq
 
 variable [Finite G]
 
@@ -42,7 +34,7 @@ theorem k631b_lift_J1 {f : ℕ} (hf : f.Prime) {O J₁ : Subgroup G} {a : G}
   have : Fact f.Prime := ⟨hf⟩
   intro j hj
   obtain ⟨c, hc, hcj⟩ := k631m_lift haf (zpowers_le.mpr ha) hO j hj
-  rw [k631b_centralizer_zpowers] at hc
+  rw [centralizer_zpowers'] at hc
   exact ⟨c, hc, hcj.1⟩
 
 private noncomputable def k631b_barXHom (p : ℕ) {X J : Subgroup G} (hJX : J ≤ X) :
@@ -107,7 +99,7 @@ private theorem k631b_isQuasisimple_barX {f : ℕ} (hf : f.Prime) {X Z J₁ J₂
       (QuotientGroup.quotientKerEquivOfSurjective _
         (k631b_barXHom_surjective f hJ₂X))
   exact (CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.isQuasisimple_barX_iff hf
-    hJ₂Z).2 (CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e.symm hq2)
+    hJ₂Z).2 (RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm hq2)
 
 private theorem k631b_exists_min_component {f : ℕ} {Z J₂ : Subgroup G} (hJ₂Z : IsSubnormal J₂ Z)
     (hcomp : IsComponentOf (CFSG.LocalAnalysis.GLTheoremB.barX f Z J₂) ⊤) :
@@ -118,7 +110,7 @@ private theorem k631b_exists_min_component {f : ℕ} {Z J₂ : Subgroup G} (hJ�
     {J : Subgroup G | J ≤ J₂ ∧ IsSubnormal J Z ∧
       CFSG.LocalAnalysis.GLTheoremB.barX f Z J = CFSG.LocalAnalysis.GLTheoremB.barX f Z J₂}
     ⟨J₂, le_rfl, hJ₂Z, rfl⟩
-  refine ⟨L, ⟨hLJ.trans (CFSG.LocalAnalysis.GLTheoremB.isSubnormal_le' hJ₂Z), hsn, ?_, ?_⟩,
+  refine ⟨L, ⟨hLJ.trans (GLTheoremA.I142N.isSubnormal_le hJ₂Z), hsn, ?_, ?_⟩,
     hLJ, hbar⟩
   · change IsComponentOf (CFSG.LocalAnalysis.GLTheoremB.barX f Z L) ⊤
     rw [hbar]
@@ -134,7 +126,7 @@ private theorem k631b_mem_of_pElement {f : ℕ} (hf : f.Prime) {Z J₂ J₀ : Su
   have hcov := (CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.barX_eq_iff_cov hf hJ₂Z
     hJ₀J₂).1 hbar
   have hKJ₂ : GLAPPrimeCoreOf f J₂ ≤ J₂ :=
-    CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.gLAPPrimeCoreOf_le f J₂
+    ComponentInitial.ProjectivePlane.GLAPPrimeCoreOf_le f J₂
   have hJ₂n : J₂ ≤ normalizer (GLAPPrimeCoreOf f J₂ : Set G) :=
     CFSG.LocalAnalysis.GLTheoremB.le_normalizer_glaPPrimeCoreOf f J₂
   have hdvd : J₀.relIndex J₂ ∣ Nat.card ↥(GLAPPrimeCoreOf f J₂) :=
@@ -155,13 +147,13 @@ private theorem k631b_mem_of_pElement {f : ℕ} (hf : f.Prime) {Z J₂ J₀ : Su
   have hpow : x ^ J₀.relIndex J₂ ∈ J₀ := by
     have h1 := Subgroup.pow_index_mem (J₀.subgroupOf J₂) (⟨x, hx⟩ : J₂)
     simpa [Subgroup.mem_subgroupOf, Subgroup.relIndex] using h1
-  obtain ⟨n, hn⟩ := k631a_exists_pow_eq_one hxf (mem_zpowers x)
+  obtain ⟨n, hn⟩ := pgroup_elt hxf (mem_zpowers x)
   have hcop : Nat.Coprime f (Nat.card ↥(GLAPPrimeCoreOf f J₂)) :=
     (Nat.Prime.coprime_iff_not_dvd hf).2
       (CFSG.LocalAnalysis.GLTheoremB.not_dvd_card_glaPPrimeCoreOf hf J₂)
   have hcop' : Nat.Coprime (J₀.relIndex J₂) (f ^ n) :=
     Nat.Coprime.pow_right n (Nat.Coprime.coprime_dvd_right hdvd hcop).symm
-  exact k631a_mem_of_pow_mem hcop' hpow (by rw [hn]; exact J₀.one_mem)
+  exact mem_of_pow_mem_of_coprime_GB1 hcop' hpow (by rw [hn]; exact J₀.one_mem)
 
 theorem k631b_exists_J0 {f : ℕ} (hf : f.Prime) {u a : G} (haf : IsPGroup f (zpowers a))
     {J₁ : Subgroup G} (hJ₁ : GLAPComponent f (centralizer ({u} : Set G)) J₁)
@@ -169,7 +161,7 @@ theorem k631b_exists_J0 {f : ℕ} (hf : f.Prime) {u a : G} (haf : IsPGroup f (zp
     ∃ J₀ : Subgroup G,
       GLAPComponent f (centralizer ({a} : Set G) ⊓ centralizer ((zpowers u : Subgroup G) : Set G))
         J₀ ∧ J₀ ≤ J₁ ∧ ∀ x ∈ J₁, a * x = x * a → IsPGroup f (zpowers x) → x ∈ J₀ := by
-  rw [k631b_centralizer_zpowers]
+  rw [centralizer_zpowers']
   have hJ₁X : J₁ ≤ centralizer ({u} : Set G) := hJ₁.1
   have hZX : centralizer ({a} : Set G) ⊓ centralizer ({u} : Set G) ≤ centralizer ({u} : Set G) :=
     inf_le_right

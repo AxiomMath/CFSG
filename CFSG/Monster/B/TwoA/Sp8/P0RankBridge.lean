@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.B.TwoA.Sp8.P0UCoord
 public import CFSG.Monster.B.TwoA.Sp8.P0RankInputs
 public import CFSG.Monster.B.TwoA.Sp8.P0RankLin
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public noncomputable section
 
@@ -145,17 +146,13 @@ private theorem lCommN_length : lCommN.length = 16 := by decide
 private theorem lCommN_entry_lt :
     ∀ row ∈ lCommN, ∀ c ∈ row, c < 2 ^ 9 := by decide
 
-private theorem getD_mem_of_lt {α : Type*} {l : List α} {d : α} {j : ℕ}
-    (hj : j < l.length) : l.getD j d ∈ l := by
-  simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj]
-
 private theorem colsAct_take_lt (j : ℕ) (hj : j < 16) (σ : ℕ) :
     colsAct ((p0Data.beta.getD j []).take j) σ < 2 ^ 9 := by
   apply colsAct_lt
   intro c hc
   have hmem : p0Data.beta.getD j [] ∈ p0Data.beta := by
     rw [show p0Data.beta = lCommN from rfl]
-    exact getD_mem_of_lt (by rw [lCommN_length]; exact hj)
+    exact getD_mem_listT (by rw [lCommN_length]; exact hj)
   exact lCommN_entry_lt _ (by simpa [show p0Data.beta = lCommN from rfl] using hmem) c
     (List.mem_of_mem_take hc)
 
@@ -190,11 +187,6 @@ private theorem bvec_foldl_xor (m : ℕ) (l : List ℕ) (g : ℕ → ℕ) (acc :
   | cons a l ih =>
       rw [List.foldl_cons, ih (acc ^^^ g a), bvec_xor, List.map_cons, List.sum_cons]
       abel
-
-private theorem list_sum_range_eq_finset_sum {M : Type*} [AddCommMonoid M]
-    (f : ℕ → M) (n : ℕ) :
-    (List.map f (List.range n)).sum = ∑ i ∈ Finset.range n, f i := by
-  rw [← List.sum_toFinset f List.nodup_range, List.toFinset_range]
 
 private theorem sum_fin_ite_lt {M : Type*} [AddCommMonoid M] {n : ℕ}
     (j : Fin n) (f : Fin n → M) :
@@ -280,7 +272,7 @@ theorem bvec_qN {σ : ℕ} (hσ : σ < 2 ^ 16) :
     by_cases h : σ.testBit a <;> simp [h]
   rw [hfold]
   · rw [bvec_foldl_xor, bvec_zero, zero_add]
-    rw [list_sum_range_eq_finset_sum, ← Fin.sum_univ_eq_sum_range]
+    rw [sum_map_range, ← Fin.sum_univ_eq_sum_range]
     rw [lQuad, Finset.sum_comm]
     refine Finset.sum_congr rfl ?_
     intro j _
@@ -325,7 +317,7 @@ theorem betaN_lt (σ δ : ℕ) : MonsterB.P0Rank.betaN p0Data.beta σ δ < 2 ^ 9
   rw [List.mem_range] at hi
   exact colsAct_lt (fun d hd => lCommN_entry_lt _ (by
     rw [show p0Data.beta = lCommN from rfl]
-    exact getD_mem_of_lt (by rw [lCommN_length]; exact hi)) d hd) δ
+    exact getD_mem_listT (by rw [lCommN_length]; exact hi)) d hd) δ
 
 theorem bvec_betaN {σ δ : ℕ} (hσ : σ < 2 ^ 16) (hδ : δ < 2 ^ 16) :
     bvec 9 (MonsterB.P0Rank.betaN p0Data.beta σ δ) = lBeta (bvec 16 σ) (bvec 16 δ) := by

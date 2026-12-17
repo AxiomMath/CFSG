@@ -123,7 +123,7 @@ theorem hyp {a : G} (ha : a ∈ secA T T₁) (ha1 : a ≠ 1) : Hyp G (CorB.cls a
       have hG2 : IsPGroup 2 G := fun g => by
         obtain ⟨k, hk⟩ := h2 ⟨g, h ▸ Subgroup.mem_top g⟩
         exact ⟨k, congrArg Subtype.val hk⟩
-      have hcen := center_eq_bot_of_simple_nonabelian G hnonab
+      have hcen := RankThree.PartTwo.Sec4.Census.Karpilovsky.Proving.center_eq_bot_of_simple_nonabelian G hnonab
       have : Nontrivial (Subgroup.center G) := hG2.center_nontrivial
       rw [hcen] at this
       exact absurd this (not_nontrivial (⊥ : Subgroup G))

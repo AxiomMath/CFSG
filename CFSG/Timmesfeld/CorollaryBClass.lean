@@ -98,7 +98,7 @@ theorem exists_conj_of_opposite
       intro heq
       have hc : Commute d e := heq ▸ hez.symm
       have h2 : (d * e) ^ 2 = 1 :=
-        (commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hd) (hD.mul_self_eq_one he)).mp hc
+        (commute_iff_sq_eq_one (hD.mul_self_eq_one hd) (hD.mul_self_eq_one he)).mp hc
       have := orderOf_dvd_of_pow_eq_one h2
       rw [h4] at this
       exact absurd this (by norm_num)
@@ -106,7 +106,7 @@ theorem exists_conj_of_opposite
       intro heq
       have hc : Commute d e := heq ▸ hdz
       have h2 : (d * e) ^ 2 = 1 :=
-        (commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hd) (hD.mul_self_eq_one he)).mp hc
+        (commute_iff_sq_eq_one (hD.mul_self_eq_one hd) (hD.mul_self_eq_one he)).mp hc
       have := orderOf_dvd_of_pow_eq_one h2
       rw [h4] at this
       exact absurd this (by norm_num)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FG2SChar
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FD4SParity
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -25,7 +26,7 @@ theorem td4_index_odd {Y : Type} [Group Y] [Finite Y] {r f : ℕ} (hr : r.Prime)
     · exact absurd ht (by decide)
     · exact absurd ht (by decide)
   obtain ⟨F₁, F₂, hF₁, hF₂, hFin₁, hFin₂, S, hc₁, hc₂, hSz⟩ :=
-    CFSG.GH74.GLS.IVK.GHInv.exists_shape_D4 hr hr2 hm u (orderOf_eq_two_of_inv hu hu1)
+    CFSG.GH74.GLS.IVK.GHInv.exists_shape_D4 hr hr2 hm u (OddStandard.Solomon75.sca_orderOf_two hu hu1)
   have hq : Odd (r ^ f) := (hr.odd_of_ne_two hr2).pow
   have hodd₁ : Odd (Nat.card F₁) := by rw [hc₁]; exact hq.pow
   have hodd₂ : Odd (Nat.card F₂) := by rw [hc₂]; exact hq

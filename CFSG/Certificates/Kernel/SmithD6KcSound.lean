@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.SmithD6.KcCheck
 public import CFSG.Certificates.Kernel.KeyTreeChunksSound
 public import Certificates.Data.SmithD6Model
 import CFSG.Certificates.Kernel.SmithD6WtSound
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -35,9 +36,6 @@ theorem foldl_range_selF : ∀ (bs : List Nat) (g : Nat → Bool) (a : Nat),
     rw [e]
     simp only [selF, List.getD_cons_zero]
     cases g 0 <;> simp [Nat.xor_assoc]
-
-theorem arr_getElem!_eq_getD (bs : List Nat) (m : Nat) : (⟨bs⟩ : Array Nat)[m]! = bs.getD m 0 := by
-  simp [List.getD_eq_getElem?_getD]
 
 theorem xorComb_eq_selF {bs : List Nat} (hb : bs.length = 6) (d : Nat) :
     xorComb ⟨bs⟩ d = selF d.testBit bs := by
@@ -164,7 +162,7 @@ theorem kcMeetGo_sound : ∀ (Bs : List (Array Nat)) (sk : Bool), kcMeetGo Bs sk
   | [], _, _, i, hi, _ => absurd hi (by simp)
   | B :: Bs, sk, h, i, hi, hs => by
     change bAnd(bIf(sk, true, kcRk2A B), kcMeetGo Bs false) = true at h
-    obtain ⟨h1, h2⟩ := band_true h
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
     rcases i with _ | i
     · rcases hs with rfl | hs
       · exact h1
@@ -178,7 +176,7 @@ theorem kcSpanGo_sound {t : KT} : ∀ (ix : List Nat) (m : Nat), kcSpanGo t ix m
   | i :: ix, m, h, k, hk => by
     change bAnd(Nat.beq (KT.find (Nat.pow 2 m) t) (Nat.succ i), kcSpanGo t ix (Nat.succ m)) =
       true at h
-    obtain ⟨h1, h2⟩ := band_true h
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
     rcases k with _ | k
     · rw [Nat.add_zero, List.getD_cons_zero]
       exact Nat.eq_of_beq_eq_true h1

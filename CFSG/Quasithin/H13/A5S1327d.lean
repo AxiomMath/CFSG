@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.H13.A5S1327c
 public import CFSG.Quasithin.H13.A5S1324a
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -26,18 +30,8 @@ theorem perm3_comm : ∀ σ τ : Equiv.Perm (Fin 3), σ * τ = τ * σ → σ ^ 
     τ ≠ 1 → σ = 1 := by
   decide
 
-theorem perm3_cyclic : ∀ α β : Equiv.Perm (Fin 3), α ≠ 1 → α ^ 3 = 1 → β ^ 3 = 1 →
-    β = 1 ∨ β = α ∨ β = α ^ 2 := by
-  decide
-
 theorem perm3_exists_sq_ne_one : ∃ γ : Equiv.Perm (Fin 3), γ ^ 2 ≠ 1 :=
   ⟨Equiv.swap 0 1 * Equiv.swap 1 2, by decide⟩
-
-theorem eq_one_of_pow_coprime {X : Type*} [Monoid X] {x : X} {m n : ℕ} (hm : x ^ m = 1)
-    (hn : x ^ n = 1) (h : Nat.Coprime m n) : x = 1 := by
-  have h1 := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hm) (orderOf_dvd_of_pow_eq_one hn)
-  rw [h.gcd_eq_one, Nat.dvd_one, orderOf_eq_one_iff] at h1
-  exact h1
 
 theorem coprime_two_pow_prime_pow {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (b a : ℕ) :
     Nat.Coprime (2 ^ b) (p ^ a) :=
@@ -146,7 +140,7 @@ theorem le_R1_of_threeTop {H : Subgroup G} (hTH : T ≤ H) (h3 : ThreeTop (S.H0 
     pCoreOf 2 H ⊓ oTwoUpper H ≤ S.R1 := by
   intro x hx
   have hxT : x ∈ T :=
-    pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_le S.h13.sylow hTH) hx.1
+    F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_le S.h13.sylow hTH) hx.1
   obtain ⟨b, hb⟩ := S.isPGroup_T ⟨x, hxT⟩
   have hb' : x ^ 2 ^ b = 1 := by simpa using congrArg Subtype.val hb
   obtain ⟨w, hw, hwx⟩ := S.mem_pPrimeCore_of_threeTop h3 hx.2 hb'
@@ -161,8 +155,8 @@ theorem normalizer_thompsonJ_Q_le :
   have hQ2 : IsPGroup 2 Q := S.isPGroup_T.to_le inf_le_left
   have hVQ : V ≤ Q := le_inf S.V_le_T fun v hv => Subgroup.mem_centralizer_iff.mpr fun w hw =>
     congrArg Subtype.val (S.elemAbelian_V.1.is_comm.comm ⟨w, hw⟩ ⟨v, hv⟩)
-  obtain ⟨A, hA⟩ := GammaExtra.exists_isMaxElemAbelian Q
-  have hAJ : A ≤ thompsonJ Q := GammaExtra.le_thompsonJ hA
+  obtain ⟨A, hA⟩ := exists_isMaxElemAbelian Q
+  have hAJ : A ≤ thompsonJ Q := B6.le_thompsonJ hA
   have hJne : thompsonJ Q ≠ ⊥ := by
     intro hJ
     have hA1 : A = ⊥ := le_bot_iff.mp (hAJ.trans hJ.le)
@@ -173,7 +167,7 @@ theorem normalizer_thompsonJ_Q_le :
     refine le_trans ?_ (GammaExtra.normalizer_le_normalizer_thompsonJ Q)
     rw [hQ, S.cT]
     exact le_normalizer_pCoreOf 2 _
-  obtain ⟨M', hM', hM'le⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M', hM', hM'le⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (⟨thompsonJ Q, hJne, GammaExtra.isPGroup_thompsonJ hQ2, rfl⟩ :
       IsTwoLocal (Subgroup.normalizer (thompsonJ Q : Set G)))
   have h := S.uniqueM.2 M' ⟨hM', hLT.trans hM'le⟩
@@ -228,7 +222,7 @@ theorem le_M_of_minParabolic (h311 : Theorem311Stmt)
     have h1 := (hMPX.le_pCoreOf_iff_le_centralizer hWred hXW (thompsonJ S.R1)).mpr
       (le_inf (thompsonJ_le_self _) hJ)
     have h2 : thompsonJ S.R1 = thompsonJ (pCoreOf 2 X) :=
-      thompsonJ_eq_of_le h1 (pCoreOf_two_le_of_isSylowTwoOf hsylX)
+      thompsonJ_eq_of_le h1 (F53Push.pCoreOf_le_of_sylow hsylX)
     have h3 : X ≤ Subgroup.normalizer (thompsonJ S.R1 : Set G) := by
       rw [h2]
       exact (le_normalizer_pCoreOf 2 X).trans
@@ -253,7 +247,7 @@ theorem le_M_of_minParabolic (h311 : Theorem311Stmt)
     (L ⊔ T) H' (pCoreOf 2 (L ⊔ T)) ⟨le_sup_right, S.R_ne_bot⟩ hH' hH'u
     S.R_ne_bot S.pCoreOf_LT_le_T hsylQ (le_normalizer_pCoreOf 2 _)
   have hR02 : IsPGroup 2 R0 := (pCoreOf_isPGroup 2 _).to_le hR0R
-  obtain ⟨M', hM', hM'le⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M', hM', hM'le⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (⟨R0, hR0, hR02, rfl⟩ : IsTwoLocal (Subgroup.normalizer (R0 : Set G)))
   have hM'M := S.uniqueM.2 M' ⟨hM', (le_sup_left.trans hN).trans hM'le⟩
   have hNR0 : Subgroup.normalizer (R0 : Set G) ≤ M := by
@@ -364,7 +358,7 @@ theorem false_of_P_le_R1 (h331 : Stmt3_3_1)
   have hcover : ∀ Y : Subgroup G, Y ≤ LH → ¬ Y ≤ Subgroup.centralizer (U : Set G) →
       LH ≤ Y ⊔ (H ⊓ Subgroup.centralizer (U : Set G)) := by
     intro Y hYL hYU
-    obtain ⟨y, hyY, hyU⟩ := IsConcreteLE.not_le_iff_exists.1 hYU
+    obtain ⟨y, hyY, hyU⟩ := not_le_iff_exists_mem_notMem.1 hYU
     have hyL : y ∈ LH := hYL hyY
     have hy1 : F ⟨y, hLHH hyL⟩ ≠ 1 := fun h => hyU ((hF1 _).1 h)
     intro k hk

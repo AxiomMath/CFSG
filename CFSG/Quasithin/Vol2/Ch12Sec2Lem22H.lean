@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem22G
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 

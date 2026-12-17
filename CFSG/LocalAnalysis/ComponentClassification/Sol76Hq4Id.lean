@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol76Hq4Table
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Hq4Row
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Hq4Spor
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76T13CenterTwo
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -33,8 +34,8 @@ theorem catalog_cases_lieModel {X : Type} [Group X] (hX : Catalog X) :
 
 theorem isCentralFourRow_of_twistedE6 {X : Type} [Group X] {n p f : ℕ}
     (hL : LieModel X .twistedE6 n p f) (h2 : p ^ f = 2) : IsCentralFourRow .twistedE6 n p f := by
-  have hp : p.Prime := (GriessNative.admissible_of_lieModel hL).1
-  obtain ⟨rfl, rfl⟩ := GriessAll.eq_of_pow_eq_prime hp Nat.prime_two h2
+  have hp : p.Prime := (LieModel.admissible hL).1
+  obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_prime hp Nat.prime_two h2
   obtain ⟨rfl, -⟩ := GriessNative.chevalley_of_lieModel hL (by decide)
   exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨rfl, rfl, rfl, rfl⟩))))
 
@@ -57,7 +58,7 @@ theorem isCentralFourRow_of_catalog (hrows : NativeRowsExceptTwistedE6Two)
     have hne : ¬ (t = .twistedE6 ∧ p ^ f = 2) := by
       rintro ⟨rfl, h2⟩
       exact hF (isCentralFourRow_of_twistedE6 hL h2)
-    obtain ⟨hb, hd, hac⟩ := table_odd_of_not_row (GriessNative.admissible_of_lieModel hL) hF
+    obtain ⟨hb, hd, hac⟩ := table_odd_of_not_row (LieModel.admissible hL) hF
     exact huv (eq_of_center_involution_of_griessRow hQ (hrows _ t n p f hL hne) hb hd hac huZ hvZ
       hu2 hv2 hu1 hv1)
   · exact absurd (eq_of_center_involution_of_sporadic hB hQ hS huZ hvZ hu2 hv2 hu1 hv1) huv

@@ -97,7 +97,7 @@ omit [Finite G] in
 theorem OCW_le_cmodO {W : Subgroup G} {a : G} (ha : a ∈ Subgroup.normalizer (W : Set G)) :
     OCW W ≤ cmodO W a := by
   intro o ho
-  refine ⟨CFSG.ClassicalInvolution.Asc77.Thompson.OCW_le_normalizer W ho, ?_⟩
+  refine ⟨AschTight.Sec7.OCW_le_normalizer W ho, ?_⟩
   exact Subgroup.mul_mem _ (conj_mem_OCW ha ho) (Subgroup.inv_mem _ ho)
 
 theorem exists_sylow_between (S₀ : Sylow 2 G) {N Q : Subgroup G} (hS₀ : (S₀ : Subgroup G) ≤ N)
@@ -302,7 +302,7 @@ theorem exists_T (a₀ : G) (ha₀Z : a₀ ∈ zhat H.hΩ W) (ha₀2 : a₀ * a�
   obtain ⟨V, hV, haV⟩ := IsSylow2In.exists_ge (ExactLayer.isPGroup_zpowers_of_sq_eq_one ha₀2)
     (le_sup_right : Subgroup.zpowers a₀ ≤ X ⊔ Subgroup.zpowers a₀)
   have ha₀V : a₀ ∈ V := haV (Subgroup.mem_zpowers a₀)
-  have hQ : IsSylow2In (V ⊓ X) X := isSylow2In_inf_of_le_normalizer hV le_sup_left hYN
+  have hQ : IsSylow2In (V ⊓ X) X := AschTight.Sec7.isSylow2In_inf_of_normal hV le_sup_left hYN
   have hTX : IsSylow2In H.T₃ X := ⟨le_inf H.hT.1 H.hTN, H.hT.2.1,
     fun V' hV'X h2 hle => H.hT.2.2 V' (hV'X.trans inf_le_left) h2 hle⟩
   have hQJ : IsSylow2In (V ⊓ X) H.C.D.F.ρ₃.K :=

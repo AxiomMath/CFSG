@@ -242,12 +242,6 @@ private theorem commute_conj_inv_of_commute {g z x : G} (hg : Commute g z)
   rw [h2] at h1
   simpa only [inv_inv] using h1
 
-omit [Finite G] in
-private theorem mem_D_of_mem_DalphaStar {β : Set G} {x : G}
-    (hx : x ∈ DalphaStar D β) : x ∈ D := by
-  obtain ⟨δ, hδ, hxδ⟩ := mem_DalphaStar_iff.mp hx
-  exact (mem_Dalpha_iff.mp hδ).2.1 hxδ
-
 private theorem exists_chainData {U : Type} [Group U] [Finite U]
     (hS : Setup (Halpha D hC.alpha) (DstarH hC))
     {p : Halpha D hC.alpha →* Multiplicative (ZMod 2) × U}
@@ -424,7 +418,7 @@ theorem false_of_shape (h : MainHyp hC) {U : Type} [Group U] [Finite U]
       ∃ l ∈ localGroup (DalphaStar D hC.alpha) (T.z : G),
         ∃ k ∈ kBlock D hC.alpha, d = l * (k * (T.v : G) * k⁻¹) * l⁻¹ :=
     exists_decomp_dalphaStar p hS hodd hpker T.hzz T.hpz T.hv
-  have hu'D : W.u' ∈ D := mem_D_of_mem_DalphaStar W.hu'β
+  have hu'D : W.u' ∈ D := PropFourSeven.mem_of_mem_DalphaStar W.hu'β
   obtain ⟨y, hy, hxy, g₁, hg₁, hg₁u⟩ :=
     exists_chainData hS hodd T.hzz T.hpz ((mem_DstarH_iff hC).mp T.hv)
       (T.hzv.symm.map (Halpha D hC.alpha).subtype) hgen hu'D W.hu'K W.hdu' W.hu'α

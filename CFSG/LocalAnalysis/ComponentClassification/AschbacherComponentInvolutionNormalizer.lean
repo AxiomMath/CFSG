@@ -38,7 +38,7 @@ theorem normalized_quasisimple_le_or_commutes (K L T : Subgroup G)
   let DK := D.subgroupOf K
   let : DK.Normal := Subgroup.normal_subgroupOf_of_le_normalizer
     (Subgroup.normalizer_commutator_ge_left K T)
-  rcases Quasisimple.normal_le_center_or_eq_top hK DK with hcentral | htop
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hK DK with hcentral | htop
   · right
     let : Group.IsPerfect K := ⟨hK.1⟩
     have hDC : D ≤ Subgroup.centralizer (K : Set G) := by

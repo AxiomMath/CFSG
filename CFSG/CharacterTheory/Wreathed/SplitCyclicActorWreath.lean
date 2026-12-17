@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Wreathed.SplitCyclicActorSupport
 public import CFSG.CharacterTheory.Wreathed.BrauerWongTypes
 public import CFSG.CharacterTheory.Wreathed.FullSylowCoveringObstruction
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem5_1
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 

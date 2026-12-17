@@ -5,6 +5,12 @@ public import CFSG.Sporadic.HS.SmallF2Spec
 public import CFSG.Certificates.Kernel.Co1BTrSound
 public import Certificates.Data.Kernel.SurjK
 public import Certificates.Data.CFSGNative.Bridge.SurjD
+import CFSG.Init.GetElem
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Array
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
+import CFSG.Init.Data.List.Control
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 public section
 
@@ -12,7 +18,7 @@ namespace CFSG.KC.SurjSeed
 
 open CFSG.KC.VecK CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.Th.Native CFSG.Perm.Native
 
-open CFSG.KC.VOrbFull (PInv size_le push_lt push_last)
+open CFSG.KC.VOrbFull (PInv size_le)
 
 theorem ofNat_ne_none' {x : Nat} (hx : x < 4294967295) : UInt32.ofNat x ≠ none32 := by
   intro e
@@ -57,14 +63,14 @@ theorem ins_inv {pos : Array UInt32} {pts : Array Nat} {x : Nat} (hR : R.card = 
     have hget : ∀ i < pts.size + 1, (pts.push x)[i]! = if i < pts.size then pts[i]! else x := by
       intro i hi
       by_cases h : i < pts.size
-      · rw [push_lt _ _ h, ite_eq_left h]
+      · rw [get!_push_lt _ _ h, ite_eq_left h]
       · have : i = pts.size := by omega
         subst this
-        rw [push_last, ite_eq_right h]
+        rw [get!_push_eq, ite_eq_right h]
     refine ⟨⟨by omega, ?_, fun i hi => ?_, fun i hi j hj e => ?_, by rw [Array.size_set!, H.psz],
-      fun i hi => ?_, fun y hy hy' => ?_⟩, by omega, fun i hi => push_lt _ _ hi,
-      pts.size, by omega, push_last _ _, hself⟩
-    · rw [push_lt _ _ H.pos0]
+      fun i hi => ?_, fun y hy hy' => ?_⟩, by omega, fun i hi => get!_push_lt _ _ hi,
+      pts.size, by omega, get!_push_eq _ _, hself⟩
+    · rw [get!_push_lt _ _ H.pos0]
       exact H.p0
     · rw [hs1] at hi
       rw [hget i hi]
@@ -91,10 +97,10 @@ theorem ins_inv {pos : Array UInt32} {pts : Array Nat} {x : Nat} (hR : R.card = 
         omega
     · have hyx : x ≠ y := fun e => by
         subst e
-        exact hy' pts.size (by omega) (push_last _ _)
+        exact hy' pts.size (by omega) (get!_push_eq _ _)
       rw [Array.getElem!_set!_ne _ _ _ _ hyx]
       refine H.miss y hy fun i hi e => hy' i (by omega) ?_
-      rw [push_lt _ _ hi, e]
+      rw [get!_push_lt _ _ hi, e]
 
 structure FInv (d v0 : Nat) (R : Finset Nat) (cA cB : Array Nat) (h : Nat) (s : VSt) : Prop where
   pt : PInv d v0 R s.1 s.2.1
@@ -117,10 +123,10 @@ theorem table_step {pts pts2 : Array Nat} {al : Table} {h i : Nat} {f : Nat → 
   have e : ap (al.push (UInt32.ofNat i)) j = if j < h then ap al j else i := by
     unfold ap
     by_cases h1 : j < h
-    · rw [push_lt _ _ (by omega), ite_eq_left h1]
+    · rw [get!_push_lt _ _ (by omega), ite_eq_left h1]
     · have : j = h := by omega
       subst this
-      rw [ite_eq_right h1, ← hal, push_last, toNat_ofNat' hi30]
+      rw [ite_eq_right h1, ← hal, get!_push_eq, toNat_ofNat' hi30]
   rw [e, hpre j (by omega)]
   by_cases h1 : j < h
   · rw [ite_eq_left h1]
@@ -167,24 +173,6 @@ theorem step_inv (hR : R.card = n) (hn : n < 4294967295) (hRlt : ∀ y ∈ R, y 
     have : h = pts.size := by omega
     subst this
     exact ⟨_, rfl, ⟨Hp, hle, has, hbs, hao, hbo⟩⟩
-
-private theorem forIn_range_inv {β : Type} (P : Nat → β → Prop) (Q : β → Prop) (E : Nat)
-    (f : Nat → β → Id (ForInStep β))
-    (hf : ∀ j b, j < E → P j b →
-      (∃ b', f j b = pure (.yield b') ∧ P (j + 1) b') ∨ (∃ b', f j b = pure (.done b') ∧ Q b'))
-    (hE : ∀ b, P E b → Q b) :
-    ∀ k a (init : β), a + k = E → P a init → Q (forIn (List.range' a k) init f)
-  | 0, a, init, hk, h => by
-    rw [List.range'_zero, List.forIn_nil]
-    rw [Nat.add_zero] at hk
-    subst hk
-    exact hE init h
-  | k + 1, a, init, hk, h => by
-    rcases hf a init (by omega) h with ⟨b', hb, hR⟩ | ⟨b', hb, hQ⟩
-    · rw [List.range'_succ, List.forIn_cons, hb]
-      exact forIn_range_inv P Q E f hf hE k (a + 1) b' (by omega) hR
-    · rw [List.range'_succ, List.forIn_cons, hb]
-      exact hQ
 
 theorem vOrbitBFS_full (hR : R.card = n) (hn : n < 4294967295) (hRlt : ∀ y ∈ R, y < 2 ^ d)
     (hv0 : v0 ∈ R) (hA : ∀ x ∈ R, vecMulN d cA x ∈ R) (hB : ∀ x ∈ R, vecMulN d cB x ∈ R)
@@ -331,18 +319,6 @@ theorem toVecD_mvK (d M v : Nat) : toVecD d (mvK d M v) = Mat d M *ᵥ toVecD d 
   have : Nat.land (rowF d M j) v = rowF d M j &&& v := rfl
   rw [this, Nat.testBit_and]
   cases (rowF d M j).testBit k <;> cases v.testBit k <;> simp
-
-theorem unpackR_idF_gen (d : Nat) : unpackR d (idF d) = idRows d := by
-  have hI : idF d = orN d fun i => pw2 i <<< (d * i) := rfl
-  rw [idRows, unpackR]
-  congr 1
-  funext i
-  have hlt : ∀ i < d, pw2 i < 2 ^ d := fun i hi => by
-    change 1 <<< i < 2 ^ d
-    rw [Nat.one_shiftLeft]
-    exact Nat.pow_lt_pow_right (by omega) hi
-  rw [← rowF_eq, hI, rowF_orN d hlt i.isLt]
-  rfl
 
 theorem Mat_mul (d X Y : Nat) : Mat d (mulF d X Y) = Mat d X * Mat d Y := by
   unfold Mat
@@ -498,18 +474,6 @@ theorem Rep.inv (G : Good d n pts) {M N : Nat} {T : Table} (hT : Rep d n pts M T
   rw [b] at h2
   rw [h2, mvK_inv h (G.lt _ a)]
 
-theorem strictB_id (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem rec_and (a b : Bool) : (Bool.rec (motive := fun _ => Bool) false b a) = (a && b) := by
-  cases a <;> rfl
-
-theorem rec_ifB (c t e : Bool) : (Bool.rec (motive := fun _ => Bool) e t c) = cond c t e := by
-  cases c <;> rfl
-
-theorem rec_ifN (c : Bool) (t e : Nat) : (Bool.rec (motive := fun _ => Nat) e t c) = cond c t e := by
-  cases c <;> rfl
-
 theorem orbStep_facts {d n A B v0 : Nat} {PT PA LB AP BP SO SOI : Nat → Nat} {k : Nat}
     (h : orbStep d n A B v0 PT PA LB AP BP SO SOI k = true) :
     PT k < 2 ^ d ∧ (k = 0 → PT k = v0) ∧
@@ -519,7 +483,7 @@ theorem orbStep_facts {d n A B v0 : Nat} {PT PA LB AP BP SO SOI : Nat → Nat} {
       SO k < n ∧ SOI k < n ∧ SO (SOI k) = k ∧
       (k + 1 < n → PT (SO k) < PT (SO (k + 1))) := by
   unfold orbStep at h
-  simp only [strictB_id, rec_ifB, rec_ifN, Nat.blt_eq, Nat.beq_eq,
+  simp only [Pf.strictB_m, bIf_eqF, rec_ifN, Nat.blt_eq, Nat.beq_eq,
     Bool.cond_eq_ite] at h
   simp [Nat.beq_eq, Nat.blt_eq, Nat.succ_eq_add_one] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h11⟩ := h

@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.RankThree.PartOne.S12.InputsSec15
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -19,51 +21,6 @@ open scoped commutatorElement
 section Row28NonG
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem gamma_D_le_M_aux1 {Y : Type} [Group Y] {A B : Subgroup Y}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : Y} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let P : Subgroup Y :=
-    { carrier := {y | ∃ a ∈ A, ∃ b ∈ B, y = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a₁, ha₁, b₁, hb₁, rfl⟩ ⟨a₂, ha₂, b₂, hb₂, rfl⟩
-        refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, b₁ * b₂, B.mul_mem hb₁ hb₂, ?_⟩
-        calc a₁ * b₁ * (a₂ * b₂) = a₁ * (b₁ * a₂) * b₂ := by group
-          _ = a₁ * (a₂ * b₁) * b₂ := by rw [← h a₂ ha₂ b₁ hb₁]
-          _ = a₁ * a₂ * (b₁ * b₂) := by group
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, (one_mul 1).symm⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        have hc : a * b = b * a := h a ha b hb
-        calc (a * b)⁻¹ = (b * a)⁻¹ := by rw [hc]
-          _ = a⁻¹ * b⁻¹ := by group }
-  have hAP : A ≤ P := fun a ha => ⟨a, ha, 1, B.one_mem, (mul_one a).symm⟩
-  have hBP : B ≤ P := fun b hb => ⟨1, A.one_mem, b, hb, (one_mul b).symm⟩
-  exact sup_le hAP hBP hx
-
-theorem gamma_D_le_M_aux2 {Y : Type} [Group Y] {Q A B : Subgroup Y}
-    (h : ∀ q ∈ Q, q ∈ A ∨ q ∈ B) : Q ≤ A ∨ Q ≤ B := by
-  by_contra hcon
-  rw [not_or] at hcon
-  obtain ⟨hQA, hQB⟩ := hcon
-  rw [IsConcreteLE.not_le_iff_exists] at hQA hQB
-  obtain ⟨q₁, hq₁Q, hq₁A⟩ := hQA
-  obtain ⟨q₂, hq₂Q, hq₂B⟩ := hQB
-  have hq₁B : q₁ ∈ B := (h q₁ hq₁Q).resolve_left hq₁A
-  have hq₂A : q₂ ∈ A := (h q₂ hq₂Q).resolve_right hq₂B
-  rcases h (q₂ * q₁) (Q.mul_mem hq₂Q hq₁Q) with hm | hm
-  · exact hq₁A (by simpa using A.mul_mem (A.inv_mem hq₂A) hm)
-  · exact hq₂B (by simpa using B.mul_mem hm (B.inv_mem hq₁B))
-
-theorem gamma_D_le_M_aux3 {Y : Type} [Group Y] [Finite Y] {Q : Subgroup Y}
-    (h : 1 ≤ CFSG.Open.pRank 3 Q) : Q ≠ ⊥ := by
-  obtain ⟨E, hEQ, -, hcard⟩ := CFSG.SectionRank.exists_pRank (p := 3) (by norm_num) Q
-  intro hQ
-  have hE : E = ⊥ := by rw [hQ] at hEQ; exact le_bot_iff.1 hEQ
-  rw [hE, Subgroup.card_bot] at hcard
-  have h1 : 1 < 3 ^ CFSG.Open.pRank 3 Q := Nat.one_lt_pow (by omega) (by norm_num)
-  omega
 
 theorem gamma_D_le_M_aux4 {Y : Type} [Group Y] [Finite Y] {Q K : Subgroup Y} (hK : Nat.card K = 3)
     (hQK : Q ≤ K) (hQ : Q ≠ ⊥) : Q = K := by
@@ -123,9 +80,9 @@ theorem gamma_D_le_M_gen {M : Subgroup G}
   unfold CFSG.Open.rankThreeGamma CFSG.Open.GLBCore
   refine sSup_le ?_
   rintro N ⟨Q, hQD, hQ1, rfl⟩
-  have hQne : Q ≠ ⊥ := gamma_D_le_M_aux3 hQ1
+  have hQne : Q ≠ ⊥ := UniquenessCase.PartOne.Section8.k89ooy_ne_bot_of_one_le_pRank hQ1
   by_cases hU : ∀ q ∈ Q, q ∈ A.map M.subtype ∨ q ∈ B.map M.subtype
-  · rcases gamma_D_le_M_aux2 hU with hQA | hQB
+  · rcases le_or_le_of_forall hU with hQA | hQB
     · rw [gamma_D_le_M_aux4 hA'3 hQA hQne]
       exact hNA
     · rw [gamma_D_le_M_aux4 hB'3 hQB hQne]
@@ -133,7 +90,7 @@ theorem gamma_D_le_M_gen {M : Subgroup G}
   · push Not at hU
     obtain ⟨q, hqQ, hqA, hqB⟩ := hU
     obtain ⟨m, hm, rfl⟩ := Subgroup.mem_map.1 (hQD hqQ)
-    obtain ⟨a, ha, b, hb, rfl⟩ := gamma_D_le_M_aux1 hAB hm
+    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm hAB hm
     have ha1 : a ≠ 1 := by
       rintro rfl
       exact hqB ⟨b, hb, by simp⟩

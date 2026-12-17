@@ -73,15 +73,6 @@ theorem repsOK_sound {n w g N cap : Nat} {GP GIP CI E P L K S SI : Nat → Nat}
     repsOK n gens gensInv X reps cap = true :=
   repsOK_of_rec hg hgc hoff h (allL_pos hpos) hreps hx
 
-theorem invList2_sound {n w kS BP : Nat} {PS PSI LR TR TRI : Nat → Nat}
-    {S : Array (Array Nat)} {base : Array Nat}
-    (hb : Binds n w PS kS 2 BP S base)
-    (hp : allN kS (fun j => permOK n w (mask w) (n * w) (PS j) (PSI j)) = true)
-    (hl : LevelsOK n w PS PSI LR TR TRI kS 2 BP) :
-    (filterProducts n (ordTest n 2) (chainTables n S base) (idT n) []).length =
-      invCount2 n w LR TR :=
-  invList2_of hb hp hl
-
 end CFSG.KC.Child3
 
 end

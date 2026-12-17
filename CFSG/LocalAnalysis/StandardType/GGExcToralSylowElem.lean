@@ -90,7 +90,7 @@ theorem ggInndiagToral_E6_of_elemToral (hT : GGE6ElemToralFiveInput) {K : Type} 
     LayerSixE.GGInndiagToral .E6 K (Subgroup.zpowers α) := by
   have h3p : Nat.Coprime 3 p := (Nat.coprime_primes Nat.prime_three hp).mpr (Ne.symm hp3)
   obtain ⟨x, rfl⟩ := mem_range_conj_of_inndiag_E6 hαD h3p hαp
-  have hxp : x ^ p = 1 := mulAut_conj_injective_adjoint (by rw [map_pow, hαp, map_one])
+  have hxp : x ^ p = 1 := SeitzReduction.conj_injective_adjointGroup_tail (by rw [map_pow, hαp, map_one])
   have hx : GGExcToral .E6 K (Subgroup.zpowers x) := by
     by_cases h7 : 7 ≤ p
     · exact ggExcToral_zpowers_of_splitCoprime (Or.inr (Or.inl rfl)) hp hpq h7 hxp

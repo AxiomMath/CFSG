@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3LiftUnitaryInner
 public import CFSG.RankThree.Classical.SteinbergBTUnitarySubfield
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSL3LiftFieldFrame
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -18,11 +19,6 @@ open CFSG.LieType.Chevalley (fixSubfield mem_fixSubfield)
 open CFSG.RankThree.PartOne.KCUnitaryModel (idGram)
 
 variable {p f : ℕ} {F : Type} [Field F]
-
-theorem dvd_add_one_of_dvd_pow_three_add_one {x : ℕ} (h : 3 ∣ x ^ 3 + 1) : 3 ∣ x + 1 := by
-  have h1 := Nat.pow_mod x 3 3
-  rcases (by omega : x % 3 = 0 ∨ x % 3 = 1 ∨ x % 3 = 2) with h2 | h2 | h2 <;>
-    simp [h2] at h1 <;> omega
 
 theorem exists_fixed_cube_root [Finite F] (T : FrobData F) (y : GL (Fin 3) F)
     (hy : ∀ i j, T.τ ((y : Matrix (Fin 3) (Fin 3) F) i j) = (y : Matrix (Fin 3) (Fin 3) F) i j)
@@ -64,7 +60,7 @@ theorem exists_fixed_cube_root [Finite F] (T : FrobData F) (y : GL (Fin 3) F)
 theorem isometry_scalar_mul (h : UnitaryFieldData p f F) {d : Fˣ} (hd : h.norm (d : F) = 1)
     (y : unitaryIsom3 h) :
     GeneralLinearGroup.scalar (Fin 3) d * (y : GL (Fin 3) F) ∈ unitaryIsom3 h :=
-  mul_mem (scalar_mem_unitaryIsom3 h hd) y.2
+  mul_mem (ClassicalInvolution.Q3.TL4.MF163.U3.scalar_mem_unitaryIsom3 h hd) y.2
 
 theorem isometry_of_subfieldGL (h : UnitaryFieldData p f F) {e : ℕ} {k : Subfield F}
     (h₀ : UnitaryFieldData p e k) (hbar : ∀ c : k, (h₀.bar c : F) = h.bar c)
@@ -141,7 +137,7 @@ theorem exists_fixed_unitary_frame [Finite F] (h : UnitaryFieldData p f F) (T : 
   have hbar := fixSubfield_unitaryFieldData_bar h hp3 (by norm_num) hτ3
   obtain ⟨f₀, hf₀⟩ := (dvd_and_card_fixSubfield_unitary h hp3 (by norm_num) hτ3).1
   have hq₀ : 3 ∣ p ^ (f / 3) + 1 := by
-    apply dvd_add_one_of_dvd_pow_three_add_one
+    apply uni_three_dvd_of_cube
     rw [← pow_mul, Nat.div_mul_cancel ⟨f₀, hf₀⟩]
     exact h3
   obtain ⟨g₀, hg₀⟩ := exists_subfieldGL_eq_of_fixed (σ := T.τ) (n := 3) hgfix

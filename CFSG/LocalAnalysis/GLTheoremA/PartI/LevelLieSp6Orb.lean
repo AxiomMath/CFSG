@@ -16,21 +16,6 @@ open CFSG.LocalAnalysis.ComponentInitial (sesqUnitaryGroup)
 
 variable {K : Type} [Field K]
 
-theorem solvable_of_card_two_three {G : Type*} [Group G] {a b : ℕ}
-    (h : Nat.card G = 2 ^ a * 3 ^ b) : Group.IsSolvable G := by
-  have : Finite G := Nat.finite_of_card_ne_zero (by rw [h]; positivity)
-  have := Fintype.ofFinite G
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
-    Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card, h])
-
-theorem not_solvable_of_quasisimple {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q)
-    (hs : Group.IsSolvable Q) : False := by
-  obtain ⟨hp, hsimp, -⟩ := hQ
-  have : Group.IsPerfect Q := hp
-  have : Nontrivial (Q ⧸ Subgroup.center Q) := hsimp.toNontrivial
-  have : Nontrivial Q := (QuotientGroup.mk_surjective (s := Subgroup.center Q)).nontrivial
-  exact Group.IsPerfect.not_isSolvable Q hs
-
 theorem fixed_factor_iso [Finite K] {ℓ f : ℕ} {x : StatedSp 3 K}
     (blocks : SpPrimaryBlocks ℓ f 3 x (proj 3 K x)) (hmem : (X - 1 : K[X]) ∈ primaryFactors (spEnd x)) :
     ∃ s : ℕ, spFixedDim x = 2 * s ∧ Nonempty (spFixedFactor x ≃* StatedSp s K) := by

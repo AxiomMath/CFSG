@@ -87,7 +87,7 @@ theorem KConfig.eq_perfectCore_of_simple {X : Type} [Group X] [Finite X] {L V MK
       have hker : ⟨x, hLle hx⟩ ∈ ρ.ker := hx'
       rw [show ρ.ker = CFSG.pCore 2 ↥(perfectCore MK) from
         QuotientGroup.ker_mk' (CFSG.pCore 2 ↥(perfectCore MK))] at hker
-      exact (CFSG.mem_openPCoreOf_iff ⟨x, hLle hx⟩).mpr hker
+      exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff ⟨x, hLle hx⟩).mpr hker
     have hL2 : IsPGroup 2 ↥L :=
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (perfectCore MK)).to_le hLle2
     have hLbot : L = ⊥ := by
@@ -246,10 +246,10 @@ theorem KConfig.c35Base
     hfamQ hpar h.MK_ne_top hX0ne
   have hP : IsSimpleGroup (ModO2 (perfectCore MK)) := by
     rcases hlevi.2.1 with ⟨m, -, hm⟩ | ⟨m, -, -, hm⟩ | hm | hm
-    · exact CFSG.Quasithin.H13.NQBlock.isSimpleGroup_of_isPSL hm
+    · exact H13.InspA312.isSimpleGroup_of_isPSL hm
     · exact CFSG.Quasithin.H13.NQBlock.isSimpleGroup_of_isSz hm
-    · exact CFSG.Quasithin.H13.NQBlock.isSimpleGroup_of_isPSL hm
-    · exact CFSG.Quasithin.H13.NQBlock.isSimpleGroup_of_isPSL hm
+    · exact H13.InspA312.isSimpleGroup_of_isPSL hm
+    · exact H13.InspA312.isSimpleGroup_of_isPSL hm
   have hL_eq : L = perfectCore MK := h.eq_perfectCore_of_simple hP
   refine ⟨hq, hcenter2, hpar, h.MK_ne_top, ?_, ?_, hL_eq, hLne, ?_, h.pCoreOf_le,
     h.elemAbelian, h.eq_commutator.symm, h.ne_bot⟩

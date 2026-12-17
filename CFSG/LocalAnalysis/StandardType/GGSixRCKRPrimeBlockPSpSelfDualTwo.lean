@@ -70,18 +70,6 @@ private theorem rckRPb2_linearIndependent_pair {n f : ℕ}
       zero_dotProduct, h₃.2.2.1, h₂, mul_zero, mul_one, zero_add] at h
     exact h
 
-private theorem rckRPb2_isometry (n f : ℕ) :
-    ∀ y : ↥(CFSG.Open.StatedSp n (GaloisField 2 f)),
-      ∀ b ∈ spForm n (GaloisField 2 f), ∀ m m' : (Fin n ⊕ Fin n) → GaloisField 2 f,
-        b (((y : GL (Fin n ⊕ Fin n) (GaloisField 2 f)) :
-              Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)).mulVec m)
-          (((y : GL (Fin n ⊕ Fin n) (GaloisField 2 f)) :
-              Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) (GaloisField 2 f)).mulVec m') =
-          b m m' :=
-  fun y b hb m m' =>
-    spForm_isometry n (GaloisField 2 f) (y : GL (Fin n ⊕ Fin n) (GaloisField 2 f)) y.2
-      b hb m m'
-
 private theorem rckRPb2_flag_rootGroup {n f : ℕ} {U : Type} [Group U]
     (D : UniversalRootDatum U)
     {ι : U →* ↥(CFSG.Open.StatedSp n (GaloisField 2 f))} {β₀ : Fin D.rank → ℤ}
@@ -180,19 +168,6 @@ private theorem rckRPb2_one_le_of_two_le_max {f : ℕ} (hg : 2 ≤ max f 1) : 1 
     rw [show max 0 1 = 1 from max_eq_right (Nat.zero_le 1)] at hg
     omega
   · omega
-
-private theorem rckRPb2_admissible_PSL {g : ℕ} (hg : 2 ≤ g) :
-    CFSG.Open.StatedLieAdmissible .PSL 2 2 g := by
-  have h4 : 4 ≤ 2 ^ g := by
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ g := Nat.pow_le_pow_right (by norm_num) hg
-  refine ⟨by norm_num, by omega, le_refl 2, ?_, ?_⟩
-  · intro h
-    have hpow : 2 ^ g = 2 := congrArg Prod.snd h
-    omega
-  · intro h
-    have hpow : 2 ^ g = 3 := congrArg Prod.snd h
-    omega
 
 private theorem rckRPb2_case_PSU
     {n f r : ℕ} {J' : Subgroup ↥(CFSG.Open.StatedSp n (GaloisField 2 f))}

@@ -48,13 +48,13 @@ theorem exists_mulEquiv_comp_eq_incl_four {σ : F ≃+* F} (hσ : orderOf σ = 2
     have hτ1 : τ = 1 := (MulAut.congr ψ₀).injective (by rw [← hβdef, h, map_one])
     exact ⟨1, by rw [map_one, hτ1]⟩
   have hfix : fixedSubgroup β = (fixedSubgroup τ).map ψ₀.toMonoidHom :=
-    ExcSelector.fixedSubgroup_congr ψ₀ τ
+    CatFC.fixedSubgroup_congr_eq ψ₀ τ
   let Φ : fixedSubgroup τ ≃* fixedSubgroup β :=
     ((fixedSubgroup τ).equivMapOfInjective ψ₀.toMonoidHom ψ₀.injective).trans
       (MulEquiv.subgroupCongr hfix.symm)
-  have hD'' : CFSG.IsComponent (D'.map Φ.toMonoidHom) := CatLeaf.isComponent_map_mulEquiv Φ hD'
+  have hD'' : CFSG.IsComponent (D'.map Φ.toMonoidHom) := Quasithin.E6.Spor.isComponent_map_mulEquiv' Φ hD'
   have hD''m : LieModel (D'.map Φ.toMonoidHom) .POmegaPlus 4 2 g :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (D'.equivMapOfInjective Φ.toMonoidHom Φ.injective)
+    LieModel.of_mulEquiv (D'.equivMapOfInjective Φ.toMonoidHom Φ.injective)
       hD'm
   obtain ⟨ψ, hψ⟩ := exists_conj_eq_fieldAutT_of_component_four hσ hβ hβ1 hD'' hD''m
   set σs := fieldAutT (coordinateQuadPlus 4 F) σ (coordinateQuadPlus_fieldMap 4 σ) with hσs

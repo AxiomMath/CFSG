@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.Bar2Transfer
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KTab23bL2
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.TwoThreeAEqVOmega
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.TwoThreeTransportModule
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22P22d
 
 public section
 
@@ -19,29 +20,12 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem one_le_of_isOmegaMinus_four {X : Type} [Group X] {k : ℕ}
-    (h : IsOmegaMinus X 4 k) : 1 ≤ k := by
-  obtain ⟨-, K, hKf, hKfin, b, c, hcard, hbc, -⟩ := h
-  let : Field K := hKf
-  let : Finite K := hKfin
-  have h2 : 1 < Nat.card K := Finite.one_lt_card
-  have hk : 1 < 2 ^ k := hcard ▸ h2
-  by_contra hk1
-  have hk0 : k = 0 := Nat.eq_zero_of_not_pos (by omega)
-  rw [hk0, pow_zero] at hk
-  omega
-
 private theorem isL2_barSub_L_of_omegaMinus {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
     {A : Subgroup G} (hA : IsElemAbelian 2 A) {k : ℕ}
     (hOm : IsOmegaMinus ↥(barSub ⊥ A hA c.L) 4 k) :
     IsL2 ↥(barSub ⊥ A hA c.L) (2 * k) :=
-  CFSG.LocalAnalysis.UniquenessCase.PartTwo.S18.isL2_of_isOmegaMinus_four
-    (one_le_of_isOmegaMinus_four hOm) hOm
-
-private theorem inf_Z_ne_bot_of_normalizer {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
-    {A : Subgroup G} (hAV : A ≤ c.V) (hAne : A ≠ ⊥)
-    (hAN : c.N ≤ Subgroup.normalizer (A : Set G)) : A ⊓ D.Z ≠ ⊥ :=
-  Ctx23L.inf_Z_ne_bot c hAV hAne ((Ctx23L.T_le_N c).trans hAN)
+  KOB.isL2_of_isOmegaMinus_four
+    (Ctx23L.one_le_of_isOmegaMinus_four hOm) hOm
 
 private theorem centralizer_le_M_of_inf_Z {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
     {A : Subgroup G} (hAV : A ≤ c.V) (hAne : A ≠ ⊥)
@@ -105,7 +89,7 @@ private theorem Ctx23L.barSub_L0_eq_of_top {D : Data G} {Ch : Choice2011 G} (c :
     rw [hPeq]
     exact barSub_commutator hA hLstab c.hL.1.2.1
   have hself : Hinf (barSub (⊥ : Subgroup G) A hA P) = barSub (⊥ : Subgroup G) A hA P :=
-    le_antisymm (uc22p21c_Hinf_le _) (uc22p21c_le_Hinf le_rfl hperfP)
+    le_antisymm (uc22s209_hinf_le _) (uc22p21c_le_Hinf le_rfl hperfP)
   have hH := Ctx23L.Hinf_barSub c (A := A) (P := P) hA hAN hPL
   rw [← hL0P, hself] at hH
   exact hH.symm.trans hPeq
@@ -134,7 +118,7 @@ private theorem Ctx23L.false_of_parabolic_proper {D : Data G} {Ch : Choice2011 G
     Hinf_subgroupOf_of_le hmem
   have hHinfBot : Hinf (barSub (⊥ : Subgroup G) A hA P) = ⊥ := by
     refine le_bot_iff.mp fun x hx => ?_
-    have hxK : (⟨x, (uc22p21c_Hinf_le _).trans hmem hx⟩ :
+    have hxK : (⟨x, (uc22s209_hinf_le _).trans hmem hx⟩ :
         ↥(barSub (⊥ : Subgroup G) A hA c.L)) ∈
         Hinf ((barSub (⊥ : Subgroup G) A hA P).subgroupOf
           (barSub (⊥ : Subgroup G) A hA c.L)) := by
@@ -189,7 +173,7 @@ theorem Ctx23L.barSub_L0_eq_of_omegaMinus {D : Data G} {Ch : Choice2011 G} (c : 
   have hPL : P ≤ c.L := (parabolicOf_iff.mp hP.1.1).1
   obtain ⟨S, hS⟩ := (parabolicOf_iff.mp hP.1.1).2
   have hSP : (S : Subgroup ↥c.L) ≤ P.subgroupOf c.L := Subgroup.le_normalizer.trans hS
-  have h2k : 2 ≤ 2 * k := by have := one_le_of_isOmegaMinus_four hOm; omega
+  have h2k : 2 ≤ 2 * k := by have := Ctx23L.one_le_of_isOmegaMinus_four hOm; omega
   exact barSub_L0_eq_of_parabolic c hA hAV hAne hAN hPL hL0P hLstab hL0stab hSP hOm h2k
 
 private theorem pCoreOf_le_inf_centralizer_of_omegaMinus {D : Data G} {Ch : Choice2011 G}
@@ -228,7 +212,7 @@ private theorem pCoreOf_le_inf_centralizer_of_omegaMinus {D : Data G} {Ch : Choi
   intro x hx
   have hxL0 : x ∈ c.L0 := CFSG.LieType.BorelTits.pCoreOf_le 2 c.L0 hx
   have hxN : (⟨x, hxL0⟩ : ↥c.L0) ∈ CFSG.pCore 2 ↥c.L0 :=
-    (CFSG.mem_openPCoreOf_iff ⟨x, hxL0⟩).1 hx
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff ⟨x, hxL0⟩).1 hx
   exact Subgroup.mem_subgroupOf.mp (hO2Ksub hxN)
 
 private abbrev schurN {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch) : Subgroup ↥c.L0 :=
@@ -248,7 +232,7 @@ private theorem schur_hker {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
   have hmem : (x : G) * (y : G) * (x : G)⁻¹ * (y : G)⁻¹ ∈
       CFSG.Open.pCoreOf 2 c.L0 :=
     hcomm (Subgroup.commutator_mem_commutator hxK y.2)
-  exact (CFSG.mem_openPCoreOf_iff _).1 (by simpa using hmem)
+  exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).1 (by simpa using hmem)
 
 private abbrev schurX {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch) : Type :=
   ↥c.L0 ⧸ schurN c
@@ -269,7 +253,7 @@ private theorem schurZ_center_odd {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D
         (QuotientGroup.mk' (schurN c)) by rw [barSubHom_ker, ← hK]]
     exact image_ker_le_center_of_commutator_le (N := schurN c) hker
   have hO2X : CFSG.pCore 2 (schurX c) = ⊥ :=
-    CFSG.Timmesfeld.Bridge.RootClosure.pCore_quotient_pCore_eq_bot (K := ↥c.L0)
+    RankThree.PartTwo.Sec15.SimsBaumann.sbl2cyc_pCore_quotient (Y := ↥c.L0)
   exact ⟨hZcenter, (odd_card_center_bar2 (schurX c) hO2X).of_dvd_nat
     (Subgroup.card_dvd_of_le hZcenter)⟩
 
@@ -287,7 +271,7 @@ private theorem schurZ_eq_bot_to_le {D : Data G} {Ch : Choice2011 G} (c : Ctx23L
   have hxK : (⟨x, hxL0⟩ : ↥c.L0) ∈ K.subgroupOf c.L0 := by
     rw [Subgroup.mem_subgroupOf, hK]
     exact hx'
-  exact (CFSG.mem_openPCoreOf_iff ⟨x, hxL0⟩).2 (hKsubN hxK)
+  exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff ⟨x, hxL0⟩).2 (hKsubN hxK)
 
 private theorem inf_centralizer_le_pCoreOf_of_schur {D : Data G} {Ch : Choice2011 G}
     (c : Ctx23L D Ch) {A K : Subgroup G} (hA : IsElemAbelian 2 A) {k : ℕ}
@@ -301,7 +285,7 @@ private theorem inf_centralizer_le_pCoreOf_of_schur {D : Data G} {Ch : Choice201
     K ≤ CFSG.Open.pCoreOf 2 c.L0 := by
   classical
   have hNleK : schurN c ≤ K.subgroupOf c.L0 := fun x hx =>
-    Subgroup.mem_subgroupOf.mpr (hO2le ((CFSG.mem_openPCoreOf_iff x).2 hx))
+    Subgroup.mem_subgroupOf.mpr (hO2le ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x).2 hx))
   have : (schurZ c K).Normal :=
     hKnormalL0.map (QuotientGroup.mk' (schurN c)) (QuotientGroup.mk'_surjective _)
   obtain ⟨hZcenter, hZodd⟩ := schurZ_center_odd c hA hL0stab hK hcomm

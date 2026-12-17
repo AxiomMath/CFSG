@@ -56,15 +56,6 @@ section Hex
 
 variable {K : Type} [Field K]
 
-theorem isSimpleGroup_adjointQuotient (hK : 3 ≤ Nat.card K) :
-    IsSimpleGroup (AdjointQuotient .G2 K) :=
-  isSimpleGroup_g2Model hK
-
-theorem isSimpleGroup_adjointGroup [Finite K] (hK : 3 ≤ Nat.card K) :
-    IsSimpleGroup ↥(adjointGroup .G2 K) :=
-  haveI := isSimpleGroup_adjointQuotient hK
-  (mk K).isSimpleGroup
-
 theorem posUnipotentSub_eq : posUnipotentSub .G2 K = posUnipotent (g2Datum K) := by
   apply le_antisymm
   · intro x hx

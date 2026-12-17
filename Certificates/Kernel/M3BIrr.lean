@@ -108,10 +108,6 @@ theorem body : irrBody CFSG.KD.M3BI.A0 CFSG.KD.M3BI.B0 = true := by
   rw [ordA, ordB, idem, i0, i1, i2, i3]
   rfl
 
-theorem irrCheck_true : irrCheck () = true := by
-  rw [irrCheck_eq, irrBody_congr eqA eqB]
-  exact body
-
 end CertificateChecks.KernelM3BIrr
 
 end

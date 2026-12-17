@@ -38,7 +38,7 @@ theorem fzbs_R_t_surj
     (hK : Nat.card (twoCore t) = 4) {f : ↥(fzN2 t x₁ x₂) →* FzZ2xSigma4} (hF : FzF t x₁ x₂ f)
     {z : G} (hz : z ∈ fourGrp x₁ x₂) : ∃ r ∈ fzR t x₁ x₂, r * t * r⁻¹ = t * z := by
   have hR_N2 : fzR t x₁ x₂ ≤ fzN2 t x₁ x₂ := fzl_R_le_N2 t x₁ x₂
-  have ht2 : t * t = 1 := S4A.t_mul_self h.hyp
+  have ht2 : t * t = 1 := S4B.p12a_hyp_t_sq h.hyp
   have htt : ∀ x : G, t * (t * x) = x := fun x => by
     rw [← mul_assoc, ht2, one_mul]
   let chi : ↥(fzR t x₁ x₂) →* ↥(fourGrp x₁ x₂) :=

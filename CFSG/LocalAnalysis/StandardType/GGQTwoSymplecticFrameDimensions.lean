@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoSymplecticSupport
 public import CFSG.LocalAnalysis.StandardType.GGQTwoSymplecticPlaneActions
 public import Mathlib.LinearAlgebra.Pi
 public import CFSG.LinearAlgebra.SL2CharTwoFixedVector
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -51,7 +52,7 @@ theorem pow_val_ne_one_of_quad [Finite K] (hK : Nat.card K = 2)
   have h3 : T ^ 3 = 1 := by
     apply Subtype.ext
     rw [Matrix.SpecialLinearGroup.coe_pow, Matrix.SpecialLinearGroup.coe_one]
-    exact SymplecticPlaneActions.pow_three_eq_one_of_sq_add_self_add_one hM
+    exact pow_three_eq_one_of_sq_add_self_add_one hM
   have h1 : T ≠ 1 := by
     intro h
     have hm := congrArg (fun t : Matrix.SpecialLinearGroup (Fin 2) K =>
@@ -77,7 +78,7 @@ theorem eq_zero_of_fix_nonzero_plane_power [Finite K] [CharP K 2]
   have hs := CFSG.LinearAlgebra.mul_self_eq_one_of_mulVec_eq_self (M ^ a.val) hd hne hv
   have hc : (M ^ a.val) ^ 3 = 1 := by
     rw [← pow_mul, Nat.mul_comm a.val 3, pow_mul,
-      SymplecticPlaneActions.pow_three_eq_one_of_sq_add_self_add_one hM, one_pow]
+      pow_three_eq_one_of_sq_add_self_add_one hM, one_pow]
   have hp : M ^ a.val = 1 := by
     calc M ^ a.val = (M ^ a.val * M ^ a.val) * M ^ a.val := by rw [hs, one_mul]
       _ = 1 := by simpa only [pow_succ, pow_two, pow_one, pow_zero, one_mul] using hc
@@ -189,7 +190,7 @@ theorem finrank_ker_aeval_conj (a t : StatedSp n K) (p : K[X]) :
     ext v
     rw [LinearMap.mem_ker, Submodule.mem_comap, LinearMap.mem_ker, heval,
       LinearEquiv.conjAlgEquiv_apply_apply]
-    simp only [LinearEquiv.coe_coe]
+    simp only [LinearEquiv.coe_toLinearMap]
     constructor
     · intro h
       apply Φ.injective

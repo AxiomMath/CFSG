@@ -22,10 +22,10 @@ theorem sfCU_facts {u : ℕ} (hu : u < 48) : PP 3510 12 (sfCU u) ∧ Fi22X.cn (s
     Fi22X.siftP (sfCU u) = true := by
   have h := su431009All u hu
   unfold ch431009su at h
-  rw [sB_eq] at h
+  rw [PackFld.strictB_eqP] at h
   obtain ⟨hp, h2⟩ := (bAnd_iff _ _).1 h
   obtain ⟨hc, hs⟩ := (bAnd_iff _ _).1 h2
-  exact ⟨PP_of_permOK szA hp, hc, hs⟩
+  exact ⟨PP_of_permOK szTX hp, hc, hs⟩
 
 theorem sfCU_cg {r : ℕ} (hr : r < 23) : sfCU r = CG r := by
   have hb : Nat.blt r 23 = true := Eq.mpr Nat.blt_eq hr

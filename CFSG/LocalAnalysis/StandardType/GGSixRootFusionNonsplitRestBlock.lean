@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutPSLNonsplitRank
+import CFSG.Shared.Mathlib.Algebra.Polynomial.AlgebraMap
 
 public section
 
@@ -95,7 +96,7 @@ theorem exists_lineFrame {W : Type} [AddCommGroup W] [Module K W] [FiniteDimensi
     intro x hx l
     obtain ⟨P, rfl⟩ := AdjoinRoot.mk_surjective l
     rw [hφmk]
-    exact (OrdPNS.commute_aeval hx.symm P).symm
+    exact (GH74.GLS.Stage2.OddAut.commute_aeval hx.symm P).symm
   let toL : ∀ x : Module.End K W, Commute x y → Module.End (AdjoinRoot g) W := fun x hx =>
     { toFun := x
       map_add' := x.map_add

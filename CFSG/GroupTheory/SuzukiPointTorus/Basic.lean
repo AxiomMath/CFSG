@@ -54,10 +54,6 @@ theorem torus_card (h : SuzukiTorusData X q) {U₁ U₂ : Sylow 2 X} (hne : U₁
     Nat.card (torus U₁ U₂) = q - 1 :=
   SuzukiTorusData.inf_normalizer_card h U₁ U₂ hne
 
-theorem sylow_finite : Finite (Sylow 2 X) :=
-  Finite.of_injective (fun _P : Sylow 2 X => (_P : Subgroup X))
-    (fun _P _Q h => Sylow.ext h)
-
 end SuzukiTorusData
 
 end CFSG.GroupTheory

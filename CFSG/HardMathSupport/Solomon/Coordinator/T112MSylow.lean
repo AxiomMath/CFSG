@@ -34,12 +34,6 @@ theorem t112m_cube_mul {u v k : G} (hvu : v * u = u * v * k) (hku : k * u = u * 
     _ = u * (u * (u * (v * (v * v)))) := by rw [D v]
     _ = u ^ 3 * v ^ 3 := by rw [pow_three, pow_three]; simp only [mul_assoc]
 
-theorem t112m_normal_of_le_center {Z : Subgroup G} (hZ : Z ≤ Subgroup.center G) : Z.Normal :=
-  ⟨fun n hn g => by
-    have hc := Subgroup.mem_center_iff.1 (hZ hn) g
-    rw [hc, mul_inv_cancel_right]
-    exact hn⟩
-
 end Cube
 
 section Sylow
@@ -57,7 +51,7 @@ theorem t112m_sylow_nonabelian (hperf : commutator K = ⊤) {z : K}
     ⟨⟨fun a b => Subtype.ext (hab a a.2 b b.2)⟩⟩
   have hoz : orderOf z = 3 := orderOf_eq_prime hz3 hz1
   have hzle : Subgroup.zpowers z ≤ Subgroup.center K := Subgroup.zpowers_le.2 hz
-  have hzN : (Subgroup.zpowers z).Normal := t112m_normal_of_le_center hzle
+  have hzN : (Subgroup.zpowers z).Normal := Subgroup.normal_of_le_center hzle
   have hzp : IsPGroup 3 (Subgroup.zpowers z) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hoz, pow_one])
   have hzR : z ∈ (R : Subgroup K) := hzp.le_sylow_of_normal R (Subgroup.mem_zpowers z)
@@ -90,7 +84,7 @@ theorem t112m_sylow_exponent (hperf : commutator K = ⊤) {Z₀ : Subgroup K}
   have hp : (3 : ℕ).Prime := Nat.prime_three
   have : Fact (Nat.Prime 3) := ⟨hp⟩
   set P : Subgroup K := (R : Subgroup K) with hP
-  have hZN : Z₀.Normal := t112m_normal_of_le_center hZ₀
+  have hZN : Z₀.Normal := Subgroup.normal_of_le_center hZ₀
   have hZp : IsPGroup 3 Z₀ := IsPGroup.of_card (n := 1) (by rw [hZ3, pow_one])
   have hZR : Z₀ ≤ P := hZp.le_sylow_of_normal R
   set N : Subgroup ↥P := Z₀.subgroupOf P with hNdef

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CTUSol76SigL310
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -99,7 +100,7 @@ theorem oddCoreIn_inf_le_wGroup {V B : Subgroup G} (hV : IsKleinFour V)
       wGroup B V := by
   have h1 : oddCoreIn (centralizer ({e} : Set G)) ⊓ oddCoreIn (centralizer ({f} : Set G)) ≤
       theta (zpowers f) e := by
-    rw [theta, centralizer_zpowers_eq]
+    rw [theta, centralizer_zpowers']
     exact le_sup_right
   exact h1.trans ((theta_mono (zpowers_le.mpr hfV) (isPGroup_of_isKleinFour hV)
     (comm_of_isKleinFour hV) (le_centralizer_singleton_of_mem hBV heB)).trans

@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL3T72B
 public import CFSG.ClassicalInvolution.Q3.TL3T79
 public import CFSG.ClassicalInvolution.Q3.TL3T42
+import CFSG.Shared.ClassicalInvolution.Q3.TL3T36
 
 public section
 

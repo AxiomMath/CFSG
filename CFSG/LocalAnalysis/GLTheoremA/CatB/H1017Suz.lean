@@ -5,12 +5,10 @@ public import CFSG.Sporadic.SuzRecog.NativeType
 public import CFSG.Sporadic.SuzRecog.Generation
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step18Classes
 public import CFSG.Sporadic.SuzOddCore.SmallModel
-public import Certificates.Certificate10147
 public import Certificates.Certificate6001
 public import Certificates.Certificate6002
 public import Certificates.Certificate6003
 public import Certificates.Certificate6004
-public import Certificates.Certificate6005
 public import Certificates.Certificate6007
 public import Certificates.Certificate16026
 public import CFSG.Certificates.CentralKernel
@@ -58,7 +56,6 @@ public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.B15P4LayerDict
 public import CFSG.Quasithin.EmptyFaithful.S146zYFacts
 public import CFSG.Quasithin.EmptyFaithful.S146zYRes
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.H13.NQCoreP134Main
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
@@ -68,11 +65,7 @@ public import CFSG.Quasithin.Vol2.Ch1Sec3E9Inputs
 public import CFSG.RankThree.PartOne.CTP.StrongPBridgeRest
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Recognition.LyonsSimsEndgame
 public import CFSG.Sporadic.Schreier.J1QT
@@ -81,6 +74,13 @@ public import CFSG.Sporadic.SuzOddCore.SmallActionData
 public import CFSG.YGroups.DCE.B433Check
 public import Certificates.Certificate2323
 public import Certificates.Certificate9124
+import Certificates.Kernel.LocalComp.SuzLmF
+public import Certificates.Certificate7014
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import Certificates.Data.SuzLmRank
+public import CFSG.Certificates.KernelBound
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -88,9 +88,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.H1017
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA
 open CFSG.ComponentClassification.PSL3Four CFSG.PSL3Four.Native
-
-theorem isPGroup_of_elemAbelian3 {X : Type} [Group X] {F : Subgroup X} (hF : IsElemAbelian 3 F) :
-    IsPGroup 3 F := fun g => ⟨1, Subtype.ext (by simpa using hF.2 g g.2)⟩
 
 theorem card_lt_27_of_dvd {X : Type} [Group X] [Finite X] {F : Subgroup X} (hF : IsPGroup 3 F)
     {n : ℕ} (hdvd : Nat.card F ∣ n) (h27 : ¬ 27 ∣ n) : Nat.card F < 27 := by
@@ -110,7 +107,7 @@ theorem card_le_27_of_nine {G : Type} [Group G] [Finite G] {H : Subgroup G}
     (hH : ¬ 3 ^ 5 ∣ Nat.card H) {g : G} (hg : g ∈ H) (h3 : g ^ 3 ≠ 1) (h9 : g ^ 9 = 1)
     {F : Subgroup G} (hFH : F ≤ H) (hF : IsElemAbelian 3 F) : Nat.card F ≤ 27 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (isPGroup_of_elemAbelian3 hF)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 (isPGroup_of_elemAbelian3' hF)
   have hFdvd : Nat.card F ∣ Nat.card H := Subgroup.card_dvd_of_le hFH
   have hk4 : k ≤ 4 := by
     by_contra h
@@ -183,19 +180,6 @@ theorem not_dvd_card_cent {n : ℕ} {H : Subgroup (Equiv.Perm (Fin n))} {T : Lis
   rw [hE.card]
   exact fun hd => h (Nat.mod_eq_zero_of_dvd hd)
 
-theorem elemAbelian_range {X Y : Type} [Group X] [Group Y] {p : ℕ} {F : Subgroup X}
-    (hF : IsElemAbelian p F) (φ : F →* Y) : IsElemAbelian p φ.range := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, ?_⟩
-  · obtain ⟨_, x, rfl⟩ := a
-    obtain ⟨_, y, rfl⟩ := b
-    show φ x * φ y = φ y * φ x
-    rw [← map_mul, ← map_mul]
-    have := hF.1
-    rw [mul_comm' x y]
-  · rintro _ ⟨x, rfl⟩
-    show φ x ^ p = 1
-    rw [← map_pow, show x ^ p = 1 from Subtype.ext (hF.2 x x.2), map_one]
-
 open CFSG.ComponentClassification.AS81.SuzB0 CFSG.ComponentClassification.AS81
 open CFSG.Sporadic.SuzOddCore CFSG.Sporadic.SuzRecog CFSG.LocalAnalysis.GLTheoremA.H1017.SuzLm
 
@@ -210,12 +194,12 @@ theorem lm_facts :
       ¬ 27 ∣ Nat.card ↥(MulAction.stabilizer (Equiv.Perm (Fin 64)) x ⊓ R)) ∧
     (∀ s ∈ R, s ^ 2 = 1 → s ≠ 1 →
       ¬ 27 ∣ Nat.card ↥(Subgroup.centralizer ({s} : Set (Equiv.Perm (Fin 64))) ⊓ R)) := by
-  have hc := Certificates.certificate10147
+  have hc := CertificateChecks.KernelLC.SuzLm.rank_true
   simp only [lmRankOK, Bool.and_eq_true] at hc
   obtain ⟨⟨h9, hst⟩, hce⟩ := hc
   have hH := kappa_rho1_enumerates
   refine ⟨?_, fun x hx => ?_, fun s hs hs2 hs1 => ?_⟩
-  · simp only [lmNineOK, anyBelow_eq_true, Bool.and_eq_true, Bool.not_eq_true'] at h9
+  · simp only [lmNineOK, KS.MaxD2.anyBelow_iff, Bool.and_eq_true, Bool.not_eq_true'] at h9
     obtain ⟨k, hk, hk3, hk9⟩ := h9
     have hks : k < matEnum.tabs.size := hk
     obtain ⟨g, hg, hrep⟩ := hH.exists_elt hks
@@ -230,7 +214,7 @@ theorem lm_facts :
       have e : g ^ 9 = g ^ 3 * (g ^ 3 * g ^ 3) := by rw [← pow_add, ← pow_add]
       rw [e, ← e3]
       exact (r9.beq_iff TabRep.idTab).1 hk9
-  · simp only [lmStabOK, allBelow_eq_true] at hst
+  · simp only [lmStabOK, KS.BfsReplay.allBelow_iff] at hst
     have hx' : x.val - 1 < 63 := by omega
     have := hst (x.val - 1) hx'
     have e : x.val - 1 + 1 = x.val := by
@@ -239,7 +223,7 @@ theorem lm_facts :
     rw [e, bne_iff_ne] at this
     exact not_dvd_card_stab hH x this
   · obtain ⟨k, hk, hrep⟩ := hH.exists_pos hs
-    simp only [lmCentOK, allBelow_eq_true, Bool.or_eq_true, Bool.not_eq_true'] at hce
+    simp only [lmCentOK, KS.BfsReplay.allBelow_iff, Bool.or_eq_true, Bool.not_eq_true'] at hce
     rcases hce k hk with (h1 | h1) | h1
     · exfalso
       have : s * s = 1 := by rw [← sq]; exact hs2
@@ -291,7 +275,7 @@ theorem image_data {F : Subgroup (Equiv.Perm (Fin 1782))} (hF1 : F ≤ invE 1)
     exact Subtype.ext (Subtype.ext (eq_one_of_mem_Q_of_cube hwQ hw3))
   have hFe : IsElemAbelian 3 (F.subgroupOf (invE 1)) := by
     refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, fun a ha => Subtype.ext ?_⟩
-    · exact comm_of_elemAbelian' hF (Subgroup.mem_subgroupOf.1 a.2) (Subgroup.mem_subgroupOf.1 b.2)
+    · exact RankThreeUC.S15.tiPair_comm hF (Subgroup.mem_subgroupOf.1 a.2) (Subgroup.mem_subgroupOf.1 b.2)
     · exact hF.2 _ (Subgroup.mem_subgroupOf.1 ha)
   refine ⟨elemAbelian_range hFe _, ?_, ?_⟩
   · rw [Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm]
@@ -379,7 +363,7 @@ theorem twoLocalBound27_suzM : TwoLocalBound27 ↥suzM := by
     card_centralizer_suzInv (i := 0) (by norm_num)
   have d0a : ∀ F : Subgroup ↥suzM, F ≤ Subgroup.centralizer ({a0} : Set ↥suzM) →
       IsElemAbelian 3 F → Nat.card F < 27 := fun F hF hE =>
-    card_lt_27_of_dvd (n := 161280) (isPGroup_of_elemAbelian3 hE)
+    card_lt_27_of_dvd (n := 161280) (isPGroup_of_elemAbelian3' hE)
       (by rw [← hC0]; exact Subgroup.card_dvd_of_le hF)
       (by norm_num)
   have himg : ∀ F : Subgroup ↥suzM, F ≤ Subgroup.centralizer ({a1} : Set ↥suzM) →
@@ -438,7 +422,7 @@ theorem i1016SuzFact_holds : I1016SuzFact := by
   obtain ⟨i, hi, ⟨e⟩⟩ := hcat
   simp only [S8.sporIs] at hi
   subst hi
-  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Suz
+  obtain ⟨b⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Suz
   have φ₁ : K ≃* CFSG.Blueprint.NativeSporadic.Carrier .Suz := e.trans b.symm
   have hN : TwoLocalBound27 CFSG.Blueprint.NativeSporadic.Suz := by
     have hS := twoLocalBound27_suzM
@@ -448,7 +432,7 @@ theorem i1016SuzFact_holds : I1016SuzFact := by
     unfold CFSG.Blueprint.NativeSporadic.Carrier
     exact hN
   have hK : TwoLocalBound27 K := twoLocalBound27_of_mulEquiv φ₁ hC
-  exact CFSG.LocalAnalysis.GLTheoremA.glaTwoLocalRank_le_of_card_le Nat.prime_three
+  exact twoLocalRank_le_of_elemAbelian_bound Nat.prime_three
     fun R₀ E hR hR2 hEN hE => hK R₀ E hR hR2 hEN hE
 
 end CFSG.LocalAnalysis.GLTheoremA.H1017

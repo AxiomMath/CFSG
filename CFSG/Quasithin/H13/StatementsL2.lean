@@ -109,3 +109,52 @@ variable {G : Type} [Group G]
       ∃ _ : IsMulCommutative ↥V, BinaryNaturalSL (V := ↥V) (autOn L V) ⊤ ⊥ 4 1
 
 end CFSG.Quasithin.H13
+
+end
+
+namespace CFSG.Quasithin.H13.S125Ex
+open CFSG.Quasithin
+open scoped IsMulCommutative
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {V : Subgroup G}
+
+omit [Finite G] in
+public theorem _root_.CFSG.Quasithin.H13.End1222.irr_of_irreducibleUnder (hLV : L ≤ Subgroup.normalizer (V : Set G)) (hirr : IsIrreducibleUnder L V) :
+    ∀ W : Subgroup ↥V, (∀ a ∈ autOn L V, ∀ w ∈ W, (a : MulAut ↥V) w ∈ W) → W = ⊥ ∨ W = ⊤ := by
+  intro W hW
+  have hconj : ∀ l ∈ L, ∀ x ∈ W.map V.subtype, l * x * l⁻¹ ∈ W.map V.subtype := by
+    intro l hl x hx
+    obtain ⟨w, hw, rfl⟩ := hx
+    have ha : conjAct V ⟨l, hLV hl⟩ ∈ autOn L V :=
+      Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.2 hl)
+    exact ⟨conjAct V ⟨l, hLV hl⟩ w, hW _ ha w hw, rfl⟩
+  have hnorm : L ≤ Subgroup.normalizer ((W.map V.subtype : Subgroup G) : Set G) := by
+    intro l hl
+    rw [Subgroup.mem_normalizer_iff]
+    intro x
+    refine ⟨hconj l hl x, fun hx => ?_⟩
+    have := hconj l⁻¹ (L.inv_mem hl) _ hx
+    simpa [mul_assoc] using this
+  rcases hirr.2 (W.map V.subtype) (Subgroup.map_subtype_le W) hnorm with h | h
+  · left
+    exact (Subgroup.map_eq_bot_iff_of_injective _ V.subtype_injective).1 h
+  · right
+    rw [eq_top_iff]
+    intro w _
+    have hw : (w : G) ∈ W.map V.subtype := by
+      rw [h]
+      exact w.2
+    obtain ⟨w', hw', hww'⟩ := hw
+    rw [show w = w' from Subtype.ext hww'.symm]
+    exact hw'
+
+end CFSG.Quasithin.H13.S125Ex
+
+namespace CFSG.Quasithin.H13.U3
+
+public theorem three_fsu_of_1332 (h : Stmt13_3_2) : Stmt13_3_2_three_fsu := by
+  intro G _ _ T L hH K hK
+  refine ⟨(h G T L hH K hK).2.2.1.1, fun V hV => ?_⟩
+  obtain ⟨h1, h2, h3, -⟩ := (h G T L hH K hK).2.2.1.2 V hV
+  exact ⟨h1, h2, h3⟩
+
+end CFSG.Quasithin.H13.U3

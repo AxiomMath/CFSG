@@ -43,7 +43,7 @@ theorem exists_labelA_of_isComponentOf_centralizer_linear {d : ℕ} (hd : 2 ≤ 
     rwa [hcoe] at h
   have hcentral : ggAutFixedSubgroup (MulAut.conj s) =
       Subgroup.centralizer ({s} : Set (LargeEvenProj (LargeEvenSLGroup (Fin d) K))) :=
-    ggAutFixedSubgroup_mulAut_conj s
+    D4Inner.four_ggAutFixed_conj s
   have hJopen : CFSG.Open.IsComponentOf J
       (ggAutFixedSubgroup (TableB.linConjAut (Fin d) K A)) := by
     rw [hlin, hcentral]

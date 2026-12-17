@@ -44,14 +44,14 @@ private theorem eigSU_eq_map_of_conj_diagonal {n q : ℕ} {y : StatedSU n q K}
   constructor
   · intro hv
     refine ⟨((P⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ v, ?_, ?_⟩
-    · rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    · rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       have hv' := congrArg
         (fun u => ((P⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ u) hv
       rw [hy, mulVec_smul, mulVec_mulVec, hprod, ← mulVec_mulVec] at hv'
       exact hv'
     · rw [he_apply, mulVec_mulVec, hPP, Matrix.one_mulVec]
   · rintro ⟨w, hw, rfl⟩
-    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply] at hw
+    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hw
     rw [he_apply]
     calc ((y : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ
           ((P : Matrix (Fin n) (Fin n) K) *ᵥ w)
@@ -82,6 +82,6 @@ theorem finrank_eigSU_of_conj_diagonal {n q : ℕ} {y : StatedSU n q K} {P : GL 
   rw [eigSU_eq_map_of_conj_diagonal hy μ, LinearEquiv.finrank_map_eq]
   exact CFSG.StandardType.jcoreOm_finrank_eigen (x := x)
     (fun v c => by rw [hx, mulVec_diagonal]) μ
-    (fun v => by rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply, hx])
+    (fun v => by rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hx])
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K105

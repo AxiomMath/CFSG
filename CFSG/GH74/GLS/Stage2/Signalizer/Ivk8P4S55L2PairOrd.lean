@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55L2Pair
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55L2PGrp
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55L2Dkn
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55L2Glue
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -42,7 +43,7 @@ theorem pair_orders (hf : Hyp89 p ρ K a) {r f : ℕ} [hr : Fact r.Prime] (hr2 :
   classical
   have hpp : Fact p.Prime := ⟨hf.prime⟩
   have hcen := center_quot_trivial hf e0
-  have hinj := conj_inj_of_centerless hcen
+  have hinj := conj_injective_of hcen
   obtain ⟨yh, c, hyc, hcC, hac⟩ := hf.exists_inner_decomp hy
   obtain ⟨ι, hι1, hι2, hιker⟩ := exists_iota hf hy hcen hk
   obtain ⟨N, hN, -, F', hFf, hFfin, hcardF', ⟨e'⟩⟩ := sl2Quot_of_nonPGroup_pair hf hJ

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Open.SignalizerFunctorDefs
 public import CFSG.SignalizerFunctorTheorem.NearModels.Unitary.Basic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -10,14 +11,6 @@ open CFSG.Open CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroups.UnitaryF
 namespace CFSG.SignalizerFunctorTheorem.NearModels.UnitaryAut
 
 namespace Fixed
-
-theorem galoisField_pow_card {p : ℕ} [Fact p.Prime] {n : ℕ} (hn : n ≠ 0)
-    (z : GaloisField p n) : z ^ p ^ n = z := by
-  have := Fintype.ofFinite (GaloisField p n)
-  have hcard := GaloisField.card p n hn
-  rw [Nat.card_eq_fintype_card] at hcard
-  rw [← hcard]
-  exact FiniteField.pow_card z
 
 theorem pow_four_pow_eq_self {M : Type*} [Monoid M] {w : M} (hw : w ^ 4 = w) (m : ℕ) :
     w ^ 4 ^ m = w := by

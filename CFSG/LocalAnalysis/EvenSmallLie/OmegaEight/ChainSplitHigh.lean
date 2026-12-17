@@ -87,7 +87,7 @@ theorem mem_Q_of_Urho {ρ : G} (hρ : ρ = x₀ ∨ ρ = t * x₀) {h : G} (hh :
   · exact h2 ▸ hq
   · exfalso
     apply hS.t_not_mem_Urho hρ
-    have := mul_mem (inv_mem (mem_sup_left (hS.rad.Q_le_U hq) : q ∈ U ⊔ zpowers ρ)) hh
+    have := mul_mem (inv_mem (Subgroup.mem_sup_left (hS.rad.Q_le_U hq) : q ∈ U ⊔ zpowers ρ)) hh
     rwa [h2, ← mul_assoc, inv_mul_cancel, one_mul] at this
 
 include hC

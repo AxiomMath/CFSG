@@ -2,6 +2,9 @@ module
 
 public import CFSG.GroupTheory.FrattiniQuotient
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GeneratorRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -89,16 +92,6 @@ section Conjugation
 
 variable {G : Type*} [Group G]
 
-theorem exists_conj_map_le_sylow [Finite G] {p : ℕ} [Fact p.Prime] (P : Sylow p G)
-    {X : Subgroup G} (hX : IsPGroup p X) : ∃ c : G, X.map (MulAut.conj c).toMonoidHom ≤ P := by
-  obtain ⟨Q, hQ⟩ := hX.exists_le_sylow
-  obtain ⟨c, hc⟩ := MulAction.exists_smul_eq G Q P
-  refine ⟨c, ?_⟩
-  calc X.map (MulAut.conj c).toMonoidHom ≤ (Q : Subgroup G).map (MulAut.conj c).toMonoidHom :=
-        Subgroup.map_mono hQ
-    _ = ((c • Q : Sylow p G) : Subgroup G) := by rw [Sylow.coe_subgroup_smul]; rfl
-    _ = P := by rw [hc]
-
 theorem mem_normalizer_map_conj (c : G) {X : Subgroup G} {g : G}
     (hg : g ∈ normalizer (X : Set G)) :
     c * g * c⁻¹ ∈ normalizer ((X.map (MulAut.conj c).toMonoidHom : Subgroup G) : Set G) := by
@@ -108,24 +101,16 @@ theorem mem_normalizer_map_conj (c : G) {X : Subgroup G} {g : G}
   rw [h] at h2
   simpa using h2
 
-theorem orderOf_mul_mul_inv (c g : G) : orderOf (c * g * c⁻¹) = orderOf g := by
-  have := orderOf_injective (MulAut.conj c).toMonoidHom (MulAut.conj c).injective g
-  simpa using this
-
-theorem card_map_conjHom (c : G) (X : Subgroup G) :
-    Nat.card (X.map (MulAut.conj c).toMonoidHom) = Nat.card X :=
-  Subgroup.card_map_of_injective (MulAut.conj c).injective
-
 theorem exists_conj_elemAbelian_sylow [Finite G] {p : ℕ} [Fact p.Prime] (P : Sylow p G)
     (A : Subgroup G) (hp : ∀ a ∈ A, a ^ p = 1) (hc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) :
     ∃ (c : G) (B : Subgroup P), Nat.card B = Nat.card A ∧ (∀ b ∈ B, b ^ p = 1) ∧
       (∀ b ∈ B, ∀ b' ∈ B, b * b' = b' * b) ∧
       B.map (P : Subgroup G).subtype = A.map (MulAut.conj c).toMonoidHom := by
   have hA : IsPGroup p A := fun x => ⟨1, Subtype.ext (by simpa using hp x.1 x.2)⟩
-  obtain ⟨c, hcA⟩ := exists_conj_map_le_sylow P hA
+  obtain ⟨c, hcA⟩ := exists_map_conj_le_sylow P hA
   refine ⟨c, (A.map (MulAut.conj c).toMonoidHom).subgroupOf P, ?_, ?_, ?_,
     Subgroup.map_subgroupOf_eq_of_le hcA⟩
-  · exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hcA).toEquiv).trans (card_map_conjHom c A)
+  · exact (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hcA).toEquiv).trans (LocalAnalysis.GLTheoremA.H1017.card_map_conj c A)
   · rintro b ⟨a, ha, hab⟩
     have hab : (MulAut.conj c).toMonoidHom a = (b : G) := hab
     apply Subtype.ext

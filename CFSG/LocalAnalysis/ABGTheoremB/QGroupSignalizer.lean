@@ -7,6 +7,8 @@ import CFSG.CharacterTheory.Semidihedral.Local.CoprimeCentralizerQuotient
 import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderThreeComplement
 import CFSG.LocalAnalysis.ABGTheoremB.IV2
 public import CFSG.LocalAnalysis.ABGTheoremB.Facts
+import CFSG.Shared.GroupTheory.PCore.Defs_2
+import CFSG.Shared.LocalAnalysis.SignalizerFunctor.PrimeValueHull
 
 public section
 
@@ -17,15 +19,6 @@ open CFSG.QuasiDihedralFusion CFSG.ABGLocalTools
 section General
 
 variable {H : Type*} [Group H] [Finite H]
-
-private theorem qgs_isSylowOf_map {p : ℕ} [Fact p.Prime] {N : Subgroup H} [N.Normal]
-    {A B : Subgroup H} (h : IsSylowOf p A B) :
-    IsSylowOf p (A.map (QuotientGroup.mk' N)) (B.map (QuotientGroup.mk' N)) := by
-  rw [isSylowOf_iff] at h ⊢
-  obtain ⟨hAB, hA, hdvd⟩ := h
-  refine ⟨Subgroup.map_mono hAB, hA.map _, fun hdvd' => hdvd ?_⟩
-  rw [← Subgroup.relIndex_comap, QuotientGroup.comap_map_mk'] at hdvd'
-  exact hdvd'.trans (Subgroup.relIndex_dvd_of_le_left _ le_sup_right)
 
 end General
 
@@ -130,7 +123,7 @@ theorem qGroupSignalizerInput_of (hσ : σ.IsValid) (hN : σ.NStructure)
       exact ⟨m, ⟨hmY, hm⟩, hmu⟩
   have hsyl : IsSylowOf σ.p (U₁.map π) ((U.subgroupOf H).map π) := by
     rw [← hYmap, hπdef]
-    exact qgs_isSylowOf_map hU₁
+    exact lif_isSylowOf_map hU₁
   have hUeq : (U.subgroupOf H).map π = U₁.map π := hsyl.eq_of_le hsyl.le le_rfl (hUHp.map π)
   have hUU₁ : U.subgroupOf H ≤ CFSG.oddCore H ⊔ U₁ := by
     rw [← QuotientGroup.comap_map_mk' (CFSG.oddCore H) U₁, ← hπdef, ← hUeq]
@@ -155,8 +148,8 @@ theorem qGroupSignalizerInput_of (hσ : σ.IsValid) (hN : σ.NStructure)
       refine Odd.of_dvd_nat σ.odd_card_ON ?_
       rw [← Subgroup.card_map_of_injective H.subtype_injective, Subgroup.subgroupOf_map_subtype]
       exact Subgroup.card_dvd_of_le inf_le_left
-    have hle := le_oddCore_of_normal hnormal hodd
-    rw [CFSG.LyonsUnitaryFour.oddCore_quotient_oddCore_eq_bot, le_bot_iff,
+    have hle := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hnormal hodd
+    rw [ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot, le_bot_iff,
       Subgroup.map_eq_bot_iff, hπdef, QuotientGroup.ker_mk'] at hle
     exact hle
   have hcomm : ∀ u ∈ U₁, ∀ t ∈ σ.T.subgroupOf H, t * u * t⁻¹ * u⁻¹ ∈ CFSG.oddCore H := by
@@ -185,7 +178,7 @@ theorem qGroupSignalizerInput_of (hσ : σ.IsValid) (hN : σ.NStructure)
   have hT2 : IsPGroup 2 (σ.T.subgroupOf H) :=
     (σ.S.isPGroup.to_le (σ.T_le_S hσ)).comap_subtype
   have hCmap := CFSG.Semidihedral.Local.map_centralizer_eq_of_coprime 2 (CFSG.oddCore H)
-    (odd_card_oddCore H).not_two_dvd_nat (σ.T.subgroupOf H) hT2
+    (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H).not_two_dvd_nat (σ.T.subgroupOf H) hT2
   have hU₁C : U₁.map π ≤
       (Subgroup.centralizer ((σ.T.subgroupOf H : Subgroup H) : Set H)).map π := by
     rw [hπdef, hCmap]

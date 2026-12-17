@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.MulAutCongr
 import CFSG.Goldschmidt.Steps.G3b35Basic
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.Monster.B.Fischer.Fi22Model
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -66,7 +67,7 @@ theorem fi22_outer_transport
             (MulAut.conj (((ι.symm l : ↥L') : ↥L' ⧸ Subgroup.center ↥L'))) := by
             rw [hΨl]
       _ = MulAut.conj (ψ ((ι.symm l : ↥L') : ↥L' ⧸ Subgroup.center ↥L')) :=
-            CFSG.mulAut_congr_conj ψ _
+            congr_conj_eq ψ _
   have hFval : ∀ l : ↥L, F (Subgroup.inclusion hLY l) =
       ((ψ ((ι.symm l : ↥L') : ↥L' ⧸ Subgroup.center ↥L') : ↥fi22P) :
         Equiv.Perm (Fin 3510)) := by

@@ -4,6 +4,9 @@ public import CFSG.Sporadic.SuzOddCore.SmallAut
 public import CFSG.Sporadic.SuzOddCore.OddCore
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -31,7 +34,7 @@ theorem conjNormal_injective (hs : IsSimpleGroup (generalizedFitting X))
     calc f * x = x * f * x⁻¹ * x := by rw [this]
       _ = x * f := by group
   have hxF := centralizer_generalizedFitting_le X hc
-  have hcen := center_eq_bot_of_simple hnc
+  have hcen := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc
   have hz : (⟨x, hxF⟩ : generalizedFitting X) ∈ Subgroup.center (generalizedFitting X) :=
     Subgroup.mem_center_iff.2 fun g => Subtype.ext
       ((Subgroup.mem_centralizer_iff.1 hc) g g.2)
@@ -44,11 +47,6 @@ theorem conjNormal_coe (f : generalizedFitting X) :
   MulAut.conjNormal_val
 
 end Conj
-
-theorem mulAut_congr_conj {G H : Type*} [Group G] [Group H] (φ : G ≃* H) (g : G) :
-    MulAut.congr φ (MulAut.conj g) = MulAut.conj (φ g) := by
-  ext x
-  simp [MulAut.congr_apply, MulAut.conj_apply]
 
 theorem eq_or_top_of_index_two {G : Type*} [Group G] {H K : Subgroup G} (hHK : H ≤ K)
     (hH : H.index = 2) : K = H ∨ K = ⊤ := by
@@ -84,7 +82,7 @@ theorem CTUC_Suz_simple_generalized_fitting_extension_model
     intro f
     apply ψ.injective
     simp only [j, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply,
-      conjNormal_coe, mulAut_congr_conj]
+      conjNormal_coe, congr_conj_eq]
     ext q
     simp [ψ, suzConjR_apply, MulAut.conj_apply]
   have hmap : (generalizedFitting X).map j = suzP.subgroupOf suzR := by
@@ -150,7 +148,7 @@ theorem oddCore_centralizer_of_map {X : Type*} [Group X] (j : X →* suzT)
   have hinj : Function.Injective (suzT.subtype.comp j) := suzT.subtype_injective.comp hj
   have e := Subgroup.equivMapOfInjective (Subgroup.centralizer ({a} : Set X)) _ hinj
   rw [map_centralizer j hj a K hK hrange] at e
-  exact oddCore_eq_bot_of_mulEquiv' e.symm hO
+  exact OddStandard.SmallF3.oddCore_eq_bot_of_mulEquiv_local e.symm hO
 
 theorem CTUC_Suz_model_simple_generalized_fitting_centralizer_exclusion
     {X : Type*} [Group X]
@@ -169,7 +167,7 @@ theorem CTUC_Suz_model_simple_generalized_fitting_centralizer_exclusion
     intro f
     apply ψ.injective
     simp only [j, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply,
-      conjNormal_coe, mulAut_congr_conj]
+      conjNormal_coe, congr_conj_eq]
     ext q
     simp [ψ, suzConjT_apply, MulAut.conj_apply]
   have hmap : (generalizedFitting X).map j = suzM.subgroupOf suzT := by
@@ -185,7 +183,7 @@ theorem CTUC_Suz_model_simple_generalized_fitting_centralizer_exclusion
   have hrange := eq_or_top_of_index_two (show suzM.subgroupOf suzT ≤ j.range by
     rw [← hmap]; exact Subgroup.map_le_range _ _) suzM_index_T
   have hcardF : Nat.card (generalizedFitting X) = 448345497600 := by
-    rw [Nat.card_congr φ.toEquiv, suzM_card_chain]
+    rw [Nat.card_congr φ.toEquiv, CFSG.Sporadic.SuzOddCore.suzM_card]
   have hX : Nat.card X = Nat.card j.range := by
     rw [MonoidHom.range_eq_map, Subgroup.card_map_of_injective hj, Subgroup.card_top]
   refine ⟨?_, fun a ha => ?_⟩
@@ -194,7 +192,7 @@ theorem CTUC_Suz_model_simple_generalized_fitting_centralizer_exclusion
     rcases hrange with h | h
     · left
       rw [hX, h, Nat.card_congr (Subgroup.subgroupOfEquivOfLe suzM_le_suzT).toEquiv,
-        suzM_card_chain] at hidx
+        CFSG.Sporadic.SuzOddCore.suzM_card] at hidx
       omega
     · right
       rw [hX, h, Subgroup.card_top, suzT_card] at hidx

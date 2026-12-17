@@ -39,10 +39,10 @@ theorem rep₁_spec (k : sK₁ e) {a : G} (ha : a ∈ sA₁ e) :
 theorem rep₁_gK₁ (j : Fin 5) :
     ((rep₁ e t ⟨gK₁ j, gK₁_mem j⟩ : GL (Fin 8) (ZMod 2)) : Matrix (Fin 8) (Fin 8) (ZMod 2)) =
       YamadaD.wedgeMatN j := by
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply LinearMap.ext
   intro v
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   obtain ⟨a, ha, rfl⟩ := kappaN_surj (e := e) v
   rw [← rep₁_spec e t ⟨gK₁ j, gK₁_mem j⟩ ha]
   exact kappaN_conj j a ha
@@ -268,7 +268,7 @@ theorem ν_mem_aux {j : ℕ} (hj : j < 2) :
     rw [map_mul, Units.val_mul, thetaK₁'_termsElt e t _ hl5, thetaK₁'_gK₁W e t _ hw5,
       ← toMat_bmul, coe_nuSU j hj, thetaCheck_parts.2.2.2.2.2.2.2 j hj])]
   rw [Subgroup.coe_mul]
-  exact mul_mem (mem_sup_right (termsElt_mem_A₂ e _ hl)) (mem_sup_left (gK₁W_mem_K₂ e _ hw))
+  exact mul_mem (Subgroup.mem_sup_right (termsElt_mem_A₂ e _ hl)) (Subgroup.mem_sup_left (gK₁W_mem_K₂ e _ hw))
 
 theorem y13Coords : Y13Coords (sec3DData e t) (thetaK₁ e t) (ιK₁ e t) where
   ι_mem u := ιK₁_mem e t u

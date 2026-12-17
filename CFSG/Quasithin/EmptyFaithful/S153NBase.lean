@@ -22,7 +22,7 @@ theorem isQuotientOfSQTKTauCeti_of_le {Γ K : Subgroup (MulAut W)} (hq : IsQuoti
   obtain ⟨S, _, _, hst, hkg, φ, hφ⟩ := hq
   have hS : SQTKGroup S := ⟨hst, hkg⟩
   set H : Subgroup S := (K.subgroupOf Γ).comap φ with hH
-  have hSH : SQTKGroup ↥H := InternalSec.sqtkGroup_subgroup hS H
+  have hSH : SQTKGroup ↥H := SBd19F.sqtkGroup_subgroup hS H
   refine ⟨↥H, inferInstance, inferInstance, hSH.1, hSH.2, ?_, ?_⟩
   · exact
       { toFun := fun h => ⟨((φ (h : S) : ↥Γ) : MulAut W), (Subgroup.mem_subgroupOf.mp h.2)⟩
@@ -50,7 +50,7 @@ theorem b53Hyp_ffJ_of_quot {Γ : Subgroup (MulAut W)} (hq : IsQuotientOfSQTKTauC
       (ffJ_subgroupOf_normal Γ)
     rw [ho] at this
     exact le_bot_iff.1 this
-  exact ⟨hQ, (InternalSec.ffJ_ffJ Γ).symm,
+  exact ⟨hQ, (EmptyFaithfulMultiple.FFL.ffJ_ffJ Γ).symm,
     FFC.b53_clause_of_isQuotientOfSQTKTauCeti (isQuotientOfSQTKTauCeti_of_le hq hJΓ)⟩
 
 theorem not_mem_fixV_of_gen {Γ J : Subgroup (MulAut W)} {w : W} (hgen : orbitSpan Γ w = ⊤)
@@ -140,7 +140,7 @@ theorem not_isStrongFFModule_of_ffJ (hW : ∀ v : W, v ^ 2 = 1) {Γ : Subgroup (
   obtain ⟨B, -, hB, hrB⟩ := B1_4_4_lt hW hA hr
   apply h
   rw [isStrongFFModule_iff hW]
-  exact ⟨B, ⟨B6.le_ffJ hB, hB.2.1, hB.2.2.1⟩, hrB⟩
+  exact ⟨B, ⟨B19.le_ffJ hB, hB.2.1, hB.2.2.1⟩, hrB⟩
 
 theorem offenders_le_ffJ (hW : ∀ v : W, v ^ 2 = 1) {Γ : Subgroup (MulAut W)}
     (hns : ¬ IsStrongFFModule Γ) {B : Subgroup (MulAut W)} (hB : B ≤ Γ) (hB0 : B ≠ ⊥)
@@ -152,7 +152,7 @@ theorem offenders_le_ffJ (hW : ∀ v : W, v ^ 2 = 1) {Γ : Subgroup (MulAut W)}
   have hmem : B ∈ {A | IsA2 Γ A ∧ rAV A = 1} :=
     ⟨hA2, le_antisymm hr (not_lt.1 fun hlt => hns ((isStrongFFModule_iff hW).2 ⟨B, hA2, hlt⟩))⟩
   rw [← hP] at hmem
-  exact B6.le_ffJ hmem
+  exact B19.le_ffJ hmem
 
 end Basic
 

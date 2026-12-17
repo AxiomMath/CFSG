@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Basic
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Transport
 public import CFSG.GroupTheory.CentralizerMap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,25 +14,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private theorem aux_card_comap_mulEquiv {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q')
-    (H : Subgroup Q') : Nat.card (H.comap e.toMonoidHom) = Nat.card H := by
-  have h := Subgroup.card_map_of_injective (K := H.comap e.toMonoidHom)
-    (f := e.toMonoidHom) e.injective
-  rw [Subgroup.map_comap_eq_self_of_surjective e.surjective H] at h
-  exact h.symm
-
-theorem centralizer_pair_eq_inf (x y : G) :
-    centralizer ({x, y} : Set G) = centralizer ({x} : Set G) ⊓ centralizer ({y} : Set G) := by
-  ext z
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_iff, Set.mem_insert_iff,
-    Set.mem_singleton_iff]
-  constructor
-  · intro h
-    exact ⟨fun a ha => h a (Or.inl ha), fun a ha => h a (Or.inr ha)⟩
-  · rintro ⟨hx, hy⟩ a (ha | ha)
-    · exact hx a ha
-    · exact hy a ha
 
 theorem nonempty_quotient_oddCore_mulEquiv {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q') :
     Nonempty (Q ⧸ oddCore Q ≃* Q' ⧸ oddCore Q') := by
@@ -46,7 +29,7 @@ theorem nonempty_quotient_oddCore_mulEquiv {Q Q' : Type} [Group Q] [Group Q'] (e
     · intro hN'
       exact ⟨N'.comap e.toMonoidHom,
         ⟨hN'.1.comap e.toMonoidHom,
-          by rw [aux_card_comap_mulEquiv e N']; exact hN'.2⟩,
+          by rw [card_comap_equiv e N']; exact hN'.2⟩,
         Subgroup.map_comap_eq_self_of_surjective e.surjective N'⟩
   exact ⟨QuotientGroup.congr (oddCore Q) (oddCore Q') e hmap⟩
 
@@ -94,15 +77,10 @@ theorem InFStar.conjugate {L : Subgroup G} (h : InFStar L) (g : G) :
     (Subgroup.equivMapOfInjective L (MulAut.conj g⁻¹).toMonoidHom
       (MulAut.conj g⁻¹).injective) h
 
-theorem conjugate_inv_eq_map_conj (K : Subgroup G) (g : G) :
-    CFSG.conjugate K g⁻¹ = K.map (MulAut.conj g).toMonoidHom := by
-  unfold CFSG.conjugate
-  rw [inv_inv]
-
 theorem conjugate_centralizer_singleton (x g : G) :
     CFSG.conjugate (centralizer ({x} : Set G)) g = centralizer ({g⁻¹ * x * g} : Set G) := by
   unfold CFSG.conjugate
-  rw [CFSG.centralizer_singleton_map (MulAut.conj g⁻¹) x,
+  rw [map_centralizer_singleton_eq (MulAut.conj g⁻¹) x,
     show (MulAut.conj g⁻¹) x = g⁻¹ * x * g by simp]
 
 theorem Sl23PocketIn.conjugate {X : Subgroup G} {y : G} {K : Subgroup G}
@@ -119,7 +97,7 @@ theorem Sl23PocketIn.conjugate {X : Subgroup G} {y : G} {K : Subgroup G}
     change (X ⊓ centralizer ({y} : Set G)).map (MulAut.conj g⁻¹).toMonoidHom =
       X.map (MulAut.conj g⁻¹).toMonoidHom ⊓ centralizer ({g⁻¹ * y * g} : Set G)
     rw [Subgroup.map_inf _ _ _ (MulAut.conj g⁻¹).injective,
-      CFSG.centralizer_singleton_map (MulAut.conj g⁻¹) y,
+      map_centralizer_singleton_eq (MulAut.conj g⁻¹) y,
       show (MulAut.conj g⁻¹) y = g⁻¹ * y * g by simp]
   have heq : (K.subgroupOf A).map e.toMonoidHom =
       (K.map (MulAut.conj g⁻¹).toMonoidHom).subgroupOf

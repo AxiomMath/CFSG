@@ -15,6 +15,8 @@ import CFSG.Quasithin.Background.SmithB42Alt6Norm
 import CFSG.Quasithin.Background.SmithB42HatA6Dim
 import CFSG.Quasithin.Background.SmithB42SL3Base
 import CFSG.Quasithin.Background.SmithB42SL3Key
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
+import CFSG.Shared.Quasithin.Background.B4HypCore
 
 public section
 
@@ -124,7 +126,7 @@ private theorem gomiTypes_of_chevTwo
   have hV' : ∀ v : V, v * v = 1 := fun v => by rw [← pow_two]; exact hV v
   have hodd : Odd (Nat.card (Subgroup.center ↥L)) :=
     CFSG.QuasithinUnique.Setup.Family.odd_card_center_of_irreducible hV'
-      (CFSG.QuasithinUnique.Bridge.TypeList.irr_of_isIrrSec hHyp.2.2)
+      (B42Ln.irr_of_isIrrSec hHyp.2.2)
   rcases hLie with h3 | hSp4
   · rcases gomiType_of_isGomiL3 hChev.1 hodd h3 with h | h
     · exact Or.inl h
@@ -154,7 +156,7 @@ private theorem realizesVia_nat_statedSL {V : Type} [CommGroup V] [Finite V]
 private theorem nontrivial_binModel_of_irr {V : Type} [CommGroup V] [Finite V]
     {W : Type} [AddCommGroup W] {G L : Subgroup (MulAut V)} (hHyp : B4HypCore G L)
     (θ : V ≃* Multiplicative W) : Nontrivial W := by
-  obtain ⟨v, -, hv⟩ := IsConcreteLE.exists_of_lt hHyp.2.2.1
+  obtain ⟨v, -, hv⟩ := exists_mem_notMem_of_lt hHyp.2.2.1
   replace hv : v ≠ 1 := fun h => hv (h ▸ Subgroup.one_mem _)
   refine ⟨⟨Multiplicative.toAdd (θ v), 0, fun h => hv ?_⟩⟩
   have h1 : θ v = 1 := Multiplicative.toAdd.injective (by simpa using h)
@@ -174,7 +176,7 @@ private theorem natural_of_l3Even
   have hV' : ∀ v : V, v * v = 1 := fun v => by rw [← pow_two]; exact hV v
   obtain ⟨W, _, _, _, ⟨θ⟩⟩ :=
     CFSG.QuasithinUnique.Setup.Layer.Actor.exists_binModel_of_binary hV'
-  have hirrV := CFSG.QuasithinUnique.Bridge.TypeList.irr_of_isIrrSec hHyp.2.2
+  have hirrV := B42Ln.irr_of_isIrrSec hHyp.2.2
   have hntW := nontrivial_binModel_of_irr hHyp θ
   have hker := CFSG.Quasithin.B42SL3.repOf_ker θ hcov
   have hirr := CFSG.Quasithin.B42SL3.repOf_irreducible θ hirrV hcov.surjective
@@ -189,7 +191,7 @@ private theorem natural_of_l3Even
     (CFSG.Quasithin.B42SL3.intertwines_map θ hcov.surjective
       (hQ.1.trans (CFSG.Quasithin.B42L2.le_normalizer_of_b4HypCore hHyp)))
     (by omega) (by rw [Fintype.card_eq_nat_card]; exact hFcard) hirr hQ1
-    (CFSG.Quasithin.B42SL3.quad_map θ hQq)
+    (B42L2.quad_map θ hQq)
     (CFSG.Quasithin.B42SL3.card_le_map θ hQ)
   let ε := specialLinearGroupEquivStatedSL 3 F
   let π : ↥(StatedSL 3 F) →* ↥L := φ₀.comp (ψ.comp ε.symm.toMonoidHom)
@@ -221,7 +223,7 @@ private theorem natural_of_l32 {V : Type} [CommGroup V] [Finite V]
   have hV' : ∀ v : V, v * v = 1 := fun v => by rw [← pow_two]; exact hV v
   obtain ⟨W, _, _, _, ⟨θ⟩⟩ :=
     CFSG.QuasithinUnique.Setup.Layer.Actor.exists_binModel_of_binary hV'
-  have hirr := CFSG.QuasithinUnique.Bridge.TypeList.irr_of_isIrrSec hHyp.2.2
+  have hirr := B42Ln.irr_of_isIrrSec hHyp.2.2
   have hntW := nontrivial_binModel_of_irr hHyp θ
   have hGL : G = L := CFSG.Quasithin.B42L2.eq_of_l32_core θ hHyp hZ eL hA
   have hoffL : ∀ B, IsFFStarOffender G B → IsFFStarOffender L B := fun B hB => hGL ▸ hB
@@ -232,7 +234,7 @@ private theorem natural_of_l32 {V : Type} [CommGroup V] [Finite V]
   have hπ : Function.Surjective π := by
     intro l
     obtain ⟨g, rfl⟩ := hπ's l
-    exact ⟨⟨g, Subgroup.subset_closure (CFSG.Quasithin.B42L2.det_eq_one_GL32 g)⟩, rfl⟩
+    exact ⟨⟨g, Subgroup.subset_closure (LocalAnalysis.RankThreeTheoremC.KFactProofs.Lemma2813.kl_det_eq_one g)⟩, rfl⟩
   refine ⟨1, by norm_num, ZMod 2, inferInstance, inferInstance, ?_, ⟨π, ?_⟩⟩
   · rw [Nat.card_zmod, pow_one]
   · exact realizesVia_nat_statedSL (e := f) hπ (fun γ u => hf (γ : GL32) u)

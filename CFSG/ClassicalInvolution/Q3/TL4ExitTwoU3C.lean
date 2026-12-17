@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4ExitTwoU3Ck
 public import CFSG.ClassicalInvolution.Q3.TL4ExitTwoS1C
 public import CFSG.ClassicalInvolution.Q3.ONanTA3SmallInner
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -25,13 +26,6 @@ theorem QPair.mono {P K : Subgroup G} {t a b : G} (h : QPair P t a b) (hPK : P �
     QPair K t a b :=
   ⟨hPK h.ha, hPK h.hb, h.haa, h.hbb, h.hba⟩
 
-theorem orderOf_eq_four {a t : G} (haa : a * a = t) (ht2 : t * t = 1) (ht1 : t ≠ 1) :
-    orderOf a = 4 := by
-  refine orderOf_eq_prime_pow (p := 2) (n := 1) ?_ ?_
-  · rw [pow_one, sq, haa]
-    exact ht1
-  · rw [show (2 : ℕ) ^ (1 + 1) = 2 + 2 from rfl, pow_add, sq, haa, ht2]
-
 theorem quat_shape {P : Subgroup G} (e : ↥P ≃* QuaternionGroup 2) {t : G} (htP : t ∈ P)
     (ht2 : t * t = 1) (ht1 : t ≠ 1) :
     ∃ a b : G, QPair P t a b ∧ ∀ r ∈ P, r ∈ q8List t a b := by
@@ -50,7 +44,7 @@ theorem quat_shape {P : Subgroup G} (e : ↥P ≃* QuaternionGroup 2) {t : G} (h
   have hzt : (z : G) = t := by
     have hs2 : (⟨t, htP⟩ : ↥P) * ⟨t, htP⟩ = 1 := Subtype.ext ht2
     have hs1 : (⟨t, htP⟩ : ↥P) ≠ 1 := fun h0 => ht1 (congrArg Subtype.val h0)
-    have hw := q8_eq_of_sq_eq_one (w := e ⟨t, htP⟩) (by rw [← map_mul, hs2, map_one])
+    have hw := q8_eq_of_sq_eq_one (q := e ⟨t, htP⟩) (by rw [← map_mul, hs2, map_one])
       (fun h0 => hs1 (e.injective (by rw [h0, map_one])))
     have : (⟨t, htP⟩ : ↥P) = z := by rw [hz, ← hw, MulEquiv.symm_apply_apply]
     exact (congrArg Subtype.val this).symm
@@ -117,6 +111,6 @@ theorem eq_of_same_type [Finite G] (hψi : Function.Injective ψ) {P A : Subgrou
   rw [q8B_eq (ι := ψ)] at hmem
   obtain ⟨x, hx, hxa⟩ := List.mem_map.1 hmem
   have haK' : a ∈ K' := hψi hxa ▸ mem_of_mem_q8List hp'.ha hp'.hb hp'.haa hx
-  exact eq_of_orderOf_eq_four hΔ.hyp hK hK' hp.ha haK' (orderOf_eq_four hp.haa hKt.sq hKt.ne_one)
+  exact eq_of_orderOf_eq_four hΔ.hyp hK hK' hp.ha haK' (l515S_orderOf_eq_four hp.haa hKt.sq hKt.ne_one)
 
 end CFSG.ClassicalInvolution.Q3.TL4.ExitTwo.U3

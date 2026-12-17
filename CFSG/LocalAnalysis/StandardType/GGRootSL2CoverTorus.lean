@@ -23,6 +23,7 @@ import CFSG.LocalAnalysis.GLTheoremA.S11.InputsCE
 import CFSG.LocalAnalysis.GLTheoremA.S11.InputsElim
 import CFSG.LocalAnalysis.GLTheoremA.S9.Lemma94
 import CFSG.LocalAnalysis.GLTheoremA.S9.Lemma95A
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -30,19 +31,6 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly TableB
 open scoped commutatorElement
-
-private theorem commutatorElement_mul_central {G : Type*} [Group G] {z w : G}
-    (hz : z ∈ Subgroup.center G) (hw : w ∈ Subgroup.center G) (t s : G) :
-    ⁅t * z, s * w⁆ = ⁅t, s⁆ := by
-  have hz1 : ∀ x : G, z * x = x * z := fun x => (Subgroup.mem_center_iff.mp hz x).symm
-  have hw1 : ∀ x : G, w * x = x * w := fun x => (Subgroup.mem_center_iff.mp hw x).symm
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc t * z * (s * w) * (z⁻¹ * t⁻¹) * (w⁻¹ * s⁻¹)
-      = t * (z * (s * w)) * (z⁻¹ * t⁻¹) * (w⁻¹ * s⁻¹) := by group
-    _ = t * ((s * w) * z) * (z⁻¹ * t⁻¹) * (w⁻¹ * s⁻¹) := by rw [hz1 (s * w)]
-    _ = t * s * (w * t⁻¹) * (w⁻¹ * s⁻¹) := by group
-    _ = t * s * (t⁻¹ * w) * (w⁻¹ * s⁻¹) := by rw [hw1 t⁻¹]
-    _ = t * s * t⁻¹ * s⁻¹ := by group
 
 theorem le_largeEvenLayer_ggFix_of_map_le {L' R : Type} [Group L'] [Group R]
     {ψ : L' →* R} (hψ : Function.Surjective ψ) (hker : ψ.ker ≤ Subgroup.center L')
@@ -81,16 +69,16 @@ theorem le_largeEvenLayer_ggFix_of_map_le {L' R : Type} [Group L'] [Group R]
     have hax : a x = x * (x⁻¹ * a x) := by group
     have hay : a y = y * (y⁻¹ * a y) := by group
     rw [map_commutatorElement, hax, hay]
-    exact commutatorElement_mul_central hzx hzy x y
+    exact commutator_mul_central_gc hzx hzy x y
   have hFX : ggFix a ≤ X := fun l hl => (hC l).2 (congrArg ψ hl)
   refine hJX.trans (sSup_le fun K hK => ?_)
   obtain ⟨hKX, hKsub, hKq⟩ := hK
   have hKperf : ⁅K, K⁆ = K :=
-    Subgroup.isPerfect_iff.1 ((TableBSymp.isQuasisimple_iff ↥K).mp hKq).1
+    Subgroup.isPerfect_iff.1 ((ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥K).mp hKq).1
   have hKF : K ≤ ggFix a := by
     rw [← hKperf]
     exact (Subgroup.commutator_mono hKX hKX).trans hcomm
-  exact le_largeEvenLayer ⟨hKF, LayerCC.isSubnormal_of_le hKsub hKF hFX, hKq⟩
+  exact ggLe_layer ⟨hKF, ggIsSubnormal_of_le_of_le hKsub hKF hFX, hKq⟩
 
 theorem ggTorusRootSL2At_of_coverTorus {p k : ℕ} {L' R G : Type} [Group L'] [Finite L']
     [Group R] [Group G] {ψ : L' →* R} (hψ : Function.Surjective ψ)
@@ -141,7 +129,7 @@ theorem ggTorusRootSL2At_of_coverTorus {p k : ℕ} {L' R G : Type} [Group L'] [F
   have hsfix : s i (Multiplicative.toAdd (Φ ⟨a, ha⟩)) = Multiplicative.toAdd (Φ ⟨a, ha⟩) := by
     rw [← hi ⟨a, ha⟩, hfixa]
   have hJperf : ⁅J i, J i⁆ = J i :=
-    Subgroup.isPerfect_iff.1 ((TableBSymp.isQuasisimple_iff ↥(J i)).mp (hcomp i).2.2).1
+    Subgroup.isPerfect_iff.1 ((ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥(J i)).mp (hcomp i).2.2).1
   have hC : ∀ l : L', ψ l ∈ (Subgroup.centralizer
       {τ (Multiplicative.toAdd (Φ ⟨a, ha⟩))}).comap ι₀ ↔ ψ (a l) = ψ l := by
     intro l
@@ -165,22 +153,6 @@ theorem ggTorusRootSL2At_of_coverTorus {p k : ℕ} {L' R G : Type} [Group L'] [F
     rw [hJmap i]
     exact hlay i ⟨a, ha⟩ hsfix
   exact le_largeEvenLayer_ggFix_of_map_le hψ hker hC hJperf hJC (hnJ i)
-
-theorem ggTorusRootSL2_of_mulEquiv {p r : ℕ} {R R' : Type} [Group R] [Group R']
-    (e : R ≃* R') {I : Set (MulAut R)} {I' : Set (MulAut R')}
-    (hI : ∀ φ ∈ I, MulAut.congr e φ ∈ I') (h : GGTorusRootSL2 p r R' I') :
-    GGTorusRootSL2 p r R I := by
-  intro L' _ _ ψ A hTB
-  obtain ⟨hψ, hker, hperf, hA, hAI, hr, h3, hsc⟩ := hTB
-  have hTB' : GGTorusTBGroup p r R' I' L' (e.toMonoidHom.comp ψ) A := by
-    unfold GGTorusTBGroup
-    refine ⟨e.surjective.comp hψ, ?_, hperf, hA, ?_, hr, h3, hsc⟩
-    · intro l hl
-      exact hker (by simpa [MonoidHom.mem_ker] using hl)
-    · intro a ha
-      obtain ⟨φ, hφ, hφa⟩ := hAI a ha
-      exact ⟨MulAut.congr e φ, hI φ hφ, fun l => by simp [MulAut.congr_apply, hφa]⟩
-  exact h L' (e.toMonoidHom.comp ψ) A hTB'
 
 section Chev
 
@@ -290,7 +262,7 @@ theorem ggTorusRootSL2At_of_coverTorus_chev {p k : ℕ} {L' R G : Type} [Group L
     rw [Subgroup.mem_comap, Subgroup.mem_centralizer_singleton_iff]
     exact (hxc _ ⟨a, hsa, rfl⟩).symm
   have hSperf : ⁅S i, S i⁆ = S i :=
-    Subgroup.isPerfect_iff.1 ((TableBSymp.isQuasisimple_iff ↥(S i)).mp (hS i).2.2).1
+    Subgroup.isPerfect_iff.1 ((ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥(S i)).mp (hS i).2.2).1
   rw [hCeq]
   exact le_largeEvenLayer_ggFix_of_chevSimple hR hnc hchev hp hp2 hαp hSperf hSα
 
@@ -323,7 +295,7 @@ theorem rootSL2_of_two_pow_of_induced_component
     (fun α hα => TypeA.mem_inducedSub.mp hα) e he hn hm
     (inducedSubEquiv_ggConjAut hψ hker hperf hAI rfl hn hm) hJR
   have hJRperf : ⁅JR, JR⁆ = JR :=
-    Subgroup.isPerfect_iff.mp ((TableBSymp.isQuasisimple_iff _).mp hJR.2.2).1
+    Subgroup.isPerfect_iff.mp ((ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hJR.2.2).1
   have hnJ : n ∈ J := mem_commutator_comap_of_pow_two_pow hψ hker hodd hJRperf hnJR hn2
   have hW : GGTorusWeylElt p A n := ggTorusWeylElt_of_mem_ggHypCent hp hp2 hA hn hrefl
     (mem_ggHypCent_of_pow_two_pow A (fun z hz => hodd z (ψ.center_le_ker hψ hZ hz)) hn2)
@@ -344,14 +316,14 @@ theorem rootSL2_of_two_pow_of_induced_component
       exact Subgroup.mem_iInf.mp (Subgroup.mem_iInf.mp (hJR.1 hr) α) ⟨⟨a, ha, hα⟩, hcentr⟩
     have hlay : JR ≤ LargeEvenLayer (ggFix α) :=
       le_largeEvenLayer_ggFix_of_chevSimple hR hnc hchev hp hp2
-        (TypeA.induced_unique ψ hψ (TypeA.induced_pow ψ hα p) (by
+        (TypeA.induced_unique ψ hψ (induced_pow ψ hα p) (by
           rw [hA.2 a ha]; exact fun _ => rfl)) hJRperf hJRα
     have hC : ∀ l : L', ψ l ∈ ggFix α ↔ ψ (a l) = ψ l := by
       intro l
       rw [mem_ggFix, hα]
     have hJlay : J.map ψ ≤ LargeEvenLayer (ggFix α) := by rw [hcomp.2]; exact hlay
     exact le_largeEvenLayer_ggFix_of_map_le (J := J) hψ hker hC
-      (SCFourCover.commutator_eq_self_of_isComponentOf hcomp.1)
+      (ggComponent_perfect hcomp.1)
       hJlay hnJ
 
 end Chev

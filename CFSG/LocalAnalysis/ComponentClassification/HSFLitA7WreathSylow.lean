@@ -53,7 +53,7 @@ theorem exists_sylow_sup {z : X} (hz : z ∈ A.T) (φ : A.T ≃* DihedralGroup 4
   obtain ⟨w', hw'N, hw'T, hw'p⟩ := exists_mem_normalizer_not_mem hup hne
   set T₁ : Subgroup X := A.T ⊔ zpowers u with hT₁
   have huinv : u⁻¹ = u := by rw [inv_eq_iff_mul_eq_one, ← pow_two, hu2]
-  have huT₁ : u ∈ T₁ := mem_sup_right (mem_zpowers u)
+  have huT₁ : u ∈ T₁ := Subgroup.mem_sup_right (mem_zpowers u)
   have hut' : u⁻¹ * t * u = z := by rw [← hut, huinv]
   have huz' : u⁻¹ * z * u = t := by rw [← huz, huinv]
   have hmem : ∀ h ∈ T₁, h ∈ A.T ∨ h * u ∈ A.T := fun h hh =>
@@ -100,9 +100,9 @@ theorem exists_sylow_sup {z : X} (hz : z ∈ A.T) (φ : A.T ≃* DihedralGroup 4
           calc g * t * g⁻¹ = (g * u) * (u⁻¹ * t * u) * (g * u)⁻¹ := by group
             _ = (g * u) * z * (g * u)⁻¹ := by rw [hut']
             _ = z := by rw [← h3]; group
-        have h4 := hgc t (mem_sup_left A.t_mem_T)
+        have h4 := hgc t (Subgroup.mem_sup_left A.t_mem_T)
         exact hzt_ne (by rw [← h2, h4]; group)
-    rcases A.eq_of_central_of_coords hz φ hφz hφt hgT (fun h hh => hgc h (mem_sup_left hh))
+    rcases A.eq_of_central_of_coords hz φ hφz hφt hgT (fun h hh => hgc h (Subgroup.mem_sup_left hh))
       with h | h | h | h
     · exact Or.inl h
     · exfalso
@@ -124,7 +124,7 @@ theorem exists_sylow_sup {z : X} (hz : z ∈ A.T) (φ : A.T ≃* DihedralGroup 4
     · exact Or.inr h
   have hw'ζ : w' * (z * t) * w'⁻¹ = z * t := by
     have hm : w' * (z * t) * w'⁻¹ ∈ T₁ :=
-      (mem_normalizer_iff.mp hw'N _).mp (mul_mem (mem_sup_left hz) (mem_sup_left A.t_mem_T))
+      (mem_normalizer_iff.mp hw'N _).mp (mul_mem (Subgroup.mem_sup_left hz) (Subgroup.mem_sup_left A.t_mem_T))
     rcases hcen _ hm (fun h hh => by
       have hh' : w'⁻¹ * h * w' ∈ T₁ := by
         have := (mem_normalizer_iff.mp (inv_mem hw'N) h).mp hh
@@ -158,7 +158,7 @@ theorem exists_sylow_sup {z : X} (hz : z ∈ A.T) (φ : A.T ≃* DihedralGroup 4
         _ = z * t := by
             rw [show z⁻¹ = z by rw [inv_eq_iff_mul_eq_one, ← pow_two, hz2], A.commute_t hz]
   set t' := w' * t * w'⁻¹ with ht'
-  have ht'T₁ : t' ∈ T₁ := (mem_normalizer_iff.mp hw'N _).mp (mem_sup_left A.t_mem_T)
+  have ht'T₁ : t' ∈ T₁ := (mem_normalizer_iff.mp hw'N _).mp (Subgroup.mem_sup_left A.t_mem_T)
   have ht'c : ∀ h ∈ T₁, t' * h * t'⁻¹ * h⁻¹ = 1 ∨ t' * h * t'⁻¹ * h⁻¹ = z * t := by
     intro h hh
     have hh' : w'⁻¹ * h * w' ∈ T₁ := by
@@ -174,7 +174,7 @@ theorem exists_sylow_sup {z : X} (hz : z ∈ A.T) (φ : A.T ≃* DihedralGroup 4
       rw [heq, h1, hw'ζ]
   have ht'zt : t' = z ∨ t' = t := by
     rcases hmem t' ht'T₁ with h1 | h1
-    · rcases A.eq_of_commutator_of_coords hz φ hφz hφt h1 (fun h hh => ht'c h (mem_sup_left hh))
+    · rcases A.eq_of_commutator_of_coords hz φ hφz hφt h1 (fun h hh => ht'c h (Subgroup.mem_sup_left hh))
         with h | h | h | h
       · exact absurd h (A.conj_t_ne_one w')
       · exact Or.inl h
@@ -195,7 +195,7 @@ theorem exists_sylow_sup {z : X} (hz : z ∈ A.T) (φ : A.T ≃* DihedralGroup 4
           _ = (t' * u) * t * (t' * u)⁻¹ := by rw [huz']
           _ = t := by rw [h4]; group
       have h5 : (t' * x * t'⁻¹) ^ 2 = t := by rw [conj_pow, hx2, h3]
-      rcases ht'c x (mem_sup_left hx) with h6 | h6
+      rcases ht'c x (Subgroup.mem_sup_left hx) with h6 | h6
       · have : t' * x * t'⁻¹ = x := by
           calc t' * x * t'⁻¹ = t' * x * t'⁻¹ * x⁻¹ * x := by group
             _ = x := by rw [h6, one_mul]
@@ -206,7 +206,7 @@ theorem exists_sylow_sup {z : X} (hz : z ∈ A.T) (φ : A.T ≃* DihedralGroup 4
             _ = z * t * x := by rw [h6]
         rw [this] at h5
         have h7 : (z * t * x) ^ 2 = x ^ 2 := by
-          have hc := hζc x (mem_sup_left hx)
+          have hc := hζc x (Subgroup.mem_sup_left hx)
           calc (z * t * x) ^ 2 = (z * t) * (z * t) * (x * x) := by
                 rw [pow_two]
                 calc z * t * x * (z * t * x) = z * t * (x * (z * t)) * x := by group
@@ -219,20 +219,20 @@ theorem exists_sylow_sup {z : X} (hz : z ∈ A.T) (φ : A.T ≃* DihedralGroup 4
   ·
     have huw : u * w' ∈ A.T := by
       refine A.mem_T_of_commute hw'p (le_sup_left.trans le_sup_left)
-        (mul_mem (mem_sup_left huT₁) (mem_sup_right (mem_zpowers w'))) ?_
+        (mul_mem (Subgroup.mem_sup_left huT₁) (Subgroup.mem_sup_right (mem_zpowers w'))) ?_
       have : (u * w') * t * (u * w')⁻¹ = t := by
         rw [show (u * w') * t * (u * w')⁻¹ = u * t' * u⁻¹ by rw [ht']; group, h, huz]
       calc u * w' * t = (u * w') * t * (u * w')⁻¹ * (u * w') := by group
         _ = t * (u * w') := by rw [this]
     exact hw'T (by
-      have := mul_mem (inv_mem huT₁) (mem_sup_left huw : u * w' ∈ T₁)
+      have := mul_mem (inv_mem huT₁) (Subgroup.mem_sup_left huw : u * w' ∈ T₁)
       rwa [inv_mul_cancel_left] at this)
   · have hw'T' : w' ∈ A.T := by
       refine A.mem_T_of_commute hw'p (le_sup_left.trans le_sup_left)
-        (mem_sup_right (mem_zpowers w')) ?_
+        (Subgroup.mem_sup_right (mem_zpowers w')) ?_
       calc w' * t = w' * t * w'⁻¹ * w' := by group
         _ = t * w' := by rw [← ht', h]
-    exact hw'T (mem_sup_left hw'T')
+    exact hw'T (Subgroup.mem_sup_left hw'T')
 
 end A7Data
 

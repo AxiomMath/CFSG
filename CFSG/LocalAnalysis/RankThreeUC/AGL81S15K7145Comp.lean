@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.RankThree.OddKernel.RankOneQuotients
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.PGroupRankOneClassification
+import CFSG.Shared.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
@@ -23,7 +26,7 @@ theorem mem_sup_centralizer_of_outerAction_eq_one {X : Type*} [Group X] (L : Sub
   obtain ⟨l, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center ↥L) k
   have h2 : MulAut.conj l = (MulAut.conjNormal x : MulAut ↥L) := by
     apply PerfectAutomorphisms.centerQuotientHom_injective ↥L
-    rw [centerQuotient_conj]
+    rw [PerfectAutomorphisms.centerQuotientHom_conj]
     exact hk
   have hy : (l : X)⁻¹ * x ∈ Subgroup.centralizer (L : Set X) := by
     rw [Subgroup.mem_centralizer_iff]
@@ -41,24 +44,6 @@ theorem mem_sup_centralizer_of_outerAction_eq_one {X : Type*} [Group X] (L : Sub
   rw [hx']
   exact Subgroup.mul_mem_sup l.2 hy
 
-theorem quotient_center_nonabelian {G : Type*} [Group G] (hq : CFSG.Open.IsQuasisimple G) :
-    ∃ a b : G ⧸ Subgroup.center G, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  have : IsSimpleGroup (G ⧸ Subgroup.center G) := hq.2
-  have hmap := Subgroup.map_commutator (⊤ : Subgroup G) ⊤ (QuotientGroup.mk' (Subgroup.center G))
-  have hcomm : (⁅(⊤ : Subgroup G), ⊤⁆ : Subgroup G) = ⊤ := hq.1
-  rw [hcomm, Subgroup.map_top, QuotientGroup.range_mk'] at hmap
-  have hbot : (⁅(⊤ : Subgroup (G ⧸ Subgroup.center G)), ⊤⁆ :
-      Subgroup (G ⧸ Subgroup.center G)) = ⊥ := by
-    rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro a _
-    rw [Subgroup.mem_centralizer_iff]
-    intro b _
-    exact hcon b a
-  rw [hbot] at hmap
-  exact top_ne_bot hmap
-
 theorem isCatalogGroup_quotient_center {X : Type} [Group X] (hK : CFSG.Open.IsKGroup X)
     (L : Subgroup X) [L.Normal] (hq : CFSG.Open.IsQuasisimple ↥L) :
     CFSG.Open.IsCatalogGroup (↥L ⧸ Subgroup.center ↥L) := by
@@ -73,7 +58,7 @@ theorem isCatalogGroup_quotient_center {X : Type} [Group X] (hK : CFSG.Open.IsKG
   have : IsSimpleGroup (↥L ⧸ Subgroup.center ↥L) := hq.2
   have : IsSimpleGroup (↥L ⧸ L'.subgroupOf L) := e.isSimpleGroup
   have hnab : ∃ a b : ↥L ⧸ L'.subgroupOf L, a * b ≠ b * a :=
-    CFSG.KCore.nonabelian_of_mulEquiv e (quotient_center_nonabelian hq)
+    nonabelian_of_mulEquiv e (quotient_center_nonabelian hq)
   obtain ⟨i, ⟨φ⟩⟩ := hK' L L' hle inferInstance hnab
   exact ⟨i, ⟨e.symm.trans φ⟩⟩
 

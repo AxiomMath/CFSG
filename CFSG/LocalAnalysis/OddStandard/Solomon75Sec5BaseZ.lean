@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5BaseF
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5BaseF4
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -10,29 +12,6 @@ namespace CFSG.OddStandard.Solomon75
 open Subgroup CFSG CFSG.GH74.GLS
 
 open scoped commutatorElement
-
-theorem exists_mul_of_mem_sup_of_comm {G : Type*} [Group G] {H K : Subgroup G}
-    (hHK : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {x : G} (hx : x ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, x = h * k := by
-  let T : Subgroup G :=
-    { carrier := {x | ∃ h ∈ H, ∃ k ∈ K, x = h * k}
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨h, hh, k, hk, rfl⟩ ⟨h', hh', k', hk', rfl⟩
-        refine ⟨h * h', mul_mem hh hh', k * k', mul_mem hk hk', ?_⟩
-        have : k * h' = h' * k := (hHK h' hh' k hk).symm
-        calc h * k * (h' * k') = h * (k * h') * k' := by group
-          _ = h * (h' * k) * k' := by rw [this]
-          _ = h * h' * (k * k') := by group
-      inv_mem' := by
-        rintro _ ⟨h, hh, k, hk, rfl⟩
-        refine ⟨h⁻¹, inv_mem hh, k⁻¹, inv_mem hk, ?_⟩
-        have : h * k = k * h := hHK h hh k hk
-        calc (h * k)⁻¹ = (k * h)⁻¹ := by rw [this]
-          _ = h⁻¹ * k⁻¹ := by group }
-  have hHT : H ≤ T := fun h hh => ⟨h, hh, 1, one_mem _, by simp⟩
-  have hKT : K ≤ T := fun k hk => ⟨1, one_mem _, k, hk, by simp⟩
-  exact (sup_le hHT hKT) hx
 
 theorem sq_eq_one_of_central_sup {G ι : Type*} [Group G] [DecidableEq ι] (s : Finset ι)
     (f : ι → Subgroup G)
@@ -62,7 +41,7 @@ theorem sq_eq_one_of_central_sup {G ι : Type*} [Group G] [DecidableEq ι] (s : 
         have hne : i ≠ j := fun h => hi (h ▸ hj)
         exact hcomm i (Finset.mem_insert_self _ _) j (Finset.mem_insert_of_mem hj) hne a' ha' b hb
       exact (Subgroup.mem_centralizer_iff.1 (hle hu)) a ha
-    obtain ⟨a, ha, u, hu, rfl⟩ := exists_mul_of_mem_sup_of_comm hAs hx
+    obtain ⟨a, ha, u, hu, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAs hx
     have hac : ∀ b ∈ f i, a * b = b * a := by
       intro b hb
       have h1 := hxc b (Subgroup.mem_sup_left hb)
@@ -220,5 +199,41 @@ theorem orderOf_eq_two_of_mem_Z (h : Sec5Data X n z Z S) {x : X} (hx : x ∈ Z) 
   exact orderOf_eq_prime (by rw [sq]; exact h.Z_sq_eq_one hx) hx1
 
 end Sec5Data
+
+end CFSG.OddStandard.Solomon75
+
+end
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open scoped commutatorElement
+
+public theorem s2_mem_QOf_of_isIntrinsicIn {X : Type} [Group X] [Finite X] {H L : Subgroup X}
+    {u : X} (hu : IsIntrinsicIn X H L u) : u ∈ QOf L := by
+  obtain ⟨-, huL, -, hLeq, -⟩ := hu
+  rw [oPrimeResidualOf_two_eq_oTwoPrimeOf] at hLeq
+  set P : Subgroup X := oTwoPrimeOf (L ⊓ cen u) with hP
+  have hPL : P ≤ L := (oTwoPrimeOf_le _).trans inf_le_left
+  have hPu : P ≤ cen u := (oTwoPrimeOf_le _).trans inf_le_right
+  have huO : u ∈ normalizer (pPrimeCoreOf 2 L : Set X) := Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem huL
+  refine mem_QOf_iff.2 ⟨Subgroup.le_normalizer huL, fun l hl => ?_⟩
+  have hl' : l ∈ P ⊔ pPrimeCoreOf 2 L := by
+    rw [sup_comm, ← hLeq]
+    exact hl
+  obtain ⟨p, hp, o, ho, rfl⟩ := mem_sup_prod
+    (fun q hq => Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hPL hq)) hl'
+  have hpu : p * u = u * p := Subgroup.mem_centralizer_singleton_iff.1 (hPu hp)
+  have h1 : ⁅p * o, u⁆ = p * (o * (u * o⁻¹ * u⁻¹)) * p⁻¹ := by
+    rw [commutatorElement_def]
+    calc p * o * u * (p * o)⁻¹ * u⁻¹ = p * o * u * o⁻¹ * (p⁻¹ * u⁻¹) := by group
+      _ = p * o * u * o⁻¹ * (u⁻¹ * p⁻¹) := by
+        rw [show p⁻¹ * u⁻¹ = (u * p)⁻¹ by group, ← hpu, mul_inv_rev]
+      _ = p * (o * (u * o⁻¹ * u⁻¹)) * p⁻¹ := by group
+  rw [h1]
+  have h2 : u * o⁻¹ * u⁻¹ ∈ pPrimeCoreOf 2 L := (mem_normalizer_iff.1 huO _).1 (inv_mem ho)
+  exact (mem_normalizer_iff.1 (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hPL hp)) _).1
+    (Subgroup.mul_mem _ ho h2)
 
 end CFSG.OddStandard.Solomon75

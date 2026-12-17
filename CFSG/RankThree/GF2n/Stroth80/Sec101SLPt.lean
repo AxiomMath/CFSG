@@ -50,9 +50,9 @@ theorem IsSaturated101.Vt_le (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : �
   have h35 := (stroth_3_5 h34 hcC HC.width HC.n_gt HC.noA2 HC.gen).2.1
   have hVinf : Vt M (LB M Q C) C Z σ ≤ Q ⊓ QB C :=
     hcC.Vt_le_inf_QB_of_SLNat (HC.toSec5 hσ hσQ) h35 hslC
-  refine sec39_Vt_le hX.Z_le fun k hkM hT => ?_
+  refine aux_Vt_le hX.Z_le fun k hkM hT => ?_
   have hD : IsRootB M B (conjSubgroup k C) := hC.conj hkM
-  exact hsat C hC hCX (conjSubgroup k C) hD ((sec39_conjB_le_Vt hkM hT).trans hVinf)
+  exact hsat C hC hCX (conjSubgroup k C) hD ((aux_le_Vt hkM hT).trans hVinf)
 
 private theorem comm_mem_sup_Z_of_root (hc : Ctx M Q Z B) {X : Subgroup G}
     (hX : IsClique101 M Q Z B X) {E : Subgroup G} (hE : IsRootB M B E) (hEX : E ≤ X)
@@ -125,14 +125,14 @@ theorem IsSaturated101.comm_mem_Z (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {
       ¬ conjSubgroup k C ≤ C ⊔ Z := by
     by_contra hex
     have hle : Vt M (LB M Q C) C Z σ ≤ C ⊔ Z :=
-      sec39_Vt_le le_sup_right fun k hkM hT => by
+      aux_Vt_le le_sup_right fun k hkM hT => by
         by_contra hkZ
         exact hex ⟨k, hkM, hT, hkZ⟩
     exact hVnotle hle
   obtain ⟨k, hkM, hT, hnot⟩ := hex
   have hD : IsRootB M B (conjSubgroup k C) := hC.conj hkM
   have hDX : conjSubgroup k C ≤ X :=
-    (sec39_conjB_le_Vt hkM hT).trans
+    (aux_le_Vt hkM hT).trans
       (IsSaturated101.Vt_le h34 H hX hsat hC hCX hσ hσQ hR)
   have hσD : σ ∈ LB M Q (conjSubgroup k C) := by
     rw [hcC.LB_conj hkM]

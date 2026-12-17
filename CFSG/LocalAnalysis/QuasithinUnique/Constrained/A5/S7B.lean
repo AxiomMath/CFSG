@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.S7A
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppCSplit
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

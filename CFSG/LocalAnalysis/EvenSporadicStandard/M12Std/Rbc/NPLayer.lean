@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Rbc.KDNP
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Rbc.Model
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Rbc.Step
 public import CFSG.GroupTheory.SteinbergBSQuotientLifting
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public section
 
@@ -34,7 +36,7 @@ theorem ker_oddProj (D : Subgroup G) : (oddProj D).ker = CFSG.oddCore ↥D :=
 variable [Finite G]
 
 theorem not_two_dvd_natCard_oddCore (D : Subgroup G) : ¬ 2 ∣ Nat.card (CFSG.oddCore ↥D) :=
-  fun h => (Nat.not_even_iff_odd.2 (odd_card_oddCore' ↥D)) (even_iff_two_dvd.2 h)
+  fun h => (Nat.not_even_iff_odd.2 (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥D)) (even_iff_two_dvd.2 h)
 
 theorem oddCore_oddQuot (D : Subgroup G) : CFSG.oddCore (OddQuot D) = ⊥ :=
   CFSG.ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot ↥D
@@ -58,27 +60,6 @@ end OddQuot
 section Transport
 
 variable {G : Type} [Group G]
-
-theorem centralizer_subgroupOf_of_le {D T : Subgroup G} (hTD : T ≤ D) :
-    centralizer ((T.subgroupOf D : Subgroup ↥D) : Set ↥D) =
-      (centralizer (T : Set G)).subgroupOf D := by
-  ext z
-  simp only [mem_centralizer_iff, Subgroup.mem_subgroupOf]
-  constructor
-  · intro h t ht
-    exact congrArg Subtype.val (h ⟨t, hTD ht⟩ ht)
-  · intro h t ht
-    exact Subtype.ext (h t ht)
-
-theorem centralizer_singleton_subgroupOf {D : Subgroup G} {g : G} (hg : g ∈ D) :
-    centralizer ({(⟨g, hg⟩ : ↥D)} : Set ↥D) = (centralizer ({g} : Set G)).subgroupOf D := by
-  ext z
-  simp only [mem_centralizer_iff, Set.mem_singleton_iff, forall_eq, Subgroup.mem_subgroupOf]
-  constructor
-  · intro h
-    exact congrArg Subtype.val h
-  · intro h
-    exact Subtype.ext h
 
 theorem isCompIn_map_of_not_le_ker {P Q : Type} [Group P] [Group Q] {f : P →* Q}
     (_hf : Function.Surjective f) {M X : Subgroup P} (h : IsCompIn M X) (hM : ¬ M ≤ f.ker) :
@@ -106,7 +87,7 @@ theorem isCompIn_map_conj_eq_of_commutative_centralizer {H : Type} [Group H] [Fi
     {E : Subgroup H} (hE : IsCompIn E ⊤) :
     E.map (MulAut.conj w).toMonoidHom = E ∧ ¬ E ≤ centralizer ({w} : Set H) := by
   have hq := hE.isQuasisimple
-  refine ⟨?_, fun hle => not_forall_commute_of_isQuasisimple hq fun a ha b hb =>
+  refine ⟨?_, fun hle => GH74.GLS.IVK.Proofs2.Ivk95Sp4.not_forall_comm_of_isQuasisimple hq fun a ha b hb =>
     hC a (hle ha) b (hle hb)⟩
   by_contra hne
   have hE' : IsCompIn (E.map (MulAut.conj w).toMonoidHom) ⊤ := hE.map_conj (Subgroup.mem_top w)
@@ -128,18 +109,18 @@ theorem isCompIn_map_conj_eq_of_commutative_centralizer {H : Type} [Group H] [Fi
     rw [eq_top_iff]
     have := hq.1.commutator_eq_top
     rwa [this] at hle
-  refine not_forall_commute_of_isQuasisimple hq fun a ha b hb => ?_
+  refine GH74.GLS.IVK.Proofs2.Ivk95Sp4.not_forall_comm_of_isQuasisimple hq fun a ha b hb => ?_
   have h2 := Subgroup.mem_center_iff.1 (htop ▸ Subgroup.mem_top (⟨a, ha⟩ : ↥E)) ⟨b, hb⟩
   exact congrArg Subtype.val h2.symm
 
 theorem isPGroup_center_of_isCompIn {H : Type} [Group H] [Finite H] (hO : CFSG.oddCore H = ⊥)
     {E : Subgroup H} (hE : IsCompIn E ⊤) : IsPGroup 2 ↥(center ↥E) := by
   have hs : E.IsSubnormal := (HSStd.Prop13.isCompIn_top_iff.1 hE).2
-  have hO2 : CFSG.pPrimeCore 2 H = ⊥ := by rw [← oddCore_eq_pPrimeCore_two', hO]
+  have hO2 : CFSG.pPrimeCore 2 H = ⊥ := by rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two, hO]
   have hle := CFSG.Walter.map_pPrimeCore_le_of_isSubnormal hs
   rw [hO2, le_bot_iff] at hle
   have hcore : CFSG.oddCore ↥E = ⊥ := by
-    rw [oddCore_eq_pPrimeCore_two']
+    rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact (Subgroup.map_eq_bot_iff_of_injective _ E.subtype_injective).1 hle
   intro g
   have hg : orderOf (g : ↥E) ≠ 0 := orderOf_ne_zero_iff.2 (isOfFinOrder_of_finite _)
@@ -291,7 +272,7 @@ theorem ubar_ne_one (hS : NPSetting G X u x T₀ s₀) : hS.ubar ≠ 1 := by
   have h2 : orderOf (⟨u, hS.u_mem_D⟩ : ↥(npD X x)) = 2 := by
     rw [Subgroup.orderOf_mk]
     exact hS.out.inv
-  exact CFSG.ClassicalInvolution.QuaternionStructure.not_mem_oddCore_of_orderOf_eq_two h2 h1
+  exact Adapters.not_mem_oddCore_of_orderOf_eq_two h2 h1
 
 theorem orderOf_ubar (hS : NPSetting G X u x T₀ s₀) : orderOf hS.ubar = 2 :=
   orderOf_eq_prime (by rw [pow_two]; exact hS.ubar_mul_self) hS.ubar_ne_one
@@ -474,7 +455,7 @@ theorem Abar_le_layer (h15 : FS79Lemma15Sec G) (hS : NPSetting G X u x T₀ s₀
     rw [Subgroup.centralizer_eq_top_iff_subset]
     simp
   rw [htop, inf_top_eq] at h1
-  exact (Junction.le_layerIn_of_isCompIn (isCompIn_of_le hĀ le_rfl hĀ.1)).trans h1
+  exact (ThmU.IsCompIn.le_layerIn (isCompIn_of_le hĀ le_rfl hĀ.1)).trans h1
 
 theorem comp_invariant (hS : NPSetting G X u x T₀ s₀) {E₁ : Subgroup (OddQuot (npD X x))}
     (hE : IsCompIn E₁ ⊤) :

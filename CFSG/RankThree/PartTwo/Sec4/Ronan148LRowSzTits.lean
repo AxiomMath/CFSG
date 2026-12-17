@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148LRowCover
 public import CFSG.Models.PGLOrders
+import CFSG.Shared.Adapters.StatedClassicalUnitaryOrders
 
 public section
 

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBOSliceR
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOSliceProp
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBSlices
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -15,8 +16,8 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
 open CFSG.ComponentClassification.CatalogueBOrthogonalFourSplit
 open CFSG.ComponentClassification.CatalogueBHigherLinearField (glFieldAut)
 open CFSG.ComponentClassification.Burgoyne.Proj
-open CFSG.ComponentClassification.Burgoyne.PSL (diagGL coe_diagGL compInd signMat
-  signMat_mul_self commute_signMat_iff mul_conj_mul_inv)
+open CFSG.ComponentClassification.Burgoyne.PSL (diagGL coe_diagGL compInd signMat signMat_mul_self
+  commute_signMat_iff)
 open CFSG.ComponentClassification.Burgoyne.B (actsProperly_of_core)
 open scoped commutatorElement MatrixGroups
 
@@ -524,6 +525,6 @@ theorem slice_twin_props (hK : ringChar K ≠ 2) (hK5 : 5 ≤ Nat.card K) (hd : 
     rintro ⟨y, hy⟩
     exact Subtype.ext (hcommS y hy x hx₂)
   rw [hZ] at hxZ
-  exact eq_one_or_eq_of_mem_zpowers hu2 hxZ
+  exact mem_zpowers_of_sq hu2 hxZ
 
 end CFSG.ComponentClassification.Burgoyne.O

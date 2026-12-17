@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTCJDivLin
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnUniLabel
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnUniScal
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GNegBCLab
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -85,7 +86,7 @@ theorem tcjUni_component_psu_fixed (hScal : UniScalar) {K : Type} [Field K] [Fin
     refine ⟨(c : K)⁻¹, ?_⟩
     have hM := congrArg (fun X : GL (Fin d) K => (X : Matrix (Fin d) (Fin d) K)) hGL
     simp only [Units.val_mul] at hM
-    rw [hM, ← map_inv, CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.val_scalar_gl,
+    rw [hM, ← map_inv, val_scalar_gl,
       Units.val_inv_eq_inv_val, Matrix.mul_smul, Matrix.mul_one]
   obtain ⟨c0, hc0⟩ := hScal K Q d τ hτ hτQ hK hd hdQ (A ^ p) hconjB
   have hodd : Odd (orderOf A) :=

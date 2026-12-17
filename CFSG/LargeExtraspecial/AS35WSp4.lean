@@ -6,13 +6,11 @@ public import CFSG.LargeExtraspecial.AS35WQP45Data
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallPSp43Model
 public import Certificates.Certificate21296
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4G2Edge
-public import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCert
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.SetOrbitTools
 public import CFSG.Fischer.NoF25.Local
 public import CFSG.LargeExtraspecial.BridgeSetting
 public import CFSG.LargeExtraspecial.GLRElimInv
 public import CFSG.LargeExtraspecial.GLRTransfer
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S10Five
 public import CFSG.LargeExtraspecial.S10FourA
 public import CFSG.LargeExtraspecial.S10SixA
@@ -38,6 +36,8 @@ public import CFSG.RankThree.Literature.FSmithTheorem2
 public import CFSG.Sporadic.FischerOddCore.Fi24AlmostSimple
 public import CFSG.Sporadic.FischerOddCore.Fi24R2CompBase
 public import CFSG.Sporadic.FischerOddCore.FischerOuterBasic
+public import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCheck
+public meta import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCheck
 
 public section
 
@@ -143,7 +143,7 @@ theorem w2Good_QP45 :
         intro g _
         simp only [Function.comp_apply]
         rw [eqA_eq_decide (rep_compA (rep_toA g) hrs) (rep_compA hrs (rep_toA g))]
-      rw [card_centralizer_subtype z.2, card_inf_centralizer QP45 hQ, enumA_eq, List.filter_map,
+      rw [ComponentClassification.AschbacherTheorem3.card_centralizer_subtype z.2, card_inf_centralizer QP45 hQ, enumA_eq, List.filter_map,
         List.length_map, List.filter_congr hpred]
     have h6 := hz.pow_dvd (k := 6) (by rw [card_group QP45 hQ, QP45_valid.2]; norm_num)
     rw [hcard] at h6

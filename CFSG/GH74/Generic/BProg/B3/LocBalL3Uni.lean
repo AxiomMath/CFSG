@@ -4,6 +4,8 @@ public import CFSG.GH74.Generic.BProg.B3.LocBalL3Abs
 public import CFSG.GH74.KGroups.L3EpsUniInv
 public import CFSG.GH74.Generic.BProg.B2.GenLocU3Blk
 public import CFSG.GH74.Generic.S3.L3Class
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -93,12 +95,6 @@ theorem matU_suEquiv (x : Su F p f 3) :
     matU (suEquiv h 3 x) = ((x : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) :=
   congrArg (fun g : GL (Fin 3) F => (g : Matrix (Fin 3) (Fin 3) F)) (coe_suEquiv h 3 x)
 
-omit [Finite F] in
-theorem neg_one_ne_one (h2 : (2 : F) ≠ 0) : (-1 : F) ≠ 1 := by
-  intro h1
-  apply h2
-  linear_combination -h1
-
 theorem Theta_x2_ne_one (hθ : IsCover h θ) (h2 : (2 : F) ≠ 0) : Theta h θ (x2 h) ≠ 1 := by
   intro hcontra
   have h1 : θ (suEquiv h 3 (x2 h)) = θ (suEquiv h 3 1) := by
@@ -109,7 +105,7 @@ theorem Theta_x2_ne_one (hθ : IsCover h θ) (h2 : (2 : F) ≠ 0) : Theta h θ (
   have e00 := congrFun (congrFun hc 0) 0
   have e22 := congrFun (congrFun hc 2) 2
   simp [Matrix.scalar_apply] at e00 e22
-  apply neg_one_ne_one h2
+  apply neg_one_ne_one_of_two h2
   linear_combination -e00 - e22
 
 theorem Theta_x0_ne_one (hθ : IsCover h θ) (h2 : (2 : F) ≠ 0) : Theta h θ (x0 h) ≠ 1 := by
@@ -122,7 +118,7 @@ theorem Theta_x0_ne_one (hθ : IsCover h θ) (h2 : (2 : F) ≠ 0) : Theta h θ (
   have e00 := congrFun (congrFun hc 0) 0
   have e11 := congrFun (congrFun hc 1) 1
   simp [Matrix.scalar_apply] at e00 e11
-  apply neg_one_ne_one h2
+  apply neg_one_ne_one_of_two h2
   linear_combination -e00 - e11
 
 theorem Theta_x2_ne_x0 (hθ : IsCover h θ) (h2 : (2 : F) ≠ 0) :
@@ -134,7 +130,7 @@ theorem Theta_x2_ne_x0 (hθ : IsCover h θ) (h2 : (2 : F) ≠ 0) :
   have e00 := congrFun (congrFun hc 0) 0
   have e11 := congrFun (congrFun hc 1) 1
   simp [Matrix.scalar_apply] at e00 e11
-  apply neg_one_ne_one h2
+  apply neg_one_ne_one_of_two h2
   linear_combination -e00 - e11
 
 theorem x2_x0_comm : x2 h * x0 h = (x0 h * x2 h : Su F p f 3) := by
@@ -187,12 +183,12 @@ theorem genPair_cover (hθ : IsCover h θ) (h2 : (2 : F) ≠ 0) (h4 : 4 ≤ p ^ 
         ((Theta h θ).comp (embSUid (unitaryInvolution F p f) 2)).range :=
       (MonoidHom.range_comp _ _).symm
     rw [e1]
-    exact LocBalL3Abs.range_perfect _ (commutator_Su_two h h4)
+    exact commutator_range_of_perfect _ (commutator_Su_two h h4)
   · have e1 : (B23 F p f).map (Theta h θ) =
         ((Theta h θ).comp (embSUid (unitaryInvolution F p f) 0)).range :=
       (MonoidHom.range_comp _ _).symm
     rw [e1]
-    exact LocBalL3Abs.range_perfect _ (commutator_Su_two h h4)
+    exact commutator_range_of_perfect _ (commutator_Su_two h h4)
   · rw [← Subgroup.map_sup, B12_sup_B23 h.card_eq_sq hq2,
       Subgroup.map_top_of_surjective _ (Theta_surj h θ hθ)]
 

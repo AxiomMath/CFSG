@@ -5,6 +5,7 @@ public import CFSG.FeitThompson.Definitions.ElementaryAbelianPRank
 public import CFSG.FeitThompson.Definitions.RawFittingSubgroupConstruction
 import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
 import CFSG.FeitThompson.Local.LowRankSmallestPrimeHallReduction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG.FeitThompson
 

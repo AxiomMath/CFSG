@@ -27,17 +27,6 @@ namespace Track
 
 variable {L1 L2 S : Subgroup G} (t : Track L1 L2 S)
 
-private theorem szE1_le_normalizer_map_conj {X : Subgroup G} {g : G}
-    (hXK : t.K ≤ normalizer (X : Set G)) (hgK : g ∈ normalizer (t.K : Set G)) :
-    t.K ≤ normalizer ((X.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-  have hmap := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) hXK
-  have hKmap : t.K.map (MulAut.conj g).toMonoidHom = t.K :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp hgK
-  calc t.K = t.K.map (MulAut.conj g).toMonoidHom := hKmap.symm
-    _ ≤ (normalizer (X : Set G)).map (MulAut.conj g).toMonoidHom := hmap
-    _ ≤ normalizer ((X.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) :=
-        Subgroup.le_normalizer_map (H := X) (f := (MulAut.conj g).toMonoidHom)
-
 private theorem szE1_reflect_Gw {h : ℤ} {y : G}
     (hyGw : ∀ u w : ℤ, (t.Gw u w).map (MulAut.conj y).toMonoidHom =
       t.Gw (2 * h - w) (2 * h - u)) :
@@ -181,7 +170,7 @@ private theorem szEnd_Lv_le_centralizer_Zv (hZL : L2 ≤ centralizer (t.Zv 1 : S
         Subgroup.centralizer (t.Zv (1 + 2 * k) : Set G) := by
       have h := Subgroup.map_mono
         (f := (MulAut.conj ((t.x₂ * t.x₁) ^ k)).toMonoidHom) hbase
-      rwa [CFSG.Goldschmidt.G54.map_conj_centralizer ((t.x₂ * t.x₁) ^ k) (t.Zv 1), hZ] at h
+      rwa [ggMap_conj_centralizer ((t.x₂ * t.x₁) ^ k) (t.Zv 1), hZ] at h
     rwa [hL, show (1 : ℤ) + 2 * k = 2 * k + 1 by ring] at hmap
 
 private theorem szE1_base {a f : ℕ}
@@ -259,7 +248,7 @@ private theorem szEnd_Zv_inf_centralizer_Lv_eq_bot {a f : ℕ}
     have hC : Subgroup.centralizer (t.Lv (2 * k) : Set G) =
         (Subgroup.centralizer (t.Lv 0 : Set G)).map
           (MulAut.conj ((t.x₂ * t.x₁) ^ k)).toMonoidHom := by
-      rw [hL, ← CFSG.Goldschmidt.G54.map_conj_centralizer ((t.x₂ * t.x₁) ^ k) (t.Lv 0)]
+      rw [hL, ← ggMap_conj_centralizer ((t.x₂ * t.x₁) ^ k) (t.Lv 0)]
     have hgoal : t.Zv (2 * k) ⊓ centralizer (t.Lv (2 * k) : Set G) =
         (t.Zv 0 ⊓ centralizer (t.Lv 0 : Set G)).map
           (MulAut.conj ((t.x₂ * t.x₁) ^ k)).toMonoidHom := by
@@ -293,13 +282,13 @@ private theorem szE2_GL_tau {a f : ℕ}
   intro x hx
   obtain ⟨hxZ, hxC⟩ := Subgroup.mem_inf.mp hx
   have hxZ' : g⁻¹ * x * g ∈ t.Zv 0 := by
-    exact mem_map_conj_iff.mp (by rwa [hZ0])
+    exact mem_map_conj_iff'.mp (by rwa [hZ0])
   have hxC' : g⁻¹ * x * g ∈ centralizer (pCoreOf 2 (t.Gw 0 1)) := by
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
     have hyG : g * y * g⁻¹ ∈ pCoreOf 2 (t.Gw (2 * k) (2 * k + 1)) := by
       rw [hmap]
-      exact mem_map_conj_iff.mpr (by
+      exact mem_map_conj_iff'.mpr (by
         rw [show g⁻¹ * (g * y * g⁻¹) * g = y by group]
         exact hy)
     have hcomm := Subgroup.mem_centralizer_iff.mp hxC (g * y * g⁻¹) hyG
@@ -309,7 +298,7 @@ private theorem szE2_GL_tau {a f : ℕ}
   have hx1 : g⁻¹ * x * g ∈ t.Zv 1 :=
     hbase (Subgroup.mem_inf.mpr ⟨hxZ', hxC'⟩)
   rw [← hZ1]
-  exact mem_map_conj_iff.mpr hx1
+  exact mem_map_conj_iff'.mpr hx1
 private theorem szEnd_Zv_one_le_pCoreOf {a f : ℕ}
     (hfr : Frame L1 L2 S a f) {h : ℤ} (hh : 4 ≤ h) (hZ1 : t.Zv 1 ≤ t.Gw (2 - h) h) :
     t.Zv 1 ≤ pCoreOf 2 (t.Gw (h - 1) h) := by
@@ -341,7 +330,7 @@ private theorem szE1_counting {a f : ℕ}
     rwa [← CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv 2 (MulAut.conj y)
       (t.Gw (h - 1) h), hyGw] at hmap
   have hX'K : t.K ≤ normalizer ((X.map (MulAut.conj y).toMonoidHom : Subgroup G) : Set G) :=
-    szE1_le_normalizer_map_conj t hXK hyK
+    K_le_normalizer_map_conj t hXK hyK
   have hX'Q : ¬ (X.map (MulAut.conj y).toMonoidHom : Subgroup G) ≤ t.Qv h := by
     intro hle
     apply hXQ
@@ -400,7 +389,7 @@ private theorem szEnd_mem_Zv_one_sup_Qv {a f : ℕ}
   have hZ'R : (t.Zv 1).map (MulAut.conj y).toMonoidHom ≤ pCoreOf 2 (t.Gw h (h + 1)) :=
     szE1_Zv_one_map_le t hfr hh hZ1 hyGwh
   have hZ'K : t.K ≤ normalizer ((t.Zv 1).map (MulAut.conj y).toMonoidHom : Set G) :=
-    szE1_le_normalizer_map_conj t ((t.K_le_Gv 1).trans (t.Gv_le_normalizer_Zv 1)) hyK
+    K_le_normalizer_map_conj t ((t.K_le_Gv 1).trans (t.Gv_le_normalizer_Zv 1)) hyK
   have hZ'Q : ¬ (t.Zv 1).map (MulAut.conj y).toMonoidHom ≤ t.Qv h := by
     intro hle
     exact szE1_not_Zv_one_le_Qv t hfr h hZ1' (by
@@ -534,7 +523,7 @@ private theorem szEnd_eq_Zv_of_le {a f : ℕ}
         (MulAut.conj _).injective).mp hbot)
     have hYK : t.K ≤ normalizer
         ((X.map (MulAut.conj ((t.x₂ * t.x₁) ^ (-k))).toMonoidHom : Subgroup G) : Set G) :=
-      szE1_le_normalizer_map_conj t hXK (zpow_mem t.track.tau_mem_normalizer (-k))
+      K_le_normalizer_map_conj t hXK (zpow_mem t.track.tau_mem_normalizer (-k))
     have hY := szE1_eq_Zv_one_of_le t hfr hh hev hZ1 hZ1' hcard hYle hYne hYK
     have hmap : (X.map (MulAut.conj ((t.x₂ * t.x₁) ^ (-k))).toMonoidHom).map
         (MulAut.conj ((t.x₂ * t.x₁) ^ k)).toMonoidHom = X := by
@@ -701,7 +690,7 @@ private theorem szE2_GL_reflect (v : ℤ)
     have hmap : (t.Zv v).map (MulAut.conj y).toMonoidHom = t.Zv v := by
       have h := hZmap v
       rwa [show 2 * v - v = v by ring] at h
-    exact mem_map_conj_iff.mp (by rwa [hmap])
+    exact mem_map_conj_iff'.mp (by rwa [hmap])
   have hxC' : y⁻¹ * x * y ∈ centralizer (pCoreOf 2 (t.Gw v (v + 1))) := by
     rw [Subgroup.mem_centralizer_iff]
     intro z hz
@@ -714,7 +703,7 @@ private theorem szE2_GL_reflect (v : ℤ)
           (pCoreOf 2 (t.Gw v (v + 1))).map (MulAut.conj y).toMonoidHom := by
         rw [hGw, pCoreOf_map_mulEquiv]
       rw [hmap]
-      exact mem_map_conj_iff.mpr (by
+      exact mem_map_conj_iff'.mpr (by
         rw [show y⁻¹ * (y * z * y⁻¹) * y = z by group]
         exact hz)
     have hcomm := Subgroup.mem_centralizer_iff.mp hxC (y * z * y⁻¹) hzG
@@ -728,7 +717,7 @@ private theorem szE2_GL_reflect (v : ℤ)
     rw [show 2 * v - (v + 1) = v - 1 by ring] at h
     exact h
   rw [← hmap]
-  exact mem_map_conj_iff.mpr hx1
+  exact mem_map_conj_iff'.mpr hx1
 
 private theorem szE2_GL_edge {a f : ℕ}
     (hfr : Frame L1 L2 S a f) {h k : ℤ} (hk : h = 2 * k) :
@@ -820,7 +809,7 @@ private theorem szE3_K_le_normalizer_Zv_inf_centralizer (j : ℤ) :
   have h2 : t.K ≤ Subgroup.normalizer
       (Subgroup.centralizer (t.Zv 1 : Set G) : Set G) :=
     (t.K_le_Gv 1).trans ((t.Gv_le_normalizer_Zv 1).trans
-      (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup (t.Zv 1)))
+      (normalizer_le_centralizer_normalizer (t.Zv 1)))
   exact (le_inf h1 h2).trans Subgroup.inf_normalizer_le_normalizer_inf
 
 private theorem szE3_Zv_add_one_le_centralizer_of_ne_bot
@@ -935,7 +924,7 @@ private theorem szE4_exists_phi {h : ℤ} {U : Subgroup G} {a0 : G}
         φ.ker = (U ⊓ Subgroup.centralizer ({a0} : Set G)).subgroupOf U := by
   classical
   have hmem : ∀ u : ↥U, ⁅(u : G), a0⁆ ∈ U := fun u =>
-    CFSG.ClassicalInvolution.commutatorElement_mem_of_mem_normalizer u.2 (hUL ha0L)
+    commutator_mem_of_left u.2 (hUL ha0L)
   have hcomm : ∀ x ∈ U, ∀ y ∈ U, x * y = y * x := fun x hx y hy =>
     t.szE4_mul_comm hUZ hx hy
   let φ : ↥U →* ↥U :=

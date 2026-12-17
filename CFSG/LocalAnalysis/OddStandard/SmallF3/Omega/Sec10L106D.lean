@@ -84,7 +84,7 @@ theorem sec10L106_comm [Finite G] (h36 : Asc82Lemma36) (hK0 : Asc82Lemma10K0)
   have hoCL' : o ∈ centralizer (CFSG.conjugate L g : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro l' hl'
-    have hl : g * l' * g⁻¹ ∈ L := (mem_conjugate_iff').mp hl'
+    have hl : g * l' * g⁻¹ ∈ L := (ASVolI.ChIJK.burnsideI2BN_mem_conjugate).mp hl'
     have hcomm : (g * l' * g⁻¹) * (g * o * g⁻¹) = (g * o * g⁻¹) * (g * l' * g⁻¹) :=
       Subgroup.mem_centralizer_iff.mp hgoC _ hl
     calc l' * o = g⁻¹ * ((g * l' * g⁻¹) * (g * o * g⁻¹)) * g := by group

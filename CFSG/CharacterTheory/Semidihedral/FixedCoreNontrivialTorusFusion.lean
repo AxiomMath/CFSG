@@ -3,6 +3,11 @@ module
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialParameterSumBasic
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialSetup
 public import CFSG.CharacterTheory.Semidihedral.FieldFactorOneFamily
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -36,10 +41,10 @@ theorem exists_caseIData
   classical
   obtain ⟨-, ht2, -, hsC, hs2, hst⟩ := Principal.supplied_t_s_facts hn fS ht
   have hG : ∀ U : Subgroup G, U.index ≠ 2 :=
-    PerfectLayerNormalization.nonabelian_simple_has_no_subgroup_index_two hGnonab
+    index_ne_two_of_isSimpleGroup hGnonab
   obtain ⟨J, d₁, hL, -, hsl2, -, -⟩ := trivial_fixed_core_local_data G hGnonab hrecognition n hn
     S fS t ht hnonab hcentral hnc p f hp hpodd hf hq hmodel hcov hY hA₀
-  have : Group.IsPerfect G := Principal.isPerfect_of_isSimpleGroup hGnonab
+  have : Group.IsPerfect G := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hGnonab
   refine ⟨d₁, J, ⟨hcl, hL, hsl2, ⟨p, f, hp, hpodd, by omega, rfl⟩, hq, ?_, ?_, ?_, ?_, ?_⟩⟩
   · intro hbot
     exact hN ((Subgroup.map_eq_bot_iff_of_injective _ (C t).subtype_injective).mp hbot)
@@ -58,7 +63,7 @@ theorem exists_caseIData
       rintro _ ⟨y, hy, rfl⟩
       exact hL.odd_mem y y.2 (by show Odd (orderOf (y : G)); rw [Subgroup.orderOf_coe]; exact hy)
     have hJB : x ∈ J ⊔ (N t).map (C t).subtype := hle ⟨⟨x, hx⟩, hK, rfl⟩
-    obtain ⟨j, hj, b, hb, rfl⟩ := exists_mul_of_mem_sup hL.JB_comm hJB
+    obtain ⟨j, hj, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hL.JB_comm hJB
     have hcomm : Commute j b := hL.JB_comm j hj b hb
     have h4 : j ^ 4 * b ^ 4 = 1 := by
       rw [← hcomm.mul_pow, ← hx4]

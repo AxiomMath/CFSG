@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBInputs
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCData
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrTwoLocalTools
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBFinal
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public noncomputable section
 
@@ -11,31 +14,6 @@ namespace CFSG.ComponentClassification.Burgoyne.B
 
 open CFSG Subgroup CFSG.ComponentClassification.TBLit
 open scoped MatrixGroups
-
-theorem eq_one_of_forall_mul_inv_mem_center {L : Type*} [Group L] [Group.IsPerfect L]
-    (s : MulAut L) (h : ∀ x, x⁻¹ * s x ∈ center L) : s = 1 := by
-  let f : L →* center L :=
-    { toFun := fun x => ⟨x⁻¹ * s x, h x⟩
-      map_one' := Subtype.ext (by simp)
-      map_mul' := fun x y => by
-        apply Subtype.ext
-        change (x * y)⁻¹ * s (x * y) = x⁻¹ * s x * (y⁻¹ * s y)
-        have hc := mem_center_iff.1 (h x) y⁻¹
-        rw [map_mul, mul_inv_rev]
-        calc y⁻¹ * x⁻¹ * (s x * s y) = y⁻¹ * (x⁻¹ * s x) * s y := by group
-          _ = x⁻¹ * s x * y⁻¹ * s y := by rw [hc]
-          _ = x⁻¹ * s x * (y⁻¹ * s y) := by group }
-  have hker : f.ker = ⊤ := by
-    rw [eq_top_iff, ← (inferInstance : Group.IsPerfect L).commutator_eq_top]
-    exact Group.Abelianization.commutator_le_ker f
-  ext x
-  have hx : f x = 1 := by
-    rw [← MonoidHom.mem_ker, hker]
-    exact mem_top x
-  have hx' : x⁻¹ * s x = 1 := congrArg Subtype.val hx
-  change s x = x
-  rw [inv_mul_eq_one] at hx'
-  exact hx'.symm
 
 theorem exists_inducedAut {L S : Type*} [Group L] [Group S] (π : L →* S)
     (hπ : Function.Surjective π) (hker : π.ker = center L) (s : MulAut L) :
@@ -62,7 +40,7 @@ theorem exists_L2_component_of_propBHypII {L : Type} [Group L] [Finite L] (hL : 
   obtain ⟨s, hs2, Q, hQs, hQc, ⟨p, n, hp, hp2, hn, ⟨e⟩⟩, hcZ, hcQ, hc2⟩ := hc
   have : Group.IsPerfect L := hL.1
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hF2 : (2 : GaloisField p n) ≠ 0 := C.two_ne_zero_galoisField hp2
+  have hF2 : (2 : GaloisField p n) ≠ 0 := ClassicalInvolution.Q3.two_ne_zero_of_ne_two hp2
   have hπZ : ∀ {x : L}, π x = 1 ↔ x ∈ center L := fun {x} => by
     rw [← MonoidHom.mem_ker, hker]
   obtain ⟨v, hv⟩ := exists_inducedAut π hπ hker s
@@ -73,7 +51,7 @@ theorem exists_L2_component_of_propBHypII {L : Type} [Group L] [Finite L] (hL : 
       obtain ⟨x, rfl⟩ := hπ y
       rw [pow_two, MulAut.mul_apply, hv, hv, ← MulAut.mul_apply, ← pow_two, hs]
       rfl
-    · have hs1 : s = 1 := eq_one_of_forall_mul_inv_mem_center s fun x => by
+    · have hs1 : s = 1 := RankThree.PartTwo.Sec15.Sylow155R1.mulAut_eq_one_of_central s fun x => by
         rw [← hπZ, map_mul, map_inv, ← hv, h1]
         exact inv_mul_cancel _
       rw [hs1, orderOf_one] at hs2
@@ -175,7 +153,7 @@ theorem exists_L2_component_of_propBHypII {L : Type} [Group L] [Finite L] (hL : 
     exact ⟨πQ x, hφ x⟩
   set c' : Q := ⟨c, hcQ⟩ with hc'
   have hc'2 : orderOf c' = 2 := by rw [Subgroup.orderOf_mk]; exact hc2
-  have hc'O := C.not_mem_pPrimeCore_of_orderOf hc'2
+  have hc'O := FooteLit.not_mem_pPrimeCore_two_of_orderOf hc'2
   have hec : e (QuotientGroup.mk c') = -1 := by
     have hcc : c' * c' = 1 := by
       have := pow_orderOf_eq_one c'
@@ -194,7 +172,7 @@ theorem exists_L2_component_of_propBHypII {L : Type} [Group L] [Finite L] (hL : 
     change QuotientGroup.mk (e (QuotientGroup.mk x)) = 1 at hr
     rw [QuotientGroup.eq_one_iff] at hr
     rcases C.eq_one_or_eq_neg_one hF2 _ (by
-      rw [← pow_two]; exact C.sq_eq_one_of_mem_center_SL hr) with h1 | h1
+      rw [← pow_two]; exact sq_eq_one_of_mem_center_SL hr) with h1 | h1
     · rw [map_eq_one_iff _ e.injective, QuotientGroup.eq_one_iff] at h1
       exact ⟨x, h1, rfl⟩
     · rw [← hec] at h1

@@ -3,6 +3,7 @@ module
 import CFSG.LieType.CurtisTits.Recognition
 import CFSG.LocalAnalysis.RankThreeEvenClassification.InvariantSylowContainment
 public import CFSG.RankThree.PartTwo.Sec4.Notation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -31,16 +32,6 @@ theorem le_normalizer_theta (L : Subgroup G) :
     · simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv] at hyx ⊢
       rw [hyx]
       group
-
-theorem theta_solvable_and_not_dvd [Finite G] (L : Subgroup G) :
-    Group.IsSolvable (inSubgroup (aschbacherSolvableCore 3) L) ∧
-      ¬ 3 ∣ Nat.card (inSubgroup (aschbacherSolvableCore 3) L) := by
-  obtain ⟨hs, -, hpn, -⟩ := solvable_prime_complement_core_characterization (H := L)
-    Nat.prime_three
-  refine ⟨Group.isSolvable_of_isSolvable_injective
-    (f := ((aschbacherSolvableCore 3 L).equivMapOfInjective L.subtype
-      L.subtype_injective).symm.toMonoidHom) (MulEquiv.injective _), ?_⟩
-  rwa [inSubgroup, Subgroup.card_map_of_injective L.subtype_injective]
 
 theorem le_theta_of_normal [Finite G] {L N : Subgroup G} (hNL : N ≤ L)
     (hLN : L ≤ Subgroup.normalizer (N : Set G)) (hsol : Group.IsSolvable N)
@@ -164,68 +155,6 @@ theorem commutator_le_theta_iff [Finite G] {L X : Subgroup G}
     have := (mem_thetaQuotCentralizer_iff.mp (h hx)).2 _ (inv_mem hl)
     rwa [inv_inv, show l * (x * l⁻¹ * x⁻¹) = ⁅l, x⁆ by rw [commutatorElement_def]; group] at this
 
-theorem le_normalizer_commutator_left (H K : Subgroup G) :
-    H ≤ Subgroup.normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  have key : ∀ h ∈ H, ∀ c ∈ ⁅H, K⁆, h * c * h⁻¹ ∈ ⁅H, K⁆ := by
-    intro h hh c hc
-    have hle : ⁅H, K⁆ ≤ ⁅H, K⁆.comap (MulAut.conj h).toMonoidHom := by
-      rw [Subgroup.commutator_le]
-      intro a ha k hk
-      rw [Subgroup.mem_comap]
-      change h * ⁅a, k⁆ * h⁻¹ ∈ ⁅H, K⁆
-      rw [show h * ⁅a, k⁆ * h⁻¹ = ⁅h * a, k⁆ * ⁅h, k⁆⁻¹ by
-        simp only [commutatorElement_def]; group]
-      exact Subgroup.mul_mem _ (Subgroup.commutator_mem_commutator (H.mul_mem hh ha) hk)
-        (inv_mem (Subgroup.commutator_mem_commutator hh hk))
-    exact hle hc
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨key h hh c, fun hc => ?_⟩
-  have := key h⁻¹ (inv_mem hh) _ hc
-  rwa [show h⁻¹ * (h * c * h⁻¹) * h⁻¹⁻¹ = c by group] at this
-
-theorem le_normalizer_commutator_right (H K : Subgroup G) :
-    K ≤ Subgroup.normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.commutator_comm]
-  exact le_normalizer_commutator_left K H
-
-theorem commutator_self_eq_of_isPerfect {L : Subgroup G} (hL : Group.IsPerfect L) :
-    ⁅L, L⁆ = L := by
-  have h := congrArg (Subgroup.map L.subtype) hL.commutator_eq_top
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h
-  exact h
-
-theorem three_subgroups_mod {X Y Z N : Subgroup G}
-    (hX : X ≤ Subgroup.normalizer (N : Set G)) (hY : Y ≤ Subgroup.normalizer (N : Set G))
-    (hZ : Z ≤ Subgroup.normalizer (N : Set G)) (h1 : ⁅⁅X, Y⁆, Z⁆ ≤ N) (h2 : ⁅⁅Y, Z⁆, X⁆ ≤ N) :
-    ⁅⁅Z, X⁆, Y⁆ ≤ N := by
-  set M := Subgroup.normalizer (N : Set G)
-  have hN : (N.subgroupOf M).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer Subgroup.le_normalizer).mpr le_rfl
-  set π := QuotientGroup.mk' (N.subgroupOf M)
-  have hmap : ∀ A B C : Subgroup G, A ≤ M → B ≤ M → C ≤ M →
-      ⁅⁅A, B⁆, C⁆ = (⁅⁅A.subgroupOf M, B.subgroupOf M⁆, C.subgroupOf M⁆).map M.subtype := by
-    intro A B C hA hB hC
-    rw [Subgroup.map_commutator, Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA,
-      Subgroup.map_subgroupOf_eq_of_le hB, Subgroup.map_subgroupOf_eq_of_le hC]
-  have key : ∀ A B C : Subgroup G, A ≤ M → B ≤ M → C ≤ M →
-      (⁅⁅A, B⁆, C⁆ ≤ N ↔ ⁅⁅(A.subgroupOf M).map π, (B.subgroupOf M).map π⁆,
-        (C.subgroupOf M).map π⁆ = ⊥) := by
-    intro A B C hA hB hC
-    rw [← Subgroup.map_commutator, ← Subgroup.map_commutator, Subgroup.map_eq_bot_iff,
-      QuotientGroup.ker_mk', hmap A B C hA hB hC]
-    constructor
-    · intro h x hx
-      exact Subgroup.mem_subgroupOf.mpr (h ⟨x, hx, rfl⟩)
-    · rintro h _ ⟨x, hx, rfl⟩
-      exact Subgroup.mem_subgroupOf.mp (h hx)
-  rw [key X Y Z hX hY hZ] at h1
-  rw [key Y Z X hY hZ hX] at h2
-  rw [key Z X Y hZ hX hY]
-  exact Subgroup.commutator_commutator_eq_bot_of_rotate h1 h2
-
 
 theorem commutator_sup_le_of_le_normalizer {Y Z N : Subgroup G}
     (hY : Y ≤ Subgroup.normalizer (N : Set G)) (hZ : Z ≤ Subgroup.normalizer (N : Set G)) :
@@ -292,7 +221,7 @@ theorem sup_theta_eq_or_commutator_le [Finite G] {L N : Subgroup G}
   set θ' := aschbacherSolvableCore 3 L
   set π := QuotientGroup.mk' θ'
   have hNn : (N'.map π).Normal := Subgroup.Normal.map hn π (QuotientGroup.mk'_surjective _)
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hLq (N'.map π) with h | h
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hLq (N'.map π) with h | h
   · right
     rw [Subgroup.commutator_le]
     intro n hn' l hl
@@ -323,7 +252,7 @@ theorem commutator_eq_of_not_le_theta [Finite G] {L X : Subgroup G} (hLp : Group
     (h : ¬ ⁅L, X⁆ ≤ inSubgroup (aschbacherSolvableCore 3) L) : ⁅L, X⁆ = L := by
   have hNL : ⁅L, X⁆ ≤ L := Subgroup.le_normalizer_iff_commutator_le_left.mp hX
   have hLN : L ≤ Subgroup.normalizer ((⁅L, X⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator_left L X
+    Subgroup.normalizer_commutator_ge_left L X
   rcases sup_theta_eq_or_commutator_le hLq hNL hLN with h1 | h1
   · exact eq_of_sup_theta_eq hLp hNL hLN h1
   · exfalso
@@ -351,23 +280,6 @@ theorem commutator_le_theta_of_le_thetaQuotCentralizer [Finite G] {L X : Subgrou
     rwa [Subgroup.commutator_comm X L]
   have h3 := three_subgroups_mod hθ hXθ hθ h1 h2
   rwa [commutator_self_eq_of_isPerfect hLp] at h3
-
-theorem le_normalizer_of_forall_conj_mem {A M : Subgroup G}
-    (h : ∀ a ∈ A, ∀ x ∈ M, a * x * a⁻¹ ∈ M) : A ≤ Subgroup.normalizer (M : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h a ha x, fun hx => ?_⟩
-  have h2 := h a⁻¹ (A.inv_mem ha) _ hx
-  rwa [show a⁻¹ * (a * x * a⁻¹) * a⁻¹⁻¹ = x by group] at h2
-
-theorem le_normalizer_sup_of_conj {A H K : Subgroup G}
-    (hH : ∀ a ∈ A, ∀ x ∈ H, a * x * a⁻¹ ∈ H ⊔ K) (hK : ∀ a ∈ A, ∀ x ∈ K, a * x * a⁻¹ ∈ H ⊔ K) :
-    A ≤ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  refine le_normalizer_of_forall_conj_mem fun a ha x hx => ?_
-  have hle : H ⊔ K ≤ (H ⊔ K).comap (MulAut.conj a).toMonoidHom :=
-    sup_le (fun y hy => hH a ha y hy) (fun y hy => hK a ha y hy)
-  exact hle hx
 
 theorem exists_pow_mem_of_mem_sup {p : ℕ} {R C : Subgroup G} (hR : IsPGroup p R)
     (hRC : R ≤ Subgroup.normalizer (C : Set G)) {x : G} (hx : x ∈ R ⊔ C) :
@@ -426,7 +338,7 @@ theorem le_thetaQuotCentralizer_of_isPGroup_two [Finite G] {L Y R : Subgroup G}
   set C := thetaQuotCentralizer L
   have hCN := normalizer_le_normalizer_thetaQuotCentralizer L
   have hYC : Y ⊔ C ≤ Subgroup.normalizer ((R ⊔ C : Subgroup G) : Set G) := by
-    apply le_normalizer_sup_of_conj
+    apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
     · intro a ha x hx
       have ha' : a ∈ (Y : Set G) * (C : Set G) := by
         rw [← Subgroup.coe_mul_of_left_le_normalizer_right Y C (hY.trans hCN)]
@@ -486,7 +398,7 @@ theorem commutator_le_theta_of_cover [Finite G] {L Y V : Subgroup G}
   have hRN : ⁅Y, V⁆ ≤ Subgroup.normalizer (L : Set G) :=
     (Subgroup.commutator_mono hY hV).trans (Subgroup.commutator_le_self _)
   have hRC := le_thetaQuotCentralizer_of_isPGroup_two hLp hLq hY hLY hR hRN
-    (le_normalizer_commutator_left Y V)
+    (Subgroup.normalizer_commutator_ge_left Y V)
   have hCN := normalizer_le_normalizer_thetaQuotCentralizer L
   have hLV : ⁅L, V⁆ ≤ thetaQuotCentralizer L :=
     (Subgroup.commutator_mono hLY le_rfl).trans
@@ -567,11 +479,6 @@ theorem exists_inv_mul_mem_normalizer_sylow [Finite G] {p : ℕ} [Fact p.Prime] 
   simp [MulAut.conj_apply, mul_assoc]
 
 
-theorem normalizer_le_normalizer_normalizer (S : Subgroup G) :
-    Subgroup.normalizer (S : Set G) ≤
-      Subgroup.normalizer ((Subgroup.normalizer (S : Set G) : Subgroup G) : Set G) :=
-  Subgroup.le_normalizer
-
 theorem commutator_le_theta_of_le_thetaQuotCentralizer_abelian [Finite G]
     {L E U V Q : Subgroup G} {c : G}
     (hLp : Group.IsPerfect L) (hLq : IsQuasisimple (L ⧸ aschbacherSolvableCore 3 L))
@@ -596,11 +503,11 @@ theorem commutator_le_theta_of_le_thetaQuotCentralizer_abelian [Finite G]
   set X := U ⊔ θL with hX
   have hUθ : U ≤ Subgroup.normalizer (θL : Set G) := hUL.trans hθN
   have hX3 : ¬ 3 ∣ Nat.card X := not_dvd_card_sup_of_isPGroup Nat.prime_three (by norm_num) hU2
-    hUθ (theta_solvable_and_not_dvd L).2
+    hUθ (Item422Proof.inSubgroup_theta_solvable_coprime L).2
   have hXC : X ≤ C := sup_le hUC (theta_le_thetaQuotCentralizer L)
   have hXL : X ≤ Subgroup.normalizer (L : Set G) := sup_le hUL hθLN
   have hEX : E ≤ Subgroup.normalizer (X : Set G) := by
-    apply le_normalizer_sup_of_conj
+    apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
     · intro e he x hx
       exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (hEU he) x).mp hx)
     · intro e he x hx
@@ -616,7 +523,7 @@ theorem commutator_le_theta_of_le_thetaQuotCentralizer_abelian [Finite G]
     (le_inf hEP (hEL.trans hθN)).trans Subgroup.inf_normalizer_le_normalizer_inf
   have hTE : ⁅T, E⁆ = ⊥ := hEθ T inf_le_right hT2 hET
   have hLX : L ≤ Subgroup.normalizer (X : Set G) := by
-    refine le_normalizer_of_forall_conj_mem fun l hl x hx => ?_
+    refine le_normalizer_of_forall_conj fun l hl x hx => ?_
     have hx' := (mem_thetaQuotCentralizer_iff.mp (inv_mem (hXC hx))).2 l hl
     have h1 : l * (l⁻¹ * (x⁻¹ * l * x⁻¹⁻¹)) * l⁻¹ ∈ θL :=
       (Subgroup.mem_normalizer_iff.mp (le_normalizer_theta L hl) _).mp hx'
@@ -633,7 +540,7 @@ theorem commutator_le_theta_of_le_thetaQuotCentralizer_abelian [Finite G]
     rw [show l = x * (x⁻¹ * l) by group]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_right (hXC hxX)) (Subgroup.mem_sup_left h1)
   have hELX : E ≤ Subgroup.normalizer ((L ⊔ X : Subgroup G) : Set G) := by
-    apply le_normalizer_sup_of_conj
+    apply LocalAnalysis.RankThreeTheoremC.TenThirteen.le_normalizer_sup
     · intro e he x hx
       exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (hEL he) x).mp hx)
     · intro e he x hx
@@ -760,3 +667,138 @@ theorem commutator_le_theta_of_le_thetaQuotCentralizer_abelian [Finite G]
     ((Subgroup.commutator_mono hKN hKN).trans (Subgroup.commutator_le_self _)) hLKK hVL hR
 
 end CFSG.RankThree.PartTwo.Sec6
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec13.RonanStep131b
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.LocalRank
+open CFSG.RankThree.PartTwo
+
+public theorem s1gen_theta_le_quot {G : Type} [Group G] [Finite G] (Y : Subgroup G) :
+    inSubgroup (aschbacherSolvableCore 3) Y ≤ Sec4.thetaQuotCentralizer Y :=
+  Sec6.theta_le_thetaQuotCentralizer Y
+
+end CFSG.RankThree.PartTwo.Sec13.RonanStep131b
+
+namespace CFSG.RankThree.PartTwo.Sec13.RonanStep131b
+
+public theorem conj_mem_sup_thetaQuotCentralizer {G : Type} [Group G] [Finite G] {L : Subgroup G}
+    {k x : G} (hk : k ∈ Subgroup.normalizer (L : Set G))
+    (hx : x ∈ L ⊔ Sec4.thetaQuotCentralizer L) :
+    k * x * k⁻¹ ∈ L ⊔ Sec4.thetaQuotCentralizer L := by
+  have hle : L ⊔ Sec4.thetaQuotCentralizer L ≤
+      (L ⊔ Sec4.thetaQuotCentralizer L).comap (MulAut.conj k).toMonoidHom := by
+    refine sup_le (fun l hl => ?_) (fun d hd => ?_)
+    · change k * l * k⁻¹ ∈ L ⊔ Sec4.thetaQuotCentralizer L
+      exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hk l).mp hl)
+    · change k * d * k⁻¹ ∈ L ⊔ Sec4.thetaQuotCentralizer L
+      exact Subgroup.mem_sup_right (Sec6.conj_mem_thetaQuotCentralizer hd hk)
+  exact hle hx
+
+end CFSG.RankThree.PartTwo.Sec13.RonanStep131b
+
+namespace CFSG.RankThree.PartTwo.Sec6.Res611Res7
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.LocalRank
+open CFSG.RankThree.PartTwo
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec21.Item2110Res3Proof.inSubgroup_theta_inf_le {P K : Subgroup G} (hPK : P ≤ K) :
+    inSubgroup (aschbacherSolvableCore 3) K ⊓ P ≤ inSubgroup (aschbacherSolvableCore 3) P := by
+  obtain ⟨hθs, hθ3⟩ := Sec4.Item422Proof.inSubgroup_theta_solvable_coprime K
+  set N := inSubgroup (aschbacherSolvableCore 3) K ⊓ P with hN
+  have hPN : P ≤ Subgroup.normalizer (N : Set G) := fun x hx =>
+    Subgroup.inf_normalizer_le_normalizer_inf
+      ⟨le_normalizer_theta K (hPK hx), Subgroup.le_normalizer hx⟩
+  have hNsol : Group.IsSolvable N :=
+    Group.isSolvable_of_isSolvable_injective
+      (f := Subgroup.inclusion (inf_le_left : N ≤ inSubgroup (aschbacherSolvableCore 3) K))
+      (Subgroup.inclusion_injective _)
+  have hN3 : ¬ 3 ∣ Nat.card N := fun h => hθ3 (h.trans (Subgroup.card_dvd_of_le inf_le_left))
+  exact le_theta_of_normal inf_le_right hPN hNsol hN3
+
+end CFSG.RankThree.PartTwo.Sec6.Res611Res7
+
+namespace CFSG.RankThree.PartTwo.Sec21.Item2130Res4Proof
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.LocalRank
+open CFSG.RankThree.PartTwo
+variable {G : Type} [Group G] [Finite G]
+
+public theorem inf_theta_le_theta {Y I : Subgroup G} (hIY : I ≤ Y) :
+    inSubgroup (aschbacherSolvableCore 3) Y ⊓ I ≤ inSubgroup (aschbacherSolvableCore 3) I := by
+  obtain ⟨hθs, -, hθ3, -, -⟩ :=
+    solvable_prime_complement_core_characterization (H := ↥Y) Nat.prime_three
+  obtain ⟨-, -, -, hmax, -⟩ :=
+    solvable_prime_complement_core_characterization (H := ↥I) Nat.prime_three
+  set θY := inSubgroup (aschbacherSolvableCore 3) Y with hθY
+  set T := (θY ⊓ I).subgroupOf I with hT
+  have hmemθ : ∀ t : G, t ∈ θY → ∃ ht : t ∈ Y, (⟨t, ht⟩ : Y) ∈ aschbacherSolvableCore 3 Y := by
+    rintro _ ⟨t', ht', rfl⟩
+    exact ⟨t'.2, ht'⟩
+  let ι : T →* aschbacherSolvableCore 3 Y :=
+    { toFun := fun t => ⟨⟨((t : I) : G), (hmemθ _ t.2.1).1⟩, (hmemθ _ t.2.1).2⟩
+      map_one' := rfl
+      map_mul' := fun _ _ => rfl }
+  have hι : Function.Injective ι := fun s t hst => by
+    apply Subtype.ext
+    apply Subtype.ext
+    have := congrArg (fun z : aschbacherSolvableCore 3 Y => ((z : Y) : G)) hst
+    exact this
+  have hTs : Group.IsSolvable T := by
+    have := hθs
+    exact Group.isSolvable_of_isSolvable_injective hι
+  have hT3 : ¬ 3 ∣ Nat.card T := fun h => hθ3 (h.trans (Subgroup.card_dvd_of_injective ι hι))
+  have hTn : T.Normal := by
+    refine ⟨fun t ht g => ?_⟩
+    rw [hT, Subgroup.mem_subgroupOf] at ht ⊢
+    refine ⟨?_, (I.mul_mem (I.mul_mem g.2 ht.2) (I.inv_mem g.2))⟩
+    have hgN := Sec6.le_normalizer_theta Y (hIY g.2)
+    exact (Subgroup.mem_normalizer_iff.mp hgN _).mp ht.1
+  have hle := hmax T hTn hTs hT3
+  intro t ht
+  have htT : (⟨t, ht.2⟩ : I) ∈ T := Subgroup.mem_subgroupOf.mpr ht
+  exact ⟨_, hle htT, rfl⟩
+
+end CFSG.RankThree.PartTwo.Sec21.Item2130Res4Proof
+
+namespace CFSG.RankThree.PartTwo.Sec11.SimsR1
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.LocalRank
+open CFSG.RankThree.PartTwo
+variable {G : Type} [Group G] [Finite G]
+
+public theorem commutator_mem_theta_of_mem_thetaQuotCentralizer {L : Subgroup G} {q : G}
+    (hq : q ∈ Sec4.thetaQuotCentralizer L) {l : G} (hl : l ∈ L) :
+    q * l * q⁻¹ * l⁻¹ ∈ inSubgroup (aschbacherSolvableCore 3) L := by
+  have h1 := (Sec6.mem_thetaQuotCentralizer_iff.mp hq).2 l hl
+  have h2 := (Subgroup.mem_normalizer_iff.mp (Sec6.le_normalizer_theta L hl) _).mp h1
+  have e1 : l * (l⁻¹ * (q * l * q⁻¹)) * l⁻¹ = q * l * q⁻¹ * l⁻¹ := by group
+  rwa [e1] at h2
+
+end CFSG.RankThree.PartTwo.Sec11.SimsR1
+
+namespace CFSG.RankThree.PartTwo.Sec10.Item1015Proof
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.LocalRank
+open CFSG.RankThree.PartTwo
+variable {G : Type} [Group G] [Finite G]
+
+public theorem mem_thetaQuotCentralizer_of_le_centralizer {X : Subgroup G} {d : G}
+    (hX : X ≤ Subgroup.centralizer ({d} : Set G)) : d ∈ Sec4.thetaQuotCentralizer X := by
+  have hcomm : ∀ l ∈ X, d * l * d⁻¹ = l := fun l hl => by
+    rw [← (Subgroup.mem_centralizer_singleton_iff.mp (hX hl)), mul_inv_cancel_right]
+  have hdN : d ∈ Subgroup.normalizer (X : Set G) :=
+    Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun l hl =>
+      Subgroup.mem_centralizer_singleton_iff.mp (hX hl))
+  refine Sec6.mem_thetaQuotCentralizer_iff.mpr ⟨hdN, fun l hl => ?_⟩
+  rw [hcomm l hl, inv_mul_cancel]
+  exact Subgroup.one_mem _
+
+end CFSG.RankThree.PartTwo.Sec10.Item1015Proof

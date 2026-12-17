@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSmallRestBasic
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -127,7 +128,7 @@ theorem card_lt_of_normalizer_pow_mem {p k : ℕ} (hp : p.Prime) {T : Subgroup G
   have hG0 : Nat.card G ≠ 0 := Nat.card_pos.ne'
   have hT0 : Nat.card T ≠ 0 := Nat.card_pos.ne'
   have hMfac : (Nat.card M).factorization p = (Nat.card T).factorization p + 1 := by
-    rw [hMcard, Nat.factorization_mul hp.ne_zero hT0, Finsupp.add_apply, hp.factorization_self,
+    rw [hMcard, Nat.factorization_mul hp.ne_zero hT0, add_apply, hp.factorization_self,
       add_comm]
   obtain SM : Sylow p M := default
   set SG : Subgroup G := ((SM : Subgroup M).map M.subtype).map N.subtype with hSG
@@ -142,7 +143,7 @@ theorem card_lt_of_normalizer_pow_mem {p k : ℕ} (hp : p.Prime) {T : Subgroup G
       exact Subgroup.card_subgroup_dvd_card _
     exact (Nat.factorization_le_iff_dvd Nat.card_pos.ne' hG0).mpr hdvd p
   let S : Sylow p G := Sylow.ofCard SG (by rw [hSGcard]; congr 1; omega)
-  obtain ⟨Q, hEQ⟩ := (TableB.isPGroup_of_isElemAbelian hE).exists_le_sylow
+  obtain ⟨Q, hEQ⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE).exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G Q S
   have hmem : ∀ e ∈ E, g * e * g⁻¹ ∈ SG := by
     intro e he

@@ -65,11 +65,11 @@ theorem five_subgroup {P : Subgroup (MulAut W)}
     fun g hg => h.comm_Lt (hPC₀ g hg)
   have hPY₁ : ∀ g ∈ P₀, ∀ q ∈ tilde Mp ⊤ (commV L), g • q ∈ tilde Mp ⊤ (commV L) := by
     rintro g hg _ ⟨u, hu, rfl⟩
-    exact ⟨_, B15P4.map_commV_mem (mem_normalizer_of_comm (hPX₁ g hg)) u hu, rfl⟩
+    exact ⟨_, B15P4.map_commV_mem (yc_mem_normalizer_of_comm (hPX₁ g hg)) u hu, rfl⟩
   have hPY₂ : ∀ g ∈ P₀, ∀ q ∈ tilde Mp ⊤ (commV (conjAutSub t L)),
       g • q ∈ tilde Mp ⊤ (commV (conjAutSub t L)) := by
     rintro g hg _ ⟨u, hu, rfl⟩
-    exact ⟨_, B15P4.map_commV_mem (mem_normalizer_of_comm (hPX₂ g hg)) u hu, rfl⟩
+    exact ⟨_, B15P4.map_commV_mem (yc_mem_normalizer_of_comm (hPX₂ g hg)) u hu, rfl⟩
   set ρ₁ := resJ P₀ (tilde Mp ⊤ (commV L)) hPY₁ with hρ₁
   set ρ₂ := resJ P₀ (tilde Mp ⊤ (commV (conjAutSub t L))) hPY₂ with hρ₂
   have hd₁ : Nat.card ↥ρ₁.range ∣ 5 := card_dvd_five_of_le
@@ -82,8 +82,8 @@ theorem five_subgroup {P : Subgroup (MulAut W)}
     intro g h1 h2
     have hgM := ((g : ↥M)).2
     refine h.eq_one_of_triv (triv_of_tilde hM h.hZ hgM
-      (mem_normalizer_of_comm (hPX₁ g g.2)) fun q hq => ?_)
-      (triv_of_tilde hM h.inf_fixV_Lt hgM (mem_normalizer_of_comm (hPX₂ g g.2)) fun q hq => ?_)
+      (yc_mem_normalizer_of_comm (hPX₁ g g.2)) fun q hq => ?_)
+      (triv_of_tilde hM h.inf_fixV_Lt hgM (yc_mem_normalizer_of_comm (hPX₂ g g.2)) fun q hq => ?_)
     · exact congrArg (fun e : MulAut ↥(tilde Mp ⊤ (commV L)) =>
         ((e ⟨q, hq⟩ : ↥(tilde Mp ⊤ (commV L))) : W ⧸ modFix Mp (⊤ : Subgroup W))) h1
     · exact congrArg (fun e : MulAut ↥(tilde Mp ⊤ (commV (conjAutSub t L))) =>

@@ -82,7 +82,7 @@ theorem AlphaSetup.conj_inv_mem (A : AlphaSetup x K T a z psi) {s : G} (hs : s �
     a⁻¹ * s * a ∈ (T ⊓ K).map (MulAut.conj a).toMonoidHom := by
   have haa : a * a ∈ (T ⊓ K) ⊔ (T ⊓ K).map (MulAut.conj a).toMonoidHom := by
     rw [← A.T_eq]; exact A.haa
-  obtain ⟨u₁, hu₁, u₂, hu₂, hdec⟩ := mem_sup_of_commute A.comm haa
+  obtain ⟨u₁, hu₁, u₂, hu₂, hdec⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp A.comm haa
   have hf₁ : a * s * a⁻¹ ∈ (T ⊓ K).map (MulAut.conj a).toMonoidHom :=
     Subgroup.mem_map.2 ⟨s, hs, by simp [MulAut.conj_apply]⟩
   have hc : u₁ * (a * s * a⁻¹) = (a * s * a⁻¹) * u₁ := A.comm u₁ hu₁ _ hf₁
@@ -119,8 +119,8 @@ theorem AlphaSetup.alpha_conj_x_v (A : AlphaSetup x K T a z psi) {τ₀ : Perm (
       psi u = τ₀)
     (hτsq : τ₀ * τ₀ = 1) (hτc : ∀ k : Fin 8, τ₀ * a7P k = a7P k * τ₀) {i j : Fin 8}
     (hi : i = 2 ∨ i = 3 ∨ i = 6 ∨ i = 7) (hj : j = 2 ∨ j = 3 ∨ j = 6 ∨ j = 7)
-    (hc1 : (a7P j * τ₀).support.card = τ₀.support.card)
-    (hc2 : (a7P 1 * τ₀).support.card = (a7P i * τ₀).support.card) :
+    (hc1 : (a7P j * τ₀).supportFinset.card = τ₀.supportFinset.card)
+    (hc2 : (a7P 1 * τ₀).supportFinset.card = (a7P i * τ₀).supportFinset.card) :
     ∃ g : G, g * x * g⁻¹ = z * x := by
   obtain ⟨p₁, hp₁P, hp₁i, hp₁p₁, hp₁z, hp₁1⟩ := A.exists_invol hi
   obtain ⟨s, hsP, hsj, hss, hsz, hs1⟩ := A.exists_invol hj

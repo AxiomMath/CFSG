@@ -6,6 +6,7 @@ public import CFSG.Quasithin.EmptyFaithful.S151S9TLat
 public import CFSG.Quasithin.EmptyFaithful.S151S9TCen
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatM24Base
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatM24Base
+import Certificates.Kernel.LocalQT.Base.C4075
 
 @[expose] public section
 
@@ -24,7 +25,7 @@ theorem m24_centre (hM24Lat : M24Lat) :
     have : (m24Ctx hM24Lat).k = 10 := rfl
     omega
   obtain ⟨z₀, hz2, hZ, hzT⟩ := centre_of_baseCertS (m24Ctx hM24Lat) hk m24a m24b m24Prog
-    m24_valid m24Qp 162 213 216 214 217 m24Enum.1 m24Enum.2.1 m24Enum.2.2 10 m24_cert' rfl
+    KD.LQT.C4075.v24 m24Qp 162 213 216 214 217 m24Enum.1 m24Enum.2.1 m24Enum.2.2 10 m24_cert' rfl
   refine ⟨z₀, hz2, hZ, ?_⟩
   rw [hzT, m24_ta, m24_tb]
   rfl

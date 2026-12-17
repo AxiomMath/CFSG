@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremC.LocalAQuotient
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -63,7 +64,7 @@ theorem quasiHullTwoPointOdd_of_pRank_le_two (hc : CoreConfig Y u z)
     intro t htN htcl
     obtain ⟨c, hcN, hc'⟩ := exists_conj_mem_of_card_le hRN hR2 hRmax
       (Subgroup.zpowers_le.mpr htN)
-      (isPGroup_zpowers_of_orderOf_eq_two (order_two_of_mem_pointClass hc.lever_order htcl))
+      (isPGroup_zpowers_of_two (order_two_of_mem_pointClass hc.lever_order htcl))
     have h1 := hclassR _ (hc' t (Subgroup.mem_zpowers t)) (conj_mem_involutionPointClass htcl c)
     refine ⟨c, hcN, ?_⟩
     rw [← h1, map_mul, map_mul, map_inv]
@@ -80,7 +81,7 @@ theorem quasiHullTwoPointOdd_of_pRank_le_two (hc : CoreConfig Y u z)
     obtain ⟨c, hcK, hc'⟩ := exists_conj_mem_of_card_le (le_inf hRN hRC) hR2
       (fun Q hQ hQ2 => hRmax Q (hQ.trans inf_le_left) hQ2)
       (Subgroup.zpowers_le.mpr (⟨htN, htC⟩ : t ∈ N ⊓ C))
-      (isPGroup_zpowers_of_orderOf_eq_two (order_two_of_mem_pointClass hc.lever_order htcl))
+      (isPGroup_zpowers_of_two (order_two_of_mem_pointClass hc.lever_order htcl))
     have h1 := hclassR _ (hc' t (Subgroup.mem_zpowers t)) (conj_mem_involutionPointClass htcl c)
     have hcz : π c * π z' = π z' * π c := (Subgroup.mem_centralizer_singleton_iff.mp hcK.2).eq
     calc π t = π c * π (c⁻¹ * t * c) * (π c)⁻¹ := by rw [map_mul, map_mul, map_inv]; group

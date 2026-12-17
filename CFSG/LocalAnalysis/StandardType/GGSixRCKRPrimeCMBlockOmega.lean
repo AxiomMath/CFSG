@@ -13,62 +13,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.StandardType
 open CFSG.Open (StatedLieTag StatedOmega)
 
 
-private lemma omegaBlockGroup_moved_eq_unitaryRCK {ι K : Type} [Fintype ι] [DecidableEq ι]
-    [Field K] [Fintype K] [CharP K 2] (Φ : QuadraticForm K (ι → K))
-    (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate) (h8 : 8 ≤ Fintype.card ι)
-    (b : GL ι K) (hb : b ∈ StatedOmega ⇑Φ) (hodd : Odd (orderOf b)) {ε : Matrix ι ι K}
-    (hε : IsPrimAdjIdemIn (RingHom.id K) (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ))
-      (Algebra.adjoin K (Units.val '' ({b} : Set (GL ι K)))) ε)
-    (heprim : IsPrimIdemIn (Algebra.adjoin K (Units.val '' ({b} : Set (GL ι K)))) ε)
-    (h1 : (b : Matrix ι ι K) * ε ≠ ε) :
-    ∃ (m Q : ℕ) (E : Type) (_ : Field E) (_ : Finite E) (_ : CharP E 2),
-      Nat.card E = Q ^ 2 ∧
-      Nonempty (↥(glBlockCentralizer (StatedOmega ⇑Φ).subtype {b} ε) ≃*
-        ↥(ClassicalBlocks.GUFull m Q E)) := by
-  obtain ⟨d, m, E, hEfield, hEfin, -, hEcard, -, -, ⟨iso⟩⟩ :=
-    ClassicalBlocks.blockGroup_iso_Omega_unitary Φ hΦ h8 b hb hodd hε heprim h1
-  exact
-    letI : Field E := hEfield
-    letI : Fintype E := hEfin
-    letI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    by
-      obtain ⟨f, -, hKcard⟩ := FiniteField.card K 2
-      have hEtwo : Fintype.card E = 2 ^ (2 * ((f : ℕ) * d)) := by
-        rw [hEcard, hKcard, ← pow_mul, ← pow_mul]
-        congr 1
-        ring
-      have hcharE : CharP E 2 := charP_of_card_eq_prime_pow (p := 2)
-        (f := 2 * ((f : ℕ) * d)) hEtwo
-      refine ⟨m, Fintype.card K ^ d, E, hEfield, Fintype.finite hEfin, hcharE, ?_, ⟨iso⟩⟩
-      rw [Nat.card_eq_fintype_card]
-      exact hEcard
-
-private lemma omegaBlockGroup_pair_eq_generalLinearRCK {ι K : Type} [Fintype ι] [DecidableEq ι]
-    [Field K] [Fintype K] [CharP K 2] (Φ : QuadraticForm K (ι → K))
-    (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate) (h8 : 8 ≤ Fintype.card ι)
-    (b : GL ι K) (hb : b ∈ StatedOmega ⇑Φ) (hodd : Odd (orderOf b)) {ε : Matrix ι ι K}
-    (hε : IsPrimAdjIdemIn (RingHom.id K) (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ))
-      (Algebra.adjoin K (Units.val '' ({b} : Set (GL ι K)))) ε)
-    {e e' : Matrix ι ι K}
-    (he : IsPrimIdemIn (Algebra.adjoin K (Units.val '' ({b} : Set (GL ι K)))) e)
-    (he' : IsPrimIdemIn (Algebra.adjoin K (Units.val '' ({b} : Set (GL ι K)))) e')
-    (hne : e ≠ e') (hεe : ε = e + e') :
-    ∃ (m : ℕ) (E : Type) (_ : Field E) (_ : Finite E) (_ : CharP E 2),
-      Nonempty (↥(glBlockCentralizer (StatedOmega ⇑Φ).subtype {b} ε) ≃* GL (Fin m) E) := by
-  obtain ⟨d, m, E, hEfield, hEfin, -, hEcard, -, -, ⟨iso⟩⟩ :=
-    ClassicalBlocks.blockGroup_iso_Omega_linear Φ hΦ h8 b hb hodd hε he he' hne hεe
-  exact
-    letI : Field E := hEfield
-    letI : Fintype E := hEfin
-    letI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    by
-      obtain ⟨f, -, hKcard⟩ := FiniteField.card K 2
-      have hEtwo : Fintype.card E = 2 ^ ((f : ℕ) * d) := by
-        rw [hEcard, hKcard, ← pow_mul]
-      have hcharE : CharP E 2 := charP_of_card_eq_prime_pow (p := 2)
-        (f := (f : ℕ) * d) hEtwo
-      exact ⟨m, E, hEfield, Fintype.finite hEfin, hcharE, ⟨iso⟩⟩
-
 private lemma omegaBlockModel_fixed {ι : Type} [Fintype ι] [DecidableEq ι] {f : ℕ}
     (hf : 1 ≤ f) (Φ : QuadraticForm (GaloisField 2 f) (ι → GaloisField 2 f))
     (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate) (h8 : 8 ≤ Fintype.card ι)
@@ -144,7 +88,7 @@ private lemma omegaBlockModel_moved {ι : Type} [Fintype ι] [DecidableEq ι] {f
     (∃ (m Q : ℕ) (E : Type) (_ : Field E) (_ : Finite E) (_ : CharP E 2), m ≤ 3 ∧
       Nat.card E = Q ^ 2 ∧ Nonempty (↥H ≃* ↥(ClassicalBlocks.GUFull m Q E)))
   have hCoC : CFSG.Open.IsComponentOf C ⊤ := hCo
-  rcases omegaBlockGroup_moved_eq_unitaryRCK Φ hΦ h8 b hb hodd hε heprim h1 with
+  rcases omegaBlockGroup_moved_eq_unitary Φ hΦ h8 b hb hodd hε heprim h1 with
     ⟨m, Q, E, hEfield, hEfin, hCh, hEcard, ⟨iso⟩⟩
   let : Field E := hEfield
   let : Finite E := hEfin
@@ -184,14 +128,14 @@ private lemma omegaBlockModel_pair {ι : Type} [Fintype ι] [DecidableEq ι] {f 
   change ∃ (t : StatedLieTag) (m g : ℕ) (κ : (ggU t m g).K →* ↥H),
     RCKClassicalTag t ∧ 1 ≤ g ∧ RCKModelConverse C t m g κ
   have hCoC : CFSG.Open.IsComponentOf C ⊤ := hCo
-  rcases omegaBlockGroup_pair_eq_generalLinearRCK Φ hΦ h8 b hb hodd hε he he' hne hεe with
+  rcases omegaBlockGroup_pair_eq_generalLinear Φ hΦ h8 b hb hodd hε he he' hne hεe with
     ⟨m, E, hEfield, hEfin, hCh, ⟨iso⟩⟩
   let : Field E := hEfield
   let : Finite E := hEfin
   let : CharP E 2 := hCh
   exact rckBlockModel_linearCase (m := m) (E := E) hCoC (Φ := iso)
 
-private lemma omegaBlockModel_of_isPrimAdjIdemIn {ι : Type} [Fintype ι] [DecidableEq ι] {f : ℕ}
+public lemma omegaBlockModel_of_isPrimAdjIdemIn {ι : Type} [Fintype ι] [DecidableEq ι] {f : ℕ}
     (hf : 1 ≤ f) (Φ : QuadraticForm (GaloisField 2 f) (ι → GaloisField 2 f))
     (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate) (h8 : 8 ≤ Fintype.card ι)
     {b : GL ι (GaloisField 2 f)} (hb : b ∈ StatedOmega ⇑Φ) (hodd : Odd (orderOf b))
@@ -219,8 +163,8 @@ private lemma omegaBlockModel_of_isPrimAdjIdemIn {ι : Type} [Fintype ι] [Decid
   have hCo : CFSG.Open.IsComponentOf C ⊤ := (CFSG.Assembly.isComponentOf_iff_open).1 hC
   let G : Matrix ι ι (GaloisField 2 f) :=
     LinearMap.toMatrix₂' (GaloisField 2 f) (QuadraticMap.polarBilin Φ)
-  have hG : IsUnit G.det := CFSG.StandardType.TableC.polarGram_isUnit_det Φ hΦ
-  have hGt : Matrix.transpose G = G := CFSG.StandardType.TableC.polarGram_transpose Φ
+  have hG : IsUnit G.det := polarGram_isUnit_det Φ hΦ
+  have hGt : Matrix.transpose G = G := nbrpom_polar_matrix_transpose_eq Φ
   have hS : ∀ s ∈ ({b} : Set (GL ι (GaloisField 2 f))),
       ∀ s' ∈ ({b} : Set (GL ι (GaloisField 2 f))), Commute s s' := by
     intro s hs s' hs'
@@ -234,8 +178,8 @@ private lemma omegaBlockModel_of_isPrimAdjIdemIn {ι : Type} [Fintype ι] [Decid
     subst hs
     have hg : ∀ v : ι → GaloisField 2 f,
         Φ (Matrix.mulVec (s : Matrix ι ι (GaloisField 2 f)) v) = Φ v :=
-      fun v => CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.isometry_of_mem_statedOmega
-        (f := ⇑Φ) hb v
+      fun v => LieType.Steinberg.preserves_of_mem_statedOmega
+        (Q₀ := ⇑Φ) hb v
     have h := CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.gram_invariant (Q := Φ) hg
     simpa [G, Matrix.map_id,
       CFSG.RankThree.GF2n.Smith81.Smith23E1.KFLin.polarGram_eq_toMatrix₂'] using h
@@ -255,30 +199,5 @@ private lemma omegaBlockModel_of_isPrimAdjIdemIn {ι : Type} [Fintype ι] [Decid
     · exact Or.inl (omegaBlockModel_fixed hf Φ hΦ h8 hb hodd hε hCo h1)
     · exact omegaBlockModel_moved Φ hΦ h8 hb hodd hε hCo heprim h1
   · exact Or.inl (omegaBlockModel_pair Φ hΦ h8 hb hodd hε hCo he he' hne' hεe)
-
-theorem rckBlockModel_Omega {ι : Type} [Fintype ι] [DecidableEq ι] {f : ℕ} (hf : 1 ≤ f)
-    (Φ : QuadraticForm (GaloisField 2 f) (ι → GaloisField 2 f))
-    (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate) (h8 : 8 ≤ Fintype.card ι)
-    {b : GL ι (GaloisField 2 f)} (hb : b ∈ StatedOmega ⇑Φ) (hodd : Odd (orderOf b))
-    {ε : Matrix ι ι (GaloisField 2 f)}
-    (hε : IsPrimAdjIdemIn (RingHom.id (GaloisField 2 f))
-      (LinearMap.toMatrix₂' (GaloisField 2 f) (QuadraticMap.polarBilin Φ))
-      (Algebra.adjoin (GaloisField 2 f)
-        (Units.val '' ({b} : Set (GL ι (GaloisField 2 f))))) ε)
-    {J' : Subgroup ↥(StatedOmega ⇑Φ)}
-    (hJ' : IsComponentOf J' ⁅glBlockCentralizer (StatedOmega ⇑Φ).subtype {b} ε,
-      glBlockCentralizer (StatedOmega ⇑Φ).subtype {b} ε⁆) :
-    (∃ (t : StatedLieTag) (m g : ℕ) (κ : (ggU t m g).K →*
-        ↥(glBlockCentralizer (StatedOmega ⇑Φ).subtype {b} ε)),
-      RCKClassicalTag t ∧ 1 ≤ g ∧
-        RCKModelConverse (J'.subgroupOf (glBlockCentralizer (StatedOmega ⇑Φ).subtype {b} ε))
-          t m g κ) ∨
-    (∃ (m Q : ℕ) (E : Type) (_ : Field E) (_ : Finite E) (_ : CharP E 2), m ≤ 3 ∧
-      Nat.card E = Q ^ 2 ∧
-      Nonempty (↥(glBlockCentralizer (StatedOmega ⇑Φ).subtype {b} ε) ≃*
-        ↥(ClassicalBlocks.GUFull m Q E))) := by
-  classical
-  have : Fintype (GaloisField 2 f) := Fintype.ofFinite _
-  exact omegaBlockModel_of_isPrimAdjIdemIn hf Φ hΦ h8 hb hodd hε hJ'
 
 end CFSG.StandardType.RCKRP

@@ -16,10 +16,6 @@ open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem le_pRank_of_elemAbelian_card {p : ℕ} [Fact p.Prime] {P E : Subgroup G} {k : ℕ}
-    (hEP : E ≤ P) (hE : IsElemAbelian p E) (hc : Nat.card E = p ^ k) :
-    k ≤ CFSG.Open.pRank p P := CFSG.SectionRank.le_pRank (Fact.out : p.Prime).one_lt hEP hE hc
-
 theorem add_le_pRank_of_commute {p : ℕ} [Fact p.Prime] {P E₁ E₂ : Subgroup G} {r s : ℕ}
     (h₁ : IsElemAbelian p E₁) (h₂ : IsElemAbelian p E₂) (hc₁ : Nat.card E₁ = p ^ r)
     (hc₂ : Nat.card E₂ = p ^ s) (hcomm : ∀ a ∈ E₁, ∀ b ∈ E₂, a * b = b * a)

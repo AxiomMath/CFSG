@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.U3S134Co
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -31,16 +34,6 @@ theorem c012_props : swap (0 : Fin 6) 1 * swap 1 2 ∈ alternatingGroup (Fin 6) 
     (swap (0 : Fin 6) 1 * swap 1 2) ^ 3 = 1 ∧ swap (0 : Fin 6) 1 * swap 1 2 ≠ 1 :=
   ⟨Perm.mem_alternatingGroup.2 (by decide), by decide, by decide⟩
 
-theorem da_props : (InD6 (swap (0 : Fin 6) 1 * swap 2 3) ∧
-      swap (0 : Fin 6) 1 * swap 2 3 ∈ alternatingGroup (Fin 6)) ∧
-    (InD6 (swap (0 : Fin 6) 2 * swap 1 3) ∧
-      swap (0 : Fin 6) 2 * swap 1 3 ∈ alternatingGroup (Fin 6)) ∧
-    (InD6 (swap (0 : Fin 6) 1 * swap 4 5) ∧
-      swap (0 : Fin 6) 1 * swap 4 5 ∈ alternatingGroup (Fin 6)) :=
-  ⟨⟨by decide, Perm.mem_alternatingGroup.2 (by decide)⟩,
-    ⟨by decide, Perm.mem_alternatingGroup.2 (by decide)⟩,
-    ⟨by decide, Perm.mem_alternatingGroup.2 (by decide)⟩⟩
-
 theorem exists_odd_part {N : Subgroup G} {X : Type*} [Group X] (ρ : ↥N →* X) (g : ↥N)
     (h3 : ρ g ^ 3 = 1) :
     ∃ y : ↥N, (∃ m : ℕ, Odd m ∧ (y : G) ^ m = 1) ∧ ρ y = ρ g ∧
@@ -56,7 +49,7 @@ theorem exists_odd_part {N : Subgroup G} {X : Type*} [Group X] (ρ : ↥N →* X
   · rw [map_pow]
     obtain ⟨k, hk⟩ : ∃ k, 4 ^ a = 3 * k + 1 := ⟨4 ^ a / 3, by
       have := Nat.div_add_mod (4 ^ a) 3
-      rw [U3.four_pow_mod_three] at this
+      rw [ggNbrLSideRSExc_four_pow_mod] at this
       omega⟩
     rw [hk, pow_succ, pow_mul, h3, one_pow, one_mul]
 
@@ -82,7 +75,7 @@ theorem exists_three_of_a5Frame {T K W : Subgroup G} (F : A5.Frame T K W) :
       rw [← F.equiv t ⟨w, hwW⟩]
       congr 1
       apply Subtype.ext
-      rw [A5.conjAct_val]
+      rw [M22F.conjAct_apply_m22f]
       have := mem_centralizer_iff.mp hwT (t : G) htT
       calc (t : G) * w * (t : G)⁻¹ = w * t * (t : G)⁻¹ := by rw [this]
         _ = w := by group
@@ -94,7 +87,7 @@ theorem exists_three_of_a5Frame {T K W : Subgroup G} (F : A5.Frame T K W) :
         exact A5Model.pact_W4 A5.c3p_four
     rw [← F.equiv y ⟨w, hwW⟩] at hy
     have h2 := congrArg Subtype.val (F.ψ.injective hy)
-    rw [A5.conjAct_val] at h2
+    rw [M22F.conjAct_apply_m22f] at h2
     calc (y : G) * w = (y : G) * w * (y : G)⁻¹ * y := by group
       _ = w * y := by rw [h2]
 
@@ -111,7 +104,7 @@ theorem exists_three_of_frame4 {T K W : Subgroup G} (F : Frame4 T K W) :
         act4f (F.ρ h) (F.ψ ⟨w, hwW⟩ : P6) := by
     intro h w hwW
     have e : (conjAct W h ⟨w, hwW⟩ : ↥W) = ⟨(h : G) * w * (h : G)⁻¹,
-        (mem_normalizer_iff.mp h.2 w).mp hwW⟩ := Subtype.ext (A5.conjAct_val W h ⟨w, hwW⟩)
+        (mem_normalizer_iff.mp h.2 w).mp hwW⟩ := Subtype.ext (M22F.conjAct_apply_m22f W h ⟨w, hwW⟩)
     rw [← e]
     have := congrArg Subtype.val (F.equiv h ⟨w, hwW⟩)
     rw [act4_coe] at this
@@ -147,7 +140,7 @@ theorem exists_three_of_frame4 {T K W : Subgroup G} (F : Frame4 T K W) :
       apply Subtype.ext
       show (t : G) * w * (t : G)⁻¹ = w
       rw [mem_centralizer_iff.mp hwT (t : G) htT, mul_inv_cancel_right]
-    obtain ⟨⟨h1D, h1A⟩, ⟨h2D, h2A⟩, ⟨h3D, h3A⟩⟩ := da_props
+    obtain ⟨⟨h1D, h1A⟩, ⟨h2D, h2A⟩, ⟨h3D, h3A⟩⟩ := CFSG.Quasithin.H13.A6.gens_DA
     have hcase := fixedW4_cases _ (F.ψ ⟨w, hwW⟩).2 (hfix _ h1D h1A) (hfix _ h2D h2A)
       (hfix _ h3D h3A)
     have hy : act4f (F.ρ y) (F.ψ ⟨w, hwW⟩ : P6) = F.ψ ⟨w, hwW⟩ := by
@@ -177,7 +170,7 @@ theorem exists_three_of_frame5 {T K W : Subgroup G} (F : Frame5 T K W) :
         G6.permAct 6 (F.ρ h) (F.ψ ⟨w, hwW⟩ : G6.PermMod 6) := by
     intro h w hwW
     have e : (conjAct W h ⟨w, hwW⟩ : ↥W) = ⟨(h : G) * w * (h : G)⁻¹,
-        (mem_normalizer_iff.mp h.2 w).mp hwW⟩ := Subtype.ext (A5.conjAct_val W h ⟨w, hwW⟩)
+        (mem_normalizer_iff.mp h.2 w).mp hwW⟩ := Subtype.ext (M22F.conjAct_apply_m22f W h ⟨w, hwW⟩)
     rw [← e]
     have := congrArg Subtype.val (F.equiv h ⟨w, hwW⟩)
     rw [G6.coreAct_coe] at this
@@ -212,7 +205,7 @@ theorem exists_three_of_frame5 {T K W : Subgroup G} (F : Frame5 T K W) :
       apply Subtype.ext
       show (t : G) * w * (t : G)⁻¹ = w
       rw [mem_centralizer_iff.mp hwT (t : G) htT, mul_inv_cancel_right]
-    obtain ⟨⟨h1D, h1A⟩, ⟨h2D, h2A⟩, ⟨h3D, h3A⟩⟩ := da_props
+    obtain ⟨⟨h1D, h1A⟩, ⟨h2D, h2A⟩, ⟨h3D, h3A⟩⟩ := CFSG.Quasithin.H13.A6.gens_DA
     have hy : G6.permAct 6 (F.ρ y) (F.ψ ⟨w, hwW⟩ : G6.PermMod 6) = F.ψ ⟨w, hwW⟩ := by
       rw [hρy]
       exact fix_c012_of_fixDA _ (hfix _ h1D h1A) (hfix _ h2D h2A) (hfix _ h3D h3A)
@@ -253,10 +246,10 @@ theorem card_cT_le_of_frame4 {T K W : Subgroup G} (F : Frame4 T K W) :
       from rfl, ← h1]
     congr 2
     apply Subtype.ext
-    rw [A5.conjAct_val]
+    rw [M22F.conjAct_apply_m22f]
     show (t : G) * x * (t : G)⁻¹ = x
     rw [mem_centralizer_iff.mp hxT (t : G) htT, mul_inv_cancel_right]
-  obtain ⟨⟨h1D, h1A⟩, ⟨h2D, h2A⟩, ⟨h3D, h3A⟩⟩ := da_props
+  obtain ⟨⟨h1D, h1A⟩, ⟨h2D, h2A⟩, ⟨h3D, h3A⟩⟩ := CFSG.Quasithin.H13.A6.gens_DA
   rcases fixedW4_cases _ (F.ψ ⟨x, hxW⟩).2 (hfix _ h1D h1A) (hfix _ h2D h2A) (hfix _ h3D h3A)
     with h | h <;> simp [h]
 
@@ -279,10 +272,10 @@ theorem card_cT_le_of_frame5 {T K W : Subgroup G} (F : Frame5 T K W) :
       rw [← h1]
       congr 2
       apply Subtype.ext
-      rw [A5.conjAct_val]
+      rw [M22F.conjAct_apply_m22f]
       show (t : G) * x * (t : G)⁻¹ = x
       rw [mem_centralizer_iff.mp hxT (t : G) htT, mul_inv_cancel_right]
-    obtain ⟨⟨h1D, h1A⟩, ⟨h2D, h2A⟩, ⟨h3D, h3A⟩⟩ := da_props
+    obtain ⟨⟨h1D, h1A⟩, ⟨h2D, h2A⟩, ⟨h3D, h3A⟩⟩ := CFSG.Quasithin.H13.A6.gens_DA
     rcases fixDA_cases _ (hfix _ h1D h1A) (hfix _ h2D h2A) (hfix _ h3D h3A)
       with h | h | h | h <;> simp [h]
   · exact (Finset.card_insert_le _ _).trans (Nat.succ_le_succ ((Finset.card_insert_le _ _).trans
@@ -333,7 +326,7 @@ theorem l32_coord_unique {T K W : Subgroup G} [IsMulCommutative ↥W]
   set P₀ := ((T ⊓ K).subgroupOf K).map φ with hP₀
   have hcard : Nat.card ↥(autOn K W) = 168 := by
     rw [← Nat.card_congr e.toEquiv]
-    exact HSType.card_SL_three_two
+    exact E9P2.FinL3.card_sl3
   have hidx : ¬ 2 ∣ P₀.index := fun h =>
     hsyl.2.2 (h.trans (Subgroup.index_map_dvd _ (A6.autOnHom_surjective hKW)))
   have h8 : 8 ∣ Nat.card ↥P₀ := by
@@ -347,7 +340,7 @@ theorem l32_coord_unique {T K W : Subgroup G} [IsMulCommutative ↥W]
       (a : MulAut ↥W) w = w := by
     rintro a ⟨k, hk, rfl⟩ w hw
     apply Subtype.ext
-    rw [A6.autOnHom_apply, A5.conjAct_val]
+    rw [A6.autOnHom_apply, M22F.conjAct_apply_m22f]
     have hkT : (k : G) ∈ T := (mem_inf.1 (mem_subgroupOf.1 hk)).1
     show (k : G) * w * (k : G)⁻¹ = w
     rw [mem_centralizer_iff.mp hw (k : G) hkT, mul_inv_cancel_right]
@@ -446,7 +439,7 @@ theorem exists_three_of_l32 {T K W : Subgroup G} [IsMulCommutative ↥W]
       rw [l3coord_rho]
       exact hgfix ⟨w, hwW⟩ hwT
     have h2 := congrArg Subtype.val h1
-    rw [A5.conjAct_val] at h2
+    rw [M22F.conjAct_apply_m22f] at h2
     calc (y : G) * w = (y : G) * w * (y : G)⁻¹ * y := by group
       _ = w * y := by rw [h2]
 

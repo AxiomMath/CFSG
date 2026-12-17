@@ -3,6 +3,10 @@ module
 public import CFSG.FeitThompson.Local.PrimeCentralizerTransitiveHyperplanes
 import CFSG.FeitThompson.Local.PrimeCentralizerAbelianCommutatorConjugates
 import CFSG.FeitThompson.Local.FreeActionKernelGrowthProperInvariant
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 namespace CFSG.FeitThompson
 
@@ -190,13 +194,6 @@ theorem inf_centralizer_le_of_relIndex_eq [Finite G] {V K L W : Subgroup G} (hq 
     exact sup_le hLS (Subgroup.zpowers_le.2 hxS)
   exact ⟨hvV, mem_centralizer_iff.2 fun k hk => mem_centralizer_singleton_iff.1 (hKS hk).2⟩
 
-theorem commutator_le_left_of_le_normalizer {K R : Subgroup G}
-    (hR : R ≤ normalizer (K : Set G)) : ⁅K, R⁆ ≤ K := by
-  rw [Subgroup.commutator_le]
-  intro k hk g hg
-  rw [commutatorElement_def, show k * g * k⁻¹ * g⁻¹ = k * (g * k⁻¹ * g⁻¹) from by group]
-  exact K.mul_mem hk ((Subgroup.mem_normalizer_iff.1 (hR hg) k⁻¹).1 (K.inv_mem hk))
-
 theorem conjAct_smul_ne_self_of_ncard_conjOrbit_ne_one [Finite G] {R W : Subgroup G} {c : G}
     (hcR : Subgroup.zpowers c = R) (hR : (Nat.card ↥R).Prime)
     (hn : (conjOrbit R W).ncard ≠ 1) {i : ℕ} (hi0 : i ≠ 0) (hir : i < Nat.card ↥R) :
@@ -239,7 +236,7 @@ theorem conjOrbit_subset {W : Subgroup G} (hW : W ∈ hyperplaneFixedSubgroups q
   exact hc.smul_mem_hyperplaneFixedSubgroups (Subgroup.mem_sup_right hg) hW
 
 theorem commutator_K_R_le : (⁅K, R⁆ : Subgroup G) ≤ K :=
-  commutator_le_left_of_le_normalizer hc.reduced.R_le_normalizer_K
+  comm_le_of_le_normalizer hc.reduced.R_le_normalizer_K
 
 theorem K_le_normalizer_of_mem {W : Subgroup G} (hW : W ∈ hyperplaneFixedSubgroups q V K) :
     K ≤ normalizer (W : Set G) := fun _k hk =>
@@ -425,8 +422,8 @@ theorem commutator_eq_of_mem_fixedHyperplaneFixedSubgroups {W L : Subgroup G}
     intro k hk g hg
     exact ⟨hc.commutator_K_R_le (Subgroup.commutator_mem_commutator hk hg),
       commutatorElement_mem_centralizer_of_isCyclic (hKW hk) (hRW hg)⟩
-  have h1 := natCard_mul_relIndex hLK
-  have h2 := natCard_mul_relIndex hc.commutator_K_R_le
+  have h1 := ComponentClassification.AutL2Facts.card_mul_relIndex hLK
+  have h2 := ComponentClassification.AutL2Facts.card_mul_relIndex hc.commutator_K_R_le
   rw [hidx] at h1
   rw [hc.relIndex_commutator] at h2
   exact (eq_of_le_of_natCard_eq hKRle

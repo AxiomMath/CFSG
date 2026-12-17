@@ -1,24 +1,13 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.ONanKS152J2Local
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
 namespace CFSG.RankThree.PartTwo.KFacts.KS152J2
 
 open Subgroup
-
-theorem factorization_two_604800 : (604800 : ℕ).factorization 2 = 7 := by
-  rw [show (604800 : ℕ) = 2 ^ 7 * 4725 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-  simp
-
-theorem factorization_three_604800 : (604800 : ℕ).factorization 3 = 3 := by
-  rw [show (604800 : ℕ) = 3 ^ 3 * 22400 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-  simp
 
 theorem core_of_perm {Gp : Type*} [Group Gp] [Finite Gp] {X : Subgroup Gp}
     (hX : Nat.card X = 604800) {Tp Wp Sp : Subgroup Gp} {z0 y0 : Gp} (hT : Tp ≤ X)
@@ -38,7 +27,7 @@ theorem core_of_perm {Gp : Type*} [Group Gp] [Finite Gp] {X : Subgroup Gp}
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have hTcard : Nat.card (Tp.subgroupOf X) = 2 ^ (Nat.card X).factorization 2 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hT).toEquiv, hTc, hX,
-      factorization_two_604800]
+      factorization_604800]
     norm_num
   have hScard : Nat.card (Sp.subgroupOf X) = 3 ^ (Nat.card X).factorization 3 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hS).toEquiv, hSc, hX,

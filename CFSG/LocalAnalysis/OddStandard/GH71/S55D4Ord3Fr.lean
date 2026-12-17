@@ -152,7 +152,7 @@ theorem diagramMap_conj_monomial_of_mem_range [IsAlgClosed L] (hf : 1 ≤ f)
       exact mapsRootLines_mul_canonicalRep hk' w'
     have h2 := ((mapsRootLines_trialityOpposition (K := L)).mul h1).mul
       (mapsRootLines_trialityOpposition (K := L)).inv
-    rwa [d4Minus_oppositionWeyl_comm, mul_inv_cancel_right] at h2
+    rwa [GH74.GLS.Stage2.Bender.Thm1.unz_oppositionWeyl_comm, mul_inv_cancel_right] at h2
 
 end Frame
 

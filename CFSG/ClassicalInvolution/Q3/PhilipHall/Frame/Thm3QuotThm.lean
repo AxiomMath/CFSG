@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Thm3QuotComp
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf49G3At
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf24Desc
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -60,7 +61,7 @@ theorem thm3R_lift_stab {Y : Type} [Group Y] [Finite Y] (hQ : Thm3RGroupQuotG Y)
   have hc1 := hcomm _ (map_mem_quotFamily hL) hLb _ hMb
   have hLN : L.map (QuotientGroup.mk' N) ≤ Subgroup.normalizer
       ((M.map (QuotientGroup.mk' N) : Subgroup (Y ⧸ N)) : Set (Y ⧸ N)) :=
-    le_normalizer_of_commutator_le (hc1.trans (inf_le_right.trans (oddCoreOf_le_self _)))
+    late_le_normalizer_of_comm_le (hc1.trans (inf_le_right.trans (oddCoreOf_le_self _)))
   have hNA : N ≤ conjStab (aStar Φ K) := Thm3Quot.le_conjStab_aStar_of_normal hΩ hN hK hA
   have hsyl : ∀ R : Subgroup Y, IsSylow2In R L →
       ∃ n ∈ N, R ≤ Subgroup.normalizer ((conjSub n M : Subgroup Y) : Set Y) ∧

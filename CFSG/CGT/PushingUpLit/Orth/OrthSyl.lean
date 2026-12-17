@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.Orth.OrthDef
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -10,31 +12,6 @@ namespace CFSG.CGT.PushingUpLit.Orth
 open Equiv
 
 variable {G : Type*} [Group G] {M Q : Subgroup G}
-
-theorem conj_inv_mem_of_conj_mem [Finite G] {H : Subgroup G} {n : G}
-    (h : ∀ x ∈ H, n * x * n⁻¹ ∈ H) {x : G} (hx : x ∈ H) : n⁻¹ * x * n ∈ H := by
-  let f : ↥H → ↥H := fun y => ⟨n * y * n⁻¹, h y y.2⟩
-  have hf : Function.Injective f := by
-    intro a b hab
-    have h1 : n * (a : G) * n⁻¹ = n * (b : G) * n⁻¹ := congrArg Subtype.val hab
-    apply Subtype.ext
-    calc (a : G) = n⁻¹ * (n * (a : G) * n⁻¹) * n := by group
-      _ = n⁻¹ * (n * (b : G) * n⁻¹) * n := by rw [h1]
-      _ = b := by group
-  obtain ⟨y, hy⟩ := Finite.injective_iff_surjective.1 hf ⟨x, hx⟩
-  have h1 : n * (y : G) * n⁻¹ = x := congrArg Subtype.val hy
-  have h2 : n⁻¹ * x * n = y := by
-    rw [← h1]; group
-  rw [h2]
-  exact y.2
-
-theorem mem_centralizer_of_conj_eq {x y : G} (h : x * y * x⁻¹ = y) :
-    x ∈ Subgroup.centralizer ({y} : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro t ht
-  rw [Set.mem_singleton_iff.1 ht]
-  calc y * x = (x * y * x⁻¹) * x := by rw [h]
-    _ = x * y := by group
 
 theorem card_centralizer_conj {y z : G} (g : G) (h : g * y * g⁻¹ = z) :
     Nat.card (Subgroup.centralizer ({y} : Set G)) =
@@ -210,7 +187,7 @@ theorem mem_of_mem_normalizer_S [Finite G] {n : G}
         calc n * r * n⁻¹ * (n * m * n⁻¹) = n * (r * m) * n⁻¹ := by group
           _ = n * (m * r) * n⁻¹ := by rw [h4]
           _ = n * m * n⁻¹ * (n * r * n⁻¹) := by group
-      have h3 : ∀ m ∈ M, n⁻¹ * m * n ∈ M := fun m hm => conj_inv_mem_of_conj_mem h2 hm
+      have h3 : ∀ m ∈ M, n⁻¹ * m * n ∈ M := fun m hm => inv_conj_mem_of_conj_mem h2 hm
       have h4 : ∀ m ∈ M, permAct (C.th m) (C.vec (n * r * n⁻¹)) = C.vec (n * r * n⁻¹) := by
         intro m hm
         have h5 := hrM (n⁻¹ * m * n) (h3 m hm)
@@ -285,17 +262,17 @@ theorem not_conj_ones [Finite G] {w : Vec5} (hw0 : w ≠ 0) (hw5 : wt w ≠ 5)
     rw [hr, C.conj_elt hm, permAct_ones]
   have h2 : ∀ m ∈ M, g * m * g⁻¹ ∈ M := fun m hm => by
     apply hcw
-    apply mem_centralizer_of_conj_eq
+    apply Monster.GMS.mem_centralizer_of_conj_eq
     have h3 := hrM m hm
     calc g * m * g⁻¹ * C.elt w * (g * m * g⁻¹)⁻¹
         = g * (m * r * m⁻¹) * g⁻¹ := by rw [← h]; group
       _ = C.elt w := by rw [h3, h]
-  have h3 : ∀ m ∈ M, g⁻¹ * m * g ∈ M := fun m hm => conj_inv_mem_of_conj_mem h2 hm
+  have h3 : ∀ m ∈ M, g⁻¹ * m * g ∈ M := fun m hm => inv_conj_mem_of_conj_mem h2 hm
   have h4 : ∀ σ : Perm (Fin 5), permAct σ w = w := by
     intro σ
     obtain ⟨m, hm, hmσ⟩ := C.th_surj σ
     rw [← hmσ, ← C.mem_centralizer_elt_iff hm]
-    apply mem_centralizer_of_conj_eq
+    apply Monster.GMS.mem_centralizer_of_conj_eq
     have h5 := hrM (g⁻¹ * m * g) (h3 m hm)
     calc m * C.elt w * m⁻¹ = g * ((g⁻¹ * m * g) * r * (g⁻¹ * m * g)⁻¹) * g⁻¹ := by
           rw [← h]; group
@@ -316,7 +293,7 @@ theorem fusion_ctrl [Finite G] {v w : Vec5}
   by_cases hwt : wt v = wt w
   · obtain ⟨m, hm, hmv⟩ := C.exists_conj_of_wt_eq hwt
     have h1 : m⁻¹ * g ∈ Subgroup.centralizer ({C.elt v} : Set G) := by
-      apply mem_centralizer_of_conj_eq
+      apply Monster.GMS.mem_centralizer_of_conj_eq
       calc m⁻¹ * g * C.elt v * (m⁻¹ * g)⁻¹ = m⁻¹ * (g * C.elt v * g⁻¹) * m := by group
         _ = C.elt v := by rw [h, ← hmv]; group
     have := M.mul_mem hm (hcv h1)

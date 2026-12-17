@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7N0
 import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
 import CFSG.ClassicalInvolution.AschTight.Sec7L714F
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -61,17 +62,6 @@ theorem conjSub_eq_self_of_comm {Q : Type} [Group Q] {A : Subgroup Q} {n : Q}
     rw [h2]
     exact hx
 
-theorem oddCoreOf_inf_le {C J : Subgroup Y} (hJC : J ≤ C) : oddCoreOf C ⊓ J ≤ oddCoreOf J := by
-  refine AscFusion.le_oddCoreOf_of_normal_odd_gen inf_le_right ?_
-    (Odd.of_dvd_nat (odd_natCard_oddCoreOf C) (Subgroup.card_dvd_of_le inf_le_left))
-  intro j hj
-  have hjO : j ∈ Subgroup.normalizer (oddCoreOf C : Set Y) := Sec7.le_normalizer_oddCoreOf C (hJC hj)
-  have hjJ : j ∈ Subgroup.normalizer (J : Set Y) := Subgroup.le_normalizer hj
-  rw [Subgroup.mem_normalizer_iff] at hjO hjJ ⊢
-  intro x
-  simp only [Subgroup.mem_inf]
-  exact and_congr (hjO x) (hjJ x)
-
 theorem centMod_of_comm_image {C J : Subgroup Y} (hJC : J ≤ C) {a : Y} (haC : a ∈ C)
     (hJ : conjSub a J = J)
     (hcomm : ∀ x ∈ (J.subgroupOf C).map (F7I.piC C), F7I.piC C ⟨a, haC⟩ * x = x * F7I.piC C ⟨a, haC⟩) :
@@ -90,7 +80,7 @@ theorem centMod_of_comm_image {C J : Subgroup Y} (hJC : J ≤ C) {a : Y} (haC : 
       rw [map_mul, map_mul, map_mul, map_inv, map_inv, hc]
       group
     exact (F7I.piC_eq_one_iff _).mp h3
-  exact oddCoreOf_inf_le hJC ⟨h2, h1⟩
+  exact T3CII.oddCoreOf_inf_le hJC ⟨h2, h1⟩
 
 end F7M
 
@@ -297,7 +287,7 @@ theorem p23E7N7_of_leaves (h714 : P23E7W714 n) (hcent : P23ECent n) : P23E7N7 n 
   have h2 : Nat.card N = (N : Set Y).ncard := Nat.card_coe_set_eq _
   have h3 := hZd.card_le_two_mul_normalizer hc
   rw [← hNdef] at h3
-  have h4 := relIndex_mul_card_of_le (aSub_le R Z e)
+  have h4 := relIndex_mul_card_of_le_sylowIndep (aSub_le R Z e)
   have h5 : 0 < Nat.card A := Nat.card_pos
   rw [← hAdef] at h4
   have h6 : A.relIndex Z * Nat.card A ≤ 4 * Nat.card A := by omega

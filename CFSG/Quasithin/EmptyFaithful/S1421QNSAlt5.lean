@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.A4Four
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -10,17 +11,11 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
 
 namespace S1421NS
 
-theorem hom_units_int_eq_one_of_isPerfect {K : Type*} [Group K] [Group.IsPerfect K]
-    (f : K →* ℤˣ) (k : K) : f k = 1 := by
-  have : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have : Subsingleton f.range := Group.IsPerfect.subsingleton_of_isMulCommutative
-  exact congrArg Subtype.val (Subsingleton.elim (⟨f k, k, rfl⟩ : f.range) 1)
-
 theorem range_le_alternatingGroup_of_isPerfect {K : Type*} [Group K] [Group.IsPerfect K]
     (φ : K →* Equiv.Perm (Fin 5)) : φ.range ≤ alternatingGroup (Fin 5) := by
   rintro _ ⟨k, rfl⟩
   rw [Equiv.Perm.mem_alternatingGroup]
-  exact hom_units_int_eq_one_of_isPerfect (Equiv.Perm.sign.comp φ) k
+  exact perfect_sign_eq_one (Equiv.Perm.sign.comp φ) k
 
 theorem eq_bot_or_eq_alternatingGroup_of_normal {P : Subgroup (Equiv.Perm (Fin 5))}
     (hPn : P.Normal) (hP : P ≤ alternatingGroup (Fin 5)) :
@@ -49,40 +44,6 @@ theorem isPGroup_two_of_pCore_eq_top {H : Type*} [Group H] [Finite H]
   rw [h] at hp
   exact hp.of_equiv Subgroup.topEquiv
 
-theorem val_mem_pCoreOf_two_iff_mem_pCore_two {G : Type*} [Group G] (K : Subgroup G) (k : ↥K) :
-    (k : G) ∈ pCoreOf 2 K ↔ k ∈ CFSG.Open.pCore 2 ↥K := by
-  unfold pCoreOf
-  exact Subgroup.mem_map_iff_mem K.subtype_injective
-
-theorem pCoreOf_two_eq_inf_of_le_normalizer {G : Type*} [Group G] [Finite G] {Y M : Subgroup G}
-    (hYM : Y ≤ M) (hn : M ≤ Subgroup.normalizer (Y : Set G)) :
-    pCoreOf 2 Y = Y ⊓ pCoreOf 2 M := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  apply le_antisymm
-  · refine le_inf (pCoreOf_le 2 Y) ?_
-    refine le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 Y).trans hYM) ?_ (pCoreOf_isPGroup 2 Y)
-    exact hn.trans (normalizer_le_normalizer_pCoreOf 2 Y)
-  · refine le_pCoreOf_of_le_normalizer 2 inf_le_left ?_
-      ((pCoreOf_isPGroup 2 M).to_le inf_le_right)
-    intro g hg
-    have hgM : g ∈ Subgroup.normalizer (pCoreOf 2 M : Set G) :=
-      le_normalizer_pCoreOf 2 M (hYM hg)
-    have hgM' : g⁻¹ ∈ Subgroup.normalizer (pCoreOf 2 M : Set G) :=
-      (Subgroup.normalizer (pCoreOf 2 M : Set G)).inv_mem hgM
-    rw [Subgroup.mem_normalizer_iff]
-    intro x
-    constructor
-    · rintro ⟨hxY, hxQ⟩
-      exact ⟨Y.mul_mem (Y.mul_mem hg hxY) (Y.inv_mem hg),
-        (Subgroup.mem_normalizer_iff.mp hgM x).mp hxQ⟩
-    · rintro ⟨h1, h2⟩
-      have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-      refine ⟨?_, ?_⟩
-      · have := Y.mul_mem (Y.mul_mem (Y.inv_mem hg) h1) hg
-        simpa [mul_assoc] using this
-      · have := (Subgroup.mem_normalizer_iff.mp hgM' (g * x * g⁻¹)).mp h2
-        rwa [e] at this
-
 variable {G : Type} [Group G] [Finite G]
 
 theorem oTwoQuot_equiv_alt5 {K1 S : Subgroup G} (hS : S ≤ Subgroup.normalizer (K1 : Set G))
@@ -104,7 +65,7 @@ theorem oTwoQuot_equiv_alt5 {K1 S : Subgroup G} (hS : S ≤ Subgroup.normalizer 
     exact (val_mem_pCoreOf_two_iff_mem_pCore_two X x).symm
   let φ : ↥K1 →* Equiv.Perm (Fin 5) := Ψ.comp (Subgroup.inclusion hK1X)
   have hpc : pCoreOf 2 K1 = K1 ⊓ pCoreOf 2 X :=
-    pCoreOf_two_eq_inf_of_le_normalizer hK1X hXN
+    S1567.pCoreOf_eq_inf_pCoreOf_of_normal hK1X hXN
   have hφker : ∀ k : ↥K1, φ k = 1 ↔ k ∈ CFSG.Open.pCore 2 ↥K1 := by
     intro k
     have h1 : φ k = 1 ↔ ((k : G) ∈ pCoreOf 2 X) := hΨker ⟨k, hK1X k.2⟩

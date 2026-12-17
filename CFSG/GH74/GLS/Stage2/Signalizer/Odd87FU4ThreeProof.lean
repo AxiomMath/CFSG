@@ -13,7 +13,7 @@ theorem sign_eq_neg_one_of_orderOf_eight {Ω : Type} [Fintype Ω] [DecidableEq �
   have hl : σ.cycleType.lcm = 8 := by rw [Perm.lcm_cycleType, hσ]
   have hs : σ.cycleType.sum ≤ 9 := by
     rw [Perm.sum_cycleType]
-    calc σ.support.card ≤ Fintype.card Ω := Finset.card_le_univ _
+    calc σ.supportFinset.card ≤ Fintype.card Ω := Finset.card_le_univ _
       _ = 9 := hΩ
   have h2 : ∀ n ∈ σ.cycleType, 2 ≤ n := fun n hn => Perm.two_le_of_mem_cycleType hn
   have h8 : 8 ∈ σ.cycleType := by

@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.ABGLocalTools.PStabilityDGroup
 public import CFSG.LargeExtraspecial.S3bTenB
 public import CFSG.LargeExtraspecial.S4SevenA
 public import CFSG.LargeExtraspecial.S4TwoB
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -55,7 +56,7 @@ theorem weaklyClosed_LM (C : Cons311 S g) (x : S.Mbar)
     rw [← e] at hy
     obtain ⟨y', hy', hyy⟩ := hy
     rw [← hyy]
-    refine mem_normalizer_of_conj_le fun l hl => ?_
+    refine mem_normalizer_of_forall fun l hl => ?_
     have hl' : (⟨l, S.Lbar_le_Mbar g hl⟩ : S.Mbar) ∈ LM S g := mem_subgroupOf.mpr hl
     have := (mem_normalizer_iff.mp (hx hy') _).mp hl'
     exact mem_subgroupOf.mp this
@@ -121,7 +122,7 @@ theorem isReducible_of_meet (H : Hyp4 S g) (C : Cons311 S g)
     rw [Lbar_mul S h, hh, ← map_conj_LM0 (S := S) (g := g) ⟨k, hk⟩]
     exact ⟨_, ⟨x, hxc, rfl⟩, rfl⟩
   have hxN : ((x : S.Mbar) : S.O) ∈ normalizer (S.Lbar g : Set S.O) := by
-    refine mem_normalizer_of_conj_le fun l hl => ?_
+    refine mem_normalizer_of_forall fun l hl => ?_
     have hl' : (⟨⟨l, S.Lbar_le_Mbar g hl⟩, LM_le_M0 (mem_subgroupOf.mpr hl)⟩ : M0 S g) ∈
         LM0 S g := mem_subgroupOf.mpr (mem_subgroupOf.mpr hl)
     have := (mem_normalizer_iff.mp hxn _).mp hl'
@@ -140,8 +141,8 @@ theorem isReducible_or_card_conj_le (H : Hyp4 S g) (C : Cons311 S g)
   have hβ : S.q.polarBilin.IsAlt := fun x => by
     rw [polarBilin_apply_apply]
     exact polar_self_eq_zero S.q x
-  have hiso : ∀ k, φ k ∈ LinearMap.BilinForm.isometryGroup S.q.polarBilin := fun k => by
-    rw [LinearMap.BilinForm.mem_isometryGroup_iff]
+  have hiso : ∀ k, φ k ∈ LinearMap.isometryGroup S.q.polarBilin := fun k => by
+    rw [LinearMap.mem_isometryGroup_iff]
     intro x y
     simp only [polarBilin_apply_apply]
     exact TauCeti.QuadraticMap.polar_apply_of_mem_orthogonalGroup ((k : S.Mbar) : S.O).2 x y

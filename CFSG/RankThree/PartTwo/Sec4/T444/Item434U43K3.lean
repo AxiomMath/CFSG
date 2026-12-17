@@ -5,7 +5,13 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434U43Pair
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434U43Out
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporGen
 import CFSG.RankThree.PartTwo.Sec5.Tools
-public import CFSG.Permutation.AlternatingAutomorphism
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -21,11 +27,6 @@ theorem NoSignalizer.mono {X : Type*} [Group X] {P' P : Subgroup X} (h : P' ≤ 
     (hP' : NoSignalizer P') : NoSignalizer P := fun Y hY hPY =>
   hP' Y hY ((Subgroup.map_mono h).trans hPY)
 
-theorem mul_conj_mul_inv_aut {X : Type*} [Group X] (α : MulAut X) (g : X) :
-    α * MulAut.conj g * α⁻¹ = MulAut.conj (α g) := by
-  ext u
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
 theorem noSignalizer_of_inner' {X : Type*} [Group X] [Finite X] (hZ : Subgroup.center X = ⊥)
     {B : Subgroup X}
     (hin : ∀ W : Subgroup X, ¬ 3 ∣ Nat.card W → B ≤ Subgroup.normalizer (W : Set X) → W = ⊥)
@@ -33,7 +34,7 @@ theorem noSignalizer_of_inner' {X : Type*} [Group X] [Finite X] (hZ : Subgroup.c
     NoSignalizer B := by
   intro Y hY3 hBY
   set ι := (MulAut.conj : X →* MulAut X) with hι
-  have hinj : Function.Injective ι := Item434Kit.conj_injective_of_center_eq_bot hZ
+  have hinj : Function.Injective ι := conj_injective_of_center_bot hZ
   set W := Y.comap ι with hW
   have hW3 : ¬ 3 ∣ Nat.card W := by
     intro h3
@@ -62,7 +63,7 @@ theorem noSignalizer_of_inner' {X : Type*} [Group X] [Finite X] (hZ : Subgroup.c
       Y.mul_mem ((Subgroup.mem_normalizer_iff.mp hfN α).mp hα) (Y.inv_mem hα)
     have heq : ι f * α * (ι f)⁻¹ * α⁻¹ = ι (f * (α f)⁻¹) := by
       have h1 : α * (ι f)⁻¹ * α⁻¹ = (ι (α f))⁻¹ := by
-        rw [← map_inv ι f, hι, mul_conj_mul_inv_aut, map_inv α, map_inv]
+        rw [← map_inv ι f, hι, Fischer.mul_conj_mul_inv, map_inv α, map_inv]
       calc ι f * α * (ι f)⁻¹ * α⁻¹ = ι f * (α * (ι f)⁻¹ * α⁻¹) := by group
         _ = ι (f * (α f)⁻¹) := by rw [h1, map_mul, map_inv]
     rw [heq] at hc

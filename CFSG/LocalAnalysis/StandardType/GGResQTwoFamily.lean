@@ -25,6 +25,7 @@ public import CFSG.LocalAnalysis.StandardType.GGResQTwoCellDataE6
 public import CFSG.LocalAnalysis.StandardType.GGResQTwoCellDataE7
 public import CFSG.LocalAnalysis.StandardType.GGResQTwoCellDataF4
 public import CFSG.LocalAnalysis.StandardType.GGForkCells
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -517,11 +518,11 @@ theorem ggResQTwoFinite_C7 {Λ : Type} [Fintype Λ] [DecidableEq Λ] {b : Λ}
 theorem ggResQTwoFinite_D4 {Λ : Type} [Fintype Λ] [DecidableEq Λ] {b : Λ}
     {ML : CoxeterMatrix Λ} {CL : Matrix Λ Λ ℤ}
     (hCL : GGIntCartan ML CL) (e : Fin 4 ≃ Λ)
-    (hCe : ∀ i j, CL (e i) (e j) = CartanMatrix.D 4 i j)
+    (hCe : ∀ i j, CL (e i) (e j) = (CartanMatrix.D 4).submatrix Fin.rev Fin.rev i j)
     (hdel : GGDeletedConnected ML b) : Nonempty (GGResQTwoFinite b CL) := by
   obtain ⟨k, hk⟩ : ∃ k, e k = b := ⟨e.symm b, e.apply_symm_apply b⟩
   fin_cases k
-  · exact ⟨⟨4, CartanMatrix.D 4, e, hCe, 0, hk, 1, by decide,
+  · exact ⟨⟨4, (CartanMatrix.D 4).submatrix Fin.rev Fin.rev, e, hCe, 0, hk, 1, by decide,
       GGResIDisp.D4.pt_D4_b0, GGResIDisp.D4.hcyc_D4_b0,
       GGResIDisp.D4.shapes_D4_b0, GGResIDisp.D4.vecs_D4_b0,
       GGResIDisp.D4.hcand_D4_b0,
@@ -531,13 +532,13 @@ theorem ggResQTwoFinite_D4 {Λ : Type} [Fintype Λ] [DecidableEq Λ] {b : Λ}
     exact ggResII_leaf_cut hCL hdel e hCe hk {0} 0 2
       (by decide) (by decide) (by decide) (by decide)
       (by intro a ha c hc hcb; fin_cases a <;> fin_cases c <;> simp_all <;> decide)
-  · exact ⟨⟨4, CartanMatrix.D 4, e, hCe, 2, hk, 0, by decide,
+  · exact ⟨⟨4, (CartanMatrix.D 4).submatrix Fin.rev Fin.rev, e, hCe, 2, hk, 0, by decide,
       GGResIDisp.D4.pt_D4_b2, GGResIDisp.D4.hcyc_D4_b2,
       GGResIDisp.D4.shapes_D4_b2, GGResIDisp.D4.vecs_D4_b2,
       GGResIDisp.D4.hcand_D4_b2,
       GGResQTwoCellDataD4.wits_D4_b2, GGResQTwoCellDataD4.cell_D4_b2,
       GGResQTwoCellDataD4.hsideOK_D4_b2, GGResQTwoCellDataD4.hshapeNZ_D4_b2⟩⟩
-  · exact ⟨⟨4, CartanMatrix.D 4, e, hCe, 3, hk, 0, by decide,
+  · exact ⟨⟨4, (CartanMatrix.D 4).submatrix Fin.rev Fin.rev, e, hCe, 3, hk, 0, by decide,
       GGResIDisp.D4.pt_D4_b3, GGResIDisp.D4.hcyc_D4_b3,
       GGResIDisp.D4.shapes_D4_b3, GGResIDisp.D4.vecs_D4_b3,
       GGResIDisp.D4.hcand_D4_b3,
@@ -547,11 +548,11 @@ theorem ggResQTwoFinite_D4 {Λ : Type} [Fintype Λ] [DecidableEq Λ] {b : Λ}
 theorem ggResQTwoFinite_D5 {Λ : Type} [Fintype Λ] [DecidableEq Λ] {b : Λ}
     {ML : CoxeterMatrix Λ} {CL : Matrix Λ Λ ℤ}
     (hCL : GGIntCartan ML CL) (e : Fin 5 ≃ Λ)
-    (hCe : ∀ i j, CL (e i) (e j) = CartanMatrix.D 5 i j)
+    (hCe : ∀ i j, CL (e i) (e j) = (CartanMatrix.D 5).submatrix Fin.rev Fin.rev i j)
     (hdel : GGDeletedConnected ML b) : Nonempty (GGResQTwoFinite b CL) := by
   obtain ⟨k, hk⟩ : ∃ k, e k = b := ⟨e.symm b, e.apply_symm_apply b⟩
   fin_cases k
-  · exact ⟨⟨5, CartanMatrix.D 5, e, hCe, 0, hk, 1, by decide,
+  · exact ⟨⟨5, (CartanMatrix.D 5).submatrix Fin.rev Fin.rev, e, hCe, 0, hk, 1, by decide,
       GGResIDisp.D5.pt_D5_b0, GGResIDisp.D5.hcyc_D5_b0,
       GGResIDisp.D5.shapes_D5_b0, GGResIDisp.D5.vecs_D5_b0,
       GGResIDisp.D5.hcand_D5_b0,
@@ -565,13 +566,13 @@ theorem ggResQTwoFinite_D5 {Λ : Type} [Fintype Λ] [DecidableEq Λ] {b : Λ}
     exact ggResII_leaf_cut hCL hdel e hCe hk {0, 1} 1 3
       (by decide) (by decide) (by decide) (by decide)
       (by intro a ha c hc hcb; fin_cases a <;> fin_cases c <;> simp_all <;> decide)
-  · exact ⟨⟨5, CartanMatrix.D 5, e, hCe, 3, hk, 0, by decide,
+  · exact ⟨⟨5, (CartanMatrix.D 5).submatrix Fin.rev Fin.rev, e, hCe, 3, hk, 0, by decide,
       GGResIDisp.D5.pt_D5_b3, GGResIDisp.D5.hcyc_D5_b3,
       GGResIDisp.D5.shapes_D5_b3, GGResIDisp.D5.vecs_D5_b3,
       GGResIDisp.D5.hcand_D5_b3,
       GGResQTwoCellDataD5.wits_D5_b3, GGResQTwoCellDataD5.cell_D5_b3,
       GGResQTwoCellDataD5.hsideOK_D5_b3, GGResQTwoCellDataD5.hshapeNZ_D5_b3⟩⟩
-  · exact ⟨⟨5, CartanMatrix.D 5, e, hCe, 4, hk, 0, by decide,
+  · exact ⟨⟨5, (CartanMatrix.D 5).submatrix Fin.rev Fin.rev, e, hCe, 4, hk, 0, by decide,
       GGResIDisp.D5.pt_D5_b4, GGResIDisp.D5.hcyc_D5_b4,
       GGResIDisp.D5.shapes_D5_b4, GGResIDisp.D5.vecs_D5_b4,
       GGResIDisp.D5.hcand_D5_b4,
@@ -581,11 +582,11 @@ theorem ggResQTwoFinite_D5 {Λ : Type} [Fintype Λ] [DecidableEq Λ] {b : Λ}
 theorem ggResQTwoFinite_D6 {Λ : Type} [Fintype Λ] [DecidableEq Λ] {b : Λ}
     {ML : CoxeterMatrix Λ} {CL : Matrix Λ Λ ℤ}
     (hCL : GGIntCartan ML CL) (e : Fin 6 ≃ Λ)
-    (hCe : ∀ i j, CL (e i) (e j) = CartanMatrix.D 6 i j)
+    (hCe : ∀ i j, CL (e i) (e j) = (CartanMatrix.D 6).submatrix Fin.rev Fin.rev i j)
     (hdel : GGDeletedConnected ML b) : Nonempty (GGResQTwoFinite b CL) := by
   obtain ⟨k, hk⟩ : ∃ k, e k = b := ⟨e.symm b, e.apply_symm_apply b⟩
   fin_cases k
-  · exact ⟨⟨6, CartanMatrix.D 6, e, hCe, 0, hk, 1, by decide,
+  · exact ⟨⟨6, (CartanMatrix.D 6).submatrix Fin.rev Fin.rev, e, hCe, 0, hk, 1, by decide,
       GGResIDisp.D6.pt_D6_b0, GGResIDisp.D6.hcyc_D6_b0,
       GGResIDisp.D6.shapes_D6_b0, GGResIDisp.D6.vecs_D6_b0,
       GGResIDisp.D6.hcand_D6_b0,
@@ -603,13 +604,13 @@ theorem ggResQTwoFinite_D6 {Λ : Type} [Fintype Λ] [DecidableEq Λ] {b : Λ}
     exact ggResII_leaf_cut hCL hdel e hCe hk {0, 1, 2} 2 4
       (by decide) (by decide) (by decide) (by decide)
       (by intro a ha c hc hcb; fin_cases a <;> fin_cases c <;> simp_all <;> decide)
-  · exact ⟨⟨6, CartanMatrix.D 6, e, hCe, 4, hk, 0, by decide,
+  · exact ⟨⟨6, (CartanMatrix.D 6).submatrix Fin.rev Fin.rev, e, hCe, 4, hk, 0, by decide,
       GGResIDisp.D6.pt_D6_b4, GGResIDisp.D6.hcyc_D6_b4,
       GGResIDisp.D6.shapes_D6_b4, GGResIDisp.D6.vecs_D6_b4,
       GGResIDisp.D6.hcand_D6_b4,
       GGResQTwoCellDataD6.wits_D6_b4, GGResQTwoCellDataD6.cell_D6_b4,
       GGResQTwoCellDataD6.hsideOK_D6_b4, GGResQTwoCellDataD6.hshapeNZ_D6_b4⟩⟩
-  · exact ⟨⟨6, CartanMatrix.D 6, e, hCe, 5, hk, 0, by decide,
+  · exact ⟨⟨6, (CartanMatrix.D 6).submatrix Fin.rev Fin.rev, e, hCe, 5, hk, 0, by decide,
       GGResIDisp.D6.pt_D6_b5, GGResIDisp.D6.hcyc_D6_b5,
       GGResIDisp.D6.shapes_D6_b5, GGResIDisp.D6.vecs_D6_b5,
       GGResIDisp.D6.hcand_D6_b5,
@@ -619,11 +620,11 @@ theorem ggResQTwoFinite_D6 {Λ : Type} [Fintype Λ] [DecidableEq Λ] {b : Λ}
 theorem ggResQTwoFinite_D7 {Λ : Type} [Fintype Λ] [DecidableEq Λ] {b : Λ}
     {ML : CoxeterMatrix Λ} {CL : Matrix Λ Λ ℤ}
     (hCL : GGIntCartan ML CL) (e : Fin 7 ≃ Λ)
-    (hCe : ∀ i j, CL (e i) (e j) = CartanMatrix.D 7 i j)
+    (hCe : ∀ i j, CL (e i) (e j) = (CartanMatrix.D 7).submatrix Fin.rev Fin.rev i j)
     (hdel : GGDeletedConnected ML b) : Nonempty (GGResQTwoFinite b CL) := by
   obtain ⟨k, hk⟩ : ∃ k, e k = b := ⟨e.symm b, e.apply_symm_apply b⟩
   fin_cases k
-  · exact ⟨⟨7, CartanMatrix.D 7, e, hCe, 0, hk, 1, by decide,
+  · exact ⟨⟨7, (CartanMatrix.D 7).submatrix Fin.rev Fin.rev, e, hCe, 0, hk, 1, by decide,
       GGResIDisp.D7.pt_D7_b0, GGResIDisp.D7.hcyc_D7_b0,
       GGResIDisp.D7.shapes_D7_b0, GGResIDisp.D7.vecs_D7_b0,
       GGResIDisp.D7.hcand_D7_b0,
@@ -645,13 +646,13 @@ theorem ggResQTwoFinite_D7 {Λ : Type} [Fintype Λ] [DecidableEq Λ] {b : Λ}
     exact ggResII_leaf_cut hCL hdel e hCe hk {0, 1, 2, 3} 3 5
       (by decide) (by decide) (by decide) (by decide)
       (by intro a ha c hc hcb; fin_cases a <;> fin_cases c <;> simp_all <;> decide)
-  · exact ⟨⟨7, CartanMatrix.D 7, e, hCe, 5, hk, 0, by decide,
+  · exact ⟨⟨7, (CartanMatrix.D 7).submatrix Fin.rev Fin.rev, e, hCe, 5, hk, 0, by decide,
       GGResIDisp.D7.pt_D7_b5, GGResIDisp.D7.hcyc_D7_b5,
       GGResIDisp.D7.shapes_D7_b5, GGResIDisp.D7.vecs_D7_b5,
       GGResIDisp.D7.hcand_D7_b5,
       GGResQTwoCellDataD7.wits_D7_b5, GGResQTwoCellDataD7.cell_D7_b5,
       GGResQTwoCellDataD7.hsideOK_D7_b5, GGResQTwoCellDataD7.hshapeNZ_D7_b5⟩⟩
-  · exact ⟨⟨7, CartanMatrix.D 7, e, hCe, 6, hk, 0, by decide,
+  · exact ⟨⟨7, (CartanMatrix.D 7).submatrix Fin.rev Fin.rev, e, hCe, 6, hk, 0, by decide,
       GGResIDisp.D7.pt_D7_b6, GGResIDisp.D7.hcyc_D7_b6,
       GGResIDisp.D7.shapes_D7_b6, GGResIDisp.D7.vecs_D7_b6,
       GGResIDisp.D7.hcand_D7_b6,

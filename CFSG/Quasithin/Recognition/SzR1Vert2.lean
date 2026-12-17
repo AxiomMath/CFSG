@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.SzR1Vert
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -146,23 +147,23 @@ theorem exists_T_u [Finite G] {P S Q W Z M : Subgroup G}
     Vert.not_mem_normalizer_of_not_mem hSP hS3 hSZN hZP hbP hbS
   have hTN := hyp.le_normalizer_T hgP hyg hyS
   have hTg : conjSub g (W ⊓ conjSub g M) = W ⊓ conjSub g M :=
-    Vert.conjSub_eq_of_mem_normalizer (hTN hgP)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hTN hgP)
   have hTb : conjSub b (W ⊓ conjSub g M) = W ⊓ conjSub g M :=
-    Vert.conjSub_eq_of_mem_normalizer (hTN hbP)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hTN hbP)
   have hTWl : W ⊓ conjSub g M ≤ conjSub g W := hyp.T_le_conjSub hgg hTg
   have hZZ : Z ⊓ conjSub g Z = ⊥ :=
-    Vert.inf_eq_bot_of_card_two hZ2 ((Vert.card_conjSub g Z).trans hZ2)
-      (fun h => hgZ (Vert.mem_normalizer_of_conjSub_eq h))
+    Vert.inf_eq_bot_of_card_two hZ2 ((Loc442Q.card_conjSub_eq g Z).trans hZ2)
+      (fun h => hgZ (SBc13.mem_normalizer_of_conjSub_eq_self h))
   have hTab := hyp.commutator_T_eq_bot hTWl hZZ
   have hD := hyp.not_commutator_le hgP hgg hTab
   have hD1 : ⁅W ⊓ Q, conjSub g W ⊓ Q⁆ ≠ ⊥ := fun h0 => hD (h0.le.trans bot_le)
-  have hDQ : ⁅W ⊓ Q, conjSub g W ⊓ Q⁆ ≤ Q := Vert.commutator_le_of_le inf_le_right inf_le_right
+  have hDQ : ⁅W ⊓ Q, conjSub g W ⊓ Q⁆ ≤ Q := commutator_le_of_le1424 inf_le_right inf_le_right
   have hQb : Q ≤ conjSub b S :=
-    calc Q = conjSub b Q := (Vert.conjSub_eq_of_mem_normalizer (hQN hbP)).symm
+    calc Q = conjSub b Q := (SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hQN hbP)).symm
       _ ≤ conjSub b S := conjSub_mono b hQS
   have hSbN : conjSub b S ≤
       Subgroup.normalizer ((⁅W ⊓ Q, conjSub g W ⊓ Q⁆ : Subgroup G) : Set G) :=
-    fun s hs => Vert.mem_normalizer_of_conjSub_eq
+    fun s hs => SBc13.mem_normalizer_of_conjSub_eq_self
       (hyp.conjSub_D (Vert.conjSub_le_of_mem hSP hbP hs) (hcase s hs))
   obtain ⟨u₁, hu₁D, hu₁1, hu₁sq, hu₁c⟩ :=
     Vert.exists_involution_central (F7.isPGroup_conjSub hS2) (hDQ.trans hQb) hD1 hSbN

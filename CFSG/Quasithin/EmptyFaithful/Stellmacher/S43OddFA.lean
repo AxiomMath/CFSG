@@ -70,15 +70,6 @@ theorem comm_mem_of_oTwoRes {X E : Subgroup G} {v : G}
     exact mem_fixer_iff.mpr ⟨hXE hlX, h l hlX m hm hlm⟩
   exact fun l hl => (mem_fixer_iff.mp (hle hl)).2
 
-theorem commutator_le_left_of_le_normalizer {V Q : Subgroup G}
-    (hQ : Q ≤ Subgroup.normalizer (V : Set G)) : ⁅V, Q⁆ ≤ V := by
-  rw [Subgroup.commutator_le]
-  intro v hv q hq
-  have h1 : q * v⁻¹ * q⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp (hQ hq) _).mp (V.inv_mem hv)
-  have e : ⁅v, q⁆ = v * (q * v⁻¹ * q⁻¹) := by rw [commutatorElement_def]; group
-  rw [e]
-  exact V.mul_mem hv h1
-
 end F
 
 end Odd

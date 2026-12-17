@@ -75,10 +75,6 @@ theorem matS_pow (μ : kˣ) (hμ : μ * μ ≠ 1) {p : ℕ} (hp : μ ^ p = 1) :
 end Matrix
 
 
-theorem not_isRoot_of_form' {γ : Fin (Tag.rank .E6) → ℤ} (h : MinData.toWeight γ ⬝ᵥ γ ≠ 2) :
-    ¬ IsRoot .E6 γ :=
-  fun hr => h (form_self_root posDef_cartan_E6 hr)
-
 section Elt
 
 variable {k : Type} [Field k]
@@ -89,12 +85,6 @@ variable {k : Type} [Field k]
 theorem sElt_mem_rankOne (i : Fin (Tag.rank .E6)) (c : k) :
     sElt i c ∈ rankOne k (Pi.single i 1) :=
   mul_mem (nm_mem_rankOne i) (xm_mem_rankOne _ c)
-
-theorem endo_pow (g : e6Data_valid.minGroup k) (m : ℕ) :
-    e6Data_valid.endo k (g ^ m) = e6Data_valid.endo k g ^ m := by
-  induction m with
-  | zero => rfl
-  | succ m ih => rw [pow_succ, e6Data_valid.endo_mul, ih, pow_succ]
 
 theorem endo_sElt (i : Fin (Tag.rank .E6)) (c : k) :
     e6Data_valid.endo k (sElt i c) = e6Data_valid.blockOp k i (matS c) := by
@@ -115,7 +105,7 @@ theorem sElt_pow (i : Fin (Tag.rank .E6)) (μ : kˣ) (hμ : μ * μ ≠ 1) {p : 
   have e : e6Data_valid.blockOp k i (matS ((μ : k) + ((μ⁻¹ : kˣ) : k))) ^ p =
       e6Data_valid.blockOp k i (matS ((μ : k) + ((μ⁻¹ : kˣ) : k)) ^ p) :=
     ((e6Data_valid.blockHom k i).map_pow _ p).symm
-  rw [endo_pow, endo_sElt, e6Data_valid.endo_one, e, matS_pow μ hμ hp, e6Data_valid.blockOp_one]
+  rw [SeitzReduction.E7Pilot.endo_pow_e6, endo_sElt, e6Data_valid.endo_one, e, matS_pow μ hμ hp, e6Data_valid.blockOp_one]
 
 theorem nm_inv_two (i : Fin (Tag.rank .E6)) :
     (e6Data_valid.nm k i)⁻¹ = e6Data_valid.nm k i :=

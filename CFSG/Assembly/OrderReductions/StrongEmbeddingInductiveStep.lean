@@ -53,7 +53,7 @@ theorem stronglyEmbedded_eq_componentStabilizer_of_double_transitive {group : Ty
     intro equal_top
     exact strong.1 (top_unique (equal_top ▸ contains))
   have : Nontrivial (Component group) := by
-    obtain ⟨acting, outside⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr point_proper)
+    obtain ⟨acting, outside⟩ := exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr point_proper)
     apply nontrivial_of_ne point (acting • point)
     intro equal
     exact outside.2 equal.symm

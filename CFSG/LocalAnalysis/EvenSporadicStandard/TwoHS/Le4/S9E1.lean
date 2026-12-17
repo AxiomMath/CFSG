@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S9Sigma
 public import Certificates.Certificate26751
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -55,8 +56,6 @@ theorem rep_kapL (c : List ℕ) : Rep 11200 (kapT c) (harRhoHom (kapL c)) := by
   exact Rep.compT (Rep.compT (Rep.compT (Rep.powT hn (rep_bet 0) _) (Rep.powT hn (rep_bet 1) _))
     (Rep.powT hn rep_tL _)) (Rep.powT hn (rep_bet 2) _)
 
-theorem e1OK_true : e1OK = true ∧ realOK = true := Certificates.certificate26751
-
 theorem e1_parts :
     (∀ j < 3, permOK 11200 (betaT j) = true ∧
       invOK 11200 (betaT j) (invT 11200 (betaT j)) = true) ∧
@@ -66,7 +65,7 @@ theorem e1_parts :
     (∀ j < 3, tblEq 11200 (powT 11200 4 (betaT j)) (idT 11200) = true) ∧
     (∀ a < 4, ∀ b < 4, ∀ c < 4, ∀ u < 2,
       (a = 0 ∧ b = 0 ∧ c = 0 ∧ u = 0) ∨ tblEq 11200 (e1T a b c u) (idT 11200) = false) := by
-  have h := e1OK_true.1
+  have h := Certificates.certificate26751.1
   simp only [e1OK, Bool.and_eq_true, List.all_eq_true, List.mem_range, Bool.or_eq_true,
     Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
@@ -78,8 +77,6 @@ theorem e1_parts :
     simp only [beq_iff_eq] at h
     exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
   · exact Or.inr h
-
-theorem s9E1_card_lt : (11200 : ℕ) < 2 ^ 32 := by norm_num
 
 theorem HSCtx.tL_comm_gen (hΛ : HSCtx) (i : Fin 6) :
     tL * PresentedGroup.of i = PresentedGroup.of i * tL := by
@@ -104,7 +101,7 @@ theorem HSCtx.tL_central (hΛ : HSCtx) (x : HSCover) : tL * x = x * tL := by
       _ = y⁻¹ * tL := by group
 
 theorem tL_involution (hΛ : HSCtx) : tL * tL = 1 ∧ tL ≠ 1 := by
-  have hord := orderOf_eq_two_of_involOK s9E1_card_lt rep_tL e1_parts.2.1.2.2
+  have hord := orderOf_eq_two_of_involOK sy_hn rep_tL e1_parts.2.1.2.2
   have h2 : harRhoHom tL ^ 2 = 1 := by
     rw [← hord]
     exact pow_orderOf_eq_one _
@@ -139,7 +136,7 @@ theorem HSCtx.bet_comm (hΛ : HSCtx) {i j : ℕ} (hi : i < 3) (hj : j < 3) :
 theorem HSCtx.bet_pow_four (hΛ : HSCtx) {j : ℕ} (hj : j < 3) : bet j ^ 4 = 1 := by
   apply hΛ.rho_injective
   rw [map_pow, map_one]
-  exact (tblEq_idT_iff s9E1_card_lt (Rep.powT s9E1_card_lt (rep_bet j) 4)).1
+  exact (tblEq_idT_iff sy_hn (Rep.powT sy_hn (rep_bet j) 4)).1
     (e1_parts.2.2.2.2.1 j hj)
 
 theorem bet_indep {a b c u : ℕ} (ha : a < 4) (hb : b < 4) (hc : c < 4)
@@ -151,11 +148,11 @@ theorem bet_indep {a b c u : ℕ} (ha : a < 4) (hb : b < 4) (hc : c < 4)
     have hrep : Rep 11200 (e1T a b c u)
         (harRhoHom (bet 0 ^ a * bet 1 ^ b * bet 2 ^ c * tL ^ u)) := by
       rw [map_mul, map_mul, map_mul, map_pow, map_pow, map_pow, map_pow]
-      exact Rep.compT (Rep.compT (Rep.compT (Rep.powT s9E1_card_lt (rep_bet 0) _)
-        (Rep.powT s9E1_card_lt (rep_bet 1) _)) (Rep.powT s9E1_card_lt (rep_bet 2) _))
-        (Rep.powT s9E1_card_lt rep_tL _)
+      exact Rep.compT (Rep.compT (Rep.compT (Rep.powT sy_hn (rep_bet 0) _)
+        (Rep.powT sy_hn (rep_bet 1) _)) (Rep.powT sy_hn (rep_bet 2) _))
+        (Rep.powT sy_hn rep_tL _)
     have : tblEq 11200 (e1T a b c u) (idT 11200) = true :=
-      (tblEq_idT_iff s9E1_card_lt hrep).2 (by rw [h, map_one])
+      (tblEq_idT_iff sy_hn hrep).2 (by rw [h, map_one])
     rw [this] at h1
     exact Bool.noConfusion h1
 
@@ -188,7 +185,7 @@ theorem HSCtx.real_of_realEq (hΛ : HSCtx) {lw : List ℕ} (hlw : ∀ l ∈ lw, 
   have hLi := Rep.inv_of_invOK hL hinv
   have hc := Rep.compT (Rep.compT hL (hΛ.rep_sigBetaT b j)) hLi
   have hk := rep_kapL (colOf d ([0, 1, 3].getD j 0))
-  have := (tblEq_iff_eq hc hk).1 heq
+  have := (KS.Tbl.tblEq_iff_eq hc hk).1 heq
   apply hΛ.rho_injective
   rw [map_mul, map_mul, map_inv]
   exact this
@@ -196,7 +193,7 @@ theorem HSCtx.real_of_realEq (hΛ : HSCtx) {lw : List ℕ} (hlw : ∀ l ∈ lw, 
 theorem realOK_parts : (∀ j < 3, realEq gamma1Word 0 gamma1Data j = true ∧
       realEq gamma2Word 1 gamma2Data j = true) ∧
     realShapeOK 0 gamma1Data = true ∧ realShapeOK 1 gamma2Data = true := by
-  have h := e1OK_true.2
+  have h := Certificates.certificate26751.2
   simp only [realOK, Bool.and_eq_true, List.all_eq_true, List.mem_range] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   exact ⟨h1, h2, h3⟩

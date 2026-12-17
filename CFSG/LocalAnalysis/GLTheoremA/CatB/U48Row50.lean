@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.U48Syl
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.U48LayerY
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS09U48
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Transport
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -47,7 +48,7 @@ theorem sylow_image (hPL : P ≤ L) (hP : IsPGroup 3 P)
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker,
       Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective φ hφ).toEquiv]
   have hfact : (Nat.card ↥L).factorization 3 = (Nat.card M).factorization 3 := by
-    rw [hcardL, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+    rw [hcardL, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
       Nat.factorization_eq_zero_of_not_dvd hker, add_zero]
   have hinj : Function.Injective (φ.domRestrict PL) := by
     rw [injective_iff_map_eq_one]
@@ -79,9 +80,9 @@ theorem center_pquot_eq_bot_of_u48 (hL : GLAPComponent 3 X L)
   have hQ : CFSG.Open.IsQuasisimple (PQuot 3 L) :=
     isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hL
   obtain ⟨q, hv, hq8, ⟨e⟩⟩ := lieIndex_isU4eight hcat
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 3) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 3) (by norm_num)
     (hq8.trans (by norm_num))
-  have hm := lieModel_twistedA' 3 q hv e
+  have hm := lieModel_twistedA_pp 3 q hv e
   rw [h1, h2] at hm
   have hdvd := card_center_dvd_of_table
     CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement hQ hm

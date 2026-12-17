@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.G64NatSec
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -9,15 +10,6 @@ namespace CFSG.Quasithin.G64
 open CFSG.Quasithin CFSG.Assembly.LowTwoRank Matrix
 
 variable {V : Type*} [CommGroup V]
-
-theorem card_sup_mul_card_inf {M : Type*} [CommGroup M] (A B : Subgroup M) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B := by
-  have h1 := Subgroup.relIndex_mul_card B (A ⊔ B)
-  rw [inf_of_le_left le_sup_right, Subgroup.relIndex_sup_right] at h1
-  have h2 := Subgroup.relIndex_mul_card B A
-  rw [inf_comm] at h2
-  rw [← h1, ← h2]
-  ring
 
 theorem RealizesVia.eq_one_of_trivial {D : FFModel} (hD : D.Faithful) {H : Subgroup (MulAut V)}
     {U Z : Subgroup V} {π : D.Gam →* ↥H} (h : D.RealizesVia H U Z π) {x : MulAut V} (hx : x ∈ H)
@@ -44,7 +36,7 @@ variable {n : ℕ}
   map_mul' x y := by simp
 
 theorem natAut_apply (γ : GL (Fin n) (ZMod 2)) (x : Multiplicative (Fin n → ZMod 2)) :
-    natAut γ x = natAct (StatedSL n (ZMod 2)) ⟨γ, mem_statedSL_zmod γ⟩ x :=
+    natAut γ x = natAct (StatedSL n (ZMod 2)) ⟨γ, Open.StatedAPI.mem_statedSL_zmod_two γ⟩ x :=
   rfl
 
 theorem exists_mulEquiv_vec [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) (hcard : Nat.card V = 2 ^ n) :
@@ -76,7 +68,7 @@ theorem exists_gl_of_mulAut (A : MulAut (Multiplicative (Fin n → ZMod 2))) :
   let A' : (Fin n → ZMod 2) ≃+ (Fin n → ZMod 2) := MulEquiv.toAdditive A
   have hA : ∀ (c : ZMod 2) (x : Fin n → ZMod 2), A' (c • x) = c • A' x := by
     intro c x
-    rcases CFSG.GroupTheory.GLnTwoSplitting.zmod_two_eq_zero_or_one c with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · simp
     · simp
   refine ⟨(glLin n).symm (A'.toLinearEquiv hA), MulEquiv.ext fun x => ?_⟩
@@ -96,7 +88,7 @@ theorem realizesVia_top_of_card [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1)
         ext v
         show E.symm (natAut 1 (E v)) = v
         rw [natAut_apply]
-        rw [show (⟨1, mem_statedSL_zmod 1⟩ : ↥(StatedSL n (ZMod 2))) = 1 from rfl, natAct_one,
+        rw [show (⟨1, Open.StatedAPI.mem_statedSL_zmod_two 1⟩ : ↥(StatedSL n (ZMod 2))) = 1 from rfl, natAct_one,
           MulEquiv.symm_apply_apply]
       map_mul' := fun γ δ => by
         ext v
@@ -104,7 +96,7 @@ theorem realizesVia_top_of_card [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1)
           E.symm (natAut (γ : GL (Fin n) (ZMod 2)) (E (E.symm (natAut
             (δ : GL (Fin n) (ZMod 2)) (E v)))))
         rw [MulEquiv.apply_symm_apply, natAut_apply, natAut_apply, natAut_apply]
-        rw [show (⟨(γ : GL (Fin n) (ZMod 2)) * (δ : GL (Fin n) (ZMod 2)), mem_statedSL_zmod _⟩ :
+        rw [show (⟨(γ : GL (Fin n) (ZMod 2)) * (δ : GL (Fin n) (ZMod 2)), Open.StatedAPI.mem_statedSL_zmod_two _⟩ :
           ↥(StatedSL n (ZMod 2))) = γ * δ from rfl, natAct_mul_act] }
   let π : ↥(StatedSL n (ZMod 2)) →* ↥(⊤ : Subgroup (MulAut V)) :=
     ρ.codRestrict ⊤ fun _ => trivial
@@ -112,7 +104,7 @@ theorem realizesVia_top_of_card [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1)
     (E.toMonoidHom.comp (⊤ : Subgroup V).subtype) ?_ ?_ ?_⟩
   · rintro ⟨ψ, -⟩
     obtain ⟨γ, hγ⟩ := exists_gl_of_mulAut ((E.symm.trans ψ).trans E)
-    refine ⟨⟨γ, mem_statedSL_zmod γ⟩, Subtype.ext ?_⟩
+    refine ⟨⟨γ, Open.StatedAPI.mem_statedSL_zmod_two γ⟩, Subtype.ext ?_⟩
     ext v
     show E.symm (natAut γ (E v)) = ψ v
     rw [hγ]
@@ -148,11 +140,11 @@ theorem exists_eq_on_of_natSL [Finite V] {H : Subgroup (MulAut V)} {W : Subgroup
   have hψWs : Function.Surjective ψW := Finite.injective_iff_surjective.1 hψWi
   let ψE : ↥W ≃* ↥W := MulEquiv.ofBijective ψW ⟨hψWi, hψWs⟩
   obtain ⟨γ, hγ⟩ := exists_gl_of_mulAut ((F.symm.trans ψE).trans F)
-  refine ⟨((π ⟨γ, mem_statedSL_zmod γ⟩ : ↥H) : MulAut V), (π _).2, fun w hw => ?_⟩
-  have hu : ((π ⟨γ, mem_statedSL_zmod γ⟩ : ↥H) : MulAut V) w ∈ W := h.2.2.2.1 _ w hw
-  have h1 := hfe ⟨γ, mem_statedSL_zmod γ⟩ ⟨w, hw⟩ hu
+  refine ⟨((π ⟨γ, Open.StatedAPI.mem_statedSL_zmod_two γ⟩ : ↥H) : MulAut V), (π _).2, fun w hw => ?_⟩
+  have hu : ((π ⟨γ, Open.StatedAPI.mem_statedSL_zmod_two γ⟩ : ↥H) : MulAut V) w ∈ W := h.2.2.2.1 _ w hw
+  have h1 := hfe ⟨γ, Open.StatedAPI.mem_statedSL_zmod_two γ⟩ ⟨w, hw⟩ hu
   have h2 : f ⟨ψ w, hψ w hw⟩ =
-      natAct (StatedSL n (ZMod 2)) ⟨γ, mem_statedSL_zmod γ⟩ (f ⟨w, hw⟩) := by
+      natAct (StatedSL n (ZMod 2)) ⟨γ, Open.StatedAPI.mem_statedSL_zmod_two γ⟩ (f ⟨w, hw⟩) := by
     rw [← natAut_apply, hγ]
     show f ⟨ψ w, hψ w hw⟩ = F (ψE (F.symm (F ⟨w, hw⟩)))
     rw [MulEquiv.symm_apply_apply]

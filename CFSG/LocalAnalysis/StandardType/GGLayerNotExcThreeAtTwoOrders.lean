@@ -36,6 +36,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2RowUnitaryCover
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotInvolutionTwoPartEvenInner
 public import CFSG.RankThree.PartOne.KEXC.Basic
 public import CFSG.RankThree.PartOne.TCX.Ree.Perm
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Open.Defs_3
 
 public section
 
@@ -54,11 +56,6 @@ theorem notExcThree_of_two_pow_dvd {n k : ℕ} (hk : 13 ≤ k) (h : 2 ^ k ∣ n)
     GGNotExcThreeOrder n := by
   have h13 : 2 ^ 13 ∣ n := (pow_dvd_pow 2 hk).trans h
   refine ⟨fun hn => ?_, fun hn => ?_, fun hn => ?_⟩ <;> subst hn <;> revert h13 <;> decide
-
-private theorem fifteen_le_choose_two {d : ℕ} (hd : 6 ≤ d) : 15 ≤ d * (d - 1) / 2 :=
-  (Nat.le_div_iff_mul_le (by norm_num)).2 (by
-    have h := Nat.mul_le_mul hd (show 5 ≤ d - 1 by omega)
-    omega)
 
 theorem ordSU_ne_excThree {a d N₀ z : ℕ} (ha : 1 ≤ a) (hd : 3 ≤ d) (hne : ¬ (d = 4 ∧ a = 1))
     (hN₀ : N₀ = 174182400 ∨ N₀ = 25920 ∨ N₀ = 360) (hz : Odd z) :
@@ -79,7 +76,7 @@ theorem ordSU_ne_excThree {a d N₀ z : ℕ} (ha : 1 ≤ a) (hd : 3 ≤ d) (hne 
   obtain ⟨hb1, hb2, hb3⟩ := ggAKFG_le_of_dvd hz h2
   have hd5 : d ≤ 5 := by
     by_contra h5'
-    have h15 := fifteen_le_choose_two (by omega : 6 ≤ d)
+    have h15 := uni_choose_two_ge (by omega : 6 ≤ d)
     have := Nat.mul_le_mul ha h15
     rcases hN₀ with rfl | rfl | rfl
     · have := hb1 rfl; omega
@@ -197,8 +194,8 @@ theorem rationalComponent_typeA_model_dim {τ : Tag} {L : Type} [Field L] [IsAlg
       rationalComponent_rankOne_model S hT i hr1 (by rw [hA.2, hr1]) hQS
     exact ⟨f, hf1, Or.inl (by rw [hr1]; exact hmodel)⟩
   · have h2 : 2 ≤ compRank (componentRoots (rootCharHom a) i) := by omega
-    have hTp := rootDiagUnit_pow_eq_one_of_forall hap
-    have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
+    have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
+    have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
     obtain ⟨ν, ψ, σ, κ, hν, hψ, hκ, hnorm, hΨ⟩ := exists_frame_of_typeA_tag_T_of_prime
       g2LongA2Frame_proved S hp hpL hTp i h2 hA.2
     have hcard : (frameRoots σ).ncard = ν * (ν - 1) := by
@@ -323,7 +320,7 @@ theorem card_centerQuotient_notExcThree_of_uniEmbed (hU : UniEmbed) {τ : Tag} {
     (hbig : 4096 < Nat.card K ^ (posRoots (componentRoots χ i)).ncard) :
     GGNotExcThreeOrder (Nat.card (R ⧸ Subgroup.center R)) := by
   have hdvd := pow_card_dvd_centerQuotient_of_uniEmbed hU χ i K f hf hker hperf
-  obtain ⟨k, -, hk⟩ := LayerExcThree.exists_card_eq_two_pow K
+  obtain ⟨k, -, hk⟩ := spHomTriv_card K
   rw [hk, ← pow_mul] at hdvd hbig
   refine notExcThree_of_two_pow_dvd ?_ hdvd
   by_contra hlt
@@ -351,7 +348,7 @@ theorem inner_big_ggCQ_ne_of_data {τ : Tag} {L : Type} [Field L] [IsAlgClosed L
   have hΨ := isRootComponent_componentRoots (χ := rootCharHom a) i
   have hfin : (componentRoots (rootCharHom a) i).Finite :=
     (finite_setOf_isRoot τ).subset fun γ hγ => hΨ.isRoot γ hγ
-  have h2N := ncard_eq_two_mul_ncard_posRoots hΨ hfin
+  have h2N := LangRat.ncard_eq_two_mul_posRoots hΨ hfin
   have hN : 13 ≤ (posRoots (componentRoots (rootCharHom a) i)).ncard := by omega
   have hK2 : 2 ≤ Nat.card (fixSubfield D.σ) := Finite.one_lt_card
   calc 4096 < 2 ^ 13 := by norm_num
@@ -398,7 +395,7 @@ theorem notExcThree_of_lieModel_pOmegaMinus {G : Type} [Group G] {n e : ℕ}
       · have h20 : 5 * 4 ≤ n * (n - 1) := Nat.mul_le_mul hn5 (by omega)
         nlinarith
     · rw [pow_mul]
-      exact CFSG.EvenSmallLie.CatalogOrders.pow_dvd_ordTwistedD n (2 ^ e)
+      exact AGLEmbedding.pow_dvd_ordTwistedD n (2 ^ e)
 
 section TwistedE6
 
@@ -411,7 +408,7 @@ theorem notExcThree_of_lieModel_twistedE6 {G : Type} [Group G] {f : ℕ}
   show GGNotExcThreeOrder (ordTwistedE6 (2 ^ f))
   refine notExcThree_of_two_pow_dvd (k := 36 * f) (by omega) ?_
   rw [mul_comm, pow_mul]
-  exact CFSG.EvenSmallLie.CatalogOrders.pow_dvd_ordTwistedE6 (2 ^ f)
+  exact ggoPowDvdOrdTwistedE6 (2 ^ f)
 
 end TwistedE6
 
@@ -457,9 +454,9 @@ theorem outerE_ggCQ_ne {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : �
     GGNotExcThreeOrder (ggCQ (rationalComponent S.ρ S.Γ (rootCharHom a) i)) := by
   have : CharP L 2 := charP_two_of_langSetup_q_eq_two S hq2
   have h3L : ((3 : ℕ) : L) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne Nat.prime_three
+    famComp_natCast_ne_zero_of_ringChar_ne Nat.prime_three
       (ringChar_ne_of_pow_eq_one Nat.prime_three hap h1)
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   rcases hτ with rfl | rfl | rfl
   · exact (false_of_e6Class_E S Nat.prime_three h3L hTp h1 i h6 hn).elim
   · obtain ⟨f, -, -, hlie⟩ :=

@@ -5,6 +5,8 @@ public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.GroupTheory.DedekindNormalizer
 public import CFSG.GroupTheory.Commutator.JoinNormalizer
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -50,7 +52,7 @@ private theorem u4qBase_data {s r d : ℕ} {X : Setup Γ G}
     have h := X.Z_add (1 : ℤ) 0
     simpa using h
   have hcardZ2 : Nat.card (X.Z 2) = 2 ^ X.n 0 := by
-    rw [hZ2conj, card_conjSub, hcardZ0]
+    rw [hZ2conj, Loc442Q.card_conjSub_eq, hcardZ0]
   have helemZ2 : IsElemAbelian 2 (X.Z 2) := by
     rw [hZ2conj]
     exact helemZ0.map (MulAut.conj (X.τ ^ (1 : ℤ))).toMonoidHom
@@ -75,7 +77,7 @@ private theorem u4qBase_cardS {s r d : ℕ} {X : Setup Γ G}
   have hpGT : pCoreOf 2 X.GT = ⊥ := by
     have hsub : pCoreOf 2 X.GT ≤ X.GT := CFSG.LieType.BorelTits.pCoreOf_le 2 X.GT
     have h := inf_eq_bot_of_odd_of_isPGroup (A := X.GT) (B := pCoreOf 2 X.GT)
-      C.hyp.odd_GT (pCoreOf_isPGroup' X.GT)
+      C.hyp.odd_GT (ASVolI.burnsideI23x_pCoreOf_isPGroup X.GT)
     rwa [inf_eq_right.mpr hsub] at h
   rw [X.card_S_eq_prod C.hyp.sing, hs]
   have hlong5 : X.arcStab 0 ((5 : ℕ) : ℤ) = X.GT := by
@@ -156,7 +158,7 @@ private theorem u4qBase_supS (C : X.Comm48 5 4 1) (hB2 : X.HasB 2 2)
     X.Z 2 ⊔ X.Q 0 = X.S := by
   classical
   have hZ2p : IsPGroup 2 (X.Z 2) :=
-    (pCoreOf_isPGroup' (X.Gi 2)).to_le (X.Z_le_Q 2)
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 2)).to_le (X.Z_le_Q 2)
   have hZ2G1 : X.Z 2 ≤ X.Gi 1 := by simpa using hB2.1 (-1) (by decide)
   have hZ2G0 : X.Z 2 ≤ X.Gi 0 := by simpa using hB2.1 (-2) (by decide)
   have hZ2S : X.Z 2 ≤ X.S := by
@@ -210,7 +212,7 @@ private theorem u4qBase_A_elem (C : X.Comm48 5 4 1) :
   have : Finite ↥A :=
     finite_of_le_stabilizer X.hyp (α := X.vert 0) (H := A) hAGi
   have hAp : IsPGroup 2 A :=
-    (pCoreOf_isPGroup' (X.Gi 0)).to_le inf_le_left
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le inf_le_left
   have : Fact (IsPGroup 2 ↥A) := ⟨hAp⟩
   have hAGim1 : A ≤ X.Gi (-1) := inf_le_left.trans (((X.Q_le_Gi_adj 0).trans inf_le_left))
   have hAGi3 : A ≤ X.Gi 3 := inf_le_right.trans (((X.Q_le_Gi_adj 2).trans inf_le_right))
@@ -271,7 +273,7 @@ private theorem u4qBase_step4 (C : X.Comm48 5 4 1) (hB0 : X.HasB 0 2)
     exact le_inf (inf_le_left.trans (sup_le hZ0Q1 hAQ1)) inf_le_right
   set B : Subgroup G := A ⊓ X.Q (-1) with hBdef
   have hBp : IsPGroup 2 B :=
-    (pCoreOf_isPGroup' (X.Gi 0)).to_le (inf_le_left.trans (hAdef ▸ inf_le_left))
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le (inf_le_left.trans (hAdef ▸ inf_le_left))
   have hBQm1 : B ≤ X.Q (-1) := inf_le_right
   have hBQ0 : B ≤ X.Q 0 := (inf_le_left.trans (hAdef ▸ inf_le_left))
   have hBQ2 : B ≤ X.Q 2 := (inf_le_left.trans (hAdef ▸ inf_le_right))
@@ -298,7 +300,7 @@ private theorem u4qBase_step4 (C : X.Comm48 5 4 1) (hB0 : X.HasB 0 2)
     omega
   have hmod : (X.Z 0 ⊔ A) ⊓ X.Q (-1) = X.Z 0 ⊔ A ⊓ X.Q (-1) := by
     rw [show (X.Z 0 ⊔ A) ⊓ X.Q (-1) = X.Q (-1) ⊓ (X.Z 0 ⊔ A) from inf_comm _ _,
-      CFSG.GroupTheory.inf_sup_eq_sup_inf_of_le_normalizer hZ0Qm1 hnormZ0A,
+      inf_sup_eq_sup_inf_of_le hZ0Qm1 hnormZ0A,
       show X.Q (-1) ⊓ A = A ⊓ X.Q (-1) from inf_comm _ _]
   rw [hEq, hmod, hBdef] at *
   rw [hBbot, sup_bot_eq]
@@ -328,7 +330,7 @@ private theorem u4qBase_commutator_inf_S_le (C : X.Comm48 5 4 1)
   have hQ0NQ1 : X.Q 0 ≤ Subgroup.normalizer (X.Q 1 : Set G) :=
     hQ0Gi1.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi 1))
   have hQ0NA1 : X.Q 0 ≤ Subgroup.normalizer (A1 : Set G) :=
-    CFSG.Quasithin.F7.le_normalizer_inf Subgroup.le_normalizer hQ0NQ1
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer hQ0NQ1
   have hQ0Gim1 : X.Q 0 ≤ X.Gi (-1) := ((X.Q_le_Gi_adj 0).trans inf_le_left)
   have hQ0NZ0 : X.Q 0 ≤ Subgroup.normalizer (X.Z 0 : Set G) :=
     fun g hg => mem_normalizer_iff_conjSub.mpr (X.Z_normal 0 g (X.Q_le_Gi 0 hg))
@@ -339,7 +341,7 @@ private theorem u4qBase_commutator_inf_S_le (C : X.Comm48 5 4 1)
   have hQ0NQm1 : X.Q 0 ≤ Subgroup.normalizer (X.Q (-1) : Set G) :=
     hQ0Gim1.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi (-1)))
   have hA1NB : A1 ≤ Subgroup.normalizer (B : Set G) :=
-    CFSG.Quasithin.F7.le_normalizer_inf
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf
       (inf_le_left.trans Subgroup.le_normalizer) (inf_le_left.trans hQ0NQm1)
   have hBNA1 : B ≤ Subgroup.normalizer (A1 : Set G) := inf_le_left.trans hQ0NA1
   have hA1B_eq_Z0 : A1 ⊓ B = X.Z 0 := by
@@ -398,9 +400,9 @@ private theorem u4qBase_hquad (C : X.Comm48 5 4 1)
   have hQ1NQ0 : X.Q 1 ≤ Subgroup.normalizer (X.Q 0 : Set G) :=
     hQ1Gi0.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi 0))
   have hQ0NA1 : X.Q 0 ≤ Subgroup.normalizer (A1 : Set G) :=
-    CFSG.Quasithin.F7.le_normalizer_inf Subgroup.le_normalizer hQ0NQ1
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer hQ0NQ1
   have hQ1NA1 : X.Q 1 ≤ Subgroup.normalizer (A1 : Set G) :=
-    CFSG.Quasithin.F7.le_normalizer_inf hQ1NQ0 Subgroup.le_normalizer
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hQ1NQ0 Subgroup.le_normalizer
   have hQ0Q1_le_A1 : ⁅X.Q 0, X.Q 1⁆ ≤ A1 := by
     refine le_inf ?_ ?_
     · rw [Subgroup.commutator_comm]
@@ -502,7 +504,7 @@ private theorem u4qBase_Z0_inf_Z2 (C : X.Comm48 5 4 1)
     (hB0 : X.HasB 0 2) (hB2 : X.HasB 2 2) : X.Z 0 ⊓ X.Z 2 = ⊥ := by
   by_contra hne
   have hR2 : IsPGroup 2 ↥(X.Z 0 ⊓ X.Z 2 : Subgroup G) :=
-    (pCoreOf_isPGroup' (X.Gi 0)).to_le (inf_le_left.trans (X.Z_le_Q 0))
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le (inf_le_left.trans (X.Z_le_Q 0))
   have hfix : X.Z 0 ⊓ X.Z 2 ≤ X.arcStab (-2) ((-2) + (6 : ℕ)) := by
     refine X.le_arcStab_of_fixSet ?_
     intro j hj
@@ -562,12 +564,12 @@ private theorem u4qBase_Q1_inf_Q0 (hZ0G1 : X.Z 0 ≤ X.Gi 1) (hZ0G2 : X.Z 0 ≤ 
   have hZ0NQ2 : X.Z 0 ≤ Subgroup.normalizer (X.Q 2 : Set G) :=
     hZ0G2.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi 2))
   have hZ0NB : X.Z 0 ≤ Subgroup.normalizer ((X.Q 1 ⊓ X.Q 2 : Subgroup G) : Set G) :=
-    CFSG.Quasithin.F7.le_normalizer_inf hZ0NQ1 hZ0NQ2
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hZ0NQ1 hZ0NQ2
   have hmod :
       (X.Z 0 ⊔ X.Q 1 ⊓ X.Q 2) ⊓ X.Q 0 = X.Z 0 ⊔ X.Q 1 ⊓ X.Q 2 ⊓ X.Q 0 := by
     rw [show (X.Z 0 ⊔ X.Q 1 ⊓ X.Q 2) ⊓ X.Q 0 =
           X.Q 0 ⊓ (X.Z 0 ⊔ X.Q 1 ⊓ X.Q 2) from inf_comm _ _,
-      CFSG.GroupTheory.inf_sup_eq_sup_inf_of_le_normalizer hZ0Q0 hZ0NB,
+      inf_sup_eq_sup_inf_of_le hZ0Q0 hZ0NB,
       show X.Q 0 ⊓ (X.Q 1 ⊓ X.Q 2) = (X.Q 1 ⊓ X.Q 2) ⊓ X.Q 0 from inf_comm _ _]
   have hL : X.Q 1 ⊓ X.Q 0 = (X.Z 0 ⊔ (X.Q 1 ⊓ X.Q 2)) ⊓ X.Q 0 :=
     congrArg (fun H : Subgroup G => H ⊓ X.Q 0) hQ1eq2
@@ -626,7 +628,7 @@ private theorem u4qBase_card_sup_Z0_Z2 (hZ0G2 : X.Z 0 ≤ X.Gi 2) (hZ2G0 : X.Z 2
   have hmodP : (X.Z 0 ⊔ X.Z 2) ⊓ X.Q 0 = X.Z 0 := by
     have hmod : (X.Z 0 ⊔ X.Z 2) ⊓ X.Q 0 = X.Z 0 ⊔ X.Z 2 ⊓ X.Q 0 := by
       rw [show (X.Z 0 ⊔ X.Z 2) ⊓ X.Q 0 = X.Q 0 ⊓ (X.Z 0 ⊔ X.Z 2) from inf_comm _ _,
-        CFSG.GroupTheory.inf_sup_eq_sup_inf_of_le_normalizer hZ0Q0 hZ0Z2norm,
+        inf_sup_eq_sup_inf_of_le hZ0Q0 hZ0Z2norm,
         show X.Q 0 ⊓ X.Z 2 = X.Z 2 ⊓ X.Q 0 from inf_comm _ _]
     rwa [hZ2Q0, sup_bot_eq] at hmod
   exact ⟨hcardZ0Z2, hmodP⟩
@@ -659,7 +661,7 @@ private theorem u4qBase_Q1_eq_sup (hZ0G2 : X.Z 0 ≤ X.Gi 2) (hZ2G0 : X.Z 2 ≤ 
         intro z hz
         rw [Subgroup.mem_normalizer_iff_map_conj_eq]
         exact X.Z_normal 2 z hz)
-    exact CFSG.Quasithin.F1.le_normalizer_sup hAZ0 hAZ2
+    exact A1a.le_normalizer_sup hAZ0 hAZ2
   have hdisjPA : Disjoint (X.Z 0 ⊔ X.Z 2) A := by
     rw [disjoint_iff]
     exact hPA
@@ -684,7 +686,7 @@ private theorem u4qBase_Q1_eq_sup_Z2 (hZ2G0 : X.Z 2 ≤ X.Gi 0) (hZ2Q1 : X.Z 2 �
     hZ2G0.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi 0))
   have hmod : (X.Z 2 ⊔ X.Q 0) ⊓ X.Q 1 = X.Z 2 ⊔ X.Q 0 ⊓ X.Q 1 := by
     rw [show (X.Z 2 ⊔ X.Q 0) ⊓ X.Q 1 = X.Q 1 ⊓ (X.Z 2 ⊔ X.Q 0) from inf_comm _ _,
-      CFSG.GroupTheory.inf_sup_eq_sup_inf_of_le_normalizer hZ2Q1 hZ2NQ0,
+      inf_sup_eq_sup_inf_of_le hZ2Q1 hZ2NQ0,
       show X.Q 1 ⊓ X.Q 0 = X.Q 0 ⊓ X.Q 1 from inf_comm _ _]
   rw [hSsup, inf_of_le_right hQ1S] at hmod
   exact hmod.trans (by rw [inf_comm])
@@ -700,7 +702,7 @@ private theorem u4qBase_Q1_eq_sup_Z0 (C : X.Comm48 5 4 1) (hB0 : X.HasB 0 2)
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     exact X.Z_normal 0 k (X.K_le_Gi 0 (Subgroup.mem_inf.mp hk).1)
   have hZ0S1 : X.Z 0 ≤ X.edgeSylow 1 := X.le_edgeSylow_of_le_inf 1
-    ((pCoreOf_isPGroup' (X.Gi 0)).to_le (X.Z_le_Q 0)) (le_inf hZ0G1 hZ0G2)
+    ((ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le (X.Z_le_Q 0)) (le_inf hZ0G1 hZ0G2)
   have hneZ0 : X.Z 0 ≠ ⊥ := by
     intro hbot
     rw [hbot, Subgroup.card_bot] at hcardZ0
@@ -719,7 +721,7 @@ private theorem u4qBase_Q1_eq_sup_Z0 (C : X.Comm48 5 4 1) (hB0 : X.HasB 0 2)
     hZ0G2.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi 2))
   have hmod : (X.Z 0 ⊔ X.Q 2) ⊓ X.Q 1 = X.Z 0 ⊔ X.Q 2 ⊓ X.Q 1 := by
     rw [show (X.Z 0 ⊔ X.Q 2) ⊓ X.Q 1 = X.Q 1 ⊓ (X.Z 0 ⊔ X.Q 2) from inf_comm _ _,
-      CFSG.GroupTheory.inf_sup_eq_sup_inf_of_le_normalizer hZ0Q1 hZ0NQ2,
+      inf_sup_eq_sup_inf_of_le hZ0Q1 hZ0NQ2,
       show X.Q 1 ⊓ X.Q 2 = X.Q 2 ⊓ X.Q 1 from inf_comm _ _]
   rw [hS1sup, inf_of_le_right hQ1S1] at hmod
   exact hmod.trans (by rw [inf_comm])
@@ -800,7 +802,7 @@ private theorem u4qBase_Z0_normalizer_A (hB0 : X.HasB 0 2) :
   change (X.Q 0 ⊓ X.Q 2).map (MulAut.conj z).toMonoidHom = X.Q 0 ⊓ X.Q 2
   rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj z).injective,
     show (X.Q 0).map (MulAut.conj z).toMonoidHom = X.Q 0 by
-      simpa [conjSub] using conjSub_eq_of_mem (X.Z_le_Q 0 hz),
+      simpa [conjSub] using F7.conjSub_eq_of_mem (X.Z_le_Q 0 hz),
     show (X.Q 2).map (MulAut.conj z).toMonoidHom = X.Q 2 by
       have hzN : z ∈ Subgroup.normalizer (X.Q 2 : Set G) :=
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.Gi 2))

@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Lang.AnisoE6.FourA3Fixed
 public import CFSG.LieType.SeitzGeneration.ExcTorusTwE6Four
 public import CFSG.LieType.SeitzGeneration.ExcRankVacuous
 public import CFSG.HardMathSupport.Lang.AnisoE6.ConjRoot
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -108,7 +109,7 @@ theorem closure_centralizers_twistedE6_phi4 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf
     exact FiniteField.pow_card c
   have hp' : p ∣ Nat.card k ^ 2 + 1 := by
     rw [hk]
-    exact dvd_sq_add_one_of_orderOf_eq_four hp he
+    exact dvd_sq_add_one_of_orderOf hp he
   have hTG : SylowTorus (twistedE6RootGroup K σ) p 2 :=
     sylowTorus_twistedE6_four hℓ hf K hK σ hσ hp he
   have hTΓ : SylowTorus (twistedFixedGroup TwistTag.E6 k (RingHom.id k)) p 2 :=

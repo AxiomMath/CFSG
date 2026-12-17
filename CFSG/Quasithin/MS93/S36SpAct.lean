@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.MSPNorm
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -23,17 +24,13 @@ variable {vec : ↥U →* Multiplicative (V4 F)}
 theorem actsMat_iff {t : G} {g : Sp4 F} :
     ActsMat vec t g ↔ ActsAdd vec t (mulVecLin (mat g)).toAddMonoidHom := Iff.rfl
 
-theorem conj_mem {t : G} (ht : t ∈ Subgroup.normalizer (U : Set G)) (u : ↥U) :
-    t * (u : G) * t⁻¹ ∈ U :=
-  (Subgroup.mem_normalizer_iff.1 ht u).1 u.2
-
 theorem actsAdd_unique (hs : Function.Surjective vec) {t : G}
     (ht : t ∈ Subgroup.normalizer (U : Set G)) {f f' : V4 F →+ V4 F}
     (hf : ActsAdd vec t f) (hf' : ActsAdd vec t f') : f = f' := by
   refine AddMonoidHom.ext fun w => ?_
   obtain ⟨u, hu⟩ := hs (Multiplicative.ofAdd w)
-  have h1 := hf u ⟨_, conj_mem ht u⟩ rfl
-  have h2 := hf' u ⟨_, conj_mem ht u⟩ rfl
+  have h1 := hf u ⟨_, mem_normalizer_conj ht u⟩ rfl
+  have h2 := hf' u ⟨_, mem_normalizer_conj ht u⟩ rfl
   rw [hu] at h1 h2
   exact h1.symm.trans h2
 
@@ -53,7 +50,7 @@ theorem actsMat_one : ActsMat vec 1 (1 : Sp4 F) := by
 theorem actsMat_mul {t t' : G} (ht' : t' ∈ Subgroup.normalizer (U : Set G)) {g g' : Sp4 F}
     (hg : ActsMat vec t g) (hg' : ActsMat vec t' g') : ActsMat vec (t * t') (g * g') := by
   intro u v huv
-  have hw := conj_mem ht' u
+  have hw := mem_normalizer_conj ht' u
   have h1 := hg' u ⟨_, hw⟩ rfl
   have h2 := hg ⟨_, hw⟩ v (by rw [huv]; group)
   rw [h2, h1, mat_mul_mulVec]
@@ -73,15 +70,15 @@ theorem actsMat_pow {t : G} (ht : t ∈ Subgroup.normalizer (U : Set G)) {g : Sp
 
 theorem vec_conj_eq {t : G} (ht : t ∈ Subgroup.normalizer (U : Set G)) {g : Sp4 F}
     (hg : ActsMat vec t g) (u : ↥U) :
-    Multiplicative.toAdd (vec ⟨_, conj_mem ht u⟩) = mat g *ᵥ Multiplicative.toAdd (vec u) :=
+    Multiplicative.toAdd (vec ⟨_, mem_normalizer_conj ht u⟩) = mat g *ᵥ Multiplicative.toAdd (vec u) :=
   hg u _ rfl
 
 theorem vec_commutator {t : G} (ht : t ∈ Subgroup.normalizer (U : Set G)) {g : Sp4 F}
     (hg : ActsMat vec t g) (u : ↥U) :
-    Multiplicative.toAdd (vec ⟨t * u * t⁻¹ * (u : G)⁻¹, mul_mem (conj_mem ht u) (inv_mem u.2)⟩) =
+    Multiplicative.toAdd (vec ⟨t * u * t⁻¹ * (u : G)⁻¹, mul_mem (mem_normalizer_conj ht u) (inv_mem u.2)⟩) =
       mat g *ᵥ Multiplicative.toAdd (vec u) - Multiplicative.toAdd (vec u) := by
-  have e : (⟨t * u * t⁻¹ * (u : G)⁻¹, mul_mem (conj_mem ht u) (inv_mem u.2)⟩ : ↥U) =
-      ⟨_, conj_mem ht u⟩ * u⁻¹ := rfl
+  have e : (⟨t * u * t⁻¹ * (u : G)⁻¹, mul_mem (mem_normalizer_conj ht u) (inv_mem u.2)⟩ : ↥U) =
+      ⟨_, mem_normalizer_conj ht u⟩ * u⁻¹ := rfl
   rw [e, map_mul, toAdd_mul, map_inv, toAdd_inv, vec_conj_eq ht hg u, sub_eq_add_neg]
 
 theorem exists_actsAdd [Finite F] (hs : Function.Surjective vec) {C : Subgroup G}
@@ -89,7 +86,7 @@ theorem exists_actsAdd [Finite F] (hs : Function.Surjective vec) {C : Subgroup G
     (ht : t ∈ Subgroup.normalizer (U : Set G)) (htC : t ∈ Subgroup.normalizer (C : Set G)) :
     ∃ f : V4 F →+ V4 F, Function.Bijective f ∧ ActsAdd vec t f := by
   let κ : ↥U →* ↥U :=
-    { toFun := fun u => ⟨_, conj_mem ht u⟩
+    { toFun := fun u => ⟨_, mem_normalizer_conj ht u⟩
       map_one' := Subtype.ext (by simp)
       map_mul' := fun u v => Subtype.ext (by simp [mul_assoc]) }
   have hκ : vec.ker ≤ (vec.comp κ).ker := by
@@ -140,7 +137,7 @@ theorem actsAdd_mul {t t' : G} (ht' : t' ∈ Subgroup.normalizer (U : Set G))
     {f f' : V4 F →+ V4 F} (hf : ActsAdd vec t f) (hf' : ActsAdd vec t' f') :
     ActsAdd vec (t * t') (f.comp f') := by
   intro u v huv
-  have hw := conj_mem ht' u
+  have hw := mem_normalizer_conj ht' u
   have h1 := hf' u ⟨_, hw⟩ rfl
   have h2 := hf ⟨_, hw⟩ v (by rw [huv]; group)
   rw [h2, h1]
@@ -155,7 +152,7 @@ theorem actsAdd_iterate {t : G} (ht : t ∈ Subgroup.normalizer (U : Set G)) {f 
     rw [this]
     rfl
   | succ n ih =>
-    have hw := conj_mem ht u
+    have hw := mem_normalizer_conj ht u
     rw [Function.iterate_succ_apply, ← hf u ⟨_, hw⟩ rfl]
     refine ih ⟨_, hw⟩ v ?_
     rw [huv]
@@ -201,9 +198,9 @@ theorem normalizes_of_actsAdd (hs : Function.Surjective vec) {t : G}
   obtain ⟨u, hu⟩ := hs (Multiplicative.ofAdd v)
   have hv : v = Multiplicative.toAdd (vec u) := by rw [hu]; rfl
   subst hv
-  have hxu := conj_mem hx u
-  have htxu := conj_mem ht ⟨_, hxu⟩
-  have htu := conj_mem ht u
+  have hxu := mem_normalizer_conj hx u
+  have htxu := mem_normalizer_conj ht ⟨_, hxu⟩
+  have htu := mem_normalizer_conj ht u
   rw [← hxg u ⟨_, hxu⟩ rfl, ← hf ⟨_, hxu⟩ ⟨_, htxu⟩ rfl, ← hf u ⟨_, htu⟩ rfl,
     hg' ⟨_, htu⟩ ⟨_, htxu⟩ (by simp only; group)]
 

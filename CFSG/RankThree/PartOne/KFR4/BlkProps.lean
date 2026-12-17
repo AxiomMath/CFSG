@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KFR4.BlkShort
 public import CFSG.RankThree.PartOne.KFR4.BlkLong
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -41,14 +43,6 @@ section Coords
 
 variable {p : ℕ}
 
-theorem fin3_cases {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) (x : Fin 3) :
-    x = i ∨ x = j ∨ x = k := by
-  by_cases hxi : x = i
-  · exact Or.inl hxi
-  · by_cases hxj : x = j
-    · exact Or.inr (Or.inl hxj)
-    · exact Or.inr (Or.inr (fin3_eq_of_ne hij hik hjk hxi hxj))
-
 theorem exists_smul_single_iff (i : Fin 3) (a : Fin 3 → ZMod p) :
     (∃ l : ZMod p, a = l • (Pi.single i 1 : Fin 3 → ZMod p)) ↔ ∀ j, j ≠ i → a j = 0 := by
   constructor
@@ -70,7 +64,7 @@ theorem exists_smul_sub_iff {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) (hjk
     simp [hij, Ne.symm hij, Ne.symm hik, Ne.symm hjk]
   · rintro ⟨hk, hs⟩
     refine ⟨a i, funext fun x => ?_⟩
-    rcases fin3_cases hij hik hjk x with rfl | rfl | rfl
+    rcases cases_three hij hik hjk x with rfl | rfl | rfl
     · simp [hij]
     · simp only [Pi.smul_apply, Pi.sub_apply, Pi.single_apply, Ne.symm hij, ↓reduceIte,
         smul_eq_mul]
@@ -86,7 +80,7 @@ theorem exists_smul_add_iff {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) (hjk
     simp [hij, Ne.symm hij, Ne.symm hik, Ne.symm hjk]
   · rintro ⟨hk, hs⟩
     refine ⟨a i, funext fun x => ?_⟩
-    rcases fin3_cases hij hik hjk x with rfl | rfl | rfl
+    rcases cases_three hij hik hjk x with rfl | rfl | rfl
     · simp [hij]
     · simp [Ne.symm hij, hs]
     · simp [Ne.symm hik, Ne.symm hjk, hk]
@@ -124,13 +118,6 @@ theorem flipVec_self (k : Fin 3) (a : Fin 3 → ZMod p) : flipVec k a k = -(a k)
 theorem flipVec_of_ne {k x : Fin 3} (h : x ≠ k) (a : Fin 3 → ZMod p) : flipVec k a x = a x :=
   Function.update_of_ne h _ _
 
-theorem flipVec_flipVec (k : Fin 3) (a : Fin 3 → ZMod p) : flipVec k (flipVec k a) = a := by
-  funext x
-  by_cases hx : x = k
-  · subst hx
-    rw [flipVec_self, flipVec_self, neg_neg]
-  · rw [flipVec_of_ne hx, flipVec_of_ne hx]
-
 end Coords
 
 section Kinds
@@ -155,13 +142,13 @@ theorem long_model {i j : Fin 3} (hij : i ≠ j) : ∃ (H : Type) (_ : Group H),
       f.range = longBlock S.D i j := by
   have : CharP E 2 := charP_two_of_algebra (K := K)
   have := S.D.finite_E
-  obtain ⟨f, hf⟩ := exists_card_eq_two_pow (K := K)
+  obtain ⟨f, hf⟩ := orthMinus_card_eq_two_pow (F := K)
   obtain ⟨ψ⟩ := nonempty_sl2_mulEquiv_SUid S.D hf
   have hE : Nat.card E = (2 ^ f) ^ 2 := by rw [S.D.card_E, hf]
   have h4 : 4 ≤ Nat.card (CFSG.LieType.Steinberg.fixedSubfield E 2 f) := by
     rw [CFSG.LieType.Steinberg.card_fixedSubfield hE, ← hf]
     exact four_le_card S
-  exact ⟨_, _, sl2_isSimpleGroup h4, sl2_isPerfect h4, _, longHom_injective S.D hij ψ,
+  exact ⟨_, _, Quasithin.H.Om4.sl2_isSimple h4, sl2_isPerfect h4, _, longHom_injective S.D hij ψ,
     (longBlock_eq_range S.D hij ψ).symm⟩
 
 theorem plong_model {i j : Fin 3} (hij : i ≠ j) : ∃ (H : Type) (_ : Group H),
@@ -191,7 +178,7 @@ theorem plong_commute {i j : Fin 3} (hij : i ≠ j) {a : Fin 3 → ZMod p} (ha :
     linear_combination ha
   have h1 := matToG_commute_tor S hM hflip
   have h2 : tor S a = conjCoord S.D j * tor S (flipVec j a) * (conjCoord S.D j)⁻¹ := by
-    rw [conj_tor, flipVec_flipVec]
+    rw [conj_tor, Wey.flipVec_flipVec]
   rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, h2]
   calc conjCoord S.D j * matToG K M * (conjCoord S.D j)⁻¹ *
         (conjCoord S.D j * tor S (flipVec j a) * (conjCoord S.D j)⁻¹)
@@ -205,7 +192,7 @@ theorem tor_mem_plong_iff {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) (hjk :
     tor S a ∈ (longBlock S.D i j).map (MulAut.conj (conjCoord S.D j)).toMonoidHom ↔
       a k = 0 ∧ a i = a j := by
   have h2 : tor S a = conjCoord S.D j * tor S (flipVec j a) * (conjCoord S.D j)⁻¹ := by
-    rw [conj_tor, flipVec_flipVec]
+    rw [conj_tor, Wey.flipVec_flipVec]
   have h3 : (conjCoord S.D j)⁻¹ * tor S a * conjCoord S.D j = tor S (flipVec j a) := by
     rw [h2]
     group
@@ -218,7 +205,7 @@ theorem short_model (i : Fin 3) : ∃ (H : Type) (_ : Group H), IsSimpleGroup H 
     Group.IsPerfect H ∧ ∃ f : H →* (Vs K E ≃ₗ[K] Vs K E), Function.Injective f ∧
       f.range = Supp S.D {i} ⊓ Om S.D := by
   have : CharP E 2 := charP_two_of_algebra (K := K)
-  exact ⟨_, _, sl2_isSimpleGroup (four_le_card_E S), sl2_isPerfect (four_le_card_E S), _,
+  exact ⟨_, _, Quasithin.H.Om4.sl2_isSimple (four_le_card_E S), sl2_isPerfect (four_le_card_E S), _,
     extS_comp_rho_injective S.D i (four_le_card_E S), (supp_inf_Om_eq_range S.D i).symm⟩
 
 end Kinds
@@ -280,9 +267,6 @@ theorem block_simple_std (ρ : Root) (N : Subgroup (Vs K E ≃ₗ[K] Vs K E)) (h
     (hnorm : (N.subgroupOf (Block S.D ρ)).Normal) : N = ⊥ ∨ N = Block S.D ρ := by
   have := Blk.isSimpleGroup_block S ρ
   exact Blk.eq_bot_or_eq_of_isSimpleGroup hN hnorm
-
-theorem block_perfect_std (ρ : Root) : ⁅Block S.D ρ, Block S.D ρ⁆ = Block S.D ρ :=
-  Blk.commutator_block S ρ
 
 set_option linter.unusedSectionVars false in
 theorem block_cent_std (ρ : Root) (a : Fin 3 → ZMod p) (ha : ρ.vecp p ⬝ᵥ a = 0)

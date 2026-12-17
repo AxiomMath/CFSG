@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Walter.J1Props.Janko
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -53,39 +57,15 @@ section Decomp
 variable {t : C} (ht : orderOf t = 2) {F : Subgroup C} (hF : F ≤ centralizer ({t} : Set C))
 include ht hF
 
-omit hF in
-theorem t_mul_t : t * t = 1 := by
-  rw [← sq, ← ht, pow_orderOf_eq_one]
-
-omit ht in
-theorem zpowers_le_normalizer_of_le : zpowers t ≤ normalizer (F : Set C) := by
-  rw [zpowers_le, mem_normalizer_iff]
-  intro x
-  have hc : x ∈ F → t * x * t⁻¹ = x := fun hx => by
-    rw [(mem_centralizer_singleton_iff.mp (hF hx)).symm, mul_inv_cancel_right]
-  constructor
-  · intro hx
-    rw [hc hx]
-    exact hx
-  · intro hx
-    have hx' : t * x * t⁻¹ ∈ F := hx
-    have hcy := mem_centralizer_singleton_iff.mp (hF hx')
-    have hxx : x = t * x * t⁻¹ := by
-      have h1 : t * x = t * (t * x * t⁻¹) := by
-        rw [← hcy, inv_mul_cancel_right]
-      exact mul_left_cancel h1
-    rw [hxx]
-    exact hx'
-
 theorem mem_or_mul_mem {x : C} (hx : x ∈ zpowers t ⊔ F) : x ∈ F ∨ t * x ∈ F := by
   rw [← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right _ _
-    (ONOut.zpowers_le_normalizer_of_le hF), Set.mem_mul] at hx
+    (zpowers_le_normalizer_of_le hF), Set.mem_mul] at hx
   obtain ⟨a, ha, f, hf, rfl⟩ := hx
   rcases (mem_zpowers_of_orderOf_eq_two ht).mp ha with rfl | rfl
   · left
     rwa [one_mul]
   · right
-    rwa [← mul_assoc, t_mul_t ht, one_mul]
+    rwa [← mul_assoc, mul_self_eq_one_of_orderOf_eq_two ht, one_mul]
 
 theorem sq_eq_one_of_two_pow (e : F ≃* alternatingGroup (Fin 5)) {x : C} (hx : x ∈ zpowers t ⊔ F)
     (hxt : x * t = t * x) {n : ℕ} (hn : x ^ 2 ^ n = 1) : x ^ 2 = 1 := by
@@ -95,7 +75,7 @@ theorem sq_eq_one_of_two_pow (e : F ≃* alternatingGroup (Fin 5)) {x : C} (hx :
     rcases n with _ | n
     · rw [pow_zero, pow_one] at hn
       rw [hn, one_pow]
-    · have ht2 : t ^ 2 = 1 := by rw [sq, t_mul_t ht]
+    · have ht2 : t ^ 2 = 1 := by rw [sq, mul_self_eq_one_of_orderOf_eq_two ht]
       have h1 : (t * x) ^ 2 ^ (n + 1) = 1 := by
         rw [hc.mul_pow, hn, mul_one, pow_succ, pow_mul', ht2, one_pow]
       have h2 := A5Sub.sq_eq_one_of_pow e hxF h1
@@ -150,7 +130,7 @@ theorem hasAbelianSylowTwo (hloc : LocalA5 C) : HasAbelianSylowTwo C := by
 omit [Finite C] in
 theorem le_of_index_two {H : Subgroup C} (hH : H.index = 2) {F : Subgroup C}
     (e : F ≃* alternatingGroup (Fin 5)) : F ≤ H := by
-  have : IsSimpleGroup F := A5Sub.isSimpleGroup e
+  have : IsSimpleGroup F := a5_simple e
   have := (normal_of_index_eq_two hH).subgroupOf F
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (H.subgroupOf F) with h0 | h0
   · exfalso

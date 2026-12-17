@@ -6,6 +6,10 @@ public import CFSG.RankThree.PartTwo.Sec15.Item15Res5ProofBlock
 import CFSG.RankThree.PartTwo.Sec17.Item17Res2ProofL3Two
 import CFSG.LieType.SteinbergBRMulEquivCores
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiFieldFour
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.RankThree.PartTwo.Sec12.ONanKS128Diag
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -165,7 +169,7 @@ theorem not_two_dvd_card_of_model (hK : PiField π 2 m K) (hq : ModThree π (2 ^
       exact not_two_dvd_qSubPi_div hm
   ·
     obtain ⟨φ₀, hφ₀, hφ₀3⟩ := exists_frob hK hf
-    have hψ : σ = φ₀ ∨ σ = φ₀ ^ 2 := eq_or_eq_sq_of_pow hφ₀ hσ
+    have hψ : σ = φ₀ ∨ σ = φ₀ ^ 2 := eq_or_eq_sq_of_pow' hφ₀ hσ
     have hΨ3 := frobGL_three' hφ₀3 hψ
     have hTmem : ∀ s ∈ slPi π 3 (2 ^ m) K, g * frobGL σ s * g⁻¹ ∈ slPi π 3 (2 ^ m) K :=
       fun s hs => conj_mem_slPi hπ hg (frobGL_mem_slPi hK σ hs)
@@ -200,9 +204,9 @@ theorem not_two_dvd_card_of_model (hK : PiField π 2 m K) (hq : ModThree π (2 ^
     have hστ : σ τ = τ := by
       rcases hσ with h1 | h1
       · rw [h1]
-        exact pow_eq_self_of_mod_three hτ hr
+        exact pow_eq_self_of_cube hτ hr
       · rw [h1]
-        refine pow_eq_self_of_mod_three hτ ?_
+        refine pow_eq_self_of_cube hτ ?_
         rw [Nat.pow_mod, hr]
     refine hHess h hh fun x hx => ?_
     have hfixA : ∀ M : GL (Fin 3) K, frobGL σ M = M →
@@ -216,9 +220,9 @@ theorem not_two_dvd_card_of_model (hK : PiField π 2 m K) (hq : ModThree π (2 ^
       congr 1
       rw [show h⁻¹ * (h * M * h⁻¹) * h = M by group, hMσ]
     rcases hx with hx | hx
-    · exact hfixA _ (Sec4.frobGL_diagTau hτ hστ)
+    · exact hfixA _ (LocalAnalysis.RankThreeTheoremC.SL3E27.frobGL_diagTau_eq hτ hστ)
         (conj_mem_slPi hπ hh (diagTau_mem_slPi hπ hq' hτ)) hx
-    · exact hfixA _ (frobGL_cycThree σ) (conj_mem_slPi hπ hh (cycThree_mem_slPi hπ)) hx
+    · exact hfixA _ (LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.frobGL_cycThree σ) (conj_mem_slPi hπ hh (cycThree_mem_slPi hπ)) hx
 
 theorem not_isPerfect_of_two_pow_eq_two {X : Type} [Group X] [Finite X] (hm : 1 ≤ m)
     (hiso : Sec4.IsoLThreePi X 2 m) (h2 : 2 ^ m = 2) : ¬ Group.IsPerfect X := by
@@ -240,7 +244,7 @@ theorem not_isPerfect_of_two_pow_eq_two {X : Type} [Group X] [Finite X] (hm : 1 
   have : Nontrivial (X ⧸ (S : Subgroup X)) := by
     rw [← Finite.one_lt_card_iff_nontrivial, hQ]
     norm_num
-  exact CFSG.LieType.SteinbergBR.not_isSolvable_of_isPerfect hsolv
+  exact AGLEmbeddingD2.Wilson.Proving.not_isSolvable_of_isPerfect hsolv
 
 end Proof15Res5
 
@@ -250,7 +254,7 @@ open CFSG.Assembly.RankThreeEven (projImage)
 
 theorem ks1513CentOdd : KS1513CentOdd := by
   intro X _ _ m hm hiso hperf σ hσ3 R hRfix hRnorm hRsolv hR3
-  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.exists_projImage_model hm hiso
+  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi hm hiso
   have hq2 : 2 < 2 ^ m := by
     by_contra hle
     have h1 : 2 ≤ 2 ^ m := by

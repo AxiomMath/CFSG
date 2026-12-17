@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.AGL81TheoremCD.Section7.KFact76U33
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryModel
 import CFSG.RankThree.PartTwo.Sec4.Hering432Basic
 import CFSG.Sporadic.Bridge.J2
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -28,7 +29,7 @@ theorem isCoatom_normalizer_of_j2 {K : Type} [Group K] [Finite K]
     rw [J2.card_P3, J2.card_GJ, CFSG.RankThree.Asc83Table.factorization_eq_of_eq Nat.prime_three
       (show 604800 = 3 ^ 3 * 22400 by norm_num) (by norm_num)]
     norm_num
-  obtain ⟨e, he⟩ := UnitaryModel.exists_equiv_map_eq
+  obtain ⟨e, he⟩ := exists_equiv_map_eq
     ((e₁.trans e₂.symm).trans CFSG.ComponentClassification.J2Cover.nativeEquivP) S
     (Sylow.ofCard J2.P3 hP3)
   rw [Sylow.coe_ofCard] at he
@@ -36,7 +37,7 @@ theorem isCoatom_normalizer_of_j2 {K : Type} [Group K] [Finite K]
     apply Subgroup.eq_of_le_of_card_ge
     · rintro _ ⟨x, hx, rfl⟩
       have h1 : e x ∈ J2.P3 := he ▸ Subgroup.mem_map_of_mem _ (hAS hx)
-      have h2 := (UnitaryModel.mem_centralizer_map_iff e (S : Subgroup K) x).2 (hAC hx)
+      have h2 := (ReeModel.mem_centralizer_map_iff e (S : Subgroup K) x).2 (hAC hx)
       rw [he] at h2
       have h3 : e x ∈ J2.P3 ⊓ Subgroup.centralizer ((J2.P3 : Subgroup J2.GJ) : Set J2.GJ) :=
         Subgroup.mem_inf.2 ⟨h1, h2⟩

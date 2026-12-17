@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.ComponentClassification.SolMaxClaimA9P
 import CFSG.LocalAnalysis.ComponentClassification.SolMaxClaimA9Q
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36W
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapAC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -21,7 +23,7 @@ theorem nonempty_coreQuot_of_le_normalizer [Finite X] {M : Subgroup X} {m : ℕ}
     {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin m)}
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin m)} (hρ : IsPermAction θ ρ)
     {e₀ : X} (he₀N : e₀ ∈ normalizer (M : Set X)) (he₀2 : e₀ * e₀ = 1)
-    (he₀4 : (ρ ⟨e₀, he₀N⟩).support.card = 4) {k : ℕ} (hk : 5 ≤ k) (hmk : m = k + 4)
+    (he₀4 : (ρ ⟨e₀, he₀N⟩).supportFinset.card = 4) {k : ℕ} (hk : 5 ≤ k) (hmk : m = k + 4)
     {N : Subgroup X} (hNM : N ≤ normalizer (M : Set X))
     (hker : ∀ g ∈ N, g ∈ UnbalancedLayer.coreActionKernel M → Odd (orderOf g))
     (hNC : N ≤ centralizer ({e₀} : Set X)) (hN : ⁅N, N⁆ = N)
@@ -36,7 +38,7 @@ theorem nonempty_coreQuot_of_le_normalizer [Finite X] {M : Subgroup X} {m : ℕ}
     rintro _ ⟨y, rfl⟩
     have hy : (y : X) ∈ oddGen N := by rw [oddGen_eq_of_perfect hN]; exact y.2
     exact rho_mem_fixAlt_of_mem_oddGen he₀N he₀2 he₀4.le hNM hNC hy (hNM y.2)
-  have hmk' : m - (ρ ⟨e₀, he₀N⟩).support.card = k := by omega
+  have hmk' : m - (ρ ⟨e₀, he₀N⟩).supportFinset.card = k := by omega
   have hcard1 : Nat.card f.range ≤ k.factorial / 2 := by
     have h1 := card_le_of_le hrange
     rw [card_map_of_injective (alternatingGroup (Fin m)).subtype_injective,
@@ -117,7 +119,7 @@ theorem false_of_conj_eq_swap
   set Mt := M.map (MulAut.conj t).toMonoidHom with hMtdef
   obtain ⟨hMtH, hMtpc⟩ := isPComponent_conj hMH hMpc htH
   have hMtt : Mt.map (MulAut.conj t).toMonoidHom = M := by
-    rw [hMtdef, ← map_conj_mul, ht2]
+    rw [hMtdef, ← LieType.Chevalley.map_conj_mul, ht2]
     ext z
     simp
   have he₀J : e₀ ∈ J := S.le he₀E
@@ -161,7 +163,7 @@ theorem nonempty_coreQuot_of_le_swap
   obtain ⟨ρ, hρ⟩ := exists_isPermAction (M := M) (by omega) (by omega) θ
   have he₀J : e₀ ∈ J := S.le he₀E
   have he₀2 : e₀ * e₀ = 1 := by rw [← sq]; exact (card_sq_of_klein S.klein).2 e₀ he₀E
-  have he₀4 : (ρ ⟨e₀, hJN he₀J⟩).support.card = 4 := by
+  have he₀4 : (ρ ⟨e₀, hJN he₀J⟩).supportFinset.card = 4 := by
     rw [S.card_support_rho_of_swap hCH hMH hMpc hne hJM θ hρ he₀J,
       S.card_support_coreImage_E he₀E he₀1]
   exact nonempty_coreQuot_of_le_normalizer hρ (hJN he₀J) he₀2 he₀4 (by omega) (by omega)
@@ -217,7 +219,7 @@ theorem exists_pumpE_eleven
   obtain ⟨N, hNC, hNpc, hL₀N, hbr⟩ := exists_pump_data_seven hPump hN1 S.nonab S.kProper
     S.unbal S.notU (by norm_num) S.pair.2.2.2.1 he₀o S.pair.1.1 hte₀ hL₀C hL₀pc χ
   have hOH : coreNOf N ≤ H := (pPrimeCore_le_of_isPComponent hNC hNpc).trans hOC
-  have hN : ⁅N, N⁆ = N := UnbalancedCorr.commutator_eq_of_isPComponent hNC hNpc
+  have hN : ⁅N, N⁆ = N := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hNC hNpc
   rcases hbr with ⟨r, hrodd, hr7, -, ⟨θN⟩, hfix, hpc⟩ | ⟨hfix, hpc, ⟨ψ⟩⟩ | ⟨hne', ⟨ψ⟩⟩
   ·
     exfalso
@@ -247,7 +249,7 @@ theorem exists_pumpE_eleven
       · exact S.nonempty_coreQuot_of_le_swap hCH hMH hMpc hne hJM θ he₀E he₀1 hNM hNC hN ψ
       · set Mt := M.map (MulAut.conj t).toMonoidHom with hMtdef
         have hMtt : Mt.map (MulAut.conj t).toMonoidHom = M := by
-          rw [hMtdef, ← map_conj_mul, ht2]
+          rw [hMtdef, ← LieType.Chevalley.map_conj_mul, ht2]
           ext z
           simp
         have hne'' : Mt.map (MulAut.conj t).toMonoidHom ≠ Mt := by

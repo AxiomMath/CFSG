@@ -13,7 +13,7 @@ variable {G : Type} [Group G]
 
 theorem mk_oTwo_eq_one_iff {Y : Subgroup G} (y : Y) :
     QuotientGroup.mk' (pCore 2 Y) y = 1 ↔ (y : G) ∈ oTwoIn Y := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, oTwoIn_eq_map]
+  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ThreeFromEight.oTwoIn_eq_map]
   exact (Subgroup.mem_map_iff_mem Y.subtype_injective).symm
 
 theorem le_oTwoIn_of_map_mk_eq_bot {Y P : Subgroup G} (hPY : P ≤ Y)
@@ -24,26 +24,15 @@ theorem le_oTwoIn_of_map_mk_eq_bot {Y P : Subgroup G} (hPY : P ≤ Y)
     exact Subgroup.mem_map_of_mem _ hp
   exact (mk_oTwo_eq_one_iff _).mp hmem
 
-theorem mk_oTwo_mem_normalizer_map {Y P : Subgroup G} {c : Y}
-    (hc : (c : G) ∈ Subgroup.normalizer (P : Set G)) :
-    QuotientGroup.mk' (pCore 2 Y) c ∈
-      Subgroup.normalizer (((P.subgroupOf Y).map (QuotientGroup.mk' (pCore 2 Y)) : Set _)) := by
-  refine Subgroup.le_normalizer_map _ (Subgroup.mem_map_of_mem _ ?_)
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_mul,
-    Subgroup.coe_inv]
-  exact Subgroup.mem_normalizer_iff.mp hc h
-
 variable [Finite G]
 
 theorem inf_oTwoIn_eq_of_isSubnormal {X Y : Subgroup G} (hXY : X ≤ Y)
     (hsub : (X.subgroupOf Y).IsSubnormal) : X ⊓ oTwoIn Y = oTwoIn X :=
   le_antisymm
-    (SixThree.le_oTwoIn_of_isPGroup inf_le_left ((isPGroup_oTwoIn Y).to_le inf_le_right)
+    (SixThree.le_oTwoIn_of_isPGroup inf_le_left ((SixThree.isPGroup_oTwoIn Y).to_le inf_le_right)
       ((le_inf Subgroup.le_normalizer (hXY.trans (SixThree.le_normalizer_oTwoIn Y))).trans
         Subgroup.inf_normalizer_le_normalizer_inf))
-    (le_inf (oTwoIn_le X) (ThreeFromEight.oTwoIn_le_oTwoIn_of_isSubnormal hXY hsub))
+    (le_inf (SixThree.oTwoIn_le X) (ThreeFromEight.oTwoIn_le_oTwoIn_of_isSubnormal hXY hsub))
 
 omit [Finite G] in
 theorem range_mk_oTwo_comp_inclusion {X Y : Subgroup G} (hXY : X ≤ Y) :
@@ -61,7 +50,7 @@ theorem ker_mk_oTwo_comp_inclusion {X Y : Subgroup G} (hXY : X ≤ Y)
     ((QuotientGroup.mk' (pCore 2 Y)).comp (Subgroup.inclusion hXY)).ker = pCore 2 X := by
   ext x
   rw [MonoidHom.mem_ker, MonoidHom.comp_apply, mk_oTwo_eq_one_iff, Subgroup.coe_inclusion,
-    ← Subgroup.mem_map_iff_mem X.subtype_injective (K := pCore 2 X), ← oTwoIn_eq_map,
+    ← Subgroup.mem_map_iff_mem X.subtype_injective (K := pCore 2 X), ← ThreeFromEight.oTwoIn_eq_map,
     ← inf_oTwoIn_eq_of_isSubnormal hXY hsub, Subgroup.mem_inf]
   exact ⟨fun h => ⟨x.2, h⟩, fun h => h.2⟩
 
@@ -120,7 +109,7 @@ theorem mem_centralizerModCore_of_commutator_mem_oTwoIn {X Y : Subgroup G} (hX :
     (hXY : X ≤ Y) (hsub : (X.subgroupOf Y).IsSubnormal) {g : G} (hgY : g ∈ Y)
     (hg : ∀ x ∈ X, g * x * g⁻¹ * x⁻¹ ∈ oTwoIn Y) : g ∈ centralizerModCore X := by
   have hgN := mem_normalizer_of_commutator_mem_twoGroup (SubTwo.noTwoQuotient_of_oResidualTwo hX)
-    (isPGroup_oTwoIn Y) (oTwoIn_le_normalizer_of_isSubnormal hX hXY hsub)
+    (SixThree.isPGroup_oTwoIn Y) (oTwoIn_le_normalizer_of_isSubnormal hX hXY hsub)
     (SixThree.le_normalizer_oTwoIn Y hgY) hg
   refine ⟨hgN, fun x hx => ?_⟩
   rw [← inf_oTwoIn_eq_of_isSubnormal hXY hsub]

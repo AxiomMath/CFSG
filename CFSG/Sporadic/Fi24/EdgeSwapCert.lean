@@ -2,11 +2,6 @@ module
 
 public import CFSG.Sporadic.Fi24.Edge
 public meta import Certificates.Data.CFSGNative.Fi24.Certificate
-public import Certificates.Certificate1017
-public import Certificates.Certificate1016
-public import Certificates.Certificate1018
-public import Certificates.Certificate1019
-public import CFSG.Sporadic.Fi24.Ext
 public import CFSG.Sporadic.Fi24.ExtOuter
 
 public section
@@ -22,7 +17,7 @@ theorem smul_a_eq_iff (k : Fin 306936) : a • k = k ↔ ap orb.alpha k.val = k.
 
 theorem card_fixed_a : Nat.card {k : Fin 306936 // subLab k = 2 ∧ a • k = k} = 360 := by
   classical
-  obtain ⟨Γ, hseed, hmain⟩ := Certificates.certificate1017
+  obtain ⟨Γ, hseed, hmain⟩ := CertificateChecks.KernelFi24Fix.certificate1017_proof
   have hJ : J ≤ Γ := by
     change Subgroup.closure {gA, gB} ≤ Γ
     rw [Subgroup.closure_le]
@@ -31,7 +26,7 @@ theorem card_fixed_a : Nat.card {k : Fin 306936 // subLab k = 2 ∧ a • k = k}
     · exact hseed _ (Or.inr rfl)
   set P : Fin 306936 → Submodule (ZMod 3) (Fin 781 → ZMod 3) := fun k => (pt k.val).sp with hPdef
   have hP : Function.Injective P := fun i j h =>
-    Fin.ext (pt_inj (by rw [nPts_eq]; exact i.isLt) (by rw [nPts_eq]; exact j.isLt) (Sub781.ext' h))
+    Fin.ext (CFSG.Sporadic.Fi24.form_rows_inj (by rw [nPts_eq]; exact i.isLt) (by rw [nPts_eq]; exact j.isLt) (Sub781.ext' h))
   have hPs : ∀ (h : J) (k : Fin 306936),
       (P k).map (Matrix.mulVecLin (((h : GL (Fin 781) (ZMod 3))) : Matrix (Fin 781) (Fin 781) (ZMod 3))) =
         P (h • k) := by

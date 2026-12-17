@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec15.Item153Push2ProofA6Fin
+import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltHypIISix
 
 public section
 
@@ -115,19 +116,6 @@ theorem eq_one_of_mem_m10_involution {x : P10} (hx : x ∈ A6Models.psl29) (hx3 
 
 end Three
 
-theorem exists_autA6_of_code' {c : List ℕ} (hc : c ∈ Core.autL) :
-    ∃ x ∈ A6Models.autA6, code x = c := by
-  unfold Core.autL at hc
-  rw [List.mem_flatMap] at hc
-  obtain ⟨y, hy, hc⟩ := hc
-  rw [List.mem_map] at hc
-  obtain ⟨r, hr, rfl⟩ := hc
-  obtain ⟨y', hy', rfl⟩ := exists_psl29_of_code hy
-  rw [← autRepsP_code] at hr
-  obtain ⟨r', hr', rfl⟩ := List.mem_map.mp hr
-  have hr'mem : r' ∈ A6Models.autA6 := by rw [autA6_eq]; exact autReps_mem_closure r' hr'
-  exact ⟨y' * r', A6Models.autA6.mul_mem (psl29_le_autA6 hy') hr'mem, by rw [code_mul]⟩
-
 section Five
 
 @[expose] def x5C : List ℕ := [9, 4, 7, 2, 6, 3, 0, 8, 5, 1]
@@ -189,7 +177,7 @@ theorem five_facts {σ : P10} (hσ : σ ∈ A6Models.psl29) (hσ5 : σ ^ 5 = 1) 
     rw [h5, h1] at h
     simp only [Bool.not_true, Bool.false_or, List.any_eq_true, beq_iff_eq] at h
     obtain ⟨gc, hgc, hge⟩ := h
-    obtain ⟨g, hg, rfl⟩ := exists_autA6_of_code' hgc
+    obtain ⟨g, hg, rfl⟩ := ComponentClassification.RankTwoAlt.Six.exists_autA6_of_code hgc
     refine ⟨g, hg, ?_⟩
     have : g * σ = x5 * g := by
       apply code_injective

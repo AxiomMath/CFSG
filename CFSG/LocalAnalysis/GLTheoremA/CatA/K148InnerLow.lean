@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K148InnerOrd
 public import CFSG.RankThree.PartTwo.Sec21.Item219LieProofD4U2
 public import CFSG.RankThree.PartTwo.Sec4.E27.D4StepALeavesAuxL2U
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -10,12 +11,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.K148Inner
 
 open CFSG.Blueprint.Chevalley (TwistTag)
 open CFSG.LieType.Chevalley (graphFixedRootGroup)
-
-theorem sigma_pow_three_eq_one {K : Type} [Field K] [Finite K] {f : ℕ} {σ : K ≃+* K}
-    (hK : Nat.card K = (2 ^ f) ^ 3) (hσ : ∀ c, σ c = c ^ 2 ^ f) : σ ^ 3 = 1 := by
-  refine RingEquiv.ext fun c => ?_
-  have := CFSG.LieType.Chevalley.ringEquiv_cube_apply_eq hK hσ c
-  simpa [pow_succ] using this
 
 theorem dvd_centralizer_of_mem_centralizer_short {f : ℕ} (K : Type) [Field K] [Finite K]
     {σ : K ≃+* K} (hK : Nat.card K = (2 ^ f) ^ 3) (hσ : ∀ c, σ c = c ^ 2 ^ f)
@@ -32,7 +27,7 @@ theorem dvd_centralizer_of_mem_centralizer_short {f : ℕ} (K : Type) [Field K] 
     rw [Subgroup.mem_centralizer_iff] at ht
     exact Subgroup.mem_centralizer_singleton_iff.2 (ht s hs)
   have hS := CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof.card_d4ShortSL2
-    (sigma_pow_three_eq_one hK hσ)
+    (RankThree.PartTwo.Sec6.BThreeCensus.d4_sigma_pow_three hK hσ)
   rw [hK] at hS
   have hdvd : (2 ^ f) ^ 3 ∣
       Nat.card (CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof.d4ShortSL2 K σ.toRingHom) := by

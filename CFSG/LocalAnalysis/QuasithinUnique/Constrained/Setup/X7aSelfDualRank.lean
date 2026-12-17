@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aRankT
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aOrbit
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aSelfDual
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bDiagram
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -305,7 +306,7 @@ theorem invariant_dichotomy (ρ : Representation k G U) (hirr : ρ.IsIrreducible
     ∀ N : Submodule k (Fin n → k),
       (∀ g, ∀ v ∈ N, (toMatRep ρ bas g).mulVec v ∈ N) → N = ⊥ ∨ N = ⊤ := by
   intro N hN
-  have h := ((CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mp hirr).2
+  have h := ((SL2Modules.isIrreducible_iff ρ).mp hirr).2
   let N' : Submodule k U := N.comap bas.equivFun.toLinearMap
   have hN' : ∀ g, ∀ u ∈ N', ρ g u ∈ N' := by
     intro g u hu

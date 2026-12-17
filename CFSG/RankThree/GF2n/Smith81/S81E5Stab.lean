@@ -29,7 +29,7 @@ theorem forall_endo_w0_iff [CharP K 2] {δ : Fin (Tag.rank .E7) → ℤ} (hδ : 
     have h1 := h _ (e7Data_valid.xm_mem_rootGroup K δ 1)
     change ((e7Data_valid.xu K δ 1 : (Module.End K (V K))ˣ) : Module.End K (V K)) w0 = w0 at h1
     rw [e7Data_valid.xu_apply, one_smul, add_eq_left] at h1
-    exact (e7Data_valid.rootOp_single_ne_zero_iff cartan_symm_E7 hδ ⟨0, by decide⟩).2
+    exact (e7Data_valid.rootOp_single_ne_zero_iff StandardType.TableBExc.Three.cartan_symm_E7 hδ ⟨0, by decide⟩).2
       (hpr.trans hδ7) h1
   · intro hδ7 x hx
     obtain ⟨c, rfl⟩ := (e7Data_valid.mem_rootGroup K).1 hx

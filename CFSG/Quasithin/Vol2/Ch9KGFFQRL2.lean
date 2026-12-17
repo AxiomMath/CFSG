@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch9KGFFQR
 public import CFSG.Quasithin.Background.F918Z4bPrime
 public import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoPglFaithful
 
 public section
 
@@ -24,12 +26,12 @@ theorem autRankLe_psl2_sq {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prim
   intro E hE
   have h1 := card_le_mul_card_inf_ker (autFieldPart K) E
   rw [hΘ] at h1
-  have hinj := pglAction_injective_of_finite K
+  have hinj := RankThree.PartTwo.Sec4.Item434CharThree.pglAction_injective K
   have hFr : E ⊓ (autFieldPart K).ker ≤ (pglAction K).range := fun α hα =>
     mem_range_pglAction_of_autFieldPart_eq_one (MonoidHom.mem_ker.mp hα.2)
   have h2 := card_le_four_of_isElemAb2_pgl2 hodd
     ((hE.mono (inf_le_left : E ⊓ (autFieldPart K).ker ≤ E)).comap _ hinj)
-  rw [card_comap_of_le_range hinj hFr] at h2
+  rw [card_comap_eq_of_le_range hinj hFr] at h2
   refine rk_le_of_card_le_two_pow hE.isPGroup ?_
   calc Nat.card ↥E ≤ 2 * Nat.card ↥(E ⊓ (autFieldPart K).ker) := h1
     _ ≤ 2 * 4 := Nat.mul_le_mul_left _ h2

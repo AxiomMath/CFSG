@@ -13,6 +13,7 @@ public import Certificates.Kernel.Sporadic.L2.KG
 public import Certificates.Kernel.Sporadic.L2.KS0
 public import Certificates.Kernel.Sporadic.L2.KS1
 public import Certificates.Kernel.Sporadic.L2.KL
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -37,7 +38,7 @@ theorem hgr : ∀ x < 2997, grChk x = true := by
   by_cases h : x < 2880
   · exact slices (len := 160) (k := 18) (by norm_num) (by norm_num) grAll x h
   · unfold grChk grK
-    rw [nblt_f (show ¬ x < 2835 by omega)]
+    rw [CFSG.blt_false (show ¬ x < 2835 by omega)]
 
 theorem hte : ∀ x < 2997, teG x = true :=
   slices (len := 500) (k := 6) (by norm_num) (by norm_num) teAll
@@ -46,7 +47,7 @@ theorem hst : ∀ i < 76545, stepK i = true := by
   intro i hi
   have h := slices (len := 1000) (k := 77) (by norm_num) (by norm_num) stAll i hi
   unfold stepG at h
-  rwa [show Nat.blt i 76545 = true from nblt.2 hi] at h
+  rwa [show Nat.blt i 76545 = true from CFSG.blt_eq_true.2 hi] at h
 
 theorem aOK_k : CFSG.Sporadic.SuzRecog.LevelTwo.aOK = true := aOK_true vtxOK
 

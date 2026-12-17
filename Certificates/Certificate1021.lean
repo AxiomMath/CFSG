@@ -1,7 +1,6 @@
 
 module
 
-public import Certificates.Certificate1021Base1
 
 public import CFSG.Sporadic.Th.KernelContract
 public import Mathlib

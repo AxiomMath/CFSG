@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.HOm4Norm
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -10,21 +11,9 @@ open Matrix
 
 variable {K : Type} [Field K]
 
-theorem mul_mul_transpose_entry (A M B : Matrix (Fin 2) (Fin 2) K) (i j : Fin 2) :
-    (A * M * Bᵀ) i j = A i 0 * (M 0 0 * B j 0 + M 0 1 * B j 1) +
-      A i 1 * (M 1 0 * B j 0 + M 1 1 * B j 1) := by
-  simp only [Matrix.mul_apply, Fin.sum_univ_two, Matrix.transpose_apply]
-  ring
-
 theorem frM_mul (τ σ : K ≃+* K) : frM τ * frM σ = frM (τ * σ) :=
   MulEquiv.ext fun X => Multiplicative.toAdd.injective (by
     rw [MulAut.mul_apply, toAdd_frM, toAdd_frM, toAdd_frM, Matrix.map_map]
-    rfl)
-
-theorem frM_one : frM (1 : K ≃+* K) = 1 :=
-  MulEquiv.ext fun X => Multiplicative.toAdd.injective (by
-    rw [toAdd_frM, MulAut.one_apply]
-    ext i j
     rfl)
 
 theorem trM_frM (τ : K ≃+* K) : trM * frM τ = frM τ * trM :=
@@ -71,7 +60,7 @@ theorem not_isNS_trM : ¬ IsNS (trM : MulAut (VM K)) := by
   have e00 := congrFun (congrFun h1 0) 0
   have e10 := congrFun (congrFun h1 1) 0
   have f10 := congrFun (congrFun h2 1) 0
-  rw [mul_mul_transpose_entry] at e00 e10 f10
+  rw [mul_mul_transpose_apply] at e00 e10 f10
   simp at e00 e10 f10
   have hB : (B : Matrix (Fin 2) (Fin 2) K) 0 0 ≠ 0 := fun h0 => by
     rw [h0, mul_zero] at e00
@@ -226,7 +215,7 @@ theorem isUT_of_mul_e11 {A B : GL (Fin 2) K} {μ : K}
   have e10 := congrFun (congrFun h 1) 0
   have e01 := congrFun (congrFun h 0) 1
   have e11 := congrFun (congrFun h 1) 1
-  rw [mul_mul_transpose_entry] at e10 e01 e11
+  rw [mul_mul_transpose_apply] at e10 e01 e11
   simp at e10 e01 e11
   have hdA : (A : Matrix (Fin 2) (Fin 2) K).det ≠ 0 :=
     (Matrix.isUnit_iff_isUnit_det _).mp A.isUnit |>.ne_zero
@@ -252,7 +241,7 @@ theorem apply_smul_e11 {A B : GL (Fin 2) K} (hA : IsUT A) (hB : IsUT B) (τ : K 
   rw [toAdd_apply_smul_e11, toAdd_ofAdd]
   unfold IsUT at hA hB
   ext i j
-  rw [Matrix.smul_apply, mul_mul_transpose_entry]
+  rw [Matrix.smul_apply, mul_mul_transpose_apply]
   fin_cases i <;> fin_cases j <;> simp [hA, hB]
   ring
 

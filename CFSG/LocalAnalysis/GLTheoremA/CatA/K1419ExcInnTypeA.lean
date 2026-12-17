@@ -48,28 +48,6 @@ section FrameShape
 
 variable {τ : Tag} {L : Type} [Field L] {ν : ℕ}
 
-theorem l3u3_inn_weyl_perm {ρ : SL(ν, L) →* ModGL τ L}
-    {σ : Fin ν → Fin ν → Fin τ.rank → ℤ} (h : IsSLFrame ρ σ) {κ : ℤ} (hκ : κ ≠ 0)
-    (hnorm : ∀ a b, a ≠ b → iform (σ a b) (σ a b) = 2 * κ) {w : WeylGroup τ}
-    (hw : w ∈ Subgroup.closure {s : WeylGroup τ | ∃ γ ∈ frameRoots σ, s = rootReflection γ}) :
-    ∃ π : Equiv.Perm (Fin ν), ∀ x y, x ≠ y → w • σ x y = σ (π x) (π y) := by
-  induction hw using Subgroup.closure_induction with
-  | mem y hy =>
-    obtain ⟨γ, ⟨x, y', hxy, rfl⟩, rfl⟩ := hy
-    exact ⟨Equiv.swap x y', fun c d _ => h.rootReflection_smul hκ hnorm hxy c d⟩
-  | one => exact ⟨1, fun x y _ => by simp⟩
-  | mul u v _ _ hu hv =>
-    obtain ⟨πu, hu⟩ := hu
-    obtain ⟨πv, hv⟩ := hv
-    refine ⟨πu * πv, fun x y hxy => ?_⟩
-    rw [mul_smul, hv x y hxy, hu _ _ (πv.injective.ne hxy)]
-    rfl
-  | inv u _ hu =>
-    obtain ⟨π, hπ⟩ := hu
-    refine ⟨π⁻¹, fun x y hxy => ?_⟩
-    rw [inv_smul_eq_iff, hπ _ _ (π⁻¹.injective.ne hxy)]
-    simp
-
 theorem l3u3_inn_false_of_unitary (hν : 3 ≤ ν) {ρ : SL(ν, L) →* ModGL τ L}
     {σ : Fin ν → Fin ν → Fin τ.rank → ℤ} (h : IsSLFrame ρ σ) {κ : ℤ} (hκ : κ ≠ 0)
     (hnorm : ∀ a b, a ≠ b → iform (σ a b) (σ a b) = 2 * κ)
@@ -78,7 +56,7 @@ theorem l3u3_inn_false_of_unitary (hν : 3 ≤ ν) {ρ : SL(ν, L) →* ModGL τ
     (hin : ∃ w ∈ Subgroup.closure {s : WeylGroup τ | ∃ γ ∈ frameRoots σ, s = rootReflection γ},
       ∀ γ ∈ frameRoots σ, φ γ = w • γ) : False := by
   obtain ⟨w, hw, hwφ⟩ := hin
-  obtain ⟨π', hπ'⟩ := l3u3_inn_weyl_perm h hκ hnorm hw
+  obtain ⟨π', hπ'⟩ := Assembly.frame_weyl_perm h hκ hnorm hw
   have key : ∀ x y : Fin ν, x ≠ y → π y = π' x := fun x y hxy => by
     have h1 := hwφ (σ x y) ⟨x, y, hxy, rfl⟩
     rw [hπ x y hxy, hπ' x y hxy] at h1
@@ -114,7 +92,7 @@ theorem l3u3_inn_typeA_false (hF : L3U3Facts) (hT : rootDiagUnit τ a ∈ S.D.to
         (compRank (componentRoots (rootCharHom a) i) + 1) ≤ 1 * 2 :=
       Nat.mul_le_mul h1 (by omega)
     omega
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   have h3L : ((3 : ℕ) : L) ≠ 0 := by
     rw [Ne, CharP.cast_eq_zero_iff L 2]
     norm_num
@@ -155,10 +133,10 @@ theorem l3u3_inn_typeA_false (hF : L3U3Facts) (hT : rootDiagUnit τ a ∈ S.D.to
     subst hr2
     have : Fact (Nat.Prime 2) := ⟨hr⟩
     obtain ⟨σQ, hσc, f, hf1, hfker, hf2⟩ := split_exists_hom S hT i hν hψ hΨ π hπ hr hchar he hq
-    obtain ⟨hfinK, hKcard⟩ := finite_card_fixSubfield (L := L) (r := 2) (n := e * s)
+    obtain ⟨hfinK, hKcard⟩ := HardMathSupport.Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := 2) (n := e * s)
       (Nat.mul_pos he hs0) σQ hσc
     have hperf : Group.IsPerfect SL(ν, ↥(fixSubfield σQ)) :=
-      CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hν
+      ClassicalModels.specialLinear_isPerfect_of_three_le hν
     have hRf : f.range = rationalComponent S.ρ S.Γ (rootCharHom a) i :=
       le_antisymm (hf2 hperf) hf1
     let g : SL(ν, ↥(fixSubfield σQ)) →* ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) :=

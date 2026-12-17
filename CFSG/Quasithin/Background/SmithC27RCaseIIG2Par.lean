@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.SmithC27RCaseIOrd
 public import CFSG.Quasithin.Background.SmithC27RMS
 public import CFSG.Quasithin.Background.SmithC27RTypeGen
 public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
@@ -70,7 +73,7 @@ theorem isG2Block_of_card_autOn (h : Hyp27 H R M K) (hs : StarHyp R K V)
   · let e : (↥K ⧸ CFSG.pCore 2 ↥K) ≃* ↥(alternatingGroup (Fin 6)) :=
       (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
         (QuotientGroup.quotientKerEquivOfSurjective α hα)
-    rw [Nat.card_congr e.toEquiv, Setup.X3.card_alt6] at hN
+    rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hN
     omega
   · let e : (↥K ⧸ CFSG.pCore 2 ↥K) ≃* ↥(CFSG.Assembly.LowTwoRank.StatedSp 2 F) :=
       (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
@@ -87,7 +90,7 @@ variable (hd : G2StarData R K V)
 include hd
 
 omit [Finite G] in
-theorem card_K : Nat.card ↥(autOn K V) = 6048 := SBc11.card_of_isPSU_three_three hd.psu
+theorem card_K : Nat.card ↥(autOn K V) = 6048 := Vol2.Ch11.SecA.card_of_isPSU_three hd.psu
 
 omit [Finite G] in
 theorem center_K : Subgroup.center ↥(autOn K V) = ⊥ :=

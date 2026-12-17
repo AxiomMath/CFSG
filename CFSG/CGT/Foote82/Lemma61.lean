@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Foote82.Setup
 import CFSG.Quasithin.Background.G11Basic
+import CFSG.Mathlib.Algebra.Ring.Nat
 
 public section
 
@@ -10,16 +11,6 @@ namespace CFSG.CGT.Foote82
 open CFSG.Open CFSG.Quasithin.G11
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V]
-
-private theorem sub_one_pow_two_pow {R : Type*} [Ring R] (h2 : (2 : R) = 0) (x : R) (k : ℕ) :
-    (x - 1) ^ 2 ^ k = x ^ 2 ^ k - 1 := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    have hsq : ∀ y : R, (y - 1) ^ 2 = y ^ 2 - 1 := fun y => by
-      have : (y - 1) ^ 2 = y ^ 2 - 1 - 2 * (y - 1) := by noncomm_ring
-      rw [this, h2, zero_mul, sub_zero]
-    rw [pow_succ, pow_mul, pow_mul, ih, hsq]
 
 private theorem sub_one_pow_eq_zero {s : GLV V} (hs : IsPGroup 2 (Subgroup.zpowers s)) :
     ∃ k : ℕ, ((s : Module.End (ZMod 2) V) - 1) ^ 2 ^ k = 0 := by
@@ -99,7 +90,7 @@ private theorem apply_eq_zero_of_commSpace {L : Subgroup (GLV V)} (hperf : ⁅L,
     fun c hc => ⟨hc.2, hNC c hc⟩
   rcases hmin _ hInv hKC inf_le_left with hKeq | hKeq
   · exfalso
-    obtain ⟨w, hwW, hwC⟩ := _root_.IsConcreteLE.exists_of_lt hCW
+    obtain ⟨w, hwW, hwC⟩ := _root_.exists_mem_notMem_of_lt hCW
     have key : ∀ j : ℕ, (N ^ j) w ∈ commSpace L ⊤ ∧
         (N ^ j) w ∉ fixedSpace L ⊓ commSpace L ⊤ := by
       intro j
@@ -174,5 +165,13 @@ theorem Setup6.lemma61 {G S L : Subgroup (GLV V)} (h : Setup6 G S L) {s : GLV V}
   refine _root_.CFSG.CGT.Foote82.lemma61 hperf h.irrTilde (fun l hl => ?_) ?_
   · exact ((Subgroup.mem_centralizer_iff.1 (hLC hl).2) s hs).symm
   · exact h.isPGroup.to_le (Subgroup.zpowers_le.2 hs)
+
+end CFSG.CGT.Foote82
+
+end
+
+namespace CFSG.CGT.Foote82
+open CFSG.Quasithin.G11
+variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 
 end CFSG.CGT.Foote82

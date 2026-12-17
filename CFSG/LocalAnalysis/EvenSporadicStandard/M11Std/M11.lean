@@ -17,7 +17,7 @@ theorem center_eq_bot_of_isSporadic
     {Y : Type} [Group Y] (hY : IsSporadic Y .M11) : center Y = ⊥ := by
   obtain ⟨e₀⟩ := hY
   have e : Y ≃* NativeSporadic.M11 := e₀
-  have hc : Subgroup.center NativeSporadic.M11 = ⊥ := CFSG.Sporadic.Schreier.m11_center_eq_bot'
+  have hc : Subgroup.center NativeSporadic.M11 = ⊥ := ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot
   refine eq_bot_iff.2 fun z hz => ?_
   have hz' : e z ∈ Subgroup.center NativeSporadic.M11 := by
     rw [mem_center_iff]

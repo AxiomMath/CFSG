@@ -3,6 +3,10 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFactG2RuBasic
 public import CFSG.Sporadic.Schreier.RuSEnum
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.RankThree.Native.PermEnumeration
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 @[expose] public noncomputable section
 
@@ -10,34 +14,6 @@ namespace CFSG.Quasithin.H13.Ch4.G2Ru
 
 open CFSG.Sporadic.RuSchreier CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates
   CFSG.Certificates.Native
-
-theorem isInvA_of_rep {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : Rep n t g) :
-    isInvA n t (invCand n t) = true := by
-  rw [isInvA, allLt_iff]
-  intro i hi
-  have hr := rep_invCand' ht
-  simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
-  refine ⟨ht.lt hi, ?_⟩
-  rw [ht.apply hi, hr.apply (g ⟨i, hi⟩).2]
-  simp
-
-theorem permOfArr_of_rep {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : Rep n t g) :
-    permOfArr n t = g :=
-  Rep.unique (rep_permOfArr (isInvA_of_rep ht)).1 ht
-
-theorem mul_comm_of_sq' {G : Type*} [Group G] {E : Subgroup G} (hsq : ∀ x ∈ E, x * x = 1)
-    {a b : G} (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a := by
-  have hab := hsq _ (E.mul_mem ha hb)
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right (hsq a ha)
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right (hsq b hb)
-  rw [← inv_eq_of_mul_eq_one_right hab, mul_inv_rev, ha', hb']
-
-theorem countP_range_eq_card (n : ℕ) (p : ℕ → Bool) :
-    (List.range n).countP p = ((Finset.range n).filter fun k => p k = true).card := by
-  have h := Nat.count_eq_card_filter_range (fun k => p k = true) n
-  rw [Nat.count] at h
-  rw [← h]
-  simp only [Bool.decide_eq_true]
 
 theorem mem_g2Inv_toList {t : Array ℕ} : t ∈ g2Inv.toList ↔
     ∃ a < ruLevS[0]!.pts.size, ∃ b < ruLevS[1]!.pts.size,
@@ -51,11 +27,11 @@ section Inv
 
 theorem ruChainS4060_arrays : ChainArrays ruChainS4060 ((ruField4060 4).extract 0 4)
     (ruField4060 4) (ruBaseArr 4060 ruS4060ChainBase) (ruWordsArr 4 6 ruS4060ChainDerivations) :=
-  ruChain_arrays ruInv_check.1
+  ruChain_arrays Certificates.certificate2250.1
 
 theorem g2Inv_spec {k : ℕ} (hk : k < g2Inv.size) :
     ∃ g ∈ ruS, orderOf g = 2 ∧ Rep 4060 g2Inv[k]! g := by
-  have h := ruInv_check.1
+  have h := Certificates.certificate2250.1
   have hA := ruChainS4060_arrays
   have hmem : g2Inv[k]! ∈ g2Inv.toList := by
     rw [getElem!_pos g2Inv k hk]
@@ -69,7 +45,7 @@ theorem g2Inv_spec {k : ℕ} (hk : k < g2Inv.size) :
 
 theorem exists_g2Inv {g : Equiv.Perm (Fin 4060)} (hg : g ∈ ruS) (h2 : orderOf g = 2) :
     ∃ k < g2Inv.size, Rep 4060 g2Inv[k]! g := by
-  have h := ruInv_check.1
+  have h := Certificates.certificate2250.1
   have hA := ruChainS4060_arrays
   rw [← ruChainS4060_sub] at hg
   obtain ⟨a, ha, b, hb, rfl⟩ := chain_exists_prod2 hA (by norm_num) h
@@ -89,7 +65,7 @@ def g2InvElt (k : ℕ) : Equiv.Perm (Fin 4060) := permOfArr 4060 g2Inv[k]!
 
 theorem rep_g2InvElt {k : ℕ} (hk : k < g2Inv.size) : Rep 4060 g2Inv[k]! (g2InvElt k) := by
   obtain ⟨g, -, -, hg⟩ := g2Inv_spec hk
-  rw [g2InvElt, permOfArr_of_rep hg]
+  rw [g2InvElt, RankThree.Native.permOfArr_eq_of_rep hg]
   exact hg
 
 end Inv
@@ -119,8 +95,8 @@ theorem g2Com_iff {t u : Array ℕ} {g h : Equiv.Perm (Fin 4060)} (ht : Rep 4060
   refine ⟨fun h => h.2, fun hgh => ⟨allLt_iff.2 fun x hx => ?_, hgh⟩⟩
   have h1 := (rep_compA ht hu).apply (by omega : x < 4060)
   have h2 := (rep_compA hu ht).apply (by omega : x < 4060)
-  rw [compA_get (by omega : x < 4060)] at h1
-  rw [compA_get (by omega : x < 4060)] at h2
+  rw [CertificateChecks.KernelSpor.OddCore.compA_get (by omega : x < 4060)] at h1
+  rw [CertificateChecks.KernelSpor.OddCore.compA_get (by omega : x < 4060)] at h2
   rw [beq_iff_eq, h1, h2, hgh]
 
 open scoped Classical in
@@ -175,14 +151,14 @@ theorem comM_of_mem_g2Idx (hE : ∀ x ∈ E, x * x = 1) {i j : ℕ} (hi : i ∈ 
     (hj : j ∈ g2Idx E) : (g2ComM[i]!)[j]! = true := by
   rw [g2ComM_get (lt_of_mem_g2Idx hi) (lt_of_mem_g2Idx hj),
     g2Com_iff (rep_g2InvElt (lt_of_mem_g2Idx hi)) (rep_g2InvElt (lt_of_mem_g2Idx hj))]
-  exact mul_comm_of_sq' hE (mem_of_mem_g2Idx hi) (mem_of_mem_g2Idx hj)
+  exact comm_of_sq hE (mem_of_mem_g2Idx hi) (mem_of_mem_g2Idx hj)
 
 theorem keepM_of_mem_g2Idx (hE : ∀ x ∈ E, x * x = 1) (h63 : 63 ≤ (g2Idx E).card) {i j : ℕ}
     (hi : i ∈ g2Idx E) (hj : j ∈ g2Idx E) (hij : i ≠ j) : (g2KeepM[i]!)[j]! = true := by
   rw [g2KeepM_get (lt_of_mem_g2Idx hi) (lt_of_mem_g2Idx hj)]
   simp only [Bool.and_eq_true, bne_iff_ne, ne_eq, decide_eq_true_eq]
   refine ⟨⟨hij, comM_of_mem_g2Idx hE hi hj⟩, ?_⟩
-  rw [g2Cn, countP_range_eq_card]
+  rw [g2Cn, countP_range]
   refine le_trans h63 (Finset.card_le_card fun k hk => ?_)
   rw [Finset.mem_filter, Bool.and_eq_true]
   exact ⟨Finset.mem_range.2 (lt_of_mem_g2Idx hk), comM_of_mem_g2Idx hE hi hk,
@@ -190,7 +166,7 @@ theorem keepM_of_mem_g2Idx (hE : ∀ x ∈ E, x * x = 1) (h63 : 63 ≤ (g2Idx E)
 
 theorem deg_of_mem_g2Idx (hE : ∀ x ∈ E, x * x = 1) (h63 : 63 ≤ (g2Idx E).card) {i : ℕ}
     (hi : i ∈ g2Idx E) : 62 ≤ g2DegA[i]! := by
-  rw [g2DegA_get (lt_of_mem_g2Idx hi), countP_range_eq_card]
+  rw [g2DegA_get (lt_of_mem_g2Idx hi), countP_range]
   have h1 : ((g2Idx E).erase i).card ≤
       ((Finset.range g2Inv.size).filter fun j => (g2KeepM[i]!)[j]! = true).card :=
     Finset.card_le_card fun j hj => by

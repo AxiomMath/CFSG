@@ -4,6 +4,7 @@ import CFSG.LocalAnalysis.StandardType.GGHdRo7SUSmallModelsBDAuxB
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7SUSmallDefs
 import CFSG.LocalAnalysis.StandardType.GGRCSignedCoxeterB
 import CFSG.LocalAnalysis.StandardType.GGRCSignedCoxeterD
+import CFSG.Shared.Certificates.Data.SUSmallBase
 
 public section
 
@@ -230,7 +231,7 @@ private lemma hdRo7SmBDAux_reflB8_eq_sgn :
   intro k
   fin_cases k <;>
     simp [hdRo7SmBDAux_reflB8, Module.reflection_apply, hdRo7SmBDAux_b8fst,
-      hdRo7SmBDAux_b8snd, hdRo7SmBDAux_smDual_apply, smDot,
+      hdRo7SmBDAux_b8snd, hdRo7SmAAux_smDual_apply, smDot,
       Pi.basisFun_apply, Fin.sum_univ_succ] <;> decide
 
 private lemma hdRo7SmBDAux_reflD8_prod :

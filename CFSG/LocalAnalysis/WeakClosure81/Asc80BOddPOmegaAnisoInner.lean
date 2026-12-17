@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSem
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSemilinearDataEmbedding
 import CFSG.LocalAnalysis.WeakClosure81.Asc80BOddPOmegaAnisoNeg
 import CFSG.LocalAnalysis.WeakClosure81.Asc80BOddPOmegaAnisoWeights
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -24,17 +25,6 @@ private lemma matrixLinearIso_scalar' {K : Type} [Field K] {d : ℕ} (c : Kˣ) :
   rw [matrixLinearEquiv_apply]
   funext i
   simp [GeneralLinearGroup.coe_scalar, Matrix.mulVec_diagonal]
-
-private theorem matrixProjectiveConjugationHom_derivedInclusion' {K : Type} [Field K]
-    {d : ℕ} (Q : QuadraticForm K (Fin d → K)) (A : matrixDerived Q) :
-    matrixProjectiveConjugationHom Q (matrixDerivedInclusion Q A) =
-      MulAut.conj (matrixProjectiveProjection Q A) := by
-  apply MulEquiv.ext
-  intro x
-  obtain ⟨B, rfl⟩ := matrixProjectiveProjection_surjective Q x
-  change matrixProjectiveConjugation Q _ (matrixProjectiveProjection Q B) = _
-  rw [matrixProjectiveConjugation_mk, MulAut.conj_apply, ← map_inv, ← map_mul, ← map_mul]
-  congr 1
 
 private theorem matrixProjectiveConjugationHom_eq_of_left_eq_mul_scalar' {K : Type}
     [Field K] {d : ℕ} {Q : QuadraticForm K (Fin d → K)} {g h : similarityPairs Q}
@@ -146,12 +136,12 @@ theorem mem_conj_range_of_isometric_lifts (h2 : (2 : K) ≠ 0) (hd7 : 7 ≤ d) (
   have hAQ' : ∀ v, Q (A0 v) = Q v := by
     intro v
     have h := hBisoA v v
-    rw [polar_self_eq_two_mul, polar_self_eq_two_mul] at h
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq] at h
     exact mul_left_cancel₀ h2 h
   have hBQ' : ∀ v, Q (B0 v) = Q v := by
     intro v
     have h := hBisoB v v
-    rw [polar_self_eq_two_mul, polar_self_eq_two_mul] at h
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq] at h
     exact mul_left_cancel₀ h2 h
   have hAB' : ∀ v, A0 (B0 v) = B0 (A0 v) := by
     intro v
@@ -258,7 +248,7 @@ theorem mem_conj_range_of_isometric_lifts (h2 : (2 : K) ≠ 0) (hd7 : 7 ≤ d) (
     rfl
   have hκ : matrixProjectiveConjugationHom Q ga = matrixProjectiveConjugationHom Q g' :=
     matrixProjectiveConjugationHom_eq_of_left_eq_mul_scalar' c hleft hright
-  rw [hκ, matrixProjectiveConjugationHom_derivedInclusion']
+  rw [hκ, ComponentInitial.OrthogonalOuter.matrixProjectiveConjugationHom_derivedInclusion]
   exact ⟨matrixProjectiveProjection Q M', rfl⟩
 
 end CFSG.LocalAnalysis.WeakClosure81.POmegaOuter

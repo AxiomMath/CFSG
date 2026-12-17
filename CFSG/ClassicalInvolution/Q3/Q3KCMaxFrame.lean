@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3KCSat
 public import CFSG.ClassicalInvolution.Q3.Q3TIYTPShape
+import CFSG.ClassicalInvolution.Q3.Q3NHVertex
 
 set_option linter.unusedSectionVars false
 
@@ -121,7 +122,7 @@ theorem lieCovers3_of_maximal (hΩ : InClass3 Ω) (hex : ExactMembers3 Ω)
       rintro w ⟨L', hL', hw⟩
       by_cases hLL : L = L'
       · subst hLL
-        exact (Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le hw.subnormal hx)).symm
+        exact (Subgroup.mem_centralizer_singleton_iff.mp (IsSubnormal.le hw.subnormal hx)).symm
       · exact (h𝒦.comm L hL L' hL' hLL x hx w hw.mem).symm
     exact h1.trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr ha))
   have hKmem : ∀ L ∈ 𝒦, L ∈ centralizingMembers Ω {a} := fun L hL => ⟨h𝒦.subset hL, hKa L hL⟩
@@ -140,7 +141,7 @@ theorem lieCovers3_of_maximal (hΩ : InClass3 Ω) (hex : ExactMembers3 Ω)
       ¬ ∀ q ∈ (D.hom i).range, π ⟨w, hwY⟩ * q = q * π ⟨w, hwY⟩
   ·
     obtain ⟨L, hL, w, hw, hwY, hnc⟩ := hmv
-    exact ⟨L, hKS L hL, hKa L hL, le_range_of_not_centralizes D (hΦ (hKmem L hL))
+    exact ⟨L, hKS L hL, hKa L hL, Q3NH.le_range_of_not_centralizes' D (hΦ (hKmem L hL))
       (m := π ⟨w, hwY⟩) ⟨⟨w, hwY⟩, Subgroup.mem_subgroupOf.mpr hw.mem, rfl⟩ hnc⟩
   push Not at hmv
   have hfix : ∀ (f : G) (hf : f ∈ frameGroup 𝒦), ∀ q ∈ (D.hom i).range,

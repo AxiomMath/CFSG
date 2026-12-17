@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.SzVBA5Loc
 public import CFSG.Quasithin.Recognition.Kleidman.VBOdd.Perm
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -13,24 +14,14 @@ section Pair
 
 variable {H : Type*} [Group H] {z : H}
 
-theorem pair_mul_of_sq (hzz : z * z = 1) {a b : H} (ha : a = 1 ∨ a = z) (hb : b = 1 ∨ b = z) :
-    a * b = 1 ∨ a * b = z := by
-  rcases ha with ha | ha <;> rcases hb with hb | hb <;> simp [ha, hb, hzz]
-
-theorem pair_inv_of_sq (hzz : z * z = 1) {a : H} (ha : a = 1 ∨ a = z) :
-    a⁻¹ = 1 ∨ a⁻¹ = z := by
-  rcases ha with ha | ha
-  · simp [ha]
-  · exact Or.inr (by rw [ha]; exact inv_eq_of_mul_eq_one_right hzz)
-
 theorem not_mem_pair_mul {p e : H} (hzz : z * z = 1) (hp1 : p ≠ 1) (hpz : p ≠ z)
     (he : e = 1 ∨ e = z) : p * e ≠ 1 ∧ p * e ≠ z := by
   have hp : p = p * e * e⁻¹ := (mul_inv_cancel_right p e).symm
   refine ⟨fun h => ?_, fun h => ?_⟩
-  · rcases pair_mul_of_sq hzz (Or.inl h) (pair_inv_of_sq hzz he) with h' | h'
+  · rcases sqA_mul hzz (Or.inl h) (sqA_inv hzz he) with h' | h'
     · exact hp1 (hp.trans h')
     · exact hpz (hp.trans h')
-  · rcases pair_mul_of_sq hzz (Or.inr h) (pair_inv_of_sq hzz he) with h' | h'
+  · rcases sqA_mul hzz (Or.inr h) (sqA_inv hzz he) with h' | h'
     · exact hp1 (hp.trans h')
     · exact hpz (hp.trans h')
 
@@ -80,7 +71,7 @@ theorem four_mem_pair_comm (hzz : z * z = 1) (hta : ta * ta = 1) (htya : tya * t
         = ta * tya * tb * tyb * ((ea * ea) * (eb * eb)) := by rw [hinv]; ac_rfl
       _ = ta * tya * tb * tyb := by rw [hea2, heb2]; simp
   rw [← e]
-  exact pair_mul_of_sq hzz h (pair_mul_of_sq hzz hea heb)
+  exact sqA_mul hzz h (sqA_mul hzz hea heb)
 
 end Algebra
 
@@ -137,7 +128,7 @@ theorem four_ne_of_tDataG {W : Subgroup G} (hW : IsElemAbelian 2 W)
   obtain ⟨ρ, hρ⟩ : ∃ ρ : ↥P →* MulAut ↥W,
       ∀ (x : ↥P) (a : ↥W), ((ρ x a : ↥W) : G) = x * a * (x : G)⁻¹ :=
     ⟨(conjAct W).comp (Subgroup.inclusion hPN),
-      fun x a => OddAux.conjAct_coe W (Subgroup.inclusion hPN x) a⟩
+      fun x a => AutOn.coe_conjAct_apply W (Subgroup.inclusion hPN x) a⟩
   obtain ⟨tW, htW⟩ : ∃ tW : ConjSet P V → ↥W, ∀ a, ((tW a : ↥W) : G) = t a :=
     ⟨fun a => ⟨t a, ht.t_mem a⟩, fun a => rfl⟩
   obtain ⟨zW, hzW⟩ : ∃ zW : ↥W, (zW : G) = z := ⟨⟨z, ht.z_mem⟩, rfl⟩
@@ -192,7 +183,7 @@ theorem four_ne_of_tDataG {W : Subgroup G} (hW : IsElemAbelian 2 W)
         Finset.prod_singleton]
       simp only [mul_assoc]
     rcases hker {p1, p2, p3, p4} (by rw [hprod]; exact hc) with hI | hI
-    · exact Finset.insert_ne_empty _ _ hI
+    · exact (Finset.insert_nonempty _ _).ne_empty hI
     · have hc4 := Finset.card_le_four (a := p1) (b := p2) (c := p3) (d := p4)
       rw [hI, Finset.card_univ] at hc4
       omega
@@ -237,7 +228,7 @@ theorem exists_comm_not_mem (F : A5Facts P T V z) {w : G} (hw : w ∈ P) (hw2 : 
   have hact : ∀ c : ConjSet P V, w * t c * w⁻¹ = t (y • c) ∨ w * t c * w⁻¹ = t (y • c) * z :=
     fun c => ht.act y c
   have hcommz : ∀ c, z * t c = t c * z := fun c =>
-    F7.isElemAbelian_comm F.abel ht.z_mem (ht.t_mem c)
+    StandardType.a8nr_comm_of_mem F.abel ht.z_mem (ht.t_mem c)
   have hcomm_aux : ∀ c : ConjSet P V, ∃ e : G, (e = 1 ∨ e = z) ∧
       w * t c * w⁻¹ * (t c)⁻¹ = t (y • c) * t c * e := by
     intro c

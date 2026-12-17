@@ -137,7 +137,7 @@ theorem i466a_of (hQ4 : S466aQ4) (h464 : I464) (h465 : I465) : I466a := by
   by_cases hq : 4 ≤ Fintype.card F
   · exact hQ4 G M T L F φ c α β hα hαβ hq
   · obtain ⟨n, hn⟩ := c.via.1
-    have h2 : 2 ≤ Fintype.card F := two_le_card_field
+    have h2 : 2 ≤ Fintype.card F := RankThree.GF2n.Stroth80.Sp6NoEmb.two_le_card
     have hq2 : Fintype.card F = 2 := by
       rw [hn] at hq h2 ⊢
       rcases n with _ | _ | n

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenFifteen
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenTwentyOneModelQTwo
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -144,15 +145,6 @@ private lemma fixed_of_index_le_two_T3J2 {W : Type} [CommGroup W] [Finite W]
   rw [hρ h (e.symm x)]
   exact congrArg e ((mem_fixV.1 hfixA') h h.2)
 
-private lemma one_le_of_card_eq_sq_T3J2 {F : Type} [Field F] [Finite F] {n : ℕ}
-    (hFcard : Nat.card F = (2 ^ n) ^ 2) : 1 ≤ n := by
-  by_contra h
-  have h0 : n = 0 := by omega
-  rw [h0] at hFcard
-  simp at hFcard
-  have hlt := Finite.one_lt_card (α := F)
-  omega
-
 theorem le_of_mem_aSet_of_two_le_of_natSUn {W : Type} [CommGroup W] [Finite W]
     {H Y A : Subgroup (MulAut W)} {n k : ℕ} (hk : 2 ≤ k) (hNat : NatSUn H ⊤ ⊥ 4 n)
     (hYN : Y ≤ Subgroup.normalizer (H : Set (MulAut W))) (hA : A ∈ E3.aSet k Y) :
@@ -161,7 +153,7 @@ theorem le_of_mem_aSet_of_two_le_of_natSUn {W : Type} [CommGroup W] [Finite W]
   let := hFld
   let := hFfin
   obtain ⟨hAY, -, hAab, hAfix⟩ := hA
-  have hn1 : 1 ≤ n := one_le_of_card_eq_sq_T3J2 hFcard
+  have hn1 : 1 ≤ n := StandardType.ClassicalPosition.fePSU_f_pos hFcard
   let e : W ≃ (Fin 4 → F) := toAddEquiv_T3J2 ψ
   let ρ : ↥A →* Equiv.Perm (Fin 4 → F) := permConj_T3J2 e A
   have hρ : ∀ (a : ↥A) (w : W), ρ a (e w) = e ((a : MulAut W) w) :=

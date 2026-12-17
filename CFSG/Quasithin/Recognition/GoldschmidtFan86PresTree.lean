@@ -49,7 +49,7 @@ theorem fanTreeNoD10_of_inputs (hI : FanTailInputs) : FanTreeNoD10 := by
   obtain ⟨L, -, h65, -⟩ := hI V G Γ F
   obtain ⟨e⟩ := h65.2 α hα
   have h := Nat.card_congr (e.symm.trans e').toEquiv
-  rw [card_sz_zero_eq_twenty, DihedralGroup.nat_card] at h
+  rw [CFSG.Quasithin.card_sz_zero, DihedralGroup.nat_card] at h
   omega
 
 theorem fanTreeOrder_of_tail (hI : FanTailInputs) (hT : FanTail) : FanTreeOrder := by

@@ -60,13 +60,13 @@ variable {K : Type} [Group K] {D : UniversalRootDatum K} {s l : Fin D.rank}
 
 theorem reflection_pair_bS (hcsl : D.cartan s l = -2) (z : ℤ × ℤ) :
     reflection D.cartan s (pair s l z) = pair s l (bS z) := by
-  rw [reflection_pair_left l (D.isFiniteType.apply_self s), hcsl]
+  rw [reflection_pair_left l (D.isFiniteType.isGeneralizedCartan.diag s), hcsl]
   congr 1
   simp [bS]
 
 theorem reflection_pair_bL (hcls : D.cartan l s = -1) (z : ℤ × ℤ) :
     reflection D.cartan l (pair s l z) = pair s l (bL z) := by
-  rw [reflection_pair_right s (D.isFiniteType.apply_self l), hcls]
+  rw [reflection_pair_right s (D.isFiniteType.isGeneralizedCartan.diag l), hcls]
   exact congrArg _ (Prod.ext (by simp [bL]) (by simp only [bL]; ring))
 
 theorem pair_mem_roots_zB2 (hcsl : D.cartan s l = -2) (hcls : D.cartan l s = -1) :
@@ -75,10 +75,10 @@ theorem pair_mem_roots_zB2 (hcsl : D.cartan s l = -2) (hcls : D.cartan l s = -1)
   have h01 : pair s l (0, 1) ∈ D.roots := by rw [pair_zero_one]; exact single_mem_roots l
   have hS : ∀ z, pair s l z ∈ D.roots → pair s l (bS z) ∈ D.roots := fun z h => by
     rw [← reflection_pair_bS hcsl]
-    exact reflection_mem_roots s h
+    exact StandardType.PsiDiag.reflection_mem_roots s h
   have hL : ∀ z, pair s l z ∈ D.roots → pair s l (bL z) ∈ D.roots := fun z h => by
     rw [← reflection_pair_bL hcls]
-    exact reflection_mem_roots l h
+    exact StandardType.PsiDiag.reflection_mem_roots l h
   simp only [zB2, Finset.mem_insert, Finset.mem_singleton]
   rintro z (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
   · exact h10
@@ -115,7 +115,7 @@ variable {K : Type} [Group K] {D : UniversalRootDatum K} {F : Type} [Field F]
 
 theorem ne_of_cartan_neg_two (hcsl : D.cartan s l = -2) : s ≠ l := by
   rintro rfl
-  rw [D.isFiniteType.apply_self] at hcsl
+  rw [D.isFiniteType.isGeneralizedCartan.diag] at hcsl
   norm_num at hcsl
 
 theorem mem_zB2_of_pair_mem (hdiv : D.divisible = ∅) (hcsl : D.cartan s l = -2)
@@ -241,7 +241,7 @@ theorem x_add' {γ : Fin D.rank → ℤ} (hγ : γ ∈ D.roots) (c d : F) :
 
 theorem x_neg' {γ : Fin D.rank → ℤ} (hγ : γ ∈ D.roots) (c : F) : x γ (-c) = (x γ c)⁻¹ := by
   have h := x_add' hE hγ c (-c)
-  rw [add_neg_cancel, x_zero hE hγ] at h
+  rw [add_neg_cancel, Steinberg.ChevalleyExtras.x_zero hE hγ] at h
   exact (eq_inv_of_mul_eq_one_right h.symm)
 
 theorem conj_eq_comm {γ δ : Fin D.rank → ℤ} (hγ : γ ∈ D.roots) (t v : F) :

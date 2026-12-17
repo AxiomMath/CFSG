@@ -17,6 +17,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264Parts
 public import CFSG.LocalAnalysis.GLTheoremA.S4S.I145GW
 public import CFSG.LocalAnalysis.GLTheoremA.S4S.KData
 public import CFSG.Milestones.CL_LIT_Gorenstein_Walter_L_balance
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -25,8 +28,7 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S267.Gen
 open CFSG.Open Matrix CFSG.Assembly.LowTwoRank CFSG.SectionRank.OddCover
 open CFSG.HardMathSupport.Solomon.Coordinator (i1020_map_witness i1020_quotient_witness
   i1020_le_glaTwoLocalRank)
-open CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier (exists_hom_of_cover scalars_le_center
-  dvd_card_scalars)
+open CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier (exists_hom_of_cover dvd_card_scalars)
 open CFSG.RankThree.PerfectCover (hopfMultiplier hopfMultiplierEquivGriess)
 
 private theorem witness_of_commute {G A : Type*} [Group G] [CommGroup A] {r k : ℕ}
@@ -61,13 +63,6 @@ private theorem witness_of_commute {G A : Type*} [Group G] [CommGroup A] {r k : 
 section Torus
 
 variable {F : Type} [Field F]
-
-private theorem neg_one_ne_one_of_card_pow [Finite F] {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2)
-    (hF : Nat.card F = ℓ ^ e) : (-1 : F) ≠ 1 := by
-  have : Fintype F := Fintype.ofFinite F
-  rw [Ne, neg_one_eq_one_iff, FiniteField.even_card_iff_char_two, ← Nat.card_eq_fintype_card, hF]
-  have := Nat.odd_iff.1 ((hℓ.odd_of_ne_two hℓ2).pow (n := e))
-  omega
 
 private def sgnVec (n : ℕ) (F : Type) [Field F] : Fin n → Fˣ :=
   fun i => if i.val < 2 then -1 else 1
@@ -123,11 +118,11 @@ private theorem exists_zeta_torus [Finite F] {n ℓ f r : ℕ} (hℓ : ℓ.Prime
       (v : (Fin m → ZMod r) →+ (Fin n → ZMod r)), (∀ u, ∑ i, v u i = 0) →
         ∀ u, torusWit ζ hζ v u ∈ H := by
   rcases hH with ⟨hK, rfl, hrq⟩ | ⟨hK, rfl, hrq⟩
-  · obtain ⟨ζ, hζ⟩ := exists_zeta (K := F) (r := r) (by rw [hK]; exact hrq)
+  · obtain ⟨ζ, hζ⟩ := StandardType.TableBSymp.exists_orderOf_eq_of_dvd (K := F) (p := r) (by rw [hK]; exact hrq)
     exact ⟨ζ, hζ, fun hζ' m v hv u => torusWit_mem_SL hζ' v hv u⟩
   · have hq : 1 ≤ ℓ ^ f := Nat.one_le_pow _ _ hℓ.pos
-    obtain ⟨ζ, hζ⟩ := exists_zeta (K := F) (r := r)
-      (by rw [hK, sq_sub_one_eq hq]; exact Dvd.dvd.mul_right hrq _)
+    obtain ⟨ζ, hζ⟩ := StandardType.TableBSymp.exists_orderOf_eq_of_dvd (K := F) (p := r)
+      (by rw [hK, sq_sub_one_eq_3a hq]; exact Dvd.dvd.mul_right hrq _)
     have hζu : ζ ^ (ℓ ^ f + 1) = 1 := orderOf_dvd_iff_pow_eq_one.1 (hζ ▸ hrq)
     exact ⟨ζ, hζ, fun hζ' m v hv u => torusWit_mem_SU (by positivity) hζ' hζu v hv u⟩
 
@@ -144,7 +139,7 @@ private theorem witness_statedProj [Finite F] {m ℓ f r : ℕ} (hℓ : ℓ.Prim
   have h2 : (-1 : F) ≠ 1 := by
     rcases hH with ⟨hK, -, -⟩ | ⟨hK, -, -⟩
     · exact neg_one_ne_one_of_card_pow hℓ hℓ2 hK
-    · exact neg_one_ne_one_of_card_pow hℓ hℓ2 (e := f * 2) (by rw [hK, ← pow_mul])
+    · exact neg_one_ne_one_of_card_pow hℓ hℓ2 (m := f * 2) (by rw [hK, ← pow_mul])
   set D := (StatedScalars (Fin (m + 2)) F).subgroupOf H
   let ψ : Multiplicative (Fin m → ZMod r) →* H :=
     (torusWit ζ hζ (sumZeroHom m)).codRestrict H (hmemH hζ _ sum_sumZeroVec)
@@ -163,7 +158,7 @@ private theorem witness_statedProj [Finite F] {m ℓ f r : ℕ} (hℓ : ℓ.Prim
       simpa [sumZeroHom, sumZeroVec] using this
   have hs := diagHom_sgnVec_mem hℓ hℓ2 hH
   let t : H := ⟨_, hs⟩
-  refine witness_of_commute multiplicative_zmod_pow_eq_one (card_multiplicative_zmod m) φ hφ
+  refine witness_of_commute pow_eq_one_zmod (card_multiplicative_zmod m) φ hφ
     (g := QuotientGroup.mk' D t) ?_ ?_ fun u => ?_
   · rw [← map_pow]
     have : t ^ 2 = 1 := Subtype.ext (by
@@ -192,7 +187,7 @@ private theorem witness_linUni [Finite F] {m ℓ f r : ℕ} (hℓ : ℓ.Prime) (
   have h2 : (-1 : F) ≠ 1 := by
     rcases hH with ⟨hK, -, -⟩ | ⟨hK, -, -⟩
     · exact neg_one_ne_one_of_card_pow hℓ hℓ2 hK
-    · exact neg_one_ne_one_of_card_pow hℓ hℓ2 (e := f * 2) (by rw [hK, ← pow_mul])
+    · exact neg_one_ne_one_of_card_pow hℓ hℓ2 (m := f * 2) (by rw [hK, ← pow_mul])
   let ψ : Multiplicative (Fin (m + 1) → ZMod r) →* H :=
     (torusWit ζ hζ (sumZeroHom' (m + 1))).codRestrict H (hmemH hζ _ sum_sumZeroVec')
   have hψ : Function.Injective ψ := fun a b hab =>
@@ -202,7 +197,7 @@ private theorem witness_linUni [Finite F] {m ℓ f r : ℕ} (hℓ : ℓ.Prime) (
       simpa [sumZeroHom', sumZeroVec'] using this) (congrArg Subtype.val hab)
   have hs := diagHom_sgnVec_mem hℓ hℓ2 hH
   let t : H := ⟨_, hs⟩
-  refine witness_of_commute multiplicative_zmod_pow_eq_one (card_multiplicative_zmod (m + 1)) ψ
+  refine witness_of_commute pow_eq_one_zmod (card_multiplicative_zmod (m + 1)) ψ
     hψ (g := t) ?_ ?_ fun u => ?_
   · exact Subtype.ext (by
       change diagHom (m + 2) (sgnVec (m + 2) F) ^ 2 = 1
@@ -273,7 +268,7 @@ private theorem lpEps_core {p n ℓ f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn 
       rw [← Nat.card_congr (hopfMultiplierEquivGriess (StatedProj H)).toEquiv, hM,
         QuotientGroup.ker_mk', hDc]
     obtain ⟨φ, hφs, -⟩ := exists_hom_of_cover hperf ⟨hK.1⟩ (QuotientGroup.mk' D)
-      (QuotientGroup.mk'_surjective D) (by rw [QuotientGroup.ker_mk']; exact scalars_le_center H)
+      (QuotientGroup.mk'_surjective D) (by rw [QuotientGroup.ker_mk']; exact LieType.SemisimpleCentralizers.HeldLang.suScalars_le_center H)
       (CFSG.GH74.Generic.centralQuotientMap θ)
       (CFSG.GH74.Generic.centralQuotientMap_surjective θ)
       (CFSG.GH74.Generic.centralQuotientMap_ker θ).le hp
@@ -333,7 +328,7 @@ theorem genLpEpsLocal_holds :
       omega
     refine lpEps_core hp hp2 (n := p - 1 + 1) (by omega) Q.prime_p hc (Or.inl ⟨hF, rfl, hQ'⟩)
       ?_ ?_ hK θ
-    · have := CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := F)
+    · have := ClassicalModels.specialLinear_isPerfect_of_three_le (K := F)
         (n := p - 1 + 1) (by omega)
       exact Group.IsPerfect.ofSurjective
         (f := (specialLinearGroupEquivStatedSL (p - 1 + 1) F).toMonoidHom)

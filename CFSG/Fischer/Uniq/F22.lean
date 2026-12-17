@@ -3,6 +3,7 @@ module
 public import CFSG.Fischer.Uniq.Hyperoval
 public import CFSG.Fischer.Uniq.CountFar
 public import CFSG.Fischer.Uniq.LocalPoints
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 

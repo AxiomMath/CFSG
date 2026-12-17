@@ -4,6 +4,13 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem19S
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem19NDec
 public import CFSG.GH74.M12.HypGroup
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem19C
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.GH74.M12.HypGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -73,19 +80,6 @@ theorem exists_threePart_lift (hψ : Function.Surjective ψ) {k : Kt} {j : ℕ} 
   obtain ⟨x, hxk, a, ha⟩ := exists_pow_prime_pow_lift ψ hψ Nat.prime_three hk
   have ha' : (x : G) ^ 3 ^ a = 1 := by simpa using congrArg Subtype.val ha
   exact ⟨x, mem_threePart x.2 ha', hxk, a, ha'⟩
-
-omit [Finite G] in
-theorem eq_one_of_two_three {X : Type*} [Group X] {S : Subgroup X} (hS : IsPGroup 2 S) {x : X}
-    (hx : x ∈ S) {k : ℕ} (hk : x ^ 3 ^ k = 1) : x = 1 := by
-  obtain ⟨b, hb⟩ := hS ⟨x, hx⟩
-  have hb' : x ^ 2 ^ b = 1 := by simpa using congrArg Subtype.val hb
-  have h1 : orderOf x ∣ 3 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf x ∣ 2 ^ b := orderOf_dvd_of_pow_eq_one hb'
-  have hcop : Nat.Coprime (3 ^ k) (2 ^ b) := Nat.Coprime.pow _ _ (by norm_num)
-  have : orderOf x ∣ 1 := by
-    rw [← hcop.gcd_eq_one]
-    exact Nat.dvd_gcd h1 h2
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp this)
 
 theorem threeComp_of (hAI : threePart P ≤ I) (hIP : I ≤ Subgroup.normalizer (P : Set G))
     (hψ : Function.Surjective ψ) (hker : IsPGroup 2 ψ.ker)
@@ -199,7 +193,7 @@ theorem threeComp_of (hAI : threePart P ≤ I) (hIP : I ≤ Subgroup.normalizer 
       have hr1 : ψ (r : ↥P) = 1 := hr
       obtain ⟨a, ha⟩ := hR3 ⟨(r : G), r.2⟩
       have ha' : ((r : ↥P) : G) ^ 3 ^ a = 1 := by simpa using congrArg Subtype.val ha
-      have : (r : ↥P) = 1 := eq_one_of_two_three hker hr1 (k := a)
+      have : (r : ↥P) = 1 := R3c16.eq_one_of_isPGroup_two_of_threePow hker hr1 (k := a)
         (Subtype.ext (by simpa using ha'))
       exact Subtype.ext this
     have hcard : Nat.card R = Nat.card R' :=
@@ -317,7 +311,7 @@ theorem isPGroup_ker_sup {S : Subgroup G} (hS : IsPGroup 2 S)
   rw [hr, Subgroup.card_top] at h1
   have h2 := Subgroup.card_ker_mul_card_range ψ
   rw [ψ.range_eq_top_of_surjective hψ, Subgroup.card_top] at h2
-  have h3 : P.relIndex (S ⊔ P) = P.relIndex S := A4.relIndex_sup_eq_of_le_normalizer' hSP
+  have h3 : P.relIndex (S ⊔ P) = P.relIndex S := relIndex_sup_of_le_normalizer_ctl hSP
   have h4 : P.relIndex (S ⊔ P) * Nat.card ↥(P ⊓ (S ⊔ P)) = Nat.card ↥(S ⊔ P) :=
     Subgroup.relIndex_mul_card _ _
   rw [inf_eq_left.mpr le_sup_right, h3, sup_comm] at h4
@@ -370,27 +364,6 @@ theorem card_threePartTop_three : Nat.card (threePartTop (Equiv.Perm (Fin 3))) =
   · exact absurd h h3
   · exact h
 
-theorem center_perm_three : Subgroup.center (Equiv.Perm (Fin 3)) = ⊥ := by
-  rw [eq_bot_iff]
-  intro g hg
-  rw [Subgroup.mem_center_iff] at hg
-  rw [Subgroup.mem_bot]
-  revert g
-  decide
-
-
-theorem card_GL_two_two : Nat.card (Matrix.GeneralLinearGroup (Fin 2) (ZMod 2)) = 6 := by
-  rw [Matrix.card_GL_field, ZMod.card]
-  decide
-
-theorem nonempty_gl2_mulEquiv_perm3' :
-    Nonempty (Matrix.GeneralLinearGroup (Fin 2) (ZMod 2) ≃* Equiv.Perm (Fin 3)) := by
-  let ua : Matrix.GeneralLinearGroup (Fin 2) (ZMod 2) :=
-    ⟨!![1, 1; 0, 1], !![1, 1; 0, 1], by decide, by decide⟩
-  let ub : Matrix.GeneralLinearGroup (Fin 2) (ZMod 2) :=
-    ⟨!![1, 0; 1, 1], !![1, 0; 1, 1], by decide, by decide⟩
-  have hab : ua * ub ≠ ub * ua := fun h => absurd (congrArg Units.val h) (by decide)
-  exact CFSG.GH74.M12.Hyp.nonempty_mulEquiv_perm_three_of_card_six card_GL_two_two ua ub hab
 
 theorem not_sq_dvd_of_small {N r : ℕ} (hN : N = 6 ∨ N = 120 ∨ N = 168) (hr : r.Prime)
     (hr2 : r ≠ 2) : ¬ r ^ 2 ∣ N := by
@@ -404,10 +377,6 @@ theorem not_sq_dvd_of_small {N r : ℕ} (hN : N = 6 ∨ N = 120 ∨ N = 168) (hr
     omega
   interval_cases r <;> simp_all (config := { decide := true }) <;> omega
 
-theorem card_perm_three : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-  rw [Nat.card_perm, Nat.card_fin]
-  rfl
-
 theorem eq_bot_or_eq_threePartTop_three {N : Subgroup (Equiv.Perm (Fin 3))}
     (hN : N ≤ threePartTop (Equiv.Perm (Fin 3))) :
     N = ⊥ ∨ N = threePartTop (Equiv.Perm (Fin 3)) := by
@@ -417,17 +386,6 @@ theorem eq_bot_or_eq_threePartTop_three {N : Subgroup (Equiv.Perm (Fin 3))}
   rcases (Nat.dvd_prime Nat.prime_three).mp h1 with h | h
   · exact Or.inl (Subgroup.eq_bot_of_card_eq N h)
   · exact Or.inr (Subgroup.eq_of_le_of_card_ge hN (by rw [h, card_threePartTop_three]))
-
-omit [Finite G] in
-theorem isSylowTwoOf_map_surj {K : Type*} [Group K] {H S : Subgroup G}
-    (hS : IsSylowTwoOf S H) (ρ : ↥H →* K) (hρ : Function.Surjective ρ) :
-    IsSylowTwoOf ((S.subgroupOf H).map ρ) ⊤ := by
-  have hS2 : IsPGroup 2 (S.subgroupOf H) :=
-    hS.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hS.1).symm
-  refine ⟨le_top, hS2.map ρ, ?_⟩
-  rw [show (((S.subgroupOf H).map ρ).subgroupOf ⊤).index = ((S.subgroupOf H).map ρ).index from
-    Subgroup.relIndex_top_right _]
-  exact fun hd => hS.2.2 (hd.trans (Subgroup.index_map_dvd _ hρ))
 
 theorem threePartTop_sup_eq_top_three {R : Subgroup (Equiv.Perm (Fin 3))} (hR : IsSylowTwoOf R ⊤) :
     threePartTop (Equiv.Perm (Fin 3)) ⊔ R = ⊤ := by
@@ -511,9 +469,9 @@ theorem parabolic_of_gl2 (h : Hyp6116 G T M L V n) (h432 : Stmt4_3_2)
     rw [Subsingleton.elim j 0]
   rw [hK0] at hK
   obtain ⟨e₁⟩ := hK
-  obtain ⟨e₂⟩ := L619.nonempty_gl2_mulEquiv_perm3'
+  obtain ⟨e₂⟩ := GL4.nonempty_gl2_mulEquiv_perm3
   set eK : ↥K ≃* Equiv.Perm (Fin 3) := e₁.trans e₂ with heK
-  have hcardK : Nat.card K = 6 := by rw [Nat.card_congr eK.toEquiv, L619.card_perm_three]
+  have hcardK : Nat.card K = 6 := by rw [Nat.card_congr eK.toEquiv, card_perm_three]
   have hPN := c.conjClosure_E_le_normWZX hY
   set φ := L619.actOn hW (ch6ZS T L V) P hPN (fun x => L619.act0_mem_img0 hW _ P x.2) with hφ
   have hφs : Function.Surjective φ := L619.actOn_surjective hW _ P hPN
@@ -538,11 +496,11 @@ theorem parabolic_of_gl2 (h : Hyp6116 G T M L V n) (h432 : Stmt4_3_2)
     hY.I_le.trans (le_normalizer_conjClosure _ _)
   have hA := L619.threeComp_of ψ ((L619.threePart_le P).trans hPI) hIP hψs hker
     (fun N hN _ => L619.eq_bot_or_eq_threePartTop_three hN)
-    (by rw [L619.card_perm_three]; decide) (by rw [L619.card_perm_three]; decide)
+    (by rw [card_perm_three]; decide) (by rw [card_perm_three]; decide)
   have hO : ∀ x (hx : x ∈ P), x ∈ pCoreOf 2 I → ψ ⟨x, hx⟩ = 1 := fun x hx hxO =>
     (hψ1 ⟨x, hx⟩).mpr (Cfg619.pCoreOf_I_le_K2 h h432 z hxO)
-  have hwit := L619.exists_commutator_not_mem ψ hψs L619.center_perm_three
-    (by rw [L619.card_perm_three]; decide) hO
+  have hwit := L619.exists_commutator_not_mem ψ hψs center_perm_three
+    (by rw [card_perm_three]; decide) hO
   have hP3 : ∀ x ∈ P, ∀ k : ℕ, x ^ 3 ^ k = 1 → x ∈ L619.threePart P :=
     fun x hx k hk => L619.mem_threePart hx hk
   have hDA : D' ≤ Subgroup.normalizer (L619.threePart P : Set G) := fun d hdD =>
@@ -561,12 +519,12 @@ theorem parabolic_of_gl2 (h : Hyp6116 G T M L V n) (h432 : Stmt4_3_2)
   have hP₁I : P ⊔ S' ≤ I := sup_le hPI inf_le_right
   refine ⟨P ⊔ S', hP₁I, ?_, ?_, ?_, ?_, ?_⟩
   · intro t ht
-    exact L619.mem_normalizer_sup
+    exact b5_mem_normalizer_sup
       (le_normalizer_conjClosure _ _ (Subgroup.mem_sup_right ht : t ∈ I ⊔ T'))
       (Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer ht, hd.T'_le_I ht⟩)
   · rw [← heq]
     intro d hdD
-    exact L619.mem_normalizer_sup (hDA hdD) (hd.D'_le_S' hdD)
+    exact b5_mem_normalizer_sup (hDA hdD) (hd.D'_le_S' hdD)
   · intro hle
     exact c.not_le_M h h432 ((conjClosure_mono le_rfl hY.I_le).trans (le_sup_left.trans hle))
   · have heqS : T' ⊓ (P ⊔ S') = S' :=

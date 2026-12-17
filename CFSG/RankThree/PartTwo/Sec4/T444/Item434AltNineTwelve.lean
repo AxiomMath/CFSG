@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltGenProof
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltNinePerm
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Source.GammaTwoSubgroups
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -72,9 +76,9 @@ theorem isElemAbelian_F12 :
   have hf := w12Facts
   have hA := hf.w.toA0Facts
   have hab := isElemAbelian_A0 hA
-  have hdd : dd 12 ∉ A0 12 := fun hd => dd_notMem_W hf (mem_sup_left hd)
+  have hdd : dd 12 ∉ A0 12 := fun hd => dd_notMem_W hf (Subgroup.mem_sup_left hd)
   obtain ⟨he, hc⟩ := Sec5.isElemAbelian_sup_zpowers (A := A0 12) ⟨hab.1, hab.2⟩ hdd hf.dd_pow
-    fun a ha => (mem_centralizer_singleton_iff.mp (W_le_centralizer_dd hf (mem_sup_left ha)))
+    fun a ha => (mem_centralizer_singleton_iff.mp (W_le_centralizer_dd hf (Subgroup.mem_sup_left ha)))
   exact ⟨he, by rw [hc, card_A0 hA]⟩
 
 theorem false_of_alt_twelve (h : Ctx434Core G A M Q)
@@ -89,9 +93,9 @@ theorem false_of_alt_twelve (h : Ctx434Core G A M Q)
   set z := vecPerm 12 ![1, 1, 1] with hz
   set F := A0 12 ⊔ zpowers (dd 12) with hF
   obtain ⟨hFe, hF81⟩ := isElemAbelian_F12
-  have hzF : z ∈ F := mem_sup_left (vecPerm_mem_A0 hA0 _)
-  have hdF : dd 12 ∈ F := mem_sup_right (mem_zpowers _)
-  have hFA : F ≤ alternatingGroup (Fin 12) := fun x hx => sign_eq_one_of_pow_three (hFe.2 x hx)
+  have hzF : z ∈ F := Subgroup.mem_sup_left (vecPerm_mem_A0 hA0 _)
+  have hdF : dd 12 ∈ F := Subgroup.mem_sup_right (mem_zpowers _)
+  have hFA : F ≤ alternatingGroup (Fin 12) := fun x hx => j217_sign_eq_one_of_pow_three (hFe.2 x hx)
   set Fg := F.map (MulAut.conj g).toMonoidHom with hFg
   have hFgA : Fg ≤ alternatingGroup (Fin 12) := by
     rw [hFg, ← map_conj_alternatingGroup g]
@@ -132,7 +136,7 @@ theorem false_of_alt_twelve (h : Ctx434Core G A M Q)
   have hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (h.isE27.1.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hl₁e : CFSG.Assembly.IsElemAbelian 3 (zpowers l₁) :=
-    Source.isElemAbelian_of_le h.isE27.1 (zpowers_le.mpr hl₁A)
+    Open.IsElemAbelian.mono h.isE27.1 (zpowers_le.mpr hl₁A)
   have hl₂x : l₂ ∉ zpowers l₁ := by
     intro hmem
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem
@@ -143,7 +147,7 @@ theorem false_of_alt_twelve (h : Ctx434Core G A M Q)
       exact mul_left_cancel (mul_right_cancel this)
     apply hf.dd9
     have hzs : z ∈ MulAction.stabilizer (Perm (Fin 12)) (9 : Fin 12) :=
-      W_le_stabilizer_nine hf (mem_sup_left (vecPerm_mem_A0 hA0 _))
+      W_le_stabilizer_nine hf (Subgroup.mem_sup_left (vecPerm_mem_A0 hA0 _))
     have := zpow_mem hzs k
     rw [← hdz] at this
     exact this
@@ -163,7 +167,7 @@ theorem false_of_alt_twelve (h : Ctx434Core G A M Q)
     rw [Nat.card_zpowers]
     exact orderOf_eq_prime (h.isE27.1.2 _ hl₁A) hl₁1
   have hB2 : 2 ≤ CFSG.Open.pRank 3 B :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three B)
+    le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three B)
       ⟨B, le_rfl, hBe, by rw [hBcard, hl₁o]; norm_num⟩
   obtain ⟨hDe, hDcard⟩ := preimage_isElemAbelian h hn e hZ hFgA hFge
   set D := layer G ⊓ Fg.comap β with hD
@@ -182,7 +186,7 @@ theorem false_of_alt_twelve (h : Ctx434Core G A M Q)
   have hDM : D ≤ M := hDB.trans ((Subgroup.centralizer_le_normalizer _).trans
     ((normalizer_le_gamma hBA hB2).trans h.gamma_le))
   have h4 : 4 ≤ CFSG.Open.pRank 3 M :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three M)
+    le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three M)
       ⟨D, hDM, hDe, by
         rw [hDcard, hFg, Subgroup.card_map_of_injective (MulAut.conj g).injective, hF81]
         norm_num⟩

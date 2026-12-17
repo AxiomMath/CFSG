@@ -74,7 +74,7 @@ theorem step3_3_21gExt_of_on (h9 : Stmt3_3_9) (h13 : Stmt3_3_13LTOn Site3321a2) 
     exact le_bot_iff.1 hle
   have hHeq : H = (L ⊔ T) ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
     sup_inf_eq_inf_sup_of_le_normalizer
-      (CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T) hTL
+      (A5.T_le_centralizer_omegaOneCenter T) hTL
   have hDH := h13 G T M L D H h ⟨hTL, ⟨e⟩, hc, hmod, hout, hHeq⟩ hInH
     (sup_le_sup_right inf_le_left T) hW
   have hDR : D ≤ Subgroup.normalizer ((pCoreOf 2 H) : Set G) := fun d hd =>

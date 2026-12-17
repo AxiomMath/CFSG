@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.KillsRootGroup
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.InnerQuasisimpleLang
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -17,12 +18,6 @@ set_option linter.unusedSectionVars false
 section Pure
 
 variable {τ : Tag}
-
-theorem kc_perm_apply_inv {α : Type*} (f : Equiv.Perm α) (x : α) : f (f⁻¹ x) = x :=
-  Equiv.apply_symm_apply f x
-
-theorem kc_perm_inv_apply {α : Type*} (f : Equiv.Perm α) (x : α) : f⁻¹ (f x) = x :=
-  Equiv.symm_apply_apply f x
 
 theorem kc_stab_pow {S : Set (Fin τ.rank → ℤ)} {ρ : Equiv.Perm (Fin τ.rank → ℤ)}
     (h1 : ∀ a ∈ S, ρ a ∈ S) (h2 : ∀ a ∈ S, ρ⁻¹ a ∈ S) (i : ℕ) :
@@ -53,7 +48,7 @@ theorem kc_iform_pow_inv {ρ : Equiv.Perm (Fin τ.rank → ℤ)}
     (hiso : ∀ a b, iform (ρ a) (ρ b) = iform a b) (i : ℕ) (a b : Fin τ.rank → ℤ) :
     iform ((ρ ^ i)⁻¹ a) ((ρ ^ i)⁻¹ b) = iform a b := by
   have h := kc_iform_pow hiso i ((ρ ^ i)⁻¹ a) ((ρ ^ i)⁻¹ b)
-  rw [kc_perm_apply_inv, kc_perm_apply_inv] at h
+  rw [perm_apply_inv_self, perm_apply_inv_self] at h
   exact h.symm
 
 def kcSeq {L : Type} [Field L] (s : ℕ → L) (q : ℕ) (t₀ : L) : ℕ → L
@@ -158,7 +153,7 @@ theorem kc_exists_kill_root_cycle (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ 
     have hdn : d < n := by omega
     have c1 : (⟦⟨α, hα⟩⟧ : KernelComponent χ) =
         ⟦⟨(ρ ^ i)⁻¹ ((ρ ^ i) α), (hP i).2 _ (hr i)⟩⟧ :=
-      kr_mk_of_eq hα ((hP i).2 _ (hr i)) (kc_perm_inv_apply (ρ ^ i) α).symm
+      kr_mk_of_eq hα ((hP i).2 _ (hr i)) (pinv_apply_self (ρ ^ i) α).symm
     have c2 : (⟦⟨(ρ ^ i)⁻¹ ((ρ ^ i) α), (hP i).2 _ (hr i)⟩⟧ : KernelComponent χ) =
         ⟦⟨(ρ ^ i)⁻¹ ((ρ ^ (i + d)) α), (hP i).2 _ (hr (i + d))⟩⟧ :=
       kc_mk_map χ ((ρ ^ i)⁻¹) (hP i).2 (kc_iform_pow_inv hiso i) (hr i) (hr (i + d))
@@ -166,7 +161,7 @@ theorem kc_exists_kill_root_cycle (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ 
     have c3 : (⟦⟨(ρ ^ i)⁻¹ ((ρ ^ (i + d)) α), (hP i).2 _ (hr (i + d))⟩⟧ :
         KernelComponent χ) = ⟦⟨(ρ ^ d) α, hr d⟩⟧ :=
       kr_mk_of_eq ((hP i).2 _ (hr (i + d))) (hr d)
-        (by rw [pow_add, Equiv.Perm.mul_apply, kc_perm_inv_apply])
+        (by rw [pow_add, Equiv.Perm.mul_apply, pinv_apply_self])
     exact hmin d hd hdn ((hcl d).trans (c1.trans (c2.trans c3)).symm)
   have hdistc : ∀ i j : ℕ, i < n → j < n → i ≠ j →
       (⟦⟨(ρ ^ i) α, hr i⟩⟧ : KernelComponent χ) ≠ ⟦⟨(ρ ^ j) α, hr j⟩⟧ := by
@@ -200,7 +195,7 @@ theorem kc_exists_kill_root_cycle (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ 
       fun a b ha hb => not_isRoot_of_mk_ne hc ha hb⟩
     intro h
     have h' : (ρ ^ (i : ℕ)) α = -((ρ ^ (j : ℕ)) α) := h
-    have hv := kr_iform_self hτ (hr j).1
+    have hv := Dickson.Sec6.I1431.excOth_iform_self hτ (hr j).1
     have hneg := iform_smul_left (-1 : ℤ) ((ρ ^ (j : ℕ)) α) ((ρ ^ (j : ℕ)) α)
     rw [neg_one_smul, hv] at hneg
     rw [h'] at h0
@@ -375,7 +370,7 @@ theorem exists_unip_centralizing_familyKernel (hτ : τ = .D4 ∨ τ = .E6 ∨ �
     rw [S.frob.rootChar_eq (b i) (hb i) δ hδ.1, hδ.2 i, one_pow]
   have hK2 : ∀ δ ∈ familyKernel b, S.ρ⁻¹ δ ∈ familyKernel b := by
     intro δ hδ
-    have hδ' : S.ρ (S.ρ⁻¹ δ) = δ := kc_perm_apply_inv S.ρ δ
+    have hδ' : S.ρ (S.ρ⁻¹ δ) = δ := perm_apply_inv_self S.ρ δ
     have hroot : IsRoot τ (S.ρ⁻¹ δ) := (S.frob.isRoot_iff _).1 (by rw [hδ']; exact hδ.1)
     refine ⟨hroot, fun i => ?_⟩
     have h := S.frob.rootChar_eq (b i) (hb i) _ hroot

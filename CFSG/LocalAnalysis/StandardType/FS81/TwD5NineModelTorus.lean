@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1OmCBasic
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerD4MExt
 public import CFSG.ClassicalGroups.Orthogonal.CharTwoReflectGen
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
 
 public section
 
@@ -477,11 +478,11 @@ theorem exists_eq_reflect_of_conj_frameRot {A : Subgroup (V5 ≃ₗ[ZMod 2] V5)}
     rw [h11, zero_add] at h
     exact h.symm
   have hρu : reflect Q5 u u = u := by
-    rw [reflect_apply_of_map_eq_one hQu, QuadraticMap.polar_self, hQu]
+    rw [LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hQu, QuadraticMap.polar_self, hQu]
     have h2 : (2 : ℕ) • (1 : ZMod 2) = 0 := by decide
     rw [h2, zero_smul, add_zero]
   have hρxu : reflect Q5 u (frameRot F i u) = frameRot F i u + u := by
-    rw [reflect_apply_of_map_eq_one hQu, QuadraticMap.polar_comm, hpolar_ux, one_smul]
+    rw [LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hQu, QuadraticMap.polar_comm, hpolar_ux, one_smul]
   have hspan_i : Submodule.span (ZMod 2) ({u, frameRot F i u} : Set V5) = F.U i :=
     span_frameRot_pair F hU hu_mem hu_ne
   have hdim : finrank (ZMod 2) V5 = 2 * 5 := by

@@ -1,36 +1,13 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Quasi
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.GH74.GLS.IVK.Proofs2
 
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.IVK CFSG.Blueprint CFSG.ComponentClassification
-
-theorem ivk93cov_isDoubleCoverOfAlt_of_equiv {K L : Type} [Group K] [Group L] (e : K ≃* L) {n : ℕ}
-    (h : IsDoubleCoverOfAlt K n) : IsDoubleCoverOfAlt L n := by
-  obtain ⟨hq, hc, ⟨φ⟩⟩ := h
-  refine ⟨(CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr e).1 hq, ?_, ?_⟩
-  · rw [← Nat.card_congr (Subgroup.centerCongr e).toEquiv]; exact hc
-  · have hmap : (center K).map e.toMonoidHom = center L := by
-      ext y
-      simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom]
-      constructor
-      · rintro ⟨x, hx, rfl⟩
-        rw [Subgroup.mem_center_iff] at hx ⊢
-        intro g
-        have := hx (e.symm g)
-        have h2 := congrArg e this
-        simpa using h2
-      · intro hy
-        refine ⟨e.symm y, ?_, by simp⟩
-        rw [Subgroup.mem_center_iff] at hy ⊢
-        intro g
-        have := hy (e g)
-        have h2 := congrArg e.symm this
-        simpa using h2
-    exact ⟨(QuotientGroup.congr (center K) (center L) e hmap).symm.trans φ⟩
 
 structure Ivk93Cov {J : Type} [Group J] [Finite J] (x : J) (n : ℕ) (B : Subgroup J) : Prop where
   ord : orderOf x = 2
@@ -116,13 +93,13 @@ theorem false_of_card_group_lt (h : Ivk93Cov x n B) (hJ : Nat.card J < 40320) : 
 
 theorem of_equiv {J' : Type} [Group J'] [Finite J'] (Φ : J ≃* J') (h : Ivk93Cov x n B) :
     Ivk93Cov (Φ x) n (B.map Φ.toMonoidHom) := by
-  have hc := map_centralizer_singleton_equiv' Φ x
+  have hc := map_centralizer_singleton_eq Φ x
   refine ⟨?_, h.eight, h.le_eleven, ?_, ⟨x, h.mem, rfl⟩, ?_⟩
   · rw [MulEquiv.orderOf_eq]
     exact h.ord
   · rw [← hc]
     exact ⟨Subgroup.map_mono h.le, (isPComponent_subgroupOf_map_iff' Φ h.le).1 h.comp.2⟩
-  · exact ivk93cov_isDoubleCoverOfAlt_of_equiv
+  · exact Lifted32.Hyp.isDoubleCoverOfAlt_of_equiv
       (UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
         (B.equivMapOfInjective Φ.toMonoidHom Φ.injective)) h.cover
 

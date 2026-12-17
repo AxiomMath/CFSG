@@ -47,7 +47,7 @@ theorem exists_conj_eq_of_commutator {K : Type} [Group K] [Group.IsPerfect K]
   obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center K) p
   refine ⟨g, ?_⟩
   apply PerfectAutomorphisms.centerQuotientHom_injective K
-  rw [centerQuotient_conj]
+  rw [PerfectAutomorphisms.centerQuotientHom_conj]
   exact hp.symm
 
 end CFSG.Quasithin.SBd19F

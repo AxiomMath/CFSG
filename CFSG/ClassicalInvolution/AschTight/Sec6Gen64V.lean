@@ -22,7 +22,7 @@ theorem not_mem_omegaNbr_twin {L : Subgroup G} (hLz : IsUniqueInvolution L z) :
     J ∉ omegaNbr Ω L := by
   rintro ⟨-, -, T', hT', hT'J, hT'N⟩
   obtain ⟨M, -, hT'M⟩ := exists_isSylow2In_of_mem_RSet hT'
-  have hT'c := le_centralizer_of_le_normalizer' hLz hT'N
+  have hT'c := T3.le_centralizer_of_le_normalizer' hLz hT'N
   have h8 := eight_le_of_mem_RSet d.c.hΩ hT'
   exact d.c.notJ ⟨d.c.hJ, d.c.hKJ.symm, T', hT', hT'J,
     le_normalizer_of_le_centralizer d.c.hΩ d.c.hK d.c.hJ d.c.hKJ d.c.hz hT'J hT'M.2.1

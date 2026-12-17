@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.Spor.PK.ChainSim
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -46,55 +47,9 @@ private theorem pg_blk (LT l x : Nat) :
   rw [pg_eq, blk_eq]
   rfl
 
-private theorem getD_mem {l : List Nat} {k : Nat} (h : k < l.length) : l.getD k 0 ∈ l := by
-  simp [List.getD_eq_getElem?_getD, h]
-
 section Rec
 
 variable {F : Nat → Nat → Nat} {s : BS}
-
-private theorem recBS_ok (hn16 : n < 2 ^ 16) (hw : n + 1 < 2 ^ w) (hs : GoodBS n F s) :
-    RecOK n w s.pts.length (fun k => s.pts.getD k 0) (posBS w s)
-      (fun k => if k < s.pts.length then enc w (BS.trans F s k) n else 0)
-      (fun k => if k < s.pts.length then enc w (finv n (BS.trans F s k)) n else 0) := by
-  obtain ⟨hpos, hle, -, hlt, hperm⟩ := hs
-  have hn0 : 0 < n := Nat.lt_of_lt_of_le hpos hle
-  unfold RecOK
-  refine ⟨Nat.lt_of_le_of_lt hle hn16, fun k _ => ?_, fun x _ => ?_, fun k _ => ?_,
-    fun k _ => ?_⟩
-  · show s.pts.getD k 0 < 2 ^ w
-    by_cases h : k < s.pts.length
-    · have := hlt _ (getD_mem h)
-      omega
-    · simpa [List.getD_eq_getElem?_getD, h] using Nat.two_pow_pos w
-  · show posBS w s x < 2 ^ w
-    unfold posBS
-    split
-    · have := List.idxOf_lt_length_of_mem ‹x ∈ s.pts›
-      omega
-    · rw [mask_eq]
-      have := Nat.two_pow_pos w
-      omega
-  · show (if k < s.pts.length then enc w (BS.trans F s k) n else 0) < 2 ^ (n * w)
-    split
-    · exact enc_lt_pow (by omega) fun x hx => (hperm k ‹_›).1 x hx
-    · exact Nat.two_pow_pos _
-  · show (if k < s.pts.length then enc w (finv n (BS.trans F s k)) n else 0) < 2 ^ (n * w)
-    split
-    · exact enc_lt_pow (by omega) fun x _ => finv_lt hn0 _ _
-    · exact Nat.two_pow_pos _
-
-private theorem rec_lcnt (hn16 : n < 2 ^ 16) (hw : n + 1 < 2 ^ w) (hs : GoodBS n F s) (LV : Nat) :
-    lcnt (recBS n w F s LV) = s.pts.length :=
-  lcnt_recOf (recBS_ok hn16 hw hs)
-
-private theorem rec_lpt (hn16 : n < 2 ^ 16) (hw : n + 1 < 2 ^ w) (hs : GoodBS n F s) (LV : Nat)
-    {k : Nat} (hk : k < n) : lpt w (mask w) (recBS n w F s LV) k = s.pts.getD k 0 :=
-  lpt_recOf (recBS_ok hn16 hw hs) hk
-
-private theorem rec_lpos (hn16 : n < 2 ^ 16) (hw : n + 1 < 2 ^ w) (hs : GoodBS n F s) (LV : Nat)
-    {x : Nat} (hx : x < n) : lpos w (mask w) (n * w) (recBS n w F s LV) x = posBS w s x :=
-  lpos_recOf (recBS_ok hn16 hw hs) hx
 
 private theorem rec_ltr (hn16 : n < 2 ^ 16) (hw : n + 1 < 2 ^ w) (hs : GoodBS n F s) (LV : Nat)
     {k : Nat} (hk : k < s.pts.length) :
@@ -124,7 +79,7 @@ private theorem posBS_lt_iff (hw : n + 1 < 2 ^ w) (hs : GoodBS n F s) (x : Nat) 
     exact ⟨fun _ => hx, fun _ => List.idxOf_lt_length_of_mem hx⟩
   · rw [ite_eq_right hx]
     refine ⟨fun h => ?_, fun h => absurd h hx⟩
-    rw [mask_eq] at h
+    rw [Raw.Orb.mask_eq'] at h
     have := hs.2.1
     have := Nat.two_pow_pos w
     omega
@@ -191,10 +146,10 @@ theorem sift_eq {F : Nat → Nat → Nat} (hn16 : n < 2 ^ 16) (hw : n + 1 < 2 ^ 
     have hps' : ∀ q ∈ ps, GoodBS n F q.1 := fun q hq => hps q (List.mem_cons_of_mem _ hq)
     have hpos : 0 < s.pts.length := hs.1
     have hn0 : 0 < n := Nat.lt_of_lt_of_le hpos hs.2.1
-    have hr : s.pts.getD 0 0 < n := hs.2.2.2.1 _ (SiftSim.getD_mem hpos)
+    have hr : s.pts.getD 0 0 < n := hs.2.2.2.1 _ (getD_mem hpos)
     rw [List.map_cons, List.map_cons, SiftSim.sift_cons, absSift]
-    rw [SiftSim.rec_lpt hn16 hw hs LV hn0, SiftSim.pg_enc hw' hg hr,
-      SiftSim.rec_lpos hn16 hw hs LV (hg _ hr), SiftSim.rec_lcnt hn16 hw hs LV]
+    rw [lpt_recBS hn16 hw hs LV hn0, SiftSim.pg_enc hw' hg hr,
+      lpos_recBS hn16 hw hs LV (hg _ hr), lcnt_recBS hn16 hw hs LV]
     by_cases hm : g (s.pts.getD 0 0) ∈ s.pts
     · have hlt := List.idxOf_lt_length_of_mem hm
       have hc : Nat.blt (posBS w s (g (s.pts.getD 0 0))) s.pts.length = true := by
@@ -220,7 +175,7 @@ theorem schreierOK_eq (hn16 : n < 2 ^ 16) (hw : n + 1 < 2 ^ w)
   have hpos : 0 < s.pts.length := hs.1
   have hle : s.pts.length ≤ n := hs.2.1
   have hn0 : 0 < n := Nat.lt_of_lt_of_le hpos hle
-  rw [SiftSim.schreierOK_def, SiftSim.rec_llv hn16 hw hs LV, SiftSim.rec_lcnt hn16 hw hs LV]
+  rw [SiftSim.schreierOK_def, SiftSim.rec_llv hn16 hw hs LV, lcnt_recBS hn16 hw hs LV]
   unfold absSch maskL
   rw [List.all_filter, Bool.eq_iff_iff, List.all_eq_true, List.all_eq_true]
   refine forall_congr' fun l => imp_congr_right fun hl => ?_
@@ -231,10 +186,10 @@ theorem schreierOK_eq (hn16 : n < 2 ^ 16) (hw : n + 1 < 2 ^ w)
     refine forall_congr' fun k => imp_congr_right fun hk => ?_
     have hk' : k < s.pts.length := List.mem_range.1 hk
     have hkn : k < n := Nat.lt_of_lt_of_le hk' hle
-    have hx : s.pts.getD k 0 < n := hs.2.2.2.1 _ (SiftSim.getD_mem hk')
+    have hx : s.pts.getD k 0 < n := hs.2.2.2.1 _ (getD_mem hk')
     have hy : letF n w LT l (s.pts.getD k 0) < n := (hL l hl').1 _ hx
     have hk2 := hs.2.2.2.2 k hk'
-    rw [SiftSim.pg_blk, SiftSim.rec_lpt hn16 hw hs LV hkn, SiftSim.rec_lpos hn16 hw hs LV hy]
+    rw [SiftSim.pg_blk, lpt_recBS hn16 hw hs LV hkn, lpos_recBS hn16 hw hs LV hy]
     by_cases hm : letF n w LT l (s.pts.getD k 0) ∈ s.pts
     · have hlt := List.idxOf_lt_length_of_mem hm
       have hc : Nat.blt (posBS w s (letF n w LT l (s.pts.getD k 0))) s.pts.length = true := by
@@ -273,3 +228,22 @@ theorem chainSch_eq (hn16 : n < 2 ^ 16) (hw : n + 1 < 2 ^ w)
 end CFSG.KS.PK
 
 end
+
+namespace CFSG.KS.PK
+
+public theorem mth_absChain_iff {n NL : Nat} {F : Nat → Nat → Nat} (ps : List (BS × Nat)) :
+    absChain n F NL ps = true ↔ ∀ i (h : i < ps.length),
+      absSch n F (maskL NL ps[i].2) ps[i].1 ((ps.drop (i + 1)).map Prod.fst) = true := by
+  induction ps with
+  | nil => simp [absChain]
+  | cons p ps ih =>
+    rw [absChain, Bool.and_eq_true, ih]
+    constructor
+    · rintro ⟨h0, h1⟩ i hi
+      cases i with
+      | zero => exact h0
+      | succ j => exact h1 j (Nat.lt_of_succ_lt_succ hi)
+    · intro h
+      exact ⟨h 0 (Nat.succ_pos _), fun j hj => h (j + 1) (Nat.succ_lt_succ hj)⟩
+
+end CFSG.KS.PK

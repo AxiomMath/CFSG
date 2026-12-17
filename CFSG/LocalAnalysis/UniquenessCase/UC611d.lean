@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6R
 public import CFSG.LocalAnalysis.RankThreeUC.StronglyEmbedded
 public import CFSG.GroupTheory.Gorenstein.MaxOrderThompson
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P21c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -56,71 +58,6 @@ theorem uc611_cube_mem_center {P : Subgroup G} (e : ↥P ≃* W₃) {y : G} (hyP
   apply e.injective
   rw [map_mul, map_mul, map_pow]
   exact uc611d_wreath_cube _ hy _
-
-theorem uc611_one_le_pRank_zpowers {y : G} (hy3 : y ^ 3 = 1) (hy1 : y ≠ 1) :
-    1 ≤ CFSG.Open.pRank 3 (zpowers y) := by
-  have hel : IsElemAbelian 3 (zpowers y) := by
-    refine ⟨inferInstance, fun x hx => ?_⟩
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hy3, one_zpow]
-  exact CFSG.SectionRank.le_pRank Nat.prime_three.one_lt le_rfl hel (k := 1) (by
-    rw [Nat.card_zpowers, orderOf_eq_prime hy3 hy1, pow_one])
-
-theorem uc611_ne_bot_of_one_le_pRank {Q : Subgroup G} (h : 1 ≤ CFSG.Open.pRank 3 Q) : Q ≠ ⊥ := by
-  intro hQ
-  obtain ⟨E, hE, -, hEcard⟩ := CFSG.SectionRank.exists_pRank Nat.prime_three.one_lt Q
-  rw [hQ, le_bot_iff] at hE
-  rw [hE, Subgroup.card_bot] at hEcard
-  have h1 : 3 ^ CFSG.Open.pRank 3 Q ≤ 1 := hEcard ▸ le_rfl
-  have h2 : 3 ^ 1 ≤ 3 ^ CFSG.Open.pRank 3 Q := Nat.pow_le_pow_right (by norm_num) h
-  omega
-
-omit [Finite G] in
-theorem uc611_normalizer_zpowers_pow (y : G) (m : ℕ) :
-    normalizer ((zpowers y : Subgroup G) : Set G) ≤ normalizer ((zpowers (y ^ m) : Subgroup G) : Set G) := by
-  have key : ∀ n : G, n ∈ normalizer ((zpowers y : Subgroup G) : Set G) →
-      ∀ h ∈ zpowers (y ^ m), n * h * n⁻¹ ∈ zpowers (y ^ m) := by
-    intro n hn h hh
-    obtain ⟨l, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 ((mem_normalizer_iff.1 hn y).1 (Subgroup.mem_zpowers y))
-    have hpow : ∀ l : ℤ, (y ^ m) ^ l = y ^ ((m : ℤ) * l) := fun l => by
-      rw [← zpow_natCast, ← zpow_mul]
-    have h1 : n * (y ^ m) ^ l * n⁻¹ = (y ^ m) ^ (k * l) := by
-      calc n * (y ^ m) ^ l * n⁻¹ = n * y ^ ((m : ℤ) * l) * n⁻¹ := by rw [hpow]
-        _ = (n * y * n⁻¹) ^ ((m : ℤ) * l) := by rw [conj_zpow]
-        _ = (y ^ k) ^ ((m : ℤ) * l) := by rw [← hk]
-        _ = (y ^ m) ^ (k * l) := by
-          rw [hpow, ← zpow_mul]
-          congr 1
-          ring
-    rw [h1]
-    exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers _) _
-  intro n hn
-  rw [mem_normalizer_iff]
-  intro h
-  refine ⟨key n hn h, fun hh => ?_⟩
-  have := key n⁻¹ ((normalizer _).inv_mem hn) _ hh
-  simpa [mul_assoc] using this
-
-theorem uc611_zpowers_eq_of_mem {w a : G} (hw3 : w ^ 3 = 1) (hw1 : w ≠ 1) (ha : a ∈ zpowers w)
-    (ha1 : a ≠ 1) : zpowers a = zpowers w := by
-  have ha3 : a ^ 3 = 1 := by
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hw3, one_zpow]
-  refine Subgroup.eq_of_le_of_card_ge ((Subgroup.zpowers_le).2 ha) ?_
-  rw [Nat.card_zpowers, Nat.card_zpowers, orderOf_eq_prime ha3 ha1, orderOf_eq_prime hw3 hw1]
-
-omit [Finite G] in
-theorem uc611_centralizer_zpowers_eq (z : G) :
-    centralizer ((zpowers z : Subgroup G) : Set G) = centralizer ({z} : Set G) := by
-  ext x
-  simp only [mem_centralizer_iff, SetLike.mem_coe, Set.mem_singleton_iff, forall_eq]
-  constructor
-  · intro h
-    exact h z (Subgroup.mem_zpowers z)
-  · intro h y hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    exact (Commute.zpow_left (show Commute z x from h) k).eq
 
 omit [Finite G] in
 theorem uc611_mem_normalizer_inf_centralizer {P Q X : Subgroup G} (hPQ : P ≤ normalizer (Q : Set G))
@@ -240,7 +177,7 @@ theorem uc611_not_centralizer_le (D : Data G) (h61 : R6_1 D) (h3 : 3 ∈ D.sig) 
       · intro hw
         exact (Subgroup.zpowers_le (H := Y)).2 g.2 hw
     have hy₀P : y₀ ∈ P := hYP g.2
-    have hy₀1 : y₀ ≠ 1 := fun h => uc611_ne_bot_of_one_le_pRank hY1 (by
+    have hy₀1 : y₀ ≠ 1 := fun h => PartOne.Section8.k89ooy_ne_bot_of_one_le_pRank hY1 (by
       rw [hYeq, h, Subgroup.zpowers_one_eq_bot])
     rw [hYeq]
     by_cases hyJ : y₀ ∈ thompsonSubgroup P
@@ -251,7 +188,7 @@ theorem uc611_not_centralizer_le (D : Data G) (h61 : R6_1 D) (h3 : 3 ∈ D.sig) 
           e hxP hx1 hx3 hxJ hy₀P hy₀1 hy3 hyJ
         intro n hn
         have hmem : ∀ u : G, u ∈ zpowers y₀ ↔ g'⁻¹ * u * g' ∈ X := fun u => by
-          rw [hconj, uc22p21c_mem_map_conj, hXx]
+          rw [hconj, mem_conj_map, hXx]
         have hn' : g'⁻¹ * n * g' ∈ normalizer (X : Set G) := by
           rw [mem_normalizer_iff]
           intro t
@@ -276,7 +213,7 @@ theorem uc611_not_centralizer_le (D : Data G) (h61 : R6_1 D) (h3 : 3 ∈ D.sig) 
           simpa [← hcz] using h2
         have hrk := uc611_one_le_pRank_zpowers hz3 hy3
         intro n hn
-        have h1 := uc611_normalizer_zpowers_pow y₀ 3 hn
+        have h1 := normalizer_zpowers_le_pow y₀ 3 hn
         exact ((CFSG.RankThreeCoreUniqueness.Helpers.gamma_normalizer_le 1 3 (thompsonSubgroup P)
           (zpowers (y₀ ^ 3)) ((Subgroup.zpowers_le).2 hy1) hrk).trans hΓA) h1
   · intro n hn
@@ -293,7 +230,7 @@ theorem uc611_stronglyClosed (D : Data G) (h61 : R6_1 D) (h3 : 3 ∈ D.sig) {P :
       ¬ centralizer (X : Set G) ≤ D.M) :
     CFSG.IsStronglyClosedIn P ((thompsonSubgroup P : Subgroup G) : Set G) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hAP : thompsonSubgroup P ≤ P := CFSG.Open.thompsonSubgroup_le_self P
+  have hAP : thompsonSubgroup P ≤ P := AGLEmbedding.thompsonSubgroup_le_self P
   have hP3 : IsPGroup 3 ↥P := hP.isPGroup
   refine ⟨hAP, fun a ha g hgP => ?_⟩
   by_contra hgA
@@ -359,10 +296,10 @@ theorem uc611_inU_thompson (D : Data G) (hstd : Sigma23Std D) (h3 : 3 ∈ D.sig)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hM : normalizer (D.M : Set G) = D.M := normalizer_eq_of_isMaxTwoLocal D.maxLocal
   have hPG : IsSylowOf 3 P ⊤ := uc22p22q_isSylowOf_top D hstd h3 hP
-  have hAP : thompsonSubgroup P ≤ P := CFSG.Open.thompsonSubgroup_le_self P
+  have hAP : thompsonSubgroup P ≤ P := AGLEmbedding.thompsonSubgroup_le_self P
   have hYP : Y ≤ P := hYA.trans hAP
   have hYp : IsPGroup 3 Y := hP.isPGroup.to_le hYP
-  have hY1 : 1 ≤ CFSG.Open.pRank 3 Y := one_le_pRank_of_ne_bot Nat.prime_three hYp hY
+  have hY1 : 1 ≤ CFSG.Open.pRank 3 Y := RankThreeTheoremC.SmallRankE3.n4_one_le_pRank_of_ne_bot Nat.prime_three hYp hY
   have hNA : normalizer ((thompsonSubgroup P : Subgroup G) : Set G) ≤ D.M :=
     (CFSG.RankThreeCoreUniqueness.Helpers.gamma_normalizer_le 1 3 (thompsonSubgroup P)
       (thompsonSubgroup P) le_rfl
@@ -373,7 +310,7 @@ theorem uc611_inU_thompson (D : Data G) (hstd : Sigma23Std D) (h3 : 3 ∈ D.sig)
     have hmem : ∀ x ∈ Y, g⁻¹ * x * g ∈ uniqueFourConj g Y := fun x hx => by
       rw [mem_uniqueFourConj_iff]
       simpa [mul_assoc] using hx
-    obtain ⟨k, hkM, hk⟩ := exists_conj_le_of_isSylowOf hP hg (isPGroup_uniqueFourConj hYp g)
+    obtain ⟨k, hkM, hk⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hP hg (isPGroup_uniqueFourConj hYp g)
     have hgkA : ∀ x ∈ Y, (g * k)⁻¹ * x * (g * k) ∈ thompsonSubgroup P := by
       intro x hx
       have h1 := hk (g⁻¹ * x * g) (hmem x hx)

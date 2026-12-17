@@ -44,7 +44,7 @@ theorem eq_bot_of_layer_le_normalizer {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
   have hcomm : ⁅E, R⁆ = ⊥ := by
     rw [hEdef]
     exact CFSG.ComponentClassification.Layer.commutes_with_solvable_subnormal R
-      (CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal hRsub)
+      (Open.IsSubnormal.of_mathlib hRsub)
   have hRbot : R = ⊥ := by
     refine (Subgroup.eq_bot_iff_forall R).mpr fun t ht => ?_
     obtain ⟨htT, htE⟩ := (hRmem t).mp ht
@@ -100,12 +100,6 @@ theorem le_pLayer {p : ℕ} {L : Subgroup X} (hL : CFSG.IsPComponent p L) :
     L ≤ CFSG.pLayer X p :=
   le_sSup hL
 
-theorem isComponent_map {A B : Type*} [Group A] [Group B] (e : A ≃* B) {K : Subgroup A}
-    (hK : CFSG.IsComponent K) : CFSG.IsComponent (K.map e.toMonoidHom) := by
-  rw [CFSG.isComponent_iff_open] at hK ⊢
-  have h := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e hK
-  rwa [Subgroup.map_top_of_surjective _ e.surjective] at h
-
 omit [Finite X] in
 theorem isPComponent_map (p : ℕ) (φ : X ≃* X) {L : Subgroup X} (hL : CFSG.IsPComponent p L) :
     CFSG.IsPComponent p (L.map φ.toMonoidHom) := by
@@ -139,7 +133,7 @@ theorem isPComponent_map (p : ℕ) (φ : X ≃* X) {L : Subgroup X} (hL : CFSG.I
     ext y
     simp [Subgroup.mem_map]
   obtain ⟨K, hK, hLsub, hLK, hmin⟩ := hL
-  refine ⟨K.map φb.toMonoidHom, isComponent_map φb hK, hLsub.map φ.surjective,
+  refine ⟨K.map φb.toMonoidHom, Quasithin.E6.Spor.isComponent_map_mulEquiv' φb hK, hLsub.map φ.surjective,
     by rw [hnat, hLK], ?_⟩
   intro J hJ hJs hJK
   have hJ0 : J.map φ.symm.toMonoidHom < L := by
@@ -163,7 +157,7 @@ theorem map_eq_bot_of_pComponents_normalize {p : ℕ} [Fact p.Prime] (hp2 : p �
   rw [CFSG.layer.eq_sSup]
   refine sSup_le fun C hC => ?_
   obtain ⟨L, hLp, rfl⟩ :=
-    RankThreeTheoremC.SmallRankE3.Parrott.P614.P614K136.exists_isPComponent_map_eq p hC
+    ComponentInitial.exists_isPComponent_of_isComponent p hC
   exact hL L hLp
 
 end PComponent

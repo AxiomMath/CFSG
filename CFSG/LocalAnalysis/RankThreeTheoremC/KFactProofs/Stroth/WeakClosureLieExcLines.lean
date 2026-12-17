@@ -4,6 +4,7 @@ public import Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.NormNum.Ineq
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -27,22 +28,14 @@ theorem exists_zpow_of_normalizes {p : ℕ} [hp : Fact p.Prime] {A : Subgroup G}
   obtain ⟨m, hm⟩ := MonoidHom.map_cyclic σ
   exact ⟨m, fun a ha => by simpa [σ] using congrArg Subtype.val (hm ⟨a, ha⟩)⟩
 
-theorem map_conj_inv_eq {A : Subgroup G} {x : G} (hx : A.map (MulAut.conj x).toMonoidHom = A) :
-    A.map (MulAut.conj x⁻¹).toMonoidHom = A := by
-  conv_lhs => rw [← hx]
-  rw [Subgroup.map_map]
-  convert Subgroup.map_id A using 2
-  ext a
-  simp [mul_assoc]
-
 theorem commutatorElement_centralizes_of_normalizes_line {p : ℕ} [Fact p.Prime] {A : Subgroup G}
     (hA : Nat.card A = p) {x y : G}
     (hx : A.map (MulAut.conj x).toMonoidHom = A) (hy : A.map (MulAut.conj y).toMonoidHom = A) :
     ∀ a ∈ A, ⁅x, y⁆ * a * ⁅x, y⁆⁻¹ = a := by
   obtain ⟨m, hm⟩ := exists_zpow_of_normalizes hA hx
   obtain ⟨n, hn⟩ := exists_zpow_of_normalizes hA hy
-  obtain ⟨m', hm'⟩ := exists_zpow_of_normalizes hA (map_conj_inv_eq hx)
-  obtain ⟨n', hn'⟩ := exists_zpow_of_normalizes hA (map_conj_inv_eq hy)
+  obtain ⟨m', hm'⟩ := exists_zpow_of_normalizes hA (pa450010_map_conj_inv hx)
+  obtain ⟨n', hn'⟩ := exists_zpow_of_normalizes hA (pa450010_map_conj_inv hy)
   have hmm : ∀ b ∈ A, b ^ (m' * m) = b := fun b hb => by
     have h1 : x * b ^ m' * x⁻¹ = (b ^ m') ^ m := hm (b ^ m') (A.zpow_mem hb m')
     have h2 : b ^ m' = x⁻¹ * b * x := by simpa using (hm' b hb).symm

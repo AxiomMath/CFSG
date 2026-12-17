@@ -3,14 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveNonWeylKnownDefs
 public import CFSG.LocalAnalysis.StandardType.GGNbrCenterPCyclicHolds
 public import CFSG.LocalAnalysis.StandardType.GGF4ThreeNbrRankDefs
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
-public import Certificates.Certificate2265
 public import Certificates.Certificate2266
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 import CFSG.LocalAnalysis.StandardType.GGNbrReflGenTwE6Three
 import CFSG.LocalAnalysis.StandardType.GGLabelRigid
 import CFSG.LocalAnalysis.StandardType.GGTwistedF4DiagRaw
@@ -19,6 +13,8 @@ import CFSG.LocalAnalysis.StandardType.GGFieldCaseL45ConfigIso
 import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyUDefs
 import CFSG.LocalAnalysis.StandardType.GGNbrU63
 import CFSG.LocalAnalysis.StandardType.GGF4AutWeylTableB
+public import CFSG.Sporadic.Schreier.TitsGraphCheckInputs
+public import CFSG.Sporadic.Schreier.TitsPrimCheckInputs
 
 public section
 
@@ -156,7 +152,7 @@ theorem ggNbrReflGenNonSplitInput_of_weyl
           exact ⟨hF4, hN', hind⟩)
         (ggInnerDiagOn_relabel hRig hInnK hlab hhas)
     obtain ⟨R, _, θ, I, F, hBsI, hWR⟩ :=
-      exists_innerDiagDatum_of_labelAll hRig hInnK hlab hhas
+      exists_datum_of_label hRig hInnK hlab hhas
         (ggF4ThreeNbrWeylInput_holds lab hlab hF4) hN
     exact ggReflGenerated_of_ggTorusReflGenW_card hcfg (by norm_num) hNoTr hK hInnK.1 θ hN hBsI
       (hF4R G 3 B Bs x L D J hcfg hNoTr rfl y K hK hInnL hN
@@ -167,7 +163,7 @@ theorem ggNbrReflGenNonSplitInput_of_weyl
     have hInnL := ggInnerDiagOnLab_of_hasLabel hRig hInnK hlab hhas hU6
       (Or.inr (Or.inl ⟨by simp [LargeEvenUntwisted, hU6.1], by simp [hU6.1], hU6.2.2.2⟩))
     obtain ⟨R, _, θ, I, F, hBsI, hWR⟩ :=
-      exists_innerDiagDatum_of_labelAll hRig hInnK hlab hhas (hU6W lab hlab hU6) hN
+      exists_datum_of_label hRig hInnK hlab hhas (hU6W lab hlab hU6) hN
     exact ggReflGenerated_of_ggTorusReflGenW_card hcfg (by norm_num) hNoTr hK hInnK.1 θ hN hBsI
       (ggUSixThreeNbrRankInput_of_balance hL hPJ G 3 B Bs x L D J hcfg hNoTr rfl y K hK hInnL hN
         (ggTorusSelfCent_ggGamma hN hcfg.2.1.2.2.2)) hWR hZK
@@ -178,3 +174,18 @@ theorem ggNbrReflGenNonSplitInput_of_weyl
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public theorem not_dvd_sub_of_nonSplit {p : ℕ} (hp : p.Prime) {lab : LargeEvenLabel}
+    (hlab : LargeEvenInLambda2 lab) (h : GGNbrNonSplitLabel p lab)
+    (hu : LargeEvenUntwisted lab.tag) : ¬ p ∣ 2 ^ lab.n - 1 := fun hd => by
+  rcases Nat.lt_or_ge lab.n 2 with h2 | h2
+  · have hn : lab.n = 1 := by have := hlab.1; omega
+    rw [hn] at hd
+    exact hp.ne_one (Nat.dvd_one.mp (by simpa using hd))
+  · exact h.2.2.1 ⟨hu, h2, hd⟩
+
+end CFSG.StandardType

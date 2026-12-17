@@ -330,7 +330,7 @@ private noncomputable def conjAlgEquiv
     have := congrArg (fun u : P => ((u : LinearMap.GeneralLinearGroup k V) : Module.End k V))
       (mul_inv_cancel g)
     simp [gG, gInv]
-  refine AlgEquiv.ofRingEquiv (f := conjRingEquiv hPnorm g) (fun c => ?_)
+  refine AlgEquiv.ofCommutes (e := conjRingEquiv hPnorm g) (fun c => ?_)
   apply Subtype.ext
   calc
     (gG : Module.End k V) * (algebraMap k (Module.End k V) c) * (gInv : Module.End k V)

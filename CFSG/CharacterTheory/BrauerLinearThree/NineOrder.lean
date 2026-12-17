@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.BrauerLinearThree.NineBlocks
 public import CFSG.CharacterTheory.Semidihedral.Principal.DefectKleinFourExactOrder
 public import CFSG.CharacterTheory.Semidihedral.Principal.FreeSixCharacterDefectFour
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -75,7 +77,7 @@ theorem cube_dvd_card_of_centralizer_le [Finite G] [IsSimpleGroup G]
   have hsV : ((⟨invJ₁ φ, invJ₁_mem_cT φ⟩ : cT J) : G) ∈ fourV φ := invJ₁_mem_fourV φ
   have hsJ : ((⟨invJ₁ φ, invJ₁_mem_cT φ⟩ : cT J) : G) ∉ Subgroup.zpowers J := by
     intro h
-    rcases eq_one_or_eq_of_mem_zpowers hJ h with h' | h'
+    rcases eq_one_or_eq_of_mem_zpowers_two hJ h with h' | h'
     · have := orderOf_invJ₁ φ hZ h2
       change invJ₁ φ = 1 at h'
       rw [h', orderOf_one] at this
@@ -147,7 +149,7 @@ theorem cube_dvd_card_of_centralizer_le [Finite G] [IsSimpleGroup G]
   have hineq := (hval p hp hpf3).2
   obtain ⟨hvc, hvd⟩ := padicValNat_centralizers φ hZ hZodd h2 p f hp hF
   have e1 : Nat.card (cT J) = Nat.card (Subgroup.centralizer ({J} : Set G)) := by
-    rw [show cT J = Subgroup.centralizer ({J} : Set G) from centralizer_zpowers_eq J]
+    rw [show cT J = Subgroup.centralizer ({J} : Set G) from centralizer_zpowers' J]
   rw [e1, hvc, card_centralizer_invJ₁_cT φ, hvd] at hineq
   have h3f : 3 * f ≤ multiplicity p (Nat.card G) := by
     rw [← Nat.padicValNat_def]

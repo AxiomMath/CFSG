@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LargeExtraspecial.S4Restrict
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -23,12 +24,6 @@ structure CEHyp (π : K →* (V ≃ₗ[ZMod 2] V)) (E : Subgroup K) (a : V)
   map_eq : E.map π = E₀
   closure_conj_eq_top : closure {k | ∃ x : K, ∃ e ∈ E, k = x * e * x⁻¹} = ⊤
   le_normalizer : ∀ x : K, π x a = a → x ∈ normalizer (E : Set K)
-
-theorem inv_apply_self' (g : V ≃ₗ[ZMod 2] V) (v : V) : g⁻¹ (g v) = v :=
-  g.symm_apply_apply v
-
-theorem apply_inv_self' (g : V ≃ₗ[ZMod 2] V) (v : V) : g (g⁻¹ v) = v :=
-  g.apply_symm_apply v
 
 @[expose] def Eb (E : Subgroup K) (k : K) : Subgroup K :=
   E.map (MulAut.conj k).toMonoidHom
@@ -70,7 +65,7 @@ theorem mem_center_of_mem_ker {z : K} (hz : π z = 1) : z ∈ center K :=
 
 theorem Eb_eq_of_apply_eq {k k' : K} (hk : π k a = π k' a) : Eb E k = Eb E k' := by
   have hn : π (k⁻¹ * k') a = a := by
-    rw [map_mul, mul_apply_eq_comp, ← hk, map_inv, inv_apply_self']
+    rw [map_mul, mul_apply_eq_comp, ← hk, map_inv, inv_mul_apply]
   ext e
   rw [mem_Eb, mem_Eb]
   have key := mem_normalizer_iff.mp (h.le_normalizer _ hn) (k'⁻¹ * e * k')
@@ -100,7 +95,7 @@ theorem mem_normalizer_Eb {k x : K} (hx : π x (π k a) = π k a) :
     x ∈ normalizer (Eb E k : Set K) := by
   have hn : π (k⁻¹ * x * k) a = a := by
     rw [map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hx, map_inv,
-      inv_apply_self']
+      inv_mul_apply]
   rw [mem_normalizer_iff]
   intro e
   simp only [mem_Eb]
@@ -266,7 +261,7 @@ theorem ker_sup_eq_top_of_le_map {H : Subgroup K} (hHX : X ≤ H.map π) : π.ke
   rw [eq_top_iff]
   intro x _
   obtain ⟨y, hy, hz⟩ := h.exists_mem_inv_mul_mem_ker hHX x
-  have := mul_mem (mem_sup_right (S := π.ker) hy) (mem_sup_left (T := H) hz)
+  have := mul_mem (Subgroup.mem_sup_right (S := π.ker) hy) (Subgroup.mem_sup_left (T := H) hz)
   rwa [mul_inv_cancel_left] at this
 
 theorem eq_top_of_normal {D : Subgroup K} [D.Normal] {k : K} (hE : Eb E k ≤ D) : D = ⊤ := by
@@ -312,22 +307,5 @@ theorem Ept_le_range {p : V} (hp : ∃ k, π k a = p) {G : Type*} [Group G] (σ 
   exact hy
 
 end CEHyp
-
-theorem exists_linearEquiv_apply_eq_of_ne {F W : Type*} [Field F] [AddCommGroup W] [Module F W]
-    [FiniteDimensional F W] {x y : W} (hx : x ≠ 0) (hy : y ≠ 0) :
-    ∃ g : W ≃ₗ[F] W, g x = y := by
-  let f : (F ∙ x) ≃ₗ[F] (F ∙ y) :=
-    (LinearEquiv.toSpanNonzeroSingleton F W x hx).symm ≪≫ₗ
-      (LinearEquiv.toSpanNonzeroSingleton F W y hy)
-  obtain ⟨g, hg⟩ := Submodule.exists_linearEquiv_restrict_eq f
-  refine ⟨g, ?_⟩
-  have h1 := hg ⟨x, Submodule.mem_span_singleton_self x⟩
-  rw [← h1]
-  have h2 : (LinearEquiv.toSpanNonzeroSingleton F W x hx).symm
-      ⟨x, Submodule.mem_span_singleton_self x⟩ = 1 := by
-    rw [LinearEquiv.symm_apply_eq]
-    apply Subtype.ext
-    simp
-  simp [f, h2]
 
 end CFSG.LargeExtraspecial.S4

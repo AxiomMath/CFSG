@@ -30,7 +30,7 @@ theorem bmPComponent_of_conj_pow {K : Type} [Group K] [Finite K] {p : ℕ} (hp :
   have hs : (MulAut.conj m⁻¹) (t ^ k) = s := by
     rw [← h]
     simp [mul_assoc]
-  rw [CFSG.Fischer.Classification.Recognition.map_centralizer_singleton, hs] at h1
+  rw [Walter.map_centralizer_singleton_mulEquiv, hs] at h1
   exact ⟨_, h1⟩
 
 end CFSG.StandardType.SporadicShape

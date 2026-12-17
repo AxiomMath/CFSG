@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Reflection
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -118,42 +120,6 @@ theorem eq_mulRight_of_commute_left {T : Module.End K (Matrix (Fin 2) (Fin 2) K)
   rw [hX, map_add, map_add, map_add, map_smul, map_smul, map_smul, map_smul, e11, e12, e21, e22]
   simp only [Matrix.add_mul, Matrix.smul_mul]
 
-theorem eq_one_or_eq_neg_one_of_mul_self (h2 : (2 : K) ≠ 0) {c : Matrix (Fin 2) (Fin 2) K}
-    (hc : c * c = 1) (hdet : c.det = 1) : c = 1 ∨ c = -1 := by
-  obtain ⟨a, b, d, e, rfl⟩ := exists_eq_of_fin_two c
-  have h00 := congrFun (congrFun hc 0) 0
-  have h01 := congrFun (congrFun hc 0) 1
-  have h10 := congrFun (congrFun hc 1) 0
-  have h11 := congrFun (congrFun hc 1) 1
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at h00 h01 h10 h11
-  simp only [Matrix.det_fin_two_of] at hdet
-  have hae : a + e ≠ 0 := by
-    intro h
-    have he : e = -a := by linear_combination h
-    subst he
-    apply h2
-    linear_combination -h00 - hdet
-  have hb : b = 0 := by
-    have : b * (a + e) = 0 := by linear_combination h01
-    exact (mul_eq_zero.mp this).resolve_right hae
-  have hd : d = 0 := by
-    have : d * (a + e) = 0 := by linear_combination h10
-    exact (mul_eq_zero.mp this).resolve_right hae
-  subst hb hd
-  have ha : a * a = 1 := by linear_combination h00
-  have hae1 : a * e = 1 := by linear_combination hdet
-  rcases mul_self_eq_one_iff.mp ha with rfl | rfl
-  · left
-    have : e = 1 := by linear_combination hae1
-    subst this
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp
-  · right
-    have : e = -1 := by linear_combination -hae1
-    subst this
-    ext i j
-    fin_cases i <;> fin_cases j <;> simp
-
 theorem eq_one_or_eq_neg_one_of_commute_left (h2 : (2 : K) ≠ 0)
     {T : Module.End K (Matrix (Fin 2) (Fin 2) K)}
     (hT : ∀ (A : SL(2, K)) (X : Matrix (Fin 2) (Fin 2) K),
@@ -165,7 +131,7 @@ theorem eq_one_or_eq_neg_one_of_commute_left (h2 : (2 : K) ≠ 0)
     have := hT2 1
     rwa [hR (T 1), ] at this
   have hc : (T 1).det = 1 := by simpa using hdet 1
-  rcases eq_one_or_eq_neg_one_of_mul_self h2 hc2 hc with h | h
+  rcases fin_two_eq_one_or_eq_neg_one h2 hc2 hc with h | h
   · left
     ext X : 1
     rw [hR X, h]
@@ -235,8 +201,6 @@ end Determinant
 
 section Parity
 
-theorem neg_one_ne_one (h2 : (2 : K) ≠ 0) : (-1 : K) ≠ 1 := fun h => h2 (by linear_combination -h)
-
 theorem even_finrank_of_det_eq_one (h2 : (2 : K) ≠ 0)
     {S : Matrix (Fin 2) (Fin 2) K ≃ₗ[K] Matrix (Fin 2) (Fin 2) K} (hS2 : ∀ X, S (S X) = X)
     (hd : LinearEquiv.det S = 1) :
@@ -250,7 +214,7 @@ theorem even_finrank_of_det_eq_one (h2 : (2 : K) ≠ 0)
     have := congrArg (fun u : Kˣ => (u : K)) hd
     simpa using this
   rw [h3] at h1
-  exact (neg_one_pow_eq_one_iff_even (neg_one_ne_one h2)).mp h1.symm
+  exact (neg_one_pow_eq_one_iff_even (k328dr_neg_one_ne_one' h2)).mp h1.symm
 
 theorem odd_finrank_of_det_eq_neg_one (h2 : (2 : K) ≠ 0)
     {S : Matrix (Fin 2) (Fin 2) K ≃ₗ[K] Matrix (Fin 2) (Fin 2) K} (hS2 : ∀ X, S (S X) = X)
@@ -268,7 +232,7 @@ theorem odd_finrank_of_det_eq_neg_one (h2 : (2 : K) ≠ 0)
   rw [← Nat.not_even_iff_odd]
   intro he
   rw [he.neg_one_pow] at h1
-  exact neg_one_ne_one h2 h1
+  exact k328dr_neg_one_ne_one' h2 h1
 
 theorem even_finrank_of_normalizes (h2 : (2 : K) ≠ 0)
     {S : Matrix (Fin 2) (Fin 2) K ≃ₗ[K] Matrix (Fin 2) (Fin 2) K}

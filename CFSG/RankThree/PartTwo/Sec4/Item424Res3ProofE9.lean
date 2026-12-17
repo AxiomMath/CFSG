@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item424Res3ProofTools
 public import CFSG.ClassicalInvolution.Phan.Blocks
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -30,17 +31,6 @@ theorem not_mem_center_of_apply_ne {A : Matrix.SpecialLinearGroup (Fin n) F} {i 
   apply hA
   rw [← hr, scalar_apply, diagonal_apply_eq, diagonal_apply_eq]
 
-theorem exists_pow_eq_zpow_of_pow_three {M : Type*} [Group M] {x : M} (hx : x ^ 3 = 1) (k : ℤ) :
-    ∃ m : ℕ, m < 3 ∧ x ^ k = x ^ m := by
-  have h0 : 0 ≤ k % 3 := Int.emod_nonneg k (by norm_num)
-  have h3 : k % 3 < 3 := Int.emod_lt_of_pos k (by norm_num)
-  refine ⟨(k % 3).toNat, by omega, ?_⟩
-  have h1 : x ^ k = x ^ (k % 3) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv k 3]
-    rw [_root_.zpow_add, _root_.zpow_mul, show (3 : ℤ) = ((3 : ℕ) : ℤ) from rfl, zpow_natCast,
-      hx, _root_.one_zpow, mul_one]
-  rw [h1, ← zpow_natCast, Int.toNat_of_nonneg h0]
-
 theorem mul_inv_zpow_not_mem_center {x y : Matrix.SpecialLinearGroup (Fin n) F} (hx3 : x ^ 3 = 1)
     {i j : Fin n}
     (hx : ∀ m : ℕ, m < 3 →
@@ -49,7 +39,7 @@ theorem mul_inv_zpow_not_mem_center {x y : Matrix.SpecialLinearGroup (Fin n) F} 
     y * (x ^ k)⁻¹ ∉ Subgroup.center (Matrix.SpecialLinearGroup (Fin n) F) := by
   intro hc
   obtain ⟨r, -, hr⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hc
-  obtain ⟨m, hm, hk⟩ := exists_pow_eq_zpow_of_pow_three hx3 k
+  obtain ⟨m, hm, hk⟩ := exists_pow_eq_zpow hx3 k
   have hy' : y = (y * (x ^ k)⁻¹) * x ^ m := by rw [← hk]; group
   apply hy
   rw [hy', Matrix.SpecialLinearGroup.coe_mul, ← hr, scalar_apply, diagonal_mul, hx m hm, mul_zero]

@@ -92,20 +92,20 @@ theorem burnsideC134w_s45Big_of (h43 : S43) (h44 : S44) (h14 : MS14AS) (hSQ : SQ
   have hZV : c.HZV := c.hZV_of_ne_two (by omega)
   obtain ⟨p, hp⟩ := c.exists_isGoodPath_of_ctx 28
   have hα := c.isMVtx_of_isGoodPath hp (k := 34) (by omega) (by decide)
-  obtain ⟨g, hg⟩ := exists_smul_eq_of_isMVtx _ hα (isMVtx_baseA _)
+  obtain ⟨g, hg⟩ := exists_smul_eq_of_isMVtx _ hα (PU.isMVtx_baseA _)
   obtain ⟨ψ₀, hψ₀, hU₀, hHc, hF4, hF3, hZL, h₁, h₂, h₃⟩ :=
     c.exists_case13_of_isGoodPath h14 hSQ hZV (burnsideC134w_hQ2b_of_four h14 hSQ c hZV hq)
       (hp.smul g) (by omega) hg
   have hab := adj_baseA_baseB (puAmalgam h.le)
-  have hA := isMVtx_baseA (puAmalgam h.le)
+  have hA := PU.isMVtx_baseA (puAmalgam h.le)
   have hT : (pCoreOf 2 M).relIndex T = Fintype.card F ^ 2 := by
     have := c.relIndex_qv hA hab
     rwa [puAmalgam.qv_baseA_eq_pCoreOf h.le h.isPGroup h.pCore_le, puAmalgam.qv_baseB,
-      S46.relIndex_imM h.le h.le] at this
+      S33.relIndex_imM h.le h.le] at this
   have hU : (Uq M T L ⊓ Subgroup.centralizer (T : Set G)).relIndex (Uq M T L) =
       Fintype.card F := by
     have := c.relIndex_zh hA hab
-    rwa [puAmalgam.zh_baseB, puAmalgam.zm_baseA, S46.relIndex_imM h.le (normalClosureIn_le _ _),
+    rwa [puAmalgam.zh_baseB, puAmalgam.zm_baseA, S33.relIndex_imM h.le (normalClosureIn_le _ _),
       ← S46.relIndex_Uq_inf_centralizer h hφ] at this
   have hHZ : Hloc h.le L (baseA _) ≤ Zloc h.le L (baseA _) :=
     (Subgroup.commutator_mono (c.vcirc_le_vv _) le_rfl).trans (c.commutator_vv_qv_le_zloc hA)

@@ -12,6 +12,8 @@ import CFSG.CGT.PushingUpLit.SolKAb.CyclicTI
 import CFSG.GroupTheory.PGroup.PrimePartTransport
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.CyclicQuotient
 import CFSG.Goldschmidt.Steps.Rank2List
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -36,12 +38,12 @@ private theorem exists_cyclic_torus_data (e : ↥L ≃* PSL2 K)
   have ht2 : orderOf t = 2 := by
     rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, hz2]
   have htI : CFSG.BenderSuzuki.PFAppendixIII.IsInvolution t :=
-    CFSG.Goldschmidt.Rank2List.isInvolution_of_orderOf ht2
+    ComponentClassification.AschbacherStrongEmbedding.isInvolution_of_orderOf ht2
   obtain ⟨T, s, hTcyc, htT, hsI, hsT, hinvT, hC, -, -⟩ :=
     CFSG.GorensteinWalter.psl2_reflected_torus_card hK htI
   have hssq : s * s = 1 := by simpa [pow_two] using hsI.2
   have hcommT : ∀ a ∈ T, ∀ b ∈ T, a * b = b * a :=
-    CFSG.CGT.PushingUpLit.SolKAb.forall_mul_comm_of_isCyclic hTcyc
+    comm_of_isCyclic_subgroup hTcyc
   let U : Subgroup Q := (T.map e.symm.toMonoidHom).map L.subtype
   have hUmem : ∀ x : Q, x ∈ U ↔ ∃ y : ↥L, e y ∈ T ∧ (y : Q) = x := by
     intro x
@@ -58,9 +60,9 @@ private theorem exists_cyclic_torus_data (e : ↥L ≃* PSL2 K)
   have hUL : U ≤ L := Subgroup.map_subtype_le _
   have hUcyc : IsCyclic ↥U := by
     have h1 : IsCyclic ↥(T.map e.symm.toMonoidHom) :=
-      CFSG.ProperTwoGeneratedCore.Lemma37.CyclicCase.isCyclic_map_of_isCyclic
+      H13.KG22.isCyclic_map
         e.symm.toMonoidHom hTcyc
-    exact CFSG.ProperTwoGeneratedCore.Lemma37.CyclicCase.isCyclic_map_of_isCyclic L.subtype h1
+    exact H13.KG22.isCyclic_map L.subtype h1
   have hzU : z ∈ U := by
     rw [hUmem]
     exact ⟨zL, htT, rfl⟩
@@ -160,7 +162,7 @@ theorem centralizer_le_normalizer_of_isSylowIn [Finite Q] {U : Subgroup Q}
     le_of_isPGroup_of_le_centralizer hQL hD hr hr2 hP.isPGroup hP.le
   have hCS : CFSG.Quasithin.A1b.conjSub c (Subgroup.centralizer ({z} : Set Q)) =
       Subgroup.centralizer ({z} : Set Q) := by
-    rw [CFSG.Quasithin.A1b.conjSub, CFSG.GroupTheory.centralizer_singleton_map_mulEquiv]
+    rw [CFSG.Quasithin.A1b.conjSub, map_centralizer_singleton_eq]
     congr 1
     rw [MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff.mp hc]
     group

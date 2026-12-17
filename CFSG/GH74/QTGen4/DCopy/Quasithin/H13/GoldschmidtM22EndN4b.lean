@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtM22EndN4b
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.GoldschmidtM22EndN4a
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -27,10 +29,10 @@ theorem oTwoUpper_normalizer_eq_F4 (hZ : Nat.card (quasithinOmegaOneCenter T) = 
     · exact exists_pow_mem_oTwoUpper L hx
   rw [P.normalizer_eq_sup_F4 h hZ h621 h629 h6210 h6212]
   refine (eq_oTwoUpper_of_pow_mem le_sup_left (fun x hx => ?_) hLO).symm
-  obtain ⟨l, hl, t, ht, rfl⟩ := exists_mul_of_mem_sup hTL hx
+  obtain ⟨l, hl, t, ht, rfl⟩ := SBd8.mem_sup_of_le_normalizer hTL hx
   obtain ⟨m, hm⟩ := h.sylow.1 ⟨t, ht⟩
   have hm' : t ^ 2 ^ m = 1 := congrArg Subtype.val hm
-  obtain ⟨x', hx', hxx⟩ := A4.exists_pow_mul_eq hl (hTL ht) (2 ^ m)
+  obtain ⟨x', hx', hxx⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hl (hTL ht) (2 ^ m)
   exact ⟨m, by rw [hxx, hm', mul_one]; exact hx'⟩
 
 include P h in
@@ -50,7 +52,7 @@ theorem pCoreOf_normalizer_eq_F4 (hZ : Nat.card (quasithinOmegaOneCenter T) = 2)
   refine le_antisymm ?_ (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hQN hNQ hQp)
   set O := pCoreOf 2 N with hO
   have hOp : IsPGroup 2 O := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 N
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian
   have hVO : V ≤ O :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 Subgroup.le_normalizer le_rfl hV2
   have hON : O ≤ Subgroup.normalizer (V : Set G) := CFSG.LieType.BorelTits.pCoreOf_le 2 N

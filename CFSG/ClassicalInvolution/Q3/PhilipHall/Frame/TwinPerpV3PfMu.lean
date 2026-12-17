@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3PfBase
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscThmE
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.InductionBridge.FStarNormal
 public import CFSG.ClassicalInvolution.SmallCases.A7T22Main
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -49,7 +50,7 @@ theorem false_of_thmE' (hα : A7T22.AlphaConst Ω z)
         have hb : c' * z = z * c' :=
           Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hc').2
         exact T7B.centralizer_le_normalizer_alphaOf _
-          (T7B.mem_centralizer_closure_pair ha.symm hb.symm)
+          (mem_centralizer_closure_pair ha.symm hb.symm)
       have h1 : c ∈ Subgroup.normalizer
           (alphaOf (Subgroup.closure ({x * y, z} : Set G)) : Set G) :=
         (sup_le Subgroup.le_normalizer hinf) (hc hcC)
@@ -129,7 +130,7 @@ theorem muWylD4 (hTE : TwinDisc.TwinThmE n) (hV : V3Hyp51B n) (hσ : V3Sigma n)
   have hC := CoreData.of_S h.core
   have hU : IsUniqueInvolution (tightCore R) t := Inner.isUniqueInvolution_core hC.datum
   have hZ1 : Subgroup.center Y = ⊥ :=
-    InductionBridge.center_eq_bot_of_fstar_simple hC.simple hC.nonab
+    TL4.center_eq_bot_of_fstar_simple hC.simple hC.nonab
   refine false_of_thmE' hα hd h.perp ?_ ?_ ?_ (hσ Y R S t h h3 hE K K' K₃ u₁ u₂ u₃ hd hW) ?_ ?_
   · intro A hAn hAodd
     have hle : A ≤ classicalInvolutionOddCore Y := le_sSup ⟨hAn, hAodd⟩

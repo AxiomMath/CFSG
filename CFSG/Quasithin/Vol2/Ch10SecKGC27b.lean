@@ -6,6 +6,8 @@ public import CFSG.LieType.Simplicity.Classical
 public import CFSG.Sporadic.J1
 public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Walter.J1Props.Facts
 
 public section
 

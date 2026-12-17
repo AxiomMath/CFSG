@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.NQCatLieOverRank1
 public import CFSG.Quasithin.H13.NQCatParabolicSp4
 public import CFSG.Quasithin.H13.KGFact22Tor
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -17,27 +18,16 @@ theorem SolvOver.map {Y Y' : Type} [Group Y] [Group Y'] {U : Subgroup Y} (h : So
     (e : Y ≃* Y') : SolvOver Y' (U.map e.toMonoidHom) := by
   intro X' hUX' hX'
   have hUX : U ≤ X'.map e.symm.toMonoidHom := by
-    rw [← Vol2Native.A312L.map_map_symm e U]
+    rw [← map_symm_map_equiv e U]
     exact map_mono hUX'
   have hsol : Group.IsSolvable ↥(X'.map e.symm.toMonoidHom) :=
     Group.isSolvable_of_surjective
       (f := (X'.equivMapOfInjective e.symm.toMonoidHom e.symm.injective).toMonoidHom)
       (MulEquiv.surjective _)
   have h1 := map_mono (f := e.toMonoidHom) (h _ hUX hsol)
-  have h2 := Vol2Native.A312L.map_map_symm e.symm X'
+  have h2 := map_symm_map_equiv e.symm X'
   rw [MulEquiv.symm_symm] at h2
   rwa [h2, map_equiv_normalizer_eq] at h1
-
-theorem exists_conj_map_eq {Y : Type} [Group Y] [Finite Y] {U₀ U : Subgroup Y}
-    (hU₀ : IsSylowTwoOf U₀ ⊤) (hU : IsSylowTwoOf U ⊤) :
-    ∃ g : Y, U₀.map (MulAut.conj g).toMonoidHom = U := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P₀, rfl⟩ := KG22.exists_sylow_of_isSylowTwoOf hU₀
-  obtain ⟨P, rfl⟩ := KG22.exists_sylow_of_isSylowTwoOf hU
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Y P₀ P
-  refine ⟨g, ?_⟩
-  rw [← hg, Sylow.coe_subgroup_smul]
-  rfl
 
 theorem solvOver_of_sylow {Y₀ Y : Type} [Group Y₀] [Group Y] [Finite Y] {U₀ : Subgroup Y₀}
     (h : SolvOver Y₀ U₀) (hU₀ : IsSylowTwoOf U₀ ⊤) (e : Y₀ ≃* Y) {U : Subgroup Y}
@@ -49,20 +39,13 @@ theorem solvOver_of_sylow {Y₀ Y : Type} [Group Y₀] [Group Y] [Finite Y] {U�
     rw [show (U₀.subgroupOf ⊤).index = U₀.index from relIndex_top_right _] at h1
     rwa [show ((U₀.map e.toMonoidHom).subgroupOf ⊤).index = (U₀.map e.toMonoidHom).index from
       relIndex_top_right _, MulEquiv.toMonoidHom_eq_coe, index_map_equiv]
-  obtain ⟨g, rfl⟩ := exists_conj_map_eq hU₁ hU
+  obtain ⟨g, rfl⟩ := L32A.C.SkPf.exists_map_conj_eq hU₁ hU
   exact (h.map e).map (MulAut.conj g)
 
 open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
   CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
   CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher CFSG.QuasithinUnique.Setup.X7a
   CFSG.QuasithinUnique.Vol2Native.A312L
-
-theorem exists_finset_card_four_of_card {K : Type} [Finite K] {k : ℕ} (hk : 2 ≤ k)
-    (hK : Nat.card K = 2 ^ k) : ∃ s : Finset K, s.card = 4 :=
-  exists_finset_card_four (by
-    rw [hK]
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk)
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
@@ -134,7 +117,7 @@ theorem lieOvergroupFactL3Sp4_holds :
     have hK4 := exists_finset_card_four_of_card hk hcard
     obtain ⟨Q, hQ⟩ := exists_sylow_projUnitriangular (K := K) 2 (n := 3) (by norm_num)
     have hU₀ : IsSylowTwoOf (projUnitriangular 3 K) ⊤ :=
-      hQ ▸ isSylowTwoOf_top_of_sylow Q
+      hQ ▸ L32A.C.SkPf.isSylowTwoOf_sylow Q
     exact solvOver_of_sylow (solvOver_projectiveSL hK4) hU₀
       ((e.trans (statedSLEquivProjectiveSL 3 K)).symm) hP
   · obtain ⟨-, K, _, _, hcard, ⟨e⟩⟩ := hSp
@@ -142,7 +125,7 @@ theorem lieOvergroupFactL3Sp4_holds :
     have hK4 := exists_finset_card_four_of_card hk hcard
     obtain ⟨Q, hQ⟩ := exists_sylow_projUnipotent (K := K) 2 (r := 2) (by norm_num)
     have hU₀ : IsSylowTwoOf (projUnipotent 2 K) ⊤ :=
-      hQ ▸ isSylowTwoOf_top_of_sylow Q
+      hQ ▸ L32A.C.SkPf.isSylowTwoOf_sylow Q
     exact solvOver_of_sylow (solvOver_projSp hK4) hU₀ e.symm hP
 
 theorem lieOvergroupFactRank2_of (hE : LieOvergroupFactRank2Exc) : LieOvergroupFactRank2 := by
@@ -155,3 +138,18 @@ theorem lieOvergroupFactRank2_of (hE : LieOvergroupFactRank2Exc) : LieOvergroupF
   · exact hE S hs ⟨k, hk, Or.inr (Or.inr h)⟩ P hP X hPX hX
 
 end CFSG.Quasithin.H13.NQCat
+
+end
+
+namespace CFSG.Quasithin.H13.F5113
+open Matrix
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+
+public theorem solvOver_sl3 {K : Type} [Field K] [Finite K] [CharP K 2]
+    (hK4 : ∃ s : Finset K, s.card = 4) :
+    NQCat.SolvOver (SpecialLinearGroup (Fin 3) K) (unitriangular 3 K) := fun A hUA hA => by
+  rw [normalizer_unitriangular]
+  exact NQCat.SL3.le_upperTriangular_of_isSolvable hK4 hUA hA
+
+end CFSG.Quasithin.H13.F5113

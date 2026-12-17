@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.HeisLift
 public import CFSG.Quasithin.Background.B5Sec
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -13,13 +14,10 @@ section Algebra
 
 variable {W : Type} [CommGroup W]
 
-theorem inv_eq_self_of_sq_one (hW : ∀ w : W, w * w = 1) (w : W) : w⁻¹ = w :=
-  inv_eq_of_mul_eq_one_right (hW w)
-
 theorem imgT_le_fixV_zpowers (hW : ∀ w : W, w * w = 1) {a : MulAut W} (ha : a * a = 1) :
     imgT a ≤ fixV (Subgroup.zpowers a) := by
   intro t ht
-  rw [mem_fixV_zpowers]
+  rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp]
   obtain ⟨v, rfl⟩ := mem_imgT.1 ht
   have h1 : a (a v) = v := by
     simpa [MulAut.mul_apply] using congrArg (fun g : MulAut W => g v) ha
@@ -32,7 +30,7 @@ theorem card_eq_card_fixV_mul_card_imgT (a : MulAut W) :
     Nat.card W = Nat.card (fixV (Subgroup.zpowers a)) * Nat.card (imgT a) := by
   have hker : (cHom a).ker = fixV (Subgroup.zpowers a) := by
     ext v
-    rw [MonoidHom.mem_ker, mem_fixV_zpowers]
+    rw [MonoidHom.mem_ker, Vol2.Ch10.SecB.KL7.mem_fixV_zp]
     show a v * v⁻¹ = 1 ↔ a v = v
     rw [mul_inv_eq_one]
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (cHom a).ker
@@ -134,7 +132,7 @@ theorem heis_dichotomy [Finite W] (hW : ∀ w : W, w * w = 1) {a : MulAut W} (ha
     have hcomm : a (g u) = g (a u) := by
       simpa only [MulAut.mul_apply] using (congrArg (fun k : MulAut W => k u) hg').symm
     show g u ∈ F ↔ u ∈ F
-    rw [hF, mem_fixV_zpowers, mem_fixV_zpowers, hcomm]
+    rw [hF, Vol2.Ch10.SecB.KL7.mem_fixV_zp, Vol2.Ch10.SecB.KL7.mem_fixV_zp, hcomm]
     exact ⟨fun h => g.injective h, fun h => by rw [h]⟩
   have hXT : X ≤ stabSub T := by
     intro g hg u
@@ -159,7 +157,7 @@ theorem heis_dichotomy [Finite W] (hW : ∀ w : W, w * w = 1) {a : MulAut W} (ha
       refine eq_one_of_trivial_sections hW h.zp hz (fun t ht => ?_) (fun f hf => ?_)
       · have := congrArg (fun φ : MulAut ↥T => ((φ ⟨t, ht⟩ : ↥T) : W)) hzT
         exact this
-      · have hfF : f ∈ F := by rw [hF, mem_fixV_zpowers]; exact hf
+      · have hfF : f ∈ F := by rw [hF, Vol2.Ch10.SecB.KL7.mem_fixV_zp]; exact hf
         have hzF : z f ∈ F := ((hXF hz') f).2 hfF
         have h1 := congrArg (fun φ : MulAut (Sec F T) => φ (QuotientGroup.mk ⟨f, hfF⟩)) hzQ
         have h2 : (QuotientGroup.mk ⟨z f, hzF⟩ : Sec F T) = QuotientGroup.mk ⟨f, hfF⟩ := h1

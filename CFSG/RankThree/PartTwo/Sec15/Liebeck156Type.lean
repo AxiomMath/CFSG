@@ -3,17 +3,19 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Item14ListStatements
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.ONTwoRank
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Group.End_3
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec15.Liebeck156
 
 open Sec4.Census.Karpilovsky.Coordinator.ONTwoRank (card_le_eight_of_isElemAbelian_ON)
-
-private theorem apply_apply_apply_eq {X : Type*} [Group X] {γ : MulAut X} (hγ3 : γ ^ 3 = 1)
-    (z : X) : γ (γ (γ z)) = z := by
-  have h := congrArg (fun g : MulAut X => g z) hγ3
-  simpa [pow_succ] using h
 
 private theorem card_modEq_card_inf {X : Type*} [Group X] {p n : ℕ} [Fact p.Prime]
     {σ : MulAut X} (hσ : σ ^ p ^ n = 1) {H F : Subgroup X} [Finite H]
@@ -57,17 +59,12 @@ private theorem card_modEq_one_of_fixedPointFree {X : Type*} [Group X] {P H : Su
     exact hfpf x (hHP hx.1) hx.2
   rwa [hbot, Subgroup.card_bot] at h
 
-private theorem conj_mem_of_normal {X : Type*} [Group X] {Y P : Subgroup X} (hPY : P ≤ Y)
-    (hPn : (P.subgroupOf Y).Normal) {y x : X} (hy : y ∈ Y) (hx : x ∈ P) : y * x * y⁻¹ ∈ P := by
-  have h := hPn.conj_mem ⟨x, hPY hx⟩ (Subgroup.mem_subgroupOf.2 hx) ⟨y, hy⟩
-  exact Subgroup.mem_subgroupOf.1 h
-
 private theorem exists_fixed_mul_mem {X : Type*} [Group X] [Finite X] {Y P : Subgroup X}
     (hPY : P ≤ Y) (hPn : (P.subgroupOf Y).Normal) (hP2 : IsPGroup 2 P) {γ : MulAut X}
     (hγ3 : γ ^ 3 = 1) (hγP : ∀ x ∈ P, γ x ∈ P) (hγc : ∀ y ∈ Y, γ y * y⁻¹ ∈ P) {y : X}
     (hy : y ∈ Y) : ∃ x ∈ P, γ (y * x) = y * x := by
   classical
-  have hγ3' := apply_apply_apply_eq hγ3
+  have hγ3' := cC_cube hγ3
   have ht : y⁻¹ * γ y ∈ P := by
     have := conj_mem_of_normal hPY hPn (inv_mem hy) (hγc y hy)
     simpa [mul_assoc] using this
@@ -264,7 +261,7 @@ private theorem exists_centralized_four_le {X : Type*} [Group X] [Finite X] {Y P
     ∃ W : Subgroup X, W ≤ P ∧ CFSG.Open.IsElemAbelian 2 W ∧
       (∀ x ∈ W, x * a = a * x ∧ x * b = b * x) ∧ 4 ≤ Nat.card W := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hγ3' := apply_apply_apply_eq hγ3
+  have hγ3' := cC_cube hγ3
   have hconj2 : ∀ {t : X}, t * t = 1 → (MulAut.conj t) ^ 2 ^ 1 = 1 := fun {t} ht => by
     rw [pow_one, ← map_pow, pow_two, ht, map_one]
   have hFt : ∀ t x : X, x ∈ Subgroup.centralizer ({t} : Set X) ↔ (MulAut.conj t) x = x :=
@@ -395,14 +392,6 @@ private theorem exists_elemAbelian_sixteen_le {X : Type*} [Group X] [Finite X]
     _ ≤ Nat.card W * Nat.card V := Nat.mul_le_mul hW4 hV4
     _ ≤ Nat.card ↥(W ⊔ V) := hcard
 
-private theorem card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.factorial]
-
-private theorem card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup]
-  simp [Nat.factorial]
-
 private theorem false_of_index_three {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
     (hG : 6 < Nat.card G) {H : Subgroup G} (h : H.index = 3) : False := by
   let φ := MulAction.toPermHom G (G ⧸ H)
@@ -436,7 +425,7 @@ private theorem ker_eq_of_ker_le {Y : Type*} [Group Y] [Finite Y] {N : Subgroup 
     alternatingGroup.isSimpleGroup (by simp)
   have hrange := Subgroup.card_ker_mul_card_range f
   have hdvd := Subgroup.card_subgroup_dvd_card f.range
-  rw [card_alt6] at hdvd
+  rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hdvd
   obtain ⟨m, hm⟩ := Subgroup.card_dvd_of_le hKN
   have hKpos : 0 < Nat.card f.ker := Nat.card_pos
   have hR : Nat.card f.range = 60 * m := by
@@ -460,9 +449,9 @@ private theorem ker_eq_of_ker_le {Y : Type*} [Group Y] [Finite Y] {N : Subgroup 
   · exfalso
     have h3' : f.range.index = 3 := by
       have := Subgroup.card_mul_index f.range
-      rw [hR, card_alt6] at this
+      rw [hR, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at this
       omega
-    exact false_of_index_three (by rw [card_alt6]; norm_num) h3'
+    exact false_of_index_three (by rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; norm_num) h3'
   · exact absurd hm2 h3
   · omega
   · omega
@@ -507,7 +496,7 @@ theorem le_ker_of_hom_A6 {Y : Type*} [Group Y] [Finite Y] (hY : Group.IsPerfect 
       rw [hbot, Subgroup.mem_bot] at h
       exact (QuotientGroup.eq_one_iff x).1 h
     have hY60 : Nat.card Y = 60 * Nat.card N := by
-      rw [Subgroup.card_eq_card_quotient_mul_card_subgroup N, Nat.card_congr e.toEquiv, card_alt5]
+      rw [Subgroup.card_eq_card_quotient_mul_card_subgroup N, Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
     exact (ker_eq_of_ker_le hN hY60 f hKN).symm.le
   · have hall : ∀ y : Y, ∃ n ∈ N, f y = f n := by
       intro y
@@ -579,12 +568,6 @@ private theorem eq_bot_of_le_of_card_three {X : Type*} [Group X] {P Z : Subgroup
   rw [hm0, pow_zero] at hm
   exact Subgroup.card_eq_one.1 hm
 
-private theorem pow_three_of_mem {X : Type*} [Group X] {Z : Subgroup X} (hZ : Nat.card Z = 3)
-    {x : X} (hx : x ∈ Z) : x ^ 3 = 1 := by
-  have := orderOf_dvd_natCard (⟨x, hx⟩ : Z)
-  rw [hZ, Subgroup.orderOf_mk] at this
-  exact orderOf_dvd_iff_pow_eq_one.mp this
-
 section Certified
 
 
@@ -638,7 +621,7 @@ theorem eq_bot_of_type156 {Xt : Type*} [Group Xt] [Finite Xt]
     intro x hx
     have hx1 : QuotientGroup.mk' (Subgroup.center Xt) x = 1 :=
       e.injective (by rw [map_one]; exact hx)
-    exact pow_three_of_mem hZ ((QuotientGroup.eq_one_iff x).1 hx1)
+    exact Quasithin.EmptyFaithfulMultiple.L1547.pow_three_of_card_three hZ ((QuotientGroup.eq_one_iff x).1 hx1)
   · refine eq_bot_of_le_of_card_three hP2 (fun x hx => ?_) hZ
     have h1 := hA6 (e.toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center Xt))) hx
     have hx1 : QuotientGroup.mk' (Subgroup.center Xt) x = 1 :=

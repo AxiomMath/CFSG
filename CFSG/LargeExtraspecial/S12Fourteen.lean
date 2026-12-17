@@ -6,6 +6,9 @@ public import CFSG.LargeExtraspecial.S12EightC
 public import CFSG.LargeExtraspecial.S12Fuse
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -211,11 +214,11 @@ theorem timmesfeld_12_14_inter {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
         rw [hρ1] at this
         exact hea this
       have h1 : polar S.q a e = 1 := by
-        rcases OrthoF2.zmod2_eq_zero_or_eq_one (polar S.q a e) with h | h
+        rcases A2Mod.zmodTwo_eq_zero_or_one (polar S.q a e) with h | h
         · exact absurd h hea
         · exact h
       have h2 : polar S.q b e = 1 := by
-        rcases OrthoF2.zmod2_eq_zero_or_eq_one (polar S.q b e) with h | h
+        rcases A2Mod.zmodTwo_eq_zero_or_one (polar S.q b e) with h | h
         · exact absurd h hbe
         · exact h
       rw [h1, h2]
@@ -236,7 +239,7 @@ theorem timmesfeld_12_14_inter {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG)
   apply hb0ne
   have : b = -a := eq_neg_of_add_eq_zero_right hab0
   rw [this]
-  exact OrthoF2.vec_neg a
+  exact neg_eq_self' a
 
 end Setting
 

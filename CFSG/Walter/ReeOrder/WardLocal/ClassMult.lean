@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.ReeOrder.WardLocal.Three
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -46,10 +47,10 @@ theorem class_mult (x y z : G) :
   rw [Finset.sum_congr rfl hsum, ← Finset.mul_sum]
   have hx : (Nat.card (ConjClasses.mk x).carrier : ℂ) *
       Nat.card (Subgroup.centralizer ({x} : Set G)) = Nat.card G := by
-    exact_mod_cast card_conjClass_mul_card_centralizer x
+    exact_mod_cast card_conjClass_carrier_mul_card_centralizer x
   have hy : (Nat.card (ConjClasses.mk y).carrier : ℂ) *
       Nat.card (Subgroup.centralizer ({y} : Set G)) = Nat.card G := by
-    exact_mod_cast card_conjClass_mul_card_centralizer y
+    exact_mod_cast card_conjClass_carrier_mul_card_centralizer y
   have hG0 : (Nat.card G : ℂ) ≠ 0 := by exact_mod_cast Nat.card_pos.ne'
   set Sm := ∑ χ ∈ (irreducibles_finite G).toFinset, χ x * χ y * starRingEnd ℂ (χ z) / χ 1
   calc (Nat.card G : ℂ)⁻¹ * ((Nat.card (ConjClasses.mk x).carrier : ℂ) *

@@ -90,10 +90,10 @@ private theorem cp2_ncard_orbit {F : Array ℕ} {sz : ℕ}
   rw [hsz] at h'
   exact h'
 
-private theorem cp2_wordYOK_wT0 : wordYOK wT0 = true :=
+public theorem cp2_wordYOK_wT0 : wordYOK wT0 = true :=
   (wordsCheckY_spec (by simp [allWordsY] : wT0 ∈ allWordsY)).1
 
-private theorem cp2_decFY_wT0 :
+public theorem cp2_decFY_wT0 :
     decFY (fCodeY (wY (lettersY (reflTab ())) wT0)) = negSetY t0Y := by
   rw [decFY_fCodeY (rep_wordE cp2_wordYOK_wT0)]
   rfl

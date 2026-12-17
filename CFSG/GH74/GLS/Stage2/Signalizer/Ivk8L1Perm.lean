@@ -51,7 +51,7 @@ theorem support_invariant {T : Subgroup (Perm (Fin 11))} {g : Perm (Fin 11)}
 
 theorem card_support_cases {T : Subgroup (Perm (Fin 11))} (hT : SylData T)
     {g : Perm (Fin 11)} (hgT : g ∈ T) (hgc : ∀ t ∈ T, t * g = g * t) :
-    g.support.card = 0 ∨ g.support.card = 2 ∨ g.support.card = 8 ∨ g.support.card = 10 := by
+    g.supportFinset.card = 0 ∨ g.supportFinset.card = 2 ∨ g.supportFinset.card = 8 ∨ g.supportFinset.card = 10 := by
   classical
   have h10 : g 10 = 10 := hT.fix10 g hgT
   have hlow : ∀ x : Fin 11, x.val < 8 → (g x ≠ x ↔ g 0 ≠ 0) := by
@@ -75,10 +75,10 @@ theorem card_support_cases {T : Subgroup (Perm (Fin 11))} (hT : SylData T)
     · intro h
       have := support_invariant hgc ht h
       rwa [ht8] at this
-  have hs : g.support = Finset.univ.filter (fun x : Fin 11 =>
+  have hs : g.supportFinset = Finset.univ.filter (fun x : Fin 11 =>
       (x.val < 8 ∧ g 0 ≠ 0) ∨ (8 ≤ x.val ∧ x.val < 10 ∧ g 8 ≠ 8)) := by
     ext x
-    simp only [Equiv.Perm.mem_support, Finset.mem_filter, Finset.mem_univ, true_and]
+    simp only [Equiv.Perm.mem_supportFinset_iff, Finset.mem_filter, Finset.mem_univ, true_and]
     by_cases hx8 : x.val < 8
     · rw [hlow x hx8]; omega
     · by_cases hx10 : x.val < 10

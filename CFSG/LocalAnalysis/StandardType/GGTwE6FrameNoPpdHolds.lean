@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTwE6FrameNoPpdBlocks
 public import CFSG.LocalAnalysis.StandardType.GGTwE6FrameNoPpdTorus
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.PlanesToral
 public import CFSG.LieType.Steinberg.Exceptional.Fields
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -291,7 +292,7 @@ theorem ggTwE6FrameNoPpdInput_holds :
   have hr5 : 5 < r := by omega
   have hr3 : 3 < r := by omega
   have halg : letI := ZMod.algebra Ω 2; Algebra.IsAlgebraic (ZMod 2) Ω :=
-    CFSG.HardMathSupport.Timmesfeld.CrossChar.isAlgebraic_zmod_algebraicClosure_of_finite K 2
+    OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2
   obtain ⟨c, u, hcr, hcne, hu, hcu⟩ :=
     exists_weylAct_eq_of_mem_thetaFixed (Ω := Ω) (n := f) halg Fr hFr hxθ hxcomm
       hppd.1 hr5 hxr hx1

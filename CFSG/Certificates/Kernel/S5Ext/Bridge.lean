@@ -50,8 +50,6 @@ theorem toF_eq_of_key {f g : Nat → Nat} {k : Nat} (hf : IsAutN f) (hg : IsAutN
   · exact Fin.ext ((toF_val hf 16).trans
       (hfk.2.2.2.trans (hgk.2.2.2.symm.trans (toF_val hg 16).symm)))
 
-theorem and31 (x : Nat) : x &&& 31 = x % 32 := Nat.and_two_pow_sub_one_eq_mod x 5
-
 theorem key_eq_of_fields {k k' : Nat} (hk : k < 2 ^ 20) (hk' : k' < 2 ^ 20)
     (h1 : k >>> 15 = k' >>> 15) (h2 : (k >>> 10) &&& 31 = (k' >>> 10) &&& 31)
     (h3 : (k >>> 5) &&& 31 = (k' >>> 5) &&& 31) (h4 : k &&& 31 = k' &&& 31) : k = k' := by

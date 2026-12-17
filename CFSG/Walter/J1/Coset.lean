@@ -1,6 +1,12 @@
 module
 
 public import CFSG.Walter.J1.HSeven
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -12,28 +18,7 @@ namespace CFSG.Walter.J1
 theorem mem_cosetD {G : Type*} [Group G] {H : Subgroup G} {u d : G} :
     d ∈ cosetD H u ↔ d ∈ H ∧ u * d * u⁻¹ ∈ H := by
   unfold cosetD
-  rw [Subgroup.mem_inf, mem_map_conj, inv_inv]
-
-theorem card_mul_card_le_of_inf_eq_bot {G : Type*} [Group G] {D X Y : Subgroup G} [Finite D]
-    (hX : X ≤ D) (hY : Y ≤ D) (hXY : X ⊓ Y = ⊥) : Nat.card X * Nat.card Y ≤ Nat.card D := by
-  let φ : X × Y → D := fun p => ⟨p.1 * p.2, D.mul_mem (hX p.1.2) (hY p.2.2)⟩
-  have hφ : Function.Injective φ := by
-    rintro ⟨a, b⟩ ⟨a', b'⟩ hab
-    have h1 : (a : G) * b = a' * b' := congrArg Subtype.val hab
-    have h2 : (a' : G)⁻¹ * a = b' * (b : G)⁻¹ := by
-      calc (a' : G)⁻¹ * a = (a' : G)⁻¹ * (a * b) * (b : G)⁻¹ := by group
-        _ = (a' : G)⁻¹ * (a' * b') * (b : G)⁻¹ := by rw [h1]
-        _ = b' * (b : G)⁻¹ := by group
-    have h3 : (a' : G)⁻¹ * a ∈ X ⊓ Y :=
-      ⟨X.mul_mem (X.inv_mem a'.2) a.2, h2 ▸ Y.mul_mem b'.2 (Y.inv_mem b.2)⟩
-    rw [hXY, Subgroup.mem_bot] at h3
-    have h4 : (a : G) = a' := by
-      calc (a : G) = a' * ((a' : G)⁻¹ * a) := by group
-        _ = a' := by rw [h3, mul_one]
-    rw [h4] at h1
-    exact Prod.ext (Subtype.ext h4) (Subtype.ext (mul_left_cancel h1))
-  have := Nat.card_le_card_of_injective φ hφ
-  rwa [Nat.card_prod] at this
+  rw [Subgroup.mem_inf, mem_map_conj_iff', inv_inv]
 
 theorem zpowers_inf_eq_bot {G : Type*} [Group G] {p : ℕ} (hp : p.Prime) {y z : G}
     (hz : orderOf z = p) (hzy : z ∉ Subgroup.zpowers y) :
@@ -79,9 +64,9 @@ theorem eq_of_mem_cosetD (Q : Sylow 2 G) {u : G}
       calc u⁻¹ * q * u * v = u⁻¹ * (q * (u * v * u⁻¹)) * u := by group
         _ = u⁻¹ * ((u * v * u⁻¹) * q) * u := by rw [this]
         _ = v * (u⁻¹ * q * u) := by group
-    exact h.mem_sylow_of_commute_four Q hsQ hs'Q (orderOf_eq_two_iff.mp hs2).2
-      (orderOf_eq_two_iff.mp hs'2).2 hne (key s hus) (key s' hus')
-  exact inv_mem_iff.mp (mem_normalizer_of_conj_mem hconj)
+    exact h.mem_sylow_of_commute_four Q hsQ hs'Q (orderOf_two_iff.mp hs2).2
+      (orderOf_two_iff.mp hs'2).2 hne (key s hus) (key s' hus')
+  exact inv_mem_iff.mp (mem_normalizer_of_forall hconj)
 
 theorem conj_mem_cosetD {G : Type*} [Group G] {H : Subgroup G} {u d : G} (hu : u * u = 1)
     (hd : d ∈ cosetD H u) : u * d * u⁻¹ ∈ cosetD H u := by
@@ -144,7 +129,7 @@ theorem card_cosetD_dvd_6 (Q : Sylow 2 G) {u : G}
         rw [show (2 : ℕ) ^ 2 = 4 by norm_num, ← hK']
         exact pow_card_eq_one_of_mem hc
       have hcQ := mem_sylow_of_mem_normalizer Q ((mem_cosetD.mp (hKD hc)).1) hc4
-      exact orderOf_eq_two_iff.mpr ⟨h.mul_self_of_mem_sylow' Q hcQ, hc1⟩
+      exact orderOf_two_iff.mpr ⟨h.mul_self_of_mem_sylow' Q hcQ, hc1⟩
     exact hab (h.eq_of_mem_cosetD Q huH (hKD ha) (hKD hb) (hsq a ha ha1) (hsq b hb hb1))
   have h168 : Nat.card D ∣ 168 := h.card_cosetD_dvd Q u
   have hmem : Nat.card D ∈ Nat.divisors 168 := Nat.mem_divisors.mpr ⟨h168, by norm_num⟩
@@ -184,7 +169,7 @@ theorem mem_zpowers_of_seven {z : G}
   set D := cosetD (Subgroup.normalizer ((Q : Subgroup G) : Set G)) u
   by_contra hzy
   have h21 : Nat.card D ∣ 21 := h.card_cosetD_dvd_21 Q u (h.orderOf_ne_two_of_seven Q huH hyD hy)
-  have hle := card_mul_card_le_of_inf_eq_bot (D := D) ((Subgroup.zpowers_le).mpr hyD)
+  have hle := card_mul_card_le_of_inf_eq_bot (A := D) ((Subgroup.zpowers_le).mpr hyD)
     ((Subgroup.zpowers_le).mpr hzD) (zpowers_inf_eq_bot (by norm_num) hz hzy)
   rw [Nat.card_zpowers, Nat.card_zpowers, hy, hz] at hle
   have := Nat.le_of_dvd (by norm_num) h21
@@ -192,12 +177,12 @@ theorem mem_zpowers_of_seven {z : G}
 
 include h hu huH hyD hy in
 theorem inv_of_seven : ∀ z ∈ Subgroup.zpowers y, u * z * u⁻¹ = z⁻¹ := by
-  have hu2 := (orderOf_eq_two_iff.mp hu).1
+  have hu2 := (orderOf_two_iff.mp hu).1
   have huy := conj_mem_cosetD hu2 hyD
   have huy7 : orderOf (u * y * u⁻¹) = 7 := by
     rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, hy]
   have huN : u ∈ Subgroup.normalizer ((Subgroup.zpowers y : Subgroup G) : Set G) :=
-    mem_normalizer_zpowers_iff.mpr (h.mem_zpowers_of_seven Q huH hyD hy huy huy7)
+    Quasithin.G64.mem_normalizer_zpowers_iff.mpr (h.mem_zpowers_of_seven Q huH hyD hy huy huy7)
   refine inv_of_inf_centralizer_eq_bot hu2 huN ?_
   rw [eq_bot_iff]
   rintro w ⟨hwy, hwu⟩

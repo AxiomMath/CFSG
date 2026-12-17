@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixSeventeenWitOmSmallPiece
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Mathlib.LinearAlgebra.RootSystem.Finite.Nondegenerate
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -10,19 +14,6 @@ namespace SevOmSmall
 
 open Polynomial Module Multiplicative CFSG.RankThree.PartOne.KCPrimary
   CFSG.RankThree.PartOne.KCOrthogonal CFSG.RankThree.Classical2 SevOm
-
-theorem isSolvable_SL_two {E : Type} [Field E] [Finite E] (hE : Nat.card E = 2) :
-    Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) E) := by
-  have : Fintype E := Fintype.ofFinite E
-  have hc : Nat.card (Matrix.SpecialLinearGroup (Fin 2) E) = 6 := by
-    rw [Matrix.card_SL_field, Fin.prod_univ_two, Fintype.card_eq_nat_card, hE]
-    simp
-  have : Finite (Matrix.SpecialLinearGroup (Fin 2) E) :=
-    Nat.finite_of_card_ne_zero (by rw [hc]; norm_num)
-  refine CFSG.LocalAnalysis.ComponentInitial.isSolvable_of_card_primeFactors_le_two ?_
-  rw [hc, show (6 : ℕ) = 2 * 3 by norm_num, Nat.primeFactors_mul (by norm_num) (by norm_num),
-    Nat.Prime.primeFactors Nat.prime_two, Nat.Prime.primeFactors Nat.prime_three]
-  decide
 
 section Main
 
@@ -50,7 +41,7 @@ theorem exists_witness_orth_small (hQ : (QuadraticMap.polarBilin Q).Nondegenerat
   have hpq : p ∣ Nat.card K + 1 := by
     rcases hKp with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rw [h1, h2]
   obtain ⟨s, hsL, hs1, j, j', hs⟩ := exists_small_supp hQ hp hp2 hAΩ F hmax s₀ hL hpL
-  obtain ⟨k, k', hkk, hkj, hkj', hk'j, hk'j'⟩ := exists_two_ne hr j j'
+  obtain ⟨k, k', hkk, hkj, hkj', hk'j, hk'j'⟩ := exists_two_ne_ne hr j j'
   have hz : ∀ i, i ≠ j → i ≠ j' → toAdd s i = 0 := fun i hij hij' => by
     by_contra h0
     rcases hs i h0 with h | h
@@ -87,7 +78,7 @@ theorem exists_witness_orth_small (hQ : (QuadraticMap.polarBilin Q).Nondegenerat
   have hjj' : j ≠ j' := by
     intro hjj
     subst hjj
-    obtain ⟨i₁, i₂, i₃, h12, h13, h23, h1j, h2j, h3j⟩ := exists_three_ne hr j
+    obtain ⟨i₁, i₂, i₃, h12, h13, h23, h1j, h2j, h3j⟩ := exists_three_ne_of_four_le hr j
     exact hthree i₁ i₂ i₃ h12 h13 h23 (hz i₁ h1j h1j) (hz i₂ h2j h2j) (hz i₃ h3j h3j)
   have hfixeq : fixedSpace (F.ι s) = F.U k ⊔ F.U k' := by
     symm
@@ -207,7 +198,7 @@ theorem exists_witness_orth_small (hQ : (QuadraticMap.polarBilin Q).Nondegenerat
   have hVP : ∀ v ∈ primaryComponent b.toLinearMap h, v ∈ F.U j ⊔ F.U j' := by
     intro v hv
     obtain ⟨w, hw, w', hw', hww⟩ :=
-      CFSG.RankThree.PartOne.KCOrthogonal.exists_add_of_isCompl (isCompl_orthogonal hPnd) v
+      exists_add_of_isCompl (isCompl_polarOrth hPnd) v
     have hw'fix : w' ∈ F.U k ⊔ F.U k' := by
       rw [← hfixeq]
       refine mem_fixedSpace.mpr ((F.fix s w').mpr fun i hi u hu => ?_)

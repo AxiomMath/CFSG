@@ -54,7 +54,7 @@ theorem commute_map_of_orderOf_mul {X Y : Type*} [Group X] [Group Y] (f : X →*
           exact one_dvd 2
         · rw [h]
         · exact absurd (h1.symm.trans h) hp3
-  rw [CFSG.Timmesfeld.commute_iff_mul_sq_eq_one (by rw [← map_mul, hx, map_one])
+  rw [commute_iff_sq_eq_one (by rw [← map_mul, hx, map_one])
     (by rw [← map_mul, hy, map_one])]
   exact orderOf_dvd_iff_pow_eq_one.mp h2
 
@@ -128,7 +128,7 @@ theorem not_two_dvd_index_pCore_two_commutator {X : Type} [Group X] [Finite X] {
             (hR (Subgroup.mem_top b')) a').map (QuotientGroup.mk' O)
       have hle : commutator (X ⧸ Q) ≤ O :=
         Subgroup.Normal.quotient_commutative_iff_commutator_le.mp ⟨⟨fun a b => (hcomm a b).eq⟩⟩
-      exact (CFSG.ABGLocalTools.odd_card_oddCore (H := X ⧸ Q)).of_dvd_nat
+      exact (GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := X ⧸ Q)).of_dvd_nat
         (Subgroup.card_dvd_of_le hle)
   set ψ : ↥(commutator X) →* X ⧸ Q := (QuotientGroup.mk' Q).comp (commutator X).subtype
   have hker : ψ.ker ≤ CFSG.pCore 2 ↥(commutator X) := by
@@ -169,7 +169,7 @@ theorem alpha_eq_singleton_of_pCore_not_le (hC : HypothesisC D)
       (DstarH_conj_mem hC hy) ?_
     have hr1 : QuotientGroup.mk' Q r = 1 := (QuotientGroup.eq_one_iff r).mpr hr
     have hxy2 : (x * y) ^ 2 = 1 :=
-      (CFSG.Timmesfeld.commute_iff_mul_sq_eq_one ((DstarH_isOddTransp hC).mul_self_eq_one hx)
+      (commute_iff_sq_eq_one ((DstarH_isOddTransp hC).mul_self_eq_one hx)
         ((DstarH_isOddTransp hC).mul_self_eq_one hy)).mp hxy
     have h1 : QuotientGroup.mk' Q ((x * (r * y * r⁻¹)) ^ 2) = 1 := by
       rw [map_pow, map_mul, map_mul, map_mul, map_inv, hr1, one_mul, inv_one, mul_one, ← map_mul,
@@ -250,7 +250,7 @@ theorem orderOf_mul_DstarH_of_pTransp (hC : HypothesisC D) {p : ℕ}
   by_cases hc : Commute x y
   · left
     rw [orderOf_dvd_iff_pow_eq_one]
-    exact (CFSG.Timmesfeld.commute_iff_mul_sq_eq_one ((DstarH_isOddTransp hC).mul_self_eq_one hx)
+    exact (commute_iff_sq_eq_one ((DstarH_isOddTransp hC).mul_self_eq_one hx)
       ((DstarH_isOddTransp hC).mul_self_eq_one hy)).mp hc
   · right
     rw [← Subgroup.orderOf_coe]

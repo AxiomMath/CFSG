@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec18.Item185InnerBase
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowFOm8Model
 import CFSG.RankThree.PartTwo.Sec4.RonanK429RowFOm8
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 

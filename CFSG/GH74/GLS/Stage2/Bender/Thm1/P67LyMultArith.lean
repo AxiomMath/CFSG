@@ -44,25 +44,25 @@ theorem not_sq_dvd_lyOrder {p : ℕ} (hp : p.Prime) (h2 : p ≠ 2) (h3 : p ≠ 3
 
 theorem factorization_two_lyOrder : (51765179004000000 : ℕ).factorization 2 = 8 := by
   have h : (51765179004000000 : ℕ) = 2 ^ 8 * (3 ^ 7 * 5 ^ 6 * 5917373) := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem factorization_three_lyOrder : (51765179004000000 : ℕ).factorization 3 = 7 := by
   have h : (51765179004000000 : ℕ) = 3 ^ 7 * (2 ^ 8 * 5 ^ 6 * 5917373) := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem factorization_two_cover_alt11 : (39916800 : ℕ).factorization 2 = 8 := by
   have h : (39916800 : ℕ) = 2 ^ 8 * 155925 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem factorization_three_cover_mcl : (2694384000 : ℕ).factorization 3 = 7 := by
   have h : (2694384000 : ℕ) = 3 ^ 7 * 1232000 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 

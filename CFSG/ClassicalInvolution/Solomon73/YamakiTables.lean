@@ -11,31 +11,15 @@ open CFSG.Open
 
 section Checks
 
-theorem enumCheck_holds : enumCheck () = true := Certificates.certificate550711.1
-
-theorem sizeCheck_holds : sizeCheck () = true := Certificates.certificate550711.2.1
-
-theorem tablesGenCheck_holds : tablesGenCheck () = true := Certificates.certificate550711.2.2
-
 end Checks
 
 theorem size_wordsA (gs : Array (Array ℕ)) (ws : List (List ℕ)) :
     (wordsA gs ws).size = ws.length := by
   simp [wordsA]
 
-theorem getElem!_wordsA (gs : Array (Array ℕ)) (ws : List (List ℕ)) {j : ℕ} (hj : j < ws.length) :
-    (wordsA gs ws)[j]! = wordA gs (ws.getD j []) := by
-  rw [getElem!_pos (wordsA gs ws) j (by rw [size_wordsA]; exact hj), List.getD_eq_getElem?_getD,
-    List.getElem?_eq_getElem hj, Option.getD_some]
-  simp [wordsA]
-
-theorem getD_mem {ws : List (List ℕ)} {j : ℕ} (hj : j < ws.length) : ws.getD j [] ∈ ws := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hj, Option.getD_some]
-  exact List.getElem_mem hj
-
 theorem getD_mem_or_nil {ws : List (List ℕ)} (j : ℕ) : ws.getD j [] ∈ ws ∨ ws.getD j [] = [] := by
   by_cases hj : j < ws.length
-  · exact Or.inl (getD_mem hj)
+  · exact Or.inl (KS.Fi22Gen.getD_mem hj)
   · right
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by omega), Option.getD_none]
 
@@ -100,9 +84,9 @@ theorem code_yword {w : List ℕ} (hw : ∀ i ∈ w, i < 12) : code (yword w) = 
 theorem code_yword_getD {ws : List (List ℕ)} {I : List ℕ} (hI : ∀ i ∈ I, i < 12)
     (hws : ∀ w ∈ ws, ∀ i ∈ w, i ∈ I) {j : ℕ} (hj : j < ws.length) :
     (wordsA (genA ()) ws)[j]! = code (yword (ws.getD j [])) := by
-  rw [getElem!_wordsA _ _ hj, code_yword]
+  rw [CFSG.KC.YamakiRep.wordsA_get _ _ hj, code_yword]
   intro i hi
-  exact hI i (hws _ (getD_mem hj) i hi)
+  exact hI i (hws _ (KS.Fi22Gen.getD_mem hj) i hi)
 
 theorem yword_mem_X0 {w : List ℕ} (hw : ∀ i ∈ w, i ∈ idxX0) : yword w ∈ X0 := by
   refine Subgroup.list_prod_mem _ fun x hx => ?_
@@ -150,7 +134,7 @@ theorem tablesGenCheck_spec :
       (∀ i ∈ idxX0, ((enumX ()).lookup (genA ())[i]!).isSome) ∧
       (∀ i ∈ idxN0, ((enumN ()).lookup (genA ())[i]!).isSome) ∧
       ∀ i ∈ idxHhat, ((enumH ()).lookup (genA ())[i]!).isSome := by
-  have h := tablesGenCheck_holds
+  have h := CertificateChecks.Batch550711.tablesGenCheck_holds
   simp only [tablesGenCheck, Bool.and_eq_true, List.all_eq_true] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   exact ⟨mem_of_wordsIn h1, mem_of_wordsIn h2, mem_of_wordsIn h3, h4, h5, h6⟩
@@ -158,14 +142,14 @@ theorem tablesGenCheck_spec :
 theorem enumCheck_spec :
     enumOK (enumX ()) (gX ()) = true ∧ enumOK (enumN ()) (gN ()) = true ∧
       enumOK (enumH ()) (gH ()) = true := by
-  have h := enumCheck_holds
+  have h := CertificateChecks.Batch550711.enumCheck_holds
   simp only [enumCheck, Bool.and_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
 theorem sizeCheck_spec :
     (enumX ()).elems.size = 1536 ∧ (enumN ()).elems.size = 10752 ∧
       (enumH ()).elems.size = 23040 := by
-  have h := sizeCheck_holds
+  have h := CertificateChecks.Batch550711.sizeCheck_holds
   simp only [sizeCheck, Bool.and_eq_true, decide_eq_true_eq] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 

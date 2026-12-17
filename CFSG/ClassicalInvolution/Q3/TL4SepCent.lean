@@ -30,13 +30,6 @@ theorem isPGroup_fittingSubgroup (hO : classicalInvolutionOddCore G = ⊥) :
     IsPGroup 2 (fittingSubgroup G) :=
   TightA.isPGroup_two_of_normal_nilpotent hO fittingSubgroup_normal inferInstance
 
-omit [Finite G] in
-theorem le_centralizer_sup {J A B : Subgroup G} (hA : J ≤ Subgroup.centralizer (A : Set G))
-    (hB : J ≤ Subgroup.centralizer (B : Set G)) :
-    J ≤ Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) :=
-  Subgroup.le_centralizer_iff.mpr
-    (sup_le (Subgroup.le_centralizer_iff.mp hA) (Subgroup.le_centralizer_iff.mp hB))
-
 theorem T4Hyp.mem_layer (h : T4Hyp r G Δ) {J : Subgroup G} (hJ : J ∈ Δ) {u : G}
     (hu : IsUniqueInvolution J u) (hno : ¬ TightInO2 u) : u ∈ layer G := by
   by_contra huE

@@ -62,7 +62,7 @@ theorem exists_hyp65 (c : MinCex193 D V₀ V p X) (h162 : W3Thm162Gt2 G) {g : G}
     (A := conjSubgroup V g) (K := K) hVg hV₀g hMnormg.ge hN₀g.ge hMnormg hN₀g
     (isTI_form_conj (forall_conjSubgroup_eq_of_isTI hTI) g) hSyl (k := 1) hA le_rfl hK hkV hr
     hmbar hne
-  exact ⟨k, hkK, hVg, hV₀g, fun h0 => c.ne_bot (conjSubgroup_eq_bot_iff.1 h0), hMnormg, hN₀g,
+  exact ⟨k, hkK, hVg, hV₀g, fun h0 => c.ne_bot (Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff.1 h0), hMnormg, hN₀g,
     isTI_conj hTI g, hk⟩
 
 section Certified

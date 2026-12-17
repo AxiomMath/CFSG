@@ -99,7 +99,7 @@ public theorem CFSG.corollary_12_10_e
     simpa [Set.mem_compl_iff] using hp_not_σ
   have hxM_inv : IsInvariant PUnit.{1} M ((Subgroup.zpowers x).subgroupOf M) :=
     ⟨fun _ _ => ⟨id, id⟩⟩
-  rcases proposition_1_5_b hM_solv hcopM ((section10SigmaPrimes M)ᶜ : Set Nat.Primes)
+  rcases CFSG.exists_isHallSubgroup_isInvariant_of_isPiSubgroup hM_solv hcopM ((section10SigmaPrimes M)ᶜ : Set Nat.Primes)
       ((Subgroup.zpowers x).subgroupOf M) hx_pi_σ' hxM_inv with ⟨H_M, hHMhall, _, hx_sub_HM⟩
   rcases exists_conj_eq_of_isHallSubgroup_of_solvable hM_solv hHMhall hE_hall with ⟨g₁ : M, hg₁⟩
   -- hg₁ : E.subgroupOf M = H_M.map (MulAut.conj g₁).toMonoidHom
@@ -196,7 +196,7 @@ public theorem CFSG.corollary_12_10_e
     exact hx₁_π hp_mem
   have hx₁E_inv : IsInvariant PUnit.{1} E ((Subgroup.zpowers x₁).subgroupOf E) :=
     ⟨fun _ _ => ⟨id, id⟩⟩
-  rcases proposition_1_5_b hE_solv hcopE (section12Tau2Primes M)
+  rcases CFSG.exists_isHallSubgroup_isInvariant_of_isPiSubgroup hE_solv hcopE (section12Tau2Primes M)
       ((Subgroup.zpowers x₁).subgroupOf E) hx₁E_pi hx₁E_inv with ⟨H_E, hHEhall, _, hx₁_sub_HE⟩
   rcases exists_conj_eq_of_isHallSubgroup_of_solvable hE_solv hHEhall hHallE2 with ⟨g₂ : E, hg₂⟩
   -- hg₂ : E₂.subgroupOf E = H_E.map (MulAut.conj g₂).toMonoidHom
@@ -320,7 +320,7 @@ public theorem CFSG.corollary_12_10_e
       Subtype.ext ((Nat.prime_dvd_prime_iff_eq q.property p.property).mp hq_dvd_p)
     subst hq_eq_p; exact hpτ2
   have hA_inv : IsInvariant PUnit.{1} E (A.subgroupOf E) := ⟨fun _ _ => ⟨id, id⟩⟩
-  rcases proposition_1_5_b hE_solv hcopE (section12Tau2Primes M)
+  rcases CFSG.exists_isHallSubgroup_isInvariant_of_isPiSubgroup hE_solv hcopE (section12Tau2Primes M)
       (A.subgroupOf E) hA_pi hA_inv with ⟨H_A, hHAhall, _, hA_sub_HA⟩
   rcases exists_conj_eq_of_isHallSubgroup_of_solvable hE_solv hHAhall hHallE2 with ⟨h : E, hh⟩
   set hG : G := (h : G)

@@ -4,6 +4,9 @@ public import CFSG.CGT.Stroth77.Section42
 public import CFSG.CGT.Stroth77.Section43CoreIV
 public import CFSG.CGT.Stroth77.Section43Fus
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -15,19 +18,10 @@ namespace Stroth43Sc
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem exists_isSylowOf_le {Q K : Subgroup G} (hQK : Q ≤ K) (hQ : IsPGroup 2 Q) :
-    ∃ P : Subgroup G, IsSylowOf 2 P K ∧ Q ≤ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hQ' : IsPGroup 2 (Q.subgroupOf K) := hQ.comap_subtype
-  obtain ⟨R, hR⟩ := hQ'.exists_le_sylow
-  refine ⟨(R : Subgroup K).map K.subtype, ⟨R, rfl⟩, fun q hq => ?_⟩
-  exact ⟨⟨q, hQK hq⟩, hR (Subgroup.mem_subgroupOf.mpr hq), rfl⟩
-
 theorem exists_conj_le_of_isSylowOf {P Q K : Subgroup G} (hP : IsSylowOf 2 P K) (hQK : Q ≤ K)
     (hQ : IsPGroup 2 Q) : ∃ c ∈ K, ∀ q ∈ Q, c⁻¹ * q * c ∈ P := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P', hP', hQP'⟩ := exists_isSylowOf_le hQK hQ
+  obtain ⟨P', hP', hQP'⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hQK hQ
   obtain ⟨c, hc, hcP⟩ := hP.exists_mem_conj hP'
   exact ⟨c, hc, fun q hq => (hcP q).mp (hQP' hq)⟩
 
@@ -70,10 +64,6 @@ theorem card_eq_card_conj_mul (N : Subgroup G) (g : G) :
   rw [h, Nat.card_coe_set_eq, mul_comm]
 
 omit [Finite G] in
-theorem conj_pow_eq (g x : G) (k : ℕ) : (g⁻¹ * x * g) ^ k = g⁻¹ * x ^ k * g := by
-  simpa using conj_pow (a := g⁻¹) (b := x) (i := k)
-
-omit [Finite G] in
 theorem conj_mem_iff_of_map_eq {D : Subgroup G} {k : G}
     (hk : D.map (MulAut.conj k⁻¹).toMonoidHom = D) {x : G} : k⁻¹ * x * k ∈ D ↔ x ∈ D := by
   constructor
@@ -88,24 +78,6 @@ theorem conj_mem_iff_of_map_eq {D : Subgroup G} {k : G}
   · intro hx
     rw [← hk]
     exact ⟨x, hx, by simp⟩
-
-theorem mem_normalizer_of_conj_mem {D : Subgroup G} {n : G} (hn : ∀ d ∈ D, n⁻¹ * d * n ∈ D) :
-    n ∈ Subgroup.normalizer (D : Set G) := by
-  have hle : D.map (MulAut.conj n⁻¹).toMonoidHom ≤ D := by
-    rintro _ ⟨d, hd, rfl⟩
-    simpa using hn d hd
-  have heq : D.map (MulAut.conj n⁻¹).toMonoidHom = D :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (Subgroup.card_map_of_injective (MulAut.conj n⁻¹).injective).ge
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have hx' : x ∈ D.map (MulAut.conj n⁻¹).toMonoidHom := heq.symm ▸ hx
-    obtain ⟨d, hd, rfl⟩ := hx'
-    simpa [mul_assoc] using hd
-  · intro hx
-    simpa [mul_assoc] using hn _ hx
 
 section Config
 
@@ -245,7 +217,7 @@ theorem nf_of_comm_c₂ {y : G} (hyS : y ∈ (F.S : Subgroup G))
           _ = X * (c₂ * e) := by group
       exact mul_left_cancel h1
     have hinv : e⁻¹ * c₂ * e = c₂⁻¹ := by
-      rw [hc₂, ← conj_pow_eq, hce, inv_pow]
+      rw [hc₂, ← conj_pow_inv, hce, inv_pow]
     have h2 : c₂ = c₂⁻¹ := by
       rw [← hinv, mul_assoc, ← hec, ← mul_assoc, inv_mul_cancel, one_mul]
     apply Stroth43Fus.t100_c₁_ne_one dD (by omega : 1 ≤ m)
@@ -299,7 +271,7 @@ theorem exists_normalizer_conj_eq {g y : G}
   have hDH : D ≤ H := le_inf hDz (fun d hd =>
     Subgroup.mem_centralizer_singleton_iff.2 (hcommD d hd y' hgy))
   have hDp : IsPGroup 2 D := F.S.isPGroup.to_le h.le_S
-  obtain ⟨P, hP, hDP⟩ := exists_isSylowOf_le hDH hDp
+  obtain ⟨P, hP, hDP⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hDH hDp
   set Q₀ := D.map (MulAut.conj g⁻¹).toMonoidHom with hQ₀
   have hQ₀H : Q₀ ≤ H := by
     rintro _ ⟨d, hd, rfl⟩
@@ -325,7 +297,7 @@ theorem exists_normalizer_conj_eq {g y : G}
     exact Z.mul_mem (Z.mul_mem (Z.inv_mem hkz) (Z.mul_mem (Z.mul_mem (Z.inv_mem hcz)
       (Z.mul_mem (Z.mul_mem (Z.inv_mem hg) (hDz hd)) hg)) hcz)) hkz
   refine ⟨g * c, Subgroup.mem_inf.2 ⟨?_, Z.mul_mem hg hcz⟩, ?_⟩
-  · apply mem_normalizer_of_conj_mem
+  · apply uc611_fus_mem_normalizer_of_conj_le
     intro d hd
     have h1 : (g * c * k)⁻¹ * d * (g * c * k) ∈ D := (conj_mem_iff_of_map_eq hgck).mpr hd
     rw [show (g * c * k)⁻¹ * d * (g * c * k) = k⁻¹ * ((g * c)⁻¹ * d * (g * c)) * k by group] at h1
@@ -382,7 +354,7 @@ theorem normalizer_conj_c₂ {n : G}
   have he_om : ∀ ε : Fin 3 → ℤ, e⁻¹ * (c₂ * dD.ofTorus (Stroth42Core.om100 m ε)) * e =
       c₂ * dD.ofTorus (Stroth42Core.om100 m (![1, 0, 0] + ε)) := by
     intro ε
-    have h1 : e⁻¹ * c₂ * e = c₂ * z := by rw [hc₂z, hc₂, ← conj_pow_eq, hce, inv_pow]
+    have h1 : e⁻¹ * c₂ * e = c₂ * z := by rw [hc₂z, hc₂, ← conj_pow_inv, hce, inv_pow]
     have h2 : e⁻¹ * dD.ofTorus (Stroth42Core.om100 m ε) * e =
         dD.ofTorus (Stroth42Core.om100 m ε) := by
       rw [(dD.ivAction heuv het hue hce hae hbe he).conj_ofTorus,
@@ -504,7 +476,7 @@ theorem normalizer_conj_c₂ {n : G}
         rw [show (![((true).toNat : ℤ), ((false).toNat : ℤ), ((false).toNat : ℤ)] : Fin 3 → ℤ)
           = ![1, 0, 0] by funext i; fin_cases i <;> rfl, ← hzom, hc₂z]
         have := hO_conj _ hc₂O e heNz
-        rwa [hc₂, ← conj_pow_eq, hce, inv_pow] at this
+        rwa [hc₂, ← conj_pow_inv, hce, inv_pow] at this
   have hfinj : Function.Injective f := by
     rintro ⟨b₀, b₁, b₂⟩ ⟨d₀, d₁, d₂⟩ hbd
     simp only [hf, mul_right_inj] at hbd
@@ -617,7 +589,7 @@ theorem u_conj_ab_pow (dD : StrothWeakTypeData D (.t100 m)) (j : ℕ) :
     dD.u⁻¹ * ((dD.a : G) ^ j * (dD.b : G) ^ j) * dD.u = (dD.a : G) ^ j * (dD.b : G) ^ j := by
   rw [show dD.u⁻¹ * ((dD.a : G) ^ j * (dD.b : G) ^ j) * dD.u =
       (dD.u⁻¹ * (dD.a : G) * dD.u) ^ j * (dD.u⁻¹ * (dD.b : G) * dD.u) ^ j by
-    rw [conj_pow_eq, conj_pow_eq]; group,
+    rw [conj_pow_inv, conj_pow_inv]; group,
     Stroth43Fus.t100_u_conj_a, Stroth43Fus.t100_u_conj_b]
   exact congrArg Subtype.val (dD.isMulCommutative.is_comm.comm (dD.b ^ j) (dD.a ^ j))
 
@@ -695,7 +667,7 @@ theorem exists_extremal {g : G} (hg : g ∈ Subgroup.centralizer {(dD.c : G) ^ 2
   have hTyH : Ty ≤ H := fun x hx =>
     Subgroup.mem_inf.2 ⟨(Subgroup.mem_inf.1 (Subgroup.mem_inf.1 hx).1).2, (Subgroup.mem_inf.1 hx).2⟩
   have hTyp : IsPGroup 2 Ty := F.S.isPGroup.to_le (inf_le_left.trans inf_le_left)
-  obtain ⟨R, hR, hTyR⟩ := exists_isSylowOf_le hTyH hTyp
+  obtain ⟨R, hR, hTyR⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hTyH hTyp
   set Q₀ := D.map (MulAut.conj g⁻¹).toMonoidHom with hQ₀
   have hQ₀H : Q₀ ≤ H := by
     rintro _ ⟨d, hd, rfl⟩

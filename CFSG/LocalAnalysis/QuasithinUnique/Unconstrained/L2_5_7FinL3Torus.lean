@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinL3
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinAbs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -223,7 +224,7 @@ theorem cMat_mul_dMat {ω : Fˣ} (hω : ω ^ 3 = 1) :
 theorem cMat_pow_entry (j : ℕ) (hj : j % 3 ≠ 0) :
     (((cMat : Matrix.SpecialLinearGroup (Fin 3) F) ^ j : Matrix.SpecialLinearGroup (Fin 3) F) :
       Matrix (Fin 3) (Fin 3) F) 0 0 = 0 := by
-  have h := pow_mod_eq (cMat_pow_three (F := F)) j
+  have h := pow_mod_of (cMat_pow_three (F := F)) j
   rw [h]
   have : j % 3 = 1 ∨ j % 3 = 2 := by omega
   rcases this with h1 | h1 <;> rw [h1] <;>
@@ -248,7 +249,7 @@ theorem exists_P0_three [Finite F] [CharP F 2] {ω : Fˣ} (hω : orderOf ω = 3)
     rw [← map_pow, ← map_pow, ← map_mul, dMat_pow] at hij
     by_cases hj : j % 3 = 0
     · have hcj : (cMat : Matrix.SpecialLinearGroup (Fin 3) F) ^ j = 1 := by
-        rw [pow_mod_eq cMat_pow_three j, hj, pow_zero]
+        rw [pow_mod_of cMat_pow_three j, hj, pow_zero]
       rw [hcj, mul_one] at hij
       obtain ⟨c, hc3, hc1, hc2⟩ := proj_dMat_eq_one hij
       have h1 : ((1 : Fˣ) ^ i : Fˣ) = 1 := one_pow i
@@ -305,3 +306,43 @@ theorem torus_L3 [Finite F] [CharP F 2] {n : ℕ} (hn : 2 ≤ n) (hF : Nat.card 
 end L3
 
 end CFSG.QuasithinUnique.Fin257
+
+end
+
+namespace CFSG.Quasithin.H13.F431.L3.P3
+open CFSG.QuasithinUnique
+open CFSG.QuasithinUnique.Fin257
+open CFSG.QuasithinUnique.Fin257.L3
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+open CFSG.LocalAnalysis.ComponentInitial.LinearFieldFour
+variable {F : Type} [Field F] [CharP F 2]
+
+public theorem card_Wg : Nat.card (Wg : Subgroup (projectiveSL 3 F)) = Nat.card F := by
+  have e : F ≃ (Wg : Subgroup (projectiveSL 3 F)) :=
+    Equiv.ofBijective (fun c => ⟨wP c, c, rfl⟩)
+      ⟨fun p q h => wP_injective (congrArg Subtype.val h), fun g => by
+        obtain ⟨c, hg⟩ := mem_Wg.mp g.2
+        exact ⟨c, Subtype.ext hg.symm⟩⟩
+  exact (Nat.card_congr e).symm
+
+end CFSG.Quasithin.H13.F431.L3.P3
+
+namespace CFSG.ASVolI
+open CFSG.QuasithinUnique.Fin257.L3
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
+variable {F : Type} [Field F] [CharP F 2]
+
+omit [CharP F 2] in
+public theorem burnsideF447_fieldAut_dMat (σ : F ≃+* F) (t₁ t₂ : Fˣ) :
+    fieldAut 3 F σ (proj 3 F (dMat t₁ t₂)) =
+      proj 3 F (dMat (Units.map σ.toMonoidHom t₁) (Units.map σ.toMonoidHom t₂)) := by
+  rw [fieldAut_proj]
+  congr 1
+  apply Subtype.ext
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [coe_dMat, Matrix.SpecialLinearGroup.map_apply_coe]
+
+end CFSG.ASVolI

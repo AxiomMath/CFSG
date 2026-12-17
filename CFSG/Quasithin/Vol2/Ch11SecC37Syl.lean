@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Vol2.Ch11SecCB213
 public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.Quasithin.Background.InternalSecB51
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -68,7 +71,7 @@ theorem card_aStar [IsMulCommutative ↥(VZ T H)] (hAS : FactAStarSylow) (hF : S
       (autOn (oTwoUpper H) (VZ T H))).index := Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hS.2.2)
   have hodd2 : Odd ((2 ^ n) ^ 2 - 1) := by
     rw [← pow_mul]
-    exact SecA.odd_two_pow_sub_one (by have := s.two_le; omega)
+    exact odd_two_pow_sub_one' (by have := s.two_le; omega)
   have := SecA.eq_of_two_pow_mul_odd hodd hodd2 hidx
   rw [ha, this]
 
@@ -83,26 +86,26 @@ theorem iSup_map_fixV_eq_top [IsMulCommutative ↥(VZ T H)] :
     s.T_le.trans (le_normalizer_oTwoUpper H)
   have key : VZ T H ≤ S.map (VZ T H).subtype := by
     refine conjClosure_le fun h hh z hz => ?_
-    obtain ⟨k, hk, t, ht, rfl⟩ := mem_sup_of_le_normalizer hTK (s.sup_eq.ge hh)
+    obtain ⟨k, hk, t, ht, rfl⟩ := SBd8.mem_sup_of_le_normalizer hTK (s.sup_eq.ge hh)
     have htz : t * z * t⁻¹ = z := by
       have := Subgroup.mem_centralizer_iff.mp
-        ((Z_le_center T hz).2) t ht
+        ((SzF53B2.B2Base.zb_le_S T hz).2) t ht
       rw [this, mul_inv_cancel_right]
-    have hzV : z ∈ VZ T H := Z_le_VZ T H hz
+    have hzV : z ∈ VZ T H := Hyp1281Two.omegaOneCenter_le_VZ T H hz
     have hkV : k ∈ Subgroup.normalizer (VZ T H : Set G) := K_le_normalizer_VZ T H hk
     have hzfix : (⟨z, hzV⟩ : ↥(VZ T H)) ∈ fixV (autOn (conjSubgroup (fsuV T I) g) (VZ T H)) := by
       intro x hx
-      obtain ⟨a, ha, rfl⟩ := QuasithinUnique.Setup.mem_autOn_iff.1 hx
+      obtain ⟨a, ha, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hx
       apply Subtype.ext
-      rw [coe_conjAct_apply]
+      rw [Ch4.G2Ru.conjAct_apply_coe]
       have := Subgroup.mem_centralizer_iff.mp
-        ((Z_le_center T hz).2) a (s.hAT ha)
+        ((SzF53B2.B2Base.zb_le_S T hz).2) a (s.hAT ha)
       rw [this, mul_inv_cancel_right]
     have hmem : conjAct (VZ T H) ⟨k, hkV⟩ ⟨z, hzV⟩ ∈ S :=
       (le_iSup₂_of_le (conjAct (VZ T H) ⟨k, hkV⟩) (conjAct_mem_autOn (K_le_normalizer_VZ T H) hk)
         le_rfl : _ ≤ S) ⟨_, hzfix, rfl⟩
     refine ⟨_, hmem, ?_⟩
-    rw [Subgroup.coe_subtype, coe_conjAct_apply]
+    rw [Subgroup.coe_subtype, Ch4.G2Ru.conjAct_apply_coe]
     show k * z * k⁻¹ = (k * t) * z * (k * t)⁻¹
     rw [mul_inv_rev, show k * t * z * (t⁻¹ * k⁻¹) = k * (t * z * t⁻¹) * k⁻¹ by group, htz]
   rw [eq_top_iff]

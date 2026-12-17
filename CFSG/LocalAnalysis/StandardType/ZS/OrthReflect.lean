@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.ZS.Basic
 public import CFSG.ClassicalGroups.Orthogonal.Derived
 public import CFSG.LocalAnalysis.StandardType.ZS.ReflAxis
+import CFSG.Mathlib.Algebra.Module.Torsion.Field
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -11,17 +13,6 @@ namespace CFSG.StandardType.ZS
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
-
-theorem isIsom_mul {Q : QuadraticForm (ZMod p) U} {g h : U ≃ₗ[ZMod p] U}
-    (hg : IsIsom p Q g) (hh : IsIsom p Q h) : IsIsom p Q (g * h) := by
-  intro v
-  rw [mul_apply_eq_comp, hg, hh]
-
-theorem isIsom_inv {Q : QuadraticForm (ZMod p) U} {g : U ≃ₗ[ZMod p] U}
-    (hg : IsIsom p Q g) : IsIsom p Q g⁻¹ := by
-  intro v
-  have h := hg (g⁻¹ v)
-  simpa using h.symm
 
 theorem IsIsom.polar_apply {Q : QuadraticForm (ZMod p) U} {g : U ≃ₗ[ZMod p] U}
     (hg : IsIsom p Q g) (u v : U) :
@@ -34,14 +25,6 @@ theorem isIsom_reflect (Q : QuadraticForm (ZMod p) U) (a : U) :
   TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp
     (CFSG.ClassicalGroups.Orthogonal.reflect_mem_orthogonalGroup Q a)
 
-theorem reflect_apply_self {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-    {Q : QuadraticForm K V} {a : V} (ha : Q a ≠ 0) :
-    CFSG.ClassicalGroups.Orthogonal.reflect Q a a = -a := by
-  rw [CFSG.ClassicalGroups.Orthogonal.reflect_apply ha,
-    CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul,
-    mul_div_cancel_right₀ (2 : K) ha, two_smul]
-  abel
-
 theorem IsIsom.polar_eq_zero_of_apply_eq_neg_of_apply_eq (hp : p ≠ 2)
     {Q : QuadraticForm (ZMod p) U} {t : U ≃ₗ[ZMod p] U} (hti : IsIsom p Q t) {x z : U}
     (htx : t x = -x) (htz : t z = z) : QuadraticMap.polar Q x z = 0 := by
@@ -53,7 +36,7 @@ theorem isRefl_reflect (hp : p ≠ 2) [Module.Finite (ZMod p) U] {Q : QuadraticF
     {a : U} (ha : Q a ≠ 0) : IsRefl p (CFSG.ClassicalGroups.Orthogonal.reflect Q a) := by
   refine (isRefl_iff hp _).mpr ⟨a, (Q a)⁻¹ • QuadraticMap.polarBilin Q a, ?_, ?_⟩
   · rw [LinearMap.smul_apply, QuadraticMap.polarBilin_apply_apply,
-      CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul, smul_eq_mul,
+      HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, smul_eq_mul,
       ← mul_assoc, mul_comm ((Q a)⁻¹) 2, mul_assoc, inv_mul_cancel₀ ha, mul_one]
   · ext x
     rw [Module.reflection_apply, CFSG.ClassicalGroups.Orthogonal.reflect_apply ha,
@@ -91,7 +74,7 @@ theorem movedSpace_reflect_eq_span (hp : p ≠ 2) {Q : QuadraticForm (ZMod p) U}
   have h2 : (2 : ZMod p) ≠ 0 := ZMod.prime_ne_zero p 2 hp
   have hmem : a ∈ HardMathSupport.Kantor79.movedSpace
       (CFSG.ClassicalGroups.Orthogonal.reflect Q a) :=
-    HardMathSupport.Kantor79.mem_movedSpace_of_apply_eq_neg h2 (reflect_apply_self ha)
+    HardMathSupport.Kantor79.mem_movedSpace_of_apply_eq_neg h2 (ComponentClassification.HarrisLit.Hin.reflect_self_eq ha)
   exact (movedSpace_reflect_le_span Q a).antisymm
     ((Submodule.span_singleton_le_iff_mem _ _).mpr hmem)
 

@@ -19,39 +19,6 @@ theorem mem_swapFix {a b : Ω} {s t : G} :
   simp only [swapFix, Subgroup.mem_inf, Subgroup.mem_centralizer_iff, Set.mem_singleton_iff,
     forall_eq]
 
-theorem card_mul_card_le_card_mul_card_inf [Finite G] {H₁ H₂ L : Subgroup G} (h₁ : H₁ ≤ L)
-    (h₂ : H₂ ≤ L) : Nat.card H₁ * Nat.card H₂ ≤ Nat.card L * Nat.card (H₁ ⊓ H₂ : Subgroup G) := by
-  have e₁ := Subgroup.relIndex_mul_card H₁ L
-  have e₂ := Subgroup.relIndex_mul_card H₂ L
-  have e₃ := Subgroup.relIndex_mul_card (H₁ ⊓ H₂) L
-  rw [inf_of_le_left h₁] at e₁
-  rw [inf_of_le_left h₂] at e₂
-  rw [inf_of_le_left (le_trans inf_le_left h₁)] at e₃
-  have hle : (H₁ ⊓ H₂).relIndex L ≤ H₁.relIndex L * H₂.relIndex L := Subgroup.relIndex_inf_le
-  set r₁ := H₁.relIndex L
-  set r₂ := H₂.relIndex L
-  set r := (H₁ ⊓ H₂).relIndex L
-  have hL : 0 < Nat.card L := Nat.card_pos
-  have hr₁ : 0 < r₁ := by
-    rcases Nat.eq_zero_or_pos r₁ with h | h
-    · rw [h, zero_mul] at e₁; omega
-    · exact h
-  have hr₂ : 0 < r₂ := by
-    rcases Nat.eq_zero_or_pos r₂ with h | h
-    · rw [h, zero_mul] at e₂; omega
-    · exact h
-  have key : Nat.card H₁ * Nat.card H₂ * (r₁ * r₂) ≤
-      Nat.card L * Nat.card (H₁ ⊓ H₂ : Subgroup G) * (r₁ * r₂) := by
-    calc Nat.card H₁ * Nat.card H₂ * (r₁ * r₂) = (r₁ * Nat.card H₁) * (r₂ * Nat.card H₂) := by
-          ring
-      _ = Nat.card L * Nat.card L := by rw [e₁, e₂]
-      _ = Nat.card L * (r * Nat.card (H₁ ⊓ H₂ : Subgroup G)) := by rw [e₃]
-      _ ≤ Nat.card L * ((r₁ * r₂) * Nat.card (H₁ ⊓ H₂ : Subgroup G)) := by
-          apply Nat.mul_le_mul_left
-          exact Nat.mul_le_mul_right _ hle
-      _ = Nat.card L * Nat.card (H₁ ⊓ H₂ : Subgroup G) * (r₁ * r₂) := by ring
-  exact Nat.le_of_mul_le_mul_right key (Nat.mul_pos hr₁ hr₂)
-
 namespace IsRootSubgroup
 
 variable {Q : Subgroup G} {a : Ω} (hQ : IsRootSubgroup Q a)

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.SzF53B3OrthDefs
 public import CFSG.Quasithin.EmptyFaithful.SzF53B3NGeo
 public import CFSG.Quasithin.EmptyFaithful.SzF53B3O2Mod
 public import CFSG.Quasithin.EmptyFaithful.SzF53B3A4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -23,7 +25,7 @@ theorem OrthDatum.comm_iff {F L X S₀ U : Subgroup G} (D : OrthDatum F L X S₀
       (a : G) * b * (a : G)⁻¹ * (b : G)⁻¹ ∈ pCoreOf 2 F := by
   have h : D.Ψ (a * b * a⁻¹ * b⁻¹) = D.Ψ a * D.Ψ b * (D.Ψ a)⁻¹ * (D.Ψ b)⁻¹ := by
     simp [map_mul, map_inv]
-  rw [← comm_eq_one_iff, ← h, D.ker]
+  rw [← comm_eq_one_iff', ← h, D.ker]
   exact Iff.rfl
 
 end CFSG.Quasithin.F53Mod.O2
@@ -43,11 +45,6 @@ omit [Finite G] in
 theorem Zv_le_Zv_mu (hBl : B3Block H M S) {μ w : Geo H M} (hμ : vtype μ = true)
     (hw : w ∈ nbrs μ) : Zv w ≤ Zv μ :=
   hBl.zv_le_zv w μ (vtype_nbr_of_true hw hμ)
-    (show (graph (H ⊔ M) H M).Adj w μ from (show (graph (H ⊔ M) H M).Adj μ w from hw).symm)
-
-omit [Finite G] in
-theorem Zv_mu_le_Vn {μ w : Geo H M} (hw : w ∈ nbrs μ) : Zv μ ≤ Vn w :=
-  N37.Zv_le_Vn_of_adj
     (show (graph (H ⊔ M) H M).Adj w μ from (show (graph (H ⊔ M) H M).Adj μ w from hw).symm)
 
 omit [Finite G] in
@@ -88,17 +85,6 @@ theorem card_Vn (hB : B3FactsO H M S) (hBl : B3Block H M S) (hC1 : OrthC1 H M S)
   omega
 
 omit [Finite G] in
-theorem mul_inv_mem_of_relIndex_two {K L : Subgroup G} (h2 : L.relIndex K = 2) {a b : G}
-    (ha : a ∈ K) (hb : b ∈ K) (haL : a ∉ L) (hbL : b ∉ L) : a * b⁻¹ ∈ L := by
-  have h := Subgroup.mul_mem_iff_of_index_two (H := L.subgroupOf K) h2 (a := ⟨a, ha⟩)
-    (b := ⟨b⁻¹, K.inv_mem hb⟩)
-  have h3 : (⟨a, ha⟩ * ⟨b⁻¹, K.inv_mem hb⟩ : ↥K) ∈ L.subgroupOf K := by
-    rw [h]
-    simp only [Subgroup.mem_subgroupOf, Subgroup.inv_mem_iff]
-    exact ⟨fun h' => absurd h' haL, fun h' => absurd h' hbL⟩
-  exact Subgroup.mem_subgroupOf.mp h3
-
-omit [Finite G] in
 theorem relIndex_Zv_R (hBl : B3Block H M S) {μ : Geo H M} (hμ : vtype μ = true)
     {R : Subgroup G} (hZR : Zv μ ≤ R) (hR8 : Nat.card R = 8) : (Zv μ).relIndex R = 2 := by
   have h := Subgroup.relIndex_mul_card (Zv μ) R
@@ -119,21 +105,21 @@ theorem comm_mem_Zv (hB : B3Base H M S) (hBl : B3Block H M S) {μ : Geo H M}
     (hRn : stab μ ≤ Subgroup.normalizer (R : Set G)) {q r : G} (hq : q ∈ Qv μ) (hr : r ∈ R) :
     q * r * q⁻¹ * r⁻¹ ∈ Zv μ :=
   comm_mem_of_card hZR (by rw [hR8, hBl.card_zv_s3 μ hμ])
-    (stab_le_normalizer_Zv hB.amalgam μ (N37.Qv_le_stab_self μ hq))
-    (hRn (N37.Qv_le_stab_self μ hq)) hr
+    (stab_le_normalizer_Zv hB.amalgam μ (Stellmacher.S29.S29Step5.Qv_le_stab_self μ hq))
+    (hRn (Stellmacher.S29.S29Step5.Qv_le_stab_self μ hq)) hr
 
 theorem comm_eq_of_not_mem (hB : B3Base H M S) (hBl : B3Block H M S) {μ : Geo H M}
     (hμ : vtype μ = true) {R : Subgroup G} (hZR : Zv μ ≤ R) (hR8 : Nat.card R = 8)
     (hRn : stab μ ≤ Subgroup.normalizer (R : Set G)) {q r₀ r : G} (hq : q ∈ Qv μ) (hr₀ : r₀ ∈ R)
     (hr₀Z : r₀ ∉ Zv μ) (hr : r ∈ R) (hrZ : r ∉ Zv μ) :
     q * r * q⁻¹ * r⁻¹ = q * r₀ * q⁻¹ * r₀⁻¹ := by
-  have hz := mul_inv_mem_of_relIndex_two (relIndex_Zv_R hBl hμ hZR hR8) hr hr₀ hrZ hr₀Z
+  have hz := ComponentClassification.HSFLit.mul_inv_mem_of_index_two (relIndex_Zv_R hBl hμ hZR hR8) hr hr₀ hrZ hr₀Z
   obtain ⟨z', hz', rfl⟩ : ∃ z' ∈ Zv μ, r = z' * r₀ := ⟨r * r₀⁻¹, hz, by group⟩
   have hqz : z' * q = q * z' :=
     Subgroup.mem_centralizer_iff.mp (Qv_le_centralizer_Zv hB.amalgam μ hq) z' hz'
   have ht := comm_mem_Zv hB hBl hμ hZR hR8 hRn hq hr₀
   have hzt : z' * (q * r₀ * q⁻¹ * r₀⁻¹) = (q * r₀ * q⁻¹ * r₀⁻¹) * z' :=
-    mul_comm_of_elemAbelian (isElemAbelian_Zv hB.amalgam μ) hz' ht
+    ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (isElemAbelian_Zv hB.amalgam μ) hz' ht
   calc q * (z' * r₀) * q⁻¹ * (z' * r₀)⁻¹
       = (q * z' * q⁻¹) * (q * r₀ * q⁻¹ * r₀⁻¹) * z'⁻¹ := by group
     _ = z' * (q * r₀ * q⁻¹ * r₀⁻¹) * z'⁻¹ := by rw [← hqz]; group
@@ -172,8 +158,8 @@ theorem Zv_subset_union (hB : B3Base H M S) (hBl : B3Block H M S) {μ x y z : Ge
   intro t htμ
   by_cases htx : t ∈ Zv x
   · exact Or.inl htx
-  · have h1 := mul_inv_mem_of_relIndex_two hidx htμ (Zv_le_Zv_mu hBl hμ hy hbZ) htx hbx
-    have h2 := mul_inv_mem_of_relIndex_two hidx (Zv_le_Zv_mu hBl hμ hz hcZ)
+  · have h1 := ComponentClassification.HSFLit.mul_inv_mem_of_index_two hidx htμ (Zv_le_Zv_mu hBl hμ hy hbZ) htx hbx
+    have h2 := ComponentClassification.HSFLit.mul_inv_mem_of_index_two hidx (Zv_le_Zv_mu hBl hμ hz hcZ)
       (Zv_le_Zv_mu hBl hμ hy hbZ) hcx hbx
     rcases hau _ h1 with h1' | h1'
     · refine Or.inr (Or.inl ?_)
@@ -211,7 +197,7 @@ theorem map_Qv_mu_eq (hB : B3Base H M S) {μ w : Geo H M} (hμ : vtype μ = true
     ((Qv μ).subgroupOf (stab w)).map D.Ψ = S5Syl := by
   have hprod : Qv μ ⊔ Qv w = stab μ ⊓ stab w := hB.prod μ w hw hμ
   have h1 : Qv μ ≤ stab w := Qv_le_stab_of_mem_nbrs hB.amalgam hw
-  have h2 : Qv w ≤ stab w := N37.Qv_le_stab_self w
+  have h2 : Qv w ≤ stab w := Stellmacher.S29.S29Step5.Qv_le_stab_self w
   have hbot : ((Qv w).subgroupOf (stab w)).map D.Ψ = ⊥ :=
     (Subgroup.map_eq_bot_iff _).mpr (by rw [D.ker_eq]; exact le_rfl)
   have key : ∀ T : Subgroup G, T = stab μ ⊓ stab w → (T.subgroupOf (stab w)).map D.Ψ = S5Syl := by
@@ -241,7 +227,7 @@ theorem datum_iff_comm (hB : B3Base H M S) (hBl : B3Block H M S) {μ w : Geo H M
     (D : OrthDatum (stab w) (Zv w) (Vn w) (stab μ ⊓ stab w) R) {r₀ : G} (hr₀ : r₀ ∈ R)
     (hr₀Z : r₀ ∉ Zv μ) {q : ↥(stab w)} (hq : (q : G) ∈ Qv μ) :
     D.Ψ q ∈ S5That ↔ (q : G) * r₀ * (q : G)⁻¹ * r₀⁻¹ ∈ Zv w := by
-  have hqS : (q : G) ∈ stab μ ⊓ stab w := ⟨N37.Qv_le_stab_self μ hq, q.2⟩
+  have hqS : (q : G) ∈ stab μ ⊓ stab w := ⟨Stellmacher.S29.S29Step5.Qv_le_stab_self μ hq, q.2⟩
   rw [← D.kerU q hqS]
   constructor
   · intro h

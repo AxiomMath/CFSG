@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8P2Eps
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8P2C1
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8P2V3
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -29,7 +31,7 @@ theorem fan_8_3d2 {F : FanTree Γ G} {L : ZLab Γ G} (h7 : Fan7 F L) (h81 : Fan8
     exact MulAction.injective (L.z (D.alpha (kstar i j)) * L.z (D.alpha (kstar j i)))
       (h1.trans h2.symm)
   obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 (D.calpha_mem_zpowers F h7 hc hcfix)
-  rcases zpow_eq_one_or_self_of_mul_self (L.z_mul_self D.val) n with h1 | h1
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq (L.z_mul_self D.val) n with h1 | h1
   · rw [h1] at hn
     rw [hvc, ← hn, mul_one]
   · rw [h1] at hn

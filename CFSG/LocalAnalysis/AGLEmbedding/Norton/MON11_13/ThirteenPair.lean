@@ -1,8 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON11_13.Heisenberg
-public import Certificates.Certificate125500
-public import Certificates.Certificate125501
+import Certificates.Kernel.KDenseP.Norton
+public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON11_13.ThirteenCheckDefs
 
 public section
 
@@ -48,12 +48,6 @@ theorem heisenberg_inversion_of_subgroup {H : Subgroup G} {x a z t : G} (hxH : x
 
 end Algebra
 
-theorem thirteen_order_check : thirteenOrderCheck () = true :=
-  Certificates.certificate125500
-
-theorem thirteen_rel_check : thirteenRelCheck () = true :=
-  Certificates.certificate125501
-
 private theorem eq_of_eqWords3C
     {w₁ w₂ : List Native.Gen} (h : eqWords3C (Native.mkCtx ()) w₁ w₂ = true) :
     wordLin w₁ = wordLin w₂ :=
@@ -69,7 +63,7 @@ theorem thirteen_relations :
     wordLin (thirteenT0 ++ thirteenK) = wordLin (thirteenK ++ thirteenT0) ∧
     wordLin (thirteenT0 ++ thirteenT0) = wordLin [] ∧
     wordLin thirteenZ ≠ 1 := by
-  have h := thirteen_rel_check
+  have h := CertificateChecks.KernelKDenseP.Norton.c125501
   simp only [thirteenRelCheck, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h7'⟩, h8⟩ := h
   refine ⟨eq_of_eqWords3C h1, eq_of_eqWords3C h2, eq_of_eqWords3C h3, eq_of_eqWords3C h4,
@@ -81,7 +75,7 @@ theorem thirteen_relations :
 
 theorem thirteen_x_pow :
     wordLin thirteenX ^ 13 = 1 := by
-  have h := thirteen_order_check
+  have h := CertificateChecks.KernelKDenseP.Norton.c125500
   simp only [thirteenOrderCheck] at h
   have := eq_of_eqWords3C h
   rwa [wordLin_powL, wordLin_nil] at this

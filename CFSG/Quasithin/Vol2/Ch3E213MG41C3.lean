@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MG41C2
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -53,11 +55,6 @@ theorem isPGroup_rootGrp (v : Fin 4 → k) : IsPGroup 2 (rootGrp G₀ v) := by
   rintro ⟨_, c, hc, rfl⟩
   refine ⟨1, Subtype.ext ?_⟩
   simp [sq, trv_mul_self]
-
-theorem eq_one_of_sq_eq_one {μ : k} (h : μ ^ 2 = 1) : μ = 1 := by
-  have h0 : (μ - 1) ^ 2 = 0 := by
-    linear_combination h + (1 - μ) * (CharTwo.two_eq_zero : (2 : k) = 0)
-  exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h0)
 
 omit [CharP k 2] in
 theorem ne_zero_of_bil_eq_one {v w : Fin 4 → k} (hvw : spBil v w = 1) : v ≠ 0 := by
@@ -175,7 +172,7 @@ theorem exists_benderType_pair [Finite k]
       have hxJ : rhoP hvw x ∈ J :=
         Subgroup.mem_map_of_mem (rhoP hvw) (by rw [Subgroup.mem_subgroupOf]; exact hxH)
       have hzp : IsPGroup 2 (Subgroup.zpowers (rhoP hvw x)) :=
-        isPGroup_two_zpowers_of_mul_self_eq_one (by rw [← map_mul, hx2, map_one])
+        isPGroup_two_zpowers_of_mul_self (by rw [← map_mul, hx2, map_one])
       have hle : Subgroup.zpowers (rhoP hvw x) ≤
           borel (Q : Subgroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) k)) :=
         Subgroup.zpowers_le.mpr (hJQ hxJ)

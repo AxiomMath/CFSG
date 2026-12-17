@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremB.BarXTools
 public import CFSG.LocalAnalysis.GLTheoremB.LayerTools
 public import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,14 +13,6 @@ namespace CFSG.HardMathSupport.Solomon.UniquenessMaximal
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB
 
 variable {G : Type} [Group G] [Finite G] {m p : ℕ}
-
-omit [Finite G] in
-theorem le_normalizer_glaPPrimeCoreOf_of_le_normalizer {p : ℕ} {X M : Subgroup G}
-    (h : M ≤ Subgroup.normalizer (X : Set G)) :
-    M ≤ Subgroup.normalizer (GLAPPrimeCoreOf p X : Set G) := by
-  intro g hg
-  have h1 := mem_normalizer_iff_gLBConj_eq.1 (h hg)
-  rw [mem_normalizer_iff_gLBConj_eq, ← glaPPrimeCoreOf_gLBConj, h1]
 
 omit [Finite G] in
 theorem isComponentOf_map_of_ker {p : ℕ} {X M J : Subgroup G} {Q : Type} [Group Q]
@@ -62,12 +55,12 @@ theorem isComponentOf_map_of_ker {p : ℕ} {X M J : Subgroup G} {Q : Type} [Grou
       exact ⟨QuotientGroup.mk' C ⟨m, hm⟩, rfl⟩
   rw [← hmap]
   refine ⟨le_top, ?_, ?_⟩
-  · have h1 := isSubnormal_map' ψbar hJ.2.1
+  · have h1 := IsSubnormal.map ψbar hJ.2.1
     have h2 : IsSubnormal ((⊤ : Subgroup (↥X ⧸ C)).map ψbar) ⊤ := by
       rw [hrange]
       exact isSubnormal_of_normal (hXN.map π hπ)
-    exact isSubnormal_trans' h1 h2
-  · exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+    exact LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' h1 h2
+  · exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       ((barX p X J).equivMapOfInjective ψbar hinj) hJ.2.2
 
 theorem lemma82 (hS : GLStanding G m p) {B M₀ : Subgroup G} (hB : IsBOneMax p B)
@@ -100,7 +93,7 @@ theorem lemma82 (hS : GLStanding G m p) {B M₀ : Subgroup G} (hB : IsBOneMax p 
   have hKn : ((N ⊓ X).subgroupOf M₀).map π ≤
       Subgroup.normalizer (((R.subgroupOf M₀).map π : Subgroup _) : Set _) := by
     refine le_trans (Subgroup.map_mono ?_) (Subgroup.le_normalizer_map π)
-    rw [normalizer_subgroupOf_eq hRM]
+    rw [normalizer_subgroupOf hRM]
     intro k hk
     have hkN : (k : G) ∈ N := (Subgroup.mem_subgroupOf.1 hk).1
     exact (Subgroup.mem_subgroupOf).2 (le_normalizer_pCoreOf 2 N hkN)

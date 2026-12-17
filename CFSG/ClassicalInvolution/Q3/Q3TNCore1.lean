@@ -99,7 +99,7 @@ theorem acts_as_d [Finite G] {T : Subgroup G} (hTc : IsComponent T) {σ x : G} (
   have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx2
   refine ⟨fun a ha => ?_, ?_⟩
   · have hb : x⁻¹ * a * x ∈ T := T.mul_mem (T.mul_mem (T.inv_mem hxT) ha) hxT
-    have hub := commute_of_ne_isComponent hTm1 hTc h1 hu hb
+    have hub := LocalAnalysis.GLTheoremA.commute_of_comp_ne hTm1 hTc h1 hu hb
     rw [hd]
     calc σ⁻¹ * x * σ * x⁻¹ * a * (σ⁻¹ * x * σ * x⁻¹)⁻¹
         = (σ⁻¹ * x * σ) * (x⁻¹ * a * x) * (σ⁻¹ * x * σ)⁻¹ := by group
@@ -107,8 +107,8 @@ theorem acts_as_d [Finite G] {T : Subgroup G} (hTc : IsComponent T) {σ x : G} (
       _ = x * a * x⁻¹ := by rw [mul_inv_cancel_right, hxinv]
   · rw [Subgroup.mem_centralizer_iff]
     intro b hb
-    have hub := commute_of_ne_isComponent hTm1 hT1 (Ne.symm h3) hu hb
-    have hxb := commute_of_ne_isComponent hTc hT1 (Ne.symm hσT) hxT hb
+    have hub := LocalAnalysis.GLTheoremA.commute_of_comp_ne hTm1 hT1 (Ne.symm h3) hu hb
+    have hxb := LocalAnalysis.GLTheoremA.commute_of_comp_ne hTc hT1 (Ne.symm hσT) hxT hb
     have hxb' : b * x⁻¹ = x⁻¹ * b := by
       calc b * x⁻¹ = x⁻¹ * (x * b) * x⁻¹ := by group
         _ = x⁻¹ * (b * x) * x⁻¹ := by rw [hxb]
@@ -132,9 +132,9 @@ theorem acts_as_e [Finite G] {T : Subgroup G} (hTc : IsComponent T) {σ x : G} (
   have he : σ⁻¹ * (σ⁻¹ * (x * σ * x⁻¹)) * σ * (σ⁻¹ * (x * σ * x⁻¹))⁻¹ =
       (σ⁻¹ * σ⁻¹ * x * σ * σ) * (σ⁻¹ * x⁻¹ * σ) * x * (σ⁻¹ * x⁻¹ * σ) := by group
   have hxa : x * a * x⁻¹ ∈ T := T.mul_mem (T.mul_mem hxT ha) (T.inv_mem hxT)
-  have c1 := commute_of_ne_isComponent hTm1 hTc h1 hu1 ha
-  have c2 := commute_of_ne_isComponent hTm1 hTc h1 hu1 hxa
-  have c3 := commute_of_ne_isComponent hTm2 hTc h2 hu2 hxa
+  have c1 := LocalAnalysis.GLTheoremA.commute_of_comp_ne hTm1 hTc h1 hu1 ha
+  have c2 := LocalAnalysis.GLTheoremA.commute_of_comp_ne hTm1 hTc h1 hu1 hxa
+  have c3 := LocalAnalysis.GLTheoremA.commute_of_comp_ne hTm2 hTc h2 hu2 hxa
   rw [he]
   calc (σ⁻¹ * σ⁻¹ * x * σ * σ) * (σ⁻¹ * x⁻¹ * σ) * x * (σ⁻¹ * x⁻¹ * σ) * a *
         ((σ⁻¹ * σ⁻¹ * x * σ * σ) * (σ⁻¹ * x⁻¹ * σ) * x * (σ⁻¹ * x⁻¹ * σ))⁻¹

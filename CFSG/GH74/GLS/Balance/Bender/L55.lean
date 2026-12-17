@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Balance.Bender.L55Cases
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -42,15 +44,6 @@ theorem l55_claim_all {p : ℕ} [Fact p.Prime] (h52ii : BenderL52ii p) (h52iv : 
     omega
   | succ m ih => exact l55_step h52ii h52iv h54 hq42 hq43 hq326 ih
 
-theorem l55_commutator_le {G : Type} [Group G] {X P : Subgroup G}
-    (hPX : P ≤ normalizer (X : Set G)) : ⁅X, P⁆ ≤ X := by
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  have h1 : y * x⁻¹ * y⁻¹ ∈ X := (mem_normalizer_iff.mp (hPX hy) x⁻¹).mp (X.inv_mem hx)
-  have h2 := X.mul_mem hx h1
-  rw [commutatorElement_def]
-  simpa [mul_assoc] using h2
-
 theorem bender_l55 {p : ℕ} [Fact p.Prime] (h52ii : BenderL52ii p) (h52iv : BenderL52iv p)
     (h54 : BenderL54 p) (hq42 : BenderQ42iii p) (hq43 : BenderQ43iii p) (hq326 : BenderQ326) :
     BenderL55 p := by
@@ -59,6 +52,6 @@ theorem bender_l55 {p : ℕ} [Fact p.Prime] (h52ii : BenderL52ii p) (h52iv : Ben
   apply le_antisymm
   · exact l55_aux hXp.oResOf_eq
       (fun c hc => l55_mem_normalizer_commutator (Subgroup.le_normalizer hc.1) hc.2) hweak
-  · exact sup_le (l55_commutator_le hPX) ((oResOf_le p _).trans inf_le_left)
+  · exact sup_le (commutator_le_left_of_le_normalizer hPX) ((oResOf_le p _).trans inf_le_left)
 
 end CFSG.GH74.GLS.Balance

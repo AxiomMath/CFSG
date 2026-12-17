@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommLocalSixHBaseB
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommLocalSixHGeneric
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -66,23 +67,6 @@ theorem sixH_h2b_aux1 (X : Subgroup G) (g x : G) (hg : g * g = 1)
     exact hxw
   · rw [FullCenterWeyl.mem_map_conj_inv]
     have e : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
-    rw [e]
-    exact hx
-
-theorem sixH_mem_normalizer_of_comm {S : Subgroup G} {z : G}
-    (h : ∀ a ∈ S, a * z = z * a) : z ∈ normalizer (S : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have e : z * x * z⁻¹ = x := by
-      rw [← h x hx, mul_inv_cancel_right]
-    rw [e]
-    exact hx
-  · intro hx
-    have h2 := h (z * x * z⁻¹) hx
-    rw [inv_mul_cancel_right] at h2
-    have e : x = z * x * z⁻¹ := mul_left_cancel h2
     rw [e]
     exact hx
 

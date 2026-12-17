@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Bridge.RootStructR2HigmanIrr
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -13,16 +14,6 @@ open CFSG.QuasithinUnique.Setup.SL2Modules
 open scoped MatrixGroups
 
 namespace RootMany
-
-theorem two_mul_le_two_pow {k : ℕ} (hk : 1 ≤ k) : 2 * k ≤ 2 ^ k := by
-  induction k, hk using Nat.le_induction with
-  | base => norm_num
-  | succ k hk ih =>
-    have h2 : 2 ≤ 2 ^ k := by
-      calc 2 = 2 ^ 1 := by norm_num
-        _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
-    rw [pow_succ]
-    omega
 
 theorem sq_le_card_of_irreducible {m : ℕ} (hm : 1 ≤ m) {F : Type*} [Field F] [Fintype F]
     [CharP F 2] (hF : Fintype.card F = 2 ^ m) {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]

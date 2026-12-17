@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.G12Rad
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -134,7 +136,7 @@ theorem path_sq_ne_one (hf : IsSymplectic f) (hab : f a b = 1) (hbc : f b c = 1)
   rw [pow_two, mul_apply_eq_comp, FunLike.coe_one_eq_id, id,
     path_sq_apply hf hab hbc hac a] at h1
   have haa : f a a = 0 := hf.1 a
-  have h3 : a + a = 0 := g12_vadd_self a
+  have h3 : a + a = 0 := add_self_V a
   simp only [haa, hab, hac, zero_add, add_zero, one_smul, zero_smul] at h1
   apply hne
   calc a = (a + a) + c := by rw [h1]

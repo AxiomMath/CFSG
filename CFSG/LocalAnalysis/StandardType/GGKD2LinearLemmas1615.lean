@@ -26,22 +26,13 @@ open CFSG CFSG.Assembly CFSG.StandardType S2MathAs3_1615
 open CFSG.Open (StatedSL StatedProj)
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
-private lemma ltrclh1_sylow_two_projectiveSL {F : Type} [Field F] [Finite F] [CharP F 2]
-    {n : ℕ} (hn : 1 ≤ n) :
-    ∃ T : Sylow 2 (projectiveSL n F),
-      Nat.card (T : Subgroup (projectiveSL n F)) = Nat.card F ^ (n * (n - 1) / 2) := by
-  obtain ⟨T, hT⟩ :=
-    CFSG.LocalAnalysis.ComponentInitial.LinearFlag.exists_sylow_projUnitriangular
-      (K := F) 2 (n := n) hn
-  exact ⟨T, by rw [hT, CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_projUnitriangular]⟩
-
 private lemma ltrclh1_eq_two_of_equiv {k : ℕ} {E K₀ : Type}
     [Field E] [Finite E] [CharP E 2] [Field K₀] [Finite K₀] [CharP K₀ 2] (hk : 2 ≤ k)
     (e : projectiveSL k E ≃* projectiveSL 2 K₀) : k = 2 := by
   have hcard : Nat.card E = Nat.card K₀ :=
     CFSG.Quasithin.B69.card_eq_of_equiv_projectiveSL hk (by norm_num) e
-  obtain ⟨T, hT⟩ := ltrclh1_sylow_two_projectiveSL (F := E) (n := k) (by omega)
-  obtain ⟨T', hT'⟩ := ltrclh1_sylow_two_projectiveSL (F := K₀) (n := 2) (by norm_num)
+  obtain ⟨T, hT⟩ := tptdB_sylow_two_card_projectiveSL (F := E) (n := k) (by omega)
+  obtain ⟨T', hT'⟩ := tptdB_sylow_two_card_projectiveSL (F := K₀) (n := 2) (by norm_num)
   have hcardT : Nat.card (T : Subgroup (projectiveSL k E)) =
       Nat.card (T' : Subgroup (projectiveSL 2 K₀)) := by
     have hmap : Nat.card ((T : Subgroup (projectiveSL k E)).map e.toMonoidHom) =
@@ -125,7 +116,7 @@ theorem kd2Lin_actor {d : ℕ} {K : Type} [Field K] [Finite K]
   rw [← hβN]
   exact hβa l
 
-private lemma ltrclh3_kernel_scalar {d n : ℕ} {K : Type} [Field K] [Finite K]
+public lemma ltrclh3_kernel_scalar {d n : ℕ} {K : Type} [Field K] [Finite K]
     (hcard : Nat.card K = 2 ^ n) (hd : 2 ≤ d) (hdn : d = 2 → 2 ≤ n)
     (X : Subgroup.normalizer (LargeEvenSLGroup (Fin d) K : Set (GL (Fin d) K)))
     (hX : TableB.projConj (LargeEvenSLGroup (Fin d) K) X = 1) :

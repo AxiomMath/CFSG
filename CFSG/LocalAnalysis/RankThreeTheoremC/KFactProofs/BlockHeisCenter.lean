@@ -9,11 +9,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs
 
 open CFSG.AGLEmbedding CFSG.Open
 
-theorem heis_isComponentOf_top {L : Type} [Group L] (hq : CFSG.Open.IsQuasisimple L) :
-    IsComponentOf (⊤ : Subgroup L) ⊤ :=
-  ⟨le_rfl, IsSubnormal.refl _,
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv Subgroup.topEquiv hq⟩
-
 theorem isRestTwoOrG2_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
     (h : IsRestTwoOrG2 A) : IsRestTwoOrG2 B := by
   have hLie : ∀ P : TauCeti.LieTypeIndex → Prop, IsLieOf P A → IsLieOf P B := by

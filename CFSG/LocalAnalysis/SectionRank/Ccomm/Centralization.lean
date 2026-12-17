@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.RankTwo
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PrimeLinear
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Supercritical
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,14 +15,6 @@ namespace CFSG.SectionRank.Ccomm
 
 open Subgroup CFSG.Open CFSG.SectionRank
 open scoped commutatorElement
-
-theorem GL_comm_of_le_one {R : Type*} [CommRing R] {n : ℕ} (hn : n ≤ 1) (a b : GL (Fin n) R) :
-    a * b = b * a := by
-  interval_cases n
-  · apply Units.ext
-    ext i
-    exact Fin.elim0 i
-  · exact GL_one_comm a b
 
 theorem perfect_hom_eq_one_of_range_comm {G H : Type*} [Group G] [Group.IsPerfect G] [Group H]
     (f : G →* H) (hcomm : ∀ a ∈ f.range, ∀ b ∈ f.range, a * b = b * a) : f = 1 := by
@@ -103,7 +97,7 @@ theorem pgroup_le_center_of_perfect
     intro a _ b _
     apply ψ.injective
     rw [map_mul, map_mul]
-    exact GL_comm_of_le_one (by omega) _ _
+    exact gl_comm_of_le_one (by omega) _ _
   subst hk2'
   set J := ρ.range.map ψ.toMonoidHom with hJ
   have : Group.IsPerfect ρ.range := Group.IsPerfect.range ρ
@@ -155,7 +149,7 @@ theorem pgroup_le_center_of_perfect
     have h1 : ⁅(x : X ⧸ C), (y : X ⧸ C)⁆ = QuotientGroup.mk' C ⁅x, y⁆ :=
       (map_commutatorElement (QuotientGroup.mk' C) x y).symm
     rw [h1]
-    refine mem_map_of_mem _ (mem_sup_left ?_)
+    refine mem_map_of_mem _ (Subgroup.mem_sup_left ?_)
     rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
     exact hcentral (ρ y)
   rw [hZ, mem_bot, QuotientGroup.eq_one_iff] at hz
@@ -164,7 +158,7 @@ theorem pgroup_le_center_of_perfect
     have h1 : m⁻¹ * x ∈ C := QuotientGroup.eq.1 hmx
     have h2 : x = m * (m⁻¹ * x) := by group
     rw [h2]
-    exact mul_mem hm (mem_sup_right h1)
+    exact mul_mem hm (Subgroup.mem_sup_right h1)
   have hMρ : M.map ρ = C.map ρ := by
     rw [hM, Subgroup.map_sup, (Subgroup.map_eq_bot_iff _).2 le_rfl, bot_sup_eq]
   have hρxC : ρ x ∈ C.map ρ := hMρ ▸ mem_map_of_mem ρ hxM

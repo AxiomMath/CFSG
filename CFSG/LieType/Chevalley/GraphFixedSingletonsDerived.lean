@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.GraphFixedOrbitParametrization
 public import CFSG.LieType.Chevalley.SingleEdgePerfect
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -43,12 +44,6 @@ theorem weylElt_mem_graphFixedRootGroup
     (yUnit_mem_graphFixedNegUnipotent (σ := σ) hj (by rw [map_neg, map_one]))
   rw [weylElt_eq_xUnit_mul, Units.val_one, inv_one, Units.val_one]
   exact mul_mem (mul_mem hx hy) hx
-
-theorem conj_mem_commutator_self {G : Type*} [Group G] {H : Subgroup G} {g x : G} (hg : g ∈ H)
-    (hx : x ∈ ⁅H, H⁆) : g * x * g⁻¹ ∈ ⁅H, H⁆ := by
-  rw [← Subgroup.map_subtype_commutator] at hx ⊢
-  obtain ⟨y, hy, rfl⟩ := hx
-  exact ⟨⟨g, hg⟩ * y * ⟨g, hg⟩⁻¹, mem_commutator_of_eq_conj hy rfl, rfl⟩
 
 theorem E6_fixed_singletons_derived
     (K : Type) [Field K] (σ : K →+* K)

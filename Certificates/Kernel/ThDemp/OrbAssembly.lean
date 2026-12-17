@@ -61,7 +61,7 @@ theorem th_centralizer_bounds
         have e := congrArg pkMat (hinv l hl i hi hi64)
         rw [DempData.mul, pkMat_mulB hk, pkMat_one hk, ← (ht l (by omega) i hi).2] at e
         calc pkMat (orbData.TI l i) = (𝕄 (t l i)⁻¹ * 𝕄 (t l i)) * pkMat (orbData.TI l i) := by
-              rw [Stab.mat_inv_mul, Matrix.one_mul]
+              rw [CFSG.KC.Th.Spec.FwdRel.mat_inv_mul, Matrix.one_mul]
           _ = 𝕄 (t l i)⁻¹ := by rw [Matrix.mul_assoc, e, Matrix.mul_one]
       osz := hF.osz
       md₀ := hd₀

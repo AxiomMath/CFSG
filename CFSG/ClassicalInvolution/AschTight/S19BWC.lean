@@ -80,7 +80,7 @@ theorem weaklyClosedIn_W (hd : Sec19DataT p f K z S W L t V) :
     subst heq
     intro g hg
     rw [hWη] at hg ⊢
-    refine Sec7.conjSub_iSup_eq_of_forall_mem (hwc g fun U hU => ?_)
+    refine S1911.conjSub_iSup_eq (hwc g fun U hU => ?_)
     exact (conjSub_mono (le_iSup₂_of_le (f := fun V (_ : V ∈ η) => V) U hU le_rfl)).trans hg
   · exfalso
     have hV4 := S1911.four_le_card hd

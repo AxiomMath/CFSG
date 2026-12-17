@@ -56,19 +56,6 @@ theorem exists_conj_rankOne_node_of_trialityD4 (n p e : ℕ) [hp : Fact p.Prime]
   rw [hRγ, ← h1, CFSG.LieType.CurtisTits.rankOne, Subgroup.map_map]
   congr 1
 
-private theorem natCard_map_conj {X : Type*} [Group X] (L : Subgroup X) (g : X) :
-    Nat.card (L.map (MulAut.conj g).toMonoidHom) = Nat.card L :=
-  (Nat.card_congr (L.equivMapOfInjective (MulAut.conj g).toMonoidHom
-    (MulAut.conj g).injective).toEquiv).symm
-
-private theorem map_conj_map_conj' {X : Type*} [Group X] (L : Subgroup X) (g h : X) :
-    (L.map (MulAut.conj g).toMonoidHom).map (MulAut.conj h).toMonoidHom =
-      L.map (MulAut.conj (h * g)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
 private theorem sl2_card_lt (q : ℕ) (hq : 2 ≤ q) : q * (q ^ 2 - 1) < q ^ 3 * ((q ^ 3) ^ 2 - 1) := by
   have hq4 : 4 ≤ q ^ 2 := by nlinarith
   have hq3 : q ^ 3 = q ^ 2 * q := by ring
@@ -127,12 +114,12 @@ theorem d4OrdersDiffer (p : ℕ) [Fact p.Prime] : D4OrdersDiffer p := by
   obtain ⟨i, g, rfl⟩ := exists_conj_rankOne_node_of_trialityD4 n p e hadm hR
   obtain ⟨j, h, rfl⟩ := exists_conj_rankOne_node_of_trialityD4 n p e hadm hS
   intro hcard
-  rw [natCard_map_conj, natCard_map_conj] at hcard
+  rw [CGT.Foote81L6.TStruct.card_map_conj, CGT.Foote81L6.TStruct.card_map_conj] at hcard
   by_cases hij : i = j
   · subst hij
     apply hnc
     refine ⟨h * g⁻¹, ?_⟩
-    rw [map_conj_map_conj', inv_mul_cancel_right]
+    rw [Subgroup.map_conj_map_conj, inv_mul_cancel_right]
   · have hq : 2 ≤ p ^ e := by
       have he : 1 ≤ e := hadm.2.1
       calc 2 ≤ p := (Fact.out : p.Prime).two_le

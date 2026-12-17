@@ -5,17 +5,13 @@ public import CFSG.Sporadic.Bridge.Common
 public import CFSG.Blueprint.NativeSporadic
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
+import CFSG.Shared.Certificates.CosetFacts
 
 public section
 
 namespace CFSG.Sporadic.Bridge.M11
 
 open CFSG.Certificates CFSG.Certificates.CosetEnumeration TauCeti Equiv
-
-theorem generatorCount_eq : Sporadic.m11Presentation.generatorCount = 2 := by
-  simp
-
-private theorem presentation_eq : SporadicName.M11.presentation = Sporadic.m11Presentation := rfl
 
 theorem finite_card_le :
     Finite Sporadic.m11Presentation.Group ∧ Nat.card Sporadic.m11Presentation.Group ≤ 7920 := by
@@ -26,19 +22,19 @@ theorem finite_card_le :
     (live := M11Data.live) Sporadic.m11Presentation.relators M11Data.words
     (relators_mem _)
     (by
-      rw [codes_relators, Sporadic.m11Presentation_relatorLetters, generatorCount_eq]
+      rw [codes_relators, Sporadic.m11Presentation_relatorLetters, TauCeti.Sporadic.m11Presentation_generatorCount]
       decide +kernel)
     M11Data.live_zero (by norm_num)
-    (by rw [generatorCount_eq]; exact M11Data.facts_all)
-    (by rw [generatorCount_eq]; exact M11Data.cover_all)
-  rw [M11Data.liveCount_eq] at h
+    (by rw [TauCeti.Sporadic.m11Presentation_generatorCount]; exact M11Data.facts_all)
+    (by rw [TauCeti.Sporadic.m11Presentation_generatorCount]; exact M11Data.cover_all)
+  rw [CertificateChecks.Batch110.liveCount_eq] at h
   exact h
 
 theorem tauCeti_finite_card_le :
     Finite SporadicName.M11.Group ∧ Nat.card SporadicName.M11.Group ≤ 7920 := by
   show Finite SporadicName.M11.presentation.Group ∧
     Nat.card SporadicName.M11.presentation.Group ≤ 7920
-  rw [presentation_eq]
+  rw [SporadicName.presentation_M11]
   exact finite_card_le
 
 @[expose] def gen (i : ℕ) : Perm (Fin 11) :=
@@ -214,7 +210,7 @@ theorem toNative_surjective : Function.Surjective toNative := by
     intro i hi
     refine ⟨wordProd (presGen _) (genWord i), ?_⟩
     rw [toNative, presHom_wordProd _ img relators_eval (genWord i) (by
-      rw [generatorCount_eq]
+      rw [TauCeti.Sporadic.m11Presentation_generatorCount]
       rcases List.mem_pair.mp hi with rfl | rfl <;> decide)]
     exact Subtype.ext (by rw [coe_wordProd]; exact (gen_eq_wordProd i hi).symm)
   intro y
@@ -237,7 +233,7 @@ theorem nonempty_mulEquiv :
     Nonempty (↥Blueprint.NativeSporadic.M11 ≃* SporadicName.M11.Group) := by
   obtain ⟨hfin, hcard⟩ := finite_card_le
   show Nonempty (↥Blueprint.NativeSporadic.M11 ≃* SporadicName.M11.presentation.Group)
-  rw [presentation_eq]
+  rw [SporadicName.presentation_M11]
   exact nonempty_mulEquiv_of_surjective toNative toNative_surjective hcard le_card_native
 
 end CFSG.Sporadic.Bridge.M11

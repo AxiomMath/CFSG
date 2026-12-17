@@ -11,20 +11,6 @@ open CFSG.Open
 
 namespace CFSG.ComponentClassification.OddCore
 
-theorem odd_card_sup {G : Type*} [Group G] (left right : Subgroup G) [left.Normal]
-    (hleft : Odd (Nat.card left)) (hright : Odd (Nat.card right)) :
-    Odd (Nat.card (left ⊔ right : Subgroup G)) := by
-  have hindex : Odd (left.relIndex right) :=
-    hright.of_dvd_nat (left.relIndex_dvd_card right)
-  have hcard : Nat.card left * left.relIndex (left ⊔ right) =
-      Nat.card (left ⊔ right : Subgroup G) := by
-    have hmul := (left.subgroupOf (left ⊔ right)).card_mul_index
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_left).toEquiv] at hmul
-    exact hmul
-  rw [Subgroup.relIndex_sup_left right left] at hcard
-  rw [← hcard]
-  exact hleft.mul hindex
-
 theorem odd_card_sSup {G : Type*} [Group G] (subgroups : Set (Subgroup G))
     (hfinite : subgroups.Finite)
     (hnormal : ∀ subgroup ∈ subgroups, subgroup.Normal)
@@ -35,7 +21,7 @@ theorem odd_card_sSup {G : Type*} [Group G] (subgroups : Set (Subgroup G))
   | @insert subgroup subgroups hnotmem hfinite hinduction =>
       rw [sSup_insert]
       let : subgroup.Normal := hnormal subgroup (by simp)
-      apply odd_card_sup
+      apply GH74.GLS.SP.Local.zstar_odd_card_sup
       · exact hodd subgroup (by simp)
       · apply hinduction
         · intro member hmember

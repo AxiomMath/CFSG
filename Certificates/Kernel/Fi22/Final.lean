@@ -61,7 +61,7 @@ theorem code_mat (i : Fin 3) (j : Fin 2) :
   rw [code, (mul4_sound m2 hA).2, Units.val_mul, m1]
   congr 1
   fin_cases j
-  · simp [dec4_one]
+  · simp [Fi22Kill.dec4_one4]
   · simp [Au_val]
 
 theorem code_inj : ∀ a b : Fin 3 × Fin 2, code a.1 a.2 = code b.1 b.2 → a = b := by decide +kernel

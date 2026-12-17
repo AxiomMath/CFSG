@@ -26,17 +26,17 @@ theorem stroth312a_of_311a (h34 : Stroth34Statement)
     exact (hL L hL').2
   have hLR : ∀ L ∈ 𝓛, L ≤ Rt M (LB M Q B) t := fun L hL' => by
     rw [hLeq L hL']
-    exact conjSubgroup_le_Rt (hmmM L hL') (hLt L hL')
+    exact aux_le_Rt (hmmM L hL') (hLt L hL')
   obtain ⟨L₁, h₁, L₂, h₂, h12⟩ := Finset.one_lt_card.mp hcard
   have hR : Rt M (LB M Q B) t ≠ LB M Q B := by
     intro hRL
     apply h12
     have c₁ : Nat.card L₁ = Nat.card (LB M Q B) := by
       rw [hLeq L₁ h₁]
-      exact card_conjSubgroup _ _
+      exact natCard_conjSubgroup _ _
     have c₂ : Nat.card L₂ = Nat.card (LB M Q B) := by
       rw [hLeq L₂ h₂]
-      exact card_conjSubgroup _ _
+      exact natCard_conjSubgroup _ _
     have e₁ : L₁ = LB M Q B := Subgroup.eq_of_le_of_card_ge ((hLR L₁ h₁).trans hRL.le) c₁.ge
     have e₂ : L₂ = LB M Q B := Subgroup.eq_of_le_of_card_ge ((hLR L₂ h₂).trans hRL.le) c₂.ge
     exact e₁.trans e₂.symm
@@ -49,9 +49,9 @@ theorem stroth312a_of_311a (h34 : Stroth34Statement)
   have hmm : m₁ = m := by
     obtain ⟨φ₀, -, -, hsec₀⟩ := hnat
     have hc1 := card_eq_of_sectionAct
-      (sec39_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t)) hsec
+      (aux_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t)) hsec
     have hc2 := card_eq_of_sectionAct
-      (sec39_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t)) hsec₀
+      (aux_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t)) hsec₀
     rw [hc1] at hc2
     have h3 := Nat.eq_of_mul_eq_mul_left Nat.card_pos hc2
     simp only [Fintype.card_fin] at h3

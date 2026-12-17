@@ -8,23 +8,24 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Monster.Code.Weights
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.Module
 public import CFSG.Quasithin.Background.SmithB42LnL5Inv
 public import CFSG.Quasithin.Background.SmithB51LnModel
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -83,8 +84,6 @@ theorem crdH_wedgeMat_upMat (c₀ c₁ c₂ c₃ c₄ c₅ c₆ c₇ c₈ c₉ :
   fin_cases k <;>
     simp [crdH, idxH, topB, wedgeMat, w4, pr4', pr5, upMat, mulVec, dotProduct, Fin.sum_univ_succ,
       h3, h6, h8, h9]
-
-theorem zmod2_eq_of_add_eq_zero : ∀ {a b : ZMod 2}, a + b = 0 → a = b := by decide
 
 theorem wedge_cond_upMat (c₃ c₆ c₈ c₉ : ZMod 2) {x : Fin 10 → ZMod 2}
     (h : wedgeMat (upMat 0 0 0 c₃ 0 0 c₆ 0 c₈ c₉) *ᵥ x = x) :
@@ -264,7 +263,7 @@ theorem card_mul_fixW_le {X : Subgroup G5} (hXU : X ≤ Ugrp)
     ⟨hXU k.2, congrArg (fun M : G4 => (M : 𝕄₄)) (MonoidHom.mem_ker.1 hk)⟩
   set F : Finset (Fin 10 → ZMod 2) :=
     Finset.univ.filter fun x => ∀ u ∈ X, wedgeMat ((u : G5) : 𝕄) *ᵥ x = x with hF
-  have hFW : Nat.card (FixW X) = F.card := card_subtype_eq _
+  have hFW : Nat.card (FixW X) = F.card := natCard_subtype_eq _
   have hmemF : ∀ x, x ∈ F ↔ ∀ u ∈ X, wedgeMat ((u : G5) : 𝕄) *ᵥ x = x := fun x => by
     simp [hF]
   set I := F.image crdE with hI

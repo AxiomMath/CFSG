@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
 
 public section
 
@@ -9,29 +11,10 @@ namespace CFSG.RankThree.PartTwo.Sec13.F135Last
 
 open CFSG
 
-theorem r5a_card_comap {M : Type*} [Group M] [Finite M] (R : Subgroup M) [R.Normal]
-    (T : Subgroup (M ⧸ R)) :
-    Nat.card (T.comap (QuotientGroup.mk' R)) = Nat.card R * Nat.card T := by
-  have h1 := (T.comap (QuotientGroup.mk' R)).card_mul_index
-  have h2 := R.card_mul_index
-  have h3 := T.card_mul_index
-  have h4 : (T.comap (QuotientGroup.mk' R)).index = T.index :=
-    T.index_comap_of_surjective (QuotientGroup.mk'_surjective R)
-  have h5 : R.index = Nat.card (M ⧸ R) := rfl
-  have hT0 : T.index ≠ 0 := Subgroup.index_ne_zero_of_finite
-  refine Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero hT0) ?_
-  calc Nat.card (T.comap (QuotientGroup.mk' R)) * T.index
-      = Nat.card (T.comap (QuotientGroup.mk' R)) * (T.comap (QuotientGroup.mk' R)).index := by
-        rw [h4]
-    _ = Nat.card M := h1
-    _ = Nat.card R * R.index := h2.symm
-    _ = Nat.card R * (Nat.card T * T.index) := by rw [h5, h3]
-    _ = Nat.card R * Nat.card T * T.index := by ring
-
 theorem r5a_factorization_mul_pow {a p m : ℕ} (hp : p.Prime) (ha : ¬ p ∣ a) (ha0 : a ≠ 0) :
     (a * p ^ m).factorization p = m := by
-  rw [Nat.factorization_mul ha0 (pow_ne_zero m hp.ne_zero), Finsupp.add_apply,
-    Nat.factorization_eq_zero_of_not_dvd ha, Nat.factorization_pow, Finsupp.smul_apply,
+  rw [Nat.factorization_mul ha0 (pow_ne_zero m hp.ne_zero), add_apply,
+    Nat.factorization_eq_zero_of_not_dvd ha, Nat.factorization_pow, smul_apply,
     hp.factorization_self, zero_add, smul_eq_mul, mul_one]
 
 theorem r5a_eq_of_mk_eq {M : Type*} [Group M] (R : Subgroup M) [R.Normal] {F : Subgroup M}
@@ -98,7 +81,7 @@ theorem exists_two_lift {M : Type*} [Group M] [Finite M] {p : ℕ} (hp : p.Prime
     ∃ T' : Subgroup M, T' ≠ ⊥ ∧ IsPGroup 2 T' ∧ F ≤ Subgroup.normalizer (T' : Set M) := by
   classical
   have : Fact p.Prime := ⟨hp⟩
-  have hKcard := r5a_card_comap R T
+  have hKcard := card_comap_mk_eq_mul R T
   have hFK : F ≤ Subgroup.normalizer ((T.comap (QuotientGroup.mk' R) : Subgroup M) : Set M) := by
     intro f hf
     have hfT := hFT (Subgroup.mem_map_of_mem (QuotientGroup.mk' R) hf)
@@ -152,7 +135,7 @@ theorem exists_pSubgroup_lift {M : Type*} [Group M] [Finite M] {p : ℕ} (hp : p
       exact hR ((dvd_pow_self p hne).trans hdvd)
     exact Subgroup.card_eq_one.mp (by rw [hn, hn0, pow_zero])
   have hKcard : Nat.card (F₀.comap (QuotientGroup.mk' R)) = Nat.card R * Nat.card F₀ :=
-    r5a_card_comap R F₀
+    card_comap_mk_eq_mul R F₀
   obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp hF₀
   have hFcard : Nat.card F = p ^ m := by
     rw [hFs.card_eq, hKcard, hm, r5a_factorization_mul_pow hp hR Nat.card_pos.ne']

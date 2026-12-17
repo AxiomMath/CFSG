@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Local.P27.Psp4Stage1Base
 public import CFSG.GH74.GLS.Stage2.Local.P27.P1Main
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -21,7 +22,7 @@ theorem card_L₁ (hP : Stage1Pair G z S q L₁ L₂) : Nat.card ↥L₁ = q * (
 theorem card_L2_mul_two {F : Type} [Field F] [Finite F] (hodd : Odd (Nat.card F)) :
     Nat.card (IVK.L2 F) * 2 = Nat.card F * (Nat.card F ^ 2 - 1) := by
   have hop : GorensteinWalter.IsOddPrimePower (Nat.card F) :=
-    LinearGroups.isOddPrimePower_card_of_ringChar_ne_two (p1_ringChar_ne_two_of_odd_card hodd)
+    LinearGroups.isOddPrimePower_card_of_ringChar_ne_two (ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd)
   rw [Nat.card_congr (IVK.L2.equivPSL F).toEquiv, GorensteinWalter.psl2_card_formula F hop]
   apply Nat.div_mul_cancel
   obtain ⟨k, hk⟩ := hodd
@@ -82,7 +83,7 @@ theorem factorization_card_A {t : G} {A : Subgroup (CentralizerBar z)} {a : ℕ}
     (hfac : (Nat.card ↥(CL z t)).factorization 2 = a) :
     (Nat.card ↥A).factorization 2 + 1 = a := by
   have hA0 : Nat.card ↥A ≠ 0 := Nat.card_pos.ne'
-  rw [← hfac, ← hA, Nat.factorization_mul hA0 (by norm_num), Finsupp.add_apply,
+  rw [← hfac, ← hA, Nat.factorization_mul hA0 (by norm_num), add_apply,
     Nat.Prime.factorization_self Nat.prime_two]
 
 end CFSG.GH74.GLS.Stage2.Local.P27.Psp4Stage1

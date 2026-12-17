@@ -11,6 +11,7 @@ import CFSG.LieType.Simplicity.Suzuki
 import CFSG.Blueprint.LieModelAPI
 public import CFSG.LieType.BorelTits.CentralQuotient
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCOneFourTen.CoreSlices
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -18,15 +19,10 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UC410
 
 open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
-private lemma normalizer_subgroupOf_map_eq {X : Type} [Group X] {K U : Subgroup X} (hUK : U ≤ K) :
-    (normalizer ((U.subgroupOf K : Subgroup ↥K) : Set ↥K)).map K.subtype =
-      K ⊓ normalizer (U : Set X) := by
-  rw [← Subgroup.subgroupOf_normalizer_eq hUK, Subgroup.subgroupOf_map_subtype, inf_comm]
-
 theorem card_normalizer_subgroupOf {X : Type} [Group X] {K U : Subgroup X} (hUK : U ≤ K) :
     Nat.card ↥(normalizer ((U.subgroupOf K : Subgroup ↥K) : Set ↥K)) =
       Nat.card ↥(K ⊓ normalizer (U : Set X)) := by
-  rw [← normalizer_subgroupOf_map_eq hUK,
+  rw [← map_subtype_normalizer_subgroupOf hUK,
     Subgroup.card_map_of_injective (f := K.subtype) K.subtype_injective]
 
 private lemma exists_isSz_map_of_central_ker {A A' : Type} [Group A] [Group A']
@@ -236,7 +232,7 @@ theorem exists_radicalSz_K (h : CoreSetup X K L T Y n) (hL2 : CFSG.Open.pCoreOf 
   set N : Subgroup ↥K := normalizer (U : Set ↥K) with hNdef
   have hNP : N.map K.subtype = P := by
     rw [hNdef, hUdef, hPdef]
-    exact normalizer_subgroupOf_map_eq hU0K
+    exact map_subtype_normalizer_subgroupOf hU0K
   let φ : ↥N ≃* ↥P :=
     (Subgroup.equivMapOfInjective N K.subtype K.subtype_injective).trans
       (MulEquiv.subgroupCongr hNP)

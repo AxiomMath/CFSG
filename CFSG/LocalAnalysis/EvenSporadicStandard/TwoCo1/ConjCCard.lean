@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.ECoreCover
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -18,9 +19,6 @@ theorem commutator_mem_ker (π : C →* G) {y k : C}
   simp only [map_mul, map_inv]
   rw [h]
   group
-
-theorem commutator_eq_one_iff {a y : C} : a * y * a⁻¹ * y⁻¹ = 1 ↔ a * y = y * a := by
-  rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul]
 
 noncomputable def commHom (π : C →* G) (hz : π.ker ≤ center C) (y : C) :
     ((centralizer ({π y} : Set G)).comap π) →* π.ker where
@@ -46,7 +44,7 @@ theorem card_ker_commHom (π : C →* G) (hz : π.ker ≤ center C) (y : C) :
     Nat.card (commHom π hz y).ker = Nat.card (centralizer ({y} : Set C)) := by
   have hmk : ∀ k : (centralizer ({π y} : Set G)).comap π, commHom π hz y k = 1 ↔
       k.1 * y = y * k.1 := fun k => by
-    rw [← commutator_eq_one_iff, ← Subtype.coe_inj]
+    rw [← cmt_eq_one_iff, ← Subtype.coe_inj]
     rfl
   refine Nat.card_congr
     { toFun := fun k => ⟨k.1.1, mem_centralizer_singleton_iff.2
@@ -125,13 +123,5 @@ theorem card_centralizer_eq_two_mul_of_not_fused [Finite C] (π : C →* G)
   have hmain := Subgroup.card_ker_mul_card_range (commHom π hz y)
   rw [hr1, card_ker_commHom, card_comap_eq_two_mul π hπ h2] at hmain
   omega
-
-theorem card_centralizer_eq_of_isConj {a b : G} (h : IsConj a b) :
-    Nat.card (centralizer ({a} : Set G)) = Nat.card (centralizer ({b} : Set G)) := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  have hm : (centralizer ({a} : Set G)).map (MulAut.conj c).toMonoidHom =
-      centralizer ({b} : Set G) := by
-    rw [map_centralizer_singleton (MulAut.conj c) a, MulAut.conj_apply, hc]
-  rw [← hm, Subgroup.card_map_of_injective (MulAut.conj c).injective]
 
 end CFSG.EvenSporadicStandard.TwoCo1

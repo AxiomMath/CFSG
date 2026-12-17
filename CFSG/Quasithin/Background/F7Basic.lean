@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -163,27 +164,9 @@ theorem isPGroup_conjSub_iff {p : ℕ} (g : G) {H : Subgroup G} :
   have := isPGroup_conjSub (g := g⁻¹) h
   rwa [conjSub_conjSub_inv] at this
 
-theorem isElemAbelian_iff {p : ℕ} {X : Subgroup G} :
-    IsElemAbelian p X ↔ (∀ x ∈ X, ∀ y ∈ X, x * y = y * x) ∧ ∀ x ∈ X, x ^ p = 1 := by
-  constructor
-  · rintro ⟨hc, hp⟩
-    exact ⟨fun x hx y hy => setLike_mul_comm (s := X) hx hy, hp⟩
-  · rintro ⟨hc, hp⟩
-    exact ⟨⟨⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩⟩, hp⟩
-
-theorem isElemAbelian_comm {p : ℕ} {X : Subgroup G} (h : IsElemAbelian p X) {x y : G}
-    (hx : x ∈ X) (hy : y ∈ X) : x * y = y * x := CFSG.Open.IsElemAbelian.comm h hx hy
-
-theorem isElemAbelian_pow_eq_one {p : ℕ} {X : Subgroup G} (h : IsElemAbelian p X) {x : G}
-    (hx : x ∈ X) : x ^ p = 1 :=
-  (isElemAbelian_iff.mp h).2 x hx
-
-theorem isElemAbelian_mono {p : ℕ} {X Y : Subgroup G} (h : IsElemAbelian p Y) (hXY : X ≤ Y) :
-    IsElemAbelian p X := CFSG.Open.IsElemAbelian.mono h hXY
-
 theorem isElemAbelian_conjSub {p : ℕ} {g : G} {X : Subgroup G} (h : IsElemAbelian p X) :
     IsElemAbelian p (conjSub g X) := by
-  rw [isElemAbelian_iff] at h ⊢
+  rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff] at h ⊢
   refine ⟨fun x hx y hy => ?_, fun x hx => ?_⟩
   · rw [mem_conjSub] at hx hy
     have := h.1 _ hx _ hy
@@ -207,35 +190,6 @@ end F7
 open F7
 
 namespace F7
-
-theorem mem_normalizer_inf {A B : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) : g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at *
-  intro y
-  simp only [Subgroup.mem_inf]
-  exact and_congr (hA y) (hB y)
-
-theorem le_normalizer_inf {X A B : Subgroup G} (hA : X ≤ Subgroup.normalizer (A : Set G))
-    (hB : X ≤ Subgroup.normalizer (B : Set G)) :
-    X ≤ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) :=
-  fun _ hx => mem_normalizer_inf (hA hx) (hB hx)
-
-theorem commutator_le_inf_of_normalizes {A B : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (B : Set G)) (hB : B ≤ Subgroup.normalizer (A : Set G)) :
-    ⁅A, B⁆ ≤ A ⊓ B := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  refine ⟨?_, ?_⟩
-  · have h1 : b * a⁻¹ * b⁻¹ ∈ A := by
-      have := (Subgroup.mem_normalizer_iff.mp (hB hb)) a⁻¹
-      exact this.mp (A.inv_mem ha)
-    rw [commutatorElement_def]
-    simpa [mul_assoc] using A.mul_mem ha h1
-  · have h1 : a * b * a⁻¹ ∈ B := by
-      have := (Subgroup.mem_normalizer_iff.mp (hA ha)) b
-      exact this.mp hb
-    rw [commutatorElement_def]
-    exact B.mul_mem h1 (B.inv_mem hb)
 
 theorem le_normalizer_pCoreOf_of_le_normalizer {H K : Subgroup G}
     (h : H ≤ Subgroup.normalizer (K : Set G)) : H ≤ Subgroup.normalizer (pCoreOf 2 K : Set G) :=
@@ -445,12 +399,6 @@ theorem isSylowTwoOf_exists_sylow {T H : Subgroup G} (h : IsSylowTwoOf T H) :
 
 end F7
 
-private theorem relIndex_sup_eq_of_le_normalizer {D T : Subgroup G}
-    (hT : T ≤ Subgroup.normalizer (D : Set G)) : D.relIndex (T ⊔ D) = D.relIndex T := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hT
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hT
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient T D hT).toEquiv.symm
-
 section Finite
 
 variable [Finite G]
@@ -463,7 +411,7 @@ private theorem not_two_dvd_relIndex_inf {T H D : Subgroup G} (hTH : T ≤ H) (h
   have h2 : (T ⊓ D).relIndex D * D.relIndex (T ⊔ D) = (T ⊓ D).relIndex (T ⊔ D) :=
     Subgroup.relIndex_mul_relIndex _ _ _ inf_le_right le_sup_right
   have h3 : D.relIndex (T ⊔ D) = (T ⊓ D).relIndex T :=
-    (relIndex_sup_eq_of_le_normalizer hTN).trans (Subgroup.inf_relIndex_left T D).symm
+    (relIndex_sup_of_le_normalizer_ctl hTN).trans (Subgroup.inf_relIndex_left T D).symm
   have h4 : 0 < (T ⊓ D).relIndex T :=
     Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite (H := ((T ⊓ D).subgroupOf T)))
   have h5 : (T ⊓ D).relIndex D = T.relIndex (T ⊔ D) := by
@@ -475,21 +423,6 @@ private theorem not_two_dvd_relIndex_inf {T H D : Subgroup G} (hTH : T ≤ H) (h
   apply hT
   rw [← Subgroup.relIndex_mul_relIndex T (T ⊔ D) H le_sup_left (sup_le hTH hDH)]
   exact hd.mul_right _
-
-private theorem exists_relIndex_eq_two_pow {K D : Subgroup G}
-    (hDK : D ≤ Subgroup.normalizer (K : Set G)) (hD : ∀ d ∈ D, ∃ k : ℕ, d ^ (2 ^ k) ∈ K) :
-    ∃ n : ℕ, K.relIndex D = 2 ^ n := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hDK
-  have hp : IsPGroup 2 (D ⧸ K.subgroupOf D) := by
-    intro q
-    induction q using QuotientGroup.induction_on with
-    | H d =>
-      obtain ⟨k, hk⟩ := hD d d.2
-      refine ⟨k, ?_⟩
-      rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-      simpa using hk
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hp
-  exact ⟨n, hn⟩
 
 namespace F7
 
@@ -528,7 +461,7 @@ theorem isSylowTwoOf_inf_normal {T H N : Subgroup G} (h : IsSylowTwoOf T H) (hNH
 theorem isSylowTwoOf_le_sup_of_two_power {P X N : Subgroup G} (hP : IsSylowTwoOf P X)
     (hXN : X ≤ Subgroup.normalizer (N : Set G))
     (h2 : ∀ x ∈ X, ∃ k : ℕ, x ^ (2 ^ k) ∈ N) : X ≤ N ⊔ P := by
-  obtain ⟨n, hn⟩ := exists_relIndex_eq_two_pow hXN h2
+  obtain ⟨n, hn⟩ := exists_relIndex_eq_two_pow' hXN h2
   rw [← Subgroup.relIndex_eq_one]
   have h1 : (N ⊔ P).relIndex X ∣ 2 ^ n := hn ▸ Subgroup.relIndex_dvd_of_le_left X le_sup_left
   have h2' : (N ⊔ P).relIndex X ∣ P.relIndex X := Subgroup.relIndex_dvd_of_le_left X le_sup_right
@@ -537,14 +470,9 @@ theorem isSylowTwoOf_le_sup_of_two_power {P X N : Subgroup G} (hP : IsSylowTwoOf
       (isSylowTwoOf_odd_relIndex hP))
   exact Nat.eq_one_of_dvd_coprimes hcop h1 h2'
 
-theorem pCoreOf_mono_of_le_normalizer {K H : Subgroup G} (hKH : K ≤ H)
-    (hN : H ≤ Subgroup.normalizer (K : Set G)) : pCoreOf 2 K ≤ pCoreOf 2 H :=
-  le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 K).trans hKH)
-    (hN.trans (normalizer_le_normalizer_pCoreOf 2 K)) (pCoreOf_isPGroup 2 K)
-
 theorem pCoreOf_inf_le {K H : Subgroup G} (hKH : K ≤ H) : pCoreOf 2 H ⊓ K ≤ pCoreOf 2 K := by
   refine le_pCoreOf_of_le_normalizer 2 inf_le_right ?_ ((pCoreOf_isPGroup 2 H).to_le inf_le_left)
-  refine le_normalizer_inf ?_ Subgroup.le_normalizer
+  refine LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf ?_ Subgroup.le_normalizer
   exact hKH.trans (le_normalizer_pCoreOf 2 H)
 
 theorem pCoreOf_le_pCoreOf_of_isSylowTwoOf {T H K : Subgroup G} (hT : IsSylowTwoOf T H)
@@ -586,3 +514,494 @@ theorem le_oTwoRes_sup_of_isSylowTwoOf {P X : Subgroup G} (hP : IsSylowTwoOf P X
 end Finite
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.ASVolI
+open CFSG.Quasithin
+open CFSG.QuasithinUnique
+
+public theorem burnsideF4m_eq_of_sylow_le {G : Type*} [Group G] [Finite G] {S H P : Subgroup G}
+    (hS : IsSylowTwoOf S H) (hP : IsPGroup 2 P) (hSP : S ≤ P) (hPH : P ≤ H) : P = S := by
+  obtain ⟨x, -, hx⟩ := F7.isSylowTwoOf_exists_conj_le hS hPH hP
+  have h1 : Nat.card P ≤ Nat.card S := by
+    have := Subgroup.card_le_of_le hx
+    have e : Nat.card ↥(conjSub x S) = Nat.card ↥S :=
+      Subgroup.card_map_of_injective (MulAut.conj x).injective
+    rwa [e] at this
+  exact (Subgroup.eq_of_le_of_card_ge hSP h1).symm
+
+end CFSG.ASVolI
+
+namespace CFSG.ASVolI
+open CFSG.QuasithinUnique
+set_option linter.unusedSectionVars false
+variable {E : Type} [Group E] {Gp : Subgroup E}
+
+public theorem burnsideF4m_mem_of_odd [Gp.Normal] [Finite E] (hodd : Odd Gp.index) {Tb H : Subgroup E}
+    (hTb : IsSylowTwoOf Tb H) {x : E} (hx : x ∈ Tb) : x ∈ Gp := by
+  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hTb.2.1 ⟨x, hx⟩
+  refine mem_of_two_pow_eq_one_of_odd_index hodd (k := k) ?_
+  rw [Subgroup.orderOf_mk] at hk
+  rw [← hk]
+  exact pow_orderOf_eq_one x
+
+end CFSG.ASVolI
+
+namespace CFSG.Quasithin.F1
+universe u
+variable {G : Type u} [Group G]
+
+public theorem _root_.CFSG.Quasithin.SzVB.OddAux.conjSub_eq_of_mem_normalizer' {g : G} {H : Subgroup G}
+    (hg : g ∈ Subgroup.normalizer (H : Set G)) : conjSub g H = H := by
+  ext x
+  rw [mem_conjSub]
+  have := Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) x
+  simpa using this.symm
+
+end CFSG.Quasithin.F1
+
+namespace CFSG.ASVolI
+open CFSG.Quasithin
+variable {E : Type} [Group E]
+
+public theorem burnsideF4m_oTwoRes_map {A : Type} [Group A] (φ : A →* E) (hφ : Function.Injective φ)
+    (X : Subgroup A) : oTwoRes (X.map φ) = (oTwoRes X).map φ := by
+  unfold oTwoRes
+  rw [MonoidHom.map_closure]
+  congr 1
+  ext y
+  constructor
+  · rintro ⟨hy, m, hm, hym⟩
+    obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hy
+    exact ⟨x, ⟨hx, m, hm, hφ (by rw [map_pow, hym, map_one])⟩, rfl⟩
+  · rintro ⟨x, ⟨hx, m, hm, hxm⟩, rfl⟩
+    exact ⟨Subgroup.mem_map_of_mem φ hx, m, hm, by rw [← map_pow, hxm, map_one]⟩
+
+end CFSG.ASVolI
+
+namespace CFSG.Quasithin.F53.Stellmacher.S43
+open Equiv
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem alt_le_map_oTwoRes [Finite G] {X : Subgroup G} {ψ : ↥X →* Perm (Fin 5)}
+    (hψ : Function.Surjective ψ) :
+    alternatingGroup (Fin 5) ≤ ((oTwoRes X).subgroupOf X).map ψ := by
+  have hthree : ∀ τ : Perm (Fin 5), τ.IsThreeCycle →
+      ∃ o : G, o ∈ X ∧ (∃ m : ℕ, Odd m ∧ o ^ m = 1) ∧ ∃ ho : o ∈ X, ψ ⟨o, ho⟩ = τ := by
+    intro τ hτ
+    obtain ⟨g, rfl⟩ := hψ τ
+    obtain ⟨j, m', hm', hm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos (g : G)).ne'
+    have hτ3 : ψ g ^ 3 = 1 := by
+      rw [← pow_orderOf_eq_one (ψ g), hτ.orderOf]
+    refine ⟨(g : G) ^ (4 ^ j), X.pow_mem g.2 _, ⟨m', hm', ?_⟩, X.pow_mem g.2 _, ?_⟩
+    · rw [← pow_mul]
+      have : 4 ^ j * m' = 2 ^ j * m' * 2 ^ j := by
+        rw [show (4 : ℕ) = 2 * 2 by norm_num, mul_pow]; ring
+      rw [this, pow_mul, ← hm, pow_orderOf_eq_one, one_pow]
+    · show ψ (g ^ 4 ^ j) = ψ g
+      rw [map_pow]
+      have h4 : ∀ t : ℕ, ψ g ^ (4 ^ t) = ψ g := by
+        intro t
+        induction t with
+        | zero => simp
+        | succ t ih =>
+          rw [pow_succ, pow_mul, ih]
+          have : ψ g ^ 4 = ψ g := by
+            rw [show 4 = 3 + 1 by norm_num, pow_add, hτ3, one_mul, pow_one]
+          exact this
+      exact h4 j
+  rw [← Equiv.Perm.closure_three_cycles_eq_alternating, Subgroup.closure_le]
+  intro τ hτ
+  obtain ⟨o, hoF, hodd, ho, hθo⟩ := hthree τ hτ
+  exact ⟨⟨o, hoF⟩, Subgroup.mem_subgroupOf.mpr (Subgroup.subset_closure ⟨hoF, hodd⟩), hθo⟩
+
+end CFSG.Quasithin.F53.Stellmacher.S43
+
+namespace CFSG.Quasithin.F53.Stellmacher.S43.Odd.Three
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem le_normalizer_of_conjSub_le {L N : Subgroup G} (h : ∀ l ∈ L, conjSub l N ≤ N) :
+    L ≤ Subgroup.normalizer (N : Set G) :=
+  fun l hl => Subgroup.mem_normalizer_iff.mpr fun n =>
+    ⟨fun hn => h l hl (mul_mem_conjSub hn), fun hn => by
+      have := h l⁻¹ (L.inv_mem hl) (mul_mem_conjSub (g := l⁻¹) hn)
+      simpa [mul_assoc] using this⟩
+
+end CFSG.Quasithin.F53.Stellmacher.S43.Odd.Three
+
+namespace CFSG.Quasithin.F53.Stellmacher.S29.S29Step7
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem mul_mul_inv_mem_conjSub {g x : G} {Y : Subgroup G} (hx : x ∈ Y) :
+    g * x * g⁻¹ ∈ conjSub g Y := by
+  rw [mem_conjSub]
+  simpa [mul_assoc] using hx
+
+end CFSG.Quasithin.F53.Stellmacher.S29.S29Step7
+
+namespace CFSG.Quasithin.F53.Stellmacher.S43.Odd.Three
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.Quasithin.mem_normalizer_of_conjSub_eq152 {g : G} {K : Subgroup G} (h : conjSub g K = K) :
+    g ∈ Subgroup.normalizer (K : Set G) := by
+  rw [Subgroup.mem_normalizer_iff]
+  intro n
+  constructor
+  · intro hn
+    rw [← h]
+    exact mul_mem_conjSub hn
+  · intro hn
+    rw [← h, mem_conjSub] at hn
+    simpa [mul_assoc] using hn
+
+end CFSG.Quasithin.F53.Stellmacher.S43.Odd.Three
+
+namespace CFSG.Quasithin.CosetGeom
+open scoped Pointwise
+variable {G : Type*} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.Quasithin.Loc442Q.card_conjSub_eq (g : G) (X : Subgroup G) : Nat.card (conjSub g X) = Nat.card X :=
+  Subgroup.card_map_of_injective (MulEquiv.injective (MulAut.conj g))
+
+end CFSG.Quasithin.CosetGeom
+
+namespace CFSG.Quasithin.CosetGeom
+open CFSG.Quasithin.F7
+open scoped Pointwise
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.Quasithin.SBc13.mem_normalizer_of_conjSub_eq_self {g : G} {N : Subgroup G} (h : conjSub g N = N) :
+    g ∈ Subgroup.normalizer (N : Set G) :=
+  mem_normalizer_of_conj_le h.le (by
+    have := conjSub_conjSub_inv g N
+    rw [h] at this
+    exact this.le)
+
+end CFSG.Quasithin.CosetGeom
+
+namespace CFSG.LocalAnalysis.WeakClosure81.TC914
+open CFSG.Quasithin
+open Subgroup
+variable {X : Type} [Group X]
+
+public theorem _root_.CFSG.Quasithin.conjSub_eq_self152 {n : X} {M : Subgroup X}
+    (hn : n ∈ normalizer (M : Set X)) : conjSub n M = M :=
+  mem_normalizer_iff_map_conj_eq.mp hn
+
+end CFSG.LocalAnalysis.WeakClosure81.TC914
+
+namespace CFSG.ASVolI
+open CFSG.Quasithin
+variable {E : Type} [Group E]
+
+public theorem burnsideF437_conjSub_eq_iff {g : E} {H : Subgroup E} :
+    conjSub g H = H ↔ g ∈ Subgroup.normalizer (H : Set E) := by
+  rw [Subgroup.mem_normalizer_iff]
+  constructor
+  · intro h x
+    constructor
+    · intro hx
+      have : g * x * g⁻¹ ∈ conjSub g H := mul_mem_conjSub hx
+      rwa [h] at this
+    · intro hx
+      rw [← h, mem_conjSub] at hx
+      simpa [mul_assoc] using hx
+  · intro h
+    ext x
+    rw [mem_conjSub, h (g⁻¹ * x * g)]
+    simp [mul_assoc]
+
+end CFSG.ASVolI
+
+namespace CFSG.Quasithin
+variable {A : Type} [Group A]
+
+public theorem zl_conj_le {L K : Subgroup A} {s : A} (hs : s ∈ Subgroup.normalizer (L : Set A))
+    (hKL : K ≤ L) : conjSub s K ≤ L := by
+  intro x hx
+  rw [mem_conjSub] at hx
+  have h1 := hKL hx
+  have := (Subgroup.mem_normalizer_iff.mp hs _).mp h1
+  simpa [mul_assoc] using this
+
+end CFSG.Quasithin
+
+namespace CFSG.ASVolI
+open CFSG.Quasithin
+
+public theorem burnsideF4j_oTwoRes_map {A B : Type} [Group A] [Group B] (φ : A →* B)
+    (hφ : Function.Injective φ) (X : Subgroup A) : oTwoRes (X.map φ) = (oTwoRes X).map φ := by
+  unfold oTwoRes
+  rw [MonoidHom.map_closure]
+  congr 1
+  ext y
+  constructor
+  · rintro ⟨hy, m, hm, hym⟩
+    obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hy
+    exact ⟨x, ⟨hx, m, hm, hφ (by rw [map_pow, hym, map_one])⟩, rfl⟩
+  · rintro ⟨x, ⟨hx, m, hm, hxm⟩, rfl⟩
+    exact ⟨Subgroup.mem_map_of_mem φ hx, m, hm, by rw [← map_pow, hxm, map_one]⟩
+
+end CFSG.ASVolI
+
+namespace CFSG.Quasithin.F53.Stellmacher.S43.Even.C16
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.Quasithin.H13.conjSub_commutator' (g : G) (A B : Subgroup G) :
+    conjSub g ⁅A, B⁆ = ⁅conjSub g A, conjSub g B⁆ :=
+  Subgroup.map_commutator _ _ _
+
+end CFSG.Quasithin.F53.Stellmacher.S43.Even.C16
+
+namespace CFSG.Quasithin.H13.F431.G2Two
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.GH74.QTGen4.DSGen4.dsa6_card_conjSub (g : G) (X : Subgroup G) : Nat.card (conjSub g X) = Nat.card X :=
+  Subgroup.card_map_of_injective (MulEquiv.injective (MulAut.conj g))
+
+end CFSG.Quasithin.H13.F431.G2Two
+
+namespace CFSG.Quasithin.F53B1
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.Quasithin.F6.GoldAmLab6.relIndex_conjSub_eq (g : G) (N K : Subgroup G) :
+    (conjSub g N).relIndex (conjSub g K) = N.relIndex K :=
+  Subgroup.relIndex_map_map_of_injective (f := (MulAut.conj g).toMonoidHom) N K
+    (MulEquiv.injective (MulAut.conj g))
+
+end CFSG.Quasithin.F53B1
+
+namespace CFSG.Quasithin.H13.Ins314
+
+public theorem _root_.CFSG.Quasithin.Stroth.Rq.Track.conjSub_eq_self_of_mem {W : Type} [Group W] {D : Subgroup W} {d : W} (hd : d ∈ D) :
+    conjSub d D = D := by
+  ext x
+  rw [mem_conjSub]
+  constructor
+  · intro h
+    have := D.mul_mem (D.mul_mem hd h) (D.inv_mem hd)
+    simpa [mul_assoc] using this
+  · intro h
+    exact D.mul_mem (D.mul_mem (D.inv_mem hd) h) hd
+
+end CFSG.Quasithin.H13.Ins314
+
+namespace CFSG.Quasithin.F112Crit.APrime
+open CFSG.Quasithin
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+end CFSG.Quasithin.F112Crit.APrime
+
+namespace CFSG.Quasithin.SBc13
+
+public theorem map_conjSub_hom {A B : Type*} [Group A] [Group B] (φ : A →* B) (a : A) (H : Subgroup A) :
+    (conjSub a H).map φ = conjSub (φ a) (H.map φ) := by
+  unfold conjSub
+  rw [Subgroup.map_map, Subgroup.map_map]
+  congr 1
+  ext x
+  simp [MulAut.conj_apply]
+
+end CFSG.Quasithin.SBc13
+
+namespace CFSG.Quasithin.F53.Stellmacher.S43.Even.C16
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.Quasithin.SzVB.conjSub_zpowers_eq (g x : G) :
+    conjSub g (Subgroup.zpowers x) = Subgroup.zpowers (g * x * g⁻¹) :=
+  MonoidHom.map_zpowers _ x
+
+end CFSG.Quasithin.F53.Stellmacher.S43.Even.C16
+
+namespace CFSG.Quasithin.F112Crit.APrime
+open CFSG.Open
+open CFSG.QuasithinUnique
+open CFSG.Quasithin
+open scoped Pointwise
+variable {G : Type} [Group G]
+
+public theorem charTwo_conjSub (g : G) {H : Subgroup G} (h : CharTwo H) :
+    CharTwo (conjSub g H) := by
+  unfold CharTwo at h ⊢
+  rw [pCoreOf_conjSub, conjSub_centralizer, ← conjSub_inf]
+  exact conjSub_mono g h
+
+end CFSG.Quasithin.F112Crit.APrime
+
+namespace CFSG.Quasithin.Stroth
+open CFSG.Quasithin
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem str86_conjSub_eq_of_forall_commute {x : G} {Z : Subgroup G}
+    (h : ∀ z ∈ Z, x * z = z * x) : conjSub x Z = Z := by
+  ext z
+  rw [mem_conjSub]
+  constructor
+  · intro hz
+    have h' : x * (x⁻¹ * z * x) = (x⁻¹ * z * x) * x := h _ hz
+    have e : z = x⁻¹ * z * x := by
+      calc z = x * (x⁻¹ * z * x) * x⁻¹ := by group
+        _ = (x⁻¹ * z * x) * x * x⁻¹ := by rw [h']
+        _ = x⁻¹ * z * x := by group
+    rw [e]
+    exact hz
+  · intro hz
+    have h' : x * z = z * x := h z hz
+    have e : x⁻¹ * z * x = z := by
+      calc x⁻¹ * z * x = x⁻¹ * (z * x) := by group
+        _ = x⁻¹ * (x * z) := by rw [h']
+        _ = z := by group
+    rw [e]
+    exact hz
+
+end CFSG.Quasithin.Stroth
+
+namespace CFSG.Quasithin
+variable {A : Type} [Group A]
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin.H13.A6
+
+public theorem mem_oTwoRes_of_odd {G : Type} [Group G] {X : Subgroup G} {x : G} (hx : x ∈ X) {m : ℕ}
+    (hm : Odd m) (hxm : x ^ m = 1) : x ∈ oTwoRes X :=
+  Subgroup.subset_closure ⟨hx, m, hm, hxm⟩
+
+end CFSG.Quasithin.H13.A6
+
+namespace CFSG.ASVolI
+open CFSG.Quasithin
+
+public theorem burnsideF4j_oTwoRes_mono {G : Type} [Group G] {X Y : Subgroup G} (h : X ≤ Y) :
+    oTwoRes X ≤ oTwoRes Y :=
+  Subgroup.closure_mono fun _ hx => ⟨h hx.1, hx.2⟩
+
+end CFSG.ASVolI
+
+namespace CFSG.Quasithin.H13.A5
+open CFSG.Quasithin
+variable {G : Type} [Group G]
+
+public theorem _root_.CFSG.Quasithin.H13.A6.S14.oTwoRes_idem (X : Subgroup G) : oTwoRes (oTwoRes X) = oTwoRes X := by
+  refine le_antisymm (oTwoRes_le _) ((Subgroup.closure_le _).mpr ?_)
+  rintro x ⟨hx, m, hm, hxm⟩
+  exact Subgroup.subset_closure ⟨Subgroup.subset_closure ⟨hx, m, hm, hxm⟩, m, hm, hxm⟩
+
+end CFSG.Quasithin.H13.A5
+
+namespace CFSG.Quasithin.F112Crit
+open scoped Pointwise
+open scoped IsMulCommutative
+universe u
+variable {G : Type u} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem conjSub_zpowers (g z : G) :
+    conjSub g (Subgroup.zpowers z) = Subgroup.zpowers (g * z * g⁻¹) := by
+  unfold conjSub
+  rw [MonoidHom.map_zpowers]
+  rfl
+
+end CFSG.Quasithin.F112Crit
+
+namespace CFSG.Quasithin
+variable {A : Type} [Group A]
+
+public theorem zl_conjSub_eq {K : Subgroup A} {s : A} (hs : s ∈ Subgroup.normalizer (K : Set A)) :
+    conjSub s K = K := by
+  ext x
+  rw [mem_conjSub]
+  have := Subgroup.mem_normalizer_iff.mp (inv_mem hs) x
+  simpa using this.symm
+
+end CFSG.Quasithin
+
+namespace CFSG.LocalAnalysis.WeakClosure81.TC914
+open CFSG.Quasithin
+open Subgroup
+variable {X : Type} [Group X]
+
+public theorem _root_.CFSG.ASVolI.burnsideF4ja_conjSub_of_mem {g : X} {M : Subgroup X} (hg : g ∈ M) : conjSub g M = M :=
+  Quasithin.conjSub_eq_self152 (le_normalizer hg)
+
+end CFSG.LocalAnalysis.WeakClosure81.TC914
+
+namespace CFSG.Quasithin.F7
+open scoped Pointwise
+variable {G : Type*} [Group G]
+
+public theorem conjSub_eq_of_mem {x : G} {H : Subgroup G} (hx : x ∈ H) : conjSub x H = H := by
+  ext y
+  rw [mem_conjSub]
+  constructor
+  · intro h
+    have := H.mul_mem (H.mul_mem hx h) (H.inv_mem hx)
+    simpa [mul_assoc] using this
+  · intro h
+    exact H.mul_mem (H.mul_mem (H.inv_mem hx) h) hx
+
+end CFSG.Quasithin.F7
+
+namespace CFSG.Quasithin.S146zT
+open CFSG.QuasithinUnique
+open CFSG.Quasithin
+open CFSG.Quasithin.F7
+open scoped commutatorElement
+variable {Q : Type} [Group Q]
+
+public theorem isSylowTwoOf_eq_of_le [Finite Q] {R S L : Subgroup Q} (hR : IsSylowTwoOf R L)
+    (hS : IsSylowTwoOf S L) (hRS : R ≤ S) : R = S := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have h1 : R.relIndex S * S.relIndex L = R.relIndex L :=
+    Subgroup.relIndex_mul_relIndex R S L hRS hS.1
+  have hodd : ¬ 2 ∣ R.relIndex S := fun hd =>
+    isSylowTwoOf_odd_relIndex hR (h1 ▸ hd.mul_right _)
+  obtain ⟨k, hk⟩ := hS.2.1.index (R.subgroupOf S)
+  have hk0 : k = 0 := by
+    by_contra hk0
+    have h2 : 2 ∣ (R.subgroupOf S).index := hk ▸ dvd_pow_self 2 hk0
+    exact hodd h2
+  have h2 : R.relIndex S = 1 := by
+    change (R.subgroupOf S).index = 1
+    rw [hk, hk0, pow_zero]
+  exact le_antisymm hRS (Subgroup.relIndex_eq_one.mp h2)
+
+end CFSG.Quasithin.S146zT
+
+namespace CFSG.Quasithin.S146zU.UB
+open scoped Pointwise commutatorElement
+variable {G : Type} [Group G] [Finite G] {H : Subgroup G} {K : Subgroup G}
+
+omit [Finite G] in
+public theorem conjSub_le {K : Subgroup G} (hKH : K ≤ H) {t : G} (ht : t ∈ H) : conjSub t K ≤ H := by
+  rintro _ ⟨z, hz, rfl⟩
+  exact H.mul_mem (H.mul_mem ht (hKH hz)) (H.inv_mem ht)
+
+end CFSG.Quasithin.S146zU.UB
+
+namespace CFSG.Quasithin.S152Fin
+variable {G : Type} [Group G]
+
+public theorem relIndex_conjSub (g : G) (K L : Subgroup G) :
+    (conjSub g K).relIndex (conjSub g L) = K.relIndex L :=
+  Subgroup.relIndex_map_map_of_injective (f := (MulAut.conj g).toMonoidHom) K L
+    (MulEquiv.injective _)
+
+end CFSG.Quasithin.S152Fin

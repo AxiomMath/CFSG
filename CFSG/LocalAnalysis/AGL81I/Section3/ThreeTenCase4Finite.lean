@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeTenCase234
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeTenIleY
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -130,13 +131,13 @@ theorem normalizer_sup_sl2_five (P E : Subgroup (SL(2, ZMod 5))) (d : ℕ)
       · rw [pow_two]
         apply Subtype.ext
         simp
-      · refine CFSG.PSL2Table.neg_one_ne_one_SL (F := ZMod 5) ?_
+      · refine neg_one_ne_one_sl2 (F := ZMod 5) ?_
         intro h
         have := (ZMod.natCast_eq_zero_iff 2 5).mp h
         norm_num at this
     have hz_normalizes : Subgroup.zpowers (-1 : SL(2, ZMod 5)) ≤
         Subgroup.normalizer (P : Set (SL(2, ZMod 5))) :=
-      (Subgroup.zpowers_le.mpr CFSG.PSL2Table.neg_one_mem_center).trans
+      (Subgroup.zpowers_le.mpr neg_one_mem_center).trans
         (Subgroup.center_le_normalizer (P : Set (SL(2, ZMod 5))))
     have hdisj : Disjoint P (Subgroup.zpowers (-1 : SL(2, ZMod 5))) := by
       rw [disjoint_iff]

@@ -11,6 +11,7 @@ public import CFSG.Quasithin.Background.H132Irr
 public import CFSG.GroupTheory.Fitting.QuasisimpleNormalFstarTwo
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenTwentyOneM22Data
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenGlueB
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -76,7 +77,7 @@ theorem mBar_le_bBar_add_two_of_M22
   have hk1 : D.k = 1 := Data.k_eq_one_of_isStronglyPEmbedded D hsp3
   have hnt : ¬ F08.Thin8 L := by
     refine Inputs1719.not_thin_of_pRank_three ?_
-    rw [← CFSG.Quasithin.BlueprintB2.pRank_eq_open_pRank]
+    rw [← SectionRank.pRank_coe_eq_openPRank]
     omega
   have hconj : UC22.conjClosure D.M L = L :=
     Inputs1719.conjClosure_eq_self_of_normal c.mem_calC.1.le hN
@@ -85,7 +86,7 @@ theorem mBar_le_bBar_add_two_of_M22
     gap17_21_M22HexadPair_of_K hV h17_20 hKHex L c hspor
   have hEp : IsPGroup 3 ↥E := hEel.isPGroup
   have hEnc : ¬ IsCyclic ↥E :=
-    CFSG.HardMathSupport.Solomon.Coordinator.YS08.not_isCyclic_of_elemAbelian_nine hEel hEcard
+    s15_Three_not_isCyclic_card9 hEel hEcard
   have hΓE : rankThreeGamma 1 3 E ≤ D.M :=
     ElevenNine.gamma_le_of_stronglyEmbedded D Nat.prime_three hsp3 hEM hEp
   have hUE : UniqueMax D.M E :=
@@ -198,7 +199,7 @@ theorem bBar_le_five_of_M22
       (barSub V₀ V hV.isElemAbelian L) :=
     fun U hU => hirr.2.2.2 U hU bot_le le_top
   have hsq : ∀ w : Vtil V₀ V hV.isElemAbelian, w ^ 2 = 1 :=
-    s15_Infra_vtil_sq_eq_one V₀ V hV.isElemAbelian
+    s15_LP_vtil_sq_eq_one V₀ V hV.isElemAbelian
   have hmul : ∀ w : Vtil V₀ V hV.isElemAbelian, w * w = 1 :=
     fun w => by simpa [pow_two] using hsq w
   have hntW : Nontrivial (Vtil V₀ V hV.isElemAbelian) := by
@@ -210,7 +211,7 @@ theorem bBar_le_five_of_M22
       exact ⟨fun _ => Subgroup.mem_top x, fun _ => Subsingleton.elim x 1⟩
     exact (ne_of_lt hirr.1) hbot
   have := hntW
-  have hA2 : IsPGroup 2 ↥A := E3.isPGroup_of_isElemAbelian2 hA.2.2.1
+  have hA2 : IsPGroup 2 ↥A := IsElemAbelian2.isPGroup hA.2.2.1
   have hgen : CFSG.generalizedFitting
       ↥(barSub V₀ V hV.isElemAbelian L ⊔ A) =
       (barSub V₀ V hV.isElemAbelian L).subgroupOf
@@ -236,7 +237,7 @@ theorem card_vtil_eq_of_M22
     Nat.card (Vtil V₀ V hV.isElemAbelian) = 2 ^ 10 := by
   classical
   have hsq : ∀ w : Vtil V₀ V hV.isElemAbelian, w ^ 2 = 1 :=
-    s15_Infra_vtil_sq_eq_one V₀ V hV.isElemAbelian
+    s15_LP_vtil_sq_eq_one V₀ V hV.isElemAbelian
   have hmul : ∀ w : Vtil V₀ V hV.isElemAbelian, w * w = 1 :=
     fun w => by simpa [pow_two] using hsq w
   have hLMb : barSub V₀ V hV.isElemAbelian L ≤ Mbar D.M V₀ V hV.isElemAbelian :=
@@ -337,7 +338,7 @@ theorem centralizer_barSub_eq_bot_of_M22
       Set (MulAut (Vtil V₀ V hV.isElemAbelian))) = ⊥ := by
   classical
   have hsq : ∀ w : Vtil V₀ V hV.isElemAbelian, w ^ 2 = 1 :=
-    s15_Infra_vtil_sq_eq_one V₀ V hV.isElemAbelian
+    s15_LP_vtil_sq_eq_one V₀ V hV.isElemAbelian
   have hmul : ∀ w : Vtil V₀ V hV.isElemAbelian, w * w = 1 :=
     fun w => by simpa [pow_two] using hsq w
   have hirrFun : ∀ U : Subgroup (Vtil V₀ V hV.isElemAbelian),

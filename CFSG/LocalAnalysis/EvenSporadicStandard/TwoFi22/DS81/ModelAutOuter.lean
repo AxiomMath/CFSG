@@ -5,6 +5,7 @@ public import Mathlib.GroupTheory.Coset.Card
 public import Mathlib.Algebra.Group.Subgroup.Finite
 public import Mathlib.Tactic.NormNum.Inv
 public import Mathlib.Tactic.NormNum.Pow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -34,29 +35,6 @@ theorem aut_cent_of_centralizer (ψ : R ≃* MulAut P)
   ext g
   rw [MulAut.conj_apply]
   rw [hψ, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, hxr]
-
-theorem sq_eq_one_of_mem_closure {X : Set S} (hcomm : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x)
-    (hsq : ∀ x ∈ X, x ^ 2 = 1) {t : S} (ht : t ∈ closure X) : t ^ 2 = 1 := by
-  have hX : X ⊆ centralizer X := fun x hx y hy => (hcomm y hy x hx)
-  have hle : closure X ≤ centralizer X :=
-    (closure_le_centralizer_centralizer X).trans (centralizer_le hX)
-  have hcc : ∀ s ∈ closure X, ∀ t ∈ closure X, s * t = t * s := by
-    intro s hs t ht
-    have : s ∈ centralizer (closure X : Set S) := by
-      rw [centralizer_closure]
-      exact hle hs
-    exact (mem_centralizer_iff.1 this t ht).symm
-  induction ht using Subgroup.closure_induction with
-  | mem x hx => exact hsq x hx
-  | one => simp
-  | mul a b ha hb iha ihb =>
-    have hab := hcc b hb a ha
-    calc (a * b) ^ 2 = a * (b * a) * b := by rw [pow_two]; simp only [mul_assoc]
-      _ = a * (a * b) * b := by rw [hab]
-      _ = a ^ 2 * b ^ 2 := by rw [pow_two, pow_two]; simp only [mul_assoc]
-      _ = 1 := by rw [iha, ihb, mul_one]
-  | inv a ha iha =>
-    rw [inv_pow, iha, inv_one]
 
 theorem rank_of_outer [Finite S] (ψ : R ≃* MulAut P)
     (hψ : ∀ (r : R) (g : P), ((ψ r g : P) : S) = (r : S) * g * (r : S)⁻¹) (hPR : P ≤ R)
@@ -109,7 +87,7 @@ theorem rank_of_outer [Finite S] (ψ : R ≃* MulAut P)
     · exact hA'sq x hx
     · rw [Set.mem_singleton_iff.1 hx]; exact hr2
   set T : Subgroup S := closure X with hT
-  have hTsq : ∀ t ∈ T, t ^ 2 = 1 := fun t ht => sq_eq_one_of_mem_closure hXcomm hXsq ht
+  have hTsq : ∀ t ∈ T, t ^ 2 = 1 := fun t ht => pow_two_eq_one_of_mem_closure hXcomm hXsq ht
   have hA'T : A' ≤ T := fun a ha => subset_closure (Or.inl ha)
   have hrT : (r : S) ∈ T := subset_closure (Or.inr rfl)
   have hrA' : (r : S) ∉ A' := fun h => hrP (hA'P h)

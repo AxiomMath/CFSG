@@ -18,7 +18,7 @@ theorem nonempty_fusionZStar_equiv_of_surjective_quot {A B : Type*} [Group A] [G
     (φ : B ⧸ pPrimeCore 2 B →* A ⧸ pPrimeCore 2 A) (hφ : Function.Surjective φ) :
     Nonempty (A ⧸ Open.fusionZStar A ≃* B ⧸ Open.fusionZStar B) := by
   have hker : φ.ker ≤ center (B ⧸ pPrimeCore 2 B) := by
-    rcases LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hB φ.normal_ker with h | h
+    rcases LocalCores.quasisimple_normal_subgroups hB φ.normal_ker with h | h
     · exfalso
       have h1 : ∀ y : A ⧸ pPrimeCore 2 A, y = 1 := fun y => by
         obtain ⟨x, rfl⟩ := hφ y
@@ -149,10 +149,6 @@ theorem isPComponent_comap_inl {K : Subgroup (Ext β)} (hK : HarrisLit.IsTwoComp
   rw [← HarrisLit.isTwoComponent_iff_isPComponent]
   exact ⟨hK.1.comap _, HarrisLit.isTwoQuasisimple_of_mulEquiv (comapEquiv β hKX).symm hK.2⟩
 
-theorem card_pPrimeCore_quotient_congr {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card (A ⧸ pPrimeCore 2 A) = Nat.card (B ⧸ pPrimeCore 2 B) :=
-  Nat.card_congr (QuotientGroup.congr _ _ e (pPrimeCore_map_iso 2 e)).toEquiv
-
 end FixedLoc
 
 open FixedLoc
@@ -203,7 +199,7 @@ theorem fixedTwoComponentLocation_holds : FixedTwoComponentLocation := by
     obtain ⟨e₂⟩ := nonempty_fusionZStar_equiv_of_surjective_quot hJ.2.2.2 hK.2.2 φ hφ
     obtain ⟨e₃⟩ := GrSLit.nonempty_fusionZStar_equiv_of_mulEquiv' eK
     refine ⟨⟨e₁.trans (e₂.trans e₃.symm)⟩, ?_⟩
-    rw [card_pPrimeCore_quotient_congr eT, card_pPrimeCore_quotient_congr eK]
+    rw [OddStandard.Solomon75.card_quot_pPrimeCore_congr eT, OddStandard.Solomon75.card_quot_pPrimeCore_congr eK]
     exact Subgroup.card_dvd_of_surjective hφ
 
 end CFSG.ComponentClassification.GS82PumpInputs

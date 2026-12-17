@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.OmegaSixMinusLevi
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -210,7 +212,7 @@ private theorem levi_commute_T2J8 (P : HypPair Q) {c : F} {t : Gom Q}
       (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
   apply Gom.ext'
   intro x
-  obtain ⟨p, hp, w, hw, rfl⟩ := CFSG.ClassicalGroups.exists_add_eq P.isCompl_perp x
+  obtain ⟨p, hp, w, hw, rfl⟩ := exists_add_of_isCompl P.isCompl_perp x
   have hlhs : (t * l).app (p + w) = t.app p + l.app w := by
     rw [Gom.app_mul, Gom.map_add, Gom.map_add, hfix_plane p hp,
       ht.2.2 (l.app w) (hmap_perp w hw)]
@@ -282,7 +284,7 @@ private theorem dLin_inv_apply_span_T2J8 (ν : F) (hν0 : ν ≠ 0) (P : HypPair
 
 private theorem dLin_inv_comp_T2J8 (ν : F) (hν0 : ν ≠ 0) (P : HypPair Q) (x : V) :
     dLin_T2J8 ν⁻¹ P (dLin_T2J8 ν P x) = x := by
-  obtain ⟨p, hp, w, hw, rfl⟩ := CFSG.ClassicalGroups.exists_add_eq P.isCompl_perp x
+  obtain ⟨p, hp, w, hw, rfl⟩ := exists_add_of_isCompl P.isCompl_perp x
   obtain ⟨a, b, rfl⟩ := Submodule.mem_span_pair.mp hp
   rw [map_add, map_add, dLin_fix_perp_T2J8 ν P hw, dLin_fix_perp_T2J8 ν⁻¹ P hw,
     dLin_inv_apply_span_T2J8 ν hν0 P a b]
@@ -343,7 +345,7 @@ private theorem map_eq_of_fixes_perp_span_T2J8 (P : HypPair Q) (g : V →ₗ[F] 
     (hspan : ∀ p ∈ Submodule.span F {P.e, P.f}, g p ∈ Submodule.span F {P.e, P.f})
     (hQspan : ∀ p ∈ Submodule.span F {P.e, P.f}, Q (g p) = Q p) (x : V) :
     Q (g x) = Q x := by
-  obtain ⟨p, hp, w, hw, rfl⟩ := CFSG.ClassicalGroups.exists_add_eq P.isCompl_perp x
+  obtain ⟨p, hp, w, hw, rfl⟩ := exists_add_of_isCompl P.isCompl_perp x
   rw [map_add, hperp w hw, QuadraticMap.map_add Q, QuadraticMap.map_add Q, hQspan p hp,
     P.polar_eq_zero_of_mem_span_perp (hspan p hp) hw, P.polar_eq_zero_of_mem_span_perp hp hw]
 
@@ -395,7 +397,7 @@ private theorem swapLin_fix_perp_T2J8 (P : HypPair Q) {w : V} (hw : w ∈ P.perp
 
 private theorem swapLin_comp_self_T2J8 (P : HypPair Q) (x : V) :
     swapLin_T2J8 P (swapLin_T2J8 P x) = x := by
-  obtain ⟨p, hp, w, hw, rfl⟩ := CFSG.ClassicalGroups.exists_add_eq P.isCompl_perp x
+  obtain ⟨p, hp, w, hw, rfl⟩ := exists_add_of_isCompl P.isCompl_perp x
   obtain ⟨a, b, rfl⟩ := Submodule.mem_span_pair.mp hp
   rw [map_add, map_add, swapLin_fix_perp_T2J8 P hw, swapLin_fix_perp_T2J8 P hw,
     swapLin_apply_span_T2J8, swapLin_apply_span_T2J8]

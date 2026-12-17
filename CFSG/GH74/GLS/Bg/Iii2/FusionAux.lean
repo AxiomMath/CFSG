@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -49,26 +50,11 @@ theorem kleinSub_mul_comm {x y : G} (hx : x * x = 1) (hy : y * y = 1) (hxy : x *
   · rw [h]
   · rw [h, mul_assoc, hy, mul_one, ← mul_assoc, ← hxy, mul_assoc, hy, mul_one]
 
-theorem mem_normalizer_of_forall_conj_mem [Finite G] (E : Subgroup G) (n : G)
-    (h : ∀ e ∈ E, n * e * n⁻¹ ∈ E) : n ∈ Subgroup.normalizer (E : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro e
-  refine ⟨h e, fun he => ?_⟩
-  let f : E → E := fun a => ⟨n * a * n⁻¹, h a a.2⟩
-  have hf : Function.Injective f := by
-    intro a b hab
-    have h1 : n * (a : G) * n⁻¹ = n * (b : G) * n⁻¹ := congrArg Subtype.val hab
-    exact Subtype.ext (by simpa using h1)
-  obtain ⟨a, ha⟩ := Finite.injective_iff_surjective.mp hf ⟨n * e * n⁻¹, he⟩
-  have h1 : n * (a : G) * n⁻¹ = n * e * n⁻¹ := congrArg Subtype.val ha
-  have h2 : (a : G) = e := by simpa using h1
-  exact h2 ▸ a.2
-
 theorem mem_normalizer_kleinSub [Finite G] {x y : G} (hx : x * x = 1) (hy : y * y = 1)
     (hxy : x * y = y * x) (n : G) (h1 : n * x * n⁻¹ ∈ kleinSub x y hx hy hxy)
     (h2 : n * y * n⁻¹ ∈ kleinSub x y hx hy hxy) :
     n ∈ Subgroup.normalizer (kleinSub x y hx hy hxy : Set G) := by
-  apply mem_normalizer_of_forall_conj_mem
+  apply normalizer_of_conj_le
   intro e he
   rcases mem_kleinSub.1 he with h | h | h | h <;> rw [h]
   · simp only [mul_one, mul_inv_cancel]

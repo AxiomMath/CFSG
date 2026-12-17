@@ -84,7 +84,7 @@ theorem hasBitsS_wE (W L : ℕ) : HasBitsS (ZMod 2) (wE W L) (wordS W L) := hasB
 
 theorem phi_link_F42 : IsConj (ReeTag.F4.finiteExceptionalAut (ZMod 2) rAE) rBE := by
   have h := CFSG.KD.F4Syl3.phi_ok
-  simp only [phiN, strictN_eq] at h
+  simp only [phiN, KS.Ord.strictN_eqO] at h
   obtain ⟨hf, h⟩ := toNat_mul_eq_one h
   have h := toNat_eq_one h
   simp only [Bool.and_eq_true] at h
@@ -109,7 +109,7 @@ theorem inv_of_invN {k W L Wr i j n : ℕ} (h : (invN k W L Wr == n) = true) (hn
     ∃ c : F42C, c * ρ * c⁻¹ * t = t * (c * ρ * c⁻¹) := by
   subst hi hj hn
   have h := beq_iff_eq.1 h
-  simp only [invN, strictN_eq] at h
+  simp only [invN, KS.Ord.strictN_eqO] at h
   obtain ⟨hr, h⟩ := toNat_mul_eq_one h
   have h := toNat_eq_one h
   have hr' : decW8 Wr L = (decW8 W L).reverse := decW8_of_revOK hr

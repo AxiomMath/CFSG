@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.WP3Hyp51
 public import CFSG.ClassicalInvolution.Asc77.WP3LayerConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,25 +28,11 @@ theorem oddCoreOf_map_equiv (θ : X ≃* X') (Y : Subgroup X) :
   rw [← hinv, Subgroup.map_map, Subgroup.map_map]
   congr 1
 
-theorem map_centralizer_singleton_equiv (θ : X ≃* X') (a : X) :
-    (Subgroup.centralizer ({a} : Set X)).map θ.toMonoidHom =
-      Subgroup.centralizer ({θ a} : Set X') := by
-  ext y
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-    exact hx.map θ.toMonoidHom
-  · intro hy
-    refine ⟨θ.symm y, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-    simpa using hy.map θ.symm
-
 theorem alphaOf_map_equiv (θ : X ≃* X') (A : Subgroup X) :
     alphaOf (A.map θ.toMonoidHom) = (alphaOf A).map θ.toMonoidHom := by
   have hOC : ∀ a : X, oddCoreOf (Subgroup.centralizer ({θ a} : Set X')) =
       (oddCoreOf (Subgroup.centralizer ({a} : Set X))).map θ.toMonoidHom := fun a => by
-    rw [← map_centralizer_singleton_equiv, oddCoreOf_map_equiv]
+    rw [← lmap_centralizer, oddCoreOf_map_equiv]
   have hcomm : ∀ a : X, ⁅oddCoreOf (Subgroup.centralizer ({θ a} : Set X')), A.map θ.toMonoidHom⁆ =
       (⁅oddCoreOf (Subgroup.centralizer ({a} : Set X)), A⁆).map θ.toMonoidHom := fun a => by
     rw [hOC, Subgroup.map_commutator]
@@ -86,31 +74,15 @@ section Induced
 
 variable {H H' : Type} [Group H] [Group H']
 
-theorem mem_normalizer_map_equiv (e : H ≃* H') (L : Subgroup H) (x : H) :
-    e x ∈ Subgroup.normalizer ((L.map e.toMonoidHom : Subgroup H') : Set H') ↔
-      x ∈ Subgroup.normalizer (L : Set H) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h y
-    have h1 := h (e y)
-    rw [Subgroup.mem_map_equiv, Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply] at h1
-    rw [h1]
-    simp
-  · intro h y'
-    obtain ⟨y, rfl⟩ := e.surjective y'
-    rw [Subgroup.mem_map_equiv, Subgroup.mem_map_equiv]
-    simp only [MulEquiv.symm_apply_apply, map_mul, map_inv]
-    exact h y
-
 noncomputable def subgroupMapEquiv (e : H ≃* H') (L : Subgroup H) : ↥L ≃* ↥(L.map e.toMonoidHom) :=
   Subgroup.equivMapOfInjective L e.toMonoidHom e.injective
 
 noncomputable def normalizerMapEquiv (e : H ≃* H') (L : Subgroup H) :
     ↥(Subgroup.normalizer (L : Set H)) ≃*
       ↥(Subgroup.normalizer ((L.map e.toMonoidHom : Subgroup H') : Set H')) where
-  toFun x := ⟨e x, (mem_normalizer_map_equiv e L x).mpr x.2⟩
+  toFun x := ⟨e x, (mem_normalizer_map_mulEquiv e L x).mpr x.2⟩
   invFun y := ⟨e.symm y, by
-    have := (mem_normalizer_map_equiv e L (e.symm y)).mp
+    have := (mem_normalizer_map_mulEquiv e L (e.symm y)).mp
     rw [MulEquiv.apply_symm_apply] at this
     exact this y.2⟩
   left_inv x := Subtype.ext (by simp)
@@ -224,12 +196,6 @@ theorem exists_map_oddQuotConj_eq (g c : G) (L' : Subgroup (OddQuot (g * c * g�
   ext x
   simp [Subgroup.mem_map]
 
-theorem conjSub_zpowers (g c : G) :
-    conjSub g (Subgroup.zpowers c) = Subgroup.zpowers (g * c * g⁻¹) := by
-  unfold conjSub
-  rw [MonoidHom.map_zpowers]
-  rfl
-
 theorem movedByAll_conj (g c : G) (B : Subgroup G) (L : Subgroup (OddQuot c)) :
     MovedByAll (conjSub g B) (g * c * g⁻¹) (L.map (oddQuotConj g c).toMonoidHom) ↔
       MovedByAll B c L := by
@@ -280,24 +246,9 @@ theorem hyp51At_of_normalizes {B : Subgroup G} {g : G}
   have := hyp51At_conj_mp (g := g) h
   rwa [conjSub_eq_of_mem_normalizer hg] at this
 
-theorem isElemAbelian_conjSub {B : Subgroup G} (hB : IsElemAbelian 2 B) (g : G) :
-    IsElemAbelian 2 (conjSub g B) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · have ha := mem_conjSub_iff.mp a.2
-    have hb := mem_conjSub_iff.mp b.2
-    have h := DeltaClosure.comm_of_mem_elemAbelian hB ha hb
-    calc (a : G) * b = g * ((g⁻¹ * a * g) * (g⁻¹ * b * g)) * g⁻¹ := by group
-      _ = g * ((g⁻¹ * b * g) * (g⁻¹ * a * g)) * g⁻¹ := by rw [h]
-      _ = b * a := by group
-  · have hx' := mem_conjSub_iff.mp hx
-    have h : (g⁻¹ * x * g) * (g⁻¹ * x * g) = 1 := by rw [← pow_two]; exact hB.2 _ hx'
-    rw [pow_two]
-    calc x * x = g * ((g⁻¹ * x * g) * (g⁻¹ * x * g)) * g⁻¹ := by group
-      _ = 1 := by rw [h]; group
-
 theorem hyp51_conj_mp {B : Subgroup G} (g : G) (h : Hyp51 B) : Hyp51 (conjSub g B) := by
   obtain ⟨hB, hcard, hall⟩ := h
-  refine ⟨isElemAbelian_conjSub hB g, ?_, fun c' hc' hc1 => ?_⟩
+  refine ⟨BootRank3.isElemAbelian_two_conjSub hB g, ?_, fun c' hc' hc1 => ?_⟩
   · rw [show Nat.card (conjSub g B) = Nat.card B from
       Subgroup.card_map_of_injective (MulAut.conj g).injective, hcard]
   · have hc := mem_conjSub_iff.mp hc'

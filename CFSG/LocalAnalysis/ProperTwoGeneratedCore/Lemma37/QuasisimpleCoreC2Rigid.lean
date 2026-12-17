@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.QuasisimpleCoreC2Conj
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -118,14 +120,14 @@ theorem conj_ne_self [Finite G] [NeZero N] (hc : PartC T Q P₁ e u) (hyT : y �
     ((Subgroup.mem_normalizer_iff.mp (hTv hxT) v).mp (Subgroup.mem_zpowers v))
   have hvu : v * u = u * v := hc.commute v hvQ u hc.self_mem
   set D := T ⊓ Subgroup.normalizer (Subgroup.zpowers x : Set G) with hD
-  have huD : u ∈ D := ⟨hc.right_le hc.self_mem, mem_normalizer_zpowers_of_conj_mem
+  have huD : u ∈ D := ⟨hc.right_le hc.self_mem, mem_normalizer_zpowers
     (by rw [hc.conj_swap hxu]; exact mul_centralElt_mem_zpowers hxx)⟩
-  have hvD : v ∈ D := ⟨hc.left_le hvQ, mem_normalizer_zpowers_of_conj_mem
+  have hvD : v ∈ D := ⟨hc.left_le hvQ, mem_normalizer_zpowers
     (by rw [hc.conj_swap hxv]; exact mul_centralElt_mem_zpowers hxx)⟩
   have hD'X : D.map (MulAut.conj g).toMonoidHom ≤
       Subgroup.normalizer (Subgroup.zpowers u : Set G) := by
     rintro _ ⟨d, ⟨-, hdN⟩, rfl⟩
-    refine mem_normalizer_zpowers_of_conj_mem ?_
+    refine mem_normalizer_zpowers ?_
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp
       ((Subgroup.mem_normalizer_iff.mp hdN x).mp (Subgroup.mem_zpowers x))
     refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
@@ -134,7 +136,7 @@ theorem conj_ne_self [Finite G] [NeZero N] (hc : PartC T Q P₁ e u) (hyT : y �
     group
   have hD'p : IsPGroup 2 (D.map (MulAut.conj g).toMonoidHom) :=
     (hc.isPGroup.to_le inf_le_left).map _
-  obtain ⟨k, hkX, hk⟩ := exists_conj_mem_sylow_of_le S (hST ▸ hnorm) hD'X hD'p
+  obtain ⟨k, hkX, hk⟩ := exists_conj_le_of_le S (hST ▸ hnorm) hD'X hD'p
   set σ := MulAut.conj (k * g) with hσ
   have hσT : ∀ d ∈ D, σ d ∈ T := fun d hd => by
     have h1 := hk (g * d * g⁻¹) ⟨d, hd, rfl⟩

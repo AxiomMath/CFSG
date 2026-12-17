@@ -8,6 +8,11 @@ public import CFSG.CGT.Foote82.T66.Basic
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Open.StandardComponentRecognitionMilestoneDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -23,70 +28,10 @@ section SubgroupOf
 
 variable {Γ : Type*} [Group Γ]
 
-theorem map_conj_subgroupOf (G X : Subgroup Γ) (g : ↥G) :
-    (X.subgroupOf G).map (MulAut.conj g).toMonoidHom =
-      (X.map (MulAut.conj (g : Γ)).toMonoidHom).subgroupOf G := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_subgroupOf, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y, hy, by simp⟩
-  · rintro ⟨y, hy, hyx⟩
-    have hyG : y ∈ G := by
-      have : y = (g : Γ)⁻¹ * (x : Γ) * g := by rw [← hyx]; group
-      rw [this]
-      exact G.mul_mem (G.mul_mem (G.inv_mem g.2) x.2) g.2
-    refine ⟨⟨y, hyG⟩, hy, Subtype.ext ?_⟩
-    simpa using hyx
-
-theorem normalizer_subgroupOf {G X : Subgroup Γ} (hX : X ≤ G) :
-    Subgroup.normalizer ((X.subgroupOf G : Subgroup ↥G) : Set ↥G) =
-      (Subgroup.normalizer (X : Set Γ)).subgroupOf G := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h g
-    constructor
-    · intro hg
-      have := (h ⟨g, hX hg⟩).1 (Subgroup.mem_subgroupOf.2 hg)
-      exact Subgroup.mem_subgroupOf.1 this
-    · intro hg
-      have hgG : g ∈ G := by
-        have h1 : (x : Γ) * g * (x : Γ)⁻¹ ∈ G := hX hg
-        have : g = (x : Γ)⁻¹ * ((x : Γ) * g * (x : Γ)⁻¹) * x := by group
-        rw [this]
-        exact G.mul_mem (G.mul_mem (G.inv_mem x.2) h1) x.2
-      have := (h ⟨g, hgG⟩).2 (Subgroup.mem_subgroupOf.2 hg)
-      exact Subgroup.mem_subgroupOf.1 this
-  · intro h g
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-    exact h g
-
-theorem card_subgroupOf {G X : Subgroup Γ} (hX : X ≤ G) :
-    Nat.card ↥(X.subgroupOf G) = Nat.card ↥X :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hX).toEquiv
-
-theorem subgroupOf_injective {G X Y : Subgroup Γ} (hX : X ≤ G) (hY : Y ≤ G)
-    (h : X.subgroupOf G = Y.subgroupOf G) : X = Y := by
-  rw [← Subgroup.map_subgroupOf_eq_of_le hX, ← Subgroup.map_subgroupOf_eq_of_le hY, h]
-
-theorem commutator_le_of_le {G X Y : Subgroup Γ} (hX : X ≤ G) (hY : Y ≤ G) : ⁅X, Y⁆ ≤ G :=
-  Subgroup.commutator_le.2 fun x hx y hy => by
-    rw [commutatorElement_def]
-    exact G.mul_mem (G.mul_mem (G.mul_mem (hX hx) (hY hy)) (G.inv_mem (hX hx))) (G.inv_mem (hY hy))
-
 theorem inf_subgroupOf' (G X Y : Subgroup Γ) :
     (X ⊓ Y).subgroupOf G = X.subgroupOf G ⊓ Y.subgroupOf G := by
   ext x
   simp [Subgroup.mem_subgroupOf]
-
-theorem commutator_subgroupOf {G X Y : Subgroup Γ} (hX : X ≤ G) (hY : Y ≤ G) :
-    ⁅X.subgroupOf G, Y.subgroupOf G⁆ = (⁅X, Y⁆).subgroupOf G := by
-  have hXY : ⁅X, Y⁆ ≤ G := commutator_le_of_le hX hY
-  apply Subgroup.map_injective G.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hX,
-    Subgroup.map_subgroupOf_eq_of_le hY, Subgroup.map_subgroupOf_eq_of_le hXY]
 
 end SubgroupOf
 
@@ -115,10 +60,6 @@ theorem odd_card_center {G L : Subgroup (GLV V)} {s : GLV V} (h : StdForm G L s)
     Odd (Nat.card ↥(Subgroup.center ↥G)) := by
   rw [card_center_eq]
   exact h.extremal.setup.odd_card_center
-
-omit [Finite V] in
-theorem stdForm_L_le {G L : Subgroup (GLV V)} {s : GLV V} (h : StdForm G L s) : L ≤ G :=
-  h.extremal.toConf66.L_le
 
 omit [Finite V] in
 theorem centralizer_subgroupOf_eq {G L : Subgroup (GLV V)} (hLG : L ≤ G) :
@@ -155,24 +96,24 @@ theorem standard_subgroupOf {G L : Subgroup (GLV V)} {s : GLV V} (h : StdForm G 
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · exact CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLG)
       h.extremal.setup.component.2.2
-  · rw [hC, card_subgroupOf hKG]
+  · rw [hC, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hKG]
     exact hev
   · intro g hg
     rw [hC] at hg ⊢
     rw [hNK, hNeq, Subgroup.mem_subgroupOf] at hg
     have hodd := h.tight g g.2 hg
-    rw [map_conj_subgroupOf, ← inf_subgroupOf', card_subgroupOf (inf_le_left.trans hKG)]
+    rw [subgroupOf_map_conj, ← inf_subgroupOf', LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le (inf_le_left.trans hKG)]
     exact hodd
   · rw [hC, hNK, hNeq, hNL]
   · intro g hcomm
     apply h.commutator_ne_bot g g.2
-    rw [map_conj_subgroupOf] at hcomm
+    rw [subgroupOf_map_conj] at hcomm
     have hLg : L.map (MulAut.conj (g : GLV V)).toMonoidHom ≤ G := by
       rintro _ ⟨y, hy, rfl⟩
       exact G.mul_mem (G.mul_mem g.2 (hLG hy)) (G.inv_mem g.2)
-    rw [commutator_subgroupOf hLG hLg] at hcomm
-    have hle : ⁅L, L.map (MulAut.conj (g : GLV V)).toMonoidHom⁆ ≤ G := commutator_le_of_le hLG hLg
-    apply subgroupOf_injective hle bot_le
+    rw [rcs_commutator_subgroupOf hLG hLg] at hcomm
+    have hle : ⁅L, L.map (MulAut.conj (g : GLV V)).toMonoidHom⁆ ≤ G := Subgroup.commutator_le_of_le hLG hLg
+    apply eq_of_subgroupOf_eq hle bot_le
     rw [hcomm, Subgroup.bot_subgroupOf]
 
 abbrev Gbar (G : Subgroup (GLV V)) : Type := ↥G ⧸ Subgroup.center ↥G

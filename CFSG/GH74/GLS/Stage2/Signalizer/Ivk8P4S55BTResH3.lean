@@ -56,7 +56,7 @@ theorem klein_of_involution_alt {σ : Perm (Fin 7)} (hσA : σ ∈ alternatingGr
   have hσ₀2 : orderOf σ₀ = 2 := orderOf_eq_prime (by decide) (by decide)
   have hct : σ₀.cycleType = σ.cycleType := by
     rw [cycleType_of_involution_alt hσ₀A hσ₀2, cycleType_of_involution_alt hσA hσ]
-  have hsupp : σ₀.support.card + 2 ≤ Fintype.card (Fin 7) := by
+  have hsupp : σ₀.supportFinset.card + 2 ≤ Fintype.card (Fin 7) := by
     rw [← sum_cycleType, cycleType_of_involution_alt hσ₀A hσ₀2]
     decide
   obtain ⟨⟨g, hgA⟩, hg⟩ := isConj_iff.mp (alternatingGroup.isConj_of (σ := ⟨σ₀, hσ₀A⟩)

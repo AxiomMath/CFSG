@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.A6Normalizer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.A6Dihedral
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -11,22 +12,6 @@ namespace CFSG.EvenSporadicStandard.Fin76b
 open Subgroup
 
 variable {Γ : Type*} [Group Γ] {N₁ N₂ : Subgroup Γ} {σ : Γ}
-
-theorem wreath_uniq (hdisj : Disjoint N₁ N₂) {a a' b b' : Γ} (ha : a ∈ N₁) (ha' : a' ∈ N₁)
-    (hb : b ∈ N₂) (hb' : b' ∈ N₂) (h : a * b = a' * b') : a = a' ∧ b = b' := by
-  have h1 : a'⁻¹ * a = b' * b⁻¹ := by
-    calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-      _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h]
-      _ = b' * b⁻¹ := by group
-  have h2 : a'⁻¹ * a ∈ N₁ ⊓ N₂ :=
-    ⟨N₁.mul_mem (N₁.inv_mem ha') ha, h1 ▸ N₂.mul_mem hb' (N₂.inv_mem hb)⟩
-  rw [hdisj.eq_bot, mem_bot] at h2
-  have ha_eq : a = a' := by
-    calc a = a' * (a'⁻¹ * a) := by group
-      _ = a' := by rw [h2, mul_one]
-  refine ⟨ha_eq, ?_⟩
-  rw [ha_eq] at h
-  exact mul_left_cancel h
 
 structure WreathData (N₁ N₂ : Subgroup Γ) (σ : Γ) : Prop where
   comm : ∀ a ∈ N₁, ∀ b ∈ N₂, a * b = b * a

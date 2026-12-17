@@ -11,39 +11,6 @@ namespace CFSG.HardMathSupport.Dickson.LocalTwoBalance
 open CFSG.Open CFSG.HardMathSupport.Solomon.Coordinator CFSG.HardMathSupport.Solomon.LocalBalance
   CFSG.HardMathSupport.Timmesfeld.Coordinator CFSG.RankThree.PartOne CFSG.Sporadic.RuSchreier
 
-private theorem gLAPPrimeCoreOf_centralizer_subtype_eq_bot {M : Type*} [Group M] {P : Subgroup M}
-    {p : ℕ} {x : M} (hx : x ∈ P)
-    (h : GLAPPrimeCoreOf p (Subgroup.centralizer ({x} : Set M) ⊓ P) = ⊥) :
-    GLAPPrimeCoreOf p (Subgroup.centralizer ({(⟨x, hx⟩ : P)} : Set P)) = ⊥ := by
-  have hc : (Subgroup.centralizer ({(⟨x, hx⟩ : P)} : Set P)).map P.subtype =
-      Subgroup.centralizer ({x} : Set M) ⊓ P := by
-    ext y
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      refine Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2 ?_, z.2⟩
-      have := congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.1 hz)
-      simpa [Commute, SemiconjBy] using this
-    · intro hy
-      obtain ⟨hyc, hyP⟩ := Subgroup.mem_inf.1 hy
-      refine ⟨⟨y, hyP⟩, Subgroup.mem_centralizer_singleton_iff.2 (Subtype.ext ?_), rfl⟩
-      simpa [Commute, SemiconjBy] using Subgroup.mem_centralizer_singleton_iff.1 hyc
-  have hmap := map_glaPPrimeCoreOf_of_injective p P.subtype P.subtype_injective
-    (Subgroup.centralizer ({(⟨x, hx⟩ : P)} : Set P))
-  rw [hc, h] at hmap
-  exact (Subgroup.map_eq_bot_iff_of_injective _ P.subtype_injective).1 hmap
-
-private theorem innerAut_eq_top_of_mulEquiv' {K K' : Type*} [Group K] [Group K']
-    (e : K ≃* K') (h : innerAut K' = ⊤) : innerAut K = ⊤ := by
-  rw [eq_top_iff]
-  intro σ _
-  have hσ : MulAut.congr e σ ∈ innerAut K' := h ▸ Subgroup.mem_top _
-  obtain ⟨g', hg'⟩ := hσ
-  refine ⟨e.symm g', ?_⟩
-  apply (MulAut.congr e).injective
-  rw [← hg']
-  ext z
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem sporadicTwoBalanceFive_Ru :
     SporadicTwoBalanceFive .Ru := by
   intro S _ _ hS hnab he
@@ -52,12 +19,12 @@ theorem sporadicTwoBalanceFive_Ru :
   let eN : S ≃* Blueprint.NativeSporadic.Ru := e.trans hb.symm
   let f : S ≃* ↥ruP := eN.trans ruEquivP
   have hcen : Subgroup.center S = ⊥ :=
-    CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hnab
+    Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hinn : innerAut S = ⊤ := by
     have hP : innerAut ↥ruP = ⊤ := by
       obtain ⟨-, hbij, -, -⟩ := CTUC_Ru_full_inner_automorphisms_and_second_centralizer
       exact MonoidHom.range_eq_top.2 hbij.2
-    exact innerAut_eq_top_of_mulEquiv' f hP
+    exact Timmesfeld.LocalTwo.innerAut_eq_top_of_mulEquiv f hP
   obtain ⟨hA0C, -, hA0P, hA0card, -, hA0cent, hA0le⟩ := ruFiveA0_spec
   have hmem0 : Subgroup.zpowers (ruFiveLine 0) ∈
       {H : Subgroup (Equiv.Perm (Fin 4060)) | H ≤ ruFiveQ ∧ Nat.card H = 5} := by

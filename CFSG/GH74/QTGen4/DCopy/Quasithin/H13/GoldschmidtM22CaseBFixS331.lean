@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.Finite4
 public import CFSG.Quasithin.H13.GoldschmidtM22CaseBAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 namespace CFSG.Quasithin.H13.GM22
@@ -15,12 +16,12 @@ theorem exists_comm_of_card_le_F4 {V : Subgroup G} (hV : IsElemAbelian 2 V) {u :
     (hcard : Nat.card ↥(V ⊓ Subgroup.centralizer ({u} : Set G)) ^ 2 ≤ Nat.card V) :
     ∀ x ∈ V ⊓ Subgroup.centralizer ({u} : Set G), ∃ v ∈ V, x = v * u * v⁻¹ * u⁻¹ := by
   have hcomm : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := fun x hx y hy =>
-    B2F.isElemAbelian_comm hV hx hy
+    LocalAnalysis.RankThreeTheoremC.parity_comm hV hx hy
   have hinv : ∀ x ∈ V, x⁻¹ = x := fun x hx =>
     inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hV.2 x hx)
   have hmem : ∀ v ∈ V, v * u * v⁻¹ * u⁻¹ ∈ V := by
     intro v hv
-    have : u * v⁻¹ * u⁻¹ ∈ V := conj_mem hu (V.inv_mem hv)
+    have : u * v⁻¹ * u⁻¹ ∈ V := conj_mem_of_mem_normalizer' hu (V.inv_mem hv)
     simpa [mul_assoc] using V.mul_mem hv this
   let f : ↥V →* ↥V := MonoidHom.mk' (fun v => ⟨v * u * v⁻¹ * u⁻¹, hmem v v.2⟩) (by
     intro v w
@@ -56,7 +57,7 @@ theorem exists_comm_of_card_le_F4 {V : Subgroup G} (hV : IsElemAbelian 2 V) {u :
     rintro _ ⟨v, rfl⟩
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
     refine ⟨(f v).2, ?_⟩
-    have hp : u * (v : G) * u⁻¹ ∈ V := conj_mem hu v.2
+    have hp : u * (v : G) * u⁻¹ ∈ V := conj_mem_of_mem_normalizer' hu v.2
     have hu1 : u⁻¹ * u⁻¹ = 1 := by rw [← mul_inv_rev, hu2, inv_one]
     have hz : u * ((v : G) * u * (v : G)⁻¹ * u⁻¹) * u⁻¹ = (v : G) * u * (v : G)⁻¹ * u⁻¹ := by
       have e1 : u * ((v : G) * u * (v : G)⁻¹ * u⁻¹) * u⁻¹ = (u * (v : G) * u⁻¹) * (v : G)⁻¹ := by

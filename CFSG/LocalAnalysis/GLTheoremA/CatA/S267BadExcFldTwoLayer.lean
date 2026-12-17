@@ -13,7 +13,7 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S267.BadExc
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.SeitzReduction CFSG.SeitzReduction.EPilot
   CFSG.LieType.Steinberg.Adjoint CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
-open CFSG.RankThree.Chevalley (rootSL2_injective_of_field range_rootSL2_of_isRoot)
+open CFSG.RankThree.Chevalley (rootSL2_injective_of_field)
 
 @[expose] def frameTwoLNodes : (τ : Tag) → Finset (Fin τ.rank)
   | .F4 => ({0, 3} : Finset (Fin 4))
@@ -212,7 +212,7 @@ theorem glaPLayer_perpJ_inf_frameTwo_ne_bot [Finite K]
       exact (Subgroup.mem_normalizer_iff.1 (hHR _ g.2) _).1 (Subgroup.mem_subgroupOf.1 hnR)
   have eL : ↥L' ≃* ↥L := Subgroup.subgroupOfEquivOfLe hLX
   have hq : CFSG.Open.IsQuasisimple ↥L' :=
-    CFSG.LocalAnalysis.GLTheoremA.KD264Gen.Co15.isQuasisimple_of_equiv eL.symm
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eL.symm
       (isQuasisimple_frameTwoL hτ hK2)
   set k := frameTwoLNode τ
   have hk := frameTwoLNode_not_mem hτ
@@ -227,7 +227,7 @@ theorem glaPLayer_perpJ_inf_frameTwo_ne_bot [Finite K]
     intro B
     rw [hL', Subgroup.mem_subgroupOf]
     have hmem : rootSL2 τ K (Pi.single k 1) B ∈ (rootSL2 τ K (Pi.single k 1)).range := ⟨B, rfl⟩
-    rw [range_rootSL2_of_isRoot (IsRoot.basis k)] at hmem
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq (IsRoot.basis k)] at hmem
     exact (sup_le (le_iSup₂_of_le _ hek le_rfl) (le_iSup₂_of_le _ hek' le_rfl) :
       rootSubgroup τ K (Pi.single k 1) ⊔ rootSubgroup τ K (-Pi.single k 1) ≤ L) hmem
   have hρkinj : Function.Injective ρk := fun A B h =>

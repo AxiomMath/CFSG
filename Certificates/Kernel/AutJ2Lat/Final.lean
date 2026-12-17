@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.AutJ2Lat.Facts
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Batteries.Data.List.Basic
 
 set_option maxRecDepth 100000
 
@@ -20,17 +21,6 @@ noncomputable abbrev TR : Subgroup R := Subgroup.closure {x | x ∈ rSg}
 theorem rSg_length : rSg.length = 3 := rfl
 
 theorem conj_cancel (c g : G) : c * (c⁻¹ * g * c) * c⁻¹ = g := by group
-
-theorem evalElt_mem {Γ : Type} [Group Γ] {H : Subgroup Γ} (els : Array Γ)
-    (h : ∀ l < els.size, els.getD l 1 ∈ H) : ∀ w : List ℕ, (∀ l ∈ w, l < els.size) →
-      evalElt els w ∈ H
-  | [], _ => by
-    rw [evalElt_nil]
-    exact H.one_mem
-  | l :: w, hw => by
-    rw [evalElt_cons]
-    exact H.mul_mem (h l (hw l List.mem_cons_self))
-      (evalElt_mem els h w fun x hx => hw x (List.mem_cons_of_mem _ hx))
 
 theorem rSg_getD {l : ℕ} (hl : l < 3) : rSg.toArray.getD l 1 = sgen l hl := by
   interval_cases l <;> rfl
@@ -62,7 +52,7 @@ theorem conj_mem : ∀ s ∈ J2Dc.j2SgK, φ (cJ * s * cJ⁻¹) ∈ TR := by
       rw [eq_of_beq (List.all_eq_true.1 conj_ok i (List.mem_range.2 hi))]
       exact hw
     rw [e]
-    refine evalElt_mem _ (fun l hl => ?_) _ (by simpa [rSg_length] using tw_lt3 i)
+    refine QuasithinUnique.Ch1.SporLat.evalElt_mem _ (fun l hl => ?_) _ (by simpa [rSg_length] using tw_lt3 i)
     have hl' : l < 3 := by simpa [rSg_length] using hl
     rw [rSg_getD hl']
     apply Subgroup.subset_closure
@@ -328,7 +318,7 @@ theorem gen_xy : Subgroup.closure ({xR, yR} : Set R) = ⊤ := by
   have hy : yR ∈ H := Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
   have ha : φ ga ∈ H := by
     rw [← wordElt_WA]
-    refine evalElt_mem _ (fun l hl => ?_) WA (by decide)
+    refine QuasithinUnique.Ch1.SporLat.evalElt_mem _ (fun l hl => ?_) WA (by decide)
     obtain rfl | rfl : l = 0 ∨ l = 1 := by
       simp at hl
       omega

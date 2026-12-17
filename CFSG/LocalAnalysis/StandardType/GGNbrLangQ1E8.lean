@@ -70,7 +70,7 @@ theorem q1E8_component_layer_of_equiv
       simpa only [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.apply_symm_apply] using hc
   refine ⟨y, u, hy, hyu, hu, hc, hJL, ?_, ?_⟩
   · rw [← hfixed]
-    exact isComponentOf_map_of_injective e.toMonoidHom e.injective
+    exact E6ThreeModel.isComponentOf_map_of_injective e.toMonoidHom e.injective
       (CFSG.Assembly.isComponentOf_iff_open.mpr hJcomp)
   · rw [hJlayer, ← largeEvenLayer_map_of_injective e.toMonoidHom e.injective, hfixed]
 
@@ -285,7 +285,7 @@ theorem q1E8_marking_of_actual_lang_component
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
   have hmap : IsComponentOf (J.map ψ) (S.Γ ⊓ Subgroup.centralizer
       {CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootDiagUnit .E8 d}) := by
-    have hm := isComponentOf_map_of_injective ψ hψ hJ
+    have hm := E6ThreeModel.isComponentOf_map_of_injective ψ hψ hJ
     rwa [hfixmap] at hm
   have hmapO : CFSG.Open.IsComponentOf (J.map ψ) (S.Γ ⊓ Subgroup.centralizer
       {CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley.rootDiagUnit .E8 d}) :=

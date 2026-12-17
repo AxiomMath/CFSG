@@ -3,13 +3,15 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF84S3Model
 public import CFSG.RankThree.PartTwo.Sec21.FF79Vocab
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisGL3
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec21.FF84.S3
 
 open CFSG.RankThree.PartTwo.Sec21.FF79 (IsElemAb Nor)
-open CFSG.ComponentClassification.GHarris (isSimpleGroup_GL32_gh card_GL32_gh)
+open CFSG.ComponentClassification.GHarris (card_GL32_gh)
 open Matrix
 open scoped Pointwise
 
@@ -115,14 +117,8 @@ theorem trans_sign (v : V3) : Equiv.Perm.sign (trans8 (Multiplicative.ofAdd v)) 
   rw [hv]
   exact key _ _ _
 
-theorem factorization_168 : (168 : ℕ).factorization 3 = 1 := by
-  rw [show (168 : ℕ) = 3 ^ 1 * 56 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.add_apply,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-  simp
-
 theorem rho_injective : Function.Injective rho := by
-  have hs := isSimpleGroup_GL32_gh
+  have hs := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   rw [← MonoidHom.ker_eq_bot_iff]
   rcases hs.eq_bot_or_eq_top_of_normal rho.ker with h | h
   · exact h
@@ -132,7 +128,7 @@ theorem rho_injective : Function.Injective rho := by
     exact m1_ne_one hmem
 
 theorem rho_sign (g : GL (Fin 3) (ZMod 2)) : Equiv.Perm.sign (rho g) = 1 := by
-  have hs := isSimpleGroup_GL32_gh
+  have hs := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   let f : GL (Fin 3) (ZMod 2) →* ℤˣ := Equiv.Perm.sign.comp rho
   rcases hs.eq_bot_or_eq_top_of_normal f.ker with h | h
   · exfalso
@@ -222,7 +218,7 @@ theorem card_Jsub : Nat.card Jsub = 168 :=
   (Nat.card_congr (MonoidHom.ofInjective rho_injective).symm.toEquiv).trans card_GL32_gh
 
 theorem Jsub_simple : IsSimpleGroup Jsub := by
-  have := isSimpleGroup_GL32_gh
+  have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
   exact (MonoidHom.ofInjective rho_injective).symm.isSimpleGroup
 
 theorem m1_mem : m₁ ∈ Jsub := ⟨Aunit, rho_Aunit⟩

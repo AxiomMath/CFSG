@@ -120,7 +120,7 @@ theorem ETCtx3.exists_fixed_chain (c : ETCtx3 .E7 0 Ω K z)
     mem_centralizingMembers_of_commutes hβ hxM.mem hβ0
   have hKL := ETCtx3.IsLayerMember.of_not_commutes cx hKx hβx hKne hnKβ
   have hβL := ETCtx3.IsLayerMember.of_not_commutes cx hβx hKx hKne.symm
-    (fun h => hnKβ (commutes_symm h))
+    (fun h => hnKβ (Commutes.symm h))
   obtain ⟨RK, hRK, hKR⟩ := hKL.exists_fund
   obtain ⟨Rβ, hRβ, hβR⟩ := hβL.exists_fund
   have hadj : Gaps.ModelAdj (Subgroup.center (Generic.modelUniv .E7 0 3 1 Nat.prime_three).K) RK
@@ -192,8 +192,8 @@ theorem ETCtx3.exists_fixed_chain (c : ETCtx3 .E7 0 Ω K z)
   have h25 := hcm hN₂ hN₅ hr₂ hr₅ hrel.2.2.2.2.2.2.2.2.1 hN₂z hN₅z hT₂ hN₂T hN₅T
   have h35 := hcm hN₃ hN₅ hr₃ hr₅ hrel.2.2.2.2.2.2.2.2.2 hN₃z hN₅z hT₃ hN₃T hN₅T
   obtain ⟨x, Γ, l, hΓ, hl, hreg, hΓx⟩ := chain_frame_E7_3 hT₁ hT₂ hT₃ hT₄ hT₅ hRM a12 l12
-    a23 l23 a34 l34 a45 l45 h13 h14 h24 h15 h25 h35 (commutes_symm hM1) (commutes_symm hM2)
-    (commutes_symm hM3) (commutes_symm hM4) (commutes_symm hM5)
+    a23 l23 a34 l34 a45 l45 h13 h14 h24 h15 h25 h35 (Commutes.symm hM1) (Commutes.symm hM2)
+    (Commutes.symm hM3) (Commutes.symm hM4) (Commutes.symm hM5)
   have hfM : ∀ y ∈ rankOne (Generic.modelUniv .E7 0 3 1 Nat.prime_three).D.rootGroup
       ((0 : Fin 7) : Fin (Generic.modelUniv .E7 0 3 1 Nat.prime_three).D.rank),
       Gaps.locAut c.hΩ.conjInvariant ht (c.d.ψ y) = c.d.ψ y := fun y hy =>

@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.StandardType.GGTorCTori
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldOtherClassicalSpSC
 public import CFSG.LocalAnalysis.StandardType.GGSpNonsplitFrameCenter
 public import CFSG.LocalAnalysis.StandardType.GGTBJSympMinusModelAux
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -135,7 +139,7 @@ private theorem sympMinus_spPlane_stdModel_aux
     intro f g hfg
     exact hτ₀inj (Subtype.ext hfg)
   obtain ⟨σ, hσψ, hσp⟩ := exists_section_of_centerPrime hp hψ hker hcpL
-    (fun v : Fin m → Multiplicative (ZMod p) => ReflInner.pow_eq_one_of_zmod v) τ'
+    (fun v : Fin m → Multiplicative (ZMod p) => pow_eq_one_of_fin v) τ'
   obtain ⟨Θ, hΘ⟩ := exists_mulEquiv_of_range_comap Λ hΛinj hAΛ τ' hτ'inj
     (fun f => (hE _).mp (hτ'mem f)) fun r hr => hτ'range.ge ((hE r).mpr hr)
   have hΘσ : ∀ f, ((Θ f : ↥A) : MulAut L') = MulAut.conj (σ f) := fun f => by
@@ -236,7 +240,7 @@ theorem ggTBJ_spPlane_model
           (Subgroup.centralizer ({x * e (spPlaneTorus m ζ f₀) * x⁻¹} :
             Set (LargeEvenProj (LargeEvenSpGroup K m)))) := by
         rwa [hψσe f₀] at hScent
-      have h := isComponentOf_map_of_injective (MulAut.conj x⁻¹).toMonoidHom
+      have h := E6ThreeModel.isComponentOf_map_of_injective (MulAut.conj x⁻¹).toMonoidHom
         (MulAut.conj x⁻¹).injective hcent
       rw [sympMinus_map_conj_centralizer x (e (spPlaneTorus m ζ f₀))] at h
       exact h
@@ -246,7 +250,7 @@ theorem ggTBJ_spPlane_model
       change CFSG.Assembly.IsComponentOf (J₀.map e.toMonoidHom)
         ((Subgroup.centralizer ({spPlaneTorus m ζ f₀} : Set (StatedSp m K))).map
           e.toMonoidHom)
-      rw [hmap, sympMinus_map_centralizer_singleton_mulEquiv e (spPlaneTorus m ζ f₀)]
+      rw [hmap, map_centralizer_singleton_eq e (spPlaneTorus m ζ f₀)]
       exact hSx
     exact hJ₀c
   · apply le_antisymm
@@ -382,7 +386,7 @@ theorem ggTBJ_spPlane_model
         have hbeq : b = jb * (jb⁻¹ * b) := by group
         have heq : ⁅a, b⁆ = ⁅ja, jb⁆ := by
           rw [haeq, hbeq]
-          rw [sympMinus_commutatorElement_mul_right_central (hker hzb)]
+          rw [TwoLocalAt.commutatorElement_mul_center_right (hker hzb)]
           rw [sympMinus_commutatorElement_mul_left_of_commute (u := ja) (v := ja⁻¹ * a) (w := jb)
             (Subgroup.mem_center_iff.mp (hker hza) jb).symm]
         rw [heq, commutatorElement_def]

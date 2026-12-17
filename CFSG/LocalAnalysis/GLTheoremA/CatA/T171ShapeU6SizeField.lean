@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLine63H5Det
+import CFSG.Mathlib.Algebra.Polynomial.Basic
 
 public section
 
@@ -26,14 +27,14 @@ theorem commutator_eq_one_of_fieldType {K : Type} [Field K]
     exact hl (Units.mk0 d hd0) (Units.ext (by rw [Units.val_pow_eq_pow_val, Units.val_mk0, hd]))
   set a : K[X] := X ^ 3 - C (l : K) with ha
   have : Fact (Irreducible a) :=
-    ⟨CFSG.StandardType.Line63.H5.irreducible_X_pow_three_sub_C_of_not_cube hc⟩
+    ⟨irreducible_X_pow_three_sub_C hc⟩
   set x : Module.End K (Fin 6 → K) := Matrix.toLin' (M : Matrix (Fin 6) (Fin 6) K) with hx
   have hM3' : (M : Matrix (Fin 6) (Fin 6) K) ^ 3 = Matrix.scalar (Fin 6) (l : K) := by
     rw [← Units.val_pow_eq_pow_val, hM3, Matrix.GeneralLinearGroup.coe_scalar]
   have hax : aeval x a = 0 := by
-    rw [ha, map_sub, map_pow, aeval_X, aeval_C, hx, ← Matrix.toLin'_pow, hM3', sub_eq_zero]
+    rw [ha, map_sub, map_pow, aeval_X, aeval_C, hx, Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, hM3', sub_eq_zero]
     refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_apply, Module.algebraMap_end_apply, Matrix.scalar_apply]
+    rw [Matrix.mulVecLin_apply, Module.algebraMap_end_apply, Matrix.scalar_apply]
     funext i
     rw [Matrix.mulVec_diagonal]
     rfl
@@ -52,10 +53,12 @@ theorem commutator_eq_one_of_fieldType {K : Type} [Field K]
     omega
   have hYc : Commute (Matrix.toLin' ((Y : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K)) x := by
     rw [Commute, SemiconjBy, hx, Module.End.mul_eq_comp, Module.End.mul_eq_comp,
-      ← Matrix.toLin'_mul, ← Matrix.toLin'_mul, ← Units.val_mul, ← Units.val_mul, hYM]
+      Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← Matrix.mulVecLin_mul,
+      ← Units.val_mul, ← Units.val_mul, hYM]
   have hZc : Commute (Matrix.toLin' ((Z : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K)) x := by
     rw [Commute, SemiconjBy, hx, Module.End.mul_eq_comp, Module.End.mul_eq_comp,
-      ← Matrix.toLin'_mul, ← Matrix.toLin'_mul, ← Units.val_mul, ← Units.val_mul, hZM]
+      Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← Matrix.mulVecLin_mul,
+      ← Units.val_mul, ← Units.val_mul, hZM]
   have hYi : Y⁻¹ * M = M * Y⁻¹ := by
     calc Y⁻¹ * M = Y⁻¹ * M * Y * Y⁻¹ := by group
       _ = Y⁻¹ * (M * Y) * Y⁻¹ := by group
@@ -82,10 +85,10 @@ theorem commutator_eq_one_of_fieldType {K : Type} [Field K]
     exact h
   have hYic : Commute (Matrix.toLin' (((Y⁻¹ : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K))) x := by
     rw [Commute, SemiconjBy, hx, Module.End.mul_eq_comp, Module.End.mul_eq_comp,
-      ← Matrix.toLin'_mul, ← Matrix.toLin'_mul, hYim]
+      Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← Matrix.mulVecLin_mul, hYim]
   have hZic : Commute (Matrix.toLin' (((Z⁻¹ : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K))) x := by
     rw [Commute, SemiconjBy, hx, Module.End.mul_eq_comp, Module.End.mul_eq_comp,
-      ← Matrix.toLin'_mul, ← Matrix.toLin'_mul, hZim]
+      Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← Matrix.mulVecLin_mul, hZim]
   let y : commutant x :=
     ⟨Matrix.toLin' ((Y : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K), (mem_commutant x).mpr hYc⟩
   let z : commutant x :=
@@ -110,13 +113,15 @@ theorem commutator_eq_one_of_fieldType {K : Type} [Field K]
     apply Subtype.ext
     show Matrix.toLin' ((Y : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) *
       Matrix.toLin' (((Y⁻¹ : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K)) = 1
-    rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hYmat, Matrix.toLin'_one]
+    rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply',
+      ← Matrix.mulVecLin_mul, hYmat, Matrix.mulVecLin_one]
     rfl
   have hzz : z * zi = 1 := by
     apply Subtype.ext
     show Matrix.toLin' ((Z : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K) *
       Matrix.toLin' (((Z⁻¹ : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K)) = 1
-    rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hZmat, Matrix.toLin'_one]
+    rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply',
+      ← Matrix.mulVecLin_mul, hZmat, Matrix.mulVecLin_one]
     rfl
   let Ye : Module.End (AdjoinRoot a) (primaryComponent x a) := commutantRestrictHom a y
   let Ze : Module.End (AdjoinRoot a) (primaryComponent x a) := commutantRestrictHom a z
@@ -139,11 +144,11 @@ theorem commutator_eq_one_of_fieldType {K : Type} [Field K]
   have hTscalar : T = (ζ : K) • (1 : Module.End K (Fin 6 → K)) := by
     rw [hTdef, hcomm]
     ext v i
-    simp [Matrix.toLin'_apply, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
+    simp [Matrix.toLin'_apply', Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
       Pi.single_apply]
   have hTmul : T = y.1 * z.1 * yi.1 * zi.1 := by
     rw [hTdef]
-    simp only [y, z, yi, zi, Units.val_mul, Matrix.toLin'_mul,
+    simp only [y, z, yi, zi, Units.val_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul,
       Module.End.mul_eq_comp]
   have hTcomm : T ∈ commutant x := by
     rw [hTmul]

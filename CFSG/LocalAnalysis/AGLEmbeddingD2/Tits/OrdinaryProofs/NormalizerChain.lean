@@ -17,7 +17,7 @@ theorem lt_normalizer_inf_of_isPGroup [Finite G] {p : ℕ} [Fact p.Prime] {E Q :
     rw [lt_top_iff_ne_top]
     intro h
     exact hQ.ne (le_antisymm hQE (Subgroup.subgroupOf_eq_top.mp h))
-  obtain ⟨x, hxN, hxH⟩ := IsConcreteLE.exists_of_lt (hnc _ hlt)
+  obtain ⟨x, hxN, hxH⟩ := exists_mem_notMem_of_lt (hnc _ hlt)
   have hxQ : (x : G) ∉ Q := fun h => hxH (Subgroup.mem_subgroupOf.mpr h)
   have hxNQ : (x : G) ∈ Subgroup.normalizer (Q : Set G) := by
     rw [Subgroup.mem_normalizer_iff]

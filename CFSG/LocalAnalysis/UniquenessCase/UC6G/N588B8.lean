@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.N588B4
 public import CFSG.LocalAnalysis.UniquenessCase.UC6N588B8
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.N588B3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -162,7 +165,7 @@ theorem ne_Z_of_le (h620 : m.C620) {X : Subgroup G} (hX : X ≤ m.A ⊓ m.L) (hX
   rw [eq_bot_iff]
   intro x hx
   have h1 : x ∈ m.Z ⊓ m.L := ⟨hXZ ▸ hx, (hX hx).2⟩
-  rwa [inf_eq_bot_of_not_le_of_card_prime m.hr m.card_Z h620.2] at h1
+  rwa [inf_eq_bot_of_natCard_eq_prime m.hr m.card_Z h620.2] at h1
 
 theorem map_ι_line_le {ℓ : Subgroup A10} (hℓ : ℓ ≤ S₀) : ℓ.map D.ι ≤ m.A ⊓ m.L := by
   rintro _ ⟨σ, hσ, rfl⟩
@@ -311,7 +314,7 @@ theorem exists_w (hK : UCK.K322) (h69 : R6_9 Dat) (h620 : m.C620)
         Y.map (MulAut.conj w).toMonoidHom = Y₂ := by
     intro w hw Y hY'
     obtain ⟨w', hw', rfl⟩ := hreach Y hY'
-    rw [← map_conj_mul_uc6]
+    rw [← LieType.Chevalley.map_conj_mul]
     exact horbY _ (m.W.mul_mem hw hw')
   obtain ⟨w₁, hw₁, hw₁Z⟩ := hreach Y₁ (Or.inl rfl)
   have hinj := map_conj_injective_uc6 w₁
@@ -320,8 +323,8 @@ theorem exists_w (hK : UCK.K322) (h69 : R6_9 Dat) (h620 : m.C620)
   · exact absurd (hinj (h.trans hw₁Z.symm)) hY₁Z
   ·
     refine ⟨w₁ * t, m.W.mul_mem hw₁ htLW.2, ?_, ?_⟩
-    · rw [map_conj_mul_uc6, htZ, hw₁Z]
-    · rw [map_conj_mul_uc6, htY₁]
+    · rw [LieType.Chevalley.map_conj_mul, htZ, hw₁Z]
+    · rw [LieType.Chevalley.map_conj_mul, htY₁]
       rcases horbY' w₁ hw₁ Y₂ (Or.inr rfl) with h' | h' | h'
       · exact h'
       · exact absurd (hinj (h'.trans hw₁Z.symm)) hY₂Z

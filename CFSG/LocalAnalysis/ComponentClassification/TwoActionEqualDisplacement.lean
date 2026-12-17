@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.TwoActionOddIntersection
 public import CFSG.LocalAnalysis.ComponentClassification.NormalizedProduct
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -132,7 +133,7 @@ theorem abelian_image {G : Type*} [Group G] [Finite G] (acting intersection fixe
     change IsPGroup 2 (fixed.subtype.comp homomorphism).range
     rw [MonoidHom.range_eq_map]
     exact (htwo.to_subgroup ⊤).map (fixed.subtype.comp homomorphism)
-  have hbot := TwoActionOddIntersection.two_in_odd_eq_bot ⁅image, image⁆ conjugateCore
+  have hbot := two_in_odd_eq_bot ⁅image, image⁆ conjugateCore
     (himageTwo.to_le (Subgroup.commutator_le_self image)) hodd (hcommutatorImage.trans hcoreBound)
   have hcentralImage := Subgroup.commutator_eq_bot_iff_le_centralizer.mp hbot
   apply isMulCommutative_iff.mpr

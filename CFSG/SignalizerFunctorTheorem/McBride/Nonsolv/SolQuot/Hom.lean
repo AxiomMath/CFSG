@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
 import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -11,25 +12,11 @@ open CFSG.SignalizerFunctorTheorem.Nonsolvable CFSG.SignalizerFunctorTheorem.McB
 
 variable {H H' : Type*} [Group H] [Group H'] {ρ : H →* H'}
 
-private theorem map_layer_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (CFSG.layer A).map e.toMonoidHom = CFSG.layer B :=
-  CFSG.WholeGroup.layer_map_mulEquiv e
-
 theorem map_solvableRadical_le [Finite H] (hρ : Function.Surjective ρ) :
     (CFSG.solvableRadical H).map ρ ≤ CFSG.solvableRadical H' := by
   have : Group.IsSolvable (CFSG.solvableRadical H) := isSolvable_solvableRadical
-  exact le_solvableRadical (Subgroup.Normal.map inferInstance ρ hρ)
+  exact Timmesfeld.Bridge.le_solvableRadical' (Subgroup.Normal.map inferInstance ρ hρ)
     (Group.isSolvable_of_surjective (ρ.subgroupMap_surjective _))
-
-theorem isSolvable_comap {N' : Subgroup H'} [Group.IsSolvable N']
-    (hk : Group.IsSolvable ρ.ker) : Group.IsSolvable (N'.comap ρ) := by
-  have hle : ρ.ker ≤ N'.comap ρ := fun x hx => by
-    rw [Subgroup.mem_comap, MonoidHom.mem_ker.mp hx]
-    exact one_mem _
-  refine Group.isSolvable_of_ker_le_range (Subgroup.inclusion hle) (ρ.subgroupComap N')
-    fun x hx => ?_
-  have hx1 : ρ (x : H) = 1 := congrArg Subtype.val (MonoidHom.mem_ker.mp hx)
-  exact ⟨⟨x, MonoidHom.mem_ker.mpr hx1⟩, rfl⟩
 
 theorem comap_solvableRadical [Finite H] (hρ : Function.Surjective ρ)
     (hk : Group.IsSolvable ρ.ker) :
@@ -37,7 +24,7 @@ theorem comap_solvableRadical [Finite H] (hρ : Function.Surjective ρ)
   have : Finite H' := Finite.of_surjective ρ hρ
   have hs : Group.IsSolvable (CFSG.solvableRadical H') := isSolvable_solvableRadical
   refine le_antisymm ?_ (Subgroup.map_le_iff_le_comap.mp (map_solvableRadical_le hρ))
-  exact le_solvableRadical (Subgroup.Normal.comap inferInstance ρ) (isSolvable_comap hk)
+  exact Timmesfeld.Bridge.le_solvableRadical' (Subgroup.Normal.comap inferInstance ρ) (isSolvable_comap_of_ker hk)
 
 theorem map_solvableRadical [Finite H] (hρ : Function.Surjective ρ)
     (hk : Group.IsSolvable ρ.ker) :
@@ -70,7 +57,7 @@ theorem comap_oStar [Finite H] (hρ : Function.Surjective ρ) (hk : Group.IsSolv
     rfl
   have hlayer : (CFSG.layer (H' ⧸ CFSG.solvableRadical H')).comap e.toMonoidHom =
       CFSG.layer (H ⧸ CFSG.solvableRadical H) := by
-    rw [← map_layer_mulEquiv e]
+    rw [← Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer e]
     exact Subgroup.comap_map_eq_self_of_injective e.injective _
   rw [oStar_eq_comap_layer (G := H'), oStar_eq_comap_layer (G := H), Subgroup.comap_comap,
     hcomp, ← Subgroup.comap_comap, hlayer]

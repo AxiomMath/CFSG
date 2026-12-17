@@ -32,11 +32,11 @@ theorem inf_centralizer_mem_scriptQ_of_normal (h : Sec17Std G A c L Y₀) {V : S
     exact Nat.Coprime.pow_right k (by norm_num)
   have key : ∀ K : Subgroup G, K ≤ Subgroup.normalizer (Y₀ : Set G) →
       V ⊓ K ≤ pPrimeCoreOf 3 K := fun K hK =>
-    le_pPrimeCoreOf inf_le_right (le_normalizer_inf (hK.trans hMV) Subgroup.le_normalizer)
+    le_pPrimeCoreOf inf_le_right (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hK.trans hMV) Subgroup.le_normalizer)
       (hcop _ inf_le_left)
   refine mem_scriptQ_iff.mpr ⟨(isPiSubgroup_piCompl_iff Nat.prime_three _).mpr
     ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp (hcop _ inf_le_left)),
-    le_normalizer_inf hAV (h.toSec13Data.A_le_centralizer.trans Subgroup.le_normalizer),
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAV (h.toSec13Data.A_le_centralizer.trans Subgroup.le_normalizer),
     fun B hB => ?_⟩
   by_cases hcB : c ∈ B
   ·
@@ -124,11 +124,11 @@ theorem pCoreOf_M_mem_scriptQ (h : Sec17Std G A c L Y₀) (h146 : Item146 A (lB 
         exact Subgroup.le_normalizer_iff_commutator_le_left.mp hVY₀
       have hle3 : V ⊓ Y₀ ≤ CFSG.Open.pCoreOf 2 Y₀ :=
         CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right
-          (le_normalizer_inf hY₀V Subgroup.le_normalizer) (hV2.to_le inf_le_left)
+          (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hY₀V Subgroup.le_normalizer) (hV2.to_le inf_le_left)
       have hAc : A ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-        h.toSec13Data.A_le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers c)
+        h.toSec13Data.A_le_centralizer.trans (ggCentralizer_le_normalizer_zpowers c)
       exact mem_scriptQ_of_le hQ0 (hle1.trans (hle2.trans hle3))
-        (le_normalizer_commutator hAV hAc)
+        (le_normalizer_commutator_of hAV hAc)
     · exact hcomm hΩ
   exact mem_scriptQ_of_commutator_of_centralizer hA h146 hV3 hAV hcA hN
     (inf_centralizer_mem_scriptQ_of_normal h hV2 hMV)

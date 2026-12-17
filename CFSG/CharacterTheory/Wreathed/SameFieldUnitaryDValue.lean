@@ -2,6 +2,9 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.SameFieldUnitaryFour
 public import CFSG.CharacterTheory.Semidihedral.UnitaryDValueSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -12,43 +15,6 @@ namespace CFSG.Wreathed.SameFieldUnitary
 open CFSG.Wreathed.ActualProjectiveLayer CFSG.Wreathed.OriginalStationarityCoverageCriterion
   CFSG.Wreathed.SmallerRecognitionOriginalField CFSG.Wreathed.CyclicCentralSL2Extension
   CFSG.Wreathed.CentralSL2 CFSG.TwoRankLowerBound.Helpers
-
-theorem mem_of_mem_closure_pair {X : Type*} [Group X] {a b : X} (ha : a * a = 1)
-    (hb : b * b = 1) (hab : a * b = b * a) {g : X} (hg : g ∈ Subgroup.closure {a, b}) :
-    g = 1 ∨ g = a ∨ g = b ∨ g = a * b := by
-  induction hg using Subgroup.closure_induction with
-  | mem c hc =>
-    rcases hc with rfl | rfl
-    · exact Or.inr (Or.inl rfl)
-    · exact Or.inr (Or.inr (Or.inl rfl))
-  | one => exact Or.inl rfl
-  | mul c d _ _ hc hd =>
-    rcases hc with rfl | rfl | rfl | rfl
-    · simpa using hd
-    · rcases hd with rfl | rfl | rfl | rfl
-      · simp
-      · exact Or.inl ha
-      · exact Or.inr (Or.inr (Or.inr rfl))
-      · exact Or.inr (Or.inr (Or.inl (by rw [← mul_assoc, ha, one_mul])))
-    · rcases hd with rfl | rfl | rfl | rfl
-      · simp
-      · exact Or.inr (Or.inr (Or.inr hab.symm))
-      · exact Or.inl hb
-      · exact Or.inr (Or.inl (by rw [← mul_assoc, ← hab, mul_assoc, hb, mul_one]))
-    · rcases hd with rfl | rfl | rfl | rfl
-      · simp
-      · exact Or.inr (Or.inr (Or.inl (by rw [mul_assoc, ← hab, ← mul_assoc, ha, one_mul])))
-      · exact Or.inr (Or.inl (by rw [mul_assoc, hb, mul_one]))
-      · exact Or.inl (by rw [mul_assoc, ← mul_assoc b, ← hab, mul_assoc, hb, mul_one, ha])
-  | inv c _ hc =>
-    have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-    have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-    rcases hc with rfl | rfl | rfl | rfl
-    · exact Or.inl inv_one
-    · exact Or.inr (Or.inl ha')
-    · exact Or.inr (Or.inr (Or.inl hb'))
-    · refine Or.inr (Or.inr (Or.inr ?_))
-      rw [mul_inv_rev, ha', hb', hab]
 
 theorem exists_odd_add_one_eq
     {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
@@ -107,7 +73,7 @@ theorem four_group_involutions
     have hodd : Odd (a * k₀) := hAodd.mul hk₀
     rw [hsplit, Nat.factorization_mul (by positivity) (by
         rintro h0; rw [h0] at hodd; exact absurd hodd (by decide)),
-      Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+      add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.mpr hodd)
         (even_iff_two_dvd.mpr h)), add_zero]
   have hxU : x ∈ modelBase S e := BrauerWong.modelHom_x_mem_modelBase S e
@@ -138,7 +104,7 @@ theorem four_group_involutions
     rw [← pow_two, ← CompatibleFamilies.orderOf_x S e hn, pow_orderOf_eq_one]
   have hz2 : z * z = 1 := by
     rw [← pow_two, ← CompatibleFamilies.orderOf_x2 S e hn, pow_orderOf_eq_one]
-  exact mem_of_mem_closure_pair hx2 hz2 (BrauerWong.modelBase_commute S e _ _ hxU hzU) hcΩ
+  exact closure_pair_subset hx2 hz2 (BrauerWong.modelBase_commute S e _ _ hxU hzU) hcΩ
 
 theorem real_odd_degree_of_wreathed
     {G : Type} [Group G] [Fintype G] [IsSimpleGroup G]
@@ -288,19 +254,6 @@ theorem character_extend_of_wreathed
     rw [hν]
     congr 1
     exact Subtype.ext hrc
-
-theorem index_ne_two_of_simple {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
-    (hnonab : ∃ a b : G, a * b ≠ b * a) (H : Subgroup G) : H.index ≠ 2 := by
-  intro h
-  have hnorm : H.Normal := Subgroup.normal_of_index_eq_two h
-  rcases hnorm.eq_bot_or_eq_top with hb | ht
-  · rw [hb, Subgroup.index_bot] at h
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hcyc : IsCyclic G := isCyclic_of_prime_card h
-    obtain ⟨a, b, hab⟩ := hnonab
-    exact hab (IsCyclic.commGroup.mul_comm a b)
-  · rw [ht, Subgroup.index_top] at h
-    exact absurd h (by norm_num)
 
 open CFSG.Wreathed.PrimewiseConfinedCentralCore in
 theorem exists_dValueData

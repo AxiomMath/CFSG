@@ -4,6 +4,8 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14332h
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem1444a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneAbsInst
 public import CFSG.Quasithin.H13.L32NLem14411a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -53,7 +55,7 @@ theorem exists_base_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4_F4) (h1222
     (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK) (h : Hyp14310One G T L V)
     (hext : CFSG.IsExtraspecialPGroup 2 ↥(fsuU T V)) (hV₂ : IsL32NPlane T V V₂)
     (hgP : g ∈ p128 T L V) (hgH : g ∉ l32nH T V) : Base_F4 G T L V V₂ g := by
-  have h13322 := stmt13_3_2_two_of_stmt13_3_2_F4 h1332
+  have h13322 := stmt13_3_2_two_of_F4 h1332
   have hV := stmtL32NModule_of_inputs_F4 h1332 h1334
   have hs := h.setting1282One_F4 h13322 hV hV₂
   exact
@@ -161,7 +163,7 @@ theorem mem_normalizer_of_fix_F4 (D : HatModelU (fsuU T V)) {a h : G} (ha : a �
     h ∈ Subgroup.normalizer (V₂ : Set G) := by
   obtain ⟨_, S⟩ := C.set14_F4
   have haU := C.V2U_F4 ha
-  rw [D.ρ_π _ a haU, D.π_eq_iff _ (L128A.HatU.conj_mem (L14332.l32nH_le_normalizer_fsuU T V hh)
+  rw [D.ρ_π _ a haU, D.π_eq_iff _ (conj_mem_of_mem_normalizer' (L14332.l32nH_le_normalizer_fsuU T V hh)
     haU) a haU, C.zU] at hfix
   have hha : h * a * h⁻¹ ∈ V₂ := by
     have : h * a * h⁻¹ = a * ((h * a * h⁻¹)⁻¹ * a)⁻¹ := by group
@@ -181,7 +183,7 @@ theorem rho_T_pi_a_F4 (D : HatModelU (fsuU T V)) {a t : G} (ha : a ∈ V₂) (ha
     D.ρ ⟨t, htN⟩ (D.π a) = D.π a := by
   have haU := C.V2U_F4 ha
   rw [D.ρ_π _ a haU]
-  exact ((D.π_eq_iff _ (L128A.HatU.conj_mem htN haU) a haU).mpr (C.conj_a_mem_F4 ha haV ht))
+  exact ((D.π_eq_iff _ (conj_mem_of_mem_normalizer' htN haU) a haU).mpr (C.conj_a_mem_F4 ha haV ht))
 
 theorem rho_Wg_pi_a_F4 (D : HatModelU (fsuU T V)) {a w : G} (ha : a ∈ V₂)
     (hw : w ∈ CFSG.conjugate (l32nW T V V₂) g) (hwN : w ∈ Subgroup.normalizer (fsuU T V : Set G)) :

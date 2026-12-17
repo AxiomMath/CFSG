@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalGroups.Orthogonal.OmegaSiegelMinusThreeCase
 public import CFSG.ClassicalGroups.Orthogonal.OmegaSiegelGen
 public import CFSG.ClassicalGroups.Orthogonal.SiegelOverlap
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -97,15 +98,6 @@ private theorem OmegaSetting.nd_N (hs : OmegaSetting QN Qf ρ) :
     ∀ x : N, (∀ y, polar QN x y = 0) → x = 0 :=
   fun x hx => hs.ndN.1 x fun y => hx y
 
-omit [Finite K'] [FiniteDimensional K' N] [CharP K' 2] in
-private theorem linearIndependent_pair_of_perp
-    (hnd : ∀ x : N, (∀ y, polar QN x y = 0) → x = 0) {e f s : N} (hef : polar QN e f = 1)
-    (hsf : polar QN s f = 0) (hs0 : s ≠ 0) : LinearIndependent K' ![e, s] := by
-  obtain ⟨z, hz⟩ : ∃ z, polar QN s z ≠ 0 := by
-    by_contra! h
-    exact hs0 (hnd s h)
-  exact linearIndependent_pair_of_polar (by rw [hef]; exact one_ne_zero) hsf hz
-
 omit [Finite K'] [CharP K 2] [Finite K] [FiniteDimensional K V] in
 private theorem OmegaSetting.isLongRootElement_rhoE_perp (hs : OmegaSetting QN Qf ρ) {e f s : N}
     (he : QN e = 0) (hef : polar QN e f = 1) (hsQ : QN s = 0) (hs0 : s ≠ 0)
@@ -145,18 +137,6 @@ private theorem movedSpace_rhoE_smul_le_orthogonal (hs : OmegaSetting QN Qf ρ) 
     rw [hmul]
     exact hs.isLongRootElement_rhoE_perp he hef (hQ _)
       (smul_ne_zero (fun h => hμc (CharTwo.add_eq_zero.mp h)) hw0) (hE _) (hF _)
-
-omit [Finite K'] [FiniteDimensional K' N] [CharP K 2] [Finite K] [FiniteDimensional K V] in
-private theorem rhoE_mem_of_forall_singular (Y : Subgroup (V ≃ₗ[K] V)) {u e₂ f₂ : N}
-    {H : Submodule K' N} (he₂ : e₂ ∈ H) (hf₂ : f₂ ∈ H) (hQe₂ : QN e₂ = 0) (hQf₂ : QN f₂ = 0)
-    (hef₂ : polar QN e₂ f₂ = 1) (hHu : ∀ w ∈ H, polar QN u w = 0)
-    (hY : ∀ w ∈ H, QN w = 0 → rhoE ρ u w ∈ Y) {x : N} (hx : x ∈ H) : rhoE ρ u x ∈ Y := by
-  obtain ⟨g, hg, hgx⟩ := eichler_mem_of_forall_singular (Q := QN)
-    (Y := (Y.comap ρ).map (elementaryGroup QN).subtype) he₂ hf₂ hQe₂ hQf₂ hef₂ hHu
-    (fun w hw hQw => ⟨⟨eichler QN u w, eichler_mem_elementaryGroup QN u w⟩, hY w hw hQw, rfl⟩) hx
-  have : g = ⟨eichler QN u x, eichler_mem_elementaryGroup QN u x⟩ := Subtype.ext hgx
-  rw [this] at hg
-  exact hg
 
 omit [Finite K'] [Finite K] [FiniteDimensional K V] in
 private theorem rootAxis_le_orthogonal (hs : OmegaSetting QN Qf ρ) {e f p p' u v : N}
@@ -345,10 +325,10 @@ private theorem conj_apply_e {e f w w' : N} {α : K'} (hα : α ≠ 0) (he : QN 
   have hpf2 : polar QN f (α⁻¹ • w') = 0 := by rw [polar_smul_right_eq, hfw', mul_zero]
   have h1 : eichler QN e (α • w) e = e := eichler_apply_of_polar_eq_zero hee hpe1
   have h2 : eichler QN f (α⁻¹ • w') e = e + α⁻¹ • w' := by
-    rw [eichler_apply_of_singular hf hQw' hpf2, hef, one_smul, polar_smul_right_eq, hew',
+    rw [RankThree.GF2n.Smith81.eichler_apply_charTwo hf hQw' hpf2, hef, one_smul, polar_smul_right_eq, hew',
       mul_zero, zero_smul, add_zero]
   have h3 : eichler QN e (α • w) w' = w' + α • e := by
-    rw [eichler_apply_of_singular he hQαw hpe1, hw'e, zero_smul, add_zero, polar_smul_right_eq,
+    rw [RankThree.GF2n.Smith81.eichler_apply_charTwo he hQαw hpe1, hw'e, zero_smul, add_zero, polar_smul_right_eq,
       hwp, mul_one]
   simp only [mul_apply_eq_comp, h1, h2, map_add, map_smul, h3]
   rw [smul_add, smul_smul, inv_mul_cancel₀ hα, one_smul]
@@ -373,10 +353,10 @@ private theorem conj_apply_w {e f w w' : N} {α : K'} (hα : α ≠ 0) (he : QN 
   have hpww : polar QN w (α • w) = 0 := by rw [polar_smul_right_eq, hww, mul_zero]
   have h1 : eichler QN e (α • w) w = w := eichler_apply_of_polar_eq_zero hwe hpww
   have h2 : eichler QN f (α⁻¹ • w') w = w + α⁻¹ • f := by
-    rw [eichler_apply_of_singular hf hQw' hpf2, hwf, zero_smul, add_zero, polar_smul_right_eq,
+    rw [RankThree.GF2n.Smith81.eichler_apply_charTwo hf hQw' hpf2, hwf, zero_smul, add_zero, polar_smul_right_eq,
       hww', mul_one]
   have h3 : eichler QN e (α • w) f = f + α • w := by
-    rw [eichler_apply_of_singular he hQαw hpe1, hfe, one_smul, polar_smul_right_eq, hfw, mul_zero,
+    rw [RankThree.GF2n.Smith81.eichler_apply_charTwo he hQαw hpe1, hfe, one_smul, polar_smul_right_eq, hfw, mul_zero,
       zero_smul, add_zero]
   simp only [mul_apply_eq_comp, h1, h2, map_add, map_smul, h3]
   rw [smul_add, smul_smul, inv_mul_cancel₀ hα, one_smul]

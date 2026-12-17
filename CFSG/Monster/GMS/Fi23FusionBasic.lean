@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Monster.GMS.CommonNbr
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -40,7 +42,7 @@ theorem isConj_twoB_of_commuting_twoANbr
   have hnotb : ¬ IsTwoACls t b' (f * f') :=
     hIV f hfC f' hf'C (CommonNbr.isTwoACls_of_mem_twoANbr htA hB hf)
       (CommonNbr.isTwoACls_of_mem_twoANbr htA hB hf') hc hne hne'
-  obtain ⟨g, hg, hcase⟩ := hB.tableV.cover (f * f') hfC' (orderOf_eq_two_of_mul_self hsq hne1) hnet
+  obtain ⟨g, hg, hcase⟩ := hB.tableV.cover (f * f') hfC' (orderOf_eq_two' hsq hne1) hnet
   have hgA : ∀ y, g * (f * f') * g⁻¹ = y → IsConj t y := fun y e => by
     rw [← e]
     exact (htA.symm.trans hA).trans (isConj_conj_self g (f * f'))
@@ -59,7 +61,7 @@ theorem isConj_twoB_mul_of_commute
   obtain ⟨b₀, z, u, h⟩ := exists_twoClasses I.sls I.tableV I.leech hG
   have hbb := mul_self_eq_one_of_isConj_a h hb
   have hxx := mul_self_eq_one_of_isConj_a h hx
-  have htt : t * t = 1 := mul_self_eq_one_of_orderOf (h.orderOf_of_isConj ht)
+  have htt : t * t = 1 := mul_self_of_orderOf_eq_two (h.orderOf_of_isConj ht)
   have hbtC : b * t ∈ Subgroup.centralizer ({b} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff]
     show b * t * b = b * (b * t)
@@ -76,7 +78,7 @@ theorem isConj_twoB_mul_of_commute
       rwa [inv_eq_of_mul_eq_one_right hbb] at this
     rw [this] at ht
     exact h.not_isConj (hb.trans ht.symm)
-  rcases h.isConj_or_isConj_of_mem_centralizer hb hbtC (orderOf_eq_two_of_mul_self hsq hne1) with
+  rcases h.isConj_or_isConj_of_mem_centralizer hb hbtC (orderOf_eq_two' hsq hne1) with
     hA | hB
   swap
   · exact hB

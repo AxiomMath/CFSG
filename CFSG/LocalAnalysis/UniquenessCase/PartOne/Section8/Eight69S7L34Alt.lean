@@ -7,6 +7,7 @@ import CFSG.Adapters.LieModelSmallOrders
 import CFSG.RankThree.GroupTheory.SteinbergCEAlternatingPlaneCore
 import CFSG.Milestones.ASVolI.C31.J4NP.Enc
 import CFSG.GH74.GLS.IVK.Proofs2.Ivk714AltAut
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -80,7 +81,7 @@ private lemma exists_invariant_sylow_aut {Y : Type*} [Group Y] [Finite Y]
   let gx : X7 := ⟨x, Subgroup.mem_zpowers x⟩
   have hgxord : orderOf gx = 7 := by rw [Subgroup.orderOf_mk, hx]
   have hgx7 : gx ^ 7 = 1 := by rw [← hgxord]; exact pow_orderOf_eq_one gx
-  obtain ⟨P, hP⟩ := CFSG.OrderReductions.InvariantSylow.exists_invariant_sylow_of_coprime
+  obtain ⟨P, hP⟩ := exists_invariant
     (actor := X7) (group := N) 7 r hX7p hN7 ρ
   let Ψ : X7 →* MulAut ↥P :=
     CFSG.OrderReductions.InvariantSylow.restrictedHomomorphism ρ (P : Subgroup N) hP
@@ -169,7 +170,7 @@ private lemma exists_centralizing_cycle_of_section {Y : Subgroup (Equiv.Perm (Fi
     ∃ x : ↥Y, orderOf x = 7 ∧ (¬ 7 ∣ Nat.card ↥N) ∧
       (∀ n : N, MulAut.conjNormal x n = n) ∧
       ((x : ↥Y) : Equiv.Perm (Fin 10)).IsCycle ∧
-      ((x : ↥Y) : Equiv.Perm (Fin 10)).support.card = 7 := by
+      ((x : ↥Y) : Equiv.Perm (Fin 10)).supportFinset.card = 7 := by
   have hTcard : Nat.card (↥Y ⧸ N) = 20160 :=
     CFSG.Blueprint.LieModel.card_psl_three_four hL34
   have hHcard : Nat.card ↥Y = 20160 * Nat.card N := by
@@ -203,10 +204,10 @@ private lemma exists_centralizing_cycle_of_section {Y : Subgroup (Equiv.Perm (Fi
     refine Equiv.Perm.isCycle_of_prime_order ?_ ?_
     · rw [hxGord]; norm_num
     · rw [hxGord]
-      have hle := Finset.card_le_univ ((x : ↥Y) : Equiv.Perm (Fin 10)).support
-      have hle' : ((x : ↥Y) : Equiv.Perm (Fin 10)).support.card ≤ 10 := by simpa using hle
+      have hle := Finset.card_le_univ ((x : ↥Y) : Equiv.Perm (Fin 10)).supportFinset
+      have hle' : ((x : ↥Y) : Equiv.Perm (Fin 10)).supportFinset.card ≤ 10 := by simpa using hle
       omega
-  have hxsupp : ((x : ↥Y) : Equiv.Perm (Fin 10)).support.card = 7 := by
+  have hxsupp : ((x : ↥Y) : Equiv.Perm (Fin 10)).supportFinset.card = 7 := by
     rw [← hxcycle.orderOf, hxGord]
   exact ⟨x, hxord, hN7, hcent, hxcycle, hxsupp⟩
 
@@ -215,7 +216,7 @@ private lemma support_subset_fixedPoints {Y : Subgroup (Equiv.Perm (Fin 10))}
     (hcent : ∀ n : N, MulAut.conjNormal x n = n)
     (hxGord : orderOf ((x : ↥Y) : Equiv.Perm (Fin 10)) = 7)
     (hxcycle : ((x : ↥Y) : Equiv.Perm (Fin 10)).IsCycle) :
-    ∀ a : Fin 10, a ∈ ((x : ↥Y) : Equiv.Perm (Fin 10)).support →
+    ∀ a : Fin 10, a ∈ ((x : ↥Y) : Equiv.Perm (Fin 10)).supportFinset →
       a ∈ MulAction.fixedPoints N (Fin 10) := by
   intro a ha
   rw [MulAction.mem_fixedPoints]
@@ -242,19 +243,19 @@ private lemma support_subset_fixedPoints {Y : Subgroup (Equiv.Perm (Fin 10))}
 
 private lemma fixedPoints_compl_card {Y : Subgroup (Equiv.Perm (Fin 10))}
     (N : Subgroup ↥Y) [N.Normal] {x : ↥Y}
-    (hxsupp : ((x : ↥Y) : Equiv.Perm (Fin 10)).support.card = 7)
-    (hsupp : ∀ a : Fin 10, a ∈ ((x : ↥Y) : Equiv.Perm (Fin 10)).support →
+    (hxsupp : ((x : ↥Y) : Equiv.Perm (Fin 10)).supportFinset.card = 7)
+    (hsupp : ∀ a : Fin 10, a ∈ ((x : ↥Y) : Equiv.Perm (Fin 10)).supportFinset →
       a ∈ MulAction.fixedPoints N (Fin 10)) :
     Nat.card ↥((MulAction.fixedPoints N (Fin 10))ᶜ) ≤ 3 ∧
       Nat.card ↥(MulAction.fixedPoints N (Fin 10)) < 16 := by
   set xG : Equiv.Perm (Fin 10) := ((x : ↥Y) : Equiv.Perm (Fin 10)) with hxG
-  have hsubset : (xG.support : Set (Fin 10)) ⊆ MulAction.fixedPoints N (Fin 10) := hsupp
-  have hcompl : ((xG.support : Set (Fin 10))ᶜ).ncard = 3 := by
+  have hsubset : (xG.supportFinset : Set (Fin 10)) ⊆ MulAction.fixedPoints N (Fin 10) := hsupp
+  have hcompl : ((xG.supportFinset : Set (Fin 10))ᶜ).ncard = 3 := by
     rw [← Finset.coe_compl, Set.ncard_coe_finset, Finset.card_compl, hxG, hxsupp]
     norm_num
   have hSigmacard : Nat.card ↥((MulAction.fixedPoints N (Fin 10))ᶜ) ≤ 3 := by
     rw [Nat.card_coe_set_eq]
-    have hsub : (MulAction.fixedPoints N (Fin 10))ᶜ ⊆ (xG.support : Set (Fin 10))ᶜ := by
+    have hsub : (MulAction.fixedPoints N (Fin 10))ᶜ ⊆ (xG.supportFinset : Set (Fin 10))ᶜ := by
       intro a ha
       simp only [Set.mem_compl_iff] at ha ⊢
       exact fun hx => ha (hsubset hx)
@@ -412,7 +413,7 @@ theorem not_hasL34Section_perm_fin_ten :
     exists_centralizing_cycle_of_section N hL34
   have hxGord : orderOf ((x : ↥Y) : Equiv.Perm (Fin 10)) = 7 := by
     rw [Subgroup.orderOf_coe, hxord]
-  have hsupp : ∀ a : Fin 10, a ∈ ((x : ↥Y) : Equiv.Perm (Fin 10)).support →
+  have hsupp : ∀ a : Fin 10, a ∈ ((x : ↥Y) : Equiv.Perm (Fin 10)).supportFinset →
       a ∈ MulAction.fixedPoints N (Fin 10) :=
     support_subset_fixedPoints N hN7 hcent hxGord hxcycle
   obtain ⟨hSigmacard, hΩlt⟩ := fixedPoints_compl_card N hxsupp hsupp

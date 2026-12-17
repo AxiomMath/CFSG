@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporSmall
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporMathieu
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -24,7 +25,7 @@ theorem sporadicCase_M11 : SporadicCase .M11 := by
       m11_centralizerIn_comps e t ht).mono fun Y _ h => not_small_of_card_dvd
         not_isSmallOrder_dvd_48 h
   · change α ∈ inner NativeSporadic.M11
-    rw [inner_eq_top_of_card_le m11_center_eq_bot' m11_mulAut_card]
+    rw [inner_eq_top_of_card_le RankTwoSporadic.M11.m11_center_eq_bot m11_mulAut_card]
     trivial
 
 theorem sporadicCase_M22 : SporadicCase .M22 := by
@@ -41,7 +42,7 @@ theorem sporadicCase_M23 : SporadicCase .M23 := by
   · exact (compsSatisfy_centralizer_of_mulEquiv _ isoInvariant_not_three_dvd
       m23_centralizerIn_comps e t ht).mono fun Y _ h => not_small_of_not_three h
   · change α ∈ inner NativeSporadic.M23
-    rw [inner_eq_top_of_card_le m23_center_eq_bot' m23_mulAut_card]
+    rw [inner_eq_top_of_card_le RankTwoSporadic.M23.m23_center_eq_bot m23_mulAut_card]
     trivial
 
 theorem sporadicCase_M24 : SporadicCase .M24 := by
@@ -49,7 +50,7 @@ theorem sporadicCase_M24 : SporadicCase .M24 := by
   · exact (compsSatisfy_centralizer_of_mulEquiv _ isoInvariant_not_three_dvd
       m24_centralizerIn_comps e t ht).mono fun Y _ h => not_small_of_not_three h
   · change α ∈ inner NativeSporadic.M24
-    rw [inner_eq_top_of_card_le m24_center_eq_bot' m24_mulAut_card]
+    rw [inner_eq_top_of_card_le RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot m24_mulAut_card]
     trivial
 
 end CFSG.ComponentClassification.RestrictedStd.Spor

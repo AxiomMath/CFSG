@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec8.Item82OneProofCases
 public import CFSG.RankThree.PartTwo.Sec8.Item82OneProofTransport
 public import CFSG.RankThree.PartTwo.Sec8.Item82OneProofSL34
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -47,7 +48,7 @@ theorem isList82One_of_alt47_three (hG2 : KF82E9GTwo) (hPGU : KF82E9PGUThree)
   · exact isList82One_of_statedSU h h27 hAN hcyc hPGU hm hK e₁
   · exact isList82One_of_projSU h h27 hAN hcyc hPGU hm he₁.some
   · exact isList82One_of_statedSL h hSL4 (by omega)
-      (two_pow_mod_three_of_even ⟨m, by ring⟩) hK e₁
+      (two_pow_mod_three_even ⟨m, by ring⟩) hK e₁
   · exact (false_of_suzuki h h27 hAN hcyc hSz).elim
   · exact isList82One_of_projSL3 h h27 hAN hcyc hL3 hn.pos he₁.some
   · exact (false_of_projSp h h27 hAN hcyc he₁.some).elim

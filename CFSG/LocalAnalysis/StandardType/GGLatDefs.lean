@@ -230,16 +230,6 @@ theorem latCorootSpan_eq_top (Δ : UniversalRootDatum U') (p : ℕ) (hp : p.Prim
   rw [← hc j]
   ring
 
-private theorem neg_mem_roots {U' : Type} [Group U'] (Δ : UniversalRootDatum U')
-    {α : Fin Δ.rank → ℤ} (hα : α ∈ Δ.roots) : -α ∈ Δ.roots := by
-  rcases hα with h | h
-  · rcases h with ⟨w, i, rfl⟩
-    refine Or.inl ⟨w * (coxeterMatrix Δ.isFiniteType).toCoxeterSystem.simple i, i, ?_⟩
-    rw [weylAction_mul_apply, weylAction_simple_single, map_neg]
-  · rcases h with ⟨w, i, hi, rfl⟩
-    refine Or.inr ⟨w * (coxeterMatrix Δ.isFiniteType).toCoxeterSystem.simple i, i, hi, ?_⟩
-    rw [weylAction_mul_apply, weylAction_simple_single, map_neg, smul_neg]
-
 theorem stronglyOrth_neg (Δ : UniversalRootDatum U') {α β : Fin Δ.rank → ℤ}
     (h : StronglyOrth Δ α β) : StronglyOrth Δ (-α) β := by
   obtain ⟨h1, h2, h3, h4⟩ := h
@@ -247,11 +237,11 @@ theorem stronglyOrth_neg (Δ : UniversalRootDatum U') {α β : Fin Δ.rank → �
   · intro hh; exact h2 (by simpa using congrArg Neg.neg hh)
   · intro hh; exact h1 (neg_inj.mp hh)
   · intro hh
-    have := neg_mem_roots Δ hh
+    have := neg_mem_roots_lat Δ hh
     rw [show -(-α + β) = α - β by abel] at this
     exact h4 this
   · intro hh
-    have := neg_mem_roots Δ hh
+    have := neg_mem_roots_lat Δ hh
     rw [show -(-α - β) = α + β by abel] at this
     exact h3 this
 
@@ -271,3 +261,122 @@ theorem latPhi_smul (R : Set (Fin N → ℤ)) (p : ℕ) [Fact p.Prime] (k : ZMod
 end Lattice
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public lemma latGram_single {N : ℕ} (S : Matrix (Fin N) (Fin N) ℤ) (i : Fin N) (α : Fin N → ℤ) :
+    latGram S (Pi.single i 1) α = ∑ j, S i j * α j := by
+  simp only [latGram]
+  rw [Finset.sum_eq_single i]
+  · simp
+  · intro b _ hb
+    have hb' : (Pi.single i (1 : ℤ) : Fin N → ℤ) b = 0 := Pi.single_eq_of_ne hb 1
+    simp [hb']
+  · intro hi; exact absurd (Finset.mem_univ i) hi
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.LatPerp
+
+public theorem latGram_single_single {N : ℕ} (S : Matrix (Fin N) (Fin N) ℤ) (i j : Fin N) :
+    latGram S (Pi.single i 1) (Pi.single j 1) = S i j := by
+  simp [latGram, Pi.single_apply]
+
+end CFSG.StandardType.LatPerp
+
+namespace CFSG.StandardType.StepTwoToralSmall
+open CFSG.StandardType
+open scoped Matrix
+variable {N : ℕ}
+
+public theorem latGram_smul (k : ℤ) (S : Matrix (Fin N) (Fin N) ℤ) (α β : Fin N → ℤ) :
+    latGram (k • S) α β = k * latGram S α β := by
+  simp only [latGram, Matrix.smul_apply, smul_eq_mul, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => by ring
+
+end CFSG.StandardType.StepTwoToralSmall
+
+namespace CFSG.StandardType.LatFixedRoot
+
+public lemma latGram_add_left {N : ℕ} (S : Matrix (Fin N) (Fin N) ℤ) (α β γ : Fin N → ℤ) :
+    latGram S (α + β) γ = latGram S α γ + latGram S β γ := by
+  simp only [latGram, Pi.add_apply, add_mul, Finset.sum_add_distrib, mul_assoc]
+
+end CFSG.StandardType.LatFixedRoot
+
+namespace CFSG.StandardType.StepTwoToralIndex
+variable {N : ℕ}
+
+public theorem _root_.CFSG.StandardType.latLinked_iff_mem {S : Matrix (Fin N) (Fin N) ℤ} {Φ : Set (Fin N → ℤ)}
+    {a b : Fin N → ℤ} (h : latLinked S Φ a b) : a ∈ Φ ↔ b ∈ Φ := by
+  induction h with
+  | rel x y hxy => exact ⟨fun _ => hxy.2.1, fun _ => hxy.1⟩
+  | refl x => exact Iff.rfl
+  | symm x y _ ih => exact ih.symm
+  | trans x y z _ _ ih1 ih2 => exact ih1.trans ih2
+
+end CFSG.StandardType.StepTwoToralIndex
+
+namespace CFSG.StandardType.StepTwoToralIndex
+variable {N : ℕ} {p : ℕ}
+
+public theorem _root_.CFSG.StandardType.GGFinModel.G5.g5_latChar_latPerm_fixed {π : Equiv.Perm (Fin N)} {g : Fin N → ZMod p}
+    (hg : ∀ i, g (π i) = g i) (α : Fin N → ℤ) :
+    latChar p g (latPerm π α) = latChar p g α := by
+  simp only [latChar, latPerm]
+  rw [← Equiv.sum_comp π (fun i => (α (π.symm i) : ZMod p) * g i)]
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [Equiv.symm_apply_apply, hg j]
+
+end CFSG.StandardType.StepTwoToralIndex
+
+namespace CFSG.StandardType.StepTwoToralIndex
+variable {N : ℕ}
+
+public theorem _root_.CFSG.StandardType.latPerm_single_eq (π : Equiv.Perm (Fin N)) (j : Fin N) :
+    latPerm π (Pi.single j (1 : ℤ)) = Pi.single (π j) 1 := by
+  funext i
+  simp only [latPerm, Pi.single_apply]
+  congr 1
+  exact propext (by rw [Equiv.symm_apply_eq])
+
+end CFSG.StandardType.StepTwoToralIndex
+
+namespace CFSG.StandardType
+
+public lemma latChar_add {N : ℕ} (p : ℕ) (f : Fin N → ZMod p) (α β : Fin N → ℤ) :
+    latChar p f (α + β) = latChar p f α + latChar p f β := by
+  simp only [latChar, Pi.add_apply, Int.cast_add, add_mul, Finset.sum_add_distrib]
+
+end CFSG.StandardType
+
+namespace CFSG.KC.GGToral
+open CFSG.StandardType
+
+public theorem latGram_expand {N : ℕ} (S : Matrix (Fin N) (Fin N) ℤ) (α β : Fin N → ℤ) :
+    latGram S α β = ∑ j, α j * latGram S (Pi.single j 1) β := by
+  simp only [StandardType.latGram_single]
+  unfold latGram
+  refine Finset.sum_congr rfl fun j _ => ?_
+  rw [Finset.mul_sum]
+  exact Finset.sum_congr rfl fun k _ => by ring
+
+end CFSG.KC.GGToral
+
+namespace CFSG.StandardType.LatFixedRoot
+
+public lemma latGram_neg_right {N : ℕ} (S : Matrix (Fin N) (Fin N) ℤ) (α β : Fin N → ℤ) :
+    latGram S α (-β) = -latGram S α β := by
+  simp only [latGram, Pi.neg_apply, mul_neg, Finset.sum_neg_distrib]
+
+end CFSG.StandardType.LatFixedRoot
+
+namespace CFSG.StandardType.LatFixedRoot
+
+public lemma latGram_neg_left {N : ℕ} (S : Matrix (Fin N) (Fin N) ℤ) (α β : Fin N → ℤ) :
+    latGram S (-α) β = -latGram S α β := by
+  simp only [latGram, Pi.neg_apply, neg_mul, Finset.sum_neg_distrib]
+
+end CFSG.StandardType.LatFixedRoot

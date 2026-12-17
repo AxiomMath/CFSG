@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239InspL33Bridge
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesConfining
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -44,7 +46,7 @@ theorem card_rawSub {l : List Nat} {hl : ∀ x ∈ l, x < 19683 ∧ ndet x = 1} 
         exact a.2⟩
       left_inv := fun x => Subtype.ext (rn_inj (rn_ofN _ (hl _ x.2).1 (hl _ x.2).2))
       right_inv := fun a => Subtype.ext (rn_ofN _ (hl _ a.2).1 (hl _ a.2).2) }
-  rw [Nat.card_congr e, card_subtype_mem hnd]
+  rw [Nat.card_congr e, OddStandard.HigherRank.YamadaG23.card_mem_list hnd]
 
 theorem t16_facts : (∀ x ∈ t16p, x < 19683 ∧ ndet x = 1) ∧ nid ∈ t16p ∧
     (∀ x ∈ t16p, ∀ y ∈ t16p, nmul x y ∈ t16p) ∧ (∀ x ∈ t16p, ∃ y ∈ t16p, nmul x y = nid) ∧
@@ -213,9 +215,9 @@ theorem main_t0 {Y : Subgroup S3} (hCY : Cs ≤ Y) (hY : CharTwo Y) : Y = Cs := 
 
 theorem charTwo_map_mulEquiv {G G' : Type*} [Group G] [Group G'] {Y : Subgroup G} (e : G ≃* G')
     (hY : CharTwo Y) : CharTwo (Y.map e.toMonoidHom) :=
-  charTwo_iff_internal.mpr
+  Quasithin.F6.charTwo_iff_centralizer_le.mpr
     (CFSG.RankThreeCoreUniqueness.Helpers.self_centralizing_pCore_of_mulEquiv 2
-      (Subgroup.equivMapOfInjective Y e.toMonoidHom e.injective) (charTwo_iff_internal.mp hY))
+      (Subgroup.equivMapOfInjective Y e.toMonoidHom e.injective) (Quasithin.F6.charTwo_iff_centralizer_le.mp hY))
 
 theorem exists_conj_u0 {t : S3} (ht2 : t * t = 1) (ht1 : t ≠ 1) : ∃ g : S3, g * u0 * g⁻¹ = t := by
   have hmem := rn_mem_nL t

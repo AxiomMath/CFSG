@@ -204,7 +204,7 @@ private theorem inf_sup_normalizer_eq {L1 L2 S : Subgroup G}
     have hB1Q : borelOf L1 S ≤ Subgroup.normalizer (Q1 L1 L2 S : Set G) :=
       ((F1.borelOf_le L1 S).trans (le_sup_left : L1 ≤ P1 L1 L2 S)).trans
         (le_normalizer_pCoreOf 2 (P1 L1 L2 S))
-    have h := F1.le_normalizer_sup (F1.borelOf_le_normalizer L1 S) hB1Q
+    have h := A1a.le_normalizer_sup (F1.borelOf_le_normalizer L1 S) hB1Q
     rwa [← hS1] at h
   have hD1N : t.D1 ≤ Subgroup.normalizer (S : Set G) :=
     (t.hD1sup.symm ▸ (le_sup_right : t.D1 ≤ (S ⊓ L1) ⊔ t.D1)).trans hB1N

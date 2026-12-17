@@ -8,10 +8,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
 
-theorem card_Elem2_eq (n : ℕ) : Nat.card (Elem2 n) = 2 ^ n := by
-  change Nat.card (Multiplicative (Fin n → ZMod 2)) = 2 ^ n
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-
 theorem card_of_isShapeTwoTwoTimesA8 {X : Type*} [Group X] (h : IsShapeTwoTwoTimesA8 X) :
     Nat.card X = 80640 := by
   obtain ⟨e⟩ := h
@@ -38,5 +34,11 @@ theorem card_of_isShapeTwoTwoSixS5 {X : Type*} [Group X] (h : IsShapeTwoTwoSixS5
     norm_num
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup N, hcardXN, hcardN]
   norm_num
+
+end CFSG.EvenSporadicStandard.HNRecog.Section3
+
+end
+
+namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 end CFSG.EvenSporadicStandard.HNRecog.Section3

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.SteinbergCDLinearThreeSylowSixteen
 public import CFSG.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -19,13 +20,6 @@ theorem SUgram_one_eq_unitarySU (h : UnitaryFieldData p f K) :
   have : CharP K p := h.charP
   exact (SUgram_bar_one h 3).trans
     (CFSG.LieType.Universal.Unitary.SUid_eq_statedSU (card_eq_sq_of_unitaryFieldData h) 3)
-
-theorem bar_one_apply (h : UnitaryFieldData p f K) (i j : Fin 3) :
-    h.bar ((1 : Matrix (Fin 3) (Fin 3) K) j i) = (1 : Matrix (Fin 3) (Fin 3) K) i j := by
-  by_cases hij : i = j
-  · subst hij
-    simp
-  · simp [hij, Ne.symm hij]
 
 theorem pow_three_eq_one_of_mem_unitaryScalars (h : UnitaryFieldData p f K)
     {z : unitarySU p f K 3} (hz : z ∈ unitaryScalars h 3) : z ^ 3 = 1 := by

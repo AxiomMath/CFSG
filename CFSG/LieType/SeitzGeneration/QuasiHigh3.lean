@@ -58,7 +58,7 @@ theorem seitzHyperGamma_eq_top_of_linear_field {p : ℕ}
     hc' hout with h | h
   · exact absurd (invP'Pair_of_invPairAt_model θ h) hP
   · exact seitzHyperGamma_eq_top_of_closure_hyperLiftSet_model hperf
-      (isPGroup_of_isElemAbelian hE) θ h
+      (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE) θ h
 
 @[expose] def SeitzCoverCubeRest3 : Prop :=
   ∀ (p : ℕ), p.Prime → p ≠ 2 → ∀ (K : Type) [Group K] [Finite K], CFSG.Open.IsQuasisimple K →

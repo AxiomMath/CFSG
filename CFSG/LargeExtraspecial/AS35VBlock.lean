@@ -3,6 +3,10 @@ module
 public import CFSG.LargeExtraspecial.AS35VFit
 public import CFSG.LargeExtraspecial.AS35EFiveOne
 public import CFSG.LargeExtraspecial.AS35EResid
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LargeExtraspecial.AS35EFiveOne
 
 public section
 
@@ -28,11 +32,6 @@ variable {G : Type} [Group G] [Finite G] {S : Setting G}
 theorem mem_Mbar_of_mem_DbarAsc {σ : S.O} (hσ : σ ∈ S.DbarAsc) : σ ∈ S.Mbar := by
   obtain ⟨t, -, ht, rfl⟩ := hσ
   exact ⟨⟨t, ht⟩, rfl⟩
-
-theorem isTypeA_of_mem_DbarAsc (hS : S.SixHyp) {σ : S.O} (hσ : σ ∈ S.DbarAsc) :
-    IsTypeA S.q (σ : S.Qt ≃ₗ[ZMod 2] S.Qt) 2 := by
-  obtain ⟨t, htD, ht, rfl⟩ := hσ
-  exact (S.fiveOne_two hS.sixFour hS.weak htD ht).1
 
 theorem mem_Dbar12_of_mem_DbarAsc (hS : S.SixHyp) {σ : S.O} (hσ : σ ∈ S.DbarAsc) :
     σ ∈ S.Dbar12 :=
@@ -83,11 +82,6 @@ theorem Mbar_le_normalizer_closure_DbarAsc :
 theorem noNormalTwo_closure_DbarAsc : S12NoNormalTwo (closure S.DbarAsc) :=
   S.s12_noNormalTwo_Mbar.of_normal closure_DbarAsc_le_Mbar Mbar_le_normalizer_closure_DbarAsc
 
-theorem eq_one_of_pow_three_of_mul_self {Γ : Type*} [Group Γ] {x : Γ} (h3 : x ^ 3 = 1)
-    (h2 : x * x = 1) : x = 1 := by
-  calc x = x ^ 3 * (x * x)⁻¹ := by group
-    _ = 1 := by rw [h3, h2]; group
-
 theorem exists_of_selfCentralizing_card_eq_three {K : Subgroup S.O} {F : Subgroup K}
     (hFn : F.Normal) (hcent : centralizer (F : Set K) ≤ F) (hF3 : Nat.card F = 3) {e : S.O}
     (heK : e ∈ K) (he1 : e ≠ 1) (hee : e * e = 1) :
@@ -107,7 +101,7 @@ theorem exists_of_selfCentralizing_card_eq_three {K : Subgroup S.O} {F : Subgrou
     rw [Nat.card_zpowers, hF3]
     have h1 : (y₀ : K) ≠ 1 := fun h => hy₀1 (Subtype.ext h)
     have h3 : (y₀ : K) ^ 3 = 1 := congrArg Subtype.val hy₀3
-    rw [orderOf_eq_three_of_pow h3 h1]
+    rw [orderOf_eq_three h3 h1]
   obtain ⟨y, hy⟩ : ∃ y : S.O, y = ((y₀ : K) : S.O) := ⟨_, rfl⟩
   have hyK : y ∈ K := hy ▸ (y₀ : K).2
   have hy1 : y ≠ 1 := fun h => hy₀1 (Subtype.ext (Subtype.ext (hy ▸ h)))

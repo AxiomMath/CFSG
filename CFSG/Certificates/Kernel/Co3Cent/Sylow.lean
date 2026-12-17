@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.OrbRow.CentGrp
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -50,7 +51,7 @@ theorem le_of_normal_of_card {p : ℕ} [hp : Fact p.Prime] (N T : Subgroup H) [N
     rintro rfl
     exact hm (dvd_zero p)
   have hf : (Nat.card H).factorization p = b := by
-    rw [hH, Nat.factorization_mul (pow_ne_zero _ hp.out.ne_zero) hm0, Finsupp.add_apply,
+    rw [hH, Nat.factorization_mul (pow_ne_zero _ hp.out.ne_zero) hm0, add_apply,
       Nat.Prime.factorization_pow hp.out, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
   obtain ⟨Q, hQ⟩ := (IsPGroup.of_card hN).exists_le_sylow
@@ -75,7 +76,7 @@ theorem cent_le_of_index3 (D N : Subgroup H) [D.Normal] [N.Normal] {b m : ℕ}
     rintro rfl
     exact hm (dvd_zero 3)
   have hf : (Nat.card H).factorization 3 = b + 1 := by
-    rw [hH, Nat.factorization_mul (pow_ne_zero _ (by norm_num)) hm0, Finsupp.add_apply,
+    rw [hH, Nat.factorization_mul (pow_ne_zero _ (by norm_num)) hm0, add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
   have hc1 : c ≠ 1 := by
@@ -145,10 +146,6 @@ theorem comm_mem_of_gens {Z : Subgroup H} {Y : Set H}
   exact key b hYb a ha
 
 omit [Finite H] in
-theorem pow_mod3 {x : H} (h : x ^ 3 = 1) (n : ℕ) : x ^ n = x ^ (n % 3) := by
-  conv_lhs => rw [← Nat.div_add_mod n 3, pow_add, pow_mul, h, one_pow, one_mul]
-
-omit [Finite H] in
 theorem card_two_gen (R : Subgroup H) [R.Normal] {u v : H} (huv : u * v * u⁻¹ * v⁻¹ ∈ R)
     (hu : u ^ 3 ∈ R) (hv : v ^ 3 ∈ R)
     (hS : ∀ a < 3, ∀ b < 3, u ^ a * v ^ b ∈ R → a = 0 ∧ b = 0) :
@@ -172,7 +169,7 @@ theorem card_two_gen (R : Subgroup H) [R.Normal] {u v : H} (huv : u * v * u⁻¹
     exact this
   have hpow : ∀ a b c d : ℕ, q ^ a * p ^ b * (q ^ c * p ^ d) = q ^ ((a + c) % 3) * p ^ ((b + d) % 3) := by
     intro a b c d
-    rw [← pow_mod3 hq3, ← pow_mod3 hp3, pow_add, pow_add]
+    rw [← pow_mod_three hq3, ← pow_mod_three hp3, pow_add, pow_add]
     have := (hqp.symm.pow_pow b c).eq
     calc q ^ a * p ^ b * (q ^ c * p ^ d) = q ^ a * (p ^ b * q ^ c) * p ^ d := by group
       _ = q ^ a * (q ^ c * p ^ b) * p ^ d := by rw [this]
@@ -189,7 +186,7 @@ theorem card_two_gen (R : Subgroup H) [R.Normal] {u v : H} (huv : u * v * u⁻¹
         refine ⟨(3 - a) % 3, Nat.mod_lt _ (by norm_num), (3 - b) % 3, Nat.mod_lt _ (by norm_num), ?_⟩
         rw [eq_comm, eq_inv_iff_mul_eq_one, hpow]
         have e1 : (3 - a) % 3 + a = 3 * ((3 - a) % 3 + a) / 3 := by omega
-        rw [← pow_mod3 hq3, ← pow_mod3 hp3, show (3 - a) % 3 + a = 3 * (((3 - a) % 3 + a) / 3) by
+        rw [← pow_mod_three hq3, ← pow_mod_three hp3, show (3 - a) % 3 + a = 3 * (((3 - a) % 3 + a) / 3) by
           omega, show (3 - b) % 3 + b = 3 * (((3 - b) % 3 + b) / 3) by omega, pow_mul, pow_mul, hq3,
           hp3, one_pow, one_pow, one_mul] }
   have hdec : ∀ t ∈ A.comap f, ∃ r ∈ R, ∃ a < 3, ∃ b < 3, t = r * (u ^ a * v ^ b) := by
@@ -203,7 +200,7 @@ theorem card_two_gen (R : Subgroup H) [R.Normal] {u v : H} (huv : u * v * u⁻¹
     simpa using R.inv_mem h3
   have hinv : ∀ c < 3, ∀ d < 3, (q ^ c * p ^ d)⁻¹ = q ^ ((3 - c) % 3) * p ^ ((3 - d) % 3) := by
     intro c hc d hd
-    rw [eq_comm, eq_inv_iff_mul_eq_one, hpow, ← pow_mod3 hq3, ← pow_mod3 hp3,
+    rw [eq_comm, eq_inv_iff_mul_eq_one, hpow, ← pow_mod_three hq3, ← pow_mod_three hp3,
       show (3 - c) % 3 + c = 3 * (((3 - c) % 3 + c) / 3) by omega,
       show (3 - d) % 3 + d = 3 * (((3 - d) % 3 + d) / 3) by omega, pow_mul, pow_mul, hq3, hp3,
       one_pow, one_pow, one_mul]

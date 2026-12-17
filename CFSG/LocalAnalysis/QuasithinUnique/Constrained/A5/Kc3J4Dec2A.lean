@@ -21,7 +21,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4RadX0Base
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4RadCentBase
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4RadGlobBase
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4RadBase
-public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4FinalBase
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Base
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Core
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Inv
@@ -30,13 +29,11 @@ public import CFSG.Sporadic.J4.QT2LocRadMain
 public import CFSG.Sporadic.J4.QT2ANative
 public import CFSG.Sporadic.J4.QT2ARadNative
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3Img
-public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4HBase
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Parts
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Q
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Cfg
 public import CFSG.Sporadic.J4.QT2LocHMain
 public import CFSG.Sporadic.J4.QT2LocHNative
-public import CFSG.Sporadic.J4.QT2LocEInterBase
 public import Mathlib
 public import CFSG.Sporadic.J4.QT2LocUniq
 public import CFSG.Sporadic.J4.QT2LocGenLem
@@ -44,22 +41,12 @@ public import CFSG.Sporadic.J4.QT2AGen
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Reps2A
 public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Dec2Native
 public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Reps2A
-public import Certificates.Certificate4002
-public import Certificates.Certificate4003
-public import Certificates.Certificate4004
 public import Certificates.Certificate4008
-public import Certificates.Certificate4010
-public import Certificates.Certificate4014
-public import Certificates.Certificate4016
 public import Certificates.Certificate4017
-public import Certificates.Certificate4024
-public import Certificates.Certificate4025
-public import Certificates.Certificate4027
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Dec2AInputs
 public import Certificates.Certificate4109
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Dec2CertB
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Dec2Native
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
@@ -76,10 +63,8 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3StructureBasic
 public import CFSG.Quasithin.Background.B1Basic
@@ -89,9 +74,7 @@ public import CFSG.Quasithin.EmptyFaithful.QTKELocal
 public meta import CFSG.Sporadic.J4.QT2AGen
 public import CFSG.Sporadic.J4.QT2LocFixMain
 public import CFSG.Sporadic.J4.QT2LocMain
-public import CFSG.Sporadic.J4.QT2LocMainBase
 public import CFSG.Sporadic.J4.QTOutChar
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public meta import CFSG.Sporadic.Th.F2Spec
@@ -101,6 +84,11 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2RootGroups
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 public import Certificates.Certificate43
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import Certificates.Kernel.J4Q.D2A8
+import Certificates.Kernel.J4Q.D2A9
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -109,21 +97,15 @@ namespace CFSG.QuasithinUnique.A5
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4.QT CFSG.Sporadic.J4.QT2A CFSG.Sporadic.J4.QT2
   CFSG.QuasithinUnique.A5.Dec2
 
-theorem chkAll_A941 : chkAll a941Words (wR a941q) = true :=
-  Certificates.certificate4109.1
-
-theorem chkAll_A85 : chkAll a85Words (wR a85q) = true :=
-  Certificates.certificate4109.2
-
 theorem classRad_A941 (hF : J4Basic) (hK0 : Subgroup.centralizer ({fiveElt} : Set J) ≤ X0Sub) :
     ClassRad A941 :=
   classRad_of_chkAll_b (ws := a941Words) hF hK0 (q := el5 a941q) (QT2A.Mx_el5 hF.mat a941q)
-    chkAll_A941
+    CertificateChecks.KernelJ4Q.a9_all
 
 theorem classRad_A85 (hF : J4Basic) (hK0 : Subgroup.centralizer ({fiveElt} : Set J) ≤ X0Sub) :
     ClassRad A85 :=
   classRad_of_chkAll_b (ws := a85Words) hF hK0 (q := el5 a85q) (QT2A.Mx_el5 hF.mat a85q)
-    chkAll_A85
+    CertificateChecks.KernelJ4Q.a8_all
 
 theorem A21_le_E : A21 ≤ Eg uJ 11 := closure_eta_le_E a21Masks
 
@@ -153,7 +135,7 @@ theorem card_closure_eta_span_b (hM : MatFacts) (m0 m1 m2 m3 : ℕ)
     exact G.mul_mem (G.mul_mem (G.mul_mem (hbit _ _ (by simp)) (hbit _ _ (by simp)))
       (hbit _ _ (by simp))) (hbit _ _ (by simp))
   have hsub : ∀ g ∈ G, ∃ t < 16, g = f t := by
-    have h := QT2A.closure_subset_of_closed {x | x ∈ [m0, m1, m2, m3].map (eta uJ 11)}
+    have h := closure_subset_of_closed {x | x ∈ [m0, m1, m2, m3].map (eta uJ 11)}
       {g | ∃ t < 16, g = f t} ⟨0, by norm_num, by simp [f, cmb, eta_zero]⟩ (by
         rintro _ ⟨t, ht, rfl⟩ g hg
         obtain ⟨m, hm, rfl⟩ := List.mem_map.1 hg

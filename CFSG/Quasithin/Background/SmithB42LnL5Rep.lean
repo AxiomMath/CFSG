@@ -77,16 +77,6 @@ theorem card_eq_two_pow_finrank [Finite V] :
 
 end Rep
 
-theorem irr_of_isIrrSec {L : Subgroup (MulAut V)} (hirr : XMod.IsIrrSec ↥L (⊥ : Subgroup V) ⊤) :
-    ∀ J : Subgroup V, (∀ l ∈ L, ∀ v ∈ J, l v ∈ J) → J = ⊥ ∨ J = ⊤ := by
-  intro J hJ
-  have hinv : XMod.IsInv ↥L J := by
-    intro l v hv
-    have h2 : l • v = (l : MulAut V) v := by simp [Subgroup.smul_def, MulAut.smul_def]
-    rw [h2]
-    exact hJ l l.2 v hv
-  exact hirr.2 J hinv bot_le le_top
-
 variable [Finite V]
 
 theorem index_fixV_le_prod {ι : Type*} [Fintype ι] (B : ι → Subgroup (MulAut V))

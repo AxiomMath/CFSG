@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.FS81.N6Split
 public import CFSG.LocalAnalysis.StandardType.FS81.OddCoreTransvOrth
 public import CFSG.LocalAnalysis.ZStar
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -138,7 +140,7 @@ theorem false_of_normalizer_le_monoFix0 {G : Type} [Group G] [Finite G] {n : ℕ
       · rw [apply_zero_eq_zero_of_commute_tau hc hi, Pi.single_eq_of_ne hi, mul_zero]
     have hconj := B.conj_b_of_mulVec_single hφ hcol
     rw [hb0] at hconj
-    apply Basis3.mem_normalizer_zpowers_of_conj
+    apply CFSG.mem_normalizer_zpowers_of_conj_mem
     rw [hconj]
     exact Subgroup.npow_mem_zpowers _ _
   have hTmem : T ∈ B.realized (Subgroup.normalizer (Subgroup.zpowers b₀ : Set G)) := hτ

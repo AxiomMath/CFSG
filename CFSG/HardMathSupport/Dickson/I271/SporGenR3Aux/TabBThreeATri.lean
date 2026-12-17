@@ -2,41 +2,24 @@ module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabBThreeALocal
 public import CFSG.Monster.B.TwoA.Amalgam.OrderThreeTTCore
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.HardMathSupport.Dickson.I271.TabBThreeTri
 
 open CFSG.Monster.B CFSG.Monster.B.TwoA CFSG.Monster.B.TwoA.Amalgam
-open CFSG.HardMathSupport.Dickson.I271.TabBThreeL1 (braid_of_pow_three)
 
 section Group
 
 variable {G : Type*} [Group G]
 
-theorem conj_pow_of_inverts {q s : G} (hq : q * q = 1) (hqs : q * s * q = s⁻¹) (n : ℕ) :
-    q * s ^ n * q = (s ^ n)⁻¹ := by
-  have hqi : q⁻¹ = q := inv_eq_of_mul_eq_one_right hq
-  have h := conj_pow (i := n) (a := q) (b := s)
-  rw [hqi, hqs, inv_pow] at h
-  exact h.symm
-
 theorem mul_pow_of_inverts {q s : G} (hq : q * q = 1) (hqs : q * s * q = s⁻¹) (n : ℕ) :
     q * s ^ n = (s ^ n)⁻¹ * q := by
   calc q * s ^ n = q * s ^ n * q * q := by rw [mul_assoc (q * s ^ n), hq, mul_one]
-    _ = (s ^ n)⁻¹ * q := by rw [conj_pow_of_inverts hq hqs n]
-
-theorem pow_inv_of_pow_three {s : G} (hs3 : s ^ 3 = 1) (k : ℕ) : (s ^ k)⁻¹ = s ^ (2 * k) := by
-  refine inv_eq_of_mul_eq_one_right ?_
-  rw [← pow_add, show k + 2 * k = 3 * k by ring, pow_mul, hs3, one_pow]
-
-theorem eq_one_of_mem_zpowers {s a : G} (hs : orderOf s = 3) (ha : a ∈ Subgroup.zpowers s)
-    (h2 : a * a = 1) : a = 1 := by
-  have h1 : orderOf a ∣ 3 := hs ▸ orderOf_dvd_of_mem_zpowers ha
-  have h2' : orderOf a ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact h2)
-  have h3 : orderOf a ∣ Nat.gcd 3 2 := Nat.dvd_gcd h1 h2'
-  rw [show Nat.gcd 3 2 = 1 by norm_num, Nat.dvd_one, orderOf_eq_one_iff] at h3
-  exact h3
+    _ = (s ^ n)⁻¹ * q := by rw [conj_pow_of_inv hq hqs n]
 
 theorem orderOf_mul_mul_eq_six {p q s : G} (hp : p * p = 1) (hq : q * q = 1)
     (hps : p * s * p = s⁻¹) (hqs : q * s * q = s⁻¹) (hpq : Commute p q) (hs : orderOf s = 3)
@@ -97,13 +80,6 @@ section Tri
 
 @[expose] def IsCentre (s : Shat) (d y : CVert) : Prop :=
   cgraph.Adj y d ∧ ∃ d' : CVert, clabelS d' = clabelS d * s ∧ cgraph.Adj y d'
-
-theorem mul_self_clabelS (v : CVert) : clabelS v * clabelS v = 1 :=
-  Subtype.ext (by rw [Subgroup.coe_mul, coe_clabelS, ← sq, ← orderOf_clabel v,
-    pow_orderOf_eq_one]; rfl)
-
-theorem inv_clabelS (v : CVert) : (clabelS v)⁻¹ = clabelS v :=
-  inv_eq_of_mul_eq_one_right (mul_self_clabelS v)
 
 variable {s : Shat}
 

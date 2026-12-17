@@ -18,18 +18,10 @@ structure UStar {W : Type*} [CommGroup W] [Finite W] (Xr H Ξ : Subgroup (MulAut
 
 variable {V : Type*} [CommGroup V] [Finite V] {X Tb Xc : Subgroup (MulAut V)}
 
-omit [Finite V] in
-theorem le_stabSub_of_invariant {U : Subgroup V} (hU : ∀ x ∈ X, ∀ u ∈ U, x u ∈ U) :
-    X ≤ stabSub U := by
-  intro x hx u
-  refine ⟨fun h => ?_, fun h => hU x hx u h⟩
-  have := hU x⁻¹ (X.inv_mem hx) _ h
-  simpa using this
-
 theorem Setting151c.uStar (h : Setting151c X Tb Xc) {U : Subgroup V}
     (hU : ∀ x ∈ X, ∀ u ∈ U, x u ∈ U) :
     UStar (autSub X U) (autSub Tb U) (autSub Xc U) := by
-  have hXs : X ≤ stabSub U := le_stabSub_of_invariant hU
+  have hXs : X ≤ stabSub U := le_stabSub_of_forall hU
   have hTs : Tb ≤ stabSub U := h.syl.1.trans hXs
   refine ⟨isPGroup_autSub h.syl.2.1, ?_, ?_⟩
   · intro z hz hz1 ψ hψ hψz

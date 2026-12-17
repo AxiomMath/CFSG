@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S143KE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -141,7 +142,7 @@ theorem Setup.exists_YHyp :
     have heA : embV z a r r1 v ∈ c.Ac hrW hrV hr2 := hB.embV_mem v
     have hcoords : coordsOf z a r r1 (embV z a r r1 v) = v := hB.coordsOf_embV v
     have hye : y * embV z a r r1 v * y⁻¹ = embV z a r r1 v := by
-      apply hB.coordsOf_inj (conj_mem_of_mem_normalizer hyN heA) heA
+      apply hB.coordsOf_inj (conj_mem_of_norm hyN heA) heA
       rw [hB.cmat_spec hyN heA, hcoords]
       exact h
     have hzQ : z ∈ qOf T := c.wOfU_le_qOf (Hyp1281Two.VZ_le_wOfU c.h1281 hS.z_V)

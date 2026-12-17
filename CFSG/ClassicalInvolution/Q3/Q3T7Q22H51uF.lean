@@ -3,6 +3,10 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3TWBHt
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q22H51uE
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q22H51uD
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -34,7 +38,7 @@ theorem u_not_mem_closure3 (hΩ : Q3T7M.HM Ω) (hd : Q3T8.Asc77.TwinFrameData Ω
   have hnt := hd.t_not_mem_closure hΩ
   have hzcl : z ∈ Subgroup.closure ({z, u} : Set G) := Subgroup.subset_closure (by simp)
   have hucl : u ∈ Subgroup.closure ({z, u} : Set G) := Subgroup.subset_closure (by simp)
-  rcases ChainFrame.mem_closure_four hz2 ht2 hzt hu with h | h | h | h
+  rcases mem_closure_pair_of_comm hz2 ht2 hzt hu with h | h | h | h
   · exact hd.hu1 h
   · exact hd.huz h
   · exact hnt (h ▸ hucl)
@@ -61,7 +65,7 @@ theorem ucoset_facts3 (hΩ : Q3T7M.HM Ω) (hd : Q3T8.Asc77.TwinFrameData Ω K K'
     · refine ⟨t, Or.inr (Or.inr (Or.inl rfl)), hc, ?_⟩
       rw [hc, mul_assoc, ht2, mul_one]
     · refine ⟨t * z, Or.inr (Or.inr (Or.inr rfl)), by rw [hc, mul_assoc], ?_⟩
-      have h1 : (t * z) * (t * z) = 1 := mul_involution_of_commute ht2 hz2 hzt.symm
+      have h1 : (t * z) * (t * z) = 1 := mul_self_of_commute ht2 hz2 hzt.symm
       rw [hc]
       calc u = u * ((t * z) * (t * z)) := by rw [h1, mul_one]
         _ = u * t * z * (t * z) := by group
@@ -214,14 +218,14 @@ theorem hyp51At_u_of3 (hrows : TwinOuterAlphaAll3)
   have ht1 : t ≠ 1 := hJt.ne_one
   have hzt1 : z * t ≠ 1 := fun h =>
     hd.t_ne_z ((eq_inv_of_mul_eq_one_right h).trans (inv_eq_of_mul_eq_one_right hzK.sq))
-  have hcc : c * c = 1 := Lemma52Proof.mul_self_eq_one_of_mem hBab hcB
+  have hcc : c * c = 1 := PhilipHall.Frame.FrameAEmptyPf.elem_sq hBab hcB
   have hc2 : IsPGroup 2 (Subgroup.zpowers c) := ExactLayer.isPGroup_zpowers_of_sq_eq_one hcc
   have hnab : ∃ x y : G, x * y ≠ y * x := by
     obtain ⟨V, hV, -⟩ := IsSylow2In.exists_ge (isPGroup_two_bot (G := G)) (bot_le : ⊥ ≤ K)
     have hVR : V ∈ RSet Ω := mem_RSet_of_isSylow2In hKΩ hV
     obtain ⟨x, -, y, -, hxy⟩ := (hΩ.isQuatSub_of_mem_RSet hVR).exists_not_commute
     exact ⟨x, y, hxy⟩
-  have hnc : ¬ ({c} : Set G) ⊆ Subgroup.center G := Balance.not_subset_center_of_ne_one hnab hc1
+  have hnc : ¬ ({c} : Set G) ⊆ Subgroup.center G := not_subset_center_of_ne_one hnab hc1
   obtain ⟨R, R', hRsyl, hR'syl, hRR', hRt, hR't, x, hx, y, hy, hx2, hy2, hxy⟩ :=
     Q3T8.Asc77.exists_sylow_frame3 hΩ hd htK htK'
   have hzt_ne : z ≠ t := hd.t_ne_z.symm
@@ -283,7 +287,7 @@ theorem hyp51At_u_of3 (hrows : TwinOuterAlphaAll3)
   have htU' : IsUniqueInvolution (exactCore3 c J') t :=
     Q3T6D.isUniqueInvolution_of_le' hJ't (mem_exactCore3 hcJ' hc2 hMJ'.2) (exactCore3_le_left c J')
   have hA2 : IsPGroup 2 (Subgroup.closure ({z, u, t} : Set G)) :=
-    CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup 2 _ hBab
+    RankThreeCoreUniqueness.Helpers.elementary_isPGroup 2 _ hBab
   have hBN : ∀ M ∈ Ω, IsUniqueInvolution M t →
       Subgroup.closure ({z, u, t} : Set G) ≤ Subgroup.normalizer (M : Set G) := by
     intro M hM hMt

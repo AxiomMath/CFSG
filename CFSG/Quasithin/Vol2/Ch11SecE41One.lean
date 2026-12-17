@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecDGroup
 public import CFSG.Quasithin.Vol2.Ch11SecAKind
 public import CFSG.Quasithin.Vol2.Ch11SecAVi
 public import CFSG.Quasithin.Vol2.Ch11StatementsE
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,23 +16,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G]
-
-theorem centralizer_le_normalizer_zpowers (z : G) :
-    Subgroup.centralizer ({z} : Set G) ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) := by
-  intro x hx
-  have hxz : Commute x z := Subgroup.mem_centralizer_singleton_iff.mp hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · rintro ⟨k, rfl⟩
-    exact ⟨k, by simp [(hxz.zpow_right k).eq]⟩
-  · rintro ⟨k, hk⟩
-    dsimp only at hk
-    refine ⟨k, ?_⟩
-    have h1 : x * z ^ k * x⁻¹ = z ^ k := by simp [(hxz.zpow_right k).eq]
-    calc z ^ k = x⁻¹ * (x * z ^ k * x⁻¹) * x := by group
-      _ = x⁻¹ * (x * g * x⁻¹) * x := by rw [h1, hk]
-      _ = g := by group
 
 variable [Finite G] {T L I : Subgroup G} {n : ℕ}
 
@@ -45,11 +30,11 @@ theorem not_le_centralizer_of_isHStar (h331 : Stmt3_3_1) (h : Hyp11 G T L I n)
   have hP1 : Subgroup.zpowers z ≠ ⊥ := fun h0 =>
     hz1 (Subgroup.mem_bot.mp (h0 ▸ Subgroup.mem_zpowers z))
   have hLT : L ⊔ T ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) := by
-    refine sup_le (fun l hl => centralizer_le_normalizer_zpowers z ?_)
-      (fun t ht => centralizer_le_normalizer_zpowers z ?_)
+    refine sup_le (fun l hl => ggCentralizer_le_normalizer_zpowers z ?_)
+      (fun t ht => ggCentralizer_le_normalizer_zpowers z ?_)
     · exact Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hzL l hl)
     · exact Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp hzT t ht)
-  exact hH.2.1 ((hHz.trans (centralizer_le_normalizer_zpowers z)).trans
+  exact hH.2.1 ((hHz.trans (ggCentralizer_le_normalizer_zpowers z)).trans
     (SecA.normalizer_le_of_isPGroup h331 h hP hP1 hLT))
 
 theorem cV_eq_bot (h331 : Stmt3_3_1) (hG2 : SecA.FactG2DerivedOrder) (h1103 : Stmt11_0_3)
@@ -68,10 +53,10 @@ theorem cV_eq_bot (h331 : Stmt3_3_1) (hG2 : SecA.FactG2DerivedOrder) (h1103 : St
     inf_le_left.trans (SecA.fsuV_le_T h)
   have hUn : T ≤ Subgroup.normalizer
       ((fsuV T I ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) :=
-    B2F.le_normalizer_inf (SecA.T_le_normalizer_fsuV T I)
-      (fun t ht => SecA.mem_normalizer_centralizer (h.normal ht))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (SecA.T_le_normalizer_fsuV T I)
+      (fun t ht => mem_normalizer_centralizer_of_mem_normalizer (h.normal ht))
   obtain ⟨z, ⟨hzV, hzL⟩, hz1, hzT⟩ :=
-    SecD.exists_mem_centralizer_ne_one h.fsu.sylow.1 hUT hUn hne
+    exists_ne_one_mem_centralizer h.fsu.sylow.1 hUT hUn hne
   have hmoves : ⁅quasithinOmegaOneCenter T, H⁆ ≠ ⊥ := by
     intro hc
     have hzZ : z ∈ quasithinOmegaOneCenter T :=

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.F6GoldschmidtListCat
 public import CFSG.Quasithin.Background.F6CatIso
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamVBase
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -26,15 +28,6 @@ namespace GoldPair
 
 variable {D : Type*} [Group D]
 
-omit [Group D] in
-theorem subgroupOf_inf {D : Type*} [Group D] (A A' B : Subgroup D) :
-    (A ⊓ A').subgroupOf B = A.subgroupOf B ⊓ A'.subgroupOf B :=
-  Subgroup.ext fun _ => Iff.rfl
-
-theorem pCoreOf_top_eq : pCoreOf 2 (⊤ : Subgroup D) = Open.pCore 2 D := by
-  unfold pCoreOf
-  exact map_pCore_mulEquiv 2 (Subgroup.topEquiv : (⊤ : Subgroup D) ≃* D)
-
 theorem isSylowTwoOf_subgroupOf {S H K : Subgroup D} (hHK : H ≤ K) (h : IsSylowTwoOf S H) :
     IsSylowTwoOf (S.subgroupOf K) (H.subgroupOf K) := by
   obtain ⟨hSH, hS2, hidx⟩ := h
@@ -56,7 +49,7 @@ theorem toVPair (h : IsGoldschmidtVAmalgam G₁ G₂) : IsGoldschmidtVPair G₁ 
   quotient₂ := h.quotient₂
   sylow₁ := h.sylow₁
   sylow₂ := h.sylow₂
-  pCore_eq_bot := by rw [h.gen, GoldPair.pCoreOf_top_eq, h.pCore_eq_bot]
+  pCore_eq_bot := by rw [h.gen, B113Lie.pCoreOf_top_eq_pCore', h.pCore_eq_bot]
 
 end IsGoldschmidtVAmalgam
 
@@ -93,9 +86,9 @@ theorem restrict (h : IsGoldschmidtVPair I₁ I₂) :
     exact ⟨(quotientPCoreCongr (Subgroup.subgroupOfEquivOfLe hI₁)).trans q⟩
   · obtain ⟨q⟩ := h.quotient₂
     exact ⟨(quotientPCoreCongr (Subgroup.subgroupOfEquivOfLe hI₂)).trans q⟩
-  · rw [← GoldPair.subgroupOf_inf]
+  · rw [← inf_subgroupOf]
     exact GoldPair.isSylowTwoOf_subgroupOf hI₁ h.sylow₁
-  · rw [← GoldPair.subgroupOf_inf]
+  · rw [← inf_subgroupOf]
     exact GoldPair.isSylowTwoOf_subgroupOf hI₂ h.sylow₂
   · have := h.pCore_eq_bot
     unfold pCoreOf at this
@@ -411,16 +404,6 @@ end CardBound
 
 namespace GoldPair
 
-theorem le_sixteen_or_thirtytwo_of_pow {n k : ℕ} (h : n = 2 ^ k) : n ≤ 16 ∨ 32 ≤ n := by
-  subst h
-  rcases Nat.lt_or_ge k 5 with hk | hk
-  · left
-    calc 2 ^ k ≤ 2 ^ 4 := Nat.pow_le_pow_right (by norm_num) (by omega)
-      _ = 16 := by norm_num
-  · right
-    calc 32 = 2 ^ 5 := by norm_num
-      _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
-
 theorem charTwo_subgroupOf_iff {E : Type*} [Group E] {I K : Subgroup E} (h : I ≤ K) :
     CharTwo (I.subgroupOf K) ↔ CharTwo I :=
   ⟨charTwo_of_mulEquiv (Subgroup.subgroupOfEquivOfLe h),
@@ -428,7 +411,7 @@ theorem charTwo_subgroupOf_iff {E : Type*} [Group E] {I K : Subgroup E} (h : I �
 
 theorem card_inf_subgroupOf {E : Type*} [Group E] {I₁ I₂ K : Subgroup E} (h₁ : I₁ ≤ K) :
     Nat.card ↥(I₁.subgroupOf K ⊓ I₂.subgroupOf K) = Nat.card ↥(I₁ ⊓ I₂) := by
-  rw [← subgroupOf_inf]
+  rw [← inf_subgroupOf]
   exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans h₁)).toEquiv
 
 end GoldPair
@@ -447,7 +430,7 @@ theorem card_inf_le_two_pow_seven_of_charTwoLargePair (h : GoldschmidtCharTwoLar
     {G : Type u} [Group G] [Finite G] {I₁ I₂ : Subgroup G} (hp : IsGoldschmidtVPair I₁ I₂)
     (c₁ : CharTwo I₁) (c₂ : CharTwo I₂) : Nat.card ↥(I₁ ⊓ I₂) ≤ 2 ^ 7 := by
   obtain ⟨k, hk⟩ := hp.isPGroup_inf.exists_card_eq
-  rcases GoldPair.le_sixteen_or_thirtytwo_of_pow hk with h16 | h32
+  rcases le_sixteen_or_thirtytwo_of_pow hk with h16 | h32
   · exact h16.trans (by norm_num)
   · exact card_inf_le_two_pow_seven hp (h G I₁ I₂ hp c₁ c₂ h32)
 

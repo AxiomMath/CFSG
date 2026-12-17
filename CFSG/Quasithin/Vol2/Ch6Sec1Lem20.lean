@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem19
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -26,11 +27,11 @@ theorem isInHS_sup (h : Hyp6116 G T M L V n) :
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       ((inf_le_left.trans h.toHyp611.le_T).trans le_sup_right)
       (sup_le hIN h.toHyp611Nat.T_le_normalizer_ZS)
-      ((B2F.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian).to_le inf_le_left)
+      ((G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian).to_le inf_le_left)
   refine ⟨⟨le_sup_right, fun h0 => h.toHyp611Nat.ZS_ne_bot ?_⟩,
     fun hle => h.not_le (le_sup_left.trans hle), ?_⟩
   · rw [← le_bot_iff, ← h0]; exact hZO
-  · exact oTwoUpper_le_of_pow_mem fun x hx => exists_pow_mem_of_le_normalizer h.sylow.1 hTI hx
+  · exact oTwoUpper_le_of_pow_mem fun x hx => exists_two_pow_mem_of_mem_sup h.sylow.1 hTI hx
 
 theorem exists_isInHS_isHStar (h : Hyp6116 G T M L V n) :
     ∃ H : Subgroup G, IsInHS T M L V H ∧ IsHStar T M H := by
@@ -44,7 +45,7 @@ theorem exists_isInHS_isHStar (h : Hyp6116 G T M L V n) :
         ((Subgroup.centralizer (ch6ZS T L V : Set G) : Subgroup G) : Set G) :=
       h.toHyp611Nat.T_le_normalizer_ZS.trans (F7.normalizer_le_normalizer_centralizer _)
     exact oTwoUpper_le_of_pow_mem fun x hx =>
-      exists_pow_mem_of_le_normalizer h.sylow.1 hTI (hHS.2.1 hx)
+      exists_two_pow_mem_of_mem_sup h.sylow.1 hTI (hHS.2.1 hx)
   refine ⟨H, ⟨hHS.1, hHS.2.2, hO2⟩, hHS.1, hHS.2.2, fun Y hY hYH hYM => ?_⟩
   by_contra hne
   exact hmin Y ⟨hY, hYH.trans hHS.2.1, hYM⟩ (lt_of_le_of_ne hYH hne)
@@ -79,10 +80,10 @@ theorem lemma_6_1_20_two (h432 : Stmt4_3_2) (h6111 : Stmt6_1_11) (h6119 : Stmt6_
   have hVγ : Vv V γ = conjSub (g : G) V := by rw [hg, Vv_smul_γ₀ hN]
   rw [hVγ] at hne hle hVγG₁
   have hW2 : IsPGroup 2 (conjSub (g : G) V) :=
-    (B2F.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian).map _
+    (G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian).map _
   obtain ⟨x, hx, hxle⟩ := F7.isSylowTwoOf_exists_conj_le h.toHyp611.isSylowIn_T hVγG₁ hW2
   have hxN : x ∈ Subgroup.normalizer (V : Set G) := hN hx
-  have hxV : conjSub x⁻¹ V = V := conjSub_eq_of_mem_normalizer' (Subgroup.inv_mem _ hxN)
+  have hxV : conjSub x⁻¹ V = V := zl_conjSub_eq (Subgroup.inv_mem _ hxN)
   have hWT : conjSub (x⁻¹ * (g : G)) V ≤ T := by
     rw [conjSub_mul]
     have := conjSub_mono x⁻¹ hxle
@@ -93,7 +94,7 @@ theorem lemma_6_1_20_two (h432 : Stmt4_3_2) (h6111 : Stmt6_1_11) (h6119 : Stmt6_
     have e : conjSub x (conjSub (x⁻¹ * (g : G)) V) = conjSub (g : G) V := by
       rw [← conjSub_mul, mul_inv_cancel_left]
     have := congrArg (conjSub x) h0
-    rw [conjSub_commutator', e, conjSub_eq_of_mem_normalizer' hxN] at this
+    rw [conjSub_commutator', e, zl_conjSub_eq hxN] at this
     rw [this]
     unfold conjSub
     exact Subgroup.map_bot _
@@ -110,7 +111,7 @@ theorem lemma_6_1_20_two (h432 : Stmt4_3_2) (h6111 : Stmt6_1_11) (h6119 : Stmt6_
   apply hne'
   have hVU : V ≤ conjClosure V (Subgroup.centralizer (ch6ZS T L V : Set G)) := le_conjClosure V _
   have hVcU : conjSubgroup V c ≤ conjClosure V (Subgroup.centralizer (ch6ZS T L V : Set G)) :=
-    Hyp6116.conjSub_le_conjClosure (Subgroup.inv_mem _ hc)
+    Vol2.Ch11.SecG.conjSub_le_conjClosure (Subgroup.inv_mem _ hc)
   refine Subgroup.commutator_eq_bot_iff_le_centralizer.mpr fun v hv => ?_
   refine Subgroup.mem_centralizer_iff.mpr fun w hw => ?_
   exact congrArg Subtype.val (hab.is_comm.comm ⟨w, hVcU hw⟩ ⟨v, hVU hv⟩)
@@ -153,12 +154,12 @@ theorem lemma_6_1_20_three (h432 : Stmt4_3_2) (h : Hyp6116 G T M L V n) :
       _ = x * (i * v * i⁻¹) := by group
   have h1 := h.toHyp611Nat.commutator_zpowers_eq hx' hx'V
   have hiZ : conjSub i (ch6ZS T L V) = ch6ZS T L V :=
-    conjSub_eq_of_mem_normalizer' (Subgroup.centralizer_le_normalizer _ hi)
+    zl_conjSub_eq (Subgroup.centralizer_le_normalizer _ hi)
   have h2 := congrArg (conjSub i) h1
-  rw [conjSub_commutator', conjSub_zpowers, hiZ] at h2
+  rw [conjSub_commutator', SzVB.conjSub_zpowers_eq, hiZ] at h2
   have e : i * (i⁻¹ * x * i) * i⁻¹ = x := by group
   rw [e] at h2
-  exact h2.ge.trans (Subgroup.commutator_mono (Hyp6116.conjSub_le_conjClosure hi) le_rfl)
+  exact h2.ge.trans (Subgroup.commutator_mono (Vol2.Ch11.SecG.conjSub_le_conjClosure hi) le_rfl)
 
 end Hyp6116
 

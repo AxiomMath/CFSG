@@ -29,7 +29,7 @@ theorem Hyp10.exists_point_of_mem_clSub (X : Hyp10 S g t) {kd : S.M} {u : G}
   have hkQ := conj_mem_QG' S kd.2 X.haQ
   rcases (S.cl_eq_cl_iff hkQ hcQ).mp hcl.symm with h | h
   · exact ⟨(kd : G) * g, h⟩
-  · have hk1 : (kd : G) * g * S.z * ((kd : G) * g)⁻¹ ≠ 1 := conj_z_ne_one S _
+  · have hk1 : (kd : G) * g * S.z * ((kd : G) * g)⁻¹ ≠ 1 := Setting.s12_conj_z_ne_one S _
     have hkz : (kd : G) * g * S.z * ((kd : G) * g)⁻¹ ≠ S.z := conj_ne_z' S kd.2 X.H.conj_ne
     obtain ⟨q, -, hq⟩ := S.exists_conj_eq_mul_z hkQ hk1 hkz
     refine ⟨q * ((kd : G) * g), ?_⟩

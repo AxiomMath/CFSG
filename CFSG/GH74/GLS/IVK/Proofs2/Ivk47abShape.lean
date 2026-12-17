@@ -4,6 +4,13 @@ public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 public import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
 public import Mathlib.GroupTheory.SemidirectProduct
 public import Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public noncomputable section
 
@@ -64,38 +71,6 @@ theorem conjSLAut_mul (g h : GL (Fin 2) F) (A : SL(2, F)) :
   rw [conjSLAut_coe, conjSLAut_coe, conjSLAut_coe]
   simp only [_root_.mul_inv_rev, Units.val_mul]
   simp [Matrix.mul_assoc]
-
-theorem scalar_of_commute_SL2 (M : Matrix (Fin 2) (Fin 2) F)
-    (h : ∀ A : SL(2, F), M * (A : Matrix (Fin 2) (Fin 2) F) = (A : Matrix (Fin 2) (Fin 2) F) * M) :
-    ∃ c : F, M = c • (1 : Matrix (Fin 2) (Fin 2) F) := by
-  obtain ⟨c, hc⟩ := Matrix.mem_range_scalar_of_commute_transvectionStruct (M := M) (fun t =>
-    (h ⟨t.toMatrix, t.det⟩).symm)
-  exact ⟨c, by rw [← hc, Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]⟩
-
-theorem mem_sup_of_commute {Y : Type} [Group Y] {A B : Subgroup Y}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : Y} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  let S : Subgroup Y :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, a * b = x}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, one_mul 1⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        calc a * a' * (b * b') = a * (a' * b) * b' := by group
-          _ = a * (b * a') * b' := by rw [h a' ha' b hb]
-          _ = a * b * (a' * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        have h1 : a⁻¹ * b⁻¹ = b⁻¹ * a⁻¹ := by
-          have := h a ha b hb
-          calc a⁻¹ * b⁻¹ = (b * a)⁻¹ := by group
-            _ = (a * b)⁻¹ := by rw [← this]
-            _ = b⁻¹ * a⁻¹ := by group
-        rw [h1]; group }
-  have : A ⊔ B ≤ S := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, mul_one a⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, one_mul b⟩)
-  exact this hx
 
 @[expose] def compMat (δ : F) : Matrix (Fin 2) (Fin 2) F := !![0, -δ; 1, 0]
 
@@ -331,7 +306,7 @@ theorem isSquare_det_of_conjSLAut_eq (G : GL (Fin 2) F) (A : SL(2, F))
         _ = _ := by group
     have := congrArg (fun u : GL (Fin 2) F => (u : Matrix (Fin 2) (Fin 2) F)) h2
     simpa [Units.val_mul] using this
-  obtain ⟨c, hc⟩ := scalar_of_commute_SL2 (P : Matrix (Fin 2) (Fin 2) F) hcomm
+  obtain ⟨c, hc⟩ := exists_smul_one_of_commute_sl (P : Matrix (Fin 2) (Fin 2) F) hcomm
   have hG : G = Matrix.SpecialLinearGroup.toGL A * P := by rw [hP]; group
   have hdetG : ((Matrix.GeneralLinearGroup.det G : Fˣ) : F) = c * c := by
     rw [hG, map_mul, Units.val_mul, det_toGL, one_mul, Matrix.GeneralLinearGroup.val_det_apply, hc,
@@ -369,7 +344,7 @@ theorem ConjData.sq_scalar (h : ConjData t K e g) (ht : t * t = 1) :
         _ = _ := by rw [← h4]
     have := congrArg (fun u : GL (Fin 2) F => (u : Matrix (Fin 2) (Fin 2) F)) h5
     simpa [Units.val_mul] using this
-  obtain ⟨c, hc⟩ := scalar_of_commute_SL2 _ hM
+  obtain ⟨c, hc⟩ := exists_smul_one_of_commute_sl _ hM
   exact ⟨c, by simpa [Units.val_mul] using hc⟩
 
 end ConjDataFacts
@@ -382,7 +357,7 @@ theorem ConjData.t_not_mem_sup {L : Subgroup Y} (h : ConjData t K e g)
     (hcomm : ∀ a ∈ K, ∀ b ∈ L, a * b = b * a)
     (hns : ¬IsSquare ((Matrix.GeneralLinearGroup.det g : Fˣ) : F)) : t ∉ K ⊔ L := by
   intro ht
-  obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_commute hcomm ht
+  obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup' hcomm ht
   apply hns
   refine isSquare_det_of_conjSLAut_eq g (e ⟨a, ha⟩) fun X => ?_
   obtain ⟨x, rfl⟩ := e.surjective X
@@ -444,22 +419,6 @@ theorem conjSLAut_sq_eq {g : GL (Fin 2) F}
   exact conjSLAut_of_scalar μ (by rw [Units.val_mul]; exact hμ) A
 
 
-
-theorem mem_normalizer_of_commute {Y : Type} [Group Y] {H : Subgroup Y} {b : Y}
-    (h : ∀ x ∈ H, b * x = x * b) : b ∈ Subgroup.normalizer (H : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [h x hx, mul_inv_cancel_right]
-    exact hx
-  · intro hx
-    have hc : b * (b * x * b⁻¹) = (b * x * b⁻¹) * b := h _ hx
-    have : x = b * x * b⁻¹ := by
-      calc x = b⁻¹ * ((b * x * b⁻¹) * b) := by group
-        _ = b⁻¹ * (b * (b * x * b⁻¹)) := by rw [hc]
-        _ = b * x * b⁻¹ := by group
-    rw [this]; exact hx
 
 structure Shape (Y : Type) [Group Y] (F₁ F₂ : Type) [Field F₁] [Field F₂] where
   I₁ : Subgroup Y
@@ -540,14 +499,14 @@ theorem normal₁ : S.I₁.Normal := by
   rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff, ← S.gen]
   refine sup_le (sup_le Subgroup.le_normalizer ?_) ?_
   · intro b hb
-    exact mem_normalizer_of_commute fun x hx => (S.comm x hx b hb).symm
+    exact normalizer_of_commute fun x hx => (S.comm x hx b hb).symm
   · rw [Subgroup.zpowers_le]; exact S.t_mem_normalizer₁
 
 theorem normal₂ : S.I₂.Normal := by
   rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff, ← S.gen]
   refine sup_le (sup_le ?_ Subgroup.le_normalizer) ?_
   · intro a ha
-    exact mem_normalizer_of_commute fun x hx => S.comm a ha x hx
+    exact normalizer_of_commute fun x hx => S.comm a ha x hx
   · rw [Subgroup.zpowers_le]; exact S.t_mem_normalizer₂
 
 @[expose] def swap : Shape Y F₂ F₁ where
@@ -671,14 +630,6 @@ section Kernel
 
 variable {F₁ F₂ : Type} [Field F₁] [Field F₂] {Y : Type} [Group Y]
 
-theorem mem_zpowers_of_sq {z : Y} (hz : z * z = 1) {a : Y} (ha : a ∈ Subgroup.zpowers z) :
-    a = 1 ∨ a = z := by
-  obtain ⟨k, rfl⟩ := ha
-  have hz2 : z ^ 2 = 1 := by rw [pow_two]; exact hz
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left; show z ^ (2 * m) = 1; rw [_root_.zpow_mul]; simp [hz2]
-  · right; show z ^ (2 * m + 1) = z; rw [_root_.zpow_add, _root_.zpow_mul]; simp [hz2]
-
 @[expose] noncomputable def kappa (g₁ : GL (Fin 2) F₁) (g₂ : GL (Fin 2) F₂)
     (h₁ : ∃ μ : F₁, (g₁ : Matrix (Fin 2) (Fin 2) F₁) * (g₁ : Matrix (Fin 2) (Fin 2) F₁) = μ • 1)
     (h₂ : ∃ μ : F₂, (g₂ : Matrix (Fin 2) (Fin 2) F₂) * (g₂ : Matrix (Fin 2) (Fin 2) F₂) = μ • 1) :
@@ -726,7 +677,7 @@ theorem ker_psi : (S.psi g₁ g₂ h₁ h₂ hg₁ hg₂).ker = Subgroup.zpowers
         rw [← S.inter]
         refine ⟨(S.e₁.symm A).2, ?_⟩
         rw [hab]; exact S.I₂.inv_mem (S.e₂.symm B).2
-      rcases mem_zpowers_of_sq S.z_sq hmem with h0 | h0
+      rcases zpowers_cases S.z_sq hmem with h0 | h0
       · have hA : A = 1 := by
           have h1 : S.e₁.symm A = 1 := Subtype.ext h0
           have := congrArg S.e₁ h1
@@ -998,28 +949,6 @@ section PGL
 
 open Matrix.ProjGenLinGroup
 
-theorem neg_one_mem_center : (-1 : SL(2, F)) ∈ Subgroup.center SL(2, F) := by
-  rw [Matrix.SpecialLinearGroup.mem_center_iff]
-  refine ⟨-1, by simp, ?_⟩
-  rw [Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one, Matrix.scalar_apply]
-  ext i j
-  by_cases hij : i = j <;> simp [hij]
-
-theorem eq_one_or_neg_one_of_mem_center {B : SL(2, F)} (hB : B ∈ Subgroup.center SL(2, F)) :
-    B = 1 ∨ B = -1 := by
-  obtain ⟨r, hr, hrB⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hB
-  have hr2 : r * r = 1 := by simpa [sq] using hr
-  rcases mul_self_eq_one_iff.mp hr2 with rfl | rfl
-  · left
-    apply Subtype.ext
-    rw [← hrB]; simp
-  · right
-    apply Subtype.ext
-    rw [← hrB, Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one,
-      Matrix.scalar_apply]
-    ext i j
-    by_cases hij : i = j <;> simp [hij]
-
 theorem mk_sq_eq_one {g : GL (Fin 2) F}
     (h : ∃ μ : F, (g : Matrix (Fin 2) (Fin 2) F) * (g : Matrix (Fin 2) (Fin 2) F) = μ • 1) :
     (mk g : PGL(2, F)) * mk g = 1 := by
@@ -1098,11 +1027,6 @@ end PGLHom
 section PGLQuotient
 
 open Matrix.ProjGenLinGroup
-
-theorem liftOfSurjective_apply' {G H K : Type*} [Group G] [Group H] [Group K] (f : G →* H)
-    (hf : Function.Surjective f) (g : G →* K) (hg : f.ker ≤ g.ker) (x : G) :
-    (MonoidHom.liftOfSurjective f hf ⟨g, hg⟩) (f x) = g x := by
-  simp [MonoidHom.liftOfSurjective]
 
 variable {F₁ F₂ : Type} [Field F₁] [Field F₂] {Y : Type} [Group Y]
 
@@ -1262,3 +1186,146 @@ variable {F₁ F₂ : Type} [Field F₁] [Field F₂] {Y : Type} [Group Y]
 end Charts
 
 end CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab
+
+end
+
+namespace CFSG.GH74.Generic.BProg.B2.GenLocG2OuterShape
+open CFSG
+open Subgroup
+open CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab
+open scoped MatrixGroups commutatorElement Pointwise
+variable {Y : Type} [Group Y] {F₁ : Type} {F₂ : Type} [Field F₁] [Field F₂] (S : Shape Y F₁ F₂)
+
+public theorem mem_E_or (y : Y) : y ∈ S.I₁ ⊔ S.I₂ ∨ y * S.t ∈ S.I₁ ⊔ S.I₂ := by
+  have := S.normal₁
+  have := S.normal₂
+  have hy : y ∈ S.I₁ ⊔ S.I₂ ⊔ zpowers S.t := by rw [S.gen]; trivial
+  have h := Subgroup.normal_mul (S.I₁ ⊔ S.I₂) (zpowers S.t)
+  have hy' : y ∈ ((S.I₁ ⊔ S.I₂ : Subgroup Y) : Set Y) * ((zpowers S.t : Subgroup Y) : Set Y) := by
+    rw [← h]; exact hy
+  obtain ⟨e, he, s, hs, rfl⟩ := hy'
+  rcases zpowers_cases S.t_sq hs with rfl | rfl
+  · left; simpa using he
+  · right
+    have : e * S.t * S.t = e := by rw [mul_assoc, S.t_sq, mul_one]
+    rw [this]; exact he
+
+end CFSG.GH74.Generic.BProg.B2.GenLocG2OuterShape
+
+namespace CFSG.GH74.GLS.IVK.Proofs2.Ivk94
+open CFSG.GH74.GLS
+open Subgroup
+open CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab
+open scoped MatrixGroups
+
+public theorem shape_card_eq {Y : Type} [Group Y] {F₁ F₂ : Type} [Field F₁] [Field F₂] [Finite F₁]
+    [Finite F₂] (S : Shape Y F₁ F₂) :
+    Nat.card Y = Nat.card SL(2, F₁) * Nat.card SL(2, F₂) := by
+  have h₁ := S.sq_scalar₁
+  have h₂ := S.sq_scalar₂
+  have hsurj := S.psi_surjective S.g₁ S.g₂ h₁ h₂ rfl rfl
+  have hker := S.ker_psi S.g₁ S.g₂ h₁ h₂ rfl rfl
+  have hrange : (S.psi S.g₁ S.g₂ h₁ h₂ rfl rfl).range = ⊤ := MonoidHom.range_eq_top.2 hsurj
+  have hk2 : Nat.card (S.psi S.g₁ S.g₂ h₁ h₂ rfl rfl).ker = 2 := by
+    rw [hker, Nat.card_zpowers]
+    refine orderOf_eq_prime ?_ ?_
+    · have hsq : ((-1 : SL(2, F₁)), (-1 : SL(2, F₂))) ^ 2 = 1 := by
+        rw [pow_two]
+        exact Prod.ext neg_one_mul_neg_one_sl2
+          neg_one_mul_neg_one_sl2
+      show (SemidirectProduct.inl ((-1 : SL(2, F₁)), (-1 : SL(2, F₂))) :
+        Pgrp S.g₁ S.g₂ h₁ h₂) ^ 2 = 1
+      rw [← map_pow, hsq, map_one]
+    · intro h
+      have h' : ((-1 : SL(2, F₁)), (-1 : SL(2, F₂))) = 1 :=
+        SemidirectProduct.inl_injective (by rw [map_one]; exact h)
+      have h1 : (-1 : SL(2, F₁)) = 1 := congrArg Prod.fst h'
+      apply S.z_ne
+      have h2 := S.symm_neg_one₁
+      rw [h1, map_one] at h2
+      exact (congrArg Subtype.val h2).symm
+  have hcardP : Nat.card (Pgrp S.g₁ S.g₂ h₁ h₂) =
+      Nat.card SL(2, F₁) * Nat.card SL(2, F₂) * 2 := by
+    rw [Nat.card_congr SemidirectProduct.equivProd, Nat.card_prod, Nat.card_prod]
+    have : Nat.card ℤˣ = 2 := by
+      rw [Nat.card_eq_two_iff]
+      refine ⟨1, -1, by decide, Set.eq_univ_iff_forall.2 fun u => ?_⟩
+      rcases Int.units_eq_one_or u with rfl | rfl <;> simp
+    rw [this]
+  have h := Subgroup.card_ker_mul_card_range (S.psi S.g₁ S.g₂ h₁ h₂ rfl rfl)
+  rw [hk2, hrange, Subgroup.card_top, hcardP] at h
+  linarith
+
+end CFSG.GH74.GLS.IVK.Proofs2.Ivk94
+
+namespace CFSG.GH74.Generic.BProg.B2.GenLocG2Inner
+open Subgroup
+open scoped MatrixGroups
+open CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab
+variable {X : Type} [Group X] {F₁ : Type} {F₂ : Type} [Field F₁] [Field F₂] (S : Shape X F₁ F₂)
+
+public theorem eq_one_or_z_of_sq₁ (h2 : (2 : F₁) ≠ 0) {a : X} (ha : a ∈ S.I₁) (hsq : a * a = 1) :
+    a = 1 ∨ a = S.z := by
+  have hA : (S.e₁ ⟨a, ha⟩) ^ 2 = 1 := by
+    rw [← map_pow, pow_two]
+    have : (⟨a, ha⟩ : S.I₁) * ⟨a, ha⟩ = 1 := Subtype.ext hsq
+    rw [this, map_one]
+  by_cases h1 : S.e₁ ⟨a, ha⟩ = 1
+  · left
+    have : (⟨a, ha⟩ : S.I₁) = 1 := S.e₁.injective (by rw [h1, map_one])
+    exact congrArg Subtype.val this
+  · right
+    have h3 := SL2_coe_eq_neg_one_of_sq h2 _ hA h1
+    have h4 : S.e₁ ⟨a, ha⟩ = S.e₁ ⟨S.z, S.z_mem₁⟩ := by
+      rw [S.e₁_z]
+      apply Subtype.ext
+      rw [h3, Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one]
+    exact congrArg Subtype.val (S.e₁.injective h4)
+
+end CFSG.GH74.Generic.BProg.B2.GenLocG2Inner
+
+namespace CFSG.GH74.Generic.BProg.B2.GenLocG2Inner
+open Subgroup
+open scoped MatrixGroups
+open CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab
+variable {X : Type} [Group X] {F₁ : Type} {F₂ : Type} [Field F₁] [Field F₂] (S : Shape X F₁ F₂)
+
+public theorem eq_top_of_N_le {Y : Subgroup X} (hN : S.I₁ ⊔ S.I₂ ≤ Y) {x : X} (hx : x ∈ Y)
+    (hxN : x ∉ S.I₁ ⊔ S.I₂) : Y = ⊤ := by
+  have := S.normal₁
+  have := S.normal₂
+  rw [eq_top_iff]
+  intro y _
+  have hxt : x * S.t ∈ Y := by
+    rcases GenLocG2OuterShape.mem_E_or S x with h | h
+    · exact absurd h hxN
+    · exact hN h
+  have ht : S.t ∈ Y := by
+    have := Y.mul_mem (Y.inv_mem hx) hxt
+    simpa using this
+  rcases GenLocG2OuterShape.mem_E_or S y with h | h
+  · exact hN h
+  · have := Y.mul_mem (hN h) ht
+    rwa [mul_assoc, S.t_sq, mul_one] at this
+
+end CFSG.GH74.Generic.BProg.B2.GenLocG2Inner
+
+namespace CFSG.ClassicalInvolution.Q3.TA3.Q3Sh
+open CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab
+open Matrix
+open scoped MatrixGroups
+variable {X : Type} [Group X] {F₁ : Type} {F₂ : Type} [Field F₁] [Field F₂] (Sh : Shape X F₁ F₂)
+
+public theorem _root_.CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab.Shape.eq_one_or_eq_z_of_central₁ {a : X} (ha : a ∈ Sh.I₁) (h : ∀ x ∈ Sh.I₁, a * x = x * a) :
+    a = 1 ∨ a = Sh.z := by
+  have hcen : Sh.e₁ ⟨a, ha⟩ ∈ Subgroup.center SL(2, F₁) := by
+    rw [Subgroup.mem_center_iff]
+    intro A
+    obtain ⟨x, rfl⟩ := Sh.e₁.surjective A
+    rw [← map_mul, ← map_mul]
+    exact congrArg Sh.e₁ (Subtype.ext (h x x.2).symm)
+  rcases eq_one_or_neg_one_of_mem_center hcen with h1 | h1
+  · exact Or.inl (congrArg Subtype.val (Sh.e₁.injective (h1.trans (map_one _).symm)))
+  · exact Or.inr (congrArg Subtype.val (Sh.e₁.injective (h1.trans Sh.e₁_z.symm)))
+
+end CFSG.ClassicalInvolution.Q3.TA3.Q3Sh

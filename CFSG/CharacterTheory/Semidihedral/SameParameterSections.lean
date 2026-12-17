@@ -1,6 +1,9 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.LocalPrincipalCompatibility
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -25,7 +28,7 @@ variable {G : Type*} [Group G]
 theorem exists_rotation_or_exterior (n : ℕ) (hn : 3 ≤ n) (x : SemidihedralGroup n) :
     (∃ v : ℤ, x = r n ^ v) ∨ ∃ v : ℤ, x = r n ^ v * s n := by
   obtain ⟨⟨i, b⟩, rfl⟩ := (coordinateEquiv n hn).symm.surjective x
-  rcases exponent_cases b with rfl | rfl
+  rcases zmod2_cases b with rfl | rfl
   · left
     refine ⟨(i.val : ℤ), ?_⟩
     change element n hn i 0 = _
@@ -90,7 +93,7 @@ theorem two_element_fusion [Finite G] (n : ℕ) (hn : 4 ≤ n)
   have hax : IsConj a (e x : G) := by simpa only [hx] using hay
   have hxne : (e x : G) ≠ 1 := by
     intro hxone
-    have hh := conjugate_orderOf_eq hax
+    have hh := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hax
     rw [hxone, orderOf_one] at hh
     exact ha (orderOf_eq_one_iff.mp hh)
   rcases exists_rotation_or_exterior n (by omega) x with ⟨v, rfl⟩ | ⟨v, rfl⟩
@@ -178,11 +181,6 @@ theorem twoSection_normal_form {t x : G} (hx : x ∈ twoSection t) :
     rw [← hprod, ← hg]
     group
 
-theorem character_eq_of_isConj (V : FiniteComplexRepresentation G) {a b : G}
-    (hab : IsConj a b) : V.character a = V.character b := by
-  obtain ⟨g, rfl⟩ := isConj_iff.mp hab
-  exact (Representation.char_conj V.representation a g).symm
-
 theorem pairing_of_section_agreement [Fintype G] (A : Set G)
     (hA : ∀ x ∈ A, x⁻¹ ∈ A) (f g W : G → ℂ) (c : ℂ)
     (hfg : ∀ x ∈ A, f x = c * g x) (hW : ∀ x ∉ A, W x = 0) :
@@ -254,10 +252,10 @@ theorem restriction_on_involution_section (U : Subgroup G) (t : U)
       congrArg (fun z : U => (z : G)) hconj
   calc
     V.character (x : G) = V.character ((t : G) * ((y : U) : G)) :=
-      character_eq_of_isConj V (isConj_iff.mpr ⟨(g : G), hGconj⟩)
+      RotationCongruence.character_eq_of_isConj V (isConj_iff.mpr ⟨(g : G), hGconj⟩)
     _ = lambda * W.character (t * (y : U)) := hvalues y hy
     _ = lambda * W.character x := by
-      rw [← character_eq_of_isConj W (isConj_iff.mpr ⟨g, hconj⟩)]
+      rw [← RotationCongruence.character_eq_of_isConj W (isConj_iff.mpr ⟨g, hconj⟩)]
 
 open scoped Classical in
 theorem actual_family_involution_section_restrictions {G : Type} [Group G] [Fintype G]
@@ -318,22 +316,12 @@ theorem actual_family_involution_section_restrictions {G : Type} [Group G] [Fint
       rcases he with rfl | rfl <;> ring)
   exact fun x hx => ⟨h₁ x hx, h₂ x hx, h₃ x hx⟩
 
-theorem subgroup_sylow_of_odd_index [Finite G] (U : Subgroup G) (hodd : Odd U.index)
-    (S : Sylow 2 U) : ∃ S' : Sylow 2 G,
-      (S' : Subgroup G) = S.toSubgroup.map U.subtype := by
-  have hnot2 : ¬ 2 ∣ U.index := fun h =>
-    (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h)
-  refine ⟨Sylow.ofCard _ ?_, Sylow.coe_ofCard _ _⟩
-  rw [Subgroup.card_map_of_injective U.subtype_injective, Sylow.card_eq_multiplicity,
-    ← U.card_mul_index, Nat.factorization_mul Nat.card_pos.ne' Subgroup.index_ne_zero_of_finite,
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hnot2, add_zero]
-
 theorem subgroup_sylow_presentation [Finite G] (U : Subgroup G) (hodd : Odd U.index)
     (n : ℕ) (S : Sylow 2 U) (e : SemidihedralGroup n ≃* S) :
     ∃ (S' : Sylow 2 G) (e' : SemidihedralGroup n ≃* S'),
       (S' : Subgroup G) = S.toSubgroup.map U.subtype ∧
         ∀ x, (e' x : G) = ((e x : U) : G) := by
-  obtain ⟨S', hS⟩ := subgroup_sylow_of_odd_index U hodd S
+  obtain ⟨S', hS⟩ := GH74.GLS.Stage2.Final.ModelBlock.sylow_of_odd_index U hodd S
   let e' := e.trans ((S.toSubgroup.equivMapOfInjective U.subtype U.subtype_injective).trans
     (MulEquiv.subgroupCongr hS.symm))
   exact ⟨S', e', hS, fun _ => rfl⟩

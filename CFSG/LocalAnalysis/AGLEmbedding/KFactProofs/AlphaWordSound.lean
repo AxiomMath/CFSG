@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaWordDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaSound
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.RankThreeSound
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -12,14 +13,6 @@ namespace CFSG.AGLEmbedding.R3
   fun k i => ((L.getD (n * k.val + i.val) 0 : ℕ) : ZMod p)
 
 theorem actMatN_eq_toMatL (p n : ℕ) (g : NAct) : actMatN p n g = toMatL p n g.mat := rfl
-
-theorem foldl_add_range (f : ℕ → ℕ) (n a : ℕ) :
-    (List.range n).foldl (fun acc j => acc + f j) a = a + ∑ j ∈ Finset.range n, f j := by
-  induction n generalizing a with
-  | zero => simp
-  | succ n ih =>
-    rw [List.range_succ, List.foldl_append, ih, Finset.sum_range_succ]
-    simp [add_assoc]
 
 theorem idx_div (n i j : ℕ) (hj : j < n) : (n * i + j) / n = i := by
   have hn : 0 < n := by omega
@@ -405,3 +398,19 @@ theorem moduleDatum_of_modCheckW [Finite (NativeSporadic.seedMonoid c d 1 sA sB)
 end Main
 
 end CFSG.AGLEmbedding.R3
+
+end
+
+namespace CFSG.HardMathSupport.Timmesfeld.SporadicRank
+open CFSG.AGLEmbedding
+open CFSG.AGLEmbedding.R3
+variable {X : Type} [Group X] {p : ℕ} [Fact p.Prime]
+
+public theorem actsBy_unique (D : ModuleSpec X p) {x : X} {A A' : Matrix (Fin D.n) (Fin D.n) (ZMod p)}
+    (h : ActsBy D x A) (h' : ActsBy D x A') : A = A' := by
+  have : NeZero p := ⟨(Fact.out : p.Prime).ne_zero⟩
+  ext k i
+  have := D.elt_injective ((h i).symm.trans (h' i))
+  exact congrFun this k
+
+end CFSG.HardMathSupport.Timmesfeld.SporadicRank

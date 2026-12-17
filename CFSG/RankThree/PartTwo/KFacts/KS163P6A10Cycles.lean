@@ -294,8 +294,8 @@ private theorem exists_three_orbits (hB : CFSG.Open.IsElemAbelian 3 B)
     fun p hp1 hp2 hp3 g => smul_eq_of_notMem_three_orbits ha3 hb3 hc3 hab hac hbc hp1 hp2 hp3 g⟩
 
 private theorem disjoint_support_of_subset {u v : Equiv.Perm (Fin 10)} {S T : Set (Fin 10)}
-    (hu : (u.support : Set (Fin 10)) ⊆ S) (hv : (v.support : Set (Fin 10)) ⊆ T)
-    (hST : Disjoint S T) : Disjoint u.support v.support := by
+    (hu : (u.supportFinset : Set (Fin 10)) ⊆ S) (hv : (v.supportFinset : Set (Fin 10)) ⊆ T)
+    (hST : Disjoint S T) : Disjoint u.supportFinset v.supportFinset := by
   rw [← Finset.disjoint_coe]
   exact Disjoint.mono hu hv hST
 
@@ -306,7 +306,7 @@ private theorem exists_threeCycle_support_subset (hB : CFSG.Open.IsElemAbelian 3
     (hc3 : Nat.card (MulAction.orbit B c) = 3)
     (hfix : ∀ p, p ∉ MulAction.orbit B a → p ∉ MulAction.orbit B b →
       p ∉ MulAction.orbit B c → ∀ g : B, g • p = p) :
-    ∃ x ∈ B, x.IsThreeCycle ∧ (x.support : Set (Fin 10)) ⊆ MulAction.orbit B a := by
+    ∃ x ∈ B, x.IsThreeCycle ∧ (x.supportFinset : Set (Fin 10)) ⊆ MulAction.orbit B a := by
   have ha3n : (MulAction.orbit B a).ncard = 3 := ha3
   have hb3n : (MulAction.orbit B b).ncard = 3 := hb3
   have hc3n : (MulAction.orbit B c).ncard = 3 := hc3
@@ -346,36 +346,36 @@ private theorem exists_threeCycle_support_subset (hB : CFSG.Open.IsElemAbelian 3
     exact hk1 (Subtype.ext (Subtype.ext h))
   have hx3 : x ^ 3 = 1 := by
     simpa [x] using hB.2 (k : B) (k : B).2
-  have hsup : (x.support : Set (Fin 10)) ⊆ MulAction.orbit B a := by
+  have hsup : (x.supportFinset : Set (Fin 10)) ⊆ MulAction.orbit B a := by
     intro p hp
     by_contra hpout
     rcases em (p ∈ MulAction.orbit B b) with hpb | hpb
     · have h : x p = p := smul_eq_of_mem_stabilizer_of_mem_orbit hB hpb (k.2).1
-      exact (Equiv.Perm.mem_support.mp hp) h
+      exact (Equiv.Perm.mem_supportFinset_iff.mp hp) h
     · rcases em (p ∈ MulAction.orbit B c) with hpc | hpc
       · have h : x p = p := smul_eq_of_mem_stabilizer_of_mem_orbit hB hpc (k.2).2
-        exact (Equiv.Perm.mem_support.mp hp) h
+        exact (Equiv.Perm.mem_supportFinset_iff.mp hp) h
       · have h : x p = p := hfix p hpout hpb hpc (k : B)
-        exact (Equiv.Perm.mem_support.mp hp) h
-  have hcard_le : x.support.card ≤ 3 := by
-    calc x.support.card = ((x.support : Set (Fin 10))).ncard := (Set.ncard_coe_finset _).symm
+        exact (Equiv.Perm.mem_supportFinset_iff.mp hp) h
+  have hcard_le : x.supportFinset.card ≤ 3 := by
+    calc x.supportFinset.card = ((x.supportFinset : Set (Fin 10))).ncard := (Set.ncard_coe_finset _).symm
       _ ≤ (MulAction.orbit B a).ncard := Set.ncard_le_ncard hsup
       _ = 3 := ha3n
-  have hcard_ge : 2 ≤ x.support.card := Equiv.Perm.two_le_card_support_of_ne_one hxne
-  have hcard3 : x.support.card = 3 := by
-    rcases Nat.lt_or_ge x.support.card 3 with h | h
-    · have h2 : x.support.card = 2 := by omega
-      have hswap : x.IsSwap := Equiv.Perm.card_support_eq_two.mp h2
+  have hcard_ge : 2 ≤ x.supportFinset.card := Equiv.Perm.two_le_card_supportFinset_of_ne_one hxne
+  have hcard3 : x.supportFinset.card = 3 := by
+    rcases Nat.lt_or_ge x.supportFinset.card 3 with h | h
+    · have h2 : x.supportFinset.card = 2 := by omega
+      have hswap : x.IsSwap := Equiv.Perm.card_supportFinset_eq_two.mp h2
       have hdvd : orderOf x ∣ 3 := orderOf_dvd_iff_pow_eq_one.mpr hx3
       rw [hswap.orderOf] at hdvd
       norm_num at hdvd
     · exact le_antisymm hcard_le h
-  exact ⟨x, (k : B).2, card_support_eq_three_iff.mp hcard3, hsup⟩
+  exact ⟨x, (k : B).2, card_supportFinset_eq_three_iff.mp hcard3, hsup⟩
 
 theorem exists_threeCycles {B : Subgroup (Equiv.Perm (Fin 10))}
     (hB : CFSG.Open.IsElemAbelian 3 B) (hB27 : Nat.card B = 27) :
     ∃ x : Fin 3 → Equiv.Perm (Fin 10), (∀ i, x i ∈ B) ∧ (∀ i, (x i).IsThreeCycle) ∧
-      ∀ i j, i ≠ j → Disjoint (x i).support (x j).support := by
+      ∀ i j, i ≠ j → Disjoint (x i).supportFinset (x j).supportFinset := by
   obtain ⟨a, b, c, ha3, hb3, hc3, hab, hac, hbc, hfix⟩ := exists_three_orbits hB hB27
   obtain ⟨x0, hx0B, hx0, hsup0⟩ :=
     exists_threeCycle_support_subset hB hB27 ha3 hb3 hc3 hfix

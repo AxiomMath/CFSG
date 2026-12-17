@@ -49,9 +49,9 @@ private theorem ker_eq_center_and_mem_iff {H : Type} [Group H] {Δ : Set (Subgro
       simpa only [hX₀] using hA
     obtain ⟨y, rfl⟩ := h.cls.root.exists_conjSub_eq hA' hX
     obtain ⟨g, rfl⟩ := hsurj y
-    exact ⟨g, ModelRank.conjSub_map _ _ _⟩
+    exact ⟨g, CaseH.conjSub_map _ _ _⟩
   · rintro ⟨g, rfl⟩
-    rw [← ModelRank.conjSub_map, hX₀]
+    rw [← CaseH.conjSub_map, hX₀]
     exact h.cls.root.conjSub_mem hA _
 
 

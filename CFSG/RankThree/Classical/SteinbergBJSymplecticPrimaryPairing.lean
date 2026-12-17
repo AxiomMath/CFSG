@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KC.OrthogonalReciprocal
 public import CFSG.RankThree.PartOne.KC.UnitaryPrimaryPairing
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 
@@ -10,7 +11,7 @@ namespace CFSG.RankThree.Classical
 
 open Polynomial Module CFSG.LocalAnalysis.ComponentInitial CFSG.RankThree.PartOne.KCPrimary
 open CFSG.RankThree.PartOne.KCUnitary (coeff_zero_ne_zero_of_mem_primaryFactors
-  eq_sum_primaryProjection finrank_le_of_forall_eq_zero injective_unit)
+  eq_sum_primaryProjection finrank_le_of_forall_eq_zero)
 open CFSG.RankThree.PartOne.KCOrthogonal (reciprocalPolynomial natDegree_reciprocalPolynomial
   monic_reciprocalPolynomial reciprocalPolynomial_reciprocalPolynomial
   irreducible_reciprocalPolynomial aeval_reciprocalPolynomial_of_unit)
@@ -323,3 +324,67 @@ theorem adj_primaryProjection {a : K[X]} (ha : a ∈ primaryFactors (x : Module.
 end AltPrimaryData
 
 end CFSG.RankThree.Classical
+
+end
+
+namespace CFSG.StandardType
+open CFSG
+open Polynomial
+open CFSG.RankThree.PartOne.KCOrthogonal
+
+public theorem ggK1CMu_not_selfDual_of_degree_one {K : Type} [Field K] {p : ℕ}
+    (hp : p.Prime) (hp2 : p ≠ 2)
+    {h : K[X]} [Fact (Irreducible h)] (hmon : h.Monic) (hdeg : h.natDegree = 1)
+    (hord : orderOf (AdjoinRoot.root h) = p) : reciprocalPolynomial h ≠ h := by
+  intro hself
+  set rho := AdjoinRoot.root h with hrho
+  have hrhop : rho ^ p = 1 := by rw [← hord]; exact pow_orderOf_eq_one rho
+  have hrho0 : rho ≠ 0 := by
+    intro h0
+    rw [h0, zero_pow hp.ne_zero] at hrhop
+    exact zero_ne_one hrhop
+  have hrhoinv : rho ^ (p - 1) = rho⁻¹ := by
+    have hmul : rho ^ (p - 1) * rho = 1 := by
+      rw [← pow_succ, Nat.sub_add_cancel hp.one_le, hrhop]
+    exact eq_inv_of_mul_eq_one_left hmul
+  have hrhoroot : aeval rho h = 0 := by
+    rw [AdjoinRoot.aeval_eq, AdjoinRoot.mk_self]
+  have hstar : aeval rho⁻¹ (reciprocalPolynomial h) = 0 := by
+    have hrhoinv0 : rho⁻¹ ≠ 0 := inv_ne_zero hrho0
+    have := aeval_reciprocalPolynomial_of_unit (Units.mk0 (rho⁻¹) hrhoinv0) h
+    rw [Units.val_mk0, Units.val_inv_eq_inv_val, Units.val_mk0, inv_inv] at this
+    rw [this, hrhoroot, mul_zero, smul_zero]
+  have hrhoinvh : aeval rho⁻¹ h = 0 := by
+    have := hstar
+    rwa [hself] at this
+  have hc1 : h.coeff 1 = 1 := by
+    have hlead : h.coeff h.natDegree = 1 := hmon.leadingCoeff
+    rwa [hdeg] at hlead
+  have hXc : h = X + C (h.coeff 0) := by
+    conv_lhs => rw [eq_X_add_C_of_natDegree_le_one (le_of_eq hdeg)]
+    rw [hc1, C_1, one_mul]
+  have hdecomp : aeval rho h = rho + algebraMap K (AdjoinRoot h) (h.coeff 0) := by
+    calc aeval rho h = aeval rho (X + C (h.coeff 0)) :=
+          congrArg (fun p : K[X] => aeval rho p) hXc
+      _ = rho + algebraMap K (AdjoinRoot h) (h.coeff 0) := by simp
+  have hdecomp' : aeval rho⁻¹ h = rho⁻¹ + algebraMap K (AdjoinRoot h) (h.coeff 0) := by
+    calc aeval rho⁻¹ h = aeval rho⁻¹ (X + C (h.coeff 0)) :=
+          congrArg (fun p : K[X] => aeval rho⁻¹ p) hXc
+      _ = rho⁻¹ + algebraMap K (AdjoinRoot h) (h.coeff 0) := by simp
+  have hval : rho = - algebraMap K (AdjoinRoot h) (h.coeff 0) := by
+    have h1 : rho + algebraMap K (AdjoinRoot h) (h.coeff 0) = 0 := by
+      rw [← hdecomp]; exact hrhoroot
+    exact eq_neg_of_add_eq_zero_left h1
+  have hvalinv : rho⁻¹ = - algebraMap K (AdjoinRoot h) (h.coeff 0) := by
+    have h1 : rho⁻¹ + algebraMap K (AdjoinRoot h) (h.coeff 0) = 0 := by
+      rw [← hdecomp']; exact hrhoinvh
+    exact eq_neg_of_add_eq_zero_left h1
+  have hrhoeq : rho = rho⁻¹ := hval.trans hvalinv.symm
+  have hsq : rho ^ 2 = 1 := by
+    have hmul : rho * rho⁻¹ = 1 := mul_inv_cancel₀ hrho0
+    rw [← hrhoeq] at hmul
+    simpa [sq] using hmul
+  have hpdvd : p ∣ 2 := by rw [← hord]; exact orderOf_dvd_of_pow_eq_one hsq
+  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp hpdvd)
+
+end CFSG.StandardType

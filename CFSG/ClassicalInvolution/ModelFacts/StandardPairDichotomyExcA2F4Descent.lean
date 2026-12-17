@@ -35,7 +35,7 @@ theorem exists_h1_fixed_conj_F4 (p : ℕ) [Fact p.Prime] [CharP k p] [IsAlgClose
       rcases Int.even_or_odd (iform δ (Pi.single i 1) / 2) with h | h
       · left; exact h.neg_one_zpow
       · right; exact h.neg_one_zpow
-  have hFd : entrywiseFrobGL .F4 k p e d = d := entrywiseFrobGL_rootDiagUnit_of_sign p e hsign
+  have hFd : entrywiseFrobGL .F4 k p e d = d := LieType.AlgebraicGroups.entrywiseFrobGL_rootDiagUnit p e hsign
   have hker : ∀ σ ∈ kernelRoots (rootCharHom a'), IsRoot .F4 σ ∧ iform thetaF4 σ = 0 ∧
       rootChar (corootDiagF4 δ (-1 : kˣ)) σ = 1 := by
     intro σ hσ

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Unitary.Finite
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
 
 public section
 
@@ -12,13 +13,6 @@ open Matrix CFSG.LieType.Universal.Unitary
 variable {K : Type*} [Field K] {σ : K ≃+* K} {m : ℕ} [NeZero m]
 
 @[expose] def u0 (m : ℕ) [NeZero m] : Fin m → K := Pi.single 0 1 + Pi.single 1 1
-
-theorem fin_zero_ne_one (hm : 2 ≤ m) : (0 : Fin m) ≠ 1 := by
-  intro h
-  have h' := congrArg Fin.val h
-  simp only [Fin.val_zero, Fin.val_one'] at h'
-  rw [Nat.mod_eq_of_lt (by omega)] at h'
-  omega
 
 @[simp] theorem u0_zero (hm : 2 ≤ m) : u0 (K := K) m 0 = 1 := by
   have h01 : (0 : Fin m) ≠ 1 := fin_zero_ne_one hm
@@ -111,14 +105,6 @@ theorem herm_sum_right {ι : Type*} (x : Fin m → K) (s : Finset ι) (f : ι �
   map_sum (hermL σ x) f s
 
 omit [NeZero m] in
-theorem herm_sum_left {ι : Type*} (s : Finset ι) (f : ι → Fin m → K) (y : Fin m → K) :
-    herm σ (∑ i ∈ s, f i) y = ∑ i ∈ s, herm σ (f i) y := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => rw [Finset.sum_insert ha, Finset.sum_insert ha, herm_add_left, ih]
-
-omit [NeZero m] in
 theorem tailVec_apply_of_ne (hm : 2 ≤ m) {w : Fin (m - 2) → K} {i : Fin m}
     (hi : ∀ j : Fin (m - 2), tailIdx hm j ≠ i) : tailVec (K := K) hm w i = 0 := by
   rw [tailVec, Finset.sum_apply]
@@ -154,7 +140,7 @@ theorem tailVec_mem_u0Perp [CharP K 2] (hm : 2 ≤ m) (w : Fin (m - 2) → K) :
 omit [NeZero m] in
 theorem herm_tailVec (hm : 2 ≤ m) (w w' : Fin (m - 2) → K) :
     herm σ (tailVec (K := K) hm w) (tailVec (K := K) hm w') = herm σ w w' := by
-  rw [tailVec, tailVec, herm_sum_left]
+  rw [tailVec, tailVec, LieType.SeitzGeneration.Centers.herm_sum_left]
   rw [herm_def]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [herm_sum_right]

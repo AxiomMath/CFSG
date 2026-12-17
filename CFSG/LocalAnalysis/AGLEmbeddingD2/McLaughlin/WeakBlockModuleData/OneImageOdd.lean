@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndexResidue
 import CFSG.LocalAnalysis.AGLEmbedding.AscEightSix
 import CFSG.LocalAnalysis.AGLEmbedding.AscEightFour
 import CFSG.LocalAnalysis.AGLEmbedding.AscEightFive
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -122,7 +123,7 @@ theorem false_of_oneImage_centre (hD2 : D1NoXBlock) {G : Type} [Group G] [Finite
   have hfact := CFSG.LocalAnalysis.RankThreeTheoremC.aschbacherLocalFactorization_proved
   have h84 : Asc81bEightFour := asc81bEightFour_of_factorization hfact
   have h86 : Asc81bEightSix :=
-    asc81bEightSix_of_bhs CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
+    CFSG.AGLEmbedding.asc81bEightSix_of_tenThree CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
   have hX : NoXBlockFor G := hD2.noXBlockFor hctx.glob.toD1Global
   have hH := hctx.esc.pRank_H
   set S := pCoreOf 2 H with hS
@@ -172,7 +173,7 @@ theorem false_of_oneImage_centre (hD2 : D1NoXBlock) {G : Type} [Group G] [Finite
     exact (Subgroup.mem_normalizer_iff.mp hinvL _).mp hZ₀.1
   have hw'C : mk w' ∈ Cb := by
     rw [hw'e]
-    exact mem_centralizer_conj_of_mem_normalizer hinvL hZ₀.2
+    exact centralizer_normalized hinvL hZ₀.2
   have hw'1 : mk w' ≠ 1 := by
     intro h1
     apply hw1
@@ -188,9 +189,9 @@ theorem false_of_oneImage_centre (hD2 : D1NoXBlock) {G : Type} [Group G] [Finite
     have hnC : ∀ x, x ∈ Cb ↔ mk n₀ * x * (mk n₀)⁻¹ ∈ Cb := by
       intro x
       constructor
-      · exact fun hx => mem_centralizer_conj_of_mem_normalizer hnL hx
+      · exact fun hx => centralizer_normalized hnL hx
       · intro hx
-        have := mem_centralizer_conj_of_mem_normalizer (Subgroup.inv_mem _ hnL) hx
+        have := centralizer_normalized (Subgroup.inv_mem _ hnL) hx
         have e : (mk n₀)⁻¹ * (mk n₀ * x * (mk n₀)⁻¹) * ((mk n₀)⁻¹)⁻¹ = x := by group
         rwa [e] at this
     rw [Subgroup.mem_normalizer_iff] at hnR hnL ⊢
@@ -235,7 +236,7 @@ theorem false_of_oneImage_oddIndex (hLF : LargeFieldParabolic) (h418 : Agl418)
   have hfact := CFSG.LocalAnalysis.RankThreeTheoremC.aschbacherLocalFactorization_proved
   have h85 : Asc81bEightFive := asc81bEightFive_of_factorization hfact
   have h86 : Asc81bEightSix :=
-    asc81bEightSix_of_bhs CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
+    CFSG.AGLEmbedding.asc81bEightSix_of_tenThree CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
   have hX : NoXBlockFor G := hD2.noXBlockFor hctx.glob.toD1Global
   have hH := hctx.esc.pRank_H
   have hthree : ∀ L : Subgroup G, IsWeakSBlock M (pCoreOf 2 H) L →
@@ -298,7 +299,7 @@ theorem false_of_oneImage_oddIndex (hLF : LargeFieldParabolic) (h418 : Agl418)
       have hnsyl : ¬ IsSylowTwoOf (pCoreOf 2 PL) Lb := by
         rw [← h2.2.2]
         exact hnot.2 h2
-      have hel' : IsElemAbelian 3 Rb := CFSG.AGLEmbeddingD2.isElemAbelian_barM hel
+      have hel' : IsElemAbelian 3 Rb := AGLEmbedding.isElemAbelian_barM_of_isElemAbelian hel
       have hc9 : Nat.card Rb = 9 :=
         (card_barM_of_isPGroup_three hpr.isPGroup_R hpr.le_M).trans h9
       have hidx : ¬ 3 ∣ Rb.relIndex PL := by

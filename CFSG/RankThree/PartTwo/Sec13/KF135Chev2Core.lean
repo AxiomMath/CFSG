@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartOne.LIT.RankMatrix
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutPSLNonsplitRank
 public import CFSG.LieType.SeitzGeneration.ExcHigh.Product
 public import CFSG.LieType.SeitzGeneration.LowNarrow
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -108,7 +110,7 @@ theorem rankLE1_projSL_two {K : Type} [Field K] [Finite K] {r : ℕ} (hr : r.Pri
     simpa [Units.ext_iff] using this
   have hN : ¬ r ∣ Nat.card ((Subgroup.center (GL (Fin 2) K)).subgroupOf H) :=
     CFSG.RankThree.PartOne.LIT.not_dvd_card_scalars (m := Fintype.card (Fin 2)) hr
-      (by simpa using CFSG.RankThree.PartOne.LIT.not_dvd_two hr hr2) H
+      (by simpa using not_dvd_two hr hr2) H
       fun g hg hc => CFSG.RankThree.PartOne.LIT.pow_card_eq_one_of_det g hc (hH g hg)
   refine RankLE1.of_pRank hr ?_
   show CFSG.Open.pRank r (⊤ : Subgroup (CFSG.PGLModel.projImage H)) ≤ 1

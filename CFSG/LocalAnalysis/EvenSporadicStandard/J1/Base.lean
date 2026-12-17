@@ -5,6 +5,8 @@ public import CFSG.Open.WalterAbelianSylowTwoMilestoneDefs
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 import CFSG.Walter.J1Props.Elt
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -23,13 +25,6 @@ open scoped MatrixGroups
     Nonempty (G ≃* CFSG.Open.walterJ1)
 
 namespace WalterArith
-
-theorem card_psl2_two_pow {f : ℕ} (hf : f ≠ 0) :
-    Nat.card PSL(2, GaloisField 2 f) = 2 ^ f * ((2 ^ f) ^ 2 - 1) := by
-  have hcenter := CFSG.BenderSuzuki.External.huppert614_card_center_of_neg_one_eq_one
-    (K := GaloisField 2 f) (CharTwo.neg_eq 1)
-  have h := CFSG.BenderSuzuki.External.huppert614_card_psl_mul_center (K := GaloisField 2 f)
-  rwa [hcenter, mul_one, GaloisField.card 2 f hf] at h
 
 theorem card_psl2_odd_mul_two {p f : ℕ} [Fact p.Prime] (hp : Odd p) (hf : f ≠ 0) :
     Nat.card PSL(2, GaloisField p f) * 2 = p ^ f * ((p ^ f) ^ 2 - 1) := by
@@ -57,13 +52,6 @@ theorem exists_eight_mul_odd {q : ℕ} (hq : q % 8 = 3 ∨ q % 8 = 5) :
     rw [show (8 * k + 5) ^ 2 - 1 = 8 * (8 * k ^ 2 + 10 * k + 3) from
       Nat.sub_eq_of_eq_add (by ring)]
     ring
-
-theorem three_pow_odd_mod_eight (m : ℕ) : 3 ^ (2 * m + 1) % 8 = 3 := by
-  induction m with
-  | zero => norm_num
-  | succ m ih =>
-    rw [show 2 * (m + 1) + 1 = 2 * m + 1 + 2 by ring, pow_add, Nat.mul_mod, ih]
-    norm_num
 
 theorem not_sixteen_dvd_ordRee (m : ℕ) : ¬ 16 ∣ ordRee (3 ^ (2 * m + 1)) := by
   have h8 := three_pow_odd_mod_eight m

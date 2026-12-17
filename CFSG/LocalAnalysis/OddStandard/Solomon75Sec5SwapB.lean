@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5SwapA
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5SwapCentral
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.GLS.Basic
 
 public section
 
@@ -16,14 +18,6 @@ section Aux
 
 variable {X : Type} [Group X] [Finite X] {n : ℕ} {z : X} {Z : Subgroup X}
   {S : Sylow 2 ↥(normalizer (Z : Set X))} {s : X}
-
-theorem le_LPlusIn_of_isPCompIn {H M : Subgroup X} (hM : IsPCompIn 2 H M) : M ≤ LPlusIn H := by
-  classical
-  have hfact : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro m hm
-  refine ⟨⟨m, hM.1 hm⟩, ?_, rfl⟩
-  rw [LPlus_eq_pLayer_sup_NPlus]
-  exact Subgroup.mem_sup_left ((le_sSup hM.2 : M.subgroupOf H ≤ pLayer ↥H 2) hm)
 
 theorem Sec5Comp.le_LPlusIn_centralizer (h : Sec5Data X n z Z S) {A : Subgroup X}
     (hA : Sec5Comp X n (normalizer (Z : Set X)) A) {v : X} (hvZ : v ∈ Z) (hv1 : v ≠ 1) :
@@ -44,7 +38,7 @@ theorem Sec5Comp.le_LPlusIn_centralizer (h : Sec5Data X n z Z S) {A : Subgroup X
     refine LPlusIn_eq_oddCore_sup_of_cover inf_le_right fun c hc => ?_
     have hc' : c ∈ oddCoreOf (centralizer ({v} : Set X)) ⊔
         (normalizer (Z : Set X) ⊓ centralizer ({v} : Set X)) := hcen ▸ hc
-    obtain ⟨o, ho, a, ha, hoa⟩ := (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing
+    obtain ⟨o, ho, a, ha, hoa⟩ := (mem_sup_of_normalizing
       (oddCoreOf (centralizer ({v} : Set X))) (normalizer (Z : Set X) ⊓ centralizer ({v} : Set X))
       (fun x hx => le_normalizer_oddCoreOf _ hx.2) c).1 hc'
     refine ⟨a, ha, a⁻¹ * o * a, ?_, ?_⟩
@@ -54,7 +48,7 @@ theorem Sec5Comp.le_LPlusIn_centralizer (h : Sec5Data X n z Z S) {A : Subgroup X
       simpa [mul_assoc] using this
     · rw [← hoa]; group
   rw [hLeq]
-  exact (le_LPlusIn_of_isPCompIn hAc).trans le_sup_right
+  exact (bcdLayer_le_LPlusIn hAc).trans le_sup_right
 
 omit [Finite X] in
 theorem Sec5Comp.isPGroup_center_quot {H B : Subgroup X} (hB : Sec5Comp X n H B) :
@@ -63,7 +57,7 @@ theorem Sec5Comp.isPGroup_center_quot {H B : Subgroup X} (hB : Sec5Comp X n H B)
   have hc : Nat.card (center (↥B ⧸ pPrimeCore 2 ↥B)) = 2 := hB.2.2.1
   have h0 : IsPGroup 2 ↥(center (↥B ⧸ pPrimeCore 2 ↥B)) :=
     IsPGroup.of_card (n := 1) (by rw [hc, pow_one])
-  obtain ⟨f⟩ := nonempty_quotPPrimeCore_equiv (Subgroup.subgroupOfEquivOfLe hBH)
+  obtain ⟨f⟩ := Stage2.Local.Prop28.quot_pPrimeCore_congr (Subgroup.subgroupOfEquivOfLe hBH)
   exact h0.of_equiv (centerCongr f).symm
 
 theorem Sec5Comp.isPGroup_center_image {H B : Subgroup X} (hB : Sec5Comp X n H B) :
@@ -135,7 +129,7 @@ theorem swap_contra {C M E : Subgroup X} {s : X} (hs2 : s * s = 1)
     rw [Subgroup.subgroupOf_inj, inf_of_le_left hM'C, inf_of_le_left hMC] at h1
     exact h1
   have hcomm₁₂ : ∀ a ∈ K₁, ∀ b ∈ K₂, Commute a b := fun a ha b hb =>
-    commute_of_ne hK₁c hK₂c hK₁₂ ha hb
+    RankThree.PartTwo.Sec16.Comp167.commute_of_isComponent hK₁c hK₂c hK₁₂ ha hb
   have hZ₁ : IsPGroup 2 ↥(center ↥K₁) := hM.isPGroup_center_image
   have hZ₂ : IsPGroup 2 ↥(center ↥K₂) := hM'.isPGroup_center_image
   have hKE₁ : (E.subgroupOf C).map π = K₁ := map_cover_eq hM.isPCompIn hEM hcov
@@ -260,8 +254,8 @@ theorem K0_inf_centralizer_eq_bot_of_swap (hF : Solomon75Frac53) (h : Sec5Data X
   have hE'M' : E' ≤ M' := Subgroup.map_mono hEM
   have hE'n : IsDoubleCoverOfAlt (↥E' ⧸ pPrimeCore 2 ↥E') n := by
     let ψ : ↥E ≃* ↥E' := Subgroup.equivMapOfInjective E _ (MulAut.conj s).injective
-    obtain ⟨f⟩ := nonempty_quotPPrimeCore_equiv ψ
-    exact isDoubleCoverOfAlt_congr' f hEn
+    obtain ⟨f⟩ := Stage2.Local.Prop28.quot_pPrimeCore_congr ψ
+    exact TwoThin.isDoubleCoverOfAlt_of_mulEquiv f hEn
   have hcov' : E'.subgroupOf M' ⊔ pPrimeCore 2 ↥M' = ⊤ :=
     covers_of_card_le hE'M' (by
       rw [natCard_eq_factorial_of_isDoubleCoverOfAlt (by omega) hMc'.2,
@@ -274,7 +268,7 @@ theorem K0_inf_centralizer_eq_bot_of_swap (hF : Solomon75Frac53) (h : Sec5Data X
   have hΛL : E ⊔ E' ≤ LPlusIn (centralizer ({v} : Set X)) := sup_le hEL hE'L
   set OO : Subgroup X := pPrimeCoreOf 2 (LPlusIn (centralizer ({v} : Set X))) with hOO
   have hCn : centralizer ({v} : Set X) ≤ normalizer (OO : Set X) :=
-    (le_normalizer_LPlusIn _).trans (normalizer_le_normalizer_pPrimeCoreOf _)
+    (le_normalizer_LPlusIn _).trans (RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two _)
   refine swap_contra (C := centralizer ({z} : Set X)) hs.sq hMc hMc' hMs hEM hcov hcov'
     (OO := OO) (W₂ := Zs ⊓ centralizer ({v} : Set X)) (odd_card_oddCoreOf _)
     (fun x hx => hCn (LPlusIn_le _ (hΛL hx))) (hS₁.isPGroup_Z.to_le inf_le_left)

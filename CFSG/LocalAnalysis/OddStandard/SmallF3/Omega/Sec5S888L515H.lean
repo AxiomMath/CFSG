@@ -35,7 +35,7 @@ theorem sec5_exists_hctx_of_pair (h52a : Asc82Lemma52a) (h52b : Asc82Lemma52b)
       _ = g⁻¹ * (g * d) := by rw [hd_comm]
       _ = d := by group
   have hI : CFSG.conjugate I g = I :=
-    sec5b513_conjugate_eq_iff.mpr (Subgroup.le_normalizer hgI)
+    sec63P_conjugate_eq_iff.mpr (Subgroup.le_normalizer hgI)
   rw [hgd, hI, ← hzg] at hconj
   exact ⟨CFSG.conjugate S' g, g⁻¹ * r' * g, CFSG.conjugate B' g, CFSG.conjugate A' g,
     CFSG.conjugate K₁' g, CFSG.conjugate K₂' g, g⁻¹ * h' * g, hconj⟩

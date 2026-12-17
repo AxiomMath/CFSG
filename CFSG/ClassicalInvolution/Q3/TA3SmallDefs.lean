@@ -85,3 +85,14 @@ structure SmallLeaves : Prop where
   twin : SmallTwinLeaf
 
 end CFSG.ClassicalInvolution.Q3.TA3
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.TA3
+
+public theorem smallSimpleLeaf_of_split {P Q₃ Q : ∀ (F : Type) [Group F], Prop}
+    (hsplit : ∀ (F : Type) [Group F], P F → Q₃ F ∨ Q F) (h₃ : SmallSimpleLeaf Q₃)
+    (h : SmallSimpleLeaf Q) : SmallSimpleLeaf P :=
+  fun Y _ _ _ hA hnab hG hPF => (hsplit _ hPF).elim (h₃ Y hA hnab hG) (h Y hA hnab hG)
+
+end CFSG.ClassicalInvolution.Q3.TA3

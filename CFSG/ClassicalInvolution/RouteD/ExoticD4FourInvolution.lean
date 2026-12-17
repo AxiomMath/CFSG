@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.ExoticD4FourGen
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -109,18 +110,6 @@ section Main
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {a : ℕ} {K : Subgroup G}
   {z : G}
 
-omit [Finite G] in
-theorem center_eq_bot_of_simple [IsSimpleGroup G] (hnab : ∃ x y : G, x * y ≠ y * x) :
-    Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨x, y, hxy⟩ := hnab
-    have hx : x ∈ Subgroup.center G := by
-      rw [h]
-      trivial
-    exact hxy (Subgroup.mem_center_iff.mp hx y).symm
-
 theorem isClassicalMember_of_twin [IsSimpleGroup G] (hnab : ∃ x y : G, x * y ≠ y * x)
     (S : RouteDSetup p f K z) (hloc : LocalShapeT p f a .POmegaPlus 4 (conjClass K) z)
     {N T : Subgroup G} (hN : N ∈ conjClass K) (hT : T ∈ conjClass K)
@@ -171,7 +160,7 @@ theorem isClassicalMember_of_twin [IsSimpleGroup G] (hnab : ∃ x y : G, x * y �
       rw [htop]
       trivial
     exact Subgroup.mem_centralizer_singleton_iff.mp this
-  rw [center_eq_bot_of_simple hnab, Subgroup.mem_bot] at hcentral
+  rw [center_eq_bot_of_nonabelian hnab, Subgroup.mem_bot] at hcentral
   have hsq : w * w = 1 := by
     have h2 := hw.orderOf_eq_two
     have h3 : w ^ 2 = 1 := by

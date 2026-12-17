@@ -2,9 +2,6 @@ module
 
 public import CFSG.Certificates.Kernel.BabyMonster.PairSound
 public import CFSG.Certificates.Kernel.BabyMonster.WfProd
-public import CFSG.Certificates.Kernel.BabyMonster.Seeds.All
-public import CFSG.Certificates.Kernel.BabyMonster.Max5.All
-public import CFSG.Certificates.Kernel.BabyMonster.MultSeven.All
 public import CFSG.Certificates.Kernel.BabyMonster.MultSeven.Vecs
 public import Certificates.Kernel.BabyMonster.Chain
 public import Certificates.Kernel.BabyMonster.Chain2
@@ -37,6 +34,7 @@ public import CFSG.Certificates.Kernel.BabyMonster.Seeds.Check2
 public import CFSG.Certificates.Kernel.BabyMonster.Seeds.Check3
 public import CFSG.Certificates.Kernel.BabyMonster.Seeds.Check4
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -58,11 +56,11 @@ abbrev Good (S : Submonoid Mt) (A : List Nat) : Prop := wfMat A = true ∧ sm A 
 
 theorem gm {A B C : List Nat} (hA : Good S A) (hB : Good S B) (h : AllStrips [B] A C) :
     Good S C :=
-  ⟨wfMat_of_allStrips hA.1 h, by rw [← stripMat_mul1 hA.1 hB.1 h]; exact S.mul_mem hA.2 hB.2⟩
+  ⟨wfMat_of_allStrips hA.1 h, by rw [← CertificateChecks.KernelBM.E35.mulA hA.1 hB.1 h]; exact S.mul_mem hA.2 hB.2⟩
 
 theorem gi {A B : List Nat} (hA : Good S A) (wB : wfMat B = true)
     (h : AllStrips [B] A idStrips) : Good S B :=
-  ⟨wB, MemChain.mem_of_mul_eq_one hA.2 (stripMat_mul1_one hA.1 wB h)⟩
+  ⟨wB, MemChain.mem_of_mul_eq_one hA.2 (CertificateChecks.KernelBM.E35.oneA hA.1 wB h)⟩
 
 theorem chain (hA1 : sm Seeds.A1 ∈ S) (hA2 : sm Seeds.A2 ∈ S) :
     Good S MultSeven.x ∧ Good S MultSeven.h3 ∧ Good S MultSeven.h4 ∧ Good S MultSeven.x2 ∧
@@ -166,19 +164,19 @@ theorem wf_b43q1 : wfMat MultSeven.b43q1 = true := chainTop.2.2.2.2.2.2.2.2.1.1
 theorem wf_b45q1 : wfMat MultSeven.b45q1 = true := chainTop.2.2.2.2.2.2.2.2.2.1
 
 theorem e_x2 : sm MultSeven.x * sm MultSeven.x = sm MultSeven.x2 :=
-  stripMat_mul1 wf_x wf_x (by bm_strips CFSG.KC.BM.MultSeven.c_x2 69)
+  CertificateChecks.KernelBM.E35.mulA wf_x wf_x (by bm_strips CFSG.KC.BM.MultSeven.c_x2 69)
 theorem e_x4 : sm MultSeven.x2 * sm MultSeven.x2 = sm MultSeven.x4 :=
-  stripMat_mul1 wf_x2 wf_x2 (by bm_strips CFSG.KC.BM.MultSeven.c_x4 69)
+  CertificateChecks.KernelBM.E35.mulA wf_x2 wf_x2 (by bm_strips CFSG.KC.BM.MultSeven.c_x4 69)
 theorem e_hx : sm MultSeven.h3 * sm MultSeven.x = sm MultSeven.hx :=
-  stripMat_mul1 wf_h3 wf_x (by bm_strips CFSG.KC.BM.MultSeven.c_hx 69)
+  CertificateChecks.KernelBM.E35.mulA wf_h3 wf_x (by bm_strips CFSG.KC.BM.MultSeven.c_hx 69)
 theorem e_y : sm MultSeven.hx * sm MultSeven.b43q1 = sm MultSeven.y :=
-  stripMat_mul1 wf_hx wf_b43q1 (by bm_strips CFSG.KC.BM.MultSeven.c_y 69)
+  CertificateChecks.KernelBM.E35.mulA wf_hx wf_b43q1 (by bm_strips CFSG.KC.BM.MultSeven.c_y 69)
 theorem e_y2 : sm MultSeven.y * sm MultSeven.y = sm MultSeven.y2 :=
-  stripMat_mul1 wf_y wf_y (by bm_strips CFSG.KC.BM.MultSeven.c_y2 69)
+  CertificateChecks.KernelBM.E35.mulA wf_y wf_y (by bm_strips CFSG.KC.BM.MultSeven.c_y2 69)
 theorem e_b43 : sm MultSeven.h3 * sm MultSeven.h3 = sm MultSeven.b43q1 :=
-  stripMat_mul1 wf_h3 wf_h3 (by bm_strips CFSG.KC.BM.MultSeven.c_b43q1 69)
+  CertificateChecks.KernelBM.E35.mulA wf_h3 wf_h3 (by bm_strips CFSG.KC.BM.MultSeven.c_b43q1 69)
 theorem e_b45 : sm MultSeven.h4 * sm MultSeven.h4 = sm MultSeven.b45q1 :=
-  stripMat_mul1 wf_h4 wf_h4 (by bm_strips CFSG.KC.BM.MultSeven.c_b45q1 69)
+  CertificateChecks.KernelBM.E35.mulA wf_h4 wf_h4 (by bm_strips CFSG.KC.BM.MultSeven.c_b45q1 69)
 
 theorem e_x7 : sm MultSeven.x4 * sm MultSeven.x2 * sm MultSeven.x = 1 := by
   have h := stripMat_mul_eq_one (Ws := [MultSeven.x2, MultSeven.x]) (A := MultSeven.x4)
@@ -186,10 +184,10 @@ theorem e_x7 : sm MultSeven.x4 * sm MultSeven.x2 * sm MultSeven.x = 1 := by
   simpa using h
 
 theorem e_h3 : sm MultSeven.b43q1 * sm MultSeven.h3 = 1 :=
-  stripMat_mul1_one wf_b43q1 wf_h3 (by bm_strips CFSG.KC.BM.MultSeven.sq_h3 69)
+  CertificateChecks.KernelBM.E35.oneA wf_b43q1 wf_h3 (by bm_strips CFSG.KC.BM.MultSeven.sq_h3 69)
 
 theorem e_h4 : sm MultSeven.b45q1 * sm MultSeven.b45q1 = 1 :=
-  stripMat_mul1_one wf_b45q1 wf_b45q1 (by bm_strips CFSG.KC.BM.MultSeven.rot_h4 69)
+  CertificateChecks.KernelBM.E35.oneA wf_b45q1 wf_b45q1 (by bm_strips CFSG.KC.BM.MultSeven.rot_h4 69)
 
 theorem e_xy : sm MultSeven.x * sm MultSeven.y = sm MultSeven.y * sm MultSeven.x := by
   have h := stripMat_mul_eq_of_allStrips2 (Ws := [MultSeven.y]) (Ds := [MultSeven.x])
@@ -326,6 +324,7 @@ theorem orb_rows {V : Nat} {A : List Nat} {m₁ : Nat} (hm1 : m₁ < 64) (hA : w
 noncomputable abbrev Vs : List Nat := [MultSeven.V0, MultSeven.V1, MultSeven.V2, MultSeven.V3, MultSeven.V4,
   MultSeven.V5, MultSeven.V6]
 
+set_option maxRecDepth 100000 in
 theorem orb_parts : Nat.beq (rowsBlk MultSeven.V0 0 1) 1 = true ∧
     Nat.beq (rowsBlk MultSeven.V0 1 6) (rowsBlk (mulS MultSeven.x MultSeven.V0) 0 6) = true ∧
     (∀ j, j < 6 → Vs.getD (j + 1) 0 = mulS MultSeven.y (Vs.getD j 0)) ∧
@@ -334,15 +333,23 @@ theorem orb_parts : Nat.beq (rowsBlk MultSeven.V0 0 1) 1 = true ∧
   simp only [andB_eq, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨-, h0⟩, h1⟩, -⟩, e1⟩, -⟩, e2⟩, -⟩, e3⟩, -⟩, e4⟩, -⟩, e5⟩, -⟩, e6⟩,
     hd⟩ := h
-  refine ⟨h0, h1, ?_, allDistinct_nodup _ hd⟩
+  refine ⟨?_, ?_, ?_, allDistinct_nodup _ hd⟩
+  · with_reducible exact h0
+  · with_reducible exact h1
   intro j hj
   interval_cases j
-  · exact Nat.eq_of_beq_eq_true e1
-  · exact Nat.eq_of_beq_eq_true e2
-  · exact Nat.eq_of_beq_eq_true e3
-  · exact Nat.eq_of_beq_eq_true e4
-  · exact Nat.eq_of_beq_eq_true e5
-  · exact Nat.eq_of_beq_eq_true e6
+  · simp only [Vs, List.getD_cons_succ, List.getD_cons_zero]
+    with_reducible exact Nat.eq_of_beq_eq_true e1
+  · simp only [Vs, List.getD_cons_succ, List.getD_cons_zero]
+    with_reducible exact Nat.eq_of_beq_eq_true e2
+  · simp only [Vs, List.getD_cons_succ, List.getD_cons_zero]
+    with_reducible exact Nat.eq_of_beq_eq_true e3
+  · simp only [Vs, List.getD_cons_succ, List.getD_cons_zero]
+    with_reducible exact Nat.eq_of_beq_eq_true e4
+  · simp only [Vs, List.getD_cons_succ, List.getD_cons_zero]
+    with_reducible exact Nat.eq_of_beq_eq_true e5
+  · simp only [Vs, List.getD_cons_succ, List.getD_cons_zero]
+    with_reducible exact Nat.eq_of_beq_eq_true e6
 
 theorem rows : ∀ j, j < 7 → ∀ t, t < 7 →
     vrow (rowOf (Vs.getD j 0) t) = e0 ᵥ* (sm MultSeven.x ^ t * sm MultSeven.y ^ j)

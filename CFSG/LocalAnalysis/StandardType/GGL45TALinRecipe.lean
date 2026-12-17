@@ -120,7 +120,7 @@ theorem semilinImpl_of_inducedAut (hd : 3 ≤ d) {π : LargeEvenSLGroup (Fin d) 
   rw [QuotientGroup.eq] at h2
   exact h2
 
-private theorem inducedAut_eq_of_induces {R : Type} [Group R] (θ : K ⧸ Subgroup.center K ≃* R)
+public theorem inducedAut_eq_of_induces {R : Type} [Group R] (θ : K ⧸ Subgroup.center K ≃* R)
     {ψ : MulAut K} {φ : MulAut R} (h : LargeEvenInduces θ (fun k k' => k' = ψ k) φ) :
     φ = ggInducedAut θ ψ := by
   ext r

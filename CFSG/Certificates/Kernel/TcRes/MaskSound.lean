@@ -2,6 +2,11 @@ module
 
 public import CFSG.Certificates.Kernel.TcRes.MovedAnaSound
 public import CFSG.Certificates.Kernel.TcRes.C2SweepSound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -51,38 +56,8 @@ end Lanes
 
 section Squash
 
-theorem squash_walk (x : ℕ) : ∀ n ≤ 72, ∀ i, (Nat.rec (motive := fun _ => ℕ) 0
-    (fun g ih => strictN ih fun a => Nat.lor (Nat.shiftLeft a 1)
-      (Nat.land (Nat.shiftRight x (Nat.mul (Nat.sub 71 g) 5)) 1)) n).testBit i =
-      (decide (i < n) && x.testBit (5 * (72 - n + i))) := by
-  intro n
-  induction n with
-  | zero => intro _ i; simp
-  | succ n ih =>
-    intro hn i
-    change (strictN (Nat.rec (motive := fun _ => ℕ) 0
-      (fun g ih => strictN ih fun a => Nat.lor (Nat.shiftLeft a 1)
-        (Nat.land (Nat.shiftRight x (Nat.mul (Nat.sub 71 g) 5)) 1)) n) fun a =>
-          Nat.lor (Nat.shiftLeft a 1) (Nat.land (Nat.shiftRight x (Nat.mul (Nat.sub 71 n) 5)) 1)).testBit i = _
-    rw [strictN_eq, nlor, nshl, nland, nshr, nmul, nsub, Nat.testBit_or, Nat.testBit_and,
-      Nat.testBit_shiftLeft, Nat.testBit_shiftRight]
-    rcases i with _ | i
-    · simp only [ge_iff_le, Nat.le_zero, one_ne_zero, decide_false, Bool.false_and,
-        Nat.testBit_one_zero, Bool.and_true, Bool.false_or, Nat.zero_lt_succ, decide_true,
-        Bool.true_and]
-      congr 1
-      omega
-    · have h1 : (1 : ℕ).testBit (i + 1) = false := by
-        rw [Nat.testBit_succ]
-        simp
-      simp only [ge_iff_le, le_add_iff_nonneg_left, zero_le, decide_true, Bool.true_and,
-        Nat.add_sub_cancel, h1, Bool.and_false, Bool.or_false]
-      rw [ih (by omega) i]
-      have e : 5 * (72 - n + i) = 5 * (72 - (n + 1) + (i + 1)) := by omega
-      rw [e, decide_eq_decide.2 (by omega : i < n ↔ i + 1 < n + 1)]
-
 theorem testBit_squash (x i : ℕ) : (squash x).testBit i = (decide (i < 72) && x.testBit (5 * i)) := by
-  have h := squash_walk x 72 le_rfl i
+  have h := squash_rec x 72 le_rfl i
   rw [Nat.sub_self, zero_add] at h
   exact h
 
@@ -125,7 +100,7 @@ theorem gather8 {b k : ℕ} (hb : b < 256) (hk : k < 8) :
       (spread8 b).testBit (8 * k) := by
   have h := Lane.allLt_iff.1 (Lane.allLt_iff.1 gather8B b hb) k hk
   rw [beq_eq_true] at h
-  simp only [nmod, ndiv, nland, nshr, nmul, npow] at h
+  simp only [CFSG.nmod_eq, CFSG.ndiv_eq, CFSG.raw_land, Nat.shiftRight_eq, CFSG.r_mul, npow] at h
   rw [Nat.testBit_eq_decide_div_mod_eq, Nat.testBit_eq_decide_div_mod_eq, h]
 
 theorem gather8_lt (y : ℕ) : ((y * 72624976668147840) >>> 56) &&& 255 < 2 ^ 8 :=
@@ -152,13 +127,13 @@ theorem testBit_gather8 {y : ℕ} (hy : y < 2 ^ 64) (hl : ∀ k < 8, fld y 8 k �
     (Nat.add (Nat.mul 4 (fld y 8 2)) (Nat.add (Nat.mul 8 (fld y 8 3))
     (Nat.add (Nat.mul 16 (fld y 8 4)) (Nat.add (Nat.mul 32 (fld y 8 5))
     (Nat.add (Nat.mul 64 (fld y 8 6)) (Nat.mul 128 (fld y 8 7)))))))))
-    (by simp only [nadd, nmul]; omega) hk
+    (by simp only [CFSG.r_add, CFSG.r_mul]; omega) hk
   have hS : Nat.add (fld y 8 0) (Nat.add (Nat.mul 256 (fld y 8 1))
       (Nat.add (Nat.mul 65536 (fld y 8 2)) (Nat.add (Nat.mul 16777216 (fld y 8 3))
       (Nat.add (Nat.mul 4294967296 (fld y 8 4)) (Nat.add (Nat.mul 1099511627776 (fld y 8 5))
       (Nat.add (Nat.mul 281474976710656 (fld y 8 6))
         (Nat.mul 72057594037927936 (fld y 8 7)))))))) = y := by
-    simp only [nadd, nmul]
+    simp only [CFSG.r_add, CFSG.r_mul]
     omega
   rw [hs, hS] at h
   exact h
@@ -179,8 +154,8 @@ theorem squash8_rec {x : ℕ} (hl : ∀ k < 240, fld x 8 k ≤ 1) : ∀ n ≤ 30
           (Nat.mul 8 i))) n) fun a => Nat.lor a (Nat.shiftLeft
         (Nat.land (Nat.shiftRight (Nat.mul (fld x 64 n) 72624976668147840) 56) 255)
           (Nat.mul 8 n))).testBit j = _
-    rw [strictN_eq, nlor, Nat.testBit_or, ih (by omega) j]
-    simp only [nshl, nmul, nland, nshr]
+    rw [strictN_eq, raw_lor, Nat.testBit_or, ih (by omega) j]
+    simp only [CFSG.r_shl, CFSG.r_mul, CFSG.raw_land, Nat.shiftRight_eq]
     rw [Nat.testBit_shiftLeft]
     have hy : fld x 64 n < 2 ^ 64 := fld_lt _ _ _
     have hyl : ∀ k < 8, fld (fld x 64 n) 8 k ≤ 1 := fun k hk => by
@@ -244,18 +219,18 @@ theorem fld_zl5 {x k : ℕ} (hxl : ∀ k < 240, fld x 8 k ≤ 128) (hk : k < 240
         2 ^ (8 * 240) := by
     intro y k hk
     have e1 : ∀ k < 240, fld (Nat.land y (Nat.mul LOW8 15)) 8 k = fld y 8 k % 16 := fun k hk => by
-      rw [nland, nmul, hL, mul_comm, fld_land, fld_mul_low hw (by norm_num) hk]
+      rw [raw_land, r_mul, hL, mul_comm, fld_land, fld_mul_low hw (by norm_num) hk]
       exact Nat.and_two_pow_sub_one_eq_mod _ 4
     have e2 : ∀ k < 240, fld (Nat.land (Nat.shiftRight y 4) (Nat.mul LOW8 15)) 8 k =
         fld y 8 k / 16 := fun k hk => by
-      rw [nland, nshr, nmul, hL, mul_comm, fld_shr_land (t := 4) hw (by norm_num) (by norm_num) hk]
+      rw [raw_land, Nat.shiftRight_eq, r_mul, hL, mul_comm, fld_shr_land (t := 4) hw (by norm_num) (by norm_num) hk]
       have := fld_lt y 8 k
       norm_num at this ⊢
       omega
     have b1 : Nat.land y (Nat.mul LOW8 15) < 2 ^ (8 * 240) :=
-      lt_of_le_of_lt Nat.and_le_right (by rw [nmul, hL, mul_comm]; exact hLt 15 (by norm_num))
+      lt_of_le_of_lt Nat.and_le_right (by rw [r_mul, hL, mul_comm]; exact hLt 15 (by norm_num))
     have b2 : Nat.land (Nat.shiftRight y 4) (Nat.mul LOW8 15) < 2 ^ (8 * 240) :=
-      lt_of_le_of_lt Nat.and_le_right (by rw [nmul, hL, mul_comm]; exact hLt 15 (by norm_num))
+      lt_of_le_of_lt Nat.and_le_right (by rw [r_mul, hL, mul_comm]; exact hLt 15 (by norm_num))
     have hc : ∀ k < 240, fld (Nat.land y (Nat.mul LOW8 15)) 8 k +
         fld (Nat.land (Nat.shiftRight y 4) (Nat.mul LOW8 15)) 8 k < 2 ^ 8 := fun k hk => by
       rw [e1 k hk, e2 k hk]
@@ -263,7 +238,7 @@ theorem fld_zl5 {x k : ℕ} (hxl : ∀ k < 240, fld x 8 k ≤ 128) (hk : k < 240
       norm_num at this ⊢
       omega
     obtain ⟨h1, h2⟩ := fld_add_w b1 b2 hc hk
-    exact ⟨by rw [nadd, h1, e1 k hk, e2 k hk], h2⟩
+    exact ⟨by rw [r_add, h1, e1 k hk, e2 k hk], h2⟩
   set x1 := Nat.add (Nat.land x (Nat.mul LOW8 15)) (Nat.land (Nat.shiftRight x 4) (Nat.mul LOW8 15))
     with hx1
   set y1 := Nat.add (Nat.land x1 (Nat.mul LOW8 15)) (Nat.land (Nat.shiftRight x1 4) (Nat.mul LOW8 15))
@@ -279,10 +254,10 @@ theorem fld_zl5 {x k : ℕ} (hxl : ∀ k < 240, fld x 8 k ≤ 128) (hk : k < 240
     omega
   set z := Nat.add y1 (Nat.mul LOW8 16) with hz
   have hzl : ∀ k < 240, fld z 8 k = fld y1 8 k + 16 := fun k hk => by
-    rw [hz, nadd, nmul, hL, mul_comm, (fld_add_w (hS x1 0 (by norm_num)).2 h16 hzc hk).1,
+    rw [hz, r_add, r_mul, hL, mul_comm, (fld_add_w (hS x1 0 (by norm_num)).2 h16 hzc hk).1,
       fld_mul_low hw (by norm_num) hk]
   have hzb : z < 2 ^ (8 * 240) := by
-    rw [hz, nadd, nmul, hL, mul_comm]
+    rw [hz, r_add, r_mul, hL, mul_comm]
     exact (fld_add_w (hS x1 0 (by norm_num)).2 h16 hzc (by norm_num : 0 < 240)).2
   have hE : ∀ c, c ≤ 15 → fld (((z - LOW8 * c) >>> 4) &&& LOW8) 8 k =
       (fld z 8 k - c) / 16 % 2 := by
@@ -302,7 +277,7 @@ theorem fld_zl5 {x k : ℕ} (hxl : ∀ k < 240, fld x 8 k ≤ 128) (hk : k < 240
     rwa [one_mul] at this
   simp only [zl5, strictN_eq]
   rw [← hx1, ← hy1, ← hz]
-  simp only [nlor, nxor, nland, nshr, nsub, nmul]
+  simp only [CFSG.raw_lor, CFSG.raw_xor, raw_land, Nat.shiftRight_eq, CFSG.r_sub, r_mul]
   rw [fld_lor, fld_xor, hE1, fld_lor, fld_land, hE 5 (by norm_num), fld_xor, hE 6 (by norm_num),
     fld_lor, hE 15 (by norm_num), fld_land, hE 10 (by norm_num), fld_xor, hE 11 (by norm_num), hLk,
     hzl k hk, hy1l k hk]
@@ -376,7 +351,7 @@ theorem mset_kmask {RC : ℕ → ℕ} {V : ℕ} (hrc : ∀ g < 72, rcOK RC V g =
         · exact absurd (bit_iff.1 h') (by rw [h]; decide)
       · exact bit_iff.2 h
     rw [h1, h1, h1]
-    rw [kmask, strictN_eq, strictN_eq, nland, Nat.testBit_and]
+    rw [kmask, strictN_eq, strictN_eq, raw_land, Nat.testBit_and]
     rfl
   have h1 := mset_kv hrc u1
   have h2 := mset_kv hrc u2
@@ -423,7 +398,7 @@ section MasksEight
 theorem rc5_lane {RC : ℕ → ℕ} {V : ℕ} (hrc : ∀ g < 240, rc5OK RC V g = true) {g : ℕ}
     (hg : g < 240) {m : ℕ} (hm : m < 8) : fld (RC m) 8 g = (fld (fld V 128 g) 16 m + 3) % 5 := by
   have h := hrc g hg
-  simp only [rc5OK, strictB_eq, allLt_iff, beq_eq_true, nadd, nmod] at h
+  simp only [rc5OK, strictB_eq, allLt_iff, beq_eq_true, CFSG.r_add, CFSG.nmod_eq] at h
   exact h m hm
 
 theorem rc5_le {RC : ℕ → ℕ} {V : ℕ} (hrc : ∀ g < 240, rc5OK RC V g = true) {g : ℕ}
@@ -484,7 +459,7 @@ theorem rc5_cast {RC : ℕ → ℕ} {V : ℕ} (hrc : ∀ g < 240, rc5OK RC V g =
 theorem um_cast (B c : ℕ) (m : Fin 8) : ((um B c m : ℕ) : ZMod 5) = lam B (v5 c) m := by
   change (((sumLt 4 fun i => Nat.mul (dg5 c i) (dg5 (fld B 20 i) m)) % 5 : ℕ) : ZMod 5) = _
   rw [ZMod.natCast_mod, sumLt_eq]
-  simp only [lam, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, v5, bvec, nmul, Nat.cast_sum,
+  simp only [lam, Finset.sum_apply, Pi.smul_apply, smul_eq_mul, v5, bvec, CFSG.r_mul, Nat.cast_sum,
     Nat.cast_mul]
   rw [← Fin.sum_univ_eq_sum_range (fun i => ((dg5 c i : ℕ) : ZMod 5) * ((dg5 (fld B 20 i) m : ℕ) : ZMod 5)) 4]
 
@@ -521,7 +496,7 @@ theorem mset_kmask5 {RC : ℕ → ℕ} {V : ℕ} (hrc : ∀ g < 240, rc5OK RC V 
     · exact bit_iff.2 h
   have e : ∀ g, bit (kmask5 RC B c1 c2) g = (bit (kv8 RC B c1) g && bit (kv8 RC B c2) g) :=
     fun g => by
-      rw [h1, h1, h1, kmask5, strictN_eq, strictN_eq, nland, Nat.testBit_and]
+      rw [h1, h1, h1, kmask5, strictN_eq, strictN_eq, raw_land, Nat.testBit_and]
       rfl
   have m1 := mset_kv8 hrc B c1
   have m2 := mset_kv8 hrc B c2
@@ -598,7 +573,7 @@ theorem par_spec {n N W : ℕ} {yc rtR : ℕ → ℕ} {V X Y NEG PAR : ℕ} (hn1
     (hni : n ≤ i) : fld PAR 16 i &&& 255 < i ∧ fld PAR 16 i >>> 8 < n ∧
       fld (rtR (fld PAR 16 i >>> 8)) W (fld PAR 16 i &&& 255) = i := by
   have h := (root_lanes hn1 (hroot i hi)).2.2.2.2.2.2.2 hni
-  simp only [parOK, strictB_eq, andB_eq_true, blt_eq_true, beq_eq_true, nland, nshr] at h
+  simp only [parOK, strictB_eq, andB_eq_true, blt_eq_true, beq_eq_true, CFSG.raw_land, Nat.shiftRight_eq] at h
   exact ⟨h.1, h.2.1, h.2.2⟩
 
 theorem pw_spec
@@ -610,7 +585,7 @@ theorem pw_spec
     (hw : TupleOf vec 72 (Nat.land (Nat.shiftRight REPS (k * 42)) M42) w) :
     ∀ g < 72, fld (fld PW 504 k) 7 g < 72 ∧ vec (fld (fld PW 504 k) 7 g) = w • vec g := by
   have h6 : Tag.E6.rank = 6 := rfl
-  simp only [pwOK, strictB_eq, allLt_iff, nmul] at hpw
+  simp only [pwOK, strictB_eq, allLt_iff, CFSG.r_mul] at hpw
   set t := Nat.land (Nat.shiftRight REPS (k * 42)) M42 with ht
   set pw := fld PW 504 k with hpwd
   have hc : ∀ g < 72, (g < 6 → fld pw 7 g = tf t g) ∧
@@ -618,7 +593,7 @@ theorem pw_spec
     intro g hg
     have h := hpw g hg
     rw [boolRec_true] at h
-    simp only [beq_eq_true, blt_eq_true, nshr, nland] at h
+    simp only [beq_eq_true, blt_eq_true, Nat.shiftRight_eq, CFSG.raw_land] at h
     refine ⟨fun h1 => h.1 h1, fun h1 => h.2 ?_⟩
     cases hb : Nat.blt g 6
     · rfl
@@ -637,7 +612,7 @@ theorem pw_spec
   · intro g hg hr hlt
     rw [h6] at hr
     have hl := (par_spec (n := 6) (by norm_num) hroot hg hr).2.1
-    rw [(hc g hg).2 hr, ← (hc _ (by omega)).1 hl, rtv_eq_fld _ _ _ hlt]
+    rw [(hc g hg).2 hr, ← (hc _ (by omega)).1 hl, CFSG.KC.TcRes.rtv_eq _ _ _ hlt]
 
 theorem phq_spec
     {vec : ℕ → Fin Tag.E6.rank → ℤ} {adj : ℕ → ℕ → Bool} {yc : ℕ → ℕ}
@@ -650,8 +625,8 @@ theorem phq_spec
       vec (phq PW NEG q g) = if q % 3 = 0 then w • vec g else -(w • vec g) := by
   intro g hg
   obtain ⟨h1, h2⟩ := pw_spec hD hroot (hpw (q / 3) (by omega)) hw g hg
-  rw [phq, strictN_eq, boolRec_nat]
-  simp only [nmod, ndiv]
+  rw [phq, strictN_eq, nrec_eq]
+  simp only [CFSG.nmod_eq, CFSG.ndiv_eq]
   by_cases h0 : q % 3 = 0
   · rw [ite_eq_left (beq_eq_true.2 h0), ite_eq_left h0]
     exact ⟨h1, h2⟩
@@ -675,7 +650,7 @@ theorem pw8_spec {vec : ℕ → Fin Tag.E8.rank → ℤ} {adj : ℕ → ℕ → 
     intro g hg
     have h := hpw g hg
     rw [boolRec_true] at h
-    simp only [strictB_eq, beq_eq_true, blt_eq_true, nshr, nland] at h
+    simp only [strictB_eq, beq_eq_true, blt_eq_true, Nat.shiftRight_eq, CFSG.raw_land] at h
     refine ⟨fun h1 => h.1 h1, fun h1 => h.2 ?_⟩
     cases hb : Nat.blt g 8
     · rfl
@@ -715,8 +690,8 @@ theorem finOK_close8 {P C rt NB : ℕ} (h : finOK ph P 0 C rt NB = true) {acc : 
   have hC : C ≠ 0 := fun h0 => by
     rw [h0, Nat.zero_testBit] at hx
     exact absurd hx (by decide)
-  simp only [finOK, Lane.orB_eq_true, Lane.beq_eq_true, Lane.strictB_eq, Lane.andB_eq_true,
-    Lane.nland] at h
+  simp only [finOK, Lane.orB_eq_true, beq_eq_true, Lane.strictB_eq, Lane.andB_eq_true,
+    CFSG.raw_land] at h
   rcases h with h | ⟨-, h⟩
   · exact absurd h hC
   · rcases h with h | h
@@ -734,7 +709,7 @@ theorem entWalk8_spec {ADJ P : ℕ} (hP : ∀ g, P.testBit g = true ↔ g ∈ S)
   | zero =>
     intro rest acc C rt NB hI h
     change CFSG.TcRes.TK.andB (finOK ph P 0 C rt NB) (Nat.beq acc P) = true at h
-    rw [Lane.andB_eq_true, Lane.beq_eq_true] at h
+    rw [Lane.andB_eq_true, beq_eq_true] at h
     obtain ⟨hfin, rfl⟩ := h
     intro g hg
     rcases (hI.1 g ((hP g).2 hg)).2 with h | h
@@ -743,8 +718,8 @@ theorem entWalk8_spec {ADJ P : ℕ} (hP : ∀ g, P.testBit g = true ↔ g ∈ S)
   | succ c ih =>
     intro rest acc C rt NB hI h
     rw [entWalk8_succ] at h
-    simp only [Lane.andB_eq_true, Lane.notB_eq_true, Lane.boolRec_true, Lane.beq_eq_true,
-      Lane.beq_eq_false] at h
+    simp only [Lane.andB_eq_true, Lane.notB_eq_true, Lane.boolRec_true, beq_eq_true,
+      beqF_iff] at h
     obtain ⟨hPg, hacc, hroot, hnon⟩ := h
     rw [Lane.bit_iff, hP] at hPg
     by_cases hgp : (rest &&& 255) = ((rest >>> 8) &&& 255)
@@ -834,7 +809,7 @@ theorem pl5Rec_of_checks {vec : ℕ → Fin Tag.E8.rank → ℤ} {rt : ℕ → �
     · exact fun h => h.2
   · have := (hD.adj g hg.1 pa hpa.1).1
     apply this
-    rw [Lane.beq_eq_true, Lane.fld_one_eq_one]
+    rw [beq_eq_true, Lane.fld_one_eq_one]
     exact h
 
 end CFSG.KC.TcRes

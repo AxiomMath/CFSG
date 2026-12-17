@@ -175,9 +175,9 @@ theorem Ctx17_42.ncard_Gamma_eq_card_conjSet {D : Data G} {V₀ V L X : Subgroup
       (CFSG.Open.IsSubnormal.step hXM hXN (CFSG.Open.IsSubnormal.refl D.M))
   have hM : D.M ≤ X' ⊔ K' := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    simpa [K'] using uc22p22t_frattini_sup (q := 2) hXM hMX hS
+    simpa [K'] using RankThreeUC.AGL81C.frattini_le_sup_normalizer (q := 2) hXM hMX hS
   have hLX : L ≤ X' := by
-    simpa [X'] using uc22p22v_le_conjClosure D.M L
+    simpa [X'] using InS3.Campbell340.le_conjClosure_self D.M L
   have hXL : X' ≤ normalizer (L : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer (H := L) (K := X') hLX).mp
       (by simpa [X'] using component_normal_in_conjClosure ctx.mem_calC)

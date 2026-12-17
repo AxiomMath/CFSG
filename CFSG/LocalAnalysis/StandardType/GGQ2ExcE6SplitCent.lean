@@ -71,7 +71,7 @@ private theorem e6Split_ggLin_ggConjAut_commutator {L : Type} [Field L] [IsAlgCl
   let h4N : e6SplitWeyl L i * e6SplitWeyl L j * e6SplitWeyl L i * e6SplitWeyl L j ∈
       Subgroup.normalizer (T₀ : Set (ModGL .E6 L)) := Subgroup.mul_mem _ h3N hwjN
   have hAutEq : ggConjAut T₀ hκN = ggConjAut T₀ h4N :=
-    ggNSPosPA_ggConjAut_congr hκN h4N hκeq
+    ggConjAut_congr hκN h4N hκeq
   have hprod : ggConjAut T₀ h4N =
       ggConjAut T₀ hwiN * ggConjAut T₀ hwjN *
         ggConjAut T₀ hwiN * ggConjAut T₀ hwjN := by
@@ -172,7 +172,7 @@ theorem e6SplitCoreCent_holds : E6SplitCoreCent := by
         rw [hcommκ]
         group
       have hchar : CharP L 2 :=
-        charP_two_of_langSetup_q_eq_two_pow S (by rw [hS.1, pow_one])
+        LangRat.orbitTwo_charP_two S (by rw [hS.1, pow_one])
       have hfixV : (ExcRaw.reflection 1 i * ExcRaw.reflection 1 y)
           ((ExcRaw.reflection 1 i * ExcRaw.reflection 1 y) v) = v := by
         have h1 : ggLin (p := 3) d.coord (ggConjAut T₀ hκN)

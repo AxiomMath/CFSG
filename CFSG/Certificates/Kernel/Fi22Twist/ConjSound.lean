@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.Kernel.Fi22Twist.Conj
 public import CFSG.Certificates.Kernel.Fi22Twist.PairSound
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -13,35 +16,35 @@ variable {G : Type*} [Group G]
 
 theorem cjFull_spec {g x d : ℕ} (h : cjFull g x d = true) :
     ∀ z < 3510, ap g (ap x z) = ap d (ap g z) := fun z hz =>
-  beq_of (CFSG.KS.allN_spec h z hz)
+  Nat.eq_of_beq_eq_true (CFSG.KS.allN_spec h z hz)
 
 theorem cjRep_spec {K X DF : ℕ → ℕ} {g j row t : ℕ} (h : cjRep K X DF g j row t = true) :
     (t < 3 → cjK row t < 27 ∧ cjFull g (K (cjI row t)) (DF (27 * j + cjK row t)) = true) ∧
     (3 ≤ t → cjK row t % 4 < 3 ∧ cjK row t / 4 < t ∧
       qpMul (K (cjI row (cjK row t % 4))) (X (cjI row t)) (X (cjI row (cjK row t / 4))) = true) := by
   unfold cjRep at h
-  rw [sB_eq, sB_eq, bRec_eq] at h
+  rw [PackFld.strictB_eqP, PackFld.strictB_eqP, ON.bIfE] at h
   refine ⟨fun ht => ?_, fun ht => ?_⟩
   · rw [ite_eq_left (Eq.mpr Nat.blt_eq ht)] at h
     obtain ⟨h1, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 h
-    exact ⟨blt_of h1, h2⟩
+    exact ⟨lt_of_blt h1, h2⟩
   · have hn : ¬ (Nat.blt t 3 = true) := by
       rw [Nat.blt_eq]
       omega
-    rw [ite_eq_right hn, sB_eq, sB_eq] at h
+    rw [ite_eq_right hn, PackFld.strictB_eqP, PackFld.strictB_eqP] at h
     obtain ⟨h1, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
     obtain ⟨h2, h3⟩ := (CFSG.KS.bAnd_iff _ _).1 h
-    exact ⟨blt_of h1, blt_of h2, h3⟩
+    exact ⟨lt_of_blt h1, lt_of_blt h2, h3⟩
 
 theorem cjSub_spec {K M X : ℕ → ℕ} {p s row t : ℕ} (h : cjSub K M X p s row t = true) :
     cjK row t < 729 ∧ qpBit (M (730 + p)) (cjK row t) = true ∧
     ∀ l < 6, ap (K (cjK row t)) (qpE (X s) (2 + l)) = ap (K s) (qpE (X (cjI row t)) (2 + l)) := by
   unfold cjSub at h
-  rw [sB_eq, sB_eq] at h
+  rw [PackFld.strictB_eqP, PackFld.strictB_eqP] at h
   obtain ⟨h1, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   obtain ⟨h2, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
-  rw [sB_eq, sB_eq, sB_eq, sB_eq] at h
-  exact ⟨blt_of h1, h2, fun l hl => beq_of (allBlk0_spec h l hl)⟩
+  rw [PackFld.strictB_eqP, PackFld.strictB_eqP, PackFld.strictB_eqP, PackFld.strictB_eqP] at h
+  exact ⟨lt_of_blt h1, h2, fun l hl => Nat.eq_of_beq_eq_true (Co1Row26683.allBlk0 h l hl)⟩
 
 theorem cjRC_spec {K M X DF CG RC : ℕ → ℕ} {nG c : ℕ} (h : cjRC K M X DF CG RC nG c = true) :
     (∀ t < qpE (RC c) 3, cjI (RC c) t < 729) ∧
@@ -52,13 +55,13 @@ theorem cjRC_spec {K M X DF CG RC : ℕ → ℕ} {nG c : ℕ} (h : cjRC K M X DF
       qpE (RC (qpE (RC c) 1)) 0 < qpE (RC c) 0 ∧
       ∀ t < qpE (RC c) 3, cjSub K M X (qpE (RC c) 1) (qpE (RC c) 2) (RC c) t = true) := by
   unfold cjRC at h
-  rw [sB_eq, sB_eq, sB_eq, sB_eq] at h
+  rw [PackFld.strictB_eqP, PackFld.strictB_eqP, PackFld.strictB_eqP, PackFld.strictB_eqP] at h
   obtain ⟨hlt, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   obtain ⟨hm, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
-  rw [bRec_eq] at h
-  refine ⟨fun t ht => blt_of (CFSG.KS.allN_spec hlt t ht), fun i hi hb => ?_, fun h0 => ?_,
+  rw [ON.bIfE] at h
+  refine ⟨fun t ht => lt_of_blt (CFSG.KS.allN_spec hlt t ht), fun i hi hb => ?_, fun h0 => ?_,
     fun h0 => ?_⟩
-  · have hm' : M (730 + c) &&& (qpFull ^^^ cjMask (RC c) (qpE (RC c) 3)) = 0 := beq_of hm
+  · have hm' : M (730 + c) &&& (qpFull ^^^ cjMask (RC c) (qpE (RC c) 3)) = 0 := Nat.eq_of_beq_eq_true hm
     have hz := congrArg (fun z => z.testBit i) hm'
     rw [qpBit_iff] at hb
     simp only [Nat.testBit_and, Nat.testBit_xor, testBit_qpFull, hb, hi, decide_true,
@@ -71,8 +74,8 @@ theorem cjRC_spec {K M X DF CG RC : ℕ → ℕ} {nG c : ℕ} (h : cjRC K M X DF
     rw [ite_eq_left e0] at h
     obtain ⟨h1, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
     obtain ⟨h2, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
-    rw [sB_eq] at h
-    exact ⟨blt_of h1, blt_of h2, fun t ht => CFSG.KS.allN_spec h t ht⟩
+    rw [PackFld.strictB_eqP] at h
+    exact ⟨lt_of_blt h1, lt_of_blt h2, fun t ht => CFSG.KS.allN_spec h t ht⟩
   · have e0 : ¬ (Nat.beq (qpE (RC c) 0) 0 = true) := by
       rw [Nat.beq_eq]
       exact h0
@@ -80,7 +83,7 @@ theorem cjRC_spec {K M X DF CG RC : ℕ → ℕ} {nG c : ℕ} (h : cjRC K M X DF
     obtain ⟨h1, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
     obtain ⟨h2, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
     obtain ⟨h3, h⟩ := (CFSG.KS.bAnd_iff _ _).1 h
-    exact ⟨blt_of h1, blt_of h2, blt_of h3, fun t ht => CFSG.KS.allN_spec h t ht⟩
+    exact ⟨lt_of_blt h1, lt_of_blt h2, lt_of_blt h3, fun t ht => CFSG.KS.allN_spec h t ht⟩
 
 theorem pt_val (ψ : G →* Equiv.Perm (Fin 3510)) (g : G) {z : ℕ} (hz : z < 3510) :
     pt ψ g z = (ψ g ⟨z, hz⟩ : ℕ) := dite_eq_left hz

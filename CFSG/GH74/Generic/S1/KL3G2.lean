@@ -33,14 +33,14 @@ namespace CFSG.GH74.Generic.S1
 theorem kl3_g2_odd_aut_inner {S : Type} [Group S] (hM : LieModel S .G2 0 3 1)
     (α : MulAut S) (hα : Odd (orderOf α)) : ∃ g : S, α = MulAut.conj g := by
   have hm : UntwistedChevalleyModel S .G2 (3 ^ 1) :=
-    (CFSG.GH74.chevalleyExceptionalModel_of_lieModel (by decide) hM).2
+    (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hM).2
   obtain ⟨K, hK, hKfin, hKc, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .G2 hm
   have hK3 : Nat.card K = 3 := by simpa using hKc
   let e' : S ≃* ↥(adjointGroup ReeTag.G2.tag K) := e
   have hchar3 : CharP K 3 := by
     have : Fintype K := Fintype.ofFinite K
     have hdvd : ringChar K ∣ Nat.card K :=
-      ringChar.dvd (by rw [Nat.card_eq_fintype_card]; exact FiniteField.cast_card_eq_zero K)
+      ringChar.dvd (by rw [Nat.card_eq_fintype_card]; exact Nat.cast_card_eq_zero K)
     rw [hK3] at hdvd
     have h3 : ringChar K = 3 :=
       ((Nat.dvd_prime Nat.prime_three).1 hdvd).resolve_left CharP.ringChar_ne_one
@@ -70,7 +70,7 @@ theorem kl3_g2_odd_aut_inner {S : Type} [Group S] (hM : LieModel S .G2 0 3 1)
 theorem kl3_g2_center_bot {S : Type} [Group S] (hM : LieModel S .G2 0 3 1) :
     Subgroup.center S = ⊥ := by
   have hm : UntwistedChevalleyModel S .G2 (3 ^ 1) :=
-    (CFSG.GH74.chevalleyExceptionalModel_of_lieModel (by decide) hM).2
+    (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hM).2
   obtain ⟨K, hK, hKfin, hKc, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup .G2 hm
   have hZ := center_adjointGroup_eq_bot (τ := Tag.G2) (K := K)
   rw [eq_bot_iff]

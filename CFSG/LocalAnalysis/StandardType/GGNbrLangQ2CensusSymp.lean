@@ -82,7 +82,7 @@ theorem q2cSp_block_structure {p d m : ℕ} {lab : LargeEvenLabel} (hd : 3 ≤ d
       fun a ha => TableBSymp.sp_I_subset_inn (K := K₀) (m := l) (hAI a ha)
     obtain ⟨s, hs⟩ := hAinn hu
     have hconj : Function.Injective (MulAut.conj : R →* _) :=
-      mulAut_conj_injective (TableBSymp.center_spProj_eq_bot (K := K₀) (m := l))
+      conj_injective_of_center_bot (TableBSymp.center_spProj_eq_bot (K := K₀) (m := l))
     have hord : orderOf u = orderOf s := by
       rw [← hs]; exact orderOf_injective _ hconj s
     have hsp : s ^ p = 1 := by
@@ -95,7 +95,7 @@ theorem q2cSp_block_structure {p d m : ℕ} {lab : LargeEvenLabel} (hd : 3 ≤ d
       have hp2le : 2 ≤ p := hp.two_le
       omega
     have hfix : ggAutFixedSubgroup u = Subgroup.centralizer ({s} : Set R) := by
-      rw [← hs]; exact ggAutFixedSubgroup_mulAut_conj s
+      rw [← hs]; exact D4Inner.four_ggAutFixed_conj s
     let e := TableBSymp.spProjEquivSp (K := K₀) (m := l)
     let C : Subgroup ↥(CFSG.Open.StatedSp l K₀) := J.map e.toMonoidHom
     have hJO : CFSG.Assembly.IsComponentOf J
@@ -110,7 +110,7 @@ theorem q2cSp_block_structure {p d m : ℕ} {lab : LargeEvenLabel} (hd : 3 ≤ d
           (f := e.toMonoidHom) e.injective).mpr hJO
       have hcentmap : (Subgroup.centralizer ({s} : Set R)).map e.toMonoidHom =
           Subgroup.centralizer ({e s} : Set ↥(CFSG.Open.StatedSp l K₀)) :=
-        CFSG.LocalAnalysis.ComponentInitial.map_centralizer_singleton_mulEquiv e s
+        Walter.map_centralizer_singleton_mulEquiv e s
       rw [hcentmap] at hmap
       exact CFSG.Assembly.isComponentOf_iff_open.mp hmap
     have hesp : (e s) ^ p = 1 := by rw [← map_pow, hsp, map_one]
@@ -151,12 +151,6 @@ theorem q2cSp_block_structure {p d m : ℕ} {lab : LargeEvenLabel} (hd : 3 ≤ d
         · exact hh.2
       have hs3 : (e s) ^ 3 = 1 := by rw [← hp3]; exact hesp
       exact q2cSp_statedSp_nonsplit_component_psl (F := K₀) (ℓ := l) hd hF2 hs3 hes1 hC hK hneC
-
-private theorem q2cSp_labelIso_BA_false {b n d m : ℕ} :
-    ¬ GGLabelIso (⟨.B, b, n⟩ : LargeEvenLabel) ⟨.A, d - 1, m⟩ := by
-  intro h
-  unfold GGLabelIso at h
-  rcases h with h | h | h | h | h | h | h | h <;> simp_all [LargeEvenLabel.mk.injEq]
 
 theorem q2c_rLevel_symplectic :
     Q2CensusRLevel (fun lab => lab.tag = .B ∨ lab.tag = .C) (fun kind => kind = .symplectic) := by

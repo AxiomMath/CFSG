@@ -4,6 +4,8 @@ public import CFSG.Certificates.Kernel.SporSch.LySylDefs
 import CFSG.Certificates.Kernel.Spor.PK.Basic
 import CFSG.Certificates.Kernel.SporSch.LyLoop
 public import CFSG.Sporadic.Schreier.LyCheckSylow
+import CFSG.Init.Control.Id
+import CFSG.Shared.Certificates.Kernel.SporSch.LySylDefs
 
 public section
 
@@ -69,12 +71,6 @@ private theorem prefix_ne_zero (f : Nat → Nat → Nat) (hf : ∀ t, f t 0 = 0)
   apply h
   rw [show m = t + (m - t) by omega, List.range_add, List.foldl_append, h0, List.foldl_map]
   exact hz (t + ·) _
-
-private theorem tm_eq {MT : Nat → Nat} {n i j : Nat} (hi : i < n) (hj : j < n) :
-    tm (TBL MT n) i j = tmK MT i j := by
-  unfold tm TBL
-  rw [CFSG.KS.SporSch.LyLoop.ofFn_getP (fun i => Array.ofFn (n := n) fun j => tmK MT i j.val) hi,
-    CFSG.KS.SporSch.LyLoop.ofFn_getP (fun j => tmK MT i j) hj]
 
 private theorem ivOK_spec {MT : Nat → Nat} {IV n i : Nat} (h : ivOK MT IV n i = true) :
     tinvK IV i < n ∧ tmK MT i (tinvK IV i) = 0 ∧ ∀ j < tinvK IV i, tmK MT i j ≠ 0 := by
@@ -394,11 +390,6 @@ private def ccstep (T : Array (Array Nat)) (n : Nat) (cs : Array (Nat × Nat × 
 
 private def commsL (T : Array (Array Nat)) (n : Nat) : Array (Nat × Nat × Nat) :=
   (List.range n).foldl (fun cs a => (List.range n).foldl (fun cs b => ccstep T n cs a b) cs) #[]
-
-private theorem ite_pure_yield {β : Type} (q : Prop) [Decidable q] (a b : β) :
-    (if q then (pure (ForInStep.yield a) : Id (ForInStep β)) else pure (ForInStep.yield b)) =
-      pure (ForInStep.yield (if q then a else b)) := by
-  split <;> rfl
 
 private theorem derivedTree_eq (T : Array (Array Nat)) (n : Nat) :
     derivedTree T n = (List.range n).foldl (hstep T (commsL T n)) (#[0], #[0], #[0], #[0]) := by

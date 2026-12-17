@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Phan.PhanDn.QTwo.StdFamily
 public import CFSG.ClassicalInvolution.Phan.PhanDn.QTwo.AmalgamFamily
 public import CFSG.ClassicalInvolution.Phan.PhanDn.StdFamilyDisj
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -31,11 +33,6 @@ private abbrev finM2 (m : ℕ) : Fin (m + 1) :=
 @[simp] private theorem finM1_val (m : ℕ) : (finM1 m).val = m - 1 := rfl
 
 @[simp] private theorem finM2_val (m : ℕ) : (finM2 m).val = m - 2 := rfl
-
-private theorem label_three_symm {m : ℕ} {i j : Fin (m + 1)}
-    (h : CFSG.StandardType.ggCoxeterMatrixD (m + 1) i j = 3) :
-    CFSG.StandardType.ggCoxeterMatrixD (m + 1) j i = 3 :=
-  ((CFSG.StandardType.ggCoxeterMatrixD (m + 1)).isSymm.apply i j).trans h
 
 private theorem label_three_finM2_finM1 {m : ℕ} (hm : 3 ≤ m) :
     CFSG.StandardType.ggCoxeterMatrixD (m + 1) (finM2 m) (finM1 m) = 3 := by
@@ -275,7 +272,7 @@ private theorem qTwoStdTheta_single_of_not_mem_nodes {m : ℕ} (hm : 3 ≤ m)
   rcases lt_or_gt_of_ne hne with hl | hl
   · exact qTwoStdTheta_single_of_not_mem_nodes_of_lt E hm hl hM a hi hj
   · rw [qTwoStdTheta_of_gt E m hm hl, MonoidHom.comp_apply]
-    exact qTwoStdTheta_single_of_not_mem_nodes_of_lt E hm hl (label_three_symm hM)
+    exact qTwoStdTheta_single_of_not_mem_nodes_of_lt E hm hl (qts_label_three_symm hM)
       (revSU3 K 2 1 a) hj hi
 
 private theorem qTwoStdTheta_smul_of_lt {m : ℕ} (hm : 3 ≤ m)
@@ -310,7 +307,7 @@ private theorem qTwoStdTheta_smul {m : ℕ} (hm : 3 ≤ m)
   rcases lt_or_gt_of_ne hne with hl | hl
   · exact qTwoStdTheta_smul_of_lt E hm hl hM hi hj a c v
   · rw [qTwoStdTheta_of_gt E m hm hl]
-    exact qTwoStdTheta_smul_of_lt E hm hl (label_three_symm hM) hj hi
+    exact qTwoStdTheta_smul_of_lt E hm hl (qts_label_three_symm hM) hj hi
       (revSU3 K 2 1 a) c v
 
 
@@ -411,31 +408,6 @@ private theorem levi_le_fix (hK : Nat.card K = 4) {m : ℕ} (hm : 3 ≤ m)
       (fun h => hc ⟨i, hi, h⟩) (fun h => hc ⟨j, hj, h⟩)
 
 
-private theorem mem_sup_of_commute {G : Type*} [Group G] {H₁ H₂ : Subgroup G}
-    (hc : ∀ h ∈ H₁, ∀ k ∈ H₂, h * k = k * h) {x : G} (hx : x ∈ H₁ ⊔ H₂) :
-    ∃ h ∈ H₁, ∃ k ∈ H₂, x = h * k := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ h ∈ H₁, ∃ k ∈ H₂, x = h * k}
-      one_mem' := ⟨1, H₁.one_mem, 1, H₂.one_mem, (mul_one 1).symm⟩
-      mul_mem' := by
-        rintro x y ⟨h₁, hh₁, k₁, hk₁, rfl⟩ ⟨h₂, hh₂, k₂, hk₂, rfl⟩
-        refine ⟨h₁ * h₂, H₁.mul_mem hh₁ hh₂, k₁ * k₂, H₂.mul_mem hk₁ hk₂, ?_⟩
-        calc (h₁ * k₁) * (h₂ * k₂) = h₁ * (k₁ * h₂) * k₂ := by group
-          _ = h₁ * (h₂ * k₁) * k₂ := by rw [(hc h₂ hh₂ k₁ hk₁).symm]
-          _ = (h₁ * h₂) * (k₁ * k₂) := by group
-      inv_mem' := by
-        rintro x ⟨h, hh, k, hk, rfl⟩
-        refine ⟨h⁻¹, H₁.inv_mem hh, k⁻¹, H₂.inv_mem hk, ?_⟩
-        rw [mul_inv_rev]
-        exact (hc h⁻¹ (H₁.inv_mem hh) k⁻¹ (H₂.inv_mem hk)).symm }
-  have hle : H₁ ⊔ H₂ ≤ S := by
-    refine sup_le ?_ ?_
-    · intro h hh
-      exact ⟨h, hh, 1, H₂.one_mem, (mul_one h).symm⟩
-    · intro k hk
-      exact ⟨1, H₁.one_mem, k, hk, (one_mul k).symm⟩
-  exact hle hx
-
 private theorem levi_le_sup_of_isolated {K : Type} [Field K] [Finite K] [CharP K 2]
     {n : ℕ} {M : CoxeterMatrix (Fin n)} {X : Type} [Group X]
     (S : QTwoPhanFamily K M X) (C : Set (Fin n)) (k : Fin n) (hkC : k ∈ C)
@@ -528,7 +500,7 @@ private theorem eq_fork_pair_of_common_support {m : ℕ} (hm : 3 ≤ m) {i j : F
 
 private theorem label_three_finM1_finM2 {m : ℕ} (hm : 3 ≤ m) :
     CFSG.StandardType.ggCoxeterMatrixD (m + 1) (finM1 m) (finM2 m) = 3 :=
-  label_three_symm (label_three_finM2_finM1 hm)
+  qts_label_three_symm (label_three_finM2_finM1 hm)
 
 private theorem qTwoStdIota_range_inf_eq_bot (hK : Nat.card K = 4) {m : ℕ} (hm : 3 ≤ m)
     {i j : Fin (m + 1)} (hij : i ≠ j) :
@@ -575,9 +547,9 @@ private theorem levi_le_centralizer_iota (hK : Nat.card K = 4) {m : ℕ} (hm : 3
     obtain ⟨b, rfl⟩ := hx
     have hik : i ≠ k := fun h => hkC (h ▸ hi)
     have h2 : CFSG.StandardType.ggCoxeterMatrixD (m + 1) i k = 2 := by
-      rcases ggCoxeterMatrixD_two_or_three i k hik with h | h
+      rcases ggCoxeterMatrixD_simplyLaced i k hik with h | h
       · exact h
-      · exact absurd (label_three_symm h) (hiso i hi)
+      · exact absurd (qts_label_three_symm h) (hiso i hi)
     exact ((qTwoStdFamily E hK m hm).comm i k h2 a b).symm
   · refine iSup_le fun i => iSup_le fun hi => iSup_le fun j => iSup_le fun hj =>
       iSup_le fun hij => ?_
@@ -589,11 +561,11 @@ private theorem levi_le_centralizer_iota (hK : Nat.card K = 4) {m : ℕ} (hm : 3
     have hik : i ≠ k := fun h => hkC (h ▸ hi)
     have hjk : j ≠ k := fun h => hkC (h ▸ hj)
     have hik2 : CFSG.StandardType.ggCoxeterMatrixD (m + 1) k i = 2 := by
-      rcases ggCoxeterMatrixD_two_or_three k i (Ne.symm hik) with h | h
+      rcases ggCoxeterMatrixD_simplyLaced k i (Ne.symm hik) with h | h
       · exact h
       · exact absurd h (hiso i hi)
     have hjk2 : CFSG.StandardType.ggCoxeterMatrixD (m + 1) k j = 2 := by
-      rcases ggCoxeterMatrixD_two_or_three k j (Ne.symm hjk) with h | h
+      rcases ggCoxeterMatrixD_simplyLaced k j (Ne.symm hjk) with h | h
       · exact h
       · exact absurd h (hiso j hj)
     exact (qTwoStdFamily E hK m hm).farNodeEdge k i j hij hik2 hjk2 b a
@@ -813,8 +785,8 @@ private theorem levi_inf_levi_eq_bot_of_fork_pair (hK : Nat.card K = 4) {m : ℕ
   rw [Subgroup.mem_bot]
   have hg1 : g ∈ (qTwoStdFamily E hK m hm).levi C₁ := (Subgroup.mem_inf.mp hg).1
   have hg2 : g ∈ (qTwoStdFamily E hK m hm).levi C₂ := (Subgroup.mem_inf.mp hg).2
-  obtain ⟨g1, hg1H, a, haA, hga⟩ := mem_sup_of_commute hcomm1 (hle1 hg1)
-  obtain ⟨g2, hg2H, b, hbB, hgb⟩ := mem_sup_of_commute hcomm2 (hle2 hg2)
+  obtain ⟨g1, hg1H, a, haA, hga⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm1 (hle1 hg1)
+  obtain ⟨g2, hg2H, b, hbB, hgb⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm2 (hle2 hg2)
   have hgfix := fixes_of_mem_levi_pair E hK hm hdisj hlabel hg1 hg2
   have haone : a = 1 := eq_one_of_mul_fork_left E hK hm h2 hdisj hlabel hga hg1H haA hgfix
   have hbone : b = 1 := eq_one_of_mul_fork_right E hK hm h1 hdisj hlabel hgb hg2H hbB hgfix
@@ -890,7 +862,7 @@ theorem qTwoStdFamily_θ_inj (hK : Nat.card K = 4) (m : ℕ) (hm : 3 ≤ m)
     have h := congrArg (fun x : ↥(CFSG.RankThree.Classical2.orthDerived (Qn E (m + 1))) =>
       ((x : (Fin (m + 1) → K) ≃ₗ[F] (Fin (m + 1) → K)))) hab
     simpa only [coe_qTwoStdTheta_of_lt E m hm hij] using h
-  · have hsymm : CFSG.StandardType.ggCoxeterMatrixD (m + 1) j i = 3 := label_three_symm hM
+  · have hsymm : CFSG.StandardType.ggCoxeterMatrixD (m + 1) j i = 3 := qts_label_three_symm hM
     have hinj : Function.Injective (qTwoStdTheta E m hm j i) := by
       intro a b hab
       apply stdFamilyV_θ_inj E hm j i hji hsymm

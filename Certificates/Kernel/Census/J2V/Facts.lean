@@ -9,6 +9,7 @@ public import Certificates.Kernel.Census.J2V.Idx
 public import Certificates.Kernel.Census.J2H.Facts
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBJ2Cert
 public import CFSG.GH74.Generic.S45.LEvSporSpec
+import CFSG.Sporadic.Recognition.LyonsAmalgamInv
 
 public section
 
@@ -47,14 +48,11 @@ theorem thRep_vTbls {k : ℕ} (hk : k < 128) : CFSG.Sporadic.Th.Rep 315 vTbls[k]
 
 theorem tp_vTbls {k : ℕ} (hk : k < 128) : tp 315 vTbls[k]! = E k := tp_eq (thRep_vTbls hk)
 
-theorem allN_at {n : ℕ} {f : ℕ → Bool} (h : allN n f = true) {i : ℕ} (hi : i < n) : f i = true :=
-  CFSG.KS.PK.allN_iff.1 h i hi
-
 theorem canon_VP {k : ℕ} (hk : k < 128) : canonK 315 9 (mask 9) (315 * 9) (VP k) = true :=
-  allN_at vp_canon hk
+  KernelSpor.Q3AG.allN_get vp_canon hk
 
 theorem rep_VP {k : ℕ} (hk : k < 128) : Rep 315 (unpack 315 9 (VP k)) (E k) :=
-  word_c2A (allN_at vp_words hk)
+  word_c2A (KernelSpor.Q3AG.allN_get vp_words hk)
 
 theorem compEqK_of {p q r : ℕ} (hp : canonK 315 9 (mask 9) (315 * 9) p = true)
     (hq : canonK 315 9 (mask 9) (315 * 9) q = true)
@@ -91,7 +89,7 @@ theorem E_mul {i j : ℕ} (hi : i < 128) (hj : j < 128) : E (tabT vTt i j) = E i
     · rw [h]; exact prod1
     · rw [h]; exact prod2
     · rw [h]; exact prod3
-  have he := allN_at (allN_at hrow (i := i % 32) (by omega)) hj
+  have he := KernelSpor.Q3AG.allN_get (KernelSpor.Q3AG.allN_get hrow (i := i % 32) (by omega)) hj
   have hi' : 32 * (i / 32) + i % 32 = i := by omega
   rw [hi'] at he
   exact ((rep_prod (rep_VP hi) (rep_VP hj) (canon_VP hi) (canon_VP hj) he).unique
@@ -99,11 +97,11 @@ theorem E_mul {i j : ℕ} (hi : i < 128) (hj : j < 128) : E (tabT vTt i j) = E i
 
 theorem E_inv {i : ℕ} (hi : i < 128) : E (tabI vIt i) = (E i)⁻¹ := by
   have h := rep_prod (rep_VP hi) (rep_VP (tabI_lt vIt i)) (canon_VP hi)
-    (canon_VP (tabI_lt vIt i)) (allN_at vp_inv hi)
+    (canon_VP (tabI_lt vIt i)) (KernelSpor.Q3AG.allN_get vp_inv hi)
   exact eq_inv_of_mul_eq_one_right (h.unique rep_pidn)
 
 theorem E_inj {i j : ℕ} (hi : i < 128) (hj : j < 128) (h : E i = E j) : i = j := by
-  have hd := allN_at (allN_at vp_dist hi) hj
+  have hd := KernelSpor.Q3AG.allN_get (KernelSpor.Q3AG.allN_get vp_dist hi) hj
   by_contra hne
   have hb : Nat.beq i j = false := by
     cases h : Nat.beq i j
@@ -159,7 +157,7 @@ theorem tp_u0Tbl :
   exact hw
 
 theorem U_conj {k : ℕ} (hk : k < 128) : U * E k * U⁻¹ = E (tabI vCut k) := by
-  have hc := Nat.eq_of_beq_eq_true (allN_at up_conj hk)
+  have hc := Nat.eq_of_beq_eq_true (KernelSpor.Q3AG.allN_get up_conj hk)
   have h1 := rep_prod rep_UP (rep_VP hk) up_canon (canon_VP hk) (Nat.beq_refl _)
   have h2 := rep_prod (rep_VP (tabI_lt vCut k)) rep_UP (canon_VP (tabI_lt vCut k)) up_canon
     (Nat.beq_refl _)
@@ -174,7 +172,7 @@ theorem U_sq : U * U = E vUsqt := by
 theorem vFind_eq {x : Table} {k₀ : ℕ} (hk₀ : k₀ < 128)
     (hx : CFSG.Sporadic.Th.Rep 315 x (E k₀)) : vFind x = k₀ := by
   have hp : ∀ k < 128, tblEq 315 x vTbls[k]! = true ↔ k = k₀ := fun k hk => by
-    rw [tblEq_iff_eq hx (thRep_vTbls hk)]
+    rw [Tbl.tblEq_iff_eq hx (thRep_vTbls hk)]
     exact ⟨fun h => (E_inj hk hk₀ h.symm), fun h => h ▸ rfl⟩
   unfold vFind
   rw [(List.find?_range_eq_some).2 ⟨(hp k₀ hk₀).2 rfl, List.mem_range.2 hk₀, fun j hj => ?_⟩]
@@ -212,7 +210,7 @@ theorem vI_eq : vI = tabI vIt := by
   unfold vI vInvTab
   by_cases hi : i < 128
   · rw [ofFn_getElem! _ hi]
-    have hr := CFSG.GH74.Generic.S45.EvSpor.rep_invT_of_rep (by norm_num) (thRep_vTbls hi)
+    have hr := CFSG.Sporadic.Th.rep_invT_of_rep (by norm_num) (thRep_vTbls hi)
     rw [← E_inv hi] at hr
     exact vFind_eq (tabI_lt _ _) hr
   · rw [ofFn_getElem!_neg _ hi, tabI, ite_eq_right hi]
@@ -225,7 +223,7 @@ theorem vCu_eq :
   by_cases hk : k < 128
   · rw [ofFn_getElem! _ hk]
     have hr := CFSG.Sporadic.Th.Rep.compT (CFSG.Sporadic.Th.Rep.compT tp_u0Tbl (thRep_vTbls hk))
-      (CFSG.GH74.Generic.S45.EvSpor.rep_invT_of_rep (by norm_num) tp_u0Tbl)
+      (CFSG.Sporadic.Th.rep_invT_of_rep (by norm_num) tp_u0Tbl)
     rw [U_conj hk] at hr
     exact vFind_eq (tabI_lt _ _) hr
   · rw [ofFn_getElem!_neg _ hk, tabI, ite_eq_right hk]

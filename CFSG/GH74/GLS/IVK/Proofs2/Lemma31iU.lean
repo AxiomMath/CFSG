@@ -2,6 +2,11 @@ module
 
 public import CFSG.GH74.GLS.IVK.Prod.Basic
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma31iCoreA
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -15,31 +20,12 @@ section Abstract
 
 variable {G : Type} [Group G]
 
-theorem mul_self_of_orderOf {x : G} (h : orderOf x = 2) : x * x = 1 := by
-  have := pow_orderOf_eq_one x
-  rw [h, pow_two] at this
-  exact this
-
-theorem ne_one_of_orderOf {x : G} (h : orderOf x = 2) : x ≠ 1 := by
-  intro hx
-  rw [hx, orderOf_one] at h
-  exact absurd h (by norm_num)
-
 theorem pow_sq_cases {z : G} (hzz : z * z = 1) (c : ℕ) : z ^ c = 1 ∨ z ^ c = z := by
   rcases Nat.even_or_odd c with ⟨r, hr⟩ | ⟨r, hr⟩
   · left
     rw [hr, ← two_mul, pow_mul, sq, hzz, one_pow]
   · right
     rw [hr, pow_succ, pow_mul, sq, hzz, one_pow, one_mul]
-
-theorem zpow_sq_cases {z : G} (hzz : z * z = 1) (k : ℤ) : z ^ k = 1 ∨ z ^ k = z := by
-  have h2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hzz
-  obtain ⟨q, r, hr, rfl⟩ : ∃ q r : ℤ, (r = 0 ∨ r = 1) ∧ k = 2 * q + r :=
-    ⟨k / 2, k % 2, by omega, by omega⟩
-  rw [zpow_add, zpow_mul, h2, one_zpow, one_mul]
-  rcases hr with rfl | rfl
-  · left; simp
-  · right; simp
 
 theorem mem_sup_cases {u z : G} (huu : u * u = 1) (hzz : z * z = 1) (huz : u * z = z * u) {v : G}
     (hv : v ∈ zpowers u ⊔ zpowers z) : v = 1 ∨ v = u ∨ v = z ∨ v = u * z := by
@@ -49,10 +35,10 @@ theorem mem_sup_cases {u z : G} (huu : u * u = 1) (hzz : z * z = 1) (huz : u * z
     exact huz
   rw [sup_comm] at hv
   rcases Lemma31iCoreA.mem_sup_zpowers_reflected huu hsa hv with ⟨k, hk⟩ | ⟨k, hk⟩
-  · rcases zpow_sq_cases hzz k with h | h
+  · rcases zpow_eq_one_or_eq hzz k with h | h
     · exact Or.inl (hk.trans h)
     · exact Or.inr (Or.inr (Or.inl (hk.trans h)))
-  · rcases zpow_sq_cases hzz k with h | h
+  · rcases zpow_eq_one_or_eq hzz k with h | h
     · exact Or.inr (Or.inl (by rw [hk, h, one_mul]))
     · exact Or.inr (Or.inr (Or.inr (by rw [hk, h]; exact huz.symm)))
 
@@ -124,7 +110,7 @@ variable {H : Type} [Group H] {K₁ K₂ : Subgroup H} {F₁ F₂ : Type} [Field
 
 theorem z_sq (h : ProdSL2 H K₁ K₂ F₁ F₂) {z : H} (hz : z ∈ K₁ ⊓ K₂) (hz1 : z ≠ 1) :
     z * z = 1 :=
-  mul_self_of_orderOf (h.inter_eq hz hz1).2
+  mul_self_eq_one_of_orderOf_eq_two (h.inter_eq hz hz1).2
 
 theorem sq_of_decomp (h : ProdSL2 H K₁ K₂ F₁ F₂) {z : H} (hz : z ∈ K₁ ⊓ K₂) (hz1 : z ≠ 1)
     {a b : H} (ha : a ∈ K₁) (hb : b ∈ K₂) (hu2 : (a * b) * (a * b) = 1) (hu1 : a * b ≠ 1)
@@ -184,7 +170,7 @@ theorem swap_b (h : ProdSL2 H K₁ K₂ F₁ F₂) {z : H} (hz : z ∈ K₁ ⊓ 
     (htu : t * (a * b) * t⁻¹ = a * b ∨ t * (a * b) * t⁻¹ = (a * b) * z) :
     b = t * a * t⁻¹ ∨ b = t * a * t⁻¹ * z := by
   have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
-  have ha' : t * a * t⁻¹ ∈ K₂ := ProdSL2.swap_mem₁ hK ha
+  have ha' : t * a * t⁻¹ ∈ K₂ := mem_of_map hK ha
   have hb' : t * b * t⁻¹ ∈ K₁ := ProdSL2.swap_mem₂ htt hK hb
   have hc : ∃ c : H, (c = 1 ∨ c = z) ∧ t * (a * b) * t⁻¹ = a * b * c := by
     rcases htu with h1 | h1
@@ -232,7 +218,7 @@ theorem u_form (h : ProdSL2 H K₁ K₂ F₁ F₂) {z : H} (hz : z ∈ K₁ ⊓ 
     {t D a b : H} (htt : t * t = 1) (hK : K₁.map (MulAut.conj t).toMonoidHom = K₂)
     (hD : D ∈ K₁) (ha : a = D ∨ a = D * z) (hb : b = t * a * t⁻¹ ∨ b = t * a * t⁻¹ * z) :
     a * b = D * (t * D * t⁻¹) ∨ a * b = D * (t * D * t⁻¹) * z := by
-  have hD' : t * D * t⁻¹ ∈ K₂ := ProdSL2.swap_mem₁ hK hD
+  have hD' : t * D * t⁻¹ ∈ K₂ := mem_of_map hK hD
   have hzD' : z * (t * D * t⁻¹) = (t * D * t⁻¹) * z :=
     h.z_comm hz (Subgroup.mem_sup_right hD')
   have hzz := z_sq h hz hz1

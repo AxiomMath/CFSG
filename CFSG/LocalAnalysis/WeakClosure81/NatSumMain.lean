@@ -93,7 +93,7 @@ theorem isNatSL2Section_of_isSumNatSection_of_line {X : Type} [Group X]
       ⟨(u₂ : W), hΨ₁w, by rw [hΨ₂w]; exact hu₂_ne⟩
   have hcard_eq : s.card = 1 := by
     have hpos : 0 < s.card := by
-      rw [Finset.card_pos, Finset.nonempty_iff_ne_empty]
+      rw [Finset.card_pos, ← Finset.ne_empty_iff_nonempty]
       intro hs0
       have hsup0 : s.sup id = ⊥ := by rw [hs0, Finset.sup_empty]
       rw [hsup0, bot_sup_eq] at hsup

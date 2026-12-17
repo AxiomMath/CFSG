@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2FieldCTGen
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2SwapMain
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -420,7 +421,7 @@ theorem iSup_perfectCore_centralizer_anisoTorus_eq_top {r f : ℕ} (hr : 5 ≤ r
       simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hx'
       omega
     · rintro _ ⟨x, hx, rfl⟩
-      rw [map_conj_one_eq] at hx
+      rw [map_conj_one'] at hx
       exact minusPlusProjEquiv_mem_suppBar hn hα hαα (minusPlusLin_hM_aniso hn hαα)
         (map_minusFieldEmbed_suppBar_le ι hn 1 c _
           (map_mono (anisoTorus_le_suppBar hn one_ne_zero hirr) hx))

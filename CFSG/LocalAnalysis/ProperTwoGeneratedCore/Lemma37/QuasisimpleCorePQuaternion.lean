@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -9,14 +11,6 @@ namespace CFSG.ProperTwoGeneratedCore.Lemma37.QuasisimpleCore
 section QuaternionEight
 
 open QuaternionGroup
-
-theorem quaternionEight_mul_self_cases :
-    ∀ x : QuaternionGroup 2, x * x = 1 ∨ x * x = a 2 := by
-  decide
-
-theorem quaternionEight_eq_of_mul_self :
-    ∀ x : QuaternionGroup 2, x * x = 1 → x = 1 ∨ x = a 2 := by
-  decide
 
 theorem quaternionEight_anticomm :
     ∀ x y : QuaternionGroup 2, x * x = a 2 → y * y = a 2 → y ≠ x → y ≠ x * a 2 →
@@ -39,7 +33,7 @@ theorem quaternion_map_eq : φ ⟨e, he⟩ = a 2 := by
   have he1 : (⟨e, he⟩ : Q) ≠ 1 := fun h => by
     rw [show e = 1 from congrArg Subtype.val h, orderOf_one] at he2
     exact absurd he2 (by decide)
-  rcases quaternionEight_eq_of_mul_self (φ ⟨e, he⟩) (by rw [← map_mul, hee, map_one]) with h | h
+  rcases quat_mul_self (φ ⟨e, he⟩) (by rw [← map_mul, hee, map_one]) with h | h
   · exact absurd (φ.injective (h.trans (map_one φ).symm)) he1
   · exact h
 
@@ -55,7 +49,7 @@ theorem quaternion_map_mul {x y : G} (hx : x ∈ Q) (hy : y ∈ Q) :
   rfl
 
 theorem quaternion_mul_self {x : G} (hx : x ∈ Q) : x * x = 1 ∨ x * x = e := by
-  rcases quaternionEight_mul_self_cases (φ ⟨x, hx⟩) with h | h
+  rcases RankThree.PartTwo.Sec18.Item187Proof.q8_sq (φ ⟨x, hx⟩) with h | h
   · left
     have h1 : (⟨x * x, Q.mul_mem hx hx⟩ : Q) = 1 := by
       apply φ.injective
@@ -69,7 +63,7 @@ theorem quaternion_eq_of_mul_self {x : G} (hx : x ∈ Q) (h : x * x = 1) : x = 1
   have h1 : φ ⟨x, hx⟩ * φ ⟨x, hx⟩ = 1 := by
     rw [← quaternion_map_mul φ hx hx, ← map_one φ]
     exact congrArg φ (Subtype.ext h)
-  rcases quaternionEight_eq_of_mul_self _ h1 with h2 | h2
+  rcases quat_mul_self _ h1 with h2 | h2
   · left
     exact congrArg Subtype.val (φ.injective (h2.trans (map_one φ).symm))
   · right

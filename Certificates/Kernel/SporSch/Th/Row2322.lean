@@ -2,11 +2,16 @@
 module
 
 public import Certificates.Kernel.SporSch.Th.GenV4
-public import CFSG.Certificates.Kernel.SporSch.ThRowsSoundBase
 public import CFSG.Certificates.Kernel.Spor.Loops
 public import CFSG.Sporadic.ThSchreier.RowInputs
 meta import CFSG.Sporadic.ThSchreier.RowInputs
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Certificates.Kernel.SporSch.ThBindProved
+import CFSG.Certificates.Kernel.SporSch.ThRowsProved
+public import CFSG.Certificates.Kernel.SporSch.ThRowsDefs
+public import CFSG.Sporadic.ThSchreier.UASpaceInputs
+public import Certificates.Data.Kernel.SporSch.ThRows
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -43,8 +48,6 @@ theorem ba5 : idBlkK ThFI ThFC 155 31 = true := by quickRfl
 theorem ba6 : idBlkK ThFI ThFC 186 31 = true := by quickRfl
 theorem ba7 : idBlkK ThFI ThFC 217 31 = true := by quickRfl
 
-theorem sh1 (k : Nat) : Nat.shiftLeft 1 k = 2 ^ k := (Nat.shiftLeft_eq 1 k).trans (Nat.one_mul _)
-
 theorem all_of_blocks {X Y : Nat → Nat} (h0 : idBlkK X Y 0 31 = true) (h1 : idBlkK X Y 31 31 = true)
     (h2 : idBlkK X Y 62 31 = true) (h3 : idBlkK X Y 93 31 = true) (h4 : idBlkK X Y 124 31 = true)
     (h5 : idBlkK X Y 155 31 = true) (h6 : idBlkK X Y 186 31 = true)
@@ -54,7 +57,7 @@ theorem all_of_blocks {X Y : Nat → Nat} (h0 : idBlkK X Y 0 31 = true) (h1 : id
     intro b hb h1' h2'
     have := allBlk_spec hb (i - b) (by omega)
     rw [Nat.add_eq, Nat.add_sub_cancel' h1'] at this
-    rw [Nat.eq_of_beq_eq_true this, sh1]
+    rw [Nat.eq_of_beq_eq_true this, CFSG.shl_one]
   rcases Nat.lt_or_ge i 31 with a | a
   · exact key 0 h0 (by omega) (by omega)
   rcases Nat.lt_or_ge i 62 with b | b
@@ -74,18 +77,18 @@ theorem all_of_blocks {X Y : Nat → Nat} (h0 : idBlkK X Y 0 31 = true) (h1 : id
 theorem lt_of {R : Nat → Nat} (h : allN 248 (fun i => Nat.blt (R i) (Nat.shiftLeft 1 248)) = true) :
     ∀ i < 248, R i < 2 ^ 248 := fun i hi => by
   have := Nat.blt_eq.mp (allN_spec h i hi)
-  rwa [sh1] at this
+  rwa [CFSG.shl_one] at this
 
 theorem facts : eqRows (mulRows fcRows formInvRows) idRows = true ∧
     eqRows (mulRows formInvRows fcRows) idRows = true := by
   have hab := all_of_blocks ab0 ab1 ab2 ab3 ab4 ab5 ab6 ab7
   have hba := all_of_blocks ba0 ba1 ba2 ba3 ba4 ba5 ba6 ba7
-  have hfc : fcRows = rowsV ThFC := v4Bind_sound bindFC
+  have hfc : fcRows = rowsV ThFC := SporSch.v4Bind_sound_proved bindFC
   have hfi : formInvRows = rowsV ThFI := by
     rw [formInvRows, hfc]
-    exact invRows_sound (lt_of ltFC) (lt_of ltFI) hab
+    exact SporSch.invRows_sound_proved (lt_of ltFC) (lt_of ltFI) hab
   rw [hfi, hfc]
-  exact ⟨mulId_sound (lt_of ltFC) (lt_of ltFI) hab, mulId_sound (lt_of ltFI) (lt_of ltFC) hba⟩
+  exact ⟨SporSch.mulId_sound_proved (lt_of ltFC) (lt_of ltFI) hab, SporSch.mulId_sound_proved (lt_of ltFI) (lt_of ltFC) hba⟩
 
 end CertificateChecks.KernelSporSch.ThRow
 

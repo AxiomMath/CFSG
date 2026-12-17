@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylTriD4ThreeWeylDefs
 public import CFSG.LocalAnalysis.StandardType.GGTriD4SchurHolds
 import CFSG.LocalAnalysis.StandardType.GGIOneExcLift
+import CFSG.Mathlib.Algebra.Group.Nat.Even
 
 public section
 
@@ -45,24 +46,6 @@ private lemma ggFix_map_eq {L' : Type} [Group L'] {R : Type} [Group R] [Finite L
     apply hinj
     rw [← ggIE_indAut_apply hψ hZ hker a l]
     exact hr
-
-private lemma two_pow_mod_three_odd {n : ℕ} (hn : Odd n) : 2 ^ n % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [pow_succ', pow_mul]
-  norm_num [Nat.mul_mod, Nat.pow_mod]
-
-private lemma even_of_three_dvd_two_pow_sub_one {n : ℕ} (h : 3 ∣ 2 ^ n - 1) : Even n := by
-  rcases Nat.even_or_odd n with hev | hodd
-  · exact hev
-  · exfalso
-    have h1 : 2 ^ n % 3 = 2 := two_pow_mod_three_odd hodd
-    have h2 : 2 ^ n % 3 = 1 := by
-      have hx : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-      have h0 : (2 ^ n - 1) % 3 = 0 := Nat.mod_eq_zero_of_dvd h
-      calc 2 ^ n % 3 = (2 ^ n - 1 + 1) % 3 := by rw [Nat.sub_add_cancel hx]
-        _ = ((2 ^ n - 1) % 3 + 1 % 3) % 3 := by rw [Nat.add_mod]
-        _ = 1 := by simp [h0]
-    omega
 
 theorem ggTriD4LineWeylKnown_of_strong
     {n : ℕ} (K : Type) [Field K] (hK : Nat.card K = (2 ^ n) ^ 3)
@@ -147,7 +130,7 @@ theorem ggTriD4LineWeylKnown_of_strong
     · intro J₁ hJ l hl
       apply hinjψ
       have hmap : IsComponentOf (J₁.map ψ) (ggFix (ρ a₀)) := by
-        have h1 := isComponentOf_map_of_injective ψ hinjψ hJ
+        have h1 := E6ThreeModel.isComponentOf_map_of_injective ψ hinjψ hJ
         rwa [ggFix_map_eq ψ hψ hinjψ hZR hker a₀] at h1
       have hfixl : f' (ψ l) = ψ l := hfix' (J₁.map ψ) hmap (ψ l)
         (Subgroup.mem_map_of_mem ψ hl)
@@ -170,7 +153,7 @@ theorem ggNbrKGFieldTriD4ThreeLineWeyl_of_strong
   refine ⟨K, inferInstance, inferInstance, hK, hQK, ?_⟩
   intro hs hna
   exact ggTriD4LineWeylKnown_of_strong K hK hs hna
-    (h K hn (even_of_three_dvd_two_pow_sub_one h3) hK hs) _
+    (h K hn (even_of_three_dvd h3) hK hs) _
 
 end CFSG.StandardType
 

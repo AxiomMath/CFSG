@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35K8aGoal
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35K8aDich
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std3
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std4
+import CFSG.Mathlib.Algebra.Star.Basic
 
 public section
 
@@ -23,22 +24,6 @@ open S35.Ch2
 open S35.E8 (DS F1 F2 F3 F4 F5 exists_conj_swap)
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
-
-theorem pow_eight_of_pow_two_pow (g : Perm (Fin 5)) (e : ℕ) (h : g ^ 2 ^ e = 1) :
-    g ^ 8 = 1 := by
-  have h1 : orderOf g ∣ 2 ^ e := orderOf_dvd_of_pow_eq_one h
-  have h2 : orderOf g ∣ 120 := by
-    have := orderOf_dvd_card (G := Perm (Fin 5)) (x := g)
-    rwa [Fintype.card_perm, Fintype.card_fin, show Nat.factorial 5 = 120 by decide] at this
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  have hk3 : k ≤ 3 := by
-    by_contra hcon
-    have h4 : 2 ^ 4 ∣ 2 ^ k := pow_dvd_pow 2 (by omega)
-    rw [hk] at h2
-    have := h4.trans h2
-    omega
-  rw [← orderOf_dvd_iff_pow_eq_one, hk]
-  exact (pow_dvd_pow 2 hk3).trans (by norm_num)
 
 theorem claim8a_II (hS : Sit H M S) (hRk : S35.II.RkZvEq H M) : S35.Claim8a H M := by
   intro β α' hp ht
@@ -69,7 +54,7 @@ theorem claim8a_II (hS : Sit H M S) (hRk : S35.II.RkZvEq H M) : S35.Claim8a H M 
     intro y hy
     obtain ⟨e, he⟩ := (pCoreOf_isPGroup 2 (stab β)) ⟨y, Std.Wb_le_Qv hS β hy.1⟩
     have hye : y ^ 2 ^ e = 1 := by simpa using congrArg Subtype.val he
-    refine pow_eight_of_pow_two_pow _ e ?_
+    refine CFSG.pow_eight_of_pow_two_pow _ e ?_
     rw [th_of_mem c hy.2, ← map_pow]
     have : (⟨y, hy.2⟩ : ↥(stab α')) ^ 2 ^ e = 1 := Subtype.ext (by simpa using hye)
     rw [this, map_one]
@@ -78,7 +63,7 @@ theorem claim8a_II (hS : Sit H M S) (hRk : S35.II.RkZvEq H M) : S35.Claim8a H M 
     · exact goal_of_image hS hα' hRk c hYs hVs h
     · exact goal_of_klein hS hα' hRk c hYs hVs hvV htv hs hVb hYb
   obtain ⟨A, B, hA, hB, hAB, h1, h2, h3⟩ := key
-  exact ⟨A, B, hA, hB, hAB, h1, h2, fun l hl hlQ => h3 _ (Std.Zv_le_Vn hl) hlQ⟩
+  exact ⟨A, B, hA, hB, hAB, h1, h2, fun l hl hlQ => h3 _ (S34.Zv_le_Vn_nbr hl) hlQ⟩
 
 end S35.K8a
 

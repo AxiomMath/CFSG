@@ -18,16 +18,6 @@ namespace InvRep
   (kappa : AltQuot.MQ ≃* alternatingGroup (Fin 9)).toMonoidHom.comp
     (AltQuot.proj instNormalQSubgroupOfM)
 
-private theorem native_involution_facts :
-    (∀ k : Fin 512, eqRows (mulRows (rowsNfAt k) (rowsNfAt k)) idRows = false ∨
-      eqRows (rowsNfAt k) idRows = true ∨ eqRows (rowsNfAt k) rowsZ = true ∨
-      eqRows (mulRows (rowsConj k) (rowsQ 0)) (mulRows (rowsNfAt k) (rowsConj k)) = true) ∧
-    (∀ k : Fin 512, eqRows (mulRows (rowsXNf k) (rowsXNf k)) idRows = false ∨
-      eqRows (mulRows (rowsNfAt (uIdx k)) rowsX) (mulRows (rowsXNf k) (rowsNfAt (uIdx k))) =
-        true) ∧
-    (∀ k : Fin 512, eqRows (mulRows (rowsDNf k) (rowsDNf k)) idRows = false) :=
-  Certificates.certificate10089
-
 theorem exists_nfAt_eq
     {g : J} (hg : g ∈ Q) : ∃ k : Fin 512, nfAt k = g := by
   obtain ⟨s, v, rfl⟩ := mem_Q_iff.1 hg
@@ -54,7 +44,7 @@ theorem exists_conj_of_mem_Q
     {m : J} (hm : m ∈ Q) (hsq : m * m = 1) (hne : m ≠ 1) :
     ∃ g ∈ M, g * m * g⁻¹ = z ∨ g * m * g⁻¹ = q 0 := by
   obtain ⟨k, rfl⟩ := exists_nfAt_eq hm
-  rcases native_involution_facts.1 k with h | h | h | h
+  rcases Certificates.certificate10089.1 k with h | h | h | h
   · exact absurd hsq (((isRows_nfAt k).mul (isRows_nfAt k)).ne_of_eqRows IsRows.one h)
   · exact absurd ((isRows_nfAt k).eq_of_eqRows IsRows.one h) hne
   · exact ⟨1, M.one_mem, Or.inl (by simpa using (isRows_nfAt k).eq_of_eqRows isRows_z h)⟩
@@ -98,7 +88,7 @@ theorem exists_conj_x_of_kap_altRep4
   have hn : (n : J) = x * nfAt k := by
     rw [hk']
     exact (mul_inv_cancel_left x _).symm
-  rcases native_involution_facts.2.1 k with h | h
+  rcases Certificates.certificate10089.2.1 k with h | h
   · have hP := isRows_x.mul (isRows_nfAt k)
     refine absurd ?_ ((hP.mul hP).ne_of_eqRows IsRows.one h)
     rw [← hn]
@@ -128,7 +118,7 @@ theorem not_kap_altRep2
     exact (mul_inv_cancel_left _ _).symm
   have hD := IsRows.word isRows_x isRows_y dWord
   have hP := hD.mul (isRows_nfAt k)
-  refine (hP.mul hP).ne_of_eqRows IsRows.one (native_involution_facts.2.2 k) ?_
+  refine (hP.mul hP).ne_of_eqRows IsRows.one (Certificates.certificate10089.2.2 k) ?_
   rw [← hn]
   exact hsq'
 

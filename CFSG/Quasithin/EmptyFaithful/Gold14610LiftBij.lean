@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Gold14610Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -15,16 +16,6 @@ variable {G : Type} [Group G] [Finite G]
 theorem imgMod3_bijOn (I : Subgroup G) (hs : Group.IsSolvable ↥(CFSG.pPrimeCore 3 ↥I)) :
     Set.BijOn (imgMod3 I) (cComp I) (cComp (⊤ : Subgroup (↥I ⧸ CFSG.pPrimeCore 3 ↥I))) :=
   (cComp_quotient_bijOn (CFSG.pPrimeCore 3 ↥I) hs).comp (cComp_subgroupOf_bijOn I)
-
-omit [Finite G] in
-theorem map_conj_eq_self {I : Subgroup G} {g : G} (hg : g ∈ I) :
-    I.map (MulAut.conj g).toMonoidHom = I := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa using I.mul_mem (I.mul_mem hg hy) (I.inv_mem hg)
-  · intro hx
-    exact ⟨g⁻¹ * x * g, I.mul_mem (I.mul_mem (I.inv_mem hg) hx) hg, by simp [mul_assoc]⟩
 
 omit [Finite G] in
 theorem imgMod3_map_conj {I K : Subgroup G} {g : G} (hg : g ∈ I)
@@ -65,7 +56,7 @@ theorem le_normalizer_of_imgMod3_normal {I K : Subgroup G}
   intro g hg
   have hK' : K.map (MulAut.conj g).toMonoidHom ∈ cComp I := by
     have h := cComp_map_mulEquiv (MulAut.conj g) hK
-    rwa [map_conj_eq_self hg] at h
+    rwa [ggRCS_map_conj_eq_of_mem hg] at h
   have heq : K.map (MulAut.conj g).toMonoidHom = K :=
     (imgMod3_bijOn I hs).injOn hK' hK (imgMod3_map_conj hg hn)
   rw [Subgroup.mem_normalizer_iff]

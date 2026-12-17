@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.L2AutStmt
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -48,7 +49,7 @@ theorem sl2FieldAut_trans (σ τ : F ≃+* F) :
 
 theorem sl2FieldAut_utriElt (σ : F ≃+* F) (s : F) :
     sl2FieldAut σ (utriElt s) = utriElt (σ s) := by
-  apply sl2_ext
+  apply SL_ext_entries
   · rw [sl2FieldAut_apply_00, utriElt_apply_00, utriElt_apply_00, map_one]
   · rw [sl2FieldAut_apply_01, utriElt_apply_01, utriElt_apply_01]
   · rw [sl2FieldAut_apply_10, utriElt_apply_10, utriElt_apply_10, map_zero]
@@ -56,7 +57,7 @@ theorem sl2FieldAut_utriElt (σ : F ≃+* F) (s : F) :
 
 theorem sl2FieldAut_ltriElt (σ : F ≃+* F) (t : F) :
     sl2FieldAut σ (ltriElt t) = ltriElt (σ t) := by
-  apply sl2_ext
+  apply SL_ext_entries
   · rw [sl2FieldAut_apply_00, ltriElt_apply_00, ltriElt_apply_00, map_one]
   · rw [sl2FieldAut_apply_01, ltriElt_apply_01, ltriElt_apply_01, map_zero]
   · rw [sl2FieldAut_apply_10, ltriElt_apply_10, ltriElt_apply_10]
@@ -64,7 +65,7 @@ theorem sl2FieldAut_ltriElt (σ : F ≃+* F) (t : F) :
 
 theorem sl2FieldAut_torusElt (σ : F ≃+* F) (a : Fˣ) :
     sl2FieldAut σ (torusElt a) = torusElt (Units.map (σ : F →* F) a) := by
-  apply sl2_ext
+  apply SL_ext_entries
   · rw [sl2FieldAut_apply_00, torusElt_apply_00, torusElt_apply_00]
     rfl
   · rw [sl2FieldAut_apply_01, torusElt_apply_01, torusElt_apply_01, map_zero]
@@ -79,11 +80,11 @@ section Elementary
 variable {F : Type} [Field F]
 
 theorem ltriElt_zero : (ltriElt 0 : SL(2, F)) = 1 := by
-  apply sl2_ext <;> sl2_simp
+  apply SL_ext_entries <;> sl2_simp
 
 theorem torusElt_mul_ltriElt_mul_inv (a : Fˣ) (t : F) :
     torusElt a * ltriElt t * (torusElt a)⁻¹ = ltriElt (((a : F) ^ 2)⁻¹ * t) := by
-  apply sl2_ext
+  apply SL_ext_entries
   all_goals sl2_simp
   all_goals (try simp only [Units.val_inv_eq_inv_val])
   all_goals field_simp

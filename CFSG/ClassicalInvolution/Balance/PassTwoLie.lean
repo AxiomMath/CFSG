@@ -57,7 +57,7 @@ theorem lieDecomposition_of_lieSystemData (hp2 : p ≠ 2) (h0 : ModelClauseZero)
             rankOne_or_lie := ?_ }⟩
   · intro i
     have hq := Quasisimple.central_quotient (hK i) (θ.comp (D.hom i)).ker (hker i)
-    exact Components.quasisimple_of_equiv
+    exact Open.IsQuasisimple.of_mulEquiv
       (QuotientGroup.quotientKerEquivRange (θ.comp (D.hom i))).symm hq
   · rintro i j hij _ ⟨a, rfl⟩ _ ⟨b, rfl⟩
     simp only [MonoidHom.comp_apply]
@@ -183,7 +183,7 @@ omit [Finite X] in
 theorem isComponentOf [hY : Y.Normal] (i : D.ι) : IsComponentOf (D.Q i) ⊤ := by
   refine ⟨le_top, ?_, D.quasisimple i⟩
   refine IsSubnormal.step (D.le_join i) (D.normal_subgroupOf i) ?_
-  exact isSubnormal_of_normal_subgroupOf le_top Subgroup.normal_subgroupOf
+  exact Quasithin.A3.subnormal_of_normal le_top Subgroup.normal_subgroupOf
 
 theorem eq_or_commutes_of_isComponentOf [Y.Normal] {L : Subgroup X} (hL : IsComponentOf L ⊤) :
     (∃ i, L = D.Q i) ∨ Commutes L Y := by

@@ -13,6 +13,7 @@ import CFSG.LieType.SeitzGeneration.UnitaryNonsplit
 import CFSG.RankThree.PartOne.CTP.SeitzOrthModel
 import CFSG.RankThree.PartOne.KC.OrthogonalKernelSectorRigiditySelfDual
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface
+import CFSG.Shared.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 

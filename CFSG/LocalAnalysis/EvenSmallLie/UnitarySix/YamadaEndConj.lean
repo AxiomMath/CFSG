@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaEndBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -55,36 +56,11 @@ theorem conjR_commutator (A B : Subgroup G) (g : G) :
     conjR ⁅A, B⁆ g = ⁅conjR A g, conjR B g⁆ :=
   map_commutator _ _ _
 
-theorem card_mul_card_le_inf [Finite G] {A B C : Subgroup G} (hA : A ≤ C) (hB : B ≤ C) :
-    Nat.card A * Nat.card B ≤ Nat.card (A ⊓ B : Subgroup G) * Nat.card C := by
-  have h1 := Subgroup.relIndex_inf_le (H := A) (K := B) (L := C)
-  have hA' := Subgroup.relIndex_mul_card A C
-  have hB' := Subgroup.relIndex_mul_card B C
-  have hAB' := Subgroup.relIndex_mul_card (A ⊓ B) C
-  rw [inf_of_le_left hA] at hA'
-  rw [inf_of_le_left hB] at hB'
-  rw [inf_of_le_left (inf_le_left.trans hA)] at hAB'
-  have hC : 0 < Nat.card C := Nat.card_pos
-  have hpos : 0 < Nat.card (A ⊓ B : Subgroup G) := Nat.card_pos
-  have hApos : 0 < Nat.card A := Nat.card_pos
-  have hBpos : 0 < Nat.card B := Nat.card_pos
-  have key : Nat.card C * (Nat.card A * Nat.card B) ≤
-      Nat.card C * (Nat.card (A ⊓ B : Subgroup G) * Nat.card C) := by
-    calc Nat.card C * (Nat.card A * Nat.card B)
-        = (A ⊓ B).relIndex C * Nat.card (A ⊓ B : Subgroup G) * (Nat.card A * Nat.card B) := by
-          rw [hAB']
-      _ ≤ A.relIndex C * B.relIndex C * Nat.card (A ⊓ B : Subgroup G) *
-          (Nat.card A * Nat.card B) := by gcongr
-      _ = (A.relIndex C * Nat.card A) * (B.relIndex C * Nat.card B) *
-          Nat.card (A ⊓ B : Subgroup G) := by ring
-      _ = Nat.card C * (Nat.card (A ⊓ B : Subgroup G) * Nat.card C) := by rw [hA', hB']; ring
-  exact Nat.le_of_mul_le_mul_left key hC
-
 theorem card_inf_conjR_ge [Finite G] {P Q : Subgroup G} {g : G} (s : G) (hQ : Q ≤ conjR P g) :
     Nat.card Q * Nat.card (P ⊓ conjR P s : Subgroup G) ≤
       Nat.card (Q ⊓ conjR P (s * g) : Subgroup G) * Nat.card P := by
   have hle : conjR (P ⊓ conjR P s) g ≤ conjR P g := conjR_mono inf_le_left g
-  have h := card_mul_card_le_inf hQ hle
+  have h := card_mul_card_le_card_inf_mul_card_of_le hQ hle
   rw [card_conjR, card_conjR] at h
   have heq : Q ⊓ conjR (P ⊓ conjR P s) g = Q ⊓ conjR P (s * g) := by
     rw [conjR_inf, ← conjR_mul, ← inf_assoc, inf_of_le_left hQ]
@@ -120,7 +96,7 @@ theorem eq_bot_of_inf_centralizer_eq_bot [Finite G] {T : Subgroup G} {t : G}
   obtain ⟨⟨z, hzT, hzZ⟩, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
     (Group.IsNilpotent.inf_center_ne_bot_of_normal hne')
   apply hz1
-  have htM : (⟨t, mem_sup_right (mem_zpowers t)⟩ : M) * z = z * ⟨t, _⟩ :=
+  have htM : (⟨t, Subgroup.mem_sup_right (mem_zpowers t)⟩ : M) * z = z * ⟨t, _⟩ :=
     (mem_center_iff.mp hzZ) _
   have hzc : (z : G) ∈ T ⊓ centralizer ({t} : Set G) :=
     ⟨hzT, mem_centralizer_singleton_iff.mpr (congrArg Subtype.val htM).symm⟩

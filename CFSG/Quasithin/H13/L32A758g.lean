@@ -21,7 +21,7 @@ theorem L32A.thm14_7_53_of
   obtain ⟨e, E⟩ := C.exists_coord h38
   obtain ⟨γ, γ', g, k, N⟩ := C.exists_not1471 h38
   have hVL := L32A.C.le_commutator_l1 h1222 h1332 h1334 C.hyp
-  obtain ⟨V₂, hV₂⟩ := C.hyp.exists_V2 (stmt13_3_2_two_of h1332)
+  obtain ⟨V₂, hV₂⟩ := C.hyp.exists_V2 (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332)
     (stmtL32NModule_of_inputs h1332 h1334) h1222
   exact C.false_of_data E L32A.M755.g2Facts h38 h1332 h1334 hVL hV₂ h13314 h1222 N
 

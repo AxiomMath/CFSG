@@ -17,7 +17,7 @@ theorem exists_mem_closure_iform_eq_zero
     ∃ α₁, ∀ α ∈ Ψ, α ∈ AddSubgroup.closure ({γ | γ ∈ Ψ ∧ iform γ β = 0} ∪ {β, α₁}) := by
   have hτ : ∀ i, TwistTag.E6.tag.symmetrizer i i = 1 := fun i => Matrix.one_apply_eq i
   have h2 : ∀ {α}, IsRoot TwistTag.E6.tag α → iform α α = 2 :=
-    fun hα => SimplyLacedCover.iform_self_eq_two hτ hα
+    fun hα => TableBExcTwo.iform_self_eq_two_of_isRoot hτ hα
   have hcases : ∀ {α γ : Fin TwistTag.E6.tag.rank → ℤ}, IsRoot TwistTag.E6.tag α →
       IsRoot TwistTag.E6.tag γ →
         α = γ ∨ α = -γ ∨ iform α γ = -1 ∨ iform α γ = 0 ∨ iform α γ = 1 := fun hα hγ =>
@@ -25,7 +25,7 @@ theorem exists_mem_closure_iform_eq_zero
   have hsub : ∀ {α γ}, α ∈ Ψ → γ ∈ Ψ → IsRoot TwistTag.E6.tag (α - γ) → α - γ ∈ Ψ :=
     fun hα hγ hr => by
       rw [sub_eq_add_neg] at hr ⊢; exact hΨ.add_mem _ hα _ (hΨ.neg_mem _ hγ) hr
-  have hneg : ∀ α, iform (-α) β = -iform α β := fun α => SimplyLacedCover.iform_neg_left α β
+  have hneg : ∀ α, iform (-α) β = -iform α β := fun α => HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst α β
   by_cases h1 : ∃ α₁ ∈ Ψ, iform α₁ β = 1
   swap
   · push Not at h1
@@ -55,7 +55,7 @@ theorem exists_mem_closure_iform_eq_zero
       exact absurd hαβ (by decide)
     ·
       have hr := isRoot_add_of_iform_neg hα hα₁ (fun e => by
-        rw [e, SimplyLacedCover.iform_neg_left, h2 hα₁] at h
+        rw [e, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, h2 hα₁] at h
         exact absurd h (by decide)) (by omega)
       have hval : iform (α + α₁) β = 2 := by rw [iform_add_left, hαβ, hα₁β]; norm_num
       have hsum : α + α₁ = β := by

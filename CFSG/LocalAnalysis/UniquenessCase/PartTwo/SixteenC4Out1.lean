@@ -213,7 +213,7 @@ omit [Finite G] in
 theorem exists_isSemi_of_not_le {E : Subgroup (MulAut (Vtil V₀ V hV))}
     (hEN : E ≤ normalizer (lBar V₀ V hV L : Set (MulAut (Vtil V₀ V hV))))
     (hE2 : IsElemAbelian2 E) (hout : ¬ E ≤ lBar V₀ V hV L) : ∃ τ ∈ E, F.IsSemi τ := by
-  obtain ⟨φ, hφE, hφout⟩ := IsConcreteLE.not_le_iff_exists.1 hout
+  obtain ⟨φ, hφE, hφout⟩ := not_le_iff_exists_mem_notMem.1 hout
   have hφN : φ ∈ normalizer (lBar V₀ V hV L : Set (MulAut (Vtil V₀ V hV))) := hEN hφE
   have hφ2 : φ * φ = 1 := by
     have h := hE2.2 φ hφE

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalElementary
 public import CFSG.ClassicalGroups.Orthogonal.Hyperbolic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -29,15 +30,12 @@ theorem shortWeyl_apply (x : V) :
   rfl
 
 omit hd in
-theorem polar_e_a : polar Q P.e a = 0 := (HypPair.mem_perp.1 ha).1
-
-omit hd in
 theorem polar_f_a : polar Q P.f a = 0 := (HypPair.mem_perp.1 ha).2
 
 omit hd in
 theorem eichler_e_a_apply (x : V) :
     eichler Q P.e a x = x + polar Q x P.e • a - (polar Q x a + Q a * polar Q x P.e) • P.e :=
-  eichler_apply P.Q_e (polar_e_a P ha) x
+  eichler_apply P.Q_e (OddStandard.SmallF3.HypA2Leaves.cl24_polar_e_of_mem_perp P ha) x
 
 omit hd in
 theorem eichler_f_a_apply (c : K) (x : V) :
@@ -53,7 +51,7 @@ theorem eichler_e_a_f : eichler Q P.e a P.f = P.f + a - Q a • P.e := by
 
 omit hd in
 theorem eichler_e_a_a : eichler Q P.e a a = a - (2 * Q a) • P.e := by
-  rw [eichler_e_a_apply P ha, polar_comm, polar_e_a P ha, polar_self_eq_two_mul]
+  rw [eichler_e_a_apply P ha, polar_comm, OddStandard.SmallF3.HypA2Leaves.cl24_polar_e_of_mem_perp P ha, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
   module
 
 omit hd in
@@ -64,14 +62,14 @@ theorem eichler_e_a_perp {z : V} (hz : z ∈ P.perp) :
 
 theorem eichler_f_a_e :
     eichler Q P.f ((Q a)⁻¹ • a) P.e = P.e + (Q a)⁻¹ • a - (Q a)⁻¹ • P.f := by
-  rw [eichler_f_a_apply P ha, P.polar_ef, polar_e_a P ha, mul_zero, zero_add]
+  rw [eichler_f_a_apply P ha, P.polar_ef, OddStandard.SmallF3.HypA2Leaves.cl24_polar_e_of_mem_perp P ha, mul_zero, zero_add]
   match_scalars <;> field_simp
 
 omit ha hd in
 theorem eichler_f_a_f : eichler Q P.f ((Q a)⁻¹ • a) P.f = P.f := eichler_apply_self _ _
 
 theorem eichler_f_a_a : eichler Q P.f ((Q a)⁻¹ • a) a = a - (2 : K) • P.f := by
-  rw [eichler_f_a_apply P ha, polar_comm, polar_f_a P ha, polar_self_eq_two_mul]
+  rw [eichler_f_a_apply P ha, polar_comm, polar_f_a P ha, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
   match_scalars <;> field_simp <;> ring
 
 omit hd in
@@ -98,7 +96,7 @@ theorem shortWeyl_perp {z : V} (hz : z ∈ P.perp) :
   match_scalars <;> field_simp <;> ring
 
 theorem shortWeyl_self : shortWeyl P a a = -a := by
-  rw [shortWeyl_perp P ha hd ha, polar_self_eq_two_mul, mul_assoc, mul_inv_cancel₀ hd, mul_one,
+  rw [shortWeyl_perp P ha hd ha, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, mul_assoc, mul_inv_cancel₀ hd, mul_one,
     two_smul, sub_add_cancel_left]
 
 theorem shortWeyl_mul_self : shortWeyl P a * shortWeyl P a = 1 := by

@@ -25,7 +25,6 @@ public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F6CatRecogL2
@@ -74,8 +73,8 @@ public import CFSG.Quasithin.Vol2.Ch9KGFFQR
 public import CFSG.Quasithin.Vol2.Ch9KGFFQRCase
 public import CFSG.RankThree.Chevalley.SteinbergBID4CentralKernel
 public import CFSG.RankThree.PartOne.KE.E8D4Family
-public import CFSG.Walter.J1Props
 public import Certificates.Kernel.J4Count.Prim
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -87,28 +86,11 @@ open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Stei
 
 variable {τ : Tag}
 
-theorem rootReflection_smul_all
-    (w : WeylGroup τ) (γ : Fin τ.rank → ℤ) :
-    rootReflection (w • γ) = w * rootReflection γ * w⁻¹ := by
-  by_cases hγ : IsRoot τ γ
-  · exact rootReflection_smul_root w hγ
-  · have hwγ : ¬ IsRoot τ (w • γ) := fun hh => hγ ((isRoot_smul_iff w).1 hh)
-    simp [rootReflection, hγ, hwγ]
-
 section Ident
 
 open Matrix
 
 variable {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
-
-private theorem eqvGen_map'' {α β : Type*} {R : α → α → Prop} {R' : β → β → Prop} (f : α → β)
-    (hf : ∀ x y, R x y → R' (f x) (f y)) {x y : α} (h : Relation.EqvGen R x y) :
-    Relation.EqvGen R' (f x) (f y) := by
-  induction h with
-  | rel x y h => exact Relation.EqvGen.rel _ _ (hf x y h)
-  | refl x => exact Relation.EqvGen.refl _
-  | symm x y _ ih => exact Relation.EqvGen.symm _ _ ih
-  | trans x y z _ _ ih1 ih2 => exact Relation.EqvGen.trans _ _ _ ih1 ih2
 
 theorem componentRoots_subset_of_kernel_subset {M M' : Type*} [CommGroup M] [CommGroup M']
     {χ : Multiplicative (Fin τ.rank → ℤ) →* M} {χ' : Multiplicative (Fin τ.rank → ℤ) →* M'}
@@ -121,27 +103,12 @@ theorem componentRoots_subset_of_kernel_subset {M M' : Type*} [CommGroup M] [Com
   refine ⟨hker hδ, ?_⟩
   have h1 : Relation.EqvGen _ (⟨δ, hδ⟩ : kernelRoots χ) ⟨γ, hγk⟩ :=
     Quotient.exact (hδi.trans hγi.symm)
-  have h2 := eqvGen_map'' (R := fun α β : kernelRoots χ =>
+  have h2 := eqvGen_map' (R := fun α β : kernelRoots χ =>
       (α : Fin τ.rank → ℤ) ⬝ᵥ (τ.symmetrizedCartan *ᵥ (β : Fin τ.rank → ℤ)) ≠ 0)
     (R' := fun α β : kernelRoots χ' =>
       (α : Fin τ.rank → ℤ) ⬝ᵥ (τ.symmetrizedCartan *ᵥ (β : Fin τ.rank → ℤ)) ≠ 0)
     (fun x : kernelRoots χ => (⟨x, hker x.2⟩ : kernelRoots χ')) (fun x y h => h) h1
   exact (Quotient.sound h2).trans hγj
-
-private theorem notAbel_of_comp {G : Type*} [Group G] {J K : Subgroup G} (hJ : IsComponentOf J K)
-    (h : ∀ y ∈ J, ∀ z ∈ J, y * z = z * y) : False := by
-  obtain ⟨-, -, -, hsimp⟩ := hJ
-  have := hsimp
-  have hc : Subgroup.center ↥J = ⊤ := by
-    rw [eq_top_iff]
-    intro x _
-    rw [Subgroup.mem_center_iff]
-    intro y
-    exact Subtype.ext (h y y.2 x x.2)
-  have : Subsingleton (↥J ⧸ Subgroup.center ↥J) := by
-    rw [hc]
-    exact QuotientGroup.subsingleton_quotient_top
-  exact not_subsingleton (↥J ⧸ Subgroup.center ↥J) inferInstance
 
 private theorem eq_bot_of_perfect_of_solvable {G : Type*} [Group G] [Group.IsSolvable G]
     (h : commutator G = ⊤) : (⊤ : Subgroup G) = ⊥ := by
@@ -184,7 +151,7 @@ theorem exists_rationalComponent_ge
     ⟨hx', rfl⟩
   have hsub := componentRoots_subset_of_kernel_subset hker hxJ hxi
   refine ⟨⟦⟨x, hx'⟩⟧, hsub, ?_⟩
-  have hperf : ⁅Jg, Jg⁆ = Jg := commutator_self_eq_of_commutator_top hJ.2.2.1
+  have hperf : ⁅Jg, Jg⁆ = Jg := commutator_self_eq_of_commutator_eq_top hJ.2.2.1
   have hrs : famOrbit S.ρ a ⟦x⟧ ⊆ rationalRoots S.ρ (rootCharHom (a u₀))
       (⟦⟨x, hx'⟩⟧ : KernelComponent (rootCharHom (a u₀))) := by
     rintro γ ⟨k, δ, hδ, rfl⟩
@@ -199,7 +166,7 @@ theorem exists_rationalComponent_ge
   refine ⟨hJle, ?_⟩
   have hq : CFSG.IsQuasisimple (rationalComponent S.ρ S.Γ (rootCharHom (a u₀))
       (⟦⟨x, hx'⟩⟧ : KernelComponent (rootCharHom (a u₀)))) := by
-    rcases CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_hTame_of_prime S hp hpL
+    rcases HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S hp hpL
       hsmall (ha u₀) (hap u₀) h1 ⟦⟨x, hx'⟩⟧ with hq | hsol
     · exact hq
     · exfalso

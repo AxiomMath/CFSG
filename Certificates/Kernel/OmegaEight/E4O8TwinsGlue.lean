@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.OmegaEight.E4O8TwinsK
 public import Certificates.Kernel.OmegaEight.E4O8MembersGlue
 public import Certificates.Data.E4O8TwoTwins
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -16,7 +17,7 @@ open CFSG.KC.Enum CFSG.KC.O8 CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.EvenSmallLie.
 theorem e4_wsW_getD {k : Nat} (hk : k < 6300) : (E4O8.wsW ()).getD k [] = e4WW k := by
   rw [wsW_eq]
   unfold e4WW
-  exact getD_map_of_lt _ _ _ (by rw [e4_len]; exact hk)
+  exact CFSG.getD_map_of_lt _ _ _ (by rw [e4_len]; exact hk)
 
 theorem e4_member {k : Nat} (hk : k < 6300) :
     omegaW ((E4O8.wsW ()).getD k []) = unpack 360 9 (wO (e4WW k)) ∧ cn (wO (e4WW k)) = true ∧

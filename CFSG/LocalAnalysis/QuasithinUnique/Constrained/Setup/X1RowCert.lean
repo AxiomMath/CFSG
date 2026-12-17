@@ -43,16 +43,6 @@ theorem benum_dataB {B : List ℕ} (hB : ∀ b ∈ B, b < n)
     simpa using hiT
   rwa [← rt_injective hB hBP hbase this]
 
-theorem eq_of_act_eq {B : List ℕ} (hB : ∀ b ∈ B, b < n)
-    (hbase : ∀ g : Γ, (∀ b ∈ B, act n g b = b) → g = 1) {g h : Γ}
-    (H : ∀ b ∈ B, act n g b = act n h b) : g = h := by
-  have : g⁻¹ * h = 1 := by
-    apply hbase
-    intro b hb
-    rw [act_mul _ _ (hB b hb), ← H b hb, ← act_mul _ _ (hB b hb), inv_mul_cancel,
-      act_one (hB b hb)]
-  exact inv_mul_eq_one.mp this
-
 theorem rt_getD_gen {B : List ℕ} (gens : List Γ) (x : Γ) {t k : ℕ}
     (ht : t < gens.length) (hk : k < B.length) :
     (rt n (ptsOf B (genTabs n gens)) x).getD (B.length * (1 + t) + k) 0 =
@@ -101,7 +91,7 @@ theorem commInR_iff {B : List ℕ} (hB : ∀ b ∈ B, b < n)
   · rintro ⟨Y, hY, hall⟩
     obtain ⟨z, rfl⟩ := hZ Y hY
     have key : x * s = z * (s * x) := by
-      apply eq_of_act_eq hB hbase
+      apply Ch1.SporLat.eq_of_act_eq_base hB hbase
       intro b hb
       obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hb
       have hb' : B[k] = B.getD k 0 := by

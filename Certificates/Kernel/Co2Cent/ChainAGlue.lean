@@ -120,11 +120,6 @@ theorem GA10 : GA 10 = ⊥ := by
     exact ⟨fun h => not_lvOk_zero j h, fun h => h.elim⟩
   rw [this, Subgroup.closure_empty]
 
-theorem closure_fixes {α : Type*} {X : Set (Equiv.Perm α)} {p : ℕ → α} {i : ℕ}
-    (h : ∀ g ∈ X, ∀ t < i, g (p t) = p t) : ∀ g ∈ closure X, ∀ t < i, g (p t) = p t := by
-  have hle : closure X ≤ stabB ⊤ p i := (closure_le _).2 fun g hg => ⟨mem_top g, h g hg⟩
-  exact fun g hg => (hle hg).2
-
 theorem GA_le (i : ℕ) : GA i ≤ co2P := by
   rw [GA, closure_le]
   rintro _ ⟨j, hj, rfl⟩
@@ -150,7 +145,7 @@ theorem maskDec_sound {M : List ℕ} {nl : ℕ} (h : maskDecK M nl = true) {i : 
     {j : ℕ} (hj : (getS M (i + 1)).testBit j = true) : (getS M i).testBit j = true := by
   have h1 := allN_spec h i (by change i < nl - 1; omega)
   change strictB (getS M (Nat.succ i)) (fun a => Nat.beq (Nat.land a (getS M i)) a) = true at h1
-  rw [strictB_apply] at h1
+  rw [CFSG.KS.PF.strictB_eqP] at h1
   have h2 : getS M (i + 1) &&& getS M i = getS M (i + 1) := Nat.eq_of_beq_eq_true h1
   have h3 := congrArg (fun a => a.testBit j) h2
   simp only [Nat.testBit_land, hj, Bool.true_and] at h3

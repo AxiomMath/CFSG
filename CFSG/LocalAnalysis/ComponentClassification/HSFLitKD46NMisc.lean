@@ -81,8 +81,8 @@ theorem normalizer_inf_centralizer :
     have e : n = D.d ^ (i : ℕ) * D.u ^ (j : ℕ) * ((D.d ^ (i : ℕ) * D.u ^ (j : ℕ))⁻¹ * n) := by
       group
     rw [e]
-    exact mul_mem (mul_mem (mem_sup_left (mem_sup_right (pow_mem (mem_zpowers _) _)))
-      (mem_sup_right (pow_mem (mem_zpowers _) _))) (mem_sup_left (mem_sup_left hc))
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_right (pow_mem (mem_zpowers _) _)))
+      (Subgroup.mem_sup_right (pow_mem (mem_zpowers _) _))) (Subgroup.mem_sup_left (Subgroup.mem_sup_left hc))
   · refine sup_le (sup_le (fun c hc => mem_inf.mpr ⟨I.centralizer_le_normalizer hc, ?_⟩) ?_) ?_
     · rw [mem_centralizer_singleton_iff]
       exact ((mem_centralizer_iff.mp hc) t I.t_mem_E).symm

@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.GLTheoremB.BaseCase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -94,17 +95,6 @@ section Quotient
 
 variable {G : Type*} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_normalizer_inf {g : G} {A B : Subgroup G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  have h1 := Subgroup.mem_normalizer_iff.1 hA z
-  have h2 := Subgroup.mem_normalizer_iff.1 hB z
-  simp only [Subgroup.mem_inf]
-  rw [h1, h2]
-
 theorem barX_inf_centralizer {p : ℕ} (hp : p.Prime) {M L : Subgroup G} {d : G} (hdM : d ∈ M)
     (hLM : L ≤ M) (hdL : d ∈ Subgroup.normalizer (L : Set G))
     (hd : IsPGroup p (Subgroup.zpowers d)) :
@@ -141,9 +131,9 @@ theorem barX_inf_centralizer {p : ℕ} (hp : p.Prime) {M L : Subgroup G} {d : G}
     have hVp : ¬ p ∣ Nat.card ↥(N ⊓ L) := fun h =>
       not_dvd_card_glaPPrimeCoreOf hp M (h.trans (Subgroup.card_dvd_of_le inf_le_left))
     have hdV : d ∈ Subgroup.normalizer ((N ⊓ L : Subgroup G) : Set G) :=
-      mem_normalizer_inf (le_normalizer_glaPPrimeCoreOf p M hdM) hdL
+      i183_mem_normalizer_inf (le_normalizer_glaPPrimeCoreOf p M hdM) hdL
     have hyV : (y : G) ∈ Subgroup.normalizer ((N ⊓ L : Subgroup G) : Set G) :=
-      mem_normalizer_inf (le_normalizer_glaPPrimeCoreOf p M y.2) (Subgroup.le_normalizer hylL)
+      i183_mem_normalizer_inf (le_normalizer_glaPPrimeCoreOf p M y.2) (Subgroup.le_normalizer hylL)
     obtain ⟨v, hv, hvc⟩ := exists_mul_mem_centralizer hd hVp hdV hyV ⟨hcomm, hcommL⟩
     have hyvL : (y : G) * v ∈ L := L.mul_mem hylL hv.2
     have hyvM : (y : G) * v ∈ M := hLM hyvL

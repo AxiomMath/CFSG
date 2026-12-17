@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.BaseAndDerived
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -80,7 +81,7 @@ theorem wreath_eq_generated_s_swap (m : ℕ) :
   obtain ⟨⟨a, b, e⟩, rfl⟩ := (coordinateEquiv m).symm.surjective g
   change element m a b e ∈ H
   have hb : element m a b 0 ∈ H := hbase (by simp)
-  rcases swap_exponent_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · exact hb
   · simpa only [element_base_mul, add_zero] using H.mul_mem hb hz
 

@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -9,11 +10,6 @@ namespace CFSG.ComponentClassification.SolMax.NFOrb
 open Equiv
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι]
-
-theorem swap_mul_swap_mem_alternatingGroup {x y u v : ι} (hxy : x ≠ y) (huv : u ≠ v) :
-    swap x y * swap u v ∈ alternatingGroup ι := by
-  rw [Perm.mem_alternatingGroup, Perm.sign_mul, Perm.sign_swap hxy, Perm.sign_swap huv]
-  rfl
 
 theorem exists_two_notMem (h4 : 4 ≤ Fintype.card ι) (a b : ι) :
     ∃ x y : ι, x ≠ y ∧ x ≠ a ∧ x ≠ b ∧ y ≠ a ∧ y ≠ b := by
@@ -33,30 +29,8 @@ theorem exists_mem_alternatingGroup_apply_eq (h4 : 4 ≤ Fintype.card ι) (a a' 
   · exact ⟨1, one_mem _, by rw [h, Perm.one_apply]⟩
   obtain ⟨x, y, hxy, hxa, -, hya, -⟩ := exists_two_notMem h4 a a
   have hxa' := hxa
-  refine ⟨swap a a' * swap x y, swap_mul_swap_mem_alternatingGroup h hxy, ?_⟩
+  refine ⟨swap a a' * swap x y, CFSG.swap_mul_swap_mem_alternatingGroup h hxy, ?_⟩
   rw [Perm.mul_apply, swap_apply_of_ne_of_ne (Ne.symm hxa') (Ne.symm hya), swap_apply_left]
-
-theorem exists_mem_alternatingGroup_apply_eq_apply_eq (h4 : 4 ≤ Fintype.card ι) {a b a' b' : ι}
-    (hab : a ≠ b) (hab' : a' ≠ b') : ∃ τ ∈ alternatingGroup ι, τ a = a' ∧ τ b = b' := by
-  set b₁ := swap a a' b with hb₁
-  set τ₀ := swap b₁ b' * swap a a' with hτ₀
-  have hb₁a' : a' ≠ b₁ := by
-    intro h
-    apply hab
-    have h1 : swap a a' b = swap a a' a := by rw [← hb₁, ← h, swap_apply_left]
-    exact (swap a a').injective h1 |>.symm
-  have hτa : τ₀ a = a' := by
-    rw [hτ₀, Perm.mul_apply, swap_apply_left, swap_apply_of_ne_of_ne hb₁a' hab']
-  have hτb : τ₀ b = b' := by
-    rw [hτ₀, Perm.mul_apply, ← hb₁, swap_apply_left]
-  rcases Int.units_eq_one_or (Perm.sign τ₀) with hs | hs
-  · exact ⟨τ₀, hs, hτa, hτb⟩
-  obtain ⟨x, y, hxy, hxa, hxb, hya, hyb⟩ := exists_two_notMem h4 a' b'
-  refine ⟨swap x y * τ₀, ?_, ?_, ?_⟩
-  · rw [Perm.mem_alternatingGroup, Perm.sign_mul, Perm.sign_swap hxy, hs]
-    rfl
-  · rw [Perm.mul_apply, hτa, swap_apply_of_ne_of_ne (Ne.symm hxa) (Ne.symm hya)]
-  · rw [Perm.mul_apply, hτb, swap_apply_of_ne_of_ne (Ne.symm hxb) (Ne.symm hyb)]
 
 theorem smul_eq_of_card_orbit_lt (h5 : 5 ≤ Fintype.card ι) {Y : Type*}
     [MulAction (alternatingGroup ι) Y] (y : Y) [Finite (MulAction.orbit (alternatingGroup ι) y)]

@@ -53,7 +53,7 @@ private theorem recogf_main
   subst hν9
   have hκ1 : κ = 1 := by
     have h := hnorm 0 1 (by decide)
-    have h2 := CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two
+    have h2 := HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self
       (Or.inr (Or.inr (Or.inr rfl))) (hψ.isRoot 0 1 (by decide))
     omega
   subst hκ1
@@ -136,7 +136,7 @@ private theorem recogf_main
     · exact absurd (hΨ ▸ hinner)
         (CFSG.StandardType.TablePThreeKG.not_twistInner_of_unitaryFrame hν hψ hκ hnorm _ π hπ)
   · intro hk
-    obtain ⟨π, hπ⟩ := CFSG.HardMathSupport.Dickson.Sec6.ssexc_suN_perm S hT i hk hν hψ hκ hnorm hΨ
+    obtain ⟨π, hπ⟩ := HardMathSupport.Dickson.Sec6.Up34Exc.two_suN_perm S hT i hk hν hψ hκ hnorm hΨ
     rcases hε with h | h
     · exfalso
       have key : ∀ x y : Fin 9, x ≠ y → σ (π y) (π x) = σ x y := by

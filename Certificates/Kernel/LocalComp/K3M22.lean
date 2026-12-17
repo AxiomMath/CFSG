@@ -2,12 +2,13 @@ module
 
 public import Certificates.Kernel.LocalComp.K3Gen
 public import Certificates.Kernel.LocalComp.BlockGen
-public import CFSG.Certificates.Kernel.K3Sound
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelK3MathieuData
 meta import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelK3MathieuData
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.Spor.RawOrbGrp
+public import CFSG.Certificates.Kernel.K3ProgProved
+public import CFSG.Certificates.Kernel.K3Proved
 
 public section
 
@@ -46,7 +47,7 @@ theorem kHead : K.headK = true := by quickRfl
 theorem prog_eq : m22K3.prog = (List.range K.N).map (instrOf K) := by
   change parseProg m22K3Prog = _
   rw [M22T.eq]
-  exact progK_sound kProg (cover_of_blocks (B := 128) (nb := 12) (by omega) (by decide) BS.all)
+  exact CFSG.KC.K3.progK_sound_proved kProg (cover_of_blocks (B := 128) (nb := 12) (by omega) (by decide) BS.all)
 
 theorem gens_eq : ∀ i < K.g, m22K3.gens[i]! = tblOf K (K.GP i) := by
   intro i hi
@@ -55,7 +56,7 @@ theorem gens_eq : ∀ i < K.g, m22K3.gens[i]! = tblOf K (K.GP i) := by
   interval_cases i <;> decide +kernel
 
 theorem check_m22 : check m22K3 = true :=
-  k3_sound (K := K) rfl rfl prog_eq rfl gens_eq rfl rfl rfl rfl kHead
+  CFSG.KC.K3.k3_sound_proved (K := K) rfl rfl prog_eq rfl gens_eq rfl rfl rfl rfl kHead
     (cover_of_blocks (B := 128) (nb := 12) (by omega) (by decide) BS.all)
     (cover_of_blocks (B := 36) (nb := 1) (by omega) (by decide) BF.all)
     (cover_of_blocks (B := 9) (nb := 1) (by omega) (by decide) BE.all)

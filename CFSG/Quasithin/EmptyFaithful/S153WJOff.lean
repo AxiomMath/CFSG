@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.B2FactorizationBridge
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -15,20 +17,20 @@ theorem card_mul_le_of_isMaxElemAbelian {S A U : Subgroup G} (hA : IsMaxElemAbel
     Nat.card U * Nat.card ↥(A ⊓ Subgroup.centralizer (U : Set G)) ≤
       Nat.card A * Nat.card ↥(A ⊓ U) := by
   set A₁ := A ⊓ Subgroup.centralizer (U : Set G) with hA₁def
-  have hA₁ : IsElemAbelian 2 A₁ := B2F.isElemAbelian_mono inf_le_left hA.2.1
+  have hA₁ : IsElemAbelian 2 A₁ := Fan86.Sigma3.elem_mono inf_le_left hA.2.1
   have hcomm : ∀ x ∈ A₁, ∀ u ∈ U, x * u = u * x := fun x hx u hu =>
     (Subgroup.mem_centralizer_iff.1 hx.2 u hu).symm
   have hB := B2F.isElemAbelian_sup_of_commute hA₁ hU hcomm
   have hBS : A₁ ⊔ U ≤ S := sup_le (inf_le_left.trans hA.1) hUS
   have h1 : Nat.card ↥(A₁ ⊔ U) ≤ Nat.card A := hA.2.2 _ hBS hB
-  have h2 := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have h2 := card_sup_mul_card_inf_of_comm hcomm
   have h3 : A₁ ⊓ U = A ⊓ U := by
     ext x
     constructor
     · rintro ⟨⟨hxA, -⟩, hxU⟩
       exact ⟨hxA, hxU⟩
     · rintro ⟨hxA, hxU⟩
-      exact ⟨⟨hxA, Subgroup.mem_centralizer_iff.2 fun u hu => B2F.isElemAbelian_comm hU hu hxU⟩,
+      exact ⟨⟨hxA, Subgroup.mem_centralizer_iff.2 fun u hu => LocalAnalysis.RankThreeTheoremC.parity_comm hU hu hxU⟩,
         hxU⟩
   rw [h3] at h2
   calc Nat.card U * Nat.card A₁ = Nat.card ↥(A₁ ⊔ U) * Nat.card ↥(A ⊓ U) := by rw [h2]; ring
@@ -47,7 +49,7 @@ theorem card_le_two_mul_of_forall [Finite G] {A A₀ : Subgroup G} (hA₀ : A₀
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_right (Subgroup.mem_zpowers a))
         (Subgroup.mem_sup_left h1)
   have hc : ∀ x ∈ A₀, ∀ y ∈ Z, x * y = y * x := fun x hx y hy => hcomm x (hA₀ hx) y (hZA hy)
-  have h1 := B2F.card_sup_mul_card_inf_of_commute hc
+  have h1 := card_sup_mul_card_inf_of_comm hc
   have hpos : 0 < Nat.card ↥(A₀ ⊓ Z) := Nat.card_pos
   have hZ : Nat.card Z ≤ 2 := by
     rw [hZdef, Nat.card_zpowers]

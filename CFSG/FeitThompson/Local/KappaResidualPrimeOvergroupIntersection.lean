@@ -10,6 +10,9 @@ import CFSG.FeitThompson.Local.KappaResidualLocalNormalizer
 import CFSG.FeitThompson.Local.KappaResidualContainedOppositeSigmaCore
 import CFSG.FeitThompson.Local.FreeActionKernelGrowthProperInvariant
 import CFSG.FeitThompson.OddOrder.ConjugateAffineIntersection
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -28,7 +31,7 @@ theorem dvd_natCard_hall_of_mem_kappaPrimes [Finite G] {M K : Subgroup G}
     (hK : IsHallPiSubgroupOf (kappaPrimes M) K M) {p : ℕ} (hp : p ∈ kappaPrimes M) :
     p ∣ Nat.card ↥K := by
   obtain ⟨hpp, hpM, -⟩ := mem_kappaPrimes_iff.1 hp
-  rcases (Nat.Prime.dvd_mul hpp).1 (natCard_mul_relIndex hK.le ▸ hpM) with h | h
+  rcases (Nat.Prime.dvd_mul hpp).1 (ComponentClassification.AutL2Facts.card_mul_relIndex hK.le ▸ hpM) with h | h
   · exact h
   · exact absurd hp ((isHallPiSubgroup_iff.1 hK.2).2 p
       (Nat.mem_primeFactors.2 ⟨hpp, h, Subgroup.index_ne_zero_of_finite⟩))
@@ -43,7 +46,7 @@ theorem natCard_dvd_natCard_of_isPiSubgroup [Finite G] {π : Set ℕ} {U M V : S
       (Finset.disjoint_left.2 fun p hp hp' => ?_)
     exact (isHallPiSubgroup_iff.1 hU.2).2 p hp' (isPiSubgroup_iff.1 hV p hp)
   exact hcop.dvd_of_dvd_mul_right
-    (natCard_mul_relIndex hU.le ▸ Subgroup.card_dvd_of_le hVM)
+    (ComponentClassification.AutL2Facts.card_mul_relIndex hU.le ▸ Subgroup.card_dvd_of_le hVM)
 
 theorem kappa_residual_prime_overgroup_intersection [Finite G]
     (h₁ : _root_.CFSG.FeitThompson.Statements.FBG_sigma_core_normal_hall.{u})
@@ -119,7 +122,7 @@ theorem kappa_residual_prime_overgroup_intersection [Finite G]
     obtain ⟨hxH, hxM⟩ := Subgroup.mem_inf.1 hx
     have hxN : x ∈ normalizer (U : Set G) := by
       rw [← hV]
-      exact mem_normalizer_inf (le_normalizer_sigmaCore H hxH) (Subgroup.le_normalizer hxM)
+      exact mem_normalizer_inf_of_mem (le_normalizer_sigmaCore H hxH) (Subgroup.le_normalizer hxM)
     rw [← hloc]
     exact Subgroup.mem_inf.2 ⟨hxN, hxM⟩
   refine ⟨hnil, hV, hHM, ?_⟩
@@ -138,7 +141,7 @@ theorem kappa_residual_prime_overgroup_intersection [Finite G]
       lt_of_le_of_ne le_top fun h =>
         hUeq (le_antisymm hUSH (Subgroup.subgroupOf_eq_top.1 h))
     have := hnil
-    obtain ⟨y, hy, hy'⟩ := _root_.IsConcreteLE.exists_of_lt
+    obtain ⟨y, hy, hy'⟩ := _root_.exists_mem_notMem_of_lt
       (Group.normalizerCondition_of_isNilpotent (G := ↥(sigmaCore H)) _ hlt)
     have hyG : (y : G) ∈ normalizer (U : Set G) := (mem_normalizer_subgroupOf_iff hUSH y).1 hy
     have hyH : (y : G) ∈ H := sigmaCore_le H y.2

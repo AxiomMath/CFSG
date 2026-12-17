@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4FinalGInv
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4FinalGMain
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4EndG3
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -46,7 +49,7 @@ theorem l34GraphInvertGlobalStep_of_actual
   have haB : a ∈ B := (le_of_eq hBZ.symm).trans inf_le_left (mem_zpowers a)
   have hSO : ∀ y ∈ S, y ∈ oddIn J → y = 1 := by
     intro y hyS hyO
-    have hbot := eq_bot_of_le_two_group_of_le_odd hS2 (GrSLit.odd_card_map_pPrimeCore J)
+    have hbot := eq_bot_of_le_two_group_of_le_odd hS2 (UnbalancedGS.odd_card_map_pPrimeCore_two J)
       (inf_le_left : S ⊓ oddIn J ≤ S) inf_le_right
     have hy : y ∈ S ⊓ oddIn J := mem_inf.mpr ⟨hyS, hyO⟩
     rw [hbot] at hy
@@ -87,7 +90,7 @@ theorem l34GraphInvertGlobalStep_of_actual
       t ∈ S ⊓ J ⊓ centralizer (B : Set G) ∨ t * c ∈ S ⊓ J ⊓ centralizer (B : Set G) := by
     have hci : c⁻¹ = c := inv_eq_of_mul_eq_one_right hcc
     have hle : zpowers c ≤ normalizer ((S ⊓ J ⊓ centralizer (B : Set G) : Subgroup G) : Set G) :=
-      zpowers_le.mpr (GrS4.mem_normalizer_of_map_le_self (by
+      zpowers_le.mpr (mem_normalizer_of_map_le (by
         rintro _ ⟨s, hs, rfl⟩
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hci]
         exact hcN s hs))
@@ -98,7 +101,7 @@ theorem l34GraphInvertGlobalStep_of_actual
       rw [← coe_mul_of_right_le_normalizer_left _ (zpowers c) hle, ← hTc]
       exact ht
     obtain ⟨s, hs, u, hu, rfl⟩ := ht'
-    rcases GrS4.eq_one_or_eq_of_mem_zpowers hcc hu with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hcc hu with rfl | rfl
     · left
       simpa using hs
     · right
@@ -141,7 +144,7 @@ theorem l34GraphInvertGlobalStep_of_actual
       exact pow_ne_one_of_lt_orderOf (by norm_num) (by rw [hog]; norm_num) h2
   have hhT₁ := mem_normalizer_of_seven hT₁T hT₁64 hsqT hBT₁ hB8.2 hB8.1.2
     (fun b hb t ht => mem_centralizer_iff.mp (mem_inf.mp ht).2 b hb)
-    (fun b hb hbZ => GrS4.eq_one_or_eq_of_mem_zpowers haa
+    (fun b hb hbZ => eq_one_or_eq_of_mem_zpowers_of_mul_self haa
       (by rw [← hBZ]; exact mem_inf.mpr ⟨hb, (mem_inf.mp hbZ).2⟩))
     haB (hZT₁ hzZ) hza ha1 hhT hhB hfix
   have hcomm : ∀ s ∈ S ⊓ J ⊓ centralizer (B : Set G), ∀ t ∈ S ⊓ J ⊓ centralizer (B : Set G),
@@ -164,7 +167,7 @@ theorem l34GraphInvertGlobalStep_of_inputs
   obtain ⟨-, hU3, hL34, -, hS, -, -⟩ := hset
   obtain ⟨ha2, -, -, hJa, hJc, -, -⟩ := hU3
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hJper : ⁅J, J⁆ = J := UnbalancedCorr.commutator_eq_of_isPComponent hJa hJc
+  have hJper : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hJc
   have hZne : S ⊓ zStarIn J ≠ ⊥ := by
     intro hbot
     rw [hbot, card_bot] at hZ4

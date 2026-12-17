@@ -14,12 +14,6 @@ open SpCoord NbrOrth
 
 variable {p r : ℕ}
 
-theorem exists_odd_pow_pow_two_eq_one {G : Type} [Group G] [Finite G] (w : G) :
-    ∃ N : ℕ, Odd N ∧ ∃ e : ℕ, (w ^ N) ^ (2 ^ e) = 1 := by
-  obtain ⟨e, N, hN, hwN⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos w).ne'
-  refine ⟨N, hN, e, ?_⟩
-  rw [← pow_mul, mul_comm N (2 ^ e), ← hwN, pow_orderOf_eq_one]
-
 theorem pow_odd_conj_eq {G T : Type} [Group G] [Group T] (τ : T →* G) {w : G} {σ : T → T}
     (hσ : ∀ f, w * τ f * w⁻¹ = τ (σ f)) (hσσ : ∀ f, σ (σ f) = f) {N : ℕ} (hN : Odd N)
     (f : T) : w ^ N * τ f * (w ^ N)⁻¹ = τ (σ f) := by
@@ -49,18 +43,6 @@ theorem permAut_swap_swap (i k : Fin r) (f : Fin r → Multiplicative (ZMod p)) 
     permAut (Equiv.swap i k) (permAut (Equiv.swap i k) f) = f := by
   funext j
   simp only [permAut_apply, Function.comp_apply, Equiv.swap_inv, Equiv.swap_apply_self]
-
-theorem permAut_swap_eq_self {i k : Fin r} {f : Fin r → Multiplicative (ZMod p)}
-    (h : f i = f k) : permAut (Equiv.swap i k) f = f := by
-  funext j
-  simp only [permAut_apply, Function.comp_apply, Equiv.swap_inv]
-  by_cases hji : j = i
-  · rw [hji, Equiv.swap_apply_left]
-    exact h.symm
-  · by_cases hjk : j = k
-    · rw [hjk, Equiv.swap_apply_right]
-      exact h
-    · rw [Equiv.swap_apply_of_ne_of_ne hji hjk]
 
 theorem permAut_swap_dinv_involutive (i k : Fin r) (f : Fin r → Multiplicative (ZMod p)) :
     permAut (Equiv.swap i k) (dinv i k (permAut (Equiv.swap i k) (dinv i k f))) = f := by

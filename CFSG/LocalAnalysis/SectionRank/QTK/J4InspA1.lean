@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.FrattiniQuotient
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -56,19 +57,6 @@ theorem eq_one_of_perfect_isPGroup {G : Type} [Group G] [Finite G] (hG : IsPGrou
     rw [hc] at hlt
     exact lt_irrefl _ hlt
 
-theorem commutator_eq_top_of_surjective {L G : Type} [Group L] [Group G] (f : L →* G)
-    (hsurj : Function.Surjective f) (hperf : ⁅(⊤ : Subgroup L), (⊤ : Subgroup L)⁆ = ⊤) :
-    ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ = ⊤ := by
-  have hgtop : (⊤ : Subgroup G) = (⊤ : Subgroup L).map f := by
-    rw [← MonoidHom.range_eq_map, MonoidHom.range_eq_top.mpr hsurj]
-  calc ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆
-      = ⁅(⊤ : Subgroup L).map f, (⊤ : Subgroup L).map f⁆ := by
-        rw [← hgtop]
-    _ = (⁅(⊤ : Subgroup L), (⊤ : Subgroup L)⁆).map f :=
-        (Subgroup.map_commutator (⊤ : Subgroup L) (⊤ : Subgroup L) f).symm
-    _ = (⊤ : Subgroup L).map f := by rw [hperf]
-    _ = ⊤ := hgtop.symm
-
 theorem frattini_kernel_le (hQ : IsPGroup 2 ↥Q)
     (hperf : ⁅(⊤ : Subgroup L), (⊤ : Subgroup L)⁆ = ⊤)
     (hsimp : IsSimpleGroup (L ⧸ Q)) (hnt : ⁅Q, (⊤ : Subgroup L)⁆ ≠ ⊥) :
@@ -120,7 +108,7 @@ theorem frattini_kernel_le (hQ : IsPGroup 2 ↥Q)
       have := congrArg Subtype.val hk
       simpa using this
     have hone := eq_one_of_perfect_isPGroup hHp
-      (commutator_eq_top_of_surjective (MulAut.conjNormal (H := Q)).rangeRestrict
+      (perfect_map_of_surjective (MulAut.conjNormal (H := Q)).rangeRestrict
         (MonoidHom.rangeRestrict_surjective _) hperf)
     have hf1 : ∀ y : L, MulAut.conjNormal (H := Q) y = 1 := fun y =>
       congrArg Subtype.val (hone ⟨MulAut.conjNormal (H := Q) y, MonoidHom.mem_range.mpr ⟨y, rfl⟩⟩)

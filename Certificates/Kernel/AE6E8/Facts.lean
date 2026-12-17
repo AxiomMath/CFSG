@@ -60,7 +60,7 @@ theorem extract_get16 {i : Nat} (hi : i < 7) : (S16.extract 0 7)[i]! = S16[i]! :
   CFSG.EvenSmallLie.OmegaEight.extract_getElem! hi (by simp [S16])
 
 theorem perms16 : allN 19 (fun j => permOK 16 5 (mask 5) (16 * 5) (E8.S j) (E8.SI j)) = true :=
-  CertificateChecks.KernelAE6F.perm_head E8.head
+  CFSG.KC.O8.perm_head E8.head
 
 theorem w16 : ∀ k : Fin 7, ∀ x : Fin 16, pg 5 (mask 5) (E8.S k.val) x.val = (wr16 (ae8Gen k) x).val := by
   decide +kernel
@@ -78,7 +78,7 @@ theorem prod16 : (rawOrbitSizes 16 S16 base16A).prod = 2580480 := by
   ring
 
 theorem card16 : Nat.card (Subgroup.closure {g | g ∈ ae8Gens16 ()}) = 2580480 := by
-  have h := CFSG.Quasithin.card_closure_permOfArr_of_rawChainOK (n := 16) (O := S16.extract 0 7)
+  have h := CFSG.EvenSmallLie.OmegaEight.NSplit.card_closure_permOfArr (n := 16) (O := S16.extract 0 7)
     (S := S16) (base := base16L)
     (W := CFSG.Sporadic.Schreier.Co3.Native.wordsArr 7 19 e8Derive)
     (chunks := 1) (by norm_num) (by decide) (by norm_num) (by rw [extract_size16]; simp [S16])
@@ -122,7 +122,7 @@ theorem extract_getR {i : Nat} (hi : i < 8) : (SR.extract 0 8)[i]! = SR[i]! :=
   CFSG.EvenSmallLie.OmegaEight.extract_getElem! hi (by simp [SR])
 
 theorem permsR : allN 13 (fun j => permOK 376 9 (mask 9) (376 * 9) (GR.S j) (GR.SI j)) = true :=
-  CertificateChecks.KernelAE6F.perm_head GR.head
+  CFSG.KC.O8.perm_head GR.head
 
 @[expose] noncomputable def aP (k : Nat) : Equiv.Perm (Fin 16) :=
   if h : k < 7 then wr16 (ae8Gen ⟨k, h⟩) else wr16 (CFSG.ClassicalInvolution.Q3.AE.Wr.allOnes 8)
@@ -182,7 +182,7 @@ theorem prodR : (rawOrbitSizes 376 SR baseRA).prod = 2580480 := by
   ring
 
 theorem cardGr : Nat.card (Subgroup.closure {g | g ∈ grGens ()}) = 2580480 := by
-  have h := CFSG.Quasithin.card_closure_permOfArr_of_rawChainOK (n := 376) (O := SR.extract 0 8)
+  have h := CFSG.EvenSmallLie.OmegaEight.NSplit.card_closure_permOfArr (n := 376) (O := SR.extract 0 8)
     (S := SR) (base := baseRL)
     (W := CFSG.Sporadic.Schreier.Co3.Native.wordsArr 8 13 grDeriveK)
     (chunks := 1) (by norm_num) (by decide) (by norm_num) (by rw [extract_sizeR]; simp [SR])

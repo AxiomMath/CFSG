@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddGap7ModelCond
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -49,7 +50,7 @@ theorem pt_mul_mem_Qv (hy : Hyp S ρ) (h h' : Perm (Fin 5)) :
   have hW' := d.pt_mem_Wn hy (h * S5g)
   have e3 : ⁅d.pt h * d.pt (h * S5g), d.pt h'⁆ =
       ⁅d.pt h, d.pt h'⁆ * ⁅d.pt (h * S5g), d.pt h'⁆ := by
-    rw [comm_mul_left_eq, hy.conj_eq_self (hy.Wn_le_Qv hW) (d.comm_pt_mem hy (h * S5g) h'),
+    rw [commutatorElement_mul_left', hy.conj_eq_self (hy.Wn_le_Qv hW) (d.comm_pt_mem hy (h * S5g) h'),
       hy.Zv_comm (d.comm_pt_mem hy (h * S5g) h') (d.comm_pt_mem hy h h')]
   have hY : ⁅d.pt h * d.pt (h * S5g), d.pt h'⁆ ∈ Yv (d.nb h') := by
     rw [e3, e1, d.Yv_nb h', d.Yv_eq hy]
@@ -83,7 +84,7 @@ theorem Vst_nb_le (hy : Hyp S ρ) (h h' : Perm (Fin 5)) : Vst (d.nb h) ≤ Qv (d
     rw [e]
     exact (Qv _).mul_mem ((Qv _).mul_mem (hZQ ((Zv ρ).inv_mem hz1)) (hZQ ((Zv ρ).inv_mem hz2)))
       (d.pt_mul_mem_Qv hy h h')
-  · rw [← conjSub_le_iff, F1.conjSub_eq_of_mem_normalizer
+  · rw [← conjSub_le_iff, SzVB.OddAux.conjSub_eq_of_mem_normalizer'
       (stab_le_normalizer_Zv hy.hA ρ (dictLift d.D h).2)]
     exact hZQ
 

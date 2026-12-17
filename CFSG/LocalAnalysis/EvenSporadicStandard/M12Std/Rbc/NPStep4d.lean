@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M12Std.Rbc.NPStep4
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,11 +17,6 @@ section Normalized
 
 variable {G : Type} [Group G] [Finite G] {X : Subgroup G} {u x : G} {h s : G}
 
-omit [Finite G] in
-theorem centralizer_zpowers_eq (g : G) :
-    centralizer ((zpowers g : Subgroup G) : Set G) = centralizer ({g} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
 theorem s_mul_h (hS : NPSetting G X u x (zpowers h) s) (hh2 : h * h = 1) (hh1 : h ≠ 1) :
     s * h * s⁻¹ = h := by
   have hk : s * h * s⁻¹ ∈ zpowers h :=
@@ -29,11 +26,11 @@ theorem s_mul_h (hS : NPSetting G X u x (zpowers h) s) (hh2 : h * h = 1) (hh1 : 
     have h2 : s * h = s := mul_inv_eq_one.mp hh
     exact hh1 (mul_left_cancel (show s * h = s * 1 by simpa using h2))
   have hord : orderOf h = 2 := orderOf_eq_prime (by simpa [pow_two] using hh2) hh1
-  exact eq_of_mem_zpowers_of_orderOf_eq_two hord hk hk1
+  exact eq_of_mem_zpowers_of_ne_one hord hk hk1
 
 theorem isCompIn_A_centralizer (hS : NPSetting G X u x (zpowers h) s) :
     IsCompIn (npA X x s) (centralizer ({h} : Set G)) := by
-  rw [← centralizer_zpowers_eq]
+  rw [← centralizer_zpowers']
   exact hS.isCompIn_A
 
 theorem map_conj_u_A (hNP : KDNP) (h15 : FS79Lemma15Sec G) (hh : IsNPCentralLift X u x h)

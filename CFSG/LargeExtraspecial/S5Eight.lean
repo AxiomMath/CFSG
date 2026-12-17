@@ -6,6 +6,7 @@ public import CFSG.LargeExtraspecial.S5Gen4
 public import CFSG.LargeExtraspecial.S5Q
 public import CFSG.LargeExtraspecial.S4EightRes5
 public import CFSG.LargeExtraspecial.S5R
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -25,7 +26,7 @@ theorem conj_mem_inf_centralizer (H : S4.Hyp4 S g) {F : Subgroup S.O}
   refine Subgroup.mem_inf.mpr ⟨hnorm s hs x (Subgroup.mem_inf.mp hx).1, ?_⟩
   rw [mem_centralizer_singleton_iff]
   have hxt := mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hx).2
-  have hst : s * t = t * s := S4.Lbar_comm S H.conj_mem hs ht
+  have hst : s * t = t * s := Setting.Lbar_comm S H.conj_mem hs ht
   have hts : t * s⁻¹ = s⁻¹ * t := by
     calc t * s⁻¹ = s⁻¹ * (s * t) * s⁻¹ := by group
       _ = s⁻¹ * (t * s) * s⁻¹ := by rw [hst]
@@ -38,16 +39,6 @@ theorem conj_mem_inf_centralizer (H : S4.Hyp4 S g) {F : Subgroup S.O}
     _ = (t * s) * x * s⁻¹ := by rw [hst]
     _ = t * (s * x * s⁻¹) := by group
 
-theorem mem_Nbar_self (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g) : t ∈ Nbar S g t := by
-  refine ⟨Lbar_le_Rbar ht ht, fun v hv => ?_⟩
-  induction hv using Submodule.span_induction with
-  | mem v hv =>
-    obtain ⟨h, hth, rfl⟩ := hv
-    exact fix_of_mem_normalizer_mul H h (Subgroup.le_normalizer hth)
-  | zero => exact map_zero _
-  | add u w _ _ hu hw => rw [map_add, hu, hw]
-  | smul c u _ hu => rw [map_smul, hu]
-
 theorem mem_Rbar_of_inv {t : S.O} (ht : t ∈ S.Lbar g) {w s : S.O} (hwM : w ∈ S.Mbar)
     (hwt : w * t = t * w) (hs : s ∈ S.Lbar g) (hinv : s * w * s⁻¹ = w⁻¹)
     (hodd : Odd (orderOf w)) : w ∈ Rbar S g t := by
@@ -58,7 +49,7 @@ theorem mem_Rbar_of_inv {t : S.O} (ht : t ∈ S.Lbar g) {w s : S.O} (hwM : w ∈
   have h1 : S.ρ k * s * (S.ρ k)⁻¹ ∈ Rbar S g t :=
     Lbar_mul_le_Rbar htk (conj_mem_Lbar_mul S k hs)
   have h2 : s⁻¹ ∈ Rbar S g t := Lbar_le_Rbar ht (inv_mem hs)
-  refine mem_of_sq_mem hodd ?_
+  refine LocalAnalysis.WeakClosure81.GF2Reps136.w136b_mem_of_sq_mem_of_odd hodd ?_
   have hw : s * (S.ρ k)⁻¹ * s⁻¹ = S.ρ k := by
     have := congrArg (·⁻¹) hinv
     simpa [mul_assoc] using this
@@ -111,7 +102,7 @@ theorem le_Rbar_of_commute (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g) :
         _ = s * f⁻¹ * s * f := by rw [hss, mul_one]
         _ = s⁻¹ * f⁻¹ * s⁻¹ * f := by rw [hsi]
         _ = (f⁻¹ * (s * f * s))⁻¹ := by group
-    obtain ⟨k, hk⟩ := exists_sq_eq_of_odd (hoddF u huF)
+    obtain ⟨k, hk⟩ := LocalAnalysis.WeakClosure81.seven_eight_core_frame_exists_sq_eq_of_odd (hoddF u huF)
     obtain ⟨v, hv⟩ : ∃ v, v = u ^ k := ⟨_, rfl⟩
     have hvF : v ∈ F := hv ▸ pow_mem huF k
     have hsv : s * v * s⁻¹ = v⁻¹ := by
@@ -137,7 +128,7 @@ theorem resV_aV_ne_zero (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g) (r : Rbar
   intro h0
   have := congrArg Subtype.val h0
   rw [coe_resV_apply, ZeroMemClass.coe_zero] at this
-  exact cl_conj_z_ne_zero S H.conj_mem H.conj_ne
+  exact Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne
     ((LinearEquiv.map_eq_zero_iff _).mp this)
 
 theorem timmesfeld_4_8_M (H : Hyp4 S g) (hNo : NoA2 S g) (C : Cons311 S g) {t : S.O}

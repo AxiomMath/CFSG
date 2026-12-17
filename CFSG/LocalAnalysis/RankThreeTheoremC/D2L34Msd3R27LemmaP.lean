@@ -3,6 +3,8 @@ module
 import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3CyclicInt
 import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3WNoncycA
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -60,7 +62,7 @@ theorem D2L34SideCtx3.normalizer_zpowers_le_of_escape
     have hle : M ⊓ Subgroup.centralizer ({x} : Set G) ≤ M ⊓ GLBConj n M := by
       intro g hg
       refine ⟨hg.1, n * g * n⁻¹,
-        hNmap ⟨g, centralizer_singleton_le_normalizer_zpowers x hg.2, rfl⟩, ?_⟩
+        hNmap ⟨g, ggSix_centralizer_le_normalizer_zpowers x hg.2, rfl⟩, ?_⟩
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group
     obtain ⟨W, hWM, hWp, hWidx, hxW⟩ :=

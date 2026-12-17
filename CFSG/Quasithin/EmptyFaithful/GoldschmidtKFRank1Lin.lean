@@ -7,6 +7,7 @@ public import CFSG.LieType.Chevalley.RootPairCommonField
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ListedOddRankLin3
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ListedOddRankL4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -20,7 +21,7 @@ theorem outThreeBound_psl2 (K : Type) [Field K] [Finite K] :
     OutThreeBound (CFSG.GorensteinWalter.PSL2 K) := by
   have : IsCyclic (K ≃+* K) := CFSG.LieType.Chevalley.ringAut_isCyclic
   refine outThreeBound_of_pinned_cube (stdPinnedPSL2 K) stdPinnedPSL2_stable.normal
-    (fun τ hτ3 hτD => ?_) (isCyclic_range_of_cyclic _) psl2_inndiag_cube
+    (fun τ hτ3 hτD => ?_) (isCyclic_range _) psl2_inndiag_cube
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   refine isField_psl2_of_orderOf_prime Nat.prime_three (orderOf_eq_prime hτ3 ?_) hτD
   rintro rfl
@@ -31,14 +32,14 @@ theorem outThreeBound_psp4Even (F : Type) [Field F] [Finite F] [CharP F 2] :
   have : IsCyclic (F ≃+* F) := CFSG.LieType.Chevalley.ringAut_isCyclic
   exact outThreeBound_of_pinned_cube (stdPinnedPSp4Even F) range_conjAut_normal_of_charTwo
     (fun τ hτ3 hτD => isField_psp4Even_of_pow_three_eq_one hτ3 hτD)
-    (isCyclic_range_of_cyclic _) psp4Even_inndiag_cube
+    (isCyclic_range _) psp4Even_inndiag_cube
 
 theorem outThreeBound_psl3 (K : Type) [Field K] [Finite K] (h3 : ¬ 3 ∣ Nat.card Kˣ) :
     OutThreeBound (projectiveSL 3 K) := by
   have : IsCyclic (K ≃+* K) := CFSG.LieType.Chevalley.ringAut_isCyclic
   exact outThreeBound_of_pinned_cube (stdPinnedPSL 3 K) (stdPinnedPSL_stable (le_refl 3)).normal
     (fun τ hτ3 hτD => isField_of_pow_three_eq_one (le_refl 3) hτ3 hτD)
-    (isCyclic_range_of_cyclic _) (psl_inndiag_cube (Or.inr h3))
+    (isCyclic_range _) (psl_inndiag_cube (Or.inr h3))
 
 variable {S : Type} [Group S]
 

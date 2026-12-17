@@ -68,7 +68,7 @@ theorem d6Case_holds : D6Case := by
   have : Finite ↥⁅Vv (puAmalgam h.le) (baseA _), ZM _ (geo _ (baseA _) α' 2)⁆ :=
     Finite.of_injective _ (Subgroup.inclusion_injective
       ((Subgroup.commutator_mono le_rfl (zm_le_vv _ hμ hαμ.le)).trans
-        ((EndSetup.comm_le_self _).trans hS.v_le)))
+        ((Subgroup.commutator_le_self _).trans hS.v_le)))
   have := Subgroup.card_le_of_le hsub
   omega
 

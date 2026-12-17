@@ -7,6 +7,8 @@ public import CFSG.Milestones.CL_LIT_Stroth_Leon_Sims_Baby_Monster_recognition
 public import CFSG.Monster.B.GSide.RecognitionExists
 public import CFSG.LieType.Chevalley.TwistedE6FieldTwoCyclicKernel
 public import CFSG.Monster.Existence.TwoPoint.StdE6Model
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LieType.Chevalley.C2E6StandardFixedData
 
 public section
 
@@ -91,7 +93,7 @@ theorem centralizer_eq_normalizer {G : Type*} [Group G] [Finite G] {L : Subgroup
     (hL : standardComponentIsStandard L) {z : center L} (hzu : ∀ y : center L, y ≠ 1 → y = z)
     (hz : orderOf ((z : L) : G) = 2) :
     centralizer {((z : L) : G)} = normalizer (L : Set G) :=
-  le_antisymm (centralizer_le_normalizer_of_standard hL (mem_centralizer_of_mem_center z.2) hz)
+  le_antisymm (centralizer_le_normalizer_of_standard hL (Goldschmidt.coe_mem_centralizer_of_mem_center z.2) hz)
     fun h hh => mem_centralizer_singleton_iff.2 (by
       have := conj_eq_of_mem_normalizer hzu hh
       calc h * ((z : L) : G) = h * ((z : L) : G) * h⁻¹ * h := by group

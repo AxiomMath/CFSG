@@ -4,6 +4,13 @@ public import Certificates.Data.Kernel.SporSch.Co1Mat
 public import Certificates.Data.CFSGNative.Co1Schreier.Base
 public import CFSG.Sporadic.HS.SmallF2Spec
 public import CFSG.Certificates.Kernel.Spor.RawDefs
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Control.Id
+import CFSG.Init.Data.Array.Set
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
+import CFSG.Shared.Certificates.Kernel.Enum.Defs
 
 public section
 
@@ -12,72 +19,11 @@ namespace CFSG.KS.SporSch.M24.MatL
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.Sporadic.Co1Schreier.Native CFSG.Sporadic.SmallF2
   CFSG.Sporadic.SmallF2.Native Matrix
 
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem bAnd_eq (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
-
-theorem nIf_eq (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = (if c = true then t else e) := by
-  cases c <;> rfl
-
-theorem foldBlk_succ (b : Nat) (f : Nat → Nat → Nat) (l s : Nat) :
-    foldBlk b f (l + 1) s = foldBlk b f l (f (b + l) s) :=
-  strictN_eq (f (b + l) s) (foldBlk b f l)
-
-theorem foldBlk_eq (b : Nat) (f : Nat → Nat → Nat) (len s : Nat) :
-    foldBlk b f len s = (List.range len).foldr (fun l s => f (b + l) s) s := by
-  induction len generalizing s with
-  | zero => rfl
-  | succ len ih =>
-    rw [foldBlk_succ, ih, List.range_succ, List.foldr_append, List.foldr_cons, List.foldr_nil]
-
 theorem foldN_eq (f : Nat → Nat → Nat) (s : Nat) :
     foldN 24 f s = (List.range 24).foldr f s := by
   have h : foldN 24 f s = foldBlk 0 f 24 s := rfl
-  rw [h, foldBlk_eq]
+  rw [h, LyK.foldBlk_eqL]
   simp only [Nat.zero_add]
-
-theorem allBlk_eq (b : Nat) (f : Nat → Bool) (len : Nat) :
-    allBlk b f len = (List.range len).all fun l => f (b + l) := by
-  induction len with
-  | zero => rfl
-  | succ len ih =>
-    have hs : allBlk b f (len + 1) = (f (b + len) && allBlk b f len) := rfl
-    rw [hs, List.range_succ, List.all_append, ← ih, List.all_cons, List.all_nil, Bool.and_true,
-      Bool.and_comm]
-
-theorem shiftLeft_six (x : Nat) : Nat.shiftLeft x (nat_lit 6) = x * 64 := by
-  change x <<< 6 = x * 64
-  rw [Nat.shiftLeft_eq]
-
-theorem all_range_add (f : Nat → Bool) (a b : Nat) :
-    (List.range (a + b)).all f
-      = ((List.range a).all f && (List.range b).all fun l => f (a + l)) := by
-  simp only [List.range_add, List.all_append, List.all_map, Function.comp_def]
-
-theorem allN_rec_eq (f : Nat → Bool) (h : Nat) :
-    Nat.rec (motive := fun _ => Bool) true
-      (fun h ih => Bool.rec (motive := fun _ => Bool) false ih
-        (allBlk (Nat.shiftLeft h (nat_lit 6)) f (nat_lit 64))) h
-      = (List.range (h * 64)).all f := by
-  induction h with
-  | zero => rfl
-  | succ h ih =>
-    have hs : Nat.rec (motive := fun _ => Bool) true
-        (fun h ih => Bool.rec (motive := fun _ => Bool) false ih
-          (allBlk (Nat.shiftLeft h (nat_lit 6)) f (nat_lit 64))) (h + 1)
-        = (allBlk (Nat.shiftLeft h (nat_lit 6)) f (nat_lit 64) &&
-            Nat.rec (motive := fun _ => Bool) true
-              (fun h ih => Bool.rec (motive := fun _ => Bool) false ih
-                (allBlk (Nat.shiftLeft h (nat_lit 6)) f (nat_lit 64))) h) :=
-      rfl
-    rw [hs, ih, allBlk_eq, shiftLeft_six h, show (h + 1) * 64 = h * 64 + 64 by omega,
-      all_range_add f (h * 64) 64, Bool.and_comm]
 
 theorem allN_eq (n : Nat) (f : Nat → Bool) : allN n f = (List.range n).all f := by
   have hs : allN n f = (allBlk (Nat.shiftLeft (Nat.shiftRight n (nat_lit 6)) (nat_lit 6)) f
@@ -89,42 +35,12 @@ theorem allN_eq (n : Nat) (f : Nat → Bool) : allN n f = (List.range n).all f :
     rfl
   have e1 : Nat.shiftRight n (nat_lit 6) = n / 64 := Nat.shiftRight_eq_div_pow n 6
   have e2 : Nat.land n (nat_lit 63) = n % 64 := Nat.and_two_pow_sub_one_eq_mod n 6
-  rw [hs, allN_rec_eq, allBlk_eq, shiftLeft_six, e2, e1, Bool.and_comm,
+  rw [hs, Orb.allN_rec_eq, PK.allBlk_eq, shiftLeft_six, e2, e1, Bool.and_comm,
     ← all_range_add f (n / 64 * 64) (n % 64), show n / 64 * 64 + n % 64 = n by omega]
 
 theorem allN_iff {n : Nat} {f : Nat → Bool} : allN n f = true ↔ ∀ i < n, f i = true := by
   rw [allN_eq, List.all_eq_true]
   exact ⟨fun h i hi => h i (List.mem_range.2 hi), fun h x hx => h x (List.mem_range.1 hx)⟩
-
-theorem hasBit_eq (M l : Nat) : hasBit M l = M.testBit l := by
-  have e1 : Nat.shiftLeft 1 l = 2 ^ l := Nat.one_shiftLeft l
-  change Nat.blt 0 (Nat.land M (Nat.shiftLeft 1 l)) = M.testBit l
-  rw [e1]
-  cases hM : M.testBit l with
-  | false =>
-    have h0 : Nat.land M (2 ^ l) = 0 := by
-      apply Nat.eq_of_testBit_eq
-      intro i
-      change (M &&& 2 ^ l).testBit i = (0 : Nat).testBit i
-      rw [Nat.testBit_and, Nat.testBit_two_pow, Nat.zero_testBit]
-      by_cases hli : l = i
-      · subst hli
-        simp [hM]
-      · simp [hli]
-    rw [h0]
-    rfl
-  | true =>
-    have h1 : Nat.land M (2 ^ l) = 2 ^ l := by
-      apply Nat.eq_of_testBit_eq
-      intro i
-      change (M &&& 2 ^ l).testBit i = (2 ^ l).testBit i
-      rw [Nat.testBit_and, Nat.testBit_two_pow]
-      by_cases hli : l = i
-      · subst hli
-        simp [hM]
-      · simp [hli]
-    rw [h1, Nat.blt_eq]
-    exact Nat.two_pow_pos l
 
 @[expose] def rowV (X i : Nat) : Nat := X / 2 ^ (24 * i) % 2 ^ 24
 
@@ -148,15 +64,6 @@ theorem unpack_getElem (X i : Nat) (hi : i < (unpack 24 24 X).size) :
 theorem unpack_getD (X i : Nat) (hi : i < 24) : (unpack 24 24 X)[i]?.getD 0 = rowV X i := by
   have hs : i < (unpack 24 24 X).size := by rw [unpack_size]; exact hi
   rw [Array.getElem?_eq_getElem hs, Option.getD_some, unpack_getElem]
-
-theorem foldl_xor_acc (p : Nat → Bool) (g : Nat → Nat) (l : List Nat) (a : Nat) :
-    l.foldl (fun acc j => if p j = true then acc ^^^ g j else acc) a =
-      a ^^^ l.foldl (fun acc j => if p j = true then acc ^^^ g j else acc) 0 := by
-  induction l generalizing a with
-  | nil => simp
-  | cons x l ih =>
-    rw [List.foldl_cons, List.foldl_cons, ih, ih (if p x = true then 0 ^^^ g x else 0)]
-    split <;> simp [Nat.xor_assoc]
 
 theorem foldr_xor_eq_foldl (p : Nat → Bool) (g : Nat → Nat) (l : List Nat) :
     l.foldr (fun j s => if p j = true then s ^^^ g j else s) 0 =
@@ -241,7 +148,7 @@ theorem unpack_pack (f : Nat → Nat) (hf : ∀ i < 24, f i < 2 ^ 24) :
 theorem vmulK_eq (v Y : Nat) : vmulK v Y = vecMulN 24 (unpack 24 24 Y) v := by
   unfold vmulK vecMulN
   rw [foldN_eq]
-  simp only [nIf_eq, hasBit_eq, rowK_eq]
+  simp only [nIf_eq, PK.hasBit_eq, rowK_eq]
   change (List.range 24).foldr (fun j s => if v.testBit j = true then s ^^^ rowV Y j else s) 0 = _
   rw [foldr_xor_eq_foldl]
   apply List.foldl_ext
@@ -251,7 +158,7 @@ theorem vmulK_eq (v Y : Nat) : vmulK v Y = vecMulN 24 (unpack 24 24 Y) v := by
 theorem vmulK_lt (v Y : Nat) : vmulK v Y < 2 ^ 24 := by
   unfold vmulK
   rw [foldN_eq]
-  simp only [nIf_eq, hasBit_eq, rowK_eq]
+  simp only [nIf_eq, PK.hasBit_eq, rowK_eq]
   change (List.range 24).foldr (fun j s => if v.testBit j = true then s ^^^ rowV Y j else s) 0 < _
   rw [foldr_xor_eq_foldl]
   exact foldl_xor_lt _ _ _ 0 (Nat.two_pow_pos 24) (rowV_lt Y)
@@ -297,11 +204,6 @@ theorem unpack_idM : unpack 24 24 idM = one () := by
 
 @[expose] def invF (X : Rows) : Rows := ((List.range 24).foldl stepF (initF X)).map (· >>> 24)
 
-theorem ite_pure_yield {β : Type} (p : Prop) [Decidable p] (a b : β) :
-    (if p then (pure (ForInStep.yield a) : Id (ForInStep β)) else pure (ForInStep.yield b)) =
-      pure (ForInStep.yield (if p then a else b)) := by
-  split <;> rfl
-
 theorem inv_eq_invF (X : Rows) : CFSG.Sporadic.Co1Schreier.Native.inv X = invF X := by
   unfold CFSG.Sporadic.Co1Schreier.Native.inv
   simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', ite_pure_yield,
@@ -309,9 +211,6 @@ theorem inv_eq_invF (X : Rows) : CFSG.Sporadic.Co1Schreier.Native.inv X = invF X
   have h1 : ∀ a : Nat, [a:24].size = 24 - a := fun a => by simp [Std.Legacy.Range.size]
   simp only [h1, Nat.sub_zero, ← List.range_eq_range']
   rfl
-
-theorem size_set (M : Array Nat) (i x : Nat) : (M.set! i x).size = M.size := by
-  simp [Array.set!]
 
 theorem get_set (M : Array Nat) (i x j : Nat) (hj : j < M.size) :
     (M.set! i x)[j]! = if j = i then x else M[j]! := by
@@ -387,7 +286,7 @@ theorem elim_fold (M : Array Nat) (c rp n : Nat) (hn : n ≤ M.size) :
     by_cases hb : (n != c && (M[n]!).testBit c) = true
     · rw [ite_eq_left hb]
       simp only [bne_iff_ne, Bool.and_eq_true, ne_eq] at hb
-      refine ⟨by rw [size_set, ih1], fun r hr => ?_⟩
+      refine ⟨by rw [size_set!', ih1], fun r hr => ?_⟩
       rw [get_set _ _ _ _ (by rw [ih1]; exact hr), ih2 r hr]
       by_cases hrn : r = n
       · subst hrn
@@ -483,9 +382,9 @@ theorem GJ_step {A : Matrix (Fin 24) (Fin 24) (ZMod 2)} {c : Nat} {M : Array Nat
   have hm1 : ∀ r < 24, ((M.set! p M[c]!).set! c M[p]!)[r]! =
       if r = c then M[p]! else if r = p then M[c]! else M[r]! := by
     intro r hr
-    rw [get_set _ _ _ _ (by rw [size_set, h.size]; exact hr),
+    rw [get_set _ _ _ _ (by rw [size_set!', h.size]; exact hr),
       get_set _ _ _ _ (by rw [h.size]; exact hr)]
-  have hs1 : ((M.set! p M[c]!).set! c M[p]!).size = 24 := by rw [size_set, size_set, h.size]
+  have hs1 : ((M.set! p M[c]!).set! c M[p]!).size = 24 := by rw [size_set!', size_set!', h.size]
   generalize (M.set! p M[c]!).set! c M[p]! = M1 at hm1 hs1 ⊢
   have he := elim_fold M1 c M[p]! 24 (by omega)
   have hM2 : ∀ r < 24, (elimF M1 c M[p]!)[r]! =
@@ -723,7 +622,7 @@ theorem dag_fold {α : Type} {M MI : Nat → Nat} {N : Nat} (ok : Nat → List �
   | nil => intro k _ _; rfl
   | cons w ws ih =>
     intro k hk hrec
-    simp only [bAnd_eq, Bool.and_eq_true] at hrec
+    simp only [KC.C690.gcBA, Bool.and_eq_true] at hrec
     obtain ⟨h1, h2, h3⟩ := hrec
     simp only [List.length_cons] at hk
     obtain ⟨hm, hi⟩ := invOK_of (hinv k (by omega))
@@ -733,7 +632,7 @@ theorem dag_fold {α : Type} {M MI : Nat → Nat} {N : Nat} (ok : Nat → List �
       rw [hw k w h1, Nat.eq_of_beq_eq_true h2, hi, hm, rowsL_succ, rowsL_succ, beq_self_eq_true,
         Bool.and_true]
     rw [List.map_cons, List.foldl_cons, hs,
-      ih (k + 1) (by omega) (by simpa only [bAnd_eq, Nat.succ_eq_add_one] using h3), List.length_cons,
+      ih (k + 1) (by omega) (by simpa only [KC.C690.gcBA, Nat.succ_eq_add_one] using h3), List.length_cons,
       show k + 1 + ws.length = k + (ws.length + 1) by omega]
 
 theorem dag_sound {α : Type} {M MI : Nat → Nat} {nb N : Nat} (ok : Nat → List α → Bool)
@@ -763,3 +662,29 @@ theorem dag_sound {α : Type} {M MI : Nat → Nat} {nb N : Nat} (ok : Nat → Li
 end CFSG.KS.SporSch.M24.MatL
 
 end
+
+namespace CFSG.KS.SporSch.M24.ElemL
+
+public theorem rowV_xor (a b i : Nat) :
+    MatL.rowV (a ^^^ b) i = MatL.rowV a i ^^^ MatL.rowV b i := by
+  apply Nat.eq_of_testBit_eq
+  intro t
+  simp only [MatL.rowV, Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow, Nat.testBit_xor]
+  by_cases ht : t < 24 <;> simp [ht]
+
+end CFSG.KS.SporSch.M24.ElemL
+
+namespace CFSG.KS.SporSch.M24.ElemL
+open CFSG.Sporadic.Co1Schreier.Native
+open CFSG.KS.Raw
+
+public theorem _root_.CFSG.KS.SporSch.M24.StabL.wf_unpack' (R : Nat) : wf (unpack 24 24 R) = true := by
+  unfold wf
+  rw [Bool.and_eq_true]
+  refine ⟨by simp [MatL.unpack_size], ?_⟩
+  rw [Array.all_eq_true]
+  intro i hi
+  rw [MatL.unpack_getElem]
+  exact decide_eq_true (MatL.rowV_lt R i)
+
+end CFSG.KS.SporSch.M24.ElemL

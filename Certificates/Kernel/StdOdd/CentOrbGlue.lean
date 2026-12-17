@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.StdOdd.CentOrbBlkSound
 public import Certificates.Kernel.StdOdd.CentOrbCensus
 public import Certificates.Kernel.StdOdd.CentOrbInv
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -123,7 +124,7 @@ theorem card_prof_orb {A B : ℕ} (hX : Rep (D.xB A B) (wM D.xw))
   have hVl : lenN V = 156 := by rw [hV, lenN_chunkPl, hUl]
   have hpr := prof_K hX hVl w D.K1 hts1
   have hlt' : profAll (D.xB A B) (D.K1.map Prod.fst) (D.K1.map Prod.snd) V w Form.fmPk Form.brPk <
-      2 ^ w := testBit_lt_of fun i hi => ((hpr i).1 hi).1
+      2 ^ w := lt_of_bits fun i hi => ((hpr i).1 hi).1
   have hc := popK_sound _ _ w (popK_of_popHB h) hlt'
   rw [← hw', ← hc]
   congr 1

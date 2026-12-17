@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bPerfectAction
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bInputsB
 public import CFSG.LocalAnalysis.ComponentClassification.GSLitChain
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -84,7 +86,7 @@ theorem mem_oddCoreIn_of_mem_inf {G : Type*} [Group G] [Finite G] {L J : Subgrou
     refine ⟨fun n hn g => ?_⟩
     rw [hX, mem_subgroupOf] at hn ⊢
     have hgO : (g : G) ∈ normalizer (O' : Set G) :=
-      UnbalancedGS.normalizer_le_normalizer_map_of_characteristic J (pPrimeCore 2 ↥J) (hLN g.2)
+      normalizer_le_normalizer_map_characteristic J (pPrimeCore 2 ↥J) (hLN g.2)
     simpa using (mem_normalizer_iff.mp hgO _).mp hn
   have hXodd : Nat.Coprime 2 (Nat.card X) := by
     have h1 : Nat.card X = Nat.card ↥(O' ⊓ L) := by
@@ -103,7 +105,7 @@ theorem conj_mem_normalizer_of_mem_normalizer_conjugate {G : Type*} [Group G] {X
   rw [mem_normalizer_iff]
   intro b
   have h1 := mem_normalizer_iff.mp hd (w⁻¹ * b * w)
-  rw [mem_conjugate_iff, mem_conjugate_iff, show w * (w⁻¹ * b * w) * w⁻¹ = b by group,
+  rw [SolAltLit.mem_conjugate_iff_conj, SolAltLit.mem_conjugate_iff_conj, show w * (w⁻¹ * b * w) * w⁻¹ = b by group,
     show w * (d * (w⁻¹ * b * w) * d⁻¹) * w⁻¹ = w * d * w⁻¹ * b * (w * d * w⁻¹)⁻¹ by group] at h1
   exact h1
 
@@ -112,7 +114,7 @@ theorem conj_mem_normalizer_conjugate {G : Type*} [Group G] {X : Subgroup G} {e 
     w⁻¹ * e * w ∈ normalizer (conjugate X w : Set G) := by
   rw [mem_normalizer_iff]
   intro b
-  rw [mem_conjugate_iff, mem_conjugate_iff,
+  rw [SolAltLit.mem_conjugate_iff_conj, SolAltLit.mem_conjugate_iff_conj,
     show w * (w⁻¹ * e * w * b * (w⁻¹ * e * w)⁻¹) * w⁻¹ = e * (w * b * w⁻¹) * e⁻¹ by group]
   exact mem_normalizer_iff.mp he (w * b * w⁻¹)
 
@@ -123,7 +125,7 @@ variable {H : Type} [Group H] [Finite H] (h : Hyp52 H)
 theorem S_le_normalizer_D : h.S ≤ normalizer (h.D : Set H) := by
   intro s hs
   have hsJ : s ∈ normalizer (h.J : Set H) := (mem_inf.mp (h.S_le hs)).2
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_both
   · intro y hy
     exact mem_inf.mpr ⟨mul_mem (mul_mem hs (mem_inf.mp hy).1) (inv_mem hs),
       (mem_normalizer_iff.mp hsJ y).mp (mem_inf.mp hy).2⟩
@@ -180,10 +182,10 @@ theorem not_fused_of_row515 (hB1 : ConjFixStatement) (hCF23 : CFProp23Fusion)
   have hKB : ∀ {k : H}, k ∈ h.K → ∀ {b : H}, b ∈ h.B → k * b = b * k := fun hk b hb =>
     (mem_centralizer_iff.mp ((h.K_le_layer_W.trans h.V_le_centralizer_B) hk) b hb).symm
   set B' := conjugate h.B g with hB'
-  have haB' : h.a ∈ B' := by rw [hB', mem_conjugate_iff]; exact hgB
+  have haB' : h.a ∈ B' := by rw [hB', SolAltLit.mem_conjugate_iff_conj]; exact hgB
   have hB'C : B' ≤ C := by
     intro u hu
-    rw [hB', mem_conjugate_iff] at hu
+    rw [hB', SolAltLit.mem_conjugate_iff_conj] at hu
     have h1 := hBab _ hu _ hgB
     rw [mem_centralizer_singleton_iff]
     have h2 : g * (u * h.a) * g⁻¹ = g * (h.a * u) * g⁻¹ := by
@@ -196,19 +198,19 @@ theorem not_fused_of_row515 (hB1 : ConjFixStatement) (hCF23 : CFProp23Fusion)
   obtain ⟨m, hmC, hmS⟩ := exists_conjugate_le_of_sylow hSyl hB'C hB'p
   set w := g * m with hw
   set B₁ := conjugate h.B w with hB₁
-  have hB₁eq : conjugate B' m = B₁ := by rw [hB', hB₁, conjugate_conjugate]
+  have hB₁eq : conjugate B' m = B₁ := by rw [hB', hB₁, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
   have hB₁S : B₁ ≤ h.S := by rw [← hB₁eq]; exact hmS
   have hma : m * h.a = h.a * m := mem_centralizer_singleton_iff.mp hmC
   have haB₁ : h.a ∈ B₁ := by
-    rw [← hB₁eq, mem_conjugate_iff, hma, mul_inv_cancel_right]
+    rw [← hB₁eq, SolAltLit.mem_conjugate_iff_conj, hma, mul_inv_cancel_right]
     exact haB'
   have haw : w * h.a * w⁻¹ ∈ h.B := by
-    rw [hB₁, mem_conjugate_iff] at haB₁
+    rw [hB₁, SolAltLit.mem_conjugate_iff_conj] at haB₁
     exact haB₁
   set K₁ := conjugate h.K w with hK₁
   have hK₁C : ∀ {k : H}, k ∈ K₁ → k ∈ C := by
     intro k hk
-    rw [hK₁, mem_conjugate_iff] at hk
+    rw [hK₁, SolAltLit.mem_conjugate_iff_conj] at hk
     have h1 := hKB hk haw
     rw [mem_centralizer_singleton_iff]
     have h2 : w * (k * h.a) * w⁻¹ = w * (h.a * k) * w⁻¹ := by
@@ -242,7 +244,7 @@ theorem not_fused_of_row515 (hB1 : ConjFixStatement) (hCF23 : CFProp23Fusion)
     ((MulAut.conj w⁻¹).toMonoidHom.comp h.K.subtype).codRestrict _ hfmem with hf
   have hK₁CK : ∀ {k : H}, k ∈ K₁ → k ∈ coreActionKernel h.J := by
     intro k hk
-    have hk' : w * k * w⁻¹ ∈ h.K := by rw [hK₁, mem_conjugate_iff] at hk; exact hk
+    have hk' : w * k * w⁻¹ ∈ h.K := by rw [hK₁, SolAltLit.mem_conjugate_iff_conj] at hk; exact hk
     have h1 := mem_coreActionKernel_of_perfect_of_index f hA ⟨_, hk'⟩
     have hval : ((f ⟨_, hk'⟩ : ↥(normalizer (h.J : Set H))) : H) = k := by
       simp only [hf, MonoidHom.codRestrict_apply, MonoidHom.comp_apply, Subgroup.coe_subtype,
@@ -260,18 +262,18 @@ theorem not_fused_of_row515 (hB1 : ConjFixStatement) (hCF23 : CFProp23Fusion)
       intro htop
       apply hDB
       intro d hd
-      have : (⟨d, mem_sup_left hd⟩ : ↥R₀) ∈ B₁.subgroupOf R₀ := htop ▸ mem_top _
+      have : (⟨d, Subgroup.mem_sup_left hd⟩ : ↥R₀) ∈ B₁.subgroupOf R₀ := htop ▸ mem_top _
       exact mem_subgroupOf.mp this
     obtain ⟨r, hrN, hrB⟩ :=
-      IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+      exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
     have hrN' : (r : H) ∈ normalizer (B₁ : Set H) := by
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_both
       · intro b hb
-        have h1 := (mem_normalizer_iff.mp hrN ⟨b, mem_sup_right hb⟩).mp (mem_subgroupOf.mpr hb)
+        have h1 := (mem_normalizer_iff.mp hrN ⟨b, Subgroup.mem_sup_right hb⟩).mp (mem_subgroupOf.mpr hb)
         rw [mem_subgroupOf] at h1
         simpa using h1
       · intro b hb
-        have h1 := (mem_normalizer_iff.mp (inv_mem hrN) ⟨b, mem_sup_right hb⟩).mp
+        have h1 := (mem_normalizer_iff.mp (inv_mem hrN) ⟨b, Subgroup.mem_sup_right hb⟩).mp
           (mem_subgroupOf.mpr hb)
         rw [mem_subgroupOf] at h1
         simpa using h1
@@ -321,7 +323,7 @@ theorem not_fused_of_row515 (hB1 : ConjFixStatement) (hCF23 : CFProp23Fusion)
     have heB : e ∈ h.B :=
       mem_of_sylow_of_le_normalizer inf_le_left hBS (mem_inf.mpr ⟨heW, heCK⟩) hek
     apply hdB
-    rw [hB₁, mem_conjugate_iff]
+    rw [hB₁, SolAltLit.mem_conjugate_iff_conj]
     exact heB
   have h1 : Nat.card h.D ≤ Nat.card B₁ := Subgroup.card_le_of_le hDB
   have h2 : Nat.card B₁ = Nat.card h.B := card_map_of_injective (MulAut.conj w⁻¹).injective
@@ -345,7 +347,7 @@ theorem B_comm_card_le_four (hP21 : CFProp21A10) (hrow : h.Row515) :
     intro t ht
     have h1 := hTB2 t ht
     have h2 : t ^ 2 ∈ B' := by
-      rw [hB'def, mem_conjugate_iff, ← conj_pow]
+      rw [hB'def, SolAltLit.mem_conjugate_iff_conj, ← conj_pow]
       exact hTB2 _ (hconjT ht)
     have := h.inf_conjugate_x ▸ mem_inf.mpr ⟨h1, h2⟩
     exact mem_bot.mp this

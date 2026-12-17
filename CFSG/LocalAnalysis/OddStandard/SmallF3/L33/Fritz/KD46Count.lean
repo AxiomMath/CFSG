@@ -85,10 +85,10 @@ theorem t_mul_k_ne_t : t * S.k ≠ t := fun h => by
 theorem k_mem_C' : S.k ∈ centralizer ({t} : Set X) := A.T_le_centralizer (k_mem_T S)
 
 theorem tk_mem_C : t * S.k ∈ centralizer ({t} : Set X) :=
-  mul_mem SD.t_mem_C (k_mem_C' S)
+  mul_mem t_mem_C (k_mem_C' S)
 
 theorem tz_mem_C : t * S.z ∈ centralizer ({t} : Set X) :=
-  mul_mem SD.t_mem_C (A.T_le_centralizer (z_mem_T S))
+  mul_mem t_mem_C (A.T_le_centralizer (z_mem_T S))
 
 omit [Finite X] in
 theorem disjoint_cls_of_parity {a b : X} (h : (cls t a).ncard % 2 ≠ (cls t b).ncard % 2) :
@@ -100,7 +100,7 @@ theorem disjoint_cls_of_parity {a b : X} (h : (cls t a).ncard % 2 ≠ (cls t b).
 theorem mem_Om_cases {a : X} (ha : a ∈ Om t) :
     a = t ∨ a ∈ cls t (t * S.z) ∨ a ∈ cls t S.k ∨ a ∈ cls t (t * S.k) := by
   have haC : a ∈ centralizer ({t} : Set X) := mem_centralizer_singleton_iff.mpr ha.2.symm
-  have ha2 := sq_of_mem_Om (t_sq' (A := A)) ha
+  have ha2 := sq_of_mem_Om (SD.t_sq (A := A)) ha
   have ha1 : a ≠ 1 := by
     intro h1
     rw [h1] at ha
@@ -161,7 +161,7 @@ theorem card_Om_modEq : (Om t).ncard ≡ 1 + (if ConjTo t (t * S.z) then 1 else 
   rw [hΩ, Set.ncard_union_eq hd01]
   have ht0 : t ∉ Om t ∩ cls t (t * S.z) := fun h => by
     have := t_mem_cls_iff.mp h.2
-    exact z_ne_one S (mul_left_cancel (this.trans (mul_one t).symm))
+    exact KD7.z_ne_one S (mul_left_cancel (this.trans (mul_one t).symm))
   have hP₀ : (insert t (Om t ∩ cls t (t * S.z))).ncard ≡
       1 + (if ConjTo t (t * S.z) then 1 else 0) [MOD 4] := by
     rw [Set.ncard_insert_of_notMem ht0, Om_inter_cls _ (tz_mem_C S), add_comm 1]

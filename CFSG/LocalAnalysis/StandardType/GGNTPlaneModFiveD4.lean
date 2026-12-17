@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGNTPlaneTable
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -116,18 +117,6 @@ private theorem d4_inv_smul_eq_of_mem {g : WeylGroup Tag.E6} {x : X3} (hg : g �
     _ = (g⁻¹ * g) • x := (mul_smul g⁻¹ g x).symm
     _ = x := by rw [inv_mul_cancel, one_smul]
 
-private theorem d4_zmod3_cases (c : ZMod 3) (hc : c ≠ 0) : c = 1 ∨ c = 2 := by
-  decide +kernel +revert
-
-
-private theorem d4_pairVec_add_char (x y : X3) (v : Fin Tag.E6.rank → ℤ) :
-    pairVec (x + y) v = pairVec x v + pairVec y v := by
-  simp only [pairVec, Pi.add_apply, add_mul, Finset.sum_add_distrib]
-
-private theorem d4_pairVec_smul_char (c : ZMod 3) (x : X3) (v : Fin Tag.E6.rank → ℤ) :
-    pairVec (c • x) v = c * pairVec x v := by
-  simp only [pairVec, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
-  exact Finset.sum_congr rfl fun i _ => by ring
 
 private theorem d4_kerReflVec_le_stabVec :
     kerReflVec (reps 4) ≤ stabVec d4CentralChar :=
@@ -273,7 +262,7 @@ private theorem d4_mem_d4Class_smul {g : WeylGroup Tag.E6} (hg : g ∈ stabVec (
     exact h
   have hf' : pairVec d4CentralChar (g • α) = c + d * j := by
     have h := (pairVec_smul (g⁻¹) d4CentralChar α).symm
-    rw [inv_inv, hdec, d4_pairVec_add_char, d4_pairVec_smul_char, d4_pairVec_smul_char,
+    rw [inv_inv, hdec, d4_pairVec_add_char, pairVec_smulZMod, pairVec_smulZMod,
       hx, hf] at h
     rw [h]
     ring
@@ -312,7 +301,7 @@ private theorem d4_powSum_smul {g : WeylGroup Tag.E6} (hg : g ∈ stabVec (reps 
 
 private theorem d4_affine_const {p : ZMod 3 → ZMod 5} {c : ZMod 3} (hc : c ≠ 0)
     (h : ∀ j, p (c + j) = p j) : p 0 = p 1 ∧ p 1 = p 2 := by
-  rcases d4_zmod3_cases c hc with rfl | rfl
+  rcases zmod3_eq_one_or_two c hc with rfl | rfl
   · refine ⟨?_, ?_⟩
     · simpa using (h 0).symm
     · have h1 := h 1
@@ -334,7 +323,7 @@ private theorem d4_const_apply {p : ZMod 3 → ZMod 5} (h01 : p 0 = p 1) (h12 : 
     (c : ZMod 3) : p c = p 0 := by
   rcases eq_or_ne c 0 with h | h
   · rw [h]
-  · rcases d4_zmod3_cases c h with rfl | rfl
+  · rcases zmod3_eq_one_or_two c h with rfl | rfl
     · exact h01.symm
     · exact h12.symm.trans h01.symm
 
@@ -357,7 +346,7 @@ private theorem d4_pairVec_char_smul {g : WeylGroup Tag.E6} (hg : g ∈ stabVec 
   obtain ⟨-, hx, hf⟩ := d4_mem_d4Class.1 hα
   have hfix : g⁻¹ • reps 4 = reps 4 := d4_inv_smul_eq_of_mem hg
   have h := (pairVec_smul (g⁻¹) d4CentralChar α).symm
-  rw [inv_inv, hdec, d4_pairVec_add_char, d4_pairVec_smul_char, d4_pairVec_smul_char,
+  rw [inv_inv, hdec, d4_pairVec_add_char, pairVec_smulZMod, pairVec_smulZMod,
     hx, hf] at h
   rw [h]
   ring
@@ -417,14 +406,6 @@ private theorem d4_c_ne_zero
       _ = d4CentralChar := by rw [smul_inv_smul]
   have hmem : g ∈ stabVec (reps 4) ⊓ stabVec d4CentralChar := ⟨hg, hfix⟩
   rwa [stabVec_inf_stabVec_d4CentralChar] at hmem
-
-private theorem d4_d_eq_one {d : ZMod 3} (h : d ^ 3 = 1) : d = 1 := by
-  rcases eq_or_ne d 0 with h0 | h0
-  · subst h0
-    exact absurd h (by decide)
-  · rcases d4_zmod3_cases d h0 with rfl | rfl
-    · rfl
-    · exact absurd h (by decide)
 
 private theorem d4_mu_apply (μ : (Fin Tag.E6.rank → ℤ) →+ ZMod 5) (α : Fin Tag.E6.rank → ℤ) :
     μ α = ∑ i, (α i : ZMod 5) * μ (Pi.single i 1) := by
@@ -544,8 +525,8 @@ theorem modFive_eq_zero_of_mem_stabVec_rep_four
       _ = 0 := hα.2
   obtain ⟨cu, du, hdu⟩ := hdecomp hu
   obtain ⟨cw, dw, hdw⟩ := hdecomp hw
-  have hdu1 : du = 1 := d4_d_eq_one (d4_d_cube_eq_one hu hdu)
-  have hdw1 : dw = 1 := d4_d_eq_one (d4_d_cube_eq_one hw hdw)
+  have hdu1 : du = 1 := zmod3_cube_eq_one (d4_d_cube_eq_one hu hdu)
+  have hdw1 : dw = 1 := zmod3_cube_eq_one (d4_d_cube_eq_one hw hdw)
   rw [hdu1] at hdu
   rw [hdw1] at hdw
   have hcu : cu ≠ 0 := d4_c_ne_zero hu hu' (by simpa using hdu)
@@ -628,15 +609,6 @@ theorem modFive_eq_zero_of_mem_stabVec_rep_four
     exact h4b
   exact d4_mu_eq_zero (hn.trans (d4mOf_eq_zero n h2poly h4poly h4poly'))
 
-private theorem d4_ncard_isRoot :
-    ({α : Fin Tag.E6.rank → ℤ | IsRoot Tag.E6 α} : Set _).ncard = 72 := by
-  have hnod : e6RootList.Nodup := by decide +kernel
-  have hset : {α : Fin Tag.E6.rank → ℤ | IsRoot Tag.E6 α} = ↑e6RootList.toFinset := by
-    ext α
-    simp [isRoot_iff_mem_e6RootList]
-  rw [hset, Set.ncard_coe_finset, List.toFinset_card_of_nodup hnod,
-    show e6RootList.length = 72 from by decide +kernel]
-
 private theorem d4_kerRoots_zero :
     kerRoots (0 : X3) = {α : Fin Tag.E6.rank → ℤ | IsRoot Tag.E6 α} := by
   ext α
@@ -647,7 +619,7 @@ private theorem d4_repKerCard_eq_four {k : Fin 7} (h : repKerCard k = 24) : k = 
 
 private theorem d4_ne_zero_of_ncard {x : X3} (hx : (kerRoots x).ncard = 24) : x ≠ 0 := by
   intro h
-  have h1 : (kerRoots x).ncard = 72 := by rw [h, d4_kerRoots_zero]; exact d4_ncard_isRoot
+  have h1 : (kerRoots x).ncard = 72 := by rw [h, d4_kerRoots_zero]; exact LocalAnalysis.GLTheoremA.K155X.l154_ncard_isRoot_E6
   omega
 
 private theorem d4_mem_stabVec_conj {g w : WeylGroup Tag.E6} {x : X3} :
@@ -761,14 +733,8 @@ private theorem d4_a_ne_one {L : Type} [Field L] (a : Fin Tag.E6.rank → Lˣ)
   intro h
   have h1 : (rootCharKernel a).ncard = 72 := by
     rw [h, d4_rootCharKernel_one]
-    exact d4_ncard_isRoot
+    exact LocalAnalysis.GLTheoremA.K155X.l154_ncard_isRoot_E6
   omega
-
-private theorem d4_prod_zpow_eq {G : Type*} [CommGroup G] (y : G)
-    (e : Fin Tag.E6.rank → ℤ) :
-    ∏ k, y ^ e k = y ^ ∑ k, e k := by
-  have h : ∀ n : ℤ, y ^ n = zpowersHom G y (Multiplicative.ofAdd n) := fun _ => rfl
-  simp only [h, ofAdd_sum, map_prod]
 
 private theorem d4_rootChar_z_iff {L : Type} [Field L] {a : Fin Tag.E6.rank → Lˣ}
     (ha3 : ∀ i, a i ^ 3 = 1) (i₀ : Fin Tag.E6.rank) (hi₀ : a i₀ ≠ 1) (f : X3) :
@@ -786,7 +752,7 @@ private theorem d4_rootChar_z_iff {L : Type} [Field L] {a : Fin Tag.E6.rank → 
     rw [show (∏ j, ((a i₀) ^ (f j).val : Lˣ) ^ v j) =
         ∏ j, (a i₀) ^ (((f j).val : ℤ) * v j) from
       Finset.prod_congr rfl fun j _ => by rw [← zpow_natCast, ← zpow_mul]]
-    exact d4_prod_zpow_eq (a i₀) fun j => ((f j).val : ℤ) * v j
+    exact n1d1_prod_zpow_eq (a i₀) fun j => ((f j).val : ℤ) * v j
   intro v
   rw [hprod v, ← hNcast v, ← orderOf_dvd_iff_zpow_eq_one, hζo]
   exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ 3).symm

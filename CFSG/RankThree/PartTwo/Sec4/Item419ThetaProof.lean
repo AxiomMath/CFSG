@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Item419ThetaProofTools
 public import CFSG.RankThree.PartTwo.Sec4.Item419Res2ProofAll
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCover
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 

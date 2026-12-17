@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SComp
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SSylow
 public import CFSG.RankThree.PartTwo.Sec13.Item131bProofHeis
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -25,7 +26,7 @@ theorem isExtOf_A6_of_card {X : Type} [Group X] [Finite X] (hX : IsType425 X)
     have hcard : Nat.card X = Nat.card N * Nat.card (X ⧸ N) :=
       (Subgroup.card_eq_card_quotient_mul_card_subgroup N).trans (mul_comm _ _)
     rw [Nat.card_congr eN.toEquiv, Nat.card_congr eQ.toEquiv, hZ3, h] at hcard
-  · rw [KFacts.KS14.card_alternatingGroup_fin (by norm_num)] at hcard
+  · rw [card_altGroup (by norm_num)] at hcard
     norm_num [Nat.factorial] at hcard
   · rw [KFacts.KS14.card_nativeM22] at hcard
     norm_num at hcard
@@ -94,10 +95,6 @@ theorem card_A6Q0 : Nat.card A6Q0 = 9 := by
   rw [← card_m12Q0]
   exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe m12Q0_le).toEquiv
 
-theorem card_alternatingGroup6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [KFacts.KS14.card_alternatingGroup_fin (by norm_num)]
-  decide
-
 theorem A6Q0_conj (a : alternatingGroup (Fin 6)) :
     a ∈ A6Q0 ↔ m12y0A * a * m12y0A⁻¹ ∈ A6Q0 := by
   have h : ((m12y0A * a * m12y0A⁻¹ : alternatingGroup (Fin 6)) : Equiv.Perm (Fin 6)) =
@@ -116,7 +113,7 @@ theorem card_comap_A6Q0 {K : Type} [Group K] [Finite K] (f : K →* alternatingG
     (hf : Function.Surjective f) (hK : Nat.card K = 1080) :
     Nat.card (A6Q0.comap f) = 27 := by
   have h1 := Subgroup.index_mul_card (H := A6Q0)
-  rw [card_A6Q0, card_alternatingGroup6] at h1
+  rw [card_A6Q0, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h1
   have ha : A6Q0.index = 40 := by omega
   have h2 := Subgroup.index_mul_card (H := A6Q0.comap f)
   rw [Subgroup.index_comap_of_surjective (H := A6Q0) hf, ha, hK] at h2

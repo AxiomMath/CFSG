@@ -4,6 +4,10 @@ public import CFSG.GH74.Generic.S1.TQ3BarMat
 public import CFSG.GH74.Generic.S1.RQ3Lin
 public import CFSG.GH74.Generic.S1.RQ3Sys
 public import CFSG.GH74.Generic.S1.TPairFacts
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.GH74.Generic.S1.SymBlocksLin
 
 public section
 
@@ -79,9 +83,6 @@ structure Q3Frame (G : Type) [Group G] [Finite G] (F : Type) [Field F] where
 
 variable {F : Type} [Field F] [Finite F]
 
-theorem q3_two_ne_zero (hF3 : Nat.card F = 3) : (2 : F) ≠ 0 :=
-  two_ne_zero_of_odd_card (by rw [hF3]; exact ⟨1, rfl⟩)
-
 namespace Q3Frame
 
 variable (Fr : Q3Frame G F)
@@ -117,7 +118,7 @@ theorem exists_s (hF3 : Nat.card F = 3) {c : G} (hcJ : c ∈ symJ3 Fr.X 3) (hc2 
     intro h
     apply hc1
     rw [← hsc, h, map_one]
-  exact ⟨s, hs, hsc, hss, hs1, mat_eq_zblk_of_mem_blkLin (q3_two_ne_zero hF3) (by decide) hs hss hs1⟩
+  exact ⟨s, hs, hsc, hss, hs1, mat_eq_zblk_of_mem_blkLin (two_ne_zero_of_card_three hF3) (by decide) hs hss hs1⟩
 
 
 omit [Finite F] in
@@ -250,60 +251,12 @@ theorem q3_eq_one_of_central_of_equiv {A S : Type*} [Group A] [Group S] (e : A �
 end Q3Frame
 
 omit [Finite G] in
-theorem card_sl3_three (hF3 : Nat.card F = 3) : Nat.card SL(3, F) = 5616 := by
-  rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (K := F) (n := 3) (by norm_num), hF3]
-  rw [show Finset.Icc 2 3 = {2, 3} by rfl, Finset.prod_pair (by norm_num)]
-  norm_num
-
-omit [Finite G] in
 theorem card_gl3_three (hF3 : Nat.card F = 3) : Nat.card (GL (Fin 3) F) = 11232 := by
   rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_GL_eq (K := F) 3, hF3]
   rw [show Finset.Icc 1 3 = {1, 2, 3} by rfl, Finset.prod_insert (by norm_num),
     Finset.prod_pair (by norm_num)]
   norm_num
 
-omit [Finite G] in
-theorem center_sl3_three (hF3 : Nat.card F = 3) : Subgroup.center SL(3, F) = ⊥ := by
-  have h := Nat.card_congr
-    (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (n := Fin 3) (R := F) ⟨0, by norm_num⟩).toEquiv
-  rw [CFSG.Timmesfeld.ClassicalOrders.card_rootsOfUnity_eq_gcd, hF3, Fintype.card_fin] at h
-  have h1 : Nat.card (Subgroup.center SL(3, F)) = 1 := by
-    rw [h]
-    norm_num
-  exact Subgroup.eq_bot_of_card_eq _ h1
-
-
-omit [Finite G] in
-theorem q3_isSolvable_two_three {X : Type*} [Group X] [Finite X] {a b : ℕ}
-    (h : Nat.card X = 2 ^ a * 3 ^ b) : Group.IsSolvable X := by
-  let _ : Fintype X := Fintype.ofFinite X
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow Nat.prime_two
-    Nat.prime_three (by norm_num) (by rw [← Nat.card_eq_fintype_card]; exact h)
-
-omit [Finite G] in
-theorem blkLin_isSolvable (hF3 : Nat.card F = 3) {a b : Fin 4} (hab : a ≠ b) :
-    Group.IsSolvable ↥(blkLin (F := F) a b) := by
-  obtain ⟨e⟩ := blkLin_equiv (F := F) a b hab
-  have hcard : Nat.card SL(2, F) = 2 ^ 3 * 3 ^ 1 := by
-    rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (K := F) (n := 2) (by norm_num), hF3]
-    rw [show Finset.Icc 2 2 = {2} by rfl, Finset.prod_singleton]
-    norm_num
-  have : Group.IsSolvable SL(2, F) := q3_isSolvable_two_three hcard
-  exact Group.isSolvable_of_surjective (f := e.toMonoidHom) e.surjective
-
-omit [Finite G] in
-theorem q3_isSolvable_sup_of_commute {X : Type*} [Group X] {B₁ B₂ : Subgroup X}
-    (h : ∀ a ∈ B₁, ∀ b ∈ B₂, a * b = b * a) [Group.IsSolvable B₁] [Group.IsSolvable B₂] :
-    Group.IsSolvable ↥(B₁ ⊔ B₂) := by
-  have hc : ∀ (a : ↥B₁) (b : ↥B₂), Commute (B₁.subtype a) (B₂.subtype b) :=
-    fun a b => h a a.2 b b.2
-  have hr : (B₁.subtype.noncommCoprod B₂.subtype hc).range = B₁ ⊔ B₂ := by
-    rw [MonoidHom.noncommCoprod_range, Subgroup.range_subtype, Subgroup.range_subtype]
-  have : Group.IsSolvable ↥(B₁.subtype.noncommCoprod B₂.subtype hc).range :=
-    Group.isSolvable_of_surjective
-      (B₁.subtype.noncommCoprod B₂.subtype hc).rangeRestrict_surjective
-  rw [← hr]
-  exact this
 
 omit [Finite G] in
 theorem q3_eq_bot_of_perfect_of_isSolvable {X : Type*} [Group X] [Finite X] {Q : Subgroup X}
@@ -324,13 +277,13 @@ theorem A_data (hF3 : Nat.card F = 3) :
     IsQuasisimple ↥(symJ3 Fr.X 0 ⊔ symJ3 Fr.X 1) ∧
       Nonempty (↥(symJ3 Fr.X 0 ⊔ symJ3 Fr.X 1) ≃* SL(3, F)) := by
   obtain ⟨W, hW⟩ := Fr.pair01 hF3
-  obtain ⟨hWe, -⟩ := lin_pair_fusion (q3_two_ne_zero hF3) hW
+  obtain ⟨hWe, -⟩ := lin_pair_fusion (two_ne_zero_of_card_three hF3) hW
   obtain ⟨hWq, -⟩ := lin_pair_W_facts hW
   obtain ⟨θ, c, hrange, hker, -⟩ := hW
   have hinj : Function.Injective θ :=
     (MonoidHom.ker_eq_bot_iff θ).1 (by
       rw [eq_bot_iff]
-      exact hker.trans (center_sl3_three hF3).le)
+      exact hker.trans (center_sl3_eq_bot hF3).le)
   subst hWe
   refine ⟨hWq, ⟨?_⟩⟩
   exact ((MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)).symm
@@ -339,7 +292,7 @@ theorem A_center (hF3 : Nat.card F = 3) :
     ∀ z ∈ symJ3 Fr.X 0 ⊔ symJ3 Fr.X 1, (∀ w ∈ symJ3 Fr.X 0 ⊔ symJ3 Fr.X 1, z * w = w * z) → z = 1 := by
   intro z hz hzc
   obtain ⟨-, ⟨e⟩⟩ := Fr.A_data hF3
-  have := q3_eq_one_of_central_of_equiv e (center_sl3_three hF3) (z := ⟨z, hz⟩)
+  have := q3_eq_one_of_central_of_equiv e (center_sl3_eq_bot hF3) (z := ⟨z, hz⟩)
     (fun w => Subtype.ext (hzc w w.2))
   exact congrArg Subtype.val this
 
@@ -375,7 +328,7 @@ theorem X23_eq_c (hF3 : Nat.card F = 3) {c : G} (hcJ : c ∈ symJ3 Fr.X 3) (hc2 
   rcases Fr.X23_eq hF3 hcJ hc2 with h | h
   · exact h
   exfalso
-  have h2 := q3_two_ne_zero hF3
+  have h2 := two_ne_zero_of_card_three hF3
   have hF4 : Nat.card F % 4 = 3 := by rw [hF3]
   obtain ⟨s, hs, hsc, hss, hs1, hsmat⟩ := Fr.exists_s hF3 hcJ hc2
   obtain ⟨s₀, hs₀c, hs₀2, hs₀1, hs₀x⟩ := Fr.exists_s0
@@ -498,7 +451,7 @@ theorem perfect_le_A (hF3 : Nat.card F = 3) {c : G} (hcJ : c ∈ symJ3 Fr.X 3) (
     {Q : Subgroup G} (hQ : Q ≤ centralizer ({Fr.X 2} : Set G) ⊓ centralizer ({c} : Set G))
     (hperf : ⁅Q, Q⁆ = Q) : Q ≤ symJ3 Fr.X 0 ⊔ symJ3 Fr.X 1 := by
   set D2 := Fr.D 2 with hD2
-  have h2 := q3_two_ne_zero hF3
+  have h2 := two_ne_zero_of_card_three hF3
   have hQX : Q ≤ centralizer ({Fr.X 2} : Set G) := fun q hq => (Subgroup.mem_inf.1 (hQ hq)).1
   have hQc : ∀ q ∈ Q, q * c = c * q := fun q hq =>
     mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 (hQ hq)).2
@@ -538,7 +491,7 @@ theorem perfect_eq_bot_cent_x (hF3 : Nat.card F = 3) {c : G} (hcJ : c ∈ symJ3 
     (hQ : Q ≤ centralizer ({Fr.X 4} : Set G) ⊓ centralizer ({c} : Set G)) (hperf : ⁅Q, Q⁆ = Q) :
     Q = ⊥ := by
   set D4 := Fr.D 4 with hD4
-  have h2 := q3_two_ne_zero hF3
+  have h2 := two_ne_zero_of_card_three hF3
   obtain ⟨s, hs, hsc, hss, hs1, -⟩ := Fr.exists_s hF3 hcJ hc2
   have hQX : Q ≤ centralizer ({Fr.X 4} : Set G) := fun q hq => (Subgroup.mem_inf.1 (hQ hq)).1
   have hrange : Q ≤ D4.ι.range := D4.toLayerData.le_range_ι hperf hQX
@@ -558,8 +511,8 @@ theorem perfect_eq_bot_cent_x (hF3 : Nat.card F = 3) {c : G} (hcJ : c ∈ symJ3 
   have hle := perfect_le_pair_lin h2 (a := 0) (b := 1) (c := 2) (d := 3) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) hs hss hs1 Q' hcomm hQ'perf
   have hsolv : Group.IsSolvable ↥(blkLin (F := F) 0 1 ⊔ blkLin (F := F) 2 3) := by
-    have := blkLin_isSolvable (F := F) hF3 (a := 0) (b := 1) (by decide)
-    have := blkLin_isSolvable (F := F) hF3 (a := 2) (b := 3) (by decide)
+    have := Exo.isSolvable_blkLin_of_card_three (F := F) hF3 (a := 0) (b := 1) (by decide)
+    have := Exo.isSolvable_blkLin_of_card_three (F := F) hF3 (a := 2) (b := 3) (by decide)
     exact q3_isSolvable_sup_of_commute (fun a ha b hb => blkLin_commute 0 1 2 3
       (by decide) (by decide) (by decide) (by decide) a ha b hb)
   have hQ's : Group.IsSolvable ↥Q' := by

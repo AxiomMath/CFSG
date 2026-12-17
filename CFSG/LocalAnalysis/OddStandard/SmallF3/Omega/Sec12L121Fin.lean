@@ -26,11 +26,6 @@ theorem wvec_injective : Function.Injective wvec := by
   unfold wvec
   decide +kernel
 
-theorem exists_alt_apply (i j : Fin 5) : ∃ σ ∈ alternatingGroup (Fin 5), σ i = j := by
-  revert i j
-  simp only [Equiv.Perm.mem_alternatingGroup]
-  decide +kernel
-
 theorem alt_stab_decomp (i : Fin 5) {σ : Equiv.Perm (Fin 5)}
     (hσ : σ ∈ alternatingGroup (Fin 5)) (hi : σ i = i) :
     ∃ ρ₁ ∈ alternatingGroup (Fin 5), ∃ ρ₂ ∈ alternatingGroup (Fin 5),
@@ -44,7 +39,7 @@ theorem permVec_cube {σ : Equiv.Perm (Fin 5)} (h : σ ^ 3 = 1) (v : Fin 5 → Z
   have h1 : permVec (σ * σ * σ) v = v := by
     rw [show σ * σ * σ = σ ^ 3 from (pow_three' σ).symm, h]
     rfl
-  simpa [permVec_mul] using h1
+  simpa [CFSG.OddStandard.SmallF3.Omega.sec4F_permVec_mul] using h1
 
 theorem even_eq_sum_wvec {v : Fin 5 → ZMod 2} (hv : IsEvenVec v) :
     (∑ i, v i • wvec i) = v := by

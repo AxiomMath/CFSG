@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL410OmX
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -47,7 +49,7 @@ theorem fz410_card_Om {E P Q : Subgroup G} (hEP : E ≤ P) (hPQ : P ≤ Q)
     exact sup_eq_right.mpr (Subgroup.subgroupOf_mono Q hEP)
   have hcardPbar :
       Nat.card ((P.subgroupOf Q).map (QuotientGroup.mk' (E.subgroupOf Q))) = 4 := by
-    have hc := fz410x_om_card_comap (E.subgroupOf Q)
+    have hc := HardMathSupport.Timmesfeld.Balance.Alt.card_comap_mk (E.subgroupOf Q)
       ((P.subgroupOf Q).map (QuotientGroup.mk' (E.subgroupOf Q)))
     rw [hPsub_comap, show Nat.card (P.subgroupOf Q) = 64 from
       (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPQ).toEquiv).trans hP, hcardN] at hc

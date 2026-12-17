@@ -9,6 +9,10 @@ public import CFSG.Quasithin.Recognition.GoldschmidtF112B2Trio
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15422Quot
 public import CFSG.GroupTheory.Commutator.SubgroupOf
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ModM10
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Basic
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -154,7 +158,7 @@ theorem natQuot_of_isNat3Sec {L E Z : Subgroup G} (h : IsNat3Sec L Z E) (hZE : Z
     let B : Subgroup (Perm (Fin 3)) := (A.subgroupOf L).map θ
     have hBcard : Nat.card B = 2 := by
       rw [show Nat.card B = E.relIndex A from
-        card_map_subgroupOf_eq_relIndex θ hker hA.1, hErel]
+        card_map_subgroupOf_eq θ hker hA.1, hErel]
     have hBne : B ≠ ⊥ := by
       intro hbot
       rw [hbot, Subgroup.card_bot] at hBcard
@@ -433,8 +437,8 @@ theorem natQuot_of_isNat3Sec {L E Z : Subgroup G} (h : IsNat3Sec L Z E) (hZE : Z
       Odd.of_dvd_nat hodd (by
         simpa [Subgroup.orderOf_mk] using orderOf_map_dvd θ ⟨g, hgL⟩)
     have hsign : Perm.sign (θ ⟨g, hgL⟩) = 1 :=
-      CFSG.Quasithin.sign_eq_one_of_odd_orderOf' hoddθ
-    have h3 : (θ ⟨g, hgL⟩) ^ 3 = 1 := perm3_pow_three_of_sign _ hsign
+      sign_eq_one_of_odd_orderOf hoddθ
+    have h3 : (θ ⟨g, hgL⟩) ^ 3 = 1 := perm_three_alternating_cube _ hsign
     have hfixbot : fixW nat3 (Subgroup.zpowers (θ ⟨g, hgL⟩)) = ⊥ :=
       nat3_fixW_eq_bot_of_order_three hgθ h3
     have hgZ : g ∈ Subgroup.normalizer (Z : Set G) := hsec.normL hgL
@@ -657,7 +661,7 @@ theorem natQuot_subgroupOf {H E Z : Subgroup G} {n : ℕ} (hEH : E ≤ H) (hZH :
   · rw [← Subgroup.relIndex_subgroupOf hEH, h.index]
   · intro A hA
     have hA' : IsSylowTwoOf (A.subgroupOf H) (⊤ : Subgroup ↥H) :=
-      CFSG.Quasithin.X1512.sylow_subgroupOf_top hA
+      AGLEmbedding.isSylowTwoOf_subgroupOf_top_of_isSylowTwoOf hA
     have hrc : (relCent E Z A).subgroupOf H =
         relCent (E.subgroupOf H) (Z.subgroupOf H) (A.subgroupOf H) :=
       relCent_subgroupOf hEH hZH hA.1 hEZ hEZH
@@ -665,21 +669,21 @@ theorem natQuot_subgroupOf {H E Z : Subgroup G} {n : ℕ} (hEH : E ≤ H) (hZH :
     rw [← Subgroup.relIndex_subgroupOf hrel_le, hrc, h.line (A.subgroupOf H) hA']
   · intro A hA
     have hA' : IsSylowTwoOf (A.subgroupOf H) (⊤ : Subgroup ↥H) :=
-      CFSG.Quasithin.X1512.sylow_subgroupOf_top hA
+      AGLEmbedding.isSylowTwoOf_subgroupOf_top_of_isSylowTwoOf hA
     have hcommH : ⁅E, A⁆ ≤ H := Subgroup.commutator_le_of_le hEH hA.1
     have hrel_le : relCent E Z A ≤ H := fun x hx => hEH hx.1
     have hsub : ((⁅E, A⁆ ⊔ Z).subgroupOf H) = (relCent E Z A).subgroupOf H := by
       rw [Subgroup.subgroupOf_sup hcommH hZH,
-        ← CFSG.GroupTheory.commutator_subgroupOf_eq hEH hA.1,
+        ← qd46_commutator_subgroupOf hEH hA.1,
         relCent_subgroupOf hEH hZH hA.1 hEZ hEZH,
         h.comm_eq (A.subgroupOf H) hA']
     have hinf := Subgroup.subgroupOf_inj.mp hsub
     rwa [inf_of_le_left (sup_le hcommH hZH), inf_of_le_left hrel_le] at hinf
   · intro A A' hA hA' hnot
     have hA'' : IsSylowTwoOf (A.subgroupOf H) (⊤ : Subgroup ↥H) :=
-      CFSG.Quasithin.X1512.sylow_subgroupOf_top hA
+      AGLEmbedding.isSylowTwoOf_subgroupOf_top_of_isSylowTwoOf hA
     have hB'' : IsSylowTwoOf (A'.subgroupOf H) (⊤ : Subgroup ↥H) :=
-      CFSG.Quasithin.X1512.sylow_subgroupOf_top hA'
+      AGLEmbedding.isSylowTwoOf_subgroupOf_top_of_isSylowTwoOf hA'
     have hnot' : ¬ A.subgroupOf H ≤ (A'.subgroupOf H) ⊔ E.subgroupOf H := by
       intro hle
       apply hnot
@@ -836,7 +840,7 @@ theorem natQuot_of_baumann_one_top {H : Type} [Group H] [Finite H] {P : Subgroup
       exact inf_le_right
     obtain ⟨A, hA, hAQ⟩ := exists_offender (S := P) (Q := E) hJ
     obtain ⟨hArel, hAPsup⟩ := offender_s3_aux hPush e hA hAQ
-    obtain ⟨a, haA, haE⟩ := IsConcreteLE.not_le_iff_exists.mp hAQ
+    obtain ⟨a, haA, haE⟩ := not_le_iff_exists_mem_notMem.mp hAQ
     have haP : a ∈ P := hA.1 haA
     have ha2 : a ^ 2 ∈ E := by
       have h1 : a ^ 2 = 1 := hA.2.1.2 a haA
@@ -1057,7 +1061,7 @@ theorem natQuot_of_baumann_one {G : Type} [Group G] {L P : Subgroup G} [Finite �
   let Z : Subgroup G := centerOf L
   have hEtop : pCoreOf 2 (⊤ : Subgroup ↥L) = E.subgroupOf L := by
     ext x
-    rw [CFSG.Quasithin.F53Push.pCoreOf_top_eq, ← CFSG.Quasithin.F53Push.mem_pCoreOf_iff x,
+    rw [ASVolI.burnsideB2d_pCoreOf_top, ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 x,
       Subgroup.mem_subgroupOf]
   have hZtop : centerOf (⊤ : Subgroup ↥L) = Z.subgroupOf L := by
     ext x
@@ -1084,7 +1088,7 @@ theorem natQuot_of_baumann_one {G : Type} [Group G] {L P : Subgroup G} [Finite �
     obtain ⟨eL⟩ := hq
     exact ⟨(CFSG.Quasithin.F112R.oTwoQuotCongr (Subgroup.topEquiv)).trans eL⟩
   have hPtop : IsSylowTwoOf (P.subgroupOf L) (⊤ : Subgroup ↥L) :=
-    CFSG.Quasithin.X1512.sylow_subgroupOf_top hP
+    AGLEmbedding.isSylowTwoOf_subgroupOf_top_of_isSylowTwoOf hP
   have hnctop : NoCharNormal (P.subgroupOf L) (⊤ : Subgroup ↥L) :=
     noCharNormal_subgroupOf hP.1 hnc
   have hetop : IsElemAbelian 2 (pCoreOf 2 (⊤ : Subgroup ↥L)) := by
@@ -1120,7 +1124,7 @@ theorem natQuot_of_baumann_one {G : Type} [Group G] {L P : Subgroup G} [Finite �
     have hcommSub : ⁅pCoreOf 2 (⊤ : Subgroup ↥L), oTwoRes (⊤ : Subgroup ↥L)⁆ =
         (⁅E, oTwoUpper L⁆).subgroupOf L := by
       rw [hEtop, hRtop,
-        CFSG.GroupTheory.commutator_subgroupOf_eq (CFSG.LieType.BorelTits.pCoreOf_le 2 L)
+        qd46_commutator_subgroupOf (CFSG.LieType.BorelTits.pCoreOf_le 2 L)
           (oTwoUpper_le L)]
     apply htop.2
     rw [hcommSub, hbotO]

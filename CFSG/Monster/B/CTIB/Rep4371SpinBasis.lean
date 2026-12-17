@@ -169,7 +169,7 @@ theorem repr_eq_zero_of_mem_span {v : Vst}
   induction hv using Submodule.span_induction with
   | mem x hx =>
     obtain ⟨t, rfl⟩ := hx
-    rw [Module.Basis.repr_self, Finsupp.single_apply, ite_eq_right (hk t)]
+    rw [Module.Basis.repr_self, Finsupp.single_apply, ite_eq_right (hk t).symm]
   | zero => exact repr_zero' k
   | add x y _ _ hx hy => rw [repr_add, hx, hy, add_zero]
   | smul c x _ hx => rw [repr_smul, hx, mul_zero]
@@ -190,8 +190,8 @@ theorem spinCrd_Rbasis
   funext s
   rw [spinCrd, Module.Basis.repr_self, Finsupp.single_apply, Pi.single_apply]
   by_cases h : s = t
-  · rw [ite_eq_left (congrArg tIdx h.symm), ite_eq_left h]
-  · rw [ite_eq_right (fun h' => h (tIdx_injective h').symm), ite_eq_right h]
+  · rw [ite_eq_left (congrArg tIdx h), ite_eq_left h]
+  · rw [ite_eq_right (fun h' => h (tIdx_injective h')), ite_eq_right h]
 
 theorem spinCrd_zero : spinCrd 0 = 0 := funext fun _ => repr_zero' _
 

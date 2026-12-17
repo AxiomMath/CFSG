@@ -31,19 +31,6 @@ theorem omega5Act_toAdd (g : ↥(StatedSp 2 F)) (y : Multiplicative ((Ix → F) 
 
 variable [CharP F 2]
 
-theorem statedSp_eq_sp4' : StatedSp 2 F = sp4 F := by
-  have hneg : (-1 : Matrix (Fin 2) (Fin 2) F) = 1 := by
-    ext i j
-    rw [Matrix.neg_apply]
-    exact CharTwo.neg_eq _
-  have hJ : (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) =
-      spJ F := by
-    rw [hneg]
-    rfl
-  unfold StatedSp
-  rw [hJ]
-  exact Subgroup.closure_eq (sp4 F)
-
 theorem bil_statedSp (g : ↥(StatedSp 2 F)) (x y : Ix → F) :
     bil (spMat g *ᵥ x) (spMat g *ᵥ y) = bil x y := by
   have hg : (g : Matrix.GeneralLinearGroup Ix F) ∈ sp4 F := by

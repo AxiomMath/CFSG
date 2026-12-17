@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.QRCPairedDihedral
 public import CFSG.Quasithin.H13.QRCPairedHigh
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -126,7 +127,7 @@ theorem paired_quotient (hk : Nat.card k = 2 ^ n) (hn : 2 ≤ n)
     obtain ⟨x₁, L₁, hx₁K, hL₁, hx₁L, hL₁K, hD, hBL, hSL, hsyl, hcore, hO2, hO2P⟩ :=
       paired_dihedral hSK₁ hBK₁ hE₁U hE₁c
     have hcard12 : Nat.card ↥(E₁ ⊔ E₂) = 4 := by
-      rw [card_sup_of_commute (fun a ha b hb =>
+      rw [reduce_card_sup (fun a ha b hb =>
           hc a ((show E₁ ≤ K₁ from inf_le_right) ha) b ((show E₂ ≤ K₂ from inf_le_right) hb))
         (eq_bot_iff.2 ((inf_le_inf inf_le_right inf_le_right).trans hd.le)), hE₁c, ← hcardE,
         hE₁c]

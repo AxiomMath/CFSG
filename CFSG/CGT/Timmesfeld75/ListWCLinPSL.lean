@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.Timmesfeld75.ListWCLinClass
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.CGT.Timmesfeld75.L2Pair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -100,7 +102,7 @@ theorem odd_card_statedScalars [Finite K] [CharP K 2] (hm : 1 ≤ m) :
       ((y : GL (Fin m) K) : Matrix (Fin m) (Fin m) K) ⟨0, hm⟩ ⟨0, hm⟩) hz2
     simp only [Subgroup.coe_mul, Units.val_mul, Subgroup.coe_one, Units.val_one, hzm] at h1
     simpa [Matrix.scalar_apply] using h1
-  have hu1 := eq_one_of_mul_self_eq_one_char_two huu
+  have hu1 := eq_one_of_mul_self_charTwo huu
   apply hz1
   apply Subtype.ext
   apply Units.ext
@@ -129,13 +131,6 @@ theorem map_tvAxisSL (a : Fin m → K) :
   rw [mem_tvAxisSL, hcoe]
   rfl
 
-theorem card_map_of_injOn {G H : Type*} [Group G] [Group H] (f : G →* H) {T : Subgroup G}
-    (hinj : ∀ x ∈ T, ∀ y ∈ T, f x = f y → x = y) : Nat.card (T.map f) = Nat.card T := by
-  have h1 : ((T.map f : Subgroup H) : Set H) = f '' (T : Set G) := Subgroup.coe_map f T
-  calc Nat.card (T.map f) = Nat.card (f '' (T : Set G)) := by rw [← h1]; rfl
-    _ = Nat.card (T : Set G) := Nat.card_image_of_injOn fun x hx y hy hxy => hinj x hx y hy hxy
-    _ = Nat.card T := rfl
-
 variable [Finite K] [CharP K 2]
 
 theorem psl_wc (hm : 3 ≤ m) {T : Subgroup (StatedProj (StatedSL m K))} (hT : IsWC T)
@@ -152,10 +147,10 @@ theorem psl_wc (hm : 3 ≤ m) {T : Subgroup (StatedProj (StatedSL m K))} (hT : I
   have hU1 : U ≠ ⊥ := by
     intro h
     apply hT1
-    rw [← himg, ← map_symm_map_mulEquiv ε T', ← hUdef, h, Subgroup.map_bot, Subgroup.map_bot]
-  have hback : U.map ε.toMonoidHom = T' := map_symm_map_mulEquiv ε T'
+    rw [← himg, ← StandardType.GGRootNorm.map_map_symm ε T', ← hUdef, h, Subgroup.map_bot, Subgroup.map_bot]
+  have hback : U.map ε.toMonoidHom = T' := StandardType.GGRootNorm.map_map_symm ε T'
   have hcard : Nat.card T = Nat.card U := by
-    rw [← himg, card_map_of_injOn _ hinj, hUdef,
+    rw [← himg, card_map_eq_of_injOn' _ hinj, hUdef,
       Subgroup.card_map_of_injective ε.symm.injective]
   have hconj : (∀ u ∈ U, u ≠ 1 → IsTransvection u) →
       ∀ x ∈ T, x ≠ 1 → ∀ y ∈ T, y ≠ 1 → IsConj x y := by

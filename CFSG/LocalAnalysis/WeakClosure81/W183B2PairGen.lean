@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -17,16 +18,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.Quasithin CFSG.Open Subgroup
 open CFSG.LocalAnalysis.UniquenessCase.UC22 (IsL2 IsSz)
-
-private theorem w183_card_eq_one_two_four {n : ℕ} (hdvd : n ∣ 4) :
-    n = 1 ∨ n = 2 ∨ n = 4 := by
-  have hle : n ≤ 4 := Nat.le_of_dvd (by norm_num) hdvd
-  have hpos : 0 < n := Nat.pos_of_dvd_of_pos hdvd (by norm_num)
-  interval_cases n
-  · exact Or.inl rfl
-  · exact Or.inr (Or.inl rfl)
-  · exact absurd hdvd (by norm_num)
-  · exact Or.inr (Or.inr rfl)
 
 private theorem w183_card_centralizer_involution {Y : Type} [Group Y]
     (e : Y ≃* alternatingGroup (Fin 5)) {x : Y} (hx : x * x = 1) (hx1 : x ≠ 1) :
@@ -160,12 +151,12 @@ theorem w183b2_pair_gen_a5 : ∀ (Y : Type) [Group Y], IsL2 Y 2 → ∀ P₁ P�
       rw [← hc1]; exact Subgroup.card_dvd_of_le hE
     have hFdvd : Nat.card F ∣ 4 := by
       rw [← hc2]; exact Subgroup.card_dvd_of_le hF
-    rcases w183_card_eq_one_two_four hEdvd with hE1c | hE2c | hE4c
+    rcases cases_dvd_four hEdvd with hE1c | hE2c | hE4c
     · rw [hE1c] at h8
       have hFle : Nat.card F ≤ 4 := Nat.le_of_dvd (by norm_num) hFdvd
       omega
     · have hF4 : Nat.card F = 4 := by
-        rcases w183_card_eq_one_two_four hFdvd with h1 | h2 | h4
+        rcases cases_dvd_four hFdvd with h1 | h2 | h4
         · rw [h1] at h8; omega
         · rw [h2] at h8; omega
         · exact h4
@@ -180,7 +171,7 @@ theorem w183b2_pair_gen_a5 : ∀ (Y : Type) [Group Y], IsL2 Y 2 → ∀ P₁ P�
     · have hEeq : E = P₁ :=
         Subgroup.eq_of_le_of_card_ge hE (le_of_eq (by rw [hE4c, hc1]))
       have hF24 : Nat.card F = 2 ∨ Nat.card F = 4 := by
-        rcases w183_card_eq_one_two_four hFdvd with h1 | h2 | h4
+        rcases cases_dvd_four hFdvd with h1 | h2 | h4
         · rw [h1] at h8; omega
         · exact Or.inl h2
         · exact Or.inr h4

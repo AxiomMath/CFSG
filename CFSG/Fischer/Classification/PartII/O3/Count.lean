@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Fischer.Classification.PartII.O3.Witness
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -26,7 +27,7 @@ theorem ncard_mul_fib_eq (hS : Setting X E) {M Ξ : Set X} {x x' w₀ : X} (hx :
       exact ⟨fun h => ⟨h.2, h.1.2⟩, fun h => ⟨⟨hfib w hw h.1, h.2⟩, h.1⟩⟩
     rw [hset, Set.ncard_sdiff_singleton_of_mem (Pair.mem_fib_self hP hxE),
       Pair.ncard_fib_eq hP hS.hyp.center hS.hyp.simple (hMx hw₀).1
-        (mem_localClass_symm hxE (hMx hw₀)) (hMx hw).1 (mem_localClass_symm hxE (hMx hw))]
+        (LocalR3.mem_localClass_symm hxE (hMx hw₀)) (hMx hw).1 (LocalR3.mem_localClass_symm hxE (hMx hw))]
   · obtain ⟨hyΞ, hyx⟩ := hy
     have hyx' : y ≠ x := hyx
     obtain ⟨hyE, hMy⟩ := hΞ y hyΞ
@@ -120,7 +121,7 @@ theorem Setting.false_of_ySet (hS : Setting X E) {M Ξ : Set X} {x x' : X}
   obtain ⟨w₀, hw₀⟩ : M.Nonempty := Set.nonempty_of_ncard_ne_zero (by omega)
   have h1 := Count.ncard_mul_fib_eq hS hx hx' hxx' hΞ hpw hfib hw₀
   have h2 := hS.ncard_far_mul_ncard_wit hxE hxE hx'E hxx'c (hMx hw₀).1
-    (mem_localClass_symm hxE (hMx hw₀))
+    (LocalR3.mem_localClass_symm hxE (hMx hw₀))
   have h3 := Count.ncard_mul_block_le hP hx hΞ hpw
   have hN : 0 < {e | IsWit E e x x'}.ncard :=
     (Set.ncard_pos (Set.toFinite _)).2 (hS.exists_isWit hxE hx'E hxx'c)

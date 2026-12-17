@@ -16,7 +16,7 @@ variable {G : Type} [Group G] [Finite G] {T L V V₂ : Subgroup G} {g a : G}
 
 omit [Finite G] in
 theorem l32nH_le_normalizer_zU : l32nH T V ≤ Subgroup.normalizer (centerOf (fsuU T V) : Set G) :=
-  (l32nH_le_normalizer_fsuU T V).trans (normalizer_le_normalizer_centerOf _)
+  (l32nH_le_normalizer_fsuU T V).trans (normalizer_le_normalizer_centerOf_self _)
 
 theorem Ctx14332.conj_zU_mem (C : Ctx14332 G T L V V₂ g a D)
     (h4 : Nat.card ↥(centerOf (fsuU T V)) = 4) :

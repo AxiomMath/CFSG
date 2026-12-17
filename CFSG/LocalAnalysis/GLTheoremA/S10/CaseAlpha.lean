@@ -6,6 +6,13 @@ public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_Bar
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.BmaxCent
 public import CFSG.LocalAnalysis.GLTheoremA.Prop51Core
 public import CFSG.LocalAnalysis.GLTheoremA.S10.Lemma105More
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_3
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -118,7 +125,7 @@ private theorem caseAlpha_card_eq_mul {p : ℕ} (hp : p.Prime) {E A : Subgroup G
     (hel : IsElemAbelian p E) (hAE : A ≤ E) (hle : Nat.card E ≤ p * Nat.card A) (hne : A ≠ E) :
     Nat.card E = p * Nat.card A := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨k, hk⟩ := (isPGroup_of_isElemAbelian hel).exists_card_eq
+  obtain ⟨k, hk⟩ := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hel).exists_card_eq
   have hdvd : Nat.card A ∣ p ^ k := by
     rw [← hk]
     exact Subgroup.card_dvd_of_le hAE
@@ -142,7 +149,7 @@ private theorem caseAlpha_inf_eq_zpowers {p : ℕ} (hp : p.Prime) {E A D : Subgr
   have hApos : 0 < Nat.card A := Nat.card_pos
   have hnorm : D ≤ Subgroup.normalizer (A : Set G) := fun g hg =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun h hh =>
-      (isElemAbelian_commute hel (hDE hg) (hAE hh)).symm)
+      (RankThreeUC.S15.tiPair_comm hel (hDE hg) (hAE hh)).symm)
   have hsup : A ⊔ D = E := by
     obtain ⟨q, hq⟩ := Subgroup.card_dvd_of_le (le_sup_left : A ≤ A ⊔ D)
     have h1 : Nat.card (A ⊔ D : Subgroup G) ∣ Nat.card E :=
@@ -162,7 +169,7 @@ private theorem caseAlpha_inf_eq_zpowers {p : ℕ} (hp : p.Prime) {E A D : Subgr
     rw [hEA, hq, hqp]
     exact (mul_comm _ _).le
   have hinf : Nat.card (A ⊓ D : Subgroup G) = p := by
-    have h1 := card_sup_mul_card_inf_of_le_normalizer hnorm
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
     rw [hsup, hEA, hDc] at h1
     have h2 : (p * Nat.card A) * Nat.card (A ⊓ D : Subgroup G) = (p * Nat.card A) * p := by
       rw [h1]
@@ -182,14 +189,14 @@ theorem alpha_Dx (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} {x :
   have hS := sstar_triple h.star
   have hLc : GLAPComponent p (cx x) L := hS.2.2
   have hchev : IsChevSimple 2 (PSimple p L) := sstar_chev2 hc h.star
-  have hxN : x ∈ Subgroup.normalizer (L : Set G) := sstar_norm h.star hS.2.1.1
+  have hxN : x ∈ Subgroup.normalizer (L : Set G) := IsSStarMax.normalizes h.star hS.2.1.1
   have hx1 : x ≠ 1 := hS.2.1.2.1
   obtain ⟨-, -, hDc⟩ := dgrp_facts hc h
   obtain ⟨A₀, hA₀E, hA₀inn, hcardA, hmem⟩ :=
     hin.out B x L E₀ hS
       (isKGroup_of_isKProper hc.ctx.kProper
-        (centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hx1))
-      hchev (sstar_norm h.star) hE₀B
+        (asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hx1))
+      hchev (IsSStarMax.normalizes h.star) hE₀B
   have hbD : b ∈ Dgrp b x := Subgroup.subset_closure (by simp)
   have hxD : x ∈ Dgrp b x := Subgroup.subset_closure (by simp)
   have hbN : NonInnDiag p b L := by
@@ -204,7 +211,7 @@ theorem alpha_Dx (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} {x :
     caseAlpha_card_eq_mul hp hE₀el hA₀E hcardA hneq
   have hxinn : InnDiagOn p (Subgroup.zpowers x) L :=
     hin.l105.l103.aut.inner_innDiag (cx x) L x hLc hchev hxN
-      (inducesInnerMod_of_centMod (centMod_zpowers_of_le hLc.1 (Subgroup.mem_zpowers x)))
+      (S3.inducesInnerMod_of_centMod (centMod_zpowers_of_le hLc.1 (Subgroup.mem_zpowers x)))
   have hxA : x ∈ A₀ := hmem x (hDE₀ hxD) hxinn
   have hDA : ¬ Dgrp b x ≤ A₀ := fun hle => hbA (hle hbD)
   exact ⟨A₀, hA₀E, hA₀inn, hEA, caseAlpha_inf_eq_zpowers hp hE₀el hA₀E hDE₀ hDc hEA hDA hxA hxD hx1⟩
@@ -228,7 +235,7 @@ theorem alpha_Da (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} {x :
   obtain ⟨Da₀, hDaE, hDainn, hcardDa, hmem⟩ :=
     hin.out B a (Jpart p (Ipart p L b) a) E₀ hIST
       (isKGroup_of_isKProper hc.ctx.kProper
-        (centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian ha1))
+        (asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian ha1))
       hChev hBN hE₀B
   obtain ⟨d, hdD, hdN⟩ : ∃ d ∈ Dgrp b x, NonInnDiag p d (Jpart p (Ipart p L b) a) := by
     rcases ac.c104.2 with ⟨d, hd, hF⟩ | ⟨h3, hT, ⟨d, hd, hNI⟩, -⟩
@@ -241,22 +248,12 @@ theorem alpha_Da (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} {x :
     caseAlpha_card_eq_mul hp hE₀el hDaE hcardDa hneq
   have haInn : InnDiagOn p (Subgroup.zpowers a) (Jpart p (Ipart p L b) a) :=
     hin.l105.l103.aut.inner_innDiag (cx a) _ a hJc hChev (hBN haB)
-      (inducesInnerMod_of_centMod (centMod_zpowers_of_le (Jpart_le_cx h ha) (Subgroup.mem_zpowers a)))
+      (S3.inducesInnerMod_of_centMod (centMod_zpowers_of_le (Jpart_le_cx h ha) (Subgroup.mem_zpowers a)))
   have haA : a ∈ Da₀ := hmem a (hDE₀ ha) haInn
   have hDA : ¬ Dgrp b x ≤ Da₀ := fun hle => hdA (hle hdD)
   exact ⟨Da₀, hDaE, hDainn, hEA, caseAlpha_inf_eq_zpowers hp hE₀el hDaE hDE₀ hDc hEA hDA haA ha ha1⟩
 
-private theorem casealpha_zpowers_eq {p : ℕ} (hp : p.Prime) {g x : G} (hxo : orderOf x = p)
-    (hgp : g ^ p = 1) (hg : g ∈ Subgroup.zpowers x) (hg1 : g ≠ 1) :
-    Subgroup.zpowers g = Subgroup.zpowers x := by
-  have hgo : orderOf g = p := by
-    rcases (Nat.dvd_prime hp).1 (orderOf_dvd_of_pow_eq_one hgp) with h | h
-    · exact absurd (orderOf_eq_one_iff.1 h) hg1
-    · exact h
-  apply Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.2 hg)
-  rw [Nat.card_zpowers, Nat.card_zpowers, hgo, hxo]
-
-private theorem casealpha_zpowers_inf_eq_bot {p : ℕ} (hp : p.Prime) {E : Subgroup G}
+public theorem casealpha_zpowers_inf_eq_bot {p : ℕ} (hp : p.Prime) {E : Subgroup G}
     (hel : IsElemAbelian p E) {x a : G} (hxE : x ∈ E) (haE : a ∈ E)
     (hxa : Subgroup.zpowers x ≠ Subgroup.zpowers a) :
     Subgroup.zpowers x ⊓ Subgroup.zpowers a = ⊥ := by
@@ -289,7 +286,7 @@ theorem hyperplanes_complement {p : ℕ} (hp : p.Prime) {E₀ Dx Da D : Subgroup
     Dx ⊓ Da ⊓ D = ⊥ ∧ Dx ⊓ Da ⊔ D = E₀ := by
   have hnorm : ∀ {A B : Subgroup G}, A ≤ E₀ → B ≤ E₀ → B ≤ Subgroup.normalizer (A : Set G) :=
     fun hA hB g hg => Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2
-      fun h hh => (isElemAbelian_commute hel (hB hg) (hA hh)).symm)
+      fun h hh => (RankThreeUC.S15.tiPair_comm hel (hB hg) (hA hh)).symm)
   have hxD : x ∈ D := by
     have h : x ∈ Dx ⊓ D := by rw [hx]; exact Subgroup.mem_zpowers x
     exact h.2
@@ -306,9 +303,9 @@ theorem hyperplanes_complement {p : ℕ} (hp : p.Prime) {E₀ Dx Da D : Subgroup
     have h := hxc.symm.trans hac
     exact (Nat.eq_of_mul_eq_mul_left hp.pos h).symm
   have F1 : Nat.card (Dx ⊔ Da : Subgroup G) * Nat.card (Dx ⊓ Da : Subgroup G) = Nat.card Dx * Nat.card Da :=
-    card_sup_mul_card_inf_of_le_normalizer (hnorm hDx hDa)
+    GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (hnorm hDx hDa)
   have F2 : Nat.card (Dx ⊓ Da ⊔ D : Subgroup G) * Nat.card (Dx ⊓ Da ⊓ D : Subgroup G) = Nat.card (Dx ⊓ Da : Subgroup G) * Nat.card D :=
-    card_sup_mul_card_inf_of_le_normalizer (hnorm hIle hD)
+    GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (hnorm hIle hD)
   rw [hI, Subgroup.card_bot, hDcard, mul_one] at F2
   have hM : Nat.card (Dx ⊔ Da : Subgroup G) ≤ p * Nat.card Dx :=
     hxc ▸ Subgroup.card_le_of_le (sup_le hDx hDa)
@@ -358,7 +355,7 @@ theorem alpha_base (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} {x
   exact ⟨E₀, F, ⟨hB, hel, hD, hl, hmax, hcard, hFE, hFL, hFJ, hF1, hF2⟩⟩
 
 omit [Finite G] in
-private theorem casealpha_mem_centralizer_iff (T : Subgroup G) (g : G) :
+public theorem casealpha_mem_centralizer_iff (T : Subgroup G) (g : G) :
     g ∈ Subgroup.centralizer (T : Set G) ↔ T ≤ cx g := by
   rw [Subgroup.mem_centralizer_iff]
   constructor
@@ -366,21 +363,6 @@ private theorem casealpha_mem_centralizer_iff (T : Subgroup G) (g : G) :
     exact Subgroup.mem_centralizer_singleton_iff.2 (hg t ht)
   · intro hT t ht
     exact Subgroup.mem_centralizer_singleton_iff.1 (hT ht)
-
-omit [Finite G] in
-private theorem alpha_conj_mem_cx {b e g : G} (he : e * b = b * e) (hg : g * b = b * g) :
-    (e * g * e⁻¹) * b = b * (e * g * e⁻¹) := by
-  have he' : e⁻¹ * b = b * e⁻¹ := by
-    calc e⁻¹ * b = e⁻¹ * (b * e) * e⁻¹ := by group
-      _ = e⁻¹ * (e * b) * e⁻¹ := by rw [he]
-      _ = b * e⁻¹ := by group
-  calc e * g * e⁻¹ * b = e * g * (e⁻¹ * b) := by group
-    _ = e * g * (b * e⁻¹) := by rw [he']
-    _ = e * (g * b) * e⁻¹ := by group
-    _ = e * (b * g) * e⁻¹ := by rw [hg]
-    _ = (e * b) * g * e⁻¹ := by group
-    _ = (b * e) * g * e⁻¹ := by rw [he]
-    _ = b * (e * g * e⁻¹) := by group
 
 omit [Finite G] in
 private theorem alpha_normalizer_inf_cx {X : Subgroup G} {b e : G}
@@ -395,8 +377,8 @@ private theorem alpha_normalizer_inf_cx {X : Subgroup G} {b e : G}
   have hX : g ∈ X ↔ e * g * e⁻¹ ∈ X := Subgroup.mem_normalizer_iff.1 he g
   have hC : g ∈ cx b ↔ e * g * e⁻¹ ∈ cx b := by
     simp only [cx, Subgroup.mem_centralizer_singleton_iff]
-    refine ⟨alpha_conj_mem_cx hcomm, fun h => ?_⟩
-    have := alpha_conj_mem_cx he' h
+    refine ⟨conj_comm_a hcomm, fun h => ?_⟩
+    have := conj_comm_a he' h
     rwa [show e⁻¹ * (e * g * e⁻¹) * e⁻¹⁻¹ = g by group] at this
   rw [Subgroup.mem_inf, Subgroup.mem_inf, hX, hC]
 
@@ -416,15 +398,15 @@ theorem alpha_E0_eq_IsE0 (hc : S10Ctx G 3) (hin : AlphaInputs G 3) {B : Subgroup
   have hx1 : x ≠ 1 := (sstar_triple h.star).2.1.2.1
   have hbB : b ∈ B := h.mem
   have hbD : b ∈ Dgrp b x := Subgroup.subset_closure (by simp)
-  have hCx : cx x ≠ ⊤ := centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hx1
-  have hIL : Ipart 3 L b ≤ L := (layer_le 3 _).trans inf_le_left
+  have hCx : cx x ≠ ⊤ := asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hx1
+  have hIL : Ipart 3 L b ≤ L := (HardMathSupport.Solomon.Proving.lbUp_layer_le_self 3 _).trans inf_le_left
   have hcs_le : ∀ E' : Subgroup G, Dgrp b x ≤ E' → cs E' ≤ cx b := fun E' hD =>
     Subgroup.centralizer_le (Set.singleton_subset_iff.2 (SetLike.mem_coe.2 (hD hbD)))
   have hEx : ∀ E' : Subgroup G, E' ≤ B → E' ≤ cx x := fun E' hE' e he =>
-    Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hBel (hE' he) hxB)
+    Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hBel (hE' he) hxB)
   have hEN : ∀ E' : Subgroup G, E' ≤ B → E' ≤ Subgroup.normalizer ((L ⊓ cx b : Subgroup G) : Set G) :=
-    fun E' hE' e he => alpha_normalizer_inf_cx (sstar_norm h.star (hE' he))
-      (isElemAbelian_commute hBel (hE' he) hbB)
+    fun E' hE' e he => alpha_normalizer_inf_cx (IsSStarMax.normalizes h.star (hE' he))
+      (RankThreeUC.S15.tiPair_comm hBel (hE' he) hbB)
   have hIsub : ∀ E' : Subgroup G, Dgrp b x ≤ E' → E' ≤ B →
       IsSubnormal (Ipart 3 L b ⊓ cs E') (L ⊓ cs E') := by
     intro E' hD hE'B
@@ -433,7 +415,7 @@ theorem alpha_E0_eq_IsE0 (hc : S10Ctx G 3) (hin : AlphaInputs G 3) {B : Subgroup
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     have hgX : (g : G) ∈ L ⊓ cx b := ⟨g.2.1, hcs_le E' hD g.2.2⟩
     have hgN : (g : G) ∈ Subgroup.normalizer (GLAPLayer 3 (L ⊓ cx b) : Set G) :=
-      mem_normalizer_glaPLayer (Subgroup.le_normalizer hgX)
+      HardMathSupport.Solomon.UniquenessMaximal.Sec7.mem_normalizer_glaPLayer (Subgroup.le_normalizer hgX)
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     refine ⟨(Subgroup.mem_normalizer_iff.1 hgN (n : G)).1 hn.1, ?_⟩
     exact (cs E').mul_mem ((cs E').mul_mem g.2.2 hn.2) ((cs E').inv_mem g.2.2)
@@ -443,7 +425,7 @@ theorem alpha_E0_eq_IsE0 (hc : S10Ctx G 3) (hin : AlphaInputs G 3) {B : Subgroup
   have hLI : ∀ E' : Subgroup G, Dgrp b x ≤ E' → E' ≤ B →
       GLAPLayer 3 (L ⊓ cs E') ≤ GLAPLayer 3 (Ipart 3 L b ⊓ cs E') := by
     intro E' hD hE'B
-    have hP : IsPGroup 3 E' := isPGroup_of_isElemAbelian (isElemAbelian_mono hBel hE'B)
+    have hP : IsPGroup 3 E' := RankThreeTheoremC.isPGroup_of_openIsElemAbelian (MovingAround.l1110_isElemAbelian_of_le hBel hE'B)
     have hK : CFSG.Open.IsKGroup ↥((L ⊓ cx b) ⊔ E') := by
       refine isKGroup_of_isKProper hc.ctx.kProper (fun e => hCx (top_le_iff.1 ?_))
       rw [← e]
@@ -492,7 +474,7 @@ theorem alpha_split_F {p : ℕ} (hc : S10Ctx G p) {B : Subgroup G} {x : G} {L : 
   have hFB : F ≤ B := (le_sup_left : F ≤ F ⊔ Dgrp b x).trans (hF2 ▸ hE₀B)
   have hFN : F ≤ Subgroup.normalizer (Dgrp b x : Set G) := fun f hf =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun d hd =>
-      isElemAbelian_commute hBel (hDB hd) (hFB hf))
+      RankThreeUC.S15.tiPair_comm hBel (hDB hd) (hFB hf))
   have hmem : y₀ ∈ (↑(F ⊔ Dgrp b x) : Set G) := by rw [hF2]; exact hy₀
   rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hFN] at hmem
   obtain ⟨f, hf, d, hd, hfd⟩ := Set.mem_mul.1 hmem
@@ -602,7 +584,7 @@ theorem alpha_U62_rank (hc : S10Ctx G 3) (hin : AlphaInputs G 3) {B : Subgroup G
   have hBcard : Nat.card B = 3 ^ GLATwoLocalRank 3 G := (sstar_triple h.star).1.2.1
   have hDN : Dgrp b x ≤ Subgroup.normalizer (E : Set G) := fun d hd =>
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun e he => hEcomm e he d hd)
-  have hcardid := card_sup_mul_card_inf_of_le_normalizer hDN
+  have hcardid := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hDN
   have hinter : Nat.card (E ⊓ Dgrp b x : Subgroup G) ≤
       Nat.card (Subgroup.center (PQuot 3 (Ipart 3 L b))) :=
     alpha_card_le_center_pquot (inf_le_left.trans hEI) (fun h' hh i hi => hcomm h' hh.2 i hi)
@@ -623,19 +605,12 @@ theorem alpha_U62_rank (hc : S10Ctx G 3) (hin : AlphaInputs G 3) {B : Subgroup G
     _ ≤ 3 ^ GLATwoLocalRank 3 G := hrank
     _ = Nat.card B := hBcard.symm
 
-omit [Finite G] in
-private theorem alpha_le_normalizer_of_abelian {B A D : Subgroup G}
-    (hcomm : ∀ u ∈ B, ∀ v ∈ B, u * v = v * u) (hA : A ≤ B) (hD : D ≤ B) :
-    D ≤ Subgroup.normalizer (A : Set G) := fun d hd =>
-  Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun a ha =>
-    hcomm a (hA ha) d (hD hd))
-
 private theorem alpha_exists_compl {B D : Subgroup G} {y : G} (hBel : IsElemAbelian 3 B) (hDB : D ≤ B)
     (hDc : Nat.card D = 3 ^ 2) (hyB : y ∈ B) (hyD : y ∉ D) :
     ∃ A : Subgroup G, A ≤ B ∧ y ∈ A ∧ A ⊓ D = ⊥ ∧ A ⊔ D = B := by
   classical
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hcomm : ∀ u ∈ B, ∀ v ∈ B, u * v = v * u := fun u hu v hv => isElemAbelian_commute hBel hu hv
+  have hcomm : ∀ u ∈ B, ∀ v ∈ B, u * v = v * u := fun u hu v hv => RankThreeUC.S15.tiPair_comm hBel hu hv
   have hy1 : y ≠ 1 := fun h1 => hyD (h1 ▸ Subgroup.one_mem D)
   have hy3 : y ^ 3 = 1 := hBel.2 y hyB
   have hFne : {A : Subgroup G | A ≤ B ∧ y ∈ A ∧ A ⊓ D = ⊥}.Nonempty := by
@@ -668,12 +643,12 @@ private theorem alpha_exists_compl {B D : Subgroup G} {y : G} (hBel : IsElemAbel
     have e := casealpha_zpowers_eq Nat.prime_three hord (hBel.2 g (hAB hgA)) hgc hg
     have hcAz : c ∈ Subgroup.zpowers g := by rw [e]; exact Subgroup.mem_zpowers c
     exact hcn ((le_sup_left : A ≤ A ⊔ D) (Subgroup.zpowers_le.2 hgA hcAz))
-  have hBN : B ≤ Subgroup.normalizer (A : Set G) := alpha_le_normalizer_of_abelian hcomm hAB (le_refl B)
+  have hBN : B ≤ Subgroup.normalizer (A : Set G) := le_normalizer_of_le_of_abelian hcomm hAB (le_refl B)
   have hpos : 0 < Nat.card A := Nat.card_pos
   have hA'B : A ⊔ Subgroup.zpowers c ≤ B := sup_le hAB (Subgroup.zpowers_le.2 hcB)
   have hyA' : y ∈ A ⊔ Subgroup.zpowers c := Subgroup.mem_sup_left hyA
   have hcard' : Nat.card (A ⊔ Subgroup.zpowers c : Subgroup G) = 3 * Nat.card A := by
-    have h1 := card_sup_mul_card_inf_of_le_normalizer (A := A) (B := Subgroup.zpowers c)
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := A) (B := Subgroup.zpowers c)
       ((Subgroup.zpowers_le.2 hcB).trans hBN)
     rw [hcA, Subgroup.card_bot, mul_one, Nat.card_zpowers, hord] at h1
     rw [h1, mul_comm]
@@ -683,10 +658,10 @@ private theorem alpha_exists_compl {B D : Subgroup G} {y : G} (hBel : IsElemAbel
       rw [← hDc]
       exact Subgroup.card_dvd_of_le hJD
     obtain ⟨i, hi, hJi⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 hcardJ
-    have hid := card_sup_mul_card_inf_of_le_normalizer (A := A ⊔ Subgroup.zpowers c) (B := D)
-      (alpha_le_normalizer_of_abelian hcomm hA'B hDB)
-    have hAid := card_sup_mul_card_inf_of_le_normalizer (A := A) (B := D)
-      (alpha_le_normalizer_of_abelian hcomm hAB hDB)
+    have hid := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := A ⊔ Subgroup.zpowers c) (B := D)
+      (le_normalizer_of_le_of_abelian hcomm hA'B hDB)
+    have hAid := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := A) (B := D)
+      (le_normalizer_of_le_of_abelian hcomm hAB hDB)
     rw [hAD, Subgroup.card_bot, mul_one, hDc] at hAid
     have hle : Nat.card (A ⊔ D : Subgroup G) ≤ Nat.card ((A ⊔ Subgroup.zpowers c) ⊔ D : Subgroup G) :=
       Subgroup.card_le_of_le (sup_le_sup_right le_sup_left D)
@@ -734,15 +709,15 @@ theorem alpha_U62_K_not_L2 (hc : S10Ctx G 3) (hin : AlphaInputs G 3) {B : Subgro
   have hBel := B_el h
   obtain ⟨hDB, hDel, hDc⟩ := dgrp_facts hc h
   obtain ⟨A, hAB, hyA, hAD, hAsup⟩ := alpha_exists_compl hBel hDB hDc hyB hyD
-  have hcardid := card_sup_mul_card_inf_of_le_normalizer (A := A) (B := Dgrp b x)
-    (alpha_le_normalizer_of_abelian (fun u hu v hv => isElemAbelian_commute hBel hu hv) hAB hDB)
+  have hcardid := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := A) (B := Dgrp b x)
+    (le_normalizer_of_le_of_abelian (fun u hu v hv => RankThreeUC.S15.tiPair_comm hBel hu hv) hAB hDB)
   rw [hAD, Subgroup.card_bot, mul_one, hDc, hAsup] at hcardid
   have h27 : 3 ^ 3 ≤ Nat.card A := by
     norm_num at hB5 hcardid ⊢
     omega
   have hy1 : y ≠ 1 := fun h1 => hyD (h1 ▸ Subgroup.one_mem _)
   have hcomp : GLAPComponent 3 (L ⊓ cx b) (Ipart 3 L b) := (Icomp_of_cfg hc hin.l105 h).1
-  have hres := hin.u62t9 (L ⊓ cx b) (Ipart 3 L b) A T hcomp hI (isElemAbelian_mono hBel hAB) h27
+  have hres := hin.u62t9 (L ⊓ cx b) (Ipart 3 L b) A T hcomp hI (MovingAround.l1110_isElemAbelian_of_le hBel hAB) h27
     (hAB.trans h.inner_I.1)
     (fun a ha ha1 hcm => ha1 (by
       have haD : a ∈ A ⊓ Dgrp b x := ⟨ha, (h.cent_I a (hAB ha)).1 hcm⟩
@@ -750,49 +725,6 @@ theorem alpha_U62_K_not_L2 (hc : S10Ctx G 3) (hin : AlphaInputs G 3) {B : Subgro
       exact Subgroup.mem_bot.1 haD))
     (innDiagOn_mono h.inner_I hAB) hTI hT2 hTnot (hAB.trans hBT) y hyA hy1 K hK
   exact alpha_not_L2_of_U45 hin.l105.l103.dist k hres
-
-theorem alpha_I_comp_CD (hc : S10Ctx G p) (hin : Lemma105Inputs G p) {B : Subgroup G} {x : G}
-    {L : Subgroup G} {b : G} (h : Cfg p B x L b) :
-    GLAPComponent p (cs (Dgrp b x)) (Ipart p L b) := by
-  have hp := hc.ctx.prime
-  have hLcomp : GLAPComponent p (cx x) L := (sstar_triple h.star).2.2
-  have hchev : IsChevSimple 2 (PSimple p L) := sstar_chev2 hc h.star
-  have hbp : b ^ p = 1 := (B_el h).2 b h.mem
-  have hIcomp : GLAPComponent p (L ⊓ cx b) (Ipart p L b) :=
-    (hin.i91comp (cx x) L b hLcomp hchev hbp h.prop h.I_ne).1
-  have hxD : x ∈ Dgrp b x := Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
-  have hbD : b ∈ Dgrp b x := Subgroup.subset_closure (Set.mem_insert _ _)
-  have hEq : L ⊓ Subgroup.centralizer ((Dgrp b x : Subgroup G) : Set G) = L ⊓ cx b := by
-    ext g
-    simp only [Subgroup.mem_inf]
-    constructor
-    · rintro ⟨hgL, hgD⟩
-      refine ⟨hgL, ?_⟩
-      exact Subgroup.mem_centralizer_singleton_iff.2
-        (Subgroup.mem_centralizer_iff.1 hgD b hbD).symm
-    · rintro ⟨hgL, hgb⟩
-      refine ⟨hgL, ?_⟩
-      have hgx : g * x = x * g := Subgroup.mem_centralizer_singleton_iff.1 (hLcomp.1 hgL)
-      have hle : Dgrp b x ≤ Subgroup.centralizer ({g} : Set G) := by
-        refine Subgroup.closure_le _ |>.2 ?_
-        intro k hk
-        simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hk
-        rcases hk with rfl | rfl
-        · exact Subgroup.mem_centralizer_singleton_iff.2 (Subgroup.mem_centralizer_singleton_iff.1 hgb).symm
-        · exact Subgroup.mem_centralizer_singleton_iff.2 hgx.symm
-      exact Subgroup.mem_centralizer_iff.2 fun d hd =>
-        Subgroup.mem_centralizer_singleton_iff.1 (hle hd)
-  have hsub : IsSubnormal (L ⊓ Subgroup.centralizer ((Dgrp b x : Subgroup G) : Set G))
-      (Subgroup.centralizer ((Dgrp b x : Subgroup G) : Set G)) := by
-    have hCD : Subgroup.centralizer ((Dgrp b x : Subgroup G) : Set G) ≤ cx x :=
-      Subgroup.centralizer_le (Set.singleton_subset_iff.2 hxD)
-    have := isSubnormal_inf hLcomp.2.1 (Subgroup.centralizer ((Dgrp b x : Subgroup G) : Set G))
-    rwa [inf_eq_right.2 hCD] at this
-  have hJ : GLAPComponent p (L ⊓ Subgroup.centralizer ((Dgrp b x : Subgroup G) : Set G))
-      (Ipart p L b) := by
-    rw [hEq]
-    exact hIcomp
-  exact glaPComponent_of_isSubnormal' hp hsub hJ
 
 private theorem y9xC_td4_u6 (hd : CatDistinctAt) {S : Type} [Group S] [Finite S] {m : ℕ} (hm : Odd m)
     (h1 : catalogIs S (onLie fun | .trialityD4 _ => True | _ => False)) (h2 : catalogIs S (isU6n m)) : False :=
@@ -815,7 +747,7 @@ private theorem y9xC_U6_I (hc : S10Ctx G 3) (hin : AlphaInputs G 3) {B : Subgrou
     have haB : a ∈ B := (ac.c105.essential a ha ha1).1
     have haInn : InnDiagOn 3 (Subgroup.zpowers a) (Jpart 3 (Ipart 3 L b) a) :=
       hin.l105.l103.aut.inner_innDiag (cx a) _ a hJc hJchev (hBN haB)
-        (inducesInnerMod_of_centMod (centMod_zpowers_of_le (Jpart_le_cx h ha) (Subgroup.mem_zpowers a)))
+        (S3.inducesInnerMod_of_centMod (centMod_zpowers_of_le (Jpart_le_cx h ha) (Subgroup.mem_zpowers a)))
     have hdNI : NonInnDiag 3 d (Jpart 3 (Ipart 3 L b) a) :=
       hin.l105.l103.aut.field_nonInnDiag _ _ d hJc hJchev hdF
     have hda : d ∉ Subgroup.zpowers a := fun hm' =>
@@ -838,14 +770,14 @@ private theorem y9xC_card_sup {p : ℕ} (hp : p.Prime) {E₀ F D : Subgroup G} {
   have hyE : y ∈ E₀ := hFE hyF
   have hyN : y ∈ Subgroup.normalizer (D : Set G) :=
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun d hd =>
-      isElemAbelian_commute hel (hDE hd) hyE)
+      RankThreeUC.S15.tiPair_comm hel (hDE hd) hyE)
   have hzD : Subgroup.zpowers y ⊓ D = ⊥ := by
     rw [eq_bot_iff]
     intro g hg
     have hgF : g ∈ F ⊓ D := ⟨Subgroup.zpowers_le.2 hyF hg.1, hg.2⟩
     rw [hF, Subgroup.mem_bot] at hgF
     exact Subgroup.mem_bot.2 hgF
-  have h1 := card_sup_mul_card_inf_of_le_normalizer (A := D) (B := Subgroup.zpowers y)
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := D) (B := Subgroup.zpowers y)
     (Subgroup.zpowers_le.2 hyN)
   rw [inf_comm, hzD, Subgroup.card_bot, mul_one, hDc, Nat.card_zpowers,
     orderOf_eq_prime (hel.2 y hyE) hy1] at h1
@@ -896,14 +828,6 @@ private theorem y9xC_normalizer_cs {E : Subgroup G} {g : G} (hg : ∀ e ∈ E, e
     have := y9xC_conj_cs hg' hk
     simpa [mul_assoc] using this
 
-omit [Finite G] in
-private theorem y9x_normalizer_inf {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro k
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA k, hB k]
-
 private theorem y9xC_layer_mono (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} {x : G}
     {L : Subgroup G} {b : G} (h : Cfg p B x L b) {E₀ E : Subgroup G} (hE₀B : E₀ ≤ B)
     (hel₀ : IsElemAbelian p E₀) (hEE₀ : E ≤ E₀) :
@@ -914,16 +838,16 @@ private theorem y9xC_layer_mono (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : S
   have hxB : x ∈ B := (sstar_triple h.star).2.1.1
   have hx1 : x ≠ 1 := (sstar_triple h.star).2.1.2.1
   have hLc : GLAPComponent p (cx x) L := (sstar_triple h.star).2.2
-  have hCx : cx x ≠ ⊤ := centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hx1
+  have hCx : cx x ≠ ⊤ := asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hx1
   have hE₀x : E₀ ≤ cx x := fun e he =>
-    Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hBel (hE₀B he) hxB)
+    Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hBel (hE₀B he) hxB)
   have hsupX : (L ⊓ cs E) ⊔ E₀ ≤ cx x := sup_le (inf_le_left.trans hLc.1) hE₀x
   have hK : CFSG.Open.IsKGroup ↥((L ⊓ cs E) ⊔ E₀) :=
     isKGroup_of_isKProper hc.ctx.kProper (fun e => hCx (top_le_iff.1 (by rw [← e]; exact hsupX)))
   have hPX : E₀ ≤ Subgroup.normalizer ((L ⊓ cs E : Subgroup G) : Set G) := fun g hg =>
-    y9x_normalizer_inf (sstar_norm h.star (hE₀B hg))
-      (y9xC_normalizer_cs (E := E) (g := g) fun e he => isElemAbelian_commute hel₀ (hEE₀ he) hg)
-  have hP : IsPGroup p E₀ := isPGroup_of_isElemAbelian hel₀
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (IsSStarMax.normalizes h.star (hE₀B hg))
+      (y9xC_normalizer_cs (E := E) (g := g) fun e he => RankThreeUC.S15.tiPair_comm hel₀ (hEE₀ he) hg)
+  have hP : IsPGroup p E₀ := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hel₀
   have hbal := glaPLayer_inf_centralizer_le hp hin.l105.lbal hK hP hPX
   have hEq : (L ⊓ cs E) ⊓ cs E₀ = L ⊓ cs E₀ := by
     rw [inf_assoc]
@@ -933,33 +857,10 @@ private theorem y9xC_layer_mono (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : S
     _ ≤ GLAPLayer p (L ⊓ cs E) := hbal
 
 omit [Finite G] in
-private theorem y9x_mem_centralizer_iff (T : Subgroup G) (g : G) :
-    g ∈ Subgroup.centralizer (T : Set G) ↔ T ≤ cx g := by
-  rw [Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hg t ht
-    exact Subgroup.mem_centralizer_singleton_iff.2 (hg t ht)
-  · intro hT t ht
-    exact Subgroup.mem_centralizer_singleton_iff.1 (hT ht)
-
-omit [Finite G] in
-private theorem y9x_cs_sup (A B : Subgroup G) :
-    Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) =
-      Subgroup.centralizer (A : Set G) ⊓ Subgroup.centralizer (B : Set G) := by
-  ext g
-  rw [Subgroup.mem_inf, y9x_mem_centralizer_iff, y9x_mem_centralizer_iff,
-    y9x_mem_centralizer_iff]
-  constructor
-  · intro hg
-    exact ⟨le_trans le_sup_left hg, le_trans le_sup_right hg⟩
-  · rintro ⟨hA, hB⟩
-    exact sup_le hA hB
-
-omit [Finite G] in
-private theorem y9x_cs_zpowers (y : G) :
+public theorem y9x_cs_zpowers (y : G) :
     Subgroup.centralizer ((Subgroup.zpowers y : Subgroup G) : Set G) = cx y := by
   ext g
-  rw [y9x_mem_centralizer_iff, Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff,
+  rw [casealpha_mem_centralizer_iff, Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff,
     Subgroup.mem_centralizer_singleton_iff]
   exact eq_comm
 
@@ -1002,7 +903,7 @@ private theorem y9xC_generic (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subg
   have hEE₀ : E ≤ E₀ := by
     rw [hEdef]
     exact sup_le hbase.D_E₀ (Subgroup.zpowers_le.2 hyE0)
-  have hEel : IsElemAbelian p E := isElemAbelian_mono hbase.E₀_el hEE₀
+  have hEel : IsElemAbelian p E := MovingAround.l1110_isElemAbelian_of_le hbase.E₀_el hEE₀
   have hEcard : Nat.card E = p ^ 3 := by
     rw [hEdef]
     exact y9xC_card_sup hp hbase.E₀_el hbase.D_E₀ hDc hbase.F_E₀ hbase.F_inf hyF hy1
@@ -1012,11 +913,11 @@ private theorem y9xC_generic (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subg
   have hyE : y ∈ E := by
     rw [hEdef]
     exact Subgroup.mem_sup_right (Subgroup.mem_zpowers y)
-  have hEN : E ≤ Subgroup.normalizer (L : Set G) := (hEE₀.trans hbase.E₀_B).trans (sstar_norm h.star)
+  have hEN : E ≤ Subgroup.normalizer (L : Set G) := (hEE₀.trans hbase.E₀_B).trans (IsSStarMax.normalizes h.star)
   have hlay : GLAPLayer p (L ⊓ cs E) ≠ ⊥ := fun hbot =>
     hbase.E₀_layer (le_bot_iff.1 ((y9xC_layer_mono hc hin h hbase.E₀_B hbase.E₀_el hEE₀).trans (le_of_eq hbot)))
   obtain ⟨K, hK⟩ := y9xC_exists_comp hlay
-  have hCx : cx x ≠ ⊤ := centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian (sstar_triple h.star).2.1.2.1
+  have hCx : cx x ≠ ⊤ := asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian (sstar_triple h.star).2.1.2.1
   have hLK : CFSG.Open.IsKGroup ↥L :=
     isKGroup_of_isKProper hc.ctx.kProper (fun e => hCx (top_le_iff.1 (by rw [← e]; exact (sstar_triple h.star).2.2.1)))
   have hKI : K ≤ Ipart p L b :=
@@ -1025,9 +926,9 @@ private theorem y9xC_generic (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subg
     (hK.1.trans inf_le_right).trans (Subgroup.centralizer_le (Set.singleton_subset_iff.2 (SetLike.mem_coe.2 hyE)))
   have hcsE : Subgroup.centralizer ((E : Subgroup G) : Set G) =
       Subgroup.centralizer ((Dgrp b x : Subgroup G) : Set G) ⊓ cx y := by
-    rw [hEdef, y9x_cs_sup, y9x_cs_zpowers y]
+    rw [hEdef, UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf, y9x_cs_zpowers y]
   have hsubI : Ipart p L b ⊓ cx y ≤ L ⊓ Subgroup.centralizer ((E : Subgroup G) : Set G) := by
-    refine le_inf (inf_le_left.trans ((layer_le p _).trans inf_le_left)) ?_
+    refine le_inf (inf_le_left.trans ((HardMathSupport.Solomon.Proving.lbUp_layer_le_self p _).trans inf_le_left)) ?_
     rw [hcsE]
     exact inf_le_inf_right _ (Ipart_le_cs h)
   have hKIy : GLAPComponent p (Ipart p L b ⊓ cx y) K :=
@@ -1074,13 +975,13 @@ private theorem y9xC_route (hc : S10Ctx G 3) (hin : AlphaInputs G 3) {B : Subgro
   have hLc : GLAPComponent 3 (cx x) L := (sstar_triple h.star).2.2
   have hxD : x ∈ Dgrp b x := Subgroup.subset_closure (by simp)
   have hbD : b ∈ Dgrp b x := Subgroup.subset_closure (by simp)
-  have hCx : cx x ≠ ⊤ := centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hx1
+  have hCx : cx x ≠ ⊤ := asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hx1
   have hcsD_ne : Subgroup.centralizer ((Dgrp b x : Subgroup G) : Set G) ≠ ⊤ := fun e =>
     hCx (top_le_iff.1 (by rw [← e]; exact Subgroup.centralizer_le (Set.singleton_subset_iff.2 (SetLike.mem_coe.2 hxD))))
   have hcsD_K : CFSG.Open.IsKGroup ↥(Subgroup.centralizer ((Dgrp b x : Subgroup G) : Set G)) :=
     isKGroup_of_isKProper hc.ctx.kProper hcsD_ne
   have hIcsD : GLAPComponent 3 (Subgroup.centralizer ((Dgrp b x : Subgroup G) : Set G)) (Ipart 3 L b) :=
-    alpha_I_comp_CD hc hin.l105 h
+    lemma105_ipart_comp hc hin.l105 h
   have hIcomp : GLAPComponent 3 (L ⊓ cx b) (Ipart 3 L b) := (Icomp_of_cfg hc hin.l105 h).1
   have hbb : b ^ 3 = 1 := (hBel).2 b h.mem
   have hqs : CFSG.Open.IsQuasisimple ↥L := (hc.stage9.1 B x L h.star).1
@@ -1088,7 +989,7 @@ private theorem y9xC_route (hc : S10Ctx G 3) (hin : AlphaInputs G 3) {B : Subgro
       GLAPPrimeCoreOf 3 (Ipart 3 L b) = ⊥ ∧ Subgroup.center (PQuot 3 (Ipart 3 L b)) = ⊥ := fun n' hn' =>
     hin.multa.g2 (cx x) L b n' hLc hqs hbb h.prop hIcomp hn'
   have hBcsD : B ≤ Subgroup.centralizer ((Dgrp b x : Subgroup G) : Set G) := fun g hg =>
-    Subgroup.mem_centralizer_iff.2 fun d hd => isElemAbelian_commute hBel (hDB hd) hg
+    Subgroup.mem_centralizer_iff.2 fun d hd => RankThreeUC.S15.tiPair_comm hBel (hDB hd) hg
   have hrank : 3 ^ GLATwoLocalRank 3 ↥(Subgroup.centralizer ((Dgrp b x : Subgroup G) : Set G)) ≤ Nat.card B := by
     rw [(sstar_triple h.star).1.2.1]
     exact Nat.pow_le_pow_right hp.pos
@@ -1141,7 +1042,7 @@ private theorem y9xC_route (hc : S10Ctx G 3) (hin : AlphaInputs G 3) {B : Subgro
   obtain ⟨hE₁B, hE₁ne, hE₁max⟩ := hE₁
   have hE1 := (alpha_E0_eq_IsE0 hc hin h).2 E₁ ⟨hE₁B, hE₁ne, hE₁max⟩
   have hDE₁ : Dgrp b x ≤ E₁ := hE1.1
-  have hE₁el : IsElemAbelian 3 E₁ := isElemAbelian_mono hBel hE₁B
+  have hE₁el : IsElemAbelian 3 E₁ := MovingAround.l1110_isElemAbelian_of_le hBel hE₁B
   have hE₁l : GLAPLayer 3 (L ⊓ cs E₁) ≠ ⊥ :=
     ((alpha_E0_eq_IsE0 hc hin h).1 E₁ hDE₁ hE₁B).2 hE₁ne
   have hy₁D : y₁ ∉ Dgrp b x := fun hyD => hy₁nc ((h.cent_I y₁ (hE₁B hy₁E)).2 hyD)
@@ -1162,7 +1063,7 @@ private theorem y9xC_route (hc : S10Ctx G 3) (hin : AlphaInputs G 3) {B : Subgro
   have hbE : b ∈ E := by rw [hEdef]; exact Subgroup.mem_sup_left (Subgroup.subset_closure (by simp))
   have hcsE : Subgroup.centralizer ((E : Subgroup G) : Set G) =
       Subgroup.centralizer ((Dgrp b x : Subgroup G) : Set G) ⊓ cx f := by
-    rw [hEdef, y9x_cs_sup, y9x_cs_zpowers f]
+    rw [hEdef, UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf, y9x_cs_zpowers f]
   have hIE : Ipart 3 L b ⊓ Subgroup.centralizer ((E : Subgroup G) : Set G) = Ipart 3 L b ⊓ cx f := by
     rw [hcsE, ← inf_assoc, inf_eq_left.2 (Ipart_le_cs h)]
   have hJE : GLAPComponent 3 (Ipart 3 L b ⊓ Subgroup.centralizer ((E : Subgroup G) : Set G)) J₁ := by
@@ -1170,7 +1071,7 @@ private theorem y9xC_route (hc : S10Ctx G 3) (hin : AlphaInputs G 3) {B : Subgro
     exact hJ₁
   have hsubIE : IsSubnormal (Ipart 3 L b ⊓ Subgroup.centralizer ((E : Subgroup G) : Set G))
       (L ⊓ Subgroup.centralizer ((E : Subgroup G) : Set G)) := by
-    have h1 := isSubnormal_inf (Icomp_of_cfg hc hin.l105 h).1.2.1
+    have h1 := IsSubnormal.inf (Icomp_of_cfg hc hin.l105 h).1.2.1
       (Subgroup.centralizer ((E : Subgroup G) : Set G))
     have hcb : Subgroup.centralizer ((E : Subgroup G) : Set G) ≤ cx b :=
       Subgroup.centralizer_le (Set.singleton_subset_iff.2 (SetLike.mem_coe.2 hbE))
@@ -1210,15 +1111,7 @@ theorem alpha_yEK (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} {x 
   exact y9xC_generic hc hin h ac hG hU
 
 omit [Finite G] in
-private theorem casealpha_closureIn_le {I H Z : Subgroup G} (hI : I ≤ Z)
-    (hH : H ≤ Subgroup.normalizer (Z : Set G)) : closureIn I H ≤ Z := by
-  unfold closureIn
-  refine iSup₂_le fun h hh => ?_
-  rintro _ ⟨i, hi, rfl⟩
-  exact (Subgroup.mem_normalizer_iff.1 (hH hh) i).1 (hI hi)
-
-omit [Finite G] in
-private theorem casealpha_le_closureIn (I : Subgroup G) {H : Subgroup G} (h1 : (1 : G) ∈ H) :
+public theorem casealpha_le_closureIn (I : Subgroup G) {H : Subgroup G} (h1 : (1 : G) ∈ H) :
     I ≤ closureIn I H := by
   intro i hi
   unfold closureIn
@@ -1226,13 +1119,7 @@ private theorem casealpha_le_closureIn (I : Subgroup G) {H : Subgroup G} (h1 : (
     (Subgroup.mem_map.2 ⟨i, hi, by simp⟩)
 
 omit [Finite G] in
-private theorem casealpha_closureIn_mono {I H H' : Subgroup G} (h : H ≤ H') :
-    closureIn I H ≤ closureIn I H' := by
-  unfold closureIn
-  exact iSup₂_le fun g hg => le_iSup₂_of_le g (h hg) le_rfl
-
-omit [Finite G] in
-private theorem casealpha_conj_closureIn_of_mem {I H : Subgroup G} {g : G} (hg : g ∈ H) :
+public theorem casealpha_conj_closureIn_of_mem {I H : Subgroup G} {g : G} (hg : g ∈ H) :
     closureIn I H ≤ (closureIn I H).comap (MulAut.conj g).toMonoidHom := by
   unfold closureIn
   refine iSup₂_le fun h hh => Subgroup.map_le_iff_le_comap.2 fun i hi => ?_
@@ -1244,20 +1131,7 @@ private theorem casealpha_conj_closureIn_of_mem {I H : Subgroup G} {g : G} (hg :
     (H.mul_mem hg hh)) (Subgroup.mem_map.2 ⟨i, hi, rfl⟩)
 
 omit [Finite G] in
-private theorem casealpha_le_normalizer_closureIn (I H : Subgroup G) :
-    H ≤ Subgroup.normalizer ((closureIn I H : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  constructor
-  · intro hk
-    exact casealpha_conj_closureIn_of_mem hg hk
-  · intro hk
-    have := casealpha_conj_closureIn_of_mem (H.inv_mem hg) hk
-    simpa [MulAut.conj_apply, mul_assoc] using this
-
-omit [Finite G] in
-private theorem casealpha_conj_closureIn {I H : Subgroup G} {g : G}
+public theorem casealpha_conj_closureIn {I H : Subgroup G} {g : G}
     (hI : ∀ i ∈ I, g * i * g⁻¹ ∈ I) (hH : ∀ h ∈ H, g * h * g⁻¹ ∈ H) :
     closureIn I H ≤ (closureIn I H).comap (MulAut.conj g).toMonoidHom := by
   unfold closureIn
@@ -1269,66 +1143,7 @@ private theorem casealpha_conj_closureIn {I H : Subgroup G} {g : G}
   exact (le_iSup₂ (f := fun k (_ : k ∈ H) => I.map (MulAut.conj k).toMonoidHom) (g * h * g⁻¹)
     (hH h hh)) (Subgroup.mem_map.2 ⟨(MulAut.conj g).toMonoidHom i, hI i hi, rfl⟩)
 
-omit [Finite G] in
-private theorem casealpha_normalizer_closureIn {I H : Subgroup G} {g : G}
-    (hI : g ∈ Subgroup.normalizer (I : Set G)) (hH : g ∈ Subgroup.normalizer (H : Set G)) :
-    g ∈ Subgroup.normalizer ((closureIn I H : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  constructor
-  · intro hk
-    exact casealpha_conj_closureIn (fun i hi => (Subgroup.mem_normalizer_iff.1 hI i).1 hi)
-      (fun h hh => (Subgroup.mem_normalizer_iff.1 hH h).1 hh) hk
-  · intro hk
-    have hI' := Subgroup.inv_mem _ hI
-    have hH' := Subgroup.inv_mem _ hH
-    have := casealpha_conj_closureIn (g := g⁻¹)
-      (fun i hi => (Subgroup.mem_normalizer_iff.1 hI' i).1 hi)
-      (fun h hh => (Subgroup.mem_normalizer_iff.1 hH' h).1 hh) hk
-    simpa [MulAut.conj_apply, mul_assoc] using this
-
-omit [Finite G] in
-private theorem casealpha_closureIn_eq_iSup (I H : Subgroup G) :
-    closureIn I H = ⨆ g ∈ H, GLBConj g I := by
-  apply le_antisymm
-  · unfold closureIn
-    refine iSup₂_le fun g hg => ?_
-    refine le_iSup₂_of_le g⁻¹ (H.inv_mem hg) (le_of_eq ?_)
-    simp [GLBConj]
-  · refine iSup₂_le fun g hg => ?_
-    refine le_iSup₂_of_le g⁻¹ (H.inv_mem hg) (le_of_eq ?_)
-    simp [GLBConj]
-
-omit [Finite G] in
-private theorem casealpha_normalizer_inf {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro k
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hA k, hB k]
-
-omit [Finite G] in
-private theorem casealpha_cs_sup (A B : Subgroup G) :
-    Subgroup.centralizer ((A ⊔ B : Subgroup G) : Set G) =
-      Subgroup.centralizer (A : Set G) ⊓ Subgroup.centralizer (B : Set G) := by
-  ext g
-  rw [Subgroup.mem_inf, casealpha_mem_centralizer_iff, casealpha_mem_centralizer_iff,
-    casealpha_mem_centralizer_iff]
-  constructor
-  · intro hg
-    exact ⟨le_trans le_sup_left hg, le_trans le_sup_right hg⟩
-  · rintro ⟨hA, hB⟩
-    exact sup_le hA hB
-
-omit [Finite G] in
-private theorem casealpha_cs_zpowers (y : G) :
-    Subgroup.centralizer ((Subgroup.zpowers y : Subgroup G) : Set G) = cx y := by
-  ext g
-  rw [casealpha_mem_centralizer_iff, Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  exact eq_comm
-
-private theorem casealpha_dgrp_eq {p : ℕ} (hp : p.Prime) {D : Subgroup G} (hDel : IsElemAbelian p D)
+public theorem casealpha_dgrp_eq {p : ℕ} (hp : p.Prime) {D : Subgroup G} (hDel : IsElemAbelian p D)
     (hDc : Nat.card D = p ^ 2) {a x : G} (ha : a ∈ D) (hx : x ∈ D) (ha1 : a ≠ 1) (hx1 : x ≠ 1)
     (hxa : Subgroup.zpowers x ≠ Subgroup.zpowers a) :
     D = Subgroup.zpowers a ⊔ Subgroup.zpowers x := by
@@ -1337,39 +1152,19 @@ private theorem casealpha_dgrp_eq {p : ℕ} (hp : p.Prime) {D : Subgroup G} (hDe
   have hzx : Subgroup.zpowers x ≤ D := Subgroup.zpowers_le.2 hx
   have hnorm : Subgroup.zpowers x ≤ Subgroup.normalizer ((Subgroup.zpowers a : Subgroup G) : Set G) :=
     fun g hg => Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun h hh =>
-      isElemAbelian_commute hDel (hza hh) (hzx hg))
+      RankThreeUC.S15.tiPair_comm hDel (hza hh) (hzx hg))
   have hinf : Subgroup.zpowers a ⊓ Subgroup.zpowers x = ⊥ := by
     rw [inf_comm]
     exact casealpha_zpowers_inf_eq_bot hp hDel hx ha hxa
   have hcardS : Nat.card (Subgroup.zpowers a ⊔ Subgroup.zpowers x : Subgroup G) = p ^ 2 := by
-    have h1 := card_sup_mul_card_inf_of_le_normalizer hnorm
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
     rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers,
       orderOf_eq_prime (hDel.2 a (hza (Subgroup.mem_zpowers a))) ha1,
       orderOf_eq_prime (hDel.2 x (hzx (Subgroup.mem_zpowers x))) hx1] at h1
     rw [h1, sq]
   exact (Subgroup.eq_of_le_of_card_ge (sup_le hza hzx) (hDc.trans hcardS.symm).le).symm
 
-omit [Finite G] in
-private theorem casealpha_component_ne_bot {p : ℕ} {X L : Subgroup G} (h : GLAPComponent p X L) :
-    L ≠ ⊥ := by
-  intro hL
-  have h3 := h.2.2.1
-  subst hL
-  have hbot : ((⊥ : Subgroup G).subgroupOf X).map (QuotientGroup.mk' (GLAPPrimeCore p ↥X)) = ⊥ := by
-    rw [Subgroup.bot_subgroupOf, Subgroup.map_bot]
-  rw [hbot] at h3
-  obtain ⟨-, hsimple⟩ := h3.2.2
-  have := hsimple.toNontrivial
-  have hss : Subsingleton (↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) ⧸
-      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) :=
-    Quotient.instSubsingletonQuotient _
-  exact (not_subsingleton_iff_nontrivial.2 inferInstance) hss
-
-omit [Finite G] in
-private theorem casealpha_cs_zpowers' (z : G) : cs (Subgroup.zpowers z) = cx z :=
-  casealpha_cs_zpowers z
-
-private theorem casealpha_layer_cz_le {p : ℕ} (hp : p.Prime) (hLB : LBalanceAt G p)
+public theorem casealpha_layer_cz_le {p : ℕ} (hp : p.Prime) (hLB : LBalanceAt G p)
     {X : Subgroup G} (hXK : CFSG.Open.IsKGroup ↥X) {z : G} (hzX : z ∈ X)
     (hP : IsPGroup p (Subgroup.zpowers z)) :
     GLAPLayer p (X ⊓ Subgroup.centralizer ((Subgroup.zpowers z : Subgroup G) : Set G)) ≤ GLAPLayer p X := by
@@ -1378,25 +1173,13 @@ private theorem casealpha_layer_cz_le {p : ℕ} (hp : p.Prime) (hLB : LBalanceAt
   exact hXK
 
 omit [Finite G] in
-private theorem casealpha_cs_pair (a y : G) :
+public theorem casealpha_cs_pair (a y : G) :
     Subgroup.centralizer ((Subgroup.zpowers a ⊔ Subgroup.zpowers y : Subgroup G) : Set G) =
       cx a ⊓ cx y := by
-  rw [casealpha_cs_sup (Subgroup.zpowers a) (Subgroup.zpowers y), casealpha_cs_zpowers a,
-    casealpha_cs_zpowers y]
-
-omit [Finite G] in
-private theorem casealpha_layer_le (p : ℕ) (X : Subgroup G) : GLAPLayer p X ≤ X :=
-  sSup_le fun _ hK => hK.1
+  rw [UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf (Subgroup.zpowers a) (Subgroup.zpowers y), y9x_cs_zpowers a,
+    y9x_cs_zpowers y]
 
 
-
-private theorem y9xD_center_eq_bot_of_mulEquiv {Q S : Type} [Group Q] [Group S] (e : Q ≃* S)
-    (hS : Subgroup.center S = ⊥) : Subgroup.center Q = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro x hx
-  have h1 : e x ∈ Subgroup.center S := (MulEquivClass.apply_mem_center_iff e).2 hx
-  rw [hS, Subgroup.mem_bot] at h1
-  exact e.map_eq_one_iff.1 h1
 
 private theorem y9xD_isG2Quot_cases {i : TauCeti.CFSGIndex} (h : isG2Quot i) :
     (∃ (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.G2 q).Valid),
@@ -1427,7 +1210,7 @@ theorem y9xD_of_G2 (hd : CatDistinctAt)
   obtain ⟨i, hi, ⟨e⟩⟩ := hG
   rcases y9xD_isG2Quot_cases hi with ⟨q, hv, rfl⟩ | ⟨q, hv, hq3, rfl⟩
   ·
-    have hz : Subgroup.center (PQuot 3 I) = ⊥ := y9xD_center_eq_bot_of_mulEquiv e (hG2 q hv)
+    have hz : Subgroup.center (PQuot 3 I) = ⊥ := center_bot_of_mulEquiv e (hG2 q hv)
     let eS : PSimple 3 I ≃* PQuot 3 I :=
       (QuotientGroup.quotientMulEquivOfEq hz).trans QuotientGroup.quotientBot
     refine ⟨hz, ?_⟩
@@ -1469,7 +1252,7 @@ theorem alpha_not_U33 (hc : S10Ctx G 3) (hin : AlphaInputs G 3) {B : Subgroup G}
     have h1 := hDcard
     rw [e, hEcard] at h1
     norm_num at h1
-  obtain ⟨y, hyE, hyD⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+  obtain ⟨y, hyE, hyD⟩ := _root_.exists_mem_notMem_of_lt hlt
   have hyB : y ∈ B := hEB hyE
   have hy1 : y ≠ 1 := fun e => hyD (e ▸ Subgroup.one_mem _)
   have hy3 : y ^ 3 = 1 := hEel.2 y hyE
@@ -1481,13 +1264,13 @@ theorem alpha_not_U33 (hc : S10Ctx G 3) (hin : AlphaInputs G 3) {B : Subgroup G}
   have hIN : E ≤ Subgroup.normalizer ((Ipart 3 L b : Subgroup G) : Set G) := fun g hg =>
     h.inner_I.1 (hEB hg)
   have hXN : E ≤ Subgroup.normalizer (((Ipart 3 L b ⊓ cx y : Subgroup G)) : Set G) := fun g hg =>
-    casealpha_normalizer_inf (hIN hg) (Subgroup.le_normalizer (hEcy hg))
-  have hcytop : cx y ≠ ⊤ := centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hy1
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (hIN hg) (Subgroup.le_normalizer (hEcy hg))
+  have hcytop : cx y ≠ ⊤ := asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hy1
   have hKG : CFSG.Open.IsKGroup ↥((Ipart 3 L b ⊓ cx y) ⊔ E) :=
     isKGroup_of_isKProper hc.ctx.kProper fun e =>
       hcytop (top_le_iff.1 (by rw [← e]; exact sup_le inf_le_right hEcy))
   have hbal := glaPLayer_inf_centralizer_le Nat.prime_three hin.l105.lbal hKG
-    (isPGroup_of_isElemAbelian hEel) hXN
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEel) hXN
   have hinf : (Ipart 3 L b ⊓ cx y) ⊓ cs E = Ipart 3 L b ⊓ cs E := by
     rw [inf_assoc, inf_eq_right.2 hcsE]
   rw [hinf] at hbal
@@ -1505,65 +1288,6 @@ theorem alpha_I_G2n (hc : S10Ctx G 3) (hin : AlphaInputs G 3) {B : Subgroup G} {
   · exact ⟨n, hn1, hn, hz⟩
   · exact absurd hU (alpha_not_U33 hc hin h ac)
 
-omit [Finite G] in
-private theorem y9x_layer_le (p : ℕ) (X : Subgroup G) : GLAPLayer p X ≤ X :=
-  sSup_le fun _ hK => hK.1
-
-omit [Finite G] in
-private theorem y9xA_layer_sn (p : ℕ) (X : Subgroup G) : IsSubnormal (GLAPLayer p X) X :=
-  IsSubnormal.step (y9x_layer_le p X)
-    ((Subgroup.normal_subgroupOf_iff_le_normalizer (y9x_layer_le p X)).2
-      (fun _ hg => mem_normalizer_glaPLayer (Subgroup.le_normalizer hg)))
-    (IsSubnormal.refl X)
-
-omit [Finite G] in
-private theorem y9x_closureIn_le {I H Z : Subgroup G} (hI : I ≤ Z)
-    (hH : H ≤ Subgroup.normalizer (Z : Set G)) : closureIn I H ≤ Z := by
-  unfold closureIn
-  refine iSup₂_le fun h hh => ?_
-  rintro _ ⟨i, hi, rfl⟩
-  exact (Subgroup.mem_normalizer_iff.1 (hH hh) i).1 (hI hi)
-
-omit [Finite G] in
-private theorem y9x_cs_pair (a y : G) :
-    Subgroup.centralizer ((Subgroup.zpowers a ⊔ Subgroup.zpowers y : Subgroup G) : Set G) =
-      cx a ⊓ cx y := by
-  rw [y9x_cs_sup (Subgroup.zpowers a) (Subgroup.zpowers y), y9x_cs_zpowers a,
-    y9x_cs_zpowers y]
-
-omit [Finite G] in
-private theorem y9x_le_closureIn (I : Subgroup G) {H : Subgroup G} (h1 : (1 : G) ∈ H) :
-    I ≤ closureIn I H := by
-  intro i hi
-  unfold closureIn
-  exact (le_iSup₂ (f := fun g (_ : g ∈ H) => I.map (MulAut.conj g).toMonoidHom) (1 : G) h1)
-    (Subgroup.mem_map.2 ⟨i, hi, by simp⟩)
-
-omit [Finite G] in
-private theorem y9x_conj_closureIn_of_mem {I H : Subgroup G} {g : G} (hg : g ∈ H) :
-    closureIn I H ≤ (closureIn I H).comap (MulAut.conj g).toMonoidHom := by
-  unfold closureIn
-  refine iSup₂_le fun h hh => Subgroup.map_le_iff_le_comap.2 fun i hi => ?_
-  have e : (MulAut.conj g).toMonoidHom ((MulAut.conj h).toMonoidHom i) =
-      (MulAut.conj (g * h)).toMonoidHom i := by
-    simp [MulAut.conj_apply, mul_assoc]
-  rw [Subgroup.mem_comap, Subgroup.mem_comap, e]
-  exact (le_iSup₂ (f := fun k (_ : k ∈ H) => I.map (MulAut.conj k).toMonoidHom) (g * h)
-    (H.mul_mem hg hh)) (Subgroup.mem_map.2 ⟨i, hi, rfl⟩)
-
-omit [Finite G] in
-private theorem y9x_le_normalizer_closureIn (I H : Subgroup G) :
-    H ≤ Subgroup.normalizer ((closureIn I H : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  constructor
-  · intro hk
-    exact y9x_conj_closureIn_of_mem hg hk
-  · intro hk
-    have := y9x_conj_closureIn_of_mem (H.inv_mem hg) hk
-    simpa [MulAut.conj_apply, mul_assoc] using this
-
 theorem alpha_Kay_comps (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} {x : G} {L : Subgroup G}
     {b a : G} (h : Cfg p B x L b) (ha : a ∈ Dgrp b x) (ha1 : a ≠ 1) {y : G} {E K : Subgroup G}
     (hE : E = Dgrp b x ⊔ Subgroup.zpowers y) (hEB : E ≤ B) (hK : GLAPComponent p (L ⊓ cs E) K) :
@@ -1576,12 +1300,12 @@ theorem alpha_Kay_comps (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup 
   have haE : a ∈ E := hDE ha
   have hbE : b ∈ E := hDE (Subgroup.subset_closure (by simp))
   have hxE : x ∈ E := hDE (Subgroup.subset_closure (by simp))
-  have hEel : IsElemAbelian p E := isElemAbelian_mono (sstar_triple h.star).1.1 hEB
-  have hEN : E ≤ Subgroup.normalizer (L : Set G) := hEB.trans (sstar_norm h.star)
+  have hEel : IsElemAbelian p E := MovingAround.l1110_isElemAbelian_of_le (sstar_triple h.star).1.1 hEB
+  have hEN : E ≤ Subgroup.normalizer (L : Set G) := hEB.trans (IsSStarMax.normalizes h.star)
   have hLc : GLAPComponent p (cx x) L := (sstar_triple h.star).2.2
   have hx1 : x ≠ 1 := (sstar_triple h.star).2.1.2.1
-  have hCx : cx x ≠ ⊤ := centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hx1
-  have hCa : cx a ≠ ⊤ := centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian ha1
+  have hCx : cx x ≠ ⊤ := asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hx1
+  have hCa : cx a ≠ ⊤ := asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian ha1
   have hLK : CFSG.Open.IsKGroup ↥L :=
     isKGroup_of_isKProper hc.ctx.kProper (fun e => hCx (top_le_iff.1 (by rw [← e]; exact hLc.1)))
   have hcaK : CFSG.Open.IsKGroup ↥(cx a) := isKGroup_of_isKProper hc.ctx.kProper hCa
@@ -1590,21 +1314,21 @@ theorem alpha_Kay_comps (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup 
   have hKI : K ≤ Ipart p L b :=
     glaPComponent_le_glaPLayer_centralizer_singleton hp hin.l105.lbal hLK hEel hEN hbE hK
   have hKJ : K ≤ Jpart p (Ipart p L b) a :=
-    hKI.trans (y9x_le_closureIn _ (Subgroup.one_mem _))
+    hKI.trans (casealpha_le_closureIn _ (Subgroup.one_mem _))
   have hKcs : K ≤ cs E := hK.1.trans inf_le_right
   have hKcy : K ≤ cx y := hKcs.trans (hcsE_le y hyE)
   have hJcx : Jpart p (Ipart p L b) a ≤ cx a := Jpart_le_cx h ha
-  have hyca : y ∈ cx a := Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hEel hyE haE)
-  have hcs_ay : cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y) = cx a ⊓ cx y := y9x_cs_pair a y
+  have hyca : y ∈ cx a := Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hEel hyE haE)
+  have hcs_ay : cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y) = cx a ⊓ cx y := casealpha_cs_pair a y
   have hbal_ay : GLAPLayer p (cx a ⊓ cx y) ≤ GLAPLayer p (cx a) := by
     rw [← y9x_cs_zpowers y]
     refine glaPLayer_inf_centralizer_le hp hin.l105.lbal ?_
-      (isPGroup_of_isElemAbelian (isElemAbelian_mono hEel (Subgroup.zpowers_le.2 hyE)))
+      (RankThreeTheoremC.isPGroup_of_openIsElemAbelian (MovingAround.l1110_isElemAbelian_of_le hEel (Subgroup.zpowers_le.2 hyE)))
       ((Subgroup.zpowers_le.2 hyca).trans Subgroup.le_normalizer)
     rw [sup_eq_left.2 (Subgroup.zpowers_le.2 hyca)]
     exact hcaK
   have hsnE : IsSubnormal (L ⊓ cs E) (cs E) := by
-    have hsn := isSubnormal_inf hLc.2.1 (cs E)
+    have hsn := IsSubnormal.inf hLc.2.1 (cs E)
     rwa [inf_eq_right.2 (hcsE_le x hxE)] at hsn
   have hK_cs : GLAPComponent p (cs E) K := glaPComponent_of_isSubnormal' hp hsnE hK
   have hK_layer : K ≤ GLAPLayer p (cs E) := by
@@ -1617,7 +1341,7 @@ theorem alpha_Kay_comps (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup 
   have hEX : E ≤ cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y) := fun e he => by
     rw [Subgroup.mem_centralizer_iff]
     intro g hg
-    exact isElemAbelian_commute hEel (hAYE hg) he
+    exact RankThreeUC.S15.tiPair_comm hEel (hAYE hg) he
   have hsub_a : cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y) ≤ cx a := by
     rw [hcs_ay]; exact inf_le_left
   have hXtop : cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y) ≠ ⊤ :=
@@ -1627,7 +1351,7 @@ theorem alpha_Kay_comps (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup 
   have hE_layer : GLAPLayer p (cs E) ≤ GLAPLayer p (cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y)) := by
     have h1 := glaPLayer_inf_centralizer_le hp hin.l105.lbal
       (X := cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y)) (P := E)
-      (by rw [sup_eq_left.2 hEX]; exact hXK) (isPGroup_of_isElemAbelian hEel)
+      (by rw [sup_eq_left.2 hEX]; exact hXK) (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEel)
       (hEX.trans Subgroup.le_normalizer)
     rwa [inf_eq_right.2 hsubE] at h1
   have hKlay : K ≤ GLAPLayer p (cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y)) :=
@@ -1636,19 +1360,19 @@ theorem alpha_Kay_comps (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup 
       Subgroup.normalizer ((Jpart p (Ipart p L b) a ⊓ cx y : Subgroup G) : Set G) := by
     intro g hg
     have hgs : g ∈ cx a ⊓ cx y := by
-      have := y9x_layer_le p _ hg
+      have := HardMathSupport.Solomon.Proving.lbUp_layer_le_self p _ hg
       rw [hcs_ay] at this
       exact this
     have hgJ : g ∈ GLAPLayer p (cx a) := hbal_ay (by rw [hcs_ay] at hg; exact hg)
-    exact y9x_normalizer_inf (y9x_le_normalizer_closureIn _ _ hgJ) (Subgroup.le_normalizer hgs.2)
+    exact WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_closureIn_S4S _ _ hgJ) (Subgroup.le_normalizer hgs.2)
   have hKay_S : Kf p K (Subgroup.zpowers a ⊔ Subgroup.zpowers y) ≤ Jpart p (Ipart p L b) a ⊓ cx y :=
-    y9x_closureIn_le (le_inf hKJ hKcy) hLayS
+    l49c_closureIn_le (le_inf hKJ hKcy) hLayS
   have hKay_lay : Kf p K (Subgroup.zpowers a ⊔ Subgroup.zpowers y) ≤
       GLAPLayer p (cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y)) :=
-    y9x_closureIn_le hKlay (fun g hg => Subgroup.le_normalizer hg)
+    l49c_closureIn_le hKlay (fun g hg => Subgroup.le_normalizer hg)
   have hKay_norm : GLAPLayer p (cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y)) ≤
       Subgroup.normalizer ((Kf p K (Subgroup.zpowers a ⊔ Subgroup.zpowers y) : Subgroup G) : Set G) :=
-    y9x_le_normalizer_closureIn K _
+    le_normalizer_closureIn_S4S K _
   have hKay_sn_lay : IsSubnormal (Kf p K (Subgroup.zpowers a ⊔ Subgroup.zpowers y))
       (GLAPLayer p (cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y))) :=
     IsSubnormal.step hKay_lay
@@ -1656,7 +1380,7 @@ theorem alpha_Kay_comps (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup 
       (IsSubnormal.refl _)
   have hKay_sn : IsSubnormal (Kf p K (Subgroup.zpowers a ⊔ Subgroup.zpowers y))
       (cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y)) :=
-    hKay_sn_lay.trans (y9xA_layer_sn p _)
+    hKay_sn_lay.trans (S265.s265_layer_sn p _)
   have hS_le : Jpart p (Ipart p L b) a ⊓ cx y ≤ cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y) := by
     rw [hcs_ay]; exact inf_le_inf_right _ hJcx
   have hsn : IsSubnormal (Kf p K (Subgroup.zpowers a ⊔ Subgroup.zpowers y))
@@ -1675,17 +1399,17 @@ theorem alpha_Kxy_comps (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup 
   have hDE : Dgrp b x ≤ E := by rw [hE]; exact le_sup_left
   have hyE : y ∈ E := by rw [hE]; exact Subgroup.mem_sup_right (Subgroup.mem_zpowers y)
   have hxE : x ∈ E := hDE (Subgroup.subset_closure (by simp))
-  have hEel : IsElemAbelian p E := isElemAbelian_mono (sstar_triple h.star).1.1 hEB
+  have hEel : IsElemAbelian p E := MovingAround.l1110_isElemAbelian_of_le (sstar_triple h.star).1.1 hEB
   have hLc : GLAPComponent p (cx x) L := (sstar_triple h.star).2.2
   have hx1 : x ≠ 1 := (sstar_triple h.star).2.1.2.1
-  have hCx : cx x ≠ ⊤ := centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hx1
+  have hCx : cx x ≠ ⊤ := asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hx1
   have hLx : GLAPLayer p (cx x) = L := sstar_layer hc h.star
   have hcsE_le : ∀ z ∈ E, cs E ≤ cx z := fun z hz =>
     Subgroup.centralizer_le (Set.singleton_subset_iff.2 (SetLike.mem_coe.2 hz))
   have hKcs : K ≤ cs E := hK.1.trans inf_le_right
   have hKL : K ≤ L := hK.1.trans inf_le_left
   have hKcy : K ≤ cx y := hKcs.trans (hcsE_le y hyE)
-  have hcs_xy : cs (Subgroup.zpowers x ⊔ Subgroup.zpowers y) = cx x ⊓ cx y := y9x_cs_pair x y
+  have hcs_xy : cs (Subgroup.zpowers x ⊔ Subgroup.zpowers y) = cx x ⊓ cx y := casealpha_cs_pair x y
   have hAYE : Subgroup.zpowers x ⊔ Subgroup.zpowers y ≤ E :=
     sup_le (Subgroup.zpowers_le.2 hxE) (Subgroup.zpowers_le.2 hyE)
   have hsubE : cs E ≤ cs (Subgroup.zpowers x ⊔ Subgroup.zpowers y) :=
@@ -1693,7 +1417,7 @@ theorem alpha_Kxy_comps (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup 
   have hEX : E ≤ cs (Subgroup.zpowers x ⊔ Subgroup.zpowers y) := fun e he => by
     rw [Subgroup.mem_centralizer_iff]
     intro g hg
-    exact isElemAbelian_commute hEel (hAYE hg) he
+    exact RankThreeUC.S15.tiPair_comm hEel (hAYE hg) he
   have hsub_x : cs (Subgroup.zpowers x ⊔ Subgroup.zpowers y) ≤ cx x := by
     rw [hcs_xy]; exact inf_le_left
   have hXtop : cs (Subgroup.zpowers x ⊔ Subgroup.zpowers y) ≠ ⊤ :=
@@ -1701,7 +1425,7 @@ theorem alpha_Kxy_comps (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup 
   have hXK : CFSG.Open.IsKGroup ↥(cs (Subgroup.zpowers x ⊔ Subgroup.zpowers y)) :=
     isKGroup_of_isKProper hc.ctx.kProper hXtop
   have hsnE : IsSubnormal (L ⊓ cs E) (cs E) := by
-    have hsn := isSubnormal_inf hLc.2.1 (cs E)
+    have hsn := IsSubnormal.inf hLc.2.1 (cs E)
     rwa [inf_eq_right.2 (hcsE_le x hxE)] at hsn
   have hK_cs : GLAPComponent p (cs E) K := glaPComponent_of_isSubnormal' hp hsnE hK
   have hK_layer : K ≤ GLAPLayer p (cs E) := by
@@ -1710,7 +1434,7 @@ theorem alpha_Kxy_comps (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup 
   have hE_layer : GLAPLayer p (cs E) ≤ GLAPLayer p (cs (Subgroup.zpowers x ⊔ Subgroup.zpowers y)) := by
     have h1 := glaPLayer_inf_centralizer_le hp hin.l105.lbal
       (X := cs (Subgroup.zpowers x ⊔ Subgroup.zpowers y)) (P := E)
-      (by rw [sup_eq_left.2 hEX]; exact hXK) (isPGroup_of_isElemAbelian hEel)
+      (by rw [sup_eq_left.2 hEX]; exact hXK) (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEel)
       (hEX.trans Subgroup.le_normalizer)
     rwa [inf_eq_right.2 hsubE] at h1
   have hKlay : K ≤ GLAPLayer p (cs (Subgroup.zpowers x ⊔ Subgroup.zpowers y)) :=
@@ -1719,21 +1443,21 @@ theorem alpha_Kxy_comps (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup 
       Subgroup.normalizer ((L ⊓ cx y : Subgroup G) : Set G) := by
     intro g hg
     have hgs : g ∈ cx x ⊓ cx y := by
-      have := y9x_layer_le p _ hg
+      have := HardMathSupport.Solomon.Proving.lbUp_layer_le_self p _ hg
       rw [hcs_xy] at this
       exact this
     have hgL : g ∈ Subgroup.normalizer (GLAPLayer p (cx x) : Set G) :=
-      mem_normalizer_glaPLayer (Subgroup.le_normalizer hgs.1)
+      HardMathSupport.Solomon.UniquenessMaximal.Sec7.mem_normalizer_glaPLayer (Subgroup.le_normalizer hgs.1)
     rw [hLx] at hgL
-    exact y9x_normalizer_inf hgL (Subgroup.le_normalizer hgs.2)
+    exact WeakClosure81.seven_twelve_root_mem_normalizer_inf hgL (Subgroup.le_normalizer hgs.2)
   have hKxy_S : Kf p K (Subgroup.zpowers x ⊔ Subgroup.zpowers y) ≤ L ⊓ cx y :=
-    y9x_closureIn_le (le_inf hKL hKcy) hLayS
+    l49c_closureIn_le (le_inf hKL hKcy) hLayS
   have hKxy_lay : Kf p K (Subgroup.zpowers x ⊔ Subgroup.zpowers y) ≤
       GLAPLayer p (cs (Subgroup.zpowers x ⊔ Subgroup.zpowers y)) :=
-    y9x_closureIn_le hKlay (fun g hg => Subgroup.le_normalizer hg)
+    l49c_closureIn_le hKlay (fun g hg => Subgroup.le_normalizer hg)
   have hKxy_norm : GLAPLayer p (cs (Subgroup.zpowers x ⊔ Subgroup.zpowers y)) ≤
       Subgroup.normalizer ((Kf p K (Subgroup.zpowers x ⊔ Subgroup.zpowers y) : Subgroup G) : Set G) :=
-    y9x_le_normalizer_closureIn K _
+    le_normalizer_closureIn_S4S K _
   have hKxy_sn_lay : IsSubnormal (Kf p K (Subgroup.zpowers x ⊔ Subgroup.zpowers y))
       (GLAPLayer p (cs (Subgroup.zpowers x ⊔ Subgroup.zpowers y))) :=
     IsSubnormal.step hKxy_lay
@@ -1741,7 +1465,7 @@ theorem alpha_Kxy_comps (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup 
       (IsSubnormal.refl _)
   have hKxy_sn : IsSubnormal (Kf p K (Subgroup.zpowers x ⊔ Subgroup.zpowers y))
       (cs (Subgroup.zpowers x ⊔ Subgroup.zpowers y)) :=
-    hKxy_sn_lay.trans (y9xA_layer_sn p _)
+    hKxy_sn_lay.trans (S265.s265_layer_sn p _)
   have hS_le : L ⊓ cx y ≤ cs (Subgroup.zpowers x ⊔ Subgroup.zpowers y) := by
     rw [hcs_xy]; exact inf_le_inf_right _ hLc.1
   have hsn : IsSubnormal (Kf p K (Subgroup.zpowers x ⊔ Subgroup.zpowers y)) (L ⊓ cx y) := by
@@ -1784,74 +1508,6 @@ private theorem y9xB_normalizer_iSup (𝒞 : Set (Subgroup G)) {g : G}
     have e : g⁻¹ * (g * w * g⁻¹) * g⁻¹⁻¹ = w := by group
     rwa [e] at hw'
 
-omit [Finite G] in
-private theorem y9x_closureIn_eq_iSup (I H : Subgroup G) :
-    closureIn I H = ⨆ g ∈ H, GLBConj g I := by
-  apply le_antisymm
-  · unfold closureIn
-    refine iSup₂_le fun g hg => ?_
-    refine le_iSup₂_of_le g⁻¹ (H.inv_mem hg) (le_of_eq ?_)
-    simp [GLBConj]
-  · refine iSup₂_le fun g hg => ?_
-    refine le_iSup₂_of_le g⁻¹ (H.inv_mem hg) (le_of_eq ?_)
-    simp [GLBConj]
-
-private theorem y9x_zpowers_eq {p : ℕ} (hp : p.Prime) {g x : G} (hxo : orderOf x = p)
-    (hgp : g ^ p = 1) (hg : g ∈ Subgroup.zpowers x) (hg1 : g ≠ 1) :
-    Subgroup.zpowers g = Subgroup.zpowers x := by
-  have hgo : orderOf g = p := by
-    rcases (Nat.dvd_prime hp).1 (orderOf_dvd_of_pow_eq_one hgp) with h | h
-    · exact absurd (orderOf_eq_one_iff.1 h) hg1
-    · exact h
-  apply Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.2 hg)
-  rw [Nat.card_zpowers, Nat.card_zpowers, hgo, hxo]
-
-private theorem y9x_zpowers_inf_eq_bot {p : ℕ} (hp : p.Prime) {E : Subgroup G}
-    (hel : IsElemAbelian p E) {x a : G} (hxE : x ∈ E) (haE : a ∈ E)
-    (hxa : Subgroup.zpowers x ≠ Subgroup.zpowers a) :
-    Subgroup.zpowers x ⊓ Subgroup.zpowers a = ⊥ := by
-  have : Fact p.Prime := ⟨hp⟩
-  rw [eq_bot_iff]
-  rintro g ⟨h1, h2⟩
-  rw [Subgroup.mem_bot]
-  by_contra hg1
-  have hx1 : x ≠ 1 := by
-    rintro rfl
-    apply hg1
-    simpa using h1
-  have ha1 : a ≠ 1 := by
-    rintro rfl
-    apply hg1
-    simpa using h2
-  have hgE : g ∈ E := Subgroup.zpowers_le.2 hxE h1
-  have hgp : g ^ p = 1 := hel.2 g hgE
-  have e1 : Subgroup.zpowers g = Subgroup.zpowers x :=
-    y9x_zpowers_eq hp (orderOf_eq_prime (hel.2 x hxE) hx1) hgp h1 hg1
-  have e2 : Subgroup.zpowers g = Subgroup.zpowers a :=
-    y9x_zpowers_eq hp (orderOf_eq_prime (hel.2 a haE) ha1) hgp h2 hg1
-  exact hxa (e1.symm.trans e2)
-
-private theorem y9x_dgrp_eq {p : ℕ} (hp : p.Prime) {D : Subgroup G} (hDel : IsElemAbelian p D)
-    (hDc : Nat.card D = p ^ 2) {a x : G} (ha : a ∈ D) (hx : x ∈ D) (ha1 : a ≠ 1) (hx1 : x ≠ 1)
-    (hxa : Subgroup.zpowers x ≠ Subgroup.zpowers a) :
-    D = Subgroup.zpowers a ⊔ Subgroup.zpowers x := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hza : Subgroup.zpowers a ≤ D := Subgroup.zpowers_le.2 ha
-  have hzx : Subgroup.zpowers x ≤ D := Subgroup.zpowers_le.2 hx
-  have hnorm : Subgroup.zpowers x ≤ Subgroup.normalizer ((Subgroup.zpowers a : Subgroup G) : Set G) :=
-    fun g hg => Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun h hh =>
-      isElemAbelian_commute hDel (hza hh) (hzx hg))
-  have hinf : Subgroup.zpowers a ⊓ Subgroup.zpowers x = ⊥ := by
-    rw [inf_comm]
-    exact y9x_zpowers_inf_eq_bot hp hDel hx ha hxa
-  have hcardS : Nat.card (Subgroup.zpowers a ⊔ Subgroup.zpowers x : Subgroup G) = p ^ 2 := by
-    have h1 := card_sup_mul_card_inf_of_le_normalizer hnorm
-    rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers,
-      orderOf_eq_prime (hDel.2 a (hza (Subgroup.mem_zpowers a))) ha1,
-      orderOf_eq_prime (hDel.2 x (hzx (Subgroup.mem_zpowers x))) hx1] at h1
-    rw [h1, sq]
-  exact (Subgroup.eq_of_le_of_card_ge (sup_le hza hzx) (hDc.trans hcardS.symm).le).symm
-
 theorem alpha_Kay_norm_gen (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} {x : G} {L : Subgroup G}
     {b a : G} (h : Cfg p B x L b) (ac : AlphaCtx G p B x L b a) {y : G}
     {E K : Subgroup G} (hk : AlphaKData p B x L b a y E K) :
@@ -1864,7 +1520,7 @@ theorem alpha_Kay_norm_gen (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgro
   have : Fact p.Prime := ⟨hp⟩
   have hBel : IsElemAbelian p B := B_el h
   have hBcomm : ∀ g ∈ B, ∀ g' ∈ B, g * g' = g' * g := fun g hg g' hg' =>
-    isElemAbelian_commute hBel hg hg'
+    RankThreeUC.S15.tiPair_comm hBel hg hg'
   have ha : a ∈ Dgrp b x := ac.mem
   have ha1 : a ≠ 1 := fun h1 => ac.not_x (h1 ▸ Subgroup.one_mem _)
   obtain ⟨hDB, hDel, hDc⟩ := dgrp_facts hc h
@@ -1885,19 +1541,19 @@ theorem alpha_Kay_norm_gen (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgro
   have ha_pow : a ^ p = 1 := hDel.2 a ha
   have hxo : orderOf x = p := orderOf_eq_prime hx_pow hx1
   have hxna : x ∉ Subgroup.zpowers a := fun hxa' =>
-    hxa (y9x_zpowers_eq hp (orderOf_eq_prime ha_pow ha1) hx_pow hxa' hx1)
+    hxa (casealpha_zpowers_eq hp (orderOf_eq_prime ha_pow ha1) hx_pow hxa' hx1)
   have hDeqb : Dgrp b x = Subgroup.zpowers b ⊔ Subgroup.zpowers x :=
-    y9x_dgrp_eq hp hDel hDc hbD hxD hb1 hx1 hxb
+    casealpha_dgrp_eq hp hDel hDc hbD hxD hb1 hx1 hxb
   have hDeq : Dgrp b x = Subgroup.zpowers a ⊔ Subgroup.zpowers x :=
-    y9x_dgrp_eq hp hDel hDc ha hxD ha1 hx1 hxa
-  have hCa : cx a ≠ ⊤ := centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian ha1
-  have hCx : cx x ≠ ⊤ := centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hx1
+    casealpha_dgrp_eq hp hDel hDc ha hxD ha1 hx1 hxa
+  have hCa : cx a ≠ ⊤ := asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian ha1
+  have hCx : cx x ≠ ⊤ := asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hx1
   have hcaK : CFSG.Open.IsKGroup ↥(cx a) := isKGroup_of_isKProper hc.ctx.kProper hCa
   have hLc : GLAPComponent p (cx x) L := (sstar_triple h.star).2.2
   have hLK : CFSG.Open.IsKGroup ↥L := isKGroup_of_isKProper hc.ctx.kProper
     (fun e => hCx (top_le_iff.1 (by rw [← e]; exact hLc.1)))
   have hcm_a : CentMod p (Jpart p (Ipart p L b) a) a :=
-    centMod_of_mem_centralizer ((y9x_mem_centralizer_iff _ a).2 hJc.1)
+    Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer ((casealpha_mem_centralizer_iff _ a).2 hJc.1)
   have hDE : Dgrp b x ≤ E := by rw [hk.E_def]; exact le_sup_left
   have hyE : y ∈ E := by rw [hk.E_def]; exact Subgroup.mem_sup_right (Subgroup.mem_zpowers y)
   have haE : a ∈ E := hDE ha
@@ -1905,8 +1561,8 @@ theorem alpha_Kay_norm_gen (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgro
   have hbE : b ∈ E := hDE hbD
   have hEB : E ≤ B := hk.E_B
   have hyB : y ∈ B := hk.y_B
-  have hEel : IsElemAbelian p E := isElemAbelian_mono hBel hEB
-  have hEN : E ≤ Subgroup.normalizer (L : Set G) := hEB.trans (sstar_norm h.star)
+  have hEel : IsElemAbelian p E := MovingAround.l1110_isElemAbelian_of_le hBel hEB
+  have hEN : E ≤ Subgroup.normalizer (L : Set G) := hEB.trans (IsSStarMax.normalizes h.star)
   have hEF : E = (Subgroup.zpowers a ⊔ Subgroup.zpowers y) ⊔ Subgroup.zpowers x := by
     rw [hk.E_def, hDeq, sup_right_comm]
   have hEb : E = (Subgroup.zpowers b ⊔ Subgroup.zpowers x) ⊔ Subgroup.zpowers y := by
@@ -1926,17 +1582,17 @@ theorem alpha_Kay_norm_gen (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgro
   have hXK : CFSG.Open.IsKGroup ↥(Subgroup.centralizer
       ((Subgroup.zpowers a ⊔ Subgroup.zpowers y : Subgroup G) : Set G)) :=
     isKGroup_of_isKProper hc.ctx.kProper hXtop
-  have hxel : IsElemAbelian p (Subgroup.zpowers x) := isElemAbelian_mono hEel (Subgroup.zpowers_le.2 hxE)
+  have hxel : IsElemAbelian p (Subgroup.zpowers x) := MovingAround.l1110_isElemAbelian_of_le hEel (Subgroup.zpowers_le.2 hxE)
   have hcsE_le : Subgroup.centralizer ((E : Subgroup G) : Set G) ≤ cx x :=
     Subgroup.centralizer_le (Set.singleton_subset_iff.2 (SetLike.mem_coe.2 hxE))
   have hK_csE : GLAPComponent p (Subgroup.centralizer ((E : Subgroup G) : Set G)) K := by
     refine glaPComponent_of_isSubnormal' hp ?_ hk.K_comp
-    have hsn := isSubnormal_inf hLc.2.1 (Subgroup.centralizer ((E : Subgroup G) : Set G))
+    have hsn := IsSubnormal.inf hLc.2.1 (Subgroup.centralizer ((E : Subgroup G) : Set G))
     rwa [inf_eq_right.2 hcsE_le] at hsn
   have hcsE : Subgroup.centralizer ((E : Subgroup G) : Set G) =
       Subgroup.centralizer ((Subgroup.zpowers a ⊔ Subgroup.zpowers y : Subgroup G) : Set G) ⊓
         Subgroup.centralizer ((Subgroup.zpowers x : Subgroup G) : Set G) := by
-    rw [hEF, y9x_cs_sup]
+    rw [hEF, UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf]
   have hK_cs : GLAPComponent p (Subgroup.centralizer ((Subgroup.zpowers a ⊔ Subgroup.zpowers y : Subgroup G) :
       Set G) ⊓ Subgroup.centralizer ((Subgroup.zpowers x : Subgroup G) : Set G)) K := by
     rw [← hcsE]
@@ -1944,15 +1600,15 @@ theorem alpha_Kay_norm_gen (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgro
   obtain ⟨𝒞, hC1, hC2, hC3, hC4⟩ :=
     hin.l105.l103.lemma102.i183 G _ hXK p hp (Subgroup.zpowers x) (Subgroup.zpowers_le.2 hxF) hxel K hK_cs
   have hW : Kf p K (Subgroup.zpowers a ⊔ Subgroup.zpowers y) = ⨆ L' ∈ 𝒞, L' := by
-    rw [Kf, y9x_closureIn_eq_iSup, hC2]
+    rw [Kf, closureIn_eq_iSup_gLBConj, hC2]
   have hMK : ∀ L' ∈ 𝒞, L' ≤ Kf p K (Subgroup.zpowers a ⊔ Subgroup.zpowers y) := fun L' hL' => by
     rw [hW]
     exact le_iSup₂ (f := fun M (_ : M ∈ 𝒞) => M) L' hL'
   have hKF_le : Kf p K (Subgroup.zpowers a ⊔ Subgroup.zpowers y) ≤
       Subgroup.centralizer ((Subgroup.zpowers a ⊔ Subgroup.zpowers y : Subgroup G) : Set G) :=
-    y9x_closureIn_le (hk.K_comp.1.trans (inf_le_right.trans
+    l49c_closureIn_le (hk.K_comp.1.trans (inf_le_right.trans
       (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hFE))))
-      (fun g hg => Subgroup.le_normalizer (y9x_layer_le p _ hg))
+      (fun g hg => Subgroup.le_normalizer (HardMathSupport.Solomon.Proving.lbUp_layer_le_self p _ hg))
   have hWF : (⨆ L' ∈ 𝒞, L') ≤
       Subgroup.centralizer ((Subgroup.zpowers a ⊔ Subgroup.zpowers y : Subgroup G) : Set G) := by
     rw [← hW]
@@ -1998,7 +1654,7 @@ theorem alpha_Kay_norm_gen (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgro
         refine glaPComponent_of_le hp hK_cs ?_ ?_
         · refine le_inf ?_ (hk.K_comp.1.trans (inf_le_right.trans hcsE_le))
           rw [← hW]
-          exact y9x_le_closureIn K (Subgroup.one_mem _)
+          exact casealpha_le_closureIn K (Subgroup.one_mem _)
         · exact inf_le_inf hWF (le_of_eq (y9x_cs_zpowers x).symm)
       have hx3 : x ^ 3 = 1 := hx_pow
       obtain ⟨k, hkL2⟩ := hin.l2cent (Jpart 3 (Ipart 3 L b) a ⊓ cx y) (⨆ L' ∈ 𝒞, L') 𝒞 x m
@@ -2023,15 +1679,15 @@ theorem alpha_Kay_norm_gen (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgro
     have hy3 : y ^ 3 = 1 := hBel.2 y hyB
     have hyx : y ∉ Subgroup.zpowers x := fun hyx' => by
       have hyy : Subgroup.zpowers y = Subgroup.zpowers x :=
-        y9x_zpowers_eq hp hxo hy3 hyx' hk.y_ne
+        casealpha_zpowers_eq hp hxo hy3 hyx' hk.y_ne
       exact hnot (by rw [← hyy]; exact hk.y_inn)
     have hcomm : x * y = y * x := hBcomm x hxB y hyB
     obtain ⟨n, -, hnG2, -⟩ := alpha_I_G2n hc hin h ac hG2
     have hKI : K ≤ Ipart 3 L b :=
       glaPComponent_le_glaPLayer_centralizer_singleton hp hin.l105.lbal hLK hEel hEN hbE hk.K_comp
-    have hIsub : Ipart 3 L b ≤ L ⊓ cx b := y9x_layer_le 3 _
+    have hIsub : Ipart 3 L b ≤ L ⊓ cx b := HardMathSupport.Solomon.Proving.lbUp_layer_le_self 3 _
     have hcsE' : Subgroup.centralizer ((E : Subgroup G) : Set G) = cx b ⊓ cx x ⊓ cx y := by
-      rw [hEb, y9x_cs_sup, y9x_cs_sup, y9x_cs_zpowers, y9x_cs_zpowers, y9x_cs_zpowers]
+      rw [hEb, UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf, UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf, y9x_cs_zpowers, y9x_cs_zpowers, y9x_cs_zpowers]
     have hcsEy : Subgroup.centralizer ((E : Subgroup G) : Set G) ≤ cx y := by
       rw [hcsE']
       exact inf_le_right
@@ -2057,10 +1713,6 @@ theorem alpha_Kay_norm (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G
       x ∈ Subgroup.normalizer (M : Set G) :=
   alpha_Kay_norm_gen hc hin h ac hd.toK
 
-omit [Finite G] in
-private theorem y9x_cs_zpowers' (z : G) : cs (Subgroup.zpowers z) = cx z :=
-  y9x_cs_zpowers z
-
 private theorem y9xC_Kay_comps (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} {x : G} {L : Subgroup G}
     {b a : G} (h : Cfg p B x L b) (ac : AlphaCtx G p B x L b a) {E₀ F : Subgroup G} {y : G}
     {E K : Subgroup G} (hd : AlphaData p B x L b a E₀ F y E K) (M : Subgroup G)
@@ -2076,7 +1728,7 @@ private theorem y9xC_Kay_comps (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Su
   have hxD : x ∈ Dgrp b x := Subgroup.subset_closure (by simp)
   have hbD : b ∈ Dgrp b x := Subgroup.subset_closure (by simp)
   have hDeq : Dgrp b x = Subgroup.zpowers a ⊔ Subgroup.zpowers x :=
-    y9x_dgrp_eq hp hDel hDc ha hxD ha1 hx1 hxa
+    casealpha_dgrp_eq hp hDel hDc ha hxD ha1 hx1 hxa
   have hDE : Dgrp b x ≤ E := by rw [hd.E_def]; exact le_sup_left
   have hyE : y ∈ E := by rw [hd.E_def]; exact Subgroup.mem_sup_right (Subgroup.mem_zpowers y)
   have haE : a ∈ E := hDE ha
@@ -2084,35 +1736,35 @@ private theorem y9xC_Kay_comps (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Su
   have hbE : b ∈ E := hDE hbD
   have hyE0 : y ∈ E₀ := hd.F_E₀ hd.y_F
   have hEE₀ : E ≤ E₀ := by rw [hd.E_def]; exact sup_le hd.D_E₀ (Subgroup.zpowers_le.2 hyE0)
-  have hEel : IsElemAbelian p E := isElemAbelian_mono hd.E₀_el hEE₀
-  have hEN : E ≤ Subgroup.normalizer (L : Set G) := (hEE₀.trans hd.E₀_B).trans (sstar_norm h.star)
+  have hEel : IsElemAbelian p E := MovingAround.l1110_isElemAbelian_of_le hd.E₀_el hEE₀
+  have hEN : E ≤ Subgroup.normalizer (L : Set G) := (hEE₀.trans hd.E₀_B).trans (IsSStarMax.normalizes h.star)
   have hLc : GLAPComponent p (cx x) L := (sstar_triple h.star).2.2
-  have hCx : cx x ≠ ⊤ := centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hx1
+  have hCx : cx x ≠ ⊤ := asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hx1
   have hLK : CFSG.Open.IsKGroup ↥L :=
     isKGroup_of_isKProper hc.ctx.kProper (fun e => hCx (top_le_iff.1 (by rw [← e]; exact hLc.1)))
-  have hCa : cx a ≠ ⊤ := centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian ha1
+  have hCa : cx a ≠ ⊤ := asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian ha1
   have hcaK : CFSG.Open.IsKGroup ↥(cx a) := isKGroup_of_isKProper hc.ctx.kProper hCa
   have hcsE_le : ∀ z ∈ E, cs E ≤ cx z := fun z hz =>
     Subgroup.centralizer_le (Set.singleton_subset_iff.2 (SetLike.mem_coe.2 hz))
   have hKI : K ≤ Ipart p L b :=
     glaPComponent_le_glaPLayer_centralizer_singleton hp hin.l105.lbal hLK hEel hEN hbE hd.K_comp
-  have hKJ : K ≤ Jpart p (Ipart p L b) a := hKI.trans (y9x_le_closureIn _ (Subgroup.one_mem _))
+  have hKJ : K ≤ Jpart p (Ipart p L b) a := hKI.trans (casealpha_le_closureIn _ (Subgroup.one_mem _))
   have hKcs : K ≤ cs E := hd.K_comp.1.trans inf_le_right
   have hKcy : K ≤ cx y := hKcs.trans (hcsE_le y hyE)
-  have hcs_ay : cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y) = cx a ⊓ cx y := y9x_cs_pair a y
-  have hyca : y ∈ cx a := Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hEel hyE haE)
+  have hcs_ay : cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y) = cx a ⊓ cx y := casealpha_cs_pair a y
+  have hyca : y ∈ cx a := Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hEel hyE haE)
   have hEF : E = (Subgroup.zpowers a ⊔ Subgroup.zpowers y) ⊔ Subgroup.zpowers x := by
     rw [hd.E_def, hDeq, sup_right_comm]
   have hcsE : Subgroup.centralizer ((E : Subgroup G) : Set G) =
       Subgroup.centralizer (((Subgroup.zpowers a ⊔ Subgroup.zpowers y : Subgroup G)) : Set G) ⊓ cx x := by
-    rw [hEF, y9x_cs_sup (Subgroup.zpowers a ⊔ Subgroup.zpowers y) (Subgroup.zpowers x), y9x_cs_zpowers x]
+    rw [hEF, UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf (Subgroup.zpowers a ⊔ Subgroup.zpowers y) (Subgroup.zpowers x), y9x_cs_zpowers x]
   have hsubL : IsSubnormal (L ⊓ cs E) (cs E) := by
-    have := isSubnormal_inf hLc.2.1 (cs E)
+    have := IsSubnormal.inf hLc.2.1 (cs E)
     rwa [inf_eq_right.2 (hcsE_le x hxE)] at this
   have hxX : x ∈ Subgroup.centralizer ((Subgroup.zpowers a ⊔ Subgroup.zpowers y : Subgroup G) : Set G) :=
-    (y9x_mem_centralizer_iff _ x).2 (sup_le
-      (Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hEel haE hxE)))
-      (Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hEel hyE hxE))))
+    (casealpha_mem_centralizer_iff _ x).2 (sup_le
+      (Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hEel haE hxE)))
+      (Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hEel hyE hxE))))
   have hXa : Subgroup.centralizer ((Subgroup.zpowers a ⊔ Subgroup.zpowers y : Subgroup G) : Set G) ≤ cx a := by
     rw [← y9x_cs_zpowers a]
     exact Subgroup.centralizer_le (SetLike.coe_subset_coe.2 le_sup_left)
@@ -2125,7 +1777,7 @@ private theorem y9xC_Kay_comps (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Su
     sup_eq_left.2 (Subgroup.zpowers_le.2 hxX)
   have hbalX := glaPLayer_inf_centralizer_le (X := Subgroup.centralizer ((Subgroup.zpowers a ⊔ Subgroup.zpowers y : Subgroup G) : Set G))
     (P := Subgroup.zpowers x) hp hin.l105.lbal (by rw [hXsup]; exact hXK)
-    (isPGroup_of_isElemAbelian (isElemAbelian_mono hEel (Subgroup.zpowers_le.2 hxE)))
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian (MovingAround.l1110_isElemAbelian_of_le hEel (Subgroup.zpowers_le.2 hxE)))
     ((Subgroup.zpowers_le.2 hxX).trans Subgroup.le_normalizer)
   have hXx : Subgroup.centralizer ((Subgroup.zpowers a ⊔ Subgroup.zpowers y : Subgroup G) : Set G) ⊓
       Subgroup.centralizer ((Subgroup.zpowers x : Subgroup G) : Set G) =
@@ -2143,47 +1795,47 @@ private theorem y9xC_Kay_comps (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Su
     exact h1.trans (h2.trans h3)
   have hKay_le_layer : Kf p K (Subgroup.zpowers a ⊔ Subgroup.zpowers y) ≤
       GLAPLayer p (cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y)) :=
-    y9x_closureIn_le hK_layer (fun g hg => Subgroup.le_normalizer hg)
+    l49c_closureIn_le hK_layer (fun g hg => Subgroup.le_normalizer hg)
   have hLay_sub : IsSubnormal (GLAPLayer p (cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y)))
       (cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y)) :=
-    IsSubnormal.step (layer_le p _)
-      ((Subgroup.normal_subgroupOf_iff_le_normalizer (layer_le p _)).2
-        (fun g hg => mem_normalizer_glaPLayer (Subgroup.le_normalizer hg)))
+    IsSubnormal.step (HardMathSupport.Solomon.Proving.lbUp_layer_le_self p _)
+      ((Subgroup.normal_subgroupOf_iff_le_normalizer (HardMathSupport.Solomon.Proving.lbUp_layer_le_self p _)).2
+        (fun g hg => HardMathSupport.Solomon.UniquenessMaximal.Sec7.mem_normalizer_glaPLayer (Subgroup.le_normalizer hg)))
       (IsSubnormal.refl _)
   have hKay_sub : IsSubnormal (Kf p K (Subgroup.zpowers a ⊔ Subgroup.zpowers y))
       (cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y)) :=
     IsSubnormal.step hKay_le_layer
-      ((Subgroup.normal_subgroupOf_iff_le_normalizer hKay_le_layer).2 (y9x_le_normalizer_closureIn K _))
+      ((Subgroup.normal_subgroupOf_iff_le_normalizer hKay_le_layer).2 (le_normalizer_closureIn_S4S K _))
       hLay_sub
   have hbal_ay : GLAPLayer p (cx a ⊓ cx y) ≤ GLAPLayer p (cx a) := by
-    rw [← y9x_cs_zpowers' y]
+    rw [← T123CB.cs_zpowers y]
     refine glaPLayer_inf_centralizer_le hp hin.l105.lbal ?_
-      (isPGroup_of_isElemAbelian (isElemAbelian_mono hEel (Subgroup.zpowers_le.2 hyE)))
+      (RankThreeTheoremC.isPGroup_of_openIsElemAbelian (MovingAround.l1110_isElemAbelian_of_le hEel (Subgroup.zpowers_le.2 hyE)))
       ((Subgroup.zpowers_le.2 hyca).trans Subgroup.le_normalizer)
     rw [sup_eq_left.2 (Subgroup.zpowers_le.2 hyca)]
     exact hcaK
   have hK_ay_le : Kf p K (Subgroup.zpowers a ⊔ Subgroup.zpowers y) ≤ Jpart p (Ipart p L b) a ⊓ cx y := by
-    refine y9x_closureIn_le (le_inf hKJ hKcy) ?_
+    refine l49c_closureIn_le (le_inf hKJ hKcy) ?_
     intro g hg
     have hgs : g ∈ cx a ⊓ cx y := by
-      have := y9x_layer_le p _ hg
+      have := HardMathSupport.Solomon.Proving.lbUp_layer_le_self p _ hg
       rw [hcs_ay] at this
       exact this
     have hgJ : g ∈ GLAPLayer p (cx a) := hbal_ay (by rw [hcs_ay] at hg; exact hg)
-    exact y9x_normalizer_inf (y9x_le_normalizer_closureIn _ _ hgJ) (Subgroup.le_normalizer hgs.2)
+    exact WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_closureIn_S4S _ _ hgJ) (Subgroup.le_normalizer hgs.2)
   have hY_le : Jpart p (Ipart p L b) a ⊓ cx y ≤ cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y) := by
     rw [hcs_ay]
     exact inf_le_inf_right _ (Jpart_le_cx h ha)
   have hsub2 : IsSubnormal (Kf p K (Subgroup.zpowers a ⊔ Subgroup.zpowers y))
       (Jpart p (Ipart p L b) a ⊓ cx y) := by
-    have := isSubnormal_inf hKay_sub (Jpart p (Ipart p L b) a ⊓ cx y)
+    have := IsSubnormal.inf hKay_sub (Jpart p (Ipart p L b) a ⊓ cx y)
     rwa [inf_eq_left.2 hK_ay_le, inf_eq_right.2 hY_le] at this
   exact glaPComponent_of_isSubnormal' hp hsub2 hM
 
 omit [Finite G] in
 private theorem y9xC_closureIn_self {J : Subgroup G} {y : G}
     (hy : y ∈ Subgroup.normalizer (J : Set G)) : closureIn J (Subgroup.zpowers y) = J :=
-  le_antisymm (y9x_closureIn_le le_rfl (Subgroup.zpowers_le.2 hy)) (y9x_le_closureIn J (Subgroup.one_mem _))
+  le_antisymm (l49c_closureIn_le le_rfl (Subgroup.zpowers_le.2 hy)) (casealpha_le_closureIn J (Subgroup.one_mem _))
 
 private theorem y9xC_not_td4_of_L2 (hd : CatDistinctAt) {S : Type} [Group S] [Finite S] {k : ℕ}
     (h1 : catalogIs S (isL2n k)) (h2 : catalogIs S (onLie fun | .trialityD4 _ => True | _ => False)) :
@@ -2216,14 +1868,14 @@ theorem alpha_Kay_acts (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G
   have hbE : b ∈ E := hDE hbD
   have hyE0 : y ∈ E₀ := hd.F_E₀ hd.y_F
   have hEE₀ : E ≤ E₀ := by rw [hd.E_def]; exact sup_le hd.D_E₀ (Subgroup.zpowers_le.2 hyE0)
-  have hEel : IsElemAbelian p E := isElemAbelian_mono hd.E₀_el hEE₀
-  have hEN : E ≤ Subgroup.normalizer (L : Set G) := (hEE₀.trans hd.E₀_B).trans (sstar_norm h.star)
+  have hEel : IsElemAbelian p E := MovingAround.l1110_isElemAbelian_of_le hd.E₀_el hEE₀
+  have hEN : E ≤ Subgroup.normalizer (L : Set G) := (hEE₀.trans hd.E₀_B).trans (IsSStarMax.normalizes h.star)
   have hy_pow : y ^ p = 1 := hd.E₀_el.2 y hyE0
   have hx_pow : x ^ p = 1 := hDel.2 x hxD
   have hxB : x ∈ B := hDB hxD
   have hyB : y ∈ B := hd.E₀_B hyE0
   have hLc : GLAPComponent p (cx x) L := (sstar_triple h.star).2.2
-  have hCx : cx x ≠ ⊤ := centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hx1
+  have hCx : cx x ≠ ⊤ := asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hx1
   have hLK : CFSG.Open.IsKGroup ↥L :=
     isKGroup_of_isKProper hc.ctx.kProper (fun e => hCx (top_le_iff.1 (by rw [← e]; exact hLc.1)))
   have hcs := ac.c105.single a ha ha1
@@ -2232,18 +1884,18 @@ theorem alpha_Kay_acts (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G
   have hBN : B ≤ Subgroup.normalizer ((Jpart p (Ipart p L b) a : Subgroup G) : Set G) :=
     hcs.2 _ hJc ⟨MulEquiv.refl _⟩
   have haB : a ∈ B := (ac.c105.essential a ha ha1).1
-  have hCa : cx a ≠ ⊤ := centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian ha1
+  have hCa : cx a ≠ ⊤ := asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian ha1
   have hcaK : CFSG.Open.IsKGroup ↥(cx a) := isKGroup_of_isKProper hc.ctx.kProper hCa
   have hacm : CentMod p (Jpart p (Ipart p L b) a) a :=
     centMod_zpowers_of_le (Jpart_le_cx h ha) (Subgroup.mem_zpowers a)
   have haInn : InnDiagOn p (Subgroup.zpowers a) (Jpart p (Ipart p L b) a) :=
-    hin.l105.l103.aut.inner_innDiag (cx a) _ a hJc hJchev (hBN haB) (inducesInnerMod_of_centMod hacm)
+    hin.l105.l103.aut.inner_innDiag (cx a) _ a hJc hJchev (hBN haB) (S3.inducesInnerMod_of_centMod hacm)
   have hMY := y9xC_Kay_comps hc hin h ac hd M hM
   have hnM : x ∈ Subgroup.normalizer (M : Set G) := hnorm M hM
   have hxa' : x ∉ Subgroup.zpowers a := fun hm =>
-    hxa (y9x_zpowers_eq hp (orderOf_eq_prime (hDel.2 a ha) ha1) hx_pow hm hx1)
-  have hyx : y * x = x * y := isElemAbelian_commute hEel hyE hxE
-  have hxy : x * y = y * x := isElemAbelian_commute hEel hxE hyE
+    hxa (casealpha_zpowers_eq hp (orderOf_eq_prime (hDel.2 a ha) ha1) hx_pow hm hx1)
+  have hyx : y * x = x * y := RankThreeUC.S15.tiPair_comm hEel hyE hxE
+  have hxy : x * y = y * x := RankThreeUC.S15.tiPair_comm hEel hxE hyE
   have hx_notin_y : x ∉ Subgroup.zpowers y := fun hm => by
     have hxF : x ∈ F ⊓ Dgrp b x := ⟨Subgroup.zpowers_le.2 hd.y_F hm, hxD⟩
     rw [hd.F_inf, Subgroup.mem_bot] at hxF
@@ -2266,7 +1918,7 @@ theorem alpha_Kay_acts (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G
     have hxNI : NonInnDiag p x (Jpart p (Ipart p L b) a) :=
       hin.l105.l103.aut.field_nonInnDiag _ _ x hJc hJchev hFx
     have hI := hin.l105.l103.lemma102.i155 hp hp2 (cx a) (Jpart p (Ipart p L b) a) y x hcaK hJc hJchev
-      (Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hEel hyE haE))
+      (Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hEel hyE haE))
       hy_pow hx_pow hyx hx_notin_y (hBN hxB)
       (fun _ => ⟨innDiagOn_mono hd.F_innJ (Subgroup.zpowers_le.2 hd.y_F), hFx⟩) M hMJ hnM
     have hFG : FGOn p x M :=
@@ -2282,7 +1934,7 @@ theorem alpha_Kay_acts (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G
   ·
     subst h3
     have hda : d ∉ Subgroup.zpowers a := fun hm =>
-      hdN.2 (inducesInnerMod_of_centMod (centMod_zpowers_of_le (Jpart_le_cx h ha) hm))
+      hdN.2 (S3.inducesInnerMod_of_centMod (centMod_zpowers_of_le (Jpart_le_cx h ha) hm))
     have hNx : NonInner 3 x (Jpart 3 (Ipart 3 L b) a) :=
       nonInner_of_mem_D hp hDel hDc ha ha1 hdD hxD hda hxa' hacm hdN
     have hIJ : GLAPComponent 3 (Jpart 3 (Ipart 3 L b) a ⊓ cx x) (Ipart 3 L b) :=
@@ -2293,19 +1945,19 @@ theorem alpha_Kay_acts (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G
       glaPComponent_le_glaPLayer_centralizer_singleton hp hin.l105.lbal hLK hEel hEN hbE hd.K_comp
     have hKcy : K ≤ cx y :=
       (hd.K_comp.1.trans inf_le_right).trans (Subgroup.centralizer_le (Set.singleton_subset_iff.2 (SetLike.mem_coe.2 hyE)))
-    have ipL : Ipart 3 L b ≤ L := (layer_le 3 _).trans inf_le_left
-    have hIcb : Ipart 3 L b ≤ cx b := (layer_le 3 _).trans inf_le_right
+    have ipL : Ipart 3 L b ≤ L := (HardMathSupport.Solomon.Proving.lbUp_layer_le_self 3 _).trans inf_le_left
+    have hIcb : Ipart 3 L b ≤ cx b := (HardMathSupport.Solomon.Proving.lbUp_layer_le_self 3 _).trans inf_le_right
     have hIcx : Ipart 3 L b ≤ cx x := ipL.trans hLc.1
     have hcsD : cs (Dgrp b x) = cx b ⊓ cx x := by
       rw [dgrp_eq_sup]
-      exact (y9x_cs_sup (Subgroup.zpowers b) (Subgroup.zpowers x)).trans
+      exact (UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf (Subgroup.zpowers b) (Subgroup.zpowers x)).trans
         (by rw [y9x_cs_zpowers b, y9x_cs_zpowers x])
     have hIcs : Ipart 3 L b ≤ cs (Dgrp b x) := by
       rw [hcsD]
       exact le_inf hIcb hIcx
     have hcsE' : cs E = cs (Dgrp b x) ⊓ cx y := by
       rw [hd.E_def]
-      exact (y9x_cs_sup (Dgrp b x) (Subgroup.zpowers y)).trans (by rw [y9x_cs_zpowers y])
+      exact (UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf (Dgrp b x) (Subgroup.zpowers y)).trans (by rw [y9x_cs_zpowers y])
     have hsubI : Ipart 3 L b ⊓ cx y ≤ L ⊓ cs E := by
       refine le_inf (inf_le_left.trans ipL) ?_
       rw [hcsE']
@@ -2346,9 +1998,9 @@ theorem alpha_Kay_single_of_norm (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : 
   have hyE0 : y ∈ E₀ := hd.F_E₀ hd.y_F
   have hEE₀ : E ≤ E₀ := by
     rw [hd.E_def]; exact sup_le hd.D_E₀ (Subgroup.zpowers_le.2 hyE0)
-  have hEel : IsElemAbelian p E := isElemAbelian_mono hd.E₀_el hEE₀
+  have hEel : IsElemAbelian p E := MovingAround.l1110_isElemAbelian_of_le hd.E₀_el hEE₀
   have hLc : GLAPComponent p (cx x) L := (sstar_triple h.star).2.2
-  have hCa : cx a ≠ ⊤ := centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian ha1
+  have hCa : cx a ≠ ⊤ := asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian ha1
   have hcsE_le : ∀ z ∈ E, cs E ≤ cx z := fun z hz =>
     Subgroup.centralizer_le (Set.singleton_subset_iff.2 (SetLike.mem_coe.2 hz))
   have hFE : Subgroup.zpowers a ⊔ Subgroup.zpowers y ≤ E :=
@@ -2357,11 +2009,11 @@ theorem alpha_Kay_single_of_norm (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : 
     rw [hd.E_def, hDeq, sup_right_comm]
   have hcs_E : Subgroup.centralizer ((E : Subgroup G) : Set G) =
       Subgroup.centralizer (((Subgroup.zpowers a ⊔ Subgroup.zpowers y : Subgroup G)) : Set G) ⊓ cx x := by
-    rw [hEF, casealpha_cs_sup (Subgroup.zpowers a ⊔ Subgroup.zpowers y) (Subgroup.zpowers x),
-      casealpha_cs_zpowers x]
+    rw [hEF, UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf (Subgroup.zpowers a ⊔ Subgroup.zpowers y) (Subgroup.zpowers x),
+      y9x_cs_zpowers x]
   have hcsF_a : Subgroup.centralizer (((Subgroup.zpowers a ⊔ Subgroup.zpowers y : Subgroup G)) : Set G)
       ≤ cx a := by
-    rw [← casealpha_cs_zpowers a]
+    rw [← y9x_cs_zpowers a]
     exact Subgroup.centralizer_le (SetLike.coe_subset_coe.2 le_sup_left)
   have hXtop : Subgroup.centralizer (((Subgroup.zpowers a ⊔ Subgroup.zpowers y : Subgroup G)) : Set G)
       ≠ ⊤ := fun e => hCa (top_le_iff.1 (by rw [← e]; exact hcsF_a))
@@ -2369,26 +2021,26 @@ theorem alpha_Kay_single_of_norm (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : 
     isKGroup_of_isKProper hc.ctx.kProper hXtop
   have hxF : x ∈ Subgroup.centralizer (((Subgroup.zpowers a ⊔ Subgroup.zpowers y : Subgroup G)) : Set G) :=
     (casealpha_mem_centralizer_iff _ x).2 (sup_le
-      (Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hEel haE hxE)))
-      (Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hEel hyE hxE))))
-  have hxel : IsElemAbelian p (Subgroup.zpowers x) := isElemAbelian_mono hEel (Subgroup.zpowers_le.2 hxE)
+      (Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hEel haE hxE)))
+      (Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hEel hyE hxE))))
+  have hxel : IsElemAbelian p (Subgroup.zpowers x) := MovingAround.l1110_isElemAbelian_of_le hEel (Subgroup.zpowers_le.2 hxE)
   have hK_csE : GLAPComponent p (Subgroup.centralizer ((E : Subgroup G) : Set G)) K := by
     refine glaPComponent_of_isSubnormal' hp ?_ hd.K_comp
-    have hsn := isSubnormal_inf hLc.2.1 (Subgroup.centralizer ((E : Subgroup G) : Set G))
+    have hsn := IsSubnormal.inf hLc.2.1 (Subgroup.centralizer ((E : Subgroup G) : Set G))
     rwa [inf_eq_right.2 (hcsE_le x hxE)] at hsn
   have hK_cs : GLAPComponent p (Subgroup.centralizer (((Subgroup.zpowers a ⊔ Subgroup.zpowers y : Subgroup G)) : Set G) ⊓
       Subgroup.centralizer ((Subgroup.zpowers x : Subgroup G) : Set G)) K := by
-    rw [casealpha_cs_zpowers x, ← hcs_E]
+    rw [y9x_cs_zpowers x, ← hcs_E]
     exact hK_csE
   obtain ⟨𝒞, h1, h2, h3, h4⟩ :=
     hin.l105.l103.lemma102.i183 G _ hXK p hp (Subgroup.zpowers x) (Subgroup.zpowers_le.2 hxF) hxel K hK_cs
   have hKF : closureIn K (GLAPLayer p (Subgroup.centralizer (((Subgroup.zpowers a ⊔ Subgroup.zpowers y : Subgroup G)) : Set G)))
       = ⨆ M ∈ 𝒞, M := by
-    rw [casealpha_closureIn_eq_iSup, h2]
+    rw [closureIn_eq_iSup_gLBConj, h2]
   have hKF_le : Kf p K (Subgroup.zpowers a ⊔ Subgroup.zpowers y) ≤
       Subgroup.centralizer (((Subgroup.zpowers a ⊔ Subgroup.zpowers y : Subgroup G)) : Set G) :=
-    casealpha_closureIn_le (hd.K_comp.1.trans (inf_le_right.trans (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hFE))))
-      (fun g hg => Subgroup.le_normalizer (casealpha_layer_le p _ hg))
+    l49c_closureIn_le (hd.K_comp.1.trans (inf_le_right.trans (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hFE))))
+      (fun g hg => Subgroup.le_normalizer (HardMathSupport.Solomon.Proving.lbUp_layer_le_self p _ hg))
   have hM_comp : ∀ M ∈ 𝒞, GLAPComponent p (Kf p K (Subgroup.zpowers a ⊔ Subgroup.zpowers y)) M := by
     intro M hM
     have hMK : M ≤ Kf p K (Subgroup.zpowers a ⊔ Subgroup.zpowers y) := by
@@ -2403,7 +2055,7 @@ theorem alpha_Kay_single_of_norm (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : 
     have hN : e ∈ Subgroup.normalizer (M : Set G) := (Subgroup.zpowers_le.2 (hx_norm M hM)) he
     rw [mem_normalizer_iff_gLBConj_eq.1 hN] at hem
     exact hem
-  have hK_ne : K ≠ ⊥ := casealpha_component_ne_bot hd.K_comp
+  have hK_ne : K ≠ ⊥ := glaPComponent_ne_bot' hd.K_comp
   obtain ⟨M₀, hM₀⟩ : ∃ M₀, M₀ ∈ 𝒞 := by
     by_contra hne
     push Not at hne
@@ -2441,7 +2093,7 @@ theorem alpha_Kxy_norm (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G
   have : Fact p.Prime := ⟨hp⟩
   have hBel : IsElemAbelian p B := B_el h
   have hBcomm : ∀ g ∈ B, ∀ g' ∈ B, g * g' = g' * g := fun g hg g' hg' =>
-    isElemAbelian_commute hBel hg hg'
+    RankThreeUC.S15.tiPair_comm hBel hg hg'
   have ha : a ∈ Dgrp b x := ac.mem
   have ha1 : a ≠ 1 := fun h1 => ac.not_x (h1 ▸ Subgroup.one_mem _)
   obtain ⟨hDB, hDel, hDc⟩ := dgrp_facts hc h
@@ -2459,24 +2111,24 @@ theorem alpha_Kxy_norm (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G
   have ha_pow : a ^ p = 1 := hDel.2 a ha
   have hxo : orderOf x = p := orderOf_eq_prime hx_pow hx1
   have hxna : x ∉ Subgroup.zpowers a := fun hxa' =>
-    hxa (y9x_zpowers_eq hp (orderOf_eq_prime ha_pow ha1) hx_pow hxa' hx1)
+    hxa (casealpha_zpowers_eq hp (orderOf_eq_prime ha_pow ha1) hx_pow hxa' hx1)
   have hDeq : Dgrp b x = Subgroup.zpowers a ⊔ Subgroup.zpowers x :=
-    y9x_dgrp_eq hp hDel hDc ha hxD ha1 hx1 hxa
+    casealpha_dgrp_eq hp hDel hDc ha hxD ha1 hx1 hxa
   have hDeqb : Dgrp b x = Subgroup.zpowers b ⊔ Subgroup.zpowers x :=
-    y9x_dgrp_eq hp hDel hDc hbD hxD hb1 hx1 hxb
-  have hCx : cx x ≠ ⊤ := centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hx1
-  have hCa : cx a ≠ ⊤ := centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian ha1
+    casealpha_dgrp_eq hp hDel hDc hbD hxD hb1 hx1 hxb
+  have hCx : cx x ≠ ⊤ := asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hx1
+  have hCa : cx a ≠ ⊤ := asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian ha1
   have hcxK : CFSG.Open.IsKGroup ↥(cx x) := isKGroup_of_isKProper hc.ctx.kProper hCx
   have hcaK : CFSG.Open.IsKGroup ↥(cx a) := isKGroup_of_isKProper hc.ctx.kProper hCa
   have hLc : GLAPComponent p (cx x) L := (sstar_triple h.star).2.2
   have hLchev : IsChevSimple 2 (PSimple p L) := sstar_chev2 hc h.star
   have hLK : CFSG.Open.IsKGroup ↥L := isKGroup_of_isKProper hc.ctx.kProper
     (fun e => hCx (top_le_iff.1 (by rw [← e]; exact hLc.1)))
-  have hcm_x : CentMod p L x := centMod_of_mem_centralizer ((y9x_mem_centralizer_iff _ x).2 hLc.1)
+  have hcm_x : CentMod p L x := Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer ((casealpha_mem_centralizer_iff _ x).2 hLc.1)
   have hJc : GLAPComponent p (cx a) (Jpart p (Ipart p L b) a) := ac.c104.1.1.2.2
   have hJch : IsChevSimple 2 (PSimple p (Jpart p (Ipart p L b) a)) := ac.c104.1.2
   have hcm_a : CentMod p (Jpart p (Ipart p L b) a) a :=
-    centMod_of_mem_centralizer ((y9x_mem_centralizer_iff _ a).2 hJc.1)
+    Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer ((casealpha_mem_centralizer_iff _ a).2 hJc.1)
   have hDE : Dgrp b x ≤ E := by rw [hk.E_def]; exact le_sup_left
   have hyE : y ∈ E := by rw [hk.E_def]; exact Subgroup.mem_sup_right (Subgroup.mem_zpowers y)
   have haE : a ∈ E := hDE ha
@@ -2484,8 +2136,8 @@ theorem alpha_Kxy_norm (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G
   have hbE : b ∈ E := hDE hbD
   have hEB : E ≤ B := hk.E_B
   have hyB : y ∈ B := hk.y_B
-  have hEel : IsElemAbelian p E := isElemAbelian_mono hBel hEB
-  have hEN : E ≤ Subgroup.normalizer (L : Set G) := hEB.trans (sstar_norm h.star)
+  have hEel : IsElemAbelian p E := MovingAround.l1110_isElemAbelian_of_le hBel hEB
+  have hEN : E ≤ Subgroup.normalizer (L : Set G) := hEB.trans (IsSStarMax.normalizes h.star)
   have hEF' : E = (Subgroup.zpowers x ⊔ Subgroup.zpowers y) ⊔ Subgroup.zpowers a := by
     rw [hk.E_def, hDeq, sup_comm (Subgroup.zpowers x ⊔ Subgroup.zpowers y), sup_assoc]
   have hEb : E = (Subgroup.zpowers b ⊔ Subgroup.zpowers x) ⊔ Subgroup.zpowers y := by
@@ -2509,17 +2161,17 @@ theorem alpha_Kxy_norm (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G
       ((Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup G) : Set G) :=
     Subgroup.zpowers_le.2 haF
   have hael : IsElemAbelian p (Subgroup.zpowers a) :=
-    isElemAbelian_mono hEel (Subgroup.zpowers_le.2 haE)
+    MovingAround.l1110_isElemAbelian_of_le hEel (Subgroup.zpowers_le.2 haE)
   have hcsE_x : Subgroup.centralizer ((E : Subgroup G) : Set G) ≤ cx x :=
     Subgroup.centralizer_le (Set.singleton_subset_iff.2 (SetLike.mem_coe.2 hxE))
   have hK_csE : GLAPComponent p (Subgroup.centralizer ((E : Subgroup G) : Set G)) K := by
     refine glaPComponent_of_isSubnormal' hp ?_ hk.K_comp
-    have hsn := isSubnormal_inf hLc.2.1 (Subgroup.centralizer ((E : Subgroup G) : Set G))
+    have hsn := IsSubnormal.inf hLc.2.1 (Subgroup.centralizer ((E : Subgroup G) : Set G))
     rwa [inf_eq_right.2 hcsE_x] at hsn
   have hcsE : Subgroup.centralizer ((E : Subgroup G) : Set G) =
       Subgroup.centralizer ((Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup G) : Set G) ⊓
         Subgroup.centralizer ((Subgroup.zpowers a : Subgroup G) : Set G) := by
-    rw [hEF', y9x_cs_sup]
+    rw [hEF', UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf]
   have hK_cs : GLAPComponent p (Subgroup.centralizer ((Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup G) :
       Set G) ⊓ Subgroup.centralizer ((Subgroup.zpowers a : Subgroup G) : Set G)) K := by
     rw [← hcsE]
@@ -2571,15 +2223,15 @@ theorem alpha_Kxy_norm (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G
       obtain ⟨𝒞, hC1, hC2, hC3, -⟩ :=
         hin.l105.l103.lemma102.i183 G _ hXK 3 hp (Subgroup.zpowers a) hzaF hael K hK_cs
       have hW : Kf 3 K (Subgroup.zpowers x ⊔ Subgroup.zpowers y) = ⨆ L' ∈ 𝒞, L' := by
-        rw [Kf, y9x_closureIn_eq_iSup, hC2]
+        rw [Kf, closureIn_eq_iSup_gLBConj, hC2]
       have hMK : ∀ L' ∈ 𝒞, L' ≤ Kf 3 K (Subgroup.zpowers x ⊔ Subgroup.zpowers y) := fun L' hL' => by
         rw [hW]
         exact le_iSup₂ (f := fun M (_ : M ∈ 𝒞) => M) L' hL'
       have hKF_le : Kf 3 K (Subgroup.zpowers x ⊔ Subgroup.zpowers y) ≤
           Subgroup.centralizer ((Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup G) : Set G) :=
-        y9x_closureIn_le (hk.K_comp.1.trans (inf_le_right.trans
+        l49c_closureIn_le (hk.K_comp.1.trans (inf_le_right.trans
           (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hFxy))))
-          (fun g hg => Subgroup.le_normalizer (y9x_layer_le 3 _ hg))
+          (fun g hg => Subgroup.le_normalizer (HardMathSupport.Solomon.Proving.lbUp_layer_le_self 3 _ hg))
       have hWF : (⨆ L' ∈ 𝒞, L') ≤
           Subgroup.centralizer ((Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup G) : Set G) := by
         rw [← hW]
@@ -2598,7 +2250,7 @@ theorem alpha_Kxy_norm (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G
         refine glaPComponent_of_le hp hK_cs ?_ ?_
         · refine le_inf ?_ (hk.K_comp.1.trans (inf_le_right.trans hcsE_a))
           rw [← hW]
-          exact y9x_le_closureIn K (Subgroup.one_mem _)
+          exact casealpha_le_closureIn K (Subgroup.one_mem _)
         · exact inf_le_inf hWF (le_of_eq (y9x_cs_zpowers a).symm)
       obtain ⟨k, hkL2⟩ := hin.l2cent (L ⊓ cx y) (⨆ L' ∈ 𝒞, L') 𝒞 a (3 * n') hcompL2 rfl haN ha_pow K hKW
       exact hd.K_U6 rfl (3 * n') k hm3 hmodd hUJ hkL2
@@ -2606,7 +2258,7 @@ theorem alpha_Kxy_norm (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G
     subst hp3
     have hNa : NonInner 3 a L :=
       nonInner_of_mem_D hp hDel hDc hxD hx1 hbD ha h.not_mem ac.not_x hcm_x hNIb
-    have hbN : b ∈ Subgroup.normalizer (L : Set G) := sstar_norm h.star h.mem
+    have hbN : b ∈ Subgroup.normalizer (L : Set G) := IsSStarMax.normalizes h.star h.mem
     have hbb : b ^ 3 = 1 := (B_el h).2 b h.mem
     have hIcomp : GLAPComponent 3 (L ⊓ cx b) (Ipart 3 L b) := (Icomp_of_cfg hc hin.l105 h).1
     have hbD' : b ∈ Subgroup.zpowers x ⊔ Subgroup.zpowers a := by
@@ -2622,7 +2274,7 @@ theorem alpha_Kxy_norm (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G
         refine ⟨hgL, ?_⟩
         have hgS : g ∈ Subgroup.centralizer
             ((Subgroup.zpowers x ⊔ Subgroup.zpowers a : Subgroup G) : Set G) := by
-          rw [y9x_cs_sup, y9x_cs_zpowers x, y9x_cs_zpowers a]
+          rw [UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf, y9x_cs_zpowers x, y9x_cs_zpowers a]
           exact ⟨hLc.1 hgL, hga⟩
         exact Subgroup.mem_centralizer_singleton_iff.2
           ((Subgroup.mem_centralizer_iff.1 hgS b hbD').symm)
@@ -2630,7 +2282,7 @@ theorem alpha_Kxy_norm (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G
         refine ⟨hgL, ?_⟩
         have hgS : g ∈ Subgroup.centralizer
             ((Subgroup.zpowers b ⊔ Subgroup.zpowers x : Subgroup G) : Set G) := by
-          rw [y9x_cs_sup, y9x_cs_zpowers b, y9x_cs_zpowers x]
+          rw [UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf, y9x_cs_zpowers b, y9x_cs_zpowers x]
           exact ⟨hgb, hLc.1 hgL⟩
         exact Subgroup.mem_centralizer_singleton_iff.2
           ((Subgroup.mem_centralizer_iff.1 hgS a haD').symm)
@@ -2642,17 +2294,17 @@ theorem alpha_Kxy_norm (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G
       exact h.r2_le
     have hIsG : IsG2Quot 3 (Ipart 3 L b) :=
       (hin.l105.l104.i148d (cx x) L (Ipart 3 L b) b hLc hLchev hT hbN hbb
-        (fun hcm => hNIb.2 (inducesInnerMod_of_centMod hcm)) hIcomp hsq).2
+        (fun hcm => hNIb.2 (S3.inducesInnerMod_of_centMod hcm)) hIcomp hsq).2
     obtain ⟨n, -, hn, -⟩ := alpha_I_G2n hc hin h ac hIsG
     have hL2 : catalogIs (PSimple 3 K) (S10.isL2n n) := hk.K_G2 rfl n hn
     have hKI : K ≤ Ipart 3 L b :=
       glaPComponent_le_glaPLayer_centralizer_singleton hp hin.l105.lbal hLK hEel hEN hbE hk.K_comp
     have hcsE' : Subgroup.centralizer ((E : Subgroup G) : Set G) = cx b ⊓ cx x ⊓ cx y := by
-      rw [hEb, y9x_cs_sup, y9x_cs_sup, y9x_cs_zpowers, y9x_cs_zpowers, y9x_cs_zpowers]
+      rw [hEb, UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf, UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf, y9x_cs_zpowers, y9x_cs_zpowers, y9x_cs_zpowers]
     have hcsEy : Subgroup.centralizer ((E : Subgroup G) : Set G) ≤ cx y := by
       rw [hcsE']
       exact inf_le_right
-    have hIsub : Ipart 3 L b ≤ L ⊓ cx b := y9x_layer_le 3 _
+    have hIsub : Ipart 3 L b ≤ L ⊓ cx b := HardMathSupport.Solomon.Proving.lbUp_layer_le_self 3 _
     have hIb : Ipart 3 L b ≤ cx b := hIsub.trans inf_le_right
     have hIx : Ipart 3 L b ≤ cx x := (hIsub.trans inf_le_left).trans hLc.1
     have hIy : Ipart 3 L b ⊓ cx y ≤ L ⊓ Subgroup.centralizer ((E : Subgroup G) : Set G) := by
@@ -2691,37 +2343,37 @@ private theorem y9x_kxy_comp (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subg
   have hyE0 : y ∈ E₀ := hd.F_E₀ hd.y_F
   have hEE₀ : E ≤ E₀ := by
     rw [hd.E_def]; exact sup_le hd.D_E₀ (Subgroup.zpowers_le.2 hyE0)
-  have hEel : IsElemAbelian p E := isElemAbelian_mono hd.E₀_el hEE₀
-  have hEN : E ≤ Subgroup.normalizer (L : Set G) := (hEE₀.trans hd.E₀_B).trans (sstar_norm h.star)
+  have hEel : IsElemAbelian p E := MovingAround.l1110_isElemAbelian_of_le hd.E₀_el hEE₀
+  have hEN : E ≤ Subgroup.normalizer (L : Set G) := (hEE₀.trans hd.E₀_B).trans (IsSStarMax.normalizes h.star)
   have hLc : GLAPComponent p (cx x) L := (sstar_triple h.star).2.2
   have hx1 : x ≠ 1 := (sstar_triple h.star).2.1.2.1
-  have hCx : cx x ≠ ⊤ := centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hx1
+  have hCx : cx x ≠ ⊤ := asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hx1
   have hcxK : CFSG.Open.IsKGroup ↥(cx x) := isKGroup_of_isKProper hc.ctx.kProper hCx
   have hcsE_le : ∀ z ∈ E, cs E ≤ cx z := fun z hz =>
     Subgroup.centralizer_le (Set.singleton_subset_iff.2 (SetLike.mem_coe.2 hz))
   have hKcs : K ≤ cs E := hd.K_comp.1.trans inf_le_right
   have hKcy : K ≤ cx y := hKcs.trans (hcsE_le y hyE)
-  have hyCx : y ∈ cx x := Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hEel hyE hxE)
+  have hyCx : y ∈ cx x := Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hEel hyE hxE)
   have hLx : GLAPLayer p (cx x) = L := sstar_layer hc h.star
-  have hcs_xy : cs (Subgroup.zpowers x ⊔ Subgroup.zpowers y) = cx x ⊓ cx y := y9x_cs_pair x y
+  have hcs_xy : cs (Subgroup.zpowers x ⊔ Subgroup.zpowers y) = cx x ⊓ cx y := casealpha_cs_pair x y
   have hbal_xy : GLAPLayer p (cx x ⊓ cx y) ≤ L := by
     rw [← hLx, ← y9x_cs_zpowers y]
     refine glaPLayer_inf_centralizer_le hp hin.l105.lbal ?_
-      (isPGroup_of_isElemAbelian (isElemAbelian_mono hEel (Subgroup.zpowers_le.2 hyE)))
+      (RankThreeTheoremC.isPGroup_of_openIsElemAbelian (MovingAround.l1110_isElemAbelian_of_le hEel (Subgroup.zpowers_le.2 hyE)))
       ((Subgroup.zpowers_le.2 hyCx).trans Subgroup.le_normalizer)
     rw [sup_eq_left.2 (Subgroup.zpowers_le.2 hyCx)]
     exact hcxK
   have hlay_xy : GLAPLayer p (cs (Subgroup.zpowers x ⊔ Subgroup.zpowers y)) ≤ L := by
     rw [hcs_xy]; exact hbal_xy
   have hKxy_le_L : Kf p K (Subgroup.zpowers x ⊔ Subgroup.zpowers y) ≤ L := by
-    refine y9x_closureIn_le (hd.K_comp.1.trans inf_le_left) ?_
+    refine l49c_closureIn_le (hd.K_comp.1.trans inf_le_left) ?_
     intro g hg
     exact Subgroup.le_normalizer (hlay_xy hg)
   have hKxy_le_cy : Kf p K (Subgroup.zpowers x ⊔ Subgroup.zpowers y) ≤ cx y := by
-    refine y9x_closureIn_le hKcy ?_
+    refine l49c_closureIn_le hKcy ?_
     intro g hg
     have hg' : g ∈ cx x ⊓ cx y := by
-      have := y9x_layer_le p _ hg
+      have := HardMathSupport.Solomon.Proving.lbUp_layer_le_self p _ hg
       rw [hcs_xy] at this
       exact this
     exact Subgroup.le_normalizer hg'.2
@@ -2748,22 +2400,22 @@ private theorem y9x_kxy_nid (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgr
   have hax : Subgroup.zpowers a ≠ Subgroup.zpowers x :=
     fun he => ac.not_x (he ▸ Subgroup.mem_zpowers a)
   have hDeq : Dgrp b x = Subgroup.zpowers x ⊔ Subgroup.zpowers a :=
-    y9x_dgrp_eq hp hDel hDc hxD ac.mem hx1 ha1 hax
+    casealpha_dgrp_eq hp hDel hDc hxD ac.mem hx1 ha1 hax
   have hDE : Dgrp b x ≤ E := by rw [hd.E_def]; exact le_sup_left
   have hyE : y ∈ E := by rw [hd.E_def]; exact Subgroup.mem_sup_right (Subgroup.mem_zpowers y)
   have haE : a ∈ E := hDE ac.mem
   have hyE0 : y ∈ E₀ := hd.F_E₀ hd.y_F
   have hEE₀ : E ≤ E₀ := by
     rw [hd.E_def]; exact sup_le hd.D_E₀ (Subgroup.zpowers_le.2 hyE0)
-  have hEel : IsElemAbelian p E := isElemAbelian_mono hd.E₀_el hEE₀
-  have hEN : E ≤ Subgroup.normalizer (L : Set G) := (hEE₀.trans hd.E₀_B).trans (sstar_norm h.star)
+  have hEel : IsElemAbelian p E := MovingAround.l1110_isElemAbelian_of_le hd.E₀_el hEE₀
+  have hEN : E ≤ Subgroup.normalizer (L : Set G) := (hEE₀.trans hd.E₀_B).trans (IsSStarMax.normalizes h.star)
   have hLc : GLAPComponent p (cx x) L := (sstar_triple h.star).2.2
   have hLchev : IsChevSimple 2 (PSimple p L) := sstar_chev2 hc h.star
-  have hCx : cx x ≠ ⊤ := centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hx1
+  have hCx : cx x ≠ ⊤ := asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hx1
   have hcxK : CFSG.Open.IsKGroup ↥(cx x) := isKGroup_of_isKProper hc.ctx.kProper hCx
   have hy_pow : y ^ p = 1 := hd.E₀_el.2 y hyE0
   have ha_pow : a ^ p = 1 := hEel.2 a haE
-  have hcomm : y * a = a * y := isElemAbelian_commute hEel hyE haE
+  have hcomm : y * a = a * y := RankThreeUC.S15.tiPair_comm hEel hyE haE
   have hnot : a ∉ Subgroup.zpowers y := by
     intro hmem
     have haF : a ∈ F ⊓ Dgrp b x := ⟨Subgroup.zpowers_le.2 hd.y_F hmem, ac.mem⟩
@@ -2772,8 +2424,8 @@ private theorem y9x_kxy_nid (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgr
   have hyN : a ∈ Subgroup.normalizer (L : Set G) := hEN haE
   have hLy : closureIn L (Subgroup.zpowers y) = L := by
     apply le_antisymm
-    · exact y9x_closureIn_le le_rfl (Subgroup.zpowers_le.2 (hEN hyE))
-    · exact y9x_le_closureIn L (Subgroup.one_mem _)
+    · exact l49c_closureIn_le le_rfl (Subgroup.zpowers_le.2 (hEN hyE))
+    · exact casealpha_le_closureIn L (Subgroup.one_mem _)
   have hkc := y9x_kxy_comp hc hin h hd h1
   have hJ : GLAPComponent p (closureIn L (Subgroup.zpowers y) ⊓ cx y)
       (Kf p K (Subgroup.zpowers x ⊔ Subgroup.zpowers y)) := by
@@ -2787,7 +2439,7 @@ private theorem y9x_kxy_nid (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgr
       fieldOn_of_mem_D hin.fieldpow hp hDel hDc hxD hx1 hbD ac.mem h.not_mem ac.not_x hCentx hF
     have hnonL : NonInnDiag p a L := hin.l105.l103.aut.field_nonInnDiag _ L a hLc hLchev hFa
     have hI := hin.l105.l103.lemma102.i155 hp hp2 (cx x) L y a hcxK hLc hLchev
-      (Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hEel hyE (hDE hxD)))
+      (Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hEel hyE (hDE hxD)))
       hy_pow ha_pow hcomm hnot hyN
       (fun _ => ⟨innDiagOn_mono hd.F_innL (Subgroup.zpowers_le.2 hd.y_F), hFa⟩) _ hJ hyM
     have hyna : y ∉ Subgroup.zpowers a := fun hmem => by
@@ -2805,7 +2457,7 @@ private theorem y9x_kxy_nid (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgr
     have hCentx : CentMod 3 L x := centMod_zpowers_of_le hLc.1 (Subgroup.mem_zpowers x)
     have hNa : NonInner 3 a L :=
       nonInner_of_mem_D hp hDel hDc hxD hx1 hbD ac.mem h.not_mem ac.not_x hCentx hNI
-    have hbN : b ∈ Subgroup.normalizer (L : Set G) := sstar_norm h.star h.mem
+    have hbN : b ∈ Subgroup.normalizer (L : Set G) := IsSStarMax.normalizes h.star h.mem
     have hbb : b ^ 3 = 1 := (B_el h).2 b h.mem
     have hIcomp : GLAPComponent 3 (L ⊓ cx b) (Ipart 3 L b) := (Icomp_of_cfg hc hin.l105 h).1
     have hIch : IsChevSimple 2 (PSimple 3 (Ipart 3 L b)) := (Icomp_of_cfg hc hin.l105 h).2
@@ -2817,13 +2469,13 @@ private theorem y9x_kxy_nid (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgr
       · rintro ⟨hgL, hga⟩
         refine ⟨hgL, ?_⟩
         have hgS : g ∈ Subgroup.centralizer (((Subgroup.zpowers x ⊔ Subgroup.zpowers a : Subgroup G)) : Set G) := by
-          rw [y9x_cs_sup, y9x_cs_zpowers x, y9x_cs_zpowers a]
+          rw [UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf, y9x_cs_zpowers x, y9x_cs_zpowers a]
           exact ⟨hLc.1 hgL, hga⟩
         exact Subgroup.mem_centralizer_singleton_iff.2 ((Subgroup.mem_centralizer_iff.1 hgS b hbD').symm)
       · rintro ⟨hgL, hgb⟩
         refine ⟨hgL, ?_⟩
         have hgS : g ∈ Subgroup.centralizer (((Subgroup.zpowers b ⊔ Subgroup.zpowers x : Subgroup G)) : Set G) := by
-          rw [y9x_cs_sup, y9x_cs_zpowers b, y9x_cs_zpowers x]
+          rw [UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf, y9x_cs_zpowers b, y9x_cs_zpowers x]
           exact ⟨hgb, hLc.1 hgL⟩
         exact Subgroup.mem_centralizer_singleton_iff.2 ((Subgroup.mem_centralizer_iff.1 hgS a haD').symm)
     have hIa : GLAPComponent 3 (L ⊓ cx a) (Ipart 3 L b) := by rw [hLab]; exact hIcomp
@@ -2832,7 +2484,7 @@ private theorem y9x_kxy_nid (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgr
       exact h.r2_le
     have hIsG : IsG2Quot 3 (Ipart 3 L b) :=
       (hin.l105.l104.i148d (cx x) L (Ipart 3 L b) b hLc hLchev hT hbN hbb
-        (fun hcm => hNI.2 (inducesInnerMod_of_centMod hcm)) hIcomp hsq).2
+        (fun hcm => hNI.2 (S3.inducesInnerMod_of_centMod hcm)) hIcomp hsq).2
     obtain ⟨n, -, hn, -⟩ := alpha_I_G2n hc hin h ac hIsG
     have hL2 : catalogIs (PSimple 3 K) (isL2n n) := hd.K_G2 rfl n hn
     have hLK : CFSG.Open.IsKGroup ↥L :=
@@ -2843,19 +2495,19 @@ private theorem y9x_kxy_nid (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgr
     have hKcs : K ≤ cs E := hd.K_comp.1.trans inf_le_right
     have hKcy : K ≤ cx y := hKcs.trans (Subgroup.centralizer_le (Set.singleton_subset_iff.2
       (SetLike.mem_coe.2 hyE)))
-    have ipL : Ipart 3 L b ≤ L := (y9x_layer_le 3 _).trans inf_le_left
-    have hIcb : Ipart 3 L b ≤ cx b := (y9x_layer_le 3 _).trans (inf_le_right)
+    have ipL : Ipart 3 L b ≤ L := (HardMathSupport.Solomon.Proving.lbUp_layer_le_self 3 _).trans inf_le_left
+    have hIcb : Ipart 3 L b ≤ cx b := (HardMathSupport.Solomon.Proving.lbUp_layer_le_self 3 _).trans (inf_le_right)
     have hIcx : Ipart 3 L b ≤ cx x := ipL.trans hLc.1
     have hcsD : cs (Dgrp b x) = cx b ⊓ cx x := by
       rw [dgrp_eq_sup]
-      exact (y9x_cs_sup (Subgroup.zpowers b) (Subgroup.zpowers x)).trans
+      exact (UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf (Subgroup.zpowers b) (Subgroup.zpowers x)).trans
         (by rw [y9x_cs_zpowers b, y9x_cs_zpowers x])
     have hIcs : Ipart 3 L b ≤ cs (Dgrp b x) := by
       rw [hcsD]
       exact le_inf hIcb hIcx
     have hcsE' : cs E = cs (Dgrp b x) ⊓ cx y := by
       rw [hd.E_def]
-      exact (y9x_cs_sup (Dgrp b x) (Subgroup.zpowers y)).trans (by rw [y9x_cs_zpowers y])
+      exact (UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf (Dgrp b x) (Subgroup.zpowers y)).trans (by rw [y9x_cs_zpowers y])
     have hsubI : Ipart 3 L b ⊓ cx y ≤ L ⊓ cs E := by
       refine le_inf (inf_le_left.trans ipL) ?_
       rw [hcsE']
@@ -2876,22 +2528,6 @@ private theorem y9x_kxy_nid (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgr
       rw [hKeqM]; exact hFM₁
     exact ⟨hin.l105.l103.aut.field_nonInnDiag _ _ a h1 hchevKxy hFK, Or.inl hFK⟩
 
-omit [Finite G] in
-private theorem y9x_component_ne_bot {p : ℕ} {X L : Subgroup G} (h : GLAPComponent p X L) :
-    L ≠ ⊥ := by
-  intro hL
-  have h3 := h.2.2.1
-  subst hL
-  have hbot : ((⊥ : Subgroup G).subgroupOf X).map (QuotientGroup.mk' (GLAPPrimeCore p ↥X)) = ⊥ := by
-    rw [Subgroup.bot_subgroupOf, Subgroup.map_bot]
-  rw [hbot] at h3
-  obtain ⟨-, hsimple⟩ := h3.2.2
-  have := hsimple.toNontrivial
-  have hss : Subsingleton (↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) ⧸
-      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) :=
-    Quotient.instSubsingletonQuotient _
-  exact (not_subsingleton_iff_nontrivial.2 inferInstance) hss
-
 private theorem y9x_kxy_single (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} {x : G} {L : Subgroup G}
     {b a : G} (h : Cfg p B x L b) (ac : AlphaCtx G p B x L b a) {E₀ F : Subgroup G} {y : G}
     {E K : Subgroup G} (hd : AlphaData p B x L b a E₀ F y E K)
@@ -2908,7 +2544,7 @@ private theorem y9x_kxy_single (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Su
   have hx1 : x ≠ 1 := (sstar_triple h.star).2.1.2.1
   have hxD : x ∈ Dgrp b x := Subgroup.subset_closure (by simp)
   have hDeq : Dgrp b x = Subgroup.zpowers x ⊔ Subgroup.zpowers a :=
-    y9x_dgrp_eq hp hDel hDc hxD ac.mem hx1 ha1 hax
+    casealpha_dgrp_eq hp hDel hDc hxD ac.mem hx1 ha1 hax
   have hDE : Dgrp b x ≤ E := by rw [hd.E_def]; exact le_sup_left
   have hyE : y ∈ E := by rw [hd.E_def]; exact Subgroup.mem_sup_right (Subgroup.mem_zpowers y)
   have haE : a ∈ E := hDE ac.mem
@@ -2916,9 +2552,9 @@ private theorem y9x_kxy_single (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Su
   have hyE0 : y ∈ E₀ := hd.F_E₀ hd.y_F
   have hEE₀ : E ≤ E₀ := by
     rw [hd.E_def]; exact sup_le hd.D_E₀ (Subgroup.zpowers_le.2 hyE0)
-  have hEel : IsElemAbelian p E := isElemAbelian_mono hd.E₀_el hEE₀
+  have hEel : IsElemAbelian p E := MovingAround.l1110_isElemAbelian_of_le hd.E₀_el hEE₀
   have hLc : GLAPComponent p (cx x) L := (sstar_triple h.star).2.2
-  have hCx : cx x ≠ ⊤ := centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hx1
+  have hCx : cx x ≠ ⊤ := asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hx1
   have hcsE_le : ∀ z ∈ E, cs E ≤ cx z := fun z hz =>
     Subgroup.centralizer_le (Set.singleton_subset_iff.2 (SetLike.mem_coe.2 hz))
   have hFE : Subgroup.zpowers x ⊔ Subgroup.zpowers y ≤ E :=
@@ -2927,7 +2563,7 @@ private theorem y9x_kxy_single (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Su
     rw [hd.E_def, hDeq, sup_right_comm]
   have hcs_E : Subgroup.centralizer ((E : Subgroup G) : Set G) =
       Subgroup.centralizer (((Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup G)) : Set G) ⊓ cx a := by
-    rw [hEF, y9x_cs_sup (Subgroup.zpowers x ⊔ Subgroup.zpowers y) (Subgroup.zpowers a), y9x_cs_zpowers a]
+    rw [hEF, UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf (Subgroup.zpowers x ⊔ Subgroup.zpowers y) (Subgroup.zpowers a), y9x_cs_zpowers a]
   have hcsF_x : Subgroup.centralizer (((Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup G)) : Set G) ≤
       cx x := by
     rw [← y9x_cs_zpowers x]
@@ -2938,13 +2574,13 @@ private theorem y9x_kxy_single (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Su
       (((Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup G)) : Set G)) :=
     isKGroup_of_isKProper hc.ctx.kProper hXtop
   have haF : a ∈ Subgroup.centralizer (((Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup G)) : Set G) :=
-    (y9x_mem_centralizer_iff _ a).2 (sup_le
-      (Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hEel hxE haE)))
-      (Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hEel hyE haE))))
-  have hael : IsElemAbelian p (Subgroup.zpowers a) := isElemAbelian_mono hEel (Subgroup.zpowers_le.2 haE)
+    (casealpha_mem_centralizer_iff _ a).2 (sup_le
+      (Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hEel hxE haE)))
+      (Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hEel hyE haE))))
+  have hael : IsElemAbelian p (Subgroup.zpowers a) := MovingAround.l1110_isElemAbelian_of_le hEel (Subgroup.zpowers_le.2 haE)
   have hK_csE : GLAPComponent p (Subgroup.centralizer ((E : Subgroup G) : Set G)) K := by
     refine glaPComponent_of_isSubnormal' hp ?_ hd.K_comp
-    have hsn := isSubnormal_inf hLc.2.1 (Subgroup.centralizer ((E : Subgroup G) : Set G))
+    have hsn := IsSubnormal.inf hLc.2.1 (Subgroup.centralizer ((E : Subgroup G) : Set G))
     rwa [inf_eq_right.2 (hcsE_le x hxE)] at hsn
   have hK_cs : GLAPComponent p (Subgroup.centralizer
       (((Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup G)) : Set G) ⊓
@@ -2955,12 +2591,12 @@ private theorem y9x_kxy_single (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Su
     hin.l105.l103.lemma102.i183 G _ hXK p hp (Subgroup.zpowers a) (Subgroup.zpowers_le.2 haF) hael K hK_cs
   have hKF : closureIn K (GLAPLayer p (Subgroup.centralizer
       (((Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup G)) : Set G))) = ⨆ M ∈ 𝒞, M := by
-    rw [y9x_closureIn_eq_iSup, h2]
+    rw [closureIn_eq_iSup_gLBConj, h2]
   have hKF_le : Kf p K (Subgroup.zpowers x ⊔ Subgroup.zpowers y) ≤
       Subgroup.centralizer (((Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup G)) : Set G) :=
-    y9x_closureIn_le (hd.K_comp.1.trans (inf_le_right.trans
+    l49c_closureIn_le (hd.K_comp.1.trans (inf_le_right.trans
       (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hFE))))
-      (fun g hg => Subgroup.le_normalizer (y9x_layer_le p _ hg))
+      (fun g hg => Subgroup.le_normalizer (HardMathSupport.Solomon.Proving.lbUp_layer_le_self p _ hg))
   have hM_comp : ∀ M ∈ 𝒞, GLAPComponent p (Kf p K (Subgroup.zpowers x ⊔ Subgroup.zpowers y)) M := by
     intro M hM
     have hMK : M ≤ Kf p K (Subgroup.zpowers x ⊔ Subgroup.zpowers y) := by
@@ -2974,11 +2610,11 @@ private theorem y9x_kxy_single (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Su
     have hN : e ∈ Subgroup.normalizer (M : Set G) := (Subgroup.zpowers_le.2 (ha_norm M hM)) he
     rw [mem_normalizer_iff_gLBConj_eq.1 hN] at hem
     exact hem
-  have hK_ne : K ≠ ⊥ := y9x_component_ne_bot hd.K_comp
+  have hK_ne : K ≠ ⊥ := glaPComponent_ne_bot' hd.K_comp
   obtain ⟨M₀, hM₀⟩ : ∃ M₀, M₀ ∈ 𝒞 := by
     by_contra hne
     push Not at hne
-    have hle : K ≤ ⊥ := (y9x_le_closureIn K (H := GLAPLayer p (Subgroup.centralizer
+    have hle : K ≤ ⊥ := (casealpha_le_closureIn K (H := GLAPLayer p (Subgroup.centralizer
       (((Subgroup.zpowers x ⊔ Subgroup.zpowers y : Subgroup G)) : Set G))) (Subgroup.one_mem _)).trans
       (hKF ▸ iSup₂_le fun M hM => absurd hM (hne M))
     exact hK_ne (le_bot_iff.1 hle)
@@ -3024,13 +2660,13 @@ theorem alpha_Kchev (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} {
   have hyE0 : y ∈ E₀ := hd.F_E₀ hd.y_F
   have hEE₀ : E ≤ E₀ := by
     rw [hd.E_def]; exact sup_le hd.D_E₀ (Subgroup.zpowers_le.2 hyE0)
-  have hEel : IsElemAbelian p E := isElemAbelian_mono hd.E₀_el hEE₀
-  have hEN : E ≤ Subgroup.normalizer (L : Set G) := (hEE₀.trans hd.E₀_B).trans (sstar_norm h.star)
+  have hEel : IsElemAbelian p E := MovingAround.l1110_isElemAbelian_of_le hd.E₀_el hEE₀
+  have hEN : E ≤ Subgroup.normalizer (L : Set G) := (hEE₀.trans hd.E₀_B).trans (IsSStarMax.normalizes h.star)
   have hy_pow : y ^ p = 1 := hd.E₀_el.2 y hyE0
   have hLc : GLAPComponent p (cx x) L := (sstar_triple h.star).2.2
   have hx1 : x ≠ 1 := (sstar_triple h.star).2.1.2.1
-  have hCx : cx x ≠ ⊤ := centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hx1
-  have hCa : cx a ≠ ⊤ := centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian ha1
+  have hCx : cx x ≠ ⊤ := asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hx1
+  have hCa : cx a ≠ ⊤ := asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian ha1
   have hLK : CFSG.Open.IsKGroup ↥L := isKGroup_of_isKProper hc.ctx.kProper
     (fun e => hCx (top_le_iff.1 (by rw [← e]; exact hLc.1)))
   have hcaK : CFSG.Open.IsKGroup ↥(cx a) := isKGroup_of_isKProper hc.ctx.kProper hCa
@@ -3046,25 +2682,25 @@ theorem alpha_Kchev (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} {
   have hJc : GLAPComponent p (cx a) (Jpart p (Ipart p L b) a) := (ac.c105.single a ha ha1).1
   have hJchev : IsChevSimple 2 (PSimple p (Jpart p (Ipart p L b) a)) := ac.c104.1.2
   have hJcx : Jpart p (Ipart p L b) a ≤ cx a := Jpart_le_cx h ha
-  have hyca : y ∈ cx a := Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hEel hyE haE)
+  have hyca : y ∈ cx a := Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hEel hyE haE)
   have hcs_ay : cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y) = cx a ⊓ cx y := casealpha_cs_pair a y
   have hbal_ay : GLAPLayer p (cx a ⊓ cx y) ≤ GLAPLayer p (cx a) := by
-    rw [← casealpha_cs_zpowers y]
+    rw [← y9x_cs_zpowers y]
     refine glaPLayer_inf_centralizer_le hp hin.l105.lbal ?_
-      (isPGroup_of_isElemAbelian (isElemAbelian_mono hEel (Subgroup.zpowers_le.2 hyE)))
+      (RankThreeTheoremC.isPGroup_of_openIsElemAbelian (MovingAround.l1110_isElemAbelian_of_le hEel (Subgroup.zpowers_le.2 hyE)))
       ((Subgroup.zpowers_le.2 hyca).trans Subgroup.le_normalizer)
     rw [sup_eq_left.2 (Subgroup.zpowers_le.2 hyca)]
     exact hcaK
   have hK_ay_le : Kf p K (Subgroup.zpowers a ⊔ Subgroup.zpowers y) ≤
       Jpart p (Ipart p L b) a ⊓ cx y := by
-    refine casealpha_closureIn_le (le_inf hKJ hKcy) ?_
+    refine l49c_closureIn_le (le_inf hKJ hKcy) ?_
     intro g hg
     have hgs : g ∈ cx a ⊓ cx y := by
-      have := casealpha_layer_le p _ hg
+      have := HardMathSupport.Solomon.Proving.lbUp_layer_le_self p _ hg
       rw [hcs_ay] at this
       exact this
     have hgJ : g ∈ GLAPLayer p (cx a) := hbal_ay (by rw [hcs_ay] at hg; exact hg)
-    exact casealpha_normalizer_inf (casealpha_le_normalizer_closureIn _ _ hgJ)
+    exact WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_closureIn_S4S _ _ hgJ)
       (Subgroup.le_normalizer hgs.2)
   have hsub_ay : Jpart p (Ipart p L b) a ⊓ cx y ≤
       cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y) := by
@@ -3073,37 +2709,37 @@ theorem alpha_Kchev (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} {
       (Kf p K (Subgroup.zpowers a ⊔ Subgroup.zpowers y)) :=
     glaPComponent_of_le hp hay hK_ay_le hsub_ay
   have hybNb : y ∈ Subgroup.normalizer ((cx b : Subgroup G) : Set G) :=
-    Subgroup.le_normalizer (Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hEel hyE hbE))
+    Subgroup.le_normalizer (Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hEel hyE hbE))
   have hyNI : y ∈ Subgroup.normalizer ((Ipart p L b : Subgroup G) : Set G) :=
-    mem_normalizer_glaPLayer (casealpha_normalizer_inf (hEN hyE) hybNb)
+    HardMathSupport.Solomon.UniquenessMaximal.Sec7.mem_normalizer_glaPLayer (WeakClosure81.seven_twelve_root_mem_normalizer_inf (hEN hyE) hybNb)
   have hyNLa : y ∈ Subgroup.normalizer ((GLAPLayer p (cx a) : Subgroup G) : Set G) :=
-    mem_normalizer_glaPLayer (Subgroup.le_normalizer hyca)
+    HardMathSupport.Solomon.UniquenessMaximal.Sec7.mem_normalizer_glaPLayer (Subgroup.le_normalizer hyca)
   have hyNJ : y ∈ Subgroup.normalizer ((Jpart p (Ipart p L b) a : Subgroup G) : Set G) :=
-    casealpha_normalizer_closureIn hyNI hyNLa
+    mem_normalizer_closureIn hyNI hyNLa
   have hA_chev : IsChevSimple 2 (PSimple p (Kf p K (Subgroup.zpowers a ⊔ Subgroup.zpowers y))) :=
     hin.l105.l103.lemma102.chev2 hp hp2 (cx a) (Jpart p (Ipart p L b) a) y hcaK hJc hy_pow hyNJ
       hJchev _ hKay_comp
   have hLx : GLAPLayer p (cx x) = L := sstar_layer hc h.star
   have hcs_xy : cs (Subgroup.zpowers x ⊔ Subgroup.zpowers y) = cx x ⊓ cx y := casealpha_cs_pair x y
-  have hyCx : y ∈ cx x := Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hEel hyE hxE)
+  have hyCx : y ∈ cx x := Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hEel hyE hxE)
   have hbal_xy : GLAPLayer p (cx x ⊓ cx y) ≤ L := by
-    rw [← hLx, ← casealpha_cs_zpowers y]
+    rw [← hLx, ← y9x_cs_zpowers y]
     refine glaPLayer_inf_centralizer_le hp hin.l105.lbal ?_
-      (isPGroup_of_isElemAbelian (isElemAbelian_mono hEel (Subgroup.zpowers_le.2 hyE)))
+      (RankThreeTheoremC.isPGroup_of_openIsElemAbelian (MovingAround.l1110_isElemAbelian_of_le hEel (Subgroup.zpowers_le.2 hyE)))
       ((Subgroup.zpowers_le.2 hyCx).trans Subgroup.le_normalizer)
     rw [sup_eq_left.2 (Subgroup.zpowers_le.2 hyCx)]
     exact hcxK
   have hlay_xy : GLAPLayer p (cs (Subgroup.zpowers x ⊔ Subgroup.zpowers y)) ≤ L := by
     rw [hcs_xy]; exact hbal_xy
   have hKxy_le_L : Kf p K (Subgroup.zpowers x ⊔ Subgroup.zpowers y) ≤ L := by
-    refine casealpha_closureIn_le (hd.K_comp.1.trans inf_le_left) ?_
+    refine l49c_closureIn_le (hd.K_comp.1.trans inf_le_left) ?_
     intro g hg
     exact Subgroup.le_normalizer (hlay_xy hg)
   have hKxy_le_cy : Kf p K (Subgroup.zpowers x ⊔ Subgroup.zpowers y) ≤ cx y := by
-    refine casealpha_closureIn_le hKcy ?_
+    refine l49c_closureIn_le hKcy ?_
     intro g hg
     have hg' : g ∈ cx x ⊓ cx y := by
-      have := casealpha_layer_le p _ hg
+      have := HardMathSupport.Solomon.Proving.lbUp_layer_le_self p _ hg
       rw [hcs_xy] at this
       exact this
     exact Subgroup.le_normalizer hg'.2
@@ -3160,36 +2796,36 @@ theorem Ky_shape_core (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G}
   have hyE0 : y ∈ E₀ := hd.F_E₀ hd.y_F
   have hEE₀ : E ≤ E₀ := by
     rw [hd.E_def]; exact sup_le hd.D_E₀ (Subgroup.zpowers_le.2 hyE0)
-  have hEel : IsElemAbelian p E := isElemAbelian_mono hd.E₀_el hEE₀
+  have hEel : IsElemAbelian p E := MovingAround.l1110_isElemAbelian_of_le hd.E₀_el hEE₀
   have hyB : y ∈ B := hd.E₀_B hyE0
   have hcyK : CFSG.Open.IsKGroup ↥(cx y) :=
-    isKGroup_of_isKProper hc.ctx.kProper (centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hd.y_ne)
-  have hay : a ∈ cx y := Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hEel haE hyE)
+    isKGroup_of_isKProper hc.ctx.kProper (asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hd.y_ne)
+  have hay : a ∈ cx y := Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hEel haE hyE)
   have hyaP : IsPGroup p (Subgroup.zpowers a) :=
-    isPGroup_of_isElemAbelian (isElemAbelian_mono hEel (Subgroup.zpowers_le.2 haE))
-  have hzaEl : IsElemAbelian p (Subgroup.zpowers a) := isElemAbelian_mono hEel (Subgroup.zpowers_le.2 haE)
+    RankThreeTheoremC.isPGroup_of_openIsElemAbelian (MovingAround.l1110_isElemAbelian_of_le hEel (Subgroup.zpowers_le.2 haE))
+  have hzaEl : IsElemAbelian p (Subgroup.zpowers a) := MovingAround.l1110_isElemAbelian_of_le hEel (Subgroup.zpowers_le.2 haE)
   have ha3 : a ^ p = 1 := hEel.2 a haE
   have hcs_ay : cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y) = cx a ⊓ cx y := casealpha_cs_pair a y
   have hJ : GLAPComponent p (cx y ⊓ cs (Subgroup.zpowers a)) (Kf p K (Subgroup.zpowers a ⊔ Subgroup.zpowers y)) := by
-    rw [casealpha_cs_zpowers' a, inf_comm, ← hcs_ay]
+    rw [T123CB.cs_zpowers a, inf_comm, ← hcs_ay]
     exact hkay.Kay_single
   obtain ⟨𝒞, h1, h2, h3, h4⟩ := hin.l105.l103.lemma102.i183 G (cx y) hcyK p hp (Subgroup.zpowers a)
     (Subgroup.zpowers_le.2 hay) hzaEl _ hJ
   have hKy_eq : Kf p K (Subgroup.zpowers y) = closureIn K (GLAPLayer p (cx y)) := by
-    rw [Kf, casealpha_cs_zpowers' y]
+    rw [Kf, T123CB.cs_zpowers y]
   have hLy' : GLAPLayer p (cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y)) ≤ GLAPLayer p (cx y) := by
-    rw [hcs_ay, inf_comm, ← casealpha_cs_zpowers' a]
+    rw [hcs_ay, inf_comm, ← T123CB.cs_zpowers a]
     exact casealpha_layer_cz_le hp hin.l105.lbal hcyK hay hyaP
   have hJK : Kf p K (Subgroup.zpowers a ⊔ Subgroup.zpowers y) ≤ closureIn K (GLAPLayer p (cx y)) :=
-    casealpha_closureIn_mono hLy'
+    lemma102_closureIn_mono_right hLy'
   have hsupeq : (⨆ L ∈ 𝒞, L) = Kf p K (Subgroup.zpowers y) := by
-    rw [h2, ← casealpha_closureIn_eq_iSup, hKy_eq]
+    rw [h2, ← closureIn_eq_iSup_gLBConj, hKy_eq]
     apply le_antisymm
-    · exact casealpha_closureIn_le hJK (fun g hg => casealpha_le_normalizer_closureIn K _ hg)
-    · refine casealpha_closureIn_le ?_ (fun g hg => casealpha_le_normalizer_closureIn _ _ hg)
+    · exact l49c_closureIn_le hJK (fun g hg => le_normalizer_closureIn_S4S K _ hg)
+    · refine l49c_closureIn_le ?_ (fun g hg => le_normalizer_closureIn_S4S _ _ hg)
       exact (casealpha_le_closureIn K (H := GLAPLayer p (cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y)))
         (Subgroup.one_mem _)).trans (casealpha_le_closureIn _ (H := GLAPLayer p (cx y)) (Subgroup.one_mem _))
-  have hK_ne : K ≠ ⊥ := casealpha_component_ne_bot hd.K_comp
+  have hK_ne : K ≠ ⊥ := glaPComponent_ne_bot' hd.K_comp
   have hKle : K ≤ Kf p K (Subgroup.zpowers y) := casealpha_le_closureIn K (Subgroup.one_mem _)
   obtain ⟨L₁, hL₁⟩ : ∃ L₁, L₁ ∈ 𝒞 := by
     by_contra hne
@@ -3221,7 +2857,7 @@ theorem Ky_shape_core (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G}
       (CFSG.HardMathSupport.Timmesfeld.ComponentBalance.i112b_twoLocalRank_le_of_injective hp
         (cx y).subtype Subtype.val_injective)
   have hBcy : B ≤ cx y := fun b' hb' =>
-    Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute (B_el h) hb' hyB)
+    Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm (B_el h) hb' hyB)
   have hnN : ¬ B ≤ Subgroup.normalizer (L₁ : Set G) := fun hle =>
     hK21 (mem_normalizer_iff_gLBConj_eq.1 (hle haB))
   obtain ⟨hp3, -⟩ := hin.i112one p hp hp2 (cx y) L₁ B hcyK hK₁comp (B_el h) hBcy hrank hnN
@@ -3303,11 +2939,11 @@ theorem Ky_shape_norm (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G}
   have hyE0 : y ∈ E₀ := hd.F_E₀ hd.y_F
   have hyB : y ∈ B := hd.E₀_B hyE0
   have hcyK : CFSG.Open.IsKGroup ↥(cx y) :=
-    isKGroup_of_isKProper hc.ctx.kProper (centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hd.y_ne)
+    isKGroup_of_isKProper hc.ctx.kProper (asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hd.y_ne)
   have ha3 : a ^ 3 = 1 := (B_el h).2 a haB
-  have hzaEl : IsElemAbelian 3 (Subgroup.zpowers a) := isElemAbelian_mono (B_el h) (Subgroup.zpowers_le.2 haB)
+  have hzaEl : IsElemAbelian 3 (Subgroup.zpowers a) := MovingAround.l1110_isElemAbelian_of_le (B_el h) (Subgroup.zpowers_le.2 haB)
   have hBcy : B ≤ cx y := fun b' hb' =>
-    Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute (B_el h) hb' hyB)
+    Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm (B_el h) hb' hyB)
   have hK21 : GLBConj a K₁ ≠ K₁ := fun h' => n12 (h'.symm.trans e2.symm)
   have hnN : ¬ B ≤ Subgroup.normalizer (K₁ : Set G) := fun hle =>
     hK21 (mem_normalizer_iff_gLBConj_eq.1 (hle haB))
@@ -3319,7 +2955,7 @@ theorem Ky_shape_norm (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G}
   obtain ⟨-, hidx⟩ := hin.i112one 3 hp hp2 (cx y) K₁ B hcyK c1 (B_el h) hBcy hrank hnN
   have haN : Subgroup.zpowers a ≤ Subgroup.normalizer (B ⊓ Subgroup.normalizer (K₁ : Set G) : Subgroup G) :=
     Subgroup.zpowers_le.2 (Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun g hg =>
-      (isElemAbelian_commute (B_el h) hg.1 haB)))
+      (RankThreeUC.S15.tiPair_comm (B_el h) hg.1 haB)))
   have hMa : (B ⊓ Subgroup.normalizer (K₁ : Set G) : Subgroup G) ⊓ Subgroup.zpowers a = ⊥ := by
     rw [eq_bot_iff]
     rintro g ⟨⟨hgB, hgN⟩, hga⟩
@@ -3338,7 +2974,7 @@ theorem Ky_shape_norm (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G}
     rw [Nat.card_zpowers, orderOf_eq_prime ha3 ha1]
   have hsup_eq : (B ⊓ Subgroup.normalizer (K₁ : Set G) : Subgroup G) ⊔ Subgroup.zpowers a = B := by
     apply Subgroup.eq_of_le_of_card_ge (sup_le inf_le_left (Subgroup.zpowers_le.2 haB))
-    have h1 := card_sup_mul_card_inf_of_le_normalizer haN
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf haN
     rw [hMa, Subgroup.card_bot, mul_one, hcard_a] at h1
     rw [hidx, h1, mul_comm]
   have hsup_conj : ∀ (g : G) (H J : Subgroup G), GLBConj g (H ⊔ J) = GLBConj g H ⊔ GLBConj g J := by
@@ -3358,7 +2994,7 @@ theorem Ky_shape_norm (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G}
       GLBConj g (K₁ ⊔ K₂ ⊔ K₃) = K₁ ⊔ K₂ ⊔ K₃ := by
     rintro g ⟨hgB, hgN⟩
     have hg1 : GLBConj g K₁ = K₁ := mem_normalizer_iff_gLBConj_eq.1 hgN
-    have hgc : g * a = a * g := isElemAbelian_commute (B_el h) hgB haB
+    have hgc : g * a = a * g := RankThreeUC.S15.tiPair_comm (B_el h) hgB haB
     have hg2 : GLBConj g K₂ = K₂ := by
       rw [e2, gLBConj_gLBConj, ← hgc, ← gLBConj_gLBConj a g K₁, hg1]
     have hg3 : GLBConj g K₃ = K₃ := by
@@ -3385,12 +3021,6 @@ theorem Ky_shape (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} {x :
     K₁ ≠ K₂ ∧ K₁ ≠ K₃ ∧ K₂ ≠ K₃ ∧ Ky = K₁ ⊔ K₂ ⊔ K₃ ∧ K₂ = GLBConj a K₁ ∧ K₃ = GLBConj a K₂ ∧
     (∀ M : Subgroup G, GLAPComponent 3 (cx y) M → M ≤ Ky → M = K₁ ∨ M = K₂ ∨ M = K₃) ∧
     K₁ ≤ J ⊔ centModSubgroup 3 K₁ ∧ K₂ ≤ J ⊔ centModSubgroup 3 K₂ ∧ K₃ ≤ J ⊔ centModSubgroup 3 K₃
-
-omit [Finite G] in
-private theorem y9x_closureIn_mono {I H H' : Subgroup G} (h : H ≤ H') :
-    closureIn I H ≤ closureIn I H' := by
-  unfold closureIn
-  exact iSup₂_le fun g hg => le_iSup₂_of_le g (h hg) le_rfl
 
 private theorem y9x_comp_mem {K₁ K₂ K₃ : Subgroup G} {y : G}
     (c1 : GLAPComponent 3 (cx y) K₁) (c2 : GLAPComponent 3 (cx y) K₂) (c3 : GLAPComponent 3 (cx y) K₃)
@@ -3425,7 +3055,7 @@ private theorem y9x_comp_mem {K₁ K₂ K₃ : Subgroup G} {y : G}
     have h1 : IsSubnormal (barX 3 (cx y) M ⊓ (⨆ C : 𝒞, barX 3 (cx y) (C : Subgroup G)))
         ((⊤ : Subgroup (↥(cx y) ⧸ GLAPPrimeCore 3 ↥(cx y))) ⊓
           (⨆ C : 𝒞, barX 3 (cx y) (C : Subgroup G))) :=
-      isSubnormal_inf hMq.2.1 _
+      IsSubnormal.inf hMq.2.1 _
     rwa [top_inf_eq, inf_eq_left.2 hle] at h1
   have hL : IsComponentOf (barX 3 (cx y) M) (⨆ C : 𝒞, barX 3 (cx y) (C : Subgroup G)) :=
     ⟨idiag_barX_le_kb hcompS hMsub, hsubn, hMq.2.2⟩
@@ -3470,14 +3100,6 @@ private theorem y9x_conj_closed {S : Set (Subgroup G)} {a y : G}
   intro e he C hC
   exact (key e he).1 C hC
 
-private theorem y9x_layer_cz_le {p : ℕ} (hp : p.Prime) (hLB : LBalanceAt G p)
-    {X : Subgroup G} (hXK : CFSG.Open.IsKGroup ↥X) {z : G} (hzX : z ∈ X)
-    (hP : IsPGroup p (Subgroup.zpowers z)) :
-    GLAPLayer p (X ⊓ Subgroup.centralizer ((Subgroup.zpowers z : Subgroup G) : Set G)) ≤ GLAPLayer p X := by
-  refine glaPLayer_inf_centralizer_le hp hLB ?_ hP ((Subgroup.zpowers_le.2 hzX).trans Subgroup.le_normalizer)
-  rw [sup_eq_left.2 (Subgroup.zpowers_le.2 hzX)]
-  exact hXK
-
 theorem Ky_shape_diag (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} {x : G} {L : Subgroup G}
     {b a : G} (h : Cfg p B x L b) (ac : AlphaCtx G p B x L b a) {E₀ F : Subgroup G} {y : G}
     {E K : Subgroup G} (hd : AlphaData p B x L b a E₀ F y E K) (hkay : AlphaKay p x a y K) (hp3 : p = 3)
@@ -3496,12 +3118,12 @@ theorem Ky_shape_diag (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G}
   have hyE0 : y ∈ E₀ := hd.F_E₀ hd.y_F
   have hEE₀ : E ≤ E₀ := by
     rw [hd.E_def]; exact sup_le hd.D_E₀ (Subgroup.zpowers_le.2 hyE0)
-  have hEel : IsElemAbelian 3 E := isElemAbelian_mono hd.E₀_el hEE₀
+  have hEel : IsElemAbelian 3 E := MovingAround.l1110_isElemAbelian_of_le hd.E₀_el hEE₀
   have hcyK : CFSG.Open.IsKGroup ↥(cx y) :=
-    isKGroup_of_isKProper hc.ctx.kProper (centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hd.y_ne)
+    isKGroup_of_isKProper hc.ctx.kProper (asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hd.y_ne)
   have ha3 : a ^ 3 = 1 := hEel.2 a haE
   have hy3 : y ^ 3 = 1 := hEel.2 y hyE
-  have hcomm : a * y = y * a := isElemAbelian_commute hEel haE hyE
+  have hcomm : a * y = y * a := RankThreeUC.S15.tiPair_comm hEel haE hyE
   have hnot : a ∉ Subgroup.zpowers y := by
     intro hmem
     have haF : a ∈ F ⊓ Dgrp b x := ⟨(Subgroup.zpowers_le.2 hd.y_F) hmem, ha⟩
@@ -3533,28 +3155,28 @@ theorem Ky_shape_diag (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G}
     rw [y9x_cs_zpowers]
     exact hcompS C hC
   have hLy' : GLAPLayer 3 (cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y)) ≤ GLAPLayer 3 (cx y) := by
-    have hay : a ∈ cx y := Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hEel haE hyE)
+    have hay : a ∈ cx y := Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hEel haE hyE)
     have hyaP : IsPGroup 3 (Subgroup.zpowers a) :=
-      isPGroup_of_isElemAbelian (isElemAbelian_mono hEel (Subgroup.zpowers_le.2 haE))
-    have hcs_ay : cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y) = cx a ⊓ cx y := y9x_cs_pair a y
-    rw [hcs_ay, inf_comm, ← y9x_cs_zpowers' a]
-    exact y9x_layer_cz_le hp hin.l105.lbal hcyK hay hyaP
+      RankThreeTheoremC.isPGroup_of_openIsElemAbelian (MovingAround.l1110_isElemAbelian_of_le hEel (Subgroup.zpowers_le.2 haE))
+    have hcs_ay : cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y) = cx a ⊓ cx y := casealpha_cs_pair a y
+    rw [hcs_ay, inf_comm, ← T123CB.cs_zpowers a]
+    exact casealpha_layer_cz_le hp hin.l105.lbal hcyK hay hyaP
   have hJle : Kf 3 K (Subgroup.zpowers a ⊔ Subgroup.zpowers y) ≤ closureIn K (GLAPLayer 3 (cx y)) :=
-    y9x_closureIn_mono hLy'
+    lemma102_closureIn_mono_right hLy'
   have hKy_eq : Kf 3 K (Subgroup.zpowers y) = closureIn K (GLAPLayer 3 (cx y)) := by
-    rw [Kf, y9x_cs_zpowers' y]
+    rw [Kf, T123CB.cs_zpowers y]
   have hJKy : closureIn (Kf 3 K (Subgroup.zpowers a ⊔ Subgroup.zpowers y)) (GLAPLayer 3 (cx y)) =
       Kf 3 K (Subgroup.zpowers y) := by
     rw [hKy_eq]
     apply le_antisymm
-    · exact y9x_closureIn_le hJle (y9x_le_normalizer_closureIn K _)
-    · refine y9x_closureIn_le ?_ (y9x_le_normalizer_closureIn _ _)
-      exact (y9x_le_closureIn K (H := GLAPLayer 3 (Subgroup.centralizer
+    · exact l49c_closureIn_le hJle (le_normalizer_closureIn_S4S K _)
+    · refine l49c_closureIn_le ?_ (le_normalizer_closureIn_S4S _ _)
+      exact (casealpha_le_closureIn K (H := GLAPLayer 3 (Subgroup.centralizer
         ((Subgroup.zpowers a ⊔ Subgroup.zpowers y : Subgroup G) : Set G))) (Subgroup.one_mem _)).trans
-        (y9x_le_closureIn _ (Subgroup.one_mem _))
+        (casealpha_le_closureIn _ (Subgroup.one_mem _))
   have hlayer : (⨆ C ∈ 𝒞, C) = ⨆ g ∈ GLAPLayer 3 (Subgroup.centralizer ((Subgroup.zpowers y : Subgroup G) : Set G)),
       GLBConj g (Kf 3 K (Subgroup.zpowers a ⊔ Subgroup.zpowers y)) := by
-    rw [← y9x_closureIn_eq_iSup, hsup', ← hKy, y9x_cs_zpowers]
+    rw [← closureIn_eq_iSup_gLBConj, hsup', ← hKy, y9x_cs_zpowers]
     exact hJKy.symm
   have hA1 : GLBConj a K₁ = K₂ := e2.symm
   have hA2 : GLBConj a K₂ = K₃ := e3.symm
@@ -3667,20 +3289,6 @@ private def y9xE_N {p : ℕ} {X K₁ K₂ K₃ Y : Subgroup G} (C : YCore G p X 
     rw [inv_inv] at h1
     exact h1
 
-omit [Finite G] in
-private theorem y9xE_core_le {p : ℕ} {H M : Subgroup G} (hMH : M ≤ H)
-    (hn : (M.subgroupOf H).Normal) (hcop : Nat.Coprime p (Nat.card M)) : M ≤ GLAPPrimeCoreOf p H := by
-  intro x hx
-  have hMH' : Nat.card ↥(M.subgroupOf H) = Nat.card ↥M := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hMH).toEquiv]
-  have hcop' : Nat.Coprime p (Nat.card ↥(M.subgroupOf H)) := by rw [hMH']; exact hcop
-  have hle : M.subgroupOf H ≤ CFSG.pPrimeCore p ↥H := le_sSup ⟨hn, hcop'⟩
-  have hxH : (⟨x, hMH hx⟩ : ↥H) ∈ M.subgroupOf H := by
-    rw [Subgroup.mem_subgroupOf]; exact hx
-  have hmem := hle hxH
-  unfold GLAPPrimeCoreOf
-  exact ⟨⟨x, hMH hx⟩, hmem, rfl⟩
-
 private theorem y9xE_comm_R {p : ℕ} {X K₁ K₂ K₃ Y : Subgroup G} (C : YCore G p X K₁ K₂ K₃ Y)
     {L L' : Subgroup G} (hL : GLAPComponent p X L) (hL' : GLAPComponent p X L') (hne : L ≠ L')
     (hLY : L ≤ Y) (hL'Y : L' ≤ Y) {k k' : G} (hk : k ∈ L) (hk' : k' ∈ L') :
@@ -3707,7 +3315,7 @@ private theorem y9xE_comm_R {p : ℕ} {X K₁ K₂ K₃ Y : Subgroup G} (C : YCo
       Subgroup.card_dvd_of_le (inf_le_left : M ≤ GLAPPrimeCoreOf p X)
     exact Nat.Coprime.coprime_dvd_right hdvd
       (CFSG.HardMathSupport.Solomon.Coordinator.i183_coprime_card_glaPPrimeCoreOf C.hp X)
-  have hfin := y9xE_core_le hMY hnormM hcopM
+  have hfin := HardMathSupport.Solomon.LocalBalance.Lemma53Ns.A6a_le_primeCore hMY hnormM hcopM
   exact hfin (hLM (Subgroup.commutator_mem_commutator hk hk'))
 
 private theorem y9xE_le1 {p : ℕ} {X K₁ K₂ K₃ Y : Subgroup G} (C : YCore G p X K₁ K₂ K₃ Y) : K₁ ≤ Y := by
@@ -3912,7 +3520,7 @@ private theorem y9xE_i183_elem {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (A D J :
   obtain ⟨Z, hZn, hZc, ⟨φ⟩⟩ := hI25a _ (idiag_barX_isComponent hcomp hC₁)
   have hDq : CFSG.Open.IsQuasisimple ↥Dl := by
     rw [hDl]
-    exact Components.quasisimple_of_equiv φ
+    exact Open.IsQuasisimple.of_mulEquiv φ
       (Quasisimple.central_quotient (idiag_barX_isComponent hcomp hC₁).2.2 Z hZc)
   have hDJ : Dl ≤ barX p X J :=
     idiag_layer_le_barX hp hJ hJX hHX hDlbar hDq hJDl
@@ -3943,12 +3551,12 @@ private theorem y9xE_cov {B : Subgroup G} {x : G} {L : Subgroup G}
   have hyE0 : y ∈ E₀ := hd.F_E₀ hd.y_F
   have hEE₀ : E ≤ E₀ := by
     rw [hd.E_def]; exact sup_le hd.D_E₀ (Subgroup.zpowers_le.2 hyE0)
-  have hEel : IsElemAbelian 3 E := isElemAbelian_mono hd.E₀_el hEE₀
+  have hEel : IsElemAbelian 3 E := MovingAround.l1110_isElemAbelian_of_le hd.E₀_el hEE₀
   have hcyK : CFSG.Open.IsKGroup ↥(cx y) :=
-    isKGroup_of_isKProper hc.ctx.kProper (centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hd.y_ne)
+    isKGroup_of_isKProper hc.ctx.kProper (asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hd.y_ne)
   have ha3 : a ^ 3 = 1 := hEel.2 a haE
   have hy3 : y ^ 3 = 1 := hEel.2 y hyE
-  have hcomm : a * y = y * a := isElemAbelian_commute hEel haE hyE
+  have hcomm : a * y = y * a := RankThreeUC.S15.tiPair_comm hEel haE hyE
   have hnot : a ∉ Subgroup.zpowers y := by
     intro hmem
     have haF : a ∈ F ⊓ Dgrp b x := ⟨(Subgroup.zpowers_le.2 hd.y_F) hmem, ha⟩
@@ -3980,28 +3588,28 @@ private theorem y9xE_cov {B : Subgroup G} {x : G} {L : Subgroup G}
     rw [y9x_cs_zpowers]
     exact hcompS C hC
   have hLy' : GLAPLayer 3 (cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y)) ≤ GLAPLayer 3 (cx y) := by
-    have hay : a ∈ cx y := Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hEel haE hyE)
+    have hay : a ∈ cx y := Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hEel haE hyE)
     have hyaP : IsPGroup 3 (Subgroup.zpowers a) :=
-      isPGroup_of_isElemAbelian (isElemAbelian_mono hEel (Subgroup.zpowers_le.2 haE))
-    have hcs_ay : cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y) = cx a ⊓ cx y := y9x_cs_pair a y
-    rw [hcs_ay, inf_comm, ← y9x_cs_zpowers' a]
-    exact y9x_layer_cz_le hp hin.l105.lbal hcyK hay hyaP
+      RankThreeTheoremC.isPGroup_of_openIsElemAbelian (MovingAround.l1110_isElemAbelian_of_le hEel (Subgroup.zpowers_le.2 haE))
+    have hcs_ay : cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y) = cx a ⊓ cx y := casealpha_cs_pair a y
+    rw [hcs_ay, inf_comm, ← T123CB.cs_zpowers a]
+    exact casealpha_layer_cz_le hp hin.l105.lbal hcyK hay hyaP
   have hJle : Kf 3 K (Subgroup.zpowers a ⊔ Subgroup.zpowers y) ≤ closureIn K (GLAPLayer 3 (cx y)) :=
-    y9x_closureIn_mono hLy'
+    lemma102_closureIn_mono_right hLy'
   have hKy_eq : Kf 3 K (Subgroup.zpowers y) = closureIn K (GLAPLayer 3 (cx y)) := by
-    rw [Kf, y9x_cs_zpowers' y]
+    rw [Kf, T123CB.cs_zpowers y]
   have hJKy : closureIn (Kf 3 K (Subgroup.zpowers a ⊔ Subgroup.zpowers y)) (GLAPLayer 3 (cx y)) =
       Kf 3 K (Subgroup.zpowers y) := by
     rw [hKy_eq]
     apply le_antisymm
-    · exact y9x_closureIn_le hJle (y9x_le_normalizer_closureIn K _)
-    · refine y9x_closureIn_le ?_ (y9x_le_normalizer_closureIn _ _)
-      exact (y9x_le_closureIn K (H := GLAPLayer 3 (Subgroup.centralizer
+    · exact l49c_closureIn_le hJle (le_normalizer_closureIn_S4S K _)
+    · refine l49c_closureIn_le ?_ (le_normalizer_closureIn_S4S _ _)
+      exact (casealpha_le_closureIn K (H := GLAPLayer 3 (Subgroup.centralizer
         ((Subgroup.zpowers a ⊔ Subgroup.zpowers y : Subgroup G) : Set G))) (Subgroup.one_mem _)).trans
-        (y9x_le_closureIn _ (Subgroup.one_mem _))
+        (casealpha_le_closureIn _ (Subgroup.one_mem _))
   have hlayer : (⨆ C ∈ 𝒞, C) = ⨆ g ∈ GLAPLayer 3 (Subgroup.centralizer ((Subgroup.zpowers y : Subgroup G) : Set G)),
       GLBConj g (Kf 3 K (Subgroup.zpowers a ⊔ Subgroup.zpowers y)) := by
-    rw [← y9x_closureIn_eq_iSup, hsup', ← hKy, y9x_cs_zpowers]
+    rw [← closureIn_eq_iSup_gLBConj, hsup', ← hKy, y9x_cs_zpowers]
     exact hJKy.symm
   have hA1 : GLBConj a K₁ = K₂ := e2.symm
   have hA2 : GLBConj a K₂ = K₃ := e3.symm
@@ -4221,23 +3829,11 @@ private theorem y9xE_conj_inv_R_iff {p : ℕ} {X K₁ K₂ K₃ Y : Subgroup G} 
 private theorem y9xE_K1_R {p : ℕ} {X K₁ K₂ K₃ Y : Subgroup G} (C : YCore G p X K₁ K₂ K₃ Y) :
     K₁ ⊓ GLAPPrimeCoreOf p Y = GLAPPrimeCoreOf p K₁ :=
   CFSG.LocalAnalysis.GLTheoremB.glaPPrimeCoreOf_inf_eq_of_isSubnormal C.hp
-    (isSubnormal_of_le_of_le C.c1.2.1 (y9xE_le1 C) C.hYX)
-
-omit [Finite G] in
-private theorem y9xE_mem_coreOf_iff {p : ℕ} {L : Subgroup G} (x : ↥L) :
-    (x : G) ∈ GLAPPrimeCoreOf p L ↔ x ∈ GLAPPrimeCore p ↥L := by
-  unfold GLAPPrimeCoreOf
-  constructor
-  · intro hx
-    obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.1 hx
-    have : y = x := Subtype.ext hyx
-    exact this ▸ hy
-  · intro hx
-    exact ⟨x, hx, rfl⟩
+    (Quasithin.A3.subnormal_of_le_of_le C.c1.2.1 (y9xE_le1 C) C.hYX)
 
 private theorem y9xE_core_iff_R {p : ℕ} {X K₁ K₂ K₃ Y : Subgroup G} (C : YCore G p X K₁ K₂ K₃ Y)
     (x : ↥K₁) : x ∈ GLAPPrimeCore p ↥K₁ ↔ (x : G) ∈ GLAPPrimeCoreOf p Y := by
-  rw [← y9xE_mem_coreOf_iff, ← y9xE_K1_R C]
+  rw [← HardMathSupport.Solomon.Proving.val_mem_GLAPPrimeCoreOf_iff, ← y9xE_K1_R C]
   exact ⟨fun h => h.2, fun h => ⟨x.2, h⟩⟩
 
 private theorem y9xE_mem_N_iff {p : ℕ} {X K₁ K₂ K₃ Y : Subgroup G} (C : YCore G p X K₁ K₂ K₃ Y)
@@ -4356,37 +3952,9 @@ private noncomputable def y9xE_eJ {p : ℕ} (J : Subgroup G) [Fact p.Prime] :
   exact (QuotientGroup.quotientMulEquivOfEq hZ).trans
     (QuotientGroup.quotientQuotientEquivQuotient (GLAPPrimeCore p ↥J) (y9xE_W p J) hOW)
 
-private theorem y9xE_center_quot_bot {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q) :
-    Subgroup.center (Q ⧸ Subgroup.center Q) = ⊥ := by
-  have : IsSimpleGroup (Q ⧸ Subgroup.center Q) := hQ.2
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (Q ⧸ Subgroup.center Q)) with h | h
-  · exact h
-  · exfalso
-    have hcomm : commutator (Q ⧸ Subgroup.center Q) = ⊥ := by
-      rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-      intro a _
-      have ha : a ∈ Subgroup.center (Q ⧸ Subgroup.center Q) := h ▸ Subgroup.mem_top a
-      rw [Subgroup.mem_centralizer_iff]
-      intro b _
-      exact Subgroup.mem_center_iff.1 ha b
-    have htop : commutator (Q ⧸ Subgroup.center Q) = ⊤ := by
-      have h1 : commutator (Q ⧸ Subgroup.center Q) =
-          (commutator Q).map (QuotientGroup.mk' (Subgroup.center Q)) := by
-        rw [commutator_def, commutator_def, Subgroup.map_commutator,
-          Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
-      rw [h1, hQ.1, Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
-    rw [htop] at hcomm
-    have hnt : Nontrivial (Q ⧸ Subgroup.center Q) := hQ.2.toNontrivial
-    obtain ⟨a, b, hab⟩ := hnt.exists_pair_ne
-    apply hab
-    have ha : a ∈ (⊥ : Subgroup (Q ⧸ Subgroup.center Q)) := hcomm ▸ Subgroup.mem_top a
-    have hb : b ∈ (⊥ : Subgroup (Q ⧸ Subgroup.center Q)) := hcomm ▸ Subgroup.mem_top b
-    rw [Subgroup.mem_bot] at ha hb
-    rw [ha, hb]
-
 private theorem y9xE_PSimple_center {p : ℕ} {X K₁ K₂ K₃ Y : Subgroup G} (C : YCore G p X K₁ K₂ K₃ Y) :
     Subgroup.center (PSimple p K₁) = ⊥ :=
-  y9xE_center_quot_bot (isQuasisimple_pQuot_of_glaPComponent C.hp C.c1)
+  HardMathSupport.Timmesfeld.ComponentBalance.center_quotient_eq_bot_of_quasisimple (isQuasisimple_pQuot_of_glaPComponent C.hp C.c1)
 
 private theorem y9xE_PSimple_simple {p : ℕ} {X K₁ K₂ K₃ Y : Subgroup G} (C : YCore G p X K₁ K₂ K₃ Y) :
     IsSimpleGroup (PSimple p K₁) :=
@@ -4433,9 +4001,9 @@ private theorem y9xE_T_le_N {p : ℕ} {X X' K₁ K₂ K₃ Y : Subgroup G} (C : 
       rw [map_mul, map_inv, hjt, mul_inv_cancel]
     have hcoreX' : ∀ t : ↥J, t ∈ TJ → ((⟨(t : G), hJX' t.2⟩ : ↥X') ∈ GLAPPrimeCore p ↥X') := by
       intro t ht
-      rw [← y9xE_mem_coreOf_iff]
+      rw [← HardMathSupport.Solomon.Proving.val_mem_GLAPPrimeCoreOf_iff]
       exact (CFSG.LocalAnalysis.GLTheoremB.glaPPrimeCoreOf_le_of_isSubnormal C.hp hJsn)
-        ((y9xE_mem_coreOf_iff t).2 ht)
+        ((HardMathSupport.Solomon.Proving.val_mem_GLAPPrimeCoreOf_iff t).2 ht)
     let V : Subgroup G := J ⊓ y9xE_N C
     have hVJ : V = J := by
       by_contra hne
@@ -4450,7 +4018,7 @@ private theorem y9xE_T_le_N {p : ℕ} {X X' K₁ K₂ K₃ Y : Subgroup G} (C : 
         simp only [Subgroup.coe_mul, Subgroup.coe_inv]
         exact ⟨J.mul_mem (J.mul_mem y.2 hnJ) (J.inv_mem y.2), hc⟩
       have hVX : IsSubnormal V X' :=
-        isSubnormal_trans' (IsSubnormal.step (inf_le_left : V ≤ J) hVn (IsSubnormal.refl J)) hJsn
+        I142N.isSubnormal_trans' (IsSubnormal.step (inf_le_left : V ≤ J) hVn (IsSubnormal.refl J)) hJsn
       apply hmin V hlt hVX
       apply le_antisymm
       ·
@@ -4521,7 +4089,7 @@ private theorem y9xE_ker_psiJ {p : ℕ} {X X' K₁ K₂ K₃ Y : Subgroup G} (C 
           have h1 : y = v * (v⁻¹ * y) := by group
           have hvo : v⁻¹ * y ∈ GLAPPrimeCore p ↥J := QuotientGroup.eq.1 hvy
           have hoN : ((v⁻¹ * y : ↥J) : G) ∈ y9xE_N C :=
-            hTN ((y9xE_mem_coreOf_iff (v⁻¹ * y)).2 hvo)
+            hTN ((HardMathSupport.Solomon.Proving.val_mem_GLAPPrimeCoreOf_iff (v⁻¹ * y)).2 hvo)
           rw [h1, map_mul, (hψN _).2 hoN, mul_one]
           exact (MonoidHom.mem_ker).1 hv
         obtain ⟨q, hq⟩ := exists_ne (1 : y9xE_Q C)
@@ -4537,7 +4105,7 @@ private theorem y9xE_ker_psiJ {p : ℕ} {X X' K₁ K₂ K₃ Y : Subgroup G} (C 
       intro g
       obtain ⟨l, rfl⟩ := hsurj g
       have hu : (((l * x)⁻¹ * (x * l) : ↥J) : G) ∈ GLAPPrimeCoreOf p J :=
-        (y9xE_mem_coreOf_iff _).2 (hcomm_all l)
+        (HardMathSupport.Solomon.Proving.val_mem_GLAPPrimeCoreOf_iff _).2 (hcomm_all l)
       have hu' : y9xE_psiJ C hJY ((l * x)⁻¹ * (x * l)) = 1 := (hψN _).2 (hTN hu)
       simp only [map_mul, map_inv] at hu'
       exact inv_mul_eq_one.1 hu'
@@ -4735,21 +4303,21 @@ theorem Ky_shape_iso (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} 
   have hyE0 : y ∈ E₀ := hd.F_E₀ hd.y_F
   have hEE₀ : E ≤ E₀ := by
     rw [hd.E_def]; exact sup_le hd.D_E₀ (Subgroup.zpowers_le.2 hyE0)
-  have hEel : IsElemAbelian 3 E := isElemAbelian_mono hd.E₀_el hEE₀
+  have hEel : IsElemAbelian 3 E := MovingAround.l1110_isElemAbelian_of_le hd.E₀_el hEE₀
   have hcyK : CFSG.Open.IsKGroup ↥(cx y) :=
-    isKGroup_of_isKProper hc.ctx.kProper (centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hd.y_ne)
-  have hay : a ∈ cx y := Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hEel haE hyE)
+    isKGroup_of_isKProper hc.ctx.kProper (asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hd.y_ne)
+  have hay : a ∈ cx y := Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hEel haE hyE)
   have hyaP : IsPGroup 3 (Subgroup.zpowers a) :=
-    isPGroup_of_isElemAbelian (isElemAbelian_mono hEel (Subgroup.zpowers_le.2 haE))
+    RankThreeTheoremC.isPGroup_of_openIsElemAbelian (MovingAround.l1110_isElemAbelian_of_le hEel (Subgroup.zpowers_le.2 haE))
   have hLy' : GLAPLayer 3 (Subgroup.centralizer ((Subgroup.zpowers a ⊔ Subgroup.zpowers y : Subgroup G) : Set G)) ≤
       GLAPLayer 3 (cx y) := by
-    rw [y9x_cs_pair a y, inf_comm, ← y9x_cs_zpowers' a]
-    exact y9x_layer_cz_le hp hin.l105.lbal hcyK hay hyaP
+    rw [casealpha_cs_pair a y, inf_comm, ← T123CB.cs_zpowers a]
+    exact casealpha_layer_cz_le hp hin.l105.lbal hcyK hay hyaP
   have hJle : Kf 3 K (Subgroup.zpowers a ⊔ Subgroup.zpowers y) ≤ Kf 3 K (Subgroup.zpowers y) := by
     have hKy_eq : Kf 3 K (Subgroup.zpowers y) = closureIn K (GLAPLayer 3 (cx y)) := by
-      rw [Kf, y9x_cs_zpowers' y]
+      rw [Kf, T123CB.cs_zpowers y]
     rw [hKy_eq]
-    exact y9x_closureIn_mono hLy'
+    exact lemma102_closureIn_mono_right hLy'
   have hYX : Kf 3 K (Subgroup.zpowers y) ≤ cx y := by
     rw [hKy]; exact sup_le (sup_le c1.1 c2.1) c3.1
   let C : YCore G 3 (cx y) K₁ K₂ K₃ (Kf 3 K (Subgroup.zpowers y)) :=
@@ -4787,12 +4355,12 @@ theorem Ky_a'_exists (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} 
   have ha1 : a ≠ 1 := fun h1 => ac.not_x (h1 ▸ Subgroup.one_mem _)
   have ha3 : a ^ 3 = 1 := hDel.2 a ha
   have hyB : y ∈ B := hd.toK.y_B
-  have hcomm : ∀ d ∈ Dgrp b x, a * d = d * a := fun d hd' => isElemAbelian_commute hDel ha hd'
+  have hcomm : ∀ d ∈ Dgrp b x, a * d = d * a := fun d hd' => RankThreeUC.S15.tiPair_comm hDel ha hd'
   have hK1Ky : K₁ ≤ Kf 3 K (Subgroup.zpowers y) := by
     rw [hKy]; exact le_sup_of_le_left le_sup_left
   have hperm : ∀ d ∈ Dgrp b x, GLBConj d K₁ = K₁ ∨ GLBConj d K₁ = K₂ ∨ GLBConj d K₁ = K₃ := by
     intro d hd'
-    have hdy : d * y = y * d := isElemAbelian_commute (B_el h) (hDB hd') hyB
+    have hdy : d * y = y * d := RankThreeUC.S15.tiPair_comm (B_el h) (hDB hd') hyB
     have hc1 : GLAPComponent 3 (cx y) (GLBConj d K₁) := by
       have h1 := CFSG.LocalAnalysis.GLTheoremB.glaPComponent_gLBConj c1 d
       rwa [y9xE_gLBConj_cx hdy] at h1
@@ -4856,12 +4424,6 @@ theorem Ky_a'_exists (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} 
   · exact mem_normalizer_iff_gLBConj_eq.2 hg1
   · exact mem_normalizer_iff_gLBConj_eq.2 h2
   · exact mem_normalizer_iff_gLBConj_eq.2 h3
-
-private theorem y9xE_chev_congr {S T : Type} [Group S] [Group T] (e : S ≃* T)
-    (h : IsChevSimple 2 S) : IsChevSimple 2 T := by
-  rcases h with ⟨i, hi, ⟨f⟩⟩ | ⟨i, hi, ⟨f⟩⟩
-  · exact Or.inl ⟨i, hi, ⟨e.symm.trans f⟩⟩
-  · exact Or.inr ⟨i, hi, ⟨e.symm.trans f⟩⟩
 
 omit [Finite G] in
 private theorem y9xE_conj_iso (p : ℕ) (_hp : p.Prime) (L : Subgroup G) (a : G) :
@@ -4959,37 +4521,6 @@ private theorem y9xE_isoPresAct_of_iff {p : ℕ} {J K : Subgroup G} {g : G} (e :
     fun t t' ht => (h (e.symm t) (e.symm t')).2 (by
       rw [MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply]; exact ht)⟩
 
-omit [Finite G] in
-private theorem y9x_conj_closureIn {I H : Subgroup G} {g : G}
-    (hI : ∀ i ∈ I, g * i * g⁻¹ ∈ I) (hH : ∀ h ∈ H, g * h * g⁻¹ ∈ H) :
-    closureIn I H ≤ (closureIn I H).comap (MulAut.conj g).toMonoidHom := by
-  unfold closureIn
-  refine iSup₂_le fun h hh => Subgroup.map_le_iff_le_comap.2 fun i hi => ?_
-  have e : (MulAut.conj g).toMonoidHom ((MulAut.conj h).toMonoidHom i) =
-      (MulAut.conj (g * h * g⁻¹)).toMonoidHom ((MulAut.conj g).toMonoidHom i) := by
-    simp [MulAut.conj_apply, mul_assoc]
-  rw [Subgroup.mem_comap, Subgroup.mem_comap, e]
-  exact (le_iSup₂ (f := fun k (_ : k ∈ H) => I.map (MulAut.conj k).toMonoidHom) (g * h * g⁻¹)
-    (hH h hh)) (Subgroup.mem_map.2 ⟨(MulAut.conj g).toMonoidHom i, hI i hi, rfl⟩)
-
-omit [Finite G] in
-private theorem y9x_normalizer_closureIn {I H : Subgroup G} {g : G}
-    (hI : g ∈ Subgroup.normalizer (I : Set G)) (hH : g ∈ Subgroup.normalizer (H : Set G)) :
-    g ∈ Subgroup.normalizer ((closureIn I H : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  constructor
-  · intro hk
-    exact y9x_conj_closureIn (fun i hi => (Subgroup.mem_normalizer_iff.1 hI i).1 hi)
-      (fun h hh => (Subgroup.mem_normalizer_iff.1 hH h).1 hh) hk
-  · intro hk
-    have hI' := Subgroup.inv_mem _ hI
-    have hH' := Subgroup.inv_mem _ hH
-    have := y9x_conj_closureIn (g := g⁻¹)
-      (fun i hi => (Subgroup.mem_normalizer_iff.1 hI' i).1 hi)
-      (fun h hh => (Subgroup.mem_normalizer_iff.1 hH' h).1 hh) hk
-    simpa [MulAut.conj_apply, mul_assoc] using this
-
 open CFSG.ComponentClassification CFSG.HardMathSupport.Solomon.Coordinator in
 open scoped Pointwise in
 theorem Ky_a'_nonInn (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} {x : G} {L : Subgroup G}
@@ -5012,7 +4543,7 @@ theorem Ky_a'_nonInn (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} 
   have ha3 : a ^ 3 = 1 := hDel.2 a ha
   have ha'1 : a' ≠ 1 := fun h1 => ha'a (h1 ▸ Subgroup.one_mem _)
   have hyB : y ∈ B := hd.toK.y_B
-  have haa' : a * a' = a' * a := isElemAbelian_commute hDel ha ha'D
+  have haa' : a * a' = a' * a := RankThreeUC.S15.tiPair_comm hDel ha ha'D
   have hK1Ky : K₁ ≤ Kf 3 K (Subgroup.zpowers y) := by
     rw [hKy]; exact le_sup_of_le_left le_sup_left
   have hK2Ky : K₂ ≤ Kf 3 K (Subgroup.zpowers y) := by
@@ -5026,19 +4557,19 @@ theorem Ky_a'_nonInn (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} 
     · rw [Subgroup.zpowers_le]
       exact Subgroup.mem_centralizer_singleton_iff.2 haa'
     · rw [Subgroup.zpowers_le]
-      exact Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute (B_el h) hyB (hDB ha'D))
+      exact Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm (B_el h) hyB (hDB ha'D))
   have ha'cs : a' ∈ Subgroup.centralizer ((Subgroup.zpowers a ⊔ Subgroup.zpowers y : Subgroup G) : Set G) :=
     Subgroup.mem_centralizer_iff.2 fun s hs => Subgroup.mem_centralizer_singleton_iff.1 (hS_cx hs)
   have ha'L : a' ∈ Subgroup.normalizer ((GLAPLayer 3 (Subgroup.centralizer
       ((Subgroup.zpowers a ⊔ Subgroup.zpowers y : Subgroup G) : Set G)) : Subgroup G) : Set G) :=
-    mem_normalizer_glaPLayer (Subgroup.le_normalizer ha'cs)
+    HardMathSupport.Solomon.UniquenessMaximal.Sec7.mem_normalizer_glaPLayer (Subgroup.le_normalizer ha'cs)
   have hEa' : a' ∈ E := by rw [hd.E_def]; exact Subgroup.mem_sup_left ha'D
   have hKE : K ≤ Subgroup.centralizer (E : Set G) := hd.K_comp.1.trans inf_le_right
   have ha'K : a' ∈ Subgroup.normalizer (K : Set G) :=
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun k hk =>
       (Subgroup.mem_centralizer_iff.1 (hKE hk) a' hEa').symm)
   have ha'J : a' ∈ Subgroup.normalizer ((Kf 3 K (Subgroup.zpowers a ⊔ Subgroup.zpowers y) : Subgroup G) : Set G) :=
-    y9x_normalizer_closureIn ha'K ha'L
+    mem_normalizer_closureIn ha'K ha'L
   have hJa : ∀ l ∈ Kf 3 K (Subgroup.zpowers a ⊔ Subgroup.zpowers y), l * a = a * l := by
     intro l hl
     exact ((Subgroup.mem_centralizer_iff.1 (hkay.Kay_single.1 hl)) a haS).symm
@@ -5082,9 +4613,9 @@ theorem Ky_a'_nonInn (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} 
     exact hnotJ (hin.iso (cx y) (Subgroup.centralizer ((Subgroup.zpowers a ⊔ Subgroup.zpowers y : Subgroup G) : Set G))
       K₁ _ a' e.symm c1 hkay.Kay_single hkay.chev_ay (hnorm K₁ c1 hK1Ky) ha'J
       (he a' ha'J (hnorm K₁ c1 hK1Ky) (hBN (hDB ha'D))).2 hK)
-  have hchK1 : IsChevSimple 2 (PSimple 3 K₁) := y9xE_chev_congr e hkay.chev_ay
+  have hchK1 : IsChevSimple 2 (PSimple 3 K₁) := T263.t263_isChevSimple_congr e hkay.chev_ay
   obtain ⟨ψ₁, hψ₁⟩ := y9xE_conj_iso' 3 hp3 K₁ K₂ a e2
-  have hchK2 : IsChevSimple 2 (PSimple 3 K₂) := y9xE_chev_congr ψ₁ hchK1
+  have hchK2 : IsChevSimple 2 (PSimple 3 K₂) := T263.t263_isChevSimple_congr ψ₁ hchK1
   have hnotK2 : ¬ InnDiagOn 3 (Subgroup.zpowers a') K₂ := by
     intro hK
     exact hnotK1 (hin.iso (cx y) (cx y) K₂ K₁ a' ψ₁.symm c2 c1 hchK1 (hnorm K₂ c2 hK2Ky) (hnorm K₁ c1 hK1Ky)
@@ -5136,7 +4667,7 @@ theorem Ky_comp_in_Ki (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G}
   have ha'1 : a' ≠ 1 := fun h1 => ha'a (h1 ▸ Subgroup.one_mem _)
   obtain ⟨-, hDel, hDc⟩ := dgrp_facts hc h
   have hDeq : Dgrp b x = Subgroup.zpowers a ⊔ Subgroup.zpowers a' :=
-    y9x_dgrp_eq hcp hDel hDc ac.mem ha'D ha1 ha'1 (by
+    casealpha_dgrp_eq hcp hDel hDc ac.mem ha'D ha1 ha'1 (by
       intro he
       apply ha'a
       rw [← he]
@@ -5150,7 +4681,7 @@ theorem Ky_comp_in_Ki (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G}
   have hyE0 : y ∈ E₀ := hd.F_E₀ hd.y_F
   have hEE₀ : E ≤ E₀ := by
     rw [hd.E_def]; exact sup_le hd.D_E₀ (Subgroup.zpowers_le.2 hyE0)
-  have hEel : IsElemAbelian 3 E := isElemAbelian_mono hd.E₀_el hEE₀
+  have hEel : IsElemAbelian 3 E := MovingAround.l1110_isElemAbelian_of_le hd.E₀_el hEE₀
   have hEsup : E = Subgroup.zpowers a ⊔ (Subgroup.zpowers a' ⊔ Subgroup.zpowers y) := by
     rw [hd.E_def, hDeq, sup_assoc]
   have hcsE_le : ∀ z ∈ E, cs E ≤ cx z := fun z hz =>
@@ -5158,85 +4689,85 @@ theorem Ky_comp_in_Ki (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G}
   have hLc : GLAPComponent 3 (cx x) L := (sstar_triple h.star).2.2
   have hK_csE : GLAPComponent 3 (cs E) K := by
     refine glaPComponent_of_isSubnormal' hcp ?_ hd.K_comp
-    have hsn := isSubnormal_inf hLc.2.1 (cs E)
+    have hsn := IsSubnormal.inf hLc.2.1 (cs E)
     rwa [inf_eq_right.2 (hcsE_le x hxE)] at hsn
   have hcsE : cs E = cs (Subgroup.zpowers a) ⊓ cs (Subgroup.zpowers a' ⊔ Subgroup.zpowers y) := by
     rw [hEsup]
-    exact y9x_cs_sup _ _
+    exact UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf _ _
   have hK1 : GLAPComponent 3 (cs (Subgroup.zpowers a' ⊔ Subgroup.zpowers y) ⊓ cs (Subgroup.zpowers a)) K := by
     rw [inf_comm, ← hcsE]
     exact hK_csE
   have hcsF : cs (Subgroup.zpowers a' ⊔ Subgroup.zpowers y) = cx a' ⊓ cx y :=
-    y9x_cs_pair a' y
+    casealpha_cs_pair a' y
   have hcsF_le : cs (Subgroup.zpowers a' ⊔ Subgroup.zpowers y) ≤ cx a' := by
     rw [hcsF]; exact inf_le_left
-  have hcaN : cx a' ≠ ⊤ := centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian ha'1
+  have hcaN : cx a' ≠ ⊤ := asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian ha'1
   have hXtop : cs (Subgroup.zpowers a' ⊔ Subgroup.zpowers y) ≠ ⊤ :=
     fun e => hcaN (top_le_iff.1 (by rw [← e]; exact hcsF_le))
   have hXK : CFSG.Open.IsKGroup ↥(cs (Subgroup.zpowers a' ⊔ Subgroup.zpowers y)) :=
     isKGroup_of_isKProper hc.ctx.kProper hXtop
   have haF : Subgroup.zpowers a' ⊔ Subgroup.zpowers y ≤ cx a :=
     sup_le (Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2
-      (isElemAbelian_commute hEel ha'E haE)))
+      (RankThreeUC.S15.tiPair_comm hEel ha'E haE)))
       (Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2
-        (isElemAbelian_commute hEel hyE haE)))
+        (RankThreeUC.S15.tiPair_comm hEel hyE haE)))
   have haCs : a ∈ cs (Subgroup.zpowers a' ⊔ Subgroup.zpowers y) :=
-    (y9x_mem_centralizer_iff _ a).2 haF
+    (casealpha_mem_centralizer_iff _ a).2 haF
   have hza_le : Subgroup.zpowers a ≤ cs (Subgroup.zpowers a' ⊔ Subgroup.zpowers y) :=
     Subgroup.zpowers_le.2 haCs
   have hEa : IsElemAbelian 3 (Subgroup.zpowers a) :=
-    isElemAbelian_mono hEel (Subgroup.zpowers_le.2 haE)
+    MovingAround.l1110_isElemAbelian_of_le hEel (Subgroup.zpowers_le.2 haE)
   obtain ⟨𝒞, h1, h2, -, -⟩ := hin.l105.l103.lemma102.i183 G
     (cs (Subgroup.zpowers a' ⊔ Subgroup.zpowers y)) hXK 3 hcp (Subgroup.zpowers a) hza_le hEa K hK1
   have hKF : Kf 3 K (Subgroup.zpowers a' ⊔ Subgroup.zpowers y) = ⨆ L ∈ 𝒞, L := by
-    rw [Kf, y9x_closureIn_eq_iSup, h2]
+    rw [Kf, closureIn_eq_iSup_gLBConj, h2]
   have hKF_le : Kf 3 K (Subgroup.zpowers a' ⊔ Subgroup.zpowers y) ≤
       cs (Subgroup.zpowers a' ⊔ Subgroup.zpowers y) :=
-    y9x_closureIn_le (hK1.1.trans inf_le_left)
-      (fun g hg => Subgroup.le_normalizer (y9x_layer_le 3 _ hg))
+    l49c_closureIn_le (hK1.1.trans inf_le_left)
+      (fun g hg => Subgroup.le_normalizer (HardMathSupport.Solomon.Proving.lbUp_layer_le_self 3 _ hg))
   have hM_comp : ∀ L ∈ 𝒞, GLAPComponent 3 (Kf 3 K (Subgroup.zpowers a' ⊔ Subgroup.zpowers y)) L := by
     intro L hL
     have hLK : L ≤ Kf 3 K (Subgroup.zpowers a' ⊔ Subgroup.zpowers y) := by
       rw [hKF]
       exact le_iSup₂ (f := fun M (_ : M ∈ 𝒞) => M) L hL
     exact glaPComponent_of_le hcp (h1 L hL) hLK hKF_le
-  have hK_ne : K ≠ ⊥ := y9x_component_ne_bot hd.K_comp
+  have hK_ne : K ≠ ⊥ := glaPComponent_ne_bot' hd.K_comp
   obtain ⟨L₀, hL₀⟩ : ∃ L₀ : Subgroup G, L₀ ∈ 𝒞 := by
     by_contra hne
     push Not at hne
     have hKle : K ≤ Kf 3 K (Subgroup.zpowers a' ⊔ Subgroup.zpowers y) :=
-      y9x_le_closureIn K (Subgroup.one_mem _)
+      casealpha_le_closureIn K (Subgroup.one_mem _)
     rw [hKF] at hKle
     have hbot : (⨆ L ∈ 𝒞, L) ≤ ⊥ := iSup₂_le fun L hL => absurd hL (hne L)
     exact hK_ne (le_bot_iff.1 (hKle.trans hbot))
   have hL₀c : GLAPComponent 3 (cs (Subgroup.zpowers a' ⊔ Subgroup.zpowers y)) L₀ := h1 L₀ hL₀
   have hL₀X : GLAPComponent 3 (Kf 3 K (Subgroup.zpowers a' ⊔ Subgroup.zpowers y)) L₀ :=
     hM_comp L₀ hL₀
-  have hL₀ne : L₀ ≠ ⊥ := y9x_component_ne_bot hL₀c
+  have hL₀ne : L₀ ≠ ⊥ := glaPComponent_ne_bot' hL₀c
   have hcyK : CFSG.Open.IsKGroup ↥(cx y) :=
     isKGroup_of_isKProper hc.ctx.kProper
-      (centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hd.y_ne)
+      (asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hd.y_ne)
   have hYdef : Kf 3 K (Subgroup.zpowers y) = closureIn K (GLAPLayer 3 (cx y)) := by
-    rw [Kf, y9x_cs_zpowers']
+    rw [Kf, T123CB.cs_zpowers]
   have hLyN : GLAPLayer 3 (cx y) ≤ Subgroup.normalizer ((Kf 3 K (Subgroup.zpowers y) : Subgroup G) : Set G) := by
     rw [hYdef]
-    exact y9x_le_normalizer_closureIn K (GLAPLayer 3 (cx y))
+    exact le_normalizer_closureIn_S4S K (GLAPLayer 3 (cx y))
   have ha'Cy : a' ∈ cx y :=
-    Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hEel ha'E hyE)
+    Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hEel ha'E hyE)
   have hzaY : Subgroup.zpowers a' ≤ cx y := Subgroup.zpowers_le.2 ha'Cy
   have hEa' : IsElemAbelian 3 (Subgroup.zpowers a') :=
-    isElemAbelian_mono hEel (Subgroup.zpowers_le.2 ha'E)
+    MovingAround.l1110_isElemAbelian_of_le hEel (Subgroup.zpowers_le.2 ha'E)
   have hLF_le : GLAPLayer 3 (cs (Subgroup.zpowers a' ⊔ Subgroup.zpowers y)) ≤ GLAPLayer 3 (cx y) := by
     have e : cs (Subgroup.zpowers a' ⊔ Subgroup.zpowers y) = cx y ⊓ cs (Subgroup.zpowers a') := by
-      rw [hcsF, y9x_cs_zpowers', inf_comm]
+      rw [hcsF, T123CB.cs_zpowers, inf_comm]
     rw [e]
-    exact y9x_layer_cz_le hcp hin.l105.lbal hcyK ha'Cy (isPGroup_of_isElemAbelian hEa')
+    exact casealpha_layer_cz_le hcp hin.l105.lbal hcyK ha'Cy (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hEa')
   have hXY : Kf 3 K (Subgroup.zpowers a' ⊔ Subgroup.zpowers y) ≤ Kf 3 K (Subgroup.zpowers y) := by
     rw [hYdef]
-    exact y9x_closureIn_mono hLF_le
+    exact lemma102_closureIn_mono_right hLF_le
   have hL₀Y : L₀ ≤ Kf 3 K (Subgroup.zpowers y) := hL₀X.1.trans hXY
   have hJ2 : GLAPComponent 3 (cx y ⊓ cs (Subgroup.zpowers a')) L₀ := by
-    rw [y9x_cs_zpowers', inf_comm, ← hcsF]
+    rw [T123CB.cs_zpowers, inf_comm, ← hcsF]
     exact hL₀c
   obtain ⟨𝒞₁, k1, k2, -, k4⟩ := hin.l105.l103.lemma102.i183 G (cx y) hcyK 3 hcp
     (Subgroup.zpowers a') hzaY hEa' L₀ hJ2
@@ -5270,15 +4801,6 @@ theorem Ky_comp_in_Ki (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G}
     exact (hsing N hN).le
   exact ⟨L₀, hL₀X, N₀, hN₀c, hN₀Y, hL₀N₀⟩
 
-omit [Finite G] in
-private theorem y9xF_le_core_self {p : ℕ} {M : Subgroup G} (hM : Nat.Coprime p (Nat.card M)) :
-    M ≤ GLAPPrimeCoreOf p M := by
-  have htop : (⊤ : Subgroup ↥M) ≤ GLAPPrimeCore p ↥M := by
-    refine le_sSup ⟨inferInstance, ?_⟩
-    rwa [Subgroup.card_top]
-  intro v hv
-  exact ⟨⟨v, hv⟩, htop (Subgroup.mem_top _), rfl⟩
-
 private theorem y9xF_no_common {p : ℕ} (hp : p.Prime) {X C M L L' : Subgroup G}
     (hMc : GLAPComponent p X M) (hLc : GLAPComponent p C L) (hL'c : GLAPComponent p C L')
     (hne : L ≠ L') (hML : M ≤ L) (hML' : M ≤ L') : False := by
@@ -5296,7 +4818,7 @@ private theorem y9xF_no_common {p : ℕ} (hp : p.Prime) {X C M L L' : Subgroup G
   have hcop : Nat.Coprime p (Nat.card M) :=
     Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le hMC) hQ
   have hMX : M ≤ GLAPPrimeCoreOf p X :=
-    (y9xF_le_core_self hcop).trans (glaPPrimeCoreOf_le_of_isSubnormal hp hMc.2.1)
+    (lemma103_le_glaPPrimeCoreOf_self hcop).trans (glaPPrimeCoreOf_le_of_isSubnormal hp hMc.2.1)
   have hbar : (M.subgroupOf X).map (QuotientGroup.mk' (GLAPPrimeCore p ↥X)) = ⊥ := by
     rw [eq_bot_iff]
     intro w hw
@@ -5339,7 +4861,7 @@ theorem Ky_a'_comps (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} {
   have haE : a ∈ E := hDE ac.mem
   have hEE₀ : E ≤ E₀ := by
     rw [hd.E_def]; exact sup_le hd.D_E₀ (Subgroup.zpowers_le.2 (hd.F_E₀ hd.y_F))
-  have hEel : IsElemAbelian 3 E := isElemAbelian_mono hd.E₀_el hEE₀
+  have hEel : IsElemAbelian 3 E := MovingAround.l1110_isElemAbelian_of_le hd.E₀_el hEE₀
   have ha3 : a ^ 3 = 1 := hEel.2 a haE
   obtain ⟨K₁, K₂, K₃, hK₁, hK₂, hK₃, h12, h13, h23, -, h2a, h3a, huniq, -⟩ := hsh
   have hcyc : GLBConj a K₃ = K₁ := by
@@ -5370,8 +4892,8 @@ private theorem y9xG_core_inf_le {p : ℕ} (hp : p.Prime) {J X : Subgroup G} (hX
   have hcop : Nat.Coprime p (Nat.card ↥(GLAPPrimeCoreOf p J ⊓ X)) :=
     Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
       (CFSG.HardMathSupport.Solomon.Coordinator.i183_coprime_card_glaPPrimeCoreOf hp J)
-  refine le_glaPPrimeCoreOf_of_le_normalizer inf_le_right (fun z hz => ?_) hcop
-  exact y9x_normalizer_inf (hJN (hXJ hz)) (Subgroup.le_normalizer hz)
+  refine l49b_le_glaPPrimeCoreOf inf_le_right (fun z hz => ?_) hcop
+  exact WeakClosure81.seven_twelve_root_mem_normalizer_inf (hJN (hXJ hz)) (Subgroup.le_normalizer hz)
 
 omit [Finite G] in
 private theorem y9xG_decomp {I J O : Subgroup G} (hIJ : I ≤ J)
@@ -5419,18 +4941,13 @@ private theorem y9xG_mem_cx_iff {h y : G} : h ∈ cx y ↔ Commute h y :=
   Subgroup.mem_centralizer_singleton_iff
 
 omit [Finite G] in
-private theorem y9xG_conj_comm {g h y : G} (hg : Commute g y) (hh : Commute h y) :
-    Commute (g * h * g⁻¹) y :=
-  (hg.mul_left hh).mul_left hg.inv_left
-
-omit [Finite G] in
 private theorem y9xG_normalizer_cx {a y : G} (hay : Commute a y) :
     a ∈ Subgroup.normalizer ((cx y : Subgroup G) : Set G) := by
   rw [Subgroup.mem_normalizer_iff]
   intro h
   rw [y9xG_mem_cx_iff, y9xG_mem_cx_iff]
-  exact ⟨fun hc => y9xG_conj_comm hay hc,
-    fun hc => by simpa [mul_assoc] using y9xG_conj_comm hay.inv_left hc⟩
+  exact ⟨fun hc => commute_conj_act hay hc,
+    fun hc => by simpa [mul_assoc] using commute_conj_act hay.inv_left hc⟩
 
 theorem alpha_a'_lt (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} {x : G} {L : Subgroup G}
     {b a : G} (h : Cfg p B x L b) (ac : AlphaCtx G p B x L b a) {E₀ F : Subgroup G} {y : G}
@@ -5452,11 +4969,11 @@ theorem alpha_a'_lt (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} {
     alpha_Kay_comps hc hin h ha'D ha'1 hd.E_def hd.toK.E_B hd.K_comp M hM
   have hcom : ∀ i ∈ Ipart p L b, Commute a i := fun i hi =>
     (y9xG_mem_cx_iff.1 (Ipart_le_cx h haD hi)).symm
-  have hcomm : Commute a y := isElemAbelian_commute hBel haB hyB
+  have hcomm : Commute a y := RankThreeUC.S15.tiPair_comm hBel haB hyB
   have haJ : a ∈ Subgroup.normalizer ((Jpart p (Ipart p L b) a' : Subgroup G) : Set G) :=
     (B_le_N_J hc h ha'D).2 haB
   have haX : a ∈ Subgroup.normalizer ((Jpart p (Ipart p L b) a' ⊓ cx y : Subgroup G) : Set G) :=
-    y9x_normalizer_inf haJ (y9xG_normalizer_cx hcomm)
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf haJ (y9xG_normalizer_cx hcomm)
   have haO : a ∈ Subgroup.normalizer ((GLAPPrimeCoreOf p (Jpart p (Ipart p L b) a') : Subgroup G) : Set G) :=
     CFSG.LocalAnalysis.GLTheoremA.normalizer_le_normalizer_glaPPrimeCoreOf p _ haJ
   have hIJ : Ipart p L b ≤ Jpart p (Ipart p L b) a' := le_sup_left.trans (le_of_eq hI)
@@ -5512,26 +5029,6 @@ theorem alpha_a'_lt (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} {
   have hGM : GLBConj a M = M := glaPComponent_unique hM'X hMX (le_antisymm hb1 hb2)
   exact haM (mem_normalizer_iff_gLBConj_eq.2 hGM)
 
-private theorem y9xG_L_uniq {p : ℕ} (hp : p.Prime) {X I₀ N : Subgroup G}
-    (hI₀ : GLAPComponent p X I₀) (hN : GLAPComponent p X N) (hNI : N ≤ I₀) : N = I₀ := by
-  have hq : CFSG.Open.IsQuasisimple (PQuot p I₀) := isQuasisimple_pQuot_of_glaPComponent hp hI₀
-  have hNI₀ : GLAPComponent p I₀ N := glaPComponent_of_le hp hN hNI hI₀.1
-  obtain ⟨-, hall, hbar⟩ := glaPLayer_of_isQuasisimple hq
-  have hNlay : N = GLAPLayer p I₀ := hall N hNI₀
-  have hbarN : barX p I₀ N = ⊤ := by rw [hNlay]; exact hbar
-  have hsub : I₀ ⊓ GLAPPrimeCoreOf p X = GLAPPrimeCoreOf p I₀ :=
-    glaPPrimeCoreOf_inf_eq_of_isSubnormal hp hI₀.2.1
-  have hdec : ∀ k ∈ I₀, ∃ j ∈ N, j⁻¹ * k ∈ GLAPPrimeCoreOf p X := by
-    intro k hk
-    obtain ⟨j, hj, hjk⟩ := exists_of_barX_le (p := p) (X := I₀) (J := N) (K := I₀)
-      (le_of_eq (by rw [barX_self, hbarN])) hk hk
-    refine ⟨j, hj, ?_⟩
-    have hmem : j⁻¹ * k ∈ I₀ ⊓ GLAPPrimeCoreOf p X := by rw [hsub]; exact hjk
-    exact hmem.2
-  have h1 : barX p X I₀ ≤ barX p X N := barX_le_of_forall hN.1 hdec
-  have h2 : barX p X N ≤ barX p X I₀ := barX_mono (X := X) p hNI
-  exact glaPComponent_unique hN hI₀ (le_antisymm h2 h1)
-
 omit [Finite G] in
 private theorem y9xG_le_layer {X L : Subgroup G} {p : ℕ} (h : GLAPComponent p X L) : L ≤ GLAPLayer p X := by
   unfold GLAPLayer
@@ -5563,7 +5060,7 @@ theorem alpha_a'_inn (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} 
   by_contra hnot
   have hdich := hin.l105.l104.lemma102.dich B a' (Jpart p (Ipart p L b) a') hST
     (isKGroup_of_isKProper hc.ctx.kProper
-      (centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian ha'1)) hch y hyB ⟨hyN, hnot⟩
+      (asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian ha'1)) hch y hyB ⟨hyN, hnot⟩
   have hR2 : R2Prop p y (Jpart p (Ipart p L b) a') := by
     rcases hdich with hf | ⟨hp3, htd⟩
     · exact Or.inl hf
@@ -5581,9 +5078,9 @@ theorem alpha_a'_inn (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} 
     fun N hN => y9xG_L_uniq hp hI91 hN (y9xG_le_layer hN)
   have hMeq : M = Ipart p (Jpart p (Ipart p L b) a') y := hall M hMX
   have haB : a ∈ B := (dgrp_facts hc h).1 ac.mem
-  have hcomm : Commute a y := isElemAbelian_commute hBel haB hyB
+  have hcomm : Commute a y := RankThreeUC.S15.tiPair_comm hBel haB hyB
   have haX : a ∈ Subgroup.normalizer ((Jpart p (Ipart p L b) a' ⊓ cx y : Subgroup G) : Set G) :=
-    y9x_normalizer_inf ((B_le_N_J hc h ha'D).2 haB) (y9xG_normalizer_cx hcomm)
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf ((B_le_N_J hc h ha'D).2 haB) (y9xG_normalizer_cx hcomm)
   have hGX : GLBConj a (Jpart p (Ipart p L b) a' ⊓ cx y) = Jpart p (Ipart p L b) a' ⊓ cx y :=
     mem_normalizer_iff_gLBConj_eq.1 haX
   have hGI : GLAPComponent p (Jpart p (Ipart p L b) a' ⊓ cx y)
@@ -5612,7 +5109,7 @@ private theorem y9xG_fieldOn_x {p : ℕ} (hc : S10Ctx G p) (hin : AlphaInputs G 
     intro hda
     have hcd : CentMod p (Jpart p (Ipart p L b) a) d := centMod_zpowers_of_le hJ hda
     have hinn := hin.l105.l103.aut.inner_innDiag (cx a) _ d hsingle hch hcd.1
-      (inducesInnerMod_of_centMod hcd)
+      (S3.inducesInnerMod_of_centMod hcd)
     exact (hin.l105.l103.aut.field_nonInnDiag (cx a) _ d hsingle hch hFd).2 hinn
   exact fieldOn_of_mem_D hin.fieldpow hp hDel hDc ha ha1 hdD hxD hda hxa hcm hFd
 
@@ -5622,7 +5119,7 @@ private theorem y9xG_not_mem_zpowers {p : ℕ} (hp : p.Prime) {D : Subgroup G} (
   have : Fact p.Prime := ⟨hp⟩
   intro hxa
   have hz : Subgroup.zpowers x = Subgroup.zpowers a :=
-    y9x_zpowers_eq hp (orderOf_eq_prime (hDel.2 a ha) ha1) (hDel.2 x hx) hxa hx1
+    casealpha_zpowers_eq hp (orderOf_eq_prime (hDel.2 a ha) ha1) (hDel.2 x hx) hxa hx1
   exact hax (by rw [hz]; exact Subgroup.mem_zpowers a)
 
 theorem alpha_a'_U6 (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} {x : G} {L : Subgroup G}
@@ -5703,8 +5200,8 @@ theorem Ky_norm_a' (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} {x
       sup_le (Subgroup.zpowers_le.2 ha'E) (Subgroup.zpowers_le.2 hyE)
     have hKf_cs : Kf p K (Subgroup.zpowers a' ⊔ Subgroup.zpowers y) ≤
         cs (Subgroup.zpowers a' ⊔ Subgroup.zpowers y) :=
-      casealpha_closureIn_le (hKcs.trans (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hFE)))
-        (fun g hg => Subgroup.le_normalizer (casealpha_layer_le p _ hg))
+      l49c_closureIn_le (hKcs.trans (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hFE)))
+        (fun g hg => Subgroup.le_normalizer (HardMathSupport.Solomon.Proving.lbUp_layer_le_self p _ hg))
     have hMa' : M ≤ cx a' := by
       have this : M ≤ Subgroup.centralizer (((Subgroup.zpowers a' ⊔ Subgroup.zpowers y : Subgroup G)) : Set G) :=
         hM.1.trans hKf_cs
@@ -5762,7 +5259,7 @@ theorem Ky_contra (hc : S10Ctx G p) (_hin : AlphaInputs G p) {B : Subgroup G} {x
   have hyE0 : y ∈ E₀ := hd.F_E₀ hd.y_F
   have hEE₀ : E ≤ E₀ := by
     rw [hd.E_def]; exact sup_le hd.D_E₀ (Subgroup.zpowers_le.2 hyE0)
-  have hEel : IsElemAbelian p E := isElemAbelian_mono hd.E₀_el hEE₀
+  have hEel : IsElemAbelian p E := MovingAround.l1110_isElemAbelian_of_le hd.E₀_el hEE₀
   have hcsE_le : ∀ z ∈ E, cs E ≤ cx z := fun z hz =>
     Subgroup.centralizer_le (Set.singleton_subset_iff.2 (SetLike.mem_coe.2 hz))
   have hKcs : K ≤ cs E := hd.K_comp.1.trans inf_le_right
@@ -5770,8 +5267,8 @@ theorem Ky_contra (hc : S10Ctx G p) (_hin : AlphaInputs G p) {B : Subgroup G} {x
     sup_le (Subgroup.zpowers_le.2 ha'E) (Subgroup.zpowers_le.2 hyE)
   have hKf_cs : Kf p K (Subgroup.zpowers a' ⊔ Subgroup.zpowers y) ≤
       cs (Subgroup.zpowers a' ⊔ Subgroup.zpowers y) :=
-    casealpha_closureIn_le (hKcs.trans (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hFE)))
-      (fun g hg => Subgroup.le_normalizer (casealpha_layer_le p _ hg))
+    l49c_closureIn_le (hKcs.trans (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hFE)))
+      (fun g hg => Subgroup.le_normalizer (HardMathSupport.Solomon.Proving.lbUp_layer_le_self p _ hg))
   by_cases ha'x : a' ∈ Subgroup.zpowers x
   ·
     have hx3 : x ^ p = 1 := hBel.2 x (hDB hxD)
@@ -5789,13 +5286,13 @@ theorem Ky_contra (hc : S10Ctx G p) (_hin : AlphaInputs G p) {B : Subgroup G} {x
     have hMZ : M = Kf p K (Subgroup.zpowers x ⊔ Subgroup.zpowers y) := glaPComponent_unique hM' hZ heq
     apply haM
     rw [hMZ, Kf]
-    refine casealpha_normalizer_closureIn ?_ ?_
+    refine mem_normalizer_closureIn ?_ ?_
     · exact Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 fun k hk =>
         Subgroup.mem_centralizer_singleton_iff.1 (hcsE_le a haE (hKcs hk)))
-    · refine mem_normalizer_glaPLayer (Subgroup.le_normalizer ?_)
+    · refine HardMathSupport.Solomon.UniquenessMaximal.Sec7.mem_normalizer_glaPLayer (Subgroup.le_normalizer ?_)
       exact (casealpha_mem_centralizer_iff _ a).2 (sup_le
-        (Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hEel hxE haE)))
-        (Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hEel hyE haE))))
+        (Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hEel hxE haE)))
+        (Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hEel hyE haE))))
   ·
     have hxa' : Subgroup.zpowers x ≠ Subgroup.zpowers a' := fun he => ha'x (he ▸ Subgroup.mem_zpowers a')
     have hDeq : Dgrp b x = Subgroup.zpowers a' ⊔ Subgroup.zpowers x :=
@@ -5853,10 +5350,10 @@ theorem alpha_Ky_sub (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} 
   have hyE0 : y ∈ E₀ := hd.F_E₀ hd.y_F
   have hEE₀ : E ≤ E₀ := by
     rw [hd.E_def]; exact sup_le hd.D_E₀ (Subgroup.zpowers_le.2 hyE0)
-  have hEel : IsElemAbelian p E := isElemAbelian_mono hd.E₀_el hEE₀
+  have hEel : IsElemAbelian p E := MovingAround.l1110_isElemAbelian_of_le hd.E₀_el hEE₀
   have hLc : GLAPComponent p (cx x) L := (sstar_triple h.star).2.2
-  have hCa : cx a ≠ ⊤ := centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian ha1
-  have hCy : cx y ≠ ⊤ := centralizer_ne_top_of_ne_one hc.ctx.simple hc.ctx.nonabelian hd.y_ne
+  have hCa : cx a ≠ ⊤ := asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian ha1
+  have hCy : cx y ≠ ⊤ := asm_centralizer_ne_top hc.ctx.simple hc.ctx.nonabelian hd.y_ne
   have hcyK : CFSG.Open.IsKGroup ↥(cx y) := isKGroup_of_isKProper hc.ctx.kProper hCy
   have hcsE_le : ∀ z ∈ E, cs E ≤ cx z := fun z hz =>
     Subgroup.centralizer_le (Set.singleton_subset_iff.2 (SetLike.mem_coe.2 hz))
@@ -5865,20 +5362,20 @@ theorem alpha_Ky_sub (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} 
   have hFayE : Subgroup.zpowers a ⊔ Subgroup.zpowers y ≤ E :=
     sup_le (Subgroup.zpowers_le.2 haE) (Subgroup.zpowers_le.2 hyE)
   have hyP : IsPGroup p (Subgroup.zpowers y) :=
-    isPGroup_of_isElemAbelian (isElemAbelian_mono hEel (Subgroup.zpowers_le.2 hyE))
+    RankThreeTheoremC.isPGroup_of_openIsElemAbelian (MovingAround.l1110_isElemAbelian_of_le hEel (Subgroup.zpowers_le.2 hyE))
   have hxP : IsPGroup p (Subgroup.zpowers x) :=
-    isPGroup_of_isElemAbelian (isElemAbelian_mono hEel (Subgroup.zpowers_le.2 hxE))
+    RankThreeTheoremC.isPGroup_of_openIsElemAbelian (MovingAround.l1110_isElemAbelian_of_le hEel (Subgroup.zpowers_le.2 hxE))
   have haP : IsPGroup p (Subgroup.zpowers a) :=
-    isPGroup_of_isElemAbelian (isElemAbelian_mono hEel (Subgroup.zpowers_le.2 haE))
-  have hxy : x ∈ cx y := Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hEel hxE hyE)
-  have hay : a ∈ cx y := Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hEel haE hyE)
+    RankThreeTheoremC.isPGroup_of_openIsElemAbelian (MovingAround.l1110_isElemAbelian_of_le hEel (Subgroup.zpowers_le.2 haE))
+  have hxy : x ∈ cx y := Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hEel hxE hyE)
+  have hay : a ∈ cx y := Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hEel haE hyE)
   have hcs_xy : cs (Subgroup.zpowers x ⊔ Subgroup.zpowers y) = cx x ⊓ cx y :=
     casealpha_cs_pair x y
   have hcs_ay : cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y) = cx a ⊓ cx y :=
     casealpha_cs_pair a y
-  have hcs_zy : cs (Subgroup.zpowers y) = cx y := casealpha_cs_zpowers' y
-  have hcs_zx : cs (Subgroup.zpowers x) = cx x := casealpha_cs_zpowers' x
-  have hcs_za : cs (Subgroup.zpowers a) = cx a := casealpha_cs_zpowers' a
+  have hcs_zy : cs (Subgroup.zpowers y) = cx y := T123CB.cs_zpowers y
+  have hcs_zx : cs (Subgroup.zpowers x) = cx x := T123CB.cs_zpowers x
+  have hcs_za : cs (Subgroup.zpowers a) = cx a := T123CB.cs_zpowers a
   have hLy : GLAPLayer p (cs (Subgroup.zpowers x ⊔ Subgroup.zpowers y)) ≤ GLAPLayer p (cx y) := by
     rw [hcs_xy, inf_comm, ← hcs_zx]
     exact casealpha_layer_cz_le hp hin.l105.lbal hcyK hxy hxP
@@ -5890,28 +5387,28 @@ theorem alpha_Ky_sub (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} 
   have hKcs : K ≤ cs E := hd.K_comp.1.trans inf_le_right
   have hKxy_cs : Kf p K (Subgroup.zpowers x ⊔ Subgroup.zpowers y) ≤
       cs (Subgroup.zpowers x ⊔ Subgroup.zpowers y) :=
-    casealpha_closureIn_le (hKcs.trans (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hFxyE)))
-      (fun g hg => Subgroup.le_normalizer (casealpha_layer_le p _ hg))
+    l49c_closureIn_le (hKcs.trans (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hFxyE)))
+      (fun g hg => Subgroup.le_normalizer (HardMathSupport.Solomon.Proving.lbUp_layer_le_self p _ hg))
   have hKay_cs : Kf p K (Subgroup.zpowers a ⊔ Subgroup.zpowers y) ≤
       cs (Subgroup.zpowers a ⊔ Subgroup.zpowers y) :=
-    casealpha_closureIn_le (hKcs.trans (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hFayE)))
-      (fun g hg => Subgroup.le_normalizer (casealpha_layer_le p _ hg))
+    l49c_closureIn_le (hKcs.trans (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hFayE)))
+      (fun g hg => Subgroup.le_normalizer (HardMathSupport.Solomon.Proving.lbUp_layer_le_self p _ hg))
   have hKxy_Ky : Kf p K (Subgroup.zpowers x ⊔ Subgroup.zpowers y) ≤ Kf p K (Subgroup.zpowers y) := by
     rw [hKy_eq]
-    exact casealpha_closureIn_mono hLy
+    exact lemma102_closureIn_mono_right hLy
   have hKay_Ky : Kf p K (Subgroup.zpowers a ⊔ Subgroup.zpowers y) ≤ Kf p K (Subgroup.zpowers y) := by
     rw [hKy_eq]
-    exact casealpha_closureIn_mono hLy'
+    exact lemma102_closureIn_mono_right hLy'
   have hKy_cx : Kf p K (Subgroup.zpowers y) ≤ cx y := by
     rw [hKy_eq]
-    exact casealpha_closureIn_le (hKcs.trans (hcsE_le y hyE))
-      (fun g hg => Subgroup.le_normalizer (casealpha_layer_le p _ hg))
+    exact l49c_closureIn_le (hKcs.trans (hcsE_le y hyE))
+      (fun g hg => Subgroup.le_normalizer (HardMathSupport.Solomon.Proving.lbUp_layer_le_self p _ hg))
   have hKxy_cx : Kf p K (Subgroup.zpowers x ⊔ Subgroup.zpowers y) ≤ cx x :=
-    casealpha_closureIn_le (hKcs.trans (hcsE_le x hxE))
-      (fun g hg => Subgroup.le_normalizer ((inf_le_left : cx x ⊓ cx y ≤ cx x) (by rw [← hcs_xy]; exact casealpha_layer_le p _ hg)))
+    l49c_closureIn_le (hKcs.trans (hcsE_le x hxE))
+      (fun g hg => Subgroup.le_normalizer ((inf_le_left : cx x ⊓ cx y ≤ cx x) (by rw [← hcs_xy]; exact HardMathSupport.Solomon.Proving.lbUp_layer_le_self p _ hg)))
   have hKay_cx : Kf p K (Subgroup.zpowers a ⊔ Subgroup.zpowers y) ≤ cx a :=
-    casealpha_closureIn_le (hKcs.trans (hcsE_le a haE))
-      (fun g hg => Subgroup.le_normalizer ((inf_le_left : cx a ⊓ cx y ≤ cx a) (by rw [← hcs_ay]; exact casealpha_layer_le p _ hg)))
+    l49c_closureIn_le (hKcs.trans (hcsE_le a haE))
+      (fun g hg => Subgroup.le_normalizer ((inf_le_left : cx a ⊓ cx y ≤ cx a) (by rw [← hcs_ay]; exact HardMathSupport.Solomon.Proving.lbUp_layer_le_self p _ hg)))
   have hconj1 : GLAPComponent p (Kf p K (Subgroup.zpowers y) ⊓ cx x)
       (Kf p K (Subgroup.zpowers x ⊔ Subgroup.zpowers y)) := by
     refine glaPComponent_of_le hp hkay.Kxy_single (le_inf hKxy_Ky hKxy_cx) ?_
@@ -5926,10 +5423,10 @@ theorem alpha_Ky_sub (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} 
     rw [hd.E_def, hDeq, sup_assoc, sup_comm]
   have hcsEeq : cs E = cs (Subgroup.zpowers x ⊔ Subgroup.zpowers y) ⊓ cx a := by
     rw [hEeq, ← hcs_za]
-    exact casealpha_cs_sup _ _
+    exact UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf _ _
   have hK_csE : GLAPComponent p (cs E) K := by
     refine glaPComponent_of_isSubnormal' hp ?_ hd.K_comp
-    have hsn := isSubnormal_inf hLc.2.1 (cs E)
+    have hsn := IsSubnormal.inf hLc.2.1 (cs E)
     rwa [inf_eq_right.2 (hcsE_le x hxE)] at hsn
   have hconj3 : GLAPLayer p (Kf p K (Subgroup.zpowers x ⊔ Subgroup.zpowers y) ⊓ cx a) ≠ ⊥ := by
     have hKZ : K ≤ Kf p K (Subgroup.zpowers x ⊔ Subgroup.zpowers y) ⊓ cx a :=
@@ -5941,7 +5438,7 @@ theorem alpha_Ky_sub (hc : S10Ctx G p) (hin : AlphaInputs G p) {B : Subgroup G} 
     intro h0
     have hKle : K ≤ GLAPLayer p (Kf p K (Subgroup.zpowers x ⊔ Subgroup.zpowers y) ⊓ cx a) :=
       le_sSup hZK
-    exact casealpha_component_ne_bot hd.K_comp (le_bot_iff.1 (h0 ▸ hKle))
+    exact glaPComponent_ne_bot' hd.K_comp (le_bot_iff.1 (h0 ▸ hKle))
   exact ⟨hconj1, hconj2, hconj3⟩
 
 structure AlphaKy (p : ℕ) (x a y : G) (K : Subgroup G) : Prop where

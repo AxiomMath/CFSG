@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.E27.D4StepALeavesAuxL1AlgU
 public import CFSG.RankThree.PartOne.KE.SuzukiDescent
 public import CFSG.RankThree.PartOne.KF.UnitaryDiag
+import CFSG.Mathlib.SetTheory.Cardinal.ENNReal
 
 public noncomputable section
 
@@ -46,11 +47,6 @@ theorem bar_map_eq (h : UnitaryFieldData ℓ f K) (M : Matrix (Fin 3) (Fin 3) K)
   have hfun : (⇑h.bar : K → K) = fun z => z ^ ℓ ^ f := funext h.bar_apply
   rw [hfun]
 
-theorem pow_sq_eq_self (h : UnitaryFieldData ℓ f K) (c : K) : c ^ (ℓ ^ f) ^ 2 = c := by
-  have := h.bar_bar c
-  rw [h.bar_apply, h.bar_apply, ← pow_mul, ← sq] at this
-  exact this
-
 theorem gl3Emb_mem_unitarySet (h : UnitaryFieldData ℓ f K) {B : GL (Fin 3) K}
     (hB : B ∈ unitarySU ℓ f K 3) : gl3Emb K Ω B ∈ unitarySet (ℓ ^ f) 3 := by
   obtain ⟨hdet, horth⟩ := (mem_unitarySU_iff h).1 hB
@@ -71,7 +67,7 @@ theorem exists_gl3Emb_of_mem_unitarySet (h : UnitaryFieldData ℓ f K) {Y : GL (
   have hcard : Nat.card K = (ℓ ^ f) ^ 2 := by rw [h.card, ← pow_mul, mul_comm]
   obtain ⟨hent, hdet, horth⟩ := hY
   have hent' : ∀ i j, ∃ a : K, algebraMap K Ω a = (Y : Matrix (Fin 3) (Fin 3) Ω) i j :=
-    fun i j => mem_range_algebraMap_of_pow_card_eq (by rw [hcard]; exact hent i j)
+    fun i j => LieType.Chevalley.mem_range_algebraMap_of_pow_card_eq (by rw [hcard]; exact hent i j)
   choose a ha using hent'
   set M : Matrix (Fin 3) (Fin 3) K := Matrix.of a with hMdef
   have hM : M.map (algebraMap K Ω) = (Y : Matrix (Fin 3) (Fin 3) Ω) := by
@@ -105,7 +101,7 @@ theorem twExists_isom_of_normalizes [IsAlgClosed Ω] (h : UnitaryFieldData ℓ f
   have hcard : Nat.card K = (ℓ ^ f) ^ 2 := by rw [h.card, ← pow_mul, mul_comm]
   obtain ⟨c, A₁, hc0, hNA, hent, hA₁1⟩ := exists_unitary_scalar_mul hℓ3 hq1 N hN
   have hent' : ∀ i j, ∃ a : K, algebraMap K Ω a = A₁ i j :=
-    fun i j => mem_range_algebraMap_of_pow_card_eq (by rw [hcard]; exact hent i j)
+    fun i j => LieType.Chevalley.mem_range_algebraMap_of_pow_card_eq (by rw [hcard]; exact hent i j)
   choose a ha using hent'
   set Â : Matrix (Fin 3) (Fin 3) K := Matrix.of a with hÂdef
   have hÂmap : Â.map (algebraMap K Ω) = A₁ := by

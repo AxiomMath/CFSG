@@ -29,3 +29,12 @@ open CFSG.Sporadic.Fi23.Native CFSG.Sporadic.Th.Native CFSG.KC.Fi23K
 end CFSG.KD.Fi23K
 
 end
+
+namespace CertificateChecks.KernelFi23Tw
+open CFSG.Sporadic.Fi23
+open CFSG.Sporadic.Fi23.Native
+set_option maxRecDepth 400000
+
+public theorem chainQ_size : chainQ.size = 6 := by decide
+
+end CertificateChecks.KernelFi23Tw

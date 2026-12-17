@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.FLc4ZOrder
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -72,7 +73,7 @@ theorem input15129ZDiagonal_holds : Input15129ZDiagonal := by
   have hZ12 : ∀ z ∈ quasithinOmegaOneCenter T, ∃ a ∈ Z₁, ∃ b ∈ Z₂, z = a * b := by
     intro z hz
     have : z ∈ Z₁ ⊔ Z₂ := hS.vE_sup.2 hz
-    exact exists_mul_of_mem_sup_comm4 hcomm this
+    exact exists_mul_of_mem_sup_of_comm hcomm this
   have hZZ1 : ∀ w ∈ quasithinOmegaOneCenter T, w ∈ Z₁ → w = 1 := by
     intro w hwZ hwZ₁
     by_contra hw1
@@ -141,7 +142,7 @@ theorem input15129ZDiagonal_holds : Input15129ZDiagonal := by
     have hxE : t * x * t⁻¹ ∈ Z₁ ⊔ Z₂ := by
       rw [hS.vE_sup_small hsmall]
       exact conj_mem_vE1516 hTM htT (hS.z1_le hx)
-    obtain ⟨a', ha', b', hb', hab⟩ := exists_mul_of_mem_sup_comm4 hcomm hxE
+    obtain ⟨a', ha', b', hb', hab⟩ := exists_mul_of_mem_sup_of_comm hcomm hxE
     have ha'V₂ : a' ∈ V₂ := by
       have h1 : a' = (t * x * t⁻¹) * b'⁻¹ := by rw [hab]; group
       rw [h1]

@@ -34,7 +34,7 @@ theorem lf110_1_of (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥L)))
     sup_le hNA hclG
   have hNV : zL L ⊔ s.fr.A ≤ normIn L s.fr.A ⊔ closure ({g} : Set G) := by
     refine sup_le ?_ ?_
-    · exact (zL_le_normIn (L := L) hAL).trans le_sup_left
+    · exact (y7c_zL_le_normIn (L := L) hAL).trans le_sup_left
     · exact (le_inf hAL le_normalizer).trans le_sup_left
   have hVle : normIn L s.fr.A ⊔ closure ({g} : Set G) ≤ L ⊔ closure ({g} : Set G) :=
     sup_le_sup_right inf_le_left _
@@ -44,7 +44,7 @@ theorem lf110_1_of (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥L)))
     exact Subgroup.mem_sup_left (s3_kernel_Vg (L := L) hS hOut s hg2 hg (hVle hx) hxc)
   have hjG : jSub L (closure ({g} : Set G)) =
       closure ({s.fr'.σ} : Set (MulAut (L ⧸ center L))) := by
-    have h := jSub_closure_of_actsAs (L := L) ({g} : Set G)
+    have h := jSub_closure_of_actsAs' (L := L) ({g} : Set G)
       (by rintro x rfl; exact hgN) (fun _ => s.fr'.σ) (by rintro x rfl; exact hg)
     simpa using h
   have hjV : jSub L (normIn L s.fr.A ⊔ closure ({g} : Set G)) =

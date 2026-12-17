@@ -41,15 +41,19 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.S4Free.SuzukiEight
-public import Certificates.Certificate2201
-public import Certificates.Certificate2202
 public import Certificates.Certificate2326
-public import Certificates.Certificate3171
-public import Certificates.Certificate3171Base
 public import Certificates.Certificate8166
 public import Certificates.Certificate8169
 import CFSG.CGT.Timmesfeld75.L2Pair
 import CFSG.CGT.Timmesfeld75.ListWCBasic
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+public import Certificates.Data.CFSGNative.ON.Certificate
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 
 public section
 
@@ -230,7 +234,7 @@ theorem evenSimpleList_unitary {X : Type} [Group X] [Finite X]
     omega⟩
   have hXm : StatedClassicalModel X .PSU 3 2 e :=
     CFSG.Assembly.RankThreeEven.statedClassicalModel_of_projSU hadm φ
-  obtain ⟨ψ⟩ := CFSG.CGT.Timmesfeld75.exists_psu3_of_statedClassicalModel he2 hXm
+  obtain ⟨ψ⟩ := ComponentClassification.GMS78.nonempty_mulEquiv_psu3_of_stated he2 hXm
   have : Finite (CFSG.Open.PSU3 2 e) := Finite.of_equiv X ψ.toEquiv
   have hB : CFSG.Open.fusionBenderBorel X (2 ^ e) 3 :=
     (CFSG.Open.bender_psu3_borel_full e he2).map_mulEquiv ψ.symm

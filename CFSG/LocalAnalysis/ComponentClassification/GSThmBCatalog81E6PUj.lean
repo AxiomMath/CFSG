@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PUi
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4OrdU2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -34,7 +35,7 @@ theorem false_of_inner_U4 (hp2 : p ≠ 2) {A : GL (Fin 4) K}
     (hM2 : 2 ^ (2 * padicValNat 2 ((p ^ f) ^ 2 - 1)) ∣ Nat.card M) : False := by
   classical
   have : Finite K := h.finite
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hqodd : Odd (p ^ f) := (h.prime.odd_of_ne_two hp2).pow
   have hq3 : 3 ≤ p ^ f := le_trans (by have := h.prime.two_le; omega)
     (Nat.le_self_pow (by have := h.one_le; omega) p)
@@ -161,7 +162,7 @@ theorem false_of_inner_U4 (hp2 : p ≠ 2) {A : GL (Fin 4) K}
     have hKcard : Nat.card K = (p ^ f) ^ 2 := by rw [h.card, ← pow_mul, mul_comm]
     have hcard : Nat.card (Matrix.GeneralLinearGroup.det : GL (Fin 2) K →* Kˣ).ker =
         (p ^ f) ^ 2 * ((p ^ f) ^ 4 - 1) := by
-      rw [← Nat.card_congr (Matrix.SpecialLinearGroup.toGLKerEquiv).toEquiv, card_SL_two, hKcard,
+      rw [← Nat.card_congr (Matrix.SpecialLinearGroup.toGLKerEquiv).toEquiv, card_specialLinearGroup_two, hKcard,
         show ((p ^ f) ^ 2) ^ 2 = (p ^ f) ^ 4 by ring]
     exact not_dvd_SL2_sq hqodd hq3
       (hM2.trans ((hMS S hCS).trans (hSD.trans (dvd_of_eq hcard))))

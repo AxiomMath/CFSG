@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.Misc.LyDihFacts
 public import Certificates.Kernel.Misc.Ly31Checks
+import CFSG.Certificates.Kernel.SporSch.LyRunB
 
 public section
 
@@ -29,8 +30,8 @@ theorem ly31Check_true : ly31Check () = true := by
   have h := ok31
   unfold ly31Check
   rw [show ly31C () = U CW from hC, show ly31Ci () = U CWi from hCi, hP, mulE vC vCi, idE,
-    beqE (mulV vC vCi) vOne, (powM_eq consts (hv vP) 31).1,
-    beqE (powM_eq consts (hv vP) 31).2 vOne, diffMod5_eq consts (hv vP) (hv vOne)]
+    beqE (mulV vC vCi) vOne, (CFSG.KS.SporSch.LyM.powM_eqL consts (hv vP) 31).1,
+    beqE (CFSG.KS.SporSch.LyM.powM_eqL consts (hv vP) 31).2 vOne, CFSG.KS.SporSch.LyRB.diffMod5_eqL consts (hv vP) (hv vOne)]
   exact h
 
 end CertificateChecks.KernelLy31

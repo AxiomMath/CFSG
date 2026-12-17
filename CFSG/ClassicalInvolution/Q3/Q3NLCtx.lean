@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3NTLemmaD
 public import CFSG.ClassicalInvolution.Q3.Q3WAComp
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -51,10 +52,6 @@ section Involutions
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem mul_self_eq_one_of_member {N : Subgroup G} {n : G} (h : IsClassicalMember3 N n) :
-    n * n = 1 :=
-  Q3NT.mul_self_eq_one_of_orderOf_eq_two h.orderOf_eq_two
-
 theorem mem_locLayer_of_member {Ω : Set (Subgroup G)} {z : G} {N : Subgroup G}
     (hN : N ∈ centralizingMembers Ω {z}) {n : G} (h : IsClassicalMember3 N n) :
     n ∈ locLayer Ω z :=
@@ -82,7 +79,7 @@ theorem eq_of_locElt_eq {Ω : Set (Subgroup G)} {z n : G} (hn : n ∈ locLayer �
   have hn2' : (⟨n, hn⟩ : ↥(locLayer Ω z)) * ⟨n, hn⟩ = 1 := Subtype.ext hn2
   have hz2' : (⟨z, hz⟩ : ↥(locLayer Ω z)) * ⟨z, hz⟩ = 1 := Subtype.ext hz2
   have hnz' : (⟨n, hn⟩ : ↥(locLayer Ω z)) * ⟨z, hz⟩ = ⟨z, hz⟩ * ⟨n, hn⟩ := Subtype.ext hnz
-  have h2 := Q3NT.eq_one_of_mem_oddCore_of_mul_self_eq_one h1
+  have h2 := ConnectedA2.eq_one_of_mem_classicalOddCore_of_sq h1
     (Q3NT.inv_mul_mul_self_eq_one hnz' hn2' hz2')
   exact congrArg Subtype.val (inv_mul_eq_one.mp h2)
 
@@ -203,14 +200,14 @@ theorem NTCommon3.lieSystems (h : NTCommon3 K z) : LocalLieSystems3 (conjClass3 
 
 theorem NTCommon3.mem_centralizingMembers (h : NTCommon3 K z) :
     K ∈ centralizingMembers (conjClass3 K) {z} :=
-  ⟨⟨1, conjSub_one K⟩, isSubnormal_le h.cls.subnormal⟩
+  ⟨⟨1, conjSub_one K⟩, Open.IsSubnormal.le h.cls.subnormal⟩
 
 theorem NTCommon3.mem_locLayer (h : NTCommon3 K z) : z ∈ locLayer (conjClass3 K) z :=
   le_centralizingLayer h.mem_centralizingMembers h.cls.mem
 
 theorem NTCommon3.not_subset_center (h : NTCommon3 K z) :
     ¬ ({z} : Set G) ⊆ Subgroup.center G :=
-  Q3W.not_subset_center_of_ne_one h.nonab h.cls.ne_one
+  not_subset_center_of_ne_one h.nonab h.cls.ne_one
 
 end Branch
 

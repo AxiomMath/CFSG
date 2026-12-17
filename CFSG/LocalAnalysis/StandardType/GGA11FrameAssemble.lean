@@ -108,14 +108,6 @@ private theorem a11fa_tC_add (c d : Fin 3 → ZMod 7) : tC c * tC d = tC (c + d)
   apply congrArg ggSL9TorusCoord
   rfl
 
-private theorem a11fa_fBasis_mul_fBasisInv (a : ZMod 7) (ha : a ≠ 0) :
-    fBasis a * fBasisInv a = 1 := by
-  have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [fBasis, fBasisInv, Matrix.mul_apply, Fin.sum_univ_four];
-    exact mul_inv_cancel₀ ha
-
 private theorem a11fa_fBasis_mul_fPerm (a : ZMod 7) (ha : a ≠ 0) (σ : Equiv.Perm (Fin 4)) :
     fBasis a * fPerm a σ = a8PermMat σ * fBasis a := by
   calc fBasis a * fPerm a σ
@@ -185,23 +177,6 @@ private theorem a11fa_fBasis_closure {G : Type} [Group G] (Bs : Subgroup G)
     have hBsle : Bs ≤ H := Subgroup.subgroupOf_eq_top.mp hH'top
     intro b hb
     exact hBsle hb
-
-private theorem a11fa_centralizer_zpowers_eq {G : Type} [Group G] {y z : G}
-    (hzp : Subgroup.zpowers y = Subgroup.zpowers z) :
-    Subgroup.centralizer ({y} : Set G) = Subgroup.centralizer ({z} : Set G) := by
-  apply le_antisymm
-  · intro w hw
-    rw [Subgroup.mem_centralizer_singleton_iff] at hw ⊢
-    have hzy : z ∈ Subgroup.zpowers y := by rw [hzp]; exact Subgroup.mem_zpowers z
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hzy
-    rw [← hk]
-    exact (Commute.zpow_right (show Commute w y from hw) k).eq
-  · intro w hw
-    rw [Subgroup.mem_centralizer_singleton_iff] at hw ⊢
-    have hyz : y ∈ Subgroup.zpowers z := by rw [← hzp]; exact Subgroup.mem_zpowers y
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hyz
-    rw [← hk]
-    exact (Commute.zpow_right (show Commute w z from hw) k).eq
 
 private theorem a11fa_conj_fb {G : Type} [Group G] {Bs : Subgroup G}
     (ι : Additive ↥Bs ≃+ (Fin 4 → ZMod 7)) (a : ZMod 7) (ha : a ≠ 0)
@@ -341,7 +316,7 @@ theorem a11FrameAssembleInput_holds : A11FrameAssembleInput := by
         have : f 3 ∈ Subgroup.zpowers y := by rw [hzpy]; exact Subgroup.mem_zpowers (f 3)
         exact Subgroup.zpowers_le.mpr (Subgroup.subset_closure (by simp)) this
   have hcent_eq : Subgroup.centralizer ({y} : Set G) = Subgroup.centralizer ({f 3} : Set G) :=
-    a11fa_centralizer_zpowers_eq hzpy
+    centralizer_singleton_eq_of_zpowers_eq hzpy
   have hK_cent_f3 : K ≤ Subgroup.centralizer ({f 3} : Set G) := by
     rw [← hcent_eq]; exact hnb.1.2.2.2.1
   have hK_sub : IsSubnormal K (Subgroup.centralizer ({f 3} : Set G)) := by

@@ -5,6 +5,9 @@ public import CFSG.Certificates.Kernel.Misc.GL4EltSound
 public import CFSG.Certificates.Kernel.F4M3BSound
 import CFSG.Certificates.Kernel.LocalQTPermSound
 public import CFSG.Certificates.Kernel.Misc.KGrpSound
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -41,14 +44,6 @@ theorem ofCode_trF (a : ℕ) : ofCode (trF a) = (ofCode a)ᵀ := by
 theorem ofCode_formF (w g : ℕ) : ofCode (formF w g) = (ofCode g)ᵀ * ofCode w * ofCode g := by
   rw [formF, mul4F_ofCode, mul4F_ofCode, ofCode_trF, Matrix.mul_assoc]
 
-theorem landE (a b : ℕ) : Nat.land a b = a &&& b := rfl
-
-theorem lorE (a b : ℕ) : Nat.lor a b = a ||| b := rfl
-
-theorem shlE (a b : ℕ) : Nat.shiftLeft a b = a <<< b := rfl
-
-theorem subE (a b : ℕ) : Nat.sub a b = a - b := rfl
-
 theorem powE (a b : ℕ) : Nat.pow a b = a ^ b := rfl
 
 theorem indK_bit (E : ℕ → ℕ) : ∀ n c, (indK E n).testBit c = true ↔ ∃ k < n, E k = c
@@ -57,7 +52,7 @@ theorem indK_bit (E : ℕ → ℕ) : ∀ n c, (indK E n).testBit c = true ↔ �
     simp
   | n + 1, c => by
     have e : indK E (n + 1) = Nat.lor (indK E n) (Nat.shiftLeft 1 (E n)) := rfl
-    rw [e, lorE, shlE, Nat.testBit_or, Bool.or_eq_true, indK_bit E n c, Nat.shiftLeft_eq,
+    rw [e, raw_lor, r_shl, Nat.testBit_or, Bool.or_eq_true, indK_bit E n c, Nat.shiftLeft_eq,
       Nat.one_mul, Nat.testBit_two_pow, decide_eq_true_iff]
     constructor
     · rintro (⟨k, hk, rfl⟩ | rfl)
@@ -146,14 +141,12 @@ theorem sqAcc_bit {c T : ℕ} (hc : c < 65536) (hT : T.testBit c = true) : ∀ n
       cases decide (n / 4 = n % 4) <;> rfl
 
 theorem ones_bit' {m c : ℕ} (hc : c < m) : (Nat.sub (Nat.pow 2 m) 1).testBit c = true := by
-  rw [subE, powE, Nat.testBit_two_pow_sub_one, decide_eq_true_iff]
+  rw [r_sub, powE, Nat.testBit_two_pow_sub_one, decide_eq_true_iff]
   exact hc
 
 theorem ones_bit {c : ℕ} (hc : c < 65536) :
     (Nat.sub (Nat.pow 2 (Nat.pow 2 16)) 1).testBit c = true :=
   ones_bit' (m := Nat.pow 2 16) (lt_of_lt_of_le hc (by rw [powE]; norm_num))
-
-theorem id4_lt : id4 < 65536 := by decide
 
 theorem sqPlane_bit {c : ℕ} (hc : c < 65536) : sqPlane.testBit c = true ↔ mul4F c c = id4 := by
   rw [sqPlane, sqAcc_bit hc (ones_bit hc) 16 le_rfl]
@@ -162,7 +155,7 @@ theorem sqPlane_bit {c : ℕ} (hc : c < 65536) : sqPlane.testBit c = true ↔ mu
     refine Nat.eq_of_testBit_eq fun q => ?_
     by_cases hq : q < 16
     · exact h q hq
-    · rw [testBit_ge16 (mul4F_lt c c) (by omega), testBit_ge16 id4_lt (by omega)]
+    · rw [D4Q2K.pf_tb_hi16 (mul4F_lt c c) (by omega), D4Q2K.pf_tb_hi16 id4_lt (by omega)]
   · intro h q _
     rw [h]
 
@@ -176,7 +169,7 @@ theorem invK_sound {RI : ℕ → ℕ} (h : invK RI = true) :
 open Certificates.GL4Sub (GL4) in
 theorem f16_lt (r i : ℕ) : f16 r i < 65536 := by
   change Nat.land _ 65535 < 65536
-  rw [landE]
+  rw [raw_land]
   exact lt_of_le_of_lt Nat.and_le_right (by norm_num)
 
 open Certificates.GL4Sub (GL4) in

@@ -155,7 +155,7 @@ theorem famF4_b2_two_equivAlt6
   have hDq : CFSG.IsQuasisimple ↥⁅κ.range, κ.range⁆ :=
     CFSG.StandardType.F4ExplicitPos.B2SmallJ.isQuasisimple_derivedRange_sp4_two hE2 hκinj rfl
   have hns : ¬ Group.IsSolvable ↥(rationalComponentM S.ρ S.Γ (famCharHom a) i) := fun _ =>
-    CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hDq
+    RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hDq
       (Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hD))
   have hq : CFSG.IsQuasisimple ↥(rationalComponentM S.ρ S.Γ (famCharHom a) i) :=
     (langFamTame_F4 S hp hp2 hT hap h1 i).resolve_right hns
@@ -240,7 +240,7 @@ theorem famF4_laneB2
       rw [MonoidHom.mem_ker] at hc ⊢
       exact congrArg Subtype.val hc
     have hq' : CFSG.Open.IsQuasisimple ↥(rationalComponentM S.ρ S.Γ (famCharHom a) i) :=
-      ggStrongRecog_open_isQuasisimple hq
+      LieType.SeitzGeneration.ExcHigh.E8Layer.openQuasi_of_cfs hq
     have hQ : S.D.q ^ componentOrbitLength S.ρ (componentRoots (famCharHom a) i) =
         2 ^ (e * componentOrbitLength S.ρ (componentRoots (famCharHom a) i)) := by
       rw [hqpow, hr2, pow_mul]

@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec14.Item14Res6ProofOrderTools
 public import CFSG.RankThree.PartTwo.KFacts.KS14HJSignalizer
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearInnerFixed
 public import CFSG.RankThree.Asc83Table.Reduction
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -16,17 +18,13 @@ open scoped Pointwise
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem factorization_three : (604800 : ℕ).factorization 3 = 3 :=
-  CFSG.RankThree.Asc83Table.factorization_eq_of_eq Nat.prime_three
-    (show (604800 : ℕ) = 3 ^ 3 * 22400 by norm_num) (by norm_num)
-
 theorem exists_sylow_le (hcard : Nat.card X = 604800) (H : Subgroup X)
     (h27 : 27 ∣ Nat.card H) : ∃ P : Sylow 3 X, (P : Subgroup X) ≤ H := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime (G := H) 3 (n := 3)
     (by norm_num; exact h27)
   refine ⟨Sylow.ofCard (K.map H.subtype) ?_, ?_⟩
-  · rw [Subgroup.card_map_of_injective H.subtype_injective, hK, hcard, factorization_three]
+  · rw [Subgroup.card_map_of_injective H.subtype_injective, hK, hcard, factorization_three_604800]
   · exact Subgroup.map_subtype_le K
 
 theorem card_sylow_center (h415 : Sec4.Item4_15)
@@ -69,7 +67,7 @@ theorem conjugate_eq_of_le_normalizer (h415 : Sec4.Item4_15)
   have hwc : ∀ g : X, conjugate Z g ≤ P → conjugate Z g = Z := (j2_sylow_facts h415 hX P).2.1
   have hZp : IsPGroup 3 Z := IsPGroup.of_card (n := 1) (by rw [hZ3, pow_one])
   have hKp : IsPGroup 3 (conjugate Z h) :=
-    IsPGroup.of_card (n := 1) (by rw [card_conjugate, hZ3, pow_one])
+    IsPGroup.of_card (n := 1) (by rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc, hZ3, pow_one])
   obtain ⟨P', hP'⟩ := (hKp.to_sup_of_normal_right' hZp hK).exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X P P'
   have hP'eq : (P' : Subgroup X) = (P : Subgroup X).map (MulAut.conj g).toMonoidHom := by
@@ -77,9 +75,9 @@ theorem conjugate_eq_of_le_normalizer (h415 : Sec4.Item4_15)
   have h1 : conjugate Z g = Z :=
     hwc g (conjugate_le_of_le_map (hP'eq ▸ le_sup_right.trans hP'))
   have h2 : conjugate (conjugate Z h) g = Z := by
-    rw [conjugate_conjugate]
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     exact hwc (h * g) (by
-      rw [← conjugate_conjugate]
+      rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
       exact conjugate_le_of_le_map (hP'eq ▸ le_sup_left.trans hP'))
   exact conjugate_injective (h2.trans h1.symm)
 
@@ -223,38 +221,20 @@ theorem false_of_le_normalizer_isPGroup_two (h415 : Sec4.Item4_15)
   rw [hSset] at hMmem
   obtain ⟨x₀, hx₀, rfl⟩ := hMmem
   have hUeq : U = conjugate S x₀ :=
-    Subgroup.eq_of_le_of_card_ge hUM (by rw [card_conjugate, hS64, hU64])
+    Subgroup.eq_of_le_of_card_ge hUM (by rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc, hS64, hU64])
   have himage : (conjugate S) '' ((P : Subgroup X) : Set X) = {U} := by
     ext M'
     simp only [Set.mem_image, Set.mem_singleton_iff, SetLike.mem_coe]
     constructor
     · rintro ⟨x, hx, rfl⟩
       have e : conjugate S x = conjugate (conjugate S x₀) (x₀⁻¹ * x) := by
-        rw [conjugate_conjugate, mul_inv_cancel_left]
+        rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel_left]
       rw [e, ← hUeq]
-      exact conjugate_eq_of_mem_normalizer (hPU (mul_mem (inv_mem hx₀) hx))
+      exact Quasithin.SteinbergBS.conjugate_of_mem_normalizer (hPU (mul_mem (inv_mem hx₀) hx))
     · rintro rfl
       exact ⟨x₀, hx₀, hUeq.symm⟩
   rw [hSset, himage, Set.ncard_singleton] at hS3
   omega
-
-theorem card_normalizer_center (h415 : Sec4.Item4_15)
-    (hX : Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.J2)) (P : Sylow 3 X) :
-    Nat.card (Subgroup.normalizer
-      (((P : Subgroup X) ⊓ Subgroup.centralizer ((P : Subgroup X) : Set X) : Subgroup X) :
-        Set X)) = 2160 := by
-  obtain ⟨-, -, ⟨-, -, ⟨eN⟩⟩, -⟩ := h415 X hX P _ rfl _ rfl
-  set Z := (P : Subgroup X) ⊓ Subgroup.centralizer ((P : Subgroup X) : Set X) with hZdef
-  have hZ3 : Nat.card Z = 3 := (j2_sylow_facts h415 hX P).1
-  have hPGL : Nat.card (Matrix.ProjGenLinGroup (Fin 2) (GaloisField 3 2)) = 720 := by
-    have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-    have h := CFSG.GorensteinWalter.pgl2_card_formula (GaloisField 3 2)
-    rw [GaloisField.card 3 2 (by norm_num)] at h
-    rw [h]
-    norm_num
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup
-    (Z.subgroupOf (Subgroup.normalizer (Z : Set X))), Nat.card_congr eN.toEquiv, hPGL,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe Subgroup.le_normalizer).toEquiv, hZ3]
 
 end Res6Order
 

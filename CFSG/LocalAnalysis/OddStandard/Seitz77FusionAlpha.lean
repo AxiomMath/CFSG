@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77FusionElem
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -82,7 +83,7 @@ theorem conj_mem_V_of_mem (F : Facts A) (d : Datum A) (hR : Radicals d.V V₁ V�
     (hv : v ∈ W) : n * v * n⁻¹ ∈ d.V := by
   obtain ⟨hWV, -, -⟩ := hR.property hW
   have hmem : n * v * n⁻¹ ∈ (W ⊔ zpowers d.t).map (MulAut.conj n).toMonoidHom :=
-    ⟨v, mem_sup_left hv, by simp [MulAut.conj_apply]⟩
+    ⟨v, Subgroup.mem_sup_left hv, by simp [MulAut.conj_apply]⟩
   have hnc : ¬ IsConj d.t (n * v * n⁻¹) := by
     intro h
     refine F.not_isConj_of_mem d hR (hWV hv).2 (h.trans (isConj_iff.mpr ⟨n⁻¹, ?_⟩))
@@ -178,7 +179,7 @@ theorem sg_eq_zpowers (F : Facts A) (d : Datum A) (hR : Radicals d.V V₁ V₂) 
   have hw'N : n⁻¹ * w * n ∈ normalizer (A : Set G) ⊓ centralizer (d.V : Set G) :=
     ⟨d.P_le_normalizer hw'P, mem_centralizer_iff.mpr fun v hv => (hw'V v hv).symm⟩
   have hmem := F.cent_V d.V d.V_isSylow hw'N
-  obtain ⟨u, hu, k, hk, hw'⟩ := mem_sup_of_commute
+  obtain ⟨u, hu, k, hk, hw'⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
     (V := d.V ⊓ centralizer (d.V : Set G)) (R := centralizer (A : Set G))
     (fun u hu k hk => mem_centralizer_iff.mp hk u hu.1.2) hmem
   have hkP : k ∈ d.P := by
@@ -202,7 +203,7 @@ theorem sg_eq_zpowers (F : Facts A) (d : Datum A) (hR : Radicals d.V V₁ V₂) 
           _ = u * (u * k) * k := by rw [huk]
           _ = (u * u) * (k * k) := by group
       _ = k * k := by rw [hu2, one_mul]
-  have hord' : orderOf t' = 2 := by rw [orderOf_eq_of_isConj ht'c]; exact d.sector.t_order
+  have hord' : orderOf t' = 2 := by rw [RankThree.PartTwo.Sec20.orderOf_eq_of_isConj ht'c]; exact d.sector.t_order
   exact ht'ne (eq_t_of_orderOf_eq_two d.sector (ht'kk ▸ mul_mem hkR hkR) hord')
 
 end Alpha3

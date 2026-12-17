@@ -48,12 +48,12 @@ theorem parityAt_of_parityData (hR : RouteD3Setup K z) (h : EdgeData K K₁ K₂
   have hO3 : LocalOddThreeFree3 (conjClass3 K) z₁ :=
     hcl ▸ Q3W.oddThreeFreeInput_proved G K₁ z₁ hR₁
   have hK₁ : K₁ ∈ centralizingMembers (conjClass3 K) {z₁} :=
-    ⟨h.mem₁, isSubnormal_le h.cls₁.subnormal⟩
+    ⟨h.mem₁, IsSubnormal.le h.cls₁.subnormal⟩
   have hK₂ : K₂ ∈ centralizingMembers (conjClass3 K) {z₁} := ⟨h.mem₂, h.le_centralizer₁⟩
   have hOY : classicalInvolutionOddCore ↥(locLayer (conjClass3 K) z₁) = ⊥ :=
     Q3DB.classicalInvolutionOddCore_locLayer_eq_bot hΩ.conjInvariant
       (involutionOddCore_eq_bot_of_member hR h.mem₁ h.cls₁)
-  obtain ⟨i₁, hi₁⟩ := exists_range_of_mem3 D (mem_locFamily_iff.mpr ⟨K₁, hK₁, rfl⟩)
+  obtain ⟨i₁, hi₁⟩ := PhilipHall.Frame.TwinIdent.exists_le_range D (mem_locFamily_iff.mpr ⟨K₁, hK₁, rfl⟩)
   have hu₁' : z₁ ∈ locLayer (conjClass3 K) z₁ := le_centralizingLayer hK₁ h.cls₁.mem
   have hA1 : D.kind i₁ = CompData.sl23 :=
     kind_eq_sl23_of_ubar_central D hK₁ h.cls₁ hu₁' (ubar_mem_center_at_self hu₁') i₁ hi₁
@@ -103,7 +103,7 @@ theorem parityAt_of_parityData (hR : RouteD3Setup K z) (h : EdgeData K K₁ K₂
     exact hclN.mem
   obtain ⟨r, hrR, hr⟩ := hmemN
   have hu2 : (⟨z₂, hu'⟩ : ↥L) * ⟨z₂, hu'⟩ = 1 :=
-    Subtype.ext (Q3NT.mul_self_eq_one_of_orderOf_eq_two h.cls₂.orderOf_eq_two)
+    Subtype.ext (Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf h.cls₂.orderOf_eq_two)
   have hr2 : r * r = 1 := hinjR _ (R.mul_mem hrR hrR) _ R.one_mem (by
     rw [map_mul, hr, ← map_mul, hu2, map_one, map_one])
   have hr1 : r ≠ 1 := by

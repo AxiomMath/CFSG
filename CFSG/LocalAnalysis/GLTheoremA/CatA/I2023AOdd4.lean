@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2023ALift
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2023AFin
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I2023Cover
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Lift2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -65,7 +67,7 @@ theorem starOut_odd {q : TauCeti.PrimePower} {B : Subgroup G} {x : G} {L : Subgr
   have hXN : ∀ g ∈ cx x, ∀ n ∈ N, g * n * g⁻¹ ∈ N := fun g hg n hn =>
     (Subgroup.mem_normalizer_iff.1 (le_normalizer_glaPPrimeCoreOf 3 (cx x) hg) n).1 hn
   obtain ⟨P, hP⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.exists_normalizing_sylow (p := 2) (q := 3)
-    S N (isPGroup_of_isElemAbelian hSel) hp3 (fun a ha h hh => hXN a (hSX ha) h hh)
+    S N (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hSel) hp3 (fun a ha h hh => hXN a (hSX ha) h hh)
     (not_dvd_card_glaPPrimeCoreOf hp3 (cx x))
   set T : Subgroup G := (P : Subgroup ↥N).map N.subtype with hT
   have hTN : T ≤ N := Subgroup.map_subtype_le _
@@ -75,7 +77,7 @@ theorem starOut_odd {q : TauCeti.PrimePower} {B : Subgroup G} {x : G} {L : Subgr
     intro hSc
     set Y : Subgroup G := cx x ⊓ Subgroup.centralizer (T : Set G) with hY
     have hYN : Y ≤ Subgroup.normalizer (N : Set G) := fun y hy =>
-      le_normalizer_of_conj_mem hXN hy.1
+      le_normalizer_of_conj hXN hy.1
     set Yh : Subgroup G := Y ⊔ N with hYh
     have hNY : N ≤ Yh := le_sup_right
     have hSY : S ≤ Y := fun s hs =>
@@ -136,7 +138,7 @@ theorem starOut_odd {q : TauCeti.PrimePower} {B : Subgroup G} {x : G} {L : Subgr
     exact cover_centralizes (N := N) (T := T₀) (B := B)
       (Nat.Coprime.symm ((Nat.Prime.coprime_iff_not_dvd hp3).2
         (not_dvd_card_glaPPrimeCoreOf hp3 (cx x))))
-      (isPGroup_of_isElemAbelian hc.hBel) hBT₀ hcov
+      (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hc.hBel) hBT₀ hcov
   have hTc : (⁅T, S⁆ : Subgroup G) ≠ ⊥ := by
     intro h
     have hcent : T ≤ Subgroup.centralizer (S : Set G) :=

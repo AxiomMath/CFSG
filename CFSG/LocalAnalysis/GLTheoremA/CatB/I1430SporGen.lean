@@ -54,7 +54,7 @@ theorem a6Free_of_mulEquiv {Q' : Type} [Group Q'] [Finite Q'] (σ : Q ≃* Q') {
     A6Free (σ k) := by
   intro I hI hc hZ
   have hI' := CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv Nat.prime_three σ.symm hI
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.map_centralizer_mulEquiv,
+  rw [map_centralizer_singleton_eq,
     MulEquiv.symm_apply_apply] at hI'
   let eI := I.equivMapOfInjective σ.symm.toMonoidHom σ.symm.injective
   have e := CFSG.HardMathSupport.Dickson.I271.pSimpleEquiv 3 eI

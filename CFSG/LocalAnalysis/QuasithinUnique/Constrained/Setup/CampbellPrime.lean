@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellBasic
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -29,46 +31,6 @@ theorem NoPQuotient.of_isPerfect {p : ℕ} [Fact p.Prime] {X : Type*} [Group X] 
   intro x _
   have : (QuotientGroup.mk x : X ⧸ N) = 1 := Subsingleton.elim _ _
   exact (QuotientGroup.eq_one_iff x).mp this
-
-private theorem orderOf_conj' {G : Type*} [Group G] (g x : G) :
-    orderOf (g * x * g⁻¹) = orderOf x := by
-  have := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
-  simpa [MulAut.conj_apply] using this
-
-private theorem mem_of_pPrime {H : Type*} [Group H] [Finite H] {p : ℕ} [Fact p.Prime]
-    {X Y : Subgroup H} (hXY : X ≤ Y) (hXn : (X.subgroupOf Y).Normal)
-    (hp : ∀ y ∈ Y, ∃ a ∈ X, ∃ k : ℕ, (a⁻¹ * y) ^ (p ^ k) = 1) {y : H} (hy : y ∈ Y)
-    (hy' : ¬ p ∣ orderOf y) : y ∈ X := by
-  obtain ⟨a, ha, k, hk⟩ := hp y hy
-  set Xy : Subgroup Y := X.subgroupOf Y
-  have hry : a⁻¹ * y ∈ Y := mul_mem (inv_mem (hXY ha)) hy
-  have hmk : QuotientGroup.mk (s := Xy) ⟨y, hy⟩ = QuotientGroup.mk (s := Xy) ⟨a⁻¹ * y, hry⟩ := by
-    rw [QuotientGroup.eq]
-    show (⟨y, hy⟩ : Y)⁻¹ * ⟨a⁻¹ * y, hry⟩ ∈ Xy
-    rw [Subgroup.mem_subgroupOf]
-    have : y⁻¹ * (a⁻¹ * y) = y⁻¹ * a⁻¹ * y := by group
-    show y⁻¹ * (a⁻¹ * y) ∈ X
-    rw [this]
-    have hconj := hXn.conj_mem (⟨a⁻¹, inv_mem (hXY ha)⟩ : Y)
-      (Subgroup.mem_subgroupOf.mpr (inv_mem ha)) (⟨y⁻¹, inv_mem hy⟩ : Y)
-    have := Subgroup.mem_subgroupOf.mp hconj
-    simpa using this
-  have h1 : orderOf (QuotientGroup.mk (s := Xy) ⟨y, hy⟩) ∣ p ^ k := by
-    apply orderOf_dvd_of_pow_eq_one
-    rw [hmk, ← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
-    have : (⟨a⁻¹ * y, hry⟩ : Y) ^ (p ^ k) = 1 := by
-      apply Subtype.ext; simpa using hk
-    rw [this]; exact one_mem _
-  have h2 : orderOf (QuotientGroup.mk (s := Xy) ⟨y, hy⟩) ∣ orderOf y := by
-    have := orderOf_map_dvd (QuotientGroup.mk' Xy) (⟨y, hy⟩ : Y)
-    rw [Subgroup.orderOf_mk] at this
-    exact this
-  have hcop : Nat.Coprime (orderOf y) (p ^ k) :=
-    Nat.Coprime.pow_right _ ((Nat.Prime.coprime_iff_not_dvd Fact.out).2 hy').symm
-  have h3 : orderOf (QuotientGroup.mk (s := Xy) ⟨y, hy⟩) = 1 :=
-    Nat.eq_one_of_dvd_coprimes hcop h2 h1
-  rw [orderOf_eq_one_iff, QuotientGroup.eq_one_iff] at h3
-  exact Subgroup.mem_subgroupOf.mp h3
 
 theorem normal_of_subnormal_of_noPQuotient {H : Type*} [Group H] [Finite H] {p : ℕ}
     [Fact p.Prime] {X R : Subgroup H} [R.Normal] (hR : IsPGroup p R) (hXR : X ⊔ R = ⊤)
@@ -113,7 +75,7 @@ theorem normal_of_subnormal_of_noPQuotient {H : Type*} [Group H] [Finite H] {p :
         | mem y hy =>
           apply Subgroup.subset_closure
           refine ⟨hconj y hy.1, ?_⟩
-          rw [orderOf_conj']; exact hy.2
+          rw [Monster.GMS.orderOf_conj_aux]; exact hy.2
         | one => simp
         | mul a b _ _ iha ihb =>
           have := mul_mem iha ihb
@@ -154,11 +116,6 @@ theorem mem_normalizer_commutator {G : Type*} [Group G] {x : G} {A B : Subgroup 
   refine ⟨key x hA hB y, fun hy => ?_⟩
   have := key x⁻¹ (inv_mem hA) (inv_mem hB) _ hy
   simpa [mul_assoc] using this
-
-theorem pCoreOf_eq {E : Type*} [Group E] (p : ℕ) (X : Subgroup E) :
-    CFSG.Open.pCoreOf p X = (CFSG.pCore p X).map X.subtype := by
-  unfold CFSG.Open.pCoreOf
-  with_reducible rfl
 
 theorem prime_residual_subnormal_p_signalizer_action {E : Type*} [Group E] [Finite E] {p : ℕ}
     [Fact p.Prime] {X R : Subgroup E} (hX : X.IsSubnormal) (hno : NoPQuotient p X)
@@ -209,7 +166,7 @@ theorem prime_residual_subnormal_p_signalizer_action {E : Type*} [Group E] [Fini
   have hle : ⁅X, R⁆.subgroupOf X ≤ CFSG.pCore p X := le_sSup ⟨hCn, hCp⟩
   calc ⁅X, R⁆ = (⁅X, R⁆.subgroupOf X).map X.subtype :=
         (Subgroup.map_subgroupOf_eq_of_le hC1).symm
-    _ ≤ CFSG.Open.pCoreOf p X := by rw [pCoreOf_eq]; exact Subgroup.map_mono hle
+    _ ≤ CFSG.Open.pCoreOf p X := by rw [Quasithin.H13.A7.pCoreOf_eq_map_cfsgPCore]; exact Subgroup.map_mono hle
 
 theorem quasisimple_pKernel_residual_isCComponent {G : Type*} [Group G] [Finite G] {p : ℕ}
     [Fact p.Prime] {L Q : Subgroup G} (hL : L.IsSubnormal) (hQL : Q ≤ L)
@@ -242,7 +199,7 @@ theorem quasisimple_pKernel_residual_isCComponent {G : Type*} [Group G] [Finite 
         (Subgroup.subgroupOfEquivOfLe hKLle).symm.surjective
     have hKbarsub : (K₁.map (QuotientGroup.mk' Q')).IsSubnormal :=
       hK₁sub.map (QuotientGroup.mk'_surjective _)
-    rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hq hKbarsub with
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hq hKbarsub with
       h | h
     · have hsup : K₁ ⊔ Q' = ⊤ := by
         have := Subgroup.comap_map_eq (QuotientGroup.mk' Q') K₁

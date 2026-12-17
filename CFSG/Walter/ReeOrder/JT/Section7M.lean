@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Walter.ReeOrder.JT.Section7L
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,50 +18,6 @@ variable {G : Type} [Group G] [Finite G]
 section General
 
 variable {X : Type*} [Group X] [Finite X]
-
-theorem exists_conj_of_not_four_dvd (h4 : ¬ 4 ∣ Nat.card X) {a b : X} (ha : orderOf a = 2)
-    (hb : orderOf b = 2) : ∃ g : X, g * a * g⁻¹ = b := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h2 : 2 ∣ Nat.card X := ha ▸ orderOf_dvd_natCard a
-  have hfac : (Nat.card X).factorization 2 = 1 := by
-    have h1 : 1 ≤ (Nat.card X).factorization 2 :=
-      (Nat.Prime.dvd_iff_one_le_factorization Nat.prime_two Nat.card_pos.ne').mp h2
-    have h3 : (Nat.card X).factorization 2 < 2 := by
-      by_contra h3
-      replace h3 := not_lt.mp h3
-      exact h4 ((Nat.prime_two.pow_dvd_iff_le_factorization Nat.card_pos.ne').mpr h3)
-    omega
-  have hcard : ∀ x : X, orderOf x = 2 →
-      Nat.card (Subgroup.zpowers x) = 2 ^ (Nat.card X).factorization 2 := fun x hx => by
-    rw [Nat.card_zpowers, hx, hfac, pow_one]
-  let Sa := Sylow.ofCard (Subgroup.zpowers a) (hcard a ha)
-  let Sb := Sylow.ofCard (Subgroup.zpowers b) (hcard b hb)
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X Sa Sb
-  refine ⟨g, ?_⟩
-  have hmem : g * a * g⁻¹ ∈ Subgroup.zpowers b := by
-    have : g * a * g⁻¹ ∈ ((g • Sa : Sylow 2 X) : Subgroup X) := by
-      rw [Sylow.coe_subgroup_smul]
-      exact ⟨a, Subgroup.mem_zpowers a, rfl⟩
-    rw [hg] at this
-    exact this
-  rw [mem_zpowers_iff_mem_range_orderOf, hb] at hmem
-  simp only [Finset.mem_image, Finset.mem_range] at hmem
-  obtain ⟨k, hk, hkb⟩ := hmem
-  interval_cases k
-  · exfalso
-    rw [pow_zero] at hkb
-    have : a = 1 := by
-      have := congrArg (fun y => g⁻¹ * y * g) hkb
-      simpa [mul_assoc] using this.symm
-    rw [this, orderOf_one] at ha
-    omega
-  · rw [pow_one] at hkb
-    exact hkb.symm
-
-theorem eq_three_of_dvd_six {r : ℕ} (h6 : r ∣ 6) (h2 : ¬ 2 ∣ r) (h1 : r ≠ 1) : r = 3 := by
-  have hr : r ≤ 6 := Nat.le_of_dvd (by norm_num) h6
-  interval_cases r <;> simp_all
 
 omit [Finite X] in
 theorem mem_centralizer_of_mem_omegaZ {p : ℕ} {P : Subgroup X} {z : X}
@@ -256,7 +216,7 @@ theorem exists_orderOf_three
     rintro ⟨-, hC⟩
     apply hu₁₂
     rw [← hk₀', (Subgroup.mem_centralizer_iff.mp hC u₁ hu₁T).symm, mul_inv_cancel_right]
-  have hcardZ := card_mul_relIndex hle
+  have hcardZ := natCard_mul_relIndex hle
   set r := (N ⊓ Subgroup.centralizer (c.T₀ : Set G)).relIndex Z with hr
   have hr1 : r ≠ 1 := fun h1 => hk₀C ((Subgroup.relIndex_eq_one.mp h1) hk₀Z)
   have hT₀C : c.T₀ ≤ N ⊓ Subgroup.centralizer (c.T₀ : Set G) := le_inf hT₀P (fun x hx => by

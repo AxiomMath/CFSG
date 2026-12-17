@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.QPneg
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -49,16 +51,16 @@ theorem commPairs_single_neg_highRoot {j : Fin τ.rank} (hj : j ≠ iθ τ) :
 
 theorem Lθ_le_normalizer_Uneg :
     Lθ τ K ≤ Subgroup.normalizer (Uneg τ K : Set (ModGL τ K)) := by
-  refine sup_le (CFSG.StandardType.RootCentExc.torusGroup_le_normalizer_rootSubgroup
+  refine sup_le (QuasithinUnique.Setup.X6.torusGroup_normalizes_rootSubgroup
     (isRoot_neg_highRoot τ)) ((Subgroup.closure_le _).2 ?_)
   rintro _ ⟨j, hj, c, rfl | rfl⟩
-  · refine mem_normalizer_of_forall_mul_eq fun x hx => ?_
+  · refine mem_normalizer_of_commutes fun x hx => ?_
     obtain ⟨d, rfl⟩ := mem_rootSubgroup.1 hx
     rw [← pinnedX_single]
     exact (commute_pinnedX_of_commPairs_nil τ K (isRoot_single τ j) (isRoot_neg_highRoot τ)
       (single_ne_highRoot τ j).2.1 (by simpa using (single_ne_highRoot τ j).1)
       (commPairs_single_neg_highRoot τ hj).1 c d).eq
-  · refine mem_normalizer_of_forall_mul_eq fun x hx => ?_
+  · refine mem_normalizer_of_commutes fun x hx => ?_
     obtain ⟨d, rfl⟩ := mem_rootSubgroup.1 hx
     rw [← pinnedX_neg_single]
     exact (commute_pinnedX_of_commPairs_nil τ K (isRoot_neg_single τ j) (isRoot_neg_highRoot τ)
@@ -86,6 +88,6 @@ theorem centralizer_Uθ_inf_centralizer_Uneg_le_Lθ {g : ModGL τ K} (hg : g ∈
     (hc : ∀ x ∈ Uθ τ K, g * x = x * g) (hc' : ∀ x ∈ Uneg τ K, g * x = x * g) :
     g ∈ Lθ τ K :=
   Pθ_inf_Pneg_le_Lθ τ K (centralizer_Uθ_le_Pθ τ K hg hc)
-    ⟨hg, mem_normalizer_of_forall_mul_eq hc'⟩
+    ⟨hg, mem_normalizer_of_commutes hc'⟩
 
 end CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis

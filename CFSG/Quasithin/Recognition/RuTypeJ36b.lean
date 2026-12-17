@@ -50,7 +50,7 @@ theorem mk_eq_one_iff_V5 {b : G} (x : P5 b) : (x : V5 b) = 1 ↔ (x : G) ∈ Sub
 
 theorem G5_le_normalizer [Finite G] {b c : G} (hc : c ∈ G5 b) :
     c ∈ Subgroup.normalizer (Subgroup.zpowers b : Set G) := by
-  refine mem_normalizer_of_conj_mem fun y hy => ?_
+  refine A4.mem_normalizer_of_conj_mem fun y hy => ?_
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
   rw [((Commute.zpow_right (mem_G5.mp hc) k)).eq, mul_inv_cancel_right]
   exact hy
@@ -72,7 +72,7 @@ theorem card_P5_eq_125
 theorem card_V5
     : Nat.card (V5 b) = 25 := by
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (B5P b)
-  rw [card_P5_eq_125 hbH hb5, card_subgroupOf_of_le (zpowers_le_P5 hb5), Nat.card_zpowers,
+  rw [card_P5_eq_125 hbH hb5, GH74.GLS.TwoThin.card_subgroupOf_eq (zpowers_le_P5 hb5), Nat.card_zpowers,
     hb5] at h
   show Nat.card (↥(P5 b) ⧸ B5P b) = 25
   omega
@@ -219,7 +219,7 @@ theorem pow_five_eq_one_V
   have hcvo : orderOf cv = 5 := orderOf_eq_prime hcv5 hcv1
   have hcvo' : orderOf cv' = 5 := orderOf_eq_prime hcv5' hcv1'
   have hiN : i ∈ Subgroup.normalizer (Subgroup.zpowers b : Set G) := by
-    refine mem_normalizer_of_conj_mem fun y hy => ?_
+    refine A4.mem_normalizer_of_conj_mem fun y hy => ?_
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     rw [← conj_zpow, hib, inv_zpow']
     exact Subgroup.zpow_mem_zpowers _ _

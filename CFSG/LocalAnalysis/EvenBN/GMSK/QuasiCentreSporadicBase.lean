@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.GMSK.QuasiCentreDatum
 public import CFSG.LocalAnalysis.EvenBN.GMSK.CatSporadicBender
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -33,7 +34,7 @@ theorem false_of_inner_comps (hD : IsSimpleGroup D) (d : QFixedRootDatum D n α 
   obtain ⟨t, ht, rfl⟩ := Sporadic.exists_involution_of_mem_inner
     (SporadicBender.center_eq_bot_of_subgroup_nonabelian hD d.nonabelian) d.orderOf_eq hin
   exact false_of_comps d hQ hQJ
-    (CompsSatisfy.of_mulEquiv hQ (MulEquiv.subgroupCongr (Sporadic.eqLocus_conj t)) (hC t ht))
+    (CompsSatisfy.of_mulEquiv hQ (MulEquiv.subgroupCongr (eqLocus_conj t)) (hC t ht))
 
 theorem false_of_outer_comps (d : QFixedRootDatum D n α J) (hout : α ∉ inner D)
     {Q : (Y : Type) → [Group Y] → Prop} (hQ : IsoInvariant Q) (hQJ : ¬ Q J)
@@ -74,7 +75,7 @@ theorem qFree_of_card_quotient_center {s : TauCeti.SporadicName} {Ni No : Set �
   qFree_of_comps (isoInvariant_card_quotient_center Ni) (isoInvariant_card_quotient_center No)
     (fun n X _ _ hm => by
       have : Finite (X ⧸ center X) := finite_of_lieModel_PSU3 hm
-      exact hT n (X ⧸ center X) ⟨two_le_of_lieModel_PSU3 hm, hm⟩)
+      exact hT n (X ⧸ center X) ⟨UniquenessCase.UC22.InS3.two_le_of_lieModel_psu3 hm, hm⟩)
     hin hout
 
 theorem qFree_of_card {s : TauCeti.SporadicName} {N : ℕ}
@@ -148,7 +149,7 @@ theorem co3_qFree : QFree .Co3 :=
     (by decide) (by decide)
 
 theorem ly_qFree : QFree .Ly :=
-  qFree_of_check CFSG.Sporadic.Ly.card_Ly (e := 8) (h := 202207730484375) (by norm_num)
+  qFree_of_check CFSG.Sporadic.Ly.card_Ly' (e := 8) (h := 202207730484375) (by norm_num)
     (by decide) (by decide)
 
 end QSporadic

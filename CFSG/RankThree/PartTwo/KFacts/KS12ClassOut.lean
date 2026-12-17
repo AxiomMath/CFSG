@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.KFacts.KS12Class
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltSix
 import CFSG.RankThree.PartTwo.KFacts.KS18A7M22Proof
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

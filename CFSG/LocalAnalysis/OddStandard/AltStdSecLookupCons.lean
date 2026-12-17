@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.OddStandard.AltStdSecDich
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporSmall
 public import CFSG.RankThree.PartOne.S11b.OuterPrimeTwoSporadic
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporInputs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -83,7 +86,7 @@ theorem almostSimple_setup {X : Type} [Group X] [Finite X] {t : X} {A : Subgroup
     exact CFSG.SectionRank.catalog_of_mulEquiv (QuotientGroup.quotientBot (G := ↥W)).symm
       (hK W ⊥ hq)
   have hpp : pPrimeCore 2 X = ⊥ := by
-    rw [← ClassicalInvolution.QuaternionStructure.oddCore_eq_pPrimeCore_two]
+    rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
     exact hO
   have ht2 : t ^ 2 = 1 := by
     have := pow_orderOf_eq_one t
@@ -178,7 +181,7 @@ theorem false_of_almostSimple_shape_one (hlookup : AltComponentLookup)
     have hk : t ^ k ∈ W := by
       have := mul_mem (inv_mem (hAW ha)) hxW
       simpa using this
-    rcases lookup_zpow_eq_one_or_self ht2 k with h1 | h1
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq ht2 k with h1 | h1
     · rw [h1, mul_one]
       exact ha
     · rw [h1] at hk
@@ -213,7 +216,7 @@ theorem false_of_almostSimple_shape_one (hlookup : AltComponentLookup)
     have hle : W ⊓ centralizer ({t} : Set X) ≤ A := fun x hx => hdecomp htW x hx.1 hx.2
     have h1 := Nat.le_of_dvd Nat.card_pos (card_dvd_of_le hle)
     obtain ⟨eA⟩ := h.iso
-    rw [hCt, card_eq_of_equiv_alt (by omega) eA, hm10] at h1
+    rw [hCt, card_of_alt (by omega) eA, hm10] at h1
     exact absurd h1 (by norm_num [Nat.factorial])
 
 end CFSG.OddStandard.AltStdSec

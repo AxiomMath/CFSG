@@ -23,7 +23,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -36,7 +35,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -51,9 +49,8 @@ public import CFSG.Quasithin.Background.F6SolvableQuotient
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.Vol2.Ch1Local
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 import CFSG.Quasithin.Background.SmithB45ExcEngine
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -189,9 +186,9 @@ theorem w4Thm11_1RowMGe_HN_holds :
   have hcard : Nat.card (MulAut JH) ≤ 2 * Nat.card JH := by rw [card_aut, card_JH]
   have hpS : 19 ∣ Nat.card JH := by rw [card_JH]; norm_num
   have hρ : 3 * 6 < orderOf (2 : ZMod 19) + 3 := by
-    rw [CFSG.QuasithinUnique.Setup.X1.orderOf_two_zmod_19]; norm_num
+    rw [orderOf_two_zmod_nineteen]; norm_num
   have hρq : 2 * 6 < orderOf (2 : ZMod 19) + 2 := by
-    rw [CFSG.QuasithinUnique.Setup.X1.orderOf_two_zmod_19]; norm_num
+    rw [orderOf_two_zmod_nineteen]; norm_num
   refine W4Row.le_mParam_of_gen_out2 (S := JH) (k := 3) (p := 19) (q := 19) (ρ := 6) hW hLY hLn
     hF hq hO2 ?_ center_JH hcard (by norm_num) (by norm_num) (by norm_num) hpS hρ hρq jh_gen3
     jh_outer_dihedral

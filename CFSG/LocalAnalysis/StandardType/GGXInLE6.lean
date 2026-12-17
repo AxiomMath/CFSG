@@ -48,31 +48,6 @@ private lemma lup8e_nbar_le_normalizer {R : Type} [Group R] (D : FrameData R) (h
         rw [← hx, map_mul, map_mul, map_inv, hyv]
         exact hD.weyl.2.2.1 i v
 
-private theorem lup8e_conj_injective {G : Type} [Group G] (hZ : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G → MulAut G) := by
-  intro a b hab
-  have h : ∀ g : G, a * g * a⁻¹ = b * g * b⁻¹ := fun g =>
-    congrArg (fun f : MulAut G => f g) hab
-  have hcenter : b⁻¹ * a ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have hg := h g
-    have h2 : (b⁻¹ * a) * g * (a⁻¹ * b) = g := by
-      calc (b⁻¹ * a) * g * (a⁻¹ * b) = b⁻¹ * (a * g * a⁻¹) * b := by group
-        _ = b⁻¹ * (b * g * b⁻¹) * b := by rw [hg]
-        _ = g := by group
-    have h3 : (b⁻¹ * a) * g * (b⁻¹ * a)⁻¹ = g := by
-      rwa [mul_inv_rev, inv_inv]
-    have hcomm : (b⁻¹ * a) * g = g * (b⁻¹ * a) := mul_inv_eq_iff_eq_mul.mp h3
-    exact hcomm.symm
-  have hbot : b⁻¹ * a ∈ (⊥ : Subgroup G) := by simpa [hZ] using hcenter
-  have h1 : b⁻¹ * a = 1 := Subgroup.mem_bot.mp hbot
-  exact (inv_mul_eq_one.mp h1).symm
-
-private theorem lup8e_ad_injective {R : Type} [Group R] (D : FrameData R) (hD : D.Good) :
-    Function.Injective D.ad :=
-  fun _x _y h => Multiplicative.ofAdd.injective (hD.faithful h)
-
 private noncomputable def lup8e_eVec {R : Type} [Group R] (D : FrameData R)
     (_hD : D.Good) (r : D.V0) : (Fin Tag.E6.rank → ZMod 3) :=
   Classical.choose r.2.2
@@ -90,7 +65,7 @@ private theorem lup8e_eVec_inj {R : Type} [Group R] (D : FrameData R)
     (hD : D.Good) : Function.Injective (lup8e_eVec D hD) := by
   intro r r' h
   have hconj : Function.Injective (MulAut.conj : R → MulAut R) :=
-    lup8e_conj_injective hD.center
+    conj_inj_of_center_bot hD.center
   apply Subtype.ext
   apply hconj
   calc MulAut.conj (r : R) = D.ad (lup8e_eVec D hD r) := lup8e_eVec_conj D hD r
@@ -108,7 +83,7 @@ private theorem lup8e_eVec_bijective {R : Type} [Group R] (D : FrameData R)
     obtain ⟨r, hrT, -, hconj⟩ := hD.inner v v.2
     refine ⟨⟨r, ⟨hrT, v, v.2, hconj⟩⟩, ?_⟩
     apply Subtype.ext
-    apply lup8e_ad_injective D hD
+    apply ad_injective D hD
     exact (lup8e_eVec_conj D hD ⟨r, ⟨hrT, v, v.2, hconj⟩⟩).symm.trans hconj
 
 private noncomputable def lup8e_equiv {R : Type} [Group R] (D : FrameData R)
@@ -189,7 +164,7 @@ private noncomputable def lup8e_phi
   map_one' := by
     apply lup8e_adAct_eq_of_eq_on_hypE6
     intro x hx
-    apply lup8e_ad_injective D hD
+    apply ad_injective D hD
     have h := Classical.choose_spec (hD.norm (1 : R) NoOffRest.hypE6 (Or.inr rfl)
       (lup8e_norm_hyp D hD (1 : R) (Subgroup.one_mem _))) x hx
     rw [← h, adAct_one]
@@ -197,7 +172,7 @@ private noncomputable def lup8e_phi
   map_mul' a b := by
     apply lup8e_adAct_eq_of_eq_on_hypE6
     intro x hx
-    apply lup8e_ad_injective D hD
+    apply ad_injective D hD
     have ha := Classical.choose_spec (hD.norm (a : R) NoOffRest.hypE6 (Or.inr rfl)
       (lup8e_norm_hyp D hD (a : R) a.2)) x hx
     have hb := Classical.choose_spec (hD.norm (b : R) NoOffRest.hypE6 (Or.inr rfl)
@@ -239,7 +214,7 @@ private theorem lup8e_phi_range
     congr 1
     apply lup8e_adAct_eq_of_eq_on_hypE6
     intro x hx
-    apply lup8e_ad_injective D hD
+    apply ad_injective D hD
     have h := Classical.choose_spec (hD.norm (D.nb i) NoOffRest.hypE6 (Or.inr rfl)
       (lup8e_norm_hyp D hD (D.nb i) ni.2)) x hx
     change D.ad (adAct .E6 3 (lup8e_phiFun D hD ni) x) =
@@ -274,7 +249,7 @@ private theorem lup8e_phi_ker
         simp
       rw [h3, ← hcomm]
       group
-    exact lup8e_conj_injective hD.center h2
+    exact conj_inj_of_center_bot hD.center h2
   · intro r hr
     rw [Subgroup.mem_subgroupOf] at hr
     rw [MonoidHom.mem_ker]
@@ -299,7 +274,7 @@ private theorem lup8e_phi_ker
       calc MulAut.conj (r : R) * D.ad v * (MulAut.conj (r : R))⁻¹
           = (D.ad v * MulAut.conj (r : R)) * (MulAut.conj (r : R))⁻¹ := by rw [hcomm]
         _ = D.ad v := by group
-    exact lup8e_ad_injective D hD h3
+    exact ad_injective D hD h3
 private theorem lup8e_tor_le_V0
     {R : Type} [Group R] [Finite R] (D : FrameData R)
     (hD : D.Good) (hTexp : ∀ t ∈ D.Tor, t ^ 3 = 1) (h3R : ¬ 3 ^ 10 ∣ Nat.card R) :
@@ -315,7 +290,7 @@ private theorem lup8e_tor_le_V0
     have h := Subgroup.card_ker_mul_card_range (lup8e_phi D hD)
     rw [lup8e_phi_ker D hD, lup8e_phi_range D hD, Subgroup.card_top] at h
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hTor_le_Nbar).toEquiv,
-      CFSG.RankThree.E6.card_weylGroup_E6] at h
+      HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6] at h
     exact h.symm
   have hNbar_dvd : Nat.card Nbar ∣ Nat.card R := Subgroup.card_subgroup_dvd_card _
   have hdiv : Nat.card D.Tor * 51840 ∣ Nat.card R := hcard ▸ hNbar_dvd
@@ -341,12 +316,6 @@ private theorem lup8e_tor_le_V0
     rwa [NoOffRest.card_hypE6] at h
   have hcard_le : Nat.card D.Tor ≤ Nat.card D.V0 := by rw [hcardV0]; exact hcardTor
   exact (Subgroup.eq_of_le_of_card_ge D.V0_le_Tor hcard_le).ge
-
-private theorem lup8e_coxeterMatrix_E6 :
-    CoxeterMatrix.E₆ = CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan .E6) := by
-  have hc : CFSG.Blueprint.Chevalley.Tag.cartan .E6 = CartanMatrix.E 6 := cartanE_eq 6
-  exact (coxeterMatrix_eq_of_ggIntCartan (C := CFSG.Blueprint.Chevalley.Tag.cartan .E6)
-    (M := CoxeterMatrix.E₆) (isFiniteType_cartan .E6) (hc.symm ▸ ggIntCartan_E₆)).symm
 
 theorem e6_transfer_frame
     {R : Type} [Group R] [Finite R] {L' : Type} [Group L'] [Finite L']
@@ -496,7 +465,7 @@ theorem e6_transfer_frame
   ·
     let e : (N ⧸ T.subgroupOf N) ≃* WeylGroup .E6 :=
       QuotientGroup.liftEquiv (T.subgroupOf N) (MonoidHom.range_eq_top.mp hΦrange) hΦker.symm
-    exact ⟨lup8e_coxeterMatrix_E6.symm ▸ (coxeterSystem .E6).map e.symm⟩
+    exact ⟨pnx_hmat_E6.symm ▸ (coxeterSystem .E6).map e.symm⟩
   ·
     have hTorEqV0 : D.Tor = D.V0 := le_antisymm hTV D.V0_le_Tor
     have hcardTor : Nat.card D.Tor = 3 ^ 5 := by
@@ -537,7 +506,7 @@ theorem e6_transfer_frame
         exact hn⟩
     have hNTdvd : 51840 ∣ Nat.card (N ⧸ T.subgroupOf N) := by
       have h := Subgroup.card_ker_mul_card_range f
-      rw [hfrange, Subgroup.card_top, CFSG.RankThree.E6.card_weylGroup_E6] at h
+      rw [hfrange, Subgroup.card_top, HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6] at h
       exact ⟨Nat.card f.ker, by rw [h.symm, Nat.mul_comm]⟩
     have hNcard : Nat.card N = Nat.card T * Nat.card (N ⧸ T.subgroupOf N) := by
       have h := Subgroup.card_mul_index (T.subgroupOf N)

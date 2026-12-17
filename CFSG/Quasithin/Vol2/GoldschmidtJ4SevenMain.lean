@@ -16,7 +16,7 @@ theorem notReal_J
     (g : J) : g * y * g⁻¹ ≠ y⁻¹ := by
   have hF : J4Facts := j4Facts
   have hM := hF.mat
-  have h49 : ¬ 49 ∣ Nat.card J := by rw [card_J hF]; decide
+  have h49 : ¬ 49 ∣ Nat.card J := by rw [J4Facts.cardJ hF]; decide
   have hx7 : orderOf sevenElt = 7 := orderOf_sevenElt hM
   have hH : ∀ y g : J, y • w₀ = w₀ → g • w₀ = w₀ → orderOf y = 7 → g * y * g⁻¹ ≠ y⁻¹ :=
     fun y g hy hg hord =>

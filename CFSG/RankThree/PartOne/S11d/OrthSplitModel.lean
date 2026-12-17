@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalLowDimCoverageSplit
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -18,36 +20,6 @@ theorem inverseTranspose_mul (A B : Matrix.GeneralLinearGroup (Fin 2) K) :
   apply Units.ext
   change ((A * B)⁻¹).val.transpose = (A⁻¹).val.transpose * (B⁻¹).val.transpose
   rw [mul_inv_rev, Units.val_mul, Matrix.transpose_mul]
-
-omit [Field K] in
-theorem units_eq_one_of_sq {F : Type} [Field F] [CharP F 2] {c : Fˣ} (h : c ^ 2 = 1) : c = 1 := by
-  have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  have hc : (c : F) ^ 2 = 1 := by
-    have := congrArg Units.val h
-    simpa using this
-  have h0 : ((c : F) - 1) ^ 2 = 0 := by linear_combination hc - (c : F) * h2 + h2
-  have := (pow_eq_zero_iff two_ne_zero |>.mp h0)
-  exact Units.ext (sub_eq_zero.mp this)
-
-theorem specialRho_injective [CharP K 2] : Function.Injective (specialRho (K := K)) := by
-  rw [injective_iff_map_eq_one]
-  intro z hz
-  obtain ⟨c, hc2, h1, h2⟩ := (specialRho_eq_one_iff z).mp hz
-  have hc : c = 1 := units_eq_one_of_sq hc2
-  subst hc
-  rw [map_one] at h1 h2
-  exact Prod.ext (Matrix.SpecialLinearGroup.toGL_injective (by rw [h1]; simp))
-    (Matrix.SpecialLinearGroup.toGL_injective (by rw [h2]; simp))
-
-theorem rho_mem_specialImage_char2 [Finite K] [CharP K 2] (z : equalDeterminants K) :
-    rho z ∈ specialImage K := by
-  obtain ⟨c₀, hc₀⟩ := FiniteField.isSquare_of_char_two (ringChar.eq K 2)
-    (commonDeterminant z : K)
-  have hc0 : c₀ ≠ 0 := by
-    rintro rfl
-    exact (commonDeterminant z).ne_zero (by rw [hc₀]; ring)
-  exact rho_mem_specialImage_of_commonDeterminant_eq_sq z (c := Units.mk0 c₀ hc0)
-    (Units.ext (by simp [sq, hc₀]))
 
 theorem exists_swap [Finite K] [CharP K 2] {ζ : DeterminantIsometries K} (hζ : ζ ∉ specialImage K) :
     ∃ z₁ z₂ : Matrix.GeneralLinearGroup (Fin 2) K, ∀ A B : SL(2, K), ∃ A' B' : SL(2, K),

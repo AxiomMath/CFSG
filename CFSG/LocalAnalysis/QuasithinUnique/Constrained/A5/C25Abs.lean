@@ -38,6 +38,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -48,41 +49,6 @@ open scoped commutatorElement
 section Abstract
 
 variable {K : Type*} [Group K]
-
-theorem comm_central_mem_center (hperf : Group.IsPerfect K) {k : K}
-    (h : ∀ g : K, ⁅k, g⁆ ∈ Subgroup.center K) : k ∈ Subgroup.center K := by
-  rw [Subgroup.mem_center_iff]
-  let δ : K →* Subgroup.center K :=
-    { toFun := fun g => ⟨⁅k, g⁆, h g⟩
-      map_one' := by
-        apply Subtype.ext
-        simp
-      map_mul' := fun a b => by
-        apply Subtype.ext
-        have hb : ∀ x, x * ⁅k, b⁆ = ⁅k, b⁆ * x := fun x => Subgroup.mem_center_iff.1 (h b) x
-        show ⁅k, a * b⁆ = ⁅k, a⁆ * ⁅k, b⁆
-        calc ⁅k, a * b⁆ = ⁅k, a⁆ * (a * ⁅k, b⁆ * a⁻¹) := by
-              simp only [commutatorElement_def]; group
-          _ = ⁅k, a⁆ * ⁅k, b⁆ := by rw [hb a]; group }
-  have hδ : ∀ g, δ g = 1 := by
-    intro g
-    have hg : g ∈ commutator K := by
-      rw [Group.isPerfect_def.1 hperf]; exact Subgroup.mem_top g
-    rw [commutator_eq_closure] at hg
-    induction hg using Subgroup.closure_induction with
-    | mem x hx =>
-      obtain ⟨a, b, rfl⟩ := hx
-      have : δ ⁅a, b⁆ = ⁅δ a, δ b⁆ := map_commutatorElement δ a b
-      rw [this]
-      exact commutatorElement_eq_one_iff_mul_comm.2
-        (Subtype.ext (Subgroup.mem_center_iff.1 (δ b).2 (δ a)))
-    | one => exact map_one δ
-    | mul x y _ _ hx hy => rw [map_mul, hx, hy, one_mul]
-    | inv x _ hx => rw [map_inv, hx, inv_one]
-  intro g
-  have h1 : ⁅k, g⁆ = 1 := congrArg Subtype.val (hδ g)
-  have h2 : k * g = g * k := commutatorElement_eq_one_iff_mul_comm.1 h1
-  exact h2.symm
 
 theorem quasisimple_of_ker_central (R : Subgroup K) [R.Normal]
     (hRc : R ≤ Subgroup.center K) (hperf : Group.IsPerfect K)

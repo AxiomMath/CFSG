@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415W0
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415Tools
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndTransfer
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma43
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -84,9 +87,9 @@ theorem card_center_sylow_le (hs : Setting46e t L p f S w z V i j)
     {P : Subgroup X} (hP : IsSylowOf 2 P (centralizer {g⁻¹ * t * g})) :
     Nat.card ↥(P ⊓ centralizer (P : Set X)) ≤ 4 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hP₁ := HarrisLit.isSylowOf_map (MulAut.conj g).toMonoidHom hP
-  rw [L415.map_conj_centralizer, show g * (g⁻¹ * t * g) * g⁻¹ = t by group] at hP₁
-  obtain ⟨k, -, hk⟩ := L415.exists_map_conj hs.sylow hP₁
+  have hP₁ := LocalAnalysis.RankThreeUC.S15.autData_conjNormal_aux_isSylowOf_map (MulAut.conj g).toMonoidHom hP
+  rw [conjugation_centralizer_singleton_eq, show g * (g⁻¹ * t * g) * g⁻¹ = t by group] at hP₁
+  obtain ⟨k, -, hk⟩ := Quasithin.SteinbergBS.isSylowOf_exists_map_conj hs.sylow hP₁
   have hZ1 : Nat.card ↥(P ⊓ centralizer (P : Set X)) =
       Nat.card ↥(P.map (MulAut.conj g).toMonoidHom ⊓
         centralizer ((P.map (MulAut.conj g).toMonoidHom : Subgroup X) : Set X)) := by
@@ -122,15 +125,15 @@ theorem S_eq_T (g : X) (hτW₀ : g⁻¹ * t * g ∈ W ⊓ centralizer {z₁})
   have hβ2 : β * β = 1 := by rw [← sq]; exact hσ.sq_eq_one_of_mem_X hs.beta.mem_X
   have hβz : β ∉ zpowers z := by
     intro h1
-    rcases L415.mem_zpowers_two hz2 h1 with h2 | h2
+    rcases mem_zpowers_involution hz2 h1 with h2 | h2
     · exact hs.beta.ne_one h2
     · exact Standing.Setup42.beta_ne_z hσ hs.beta h2
-  have hzW : z ∈ W := hc.T_le_W (mem_sup_left (mem_sup_right hσ.z_mem))
+  have hzW : z ∈ W := hc.T_le_W (Subgroup.mem_sup_left (Subgroup.mem_sup_right hσ.z_mem))
   have hβW : β ∈ W := hc.T_le_W (hσ.X_le_T hs.beta.mem_X)
   have hτW : τ ∈ W := hτW₀.1
   obtain ⟨hA₁c, hA₁2⟩ := L415.elem_zpowers hz2
   obtain ⟨hA₂c, hA₂2, hA₂⟩ := L415.elem_sup hA₁c hA₁2 hβ2 hβz (fun a ha => by
-    rcases L415.mem_zpowers_two hz2 ha with rfl | rfl
+    rcases mem_zpowers_involution hz2 ha with rfl | rfl
     · simp
     · exact (hc.comm_beta hzW))
   have hA₂W₀ : zpowers z ⊔ zpowers β ≤ centralizer ((W ⊓ centralizer {z₁} : Subgroup X) : Set X) :=
@@ -177,7 +180,7 @@ theorem not_isSylowOf [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a)
   have hST := hc.S_eq_T g hgW₀ hτSyl
   have hcardC : Nat.card ↥(W ⊓ centralizer {τ}) = Nat.card S := by
     rw [hτSyl.card_eq, ← show (centralizer ({t} : Set X)).map (MulAut.conj g⁻¹).toMonoidHom =
-      centralizer {τ} by rw [L415.map_conj_centralizer, inv_inv],
+      centralizer {τ} by rw [conjugation_centralizer_singleton_eq, inv_inv],
       Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective, ← hs.sylow.card_eq]
   have hCWt := hσ.inf_W_t hKC hs.beta hc.isSylowOf_W hc.U_le
   have hTg : T.map (MulAut.conj g⁻¹).toMonoidHom ≤ W ⊓ centralizer {τ} := by
@@ -240,11 +243,11 @@ theorem not_isSylowOf [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a)
     mem_centralizer_iff.mpr fun x hx => hc.comm_beta (mem_inf.mp hx).1
   obtain ⟨hB₁c, hB₁2⟩ := L415.elem_zpowers hz₁2
   have hz₂B₁ : t * z₁ * t⁻¹ ∉ zpowers z₁ := fun h1 => by
-    rcases L415.mem_zpowers_two hz₁2 h1 with h2 | h2
+    rcases mem_zpowers_involution hz₁2 h1 with h2 | h2
     · exact hz₂1 h2
     · exact hc.z₁_ne h2.symm
   obtain ⟨hB₂c, hB₂2, hB₂⟩ := L415.elem_sup hB₁c hB₁2 hz₂2 hz₂B₁ (fun a ha => by
-    rcases L415.mem_zpowers_two hz₁2 ha with rfl | rfl
+    rcases mem_zpowers_involution hz₁2 ha with rfl | rfl
     · simp
     · exact hz₁₂)
   have hB₂W : zpowers z₁ ⊔ zpowers (t * z₁ * t⁻¹) ≤ W :=
@@ -296,7 +299,7 @@ theorem not_isSylowOf [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a)
     simpa [MulAut.conj_apply, mul_assoc] using hy
   have hZ'n : ∀ d ∈ S ⊓ L, ∀ y ∈ Z', d * y * d⁻¹ ∈ Z' := by
     rintro d hd _ ⟨x, hx, rfl⟩
-    have hdT : d ∈ T := mem_sup_left (mem_sup_right hd)
+    have hdT : d ∈ T := Subgroup.mem_sup_left (Subgroup.mem_sup_right hd)
     have hcW : g⁻¹ * d * g ∈ W ⊓ centralizer {τ} := by
       rw [hCW]
       exact ⟨d, hdT, by simp⟩

@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.H13.A7Nat1233
 public import CFSG.Quasithin.H13.A7Nat1238NQBase
 public import CFSG.Quasithin.H13.A7Nat1238QTabCmp
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -35,7 +40,7 @@ theorem exists_surj_alt_center_of_surj {G : Type} [Group G] [Finite G] {K : Subg
   have hAs : IsSimpleGroup (alternatingGroup (Fin n)) :=
     alternatingGroup.isSimpleGroup (by rw [Nat.card_fin]; exact hn5)
   have hcA : Nat.card (alternatingGroup (Fin n)) = n.factorial / 2 :=
-    card_alternating_fin n (by omega)
+    Vol2.Ch10.SecA.card_alt n (by omega)
   have h3 : 3 ∣ n.factorial / 2 := by
     have h6 : 6 ∣ n.factorial := Nat.factorial_dvd_factorial (by omega : 3 ≤ n)
     obtain ⟨k, hk⟩ := h6
@@ -68,22 +73,9 @@ theorem exists_surj_alt_center_of_surj {G : Type} [Group G] [Finite G] {K : Subg
     norm_num at h3
   · exact h1
 
-theorem bijective_toGL_zmod_two (n : ℕ) :
-    Function.Bijective (Matrix.SpecialLinearGroup.toGL :
-      Matrix.SpecialLinearGroup (Fin n) (ZMod 2) →* GL (Fin n) (ZMod 2)) := by
-  refine ⟨fun a b hab => ?_, fun g => ?_⟩
-  · apply Subtype.ext
-    have := congrArg (fun g : Matrix.GeneralLinearGroup (Fin n) (ZMod 2) =>
-      (g : Matrix (Fin n) (Fin n) (ZMod 2))) hab
-    simpa using this
-  · have hdet : (g : Matrix (Fin n) (Fin n) (ZMod 2)).det = 1 := by
-      rw [← Matrix.GeneralLinearGroup.val_det_apply]
-      exact units_zmod_two_eq_one _
-    exact ⟨⟨g, hdet⟩, Units.ext rfl⟩
-
 noncomputable def specialLinearFourTwoEquivAlt :
     Matrix.SpecialLinearGroup (Fin 4) (ZMod 2) ≃* alternatingGroup (Fin 8) :=
-  (MulEquiv.ofBijective _ (bijective_toGL_zmod_two 4)).trans
+  (MulEquiv.ofBijective _ (toGL_bijective 4)).trans
     CFSG.GH74.Exceptional.alternatingEightEquivGLFourTwo.symm
 
 theorem list1222_of_modules {G : Type} [Group G] [Finite G] {K V : Subgroup G}
@@ -93,7 +85,7 @@ theorem list1222_of_modules {G : Type} [Group G] [Finite G] {K V : Subgroup G}
       ⟨n, hn5, hn8, ⟨φ, hφ, -⟩, -⟩ | ⟨-, φ, hφ, -⟩ | ⟨hL, -⟩ | ⟨-, -, ⟨e⟩, -⟩
   · rcases hn with rfl | rfl | rfl
     · left; left
-      rw [Nat.card_congr e.toEquiv, nat_card_SL_three_zmod_two]
+      rw [Nat.card_congr e.toEquiv, E9P2.FinL3.card_sl3]
     · right
       refine ⟨8, by norm_num, le_rfl, (e.trans specialLinearFourTwoEquivAlt).toMonoidHom,
         (e.trans specialLinearFourTwoEquivAlt).surjective, ?_⟩
@@ -106,7 +98,7 @@ theorem list1222_of_modules {G : Type} [Group G] [Finite G] {K V : Subgroup G}
       rw [Nat.card_congr e.toEquiv, nat_card_SL_zmod_two]
       decide
   · left; left
-    rw [Nat.card_congr e.toEquiv, nat_card_SL_three_zmod_two]
+    rw [Nat.card_congr e.toEquiv, E9P2.FinL3.card_sl3]
   · left; right; right
     rw [Nat.card_congr e.toEquiv, nat_card_SL_zmod_two]
     decide
@@ -162,7 +154,7 @@ theorem isAlt_quot_solvableRadical_of_surj {X Y : Type} [Group X] [Group Y] [Fin
     have : Group.IsPerfect (alternatingGroup (Fin 5)) :=
       ⟨commutator_alternatingGroup_eq_top (by rw [Nat.card_fin])⟩
     have : Nontrivial (alternatingGroup (Fin 5)) :=
-      Finite.one_lt_card_iff_nontrivial.1 (by rw [card_alternating_fin 5 (by norm_num)]; decide)
+      Finite.one_lt_card_iff_nontrivial.1 (by rw [Vol2.Ch10.SecA.card_alt 5 (by norm_num)]; decide)
     exact Group.IsPerfect.not_isSolvable _
   have hker : β.ker = α.ker := by
     apply le_antisymm
@@ -203,3 +195,26 @@ theorem isAlt_quot_solvableRadical_of_surj {X Y : Type} [Group X] [Group Y] [Fin
       (QuotientGroup.quotientKerEquivOfSurjective α hαs)))
 
 end CFSG.Quasithin.H13.A7
+
+end
+
+namespace CFSG.Quasithin.H13.NotLie
+open CFSG.Blueprint
+open CFSG.QuasithinUnique
+open CFSG.Quasithin
+open CFSG.Assembly.LowTwoRank
+
+public theorem card_su35_quot {X : Type} [Group X] (h : IsSU3 5 X) :
+    Nat.card (X ⧸ Subgroup.center X) = 126000 := by
+  obtain ⟨K, _, _, hK, ⟨eK⟩⟩ := h
+  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
+  have hK' : Nat.card K = (5 ^ 1) ^ 2 := by rw [hK]; norm_num
+  have hZ : Subgroup.center ↥(StatedSU 3 5 K) =
+      (StatedScalars (Fin 3) K).subgroupOf (StatedSU 3 5 K) :=
+    (CFSG.LieType.Universal.Unitary.isQuasisimple_statedSU_of_card (p := 5) (f := 1)
+      hK' le_rfl (by norm_num)).2
+  let e₂ : X ⧸ Subgroup.center X ≃* StatedProj (StatedSU 3 5 K) :=
+    QuotientGroup.congr _ _ eK (by rw [Subgroup.map_center_eq eK, hZ])
+  rw [Nat.card_congr e₂.toEquiv, S1421.Core3Setup.card_psu35 hK]
+
+end CFSG.Quasithin.H13.NotLie

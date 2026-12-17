@@ -93,9 +93,9 @@ theorem orthogonal_isotropic_line_unipotent_core_odd {p f : ℕ} (hp : p.Prime)
       reflect_apply_of_polar_eq_zero (by rw [polar_comm]; exact hDe _ (hvD i))
     have hu : polar Q e (-(c / 2) • v i) = 0 := by
       rw [polar_smul_right_eq, hDe _ (hvD i), mul_zero]
-    have hcomm := CFSG.RankThree.Classical2.commutatorElement_eichler hsO hse hu
+    have hcomm := ClassicalGroups.Orthogonal.commutatorElement_eichler hsO hse hu
     have hcv : reflect Q (v i) (-(c / 2) • v i) - -(c / 2) • v i = c • v i := by
-      rw [map_smul, reflect_apply_self (hv0 i)]
+      rw [map_smul, ComponentClassification.HarrisLit.Hin.reflect_self_eq (hv0 i)]
       have : c / 2 + c / 2 = c := by field_simp; ring
       calc -(c / 2) • -v i - -(c / 2) • v i = (c / 2 + c / 2) • v i := by module
         _ = c • v i := by rw [this]

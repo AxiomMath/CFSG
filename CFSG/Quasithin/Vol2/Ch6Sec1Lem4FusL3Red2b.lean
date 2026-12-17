@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4FusL3Red2a
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4FusL3Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -95,7 +96,7 @@ theorem exists_mem_K_conj_le_of_imKT614 {Γ : Type} [Group Γ] [Finite Γ] {K T 
     show 2 ∣ T.relIndex (K ⊔ T)
     rw [← hrel]
     exact dvd_mul_of_dvd_left h2 _
-  obtain ⟨S₀, hS₀, hFS₀⟩ := EscapingLocal.exists_isSylowTwoOf_ge hFCT (hE2.map _)
+  obtain ⟨S₀, hS₀, hFS₀⟩ := Loc442Q.exists_sylowTwo_ge hFCT (hE2.map _)
   obtain ⟨h, hh, hSh⟩ := hTM.exists_conj hS₀
   have hcoe : ((kerAct614 hTK ⊔ T : Subgroup Γ) : Set Γ) =
       (kerAct614 hTK : Set Γ) * (T : Set Γ) :=

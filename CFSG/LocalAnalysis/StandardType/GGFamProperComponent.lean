@@ -2,7 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFamIsolation
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.OuterDispatch
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.OuterField
 public import CFSG.RankThree.Chevalley.SteinbergBID4CentralKernel
@@ -20,7 +19,7 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Timmesfeld.LangTorus
   CFSG.LieType.Steinberg.Adjoint
 
-private theorem famProper_iform_single_single
+public theorem famProper_iform_single_single
     {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (i j : Fin τ.rank) :
     iform (Pi.single i 1 : Fin τ.rank → ℤ) (Pi.single j 1) = τ.cartan i j := by
   rcases hτ with rfl | rfl | rfl <;>
@@ -34,26 +33,6 @@ private theorem famProper_reflect_eq_rootReflection_single
     (w := 1) (j := i) (by simp)
   simp only [one_mul, inv_one, mul_one] at h
   rw [← simple_smul, ← h]
-
-private theorem famProper_compRank_all_roots {τ : Tag} :
-    compRank ({α : Fin τ.rank → ℤ | IsRoot τ α}) = τ.rank := by
-  unfold compRank
-  have htop : Submodule.span ℚ ((fun γ (i : Fin τ.rank) => (γ i : ℚ)) ''
-      {α : Fin τ.rank → ℤ | IsRoot τ α}) = ⊤ := by
-    rw [eq_top_iff]
-    intro v _
-    have hv : v = ∑ k, v k • (Pi.single k (1 : ℚ) : Fin τ.rank → ℚ) := by
-      funext j
-      simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul]
-      rw [Finset.sum_eq_single j (fun k _ hk => by rw [Pi.single_eq_of_ne (Ne.symm hk), mul_zero])
-        (fun h => absurd (Finset.mem_univ j) h), Pi.single_eq_same, mul_one]
-    rw [hv]
-    refine Submodule.sum_mem _ fun k _ => Submodule.smul_mem _ _ ?_
-    refine Submodule.subset_span ⟨Pi.single k 1, IsRoot.basis k, ?_⟩
-    funext j
-    simp [Pi.single_apply]
-  rw [htop]
-  simp
 
 private theorem famProper_componentRoots_eq_of_kernelRoots_full
     {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
@@ -129,11 +108,11 @@ theorem exists_nontrivial_member_of_component_rank_lt
       have hau : a u = 1 := by
         apply rootDiagUnit_injective
         rw [h u, rootDiagUnit_one]
-      rw [hau, rootChar_one_tuple']
+      rw [hau, RankThree.PartOne.KE.CTTorus.rootChar_one]
   have hall := famProper_componentRoots_eq_of_kernelRoots_full hτ hker i
   have hrank : compRank (componentRoots (famCharHom a) i) = τ.rank := by
     rw [hall]
-    exact famProper_compRank_all_roots
+    exact compRank_allRoots_eq_rank
   omega
 
 end CFSG.StandardType.TableCRes

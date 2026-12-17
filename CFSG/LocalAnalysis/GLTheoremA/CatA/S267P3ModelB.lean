@@ -6,6 +6,11 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.T123CTrans
 import CFSG.LocalAnalysis.GLTheoremA.PartI.I2611
 import CFSG.GH74.Uniqueness.SU.SU1Basic
 import CFSG.CGT.T75P.SylowSplit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Quasithin.Vol2.KGFactC31Orb
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -31,40 +36,6 @@ open scoped commutatorElement
 section Helpers
 
 variable {G : Type*} [Group G]
-
-theorem modelB_exists_pow_lt_three {g y : G} (hg : g ^ 3 = 1) (hy : y ∈ Subgroup.zpowers g) :
-    ∃ k : ℕ, k < 3 ∧ g ^ k = y := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  have h3 : (0 : ℤ) ≤ n % 3 := Int.emod_nonneg n (by norm_num)
-  have hlt : n % 3 < 3 := Int.emod_lt_of_pos n (by norm_num)
-  refine ⟨(n % 3).toNat, by omega, ?_⟩
-  have e : n = 3 * (n / 3) + n % 3 := (Int.mul_ediv_add_emod n 3).symm
-  have hz : (g ^ (n % 3).toNat : G) = g ^ (n % 3) := by
-    rw [← zpow_natCast, Int.toNat_of_nonneg h3]
-  rw [hz]
-  conv_rhs => rw [e]
-  rw [zpow_add, zpow_mul, zpow_ofNat, hg, one_zpow, one_mul]
-
-theorem modelB_mem_centralizer_sup {y : G} {H K : Subgroup G} (hH : ∀ h ∈ H, h * y = y * h)
-    (hK : ∀ k ∈ K, k * y = y * k) : y ∈ Subgroup.centralizer ((H ⊔ K : Subgroup G) : Set G) := by
-  have hle : H ⊔ K ≤ Subgroup.centralizer ({y} : Set G) :=
-    sup_le (fun h hh => Subgroup.mem_centralizer_singleton_iff.2 (hH h hh))
-      (fun k hk => Subgroup.mem_centralizer_singleton_iff.2 (hK k hk))
-  exact Subgroup.mem_centralizer_iff.2 fun g hg =>
-    Subgroup.mem_centralizer_singleton_iff.1 (hle hg)
-
-theorem modelB_mem_normalizer_of_comm {g : G} {K : Subgroup G} (hg : ∀ k ∈ K, g * k = k * g) :
-    g ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [hg y hy, mul_inv_cancel_right]
-    exact hy
-  · intro hy
-    have e : g * (g * y * g⁻¹) = g * y := by rw [hg _ hy]; group
-    rw [mul_left_cancel e] at hy
-    exact hy
 
 end Helpers
 
@@ -177,7 +148,7 @@ theorem concA_of_modelB (H : P3Hyp q S B) (hZ : Subgroup.center ↥S = ⊥) {X :
       rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hb'3, one_zpow]
   have hCmem : ∀ c ∈ C, ∃ b₀ ∈ B₀, ∃ k : ℕ, k < 3 ∧ b₀ * b' ^ k = c := by
     intro c hc
-    obtain ⟨b₀, hb₀, y, hy, rfl⟩ := CFSG.GH74.Uniqueness.SU.SU1.mem_sup_of_commute hB₀b' hc
+    obtain ⟨b₀, hb₀, y, hy, rfl⟩ := mem_sup_of_comm hB₀b' hc
     obtain ⟨k, hk, rfl⟩ := modelB_exists_pow_lt_three hb'3 hy
     exact ⟨b₀, hb₀, k, hk, rfl⟩
   have hCcomm : ∀ c ∈ C, ∀ y ∈ A.map φ, c * y = y * c := by
@@ -236,7 +207,7 @@ theorem concA_of_modelB (H : P3Hyp q S B) (hZ : Subgroup.center ↥S = ⊥) {X :
     rw [eq_bot_iff]
     rintro y ⟨hyD, hy⟩
     obtain ⟨b₀, hb₀, _, ⟨a, ha, rfl⟩, hyeq⟩ :=
-      CFSG.GH74.Uniqueness.SU.SU1.mem_sup_of_commute hDcomm hyD
+      mem_sup_of_comm hDcomm hyD
     obtain ⟨k, hk, hk'⟩ := modelB_exists_pow_lt_three hb'3 hy
     have h := hkey b₀⁻¹ (B₀.inv_mem hb₀) k hk a⁻¹ (A.inv_mem (h1 ha)) fun x => by
       have e : b₀⁻¹ * b' ^ k * φ a⁻¹ = 1 := by
@@ -251,7 +222,7 @@ theorem concA_of_modelB (H : P3Hyp q S B) (hZ : Subgroup.center ↥S = ⊥) {X :
   have htS : φ t ∈ S := hφmem t
   have hSD : S ⊓ Subgroup.centralizer (D : Set Ω) =
       (Subgroup.centralizer (A₁ : Set X)).map φ := by
-    rw [map_centralizer_eq φ hφ, hφS]
+    rw [Quasithin.KGC31.map_centralizer_eq φ hφ, hφS]
     apply le_antisymm
     · exact inf_le_inf_left _ (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 le_sup_right))
     · rintro y ⟨hyS, hyA⟩
@@ -315,7 +286,7 @@ theorem concA_of_modelB (H : P3Hyp q S B) (hZ : Subgroup.center ↥S = ⊥) {X :
     constructor
     · intro hc
       obtain ⟨c, hcC, _, ⟨a, ha, rfl⟩, rfl⟩ :=
-        CFSG.GH74.Uniqueness.SU.SU1.mem_sup_of_commute hCcomm hb
+        mem_sup_of_comm hCcomm hb
       obtain ⟨b₀, hb₀, k, hk, rfl⟩ := hCmem c hcC
       have hj : ∀ j ∈ J, j * (a * (ψ ^ k) j * a⁻¹)⁻¹ ∈ GLAPPrimeCoreOf 3 J := by
         intro j hj
@@ -335,7 +306,7 @@ theorem concA_of_modelB (H : P3Hyp q S B) (hZ : Subgroup.center ↥S = ⊥) {X :
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hb₀)
         (Subgroup.mem_sup_right ⟨a, haA₁, rfl⟩)
     · intro hbD
-      exact centMod_of_mem_centralizer (hDcent hbD)
+      exact Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer (hDcent hbD)
   have hEl : GLAPLayer 3 (Jφ ⊓ Subgroup.centralizer (E : Set Ω)) ≠ ⊥ := by
     rw [hJE]
     exact CFSG.LocalAnalysis.GLTheoremA.I2611.glaPLayer_map_ne_bot Nat.prime_three φ hφ hlay
@@ -343,7 +314,7 @@ theorem concA_of_modelB (H : P3Hyp q S B) (hZ : Subgroup.center ↥S = ⊥) {X :
     apply le_antisymm
     · rintro b ⟨hb, hbC⟩
       obtain ⟨c, hcC, _, ⟨a, ha, rfl⟩, rfl⟩ :=
-        CFSG.GH74.Uniqueness.SU.SU1.mem_sup_of_commute hCcomm hb
+        mem_sup_of_comm hCcomm hb
       obtain ⟨b₀, hb₀, k, hk, rfl⟩ := hCmem c hcC
       have h := hkey b₀ hb₀ k hk a ha fun x => by
         rw [H.comm_of_mem_centMod hbC (hφmem x), mul_inv_cancel_right]

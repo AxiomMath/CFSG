@@ -4,6 +4,7 @@ public import Mathlib.GroupTheory.Sylow
 import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 import Mathlib.Tactic.ENatToNat
 import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -12,21 +13,6 @@ namespace CFSG.RankThree.PartTwo.Sec14.Item148Res9
 open scoped Pointwise
 
 variable {Γ : Type*} [Group Γ]
-
-theorem mem_normalizer_of_conj_mem [Finite Γ] {H : Subgroup Γ} {g : Γ}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  let φ : H → H := fun y => ⟨g * y * g⁻¹, h y y.2⟩
-  have hφ : Function.Injective φ := by
-    intro y z hyz
-    have h1 : g * (y : Γ) * g⁻¹ = g * z * g⁻¹ := congrArg Subtype.val hyz
-    exact Subtype.ext (by simpa using h1)
-  obtain ⟨y, hy⟩ := (Finite.injective_iff_surjective.mp hφ) ⟨_, hx⟩
-  have h1 : g * (y : Γ) * g⁻¹ = g * x * g⁻¹ := congrArg Subtype.val hy
-  have h2 : (y : Γ) = x := by simpa using h1
-  exact h2 ▸ y.2
 
 theorem exists_pow_mod_three_eq_one [Finite Γ] (g : Γ) :
     ∃ M s : ℕ, M % 3 = 1 ∧ (g ^ M) ^ (3 ^ s) = 1 := by
@@ -176,7 +162,7 @@ theorem exists_centralizing_lift [Finite Γ] {U N : Subgroup Γ} (hNU : N ≤ U)
     exact h2
   set g : Γ := (w : Γ) * a with hg
   have hgP : g ∈ Subgroup.normalizer (P : Set Γ) := by
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     rintro _ ⟨x, hx, rfl⟩
     refine ⟨_, hwmem x hx, ?_⟩
     simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv, hcUapp, hg]

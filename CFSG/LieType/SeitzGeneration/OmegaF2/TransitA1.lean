@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.RootPairOrthModel
 public import CFSG.LieType.SeitzGeneration.RootPairOrthTail
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -28,7 +29,7 @@ theorem eichler_mem_ratEichlerGroup {u w : Fin d → K} (hu : IsRat k u) (hw : I
     (hQu : Q u = 0) (hp : polar Q u w = 0) : eichler Q u w ∈ ratEichlerGroup Q k :=
   Subgroup.subset_closure ⟨u, w, hu, hw, hQu, hp, rfl⟩
 
-private theorem tA1_isRat_smul {c : K} (hc : c ∈ k) {x : Fin d → K} (hx : IsRat k x) :
+public theorem tA1_isRat_smul {c : K} (hc : c ∈ k) {x : Fin d → K} (hx : IsRat k x) :
     IsRat k (c • x) := fun i => by
   rw [Pi.smul_apply, smul_eq_mul]
   exact k.mul_mem hc (hx i)
@@ -97,7 +98,7 @@ theorem eichler_star_single_apply {a : Fin d} (ha : a ∈ S.hyp) {c : Fin d} (hc
           (Pi.single (S.star a) 1 : Fin d → K) := by
   rw [eichler_apply (S.Q_single _ (S.star_mem a ha)) (tA1_polar_star_single S ha hc t) x,
     S.polar_single_right (S.star_mem a ha) x, S.star_star a ha, polar_smul_right_eq,
-    map_smul_eq_sq, smul_smul, mul_comm (x a) t]
+    ClassicalGroups.Orthogonal.map_smul_eq_sq, smul_smul, mul_comm (x a) t]
 
 theorem eichler_star_single_mem {a : Fin d} (ha : a ∈ S.hyp) {c : Fin d} (hc : c ≠ a) {t : K}
     (ht : t ∈ k) :
@@ -185,7 +186,7 @@ theorem eq_single_of_support_pair {a : Fin d} (ha : a ∈ S.hyp) {x : Fin d → 
       · simp [hca, hcs, hsupp c hca hcs]
   have hs : x (S.star a) = 0 := by
     have h1 := hQx
-    rw [hdecomp, QuadraticMap.map_add Q, map_smul_eq_sq, polar_smul_right_eq,
+    rw [hdecomp, QuadraticMap.map_add Q, ClassicalGroups.Orthogonal.map_smul_eq_sq, polar_smul_right_eq,
       S.polar_single_single ha (S.star a), S.Q_single a ha, S.Q_single _ has] at h1
     simpa using h1
   rw [hdecomp, hs, zero_smul, add_zero]

@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.K133.Complement
 public import CFSG.RankThree.PartOne.K133.Lift
 public import CFSG.RankThree.PartOne.S13K.Pair134Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -87,7 +89,7 @@ theorem torusImage_le_of_sectionTenRel {p : ℕ} (hp : p.Prime) {E I J : Subgrou
     exact Subgroup.mul_mem_sup (P.mul_mem (P.inv_mem hjP) h1) ha
   have hE'T₁E : E' ≤ T₁ ⊔ E := by
     intro u hu
-    obtain ⟨τ', hτ', a', ha', rfl⟩ := exists_mul_of_mem_sup hET (hE'TE hu)
+    obtain ⟨τ', hτ', a', ha', rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hET (hE'TE hu)
     have hτ'PE : τ' ∈ P ⊔ E := by
       have h1 : τ' * a' * a'⁻¹ ∈ P ⊔ E := (P ⊔ E).mul_mem (hE'PE hu)
         ((P ⊔ E).inv_mem (le_sup_right (a := P) ha'))
@@ -116,7 +118,7 @@ theorem torusImage_le_of_sectionTenRel {p : ℕ} (hp : p.Prime) {E I J : Subgrou
     hθe (T.mul_mem (T.inv_mem hnT) (Subgroup.mem_inf.1 hτ₁).1)
   have hzc : ∀ a ∈ E, (n⁻¹ * τ₁) * a * (n⁻¹ * τ₁)⁻¹ = a :=
     S13K.centralizes_of_mem_theta_of_mem_normalizer hp hE heE hzN hzθ
-  obtain ⟨π₁, hπ₁, a₁, ha₁, hτπ⟩ := exists_mul_of_mem_sup hEP (Subgroup.mem_inf.1 hτ₁).2
+  obtain ⟨π₁, hπ₁, a₁, ha₁, hτπ⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hEP (Subgroup.mem_inf.1 hτ₁).2
   have hy₂N : j * π₁ ∈ Subgroup.normalizer (E : Set G) := by
     have h1 : j * π₁ = (j * τ₁) * a₁⁻¹ := by rw [hτπ]; group
     rw [h1]

@@ -117,7 +117,7 @@ theorem word_conj_hVec (s : Fin τ.rank → ℤ) (hs : ∀ m, s m = 1 ∨ s m = 
   | append_singleton w' a ih =>
     obtain ⟨S, hS, hIH⟩ := ih
     have hroot : IsRoot τ (wordReflect τ w' (Pi.single j 1)) :=
-      wordReflect_isRoot w' (IsRoot.basis j)
+      Cooperstein.Coordinator.FFExc.wordReflect_isRoot w' (IsRoot.basis j)
     obtain ⟨ε, hε, hstep⟩ := weylElt_conj_step s hs habs (τ.idx a) hroot S
       (fun c => ((w'.map fun i => weylElt τ K (τ.idx i) 1).reverse).prod * xUnit τ K j c *
         (((w'.map fun i => weylElt τ K (τ.idx i) 1).reverse).prod)⁻¹) hIH

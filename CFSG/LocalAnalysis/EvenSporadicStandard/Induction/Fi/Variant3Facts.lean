@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Variant3Core
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Variant3Main
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.RowFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.F23LInputs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -58,36 +60,6 @@ theorem FiV3Basic.toPinned (b : FiV3Basic) (rf : FiV3RowFacts) : FiV3Pinned :=
 @[expose] def CanLocV3 {H : Type} [Group H] (K₁ N₀ : Subgroup H) : Prop :=
   ∃ u : H, Fi23Transposition K₁ u ∧ N₀ = K₁ ⊓ centralizer ({u} : Set H)
 
-theorem normalizer_zpowers_eq_centralizer {H : Type} [Group H] {u : H} (hu : orderOf u = 2) :
-    normalizer ((zpowers u : Subgroup H) : Set H) = centralizer ({u} : Set H) := by
-  ext n
-  rw [mem_centralizer_singleton_iff]
-  constructor
-  · intro hn
-    have h1 : n * u * n⁻¹ ∈ zpowers u := ((mem_normalizer_iff.1 hn) u).1 (mem_zpowers u)
-    obtain ⟨k, hk⟩ := mem_zpowers_iff.1 h1
-    have hmod : u ^ k = u ^ (k % 2) := by
-      have h := zpow_mod_orderOf u k
-      rw [hu] at h
-      simpa using h.symm
-    have hcase : k % 2 = 0 ∨ k % 2 = 1 := by omega
-    have hu1 : u ≠ 1 := fun h => by rw [h, orderOf_one] at hu; omega
-    rcases hcase with h0 | h1'
-    · rw [hmod, h0, zpow_zero] at hk
-      exfalso
-      apply hu1
-      have : n * u * n⁻¹ = 1 := hk.symm
-      simpa using this
-    · rw [hmod, h1', zpow_one] at hk
-      calc n * u = n * u * n⁻¹ * n := by group
-        _ = u * n := by rw [← hk]
-  · intro hn
-    refine Subgroup.centralizer_le_normalizer (zpowers u : Set H) ?_
-    rw [mem_centralizer_iff]
-    intro g hg
-    obtain ⟨m, rfl⟩ := mem_zpowers_iff.1 hg
-    exact (Commute.zpow_right (show Commute n u from hn) m).eq.symm
-
 theorem fi23Transposition_map {H : Type} [Group H] {K₁ : Subgroup H} {u : H}
     (h : Fi23Transposition K₁ u) (e : H ≃* H) :
     Fi23Transposition (K₁.map e.toMonoidHom) (e u) ∧
@@ -121,10 +93,10 @@ theorem canLocSpec_v3 (pf : FiPinned) (rf : FiV3RowFacts) (H : Type) [Group H] [
   isTwoLocalIn := by
     rintro K₁ N₀ ⟨u, ⟨huK, hu2, -⟩, rfl⟩
     have hu1 : u ≠ 1 := fun h => by rw [h, orderOf_one] at hu2; omega
-    refine ⟨zpowers u, ?_, isPGroup_zpowers_of_orderOf_two hu2, zpowers_le.2 huK, ?_⟩
+    refine ⟨zpowers u, ?_, isPGroup_zpowers_of_two hu2, zpowers_le.2 huK, ?_⟩
     · rw [Ne, Subgroup.zpowers_eq_bot]
       exact hu1
-    · rw [normalizer_zpowers_eq_centralizer hu2, inf_comm]
+    · rw [normalizer_zpowers_eq hu2, inf_comm]
   map := by
     rintro e K₁ N₀ ⟨u, hu, rfl⟩
     obtain ⟨hu', hmap⟩ := fi23Transposition_map hu e

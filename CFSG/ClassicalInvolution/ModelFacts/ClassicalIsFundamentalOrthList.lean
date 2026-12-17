@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalOrthEigen
 public import TauCeti.LinearAlgebra.QuadraticForm.RegularFormClass.Discriminant
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -94,7 +95,7 @@ theorem even_finrank_minusSp (h2 : (2 : F) ≠ 0) {i : V ≃ₗ[F] V} (hii : i *
     simpa using this
   rw [h3] at h1
   exact (neg_one_pow_eq_one_iff_even
-    (CFSG.ClassicalInvolution.Models.OrthogonalPairs.neg_one_ne_one h2)).mp h1.symm
+    (k328dr_neg_one_ne_one' h2)).mp h1.symm
 
 end Parity
 

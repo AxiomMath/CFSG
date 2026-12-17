@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec17.Item1712StepsProofClaims
 import CFSG.RankThree.PartTwo.Sec17.Item171ProofTools
 import CFSG.RankThree.PartTwo.Sec16.Item163StepsAltProofTools
 import CFSG.RankThree.PartTwo.Sec14.Item147
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -34,22 +35,10 @@ theorem mk_inclusion_eq_iff_mk_eq [(kerAO2 A Y₀).Normal] (y y' : ↥Y₀) :
     kerAO2, Subgroup.mem_subgroupOf]
   rfl
 
-theorem mem_imgY0_iff' [(kerAO2 A Y₀).Normal] {X : Subgroup G} (hX : X ≤ Y₀)
-    (x : ↥(A ⊔ Y₀) ⧸ kerAO2 A Y₀) :
-    x ∈ imgY0 A Y₀ X ↔ ∃ y : ↥Y₀, (y : G) ∈ X ∧
-      QuotientGroup.mk' (kerAO2 A Y₀) (Subgroup.inclusion (le_sup_right : Y₀ ≤ A ⊔ Y₀) y) =
-        x := by
-  constructor
-  · rintro ⟨v, hv, rfl⟩
-    have hvX : (v : G) ∈ X := Subgroup.mem_subgroupOf.mp hv
-    exact ⟨⟨v, hX hvX⟩, hvX, rfl⟩
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨_, Subgroup.mem_subgroupOf.mpr hy, rfl⟩
-
 theorem imgY0_le_of_kimg_le [(kerAO2 A Y₀).Normal] {X X' : Subgroup G} (hX : X ≤ Y₀)
     (h : kimg Y₀ X ≤ kimg Y₀ X') : imgY0 A Y₀ X ≤ imgY0 A Y₀ X' := by
   intro x hx
-  obtain ⟨y, hyX, rfl⟩ := (mem_imgY0_iff' hX x).mp hx
+  obtain ⟨y, hyX, rfl⟩ := (mem_imgY0_iff hX x).mp hx
   obtain ⟨z, hzX', hze⟩ := mem_kimg.mp (h (mem_kimg.mpr ⟨y, hyX, rfl⟩))
   refine ⟨Subgroup.inclusion le_sup_right z, Subgroup.mem_subgroupOf.mpr hzX', ?_⟩
   exact (mk_inclusion_eq_iff_mk_eq z y).mpr hze
@@ -77,7 +66,7 @@ theorem card_imgY0_eq_card_kimg [(kerAO2 A Y₀).Normal] {X : Subgroup G} (hX : 
     exact mk_inclusion_eq_iff_mk_eq _ _
   have h1 : φ₁.range = imgY0 A Y₀ X := by
     ext z
-    rw [MonoidHom.mem_range, mem_imgY0_iff' hX]
+    rw [MonoidHom.mem_range, mem_imgY0_iff hX]
     constructor
     · rintro ⟨x, rfl⟩
       exact ⟨Subgroup.inclusion hX x, x.2, rfl⟩
@@ -156,7 +145,7 @@ theorem three_dvd_of_maximal [(kerAO2 A Y₀).Normal] {T : Subgroup G} (hTY : T 
   rw [← Proof1712.imgY0_sup (hTY.trans le_sup_right) (hT'Y.trans le_sup_right),
     card_imgY0_eq_card_kimg (sup_le hTY hT'Y), kimg_sup hTY hT'Y] at h3
   have hBX : B ≤ Subgroup.normalizer ((kimg Y₀ T ⊔ kimg Y₀ T' : Subgroup _) : Set _) :=
-    Sec14.le_normalizer_sup hB hB'
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hB hB'
   have hle := hmax _ hBX h3 le_sup_left
   have hT'T : kimg Y₀ T' ≤ kimg Y₀ T := le_sup_right.trans hle
   have hcard : Nat.card (kimg Y₀ T') = Nat.card (kimg Y₀ T) := by
@@ -210,13 +199,13 @@ theorem le_kimg_of_le {Y₁ S : Subgroup G} {p : ℕ} {P : Subgroup G}
       exact hk)
     simpa using hmem
   have hAL₁ : A ≤ Subgroup.normalizer (L₁ : Set G) :=
-    hAnorm L₁ inf_le_left (Late.le_normalizer_inf (inf_le_left.trans hD.le_normalizer) hALT)
+    hAnorm L₁ inf_le_left (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (inf_le_left.trans hD.le_normalizer) hALT)
   have hL₁H : L₁ ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    inf_le_left.trans (hD.le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers c))
+    inf_le_left.trans (hD.le_centralizer.trans (ggCentralizer_le_normalizer_zpowers c))
   have hL₁inv : L₁ ∈ invariantPiSubgroups (Subgroup.normalizer (Subgroup.zpowers c : Set G)) A
       (piCompl 3) :=
     ⟨hL₁H, (isPiSubgroup_piCompl_iff Nat.prime_three _).mpr
-      (Proof171.not_three_dvd_of_isPGroup_two hL₁2), hAL₁⟩
+      (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hL₁2), hAL₁⟩
   obtain ⟨Q, hQ, hL₁Q⟩ := exists_le_mem_maxInvariantPiSubgroups hL₁inv
   have hQQ := (h142 c h.zpowers_mem_omegaA Q hQ).1
   have hL₁P : L₁ ∈ scriptQPi A (lB A) L (piOf 2) :=

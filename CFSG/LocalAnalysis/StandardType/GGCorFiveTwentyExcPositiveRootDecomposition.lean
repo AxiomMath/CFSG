@@ -13,23 +13,13 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Chevalley.Simp
 
 variable {τ : Tag}
 
-theorem iform_eq_sum_single_basis (x y : Fin τ.rank → ℤ) :
-    iform x y = ∑ j, x j * iform (Pi.single j 1) y := by
-  conv_lhs => rw [← Finset.univ_sum_single x]
-  rw [iform_finset_sum_left]
-  refine Finset.sum_congr rfl fun j _ => ?_
-  have e : (Pi.single j (x j) : Fin τ.rank → ℤ) = x j • Pi.single j 1 := by
-    ext k
-    by_cases hk : k = j <;> simp [hk]
-  rw [e, iform_smul_left]
-
 theorem exists_isRoot_sub_single_of_two_le_height (hτ : ∀ i, τ.symmetrizer i i = 1)
     {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) (hh : 2 ≤ height α) :
     ∃ j, IsRoot τ (α - Pi.single j 1) ∧ 0 < height (α - Pi.single j 1) := by
   have hpos : 0 < height α := by omega
   have hnn : ∀ j, 0 ≤ α j := (IsRoot.height_pos_iff hα).1 hpos
   have hexp : (2 : ℤ) = ∑ j, α j * iform (Pi.single j 1) α := by
-    rw [← iform_self_eq_two hτ hα]
+    rw [← TableBExcTwo.iform_self_eq_two_of_isRoot hτ hα]
     exact iform_eq_sum_single_basis α α
   have hex : ∃ j, 0 < α j * iform (Pi.single j 1) α := by
     by_contra h

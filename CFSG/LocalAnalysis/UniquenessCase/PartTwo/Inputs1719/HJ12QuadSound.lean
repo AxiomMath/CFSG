@@ -39,7 +39,6 @@ public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.SporadicCatalog
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Basic
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B5Statement
 public import CFSG.Quasithin.Background.C2Basic
@@ -47,18 +46,13 @@ public import CFSG.Quasithin.EmptyFaithfulMultiple.InputB19Proof
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Schreier.M23
 public import CFSG.Sporadic.Schreier.PairJ2Pairs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2PureSemilinear
 public import CFSG.Timmesfeld.Moufang.Cases
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
-public import CFSG.Walter.J1
-public import Certificates.Certificate1
-public import Certificates.Certificate2
-public import Certificates.Certificate8026Base
+import CFSG.Shared.Mathlib.Tactic.Group
 
 @[expose] public section
 
@@ -132,7 +126,7 @@ theorem fixV_eq_of_fixCodes_eq {x y : MulAut W12} {r s : Array ℕ}
 theorem hjQuad_A_basic :
     hjA ≤ hjL0 ∧ hjA ≠ ⊥ ∧ IsElemAbelian2 hjA := by
   classical
-  have hc : HJ12.hjQuadFourCheck = true := Certificates.certificate17280
+  have hc : HJ12.hjQuadFourCheck = true := CertificateChecks.Batch17280.hj_quad_four_check_0
   simp only [HJ12.hjQuadFourCheck, Bool.and_eq_true, beq_iff_eq, bne_iff_ne] at hc
   obtain ⟨⟨⟨⟨⟨hinv1, hinv2⟩, hcomm⟩, hne⟩, hfix2⟩, hfix12⟩ := hc
   have hinv1' : hjR1 ≠ CFSG.GammaU.Native.idR ∧
@@ -239,7 +233,7 @@ theorem hjQuad_A_fixed :
     ∀ B : Subgroup (MulAut W12), B ≤ hjA → E3.mQuot hjA B < 2 → fixV B = fixV hjA := by
 
   classical
-  have hc : HJ12.hjQuadFourCheck = true := Certificates.certificate17280
+  have hc : HJ12.hjQuadFourCheck = true := CertificateChecks.Batch17280.hj_quad_four_check_0
   simp only [HJ12.hjQuadFourCheck, Bool.and_eq_true, beq_iff_eq, bne_iff_ne] at hc
   obtain ⟨⟨⟨⟨⟨hinv1, hinv2⟩, hcomm⟩, hne⟩, hfix2⟩, hfix12⟩ := hc
   have hinv1' : hjR1 ≠ CFSG.GammaU.Native.idR ∧
@@ -341,7 +335,7 @@ theorem hjQuad_A_fixed :
     fixV_eq_of_fixCodes_eq
       (HJBridge.rowsOf_mul (HJBridge.rowsOf_hjWord hjW1) (HJBridge.rowsOf_hjWord hjW2))
       (HJBridge.rowsOf_hjWord hjW1)
-      (mulR_lt (HJBridge.wordR_canon hjW1).2)
+      (GF2Type.Smith1979.GammaU.Viol.lt_of_mem_mulR (HJBridge.wordR_canon hjW1).2)
       (HJBridge.wordR_canon hjW1).2 hfix12
   have hfixA : fixV hjA = fixV (Subgroup.zpowers hjE1) := by
     apply le_antisymm
@@ -351,7 +345,7 @@ theorem hjQuad_A_fixed :
       have hv2 : v ∈ fixV (Subgroup.zpowers hjE2) := by rw [← hfix_e]; exact hv
       exact CFSG.Quasithin.FixVLat.mem_fixV_sup hv hv2
   intro B hB hm
-  have hA2 : IsPGroup 2 ↥hjA := CFSG.Quasithin.E3.isPGroup_of_isElemAbelian2 hAel
+  have hA2 : IsPGroup 2 ↥hjA := IsElemAbelian2.isPGroup hAel
   have hrel : B.relIndex hjA = 2 ^ E3.mQuot hjA B := E3.relIndex_eq_two_pow hA2 B
   set m := E3.mQuot hjA B with hmdef
   have hm01 : E3.mQuot hjA B = 0 ∨ E3.mQuot hjA B = 1 := by

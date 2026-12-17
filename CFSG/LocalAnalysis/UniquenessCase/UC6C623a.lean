@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S29
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -34,7 +35,7 @@ theorem exists_mem_normalizer_conj_eq {G : Type*} [Group G] [Finite G] {p : ℕ}
     have := Subgroup.mem_centralizer_iff.1 hkC z hz
     calc k * z * k⁻¹ = (z * k) * k⁻¹ := by rw [this]
       _ = z := by group
-  refine ⟨k⁻¹ * g, mem_normalizer_of_forward_uc6 fun r hr => ?_, fun z hz => ?_⟩
+  refine ⟨k⁻¹ * g, mem_normalizer_of_forall fun r hr => ?_, fun z hz => ?_⟩
   · have hmem : g * r * g⁻¹ ∈ R' := ⟨r, hr, by simp [MulAut.conj_apply]⟩
     have := (hk _).1 hmem
     have e : k⁻¹ * g * r * (k⁻¹ * g)⁻¹ = k⁻¹ * (g * r * g⁻¹) * k := by group

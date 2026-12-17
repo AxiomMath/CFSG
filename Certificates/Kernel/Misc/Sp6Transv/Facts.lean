@@ -216,7 +216,7 @@ theorem closed_T1 : ∀ k < 512, closedAt MULF TG tgs.length 512 E C k = true :=
 
 theorem T1_facts :
     (∀ k < 512, ∃ g ∈ T1, enc6 g = E k) ∧ Nat.card T1 = 512 ∧ ∀ g ∈ T1, ∃ k < 512, enc6 g = E k := by
-  obtain ⟨h1, -, h3⟩ := clos_card_proved enc6_enc tgs tgs_enc (by norm_num) tree_T1 sort_T1
+  obtain ⟨h1, -, h3⟩ := CFSG.KC.Misc.Clos.clos_card enc6_enc tgs tgs_enc (by norm_num) tree_T1 sort_T1
   obtain ⟨h4, h5⟩ := h3 closed_T1
   exact ⟨h1, h4, h5⟩
 
@@ -236,13 +236,13 @@ theorem q_parts :
     (∀ k < 9, closedAt MULF (fun l => KS (1 + 2 * l)) 2 9 EZ CZ k = true) := by
   have hq : qB 0 = true := QK.all 0 (by norm_num)
   unfold qB at hq
-  obtain ⟨h1, hq⟩ := andB_eq_true hq
-  obtain ⟨h2, hq⟩ := andB_eq_true hq
-  obtain ⟨h3, hq⟩ := andB_eq_true hq
-  obtain ⟨h4, hq⟩ := andB_eq_true hq
-  obtain ⟨h5, hq⟩ := andB_eq_true hq
-  obtain ⟨h6, hq⟩ := andB_eq_true hq
-  obtain ⟨h7, h8⟩ := andB_eq_true hq
+  obtain ⟨h1, hq⟩ := CFSG.KS.Mat3.andB_true3 hq
+  obtain ⟨h2, hq⟩ := CFSG.KS.Mat3.andB_true3 hq
+  obtain ⟨h3, hq⟩ := CFSG.KS.Mat3.andB_true3 hq
+  obtain ⟨h4, hq⟩ := CFSG.KS.Mat3.andB_true3 hq
+  obtain ⟨h5, hq⟩ := CFSG.KS.Mat3.andB_true3 hq
+  obtain ⟨h6, hq⟩ := CFSG.KS.Mat3.andB_true3 hq
+  obtain ⟨h7, h8⟩ := CFSG.KS.Mat3.andB_true3 hq
   have r : ∀ {n : ℕ} {f : ℕ → Bool}, allR 0 n f = true → ∀ i < n, f i = true :=
     fun h i hi => (allR_iff _ _ _).1 h i (Nat.zero_le _) (by omega)
   exact ⟨r h1, r h2, r h3, h4, h5, r h6, r h7, r h8⟩
@@ -255,7 +255,7 @@ theorem Hyp.card_E9 (H : Hyp z t s f0 f2 q) :
     rcases (by omega : j = 0 ∨ j = 1) with rfl | rfl
     · exact H.ez0.symm
     · exact H.ez2.symm
-  obtain ⟨-, -, h3⟩ := clos_card_proved enc6_enc [z 0, z 2] hG (by norm_num) q_parts.2.2.2.2.2.1
+  obtain ⟨-, -, h3⟩ := CFSG.KC.Misc.Clos.clos_card enc6_enc [z 0, z 2] hG (by norm_num) q_parts.2.2.2.2.2.1
     q_parts.2.2.2.2.2.2.1
   exact (h3 q_parts.2.2.2.2.2.2.2).1
 
@@ -273,7 +273,7 @@ theorem Hyp.card_cen_le (H : Hyp z t s f0 f2 q) :
     Nat.card (Subgroup.centralizer ({s} : Set H6)) * 63 ≤ Nat.card H6 := by
   have hob : obB 0 = true := OK.all 0 (by norm_num)
   unfold obB at hob
-  obtain ⟨h1, h2⟩ := andB_eq_true hob
+  obtain ⟨h1, h2⟩ := CFSG.KS.Mat3.andB_true3 hob
   have ht := (allR_iff _ _ _).1 h1
   have hs := (allR_iff _ _ _).1 h2
   have hc := conj_tree (G := fun l => if l = 0 then ha else hb) (x₀ := s) (N := 63) (E := OE) (PA := OP)
@@ -287,7 +287,7 @@ theorem Hyp.card_cen_le (H : Hyp z t s f0 f2 q) :
       · exact enc_ha.2.symm
       · exact enc_hb.2.symm)
     (by rw [H.es]; exact fun k hk => ht k (Nat.zero_le _) hk)
-  have hd := sort_distinct_proved (fun i hi => hs i (Nat.zero_le _) hi)
+  have hd := CFSG.KC.Misc.Clos.sort_distinct (fun i hi => hs i (Nat.zero_le _) hi)
   choose! h hh using hc
   refine CFSG.RankThree.PartTwo.Census.Carrier.G2Three.card_centralizer_mul_le
     (fun k : Fin 63 => h k * s * (h k)⁻¹) ?_ fun k => ⟨h k, rfl⟩

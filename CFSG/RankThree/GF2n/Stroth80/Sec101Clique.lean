@@ -63,8 +63,8 @@ theorem IsMaxClique101.conj (hc : Ctx M Q Z B) {X : Subgroup G} (hX : IsMaxCliqu
   refine ⟨hX.1.conj hc hg, fun Y hY => ?_⟩
   have hY' : Nat.card (conjSubgroup g⁻¹ Y) ≤ Nat.card X :=
     hX.2 _ (hY.conj hc (M.inv_mem hg))
-  rw [card_conjSubgroup g X]
-  calc Nat.card Y = Nat.card (conjSubgroup g⁻¹ Y) := (card_conjSubgroup g⁻¹ Y).symm
+  rw [natCard_conjSubgroup g X]
+  calc Nat.card Y = Nat.card (conjSubgroup g⁻¹ Y) := (natCard_conjSubgroup g⁻¹ Y).symm
     _ ≤ Nat.card X := hY'
 
 theorem Ctx.isClique101_sup (hc : Ctx M Q Z B) : IsClique101 M Q Z B (B ⊔ Z) where
@@ -89,7 +89,7 @@ theorem Ctx.isClique101_sup (hc : Ctx M Q Z B) : IsClique101 M Q Z B (B ⊔ Z) w
 theorem Sec10Hyp.isClique101_Vt (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : ℕ}
     (H : Sec10Hyp hc n) {t : G} (ht : t ∈ LB M Q B) (htQ : t ∉ Q) (hsl : SLlike hc t) :
     IsClique101 M Q Z B (Vt M (LB M Q B) B Z t) where
-  Z_le := sec39_Z_le_Vt
+  Z_le := aux_Z_le_Vt
   le_Q := hc.Vt_le_Q t
   cover := by
     intro v hv hvZ
@@ -114,7 +114,7 @@ theorem Sec10Hyp.isClique101_Vt (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n 
         (stroth_3_5 h34 hc H.width H.n_gt H.noA2 H.gen).2.1 hSL
     have hVr : Vt M (LB M Q B) B Z t ≤ conjSubgroup r (QB B) :=
       calc Vt M (LB M Q B) B Z t = conjSubgroup r (Vt M (LB M Q B) B Z t) :=
-            (conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hrR)).symm
+            (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.Rt_normalizes_Vt ht hrR)).symm
         _ ≤ conjSubgroup r (QB B) := Subgroup.map_mono (hVinf.trans inf_le_right)
     rw [hrE, QB_conj]
     exact hVr
@@ -124,7 +124,7 @@ private theorem IsMaxClique101.exists_not_le_Z (hc : Ctx M Q Z B) {X : Subgroup 
   have hBZle : Nat.card ↥(B ⊔ Z : Subgroup G) ≤ Nat.card X := hX.2 _ hc.isClique101_sup
   have hBcard : Nat.card B = Nat.card Z := by
     obtain ⟨g, hg⟩ := hc.conj
-    rw [hg, card_conjSubgroup]
+    rw [hg, natCard_conjSubgroup]
   have hZgt : Nat.card Z < Nat.card ↥(B ⊔ Z : Subgroup G) := by
     rw [hc.card_sup_Z, hBcard]
     exact lt_mul_of_one_lt_left (by have := hc.hyp.q4; omega)

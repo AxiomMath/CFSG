@@ -6,6 +6,7 @@ public import Mathlib.Algebra.Group.Subgroup.Finite
 public import Mathlib.Algebra.Group.Subgroup.Pointwise
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -190,14 +191,6 @@ theorem swap_braid {a b c : α} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) 
   have hR := swap_mul_swap_mul_swap (x := a) (y := b) (z := c) hab hac
   rw [swap_comm b a, swap_comm c b] at hL
   rw [hL, hR, swap_comm c a]
-
-theorem swap_mul_swap_comm {a b c d : α} (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c)
-    (hbd : b ≠ d) : swap a b * swap c d = swap c d * swap a b := by
-  have h := swap_apply_apply (swap a b) c d
-  rw [swap_apply_of_ne_of_ne hac.symm hbc.symm, swap_apply_of_ne_of_ne had.symm hbd.symm,
-    swap_inv] at h
-  conv_rhs => rw [h]
-  exact (mul_swap_mul_self _ _ _).symm
 
 end Swap
 
@@ -387,3 +380,15 @@ theorem range_eq_sup {H : Type*} [Group H] {m : ℕ}
     rw [← hG, MonoidHom.comp_apply]
 
 end CFSG.Permutation.SymmetricCoxeter
+
+end
+
+namespace CFSG.RankThree.PartOne.FIS
+open CFSG.Permutation.SymmetricCoxeter
+open Equiv
+open Equiv.Perm
+
+public theorem _root_.CFSG.OddStandard.AltStdSec.adjSwap_isSwap {m i : ℕ} (hi : i < m) : (adjSwap m i).IsSwap :=
+  ⟨⟨i, by omega⟩, ⟨i + 1, by omega⟩, by simp [Fin.ext_iff], adjSwap_of_lt hi⟩
+
+end CFSG.RankThree.PartOne.FIS

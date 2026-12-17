@@ -52,7 +52,7 @@ theorem le_normalizer_thompsonJ_of_nat (m : Main513 G T M L V H B D K₁ X Kh₁
     have h2 := hDC hd
     rw [Subgroup.mem_normalizer_iff_map_conj_eq] at h1 h2 ⊢
     rw [hR, Subgroup.map_sup, h1, h2]
-  rw [← B6.thompsonJ_eq_of_le hJR hRT]
+  rw [← GammaExtra.thompsonJ_eq_of_le hJR hRT]
   exact mem_normalizer_thompsonJ_of_mem_normalizer hdR
 
 theorem not_thompsonJ_le_centralizer_of (h5171 : A5.Stmt5_1_7_one)

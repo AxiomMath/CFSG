@@ -4,6 +4,8 @@ public import Mathlib.GroupTheory.Subgroup.Simple
 public import Mathlib.GroupTheory.Subgroup.Centralizer
 public import Mathlib.Algebra.Group.Subgroup.Finite
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,57 +16,6 @@ open Subgroup
 section Conj
 
 variable {G : Type*} [Group G]
-
-theorem map_conj_map_conj_eq_conj_mul (H : Subgroup G) (g h : G) :
-    (H.map (MulAut.conj g).toMonoidHom).map (MulAut.conj h).toMonoidHom =
-      H.map (MulAut.conj (h * g)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem map_map_conj_eq_map_conj {G' : Type*} [Group G'] (f : G →* G') (H : Subgroup G) (g : G) :
-    (H.map (MulAut.conj g).toMonoidHom).map f =
-      (H.map f).map (MulAut.conj (f g)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply]
-
-theorem centralizer_map_conj_eq_map_centralizer (H : Subgroup G) (g : G) :
-    centralizer ((H.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) =
-      (centralizer (H : Set G)).map (MulAut.conj g).toMonoidHom := by
-  apply le_antisymm
-  · intro x hx
-    refine ⟨g⁻¹ * x * g, mem_centralizer_iff.2 fun h hh => ?_, ?_⟩
-    · have := mem_centralizer_iff.1 hx (g * h * g⁻¹) ⟨h, hh, rfl⟩
-      calc h * (g⁻¹ * x * g) = g⁻¹ * ((g * h * g⁻¹) * x) * g := by group
-        _ = g⁻¹ * (x * (g * h * g⁻¹)) * g := by rw [this]
-        _ = g⁻¹ * x * g * h := by group
-    · change g * (g⁻¹ * x * g) * g⁻¹ = x
-      group
-  · rintro _ ⟨y, hy, rfl⟩
-    rw [mem_centralizer_iff]
-    rintro _ ⟨h, hh, rfl⟩
-    have := mem_centralizer_iff.1 hy h hh
-    change g * h * g⁻¹ * (g * y * g⁻¹) = g * y * g⁻¹ * (g * h * g⁻¹)
-    calc g * h * g⁻¹ * (g * y * g⁻¹) = g * (h * y) * g⁻¹ := by group
-      _ = g * (y * h) * g⁻¹ := by rw [this]
-      _ = g * y * g⁻¹ * (g * h * g⁻¹) := by group
-
-theorem subgroupOf_map_conj_eq_map_conj_subgroupOf {G : Type*} [Group G] {C H : Subgroup G}
-    (hHC : H ≤ C) (n : C) :
-    (H.map (MulAut.conj (n : G)).toMonoidHom).subgroupOf C =
-      (H.subgroupOf C).map (MulAut.conj n).toMonoidHom := by
-  ext x
-  rw [mem_subgroupOf]
-  constructor
-  · rintro ⟨h, hh, hx⟩
-    refine ⟨⟨h, hHC hh⟩, mem_subgroupOf.2 hh, Subtype.ext ?_⟩
-    rw [← hx]
-    rfl
-  · rintro ⟨h, hh, rfl⟩
-    exact ⟨h, mem_subgroupOf.1 hh, rfl⟩
 
 theorem nonempty_centralizer_map_conj_mulEquiv (H : Subgroup G) (g : G) :
     Nonempty (centralizer ((H.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) ≃*
@@ -86,8 +37,8 @@ theorem IsAutConj.map_conj {H : Subgroup P} (h : IsAutConj H) (g : P) :
   intro α
   obtain ⟨p, hp⟩ := h α
   refine ⟨α g * p * g⁻¹, ?_⟩
-  rw [map_map_conj_eq_map_conj, MulEquiv.coe_toMonoidHom, ← MulEquiv.coe_toMonoidHom, hp,
-    map_conj_map_conj_eq_conj_mul, map_conj_map_conj_eq_conj_mul]
+  rw [subgroup_map_conjugate, MulEquiv.coe_toMonoidHom, ← MulEquiv.coe_toMonoidHom, hp,
+    Subgroup.map_conj_map_conj, Subgroup.map_conj_map_conj]
   rw [inv_mul_cancel_right]
 
 end AutConj
@@ -114,7 +65,7 @@ theorem IsAutConj.isAutConjIn_map {P : Type*} [Group P] {H : Subgroup P} (h : Is
     congr 1
     ext x
     simp
-  rw [hsub, hι, hp, map_map_conj_eq_map_conj, map_map_conj_eq_map_conj]
+  rw [hsub, hι, hp, subgroup_map_conjugate, subgroup_map_conjugate]
   rfl
 
 theorem IsAutConjIn.map_conj {M J : Subgroup C} (h : IsAutConjIn M J) (hJM : J ≤ M) {m₀ : C}
@@ -123,10 +74,10 @@ theorem IsAutConjIn.map_conj {M J : Subgroup C} (h : IsAutConjIn M J) (hJM : J �
   obtain ⟨m, hm, hmJ⟩ := h ι
   refine ⟨(ι ⟨m₀, hm₀⟩ : C) * m * m₀⁻¹,
     mul_mem (mul_mem (ι ⟨m₀, hm₀⟩).2 hm) (inv_mem hm₀), ?_⟩
-  have e := subgroupOf_map_conj_eq_map_conj_subgroupOf hJM (⟨m₀, hm₀⟩ : M)
+  have e := rckRPirg_subgroupOf_map_conj hJM (⟨m₀, hm₀⟩ : M)
   rw [show ((⟨m₀, hm₀⟩ : M) : C) = m₀ from rfl] at e
-  rw [e, map_map_conj_eq_map_conj, map_map_conj_eq_map_conj, hmJ, map_conj_map_conj_eq_conj_mul,
-    map_conj_map_conj_eq_conj_mul]
+  rw [e, subgroup_map_conjugate, subgroup_map_conjugate, hmJ, Subgroup.map_conj_map_conj,
+    Subgroup.map_conj_map_conj]
   congr 2
   rw [inv_mul_cancel_right]
   rfl

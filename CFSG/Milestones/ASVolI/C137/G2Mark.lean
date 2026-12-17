@@ -10,7 +10,6 @@ public import CFSG.Fischer.Uniq.CompTau
 public import CFSG.GH74.GLS.C3.Layer1.BackLeaves
 public import CFSG.GH74.GLS.C3.Layer1.Split
 public import CFSG.GH74.GLS.C3.Layer3.Main
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.IVK.A7.Glue
 public import CFSG.GH74.GLS.IVK.L2.BN
 public import CFSG.GH74.GLS.IVK.L2.BorelFive
@@ -23,12 +22,10 @@ public import CFSG.GH74.GLS.IVK.L2.Lemma14f
 public import CFSG.GH74.GLS.IVK.L2.Lemma14j
 public import CFSG.GH74.GLS.IVK.L2.Lemma19b
 public import CFSG.GH74.GLS.IVK.Prod.Lemma31
-public import CFSG.GH74.GLS.IVK.Proofs
 public import CFSG.GH74.GLS.IVK.Proofs2.C3Ivk102L
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma12hb
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13d
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma13g
-public import CFSG.GH74.GLS.IVK.Statements
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -46,9 +43,6 @@ public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.B15P4LayerDict
 public import CFSG.Quasithin.Background.B3ThreeModel
 public import CFSG.Quasithin.Background.B3ThreeStruct
-public import CFSG.Quasithin.Background.C116Three.L3Local
-public import CFSG.Quasithin.Background.C116Two.FixMod
-public import CFSG.Quasithin.Background.C116Two.NatLin2Linear
 public import CFSG.Quasithin.Background.C126HoldsFinal
 public import CFSG.Quasithin.Background.C129NativeMain
 public import CFSG.Quasithin.Background.C1PackS1531Top
@@ -77,10 +71,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1565E
 public import CFSG.Quasithin.EmptyFaithful.S1565G
 public import CFSG.Quasithin.EmptyFaithful.S1565J
 public import CFSG.Quasithin.EmptyFaithful.S1565L17
-public import CFSG.Quasithin.EmptyFaithful.S1565L18
-public import CFSG.Quasithin.EmptyFaithful.S1565M1
 public import CFSG.Quasithin.EmptyFaithful.S1565M11
-public import CFSG.Quasithin.EmptyFaithful.S1565M12
 public import CFSG.Quasithin.EmptyFaithful.S1565M13
 public import CFSG.Quasithin.EmptyFaithful.S1565M3
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
@@ -110,11 +101,9 @@ public import CFSG.SignalizerFunctorTheorem.NonLocal.Cross
 public import CFSG.SignalizerFunctorTheorem.NonLocal.SpData
 public import CFSG.Sporadic.Schreier.J4SCommGenBase1
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
-public import CFSG.StronglyEmbedded.MatrixGroups.PSL2
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ConjugatedInvertedSubgroup
 public import CFSG.Timmesfeld.Final.Orders
 public import CFSG.Walter.Ree.Thompson2.BaseFin
-public import CFSG.Walter.ReeOrder.WardLocal
 public import CFSG.Walter.W67.Section8.Prop83
 public import CFSG.Walter.W67.W2Lemma26A
 public import Certificates.Certificate7000
@@ -130,6 +119,9 @@ public import Certificates.Certificate7009
 public import Certificates.Certificate7010
 public import Certificates.Certificate7011
 public import Certificates.Kernel.J4Count.Prim
+import CFSG.Mathlib.Algebra.Field.ZMod
+public import CFSG.GH74.GLS.IVK.Statements.Sec11
+public import CFSG.GH74.GLS.IVK.Statements.Sec9
 
 public section
 
@@ -138,9 +130,9 @@ namespace CFSG.ASVolI
 open Subgroup CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 open CFSG.Quasithin.H13 (ModQ ModO g2QAct g2OAct g2Derived g2QAct_injective g2OAct_injective
   modQEquivK modOEquivK conjF2Hom conjF2Hom_apply conjF2Hom_surjective congr_modQEquivK_symm
-  congr_modOEquivK_symm charP_two_of_natCard_two card_ModQ card_ModO realizeEquiv
-  realizeEquiv_zornQ realizeEquiv_zornO0 map_congr_eq_of_equivariant mem_map_g2Derived_iff
-  G2NaturalCover G2DerivedNormalizerZorn zornO0Model zornO0Model_isActionModel)
+  congr_modOEquivK_symm card_ModQ card_ModO realizeEquiv realizeEquiv_zornQ realizeEquiv_zornO0
+  map_congr_eq_of_equivariant mem_map_g2Derived_iff G2NaturalCover G2DerivedNormalizerZorn
+  zornO0Model zornO0Model_isActionModel)
 open CFSG.Quasithin.H13.U3.GC137 (cg cg_injective card_map_cg isElemAbelian2_map_cg_iff
   card_fixV_map_cg map_le_of_normalizer eq_of_sandwich G2Facts U33G2Facts)
 open CFSG.Quasithin.H.Mathieu (RealizesBy realizes_iff)
@@ -199,7 +191,7 @@ theorem burnsideC137_frame_eq {W M : Type} [CommGroup W] [CommGroup M] [Finite W
       (fun h0 => hA1 ((Subgroup.map_eq_bot_iff_of_injective A (cg_injective e)).1 h0))
       ((isElemAbelian2_map_cg_iff e).2 hAe) ?_
     have h0 := hbest ⊥ bot_le
-    rw [Subgroup.card_bot, B1.fixV_bot, Subgroup.card_top, one_mul] at h0
+    rw [Subgroup.card_bot, S146zU.UF0.fixV_bot, Subgroup.card_top, one_mul] at h0
     rw [card_map_cg, card_fixV_map_cg, ← Nat.card_congr e.toEquiv]
     exact h0
   exact eq_of_sandwich hL' hXle hGL hne
@@ -224,7 +216,7 @@ theorem burnsideC137_g2Marking (hcov : G2NaturalCover) (hnorm : G2DerivedNormali
     rw [hZ] at hnat'
     obtain ⟨K, _, _, hK, hR⟩ := hnat'
     have hK2 : Nat.card K = 2 := by rw [hK, pow_one]
-    have := charP_two_of_natCard_two hK2
+    have := charP_two_of_card_two hK2
     obtain ⟨π, β, hβ⟩ := (realizes_iff _ L₀ ⊤ ⊥).1 hR
     let e : W ≃* (FFModel.zornQ (quasithinG2 K)).Mod :=
       realizeEquiv (D := FFModel.zornQ ⁅quasithinG2 K, quasithinG2 K⁆) hβ
@@ -257,7 +249,7 @@ theorem burnsideC137_g2Marking (hcov : G2NaturalCover) (hnorm : G2DerivedNormali
       exact ⟨h, hh, hcg g h hhg⟩
   ·
     obtain ⟨K, _, _, hK2, hR⟩ := hWeyl
-    have := charP_two_of_natCard_two hK2
+    have := charP_two_of_card_two hK2
     obtain ⟨π, β, hβ⟩ := (realizes_iff _ L₀ ⊤ ⊥).1 hR
     let e : W ≃* (zornO0Model (quasithinG2 K)).Mod :=
       realizeEquiv (D := zornO0Model ⁅quasithinG2 K, quasithinG2 K⁆) hβ

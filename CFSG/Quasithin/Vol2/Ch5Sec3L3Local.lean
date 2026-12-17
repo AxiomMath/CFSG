@@ -26,10 +26,10 @@ theorem frame_le_or_le (hF : Frame S Q₁ Q₂) {A : Subgroup G} (hAS : A ≤ S)
     rcases hF.inv a (hAS haA) ha2 ha1 with h1 | h2
     · left
       intro y hy
-      exact hF.cent₁ a h1 haZ y (hAS hy) (F7.isElemAbelian_comm hA hy haA)
+      exact hF.cent₁ a h1 haZ y (hAS hy) (StandardType.a8nr_comm_of_mem hA hy haA)
     · right
       intro y hy
-      exact hF.cent₂ a h2 haZ y (hAS hy) (F7.isElemAbelian_comm hA hy haA)
+      exact hF.cent₂ a h2 haZ y (hAS hy) (StandardType.a8nr_comm_of_mem hA hy haA)
 
 theorem frame_inf_centralizer_eq₁ (hF : Frame S Q₁ Q₂) {A : Subgroup G}
     (hZA : centerOf S < A) (hAQ : A ≤ Q₁) : S ⊓ Subgroup.centralizer (A : Set G) = Q₁ := by
@@ -39,7 +39,7 @@ theorem frame_inf_centralizer_eq₁ (hF : Frame S Q₁ Q₂) {A : Subgroup G}
     exact hF.cent₁ a (hAQ haA) haZ x hxS (Subgroup.mem_centralizer_iff.mp hxc a haA).symm
   · intro x hx
     refine ⟨hF.Q₁_le hx, Subgroup.mem_centralizer_iff.mpr fun a ha => ?_⟩
-    exact F7.isElemAbelian_comm hF.Q₁_ea (hAQ ha) hx
+    exact StandardType.a8nr_comm_of_mem hF.Q₁_ea (hAQ ha) hx
 
 theorem frame_inf_centralizer_eq₂ (hF : Frame S Q₁ Q₂) {A : Subgroup G}
     (hZA : centerOf S < A) (hAQ : A ≤ Q₂) : S ⊓ Subgroup.centralizer (A : Set G) = Q₂ :=
@@ -335,7 +335,7 @@ theorem l3facts_five (h527 : Stmt5_2_7) (h531 : Stmt5_3_1) (hyp : Hyp5_2_4 G T M
   have hZn : ∀ y ∈ sec53M12 L H, y * z * y⁻¹ ∈ sec53ZS T L := by
     intro y hy
     rw [← hN] at hy
-    exact conj_mem_centerOf hy hz
+    exact F112R.St84.u4q_conj_mem_centerOf hy hz
   have hZne : ∀ y : G, y * z * y⁻¹ ≠ 1 := fun y h => hz1 (by
     have := congrArg (fun w => y⁻¹ * w * y) h
     simpa [mul_assoc] using this)

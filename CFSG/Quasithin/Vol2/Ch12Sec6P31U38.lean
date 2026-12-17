@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.R3c3Rank
 public import CFSG.LocalAnalysis.EvenBN.GMSK.CatSporadicBenderLarge
 public import CFSG.GroupTheory.SteinbergCBFTSCN
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31PropACore
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 namespace CFSG.Quasithin.H13.P31A
@@ -19,7 +21,7 @@ theorem no_three_of_centralizer {K : Subgroup X} [K.Normal] [Finite X]
     ∀ c ∈ Subgroup.centralizer (K : Set X), c ^ 3 = 1 → c = 1 := by
   classical
   set C : Subgroup X := Subgroup.centralizer (K : Set X) with hCdef
-  have hKC : K ⊓ C = ⊥ := inf_centralizer_eq_bot_of_center_eq_bot hZ
+  have hKC : K ⊓ C = ⊥ := inf_centralizer_eq_bot_of_center hZ
   have hcomm : ∀ k ∈ K, ∀ c ∈ C, k * c = c * k := fun k hk c hc =>
     Subgroup.mem_centralizer_iff.mp hc k hk
   have hK3' : 2 ≤ CFSG.Open.pRank 3 K := by
@@ -37,7 +39,7 @@ theorem no_three_of_centralizer {K : Subgroup X} [K.Normal] [Finite X]
     rw [Nat.card_zpowers, hord]; rfl
   have hle : Subgroup.zpowers c ≤ C := (Subgroup.zpowers_le).mpr hc
   have h1 := CFSG.SectionRank.le_pRank (by norm_num : 1 < 3) hle
-    (CFSG.Open.isElemAbelian_zpowers hc3) hcard
+    (isElemAbelian_zpowers_of_pow_eq_one hc3) hcard
   omega
 
 theorem exists_mem_inf_mod_of_mem_inf_sup {K L₁ : Subgroup X} [K.Normal] [Finite X]
@@ -189,7 +191,7 @@ theorem false_of_borel_out2 {K L₁ T : Subgroup X} [K.Normal] [Finite X]
   let O : Subgroup X := pCoreOf 2 L₁
   have : C.Normal := Subgroup.normal_centralizer
   have : W.Normal := Subgroup.sup_normal K C
-  have hKC : K ⊓ C = ⊥ := inf_centralizer_eq_bot_of_center_eq_bot hZ
+  have hKC : K ⊓ C = ⊥ := inf_centralizer_eq_bot_of_center hZ
   have hcomm : ∀ k ∈ K, ∀ c ∈ C, k * c = c * k := fun k hk c hc =>
     Subgroup.mem_centralizer_iff.mp hc k hk
   have hC3 := no_three_of_centralizer hZ hK3 hX3
@@ -458,10 +460,6 @@ theorem IsA.normalizes {σ : Perm (Fin 8)} (hσ : IsA σ) :
   obtain ⟨q, hq, a, b, rfl⟩ := hσ
   exact Subgroup.mul_mem _ (Subgroup.le_normalizer hq) (d_mem_normalizer a b)
 
-theorem pow_two_eq_one_of_mem_E16 {σ : Perm (Fin 8)} (hσ : σ ∈ E16) : σ ^ 2 = 1 := by
-  obtain ⟨u, v, rfl⟩ := hσ
-  rw [sq, tau_mul, xr_self, xr_self, tau_zero]
-
 theorem isA_of_cube {σ : Perm (Fin 8)} (hb : ∀ i : Fin 8, (i.val < 4 ↔ (σ i).val < 4))
     (h3 : σ ^ 3 = 1) : IsA σ := by
   let Lo : Fin 4 → Fin 8 := fun j => ⟨j.val, by omega⟩
@@ -566,7 +564,7 @@ theorem cube_mem_pCoreOf_star_L1 (h1222 : Stmt12_2_2) {F : Frame126 T L V}
   have hR2 : IsPGroup 2 ↥R := by
     rintro ⟨_, l, ⟨hl1, hlE⟩, rfl⟩
     have hsq : ψ (l ^ 2) = 1 := by
-      rw [map_pow]; exact P31U38.pow_two_eq_one_of_mem_E16 hlE
+      rw [map_pow]; exact F126.sq_of_mem_E16 hlE
     have hC : ((l ^ 2 : ↥L) : G) ∈ Subgroup.centralizer (V : Set G) := by
       rw [← S126L19a.psi_eq_one_iff F hH]
       exact Subtype.ext (by simpa [ψ] using hsq)
@@ -622,7 +620,7 @@ theorem noU38_of (hU : U3BorelFacts) (hO : U38OutFacts) (hR : U38ThreeRank)
   obtain ⟨-, -, hcoat, -, -⟩ := hU 3 (by norm_num) _ _ _ (perfect_star_K h918) hXq hSylX
   have hMB : star H (Subgroup.normalizer (L : Set G) ⊓ H) ⊓ star H K =
       CFSG.Quasithin.H13.S126.borel (star H K) (star H T) := by
-    rcases P31Grp.eq_or_eq_of_isCoatom_subgroupOf hcoat (le_inf hSD.borel_le inf_le_left)
+    rcases eq_or_eq_of_isCoatom hcoat (le_inf hSD.borel_le inf_le_left)
       inf_le_right with h1 | h1
     · exact h1
     · exact absurd (inf_eq_right.1 h1) hSD.not_le
@@ -646,7 +644,7 @@ theorem noU38_of (hU : U3BorelFacts) (hO : U38OutFacts) (hR : U38ThreeRank)
   let N : Subgroup G := S126.Li L F.V1 ⊓ Subgroup.centralizer (V : Set G)
   have hN2 : IsPGroup 2 ↥N := P31A.isPGroup_L1_inf_centralizer h1222 F hH
   have hXN : S126.Li L F.V1 ≤ Subgroup.normalizer (N : Set G) := by
-    refine Subgroup.le_normalizer_inf ?_ ?_
+    refine section13_le_normalizer_inf ?_ ?_
     · exact Subgroup.le_normalizer
     · exact CFSG.GroupTheory.FT63ChII.le_normalizer_centralizer
         ((S126L19b.L1_le_L F).trans hH.hyp.irrPlus.2.2.1)

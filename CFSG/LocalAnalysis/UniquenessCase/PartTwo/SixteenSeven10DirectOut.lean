@@ -28,9 +28,9 @@ theorem s16c1610_no_calOStar_of_case4_seven (D : Data G) (hin : In10 D)
     s16c1610_directData_of_calOStar D hc.setting.hyp16.hyp125 hO
   have hge := s16c1610_three_le_pRank_mBar_of_four D hin.hx hin.h61 hin.h127
     hc.setting.hyp16 hV h4 h4At.2.2
-  exact s16c1610_false_of_direct_seven (s15_Infra_vtil_sq_eq_one V₀ V hV) hr h4At.1
+  exact s16c1610_false_of_direct_seven (s15_LP_vtil_sq_eq_one V₀ V hV) hr h4At.1
     (s16n9b_case4_pcore D hV hc (by norm_num) hr h4At.1) h4At.2.1 hge hBM hB1 hB2 hUt
-    (hk.trans (s16c167_k_le_two D)) hA3 hA4
+    (hk.trans (TwelveSeven.k_le_two D)) hA3 hA4
 
 theorem s16c1610_no_calOStar_of_case4_three (D : Data G) (hin : In10 D) {V₀ V L : Subgroup G}
     {hV : IsElemAbelian 2 V} (hc : Counterex16 D V₀ V L hV)
@@ -38,8 +38,8 @@ theorem s16c1610_no_calOStar_of_case4_three (D : Data G) (hin : In10 D) {V₀ V 
   intro hO
   obtain ⟨Ut, B, hBM, hB1, hB2, hUt, hk, hA3, hA4, hA5⟩ :=
     s16c1610_directData_of_calOStar D hc.setting.hyp16.hyp125 hO
-  have hk1 : D.k = 1 := Data.k_eq_one_of_three_mem D hin.hSg hin.h1219 h4At.2.2
-  exact s16c1610_false_of_direct_three (s15_Infra_vtil_sq_eq_one V₀ V hV) h4At.1
+  have hk1 : D.k = 1 := s16c13beta_main_k_eq_one D hin.hSg hin.h1219 h4At.2.2
+  exact s16c1610_false_of_direct_three (s15_LP_vtil_sq_eq_one V₀ V hV) h4At.1
     (s16n9b_case4_pcore D hV hc (by norm_num) (by norm_num) h4At.1)
     (s16c1610_lBar_normal_of_case4_three D hc h4At) h4At.2.1 hBM hB1 hB2 hUt
     (hk.trans hk1.le) hA3 hA4 hA5

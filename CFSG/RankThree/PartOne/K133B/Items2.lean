@@ -13,6 +13,8 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.PartOne.K133.MaxItems
 public import CFSG.RankThree.PartOne.K133B.Defs
 public import CFSG.RankThree.PartOne.N143.Inspect613Even
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -65,11 +67,11 @@ theorem row8OddConcl_of_matrix_four_prime {Q : Type} [Group Q] [Finite Q] {p g �
 
 theorem scalar_pow_of_mem_statedSU {n q : ℕ} {K : Type} [Field K] (c : Kˣ)
     (hc : Matrix.GeneralLinearGroup.scalar (Fin n) c ∈ StatedSU n q K) : c ^ n = 1 :=
-  N143X.pow_eq_one_of_scalar_det (N143X.det_eq_one_of_mem_statedSU' hc)
+  N143X.pow_eq_one_of_scalar_det (Open.StatedAPI.det_of_mem_statedSU hc)
 
 theorem scalar_pow_of_mem_statedSL {n : ℕ} {K : Type} [Field K] (c : Kˣ)
     (hc : Matrix.GeneralLinearGroup.scalar (Fin n) c ∈ StatedSL n K) : c ^ n = 1 :=
-  N143X.pow_eq_one_of_scalar_det (N143X.det_eq_one_of_mem_statedSL' hc)
+  N143X.pow_eq_one_of_scalar_det (Open.StatedAPI.det_of_mem_statedSL hc)
 
 theorem scalar_sq_of_mem_statedSp {K : Type} [Field K] (c : Kˣ)
     (hc : Matrix.GeneralLinearGroup.scalar (Fin 2 ⊕ Fin 2) c ∈ StatedSp 2 K) : c ^ 2 = 1 := by
@@ -97,7 +99,7 @@ theorem row8OddAt_leaf7_two : Row8OddAt (K133.leaf7 2) := by
     rw [hq2] at this
     exact this
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hmod
-  have hpK : (p : K) ≠ 0 := N143X.natCast_ne_zero_of_card_two_pow (g := 2 * q.exponent)
+  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_card_two_pow (f := 2 * q.exponent)
     (by rw [hK, ← pow_mul, mul_comm]) hp (by omega)
   exact row8OddConcl_of_matrix_four h hZ (StatedSU 3 (2 ^ q.exponent) K) e (d := 3)
     (fun c hc => scalar_pow_of_mem_statedSU c hc) (not_dvd_small (by omega) (by norm_num)
@@ -108,12 +110,12 @@ theorem row8OddAt_leaf7_three : Row8OddAt (K133.leaf7 3) := by
   obtain ⟨q, hq2, hv, ⟨e0⟩⟩ := hX
   have hp := h.prime
   have hmod : StatedClassicalModel (Q ⧸ Subgroup.center Q) .PSL 3 2 q.exponent := by
-    have := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e0
+    have := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e0
     rw [hq2] at this
     exact this
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hmod
   have hpK : (p : K) ≠ 0 :=
-    N143X.natCast_ne_zero_of_card_two_pow (by simpa using hK) hp (by omega)
+    natCast_ne_zero_of_card_two_pow (by simpa using hK) hp (by omega)
   exact row8OddConcl_of_matrix_four h hZ (StatedSL 3 K) e (d := 3)
     (fun c hc => scalar_pow_of_mem_statedSL c hc) (not_dvd_small (by omega) (by norm_num)
       (by norm_num)) hpK (by simp)
@@ -126,7 +128,7 @@ theorem row8OddAt_leaf7_four : Row8OddAt (K133.leaf7 4) := by
   rw [hq2] at hmod
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hmod
   have hpK : (p : K) ≠ 0 :=
-    N143X.natCast_ne_zero_of_card_two_pow (by simpa using hK) hp (by omega)
+    natCast_ne_zero_of_card_two_pow (by simpa using hK) hp (by omega)
   exact row8OddConcl_of_matrix_four h hZ (StatedSp 2 K) e (d := 2)
     (fun c hc => scalar_sq_of_mem_statedSp c hc) (not_dvd_small (by omega) (by norm_num)
       (by norm_num)) hpK (by simp)
@@ -140,7 +142,7 @@ theorem row8OddAt_leaf7_six : Row8OddAt (K133.leaf7 6) := by
     rw [hq2] at this
     exact this
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hmod
-  have hpK : (p : K) ≠ 0 := N143X.natCast_ne_zero_of_card_two_pow (g := 2 * q.exponent)
+  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_card_two_pow (f := 2 * q.exponent)
     (by rw [hK, ← pow_mul, mul_comm]) hp (by omega)
   exact row8OddConcl_of_matrix_four h hZ (StatedSU 4 (2 ^ q.exponent) K) e (d := 4)
     (fun c hc => scalar_pow_of_mem_statedSU c hc) (not_dvd_small (by omega) (by norm_num)
@@ -151,12 +153,12 @@ theorem row8OddAt_leaf8_zero : Row8OddAt (K133.leaf8 0) := by
   obtain ⟨q, hq2, hv, ⟨e0⟩⟩ := hX
   have hp := h.prime
   have hmod : StatedClassicalModel (Q ⧸ Subgroup.center Q) .PSL 4 2 q.exponent := by
-    have := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e0
+    have := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e0
     rw [hq2] at this
     exact this
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hmod
   have hpK : (p : K) ≠ 0 :=
-    N143X.natCast_ne_zero_of_card_two_pow (by simpa using hK) hp (by omega)
+    natCast_ne_zero_of_card_two_pow (by simpa using hK) hp (by omega)
   exact row8OddConcl_of_matrix_four h hZ (StatedSL 4 K) e (d := 4)
     (fun c hc => scalar_pow_of_mem_statedSL c hc) (not_dvd_small (by omega) (by norm_num)
       (by norm_num)) hpK (by simp)
@@ -184,7 +186,7 @@ theorem row8OddAt_leaf4_three : Row8OddAt (K133.leaf4 3) := by
   obtain ⟨q, hq2, hq1, hv, ⟨e0⟩⟩ := hX
   have hp := h.prime
   have hmod : StatedClassicalModel (Q ⧸ Subgroup.center Q) .PSL 4 q.p q.exponent :=
-    CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e0
+    HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e0
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hmod
   have hKc : Nat.card K = q.p := by rw [hK, hq1, pow_one]
   have hchar : CharP K q.p :=

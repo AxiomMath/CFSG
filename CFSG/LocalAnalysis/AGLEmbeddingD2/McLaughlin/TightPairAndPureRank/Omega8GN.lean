@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.Omega8Cited
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.ParabolicEngine
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -12,7 +13,7 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.AGLEmbedding
 theorem isChevTwo_of_omegaEightPlus {Y : Type} [Group Y] (h : IsOmegaEightPlus Y) :
     IsChevTwo Y := by
   obtain ⟨d, ⟨q, hq, hd⟩, he⟩ := h
-  have hp2 := PrimePower.p_eq_two_of_card_eq_two hq
+  have hp2 := p_eq_two_of_card_eq_two hq
   refine Or.inl ⟨d, isChevIndexTwo_of_classical ?_, he⟩
   rw [hd]
   simp [IsClassicalOrG2Index, hp2]

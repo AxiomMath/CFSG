@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Y2LPres
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Y2LCodes
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Y2LRho
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -105,10 +106,6 @@ theorem y2l_rho_conj {y j : X} {N : Matrix (Fin 3) (Fin 3) (ZMod 4)}
     (h : y2l_rho τ j * y2l_rho τ y = y2l_rho τ y * N) : y2l_rho τ (y⁻¹ * j * y) = N := by
   rw [map_mul, map_mul, mul_assoc, h, ← mul_assoc, ← map_mul, inv_mul_cancel, map_one, one_mul]
 
-theorem y2l_conj_sq {y j : X} (h : j * j = 1) : y⁻¹ * j * y * (y⁻¹ * j * y) = 1 := by
-  calc y⁻¹ * j * y * (y⁻¹ * j * y) = y⁻¹ * (j * j) * y := by group
-    _ = 1 := by rw [h, mul_one, inv_mul_cancel]
-
 theorem y2l_pow4_of_rho (hC : centralizer (M : Set X) = M) {s : X}
     (hs : y2l_rho τ s = y2l_dec y2l_S0) : ∃ k : ZMod 4, s ^ 4 = y2l_el τ ![k, 0, k] := by
   have hM : s ^ 4 ∈ M := by
@@ -149,7 +146,7 @@ theorem y2l_exists_frame (hC : centralizer (M : Set X) = M) {xa xb : X}
       y2l_mul3 (y2l_pow3 y2l_S0 2) (y2l_wcode w) = y2l_mul3 (y2l_wcode w) N →
       y2l_rho τ ((y2l_wprod xa xb w)⁻¹ * j * y2l_wprod xa xb w) = y2l_dec N := fun w N h =>
     y2l_rho_conj τ (by rw [hj, y2l_rho_wprod τ ha hb, ← y2l_dec_mul3, h, y2l_dec_mul3])
-  exact ⟨_, _, hW _ _ y2l_fus1, hW _ _ y2l_fus2, y2l_conj_sq hj2, y2l_conj_sq hj2⟩
+  exact ⟨_, _, hW _ _ y2l_fus1, hW _ _ y2l_fus2, inv_conj_mul_self hj2, inv_conj_mul_self hj2⟩
 
 theorem y2l_pow4_mul_el {s : X} (hs : y2l_rho τ s = y2l_dec y2l_S0) (c : Fin 3 → ZMod 4) :
     (s * y2l_el τ c) ^ 4 = s ^ 4 * y2l_el τ (c ᵥ* y2l_dec (y2l_pow3 y2l_S0 3) +

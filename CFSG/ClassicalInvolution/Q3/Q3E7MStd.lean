@@ -98,7 +98,7 @@ theorem εm_involution_std3 {γ : Fin (Tag.rank .E7) → ℤ} (hγ : IsRoot .E7 
     have := no_central_fund3 hγF hr (εm_ker_le_center (MonoidHom.mem_ker.2 h1))
     rw [this, orderOf_one] at h2
     omega
-  rw [eq_rootTorusSL2_neg_one_of_mul_self_eq_one hF odd_gf3 hεr hz2 hz1,
+  rw [eq_rootTorusSL2_neg_one_of_mul_self_eq_one hF Quasithin.Ch3E213M.OLB.odd_card_gf3 hεr hz2 hz1,
     rootTorusSL2_eq_thetaDiag hγ]
 
 end Standard
@@ -176,7 +176,7 @@ theorem frameInvolutions_std3 {δ₁ δ₂ : Fin (Tag.rank .E7) → ℤ} (h₁ :
       diagConj2_uSL_gen] at h2
     have hinj := ((exceptional_Lang_root_rank_one_data .E7 (GaloisField 3 1)
       (Pi.single j 1)).2.2.2.2.2.2.2.1 hF).1
-    have h3 := uSL_injective_of_field (hinj h2.symm)
+    have h3 := LeviE6.uSL_injective_E6 (hinj h2.symm)
     simp only [Units.val_neg, Units.val_one, mul_one] at h3
     exact Ring.neg_one_ne_one_of_char_ne_two hF h3
   · have hδF := std_mem_fund3 hδ

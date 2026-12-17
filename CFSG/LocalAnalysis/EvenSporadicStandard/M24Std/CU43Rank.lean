@@ -2,8 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43Chain
 public import CFSG.Sporadic.SmallOddCore.CentSpec
-public import Certificates.Certificate26014
-public import Certificates.Certificate26015
+import Certificates.Kernel.Sporadic.OddCore.CU43SylEF
+import Certificates.Kernel.Sporadic.OddCore.CU43SylF
+public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43RankInputs
 
 public section
 
@@ -19,7 +20,7 @@ theorem sylSub_enum :
     (∀ k < 128, Rep 820 sylEnum.1[k]! (tablePerm 820 sylEnum.1[k]!) ∧
       tablePerm 820 sylEnum.1[k]! ∈ sylSub) ∧
     (∀ x ∈ sylSub, ∃ k < 128, Rep 820 sylEnum.1[k]! x) ∧ Nat.card sylSub = 128 := by
-  obtain ⟨hperm, -, henum⟩ := Certificates.certificate26014
+  obtain ⟨hperm, -, henum⟩ := CertificateChecks.KernelSpor.CU43SylE.facts26014
   simp only [sylPermCheck, Array.all_eq_true', Bool.and_eq_true] at hperm
   simp only [sylEnumCheck, Bool.and_eq_true, beq_iff_eq] at henum
   obtain ⟨⟨⟨htree, hclosed⟩, hdist⟩, hsize⟩ := henum
@@ -31,7 +32,7 @@ theorem sylSub_enum :
 
 theorem sylSub_le_P :
     sylSub ≤ P := by
-  obtain ⟨hperm, hinP, -⟩ := Certificates.certificate26014
+  obtain ⟨hperm, hinP, -⟩ := CertificateChecks.KernelSpor.CU43SylE.facts26014
   simp only [sylPermCheck, Array.all_eq_true', Bool.and_eq_true] at hperm
   simp only [sylInPCheck, Array.all_eq_true'] at hinP
   rw [sylSub, closure_le]
@@ -42,7 +43,7 @@ theorem card_le_sixteen_of_le_sylSub
     (D : Subgroup (Equiv.Perm (Fin 820))) (hDS : D ≤ sylSub)
     (hab : ∀ a ∈ D, ∀ b ∈ D, a * b = b * a) (h2 : ∀ a ∈ D, a * a = 1) : Nat.card D ≤ 16 := by
   obtain ⟨hrep, hcov, hcard⟩ := sylSub_enum
-  obtain ⟨hZ, hI⟩ := of_decide_eq_true Certificates.certificate26015
+  obtain ⟨hZ, hI⟩ := of_decide_eq_true CertificateChecks.KernelSpor.CU43Syl.facts26015
   set e : ℕ → Equiv.Perm (Fin 820) := fun k => tablePerm 820 sylEnum.1[k]!
   have hD : ∀ a ∈ D, ∃ k < 128, a = e k := fun a ha => by
     obtain ⟨k, hk, hr⟩ := hcov a (hDS ha)
@@ -142,19 +143,15 @@ theorem exists_conj_le_of_card {M : Type*} [Group M] [Finite M] {R S D : Subgrou
 
 private theorem factorization_3265920 : (3265920 : ℕ).factorization 2 = 7 := by
   rw [show (3265920 : ℕ) = 2 ^ 7 * 25515 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
-theorem card_P_eq : Nat.card P = 3265920 := by
-  rw [← Nat.card_congr psiEquiv.toEquiv]
-  exact CFSG.LieType.Multipliers.U43.card_X₀
 
 theorem card_elemAb_le_sixteen
     (D : Subgroup (Equiv.Perm (Fin 820))) (hDP : D ≤ P)
     (hab : ∀ a ∈ D, ∀ b ∈ D, a * b = b * a) (h2 : ∀ a ∈ D, a * a = 1) : Nat.card D ≤ 16 := by
   have hS : Nat.card sylSub = 2 ^ (Nat.card P).factorization 2 := by
-    rw [sylSub_enum.2.2, card_P_eq, factorization_3265920]
+    rw [sylSub_enum.2.2, card_P, factorization_3265920]
     norm_num
   have hDp : IsPGroup 2 D := fun g => ⟨1, by
     rw [pow_one, sq]

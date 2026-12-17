@@ -73,18 +73,6 @@ theorem rhoFun_of_not_mem {g : G} (hg : g ∉ normalizer (K : Set G)) :
   unfold rhoFun
   exact ite_eq_right hg
 
-theorem mul_of_e_false (x y : WrE) (hy : y.e = false) :
-    x * y = ⟨x.a * y.a, x.b * y.b, x.e⟩ := by
-  rw [WrE.mul_def, hy]
-  simp
-
-theorem mul_of_e_true (x y : WrE) (hy : y.e = true) :
-    x * y = ⟨x.b * y.a, x.a * y.b, !x.e⟩ := by
-  rw [WrE.mul_def, hy]
-  simp
-
-theorem mem_wrR_iff {x : WrE} : x ∈ wrR ↔ x.a ∈ R ∧ x.b ∈ R := Iff.rfl
-
 theorem rhoFun_mul (d : TwoCompData M K t) {m m' : G} (hm : m ∈ M) (hm' : m' ∈ M) :
     rhoFun φ t (m * m') = rhoFun φ t m * rhoFun φ t m' := by
   by_cases h1 : m ∈ normalizer (K : Set G) <;> by_cases h2 : m' ∈ normalizer (K : Set G)
@@ -92,7 +80,7 @@ theorem rhoFun_mul (d : TwoCompData M K t) {m m' : G} (hm : m ∈ M) (hm' : m' �
     have h3 : m * m' ∈ normalizer (K : Set G) := mul_mem h1 h2
     have e1 := conj_mem d hm h1
     have e2 := conj_mem d hm' h2
-    rw [rhoFun_of_mem φ h3, rhoFun_of_mem φ h1, rhoFun_of_mem φ h2, mul_of_e_false _ _ rfl]
+    rw [rhoFun_of_mem φ h3, rhoFun_of_mem φ h1, rhoFun_of_mem φ h2, wmul_ns _ _ rfl]
     show (⟨phiG φ (m * m'), phiG φ (t⁻¹ * (m * m') * t), false⟩ : WrE) =
       ⟨phiG φ m * phiG φ m', phiG φ (t⁻¹ * m * t) * phiG φ (t⁻¹ * m' * t), false⟩
     rw [show t⁻¹ * (m * m') * t = (t⁻¹ * m * t) * (t⁻¹ * m' * t) by group,
@@ -104,7 +92,7 @@ theorem rhoFun_mul (d : TwoCompData M K t) {m m' : G} (hm : m ∈ M) (hm' : m' �
     have e2 := inv_mul_mem d hm' h2
     have e3 := mul_mem_of_not_mem d hm' h2
     rw [rhoFun_of_not_mem φ h3, rhoFun_of_mem φ h1, rhoFun_of_not_mem φ h2,
-      mul_of_e_true _ _ rfl]
+      wmul_sw _ _ rfl]
     show (⟨phiG φ (t⁻¹ * (m * m')), phiG φ (m * m' * t), true⟩ : WrE) =
       ⟨phiG φ (t⁻¹ * m * t) * phiG φ (t⁻¹ * m'), phiG φ m * phiG φ (m' * t), !false⟩
     rw [show t⁻¹ * (m * m') = (t⁻¹ * m * t) * (t⁻¹ * m') by group, phiG_mul φ e1 e2,
@@ -117,7 +105,7 @@ theorem rhoFun_mul (d : TwoCompData M K t) {m m' : G} (hm : m ∈ M) (hm' : m' �
     have e2 := mul_mem_of_not_mem d hm h1
     have e3 := conj_mem d hm' h2
     rw [rhoFun_of_not_mem φ h3, rhoFun_of_not_mem φ h1, rhoFun_of_mem φ h2,
-      mul_of_e_false _ _ rfl]
+      wmul_ns _ _ rfl]
     show (⟨phiG φ (t⁻¹ * (m * m')), phiG φ (m * m' * t), true⟩ : WrE) =
       ⟨phiG φ (t⁻¹ * m) * phiG φ m', phiG φ (m * t) * phiG φ (t⁻¹ * m' * t), true⟩
     rw [show t⁻¹ * (m * m') = (t⁻¹ * m) * m' by group, phiG_mul φ e1 h2,
@@ -130,7 +118,7 @@ theorem rhoFun_mul (d : TwoCompData M K t) {m m' : G} (hm : m ∈ M) (hm' : m' �
     have e3 := inv_mul_mem d hm h1
     have e4 := mul_mem_of_not_mem d hm' h2
     rw [rhoFun_of_mem φ h3, rhoFun_of_not_mem φ h1, rhoFun_of_not_mem φ h2,
-      mul_of_e_true _ _ rfl]
+      wmul_sw _ _ rfl]
     show (⟨phiG φ (m * m'), phiG φ (t⁻¹ * (m * m') * t), false⟩ : WrE) =
       ⟨phiG φ (m * t) * phiG φ (t⁻¹ * m'), phiG φ (t⁻¹ * m) * phiG φ (m' * t), !true⟩
     rw [show m * m' = (m * t) * (t⁻¹ * m') by group, phiG_mul φ e1 e2,
@@ -178,7 +166,7 @@ theorem rhoHom_eq_one_of_mem_oddIn (d : TwoCompData M K t)
     (hm : (m : G) ∈ oddIn M) : rhoHom φ d m = 1 := by
   have hc : (m : G) ∈ coreActionKernel K := oddIn_le_coreActionKernel d hm
   have hc' : t⁻¹ * (m : G) * t ∈ coreActionKernel K := by
-    have h1 : t⁻¹ * (m : G) * t⁻¹⁻¹ ∈ oddIn M := conj_mem_oddIn (inv_mem d.htM) hm
+    have h1 : t⁻¹ * (m : G) * t⁻¹⁻¹ ∈ oddIn M := GrS4.conj_mem_oddIn (inv_mem d.htM) hm
     rw [inv_inv] at h1
     exact oddIn_le_coreActionKernel d h1
   show rhoFun φ t (m : G) = 1
@@ -233,7 +221,7 @@ theorem twModel_rhoHom [Finite G] (d : TwoCompData M K t) {T : Subgroup G}
     intro m hmK
     have hmn : (m : G) ∈ normalizer (K : Set G) := le_normalizer hmK
     have hc : t⁻¹ * (m : G) * t ∈ coreActionKernel K :=
-      conjugate_le_coreActionKernel d (conj_mem_conjugate hmK t)
+      conjugate_le_coreActionKernel d (LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc hmK t)
     show (rhoFun φ t (m : G)).e = false ∧ (rhoFun φ t (m : G)).b = 1 ∧
       (rhoFun φ t (m : G)).a ∈ S
     rw [rhoFun_of_mem φ hmn]
@@ -260,7 +248,7 @@ theorem twModel_rhoHom [Finite G] (d : TwoCompData M K t) {T : Subgroup G}
     refine ⟨⟨k, hkM⟩, k.2, ?_⟩
     show rhoFun φ t (k : G) = ⟨s, 1, false⟩
     have hc : t⁻¹ * (k : G) * t ∈ coreActionKernel K :=
-      conjugate_le_coreActionKernel d (conj_mem_conjugate k.2 t)
+      conjugate_le_coreActionKernel d (LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc k.2 t)
     have h1 : q (L34Facts.jq K ⟨(k : G), k.2⟩) = s := by
       have : (⟨(k : G), k.2⟩ : ↥K) = k := rfl
       rw [this, hk, he]

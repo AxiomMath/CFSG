@@ -5,6 +5,8 @@ import CFSG.OddTranspositions.ClaimC1
 import CFSG.OddTranspositions.SevenFourEight.PrimeOrder
 import CFSG.OddTranspositions.SevenThreeConclusion
 import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.S2.CloseCore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public section
 
@@ -86,7 +88,7 @@ private theorem exists_not_commute_mk_ne (hC : HypothesisC D)
   have hdvd := K.orderOf_dvd_natCard hxyK
   rw [h2] at hdvd
   obtain ⟨m, hm⟩ : Odd (Nat.card K) :=
-    CFSG.EvenSporadicStandard.RuStd.S2.Close.odd_card_oddCore _
+    ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
   omega
 
 private theorem orderOf_mul_eq_three_of_mem_DstarH (hC : HypothesisC D)
@@ -103,9 +105,9 @@ private theorem orderOf_mul_eq_three_of_mem_DstarH (hC : HypothesisC D)
   set K := CFSG.oddCore ↥(Halpha D hC.alpha)
   have hΘ := DstarH_isOddTransp hC
   have hD := hC.setup.oddT
-  have hKodd : Odd (Nat.card K) := CFSG.EvenSporadicStandard.RuStd.S2.Close.odd_card_oddCore _
+  have hKodd : Odd (Nat.card K) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
   have hK1 : ∀ x ∈ K, x * x = 1 → x = 1 := fun x hx hxx =>
-    OddTransp.eq_one_of_mul_self_of_odd hxx (hKodd.of_dvd_nat (K.orderOf_dvd_natCard hx))
+    eq_one_of_mul_self_of_odd_orderOf hxx (hKodd.of_dvd_nat (K.orderOf_dvd_natCard hx))
   have ha2 := hΘ.mul_self_eq_one ha
   have hb2 := hΘ.mul_self_eq_one hb
   have ho3 : orderOf ((a : ↥(Halpha D hC.alpha) ⧸ K) * (b : ↥(Halpha D hC.alpha) ⧸ K)) = 3 := by
@@ -119,7 +121,7 @@ private theorem orderOf_mul_eq_three_of_mem_DstarH (hC : HypothesisC D)
     · exfalso
       apply hab
       have hc : Commute (a : ↥(Halpha D hC.alpha) ⧸ K) (b : ↥(Halpha D hC.alpha) ⧸ K) := by
-        rw [CFSG.Timmesfeld.commute_iff_mul_sq_eq_one
+        rw [commute_iff_sq_eq_one
           (by rw [← QuotientGroup.mk_mul, ha2, QuotientGroup.mk_one])
           (by rw [← QuotientGroup.mk_mul, hb2, QuotientGroup.mk_one]), ← h]
         exact pow_orderOf_eq_one _
@@ -254,8 +256,8 @@ theorem oddCore_le_center_Halpha_of_widthTwo
     intro c hc v hv hcv
     obtain ⟨r, hr, rfl⟩ := exists_conj_of_commSet_eq
       ⟨DstarH_isClass hC, DstarH_isOddTransp hC, DstarH_closure_eq_top hC⟩
-      (CFSG.EvenSporadicStandard.RuStd.S2.Close.odd_card_oddCore _)
-      (CFSG.EvenSporadicStandard.RuStd.S2.Close.oddCore_quotient_eq_bot _) h3 hc hv hcv
+      (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _)
+      (ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot _) h3 hc hv hcv
     rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv,
       (QuotientGroup.eq_one_iff r).mpr hr, one_mul, inv_one, mul_one]
   obtain ⟨v, hv⟩ := DstarH_nonempty hC

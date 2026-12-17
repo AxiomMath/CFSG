@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L127Cr
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L127Nm
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L128SplB
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L127Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -49,7 +50,7 @@ theorem sec128_natfix {V V1 V2 X : Subgroup G} {φ1 φ2 : (Fin 5 → ZMod 2) →
         _ = h * (u : G) * h⁻¹ := by rw [hd]
         _ = u := hfix
         _ = d1 * d2 := hd.symm
-    exact sec127_decomp_unique hinf hn1 hd1 hn2 hd2 hconj
+    exact eq_of_mul_eq_of_inf_eq_bot hinf hn1 hd1 hn2 hd2 hconj
   have hnat : ∀ (W : Subgroup G) (φ : (Fin 5 → ZMod 2) → G) (d : G), Sec127NatCoord W X φ →
       d ∈ W → (∀ h ∈ X, h * d * h⁻¹ = d) → d = 1 := by
     intro W φ d hc hd hfix
@@ -59,7 +60,7 @@ theorem sec128_natfix {V V1 V2 X : Subgroup G} {φ1 φ2 : (Fin 5 → ZMod 2) →
       obtain ⟨h, hh, hact⟩ := hc.onto (a : Equiv.Perm (Fin 5)) a.2
       have h1 := hfix h hh
       rw [hact v hv] at h1
-      exact (hc.eq_iff (sec127_isEvenVec_permVec _ hv) hv).mp h1
+      exact (hc.eq_iff (kl_even_perm _ hv) hv).mp h1
     rw [hv0]
     exact hc.map_zero
   have e1 := hnat V1 φ1 d1 hc1 hd1 fun h hh => (hcen h hh).1

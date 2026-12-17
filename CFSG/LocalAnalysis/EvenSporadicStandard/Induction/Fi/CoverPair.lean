@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.FiCoverLift
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.OddQuot
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.FiDefs
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -13,12 +14,6 @@ set_option linter.unusedSectionVars false
 namespace CFSG.EvenSporadicStandard.Induction.Fi
 
 open Subgroup Cover CFSG.EvenSporadicStandard.Solomon78 CFSG.EvenSporadicStandard.Induction.Hyp
-
-theorem isPerfect_of_commutator_eq_self {G : Type} [Group G] {K : Subgroup G} (h : ⁅K, K⁆ = K) :
-    Group.IsPerfect ↥K := by
-  refine Group.isPerfect_def.2 ?_
-  apply Subgroup.map_injective K.subtype_injective
-  rw [_root_.commutator_def, Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype, h]
 
 theorem isQuasisimple_of_perfect_cover {A B : Type} [Group A] [Group B]
     (hA : Group.IsPerfect A) (hB : CFSG.IsQuasisimple B) (π : A →* B)
@@ -42,11 +37,11 @@ theorem exists_fiLoc_of_cover {H : Type} [Group H] [Finite H] {L : Subgroup H} {
   set P : Subgroup ↥L := Kb.comap (q ↥L) with hP
   have hPmap : P.map (q ↥L) = Kb :=
     Subgroup.map_comap_eq_self_of_surjective QuotientGroup.mk_surjective Kb
-  have hKbperf : ⁅Kb, Kb⁆ = Kb := Cover.commutator_eq_self_of_isPerfect hq.1
+  have hKbperf : ⁅Kb, Kb⁆ = Kb := commutator_eq_self_of_perfect hq.1
   set K₀ : Subgroup ↥L := ⁅P, P⁆ with hK₀
   have hK₀map : K₀.map (q ↥L) = Kb := by
     rw [hK₀, Subgroup.map_commutator, hPmap, hKbperf]
-  have hK₀P : K₀ ≤ P := commutator_self_le P
+  have hK₀P : K₀ ≤ P := sd_commutator_self_le P
   have hPC : P ≤ centralizer ({u₀} : Set ↥L) := fun p hp =>
     (mem_centralizer_singleton_iff_mk hodd hu₀2).2 (by rw [hu₀q]; exact hKb hp)
   have hPle : P ≤ K₀ ⊔ center ↥L := by
@@ -54,10 +49,10 @@ theorem exists_fiLoc_of_cover {H : Type} [Group H] [Finite H] {L : Subgroup H} {
     rw [← comap_map_q K₀, hK₀map]
     exact hc
   have hK₀perf : ⁅K₀, K₀⁆ = K₀ := by
-    refine le_antisymm (commutator_self_le K₀) ?_
+    refine le_antisymm (sd_commutator_self_le K₀) ?_
     calc K₀ = ⁅P, P⁆ := rfl
       _ ≤ ⁅K₀ ⊔ center ↥L, K₀ ⊔ center ↥L⁆ := Subgroup.commutator_mono hPle hPle
-      _ ≤ ⁅K₀, K₀⁆ := commutator_sup_center_le K₀
+      _ ≤ ⁅K₀, K₀⁆ := ComponentClassification.HarrisLit.L35.commutator_sup_center_le K₀
   let g : ↥K₀ →* ↥Kb :=
     ((q ↥L).comp K₀.subtype).codRestrict Kb (fun k => by
       rw [← hK₀map]
@@ -87,7 +82,7 @@ theorem exists_fiLoc_of_cover {H : Type} [Group H] [Finite H] {L : Subgroup H} {
       Subtype.ext (Subtype.ext (congrArg (fun z : ↥(center ↥L) => (z : ↥L)) h))
     exact hodd.of_dvd_nat (Subgroup.card_dvd_of_injective f hf)
   have hK₀q : CFSG.IsQuasisimple ↥K₀ :=
-    isQuasisimple_of_perfect_cover (isPerfect_of_commutator_eq_self hK₀perf) hq g hg hgc
+    isQuasisimple_of_perfect_cover (isPerfect_of_comm_eq_self hK₀perf) hq g hg hgc
   have hnK₀ : n ≤ Nat.card (↥K₀ ⧸ CFSG.oddCore ↥K₀) := by
     obtain ⟨e⟩ := oddQuot_equiv_of_surj g hg hgodd
     rw [Nat.card_congr e.toEquiv]

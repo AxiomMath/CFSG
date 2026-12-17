@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3BR
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -79,7 +82,7 @@ theorem exists_sec2Setting_sec3K
   set N := standardComponentOddCore ↥K with hN
   set A' := A₁.subgroupOf K with hA'
   have hH := rankTwoHyp_sec3K hS hstd hBp hBs
-  have hodd : Odd (Nat.card N) := RankTwoSporadic.odd_card_standardComponentOddCore
+  have hodd : Odd (Nat.card N) := GMS78.odd_card_standardComponentOddCore'
   have hNA := RankTwoSporadic.standardComponentOddCore_le_centralizer hH.standard hH.rank
   have hAp : commutator ↥A' = ⊤ := hH.standard.1.1
   have hHb : RankTwoHypNF (↥K ⧸ N) (A'.map (QuotientGroup.mk' N)) := by
@@ -104,7 +107,7 @@ theorem exists_sec2Setting_sec3K
   refine ⟨gb, Eb, Fb, hFr, hT, ?_, ?_⟩
   ·
     have h3 : Nat.card (center ↥A') = 3 := by
-      rw [← Sec3.card_center_congr (subgroupOfEquivOfLe (A₁_le_sec3K hS)).symm,
+      rw [← card_center_congr (subgroupOfEquivOfLe (A₁_le_sec3K hS)).symm,
         ← card_centerIn, hS.center_A₁, Nat.card_zpowers, hS.order_x]
     have hd := center_map_le hNA hAp
     rw [h3] at hd

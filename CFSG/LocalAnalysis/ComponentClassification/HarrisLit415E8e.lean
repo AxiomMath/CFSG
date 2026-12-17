@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415E8d
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -86,11 +88,11 @@ theorem normalizer_of_E8 [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a)
   ·
     obtain ⟨a, ha, b, hb, hab⟩ := L415.mem_sup_of_commute hc.comm_beta_z h1
     have hbY : b ∈ Y := by
-      rcases L415.mem_zpowers_two hz2 hb with h | h <;> rw [h]
+      rcases mem_zpowers_involution hz2 hb with h | h <;> rw [h]
       · exact one_mem _
       · exact hzY
     have hβY : w ^ (orderOf w / 2) * t ^ i * z ^ j ∈ Y := by
-      rcases L415.mem_zpowers_two hβ2 ha with h | h
+      rcases mem_zpowers_involution hβ2 ha with h | h
       · exfalso
         apply hcz
         rw [hab, h, one_mul]
@@ -102,13 +104,13 @@ theorem normalizer_of_E8 [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a)
     exfalso
     obtain ⟨a, ha, b, hb, hab⟩ := L415.mem_sup_of_commute hc.comm_beta_z h1
     have hbY : b ∈ Y := by
-      rcases L415.mem_zpowers_two hz2 hb with h | h <;> rw [h]
+      rcases mem_zpowers_involution hz2 hb with h | h <;> rw [h]
       · exact one_mem _
       · exact hzY
     have hc' : c = t * (a * b) := by
       calc c = t⁻¹ * (t * c) := by group
         _ = t * (a * b) := by rw [hab, hti]
-    rcases L415.mem_zpowers_two hβ2 ha with h | h
+    rcases mem_zpowers_involution hβ2 ha with h | h
     · apply htY
       rw [show t = c * b⁻¹ by rw [hc', h]; group]
       exact mul_mem hcY (inv_mem hbY)

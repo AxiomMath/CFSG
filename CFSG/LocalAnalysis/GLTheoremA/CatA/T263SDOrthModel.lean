@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GFldOrthDict
 public import CFSG.RankThree.PartOne.KFR4.Row4
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263SDSel
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GClsLin
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -124,13 +125,6 @@ theorem sdo_kd264Rho_congr {S B : Subgroup Ω} (hBN : B ≤ Subgroup.normalizer 
   rw [h4]
   rfl
 
-theorem sdo_congr_conj {P P' : Type} [Group P] [Group P'] (e : P ≃* P') (g : P) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  apply MulEquiv.ext
-  intro y
-  rw [MulAut.congr_apply]
-  simp [MulAut.conj_apply]
-
 omit [Finite Ω] in
 theorem sdo_rho_inner {S B : Subgroup Ω} (hBN : B ≤ Subgroup.normalizer (S : Set Ω)) {R : Type} [Group R]
     (θ : ↥S ⧸ Subgroup.center ↥S ≃* R) (b : ↥B) (r : R)
@@ -160,7 +154,7 @@ theorem sdFamModel_orth (hOLD : Y10GFldOrth.OrthLabelDict) (hF : FamSelOrth) :
   obtain ⟨hnf, hiff⟩ := sdo_recipe_plus hr hc
   obtain ⟨Km, instF, instFin, hKm, hs, hna, θm, hindb⟩ := (hiff _).1 hraw
   obtain ⟨hadm, K, instK, instKfin, hcard, ⟨e⟩⟩ := hM
-  have : CharP K 2 := Y10GField.charP_two_of_card_pow hcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   have : NeZero r := ⟨by omega⟩
   have hQnd := CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_quadPlus r K
   have hdim : Module.finrank K (Fin r ⊕ Fin r → K) = 2 * r := by
@@ -189,7 +183,7 @@ theorem sdFamModel_orth (hOLD : Y10GFldOrth.OrthLabelDict) (hF : FamSelOrth) :
   intro b hb
   obtain ⟨φ, ⟨rm, hrm⟩, hφ⟩ := hindb (b : Ω) hb
   subst hrm
-  rw [sdo_kd264Rho_congr (sd_hBN hSn B) θ b, sdo_rho_inner (sd_hBN hSn B) θm b rm hφ, sdo_congr_conj]
+  rw [sdo_kd264Rho_congr (sd_hBN hSn B) θ b, sdo_rho_inner (sd_hBN hSn B) θm b rm hφ, congr_conj']
   exact ⟨_, rfl⟩
 
 theorem sdFamModel_twOrth (hOLD : Y10GFldOrth.OrthLabelDict) (hF : FamSelOrth) :
@@ -204,7 +198,7 @@ theorem sdFamModel_twOrth (hOLD : Y10GFldOrth.OrthLabelDict) (hF : FamSelOrth) :
   obtain ⟨hnf, hiff⟩ := sdo_recipe_minus hr hc
   obtain ⟨Km, instF, instFin, hKm, bm, cm, hirrm, hs, hna, θm, hindb⟩ := (hiff _).1 hraw
   obtain ⟨hadm, K, instK, instKfin, hcard, b, c, hirr, ⟨e⟩⟩ := hM
-  have : CharP K 2 := Y10GField.charP_two_of_card_pow hcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   have hQnd := CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_quadMinus_of_finite r K hirr
   have hdim : Module.finrank K (Fin (r - 1) ⊕ Fin (r - 1) ⊕ Fin 2 → K) = 2 * r := by
     rw [Module.finrank_fintype_fun_eq_card]
@@ -235,7 +229,7 @@ theorem sdFamModel_twOrth (hOLD : Y10GFldOrth.OrthLabelDict) (hF : FamSelOrth) :
   intro b' hb'
   obtain ⟨φ, ⟨rm, hrm⟩, hφ⟩ := hindb (b' : Ω) hb'
   subst hrm
-  rw [sdo_kd264Rho_congr (sd_hBN hSn B) θ b', sdo_rho_inner (sd_hBN hSn B) θm b' rm hφ, sdo_congr_conj]
+  rw [sdo_kd264Rho_congr (sd_hBN hSn B) θ b', sdo_rho_inner (sd_hBN hSn B) θm b' rm hφ, congr_conj']
   exact ⟨_, rfl⟩
 
 end CFSG.LocalAnalysis.GLTheoremA.T263.SD.Orth

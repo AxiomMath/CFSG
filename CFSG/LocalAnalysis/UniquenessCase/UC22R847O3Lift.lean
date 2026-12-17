@@ -15,27 +15,6 @@ open CFSG.Open Subgroup
 
 variable {G : Type} [Group G]
 
-private theorem mem_normalizer_zpowers_of_mul_comm {a u : G} (h : u * a = a * u) :
-    u ∈ normalizer ((zpowers a : Subgroup G) : Set G) := by
-  refine centralizer_le_normalizer _ (mem_centralizer_iff.2 ?_)
-  rintro _ ⟨k, rfl⟩
-  exact ((show Commute u a from h).zpow_right k).eq.symm
-
-private theorem mem_normalizer_zpowers_of_conj_eq_inv {a b : G} (h : b * a * b⁻¹ = a⁻¹) :
-    b ∈ normalizer ((zpowers a : Subgroup G) : Set G) := by
-  have h1 : b * a⁻¹ * b⁻¹ = a := by simpa [mul_assoc] using congrArg (·⁻¹) h
-  have h' : b⁻¹ * a * b = a⁻¹ := by
-    calc b⁻¹ * a * b = b⁻¹ * (b * a⁻¹ * b⁻¹) * b := by rw [h1]
-      _ = a⁻¹ := by group
-  refine mem_normalizer_iff.2 fun y => ⟨fun hy => ?_, fun hy => ?_⟩
-  · obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hy
-    refine mem_zpowers_iff.2 ⟨-k, ?_⟩
-    rw [← conj_zpow, h, inv_zpow, zpow_neg]
-  · obtain ⟨k, hk⟩ := mem_zpowers_iff.1 hy
-    have hc := conj_zpow (a := b⁻¹) (b := a) (i := k)
-    rw [inv_inv, h', inv_zpow, ← zpow_neg, hk] at hc
-    exact mem_zpowers_iff.2 ⟨-k, hc.trans (by group)⟩
-
 private theorem two_dvd_orderOf_of_conj_eq_inv {a b : G} (ha : ¬ orderOf a ∣ 2)
     (h : b * a * b⁻¹ = a⁻¹) : 2 ∣ orderOf b := by
   by_contra hb
@@ -111,7 +90,7 @@ theorem exists_involution_of_fixed_invPair {K : Subgroup G} {p q : ℕ} (hp : p.
     rw [← conj_pow, hgxb, inv_pow]
   obtain ⟨⟨y, hyK⟩, hyN, hyg⟩ := uc22ine229_exists_lift (zpowers_le.2 hxK) hq hq2
     (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx3, pow_one]))
-    (w := gb) (by rw [hmap]; exact mem_normalizer_zpowers_of_conj_eq_inv hgx)
+    (w := gb) (by rw [hmap]; exact stepA_mem_normalizer hgx)
   have hyg' : ((⟨y, hyK⟩ : ↥K) : Bar2 K) = gb := hyg
   obtain ⟨t₀, hyt, ht₀⟩ := UC6.exists_fixed_in_coset_uc6 (Q₀.map Q.subtype)
     (pCoreOf 2 K ⊓ normalizer ((zpowers (n ^ m) : Subgroup G) : Set G)) hQ'p

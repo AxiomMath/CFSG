@@ -16,23 +16,6 @@ open CFSG.HardMathSupport.Cooperstein.AlternatingGeometry
 
 variable {V : Type} [CommGroup V]
 
-theorem commV_mono {X Y : Subgroup (MulAut V)} (h : X ≤ Y) : commV X ≤ commV Y :=
-  Subgroup.closure_mono fun _ ⟨x, hx, v, hv⟩ => ⟨x, h hx, v, hv⟩
-
-theorem mul_inv_mem_commV {X : Subgroup (MulAut V)} {x : MulAut V} (hx : x ∈ X) (v : V) :
-    x v * v⁻¹ ∈ commV X :=
-  Subgroup.subset_closure ⟨x, hx, v, rfl⟩
-
-theorem apply_mem_commV_of_conj {X : Subgroup (MulAut V)} {g : MulAut V}
-    (hg : ∀ x ∈ X, g * x * g⁻¹ ∈ X) {w : V} (hw : w ∈ commV X) : g w ∈ commV X :=
-  CFSG.Quasithin.commV_apply_mem_of_normalizes hg hw
-
-theorem apply_mem_fixV_of_conj {X : Subgroup (MulAut V)} {g : MulAut V}
-    (hg : ∀ x ∈ X, g⁻¹ * x * g ∈ X) {w : V} (hw : w ∈ fixV X) : g w ∈ fixV X := by
-  intro x hx
-  have h1 := congrArg g (hw _ (hg x hx))
-  simpa [MulAut.mul_apply, MulAut.apply_inv_self] using h1
-
 theorem mem_fixV_of_perfect {G : Type*} [Group G] (hG : commutator G = ⊤)
     {L : Subgroup (MulAut V)} (ρ : G →* ↥L) (hρ : Function.Surjective ρ) {w : V}
     (hw : ∀ l ∈ L, l w * w⁻¹ ∈ fixV L) : w ∈ fixV L := by
@@ -61,11 +44,11 @@ variable {H : Subgroup (MulAut V)} {n : ℕ} {ψ : ↥H →* Perm (Fin n)}
 
 theorem apply_mem_commV_altPre (h : ↥H) {w : V} (hw : w ∈ commV (altPre ψ)) :
     (h : MulAut V) w ∈ commV (altPre ψ) :=
-  apply_mem_commV_of_conj (fun _ hx => conj_mem_altPre h.2 hx) hw
+  CGT.PushingUpLit.CGT6.commV_invariant_norm (fun _ hx => conj_mem_altPre h.2 hx) hw
 
 theorem apply_mem_fixV_altPre (h : ↥H) {w : V} (hw : w ∈ fixV (altPre ψ)) :
     (h : MulAut V) w ∈ fixV (altPre ψ) :=
-  apply_mem_fixV_of_conj (fun x hx => by
+  Setup.X1.Tight.fixV_stable (fun x hx => by
     have := conj_mem_altPre (H.inv_mem h.2) hx
     rwa [inv_inv] at this) hw
 
@@ -180,11 +163,11 @@ theorem mem_sup_trichotomy (hn : 7 ≤ n) (hψ : Function.Injective ψ)
     (MulEquiv.ofBijective _ hbij).symm_apply_apply l
   let cv : V → Perm (Fin n) → altHeart n := fun w σ =>
     if hσ : σ ∈ alternatingGroup (Fin n) then
-      Multiplicative.toAdd (π ⟨(e ⟨σ, hσ⟩ : MulAut V) w * w⁻¹, mul_inv_mem_commV (e _).2 w⟩)
+      Multiplicative.toAdd (π ⟨(e ⟨σ, hσ⟩ : MulAut V) w * w⁻¹, H13.M338.gen_mem_commV (e _).2 w⟩)
     else 0
   have hcv : ∀ (w : V) (σ : Perm (Fin n)) (hσ : σ ∈ alternatingGroup (Fin n)),
       cv w σ = Multiplicative.toAdd
-        (π ⟨(e ⟨σ, hσ⟩ : MulAut V) w * w⁻¹, mul_inv_mem_commV (e _).2 w⟩) :=
+        (π ⟨(e ⟨σ, hσ⟩ : MulAut V) w * w⁻¹, H13.M338.gen_mem_commV (e _).2 w⟩) :=
     fun w σ hσ => dite_eq_left hσ
   have hcoc : ∀ w : V, ∀ σ ∈ alternatingGroup (Fin n), ∀ τ ∈ alternatingGroup (Fin n),
       cv w (σ * τ) = cv w σ + altAct σ (cv w τ) := by
@@ -194,10 +177,10 @@ theorem mem_sup_trichotomy (hn : 7 ≤ n) (hψ : Function.Injective ψ)
       rw [← map_mul]; rfl
     have hmem : (e ⟨σ, hσ⟩ : MulAut V) ((e ⟨τ, hτ⟩ : MulAut V) w * w⁻¹) ∈ commV (altPre ψ) :=
       apply_mem_commV_altPre (Subgroup.inclusion altPre_le (e ⟨σ, hσ⟩))
-        (mul_inv_mem_commV (e _).2 w)
+        (H13.M338.gen_mem_commV (e _).2 w)
     have hsplit : (⟨(e ⟨σ * τ, mul_mem hσ hτ⟩ : MulAut V) w * w⁻¹,
-        mul_inv_mem_commV (e _).2 w⟩ : ↥(commV (altPre ψ))) =
-        ⟨_, hmem⟩ * ⟨(e ⟨σ, hσ⟩ : MulAut V) w * w⁻¹, mul_inv_mem_commV (e _).2 w⟩ := by
+        H13.M338.gen_mem_commV (e _).2 w⟩ : ↥(commV (altPre ψ))) =
+        ⟨_, hmem⟩ * ⟨(e ⟨σ, hσ⟩ : MulAut V) w * w⁻¹, H13.M338.gen_mem_commV (e _).2 w⟩ := by
       refine Subtype.ext ?_
       change (e ⟨σ * τ, mul_mem hσ hτ⟩ : MulAut V) w * w⁻¹ =
         (e ⟨σ, hσ⟩ : MulAut V) ((e ⟨τ, hτ⟩ : MulAut V) w * w⁻¹) *
@@ -205,7 +188,7 @@ theorem mem_sup_trichotomy (hn : 7 ≤ n) (hψ : Function.Injective ψ)
       rw [he_mul, Subgroup.coe_mul, MulAut.mul_apply, map_mul, map_inv]
       group
     rw [hsplit, map_mul, toAdd_mul,
-      heq (e ⟨σ, hσ⟩) ⟨(e ⟨τ, hτ⟩ : MulAut V) w * w⁻¹, mul_inv_mem_commV (e _).2 w⟩ ⟨_, hmem⟩ rfl,
+      heq (e ⟨σ, hσ⟩) ⟨(e ⟨τ, hτ⟩ : MulAut V) w * w⁻¹, H13.M338.gen_mem_commV (e _).2 w⟩ ⟨_, hmem⟩ rfl,
       MonoidHom.comp_apply, hψe]
     exact add_comm _ _
   have hcv_div : ∀ (w w' : V) (σ : Perm (Fin n)), σ ∈ alternatingGroup (Fin n) →
@@ -213,9 +196,9 @@ theorem mem_sup_trichotomy (hn : 7 ≤ n) (hψ : Function.Injective ψ)
     intro w w' σ hσ
     rw [hcv _ σ hσ, hcv w σ hσ, hcv w' σ hσ]
     have hsplit : (⟨(e ⟨σ, hσ⟩ : MulAut V) (w * w'⁻¹) * (w * w'⁻¹)⁻¹,
-        mul_inv_mem_commV (e _).2 _⟩ : ↥(commV (altPre ψ))) =
-        ⟨(e ⟨σ, hσ⟩ : MulAut V) w * w⁻¹, mul_inv_mem_commV (e _).2 w⟩ *
-          (⟨(e ⟨σ, hσ⟩ : MulAut V) w' * w'⁻¹, mul_inv_mem_commV (e _).2 w'⟩)⁻¹ := by
+        H13.M338.gen_mem_commV (e _).2 _⟩ : ↥(commV (altPre ψ))) =
+        ⟨(e ⟨σ, hσ⟩ : MulAut V) w * w⁻¹, H13.M338.gen_mem_commV (e _).2 w⟩ *
+          (⟨(e ⟨σ, hσ⟩ : MulAut V) w' * w'⁻¹, H13.M338.gen_mem_commV (e _).2 w'⟩)⁻¹ := by
       refine Subtype.ext ?_
       simp only [Subgroup.coe_mul, Subgroup.coe_inv, map_mul, map_inv, mul_inv_rev, inv_inv]
       simp only [mul_comm, mul_left_comm, mul_assoc]
@@ -233,18 +216,18 @@ theorem mem_sup_trichotomy (hn : 7 ≤ n) (hψ : Function.Injective ψ)
       have hel : e ⟨(σ : Perm (Fin n)), σ.2⟩ = l₀ := he_alt l₀
       have hlu : l (u : V) ∈ commV (altPre ψ) :=
         apply_mem_commV_altPre (Subgroup.inclusion altPre_le l₀) u.2
-      have h1 : Multiplicative.toAdd (π ⟨l w * w⁻¹, mul_inv_mem_commV hl w⟩) =
+      have h1 : Multiplicative.toAdd (π ⟨l w * w⁻¹, H13.M338.gen_mem_commV hl w⟩) =
           altAct σ z - z := by
         rw [← hz σ σ.2, hcv w σ σ.2]
         exact congrArg (fun a => Multiplicative.toAdd (π a)) (Subtype.ext (by rw [hel]))
-      have h2 : Multiplicative.toAdd (π ⟨l (u : V) * (u : V)⁻¹, mul_inv_mem_commV hl u⟩) =
+      have h2 : Multiplicative.toAdd (π ⟨l (u : V) * (u : V)⁻¹, H13.M338.gen_mem_commV hl u⟩) =
           altAct σ z - z := by
-        have hsplit : (⟨l (u : V) * (u : V)⁻¹, mul_inv_mem_commV hl u⟩ :
+        have hsplit : (⟨l (u : V) * (u : V)⁻¹, H13.M338.gen_mem_commV hl u⟩ :
             ↥(commV (altPre ψ))) = ⟨l (u : V), hlu⟩ * u⁻¹ := Subtype.ext rfl
         rw [hsplit, map_mul, map_inv, toAdd_mul, toAdd_inv, heq l₀ u ⟨l (u : V), hlu⟩ rfl, hu,
           toAdd_ofAdd, MonoidHom.comp_apply, ← coe_altPreHom, ← sub_eq_add_neg]
-      have h3 : π (⟨l w * w⁻¹, mul_inv_mem_commV hl w⟩ *
-          (⟨l (u : V) * (u : V)⁻¹, mul_inv_mem_commV hl u⟩)⁻¹) = 1 := by
+      have h3 : π (⟨l w * w⁻¹, H13.M338.gen_mem_commV hl w⟩ *
+          (⟨l (u : V) * (u : V)⁻¹, H13.M338.gen_mem_commV hl u⟩)⁻¹) = 1 := by
         rw [map_mul, map_inv]
         apply Multiplicative.toAdd.injective
         rw [toAdd_mul, toAdd_inv, h1, h2, add_neg_cancel, toAdd_one]
@@ -299,7 +282,7 @@ theorem natVia_commV_of_natThrough (hn : 7 ≤ n) (hψ : Function.Injective ψ)
   have hker' : ∀ a : ↥(commV (altPre ψ)), π a = 1 ↔ (a : V) ∈ fixV (altPre ψ) := fun a => by
     rw [← MonoidHom.mem_ker, hker, Subgroup.mem_subgroupOf]
     exact ⟨fun h => h.2, fun h => ⟨a.2, h⟩⟩
-  have hLH : commV (altPre ψ) ≤ commV H := commV_mono altPre_le
+  have hLH : commV (altPre ψ) ≤ commV H := GroupTheory.commV_mono_g7m altPre_le
   have hdec : ∀ w : ↥(commV H), ∃ u : ↥(commV (altPre ψ)), ∃ c ∈ fixV (altPre ψ),
       (u : V) * c = w := fun w => by
     obtain ⟨u, hu, c, hc, huc⟩ := Subgroup.mem_sup.1 (hle w.2)

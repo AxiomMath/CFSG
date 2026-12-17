@@ -6,6 +6,7 @@ public import CFSG.GF2Type.Smith1979.WidthFourKP.OmegaPlus.LayerData
 public import CFSG.GroupTheory.PrimeField.SteinbergBNPowerComparison
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitKGEven
 public import CFSG.Quasithin.Background.F7TwoInvSeed
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -13,16 +14,11 @@ namespace CFSG.GF2Type.Smith1979.OmegaPlus
 
 variable {X : Type} [Group X]
 
-theorem card_of_lieModel_l34 (h : CFSG.Blueprint.LieModel X .PSL 3 2 2) :
-    Nat.card X = 20160 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_four
-    (CFSG.ComponentClassification.FooteLit.KG.statedClassicalModel_of_lieModel_psl h)
-
 theorem center_eq_bot_of_lieModel_l34 (h : CFSG.Blueprint.LieModel X .PSL 3 2 2) :
     Subgroup.center X = ⊥ := by
   have : IsSimpleGroup X :=
     CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) h
-  have hcard := card_of_lieModel_l34 h
+  have hcard := ComponentClassification.GSThmB.card_of_lieModel_L34 h
   have hnc : ¬ IsMulCommutative X := by
     intro hcomm
     have : IsMulCommutative X := hcomm
@@ -47,7 +43,7 @@ theorem eq_one_of_conj_fixed_l34
     {y : X} (hyτ : τ y = y) (hy : y ^ 3 = 1) : y = 1 := by
   have hZ : Subgroup.center X = ⊥ := center_eq_bot_of_lieModel_l34 h
   have hxx : x * x = 1 :=
-    CFSG.Quasithin.F7Two.mul_self_eq_one_of_conj_mul_self hZ (by rw [← hτx]; exact hτ2)
+    mul_self_eq_one_of_conj hZ (by rw [← hτx]; exact hτ2)
   have hx2 : orderOf x = 2 := by
     have hx1 : x ≠ 1 := by
       rintro rfl
@@ -63,7 +59,7 @@ theorem eq_one_of_conj_fixed_l34
 theorem false_of_l34 {X : Type} [Group X] [Finite X]
     {A : Subgroup (MulAut X)} {τ : MulAut X} {B : Subgroup X} (D : LayerData X A τ B)
     (h : CFSG.Blueprint.LieModel X .PSL 3 2 2) : False := by
-  obtain ⟨x, hx⟩ := D.inner (by rw [card_of_lieModel_l34 h]; norm_num)
+  obtain ⟨x, hx⟩ := D.inner (by rw [ComponentClassification.GSThmB.card_of_lieModel_L34 h]; norm_num)
   exact D.false_of_W1 fun y hy hy3 =>
     eq_one_of_conj_fixed_l34 h hx D.ne_one (D.sq_A τ D.mem_A) hy hy3
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLWeyl
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -29,7 +30,7 @@ private theorem entry_B {n : ℕ} {i j : Fin n} (hi : i.val = 0) (hj : j.val = 2
 private theorem entry_D {n : ℕ} (hn : 4 ≤ n) {i j : Fin n} (hi : i.val = 0) (hj : j.val = 2) :
     (ggCoxeterMatrixD n).M i j = 2 := by
   have h := ggCoxeterMatrixD_apply n i j
-  simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff] at h
+  simp only [D_rev_rev_apply, Fin.ext_iff] at h
   rw [h]
   split_ifs <;> omega
 

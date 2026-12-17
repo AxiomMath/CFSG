@@ -17,43 +17,7 @@ open scoped commutatorElement Pointwise Matrix
 variable {W : Type} [CommGroup W] [Finite W]
 
 omit [Finite W] in
-private theorem w1369_wd_stable (L : Subgroup (MulAut W)) : StableUnder L (Wd L) := by
-  intro l hl u hu
-  change l u ∈ commSub ⊤ L
-  have hLmap : L.map (MulAut.conj l).toMonoidHom = L :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hl)
-  have h := w1369_commSub_top_map_conj L l
-  rw [hLmap] at h
-  rw [h]
-  exact Subgroup.mem_map_of_mem l.toMonoidHom hu
-
-omit [Finite W] in
-private theorem w1369_cd_stable (L : Subgroup (MulAut W)) : StableUnder L (Cd L) := by
-  intro l hl u hu
-  obtain ⟨huWd, huFix⟩ := Subgroup.mem_inf.mp hu
-  refine Subgroup.mem_inf.mpr ⟨w1369_wd_stable L l hl u huWd, ?_⟩
-  rw [mem_fixV] at huFix ⊢
-  intro l' hl'
-  have hconj : l⁻¹ * l' * l ∈ L := L.mul_mem (L.mul_mem (L.inv_mem hl) hl') hl
-  have hfix := huFix _ hconj
-  have h1 : l ((l⁻¹ * l' * l) u) = l' (l u) := by
-    rw [MulAut.mul_apply, MulAut.mul_apply]
-    exact MulEquiv.apply_symm_apply l (l' (l u))
-  rw [← h1]
-  exact congrArg l hfix
-
-omit [Finite W] in
-private theorem w1369_le_stabSub_of_stable {A : Subgroup (MulAut W)} {U : Subgroup W}
-    (h : StableUnder A U) : A ≤ stabSub U := by
-  intro a ha
-  rw [mem_stabSub]
-  intro u
-  exact ⟨fun hau => by
-    have := h a⁻¹ (A.inv_mem ha) (a u) hau
-    simpa using this, h a ha u⟩
-
-omit [Finite W] in
-private theorem w1369_perfect {Y : Subgroup (MulAut W)} {t : MulAut W} {L : Subgroup (MulAut W)}
+public theorem w1369_perfect {Y : Subgroup (MulAut W)} {t : MulAut W} {L : Subgroup (MulAut W)}
     (c : Ctx136 Y t L) : ⁅L, L⁆ = L :=
   Subgroup.isPerfect_iff.mp (Group.isPerfect_def.mpr c.comp.2.2.1)
 
@@ -67,7 +31,7 @@ private theorem w1369_fix_Wd (hw2 : ∀ w : W, w ^ 2 = 1) {L : Subgroup (MulAut 
     {a : MulAut W} (ha : a ∈ L) (haWd : ∀ u ∈ Wd L, a u * u⁻¹ ∈ Cd L)
     (hodd : Odd (orderOf a)) : Wd L ≤ fixV (Subgroup.zpowers a) := by
   have hW : ∀ g ∈ Subgroup.zpowers a, ∀ w ∈ Wd L, g w ∈ Wd L :=
-    fun g hg => w1369_wd_stable L g (Subgroup.zpowers_le.mpr ha hg)
+    fun g hg => w1369_stableUnder_Wd L g (Subgroup.zpowers_le.mpr ha hg)
   have hcomm_le : commSub (Wd L) (Subgroup.zpowers a) ≤ Cd L := by
     rw [commSub_zpowers_eq_map hW]
     rintro _ ⟨u, hu, rfl⟩
@@ -157,7 +121,7 @@ private theorem w1369_eq_one_of_fixes_conjSubs (hw2 : ∀ w : W, w ^ 2 = 1)
         rw [hLmap] at h
         exact h.symm
       rw [hWdmap] at hv
-      exact mem_fixV_zpowers_iff.mp (hWd hv)
+      exact Quasithin.mem_fixV_zpowers_iff_apply.mp (hWd hv)
     · obtain ⟨w, hw, rfl⟩ := Subgroup.mem_map.mp hv
       have hTinv : commSub (Wd L) (L.map (MulAut.conj g⁻¹).toMonoidHom) = ⊥ :=
         hT g⁻¹ (Y.inv_mem hg) (fun h => hgN (by simpa using Subgroup.inv_mem _ h))
@@ -178,7 +142,7 @@ private theorem w1369_eq_one_of_fixes_conjSubs (hw2 : ∀ w : W, w ^ 2 = 1)
     refine iSup₂_le fun X hX => ?_
     obtain ⟨g, hg, rfl⟩ := hX
     intro v hv
-    rw [mem_fixV_zpowers_iff]
+    rw [Quasithin.mem_fixV_zpowers_iff_apply]
     exact hfix g hg v hv
   rw [hspan] at hle
   exact eq_one_of_fixV_eq_top (top_le_iff.mp hle)
@@ -186,8 +150,8 @@ private theorem w1369_eq_one_of_fixes_conjSubs (hw2 : ∀ w : W, w ^ 2 = 1)
 theorem faithful_on_wstar (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t : MulAut W}
     {L : Subgroup (MulAut W)} (c : Ctx136 Y t L) (hT : Tcl Y L) : FaithOn L (Wd L) (Cd L) := by
   intro a ha haWd
-  have hLWd : L ≤ stabSub (Wd L) := w1369_le_stabSub_of_stable (w1369_wd_stable L)
-  have hLCd : L ≤ stabSub (Cd L) := w1369_le_stabSub_of_stable (w1369_cd_stable L)
+  have hLWd : L ≤ stabSub (Wd L) := Inputs1719.Thm14_5.le_stabSub_of_stableUnder (w1369_stableUnder_Wd L)
+  have hLCd : L ≤ stabSub (Cd L) := Inputs1719.Thm14_5.le_stabSub_of_stableUnder (w1369_cd_stable L)
   let ρ : ↥L →* MulAut (Sect (Wd L) (Cd L)) := B5.secHom L hLWd hLCd
   let K0 : Subgroup ↥L := ρ.ker
   have hK0ne : K0 ≠ ⊤ := by
@@ -220,7 +184,7 @@ theorem faithful_on_wstar (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)}
     exact hLne hLbot
   have hK0n : K0.Normal := inferInstance
   have hK0c : K0 ≤ Subgroup.center ↥L := by
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top c.comp.2.2 K0
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple c.comp.2.2 K0
       with h | h
     · exact h
     · exact absurd h hK0ne

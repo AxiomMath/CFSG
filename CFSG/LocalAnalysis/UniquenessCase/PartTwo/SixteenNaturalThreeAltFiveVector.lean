@@ -72,7 +72,7 @@ theorem ThreeNat.exists_fixed_vector_alt_five
   have hI0D5 : AlternatingNatural H I0 ⊥ 5 := s16t3_sumOfNat_one hI0sum
   have hI0shape : SumOfNatShape H I0 ⊥ 1 :=
     ⟨5, Or.inr (Or.inr (Or.inr (Or.inr
-      ⟨hA5, s16t3_sumOfNat_singleton bot_le hI0D5⟩)))⟩
+      ⟨hA5, s16h_H5_sumOfNat_one bot_le hI0D5⟩)))⟩
   have hI0mem : I0 ∈ irrSet H := by
     refine ⟨?_, ?_⟩
     · simpa using s16jp_alt5_commSub_sup hI0D5
@@ -102,7 +102,7 @@ theorem ThreeNat.exists_fixed_vector_alt_five
     have hφapply : ∀ u : ↥I, ((φ u : ↥I) : W) = k (u : W) := fun _ => rfl
     have hIshape : SumOfNatShape H I ⊥ 1 :=
       ⟨5, Or.inr (Or.inr (Or.inr (Or.inr
-        ⟨hA5, s16t3_sumOfNat_singleton bot_le hID5⟩)))⟩
+        ⟨hA5, s16h_H5_sumOfNat_one bot_le hID5⟩)))⟩
     have hZ : ∀ u : ↥I, ((φ u : ↥I) : W) ∈ (⊥ : Subgroup W) ↔
         (u : W) ∈ (⊥ : Subgroup W) := by
       intro u
@@ -120,7 +120,7 @@ theorem ThreeNat.exists_fixed_vector_alt_five
           simpa [MulAut.mul_apply] using this
         exact h1.symm
       rw [Subgroup.mem_bot, hφapply, hφapply, hstep, mul_inv_cancel]
-    have hconcl := SumOfNatShape.eq_of_equivariant h.quasi hIshape φ hZ hφE
+    have hconcl := s16t3_eq_of_equivariant h.quasi hIshape φ hZ hφE
     have h1 := hconcl ⟨u, hu⟩
     rw [Subgroup.mem_bot, hφapply] at h1
     exact mul_inv_eq_one.mp h1

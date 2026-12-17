@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofReeCent
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts3ProofReeConj
 public import CFSG.RankThree.PartOne.KLCE.TypeSU
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -48,24 +50,6 @@ theorem listRow_of_centralizer_iso {G H : Type} [Group G] [Finite G] [Group H]
     (hd : d ^ 3 = 1) (hdp : d * p ≠ p * d) : ListRow G := by
   obtain ⟨u, hu3, hc, hn⟩ := exists_commute_notMem_zpowers_of_centralizer y ψ d p hd hdp
   exact listRow_of_single_class hcl hy hu3 hc hn
-
-theorem exists_orderThree_ne_one (F : Type) [Field F] [Finite F] (h : 3 ∣ Nat.card F - 1) :
-    ∃ ω : F, ω ^ 3 = 1 ∧ ω ≠ 1 := by
-  have : Fintype Fˣ := Fintype.ofFinite Fˣ
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hcard : 3 ∣ Fintype.card Fˣ := by
-    rw [Fintype.card_eq_nat_card, Nat.card_units]
-    exact h
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card 3 hcard
-  refine ⟨(x : F), ?_, ?_⟩
-  · have hx3 : x ^ 3 = 1 := by
-      rw [← hx]
-      exact pow_orderOf_eq_one x
-    rw [← Units.val_pow_eq_pow_val, hx3, Units.val_one]
-  · intro h1
-    have hx1 : x = 1 := Units.ext h1
-    rw [hx1, orderOf_one] at hx
-    norm_num at hx
 
 theorem exists_su3_pair_noncommuting {F : Type} [Field F] [Finite F] [CharP F 2] {g : ℕ}
     (hF : Nat.card F = (2 ^ g) ^ 2) (hg : 2 ^ g % 3 = 2) {ω : F} (hω3 : ω ^ 3 = 1)
@@ -116,10 +100,6 @@ theorem three_dvd_two_pow_sub_one (a : ℕ) : 3 ∣ 2 ^ (2 * (2 * a + 1)) - 1 :=
   apply Nat.dvd_of_mod_eq_zero
   apply Nat.sub_mod_eq_zero_of_mod_eq
   rw [pow_mul, Nat.pow_mod]
-  norm_num
-
-theorem two_pow_odd_mod_three (a : ℕ) : 2 ^ (2 * a + 1) % 3 = 2 := by
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
   norm_num
 
 section ReeList

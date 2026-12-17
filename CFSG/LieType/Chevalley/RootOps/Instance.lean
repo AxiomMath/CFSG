@@ -31,15 +31,15 @@ theorem root_rootPos (α : Root τ) : τ.rootCertificate.root (rootPos α) = α.
 
 theorem rootPos_eq {α : Root τ} {a : ℕ} (ha : a < τ.rootCertificate.roots.length)
     (h : τ.rootCertificate.root a = α.1) : rootPos α = a :=
-  rootCertificate_root_injOn (rootPos_lt α) ha ((root_rootPos α).trans h.symm)
+  Steinberg.Minuscule.MinData.root_injOn (rootPos_lt α) ha ((root_rootPos α).trans h.symm)
 
 theorem rootPos_simpleRoot (j : Fin τ.rank) : rootPos (simpleRoot τ j) = j := by
-  obtain ⟨hr, hb, -⟩ := rootCertificate_basis_table (τ := τ)
+  obtain ⟨hr, hb, -⟩ := Blueprint.Chevalley.cert_basis_table (τ := τ)
   exact rootPos_eq (lt_of_lt_of_le j.2 hr) (hb j)
 
 theorem rootPos_neg_simpleRoot (j : Fin τ.rank) :
     rootPos (-simpleRoot τ j) = τ.rootCertificate.image j j := by
-  obtain ⟨hr, hb, -⟩ := rootCertificate_basis_table (τ := τ)
+  obtain ⟨hr, hb, -⟩ := Blueprint.Chevalley.cert_basis_table (τ := τ)
   have hj : (j : ℕ) < τ.rootCertificate.roots.length := lt_of_lt_of_le j.2 hr
   refine rootPos_eq (rootCertificate_image_lt hj j) ?_
   rw [rootCertificate_root_image hj, hb j, reflect_single_self]

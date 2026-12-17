@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Bg.TwoGroups.L23T
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,36 +12,6 @@ open Subgroup
 section Counting
 
 variable {S : Type} [Group S] [Finite S]
-
-theorem card_mod_three_of_fpf (ρ : MulAut S) (hρ : ρ ^ 3 = 1) (hfpf : ∀ g : S, ρ g = g → g = 1)
-    (H : Subgroup S) (hH : ∀ h ∈ H, ρ h ∈ H) : Nat.card H % 3 = 1 := by
-  classical
-  have : Fintype H := Fintype.ofFinite H
-  let f : Function.End H := fun h => ⟨ρ h, hH h h.2⟩
-  have hf : ∀ k : ℕ, ∀ h : H, ((f ^ k) h : S) = (ρ ^ k) h := by
-    intro k
-    induction k with
-    | zero => intro h; rfl
-    | succ k ih =>
-      intro h
-      rw [pow_succ, pow_succ]
-      show ((f ^ k) (f h) : S) = (ρ ^ k) (ρ h)
-      rw [ih]
-  have hf3 : f ^ 3 ^ 1 = 1 := by
-    funext h
-    apply Subtype.ext
-    rw [pow_one, hf 3 h, hρ]
-    rfl
-  have hmod := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := 3) (n := 1) hf3
-  have hfix : Fintype.card f.fixedPoints = 1 := by
-    rw [Fintype.card_eq_one_iff]
-    refine ⟨⟨1, Subtype.ext (map_one ρ)⟩, ?_⟩
-    rintro ⟨y, hy⟩
-    exact Subtype.ext (Subtype.ext (hfpf y (congrArg Subtype.val hy)))
-  rw [Nat.card_eq_fintype_card]
-  have h2 : Fintype.card f.fixedPoints % 3 = 1 := by simp [hfix]
-  have h3 : Fintype.card H % 3 = Fintype.card f.fixedPoints % 3 := hmod
-  omega
 
 theorem eq_bot_of_card_le_two (ρ : MulAut S) (hρ : ρ ^ 3 = 1)
     (hfpf : ∀ g : S, ρ g = g → g = 1) (H : Subgroup S) (hH : ∀ h ∈ H, ρ h ∈ H)
@@ -77,18 +48,6 @@ theorem forall_mul_rho_rho_sq (ρ : MulAut S) (hρ : ρ ^ 3 = 1)
   obtain ⟨w, hw⟩ := hc_surj g
   rw [← hw]
   exact hc3 w
-
-theorem map_eq_of_forall_mem (ρ : MulAut S) (N : Subgroup S) (hN : ∀ n ∈ N, ρ n ∈ N) :
-    N.map ρ.toMonoidHom = N := by
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · rintro x ⟨n, hn, rfl⟩
-    exact hN n hn
-  · rw [Subgroup.card_map_of_injective ρ.injective]
-
-omit [Finite S] in
-theorem rho_mem_center (ρ : MulAut S) {z : S} (hz : z ∈ center S) : ρ z ∈ center S := by
-  have hchar : (center S).Characteristic := Subgroup.centerCharacteristic
-  exact Subgroup.characteristic_iff_map_le.mp hchar ρ ⟨z, hz, rfl⟩
 
 omit [Finite S] in
 theorem rho_mem_commutator (ρ : MulAut S) {g : S} (hg : g ∈ commutator S) :

@@ -1,8 +1,10 @@
 module
 
-public import CFSG.Quasithin.Vol2.KGFactJ4M4GenSpec
 public import CFSG.Quasithin.Vol2.KGFactJ4GenL52
 public import CFSG.Quasithin.Vol2.Ch4Sec4G443J4GB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import Certificates.Certificate589301
 
 public section
 
@@ -46,11 +48,11 @@ theorem card_centralizer_eq_two_mul_perfectCore
       2 * Nat.card ↥(perfectCore (Subgroup.centralizer ({z} : Set J))) := by
   obtain ⟨g, hg⟩ := hz
   have hF : J4Facts := j4Facts
-  have : Finite J := Nat.finite_of_card_ne_zero (by rw [card_J hF]; norm_num)
+  have : Finite J := Nat.finite_of_card_ne_zero (by rw [J4Facts.cardJ hF]; norm_num)
   set φ := (MulAut.conj g).toMonoidHom with hφ
   have h1 : Subgroup.centralizer ({z} : Set J) =
       (Subgroup.centralizer ({CFSG.Quasithin.J4Loc.z0} : Set J)).map φ := by
-    rw [hφ, CFSG.Quasithin.H13.J4.map_centralizer_singleton, MulAut.conj_apply, hg]
+    rw [hφ, map_centralizer_singleton_eq, MulAut.conj_apply, hg]
   have hB : perfectCore (Subgroup.centralizer ({z} : Set J)) = J4M2.B0grp.map φ := by
     rw [h1, ← map_perfectCore, show Subgroup.centralizer ({CFSG.Quasithin.J4Loc.z0} : Set J) =
       J4M2.M2 from rfl, JM.perfectCore_M2 hF]
@@ -61,9 +63,9 @@ theorem card_centralizer_eq_two_mul_perfectCore
 theorem c_mem_perfectCore
     (hz : ∃ g : J, z1Elt = g * CFSG.Quasithin.J4Loc.z0 * g⁻¹) :
     cElt ∈ perfectCore (Subgroup.centralizer ({z1Elt} : Set J)) := by
-  obtain ⟨-, hc11, hcz, -, -⟩ := chkGen_facts
+  obtain ⟨-, hc11, hcz, -, -⟩ := Certificates.certificate589301
   have hF : J4Facts := j4Facts
-  have : Finite J := Nat.finite_of_card_ne_zero (by rw [card_J hF]; norm_num)
+  have : Finite J := Nat.finite_of_card_ne_zero (by rw [J4Facts.cardJ hF]; norm_num)
   have hn : cElt ^ (2 * 5 + 1) = 1 := by
     rw [show 2 * 5 + 1 = 11 from rfl]
     exact hc11

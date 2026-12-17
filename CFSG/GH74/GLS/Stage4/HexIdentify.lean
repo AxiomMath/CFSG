@@ -108,7 +108,7 @@ theorem lieModel_g2_of_rankTwoData
     (hp : p.Prime) (hf : 1 ≤ f) (hq : 3 ≤ p ^ f) (hcard : Nat.card F = p ^ f)
     (h : G2RankTwoData F G (hcard ▸ hq)) : LieModel G .G2 0 p f := by
   obtain ⟨e⟩ := g2_of_rankTwoData h
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm
+  exact LieModel.of_mulEquiv e.symm
     (CFSG.Timmesfeld.lieModel_G2_quotient hp hf hq hcard)
 
 theorem g2RankTwoData_of_glueData
@@ -169,7 +169,7 @@ theorem lieModel_d4_of_rankTwoData
     LieModel G .trialityD4 0 p f := by
   obtain ⟨e⟩ := d4_of_rankTwoData h
   subst hqpf
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm
+  exact LieModel.of_mulEquiv e.symm
     (CFSG.Timmesfeld.lieModel_twistedD4_quotient hp hf hK σ hσq)
 
 theorem d4RankTwoData_of_glueData

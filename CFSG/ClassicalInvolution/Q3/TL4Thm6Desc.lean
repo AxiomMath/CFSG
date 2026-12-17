@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL3TwistQuot
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -16,10 +17,6 @@ section Lift
 variable {Y : Type} [Group Y] [Finite Y] {N : Subgroup Y} [N.Normal] {R : Subgroup Y}
   {S : Sylow 2 R} {t : Y}
 
-omit [Finite Y] [N.Normal] in
-theorem card_conjSub (g : Y) (H : Subgroup Y) : Nat.card (conjSub g H) = Nat.card H :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
 omit [Finite Y] in
 theorem conjSub_inf_eq_bot {H : Subgroup Y} (hH : H ⊓ N = ⊥) (g : Y) : conjSub g H ⊓ N = ⊥ := by
   rw [eq_bot_iff]
@@ -33,18 +30,13 @@ theorem conjSub_inf_eq_bot {H : Subgroup Y} (hH : H ⊓ N = ⊥) (g : Y) : conjS
     _ = 1 := by rw [h1]; group
 
 omit [Finite Y] in
-theorem card_map_of_inf_eq_bot {H : Subgroup Y} (hH : H ⊓ N = ⊥) :
-    Nat.card (H.map (QuotientGroup.mk' N)) = Nat.card H :=
-  (Nat.card_congr (TwistQ.mapEquiv (N := N) hH).toEquiv).symm
-
-omit [Finite Y] in
 theorem card_of_mem_conjClass_map (hRN : R ⊓ N = ⊥) {M : Subgroup (Y ⧸ N)}
     (hM : M ∈ CoreAssembly.conjClass (tightCore (R.map (QuotientGroup.mk' N)))) :
     Nat.card M = Nat.card (tightCore R) := by
   obtain ⟨g, rfl⟩ := hM
   have hK : tightCore R ⊓ N = ⊥ :=
     le_bot_iff.mp ((inf_le_inf_right N (tightCore_le R)).trans hRN.le)
-  rw [card_conjSub, ← TwistQ.tightCore_map hRN, card_map_of_inf_eq_bot hK]
+  rw [NDB.NDBG.card_conjSub, ← TwistQ.tightCore_map hRN, card_map_of_inf_eq_bot hK]
 
 theorem mem_omegaNbr_of_map (hd : TightDatum R S t) (hNc : N ≤ Subgroup.center Y)
     (hN2 : IsPGroup 2 ↥N) (htN : t ∉ N)
@@ -81,7 +73,7 @@ theorem mem_omegaNbr_of_map (hd : TightDatum R S t) (hNc : N ≤ Subgroup.center
       exact hx
   have hcardP : Nat.card P = 2 ^ (Nat.card (conjSub j (tightCore R))).factorization 2 := by
     rw [← card_map_of_inf_eq_bot hPN, hPmap, Subgroup.card_map_of_injective M.subtype_injective,
-      Sylow.card_eq_multiplicity, card_of_mem_conjClass_map hRN hM, card_conjSub]
+      Sylow.card_eq_multiplicity, card_of_mem_conjClass_map hRN hM, NDB.NDBG.card_conjSub]
   have hcardQ : Nat.card (P.subgroupOf (conjSub j (tightCore R))) =
       2 ^ (Nat.card (conjSub j (tightCore R))).factorization 2 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPJ).toEquiv, hcardP]

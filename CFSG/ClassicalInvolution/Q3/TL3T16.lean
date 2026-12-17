@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL3T8
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -20,20 +21,6 @@ structure E8Struct (X E : Subgroup G) : Prop where
   cent : ∀ x ∈ X, (∀ e ∈ E, x * e = e * x) → x ∈ E
   core : ∀ Q : Subgroup G, Q ≤ X → (∀ x ∈ X, ∀ q ∈ Q, x * q * x⁻¹ ∈ Q) → IsPGroup 2 Q → Q ≤ E
   index : E.relIndex X = 168
-
-theorem comm_of_sq {E : Subgroup G} (hsq : ∀ e ∈ E, e * e = 1) {a b : G} (ha : a ∈ E)
-    (hb : b ∈ E) : a * b = b * a := by
-  have hab := hsq _ (E.mul_mem ha hb)
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right (hsq a ha)
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right (hsq b hb)
-  calc a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right hab).symm
-    _ = b * a := by rw [mul_inv_rev, ha', hb']
-
-theorem isUniqueInvolution_comm {L : Subgroup G} {z : G} (hz : IsUniqueInvolution L z)
-    {k : G} (hk : k ∈ L) : k * z = z * k := by
-  have h := hz.conj_eq (conjSub_eq_self_of_mem hk)
-  calc k * z = k * z * k⁻¹ * k := by group
-    _ = z * k := by rw [h]
 
 section E8
 
@@ -57,7 +44,7 @@ namespace E8Frame
 variable {E : Subgroup G} {z j e : G} (F : E8Frame E z j e)
 include F
 
-theorem comm {a b : G} (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a := comm_of_sq F.sq ha hb
+theorem comm {a b : G} (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a := four_comm F.sq ha hb
 
 theorem mem_of_mem_klein {v : G} (hv : v ∈ kleinSet z j) : v ∈ E := by
   simp only [kleinSet, Finset.mem_insert, Finset.mem_singleton] at hv
@@ -285,10 +272,10 @@ theorem false_of_e8_commuting {X E L L' : Subgroup G}
     have h2 : (kleinSet z j).card ≤ 4 := Finset.card_le_four
     omega
   have F : E8Frame E z j e := ⟨hcard, hsq, hzE, hjE, hz.ne_one, hj.ne_one, hzj, heE, heV⟩
-  have hkz : ∀ k ∈ L, k * z = z * k := fun k hk => isUniqueInvolution_comm hz hk
+  have hkz : ∀ k ∈ L, k * z = z * k := fun k hk => Sec13.comm_uniqueInvolution hz hk
   have hkj : ∀ k ∈ L, k * j = j * k := fun k hk => hcomm k hk j hj.mem
   have hxz : ∀ x ∈ L', x * z = z * x := fun x hx => (hcomm z hz.mem x hx).symm
-  have hxj : ∀ x ∈ L', x * j = j * x := fun x hx => isUniqueInvolution_comm hj hx
+  have hxj : ∀ x ∈ L', x * j = j * x := fun x hx => Sec13.comm_uniqueInvolution hj hx
   obtain ⟨k, hk, hke, hkk⟩ := F.exists_conj hnorm hcent hLX hL8 hz hzE hkz hkj
   obtain ⟨x, hx, hxe, -⟩ := F.exists_conj hnorm hcent hL'X hL'8 hj hjE hxz hxj
   have hy : x⁻¹ * k ∈ E := by

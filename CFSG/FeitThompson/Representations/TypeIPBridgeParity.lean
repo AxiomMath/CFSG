@@ -42,18 +42,9 @@ noncomputable def finEquivOfNe {ι : Type*} [Fintype ι] {p : ℕ}
 
 variable {G : Type*} [Group G]
 
-theorem subgroupOf_hallCoreIn' (L : Subgroup G) :
-    (hallCoreIn L).subgroupOf L = hallCore ↥L := by
-  rw [hallCoreIn_eq]
-  exact Subgroup.comap_map_eq_self_of_injective L.subtype_injective _
-
 theorem index_hallCore_eq [Finite G] (L : Subgroup G) :
     (hallCore ↥L).index = hallCoreIndex L := by
-  rw [hallCoreIndex_eq, Subgroup.relIndex, subgroupOf_hallCoreIn']
-
-theorem natCard_hallCore_eq (L : Subgroup G) :
-    Nat.card ↥(hallCore ↥L) = Nat.card ↥(hallCoreIn L) :=
-  Nat.card_eq_of_bijective _ (hallCoreEquiv L).bijective
+  rw [hallCoreIndex_eq, Subgroup.relIndex, subgroupOf_hallCoreIn_eq]
 
 theorem indBetween_one_eq [Fintype G] (L : Subgroup G) :
     indBetween (hallCoreIn L) L (1 : ↥(hallCoreIn L) → ℂ)
@@ -247,7 +238,7 @@ theorem bridge_decomposition
   have hconf := isPConfigSetup_of_isPBridgeData hG hdata
   set eI := Fintype.equivFin I with heI
   set eJ := Fintype.equivFin J with heJ
-  have hWS : W₁ ⊔ W₂ ≤ S := sup_le_of_isWitnessedPConfiguration hdata.isPConfig
+  have hWS : W₁ ⊔ W₂ ≤ S := IsWitnessedPConfiguration.le_M_sup_W₁_W₂ hdata.isPConfig
   have hcoreS : hallCoreIn S ⊔ W₁ ≤ S :=
     sup_le (Subgroup.map_subtype_le _) (le_trans le_sup_left hWS)
   have hirr₁ := hdata.isIrrIndexing_W₁
@@ -331,7 +322,7 @@ theorem FCH_type_I_P_bridge_parity
   intro ν hν φ hφ hφ1 βL hβL j₁ hj₁ c b hc hb
   have hoddG := hG.odd_natCard
   have hHnorm : (hallCore ↥L).Normal := hallCore_normal
-  have hcardH : Nat.card ↥(hallCore ↥L) = h := by rw [natCard_hallCore_eq, hh]
+  have hcardH : Nat.card ↥(hallCore ↥L) = h := by rw [TypeIISupport.natCard_hallCore_eq_natCard_hallCoreIn, hh]
   have hidxH : (hallCore ↥L).index = e := by rw [index_hallCore_eq, he]
   set κ := ↑(calLFam L) with hκ
   set ζ : κ → (↥L → ℂ) := fun χ => (χ : ↥L → ℂ) with hζ

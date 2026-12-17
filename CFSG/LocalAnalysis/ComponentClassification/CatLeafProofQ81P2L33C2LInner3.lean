@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33C2LInner1
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -52,23 +54,6 @@ theorem exists_indep_ker (hn : 3 ≤ n) (φ : Fin n → K) {y : Fin n → K} (hy
   refine ⟨x', (hmem x').mp x'.2, LinearIndependent.pair_iff.mpr fun s t hst => hp s t ?_⟩
   exact Subtype.ext (by simpa using hst)
 
-theorem exists_dual_ne_zero (hn : 3 ≤ n) (x y : Fin n → K) :
-    ∃ ρ : Fin n → K, ρ ≠ 0 ∧ ρ ⬝ᵥ x = 0 ∧ ρ ⬝ᵥ y = 0 := by
-  set W := LinearMap.ker (Matrix.of ![x, y]).mulVecLin with hW
-  have hrk := LinearMap.finrank_range_add_finrank_ker (Matrix.of ![x, y]).mulVecLin
-  have hle : Module.finrank K (LinearMap.range (Matrix.of ![x, y]).mulVecLin) ≤ 2 := by
-    have := Submodule.finrank_le (LinearMap.range (Matrix.of ![x, y]).mulVecLin)
-    simpa using this
-  rw [Module.finrank_fin_fun, ← hW] at hrk
-  obtain ⟨ρ, hρ⟩ := Module.finrank_pos_iff_exists_ne_zero.mp (by omega : 0 < Module.finrank K W)
-  have h := LinearMap.mem_ker.mp ρ.2
-  rw [mulVecLin_apply] at h
-  refine ⟨ρ, fun h0 => hρ (Subtype.ext h0), ?_, ?_⟩
-  · rw [dotProduct_comm]
-    simpa [mulVec, Matrix.of_apply] using congrFun h 0
-  · rw [dotProduct_comm]
-    simpa [mulVec, Matrix.of_apply] using congrFun h 1
-
 theorem ringChar_eq_two (h2 : (2 : K) = 0) : ringChar K = 2 := by
   have : CharP K 2 := CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero h2
   exact ringChar.eq K 2
@@ -90,9 +75,9 @@ theorem hasWit_of_rank_one_three [Finite K] (h2 : (2 : K) = 0) (hn : n = 3)
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hmem
     have := hp c (-1) (by rw [hc, neg_smul, one_smul, add_neg_cancel])
     exact one_ne_zero (neg_eq_zero.mp this.2)
-  obtain ⟨χ, hχx, hχW⟩ := exists_dotProduct_of_notMem hxs
+  obtain ⟨χ, hχx, hχW⟩ := exists_vec_of_notMem hxs
   have hχy : χ ⬝ᵥ y = 0 := hχW _ (Submodule.mem_span_singleton_self y)
-  obtain ⟨ρ, hρ0, hρx, hρy⟩ := exists_dual_ne_zero (by omega) x y
+  obtain ⟨ρ, hρ0, hρx, hρy⟩ := exists_ne_zero_dotProduct_eq_zero_pair (by omega) x y
   obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Kˣ)
   have hord : orderOf g = Fintype.card Kˣ := by
     rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_eq_fintype_card]

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.Stroth77.Section42Core
 public import CFSG.CGT.Stroth77.Section42Fusion
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -97,7 +99,7 @@ theorem false_of_harada_four [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ 
   have hconj : ∀ g : G, g⁻¹ * x * g ∉ U := by
     intro g hyU
     have hrz : IsConj ((g⁻¹ * x * g) ^ 2 ^ j) z := by
-      rw [Stroth42.conj_pow', hxz]; exact Stroth42.isConj_of_conj_eq rfl
+      rw [Wreathed.BrauerWong.inv_conj_pow, hxz]; exact Stroth42.isConj_of_conj_eq rfl
     obtain ⟨p, hpU, hp⟩ :=
       Stroth42.exists_conj_pow_eq hPU hz2 hz1 h3 (hpowD _ (hUS hyU) j hj) hrz
     have hy'U : p⁻¹ * (g⁻¹ * x * g) * p ∈ U := U.mul_mem (U.mul_mem (U.inv_mem hpU) hyU) hpU
@@ -112,7 +114,7 @@ theorem false_of_harada_four [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ 
     rintro h1; apply hgU; rw [hy, h1]; simp
   obtain ⟨l, hlj, hl, hlj'⟩ := Stroth42.exists_pow_eq_of_even hxz hz2 hz1 hk
   have hrz : IsConj (y ^ 2 ^ l) z := by
-    rw [hy, Stroth42.conj_pow', hl]; exact Stroth42.isConj_of_conj_eq rfl
+    rw [hy, Wreathed.BrauerWong.inv_conj_pow, hl]; exact Stroth42.isConj_of_conj_eq rfl
   have h22 := Stroth42.mul_self_eq_one_of_isConj hrz hz2
   rcases (show l = 0 ∨ l = 1 ∨ 2 ≤ l by omega) with rfl | rfl | hl2
   · apply h6 y hgS hgU
@@ -130,6 +132,6 @@ theorem false_of_harada_four [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ 
       have := U.mul_mem (U.mul_mem hpU h') (U.inv_mem hpU)
       rwa [show p * (p⁻¹ * y * p) * p⁻¹ = y by group] at this)
     exact h8 _ hy'S hy'U l (by omega) hp
-      (by rw [Stroth42.conj_pow', hy, Stroth42.conj_pow', hlj']; group)
+      (by rw [Wreathed.BrauerWong.inv_conj_pow, hy, Wreathed.BrauerWong.inv_conj_pow, hlj']; group)
 
 end CFSG.CGT.Stroth77.Stroth47

@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.S11d.LieCentralizerBlock
 public import CFSG.RankThree.PartOne.KC.UnitaryRigidityBlock
 public import CFSG.LinearAlgebra.OddSolvableUnitary.ExtraspecialModule
 public import CFSG.RankThree.PartOne.S15K.CommonEigen
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -26,14 +28,6 @@ theorem natCast_ne_zero_of_char_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : (
   intro h0
   have := (CharP.cast_eq_zero_iff K 2 p).mp h0
   exact hp2 ((Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp this).symm
-
-theorem not_dvd_pred_of_dvd_succ {p q : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hq : 1 ≤ q)
-    (hpq : p ∣ q + 1) : ¬ p ∣ q - 1 := by
-  intro hd
-  have h2 : p ∣ (q + 1) - (q - 1) := Nat.dvd_sub hpq hd
-  have : (q + 1) - (q - 1) = 2 := by omega
-  rw [this] at h2
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2)
 
 theorem bar_mul_eq_one_of_pow_eq {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ 2 ^ f + 1) {μ c : K}
     (hμ : μ ^ p = c) (hc : h.bar c * c = 1) : h.bar μ * μ = 1 := by

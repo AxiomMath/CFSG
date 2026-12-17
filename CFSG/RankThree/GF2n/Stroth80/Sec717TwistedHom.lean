@@ -85,7 +85,7 @@ private theorem symm_comp_smul_map {K : Type*} [Field K] (σ : K ≃+* K)
   ext i
   simp only [Matrix.SpecialLinearGroup.smul_def, Matrix.smul_eq_mulVec, Matrix.mulVec,
     dotProduct, Matrix.SpecialLinearGroup.map_apply_coe, 
-    Matrix.map_apply, map_sum, map_mul, RingEquiv.coe_toRingHom, RingEquiv.symm_apply_apply]
+    Matrix.map_apply, map_sum, map_mul, RingHom.coe_coe, RingEquiv.symm_apply_apply]
 
 theorem eq_scalar_of_sl4HomW3 (hW3 : SL4HomW3Statement) {K : Type} [Field K] [Finite K]
     [CharP K 2] [Algebra (ZMod 2) K] (hK : 4 ≤ Nat.card K)
@@ -110,7 +110,7 @@ theorem eq_scalar_of_sl4HomW3 (hW3 : SL4HomW3Statement) {K : Type} [Field K] [Fi
     rw [hcj]
     ext w
     simp only [LinearMap.smul_apply, LinearMap.comp_apply, LinearMap.id_apply,
-      LinearEquiv.coe_coe, map_smul]
+      LinearEquiv.coe_toLinearMap, map_smul]
     rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one PartOne.K159.Klein.rho]
     rfl
   let cjQ : Matrix.SpecialLinearGroup (Fin 4) K → (Module.End K (Fin 3 ⊕ Fin 3 → K) ⧸ I) →ₗ[K]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item426RestInner
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -11,26 +12,6 @@ theorem restNumerics_A7 : RestNumerics 2520 :=
 
 theorem restNumerics_M22 : RestNumerics 443520 :=
   ⟨by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num, by norm_num⟩
-
-theorem twentySeven_dvd_sl {q : ℕ} (hq : q % 3 = 1) :
-    27 ∣ q ^ 3 * (q ^ 2 - 1) * (q ^ 3 - 1) := by
-  obtain ⟨k, rfl⟩ : ∃ k, q = 3 * k + 1 := ⟨q / 3, by omega⟩
-  have h1 : (3 * k + 1) ^ 2 - 1 = 3 * k * (3 * k + 2) :=
-    Nat.sub_eq_of_eq_add (by ring)
-  have h2 : (3 * k + 1) ^ 3 - 1 = 9 * k * (3 * k ^ 2 + 3 * k + 1) :=
-    Nat.sub_eq_of_eq_add (by ring)
-  rw [h1, h2]
-  exact ⟨(3 * k + 1) ^ 3 * (k * (3 * k + 2)) * (k * (3 * k ^ 2 + 3 * k + 1)), by ring⟩
-
-theorem twentySeven_dvd_su {q : ℕ} (hq : q % 3 = 2) :
-    27 ∣ q ^ 3 * (q ^ 2 - 1) * (q ^ 3 + 1) := by
-  obtain ⟨k, rfl⟩ : ∃ k, q = 3 * k + 2 := ⟨q / 3, by omega⟩
-  have h1 : (3 * k + 2) ^ 2 - 1 = 3 * (k + 1) * (3 * k + 1) :=
-    Nat.sub_eq_of_eq_add (by ring)
-  have h2 : (3 * k + 2) ^ 3 + 1 = 9 * (3 * k ^ 3 + 6 * k ^ 2 + 4 * k + 1) := by ring
-  rw [h1, h2]
-  exact ⟨(3 * k + 2) ^ 3 * ((k + 1) * (3 * k + 1)) * (3 * k ^ 3 + 6 * k ^ 2 + 4 * k + 1),
-    by ring⟩
 
 theorem cube_dvd_of_dvd_three_pow_mul {q M' : ℕ} (hq : ¬ 3 ∣ q) (a : ℕ)
     (h : q ^ 3 ∣ 3 ^ a * M') : q ^ 3 ∣ M' := by

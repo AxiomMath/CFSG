@@ -44,7 +44,7 @@ theorem cti_commuting_block_hn_overgroup_exclusion
     (bot_le : (⊥ : Subgroup (L ⧸ center L)) ≤ center (L ⧸ center L))
     (by rw [hS K₁ hK₁ K₂ hK₂ hne, hS K₂ hK₂ K₁ hK₁ hne.symm])
   rw [hS K₁ hK₁ K₂ hK₂ hne, Nat.card_congr QuotientGroup.quotientBot.toEquiv,
-    Nat.card_congr e.toEquiv, HNSchreier.card_HN] at hsq
+    Nat.card_congr e.toEquiv, CFSG.Sporadic.HN.card_HN] at hsq
   norm_num at hsq
 
 end CFSG.Sporadic.HNOddCore

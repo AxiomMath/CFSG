@@ -7,6 +7,8 @@ public import CFSG.Quasithin.Background.B5FinS8Schur
 public import CFSG.Quasithin.Background.InternalSecISec
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S152UAut
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -22,9 +24,6 @@ namespace S126Ex
 
 @[expose] def blk (i : Fin 8) : Bool := decide (i.val < 4)
 
-theorem perm_apply_inv (σ : Perm (Fin 8)) (x : Fin 8) : σ (σ⁻¹ x) = x := by
-  rw [← Perm.mul_apply, mul_inv_cancel, Perm.one_apply]
-
 @[expose] def presSub : Subgroup (Perm (Fin 8)) where
   carrier := {σ | (∀ i, σ (partner i) = partner (σ i)) ∧
     ∀ i j, (blk i = blk j ↔ blk (σ i) = blk (σ j))}
@@ -34,10 +33,10 @@ theorem perm_apply_inv (σ : Perm (Fin 8)) (x : Fin 8) : σ (σ⁻¹ x) = x := b
     fun i j => (hτ.2 i j).trans (hσ.2 _ _)⟩
   inv_mem' := fun {σ} hσ => ⟨fun i => by
       apply σ.injective
-      rw [perm_apply_inv, hσ.1, perm_apply_inv],
+      rw [CFSG.perm_apply_inv, hσ.1, CFSG.perm_apply_inv],
     fun i j => by
       have := hσ.2 (σ⁻¹ i) (σ⁻¹ j)
-      rw [perm_apply_inv, perm_apply_inv] at this
+      rw [CFSG.perm_apply_inv, CFSG.perm_apply_inv] at this
       exact this.symm⟩
 
 theorem P8_le_presSub : CFSG.QuasithinUnique.Claim2526.P8 ≤ presSub := by
@@ -70,8 +69,8 @@ theorem exists_conj_le_P8 {Q : Subgroup (Perm (Fin 8))} (hQ : IsPGroup 2 Q) :
     ∃ g : Perm (Fin 8), ∀ q ∈ Q, g⁻¹ * q * g ∈ CFSG.QuasithinUnique.Claim2526.P8 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hfact : (Nat.card (Perm (Fin 8))).factorization 2 = 7 := by
-    rw [CFSG.QuasithinUnique.Claim2526.card_perm_fin8, show (40320 : ℕ) = 2 ^ 7 * 315 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [CFSG.card_perm8, show (40320 : ℕ) = 2 ^ 7 * 315 by norm_num,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   let S : Sylow 2 (Perm (Fin 8)) := Sylow.ofCard CFSG.QuasithinUnique.Claim2526.P8 (by
@@ -179,7 +178,7 @@ theorem frame126Exists_of (h1222 : Stmt12_2_2) : Frame126Exists := by
     rw [← hm, B5FinS8.act8_mk]
     exact h1
   have hTN : autOn T V ≤ Subgroup.normalizer (autOn L V : Set (MulAut ↥V)) :=
-    autOn_le_normalizer_autOn hTV hLV hTL
+    QuasithinUnique.Setup.Lift.autOn_le_normalizer_autOn hTV hLV hTL
   let θ := CFSG.QuasithinUnique.Claim2526.thetaHom (autOn L V) πE.symm
   let ρ : ↥(autOn T V) →* Perm (Fin 8) := θ.comp (Subgroup.inclusion hTN)
   have hρ2 : IsPGroup 2 ρ.range :=
@@ -189,7 +188,7 @@ theorem frame126Exists_of (h1222 : Stmt12_2_2) : Frame126Exists := by
   have hT : ∀ (a : ↥(autOn T V)) (v : ↥V),
       βV ((a : MulAut ↥V) v) = B5FinS8.act8 (ρ a) (βV v) := by
     intro a v
-    obtain ⟨t, ht, htT, hta⟩ := mem_autOn_iff_exists.mp a.2
+    obtain ⟨t, ht, htT, hta⟩ := FLc.mem_autOn_iff.mp a.2
     have hZ : ∀ w : ↥V, βV w = 1 → βV ((a : MulAut ↥V) w) = 1 := by
       intro w hw
       rw [hβVk] at hw ⊢
@@ -302,7 +301,7 @@ theorem frame126Exists_of (h1222 : Stmt12_2_2) : Frame126Exists := by
     group
   · intro t ht
     have hta : conjAct V ⟨t, hTV ht⟩ ∈ autOn T V :=
-      mem_autOn_iff_exists.mpr ⟨t, hTV ht, ht, rfl⟩
+      FLc.mem_autOn_iff.mpr ⟨t, hTV ht, ht, rfl⟩
     set a : ↥(autOn T V) := ⟨_, hta⟩
     refine ⟨g⁻¹ * ρ a * g, presPart_of_mem (P8_le_presSub (hg _ ⟨a, rfl⟩)), fun v w hvw => ?_⟩
     have hw : w = (a : MulAut ↥V) v := Subtype.ext hvw

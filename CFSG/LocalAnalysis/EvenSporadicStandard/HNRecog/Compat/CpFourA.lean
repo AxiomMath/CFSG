@@ -13,11 +13,6 @@ open Section3
 
 variable {G G' : Type} [Group G] [Group G'] {a z : G} {a' z' : G'} {α : G → G'}
 
-private theorem sq_eq_one_of_orderOf_eq_two {X : Type*} [Group X] {x : X} (hx : orderOf x = 2) :
-    x * x = 1 := by
-  rw [← pow_two, ← hx]
-  exact pow_orderOf_eq_one x
-
 theorem cp_exists_perp_4A (h : F5Std a z) {y : G} (hy : y ∈ orb4A a z a) :
     ∃ d, d ∈ orb2A a a ∩ orb2A a y := by
   have hpart := h.loc.tableV.self.partition
@@ -50,8 +45,8 @@ theorem cp_exists_perp_4A (h : F5Std a z) {y : G} (hy : y ∈ orb4A a z a) :
 theorem cp_not_comm_of_orb4A (h : F5Std a z) {y : G} (hy : y ∈ orb4A a z a) :
     a * y ≠ y * a := by
   intro hcomm
-  have ha2 : a * a = 1 := sq_eq_one_of_orderOf_eq_two h.typ.orderOf_a
-  have hy2 : y * y = 1 := sq_eq_one_of_orderOf_eq_two (h.orderOf_eq_two (Or.inl hy.1))
+  have ha2 : a * a = 1 := Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf h.typ.orderOf_a
+  have hy2 : y * y = 1 := Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf (h.orderOf_eq_two (Or.inl hy.1))
   have hsq : (a * y) ^ 2 = 1 := by
     rw [pow_two]
     calc a * y * (a * y) = a * (y * a) * y := by group
@@ -115,7 +110,7 @@ theorem cp_agree_trans (F : Fam a α) (ha : orderOf a = 2) {y d r r' : G}
     (h2 : F.app d y = F.app r' y ∨ F.app d y = F.app r' (a * y * a⁻¹)) :
     F.app r y = F.app r' y ∨ F.app r y = F.app r' (a * y * a⁻¹) := by
   have hc2 : α a * α a = 1 :=
-    sq_eq_one_of_orderOf_eq_two (((cp_alpha_iso F ha).orderOf_eq (self_mem_Gx a)).trans ha)
+    Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf (((cp_alpha_iso F ha).orderOf_eq (self_mem_Gx a)).trans ha)
   have hci : (α a)⁻¹ = α a := inv_eq_of_mul_eq_one_right hc2
   rw [cp_app_conj_a F hr, hci] at h1
   rw [cp_app_conj_a F hr', hci] at h2 ⊢

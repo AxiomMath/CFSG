@@ -63,15 +63,6 @@ theorem image_union_map (e : G ≃* G') (A₁ A₂ : Subgroup G) :
   rw [Set.image_union, Subgroup.coe_map, Subgroup.coe_map]
   rfl
 
-theorem pRank_map_mulEquiv [Finite G] [Finite G'] (e : G ≃* G') (A : Subgroup G) :
-    pRank 2 (A.map e.toMonoidHom) = pRank 2 A := by
-  apply le_antisymm
-  · have h := CFSG.SectionRank.pRank_le_map (p := 2) (by norm_num) e.symm.toMonoidHom
-      e.symm.injective (A.map e.toMonoidHom)
-    rwa [Subgroup.map_map, show e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id G by
-      ext; simp, Subgroup.map_id] at h
-  · exact CFSG.SectionRank.pRank_le_map (p := 2) (by norm_num) e.toMonoidHom e.injective A
-
 theorem Hyp.map_mulEquiv [Finite G] [Finite G'] {S : Sylow 2 G} {A₁ A₂ : Subgroup G}
     (h : Hyp S A₁ A₂) (e : G ≃* G') :
     Hyp (S.mapSurjective (show Function.Surjective e.toMonoidHom from e.surjective))

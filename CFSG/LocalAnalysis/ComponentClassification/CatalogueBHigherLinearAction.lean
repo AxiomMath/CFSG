@@ -166,3 +166,66 @@ theorem innerDiagonalAction_mk_matrix (n : ℕ) (K : Type u) [Field K]
 end
 
 end CFSG.ComponentClassification.CatalogueBHigherLinearAction
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.FieldIndex
+open Matrix
+open CFSG.ComponentClassification.CatalogueBHigherLinearAction
+open scoped commutatorElement
+variable {F : Type} [Field F] {n : ℕ}
+
+public theorem _root_.CFSG.ComponentClassification.RankTwoClassical.slConjugation_toGL_eq_mul_mul_inv (s x : SpecialLinearGroup (Fin n) F) :
+    slConjugation n F (SpecialLinearGroup.toGL s) x = s * x * s⁻¹ := by
+  apply SpecialLinearGroup.toGL_injective
+  rw [toGL_slConjugation, map_mul, map_mul, map_inv]
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.FieldIndex
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_2.GraphLiftAux
+open CFSG.ComponentClassification.CatalogueBHigherLinearAction
+open Matrix
+open scoped MatrixGroups Matrix
+
+public theorem slConjugation_toGL_apply_three {K : Type} [Field K] (g h : SL(3, K)) :
+    slConjugation 3 K
+      (SpecialLinearGroup.toGL g) h = g * h * g⁻¹ := by
+  apply SpecialLinearGroup.toGL_injective
+  rw [CFSG.ComponentClassification.CatalogueBHigherLinearAction.toGL_slConjugation]
+  simp [map_mul, map_inv]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_2.GraphLiftAux
+
+namespace CFSG.ComponentClassification.GSThmB.Pump516
+open CFSG
+open Subgroup
+open Matrix
+open CFSG.ComponentClassification.CatalogueBHigherLinearAction
+
+public theorem _root_.CFSG.OddStandard.HigherRank.LinUnit.lu_conj_mk_eq_innerDiagonalAction {n : ℕ} {K : Type} [Field K]
+    (g : SpecialLinearGroup (Fin n) K) :
+    MulAut.conj ((QuotientGroup.mk' (center (SpecialLinearGroup (Fin n) K)) g :
+        ProjectiveSpecialLinearGroup (Fin n) K)) =
+      innerDiagonalAction n K (SpecialLinearGroup.toGL g) := by
+  ext y
+  obtain ⟨h, rfl⟩ := QuotientGroup.mk'_surjective (center (SpecialLinearGroup (Fin n) K)) y
+  rw [innerDiagonalAction_mk, MulAut.conj_apply, ← map_mul, ← map_inv, ← map_mul]
+  congr 1
+  apply Subtype.ext
+  rw [slConjugation_matrix]
+  simp [Matrix.inv_def, g.2]
+
+end CFSG.ComponentClassification.GSThmB.Pump516
+
+namespace CFSG.ClassicalInvolution.Balance.StrongBalance.Linear
+open CFSG.ComponentClassification.CatalogueBHigherLinearAction (slConjugation slConjugation_matrix)
+open scoped MatrixGroups
+variable {n : ℕ} {k : Type} [Field k]
+
+public theorem slConjugation_toGL (x z : SL(n, k)) :
+    slConjugation n k (Matrix.SpecialLinearGroup.toGL x) z = x * z * x⁻¹ := by
+  apply Matrix.SpecialLinearGroup.toGL_injective
+  rw [CFSG.ComponentClassification.CatalogueBHigherLinearAction.toGL_slConjugation, map_mul,
+    map_mul, map_inv]
+
+end CFSG.ClassicalInvolution.Balance.StrongBalance.Linear

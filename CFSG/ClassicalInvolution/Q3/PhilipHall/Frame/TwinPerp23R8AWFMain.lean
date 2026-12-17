@@ -65,7 +65,7 @@ theorem exists_rLayer_conj (hc : P23Cfg n Y R S t K' W u e g) {d : Y}
   have hWE := w_le_rLayer hc
   have hdE : conjSub d W ≤ rLayer (Om R) e := by
     have h := conjSub_mono (n := d) hWE
-    rwa [conjSub_rLayer_eq hΩ hde] at h
+    rwa [TwinMu.Pf3.conjSub_rLayer hΩ hde] at h
   exact exists_mem_conj_of_le hc hWE hdE
 
 theorem p23E8AWFib_proved : P23E8AWFib n := by

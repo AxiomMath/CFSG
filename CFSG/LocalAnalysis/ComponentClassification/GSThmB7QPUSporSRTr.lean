@@ -2,25 +2,15 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33SRE1Comp
 public import CFSG.Walter.AStar.Subnormal
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.ComponentClassification.GSThmB.QPUSpor
 
 open CFSG Subgroup
-
-theorem not_isPGroup_two_of_simple {T : Type*} [Group T] [Finite T] (hs : IsSimpleGroup T)
-    (hna : ∃ a b : T, a * b ≠ b * a) : ¬ IsPGroup 2 T := by
-  intro hP
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Nontrivial T := hs.toNontrivial
-  have hc := hP.center_nontrivial
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center T) with h | h
-  · rw [h] at hc
-    exact (Subgroup.nontrivial_iff_ne_bot _).mp hc rfl
-  · obtain ⟨a, b, hab⟩ := hna
-    have hb : b ∈ center T := h ▸ mem_top b
-    exact hab (mem_center_iff.1 hb a)
 
 theorem le_pPrimeCore_of_isSubnormal {G : Type*} [Group G] [Finite G] {X : Subgroup G}
     (hX : X.IsSubnormal) (hodd : Nat.Coprime 2 (Nat.card X)) : X ≤ pPrimeCore 2 G := by
@@ -30,32 +20,6 @@ theorem le_pPrimeCore_of_isSubnormal {G : Type*} [Group G] [Finite G] {X : Subgr
     exact le_sSup ⟨normal_top, by rw [card_top]; exact hodd⟩
   rw [htop, ← MonoidHom.range_eq_map, range_subtype] at h1
   exact h1
-
-theorem map_centralizer_normal {M S : Type*} [Group M] [Group S] (φ : M →* S)
-    (hφ : Function.Surjective φ) (hcen : φ.ker ≤ center M) (t : M) :
-    (((centralizer ({t} : Set M)).map φ).subgroupOf
-      (centralizer ({φ t} : Set S))).Normal := by
-  constructor
-  rintro ⟨_, hc⟩ ⟨c, hcC, rfl⟩ ⟨u, hu⟩
-  obtain ⟨s, rfl⟩ := hφ u
-  rw [mem_subgroupOf]
-  refine ⟨s * c * s⁻¹, ?_, by simp⟩
-  have hz : t⁻¹ * (s⁻¹ * t * s) ∈ φ.ker := by
-    rw [MonoidHom.mem_ker, map_mul, map_inv, map_mul, map_mul, map_inv]
-    have hu' : φ s * φ t = φ t * φ s := (mem_centralizer_singleton_iff.1 hu)
-    calc (φ t)⁻¹ * ((φ s)⁻¹ * φ t * φ s) = (φ t)⁻¹ * ((φ s)⁻¹ * (φ t * φ s)) := by group
-      _ = (φ t)⁻¹ * ((φ s)⁻¹ * (φ s * φ t)) := by rw [hu']
-      _ = 1 := by group
-  have hzc := mem_center_iff.1 (hcen hz)
-  have hct : c * t = t * c := mem_centralizer_singleton_iff.1 hcC
-  rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-  have h1 : c * (s⁻¹ * t * s) = (s⁻¹ * t * s) * c := by
-    set z := t⁻¹ * (s⁻¹ * t * s) with hz'
-    have e : s⁻¹ * t * s = t * z := by rw [hz']; group
-    rw [e, ← mul_assoc, hct, mul_assoc, hzc c, ← mul_assoc]
-  calc s * c * s⁻¹ * t = s * (c * (s⁻¹ * t * s)) * s⁻¹ := by group
-    _ = s * ((s⁻¹ * t * s) * c) * s⁻¹ := by rw [h1]
-    _ = t * (s * c * s⁻¹) := by group
 
 theorem exists_subnormal_of_cover {M S T : Type*} [Group M] [Group S] [Group T] [Finite M]
     (φ : M →* S) (hφ : Function.Surjective φ) (hker : IsPGroup 2 φ.ker)
@@ -75,7 +39,7 @@ theorem exists_subnormal_of_cover {M S T : Type*} [Group M] [Group S] [Group T] 
     rintro _ ⟨c, hc, rfl⟩
     have hc' : Commute c t := mem_centralizer_singleton_iff.1 hc
     exact mem_centralizer_singleton_iff.2 (hc'.map φ)
-  have hAn := map_centralizer_normal φ hφ hcen t
+  have hAn := normal_map_centralizer φ hφ hcen t
   have hOC : pPrimeCore 2 ↥C = ⊥ := by
     set P := ((pPrimeCore 2 ↥C).map C.subtype).map φ with hP
     have hPA : P ≤ A := map_mono (map_subtype_le _)
@@ -92,7 +56,7 @@ theorem exists_subnormal_of_cover {M S T : Type*} [Group M] [Group S] [Group T] 
       rw [← hyx]
       rfl
     have hPsn : (P.subgroupOf C').IsSubnormal :=
-      HarrisLit.L33.SR.E1.isSubnormal_subgroupOf_trans hPA hAC' hPn.isSubnormal hAn
+      isSubnormal_subgroupOf_of_normal hPA hAC' hPn.isSubnormal hAn
     have hPodd : Nat.Coprime 2 (Nat.card (P.subgroupOf C')) := by
       have h1 : Nat.card (P.subgroupOf C') = Nat.card P :=
         Nat.card_congr (subgroupOfEquivOfLe (hPA.trans hAC')).toEquiv
@@ -152,7 +116,7 @@ theorem exists_subnormal_of_cover {M S T : Type*} [Group M] [Group S] [Group T] 
       exact congrArg Subtype.val h2
     · exfalso
       have : Finite T := Finite.of_equiv _ eJ.toEquiv
-      apply not_isPGroup_two_of_simple hTs hTna
+      apply not_isPGroup_of_simple_nonabelian hTs hTna
       have hNP : IsPGroup 2 N := by
         intro n
         obtain ⟨k, hk⟩ := hker ⟨(n : J), n.2⟩
@@ -175,7 +139,7 @@ theorem exists_subnormal_of_cover {M S T : Type*} [Group M] [Group S] [Group T] 
         exact ⟨⟨j, hJC hj⟩, hj, rfl⟩
       · rintro ⟨⟨c, hc⟩, hcJ, hca⟩
         exact ⟨c, hcJ, congrArg Subtype.val hca⟩
-    exact HarrisLit.L33.SR.E1.isSubnormal_subgroupOf_trans hKA hAC' hsn hAn
+    exact isSubnormal_subgroupOf_of_normal hKA hAC' hsn hAn
   ·
     have hinj : Function.Injective (φ.comp J.subtype) := by
       rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]

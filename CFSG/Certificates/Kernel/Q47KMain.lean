@@ -8,6 +8,9 @@ public import CFSG.Certificates.Kernel.Q47KOSound
 public import CFSG.Certificates.Kernel.Q47KTabSound
 public import CFSG.Certificates.Kernel.Q47KGlue
 import CFSG.Certificates.Kernel.Q47KModelSound
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -33,7 +36,7 @@ theorem projK_sound {a b : Nat} (h : projK a b = true) : projEq7 (matOf 2 a) (ma
   unfold projK at h
   rw [anyN_eq, List.any_eq_true] at h
   obtain ⟨l, hl, h⟩ := h
-  rw [andB_eq, Bool.and_eq_true, notB_eq] at h
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, O8.PA.ctNotB_eq] at h
   unfold projEq7
   rw [List.any_eq_true]
   refine ⟨l, hl, ?_⟩
@@ -109,7 +112,7 @@ theorem ref_sound {d : QD} {OP : List Nat}
   simp only [Bool.and_eq_true] at hrun
   obtain ⟨⟨r1, r2⟩, r3⟩ := hrun
   unfold refPK at hRef
-  simp only [andB_eq, Bool.and_eq_true] at hRef
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hRef
   obtain ⟨f1, f2, f3, f4, f5, f6, f7⟩ := hRef
   have bY := bnd_pin pY
   have bN := bnd_pin pN
@@ -153,10 +156,10 @@ theorem ref_sound {d : QD} {OP : List Nat}
     rw [Bool.and_eq_true] at h ⊢
     refine ⟨?_, ?_⟩
     · rw [← h.1]
-      refine HexaK.any_congr_mem fun j hj => ?_
+      refine KTabPack.any_congr_mem fun j hj => ?_
       rw [l30Tab_get (by rw [d10]; exact List.mem_range.1 hj), mapsIntoM_eq pt _ w1]
     · rw [← h.2]
-      refine HexaK.any_congr_mem fun j hj => ?_
+      refine KTabPack.any_congr_mem fun j hj => ?_
       rw [l30Tab_get (by rw [d10]; exact List.mem_range.1 hj), mapsIntoM_eq pt _ w2]
   ·
     rw [List.all_eq_true]
@@ -164,9 +167,9 @@ theorem ref_sound {d : QD} {OP : List Nat}
     have o1 := List.all_eq_true.1 d15 j hj
     unfold orbK at f3
     have o2 := List.all_eq_true.1 f3 j hj
-    have hp : d.orb[j]! = d.orb.getD j (0, 0) := by rw [FusYK.getElem!_getD]; rfl
+    have hp : d.orb[j]! = d.orb.getD j (0, 0) := by rw [getElem!_getD]; rfl
     rw [← hp] at o2
-    simp only [orB_eq, andB_eq, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq,
+    simp only [HeAutK.oB_eq, CertificateChecks.KernelCo1B.andB_eq_and, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq,
       beq_iff_eq] at o1 o2 ⊢
     by_cases h4 : d.orb[j]!.1 < 4
     · refine Or.inr ⟨⟨h4, ?_⟩, ?_⟩
@@ -185,8 +188,8 @@ theorem ref_sound {d : QD} {OP : List Nat}
           rw [List.all_eq_true] at d13
           rw [List.getD_eq_getElem _ _ (by omega)]
           exact eight_lt (d13 _ (List.getElem_mem _))
-        rw [eLY, FusYK.getElem!_map' (by simpa using hlt), FusYK.getElem!_getD d.orbRep,
-          FusYK.getElem!_getD d.l30]
+        rw [eLY, FusYK.getElem!_map' (by simpa using hlt), getElem!_getD d.orbRep,
+          getElem!_getD d.l30]
         have hd : (default : Array Nat) = #[] := rfl
         rw [hd, mapsInto_eq _ hr]
         exact o3.2
@@ -209,20 +212,20 @@ theorem ref_sound {d : QD} {OP : List Nat}
       rw [List.all_eq_true] at d26
       rw [List.getD_eq_getElem _ _ hi]
       exact d26 _ (List.getElem_mem hi)
-    rw [FusYK.getElem!_getD d.wit, hdW]
+    rw [getElem!_getD d.wit, hdW]
     rcases (by omega : s = 0 ∨ s = 1) with rfl | rfl
     · have e : ((0 : Nat) == 0) = true := rfl
       simp only [e, ↓reduceIte]
       have pg' : PP 64 7 (GG1 k) := PP_bound hsz64 bG1 (by omega)
       have pu : PP 64 7 ((runK 64 7 3 GU1 100).getD j 0) :=
-        pL1 _ (Q47K.getD_mem (by rw [l1]; exact hj))
+        pL1 _ (getD_mem (by rw [l1]; exact hj))
       rw [(bG1 k (by omega)).1, eL1, FusYK.getElem!_map' (by rw [l1]; exact hj)]
       exact witCheck_of bY hyl pg' pu hl hw
     · have e : ((1 : Nat) == 0) = false := rfl
       simp only [e, Bool.false_eq_true, ↓reduceIte]
       have pg' : PP 64 7 (GG2 k) := PP_bound hsz64 bG2 (by omega)
       have pu : PP 64 7 ((runK 64 7 3 GU2 100).getD j 0) :=
-        pL2 _ (Q47K.getD_mem (by rw [l2]; exact hj))
+        pL2 _ (getD_mem (by rw [l2]; exact hj))
       rw [(bG2 k (by omega)).1, eL2, FusYK.getElem!_map' (by rw [l2]; exact hj)]
       exact witCheck_of bY hyl pg' pu hl hw
   · have := enumCheckN_of pN.size pN.bind pN.perm pN.ok pN.fuel
@@ -320,7 +323,7 @@ theorem q47K_sound {d : QD} {m16 m32 : MD} {k16 k32 : ModelK}
     intro t ht h3
     have h := hok t ht
     unfold okT at h
-    rw [andB_eq, orB_eq, notB_eq, h3, Bool.and_eq_true] at h
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, HeAutK.oB_eq, O8.PA.ctNotB_eq, h3, Bool.and_eq_true] at h
     have h' := h.2
     simp only [Bool.not_true, Bool.false_or, List.all_cons, List.all_nil, Bool.and_true,
       Bool.and_eq_true] at h'
@@ -338,7 +341,7 @@ theorem q47K_sound {d : QD} {m16 m32 : MD} {k16 k32 : ModelK}
       (fun k hk => (a3' k hk).2) (fun k hk => (a4' k hk).1) (fun k hk => (a4' k hk).2.1)
     have h := hok t ht
     unfold okT at h
-    rw [andB_eq, andB_eq, Bool.and_eq_true] at h
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
     exact h.1
   · obtain ⟨hNY, hNN, -, -⟩ := hsz
     subst hNY hNN

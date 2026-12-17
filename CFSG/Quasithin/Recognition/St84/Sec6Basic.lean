@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.St84.Sec7Setup
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -38,7 +39,7 @@ theorem QT_le_Q (i : ℤ) : X.QT ≤ X.Q i := by
     intro h
     have := X.vert_injective h
     omega
-  refine le_pCoreOf_of_isPGroup_fixes_two X.hyp (P := X.QT) (pCoreOf_isPGroup' X.GT)
+  refine le_pCoreOf_of_isPGroup_fixes_two X.hyp (P := X.QT) (ASVolI.burnsideI23x_pCoreOf_isPGroup X.GT)
     ((X.QT_le_GT).trans (X.GT_le_Gi i)) hleft (X.adj i) hne ?_ ?_
   · intro q hq
     exact X.QT_fixes_vert (i - 1) hq
@@ -194,7 +195,7 @@ theorem kernel_le_Q_sup_K (i : ℤ) :
     have : Finite ↥(X.Q i) := finite_of_le_stabilizer X.hyp (X.Q_le_Gi i)
     have hcard : Nat.card ↥((X.Q i).subgroupOf C) = Nat.card ↥(X.Q i) :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQC).toEquiv
-    obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (pCoreOf_isPGroup' (X.Gi i))
+    obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi i))
     rw [show ((X.Q i).subgroupOf C).index = (X.Q i).relIndex C from rfl, hcard, hk]
     exact Nat.Coprime.pow_left k
       ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr
@@ -410,7 +411,7 @@ theorem exists_normalizer_K_move {H : Subgroup G} (i : ℤ) (hKH : X.K ≤ H)
   have : Finite ↥F := finite_of_le_stabilizer X.hyp (H := F) (inf_le_left.trans hH)
   have hSF_le : F ⊓ Sw ≤ F := inf_le_left
   have hSF_normF : F ≤ Subgroup.normalizer ((F ⊓ Sw : Subgroup G) : Set G) :=
-    F7.le_normalizer_inf Subgroup.le_normalizer
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
       (hFE.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 E))
 
   have hFsup : X.K ⊔ (F ⊓ Sw) = F := by
@@ -475,7 +476,7 @@ theorem exists_normalizer_K_move {H : Subgroup G} (i : ℤ) (hKH : X.K ≤ H)
     Finite.of_injective (Subgroup.inclusion hKgF) (Subgroup.inclusion_injective _)
   have hKg_inf : conjSub g X.K ⊓ (F ⊓ Sw) = ⊥ :=
     inf_eq_bot_of_odd_of_isPGroup (A := conjSub g X.K) (B := F ⊓ Sw)
-      (by rw [card_conjSub]; exact X.odd_card_K)
+      (by rw [Loc442Q.card_conjSub_eq]; exact X.odd_card_K)
       ((isSylowTwoOf_pCoreOf_edgeStab X.hyp hw).2.1.to_le inf_le_right)
   have hKg_sup : conjSub g X.K ⊔ (F ⊓ Sw) = F := by
     have h1 : Nat.card ↥F = Nat.card ↥X.K * Nat.card ↥(F ⊓ Sw) := by
@@ -489,7 +490,7 @@ theorem exists_normalizer_K_move {H : Subgroup G} (i : ℤ) (hKH : X.K ≤ H)
       have h := CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer
         (F ⊓ Sw) (conjSub g X.K) (hKgF.trans hSF_normF)
         (disjoint_iff.mpr (by rw [inf_comm]; exact hKg_inf))
-      rw [sup_comm, card_conjSub, mul_comm] at h
+      rw [sup_comm, Loc442Q.card_conjSub_eq, mul_comm] at h
       exact h
     refine Subgroup.eq_of_le_of_card_ge (sup_le hKgF inf_le_left) ?_
     rw [h2, ← h1]
@@ -719,7 +720,7 @@ theorem arcStab_le_normalizer_QT_of_isMaxReg {a b : ℤ} (h : X.IsMaxReg a b) :
     have hkc : conjSub g (kernelOnNeighbors Γ G (X.vert b)) =
         kernelOnNeighbors Γ G (X.vert b) :=
       Subgroup.mem_normalizer_iff_map_conj_eq.mp (hker hgG)
-    rw [hW, conjSub_inf, conjSub_eq_of_mem hg, hkc]
+    rw [hW, conjSub_inf, F7.conjSub_eq_of_mem hg, hkc]
   have hW_le_GT : W ≤ X.GT := by
     intro w hw
     obtain ⟨hwA, hwK⟩ := Subgroup.mem_inf.mp hw
@@ -737,13 +738,13 @@ theorem arcStab_le_normalizer_QT_of_isMaxReg {a b : ℤ} (h : X.IsMaxReg a b) :
     refine le_antisymm ?_ ?_
     · exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hQT_W
         (hW_le_GT.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X.GT))
-        (pCoreOf_isPGroup' X.GT)
+        (ASVolI.burnsideI23x_pCoreOf_isPGroup X.GT)
     · have hPleGT : pCoreOf 2 W ≤ X.GT :=
         (CFSG.LieType.BorelTits.pCoreOf_le 2 W).trans hW_le_GT
       have hGTnormP : X.GT ≤ Subgroup.normalizer (pCoreOf 2 W : Set G) :=
         hGTnormW.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 W)
       exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hPleGT hGTnormP
-        (pCoreOf_isPGroup' W)
+        (ASVolI.burnsideI23x_pCoreOf_isPGroup W)
   intro g hg
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   change conjSub g X.QT = X.QT

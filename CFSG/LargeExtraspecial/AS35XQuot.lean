@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.AS35XBasic
 public import CFSG.LargeExtraspecial.AS35XGen
+import CFSG.Shared.LargeExtraspecial.AS35EFiveOne
 
 public section
 
@@ -20,7 +21,7 @@ theorem center_noInvol_X : ∀ c ∈ center S.LbarAsc, c * c = 1 → c = 1 :=
   fun _ hc hcc => eq_one_of_mem_center_X hc hcc
 
 theorem mul_self_X {d : S.LbarAsc} (hd : (d : S.O) ∈ S.DbarAsc) : d * d = 1 :=
-  Subtype.ext (mul_self_of_mem_DbarAsc_X hd)
+  Subtype.ext (asc_mul_self_of_mem hd)
 
 theorem transpositionData_X (hS : S.SixHyp) (hst : S.Asc512Standing) {d : S.O}
     (hd : d ∈ S.DbarAsc) :
@@ -32,7 +33,7 @@ theorem transpositionData_X (hS : S.SixHyp) (hst : S.Asc512Standing) {d : S.O}
   · obtain ⟨x, hx, hxe⟩ := hst.conj d hd e he
     exact ⟨⟨x, hx⟩, Subtype.ext hxe⟩
   · exact S.conj_mem_DbarAsc_L (LbarAsc_le_Mbar_X x.2) he
-  · exact (isTypeA_of_mem_DbarAsc_X hS he).2.1 (by rw [h]; rfl)
+  · exact (AS35V.isTypeA_of_mem_DbarAsc hS he).2.1 (by rw [h]; rfl)
   · rw [← Subgroup.orderOf_coe, Subgroup.coe_mul]
     exact orderOf_mul_le_four_X hS ha hb
   · rw [← Subgroup.orderOf_coe, Subgroup.coe_mul] at h4

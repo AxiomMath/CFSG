@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.GoldschmidtAutM12Fam
 public import CFSG.Quasithin.SteinbergCDUnitaryThreeSylowSixteen
 public import CFSG.RankThree.SteinbergR3ELinearUnitaryOuterOrder
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -70,12 +72,7 @@ theorem exists_orderOf_two_pow_mk {G : Type*} [Group G] {Z : Subgroup G} [Z.Norm
 theorem ordProj_two_eq {n a m : ℕ} (hm : Odd m) (h : n = 2 ^ a * m) : ordProj[2] n = 2 ^ a := by
   have hm0 : m ≠ 0 := hm.pos.ne'
   rw [h, Nat.ordProj_mul 2 (by positivity) hm0, Nat.ordProj_self_pow Nat.prime_two,
-    CFSG.LieType.Steinberg.ordProj_two_of_odd hm, mul_one]
-
-theorem ordProj_two_eq_two {n : ℕ} (hn : n % 4 = 2) : ordProj[2] n = 2 := by
-  obtain ⟨k, hk⟩ : ∃ k, n = 2 ^ 1 * (2 * k + 1) := ⟨n / 4, by omega⟩
-  rw [ordProj_two_eq (by exact ⟨k, rfl⟩) hk]
-  norm_num
+    ordProj_two_of_odd hm, mul_one]
 
 theorem sixteen_le_mul_of_sq_mul {i j : ℕ} (hj : 1 ≤ j)
     (h : 64 ≤ (2 ^ i) ^ 2 * 2 ^ j) : 16 ≤ 2 ^ i * 2 ^ j := by
@@ -152,19 +149,10 @@ theorem exists_quadratic_extension (hK : ringChar K ≠ 2) :
   rw [(AdjoinRoot.powerBasis hirr.ne_zero).finrank, AdjoinRoot.powerBasis_dim,
     Polynomial.natDegree_X_pow_sub_C]
 
-theorem ringChar_ne_two (hodd : Odd (Nat.card K)) : ringChar K ≠ 2 := by
-  intro h2
-  have hp : CharP K 2 := by rw [← h2]; exact ringChar.charP K
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  have h : Nat.card K = 2 ^ (n : ℕ) := by rw [Nat.card_eq_fintype_card, hn]
-  rw [h] at hodd
-  exact (Nat.not_even_iff_odd.mpr hodd) (Nat.even_pow.mpr ⟨even_two, n.ne_zero⟩)
-
 theorem exists_specialLinear_three_orderOf (hodd : Odd (Nat.card K)) :
     ∃ (g : SpecialLinearGroup (Fin 3) K) (k : ℕ),
       orderOf g = 2 ^ k ∧ 2 ^ k = ordProj[2] (Nat.card K ^ 2 - 1) := by
-  obtain ⟨L, hL, hAlg, hrank, hfin⟩ := exists_quadratic_extension (K := K) (ringChar_ne_two hodd)
+  obtain ⟨L, hL, hAlg, hrank, hfin⟩ := exists_quadratic_extension (K := K) (ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd)
   have : Finite L := Module.finite_of_finite K
   have hcardL : Nat.card L = Nat.card K ^ 2 := by
     rw [Module.natCard_eq_pow_finrank (K := K), hrank]
@@ -248,7 +236,7 @@ theorem exists_orderOf_two_pow_projectiveSL {K : Type} [Field K] [Finite K]
     have : 2 ^ 4 ≤ 2 ^ k := by simpa using h16
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp this
   obtain ⟨j, hj, hord⟩ := exists_orderOf_two_pow_mk (Z := scalars 3 K)
-    (fun z hz => CFSG.Quasithin.SteinbergCD.pow_three_eq_one_of_mem_scalars hz) hk4 hg
+    (fun z hz => LocalAnalysis.SteinbergCD.scalars_pow_three hz) hk4 hg
   exact ⟨QuotientGroup.mk g, j, hj, hord⟩
 
 theorem one_le_factorization_two {n : ℕ} (hn : n ≠ 0) (h2 : 2 ∣ n) : 1 ≤ n.factorization 2 :=

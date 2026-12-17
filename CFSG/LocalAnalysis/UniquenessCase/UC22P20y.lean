@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20i
 public import CFSG.GH74.BNPair.Lemma3013
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -11,14 +12,6 @@ open CFSG.Open CFSG.LocalAnalysis.RankThreeUC Subgroup
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem uc22pw_disjoint_of_odd {N A : Subgroup G} (hN : IsPGroup 2 N) (hA : Odd (Nat.card A)) :
-    Disjoint N A := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 hN
-  refine Subgroup.disjoint_of_coprime_natCard ?_
-  rw [hk]
-  exact Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hA)
 
 omit [Finite G] in
 theorem uc22pw_permutes_of_split {T S Ê A : Subgroup G} (hST : S ≤ T)
@@ -151,11 +144,11 @@ theorem uc22pw_conj_complements {N K A₁ A₂ : Subgroup G} (hNK : N ≤ K) (hN
     exact fun h => (Nat.not_even_iff_odd.2 hodd₁) (even_iff_two_dvd.2 h)
   have hd₁ : Disjoint (N.subgroupOf K) (A₁.subgroupOf K) := by
     refine Subgroup.disjoint_def.2 fun {x} hx1 hx2 => ?_
-    have := Subgroup.disjoint_def.1 (uc22pw_disjoint_of_odd hN2 hodd₁) hx1 hx2
+    have := Subgroup.disjoint_def.1 (burnsideAut_disjoint_of_odd hN2 hodd₁) hx1 hx2
     exact Subtype.ext this
   have hd₂ : Disjoint (N.subgroupOf K) (A₂.subgroupOf K) := by
     refine Subgroup.disjoint_def.2 fun {x} hx1 hx2 => ?_
-    have := Subgroup.disjoint_def.1 (uc22pw_disjoint_of_odd hN2 hodd₂) hx1 hx2
+    have := Subgroup.disjoint_def.1 (burnsideAut_disjoint_of_odd hN2 hodd₂) hx1 hx2
     exact Subtype.ext this
   have hsup' : N.subgroupOf K ⊔ A₂.subgroupOf K = N.subgroupOf K ⊔ A₁.subgroupOf K := by
     rw [← Subgroup.subgroupOf_sup hNK h₂K, ← Subgroup.subgroupOf_sup hNK h₁K, hsup]
@@ -274,8 +267,8 @@ theorem uc22pw_exists_inverting {L A : Subgroup G} (hAL : A ≤ L) (hAodd : Odd 
   have hA''odd : Odd (Nat.card A'') := by
     rw [hA'', Subgroup.card_map_of_injective (MulAut.conj w₀).injective]
     exact hA'odd
-  have hd' : Disjoint N A' := uc22pw_disjoint_of_odd hN2 hA'odd
-  have hd'' : Disjoint N A'' := uc22pw_disjoint_of_odd hN2 hA''odd
+  have hd' : Disjoint N A' := burnsideAut_disjoint_of_odd hN2 hA'odd
+  have hd'' : Disjoint N A'' := burnsideAut_disjoint_of_odd hN2 hA''odd
   have hkey : ∀ x ∈ A', w₀ * x * w₀⁻¹ * x ∈ N := by
     intro x hx
     have h1 := hinv x hx

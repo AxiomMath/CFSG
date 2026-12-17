@@ -9,7 +9,6 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCKC1LeavesI1
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKC1LeavesI2
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKC1LeavesJ1
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKC1LeavesZ7
-public import CFSG.LocalAnalysis.StandardType.GGYardstoneHeaderImports
 
 public section
 

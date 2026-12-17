@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.T75Q.Std82
 public import CFSG.CGT.T75Q.OrdersK
 public import CFSG.CGT.T75Q.KerZ
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -23,7 +26,7 @@ theorem inf_center_le_pCore {R : Type} [Group R] {A : Subgroup R} (hA : IsPGroup
 
 theorem isPGroup_subgroupOf {T : Subgroup G} (hWC : IsWC T) (V : Subgroup G) :
     IsPGroup 2 (T.subgroupOf V) := by
-  have hT2 : IsPGroup 2 T := isPGroup_two_of_isElemAbelian hWC.1
+  have hT2 : IsPGroup 2 T := Quasithin.G92.isPGroup_two_of_elem hWC.1
   intro x
   obtain ⟨n, hn⟩ := hT2 ⟨(x : G), Subgroup.mem_subgroupOf.1 x.2⟩
   refine ⟨n, Subtype.ext (Subtype.ext ?_)⟩
@@ -153,7 +156,7 @@ theorem Std82.good_data
     rw [Subgroup.mem_bot]
     exact jMap_injOn_of_natural hTV s.hHN s.hHC hTO hker' (Subgroup.mem_subgroupOf.1 hwH) hwk
   have hmapcard : Nat.card (((hSub T (normIn T₁ T)).subgroupOf V).map (jMap ↥V)) = 322560 := by
-    rw [card_map_of_inf_ker_eq_bot _ _ hinj,
+    rw [Walter.Suzuki.card_map_of_inf_ker_eq_bot _ _ hinj,
       ← card_hSub_of_natural_four s.hTH s.card_T s.hnat]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hHV).toEquiv
   have hdvd : 322560 ∣ Nat.card (jQuot ↥V) :=
@@ -218,10 +221,6 @@ theorem Std82.jMap_surj
 
 end Certified
 
-theorem conj_mul_comm {a z t : G} (h : z * t = t * z) : a * z * t * (a * z)⁻¹ = a * t * a⁻¹ := by
-  calc a * z * t * (a * z)⁻¹ = a * (z * t * z⁻¹) * a⁻¹ := by group
-    _ = a * t * a⁻¹ := by rw [h]; group
-
 theorem Std82.mem_ugen_of_surj (s : Std82 T T₁) {Y : Subgroup G} (hUY : ugen T ≤ Y)
     (hker : (jMap ↥Y).ker = Subgroup.center ↥Y)
     (hsurj : ∀ y : ↥Y, ∃ u : ↥(ugen T), jMap ↥Y y = jMap ↥Y (Subgroup.inclusion hUY u)) {d : G}
@@ -241,7 +240,7 @@ theorem Std82.mem_ugen_of_surj (s : Std82 T T₁) {Y : Subgroup G} (hUY : ugen T
   have hcomm : (z : G) * t = t * (z : G) := (congrArg (fun w : ↥Y => (w : G)) hzt).symm
   have key : y * t * y⁻¹ = (u : G) * t * (u : G)⁻¹ := by
     rw [hyz]
-    exact conj_mul_comm hcomm
+    exact conj_mul_of_comm hcomm
   rw [key]
   exact (ugen T).mul_mem ((ugen T).mul_mem u.2 (s.hTU ht)) ((ugen T).inv_mem u.2)
 

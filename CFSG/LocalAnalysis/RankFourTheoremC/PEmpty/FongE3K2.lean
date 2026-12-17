@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P64AsmTwo
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongE3K2Z
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -38,7 +39,7 @@ theorem kFactP65RankTwoE3_of_kdata (hI713 : GL83.I_7_13_1) (hChevP : KDI278ChevP
     ((Y.subgroupOf X).map (P64Asm.XBar.mk p X)) (P64Asm.XBar.not_top_le hOY hXY)
     (fun S hS hk => P64Asm.normalizer_le_map_of_gamma hp (primeComplementCore (G := ↥X) p)
       (P64Asm.XBar.coprime p X) hU'p (k := 1)
-      (fun S' hS'U hS'1 => P64Asm.normalizer_subgroupOf_le S' (hΓU _ (by
+      (fun S' hS'U hS'1 => am_normalizer_le S' (hΓU _ (by
         rintro _ ⟨s, hs, rfl⟩
         exact hS'U hs) (by rw [pRank_map_subtype hp.one_lt]; exact hS'1))) hS hk)
     (fun S hS hk => P64Asm.XBar.gamma2 hp hQ'p hΓ2 (by rw [← hQb]; exact hS) hk)

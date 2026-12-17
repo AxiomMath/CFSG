@@ -18,11 +18,6 @@ universe u
 
 variable {G : Type u} [Group G]
 
-theorem centralizer_zpowers_eq_singleton (g : G) :
-    Subgroup.centralizer (Subgroup.zpowers g : Set G) =
-      Subgroup.centralizer ({g} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
 theorem normalized_common_fixed_map (J V : Subgroup G)
     (hV : V ≤ Subgroup.normalizer (J : Set G)) :
     let : MulDistribMulAction V J := normalizedSubgroupAction J V hV

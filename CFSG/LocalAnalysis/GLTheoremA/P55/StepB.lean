@@ -16,7 +16,7 @@ variable {G : Type} [Group G] [Finite G]
 private theorem exists_subgroup_card_four_of_isElemAbelian {U : Subgroup G}
     (hU : IsElemAbelian 2 U) (h2 : 2 < Nat.card U) :
     ∃ U' : Subgroup G, U' ≤ U ∧ IsElemAbelian 2 U' ∧ Nat.card U' = 2 ^ 2 := by
-  obtain ⟨n, hn⟩ := CFSG.LocalAnalysis.GLTheoremA.exists_card_eq_pow_of_isElemAbelian
+  obtain ⟨n, hn⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow
     Nat.prime_two hU
   have hn2 : 2 ≤ n := by
     by_contra hlt
@@ -28,7 +28,7 @@ private theorem exists_subgroup_card_four_of_isElemAbelian {U : Subgroup G}
     exact pow_dvd_pow 2 hn2
   obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime 2 hdvd
   refine ⟨K.map U.subtype, Subgroup.map_subtype_le K,
-    CFSG.LocalAnalysis.GLTheoremA.isElemAbelian_mono hU (Subgroup.map_subtype_le K), ?_⟩
+    MovingAround.l1110_isElemAbelian_of_le hU (Subgroup.map_subtype_le K), ?_⟩
   rw [Subgroup.card_map_of_injective U.subtype_injective, hK]
 
 theorem exists_codim_twoRank (h336 : I336UsedAt) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch9Sec3LSide
 public import CFSG.Quasithin.Vol2.Ch9Sec3Red
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -42,7 +44,7 @@ theorem exists_moved (h2 : n = 2)
     classical
     exact Fintype.one_lt_card_iff_nontrivial.mp (by rw [Fintype.card_units, hK4]; norm_num)
   obtain ⟨ω, hω⟩ := exists_ne (1 : Kˣ)
-  have hω3 := pow_three_eq_one_of_card_four hK4 ω
+  have hω3 := burnsideB4h_unq_pow_three hK4 ω
   obtain ⟨b, hbD, hbL, hψb⟩ := exists_mem_of_diag hdiag ω ω⁻¹
   have hbB : b ∈ D ⊓ Subgroup.centralizer ((fsuV T I ⊓ Subgroup.centralizer
       ((T ⊓ fsuL0 T L : Subgroup G) : Set G) : Subgroup G) : Set G) :=

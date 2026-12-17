@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Quaternion
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -11,11 +12,6 @@ open Subgroup
 
 theorem q8_central : ∀ x y : QuaternionGroup 2, (∀ u : QuaternionGroup 2, x * u = u * x) →
     x ≠ 1 → y * y ≠ 1 → x = y * y := by
-  decide
-
-theorem q8_fourth : ∀ x : QuaternionGroup 2, x * x * (x * x) = 1 := by decide
-
-theorem q8_card_roots : (Finset.univ.filter fun x : QuaternionGroup 2 => x * x ≠ 1).card = 6 := by
   decide
 
 variable {G : Type*} [Group G] {K : Subgroup G}
@@ -42,7 +38,7 @@ theorem central_eq_sq (e : K ≃* QuaternionGroup 2) {z y : G} (hz : z ∈ K)
   simpa using congrArg Subtype.val (e.injective h)
 
 theorem fourth_eq_one (e : K ≃* QuaternionGroup 2) {x : G} (hx : x ∈ K) : x * x * (x * x) = 1 := by
-  have h := q8_fourth (e ⟨x, hx⟩)
+  have h := CFSG.q8_fourth (e ⟨x, hx⟩)
   rw [← map_mul, ← map_mul, MulEquiv.map_eq_one_iff] at h
   simpa using congrArg Subtype.val h
 
@@ -59,10 +55,7 @@ theorem ncard_roots (e : K ≃* QuaternionGroup 2) : {y | y ∈ K ∧ y * y ≠ 
     Subtype.val_injective.comp e.symm.injective
   rw [h, Set.ncard_image_of_injective _ hinj,
     Set.ncard_eq_toFinset_card', Set.toFinset_ofPred]
-  exact q8_card_roots
-
-theorem card_of_equiv (e : K ≃* QuaternionGroup 2) : Nat.card K = 8 := by
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
+  exact CFSG.card_sq_ne_one_quaternion
 
 theorem eight_roots {Q₁ Q₂ : Subgroup G} (e₁ : Q₁ ≃* QuaternionGroup 2)
     (e₂ : Q₂ ≃* QuaternionGroup 2) (hc : ⁅Q₁, Q₂⁆ = ⊥) (hcard : Nat.card ↥(Q₁ ⊔ Q₂) = 32)
@@ -90,7 +83,7 @@ theorem eight_roots {Q₁ Q₂ : Subgroup G} (e₁ : Q₁ ≃* QuaternionGroup 2
       subst hyy
       rfl
     have h := Nat.card_le_card_of_injective f hf
-    rw [Nat.card_prod, card_of_equiv e₁, card_of_equiv e₂, hcard] at h
+    rw [Nat.card_prod, CFSG.card_of_equiv e₁, CFSG.card_of_equiv e₂, hcard] at h
     norm_num at h
   have hw_1 : w = g * g := central_eq_sq e₁ hw1 (fun u hu => (hcomm u hu w hw2)) hw hg hg1
   have hw_2 : ∀ y ∈ Q₂, y * y ≠ 1 → y * y = g * g := fun y hy hy1 =>
@@ -110,13 +103,13 @@ theorem eight_roots {Q₁ Q₂ : Subgroup G} (e₁ : Q₁ ≃* QuaternionGroup 2
     rw [← mul_inv_rev]
     exact inv_eq_of_mul_eq_one_right (fourth_eq_one e₁ hg)
   set R := {y | y ∈ Q₂ ∧ y * y ≠ 1}
-  have hfin2 : Finite Q₂ := Nat.finite_of_card_ne_zero (by rw [card_of_equiv e₂]; norm_num)
+  have hfin2 : Finite Q₂ := Nat.finite_of_card_ne_zero (by rw [CFSG.card_of_equiv e₂]; norm_num)
   have hRfin : R.Finite := (Set.toFinite (Q₂ : Set G)).subset fun y hy => hy.1
   have hS : insert g (insert g⁻¹ R) ⊆ {h | h ∈ Q₁ ⊔ Q₂ ∧ h * g = g * h ∧ h * h = g * g} := by
     rintro h (rfl | rfl | ⟨hy, hy1⟩)
-    · exact ⟨mem_sup_left hg, rfl, rfl⟩
-    · exact ⟨mem_sup_left (Q₁.inv_mem hg), by group, hgi2⟩
-    · exact ⟨mem_sup_right hy, hcomm g hg h hy, hw_2 h hy hy1⟩
+    · exact ⟨Subgroup.mem_sup_left hg, rfl, rfl⟩
+    · exact ⟨Subgroup.mem_sup_left (Q₁.inv_mem hg), by group, hgi2⟩
+    · exact ⟨Subgroup.mem_sup_right hy, hcomm g hg h hy, hw_2 h hy hy1⟩
   have hT : {h | h ∈ Q₁ ⊔ Q₂ ∧ h * g = g * h ∧ h * h = g * g}.Finite :=
     (Set.toFinite ((Q₁ ⊔ Q₂ : Subgroup G) : Set G)).subset fun h hh => hh.1
   have hcardS : (insert g (insert g⁻¹ R)).ncard = 8 := by

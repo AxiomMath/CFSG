@@ -106,16 +106,6 @@ theorem normal_of_two_conj {Sb Lk Lk' : Subgroup Y} (hS : CFSG.ABGLocalTools.IsS
     exact hidxS (hidx ▸ Subgroup.index_dvd_of_le hSb)
   exact Subgroup.normalizer_eq_top_iff.1 hN
 
-omit [Finite Y] in
-theorem not_comm_of_isComponent {J : Subgroup Y} (hJ : IsComponent J) :
-    ¬ ∀ a ∈ J, ∀ b ∈ J, a * b = b * a := by
-  intro hc
-  have hperf : Group.IsPerfect ↥J := hJ.1.1
-  have hnt : Nontrivial ↥J := CFSG.LocalCores.isQuasisimple_nontrivial hJ.1
-  have hsol : Group.IsSolvable ↥J :=
-    Group.isSolvable_of_comm (fun a b => Subtype.ext (hc a a.2 b b.2))
-  exact Group.IsPerfect.not_isSolvable ↥J hsol
-
 end Normal
 
 section Shape
@@ -182,7 +172,7 @@ theorem comp_eq_big (hsh : G2Shape z S r₁ r₂ L₁ L₂) (h3 : 3 < r₂) {J :
     have h2 : j ∈ L₁ := p₂.mem_of_cen (by rw [sup_comm]; exact hJle hj)
       (fun c hc => (Subgroup.mem_centralizer_iff.mp (hJ₂ hj) c hc).symm)
     exact ⟨h2, h1⟩
-  exact not_comm_of_isComponent hJ fun a ha b hb => p₁.comm a (hmem a ha).1 b (hmem b hb).2
+  exact L2011.Ad.not_comm_of_isComponent hJ fun a ha b hb => p₁.comm a (hmem a ha).1 b (hmem b hb).2
 
 theorem comp_eq_three (hsh : G2Shape z S r₁ 3 L₁ L₂) {J : Subgroup (CentralizerBar z)}
     (hJ : IsComponent J) : J = L₁ := by

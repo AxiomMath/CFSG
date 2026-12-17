@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockDefs
 import CFSG.Quasithin.Background.B6Defs
 public import CFSG.Foundations.Catalog
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -84,7 +85,7 @@ variable [Finite X]
 theorem GNSetting.subsingleton_of_eq_bot {T : Subgroup X} (hX : GNSetting X T) (hT : T = ⊥) :
     Subsingleton X := by
   have hQ : pCoreOf 2 (⊤ : Subgroup X) = ⊥ :=
-    le_bot_iff.mp (hT ▸ CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hX.sylow)
+    le_bot_iff.mp (hT ▸ Quasithin.pCoreOf_le_of_isSylowTwoOf hX.sylow)
   have h : (⊤ : Subgroup X) ⊓ Subgroup.centralizer (pCoreOf 2 (⊤ : Subgroup X) : Set X) ≤
       pCoreOf 2 ⊤ := hX.charTwo
   rw [hQ] at h
@@ -171,3 +172,104 @@ end Setting
       GNCentre T T₁ T₂ ∧ GNAlt7 T T₁ T₂ ∧ GNAltBig T T₁ T₂
 
 end CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData
+
+end
+
+namespace CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinPar
+open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData
+
+public theorem _root_.CFSG.AGLEmbeddingD2.Tits.GN516.Indep.le_pElementSubgroup_two_of_isPGroup {G : Type*} [Group G] {A B : Subgroup G} (hBA : B ≤ A)
+    (hB : IsPGroup 2 B) : B ≤ pElementSubgroup 2 A := fun x hx =>
+  Subgroup.subset_closure ⟨hBA hx, (IsPGroup.iff_orderOf.1 hB) ⟨x, hx⟩ |>.imp fun k hk => by
+    rw [← hk, ← Subgroup.orderOf_coe]⟩
+
+end CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinPar
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15.K517ChevGenQ
+open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData
+variable {W : Type} [Group W] [Finite W]
+
+omit [Finite W] in
+public theorem psSet_of_nodes {S₀ L : Subgroup W} {m : ℕ} {Q : Subgroup W → Prop}
+    {P : Fin m → Subgroup W} (hmin : ∀ i, IsMinOverBorel L S₀ (P i))
+    (hgen : L = ⨆ i, pElementSubgroup 2 (P i)) (hQ : ∀ i, Q (P i)) :
+    ∃ Ps : Set (Subgroup W), (∀ P ∈ Ps, IsMinOverBorel L S₀ P) ∧
+      L = ⨆ P ∈ Ps, pElementSubgroup 2 P ∧ ∀ P ∈ Ps, Q P := by
+  refine ⟨Set.range P, ?_, ?_, ?_⟩
+  · rintro _ ⟨i, rfl⟩
+    exact hmin i
+  · rw [hgen]
+    refine le_antisymm (iSup_le fun i => ?_) (iSup₂_le fun Q hQ => ?_)
+    · exact le_iSup₂ (f := fun (Q : Subgroup W) (_ : Q ∈ Set.range P) => pElementSubgroup 2 Q)
+        (P i) ⟨i, rfl⟩
+    · obtain ⟨i, rfl⟩ := hQ
+      exact le_iSup (fun i => pElementSubgroup 2 (P i)) i
+  · rintro _ ⟨i, rfl⟩
+    exact hQ i
+
+end CFSG.LocalAnalysis.RankThreeUC.S15.K517ChevGenQ
+
+namespace CFSG.LieType.ChevTwo
+open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData (IsChevTwo IsChevIndexTwo)
+
+public theorem characteristic_two_of_isChevIndexTwo {i : TauCeti.LieTypeIndex} (h : IsChevIndexTwo i) :
+    i.characteristic = 2 := by
+  cases i <;> simp_all [IsChevIndexTwo]
+
+end CFSG.LieType.ChevTwo
+
+namespace CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen
+open scoped commutatorElement
+open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData
+variable {W : Type} [Group W] [Finite W]
+
+omit [Finite W] in
+public theorem _root_.CFSG.LocalAnalysis.RankThreeUC.S15.K1525d_of_core_aux_pElement_map {L : Subgroup W} (P : Subgroup ↥L) :
+    (pElementSubgroup 2 P).map L.subtype ≤ pElementSubgroup 2 (P.map L.subtype) := by
+  unfold pElementSubgroup
+  rw [MonoidHom.map_closure, Subgroup.closure_le]
+  rintro _ ⟨x, ⟨hxP, k, hk⟩, rfl⟩
+  exact Subgroup.subset_closure ⟨⟨x, hxP, rfl⟩, k, by
+    show orderOf ((x : ↥L) : W) = 2 ^ k
+    rw [Subgroup.orderOf_coe]; exact hk⟩
+
+end CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen
+
+namespace CFSG.AGLEmbeddingD2.Tits.GN516
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData
+open scoped commutatorElement
+variable {X : Type} [Group X] {T : Subgroup X}
+
+public theorem vZ_le_gnV (T H : Subgroup X) : VZ T H ≤ gnV T := by
+  refine (Subgroup.closure_le _).2 ?_
+  rintro _ ⟨h, -, z, hz, rfl⟩
+  exact (Subgroup.normalClosure_normal (s := (omegaOneCenterOf T : Set X))).conj_mem z
+    (Subgroup.subset_normalClosure hz) h
+
+end CFSG.AGLEmbeddingD2.Tits.GN516
+
+namespace CFSG.AGLEmbeddingD2.Tits.GN516.GOrbReduce
+open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData
+
+public theorem isChevTwo_congr {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y') (h : IsChevTwo Y) :
+    IsChevTwo Y' := by
+  rcases h with ⟨d, hd, ⟨φ⟩⟩ | ⟨n, hn, ⟨φ⟩⟩ | ⟨d, hd, ⟨φ⟩⟩
+  · exact Or.inl ⟨d, hd, ⟨e.symm.trans φ⟩⟩
+  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.symm.trans φ⟩⟩)
+  · exact Or.inr (Or.inr ⟨d, hd, ⟨e.symm.trans φ⟩⟩)
+
+end CFSG.AGLEmbeddingD2.Tits.GN516.GOrbReduce
+
+namespace CFSG.AGLEmbeddingD2.McLaughlin
+open CFSG.Quasithin
+open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData
+open scoped commutatorElement
+variable {X : Type} [Group X] {T : Subgroup X} (L' : Subgroup X)
+
+public theorem commutator_gnV_le : ⁅gnV T, L'⁆ ≤ gnV T := by
+  have : (gnV T).Normal := Subgroup.normalClosure_normal
+  exact Subgroup.commutator_le_left _ _
+
+end CFSG.AGLEmbeddingD2.McLaughlin

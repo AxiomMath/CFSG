@@ -31,7 +31,7 @@ theorem harris82Lemma411U3Odd_holds :
     simp only [map_mul, map_inv]
     rw [← hy]
     change MulAut.conj y = MulAut.congr e' (PerfectAutomorphisms.onCenterQuotient (MulAut.conj x))
-    rw [onCenterQuotient_conj, OuterAutomorphisms.congr_conj, hx, MulEquiv.apply_symm_apply]
+    rw [GMS78.onCenterQuotient_conj, OuterAutomorphisms.congr_conj, hx, MulEquiv.apply_symm_apply]
   all_goals omega
 
 end CFSG.ComponentClassification.HarrisLit.T1

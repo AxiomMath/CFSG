@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExcCoreInsideWit
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExtExcRefl
 public import CFSG.LocalAnalysis.StandardType.GGQ2ExcCensusInsideGrow
+import CFSG.Mathlib.Data.Int.Init
 
 public section
 
@@ -30,9 +31,6 @@ theorem InsideT.census {c : Finset (Root m)} (h : InsideT m c) :
   · exact Or.inl h
   · exact Or.inr (Or.inl h)
 
-private theorem sign_mul_self {ε : ℤ} (h : ε = 1 ∨ ε = -1) : ε * ε = 1 := by
-  rcases h with rfl | rfl <;> norm_num
-
 noncomputable def SatWitness.map {c : Finset (Root m)} (σ : Root m ≃ Root m) {ε : Root m → ℤ}
     (hε : ∀ i, ε i = 1 ∨ ε i = -1)
     (hp : ∀ i j, pairing m (σ i) (σ j) = ε i * ε j * pairing m i j) (W : SatWitness m c) :
@@ -58,7 +56,7 @@ noncomputable def SatWitness.map {c : Finset (Root m)} (σ : Root m ≃ Root m) 
       intro a
       rw [hp j0 (W.b a)]
       linear_combination (ε i0 * ε j0 * W.n i0 a * pairing m j0 (W.b a)) *
-        sign_mul_self (hε (W.b a))
+        mul_self_of_sign (hε (W.b a))
     rw [Finset.sum_congr rfl fun a _ => hterm a, ← Finset.mul_sum, ← W.pairing_eq i0 hi j0]
     ring
   mul_eq := by
@@ -68,11 +66,11 @@ noncomputable def SatWitness.map {c : Finset (Root m)} (σ : Root m ≃ Root m) 
       intro a''
       rw [hp (W.k a'') (W.b a')]
       linear_combination (ε (W.b a) * ε (W.b a') * W.A a a'' * pairing m (W.k a'') (W.b a')) *
-        sign_mul_self (hε (W.k a''))
+        mul_self_of_sign (hε (W.k a''))
     rw [Finset.sum_congr rfl fun a'' _ => hterm a'', ← Finset.mul_sum, W.mul_eq a a']
     split_ifs with h
     · subst h
-      rw [sign_mul_self (hε (W.b a)), one_mul]
+      rw [mul_self_of_sign (hε (W.b a)), one_mul]
     · rw [mul_zero]
   not_three_dvd_e := W.not_three_dvd_e
   not_three_dvd_D := W.not_three_dvd_D

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.S81VModelTorus
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -9,16 +10,6 @@ namespace CFSG.RankThree.GF2n.Smith81.S81V
 open CFSG.ClassicalGroups.Unitary CFSG.LieType.Universal.Unitary CFSG.RankThree.GF2n.Smith81.U6Cube Module Matrix
 
 variable {F : Type} [Field F] [CharP F 2] {σ : F ≃+* F} {a b : Fin 3 → Fin 6 → F} {K : Type} [Field K]
-
-theorem eq_one_of_sq_eq_one {L : Type} [Field L] [CharP L 2] {x : L} (h : x ^ 2 = 1) : x = 1 := by
-  have h2 : (2 : L) = 0 := CharTwo.two_eq_zero
-  have hmul : (x - 1) * (x - 1) = 0 := by linear_combination h + (1 - x) * h2
-  exact sub_eq_zero.mp (mul_self_eq_zero.mp hmul)
-
-theorem transvection_mul_self (i j : Fin 3) (hij : i ≠ j) (c : F) :
-    Matrix.transvection i j c * Matrix.transvection i j c = 1 := by
-  rw [Matrix.transvection_mul_transvection_same i j hij c c, CharTwo.add_self_eq_zero c,
-    Matrix.transvection_zero]
 
 omit [CharP F 2] in
 private theorem transvection_det_ne (i j : Fin 3) (hij : i ≠ j) (c : F) :
@@ -84,13 +75,6 @@ include hσ hf
       rw [map_zero, RingEquiv.apply_symm_apply] at h2
       exact congrArg Subtype.val h2)
 
-omit [CharP F 2] in
-private theorem levi_eq5 (M N : Matrix (Fin 3) (Fin 3) F) (h : M = N) (hM : M.det ≠ 0)
-    (hMσ : σ M.det = M.det) (hN : N.det ≠ 0) (hNσ : σ N.det = N.det) :
-    levi hσ hf M hM hMσ = levi hσ hf N hN hNσ := by
-  subst h
-  rfl
-
 private theorem chi_transvection [CharP K 2] (χ : ↥(Pstab σ (Wa a)) →* Kˣ) (i j : Fin 3) (hij : i ≠ j)
     (c : F) :
     χ (⟨levi hσ hf (Matrix.transvection i j c) (transvection_det_ne i j hij c)
@@ -98,7 +82,7 @@ private theorem chi_transvection [CharP K 2] (χ : ↥(Pstab σ (Wa a)) →* Kˣ
       levi_mem_Pstab hσ hf _ (transvection_det_ne i j hij c) (transvection_det_fixed i j hij c)⟩ :
         ↥(Pstab σ (Wa a))) = 1 := by
   have hTT : Matrix.transvection i j c * Matrix.transvection i j c = 1 :=
-    transvection_mul_self i j hij c
+    LieType.SpinGeom.transvection_mul_self i j hij c
   have hT0 : (Matrix.transvection i j c).det ≠ 0 := transvection_det_ne i j hij c
   have hTσ : σ (Matrix.transvection i j c).det = (Matrix.transvection i j c).det :=
     transvection_det_fixed i j hij c
@@ -109,7 +93,7 @@ private theorem chi_transvection [CharP K 2] (χ : ↥(Pstab σ (Wa a)) →* Kˣ
       (Matrix.transvection i j c * Matrix.transvection i j c).det := by
     rw [hTT, Matrix.det_one, map_one]
   have hsq := levi_mul hσ hf _ _ hT0 hT0 hTσ hTσ hTT0 hTTσ
-  have hone := (levi_eq5 hσ hf _ 1 hTT hTT0 hTTσ (by simp) (by simp)).trans (levi_one hσ hf)
+  have hone := (levi_congr hσ hf _ 1 hTT hTT0 hTTσ (by simp) (by simp)).trans (levi_one hσ hf)
   exact chi_sq_one χ (⟨levi hσ hf (Matrix.transvection i j c) hT0 hTσ,
       levi_mem_Pstab hσ hf _ hT0 hTσ⟩ : ↥(Pstab σ (Wa a))) (Subtype.ext (hsq.symm.trans hone))
 
@@ -158,7 +142,7 @@ private theorem chi_levi_eq_dmat [CharP K 2] (χ : ↥(Pstab σ (Wa a)) →* Kˣ
     rw [split_mul_dmat A hA0]
     exact hAσ
   have hsplit := levi_mul hσ hf (A * dmat (A.det⁻¹)) (dmat A.det) hB0 hc0 hBσ hcσ hBC0 hBCσ
-  have hAeq := levi_eq5 hσ hf A (A * dmat (A.det⁻¹) * dmat A.det) (split_mul_dmat A hA0).symm hA0 hAσ
+  have hAeq := levi_congr hσ hf A (A * dmat (A.det⁻¹) * dmat A.det) (split_mul_dmat A hA0).symm hA0 hAσ
     hBC0 hBCσ
   have key : (⟨levi hσ hf A hA0 hAσ, levi_mem_Pstab hσ hf A hA0 hAσ⟩ : ↥(Pstab σ (Wa a))) =
       (⟨levi hσ hf (A * dmat (A.det⁻¹)) hB0 hBσ, levi_mem_Pstab hσ hf _ hB0 hBσ⟩ :
@@ -191,7 +175,7 @@ theorem levi_char [Fintype K] [CharP K 2] (χ : ↥(Pstab σ (Wa a)) →* Kˣ)
   have hdK : (⟨levi hσ hf (dmat (blkA hσ hf (g : SUid σ 6)).det) (dmat_det_ne hA0) (dmat_det_fixed hAσ),
       levi_mem_Pstab hσ hf (dmat (blkA hσ hf (g : SUid σ 6)).det) (dmat_det_ne hA0)
         (dmat_det_fixed hAσ)⟩ : ↥(Pstab σ (Wa a))) = dKhom hσ hf e₀ (detK hσ hf e₀ g) :=
-    Subtype.ext (levi_eq5 hσ hf _ _ (congrArg dmat hcu.symm) _ _ _ _)
+    Subtype.ext (levi_congr hσ hf _ _ (congrArg dmat hcu.symm) _ _ _ _)
   calc χ g = χ (⟨levi hσ hf (blkA hσ hf (g : SUid σ 6)) hA0 hAσ, hLmem⟩ : ↥(Pstab σ (Wa a))) := step1
     _ = χ (⟨levi hσ hf (dmat (blkA hσ hf (g : SUid σ 6)).det) (dmat_det_ne hA0) (dmat_det_fixed hAσ),
         levi_mem_Pstab hσ hf (dmat (blkA hσ hf (g : SUid σ 6)).det) (dmat_det_ne hA0)

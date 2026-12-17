@@ -15,22 +15,6 @@ open CFSG CFSG.Assembly CFSG.StandardType Matrix CFSG.LieType.Universal
 
 namespace CFSG.StandardType.A11
 
-private lemma a11ws_F2_card : Nat.card F2 = 2 := GaloisField.card 2 1 (by norm_num)
-
-private lemma a11ws_F2_eq_zero_or_one (c : F2) : c = 0 ∨ c = 1 := by
-  by_cases hc : c = 0
-  · exact Or.inl hc
-  · right
-    let : Fintype F2 := Fintype.ofFinite F2
-    have hcard : Fintype.card F2 = 2 := by
-      rw [← Nat.card_eq_fintype_card]; exact a11ws_F2_card
-    have h := FiniteField.pow_card_sub_one_eq_one c hc
-    rw [hcard] at h
-    simpa using h
-
-private lemma a11ws_Om_det : Om.det = 1 := by
-  rw [Matrix.det_fin_three]; simp [Om]
-
 private lemma a11ws_Om_sub_one_unit : IsUnit (Om - 1) := by
   rw [Matrix.isUnit_iff_isUnit_det]
   have h : (Om - 1).det = 1 := by rw [Matrix.det_fin_three]; simp [Om]
@@ -61,7 +45,7 @@ private lemma a11ws_J_card (s : Fin 3) : (a11ws_J s).card = 6 := by
   fin_cases s <;> decide
 
 private lemma a11ws_T9_eq_nsSL (s : Fin 3) :
-    T9 s = SLNS.nsSL a11ws_eps a11ws_Om_det (SLNS.kT ({s} : Finset (Fin 3))) := by
+    T9 s = SLNS.nsSL a11ws_eps a11t6_det_Om (SLNS.kT ({s} : Finset (Fin 3))) := by
   apply Subtype.ext
   ext a b
   fin_cases s <;> fin_cases a <;> fin_cases b <;>
@@ -134,7 +118,7 @@ private lemma a11ws_blockSLOn_transvection (J : Finset (Fin 9)) {i j : Fin J.car
 private lemma a11ws_transvection_mem_Wsub (s : Fin 3) {i j : Fin 9}
     (hi : i ∈ a11ws_J s) (hj : j ∈ a11ws_J s) (hij : i ≠ j) (a : F2) :
     Matrix.SpecialLinearGroup.transvection hij a ∈ Wsub s := by
-  rcases a11ws_F2_eq_zero_or_one a with ha | ha
+  rcases F2_eq_zero_or_one a with ha | ha
   · subst ha
     rw [Matrix.SpecialLinearGroup.transvection_coeff_zero]
     exact Subgroup.one_mem _
@@ -177,7 +161,7 @@ private lemma a11ws_Wsub_eq_coordBlockSL (s : Fin 3) :
       X ?_ ?_ ?_
     · intro i j hij c hc
       have hc1 : c = 1 := by
-        rcases a11ws_F2_eq_zero_or_one c with h | h
+        rcases F2_eq_zero_or_one c with h | h
         · exact absurd h hc
         · exact h
       subst hc1
@@ -204,7 +188,7 @@ private lemma a11ws_center_SL_eq_bot (m : ℕ) (hm : 0 < m) :
   obtain ⟨r, hr, hrx⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hx
   rw [Fintype.card_fin] at hr
   have hr1 : r = 1 := by
-    rcases a11ws_F2_eq_zero_or_one r with h | h
+    rcases F2_eq_zero_or_one r with h | h
     · subst h
       rw [zero_pow (Nat.pos_iff_ne_zero.mp hm)] at hr
       exact absurd hr zero_ne_one
@@ -222,7 +206,7 @@ private lemma a11ws_center_coordBlockSL_eq_bot (J : Finset (Fin 9)) (hJ : 0 < J.
     Subgroup.center ↥(coordBlockSL F2 J) = ⊥ := by
   have hcSL : Subgroup.center (Matrix.SpecialLinearGroup (Fin J.card) F2) = ⊥ :=
     a11ws_center_SL_eq_bot J.card hJ
-  have hmap := CFSG.LieType.Universal.Unitary.map_center_mulEquiv (a11ws_blockEquiv J)
+  have hmap := ComponentClassification.OuterAutomorphisms.center_map_equiv (a11ws_blockEquiv J)
   rw [hcSL, Subgroup.map_bot] at hmap
   exact hmap.symm
 
@@ -256,7 +240,7 @@ theorem a11WsubInput_holds : A11WsubInput := by
   have hle : Wsub s ≤ Subgroup.centralizer ({T9 s} : Set (SL 9)) := by
     obtain ⟨o, ho, hCo⟩ := SLNS.exists_pow_sub_one_eq_one (C := Om) a11ws_Om_sub_one_unit
     rw [hW, a11ws_T9_eq_nsSL, ← a11ws_fixS_eq_J]
-    exact SLNS.coordBlockSL_le_centralizer a11ws_eps a11ws_Om_det ({s} : Finset (Fin 3)) ho hCo
+    exact SLNS.coordBlockSL_le_centralizer a11ws_eps a11t6_det_Om ({s} : Finset (Fin 3)) ho hCo
   have hnorm : ((Wsub s).subgroupOf (Subgroup.centralizer ({T9 s} : Set (SL 9)))).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hle]
     rintro c g hc hg
@@ -267,7 +251,7 @@ theorem a11WsubInput_holds : A11WsubInput := by
     obtain ⟨o, ho, hCo⟩ := SLNS.exists_pow_sub_one_eq_one (C := Om) a11ws_Om_sub_one_unit
     have hP : compIndicator F2 (SLNS.fixS a11ws_eps ({s} : Finset (Fin 3))) * g =
         g * compIndicator F2 (SLNS.fixS a11ws_eps ({s} : Finset (Fin 3))) :=
-      SLNS.compIndicator_comm_of_comm a11ws_eps a11ws_Om_det ({s} : Finset (Fin 3)) ho hCo
+      SLNS.compIndicator_comm_of_comm a11ws_eps a11t6_det_Om ({s} : Finset (Fin 3)) ho hCo
         (by rw [a11ws_T9_eq_nsSL] at hcomm; exact hcomm)
     rwa [a11ws_fixS_eq_J] at hP
   have hqSL : CFSG.IsQuasisimple (Matrix.SpecialLinearGroup (Fin (a11ws_J s).card) F2) :=

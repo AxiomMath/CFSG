@@ -7,6 +7,8 @@ public import CFSG.LieType.Chevalley.EvenOuterInvolutionOddCoreF4
 public import CFSG.LieType.Chevalley.EvenOuterInvolutionOddCoreE7E8
 public import CFSG.LieType.Chevalley.EvenOuterInvolutionOddCoreTriality
 public import CFSG.RankThree.Chevalley.SteinbergCFExceptionalModelCover
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,7 +17,7 @@ namespace CFSG.ComponentClassification.CatalogueU
 open Subgroup CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 open CFSG.ComponentClassification.UnbalancedCatalog.EvenLinearSL (conjModel conjModel_apply
-  conjModel_of_mem center_eq_bot_of_simple)
+  conjModel_of_mem)
 
 @[expose] def EvenE6OuterInvolutionInput : Prop :=
   (∀ f : ℕ, 1 ≤ f → ∀ (k : Type) [Field k], Nat.card k = 2 ^ f →
@@ -28,11 +30,6 @@ open CFSG.ComponentClassification.UnbalancedCatalog.EvenLinearSL (conjModel conj
       inner (graphFixedRootGroup .E6 K σ.toRingHom) ≤ H →
       ∀ α ∈ H, α ∉ inner (graphFixedRootGroup .E6 K σ.toRingHom) → orderOf α = 2 →
         CFSG.oddCore ↥(H ⊓ centralizer {α}) = ⊥
-
-theorem oddCore_eq_bot_of_pPrimeCore_two {G : Type*} [Group G]
-    (h : CFSG.pPrimeCore 2 G = ⊥) : CFSG.oddCore G = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact ((CFSG.oddCore_eq_piCore G).trans (CFSG.pPrimeCore_eq_piCore G 2).symm).trans h
 
 theorem oddCore_centralizer_eq_bot_of_conjModel {X : Type} [Group X] [Finite X]
     [IsSimpleGroup (CFSG.generalizedFitting X)]
@@ -61,7 +58,7 @@ theorem oddCore_centralizer_eq_bot_of_conjModel {X : Type} [Group X] [Finite X]
       rw [mem_center_iff]
       intro y
       exact Subtype.ext (mem_centralizer_iff.mp hxC y y.2)
-    rw [center_eq_bot_of_simple hnonab, mem_bot] at hcen
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab, mem_bot] at hcen
     exact congrArg Subtype.val hcen
   have hinner : inner C ≤ ρ.range := by
     rintro _ ⟨p, rfl⟩

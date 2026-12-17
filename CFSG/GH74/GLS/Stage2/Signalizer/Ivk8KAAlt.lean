@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAAltPerm
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KNGen
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Basic
 
 public section
 
@@ -34,7 +35,7 @@ theorem kaAll_altGroup {n : ℕ} (hn5 : 5 ≤ n) (hn6 : n ≠ 6)
   have hD' : ∀ v : Perm (Fin n), Odd (orderOf v) → v * y = y * v →
       v ∈ normalizer (P' : Set (Perm (Fin n))) := by
     intro v hv hvy
-    have hsign : Perm.sign v = 1 := KAAlt.sign_eq_one_of_odd' hv
+    have hsign : Perm.sign v = 1 := sign_eq_one_of_odd' hv
     have hvA : v ∈ alternatingGroup (Fin n) := Equiv.Perm.mem_alternatingGroup.2 hsign
     have hfix : (⟨v, hvA⟩ : ↥(alternatingGroup (Fin n))) ∈ fixSub α := by
       rw [mem_fixSub, ← hy]

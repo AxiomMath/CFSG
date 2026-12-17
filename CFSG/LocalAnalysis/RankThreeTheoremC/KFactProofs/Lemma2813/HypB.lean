@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Lemma2813.GenericB
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627L32Data
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Lemma2813.BasicB
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -34,8 +35,8 @@ theorem Hyp2813.pCore_P_le_R (h : Hyp2813 X K R P) : pCoreOf 2 P ≤ R :=
 omit [Finite A] in
 theorem Hyp2813.pCore_X_le_pCore_P (h : Hyp2813 X K R P) :
     pCoreOf 2 X ≤ pCoreOf 2 P :=
-  le_pCoreOf_of_normalizes (isPGroup_pCoreOf X) (h.pCore_X_le_R.trans h.R_le_P)
-    (h.P_le.trans (normalizer_pCoreOf X))
+  Campbell.le_pCoreOf_of_normalizes (Quasithin.H13.I1277.pcore_isPGroup X) (h.pCore_X_le_R.trans h.R_le_P)
+    (h.P_le.trans (AGLEmbeddingD2.le_normalizer_twoCore X))
 
 omit [Finite A] in
 theorem Hyp2813.mem_X_iff (h : Hyp2813 X K R P) {g : A} :
@@ -44,13 +45,13 @@ theorem Hyp2813.mem_X_iff (h : Hyp2813 X K R P) {g : A} :
   · intro hg
     have hset : ((K ⊔ pCoreOf 2 X : Subgroup A) : Set A) = (K : Set A) * (pCoreOf 2 X : Set A) :=
       Subgroup.coe_mul_of_left_le_normalizer_right K (pCoreOf 2 X)
-        (h.K_le.trans (normalizer_pCoreOf X))
+        (h.K_le.trans (AGLEmbeddingD2.le_normalizer_twoCore X))
     have hg' : g ∈ ((K ⊔ pCoreOf 2 X : Subgroup A) : Set A) := h.X_eq.le hg
     rw [hset] at hg'
     obtain ⟨k, hk, o, ho, rfl⟩ := hg'
     exact ⟨k, hk, o, ho, rfl⟩
   · rintro ⟨k, hk, o, ho, rfl⟩
-    exact X.mul_mem (h.K_le hk) (pCoreOf_le_self X ho)
+    exact X.mul_mem (h.K_le hk) (UniquenessCase.UC22.uc22p20b_pCoreOf_le X ho)
 
 end
 
@@ -64,9 +65,9 @@ omit [Finite A] in
 theorem Hyp2813.exists_psi (h : Hyp2813 X K R P) :
     ∃ ψ : ↥X →* GL32, Function.Surjective ψ ∧ ψ.ker = (pCoreOf 2 X).subgroupOf X := by
   obtain ⟨f, hf, hker⟩ := h.quot
-  have hle : pCoreOf 2 X ≤ X := pCoreOf_le_self X
+  have hle : pCoreOf 2 X ≤ X := UniquenessCase.UC22.uc22p20b_pCoreOf_le X
   have hN : ((pCoreOf 2 X).subgroupOf X).Normal :=
-    (normal_subgroupOf_iff_le_normalizer hle).2 (normalizer_pCoreOf X)
+    (normal_subgroupOf_iff_le_normalizer hle).2 (AGLEmbeddingD2.le_normalizer_twoCore X)
   let g : ↥K →* ↥X ⧸ (pCoreOf 2 X).subgroupOf X :=
     (QuotientGroup.mk' _).comp (Subgroup.inclusion h.K_le)
   have hg_surj : Function.Surjective g := by
@@ -98,7 +99,7 @@ theorem Hyp2813.card_X (h : Hyp2813 X K R P) :
     Nat.card ↥X = Nat.card ↥(pCoreOf 2 X) * 168 := by
   obtain ⟨ψ, hψ, hψker⟩ := h.exists_psi
   have h1 := Subgroup.card_ker_mul_card_of_surjective hψ
-  rw [hψker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (pCoreOf_le_self X)).toEquiv,
+  rw [hψker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (UniquenessCase.UC22.uc22p20b_pCoreOf_le X)).toEquiv,
     L32Insp.card_GL] at h1
   exact h1.symm
 end

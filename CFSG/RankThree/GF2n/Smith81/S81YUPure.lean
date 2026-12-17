@@ -16,20 +16,6 @@ open CFSG.RankThree.GF2n.Smith81.U6Cube CFSG.RankThree.GF2n.Smith81.A5Cube
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {K : Type} [Field K]
 
-omit [Finite F] in
-private theorem isTransvec_mul_self_U {g : GL (Fin 6) F} (hg : IsTransvec F g) : g * g = 1 := by
-  apply Units.ext
-  have h := hg.1
-  set A : Matrix (Fin 6) (Fin 6) F := (g : Matrix (Fin 6) (Fin 6) F)
-  have e : (A - 1) * (A - 1) = A * A - (A + A) + 1 := by noncomm_ring
-  have h2 : A + A = 0 := by rw [← two_smul F A, CharTwo.two_eq_zero, zero_smul]
-  have h1 : (1 : Matrix (Fin 6) (Fin 6) F) + 1 = 0 := by
-    rw [← two_smul F (1 : Matrix (Fin 6) (Fin 6) F), CharTwo.two_eq_zero, zero_smul]
-  rw [e, h2, sub_zero] at h
-  rw [Units.val_mul, Units.val_one]
-  calc A * A = (A * A + 1) + 1 := by rw [add_assoc, h1, add_zero]
-    _ = 1 := by rw [h, zero_add]
-
 private abbrev wv {σ : F ≃+* F} {e : K ≃+* Fσ σ} (w : E3UWspace σ e) : Cube F :=
   ((show Wform σ from w : Wform σ) : Cube F)
 
@@ -55,7 +41,7 @@ theorem isRtU_mul_self {σ : F ≃+* F} (e : K ≃+* Fσ σ) {r : E3UWspace σ e
   have hgg : g * g = 1 := by
     apply Subtype.ext
     rw [Subgroup.coe_mul, Subgroup.coe_one]
-    exact isTransvec_mul_self_U hg
+    exact isTransvec_mul_self hg
   rw [← map_mul (e3uWact σ e), hgg, map_one]
 
 theorem u6_pure_sub {f : ℕ} (hF : Nat.card F = (2 ^ f) ^ 2)

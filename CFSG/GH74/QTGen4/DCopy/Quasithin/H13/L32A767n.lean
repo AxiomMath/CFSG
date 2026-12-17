@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A74
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32AL24
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -25,7 +26,7 @@ theorem exists_basis_l1_of_F4 (h : Hyp147 G T L V) (hMod : StmtL32NModule_F4) (h
   have S14 := h.set14_F4 h1222 h1332 h1334 hV2
   have hUe := isElemAbelian_fsuU_of_F4 h hMod
   have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    F7.isElemAbelian_comm hUe (le_conjClosure V _ ha) (le_conjClosure V _ hb)
+    StandardType.a8nr_comm_of_mem hUe (le_conjClosure V _ ha) (le_conjClosure V _ hb)
   have hV2' : ∀ a ∈ V, a * a = 1 := fun a ha => by
     rw [← pow_two]
     exact F7.isElemAbelian_pow_eq_one hUe (le_conjClosure V _ ha)

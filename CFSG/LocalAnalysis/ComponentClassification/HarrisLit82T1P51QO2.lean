@@ -2,6 +2,8 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.Defs
 
 public section
 
@@ -23,15 +25,6 @@ theorem det_sq_eq_one_of_isometry {ι : Type*} [Fintype ι] [DecidableEq ι] {w 
 theorem binary_gram_apply (w : Fin 2 → K) (Y : Matrix (Fin 2) (Fin 2) K) (i j : Fin 2) :
     (Yᵀ * diagonal w * Y) i j = Y 0 i * w 0 * Y 0 j + Y 1 i * w 1 * Y 1 j := by
   rw [Matrix.mul_apply, Fin.sum_univ_two, mul_diagonal, mul_diagonal, transpose_apply, transpose_apply]
-
-theorem binary_mul_apply (A B : Matrix (Fin 2) (Fin 2) K) (i j : Fin 2) :
-    (A * B) i j = A i 0 * B 0 j + A i 1 * B 1 j := by
-  rw [Matrix.mul_apply, Fin.sum_univ_two]
-
-omit [Field K] in
-theorem binary_ext {A B : Matrix (Fin 2) (Fin 2) K} (h00 : A 0 0 = B 0 0) (h01 : A 0 1 = B 0 1)
-    (h10 : A 1 0 = B 1 0) (h11 : A 1 1 = B 1 1) : A = B := by
-  rw [eta_fin_two A, eta_fin_two B, h00, h01, h10, h11]
 
 theorem binary_isometry_entries {w : Fin 2 → K} (hw : ∀ i, w i ≠ 0)
     {Y : Matrix (Fin 2) (Fin 2) K} (hY : Yᵀ * diagonal w * Y = diagonal w) :
@@ -55,7 +48,7 @@ theorem mul_self_eq_one_of_det_eq_neg_one (hn : n = 2) (hw : ∀ i, w i ≠ 0)
   obtain ⟨he, -⟩ := binary_isometry_entries hw hY
   rw [hd] at he
   rw [det_fin_two] at hd
-  refine binary_ext ?_ ?_ ?_ ?_ <;> simp only [binary_mul_apply, one_apply_eq,
+  refine binary_ext ?_ ?_ ?_ ?_ <;> simp only [mul_apply_two, one_apply_eq,
     one_apply_ne (by decide : (0 : Fin 2) ≠ 1), one_apply_ne (by decide : (1 : Fin 2) ≠ 0)]
   · linear_combination (-1 : K) * hd + Y 0 0 * he
   · linear_combination Y 0 1 * he
@@ -75,7 +68,7 @@ theorem commute_of_det_eq_one (hn : n = 2) (hw : ∀ i, w i ≠ 0)
     have h : w 1 * (Y 0 1 * Y' 1 0 - Y' 0 1 * Y 1 0) = 0 := by
       linear_combination Y 0 1 * hc' - Y' 0 1 * hc
     exact sub_eq_zero.1 ((mul_eq_zero.1 h).resolve_left (hw 1))
-  refine binary_ext ?_ ?_ ?_ ?_ <;> simp only [binary_mul_apply]
+  refine binary_ext ?_ ?_ ?_ ?_ <;> simp only [mul_apply_two]
   · linear_combination key
   · linear_combination Y 0 1 * he' - Y' 0 1 * he
   · linear_combination Y' 1 0 * he - Y 1 0 * he'
@@ -89,7 +82,7 @@ theorem eq_one_or_eq_neg_one_of_det_eq_one (hn : n = 2) (h2 : (2 : K) ≠ 0)
   have h01 := congrFun (congrFun hY2 0) 1
   have h10 := congrFun (congrFun hY2 1) 0
   have h11 := congrFun (congrFun hY2 1) 1
-  simp only [binary_mul_apply, one_apply_eq, one_apply_ne (by decide : (0 : Fin 2) ≠ 1),
+  simp only [mul_apply_two, one_apply_eq, one_apply_ne (by decide : (0 : Fin 2) ≠ 1),
     one_apply_ne (by decide : (1 : Fin 2) ≠ 0)] at h00 h01 h10 h11
   have hs : Y 0 0 * (Y 0 0 + Y 1 1) = 2 := by linear_combination h00 + hd
   have hs0 : Y 0 0 + Y 1 1 ≠ 0 := fun h => h2 (by rw [← hs, h, mul_zero])

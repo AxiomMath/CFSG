@@ -35,7 +35,7 @@ theorem card_outer_G2_three
   obtain ⟨-, -, ⟨Θ, -, hs, hker⟩, -⟩ := G2_three_exact_automorphism_normal_form le_rfl K hK
   have hC : Nat.card (Outer (adjointGroup Tag.G2 K)) =
       Nat.card (Multiplicative (ZMod (2 * 1))) :=
-    Sec4.Item47CoreOut.card_outer_eq_of_ker_eq_inner Θ hs hker
+    PartOne.CTP.card_outer_eq_of_hom Θ hs hker
   rw [Nat.card_congr (equivalence e).toEquiv, hC, Nat.card_congr Multiplicative.toAdd,
     Nat.card_zmod]
 

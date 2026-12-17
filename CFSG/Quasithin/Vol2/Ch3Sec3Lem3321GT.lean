@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3321FC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -139,19 +140,13 @@ theorem conj_Y_three (ht₀ : t₀ ∈ Subgroup.normalizer (L : Set G)) (hu₀ :
 
 end Conj
 
-omit [Finite G] in
-theorem normalizer_le_of_char {S C : Subgroup G} (hCS : C ≤ S)
-    (hchar : (C.subgroupOf S).Characteristic) :
-    Subgroup.normalizer (S : Set G) ≤ Subgroup.normalizer (C : Set G) :=
-  Hyp331.normalizer_le_normalizer_of_characteristic hCS hchar
-
 theorem false_of_char (h5 : Stmt3_3_5) (h14 : Stmt3_3_14) (h : Hyp331 G T M L D)
     {S Y₁ Y₃ : Subgroup G} (hST : S ≤ T) (hTS : T ≤ Subgroup.normalizer (S : Set G))
     (hDS : D ≤ Subgroup.normalizer (S : Set G)) (hL : L ≤ Y₁ ⊔ Y₃ ⊔ T) {t₀ : G} (ht₀ : t₀ ∈ T)
     (h31 : ∀ y ∈ Y₃, t₀⁻¹ * y * t₀ ∈ Y₁) {C : Subgroup G} (hCS : C ≤ S) (hC1 : C ≠ ⊥)
     (hchar : (C.subgroupOf S).Characteristic) (hCN : Y₁ ⊔ S ≤ Subgroup.normalizer (C : Set G)) :
     False := by
-  have hNS := normalizer_le_of_char hCS hchar
+  have hNS := normalizer_le_normalizer_of_characteristic hCS hchar
   have hTC : T ≤ Subgroup.normalizer (C : Set G) := hTS.trans hNS
   have hY₁ : Y₁ ≤ Subgroup.normalizer (C : Set G) := le_sup_left.trans hCN
   have hY₃ : Y₃ ≤ Subgroup.normalizer (C : Set G) := by
@@ -168,7 +163,7 @@ theorem false_of_char (h5 : Stmt3_3_5) (h14 : Stmt3_3_14) (h : Hyp331 G T M L D)
   rw [hML] at hU
   have hloc : IsTwoLocal (Subgroup.normalizer (C : Set G)) :=
     ⟨C, hC1, h.sylow.1.to_le (hCS.trans hST), rfl⟩
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hloc
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hloc
   have hM'eq := hU.2 M' ⟨hM', hN.trans hle⟩
   exact Hyp331.not_D_le h ((hDS.trans hNS).trans (hM'eq ▸ hle))
 

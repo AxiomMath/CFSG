@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnOrth
 public import CFSG.HardMathSupport.Dickson.Sec6.UpD42Aux.InnOrthType
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -105,7 +106,7 @@ theorem map_component_eq_fixedLayer {K : Type} [Field K] [Finite K] [CharP K 2]
   have hcen : (Subgroup.centralizer ({b} : Set S)).map (e : S →* ProjOrthDerived Q) =
       Subgroup.centralizer ({piOrth Q x} : Set (ProjOrthDerived Q)) := by
     rw [hx]
-    exact CFSG.RankThree.PartOne.map_centralizer_singleton_mulEquiv_good e b
+    exact lmap_centralizer e b
   have hL := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e hcomp
   rw [hcen] at hL
   have hiso' : IsCatalogLieIso ↥(J.map (e : S →* ProjOrthDerived Q)) IsD42Index := by
@@ -128,9 +129,9 @@ theorem exists_fixedLayer_of_isD42_component {t : StatedLieTag}
         J.map (e : S →* ProjOrthDerived Q) = fixedComponentImage Q (x : V ≃ₗ[K] V) := by
   have hlayer := CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.perfectInLayer_conj_omega
     (Or.inr ht) hG Nat.prime_three (by norm_num) (by norm_num) b hb3
-  rw [← OrthBlocks.fixSubgroup_conj_eq_centralizer'] at hJ
+  rw [← Solomon.Coordinator.b3Lie_fixSubgroup_conj] at hJ
   have hcomp : CFSG.Open.IsComponentOf J (Subgroup.centralizer ({b} : Set S)) := by
-    rw [← OrthBlocks.fixSubgroup_conj_eq_centralizer']
+    rw [← Solomon.Coordinator.b3Lie_fixSubgroup_conj]
     exact (glaPComponent_isComponent_of_le_layer hJ
       (hlayer J hJ.1 (CFSG.LocalAnalysis.GLTheoremB.glaPComponent_perfect hJ))).1
   obtain ⟨K, _, _, V, _, _, _, Q, e, x, hrest⟩ :=

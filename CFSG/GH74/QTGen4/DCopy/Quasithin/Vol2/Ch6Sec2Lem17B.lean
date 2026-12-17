@@ -4,6 +4,10 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec2Lem16A
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec2Lem17A
 public import CFSG.GH74.M12.HypGroup
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneAbs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -49,7 +53,7 @@ theorem gens_ch617_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h512 : Stmt5_
   have hwZ : w ∉ zCh611 T := by
     intro hwZ
     have hw1 : w ≠ 1 := fun h1 => hz1 (by rw [hzw, h1]; group)
-    have hwz : w = z := SteinbergBS.eq_of_card_le_two hZ2.le hwZ hzZ hw1 hz1
+    have hwz : w = z := eq_of_mem_of_card_le_two hZ2.le hwZ hzZ hw1 hz1
     apply hdz
     calc d * z * d⁻¹ = d * w * d⁻¹ := by rw [hwz]
       _ = z := hzw.symm
@@ -152,8 +156,8 @@ theorem sThree_ch617_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h512 : Stmt
     ⟨⟨d, hKTN hdKT⟩, Subgroup.mem_subgroupOf.mpr hdKT, rfl⟩
   have hβA : β ∈ autOn KT (ch6ZS T L V) :=
     ⟨⟨t, hKTN htKT⟩, Subgroup.mem_subgroupOf.mpr htKT, rfl⟩
-  have hα1 : α ≠ 1 := fun h1 => hdC (conjAct_eq_one_iff_mem_centralizer.mp h1)
-  have hβ1 : β ≠ 1 := fun h1 => htC (conjAct_eq_one_iff_mem_centralizer.mp h1)
+  have hα1 : α ≠ 1 := fun h1 => hdC (s14118_conjAct_eq_one_iff.mp h1)
+  have hβ1 : β ≠ 1 := fun h1 => htC (s14118_conjAct_eq_one_iff.mp h1)
   have hα3 : α ^ 3 = 1 := by
     rw [hα, ← map_pow]
     have : (⟨d, hKTN hdKT⟩ : ↥(Subgroup.normalizer (ch6ZS T L V : Set G))) ^ 3 = 1 :=
@@ -180,11 +184,11 @@ theorem sThree_ch617_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h512 : Stmt
         _ = d⁻¹ * z * d * (t * t) := by rw [h1]
   have hβ2 : β ^ 2 = 1 := by
     rw [hβ, ← map_pow]
-    exact conjAct_eq_one_iff_mem_centralizer.mpr (by simpa using ht2C)
+    exact s14118_conjAct_eq_one_iff.mpr (by simpa using ht2C)
 
   have hcardA : Nat.card (autOn KT (ch6ZS T L V)) = 6 := by
     have hle : Nat.card (autOn KT (ch6ZS T L V)) ≤ 6 := by
-      rw [← kleinFour_automorphism_card (E := ↥(ch6ZS T L V))]
+      rw [← kleinFourAut_card (V := ↥(ch6ZS T L V))]
       exact Subgroup.card_le_card_group _
     have h3 : orderOf α = 3 := orderOf_eq_prime hα3 hα1
     have h2 : orderOf β = 2 := orderOf_eq_prime hβ2 hβ1
@@ -199,10 +203,10 @@ theorem sThree_ch617_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h512 : Stmt
     obtain ⟨m, hm⟩ := hd2'
     omega
   have hcard : Nat.card (OTwoQuot KT) = 6 := by
-    have h1 := card_autOn_eq_relIndex hKTN
+    have h1 := AutOn.card_autOn_eq_relIndex hKTN
     rw [hcardA, h.centralizer_eq_ch617_F4 h331 h432 h512 h614 h615] at h1
     have hsub : (pCoreOf 2 KT).subgroupOf KT = CFSG.Open.pCore 2 ↥KT :=
-      map_subtype_subgroupOf' (CFSG.Open.pCore 2 ↥KT)
+      map_subtype_subgroupOf_eq (CFSG.Open.pCore 2 ↥KT)
     show (CFSG.Open.pCore 2 ↥KT).index = 6
     rw [← hsub]
     exact h1.symm
@@ -263,8 +267,8 @@ theorem natural_ch617_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h512 : Stm
   have hA := h.almostSpecialHyp_Gz_F4 h331 h432 h512 h614 h615
   have hZS4 : Nat.card (ch6ZS T L V) = 4 := by rw [h.toHyp611Nat.card_ZS]; norm_num
   obtain ⟨-, -, -, d, hdLS, -, hdC, -⟩ := h.gens_ch617_F4 h331 h432 h512 h614 h615
-  refine L128P.isNaturalSL2Module_one_of (fun x hx => (ls_le_ch617 hx).2) hA.elemAbelian hZS4
-    (L128P.oTwoUpper_oTwoUpper _).symm (fun x hx => ?_) (fun hle => hdC (hle hdLS))
+  refine NatSL2.isNaturalSL2Module_one_of (fun x hx => (ls_le_ch617 hx).2) hA.elemAbelian hZS4
+    (S15221.oTwoUpper_idem_eq _).symm (fun x hx => ?_) (fun hle => hdC (hle hdLS))
     (h.omega_le_ZS_F4 h331 h432 h512 h614 h615) (h.card_omega_F4 h331 h432 h512 h614 h615)
   rw [← h.centralizer_eq_ch617_F4 h331 h432 h512 h614 h615]
   exact ⟨fun hc => ⟨Subgroup.mem_sup_left hx, hc⟩, fun hc => hc.2⟩
@@ -291,7 +295,7 @@ theorem setting_ch617_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h512 : Stm
     { elemAbelian := hA.elemAbelian
       ne_bot := hA.ne_bot
       le_V := hA.le_V
-      oTwo_eq := (L128P.oTwoUpper_oTwoUpper _).symm
+      oTwo_eq := (S15221.oTwoUpper_idem_eq _).symm
       V_le_T := hA.V_le_T
       T_le_normV₁ := hA.T_le_normV₁
       T_le_normV := hA.T_le_normV

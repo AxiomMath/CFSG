@@ -64,7 +64,7 @@ theorem r4_U_comm {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime) (hp2 
       exact Subgroup.mem_inf.mpr ⟨Subgroup.mem_inf.mpr ⟨hfD, hfY⟩, hfu⟩
   have hA₀ : IsPGroup 2 (CFSG.Open.pCoreOf 2 (Subgroup.centralizer ({u} : Set G)) ⊓
       Subgroup.centralizer (Y : Set G) : Subgroup G) :=
-    (CFSG.RankThree.PartTwo.Sec13.F135Last.isPGroup_pCoreOf 2
+    (RankThreeEvenClassification.Helpers.pCoreOf_isPGroup 2
       (Subgroup.centralizer ({u} : Set G))).to_inf_left
   have hB₀ : IsPGroup p (D ⊓ Subgroup.centralizer ((Y ⊔ Subgroup.zpowers u : Subgroup G) : Set G) :
       Subgroup G) :=

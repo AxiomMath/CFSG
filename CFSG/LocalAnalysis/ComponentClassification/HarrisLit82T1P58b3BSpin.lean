@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58b3B57
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58bOLieComp
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
 
 public noncomputable section
 
@@ -45,7 +47,7 @@ theorem oddAutInner_of_isCoverOf_POmegaOdd_three {X : Type} [Group X] [Finite X]
       intro a _
       have ha : a ∈ matrixProjectiveImage (coordinateQuadOdd n K) := htop ▸ mem_top a
       have hker : (⟨a, ha⟩ : matrixProjectiveImage (coordinateQuadOdd n K)) ∈ ψ.ker :=
-        MonoidHom.mem_ker.mpr (ringEquiv_eq_one_of_card_eq_three hK3 _)
+        MonoidHom.mem_ker.mpr (ringEquiv_eq_one hK3 _)
       rw [hψker] at hker
       exact hker
     rw [hD, relIndex_top_right] at hm
@@ -55,7 +57,7 @@ theorem oddAutInner_of_isCoverOf_POmegaOdd_three {X : Type} [Group X] [Finite X]
     have hΦconj : ∀ x : X, Φ (MulAut.conj x) = MulAut.conj (e' (QuotientGroup.mk' (center X) x)) :=
       fun x => by
         change MulAut.congr e' (PerfectAutomorphisms.onCenterQuotient (MulAut.conj x)) = _
-        rw [onCenterQuotient_conj, OuterAutomorphisms.congr_conj]
+        rw [GMS78.onCenterQuotient_conj, OuterAutomorphisms.congr_conj]
     have hconjΦ : ∀ y, ∃ x : X, MulAut.conj y = Φ (MulAut.conj x) := fun y => by
       obtain ⟨x, hx⟩ := QuotientGroup.mk'_surjective (center X) (e'.symm y)
       exact ⟨x, by rw [hΦconj, hx, MulEquiv.apply_symm_apply]⟩
@@ -188,7 +190,7 @@ theorem exists_sign_frame_rank_ker (hK : ringChar K ≠ 2) {R : GL (Fin d) K}
       P58b.OLie.rank_signMat_add_one hK]
   have hrank := hrankJ _ hST
   refine ⟨_, hw, famJ hab, hJ, oTransport S 1 hS, hker.transport S 1 hS, ?_, ?_, ?_, hθt, hrank⟩
-  · rw [Finset.nonempty_iff_ne_empty]
+  · rw [← Finset.ne_empty_iff_nonempty]
     intro hJe
     apply hθ1
     rw [hθt]
@@ -200,7 +202,7 @@ theorem exists_sign_frame_rank_ker (hK : ringChar K ≠ 2) {R : GL (Fin d) K}
       ext i j
       simp [signMat, Matrix.diagonal_apply, Matrix.one_apply]
     rw [e, map_one]
-  · rw [Finset.nonempty_iff_ne_empty]
+  · rw [← Finset.ne_empty_iff_nonempty]
     intro hJe
     apply hθ1
     rw [hθt]

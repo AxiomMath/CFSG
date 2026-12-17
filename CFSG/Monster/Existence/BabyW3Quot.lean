@@ -2,21 +2,14 @@ module
 
 public import CFSG.Monster.Existence.BabyW3Count
 public import Mathlib.Data.ZMod.QuotientGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 namespace CFSG.Monster.Existence
 
 variable {G H : Type*} [Group G] [Group H]
-
-theorem eq_one_or_eq_of_mem_zpowers_sq {z g : G} (hz2 : z * z = 1) (h : g ∈ Subgroup.zpowers z) :
-    g = 1 ∨ g = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 h
-  obtain ⟨m, hm | hm⟩ := Int.even_or_odd' k
-  · left
-    rw [hm, zpow_mul, zpow_two, hz2, one_zpow]
-  · right
-    rw [hm, zpow_add_one, zpow_mul, zpow_two, hz2, one_zpow, one_mul]
 
 theorem centralizer_card_of_central_quotient (κ : G →* H) (hκ : Function.Surjective κ) {z : G}
     (hz : z ∈ Subgroup.center G) (hz2 : z * z = 1) (hz1 : z ≠ 1)
@@ -99,7 +92,7 @@ theorem centralizer_card_of_central_quotient (κ : G →* H) (hκ : Function.Sur
         rw [← hker]
         exact h1
       refine ⟨⟨c, (hmem c).2 ?_⟩, rfl⟩
-      rcases eq_one_or_eq_of_mem_zpowers_sq hz2 h2 with h | h
+      rcases mem_zpowers_involution hz2 h2 with h | h
       · exact Or.inl (mul_inv_eq_one.1 h)
       · right
         calc c * y * c⁻¹ = c * y * c⁻¹ * y⁻¹ * y := by group

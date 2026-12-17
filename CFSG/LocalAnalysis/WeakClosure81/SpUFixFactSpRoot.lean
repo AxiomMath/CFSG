@@ -28,7 +28,7 @@ theorem mem_spUFixRootSp {v : Fin k ⊕ Fin k → F} {x : ↥(StatedSp k F)} :
     | mul y z hy hz ihy ihz =>
         obtain ⟨s, rfl⟩ := ihy
         obtain ⟨t, rfl⟩ := ihz
-        exact ⟨s + t, spConf_transvection_mul v s t⟩
+        exact ⟨s + t, SpSeitz.spTransvection_mul_same v s t⟩
     | inv y hy ihy =>
         obtain ⟨t, rfl⟩ := ihy
         exact ⟨-t, spTransvection_inv v t⟩
@@ -61,7 +61,7 @@ theorem exists_smul_of_spUFixRootSp_eq {v w : Fin k ⊕ Fin k → F} (_hv : v �
 theorem mul_self_of_mem_spUFixRootSp [CharP F 2] {v : Fin k ⊕ Fin k → F} {x : ↥(StatedSp k F)}
     (hx : x ∈ spUFixRootSp v) : x * x = 1 := by
   obtain ⟨t, rfl⟩ := (mem_spUFixRootSp (v := v)).1 hx
-  rw [spConf_transvection_mul, CharTwo.add_self_eq_zero,
+  rw [SpSeitz.spTransvection_mul_same, CharTwo.add_self_eq_zero,
     borel86_spn_spTransvection_param_zero]
 
 theorem commute_of_mem_spUFixRootSp {v w : Fin k ⊕ Fin k → F} (hvw : spForm k F v w = 0)
@@ -96,7 +96,7 @@ theorem map_conj_spUFixRootSp (x : ↥(StatedSp k F)) (v : Fin k ⊕ Fin k → F
 theorem exists_spUFixRootSp_eq_map {a v : Fin k ⊕ Fin k → F} (ha : a ≠ 0) (hv : v ≠ 0) :
     ∃ x : ↥(StatedSp k F),
       spUFixRootSp v = (spUFixRootSp a).map (MulAut.conj x).toMonoidHom := by
-  obtain ⟨x, hx⟩ := exists_spEnd_eq ha hv
+  obtain ⟨x, hx⟩ := LieType.SeitzGeneration.RootPair.exists_spEnd_eq' ha hv
   exact ⟨x, by rw [map_conj_spUFixRootSp, hx]⟩
 
 theorem spUFix_exists_spForm_eq_zero_not_smul (hk : 2 ≤ k) {a : Fin k ⊕ Fin k → F}

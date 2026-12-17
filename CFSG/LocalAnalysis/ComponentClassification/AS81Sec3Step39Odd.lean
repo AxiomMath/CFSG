@@ -40,7 +40,7 @@ theorem range_eq_omega
     (fun h hh hhz => mem_normalizer_sec3B_of_conj hS hh hzB hhz hzZ)) hΩ
   have hwx := H.oddCoreIn_le_centralizer_x h17 hw
   have hwQ : w ∈ centralizer (Q : Set G) :=
-    Subgroup.centralizer_le (le_sup_right : Q ≤ Q₀ ⊔ Q) (AS76b.oddCoreIn_le _ hw)
+    Subgroup.centralizer_le (le_sup_right : Q ≤ Q₀ ⊔ Q) (Asc76X.oddCoreIn_le _ hw)
   have hodd : Odd (orderOf w) :=
     (AS76b.odd_card_oddCoreIn _).of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hw)
   exact mem_centralizer_sec3B_of_odd hS (centralizer_le_normalizer_sec3B A₁ x hwx) hwQ hodd

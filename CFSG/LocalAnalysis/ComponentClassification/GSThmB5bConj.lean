@@ -10,92 +10,25 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 
 variable {H : Type} [Group H]
 
-theorem conjugate_inf (X Y : Subgroup H) (g : H) :
-    conjugate (X ⊓ Y) g = conjugate X g ⊓ conjugate Y g := by
-  ext y
-  simp only [mem_conjugate_iff, mem_inf]
-
-theorem conjugate_centralizer' (X : Subgroup H) (g : H) :
-    conjugate (centralizer (X : Set H)) g = centralizer (conjugate X g : Set H) := by
-  ext y
-  rw [mem_conjugate_iff, mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro hy x hx
-    rw [SetLike.mem_coe, mem_conjugate_iff] at hx
-    have := hy _ hx
-    calc x * y = g⁻¹ * ((g * x * g⁻¹) * (g * y * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * y * g⁻¹) * (g * x * g⁻¹)) * g := by rw [this]
-      _ = y * x := by group
-  · intro hy x hx
-    have hx' : g⁻¹ * x * g ∈ (conjugate X g : Set H) := by
-      rw [SetLike.mem_coe, mem_conjugate_iff, show g * (g⁻¹ * x * g) * g⁻¹ = x by group]
-      exact hx
-    have := hy _ hx'
-    calc x * (g * y * g⁻¹) = g * ((g⁻¹ * x * g) * y) * g⁻¹ := by group
-      _ = g * (y * (g⁻¹ * x * g)) * g⁻¹ := by rw [this]
-      _ = g * y * g⁻¹ * x := by group
-
-theorem conjugate_centralizer_singleton (a g : H) :
-    conjugate (centralizer ({a} : Set H)) g = centralizer ({g⁻¹ * a * g} : Set H) := by
-  ext y
-  rw [mem_conjugate_iff, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro hy
-    calc y * (g⁻¹ * a * g) = g⁻¹ * ((g * y * g⁻¹) * a) * g := by group
-      _ = g⁻¹ * (a * (g * y * g⁻¹)) * g := by rw [hy]
-      _ = g⁻¹ * a * g * y := by group
-  · intro hy
-    calc g * y * g⁻¹ * a = g * (y * (g⁻¹ * a * g)) * g⁻¹ := by group
-      _ = g * (g⁻¹ * a * g * y) * g⁻¹ := by rw [hy]
-      _ = a * (g * y * g⁻¹) := by group
-
-theorem conjugate_normalizer (X : Subgroup H) (g : H) :
-    conjugate (normalizer (X : Set H)) g = normalizer (conjugate X g : Set H) := by
-  ext y
-  rw [mem_conjugate_iff]
-  constructor
-  · intro hy
-    apply mem_normalizer_of_conjugate_eq
-    rw [conjugate_conjugate, show g * y = (g * y * g⁻¹) * g by group, ← conjugate_conjugate,
-      conjugate_eq_of_mem_normalizer hy]
-  · intro hy
-    apply mem_normalizer_of_conjugate_eq
-    have h1 := conjugate_eq_of_mem_normalizer hy
-    have : conjugate X (g * y * g⁻¹) = conjugate (conjugate (conjugate X g) y) g⁻¹ := by
-      rw [conjugate_conjugate, conjugate_conjugate]
-      congr 1
-      group
-    rw [this, h1, conjugate_conjugate_inv]
-
-theorem conjugate_zpowers' (a g : H) : conjugate (zpowers a) g = zpowers (g⁻¹ * a * g) := by
-  rw [conjugate, MonoidHom.map_zpowers]
-  congr 1
-  simp
-
-theorem conjugate_oddCore (X : Subgroup H) (g : H) :
-    conjugate ((pPrimeCore 2 X).map X.subtype) g =
-      (pPrimeCore 2 (conjugate X g)).map (conjugate X g).subtype :=
-  GSLit.map_map_pPrimeCore (MulAut.conj g⁻¹) X
-
 theorem conjugate_coreActionKernel (X : Subgroup H) (g : H) :
     conjugate (coreActionKernel X) g = coreActionKernel (conjugate X g) := by
   ext y
-  rw [mem_conjugate_iff, mem_coreActionKernel, mem_coreActionKernel, ← conjugate_oddCore,
-    ← conjugate_normalizer, mem_conjugate_iff]
+  rw [SolAltLit.mem_conjugate_iff_conj, mem_coreActionKernel, mem_coreActionKernel, ← UnbalancedCorr.conjugate_pPrimeCore,
+    ← UnbalancedCorr.conjugate_normalizer, SolAltLit.mem_conjugate_iff_conj]
   constructor
   · rintro ⟨hN, hc⟩
     refine ⟨hN, fun j hj => ?_⟩
-    rw [mem_conjugate_iff] at hj ⊢
+    rw [SolAltLit.mem_conjugate_iff_conj] at hj ⊢
     have := hc _ hj
     convert this using 1
     group
   · rintro ⟨hN, hc⟩
     refine ⟨hN, fun j hj => ?_⟩
     have hj' : g⁻¹ * j * g ∈ conjugate X g := by
-      rw [mem_conjugate_iff, show g * (g⁻¹ * j * g) * g⁻¹ = j by group]
+      rw [SolAltLit.mem_conjugate_iff_conj, show g * (g⁻¹ * j * g) * g⁻¹ = j by group]
       exact hj
     have := hc _ hj'
-    rw [mem_conjugate_iff] at this
+    rw [SolAltLit.mem_conjugate_iff_conj] at this
     convert this using 1
     group
 

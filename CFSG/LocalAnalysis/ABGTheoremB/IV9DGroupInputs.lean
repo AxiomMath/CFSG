@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.ConjugacyBasic
 import CFSG.LocalAnalysis.ABGTheoremB.IV9DGroupInputsTransport
 import CFSG.LocalAnalysis.ABGTheoremB.IV9DGroupInputsQuotient
 import CFSG.GroupTheory.ABGLocalTools.PStabilityRelative
+import CFSG.Shared.GroupTheory.PCore.Defs
 
 public section
 
@@ -50,7 +51,7 @@ theorem D_ne_T (hσ : σ.IsValid) : σ.D ≠ σ.T := by
   have hnil : Group.IsNilpotent (σ.S : Subgroup G) := σ.S.isPGroup.isNilpotent
   have hnorm := Group.normalizerCondition_of_isNilpotent (G := (σ.S : Subgroup G)) _ hlt
   rw [← Subgroup.subgroupOf_normalizer_eq hTS] at hnorm
-  obtain ⟨⟨n, hnS⟩, hnN, hnT⟩ := IsConcreteLE.exists_of_lt hnorm
+  obtain ⟨⟨n, hnS⟩, hnN, hnT⟩ := exists_mem_notMem_of_lt hnorm
   apply hnT
   have hnD : n ∈ σ.D := ⟨hnS, hnN⟩
   rw [hDT] at hnD
@@ -68,7 +69,7 @@ theorem Setting.dGroupSignalizerInput_of (hσ : σ.IsValid) : V4.DGroupSignalize
   have hT2 : IsPGroup 2 σ.T := hD2.to_le hTD
   have hQ : IsDGroup (H ⧸ CFSG.oddCore H) := isDGroup_quotient_oddCore hDG
   have hO : CFSG.oddCore (H ⧸ CFSG.oddCore H) = ⊥ :=
-    CFSG.ABGLocalTools.oddCore_quotient_oddCore_eq_bot
+    SeitzReduction.F4Pilot.oddCore_quotient_eq_bot
   have hDT : quotImage H σ.D ≠ quotImage H σ.T := by
     intro h
     apply D_ne_T hσ

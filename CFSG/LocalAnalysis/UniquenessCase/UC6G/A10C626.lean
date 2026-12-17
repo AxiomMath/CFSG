@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6G.N588B11
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.C626Defs
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.P6a
 public import CFSG.LocalAnalysis.UniquenessCase.UC6A10C626
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -23,8 +26,8 @@ theorem exists_E_comp (h620 : m.C620) {e : G} (he : e ∈ m.A ⊓ m.L) (he1 : e 
     ∃ e₀ ∈ m.E, e₀ ≠ 1 ∧ ∀ x ∈ m.L, x * e = e * x → x * e₀ = e₀ * x := by
   have heA : e ∈ m.Z ⊔ m.E := he.1
   obtain ⟨z, hz, e₀, he₀, rfl⟩ :=
-    exists_mul_of_mem_sup_of_commute (fun z hz e he => m.Z_comm_E hz he) heA
-  have hZL : m.Z ⊓ m.L = ⊥ := inf_eq_bot_of_not_le_of_card_prime m.hr m.card_Z h620.2
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun z hz e he => m.Z_comm_E hz he) heA
+  have hZL : m.Z ⊓ m.L = ⊥ := inf_eq_bot_of_natCard_eq_prime m.hr m.card_Z h620.2
   refine ⟨e₀, he₀, ?_, ?_⟩
   · rintro rfl
     apply he1

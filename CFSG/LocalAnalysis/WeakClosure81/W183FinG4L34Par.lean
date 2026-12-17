@@ -67,7 +67,7 @@ theorem exists_conj_of_isMaxParabolicMod
     obtain ⟨n, hn⟩ := hpow s s.2
     exact ⟨n, Subtype.ext (by simpa using Subgroup.mem_bot.mp hn)⟩
   have hS₁syl : IsSylowIn 2 S₁ S := ⟨hS₁S, hS₁pg, hidx⟩
-  obtain ⟨k, hkS, hk⟩ := exists_conj_isSylowIn isSylowIn_T0 hS₁syl
+  obtain ⟨k, hkS, hk⟩ := GroupTheory.exists_mem_map_conj_eq_of_isSylowIn isSylowIn_T0 hS₁syl
   have hkSinv : k⁻¹ ∈ S := S.inv_mem hkS
   let X : Subgroup (Equiv.Perm (Fin 42)) := conjSubgroup P k
   have hS₁eq : S₁ = conjSubgroup T0 k⁻¹ := by

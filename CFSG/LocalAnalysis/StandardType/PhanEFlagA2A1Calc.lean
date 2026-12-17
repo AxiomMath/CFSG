@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.PhanELocalRank3ExchDir
 public import CFSG.LocalAnalysis.StandardType.PhanEFlagIntr
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -66,7 +67,7 @@ private theorem q2cFA2_jShift21_smul (a : K) (u : Fin 2 → K) :
   funext i
   fin_cases i <;> simp [jShift21, Pi.smul_apply, smul_eq_mul, map_mul]
 
-private theorem q2cFA2_jShift21Inv_add (a b : Fin 3 → K) :
+public theorem q2cFA2_jShift21Inv_add (a b : Fin 3 → K) :
     jShift21Inv K f (a + b) = jShift21Inv K f a + jShift21Inv K f b := by
   funext i
   fin_cases i <;> simp [jShift21Inv, map_add]
@@ -76,7 +77,7 @@ private theorem q2cFA2_jShift21Inv_smul (a : K) (v : Fin 3 → K) :
   funext i
   fin_cases i <;> simp [jShift21Inv, Pi.smul_apply, smul_eq_mul, map_mul]
 
-private theorem q2cFA2_jShift21Inv_eq_zero_of_mem_Vsub {v : Fin 3 → K}
+public theorem q2cFA2_jShift21Inv_eq_zero_of_mem_Vsub {v : Fin 3 → K}
     (hv : v ∈ Vsub 3 1) : jShift21Inv K f v = 0 := by
   funext i
   fin_cases i

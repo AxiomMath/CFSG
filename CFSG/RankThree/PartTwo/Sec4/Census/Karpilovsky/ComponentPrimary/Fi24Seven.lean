@@ -12,10 +12,6 @@ open CFSG.SectionRank CFSG.SectionRank.Native CFSG.Blueprint CFSG.RankThree.Part
   CFSG.RankThree.PartOne.MultRes
 open scoped commutatorElement
 
-theorem fi24_seven_check :
-    (ops3 781).cubicCheck fi24MultSeven = true :=
-  Certificates.certificate291111
-
 theorem Fi24prime_sylow7_cubic_witness :
     ∃ x y h : NativeSporadic.Fi24prime,
       x ^ 7 = 1 ∧ y ^ 7 = 1 ∧ ⁅x, y⁆ ≠ 1 ∧ Commute ⁅x, y⁆ x ∧ Commute ⁅x, y⁆ y ∧
@@ -23,7 +19,7 @@ theorem Fi24prime_sylow7_cubic_witness :
       h * x * h⁻¹ = x ^ 1 * y ^ 0 * ⁅x, y⁆ ^ 0 ∧
       h * y * h⁻¹ = x ^ 0 * y ^ 4 * ⁅x, y⁆ ^ 6 ∧
       h * ⁅x, y⁆ * h⁻¹ = ⁅x, y⁆ ^ 4 :=
-  (spec3 781).cubic_of_check fi24MultSeven fi24_seven_check
+  (spec3 781).cubic_of_check fi24MultSeven Certificates.certificate291111
 
 theorem sporadicKernelTrivial_fi24prime_seven :
     SporadicKernelTrivial .Fi24Prime 7 := by

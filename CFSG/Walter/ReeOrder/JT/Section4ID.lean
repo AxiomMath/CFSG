@@ -3,6 +3,9 @@ module
 public import CFSG.Walter.ReeOrder.JT.Section4IB
 public import CFSG.Walter.ReeOrder.JT.Section7W
 public import CFSG.Walter.ReeOrder.JT.Section7ZA
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
 
 public section
 
@@ -108,7 +111,7 @@ theorem le_centralizer_of_card_nine {C : Subgroup X} (hC : Nat.card C = 9) {R : 
     have : 1 < r ^ a := Nat.one_lt_pow ha hr.one_lt
     have hb0' : 0 < b := Nat.pos_of_ne_zero hb0
     nlinarith
-  exact mem_of_pow_mem_of_coprime h1 h2
+  exact mem_of_coprime_pow_pow h1 h2
     (Nat.Coprime.pow_left a ((Nat.Prime.coprime_iff_not_dvd hr).mpr hb)).symm
 
 theorem commute_of_inv_of_inv {K Y : Subgroup X} {w : X} (hw : w * w = 1)
@@ -123,7 +126,7 @@ theorem commute_of_inv_of_inv {K Y : Subgroup X} {w : X} (hw : w * w = 1)
     rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hKY]
     exact Iff.rfl
   have hwN : w ∈ Subgroup.normalizer ((K ⊔ Y : Subgroup X) : Set X) := by
-    refine mem_normalizer_of_conj_mem fun z hz => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun z hz => ?_
     obtain ⟨k, hk, y, hy, rfl⟩ := (hmem z).mp hz
     rw [show w * (k * y) * w⁻¹ = (w * k * w⁻¹) * (w * y * w⁻¹) by group, hwK k hk, hwY y hy]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (K.inv_mem hk))
@@ -187,7 +190,7 @@ theorem exists_hall_complement {M : Subgroup X} {n : ℕ}
     rw [Subgroup.orderOf_mk] at h1
     exact hKr (hrx.trans h1)
   · intro g hg
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => ?_
     induction hx using Subgroup.closure_induction with
     | mem z hz =>
       refine Subgroup.subset_closure ⟨(Subgroup.mem_normalizer_iff.mp hg z).mp hz.1, ?_⟩
@@ -258,7 +261,7 @@ theorem commute_of_mem_normalizer_Q
       exact Nat.mul_div_cancel _ (Nat.pos_of_ne_zero hb0)
     have hc : Commute (y ^ b) μ := Commute.pow_left (hyμ : Commute y μ) b
     have hN : Subgroup.zpowers (y ^ b) ≤ Subgroup.normalizer (Subgroup.zpowers μ : Set G) :=
-      (Subgroup.zpowers_le).mpr (mem_normalizer_zpowers_of_commute hc.eq)
+      (Subgroup.zpowers_le).mpr (normalizer_zpowers_of_commute hc.eq)
     have hP : IsPGroup 3 (Subgroup.zpowers (y ^ b) ⊔ Subgroup.zpowers μ :
         Subgroup G) := by
       have h3a : IsPGroup 3 (Subgroup.zpowers (y ^ b)) :=
@@ -287,7 +290,7 @@ theorem commute_of_mem_normalizer_Q
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hyb
     rw [← hk, Subgroup.mem_centralizer_singleton_iff]
     exact ((Commute.zpow_left (hzμ.symm : Commute μ z) k)).eq
-  have hy := mem_of_pow_mem_of_coprime h2 h1
+  have hy := mem_of_coprime_pow_pow h2 h1
     (Nat.Coprime.pow_right _ ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hb).symm)
   exact (Subgroup.mem_centralizer_singleton_iff.mp hy)
 

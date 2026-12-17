@@ -105,15 +105,6 @@ theorem slUrad_isPGroup (W : Submodule F (Fin n → F)) : IsPGroup q (slUrad W) 
   · exact ⟨1, by simp [h]⟩
 
 omit [Finite F] in
-theorem mulVec_mem_of_mem_stabilizer {W : Submodule F (Fin n → F)}
-    {g : SpecialLinearGroup (Fin n) F} (hg : g ∈ LinearFlag.stabilizer W) {w : Fin n → F}
-    (hw : w ∈ W) : (g : Matrix (Fin n) (Fin n) F) *ᵥ w ∈ W := by
-  have hmem : (g : Matrix (Fin n) (Fin n) F) *ᵥ w ∈
-      W.map (Matrix.mulVecLin (g : Matrix (Fin n) (Fin n) F)) := ⟨w, hw, rfl⟩
-  rw [LinearFlag.mem_stabilizer.1 hg] at hmem
-  exact hmem
-
-omit [Finite F] in
 theorem conj_mem_slUrad {W : Submodule F (Fin n → F)} {g : SpecialLinearGroup (Fin n) F}
     (hg : g ∈ LinearFlag.stabilizer W) {u : SpecialLinearGroup (Fin n) F} (hu : u ∈ slUrad W) :
     g * u * g⁻¹ ∈ slUrad W := by
@@ -137,8 +128,8 @@ theorem conj_mem_slUrad {W : Submodule F (Fin n → F)} {g : SpecialLinearGroup 
       rw [mulVec_sub, hcoe, ← mulVec_mulVec, ← mulVec_mulVec]
       congr 1
     rw [h1]
-    exact mulVec_mem_of_mem_stabilizer hg (hu1 _)
-  · have hBw := mulVec_mem_of_mem_stabilizer hgi hw
+    exact GH74.GLS.Stage2.Signalizer.Ivk8.mulVec_mem_of_mem_stabilizer hg (hu1 _)
+  · have hBw := GH74.GLS.Stage2.Signalizer.Ivk8.mulVec_mem_of_mem_stabilizer hgi hw
     have h2 := hu2 _ hBw
     rw [hcoe, ← mulVec_mulVec, ← mulVec_mulVec, h2, mulVec_mulVec, hgg, one_mulVec]
 

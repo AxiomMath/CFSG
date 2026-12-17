@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.QuasithinDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -14,10 +15,6 @@ open scoped MatrixGroups
   Subgroup.closure {(Multiplicative.ofAdd 2, QuaternionGroup.a 2, 1),
     (Multiplicative.ofAdd 2, 1, QuaternionGroup.a 2)}
 
-private theorem quaternion_a_two_central :
-    ∀ q : QuaternionGroup 2, q * QuaternionGroup.a 2 = QuaternionGroup.a 2 * q := by
-  decide
-
 private theorem z4Q8Q8Ident_gens_central
     (g : Multiplicative (ZMod 4) × QuaternionGroup 2 × QuaternionGroup 2) :
     g * (Multiplicative.ofAdd 2, QuaternionGroup.a 2, 1) =
@@ -25,8 +22,8 @@ private theorem z4Q8Q8Ident_gens_central
       g * (Multiplicative.ofAdd 2, 1, QuaternionGroup.a 2) =
         (Multiplicative.ofAdd 2, 1, QuaternionGroup.a 2) * g := by
   obtain ⟨g₁, g₂, g₃⟩ := g
-  refine ⟨Prod.ext (mul_comm _ _) (Prod.ext (quaternion_a_two_central g₂) ?_),
-    Prod.ext (mul_comm _ _) (Prod.ext ?_ (quaternion_a_two_central g₃))⟩ <;>
+  refine ⟨Prod.ext (mul_comm _ _) (Prod.ext (q8_a_two_comm g₂) ?_),
+    Prod.ext (mul_comm _ _) (Prod.ext ?_ (q8_a_two_comm g₃))⟩ <;>
   simp
 
 instance z4Q8Q8Ident_normal : z4Q8Q8Ident.Normal := by

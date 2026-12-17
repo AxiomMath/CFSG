@@ -3,19 +3,13 @@ module
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Balance
 public import CFSG.Alternating.Multipliers.OddKernel
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Prop21
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.HardMathSupport.Timmesfeld.Balance.Alt
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalBalance
-
-theorem two_mul_add_one_le_pow {p : ℕ} (hp : 3 ≤ p) (a : ℕ) : 2 * a + 1 ≤ p ^ a := by
-  induction a with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ]
-    nlinarith
 
 theorem arith_contra {p n β q a : ℕ} (hp : 3 ≤ p) (h1 : p ^ 3 ≤ n) (h2 : p ^ 2 * β ≤ n + p ^ 2)
     (hq : q = (n - 4) / p) (h4 : q * p ^ a ≤ a + β) : False := by

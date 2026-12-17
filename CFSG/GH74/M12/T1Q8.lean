@@ -1,6 +1,12 @@
 module
 
 public import CFSG.GH74.M12.T1Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -10,18 +16,6 @@ open Subgroup CFSG.Quasithin
 open CFSG.GH74.M12 (Asc03Hyp q8Subgroups)
 
 variable {G : Type*} [Group G] {z : G}
-
-theorem card_mul_card_le_sup [Finite G] (X Y : Subgroup G) :
-    Nat.card ↥X * Nat.card ↥Y ≤ Nat.card ↥(X ⊔ Y) * Nat.card ↥(X ⊓ Y) := by
-  have h1 : X.relIndex Y ≤ X.relIndex (X ⊔ Y) :=
-    Subgroup.relIndex_le_of_le_right le_sup_right
-      (show (X.subgroupOf (X ⊔ Y)).index ≠ 0 from Subgroup.index_ne_zero_of_finite)
-  have h2 := Subgroup.relIndex_mul_card X Y
-  have h3 := Subgroup.relIndex_mul_card X (X ⊔ Y)
-  rw [inf_eq_left.2 le_sup_left] at h3
-  calc Nat.card ↥X * Nat.card ↥Y = Nat.card ↥X * (X.relIndex Y * Nat.card ↥(X ⊓ Y)) := by rw [h2]
-    _ ≤ Nat.card ↥X * (X.relIndex (X ⊔ Y) * Nat.card ↥(X ⊓ Y)) := by gcongr
-    _ = Nat.card ↥(X ⊔ Y) * Nat.card ↥(X ⊓ Y) := by rw [← h3]; ring
 
 theorem card_mul_card_le_inf [Finite G] {X Y Q : Subgroup G} (hX : X ≤ Q) (hY : Y ≤ Q) :
     Nat.card ↥Y * Nat.card ↥X ≤ Nat.card ↥(X ⊓ Y) * Nat.card ↥Q := by
@@ -38,53 +32,6 @@ theorem card_mul_card_le_inf [Finite G] {X Y Q : Subgroup G} (hX : X ≤ Q) (hY 
 section Q8Hom
 
 variable {D : Type*} [Group D]
-
-theorem pow_val_add_eq' [Finite D] {ρ : D} {n : ℕ} (hn : orderOf ρ = n) (i j : ZMod n) :
-    ρ ^ ((i + j).val) = ρ ^ i.val * ρ ^ j.val := by
-  have : NeZero n := ⟨by rw [← hn]; exact (orderOf_pos ρ).ne'⟩
-  have hcong : (i.val + j.val) % n ≡ i.val + j.val [MOD n] := Nat.mod_modEq (i.val + j.val) n
-  have hx : ρ ^ n = 1 := by rw [← hn]; exact pow_orderOf_eq_one ρ
-  calc ρ ^ ((i + j).val) = ρ ^ ((i.val + j.val) % n) := by rw [ZMod.val_add (n := n) i j]
-    _ = ρ ^ (i.val + j.val) := pow_eq_pow_of_modEq hcong hx
-    _ = ρ ^ i.val * ρ ^ j.val := by rw [pow_add]
-
-theorem pow_val_sub_zpow' [Finite D] {ρ : D} {n : ℕ} (hn : orderOf ρ = n) (i j : ZMod n) :
-    ρ ^ ((j - i).val) = ρ ^ ((j.val : ℤ) - (i.val : ℤ)) := by
-  have : NeZero n := ⟨by rw [← hn]; exact (orderOf_pos ρ).ne'⟩
-  have hji : (i + (j - i) : ZMod n) = j := by simp [sub_eq_add_neg]
-  have hval : j.val = (i.val + (j - i).val) % n := by
-    calc j.val = (i + (j - i) : ZMod n).val := by rw [hji]
-      _ = (i.val + (j - i).val) % n := ZMod.val_add (n := n) i (j - i)
-  have hcong : j.val ≡ i.val + (j - i).val [MOD n] := by rw [hval]; exact Nat.mod_modEq _ _
-  have hx : ρ ^ n = 1 := by rw [← hn]; exact pow_orderOf_eq_one ρ
-  have hp : ρ ^ j.val = ρ ^ i.val * ρ ^ ((j - i).val) := by
-    calc ρ ^ j.val = ρ ^ (i.val + (j - i).val) := pow_eq_pow_of_modEq hcong hx
-      _ = ρ ^ i.val * ρ ^ ((j - i).val) := by rw [pow_add]
-  calc ρ ^ ((j - i).val) = (ρ ^ i.val)⁻¹ * ρ ^ j.val := by rw [hp]; group
-    _ = ρ ^ (-(i.val : ℤ)) * ρ ^ (j.val : ℤ) := by
-      rw [← zpow_natCast (a := ρ) (n := i.val), ← zpow_neg (a := ρ) (n := (i.val : ℤ)),
-        ← zpow_natCast (a := ρ) (n := j.val)]
-    _ = ρ ^ ((j.val : ℤ) - (i.val : ℤ)) := by rw [← zpow_add]; congr 1; ring
-
-theorem pow_mul_rel' {ρ σ : D} (hrel : σ * ρ * σ⁻¹ = ρ⁻¹) (t : ℕ) :
-    ρ ^ t * σ = σ * ρ ^ (-(t : ℤ)) := by
-  have hconjInv : σ * ρ⁻¹ * σ⁻¹ = ρ := by
-    have h := congrArg Inv.inv hrel
-    simpa [mul_assoc] using h
-  have hρσ : ρ * σ = σ * ρ⁻¹ := by
-    calc ρ * σ = (σ * ρ⁻¹ * σ⁻¹) * σ := by rw [hconjInv]
-      _ = σ * ρ⁻¹ := by group
-  induction t with
-  | zero => simp
-  | succ t ih =>
-      calc ρ ^ (t + 1) * σ = (ρ ^ t * ρ) * σ := by rw [pow_succ]
-        _ = ρ ^ t * (ρ * σ) := by rw [mul_assoc]
-        _ = ρ ^ t * (σ * ρ⁻¹) := by rw [hρσ]
-        _ = (ρ ^ t * σ) * ρ⁻¹ := by rw [mul_assoc]
-        _ = (σ * ρ ^ (-(t : ℤ))) * ρ⁻¹ := by rw [ih]
-        _ = σ * ρ ^ (-((t + 1 : ℕ) : ℤ)) := by
-          rw [mul_assoc, ← zpow_neg_one ρ, ← zpow_add]
-          exact congrArg (fun e : ℤ => σ * ρ ^ e) (by omega)
 
 @[expose] noncomputable def q8Hom [Finite D] (i j : D) (hi : orderOf i = 4) (hj : j * j = i * i)
     (hrel : j * i * j⁻¹ = i⁻¹) : QuaternionGroup 2 →* D where
@@ -181,23 +128,10 @@ theorem q8Hom_injective [Finite D] {i j : D} {hi : orderOf i = 4} {hj : j * j = 
 
 end Q8Hom
 
-theorem q8_sq_of_ne (g : QuaternionGroup 2) (h1 : g ≠ 1) (h2 : g ≠ QuaternionGroup.a 2) :
-    g * g = QuaternionGroup.a 2 := by
-  revert g; decide
-
 theorem q8_center (g : QuaternionGroup 2) (h1 : g * QuaternionGroup.a 1 = QuaternionGroup.a 1 * g)
     (h2 : g * QuaternionGroup.xa 0 = QuaternionGroup.xa 0 * g) :
     g = 1 ∨ g = QuaternionGroup.a 2 := by
   revert g; decide
-
-theorem q8_noncomm : (QuaternionGroup.a 1 : QuaternionGroup 2) * QuaternionGroup.xa 0 ≠
-    QuaternionGroup.xa 0 * QuaternionGroup.a 1 := by decide
-
-theorem q8_a_one_sq : (QuaternionGroup.a 1 : QuaternionGroup 2) * QuaternionGroup.a 1 =
-    QuaternionGroup.a 2 := by decide
-
-theorem q8_xa_zero_sq : (QuaternionGroup.xa 0 : QuaternionGroup 2) * QuaternionGroup.xa 0 =
-    QuaternionGroup.a 2 := by decide
 
 theorem q8_eq_a_pow (k : ZMod 4) : (QuaternionGroup.a k : QuaternionGroup 2) =
     QuaternionGroup.a 1 ^ k.val := by
@@ -374,7 +308,7 @@ theorem exists_q8Data [Finite G] (hyp : Asc03Hyp G z) {y : G} (hy : y ∈ ascH z
     rintro k ⟨g, rfl⟩ hk1 hkz
     have hg1 : g ≠ 1 := by rintro rfl; exact hk1 (map_one ψ)
     have hg2 : g ≠ QuaternionGroup.a 2 := by rintro rfl; exact hkz hψz
-    rw [← map_mul, q8_sq_of_ne g hg1 hg2, hψz]
+    rw [← map_mul, E2.q8_sq g hg1 hg2, hψz]
   set c := y * b * y⁻¹ with hc
   obtain ⟨w, hw, hwm⟩ : ∃ w, (w = 1 ∨ w = z) ∧ a * b * c = w := ⟨_, trip hyp hy hy3 haQ, rfl⟩
   have hwK : w ∈ K₁ := by rcases hw with rfl | rfl; exact one_mem _; exact hzK

@@ -8,6 +8,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourParamTorus
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourStandard
 public import CFSG.RankThree.Classical2.SLnRootPermutingFixedGroups
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -31,11 +34,11 @@ theorem specialLinear_map_slConjugation {m : ℕ} (ι : K →+* F) (D : GL (Fin 
   rfl
 
 theorem generalLinear_map_diagGL {m : ℕ} (ι : K →+* F) (c : Fin m → Kˣ) :
-    GeneralLinearGroup.map ι (TauCeti.diagGL c) =
-      TauCeti.diagGL (fun i => Units.map (ι : K →* F) (c i)) := by
+    GeneralLinearGroup.map ι (Matrix.GeneralLinearGroup.diagonal c) =
+      Matrix.GeneralLinearGroup.diagonal (fun i => Units.map (ι : K →* F) (c i)) := by
   apply Units.ext
   ext i j
-  rw [GeneralLinearGroup.map_apply, TauCeti.diagGL_coe, TauCeti.diagGL_coe]
+  rw [GeneralLinearGroup.map_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply]
   by_cases hij : i = j
   · subst hij
     simp
@@ -119,8 +122,8 @@ theorem proj_apply_eq_conjAut_of_odd {m : ℕ} (hm : 3 ≤ m) (ι : K →+* F) {
     {r : ℕ} (hr : Odd r) (hγr : γ ^ r = 1) (hDr : D ^ r = 1) (y : E) :
     p (γ y) = LinearFlag.conjAut m F (GeneralLinearGroup.map ι D) (p y) := by
   have hker : p.ker = center E :=
-    LinearPilot.ker_eq_center_of_surjective_of_center_eq_bot hp hpker
-      (CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot hm)
+    ker_eq_center_of_surjective_of_center_eq_bot hp hpker
+      (LinearPilot.center_projectiveSL_eq_bot' hm)
   set γb := LinearPilot.descendCenterMulAut p hp hker γ with hγb
   set β := LinearFlag.conjAut m F (GeneralLinearGroup.map ι D) with hβ
   have hagree : ∀ x : SpecialLinearGroup (Fin m) K,
@@ -184,12 +187,12 @@ theorem exists_slParam_of_proj {m : ℕ} (hm : 3 ≤ m) (hF : 5 ≤ Nat.card F) 
     {t : G} (ht : t ∈ normalizer (E : Set G))
     (h3 : ∀ y, p (E.normalizerMonoidHom ⟨t, ht⟩ y) = LinearFlag.fieldAut m F σ (p y))
     (g : (Fin m → Kˣ) → G) (hgN : ∀ c, g c ∈ normalizer (E : Set G))
-    (hgδ : ∀ c x, g c * δ x * (g c)⁻¹ = δ (slConjugation m K (TauCeti.diagGL c) x))
+    (hgδ : ∀ c x, g c * δ x * (g c)⁻¹ = δ (slConjugation m K (Matrix.GeneralLinearGroup.diagonal c) x))
     (hgr : ∀ c, g c ^ Nat.card Kˣ = 1) :
     ∃ Φ : SpecialLinearGroup (Fin m) F →* G, Φ.range = E ∧
       Φ.ker ≤ center (SpecialLinearGroup (Fin m) F) ∧
       (∀ x, Φ (SpecialLinearGroup.map ι x) = δ x) ∧
-      (∀ c x, Φ (slConjugation m F (TauCeti.diagGL (liftParam ι c)) x) = g c * Φ x * (g c)⁻¹) ∧
+      (∀ c x, Φ (slConjugation m F (Matrix.GeneralLinearGroup.diagonal (liftParam ι c)) x) = g c * Φ x * (g c)⁻¹) ∧
       (∀ x, t * Φ x * t⁻¹ = Φ (SpecialLinearGroup.map σ.toRingHom x)) := by
   have : Group.IsPerfect E := Subgroup.isPerfect_iff.mpr hEperf
   have : Group.IsPerfect (SpecialLinearGroup (Fin m) K) :=
@@ -211,24 +214,24 @@ theorem exists_slParam_of_proj {m : ℕ} (hm : 3 ≤ m) (hF : 5 ≤ Nat.card F) 
         LinearFlag.fieldAut_proj]
   have hrodd : Odd (Nat.card Kˣ) := by
     rw [Nat.card_units]
-    exact LinearPilot.odd_natCard_sub_one
+    exact odd_card_sub_one_of_charTwo
   have hN2 : ∀ c, (E.normalizerMonoidHom ⟨g c, hgN c⟩).toMonoidHom.comp Φ₀ =
-      Φ₀.comp (slConjugation m F (TauCeti.diagGL (liftParam ι c))).toMonoidHom := fun c => by
+      Φ₀.comp (slConjugation m F (Matrix.GeneralLinearGroup.diagonal (liftParam ι c))).toMonoidHom := fun c => by
     have hγ : ∀ x, E.normalizerMonoidHom ⟨g c, hgN c⟩ (δ' x) =
-        δ' (slConjugation m K (TauCeti.diagGL c) x) := fun x => Subtype.ext (hgδ c x)
+        δ' (slConjugation m K (Matrix.GeneralLinearGroup.diagonal c) x) := fun x => Subtype.ext (hgδ c x)
     have hγr : (E.normalizerMonoidHom ⟨g c, hgN c⟩) ^ Nat.card Kˣ = 1 := by
       rw [← map_pow]
       have : (⟨g c, hgN c⟩ : normalizer (E : Set G)) ^ Nat.card Kˣ = 1 :=
         Subtype.ext (by rw [SubmonoidClass.coe_pow]; exact hgr c)
       rw [this, map_one]
-    have hDr : (TauCeti.diagGL c) ^ Nat.card Kˣ = 1 := by
+    have hDr : (Matrix.GeneralLinearGroup.diagonal c) ^ Nat.card Kˣ = 1 := by
       rw [← map_pow]
       have : c ^ Nat.card Kˣ = 1 := funext fun i => pow_card_eq_one'
       rw [this, map_one]
     refine LinearPilot.eq_of_comp_eq_of_ker_le_center hpker fun x => ?_
     rw [MonoidHom.comp_apply, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
       MulEquiv.coe_toMonoidHom, proj_apply_eq_conjAut_of_odd hm ι hσ hfix p hp hpker δ' h1'
-        (TauCeti.diagGL c) _ hγ hrodd hγr hDr, hΦ₀, hΦ₀, generalLinear_map_diagGL,
+        (Matrix.GeneralLinearGroup.diagonal c) _ hγ hrodd hγr hDr, hΦ₀, hΦ₀, generalLinear_map_diagGL,
       LinearFlag.conjAut_proj]
     rfl
   refine ⟨E.subtype.comp Φ₀, ?_, ?_, fun x => ?_, fun c x => ?_, fun x => ?_⟩

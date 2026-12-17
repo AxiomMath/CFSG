@@ -57,7 +57,6 @@ public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -76,8 +75,6 @@ public import CFSG.Quasithin.Background.FFC4Tr2
 public import CFSG.Quasithin.Background.HMathieuStatements
 public import CFSG.Quasithin.Background.SmithB42Sp4Real
 public import CFSG.Quasithin.Background.SmithB51LnRealB
-public import CFSG.Quasithin.H13.J4Order
-public import CFSG.Quasithin.H13.J4OrderBase
 public import CFSG.Quasithin.H13.StatementsL6
 public import CFSG.Quasithin.Vol2.Ch10StatementsE
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputs
@@ -98,7 +95,6 @@ public import CFSG.RankThree.GF2n.Tim81.Sec2.NatSumRecog
 public import CFSG.RankThree.GF2n.Tim81.Sec4.Sec41Split
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.Timmesfeld.Bridge.Asc72Defs
-public import Certificates.Certificate8026Base
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 import CFSG.Blueprint.SourceExceptionalModels
@@ -120,8 +116,6 @@ import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakClosure
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
-import CFSG.LocalAnalysis.SignalizerFunctor
-import CFSG.Permutation.BurnsideSchur
 import CFSG.RankThree.GF2n.Tim78S47
 import CFSG.RankThree.GF2n.Tim81.Sec2.SL2Sec5
 import CFSG.RankThree.PartOne.KE.Basic
@@ -129,10 +123,8 @@ import CFSG.RankThree.PartOne.KE.SuzukiPlane
 import CFSG.RankThree.PartOne.S8.Statements
 import CFSG.Timmesfeld.Moufang.Three
 import CFSG.Timmesfeld.Special.TwoCore
-import CFSG.Walter.Bender1970.S2
 import CFSG.Walter.Bender1970.S3.Basic
 import CFSG.Walter.Bender1970.S3.OStar
-import CFSG.Walter.PSL2Facts
 import Certificates.Certificate7000
 import Certificates.Certificate7001
 import Certificates.Certificate7002
@@ -145,6 +137,25 @@ import Certificates.Certificate7008
 import Certificates.Certificate7009
 import Certificates.Certificate7010
 import Certificates.Certificate7011
+public import Certificates.Certificate7014
+import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+import CFSG.Walter.Bender1970.S2.AutEven
+import CFSG.Walter.Bender1970.S2.Generation
+import CFSG.Walter.Bender1970.S2.Involutions
+import CFSG.Walter.Bender1970.S2.OddCentralizerSubgroup
+import CFSG.Walter.Bender1970.S2.TwoSubgroup
+public import Certificates.Data.CFSGNative.H13.J4Data
+import CFSG.Shared.CGT.Timmesfeld75.Defs
 
 public section
 
@@ -298,9 +309,9 @@ theorem RootHyp.commute_of_commute_mem (h : RootHyp M V) {A C : Subgroup G}
     rw [hbot, Subgroup.mem_bot] at hmem
     exact hc1 hmem
   have heq : conjSubgroup (a * h') V = conjSubgroup h' V :=
-    Tim78.conjSubgroup_eq_of_inf_ne_bot hTI hne
+    Tim77.conjSubgroup_eq_of_inf_ne_bot hTI hne
   have hanorm : a ∈ Subgroup.normalizer (conjSubgroup h' V : Set G) := by
-    rw [← conjSubgroup_eq_self_iff]
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     rw [CGT.Timmesfeld75.conjSubgroup_conjSubgroup, heq]
   have haN : a ∈ conjSubgroup g V ⊓ Subgroup.normalizer (conjSubgroup h' V : Set G) :=
     ⟨ha, hanorm⟩
@@ -352,7 +363,7 @@ theorem Sec6Hyp.commute_of_pow_two_pow (hS : Sec6Hyp M V) (h64 : OmegaM M V) {d 
     obtain ⟨C, hC, heC⟩ := exists_omegaSet_of_mem_classD he
     exact hS.sec5.toRootHyp.mul_self_of_mem hC heC
   have hP : IsPGroup 2 (Subgroup.closure ({d, e} : Set G)) :=
-    isPGroup_two_closure_pair hd2 he2 hk
+    CFSG.Timmesfeld.isPGroup_two_closure_pair hd2 he2 hk
   obtain ⟨S, hSle⟩ := hP.exists_le_sylow
   let SM : Sylow 2 M := default
   obtain ⟨T, hT⟩ := hS.sec5.toRootHyp.toHyp.isSylow_of_sylow_M SM
@@ -447,7 +458,7 @@ theorem Sec6Hyp.exists_odd_of_bad (hS : Sec6Hyp M V) (h64 : OmegaM M V) {d e : G
       exact pow_orderOf_eq_one _
     have hcomm : Commute d d' := hS.commute_of_pow_two_pow h64 hd hd'D hpow
     have hcomm2 : (d * d') ^ 2 = 1 :=
-      (commute_iff_mul_sq_eq_one hd2 hd'2).mp hcomm
+      (commute_iff_sq_eq_one hd2 hd'2).mp hcomm
     have hr0 : (d * e) ^ (2 * (2 * j + 1)) = 1 := by
       have h2 := hcomm2
       rw [hd'd] at h2

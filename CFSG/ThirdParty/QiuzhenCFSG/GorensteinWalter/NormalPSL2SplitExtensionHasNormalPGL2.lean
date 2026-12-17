@@ -116,53 +116,6 @@ private theorem cPrime_map_bijective
         ((Z.map e.toMonoidHom : Subgroup H) : Set H) : Set H) := by
       exact congrArg (fun S : Subgroup H => (S : Set H)) hNorm
 
-private theorem alternatingGroupFour_no_normal_index_two_or_four
-    {G : Type u} [Group G] [Finite G]
-    (e : G ≃* alternatingGroup (Fin 4)) :
-    (¬ ∃ N : Subgroup G, N.Normal ∧ N.index = 2) ∧
-      (¬ ∃ N : Subgroup G, N.Normal ∧ N.index = 4) := by
-  have hGcard : Nat.card G = 12 := by
-    calc
-      Nat.card G = Nat.card (alternatingGroup (Fin 4)) :=
-        Nat.card_congr e.toEquiv
-      _ = 12 := alternatingGroup.card_of_card_eq_four (by simp)
-  have hmap : (commutator G).map e.toMonoidHom =
-      commutator (alternatingGroup (Fin 4)) := by
-    rw [map_commutator_eq, MonoidHom.range_eq_top.mpr e.surjective]
-    rfl
-  let eComm : commutator G ≃* commutator (alternatingGroup (Fin 4)) :=
-    (Subgroup.equivMapOfInjective (commutator G) e.toMonoidHom
-      e.injective).trans (MulEquiv.subgroupCongr hmap)
-  have hcommCard : Nat.card (commutator G) = 4 := by
-    calc
-      Nat.card (commutator G) =
-          Nat.card (commutator (alternatingGroup (Fin 4))) :=
-        Nat.card_congr eComm.toEquiv
-      _ = Nat.card (alternatingGroup.kleinFour (Fin 4)) := by
-        rw [alternatingGroup.kleinFour_eq_commutator (by simp)]
-      _ = 4 := alternatingGroup.kleinFour_card_of_card_eq_four (by simp)
-  constructor
-  · rintro ⟨N, hNnormal, hNindex⟩
-    have hcomm_le := commutator_le_of_normal_index_two N hNnormal hNindex
-    have h4dvd : 4 ∣ Nat.card N := by
-      rw [← hcommCard]
-      exact Subgroup.card_dvd_of_le hcomm_le
-    have hNcard : Nat.card N = 6 := by
-      have hm := N.index_mul_card
-      rw [hNindex, hGcard] at hm
-      omega
-    omega
-  · rintro ⟨N, hNnormal, hNindex⟩
-    have hcomm_le := commutator_le_of_normal_index_four N hNnormal hNindex
-    have h4dvd : 4 ∣ Nat.card N := by
-      rw [← hcommCard]
-      exact Subgroup.card_dvd_of_le hcomm_le
-    have hNcard : Nat.card N = 3 := by
-      have hm := N.index_mul_card
-      rw [hNindex, hGcard] at hm
-      omega
-    omega
-
 private theorem normal_PSL2_split_extension_has_normal_PGL2_cardThree
     {G : Type u} [Group G] [Finite G]
     (hSylow : HasDihedralSylowTwo G)

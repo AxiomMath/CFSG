@@ -7,6 +7,9 @@ public import CFSG.RankThree.PartOne.S10.FiveSuccessorQuasisimple
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.RankThree.PartOne.TCP.AlSL2
 public import CFSG.RankThree.PartOne.TCP.ThreeComp
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -45,7 +48,7 @@ theorem component_eq_spPull {x : StatedSp 2 K} (hD : SpData 2 f 2 p K x)
   have : Finite (StatedSp 2 K) := inferInstance
   obtain ⟨hqb, hbC, -, hcomm, -⟩ := sp4_component_of_idx hD hord blocks b
   obtain ⟨hDC, hDq, hDsn⟩ := hDc
-  have hDperf : ⁅D, D⁆ = D := KCUnitary.commutator_eq_of_isPerfect hDq.1
+  have hDperf : ⁅D, D⁆ = D := PartTwo.Sec6.commutator_self_eq_of_isPerfect hDq.1
   have hCC : ⁅Subgroup.centralizer ({x} : Set (StatedSp 2 K)),
       Subgroup.centralizer ({x} : Set (StatedSp 2 K))⁆ ≤ spPull x (b.1 : K[X]) :=
     Subgroup.commutator_le.mpr fun g hg h hh => hcomm g hg h hh
@@ -75,12 +78,6 @@ section Core
 variable {K : Type} [Field K] [Finite K]
 
 omit [Finite K] in
-theorem spEnd_mul' {r : ℕ} (a b : StatedSp r K) : spEnd (a * b) = spEnd a * spEnd b := by
-  change ((spLin r K (a * b) : LinearMap.GeneralLinearGroup K (Fin r ⊕ Fin r → K)) :
-    Module.End K (Fin r ⊕ Fin r → K)) = _
-  rw [map_mul, Units.val_mul]
-
-omit [Finite K] in
 theorem mul_comm_of_spEnd {r : ℕ} {a b : StatedSp r K} (h : spEnd a * spEnd b = spEnd b * spEnd a) :
     a * b = b * a :=
   spLin_injective (Units.ext (by rw [map_mul, map_mul, Units.val_mul, Units.val_mul]; exact h))
@@ -104,7 +101,7 @@ theorem psp_clauseA_core {p f₀ : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hf₀ : 
       (∃ k : ℕ, orderOf t₁ = 2 ^ k) ∧ (∃ k : ℕ, orderOf t₂ = 2 ^ k) ∧ t₁ * t₂ ≠ t₂ * t₁ := by
   classical
   have : Fact p.Prime := ⟨hp⟩
-  have hcharK : CharP K 2 := charP_two_of_natCard_eq hK
+  have hcharK : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hp2 : p ≠ 2 := by omega
   have hf1 : 1 ≤ p * f₀ := Nat.mul_pos hp.pos hf₀
   have hq4 : 3 < 2 ^ (p * f₀) := by
@@ -132,12 +129,12 @@ theorem psp_clauseA_core {p f₀ : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hf₀ : 
   obtain ⟨x₀, hx₀⟩ := exists_subfieldSpHom_eq hσx
   have hfink : Finite (descentField σ) :=
     Nat.finite_of_card_ne_zero (by rw [hkcard]; positivity)
-  have hchark : CharP (descentField σ) 2 := charP_two_of_natCard_eq hkcard
+  have hchark : CharP (descentField σ) 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hkcard
   have hQk : Nat.card K = Nat.card (descentField σ) ^ p := by
     rw [hK, hkcard, ← pow_mul, mul_comm]
   have hordk : orderOf (Nat.card (descentField σ) : ZMod p) = 2 :=
     (orderOf_natCast_pow_prime hp hQk).symm.trans hord
-  have hpk : p ∣ Nat.card (descentField σ) + 1 := prime_dvd_card_add_one hp hordk
+  have hpk : p ∣ Nat.card (descentField σ) + 1 := dvd_add_one_of_orderOf_eq_two hp hordk
   have hq4k : 3 < 2 ^ f₀ := by
     rw [← hkcard]
     have := Nat.le_of_dvd (by omega) hpk
@@ -258,7 +255,7 @@ theorem psp_clauseA_core {p f₀ : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (hf₀ : 
       rw [hall g hg, hE1]
       group
     have hperf : ⁅spPull x (b.1 : K[X]), spPull x (b.1 : K[X])⁆ = spPull x (b.1 : K[X]) :=
-      KCUnitary.commutator_eq_of_isPerfect hqD.1
+      PartTwo.Sec6.commutator_self_eq_of_isPerfect hqD.1
     have hle1 : spPull x (b.1 : K[X]) ≤
         (Subgroup.centralizer ({x₀} : Set (StatedSp 2 (descentField σ)))).map j := by
       intro g hg

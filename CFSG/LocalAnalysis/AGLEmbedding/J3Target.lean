@@ -10,7 +10,6 @@ public import CFSG.RankThree.Asc83Table.J3
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.AGLEmbedding.JStarReducedDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
@@ -23,6 +22,7 @@ public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.PartOne.CTP.StrongPSylow
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -34,8 +34,8 @@ theorem card_sylow_three_of_card_eq {L : Type*} [Group L] [Finite L]
     (hcard : Nat.card L = 50232960) (S : Sylow 3 L) : Nat.card (S : Subgroup L) = 3 ^ 5 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   rw [S.card_eq_multiplicity, hcard, show (50232960 : ℕ) = 3 ^ 5 * 206720 by norm_num,
-    Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_three,
+    Nat.factorization_mul (by positivity) (by norm_num), add_apply,
+    Nat.factorization_pow, smul_apply, Nat.Prime.factorization_self Nat.prime_three,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 206720)]
   simp
 
@@ -79,16 +79,6 @@ theorem card_dvd_of_isPGroup_mulAut {L : Type*} [Group L] [Finite L]
   rw [hk] at hdvd ⊢
   exact (Nat.Coprime.pow_left k hcop).dvd_of_dvd_mul_right hdvd
 
-theorem isSolvable_of_card_le_two_of_finite {A : Type*} [Group A] [Finite A]
-    (h : Nat.card A ≤ 2) : Group.IsSolvable A := by
-  have h0 : 0 < Nat.card A := Nat.card_pos
-  obtain h1 | h2 : Nat.card A = 1 ∨ Nat.card A = 2 := by omega
-  · have : Subsingleton A := (Nat.card_eq_one_iff_unique.mp h1).1
-    infer_instance
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have : IsCyclic A := isCyclic_of_prime_card h2
-    exact Group.isSolvable_of_comm fun a b => (IsCyclic.isMulCommutative.is_comm).comm a b
-
 theorem kFactJ3OuterRank_of
     (hbr : Nonempty (NativeSporadic.Carrier .J3 ≃* (TauCeti.CFSGIndex.sporadic .J3).Group))
     (hOut : Nat.card (Outer NativeSporadic.J3) ≤ 2)
@@ -128,7 +118,7 @@ theorem stmtJ3Target_of
     obtain ⟨hOut, hrank⟩ := hOR L ⟨e⟩
     have : Finite (MulAut L) := MulEquiv.finite_left
     refine ⟨⟨hsimple, nonabelian_of_card_eq hcard, hrank.ge,
-      isSolvable_of_card_le_two_of_finite hOut, ⟨19, by norm_num, by norm_num, ?_, ?_⟩⟩,
+      isSolvable_of_card_le_two hOut, ⟨19, by norm_num, by norm_num, ?_, ?_⟩⟩,
       ⟨card_sylow_three_of_card_eq hcard, card_dvd_of_isPGroup_mulAut hcard hOut⟩⟩
     · rw [hcard]
       norm_num

@@ -12,9 +12,6 @@ section Basic
 
 variable {Y : Type} [Group Y] [Finite Y] {Pb : Subgroup Y} {a c y : Y}
 
-theorem szh1_Q0_le (hY : Sz32Case2Data Pb a c y) : sz32Q0 a c ≤ Pb :=
-  sup_le (Subgroup.zpowers_le.mpr hY.pres.a_mem) (Subgroup.zpowers_le.mpr hY.pres.c_mem)
-
 omit [Finite Y] in
 theorem szh1_Z_le_Q0 (a c : Y) : sz32Z a c ≤ sz32Q0 a c := by
   refine sup_le ?_ ?_
@@ -71,12 +68,6 @@ theorem szh1_Z_exp (hY : Sz32Case2Data Pb a c y) {z : Y} (hz : z ∈ sz32Z a c) 
 
 theorem szh1_Z_card (hY : Sz32Case2Data Pb a c y) : Nat.card (sz32Z a c) = 25 := by
   simpa using hY.facts.Z_card
-
-theorem szh1_pow_pElement (hY : Sz32Case2Data Pb a c y) {g : Y} (hg : g ∈ Pb) :
-    ∃ k : ℕ, g ^ (5 ^ k) = 1 := by
-  obtain ⟨S, hS⟩ := hY.sylow
-  obtain ⟨k, hk⟩ := S.isPGroup ⟨g, by rw [hS]; exact hg⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
 
 theorem szh1_Om_comm (hY : Sz32Case2Data Pb a c y) {g h : Y} (hg : g ∈ Pb) (hh : h ∈ Pb)
     (g5 : g ^ 5 = 1) (h5 : h ^ 5 = 1) : g * h = h * g := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4E1
 public import CFSG.Quasithin.Vol2.Ch1Comm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -19,17 +21,6 @@ theorem map_conj_mem_cComp_ch614 {H K : Subgroup G} {g : G} (hK : K ∈ cComp H)
   rwa [show H.map (MulAut.conj g).toMonoidHom = H from
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hg)] at h
 
-omit [Finite G] in
-theorem mem_map_conj_ch614 {K : Subgroup G} {g x : G} :
-    x ∈ K.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ K := by
-  rw [Subgroup.mem_map_equiv]
-  simp [MulAut.conj_symm_apply]
-
-omit [Finite G] in
-theorem conj_mem_map_conj_ch614 {K : Subgroup G} {g k : G} (hk : k ∈ K) :
-    g * k * g⁻¹ ∈ K.map (MulAut.conj g).toMonoidHom :=
-  mem_map_conj_ch614.mpr (by simpa [mul_assoc] using hk)
-
 theorem le_centralizerMod_of_commutator_ch614 {M₁ K Y : Subgroup G} (hYM : Y ≤ M₁)
     (hc : ⁅Y, K⁆ ≤ pCoreOf 2 K) : Y ≤ centralizerMod (pCoreOf 2 K) M₁ K := by
   intro y hy
@@ -37,7 +28,7 @@ theorem le_centralizerMod_of_commutator_ch614 {M₁ K Y : Subgroup G} (hYM : Y �
     have := hc (Subgroup.commutator_mem_commutator hy hk)
     rwa [commutatorElement_def] at this
   have hyK : y ∈ Subgroup.normalizer (K : Set G) := by
-    apply mem_normalizer_of_conj_mem_ch614
+    apply mem_normalizer_of_forall_conj_mem
     intro k hk
     have e : y * k * y⁻¹ = (y * k * y⁻¹ * k⁻¹) * k := by group
     rw [e]
@@ -52,7 +43,7 @@ theorem conjClosure_le_sup_ch614 (hK : quasithinIsQTKECat G) (hs : IsSimpleGroup
   refine conjClosure_le fun t ht k hk => ?_
   have hK' : K₁.map (MulAut.conj t).toMonoidHom ∈ cComp M₁ :=
     map_conj_mem_cComp_ch614 hK₁ (hTM ht)
-  have hk' : t * k * t⁻¹ ∈ K₁.map (MulAut.conj t).toMonoidHom := conj_mem_map_conj_ch614 hk
+  have hk' : t * k * t⁻¹ ∈ K₁.map (MulAut.conj t).toMonoidHom := conj_mem_conj_map hk
   by_cases heq : K₁.map (MulAut.conj t).toMonoidHom = K₁
   · rw [heq] at hk'
     exact (le_sup_left : K₁ ≤ K₁ ⊔ centralizerMod (pCoreOf 2 K₁) M₁ K₁) hk'
@@ -71,7 +62,7 @@ theorem le_normalizer_of_le_ch614 (hK : quasithinIsQTKECat G) (hs : IsSimpleGrou
     map_conj_mem_cComp_ch614 hK₁ (hTM ht)
   have hXK' : X ≤ K₁.map (MulAut.conj t).toMonoidHom := by
     intro x hx
-    rw [mem_map_conj_ch614]
+    rw [mem_conj_map]
     apply hXK
     have := (Subgroup.mem_normalizer_iff.mp (hTX (T.inv_mem ht)) x).mp hx
     simpa using this
@@ -84,7 +75,7 @@ theorem le_normalizer_of_le_ch614 (hK : quasithinIsQTKECat G) (hs : IsSimpleGrou
 theorem le_normalizer_of_commutator_le_ch614 {A B : Subgroup G} (h : ⁅A, B⁆ ≤ B) :
     A ≤ Subgroup.normalizer (B : Set G) := by
   intro a ha
-  apply mem_normalizer_of_conj_mem_ch614
+  apply mem_normalizer_of_forall_conj_mem
   intro b hb
   have hc := h (Subgroup.commutator_mem_commutator ha hb)
   rw [commutatorElement_def] at hc

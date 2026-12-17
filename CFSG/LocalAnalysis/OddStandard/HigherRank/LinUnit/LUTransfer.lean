@@ -13,7 +13,6 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
-public import CFSG.ClassicalGroups
 public import CFSG.LieType.Ree.LargeReeEightTorus
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ComponentClassification.BlockCentralSylowEquality
@@ -48,7 +47,6 @@ public import CFSG.LocalAnalysis.SectionRank.BruhatLift
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SLTwo
 public import CFSG.LocalAnalysis.SectionRank.LargeReeCover
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
@@ -62,7 +60,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
@@ -75,6 +72,9 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+import CFSG.Mathlib.Algebra.Group.End
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public noncomputable section
 
@@ -91,25 +91,7 @@ open CFSG.RankThree.PartOne.KCUnitaryModel (idGram)
 @[expose] def luFixedEquiv {K C' : Type} [Group K] [Group C'] (e : K ≃* C') (α : MulAut K) :
     fixedSubgroup α ≃* fixedSubgroup (MulAut.congr e α) :=
   ((fixedSubgroup α).equivMapOfInjective e.toMonoidHom e.injective).trans
-    (MulEquiv.subgroupCongr (ExcSelector.fixedSubgroup_congr e α).symm)
-
-theorem lu_congr_conj {J J' : Type} [Group J] [Group J'] (e : J ≃* J') (t : J) :
-    MulAut.congr e (MulAut.conj t) = MulAut.conj (e t) := by
-  ext x
-  simp [MulAut.congr_apply]
-
-theorem lu_conj_mk_eq_innerDiagonalAction {n : ℕ} {K : Type} [Field K]
-    (g : SpecialLinearGroup (Fin n) K) :
-    MulAut.conj ((QuotientGroup.mk' (center (SpecialLinearGroup (Fin n) K)) g :
-        ProjectiveSpecialLinearGroup (Fin n) K)) =
-      innerDiagonalAction n K (SpecialLinearGroup.toGL g) := by
-  ext y
-  obtain ⟨h, rfl⟩ := QuotientGroup.mk'_surjective (center (SpecialLinearGroup (Fin n) K)) y
-  rw [innerDiagonalAction_mk, MulAut.conj_apply, ← map_mul, ← map_inv, ← map_mul]
-  congr 1
-  apply Subtype.ext
-  rw [slConjugation_matrix]
-  simp [Matrix.inv_def, g.2]
+    (MulEquiv.subgroupCongr (CatFC.fixedSubgroup_congr_eq e α).symm)
 
 theorem psl_inner_modelIn {J : Type} [Group J] {n p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hadm : StatedLieAdmissible .PSL n p f) (hm : Blueprint.LieModel J .PSL n p f) {t : J}
@@ -119,7 +101,7 @@ theorem psl_inner_modelIn {J : Type} [Group J] {n p f : ℕ} (hp : p.Prime) (hp2
   obtain ⟨g, hg⟩ := QuotientGroup.mk'_surjective (center (SpecialLinearGroup (Fin n) K)) (e t)
   have hγ : MulAut.congr e (MulAut.conj t) =
       innerDiagonalAction n K (SpecialLinearGroup.toGL g) := by
-    rw [← lu_conj_mk_eq_innerDiagonalAction, hg, lu_congr_conj]
+    rw [← lu_conj_mk_eq_innerDiagonalAction, hg, congr_conj']
   have hβ : orderOf (innerDiagonalAction n K (SpecialLinearGroup.toGL g)) = 2 := by
     rw [← hγ]
     exact (orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective _).trans ht
@@ -138,7 +120,7 @@ theorem psu_inner_modelIn {J : Type} [Group J] {n p f : ℕ} (hp2 : p ≠ 2)
       MulAut.conj (s : primeFormP h (idGram K n)) :=
     primeFormConjHom_eq_conj h (idGram K n) s
   have hγ : MulAut.congr ψ (MulAut.conj t) = primeFormConjHom h (idGram K n) A := by
-    rw [hc, lu_congr_conj, hs]
+    rw [hc, congr_conj', hs]
   have hβ : orderOf (primeFormConjHom h (idGram K n) A) = 2 := by
     rw [← hγ]
     exact (orderOf_injective (MulAut.congr ψ).toMonoidHom (MulAut.congr ψ).injective _).trans ht

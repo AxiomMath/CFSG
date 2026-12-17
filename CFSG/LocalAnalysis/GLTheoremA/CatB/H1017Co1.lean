@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1017Gen
 public import CFSG.Sporadic.Co1Patterson.NativeSetting
 public import CFSG.Sporadic.Co1Patterson.GenerationClasses
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -19,12 +20,6 @@ theorem card_lt_pow_of_dvd {X : Type} [Group X] [Finite X] {F : Subgroup X} (hF 
   push Not at hlt
   have hkm : k ≤ m := (Nat.pow_le_pow_iff_right (by norm_num)).1 hlt
   exact hk ((pow_dvd_pow 3 hkm).trans hdvd)
-
-theorem elemAbelian_subgroupOf {X : Type} [Group X] {p : ℕ} {F C : Subgroup X}
-    (hF : IsElemAbelian p F) : IsElemAbelian p (F.subgroupOf C) := by
-  refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, fun a ha => Subtype.ext ?_⟩
-  · exact comm_of_elemAbelian' hF (Subgroup.mem_subgroupOf.1 a.2) (Subgroup.mem_subgroupOf.1 b.2)
-  · exact hF.2 _ (Subgroup.mem_subgroupOf.1 ha)
 
 open CFSG.Sporadic.Co1Patterson CFSG.Blueprint
 
@@ -57,7 +52,7 @@ theorem twoLocalBoundPow_co1 : TwoLocalBoundPow 4 NativeSporadic.Co1 := by
       F ≤ Subgroup.centralizer ({aNC} : Set NativeSporadic.Co1) → IsElemAbelian 3 F →
         Nat.card F ≤ 3 ^ 4 := by
     intro F hF hE
-    have := hT.1 _ (elemAbelian_subgroupOf (C := Subgroup.centralizer ({aNC} : Set _)) hE)
+    have := hT.1 _ (RankThreeTheoremC.thg_isElemAbelian_subgroupOf (L := Subgroup.centralizer ({aNC} : Set _)) hE)
     rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hF).toEquiv] at this
   have dAb : ∀ F : Subgroup NativeSporadic.Co1,
       F ≤ Subgroup.centralizer ({aNC} : Set NativeSporadic.Co1) → IsElemAbelian 3 F →
@@ -79,7 +74,7 @@ theorem twoLocalBoundPow_co1 : TwoLocalBoundPow 4 NativeSporadic.Co1 := by
     have hcard : Nat.card (F.subgroupOf (Subgroup.centralizer ({aNC} : Set NativeSporadic.Co1))) =
         3 ^ 4 := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hF).toEquiv, hFk]
-    rcases hT.2 _ (elemAbelian_subgroupOf hE) hcard u' hu2 huF' with h | h
+    rcases hT.2 _ (RankThreeTheoremC.thg_isElemAbelian_subgroupOf hE) hcard u' hu2 huF' with h | h
     · exfalso
       have : u = 1 := congrArg Subtype.val h
       rw [this, orderOf_one] at hu
@@ -120,13 +115,13 @@ theorem i1016Co1Fact_holds : I1016Co1Fact := by
   obtain ⟨i, hi, ⟨e⟩⟩ := hcat
   simp only [S8.sporIs] at hi
   subst hi
-  obtain ⟨b⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .Co1
+  obtain ⟨b⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .Co1
   have φ₁ : K ≃* NativeSporadic.Carrier .Co1 := e.trans b.symm
   have hC : TwoLocalBoundPow 4 (NativeSporadic.Carrier .Co1) := by
     unfold NativeSporadic.Carrier
     exact twoLocalBoundPow_co1
   have hK : TwoLocalBoundPow 4 K := twoLocalBoundPow_of_mulEquiv φ₁ hC
-  exact CFSG.LocalAnalysis.GLTheoremA.glaTwoLocalRank_le_of_card_le Nat.prime_three
+  exact twoLocalRank_le_of_elemAbelian_bound Nat.prime_three
     fun R₀ E hR hR2 hEN hE => hK R₀ E hR hR2 hEN hE
 
 end CFSG.LocalAnalysis.GLTheoremA.H1017

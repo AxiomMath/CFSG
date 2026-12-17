@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KFactsPair
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankCases
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15RankEq2
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15LiftBasic
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -24,9 +25,6 @@ theorem centre_barO2_eq_bot_of_A7 {L : Subgroup X}
   obtain ⟨e⟩ := h
   exact Subgroup.card_eq_one.2 (quotCenter_equiv_alt (by norm_num) e).1
 
-theorem card_eq_two_pow_s15 {Q : TauCeti.PrimePower} (hQ : Q.p = 2) : Q.card = 2 ^ Q.exponent := by
-  rw [← hQ]; exact (ksm_card_eq rfl).symm
-
 theorem rankOneList_cases {i : TauCeti.LieTypeIndex} (h : RankOneList i) :
     ∃ Q : TauCeti.PrimePower, i = .A 2 Q ∧ Odd Q.exponent := by
   cases i with
@@ -42,7 +40,7 @@ theorem two_le_exponent_of_A2 {d : TauCeti.ValidLieTypeIndex} {Q : TauCeti.Prime
   have hnd : ¬ (TauCeti.LieTypeIndex.A 2 Q).IsDuplicateRepresentative := hv.2
   have hc : Q.card ≠ 2 := fun h => hnd
     ((TauCeti.LieTypeIndex.isDuplicateRepresentative_iff _).2 (Or.inr (Or.inl ⟨rfl, h⟩)))
-  have hexp : Q.card = 2 ^ Q.exponent := card_eq_two_pow_s15 hQ
+  have hexp : Q.card = 2 ^ Q.exponent := card_two_pow hQ
   have hpos := Q.exponent_pos
   by_contra hlt
   have h1 : Q.exponent = 1 := by omega
@@ -220,17 +218,6 @@ theorem rkLin_three_true_eq_two {Q p z : ℕ} (hQ : 1 ≤ Q) (h : p ∣ Q - 1) (
   have h1 : eP Q p = 1 := (eP_eq_one_iff hQ).2 h
   unfold rkLin
   simp [h1]
-
-theorem exists_odd_prime_dvd_two_pow_sub_one_s15 {m : ℕ} (hm : 2 ≤ m) :
-    ∃ p : ℕ, p.Prime ∧ p ≠ 2 ∧ p ∣ 2 ^ m - 1 := by
-  have h4 : 4 ≤ 2 ^ m := by
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
-  obtain ⟨p, hp, hpd⟩ := Nat.exists_prime_and_dvd (show 2 ^ m - 1 ≠ 1 by omega)
-  refine ⟨p, hp, ?_, hpd⟩
-  rintro rfl
-  have h2 : 2 ∣ 2 ^ m := dvd_pow_self 2 (by omega)
-  omega
 
 end TableLookups
 

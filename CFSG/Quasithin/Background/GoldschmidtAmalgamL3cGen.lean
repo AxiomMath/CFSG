@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL2TSubA
 public import CFSG.Quasithin.Background.GoldschmidtAmalgamL3Hyp
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -72,7 +73,7 @@ theorem z_mul_z : z * z = 1 := by
   have := g.hyp.natural.z_sq
   rwa [pow_two] at this
 
-theorem z_comm {b : D} (hb : b ∈ B) : b * z = z * b := mul_eq_of_conj_eq (g.hyp.central b hb)
+theorem z_comm {b : D} (hb : b ∈ B) : b * z = z * b := CFSG.commute_of_conj_eq (g.hyp.central b hb)
 
 theorem conj_z : x * z * x⁻¹ = z := g.hyp.central x g.x_mem
 
@@ -100,7 +101,7 @@ theorem a₂_mem_U : a₂ ∈ conjClosure V B := by
   rw [g.a₂_eq]; exact mem_conjClosure g.x2_mem g.a_mem
 
 theorem U_comm {u w : D} (hu : u ∈ conjClosure V B) (hw : w ∈ conjClosure V B) :
-    u * w = w * u := isElemAbelian_comm g.hyp.abelian hu hw
+    u * w = w * u := StandardType.a8nr_comm_of_mem g.hyp.abelian hu hw
 
 end Gen3
 

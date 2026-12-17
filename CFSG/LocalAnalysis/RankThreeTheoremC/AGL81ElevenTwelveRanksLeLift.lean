@@ -30,7 +30,7 @@ theorem exists_isElemAbelian_card_nine_of_quotient_twoGroup {G : Type*} [Group G
   obtain ⟨S⟩ := (inferInstance : Nonempty (Sylow 3 P))
   have hScard : Nat.card S = 3 ^ 2 := by
     rw [Sylow.card_eq_multiplicity, hPcard, Nat.factorization_mul (Nat.card_pos.ne')
-      (pow_ne_zero _ (by norm_num)), Finsupp.add_apply,
+      (pow_ne_zero _ (by norm_num)), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hA3, Nat.Prime.factorization_pow Nat.prime_three,
       Finsupp.single_eq_same, zero_add]
   set ι : S →* G := P.subtype.comp (S : Subgroup P).subtype

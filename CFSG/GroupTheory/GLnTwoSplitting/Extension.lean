@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GroupTheory.GLnTwoSplitting.Transvection
+import CFSG.Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.NumberTheory.ModularForms.EisensteinSeries.QExpansion
 
 public section
 
@@ -100,7 +104,7 @@ theorem sq_mem_of_π_eq_transvection [FiniteDimensional (ZMod 2) E] (hE : 4 ≤ 
     rw [← hs, ← X.conj, hw]
     group
   rw [hv, X.mul_ι_mul_mul_ι, ← hw, ← X.ι_add, hg,
-    show (LinearEquiv.transvection h).symm = LinearEquiv.transvection h from transvection_inv h]
+    show (LinearEquiv.transvection h).symm = LinearEquiv.transvection h from GF2Type.Smith1979.Case2.Sp.transvection_inv h]
     at h1
   have h2 := X.injective h1
   have h3 : χ w • k = f v • d := by
@@ -114,7 +118,7 @@ theorem mul_ι_sq_of_π_eq_transvection {f : Dual (ZMod 2) E} {d : E} (h : f d =
     (hg : X.π g = LinearEquiv.transvection h) (v : E) :
     g * X.ι v * (g * X.ι v) = g * g * X.ι (f v • d) := by
   rw [X.mul_ι_mul_mul_ι, hg,
-    show (LinearEquiv.transvection h).symm = LinearEquiv.transvection h from transvection_inv h,
+    show (LinearEquiv.transvection h).symm = LinearEquiv.transvection h from GF2Type.Smith1979.Case2.Sp.transvection_inv h,
     transvection_apply, add_comm v, add_assoc, two_add_self, add_zero]
 
 theorem exists_involution_lift [FiniteDimensional (ZMod 2) E] (hE : 4 ≤ finrank (ZMod 2) E)
@@ -122,13 +126,13 @@ theorem exists_involution_lift [FiniteDimensional (ZMod 2) E] (hE : 4 ≤ finran
     ∃ g, X.π g = LinearEquiv.transvection h ∧ g * g = 1 := by
   obtain ⟨g, hg⟩ := X.surjective (LinearEquiv.transvection h)
   obtain ⟨w, hw, hgw⟩ := X.sq_mem_of_π_eq_transvection hE h hg
-  rcases (mem_span_singleton_iff_two.1 hw) with rfl | rfl
+  rcases (mem_span_singleton_iff.1 hw) with rfl | rfl
   · exact ⟨g, hg, by rw [hgw, X.ι_zero]⟩
   · obtain ⟨v, hv⟩ : ∃ v, f v ≠ 0 := by
       by_contra! hv
       exact hf (LinearMap.ext hv)
     refine ⟨g * X.ι v, by rw [map_mul, X.π_ι, mul_one, hg], ?_⟩
-    rw [X.mul_ι_sq_of_π_eq_transvection h hg, hgw, zmod_two_eq_one_of_ne_zero hv, one_smul,
+    rw [X.mul_ι_sq_of_π_eq_transvection h hg, hgw, zmod_two_eq_one hv, one_smul,
       ← X.ι_add, two_add_self, X.ι_zero]
 
 theorem mul_ι_sq_eq_one_iff {f : Dual (ZMod 2) E} {d : E} (h : f d = 0) (hd : d ≠ 0) {g : G}

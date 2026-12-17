@@ -11,11 +11,14 @@ import CFSG.LocalAnalysis.ShultStronglyClosedTI.RankOneModelTransport
 import CFSG.Adapters.LieModelSimple
 import CFSG.CGT.Timmesfeld75.L2Pair
 import CFSG.CGT.Timmesfeld75.ListWCBasic
-import CFSG.ClassicalGroups
 import CFSG.LieType.BorelTits.CompleteFlag
 import CFSG.StronglyEmbedded.ParityCriterion
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Lemma83
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Cardinalities
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -55,16 +58,6 @@ theorem factorization_two_card_of_fusionBenderBorel [Finite Y] {n k : ℕ}
   rw [Sylow.card_eq_multiplicity, ← pow_mul] at h
   exact Nat.pow_right_injective le_rfl h
 
-theorem exists_mul_ne_of_four_dvd_card [IsSimpleGroup Y] (h4 : 4 ∣ Nat.card Y) :
-    ∃ a b : Y, a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  let _ : CommGroup Y := { (inferInstance : Group Y) with mul_comm := hc }
-  have hp : (Nat.card Y).Prime := IsSimpleGroup.prime_card
-  have h2 := (Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).1 (dvd_trans (by norm_num) h4)
-  rw [← h2] at h4
-  norm_num at h4
-
 end Generic
 
 section Arithmetic
@@ -99,16 +92,6 @@ section Unitary
 
 variable {X : Type} [Group X] {n : ℕ}
 
-theorem statedClassicalModel_of_lieModel_PSU3 (h : LieModel X .PSU 3 2 n) :
-    StatedClassicalModel X .PSU 3 2 n :=
-  CFSG.Blueprint.LieModel.statedClassicalModel h (by decide)
-
-theorem two_le_of_lieModel_PSU3 (h : LieModel X .PSU 3 2 n) : 2 ≤ n := by
-  obtain ⟨⟨-, hf, -, hne⟩, -⟩ := statedClassicalModel_of_lieModel_PSU3 h
-  by_contra hlt
-  obtain rfl : n = 1 := by omega
-  exact hne rfl
-
 theorem finite_of_lieModel_PSU3 (h : LieModel X .PSU 3 2 n) : Finite X := by
   obtain ⟨-, K, _, _, -, ⟨e⟩⟩ := statedClassicalModel_of_lieModel_PSU3 h
   exact Finite.of_equiv _ e.symm.toEquiv
@@ -119,7 +102,7 @@ theorem exists_mulEquiv_psu3_of_lieModel_PSU3 (h : LieModel X .PSU 3 2 n) :
   have hcard : Nat.card K = 2 ^ (2 * n) := by rw [hK, ← pow_mul, mul_comm]
   let e' : X ≃* CFSG.Open.GLAProj (CFSG.Open.GLASUGroup (Fin 3) K (2 ^ n)) := e
   exact ⟨e'.trans
-    (CFSG.ShultStronglyClosedTI.glaSU3EquivNative n (two_le_of_lieModel_PSU3 h) hcard)⟩
+    (CFSG.ShultStronglyClosedTI.glaSU3EquivNative n (UniquenessCase.UC22.InS3.two_le_of_lieModel_psu3 h) hcard)⟩
 
 theorem isSimpleGroup_of_lieModel_PSU3 (h : LieModel X .PSU 3 2 n) : IsSimpleGroup X :=
   CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) h
@@ -129,19 +112,19 @@ theorem fusionBenderBorel_of_lieModel_PSU3 (h : LieModel X .PSU 3 2 n) :
   have := finite_of_lieModel_PSU3 h
   obtain ⟨e⟩ := exists_mulEquiv_psu3_of_lieModel_PSU3 h
   have : Finite (CFSG.Open.PSU3 2 n) := Finite.of_equiv X e.toEquiv
-  exact (CFSG.Open.bender_psu3_borel_full n (two_le_of_lieModel_PSU3 h)).map_mulEquiv e.symm
+  exact (CFSG.Open.bender_psu3_borel_full n (UniquenessCase.UC22.InS3.two_le_of_lieModel_psu3 h)).map_mulEquiv e.symm
 
 theorem exists_four_of_lieModel_PSU3 (h : LieModel X .PSU 3 2 n) :
     ∃ E : Subgroup X, CFSG.IsElementaryAbelian 2 E ∧ Nat.card E = 4 := by
   have := finite_of_lieModel_PSU3 h
   exact exists_four_of_fusionBenderBorel (fusionBenderBorel_of_lieModel_PSU3 h)
-    (pow_dvd_pow 2 (two_le_of_lieModel_PSU3 h) : 2 ^ 2 ∣ 2 ^ n)
+    (pow_dvd_pow 2 (UniquenessCase.UC22.InS3.two_le_of_lieModel_psu3 h) : 2 ^ 2 ∣ 2 ^ n)
 
 theorem exists_mul_ne_of_lieModel_PSU3 (h : LieModel X .PSU 3 2 n) :
     ∃ a b : X, a * b ≠ b * a := by
   have := isSimpleGroup_of_lieModel_PSU3 h
   obtain ⟨E, -, hE4⟩ := exists_four_of_lieModel_PSU3 h
-  exact exists_mul_ne_of_four_dvd_card (hE4 ▸ Subgroup.card_subgroup_dvd_card E)
+  exact exists_noncomm_of_simple (hE4 ▸ Subgroup.card_subgroup_dvd_card E)
 
 theorem card_of_lieModel_PSU3 (h : LieModel X .PSU 3 2 n) :
     Nat.card X =
@@ -182,7 +165,7 @@ theorem card_mul_gcd_of_lieModel_PSU3 (h : LieModel X .PSU 3 2 n) :
 theorem exists_card_mul_gcd_of_lieModel_PSU3 (h : LieModel X .PSU 3 2 n) :
     ∃ m : ℕ, 2 ^ n = m + 1 ∧ Odd m ∧
       Nat.card X * Nat.gcd 3 (m + 2) = (m + 1) ^ 3 * ((m + 2) ^ 2 * (m * (m ^ 2 + m + 1))) := by
-  have hn := two_le_of_lieModel_PSU3 h
+  have hn := UniquenessCase.UC22.InS3.two_le_of_lieModel_psu3 h
   obtain ⟨m, hm⟩ : ∃ m, 2 ^ n = m + 1 := ⟨2 ^ n - 1, by have := Nat.one_le_two_pow (n := n); omega⟩
   have h2 : 2 ∣ m + 1 := hm ▸ dvd_pow_self 2 (by omega)
   have hN := card_mul_gcd_of_lieModel_PSU3 h

@@ -121,3 +121,21 @@ theorem no_aut_zC_tC (ψ : MulAut (Cm σ)) : ψ (zC σ) ≠ tC σ hσ := by
 end NoAut
 
 end CFSG.Quasithin.H13.F431.D4q.Loc
+
+end
+
+namespace CFSG.ASVolI
+open CFSG.Quasithin.H13.F431.D4q.Struct
+open CFSG.Quasithin.H13.F431.D4q.Loc
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {K : Type} [Field K] [Finite K] [CharP K 2] (σ : K ≃+* K) (hσ : ∀ c, σ (σ (σ c)) = c)
+
+include hσ in
+public theorem burnsideF4gD4Inv_not_conj : ¬ IsConj (zC σ) (tC σ hσ) := by
+  intro h
+  obtain ⟨c, hc⟩ := isConj_iff.1 h
+  exact no_aut_zC_tC σ hσ (MulAut.conj c) (by simpa [MulAut.conj_apply] using hc)
+
+end CFSG.ASVolI

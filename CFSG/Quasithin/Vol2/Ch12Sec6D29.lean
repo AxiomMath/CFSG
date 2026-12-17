@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6T2J
 public import CFSG.Quasithin.EmptyFaithful.S153DGen
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeThree
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.CharTwo
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -36,11 +37,6 @@ theorem zmod2_eq_add {a b c : ZMod 2} (h : a + b = c) : a = b + c := by
 theorem zmod2_four (a b : ZMod 2) : a + (b + (a + b)) = 0 := by
   revert a b
   decide
-
-theorem top_perfect {X : Type*} [Group X] {Q : Subgroup X} (hQ : ⁅Q, Q⁆ = Q) :
-    ⁅(⊤ : Subgroup ↥Q), (⊤ : Subgroup ↥Q)⁆ = (⊤ : Subgroup ↥Q) := by
-  have h := S126T2.perfect_subgroupOf hQ (le_refl Q)
-  rwa [Subgroup.subgroupOf_self] at h
 
 theorem card_le_four (p : Fin 8 → Prop) [DecidablePred p] (h : (Finset.univ.filter p).card ≤ 4) :
     Nat.card {i : Fin 8 // p i} ≤ 4 := by
@@ -125,7 +121,7 @@ theorem le_centralizer_V (h1222 : Stmt12_2_2) (F : Frame126 T L V) (hH : Hyp126 
   let ψ : ↥MV →* ↥hH.hyp.MVbar := (A4.actionOn V MV hMVN).codRestrict hH.hyp.MVbar
     fun x => (A4.mem_autOn_iff hMVN).2 ⟨x, rfl⟩
   let Φ : ↥MV →* Perm (Fin 8) := (S126L28.psiP e hA).comp ψ
-  have hQ := S126T2.perfect_subgroupOf hP hPMV
+  have hQ := d321d_perfect_subgroupOf hP hPMV
   have hbot : (P.subgroupOf MV).map Φ = ⊥ := by
     refine eq_bot_of_perfect (by rw [← Subgroup.map_commutator, hQ]) ?_
     rintro _ ⟨x, hx, rfl⟩
@@ -160,7 +156,7 @@ theorem L_le_normalizer (h1222 : Stmt12_2_2) (h3228 : Stmt3_2_2_eight) (F : Fram
   set R := pCoreOf 2 (L ⊔ T) with hRdef
   have hCLV : L ⊓ Subgroup.centralizer (V : Set G) ≤ R :=
     le_pCoreOf_of_le_normalizer 2 (inf_le_left.trans le_sup_left)
-      (B2F.le_normalizer_inf hXL (B2F.le_normalizer_centralizer hXV)) (S126T2.isPGroup_CL h1222 hH)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hXL (B6.le_normalizer_centralizer hXV)) (S126T2.isPGroup_CL h1222 hH)
   have hVcl : conjClosure V T = V :=
     le_antisymm (conjClosure_le fun _ ht _ hz => (Subgroup.mem_normalizer_iff.mp (hTV ht) _).mp hz)
       (le_conjClosure V T)
@@ -179,7 +175,7 @@ theorem L_le_normalizer (h1222 : Stmt12_2_2) (h3228 : Stmt3_2_2_eight) (F : Fram
       have h2 := L.mul_mem hl h1
       rwa [show l * (p * l⁻¹ * p⁻¹) = l * p * l⁻¹ * p⁻¹ by group] at h2
     · have h1 : l * p * l⁻¹ ∈ Subgroup.centralizer (V : Set G) :=
-        (Subgroup.mem_normalizer_iff.1 (B2F.le_normalizer_centralizer hLV hl) p).1 (hPV hp)
+        (Subgroup.mem_normalizer_iff.1 (B6.le_normalizer_centralizer hLV hl) p).1 (hPV hp)
       exact Subgroup.mul_mem _ h1 (Subgroup.inv_mem _ (hPV hp))
   have hPR : perfectCore (P ⊔ R) = P :=
     S126T2.perfectCore_sup_eq hP (hRT.trans hTP) hR2
@@ -246,7 +242,7 @@ theorem normalizer_le_M (h331 : Stmt3_3_1) (hH : Hyp126 G T L V) {H P : Subgroup
   have hNW : Subgroup.normalizer (P : Set G) ≤ Subgroup.normalizer (pCoreOf 2 P : Set G) :=
     normalizer_le_normalizer_pCoreOf 2 P
   obtain ⟨⟨-, -, huniq⟩, -, -⟩ := S126L23a.stmt331 h331 hH
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (⟨pCoreOf 2 P, hW1, pCoreOf_isPGroup 2 P, rfl⟩ : IsTwoLocal _)
   have hLT : L ⊔ T ≤ M' := (sup_le hLP (hTH.trans hHP)).trans (hNW.trans hle)
   exact hNW.trans (hle.trans (huniq M' hM' hLT).le)

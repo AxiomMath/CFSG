@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.ONOut.Mat
 public import CFSG.Certificates.Kernel.Spor.Mat3Sound
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -142,7 +144,7 @@ theorem mat27_sound {d N M : Nat} {cs : List Char} (hN : N = d * d)
       ∀ i j : Fin d, mat3 d N M i j = (tri cs (d * i.val + j.val) : ZMod 3) := by
   obtain ⟨h1, h2, h3⟩ := run27_sound h
   refine ⟨h1, h2, fun i j => ?_⟩
-  have hk : d * i.val + j.val < N := hN ▸ idx_lt3 i.isLt j.isLt
+  have hk : d * i.val + j.val < N := hN ▸ lt_mul_of_lt i.isLt j.isLt
   obtain ⟨b1, b2⟩ := h3 _ hk
   rw [Nat.one_mul] at b1 b2
   unfold mat3
@@ -174,10 +176,10 @@ theorem col27_sound {d N M : Nat} {cs : List Char} (hd : 0 < d) (hN : N = d * d)
       · rfl
       · obtain ⟨c, -, hc⟩ := (rep1_testBit hd d _).1 hb
         have := j.isLt
-        have e := dm_eq3 (d := d) (i := i.val) j.isLt
+        have e := Ord.dm_eq (d := d) (i := i.val) j.isLt
         rw [hc, Nat.mul_comm, Nat.mul_div_cancel _ hd, Nat.mul_comm, Nat.mul_mod_right] at e
         exact absurd e.2.symm hj
-    have hlt : d * i.val + j.val < N := hN ▸ idx_lt3 i.isLt j.isLt
+    have hlt : d * i.val + j.val < N := hN ▸ lt_mul_of_lt i.isLt j.isLt
     have e1 : M.testBit (d * i.val + j.val) = false := by
       apply testBit_land_of hm
       change ((rep1 d d) ||| (rep1 d d) <<< N).testBit _ = false
@@ -219,7 +221,7 @@ theorem row27_sound {d N M : Nat} {cs : List Char} (hN : N = d * d)
     have hge : d ≤ d * i.val + j.val := by
       have := Nat.le_mul_of_pos_right d (Nat.pos_of_ne_zero hi)
       omega
-    have hlt : d * i.val + j.val < N := hN ▸ idx_lt3 i.isLt j.isLt
+    have hlt : d * i.val + j.val < N := hN ▸ lt_mul_of_lt i.isLt j.isLt
     have hR : ∀ u, d ≤ u → (2 ^ d - 1 : Nat).testBit u = false := fun u hu =>
       Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le (Nat.sub_lt (Nat.two_pow_pos d) Nat.one_pos)
         (Nat.pow_le_pow_right (by norm_num) hu))
@@ -236,16 +238,6 @@ theorem row27_sound {d N M : Nat} {cs : List Char} (hN : N = d * d)
       simp
     rw [e1, e2]
     rfl
-
-theorem lo_testBit {N X t : Nat} : (X &&& (2 ^ N - 1)).testBit t = (decide (t < N) && X.testBit t) :=
-  lo_bit
-
-theorem add_tbl : ∀ x1 x2 y1 y2 : Bool, (x1 && x2) = false → (y1 && y2) = false →
-    ((((x2 || y2) ^^ ((x1 || y2) ^^ (x2 || y1))) && ((x1 || y1) ^^ ((x1 || y2) ^^ (x2 || y1)))) =
-      false) ∧
-    bv ((x2 || y2) ^^ ((x1 || y2) ^^ (x2 || y1))) ((x1 || y1) ^^ ((x1 || y2) ^^ (x2 || y1))) =
-      bv x1 x2 + bv y1 y2 := by
-  decide
 
 theorem canon_planes {N X : Nat} (hX : Canon3 N X) :
     X &&& (2 ^ N - 1) < 2 ^ N ∧ X >>> N < 2 ^ N := by
@@ -282,13 +274,13 @@ theorem mat3_planes {d N z1 z2 : Nat} (hN : N = d * d) (h1 : z1 < 2 ^ N) (h2 : z
     (i j : Fin d) :
     mat3 d N (z1 + (z2 <<< N)) i j = bv (z1.testBit (d * i.val + j.val)) (z2.testBit (d * i.val + j.val)) := by
   obtain ⟨-, hb⟩ := pack_bits h1 h2
-  have hlt : d * i.val + j.val < N := hN ▸ idx_lt3 i.isLt j.isLt
+  have hlt : d * i.val + j.val < N := hN ▸ lt_mul_of_lt i.isLt j.isLt
   unfold mat3
   rw [hb, hb, ite_eq_left hlt, ite_eq_right (by omega), Nat.add_sub_cancel_left]
 
 theorem canon_bits {N X : Nat} (hX : Canon3 N X) (t : Nat) :
     ((X &&& (2 ^ N - 1)).testBit t && (X >>> N).testBit t) = false := by
-  rw [lo_testBit, Nat.testBit_shiftRight]
+  rw [CFSG.KS.Mat3.lo_bit, Nat.testBit_shiftRight]
   cases h : X.testBit t
   · simp
   · rw [hX.2 t h]
@@ -297,9 +289,9 @@ theorem canon_bits {N X : Nat} (hX : Canon3 N X) (t : Nat) :
 theorem mat3_eq_bits {d N X : Nat} (hN : N = d * d) (i j : Fin d) :
     mat3 d N X i j = bv ((X &&& (2 ^ N - 1)).testBit (d * i.val + j.val))
       ((X >>> N).testBit (d * i.val + j.val)) := by
-  have hlt : d * i.val + j.val < N := hN ▸ idx_lt3 i.isLt j.isLt
+  have hlt : d * i.val + j.val < N := hN ▸ lt_mul_of_lt i.isLt j.isLt
   unfold mat3
-  rw [lo_testBit, Nat.testBit_shiftRight, decide_eq_true hlt, Bool.true_and]
+  rw [CFSG.KS.Mat3.lo_bit, Nat.testBit_shiftRight, decide_eq_true hlt, Bool.true_and]
 
 theorem addM3_sound {d N X Y : Nat} (hN : N = d * d) (hX : Canon3 N X) (hY : Canon3 N Y) :
     Canon3 N (addM3 N (2 ^ N - 1) X Y) ∧
@@ -321,13 +313,11 @@ theorem addM3_sound {d N X Y : Nat} (hN : N = d * d) (hX : Canon3 N X) (hY : Can
   rw [e]
   refine ⟨canon_of_planes l1 l2 fun t => ?_, ?_⟩
   · simp only [Nat.testBit_xor, Nat.testBit_or]
-    exact (add_tbl _ _ _ _ (canon_bits hX t) (canon_bits hY t)).1
+    exact (KC.Fi24ExtS.add_tbl _ _ _ _ (canon_bits hX t) (canon_bits hY t)).1
   · funext i j
     rw [Matrix.add_apply, mat3_planes hN l1 l2, mat3_eq_bits hN, mat3_eq_bits hN]
     simp only [Nat.testBit_xor, Nat.testBit_or]
-    exact (add_tbl _ _ _ _ (canon_bits hX _) (canon_bits hY _)).2
-
-theorem neg_tbl : ∀ x1 x2 : Bool, (x1 && x2) = false → bv x2 x1 = -bv x1 x2 := by decide
+    exact (KC.Fi24ExtS.add_tbl _ _ _ _ (canon_bits hX _) (canon_bits hY _)).2
 
 theorem negM3_sound {d N X : Nat} (hN : N = d * d) (hX : Canon3 N X) :
     Canon3 N (negM3 N (2 ^ N - 1) X) ∧ mat3 d N (negM3 N (2 ^ N - 1) X) = -mat3 d N X := by
@@ -339,7 +329,7 @@ theorem negM3_sound {d N X : Nat} (hN : N = d * d) (hX : Canon3 N X) :
     exact canon_bits hX t
   · funext i j
     rw [Matrix.neg_apply, mat3_planes hN x2l x1l, mat3_eq_bits hN]
-    exact neg_tbl _ _ (canon_bits hX _)
+    exact Asc82Syl.bv_swap _ _ (canon_bits hX _)
 
 theorem one_lt {d f N LO RM CI ONE UP : Nat} (hc : consts3OK d f N LO RM CI ONE UP = true) :
     ONE < 2 ^ N := by
@@ -380,7 +370,7 @@ theorem rep1_at {d i j : Nat} (hd : 0 < d) (hi : i < d) (hj : j < d) :
   rw [rep1_testBit hd, decide_eq_true_iff]
   constructor
   · rintro ⟨c, -, hc⟩
-    have e := (dm_eq3 (d := d) (i := i) hj).2
+    have e := (Ord.dm_eq (d := d) (i := i) hj).2
     rw [hc, Nat.mul_mod_right] at e
     exact e.symm
   · rintro rfl
@@ -417,14 +407,14 @@ theorem colM3_sound {d N X t : Nat} (hd : 0 < d) (hN : N = d * d) (hX : Canon3 N
       obtain ⟨c, hc, rfl⟩ := (rep1_testBit hd d u).1 hr'
       have hlt : t + d * c < N := by
         rw [hN]
-        have := idx_lt3 hc ht
+        have := lt_mul_of_lt hc ht
         omega
       rw [show t + (N + d * c) = N + (t + d * c) by omega, hX.2 _ h1]
       simp
     · rw [Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hX2 (Nat.pow_le_pow_right (by norm_num)
         (by omega)))]
       simp
-  · have hlt : d * i.val + j.val < N := hN ▸ idx_lt3 i.isLt j.isLt
+  · have hlt : d * i.val + j.val < N := hN ▸ lt_mul_of_lt i.isLt j.isLt
     unfold mat3
     rw [hbit, hbit, hlo (N + (d * i.val + j.val)) (by omega), Nat.add_sub_cancel_left,
       rep1_at hd i.isLt j.isLt]

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.LieChar
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.AltPerm
 public import CFSG.LocalAnalysis.AGLEmbedding.AltOuterOdd
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -14,21 +16,6 @@ open CFSG.AGLEmbedding
 variable {X : Type*} [Group X] [Finite X] {p : ℕ} {R : Sylow p X} {A X₀ K : Subgroup X}
 
 namespace AltDegree
-
-theorem map_centralizer_singleton_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (g : G) :
-    (Subgroup.centralizer ({g} : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer ({e g} : Set H) := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    have hx' : Commute x g := Subgroup.mem_centralizer_singleton_iff.mp hx
-    exact Subgroup.mem_centralizer_singleton_iff.mpr (Commute.map hx' e.toMonoidHom)
-  · intro hy
-    have hy' : Commute y (e g) := Subgroup.mem_centralizer_singleton_iff.mp hy
-    refine ⟨e.symm y, Subgroup.mem_centralizer_singleton_iff.mpr ?_, by simp⟩
-    apply e.injective
-    simpa using hy'.eq
 
 theorem three_le_pRank_of_mulEquiv_alternating {n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hn : 3 * p ≤ n) (e : K ≃* alternatingGroup (Fin n)) : 3 ≤ Open.pRank p K := by
@@ -66,7 +53,7 @@ theorem D2AlmostSimple.eq_two_mul_of_alternating (h : D2AlmostSimple p X R A X�
       exact h.pRank_eq
     omega
   have hĀ : IsElemAbelian p ((A.subgroupOf K).map e.toMonoidHom) :=
-    elementary_abelian_map p (isElemAbelian_subgroupOf h.elem K) _
+    elementary_abelian_map p (LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_subgroupOf h.elem K) _
   have hĀcard : Nat.card ((A.subgroupOf K).map e.toMonoidHom) = p ^ 2 := by
     rw [Subgroup.card_map_of_injective e.injective,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAK).toEquiv, h.card_A]
@@ -98,8 +85,8 @@ theorem D2AlmostSimple.eq_two_mul_of_alternating (h : D2AlmostSimple p X R A X�
       exact (hk x).2 hx (by simp [hk1])
     have htop : Subgroup.centralizer ({k₁} : Set K) ⊔ Subgroup.centralizer ({k₂} : Set K) = ⊤ := by
       apply Subgroup.map_injective (f := e.toMonoidHom) e.injective
-      rw [Subgroup.map_sup, AltDegree.map_centralizer_singleton_mulEquiv,
-        AltDegree.map_centralizer_singleton_mulEquiv,
+      rw [Subgroup.map_sup, map_centralizer_singleton_eq,
+        map_centralizer_singleton_eq,
         closure_centralizers_eq_top hp hp2 hlt (e k₁) (e k₂) O₁ O₂ hO₁ hO₂ hd hb₁ hb₂,
         Subgroup.map_top_of_surjective _ e.surjective]
     have hC : ∀ k : K, (k : X) ∈ A → k ≠ 1 →
@@ -110,7 +97,7 @@ theorem D2AlmostSimple.eq_two_mul_of_alternating (h : D2AlmostSimple p X R A X�
         Subgroup.mem_centralizer_singleton_iff.mpr
           (congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hg))
       refine h.normalizer_le_of_le_A (Subgroup.zpowers (k : X)) (Subgroup.zpowers_le.mpr hkA) ?_
-        (centralizer_singleton_le_normalizer_zpowers _ hg')
+        (ggSix_centralizer_le_normalizer_zpowers _ hg')
       rw [Ne, Subgroup.zpowers_eq_bot]
       exact fun h1 => hk1 (Subtype.ext h1)
     apply h.not_le

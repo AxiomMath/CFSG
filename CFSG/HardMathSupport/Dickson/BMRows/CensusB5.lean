@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabBFiveCentA
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabBFiveNoCompK
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.TableComplete
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.ScopeBFrontier
+import CFSG.Shared.RankThree.PartTwo.Sec4.Census.Item44TwoCoverList
 
 public section
 
@@ -49,9 +50,9 @@ theorem shapeRkAt'_isHS_five {Q : Type} [Group Q] [Finite Q] {t : Q} (ht5 : orde
     have hp := IsSimpleGroup.prime_card (α := ↥E)
     rw [hcard] at hp
     norm_num at hp
-  have hZ : Subgroup.center ↥E = ⊥ := center_eq_bot_of_simple_nonab hnab
+  have hZ : Subgroup.center ↥E = ⊥ := center_eq_bot_of_nonabelian hnab
   have h5 : 5 ∣ Nat.card ↥E := by rw [hcard]; norm_num
-  have hcore : GLAPPrimeCore 5 ↥E = ⊥ := glaPPrimeCore_eq_bot_of_simple Nat.prime_five h5
+  have hcore : GLAPPrimeCore 5 ↥E = ⊥ := LocalAnalysis.GLTheoremB.MovingAround.OmegaFacts.pPrimeCore_eq_bot_of_simple Nat.prime_five h5
   have hnd : ∀ n ≤ 14, ¬ Nat.card ↥E ∣ n.factorial := by
     intro n hn
     rw [hcard]

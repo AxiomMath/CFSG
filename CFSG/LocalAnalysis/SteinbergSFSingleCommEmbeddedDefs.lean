@@ -34,3 +34,19 @@ end EmbDefs
 end SingleCommParts
 
 end CFSG.LocalAnalysis.SymplecticFourStandard
+
+end
+
+namespace CFSG.LocalAnalysis.SymplecticFourStandard.SingleCommParts
+open Subgroup
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain
+open CFSG.RankThree.PartOne.KCRootAxis
+variable {G : Type} [Group G] [Finite G] [IsSimpleGroup G] {L : Subgroup G} {K : Type} [Field K] [CharP K 2] [Finite K] {φ : L ≃* antiSp K} {t : G} {i : Axis}
+
+omit [Finite G] [IsSimpleGroup G] [Finite K] in
+public theorem sixEmb_e3_aux_embVw_le_Mhat :
+    embVw φ t i ≤ Mhat φ t i i.swap :=
+  le_trans (Subgroup.map_mono (f := (MulAut.conj (w φ i.swap)⁻¹).toMonoidHom)
+    (inf_le_left : Vtor φ t i i ≤ Mc φ t i)) le_sup_right
+
+end CFSG.LocalAnalysis.SymplecticFourStandard.SingleCommParts

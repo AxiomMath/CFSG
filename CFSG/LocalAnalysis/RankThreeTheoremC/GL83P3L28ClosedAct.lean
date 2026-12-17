@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3L28ClosedOrders
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -59,12 +63,12 @@ theorem t_norm_Q : t ∈ normalizer (Q : Set Y) := by
   have hle : Q.map (MulAut.conj t).toMonoidHom ≤ Q := by
     rintro _ ⟨y, hy, rfl⟩
     rw [sd.q.Q_eq] at hy
-    obtain ⟨y₁, hy₁, y₂, hy₂, rfl⟩ := mem_sup_prod (GL83P3L28Aux.le_normalizer_of_comm
-      (zpowers_comm hab)) hy
+    obtain ⟨y₁, hy₁, y₂, hy₂, rfl⟩ := mem_sup_prod (q_normalizes_of_comm
+      (zpowers_commute hab)) hy
     show t * (y₁ * y₂) * t⁻¹ ∈ Q
     have e : t * (y₁ * y₂) * t⁻¹ = (t * y₁ * t⁻¹) * (t * y₂ * t⁻¹) := by group
     rw [e, sd.q.Q_eq]
-    exact mul_mem (mem_sup_right (sd.conj_a hy₁)) (mem_sup_left (sd.conj_b hy₂))
+    exact mul_mem (Subgroup.mem_sup_right (sd.conj_a hy₁)) (Subgroup.mem_sup_left (sd.conj_b hy₂))
   have heq : Q.map (MulAut.conj t).toMonoidHom = Q :=
     Subgroup.eq_of_le_of_card_ge hle (by
       rw [Subgroup.card_map_of_injective (MulAut.conj t).injective])
@@ -89,17 +93,17 @@ theorem P_eq_sup {u : Y} (hu : u ∈ P) (huQ : u ∉ Q) : zpowers u ⊔ Q = P :=
   refine sd.q.Q_max _ (lt_of_le_of_ne le_sup_right fun h' => huQ ?_)
     (sup_le (zpowers_le.mpr hu) sd.q.Q_le)
   rw [h']
-  exact mem_sup_left (mem_zpowers u)
+  exact Subgroup.mem_sup_left (mem_zpowers u)
 
 omit [Finite Y] in
 theorem a_mem_Q : a ∈ Q := by
   rw [sd.q.Q_eq]
-  exact mem_sup_left (mem_zpowers a)
+  exact Subgroup.mem_sup_left (mem_zpowers a)
 
 omit [Finite Y] in
 theorem b_mem_Q : b ∈ Q := by
   rw [sd.q.Q_eq]
-  exact mem_sup_right (mem_zpowers b)
+  exact Subgroup.mem_sup_right (mem_zpowers b)
 
 theorem exists_pow_mul {g : Y} (hg : g ∈ P) (hgQ : g ∉ Q) :
     ∃ r : ℕ, (r = 1 ∨ r = 2) ∧ ∃ q ∈ Q, t * g * t⁻¹ = g ^ r * q := by
@@ -157,7 +161,7 @@ theorem cent_ab {g : Y} (hg : g ∈ P) (h : g * a = a * g) : g * b = b * g := by
     rw [hgq] at hc1
     have hb''Q : t * a * t⁻¹ ∈ Q := by
       rw [sd.q.Q_eq]
-      exact mem_sup_right hb''
+      exact Subgroup.mem_sup_right hb''
     have hqb : q * (t * a * t⁻¹) = (t * a * t⁻¹) * q := sd.q.Q_ab q hq _ hb''Q
     have hgr : g ^ r * (t * a * t⁻¹) = (t * a * t⁻¹) * g ^ r := by
       calc g ^ r * (t * a * t⁻¹) = g ^ r * q * (t * a * t⁻¹) * q⁻¹ := by
@@ -301,9 +305,9 @@ theorem exists_diag (hd : ClosedData P x k) :
     (mem_centralizer_iff.mp (sd.two.le_cent sd.q.a_mem.2) b sd.q.b_mem.2).symm
   have hkQ := sd.k_mem_Q hd
   rw [sd.q.Q_eq] at hkQ
-  obtain ⟨a', ha', b', hb', hk⟩ := mem_sup_prod (GL83P3L28Aux.le_normalizer_of_comm
-    (zpowers_comm hab)) hkQ
-  have hcomm' : a' * b' = b' * a' := zpowers_comm hab a' ha' b' hb'
+  obtain ⟨a', ha', b', hb', hk⟩ := mem_sup_prod (q_normalizes_of_comm
+    (zpowers_commute hab)) hkQ
+  have hcomm' : a' * b' = b' * a' := zpowers_commute hab a' ha' b' hb'
   have hk3 : k ^ 3 = a' ^ 3 * b' ^ 3 := by
     rw [← hk]
     exact (Commute.mul_pow (show Commute a' b' from hcomm') 3)
@@ -342,7 +346,7 @@ theorem claimA (hd : ClosedData P x k) {a' b' : Y} (ha' : a' ∈ zpowers a)
   obtain ⟨m, hm⟩ := mem_zpowers_iff.mp hgk
   have hab : a * b = b * a :=
     (mem_centralizer_iff.mp (sd.two.le_cent sd.q.a_mem.2) b sd.q.b_mem.2).symm
-  have hcomm' : Commute a' b' := zpowers_comm hab a' ha' b' hb'
+  have hcomm' : Commute a' b' := zpowers_commute hab a' ha' b' hb'
   have hkm : k ^ m = a' ^ m * b' ^ m := by
     rw [hk]
     exact hcomm'.mul_zpow m

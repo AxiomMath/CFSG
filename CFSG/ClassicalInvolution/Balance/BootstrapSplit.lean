@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Balance.BootstrapTripleBridge
 public import CFSG.ClassicalInvolution.Balance.BootstrapAlphaDelta
 public import CFSG.ClassicalInvolution.Balance.BootstrapExact
 public import CFSG.ClassicalInvolution.Balance.BootstrapP1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -69,8 +70,8 @@ theorem card_eq_four (T : ExactTriple K₁ K₂ K₃ z₁ z₂ z₃) (hd : z₁ 
     have : z₂ ∈ A₂ := Subgroup.subset_closure (by simp)
     rw [← hh] at this
     exact T.not_mem_closure_single this
-  have c1 := two_mul_card_le_of_lt' h1
-  have c2 := two_mul_card_le_of_lt' h2
+  have c1 := two_mul_card_le_of_lt h1
+  have c2 := two_mul_card_le_of_lt h2
   have hbot : Nat.card (⊥ : Subgroup G) = 1 := Subgroup.card_bot
   omega
 

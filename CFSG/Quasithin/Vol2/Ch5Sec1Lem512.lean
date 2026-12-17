@@ -37,7 +37,7 @@ theorem le_pCoreOf_of_isCh5Module (hV : IsCh5Module T L V) : V ≤ pCoreOf 2 (L 
 theorem isUniqueM_of_le (h : Hyp5_0_1 G T M L n) (h331 : Stmt3_3_1) {X : Subgroup G}
     (hX : IsTwoLocal X) (hLT : L ⊔ T ≤ X) : IsUniqueM X M := by
   have hU := h.isUniqueM h331
-  obtain ⟨M', hM', hle⟩ := exists_maxTwoLocal_ge hX
+  obtain ⟨M', hM', hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal hX
   have hM'eq : M' = M := hU.2 M' ⟨hM', hLT.trans hle⟩
   refine ⟨⟨hU.1.1, hM'eq ▸ hle⟩, fun M'' hM'' => hU.2 M'' ⟨hM''.1, hLT.trans hM''.2⟩⟩
 
@@ -103,7 +103,7 @@ theorem lemma_5_1_2_one (h : Hyp5_0_1 G T M L n) (h331 : Stmt3_3_1) (hV : IsCh5M
     exact hXN.trans (normalizer_le_normalizer_baum _)
   have hT2 : IsPGroup 2 T := h.sylow.1
   have hJne : thompsonJ T ≠ ⊥ := thompsonJ_ne_bot_of hT2 h.T_ne_bot
-  have hBne : baum T ≠ ⊥ := fun hb => hJne (le_bot_iff.mp (hb ▸ B2F.thompsonJ_le_baum T))
+  have hBne : baum T ≠ ⊥ := fun hb => hJne (le_bot_iff.mp (hb ▸ C5.thompsonJ_le_baum' T))
   refine ⟨le_inf (hJT.trans h.T_le) hJ, hXJ, hXB, ?_, ?_⟩
   · exact h.isUniqueM_of_le h331 (isTwoLocal_normalizer (hT2.to_le hJT) hJne) hXJ
   · exact h.isUniqueM_of_le h331 (isTwoLocal_normalizer (hT2.to_le inf_le_left) hBne) hXB

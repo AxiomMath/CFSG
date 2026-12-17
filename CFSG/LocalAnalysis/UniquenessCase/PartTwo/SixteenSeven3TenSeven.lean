@@ -27,10 +27,10 @@ theorem s16c167_card_ge_of_seven_inverted {U : Type} [CommGroup U] [Finite U]
     have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
     have hσ : (MulAut.toPerm U τ) ^ 7 ^ 1 = 1 := by
       rw [pow_one, ← map_pow, hτ, map_one]
-    have h := Equiv.Perm.card_compl_support_modEq hσ
-    have hcompl : (MulAut.toPerm U τ).supportᶜ = {1} := by
+    have h := Equiv.Perm.card_compl_supportFinset_modEq hσ
+    have hcompl : (MulAut.toPerm U τ).supportFinsetᶜ = {1} := by
       ext v
-      simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not, Finset.mem_singleton]
+      simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not, Finset.mem_singleton]
       exact ⟨fun hv => hfix v hv, fun hv => by rw [hv]; exact map_one τ⟩
     rw [hcompl, Finset.card_singleton] at h
     have hd : 7 ∣ Fintype.card U - 1 := (Nat.modEq_iff_dvd' Fintype.card_pos).1 h

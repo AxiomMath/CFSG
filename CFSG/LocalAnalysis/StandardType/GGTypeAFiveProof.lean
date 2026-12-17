@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveRestBlocks
 public import CFSG.LocalAnalysis.StandardType.GGTypeAEndInputs
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyAut
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -64,7 +65,7 @@ theorem GGConfig.centralizer_bstar_le_normalizer (ha₀ : GGLNoncyclicInput) {p 
     Subgroup.centralizer_le hDJ.1
   rw [hDJ.2.2.2.2.1]
   exact le_normalizer_of_map_conj_le fun g hg => map_conj_largeEvenLayer_le
-    (mem_normalizer_inf_centralizer (mem_normalizer_of_sstar hS hnc (hCx (hCB hg)))
+    (l94_normalizes_inf (mem_normalizer_of_sstar hS hnc (hCx (hCB hg)))
       (hCD (hCB hg)))
 
 theorem GGConfig.stdSub_le {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}

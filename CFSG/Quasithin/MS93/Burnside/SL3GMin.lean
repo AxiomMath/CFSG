@@ -44,16 +44,16 @@ theorem burnsideSL3G_uloc_inf_centralizer_wStar_ne_bot (h : PUHyp M T L) :
   have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hαβ := adj_baseA_baseB (puAmalgam h.le)
   have hP : IsPGroup 2 ↥(Qv (puAmalgam h.le) (baseB _)) :=
-    isPGroup_qv _ h20 (not_isMVtx_baseB _)
-  have : Finite ↥(Qv (puAmalgam h.le) (baseB _)) := finite_qv _ h20 (not_isMVtx_baseB _)
+    isPGroup_qv _ h20 (PU.not_isMVtx_baseB _)
+  have : Finite ↥(Qv (puAmalgam h.le) (baseB _)) := finite_qv _ h20 (PU.not_isMVtx_baseB _)
   have hUQ : Uloc h.le L (baseA _) ≤ Qv (puAmalgam h.le) (baseB _) :=
     ((S34F.uloc_le_zm' h hα).trans (zm_le_qv_self _ hα h.critDist_pos)).trans
       (qv_le_qv _ h20 hα hαβ)
   have hnorm : Qv (puAmalgam h.le) (baseB _) ≤
       Subgroup.normalizer (Uloc h.le L (baseA _) : Set (puAmalgam h.le).Universal) :=
-    (qv_le_stab_of_adj _ hαβ.symm).trans (stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) _)
+    (qv_le_stab_of_adj _ hαβ.symm).trans (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) _)
   have hne : Uloc h.le L (baseA _) ≠ ⊥ := by
-    rw [Uloc, puTrans_baseA h.le (S4A.Uq_normal h), Ne, imM_eq_bot_iff h.le (Uq_le h.L_le)]
+    rw [Uloc, puTrans_baseA h.le (S36.Uq_normal h), Ne, imM_eq_bot_iff h.le (Uq_le h.L_le)]
     exact h.Uq_ne_bot
   have h1 := burnsideSL3G_inf_centralizer_ne_bot hP hUQ hnorm hne
   intro hbot

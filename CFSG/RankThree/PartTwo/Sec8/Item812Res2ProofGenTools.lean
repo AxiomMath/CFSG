@@ -8,6 +8,8 @@ public import CFSG.Adapters.RankTwoModelTransports
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.RankThree.PartTwo.KFacts.K72Centralizer
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -38,17 +40,11 @@ theorem card_eq_card_ker_mul_card_map {A M : Type*} [Group A] [Group M] [Finite 
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hker).toEquiv
   rw [← h1, hrange, hkerc]
 
-theorem card_projSp_two_one : Nat.card (projSp 2 (GaloisField 2 1)) = 720 :=
-  CFSG.PGLModel.card_projSp_two_two
-
-theorem card_projSp_two_three : Nat.card (projSp 2 (GaloisField 2 3)) = 1056706560 :=
-  CFSG.PGLModel.card_projSp_two_eight
-
 theorem card_projSL_two {e : ℕ} (he : 1 ≤ e) :
     Nat.card (projSL 2 (GaloisField 2 e)) = 2 ^ e * ((2 ^ e) ^ 2 - 1) := by
   let φ : StatedProj (StatedSL 2 (GaloisField 2 e)) ≃* projSL 2 (GaloisField 2 e) :=
     (CFSG.Adapters.RankTwoModelTransports.statedProjEquivMapMk _).trans
-      (MulEquiv.subgroupCongr (CFSG.RankThree.PartOne.projImage_statedSL_eq_projSL 2 _))
+      (MulEquiv.subgroupCongr (PGLModel.projImage_statedSL 2 _))
   rw [← Nat.card_congr φ.toEquiv,
     CFSG.Timmesfeld.ClassicalOrders.card_statedProj_statedSL (by norm_num),
     GaloisField.card 2 e (by omega)]
@@ -88,24 +84,6 @@ section Inner
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-theorem thetaQuotMulAut_compAction_of_mem {y : G} (hy : y ∈ L)
-    (hN : y ∈ Subgroup.normalizer (L : Set G)) :
-    thetaQuotMulAut L (compAction L ⟨y, hN⟩) =
-      MulAut.conj (QuotientGroup.mk' (aschbacherSolvableCore 3 L) ⟨y, hy⟩) := by
-  ext z
-  induction z using QuotientGroup.induction_on with
-  | H w =>
-    rw [thetaQuotMulAut_mk, MulAut.conj_apply]
-    change QuotientGroup.mk' (aschbacherSolvableCore 3 L) (compAction L ⟨y, hN⟩ w) = _
-    have hw : compAction L ⟨y, hN⟩ w = ⟨y, hy⟩ * w * ⟨y, hy⟩⁻¹ :=
-      Subtype.ext (normalizerMonoidHom_apply_coe hN w)
-    rw [hw, map_mul, map_mul, map_inv]
-    rfl
-
-omit [Finite G] in
-theorem mem_normalizer_of_mem {y : G} (hy : y ∈ L) : y ∈ Subgroup.normalizer (L : Set G) :=
-  Subgroup.le_normalizer hy
-
 theorem mem_sup_thetaQuotCentralizer_iff {a : G} (ha : a ∈ Subgroup.normalizer (L : Set G)) :
     a ∈ L ⊔ thetaQuotCentralizer L ↔
       KFacts.IsInnerAut (thetaQuotMulAut L (compAction L ⟨a, ha⟩)) := by
@@ -127,7 +105,7 @@ theorem mem_sup_thetaQuotCentralizer_iff {a : G} (ha : a ∈ Subgroup.normalizer
   · intro hmem
     have hle : L ⊔ thetaQuotCentralizer L ≤ I := by
       refine sup_le (fun y hy => ?_) (fun c hc => ?_)
-      · rw [hmemI y (mem_normalizer_of_mem hy), thetaQuotMulAut_compAction_of_mem hy]
+      · rw [hmemI y (a_mem_norm_of_mem hy), KFacts.thetaQuotMulAut_compAction_of_mem hy]
         exact KFacts.isInnerAut_conj _
       · obtain ⟨c', hc', rfl⟩ := hc
         refine (hmemI _ c'.2).mpr ?_
@@ -137,7 +115,7 @@ theorem mem_sup_thetaQuotCentralizer_iff {a : G} (ha : a ∈ Subgroup.normalizer
     exact (hmemI a ha).mp (hle hmem)
   · rintro ⟨w, hw⟩
     obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (aschbacherSolvableCore 3 L) w
-    have hyN := mem_normalizer_of_mem y.2
+    have hyN := a_mem_norm_of_mem y.2
     have hc : (y : G)⁻¹ * a ∈ thetaQuotCentralizer L := by
       have hN : (y : G)⁻¹ * a ∈ Subgroup.normalizer (L : Set G) :=
         Subgroup.mul_mem _ (Subgroup.inv_mem _ hyN) ha
@@ -146,7 +124,7 @@ theorem mem_sup_thetaQuotCentralizer_iff {a : G} (ha : a ∈ Subgroup.normalizer
       have hsplit : (⟨(y : G)⁻¹ * a, hN⟩ : Subgroup.normalizer (L : Set G)) =
           (⟨(y : G), hyN⟩)⁻¹ * ⟨a, ha⟩ := rfl
       rw [hsplit, map_mul, map_mul, map_inv, map_inv, ← hw,
-        thetaQuotMulAut_compAction_of_mem y.2 hyN]
+        KFacts.thetaQuotMulAut_compAction_of_mem y.2 hyN]
       exact inv_mul_cancel _
     have : a = (y : G) * ((y : G)⁻¹ * a) := by group
     rw [this]
@@ -156,8 +134,8 @@ theorem barCentralizer_zpowers_eq_centralizer {y : G} (hy : y ∈ L) :
     barCentralizer (Subgroup.zpowers y) L =
       Subgroup.centralizer {QuotientGroup.mk' (aschbacherSolvableCore 3 L) ⟨y, hy⟩} := by
   ext z
-  rw [KFacts.mem_barCentralizer_zpowers_iff (mem_normalizer_of_mem hy),
-    thetaQuotMulAut_compAction_of_mem hy, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff]
+  rw [KFacts.mem_barCentralizer_zpowers_iff (a_mem_norm_of_mem hy),
+    KFacts.thetaQuotMulAut_compAction_of_mem hy, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff]
   constructor
   · intro h
     calc z * QuotientGroup.mk' (aschbacherSolvableCore 3 L) ⟨y, hy⟩ =
@@ -235,11 +213,6 @@ section Max
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isElemAbelian_sup_of_commute {A S : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 3 A)
-    (hS : CFSG.Assembly.IsElemAbelian 3 S) (hAS : ∀ a ∈ A, ∀ s ∈ S, a * s = s * a) :
-    CFSG.Assembly.IsElemAbelian 3 (A ⊔ S) := CFSG.Open.IsElemAbelian.sup_of_commute hA hS hAS
-
 theorem exists_le_of_fixed {A L : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 3 A)
     (hAmax : ∀ B : Subgroup G, CFSG.Assembly.IsElemAbelian 3 B → A ≤ B → B = A)
     (hAN : A ≤ Subgroup.normalizer (L : Set G)) {Y : Subgroup (L ⧸ aschbacherSolvableCore 3 L)}
@@ -259,7 +232,7 @@ theorem exists_le_of_fixed {A L : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 
     intro a ha d hd
     obtain ⟨x, hx, rfl⟩ := hd
     have hτx : ((compAction L ⟨a, hAN ha⟩ x : L) : G) = a * x * a⁻¹ :=
-      normalizerMonoidHom_apply_coe (hAN ha) x
+      StandardType.GGRootNorm.coe_normalizerMonoidHom (hAN ha) x
     refine ⟨compAction L ⟨a, hAN ha⟩ x, ?_, hτx⟩
     change q (compAction L ⟨a, hAN ha⟩ x) ∈ Y
     have h1 : q (compAction L ⟨a, hAN ha⟩ x) = thetaQuotMulAut L (compAction L ⟨a, hAN ha⟩) (q x) :=
@@ -302,7 +275,7 @@ theorem exists_le_of_fixed {A L : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 
     exact QuotientGroup.card_preimage_mk (aschbacherSolvableCore 3 L) (Y : Set _)
   have hScard : Nat.card S = 3 ^ k := by
     rw [Sylow.card_eq_multiplicity, hDcard, Nat.factorization_mul (Nat.card_pos.ne')
-      (pow_ne_zero _ (by norm_num)), Finsupp.add_apply,
+      (pow_ne_zero _ (by norm_num)), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hN3, Nat.Prime.factorization_pow Nat.prime_three,
       Finsupp.single_eq_same, zero_add]
   have hS'card : Nat.card S' = 3 ^ k := by
@@ -350,7 +323,7 @@ theorem exists_le_of_fixed {A L : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 
     have hasL : a * s * a⁻¹ ∈ L := hS'D.trans hDL has
     have hq1 : q ⟨a * s * a⁻¹, hasL⟩ = q ⟨s, hsL⟩ := by
       have h1 : (⟨a * s * a⁻¹, hasL⟩ : L) = compAction L ⟨a, hAN ha⟩ ⟨s, hsL⟩ :=
-        Subtype.ext (normalizerMonoidHom_apply_coe (hAN ha) ⟨s, hsL⟩).symm
+        Subtype.ext (StandardType.GGRootNorm.coe_normalizerMonoidHom (hAN ha) ⟨s, hsL⟩).symm
       rw [h1]
       exact hfix a ha _ (hS₀Y ⟨s, hsL⟩ hs)
     have h2 := hqinj ⟨a * s * a⁻¹, hasL⟩ has ⟨s, hsL⟩ hs hq1
@@ -379,7 +352,7 @@ theorem exists_le_of_fixed {A L : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 
         rw [map_pow, map_one]
         exact hY.2 _ (hS₀Y x'' hx'')
       simpa using congrArg Subtype.val hc
-  have hsup := hAmax (A ⊔ S') (isElemAbelian_sup_of_commute hA hS'ab hcent) le_sup_left
+  have hsup := hAmax (A ⊔ S') (QuasithinUnique.DoubleA3.isElemAbelian_three_sup_of_commute hA hS'ab hcent) le_sup_left
   rw [hS₀map]
   exact le_sup_right.trans hsup.le
 

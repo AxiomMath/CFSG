@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GF2Type.Aschbacher1976Full.HSBurnsideLayer2
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -11,22 +12,16 @@ open CFSG CFSG.Blueprint CFSG.GF2Type.CenterFour
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem mem_smul_sylow_iff {p : ℕ} (g : G) (S : Sylow p G) (x : G) :
-    x ∈ ((g • S : Sylow p G) : Subgroup G) ↔ g⁻¹ * x * g ∈ (S : Subgroup G) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, MulAut.smul_def,
-    ← map_inv, MulAut.conj_apply, inv_inv]
-
-omit [Finite G] in
 theorem ET_conj {z : G} (g : G) {T T' : Subgroup G} (h : ∀ x, x ∈ T' ↔ g⁻¹ * x * g ∈ T) :
     ET T' z = (ET T z).map (MulAut.conj g).toMonoidHom := by
   apply le_antisymm
   · refine (Subgroup.closure_le _).mpr ?_
     rintro v ⟨hc, hZ⟩
     refine ⟨g⁻¹ * v * g, Subgroup.subset_closure ⟨?_, ?_⟩, ?_⟩
-    · simpa using (BL.isConj_conj_iff (z := z) (x := v) g⁻¹).mpr hc
+    · simpa using (fzl59b_isConj_conj (a := z) (w := v) g⁻¹).mpr hc
     · rw [show ZF (g⁻¹ * v * g) = conjugate (ZF v) g from centerAt_conj v g]
       intro x hx
-      have h2 := (h _).mp (hZ (Width.mem_conjugate_iff.mp hx))
+      have h2 := (h _).mp (hZ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx))
       rwa [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at h2
     · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group
@@ -35,11 +30,11 @@ theorem ET_conj {z : G} (g : G) {T T' : Subgroup G} (h : ∀ x, x ∈ T' ↔ g�
     rintro x ⟨hc, hZ⟩
     rw [SetLike.mem_coe, Subgroup.mem_comap]
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    refine Subgroup.subset_closure ⟨(BL.isConj_conj_iff g).mpr hc, ?_⟩
+    refine Subgroup.subset_closure ⟨(fzl59b_isConj_conj g).mpr hc, ?_⟩
     rw [show g * x * g⁻¹ = g⁻¹⁻¹ * x * g⁻¹ by rw [inv_inv],
       show ZF (g⁻¹⁻¹ * x * g⁻¹) = conjugate (ZF x) g⁻¹ from centerAt_conj x g⁻¹]
     intro y hy
-    have h1 := Width.mem_conjugate_iff.mp hy
+    have h1 := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hy
     rw [inv_inv] at h1
     exact (h y).mpr (hZ h1)
 
@@ -47,7 +42,7 @@ theorem card_ET_eq (z : G) (T T' : Sylow 2 G) :
     Nat.card (ET (T' : Subgroup G) z) = Nat.card (ET (T : Subgroup G) z) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq G T T'
-  rw [ET_conj g (mem_smul_sylow_iff g T)]
+  rw [ET_conj g (burnsideI25b_mem_smul_sylow g T)]
   exact Subgroup.card_map_of_injective (MulAut.conj g).injective
 
 section Ctx
@@ -89,7 +84,7 @@ theorem le_normalizer_ET (c : BL.Ctx z w Z A T) (hti : HSTI z) :
     · intro h
       calc x = t⁻¹ * (t * x * t⁻¹) * t := by group
         _ = 1 := by rw [h]; group
-  rw [h1, hW, BL.isConj_conj_iff t]
+  rw [h1, hW, fzl59b_isConj_conj t]
 
 end Ctx
 

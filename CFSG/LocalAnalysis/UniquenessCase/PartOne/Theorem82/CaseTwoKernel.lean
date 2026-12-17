@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.SectionRank.AmbientRank
 import CFSG.Quasithin.Vol2.Ch10SecB6Rank
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoSylow
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.Ctx812
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -68,7 +69,7 @@ theorem mem_AA_of_pow_three_eq_one (c : Ctx812E G) (d : SylowThreeData G)
     rwa [c.pRank_three_M] at h
   have hR_rank : 1 ≤ CFSG.Open.pRank 3 (Subgroup.zpowers x) :=
     CFSG.SectionRank.le_pRank (p := 3) (by norm_num) le_rfl
-      (CFSG.Open.isElemAbelian_zpowers hx3) (k := 1) (by rw [hcardR]; norm_num)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3) (k := 1) (by rw [hcardR]; norm_num)
   have hupper : CFSG.Open.pRank 3 (d.AA ⊔ Subgroup.zpowers x) ≤ 3 := by
     have h := CFSG.SectionRank.pRank_mono (p := 3) (by norm_num)
       (H := d.AA ⊔ Subgroup.zpowers x) (K := c.S.M)

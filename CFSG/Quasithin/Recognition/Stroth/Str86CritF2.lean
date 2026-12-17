@@ -57,7 +57,7 @@ theorem str86_f2_linear {L1 L2 S : Subgroup G} {n : ℕ}
       sup_le inf_le_right le_sup_right
     have hKn : L2 ⊔ Q2 L1 L2 S ≤
         Subgroup.normalizer (((N ⊓ (L2 ⊔ Q2 L1 L2 S)) ⊔ Q2 L1 L2 S : Subgroup G) : Set G) := by
-      refine F1.le_normalizer_sup (fun x hx => ?_) hHQ2
+      refine A1a.le_normalizer_sup (fun x hx => ?_) hHQ2
       rw [Subgroup.mem_normalizer_iff]
       intro y
       simp only [Subgroup.mem_inf]
@@ -120,7 +120,7 @@ theorem str86_f2_unitary {L1 L2 S : Subgroup G} {k : ℕ}
     sup_le inf_le_right le_sup_right
   have hKn : L1 ⊔ Q1 L1 L2 S ≤
       Subgroup.normalizer (((N ⊓ (L1 ⊔ Q1 L1 L2 S)) ⊔ Q1 L1 L2 S : Subgroup G) : Set G) := by
-    refine F1.le_normalizer_sup (fun x hx => ?_) hHQ1
+    refine A1a.le_normalizer_sup (fun x hx => ?_) hHQ1
     rw [Subgroup.mem_normalizer_iff]
     intro y
     simp only [Subgroup.mem_inf]

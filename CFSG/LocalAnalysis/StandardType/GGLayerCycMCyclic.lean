@@ -34,6 +34,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -111,17 +112,14 @@ theorem PSubCyclic.prod_left {A B : Type*} [Group A] [Group B] (hp : p.Prime)
     (hB : ¬ p ∣ Nat.card B) (h : PSubCyclic p A) : PSubCyclic p (B × A) :=
   PSubCyclic.of_mulEquiv (MulEquiv.prodComm) (PSubCyclic.prod_right hp hB h)
 
-theorem natCard_multiplicative_zmod (m : ℕ) : Nat.card (Multiplicative (ZMod m)) = m := by
-  rw [Nat.card_congr (Multiplicative.toAdd : Multiplicative (ZMod m) ≃ ZMod m), Nat.card_zmod]
-
 theorem psubCyclic_zmod_quad_fst (hp : p.Prime) (a₁ : ℕ) {a₂ e₁ e₂ : ℕ} (h2 : ¬ p ∣ a₂)
     (h3 : ¬ p ∣ e₁) (h4 : ¬ p ∣ e₂) :
     PSubCyclic p ((Multiplicative (ZMod a₁) × Multiplicative (ZMod a₂)) ×
       (Multiplicative (ZMod e₁) × Multiplicative (ZMod e₂))) := by
   have hX : PSubCyclic p (Multiplicative (ZMod a₁) × Multiplicative (ZMod a₂)) :=
-    PSubCyclic.prod_right hp (by rwa [natCard_multiplicative_zmod]) PSubCyclic.of_isCyclic
+    PSubCyclic.prod_right hp (by rwa [card_multiplicative_zmod]) PSubCyclic.of_isCyclic
   refine PSubCyclic.prod_right hp ?_ hX
-  rw [Nat.card_prod, natCard_multiplicative_zmod, natCard_multiplicative_zmod]
+  rw [Nat.card_prod, card_multiplicative_zmod, card_multiplicative_zmod]
   intro hd
   rcases hp.dvd_mul.1 hd with hd | hd
   · exact h3 hd
@@ -132,9 +130,9 @@ theorem psubCyclic_zmod_quad_thd (hp : p.Prime) {a₁ a₂ e₂ : ℕ} (e₁ : �
     PSubCyclic p ((Multiplicative (ZMod a₁) × Multiplicative (ZMod a₂)) ×
       (Multiplicative (ZMod e₁) × Multiplicative (ZMod e₂))) := by
   have hY : PSubCyclic p (Multiplicative (ZMod e₁) × Multiplicative (ZMod e₂)) :=
-    PSubCyclic.prod_right hp (by rwa [natCard_multiplicative_zmod]) PSubCyclic.of_isCyclic
+    PSubCyclic.prod_right hp (by rwa [card_multiplicative_zmod]) PSubCyclic.of_isCyclic
   refine PSubCyclic.prod_left hp ?_ hY
-  rw [Nat.card_prod, natCard_multiplicative_zmod, natCard_multiplicative_zmod]
+  rw [Nat.card_prod, card_multiplicative_zmod, card_multiplicative_zmod]
   intro hd
   rcases hp.dvd_mul.1 hd with hd | hd
   · exact h1 hd

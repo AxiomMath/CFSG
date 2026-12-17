@@ -27,7 +27,7 @@ theorem central_mul (c d : F4c) : (⟨0, 0, c⟩ : Tc) * ⟨0, 0, d⟩ = ⟨0, 0
 theorem exists_finset_proj {H : Subgroup Tc} (hZ : ¬ Subgroup.center Tc ≤ H) :
     ∃ F : Finset (F4c × F4c), F.card ≤ 4 ∧ ∀ h ∈ H, (h.a, h.b) ∈ F := by
   classical
-  obtain ⟨z, hzZ, hzH⟩ := IsConcreteLE.not_le_iff_exists.mp hZ
+  obtain ⟨z, hzZ, hzH⟩ := not_le_iff_exists_mem_notMem.mp hZ
   rw [mem_center_iff] at hzZ
   have hc0 : (⟨0, 0, z.c⟩ : Tc) ∉ H := by
     have : z = ⟨0, 0, z.c⟩ := UT3.ext hzZ.1 hzZ.2 rfl

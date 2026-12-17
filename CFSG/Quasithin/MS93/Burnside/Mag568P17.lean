@@ -71,14 +71,14 @@ theorem burnsideMag568_commutator_le_of_flat_plane (h : PUHyp M T L) (hU : IsSL3
     rw [Subgroup.commutator_comm, commutator_zm_eq_commutator_uloc_of_le_qv h hα'M hα'ε hBε]
   obtain ⟨n, F, _, _, φ, hcardF, hφs, hnat⟩ := exists_natural_flat h hU
   have hFn : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hcardF]
-  have : CharP F 2 := FFC.charP_two_of_card_pow hFn
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFn
   obtain ⟨ψ, -, hψ⟩ := exists_natural_flat_at h hφs hnat hα'M
   obtain ⟨-, hRw, -⟩ := burnsideMag568_rootGroup h hU (by omega) hcardF hφs hnat hc' (hbad α hα) hψ
   set Y := Qv (puAmalgam h.le) ε ⊓ flat h α' with hYdef
   have hY2 : IsPGroup 2 ↥(natImage ψ Y) := by
     have hP : IsPGroup 2 ↥Y := (isPGroup_qv _ h20 hεH).to_le inf_le_left
     exact (hP.of_equiv (Subgroup.subgroupOfEquivOfLe inf_le_right).symm).map _
-  have hdY := S46.finrank_commN_le_two_of_pGroup hY2
+  have hdY := S4A.finrank_commN_le_two hY2
   set A₁ := commN (natImage ψ (ZM (puAmalgam h.le) α)) with hA₁
   set A₂ := commN (natImage ψ B) with hA₂
   have hA₁Y : A₁ ≤ commN (natImage ψ Y) :=
@@ -92,8 +92,8 @@ theorem burnsideMag568_commutator_le_of_flat_plane (h : PUHyp M T L) (hU : IsSL3
     have hUB : ⁅Uloc h.le L α', B⁆ ≤ Uloc h.le L α' :=
       Subgroup.le_normalizer_iff_commutator_le_left.mp (hBf.trans hψ.1)
     intro v hv
-    have hv' := (burnsideMag568_mem_commutator_iff hψ hBf ⟨v, hUB hv⟩).mp hv
-    have := (burnsideMag568_mem_commutator_iff hψ hZαf ⟨v, hUB hv⟩).mpr (hle hv')
+    have hv' := (S4A.mem_commutator_iff_natVec hψ hBf ⟨v, hUB hv⟩).mp hv
+    have := (S4A.mem_commutator_iff_natVec hψ hZαf ⟨v, hUB hv⟩).mpr (hle hv')
     rw [← hReq] at this
     exact hRZ this
   have hlt : A₁ < A₁ ⊔ A₂ := lt_of_le_of_ne le_sup_left fun he => hA₂A₁ (he ▸ le_sup_right)
@@ -104,7 +104,7 @@ theorem burnsideMag568_commutator_le_of_flat_plane (h : PUHyp M T L) (hU : IsSL3
   have hUδ : ⁅Uloc h.le L α', ZM (puAmalgam h.le) δ⁆ ≤ Uloc h.le L α' :=
     Subgroup.le_normalizer_iff_commutator_le_left.mp (hZδf.trans hψ.1)
   intro v hv
-  have hv' := (burnsideMag568_mem_commutator_iff hψ hZδf ⟨v, hUδ hv⟩).mp hv
+  have hv' := (S4A.mem_commutator_iff_natVec hψ hZδf ⟨v, hUδ hv⟩).mp hv
   have hv'' : natVec hψ ⟨v, hUδ hv⟩ ∈ A₁ ⊔ A₂ := by
     rw [hsup]
     exact commN_mono (burnsideMag568_natImage_mono ψ (le_inf hZδε hZδf)) hv'

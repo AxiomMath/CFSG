@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBender
 import CFSG.Models.BenderSuzuki
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.FinalTheorem
 public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderSuzukiBorel
+import CFSG.Shared.Open.Catalog
 
 public section
 

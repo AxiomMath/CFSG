@@ -12,9 +12,8 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K2 (Bar barMk)
 open CFSG.ABGLocalTools (IsSylowOf)
 
-open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K2
-  (qs_injOn qs_ker qs_inf_ker qs_not_dvd_core centralizer_map_quotient
-    pRank_map_eq_of_coprime_ker)
+open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.K2 (qs_injOn qs_inf_ker
+  centralizer_map_quotient pRank_map_eq_of_coprime_ker)
 
 section Transfer
 
@@ -30,7 +29,7 @@ theorem k3_transfer (S : Sylow 3 X) (hSW : Nonempty ((S : Subgroup X) ≃* W3))
   obtain ⟨x, hxS, hx1, hx3, hxr⟩ := hx
   have hsurj : Function.Surjective (barMk X) :=
     QuotientGroup.mk'_surjective (primeComplementCore (G := X) 3)
-  have hO : ¬ 3 ∣ Nat.card (primeComplementCore (G := X) 3) := qs_not_dvd_core
+  have hO : ¬ 3 ∣ Nat.card (primeComplementCore (G := X) 3) := GL83P3L28Red.not_dvd_core
   have hinj : Function.Injective ((barMk X).comp (S : Subgroup X).subtype) := by
     intro a b hab
     exact Subtype.ext (qs_injOn (Q := (S : Subgroup X)) S.isPGroup a.2 b.2 hab)
@@ -54,7 +53,7 @@ theorem k3_transfer (S : Sylow 3 X) (hSW : Nonempty ((S : Subgroup X) ≃* W3))
           Nat.card ↥((barMk X).ker) :=
         Subgroup.card_dvd_of_le inf_le_right
       have h2 : Nat.card ↥((barMk X).ker) = Nat.card (primeComplementCore (G := X) 3) := by
-        rw [qs_ker]
+        rw [K2.pa_ker]
       rw [h2] at h1
       exact hO (h.trans h1)
     have hc : centralizer ({barMk X x} : Set (Bar X)) =

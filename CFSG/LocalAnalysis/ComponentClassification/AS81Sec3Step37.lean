@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Step35
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Step36
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -234,7 +239,7 @@ theorem isExtraspecialPGroup_sup {Q₀ Q : Subgroup G} (hQ₀ : Nonempty (↥Q�
       obtain ⟨a, ha, b, hb, rfl⟩ := hmulH _ hhH
       have haZ : a ∈ centerIn Q₀ := by
         refine mem_inf.mpr ⟨ha, mem_centralizer_iff.mpr fun c hc => ?_⟩
-        have h1 := mem_centralizer_iff.mp hhc c (mem_sup_left hc)
+        have h1 := mem_centralizer_iff.mp hhc c (Subgroup.mem_sup_left hc)
         have hbc : c * b = b * c := hcomm c hc b hb
         calc c * a = c * (a * b) * b⁻¹ := by group
           _ = a * b * c * b⁻¹ := by rw [h1]
@@ -243,7 +248,7 @@ theorem isExtraspecialPGroup_sup {Q₀ Q : Subgroup G} (hQ₀ : Nonempty (↥Q�
           _ = a * c := by group
       have hbZ : b ∈ centerIn Q := by
         refine mem_inf.mpr ⟨hb, mem_centralizer_iff.mpr fun c hc => ?_⟩
-        have h1 := mem_centralizer_iff.mp hhc c (mem_sup_right hc)
+        have h1 := mem_centralizer_iff.mp hhc c (Subgroup.mem_sup_right hc)
         have hac : a * c = c * a := hcomm a ha c hc
         calc c * b = a⁻¹ * ((a * c) * b) := by group
           _ = a⁻¹ * ((c * a) * b) := by rw [hac]
@@ -252,7 +257,7 @@ theorem isExtraspecialPGroup_sup {Q₀ Q : Subgroup G} (hQ₀ : Nonempty (↥Q�
           _ = b * c := by group
       rw [hZ] at haZ
       exact mul_mem haZ hbZ
-    · refine mem_inf.mpr ⟨mem_sup_right (hZcQ hw), mem_centralizer_iff.mpr fun h hh => ?_⟩
+    · refine mem_inf.mpr ⟨Subgroup.mem_sup_right (hZcQ hw), mem_centralizer_iff.mpr fun h hh => ?_⟩
       obtain ⟨a, ha, b, hb, rfl⟩ := hmulH h hh
       have hw₀ : w ∈ centerIn Q₀ := by rw [hZ]; exact hw
       have hwa : a * w = w * a := mem_centralizer_iff.mp (mem_inf.mp hw₀).2 a ha
@@ -293,7 +298,7 @@ theorem isExtraspecialPGroup_sup {Q₀ Q : Subgroup G} (hQ₀ : Nonempty (↥Q�
       obtain ⟨hw₀, hwQ⟩ := mem_inf.mp hw
       rw [← hZ]
       exact mem_inf.mpr ⟨hw₀, mem_centralizer_iff.mpr fun c hc => hcomm c hc w hwQ⟩
-    have h := card_sup_mul_card_inf hQN
+    have h := card_sup_mul_card_inf_ch62 hQN
     rw [hinf, hQ₀8, hZc2] at h
     omega
 
@@ -303,12 +308,6 @@ section Step37
 
 variable {G : Type} [Group G] [Finite G] {A A₁ R : Subgroup G} {g : G} {E F : Subgroup G} {x : G}
   {Zs P T Q B₀ : Subgroup G} {z y : G} {D J U V₀ V Q₀ : Subgroup G}
-
-omit [Finite G] in
-theorem mem_normalizer_centralizer {X : Subgroup G} {n : G} (hn : n ∈ normalizer (X : Set G)) :
-    n ∈ normalizer ((centralizer (X : Set G) : Subgroup G) : Set G) :=
-  G2.mem_normalizer_of_conj (fun c hc => conj_mem_centralizer_of_mem hn hc)
-    (fun c hc => by simpa using conj_mem_centralizer_of_mem (inv_mem hn) hc)
 
 theorem sec3Q0_facts
     (hQ : Sec3Q0 G A A₁ R g E F x Zs P T Q B₀ z y D J U V₀ V Q₀) :
@@ -357,7 +356,7 @@ theorem sec3Q0_facts
       obtain ⟨p, hp, f', hf', hpf⟩ := hw'
       have hpf' : w = p * f' := hpf.symm
       subst hpf'
-      obtain ⟨a', ha', r, hr, rfl⟩ := exists_eq_mul_of_le_sup hRA hFr.R_le_F hFAR hf'
+      obtain ⟨a', ha', r, hr, rfl⟩ := exists_mul_of_mem_E hRA hFr.R_le_F hFAR hf'
       have hdp : f a * p * (f a)⁻¹ * p⁻¹ = 1 := by
         rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul]
         exact mem_centralizer_iff.mp (hPc hp) _ hdD
@@ -385,7 +384,7 @@ theorem sec3Q0_facts
       have hfa : f ⟨_, hXa1⟩ ∈ F ⊓ A₁ := by
         rw [← hM.F_eq]
         exact ⟨⟨_, hXa1⟩, mem_subgroupOf.mpr ⟨1, 0, rfl⟩, rfl⟩
-      have h1 := hd _ (mem_sup_right (mem_inf.mp hfa).1)
+      have h1 := hd _ (Subgroup.mem_sup_right (mem_inf.mp hfa).1)
       rw [← map_inv, ← map_inv, ← map_mul, ← map_mul, ← map_mul, ← hM.E_eq,
         mem_map_iff_mem hfinj, mem_subgroupOf] at h1
       have hbZ : g2N 0 1 0 0 0 0 ∉ g2BCGroup K := by
@@ -396,7 +395,7 @@ theorem sec3Q0_facts
         (G2.g2ACGroup_le_g2LongPos ⟨1, 0, rfl⟩) hbZ h1), rfl⟩
   ·
     intro hxc
-    obtain ⟨ω, hω0, hω1⟩ := G2.exists_ne_zero_ne_one hK
+    obtain ⟨ω, hω0, hω1⟩ := exists_ne_zero_one_of_card_four hK
     obtain ⟨r, hr⟩ := G2.exists_root_g2Q0 (l := l) hK (G2.sq_add_self_add_one_of_ne hK hω0 hω1) 1
     have hw : g2N 0 0 1 (l * 1 ^ 2) 0 r ∈ G2.g2Q0 K l :=
       ⟨1, r, by norm_num, by linear_combination (norm := char2_ring) hr, rfl⟩
@@ -418,7 +417,7 @@ theorem sec3Q0_facts
     have ht2 : t₀ ^ 2 = 1 := Units.ext (by
       rw [Units.val_pow_eq_pow_val, Units.val_one]
       linear_combination h4)
-    have ht3 : t₀ ^ 3 = 1 := G2.pow_three_eq_one_of_card hK t₀
+    have ht3 : t₀ ^ 3 = 1 := StandardType.USixTwo.cube_unit_eq_one hK t₀
     apply ht₀1
     have h5 := pow_gcd_eq_one.mpr ⟨ht2, ht3⟩
     rwa [show Nat.gcd 2 3 = 1 by norm_num, pow_one] at h5
@@ -433,10 +432,10 @@ theorem T_le_normalizer_V₀
   have hTD : T ≤ normalizer (D : Set G) := fun n hn => by
     rw [hDeq]
     exact CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _
-      (mem_normalizer_centralizer (hSz.T_P hn))
+      (mem_normalizer_centralizer_of_mem_normalizer (hSz.T_P hn))
   have hTZ : T ≤ normalizer ((E ⊓ A : Subgroup G) : Set G) := fun n hn => by
     rw [hD.center_D]
-    exact mem_normalizer_inf (hTD hn) (mem_normalizer_centralizer (hTD hn))
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hTD hn) (mem_normalizer_centralizer_of_mem_normalizer (hTD hn))
   have key : ∀ n ∈ T, ∀ v ∈ V₀, n * v * n⁻¹ ∈ V₀ := by
     intro n hn v hv
     rw [← SetLike.mem_coe, hV₀] at hv ⊢
@@ -449,7 +448,7 @@ theorem T_le_normalizer_V₀
     convert h1 using 1
     group
   exact fun n hn =>
-    G2.mem_normalizer_of_conj (key n hn) (fun v hv => by simpa using key n⁻¹ (inv_mem hn) v hv)
+    mem_normalizer_of_both (key n hn) (fun v hv => by simpa using key n⁻¹ (inv_mem hn) v hv)
 
 theorem T_le_normalizer_V
     (hQ : Sec3Q0 G A A₁ R g E F x Zs P T Q B₀ z y D J U V₀ V Q₀) :
@@ -459,7 +458,7 @@ theorem T_le_normalizer_V
     hSz.T_le.trans (map_subtype_le _ : sec3B A₁ x ≤ centralizer ({x} : Set G))
   intro n hn
   have hnx : n ∈ normalizer ((zpowers x : Subgroup G) : Set G) := centralizer_le_normalizer _
-    (by rw [Sec3.centralizer_zpowers]; exact hTx hn)
+    (by rw [centralizer_zpowers']; exact hTx hn)
   rw [mem_normalizer_iff_map_conj_eq] at hnx ⊢
   rw [hQ.V_eq, map_commutator, mem_normalizer_iff_map_conj_eq.mp (T_le_normalizer_V₀ hQ hn), hnx]
 
@@ -482,7 +481,7 @@ theorem T_le_normalizer_Q₀
       calc n * (x * q * x⁻¹) * n⁻¹ = (n * x) * q * (n * x)⁻¹ := by group
         _ = (x * n) * q * (x * n)⁻¹ := by rw [hnx]
         _ = x * (n * q * n⁻¹) * x⁻¹ := by group
-    refine G2.mem_normalizer_of_conj ?_ ?_
+    refine mem_normalizer_of_both ?_ ?_
     · rintro _ ⟨q, hq, rfl⟩
       refine ⟨x * q * x⁻¹, (mem_normalizer_iff.mp hQ.x_Q₀ q).mp hq, ?_⟩
       exact hconj q

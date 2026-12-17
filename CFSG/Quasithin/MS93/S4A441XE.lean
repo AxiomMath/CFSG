@@ -4,6 +4,8 @@ public import CFSG.Quasithin.MS93.S4A441D
 import CFSG.Quasithin.MS93.S46SL2Sec
 import CFSG.Quasithin.MS93.S45Vtx
 import CFSG.Quasithin.MS93.S45Path
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -137,7 +139,7 @@ theorem usup_eq_of_isSecD (hb : 4 < critDist 𝔛) {F : Type} [Field F] [Fintype
   have h20 := h.hyp20
   have hb0 := h.critDist_pos
   obtain ⟨n, hn⟩ := hφ.1
-  have : CharP F 2 := FFC.charP_two_of_card_pow (by rw [Nat.card_eq_fintype_card, hn])
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (by rw [Nat.card_eq_fintype_card, hn])
   obtain ⟨x, hx, y₀, hy₀, hxy₀⟩ : ∃ x ∈ ZM 𝔛 α, ∃ y₀ ∈ Qv 𝔛 γ, ⁅x, y₀⁆ ∉ Dloc h.le L γ := by
     by_contra hcon
     push Not at hcon
@@ -146,7 +148,7 @@ theorem usup_eq_of_isSecD (hb : 4 < critDist 𝔛) {F : Type} [Field F] [Fintype
     L441.dual_point h hfull hb hφ hα hγ hαβ hβγ hψs hψ hs hx hy₀ hxy₀
   obtain ⟨-, -, hUUD⟩ := L441.dual_local h hfull hC hb hφ hα hγ hαβ hβγ hH hψs hψ hs
   obtain ⟨-, -, -, -, hCK⟩ := hs
-  have hγs := finite_stab h hγ
+  have hγs := S310.finite_stab_of_isMVtx h hγ
   have hQs : Qv 𝔛 γ ≤ stab 𝔛 γ := qv_le_stab _ γ
   have hUs : Uloc h.le L γ ≤ stab 𝔛 γ :=
     (uloc_le_zm h hfull hγ).trans ((zm_le_qv_self _ hγ hb0).trans hQs)
@@ -178,7 +180,7 @@ theorem usup_eq_of_isSecD (hb : 4 < critDist 𝔛) {F : Type} [Field F] [Fintype
     intro g
     obtain ⟨l, hl, hlg⟩ := exists_ltil_toSL3_eq h hfull hγ hψ's hψ' g
     exact ⟨⟨l, hl⟩, hlg⟩
-  obtain ⟨a, ha, hodd⟩ := S46.exists_odd_preimage_of_surjective hθs (odd_orderOf_rot3 (F := F))
+  obtain ⟨a, ha, hodd⟩ := exists_odd_preimage_of_surjective hθs (odd_orderOf_rot3 (F := F))
   set k : 𝔘 := ((a : ↥(Ltil h.le L γ)) : 𝔘) with hk
   have hks : k ∈ stab 𝔛 γ := hLs a.2
   have hψk : toSL3 ψ' ⟨k, hks⟩ = rot3 := ha

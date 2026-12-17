@@ -192,7 +192,7 @@ theorem covered_fixed_not_quasisimple
     · obtain ⟨e⟩ := U33.equiv_of_lieModel h
       exact U33.fixed_solvable e α hα2 hα1 L hL
     · exact M11.fixed_solvable h α hα2 hα1 L hL
-  exact CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hq hsol
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hq hsol
 
 end Covered
 

@@ -14,22 +14,6 @@ open Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (flagStabilizer)
 open scoped MatrixGroups Pointwise
 
-private lemma transportInv_mulVec_mulVec_L13 {p f : ℕ} {K : Type} [Field K]
-    (h : UnitaryFieldData p f K) {r ε : ℕ} {R : Matrix (Fin (2 * r + ε)) (HypIndex r ε) K}
-    (hR : IsHypTransport h R) (v : HypIndex r ε → K) :
-    transportInv h R *ᵥ (R *ᵥ v) = v := by
-  rw [Matrix.mulVec_mulVec, transportInv_mul hR, Matrix.one_mulVec]
-
-theorem hypTransport_mulVec_of_eq {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
-    {r ε : ℕ} {R : Matrix (Fin (2 * r + ε)) (HypIndex r ε) K} (hR : IsHypTransport h R)
-    (g : hypSU h r ε) {e₀ : Fin (2 * r + ε) → K} {e₁ : HypIndex r ε → K}
-    (he : R *ᵥ e₁ = e₀) :
-    (((hypTransport h hR g : unitarySU p f K (2 * r + ε)) : GL (Fin (2 * r + ε)) K) :
-      Matrix (Fin (2 * r + ε)) (Fin (2 * r + ε)) K) *ᵥ e₀ =
-      R *ᵥ (((g : GL (HypIndex r ε) K) : Matrix (HypIndex r ε) (HypIndex r ε) K) *ᵥ e₁) := by
-  rw [coe_hypTransport, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, ← he,
-    transportInv_mulVec_mulVec_L13 h hR e₁]
-
 variable {a : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 a K)
 
 @[expose] noncomputable def su4AlphaRoot : SL(2, K) →* hypSU h 2 0 :=

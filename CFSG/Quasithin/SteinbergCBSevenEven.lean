@@ -83,11 +83,6 @@ theorem swap25_swap34_mem_sevenA :
     (swap 2 5 * swap 3 4 : Perm (Fin 7)) • ({2, 3, 4, 5} : Finset (Fin 7)) = {2, 3, 4, 5} := by
   decide +kernel
 
-theorem swap02_swap13_mem_sevenB : (swap 0 2 * swap 1 3 : Perm (Fin 7)) • (6 : Fin 7) = 6 ∧
-    (swap 0 2 * swap 1 3 : Perm (Fin 7)) • ({{0, 1}, {2, 3}, {4, 5}} : Finset (Finset (Fin 7))) =
-      {{0, 1}, {2, 3}, {4, 5}} := by
-  decide +kernel
-
 theorem A7_two_solvable_even_overgroups_generate_A7 :
     Group.IsSolvable (sevenA ⊓ alternatingGroup (Fin 7) : Subgroup (Perm (Fin 7))) ∧
       Group.IsSolvable (sevenB ⊓ alternatingGroup (Fin 7) : Subgroup (Perm (Fin 7))) ∧
@@ -119,7 +114,7 @@ theorem A7_two_solvable_even_overgroups_generate_A7 :
       memA _ swap25_swap34_mem_sevenA (by decide)
     have mb : (swap 0 2 * swap 1 3 : Perm (Fin 7)) ∈ G :=
       Subgroup.mem_sup_right (Subgroup.mem_inf.2
-        ⟨mem_sevenB.2 swap02_swap13_mem_sevenB, mem_alternatingGroup.2 (by decide)⟩)
+        ⟨mem_sevenB.2 CFSG.Quasithin.SteinbergCB.flip_mem_sevenB, mem_alternatingGroup.2 (by decide)⟩)
     have hword : ∀ y : Fin 7, ∃ g ∈ G, g 0 = y := by
       intro y
       fin_cases y

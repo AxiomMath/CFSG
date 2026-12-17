@@ -15,6 +15,14 @@ import CFSG.FeitThompson.Representations.ActualPairedSupportSaturation
 public import CFSG.FeitThompson.Representations.CoherentMapOrientsEqualDegreeRows
 public import CFSG.FeitThompson.Representations.CoherentReferenceImageOddNonzeroOffCore
 public import CFSG.FeitThompson.Representations.CyclicTIIsometryExistence
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Analysis.Complex.IsIntegral
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -55,7 +63,7 @@ theorem eq_zero_of_mem_detectInd_commutator {G : Type*} [Group G] [Fintype G]
     (hf : f ∈ detectInd M (⁅M, M⁆ : Subgroup G) H) {y : ↥M}
     (hy : (y : G) ∉ (⁅M, M⁆ : Subgroup G)) : f y = 0 := by
   obtain ⟨θ, -, -, rfl⟩ := hf
-  have : ((⁅M, M⁆ : Subgroup G).subgroupOf M).Normal := normal_subgroupOf_commutator_self M
+  have : ((⁅M, M⁆ : Subgroup G).subgroupOf M).Normal := normal_commutator_subgroupOf M
   exact indClassFun_eq_zero_of_notMem _ θ (by simpa [Subgroup.mem_subgroupOf] using hy)
 
 theorem isTypeIIWitness_of_isTypeII {G : Type*} [Group G] [Fintype G] {M U W₁ W₂ : Subgroup G}
@@ -122,31 +130,8 @@ section Transport
 
 variable {G : Type*} [Group G]
 
-theorem subgroupOf_map_subtype_self {M : Subgroup G} (K : Subgroup ↥M) :
-    (K.map M.subtype).subgroupOf M = K := by
-  rw [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective M.subtype_injective]
-
-theorem eq_of_map_subtype_eq {M : Subgroup G} {K K' : Subgroup ↥M}
-    (h : K.map M.subtype = K'.map M.subtype) : K = K' := by
-  have h2 : (K.map M.subtype).subgroupOf M = (K'.map M.subtype).subgroupOf M := by rw [h]
-  rwa [subgroupOf_map_subtype_self, subgroupOf_map_subtype_self] at h2
-
 theorem subgroupOf_hallCoreIn (M : Subgroup G) : (Prep03.hallCoreIn M).subgroupOf M = hallCore ↥M :=
-  subgroupOf_map_subtype_self _
-
-theorem isMulCommutative_of_map_subtype {M : Subgroup G} {K : Subgroup ↥M}
-    (h : IsMulCommutative ↥(K.map M.subtype)) : IsMulCommutative ↥K :=
-  isMulCommutative_of_mulEquiv (Subgroup.equivMapOfInjective K M.subtype M.subtype_injective)
-
-theorem le_normalizer_subgroupOf {M A B : Subgroup G}
-    (h : A ≤ Subgroup.normalizer (B : Set G)) :
-    A.subgroupOf M ≤ Subgroup.normalizer ((B.subgroupOf M : Subgroup ↥M) : Set ↥M) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  have h2 := h (mem_subgroupOf.1 ha)
-  rw [Subgroup.mem_normalizer_iff] at h2
-  simpa [Subgroup.mem_subgroupOf] using h2 (n : G)
+  map_subtype_subgroupOf_eq _
 
 theorem le_normalizer_map_subtype {M A : Subgroup G} (hA : A ≤ M) {N : Subgroup ↥M}
     (h : A.subgroupOf M ≤ Subgroup.normalizer ((N : Subgroup ↥M) : Set ↥M)) :
@@ -170,21 +155,6 @@ theorem le_normalizer_map_subtype {M A : Subgroup G} (hA : A ≤ M) {N : Subgrou
     have hyy : (⟨a, hA ha⟩ : ↥M) * ⟨n, hnM⟩ * ⟨a, hA ha⟩⁻¹ = y :=
       Subtype.ext (by simp only [Subgroup.coe_mul, Subgroup.coe_inv]; rw [hy'])
     rw [hyy]; exact hy
-
-theorem le_normalizer_of_le_of_isMulCommutative {A N : Subgroup G} [IsMulCommutative ↥A]
-    (hNA : N ≤ A) : A ≤ Subgroup.normalizer (N : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  refine ⟨fun hn => ?_, fun hn => ?_⟩
-  · have hcomm : x * n * x⁻¹ = n := by rw [setLike_mul_comm hx (hNA hn)]; group
-    rwa [hcomm]
-  · have hnA : n ∈ A := by
-      have hrw : n = x⁻¹ * (x * n * x⁻¹) * x := by group
-      rw [hrw]
-      exact A.mul_mem (A.mul_mem (A.inv_mem hx) (hNA hn)) hx
-    have hcomm : x * n * x⁻¹ = n := by rw [setLike_mul_comm hx hnA]; group
-    rwa [← hcomm]
 
 theorem map_subtype_coreCentralizer (M U : Subgroup G) (hU : U ≤ M) :
     (coreCentralizer (hallCore ↥M) (U.subgroupOf M)).map M.subtype
@@ -216,7 +186,7 @@ theorem detectInd_eq_indFamDetect (M Y H : Subgroup G) :
   simp only [detectInd, Set.mem_ofPred_eq, Irr_eq_irrChar, Subgroup.mem_subgroupOf]
 
 theorem subgroupOf_fittingIn (M : Subgroup G) : (Prep03.fittingIn M).subgroupOf M = fittingRaw ↥M :=
-  subgroupOf_map_subtype_self _
+  map_subtype_subgroupOf_eq _
 
 theorem detectInd_commutator_eq_indFamDetect (M : Subgroup G) :
     detectInd M (⁅M, M⁆ : Subgroup G) (Prep03.hallCoreIn M)
@@ -318,7 +288,7 @@ theorem sup_hallCore_subgroupOf_eq_commutator {M U W₁ W₂ : Subgroup G}
   have hle : (hallCore ↥M).map M.subtype ≤ M := Subgroup.map_subtype_le _
   have h : ((hallCore ↥M).map M.subtype ⊔ U).subgroupOf M = (⁅M, M⁆ : Subgroup G).subgroupOf M := by
     rw [hc.sup_hallCore_E]
-  rwa [Subgroup.subgroupOf_sup hle hc.le_M_E, subgroupOf_map_subtype_self,
+  rwa [Subgroup.subgroupOf_sup hle hc.le_M_E, map_subtype_subgroupOf_eq,
     ← commutator_eq_subgroupOf_commutator] at h
 
 theorem inf_hallCore_subgroupOf_eq_bot {M U W₁ W₂ : Subgroup G}
@@ -370,12 +340,12 @@ theorem isMinimalAbelianCore_of_isWitnessedPConfiguration
   refine
     { normal := hallCore_normal
       isMulCommutative_core := hHab
-      isMulCommutative_compl := CFSG.FeitThompson.Proofs.isMulCommutative_subgroupOf hUab
+      isMulCommutative_compl := isMulCommutative_subgroupOf_E_of_isMulCommutative hUab
       right_le := le_hallCore_subgroupOf_W₂ hc
       sup_eq := sup_hallCore_subgroupOf_eq_commutator hc
       inf_eq_bot := inf_hallCore_subgroupOf_eq_bot hc
-      le_normalizer := le_normalizer_subgroupOf hc.le_normalizer_E
-      prime_natCard := by rwa [natCard_subgroupOf_eq hc.le_M_W₁]
+      le_normalizer := normalizer_subgroupOf_of_le hc.le_normalizer_E
+      prime_natCard := by rwa [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hc.le_M_W₁]
       minimal := ?_ }
   intro N hN hU hW
   have hNG : N.map M.subtype ≤ CFSG.FeitThompson.Prep05.hallCoreOf M := Subgroup.map_mono hN
@@ -384,10 +354,10 @@ theorem isMinimalAbelianCore_of_isWitnessedPConfiguration
         Subgroup.normalizer ((N.map M.subtype : Subgroup G) : Set G) := by
       refine le_normalizer_map_subtype (CFSG.FeitThompson.Prep05.hallCoreOf_le M) ?_
       have hrw : (CFSG.FeitThompson.Prep05.hallCoreOf M).subgroupOf M = hallCore ↥M :=
-        subgroupOf_map_subtype_self _
+        map_subtype_subgroupOf_eq _
       rw [hrw]
       have := hHab
-      exact le_normalizer_of_le_of_isMulCommutative hN
+      exact CFSG.le_normalizer_of_le_of_isMulCommutative hN
     have hUn : U ≤ Subgroup.normalizer ((N.map M.subtype : Subgroup G) : Set G) :=
       le_normalizer_map_subtype hc.le_M_E hU
     have hW₁n : W₁ ≤ Subgroup.normalizer ((N.map M.subtype : Subgroup G) : Set G) :=
@@ -396,12 +366,12 @@ theorem isMinimalAbelianCore_of_isWitnessedPConfiguration
   rcases hmin _ hNG hMnorm with h | h
   · left
     have h2 : (N.map M.subtype).subgroupOf M = (⊥ : Subgroup G).subgroupOf M := by rw [h]
-    rwa [subgroupOf_map_subtype_self, Subgroup.bot_subgroupOf] at h2
+    rwa [map_subtype_subgroupOf_eq, Subgroup.bot_subgroupOf] at h2
   · right
     have h2 : (N.map M.subtype).subgroupOf M
         = (CFSG.FeitThompson.Prep05.hallCoreOf M).subgroupOf M := by rw [h]
     rw [CFSG.FeitThompson.Prep05.hallCoreOf_eq] at h2
-    rwa [subgroupOf_map_subtype_self, subgroupOf_map_subtype_self] at h2
+    rwa [map_subtype_subgroupOf_eq, map_subtype_subgroupOf_eq] at h2
 
 theorem detectInd_fittingIn_subset_span_detectInd_commutator {M U W₁ W₂ : Subgroup G}
     {σ : classFun ↥(W₁.subgroupOf M ⊔ W₂.subgroupOf M) →ₗ[ℂ] classFun ↥M}
@@ -452,7 +422,7 @@ theorem relIndex_coreCentralizer_eq (M U : Subgroup G) (hU : U ≤ M) :
       = (cent U (Prep03.hallCoreIn M : Set G)).relIndex U := by
   have h1 : coreCentralizer (hallCore ↥M) (U.subgroupOf M)
       = (cent U (Prep03.hallCoreIn M : Set G)).subgroupOf M := by
-    rw [← map_subtype_coreCentralizer M U hU, subgroupOf_map_subtype_self]
+    rw [← map_subtype_coreCentralizer M U hU, map_subtype_subgroupOf_eq]
   rw [h1, relIndex_subgroupOf_eq hU]
 
 theorem apply_one_of_mem_detectInd_fittingIn' {M U W₁ W₂ : Subgroup G} (hU : U ≤ M) (h1 : W₁ ≤ M)
@@ -463,7 +433,7 @@ theorem apply_one_of_mem_detectInd_fittingIn' {M U W₁ W₂ : Subgroup G} (hU :
     {u : ℕ} (hu : u = (cent U (Prep03.hallCoreIn M : Set G)).relIndex U)
     {ζ : ↥M → ℂ} (hζ : ζ ∈ detectInd M (Prep03.fittingIn M) (Prep03.hallCoreIn M)) :
     ζ 1 = ((Nat.card ↥W₁ * u : ℕ) : ℂ) := by
-  rw [apply_one_of_mem_detectInd_fittingIn h hc hF hζ, natCard_subgroupOf_eq h1,
+  rw [apply_one_of_mem_detectInd_fittingIn h hc hF hζ, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le h1,
     relIndex_coreCentralizer_eq M U hU, hu]
   push_cast
   ring
@@ -497,12 +467,6 @@ theorem coreFixedSupport_subset (M : Subgroup G) :
     coreFixedSupport M ⊆ ((commutator ↥M : Subgroup ↥M) : Set ↥M) \ {1} :=
   fun _ hx => ⟨hx.1, hx.2.1⟩
 
-private theorem eq_one_of_conj_eq_one {L : Type*} [Group L] {x t : L}
-    (h : t⁻¹ * x * t = 1) : x = 1 :=
-  calc x = t * (t⁻¹ * x * t) * t⁻¹ := by group
-    _ = t * (1 : L) * t⁻¹ := by rw [h]
-    _ = 1 := by group
-
 omit [Fintype G] in
 theorem conj_mem_coreFixedSupport {M : Subgroup G} {x : ↥M} (hx : x ∈ coreFixedSupport M)
     (t : ↥M) : t⁻¹ * x * t ∈ coreFixedSupport M := by
@@ -511,9 +475,9 @@ theorem conj_mem_coreFixedSupport {M : Subgroup G} {x : ↥M} (hx : x ∈ coreFi
   rw [mem_coreFixedSupport] at hx ⊢
   obtain ⟨hxK, hx1, y, hyH, hy1, hyc⟩ := hx
   refine ⟨by simpa [mul_assoc] using hK.conj_mem x hxK t⁻¹,
-    fun h => hx1 (eq_one_of_conj_eq_one h), t⁻¹ * y * t,
+    fun h => hx1 (PrimeFixedTIPGroupCoherence.eq_one_of_conj_eq_one h), t⁻¹ * y * t,
     by simpa [mul_assoc] using hH.conj_mem y hyH t⁻¹,
-    fun h => hy1 (eq_one_of_conj_eq_one h), ?_⟩
+    fun h => hy1 (PrimeFixedTIPGroupCoherence.eq_one_of_conj_eq_one h), ?_⟩
   calc t⁻¹ * x * t * (t⁻¹ * y * t) = t⁻¹ * (x * y) * t := by group
     _ = t⁻¹ * (y * x) * t := by rw [hyc]
     _ = t⁻¹ * y * t * (t⁻¹ * x * t) := by group
@@ -575,16 +539,11 @@ theorem image_coreFixedSupport (M : Subgroup G) :
     exact mem_subgroupOf.2 (by simpa using haK)
 
 omit [Fintype G] in
-theorem map_subgroupOf_sup {M W₁ W₂ : Subgroup G} (h1 : W₁ ≤ M) (h2 : W₂ ≤ M) :
-    ((W₁.subgroupOf M ⊔ W₂.subgroupOf M).map M.subtype) = W₁ ⊔ W₂ := by
-  rw [← Subgroup.subgroupOf_sup h1 h2, Subgroup.map_subgroupOf_eq_of_le (sup_le h1 h2)]
-
-omit [Fintype G] in
 theorem cyclicTIDiff_map_subgroupOf {M W₁ W₂ : Subgroup G} (h1 : W₁ ≤ M) (h2 : W₂ ≤ M) :
     cyclicTIDiff ((W₁.subgroupOf M ⊔ W₂.subgroupOf M).map M.subtype)
         ((W₁.subgroupOf M).map M.subtype) ((W₂.subgroupOf M).map M.subtype)
       = cyclicTIDiff (W₁ ⊔ W₂) W₁ W₂ := by
-  rw [map_subgroupOf_sup h1 h2, Subgroup.map_subgroupOf_eq_of_le h1,
+  rw [map_sup_subgroupOf h1 h2, Subgroup.map_subgroupOf_eq_of_le h1,
     Subgroup.map_subgroupOf_eq_of_le h2]
 
 omit [Fintype G] in
@@ -620,7 +579,7 @@ theorem setOf_conj_eq_of_isCyclicTIPair {M W₁ W₂ : Subgroup G} (h1 : W₁ �
       = cyclicTIDiff ((W₁.subgroupOf M ⊔ W₂.subgroupOf M).map M.subtype)
           ((W₁.subgroupOf M).map M.subtype) ((W₂.subgroupOf M).map M.subtype)}
       = (((W₁.subgroupOf M ⊔ W₂.subgroupOf M).map M.subtype : Subgroup G) : Set G) := by
-  rw [cyclicTIDiff_map_subgroupOf h1 h2, map_subgroupOf_sup h1 h2]
+  rw [cyclicTIDiff_map_subgroupOf h1 h2, map_sup_subgroupOf h1 h2]
   exact hW.setOf_conj_eq_self
 
 omit [Fintype G] in
@@ -632,7 +591,7 @@ theorem inter_eq_empty_of_isCyclicTIPair {M W₁ W₂ : Subgroup G} (h1 : W₁ �
             ((W₁.subgroupOf M).map M.subtype) ((W₂.subgroupOf M).map M.subtype)
         ∩ cyclicTIDiff ((W₁.subgroupOf M ⊔ W₂.subgroupOf M).map M.subtype)
             ((W₁.subgroupOf M).map M.subtype) ((W₂.subgroupOf M).map M.subtype) = ∅ := by
-  rw [cyclicTIDiff_map_subgroupOf h1 h2, map_subgroupOf_sup h1 h2]
+  rw [cyclicTIDiff_map_subgroupOf h1 h2, map_sup_subgroupOf h1 h2]
   exact hW.inter_eq_empty
 
 omit [Fintype G] in
@@ -640,17 +599,9 @@ theorem isCyclicTIPair_map_subgroupOf {M W₁ W₂ : Subgroup G} (h1 : W₁ ≤ 
     (hW : IsCyclicTIPair (W₁ ⊔ W₂) W₁ W₂) :
     IsCyclicTIPair ((W₁.subgroupOf M ⊔ W₂.subgroupOf M).map M.subtype)
       ((W₁.subgroupOf M).map M.subtype) ((W₂.subgroupOf M).map M.subtype) := by
-  rw [map_subgroupOf_sup h1 h2, Subgroup.map_subgroupOf_eq_of_le h1,
+  rw [map_sup_subgroupOf h1 h2, Subgroup.map_subgroupOf_eq_of_le h1,
     Subgroup.map_subgroupOf_eq_of_le h2]
   exact hW
-
-theorem le_normalizer_of_normal_coe {L : Type*} [Group L] (N : Subgroup L) [N.Normal]
-    (A : Subgroup L) : A ≤ Subgroup.normalizer (N : Set L) := by
-  intro x _
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  exact ⟨fun hn => by simpa using ‹N.Normal›.conj_mem n hn x,
-    fun hn => by simpa [mul_assoc] using ‹N.Normal›.conj_mem _ hn x⁻¹⟩
 
 theorem isChiefFactor_hallCore_bot
     (h₂ : CFSG.FeitThompson.Statements.FNI_type_p_elementary_core_structure.{u})
@@ -674,12 +625,12 @@ theorem isChiefFactor_hallCore_bot
   rcases hmin _ hN hnorm with h | h
   · refine absurd ?_ hZbot.ne'
     have h2 : (Z.map M.subtype).subgroupOf M = (⊥ : Subgroup G).subgroupOf M := by rw [h]
-    rwa [subgroupOf_map_subtype_self, Subgroup.bot_subgroupOf] at h2
+    rwa [map_subtype_subgroupOf_eq, Subgroup.bot_subgroupOf] at h2
   · refine absurd ?_ hZlt.ne
     have h2 : (Z.map M.subtype).subgroupOf M
         = (CFSG.FeitThompson.Prep05.hallCoreOf M).subgroupOf M := by rw [h]
     rw [CFSG.FeitThompson.Prep05.hallCoreOf_eq] at h2
-    rwa [subgroupOf_map_subtype_self, subgroupOf_map_subtype_self] at h2
+    rwa [map_subtype_subgroupOf_eq, map_subtype_subgroupOf_eq] at h2
 
 theorem inf_hallCore_centralizer_eq_bot
     (h₂ : CFSG.FeitThompson.Statements.FNI_type_p_elementary_core_structure.{u})
@@ -823,7 +774,7 @@ theorem exists_isCoherentWith_detectInd_commutator
     h₂ G ⟨hG.odd_natCard, hG.isSimpleGroup, hG.not_isMulCommutative, hG.forall_isSolvable⟩
       M U W₁ W₂ hM hc _ _ rfl rfl
   have hUabM : IsMulCommutative ↥(U.subgroupOf M) :=
-    CFSG.FeitThompson.Proofs.isMulCommutative_subgroupOf hUab
+    isMulCommutative_subgroupOf_E_of_isMulCommutative hUab
   have hcfg := isPtypeCoreConfig_bot h₂ h₅ h₆ hG hM htype hc
   have hfam : PtypeCoreCoherence.coreDetectFam M U (⊥ : Subgroup ↥M)
       = detectInd M (⁅M, M⁆ : Subgroup G) (Prep03.hallCoreIn M) := by
@@ -949,7 +900,7 @@ theorem exists_isCoherentWith_detectInd_commutator_typeIII
     h₂ G ⟨hG.odd_natCard, hG.isSimpleGroup, hG.not_isMulCommutative, hG.forall_isSolvable⟩
       M U W₁ W₂ hM hc _ _ rfl rfl
   have hUabM : IsMulCommutative ↥(U.subgroupOf M) :=
-    _root_.CFSG.FeitThompson.Proofs.isMulCommutative_subgroupOf hUab
+    isMulCommutative_subgroupOf_E_of_isMulCommutative hUab
   have hcfg := isPtypeCoreConfig_bot_typeIII h₁ h₂ h₃ h₄ h₅ hG hM htype hc
   have hfam : PtypeCoreCoherence.coreDetectFam M U (⊥ : Subgroup ↥M)
       = detectInd M (⁅M, M⁆ : Subgroup G) (Prep03.hallCoreIn M) := by
@@ -1355,7 +1306,7 @@ theorem cfInner_self_Mrow
     (j : J) :
     cfInner (Mrow j) (Mrow j) = (Nat.card ↥W₁ : ℂ) := by
   rw [hrow j, hP.cfInner_self_primeTIrow (isCyclicTIIsometry_sigmaLocalHom h1 h2 hσ),
-    natCard_subgroupOf_eq h1]
+    LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le h1]
 
 theorem cfInner_Mrow_of_ne
     (h1 : W₁ ≤ M) (h2 : W₂ ≤ M)
@@ -1400,22 +1351,16 @@ section Ambient
 
 variable {G : Type u} [Group G] [Fintype G]
 
-omit [Fintype G] in
-theorem map_subtype_commutator (M : Subgroup G) :
-    (commutator ↥M).map M.subtype = (⁅M, M⁆ : Subgroup G) := by
-  rw [commutator_eq_subgroupOf_commutator]
-  exact Subgroup.map_subgroupOf_eq_of_le (Subgroup.commutator_le_self M)
-
 theorem le_map_subtype_commutator {M U W₁ W₂ : Subgroup G}
     (hc : IsWitnessedPConfiguration M U W₁ W₂) :
     W₂ ≤ (commutator ↥M).map M.subtype := by
-  rw [map_subtype_commutator]
+  rw [Subgroup.map_subtype_commutator]
   exact hc.le_hallCore_W₂.trans hc.hallCore_le_commutator
 
 theorem inf_map_subtype_commutator_eq_bot {M U W₁ W₂ : Subgroup G}
     (hc : IsWitnessedPConfiguration M U W₁ W₂) :
     W₁ ⊓ (commutator ↥M).map M.subtype = ⊥ := by
-  rw [map_subtype_commutator, inf_comm]
+  rw [Subgroup.map_subtype_commutator, inf_comm]
   exact disjoint_iff.1 hc.disjoint_commutator_W₁
 
 omit [Fintype G] in
@@ -1793,15 +1738,6 @@ section Coefficients
 
 variable {G : Type u} [Group G] [Fintype G]
 
-omit [Fintype G] in
-theorem apply_eq_zero_of_mem_span_int {L : Type*} {X : Set (L → ℂ)} {y : L}
-    (hX : ∀ f ∈ X, f y = 0) {f : L → ℂ} (hf : f ∈ Submodule.span ℤ X) : f y = 0 := by
-  induction hf using Submodule.span_induction with
-  | mem f hf => exact hX f hf
-  | zero => rfl
-  | add f g _ _ hf hg => simp [hf, hg]
-  | smul n f _ hf => simp [hf]
-
 theorem mem_classFun_of_mem_span_detectInd {M Y H : Subgroup G}
     {f : ↥M → ℂ} (hf : f ∈ Submodule.span ℤ (detectInd M Y H)) : f ∈ classFun ↥M := by
   induction hf using Submodule.span_induction with
@@ -1886,7 +1822,7 @@ theorem fittingIn_le_commutator [Finite G] {M U W₁ W₂ : Subgroup G}
     Prep03.fittingIn M ≤ ⁅M, M⁆ := by
   have : Fintype G := Fintype.ofFinite G
   change (fittingRaw ↥M).map M.subtype ≤ _
-  rw [← hF, ← map_subtype_commutator M]
+  rw [← hF, ← Subgroup.map_subtype_commutator M]
   exact Subgroup.map_mono hmac.coreProduct_le
 
 theorem exists_dadeBaseline
@@ -1919,7 +1855,7 @@ theorem exists_dadeBaseline
     h₂ G ⟨hG.odd_natCard, hG.isSimpleGroup, hG.not_isMulCommutative, hG.forall_isSolvable⟩
       M U W₁ W₂ hM hc _ _ rfl rfl
   have hUabM : IsMulCommutative ↥(U.subgroupOf M) :=
-    CFSG.FeitThompson.Proofs.isMulCommutative_subgroupOf hUab
+    isMulCommutative_subgroupOf_E_of_isMulCommutative hUab
   have hmac := isMinimalAbelianCore_of_isWitnessedPConfiguration h₂ hG hM hc
   have hF := coreProduct_eq_fittingRaw hc.le_M_E hdir
   have hFK := fittingIn_le_commutator hmac hF
@@ -1987,7 +1923,7 @@ end Coefficients
 
 end OrientedCoreFamily
 
-private theorem orientedCoreFamily_aux
+public theorem orientedCoreFamily_aux
     (_h₁ : CFSG.FeitThompson.Statements.FNI_p_configuration_kappa_factors.{u})
     (_h₂ : CFSG.FeitThompson.Statements.FNI_type_p_elementary_core_structure.{u})
     (_h₃ : CFSG.FeitThompson.Statements.FPF_non_type_i_sigma_core_identities.{u})
@@ -2041,7 +1977,7 @@ private theorem orientedCoreFamily_aux
       cfInner (ambRow h1 h2 hσ hP (j : Irr ↥W₂)) (ambRow h1 h2 hσ hP (j : Irr ↥W₂))
         = (Nat.card ↥W₁ : ℂ) := by
     intro j
-    rw [ambRow_def, hP.cfInner_self_primeTIrow hσ', natCard_subgroupOf_eq h1]
+    rw [ambRow_def, hP.cfInner_self_primeTIrow hσ', LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le h1]
   have horth : ∀ j k : {j : Irr ↥W₂ // j ≠ principalIrr ↥W₂}, j ≠ k →
       cfInner (ambRow h1 h2 hσ hP (j : Irr ↥W₂)) (ambRow h1 h2 hσ hP (k : Irr ↥W₂)) = 0 := by
     intro j k hjk
@@ -2055,7 +1991,7 @@ private theorem orientedCoreFamily_aux
       ambRow h1 h2 hσ hP (j : Irr ↥W₂) 1 = ((Nat.card ↥W₁ * u : ℕ) : ℂ) := fun j =>
     apply_one_of_mem_detectInd_fittingIn' hc.le_M_E h1 hP hmac hF hu (hMT j)
   obtain ⟨ωM, hωM, hcol⟩ := exists_isCyclicTIIsometry_prodCharEtaColSum_eq
-    (map_subgroupOf_sup h1 h2) (Subgroup.map_subgroupOf_eq_of_le h1)
+    (map_sup_subgroupOf h1 h2) (Subgroup.map_subgroupOf_eq_of_le h1)
     (Subgroup.map_subgroupOf_eq_of_le h2) hWpair
     (hP.isCyclicTIPair_map_subtype (setOf_conj_eq_of_isCyclicTIPair h1 h2 hWpair)
       (inter_eq_empty_of_isCyclicTIPair h1 h2 hWpair)) hωL
@@ -2227,22 +2163,6 @@ open CFSG.FeitThompson
 open CFSG.FeitThompson.Prep03
 
 universe u
-
-theorem FCH_type_p_oriented_core_family
-    (h₁ : Statements.FNI_p_configuration_kappa_factors.{u})
-    (h₂ : Statements.FNI_type_p_elementary_core_structure.{u})
-    (h₃ : Statements.FPF_non_type_i_sigma_core_identities.{u})
-    (h₄ : Statements.FTS_canonical_signalizer_full_support_coprimality.{u})
-    (h₅ : Statements.FTS_canonical_signalizer_structure.{u})
-    (h₆ : Statements.FTS_type_II_extended_support_ti.{u}) :
-    Statements.FCH_type_p_oriented_core_family.{u} := by
-  intro G _ _ hG M U W₁ W₂ hcfg u hu I J fI fJ i0 j0' α β hα hβ hαinj hβinj hαsurj hβsurj
-    hα0 hβ0 bar hbar w hw σ ω hσ hω δj μ0 ell μ Mrow η hδj hμ0 hμ0Irr hell hμ hMrow hη
-    Sfam Tfam hS hT
-  refine ⟨⟨σ, ω, hσ, hω⟩, ?_⟩
-  exact (orientedCoreFamily_aux h₁ h₂ h₃ h₄ h₅ h₆ G hG M U W₁ W₂ hcfg u hu I J fI fJ i0 j0'
-    α β hα hβ hαinj hβinj hαsurj hβsurj hα0 hβ0 bar hbar w hw σ ω hσ hω δj μ0 ell μ Mrow η
-    hδj hμ0 hμ0Irr hell hμ hMrow hη Sfam Tfam hS hT).2
 
 end CFSG.FeitThompson.Proofs
 

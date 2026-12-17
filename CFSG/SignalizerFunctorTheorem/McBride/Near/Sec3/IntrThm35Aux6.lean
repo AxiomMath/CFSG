@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm35Aux5
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.IntrThm35Aux3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.SignalizerFunctorTheorem.McBride.Prelim.Semisimple
 
 public section
 
@@ -68,7 +70,7 @@ theorem main_step
     have hH := hyp_of_le H hP hle le_sup_right hA' (le_sup_left.trans le_sup_left)
       (le_sup_right.trans le_sup_left)
     have hcard : Nat.card ↥(X₁ ⊔ R ⊔ cenIn X (A : Set Γ)) < Nat.card ↥X :=
-      Thm211.card_lt_of_ne hle (ne_of_lt hlt)
+      card_lt_of_ne hle (ne_of_lt hlt)
     exact hfail (ih Γ A _ _ D₂ N L R hcard hH)
   have key : ∀ M : Subgroup Γ, M ≤ X → Admits X M → Admits A M → M ⊓ X₁ ≤ X₂ → M = ⊥ := by
     intro M hMX hXM hAM hM1
@@ -96,10 +98,10 @@ theorem main_step
     exact Thm33a.le_of_solvable hP inf_le_right (Admits.inf hHsol (Thm33a.pair_admits_H hP))
       (Thm211.isSolvable_of_le inf_le_left (isSolvable_sol X))
   have hXK : Admits X (kOf X) :=
-    Subgroup.le_normalizer.trans (Thm211.normalizer_le_normalizer_kOf X)
-  have hAK : Admits A (kOf X) := H.near.admits.trans (Thm211.normalizer_le_normalizer_kOf X)
+    Subgroup.le_normalizer.trans (Thm52Aux.normalizer_le_normalizer_kOf X)
+  have hAK : Admits A (kOf X) := H.near.admits.trans (Thm52Aux.normalizer_le_normalizer_kOf X)
   have hKX₁ : ¬ (kOf X ⊓ X₁ ≤ X₂) := fun hle =>
-    Thm211.kOf_ne_bot hsol hXne (key (kOf X) (kOf_le X) hXK hAK hle)
+    Lemma213.kOf_ne_bot hsol hXne (key (kOf X) (kOf_le X) hXK hAK hle)
   obtain ⟨W, hWB, hWperf, hWadm, hWX, hWinf⟩ :=
     Thm33a.exists_perfect_sup H.near hsol hXne hP hX₂sol hKX₁
   have S : Setup p A X (cenIn X (A : Set Γ)) D₂ N L R X₁ X₂ W :=

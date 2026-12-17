@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT3SFuse
 public import CFSG.ClassicalInvolution.Asc77.AscT7S22Z
 public import CFSG.ClassicalInvolution.Asc77.AscE187Img
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -60,8 +61,8 @@ theorem s_hyp51At_z : Hyp51At (Subgroup.closure ({z, t, a} : Set G)) z := by
   have hz1 : z ≠ 1 := d.viol.hzK.ne_one
   have hc₁ : IsClassicalMember p f K z := isClassicalMember_of_twin hΩ d.late_mem_K d.viol.hzK
   have hc₂ : IsClassicalMember p f K' z := isClassicalMember_of_twin hΩ d.late_mem_K' d.late_hzK'
-  have hKC : K ≤ Subgroup.centralizer ({z} : Set G) := T7S22.le_centralizer_of_classical hc₁
-  have hK'C : K' ≤ Subgroup.centralizer ({z} : Set G) := T7S22.le_centralizer_of_classical hc₂
+  have hKC : K ≤ Subgroup.centralizer ({z} : Set G) := RouteD.le_centralizer_of_isClassicalMember hc₁
+  have hK'C : K' ≤ Subgroup.centralizer ({z} : Set G) := RouteD.le_centralizer_of_isClassicalMember hc₂
   have hK₁c : CFSG.IsComponent (modOdd z K) :=
     (CFSG.isComponent_iff_open _).mpr (isComponentOf_modOdd hc₁ hq)
   have hK₂c : CFSG.IsComponent (modOdd z K') :=
@@ -81,10 +82,10 @@ theorem s_hyp51At_z : Hyp51At (Subgroup.closure ({z, t, a} : Set G)) z := by
   have hnot_t := Lemma52Proof.oddQuotMk_not_mem_zpowers hBab hzB hz1 htB d.viol.hzJ.ne_one
     d.late_ne_inv htC
   have hKO : oddCoreOf K ≤ oddCoreOf (Subgroup.centralizer ({z} : Set G)) :=
-    Balance.oddCoreIn_le_of_isSubnormal (T7A.isSubnormal_centralizer d.hyp d.late_mem_K d.viol.hzK)
+    Balance.oddCoreIn_le_of_isSubnormal (AscE184Sect.isSubnormal_member d.hyp d.late_mem_K d.viol.hzK)
   have hK'O : oddCoreOf K' ≤ oddCoreOf (Subgroup.centralizer ({z} : Set G)) :=
     Balance.oddCoreIn_le_of_isSubnormal
-      (T7A.isSubnormal_centralizer d.hyp d.late_mem_K' d.late_hzK')
+      (AscE184Sect.isSubnormal_member d.hyp d.late_mem_K' d.late_hzK')
   have hno : ∀ L : Subgroup (OddQuot z), CFSG.IsComponent L →
       MovedByAll (Subgroup.closure ({z, t, a} : Set G)) z L → False := by
     intro L hL hmov
@@ -112,9 +113,9 @@ theorem s_hyp51At_z : Hyp51At (Subgroup.closure ({z, t, a} : Set G)) z := by
     intro g hg
     rcases hg with hg | hg
     · exact ⟨hKC hg, fun y' hy' =>
-        (T7S22.commute_of_commutator_eq_bot hc₁' hy' (oddQuotMk_mem_modOdd hg (hKC hg))).symm⟩
+        (comm_of_commutator_eq_bot hc₁' hy' (oddQuotMk_mem_modOdd hg (hKC hg))).symm⟩
     · exact ⟨hK'C hg, fun y' hy' =>
-        (T7S22.commute_of_commutator_eq_bot hc₂' hy' (oddQuotMk_mem_modOdd hg (hK'C hg))).symm⟩
+        (comm_of_commutator_eq_bot hc₂' hy' (oddQuotMk_mem_modOdd hg (hK'C hg))).symm⟩
   exact ⟨fun L₁ L₂ h1 _ m1 _ => (hno L₁ h1 m1).elim, fun L hL hm => (hno L hL hm).elim⟩
 
 end Std20

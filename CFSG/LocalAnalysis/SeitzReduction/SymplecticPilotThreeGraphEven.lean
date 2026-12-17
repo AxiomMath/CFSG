@@ -6,6 +6,11 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14ModelUnitary
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14ModelUnitaryShape
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14ModelUnitaryTorus
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQuotLinearEven
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -43,7 +48,7 @@ theorem exists_coords_linearEven_quot_of_three_le (hset : SeitzSetting G L) {n f
   have hZ : Odd (Nat.card (center (spGlobal e))) := hglob.1.2.1
   have hty' : LieModel (spGlobal e ⧸ center (spGlobal e)) .PSL (2 * n) 2 f := hglob.1.2.2
   have hadm : StatedLieAdmissible .PSL (2 * n) 2 f :=
-    F4Pilot.statedLieAdmissible_of_lieModel hty'
+    LieModel.admissible hty'
   obtain ⟨F, _, _, hF, ⟨eJ⟩⟩ := CatLeafProof.nonempty_mulEquiv_psl_of_lieModel hadm hty'
   have : CharP F 2 := LinearPilot.charP_two_of_card_eq_two_pow hF
   set ε : spGlobal e ⧸ center (spGlobal e) ≃* projectiveSL (2 * n) F :=
@@ -53,17 +58,17 @@ theorem exists_coords_linearEven_quot_of_three_le (hset : SeitzSetting G L) {n f
     rw [← map_mul, hθt, centerQuotAction_mul_self ht htN, map_one]
   have hdvd : Nat.card (fixedSubgroup (MulAut.congr ε θt)) ∣
       2 * (Nat.card (StatedSp n K) * f) := by
-    rw [LinearPilot.card_fixedSubgroup_congr]
+    rw [HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
     exact (card_fixedSubgroup_quot_dvd hZ (MulEquiv.refl _) ht htN).trans
       (card_fixedSubgroup_dvd_of_mem hset (by omega) hKc e ht hKt htN)
   obtain ⟨H, C, hc, he⟩ := exists_graph_normal_form_of_card_dvd (K := K) (by omega)
     (by omega) hF hKc (Or.inl rfl) hθθ hdvd
   have hfixt : LieModel (fixedSubgroup θt) .PSp n 2 f := (hglob.2 htN).2
   have hfix' : LieModel (fixedSubgroup (MulAut.congr ε θt)) .PSp n 2 f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (fixedSubgroupCongrEquiv ε θt) hfixt
-  rw [he, ← LinearPilot.mulAut_congr_eq_mul] at hfix'
+    LieModel.of_mulEquiv (fixedSubgroupCongrEquiv ε θt) hfixt
+  rw [he, ← mulAut_congr_eq] at hfix'
   have hfixC : LieModel (fixedSubgroup (conjAut (2 * n) F C * dualAut (2 * n) F)) .PSp n 2 f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (fixedSubgroupCongrEquiv (conjAut (2 * n) F H) _).symm
+    LieModel.of_mulEquiv (fixedSubgroupCongrEquiv (conjAut (2 * n) F H) _).symm
       hfix'
   rcases hc with h1 | ⟨-, hJ⟩
   · exact absurd hfixC (not_lieModel_PSp_fixedSubgroup_dualAut_one (by omega) hF (by omega)
@@ -87,17 +92,17 @@ theorem exists_graph_coords_of_equiv_quot_of_three_le (hset : SeitzSetting G L) 
     rw [← map_mul, hθt, centerQuotAction_mul_self ht htN, map_one]
   have hdvd : Nat.card (fixedSubgroup (MulAut.congr ε θt)) ∣
       2 * (Nat.card (StatedSp n K) * f) := by
-    rw [LinearPilot.card_fixedSubgroup_congr]
+    rw [HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
     exact (card_fixedSubgroup_quot_dvd hZ (MulEquiv.refl _) ht htN).trans
       (card_fixedSubgroup_dvd_of_mem hset (by omega) hKc e ht hKt htN)
   obtain ⟨H, C, hc, he⟩ := exists_graph_normal_form_of_card_dvd (K := K) (by omega)
     (by omega) hF hKc (Or.inl rfl) hθθ hdvd
   have hfixt : LieModel (fixedSubgroup θt) .PSp n 2 f := (hglob.2 htN).2
   have hfix' : LieModel (fixedSubgroup (MulAut.congr ε θt)) .PSp n 2 f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (fixedSubgroupCongrEquiv ε θt) hfixt
-  rw [he, ← LinearPilot.mulAut_congr_eq_mul] at hfix'
+    LieModel.of_mulEquiv (fixedSubgroupCongrEquiv ε θt) hfixt
+  rw [he, ← mulAut_congr_eq] at hfix'
   have hfixC : LieModel (fixedSubgroup (conjAut (2 * n) F C * dualAut (2 * n) F)) .PSp n 2 f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (fixedSubgroupCongrEquiv (conjAut (2 * n) F H) _).symm
+    LieModel.of_mulEquiv (fixedSubgroupCongrEquiv (conjAut (2 * n) F H) _).symm
       hfix'
   rcases hc with h1 | ⟨-, hJ⟩
   · exact absurd hfixC (not_lieModel_PSp_fixedSubgroup_dualAut_one (by omega) hF (by omega)
@@ -116,7 +121,7 @@ theorem cosetInnConjInput_linearEven_of_three_le (hset : SeitzSetting G L) {n f 
     exists_coords_linearEven_quot_of_three_le hset hn hKc hf e ht hKt hglob htN
   have hmod := cosetInnConjInput_blockSwapJ (by omega) hF (by omega) rfl hJ hfixC
   apply cosetInnConjInput_of_congr ε
-  rw [he, ← LinearPilot.mulAut_congr_eq_mul]
+  rw [he, ← mulAut_congr_eq]
   exact cosetInnConjInput_congr _ hmod
 
 theorem spPartnerShapeOn_linearEven_of_three_le (hset : SeitzSetting G L) {n f : ℕ}
@@ -152,8 +157,8 @@ theorem spPartnerShapeOn_linearEven_of_three_le (hset : SeitzSetting G L) {n f :
       MulAut.congr ε.symm (conjAut (2 * (m + 1)) F H * (conjAut (2 * (m + 1)) F H')⁻¹ * γ *
         (conjAut (2 * (m + 1)) F H' * (conjAut (2 * (m + 1)) F H)⁻¹)) := by
     intro γ
-    rw [hΦ, mulAut_congr_trans_apply, mulAut_congr_trans_apply, LinearPilot.mulAut_congr_eq_mul,
-      LinearPilot.mulAut_congr_eq_mul, inv_inv]
+    rw [hΦ, congr_trans_apply, congr_trans_apply, mulAut_congr_eq,
+      mulAut_congr_eq, inv_inv]
     simp only [mul_assoc]
   have hαΦ : α = MulAut.congr Φ (MulAut.conj zP * β) := by
     rw [hconj, hΦcongr]
@@ -163,7 +168,7 @@ theorem spPartnerShapeOn_linearEven_of_three_le (hset : SeitzSetting G L) {n f :
         MulAut.congr ε α := by
       rw [he]
       group
-    rw [h1, mulAut_congr_symm_congr_apply]
+    rw [h1, congr_symm_congr]
   set ψ : StatedSp (m + 1) K →* spGlobal e ⧸ center (spGlobal e) :=
     Φ.toMonoidHom.comp ((spModelPSL (m + 1) F).comp
       (CFSG.SeitzReduction.F4Pilot.statedSpMap (σ : K →+* F) (m + 1))) with hψ
@@ -175,7 +180,7 @@ theorem spPartnerShapeOn_linearEven_of_three_le (hset : SeitzSetting G L) {n f :
     rfl
   set η : MulAut (spGlobal e ⧸ center (spGlobal e)) := MulAut.congr Φ β with hη
   refine spPartnerShapeOn_of_embedding hK4 (by omega : 1 ≤ m) (η := η) ψ hψinj p ?_ ?_ ?_ ?_
-  · rw [hψz, hαΦ, map_mul, congr_conj_eq_conj_apply]
+  · rw [hψz, hαΦ, map_mul, congr_conj_eq]
   · rw [hψz, hη]
     change Φ (β (Φ.symm (Φ zP))) = Φ zP
     rw [MulEquiv.symm_apply_apply, hβ, hzP,
@@ -183,9 +188,9 @@ theorem spPartnerShapeOn_linearEven_of_three_le (hset : SeitzSetting G L) {n f :
   · refine exists_mulAut_mul_eq_of_congr ε
       (γ := conjAut (2 * (m + 1)) F H * (conjAut (2 * (m + 1)) F H')⁻¹ *
         (conjAut (2 * (m + 1)) F H₁)⁻¹) ?_
-    rw [hH₁, hη, hΦcongr, mulAut_congr_congr_symm_apply]
+    rw [hH₁, hη, hΦcongr, congr_congr_symm]
     group
-  · rw [hαΦ, LinearPilot.fixedSubgroup_congr_eq_map,
+  · rw [hαΦ, TwistedE6Pilot.fixedSubgroup_mulAutCongr,
       fixedSubgroup_conj_siegDiag_mul_graph (by omega) hF (by omega) p, hψ,
       ← Subgroup.map_map, ← Subgroup.map_map, map_statedSpMap_centralizer_siegDiag σ p]
 
@@ -210,7 +215,7 @@ theorem spCosetCardOn_linearEven_of_three_le (hset : SeitzSetting G L) {n f : �
     calc MulAut.congr ε (MulAut.conj y * θt) =
         conjAut (2 * n) F (SpecialLinearGroup.toGL g) * (conjAut (2 * n) F H *
           (conjAut (2 * n) F C * dualAut (2 * n) F) * (conjAut (2 * n) F H)⁻¹) := by
-          rw [map_mul, congr_conj_eq_conj_apply, he, ← hg, ← conjAut_toGL]
+          rw [map_mul, congr_conj_eq, he, ← hg, ← conjAut_toGL]
       _ = conjAut (2 * n) F (SpecialLinearGroup.toGL g) * conjAut (2 * n) F H *
           conjAut (2 * n) F C * (dualAut (2 * n) F * (conjAut (2 * n) F H)⁻¹) := by group
       _ = conjAut (2 * n) F (SpecialLinearGroup.toGL g) * conjAut (2 * n) F H *
@@ -246,7 +251,7 @@ theorem pieceCore_last_le_centralizer_linearEven (hset : SeitzSetting G L) {n f 
     (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t)
     (hglob : SpOmegaRowGlobalQuot e t f .linearEven) :
     pieceCore e ({⟨n - 1, by omega⟩} : Finset (Fin n)) ≤ centralizer ({t} : Set G) := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN := mem_normalizer_spGlobal e htC
   obtain ⟨F, _, _, _, ε, H, C, hF, hJ, he, -⟩ :=
     exists_coords_linearEven_quot_of_three_le hset hn hKc hf e ht hKt hglob htN
@@ -321,12 +326,12 @@ theorem pieceCore_last_le_centralizer_linearEven (hset : SeitzSetting G L) {n f 
       rw [h2, map_mul, map_mul, map_inv, hτu]
       group
     rw [← hφψ, ← h1, MulEquiv.symm_apply_apply]
-  obtain ⟨κ₀, hκ₀⟩ := exists_units_ne_one hK4
+  obtain ⟨κ₀, hκ₀⟩ := QuasithinUnique.Vol2Native.L239.Lie.G2.exists_units_ne_one hK4
   set M := pieceCore e ({last} : Finset (Fin n)) with hMdef
   have hMG : M ≤ spGlobal e := le_iSup (fun j : Fin n => pieceCore e ({j} : Finset (Fin n))) last
   set M₀ : Subgroup (spGlobal e) := M.subgroupOf (spGlobal e) with hM₀
   have hM₀perf : ⁅M₀, M₀⁆ = M₀ :=
-    commutator_subgroupOf_eq hMG (F4Pilot.commutator_centralizerPerfectCore _)
+    perfect_subgroupOf hMG (F4Pilot.commutator_centralizerPerfectCore _)
   have hMbperf : ⁅M₀.map π, M₀.map π⁆ = M₀.map π := by
     rw [← Subgroup.map_commutator, hM₀perf]
   have hMbc : M₀.map π ≤ centralizer
@@ -431,7 +436,7 @@ theorem spCosetCardOn_unitaryEven_of_three_le {n f : ℕ} (hn : 3 ≤ n)
   set fb := primeFormFieldHom h hC₀ (UnitaryPilot.barRingEquiv h) with hfb
   set α := MulAut.congr ε (MulAut.conj y * θt) with hαdef
   have hα : α = MulAut.conj (ε y) * fb := by
-    rw [hαdef, map_mul, congr_conj_eq_conj_apply, hε]
+    rw [hαdef, map_mul, congr_conj_eq, hε]
   have hα2 : α * α = 1 := by rw [hαdef, ← map_mul, hy2, map_one]
   have hm : 3 ≤ 2 * n := by omega
   have hα1 : α ≠ 1 := by
@@ -461,9 +466,9 @@ theorem spCosetCardOn_unitaryEven_of_three_le {n f : ℕ} (hn : 3 ≤ n)
   rcases hcase₁ with h1 | ⟨r, hr, hJ⟩
   · right
     refine ⟨⟨0, by omega⟩, ?_⟩
-    rw [← LinearPilot.card_fixedSubgroup_congr ε, ← hαdef, hαθ,
-      LinearPilot.card_fixedSubgroup_congr]
-    have := UnbalancedCatalog.UnitaryFieldTransfer.fixedField_charP h
+    rw [← HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr ε, ← hαdef, hαθ,
+      HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
+    have := Quasithin.H13.U4Par.charP_fixedField h
     have := UnbalancedCatalog.UnitaryFieldTransfer.fixedField_finite h
     obtain ⟨Cl, hCl, ⟨Φ⟩⟩ := UnitaryPilot.fixedSubgroup_primeFormFieldHom_equiv h hm hq hC₁
       (Or.inl h1) _ (fun x => UnitaryPilot.barRingEquiv_apply h x)
@@ -487,7 +492,7 @@ theorem spCosetCardOn_unitaryEven_of_three_le {n f : ℕ} (hn : 3 ≤ n)
     obtain rfl : r = n := by omega
     obtain rfl : C₁ = C₀ := Units.ext (hJ.trans hJ₀.symm)
     refine exists_mulAut_mul_eq_of_congr ε (γ := θ') ?_
-    rw [hε, ← hαdef, hαθ, LinearPilot.mulAut_congr_eq_mul, hfb]
+    rw [hε, ← hαdef, hαθ, mulAut_congr_eq, hfb]
     group
 
 omit [Finite G] in
@@ -511,11 +516,11 @@ theorem spPartnerShapeOn_unitaryEven_of_three_le {n f : ℕ} (hn : 3 ≤ n)
       htN
   have : CharP K' 2 := h.charP
   have : Finite K' := h.finite
-  have : CharP h.fixedField 2 := UnbalancedCatalog.UnitaryFieldTransfer.fixedField_charP h
+  have : CharP h.fixedField 2 := Quasithin.H13.U4Par.charP_fixedField h
   have : Finite h.fixedField := UnbalancedCatalog.UnitaryFieldTransfer.fixedField_finite h
   have : CharP K'' 2 := h''.charP
   have : Finite K'' := h''.finite
-  have : CharP h''.fixedField 2 := UnbalancedCatalog.UnitaryFieldTransfer.fixedField_charP h''
+  have : CharP h''.fixedField 2 := Quasithin.H13.U4Par.charP_fixedField h''
   have : Finite h''.fixedField := UnbalancedCatalog.UnitaryFieldTransfer.fixedField_finite h''
   have hm : 3 ≤ 2 * (m + 1) := by omega
   have hq'' : ¬(2 * (m + 1) = 3 ∧ 2 ^ f = 2) := by omega
@@ -524,7 +529,7 @@ theorem spPartnerShapeOn_unitaryEven_of_three_le {n f : ℕ} (hn : 3 ≤ n)
   set fJ := primeFormFieldHom h hC (UnitaryPilot.barRingEquiv h) with hfJ
   have hαout : α ∉ (MulAut.conj : spGlobal e ⧸ center (spGlobal e) →* MulAut _).range := by
     rintro ⟨y, rfl⟩
-    rw [congr_conj_eq_conj_apply] at he
+    rw [congr_conj_eq] at he
     have h1 : fI = MulAut.conj (θ⁻¹ (ψ y)) := by
       calc fI = θ⁻¹ * (θ * fI * θ⁻¹) * θ := by group
         _ = θ⁻¹ * MulAut.conj (ψ y) * θ := by rw [← he]
@@ -549,7 +554,7 @@ theorem spPartnerShapeOn_unitaryEven_of_three_le {n f : ℕ} (hn : 3 ≤ n)
     rintro ⟨y, hy⟩
     apply hαout
     refine ⟨ε.symm y, ?_⟩
-    rw [← congr_conj_eq_conj_apply, hy, hβdef, mulAut_congr_symm_congr_apply]
+    rw [← congr_conj_eq, hy, hβdef, congr_symm_congr]
   have hβ1 : β ≠ 1 := fun h1 => hβout ⟨1, by rw [map_one, h1]⟩
   have hβo : orderOf β = 2 := orderOf_eq_prime (by rw [sq]; exact hβ2) hβ1
   obtain ⟨hcases, hinn, -, -⟩ := even_unitary_involution_matrix_lifts h hC hm hq β hβo
@@ -576,8 +581,8 @@ theorem spPartnerShapeOn_unitaryEven_of_three_le {n f : ℕ} (hn : 3 ≤ n)
   have hp0 : 0 < m + 1 := by omega
   have hcardα : Nat.card (fixedSubgroup α) =
       Nat.card (centralizer ({siegDiag K ⟨0, hp0⟩ 1} : Set (StatedSp (m + 1) K))) := by
-    rw [← LinearPilot.card_fixedSubgroup_congr ψ, he, ← LinearPilot.mulAut_congr_eq_mul,
-      LinearPilot.card_fixedSubgroup_congr]
+    rw [← HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr ψ, he, ← mulAut_congr_eq,
+      HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
     obtain ⟨Cl, hCl, ⟨Φ⟩⟩ := UnitaryPilot.fixedSubgroup_primeFormFieldHom_equiv h'' hm hq'' hC1
       (Or.inl (by rw [Units.val_one])) _ (fun x => UnitaryPilot.barRingEquiv_apply h'' x)
     obtain rfl : Cl = 1 := by
@@ -599,8 +604,8 @@ theorem spPartnerShapeOn_unitaryEven_of_three_le {n f : ℕ} (hn : 3 ≤ n)
     subst hrn
     obtain rfl : C₁ = C₀ := Units.ext (hJ.trans hJ₀.symm)
     have h2 : Nat.card (fixedSubgroup α) = Nat.card (StatedSp (m + 1) K) := by
-      rw [← LinearPilot.card_fixedSubgroup_congr ε, ← hβdef, hβθ,
-        LinearPilot.card_fixedSubgroup_congr, ← range_uModelP (by omega) hq hC₁ hJ₀,
+      rw [← HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr ε, ← hβdef, hβθ,
+        HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr, ← range_uModelP (by omega) hq hC₁ hJ₀,
         ← Nat.card_congr (MonoidHom.ofInjective (uModelP_injective (by omega) hJ₀)).toEquiv,
         card_statedSp_eq_of_ringEquiv σ]
     have h3 := card_centralizer_siegDiag_lt (K := K) (⟨0, hp0⟩ : Fin (m + 1))
@@ -615,9 +620,9 @@ theorem spPartnerShapeOn_unitaryEven_of_three_le {n f : ℕ} (hn : 3 ≤ n)
       spGlobal e ⧸ center (spGlobal e), Ξ = Γ.trans ε.symm := ⟨_, rfl⟩
   obtain ⟨Zp, hZp⟩ : ∃ Zp, Zp = uModelP h hJ₀ (siegDiag h.fixedField p 1) := ⟨_, rfl⟩
   have hβΓ : β = MulAut.congr Γ (MulAut.conj Zp * fJ) := by
-    rw [hβθ, hZp, hfJ, hθ', hΓ, mulAut_congr_trans_apply, mulAut_congr_symm_congr_apply]
+    rw [hβθ, hZp, hfJ, hθ', hΓ, congr_trans_apply, congr_symm_congr]
   have hαΞ : α = MulAut.congr Ξ (MulAut.conj Zp * fJ) := by
-    rw [hΞ, mulAut_congr_trans_apply, ← hβΓ, hβdef, mulAut_congr_symm_congr_apply]
+    rw [hΞ, congr_trans_apply, ← hβΓ, hβdef, congr_symm_congr]
   obtain ⟨ψ₀, hψ₀⟩ : ∃ ψ₀ : StatedSp (m + 1) K →* spGlobal e ⧸ center (spGlobal e), ψ₀ =
     Ξ.toMonoidHom.comp ((uModelP h hJ₀).comp
       (CFSG.SeitzReduction.F4Pilot.statedSpMap (σ : K →+* h.fixedField) (m + 1))) := ⟨_, rfl⟩
@@ -633,15 +638,15 @@ theorem spPartnerShapeOn_unitaryEven_of_three_le {n f : ℕ} (hn : 3 ≤ n)
   obtain ⟨η, hη⟩ : ∃ η : MulAut (spGlobal e ⧸ center (spGlobal e)), η = MulAut.congr Ξ fJ :=
     ⟨_, rfl⟩
   refine spPartnerShapeOn_of_embedding hK4 (by omega : 1 ≤ m) (η := η) ψ₀ hψ₀inj p ?_ ?_ ?_ ?_
-  · rw [hψ₀z, hαΞ, map_mul, congr_conj_eq_conj_apply, hη]
+  · rw [hψ₀z, hαΞ, map_mul, congr_conj_eq, hη]
   · rw [hψ₀z, hη]
     change Ξ (fJ (Ξ.symm (Ξ Zp))) = Ξ Zp
     rw [MulEquiv.symm_apply_apply, hfJ, hZp, fieldBar_uModelP hC hJ₀]
   · refine exists_mulAut_mul_eq_of_congr ε (γ := Γ) ?_
-    rw [hε, hη, hΞ, mulAut_congr_trans_apply, mulAut_congr_congr_symm_apply,
-      LinearPilot.mulAut_congr_eq_mul]
+    rw [hε, hη, hΞ, congr_trans_apply, congr_congr_symm,
+      mulAut_congr_eq]
     group
-  · rw [hαΞ, LinearPilot.fixedSubgroup_congr_eq_map, hZp, hfJ,
+  · rw [hαΞ, TwistedE6Pilot.fixedSubgroup_mulAutCongr, hZp, hfJ,
       fixedSubgroup_conj_uModel_siegDiag_mul_fieldBar (by omega) hC hJ₀ p, hψ₀,
       ← Subgroup.map_map, ← Subgroup.map_map, map_statedSpMap_centralizer_siegDiag σ p]
 
@@ -651,11 +656,11 @@ theorem pieceCore_last_le_centralizer_unitaryEven {n f : ℕ} (hn : 3 ≤ n) (hK
     (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t)
     (hglob : SpOmegaRowGlobalQuot e t f .unitaryEven) :
     pieceCore e ({⟨n - 1, by omega⟩} : Finset (Fin n)) ≤ centralizer ({t} : Set G) := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have htN := mem_normalizer_spGlobal e htC
   obtain ⟨K', _, h, C₀, hC, hq, ε, hJ₀, hε⟩ := exists_unitary_coords_quot_of_three_le hn e ht hglob
       htN
-  have : CharP h.fixedField 2 := UnbalancedCatalog.UnitaryFieldTransfer.fixedField_charP h
+  have : CharP h.fixedField 2 := Quasithin.H13.U4Par.charP_fixedField h
   have : Finite h.fixedField := UnbalancedCatalog.UnitaryFieldTransfer.fixedField_finite h
   have : Finite K' := h.finite
   have : Finite (primeFormP h (C₀ : Matrix (Fin (2 * n)) (Fin (2 * n)) K')) := by infer_instance
@@ -732,12 +737,12 @@ theorem pieceCore_last_le_centralizer_unitaryEven {n f : ℕ} (hn : 3 ≤ n) (hK
       rw [h2, map_mul, map_mul, map_inv, hτu]
       group
     rw [← hφψ, ← h1, MulEquiv.symm_apply_apply]
-  obtain ⟨κ₀, hκ₀⟩ := exists_units_ne_one hK4
+  obtain ⟨κ₀, hκ₀⟩ := QuasithinUnique.Vol2Native.L239.Lie.G2.exists_units_ne_one hK4
   set M := pieceCore e ({last} : Finset (Fin n)) with hMdef
   have hMG : M ≤ spGlobal e := le_iSup (fun j : Fin n => pieceCore e ({j} : Finset (Fin n))) last
   set M₀ : Subgroup (spGlobal e) := M.subgroupOf (spGlobal e) with hM₀
   have hM₀perf : ⁅M₀, M₀⁆ = M₀ :=
-    commutator_subgroupOf_eq hMG (F4Pilot.commutator_centralizerPerfectCore _)
+    perfect_subgroupOf hMG (F4Pilot.commutator_centralizerPerfectCore _)
   have hMbperf : ⁅M₀.map π, M₀.map π⁆ = M₀.map π := by
     rw [← Subgroup.map_commutator, hM₀perf]
   have hMbc : M₀.map π ≤ centralizer
@@ -847,7 +852,7 @@ theorem ne_dualAut_of_conj_linearEven_of_three_le (hset : SeitzSetting G L) {n f
       LinearFlag.conjAut (2 * n) F H * LinearFlag.dualAut (2 * n) F *
         (LinearFlag.conjAut (2 * n) F H)⁻¹ := by
   intro he
-  have htN := mem_normalizer_spGlobal e (LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt)
+  have htN := mem_normalizer_spGlobal e (mem_centralizer_of_inf_eq_zpowers hKt)
   exact not_spPartnerShapeQuot_of_three_le hset hn hKc hf e ht hKt hglob htN
     (cosetInnConjInput_linearEven_of_three_le hset hn hKc hf e ht hKt hglob htN)
     (spCosetCardOn_linearEven_of_three_le hset hn hKc hf e ht hKt hglob htN)
@@ -868,7 +873,7 @@ theorem ne_fieldBar_of_conj_unitaryEven_of_three_le (hset : SeitzSetting G L) {n
     MulAut.congr ψ (centerQuotAction (spGlobal e) ⟨g⁻¹ * t * g, hg⟩) ≠
       θ * primeFormFieldHom h isPrimeFormGram_one (UnitaryPilot.barRingEquiv h) * θ⁻¹ := by
   intro he
-  have htN := mem_normalizer_spGlobal e (LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt)
+  have htN := mem_normalizer_spGlobal e (mem_centralizer_of_inf_eq_zpowers hKt)
   exact not_spPartnerShapeQuot_of_three_le hset hn hKc hf e ht hKt hglob htN
     (cosetInnConjInput_unitaryEven_of_three_le hn e ht hglob htN)
     (spCosetCardOn_unitaryEven_of_three_le hn hKc hf e ht hglob htN)
@@ -887,7 +892,7 @@ theorem exists_conj_centerQuotAction_linearEven (hset : SeitzSetting G L) {n f :
   have hZ : Odd (Nat.card (center (spGlobal e))) := hglob.1.2.1
   have hty' : LieModel (spGlobal e ⧸ center (spGlobal e)) .PSL (2 * n) 2 f := hglob.1.2.2
   have hadm : StatedLieAdmissible .PSL (2 * n) 2 f :=
-    F4Pilot.statedLieAdmissible_of_lieModel hty'
+    LieModel.admissible hty'
   obtain ⟨F, _, _, hF, ⟨eJ⟩⟩ := CatLeafProof.nonempty_mulEquiv_psl_of_lieModel hadm hty'
   have : CharP F 2 := LinearPilot.charP_two_of_card_eq_two_pow hF
   set ε : spGlobal e ⧸ center (spGlobal e) ≃* LinearFlag.projectiveSL (2 * n) F :=
@@ -908,7 +913,7 @@ theorem exists_conj_centerQuotAction_linearEven (hset : SeitzSetting G L) {n f :
     have hdw : Nat.card (fixedSubgroup (MulAut.congr ε
         (centerQuotAction (spGlobal e) ⟨g⁻¹ * t * g, hg⟩))) ∣
           2 * (Nat.card (StatedSp n K) * f) := by
-      rw [LinearPilot.card_fixedSubgroup_congr]
+      rw [HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
       exact (card_fixedSubgroup_quot_dvd hZ (MulEquiv.refl _) hw2 hg).trans
         (card_fixedSubgroup_conj_dvd hset (by omega) hKc e ht hKt hg)
     obtain ⟨H, C, hc, he⟩ := exists_graph_normal_form_of_card_dvd (K := K) (by omega)
@@ -941,7 +946,7 @@ theorem exists_conj_centerQuotAction_unitaryEven (hset : SeitzSetting G L) {n f 
   have hZ : Odd (Nat.card (center (spGlobal e))) := hglob.1.2.1
   have hty' : LieModel (spGlobal e ⧸ center (spGlobal e)) .PSU (2 * n) 2 f := hglob.1.2.2
   have hadm : StatedLieAdmissible .PSU (2 * n) 2 f :=
-    F4Pilot.statedLieAdmissible_of_lieModel hty'
+    LieModel.admissible hty'
   obtain ⟨K', _, h, ⟨ψ⟩⟩ := CatLeafProof.nonempty_mulEquiv_primeFormP_of_lieModel hadm hty'
   have : Finite K' := h.finite
   have hq : ¬(2 * n = 3 ∧ 2 ^ f = 2) := by omega
@@ -955,7 +960,7 @@ theorem exists_conj_centerQuotAction_unitaryEven (hset : SeitzSetting G L) {n f 
     set φ := OutcomeLocal.primeFormOneEquiv h (2 * n)
     have h1 := unitaryEvenInnerTwoPart_holds f K' h n (by omega) (φ y) (by rw [MulEquiv.orderOf_eq,
         hy])
-    rw [card_centralizer_map_mulEquiv] at h1
+    rw [card_centralizer_equiv] at h1
     have h3 : f * (n ^ 2 + 2) = f * n ^ 2 + 2 * f := by ring
     omega
   have hy0 := exists_orderOf_eq_two_of_mulEquiv_quot (by omega) hKc hf e ht hKt hZ ψ
@@ -975,7 +980,7 @@ theorem exists_conj_centerQuotAction_unitaryEven (hset : SeitzSetting G L) {n f 
     have hlew : (Nat.card (fixedSubgroup (MulAut.congr ψ
         (centerQuotAction (spGlobal e) ⟨g⁻¹ * t * g, hg⟩)))).factorization 2 ≤
           f * n ^ 2 + 1 + f.factorization 2 := by
-      rw [LinearPilot.card_fixedSubgroup_congr]
+      rw [HardMathSupport.Lang.Coordinator.card_fixedSubgroup_congr]
       exact (factorization_card_fixedSubgroup_quot_le hZ (MulEquiv.refl _) hw2 hg).trans
         (factorization_card_fixedSubgroup_conj_le hset (by omega) hKc e ht hKt hg)
     obtain ⟨C₀, hC₀, hc, θ, he⟩ :=
@@ -985,7 +990,7 @@ theorem exists_conj_centerQuotAction_unitaryEven (hset : SeitzSetting G L) {n f 
       have hC1 : C₀ = 1 := Units.ext h1
       subst hC1
       refine ne_fieldBar_of_conj_unitaryEven_of_three_le hset hn hKc hf e ht hKt hglob g hg h ψ θ ?_
-      rw [he, LinearPilot.mulAut_congr_eq_mul]
+      rw [he, mulAut_congr_eq]
     · obtain rfl : r = n := by omega
       exact ⟨C₀, hC₀, hJ, θ, he⟩
   obtain ⟨hg1, he1⟩ := centerQuotAction_one_conj htN
@@ -1003,7 +1008,7 @@ theorem mem_normalizer_of_conj_linearEven (hset : SeitzSetting G L) {n f : ℕ} 
     (hglob : SpOmegaRowGlobalQuot e t f .linearEven) (g : G)
     (hg : g⁻¹ * t * g ∈ normalizer (spGlobal e : Set G)) :
     g ∈ normalizer (spGlobal e : Set G) := by
-  have htN := mem_normalizer_spGlobal e (LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt)
+  have htN := mem_normalizer_spGlobal e (mem_centralizer_of_inf_eq_zpowers hKt)
   obtain ⟨γ, hγ⟩ := exists_conj_centerQuotAction_linearEven hset hn hKc hf e ht hKt hglob htN hg
   exact mem_normalizer_of_conj_centerQuotAction hset hn hKc hf e ht hKt hglob.1.1.1
     hglob.1.2.1 htN hg γ hγ
@@ -1014,7 +1019,7 @@ theorem mem_normalizer_of_conj_unitaryEven (hset : SeitzSetting G L) {n f : ℕ}
     (hglob : SpOmegaRowGlobalQuot e t f .unitaryEven) (g : G)
     (hg : g⁻¹ * t * g ∈ normalizer (spGlobal e : Set G)) :
     g ∈ normalizer (spGlobal e : Set G) := by
-  have htN := mem_normalizer_spGlobal e (LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt)
+  have htN := mem_normalizer_spGlobal e (mem_centralizer_of_inf_eq_zpowers hKt)
   obtain ⟨γ, hγ⟩ := exists_conj_centerQuotAction_unitaryEven hset hn hKc hf e ht hKt hglob htN hg
   exact mem_normalizer_of_conj_centerQuotAction hset hn hKc hf e ht hKt hglob.1.1.1
     hglob.1.2.1 htN hg γ hγ

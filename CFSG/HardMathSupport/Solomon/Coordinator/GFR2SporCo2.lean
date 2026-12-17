@@ -4,7 +4,13 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2SporComp
 public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2SporCrit
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co2Three
 public import CFSG.RankThree.Native.Co2FiveCentralizers
-public import Certificates.Certificate36904
+import CFSG.Certificates.Kernel.Co2Five.LitStructures
+import Certificates.Kernel.Co2Pump.Facts
+public import Certificates.Data.Co2Pump
+public meta import Certificates.Data.Co2Pump
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -15,67 +21,6 @@ open CFSG.Blueprint CFSG.Open CFSG.HardMathSupport.Timmesfeld.SporadicBalance
   CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier
 
 namespace Co2Spor
-
-theorem exists_conj_le_of_full {G : Type*} [Group G] {p : ℕ} [Fact p.Prime] {P Q R : Subgroup G}
-    [Finite P] (hQP : Q ≤ P) (hQ : Nat.card Q = p ^ (Nat.card P).factorization p)
-    (hRP : R ≤ P) (hR : IsPGroup p ↥R) : ∃ g ∈ P, ∀ r ∈ R, g⁻¹ * r * g ∈ Q := by
-  let S0 : Sylow p P := Sylow.ofCard (Q.subgroupOf P)
-    (by rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQP).toEquiv, hQ])
-  have hpg : IsPGroup p ↥(R.subgroupOf P) := hR.of_equiv (Subgroup.subgroupOfEquivOfLe hRP).symm
-  obtain ⟨S, hS⟩ := hpg.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq P S0 S
-  refine ⟨g, g.2, fun r hr => ?_⟩
-  have hmem : (⟨r, hRP hr⟩ : P) ∈ ((g • S0 : Sylow p P) : Subgroup P) := by
-    rw [hg]
-    exact hS (Subgroup.mem_subgroupOf.2 hr)
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv,
-    MulAut.smul_def, MulAut.conj_apply, inv_inv] at hmem
-  have : ((g⁻¹ * ⟨r, hRP hr⟩ * g : P) : G) ∈ Q := hmem
-  simpa using this
-
-theorem mem_of_card_sq_of_central {G : Type*} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime]
-    (hG : Nat.card G = p ^ 3) {z : G} (hz : z ∈ Subgroup.center G)
-    (hnc : ¬ ∀ a b : G, a * b = b * a) {R : Subgroup G} (hR : Nat.card R = p ^ 2) : z ∈ R := by
-  by_contra hzR
-  have hRc : ∀ a b : R, a * b = b * a := (IsPGroup.isMulCommutative_of_card_eq_prime_sq hR).is_comm.comm
-  set H : Subgroup G := Subgroup.closure ((R : Set G) ∪ {z}) with hH
-  have hRH : R ≤ H := fun x hx => Subgroup.subset_closure (Or.inl hx)
-  have hzH : z ∈ H := Subgroup.subset_closure (Or.inr rfl)
-  have hHc : IsMulCommutative ↥H := by
-    refine Subgroup.isMulCommutative_closure ?_
-    intro u hu v hv _
-    rcases hu with hu | hu <;> rcases hv with hv | hv
-    · exact congrArg Subtype.val (hRc ⟨u, hu⟩ ⟨v, hv⟩)
-    · rw [Set.mem_singleton_iff] at hv
-      subst hv
-      exact Subgroup.mem_center_iff.1 hz u
-    · rw [Set.mem_singleton_iff] at hu
-      subst hu
-      exact (Subgroup.mem_center_iff.1 hz v).symm
-    · rw [Set.mem_singleton_iff] at hu hv
-      subst hu
-      subst hv
-      exact absurd rfl ‹_›
-  have hdvd1 : p ^ 2 ∣ Nat.card H := hR ▸ Subgroup.card_dvd_of_le hRH
-  have hdvd2 : Nat.card H ∣ p ^ 3 := hG ▸ Subgroup.card_subgroup_dvd_card H
-  have hne : Nat.card H ≠ p ^ 2 := by
-    intro h
-    have : R = H := Subgroup.eq_of_le_of_card_ge hRH (by rw [h, hR])
-    exact hzR (this ▸ hzH)
-  obtain ⟨k, hk, hk'⟩ := (Nat.dvd_prime_pow hp.out).1 hdvd2
-  have hp2 : 2 ≤ k := by
-    have h1 : p ^ 2 ∣ p ^ k := hk' ▸ hdvd1
-    exact (Nat.pow_dvd_pow_iff_le_right hp.out.one_lt).1 h1
-  have hk3 : k = 3 := by
-    interval_cases k
-    · exact absurd hk' hne
-    · rfl
-  have hHtop : H = ⊤ := Subgroup.eq_top_of_card_eq H (by rw [hk', hk3, hG])
-  apply hnc
-  intro a b
-  have ha : a ∈ H := hHtop ▸ Subgroup.mem_top a
-  have hb : b ∈ H := hHtop ▸ Subgroup.mem_top b
-  exact congrArg Subtype.val (hHc.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
 
 section Certified
 
@@ -113,7 +58,7 @@ theorem fuse_forest : ∀ m k, k < 81 → k ≠ 0 → tDep[k]! = m →
   induction m using Nat.strong_induction_on with
   | _ m ih =>
     intro k hk hk0 hm
-    obtain ⟨hgens, hforest⟩ := fuseCheck_parts Certificates.certificate36904.1
+    obtain ⟨hgens, hforest⟩ := fuseCheck_parts CertificateChecks.KernelCo2Pump.ok36904.1
     rcases hforest k hk with h0 | ⟨hpar, hroot⟩ | ⟨hp81, hp0, hg2, hdep, heq⟩
     · exact absurd h0 hk0
     · exact ⟨1, co2P.one_mem, k, hroot, by simp⟩
@@ -212,20 +157,6 @@ theorem treeOK_card_le {n : ℕ} {gs : Array (Array ℕ)} {ps : List ℕ} {c : A
   have := Nat.card_le_card_of_injective _ hinj
   rwa [Nat.card_eq_fintype_card, Fintype.card_fin] at this
 
-theorem permsA_two {n : ℕ} {gs : Array (Array ℕ)} (h : gs.size = 2) :
-    permsA n gs = {permOfArr n gs[0]!, permOfArr n gs[1]!} := by
-  ext x
-  simp only [permsA, h, Set.mem_image, Set.mem_ofPred_eq, Set.mem_insert_iff,
-    Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    interval_cases k
-    · exact Or.inl rfl
-    · exact Or.inr rfl
-  · rintro (rfl | rfl)
-    · exact ⟨0, by norm_num, rfl⟩
-    · exact ⟨1, by norm_num, rfl⟩
-
 
 theorem pair_sound {c : Array ℕ} {X : Equiv.Perm (Fin 2300)} (hc : Rep 2300 c X)
     {gs : Array (Array ℕ)} {fuel : ℕ} (h : pairCheck c gs fuel = true) :
@@ -270,7 +201,7 @@ theorem x0_mem_of_card_25 {R : Subgroup (Equiv.Perm (Fin 2300))} (hRQ : R ≤ co
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have hcomm : ∀ g ∈ co2FiveQ, g * co2FiveLine 0 = co2FiveLine 0 * g := fun g hg =>
     Subgroup.mem_centralizer_singleton_iff.1
-      (co2FiveC0_le_centralizer (co2FiveA_le_C0 (co2FiveA_eq_Q ▸ hg)))
+      (co2FiveC0_le_centralizer (co2FiveA_le_C0 (Co2FiveLit.co2FiveA_eq_Q ▸ hg)))
   have hz : (⟨co2FiveLine 0, co2FiveLine_mem_Q 0⟩ : ↥co2FiveQ) ∈ Subgroup.center ↥co2FiveQ := by
     rw [Subgroup.mem_center_iff]
     intro g
@@ -281,8 +212,8 @@ theorem x0_mem_of_card_25 {R : Subgroup (Equiv.Perm (Fin 2300))} (hRQ : R ≤ co
         co2FiveC0 := by
       intro g hg
       refine Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_iff.2 fun h hh => ?_, co2FiveA_le_C0 hg⟩
-      have hh' : h ∈ co2FiveQ := co2FiveA_eq_Q ▸ hh
-      have hg' : g ∈ co2FiveQ := co2FiveA_eq_Q ▸ hg
+      have hh' : h ∈ co2FiveQ := Co2FiveLit.co2FiveA_eq_Q ▸ hh
+      have hg' : g ∈ co2FiveQ := Co2FiveLit.co2FiveA_eq_Q ▸ hg
       exact congrArg Subtype.val (hall ⟨h, hh'⟩ ⟨g, hg'⟩)
     have := Subgroup.card_le_of_le hle
     rw [card_co2FiveA, card_co2FiveCentA] at this
@@ -327,8 +258,8 @@ theorem not_dvd_card_centralizer {s : Equiv.Perm (Fin 2300)} (hs : s ∈ co2P)
     exact x.2
   have hRP : R ≤ co2P := hRC.trans inf_le_right
   have hRp : IsPGroup 5 ↥R := IsPGroup.of_card (n := 2) (by rw [hRcard]; norm_num)
-  obtain ⟨g, hgP, hg⟩ := exists_conj_le_of_full (p := 5) co2FiveQ_le_P
-    (by rw [card_co2FiveQ, factorization_card_co2P_five]; norm_num) hRP hRp
+  obtain ⟨g, hgP, hg⟩ := IsPGroup.exists_mem_conj_mem_of_card_eq (p := 5) co2FiveQ_le_P
+    (by rw [card_co2FiveQ, Co2FiveLit.factorization_card_co2P_five]; norm_num) hRP hRp
   set R' : Subgroup (Equiv.Perm (Fin 2300)) := R.map (MulAut.conj g⁻¹).toMonoidHom with hR'
   have hR'Q : R' ≤ co2FiveQ := by
     rintro _ ⟨r, hr, rfl⟩
@@ -354,7 +285,7 @@ theorem not_dvd_card_centralizer {s : Equiv.Perm (Fin 2300)} (hs : s ∈ co2P)
   obtain ⟨i, hi, hrep⟩ := co2FiveC0_exists_rep htC
   have ht3' : t ^ 3 = 1 := ht3 ▸ pow_orderOf_eq_one t
   have ht1 : t ≠ 1 := fun h1 => by rw [h1, orderOf_one] at ht3; omega
-  rcases fiveCheck_parts Certificates.certificate36904.2.2.2 i hi with h1 | h1 | h1
+  rcases fiveCheck_parts CertificateChecks.KernelCo2Pump.ok36904.2.2.2 i hi with h1 | h1 | h1
   · rw [(eqA_iff (rep_powArr hrep 3) rep_idA).2 ht3'] at h1
     exact absurd h1 (by decide)
   · exact ht1 ((eqA_iff hrep rep_idA).1 h1)
@@ -395,8 +326,8 @@ theorem exists_pair_xRep {c : ℕ} (hc : c = kA ∨ c = kB) :
   have hc81 : c < 81 := by
     rcases hc with rfl | rfl <;> decide
   rcases hc with rfl | rfl
-  · exact pair_sound (rep_dElts hc81) Certificates.certificate36904.2.1
-  · exact pair_sound (rep_dElts hc81) Certificates.certificate36904.2.2.1
+  · exact pair_sound (rep_dElts hc81) CertificateChecks.KernelCo2Pump.ok36904.2.1
+  · exact pair_sound (rep_dElts hc81) CertificateChecks.KernelCo2Pump.ok36904.2.2.1
 
 theorem co2P_fiveGen {s : Equiv.Perm (Fin 2300)} (hs : s ∈ co2P)
     (hs3 : orderOf s = 3) :

@@ -116,12 +116,12 @@ private theorem exists_radical_of_basis_of_ne_zero (h : IsAltTrilinForm τ) (b :
     simpa only [← ht₁₂₃, ← ht₀₂₃, ← ht₀₁₃, ← ht₀₁₂] using hall
   set x := t₁₂₃ • b 0 + (-t₀₂₃) • b 1 + t₀₁₃ • b 2 + (-t₀₁₂) • b 3 with hx
   refine ⟨x, fun hx0 => hall' ?_, h.radical_of_basis_lt b fun j k hjk => ?_⟩
-  · have hrep : ∀ i, b.repr x i = 0 := fun i => by rw [hx0, map_zero, Finsupp.zero_apply]
+  · have hrep : ∀ i, b.repr x i = 0 := fun i => by rw [hx0, map_zero, zero_apply]
     have r0 := hrep 0
     have r1 := hrep 1
     have r2 := hrep 2
     have r3 := hrep 3
-    simp only [hx, map_add, map_smul, Basis.repr_self, Finsupp.add_apply, Finsupp.smul_apply,
+    simp only [hx, map_add, map_smul, Basis.repr_self, add_apply, _root_.smul_apply,
       Finsupp.single_apply, smul_eq_mul] at r0 r1 r2 r3
     simp at r0 r1 r2 r3
     exact ⟨r0, r1, r2, r3⟩

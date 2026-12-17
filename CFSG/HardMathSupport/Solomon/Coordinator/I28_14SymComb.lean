@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.McLaughlinTypesSym
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -24,7 +25,7 @@ theorem i28_14_sym_not_const (hm : 5 ≤ m) {σ : Equiv.Perm (Fin m)} {i x : Fin
     ¬ ∃ c : ZMod 2, permCoord σ (pairVec i x : Fin m → ZMod 2) + (pairVec i x : Fin m → ZMod 2) =
       fun _ => c := by
   rintro ⟨c, hc⟩
-  obtain ⟨z, hz⟩ := mclt_exists_notMem {σ i, σ x, i, x}
+  obtain ⟨z, hz⟩ := exists_notMem_of_card_lt {σ i, σ x, i, x}
     (lt_of_le_of_lt Finset.card_le_four (by omega))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hz
   obtain ⟨hz1, hz2, hz3, hz4⟩ := hz
@@ -53,7 +54,7 @@ theorem i28_14_sym_eq_of_const_sum (hm : 5 ≤ m) {σ : Equiv.Perm (Fin m)} {i l
       (permCoord σ (pairVec i a : Fin m → ZMod 2) + (pairVec i a : Fin m → ZMod 2)) =
         fun _ => c) : σ l = a := by
   obtain ⟨c, hc⟩ := h
-  obtain ⟨z, hz⟩ := mclt_exists_notMem {σ l, σ a, l, a}
+  obtain ⟨z, hz⟩ := exists_notMem_of_card_lt {σ l, σ a, l, a}
     (lt_of_le_of_lt Finset.card_le_four (by omega))
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hz
   obtain ⟨hz1, hz2, hz3, hz4⟩ := hz
@@ -81,9 +82,9 @@ theorem i28_14_sym_swap_of_Q (hm : 5 ≤ m) {σ : Equiv.Perm (Fin m)} (hσ : σ 
   have hfix : ∀ l, l ≠ i → l ≠ σ i → σ l = l := by
     intro l hli hlj
     by_contra hl
-    obtain ⟨a, ha⟩ := mclt_exists_notMem {i, σ i, l}
+    obtain ⟨a, ha⟩ := exists_notMem_of_card_lt {i, σ i, l}
       (lt_of_le_of_lt Finset.card_le_three (by omega))
-    obtain ⟨b, hb⟩ := mclt_exists_notMem {i, σ i, l, a}
+    obtain ⟨b, hb⟩ := exists_notMem_of_card_lt {i, σ i, l, a}
       (lt_of_le_of_lt Finset.card_le_four (by omega))
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at ha hb
     obtain ⟨hai, haj, hal⟩ := ha

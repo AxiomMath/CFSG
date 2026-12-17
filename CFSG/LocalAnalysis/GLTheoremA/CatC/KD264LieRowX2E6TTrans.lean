@@ -14,9 +14,6 @@ open scoped Matrix
 
 section Roots
 
-theorem cartanE6_symm (i j : Fin 6) : cartanE6 i j = cartanE6 j i := by
-  fin_cases i <;> fin_cases j <;> rfl
-
 theorem rootRefl_apply_eq (i : E6Idx) (α : E6Idx → ℤ) (j : E6Idx) :
     rootRefl i α j = reflect Tag.E6 i α j := by
   have hc : ∀ k : E6Idx, Tag.E6.cartan i k = cartanE6 k i := fun k => cartan_eq_cartanE6 i k
@@ -70,7 +67,7 @@ theorem iform_eq_cartanForm (α β : E6Idx → ℤ) :
     have : Tag.E6.symmetrizedCartan i j = Tag.E6.cartan i j := by
       simp [Tag.symmetrizedCartan, Tag.symmetrizer]
     rw [this, cartan_eq_cartanE6 i j]
-    exact cartanE6_symm j i
+    exact CFSG.LocalAnalysis.GLTheoremA.KD264Lie.X2E6.cartanE6_symm j i
   rw [h1]
   ring
 

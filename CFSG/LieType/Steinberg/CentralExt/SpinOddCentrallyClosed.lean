@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Steinberg.CentralExt.SpinTorus
 public import CFSG.LieType.Steinberg.CentralExt.HalfSpaceLift
 public import CFSG.LieType.Steinberg.CentralExt.SpTorus
+import CFSG.Mathlib.Algebra.Ring.Int.Units
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -106,7 +108,7 @@ theorem exists_dot_sep_rootVec {e e' : Fin n → ℤ} (he : IsRootVec e) (he' : 
       refine ⟨Pi.single i (boolSign s) + Pi.single j (boolSign (!t)),
         Or.inl (isLong_single_add_single hij _ _), ?_, ?_⟩
       · rw [SpinTorus.single_add_single_dotProduct, single_add_single_apply_left hij,
-          single_add_single_apply_right hij, boolSign_not, mul_neg, boolSign_mul_self,
+          ggDPair_apply_right hij, boolSign_not, mul_neg, boolSign_mul_self,
           boolSign_mul_self]
         norm_num
       · rw [dotProduct_comm, single_dotProduct] at h0
@@ -118,7 +120,7 @@ theorem exists_dot_sep_rootVec {e e' : Fin n → ℤ} (he : IsRootVec e) (he' : 
           exact absurd h (boolSign_ne_zero s)
         · by_cases hkj : k = j
           · subst hkj
-            rw [single_add_single_apply_right hij] at h
+            rw [ggDPair_apply_right hij] at h
             exact absurd h (boolSign_ne_zero _)
           · rw [single_add_single_apply_of_ne hki hkj, mul_zero]
   · rcases he' with he' | ⟨k, u, rfl⟩
@@ -202,7 +204,7 @@ include hcen in
 theorem commPairing_eq_zero_long (hn : 3 ≤ n) {γ : Fin n → ℤ} (hγ : IsLong (toStdB n γ)) :
     TorusLift.commPairing hcen hπ (x_add (K := K) γ) = 0 := by
   obtain ⟨i, j, hij, s, t, he⟩ := hγ
-  obtain ⟨m, hmi, hmj⟩ := exists_ne_and_ne hn i j
+  obtain ⟨m, hmi, hmj⟩ := exists_ne_ne hn i j
   set F := (oddFrame n K).toHypFrame
   refine AddMonoidHom.ext fun c => AddMonoidHom.ext fun d => ?_
   apply Additive.toMul.injective
@@ -231,7 +233,7 @@ theorem commPairing_eq_zero_short [Finite K] (hn : 3 ≤ n) (hK4 : Nat.card K �
     {γ : Fin n → ℤ} (hγ : γ ∈ roots (isFiniteType_cartanB n) ∅) (hs : IsShort (toStdB n γ)) :
     TorusLift.commPairing hcen hπ (x_add (K := K) γ) = 0 := by
   obtain ⟨i, s, he⟩ := hs
-  obtain ⟨j, hji, -⟩ := exists_ne_and_ne hn i i
+  obtain ⟨j, hji, -⟩ := exists_ne_ne hn i i
   obtain ⟨p, _, _⟩ := TorusLift.exists_prime_charP (k := K)
   refine Pairing.pairing_eq_zero_of_units p hK4 (TorusLift.commPairing_self hcen hπ (x_add γ))
     fun u hu c d => ?_

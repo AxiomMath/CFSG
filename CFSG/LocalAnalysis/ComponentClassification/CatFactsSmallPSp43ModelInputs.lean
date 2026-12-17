@@ -47,3 +47,34 @@ theorem psi_s43 (i j : Fin 45) : psi (s43 i) j = tauFun i j := by
   rfl
 
 end CFSG.ComponentClassification.CatFactsSmall.PSp43
+
+end
+
+namespace CFSG.ComponentClassification.CatFactsSmall.PSp43
+open Subgroup
+open CFSG.GH74.Exceptional
+
+public theorem psi_injective : Function.Injective psi :=
+  rho43_injective.comp psp43EquivU2.injective
+
+end CFSG.ComponentClassification.CatFactsSmall.PSp43
+
+namespace CFSG.ComponentClassification.CatFactsSmall.PSp43
+open Subgroup
+open CFSG.GH74.Exceptional
+
+public theorem psi_s43_eq (i : Fin 45) : psi (s43 i) = tauPerm i :=
+  Equiv.ext fun j => psi_s43 i j
+
+end CFSG.ComponentClassification.CatFactsSmall.PSp43
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.A6.PSp43
+open CFSG.GH74.Exceptional
+open CFSG.ComponentClassification.CatFactsSmall.PSp43
+
+public theorem tauPerm_injective : Function.Injective tauPerm := by
+  intro i j h
+  rw [← ComponentClassification.CatFactsSmall.PSp43.psi_s43_eq, ← ComponentClassification.CatFactsSmall.PSp43.psi_s43_eq] at h
+  exact s43_injective (ComponentClassification.CatFactsSmall.PSp43.psi_injective h)
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.A6.PSp43

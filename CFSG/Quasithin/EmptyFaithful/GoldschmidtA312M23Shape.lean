@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312M23Core
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312RuCases
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312RuL32
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312RuSimple
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -42,7 +43,7 @@ theorem isExt_e2_alt_of_data {T B Z A : Subgroup G} (hB : B ∈ lFamily T) (hZ :
   have hcardA : Nat.card (alternatingGroup (Fin m)) = m.factorial / 2 := by
     rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
   have hnab : ∃ a b : alternatingGroup (Fin m), a * b ≠ b * a :=
-    nonabelian_of_simple (by rw [hcardA]; exact not_prime_half_factorial hm)
+    exists_noncomm_of_simple_not_prime (by rw [hcardA]; exact not_prime_half_factorial hm)
   have hmem : ∀ a, π a ∈ alternatingGroup (Fin m) := fun a =>
     Equiv.Perm.mem_alternatingGroup.mpr (hsign a)
   have hle : π.range ≤ alternatingGroup (Fin m) := by
@@ -64,14 +65,14 @@ theorem isExt_e2_alt_of_data {T B Z A : Subgroup G} (hB : B ∈ lFamily T) (hZ :
     rw [hfker]
     exact Group.isSolvable_of_comm fun a b => Subtype.ext (hVc a.1 a.2 b.1 b.2)
   have hE2 : IsE2 k ↥V :=
-    PermLat.isElemAbelianOfRank_of_card (fun a b => Subtype.ext (hVc a.1 a.2 b.1 b.2))
+    LocalAnalysis.UniquenessCase.PartTwo.sixteenC8SpinStabS_isElemAbelianOfRank_of_card (fun a b => Subtype.ext (hVc a.1 a.2 b.1 b.2))
       (fun a => Subtype.ext (hVsq a.1 a.2)) hVcard
   let e : (↥A ⧸ V) ≃* alternatingGroup (Fin m) :=
     (QuotientGroup.quotientMulEquivOfEq hfker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective f hf)
   exact isExt_of_eq_subgroup
     (eq_of_perfect_simple_quotient hB hZ hAZ hcomm hperf hnab f hf hsolv).symm
-    (fun V W _ _ e h => IsE2.of_mulEquiv e h) (fun V W _ _ e h => IsAlt.of_mulEquiv e h)
+    (fun V W _ _ e h => IsE2.of_mulEquiv e h) (fun V W _ _ e h => isAlt_congr e h)
     ⟨V, inferInstance, hE2, ⟨e⟩⟩
 
 theorem isExt_e2_psl32_of_data {T B Z A : Subgroup G} (hB : B ∈ lFamily T) (hZ : B ⊔ T = Z)
@@ -88,7 +89,7 @@ theorem isExt_e2_psl32_of_data {T B Z A : Subgroup G} (hB : B ∈ lFamily T) (hZ
   have hns : ¬ Group.IsSolvable ↥π.range := Group.IsPerfect.not_isSolvable _
   have hsimple : IsSimpleGroup ↥π.range := isSimpleGroup_of_card_168 hr hns
   have hnab : ∃ a b : ↥π.range, a * b ≠ b * a :=
-    nonabelian_of_simple (by rw [hr]; norm_num)
+    exists_noncomm_of_simple_not_prime (by rw [hr]; norm_num)
   let f : ↥A →* ↥π.range := π.rangeRestrict
   have hf : Function.Surjective f := MonoidHom.rangeRestrict_surjective π
   have hsolv : Group.IsSolvable f.ker := by
@@ -99,7 +100,7 @@ theorem isExt_e2_psl32_of_data {T B Z A : Subgroup G} (hB : B ∈ lFamily T) (hZ
       obtain ⟨a, ha⟩ := htr i j
       exact ⟨⟨π a, a, rfl⟩, ha⟩
   have hE2 : IsE2 k ↥V :=
-    PermLat.isElemAbelianOfRank_of_card (fun a b => Subtype.ext (hVc a.1 a.2 b.1 b.2))
+    LocalAnalysis.UniquenessCase.PartTwo.sixteenC8SpinStabS_isElemAbelianOfRank_of_card (fun a b => Subtype.ext (hVc a.1 a.2 b.1 b.2))
       (fun a => Subtype.ext (hVsq a.1 a.2)) hVcard
   let e : (↥A ⧸ V) ≃* ↥π.range :=
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans (QuotientGroup.quotientKerEquivRange π)

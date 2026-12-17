@@ -15,7 +15,7 @@ theorem nfAt_one : nfAt (1 : Fin 512) = Max3.z := by
   have h : ∀ i : Fin 8, 1 / 2 ^ (i.val + 1) % 2 = 0 := by
     intro i
     have hlt : 1 < 2 ^ (i.val + 1) :=
-      one_lt_pow' (by norm_num) (Nat.succ_ne_zero i.val)
+      one_lt_pow (by norm_num) (Nat.succ_ne_zero i.val)
     simp [Nat.div_eq_of_lt hlt]
   simp [h]
 

@@ -120,7 +120,7 @@ theorem le_centralizer_threeComponents_of_pair_G (hKB : KFactBlockThreeCentCopri
   exact hAW.trans (le_centralizer_threeComponents_of_pair hKB h3 h85 h93 hD2 hB3 hrank hperf hzb3
     hZ hAW hAc hAder hidx ht6'
     (mk_mem_centralizer_of_commute htM hzM (Subgroup.mem_centralizer_singleton_iff.mp htCM.1))
-    (mem_normalizer_barM htM htW) (mem_normalizer_barM htM htX) hnt'
+    (LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM htM htW) (LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM htM htX) hnt'
     (fun Y₀ hXY hYW htY => eq_or_eq_barM_of_layer hXW hWM htM htW hlay hXY hYW htY) hLb h3d)
 
 end CFSG.AGLEmbedding

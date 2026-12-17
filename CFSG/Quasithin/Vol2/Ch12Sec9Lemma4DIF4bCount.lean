@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4DIF4bBase
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.GroupTheory.WeirSylow.OrthogonalModels
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

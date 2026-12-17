@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115QuotientLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 namespace CFSG
 end CFSG
@@ -217,30 +218,6 @@ public theorem lemma115_normalizes_anti_fixed_centralizer
       ((Subgroup.centralizer ({u} : Set X)).inv_mem hcu) hx
     simpa [mul_assoc] using h
 
-/-- A normal subgroup of a subgroup `N` maps to an ambient subgroup normalized
-by `N`. -/
-public theorem lemma115_subtype_normalizes_normal_map
-    {X : Type u} [Group X]
-    (N : Subgroup X) (Q : Subgroup N)
-    (hQnormal : Q.Normal) :
-    N ≤ Subgroup.normalizer ((Q.map N.subtype : Subgroup X) : Set X) := by
-  apply (Subgroup.normal_subgroupOf_iff_le_normalizer
-    (Subgroup.map_subtype_le Q)).mp
-  have hEq : (Q.map N.subtype).subgroupOf N = Q := by
-    apply le_antisymm
-    · intro x hx
-      change (x : X) ∈ Q.map N.subtype at hx
-      rcases Subgroup.mem_map.mp hx with ⟨y, hy, hxy⟩
-      have : y = x := by
-        apply Subtype.ext
-        exact hxy
-      simpa [this] using hy
-    · intro x hx
-      change (x : X) ∈ Q.map N.subtype
-      exact Subgroup.mem_map.mpr ⟨x, hx, rfl⟩
-  rw [hEq]
-  exact hQnormal
-
 /-- The quotient-lift factorization normalizes the ambient anti-fixed subgroup.
 The premise `hBset` is exactly the preceding part-(c) characterization. -/
 public theorem lemma115_lift_normalizes_B
@@ -276,7 +253,7 @@ public theorem lemma115_lift_normalizes_B
     lemma115_anti_fixed_centralizer_shrink hBset htuQ hQB hBcomm
   have hNnormQ : Nstar ≤ Subgroup.normalizer (Qx : Set X) := by
     simpa [Qx] using
-      lemma115_subtype_normalizes_normal_map Nstar hL.Q hL.Q_normal
+      s16c11_big_modelb_map_subtype_normalizer Nstar hL.Q hL.Q_normal
   intro n hn
   let nStar : Nstar := ⟨n, by simpa [Nstar, P] using hn⟩
   have hnSup : nStar ∈ hL.Q ⊔

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.U5K.Hyp.Lam
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public noncomputable section
 
@@ -153,7 +154,7 @@ theorem lam_lift_of_central {ρ : MulAut (hypPSU hK 2 1)}
     ∃ x ∈ Lam hK, Phi hK x = ρ ∧ blkEE x = 1 ∧ blkFF x = 1 := by
   have hN : ρ ∈ Subgroup.normalizer (Vh hK : Set (MulAut (hypPSU hK 2 1))) := by
     have := finite_mulAut_hyp hK
-    refine mem_normalizer_of_conj_le fun v hv => ?_
+    refine mem_normalizer_of_forall fun v hv => ?_
     rw [hρ v hv]
     simpa using hv
   obtain ⟨x₀, hx₀⟩ := Phi_surjective hK ρ

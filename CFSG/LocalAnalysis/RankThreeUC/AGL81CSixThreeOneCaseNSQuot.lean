@@ -7,29 +7,14 @@ import CFSG.RankThree.GroupTheory.SteinbergBMExtraspecialThirtyTwoFive
 import CFSG.RankThree.PartOne.S9.QD32.AutCount
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenDefs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeUC.AGL81C.S631
 
 open scoped commutatorElement
-
-private theorem closure_a_xa_quaternion :
-    Subgroup.closure ({QuaternionGroup.a 1, QuaternionGroup.xa 0} : Set (QuaternionGroup 2)) =
-      ⊤ := by
-  rw [eq_top_iff]
-  rintro w -
-  rcases w with k | k
-  · have h : QuaternionGroup.a 1 ^ k.val = (QuaternionGroup.a k : QuaternionGroup 2) := by
-      rw [QuaternionGroup.a_one_pow, ZMod.natCast_zmod_val]
-    rw [← h]
-    exact Subgroup.pow_mem _ (Subgroup.subset_closure (by simp)) _
-  · have h : QuaternionGroup.xa 0 * QuaternionGroup.a 1 ^ k.val =
-        (QuaternionGroup.xa k : QuaternionGroup 2) := by
-      rw [QuaternionGroup.a_one_pow, ZMod.natCast_zmod_val, QuaternionGroup.xa_mul_a, zero_add]
-    rw [← h]
-    exact Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
-      (Subgroup.pow_mem _ (Subgroup.subset_closure (by simp)) _)
 
 private theorem closure_sr_dihedral :
     Subgroup.closure ({DihedralGroup.sr 0, DihedralGroup.sr 1} : Set (DihedralGroup 4)) = ⊤ := by
@@ -50,11 +35,6 @@ private theorem closure_sr_dihedral :
     exact Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
       (Subgroup.pow_mem _ (Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
         (Subgroup.subset_closure (by simp))) _)
-
-private theorem eq_of_ne_one_of_card_two {A : Type*} [Group A] (h : Nat.card A = 2) {a b : A}
-    (ha : a ≠ 1) (hb : b ≠ 1) : a = b := by
-  obtain ⟨c, -, hc⟩ := (Nat.card_eq_two_iff' (1 : A)).mp h
-  rw [hc a ha, hc b hb]
 
 private theorem isQ8D8Type_sq_mem_inf {X : Type} [Group X] {Q E : Subgroup X}
     {eQ : ↥Q ≃* QuaternionGroup 2} (hcardQE : Nat.card ↥(Q ⊓ E) = 2) :
@@ -181,7 +161,7 @@ private theorem isQ8D8Type_commutator_uv {X : Type} [Group X] {Q E : Subgroup X}
   have huv_eq : (⟨(x : X) * (x : X), hzE⟩ : ↥E) =
       (⟨⁅(u : X), (v : X)⁆, huv_mem⟩ : ↥E) := by
     exact congrArg Subtype.val
-      (eq_of_ne_one_of_card_two (A := ↥(Subgroup.center ↥E))
+      (eq_of_ne_one_of_card_two (X := ↥(Subgroup.center ↥E))
         (isQ8D8Type_center_E_card (X := X) (E := E) eE)
         (a := ⟨⟨(x : X) * (x : X), hzE⟩, hz_centerE⟩)
         (b := ⟨⟨⁅(u : X), (v : X)⁆, huv_mem⟩, huv_centerE⟩)
@@ -277,7 +257,7 @@ private theorem isQ8D8Type_closure {X : Type} [Group X] {Q E : Subgroup X}
   have hKQ : Q ≤ K := by
     have hsub : K.subgroupOf Q = ⊤ := by
       apply Subgroup.map_injective (f := eQ.toMonoidHom) eQ.injective
-      rw [Subgroup.map_top_of_surjective _ eQ.surjective, eq_top_iff, ← closure_a_xa_quaternion]
+      rw [Subgroup.map_top_of_surjective _ eQ.surjective, eq_top_iff, ← quat_closure]
       rw [Subgroup.closure_le]
       rintro w (rfl | rfl)
       · exact ⟨x, Subgroup.mem_subgroupOf.mpr hxK, hx⟩

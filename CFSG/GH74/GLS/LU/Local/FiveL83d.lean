@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.LU.Local.FiveL83c
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -46,10 +47,10 @@ theorem Cfg2W.xsData (c : Cfg2W G p f z S K₁ K₂ t u H w₁ X₁) (hq : C0Quo
     fun τ hτ x hx => hXsnorm τ (hsT τ hτ) x hx, ?_, hXscent⟩
   apply le_antisymm
   · rintro w ⟨hwW, hws⟩
-    have hwC : w ∈ centralizer ({s} : Set G) ⊓ CZ t X₁ := ⟨hws, pPrimeCoreOf_le' _ hwW⟩
+    have hwC : w ∈ centralizer ({s} : Set G) ⊓ CZ t X₁ := ⟨hws, Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _ hwW⟩
     rw [hXscent] at hwC
-    have hodd := odd_card_pPrimeCoreOf (CZ t X₁)
-    have hw5 : w ^ Nat.card ↥(WW t X₁) = 1 := pow_card_eq_one_of_mem hwW
+    have hodd := Stage2.Signalizer.L52Two.odd_card_O (CZ t X₁)
+    have hw5 : w ^ Nat.card ↥(WW t X₁) = 1 := uc22pwr1_pow_card hwW
     exact odd_mem_of_two_normalizes (fun τ hτ a ha => hXsnorm τ (hsT τ hτ) a ha) c.TT_sq hwC hodd hw5
   · intro x hx
     exact ⟨hXsW hx, (hXsle x hx).1⟩
@@ -95,11 +96,11 @@ theorem Cfg2W.bw_U (c : Cfg2W G p f z S K₁ K₂ t u H w₁ X₁) {K : Subgroup
 
 theorem Cfg2W.TT_le_normalizer_W (c : Cfg2W G p f z S K₁ K₂ t u H w₁ X₁) {τ : G} (hτ : τ ∈ TT z t) :
     τ ∈ normalizer ((WW t X₁ : Subgroup G) : Set G) :=
-  mem_normalizer_pPrimeCoreOf (c.T_le_C0 hτ)
+  Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (c.T_le_C0 hτ)
 
 theorem Cfg2W.u_mem_normalizer_C0 (c : Cfg2W G p f z S K₁ K₂ t u H w₁ X₁) :
     u ∈ normalizer ((CZ t X₁ : Subgroup G) : Set G) :=
-  CFSG.Walter.J1.mem_normalizer_of_conj_mem c.u_norm_C0
+  mem_normalizer_of_forall c.u_norm_C0
 
 theorem Cfg2W.u_cjL_W (c : Cfg2W G p f z S K₁ K₂ t u H w₁ X₁) : cjL u (WW t X₁) = WW t X₁ := by
   have h : cjL u (CZ t X₁) = CZ t X₁ := cjL_eq_of_mem_normalizer c.u_mem_normalizer_C0
@@ -117,7 +118,7 @@ variable (c : Cfg2W G p f z S K₁ K₂ t u H w₁ X₁)
 
 theorem XsData.mem_normalizer {s : G} {Xs : Subgroup G} (h : XsData z t u X₁ s Xs) {τ : G}
     (hτ : τ ∈ TT z t) : τ ∈ normalizer (Xs : Set G) :=
-  CFSG.Walter.J1.mem_normalizer_of_conj_mem (fun x hx => h.norm_T τ hτ x hx)
+  mem_normalizer_of_forall (fun x hx => h.norm_T τ hτ x hx)
 
 omit [Finite G] in
 theorem XsData.inf_Cu {s : G} {Xs : Subgroup G} (h : XsData z t u X₁ s Xs) :
@@ -162,7 +163,7 @@ theorem Cfg2W.card_W (c : Cfg2W G p f z S K₁ K₂ t u H w₁ X₁) (hq : C0Quo
     (hzt : XsData z t u X₁ (z * t) Xzt) : Nat.card ↥(WW t X₁) = 625 := by
   have hBW := c.bw_T (K := WW t X₁) (c.TT_le_normalizer_W (Subgroup.mem_sup_left (Subgroup.mem_zpowers z)))
     (c.TT_le_normalizer_W (Subgroup.mem_sup_right (Subgroup.mem_zpowers t)))
-    (odd_card_pPrimeCoreOf _)
+    (Stage2.Signalizer.L52Two.odd_card_O _)
   have hC : Nat.card ↥(Xz ⊓ centralizer ({t} : Set G)) = 5 := by
     rw [← c.XX_eq_Xz hq hz]; exact c.XZ_card
   rw [hz.cent, ht.cent, hzt.cent, hC, hz.card, ht.card, hzt.card] at hBW

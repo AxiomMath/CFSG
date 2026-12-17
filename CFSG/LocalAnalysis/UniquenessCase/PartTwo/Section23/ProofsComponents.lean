@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P21b
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P21d
 public import CFSG.GroupTheory.InvertingElements
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Main1
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -22,14 +23,14 @@ theorem uc22s23_exists_two_element {D : Data G} {m : G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨a, q, hqodd, hord⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos m).ne'
   refine ⟨m ^ q, D.M.pow_mem hmM q, ?_,
-    fun b hinv => CFSG.GroupTheory.pow_odd_inverts hinv hqodd⟩
+    fun b hinv => pow_odd_inverts hinv hqodd⟩
   have hdvd : q ∣ orderOf m := ⟨2 ^ a, by rw [hord]; ring⟩
   have hyord : orderOf (m ^ q) = 2 ^ a := by
     rw [orderOf_pow_of_dvd hqodd.pos.ne' hdvd, hord]
     exact Nat.mul_div_cancel _ hqodd.pos
   have hP : IsPGroup 2 (Subgroup.zpowers (m ^ q)) :=
     IsPGroup.of_card (n := a) (by rw [Nat.card_zpowers, hyord])
-  obtain ⟨k, hkM, hk⟩ := UC6.exists_conj_le_of_isSylowOf D.sylowM
+  obtain ⟨k, hkM, hk⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup D.sylowM
     (Subgroup.zpowers_le.mpr (D.M.pow_mem hmM q)) hP
   have hmem : k⁻¹ * m ^ q * k ∈ D.T := hk _ (Subgroup.mem_zpowers _)
   have htC : k⁻¹ * m ^ q * k ∈ Subgroup.centralizer (D.Z : Set G) :=

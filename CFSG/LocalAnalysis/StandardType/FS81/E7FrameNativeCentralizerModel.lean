@@ -88,7 +88,7 @@ theorem exists_perpLevi_map_eq_m0 :
     ((MulAut.conj w).toMonoidHom.comp L7.subtype) = M0
   rw [← Subgroup.map_map, Subgroup.subgroupOf_map_subtype, inf_of_le_left hD, ← hC,
     Subgroup.map_inf_eq _ _ _ (MulAut.conj w).injective,
-    hL, CFSG.SeitzReduction.F4Pilot.map_centralizer_mulEquiv, hwθ]
+    hL, map_centralizer_tri, hwθ]
 
 theorem exists_mulEquiv_perpLevi_m0 :
     Nonempty ((perpLevi .E7 (ZMod 2)) ≃* M0) := by
@@ -205,11 +205,11 @@ theorem inf_centralizer_order_three_jn_zero {z : ModGL .E7 (ZMod 2)}
   have hDimage : (rootSpan .E7 (ZMod 2) (perpRoots .E7)).map
       (MulAut.conj w).toMonoidHom = M0 := by
     rw [← hD, Subgroup.map_inf_eq _ _ _ (MulAut.conj w).injective, hL,
-      CFSG.SeitzReduction.F4Pilot.map_centralizer_mulEquiv, hwθ]
+      map_centralizer_tri, hwθ]
   have hf := congrArg (fun H : Subgroup (ModGL .E7 (ZMod 2)) =>
     H.map (MulAut.conj w).toMonoidHom) h
   rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj w).injective, hL,
-    CFSG.SeitzReduction.F4Pilot.map_centralizer_mulEquiv, Subgroup.map_sup,
+    map_centralizer_tri, Subgroup.map_sup,
     MonoidHom.map_zpowers, haeq, hDimage] at hf
   simpa only [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure] using hf
 

@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.WeakCT.TwistedE6Model
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Roots
 public import CFSG.ClassicalInvolution.ModelFacts.FundPerfectStd
 public import CFSG.ClassicalInvolution.WeakCT.TwistedTransport
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -57,7 +59,7 @@ theorem rootChar_orbitMap_aux (b : Fin (Tag.rank .F4) → kˣ) (v : Fin (Tag.ran
   refine Finset.prod_congr rfl fun m _ => ?_
   rw [Finset.prod_congr rfl (g := fun l => b m ^ v l) (fun l hl => by
     rw [(Finset.mem_filter.1 hl).2])]
-  exact (CFSG.LieType.Steinberg.Adjoint.zpow_finset_sum (b m) _ v).symm
+  exact (zpow_finset_sum (b m) _ v).symm
 
 theorem rootChar_orbitMap (b : Fin (Tag.rank .F4) → kˣ) (v : Fin (Tag.rank .E6) → ℤ) :
     rootChar (τ := TwistTag.E6.tag) (fun l => b (orbitMap l)) v =
@@ -186,22 +188,22 @@ theorem twistedE6_rankOne_perfect (he : 1 ≤ e) (h4 : 4 ≤ p ^ e) (j : Fin (Ta
       _ ≤ (p ^ e) ^ TwistTag.E6.order := Nat.le_self_pow (by decide) _
   fin_cases j
   · have h := CFSG.ClassicalInvolution.WeakCT.rankOne_twistedE6_zero (frobQ p e)
-    have hr := fundPerfect_range_le_commutator (CFSG.ClassicalInvolution.sl2_isPerfect h4F)
+    have hr := range_le_commutator (CFSG.ClassicalInvolution.sl2_isPerfect h4F)
       (CFSG.ClassicalInvolution.WeakCT.nodeHom0 (frobQ p e))
     rw [← h] at hr
     exact hr
   · have h := CFSG.ClassicalInvolution.WeakCT.rankOne_twistedE6_one (frobQ p e)
-    have hr := fundPerfect_range_le_commutator (CFSG.ClassicalInvolution.sl2_isPerfect h4F)
+    have hr := range_le_commutator (CFSG.ClassicalInvolution.sl2_isPerfect h4F)
       (CFSG.ClassicalInvolution.WeakCT.nodeHom1 (frobQ p e))
     rw [← h] at hr
     exact hr
   · have h := CFSG.ClassicalInvolution.WeakCT.rankOne_twistedE6_two (frobQ p e) hθ
-    have hr := fundPerfect_range_le_commutator (CFSG.ClassicalInvolution.sl2_isPerfect h4K)
+    have hr := range_le_commutator (CFSG.ClassicalInvolution.sl2_isPerfect h4K)
       (CFSG.ClassicalInvolution.WeakCT.nodeHom2 (frobQ p e) hθ)
     rw [← h] at hr
     exact hr
   · have h := CFSG.ClassicalInvolution.WeakCT.rankOne_twistedE6_three (frobQ p e) hθ
-    have hr := fundPerfect_range_le_commutator (CFSG.ClassicalInvolution.sl2_isPerfect h4K)
+    have hr := range_le_commutator (CFSG.ClassicalInvolution.sl2_isPerfect h4K)
       (CFSG.ClassicalInvolution.WeakCT.nodeHom3 (frobQ p e) hθ)
     rw [← h] at hr
     exact hr

@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.SiegelRT1Basic
 public import TauCeti.LinearAlgebra.BilinearForm.SymplecticBasis
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -41,7 +43,7 @@ theorem movedSpace_mul_eq_sup_of_commute (hnd : ∀ x : V, (∀ y, polar Qf x y 
       rw [hkx]
       exact hyx (sub_mem_movedSpace y v)
     have hmem' : x (y v - v) = y v - v := by
-      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe,
+      rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap,
         sub_eq_zero] at hmem
       exact hmem
     rw [mul_apply_eq_comp]
@@ -57,7 +59,7 @@ theorem movedSpace_mul_eq_sup_of_commute (hnd : ∀ x : V, (∀ y, polar Qf x y 
       LinearMap.ker ((x : V →ₗ[K] V) - 1) ⊓ LinearMap.ker ((y : V →ₗ[K] V) - 1) := by
     ext v
     simp only [LinearMap.mem_ker, Submodule.mem_inf, LinearMap.sub_apply, one_apply_eq_self,
-      LinearEquiv.coe_coe]
+      LinearEquiv.coe_toLinearMap]
     rw [happ]
     constructor
     · intro h
@@ -226,7 +228,7 @@ theorem finrank_eq_six_of_closure_four (hnd : ∀ x : V, (∀ y, polar Qf x y = 
     (by rw [← map_mul, ← map_mul, hcomm]) (by rwa [← map_mul])
   rw [← hrange, hV, finrank_top] at h7
   have hev : Even (finrank K V) := LinearMap.BilinForm.IsAlt.even_finrank
-    (B := polarBilin Qf) (fun x => polar_self_eq_zero x) (nondegenerate_polarBilin hnd)
+    (B := polarBilin Qf) (fun x => copl_polar_self x) (nondegenerate_polarBilin hnd)
   obtain ⟨r, hr⟩ := hev
   omega
 

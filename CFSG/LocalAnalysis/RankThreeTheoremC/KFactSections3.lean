@@ -34,3 +34,19 @@ structure KFactsA3 (G : Type) [Group G] : Prop where
   noExcl : NoExcludedSection3 G
 
 end CFSG.LocalAnalysis.RankThreeTheoremC
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open CFSG.Open
+open Subgroup
+open scoped MatrixGroups commutatorElement
+
+public theorem notSecExcl3_of_noExcludedSection3 {G : Type} [Group G] (hno : NoExcludedSection3 G)
+    {H : Subgroup G} {N : Subgroup H} [N.Normal] {L : Subgroup (H ⧸ N)}
+    (hq : CFSG.Open.IsQuasisimple L) (hZ : center L = ⊥) : NotSecExcl3 ↥L :=
+  notSecExcl3_of_mulEquiv
+    ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
+    (hno H N L hq)
+
+end CFSG.LocalAnalysis.RankThreeTheoremC

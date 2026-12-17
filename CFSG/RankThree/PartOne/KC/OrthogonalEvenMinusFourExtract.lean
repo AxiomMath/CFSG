@@ -43,7 +43,7 @@ theorem even_minus_four_actual_derived_extraction {K : Type} [Field K] [Finite K
     nlinarith
   have := D.finite_E
   have : CharP E 2 := charP_two_of_algebra (K := K)
-  have : IsSimpleGroup SL(2, E) := sl2_isSimpleGroup hE4
+  have : IsSimpleGroup SL(2, E) := Quasithin.H.Om4.sl2_isSimple hE4
   have : Group.IsPerfect SL(2, E) := sl2_isPerfect hE4
   have : Finite SL(2, E) := inferInstance
   have hρinj := transportHom_injective e (hermFourRho D) hinj

@@ -9,11 +9,6 @@ namespace CFSG.RankThree.PartOne.KE
 
 open Matrix CFSG.ComponentClassification.UnbalancedCatalog.SpChain
 
-theorem minorMap_map {K L : Type} [Field K] [Field L] (f : K →+* L)
-    (M : Matrix (Fin 4) (Fin 4) K) : minorMap (M.map f) = (minorMap M).map f := by
-  ext a b
-  simp only [Matrix.map_apply, minorMap_apply, map_sub, map_mul]
-
 theorem mem_antiSp_of_map_mem {K L : Type} [Field K] [Field L] (f : K →+* L) {g : GL (Fin 4) K}
     (hg : GeneralLinearGroup.map f g ∈ antiSp L) : g ∈ antiSp K := by
   rw [mem_antiSp] at hg ⊢
@@ -92,7 +87,7 @@ theorem suzukiMap_comp_self (b : ℕ) (g : antiSp k) :
     glMat (frobPow k (2 * b + 1) g : GL (Fin 4) k)
   rw [glMat_suzukiMap, glMat_suzukiMap, glMat_frobPow]
   have hf : (fun x : k => x ^ 2 ^ b) = ⇑(iterateFrobenius k 2 b) := rfl
-  rw [hf, minorMap_map, h1, Matrix.map_map, Matrix.map_map]
+  rw [hf, minorMap_map_hom, h1, Matrix.map_map, Matrix.map_map]
   ext i j
   simp only [Matrix.map_apply, Function.comp_apply, iterateFrobenius_def]
   rw [← pow_mul, ← pow_mul]

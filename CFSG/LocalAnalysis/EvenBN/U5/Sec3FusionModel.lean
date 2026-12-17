@@ -343,3 +343,93 @@ theorem involutionsConjIntoV (h : UnitaryFieldData 2 f K) : InvolutionsConjIntoV
   rw [hs', map_mul, map_mul, map_inv]
 
 end CFSG.LocalAnalysis.EvenBN.U5
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.U5
+open Subgroup
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.RankThree.PartOne.U5K.Hyp
+variable {f : ℕ} {K : Type} [Field K]
+
+public theorem burnsideF4m_twoCentralizerV (h : UnitaryFieldData 2 f K)
+    (hZ : center (hypPSU h 2 1) = ⊥) (ρ : MulAut (hypPSU h 2 1))
+    (hρk : ∃ k : ℕ, ρ ^ 2 ^ k = 1) (hρ : ∀ w ∈ Vh h, ρ * w = w * ρ) : ρ ∈ Sh h := by
+  obtain ⟨k, hk⟩ := hρk
+  obtain ⟨x, hxL, hx, hE, hF⟩ := lam_lift_of_central hZ hρ
+  have hxk : x ^ 2 ^ k = 1 :=
+    Phi_injOn_Lam (pow_mem hxL _) (one_mem _) (by rw [map_pow, hx, hk, map_one])
+  have hzz : lmat x (.inr (.inl 0)) (.inr (.inl 0)) = 1 := by
+    have h1 : (psiL h ⟨x, hxL⟩) ^ 2 ^ k = 1 := by
+      rw [← map_pow]
+      have : (⟨x, hxL⟩ : Lam h) ^ 2 ^ k = 1 := Subtype.ext hxk
+      rw [this, map_one]
+    exact eq_one_of_pow_two_pow_eq_one h h1
+  obtain ⟨hxr, hxP, -⟩ := hxL
+  have hP1 : blkP (lmat x) = 1 := by
+    ext a b
+    fin_cases a; fin_cases b
+    exact hzz
+  have hA : lmat x = blk3 1 (blkX (lmat x)) (blkY (lmat x)) 1 (blkQ (lmat x)) 1 := by
+    have h1 := eq_blk3_of_para hxP
+    have hEA : blkA (lmat x) = 1 := hE
+    have hFD : blkD (lmat x) = 1 := hF
+    rwa [hEA, hFD, hP1] at h1
+  obtain ⟨ν, -, -, hgram⟩ := x.2
+  have hg' : ((lmat x).map h.bar)ᵀ * hypGram 2 1 K * lmat x = ν • hypGram 2 1 K := hgram
+  rw [hA] at hg'
+  have hν : ν = 1 := by
+    have e := congrFun (congrFun hg' (.inl 0)) (.inr (.inr 0))
+    simp [Fintype.sum_sum_type, Matrix.mul_apply, hypGram] at e
+    exact e.symm
+  have hgram' : ((blk3 1 (blkX (lmat x)) (blkY (lmat x)) 1 (blkQ (lmat x)) 1).map h.bar)ᵀ *
+      hypGram 2 1 K * blk3 1 (blkX (lmat x)) (blkY (lmat x)) 1 (blkQ (lmat x)) 1 =
+        hypGram 2 1 K := by
+    rw [hg', hν, one_smul]
+  rw [blk3_gram_iff] at hgram'
+  obtain ⟨-, -, hXQ, hYQ⟩ := hgram'
+  set X := blkX (lmat x)
+  set Y := blkY (lmat x)
+  set Q := blkQ (lmat x)
+  have hQ : Q = -(X.map h.bar)ᵀ := by
+    rw [Matrix.map_one _ (map_zero _) (map_one _), Matrix.transpose_one, Matrix.one_mul,
+      Matrix.mul_one] at hXQ
+    rw [eq_neg_iff_add_eq_zero, add_comm]
+    exact hXQ
+  set v : Fin 2 → K := fun i => X i 0 with hv
+  have hXv : X = replicateCol (Fin 1) v := by
+    ext i l
+    fin_cases l
+    rfl
+  have hQv : Q = replicateRow (Fin 1) fun j => -h.bar (v j) := by
+    ext l j
+    fin_cases l
+    rw [hQ]
+    simp [hv]
+  have hcon : Y + (Y.map h.bar)ᵀ = -vecMulVec v fun j => h.bar (v j) := by
+    have := h.charP
+    rw [Matrix.map_one _ (map_zero _) (map_one _), Matrix.transpose_one, Matrix.mul_one,
+      Matrix.one_mul] at hYQ
+    rw [hQv] at hYQ
+    ext i j
+    have e := congrFun (congrFun hYQ i) j
+    simp [Matrix.mul_apply, vecMulVec, h.bar_bar] at e ⊢
+    linear_combination e
+  have hAN : lmat x = oddUni h v Y := by
+    rw [hA, hXv, hQv]
+    rfl
+  obtain ⟨g, hg, hgm⟩ := exists_mem_Ssub hcon
+  have hxg : x = inlG g := by
+    apply Subtype.ext
+    apply SemidirectProduct.ext
+    · apply Units.ext
+      change lmat x = mat g
+      rw [hgm, hAN]
+    · rw [hxr]
+      rfl
+  rw [← hx, hxg, Phi_inlG]
+  exact ⟨g, hg, rfl⟩
+
+end CFSG.LocalAnalysis.EvenBN.U5

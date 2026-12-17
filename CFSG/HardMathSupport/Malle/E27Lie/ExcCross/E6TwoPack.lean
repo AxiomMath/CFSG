@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.Malle.E27Lie.ExcCross.E6TwoData
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Init.Prelude
 
 public section
 
@@ -61,10 +64,6 @@ open CFSG.HardMathSupport.Malle.E27Lie.ExcCross
 
 theorem bandK_eq (a b : Bool) : bandK a b = (a && b) := by cases a <;> rfl
 
-theorem brec_eq {α : Sort _} (f t : α) (b : Bool) :
-    (Bool.rec f t b : α) = if b = true then t else f := by
-  cases b <;> rfl
-
 theorem allNK_iff (n : ℕ) (f : ℕ → Bool) : allNK n f = true ↔ ∀ k < n, f k = true := by
   induction n with
   | zero => simp [allNK]
@@ -85,7 +84,7 @@ theorem anyNK_iff (n : ℕ) (f : ℕ → Bool) : anyNK n f = true → ∃ k < n,
   | succ n ih =>
     intro h
     change (Bool.rec (anyNK n f) true (f n) : Bool) = true at h
-    rw [brec_eq] at h
+    rw [bool_rec_eq] at h
     by_cases hf : f n = true
     · exact ⟨n, Nat.lt_succ_self n, hf⟩
     · rw [ite_eq_right hf] at h
@@ -98,8 +97,6 @@ theorem lnK_eq (x s : ℕ) : lnK x s = x / 2 ^ s % 256 := by
   rw [Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
 
 theorem BAD_eq : BAD = 2 ^ 48 := rfl
-
-theorem shl_eq (a b : ℕ) : Nat.shiftLeft a b = a * 2 ^ b := Nat.shiftLeft_eq a b
 
 def pk (a0 a1 a2 a3 a4 a5 : ℕ) : ℕ :=
   a0 + 256 * a1 + 65536 * a2 + 16777216 * a3 + 4294967296 * a4 + 1099511627776 * a5
@@ -141,13 +138,13 @@ theorem setK_spec {x s old c plus : ℕ} (h : setK x s old c plus < BAD) :
     x < BAD ∧ old + c ≤ plus ∧ plus - (old + c) < 256 ∧
       setK x s old c plus = x - old * 2 ^ s + (plus - (old + c)) * 2 ^ s := by
   unfold setK at h ⊢
-  simp only [brec_eq, Nat.blt_eq, Nat.ble_eq, Nat.add_eq, Nat.sub_eq] at h ⊢
+  simp only [bool_rec_eq, Nat.blt_eq, Nat.ble_eq, Nat.add_eq, Nat.sub_eq] at h ⊢
   by_cases h1 : x < BAD
   · by_cases h2 : old + c ≤ plus
     · by_cases h3 : plus - (old + c) < 256
       · simp only [h1, h2, h3, ite_true]
         refine ⟨trivial, trivial, trivial, ?_⟩
-        simp only [updK, Nat.add_eq, Nat.sub_eq, shl_eq]
+        simp only [updK, Nat.add_eq, Nat.sub_eq, k7_shl]
       · simp [h1, h2, h3] at h
     · simp [h1, h2] at h
   · simp [h1] at h

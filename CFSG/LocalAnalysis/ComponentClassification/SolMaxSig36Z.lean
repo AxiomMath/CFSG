@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36E
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -92,7 +93,7 @@ theorem IsPermAction.exists_lift_oddCentGen_of_two (hρ : IsPermAction θ ρ) [F
       rw [hρ.apply_of_mem hr x, hx]
     let f : ↥M →* Perm (Fin r) := ρ.comp (Subgroup.inclusion le_normalizer)
     have hfx : f x = π := hρx
-    obtain ⟨k, hk, hfk⟩ := exists_pow_odd_of_odd_map f x (by rw [hfx]; exact hodd)
+    obtain ⟨k, hk, hfk⟩ := exists_odd_pow_map_eq f x (by rw [hfx]; exact hodd)
     refine ⟨((x ^ k : ↥M) : X), (x ^ k).2, mem_oddGen ?_ ?_, ?_⟩
     · rw [Subgroup.coe_pow]
       exact pow_mem hxa k

@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.StandardType.GGSixLayerPDivExcTags
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsExcPilotNonsplit
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsExcSixENonsplit
 public import CFSG.LieType.Chevalley.D4TripleA2Lemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -13,22 +17,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
   CFSG.SeitzReduction
 
 namespace LayerPDivExc
-
-theorem mulAut_conj_injective {C : Type*} [Group C] (h : Subgroup.center C = ⊥) :
-    Function.Injective (MulAut.conj : C →* MulAut C) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hgc : g ∈ Subgroup.center C := Subgroup.mem_center_iff.mpr fun x => by
-    have h1 := congrArg (fun φ : MulAut C => φ x) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    calc x * g = g * x * g⁻¹ * g := by rw [h1]
-      _ = g * x := by group
-  rw [h, Subgroup.mem_bot] at hgc
-  exact hgc
-
-theorem centralizer_zpowers_eq {L : Type*} [Group L] (a : L) :
-    Subgroup.centralizer (Subgroup.zpowers a : Set L) = Subgroup.centralizer {a} := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
 
 theorem dvd_of_card_zpowers {L : Type*} [Group L] {K : Type} [Field K] [Finite K] {p : ℕ}
     (hp : p.Prime) {a : L} (ha : a ^ p = 1) (h : Nat.card (Subgroup.zpowers a) = Nat.card K + 1) :
@@ -44,7 +32,7 @@ theorem map_centralizer_eq_of_map_zpowers {L : Type} [Group L] {a g : L} {Y : Su
     (h : (Subgroup.zpowers a).map (MulAut.conj g).toMonoidHom = Y) :
     (Subgroup.centralizer {a}).map (MulAut.conj g).toMonoidHom =
       Subgroup.centralizer (Y : Set L) := by
-  rw [← centralizer_zpowers_eq, LayerFacts.centralizer_eq_comap_map (MulAut.conj g), h,
+  rw [← centralizer_zpowers_om, LayerFacts.centralizer_eq_comap_map (MulAut.conj g), h,
     Subgroup.map_comap_eq_self_of_surjective (MulAut.conj g).surjective]
 
 section Orders
@@ -97,9 +85,9 @@ theorem dvd_card_of_isComponentOf_highNonsplit_F4 [Finite K] [CharP K 2] {p : �
   rw [← Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom)
     (MulAut.conj g).injective]
   refine dvd_card_of_isComponentOf_of_subCoreFamily (LayerExc.isSubCoreFamily_sup_of_centralizer
-    (LayerExc.commute_of_isCyclic hcyc) hYD F4Pilot.isQuasisimple_C3Levi
+    (commute_of_isCyclic hcyc) hYD F4Pilot.isQuasisimple_C3Levi
     F4Pilot.center_C3Levi_eq_bot) (fun _ => ?_) hX'
-  exact (LayerPDiv.dvd_sq_sub_one (Or.inr hpK)).trans (sq_sub_one_dvd_card_rootSpan (j := 1)
+  exact (dvd_sq_sub_one_of_dvd_sub_one_or_add_one (Or.inr hpK)).trans (sq_sub_one_dvd_card_rootSpan (j := 1)
     (EPilot.single_mem_perpRoots (by decide)) (EPilot.neg_single_mem_perpRoots (by decide)))
 
 theorem dvd_card_of_isComponentOf_highNonsplit_E7 [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime)
@@ -117,9 +105,9 @@ theorem dvd_card_of_isComponentOf_highNonsplit_E7 [Finite K] [CharP K 2] {p : �
   rw [← Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom)
     (MulAut.conj g).injective]
   refine dvd_card_of_isComponentOf_of_subCoreFamily (LayerExc.isSubCoreFamily_sup_of_centralizer
-    (LayerExc.commute_of_isCyclic hcyc) hYD E7Pilot.isQuasisimple_perpLevi_E7
+    (commute_of_isCyclic hcyc) hYD E7Pilot.isQuasisimple_perpLevi_E7
     E7Pilot.center_perpLevi_E7_eq_bot) (fun _ => ?_) hX'
-  exact (LayerPDiv.dvd_sq_sub_one (Or.inr hpK)).trans (sq_sub_one_dvd_card_rootSpan (j := 1)
+  exact (dvd_sq_sub_one_of_dvd_sub_one_or_add_one (Or.inr hpK)).trans (sq_sub_one_dvd_card_rootSpan (j := 1)
     (EPilot.single_mem_perpRoots (by decide)) (EPilot.neg_single_mem_perpRoots (by decide)))
 
 theorem dvd_card_of_isComponentOf_highNonsplit_E8 [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime)
@@ -136,9 +124,9 @@ theorem dvd_card_of_isComponentOf_highNonsplit_E8 [Finite K] [CharP K 2] {p : �
   rw [← Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom)
     (MulAut.conj g).injective]
   refine dvd_card_of_isComponentOf_of_subCoreFamily (LayerExc.isSubCoreFamily_sup_of_centralizer
-    (LayerExc.commute_of_isCyclic hcyc) hYD E8Pilot.isQuasisimple_e7Levi
+    (commute_of_isCyclic hcyc) hYD E8Pilot.isQuasisimple_e7Levi
     E8Pilot.center_e7Levi_eq_bot) (fun _ => ?_) hX'
-  exact (LayerPDiv.dvd_sq_sub_one (Or.inr hpK)).trans (sq_sub_one_dvd_card_rootSpan (j := 0)
+  exact (dvd_sq_sub_one_of_dvd_sub_one_or_add_one (Or.inr hpK)).trans (sq_sub_one_dvd_card_rootSpan (j := 0)
     (EPilot.single_mem_perpRoots (by decide)) (EPilot.neg_single_mem_perpRoots (by decide)))
 
 theorem dvd_card_of_isComponentOf_autFix_highNonsplit_E6 [Finite K] [CharP K 2] {p : ℕ}
@@ -147,7 +135,7 @@ theorem dvd_card_of_isComponentOf_autFix_highNonsplit_E6 [Finite K] [CharP K 2] 
     (hX : IsComponentOf X (LayerSixE.autFix (Subgroup.zpowers α))) : p ∣ Nat.card X := by
   obtain ⟨g, Y, hYJ, hcyc, hY, hAY⟩ := hn
   have hpK : p ∣ Nat.card K + 1 := dvd_of_card_zpowers hp hα (by
-    rw [hAY, Subgroup.card_map_of_injective (mulAut_conj_injective center_adjointGroup_eq_bot),
+    rw [hAY, Subgroup.card_map_of_injective (CFSG.conj_injective_of_center_bot center_adjointGroup_eq_bot),
       Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective, hY])
   rw [hAY, LayerSixE.autFix_map_conj] at hX
   have hmap : (Y.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = Y := by
@@ -164,9 +152,9 @@ theorem dvd_card_of_isComponentOf_autFix_highNonsplit_E6 [Finite K] [CharP K 2] 
   rw [← Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom)
     (MulAut.conj g).injective]
   refine dvd_card_of_isComponentOf_of_subCoreFamily (LayerExc.isSubCoreFamily_sup_of_centralizer
-    (LayerExc.commute_of_isCyclic hcyc) hYD E6Pilot.isQuasisimple_a5Levi
+    (commute_of_isCyclic hcyc) hYD E6Pilot.isQuasisimple_a5Levi
     E6Pilot.center_a5Levi_eq_bot) (fun _ => ?_) hX'
-  exact (LayerPDiv.dvd_sq_sub_one (Or.inr hpK)).trans (sq_sub_one_dvd_card_rootSpan (j := 0)
+  exact (dvd_sq_sub_one_of_dvd_sub_one_or_add_one (Or.inr hpK)).trans (sq_sub_one_dvd_card_rootSpan (j := 0)
     (EPilot.single_mem_perpRoots (by decide)) (EPilot.neg_single_mem_perpRoots (by decide)))
 
 end Pilots

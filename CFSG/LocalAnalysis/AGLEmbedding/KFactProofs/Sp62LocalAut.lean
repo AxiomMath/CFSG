@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherGeneration
 public import CFSG.RankThree.PartTwo.KFacts.AutKinds
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -11,7 +12,7 @@ namespace CFSG.AGLEmbedding.KFactProofs.Sp62Local
 open CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
 open CFSG.Assembly.LowTwoRank
-open CFSG.RankThree.PartTwo.KFacts (isInnerAut_congr congr_mulAutConj IsInnerAut)
+open CFSG.RankThree.PartTwo.KFacts (isInnerAut_congr IsInnerAut)
 
 noncomputable def eProj : StatedProj (StatedSp 3 (ZMod 2)) ≃* H6 :=
   (QuotientGroup.quotientMulEquivOfEq

@@ -6,6 +6,9 @@ import CFSG.GroupTheory.ABGLocalTools.ZJFactorization
 import CFSG.GroupTheory.QuasiDihedralFusion.Transport
 import CFSG.GroupTheory.Gorenstein.MaxCardThompson
 public import CFSG.LocalAnalysis.ABGTheoremB.Facts
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Index_6
 
 public section
 
@@ -30,62 +33,6 @@ section General
 
 variable {G : Type u} [Group G]
 
-private theorem normalizer_le_normalizer_thompsonCenter_v2 (P : Subgroup G) :
-    Subgroup.normalizer (P : Set G) ≤ Subgroup.normalizer (CFSG.thompsonCenter P : Set G) :=
-  CFSG.normalizer_le_normalizer_thompsonCenter_of_bounded P
-
-private theorem normalizer_le_normalizer_centralizer_v2 (R : Subgroup G) :
-    Subgroup.normalizer (R : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (R : Set G) : Set G) := by
-  intro n hn
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hc r hr
-    have hrn : n⁻¹ * r * n ∈ R := by
-      have h := (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (R : Set G)).inv_mem hn)
-        r).mp hr
-      simpa using h
-    have h := hc _ hrn
-    calc r * (n * c * n⁻¹) = n * ((n⁻¹ * r * n) * c) * n⁻¹ := by group
-      _ = n * (c * (n⁻¹ * r * n)) * n⁻¹ := by rw [h]
-      _ = n * c * n⁻¹ * r := by group
-  · intro hc r hr
-    have hrn : n * r * n⁻¹ ∈ R := (Subgroup.mem_normalizer_iff.mp hn r).mp hr
-    have h := hc _ hrn
-    calc r * c = n⁻¹ * ((n * r * n⁻¹) * (n * c * n⁻¹)) * n := by group
-      _ = n⁻¹ * ((n * c * n⁻¹) * (n * r * n⁻¹)) * n := by rw [h]
-      _ = c * r := by group
-
-private theorem normalizer_le_normalizer_oddCoreIn_v2 [Finite G] (H : Subgroup G) :
-    Subgroup.normalizer (H : Set G) ≤ Subgroup.normalizer (oddCoreIn H : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hg ⊢
-  have hinj : Function.Injective (MulAut.conj g).toMonoidHom := (MulAut.conj g).injective
-  have hle : (oddCoreIn H).map (MulAut.conj g).toMonoidHom ≤ oddCoreIn H := by
-    apply le_oddCoreIn
-    · exact (Subgroup.map_mono (oddCoreIn_le H)).trans hg.le
-    · rw [← Subgroup.map_equiv_normalizer_eq]
-      exact hg.ge.trans (Subgroup.map_mono (le_normalizer_oddCoreIn H))
-    · rw [Subgroup.card_map_of_injective hinj]
-      exact odd_card_oddCoreIn H
-  exact Subgroup.eq_of_le_of_card_ge hle (Subgroup.card_map_of_injective hinj).ge
-
-private theorem exists_isSylowOf_ge_v2 {p : ℕ} {Q K : Subgroup G} (hQK : Q ≤ K)
-    (hQ : IsPGroup p Q) : ∃ P : Subgroup G, IsSylowOf p P K ∧ Q ≤ P := by
-  obtain ⟨S, hS⟩ := (hQ.comap_subtype (K := K) : IsPGroup p (Q.subgroupOf K)).exists_le_sylow
-  refine ⟨(S : Subgroup K).map K.subtype, ⟨S, rfl⟩, ?_⟩
-  intro q hq
-  exact ⟨⟨q, hQK hq⟩, hS (show (⟨q, hQK hq⟩ : K) ∈ Q.subgroupOf K from hq), rfl⟩
-
-private theorem odd_card_of_isPGroup_v2 [Finite G] {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
-    {X : Subgroup G} (hX : IsPGroup r X) : Odd (Nat.card X) := by
-  have : Fact r.Prime := ⟨hr⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hX
-  rw [hk]
-  exact (hr.eq_two_or_odd'.resolve_left hr2).pow
-
 private theorem le_normalizer_pPrimeCoreIn_sup_thompsonCenter [Finite G] {r : ℕ}
     [Fact r.Prime] (hr2 : r ≠ 2) {H P : Subgroup G} (hcon : IsPConstrained r H)
     (hst : IsPStable r H) (hP : IsSylowOf r P H) :
@@ -108,7 +55,7 @@ private theorem le_normalizer_pPrimeCoreIn_sup_thompsonCenter [Finite G] {r : �
     rw [Subgroup.map_sup, thompsonCenter_map_of_injective H.subtype H.subtype_injective]
     rfl
   rw [← hmap]
-  exact le_normalizer_map_subtype H (K ⊔ Z)
+  exact le_normalizer_map_subtype' H (K ⊔ Z)
 
 private theorem exists_sylow_normalizer_thompsonCenter_mem [Finite G] {r : ℕ} [Fact r.Prime]
     {𝓕 : Set (Subgroup G)} (hne : 𝓕.Nonempty)
@@ -140,7 +87,7 @@ private theorem exists_sylow_normalizer_thompsonCenter_mem [Finite G] {r : ℕ} 
       rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _), hY]
     have hYs : Y.map (Subgroup.normalizer (P : Set G)).subtype ∈ s :=
       ⟨IsPGroup.of_card hYcard, _, hPF,
-        (Subgroup.map_subtype_le Y).trans (normalizer_le_normalizer_thompsonCenter_v2 P)⟩
+        (Subgroup.map_subtype_le Y).trans (RelativeZJ.rzj_normalizer_le_normalizer_thompsonCenter P)⟩
     have h1 := hmax _ hYs
     rw [hYcard] at h1
     exact absurd (h1.trans (hX₀P.trans hn.le))
@@ -161,9 +108,9 @@ theorem exists_sylow_C_normalized (h_C : σ.C ≤ oddCoreIn σ.C ⊔ σ.D) {r : 
   have : Fact r.Prime := ⟨hr⟩
   have hD2 : IsPGroup 2 σ.D := σ.S.isPGroup.to_le σ.D_le_S
   have hDC : σ.D ≤ Subgroup.normalizer (σ.C : Set G) :=
-    inf_le_right.trans (normalizer_le_normalizer_centralizer_v2 σ.T)
+    inf_le_right.trans (normalizer_le_centralizer_normalizer σ.T)
   have hDO : σ.D ≤ Subgroup.normalizer (oddCoreIn σ.C : Set G) :=
-    hDC.trans (normalizer_le_normalizer_oddCoreIn_v2 σ.C)
+    hDC.trans (normalizer_le_normalizer_oddCoreIn_v3 σ.C)
   obtain ⟨P, hP, hDP⟩ := exists_isSylowOf_normalized_of_odd hr hD2 hDO (odd_card_oddCoreIn σ.C)
   refine ⟨P, isSylowOf_iff.mpr ⟨hP.le.trans (oddCoreIn_le σ.C), hP.isPGroup, ?_⟩, hDP⟩
   have hidx : ¬ r ∣ (oddCoreIn σ.C).relIndex σ.C := by
@@ -171,7 +118,7 @@ theorem exists_sylow_C_normalized (h_C : σ.C ≤ oddCoreIn σ.C ⊔ σ.D) {r : 
     have h1 : (oddCoreIn σ.C).relIndex σ.C ∣ (oddCoreIn σ.C).relIndex σ.D := by
       have h := Subgroup.relIndex_mul_relIndex (oddCoreIn σ.C) σ.C (oddCoreIn σ.C ⊔ σ.D)
         (oddCoreIn_le σ.C) h_C
-      rw [sup_comm, relIndex_sup_right_of_le_normalizer hDO] at h
+      rw [sup_comm, QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer hDO] at h
       exact Dvd.intro _ h
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hD2
     have h2 : r ∣ 2 ^ k :=
@@ -192,7 +139,7 @@ theorem exists_sylow_ON_normalized (hσ : σ.IsValid) {r : ℕ} (hr : r.Prime)
   have hDON : σ.D ≤ Subgroup.normalizer (σ.ON : Set G) :=
     (σ.D_le_N hσ).trans σ.N_le_normalizer_ON
   have hYodd : Odd (Nat.card (σ.ON ⊔ P : Subgroup G)) :=
-    odd_card_sup_of_le_normalizer_of_odd hPON σ.odd_card_ON (odd_card_of_isPGroup_v2 hr hr2 hPr)
+    ZStar.TransferReduction.odd_card_sup_of_le_normalizer hPON σ.odd_card_ON (odd_card_of_isPGroup_of_ne_two hr hr2 hPr)
   have hDY : σ.D ≤ Subgroup.normalizer ((σ.ON ⊔ P : Subgroup G) : Set G) :=
     (le_inf hDON hPD).trans (normalizer_inf_normalizer_le_normalizer_sup _ _)
   obtain ⟨R, hR, hPR, hDR⟩ :=
@@ -242,7 +189,7 @@ theorem lemmaV22_of_familyL (hσ : σ.IsValid) (h32 : σ.LemmaIV32)
   have hst : IsPStable r H := h_II61Q r hr hdiv hrp H hH (pPrimeCore_le_Op_p'p.trans hcon.1)
   obtain ⟨R₀, hR₀, hDR₀⟩ := exists_isSylowOf_normalized_of_odd hr hD2
     (hDH.trans (le_normalizer_oddCoreIn H)) (odd_card_oddCoreIn H)
-  obtain ⟨Rs, hRs, hR₀Rs⟩ := exists_isSylowOf_ge_v2 (hR₀.le.trans (oddCoreIn_le H)) hR₀.isPGroup
+  obtain ⟨Rs, hRs, hR₀Rs⟩ := V56.exists_isSylowOf_ge_v6 (hR₀.le.trans (oddCoreIn_le H)) hR₀.isPGroup
   have hinf : Rs ⊓ oddCoreIn H = R₀ :=
     hR₀.eq_of_le (le_inf hR₀Rs hR₀.le) inf_le_right hRs.isPGroup.to_inf_left
   refine ⟨Rs, hRs, hc61 r hr hdiv hexc H hH Rs hRs (by rw [hinf]; exact hDR₀) ?_⟩

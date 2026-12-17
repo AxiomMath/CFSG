@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.S11d.PSUModel
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 

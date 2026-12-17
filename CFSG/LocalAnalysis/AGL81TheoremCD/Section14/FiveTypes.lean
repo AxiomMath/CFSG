@@ -93,7 +93,7 @@ theorem exists_isKComp_of_isComponent {M H : Subgroup G}
     {L : Subgroup (↥H ⧸ CFSG.pPrimeCore 3 ↥H)} (hL : CFSG.IsComponent L)
     (hLM : ¬ L ≤ barInf 3 M H) :
     ∃ J : Subgroup G, IsKComp M H J ∧ ¬ J ≤ M ∧ Nonempty (threeStar J ≃* ↥L) := by
-  obtain ⟨J₀, hJ₀, hJ₀map⟩ := P614.P614K136.exists_isPComponent_map_eq 3 hL
+  obtain ⟨J₀, hJ₀, hJ₀map⟩ := ComponentInitial.exists_isPComponent_of_isComponent 3 hL
   have hJsub : IsPComponentIn 3 (J₀.map H.subtype) H := by
     refine ⟨Subgroup.map_subtype_le J₀, ?_⟩
     have hEq : ((J₀.map H.subtype).subgroupOf H) = J₀ := by

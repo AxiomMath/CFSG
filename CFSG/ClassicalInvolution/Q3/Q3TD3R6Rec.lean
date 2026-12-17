@@ -24,9 +24,6 @@ section Group
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)} {K : Subgroup G} {z : G}
 
-theorem fin_ne_of_val_ne3 {n : ℕ} {a b : Fin n} (h : a.val ≠ b.val) : a ≠ b :=
-  fun e => h (congrArg Fin.val e)
-
 local macro "d6_idx" : tactic =>
   `(tactic| first
     | (simp [DNodes3.adj_def]; done)
@@ -85,10 +82,10 @@ theorem recognition_plus_six3 (c : TCtx3 .POmegaPlus 6 Ω K z) {β : Subgroup G}
   have hKJ : ∀ a (h : a < 6), 2 ≤ a → Commutes K (nd.J ⟨a, h⟩) := by
     intro a h ha
     rw [← h0]
-    exact nd.commutes_of_not_adj (fin_ne_of_val_ne3 (by d6_idx)) (by d6_idx)
+    exact nd.commutes_of_not_adj (Fin.ne_of_val_ne (by d6_idx)) (by d6_idx)
   have hmemz : ∀ a (h : a < 6), 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} :=
     fun a h ha => mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem
-      (commutes_symm (hKJ a h ha))
+      (Commutes.symm (hKJ a h ha))
   have hnb : ∀ a (h : a < 6), 2 ≤ a →
       ∃ b, ∃ hb : b < 6, 2 ≤ b ∧ DNodes3.Adj (⟨a, h⟩ : Fin 6) ⟨b, hb⟩ := by
     intro a h ha
@@ -121,7 +118,7 @@ theorem recognition_plus_six3 (c : TCtx3 .POmegaPlus 6 Ω K z) {β : Subgroup G}
     rw [h0] at this
     exact mem_centralizingMembers_of_commutes hNΩ c.hz.mem this
   have hn45 : Commutes (nd.J ⟨4, by omega⟩) (nd.J ⟨5, by omega⟩) :=
-    nd.commutes_of_not_adj (fin_ne_of_val_ne3 (by d6_idx)) (by d6_idx)
+    nd.commutes_of_not_adj (Fin.ne_of_val_ne (by d6_idx)) (by d6_idx)
   have hN4ne : N ≠ nd.J ⟨4, by omega⟩ := fun h => hN5 (h ▸ hn45)
   have hNlayer : IsLayerMember3 c N :=
     IsLayerMember3.of_not_commutes c hNz (hmemz 4 (by omega) (by omega)) hN4ne hN4
@@ -156,10 +153,10 @@ theorem recognition_plus_six3 (c : TCtx3 .POmegaPlus 6 Ω K z) {β : Subgroup G}
   have hβJ : ∀ a (h : a < 6), 3 ≤ a → Commutes β (nd.J ⟨a, h⟩) := by
     intro a h ha
     rw [← h1]
-    exact nd.commutes_of_not_adj (fin_ne_of_val_ne3 (by d6_idx)) (by d6_idx)
+    exact nd.commutes_of_not_adj (Fin.ne_of_val_ne (by d6_idx)) (by d6_idx)
   have hMβ : Commutes β M := by
     rw [← h1]
-    exact commutes_symm (nd.commK _)
+    exact Commutes.symm (nd.commK _)
   have hstab2 : (locImg Ω z (nd.J ⟨2, by omega⟩)).map
       (locAut hΩ.conjInvariant htz).toMonoidHom = locImg Ω z (nd.J ⟨2, by omega⟩) := by
     rw [locAut_locImg hΩ.conjInvariant htz]
@@ -189,7 +186,7 @@ theorem recognition_plus_six3 (c : TCtx3 .POmegaPlus 6 Ω K z) {β : Subgroup G}
     fun a ha => hlinz (a + 2) (by omega) (a + 3) (by omega) (by omega) (by omega) (by d6_idx)
   have hcomm : ∀ a b, a + 1 < b → b ≤ 2 → Commutes (R a) (R b) := fun a b hab hb =>
     hcommz (a + 2) (by omega) (b + 2) (by omega) (by omega) (by omega)
-      (nd.commutes_of_not_adj (fin_ne_of_val_ne3 (by d6_idx)) (by d6_idx))
+      (nd.commutes_of_not_adj (Fin.ne_of_val_ne (by d6_idx)) (by d6_idx))
   have hM : ∀ a ≤ 2, Commutes RM (R a) := fun a ha => hMcomm (a + 2) (by omega) (by omega)
   have hne : Rtw ≠ R 2 := by
     intro h
@@ -197,7 +194,7 @@ theorem recognition_plus_six3 (c : TCtx3 .POmegaPlus 6 Ω K z) {β : Subgroup G}
     have h2' : nd.J ⟨5, by omega⟩ = nd.J ⟨2 + 2, by omega⟩ :=
       c.eq_of_locImg_eq (hmemz _ _ (by omega)) (hmemz _ _ (by omega))
         (by rw [(hRz 5 (by omega) (by omega)).2, (hRz (2 + 2) (by omega) (by omega)).2, h'])
-    exact nd.ne_J (fin_ne_of_val_ne3 (by simp)) h2'
+    exact nd.ne_J (Fin.ne_of_val_ne (by simp)) h2'
   have hfix : ∀ a, 1 ≤ a → a ≤ 2 → ∀ y ∈ R a, σ (θ y) = θ y := fun a ha1 ha2 y hy =>
     hfixnode (a + 2) (by omega) (by omega) (hβJ (a + 2) (by omega) (by omega)) _
       (by rw [(hRz (a + 2) (by omega) (by omega)).2]; exact ⟨y, hy, rfl⟩)
@@ -216,7 +213,7 @@ theorem recognition_plus_six3 (c : TCtx3 .POmegaPlus 6 Ω K z) {β : Subgroup G}
     refine ⟨θ y, ?_, rfl⟩
     rw [hL]
     exact ⟨y, hy, rfl⟩
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have cq := centralQuot3_plus (m := 6) (by norm_num : 4 ≤ 6)
   have hdimV : 9 ≤ Module.finrank (GaloisField 3 1) (Fin 6 ⊕ Fin 6 → GaloisField 3 1) := by
     rw [finrank_plus3]
@@ -241,7 +238,7 @@ theorem recognition_plus_six3 (c : TCtx3 .POmegaPlus 6 Ω K z) {β : Subgroup G}
           ((Rz b).map (spinAction (quadPlus 6 (GaloisField 3 1)))) :=
       fun a ha b hb ha2 hb2 hab hn =>
       (cq.commutes_iff (hRf' a ha ha2)).mpr (hcommz a ha b hb ha2 hb2
-        (nd.commutes_of_not_adj (fin_ne_of_val_ne3 hab) hn))
+        (nd.commutes_of_not_adj (Fin.ne_of_val_ne hab) hn))
     have ad : ∀ a (ha : a < 6) b (hb : b < 6) (ha2 : 2 ≤ a) (hb2 : 2 ≤ b),
         DNodes3.Adj (⟨a, ha⟩ : Fin 6) ⟨b, hb⟩ →
         ModelAdj (scalars (GaloisField 3 1) (Fin 6 ⊕ Fin 6 → GaloisField 3 1))
@@ -265,7 +262,7 @@ theorem recognition_plus_six3 (c : TCtx3 .POmegaPlus 6 Ω K z) {β : Subgroup G}
     have hN2ne : N ≠ nd.J ⟨2, by omega⟩ := fun h => by
       obtain ⟨wN, hwN⟩ := hΩ.classical N hNΩ
       exact not_commutes_self3 hwN (h ▸ hNc ⟨2, by omega⟩ (by norm_num))
-    have hN5ne : N ≠ nd.J ⟨5, by omega⟩ := fun h => hN4 (h ▸ commutes_symm hn45)
+    have hN5ne : N ≠ nd.J ⟨5, by omega⟩ := fun h => hN4 (h ▸ Commutes.symm hn45)
     refine ⟨i₁, i₂, i₃, hi₁, hi₂, hi₃, ?_⟩
     exact star_twin_of_distinguish' hodd hdimV hic hi₁ hi₂ hi₃ hiS
       (ad 3 (by omega) 2 (by omega) (by omega) (by omega) (by d6_idx))

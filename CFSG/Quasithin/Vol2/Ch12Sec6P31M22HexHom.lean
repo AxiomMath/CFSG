@@ -39,17 +39,4 @@ theorem exists_cover_hom {X : Type} [Group X]
       rw [hker]
       exact Subgroup.map_center_eq α
 
-theorem isSylowTwoOf_map {G M : Type} [Group G] [Group M] (π : G →* M)
-    (hπ : Function.Surjective π) {S : Subgroup G} (hS : CFSG.QuasithinUnique.IsSylowTwoOf S ⊤) :
-    CFSG.QuasithinUnique.IsSylowTwoOf (S.map π) ⊤ := by
-  obtain ⟨-, hp, hodd⟩ := hS
-  have h1 : (S.subgroupOf ⊤).index = S.index := Subgroup.relIndex_top_right (H := S)
-  have h2 : ((S.map π).subgroupOf ⊤).index = (S.map π).index :=
-    Subgroup.relIndex_top_right (H := S.map π)
-  refine ⟨le_top, hp.map π, ?_⟩
-  rw [h2]
-  rw [h1] at hodd
-  intro h
-  exact hodd (h.trans (S.index_map_dvd hπ))
-
 end CFSG.Quasithin.H13.P31Sec.M22Hex

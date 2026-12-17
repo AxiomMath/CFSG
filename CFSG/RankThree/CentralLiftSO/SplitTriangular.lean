@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.CentralLiftSO.CanonicalLift
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitGeometryPositive
 public import CFSG.RankThree.CentralLiftSO.SplitWeyl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -66,7 +67,7 @@ theorem sqTorus_le_posBorel : sqTorus r k ≤ posBorel r k := by
 
 theorem le_normalizer_unipotent {T : Subgroup ((Fin r ⊕ Fin r → k) ≃ₗ[k] (Fin r ⊕ Fin r → k))}
     (hT : T ≤ posBorel r k) : T ≤ Subgroup.normalizer (unipotent r k : Set _) := fun t ht =>
-  mem_normalizer_of_conj (fun _ hu => conj_mem_unipotent_of_mem_posBorel (hT ht) hu)
+  mem_normalizer_of_both (fun _ hu => conj_mem_unipotent_of_mem_posBorel (hT ht) hu)
     (fun _ hu => by
       simpa using conj_mem_unipotent_of_mem_posBorel (hT (inv_mem ht)) hu)
 
@@ -79,7 +80,7 @@ theorem unipotent_inf_torus : unipotent r k ⊓ torus r k = ⊥ := by
     funext i
     apply Units.ext
     have := hd i
-    rw [LinearMap.toMatrix'_apply, LinearEquiv.coe_coe, torusElt_apply] at this
+    rw [LinearMap.toMatrix'_apply, LinearEquiv.coe_toLinearMap, torusElt_apply] at this
     simpa using this
   rw [h1, map_one]
   exact one_mem _
@@ -210,7 +211,7 @@ theorem liftTorus_le_normalizer_liftUnip :
         rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv]
         exact conj_mem_unipotent_of_mem_posBorel
           (torus_le_posBorel (coe_pi_mem_torus hS he)) hu) hx
-  exact fun h hh => mem_normalizer_of_conj (key h hh) (fun x hx => by
+  exact fun h hh => mem_normalizer_of_both (key h hh) (fun x hx => by
     simpa using key h⁻¹ (inv_mem hh) x hx)
 
 theorem coe_liftBorel :

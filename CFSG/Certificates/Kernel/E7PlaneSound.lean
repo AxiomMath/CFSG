@@ -2,6 +2,10 @@ module
 
 public import CFSG.Certificates.Kernel.E7PlaneKit
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KilledPlaneTransport
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public noncomputable section
 
@@ -37,8 +41,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjo
     (∀ i < n, ∀ l < W.length, ∃ c < n, y c = gen W l * y i) ∧
     ∀ i < n, y i ^ p = 1 → y i ≠ 1 → PlaneCheckFact p (y i)
 
-theorem roots_length : e7Certificate.roots.length = 126 := rfl
-
 @[expose] def nib (k j : ℕ) : ℕ := e7Certificate.roots.getD k 0 / 16 ^ j % 16
 
 theorem nib_lt (k j : ℕ) : nib k j < 16 := Nat.mod_lt _ (by norm_num)
@@ -47,25 +49,25 @@ theorem root_apply (k : ℕ) (j : Fin Tag.E7.rank) :
     e7Certificate.root k j = (nib k j : ℤ) - 8 := rfl
 
 theorem isRoot_root7 {k : ℕ} (hk : k < 126) : IsRoot .E7 (e7Certificate.root k) :=
-  RootCertificate.isRoot_root e7Certificate_check k (by rw [roots_length]; exact hk)
+  RootCertificate.isRoot_root CertificateChecks.Batch113.e7Certificate_check k (by rw [RankThree.PartOne.KE.length_e7Certificate_roots]; exact hk)
 
 theorem root_inj {a b : ℕ} (ha : a < 126) (hb : b < 126)
     (h : e7Certificate.root a = e7Certificate.root b) : a = b := by
-  have hn := e7Certificate_checkNodup
+  have hn := CertificateChecks.Batch113.e7Certificate_checkNodup
   simp only [RootCertificate.checkNodup, decide_eq_true_eq] at hn
   exact (List.nodup_map_iff_inj_on List.nodup_range).1 hn a
-    (List.mem_range.2 (by rw [roots_length]; exact ha)) b
-    (List.mem_range.2 (by rw [roots_length]; exact hb)) (by rw [h])
+    (List.mem_range.2 (by rw [RankThree.PartOne.KE.length_e7Certificate_roots]; exact ha)) b
+    (List.mem_range.2 (by rw [RankThree.PartOne.KE.length_e7Certificate_roots]; exact hb)) (by rw [h])
 
 theorem root_basis (j : Fin Tag.E7.rank) : e7Certificate.root j = Pi.single j 1 := by
-  have h := ((RootCertificate.represents_one e7Certificate_check).2 j).2
+  have h := ((RootCertificate.represents_one CertificateChecks.Batch113.e7Certificate_check).2 j).2
   rwa [one_smul, List.getD_eq_getElem _ _ (by rw [List.length_range]; exact j.2),
     List.getElem_range] at h
 
 theorem exists_root_idx {α : Fin Tag.E7.rank → ℤ} (hα : IsRoot .E7 α) :
     ∃ k < 126, e7Certificate.root k = α := by
-  obtain ⟨k, hk, e⟩ := RootCertificate.exists_root_eq e7Certificate_check hα
-  exact ⟨k, by rw [roots_length] at hk; exact hk, e⟩
+  obtain ⟨k, hk, e⟩ := RootCertificate.exists_root_eq CertificateChecks.Batch113.e7Certificate_check hα
+  exact ⟨k, by rw [RankThree.PartOne.KE.length_e7Certificate_roots] at hk; exact hk, e⟩
 
 theorem sum_E7 {M : Type*} [AddCommMonoid M] (g : Fin Tag.E7.rank → M) :
     ∑ j, g j = g ⟨0, by decide⟩ + g ⟨1, by decide⟩ + g ⟨2, by decide⟩ + g ⟨3, by decide⟩ +
@@ -94,7 +96,7 @@ theorem vecOf_eq (k : ℕ) : vecOf (e7Certificate.roots.getD k 0) = orN 7 8 (nib
 
 theorem fld_vrt {k : ℕ} (hk : k < 126) :
     fld (vrt e7Certificate.roots) 56 k = orN 7 8 (nib k) := by
-  rw [vrt, fld_packL (fun c _ => vecOf_lt c) (by rw [roots_length]; exact hk),
+  rw [vrt, fld_packL (fun c _ => vecOf_lt c) (by rw [RankThree.PartOne.KE.length_e7Certificate_roots]; exact hk),
     ← List.getD_eq_getElem _ 0, vecOf_eq]
 
 theorem ln_orN7 {f : ℕ → ℕ} (hf : ∀ i < 7, f i < 2 ^ 8) {j : ℕ} (hj : j < 7) :
@@ -253,9 +255,9 @@ theorem rowRep_simple {i : ℕ} (hi : i < 7) :
   have h := allN_eq_true.1 h1 k hk
   simp only [Nat.beq_eq] at h
   rw [h]
-  obtain ⟨h1, h2⟩ := RootCertificate.image_spec e7Certificate_check
-    (by rw [roots_length]; exact hk) ⟨i, hi⟩
-  rw [roots_length] at h1
+  obtain ⟨h1, h2⟩ := RootCertificate.image_spec CertificateChecks.Batch113.e7Certificate_check
+    (by rw [RankThree.PartOne.KE.length_e7Certificate_roots]; exact hk) ⟨i, hi⟩
+  rw [RankThree.PartOne.KE.length_e7Certificate_roots] at h1
   exact ⟨h1, by rw [simple_smul]; exact h2⟩
 
 theorem rowRep_rowW : ∀ w : List ℕ, (∀ i ∈ w, i < 7) →
@@ -512,24 +514,7 @@ theorem triPairing_smul_basis {f : Fin Tag.E7.rank → ZMod 3} {y : WeylGroup .E
     triPairing f (y • v) = triPairing f v :=
   Z3.ofAdd_eq_ofAdd_iff.1 (hy v)
 
-theorem raw_land (a b : ℕ) : Nat.land a b = a &&& b := rfl
-theorem raw_lor (a b : ℕ) : Nat.lor a b = a ||| b := rfl
-theorem raw_xor (a b : ℕ) : Nat.xor a b = a ^^^ b := rfl
-theorem raw_shiftLeft (a b : ℕ) : Nat.shiftLeft a b = a <<< b := rfl
-theorem raw_shiftRight (a b : ℕ) : Nat.shiftRight a b = a >>> b := rfl
-theorem raw_add (a b : ℕ) : Nat.add a b = a + b := rfl
-theorem raw_mul (a b : ℕ) : Nat.mul a b = a * b := rfl
-
-theorem testBit_one' (i : ℕ) : Nat.testBit 1 i = decide (i = 0) := by
-  rw [← pow_zero 2, Nat.testBit_two_pow]
-  simp only [eq_comm]
-
-theorem testBit_mask_raw (w b : ℕ) :
-    (Nat.sub (Nat.shiftLeft 1 w) 1).testBit b = decide (b < w) := by
-  change (1 <<< w - 1).testBit b = _
-  rw [Nat.one_shiftLeft, Nat.testBit_two_pow_sub_one]
-
-theorem testBit_full (b : ℕ) : full.testBit b = decide (b < 2187) := testBit_mask_raw 2187 b
+theorem testBit_full (b : ℕ) : full.testBit b = decide (b < 2187) := testBit_onesY 2187 b
 
 theorem testBit_fld (X w i k : ℕ) :
     (fld X w i).testBit k = (decide (k < w) && X.testBit (k + w * i)) := by
@@ -552,26 +537,6 @@ theorem testBit_recAnd (X0 : ℕ) (g : ℕ → ℕ) (b : ℕ) : ∀ m,
     · rintro ⟨h0, h1⟩
       exact ⟨⟨h0, fun j hj => h1 j (by omega)⟩, h1 m (by omega)⟩
 
-theorem testBit_recOr (g : ℕ → ℕ) (b : ℕ) : ∀ m,
-    (Nat.rec (motive := fun _ => ℕ) 0 (fun j acc => Nat.lor acc (g j)) m).testBit b = true ↔
-      ∃ j < m, (g j).testBit b = true
-  | 0 => ⟨fun h => by
-      change Nat.testBit 0 b = true at h
-      rw [Nat.zero_testBit] at h
-      exact absurd h (by decide), fun ⟨j, hj, _⟩ => absurd hj (Nat.not_lt_zero j)⟩
-  | m + 1 => by
-    change ((Nat.rec (motive := fun _ => ℕ) 0 (fun j acc => Nat.lor acc (g j)) m) |||
-      g m).testBit b = true ↔ _
-    rw [Nat.testBit_or, Bool.or_eq_true, testBit_recOr g b m]
-    constructor
-    · rintro (⟨j, hj, h⟩ | h)
-      · exact ⟨j, by omega, h⟩
-      · exact ⟨m, by omega, h⟩
-    · rintro ⟨j, hj, h⟩
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
-      · exact Or.inl ⟨j, hj, h⟩
-      · exact Or.inr h
-
 theorem testBit_orN1 {n : ℕ} {f : ℕ → ℕ} (hf : ∀ i < n, f i < 2) (k : ℕ) :
     (orN n 1 f).testBit k = true ↔ k < n ∧ f k = 1 := by
   rcases lt_or_ge k n with hk | hk
@@ -588,9 +553,6 @@ theorem testBit_orN1 {n : ℕ} {f : ℕ → ℕ} (hf : ∀ i < n, f i < 2) (k : 
 theorem toN_eq_one (b : Bool) : toN b = 1 ↔ b = true := by
   cases b <;> simp [toN]
 
-theorem toN_lt (b : Bool) : toN b < 2 := by
-  cases b <;> simp [toN]
-
 theorem isPos_iff (POS k : ℕ) : isPos POS k = true ↔ POS.testBit k = true := by
   change Nat.blt 0 (POS &&& (1 <<< k)) = true ↔ _
   rw [Nat.blt_eq, Nat.one_shiftLeft, Nat.and_two_pow]
@@ -598,7 +560,7 @@ theorem isPos_iff (POS k : ℕ) : isPos POS k = true ↔ POS.testBit k = true :=
 
 theorem testBit_posm (k : ℕ) : (posm (vrt e7Certificate.roots)).testBit k = true ↔
     k < 126 ∧ 0 < height (e7Certificate.root k) := by
-  rw [posm, testBit_orN1 fun i _ => toN_lt _]
+  rw [posm, testBit_orN1 fun i _ => E8Plane.toN_lt _]
   refine and_congr_right fun hk => ?_
   rw [toN_eq_one, Nat.blt_eq, fld_vrt hk, lsum_nib hk, height_root]
   constructor
@@ -611,28 +573,28 @@ theorem testBit_zmask {row p : ℕ} (k : ℕ) :
     (zmask (vrt e7Certificate.roots) (posm (vrt e7Certificate.roots)) row p).testBit k = true ↔
       k < 126 ∧ 0 < height (e7Certificate.root k) ∧
         zorb (vrt e7Certificate.roots) row p k = true := by
-  rw [zmask, testBit_orN1 fun i _ => toN_lt _]
+  rw [zmask, testBit_orN1 fun i _ => E8Plane.toN_lt _]
   refine and_congr_right fun hk => ?_
   rw [toN_eq_one, andB_eq, Bool.and_eq_true, isPos_iff, testBit_posm]
   simp [hk]
 
 theorem testBit_flMask (FLs m x : ℕ) :
     (flMask FLs m).testBit x = true ↔ ∃ c < m, fld FLs 12 c = x := by
-  rw [flMask, testBit_recOr]
+  rw [flMask, orRec_bit]
   refine exists_congr fun c => and_congr_right fun _ => ?_
-  rw [raw_shiftLeft, Nat.testBit_shiftLeft, testBit_one']
+  rw [r_shl, Nat.testBit_shiftLeft, testBit_one']
   simp only [Bool.and_eq_true, decide_eq_true_eq]
   omega
 
 theorem testBit_rkf (KRT FLs m : ℕ) {c k : ℕ} (hc : c < m) (hk : k < 126) :
     (rkf KRT FLs m).testBit (126 * c + k) = true ↔
       (fld KRT 6561 k).testBit (fld FLs 12 c) = true := by
-  rw [rkf, testBit_recOr]
+  rw [rkf, orRec_bit]
   constructor
   · rintro ⟨k', hk', h⟩
-    rw [letN_eq, testBit_recOr] at h
+    rw [letN_eq, orRec_bit] at h
     obtain ⟨c', hc', h⟩ := h
-    simp only [raw_shiftLeft, raw_land, raw_shiftRight, raw_add, raw_mul, Nat.testBit_shiftLeft,
+    simp only [CFSG.r_shl, raw_land, Nat.shiftRight_eq, CFSG.r_add, CFSG.r_mul, Nat.testBit_shiftLeft,
       Nat.testBit_and, Nat.testBit_shiftRight, testBit_one', Bool.and_eq_true,
       decide_eq_true_eq] at h
     obtain ⟨h1, h2, h3⟩ := h
@@ -640,9 +602,9 @@ theorem testBit_rkf (KRT FLs m : ℕ) {c k : ℕ} (hc : c < m) (hk : k < 126) :
     rwa [h3, add_zero] at h2
   · intro h
     refine ⟨k, hk, ?_⟩
-    rw [letN_eq, testBit_recOr]
+    rw [letN_eq, orRec_bit]
     refine ⟨c, hc, ?_⟩
-    simp only [raw_shiftLeft, raw_land, raw_shiftRight, raw_add, raw_mul, Nat.testBit_shiftLeft,
+    simp only [CFSG.r_shl, raw_land, Nat.shiftRight_eq, CFSG.r_add, CFSG.r_mul, Nat.testBit_shiftLeft,
       Nat.testBit_and, Nat.testBit_shiftRight, testBit_one', Bool.and_eq_true,
       decide_eq_true_eq]
     exact ⟨le_rfl, by rwa [Nat.sub_self, add_zero], Nat.sub_self _⟩
@@ -713,7 +675,7 @@ theorem orthB_sound {a b : ℕ} (ha : a < 126) (hb : b < 126)
   have hlb : ∀ j, j < 7 → ln (orN 7 8 (nib b)) j = nib b j := fun j hj => ln_orN7 (nib_lt8 b) hj
   have hlab : ∀ j, j < 7 → ln (orN 7 8 (fun j => nib a j + nib b j)) j = nib a j + nib b j :=
     fun j hj => ln_orN7 (fun i _ => by have := nib_lt a i; have := nib_lt b i; norm_num; omega) hj
-  simp only [raw_add, raw_mul, dot7_eq, degS, edgeS, eT, hab, lsum_nib ha, lsum_nib hb] at h
+  simp only [CFSG.r_add, CFSG.r_mul, dot7_eq, degS, edgeS, eT, hab, lsum_nib ha, lsum_nib hb] at h
   simp (disch := omega) only [hla, hlb, hlab] at h
   have h' := congrArg (Nat.cast : ℕ → ℤ) h
   push_cast at h'
@@ -739,7 +701,7 @@ theorem sgnB_sound {row a b : ℕ} (hc : f7 row a < 126) (hb : b < 126)
   rcases h with h | h
   · exact Or.inl (by rw [h])
   · right
-    rw [fld_vrt hc, fld_vrt hb, two_b8, raw_add,
+    rw [fld_vrt hc, fld_vrt hb, two_b8, r_add,
       orN7_add (nib_lt8 _) (nib_lt8 _) (fun i _ => nib_add_lt _ _ i)] at h
     have hd : ∀ j < 7, nib (f7 row a) j + nib b j = 16 := fun j hj => by
       rw [← orN_digit (w := 8) (fun i _ => nib_add_lt (f7 row a) b i) hj, h,
@@ -843,7 +805,7 @@ theorem hardB_sound {row p F H : ℕ} {y : WeylGroup .E7} (hR : RowRep row y) (h
         (posm (vrt e7Certificate.roots))).testBit k = true ↔
           k = f7 T 0 ∨ k = f7 T 1 ∨ k = f7 T 2 := fun k => by
       rw [hKBe]
-      simp only [raw_lor, raw_shiftLeft, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow,
+      simp only [raw_lor, CFSG.r_shl, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow,
         Bool.or_eq_true, decide_eq_true_eq]
       tauto
     have hg : ∀ k, k = f7 T 0 ∨ k = f7 T 1 ∨ k = f7 T 2 → k < 126 ∧
@@ -941,7 +903,7 @@ theorem sylK_facts {p n i0 : ℕ} {W : List (List ℕ)} {R : List ℕ} (hp : 0 <
       Nat.land (Nat.shiftRight (Nat.shiftRight (R.getD i 0) 882) 15) 511 = fld DT 9 q + 1 →
       Nat.land (Nat.shiftRight (R.getD i 0) 897) 511 =
         Nat.land (Nat.shiftRight (R.getD q 0) 897) 511 + 1 := fun i q hq hd => by
-    rw [← hDT _ hq, ← hd, raw_land, raw_land, raw_shiftRight, raw_shiftRight, raw_shiftRight,
+    rw [← hDT _ hq, ← hd, raw_land, raw_land, Nat.shiftRight_eq, Nat.shiftRight_eq, Nat.shiftRight_eq,
       ← Nat.shiftRight_add]
   have hgen : ∀ l < W.length, RowRep (fld GT 882 l) (gen W l) := fun l hl => by
     have hl' : ∀ i ∈ W.getD l [], i < 7 := hWl _ (by
@@ -953,7 +915,7 @@ theorem sylK_facts {p n i0 : ℕ} {W : List (List ℕ)} {R : List ℕ} (hp : 0 <
   have hr := fun i (hi : i < R.length) => hrec i hi
   simp only [zero_add, recB, letB_eq, letN_eq, andB_eq, Bool.and_eq_true, ifB_true, impB_true,
     notB_true, Nat.beq_eq, Nat.blt_eq, allN_eq_true, compL_eq, land_rowM, land_tupM,
-    mod_882_49, raw_shiftRight] at hr
+    mod_882_49, Nat.shiftRight_eq] at hr
   set n := R.length
   have hkey : ∀ a b, a < b → b < n → R.getD a 0 % 2 ^ 49 < R.getD b 0 % 2 ^ 49 := by
     intro a b hab hb
@@ -1105,13 +1067,10 @@ private theorem iform_neg_left' (x y : Fin Tag.E7.rank → ℤ) : iform (-x) y =
   have h := iform_smul_left (-1) x y
   rwa [neg_one_smul, neg_one_mul] at h
 
-private theorem iform_neg_right' (x y : Fin Tag.E7.rank → ℤ) : iform x (-y) = -iform x y := by
-  rw [iform_comm, iform_neg_left', iform_comm]
-
 private theorem iform_eq_zero_of_pm {u v u' v' : Fin Tag.E7.rank → ℤ} (hu : u = u' ∨ u = -u')
     (hv : v = v' ∨ v = -v') (h : iform u v = 0) : iform u' v' = 0 := by
   rcases hu with rfl | rfl <;> rcases hv with rfl | rfl <;>
-    simpa only [iform_neg_left', iform_neg_right', neg_neg, neg_eq_zero] using h
+    simpa only [iform_neg_left', SeitzReduction.E7Pilot.iform_neg_right_E7, neg_neg, neg_eq_zero] using h
 
 private theorem triPairing_neg_eq_zero {b : Fin Tag.E7.rank → ZMod 3} {v : Fin Tag.E7.rank → ℤ}
     (hv : triPairing b v = 0) : triPairing b (-v) = 0 := by

@@ -4,6 +4,10 @@ public import CFSG.GH74.Generic.BProg.B3.Thm9S45Fusion
 public import CFSG.GH74.Generic.S45.LDiagMain
 public import CFSG.GH74.Generic.BProg.Vocab
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrSourceChange
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.GH74.Generic.S3.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -158,7 +162,7 @@ theorem map_eq_of_KCent {X U : Type} [Group X] [Finite X] [Group U] {K : Subgrou
     rw [h2] at h1
     have hSCt : S ≤ Ct := (Subgroup.commutator_le_self H₀).trans inf_le_right
     have h3 : ((W.map f).subgroupOf S).IsSubnormal :=
-      TwoThin.isSubnormal_inf_subgroupOf h1 hSCt
+      isSubnormal_inf_subgroupOf h1 hSCt
     rcases Subgroup.IsSubnormal.eq_bot_or_top_of_isSimpleGroup hSsimple h3 with h | h
     · exfalso
       have hmem : (⟨f e, hBS ⟨e, heW, rfl⟩⟩ : ↥S) ∈ (W.map f).subgroupOf S := ⟨e, heW, rfl⟩
@@ -212,8 +216,8 @@ theorem false_of_diagonal_pumpup_H {x v : G} (hxord : orderOf x = 2) (hvord : or
   have hBtLt : conjSub t⁻¹ B ≠ conjSub t⁻¹ L := fun h => hBL (by
     have := congrArg (conjSub t⁻¹) h
     rwa [hinvol, hinvol] at this)
-  have hcomm2 := comm_sup_sup (comm_of_ne_components hB hL hBL) (comm_of_ne_components hB hLt hBLt)
-    (comm_of_ne_components hBt hL hBtL) (comm_of_ne_components hBt hLt hBtLt)
+  have hcomm2 := comm_sup_sup (RankThree.GF2n.Stroth80.comm_of_ne_component hB hL hBL) (RankThree.GF2n.Stroth80.comm_of_ne_component hB hLt hBLt)
+    (RankThree.GF2n.Stroth80.comm_of_ne_component hBt hL hBtL) (RankThree.GF2n.Stroth80.comm_of_ne_component hBt hLt hBtLt)
   have hBq : CFSG.Assembly.IsQuasisimple ↥B := assembly_isQuasisimple_of_isComponent hB
   have hΔq := isQuasisimple_range_swapDiag hAB' hBq
   have hΔperf : ⁅(swapDiag hAB').range, (swapDiag hAB').range⁆ = (swapDiag hAB').range :=
@@ -267,14 +271,14 @@ theorem false_of_diagonal_pumpup_H {x v : G} (hxord : orderOf x = 2) (hvord : or
   have heU2 : eU * eU = 1 := Subtype.ext he2
   have heU1 : eU ≠ 1 := fun h => he1 (congrArg Subtype.val h)
   have hfe : f₁ eU ≠ 1 := fun h =>
-    he1 (eq_one_of_proj_eq_one_of_sq (v := x) (hWY heW).1 h he2)
+    he1 (Thm9S45Fusion.eq_one_of_proj_one_sq (x := x) (hWY heW).1 h he2)
   have ht1ord : orderOf (proj x ⟨v, hvx⟩) = 2 := by
     refine orderOf_eq_prime ?_ ?_
     · rw [sq, ← map_mul]
       have : (⟨v, hvx⟩ * ⟨v, hvx⟩ : ↥(centralizer ({x} : Set G))) = 1 := Subtype.ext hv2
       rw [this, map_one]
     · intro h1
-      exact hv1 (eq_one_of_proj_eq_one_of_sq (v := x) hvx h1 hv2)
+      exact hv1 (Thm9S45Fusion.eq_one_of_proj_one_sq (x := x) hvx h1 hv2)
   have hfc : ∀ u : ↥X₀, f₁ u * proj x ⟨v, hvx⟩ = proj x ⟨v, hvx⟩ * f₁ u := by
     intro u
     rw [hf₁, ← map_mul, ← map_mul]
@@ -323,47 +327,24 @@ section Translate
 
 variable {G : Type} [Group G] [Finite G] {x : G} {K : Subgroup G}
 
-theorem isPCompIn_of_le {H H' K : Subgroup G} (h : IsPCompIn 2 H K) (hKH' : K ≤ H') (hH'H : H' ≤ H) :
-    IsPCompIn 2 H' K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ⟨hKH', ?_⟩
-  have h2 : K.subgroupOf H ≤ H'.subgroupOf H := fun x hx => hKH' hx
-  have h3 := CFSG.ComponentClassification.CatalogueBPrimeJoin.pComponent_restrict_overgroup 2 h.2 h2
-  exact (CFSG.ComponentClassification.UnbalancedCorr.isPComponent_subgroupOf_subgroupOf_iff' hH'H 2
-    Nat.prime_two).mp h3
-
-theorem pLayerOf_self {X K : Subgroup G} (hK : IsPCompIn 2 X K) : pLayerOf 2 K = K :=
-  le_antisymm (sSup_le fun _ hL => hL.1) (le_sSup (isPCompIn_of_le hK le_rfl hK.1))
-
-theorem isComponent_imgBar (hK : IsPCompIn 2 (centralizer ({x} : Set G)) K) :
-    IsComponent (S3.imgBar x K) :=
-  TwoThin.isComponent_map_barMk (TwoThin.isPCompIn_two_iff.mp hK).2
-
-theorem exists_equiv_imgBar (hK : IsPCompIn 2 (centralizer ({x} : Set G)) K) :
-    Nonempty ((↥K ⧸ pPrimeCore 2 ↥K) ≃* ↥(S3.imgBar x K)) := by
-  obtain ⟨hKC, K', -, hsub, -⟩ := hK
-  obtain ⟨e1⟩ := TwoThin.hat_equiv_map (M := K.subgroupOf (centralizer ({x} : Set G))) hsub
-  obtain ⟨e2⟩ := TwoThin.hat_equiv_subgroupOf hKC
-  exact ⟨e2.trans e1⟩
-
 theorem kbar_data
     (hyp : Hyp2 G) (hx : orderOf x = 2) (hKC : IsPCompIn 2 (centralizer ({x} : Set G)) K)
     (hP : QShape4 (↥K ⧸ pPrimeCore 2 ↥K) ∨ QShape5 (↥K ⧸ pPrimeCore 2 ↥K)) :
     KData (CentralizerBar x) (S3.imgBar x K) (xbar x) ∧ KCent ↥(S3.imgBar x K) := by
-  have hcomp : IsComponent (S3.imgBar x K) := isComponent_imgBar hKC
-  obtain ⟨e⟩ := exists_equiv_imgBar hKC
+  have hcomp : IsComponent (S3.imgBar x K) := S3Fusion.isComponent_imgBar hKC
+  obtain ⟨e⟩ := B1.PilotS5.hat_equiv_imgBar hKC
   have hj : IsJ1OrRee ↥(S3.imgBar x K) := by
     rcases hP with hP4 | hP5
     · obtain ⟨f, hf⟩ := hP4
-      exact Or.inr ⟨f, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hf⟩
+      exact Or.inr ⟨f, LieModel.of_mulEquiv e hf⟩
     · obtain ⟨e'⟩ := hP5
       exact Or.inl ⟨e.symm.trans e'⟩
   have hKB := b_S45_KFacts ↥(S3.imgBar x K) hj
-  have hnab := exists_noncomm_of_isQuasisimple hcomp.1
+  have hnab := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hcomp.1
   have hnot : xbar x ∉ S3.imgBar x K := by
     intro hmem
     have : (⟨xbar x, hmem⟩ : ↥(S3.imgBar x K)) = 1 := by
-      apply eq_one_of_central_of_simple hKB.1 hnab
+      apply eq_one_of_central_simple hKB.1 hnab
       intro w
       exact Subtype.ext (xbar_comm x w)
     exact xbar_ne_one hx (congrArg Subtype.val this)
@@ -424,9 +405,9 @@ theorem not_conj_of_components {x y : G} {Kb : Subgroup (CentralizerBar x)}
     hd.component_eq (CFSG.LocalCores.isComponent_map_mulEquiv e.symm hL')
   apply hne
   calc L = (L.map e.symm.toMonoidHom).map e.symm.symm.toMonoidHom :=
-        (CFSG.LocalCores.map_map_symm e.symm L).symm
+        (LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv e.symm L).symm
     _ = (L'.map e.symm.toMonoidHom).map e.symm.symm.toMonoidHom := by rw [h1, h2]
-    _ = L' := CFSG.LocalCores.map_map_symm e.symm L'
+    _ = L' := LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv e.symm L'
 
 end Conjugate
 
@@ -459,12 +440,12 @@ theorem piC_mem_or_of_mem_sup (hx : orderOf x = 2) (hKC : IsPCompIn 2 (centraliz
     intro k hk
     refine ⟨hKC.1 hk, ?_⟩
     rw [piC_of_mem x (hKC.1 hk)]
-    exact mem_sup_left ⟨⟨k, hKC.1 hk⟩, hk, rfl⟩
+    exact Subgroup.mem_sup_left ⟨⟨k, hKC.1 hk⟩, hk, rfl⟩
   have hxle : zpowers x ≤ Pre x (Kb ⊔ zpowers (xbar x)) := by
     rw [zpowers_le]
     refine ⟨hxC, ?_⟩
     rw [piC_x]
-    exact mem_sup_right (mem_zpowers _)
+    exact Subgroup.mem_sup_right (mem_zpowers _)
   have hyD : y ∈ Pre x (Kb ⊔ zpowers (xbar x)) := sup_le hKle hxle hy
   refine ⟨hyD.1, ?_⟩
   have hmem := hyD.2
@@ -505,7 +486,7 @@ theorem pumpupY_isTwoComponent_of_vertical {s : Y} {Λ : Subgroup Y}
   obtain ⟨L', hL'2, hL'map⟩ := OddKernelTwoComponents.exists_lift (TwoThin.barMk Y)
     TwoThin.barMk_surjective TwoThin.odd_card_ker_barMk L hLtwo
   have hJchain : Open.IsSubnormal (TwoThin.pumpupY Λ) ⊤ :=
-    Components.chain_of_mathlib_subnormal hJsub
+    Open.IsSubnormal.of_mathlib hJsub
   have hL'J : L' ≤ TwoThin.pumpupY Λ :=
     TwoComponentSubnormal.le_of_odd_kernel_map_le (TwoThin.barMk Y) TwoThin.barMk_surjective
       TwoThin.odd_card_ker_barMk L' (TwoThin.pumpupY Λ) hL'2 hJchain (by rw [hL'map]; exact hLJ)
@@ -590,10 +571,10 @@ theorem thm9_s45
   have hHX := TwoThin.isPCompIn_two_iff.mp hH
   have hXW : K ⊓ centralizer ({y} : Set G) ≤ W := le_inf (inf_le_left.trans hKC.1) inf_le_right
   have hKsub : (K.subgroupOf (centralizer ({x} : Set G))).IsSubnormal :=
-    Components.mathlib_subnormal_of_chain (TwoThin.isPCompIn_two_iff.mp hKC).2.1
+    Open.IsSubnormal.mathlib (TwoThin.isPCompIn_two_iff.mp hKC).2.1
       Subgroup.IsSubnormal.top
   have hsub : ((K ⊓ centralizer ({y} : Set G)).subgroupOf W).IsSubnormal := by
-    have h1 := TwoThin.isSubnormal_inf_subgroupOf hKsub (inf_le_left : W ≤ centralizer ({x} : Set G))
+    have h1 := isSubnormal_inf_subgroupOf hKsub (inf_le_left : W ≤ centralizer ({x} : Set G))
     have h2 : (K ⊓ centralizer ({y} : Set G)).subgroupOf W = K.subgroupOf W := by
       ext a
       simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf]
@@ -609,7 +590,7 @@ theorem thm9_s45
   have hΛ2 := TwoThin.isTwoComponent_centralizer_mk hHU hxy
   obtain ⟨hΛE, hJsub, L, hL, hcases, hLJ, hLsJ, hK'⟩ := TwoThin.pumpupY_structure hs hΛC hΛ2
   have hJeq : pumpUp 2 H y = (TwoThin.pumpupY (H.subgroupOf Yc)).map Yc.subtype := by
-    rw [TwoThin.pumpUp_eq_map_pumpupY, inf_eq_left.2 hHy, pLayerOf_self hH]
+    rw [TwoThin.pumpUp_eq_map_pumpupY, inf_eq_left.2 hHy, C3.Layer1.PumpH1.pLayerOf_self hH]
   refine ⟨?_, ?_⟩
   · rcases hcases with ⟨-, hΛL⟩ | ⟨hne, hAB, hdiag⟩
     ·
@@ -646,7 +627,7 @@ theorem thm9_s45
         rw [← piC_of_mem x hyC]
         exact hyKb
       have hWsub : (H.subgroupOf W).IsSubnormal :=
-        Components.mathlib_subnormal_of_chain (TwoThin.isPCompIn_two_iff.mp hHU).2.1
+        Open.IsSubnormal.mathlib (TwoThin.isPCompIn_two_iff.mp hHU).2.1
           Subgroup.IsSubnormal.top
       have hWperf : ⁅H, H⁆ = H :=
         TwoThin.commutator_self_of_isTwoComponent hHU.1 (TwoThin.isPCompIn_two_iff.mp hHU).2

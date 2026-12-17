@@ -2,6 +2,11 @@ module
 
 public import CFSG.Dihedral.Glauberman.DicksonMaxNode
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -9,50 +14,6 @@ namespace CFSG.GH74.GLS.IVK.Proofs2
 
 open Subgroup
 open scoped commutatorElement Pointwise
-
-theorem eq_of_orderOf_two_of_isCyclic {G : Type*} [Group G] [Finite G] [IsCyclic G] {x y : G}
-    (hx : orderOf x = 2) (hy : orderOf y = 2) : x = y := by
-  classical
-  have := Fintype.ofFinite G
-  have hle := IsCyclic.card_pow_eq_one_le (α := G) (n := 2) (by norm_num)
-  by_contra hne
-  have hx1 : x ≠ 1 := fun h => by rw [h, orderOf_one] at hx; omega
-  have hy1 : y ≠ 1 := fun h => by rw [h, orderOf_one] at hy; omega
-  have hsub : ({1, x, y} : Finset G) ⊆ Finset.univ.filter (fun a => a ^ 2 = 1) := by
-    intro a ha
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ha
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases ha with rfl | rfl | rfl
-    · exact one_pow 2
-    · rw [← hx]; exact pow_orderOf_eq_one _
-    · rw [← hy]; exact pow_orderOf_eq_one _
-  have hcard : ({1, x, y} : Finset G).card = 3 := by
-    rw [Finset.card_eq_three]
-    exact ⟨1, x, y, hx1.symm, hy1.symm, hne, rfl⟩
-  have h2 := Finset.card_le_card hsub
-  omega
-
-theorem commutator_mem_of_sup_eq_top {M : Type*} [Group M] (E C : Subgroup M) [E.Normal]
-    (hC : IsCyclic C) (hsup : E ⊔ C = ⊤) (g h : M) : ⁅g, h⁆ ∈ E := by
-  have hmem : ∀ x : M, ∃ c ∈ C, (x : M ⧸ E) = (c : M ⧸ E) := by
-    intro x
-    have hx : x ∈ (E : Set M) * (C : Set M) := by
-      rw [← Subgroup.normal_mul, hsup]
-      exact Set.mem_univ x
-    obtain ⟨e, he, c, hc, rfl⟩ := hx
-    refine ⟨c, hc, ?_⟩
-    rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff e).mpr he, one_mul]
-  obtain ⟨c₁, hc₁, h₁⟩ := hmem g
-  obtain ⟨c₂, hc₂, h₂⟩ := hmem h
-  have hcomm : c₁ * c₂ = c₂ * c₁ := by
-    have := (IsCyclic.commGroup (α := C)).mul_comm ⟨c₁, hc₁⟩ ⟨c₂, hc₂⟩
-    exact congrArg Subtype.val this
-  have : QuotientGroup.mk' E ⁅g, h⁆ = 1 := by
-    have e1 : QuotientGroup.mk' E g = QuotientGroup.mk' E c₁ := h₁
-    have e2 : QuotientGroup.mk' E h = QuotientGroup.mk' E c₂ := h₂
-    rw [map_commutatorElement, e1, e2, ← map_commutatorElement,
-      commutatorElement_eq_one_iff_mul_comm.mpr hcomm, map_one]
-  exact (QuotientGroup.eq_one_iff _).mp this
 
 theorem eq_one_of_mem_elemAb_of_sq {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {M : Type*} [Group M]
     (E : Subgroup M) [hE : CFSG.IsElementaryAbelian p E] {a : M} (ha : a ∈ E) (ha2 : a * a = 1) :
@@ -71,12 +32,6 @@ section PSL
 open CFSG.Glauberman.Dickson.MaxNode CFSG.BenderSuzuki.MatrixGroups CFSG.PSL2Table
 
 variable {F : Type} [Field F] [Finite F] {p f : ℕ} [hp : Fact p.Prime]
-
-theorem mul_self_eq_one_of_orderOf_eq_two {G : Type*} [Group G] {x : G} (h : orderOf x = 2) :
-    x * x = 1 := by
-  have := pow_orderOf_eq_one x
-  rw [h, pow_two] at this
-  exact this
 
 theorem not_klein_le_borel (hF : Nat.card F = p ^ f) (hp2 : p ≠ 2) {M : Subgroup (PSL2MatrixGroup F)}
     {c : PSL2MatrixGroup F} (hM : M = (borel F).map (MulAut.conj c).toMonoidHom)
@@ -107,7 +62,7 @@ theorem not_klein_le_borel (hF : Nat.card F = p ^ f) (hp2 : p ≠ 2) {M : Subgro
   have hcomm' : a' * b' = b' * a' := Subtype.ext hcomm
   have hq : ∀ x : ↥M, orderOf x = 2 → orderOf (QuotientGroup.mk x : ↥M ⧸ E) = 2 := by
     intro x hx
-    have hx1 : x * x = 1 := mul_self_eq_one_of_orderOf_eq_two hx
+    have hx1 : x * x = 1 := mul_self_of_orderOf_eq_two hx
     have hne : (QuotientGroup.mk x : ↥M ⧸ E) ≠ 1 := by
       intro h
       have := eq_one_of_mem_elemAb_of_sq hp2 E ((QuotientGroup.eq_one_iff x).mp h) hx1
@@ -119,8 +74,8 @@ theorem not_klein_le_borel (hF : Nat.card F = p ^ f) (hp2 : p ≠ 2) {M : Subgro
     rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_mul, QuotientGroup.mk_inv, hEq]
     simp
   have hsq : (a'⁻¹ * b') * (a'⁻¹ * b') = 1 := by
-    have ha1 : a' * a' = 1 := mul_self_eq_one_of_orderOf_eq_two ha'2
-    have hb1 : b' * b' = 1 := mul_self_eq_one_of_orderOf_eq_two hb'2
+    have ha1 : a' * a' = 1 := mul_self_of_orderOf_eq_two ha'2
+    have hb1 : b' * b' = 1 := mul_self_of_orderOf_eq_two hb'2
     have hinv : a'⁻¹ = a' := inv_eq_of_mul_eq_one_right ha1
     rw [hinv]
     calc a' * b' * (a' * b') = a' * (b' * a') * b' := by group
@@ -141,27 +96,6 @@ open CFSG.Glauberman.Dickson CFSG.Glauberman.Dickson.MaxUp CFSG.BenderSuzuki.Mat
   CFSG.GorensteinWalter
 
 variable {F : Type} [Field F] [Finite F] {p f : ℕ} [hp : Fact p.Prime]
-
-theorem even_mul_sq_sub_one {u : ℕ} (hu : Odd u) : Even (u * (u ^ 2 - 1)) := by
-  obtain ⟨k, rfl⟩ := hu
-  have h : (2 * k + 1) ^ 2 - 1 = 4 * (k * (k + 1)) := by
-    have : (2 * k + 1) ^ 2 = 4 * (k * (k + 1)) + 1 := by ring
-    omega
-  rw [h]
-  exact Even.mul_left (Even.mul_right (by decide : Even 4) _) _
-
-theorem even_half_mul_sq_sub_one {u : ℕ} (hu : Odd u) : Even (u * (u ^ 2 - 1) / 2) := by
-  obtain ⟨k, rfl⟩ := hu
-  have h : (2 * k + 1) ^ 2 - 1 = 4 * (k * (k + 1)) := by
-    have : (2 * k + 1) ^ 2 = 4 * (k * (k + 1)) + 1 := by ring
-    omega
-  rw [h]
-  have : (2 * k + 1) * (4 * (k * (k + 1))) / 2 = 2 * ((2 * k + 1) * (k * (k + 1))) := by
-    have : (2 * k + 1) * (4 * (k * (k + 1))) = 2 * (2 * ((2 * k + 1) * (k * (k + 1)))) := by ring
-    rw [this]
-    exact Nat.mul_div_cancel_left _ (by norm_num)
-  rw [this]
-  exact ⟨(2 * k + 1) * (k * (k + 1)), by ring⟩
 
 theorem mem_of_pow_eq_one_of_normal_sylow {G : Type*} [Group G] [Finite G] {p m : ℕ} [Fact p.Prime]
     (N : Subgroup G) [N.Normal] (hN : IsPGroup p N) (hcard : Nat.card N = p ^ m)
@@ -186,7 +120,7 @@ theorem dickson_odd (hF : Nat.card F = p ^ f) (hp2 : p ≠ 2)
       ∃ E C : Subgroup X, E.Normal ∧ IsElementaryAbelian p E ∧ Nat.card E = p ^ m ∧
         IsCyclic C ∧ Nat.card C = t ∧ Disjoint E C ∧ E ⊔ C = ⊤ ∧
         (∀ c ∈ C, (∀ e ∈ E, c * e = e * c) → c = 1)) := by
-  have hf0 : f ≠ 0 := BenderSuzuki.External.huppert_II_8_27_field_exponent_ne_zero hF
+  have hf0 : f ≠ 0 := Glauberman.Dickson.huppert_II_8_27_field_exponent_ne_zero hF
   have hpodd : Odd p := (Fact.out : p.Prime).odd_of_ne_two hp2
   rcases dickson_psl2_subgroup_list hF X with
     h1 | h2 | ⟨z, -, -, ⟨e⟩⟩ | ⟨-, ⟨e⟩⟩ | ⟨-, ⟨e⟩⟩ | ⟨-, ⟨e⟩⟩ |
@@ -200,13 +134,13 @@ theorem dickson_odd (hF : Nat.card F = p ^ f) (hp2 : p ≠ 2)
     rw [this] at hXodd
     exact (Nat.not_even_iff_odd.mpr hXodd) ⟨z, by ring⟩
   · exfalso
-    rw [Nat.card_congr e.toEquiv, card_alternatingFour'] at hXodd
+    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_four] at hXodd
     exact absurd hXodd (by decide)
   · exfalso
-    rw [Nat.card_congr e.toEquiv, card_permFour] at hXodd
+    rw [Nat.card_congr e.toEquiv, card_perm_four] at hXodd
     exact absurd hXodd (by decide)
   · exfalso
-    rw [Nat.card_congr e.toEquiv, card_alternatingFive'] at hXodd
+    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five] at hXodd
     exact absurd hXodd (by decide)
   · exact Or.inr (Or.inr ⟨m, t, hm1, hmf, htm, htq, E, C, hE, hEel, hEcard, hCcyc, hCcard, hdisj, hsup,
       hfaith⟩)
@@ -216,7 +150,7 @@ theorem dickson_odd (hF : Nat.card F = p ^ f) (hp2 : p ≠ 2)
       rw [zero_dvd_iff] at hmf
       exact hf0 hmf
     rw [Nat.card_congr e.toEquiv, card_psl2_galoisField hp2 hm0, pow_mul' p 2 m] at hXodd
-    exact (Nat.not_even_iff_odd.mpr hXodd) (even_half_mul_sq_sub_one (hpodd.pow))
+    exact (Nat.not_even_iff_odd.mpr hXodd) (even_mul_sq_sub_one_div_two (hpodd.pow))
   · exfalso
     have hm0 : m ≠ 0 := by
       rintro rfl
@@ -253,7 +187,7 @@ theorem odd_subgroup_cases (hF : Nat.card F = p ^ f) (hp2 : p ≠ 2)
       exact Nat.Coprime.coprime_dvd_right htm h1
     have hfac : (Nat.card X).factorization p = m := by
       rw [hXcard, Nat.factorization_mul (pow_ne_zero m (Fact.out : p.Prime).ne_zero) (by
-        have := Nat.card_pos (α := C); omega), Finsupp.add_apply,
+        have := Nat.card_pos (α := C); omega), add_apply,
         Nat.Prime.factorization_pow (Fact.out : p.Prime)]
       have : t.factorization p = 0 := Nat.factorization_eq_zero_of_not_dvd
         (fun h => (Fact.out : p.Prime).one_lt.ne' (Nat.eq_one_of_dvd_coprimes hcop dvd_rfl h) )

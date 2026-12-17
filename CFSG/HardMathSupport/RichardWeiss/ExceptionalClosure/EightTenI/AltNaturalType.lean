@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Cooperstein.Proving.BlockVNormal
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.NaturalSectionLS
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.TypeScriptLGroup
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.PerfectCommutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -64,7 +65,7 @@ theorem isAltNaturalType_of_natural_section_core
       have : y = l := Subtype.ext hyl
       exact this ▸ hy
     · intro h
-      have h3 : (l : G) ∈ pCoreOf 2 L := mem_pCoreOf_of_mem_pCore h
+      have h3 : (l : G) ∈ pCoreOf 2 L := Quasithin.H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 h
       have h2 : (l : G) ∈ pCoreOf 2 (L ⊔ S) := (hcore ▸ h3 : (l : G) ∈ L ⊓ pCoreOf 2 (L ⊔ S)).2
       have h1 := (hkerθ ⟨(l : G), (le_sup_left : L ≤ L ⊔ S) l.2⟩).mpr h2
       exact Subtype.ext (by rw [hαθ, h1]; rfl)
@@ -105,7 +106,7 @@ theorem isAltNaturalType_of_natural_section_core
       · rintro ⟨u, hu⟩
         exact ⟨Additive.ofMul u, hu⟩
     have hLU : L ≤ Subgroup.normalizer ((blockU L : Subgroup G) : Set G) := fun ℓ hℓ =>
-      CFSG.HardMathSupport.Cooperstein.Proving.mem_normalizer_commutator
+      mem_normalizer_commutator_of_mem
         (CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 L hℓ)
         (Subgroup.le_normalizer hℓ)
     have hinv : ∀ σ ∈ alternatingGroup (Fin N), ∀ x : evenWeight N,

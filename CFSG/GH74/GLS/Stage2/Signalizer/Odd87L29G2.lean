@@ -4,6 +4,10 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29Cls
 public import CFSG.GH74.GLS.Stage1.Main.NoFAutProof
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93OrdG2
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L29NonTriv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Components
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -36,10 +40,10 @@ theorem PairShape.of_g2 (hsh : G2Shape z S r₁ r₂ L₁ L₂) (h3 : 3 < r₂) 
   have hL₂le : L₂ ≤ LBar z := hsup ▸ le_sup_right
   have hN₁ : (L₁.subgroupOf (LBar z)).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hL₁le, ← hsup]
-    exact sup_le_normalizer_aux hcomm
+    exact sup_le_normalizer_of_commute hcomm
   have hN₂ : (L₂.subgroupOf (LBar z)).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hL₂le, ← hsup, sup_comm]
-    exact sup_le_normalizer_aux (fun b hb a ha => (hcomm a ha b hb).symm)
+    exact sup_le_normalizer_of_commute (fun b hb a ha => (hcomm a ha b hb).symm)
   have hc₁ : IsComponent L₁ := isComponent_of_normal_LBar hL₁le hN₁ hq₁
   have hc₂ : IsComponent L₂ := isComponent_of_normal_LBar hL₂le hN₂ hq₂
   refine ⟨ho₁, ho₂, hg₁, h3, ?_, ⟨hsup, hcomm, hcard⟩, hs₁, hs₂, ?_, (h4 h3).2⟩
@@ -60,14 +64,6 @@ theorem PairShape.of_g2 (hsh : G2Shape z S r₁ r₂ L₁ L₂) (h3 : 3 < r₂) 
       · exact hc₁
       · exact hc₂
 
-omit [Finite G] in
-theorem exists_noncomm_of_quasisimple {Q : Type*} [Group Q] (h : IsQuasisimple Q) :
-    ∃ a b : Q, a * b ≠ b * a := by
-  obtain ⟨-, -, a, b, hab⟩ := h
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  exact ⟨a', b', fun h => hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h])⟩
-
 theorem S_le_cen {k : Kind} (ctx : Stage2Ctx G z k S) : S ≤ Cen z := by
   obtain ⟨Q, rfl⟩ := ctx.sylow
   exact Subgroup.map_subtype_le _
@@ -79,18 +75,18 @@ theorem not_swaps_g2 (hsh : G2Shape z S r₁ r₂ L₁ L₂) (h3 : 3 < r₂) {s 
   obtain ⟨hs', h1, h2⟩ := hsw
   have hsT : toBar z ⟨s, hs⟩ ∈ SBar S z := ⟨⟨s, hs⟩, hsS, rfl⟩
   have h12 : L₁.map (MulAut.conj (toBar z ⟨s, hs⟩)).toMonoidHom = L₂ := by
-    have := map_conj_map_conj_inv L₂ (toBar z ⟨s, hs⟩)⁻¹
+    have := StandardType.ggQ2s08t1c_map_conj_map_conj_inv L₂ (toBar z ⟨s, hs⟩)⁻¹
     rw [inv_inv] at this
     have h2' : L₂.map (MulAut.conj (toBar z ⟨s, hs⟩)⁻¹).toMonoidHom = L₁ := h2
     rw [h2'] at this
     exact this
   have h21 : L₂.map (MulAut.conj (toBar z ⟨s, hs⟩)).toMonoidHom = L₁ := by
-    have := map_conj_map_conj_inv L₁ (toBar z ⟨s, hs⟩)⁻¹
+    have := StandardType.ggQ2s08t1c_map_conj_map_conj_inv L₁ (toBar z ⟨s, hs⟩)⁻¹
     rw [inv_inv] at this
     have h1' : L₁.map (MulAut.conj (toBar z ⟨s, hs⟩)⁻¹).toMonoidHom = L₂ := h1
     rw [h1'] at this
     exact this
-  obtain ⟨a, b, hab⟩ := exists_noncomm_of_quasisimple hp.isComponent₁.1
+  obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hp.isComponent₁.1
   exact IVK.Proofs2.Ivk93Adapt.false_of_swap (L₁ := L₁) (L₂ := L₂) (T := SBar S z) hp.prod.2.1
     ⟨a, a.2, b, b.2, fun h => hab (Subtype.ext h)⟩ hsh.2.2.2.2.2.2.2.2.2.2.1 hsT h12 h21
 
@@ -126,7 +122,7 @@ theorem lemma29FirstAt_of_g2_gt3 {k : Kind} (ctx : Stage2Ctx G z k S) (hk : k = 
         rw [this, Subgroup.card_bot] at h4
         omega
       have hxo : orderOf x = 2 :=
-        orderOf_eq_prime (by rw [pow_two]; exact four_sq_eq_one hU hxU) hx1
+        orderOf_eq_prime (by rw [pow_two]; exact Stage1.Thm3.Sec6.P49T.sq_of_four hU hxU) hx1
       exact hno x hxU (hg.one_class z x hz2 hxo)
     · intro u huS hu hu2 hu1 hsw
       exact absurd hsw (not_swaps_g2 hsh h3 huS hu)

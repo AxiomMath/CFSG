@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Tim77.Sec33Basic
 public import CFSG.RankThree.GF2n.Tim77.Sec32b
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -31,7 +32,7 @@ theorem sec33_s_mem_normalizer_Y [Finite G] {A Abar S₀ B : Subgroup G} {s : G}
     refine sup_le (sup_le ?_ ?_) ?_
     · intro x hx
       obtain ⟨a, ha, rfl⟩ := (mem_conjSubgroup_exists_t77 s A x).1 hx
-      rw [sec32a_conj_eq_of_comm (hsA a ha)]
+      rw [conj_of_comm (hsA a ha)]
       exact Subgroup.mem_sup_left (Subgroup.mem_sup_left ha)
     · intro x hx
       exact (le_sup_right (a := A ⊔ Abar)) hx
@@ -123,11 +124,11 @@ theorem sec33_data [Finite G] {A Abar S₀ B : Subgroup G} {s : G} (hC : Sec3Ctx
       Subgroup.subset_closure
         (show (y : G) ∈ Section4.D A Abar s ∧ (y : G) * (t : G) = (t : G) * (y : G) from
           ⟨hy, hyt'⟩)
-    exact Subtype.ext (sec32d_comm_of_isElemAbelian (hcent (t : G) ht) hxS hyS)
+    exact Subtype.ext (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (hcent (t : G) ht) hxS hyS)
   · obtain ⟨b, hbD, hbN⟩ := sec32d_exists_outside hC hs hNnorm
     obtain ⟨a, haA, ha0, hab⟩ := sec32d_exists_noncomm hC hbN
     have haD : a ∈ Section4.D A Abar s :=
-      sec32d_mem_D_iff.mpr ⟨1, one_mem _, a, haA, ha0, by simp⟩
+      sec41_mem_D.mpr ⟨1, one_mem _, a, haA, ha0, by simp⟩
     refine ⟨⟨a, hDY haD⟩, haD, ⟨b, hDY hbD⟩, hbD, fun hc => hab (congrArg Subtype.val hc), ?_⟩
     intro hmem
     have hab' : a * b ∈ Section3.N A Abar s := Subgroup.mem_subgroupOf.mp hmem
@@ -139,23 +140,23 @@ theorem sec33_data [Finite G] {A Abar S₀ B : Subgroup G} {s : G} (hC : Sec3Ctx
       unfold Section3.q at hq
       rw [h1] at hq
       exact hq
-    obtain ⟨a, haA, ha0⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hA0A hC.a0_ne)
+    obtain ⟨a, haA, ha0⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hA0A hC.a0_ne)
     obtain ⟨a', ha'A, ha'0, hla⟩ :=
       sec32d_exists_third hC hC.hyp.elemAbelian hq' haA ha0
     have hainv : a⁻¹ = a :=
       inv_eq_of_mul_eq_one_right (by rw [← pow_two]; exact hC.hyp.elemAbelian.2 a haA)
     have haD : a ∈ Section4.D A Abar s :=
-      sec32d_mem_D_iff.mpr ⟨1, one_mem _, a, haA, ha0, by simp⟩
+      sec41_mem_D.mpr ⟨1, one_mem _, a, haA, ha0, by simp⟩
     have ha'D : a' ∈ Section4.D A Abar s :=
-      sec32d_mem_D_iff.mpr ⟨1, one_mem _, a', ha'A, ha'0, by simp⟩
+      sec41_mem_D.mpr ⟨1, one_mem _, a', ha'A, ha'0, by simp⟩
     refine ⟨⟨a, hDY haD⟩, haD, ⟨a', hDY ha'D⟩, ha'D, ?_, ?_, ?_⟩
     · intro hmem
       have hmemAN : a⁻¹ * a' ∈ A ⊓ Section3.N A Abar s :=
         ⟨A.mul_mem (A.inv_mem haA) ha'A, Subgroup.mem_subgroupOf.mp hmem⟩
       exact hla (sec32d_inf_N_le hC hNab hmemAN)
-    · exact Subtype.ext (sec32d_comm_of_isElemAbelian hC.hyp.elemAbelian haA ha'A)
+    · exact Subtype.ext (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hC.hyp.elemAbelian haA ha'A)
     · have hprod : a * a' ∈ Section4.D A Abar s := by
-        refine sec32d_mem_D_iff.mpr ⟨1, one_mem _, a * a', mul_mem haA ha'A, ?_, by simp⟩
+        refine sec41_mem_D.mpr ⟨1, one_mem _, a * a', mul_mem haA ha'A, ?_, by simp⟩
         have e : a * a' = a⁻¹ * a' := by rw [hainv]
         rw [e]
         exact hla
@@ -201,7 +202,7 @@ theorem sec33_quot_bender [Finite G] {A Abar S₀ B : Subgroup G} {s : G}
   have hrc : CFSG.solvableRadical (↥(Section3.Y A Abar s) ⧸
       (Section3.N A Abar s).subgroupOf (Section3.Y A Abar s)) = Subgroup.center _ :=
     le_antisymm hsr (le_sSup ⟨inferInstance, inferInstance⟩)
-  exact ⟨hperf, CFSG.GH74.Uniqueness.isBenderGroup_of_mulEquiv
+  exact ⟨hperf, CGT.Timmesfeld75.isBenderGroup_of_mulEquiv
     (QuotientGroup.quotientMulEquivOfEq hrc.symm) hB⟩
 
 end Certified
@@ -287,7 +288,7 @@ theorem sec33_comm_of_fixed_central [Finite G] {A Abar S₀ B : Subgroup G} {s :
   have hAF : A ≤ F := by
     intro a ha
     refine ⟨hAY ha, ?_⟩
-    rw [sec32a_conj_eq_of_comm (hsA a ha), mul_inv_cancel]
+    rw [conj_of_comm (hsA a ha), mul_inv_cancel]
     exact Subgroup.one_mem _
   have hAkF : conjSubgroup k A ≤ F := by
     intro w hw
@@ -295,7 +296,7 @@ theorem sec33_comm_of_fixed_central [Finite G] {A Abar S₀ B : Subgroup G} {s :
     refine ⟨?_, ?_⟩
     · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hk (hAY ha)) (Subgroup.inv_mem _ hk)
     · set z := k⁻¹ * (s * k * s⁻¹) with hzdef
-      have hsa : s * a * s⁻¹ = a := sec32a_conj_eq_of_comm (hsA a ha)
+      have hsa : s * a * s⁻¹ = a := conj_of_comm (hsA a ha)
       have e : s * (k * a * k⁻¹) * s⁻¹ * (k * a * k⁻¹)⁻¹ =
           k * (z * a * z⁻¹ * a⁻¹) * k⁻¹ := by
         have e1 : s * (k * a * k⁻¹) * s⁻¹ = (s * k * s⁻¹) * (s * a * s⁻¹) * (s * k * s⁻¹)⁻¹ := by
@@ -336,25 +337,17 @@ theorem sec33_tau_sq {Y N : Subgroup G} [hNn : (N.subgroupOf Y).Normal] {s : G}
       (N.inv_mem hsq)
     simpa using this
 
-theorem sec33_sq_of_comm {Q : Type} [Group Q] {a b : Q} (ha : a * a = 1) (hb : b * b = 1)
-    (hc : a * b = b * a) : (a * b) ^ 2 = 1 := by
-  rw [sq]
-  calc a * b * (a * b) = a * (b * a) * b := by group
-    _ = a * (a * b) * b := by rw [hc]
-    _ = (a * a) * (b * b) := by group
-    _ = 1 := by rw [ha, hb, one_mul]
-
 theorem sec33_not_central [Finite G] {A Abar S₀ B : Subgroup G} {s : G}
     (hC : Sec3Ctx A Abar S₀ B) (hs : Section3.IsSChoice A Abar S₀ B s)
     [hNn : ((Section3.N A Abar s).subgroupOf (Section3.Y A Abar s)).Normal] {a₀ : G}
     (ha₀ : a₀ ∈ A) (ha₀L : a₀ ∉ Section3.A0 A Abar) :
-    (QuotientGroup.mk ⟨a₀, sec32d_A_le_Y ha₀⟩ : ↥(Section3.Y A Abar s) ⧸
+    (QuotientGroup.mk ⟨a₀, sa_A_le_Y ha₀⟩ : ↥(Section3.Y A Abar s) ⧸
       (Section3.N A Abar s).subgroupOf (Section3.Y A Abar s)) ∉ Subgroup.center _ := by
   intro hcen
-  obtain ⟨u, huAb, huL⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hC.setup.Lb_le hC.setup.Lb_ne)
+  obtain ⟨u, huAb, huL⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hC.setup.Lb_le hC.setup.Lb_ne)
   have hodd := hC.setup.odd_orderOf_mul ha₀ ha₀L huAb huL
-  have huY : u ∈ Section3.Y A Abar s := sec32d_Abar_le_Y huAb
-  set x : ↥(Section3.Y A Abar s) := ⟨a₀, sec32d_A_le_Y ha₀⟩ with hx
+  have huY : u ∈ Section3.Y A Abar s := sa_Abar_le_Y huAb
+  set x : ↥(Section3.Y A Abar s) := ⟨a₀, sa_A_le_Y ha₀⟩ with hx
   set y : ↥(Section3.Y A Abar s) := ⟨u, huY⟩ with hy
   have hxx : x * x = 1 := Subtype.ext (by simpa using hC.setup.sq_A ha₀)
   have hyy : y * y = 1 := Subtype.ext (by simpa using hC.setup.sq_Ab huAb)
@@ -362,7 +355,7 @@ theorem sec33_not_central [Finite G] {A Abar S₀ B : Subgroup G} {s : G}
   have hsq : (QuotientGroup.mk' ((Section3.N A Abar s).subgroupOf (Section3.Y A Abar s))
       (x * y)) ^ 2 = 1 := by
     rw [map_mul]
-    refine sec33_sq_of_comm ?_ ?_ ?_
+    refine wp1_xz_sq ?_ ?_ ?_
     · rw [QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul, hxx, QuotientGroup.mk_one]
     · rw [QuotientGroup.mk'_apply, ← QuotientGroup.mk_mul, hyy, QuotientGroup.mk_one]
     · exact hcomm

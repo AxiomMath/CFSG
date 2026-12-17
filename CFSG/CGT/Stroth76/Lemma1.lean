@@ -4,6 +4,7 @@ public import CFSG.CGT.Stroth76.Lemma1Data
 public import CFSG.CGT.Stroth77.Extension22Data
 public import CFSG.CGT.Stroth76.NoInv
 public import CFSG.CGT.Stroth77.Arch76Frame
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -149,27 +150,6 @@ theorem images_t201_one (W : StrothWeakTypeData C (StrothTypeIndex.t201 1)) :
     congr 1; decide
 
 end Shapes
-
-theorem mem_normalizer_centralizer_of_mem {X : Type*} [Group X] {H : Subgroup X} {g : X}
-    (hg : g ∈ Subgroup.normalizer (H : Set X)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (H : Set X) : Set X) := by
-  have key : ∀ k ∈ Subgroup.normalizer (H : Set X), ∀ c ∈ Subgroup.centralizer (H : Set X),
-      k * c * k⁻¹ ∈ Subgroup.centralizer (H : Set X) := by
-    intro k hk c hc
-    rw [Subgroup.mem_centralizer_iff]
-    intro a ha
-    have ha' : k⁻¹ * a * k ∈ H := by
-      have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hk) a).mp ha
-      simpa using this
-    have hca := Subgroup.mem_centralizer_iff.mp hc _ ha'
-    calc a * (k * c * k⁻¹) = k * ((k⁻¹ * a * k) * c) * k⁻¹ := by group
-      _ = k * (c * (k⁻¹ * a * k)) * k⁻¹ := by rw [hca]
-      _ = k * c * k⁻¹ * a := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨key g hg c, fun hc => ?_⟩
-  have := key g⁻¹ (Subgroup.inv_mem _ hg) _ hc
-  rwa [show g⁻¹ * (g * c * g⁻¹) * g⁻¹⁻¹ = c by group] at this
 
 variable {X : Type*} [Group X] [Finite X]
 

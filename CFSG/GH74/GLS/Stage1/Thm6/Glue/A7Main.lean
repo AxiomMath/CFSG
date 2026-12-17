@@ -2,6 +2,12 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Glue.A7Cbar
 public import CFSG.GH74.GLS.Stage1.Thm6.Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.GLS.Stage1.Thm6.Glue.Data
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -21,7 +27,7 @@ theorem card_sup_zpowers_A7 {V : Subgroup G} (hx : x * x = 1) (hxV : x ∉ V)
     (hcomm : ∀ v ∈ V, v * x = x * v) : Nat.card (V ⊔ Subgroup.zpowers x : Subgroup G) =
       2 * Nat.card V := by
   have hpow : ∀ k : ℤ, x ^ k = 1 ∨ x ^ k = x := fun k => by
-    rcases A7.zpowers_cases hx (Subgroup.mem_zpowers_iff.2 ⟨k, rfl⟩) with h | h
+    rcases mem_zpowers_involution hx (Subgroup.mem_zpowers_iff.2 ⟨k, rfl⟩) with h | h
     · exact Or.inl h
     · exact Or.inr h
   have hcommV : ∀ a ∈ V, ∀ b ∈ Subgroup.zpowers x, a * b = b * a := by
@@ -31,9 +37,9 @@ theorem card_sup_zpowers_A7 {V : Subgroup G} (hx : x * x = 1) (hxV : x ∉ V)
   have hrel : V.relIndex (V ⊔ Subgroup.zpowers x) = 2 := by
     have hdvd : V.relIndex (V ⊔ Subgroup.zpowers x) ∣ 2 := by
       rw [Subgroup.relIndex_dvd_two_iff]
-      refine ⟨x, mem_sup_right (Subgroup.mem_zpowers x), ?_⟩
+      refine ⟨x, Subgroup.mem_sup_right (Subgroup.mem_zpowers x), ?_⟩
       intro b hb
-      obtain ⟨v, hv, c, hc, rfl⟩ := (A7.mem_sup_iff_of_comm hcommV).1 hb
+      obtain ⟨v, hv, c, hc, rfl⟩ := (reduce_mem_sup_of_commute hcommV).1 hb
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc
       rcases hpow k with h1 | h1
       · right; rw [h1, mul_one]; exact hv
@@ -43,21 +49,13 @@ theorem card_sup_zpowers_A7 {V : Subgroup G} (hx : x * x = 1) (hxV : x ∉ V)
     have hne : V.relIndex (V ⊔ Subgroup.zpowers x) ≠ 1 := by
       intro h1
       rw [Subgroup.relIndex_eq_one] at h1
-      exact hxV (h1 (mem_sup_right (Subgroup.mem_zpowers x)))
+      exact hxV (h1 (Subgroup.mem_sup_right (Subgroup.mem_zpowers x)))
     rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h1 | h1
     · exact absurd h1 hne
     · exact h1
   have := Subgroup.relIndex_mul_card V (V ⊔ Subgroup.zpowers x)
   rw [inf_of_le_left le_sup_left, hrel] at this
   omega
-
-theorem ip_P_closed_A7 (x : G) (Kb : Subgroup (CentralizerBar x)) [Kb.Normal] (T : Subgroup G) :
-    IP_P_closed x T (Pg x Kb T) := by
-  intro c hc v hv hcv
-  have hvC : v ∈ Cx x := ((mem_Kg x Kb).1 hv.2).1
-  refine ⟨hcv, (mem_Kg x Kb).2 ⟨mul_mem (mul_mem hc hvC) (inv_mem hc), ?_⟩⟩
-  rw [pr_mul x (mul_mem hc hvC) (inv_mem hc), pr_mul x hc hvC, pr_inv x hc]
-  exact (inferInstance : Kb.Normal).conj_mem _ ((mem_Kg x Kb).1 hv.2).2 _
 
 end Generic
 
@@ -86,8 +84,8 @@ theorem three_le_pRank_C_A7 (hIVK : IVKA7Facts) (hx : x * x = 1) (hx1 : x ≠ 1)
   have hEC : V ⊔ Subgroup.zpowers x ≤ Cx x := sup_le hVC (Subgroup.zpowers_le.2 hxC)
   have hE : IsElemAb2 (V ⊔ Subgroup.zpowers x) := by
     intro g hg
-    obtain ⟨a, ha, b, hb, rfl⟩ := (A7.mem_sup_iff_of_comm hcommV).1 hg
-    have hbb := A7.zpowers_sq_one hx b hb
+    obtain ⟨a, ha, b, hb, rfl⟩ := (reduce_mem_sup_of_commute hcommV).1 hg
+    have hbb := zpowers_sq_one hx b hb
     have haa := (hV.1 a ha).1
     have hab := hcommV a ha b hb
     refine ⟨?_, ?_⟩
@@ -96,7 +94,7 @@ theorem three_le_pRank_C_A7 (hIVK : IVKA7Facts) (hx : x * x = 1) (hx1 : x ≠ 1)
         _ = (a * a) * (b * b) := by simp only [mul_assoc]
         _ = 1 := by rw [haa, hbb, mul_one]
     · intro g' hg'
-      obtain ⟨a', ha', b', hb', rfl⟩ := (A7.mem_sup_iff_of_comm hcommV).1 hg'
+      obtain ⟨a', ha', b', hb', rfl⟩ := (reduce_mem_sup_of_commute hcommV).1 hg'
       have h1 : a * a' = a' * a := (hV.1 a ha).2 a' ha'
       have h2 : b * b' = b' * b := by
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
@@ -117,7 +115,7 @@ theorem three_le_pRank_C_A7 (hIVK : IVKA7Facts) (hx : x * x = 1) (hx1 : x ≠ 1)
       a * a = 1 ∧ ∀ b ∈ (V ⊔ Subgroup.zpowers x).subgroupOf (Cx x), a * b = b * a :=
     fun a ha => ⟨Subtype.ext ((hE _ ha).1), fun b hb => Subtype.ext ((hE _ ha).2 _ hb)⟩
   have hcard' : Nat.card ((V ⊔ Subgroup.zpowers x).subgroupOf (Cx x)) = 2 ^ 3 := by
-    rw [A7.card_subgroupOf hEC]; exact hcard
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hEC]; exact hcard
   exact le_pRank_of_card (isElementaryAbelian_of_isEA hEA) hcard'
 
 theorem hbase_of_abs {eK : ↥Kb ≃* A₇} {T : Subgroup G} {Tp : Subgroup S₇} {f : S₇}
@@ -188,7 +186,7 @@ theorem kfacts_A7 (hIVK : IVKA7Facts) (c : Conf12B G x Kb) (hm : IsA7Model ↥Kb
       cent_Rd := h.cent_Rd
       cent_P_exp := h.cent_P_exp
       f3 := ip_f3 hIVK hT h
-      P_closed := ip_P_closed_A7 x Kb _
+      P_closed := ip_P_closed x Kb _
       P_conj := fun z hz => ip_P_conj hIVK h hz
       z_V := fun z hz => h.z_V hz
       E8_two := by

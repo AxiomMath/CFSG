@@ -20,6 +20,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.Stages
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.SuzCenterInputs
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -102,7 +103,7 @@ theorem three_le_pRank_suzD : 3 ≤ CFSG.pRank 2 ↥suzD := by
     obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, ht0M, -⟩ := suz_row_facts
     exact ht0M
   have hP : SuzPair (Equiv.Perm (Fin 1782)) suzM K (suzInv 0) :=
-    ⟨ht0, orderOf_eq_two_of_mul_self (suzInv_sq (by norm_num))
+    ⟨ht0, OddStandard.Solomon75.sca_orderOf_two (suzInv_sq (by norm_num))
       (suzInv_ne_one (by norm_num)), hKM, hKc, hperf, hKcard⟩
   obtain ⟨e⟩ := suz_K_equiv hP suzM.subtype suzM.subtype_injective (fun x => x.2) rfl
   rw [← pRank_two_eq_of_mulEquiv' e]

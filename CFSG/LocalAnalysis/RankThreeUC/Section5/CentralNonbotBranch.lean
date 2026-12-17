@@ -17,29 +17,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {P T B : Subgroup G} {e : ℕ}
   {V : Type} [AddCommGroup V] [Module (ZMod 2) V] {ρ : Representation (ZMod 2) G V}
 
-private theorem normalizes_image (hc : BinaryActionRankCounterexample G p P T B e ρ) (he : Odd e) :
-    Bstar P B ≤ Subgroup.normalizer
-      ((T.map (conjOnP P hc.faithfulBinaryIrreducibleAction.normal) : Subgroup (MulAut P)) : Set (MulAut P)) := by
-  have hBT := hc.oddPrimeClassTwoAction.normalizes he
-  have key : ∀ b ∈ B, ∀ t ∈ T, b * t * b⁻¹ ∈ T := fun b hb t ht =>
-    (Subgroup.mem_normalizer_iff.mp (hBT hb) t).mp ht
-  rintro _ ⟨⟨b, hbN⟩, hb, rfl⟩
-  have hb' : b ∈ B := Subgroup.mem_subgroupOf.mp hb
-  have hφ : Subgroup.normalizerMonoidHom P ⟨b, hbN⟩ = conjOnP P hc.faithfulBinaryIrreducibleAction.normal b := rfl
-  rw [hφ, Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · rintro ⟨t, ht, rfl⟩
-    exact ⟨b * t * b⁻¹, key b hb' t ht, by simp⟩
-  · rintro ⟨t, ht, hth⟩
-    refine ⟨b⁻¹ * t * b, ?_, ?_⟩
-    · have := key b⁻¹ (B.inv_mem hb') t ht
-      simpa using this
-    · have : h = (conjOnP P hc.faithfulBinaryIrreducibleAction.normal b)⁻¹ * (conjOnP P hc.faithfulBinaryIrreducibleAction.normal t) *
-          conjOnP P hc.faithfulBinaryIrreducibleAction.normal b := by
-        rw [hth]; group
-      rw [this]; simp [map_mul, map_inv]
-
 theorem abelian (hc : BinaryActionRankCounterexample G p P T B e ρ) (hr : IsPrimePow (2 ^ e - 1))
     (hXne : X hc ≠ ⊥) : IsMulCommutative (T.map (conjOnP P hc.faithfulBinaryIrreducibleAction.normal)) := by
   obtain ⟨I, _, E, hcyc, hgen, hstab⟩ :=
@@ -64,7 +41,7 @@ theorem abelian_twoGroup_splitting (hc : BinaryActionRankCounterexample G p P T 
     hc.oddPrimeClassTwoAction.setting.twoGroup.map _
   have hnorm : Bstar P B ≤ Subgroup.normalizer
       ((T.map (conjOnP P hc.faithfulBinaryIrreducibleAction.normal) : Subgroup (MulAut P)) : Set (MulAut P)) :=
-    normalizes_image hc he
+    CentralBinarySubgroup.normalizes_image hc he
   have h := CFSG.GroupTheory.AutomorphismAction.abelian_twoGroup_splitting
     (T.map (conjOnP P hc.faithfulBinaryIrreducibleAction.normal)) (Bstar P B) hR2 hodd hnorm (abelian hc hr hXne)
   rw [← OddExponentCommutatorImage.commutator_image hc.oddPrimeClassTwoAction hc.faithfulBinaryIrreducibleAction.normal he] at h

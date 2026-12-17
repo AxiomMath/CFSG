@@ -53,10 +53,10 @@ theorem Ctx23L.commutator_le_pCoreOf {D : Data G} {Ch : Choice2011 G} (c : Ctx23
     Subgroup.le_normalizer_iff_commutator_le_left.mp
       ((le_sup_left : c.L0 ≤ c.L0 ⊔ D.T).trans hHnR)
   have hLR : c.L0 ≤ Subgroup.normalizer ((⁅R, c.L0⁆ : Subgroup G) : Set G) :=
-    CFSG.GorensteinWalter.le_normalizer_commutator_of_le_normalizer c.L0 R c.L0
+    normalizes_commutator_pair c.L0 R c.L0
       ((le_sup_left : c.L0 ≤ c.L0 ⊔ D.T).trans hHnR) Subgroup.le_normalizer
   have hTR : D.T ≤ Subgroup.normalizer ((⁅R, c.L0⁆ : Subgroup G) : Set G) :=
-    CFSG.GorensteinWalter.le_normalizer_commutator_of_le_normalizer D.T R c.L0
+    normalizes_commutator_pair D.T R c.L0
       ((le_sup_right : D.T ≤ c.L0 ⊔ D.T).trans hHnR) c.hL0.1.1
   have hQleL : CFSG.Open.pCoreOf 2 c.L0 ≤ c.L0 :=
     CFSG.LieType.BorelTits.pCoreOf_le 2 c.L0

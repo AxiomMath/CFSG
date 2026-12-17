@@ -306,14 +306,6 @@ theorem IsChain.cons {l : List ℕ} {x : ℕ} (hl : T.IsChain l) (hx : x < T.m)
       exact hlx a h
     · exact hl.2 a h b h'
 
-theorem all_congr_mem {α : Type*} {l : List α} {p q : α → Bool} (h : ∀ x ∈ l, p x = q x) :
-    l.all p = l.all q := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    simp only [List.all_cons]
-    rw [h a List.mem_cons_self, ih fun x hx => h x (List.mem_cons_of_mem a hx)]
-
 section Sim
 
 variable {c : ℕ} (hc : 0 < c) (hT : T.check c = true)
@@ -379,7 +371,7 @@ theorem subprods_map {l : List ℕ} (hl : T.IsChain l) :
       have hsm : T.perm s ∈ subprods (l.map T.perm) := by
         rw [heq]
         exact List.mem_map.2 ⟨s, hs, rfl⟩
-      exact commute_subprods hyl _ hsm
+      exact KC.LQT.Syl.Pf.commute_subprods hyl _ hsm
     refine ⟨fun s hs => ?_, ?_⟩
     · simp only [subprodsI, List.mem_append, List.mem_map] at hs
       rcases hs with hs | ⟨t, ht, rfl⟩
@@ -421,7 +413,7 @@ theorem greedyExt_map {l : List ℕ} (hl : T.IsChain l) :
   have h1 : ((l.map T.perm).all fun y => decide (T.perm x * y = y * T.perm x)) =
       l.all fun y => T.commAt x y := by
     rw [List.all_map]
-    refine all_congr_mem fun y _ => ?_
+    refine Certificates.Kernel.L5H.all_congr_mem fun y _ => ?_
     simp only [Function.comp_apply]
     rw [Bool.eq_iff_iff, decide_eq_true_iff, commAt_iff hc hT]
   have h2 : decide (T.perm x ∈ subprods (l.map T.perm)) = (T.subprodsI l).contains x := by
@@ -433,7 +425,7 @@ theorem greedyExt_map {l : List ℕ} (hl : T.IsChain l) :
       (T.subprodsI l).all fun s => s == T.m || decide (x < T.prodAt x s) := by
     intro hxl
     rw [heq, List.all_map]
-    refine all_congr_mem fun s hs => ?_
+    refine Certificates.Kernel.L5H.all_congr_mem fun s hs => ?_
     simp only [Function.comp_apply]
     have hsm := hle s hs
     have hcs : T.commAt x s = true := by
@@ -445,7 +437,7 @@ theorem greedyExt_map {l : List ℕ} (hl : T.IsChain l) :
       have hsm' : T.perm s ∈ subprods (l.map T.perm) := by
         rw [heq]
         exact List.mem_map.2 ⟨s, hs, rfl⟩
-      exact commute_subprods hxl' _ hsm'
+      exact KC.LQT.Syl.Pf.commute_subprods hxl' _ hsm'
     obtain ⟨hpm, hpe⟩ := prodAt_spec hc hT (le_of_lt hxm) hsm hcs
     rw [hpe, pos_perm hc hT (le_of_lt hxm), pos_perm hc hT hpm]
     have : decide (T.perm s = 1) = (s == T.m) := by
@@ -477,7 +469,7 @@ theorem forallGreedy_map (pred : List ℕ → Bool) :
     intro l hl
     simp only [forallGreedy, forallGreedyI]
     rw [greedyExt_map hc hT hl, List.all_map]
-    refine all_congr_mem fun x hx => ?_
+    refine Certificates.Kernel.L5H.all_congr_mem fun x hx => ?_
     simp only [Function.comp_apply]
     have hx' := hx
     unfold greedyExtI at hx'

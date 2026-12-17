@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415AutInputs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415W0Sylow
 public import CFSG.Monster.B.TwoA.Base.ElemAut
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -62,7 +63,7 @@ theorem isPGroup_centralizer (h : IsProd E K₁ K₂ s) (hE : E.Normal)
     norm_num at hy
   have hCN : C ≤ normalizer (K₁ : Set G) := by
     intro c hc
-    rw [mem_normalizer_iff_map]
+    rw [mem_normalizer_iff_map_eq]
     exact h.map_K₁_of_comm hE hyK hy1 (mem_centralizer_singleton_iff.mp (mem_inf.mp hc).1)
   let ρ : ↥C →* MulAut ↥K₁ := (normalizerConj K₁).comp (inclusion hCN)
   have hρ : ∀ (c : ↥C) (l : ↥K₁), ((ρ c l : ↥K₁) : G) = (c : G) * l * (c : G)⁻¹ :=
@@ -200,7 +201,7 @@ theorem isPGroup_centralizer_K₂ (hI : AutPSL2InvolutionCentralizerInput)
       pPrimeCore 2 ↥(centralizer {z₁} ⊓ centralizer {w ^ (orderOf w / 2) * t ^ i * z ^ j} ⊓
         centralizer (K₂ : Set X))) := by
   obtain ⟨e₁⟩ := hc.equiv₁
-  have hlie := GSThmB.OddQuot.lieModel_of_equiv e₁.symm (hs.lieModel_KBar h412)
+  have hlie := Blueprint.LieModel.of_mulEquiv e₁.symm (hs.lieModel_KBar h412)
   have hQC : centralizer ((layer (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j)) :
       Subgroup (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j))) :
         Set (MBar (w ^ (orderOf w / 2) * t ^ i * z ^ j))) ≤

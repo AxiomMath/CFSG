@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.CTIBqCore
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -54,8 +55,8 @@ theorem soundFrame (gL a6 a8 q1 q2 : List Nat) (GR A6 A8 Q1 Q2 : Nat)
     frameG gL.toArray = true := by
   obtain ⟨⟨hg, hGR⟩, -⟩ := bindsL_spec hb
   have q : ∀ a b, a < 2 ^ 23 → b < 2 ^ 23 → qmulK (tbOf GR) a b = qmul gL.toArray a b :=
-    fun a b ha hb => qmulK_eq hg hGR ha hb
-  simp only [frameCheck, Aux.strictB_eq, frameK, Aux.andB_eq, Bool.and_eq_true, Nat.beq_eq] at hk
+    fun a b ha hb => CFSG.KC.CTIBq.Aux.qmulK_eq hg hGR ha hb
+  simp only [frameCheck, Aux.strictB_eq, frameK, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.beq_eq] at hk
   simp (disch := decide) only [q] at hk
   simp only [frameG, Bool.and_eq_true, beq_iff_eq, and_assoc]
   exact hk
@@ -63,7 +64,7 @@ theorem soundFrame (gL a6 a8 q1 q2 : List Nat) (GR A6 A8 Q1 Q2 : Nat)
 private theorem eqAut {P Q : Nat} {X Y : Array Nat} (hX : PkAut P X) (hY : PkAut Q Y) (h : P = Q) :
     X = Y := by
   subst h
-  exact Bd_inj hX hY
+  exact CFSG.KC.CTIBq.Aux.Bd_inj hX hY
 
 private theorem wordOK_letters (w : List Nat) (h : wordOK w = true) :
     (w.map decL).all isLetterB = true := by
@@ -71,7 +72,7 @@ private theorem wordOK_letters (w : List Nat) (h : wordOK w = true) :
   | nil => rfl
   | cons l t ih =>
     have e : wordOK (l :: t) = andB (Nat.blt l 3) (wordOK t) := rfl
-    rw [e, Aux.andB_eq, Bool.and_eq_true, Aux.blt_eq, decide_eq_true_eq] at h
+    rw [e, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, blt_eq_decide, decide_eq_true_eq] at h
     simp only [List.map_cons, List.all_cons, Bool.and_eq_true]
     refine ⟨?_, ih h.2⟩
     have := h.1
@@ -125,25 +126,25 @@ theorem soundOdd (gL a6 a8 q1 q2 : List Nat) (GR A6 A8 Q1 Q2 s1 s2 c y ea ma eb 
   have hS := Bd_autCompK hg hGR (Bd_autCompK hg hGR (Bd_autCompK hg hGR
     (Bd_autCompK hg hGR (Bd_autCompK hg hGR hAa hBb) hAm) hIn) hAa) hIq
   unfold oddCheck oddK at hk
-  simp only [Aux.strictB_eq, Aux.andB_eq, Bool.and_eq_true, Nat.beq_eq] at hk
+  simp only [Aux.strictB_eq, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.beq_eq] at hk
   obtain ⟨hwa, hwb, hma, hmb, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩ := hk
   have h2p : (4194304 : Nat) = 2 ^ 22 := by decide
   have h22 : (2 : Nat) ^ 22 < 2 ^ 23 := by decide
   simp only [oddWitG, Bool.and_eq_true, beq_iff_eq, and_assoc]
   refine ⟨wordOK_letters wa hwa, wordOK_letters wb hwb, hma, hmb, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · exact eqAut (Bd_autPowK hg hGR hAe ma) Bd_ID23 h1
-  · exact eqAut (Bd_autPowK hg hGR hBe mb) Bd_ID23 h2
+  · exact eqAut (Bd_autPowK hg hGR hAe ma) CFSG.KC.CTIBq.Aux.Bd_ID23 h1
+  · exact eqAut (Bd_autPowK hg hGR hBe mb) CFSG.KC.CTIBq.Aux.Bd_ID23 h2
   · rwa [Bd_autApplyK hg hGR hA hc] at h3
   · rwa [Bd_autApplyK hg hGR hA hy] at h4
   · rwa [Bd_autApplyK hg hGR hB hc] at h5
   · rwa [Bd_autApplyK hg hGR hB hy] at h6
-  · rwa [qmulK_eq hg hGR hn hc, qmulK_eq hg hGR hc hn] at h7
-  · rwa [qmulK_eq hg hGR hn hy, qmulK_eq hg hGR hy hn] at h8
+  · rwa [CFSG.KC.CTIBq.Aux.qmulK_eq hg hGR hn hc, CFSG.KC.CTIBq.Aux.qmulK_eq hg hGR hc hn] at h7
+  · rwa [CFSG.KC.CTIBq.Aux.qmulK_eq hg hGR hn hy, CFSG.KC.CTIBq.Aux.qmulK_eq hg hGR hy hn] at h8
   · exact eqAut (Bd_autCompK hg hGR hS hS) hIy h9
-  · rwa [qmulK_eq hg hGR he hc, qmulK_eq hg hGR hc he] at h10
+  · rwa [CFSG.KC.CTIBq.Aux.qmulK_eq hg hGR he hc, CFSG.KC.CTIBq.Aux.qmulK_eq hg hGR hc he] at h10
   · rw [h2p] at h11
-    rw [qinvK_eq hg hGR he, qmulK_eq hg hGR (qmul_lt _ _) hy, qmulK_eq hg hGR (qmul_lt _ _) he,
-      qmulK_eq hg hGR hy h22] at h11
+    rw [qinvK_eq hg hGR he, CFSG.KC.CTIBq.Aux.qmulK_eq hg hGR (qmul_lt _ _) hy, CFSG.KC.CTIBq.Aux.qmulK_eq hg hGR (qmul_lt _ _) he,
+      CFSG.KC.CTIBq.Aux.qmulK_eq hg hGR hy h22] at h11
     exact h11
 
 end CFSG.KC.CTIBq

@@ -28,11 +28,6 @@ private theorem rootChar_mul_tuple (a b : Fin Tag.F4.rank → Lˣ) (v : V4) :
     rootChar (a * b) v = rootChar a v * rootChar b v := by
   simp only [rootChar, Pi.mul_apply, mul_zpow, Finset.prod_mul_distrib]
 
-private theorem rootChar_single_one (a : Fin Tag.F4.rank → Lˣ) (i : Fin Tag.F4.rank) :
-    rootChar a (Pi.single i 1) = a i := by
-  have := rootChar_nsmul_single a i 1
-  rwa [one_smul, pow_one] at this
-
 private theorem diagParam_prod (s₁ s₂ : Lˣ) :
     (![s₁, s₁⁻¹ * s₂, s₂⁻¹] : Fin 3 → Lˣ) 0 * ![s₁, s₁⁻¹ * s₂, s₂⁻¹] 1 *
       ![s₁, s₁⁻¹ * s₂, s₂⁻¹] 2 = 1 := by
@@ -83,7 +78,7 @@ theorem exists_diag_mul_diag_eq (h : A2Pair σ τ κ κ') (hψ : IsA2Frame ψ σ
     rw [zpow_add_mul_inv_mul_zpow, zpow_add_mul_inv_mul_zpow]
   funext i
   have := hchar (Pi.single i 1)
-  rwa [rootChar_single_one, rootChar_single_one] at this
+  rwa [StandardType.TableBF4.rootChar_single_F4, StandardType.TableBF4.rootChar_single_F4] at this
 
 theorem torusGroup_le_sup_range (h : A2Pair σ τ κ κ') (hψ : IsA2Frame ψ σ)
     (hψ' : IsA2Frame ψ' τ) : torusGroup Tag.F4 L ≤ ψ.range ⊔ ψ'.range := by

@@ -74,7 +74,7 @@ private theorem false_of_involution_W1 {n : ℕ}
     {τ : MulAut (alternatingGroup (Fin n))} {σ r : Perm (Fin n)}
     (D : LayerData (alternatingGroup (Fin n)) A τ B)
     (hτ : τ = MulAut.conjNormal σ) (hσ2 : σ * σ = 1) (hr2 : r * r = 1)
-    (hs : σ.support.card = r.support.card)
+    (hs : σ.supportFinset.card = r.supportFinset.card)
     (hW1 : ∀ y : alternatingGroup (Fin n),
       (y : Perm (Fin n)) * r = r * (y : Perm (Fin n)) → (y : Perm (Fin n)) ^ 3 = 1 → y = 1) :
     False := by
@@ -104,7 +104,7 @@ private theorem false_of_involution_W2 {n : ℕ}
     {τ : MulAut (alternatingGroup (Fin n))} {σ r : Perm (Fin n)}
     (D : LayerData (alternatingGroup (Fin n)) A τ B)
     (hτ : τ = MulAut.conjNormal σ) (hσ2 : σ * σ = 1) (hr2 : r * r = 1)
-    (hs : σ.support.card = r.support.card)
+    (hs : σ.supportFinset.card = r.supportFinset.card)
     {y₁ y₂ : alternatingGroup (Fin n)}
     (h₁ : (y₁ : Perm (Fin n)) * r = r * (y₁ : Perm (Fin n)))
     (h₂ : (y₂ : Perm (Fin n)) * r = r * (y₂ : Perm (Fin n)))
@@ -131,7 +131,7 @@ private theorem false_of_involution_W5 {n : ℕ}
     {τ : MulAut (alternatingGroup (Fin n))} {σ r : Perm (Fin n)}
     (D : LayerData (alternatingGroup (Fin n)) A τ B)
     (hτ : τ = MulAut.conjNormal σ) (hσ2 : σ * σ = 1) (hr2 : r * r = 1)
-    (hs : σ.support.card = r.support.card)
+    (hs : σ.supportFinset.card = r.supportFinset.card)
     {T : Subgroup (alternatingGroup (Fin n))}
     (hfix : ∀ y ∈ T, MulAut.conjNormal r y = y) (h2 : IsPGroup 2 T)
     (hinv : ∀ f : MulAut (alternatingGroup (Fin n)),
@@ -237,9 +237,9 @@ private theorem a6_double_W1 :
 private theorem false_of_alt6_support_two (D : LayerData X A τ B)
     (e : X ≃* alternatingGroup (Fin 6)) {g : Perm (Fin 6)}
     (hg : MulAut.congr e τ = MulAut.conjNormal g) (hg2 : g * g = 1)
-    (hcard : g.support.card = 2) : False := by
+    (hcard : g.supportFinset.card = 2) : False := by
   have hr : (swap 0 1 : Perm (Fin 6)) * swap 0 1 = 1 := by decide +kernel
-  have hs : g.support.card = (swap 0 1 : Perm (Fin 6)).support.card := by
+  have hs : g.supportFinset.card = (swap 0 1 : Perm (Fin 6)).supportFinset.card := by
     rw [hcard]
     decide +kernel
   have h := a6_transp
@@ -257,10 +257,10 @@ private theorem false_of_alt6_support_two (D : LayerData X A τ B)
 private theorem false_of_alt6_support_four (D : LayerData X A τ B)
     (e : X ≃* alternatingGroup (Fin 6)) {g : Perm (Fin 6)}
     (hg : MulAut.congr e τ = MulAut.conjNormal g) (hg2 : g * g = 1)
-    (hcard : g.support.card = 4) : False := by
+    (hcard : g.supportFinset.card = 4) : False := by
   have hr : (swap 0 1 * swap 2 3 : Perm (Fin 6)) * (swap 0 1 * swap 2 3) = 1 := by
     decide +kernel
-  have hs : g.support.card = (swap 0 1 * swap 2 3 : Perm (Fin 6)).support.card := by
+  have hs : g.supportFinset.card = (swap 0 1 * swap 2 3 : Perm (Fin 6)).supportFinset.card := by
     rw [hcard]
     decide +kernel
   exact false_of_involution_W1 (D.map e) hg hg2 hr hs
@@ -269,10 +269,10 @@ private theorem false_of_alt6_support_four (D : LayerData X A τ B)
 private theorem false_of_alt6_support_six (D : LayerData X A τ B)
     (e : X ≃* alternatingGroup (Fin 6)) {g : Perm (Fin 6)}
     (hg : MulAut.congr e τ = MulAut.conjNormal g) (hg2 : g * g = 1)
-    (hcard : g.support.card = 6) : False := by
+    (hcard : g.supportFinset.card = 6) : False := by
   have hr : (swap 0 1 * swap 2 3 * swap 4 5 : Perm (Fin 6)) *
       (swap 0 1 * swap 2 3 * swap 4 5) = 1 := by decide +kernel
-  have hs : g.support.card = (swap 0 1 * swap 2 3 * swap 4 5 : Perm (Fin 6)).support.card := by
+  have hs : g.supportFinset.card = (swap 0 1 * swap 2 3 * swap 4 5 : Perm (Fin 6)).supportFinset.card := by
     rw [hcard]
     decide +kernel
   have h := a6_three
@@ -303,11 +303,11 @@ private theorem false_of_alt6_inner (D : LayerData X A τ B)
     rw [hg, h]
     exact map_one _
   have hg2' : g ^ 2 = 1 := by simpa [pow_two] using hg2
-  have h2dvd : 2 ∣ g.support.card := Equiv.Perm.two_dvd_card_support hg2'
-  have h1lt : 1 < g.support.card := Equiv.Perm.one_lt_card_support_of_ne_one hg1
-  have hle : g.support.card ≤ 6 := by
-    simpa using Finset.card_le_univ g.support
-  have hcard : g.support.card = 2 ∨ g.support.card = 4 ∨ g.support.card = 6 := by
+  have h2dvd : 2 ∣ g.supportFinset.card := Equiv.Perm.two_dvd_card_supportFinset hg2'
+  have h1lt : 1 < g.supportFinset.card := Equiv.Perm.one_lt_card_supportFinset_of_ne_one hg1
+  have hle : g.supportFinset.card ≤ 6 := by
+    simpa using Finset.card_le_univ g.supportFinset
+  have hcard : g.supportFinset.card = 2 ∨ g.supportFinset.card = 4 ∨ g.supportFinset.card = 6 := by
     omega
   rcases hcard with h2 | h4 | h6
   · exact false_of_alt6_support_two D e hg hg2 h2
@@ -612,9 +612,9 @@ private theorem a7V_hconj : ∀ y₁ ∈ a7V, ∀ y₂ ∈ a7V, orderOf y₁ = 2
 private theorem false_of_alt7_support_two (D : LayerData X A τ B)
     (e : X ≃* alternatingGroup (Fin 7)) {σ : Perm (Fin 7)}
     (hσ : MulAut.congr e τ = MulAut.conjNormal σ) (hσ2 : σ * σ = 1)
-    (hcard : σ.support.card = 2) : False := by
+    (hcard : σ.supportFinset.card = 2) : False := by
   have hr : (swap 0 1 : Perm (Fin 7)) * swap 0 1 = 1 := by decide +kernel
-  have hs : σ.support.card = (swap 0 1 : Perm (Fin 7)).support.card := by
+  have hs : σ.supportFinset.card = (swap 0 1 : Perm (Fin 7)).supportFinset.card := by
     rw [hcard]
     decide +kernel
   have h := a7_transp
@@ -632,9 +632,9 @@ private theorem false_of_alt7_support_two (D : LayerData X A τ B)
 private theorem false_of_alt7_support_four (D : LayerData X A τ B)
     (e : X ≃* alternatingGroup (Fin 7)) {σ : Perm (Fin 7)}
     (hσ : MulAut.congr e τ = MulAut.conjNormal σ) (hσ2 : σ * σ = 1)
-    (hcard : σ.support.card = 4) : False := by
+    (hcard : σ.supportFinset.card = 4) : False := by
   have hr : a7x * a7x = 1 := by decide +kernel
-  have hs : σ.support.card = a7x.support.card := by
+  have hs : σ.supportFinset.card = a7x.supportFinset.card := by
     rw [hcard]
     decide +kernel
   have h2 : IsPGroup 2 a7V := by
@@ -646,10 +646,10 @@ private theorem false_of_alt7_support_four (D : LayerData X A τ B)
 private theorem false_of_alt7_support_six (D : LayerData X A τ B)
     (e : X ≃* alternatingGroup (Fin 7)) {σ : Perm (Fin 7)}
     (hσ : MulAut.congr e τ = MulAut.conjNormal σ) (hσ2 : σ * σ = 1)
-    (hcard : σ.support.card = 6) : False := by
+    (hcard : σ.supportFinset.card = 6) : False := by
   have hr : (swap 0 1 * swap 2 3 * swap 4 5 : Perm (Fin 7)) *
       (swap 0 1 * swap 2 3 * swap 4 5) = 1 := by decide +kernel
-  have hs : σ.support.card = (swap 0 1 * swap 2 3 * swap 4 5 : Perm (Fin 7)).support.card := by
+  have hs : σ.supportFinset.card = (swap 0 1 * swap 2 3 * swap 4 5 : Perm (Fin 7)).supportFinset.card := by
     rw [hcard]
     decide +kernel
   have h := a7_three
@@ -686,11 +686,11 @@ theorem false_of_alt7 (D : LayerData X A τ B) (e : X ≃* alternatingGroup (Fin
     rw [hσeq, h]
     exact map_one _
   have hσ2' : σ ^ 2 = 1 := by simpa [pow_two] using hσ2
-  have h2dvd : 2 ∣ σ.support.card := Equiv.Perm.two_dvd_card_support hσ2'
-  have h1lt : 1 < σ.support.card := Equiv.Perm.one_lt_card_support_of_ne_one hσ1
-  have hle : σ.support.card ≤ 7 := by
-    simpa using Finset.card_le_univ σ.support
-  have hcard : σ.support.card = 2 ∨ σ.support.card = 4 ∨ σ.support.card = 6 := by
+  have h2dvd : 2 ∣ σ.supportFinset.card := Equiv.Perm.two_dvd_card_supportFinset hσ2'
+  have h1lt : 1 < σ.supportFinset.card := Equiv.Perm.one_lt_card_supportFinset_of_ne_one hσ1
+  have hle : σ.supportFinset.card ≤ 7 := by
+    simpa using Finset.card_le_univ σ.supportFinset
+  have hcard : σ.supportFinset.card = 2 ∨ σ.supportFinset.card = 4 ∨ σ.supportFinset.card = 6 := by
     omega
   rcases hcard with h2 | h4 | h6
   · exact false_of_alt7_support_two D e hσeq hσ2 h2
@@ -714,10 +714,10 @@ private theorem a8_witness :
 private theorem false_of_alt8_support_four (D : LayerData X A τ B)
     (e : X ≃* alternatingGroup (Fin 8)) {σ : Perm (Fin 8)}
     (hσ : MulAut.congr e τ = MulAut.conjNormal σ) (hσ2 : σ * σ = 1)
-    (hcard : σ.support.card = 4) : False := by
+    (hcard : σ.supportFinset.card = 4) : False := by
   have hr : (swap 0 1 * swap 2 3 : Perm (Fin 8)) * (swap 0 1 * swap 2 3) = 1 := by
     decide +kernel
-  have hs : σ.support.card = (swap 0 1 * swap 2 3 : Perm (Fin 8)).support.card := by
+  have hs : σ.supportFinset.card = (swap 0 1 * swap 2 3 : Perm (Fin 8)).supportFinset.card := by
     rw [hcard]
     decide +kernel
   have h := a8_witness
@@ -737,11 +737,11 @@ private theorem false_of_alt8_support_four (D : LayerData X A τ B)
 private theorem false_of_alt8_support_eight (D : LayerData X A τ B)
     (e : X ≃* alternatingGroup (Fin 8)) {σ : Perm (Fin 8)}
     (hσ : MulAut.congr e τ = MulAut.conjNormal σ) (hσ2 : σ * σ = 1)
-    (hcard : σ.support.card = 8) : False := by
+    (hcard : σ.supportFinset.card = 8) : False := by
   have hr : (swap 0 1 * swap 2 3 * swap 4 5 * swap 6 7 : Perm (Fin 8)) *
       (swap 0 1 * swap 2 3 * swap 4 5 * swap 6 7) = 1 := by decide +kernel
-  have hs : σ.support.card =
-      (swap 0 1 * swap 2 3 * swap 4 5 * swap 6 7 : Perm (Fin 8)).support.card := by
+  have hs : σ.supportFinset.card =
+      (swap 0 1 * swap 2 3 * swap 4 5 * swap 6 7 : Perm (Fin 8)).supportFinset.card := by
     rw [hcard]
     decide +kernel
   have h := a8_witness
@@ -780,14 +780,14 @@ theorem false_of_alt8 (D : LayerData X A τ B) (e : X ≃* alternatingGroup (Fin
     rw [hσeq, h]
     exact map_one _
   have hσ2' : (x : Perm (Fin 8)) ^ 2 = 1 := by simpa [pow_two] using hσ2
-  have h4dvd : 4 ∣ (x : Perm (Fin 8)).support.card :=
+  have h4dvd : 4 ∣ (x : Perm (Fin 8)).supportFinset.card :=
     (CFSG.Holt.sign_eq_one_iff_four_dvd_card_support hσ2').mp x.2
-  have h1lt : 1 < (x : Perm (Fin 8)).support.card :=
-    Equiv.Perm.one_lt_card_support_of_ne_one hσ1
-  have hle : (x : Perm (Fin 8)).support.card ≤ 8 := by
-    simpa using Finset.card_le_univ (x : Perm (Fin 8)).support
-  have hcard : (x : Perm (Fin 8)).support.card = 4 ∨
-      (x : Perm (Fin 8)).support.card = 8 := by
+  have h1lt : 1 < (x : Perm (Fin 8)).supportFinset.card :=
+    Equiv.Perm.one_lt_card_supportFinset_of_ne_one hσ1
+  have hle : (x : Perm (Fin 8)).supportFinset.card ≤ 8 := by
+    simpa using Finset.card_le_univ (x : Perm (Fin 8)).supportFinset
+  have hcard : (x : Perm (Fin 8)).supportFinset.card = 4 ∨
+      (x : Perm (Fin 8)).supportFinset.card = 8 := by
     omega
   rcases hcard with h4 | h8
   · exact false_of_alt8_support_four D e hσeq hσ2 h4

@@ -4,6 +4,8 @@ public import CFSG.GH74.Generic.S3.Nbhd
 public import CFSG.GH74.Generic.Context
 public import CFSG.GH74.KGroups.L3EpsSylow
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X5bGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,7 +13,7 @@ namespace CFSG.GH74.Generic.S3
 
 open CFSG CFSG.GH74 CFSG.GH74.Generic CFSG.Blueprint CFSG.ABGLocalTools CFSG.Assembly.LowTwoRank Subgroup
 open CFSG.QuasithinUnique.Setup.X5 (normalizerAct normalizerAct_apply_mk normalizerAct_of_mem
-  mem_centralizer_of_normalizerAct_eq_one pow_card_centralizer_eq_one coe_conjOn)
+  mem_centralizer_of_normalizerAct_eq_one coe_conjOn)
 
 section Quotient
 
@@ -22,7 +24,7 @@ theorem eq_one_of_mem_pGroup_of_mem_center_odd {Q : Subgroup L} (hQ : IsPGroup 2
     (hodd : Odd (Nat.card (center L))) {z : L} (hzQ : z ∈ Q) (hzZ : z ∈ center L) : z = 1 := by
   obtain ⟨k, hk⟩ := hQ ⟨z, hzQ⟩
   have h1 : z ^ 2 ^ k = 1 := congrArg Subtype.val hk
-  have h2 : z ^ Nat.card (center L) = 1 := pow_card_centralizer_eq_one hzZ
+  have h2 : z ^ Nat.card (center L) = 1 := pow_card_eq_one_of_mem hzZ
   have h3 : Nat.Coprime (2 ^ k) (Nat.card (center L)) :=
     Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hodd)
   have h4 : z ^ Nat.gcd (2 ^ k) (Nat.card (center L)) = 1 := pow_gcd_eq_one.2 ⟨h1, h2⟩
@@ -54,7 +56,7 @@ theorem isMax_map_center (Q : Sylow 2 L) (hodd : Odd (Nat.card (center L))) :
     have hX0 : Nat.card (L ⧸ center L) ≠ 0 := Nat.card_pos.ne'
     have hZ0 : Nat.card (center L) ≠ 0 := Nat.card_pos.ne'
     rw [hcardL, Nat.factorization_mul hX0 hZ0]
-    simp only [Finsupp.add_apply]
+    simp only [add_apply]
     have : (Nat.card (center L)).factorization 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd (by
         intro h2
@@ -79,8 +81,8 @@ theorem b_L3_sylow : B_L3_sylow := by
   obtain ⟨hS2, hSmax⟩ := isMax_map_center Q hodd
   have hX : StatedClassicalModel (↥L ⧸ center ↥L) t 3 p f := by
     rcases ht with rfl | rfl
-    · exact stated_of_lieModel_PSL hmod
-    · exact stated_of_lieModel_PSU hmod
+    · exact BProg.B2.T4.T4OutCore.stated_PSL hmod
+    · exact BProg.B2.T4.T4OutCore.stated_PSU hmod
   have hRL : R ≤ L := by
     rw [← hQ]
     rintro _ ⟨q, -, rfl⟩

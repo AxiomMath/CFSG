@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneNormalizerPtIndex
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneNormalizerPtC1
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -25,7 +31,7 @@ theorem mem_lagrangianT0_of_congr {g : GL (Fin 3) (ZMod 2)} (hg : g ∈ vecStabG
     g ∈ lagrangianT0 := by
   rw [mem_vecStabGL] at hg
   obtain ⟨g0, g1, g2⟩ := hg
-  simp [Matrix.mul_apply, Fin.sum_univ_three, zmod_two_mul_self] at h₁ h₂ h₃ h₄
+  simp [Matrix.mul_apply, Fin.sum_univ_three, zmod2_mul_self] at h₁ h₂ h₃ h₄
   refine mem_lagrangianT0.2 ⟨(g : M₃) 0 1, (g : M₃) 0 2, Units.ext ?_⟩
   rw [coe_t0Unit]
   ext i j
@@ -78,9 +84,9 @@ include h
 
 theorem PtFull.comm_mem_A {m : G} (hm : m ∈ 𝔑) {y : G} (hy : y ∈ 𝔅) :
     m * y * m⁻¹ * y⁻¹ ∈ 𝔄 := by
-  have hzN' : z ∈ 𝔑 := h.B_le_N (mem_sup_left (mem_zpowers z))
+  have hzN' : z ∈ 𝔑 := h.B_le_N (Subgroup.mem_sup_left (mem_zpowers z))
   have hzN : zpowers z ≤ normalizer ((𝔄 : Subgroup G) : Set G) := zpowers_le.2
-    (mem_normalizer_of_conj_mem fun a ha => h.conj_mem_A hzN' ha)
+    (mem_normalizer_of_forall fun a ha => h.conj_mem_A hzN' ha)
   have hy' : y ∈ ((zpowers z ⊔ 𝔄 : Subgroup G) : Set G) := hy
   rw [coe_mul_of_left_le_normalizer_right _ _ hzN] at hy'
   obtain ⟨t, ht, a, ha, hta⟩ := hy'
@@ -107,8 +113,8 @@ theorem PtFull.A_inf_D₁ : (𝔄 : Subgroup G) ⊓ D₁ = 𝒫₁ := by
   obtain ⟨hxA, hxD⟩ := mem_inf.1 hx
   have hxU : x ∈ zpowers z ⊔ 𝒫₁ := by
     rw [← h.U₁_eq]
-    exact mem_inf.2 ⟨mem_sup_right hxA, hxD⟩
-  exact mem_of_mem_zpowers_sup hz le_sup_left h.z_not_mem_A (fun y hy => conj_mem_sup
+    exact mem_inf.2 ⟨Subgroup.mem_sup_right hxA, hxD⟩
+  exact mem_of_mem_zpowers_sup hz le_sup_left h.z_not_mem_A (fun y hy => conj_mem_sup_of_forall
     (fun a ha => h.hA₁n z z_mem_N₁ a ha) (fun k hk => h.conj_K₀_mem z_mem_N₁ z_mem_N₂ hk) hy)
     hxU hxA
 
@@ -128,7 +134,7 @@ theorem PtFull.comm_mem_P₁_of_A₂ {a : G} (ha : a ∈ 𝒜₂) {y : G} (hy : 
   have hUle : 𝒜₂ ≤ normalizer ((zpowers z ⊔ 𝒫₁ : Subgroup G) : Set G) := by
     intro a' ha'
     rw [← h.U₁_eq]
-    exact mem_normalizer_of_conj_mem fun u hu => mem_inf.2
+    exact mem_normalizer_of_forall fun u hu => mem_inf.2
       ⟨mul_mem (mul_mem (hA₂B ha') (mem_inf.1 hu).1) (inv_mem (hA₂B ha')),
         h.hD₁n a' (h.A₂N₁ ha') u (mem_inf.1 hu).2⟩
   have hy' : y ∈ ((𝒜₂ ⊔ (zpowers z ⊔ 𝒫₁) : Subgroup G) : Set G) := by
@@ -147,7 +153,7 @@ theorem PtFull.comm_mem_P₁_of_A₂ {a : G} (ha : a ∈ 𝒜₂) {y : G} (hy : 
   have hc : a * u * a⁻¹ * u⁻¹ ∈ 𝒫₁ := by
     have h1 : a * u * a⁻¹ * u⁻¹ ∈ 𝒜₂ ⊓ D₁ := mem_inf.2 ⟨hc₂, hc₁⟩
     rw [h.A₂_inf_D₁] at h1
-    exact mem_sup_left (mem_inf.1 h1).1
+    exact Subgroup.mem_sup_left (mem_inf.1 h1).1
   have hcomm : a * a' = a' * a := h.toLagBase.D₂A (h.A₂D₂ ha) ha'
   have e1 : a * (a' * u) * a⁻¹ * (a' * u)⁻¹ = a' * (a * u * a⁻¹ * u⁻¹) * a'⁻¹ := by
     calc a * (a' * u) * a⁻¹ * (a' * u)⁻¹ = a * a' * u * a⁻¹ * u⁻¹ * a'⁻¹ := by group
@@ -159,7 +165,7 @@ theorem PtFull.comm_mem_P₁_of_A₂ {a : G} (ha : a ∈ 𝒜₂) {y : G} (hy : 
 theorem PtFull.comm_mem_P₁_of_D₁A₂ {x : G} (hx : x ∈ D₁ ⊔ 𝒜₂) {y : G} (hy : y ∈ 𝔅) :
     x * y * x⁻¹ * y⁻¹ ∈ 𝒫₁ := by
   have hle : 𝒜₂ ≤ normalizer (D₁ : Set G) := fun a ha =>
-    mem_normalizer_of_conj_mem fun d hd => h.hD₁n a (h.A₂N₁ ha) d hd
+    mem_normalizer_of_forall fun d hd => h.hD₁n a (h.A₂N₁ ha) d hd
   have hx' : x ∈ ((D₁ ⊔ 𝒜₂ : Subgroup G) : Set G) := hx
   rw [coe_mul_of_right_le_normalizer_left _ _ hle] at hx'
   obtain ⟨d, hd, a, ha, hda⟩ := hx'
@@ -187,9 +193,9 @@ theorem PtFull.comm_mem_P₁_conj {m : G} (hm : m ∈ 𝔑) {x : G}
 theorem PtFull.mem_D₁A₂_of_comm
     (hK : 𝔑 ⊓ normalizer ((𝔅 ⊓ D₁ : Subgroup G) : Set G) ≤ 𝒩₁) {x : G} (hxN : x ∈ 𝔑)
     (hx : ∀ y ∈ 𝔅, x * y * x⁻¹ * y⁻¹ ∈ 𝒫₁) : x ∈ D₁ ⊔ 𝒜₂ := by
-  have hzN : z ∈ 𝔑 := h.B_le_N (mem_sup_left (mem_zpowers z))
+  have hzN : z ∈ 𝔑 := h.B_le_N (Subgroup.mem_sup_left (mem_zpowers z))
   have hA₂B : 𝒜₂ ≤ 𝔅 := (le_sup_left.trans le_sup_right).trans le_sup_right
-  have hxz := hx z (mem_sup_left (mem_zpowers z))
+  have hxz := hx z (Subgroup.mem_sup_left (mem_zpowers z))
   have hp : z⁻¹ * (x * z * x⁻¹ * z⁻¹) * z ∈ 𝒫₁ := by
     have h1 := h.conj_mem_P₁ (inv_mem hzN) hxz
     rwa [inv_inv] at h1
@@ -258,7 +264,7 @@ theorem PtFull.mem_D₁A₂_of_comm
   have hcX' : c ∈ ℬ₁ ⊔ ℛ := hcX
   have hle : ℬ₁ ⊔ ℛ ≤ D₁ ⊔ 𝒜₂ := sup_le ((h.hBF₁.trans h.hFD₁).trans le_sup_left)
     (sup_le le_sup_right ((zpowers_le.2 h.zD₁).trans le_sup_left))
-  exact mul_mem (mem_sup_left hd) (hle hcX')
+  exact mul_mem (Subgroup.mem_sup_left hd) (hle hcX')
 
 theorem PtFull.conj_mem_D₁A₂
     (hK : 𝔑 ⊓ normalizer ((𝔅 ⊓ D₁ : Subgroup G) : Set G) ≤ 𝒩₁) {m : G} (hm : m ∈ 𝔑) {x : G}
@@ -293,7 +299,7 @@ theorem PtFull.conj_mem_C₁
     · rw [zpowers_le]
       exact ⟨𝐛₁, hb₁C, hI _ (mem_zpowers _)⟩
     · rintro _ ⟨x, hx, rfl⟩
-      exact h.conj_mem_D₁A₂ hK hm (mem_sup_left (h.hC₁D hx))
+      exact h.conj_mem_D₁A₂ hK hm (Subgroup.mem_sup_left (h.hC₁D hx))
     · rw [card_map_of_injective (MulAut.conj m).injective, h.hC₁card]
     · rintro _ ⟨x, hx, rfl⟩
       change (m * x * m⁻¹) ^ 2 ∈ _
@@ -363,7 +369,7 @@ theorem PtFull.not_normalizes_C₁ : ¬ ∀ d ∈ D₂, ∀ c ∈ C₁, d * c * 
         t⁻¹ * (d * t * d⁻¹) := by
     rw [hu]
     simp only [ofAdd_sub, ofAdd_add, ofAdd_neg, div_eq_mul_inv, map_mul, map_inv]
-  rcases FusionOrbits.eq_one_or_eq_of_mem_zpowers (orderOf_ptB₁ he hb φ hzC hz) hu₃ with h1 | h1
+  rcases GH72.eq_one_or_eq_of_mem_zpowers (orderOf_ptB₁ he hb φ hzC hz) hu₃ with h1 | h1
   · rw [← hτM, ← map_one (tauHom φ he), ← ofAdd_zero] at h1
     exact symThree_polar_ne.1 (Multiplicative.ofAdd.injective (tauHom_injective φ he h1))
   · rw [← hτM, ptB₁_eq_tauHom he hb φ hzC hz] at h1
@@ -380,7 +386,7 @@ theorem PtFull.relIndex_K₁_eq_two :
     exact fun hK => h.not_K₁_le_N₁ (hK.trans inf_le_right)
   have h0 : (𝔑 ⊓ 𝒩₁).relIndex (𝔑 ⊓ normalizer ((𝔅 ⊓ D₁ : Subgroup G) : Set G)) ≠ 0 := by
     intro h0
-    have h2 := relIndex_mul_card_of_le h.N_inf_N₁_le
+    have h2 := relIndex_mul_natCard h.N_inf_N₁_le
     rw [h0, zero_mul] at h2
     exact (Nat.card_pos (α := (𝔑 ⊓ normalizer ((𝔅 ⊓ D₁ : Subgroup G) : Set G) :
       Subgroup G))).ne' h2.symm

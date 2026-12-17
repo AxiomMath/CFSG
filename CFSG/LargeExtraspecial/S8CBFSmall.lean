@@ -8,6 +8,11 @@ public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineInvolutionsAct
 public import CFSG.CharacterTheory.Burnside
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Open.BenderStronglyEmbeddedMilestoneDefs
+import CFSG.Shared.StronglyEmbedded.BenderUnitaryBorel
 
 public section
 
@@ -26,12 +31,12 @@ open Subgroup CFSG.Blueprint CFSG.Assembly.LowTwoRank
 theorem isSolvable_centralizer_of_fusionIsBenderGroup {Y : Type} [Group Y] [Finite Y]
     (h : Open.fusionIsBenderGroup Y) {s : Y} (hs : orderOf s = 2) :
     Group.IsSolvable (centralizer ({s} : Set Y)) := by
-  obtain ⟨_, _, hB⟩ := QuasithinUnique.Lin2.exists_fusionBenderBorel_of_fusionIsBenderGroup h
-  exact ClassicalInvolution.isSolvable_centralizer_of_fusionBenderBorel hB hs
+  obtain ⟨_, _, hB⟩ := ComponentClassification.AS76b.exists_fusionBenderBorel h
+  exact CGT.PushingUpLit.STT.isSolvable_centralizer_of_borel hB hs
 
 theorem fusionIsBenderGroup_of_lieModel_psl_two {Y : Type} [Group Y] {f : ℕ}
     (h : LieModel Y .PSL 2 2 f) : Open.fusionIsBenderGroup Y := by
-  have hcl := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+  have hcl := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
   obtain ⟨-, hf1, -, hne, -⟩ := hcl.1
   have hf : 2 ≤ f := by
     by_contra hlt
@@ -41,7 +46,7 @@ theorem fusionIsBenderGroup_of_lieModel_psl_two {Y : Type} [Group Y] {f : ℕ}
 
 theorem fusionIsBenderGroup_of_lieModel_psu_three {Y : Type} [Group Y] {f : ℕ}
     (h : LieModel Y .PSU 3 2 f) : Open.fusionIsBenderGroup Y := by
-  have hcl := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+  have hcl := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
   obtain ⟨-, hf1, -, hne⟩ := hcl.1
   have hf : 2 ≤ f := by
     by_contra hlt
@@ -77,7 +82,7 @@ theorem isSolvable_centralizer_of_lieModel_psu_three_three {Y : Type} [Group Y]
     (h : LieModel Y .PSU 3 3 1) {s : Y} (hs : orderOf s = 2) :
     Group.IsSolvable (centralizer ({s} : Set Y)) := by
   obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ :=
-    LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
   have hF9 : Nat.card F = 9 := by rw [hF]; norm_num
   have hbot := LinearGroups.UnitaryThreeOverNine.statedScalars_subgroupOf_statedSU_eq_bot hF9
   let e' : Y ≃* StatedSU 3 3 F :=
@@ -92,7 +97,7 @@ theorem isSolvable_centralizer_of_lieModel_psu_three_three {Y : Type} [Group Y]
     LinearGroups.UnitaryThreeOverNine.isConj_of_orderOf_eq_two hF9
       (by rw [MulEquiv.orderOf_eq, hs]) (LinearGroups.UnitaryThreeOverNine.tauLine hd hF9 L₀).2
   have hcard : Nat.card (centralizer ({e' s} : Set (StatedSU 3 3 F))) = 2 ^ 5 * 3 ^ 1 := by
-    rw [QuasithinUnique.Unc25K1.card_centralizer_eq_of_isConj hconj,
+    rw [natCard_centralizer_eq_of_isConj hconj,
       LinearGroups.UnitaryThreeOverNine.card_centralizer_tauLine rfl]
     norm_num
   have : Finite (centralizer ({e' s} : Set (StatedSU 3 3 F))) :=

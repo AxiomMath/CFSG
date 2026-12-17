@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeOrthCore
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeRoot
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotOrth
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -166,7 +169,7 @@ theorem modelToG_simpleRootSL2_zero_le_centralizer_pieceCore_two_field
   have hS : (twistedSubfield ι ω).map φ = j.range := by
     rw [hjdef, MonoidHom.range_comp, MonoidHom.range_comp]
     rfl
-  have := LinearPilot.isSimpleGroup_specialLinearGroup_two (K := K) hK
+  have := LocalAnalysis.EvenBN.Common.sl2_isSimpleGroup_of_charTwo (k := K) hK
   have := CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card K hK
   have hSt : j.range ≤ centralizer ({g⁻¹ * t * g} : Set G) := by
     rintro _ ⟨s, rfl⟩
@@ -213,7 +216,7 @@ theorem modelToG_simpleRootSL2_zero_le_centralizer_pieceCore_two_field
       (simpleRootSL2_le_centralizer_leviTorusSp (Finset.mem_singleton_self 0))).trans
       (centralizer_le ((modelToG_swapChart_threeTorus_le e).trans inf_le_left))
   have hcore := le_centralizer_of_conj_eq_mul_three hset.standardSetting hOut hK e₁ htC ht
-    (by rw [hz₁]; exact hg) hφ' hφ'r hφ'z (LinearPilot.commutator_range_eq_self_of_isPerfect j)
+    (by rw [hz₁]; exact hg) hφ' hφ'r hφ'z (range_perfect j)
     (LinearPilot.eq_bot_or_eq_top_of_normal_range j) hSt hSY (by rw [hz₁]; exact hzS) hBperf
     hBL (by rw [hz₁]; exact hBz) hBY
   rw [le_centralizer_iff, ← hM, MonoidHom.range_eq_map,
@@ -257,7 +260,7 @@ theorem pieceCore_zero_le_centralizer_pieceCore_two_of_le (hK : 4 ≤ Nat.card K
         obtain ⟨x', hx', rfl⟩ := (UnitaryPilot.mem_modelToG e).1 hd
         obtain ⟨s, -, rfl⟩ := hx'
         exact (P₂.commute_rootHom_diagUnit hkj hk1 α s).eq.symm
-      exact CFSG.EvenSmallLie.conj_mem_centralizer_of_mem_normalizer
+      exact conj_mem_centralizer_of_mem_normalizer
         (normalizer_le_normalizer_centralizerPerfectCore _ (centralizer_le_normalizer _ hy)) hx
   rw [← P₂.range_rootHom hkj hk1 hK, MonoidHom.range_eq_map, ← htop]
   exact map_comap_le _ _
@@ -287,7 +290,7 @@ theorem commute_pieceCore_zero_two_three (hset : SeitzSetting G L) {f : ℕ}
     exact absurd hσ (by norm_num)
   have hσσ : σ * σ = 1 := by rw [← sq, ← hσ, pow_orderOf_eq_one]
   exact commute_pieceCore_zero_two_field_three hset ((LinearPilot.four_le_card_iff_two_le hKc).2 hf)
-    e (LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt) ht ι hσ1 hσσ hfix (k := 0)
+    e (mem_centralizer_of_inf_eq_zpowers hKt) ht ι hσ1 hσσ hfix (k := 0)
     (by decide) (hparam 0).some (hparam 2).some
 
 end Orth

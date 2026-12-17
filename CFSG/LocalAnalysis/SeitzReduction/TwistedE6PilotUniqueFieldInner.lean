@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotSwapPair
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,10 +23,6 @@ theorem one_le_of_card_sq_twistedE6 {f : ℕ} {K : Type} [Field K]
     rw [hK] at h1
     norm_num at h1
   · exact h
-
-theorem card_eq_two_pow_two_mul_twistedE6 {f : ℕ} {K : Type} (hK : Nat.card K = (2 ^ f) ^ 2) :
-    Nat.card K = 2 ^ (2 * f) := by
-  rw [hK, ← pow_mul, mul_comm]
 
 section Generic
 
@@ -80,7 +79,7 @@ theorem not_inner_quot_of_two_pow_dvd_centralizer {t : G} (ht : orderOf t = 2) {
       obtain ⟨w₀, hw₀2, hw₀m⟩ := E6Pilot.exists_sq_eq_one_mul_inv_mem_center hZ hm₀2
       refine ⟨w₀, hw₀2, fun hw₀Z => ?_, fun x _ => hcentral x⟩
       have h1 : (QuotientGroup.mk w₀ : M ⧸ center M) = 1 := (QuotientGroup.eq_one_iff _).2 hw₀Z
-      rw [E6Pilot.mk_eq_of_mul_inv_mem_center hw₀m, hm₀] at h1
+      rw [mk_eq_of_mul_inv_mem_center hw₀m, hm₀] at h1
       have hu1 : u = 1 := by rw [← eM.apply_symm_apply u, h1, map_one]
       rw [hu1, orderOf_one] at hu
       exact absurd hu (by norm_num)
@@ -112,7 +111,7 @@ theorem not_inner_quot_of_two_pow_dvd_centralizer {t : G} (ht : orderOf t = 2) {
     obtain ⟨m', hm'w, hm'm⟩ := E6Pilot.exists_commute_of_mk_commute hZ hw'2 hcom
     refine ⟨m', mem_centralizer_singleton_iff.2 hm'w.symm, ?_⟩
     simp only [MonoidHom.comp_apply, QuotientGroup.mk'_apply, MulEquiv.coe_toMonoidHom]
-    rw [E6Pilot.mk_eq_of_mul_inv_mem_center hm'm, hq₁]
+    rw [mk_eq_of_mul_inv_mem_center hm'm, hq₁]
   have hleG : (centralizer ({w'} : Set M)).map M.subtype ≤ centralizer ({t} : Set G) := by
     rintro _ ⟨x, hx, rfl⟩
     have hxw := mem_centralizer_singleton_iff.1 hx
@@ -179,9 +178,9 @@ theorem not_inner_quot_twistedE6 (hset : StandardSetting G L) {f : ℕ} {K : Typ
     (htM : t ∈ normalizer (M : Set G)) :
     normalizerQuotMulAut eM ⟨t, htM⟩ ∉
       (MulAut.conj : adjointGroup .E6 K₂ →* MulAut (adjointGroup .E6 K₂)).range := by
-  have hK₂' := card_eq_two_pow_two_mul_twistedE6 hK₂
-  have := F4Pilot.finite_of_natCard_eq_two_pow hK₂'
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hK₂'
+  have hK₂' := CFSG.LieType.Chevalley.E6SecondGraphFull.card_eq_two_pow_two_mul hK₂
+  have := finite_of_card_eq_two_pow hK₂'
+  have := charTwo_of_natCard_eq_two_pow hK₂'
   exact not_inner_quot_of_two_pow_dvd_centralizer ht hMp hZ eM htM
     (E6Pilot.orderOf_pinnedX_one_adjointGroup (τ := .E6) (Pi.single (0 : Fin 6) 1))
     (a := 26 * (2 * f)) (fun w hw => E6Pilot.two_pow_dvd_card_centralizer_E6 hK₂' hw)

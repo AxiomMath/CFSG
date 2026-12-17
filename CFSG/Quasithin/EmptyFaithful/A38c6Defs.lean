@@ -43,3 +43,14 @@ theorem mem_Vsub {B : Finset (Fin 8)} {g : P8} :
     exact ⟨fun c hc => (h1 c hc).symm, h2⟩
 
 end CFSG.Quasithin.A38c6
+
+end
+
+namespace CFSG.Quasithin.A38c6
+
+public theorem vsub_compl (B : Finset (Fin 8)) : Vsub Bᶜ = Vsub B := by
+  ext g
+  rw [mem_Vsub, mem_Vsub, compl_compl, Set.union_comm]
+  simp only [Finset.mem_compl, not_iff_not]
+
+end CFSG.Quasithin.A38c6

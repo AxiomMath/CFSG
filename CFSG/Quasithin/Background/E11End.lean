@@ -71,7 +71,7 @@ theorem endToOn_bijective : Function.Bijective (endToOn hI) := by
 
 @[expose] noncomputable def endAlgEquiv :
     endOn H I ≃ₐ[ZMod 2] Module.End (HRing H) (ofInvariant I hI) :=
-  (AlgEquiv.ofRingEquiv (f := RingEquiv.ofBijective (endToOn hI) (endToOn_bijective hI))
+  (AlgEquiv.ofCommutes (e := RingEquiv.ofBijective (endToOn hI) (endToOn_bijective hI))
     (fun c => RingHom.congr_fun (RingHom.ext_zmod
       ((endToOn hI).comp (algebraMap (ZMod 2) (Module.End (HRing H) (ofInvariant I hI))))
       (algebraMap (ZMod 2) (endOn H I))) c)).symm

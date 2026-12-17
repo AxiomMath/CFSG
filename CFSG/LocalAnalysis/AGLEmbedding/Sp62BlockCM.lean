@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.Sp62BlockEscRed
 public import CFSG.LocalAnalysis.AGLEmbedding.Sp48NCentApply
 public import CFSG.Quasithin.EmptyFaithful.ModHA6
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -139,7 +142,7 @@ theorem d1Sp62EscResidue_of_cm (hSch : KFactCatalogSchreier) (hres : D1Sp62CMRes
   intro G _ _ p _ P M H R Rbar hcfg K hK huniq hnc hcent hKD d hp3 hd e L hL hCL h4 x hxR hx3
     hxH hO hA hE hY hW
   subst hp3
-  have := CFSG.Quasithin.ModH.a6_simple
+  have := isSimpleGroup_alt6
   obtain ⟨E, hEC, hEe, hEc⟩ := hE
   set C := Subgroup.centralizer ({x} : Set G) with hC
   have hE3 : IsPGroup 3 E := fun g => ⟨1, Subtype.ext (by simpa using hEe.2 g g.2)⟩
@@ -165,7 +168,7 @@ theorem d1Sp62EscResidue_of_cm (hSch : KFactCatalogSchreier) (hres : D1Sp62CMRes
   have hperf : Group.IsPerfect (alternatingGroup (Fin 6)) :=
     ⟨commutator_alternatingGroup_eq_top (by simp)⟩
   obtain ⟨a, ha⟩ := exists_prime_orderOf_dvd_card' (G := alternatingGroup (Fin 6)) 3
-    (by rw [CFSG.Quasithin.ModH.a6_card]; norm_num)
+    (by rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; norm_num)
   have ha1 : a ≠ 1 := fun h1 => by rw [h1, orderOf_one] at ha; norm_num at ha
   have ha3 : a ^ 3 ^ 1 = 1 := by rw [pow_one, ← ha]; exact pow_orderOf_eq_one a
   obtain ⟨Tb, KC, hred, hR4, hcat, hzZ, hKC, hKCn, huniqC, B, f, hf⟩ :=

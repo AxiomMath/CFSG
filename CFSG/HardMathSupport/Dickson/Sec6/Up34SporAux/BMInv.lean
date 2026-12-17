@@ -17,17 +17,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem map_conj_eq_gLBConj_inv (g : G) (J : Subgroup G) :
-    J.map (MulAut.conj g).toMonoidHom = GLBConj g⁻¹ J := by
-  ext y
-  rw [mem_gLBConj, Subgroup.mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hx
-  · intro h
-    exact ⟨g⁻¹ * y * g, by simpa using h, by simp [MulAut.conj_apply, mul_assoc]⟩
-
-omit [Finite G] in
 theorem gLBConj_centralizer_of_inverts {s α : G} (hα : α * α = 1)
     (hinv : α * s * α⁻¹ = s⁻¹) :
     GLBConj α (Subgroup.centralizer ({s} : Set G)) = Subgroup.centralizer ({s} : Set G) := by
@@ -60,7 +49,7 @@ theorem glaPComponent_conj_inverter {s α : G} (hα : α * α = 1) (hinv : α * 
   have h := CFSG.LocalAnalysis.GLTheoremB.glaPComponent_gLBConj hJ α
   rw [gLBConj_centralizer_of_inverts hα hinv] at h
   have hαinv : α⁻¹ = α := inv_eq_of_mul_eq_one_right hα
-  rw [map_conj_eq_gLBConj_inv, hαinv]
+  rw [LocalAnalysis.GLTheoremA.S11.lemma117_map_conj_eq_GLBConj_inv, hαinv]
   exact h
 
 theorem noL3Comp_of_inverted {s α : G} (hα : α * α = 1) (hinv : α * s * α⁻¹ = s⁻¹)
@@ -101,7 +90,7 @@ theorem noL3Comp_of_inverted {s α : G} (hα : α * α = 1) (hinv : α * s * α�
       exact hHs g hg
   have hconjComp : ∀ g ∈ H, GLAPComponent 3 C (J.map (MulAut.conj g).toMonoidHom) := by
     intro g hg
-    rw [map_conj_eq_gLBConj_inv]
+    rw [LocalAnalysis.GLTheoremA.S11.lemma117_map_conj_eq_GLBConj_inv]
     exact glaPComponent_gLBConj_of_mem hJ (C.inv_mem (hHC g hg))
   have hcomm_of_ne : ∀ {A B : Subgroup G}, GLAPComponent 3 C A → GLAPComponent 3 C B → A ≠ B →
       ∀ a ∈ A, ∀ b ∈ B, a * b = b * a := by

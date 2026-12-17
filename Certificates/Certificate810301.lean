@@ -15,7 +15,6 @@ public meta import Std.Data.HashMap
 public import CFSG.Sporadic.Co2Schreier.OrbitCheck
 public meta import CFSG.Sporadic.Co2Schreier.OrbitCheck
 public import CFSG.Sporadic.Co2Schreier.SixCheckInputs
-public meta import CFSG.Sporadic.Co2Schreier.WitCheck
 public meta import CFSG.Sporadic.Co2Schreier.Lin
 public import CFSG.Sporadic.Co2Cert.CheckInputs
 public import CFSG.Sporadic.Co2Schreier.WitText

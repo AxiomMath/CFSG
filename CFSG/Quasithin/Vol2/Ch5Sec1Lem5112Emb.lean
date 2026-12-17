@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5112Lt
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5112NotLie
 public import CFSG.Quasithin.H13.VolIA36
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeLocalNormal
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 
 public section
 

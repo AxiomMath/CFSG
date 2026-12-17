@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Lem26A8B51
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem26A8Sh
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem26A8S0
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 

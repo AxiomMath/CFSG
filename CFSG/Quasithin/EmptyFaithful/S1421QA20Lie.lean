@@ -20,8 +20,8 @@ theorem a318Exclusion_big_sp4 {X : Type} [Group X] [Finite X] {f : ℕ} (hf : 2 
     CFSG.ClassicalGroups.Symplectic.isSimpleGroup_of_statedClassicalModel_PSp X 2 2 f h
   have hrank := CFSG.Quasithin.R3c3.two_le_pRank_three_isPSp_two h
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
-  have hbot := CFSG.Timmesfeld.ClassicalOrders.statedScalars_subgroupOf_statedSp_eq_bot
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
+  have hbot := SectionRank.EvenCover.statedScalars_subgroupOf_statedSp_eq_bot
     (K := K) 2
   let e' : X ≃* ↥(StatedSp 2 K) :=
     e.trans ((QuotientGroup.quotientMulEquivOfEq hbot).trans QuotientGroup.quotientBot)

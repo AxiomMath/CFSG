@@ -23,10 +23,5 @@ theorem center_eq_bot_of_isSporadic {Y : Type} [Group Y]
   rw [hc, mem_bot] at hz'
   exact mem_bot.2 (e.injective (by rw [hz', map_one]))
 
-theorem isSporadic_quotient_of_center_eq_bot {Y : Type} [Group Y] (h : center Y = ⊥)
-    {s : TauCeti.SporadicName} (hs : IsSporadic Y s) : IsSporadic (Y ⧸ center Y) s := by
-  obtain ⟨e⟩ := hs
-  exact ⟨((QuotientGroup.quotientMulEquivOfEq h).trans QuotientGroup.quotientBot).trans e⟩
-
 end CFSG.EvenSporadicStandard.Co2Std
 

@@ -29,7 +29,7 @@ theorem bri_val (y : Fin 8330) :
     (heBridgePerm⁻¹ y : ℕ) = BI y := by
   have h := (CFSG.KD.He2111.brK_spec (heBridgePerm⁻¹ y).isLt).2.2.2.1
   have e : e14 (CFSG.KD.He2111.BrT.F 0) (heBridgePerm⁻¹ y : ℕ) = y := by
-    rw [← BR, ← br_val, pinv]
+    rw [← BR, ← br_val, Sporadic.HeldB.perm_apply_inv_self]
   rw [e] at h
   exact h.symm
 

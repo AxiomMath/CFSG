@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Census.Classical.EvenWitness
 import CFSG.RankThree.PartTwo.Census.Classical.EvenPrimes
 import CFSG.RankThree.PartTwo.Census.OddClassical.UnitaryWitness
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -99,7 +100,7 @@ theorem list42_of_item2_of_lt (hlt : ∀ p : ℕ, p.Prime → 3 < p → localRan
     rcases h with ⟨hv, ⟨e⟩⟩ | ⟨hv, ⟨e⟩⟩
     · exact List42.nine_SL3 hf hf3 (e.trans (typeAGroupEquivProjSL 2 _ hv))
     · exact List42.nine_SU3 hf hf3 (e.trans (typeTwistedAGroupEquivProjSU 2 _ hv))
-  have hp5 := three_lt_of_prime q.prime_p hq hp3
+  have hp5 := three_lt_of_ne q.prime_p hq hp3
   by_cases hf2 : q.exponent ≤ 2
   · rcases h with ⟨hv, ⟨e⟩⟩ | ⟨hv, ⟨e⟩⟩
     · exact List42.two_SL q.p q.exponent hp5 hf1 hf2 (e.trans (typeAGroupEquivProjSL 2 q hv))

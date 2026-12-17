@@ -6,6 +6,10 @@ public import CFSG.Monster.B.GSide.Setup
 public import CFSG.Monster.B.Recog.GenericIndexTwo
 public import CFSG.Monster.B.TwoA.Amalgam.DerivedCoverMain
 public import CFSG.Monster.B.TwoA.Amalgam.DistThreeOuterFinal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,27 +20,6 @@ open Subgroup CFSG.Monster.B.TwoA.Amalgam CFSG.Monster.B.GSide
 section Generic
 
 variable {A B X : Type*} [Group A] [Group B] [Group X]
-
-private theorem mul_self_eq_one_of_orderOf_eq_two {a : A} (h : orderOf a = 2) : a * a = 1 := by
-  rw [← pow_two, ← h, pow_orderOf_eq_one]
-
-theorem congr_conj (ι : A ≃* B) (a : A) :
-    MulAut.congr ι (MulAut.conj a) = MulAut.conj (ι a) := by
-  ext b
-  obtain ⟨a', rfl⟩ := ι.surjective b
-  simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply,
-    MulAut.conj_apply, map_mul, map_inv]
-
-theorem congr_mem_range_conj_iff (ι : A ≃* B) (f : MulAut A) :
-    MulAut.congr ι f ∈ (MulAut.conj : B →* MulAut B).range ↔
-      f ∈ (MulAut.conj : A →* MulAut A).range := by
-  constructor
-  · rintro ⟨b, hb⟩
-    refine ⟨ι.symm b, (MulAut.congr ι).injective ?_⟩
-    rw [congr_conj, MulEquiv.apply_symm_apply]
-    exact hb
-  · rintro ⟨a, rfl⟩
-    exact ⟨ι a, (congr_conj ι a).symm⟩
 
 theorem mem_of_conjNormal_mem_range {L : Subgroup X} [L.Normal]
     (hC : centralizer (L : Set X) ≤ L) {x : X}
@@ -84,17 +67,6 @@ theorem centralizer_le_of_index_two {E : Type*} [Group E] {D : Subgroup E} (hD2 
     calc x * y = x * y⁻¹ * y * y := by group
       _ = y * (x * y⁻¹) * y := by rw [h1]
       _ = y * x := by group
-
-theorem centralizer_eq_map_center {E : Type*} [Group E] {D : Subgroup E}
-    (h : centralizer (D : Set E) ≤ D) : centralizer (D : Set E) = (center D).map D.subtype := by
-  apply le_antisymm
-  · intro y hy
-    refine ⟨⟨y, h hy⟩, mem_center_iff.2 fun m => Subtype.ext ?_, rfl⟩
-    exact (mem_centralizer_iff.1 hy) m m.2
-  · rintro _ ⟨w, hw, rfl⟩
-    rw [mem_centralizer_iff]
-    intro m hm
-    exact congrArg Subtype.val ((mem_center_iff.1 hw) ⟨m, hm⟩)
 
 theorem exists_involution_of_not_mem_range_conj {E : Type*} [Group E] [Finite E] {D : Subgroup E}
     (hD2 : D.index = 2) (hO : (MulAut.conj : D →* MulAut D).range.index ≤ 2)
@@ -202,7 +174,7 @@ theorem exists_mul_self_eq_one_not_mem_commutator :
   refine ⟨vStabEam b, fun h => hbE ?_, ?_⟩
   · rw [← map_commutator_vStabEam, mem_map_equiv, MulEquiv.symm_apply_apply] at h
     exact h
-  · rw [← map_mul, mul_self_eq_one_of_orderOf_eq_two hb, map_one]
+  · rw [← map_mul, mul_self_of_orderOf_eq_two hb, map_one]
 
 theorem centralizer_commutator_Eam :
     centralizer ((commutator ↥Eam : Subgroup ↥Eam) : Set ↥Eam) = Subgroup.zpowers cE' := by
@@ -224,9 +196,22 @@ theorem nonempty_mulEquiv_Eam_of_outer_involution
   refine exists_mulEquiv_of_index_two_of_involution short_F4_derived_standard_perfect_cover.1 hO
     hCD (fun y hy hyc => ?_) hL2 ι hC hsL hs2
   rw [centralizer_commutator_Eam] at hyc
-  rcases CFSG.Monster.B.CTIB.eq_one_or_eq_of_mem_zpowers
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements
     short_F4_central_extension_nonsplit.2.2.2.2.2.1 hyc with h | h
   · exact h
   · exact absurd h (mul_self_ne_cE'_of_not_mem_commutator hy)
 
 end CFSG.EvenSmallLie.TwoE6
+
+end
+
+namespace CFSG.EvenSmallLie.TwoE6.Stroth21Aux
+open Subgroup
+open CFSG.Monster.B.TwoA.Amalgam
+
+public theorem centralizer_commutator_le :
+    centralizer ((commutator Eam : Subgroup Eam) : Set Eam) ≤ commutator Eam := by
+  rw [centralizer_commutator_Eam]
+  exact zpowers_le.2 CFSG.Monster.B.TwoA.Amalgam.cE'_mem_commutator
+
+end CFSG.EvenSmallLie.TwoE6.Stroth21Aux

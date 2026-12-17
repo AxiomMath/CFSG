@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueUSporadic
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitCoreInner
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,12 +18,12 @@ theorem inner_subgroupOf_facts {S : Type} [Group S] [IsSimpleGroup S]
     ((MulAut.conj : S →* MulAut S).range.subgroupOf X).Normal ∧
       centralizer (((MulAut.conj : S →* MulAut S).range.subgroupOf X : Subgroup X) : Set X) = ⊥ ∧
       Nonempty (((MulAut.conj : S →* MulAut S).range.subgroupOf X) ≃* S) := by
-  have hZ : center S = ⊥ := center_eq_bot_of_isSimpleGroup hna
-  have hκ := mulAut_conj_injective hZ
+  have hZ : center S = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
+  have hκ := conj_injective_of_center_bot hZ
   set Inn := (MulAut.conj : S →* MulAut S).range with hInn
   have hN : Inn.Normal := ⟨fun n hn g => by
     obtain ⟨s, rfl⟩ := hn
-    exact ⟨g s, mulAut_conj_map g s⟩⟩
+    exact ⟨g s, conj_apply_eq g s⟩⟩
   refine ⟨Subgroup.normal_subgroupOf, ?_, ⟨(subgroupOfEquivOfLe hX).trans
     (MonoidHom.ofInjective hκ).symm⟩⟩
   rw [eq_bot_iff]
@@ -31,7 +34,7 @@ theorem inner_subgroupOf_facts {S : Type} [Group S] [IsSimpleGroup S]
   have h := mem_centralizer_iff.mp hσ ⟨MulAut.conj s, hX ⟨s, rfl⟩⟩
     (mem_subgroupOf.mpr ⟨s, rfl⟩)
   have h' : MulAut.conj ((σ : MulAut S) s) = MulAut.conj s := by
-    rw [mulAut_conj_map]
+    rw [conj_apply_eq]
     have h2 := congrArg Subtype.val h
     simp only [coe_mul] at h2
     rw [← h2, mul_inv_cancel_right]
@@ -58,7 +61,7 @@ theorem hloc_of_coreFree {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     rw [hF]
     exact hnc
   have h := hcore X this hnc' ⟨(MulEquiv.subgroupCongr hF).trans e⟩ z hz
-  rwa [oddCore_eq_pPrimeCore_two] at h
+  rwa [BMCase.gmat_oddCore_eq_pPrimeCore_two] at h
 
 theorem hbal_of_coreFree {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     (hna : ∃ a b : S, a * b ≠ b * a)
@@ -68,8 +71,8 @@ theorem hbal_of_coreFree {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
       CFSG.oddCore (centralizer ({t} : Set G)) = ⊥)
     (i : MulAut S) (hi : orderOf i = 2) :
     pPrimeCore 2 ↥(centralizer ({i} : Set (MulAut S))) = ⊥ := by
-  have hZ : center S = ⊥ := center_eq_bot_of_isSimpleGroup hna
-  have hκ := mulAut_conj_injective hZ
+  have hZ : center S = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
+  have hκ := conj_injective_of_center_bot hZ
   let e : S ≃* (MulAut.conj : S →* MulAut S).range := MonoidHom.ofInjective hκ
   have hF : CFSG.generalizedFitting (MulAut S) = (MulAut.conj : S →* MulAut S).range := by
     rw [generalizedFitting_eq_componentClassification]
@@ -81,7 +84,7 @@ theorem hbal_of_coreFree {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
     obtain ⟨x, y, hxy⟩ := hna
     exact ⟨e x, e y, fun h => hxy (e.injective (by rw [map_mul, map_mul]; exact h))⟩
   have h := hcore (MulAut S) this hnc' ⟨(MulEquiv.subgroupCongr hF).trans e.symm⟩ i hi
-  rwa [oddCore_eq_pPrimeCore_two] at h
+  rwa [BMCase.gmat_oddCore_eq_pPrimeCore_two] at h
 
 theorem coreFree_of_sporadicOddCoreFree {s : TauCeti.SporadicName}
     (hs : CatalogueU.SporadicOddCoreFree s) {S : Type} [Group S]
@@ -125,7 +128,7 @@ theorem coreFree_of_uBalanced (hU : CatalogueU.CatalogAlmostSimpleUnbalancedOutc
   rcases hout with h | ⟨n, hn, h7, ⟨e''⟩, -⟩ | ⟨h | ⟨⟨e''⟩⟩, -⟩
   · exact Or.inl ((ClassicalInvolution.oddLieType_congr e').1 h)
   · exact Or.inr (Or.inl ⟨n, hn, h7, ⟨e'.symm.trans e''⟩⟩)
-  · exact Or.inr (Or.inr (Or.inl (LieType.CurtisTits.lieModel_of_mulEquiv e'.symm.symm h)))
+  · exact Or.inr (Or.inr (Or.inl (Blueprint.LieModel.of_mulEquiv e'.symm.symm h)))
   · exact Or.inr (Or.inr (Or.inr ⟨e'.symm.trans e''⟩))
 
 theorem oddSubgroup_comm_of_card_le_eight {G : Type*} [Group G] [Finite G]

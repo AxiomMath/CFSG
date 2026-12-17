@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Generic.Induction
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T23Tools
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -50,13 +53,13 @@ theorem exists_fourGroup_of_classicalMember
     rw [hWdef]; exact Subgroup.subset_closure (by simp)
   have htu : t ∉ zpowers (u : G) := by
     intro hmem
-    rcases eq_one_or_eq_of_mem_zpowers_two hu'2 hmem with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hu'2 hmem with h | h
     · exact ht1 h
     · exact htu_ne h
   have hCW : centralizer (W : Set G) =
       centralizer ({t} : Set G) ⊓ centralizer ({(u : G)} : Set G) := by
     rw [hWdef]
-    exact Lemma47.centralizer_closure_pair t (u : G)
+    exact centralizer_closure_pair_eq_inf t (u : G)
   have hCWleC : centralizer (W : Set G) ≤ centralizer ({t} : Set G) := by
     rw [hCW]; exact inf_le_left
   have hLeq : L ⊓ centralizer (W : Set G) =

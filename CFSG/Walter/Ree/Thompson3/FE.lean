@@ -4,6 +4,7 @@ public import CFSG.Walter.Ree.Thompson3.BaseFacts
 public import CFSG.Walter.Ree.Thompson3.Thm81
 public import CFSG.Walter.Ree.Thompson3.Centralizer
 public import CFSG.Walter.Ree.Thompson2.Eq69
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
 
 public section
 
@@ -25,7 +26,7 @@ theorem pp_P0_mul (σ : k ≃+* k) {x : k} (hx : x + 1 ≠ 0) :
   simp only [pp]
   rw [ThompsonN.mul_P]
   have hx' : 1 + x ≠ 0 := by rwa [add_comm]
-  have h3 := ThompsonN.three_eq_zero (K := k)
+  have h3 := HardMathSupport.Foote.SPLScalar.three_eq_zero (K := k)
   ext
   · rfl
   · simp
@@ -49,7 +50,7 @@ theorem pp_fe2_b (σ : k ≃+* k) {x : k} (hx : x - 1 ≠ 0) :
       ThompsonN.torus σ (-1) * pp σ 0 ((x + 1) / (x - 1)) 1 * (ThompsonN.torus σ (-1))⁻¹ := by
   simp only [pp]
   rw [ThompsonN.inv_P, ThompsonN.mul_P, torus_conj_inv]
-  have h3 := ThompsonN.three_eq_zero (K := k)
+  have h3 := HardMathSupport.Foote.SPLScalar.three_eq_zero (K := k)
   ext
   · rfl
   · simp
@@ -248,7 +249,7 @@ theorem s_neg_one
 theorem s_zero
     {S : k → k × k × k} (hS : IsS R S) {a : ℕ} (ha : Even a)
     (haσ : ∀ x : k, (σ x * x) ^ a = x ^ 2) : S 0 = (-1, -1, 1 - d) := by
-  have h3 := ThompsonN.three_eq_zero (K := k)
+  have h3 := HardMathSupport.Foote.SPLScalar.three_eq_zero (K := k)
   have hx : (-1 : k) - 1 ≠ 0 := by
     intro h; exact one_ne_zero (by linear_combination h + h3)
   have e := R.fe2_coords hS ha haσ hx
@@ -267,7 +268,7 @@ theorem s_zero
 theorem s_one
     {S : k → k × k × k} (hS : IsS R S) {a : ℕ} (ha : Even a)
     (haσ : ∀ x : k, (σ x * x) ^ a = x ^ 2) : S 1 = (-1, 0, 1 - d) := by
-  have h3 := ThompsonN.three_eq_zero (K := k)
+  have h3 := HardMathSupport.Foote.SPLScalar.three_eq_zero (K := k)
   have h2 : (1 : k) + 1 = -1 := by linear_combination h3
   have hx : (1 : k) + 1 ≠ 0 := by rw [h2]; exact neg_ne_zero.2 one_ne_zero
   have e := R.fe1_coords hS ha haσ hx

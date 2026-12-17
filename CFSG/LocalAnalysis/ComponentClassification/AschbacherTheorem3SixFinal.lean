@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3SixGoldFour
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3SixCaseOne
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3SixProper
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -173,7 +174,7 @@ theorem concl46_step (hG : CFSG.Goldschmidt.TopStatement) (hK : Theorem3KnownGro
   set S' := S.subgroupOf L with hS'def
   have hS' : SylowFrame G' T' S' := hS.subgroupOf
   have h43' := h43.subgroupOf
-  have htop : G' ⊔ T' = ⊤ := sup_subgroupOf_eq_top G T
+  have htop : G' ⊔ T' = ⊤ := subgroupOf_sup_eq_top G T
   have hTm : T'.map L.subtype = T := by
     rw [hT'def, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hTL]
   have hT'ne : T' ≠ ⊥ := fun h => hT (by rw [← hTm, h, Subgroup.map_bot])

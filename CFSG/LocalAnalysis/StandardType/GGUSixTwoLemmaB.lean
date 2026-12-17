@@ -354,7 +354,7 @@ theorem exists_involution [Finite G] [Finite K] (hG : IsCharTwoType G)
   have hgbP : ∀ p ∈ Subgroup.zpowers b, g * p * g⁻¹ ∈ Subgroup.zpowers b := by
     intro p hp
     have hmap : (Subgroup.zpowers b).map (MulAut.conj g : G →* G) = Subgroup.zpowers b := by
-      have h := CFSG.GroupTheory.map_conj_zpowers g b
+      have h := map_conj_zpowers g b
       rw [hgb, Subgroup.zpowers_inv] at h
       exact h
     rw [← hmap]

@@ -30,7 +30,7 @@ theorem restrict_component {G G₁ G₂ : Type*} [Group G] [Group G₁] [Group G
   · exact (LocalAnalysis.ComponentInitial.isQuasisimple_congr
       (MonoidHom.ofInjective hρi)).1 hL.1
   · rw [hrange]
-    exact (LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent e hL).2.map
+    exact (LocalCores.isComponent_map_mulEquiv e hL).2.map
       Prod.fst_surjective
 
 section Split
@@ -70,13 +70,13 @@ theorem false_of_split {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (he 
     have hsol : Group.IsSolvable (TauCeti.QuadraticMap.orthogonalGroup (Q.comp M.subtype)) :=
       ((CatalogueBOrthogonalAssembly.odd_orthogonal_all_dimensional_isometry_p_components
         hodd (Q.comp M.subtype) hQM).2 (by omega)).1
-    exact LocalAnalysis.ComponentInitial.not_isComponent_of_isSolvable _ hρc
+    exact GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable _ hρc
   rcases Nat.lt_or_ge (finrank K F) 3 with hF | hF
   ·
     have h5 : 5 ≤ finrank K M := by omega
     have hq := OddSelector.commutator_orthogonalGroup_quasisimple hodd (Q.comp M.subtype) hQM h5
     have hrange : ρ.range = commutator (TauCeti.QuadraticMap.orthogonalGroup (Q.comp M.subtype))
-      := LocalAnalysis.ComponentInitial.eq_commutator_of_isComponent hρc hq
+      := SeitzReduction.LinearPilot.eq_commutator_of_isComponent_of_isQuasisimple hρc hq
     obtain ⟨τ, hτ⟩ := OddSelector.exists_sp_four_hom hodd (Q.comp M.subtype) hQM h5
     have : Group.IsPerfect (CFSG.Assembly.LowTwoRank.StatedSp 2 K) :=
       OddSelector.isPerfect_statedSp le_rfl hodd
@@ -156,7 +156,7 @@ theorem orth_split_false {ℓ e : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (h
       ((eY x : Y) : V ≃ₗ[K] V) = ((x : (orthogonalOperatorCentralizer Q A.toLinearMap)) :
         (TauCeti.QuadraticMap.orthogonalGroup Q)).val := fun _ => rfl
   rcases LocalAnalysis.ComponentInitial.CentralQuotientLift.fst_eq_or_snd_eq_of_isComponent_prod
-      (LocalAnalysis.ComponentInitial.isComponent_map_of_isComponent E hY₁) with h2 | h1
+      (LocalCores.isComponent_map_mulEquiv E hY₁) with h2 | h1
   ·
     have h2' : ∀ x ∈ (Y.comap (TauCeti.QuadraticMap.orthogonalGroup Q).subtype).subgroupOf
         (orthogonalOperatorCentralizer Q A.toLinearMap), (E x).2 = 1 := fun x hx =>

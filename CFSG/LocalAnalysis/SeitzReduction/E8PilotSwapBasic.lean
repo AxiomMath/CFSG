@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotFieldNormalizeConj
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCTSwapPieces
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -143,14 +145,6 @@ variable (e) in
   ((MulAut.conj ((e.symm (N.rep K) : L) : G)).subgroupMap
     (neighbourCore e .high)).trans (MulEquiv.subgroupCongr (neighbourCore_eq_map_conj e N).symm)
 
-theorem conj_conj_comm_of_commute {M : Type*} [Group M] {t n : M} (htn : Commute t n) (a : M) :
-    t * (n * a * n⁻¹) * t⁻¹ = n * (t * a * t⁻¹) * n⁻¹ := by
-  have h1 : t * n = n * t := htn.eq
-  have h2 : n⁻¹ * t⁻¹ = t⁻¹ * n⁻¹ := by rw [← mul_inv_rev, ← mul_inv_rev, h1]
-  calc t * (n * a * n⁻¹) * t⁻¹ = (t * n) * a * (n⁻¹ * t⁻¹) := by group
-    _ = (n * t) * a * (t⁻¹ * n⁻¹) := by rw [h1, h2]
-    _ = n * (t * a * t⁻¹) * n⁻¹ := by group
-
 @[expose] noncomputable def SwapNeighbourIso.toNeighbour (h : SwapNeighbourIso e t .high)
     (N : E8Neighbour) (htn : Commute t ((e.symm (N.rep K) : L) : G)) : SwapNeighbourIso e t N where
   Φ := (((highLeviConjEquiv K N).symm.prodCongr (highLeviConjEquiv K N).symm).trans h.Φ).trans
@@ -208,7 +202,7 @@ theorem SwapNeighbourIso.commute_iff [Finite K] [CharP K 2] {N : E8Neighbour}
       ((h.Φ (⟨x₂, hx₂⟩, ⟨x₂, hx₂⟩) : neighbourCore e N) : G) := (h.diag ⟨x₂, hx₂⟩).symm
   rw [he, F4Pilot.commute_mul_right_iff_of_commute (hc₁ x),
     F4Pilot.commute_mul_right_iff_of_commute (hc₁ y), hdd, map_mul, L.coe_mul,
-    F4Pilot.commute_mul_right_iff_of_commute hc₂, hdiag, F4Pilot.commute_subtype_coe_iff]
+    F4Pilot.commute_mul_right_iff_of_commute hc₂, hdiag, commute_subtype_coe_iff]
   constructor
   · intro hc
     have hc' := hc.map h.Φ.symm.toMonoidHom

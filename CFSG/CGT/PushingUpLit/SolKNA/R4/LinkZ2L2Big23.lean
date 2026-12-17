@@ -8,16 +8,13 @@ public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.CharP.Two
 
 public section
 
 namespace CFSG.CGT.PushingUpLit.SolKNA.R4.Z2Big
-
-lemma odd_sq_mod_eight {x : ℕ} (hx : Odd x) : x ^ 2 % 8 = 1 := by
-  have h2 : x % 2 = 1 := Nat.odd_iff.mp hx
-  have hx8 : x % 8 = 1 ∨ x % 8 = 3 ∨ x % 8 = 5 ∨ x % 8 = 7 := by omega
-  rw [Nat.pow_mod]
-  rcases hx8 with h | h | h | h <;> rw [h]
 
 lemma two_pow_dvd_sq_sub_one {x j : ℕ} (hx : Odd x) (h : 2 ^ (j + 3) ∣ x - 1) :
     2 ^ (j + 4) ∣ x ^ 2 - 1 := by
@@ -36,7 +33,7 @@ lemma two_pow_dvd_pow_two_pow_sub_one {s : ℕ} (hs : Odd s) (j : ℕ) :
     2 ^ (j + 3) ∣ s ^ 2 ^ (j + 1) - 1 := by
   induction j with
   | zero =>
-      have h : s ^ 2 % 8 = 1 := odd_sq_mod_eight hs
+      have h : s ^ 2 % 8 = 1 := sq_mod_eight_of_odd hs
       rw [show (2 : ℕ) ^ (0 + 3) = 8 by norm_num]
       have hd := Nat.dvd_sub_mod (n := 8) (s ^ 2)
       rwa [h] at hd
@@ -57,14 +54,6 @@ lemma mod_eq_one_of_dvd_sub_one {a n : ℕ} (hn : n ≠ 1) (h : n ∣ a - 1) (ha
   rw [h1, Nat.add_mod, Nat.dvd_iff_mod_eq_zero.mp h, Nat.zero_add]
   simp [Nat.one_mod_eq_one, hn]
 
-lemma geom_sum_mul_nat {m : ℕ} (hm : 1 ≤ m) (n : ℕ) :
-    (∑ i ∈ Finset.range n, m ^ i) * (m - 1) = m ^ n - 1 := by
-  rcases eq_or_lt_of_le hm with rfl | hm2
-  · simp
-  · have hdiv : m - 1 ∣ m ^ n - 1 := by
-      simpa using Nat.pow_sub_one_dvd_pow_sub_one m (m := 1) (k := n) (by simp)
-    rw [Nat.geomSum_eq (by omega : 2 ≤ m) n, Nat.div_mul_cancel hdiv]
-
 lemma geom_sum_double (u e : ℕ) :
     ∑ i ∈ Finset.range (2 ^ (e + 1)), u ^ i =
       (∑ i ∈ Finset.range (2 ^ e), u ^ i) * (1 + u ^ 2 ^ e) := by
@@ -82,7 +71,7 @@ lemma geom_sum_double (u e : ℕ) :
 
 lemma one_add_pow_two_pow_eq_two_mul_odd {u : ℕ} (hu : Odd u) (e : ℕ) :
     ∃ b, Odd b ∧ 1 + u ^ 2 ^ (e + 1) = 2 * b := by
-  have h : (u ^ 2 ^ e) ^ 2 % 8 = 1 := odd_sq_mod_eight (hu.pow)
+  have h : (u ^ 2 ^ e) ^ 2 % 8 = 1 := sq_mod_eight_of_odd (hu.pow)
   have hv : u ^ 2 ^ (e + 1) % 8 = 1 := by
     rw [← pow_mul, show 2 ^ e * 2 = 2 ^ (e + 1) by rfl] at h
     exact h
@@ -119,18 +108,6 @@ lemma geom_sum_four_dvd {u : ℕ} (hu : u % 4 = 1) (e : ℕ) :
       rw [show (2 : ℕ) ^ (e + 2) = 2 ^ (e + 1) * 2 by
         rw [show e + 2 = (e + 1) + 1 by omega, pow_succ]]
       ring
-
-lemma geom_sum_odd {w k : ℕ} (hw : Odd w) (hk : Odd k) :
-    Odd (∑ i ∈ Finset.range k, w ^ i) := by
-  rw [Nat.odd_iff]
-  have h : ∀ k, (∑ i ∈ Finset.range k, w ^ i) % 2 = k % 2 := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-        rw [Finset.sum_range_succ, Nat.add_mod, ih, Nat.odd_iff.mp (hw.pow (n := k))]
-        omega
-  rw [h k, Nat.odd_iff.mp hk]
 
 lemma geom_sum_cross {s : ℕ} (hs : 2 ≤ s) (k e : ℕ) :
     (∑ i ∈ Finset.range (2 ^ e), (s ^ k) ^ i) * (∑ i ∈ Finset.range k, s ^ i)
@@ -197,7 +174,7 @@ theorem not_two_pow_dvd_geom_sum {s e r : ℕ} (hs : Odd s) (he : 1 ≤ e)
     obtain ⟨E, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : e ≠ 0)
     have hsq : s ^ (m + m) = (s ^ m) ^ 2 := by rw [pow_add, pow_two]
     have hu4 : ((s ^ m) ^ 2) % 4 = 1 := by
-      have h8 : ((s ^ m) ^ 2) % 8 = 1 := odd_sq_mod_eight (hs.pow (n := m))
+      have h8 : ((s ^ m) ^ 2) % 8 = 1 := sq_mod_eight_of_odd (hs.pow (n := m))
       rw [← Nat.mod_mod_of_dvd ((s ^ m) ^ 2) (by norm_num : 4 ∣ 8), h8]
     obtain ⟨a, ha, hGa⟩ := geom_sum_four_dvd hu4 E
     rw [hsq, hGa] at hdiv
@@ -214,7 +191,7 @@ theorem not_two_pow_dvd_geom_sum {s e r : ℕ} (hs : Odd s) (he : 1 ≤ e)
     omega
   · intro hdiv
     have hDodd : Odd (∑ i ∈ Finset.range k, (s ^ 2 ^ e) ^ i) :=
-      geom_sum_odd (hs.pow) hkodd
+      odd_geomSum (hs.pow) hkodd
     have hcross := geom_sum_cross hs2 k e
     have hB : 2 ^ r ∣ (∑ i ∈ Finset.range (2 ^ e), s ^ i)
         * (∑ i ∈ Finset.range k, (s ^ 2 ^ e) ^ i) := by

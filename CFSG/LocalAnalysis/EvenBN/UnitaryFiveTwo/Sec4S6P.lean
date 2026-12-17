@@ -28,7 +28,7 @@ theorem X₂sub_inf_Fsub : X₂sub ⊓ Fsub = ⊥ := by
 
 theorem card_X₂sub_sup_Fsub : 2 ^ 6 ≤ Nat.card ↥(X₂sub ⊔ Fsub) := by
   have hinj : Function.Injective (fun p : X₂sub × Fsub =>
-      (⟨(p.1 : SU52) * p.2, mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)⟩ :
+      (⟨(p.1 : SU52) * p.2, mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩ :
         ↥(X₂sub ⊔ Fsub))) := by
     rintro ⟨⟨x, hx⟩, ⟨f, hf⟩⟩ ⟨⟨x', hx'⟩, ⟨f', hf'⟩⟩ h
     have h1 : x * f = x' * f' := congrArg Subtype.val h
@@ -116,13 +116,13 @@ theorem Data.IsUnitaryFactor.tc_factor (h : d.Hyp) (hf : d.IsUnitaryFactor K₀)
 theorem Data.theta_mem_sup (h : d.Hyp) (hf : d.IsUnitaryFactor K₀) (k : ↥K₀) :
     Data.theta h hf k ∈ K₀ ⊔ d.tc K₀ := by
   rw [Data.theta_apply]
-  refine mul_mem (mem_sup_left k.2) (mem_sup_right ?_)
+  refine mul_mem (Subgroup.mem_sup_left k.2) (Subgroup.mem_sup_right ?_)
   rw [h.mem_tc, h.t_conj_conj]
   exact k.2
 
 theorem Data.proj0_mul (hf : d.IsUnitaryFactor K₀) {a b : G} (ha : a ∈ K₀) (hb : b ∈ d.tc K₀) :
-    (Data.proj0 hf ⟨a * b, mul_mem (mem_sup_left ha) (mem_sup_right hb)⟩ : G) = a := by
-  have : (⟨a * b, mul_mem (mem_sup_left ha) (mem_sup_right hb)⟩ : ↥(K₀ ⊔ d.tc K₀)) =
+    (Data.proj0 hf ⟨a * b, mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)⟩ : G) = a := by
+  have : (⟨a * b, mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)⟩ : ↥(K₀ ⊔ d.tc K₀)) =
       KProd.prodEquivSup K₀ (d.tc K₀) hf.comm_elem hf.inf_tc (⟨a, ha⟩, ⟨b, hb⟩) :=
     Subtype.ext (by rw [KProd.prodEquivSup_apply])
   rw [this]
@@ -166,14 +166,14 @@ theorem Data.Hyp.theta_component_mem (hf : d.IsUnitaryFactor K₀) {m a b : G}
     exact d.X₂_sup_F_le_K₃.trans (Data.Hyp.K₃_le_K hKU)
   have hX₂M : d.X₂ ≤ M := fun x hx =>
     Subgroup.mem_inf.2 ⟨h.A₁_le_D₁ (d.pull_mono X₂sub_le_A₁sub hx),
-      d.X₂_sup_F_le_centralizer_e₂ (mem_sup_left hx)⟩
+      d.X₂_sup_F_le_centralizer_e₂ (Subgroup.mem_sup_left hx)⟩
   have hFnorm : ∀ f ∈ d.F, ∀ m' ∈ M, f * m' * f⁻¹ ∈ M := by
     intro f hf' m' hm'
     have hfS : f ∈ d.S := d.A₂_le_S (d.F_le_A₂ hf')
     have hfXW : f ∈ d.XW := h.NHS_le_XW (Subgroup.mem_inf.2
       ⟨le_normalizer hfS, h.L_le_H (d.pull_le_L _ hfS)⟩)
     have hfC : f ∈ centralizer ({d.e₂} : Set G) :=
-      d.X₂_sup_F_le_centralizer_e₂ (mem_sup_right hf')
+      d.X₂_sup_F_le_centralizer_e₂ (Subgroup.mem_sup_right hf')
     refine Subgroup.mem_inf.2 ⟨h.conj_mem_D₁ hfXW (Subgroup.mem_inf.1 hm').1, ?_⟩
     exact (centralizer ({d.e₂} : Set G)).mul_mem
       ((centralizer ({d.e₂} : Set G)).mul_mem hfC (Subgroup.mem_inf.1 hm').2)
@@ -220,13 +220,13 @@ theorem Data.Hyp.theta_component_mem (hf : d.IsUnitaryFactor K₀) {m a b : G}
   have hmK : m ∈ K' := hMK hm'
   have hπm : π ⟨m, hmK⟩ = ⟨a, ha⟩ := by
     refine Subtype.ext ?_
-    have : (⟨m, hmK⟩ : ↥K') = ⟨a * b, mul_mem (mem_sup_left ha) (mem_sup_right hb)⟩ :=
+    have : (⟨m, hmK⟩ : ↥K') = ⟨a * b, mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hb)⟩ :=
       Subtype.ext hmab
     rw [this]
     exact Data.proj0_mul hf ha hb
   have hmem : (⟨a, ha⟩ : ↥K₀) ∈ Q₀ := by
     rw [hEq]
-    refine mem_sup_right ?_
+    refine Subgroup.mem_sup_right ?_
     rw [← hπm]
     exact Subgroup.mem_map.2 ⟨⟨m, hmK⟩, hm', rfl⟩
   have := (Subgroup.mem_comap.1 hmem)

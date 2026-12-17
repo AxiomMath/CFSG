@@ -29,7 +29,7 @@ theorem false_of_isL2Odd_r920odd (D : Data G) (Ch : Choice2011 G) (h212 : S21_12
   have hp2 : p ≠ 2 := by omega
   have : IsSimpleGroup (Bar2 L) :=
     CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (t := .PSL) (by decide) hLp
-  have hZc : Subgroup.center (Bar2 L) = ⊥ := uc22p21k_center_eq_bot hL.2.2
+  have hZc : Subgroup.center (Bar2 L) = ⊥ := GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hL.2.2
   obtain ⟨e⟩ := uc22p21k_barInf_equiv_of_center_bot hL.2.2 hZc
   have hChev : IsChev (BarInf L) p :=
     ⟨.PSL, 2, 1, hLp.admissible, CFSG.Blueprint.LieModel.of_mulEquiv e.symm hLp⟩

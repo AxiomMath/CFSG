@@ -66,7 +66,7 @@ theorem exists_inner_central_element {T Mc M Z₁ Z₂ V₁ V₂ L : Subgroup G}
     rintro _ ⟨y, -, rfl⟩
     exact hST y.2
   have hTΦ : T ≤ Subgroup.normalizer (frattiniIn S : Set G) :=
-    hTS.trans (normalizer_le_normalizer_map_of_characteristic (H := S) (frattini S))
+    hTS.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map (M := S) (frattini S))
   obtain ⟨z, hzΦ, hz1, hzZ⟩ :=
     exists_ne_one_mem_omegaOneCenter_of_normalized hT2 hΦT hΦne hTΦ
   refine ⟨z, hzZ, hz1, ?_⟩

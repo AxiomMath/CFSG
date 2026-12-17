@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofFix
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,18 +15,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThr
   CFSG.RankThree.PartOne.KGD CFSG.RankThree.PartOne.KE CFSG.RankThree.PartTwo.Sec11.KS11Lie5Proof
   Subgroup
 open scoped MatrixGroups Pointwise commutatorElement
-
-theorem map_SL2_injective {F E : Type} [Field F] [Field E] (φ : F →+* E) :
-    Function.Injective (Matrix.SpecialLinearGroup.map φ : SL2 F →* SL2 E) := by
-  intro X Y h
-  refine Subtype.ext (Matrix.ext fun i j => φ.injective ?_)
-  exact congrArg (fun W : SL2 E => (W : Matrix (Fin 2) (Fin 2) E) i j) h
-
-theorem HSL_pow_units {L : Type} [Field L] (μ : Lˣ) (n : ℕ) :
-    (HSL μ : SL2 L) ^ n = HSL (μ ^ n) := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, HSL_units_one]
-  | succ n ih => rw [pow_succ, ih, HSL_mul_units, pow_succ]
 
 theorem eq_one_of_HSL_eq_one {L : Type} [Field L] {μ : Lˣ} (h : (HSL μ : SL2 L) = 1) : μ = 1 := by
   have h00 := congrArg (fun X : SL2 L => (X : Matrix (Fin 2) (Fin 2) L) 0 0) h
@@ -109,7 +98,7 @@ theorem exists_short_conj_of_three (hf : 1 ≤ f) (hℓ3 : ℓ ≠ 3) (hK : Nat.
     rw [Subgroup.coe_pow, ← hB, ← map_pow, h, map_one, Subgroup.coe_one]))
   set B₀ := Matrix.SpecialLinearGroup.map (outerEmb K σ L) B with hB₀
   have hB₀k : B₀ ^ 3 ^ k = 1 := by rw [hB₀, ← map_pow, hBk, map_one]
-  have hB₀3 : B₀ ^ 3 ≠ 1 := fun h => hB3 (map_SL2_injective (outerEmb K σ L) (by
+  have hB₀3 : B₀ ^ 3 ≠ 1 := fun h => hB3 (sl2_map_injective (outerEmb K σ L) (by
     rw [map_pow, ← hB₀, h, map_one]))
   obtain ⟨P, D, hD, hPD⟩ := exists_conj_diag_two (n := 3 ^ k)
     (by push_cast; exact pow_ne_zero _ h3L) B₀ hB₀k
@@ -122,7 +111,7 @@ theorem exists_short_conj_of_three (hf : 1 ≤ f) (hℓ3 : ℓ ≠ 3) (hK : Nat.
     rw [hB₀k] at h
     calc HSL (μ ^ 3 ^ k) = P⁻¹ * (P * HSL (μ ^ 3 ^ k) * P⁻¹) * P := by group
       _ = 1 := by rw [← h]; group
-  have hμ3 : μ ^ 3 ≠ 1 := fun h => hB₀3 (by rw [hpow, h, HSL_units_one, mul_one, mul_inv_cancel])
+  have hμ3 : μ ^ 3 ≠ 1 := fun h => hB₀3 (by rw [hpow, h, LieType.Chevalley.HSL_one, mul_one, mul_inv_cancel])
   have h9 : 9 ∣ orderOf μ := by
     obtain ⟨j, hj, hjeq⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 (orderOf_dvd_of_pow_eq_one hμk)
     rcases Nat.lt_or_ge j 2 with hj2 | hj2
@@ -205,8 +194,8 @@ theorem commutator_centralizer_eq (hf : 1 ≤ f) (hℓ3 : ℓ ≠ 3) (hK : Nat.c
       rw [SetLike.mem_coe, hc']
       refine commutator_mem_commutator hd (hRC ?_)
       rcases hγ with rfl | rfl
-      · exact mem_sup_left (subset_closure ⟨c', rfl⟩)
-      · exact mem_sup_right (subset_closure ⟨c', rfl⟩)
+      · exact Subgroup.mem_sup_left (subset_closure ⟨c', rfl⟩)
+      · exact Subgroup.mem_sup_right (subset_closure ⟨c', rfl⟩)
     exact sup_le (hγ _ (Or.inl rfl)) (hγ _ (Or.inr rfl))
 
 theorem conj_mem_thetaPair (hf : 1 ≤ f) (hℓ3 : ℓ ≠ 3) (hK : Nat.card K = (ℓ ^ f) ^ 3)

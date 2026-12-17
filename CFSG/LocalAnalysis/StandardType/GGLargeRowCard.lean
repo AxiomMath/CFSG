@@ -10,6 +10,8 @@ import CFSG.LocalAnalysis.StandardType.GGRCTypeADet
 import TauCeti.GroupTheory.Coxeter.Geometric.Basic
 import TauCeti.GroupTheory.Coxeter.Length
 import TauCeti.GroupTheory.SpecificGroups.Dihedral.Basic
+import CFSG.Mathlib.GroupTheory.Coxeter.Length
+import CFSG.Shared.LocalAnalysis.StandardType.GGCoxeterLabelCLLFaithful
 
 public section
 
@@ -18,95 +20,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem l04fFRC_ord_card_coxeterE6 :
-    Nat.card (CoxeterMatrix.E₆).Group = 51840 := by
-  have hc : CFSG.Blueprint.Chevalley.Tag.cartan .E6 = CartanMatrix.E 6 :=
-    CFSG.LieType.Chevalley.cartanE_eq 6
-  have hmat : CoxeterMatrix.E₆ = CFSG.LieType.RootSystem.coxeterMatrix
-      (CFSG.LieType.Chevalley.isFiniteType_cartan .E6) := by
-    have h := coxeterMatrix_eq_of_ggIntCartan
-      (C := CFSG.Blueprint.Chevalley.Tag.cartan .E6)
-      (M := CoxeterMatrix.E₆)
-      (CFSG.LieType.Chevalley.isFiniteType_cartan .E6)
-      (hc.symm ▸ ggIntCartan_E₆)
-    exact h.symm
-  have hgroup : CFSG.LieType.Chevalley.WeylGroup .E6 = (CoxeterMatrix.E₆).Group :=
-    congrArg CoxeterMatrix.Group hmat.symm
-  have hcardW : Nat.card (CFSG.LieType.Chevalley.WeylGroup .E6) =
-      Nat.card (CoxeterMatrix.E₆).Group :=
-    Nat.card_congr (Equiv.cast hgroup)
-  rw [← hcardW]
-  exact NoOffExc.card_weyl_E6
-
-private theorem l04fFRC_ord_card_coxeterE7 :
-    Nat.card (CoxeterMatrix.E₇).Group = 2903040 := by
-  have hc : CFSG.Blueprint.Chevalley.Tag.cartan .E7 = CartanMatrix.E 7 :=
-    CFSG.LieType.Chevalley.cartanE_eq 7
-  have hmat : CoxeterMatrix.E₇ = CFSG.LieType.RootSystem.coxeterMatrix
-      (CFSG.LieType.Chevalley.isFiniteType_cartan .E7) := by
-    have h := coxeterMatrix_eq_of_ggIntCartan
-      (C := CFSG.Blueprint.Chevalley.Tag.cartan .E7)
-      (M := CoxeterMatrix.E₇)
-      (CFSG.LieType.Chevalley.isFiniteType_cartan .E7)
-      (hc.symm ▸ ggIntCartan_E₇)
-    exact h.symm
-  have hgroup : CFSG.LieType.Chevalley.WeylGroup .E7 = (CoxeterMatrix.E₇).Group :=
-    congrArg CoxeterMatrix.Group hmat.symm
-  have hcardW : Nat.card (CFSG.LieType.Chevalley.WeylGroup .E7) =
-      Nat.card (CoxeterMatrix.E₇).Group :=
-    Nat.card_congr (Equiv.cast hgroup)
-  rw [← hcardW]
-  exact NoOffExc.card_weyl_E7
-
-theorem l04fFRC_ord_card_coxeterF4 :
-    Nat.card (CoxeterMatrix.F₄).Group = 1152 := by
-  have hmat : CFSG.LieType.RootSystem.coxeterMatrix
-      (CFSG.LieType.Chevalley.isFiniteType_cartan .F4) = CoxeterMatrix.F₄ :=
-    coxeterMatrix_eq_of_ggIntCartan (CFSG.LieType.Chevalley.isFiniteType_cartan .F4)
-      ⟨by decide, fun i => by fin_cases i <;> decide⟩
-  have hgroup : CFSG.LieType.Chevalley.WeylGroup .F4 = (CoxeterMatrix.F₄).Group :=
-    congrArg CoxeterMatrix.Group hmat
-  have hcardW : Nat.card (CFSG.LieType.Chevalley.WeylGroup .F4) =
-      Nat.card (CoxeterMatrix.F₄).Group :=
-    Nat.card_congr (Equiv.cast hgroup)
-  rw [← hcardW]
-  exact CFSG.Monster.B.Geometry.card_f4WeylGroup
-
-lemma l04fFRC_card_coxeterG2 : Nat.card (CoxeterMatrix.G₂).Group = 12 := by
-  let cs := (CoxeterMatrix.G₂).toCoxeterSystem
-  have hs : cs.simple 0 * cs.simple 0 = 1 := cs.simple_mul_simple_self 0
-  have ht : cs.simple 1 * cs.simple 1 = 1 := cs.simple_mul_simple_self 1
-  have hs1 : cs.simple 0 ≠ 1 := cs.simple_ne_one 0
-  have ht1 : cs.simple 1 ≠ 1 := cs.simple_ne_one 1
-  have hn : orderOf (cs.simple 0 * cs.simple 1) = 6 := by
-    rw [cs.orderOf_simple_mul_simple]
-    decide
-  have hgen : Subgroup.closure ({cs.simple 0, cs.simple 1} : Set (CoxeterMatrix.G₂).Group) = ⊤ := by
-    rw [← cs.subgroupClosure_range_simple]
-    congr 1
-    ext x
-    simp only [Set.mem_range, Set.mem_insert_iff, Set.mem_singleton_iff]
-    constructor
-    · intro hx
-      rcases hx with hx | hx
-      · exact ⟨0, hx.symm⟩
-      · exact ⟨1, hx.symm⟩
-    · intro hx
-      obtain ⟨i, hi⟩ := hx
-      rw [← hi]
-      have hi' : i = 0 ∨ i = 1 := by
-        have h : i.val = 0 ∨ i.val = 1 := by omega
-        rcases h with h | h
-        · exact Or.inl (Fin.ext h)
-        · exact Or.inr (Fin.ext h)
-      rcases hi' with rfl | rfl <;> simp
-  have e : DihedralGroup 6 ≃* (CoxeterMatrix.G₂).Group :=
-    TauCeti.dihedralGroupMulEquiv (s := cs.simple 0) (t := cs.simple 1) (n := 6)
-      hs ht hs1 ht1 hn hgen
-  calc Nat.card (CoxeterMatrix.G₂).Group = Nat.card (DihedralGroup 6) :=
-        (Nat.card_congr e.toEquiv).symm
-    _ = 12 := by rw [DihedralGroup.nat_card]
 
 private theorem l04fFRC_weyl_card_le
     {ι : Type} [Fintype ι] [DecidableEq ι]
@@ -175,7 +88,7 @@ private theorem l04fFRC_weyl_card_le
       calc Nat.card M.Group = Nat.card (CoxeterMatrix.E₆).Group := by
             rw [hE6]
             exact Nat.card_congr ((CoxeterMatrix.E₆).reindexGroupEquiv e).toEquiv
-        _ = 51840 := l04fFRC_ord_card_coxeterE6
+        _ = 51840 := OrthF3.ct_od2_card_coxeterE6
         _ ≤ 2 ^ N * N.factorial := hbound
     ·
       have hbound : 2903040 ≤ 2 ^ N * N.factorial := by
@@ -185,7 +98,7 @@ private theorem l04fFRC_weyl_card_le
       calc Nat.card M.Group = Nat.card (CoxeterMatrix.E₇).Group := by
             rw [hE7]
             exact Nat.card_congr ((CoxeterMatrix.E₇).reindexGroupEquiv e).toEquiv
-        _ = 2903040 := l04fFRC_ord_card_coxeterE7
+        _ = 2903040 := OrthF3.ct_od2_card_coxeterE7
         _ ≤ 2 ^ N * N.factorial := hbound
     ·
       exfalso
@@ -200,7 +113,7 @@ private theorem l04fFRC_weyl_card_le
       calc Nat.card M.Group = Nat.card (CoxeterMatrix.F₄).Group := by
             rw [hF4]
             exact Nat.card_congr ((CoxeterMatrix.F₄).reindexGroupEquiv e).toEquiv
-        _ = 1152 := l04fFRC_ord_card_coxeterF4
+        _ = 1152 := OrthF3.ct_oj_card_coxeterF4
         _ ≤ 2 ^ N * N.factorial := hbound
     ·
       have hbound : 12 ≤ 2 ^ N * N.factorial := by

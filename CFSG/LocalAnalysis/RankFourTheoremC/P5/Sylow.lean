@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.P5.Ctx
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.Point.Norm
 import CFSG.LocalAnalysis.RankFourTheoremC.Equivalence
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
 
 public section
 
@@ -55,7 +56,7 @@ theorem exists_sylow_through_plane_p (hG : P5Global G) (hloc : D1Local p P M)
     have hlt : R''.subgroupOf R' < ⊤ :=
       lt_top_iff_ne_top.mpr fun htop => hnle (Subgroup.subgroupOf_eq_top.mp htop)
     have : Group.IsNilpotent ↥R' := hR'H.isPGroup.isNilpotent
-    obtain ⟨n, hn, hnB⟩ := IsConcreteLE.exists_of_lt
+    obtain ⟨n, hn, hnB⟩ := exists_mem_notMem_of_lt
       (Group.normalizerCondition_of_isNilpotent _ hlt)
     rw [← Subgroup.subgroupOf_normalizer_eq hR''R'] at hn
     have h2 : 2 ≤ CFSG.Open.pRank p R'' :=
@@ -66,7 +67,7 @@ theorem exists_sylow_through_plane_p (hG : P5Global G) (hloc : D1Local p P M)
     have hQR' : R'' ⊔ zpowers (n : G) ≤ R' := sup_le hR''R' (zpowers_le.mpr n.2)
     have hQ : R'' ⊔ zpowers (n : G) = R'' :=
       hR''A.eq_of_le le_sup_left hQA (hR'H.isPGroup.to_le hQR')
-    exact hnB (hQ ▸ mem_sup_right (mem_zpowers (n : G)))
+    exact hnB (hQ ▸ Subgroup.mem_sup_right (mem_zpowers (n : G)))
   exact hR'R''.trans hR''M
 
 theorem rank3_absorb_p (hG : P5Global G) (hloc : D1Local p P M)

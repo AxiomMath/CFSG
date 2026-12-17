@@ -64,24 +64,10 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1Five
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterFiveGmat
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterSeven
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterSevenCensus
-public import Certificates.Certificate6097
-public import Certificates.Certificate6098
-public import Certificates.Certificate6099
-public import Certificates.Certificate17324
-public import Certificates.Certificate17325
-public import Certificates.Certificate17326
-public import Certificates.Certificate17327
-public import Certificates.Certificate17328
-public import Certificates.Certificate17575
 public import Certificates.Certificate17579
 public import Certificates.Certificate17580
 public import Certificates.Certificate17581
-public import Certificates.Certificate17590
-public import Certificates.Certificate17591
 public import Certificates.Certificate2114
-public import Certificates.Certificate2115
-public import Certificates.Certificate2118
-public import Certificates.Certificate13504
 public import Certificates.Certificate41507
 public import Certificates.Certificate17101
 public import Certificates.Certificate17150
@@ -89,7 +75,6 @@ public import Certificates.Certificate17352
 public import Certificates.Certificate17353
 public import Certificates.Certificate17402
 public import Certificates.Certificate17403
-public import Certificates.Certificate17450
 public import Certificates.Certificate17451
 public import Certificates.Certificate17480
 public import Certificates.Certificate17481
@@ -110,52 +95,16 @@ public import Certificates.Certificate17567
 public import Certificates.Certificate17568
 public import Certificates.Certificate17569
 public import Certificates.Certificate17570
-public import Certificates.Certificate17599
 public import Certificates.Certificate214034
-public import Certificates.Certificate17329
-public import Certificates.Certificate17330
-public import Certificates.Certificate17331
 public import Certificates.Certificate17332
-public import Certificates.Certificate17592
 public import Certificates.Certificate36920
 public import Certificates.Certificate36921
 public import Certificates.Certificate136207
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
-public import Certificates.Certificate17561
-public import Certificates.Certificate17562
 public import Certificates.Certificate17620
 public import Certificates.Certificate17621
-public import Certificates.Certificate17489
-public import Certificates.Certificate17494
-public import Certificates.Certificate17495
-public import Certificates.Certificate17540
-public import Certificates.Certificate17541
-public import Certificates.Certificate17542
-public import Certificates.Certificate17543
-public import Certificates.Certificate17544
-public import Certificates.Certificate17598
-public import Certificates.Certificate17613
-public import Certificates.Certificate17614
-public import Certificates.Certificate17615
-public import Certificates.Certificate17616
-public import Certificates.Certificate17617
-public import Certificates.Certificate17618
-public import Certificates.Certificate17619
-public import Certificates.Certificate17625
-public import Certificates.Certificate17626
 public import Certificates.Certificate2074
 public import Certificates.Certificate2076
-public import Certificates.Certificate2077
-public import Certificates.Certificate10105
-public import Certificates.Certificate17593
-public import Certificates.Certificate17594
-public import Certificates.Certificate17595
-public import Certificates.Certificate17597
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabBFiveCentSyl
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMThreeB
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34SporAux.BMDownMGmat
@@ -186,6 +135,26 @@ import CFSG.RankThree.PartTwo.Sec8.Standing
 import CFSG.RankThree.S4Free.SuzukiEight
 import Certificates.Certificate14953
 import Certificates.Certificate8166
+public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.MonsterFiveBWitData
+public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabBFiveCentA2
+public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabMThreeADenseInputs
+public import CFSG.Sporadic.HN.LocalK
+public import Certificates.Certificate13504Base
+public import Certificates.Data.TabMThreeAFi24
+public import Certificates.Data.TabCo1Census
+public meta import Certificates.Data.TabCo1Census
+public import Certificates.Data.TabCo1FiveA
+public meta import Certificates.Data.TabCo1FiveA
+public import Certificates.Data.TabCo1FiveB
+public meta import Certificates.Data.TabCo1FiveB
+public import Certificates.Data.TabCo1FiveC
+public meta import Certificates.Data.TabCo1FiveC
+public import Certificates.Data.TabCo1ThreeD
+public meta import Certificates.Data.TabCo1ThreeD
+public import Certificates.Data.TabMThreeALeech
+public meta import Certificates.Data.TabMThreeALeech
+import CFSG.Shared.RankThree.PartTwo.Sec4.Census.Item44TwoCoverList
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -200,7 +169,7 @@ section Assembly
 theorem sporGenOpen_holds
     : SporGenOpen := by
   have hOut : SporadicOuterLeTwo := CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-  have hBr : SporadicBridges := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  have hBr : SporadicBridges := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hSpM : CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.SporadicMultipliers :=
     sporadicMultipliers_of_census
       CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.sporadicMultipliers_holds

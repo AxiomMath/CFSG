@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscSPN9
 public import CFSG.ClassicalInvolution.Asc77.AscSPN8
 public import CFSG.ClassicalInvolution.Asc77.AscT7PE
 public import CFSG.ClassicalInvolution.Asc77.AscT7W13
+import CFSG.Shared.ClassicalInvolution.ModelFacts.Orth15D4Inner
 
 public section
 
@@ -176,7 +177,7 @@ theorem spinTrivial_of_spinGen (hG : SpinGen p) (h : Hyp21 p f Ω K K' z u J t W
     Lemma52Proof.le_centralizer_of_mem hBab huB hzB
   obtain ⟨RK, RK', hRK, hRK', hcommK, hRKt, hRK't, x, hx, y, hy, hx2, hy2, hxy⟩ :=
     hs.exists_sylow_frame
-  have hKz : K ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hcK.subnormal
+  have hKz : K ≤ Subgroup.centralizer ({z} : Set G) := Open.IsSubnormal.le hcK.subnormal
   have hxy_c : x * y = y * x := hcommK x hx y hy
   have hxu : x * u = u * x := by
     rw [← hxy]
@@ -297,7 +298,7 @@ theorem spinTrivial_of_spinGen (hG : SpinGen p) (h : Hyp21 p f Ω K K' z u J t W
 
 theorem spinSectionConn_of_spinGen (hG : SpinGen p) : T7P.SpinSectionConn p f := by
   intro G _ _ _ Ω K K' z u J t W h huW hα hne hconn hspin
-  have hC3 : C21_3 p f := c21_3_of_hyp51 (twinFrameHyp51t_proved (twinSmallInner_rows_proved p))
+  have hC3 : C21_3 p f := c21_3_of_hyp51 (twinFrameHyp51t_proved (T7K.twinSmallInner_K p))
     (twinFrameHyp51u_proved (twinSmallOuter_rows_proved p))
   rcases spinTrivial_of_spinGen hG h hα hne hspin with htriv | htriv
   · left

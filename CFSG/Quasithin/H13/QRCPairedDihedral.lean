@@ -3,6 +3,8 @@ module
 public import CFSG.Dihedral.Glauberman.DicksonMaxExist
 public import CFSG.Quasithin.H13.QRCPairedBorel
 public import CFSG.Quasithin.H13.QRCPairedRank
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -70,16 +72,6 @@ end Matrices
 section Groups
 
 variable {G : Type*} [Group G]
-
-theorem eq_of_mem_zpowers_of_orderOf_two {e y : G} (he : orderOf e = 2)
-    (hy : y ∈ zpowers e) (hy1 : y ≠ 1) : y = e := by
-  obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hy
-  rw [← zpow_mod_orderOf, he] at hy1 ⊢
-  have h1 : j % (2 : ℕ) = 0 ∨ j % (2 : ℕ) = 1 := by omega
-  rcases h1 with h | h
-  · rw [h, zpow_zero] at hy1
-    exact absurd rfl hy1
-  · rw [h, zpow_one]
 
 end Groups
 
@@ -153,13 +145,13 @@ theorem paired_dihedral {θ₁ : K₁ ≃* SL(2, k)} {S B E₁ : Subgroup A}
     rw [h1, hex, inv_inv]
   set L₁ := E₁ ⊔ conjugate E₁ x₁ with hL₁
   have hconj_e : x₁⁻¹ * e * x₁ ∈ conjugate E₁ x₁ := by
-    rw [mem_conjugate_iff, show x₁ * (x₁⁻¹ * e * x₁) * x₁⁻¹ = e by group]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, show x₁ * (x₁⁻¹ * e * x₁) * x₁⁻¹ = e by group]
     exact heE
   have hx₁sq : e * (x₁⁻¹ * e * x₁) = x₁ ^ 2 := by
     calc e * (x₁⁻¹ * e * x₁) = (e * x₁⁻¹ * e⁻¹) * x₁ := by rw [heinv]; group
       _ = x₁ ^ 2 := by rw [hex', sq]
   have hx₁L : x₁ ∈ L₁ := by
-    have h2 : x₁ ^ 2 ∈ L₁ := hx₁sq ▸ L₁.mul_mem (mem_sup_left heE) (mem_sup_right hconj_e)
+    have h2 : x₁ ^ 2 ∈ L₁ := hx₁sq ▸ L₁.mul_mem (Subgroup.mem_sup_left heE) (Subgroup.mem_sup_right hconj_e)
     have h3 : x₁ = (x₁ ^ 2) ^ 2 := by
       rw [← pow_mul, show 2 * 2 = 3 + 1 by rfl, pow_succ, hx₁3, one_mul]
     rw [h3]
@@ -182,12 +174,12 @@ theorem paired_dihedral {θ₁ : K₁ ≃* SL(2, k)} {S B E₁ : Subgroup A}
   have hLz : L₁ = zpowers x₁ ⊔ zpowers e := by
     apply le_antisymm
     · refine sup_le (by rw [hE₁z]; exact le_sup_right) fun y hy => ?_
-      rw [mem_conjugate_iff] at hy
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hy
       have h1 : y = x₁⁻¹ * (x₁ * y * x₁⁻¹) * x₁ := by group
       rw [h1]
-      exact mul_mem (mul_mem (mem_sup_left (inv_mem (mem_zpowers x₁)))
-        (mem_sup_right (hE₁z ▸ hy))) (mem_sup_left (mem_zpowers x₁))
-    · exact sup_le (zpowers_le.2 hx₁L) (zpowers_le.2 (mem_sup_left heE))
+      exact mul_mem (mul_mem (Subgroup.mem_sup_left (inv_mem (mem_zpowers x₁)))
+        (Subgroup.mem_sup_right (hE₁z ▸ hy))) (Subgroup.mem_sup_left (mem_zpowers x₁))
+    · exact sup_le (zpowers_le.2 hx₁L) (zpowers_le.2 (Subgroup.mem_sup_left heE))
   have hinv : ∀ c ∈ zpowers x₁, e * c * e⁻¹ = c⁻¹ := by
     intro c hc
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hc
@@ -199,7 +191,7 @@ theorem paired_dihedral {θ₁ : K₁ ≃* SL(2, k)} {S B E₁ : Subgroup A}
     have h1 := orderOf_dvd_of_mem_zpowers h
     rw [hoe, hox] at h1
     norm_num at h1
-  obtain ⟨φ⟩ := CFSG.Glauberman.Dickson.nonempty_sup_zpowers_mulEquiv_dihedral (zpowers x₁)
+  obtain ⟨φ⟩ := nonempty_sup_zpowers_mulEquiv_dihedral (zpowers x₁)
     inferInstance e heC hee hinv
   have hC3 : Nat.card (zpowers x₁) = 3 := by rw [Nat.card_zpowers, hox]
   rw [hC3] at φ
@@ -209,7 +201,7 @@ theorem paired_dihedral {θ₁ : K₁ ≃* SL(2, k)} {S B E₁ : Subgroup A}
   have hE₁K : E₁ ≤ K₁ := hE₁U.trans (stdSub_le _ _)
   have hL₁K : L₁ ≤ K₁ := by
     refine sup_le hE₁K fun y hy => ?_
-    rw [mem_conjugate_iff] at hy
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hy
     have h1 : y = x₁⁻¹ * (x₁ * y * x₁⁻¹) * x₁ := by group
     rw [h1]
     exact K₁.mul_mem (K₁.mul_mem (K₁.inv_mem hx₁K) (hE₁K hy)) hx₁K
@@ -265,11 +257,11 @@ theorem paired_dihedral {θ₁ : K₁ ≃* SL(2, k)} {S B E₁ : Subgroup A}
     rw [mem_bot]
     by_contra hy1
     have hyE : y ∈ E₁ := by simpa using hy 1 (one_mem L₁)
-    have hye : y = e := eq_of_mem_zpowers_of_orderOf_two hoe (hE₁z ▸ hyE) hy1
+    have hye : y = e := eq_of_mem_zpowers_of_ne_one hoe (hE₁z ▸ hyE) hy1
     have h1 : x₁ * y * x₁⁻¹ ∈ E₁ := hy x₁ hx₁L
     rw [hye] at h1
     have h2 : x₁ * e * x₁⁻¹ = e := by
-      refine eq_of_mem_zpowers_of_orderOf_two hoe (hE₁z ▸ h1) fun h => he1' ?_
+      refine eq_of_mem_zpowers_of_ne_one hoe (hE₁z ▸ h1) fun h => he1' ?_
       have h3 : e = x₁⁻¹ * (x₁ * e * x₁⁻¹) * x₁ := by group
       rw [h3, h, mul_one, inv_mul_cancel]
     have h4 : x₁ * e = e * x₁ := by

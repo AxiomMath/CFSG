@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointPlusSwap
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataCoordinates
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -16,9 +17,6 @@ open scoped commutatorElement
 section General
 
 variable {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq ι]
-
-theorem ext_mulVec {A B : Matrix ι ι K} (h : ∀ v, A *ᵥ v = B *ᵥ v) : A = B :=
-  Matrix.toLin'.injective (LinearMap.ext fun v => by rw [toLin'_apply, toLin'_apply, h v])
 
 @[expose] def diagU : (ι → Kˣ) →* GL ι K :=
   (Units.map (diagonalRingHom ι K).toMonoidHom).comp MulEquiv.piUnits.symm.toMonoidHom

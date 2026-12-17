@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -20,9 +21,6 @@ instance slTwoAct : MulAction (SpecialLinearGroup (Fin 2) K) (Fin 2 → K) where
     show ((g * h : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) *ᵥ v =
       (g : Matrix (Fin 2) (Fin 2) K) *ᵥ ((h : Matrix (Fin 2) (Fin 2) K) *ᵥ v)
     simp [Matrix.mulVec_mulVec]
-
-theorem slTwoAct_def (g : SpecialLinearGroup (Fin 2) K) (v : Fin 2 → K) :
-    g • v = (g : Matrix (Fin 2) (Fin 2) K) *ᵥ v := rfl
 
 theorem exists_fixed_vector [Finite K] [CharP K 2] {R : Subgroup (SpecialLinearGroup (Fin 2) K)}
     (hR2 : IsPGroup 2 R) : ∃ v : Fin 2 → K, v ≠ 0 ∧ ∀ r ∈ R, r • v = v := by
@@ -153,7 +151,7 @@ theorem sl2_bt [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
         have hv_1 := congrFun (hvR r₀ hr₀) 1
         have hw_0 := congrFun (hgv r₀ hr₀) 0
         have hw_1 := congrFun (hgv r₀ hr₀) 1
-        simp only [slTwoAct_def, Matrix.mulVec, dotProduct, Fin.sum_univ_two] at hv_0 hv_1 hw_0 hw_1
+        simp only [CFSG.slTwoAct_def, Matrix.mulVec, dotProduct, Fin.sum_univ_two] at hv_0 hv_1 hw_0 hw_1
         ext i j
         fin_cases i <;> fin_cases j <;> simp [hM, Matrix.mul_apply, Fin.sum_univ_two] <;>
           first

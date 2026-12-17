@@ -133,11 +133,6 @@ theorem wfb_mul {d : ℕ} {X Y : Array FV} (hX : WFb d X) (hY : WFb d Y) :
   · rw [getElem!_neg _ i (by omega)]
     exact wfb_default_lt d
 
-private theorem natB_bitVal_inj :
-    ∀ p m p' m' : Bool, (p && m) = false → (p' && m') = false →
-      CFSG.F3.Native.bitVal p m = CFSG.F3.Native.bitVal p' m' → p = p' ∧ m = m' := by
-  decide
-
 private theorem natB_beq_of_val_below {d : ℕ} {a b : CFSG.F3.Native.V} (ha : a.wf = true)
     (hb : b.wf = true) (hpa : a.p < 2 ^ d) (hma : a.m < 2 ^ d) (hpb : b.p < 2 ^ d)
     (hmb : b.m < 2 ^ d)
@@ -148,7 +143,7 @@ private theorem natB_beq_of_val_below {d : ℕ} {a b : CFSG.F3.Native.V} (ha : a
     by_cases hj : j < d
     · have hv := h j hj
       rw [CFSG.F3.Native.V.val_eq_bitVal, CFSG.F3.Native.V.val_eq_bitVal] at hv
-      exact natB_bitVal_inj _ _ _ _ (CFSG.F3.Native.V.not_both ha j)
+      exact F3.Native.bitVal_inj _ _ _ _ (CFSG.F3.Native.V.not_both ha j)
         (CFSG.F3.Native.V.not_both hb j) hv
     · have h2j : 2 ^ d ≤ 2 ^ j := Nat.pow_le_pow_right (by norm_num) (by omega)
       have e1 : a.p.testBit j = false := Nat.testBit_lt_two_pow (lt_of_lt_of_le hpa h2j)

@@ -145,7 +145,7 @@ theorem isSLNatSection_one [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {G : Subgroup 
     show Multiplicative.ofAdd (b (Additive.ofMul ((x : MulAut V) p.1))) =
       Multiplicative.ofAdd ((θ x : Matrix (Fin 2) (Fin 2) K).mulVec
         (b (Additive.ofMul p.1)))
-    rw [hθx, ← Matrix.toLin'_apply, Matrix.toLin'_toMatrix', hL_apply]
+    rw [hθx, ← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix', hL_apply]
     simp
 
 end CFSG.CGT.PushingUpLit.BHS

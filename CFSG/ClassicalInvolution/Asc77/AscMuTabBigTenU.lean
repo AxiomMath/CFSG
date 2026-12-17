@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscMuTabBigTen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Exponent
 
 public section
 
@@ -83,8 +86,8 @@ theorem shapeBig10_psu5 (M : Ih8Model p f Ω .PSU 5 e) (hΩ : HypOmegaMod p f Ω
   have he := M.exp_eq_f hD4
   have hf1 : 1 ≤ e := M.admissible.2.1
   have hK := CFSG.LieType.Universal.card_galoisField_two_mul p e hf1
-  have h2 : (2 : GaloisField p (2 * e)) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
-  have hcardF : Nat.card (GaloisField p e) = p ^ e := natCard_galoisField_eq' hf1
+  have h2 : (2 : GaloisField p (2 * e)) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
+  have hcardF : Nat.card (GaloisField p e) = p ^ e := natCard_galoisField_eq hf1
   obtain ⟨φ, hφ⟩ := psu_model_equiv hp2 M.admissible
   obtain ⟨u₀, hu₀⟩ := exists_orderOf_two_part
     (normOne (unitaryInvolution (GaloisField p (2 * e)) p e))
@@ -100,7 +103,7 @@ theorem shapeBig10_psu5 (M : Ih8Model p f Ω .PSU 5 e) (hΩ : HypOmegaMod p f Ω
   have hRmem : ∀ k, R k ∈ M.cls := by
     intro k
     refine M.fund_subset_cls hne hG2 hD4 ((hφ _).mpr ?_)
-    rw [muTab_map_equiv_symm_map]
+    rw [LocalAnalysis.WeakClosure81.w183finSp44Pair_map_map_symm]
     exact LcU_mem_longRootSetU h2 _ (T k)
   let y : Fin 10 → Su (GaloisField p (2 * e)) p e 5 := fun k =>
     diagSUHom (unitaryInvolution (GaloisField p (2 * e)) p e) 5

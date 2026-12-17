@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Spor.CommCent
 public import CFSG.Certificates.Kernel.Spor.CommBaseSound
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 public section
 
@@ -11,43 +12,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw.Orb
 
 variable {n w nL : ℕ} {L : ℕ → ℕ} {ℓ : ℕ → Equiv.Perm (Fin n)}
 
-theorem sumBelow_eq_sum (m hi : ℕ) (f : ℕ → ℕ) (hm : m ≤ 64 * hi) :
-    CFSG.KC.Loop.sumBelow m hi f = ∑ i ∈ Finset.range m, f i := by
-  have rec_sum : ∀ (G : ℕ → ℕ) (k : ℕ),
-      Nat.rec (motive := fun _ => ℕ) 0 (fun l ih2 => Nat.add (G l) ih2) k =
-        ∑ l ∈ Finset.range k, G l := by
-    intro G k
-    induction k with
-    | zero =>
-      rw [Finset.sum_range_zero]
-      rfl
-    | succ k ih =>
-      rw [Finset.sum_range_succ, ← ih]
-      exact Nat.add_comm _ _
-  have hgen : ∀ h, CFSG.KC.Loop.sumBelow m h f =
-      ∑ i ∈ Finset.range (64 * h), if i < m then f i else 0 := by
-    intro h
-    induction h with
-    | zero =>
-      rw [Nat.mul_zero, Finset.sum_range_zero]
-      rfl
-    | succ h ih =>
-      change Nat.rec (motive := fun _ => ℕ) 0 (fun l ih2 =>
-        Nat.add ((fun i => Bool.rec (motive := fun _ => ℕ) 0 (f i) (Nat.blt i m))
-          (Nat.add (Nat.shiftLeft h 6) l)) ih2) 64 + CFSG.KC.Loop.sumBelow m h f = _
-      rw [rec_sum, ih, Nat.mul_succ, Finset.sum_range_add,
-        Nat.add_comm (Finset.sum (Finset.range 64) _)]
-      refine Nat.add_left_cancel_iff.2 (Finset.sum_congr rfl fun l _ => ?_)
-      have e : Nat.add (Nat.shiftLeft h 6) l = 64 * h + l := by
-        change h <<< 6 + l = 64 * h + l
-        rw [Nat.shiftLeft_eq, show (2 : ℕ) ^ 6 = 64 from rfl]
-        omega
-      simp only [e, nIf_eq, Nat.blt_eq]
-  rw [hgen hi, show 64 * hi = m + (64 * hi - m) by omega, Finset.sum_range_add]
-  rw [Finset.sum_eq_zero (s := Finset.range (64 * hi - m)) (fun i _ => ite_eq_right (by omega)),
-    Nat.add_zero]
-  exact Finset.sum_congr rfl fun i hi => ite_eq_left (Finset.mem_range.1 hi)
-
 theorem le_hi (n : ℕ) : n ≤ 64 * Nat.add (Nat.shiftRight n 6) 1 := by
   change n ≤ 64 * (n >>> 6 + 1)
   rw [Nat.shiftRight_eq_div_pow, show (2 : ℕ) ^ 6 = 64 from rfl]
@@ -56,9 +20,9 @@ theorem le_hi (n : ℕ) : n ≤ 64 * Nat.add (Nat.shiftRight n 6) 1 := by
 theorem sumBelow_card (f : ℕ → Bool) :
     CFSG.KC.Loop.sumBelow n (Nat.add (Nat.shiftRight n 6) 1) (fun p => nIf(f p, 1, 0)) =
       (Finset.univ.filter fun p : Fin n => f p = true).card := by
-  rw [sumBelow_eq_sum _ _ _ (le_hi n), Finset.card_filter,
+  rw [Co2HeavyK.sumBelow_eq_sum _ _ _ (le_hi n), Finset.card_filter,
     ← Fin.sum_univ_eq_sum_range (fun p => nIf(f p, 1, 0)) n]
-  exact Finset.sum_congr rfl fun p _ => nIf_eq _ _ _
+  exact Finset.sum_congr rfl fun p _ => SlpM.chk_nIf _ _ _
 
 theorem cntR_eq (RF b : ℕ) :
     cntR n w (mask w) RF b = (Finset.univ.filter fun p : Fin n => pg w (mask w) RF p = b).card := by
@@ -102,10 +66,10 @@ theorem choose_of_baseOK (hL : ∀ z < nL, PRep n w (L z) (ℓ z)) {x : Equiv.Pe
   replace hall : ∀ y < n, fixAll w (mask w) L ss y = true → allowed b ex sw pr y = true :=
     fun y hy hf => by
       have := hall y hy
-      rwa [bIf_eqC, ite_eq_left hf] at this
+      rwa [Raw.Orb.bIf_eq, ite_eq_left hf] at this
   refine ⟨hb, fun f hf => ?_⟩
   change bAnd(f b, bIf(Nat.beq pr b, allL (fun s : ℕ × List ℕ => f s.1) sw, f pr)) = true at hf
-  rw [bAnd_eq, Bool.and_eq_true, bIf_eqC] at hf
+  rw [bAnd_eq, Bool.and_eq_true, Raw.Orb.bIf_eq] at hf
   set B : Fin n := ⟨b, hb⟩
   have hS : ∀ s ∈ ss, word ℓ s B = B := fun s hs =>
     Fin.ext (by rw [← wapp_eq hL (hss s hs)]; exact hsb s hs)
@@ -150,7 +114,7 @@ theorem root_spec (hL : ∀ z < nL, PRep n w (L z) (ℓ z)) {B : List BaseRec} {
       intro p hp
       have hq := hF p p.2
       have hr := hR p p.2
-      rw [strictB_eq, bIf_eqC] at hq hr
+      rw [strictB_eq, Raw.Orb.bIf_eq] at hq hr
       by_cases hqp : Nat.beq (pg w (mask w) PF p) p = true
       · rw [ite_eq_left hqp, anyL_iff] at hq
         rw [ite_eq_left hqp] at hr
@@ -263,7 +227,7 @@ theorem enumOK_sound {m t RF : ℕ} {Ts : List ℕ} (y : ℕ → ℕ) :
     rw [strictB_eq] at h
     have h1 := hy r List.mem_cons_self _ h
     have h2 := enumOK_sound y rs _ _ _ _ h1 fun s hs => hy s (List.mem_cons_of_mem r hs)
-    simp only [bAnd_eq, nIf_eq, Nat.beq_eq] at h2
+    simp only [bAnd_eq, SlpM.chk_nIf, Nat.beq_eq] at h2
     convert h2 using 2
     · simp only [List.map_cons, List.sum_cons]
       split_ifs <;> simp [Nat.add_assoc]
@@ -299,7 +263,7 @@ theorem eq_one_or_of_centFixOK (hL : ∀ z < nL, PRep n w (L z) (ℓ z)) {x : Eq
   have hE' := enumOK_sound yv B 0 0 true true hE hch
   change bIf(true && _, true, bIf(true && _, true, notB (bAnd(memL _ Ts, memL _ Ts)))) = true
     at hE'
-  rw [bIf_eqC, bIf_eqC, Bool.true_and, Bool.true_and, bAnd_eq] at hE'
+  rw [Raw.Orb.bIf_eq, Raw.Orb.bIf_eq, Bool.true_and, Bool.true_and, bAnd_eq] at hE'
   have hQA : ∀ r ∈ B, ∀ hb : r.1 < n, (x ⟨r.1, hb⟩ = ⟨r.1, hb⟩ ↔ yv r.1 = r.1) :=
     fun r hr hb => by rw [hyv r hr hb, Fin.ext_iff]
   have hQB : ∀ r ∈ B, ∀ hb : r.1 < n,

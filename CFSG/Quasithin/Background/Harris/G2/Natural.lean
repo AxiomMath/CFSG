@@ -15,19 +15,6 @@ section Form
 
 variable {K : Type} [Field K]
 
-theorem bilQ_comm (w w' : Ix3 → K) : bilQ w w' = bilQ w' w := by
-  simp only [bilQ]
-  ring
-
-theorem bilQ_add_right (w x x' : Ix3 → K) : bilQ w (x + x') = bilQ w x + bilQ w x' := by
-  rw [bilQ_comm, bilQ_add_left, bilQ_comm x, bilQ_comm x']
-
-theorem bilQ_smul_right (c : K) (w x : Ix3 → K) : bilQ w (c • x) = c * bilQ w x := by
-  rw [bilQ_comm, bilQ_smul_left, bilQ_comm]
-
-theorem eq_zero_of_bilQ {z : Ix3 → K} (h : ∀ w, bilQ z w = 0) : z = 0 :=
-  eq_of_bilQ fun w => by rw [h, show bilQ (0 : Ix3 → K) w = 0 by simp [bilQ]]
-
 variable [Algebra (ZMod 2) K]
 
 @[expose] noncomputable def trBil : LinearMap.BilinForm (ZMod 2) (Ix3 → K) :=
@@ -36,16 +23,16 @@ variable [Algebra (ZMod 2) K]
     (fun c w x => by
       rw [show c • w = (algebraMap (ZMod 2) K c) • w from by ext i; simp [Algebra.smul_def],
         bilQ_smul_left, ← Algebra.smul_def, map_smul])
-    (fun w x x' => by rw [bilQ_add_right, map_add])
+    (fun w x x' => by rw [B5.G2D.bilQ_add_right, map_add])
     (fun c w x => by
       rw [show c • x = (algebraMap (ZMod 2) K c) • x from by ext i; simp [Algebra.smul_def],
-        bilQ_smul_right, ← Algebra.smul_def, map_smul])
+        B5.G2D.bilQ_smul_right, ← Algebra.smul_def, map_smul])
 
 theorem trBil_apply (w w' : Ix3 → K) :
     trBil w w' = Algebra.trace (ZMod 2) K (bilQ w w') := rfl
 
 theorem trBil_swap (w w' : Ix3 → K) : trBil w' w = trBil w w' := by
-  rw [trBil_apply, trBil_apply, bilQ_comm]
+  rw [trBil_apply, trBil_apply, B5.G2D.bilQ_comm]
 
 variable [Finite K]
 
@@ -56,7 +43,7 @@ theorem trBil_separatingLeft : ∀ w : Ix3 → K, (∀ w', trBil w w' = 0) → w
   have hnd := (traceForm_nondegenerate (ZMod 2) K).1
   refine hnd _ fun b => ?_
   have := hw (b • x)
-  rw [trBil_apply, bilQ_smul_right] at this
+  rw [trBil_apply, B5.G2D.bilQ_smul_right] at this
   simpa [Algebra.traceForm_apply, mul_comm] using this
 
 theorem trBil_nondegenerate : (trBil (K := K)).Nondegenerate :=
@@ -104,7 +91,7 @@ theorem selfDual_of_equivariant (ε : ↥L → ↥(cayleyGroup K))
     have hkj : ψ j' = g2Act (ε ⟨k, hk⟩) (ψ j) := by
       rw [hψ, hψ, ← hj]
       exact hφ ⟨k, hk⟩ (j : V)
-    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap]
     rw [hki, hkj, trBil_apply, trBil_apply, bilQ_g2Act]
 
 omit [Finite K] in

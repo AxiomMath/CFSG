@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.Misc.ChainTail
 public import CFSG.Certificates.Kernel.Misc.ArrEnumUnpack
 public import CFSG.RankThree.Native.ChainCentralizer
 import CFSG.Certificates.Kernel.Spor.RawSiftK
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -22,7 +23,7 @@ theorem relOK_eq {n w nb BP : ℕ} {base : Array ℕ} {xs : Array (Array ℕ)} {
   have himg : ∀ m ≤ i, relImg base i acc q m = relImgK w (mask w) BP ACC i q m := by
     intro m hm
     unfold relImg relImgK
-    rw [Orb.nIf_eq, Orb.blt_dec]
+    rw [SlpM.chk_nIf, Orb.blt_dec]
     by_cases h : m < i
     · simp only [h, decide_true, ↓reduceIte]
       rw [hbs m (by omega), hacc _ (hbn m (by omega))]
@@ -31,7 +32,7 @@ theorem relOK_eq {n w nb BP : ℕ} {base : Array ℕ} {xs : Array (Array ℕ)} {
   have himgl : ∀ m ≤ i, relImgK w (mask w) BP ACC i q m < n := by
     intro m hm
     unfold relImgK
-    rw [Orb.nIf_eq]
+    rw [SlpM.chk_nIf]
     split
     · exact hA _ (hbn m (by omega))
     · exact hA q hq
@@ -46,7 +47,7 @@ theorem relOK_eq {n w nb BP : ℕ} {base : Array ℕ} {xs : Array (Array ℕ)} {
     · have h1 : r.1 ≤ i := by omega
       have h2 : r.2.1 ≤ i := by omega
       rw [decide_eq_true hm, himg _ h1, himg _ h2, hxs _ (hrels r hr),
-        Orb.unpack_get (himgl _ h1), Orb.beq_dec]
+        SporSch.unpack_getT (himgl _ h1), Orb.beq_dec]
       rfl
     · rw [decide_eq_false hm]
       rfl
@@ -176,7 +177,7 @@ theorem ptailK_sound {n w kS nb BP : ℕ} {PS PSI LR TR TRI : ℕ → ℕ} {S : 
     rw [Bool.not_true, Bool.false_or]
     have hag : Ag n w (compA n (idA n) (((rawLevels n S base)[0]!).tr[k]!))
         (TR (roff n (n * w) (LR 0) + k)) := fun y hy => by
-      rw [compA_get hy, hp4 y hy, idA_get (hp3.2.1 y hy)]
+      rw [CertificateChecks.KernelSpor.OddCore.compA_get hy, hp4 y hy, idA_get (hp3.2.1 y hy)]
     have e : Nat.sub (m + 1) 1 = m := Nat.add_sub_cancel m 1
     rw [e] at hk'
     exact key m 1 (by omega) _ _ hp3 hag hk'

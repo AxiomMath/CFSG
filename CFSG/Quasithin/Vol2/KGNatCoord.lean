@@ -64,7 +64,7 @@ variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
 
 theorem linModelNat_lin (Γ : Subgroup (Matrix.GeneralLinearGroup ι K)) (γ : ↥Γ) (x : ι → K) :
     (linModelNat Γ).lin γ x = ((γ : Matrix.GeneralLinearGroup ι K) : Matrix ι ι K).mulVec x := by
-  rw [show (linModelNat Γ).lin γ = Matrix.toLin' _ from rfl, Matrix.toLin'_apply]
+  rw [show (linModelNat Γ).lin γ = Matrix.toLin' _ from rfl, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 end Nat
 
@@ -72,15 +72,11 @@ section Zorn
 
 variable {F : Type} [Field F]
 
-theorem zI_smul (c : F) (w : Ix3 → F) : zI (c • w) = c • zI w := by
-  rw [q6_eta w, q6_smul, zI_q6, zI_q6, zmk_smul]
-  simp
-
 @[expose] noncomputable def zornLin (g : quasithinZorn F ≃ₗ[F] quasithinZorn F) :
     (Ix3 → F) →ₗ[F] (Ix3 → F) where
   toFun w := zP (g (zI w))
   map_add' w w' := by rw [zI_add, map_add, zP_add]
-  map_smul' c w := by rw [zI_smul, map_smul, zP_smul, RingHom.id_apply]
+  map_smul' c w := by rw [B5.G2D.zI_smul, map_smul, zP_smul, RingHom.id_apply]
 
 theorem zornLin_apply (g : quasithinZorn F ≃ₗ[F] quasithinZorn F) (w : Ix3 → F) :
     zornLin g w = zP (g (zI w)) := rfl

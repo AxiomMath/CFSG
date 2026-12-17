@@ -8,6 +8,11 @@ public import CFSG.LargeExtraspecial.S14SMKTransFp
 public import CFSG.Certificates.Kernel.SmithL6KTSound
 import all CFSG.Fischer.F4
 public import CFSG.Sporadic.Th.Max3.Data
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -25,14 +30,14 @@ attribute [local irreducible] CFSG.F4.Native.uPts CFSG.F4.Native.uPos perpTab ua
 theorem isTab_idTab : IsTab idTab 1 := by
   intro x
   unfold idTab
-  rw [CFSG.SmithL6.Kernel.ofFn_get! _ x.2]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ x.2]
   rfl
 
 theorem isTab_compTab {s t : Array Nat} {σ τ : Equiv.Perm (Fin 693)} (hs : IsTab s σ)
     (ht : IsTab t τ) : IsTab (compTab s t) (σ * τ) := by
   intro x
   unfold compTab
-  rw [CFSG.SmithL6.Kernel.ofFn_get! _ x.2]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ x.2]
   change s[t[x.val]!]! = (σ (τ x)).val
   rw [ht x]
   exact hs (τ x)
@@ -58,13 +63,13 @@ theorem invTab_foldl {s : Array Nat} {σ : Equiv.Perm (Fin 693)} (hs : IsTab s �
     rw [Array.set!_eq_setIfInBounds, getElem!_pos _ y.val (by
       rw [Array.size_setIfInBounds, h1]; exact y.2), Array.getElem_setIfInBounds]
     by_cases hy : σ ⟨n, hn'⟩ = y
-    · have hv : (σ⁻¹ y).val = n := by rw [← hy, perm_inv_apply_self]
+    · have hv : (σ⁻¹ y).val = n := by rw [← hy, CFSG.pinv_apply_self]
       rw [ite_eq_left (congrArg Fin.val hy), ite_eq_left (by omega), hv]
     · have hne : (σ ⁻¹ y).val ≠ n := by
         intro h
         apply hy
         rw [← Fin.ext (h.trans rfl : (σ⁻¹ y).val = (⟨n, hn'⟩ : Fin 693).val),
-          perm_apply_inv_self]
+          CFSG.perm_apply_inv_self]
       rw [ite_eq_right (fun h => hy (Fin.ext h)), ← getElem!_pos r y.val (by rw [h1]; exact y.2), h2]
       by_cases hl : (σ⁻¹ y).val < n
       · rw [ite_eq_left hl, ite_eq_left (by omega)]
@@ -81,19 +86,19 @@ theorem isTab_invTab {s : Array Nat} {σ : Equiv.Perm (Fin 693)} (hs : IsTab s �
 theorem invPairOK_of {t r : Array Nat} {σ : Equiv.Perm (Fin 693)} (ht : IsTab t σ)
     (hr : IsTab r σ⁻¹) : invPairOK t r = true := by
   unfold invPairOK
-  rw [allIn_eq_true]
+  rw [CFSG.KS.PK.mth_allIn_iff]
   intro x _ hx
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
   refine ⟨⟨⟨by rw [ht ⟨x, hx⟩]; exact (σ _).2, by rw [hr ⟨x, hx⟩]; exact (σ⁻¹ _).2⟩, ?_⟩, ?_⟩
-  · rw [ht ⟨x, hx⟩, hr (σ ⟨x, hx⟩), perm_inv_apply_self]
-  · rw [hr ⟨x, hx⟩, ht (σ⁻¹ ⟨x, hx⟩), perm_apply_inv_self]
+  · rw [ht ⟨x, hx⟩, hr (σ ⟨x, hx⟩), CFSG.pinv_apply_self]
+  · rw [hr ⟨x, hx⟩, ht (σ⁻¹ ⟨x, hx⟩), CFSG.perm_apply_inv_self]
 
 theorem normOK_of {t : Array Nat} {σ : Equiv.Perm (Fin 693)} (ht : IsTab t σ)
     (hσ : IsPolarAut σ) : normOK tvTabs t = true := by
   unfold normOK
-  rw [allIn_eq_true]
+  rw [CFSG.KS.PK.mth_allIn_iff]
   intro p _ hp
-  rw [allIn_eq_true]
+  rw [CFSG.KS.PK.mth_allIn_iff]
   intro x _ hx
   rw [beq_iff_eq, ap_tvTabs ⟨p, hp⟩ ⟨x, hx⟩, ht (tvP ⟨p, hp⟩ ⟨x, hx⟩), hσ.map_tvP, ht ⟨p, hp⟩,
     ht ⟨x, hx⟩, ap_tvTabs (σ ⟨p, hp⟩) (σ ⟨x, hx⟩)]
@@ -179,7 +184,7 @@ theorem dltC_codeOf (v : Fin 6 → F4) : dltC (codeOf v) = codeOf (deltaM2 *ᵥ 
 theorem isTab_D : IsTab (ptMapT dltC) permD := by
   intro x
   unfold ptMapT
-  rw [CFSG.SmithL6.Kernel.ofFn_get! _ x.2]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ x.2]
   change uPos[normC (dltC uPts[x.val]!)]! = (deltaGU2 • x).val
   rw [smul_val, uPts_get x, dltC_codeOf, uPos_normC]
   rfl
@@ -187,7 +192,7 @@ theorem isTab_D : IsTab (ptMapT dltC) permD := by
 theorem isTab_F : IsTab (ptMapT frobC) permF := by
   intro x
   unfold ptMapT
-  rw [CFSG.SmithL6.Kernel.ofFn_get! _ x.2]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ x.2]
   change uPos[normC (frobC uPts[x.val]!)]! = _
   rw [semiPerm_val, uPts_get x, frobC_codeOf, uPos_normC, semiVec]
   simp
@@ -195,7 +200,7 @@ theorem isTab_F : IsTab (ptMapT frobC) permF := by
 theorem isPolarAut_semiPerm (A : GU0) (φ : F4 ≃+* F4) : IsPolarAut (semiPerm A φ) := by
   refine ⟨fun a b => semiPerm_orth A φ a b, fun a b => ?_⟩
   have h := congrArg (fun g : Equiv.Perm (Fin 693) => g (semiPerm A φ b)) (semiPerm_tvP A φ a)
-  simp only [Equiv.Perm.mul_apply, perm_inv_apply_self] at h
+  simp only [Equiv.Perm.mul_apply, CFSG.pinv_apply_self] at h
   exact h
 
 @[expose] noncomputable def liftP : Nat → Equiv.Perm (Fin 693)
@@ -208,7 +213,7 @@ theorem isPolarAut_semiPerm (A : GU0) (φ : F4 ≃+* F4) : IsPolarAut (semiPerm 
 theorem isTab_stab : IsTab (stabTab tvTabs 0) (tvP 1 * tvP 13) := by
   intro x
   unfold stabTab
-  rw [CFSG.SmithL6.Kernel.ofFn_get! _ x.2]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ x.2]
   change ap tvTabs[stabWords[0]!.1]! (ap tvTabs[stabWords[0]!.2]! x.val) = _
   have e : stabWords[0]! = (1, 13) := by decide
   have h13 : ap tvTabs[13]! x.val = (tvP 13 x).val := ap_tvTabs (13 : Fin 693) x
@@ -262,7 +267,7 @@ theorem ptMapT_get {f : Nat → Nat} (hf : ∀ v, ∃ w, f (codeOf v) = codeOf w
     rw [uPts_get ⟨y, hy⟩, hw, normC_codeOf]
     exact codeOf_lt _
   unfold ptMapT
-  rw [CFSG.SmithL6.Kernel.ofFn_get! _ hy, uPos_get hlt, e1, ptK, idxN_eq,
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hy, uPos_get hlt, e1, ptK, idxN_eq,
     CFSG.KD.Misc.Unitary.hU, List.toList_toArray]
 
 theorem permD_val (y : Fin 693) : (permD y).val = ptK CFSG.KD.Misc.Unitary.UL normC dltC y.val := by
@@ -300,7 +305,7 @@ theorem stabAp_W0 {g : Nat} (hg : g < 34) {k : Nat} (hk : k < 21) :
     stabAp tvTabs stabWords[g]! (W0 k) = W0 ((po.SG.getD g []).getD k 0) := by
   obtain ⟨-, hlt, -⟩ := uaPlane_parts (i := 0) (by omega)
   have hs := sgK_sound c21262sg_0 g (by rw [← c21262sw, List.length_map]; simpa using sw_lt.1 ▸ hg)
-  have hsk : (po.SG.getD g []).getD k 0 < 21 := hs.2.1 _ (getD_mem (by rw [hs.1]; exact hk))
+  have hsk : (po.SG.getD g []).getD k 0 < 21 := hs.2.1 _ (CFSG.getD_mem (by rw [hs.1]; exact hk))
   have e1 := hs.2.2 k hk
   rw [sw_get hg, pl0_get hk, pl0_get hsk] at e1
   rw [(stabAp_TP (sw_mem hg) (hlt k hk)).1, ← e1]
@@ -320,7 +325,7 @@ theorem lift_W0 {j : Nat} (hj : j < 4) {k : Nat} (hk : k < 21) :
   · refine ⟨r0, ?_⟩
     change (stabTab tvTabs 0)[W0 k]! = _
     unfold stabTab
-    rw [CFSG.SmithL6.Kernel.ofFn_get! _ hxl]
+    rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hxl]
     change stabAp tvTabs stabWords[0]! (W0 k) = _
     rw [stabAp_W0 (by omega) hk, hs]
   · refine ⟨r1, ?_⟩
@@ -338,8 +343,8 @@ theorem lift_W0 {j : Nat} (hj : j < 4) {k : Nat} (hk : k < 21) :
 theorem flag_W0 {m : Nat} (hm : m < 21) : ((uaFlags uaPts)[0]!)[W0 m]! = true := by
   obtain ⟨-, hlt, -⟩ := uaPlane_parts (i := 0) (by omega)
   unfold uaFlags
-  rw [CFSG.SmithL6.Kernel.ofFn_get! _ (by omega : 0 < 891),
-    CFSG.SmithL6.Kernel.ofFn_get! _ (hlt m hm)]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (by omega : 0 < 891),
+    CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (hlt m hm)]
   exact anyIn_eq_true.2 ⟨m, hm, beq_self_eq_true _⟩
 
 theorem liftFacts : ∀ j < 5,
@@ -359,11 +364,11 @@ theorem liftFacts : ∀ j < 5,
 
 theorem sArrT_lift {j : Nat} (hj : j < 4) :
     sArrT uaPts[0]! (liftTab tvTabs (j + 1)) = ivUnpack (pt.RT.getD j 0) := by
-  refine array_ext_getElem! (n := 21) (by unfold sArrT; exact Array.size_ofFn)
+  refine CFSG.arr_ext (n := 21) (by unfold sArrT; exact Array.size_ofFn)
     (by unfold ivUnpack; exact Array.size_ofFn) fun k hk => ?_
   obtain ⟨hr, he⟩ := lift_W0 hj hk
   unfold sArrT
-  rw [CFSG.SmithL6.Kernel.ofFn_get! _ hk, ivUnpack_get hk]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk, xUnpack_get hk]
   change uaPos uaPts[0]! (liftTab tvTabs (j + 1))[W0 k]! = _
   rw [he, ← wPt_val (by omega) hr, uaPos_wPt (by omega) hr]
 

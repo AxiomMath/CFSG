@@ -52,7 +52,7 @@ theorem r136bFour_of_r7_8R3p3
       CFSG.Open.pRank p J = CFSG.Open.pRank p L := by
     intro J hJ
     obtain ⟨L, hL, rfl⟩ :=
-      PartTwo.s13_exists_calC_of_component D.M (PartTwo.s13_mem_compsP.mp hJ).1
+      uc22p21c_exists_calC_of_component D.M (PartTwo.s13_mem_compsP.mp hJ).1
     exact ⟨L, hL, rfl, PartTwo.s13_pRank_barImage hpp hp2 (PartTwo.s13_le_of_mem_calC hL)⟩
   have hrank : ∀ L ∈ calC D.M, CFSG.Open.pRank p L ≤ 1 ∨
       ((∃ n, IsPowTwo n ∧ IsU3 (Bar2 L) n ∧ p ∣ 2 ^ n + 1) ∧ CFSG.Open.pRank p L ≤ 2) := by
@@ -101,7 +101,7 @@ theorem r136bFour_of_r7_8R3p3
         ∑ J ∈ (PartTwo.s13_compsP (Bar2 D.M) p).erase (barImage D.M L₁), CFSG.Open.pRank p J =
           ∑ J ∈ PartTwo.s13_compsP (Bar2 D.M) p, CFSG.Open.pRank p J :=
       Finset.add_sum_erase _ _ hJ₁
-    have hC₁ := PartTwo.s13_barImage_isComponent hL₁
+    have hC₁ := uc22p22l_barImage_isComponent hL₁
     by_cases h1S : 1 ≤ CFSG.Open.pRank p (F13.Sp D.M p)
     ·
       obtain ⟨P, hP, hPN⟩ := hB.2.2.2.2.2
@@ -141,7 +141,7 @@ theorem r136bFour_of_r7_8R3p3
         (Or.inr ⟨hU₂, hpm⟩)
       have hyM := PartTwo.s13_le_of_mem_calC hL₂ hyL
       exact hxn hS hp hB hL₁ hn hU hpn hyM (Subgroup.centralizer_le_normalizer _ hyB) hy
-        (PartTwo.s13_components_commute hns (PartTwo.s13_barImage_isComponent hL₂) hC₁ hne
+        (PartTwo.s13_components_commute hns (uc22p22l_barImage_isComponent hL₂) hC₁ hne
           (Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hyL)))
 
 theorem r136bFour_setup4_of_r7_8R3p3

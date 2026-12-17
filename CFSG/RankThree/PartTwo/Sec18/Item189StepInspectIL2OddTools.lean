@@ -4,6 +4,7 @@ public import Mathlib.GroupTheory.PGroup
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.GroupTheory.SpecificGroups.Dihedral
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -99,15 +100,11 @@ theorem false_of_perm_four_l2odd189 {G : Type*} [Group G] [Finite G] {H T : Subg
   rw [Subgroup.card_top, hTc, hcard] at h
   omega
 
-theorem alternatingGroup_four_not_inv_l2odd189 :
-    ∀ a b : alternatingGroup (Fin 4), a ^ 3 = 1 → a ≠ 1 → b * a * b⁻¹ ≠ a⁻¹ := by
-  decide +kernel
-
 theorem false_of_alternating_four_l2odd189 {G : Type*} [Group G] {H : Subgroup G}
     (e : H ≃* alternatingGroup (Fin 4)) {x w : G} (hxH : x ∈ H) (hwH : w ∈ H)
     (hx : orderOf x = 3) (hwx : w * x * w⁻¹ = x⁻¹) : False := by
   have hxo : orderOf (⟨x, hxH⟩ : H) = 3 := by rw [Subgroup.orderOf_mk, hx]
-  refine alternatingGroup_four_not_inv_l2odd189 (e ⟨x, hxH⟩) (e ⟨w, hwH⟩) ?_ ?_ ?_
+  refine alternating_four_no_inv (e ⟨x, hxH⟩) (e ⟨w, hwH⟩) ?_ ?_ ?_
   · rw [← map_pow, ← hxo, pow_orderOf_eq_one, map_one]
   · intro h
     have h1 : (⟨x, hxH⟩ : H) = 1 := by rw [← map_eq_one_iff e e.injective]; exact h

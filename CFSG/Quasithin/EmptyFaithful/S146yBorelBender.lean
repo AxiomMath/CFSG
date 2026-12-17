@@ -15,7 +15,7 @@ namespace CFSG.Quasithin
 theorem borelRigid_of_benderBorelFacts {Y : Type} [Group Y]
     (h : ∀ Q : Sylow 2 Y, BenderBorelFacts Y (Q : Subgroup Y)) : BorelRigid Y := by
   intro S hS β _ hβB
-  obtain ⟨Q, rfl⟩ := exists_sylow_of_isSylowTwoOf_top hS
+  obtain ⟨Q, rfl⟩ := QA24.exists_sylow_two_of_top hS
   have facts := h Q
   have hQfix : ∀ q ∈ (Q : Subgroup Y), β q = q := fun q hq => hβB q (Subgroup.le_normalizer hq)
   obtain ⟨r, hrQ, hr⟩ := facts.aut_inner β hQfix

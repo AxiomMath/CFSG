@@ -25,15 +25,6 @@ theorem card_quot_of_naturalSL (hN : NaturalSL T (Subgroup.normalizer (T : Set G
   rw [Nat.card_congr e.toEquiv, Matrix.card_SL_field 3]
   simp [hF, Fin.prod_univ_three]
 
-theorem card_T_of_naturalSL {H : Subgroup G} (hN : NaturalSL T H 3 1) : Nat.card T = 8 := by
-  obtain ⟨-, -, φ, -⟩ := hN
-  have hF : Nat.card (GaloisField 2 1) = 2 := by
-    have := GaloisField.card 2 1 one_ne_zero
-    simpa using this
-  rw [Nat.card_congr φ.toEquiv,
-    Nat.card_congr (Multiplicative.ofAdd (α := Fin 3 → GaloisField 2 1)).symm, Nat.card_pi]
-  simp [hF]
-
 theorem card_normalizer3 (h8 : Nat.card T = 8)
     (hq : Nat.card (↥(Subgroup.normalizer (T : Set G)) ⧸
       T.subgroupOf (Subgroup.normalizer (T : Set G))) = 168) :
@@ -142,7 +133,7 @@ theorem exists_mulEquiv_normalizerA8 (hN : NaturalSL T (Subgroup.normalizer (T :
         T.subgroupOf (Subgroup.normalizer (T : Set G)) := by
   classical
   have hq := card_quot_of_naturalSL hN
-  have h8 := card_T_of_naturalSL hN
+  have h8 := card_T_of_naturalSL3 hN
   obtain ⟨-, -, φ, -⟩ := hN
   obtain ⟨c⟩ := nonempty_coords3 φ
   have hLN : L ≤ Subgroup.normalizer (T : Set G) := by rw [← hTL]; exact le_sup_right

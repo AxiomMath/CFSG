@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.A6S1372L74l
 public import CFSG.Quasithin.H13.A6S1372L74s
 public import CFSG.Quasithin.H13.A6S1372L74c
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -26,7 +28,7 @@ theorem exp_comm_of_card_three {K : Subgroup G} (h3 : Nat.card (↥K ⧸ CFSG.pC
       rw [QuotientGroup.mk_pow, ← h3]
       exact pow_card_eq_one'
     rw [QuotientGroup.eq_one_iff] at h1
-    simpa using (mem_pCoreOf_iff _).2 h1
+    simpa using (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).2 h1
   · have hcyc : IsCyclic (↥K ⧸ CFSG.pCore 2 ↥K) := isCyclic_of_prime_card h3
     have hc : ∀ x y : ↥K ⧸ CFSG.pCore 2 ↥K, x * y = y * x := fun x y => by
       have := hcyc.commGroup.mul_comm x y
@@ -37,7 +39,7 @@ theorem exp_comm_of_card_three {K : Subgroup G} (h3 : Nat.card (↥K ⧸ CFSG.pC
       rw [hc (QuotientGroup.mk ⟨a, ha⟩) (QuotientGroup.mk ⟨b, hb⟩)]
       group
     rw [QuotientGroup.eq_one_iff] at h1
-    simpa using (mem_pCoreOf_iff _).2 h1
+    simpa using (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).2 h1
 
 omit [Finite G] in
 theorem exists_not_mem_pCoreOf_of_card_three {K : Subgroup G}
@@ -48,7 +50,7 @@ theorem exists_not_mem_pCoreOf_of_card_three {K : Subgroup G}
     induction x using QuotientGroup.induction_on with
     | H a =>
       rw [QuotientGroup.eq_one_iff]
-      exact (mem_pCoreOf_iff a).1 (h a a.2)
+      exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 a).1 (h a a.2)
   have h1 : Nat.card (↥K ⧸ CFSG.pCore 2 ↥K) = 1 :=
     Nat.card_eq_one_iff_unique.mpr ⟨⟨fun a b => (hsub a).trans (hsub b).symm⟩, ⟨1⟩⟩
   omega
@@ -68,7 +70,7 @@ theorem comm_R1_L1 {r l : G} (hr : r ∈ pCoreOf 2 (S.L1 ⊔ T)) (hl : l ∈ S.L
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hLR : S.L1 ≤ Subgroup.normalizer (pCoreOf 2 (S.L1 ⊔ T) : Set G) :=
     le_sup_left.trans (le_normalizer_pCoreOf 2 _)
-  refine A6L74.inf_le_pCoreOf (pCoreOf_isPGroup 2 _) hLR ⟨?_, ?_⟩
+  refine Vol2.Ch11.SecD.inf_le_pCoreOf_of_normalizer (pCoreOf_isPGroup 2 _) hLR ⟨?_, ?_⟩
   · exact S.L1.mul_mem ((Subgroup.mem_normalizer_iff.mp (R1_le_normalizer_L1 hr) l).mp hl)
       (S.L1.inv_mem hl)
   · have h1 : l * r⁻¹ * l⁻¹ ∈ pCoreOf 2 (S.L1 ⊔ T) :=
@@ -89,7 +91,7 @@ theorem K_le_normalizer_L1 : K ≤ Subgroup.normalizer (S.L1 : Set G) := by
   obtain ⟨hOR, -⟩ := pCoreOf_le_R1_and hH hKH hHK
   have hOL : pCoreOf 2 K ≤ Subgroup.normalizer (S.L1 : Set G) := hOR.trans R1_le_normalizer_L1
   intro k hk
-  refine A6L19.mem_normalizer_of_conj fun y hy => ?_
+  refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
   have hle : S.L1 ≤ S.L1.comap (MulAut.conj k).toMonoidHom := by
     show oTwoRes (L ⊓ Subgroup.normalizer (fsuV1 T V : Set G)) ≤ _
     rw [oTwoRes, Subgroup.closure_le]
@@ -102,7 +104,7 @@ theorem K_le_normalizer_L1 : K ≤ Subgroup.normalizer (S.L1 : Set G) := by
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (hKL1 k hk x hxL1))
         (Subgroup.mem_sup_right hxL1)
     have hodd : (k * x * k⁻¹) ^ m = 1 := by rw [conj_pow, hxm, mul_one, mul_inv_cancel]
-    exact A6L74.mem_of_odd_of_mem_sup (pCoreOf_isPGroup 2 K) hOL hmem hm hodd
+    exact A5.mem_of_odd_of_mem_sup (pCoreOf_isPGroup 2 K) hOL hmem hm hodd
   exact hle hy
 
 include hH hKH hHK hKL1 in
@@ -245,7 +247,7 @@ theorem exists_U1 (hhat : ¬ IsHatA6 L) :
     intro g hg hgL
     have hgO : g ∈ Subgroup.normalizer (pCoreOf 2 S.L1 : Set G) :=
       normalizer_le_normalizer_pCoreOf 2 S.L1 hgL
-    refine A6L19.mem_normalizer_of_conj fun y hy => ?_
+    refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
     have hle : Subgroup.closure Gen ⊔ fsuV1 T V ≤
         (Subgroup.closure Gen ⊔ fsuV1 T V).comap (MulAut.conj g).toMonoidHom := by
       refine sup_le ((Subgroup.closure_le _).2 ?_) ?_
@@ -332,7 +334,7 @@ theorem exists_W (hhat : ¬ IsHatA6 L) (hK2 : oTwoRes K = K)
     exact Subgroup.inv_mem _ h1
   have hMU₁ : ⁅U₁, K⁆ ≤ U₁ := Subgroup.le_normalizer_iff_commutator_le_left.mp hKU₁
   have hKM' : K ≤ Subgroup.normalizer ((⁅U₁, K⁆ : Subgroup G) : Set G) := fun k hk =>
-    SBd5.mem_normalizer_commutator_of (hKU₁ hk) (Subgroup.le_normalizer hk)
+    mem_normalizer_commutator_of_mem (hKU₁ hk) (Subgroup.le_normalizer hk)
   have hWM : ⁅⁅U₁, K⁆, K⁆ ≤ ⁅U₁, K⁆ := Subgroup.le_normalizer_iff_commutator_le_left.mp hKM'
   have hOC : ∀ o ∈ pCoreOf 2 K, ∀ x ∈ conjClosure S.V3 H ⊓
       Subgroup.centralizer (pCoreOf 2 H : Set G), o * x * o⁻¹ = x := fun o ho x hx => by
@@ -437,8 +439,8 @@ theorem exists_W (hhat : ¬ IsHatA6 L) (hK2 : oTwoRes K = K)
         _ = k * v := by group
     exact hKV.trans ((S.centralizer_V3_le h13315).trans S.NV_le_M)
   refine ⟨⁅⁅U₁, K⁆, K⁆, hWM.trans hMU₀, hW1, fun g hg hgL hgK => ?_, hKfix, hcfix⟩
-  exact SBd5.mem_normalizer_commutator_of
-    (SBd5.mem_normalizer_commutator_of (hU₁N g hg hgL) hgK) hgK
+  exact mem_normalizer_commutator_of_mem
+    (mem_normalizer_commutator_of_mem (hU₁N g hg hgL) hgK) hgK
 
 end W
 

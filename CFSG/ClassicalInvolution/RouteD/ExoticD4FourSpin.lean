@@ -14,6 +14,8 @@ import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLayer
 import CFSG.ClassicalInvolution.RouteD.TypeAChain
 import CFSG.ClassicalInvolution.SmallCases.ConnectedA2
 import CFSG.ClassicalInvolution.SmallCases.ConnectedA2Exact
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -28,15 +30,6 @@ open scoped MatrixGroups
 local notation "OFrame" => CFSG.ClassicalInvolution.Models.OrthogonalPairs.Frame
 
 section Squares
-
-theorem exists_two_sq_eq_neg_one (F : Type) [Field F] [Finite F] (hodd : Odd (Nat.card F)) :
-    ∃ a b : F, a ^ 2 + b ^ 2 = -1 :=
-  CFSG.ClassicalInvolution.ConnectedA2.exists_sq_add_sq_eq_neg_one F hodd
-
-theorem pow_four_eq_one_of_sq {G : Type*} [Group G] {t : G} (h : t * t * (t * t) = 1) :
-    t ^ 4 = 1 := by
-  calc t ^ 4 = t * t * (t * t) := by simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-    _ = 1 := h
 
 end Squares
 
@@ -109,7 +102,7 @@ theorem exists_partner_spin (hodd : Odd (Nat.card F))
   have hker := ker_spinAction_le_center (quadPlus 4 F)
   have hPθ : (conjSub x₀ R₁).map (spinAction (quadPlus 4 F)) = (F₁.map hgO).La.range := by
     show (R₁.map (MulAut.conj x₀).toMonoidHom).map _ = _
-    rw [CFSG.ClassicalInvolution.ModelFacts.map_conj_map, hθ₁]
+    rw [k330c_map_conj_map, hθ₁]
     exact (CFSG.ClassicalInvolution.ModelFacts.La_range_eq_map_conj hx₀).symm
   have hP : conjSub x₀ R₁ ∈ Generic.fundamentalSubgroups .POmegaPlus
       (plusDatum 4 F (by norm_num)) := conjSub_mem_fundamentalSubgroups h₁ x₀

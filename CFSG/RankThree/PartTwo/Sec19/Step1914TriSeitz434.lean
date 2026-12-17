@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec19.Step1914TriSeitz
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434Seitz
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 import CFSG.RankThree.PartTwo.Sec4.Item413Cases
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -39,12 +40,6 @@ theorem seitzHyperGamma_le_closure {X : Type} [Group X] {F : Subgroup (MulAut X)
   obtain ⟨⟨φ, hφ⟩, hφ1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne
   exact Subgroup.subset_closure ⟨φ, hF'.1 hφ, fun h => hφ1 (Subtype.ext h),
     (CFSG.LieType.Seitz.mem_fixedPoints.mp hx) φ hφ⟩
-
-theorem exists_mul_ne_of_isPerfect {X : Type*} [Group X] [Nontrivial X] [Group.IsPerfect X] :
-    ∃ a b : X, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  exact Group.IsPerfect.not_isMulCommutative X ⟨⟨h⟩⟩
 
 end Step1914TriSeitz434
 

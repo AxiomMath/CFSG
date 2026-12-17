@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.ABGLocalTools.PStabilitySignalizer
 public import CFSG.LocalAnalysis.GLTheoremA.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.SignalizerFunctor.PrimeValueHull
 
 public section
 
@@ -10,18 +12,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 open CFSG.Open
 
 section Helpers
-
-private theorem l94q_isElemAbelian_map {H K : Type} [Group H] [Group K] {p : ℕ} (f : H →* K)
-    {E : Subgroup H} (hE : IsElemAbelian p E) : IsElemAbelian p (E.map f) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.1 a.2
-    obtain ⟨y, hy, hyb⟩ := Subgroup.mem_map.1 b.2
-    apply Subtype.ext
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hxa, ← hyb, ← map_mul, ← map_mul,
-      isElemAbelian_commute hE hx hy]
-  · intro z hz
-    obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hz
-    rw [← map_pow, hE.2 x hx, map_one]
 
 private theorem l94q_isElemAbelian_of_map {H K : Type} [Group H] [Group K] {p : ℕ} {f : H →* K}
     {E : Subgroup H} (hf : ∀ x ∈ E, ∀ y ∈ E, f x = f y → x = y)
@@ -37,32 +27,12 @@ private theorem l94q_isElemAbelian_of_map {H K : Type} [Group H] [Group K] {p : 
   rw [map_pow, map_one]
   exact hE.2 _ (Subgroup.mem_map_of_mem f hx)
 
-private theorem l94q_card_comap {H K : Type} [Group H] [Group K] [Finite H] [Finite K]
-    (f : H →* K) (hf : Function.Surjective f) (L : Subgroup K) :
-    Nat.card (L.comap f) = Nat.card L * Nat.card f.ker := by
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (L.comap f)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup L
-  have h3 := Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker
-  have h4 : Nat.card (H ⧸ f.ker) = Nat.card K :=
-    Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv
-  have h5 : Nat.card (H ⧸ L.comap f) = Nat.card (K ⧸ L) :=
-    Subgroup.index_comap_of_surjective L hf
-  have hpos : 0 < Nat.card (K ⧸ L) := Nat.card_pos
-  apply Nat.eq_of_mul_eq_mul_left hpos
-  calc Nat.card (K ⧸ L) * Nat.card (L.comap f)
-      = Nat.card (H ⧸ L.comap f) * Nat.card (L.comap f) := by rw [h5]
-    _ = Nat.card H := h1.symm
-    _ = Nat.card (H ⧸ f.ker) * Nat.card f.ker := h3
-    _ = Nat.card K * Nat.card f.ker := by rw [h4]
-    _ = Nat.card (K ⧸ L) * Nat.card L * Nat.card f.ker := by rw [h2]
-    _ = Nat.card (K ⧸ L) * (Nat.card L * Nat.card f.ker) := Nat.mul_assoc _ _ _
-
-private theorem l94q_card_le_of_normalizes_coprime_even {G : Type} [Group G] [Finite G]
+public theorem l94q_card_le_of_normalizes_coprime_even {G : Type} [Group G] [Finite G]
     {Q Y : Subgroup G} (hQ : IsElemAbelian 3 Q) (hQY : Q ≤ Subgroup.normalizer (Y : Set G))
     (hY3 : ¬ 3 ∣ Nat.card Y) (hY2 : 2 ∣ Nat.card Y) : Nat.card Q ≤ 3 ^ GLATwoLocalRank 3 G := by
   obtain ⟨R, ⟨S, rfl⟩, -, hQR⟩ :=
     CFSG.ABGLocalTools.exists_invariant_isSylowOf_ge_of_coprime (q := 3) (r := 2)
-      Nat.prime_three Nat.prime_two (isPGroup_of_isElemAbelian hQ) hQY hY3 bot_le
+      Nat.prime_three Nat.prime_two (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hQ) hQY hY3 bot_le
       IsPGroup.of_bot (fun g _ => Subgroup.mem_normalizer_iff.2 fun h => by
         simp only [Subgroup.mem_bot]
         constructor <;> intro hh <;> simp_all)
@@ -95,7 +65,7 @@ private theorem l94q_core {X Q : Type} [Group X] [Group Q] [Finite X] [Finite Q]
   have h3O : ¬ 3 ∣ Nat.card π.ker := (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1 hO
   have hYc : Nat.card (W.comap π) = Nat.card W * Nat.card π.ker := l94q_card_comap π hπs W
   have hQc : Nat.card (P.comap π) = Nat.card P * Nat.card π.ker := l94q_card_comap π hπs P
-  obtain ⟨a, ha⟩ := exists_card_eq_pow_of_isElemAbelian Nat.prime_three hP
+  obtain ⟨a, ha⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow Nat.prime_three hP
   have hdvd : 3 ^ a ∣ Nat.card (P.comap π) := by
     rw [hQc, ha]
     exact dvd_mul_right _ _
@@ -118,7 +88,7 @@ private theorem l94q_core {X Q : Type} [Group X] [Group Q] [Finite X] [Finite Q]
     rw [hbot, Subgroup.mem_bot] at hmem
     exact inv_mul_eq_one.1 hmem
   have hKel : IsElemAbelian 3 K :=
-    l94q_isElemAbelian_of_map hinj (isElemAbelian_mono hP hKP)
+    l94q_isElemAbelian_of_map hinj (GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hP hKP)
   refine ⟨K, W.comap π, hKel, by rw [hKc, ha], ?_, ?_, ?_⟩
   ·
     intro k hk
@@ -149,7 +119,7 @@ theorem l94_card_le_of_quot {G : Type} [Group G] [Finite G] {C : Subgroup G}
     l94q_core (QuotientGroup.mk' (GLAPPrimeCore 3 ↥C)) (QuotientGroup.mk'_surjective _) hO hP hW
       hW2 hPW
   have hι : Function.Injective C.subtype := C.subtype_injective
-  have hK' : IsElemAbelian 3 (K.map C.subtype) := l94q_isElemAbelian_map C.subtype hKel
+  have hK' : IsElemAbelian 3 (K.map C.subtype) := S9.l94t_isElemAbelian_map C.subtype hKel
   have hKY' : K.map C.subtype ≤ Subgroup.normalizer ((Y.map C.subtype : Subgroup G) : Set G) :=
     (Subgroup.map_mono hKY).trans (Subgroup.le_normalizer_map C.subtype)
   have hcardK : Nat.card (K.map C.subtype) = Nat.card P := by

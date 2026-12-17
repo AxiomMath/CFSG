@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen67S3
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen67TI
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen68Close
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.DefsBridge
 
 public section
 
@@ -26,7 +27,7 @@ theorem s1667_cfg (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.sig = D.sig
     s1667_inf_conj_eq D hS hs.1 hxM hxn, ?_, ?_,
     Hyp125.normalizer_eq hS.setting.hyp16.hyp125, ?_, ?_, ?_, ?_⟩
   · rw [s1667_card_wSub D hS hs.1, Subgroup.card_bot, mul_one]
-  · rw [E3.card_conjSubgroup (wSub ⊥ V hV L) x, s1667_card_wSub D hS hs.1,
+  · rw [S153E.card_conjSubgroup153 (wSub ⊥ V hV L) x, s1667_card_wSub D hS hs.1,
       Subgroup.card_bot, mul_one]
   · intro m hm
     exact s1667_conj_cases D hS hs.1 hxM hxn hm
@@ -35,7 +36,7 @@ theorem s1667_cfg (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.sig = D.sig
   · intro y hy
     exact s1667_card_inf_conj_le D hSg h1219 h61 h1217 hS hs rfl hy
   · intro y hy
-    exact s1668_comm_eq_bot_of_conj_le D hS.setting.hyp16.hyp125 hW0 hy
+    exact s16b_comm_eq_bot_of_le_M D hS.setting.hyp16.hyp125 hW0 hy
 
 theorem IsQ8Q8S3.of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
     (hA : IsQ8Q8S3 A) : IsQ8Q8S3 B := by

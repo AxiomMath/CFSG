@@ -3,6 +3,8 @@ module
 public import CFSG.Timmesfeld.ARS.CaseBQuad
 public import CFSG.Timmesfeld.ARS.CaseBSpFrame
 public import CFSG.Timmesfeld.RankTwo.LevisBMinusFrame
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -45,8 +47,8 @@ noncomputable abbrev ψN' [CharP F 2] (ι : (Fin 2 → F) → G) (p : Fin 2 → 
 
 variable (Ψ) in
 @[expose] noncomputable def mL : Fin 12 → F → G :=
-  ![xs Ψ ne21, xs Ψ ne12, xs Ψ ne13, xs Ψ ne31, fun _ => 1, fun _ => 1, xs Ψ ne23, xs Ψ ne32,
-    fun _ => 1, fun _ => 1, xs Ψ ne02, xs Ψ ne20]
+  ![xs Ψ zsna_two_ne_one, xs Ψ zsna_one_ne_two, xs Ψ ne13, xs Ψ zsna_three_ne_one, fun _ => 1, fun _ => 1, xs Ψ fin4_two_ne_three, xs Ψ fin4_three_ne_two,
+    fun _ => 1, fun _ => 1, xs Ψ ne02, xs Ψ zsna_two_ne_zero]
 
 variable (Ψ) in
 @[expose] noncomputable def mS [CharP F 2] (ι : (Fin 2 → F) → G) : Fin 12 → (Fin 2 → F) → G :=
@@ -64,11 +66,6 @@ variable (Ψ) in
     (ι : (Fin 2 → F) → G) : Fin 3 → G :=
   ![pi12 Ψ, 1, wE Ψ b c ι]
 
-omit [Field F] in
-theorem conj_conj_of_mul_self {w : G} (hw : w * w = 1) (x : G) : w * (w * x * w⁻¹) * w⁻¹ = x := by
-  calc w * (w * x * w⁻¹) * w⁻¹ = (w * w) * x * (w * w)⁻¹ := by group
-    _ = x := by rw [hw, inv_one, one_mul, mul_one]
-
 section Frame
 
 variable [CharP F 2] [Finite F] (h : Hyp G R) (hS : Skel R Ψ) (hP : PtHyp R Ψ) {b c : F}
@@ -82,18 +79,18 @@ include h hS
 omit [Finite F] in
 theorem pi12_conj_of_mem {u : G} (hu : u ∈ hU R Ψ ∨ u ∈ hU R (perm Ψ σT)) :
     pi12 Ψ * u * (pi12 Ψ)⁻¹ = u := by
-  have hmem := pm_swap_mem_sup (Ψ := Ψ) ne12
+  have hmem := pm_swap_mem_sup (Ψ := Ψ) zsna_one_ne_two
   have hST := hS.perm σT
   have h1 : ∀ x ∈ xg Ψ 1 2, Commute x u := fun x hx => by
     rcases hu with hu | hu
-    · exact (commuting_hU h hS ne12 (by decide) u hu x hx).symm
-    · have hc := commuting_hU h hST (a := 0) (b := 3) ne03 (by decide) u hu
+    · exact (commuting_hU h hS zsna_one_ne_two (by decide) u hu x hx).symm
+    · have hc := commuting_hU h hST (a := 0) (b := 3) zsna_zero_ne_three (by decide) u hu
       rw [xg_perm] at hc
       exact (hc x hx).symm
   have h2 : ∀ x ∈ xg Ψ 2 1, Commute x u := fun x hx => by
     rcases hu with hu | hu
-    · exact (commuting_hU h hS ne21 (by decide) u hu x hx).symm
-    · have hc := commuting_hU h hST (a := 3) (b := 0) ne30 (by decide) u hu
+    · exact (commuting_hU h hS zsna_two_ne_one (by decide) u hu x hx).symm
+    · have hc := commuting_hU h hST (a := 3) (b := 0) zsna_three_ne_zero (by decide) u hu
       rw [xg_perm] at hc
       exact (hc x hx).symm
   have hle : xg Ψ 1 2 ⊔ xg Ψ 2 1 ≤ Subgroup.centralizer {u} :=
@@ -119,8 +116,8 @@ theorem pmT₀_conj_of_mem {u : G} (hu : u ∈ hU R (perm Ψ σT)) :
     · exact (hc (a := 3) (b := 0) (by decide) (by decide) _ hu x hx).symm.eq
   have hmem : Ψ (pm σT₀) ∈ xg Ψ 0 3 ⊔ xg Ψ 3 0 ⊔ (xg Ψ 1 2 ⊔ xg Ψ 2 1) := by
     rw [← pm_mul, map_mul]
-    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (pm_swap_mem_sup ne03))
-      (Subgroup.mem_sup_right (pm_swap_mem_sup ne12))
+    exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (pm_swap_mem_sup zsna_zero_ne_three))
+      (Subgroup.mem_sup_right (pm_swap_mem_sup zsna_one_ne_two))
   rw [Subgroup.mem_centralizer_singleton_iff.1 (hle hmem)]
   group
 
@@ -177,17 +174,17 @@ theorem wE_conj_ι (p : Fin 2 → F) :
 
 omit [Finite F] hP hQ in
 theorem wE_conj_xs (s : F) :
-    wE Ψ b c ι * xs Ψ ne21 s * (wE Ψ b c ι)⁻¹ = xs Ψ ne21 s ∧
-      wE Ψ b c ι * xs Ψ ne12 s * (wE Ψ b c ι)⁻¹ = xs Ψ ne12 s := by
+    wE Ψ b c ι * xs Ψ zsna_two_ne_one s * (wE Ψ b c ι)⁻¹ = xs Ψ zsna_two_ne_one s ∧
+      wE Ψ b c ι * xs Ψ zsna_one_ne_two s * (wE Ψ b c ι)⁻¹ = xs Ψ zsna_one_ne_two s := by
   have hST := hS.perm σT
-  have hcU : ∀ {u : G}, u ∈ hU R Ψ → Commute u (xs Ψ ne21 s) ∧ Commute u (xs Ψ ne12 s) :=
-    fun hu => ⟨commuting_hU h hS ne21 (by decide) _ hu _ (xs_mem _ _),
-      commuting_hU h hS ne12 (by decide) _ hu _ (xs_mem _ _)⟩
+  have hcU : ∀ {u : G}, u ∈ hU R Ψ → Commute u (xs Ψ zsna_two_ne_one s) ∧ Commute u (xs Ψ zsna_one_ne_two s) :=
+    fun hu => ⟨commuting_hU h hS zsna_two_ne_one (by decide) _ hu _ (xs_mem _ _),
+      commuting_hU h hS zsna_one_ne_two (by decide) _ hu _ (xs_mem _ _)⟩
   have hcU' : ∀ {u : G}, u ∈ hU R (perm Ψ σT) →
-      Commute u (xs Ψ ne21 s) ∧ Commute u (xs Ψ ne12 s) := by
+      Commute u (xs Ψ zsna_two_ne_one s) ∧ Commute u (xs Ψ zsna_one_ne_two s) := by
     intro u hu
-    have h1 := commuting_hU h hST (a := 3) (b := 0) ne30 (by decide) _ hu
-    have h2 := commuting_hU h hST (a := 0) (b := 3) ne03 (by decide) _ hu
+    have h1 := commuting_hU h hST (a := 3) (b := 0) zsna_three_ne_zero (by decide) _ hu
+    have h2 := commuting_hU h hST (a := 0) (b := 3) zsna_zero_ne_three (by decide) _ hu
     rw [xg_perm] at h1 h2
     exact ⟨h1 _ (xs_mem _ _), h2 _ (xs_mem _ _)⟩
   have hx := hcU (hι.mem (fieldCoord (1 : ShortField b c)))
@@ -208,9 +205,9 @@ theorem exists_ψU'_eq {u : G} (hu : u ∈ hU R (perm Ψ σT)) : ∃ p, ψU' Ψ 
 
 theorem isB3Frame (hB : HypB G R (xg Ψ 0 3)) :
     IsB3Frame (b := b) (c := c) (mL Ψ) (mS Ψ ι) (spW01 Ψ) (spW12 Ψ) (mW02 Ψ b c ι) where
-  addL0 := xs_add ne21
+  addL0 := xs_add zsna_two_ne_one
   addL2 := xs_add ne13
-  addL6 := xs_add ne23
+  addL6 := xs_add fin4_two_ne_three
   addL10 := xs_add ne02
   addS4 := hι.add
   addS8 p q := by
@@ -219,12 +216,12 @@ theorem isB3Frame (hB : HypB G R (xg Ψ 0 3)) :
     rw [hι.add]
     group
   comm_0_2 s t := by
-    change ⁅xs Ψ ne21 s, xs Ψ ne13 t⁆ = xs Ψ ne23 (s * t)
+    change ⁅xs Ψ zsna_two_ne_one s, xs Ψ ne13 t⁆ = xs Ψ fin4_two_ne_three (s * t)
     rw [xs, xs, xs, ← map_commutatorElement, SpecialLinearGroup.commutatorElement_transvection]
   commute_0_6 s t :=
-    commuting_xg (Ψ := Ψ) ne21 ne23 (by decide) (by decide) _ (xs_mem _ _) _ (xs_mem _ _)
+    commuting_xg (Ψ := Ψ) zsna_two_ne_one fin4_two_ne_three (by decide) (by decide) _ (xs_mem _ _) _ (xs_mem _ _)
   commute_6_2 s t :=
-    commuting_xg (Ψ := Ψ) ne23 ne13 (by decide) (by decide) _ (xs_mem _ _) _ (xs_mem _ _)
+    commuting_xg (Ψ := Ψ) fin4_two_ne_three ne13 (by decide) (by decide) _ (xs_mem _ _) _ (xs_mem _ _)
   comm_4_2 p s := by
     change ⁅ι p, xs Ψ ne13 s⁆ = (pi13 Ψ * ι (s • p) * (pi13 Ψ)⁻¹) * xs Ψ ne02 (s * planeNorm b c p)
     have e := hι.commutator_xs13 h hS s p
@@ -252,31 +249,31 @@ theorem isB3Frame (hB : HypB G R (xg Ψ 0 3)) :
       exact conj_mem_conjSub _ (hι.mem _)
     exact commuting_hid_13 h hS _ hN _ (xs_mem _ _)
   commute_10_2 s t := (commute_13_02 t s).symm
-  commute_0_4 s p := (commuting_hU h hS ne21 (by decide) _ (hι.mem p) _ (xs_mem _ _)).symm
-  w01_0_0 x := pm_conj_xs (Equiv.swap 1 2) ne21 x
-  w01_0_1 x := pm_conj_xs (Equiv.swap 1 2) ne12 x
+  commute_0_4 s p := (commuting_hU h hS zsna_two_ne_one (by decide) _ (hι.mem p) _ (xs_mem _ _)).symm
+  w01_0_0 x := pm_conj_xs (Equiv.swap 1 2) zsna_two_ne_one x
+  w01_0_1 x := pm_conj_xs (Equiv.swap 1 2) zsna_one_ne_two x
   w01_0_2 x := pm_conj_xs (Equiv.swap 1 2) ne13 x
-  w01_0_3 x := pm_conj_xs (Equiv.swap 1 2) ne31 x
-  w01_0_6 x := pm_conj_xs (Equiv.swap 1 2) ne23 x
-  w01_0_7 x := pm_conj_xs (Equiv.swap 1 2) ne32 x
-  w01_1_0 x := pm_conj_xs (Equiv.swap 1 3) ne21 x
-  w01_1_1 x := pm_conj_xs (Equiv.swap 1 3) ne12 x
+  w01_0_3 x := pm_conj_xs (Equiv.swap 1 2) zsna_three_ne_one x
+  w01_0_6 x := pm_conj_xs (Equiv.swap 1 2) fin4_two_ne_three x
+  w01_0_7 x := pm_conj_xs (Equiv.swap 1 2) fin4_three_ne_two x
+  w01_1_0 x := pm_conj_xs (Equiv.swap 1 3) zsna_two_ne_one x
+  w01_1_1 x := pm_conj_xs (Equiv.swap 1 3) zsna_one_ne_two x
   w01_1_2 x := pm_conj_xs (Equiv.swap 1 3) ne13 x
-  w01_1_3 x := pm_conj_xs (Equiv.swap 1 3) ne31 x
-  w01_1_6 x := pm_conj_xs (Equiv.swap 1 3) ne23 x
-  w01_1_7 x := pm_conj_xs (Equiv.swap 1 3) ne32 x
+  w01_1_3 x := pm_conj_xs (Equiv.swap 1 3) zsna_three_ne_one x
+  w01_1_6 x := pm_conj_xs (Equiv.swap 1 3) fin4_two_ne_three x
+  w01_1_7 x := pm_conj_xs (Equiv.swap 1 3) fin4_three_ne_two x
   w12_1_2 x := pm_conj_xs (Equiv.swap 1 3) ne13 x
-  w12_1_3 x := pm_conj_xs (Equiv.swap 1 3) ne31 x
+  w12_1_3 x := pm_conj_xs (Equiv.swap 1 3) zsna_three_ne_one x
   w12_1_4 p := rfl
   w12_1_5 p := rfl
-  w12_1_8 p := conj_conj_of_mul_self pm13_mul_self (ι p)
-  w12_1_9 p := conj_conj_of_mul_self pm13_mul_self (ψU' Ψ ι p)
+  w12_1_8 p := conj_conj_eq_of_mul_self pm13_mul_self (ι p)
+  w12_1_9 p := conj_conj_eq_of_mul_self pm13_mul_self (ψU' Ψ ι p)
   w12_1_10 x := pm_conj_xs (Equiv.swap 1 3) ne02 x
-  w12_1_11 x := pm_conj_xs (Equiv.swap 1 3) ne20 x
+  w12_1_11 x := pm_conj_xs (Equiv.swap 1 3) zsna_two_ne_zero x
   w12_2_2 x := piT_conj_xs13 x
-  w12_2_3 x := piT_conj_xs ne31 x
+  w12_2_3 x := piT_conj_xs zsna_three_ne_one x
   w12_2_4 p := rfl
-  w12_2_5 p := conj_conj_of_mul_self piT_mul_self (ι p)
+  w12_2_5 p := conj_conj_eq_of_mul_self piT_mul_self (ι p)
   w12_2_8 p := by
     have hN : pi13 Ψ * ι p * (pi13 Ψ)⁻¹ ∈ hid R Ψ := by
       rw [← conjSub_hU_pm13 h hS]
@@ -288,9 +285,9 @@ theorem isB3Frame (hB : HypB G R (xg Ψ 0 3)) :
       exact conj_mem_conjSub _ (hι.mem _)
     exact piT_conj_pi13_conj h hS hu
   w12_2_10 x := piT_conj_xs02 x
-  w12_2_11 x := piT_conj_xs ne20 x
-  w02_0_0 x := pm_conj_xs (Equiv.swap 1 2) ne21 x
-  w02_0_1 x := pm_conj_xs (Equiv.swap 1 2) ne12 x
+  w12_2_11 x := piT_conj_xs zsna_two_ne_zero x
+  w02_0_0 x := pm_conj_xs (Equiv.swap 1 2) zsna_two_ne_one x
+  w02_0_1 x := pm_conj_xs (Equiv.swap 1 2) zsna_one_ne_two x
   w02_0_4 p := pi12_conj_of_mem h hS (.inl (hι.mem p))
   w02_0_5 p := by
     have hu : ψU' Ψ ι p ∈ hU R (perm Ψ σT) := by
@@ -301,8 +298,8 @@ theorem isB3Frame (hB : HypB G R (xg Ψ 0 3)) :
   w02_2_1 x := (wE_conj_xs h hS hι x).2
   w02_2_4 p := (wE_conj_ι h hS hP hι hQ p).1
   w02_2_5 p := (wE_conj_ι h hS hP hι hQ p).2
-  rank0 := ⟨blk Ψ ne21, fun c => by rw [← LevisExtras.tv01_eq_sl2Upper]; exact blk_tv01 ne21 c,
-    fun c => by rw [← LevisExtras.tv10_eq_sl2Lower]; exact blk_tv10 ne21 c⟩
+  rank0 := ⟨blk Ψ zsna_two_ne_one, fun c => by rw [← LevisExtras.tv01_eq_sl2Upper]; exact blk_tv01 zsna_two_ne_one c,
+    fun c => by rw [← LevisExtras.tv10_eq_sl2Lower]; exact blk_tv10 zsna_two_ne_one c⟩
   rank1 := ⟨blk Ψ ne13, fun c => by rw [← LevisExtras.tv01_eq_sl2Upper]; exact blk_tv01 ne13 c,
     fun c => by rw [← LevisExtras.tv10_eq_sl2Lower]; exact blk_tv10 ne13 c⟩
   rank2 := exists_hom_SL2_xE h hS hP hι hQ
@@ -323,14 +320,14 @@ theorem isB3Frame (hB : HypB G R (xg Ψ 0 3)) :
         | exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inr ⟨c', rfl⟩))))
         | exact Or.inl (Or.inl (Or.inl (Or.inr ⟨c', rfl⟩)))
         | exact Or.inl (Or.inl (Or.inr ⟨c', rfl⟩))
-    refine sup_le (sup_le (sup_le (hxg ne21 0 (by decide) fun _ => rfl)
-      (hxg ne12 1 (by decide) fun _ => rfl)) (sup_le (hxg ne13 2 (by decide) fun _ => rfl)
-        (hxg ne31 3 (by decide) fun _ => rfl))) (sup_le (fun u hu => ?_) (fun u hu => ?_))
+    refine sup_le (sup_le (sup_le (hxg zsna_two_ne_one 0 (by decide) fun _ => rfl)
+      (hxg zsna_one_ne_two 1 (by decide) fun _ => rfl)) (sup_le (hxg ne13 2 (by decide) fun _ => rfl)
+        (hxg zsna_three_ne_one 3 (by decide) fun _ => rfl))) (sup_le (fun u hu => ?_) (fun u hu => ?_))
     · obtain ⟨p, rfl⟩ := hι.surj u hu
       exact Subgroup.subset_closure (Or.inl (Or.inr ⟨p, rfl⟩))
     · obtain ⟨p, rfl⟩ := exists_ψU'_eq h hι hu
       exact Subgroup.subset_closure (Or.inr ⟨p, rfl⟩)
-  nt := ⟨1, fun h1 => one_ne_zero (xs_injective hS ne21 (h1.trans (xs_zero ne21).symm))⟩
+  nt := ⟨1, fun h1 => one_ne_zero (xs_injective hS zsna_two_ne_one (h1.trans (xs_zero zsna_two_ne_one).symm))⟩
 
 end Frame
 
@@ -351,21 +348,21 @@ theorem omega8Outcome {f : ℕ} (hf : 1 ≤ f) (h : Hyp G R)
   refine ⟨.inr (.inl ⟨4, f, le_rfl, hf, hframe.lieModel hCT hL h.center⟩), ?_⟩
   refine hframe.nslFrame hCT hL (minusDatum_isCTGroupDatum 4 hirr le_rfl)
     (minusDatum_steinbergExtras 4 hirr) rfl (NSLType.minusDatum le_rfl hirr) (b3_isPGroup hirr)
-    (fun hC' => absurd hC' (minusDatum_cartan_ne hirr)) (hS.mem 2 1 ne21) ?_ ?_
-    (hS.opp 2 1 ne21)
+    (fun hC' => absurd hC' (minusDatum_cartan_ne hirr)) (hS.mem 2 1 zsna_two_ne_one) ?_ ?_
+    (hS.opp 2 1 zsna_two_ne_one)
   · have key : ∀ γ : Fin 3 → ℤ, b3r 0 = γ →
         (xg Ψ 2 1 : Set G) = Set.range (b3PhiOf hirr (mL Ψ) (mS Ψ ι') γ) := by
       rintro γ rfl
       ext x
       constructor
       · intro hx
-        obtain ⟨s, rfl⟩ := (mem_xg_iff ne21).1 hx
+        obtain ⟨s, rfl⟩ := (mem_xg_iff zsna_two_ne_one).1 hx
         exact ⟨⟨b3xL b c 0 s, b3xL_mem hirr (a := 0) rfl s⟩,
           b3PhiOf_long hirr (mL Ψ) (mS Ψ ι') (a := 0) rfl s _⟩
       · rintro ⟨⟨y, hy⟩, rfl⟩
         obtain ⟨s, rfl⟩ := exists_b3xL_eq hirr (a := 0) rfl hy
         rw [b3PhiOf_long hirr (mL Ψ) (mS Ψ ι') (a := 0) rfl s hy]
-        exact xs_mem ne21 s
+        exact xs_mem zsna_two_ne_one s
     have e : b3r 0 = (Pi.single (0 : Fin 3) 1 : Fin 3 → ℤ) := by decide
     exact key _ e
   · have key : ∀ γ : Fin 3 → ℤ, b3r 1 = γ →
@@ -374,13 +371,13 @@ theorem omega8Outcome {f : ℕ} (hf : 1 ≤ f) (h : Hyp G R)
       ext x
       constructor
       · intro hx
-        obtain ⟨s, rfl⟩ := (mem_xg_iff ne12).1 hx
+        obtain ⟨s, rfl⟩ := (mem_xg_iff zsna_one_ne_two).1 hx
         exact ⟨⟨b3xL b c 1 s, b3xL_mem hirr (a := 1) rfl s⟩,
           b3PhiOf_long hirr (mL Ψ) (mS Ψ ι') (a := 1) rfl s _⟩
       · rintro ⟨⟨y, hy⟩, rfl⟩
         obtain ⟨s, rfl⟩ := exists_b3xL_eq hirr (a := 1) rfl hy
         rw [b3PhiOf_long hirr (mL Ψ) (mS Ψ ι') (a := 1) rfl s hy]
-        exact xs_mem ne12 s
+        exact xs_mem zsna_one_ne_two s
     have e : b3r 1 = -(Pi.single (0 : Fin 3) 1 : Fin 3 → ℤ) := by decide
     exact key _ e
 

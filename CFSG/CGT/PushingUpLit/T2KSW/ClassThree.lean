@@ -2,6 +2,9 @@ module
 
 public import CFSG.CGT.PushingUpLit.T2KSW.ClassThreeWC
 public import CFSG.CGT.PushingUpLit.T2KSW.Prop28
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -21,8 +24,8 @@ theorem mul_comm_of_mem_sup {A B : Subgroup G} (hn : A ≤ Subgroup.normalizer (
     (hA : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a) (hB : ∀ b ∈ B, ∀ b' ∈ B, b * b' = b' * b)
     (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : ∀ x ∈ A ⊔ B, ∀ y ∈ A ⊔ B, x * y = y * x := by
   intro x hx y hy
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_mul hn).1 hx
-  obtain ⟨a', ha', b', hb', rfl⟩ := (mem_sup_iff_mul hn).1 hy
+  obtain ⟨a, ha, b, hb, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hn).1 hx
+  obtain ⟨a', ha', b', hb', rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hn).1 hy
   have c1 : Commute a a' := hA a ha a' ha'
   have c2 : Commute a b' := hAB a ha b' hb'
   have c3 : Commute b a' := (hAB a' ha' b hb).symm
@@ -46,7 +49,7 @@ theorem card_Ec_lt_card_T (hc : ClassThreeSetup G L M T n) (hRD : T ≤ Rl L T �
   have hVD : blockU L ≤ Dc L T := blockU_le_Dc h hLM hc.MN hs.sylow
   have hVn : blockU L ≤ Subgroup.normalizer (Ec L T : Set G) :=
     hVT.trans (hs.sylow.le.trans hc.ME)
-  have hEV := card_sup_mul_card_inf_of_le_normalizer hVn
+  have hEV := GroupTheory.card_sup_mul_card_inf_of_normalizes hVn
   have hEVcap : Ec L T ⊓ blockU L = blockZ L := by
     ext x
     simp only [Subgroup.mem_inf]
@@ -86,19 +89,6 @@ theorem card_Ec_lt_card_T (hc : ClassThreeSetup G L M T n) (hRD : T ≤ Rl L T �
   rw [commutatorElement_eq_one_iff_mul_comm.2 (habel x hx y hy), commutatorElement_one_left]
 
 namespace ClassThree
-
-theorem ne_bot_of_natBlock {L : Subgroup G} (h : NatBlock L n) : L ≠ ⊥ := by
-  intro hL
-  have := h.sixty_le_card
-  rw [hL, Subgroup.card_bot] at this
-  omega
-
-theorem exists_noncomm_of_natBlock {L : Subgroup G} (h : NatBlock L n) :
-    ∃ a b : G, a * b ≠ b * a := by
-  by_contra hcomm
-  push Not at hcomm
-  exact ne_bot_of_natBlock h
-    (eq_bot_of_perfect_of_pairwise_comm h.perfect fun x _ y _ => hcomm x y)
 
 end ClassThree
 

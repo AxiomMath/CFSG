@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.KFacts.K71SU3
 public import CFSG.RankThree.PartTwo.KFacts.K72L3Group
 import CFSG.RankThree.PartTwo.Census.Classical.Bridges
 import CFSG.RankThree.PartTwo.KFacts.AutPSUInner
+import CFSG.Open.PGLModelStated
 
 public section
 
@@ -32,15 +33,6 @@ theorem card_unitaryPSU_three_eq_card_unitarySU (h : UnitaryFieldData p f K)
     (hq : p ^ f % 3 = 1) : Nat.card (unitaryPSU h 3) = Nat.card (unitarySU p f K 3) :=
   (Nat.card_congr (Equiv.ofBijective _ ⟨unitaryProj_three_injective h hq,
     unitaryProj_surjective h 3⟩)).symm
-
-theorem det_pow_succ_eq_one_of_mem_unitaryIsom3 (h : UnitaryFieldData p f K) {A : GL (Fin 3) K}
-    (hA : A ∈ unitaryIsom3 h) : GeneralLinearGroup.det A ^ (p ^ f + 1) = 1 := by
-  refine Units.ext ?_
-  have h1 := congrArg Matrix.det (mem_unitaryIsom3.mp hA)
-  rw [Matrix.det_mul, Matrix.det_transpose, ← RingHom.mapMatrix_apply, ← RingHom.map_det,
-    Matrix.det_one, UnitaryFieldData.bar_apply] at h1
-  rw [Units.val_pow_eq_pow_val, GeneralLinearGroup.val_det_apply, Units.val_one, pow_succ]
-  exact h1
 
 theorem isInnerAut_of_mem_psuConj_range (h : UnitaryFieldData p f K) (hq : p ^ f % 3 = 1)
     {β : MulAut (unitaryPSU h 3)} (hβ : β ∈ (psuConj h).range) : IsInnerAut β := by
@@ -203,6 +195,6 @@ theorem nonempty_unitaryPSU_mulEquiv_projSU {p f : ℕ} [Fact p.Prime]
     (h : UnitaryFieldData p f (GaloisField p (2 * f))) :
     Nonempty (unitaryPSU h 3 ≃* CFSG.Assembly.RankThreeEven.projSU 3 p f) :=
   ⟨(unitaryPSUEquiv h (by norm_num)).trans ((Census.statedProjEquivProjImage _).trans
-    (MulEquiv.subgroupCongr (Census.projImage_statedSU 3 p f)))⟩
+    (MulEquiv.subgroupCongr (PGLModel.projImage_statedSU 3 p f)))⟩
 
 end CFSG.RankThree.PartTwo.KFacts

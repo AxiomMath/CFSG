@@ -2,6 +2,7 @@ module
 
 public import Certificates.Certificate550841
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf63E64AutBase
+import Certificates.Kernel.E64Aut.Glue
 
 public section
 
@@ -65,7 +66,7 @@ theorem centOK_spec' {S C : List (Wr 7)} (h : centOK (l32Fin ()) (evenFin ()) S 
     rw [List.all_eq_true] at hcomm ⊢
     intro s hs
     rw [decide_eq_true_eq]
-    exact eqPi_perm (hcomm s hs)
+    exact KC.E64AutK.eqPi_perm' (hcomm s hs)
   rw [hperm, Bool.not_true, Bool.false_or] at h1
   have h2 := (finAll_iff.1 h1) x.vec hav
   have hx' : (⟨x.vec, x.perm⟩ : Wr 7) = x := rfl
@@ -169,9 +170,6 @@ theorem natCard_centPairSub {α : Finset (Fin 7)}
   rw [← ncard_centPair hα h]
   rfl
 
-theorem card_compl_fanoLines : ∀ ℓ ∈ fanoLines, ℓᶜ.card = 4 := by
-  decide +kernel
-
 theorem nodup_fanoLines : fanoLines.Nodup := by
   decide +kernel
 
@@ -214,7 +212,7 @@ theorem twinInv_iff (a : ↥e64Sub) :
       obtain ⟨hℓ₁, hc₁⟩ := hmem ℓ₁ (by simp)
       obtain ⟨hℓ₂, hc₂⟩ := hmem ℓ₂ (by simp)
       exact ⟨ℓ₁ᶜ, ⟨ℓ₁, hℓ₁, rfl⟩, ℓ₂ᶜ, ⟨ℓ₂, hℓ₂, rfl⟩, fun he => h12 (compl_injective he),
-        card_compl_fanoLines ℓ₁ hℓ₁, card_compl_fanoLines ℓ₂ hℓ₂,
+        KD.E64Aut.card_compl_lines ℓ₁ hℓ₁, KD.E64Aut.card_compl_lines ℓ₂ hℓ₂,
         (centPair_iff hxa ℓ₁ _).2 hc₁, (centPair_iff hxa ℓ₂ _).2 hc₂⟩
 
 theorem ncard_twinInv :

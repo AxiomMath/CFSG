@@ -8,6 +8,12 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47abShape
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_4
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -17,8 +23,6 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.IVK CFSG.Blueprint
 open scoped MatrixGroups
 
 namespace Ivk93M12F
-
-theorem sl2_three_pow_twelve : ∀ x : SL(2, ZMod 3), x ^ 12 = 1 := by decide
 
 theorem sl2_three_core : ∀ x : SL(2, ZMod 3), x ≠ 1 →
     x ^ 3 ≠ 1 ∨ ∃ g h : SL(2, ZMod 3), g * x = h * g ∧ (x * h) ^ 3 ≠ 1 := by decide
@@ -73,8 +77,8 @@ theorem pPrimeCore_eq_bot_of_equiv_sl2_three {F : Type} [Field F] [Finite F] (h3
 theorem card_ge_of_shape_three {Y : Type} [Group Y] [Finite Y] {F₁ F₂ : Type} [Field F₁] [Field F₂]
     [Finite F₁] [Finite F₂] (S : Ivk47ab.Shape Y F₁ F₂) (h₁ : Nat.card F₁ = 3)
     (h₂ : Nat.card F₂ = 3) : 288 ≤ Nat.card Y := by
-  have hn₂ := GHInv.normal_I₂ S
-  have hc := Ivk93M12.card_sup_mul_card_inf_of_normal' S.I₁ S.I₂
+  have hn₂ := Ivk47ab.Shape.normal₂ S
+  have hc := card_sup_mul_card_inf_of_normal' S.I₁ S.I₂
   have hI₁ : Nat.card ↥S.I₁ = 24 := by
     rw [Nat.card_congr S.e₁.toEquiv, CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, h₁]
     norm_num
@@ -101,14 +105,6 @@ theorem mul_self_mem_of_sup_zpowers {Y : Type} [Group Y] {J : Subgroup Y} [J.Nor
   have : j * t ^ m * (j * t ^ m) = j * (t ^ m * j * (t ^ m)⁻¹) * (t ^ m * t ^ m) := by group
   rw [this, hcomm, mul_one]
   exact hmem
-
-theorem exists_eq_sq_pow_of_odd {G : Type*} [Group G] {n : G} (h : Odd (orderOf n)) :
-    ∃ k : ℕ, n = (n * n) ^ k := by
-  obtain ⟨k, hk⟩ := h
-  refine ⟨k + 1, ?_⟩
-  rw [← pow_two, ← pow_mul]
-  have : 2 * (k + 1) = orderOf n + 1 := by omega
-  rw [this, pow_succ, pow_orderOf_eq_one, one_mul]
 
 theorem mul_self_eq_one_of_central {F : Type} [Field F] {Y : Type} [Group Y] {I : Subgroup Y}
     (e : ↥I ≃* SL(2, F)) {a : Y} (ha : a ∈ I) (hc : ∀ a' ∈ I, a * a' = a' * a) :
@@ -137,8 +133,8 @@ theorem pPrimeCore_eq_bot_of_shape_three {Y : Type} [Group Y] [Finite Y] {F₁ F
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hb₁ : pPrimeCore 2 ↥S.I₁ = ⊥ := pPrimeCore_eq_bot_of_equiv_sl2_three h₁ S.e₁
   have hb₂ : pPrimeCore 2 ↥S.I₂ = ⊥ := pPrimeCore_eq_bot_of_equiv_sl2_three h₂ S.e₂
-  have hn₁ := GHInv.normal_I₁ S
-  have hn₂ := GHInv.normal_I₂ S
+  have hn₁ := Ivk47ab.Shape.normal₁ S
+  have hn₂ := Ivk47ab.Shape.normal₂ S
   rw [eq_bot_iff]
   intro n hn
   rw [Subgroup.mem_bot]
@@ -154,11 +150,11 @@ theorem pPrimeCore_eq_bot_of_shape_three {Y : Type} [Group Y] [Finite Y] {F₁ F
   have hc₂ : ∀ b ∈ S.I₂, n * b = b * n := fun b hb =>
     Ivk93Exc.commute_pPrimeCore hn₂ hb₂ hn hb
   have hJ : n ∈ S.I₁ ⊔ S.I₂ := by
-    obtain ⟨k, hk⟩ := exists_eq_sq_pow_of_odd hodd
+    obtain ⟨k, hk⟩ := exists_eq_pow_sq hodd
     rw [hk]
     exact (S.I₁ ⊔ S.I₂).pow_mem
       (mul_self_mem_of_sup_zpowers (J := S.I₁ ⊔ S.I₂) S.t_sq S.gen n) k
-  obtain ⟨a, ha, b, hb, rfl⟩ := Ivk47ab.mem_sup_of_commute S.comm hJ
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' S.comm hJ
   have hba : b * a = a * b := (S.comm a ha b hb).symm
   have ha1 : ∀ a' ∈ S.I₁, a * a' = a' * a := by
     intro a' ha'
@@ -189,7 +185,7 @@ theorem pPrimeCore_eq_bot_of_shape_three {Y : Type} [Group Y] [Finite Y] {F₁ F
       _ = a * (a * b) * b := by rw [hba]
       _ = (a * a) * (b * b) := by group
       _ = 1 := by rw [hsq₁, hsq₂, one_mul]
-  obtain ⟨k, hk⟩ := exists_eq_sq_pow_of_odd hodd
+  obtain ⟨k, hk⟩ := exists_eq_pow_sq hodd
   rw [hk, hsq, one_pow]
 
 theorem data_false_of_shape_three {J : Type} [Group J] [Finite J] {y : J}

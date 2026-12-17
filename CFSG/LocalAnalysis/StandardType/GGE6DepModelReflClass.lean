@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGE6DepModelShapeDefs
 public import CFSG.LocalAnalysis.StandardType.GGE6DepModelReflRank1
+import CFSG.Shared.LocalAnalysis.StandardType.GGE6DepModelDefs
 
 public section
 
@@ -158,13 +159,6 @@ private theorem dh_excl : ∀ c : Vec6, c 5 = 0 → norm6 c = 2 → ∀ d' ∈ D
       (i := (dhTab.getD (dhCode c) []).getD k' 0), List.getElem?_eq_getElem hk2,
     Option.getD_some] at hnot
   exact hnot
-
-private theorem gensL_five : ∀ i : Fin 6, ∀ v : Vec6, ((gensL i).mulVec v) 5 = v 5 := by
-  decide +kernel
-
-private theorem gensL_isometry : ∀ i : Fin 6,
-    (gensL i).transpose * gram6 * gensL i = gram6 := by
-  decide +kernel
 
 private def good (g : Mat6) : Prop :=
   (∀ v : Vec6, (g.mulVec v) 5 = v 5) ∧

@@ -8,6 +8,9 @@ import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofInv
 import CFSG.RankThree.PartTwo.Sec11.Item1115NotFieldProof
 import CFSG.RankThree.PartTwo.Sec11.Item1119Proof
 import CFSG.RankThree.PartTwo.Sec11.DataExistsAct
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -175,14 +178,14 @@ theorem three_dvd_exp_s (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
     rwa [zpow_zero, mul_one] at h1
   have hsDc : ∀ δ ∈ D, s * δ = δ * s := by
     intro δ hδ
-    refine Item1118StepsProof.commute_of_mem_closure ?_ hδ
+    refine LocalAnalysis.EvenBN.Tits.I21.SixTwoC.commute_of_mem_closure ?_ hδ
     rintro y (rfl | rfl | rfl)
     · exact (hsx'.pow_right 3).eq
     · exact hsa
     · exact ((Commute.refl s).pow_right 3).eq
   have hcx3 : Commute (x ^ 3) (s ^ 3) := (hsx'.pow_pow 3 3).symm
   have hgD : g ∈ Subgroup.normalizer (D : Set G) := by
-    refine Item1118StepsProof.mem_normalizer_closure_of_forall ?_
+    refine mem_normalizer_closure ?_
     rintro y (rfl | rfl | rfl)
     ·
       have hc := commutator_x_cube_eq h45 h113 h117 h hsa hxg
@@ -363,7 +366,7 @@ theorem alt_of_big (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
       apply hbig.a_not_mem_Y
       exact Subgroup.zpowers_le.mpr hakY
         (Item1116Proof.mem_zpowers_zpow_of_not_dvd ⟨1, by rw [pow_one]; exact ha3⟩ hk')
-    rw [hkmn', ActOnA.zpow_eq_one_of_dvd ha3 hk', one_mul, hq', hx3m, hs3m]
+    rw [hkmn', zpow_eq_one_of_three_dvd ha3 hk', one_mul, hq', hx3m, hs3m]
     set T := Subgroup.closure ({x ^ 3, s ^ 3} : Set G) with hT
     exact T.mul_mem (T.zpow_mem (Subgroup.subset_closure (by simp)) m')
       (T.zpow_mem (Subgroup.subset_closure (by simp)) q')
@@ -452,7 +455,7 @@ theorem comm_of_big (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
       have hxD : x ∈ D := Subgroup.subset_closure (by simp)
       have hsD : s ∈ D := Subgroup.subset_closure (by simp)
       have hxgD : x * g * x⁻¹ * g⁻¹ ∈ D := by
-        rw [hkmn, ActOnA.zpow_eq_one_of_dvd (h.mem_partTwoF.1.2 a h.a_mem) hk3, one_mul]
+        rw [hkmn, zpow_eq_one_of_three_dvd (h.mem_partTwoF.1.2 a h.a_mem) hk3, one_mul]
         exact D.mul_mem (D.zpow_mem hxD _) (D.zpow_mem hsD _)
       have hsgD : s * g * s⁻¹ * g⁻¹ ∈ D := by
         refine (Subgroup.closure_le _).mpr ?_ hL
@@ -470,20 +473,20 @@ theorem comm_of_big (h45 : Sec4.Item4_5) (h113 : Item113) (h117 : Item117)
             Subgroup.normalizer (D : Set G) := by
         intro n hn
         obtain ⟨hnx, hns⟩ := Inverter1118Proof.normalizer_x_s h45 h113 h hn
-        refine Item1118StepsProof.mem_normalizer_closure_of_forall ?_
+        refine mem_normalizer_closure ?_
         rintro z (rfl | rfl)
         · exact Subgroup.zpowers_le.mpr hxD
-            (Item1119Proof.conj_mem_zpowers_of_mem_normalizer hnx)
+            (conj_mem_zpowers_of_mem_normalizer hnx)
         · exact Subgroup.zpowers_le.mpr hsD
-            (Item1119Proof.conj_mem_zpowers_of_mem_normalizer hns)
+            (conj_mem_zpowers_of_mem_normalizer hns)
       have haP : a ∈ sec11P R g :=
-        Item1119Proof.R_le_P R g (Item1115Proof.A_le_R h.toHyp91 h.a_mem)
+        Item1119Proof.R_le_P R g (le_R_of_hyp91 h.toHyp91 h.a_mem)
       have hcen : ∀ n ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) ⊓
           Subgroup.normalizer ((sec11P R g : Subgroup G) : Set G),
             n * a * n⁻¹ * a⁻¹ ∈ D := by
         intro n hn
         have h1 := h.commutator_mem_V h45 h113 outAbelian1016
-          (Item1115Proof.A_le_R h.toHyp91 h.a_mem) n hn
+          (le_R_of_hyp91 h.toHyp91 h.a_mem) n hn
         rwa [Set.pair_comm] at h1
       have haV : a ∉ D := by
         intro haD

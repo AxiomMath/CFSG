@@ -8,6 +8,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2WeakFittingFi
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma27IndexTwo
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Reflection
 import Mathlib.Tactic
+import Mathlib.GroupTheory.IndexNormal
 
 namespace CFSG
 end CFSG

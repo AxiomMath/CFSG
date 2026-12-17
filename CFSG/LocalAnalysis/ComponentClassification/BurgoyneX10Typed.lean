@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneX10Ord
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddExc
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public noncomputable section
 
@@ -21,7 +22,7 @@ open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley (rootDiagUnit)
 theorem ExcCompModel.of_centerQuotient_equiv {p : ℕ} {L M : Type} [Group L] [Group M]
     (e : L ⧸ center L ≃* M ⧸ center M) (h : ExcCompModel p M) : ExcCompModel p L := by
   obtain ⟨τ', n', f', ht, hadm, hM⟩ := h
-  exact ⟨τ', n', f', ht, hadm, LieType.CurtisTits.lieModel_of_mulEquiv e.symm hM⟩
+  exact ⟨τ', n', f', ht, hadm, LieModel.of_mulEquiv e.symm hM⟩
 
 theorem ExcCompModel.of_mulEquiv {p : ℕ} {L M : Type} [Group L] [Group M] (e : L ≃* M)
     (h : ExcCompModel p M) : ExcCompModel p L :=
@@ -45,7 +46,7 @@ theorem excCompModel_of_equiv_psl_two {M : Type} [Group M] {F : Type} [Field F] 
   have hadm : StatedLieAdmissible .PSL 2 p e :=
     ⟨hp, he, le_rfl, fun h => hF2 (hF.trans (Prod.mk.inj h).2),
       fun h => hF3 (hF.trans (Prod.mk.inj h).2)⟩
-  exact ⟨.PSL, 2, e, Or.inl ⟨rfl, Or.inl rfl⟩, hadm, LieType.CurtisTits.lieModel_of_mulEquiv E.symm
+  exact ⟨.PSL, 2, e, Or.inl ⟨rfl, Or.inl rfl⟩, hadm, LieModel.of_mulEquiv E.symm
     (Or.inl ⟨by decide, ⟨hadm, F, inferInstance, inferInstance, hF,
       ⟨projectiveSpecialLinearGroupEquivStatedProj 2 F⟩⟩⟩)⟩
 
@@ -53,8 +54,8 @@ theorem excCompModel_of_simple_model {L Y : Type} [Group L] [Group Y] [IsSimpleG
     (hnab : ∃ a b : Y, a * b ≠ b * a) (E : L ≃* Y) {t : StatedLieTag} {n p e : ℕ}
     (hadm : StatedLieAdmissible t n p e) (hY : LieModel Y t n p e)
     (ht : ExcCompTag t n := by unfold ExcCompTag; decide) : ExcCompModel p L := by
-  have hZ : center Y = ⊥ := ExcSelector.center_eq_bot_of_isSimpleGroup' hnab
-  exact ExcCompModel.of_mulEquiv E ⟨t, n, e, ht, hadm, LieType.CurtisTits.lieModel_of_mulEquiv
+  have hZ : center Y = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
+  exact ExcCompModel.of_mulEquiv E ⟨t, n, e, ht, hadm, LieModel.of_mulEquiv
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm hY⟩
 
 theorem excCompTag_of_untwisted {t : StatedLieTag} {τ : Tag}
@@ -78,7 +79,7 @@ theorem excCompModel_odd_field
     (hL : IsComponent L) : ExcCompModel p L := by
   obtain ⟨E⟩ := odd_field_component_equiv hp hp2 he hKe δ hδ hαg hα Ψ hL
   have hk := card_fixSubfield_of_sq_pow hp he hKe δ hδ
-  have h3 := three_le_pow_of_odd_prime hp hp2 he
+  have h3 := three_le_prime_pow hp hp2 he
   have hadm : StatedLieAdmissible t 0 p e := by
     rcases htτ with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩
     · exact ⟨hp, he, rfl, h3⟩
@@ -155,7 +156,7 @@ theorem excFamilyModel_of_explicit
     ExcFamilyModel t := by
   intro J _ n p f hp hp2 hadm hm α hα Kc hKc
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup τ
-    (hmodel J p f (GH74.chevalleyExceptionalModel_of_lieModel ht hm))
+    (hmodel J p f (HarrisLit.T1.F3FG.lieModel_exceptional ht hm))
   have hβ : orderOf (MulAut.congr e α) = 2 :=
     (orderOf_injective (MulAut.congr e).toMonoidHom (MulAut.congr e).injective α).trans hα
   exact Or.inl (hexp F p f hp hp2 hadm.2.1 hF _ hβ _ (fixedSubgroupCongrEquiv e α) Kc hKc)

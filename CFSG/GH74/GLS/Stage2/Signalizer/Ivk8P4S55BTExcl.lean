@@ -7,6 +7,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55Stmt
 public import CFSG.GH74.GLS.Stage2.Local.P27.QIdArith
 public import CFSG.Sporadic.SmallOddCore.McLLocal
 public import CFSG.Sporadic.Schreier.LyOuter
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -62,7 +63,7 @@ theorem false_of_bad_section {k : Kind} {Y : Type} [Group Y] (hinv : InvSecGroup
       exact hx
     exact (QuotientGroup.eq_one_iff x).mp h1
   obtain ⟨x, hx2, ⟨U, φ, hφ⟩⟩ := exists_involution_section ψ hψ hker hs ρ hρ hcomm
-  exact hbad (hall x hx2 Z (not_isSolvable_of_simple hZ) ⟨U, f.comp φ, hf.comp hφ⟩)
+  exact hbad (hall x hx2 Z (q_not_solvable_of_simple hZ) ⟨U, f.comp φ, hf.comp hφ⟩)
 
 section McL
 
@@ -133,7 +134,7 @@ theorem ly_bad {Y : Type} [Group Y] (hY : NativeSporadic.IsSporadic Y .Ly) :
         Function.Surjective f ∧ Nat.card Z = 19958400 ∧ ∃ a b : Z, a * b ≠ b * a := by
   obtain ⟨e⟩ := hY
   have hc : Nat.card Y = 51765179004000000 :=
-    (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Ly.card_Ly
+    (Nat.card_congr e.toEquiv).trans CFSG.Sporadic.Ly.card_Ly'
   have : Finite Y := Nat.finite_of_card_ne_zero (by rw [hc]; norm_num)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' (G := Y) 2 (by rw [hc]; norm_num)

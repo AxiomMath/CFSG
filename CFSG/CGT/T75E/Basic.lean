@@ -122,7 +122,7 @@ theorem hyp_inf_center_eq_bot [Finite G] (h : Lemma26Hyp G T) : T ⊓ Subgroup.c
     rw [hz]
     exact hx
   have h2 : IsPGroup 2 (T ⊓ Subgroup.center G : Subgroup G) :=
-    (isPGroup_two_of_isElemAbelian h.1.1).to_le inf_le_left
+    (Quasithin.G92.isPGroup_two_of_elem h.1.1).to_le inf_le_left
   have := hyp_inf_eq_bot_of_normal_pGroup h (N := T ⊓ Subgroup.center G) h2
   rwa [← inf_assoc, inf_idem] at this
 

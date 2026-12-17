@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.GoldschmidtU43Trans
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -50,13 +51,13 @@ theorem z_mem_conjugate {g : G} (ht : g⁻¹ * z * g ∈ Uz z)
     calc z = g * (g⁻¹ * z * g) * g⁻¹ := by group
       _ = 1 := by rw [← ht_def, h1]; group
   set I : Subgroup G := Uz z ⊓ CFSG.conjugate (Uz z) g with hI_def
-  have hIt : t ∈ I := ⟨ht, mem_conjugate_iff.mpr (by
+  have hIt : t ∈ I := ⟨ht, ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr (by
     have : g * t * g⁻¹ = z := by rw [ht_def]; group
     rw [this]
     exact h.z_mem)⟩
   have hIcomm : ∀ x ∈ I, x * t = t * x := by
     intro x hx
-    have h1 : g * x * g⁻¹ ∈ Uz z := mem_conjugate_iff.mp hx.2
+    have h1 : g * x * g⁻¹ ∈ Uz z := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx.2
     have h2 := h.z_comm h1
     calc x * t = g⁻¹ * ((g * x * g⁻¹) * z) * g := by rw [ht_def]; group
       _ = g⁻¹ * (z * (g * x * g⁻¹)) * g := by rw [← h2]
@@ -66,13 +67,13 @@ theorem z_mem_conjugate {g : G} (ht : g⁻¹ * z * g ∈ Uz z)
   have hnorm : ∀ c ∈ Uz z, c * t = t * c → ∀ x ∈ I, c * x * c⁻¹ ∈ I := by
     intro c hc hct x hx
     refine Subgroup.mem_inf.mpr ⟨(Uz z).mul_mem ((Uz z).mul_mem hc hx.1) ((Uz z).inv_mem hc), ?_⟩
-    rw [mem_conjugate_iff]
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     have hgc : g * c * g⁻¹ ∈ Hz z := by
       rw [Subgroup.mem_centralizer_singleton_iff]
       calc g * c * g⁻¹ * z = g * (c * t) * g⁻¹ := by rw [ht_def]; group
         _ = g * (t * c) * g⁻¹ := by rw [hct]
         _ = z * (g * c * g⁻¹) := by rw [ht_def]; group
-    have hx' : g * x * g⁻¹ ∈ Uz z := mem_conjugate_iff.mp hx.2
+    have hx' : g * x * g⁻¹ ∈ Uz z := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx.2
     have key := (Subgroup.mem_normalizer_iff.mp (Hz_le_normalizer z hgc) (g * x * g⁻¹)).mp hx'
     have e : g * (c * x * c⁻¹) * g⁻¹ = (g * c * g⁻¹) * (g * x * g⁻¹) * (g * c * g⁻¹)⁻¹ := by
       group
@@ -83,7 +84,7 @@ theorem z_mem_conjugate {g : G} (ht : g⁻¹ * z * g ∈ Uz z)
     intro x hx c hc hct
     by_contra hb
     have hb1 : bq (Multiplicative.toAdd (h.θ ⟨c, hc⟩)) (Multiplicative.toAdd (h.θ ⟨x, hx.1⟩)) = 1 :=
-      (zmod_two_cases _).resolve_left hb
+      (LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one _).resolve_left hb
     have hcomm := h.comm_eq ⟨c, hc⟩ ⟨x, hx.1⟩
     rw [hb1, zp_one] at hcomm
     apply hzI'
@@ -152,7 +153,7 @@ theorem mem_inf_iff [Finite G] {g : G} (ht : g⁻¹ * z * g ∈ Uz z) (htz : g�
   classical
   set t : G := g⁻¹ * z * g with ht_def
   have hzI : z ∈ Uz z ⊓ CFSG.conjugate (Uz z) g := ⟨h.z_mem, h.z_mem_conjugate ht hI⟩
-  have htI : t ∈ Uz z ⊓ CFSG.conjugate (Uz z) g := ⟨ht, mem_conjugate_iff.mpr (by
+  have htI : t ∈ Uz z ⊓ CFSG.conjugate (Uz z) g := ⟨ht, ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mpr (by
     have : g * t * g⁻¹ = z := by rw [ht_def]; group
     rw [this]
     exact h.z_mem)⟩
@@ -215,7 +216,7 @@ theorem exists_swap [Finite G] : ∃ t w : G, t ∈ Uz z ∧ t ≠ z ∧ t ≠ 1
     ∀ x : G, x ∈ Uz z ⊓ CFSG.conjugate (Uz z) w ↔ x = 1 ∨ x = z ∨ x = t ∨ x = z * t := by
   obtain ⟨g, ht, htz, hI⟩ := h.exists_g
   have hzg := h.z_mem_conjugate ht hI
-  have ht' : g * z * g⁻¹ ∈ Uz z := mem_conjugate_iff.mp hzg
+  have ht' : g * z * g⁻¹ ∈ Uz z := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hzg
   have ht1 := h.conj_ne_one g
   have ht2 := h.conj_sq g
   have ht1' : g * z * g⁻¹ ≠ 1 := by
@@ -241,7 +242,7 @@ theorem exists_swap [Finite G] : ∃ t w : G, t ∈ Uz z ∧ t ≠ z ∧ t ≠ 1
       _ = z := by group
   · intro y
     have e : y ∈ CFSG.conjugate (Uz z) (x⁻¹ * g) ↔ y ∈ CFSG.conjugate (Uz z) g := by
-      rw [mem_conjugate_iff, mem_conjugate_iff]
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
       have hn := Subgroup.mem_normalizer_iff.mp (Hz_le_normalizer z (inv_mem hxH))
         (g * y * g⁻¹)
       rw [inv_inv] at hn

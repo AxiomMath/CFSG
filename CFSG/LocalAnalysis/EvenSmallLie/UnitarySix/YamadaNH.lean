@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDelta
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaKernel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,7 +15,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
 namespace CFSG.EvenSmallLie.UnitarySix.Yamada
 
 open Subgroup CFSG.Quasithin CFSG.Sporadic.Schreier
-open SolomonWong (mul_comm_of_sq_eq_one)
 
 namespace Setting
 
@@ -26,7 +28,7 @@ theorem centralizer_toddE_eq (h : Setting G L D t) :
   · intro e he
     rw [mem_centralizer_iff]
     intro f hf
-    exact mul_comm_of_sq_eq_one h.toddE_sq hf he
+    exact ComponentClassification.FooteLit.commute_of_sq_eq_one h.toddE_sq hf he
 
 theorem mem_toddA_of_mem_L (h : Setting G L D t) {e : G} (he : e ∈ toddE D t) (heL : e ∈ L) :
     e ∈ toddA D := by
@@ -71,21 +73,12 @@ theorem normalizer_toddE_inf (h : Setting G L D t) :
     rwa [show n⁻¹ * (n * e * n⁻¹) * n⁻¹⁻¹ = e by group] at this
 
 omit [Finite G] in
-theorem mem_normalizer_of_conj {B : Subgroup G} {x : G} (h1 : ∀ b ∈ B, x * b * x⁻¹ ∈ B)
-    (h2 : ∀ b ∈ B, x⁻¹ * b * x ∈ B) : x ∈ normalizer (B : Set G) := by
-  rw [mem_normalizer_iff]
-  intro b
-  refine ⟨h1 b, fun hb => ?_⟩
-  have := h2 _ hb
-  rwa [show x⁻¹ * (x * b * x⁻¹) * x = b by group] at this
-
-omit [Finite G] in
 theorem card_toddK (D : ToddParabolic L) : Nat.card (toddK D) = 20160 := by
   rw [toddK, card_map_of_injective L.subtype_injective, D.card_K]
 
 omit [Finite G] in
 theorem toddK_le_normalizer (D : ToddParabolic L) : toddK D ≤ normalizer (toddA D : Set G) :=
-  fun _ hk => mem_normalizer_of_conj (fun _ ha => conj_mem_toddA D hk ha) (fun _ ha => by
+  fun _ hk => mem_normalizer_of_conj' (fun _ ha => conj_mem_toddA D hk ha) (fun _ ha => by
     have := conj_mem_toddA D (inv_mem hk) ha
     rwa [inv_inv] at this)
 
@@ -102,7 +95,7 @@ theorem card_toddA_sup_toddK (D : ToddParabolic L) :
 
 theorem mem_normalizer_t (h : Setting G L D t) {B : Subgroup G} (hBL : B ≤ L) :
     t ∈ normalizer (B : Set G) :=
-  mem_normalizer_of_conj (fun b hb => by rw [← h.comm (hBL hb), mul_inv_cancel_right]; exact hb)
+  mem_normalizer_of_conj' (fun b hb => by rw [← h.comm (hBL hb), mul_inv_cancel_right]; exact hb)
     (fun b hb => by rw [mul_assoc, h.comm (hBL hb), inv_mul_cancel_left]; exact hb)
 
 theorem card_toddAKt (h : Setting G L D t) :
@@ -113,7 +106,7 @@ theorem card_toddAKt (h : Setting G L D t) :
   · norm_num
   · rw [disjoint_iff, eq_bot_iff]
     intro x hx
-    rcases eq_one_or_eq_of_mem_zpowers h.t_sq (mem_inf.1 hx).2 with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq h.t_sq (mem_inf.1 hx).2 with h1 | h1
     · rw [h1]
       exact one_mem _
     · exact absurd (hle (h1 ▸ (mem_inf.1 hx).1)) h.t_not_mem
@@ -142,15 +135,15 @@ theorem NHA_inf_le (h : Setting G L D t) :
   obtain ⟨l, hl, hxl | hxl⟩ :=
     exists_eq_or_eq_mul h.t_sq (fun y hy => h.comm hy) (mem_inf.1 hx).2
   · rw [hxl] at hxN ⊢
-    exact mem_sup_left (normalizer_inf_L_le D (mem_inf.2 ⟨hxN, hl⟩))
+    exact Subgroup.mem_sup_left (normalizer_inf_L_le D (mem_inf.2 ⟨hxN, hl⟩))
   · have htN := h.mem_normalizer_t (toddA_le D)
     have hlN : l ∈ normalizer (toddA D : Set G) := by
       have e : l = x * t⁻¹ := by rw [hxl]; group
       rw [e]
       exact mul_mem hxN (inv_mem htN)
     rw [hxl]
-    exact mul_mem (mem_sup_left (normalizer_inf_L_le D (mem_inf.2 ⟨hlN, hl⟩)))
-      (mem_sup_right (mem_zpowers t))
+    exact mul_mem (Subgroup.mem_sup_left (normalizer_inf_L_le D (mem_inf.2 ⟨hlN, hl⟩)))
+      (Subgroup.mem_sup_right (mem_zpowers t))
 
 theorem le_NHA (h : Setting G L D t) :
     toddA D ⊔ toddK D ⊔ zpowers t ≤
@@ -198,7 +191,7 @@ theorem relIndex_L_dvd (h : Setting G L D t) : L.relIndex (centralizer ({t} : Se
       (zpowers_le.2 (h.mem_normalizer_t le_rfl)) (by
         rw [disjoint_iff, eq_bot_iff]
         intro x hx
-        rcases eq_one_or_eq_of_mem_zpowers h.t_sq (mem_inf.1 hx).2 with h1 | h1
+        rcases eq_one_or_eq_of_mem_zpowers_of_sq h.t_sq (mem_inf.1 hx).2 with h1 | h1
         · rw [h1]
           exact one_mem _
         · exact absurd (h1 ▸ (mem_inf.1 hx).1) h.t_not_mem)

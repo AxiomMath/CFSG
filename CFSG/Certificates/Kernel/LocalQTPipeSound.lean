@@ -12,17 +12,6 @@ namespace CFSG.KC.LQT.PP
 open CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.LQT.S CFSG.KC.LQT.L CFSG.KC.LQT.PW CFSG.KC.LQT.BC
 open CFSG.QuasithinUnique.Setup.X1 CFSG.QuasithinUnique.K1.SporadicPerm
 
-theorem slpOKK_spec (prog : List (Nat × Nat)) (m : Nat) (h : slpOKK prog m = true) :
-    slpValidAux prog m = true := by
-  induction prog generalizing m with
-  | nil => simp [slpValidAux]
-  | cons p rest ih =>
-    have h' : CFSG.KC.Ord.andB (CFSG.KC.Ord.andB (Nat.blt p.1 m) (Nat.blt p.2 m)) (slpOKK rest (Nat.succ m)) = true := h
-    have e : ∀ a b : Bool, CFSG.KC.Ord.andB a b = (a && b) := by intro a b; cases a <;> cases b <;> rfl
-    simp only [e, Bool.and_eq_true, Nat.blt_eq] at h'
-    simp only [slpValidAux, Bool.and_eq_true, decide_eq_true_eq]
-    exact ⟨⟨h'.1.1, h'.1.2⟩, ih (m + 1) h'.2⟩
-
 theorem tree_sound (N : Nat) (ps gs : Array (Array Nat))
     (h : treeK N (chunksK ps) (chunksK gs) = true) :
     treeValid N (Array.flatten ps) (Array.flatten gs) := by

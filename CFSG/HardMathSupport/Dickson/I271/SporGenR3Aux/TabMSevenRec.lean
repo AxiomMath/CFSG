@@ -221,7 +221,7 @@ theorem tabMSeven_shapeRkAt'_of_simple {p : ℕ} (hp : p.Prime)
   have : Fact p.Prime := ⟨hp⟩
   set X : Subgroup G := Subgroup.centralizer ({k} : Set G) with hX
   have hkX : k ∈ X := Subgroup.mem_centralizer_singleton_iff.2 rfl
-  have hZ : Subgroup.center ↥H = ⊥ := center_eq_bot_of_simple_nonab hnab
+  have hZ : Subgroup.center ↥H = ⊥ := center_eq_bot_of_nonabelian hnab
   have hKH : ∀ g ∈ Subgroup.zpowers k, g ∈ H → g = 1 := fun _ hg hgH =>
     eq_one_of_mem_zpowers_of_center hHk hZ hg hgH
   have hdec : ∀ x ∈ X, ∃ (i : ℕ) (h : G), h ∈ H ∧ x = k ^ i * h :=
@@ -264,8 +264,8 @@ theorem tabMSeven_shapeRkAt'_of_simple {p : ℕ} (hp : p.Prime)
   have hKp : IsPGroup p ↥(Subgroup.zpowers k) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hk, pow_one])
   have hcent : IsPGroup p ↥(X ⊓ Subgroup.centralizer (H : Set G)) := hKp.to_le hcentle
-  have hLq : CFSG.Open.IsQuasisimple ↥H := tabMFive_quasisimple_of_simple_nonab hnab
-  have hcoreH : GLAPPrimeCore p ↥H = ⊥ := glaPPrimeCore_eq_bot_of_simple hp hpH
+  have hLq : CFSG.Open.IsQuasisimple ↥H := LocalAnalysis.UniquenessCase.UC22.uc22p22a_isQuasisimple_of_simple hnab
+  have hcoreH : GLAPPrimeCore p ↥H = ⊥ := MovingAround.OmegaFacts.pPrimeCore_eq_bot_of_simple hp hpH
   have hG' : Good (PSimple p H) :=
     hGood ↥H (PSimple p H) (pSimpleEquivSelf H hcoreH hZ).symm hG
   have hR' : Rk (PQuot p H) := hRk ↥H (PQuot p H) (pQuotEquivSelf H hcoreH).symm hR

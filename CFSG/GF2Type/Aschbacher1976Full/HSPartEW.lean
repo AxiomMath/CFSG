@@ -73,7 +73,7 @@ theorem exists_sqrt_mem_ZF (hset : HSSetting G z) {v : G} (hv : IsConj z v) :
   refine ⟨c * k * c⁻¹, ?_, by rw [conj_pow, hk2]⟩
   have h1 : c⁻¹⁻¹ * z * c⁻¹ = c * z * c⁻¹ := by rw [inv_inv]
   show c * k * c⁻¹ ∈ CFSG.GF2Type.CenterFour.centerAt (c * z * c⁻¹)
-  rw [← h1, CFSG.GF2Type.CenterFour.centerAt_conj, Width.mem_conjugate_iff,
+  rw [← h1, CFSG.GF2Type.CenterFour.centerAt_conj, ASVolI.ChIJK.burnsideI2BN_mem_conjugate,
     show c⁻¹ * (c * k * c⁻¹) * c⁻¹⁻¹ = k by group]
   exact (Width.mem_centerAt_iff hD hz hF2).mpr hkZ
 

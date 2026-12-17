@@ -104,3 +104,124 @@ open CFSG.KC.Loop
 end CFSG.KC.Ord
 
 end
+
+namespace CFSG.KC.L52I
+
+public theorem _root_.CFSG.KC.Misc.E6Std.andB_eq' (a b : Bool) : CFSG.KC.Ord.andB a b = (a && b) := by cases a <;> cases b <;> rfl
+
+end CFSG.KC.L52I
+
+namespace CFSG.KS.SlpPc
+open CFSG.KC.Ord
+
+public theorem slw_and {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
+  cases a <;> cases b <;> decide
+
+end CFSG.KS.SlpPc
+
+namespace CFSG.KC.LQT.SecS
+
+public theorem _root_.CFSG.KS.Mat3.andB_true3 {a b : Bool} (h : CFSG.KC.Ord.andB a b = true) : a = true ∧ b = true := by
+  cases a <;> cases b <;> simp_all [CFSG.KC.Ord.andB]
+
+end CFSG.KC.LQT.SecS
+
+namespace CFSG.KS.SlpPc
+open CFSG.KC.Ord
+
+public theorem slw_or {a b : Bool} : orB a b = true ↔ a = true ∨ b = true := by
+  cases a <;> cases b <;> decide
+
+end CFSG.KS.SlpPc
+
+namespace CFSG.KC.L52I
+
+public theorem _root_.CFSG.KC.LQT.Cov.Parse.notB_eq' (a : Bool) : CFSG.KC.Ord.notB a = !a := by cases a <;> rfl
+
+end CFSG.KC.L52I
+
+namespace CFSG.KC.SlpM
+open CFSG.KC.Ord
+
+public theorem chk_notB {a : Bool} (h : notB a = true) : a = false := by
+  cases a <;> simp_all [notB]
+
+end CFSG.KC.SlpM
+
+namespace CFSG.KS.HNClsL
+open CFSG.KC.Ord
+
+public theorem _root_.CFSG.KC.Hall82K.orB_eq_true82 {a b : Bool} (h : orB a b = true) : a = true ∨ b = true := by
+  cases a
+  · exact Or.inr h
+  · exact Or.inl rfl
+
+end CFSG.KS.HNClsL
+
+namespace CFSG.KS.SlpPc
+open CFSG.KC.Ord
+
+public theorem slw_not {a : Bool} : notB a = true ↔ a = false := by cases a <;> decide
+
+end CFSG.KS.SlpPc
+
+namespace CFSG.KD.Hall82R
+open CFSG.KC.Ord
+
+public theorem andB_of {a b : Bool} (ha : a = true) (hb : b = true) : andB a b = true := by
+  subst ha
+  exact hb
+
+end CFSG.KD.Hall82R
+
+namespace CFSG.KS.HNLocal
+open CFSG.KC.Ord
+
+public theorem ksZC_ne {x y : Nat} (h : notB (Nat.beq x y) = true) : x ≠ y := by
+  intro hxy
+  subst hxy
+  rw [Nat.beq_refl] at h
+  exact absurd h (by simp [notB])
+
+end CFSG.KS.HNLocal
+
+namespace CertificateChecks.KernelSimsF5
+open CFSG.KC.Ord
+
+public theorem notB_beq_zero {x : Nat} (h : x ≠ 0) : notB (Nat.beq x 0) = true := by
+  cases x with
+  | zero => exact absurd rfl h
+  | succ n => rfl
+
+end CertificateChecks.KernelSimsF5
+
+namespace CFSG.KC.Misc.Hyp
+open CFSG.KC.Ord
+set_option exponentiation.threshold 10000
+
+public theorem wordsK_notB_beq_zero (acc : Nat) (h0 : acc ≠ 0) : notB (acc.beq 0) = true := by
+  cases hb : acc.beq 0
+  · rfl
+  · rw [Nat.beq_eq] at hb
+    exact absurd hb h0
+
+end CFSG.KC.Misc.Hyp
+
+namespace CFSG.KC.SlpM
+open CFSG.KC.Ord
+
+public theorem andB_iff (a b : Bool) : andB a b = true ↔ a = true ∧ b = true := by
+  cases a <;> cases b <;> simp [andB]
+
+end CFSG.KC.SlpM
+
+namespace CFSG.KC.LQT.NP
+
+public theorem isDigit_of {c : Char} (h : CFSG.KC.Ord.andB (Nat.ble 48 c.toNat) (Nat.ble c.toNat 57) = true) :
+    c.isDigit = true := by
+  rw [Misc.E6Std.andB_eq', Bool.and_eq_true, Nat.ble_eq, Nat.ble_eq] at h
+  unfold Char.isDigit
+  simp only [Bool.and_eq_true, decide_eq_true_eq, ge_iff_le, UInt32.le_iff_toNat_le]
+  exact h
+
+end CFSG.KC.LQT.NP

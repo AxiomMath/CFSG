@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGE6DepKDefs
 public import CFSG.LocalAnalysis.StandardType.GGE6DepKnownInputsDefs
 public import CFSG.LocalAnalysis.StandardType.GGE6DepConjAssembly
 public import CFSG.LocalAnalysis.StandardType.GGE6DepCorootGamma
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -13,35 +14,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private theorem ggTP_corootPt_of_orth_left {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
-    {Bs : Subgroup G} {A : Subgroup (MulAut ↥Bs)} {a b : ↥Bs} (h : GGCorootOrth p A a b) :
-    GGCorootPt p A a := by
-  obtain ⟨_, φ, hφA, _, _, hφrefl, hφc, _⟩ := h
-  refine ⟨?_, φ, hφA, hφrefl, hφc⟩
-  rintro rfl
-  have hfix : ∀ x : ↥Bs, φ x = x := by
-    intro x
-    have hx := hφc x
-    rw [Subgroup.zpowers_one_eq_bot, Subgroup.mem_bot] at hx
-    exact mul_inv_eq_one.mp hx
-  have hcard : Nat.card {x : ↥Bs // φ x = x} = Nat.card ↥Bs :=
-    Nat.card_congr (Equiv.subtypeUnivEquiv (fun x : ↥Bs => hfix x))
-  have : Nonempty ↥Bs := ⟨1⟩
-  have hp1 : p = 1 := by
-    apply Nat.mul_left_cancel (Nat.card_pos (α := ↥Bs))
-    calc Nat.card ↥Bs * p = Nat.card {x : ↥Bs // φ x = x} * p := by rw [hcard]
-      _ = Nat.card ↥Bs := hφrefl.2
-      _ = Nat.card ↥Bs * 1 := by rw [mul_one]
-  have hp2 : 2 ≤ p := hp.two_le
-  omega
-
-private theorem ggTP_hasLabel_of_mulEquiv {lab : LargeEvenLabel} {R R' : Type} [Group R]
-    [Group R'] (e : R ≃* R') (h : GGHasLabel lab R) : GGHasLabel lab R' := by
-  unfold GGHasLabel at h ⊢
-  refine largeEvenRawDatum_mono ?_ h
-  rintro R'' _ I F ⟨f⟩
-  exact ⟨e.symm.trans f⟩
 
 theorem ggTPJLabel_of_coroot {G : Type} [Group G] [Finite G] (hRig : GGLabelRigidInput)
     (hJL : GGTPJLayerInput) {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Bg.Iii2.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -53,7 +55,7 @@ theorem zStar_single (hquat : II4_4_quat) (hG : IsKProperSimple G) {x : G} {K T 
     (hsingle : ∀ K', IsRigidRankOneComp x K' → K' = K) :
     ∃ z : G, QData T K z ∧ ∀ c ∈ T ⊓ zStar (rigidProduct x), c = 1 ∨ c = z := by
   have hq : ∃ n, IVK.IsQuaternionTwoGroup ↥(T ⊓ K) n :=
-    hquat G hG x (rr_ord hK) T K hT (rr_pcomp hK) hK.2
+    hquat G hG x (rr_ord hK) T K hT (IVK.Lifted.rigid_isPCompIn hK) hK.2
   obtain ⟨z, ψ, hzP, hzz, hz1, hzc, hzu, -⟩ := quat_data hq
   refine ⟨z, ⟨hzP, hzz, hz1, hzc, hzu⟩, fun c hc => ?_⟩
   have hcK : c ∈ K := by
@@ -64,16 +66,15 @@ theorem zStar_single (hquat : II4_4_quat) (hG : IsKProperSimple G) {x : G} {K T 
     (zStar_comm hK hT.isPGroup hc.1 hc.2 hh).symm
   exact hzu c hcP (quat_data_center hq c hcP hcc)
 
-open CFSG.LocalAnalysis.ComponentInitial.QuaternionMatrices (quaternion_center) in
 theorem zStar_two (hquat : II4_4_quat) (hG : IsKProperSimple G) (hgen : Gen4 G) {x : G}
     {K₁ K₂ T : Subgroup G} (h₁ : IsRigidRankOneComp x K₁) (h₂ : IsRigidRankOneComp x K₂)
     (hne : K₁ ≠ K₂) (hT : IsSylowOf 2 T (centralizer ({x} : Set G))) :
     ∃ z₁ z₂ : G, QData T K₁ z₁ ∧ QData T K₂ z₂ ∧
       ∀ c ∈ T ⊓ zStar (rigidProduct x), c = 1 ∨ c = z₁ ∨ c = z₂ ∨ c = z₁ * z₂ := by
   have hq₁ : ∃ n, IVK.IsQuaternionTwoGroup ↥(T ⊓ K₁) n :=
-    hquat G hG x (rr_ord h₁) T K₁ hT (rr_pcomp h₁) h₁.2
+    hquat G hG x (rr_ord h₁) T K₁ hT (IVK.Lifted.rigid_isPCompIn h₁) h₁.2
   have hq₂ : ∃ n, IVK.IsQuaternionTwoGroup ↥(T ⊓ K₂) n :=
-    hquat G hG x (rr_ord h₂) T K₂ hT (rr_pcomp h₂) h₂.2
+    hquat G hG x (rr_ord h₂) T K₂ hT (IVK.Lifted.rigid_isPCompIn h₂) h₂.2
   obtain ⟨z₁, ψ₁, hz₁P, hz₁z, hz₁1, hz₁c, hz₁u, hi₁, hr₁, hψ₁, -⟩ := quat_data hq₁
   obtain ⟨z₂, ψ₂, hz₂P, hz₂z, hz₂1, hz₂c, hz₂u, hi₂, hr₂, hψ₂, -⟩ := quat_data hq₂
   refine ⟨z₁, z₂, ⟨hz₁P, hz₁z, hz₁1, hz₁c, hz₁u⟩, ⟨hz₂P, hz₂z, hz₂1, hz₂c, hz₂u⟩, ?_⟩
@@ -100,10 +101,10 @@ theorem zStar_two (hquat : II4_4_quat) (hG : IsKProperSimple G) (hgen : Gen4 G) 
     (T ⊓ zStar (rigidProduct x)) hZ hcomm
   intro c hc
   obtain ⟨g, hg, hgc⟩ := key c hc
-  have e1 : g.1 = 1 ∨ g.1 = QuaternionGroup.a 2 := quaternion_center g.1 (fun y => by
+  have e1 : g.1 = 1 ∨ g.1 = QuaternionGroup.a 2 := ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central g.1 (fun y => by
     have := congrArg Prod.fst (hgc (y, 1))
     simpa using this)
-  have e2 : g.2 = 1 ∨ g.2 = QuaternionGroup.a 2 := quaternion_center g.2 (fun y => by
+  have e2 : g.2 = 1 ∨ g.2 = QuaternionGroup.a 2 := ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central g.2 (fun y => by
     have := congrArg Prod.snd (hgc (1, y))
     simpa using this)
   rw [← hg, hφ]

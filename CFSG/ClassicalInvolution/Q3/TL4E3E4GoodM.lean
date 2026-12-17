@@ -80,10 +80,10 @@ theorem tightE4NoGood_of
   obtain ⟨-, -, -, -, -, -, hZ, -, hM⟩ := E3.e4_center hd hc hO2 hE4
   have hO : TightOddCent t := secIdE4OddCent_proved X R S t hd hc hO2 hZ hM
   have hR2 : IsPGroup 2 ↥R := hd.isPGroup_of_oddCent hO
-  have hK : tightCore R = R := tightCore_eq_self_of_isPGroup hR2
+  have hK : tightCore R = R := TA3.tightCore_eq_of_pGroup hR2
   have hQ := Vtx.quatTwinDatum_quot hd hc hO2 hZ hM
   rw [hK] at hQ
-  have hZ2 : IsPGroup 2 ↥(Subgroup.center X) := Vtx.isPGroup_center_of_oddFree hc.2.2
+  have hZ2 : IsPGroup 2 ↥(Subgroup.center X) := Generic.isPGroup_center_of_corefree hc.2.2
   set π := QuotientGroup.mk' (Subgroup.center X) with hπ
   have hxK : conjSub (π x) (R.map π) = R.map π := by
     rw [conjSub_map, conjSub_eq_of_mem_normalizer (hd.le_normalizer hxC)]

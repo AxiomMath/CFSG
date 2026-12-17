@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec18.SylowFiveAbelian
 import CFSG.RankThree.PartTwo.Sec18.SylowFiveOmega
 import CFSG.RankThree.PartTwo.Sec13.Item13Plane
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,27 +29,11 @@ instance cubes_characteristic (H : Type*) [Group H] : (cubes H).Characteristic :
   rw [SetLike.mem_coe, Subgroup.mem_comap]
   exact Subgroup.subset_closure ⟨φ x, by simp⟩
 
-theorem commutatorElement_mem (H : Subgroup G) {x y : G} (hx : x ∈ H) (hy : y ∈ H) :
-    ⁅x, y⁆ ∈ H := by
-  rw [commutatorElement_def]
-  exact H.mul_mem (H.mul_mem (H.mul_mem hx hy) (H.inv_mem hx)) (H.inv_mem hy)
-
 theorem eq_subgroupOf_of_map_eq {P : Subgroup G} {X' : Subgroup P} {X : Subgroup G}
     (h : X'.map P.subtype = X) : X' = X.subgroupOf P := by
   ext x
   rw [Subgroup.mem_subgroupOf, ← h]
   exact (Subgroup.mem_map_iff_mem P.subtype_injective).symm
-
-theorem centralizer_subgroupOf {P X : Subgroup G} (hXP : X ≤ P) :
-    Subgroup.centralizer ((X.subgroupOf P : Subgroup P) : Set P) =
-      (Subgroup.centralizer (X : Set G)).subgroupOf P := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h b hb
-    exact congrArg Subtype.val (h ⟨b, hXP hb⟩ hb)
-  · intro h b hb
-    exact Subtype.ext (h b hb)
 
 theorem eq_of_le_of_le_of_card_eq [Finite G] {H X K : Subgroup G} (hHX : H ≤ X) (hXK : X ≤ K)
     (hK : Nat.card K = 3 * Nat.card H) (hne : X ≠ H) : X = K := by
@@ -71,7 +57,7 @@ include hS
 
 theorem centralizer_subgroupOf_eq :
     Subgroup.centralizer ((B.subgroupOf P : Subgroup P) : Set P) = (qOf P B).subgroupOf P := by
-  rw [centralizer_subgroupOf hS.plane_le]
+  rw [centralizer_subgroupOf_of_le hS.plane_le]
   ext x
   simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf]
   exact ⟨fun h => ⟨x.2, h⟩, fun h => h.2⟩
@@ -88,7 +74,7 @@ theorem plane_eq_sup_of {d₁ d₂ : G} (hd₁ : d₁ ∈ B) (hd₁1 : d₁ ≠ 
     refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun h hh => ?_)
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
     exact (Commute.zpow_left (hS.comm (hS.le hd₁) (hS.le hd₂)) k).eq
-  have h1 := Sec6.card_sup_mul_card_inf hn
+  have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hn
   rw [zpowers_inf_eq_bot (hS.pow_three_of_mem_plane hd₂) hd₂n, Subgroup.card_bot, mul_one,
     Nat.card_zpowers, Nat.card_zpowers, orderOf_eq_prime (hS.pow_three_of_mem_plane hd₂) hd₂1,
     orderOf_eq_prime (hS.pow_three_of_mem_plane hd₁) hd₁1] at h1
@@ -161,7 +147,7 @@ omit [Finite G] in
 theorem commutator_qOf_le : ⁅qOf P B, qOf P B⁆ ≤ A := by
   rw [Subgroup.commutator_le]
   intro x hx y hy
-  refine (hS.commutator_eq_one_iff (commutatorElement_mem _ hx hy)).mp ?_
+  refine (hS.commutator_eq_one_iff (a11lg_commutator_mem _ hx hy)).mp ?_
   have h := map_commutatorElement hS.deltaG ⟨x, hx⟩ ⟨y, hy⟩
   simp only [hS.deltaG_apply] at h
   rw [commutatorElement_eq_one_iff_mul_comm.mpr (hS.comm (hS.le (hS.commutator_mem hx.1))
@@ -197,7 +183,7 @@ theorem inf_centralizer_eq {X : Subgroup G} (hAX : A ≤ X) (hXQ : X ≤ qOf P B
     interval_cases i
     · simpa using hb
     · exact absurd (by simpa using h.symm) hm1
-    · exact absurd (eq_one_of_pow_three_of_pow_two
+    · exact absurd (eq_one_of_cube_of_sq
         (hS.pow_three_of_mem_plane (hS.commutator_mem (hXQ hmX).1)) h.symm) hm1
   · intro b hb
     exact ⟨hAX (hS.le hb), Subgroup.mem_centralizer_iff.mpr fun x hx =>
@@ -253,7 +239,7 @@ theorem characteristic : (A.subgroupOf P).Characteristic := by
       have hB'eq : (⁅(⊤ : Subgroup P), ⊤⁆ : Subgroup P) ⊓
           Subgroup.centralizer ((⁅(⊤ : Subgroup P), ⊤⁆ : Subgroup P) : Set P) =
             B.subgroupOf P := by
-        rw [eq_subgroupOf_of_map_eq hT, centralizer_subgroupOf (hTQ.trans hQP), ← hB]
+        rw [eq_subgroupOf_of_map_eq hT, centralizer_subgroupOf_of_le (hTQ.trans hQP), ← hB]
         ext x
         simp only [Subgroup.mem_inf, Subgroup.mem_subgroupOf]
       have hQc := hQchar _ hB'eq inferInstance

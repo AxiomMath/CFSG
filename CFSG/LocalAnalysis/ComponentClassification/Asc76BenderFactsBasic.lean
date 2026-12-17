@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBender
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderCount
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderInvBasic
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremC.BorelHold
+import CFSG.Shared.Open.Catalog
+import CFSG.Shared.Open.FusionDefs_4
 
 public section
 
@@ -52,7 +54,7 @@ theorem mem_centralizer_of_fusionBenderBorel (hB : fusionBenderBorel L q k) (hq 
   obtain ⟨⟨z, hzZ⟩, hz1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp
     ((Subgroup.one_lt_card_iff_ne_bot _).mp hZ)
   have hz1' : z ≠ 1 := fun h => hz1 (Subtype.ext h)
-  obtain ⟨g, hg, hgz⟩ := (isStronglyEmbedded_of_fusion hSE).involutions_conjugate_in
+  obtain ⟨g, hg, hgz⟩ := (ShultStronglyClosedTI.native_strong_embedding_of_order_conditions hSE).involutions_conjugate_in
     (Subgroup.le_normalizer (sylowCenter_le _ hzZ)) ⟨hz1', hZ2 z hzZ⟩
     (Subgroup.le_normalizer hxP) ⟨hx1, hx⟩
   have hmem := conj_mem_sylowCenter hg hzZ
@@ -82,11 +84,6 @@ end Borel
 section Models
 
 variable {L : Type*} [Group L]
-
-theorem isBenderGroup_of_mulEquiv_sz {a : ℕ} (ha : 1 ≤ a) (e : L ≃* Sz a) :
-    CFSG.BenderSuzuki.IsBenderGroup L := by
-  have hmodel : CFSG.Theory.Comparator.SzModel a = Sz a := CFSG.Models.benderSzModel_eq_sz a
-  exact .isSuzuki a ha (e.trans (MulEquiv.subgroupCongr hmodel.symm))
 
 theorem isBenderGroup_of_mulEquiv_psu3 {f : ℕ} (hf : 2 ≤ f) (e : L ≃* PSU3 2 f) :
     CFSG.BenderSuzuki.IsBenderGroup L := by

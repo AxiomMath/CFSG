@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.Claim1
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.Index
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.CritEdgeIndex
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -26,27 +27,6 @@ omit [Finite G] in
 theorem Qv_conj_mem (δ : Geo H M) {x q : G} (hx : x ∈ stab δ) (hq : q ∈ Qv δ) :
     x * q * x⁻¹ ∈ Qv δ :=
   (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 (stab δ) hx) q).mp hq
-
-omit [Finite G] in
-theorem exists_mul_of_mem_sup_of_le_normalizer {A B : Subgroup G}
-    (h : A ≤ Subgroup.normalizer (B : Set G)) :
-    ∀ w ∈ A ⊔ B, ∃ a ∈ A, ∃ b ∈ B, w = a * b := by
-  let P : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, by simp⟩
-      mul_mem' := by
-        rintro x y ⟨a1, ha1, b1, hb1, rfl⟩ ⟨a2, ha2, b2, hb2, rfl⟩
-        have h1 : a2⁻¹ * b1 * a2 ∈ B := by
-          have := (Subgroup.mem_normalizer_iff.mp (h ((A).inv_mem ha2)) b1).mp hb1
-          simpa using this
-        refine ⟨a1 * a2, A.mul_mem ha1 ha2, (a2⁻¹ * b1 * a2) * b2, B.mul_mem h1 hb2, by group⟩
-      inv_mem' := by
-        rintro x ⟨a, ha, b, hb, rfl⟩
-        have h1 : a * b⁻¹ * a⁻¹ ∈ B := (Subgroup.mem_normalizer_iff.mp (h ha) b⁻¹).mp (B.inv_mem hb)
-        exact ⟨a⁻¹, A.inv_mem ha, a * b⁻¹ * a⁻¹, h1, by group⟩ }
-  have : A ⊔ B ≤ P := sup_le (fun a ha => ⟨a, ha, 1, one_mem _, by simp⟩)
-    (fun b hb => ⟨1, one_mem _, b, hb, by simp⟩)
-  exact fun w hw => this hw
 
 include hA h27 hc hv hcomm hb2 hn
 
@@ -181,7 +161,7 @@ theorem normalizes_Zv_mod_Qv_beta {γ : Geo H M} (hγn : γ ∈ nbrs α) :
   have hβn : β ∈ nbrs α := hc.adj
   have hZβ : Zv γ ≤ stab β := (Zv_le_inf_edge hA h27 hc hv hcomm hb2 hn hγn).trans inf_le_right
   have hQα : Qv α ≤ Subgroup.normalizer ((Zv γ ⊔ Qv β : Subgroup G) : Set G) :=
-    le_normalizer_sup_of_le_normalizer
+    H13.Ch4.CentK.le_normalizer_sup_centKU5
       ((Qv_le_stab_of_mem_nbrs hA hγn).trans (stab_le_normalizer_Zv hA γ))
       ((Qv_le_stab_of_mem_nbrs hA hβn).trans (le_normalizer_pCoreOf 2 (stab β)))
   have hQβ : Qv β ≤ Subgroup.normalizer ((Zv γ ⊔ Qv β : Subgroup G) : Set G) :=
@@ -190,7 +170,7 @@ theorem normalizes_Zv_mod_Qv_beta {γ : Geo H M} (hγn : γ ∈ nbrs α) :
     rw [← sup_Qv_eq hA h27 hc hv hcomm hb2 hn]; exact sup_le hQβ hQα
   have hw : s * z * s⁻¹ ∈ Zv γ ⊔ Qv β :=
     (Subgroup.mem_normalizer_iff.mp (hTN hs) z).mp (Subgroup.mem_sup_left hz)
-  exact exists_mul_of_mem_sup_of_le_normalizer (hZβ.trans (le_normalizer_pCoreOf 2 (stab β)))
+  exact LocalAnalysis.GLTheoremA.S10.y9x_mem_sup_of_normalizes (hZβ.trans (le_normalizer_pCoreOf 2 (stab β)))
     _ hw
 
 theorem alpha_mem_nbrs_beta : α ∈ nbrs β :=

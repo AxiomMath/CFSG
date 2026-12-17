@@ -162,7 +162,7 @@ theorem card_fixS_conj (h g : S) : Nat.card (FixS (h * g * h⁻¹)) = Nat.card (
 
 theorem card_fixS_one : Nat.card (FixS 1) = 64 := by
   rw [Nat.card_congr (Equiv.subtypeUnivEquiv fun B : Sym3 => symThreeCongr_one B)]
-  exact card_symThree
+  exact SymThreeCosetData.card_sym
 
 theorem card_fixS_of_involution {g : S} (hg : g * g = 1) (hg1 : g ≠ 1) :
     Nat.card (FixS g) = 16 := by
@@ -358,6 +358,6 @@ theorem card_of_invariant (U : AddSubgroup Sym3) (hU : ∀ (g : S), ∀ B ∈ U,
     simp [Nat.card_eq_fintype_card, ZMod.card]
   · right; right
     rw [h, AddSubgroup.card_top]
-    exact card_symThree
+    exact SymThreeCosetData.card_sym
 
 end CFSG.LocalAnalysis.ComponentInitial.ChevTwoFactor

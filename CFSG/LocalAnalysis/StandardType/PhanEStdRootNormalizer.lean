@@ -45,6 +45,7 @@ public import CFSG.RankThree.PartOne.KE.E8NineData
 public import CFSG.RankThree.PartOne.KE.NativeCyclicMain
 public import CFSG.RankThree.PartOne.KE.PlaneToral
 public import CFSG.RankThree.PartOne.KGD.D4QA1
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public noncomputable section
 
@@ -166,9 +167,9 @@ theorem rho_frameE7_perp_mem (i : Fin 6) (A : SL2 K) :
     rootSpan .E7 K (CFSG.SeitzReduction.EPilot.perpRoots .E7)
   have hA : rootSL2 .E7 K (frameE7.root i.succ) A ∈
       (rootSL2 .E7 K (frameE7.root i.succ)).range := ⟨A, rfl⟩
-  rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot (frameE7.isRoot i.succ)] at hA
-  exact sup_le (rootSubgroup_le_rootSpan hp)
-    (rootSubgroup_le_rootSpan (CFSG.SeitzReduction.EPilot.neg_mem_perpRoots hp)) hA
+  rw [ComponentClassification.ExcSelector.range_rootSL2_eq (frameE7.isRoot i.succ)] at hA
+  exact sup_le (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hp)
+    (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (CFSG.SeitzReduction.EPilot.neg_mem_perpRoots hp)) hA
 
 omit
   [Finite K] in
@@ -242,7 +243,7 @@ theorem e7N0_eq_highRoot_mul_spinNeg :
   have hinj : Function.Injective
       (MulAut.conj : CFSG.SeitzReduction.EPilot.perpLevi .E7 K →*
         MulAut (CFSG.SeitzReduction.EPilot.perpLevi .E7 K)) := by
-    rw [← MonoidHom.ker_eq_bot_iff, CFSG.GroupTheory.ker_conj_eq_center, center_perpLevi_E7_eq_bot]
+    rw [← MonoidHom.ker_eq_bot_iff, LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj, center_perpLevi_E7_eq_bot]
   have hst := congrArg (fun x : CFSG.SeitzReduction.EPilot.perpLevi .E7 K =>
     (x : adjointGroup .E7 K)) (hinj hconj)
   change spinToE7 K perpSpinNeg = tail at hst

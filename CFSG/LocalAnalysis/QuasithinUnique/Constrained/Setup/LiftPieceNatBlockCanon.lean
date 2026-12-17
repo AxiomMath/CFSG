@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftDelH0
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellBlockCentrality
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftDelBlockImage
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftPieceNatTools
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -46,7 +47,7 @@ theorem natCanonicalProp
       have h1 : MulAut.conjNormal (H := V) (y * b⁻¹) = 1 := by
         rw [map_mul, map_inv, hby, mul_inv_cancel]
       have hyb : y * b⁻¹ ∈ LS ⊓ Subgroup.centralizer (V : Set G) :=
-        ⟨LS.mul_mem hy.1 (LS.inv_mem (hBLS hbB)), conjNormal_eq_one_iff.1 h1⟩
+        ⟨LS.mul_mem hy.1 (LS.inv_mem (hBLS hbB)), LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.TwoSignalizer.conjNormal_eq_one_iff.1 h1⟩
       have hyQ : y * b⁻¹ ∈ Q := hker ▸ hyb
       have hyBQ : y ∈ B ⊔ Q := by
         have h1 : (y * b⁻¹) * b ∈ Q ⊔ B := Subgroup.mul_mem_sup hyQ hbB

@@ -41,18 +41,6 @@ private theorem y45_eq_mul :
   rw [y45_eq]
   decide +kernel
 
-private theorem x45_mem : x45 ∈ QA45.originalSubgroup := by
-  rw [QA45_closure]
-  exact Subgroup.subset_closure (by simp)
-
-private theorem y45_mem : y45 ∈ QA45.originalSubgroup := by
-  rw [QA45_closure]
-  exact Subgroup.subset_closure (by simp)
-
-private theorem f45_mem : f45 ∈ QA45.originalSubgroup := by
-  rw [QA45_closure]
-  exact Subgroup.subset_closure (by simp)
-
 end CentralizerJoinQA45Aux
 
 open CentralizerJoinQA45Aux
@@ -71,15 +59,15 @@ theorem sup_centralizer_sigma_v_QA45 :
         Set QA45.originalSubgroup) with hC₂
   let vA : QA45.originalSubgroup := ⟨v, v_mem_A⟩
   set S : Subgroup QA45.originalSubgroup := C₁ ⊔ Subgroup.zpowers vA ⊔ C₂ with hS
-  let xA : QA45.originalSubgroup := ⟨x45, x45_mem⟩
-  let yA : QA45.originalSubgroup := ⟨y45, y45_mem⟩
-  let fA : QA45.originalSubgroup := ⟨f45, f45_mem⟩
+  let xA : QA45.originalSubgroup := ⟨x45, spin_x45_mem⟩
+  let yA : QA45.originalSubgroup := ⟨y45, spin_y45_mem⟩
+  let fA : QA45.originalSubgroup := ⟨f45, CentralizerJoinQA45Aux.f45_mem⟩
   have hC₁S : C₁ ≤ S := le_trans le_sup_left le_sup_left
   have hZS : Subgroup.zpowers vA ≤ S := le_trans le_sup_right le_sup_left
   have hC₂S : C₂ ≤ S := le_sup_right
   have hxC : xA ∈ C₁ := by
     rw [hC₁, Subgroup.mem_centralizer_singleton_iff]
-    exact Subtype.ext t_commute_sigma1
+    exact Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_sigma1
   have hvS : vA ∈ S := hZS (Subgroup.mem_zpowers vA)
   have hxS : xA ∈ S := hC₁S hxC
   have hfS : fA ∈ S := by

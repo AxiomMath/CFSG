@@ -62,12 +62,6 @@ theorem aux52_le_iSup {N : Subgroup H} {r : ℕ} {S : Fin r → Subgroup H}
   have := hmem (e.symm ⟨x, hx⟩)
   simpa [hK] using this
 
-theorem aux52_commute_of_mem_conjugate {A : Subgroup H} (g : H)
-    (hA : ∀ s ∈ A, ∀ t ∈ A, s * t = t * s) :
-    ∀ x ∈ CFSG.conjugate A g, ∀ y ∈ CFSG.conjugate A g, x * y = y * x := by
-  rintro _ ⟨s, hs, rfl⟩ _ ⟨t, ht, rfl⟩
-  rw [← map_mul, ← map_mul, hA s hs t ht]
-
 theorem aux52_factors_nonabelian {N : Subgroup H} {r : ℕ} {S : Fin r → Subgroup H}
     (hconj : ∀ i j, ∃ g : H, S j = CFSG.conjugate (S i) g)
     (e : ((i : Fin r) → S i) ≃* N)
@@ -82,7 +76,7 @@ theorem aux52_factors_nonabelian {N : Subgroup H} {r : ℕ} {S : Fin r → Subgr
     apply Subtype.ext
     have ha : (a : H) ∈ CFSG.conjugate (S i₀) g := hg ▸ a.2
     have hb : (b : H) ∈ CFSG.conjugate (S i₀) g := hg ▸ b.2
-    exact aux52_commute_of_mem_conjugate g hi₀ _ ha _ hb
+    exact commute_of_mem_conjugate g hi₀ _ ha _ hb
   obtain ⟨a, ha, b, hb, hab⟩ := hnonab
   apply hab
   obtain ⟨x, hx⟩ := e.surjective ⟨a, ha⟩

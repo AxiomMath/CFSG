@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.ChevTwo.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -8,30 +9,6 @@ namespace CFSG.LieType.ChevTwo.OppCl
 
 open CFSG.Open CFSG.LieType.BorelTits
 open CFSG.ComponentClassification.OuterAutomorphisms (inner Outer)
-
-theorem exists_mem_orderOf_of_isPGroup_ne_bot {G : Type*} [Group G] [Finite G] {p : ℕ}
-    (hp : p.Prime) {H : Subgroup G} (hH : IsPGroup p H) (hne : H ≠ ⊥) :
-    ∃ x ∈ H, orderOf x = p := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hH
-  have h1 : 1 < Nat.card H := (Subgroup.one_lt_card_iff_ne_bot H).2 hne
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    rw [hn, pow_zero] at h1
-    exact lt_irrefl 1 h1
-  have hdvd : p ∣ Nat.card H := by
-    rw [hn]
-    exact dvd_pow_self p hn0
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p hdvd
-  exact ⟨x.1, x.2, by rw [Subgroup.orderOf_coe]; exact hx⟩
-
-theorem odd_orderOf_of_mem_isPGroup {G : Type*} [Group G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {H : Subgroup G} (hH : IsPGroup p H) {α : G} (hα : α ∈ H) : Odd (orderOf α) := by
-  obtain ⟨k, hk⟩ := hH ⟨α, hα⟩
-  have hk' : α ^ p ^ k = 1 := congrArg Subtype.val hk
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hp).1 (orderOf_dvd_of_pow_eq_one hk')
-  rw [hj]
-  exact (hp.odd_of_ne_two hp2).pow
 
 theorem mem_inner_of_odd_orderOf_of_card_outer_dvd_two {K : Type*} [Group K] [Finite K]
     [Finite (MulAut K)] (hO : Nat.card (Outer K) ∣ 2) {α : MulAut K} (hα : Odd (orderOf α)) :
@@ -91,7 +68,7 @@ theorem oppositeFixed_of_u33_facts {K : Type} [Group K] [Finite K] [Finite (MulA
     intro α hα
     rw [Subgroup.mem_bot] at hα
     rw [hα, MulAut.one_apply]
-  obtain ⟨β, hβR, hβord⟩ := exists_mem_orderOf_of_isPGroup_ne_bot hp hR hRbot
+  obtain ⟨β, hβR, hβord⟩ := exists_orderOf_eq_prime hp hR hRbot
   obtain ⟨g, hg⟩ := MonoidHom.mem_range.1
     (mem_inner_of_odd_orderOf_of_card_outer_dvd_two hO
       (odd_orderOf_of_mem_isPGroup hp hp2 hR hβR))
@@ -133,7 +110,7 @@ theorem oppositeFixed_of_u33_facts {K : Type} [Group K] [Finite K] [Finite (MulA
     obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one hsk)
     have hZ2 : IsPGroup 2 (Subgroup.zpowers s) :=
       (IsPGroup.iff_card).2 ⟨m, by rw [Nat.card_zpowers, hm]⟩
-    exact exists_mem_orderOf_of_isPGroup_ne_bot Nat.prime_two hZ2
+    exact exists_orderOf_eq_prime Nat.prime_two hZ2
       (Subgroup.zpowers_eq_bot.not.2 hs1)
   have htT : t ∈ Q ⊓ autCentralizer R := by
     have hsT : s ∈ Q ⊓ autCentralizer R := Subgroup.mem_inf.2 ⟨hsQ, hsC⟩
@@ -175,7 +152,7 @@ theorem oppositeFixed_of_u33_facts {K : Type} [Group K] [Finite K] [Finite (MulA
       (Subgroup.nontrivial_iff_ne_bot _).1 (IsPGroup.center_nontrivial hPgrp)
     obtain ⟨z, hzP, hz3, hz1, hzcomm⟩ :
         ∃ z ∈ P, z ^ 3 = 1 ∧ z ≠ 1 ∧ ∀ y ∈ P, y * z = z * y := by
-      obtain ⟨z0, hz0c, hz0o⟩ := exists_mem_orderOf_of_isPGroup_ne_bot (G := ↥P) Nat.prime_three
+      obtain ⟨z0, hz0c, hz0o⟩ := exists_orderOf_eq_prime (G := ↥P) Nat.prime_three
         (IsPGroup.to_subgroup hPgrp (Subgroup.center ↥P)) hcne
       refine ⟨z0, z0.2, ?_, ?_, fun y hy => ?_⟩
       · have h := pow_orderOf_eq_one z0

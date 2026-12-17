@@ -22,17 +22,6 @@ private theorem minusQuandleT_lt (i j : Fin 65) :
   rw [minusQuandleT, ← minusRefl_apply i j]
   exact (minusRefl i j).isLt
 
-private theorem minusQuandleTf_val' (i j : Fin 65) :
-    ((minusQuandleTf i j : Fin 65) : ℕ) = minusQuandleT (i : ℕ) (j : ℕ) := by
-  show minusQuandleT (i : ℕ) (j : ℕ) % 65 = minusQuandleT (i : ℕ) (j : ℕ)
-  rw [Nat.mod_eq_of_lt (minusQuandleT_lt i j)]
-
-private theorem autQuandleTf_eq (i j : Fin 65) :
-    minusQuandleTf i j = minusRefl i j := by
-  apply Fin.ext
-  rw [minusQuandleTf_val', minusRefl_apply]
-  rfl
-
 private noncomputable def autF (k : Fin 65) : minusPerm :=
   ⟨minusRefl k, minusRefl_mem k⟩
 
@@ -52,7 +41,7 @@ private theorem autF_conj (i j : Fin 65) :
     autF i * autF j * (autF i)⁻¹ = autF (minusQuandleTf i j) := by
   apply Subtype.ext
   simp only [autF, Subgroup.coe_mul, Subgroup.coe_inv, Subtype.coe_mk]
-  rw [autQuandleTf_eq]
+  rw [minusQuandleTf_eq]
   exact minusRefl_conj i j
 
 private theorem autF_closure_top :
@@ -88,7 +77,7 @@ private theorem conj_action_hom (g : minusPerm) (i j : Fin 65) :
     (g : Equiv.Perm (Fin 65)) (minusQuandleTf i j) =
       minusQuandleTf ((g : Equiv.Perm (Fin 65)) i) ((g : Equiv.Perm (Fin 65)) j) := by
   apply minusRefl_injective
-  rw [← conj_minusRefl g.2 (minusQuandleTf i j), autQuandleTf_eq i j, ← minusRefl_conj i j]
+  rw [← conj_minusRefl g.2 (minusQuandleTf i j), minusQuandleTf_eq i j, ← minusRefl_conj i j]
   calc (g : Equiv.Perm (Fin 65)) * (minusRefl i * minusRefl j * (minusRefl i)⁻¹) *
         (g : Equiv.Perm (Fin 65))⁻¹
       = ((g : Equiv.Perm (Fin 65)) * minusRefl i * (g : Equiv.Perm (Fin 65))⁻¹) *
@@ -100,7 +89,7 @@ private theorem conj_action_hom (g : minusPerm) (i j : Fin 65) :
         rw [conj_minusRefl g.2 i, conj_minusRefl g.2 j]
     _ = minusRefl (minusQuandleTf ((g : Equiv.Perm (Fin 65)) i)
         ((g : Equiv.Perm (Fin 65)) j)) := by
-        rw [autQuandleTf_eq]
+        rw [minusQuandleTf_eq]
         exact minusRefl_conj _ _
 
 private theorem exists_mem_minusPerm_word (w : List (Fin 65)) :
@@ -110,7 +99,7 @@ private theorem exists_mem_minusPerm_word (w : List (Fin 65)) :
   | cons i w ih =>
     obtain ⟨g, hg⟩ := ih
     refine ⟨autF i * g, fun k => ?_⟩
-    rw [Subgroup.coe_mul, Equiv.Perm.mul_apply, hg, List.foldr_cons, autQuandleTf_eq]
+    rw [Subgroup.coe_mul, Equiv.Perm.mul_apply, hg, List.foldr_cons, minusQuandleTf_eq]
     rfl
 
 private theorem exists_mem_minusPerm_mul_zero

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC1K326CompDefs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaKFacts3OutLin
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1AlphaKFacts3OutUni
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

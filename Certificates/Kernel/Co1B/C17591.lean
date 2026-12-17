@@ -10,6 +10,10 @@ public import Certificates.Kernel.Co1B.C17590
 public import Certificates.Kernel.Co1B.C2041
 public import CFSG.Certificates.Kernel.Co1BSpinSound
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
+import Certificates.Kernel.Co1B.C2043
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -45,20 +49,6 @@ theorem cs_eq : colsOf (powList (c1Rows ()) 3) = (K.T.map (unpackR 24)).toArray 
   rw [← beq_of_eqK h0, ← beq_of_eqK h1, ← beq_of_eqK h2]
   rfl
 
-theorem vecMulN_empty (x : Nat) : vecMulN 24 #[] x = 0 := by
-  unfold vecMulN
-  have hf : (fun acc j => if x.testBit j = true then acc ^^^ ((#[] : Array Nat)[j]?.getD 0) else acc) =
-      fun acc _ => acc := by
-    funext acc j
-    simp
-  rw [hf]
-  have : ∀ (l : List Nat) (acc : Nat), l.foldl (fun acc (_ : Nat) => acc) acc = acc := by
-    intro l
-    induction l with
-    | nil => intro acc; rfl
-    | cons j l ih => intro acc; exact ih acc
-  exact this _ 0
-
 theorem vm_cs {TL : List Nat} (hl : TL.length = 3) (a x : Nat) :
     vecMulN 24 (((TL.map (unpackR 24)).toArray).getD a #[]) x = vmT TL a x := by
   unfold vmT
@@ -67,7 +57,7 @@ theorem vm_cs {TL : List Nat} (hl : TL.length = 3) (a x : Nat) :
     rw [hb]
     change _ = vmF 24 (getL 0 TL a) x
     have hlt : a < (TL.map (unpackR 24)).toArray.size := by simpa [hl] using ha
-    rw [getL_eq, List.getD_eq_getElem _ _ (by omega : a < TL.length), Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem hlt, Option.getD_some,
+    rw [CFSG.Sporadic.Co1.Module.Odd.getL73, List.getD_eq_getElem _ _ (by omega : a < TL.length), Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem hlt, Option.getD_some,
       List.getElem_toArray, List.getElem_map, vecMulN_unpackR]
   · have hb : Nat.blt a 3 = false := by
       rw [Bool.eq_false_iff]
@@ -77,7 +67,7 @@ theorem vm_cs {TL : List Nat} (hl : TL.length = 3) (a x : Nat) :
     change _ = 0
     have hge : ¬ a < (TL.map (unpackR 24)).toArray.size := by simpa [hl] using ha
     rw [Array.getD_eq_getD_getElem?, Array.getElem?_eq_none (by omega), Option.getD_none,
-      vecMulN_empty]
+      CFSG.KC.Co1BBoundN.vecMulN_nil]
 
 theorem slot_eq {TL : List Nat} (hl : TL.length = 3) (b : List Nat) (s : Nat × Nat) :
     slotN (TL.map (unpackR 24)).toArray b s = slotK TL b s := by
@@ -96,12 +86,8 @@ theorem combN_eq {TL : List Nat} (hl : TL.length = 3) (S : List Nat) (F x : Nat)
   simp only [vm_cs hl]
   rfl
 
-theorem certVecs_size : certVecs.size = 98280 := by
-  unfold certVecs
-  simp [CFSG.Monster.B.Co2.Native.hexTable]
-
 theorem xAt_eq {i : Nat} (hi : i < 98280) : xAt CV.F i = certVecs[i]! := by
-  have h := certVecs_get (j := i / 840) (k := i % 840) (by omega) (Nat.mod_lt _ (by decide))
+  have h := vecs_get (j := i / 840) (k := i % 840) (by omega) (Nat.mod_lt _ (by decide))
   rw [Nat.div_add_mod] at h
   rw [h]
   rfl
@@ -131,7 +117,7 @@ theorem chunksK_sound : ∀ {G : List (List Nat)} {c : Nat}, chunksK XB CV.F G c
       (CFSG.KC.M1F2.strictB (Nat.succ c) (chunksK XB CV.F G))) = true at h
     obtain ⟨h1, h⟩ := andB_true h
     obtain ⟨h2, h3⟩ := andB_true h
-    rw [strictB_eq'] at h3
+    rw [CFSG.KC.SurjK.Pf.strictB_m] at h3
     intro t ht
     cases t with
     | zero => exact ⟨Nat.eq_of_beq_eq_true h1, h2⟩
@@ -167,14 +153,14 @@ theorem memK_of_mem {v : Nat} (hv : v ∈ certVecs.toList) : memK XB v = true :=
   have hi' : i < 98280 := by simpa [certVecs_size] using hi
   have hj : i / 840 < 117 := by omega
   have hk : i % 840 < 840 := Nat.mod_lt _ (by decide)
-  have e := certVecs_get hj hk
+  have e := vecs_get hj hk
   rw [Nat.div_add_mod] at e
   have hX : allXK XB CV.F 0 39 = true ∧ allXK XB CV.F 39 39 = true ∧ allXK XB CV.F 78 39 = true :=
     ⟨kX0, kX1, kX2⟩
   have key : ∀ a, allXK XB CV.F a 39 = true → a ≤ i / 840 → i / 840 < a + 39 →
       memK XB (pg 24 (CFSG.KS.mask 24) (CV.F (i / 840)) (i % 840)) = true := by
     intro a ha h1 h2
-    have := allN_true' (allN_true' ha (i / 840 - a) (by omega)) (i % 840) hk
+    have := CFSG.KC.Co1F2.ctAllN_spec (CFSG.KC.Co1F2.ctAllN_spec ha (i / 840 - a) (by omega)) (i % 840) hk
     have e : Nat.add a (i / 840 - a) = i / 840 := Nat.add_sub_cancel' h1
     rwa [e] at this
   have hm : memK XB (pg 24 (CFSG.KS.mask 24) (CV.F (i / 840)) (i % 840)) = true := by
@@ -198,7 +184,7 @@ theorem mem_of_memK {v : Nat} (hv : memK XB v = true) : v ∈ certVecs.toList :=
     omega
   obtain ⟨hx, he⟩ := chunksK_sound hch (v >>> 12) hc
   rw [Nat.zero_add] at hx he
-  rw [bit_eq'] at h2
+  rw [CFSG.KC.F2W.bit_eq] at h2
   change (XB (v >>> 12)).testBit (v &&& 4095) = true at h2
   rw [hx] at h2
   obtain ⟨e, hem, hel⟩ := testBit_orBits _ _ h2
@@ -239,8 +225,6 @@ theorem foldl_filter {α β : Type} (q : β → α → Bool) : ∀ (cs : List β
     refine congrArg (List.filter · l) (funext fun x => ?_)
     rw [List.all_cons, Bool.and_comm]
 
-theorem andB_eq' (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
 theorem conds_all_eq (b : List Nat) (u x : Nat) : ∀ conds : List Cond,
     conds.all (fun c => typN (xsSet ()) (combN (K.T.map (unpackR 24)).toArray c.1
         (fN (K.T.map (unpackR 24)).toArray b c.2) x) ==
@@ -256,7 +240,7 @@ theorem conds_all_eq (b : List Nat) (u x : Nat) : ∀ conds : List Cond,
     rw [List.all_cons, conds_all_eq b u x conds, hs]
     change _ = andB (condK XB K.T x (typK XB (combK K.T c.1 (fK K.T b c.2) u) :: fK K.T b c.2 :: c.1))
       (condsK XB K.T (storeK XB K.T b u conds) x)
-    rw [andB_eq', typN_eq, typN_eq, combN_eq hl, combN_eq hl, fN_eq hl, beq_nat]
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, typN_eq, typN_eq, combN_eq hl, combN_eq hl, fN_eq hl, CFSG.KC.NatBuckets.beqN]
     rfl
 
 theorem cntChunk_eq (p : Nat → Bool) (P : Nat) :
@@ -310,7 +294,7 @@ theorem filter_length (p : Nat → Bool) :
       rw [cntChunk_eq, Nat.add_eq, Nat.zero_add]
       congr 1
       refine cntN_congr 840 fun k hk => ?_
-      rw [certVecs_get (by omega) hk]
+      rw [vecs_get (by omega) hk]
   exact key 117 le_rfl
 
 theorem cf_get {i : Nat} (hi : i < 9) :
@@ -356,7 +340,7 @@ theorem sum_getL (l : List Nat) : ((List.range l.length).map fun c => getL 0 l c
   apply List.ext_getElem (by simp)
   intro c h1 h2
   simp only [List.getElem_map, List.getElem_range]
-  rw [getL_eq]
+  rw [CFSG.Sporadic.Co1.Module.Odd.getL73]
   simp [h2]
 
 theorem chunks : ∀ n < 81, lvlChunkK XB K.T K.CF CV.F K.CN n = true := by
@@ -382,7 +366,7 @@ theorem kNF {i : Nat} (hi : i < 9) : memK XB (base.getD i 0) = true ∧
     (K.CN.getD i []).length = 9 ∧ (K.CN.getD i []).sum ≤ cnts.getD i 0 := by
   have h := kN
   simp only [Bool.and_eq_true, Nat.beq_eq] at h
-  have h' := allN_true' h.2 i hi
+  have h' := CFSG.KC.Co1F2.ctAllN_spec h.2 i hi
   simp only [Bool.and_eq_true, Nat.beq_eq] at h'
   exact ⟨h'.1.1, h'.1.2, Nat.le_of_ble_eq_true h'.2⟩
 
@@ -433,7 +417,7 @@ theorem span_ok : spanOK (K.T.map (unpackR 24)).toArray 3 base span comb = true 
     rw [hm, toArray_packL (by rw [List.length_map, hs]) (fun v hv => by
       obtain ⟨s, -, rfl⟩ := List.mem_map.1 hv
       exact slotK_lt base s), vecMulN_unpackR]
-    have := allN_true' hv l hl'
+    have := CFSG.KC.Co1F2.ctAllN_spec hv l hl'
     rw [Nat.eq_of_beq_eq_true this]
     rfl
 

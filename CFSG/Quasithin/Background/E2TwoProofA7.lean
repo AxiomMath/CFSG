@@ -61,12 +61,12 @@ theorem T7_le_Q7 : T7 ≤ Q7 :=
 
 theorem card_Q10 :
     Nat.card Q10 = 360 := by
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe Z10_le).toEquiv, card_Z (by norm_num)]
+  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe Z10_le).toEquiv, H23P4.card_lat_a7 (by norm_num)]
   rfl
 
 theorem card_Q7 :
     Nat.card Q7 = 120 := by
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe Z7_le).toEquiv, card_Z (by norm_num)]
+  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe Z7_le).toEquiv, H23P4.card_lat_a7 (by norm_num)]
   rfl
 
 theorem map_Q10 : Q10.map A7s.subtype = Z 10 :=
@@ -79,7 +79,7 @@ theorem eq_Q10
     {W : Subgroup ↥A7s} (hT : T7 ≤ W) (hc : Nat.card W = 360) : W = Q10 := by
   obtain ⟨i, hi, hW⟩ := overgroup_Z hT
   have hci : Nat.card (Z i) = 360 := by rw [← hW, card_map_subtype, hc]
-  rw [card_Z hi] at hci
+  rw [H23P4.card_lat_a7 hi] at hci
   have hi10 : i = 10 := by interval_cases i <;> simp_all
   subst hi10
   exact Subgroup.map_injective A7s.subtype_injective (hW.trans map_Q10.symm)
@@ -88,7 +88,7 @@ theorem eq_Q7
     {W : Subgroup ↥A7s} (hT : T7 ≤ W) (hc : Nat.card W = 120) : W = Q7 := by
   obtain ⟨i, hi, hW⟩ := overgroup_Z hT
   have hci : Nat.card (Z i) = 120 := by rw [← hW, card_map_subtype, hc]
-  rw [card_Z hi] at hci
+  rw [H23P4.card_lat_a7 hi] at hci
   have hi7 : i = 7 := by interval_cases i <;> simp_all
   subst hi7
   exact Subgroup.map_injective A7s.subtype_injective (hW.trans map_Q7.symm)
@@ -99,7 +99,7 @@ theorem sup_eq_top :
   have hdvd : 360 ∣ Nat.card (Z i) := by
     rw [← hW, card_map_subtype, ← card_Q10]
     exact Subgroup.card_dvd_of_le le_sup_left
-  rw [card_Z hi] at hdvd
+  rw [H23P4.card_lat_a7 hi] at hdvd
   interval_cases i
   all_goals try (exfalso; revert hdvd; decide)
   ·
@@ -112,7 +112,7 @@ theorem sup_eq_top :
     exact x36_six ((mem_Z10 x36_sign).mp hx10)
   ·
     apply Subgroup.eq_top_of_card_eq
-    rw [← card_map_subtype, hW, card_Z (by norm_num), card_A7s]
+    rw [← card_map_subtype, hW, H23P4.card_lat_a7 (by norm_num), card_A7s]
     rfl
 
 theorem Q10_ne_top : Q10 ≠ ⊤ := by

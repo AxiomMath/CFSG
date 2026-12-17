@@ -18,10 +18,8 @@ open CFSG.Open (StatedLieTag StatedLieAdmissible ordTwistedE6)
 open CFSG.ComponentClassification.CatLeaf (lieOrderNumerator lieOrderDivisor)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-open CFSG.HardMathSupport.Lang.Coordinator
-  (card_fixedSubgroup_eq_of_intertwine card_fixedSubgroup_congr congr_mem_inner_iff
-    exists_subfield_card_of_card_eq twisted_E6_field_descent_data_of_prime_order
-    mem_inner_of_mem_inn_sup_diag)
+open CFSG.HardMathSupport.Lang.Coordinator (card_fixedSubgroup_congr exists_subfield_card_of_card_eq
+  twisted_E6_field_descent_data_of_prime_order mem_inner_of_mem_inn_sup_diag)
 
 theorem ordTwistedE6_dvd_card_fixedSubgroup_fieldActor
     {ℓ d p : ℕ} (hℓ : ℓ.Prime) (hd : 1 ≤ d) (hp : p.Prime) (hp2 : p ≠ 2) (K : Type) [Field K]
@@ -82,7 +80,7 @@ theorem ordTwistedE6_dvd_card_fixedSubgroup_fieldActor
     refine Subtype.ext ?_
     rw [coe_fieldActor]
     show Units.map (entrywiseHom ε.toRingHom) (baseChangeGL ι x) = baseChangeGL ι x
-    rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL, hει]
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL, hει]
   have hcardJ : Nat.card ((graphFixedRootGroup TwistTag.E6 S σ₀).map (baseChangeGL ι)) =
       ordTwistedE6 (ℓ ^ d) := by
     rw [Subgroup.card_map_of_injective (baseChangeGL_injective ι)]
@@ -123,7 +121,7 @@ theorem ordTwistedE6_dvd_card_fixed_of_rootGroup
       _ = x := hpow s
   have hconj : Nat.card (fixedSubgroup (β ^ r)) =
       Nat.card (fixedSubgroup (fieldActor (t := TwistTag.E6) σ ε)) :=
-    card_fixedSubgroup_eq_of_intertwine (ψ : twistedE6RootGroup K σ ≃* twistedE6RootGroup K σ)
+    UniquenessCase.UCK.SzFix.card_fixed_eq_of_intertwine (ψ : twistedE6RootGroup K σ ≃* twistedE6RootGroup K σ)
       (β ^ r) _ fun x => by
         have h := congrArg (fun g : MulAut (twistedE6RootGroup K σ) => g (ψ x)) hψ
         simpa [MulAut.mul_apply] using h.symm
@@ -147,7 +145,7 @@ theorem fixedLowerBoundAt_twistedE6
   obtain ⟨K', _, _, σ, hcard, hσ, ⟨e⟩⟩ := exists_mulEquiv_graphFixedRootGroup_E6 hchev
   set β : MulAut (twistedE6RootGroup K' σ) := MulAut.congr e α with hβdef
   have hβp : β ^ p = 1 := by rw [hβdef, ← map_pow, hαp, map_one]
-  have hβout : β ∉ twistedE6Inn K' σ := fun hin => hαin ((congr_mem_inner_iff e α).mp hin)
+  have hβout : β ∉ twistedE6Inn K' σ := fun hin => hαin ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α).mp hin)
   obtain ⟨d, hd, hdvd⟩ :=
     ordTwistedE6_dvd_card_fixed_of_rootGroup hℓ hf1 hp hp2 K' hcard σ hσ hdiv' β hβp hβout
   have hf₀ : f₀ = d := Nat.eq_of_mul_eq_mul_left hp.pos (hf.symm.trans hd)

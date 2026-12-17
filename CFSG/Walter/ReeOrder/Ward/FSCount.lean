@@ -3,6 +3,7 @@ module
 public import CFSG.Walter.ReeOrder.Ward.Principal
 public import CFSG.CharacterTheory.SmallDefect.FrobeniusSchur
 public import CFSG.Walter.ReeOrder.Ward.Columns4
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -126,10 +127,6 @@ theorem mem_Kfin_iff (x : G) : x ∈ S.Kfin ↔ orderOf x = 2 := by
     rw [hc, S.orderOf_J] at ho
     exact ho.symm
   · exact S.involution_conj x
-
-theorem sq_of_order_two {M : Type*} [Monoid M] {x : M} (h : orderOf x = 2) : x * x = 1 := by
-  rw [← sq, ← h]
-  exact pow_orderOf_eq_one x
 
 theorem order_two_of_sq {M : Type*} [Monoid M] {x : M} (h : x * x = 1) (h1 : x ≠ 1) :
     orderOf x = 2 :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.G13Core
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 

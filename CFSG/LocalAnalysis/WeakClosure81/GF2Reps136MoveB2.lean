@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136MoveB1
 
 import CFSG.Quasithin.EmptyFaithful.S153E58C
 public import CFSG.LargeExtraspecial.S5Gen2
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.LocalAnalysis.WeakClosure81.GF2Reps136Sec
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 public section
 
@@ -18,70 +21,11 @@ open scoped commutatorElement Pointwise Matrix
 
 variable {W : Type} [CommGroup W] [Finite W]
 
-omit [Finite W] in
-private theorem w1369_move_stable_commSub_self (L : Subgroup (MulAut W)) :
-    StableUnder L (commSub ⊤ L) := by
-  intro l hl c hc
-  rw [commSub] at hc ⊢
-  induction hc using Subgroup.closure_induction with
-  | mem z hz =>
-      obtain ⟨m, hm, v, -, rfl⟩ := hz
-      refine Subgroup.subset_closure ⟨l * m * l⁻¹,
-        L.mul_mem (L.mul_mem hl hm) (L.inv_mem hl), l v, trivial, ?_⟩
-      simp [MulAut.mul_apply, map_mul, map_inv]
-  | one => rw [map_one]; exact Subgroup.one_mem _
-  | mul x y _ _ hx hy => rw [map_mul]; exact mul_mem hx hy
-  | inv x _ hx => rw [map_inv]; exact inv_mem hx
-
-omit [Finite W] in
-private theorem w1369_move_stable_fixV_self (L : Subgroup (MulAut W)) :
-    StableUnder L (fixV L) := by
-  intro l hl z hz
-  rw [mem_fixV] at hz ⊢
-  intro l' hl'
-  rw [hz l hl, hz l' hl']
-
-omit [Finite W] in
-private theorem w1369_move_stabPair_self (L : Subgroup (MulAut W)) :
-    StabPair L (Wd L) (Cd L) :=
-  fun l hl => ⟨w1369_move_stable_commSub_self L l hl,
-    fun z hz => ⟨w1369_move_stable_commSub_self L l hl z hz.1,
-      w1369_move_stable_fixV_self L l hl z hz.2⟩⟩
-
-omit [Finite W] in
-private theorem w1369_move_stabPair_comm {X L : Subgroup (MulAut W)}
-    (hXL : ⁅X, L⁆ = ⊥) : StabPair X (Wd L) (Cd L) := by
-  have hcomm : ∀ x ∈ X, ∀ l ∈ L, x * l = l * x := by
-    intro x hx l hl
-    have h1 : x ∈ Subgroup.centralizer (L : Set (MulAut W)) :=
-      (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hXL) hx
-    exact (Subgroup.mem_centralizer_iff.mp h1 l hl).symm
-  have hW : StableUnder X (commSub ⊤ L) := by
-    intro x hx c hc
-    rw [commSub] at hc ⊢
-    induction hc using Subgroup.closure_induction with
-    | mem z hz =>
-        obtain ⟨m, hm, v, -, rfl⟩ := hz
-        refine Subgroup.subset_closure ⟨m, hm, x v, trivial, ?_⟩
-        have h1 : x (m v) = m (x v) := by
-          rw [← MulAut.mul_apply, hcomm x hx m hm, MulAut.mul_apply]
-        rw [map_mul, map_inv, h1]
-    | one => rw [map_one]; exact Subgroup.one_mem _
-    | mul a b _ _ ha hb => rw [map_mul]; exact mul_mem ha hb
-    | inv a _ ha => rw [map_inv]; exact inv_mem ha
-  have hF : StableUnder X (fixV L) := by
-    intro x hx z hz
-    rw [mem_fixV] at hz ⊢
-    intro l hl
-    rw [← MulAut.mul_apply, ← hcomm x hx l hl, MulAut.mul_apply, hz l hl]
-  intro x hx
-  exact ⟨hW x hx, fun z hz => ⟨hW x hx z hz.1, hF x hx z hz.2⟩⟩
-
 private theorem w1369_move_center_mulAut_eq_bot {U Z : Subgroup W}
     (hw2 : ∀ w : W, w ^ 2 = 1) (hcard : Nat.card (Sect U Z) = 2 ^ 3) :
     Subgroup.center (MulAut (Sect U Z)) = ⊥ := by
   have hQ : ∀ x : Sect U Z, x ^ 2 = 1 := sect_exp_two hw2 U Z
-  obtain ⟨e⟩ := CFSG.Quasithin.S153E58.nonempty_mulEquiv_pi_of_sq_eq_one hQ (d := 3) hcard
+  obtain ⟨e⟩ := nonempty_mulEquiv_vec hQ (n := 3) hcard
   let F : MulAut (Sect U Z) ≃* GL (Fin 3) (ZMod 2) :=
     (MulAut.congr e).trans (CFSG.Quasithin.S153E58.mulAutPiEquivGL 3)
   rw [Subgroup.eq_bot_iff_forall]
@@ -91,7 +35,7 @@ private theorem w1369_move_center_mulAut_eq_bot {U Z : Subgroup W}
     intro g
     obtain ⟨ψ, rfl⟩ := F.surjective g
     rw [← map_mul, ← map_mul, hφ ψ]
-  rw [w1369_center_GL32, Subgroup.mem_bot] at hFφ
+  rw [center_GL_three_zmod_two_eq_bot, Subgroup.mem_bot] at hFφ
   exact F.injective (by rw [hFφ, map_one])
 
 theorem move_cent_triv (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t : MulAut W}
@@ -192,8 +136,8 @@ theorem move_cent_triv (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t
         (Set.univ : Set (MulAut (Sect (I.map t.toMonoidHom) (Cd L)))) = ⊥
       rw [Subgroup.centralizer_univ]
       exact w1369_move_center_mulAut_eq_bot hw2 hcardIt
-  rcases perfect_cent_sec hw2 inf_le_left (w1369_move_stabPair_self L)
-      (w1369_move_stabPair_comm (X := X) hXL) (by norm_num : (2 : ℕ) ≤ 3)
+  rcases perfect_cent_sec hw2 inf_le_left (w136b_stab_L L)
+      (w1369_stabPair_comm (X := X) hXL) (by norm_num : (2 : ℕ) ≤ 3)
       hCJ hJU hirr hind hspan hend hXL hXp with htriv | hrest
   · exact htriv
   · exact absurd hrest.1 (by norm_num)
@@ -205,7 +149,7 @@ theorem move_Tcl (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t : Mul
   have hcompL : IsComponentOf L Y := S.ctx.comp
   have hcompX : IsComponentOf X Y := by
     change IsComponentOf (L.map (MulAut.conj g).toMonoidHom) Y
-    exact CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hcompL hgY
+    exact CGT.Foote82.BranchAAux.isComponentOf_conj hcompL hgY
   have hXne : X ≠ L := by
     intro hXeq
     apply hgN
@@ -213,12 +157,12 @@ theorem move_Tcl (hw2 : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)} {t : Mul
     exact (CFSG.ClassicalInvolution.map_conj_eq_iff_mem_normalizer (J := L)
       (g := g)).mp hle
   have hXLcomm : ⁅X, L⁆ = ⊥ :=
-    CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hcompX hcompL hXne
+    UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne hcompX hcompL hXne
   have hLXcomm : ⁅L, X⁆ = ⊥ := by rw [Subgroup.commutator_comm]; exact hXLcomm
   have hXperf : ⁅X, X⁆ = X :=
-    CFSG.LargeExtraspecial.S5.commutator_eq_self_of_isQuasisimple hcompX.2.2
+    AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hcompX.2.2
   have hLperf : ⁅L, L⁆ = L :=
-    CFSG.LargeExtraspecial.S5.commutator_eq_self_of_isQuasisimple hcompL.2.2
+    AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hcompL.2.2
   have hcent : commSub (Wd L) X ≤ Cd L := by
     rw [commSub, Subgroup.closure_le]
     rintro _ ⟨x, hx, u, hu, rfl⟩

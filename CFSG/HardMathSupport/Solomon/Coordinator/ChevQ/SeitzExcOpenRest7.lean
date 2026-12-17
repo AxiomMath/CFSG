@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest6
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E8FourAux.Lift
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Shared.LieType.Simplicity.Exceptional
 
 public noncomputable section
 
@@ -139,10 +142,10 @@ theorem exists_e7nfN_of_mem {x : WeylGroup Tag.E7} (hx : x ∈ QE7) :
 theorem e7nfN_mod (e₁ e₂ e₃ b : ℕ) :
     e7nfN e₁ e₂ e₃ b = e7nfN (e₁ % 3) (e₂ % 3) (e₃ % 3) (b % 3) := by
   simp only [e7nfN]
-  rw [SeitzExcOpenRest5.Aux.pow_mod_three_of_cube e7wc1_cube e₁,
-    SeitzExcOpenRest5.Aux.pow_mod_three_of_cube e7wc2_cube e₂,
-    SeitzExcOpenRest5.Aux.pow_mod_three_of_cube e7wc3_cube e₃,
-    SeitzExcOpenRest5.Aux.pow_mod_three_of_cube e7wpi_cube b]
+  rw [pow_eq_pow_mod_three e7wc1_cube e₁,
+    pow_eq_pow_mod_three e7wc2_cube e₂,
+    pow_eq_pow_mod_three e7wc3_cube e₃,
+    pow_eq_pow_mod_three e7wpi_cube b]
 
 @[expose] def nfE7 (v : Fin 4 → Fin 3) : WeylGroup Tag.E7 :=
   e7nfN (v 0 : ℕ) (v 1 : ℕ) (v 2 : ℕ) (v 3 : ℕ)
@@ -308,14 +311,14 @@ theorem card_QE7 : Nat.card QE7 = 3 ^ 4 := by
 
 theorem finite_WE7 : Finite (WeylGroup Tag.E7) :=
   Nat.finite_of_card_ne_zero (by
-    rw [CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.card_weylGroup_E7']
+    rw [StandardType.NoOffExc.card_weyl_E7]
     norm_num)
 
 noncomputable def QE7Sylow : Sylow 3 (WeylGroup Tag.E7) :=
   haveI := finite_WE7
   haveI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   Sylow.ofCard QE7 (by
-    rw [card_QE7, CFSG.HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.card_weylGroup_E7',
+    rw [card_QE7, StandardType.NoOffExc.card_weyl_E7,
       Nat.factorization_def _ Nat.prime_three]
     have : multiplicity 3 2903040 = 4 := by
       rw [show (2903040 : ℕ) = 3 ^ 4 * 35840 by norm_num,
@@ -526,7 +529,7 @@ theorem e7_cube_stab_conj {L : Type} [Field L] (A : Subgroup (Fin Tag.E7.rank �
     intro a
     by_cases ha : a ∈ A
     · have : ∀ i, ∃ n : ℕ, a i = a₀ i₀ ^ n := fun i =>
-        SeitzExcOpenRest5.Aux.exists_pow_eq_of_pow_three hζ (by simpa using congrFun (hA3 a ha) i)
+        exists_eq_pow_of_pow_three hζ (by simpa using congrFun (hA3 a ha) i)
       choose e he using this
       exact ⟨e, fun _ => he⟩
     · exact ⟨0, fun h => absurd h ha⟩
@@ -642,7 +645,7 @@ theorem exists_torus_canonicalRep_conj {τ : Tag} (L : Type) [Field L] (g w w' :
     have e : g⁻¹ * w * g * w'⁻¹ = 1 := by rw [hw]; group
     rw [e] at h
     exact h
-  refine ⟨_, E8Lift.mem_torusGroup_of_mapsRootLines_one hmM hmaps, ?_⟩
+  refine ⟨_, LieType.Chevalley.mem_torusGroup_of_mapsRootLines_one hmM hmaps, ?_⟩
   group
 
 theorem exists_langPlaneData_conj {τ : Tag} {K : Type} [Field K] [Finite K]
@@ -653,7 +656,7 @@ theorem exists_langPlaneData_conj {τ : Tag} {K : Type} [Field K] [Finite K]
   have hFn : ∀ x : WeylGroup τ, Units.map (entrywiseHom D.Fr)
       (canonicalRep (coxeterSystem τ) (AlgebraicClosure K) x) =
         canonicalRep (coxeterSystem τ) (AlgebraicClosure K) x := fun x =>
-    E8Lift.units_map_entrywiseHom_canonicalRep D.Fr x
+    RankThree.PartOne.KE.frobenius_canonicalRep D.Fr x
   obtain ⟨m, hm, hnwng⟩ := exists_torus_canonicalRep_conj (AlgebraicClosure K) g D.w w' hw
   have hq : 2 ≤ Nat.card K := Nat.succ_le_of_lt (Finite.one_lt_card_iff_nontrivial.2 inferInstance)
   obtain ⟨t, ht, htL⟩ :=
@@ -670,7 +673,7 @@ theorem exists_langPlaneData_conj {τ : Tag} {K : Type} [Field K] [Finite K]
       canonicalRep (coxeterSystem τ) (AlgebraicClosure K) g * Units.map (entrywiseHom D.Fr) t =
         canonicalRep (coxeterSystem τ) (AlgebraicClosure K) g * t *
           canonicalRep (coxeterSystem τ) (AlgebraicClosure K) w' := by
-    have hc : m * t = t * m := E8Lift.torusGroup_mul_comm hm htH
+    have hc : m * t = t * m := RankThree.Chevalley.commute_of_mem_torusGroup hm htH
     have hFt : Units.map (entrywiseHom D.Fr) t =
         (canonicalRep (coxeterSystem τ) (AlgebraicClosure K) w')⁻¹ * (t * m⁻¹) *
           canonicalRep (coxeterSystem τ) (AlgebraicClosure K) w' := by
@@ -689,7 +692,7 @@ theorem exists_langPlaneData_conj {τ : Tag} {K : Type} [Field K] [Finite K]
       adjointGroup τ (AlgebraicClosure K) :=
     CFSG.LieType.Chevalley.canonicalRep_mem_adjointGroup (coxeterSystem τ) (AlgebraicClosure K) g
   have htC : t ∈ adjointGroup τ (AlgebraicClosure K) :=
-    CFSG.RankThree.PartOne.KE.torusGroup_le_adjointGroup' htH
+    LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup htH
   have hngN : canonicalRep (coxeterSystem τ) (AlgebraicClosure K) g ∈
       Subgroup.normalizer (torusGroup τ (AlgebraicClosure K) :
         Set (ModGL τ (AlgebraicClosure K))) := CFSG.LieType.Chevalley.canonicalRep_mem_normalizer g
@@ -765,14 +768,14 @@ theorem exists_langPlaneData_conj {τ : Tag} {K : Type} [Field K] [Finite K]
   · intro α hα x hx
     obtain ⟨s₀, hs₀, hs₀x⟩ := Subgroup.mem_map.1 (D.hc x hx)
     have hs₀H : s₀ ∈ torusGroup τ (AlgebraicClosure K) := (mem_twistedTorusOf.1 hs₀).1
-    obtain ⟨a, ha⟩ := exists_rootDiagUnit_of_mem_torusGroup hs₀H
+    obtain ⟨a, ha⟩ := StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup hs₀H
     have hX : D.g0⁻¹ * baseChangeGL (algebraMap K (AlgebraicClosure K))
         ((D.c * x * D.c⁻¹ : adjointGroup τ K) : ModGL τ K) * D.g0 = s₀ := by
       rw [← hs₀x]
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       group
     refine ⟨a, by rw [ha, hX], ?_⟩
-    obtain ⟨b, hb⟩ := exists_rootDiagUnit_of_mem_torusGroup (hconjH s₀ hs₀H)
+    obtain ⟨b, hb⟩ := StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup (hconjH s₀ hs₀H)
     have hiff : rootDiagUnit τ a = canonicalRep (coxeterSystem τ) (AlgebraicClosure K) g *
         rootDiagUnit τ b * (canonicalRep (coxeterSystem τ) (AlgebraicClosure K) g)⁻¹ ↔
           ∀ v, rootChar a (g • v) = rootChar b v := rootDiagUnit_eq_conj_canonicalRep_iff a b g
@@ -798,7 +801,7 @@ theorem exists_langPlaneData_conj {τ : Tag} {K : Type} [Field K] [Finite K]
               canonicalRep (coxeterSystem τ) (AlgebraicClosure K) g) * t := by group
       rw [e, hX, ← hb]
       have hc : t⁻¹ * rootDiagUnit τ b = rootDiagUnit τ b * t⁻¹ :=
-        E8Lift.torusGroup_mul_comm (inv_mem htH) (hb ▸ hconjH s₀ hs₀H)
+        RankThree.Chevalley.commute_of_mem_torusGroup (inv_mem htH) (hb ▸ hconjH s₀ hs₀H)
       rw [hc]
       group
     have hab' : a' = b := CFSG.LieType.Chevalley.rootDiagUnit_injective hX'
@@ -1150,7 +1153,7 @@ theorem e8_cube_stab_conj {L : Type} [Field L] (A : Subgroup (Fin Tag.E8.rank �
     intro a
     by_cases ha : a ∈ A
     · have : ∀ i, ∃ n : ℕ, a i = a₀ i₀ ^ n := fun i =>
-        SeitzExcOpenRest5.Aux.exists_pow_eq_of_pow_three hζ (by simpa using congrFun (hA3 a ha) i)
+        exists_eq_pow_of_pow_three hζ (by simpa using congrFun (hA3 a ha) i)
       choose e he using this
       exact ⟨e, fun _ => he⟩
     · exact ⟨0, fun h => absurd h ha⟩
@@ -1255,39 +1258,6 @@ section Plane
 
 open CFSG.RankThree.PartOne.KE CFSG.HardMathSupport.Timmesfeld.CrossChar
 
-theorem exists_rootCharHom' {τ : Tag}
-    {L : Type} [Field L] {E : Type*} [Group E] (ψ : E →* ModGL τ L)
-    (hb : ∀ e, ∃ b : Fin τ.rank → Lˣ, rootDiagUnit τ b = ψ e) (v : Fin τ.rank → ℤ) :
-    ∃ χ : E →* Lˣ, ∀ (e : E) (b : Fin τ.rank → Lˣ), rootDiagUnit τ b = ψ e →
-      χ e = rootChar b v := by
-  classical
-  have hinj : Function.Injective (rootDiagUnitHom τ L) :=
-    CFSG.LieType.Chevalley.rootDiagUnit_injective
-  have hunique : ∀ (e : E) (b b' : Fin τ.rank → Lˣ), rootDiagUnit τ b = ψ e →
-      rootDiagUnit τ b' = ψ e → b = b' := fun e b b' h h' => hinj (h.trans h'.symm)
-  let b₀ : E → (Fin τ.rank → Lˣ) := fun e => Classical.choose (hb e)
-  have hb₀ : ∀ e, rootDiagUnit τ (b₀ e) = ψ e := fun e => Classical.choose_spec (hb e)
-  refine ⟨
-    { toFun := fun e => rootChar (b₀ e) v
-      map_one' := ?_
-      map_mul' := ?_ }, ?_⟩
-  · have h1 : rootDiagUnit τ (1 : Fin τ.rank → Lˣ) = ψ 1 := by
-      rw [map_one]
-      exact map_one (rootDiagUnitHom τ L)
-    have := hunique 1 (b₀ 1) 1 (hb₀ 1) h1
-    simp only [this]
-    exact CFSG.RankThree.PartOne.KE.CTTorus.rootChar_one v
-  · intro e e'
-    have hm : rootDiagUnit τ (b₀ e * b₀ e') = ψ (e * e') := by
-      rw [map_mul, ← hb₀ e, ← hb₀ e']
-      exact map_mul (rootDiagUnitHom τ L) _ _
-    have := hunique (e * e') _ _ hm (hb₀ (e * e'))
-    simp only [← this]
-    exact CFSG.RankThree.PartOne.KE.CTTorus.rootChar_mul _ _ _
-  · intro e b hbe
-    have := hunique e b (b₀ e) hbe (hb₀ e)
-    simp [this]
-
 theorem nine_le_card_ker {Y : Type*} [Group Y] {E : Subgroup Y} (hE : IsElemAbelian 3 E)
     (hcard : Nat.card E = 3 ^ 3) {M : Type*} [Field M] (χ : E →* Mˣ) :
     3 ^ 2 ≤ Nat.card χ.ker := by
@@ -1320,8 +1290,8 @@ theorem hyperGen_of_lines_of_kills {τ : Tag} (hkill : LangPlaneKillsRoot τ) {K
   classical
   have hbE : ∀ e : E₀, ∃ b : Fin τ.rank → (AlgebraicClosure K)ˣ,
       rootDiagUnit τ b = ((diagMap D).comp E₀.subtype) e := fun e =>
-    exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D e.2)
-  obtain ⟨χ, hχ⟩ := exists_rootCharHom' ((diagMap D).comp E₀.subtype) hbE σ
+    StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D e.2)
+  obtain ⟨χ, hχ⟩ := Curtis.Coordinator.AnisoE7.exists_rootCharHom ((diagMap D).comp E₀.subtype) hbE σ
   set F : Subgroup (adjointGroup τ K) := χ.ker.map E₀.subtype with hFdef
   have hFE : F ≤ E₀ := by
     rintro _ ⟨z, -, rfl⟩
@@ -1406,19 +1376,6 @@ theorem e8w0Word_fold : ∀ k : Fin Tag.E8.rank,
     e8w0Word.foldr (reflect Tag.E8) (Pi.single k 1) = -Pi.single k 1 := by
   decide +kernel
 
-theorem smul_eq_neg_of_single {τ : Tag} {w : WeylGroup τ}
-    (h : ∀ k : Fin τ.rank, w • (Pi.single k 1 : Fin τ.rank → ℤ) = -Pi.single k 1)
-    (u : Fin τ.rank → ℤ) : w • u = -u := by
-  classical
-  have hu : u = ∑ k, u k • (Pi.single k 1 : Fin τ.rank → ℤ) := by
-    ext i
-    simp [Finset.sum_apply, Pi.single_apply]
-  conv_lhs => rw [hu]
-  conv_rhs => rw [hu]
-  rw [Finset.smul_sum, ← Finset.sum_neg_distrib]
-  refine Finset.sum_congr rfl fun k _ => ?_
-  rw [smul_comm, h k, smul_neg]
-
 theorem e7w0_smul (u : Fin Tag.E7.rank → ℤ) : wordW Tag.E7 e7w0Word • u = -u :=
   smul_eq_neg_of_single (fun k => by rw [wordW_smul_foldr_E7, e7w0Word_fold]) u
 
@@ -1446,7 +1403,7 @@ theorem exists_params_of_datum_two {τ : Tag} {K : Type} [Field K] [Finite K]
     CFSG.LieType.Chevalley.rootDiagUnit_injective
   have hrange : E₀.map (diagMap D) ≤ (rootDiagUnitHom τ (AlgebraicClosure K)).range := by
     rintro _ ⟨x, hx, rfl⟩
-    obtain ⟨a, ha⟩ := exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D hx)
+    obtain ⟨a, ha⟩ := StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D hx)
     exact ⟨a, ha⟩
   have hAmap : A.map (rootDiagUnitHom τ (AlgebraicClosure K)) = E₀.map (diagMap D) :=
     Subgroup.map_comap_eq_self hrange
@@ -1468,14 +1425,14 @@ theorem exists_params_of_datum_two {τ : Tag} {K : Type} [Field K] [Finite K]
     push Not at h
     apply hreg α hα
     intro x hx
-    obtain ⟨a, ha⟩ := exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D hx)
+    obtain ⟨a, ha⟩ := StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D hx)
     exact ⟨a, by rw [ha, diagMap_apply], h a ((hmemA a).2 ⟨x, hx, ha.symm⟩)⟩
   have htw : ∀ a ∈ A, ∀ v, rootChar a (D.w • v) =
       rootChar (fun i => Units.map D.Fr.toMonoidHom (a i)) v := by
     intro a ha v
     obtain ⟨x, hx, hxa⟩ := (hmemA a).1 ha
     have hT := (mem_twistedTorusOf.1 (SeitzExcOpenRest5.diagMap_mem_twistedTorus D hx)).2
-    rw [hxa, CFSG.HardMathSupport.Timmesfeld.CrossChar.units_map_entrywiseHom_rootDiagUnit] at hT
+    rw [hxa, RankThree.PartOne.KE.qplus_map_rootDiagUnit] at hT
     exact (rootDiagUnit_eq_conj_canonicalRep_iff a _ D.w).1 hT.symm v
   have hcube : ∀ a ∈ A, ∀ i, a i ^ 3 = 1 := fun a ha i => by
     simpa using congrFun (hA3 a ha) i
@@ -1483,11 +1440,11 @@ theorem exists_params_of_datum_two {τ : Tag} {K : Type} [Field K] [Finite K]
     intro a ha
     funext i
     have e : Units.map D.Fr.toMonoidHom (a i) = a i ^ Nat.card K := Units.ext (by simp [D.hFr])
-    rw [e, SeitzExcOpenRest5.Aux.pow_mod_three_of_cube (hcube a ha i), hK, Pi.inv_apply]
+    rw [e, pow_eq_pow_mod_three (hcube a ha i), hK, Pi.inv_apply]
     refine eq_inv_of_mul_eq_one_left ?_
     rw [← pow_succ, hcube a ha i]
   refine ⟨A, hA, hA3, hreg', fun a ha v => ?_⟩
-  rw [htw a ha v, hFa a ha, SeitzExcOpenRest5.Aux.rootChar_inv']
+  rw [htw a ha v, hFa a ha, C14Torus.rootChar_inv_left]
 
 theorem e7_regular_neg_datum_conj {K : Type} [Field K] [Finite K] (hK : Nat.card K % 3 = 2)
     {E₀ : Subgroup (adjointGroup Tag.E7 K)} (hE₀ : IsElemAbelian 3 E₀) (hc : Nat.card E₀ = 3 ^ 3)
@@ -1497,7 +1454,7 @@ theorem e7_regular_neg_datum_conj {K : Type} [Field K] [Finite K] (hK : Nat.card
   obtain ⟨A, hA, hA3, hreg', htw⟩ := exists_params_of_datum_two hK hE₀ hc D hreg
   have hy : ∀ a ∈ A, ∀ v, rootChar a ((wordW Tag.E7 e7w0Word * D.w) • v) = rootChar a v := by
     intro a ha v
-    rw [mul_smul, e7w0_smul, SeitzExcOpenRest5.Aux.rootChar_neg', htw a ha v, inv_inv]
+    rw [mul_smul, e7w0_smul, ClassicalInvolution.G2D4Models.rootChar_neg_inv, htw a ha v, inv_inv]
   have hy1 : wordW Tag.E7 e7w0Word * D.w ≠ 1 := by
     intro h1
     obtain ⟨u, hu⟩ := hw
@@ -1518,7 +1475,7 @@ theorem e8_regular_neg_datum_conj {K : Type} [Field K] [Finite K] (hK : Nat.card
   obtain ⟨A, hA, hA3, hreg', htw⟩ := exists_params_of_datum_two hK hE₀ hc D hreg
   have hy : ∀ a ∈ A, ∀ v, rootChar a ((wordW Tag.E8 e8w0Word * D.w) • v) = rootChar a v := by
     intro a ha v
-    rw [mul_smul, e8w0_smul, SeitzExcOpenRest5.Aux.rootChar_neg', htw a ha v, inv_inv]
+    rw [mul_smul, e8w0_smul, ClassicalInvolution.G2D4Models.rootChar_neg_inv, htw a ha v, inv_inv]
   have hy1 : wordW Tag.E8 e8w0Word * D.w ≠ 1 := by
     intro h1
     obtain ⟨u, hu⟩ := hw
@@ -1634,7 +1591,7 @@ theorem e8ToralNegTwistRest_of_rest (h : E8NegCThreeRest) :
 theorem e7NegCThreeRest_of_lineRest (h : E7NegCLineRest) : E7NegCThreeRest := by
   intro K _ _ hK hs E₀ hE₀ hc hN D hreg hD
   have : IsSimpleGroup ↥(adjointGroup Tag.E7 K) :=
-    isSimpleGroup_adjointGroup_of_isQuasisimple
+    SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple
       (CFSG.LieType.Simplicity.isQuasisimple_adjointGroup_e7 K)
   obtain ⟨σ, hσ, hlines⟩ := h K hK hs E₀ hE₀ hc hN D hreg hD
   exact hyperGen_of_lines_of_kills langPlaneKillsRoot_E7 (by omega) hE₀ hc D hσ hlines
@@ -1642,7 +1599,7 @@ theorem e7NegCThreeRest_of_lineRest (h : E7NegCLineRest) : E7NegCThreeRest := by
 theorem e8NegCThreeRest_of_lineRest (h : E8NegCLineRest) : E8NegCThreeRest := by
   intro K _ _ hK hs E₀ hE₀ hc hN D hreg hD
   have : IsSimpleGroup ↥(adjointGroup Tag.E8 K) :=
-    isSimpleGroup_adjointGroup_of_isQuasisimple (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_e8 K)
+    SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_e8 K)
   obtain ⟨σ, hσ, hlines⟩ := h K hK hs E₀ hE₀ hc hN D hreg hD
   exact hyperGen_of_lines_of_kills langPlaneKillsRoot_E8 (by omega) hE₀ hc D hσ hlines
 

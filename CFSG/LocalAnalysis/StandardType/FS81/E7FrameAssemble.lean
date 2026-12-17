@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.FS81.ConstructYE7
 public import CFSG.ClassicalInvolution.Models.LinearPairs.Pairs
 public import CFSG.LieType.Chevalley.LangRootRankOneTorus
 public import CFSG.Sporadic.Th.Max3.Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -64,11 +65,6 @@ theorem tr_pair (ψ : ↥L7 ≃* ↥K) {W X Y : Subgroup (ModGL .E7 (ZMod 2))} (
     (linearBlockStandardPair_subgroupOf hX hY h) (K.subtype.comp ψ.toMonoidHom)
     (Subtype.val_injective.comp ψ.injective)⟩
 
-theorem pair_conj {W U V : Subgroup G} (h : LinearBlockStandardPair (ZMod 2) W U V) (g : G) :
-    LinearBlockStandardPair (ZMod 2) (W.map (MulAut.conj g).toMonoidHom)
-      (U.map (MulAut.conj g).toMonoidHom) (V.map (MulAut.conj g).toMonoidHom) :=
-  CFSG.ClassicalInvolution.Models.linearBlockStandardPair_map h _ (MulAut.conj g).injective
-
 theorem commute_conj {U V : Subgroup G} (h : ∀ a ∈ U, ∀ c ∈ V, a * c = c * a) (g : G) :
     ∀ a ∈ U.map (MulAut.conj g).toMonoidHom, ∀ c ∈ V.map (MulAut.conj g).toMonoidHom,
       a * c = c * a := by
@@ -77,19 +73,6 @@ theorem commute_conj {U V : Subgroup G} (h : ∀ a ∈ U, ∀ c ∈ V, a * c = c
   calc g * a * g⁻¹ * (g * c * g⁻¹) = g * (a * c) * g⁻¹ := by group
     _ = g * (c * a) * g⁻¹ := by rw [h a ha c hc]
     _ = g * c * g⁻¹ * (g * a * g⁻¹) := by group
-
-theorem map_conj_inv_map_conj (X : Subgroup G) (g : G) :
-    (X.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = X := by
-  rw [Subgroup.map_map]
-  convert Subgroup.map_id X
-  ext x
-  simp only [MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom, Function.comp_apply,
-    MulAut.conj_apply, MonoidHom.id_apply]
-  group
-
-theorem map_conj_map_conj_inv (X : Subgroup G) (g : G) :
-    (X.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = X := by
-  simpa using map_conj_inv_map_conj X g⁻¹
 
 section Frame
 
@@ -122,7 +105,7 @@ theorem e7Frame_inv_of_sigma {b₀ : G}
   obtain ⟨hθc, ⟨Wμ, hμθ⟩, hθgen, hθL, -, hμM, -⟩ := hH
   have back : ∀ {X Y : Subgroup G}, X.map (MulAut.conj σ).toMonoidHom = Y →
       X = Y.map (MulAut.conj σ⁻¹).toMonoidHom := fun {X Y} h => by
-    rw [← h, map_conj_inv_map_conj]
+    rw [← h, ggQ2s08t1c_map_conj_map_conj_inv]
   obtain ⟨U, hU7, hUi⟩ : ∃ U : Fin 8 → Subgroup G,
       U (Fin.last 7) = (tr ψ (J theta)).map (MulAut.conj σ⁻¹).toMonoidHom ∧
         ∀ i : Fin 7, U i.castSucc = tr ψ (Jn i) :=
@@ -187,7 +170,7 @@ theorem e7Frame_inv_of_sigma {b₀ : G}
         subst hi
         rw [hUi, hU7, back h6]
         obtain ⟨W, hW⟩ := tr_pair ψ (hμM.trans inf_le_left) hθL hμθ
-        exact ⟨_, pair_conj hW σ⁻¹⟩
+        exact ⟨_, D6M.pair_map_conj hW σ⁻¹⟩
       | cast j =>
         rw [hUi, hUi]
         obtain ⟨W, hW⟩ := hpair i j hij
@@ -203,7 +186,7 @@ theorem e7Frame_inv_of_sigma {b₀ : G}
       rw [← hM]
       exact Subgroup.map_mono ((tr_le_K ψ _).trans hKU)
     have hθV : tr ψ (J theta) ≤ (⨆ k, U k).map (MulAut.conj σ).toMonoidHom := by
-      rw [← map_conj_map_conj_inv (tr ψ (J theta)) σ, ← hU7]
+      rw [← map_conj_cancel (tr ψ (J theta)) σ, ← hU7]
       exact Subgroup.map_mono (le_iSup U _)
     have h0V : tr ψ (Jn 0) ≤ (⨆ k, U k).map (MulAut.conj σ).toMonoidHom := by
       rw [← le_pull_iff ψ (hJL 0)]
@@ -219,11 +202,11 @@ theorem e7Frame_inv_of_sigma {b₀ : G}
       rw [SetLike.mem_coe, Subgroup.mem_comap, e, map_mul, map_mul, map_inv]
       exact mul_mem (mul_mem hm' hx') (inv_mem hm')
     have := Subgroup.map_mono (f := (MulAut.conj σ⁻¹).toMonoidHom) h0V
-    rw [map_conj_inv_map_conj, ← back h0'] at this
+    rw [ggQ2s08t1c_map_conj_map_conj_inv, ← back h0'] at this
     exact this hb₀
   have hg : σ⁻¹ * b₀ * σ⁻¹⁻¹ ∈ K := by
     have : K₀.map (MulAut.conj σ⁻¹).toMonoidHom = tr ψ (Jn 0) := by
-      rw [← h0, map_conj_inv_map_conj]
+      rw [← h0, ggQ2s08t1c_map_conj_map_conj_inv]
     apply tr_le_K ψ (Jn 0)
     rw [← this]
     exact ⟨b₀, hb₀, rfl⟩

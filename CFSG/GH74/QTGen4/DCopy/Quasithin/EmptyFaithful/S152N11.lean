@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S152N11
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.EmptyFaithful.S152NTrans
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.EmptyFaithful.S152Stmts
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -28,10 +32,10 @@ theorem stageLemma15211_of_F4 (h15112 : StageLemma15112) (h15208 : StageLemma152
   have hord' := hord G T Mc M hs H hH A hAΔ
   have hAT : ¬ A ≤ T := fun hle => hBnot ⟨A, hAΔ, hle, hBA⟩
   subst hBA
-  have hQT : pCoreOf 2 H ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hTsyl
+  have hQT : pCoreOf 2 H ≤ T := pCoreOf_le_of_isSylowTwoOf hTsyl
   have hBT : A ⊓ pCoreOf 2 H ≤ T := inf_le_right.trans hQT
   have hBM : A ⊓ pCoreOf 2 H ≤ M := hBT.trans hTM
-  have hBe : IsElemAbelian 2 (A ⊓ pCoreOf 2 H) := isElemAbelian_mono151 inf_le_left hAΔ.1.2.1
+  have hBe : IsElemAbelian 2 (A ⊓ pCoreOf 2 H) := HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le inf_le_left hAΔ.1.2.1
   have hVU : V154 T Mc M ≤ conjClosure (V154 T Mc M) H := le_conjClosure _ _
   have hAH : A ≤ H := hAΔ.1.1
   have hne : ⁅V154 T Mc M, A ⊓ pCoreOf 2 H⁆ ≠ ⊥ :=
@@ -46,9 +50,9 @@ theorem stageLemma15211_of_F4 (h15112 : StageLemma15112) (h15208 : StageLemma152
   obtain ⟨-, -, hcard, hnorm⟩ := h15210 G T Mc M hs _ hqT
   rw [commutator_preOn_autOn hVe hTN hBT] at hcard hnorm
   have hZV : ⁅V154 T Mc M, A ⊓ pCoreOf 2 H⁆ ≤ V154 T Mc M :=
-    commutator_le_of_le_normalizer (hBM.trans hMN)
+    commutator_le_left_of_le_normalizer (hBM.trans hMN)
   have hZe : IsElemAbelian 2 (⁅V154 T Mc M, A ⊓ pCoreOf 2 H⁆ : Subgroup G) :=
-    isElemAbelian_mono151 hZV hVe
+    HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le hZV hVe
   have hAZ : A ≤ Subgroup.centralizer ((⁅V154 T Mc M, A ⊓ pCoreOf 2 H⁆ : Subgroup G) : Set G) := by
     exact le_centralizer_of_commutator_eq_bot (le_bot_iff.mp
       ((Subgroup.commutator_mono (Subgroup.commutator_mono hVU inf_le_left) le_rfl).trans

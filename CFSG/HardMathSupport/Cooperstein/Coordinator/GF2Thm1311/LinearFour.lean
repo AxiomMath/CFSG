@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.GF2Thm1311.LinearFamily
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherGraphFieldInvolution
 import CFSG.RankThree.PartOne.S11d.OutLinear
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

@@ -75,11 +75,8 @@ theorem okAll7_sound {A O E : List (Perm (Fin 8))} (h : okAll7 A O E = true) : s
   simp only [hc, ite_true] at h1
   exact okB7_sound h1
 
-theorem okAll7_true : okAll7 a4L7 oddL7 evenL7 = true :=
-  Certificates.certificate5094
-
 theorem searchAll7_true :
-    searchAll7 a4L7 oddL7 evenL7 := okAll7_sound okAll7_true
+    searchAll7 a4L7 oddL7 evenL7 := okAll7_sound Certificates.certificate5094
 
 theorem moore_finite_seven
     (c : Perm (Fin 8)) (hc : c = cEnd7) (s1 sg s2 s3 s4 s5 : Perm (Fin 8))

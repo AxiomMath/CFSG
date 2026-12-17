@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.L53Even
 public import CFSG.GH74.GLS.Stage2.Signalizer.L53Crit
 public import CFSG.GH74.GLS.Stage2.Signalizer.L53Kfam
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -42,8 +43,8 @@ theorem exists_target [Finite M] {p : ℕ} [Fact p.Prime] {T A S : Subgroup M} (
       by_contra hc
       push Not at hc
       exact hnbad (gen_le hc)
-    obtain ⟨g, hgB, hgT⟩ := IsConcreteLE.not_le_iff_exists.mp hBT
-    have hBcl := Kfam_subset_classTwo S _ hB
+    obtain ⟨g, hgB, hgT⟩ := not_le_iff_exists_mem_notMem.mp hBT
+    have hBcl := Bender.Thm2.Kfam_subset_classTwo S _ hB
     have hgS : g ∈ S := hBcl.1 hgB
     by_cases hk : Even k
     · rw [Kfam_succ_even S hk] at hB
@@ -58,7 +59,7 @@ theorem exists_target [Finite M] {p : ℕ} [Fact p.Prime] {T A S : Subgroup M} (
         refine hall A' ⟨hA'A.trans (hS.leT.trans hTS), ?_⟩ (hA'A.trans hAQ) hBA' h1 h2
         exact le_bot_iff.mp ((Subgroup.commutator_mono (Subgroup.commutator_mono hA'A hA'A)
           hA'A).trans hAS.2.le)
-      · obtain ⟨g', hg', hg'T⟩ := IsConcreteLE.not_le_iff_exists.mp hZB
+      · obtain ⟨g', hg', hg'T⟩ := not_le_iff_exists_mem_notMem.mp hZB
         refine target_of_quad hS (hBcl.1 hg'.1) hg'T fun X Y hc hXA x hx => ?_
         rw [quad_of_zB hAB hg' x (hXA hx)]
         exact Y.one_mem
@@ -102,7 +103,7 @@ theorem exists_target [Finite M] {p : ℕ} [Fact p.Prime] {T A S : Subgroup M} (
       have hA' : A ∉ Klow S (gen (Kfam S 0)) := by
         rwa [Kfam_succ_even S (by decide : Even 0)] at hA
       have hQ₀ : gen (Kfam S 0) ≤ normalizer (A : Set M) :=
-        le_top.trans (normalizer_top_of_normal hAn)
+        le_top.trans (gmi_top_le_normalizer hAn)
       by_contra hT
       apply hA'
       refine ⟨hAS, hQ₀, ?_⟩

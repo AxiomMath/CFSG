@@ -25,18 +25,11 @@ open CFSG.GH74.M12 (Asc03Hyp)
 @[expose] def NormEb (σ : Perm (Fin 6)) : Bool :=
   E6l.all fun e => D6l.any fun d' => σ * e == d' * σ
 
-theorem D6l_nodup : D6l.Nodup :=
-  Certificates.certificate17036.1
-theorem D6l_mul : ∀ d ∈ D6l, ∀ d' ∈ D6l, d * d' ∈ D6l :=
-  Certificates.certificate17036.2.1
-theorem D6l_inv : ∀ d ∈ D6l, d⁻¹ ∈ D6l :=
-  Certificates.certificate17036.2.2
-
 @[expose] def D6 : Subgroup (Perm (Fin 6)) where
   carrier := {d | d ∈ D6l}
   one_mem' := by decide +kernel
-  mul_mem' := fun {a b} ha hb => D6l_mul a ha b hb
-  inv_mem' := fun {a} ha => D6l_inv a ha
+  mul_mem' := fun {a b} ha hb => CertificateChecks.Batch17036.D6l_mul_1 a ha b hb
+  inv_mem' := fun {a} ha => CertificateChecks.Batch17036.D6l_inv_2 a ha
 
 theorem mem_D6 {d : Perm (Fin 6)} : d ∈ D6 ↔ d ∈ D6l := Iff.rfl
 

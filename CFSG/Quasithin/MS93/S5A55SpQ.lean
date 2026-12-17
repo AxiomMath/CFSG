@@ -4,6 +4,9 @@ public import CFSG.Quasithin.MS93.S5A55SpT
 public import CFSG.Quasithin.MS93.S5A56Hat
 public import CFSG.Quasithin.MS93.S5A55Stmt
 public import CFSG.Quasithin.MS93.S5A56L
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -28,11 +31,6 @@ theorem mul_mem_commutator_of_not (hq2 : Nat.card F = 2) {a b : Sp4 F}
   obtain ⟨c⟩ := nonempty_ringEquiv_of_card_two hq2
   rw [Subgroup.mul_mem_iff_of_index_two (index_commutator c)]
   exact iff_of_false ha hb
-
-omit [CharP F 2] in
-theorem transv_one_not_mem (hq2 : Nat.card F = 2) {v : V4 F} (hv : v ≠ 0) :
-    transv v 1 ∉ commutator (Sp4 F) :=
-  transv_not_mem_commutator_of_card_two hq2 hv 1 one_ne_zero
 
 omit [CharP F 2] in
 theorem transv_mul_transv_mem (hq2 : Nat.card F = 2) {u v : V4 F} (hu : u ≠ 0) (hv : v ≠ 0) :
@@ -94,7 +92,7 @@ theorem wq_map_conj_eq {a b : Sp4 F} (hab : a⁻¹ * b ∈ MSP.stab (ln₀ F)) :
     · refine ⟨(a⁻¹ * b)⁻¹ * k * (a⁻¹ * b)⁻¹⁻¹, conj_mem_wq (inv_mem hab) hk, ?_⟩
       change (a⁻¹ * b) * ((a⁻¹ * b)⁻¹ * k * (a⁻¹ * b)⁻¹⁻¹) * (a⁻¹ * b)⁻¹ = k
       group
-  rw [show b = a * (a⁻¹ * b) by group, ← map_conj_map_conj', hW]
+  rw [show b = a * (a⁻¹ * b) by group, ← Subgroup.map_conj_map_conj, hW]
 
 omit [CharP F 2] in
 theorem exists_lam_of_two (hq2 : Nat.card F = 2) {Y : Subgroup (Sp4 F)} {z : Sp4 F}
@@ -102,7 +100,7 @@ theorem exists_lam_of_two (hq2 : Nat.card F = 2) {Y : Subgroup (Sp4 F)} {z : Sp4
     (hbd : mat z (.inl 0) (.inr 0) ≠ 0 ∨ mat z (.inl 1) (.inr 1) ≠ 0) :
     ∃ ν : F, ∀ s : F, ∃ y ∈ Y, y ∈ Q₁ F ∧
       mat y (.inl 0) (.inr 0) + ν ^ 2 * mat y (.inl 1) (.inr 1) = s := by
-  have h01 := eq_zero_or_eq_one_of_card_two hq2
+  have h01 := eq_zero_or_eq_one_of_card hq2
   have h1 : ∀ ν : F,
       mat (1 : Sp4 F) (.inl 0) (.inr 0) + ν ^ 2 * mat (1 : Sp4 F) (.inl 1) (.inr 1) = 0 := by
     intro ν
@@ -124,7 +122,7 @@ theorem eq_one_or_eq_xAlt (hq2 : Nat.card F = 2) {k : Sp4 F} (hk : k ∈ Q₁ F)
     (hb : mat k (.inl 0) (.inr 0) = 0) (hd : mat k (.inl 1) (.inr 1) = 0) :
     k = 1 ∨ k = xAlt F := by
   obtain ⟨x0, x1, x2⟩ := entry_xAlt (F := F)
-  rcases eq_zero_or_eq_one_of_card_two hq2 (mat k (.inl 0) (.inr 1)) with hc | hc
+  rcases eq_zero_or_eq_one_of_card hq2 (mat k (.inl 0) (.inr 1)) with hc | hc
   · exact Or.inl (eq_of_mem_Q₁ hk (one_mem _) (by rw [hb, entry_one]) (by rw [hc, entry_one])
       (by rw [hd, entry_one]))
   · exact Or.inr (eq_of_mem_Q₁ hk xAlt_mem_Q₁ (by rw [hb, x0]) (by rw [hc, x1]) (by rw [hd, x2]))
@@ -260,7 +258,7 @@ theorem top_of_xAlt_mem (hq2 : Nat.card F = 2) {R A₀ D Z : Subgroup (Sp4 F)}
       Or.inr (xAlt_not_mem_commutator hq2), Or.inl xAlt_mem_Q₁⟩
     ⟨u₀, Subgroup.mem_sup_left (hDR hu₀D), hu₀⟩
   have := congrArg (Subgroup.map (MulAut.conj (gEl ν ν)⁻¹).toMonoidHom) htop
-  rwa [Subgroup.map_sup, map_conj_map_conj', inv_mul_cancel, map_conj_one,
+  rwa [Subgroup.map_sup, Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one',
     Subgroup.map_top_of_surjective _ (MulAut.conj _).surjective] at this
 
 theorem nuE_zero : nuE (0 : F) = 1 :=
@@ -334,13 +332,13 @@ theorem top_of_wq (hq2 : Nat.card F = 2) {R Z : Subgroup (Sp4 F)} (hWR : wq F �
       transv_mul_transv_mem hq2 e₁_ne_zero e₁_add_e₂_ne_zero⟩
   have hcomm : commutator (Sp4 F) ≤ H.map (MulAut.conj (yEl F)).toMonoidHom := by
     refine (commutator_le_sup_w2 hq2 h₁ h₂).trans (sup_le (sup_le ?_ ?_) ?_)
-    · rw [← wq_map_conj_eq hc3, ← map_conj_map_conj']
+    · rw [← wq_map_conj_eq hc3, ← Subgroup.map_conj_map_conj]
       exact Subgroup.map_mono (S59.map_conj_le_of_mem (hWZ.trans le_sup_right) hmH)
     · have e := wq_map_conj_eq (F := F) hc1
-      rw [map_conj_one] at e
+      rw [map_conj_one'] at e
       rw [← e]
       exact Subgroup.map_mono (hWZ.trans le_sup_right)
-    · rw [← wq_map_conj_eq hc2, ← map_conj_map_conj']
+    · rw [← wq_map_conj_eq hc2, ← Subgroup.map_conj_map_conj]
       exact Subgroup.map_mono ((Subgroup.map_mono hWR).trans le_sup_left)
   have hcH : commutator (Sp4 F) ≤ H := commutator_le_of_map_conj (yEl F) hcomm
   have hmo : t * nuE 1 * t⁻¹ ∉ commutator (Sp4 F) := fun h => nuE_one_not_mem_commutator hq2 (by
@@ -367,7 +365,7 @@ theorem wq_le_of_xAlt_not_mem (hq2 : Nat.card F = 2) {R A₀ Z : Subgroup (Sp4 F
     (hxA : xAlt F ∉ A₀) : wq F ≤ R ∧ nuE 1 ∈ R ∧ wq F ≤ Z := by
   have : Finite F := Nat.finite_of_card_ne_zero (by omega)
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have h01 := eq_zero_or_eq_one_of_card_two hq2
+  have h01 := eq_zero_or_eq_one_of_card hq2
   have hRt : ∀ r ∈ R, mat r (.inl 1) (.inl 1) = 1 := fun r hr => by
     obtain ⟨n, hn⟩ := hR ⟨r, hr⟩
     exact entry_e₂_eq_one (hRl hr) (hRe r hr) (by simpa using congrArg Subtype.val hn)
@@ -383,9 +381,9 @@ theorem wq_le_of_xAlt_not_mem (hq2 : Nat.card F = 2) {R A₀ Z : Subgroup (Sp4 F
     simp only at e1 e2
     have hk : (x : Sp4 F) * (y : Sp4 F)⁻¹ ∈ A₀ := mul_mem x.2 (inv_mem y.2)
     have hb : mat ((x : Sp4 F) * (y : Sp4 F)⁻¹) (.inl 0) (.inr 0) = 0 := by
-      rw [entry_mul_inv_of_mem_Q₁ (hA₀Q x.2) (hA₀Q y.2), e1, sub_self]
+      rw [S37L.entry_mul_inv_of_mem_Q₁ (hA₀Q x.2) (hA₀Q y.2), e1, sub_self]
     have hd : mat ((x : Sp4 F) * (y : Sp4 F)⁻¹) (.inl 1) (.inr 1) = 0 := by
-      rw [entry_mul_inv_of_mem_Q₁ (hA₀Q x.2) (hA₀Q y.2), e2, sub_self]
+      rw [S37L.entry_mul_inv_of_mem_Q₁ (hA₀Q x.2) (hA₀Q y.2), e2, sub_self]
     rcases eq_one_or_eq_xAlt hq2 (hA₀Q hk) hb hd with h | h
     · exact Subtype.ext (mul_inv_eq_one.1 h)
     · exact absurd (h ▸ hk) hxA
@@ -597,7 +595,7 @@ theorem sp4Case55Std_of_card_two (hq2 : Nat.card F = 2) [Fintype F] : Sp4Case55S
 theorem sp4Case55_holds : Sp4Case55 := by
   intro F _ _ _ R A₀ D Z l hR hA hl hRl hA₀l hA₀c h51 hodd hDR hDn hAD hDnc hZR hZ
   have hstd : Sp4Case55Std F := by
-    rcases card_eq_two_or_four_le (F := F) with h2 | h4
+    rcases spFlag_card_eq_two_or_four_le (K := F) with h2 | h4
     · exact sp4Case55Std_of_card_two h2
     · exact sp4Case55Std_of_two_lt (by omega)
   exact sp4Case55_of_std hstd R A₀ D Z l hR hA hl hRl hA₀l hA₀c h51 hodd hDR hDn hAD hDnc hZR hZ

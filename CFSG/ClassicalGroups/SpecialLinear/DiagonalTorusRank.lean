@@ -201,7 +201,7 @@ theorem toLin'_diagGen_zpow_single (t : Fˣ) (hn : 4 ≤ n) (i : Fin 3) (a : ℤ
         (Pi.single (threeToFin hn i) 1) =
       Pi.single (threeToFin hn i)
         (((diagUnit (n := n) (F := F) t hn i ^ a) (threeToFin hn i) : Fˣ) : F) := by
-  rw [SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply, coe_diagGen_zpow,
+  rw [SpecialLinearGroup.toLin'_apply, coe_diagGen_zpow,
     Matrix.diagonal_mulVec_single]
   simp
 
@@ -235,7 +235,7 @@ theorem toLin'_diagGen_single_of_ne (t : Fˣ) (hn : 4 ≤ n) {i j : Fin 3} (hij 
     have := congrArg Fin.val h
     simp [threeIndex, threeToFin] at this
     omega
-  rw [SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply, coe_diagGen,
+  rw [SpecialLinearGroup.toLin'_apply, coe_diagGen,
     Matrix.diagonal_mulVec_single]
   have hval : diagUnit (n := n) (F := F) t hn i (threeToFin hn j) = 1 :=
     diagUnit_of_ne t hn i hpj.symm hqj.symm

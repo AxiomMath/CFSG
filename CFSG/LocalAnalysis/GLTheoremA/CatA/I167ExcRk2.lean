@@ -44,7 +44,7 @@ theorem exists_elemAbelian_nine_of_isLnA {S : Type} [Group S] {n : ℕ} (hn : 5 
         let : Finite K := hKfin
         have hK2 : Nat.card K = 2 := hKcard.trans hq2
         have : CharP K 2 :=
-          CFSG.QuasithinUnique.Setup.Family.charP_two_of_card (f := 1) (by simpa using hK2)
+          HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by simpa using hK2)
         have ePSL : Matrix.ProjectiveSpecialLinearGroup (Fin (r + 1)) K ≃* S :=
           (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj (r + 1) K).trans eModel.symm
         exact CFSG.AGLEmbedding.BlockCyc.hasE9_psl_of_three_le (m := r) hr3 (F := K) ePSL
@@ -164,7 +164,7 @@ private theorem exists_elemAbelian_sq_of_isOmPA_aux3 {S : Type} [Group S] {p k :
     exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 h3
   have hK2 : Nat.card K = 2 := by simpa [hk1] using hKcard
   have : CharP K 2 :=
-    CFSG.QuasithinUnique.Setup.Family.charP_two_of_card (f := 1) hK2
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) hK2
   have ePSL : Matrix.ProjectiveSpecialLinearGroup (Fin 4) K ≃* S :=
     (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 4 K).trans eModel.symm
   have h9 := CFSG.AGLEmbedding.BlockCyc.hasE9_psl_of_three_le (m := 3) (by norm_num) (F := K) ePSL
@@ -177,7 +177,7 @@ private theorem exists_elemAbelian_sq_of_isOmPA_aux4 {S : Type} [Group S] {p k :
     ∃ E : Subgroup S, IsElemAbelian p E ∧ Nat.card E = p ^ 2 := by
   have hk2 : 2 ≤ k := by omega
   have : CharP K 2 :=
-    CFSG.QuasithinUnique.Setup.Family.charP_two_of_card (f := k) hKcard
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := k) hKcard
   have hK4 : 4 ≤ Nat.card K := by
     rw [hKcard]
     calc 4 = 2 ^ 2 := by norm_num
@@ -194,7 +194,7 @@ private theorem exists_elemAbelian_sq_of_isOmPA_aux4 {S : Type} [Group S] {p k :
   have hSLbot : (StatedScalars (Fin 4) K).subgroupOf (StatedSL 4 K) = ⊥ := by
     rw [← CFSG.Assembly.LowTwoRank.map_center_eq_statedScalars 4 K,
       ← CFSG.LocalAnalysis.ComponentInitial.LinearFlag.scalars_eq_center,
-      CFSG.LocalAnalysis.ComponentInitial.LinearCover.scalars_four_eq_bot,
+      SeitzReduction.OmegaPilot.scalars_four_eq_bot_of_charTwo,
       Subgroup.map_bot]
   let eΩ : StatedProj (StatedOmega (StatedQuadPlus 3 K)) ≃* StatedSL 4 K :=
     ((QuotientGroup.quotientMulEquivOfEq hΩbot).trans QuotientGroup.quotientBot).trans

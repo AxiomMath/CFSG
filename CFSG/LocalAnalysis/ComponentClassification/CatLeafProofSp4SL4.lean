@@ -66,11 +66,6 @@ theorem det_sp4Mat (X : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) : (sp4Mat 
     det_submatrix_equiv_self sp4IndexEquiv X
   rw [sp4Mat, det_mul, det_mul, h2, mul_comm _ X.det, mul_assoc, hD, mul_one]
 
-theorem det_mat_statedSp_two (g : StatedSp 2 F) : (mat 2 F g).det = 1 := by
-  rw [mat_apply]
-  exact SymplecticGroup.det_eq_one (TauCeti.GLSymplectic.mem_iff_mem_symplecticGroup.mp
-    ((CFSG.ClassicalGroups.Symplectic.statedSp_eq_GLSymplectic (n := 2) (K := F)).le g.2))
-
 @[expose] def sp4ToSL4 : StatedSp 2 F →* SL(4, F) where
   toFun g := ⟨sp4Mat (mat 2 F g), by rw [det_sp4Mat, det_mat_statedSp_two]⟩
   map_one' := Subtype.ext (by
@@ -97,11 +92,6 @@ theorem mat_spBlock_zero_tv10 (c : F) :
     mat 2 F (spBlock F 0 (tv 1 0 c)) =
       1 + c • E F (.difference 1 0 (zero_ne_one : (0 : Fin 2) ≠ 1).symm) := by
   rw [spBlock_zero_eq_shortBlock, tv10_eq_sl2Lower, shortBlock_sl2Lower, mat_elt]
-
-theorem tv_val {n : ℕ} {i j : Fin n} (h : i ≠ j) (c : F) :
-    (tv i j c : SL(n, F)).val = 1 + single i j c := by
-  rw [tv_of_ne h]
-  rfl
 
 theorem sp4ToSL4_long_tv01 (c : F) : sp4ToSL4 (spBlock F 1 (tv 0 1 c)) = tv 1 2 c := by
   apply Subtype.ext

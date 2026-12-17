@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -109,83 +113,6 @@ private lemma s16h_block_equivariant {Q : Type} [CommGroup Q] {Λ : Subgroup (Mu
   intro g hg x
   rw [s16h_block_coe, s16h_block_coe, hc g hg (x : Q), P.e_equiv i g hg]
 
-private lemma s16h_hom_zero_or_bij {Q : Type} [CommGroup Q] {Λ : Subgroup (MulAut Q)}
-    {k : ℕ} {I : Fin k → Subgroup Q}
-    (hstab : ∀ i, ∀ g ∈ Λ, ∀ x ∈ I i, g x ∈ I i)
-    (hsimple : ∀ i, I i ≠ ⊥ ∧ ∀ J : Subgroup Q, (∀ g ∈ Λ, ∀ x ∈ J, g x ∈ J) → J ≤ I i →
-      J = ⊥ ∨ J = I i)
-    {i j : Fin k} (φ : I j →* I i)
-    (heq : ∀ g (hg : g ∈ Λ) (x : I j),
-      (φ ⟨g (x : Q), hstab j g hg (x : Q) x.2⟩ : Q) = g (φ x : Q)) :
-    φ = 1 ∨ Function.Bijective φ := by
-  classical
-  let K : Subgroup Q := φ.ker.map (I j).subtype
-  have hK_le : K ≤ I j := by
-    rintro y ⟨a, _, rfl⟩
-    exact a.2
-  have hK_stable : ∀ g ∈ Λ, ∀ y ∈ K, g y ∈ K := by
-    rintro g hg y ⟨a, ha, rfl⟩
-    refine Subgroup.mem_map.mpr ⟨⟨g (a : Q), hstab j g hg (a : Q) a.2⟩, ?_, rfl⟩
-    have h := heq g hg a
-    rw [MonoidHom.mem_ker.mp ha] at h
-    exact Subtype.ext (by simpa using h)
-  let L : Subgroup Q := φ.range.map (I i).subtype
-  have hL_le : L ≤ I i := by
-    rintro y ⟨z, _, rfl⟩
-    exact z.2
-  have hL_stable : ∀ g ∈ Λ, ∀ y ∈ L, g y ∈ L := by
-    rintro g hg y ⟨z, hz, rfl⟩
-    rcases MonoidHom.mem_range.mp hz with ⟨x, rfl⟩
-    exact Subgroup.mem_map.mpr ⟨φ ⟨g (x : Q), hstab j g hg (x : Q) x.2⟩, ⟨_, rfl⟩,
-      heq g hg x⟩
-  by_cases hLbot : L = ⊥
-  · left
-    have hφ1 : φ = 1 := by
-      ext x
-      have hxL : (I i).subtype (φ x) ∈ L :=
-        Subgroup.mem_map.mpr ⟨φ x, ⟨x, rfl⟩, rfl⟩
-      rw [hLbot] at hxL
-      simpa using hxL
-    exact hφ1
-  · right
-    have hL : L = I i := by
-      rcases (hsimple i).2 L hL_stable hL_le with h | h
-      · exact absurd h hLbot
-      · exact h
-    have hφ1_of_K : φ.ker.map (I j).subtype = I j → φ = 1 := by
-      intro htop
-      ext x
-      have hxK : (I j).subtype x ∈ K := by
-        change (I j).subtype x ∈ φ.ker.map (I j).subtype
-        rw [htop]
-        exact x.2
-      rcases Subgroup.mem_map.mp hxK with ⟨a, ha, hax⟩
-      have ha' : a = x := Subtype.ext hax
-      have ha1 : φ a = 1 := by simpa using ha
-      rw [← ha', ha1]
-      rfl
-    have hK : φ.ker = ⊥ := by
-      rcases (hsimple j).2 K hK_stable hK_le with hbot | htop
-      · rw [← le_bot_iff]
-        intro x hx
-        have hxK : (I j).subtype x ∈ K := Subgroup.mem_map.mpr ⟨x, hx, rfl⟩
-        rw [hbot] at hxK
-        exact Subtype.ext (by simpa using hxK)
-      · exfalso
-        apply hLbot
-        have hφ1 : φ = 1 := hφ1_of_K htop
-        change φ.range.map (I i).subtype = ⊥
-        rw [hφ1]
-        simp
-    refine ⟨(MonoidHom.ker_eq_bot_iff φ).mp hK, ?_⟩
-    intro y
-    have hy : (y : Q) ∈ L := by
-      rw [hL]
-      exact y.2
-    rcases Subgroup.mem_map.mp hy with ⟨z, hz, hzy⟩
-    rcases MonoidHom.mem_range.mp hz with ⟨x, hx⟩
-    exact ⟨x, Subtype.ext (by rw [hx]; exact hzy)⟩
-
 private lemma s16h_endomorphism_id {Q : Type} [CommGroup Q] {Λ : Subgroup (MulAut Q)}
     {k : ℕ} {I : Fin k → Subgroup Q} (P : s16h_Proj I Λ)
     (hstab : ∀ i, ∀ g ∈ Λ, ∀ x ∈ I i, g x ∈ I i)
@@ -244,33 +171,6 @@ private lemma s16h_endomorphism_id {Q : Type} [CommGroup Q] {Λ : Subgroup (MulA
     have hx1 : x = 1 := hbij.1 (by rw [hφ1]; rfl)
     exact hxne hx1
 
-private lemma s16h_inv_equivariant {Q : Type} [CommGroup Q] {Λ : Subgroup (MulAut Q)}
-    {k : ℕ} {I : Fin k → Subgroup Q}
-    (hstab : ∀ i, ∀ g ∈ Λ, ∀ x ∈ I i, g x ∈ I i)
-    {i j : Fin k} (φ : I j →* I i) (hbij : Function.Bijective φ)
-    (heq : ∀ g (hg : g ∈ Λ) (x : I j),
-      (φ ⟨g (x : Q), hstab j g hg (x : Q) x.2⟩ : Q) = g (φ x : Q)) :
-    ∀ g (hg : g ∈ Λ) (y : I i),
-      (((MulEquiv.ofBijective φ hbij).symm ⟨g (y : Q), hstab i g hg (y : Q) y.2⟩ : I j) : Q) =
-        g (((MulEquiv.ofBijective φ hbij).symm y : I j) : Q) := by
-  intro g hg y
-  let Φ : I j ≃* I i := MulEquiv.ofBijective φ hbij
-  change ((Φ.symm ⟨g (y : Q), hstab i g hg (y : Q) y.2⟩ : I j) : Q) =
-    g ((Φ.symm y : I j) : Q)
-  rw [show g ((Φ.symm y : I j) : Q) =
-      ((⟨g ((Φ.symm y : I j) : Q), hstab j g hg ((Φ.symm y : I j) : Q) (Φ.symm y).2⟩ :
-        I j) : Q) from rfl]
-  apply congrArg (fun z : I j => (z : Q))
-  apply hbij.1
-  change Φ (Φ.symm ⟨g (y : Q), hstab i g hg (y : Q) y.2⟩) =
-    Φ ⟨g ((Φ.symm y : I j) : Q), hstab j g hg ((Φ.symm y : I j) : Q) (Φ.symm y).2⟩
-  rw [Φ.apply_symm_apply]
-  apply Subtype.ext
-  change (g (y : Q)) = ((φ ⟨g ((Φ.symm y : I j) : Q),
-    hstab j g hg ((Φ.symm y : I j) : Q) (Φ.symm y).2⟩ : I i) : Q)
-  have h2 : φ (Φ.symm y) = y := Φ.apply_symm_apply y
-  rw [heq g hg (Φ.symm y), h2]
-
 private lemma s16h_bijective_unique {Q : Type} [CommGroup Q] {Λ : Subgroup (MulAut Q)}
     {k : ℕ} {I : Fin k → Subgroup Q} (P : s16h_Proj I Λ)
     (hstab : ∀ i, ∀ g ∈ Λ, ∀ x ∈ I i, g x ∈ I i)
@@ -304,7 +204,7 @@ private lemma s16h_bijective_unique {Q : Type} [CommGroup Q] {Λ : Subgroup (Mul
           ⟨g (Ψ x : Q), hstab i g hg (Ψ x : Q) (Ψ x).2⟩ :=
         Subtype.ext (hψe g hg x)
       rw [h1]
-      exact s16h_inv_equivariant hstab φ hφ hφe g hg (Ψ x)
+      exact w1369_s16h_inv_equivariant hstab φ hφ hφe g hg (Ψ x)
     have hτid : τ.toMonoidHom = MonoidHom.id (I j) :=
       s16h_endomorphism_id P hstab hsimple hend τ.toMonoidHom hτbij hτe
     ext x
@@ -323,7 +223,7 @@ private lemma s16h_block_one_or_bij {Q : Type} [CommGroup Q] {Λ : Subgroup (Mul
       J = ⊥ ∨ J = I i)
     {c : MulAut Q} (hc : ∀ g ∈ Λ, ∀ x, c (g x) = g (c x)) (i j : Fin k) :
     s16h_block P c i j = 1 ∨ Function.Bijective (s16h_block P c i j) :=
-  s16h_hom_zero_or_bij hstab hsimple _ (s16h_block_equivariant P hstab hc i j)
+  w1369_s16h_hom_zero_or_bij hstab hsimple _ (s16h_block_equivariant P hstab hc i j)
 
 private noncomputable def s16h_comp_block {Q : Type} [CommGroup Q] {Λ : Subgroup (MulAut Q)}
     {k : ℕ} {I : Fin k → Subgroup Q} (P : s16h_Proj I Λ) (c c' : MulAut Q)
@@ -375,14 +275,6 @@ private lemma s16h_block_prod_formula {Q : Type} [CommGroup Q] {Λ : Subgroup (M
       apply Finset.prod_congr rfl
       intro l _
       rfl
-
-private lemma s16h_pow_even {G : Type} [Group G] {y : G} (hy : y ^ 2 = 1) (m : ℕ) :
-    y ^ (2 * m) = 1 := by
-  rw [pow_mul, hy, one_pow]
-
-private lemma s16h_pow_odd {G : Type} [Group G] {y : G} (hy : y ^ 2 = 1) (m : ℕ) :
-    y ^ (2 * m + 1) = y := by
-  rw [pow_succ, s16h_pow_even hy, one_mul]
 
 private noncomputable def s16h_matrix {Q : Type} [CommGroup Q] {Λ : Subgroup (MulAut Q)}
     {k : ℕ} {I : Fin k → Subgroup Q} (P : s16h_Proj I Λ) (c : MulAut Q) :
@@ -520,7 +412,7 @@ private lemma s16h_block_mul_eq_one_iff {Q : Type} [CommGroup Q] (hQ : ∀ x : Q
       rw [hprod_subset x, hpow]
       rcases heven with ⟨m, hm⟩
       rw [hm]
-      simpa only [two_mul] using s16h_pow_even (hQ _) m
+      simpa only [two_mul] using w1369_s16h_pow_even (hQ _) m
     · have hSempty : S = ∅ := Finset.not_nonempty_iff_eq_empty.mp hS
       ext x
       rw [s16h_block_prod_formula P c c' i j x]
@@ -573,13 +465,6 @@ private lemma s16h_matrix_mul {Q : Type} [CommGroup Q] (hQ : ∀ x : Q, x ^ 2 = 
   · rw [ite_eq_left he, ZMod.natCast_eq_zero_iff_even.mpr he]
   · rw [ite_eq_right he, ZMod.natCast_eq_one_iff_odd.mpr (Nat.not_even_iff_odd.mp he)]
 
-private lemma s16h_cent_comm {Q : Type} [CommGroup Q] {Λ : Subgroup (MulAut Q)}
-    {c : MulAut Q} (hc : c ∈ Subgroup.centralizer (Λ : Set (MulAut Q))) :
-    ∀ g ∈ Λ, ∀ x, c (g x) = g (c x) := by
-  intro g hg x
-  have h := Subgroup.mem_centralizer_iff.mp hc g hg
-  exact (congrArg (fun f : MulAut Q => f x) h).symm
-
 private noncomputable def s16h_matrixHom {Q : Type} [CommGroup Q] (hQ : ∀ x : Q, x ^ 2 = 1)
     {Λ : Subgroup (MulAut Q)} {k : ℕ} {I : Fin k → Subgroup Q} (P : s16h_Proj I Λ)
     (hstab : ∀ i, ∀ g ∈ Λ, ∀ x ∈ I i, g x ∈ I i)
@@ -593,12 +478,12 @@ private noncomputable def s16h_matrixHom {Q : Type} [CommGroup Q] (hQ : ∀ x : 
     { val := s16h_matrix P (c : MulAut Q)
       inv := s16h_matrix P ((c : MulAut Q)⁻¹)
       val_inv := by
-        rw [← s16h_matrix_mul hQ P hstab hsimple hend (s16h_cent_comm c.2)
-          (s16h_cent_comm (Subgroup.inv_mem _ c.2))]
+        rw [← s16h_matrix_mul hQ P hstab hsimple hend (w1369_s16h_cent_comm c.2)
+          (w1369_s16h_cent_comm (Subgroup.inv_mem _ c.2))]
         simp [s16h_matrix_one P hsimple]
       inv_val := by
         rw [← s16h_matrix_mul hQ P hstab hsimple hend
-          (s16h_cent_comm (Subgroup.inv_mem _ c.2)) (s16h_cent_comm c.2)]
+          (w1369_s16h_cent_comm (Subgroup.inv_mem _ c.2)) (w1369_s16h_cent_comm c.2)]
         simp [s16h_matrix_one P hsimple] }
   map_one' := by
     apply Units.ext
@@ -606,7 +491,7 @@ private noncomputable def s16h_matrixHom {Q : Type} [CommGroup Q] (hQ : ∀ x : 
   map_mul' := fun c c' => by
     apply Units.ext
     rw [Units.val_mul]
-    exact s16h_matrix_mul hQ P hstab hsimple hend (s16h_cent_comm c.2) (s16h_cent_comm c'.2)
+    exact s16h_matrix_mul hQ P hstab hsimple hend (w1369_s16h_cent_comm c.2) (w1369_s16h_cent_comm c'.2)
 
 private lemma s16h_matrixHom_eq_one {Q : Type} [CommGroup Q] (_hQ : ∀ x : Q, x ^ 2 = 1)
     {Λ : Subgroup (MulAut Q)} {k : ℕ} {I : Fin k → Subgroup Q} (P : s16h_Proj I Λ)
@@ -619,7 +504,7 @@ private lemma s16h_matrixHom_eq_one {Q : Type} [CommGroup Q] (_hQ : ∀ x : Q, x
     {c : MulAut Q} (hc : c ∈ Subgroup.centralizer (Λ : Set (MulAut Q)))
     (hM : s16h_matrix P c = 1) : c = 1 := by
   classical
-  have hc' := s16h_cent_comm hc
+  have hc' := w1369_s16h_cent_comm hc
   have hdiag : ∀ i, s16h_block P c i i = MonoidHom.id (I i) := by
     intro i
     have hne : s16h_block P c i i ≠ 1 := by
@@ -692,18 +577,6 @@ private lemma s16h_matrixHom_injective {Q : Type} [CommGroup Q] (hQ : ∀ x : Q,
   have h3 : c * c'⁻¹ = 1 := Subtype.ext h2
   rw [mul_inv_eq_one] at h3
   exact h3
-
-private lemma s16h_prime_dvd_168 {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) (h : q ∣ 168) :
-    q = 3 ∨ q = 7 := by
-  have h168 : (168 : ℕ) = 2 ^ 3 * 3 * 7 := by norm_num
-  rw [h168] at h
-  rcases hq.dvd_mul.mp h with h1 | h7
-  · rcases hq.dvd_mul.mp h1 with h2 | h3
-    · have h2' : q ∣ 2 := hq.dvd_of_dvd_pow h2
-      have : q = 2 := (Nat.prime_dvd_prime_iff_eq hq Nat.prime_two).mp h2'
-      exact absurd this hq2
-    · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 3)).mp h3)
-  · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hq (by norm_num : Nat.Prime 7)).mp h7)
 
 theorem s16h_sum_cent_card_le {Q : Type} [CommGroup Q] [Finite Q] (hQ : ∀ x : Q, x ^ 2 = 1)
     {Λ : Subgroup (MulAut Q)} {k : ℕ} (hk : k ≤ 3) {I : Fin k → Subgroup Q}

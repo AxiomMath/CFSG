@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P20o
 public import CFSG.Quasithin.Background.A3Structure314Radical
 public import CFSG.Quasithin.Background.A3Structure312Iso
 public import CFSG.Quasithin.Background.A3Structure313SL2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -40,7 +42,7 @@ theorem uc22p20p_odd_center_bar2 (X : Type) [Group X] [Finite X] :
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hzY]; simp)
   have hle : Subgroup.zpowers (z : X ⧸ CFSG.pCore 2 X) ≤ CFSG.pCore 2 (X ⧸ CFSG.pCore 2 X) :=
     le_sSup ⟨hN, hP⟩
-  have hbot := uc22p20c_pCore_quotient_pCore (H := X) (p := 2)
+  have hbot := ASVolI.a1b4_pCore_quotient_pCore_eq_bot (H := X) (p := 2)
   have hz1 : (z : X ⧸ CFSG.pCore 2 X) = 1 := by
     have h := hle (Subgroup.mem_zpowers (z : X ⧸ CFSG.pCore 2 X))
     rw [hbot] at h
@@ -170,7 +172,7 @@ theorem uc22p20p_sup_elemAbelian {Y : Type} [Group Y] [Finite Y] {A₁ A₂ E₁
       rw [← hsup] at hu hv
       rw [(show Commute u v from setLike_mul_comm hu hv).mul_pow, ihu, ihv, one_mul]
     | inv u hu ihu => rw [inv_pow, ihu, inv_one]
-  · rw [uc22p20d_card_sup E₁ E₂ hc hD, hc₁, hc₂, pow_add]
+  · rw [commutingProduct_card E₁ E₂ hc hD, hc₁, hc₂, pow_add]
 
 
 theorem uc22p20p_embed_rankWit {X Y : Type} [Group X] [Group Y] {A : Subgroup Y} (e : X ≃* ↥A)
@@ -283,17 +285,6 @@ theorem uc22p20p_prod_equiv {Y : Type} [Group Y] {A₁ A₂ : Subgroup Y}
     rw [Subgroup.range_subtype, Subgroup.range_subtype]
     exact disjoint_iff.2 hbot
   exact ⟨(MulEquiv.ofBijective μ ⟨hinj, hsurj⟩).symm⟩
-
-theorem uc22p20p_lieModel_of_center_bot {X : Type} [Group X] {t : StatedLieTag} {m p n : ℕ}
-    (h : Subgroup.center X = ⊥) (hM : LieModel (X ⧸ Subgroup.center X) t m p n) :
-    LieModel X t m p n :=
-  CFSG.Blueprint.LieModel.of_mulEquiv
-    ((QuotientGroup.quotientMulEquivOfEq h).trans QuotientGroup.quotientBot) hM
-
-theorem uc22p20p_isAlt_of_center_bot {X : Type} [Group X] {n : ℕ} (h : Subgroup.center X = ⊥)
-    (hM : IsAlt (X ⧸ Subgroup.center X) n) : IsAlt X n := by
-  obtain ⟨e⟩ := hM
-  exact ⟨((QuotientGroup.quotientMulEquivOfEq h).trans QuotientGroup.quotientBot).symm.trans e⟩
 
 end GroupTheory
 
@@ -450,35 +441,6 @@ end Components
 section TwoComponents
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem uc22p20p_quotCenter_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) :
-    Nonempty ((X ⧸ Subgroup.center X) ≃* (Y ⧸ Subgroup.center Y)) := by
-  have h : (Subgroup.center X).map e.toMonoidHom = Subgroup.center Y := by
-    ext y
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      have hx' : x ∈ Subgroup.center X := hx
-      rw [Subgroup.mem_center_iff] at hx'
-      show e x ∈ Subgroup.center Y
-      rw [Subgroup.mem_center_iff]
-      intro w
-      apply e.symm.injective
-      simpa using hx' (e.symm w)
-    · intro hy
-      refine ⟨e.symm y, ?_, by simp⟩
-      rw [Subgroup.mem_center_iff] at hy
-      show e.symm y ∈ Subgroup.center X
-      rw [Subgroup.mem_center_iff]
-      intro w
-      apply e.injective
-      simpa using hy (e w)
-  exact ⟨QuotientGroup.congr (Subgroup.center X) (Subgroup.center Y) e h⟩
-
-theorem uc22p20p_isSU3_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {f : ℕ}
-    (h : IsSU3 X f) : IsSU3 Y f := by
-  obtain ⟨hq, hU⟩ := h
-  obtain ⟨c⟩ := uc22p20p_quotCenter_equiv e
-  exact ⟨CFSG.Open.IsQuasisimple.of_mulEquiv e.symm hq, CFSG.Blueprint.LieModel.of_mulEquiv c hU⟩
 
 theorem uc22p20p_sylowBar_isSylowOf (D : Data G) {L : Subgroup G} (hL : L ∈ calL D.T D.M) :
     CFSG.ABGLocalTools.IsSylowOf 2 (uc22p20iSylowBar D L) ⊤ := by

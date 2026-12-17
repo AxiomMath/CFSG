@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.OuterStru
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Balance.Defs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Basic
 public import CFSG.Sporadic.Recognition.HSMultiplierCert
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -48,7 +49,7 @@ theorem catalogNoHSOdd_of_kgPumpTableT
     rw [hv1, orderOf_one] at hv
     exact absurd hv (by decide)
   have hMq : CFSG.IsQuasisimple ↥M := hodd.1
-  have hMN : M ≤ N := Induction.Hyp.le_of_perfect_of_index_le_two hidx hMq.1
+  have hMN : M ≤ N := le_of_perfect_of_index_le_two hidx hMq.1
   have hMC : M ≤ centralizer ({v} : Set H) := hM.1
   set M' : Subgroup ↥N := M.subgroupOf N with hM'def
   have hM'le : M' ≤ HSStd.autCentralizer τ := by

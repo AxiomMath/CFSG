@@ -32,16 +32,16 @@ theorem isCyclic_outer_adjointGroup_G2_of_card {p f : ℕ} (hp : p.Prime) (hf : 
     obtain ⟨Θ, -, -, hker, -⟩ :=
       (CFSG.ComponentClassification.UnbalancedCatalog.even_G2_exact_automorphism_normal_form
         hf2 K hK).2
-    exact isCyclic_outer_of_ker_eq_inner Θ hker
+    exact CFSG.Quasithin.H13.NQCat.outer_isCyclic_of_ker_eq_inner Θ hker
   · by_cases hp3 : p = 3
     · subst hp3
       have : CharP K 3 := finite_field_prime_power_characteristic Nat.prime_three hf hK
       have : CharP K CFSG.LieType.Ree.ReeTag.G2.prime := this
       obtain ⟨-, -, ⟨Θ, -, -, hker⟩, -⟩ := G2_three_exact_automorphism_normal_form hf K hK
-      exact isCyclic_outer_of_ker_eq_inner Θ hker
+      exact CFSG.Quasithin.H13.NQCat.outer_isCyclic_of_ker_eq_inner Θ hker
     · obtain ⟨-, Θ, -, -, hker, -⟩ := odd_F4_and_nonexceptional_G2_automorphism_normal_form hp hp2
         hf K hK .G2 (Or.inr ⟨rfl, hp3⟩)
-      exact isCyclic_outer_of_ker_eq_inner Θ hker
+      exact CFSG.Quasithin.H13.NQCat.outer_isCyclic_of_ker_eq_inner Θ hker
 
 theorem isCyclic_outer_of_untwistedModel_G2 {S : Type} [Group S] {p f : ℕ} (hp : p.Prime)
     (hf : 1 ≤ f) (h3 : 3 ≤ p ^ f) (hm : UntwistedChevalleyModel S .G2 (p ^ f)) :
@@ -59,11 +59,11 @@ theorem isCyclic_outer_adjointGroup_F4_of_card {p f : ℕ}
     have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two hf hK
     have : CharP K CFSG.LieType.Ree.ReeTag.F4.prime := this
     obtain ⟨-, -, ⟨Θ, -, -, hker⟩, -⟩ := even_F4_exact_automorphism_normal_form hf K hK
-    exact isCyclic_outer_of_ker_eq_inner Θ hker
+    exact CFSG.Quasithin.H13.NQCat.outer_isCyclic_of_ker_eq_inner Θ hker
   · have : IsCyclic (K ≃+* K) := (card_ringAut_and_isCyclic hp K hK).2
     obtain ⟨-, Θ, -, -, hker, -⟩ := odd_F4_and_nonexceptional_G2_automorphism_normal_form hp hp2
       hf K hK .F4 (Or.inl rfl)
-    exact isCyclic_outer_of_ker_eq_inner Θ hker
+    exact CFSG.Quasithin.H13.NQCat.outer_isCyclic_of_ker_eq_inner Θ hker
 
 theorem isCyclic_outer_of_untwistedModel_F4 {S : Type} [Group S]
     {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (hm : UntwistedChevalleyModel S .F4 (p ^ f)) :
@@ -82,11 +82,11 @@ theorem isCyclic_outer_of_trialityModel {S : Type} [Group S] {p f : ℕ} (hp : p
       obtain ⟨-, -, ⟨Θ, -, -, hker, -⟩, hcyc, -⟩ :=
         even_triality_exact_automorphism_normal_form hf K hK' σ hσ
       have := hcyc
-      exact isCyclic_outer_of_ker_eq_inner Θ hker
+      exact CFSG.Quasithin.H13.NQCat.outer_isCyclic_of_ker_eq_inner Θ hker
     · obtain ⟨-, -, ⟨Θ, -, -, hker, -⟩, hcyc, -⟩ :=
         odd_triality_exact_automorphism_normal_form hp hp2 hf K hK' σ hσ
       have := hcyc
-      exact isCyclic_outer_of_ker_eq_inner Θ hker
+      exact CFSG.Quasithin.H13.NQCat.outer_isCyclic_of_ker_eq_inner Θ hker
   exact isCyclic_outer_congr e
 
 theorem pRank_outer_le_one_of_untwistedModel_E {S : Type} [Group S] [Finite S] {τ : Tag}

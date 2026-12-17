@@ -61,17 +61,6 @@ theorem matAut_mul_left_of_normalizes (hM : IsMatModel D X β ρ σ) (a : MulAut
     simpa using this
   rw [h1, matAut_apply, h2, hM.hρ g' (a v), toAdd_ofAdd, matAut_apply]
 
-theorem closure_rho_eq_top (hd : 0 < d) (hM : IsMatModel D X β ρ σ) :
-    AddSubgroup.closure (Set.range fun g : ↥D =>
-      ((ρ g : Matrix.GeneralLinearGroup (Fin d) F) : Matrix (Fin d) (Fin d) F)) = ⊤ := by
-  refine SqModel.closure_eq_top_of_irr_of_comm hd ⟨1, by simp⟩ ?_ ?_ ?_
-  · rintro _ ⟨g, rfl⟩ _ ⟨h, rfl⟩
-    exact ⟨g * h, by simp⟩
-  · intro W hW
-    exact hM.I_irr W fun g w hw => hW _ ⟨g, rfl⟩ w hw
-  · intro φ hφ
-    exact hM.comm_F φ fun g w => hφ _ ⟨g, rfl⟩ w
-
 end Relations
 
 end CFSG.Quasithin.SwapModel

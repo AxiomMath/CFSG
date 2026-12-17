@@ -111,7 +111,7 @@ theorem u81_exists_basis (u : U4P D L K n p) {r : ℕ} (hr : r.Prime) (hrp : r �
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hBp
   have hcard : Nat.card ↥B ≤ Nat.card (Fin 3 → ZMod r) := by
     rw [hk, Nat.card_fun, Nat.card_zmod, Nat.card_eq_fintype_card (α := Fin 3), Fintype.card_fin]
-    exact Nat.pow_le_pow_right hr.pos ((UC6S846.le_pRank' hr hBM hBel hk).trans hr3)
+    exact Nat.pow_le_pow_right hr.pos ((GLTheoremA.S11.y10xE_le_pRank hr hBM hBel hk).trans hr3)
   have hφ : Function.Injective fun a : Fin 3 → ZMod r => (⟨u81Coord b a, hcm a⟩ : ↥B) :=
     fun a a' h => hinj a a' (congrArg Subtype.val h)
   have hbij := hφ.bijective_of_nat_card_le hcard

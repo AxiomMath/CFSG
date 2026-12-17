@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF79Vocab
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -58,9 +59,6 @@ lemma swap_mem_sup (hA : IsElemAb 3 4 A) (hU₁ : U₁ ≤ A) (hU₂ : U₂ ≤ 
       _ = (u * v)⁻¹ := by rw [this]
 
 variable {σ : G}
-
-omit [Finite G] in
-lemma swap_conj_mul (a b : G) : σ * (a * b) * σ⁻¹ = (σ * a * σ⁻¹) * (σ * b * σ⁻¹) := by group
 
 omit [Finite G] in
 lemma swap_cent (hA : IsElemAb 3 4 A) (hU₁ : U₁ ≤ A) (hU₂ : U₂ ≤ A) (hsup : U₁ ⊔ U₂ = A)

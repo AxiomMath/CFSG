@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Semidihedral.AllPrimeSL2Sections
 public import CFSG.CharacterTheory.Semidihedral.AllPrimeLayerFacts
 public import CFSG.GroupTheory.QuasiDihedralFusion.Classes
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.QCover
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -18,67 +19,6 @@ open scoped Pointwise
 section Wreath
 
 open CFSG.Wreathed (Wreath)
-
-private theorem qdloc_wreath_half_involution (k : ℕ) :
-    orderOf (Wreathed.element (2 ^ (k + 1)) ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) 0 0) = 2 ∧
-      Wreathed.element (2 ^ (k + 1)) 0 0 1 *
-          Wreathed.element (2 ^ (k + 1)) ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) 0 0 *
-          (Wreathed.element (2 ^ (k + 1)) 0 0 1)⁻¹ ≠
-        Wreathed.element (2 ^ (k + 1)) ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) 0 0 := by
-  refine ⟨(Wreathed.element_base_involution_iff k _ _).mpr (Or.inr (Or.inl ⟨rfl, rfl⟩)), ?_⟩
-  rw [Wreathed.conjugate_base_by_swap]
-  intro h
-  rw [Wreathed.element_eq_iff] at h
-  exact Wreathed.half_residue_ne_zero k h.1.symm
-
-private theorem qdloc_wreath_not_embed {n k : ℕ} (hn : 4 ≤ n) (hk : 1 ≤ k)
-    (ι : Wreath (2 ^ (k + 1)) →* SemidihedralGroup n) (hι : Function.Injective ι) : False := by
-  have := presentation_finite n (by omega)
-  obtain ⟨hx2, hxw⟩ := qdloc_wreath_half_involution k
-  set x := Wreathed.element (2 ^ (k + 1)) ((2 ^ k : ℕ) : ZMod (2 ^ (k + 1))) 0 0 with hx
-  set y := Wreathed.element (2 ^ (k + 1)) 1 0 0 with hy
-  set w := Wreathed.element (2 ^ (k + 1)) 0 0 1 with hw
-  have hxy : x * y = y * x := by
-    rw [hx, hy, Wreathed.element_base_mul, Wreathed.element_base_mul, Wreathed.element_eq_iff]
-    exact ⟨add_comm _ _, rfl, rfl⟩
-  have hy2 : y ^ 2 ≠ 1 := by
-    rw [hy, Wreathed.element_base_pow]
-    intro h2
-    rw [Wreathed.element_base_eq_one_iff] at h2
-    have h2' : ((2 : ℕ) : ZMod (2 ^ (k + 1))) = 0 := by simpa [nsmul_eq_mul] using h2.1
-    rw [ZMod.natCast_eq_zero_iff] at h2'
-    have hle := Nat.le_of_dvd (by norm_num) h2'
-    have h4 : 2 ^ 2 ≤ 2 ^ (k + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-    omega
-  have hX2 : orderOf (ι x) = 2 := by rw [orderOf_injective ι hι, hx2]
-  have hXz : ι x ∉ Subgroup.zpowers (z n) := by
-    intro h
-    rcases (KleinFourOddKernel.mem_zpowers_involution _ _ (orderOf_z n (by omega))).mp h with
-      h1 | h1
-    · rw [h1, orderOf_one] at hX2
-      omega
-    · apply hxw
-      apply hι
-      rw [map_mul, map_mul, map_inv, h1,
-        Subgroup.mem_center_iff.mp (z_mem_center n hn) (ι w), mul_inv_cancel_right]
-  obtain ⟨h1, -, -⟩ := Local.semidihedral_four_subgroup_centralizers n hn
-    (MulEquiv.refl (SemidihedralGroup n))
-  have hz : (MulEquiv.refl (SemidihedralGroup n)) (r n) ^ (2 ^ (n - 1) / 2) = z n := by
-    rw [MulEquiv.refl_apply, two_pow_div_two hn]
-    rfl
-  rw [hz] at h1
-  obtain ⟨hC, hK⟩ := h1 (ι x) hX2 hXz
-  have hYC : ι y ∈ Subgroup.centralizer ({ι x} : Set (SemidihedralGroup n)) := by
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    show ι y * ι x = ι x * ι y
-    rw [← map_mul, ← map_mul, hxy]
-  rw [hC] at hYC
-  have hYsq := congrArg Subtype.val (IsKleinFour.mul_self (⟨ι y, hYC⟩ :
-    Subgroup.closure ({z n, ι x} : Set (SemidihedralGroup n))))
-  apply hy2
-  apply hι
-  rw [map_pow, map_one, pow_two]
-  exact hYsq
 
 end Wreath
 
@@ -107,7 +47,7 @@ private theorem qdloc_exists_sd_model {n : ℕ} (hn : 4 ≤ n) (S : Sylow 2 G)
       apply e.symm.injective
       exact Subtype.ext (Subtype.ext h1)
     obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
-    exact qdloc_wreath_not_embed hn (by omega) ι hι
+    exact TotallyInverted.OmnibusDConjugacyQD.dq_wreath_not_embed hn (by omega) ι hι
 
 private theorem qdloc_sd_noncommuting_involutions {m : ℕ} (hm : 4 ≤ m) :
     orderOf (s m) = 2 ∧ orderOf (r m ^ 2 ^ (m - 3) * s m) = 2 ∧
@@ -323,7 +263,7 @@ private theorem qdloc_not_cover
   have hR : CFSG.pPrimeCore 2 H ≠ ⊥ := by
     intro hbot
     apply hO
-    rw [oddCoreIn, QuaternionFocalFactorization.oddCore_eq_twoPrimeCore, hbot, Subgroup.map_bot]
+    rw [oddCoreIn, ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore, hbot, Subgroup.map_bot]
   obtain ⟨-, K, hK⟩ :=
     LocalCoverFactorization.original_layer_cover_nontrivial_odd_core_forces_index_two
       G hGnonab hrec n hn S fS t s' ht2 hs' hs'C hts' hnonab hcentral hnc p f hp hpodd hf hq.le
@@ -383,7 +323,7 @@ private theorem qdloc_section_char_power
     Group.IsPerfect.ofSurjective (f := eL.symm.toMonoidHom) eL.symm.surjective
   obtain ⟨Y, hYperf, hYQ, hYX, hYsurj, -⟩ :=
     SL2Sections.exists_perfect_section β hβ (qdlocQ t) hsolv (CFSG.oddCore B)
-      (odd_card_oddCore B) L hLperf
+      (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore B) L hLperf
   have := hYperf
   let φ₀ : Y →* qdlocQ t := (β.comp Y.subtype).codRestrict (qdlocQ t) fun y => hYQ y y.2
   let φ : Y →* Matrix.SpecialLinearGroup (Fin 2) F := eta.toMonoidHom.comp φ₀
@@ -502,8 +442,8 @@ theorem frontier_localQD_charPower
       intro hbot
       apply hO
       have hmap : (CFSG.oddCore K).map e.toMonoidHom = CFSG.oddCore K' := by
-        rw [QuaternionFocalFactorization.oddCore_eq_twoPrimeCore,
-          QuaternionFocalFactorization.oddCore_eq_twoPrimeCore]
+        rw [ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore,
+          ComponentClassification.AS76b.Lemma22Full.oddCore_eq_pPrimeCore]
         exact CFSG.pPrimeCore_map_iso 2 e
       have h1 : CFSG.oddCore K' = ⊥ :=
         (Subgroup.map_eq_bot_iff_of_injective _ K'.subtype_injective).mp hbot
@@ -685,11 +625,6 @@ private theorem qdloc_torusSize_cases {q : ℕ} (hq : Odd q) :
   · right
     rw [ite_eq_right_iff.mpr (fun h' => by omega)]
     omega
-
-private theorem qdloc_sq_of_mem_zpowers {Y : Type*} [Group Y] {z v : Y} (hz : z * z = 1)
-    (hv : v ∈ Subgroup.zpowers z) : v * v = 1 := by
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
-  rw [← zpow_add, ← two_mul, zpow_mul, zpow_two, hz, one_zpow]
 
 private theorem qdloc_cover_of_torus
     {G : Type} [Group G] [Finite G] [IsSimpleGroup G]

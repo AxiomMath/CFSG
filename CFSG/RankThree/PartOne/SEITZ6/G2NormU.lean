@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartOne.SEITZ6.G2BrN
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -57,20 +59,6 @@ theorem normalizer_Up_borel [CharP K 2] {g : adjointGroup .G2 K}
     have hB := mem_borel_of_conj_mem_Up hb h1
     exact one_ne_zero (neg_root_not_mem_borel (by norm_num) (by decide +kernel) hB)
 
-theorem exists_ne_zero_one [Finite K] (hK : 4 ≤ Nat.card K) : ∃ t : K, t ≠ 0 ∧ t ≠ 1 := by
-  classical
-  by_contra h
-  push Not at h
-  have : Fintype K := Fintype.ofFinite K
-  have hsub : (Finset.univ : Finset K) ⊆ {0, 1} := fun x _ => by
-    by_cases h0 : x = 0
-    · simp [h0]
-    · simp [h x h0]
-  have h1 := Finset.card_le_card hsub
-  rw [Finset.card_univ, ← Nat.card_eq_fintype_card] at h1
-  have h2 : ({0, 1} : Finset K).card ≤ 2 := Finset.card_le_two
-  omega
-
 theorem normalizer_Up_form [CharP K 2] [Finite K] (hK : 4 ≤ Nat.card K) {g : adjointGroup .G2 K}
     (hg : ∀ x ∈ Up K, g * x * g⁻¹ ∈ Up K) :
     ∃ t0 ∈ Tg K, ∃ a b c : K, g = t0 * (xp 1 a * xp 3 b * xp 7 c) := by
@@ -82,7 +70,7 @@ theorem normalizer_Up_form [CharP K 2] [Finite K] (hK : 4 ≤ Nat.card K) {g : a
       rwa [show t0 * (u0 * x * u0⁻¹) * t0⁻¹ = t0 * u0 * x * (t0 * u0)⁻¹ by group]
     exact (Tg_conj_Up_iff ht0).2 h'
   obtain ⟨c, rfl⟩ := exists_ordProd hu0
-  obtain ⟨s, hs0, hs1⟩ := exists_ne_zero_one hK
+  obtain ⟨s, hs0, hs1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hK
   have h1 := hu0n (xp 1 1) (mem_Up_iff.2 ⟨0, 1, by simp [xp_zero]⟩)
   have hs := hu0n (xp 1 s) (mem_Up_iff.2 ⟨0, s, by simp [xp_zero]⟩)
   obtain ⟨c0, c4, c8⟩ := coords_of_conj_x1 c hs0 hs1 h1 hs

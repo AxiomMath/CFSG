@@ -52,7 +52,7 @@ theorem centralizer_le_normalizer_kz {z : G} :
     centralizer ({z} : Set G) ≤ normalizer (Kz Q z : Set G) := by
   intro c hc
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have hcz : c * z * c⁻¹ = z := conj_fix_of_mem_centralizer hc
+  have hcz : c * z * c⁻¹ = z := t_conj_of_mem_C hc
   have h := kz_conj (Q := Q) (z := z) c
   rw [hcz] at h
   exact h.symm

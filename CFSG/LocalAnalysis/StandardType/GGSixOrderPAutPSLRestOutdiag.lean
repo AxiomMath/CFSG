@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutPSLRestInner
 public import CFSG.Timmesfeld.Orders.Bang
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.StandardType.GGInnerDiagBridgeTypeA
 
 public section
 
@@ -29,7 +31,7 @@ theorem lt_of_isPrimitivePrimeDivisor {r k : ℕ} (hr : IsPrimitivePrimeDivisor 
   have : Fact r.Prime := ⟨hr.prime⟩
   have h : r ∣ 2 ^ (r - 1) - 1 :=
     (Bang.dvd_two_pow_sub_one_iff (r - 1)).mpr
-      (ZMod.pow_card_sub_one_eq_one (Bang.two_ne_zero_zmod hr2))
+      (ZMod.pow_card_sub_one_eq_one (two_ne_zero_of_ne_two hr2))
   have h1 := (hr.dvd_sub_one_iff hk (r - 1)).mp h
   have hr1 : 0 < r - 1 := by have := hr.prime.two_le; omega
   have := Nat.le_of_dvd hr1 h1
@@ -87,7 +89,7 @@ theorem exists_block {n r : ℕ} (hr : r.Prime) {F : Type*} [Field F] [Decidable
     ext i j
     by_cases hij : t i = t j
     · have h := congrFun (congrFun (hall (t j)) ⟨i, hij⟩) ⟨j, rfl⟩
-      simpa only [toSquareBlock_def, of_apply, Matrix.one_apply, Subtype.mk.injEq] using h
+      simpa only [toSquareBlock_def, Matrix.toBlock_apply, Matrix.one_apply, Subtype.mk.injEq] using h
     · rw [hbd i j hij, one_apply_ne (fun h => hij (by rw [h]))]
   refine ⟨c, ?_, ?_⟩
   · obtain ⟨i, hi⟩ := ht c
@@ -122,7 +124,7 @@ theorem acts_of_conjAut (hm : 2 ≤ m) {c : G} (hc : c ∈ Subgroup.normalizer (
   intro u
   have h := HypSixTypeA.conj_eq_of_conjAut hm hc hα (A₀ := 1) (D := A)
     (by rw [map_one, mul_inv_cancel]) u
-  rw [map_one, mul_one, RootPlaneA.slConjugation_eq_conjSL] at h
+  rw [map_one, mul_one, LinModel.slConjugation_eq_conjSL] at h
   exact h
 
 omit [Field F] in
@@ -218,10 +220,10 @@ theorem orderOf_ne_of_commute
   have hconj : conjAut (m + 1) F (Ab * B') = conjAut (m + 1) F (B' * Ab) := by
     refine RootPlaneA.conjAut_eq_of_psi_eq hker fun u => ?_
     have e1 : ψ (InnerDiagA.conjSL (Ab * B') u) = (z * b)⁻¹ * ψ u * (z * b) := by
-      rw [RootPlaneA.conjSL_mul, ← hAb, ← hzB']
+      rw [LinFusion.conjSL_mul, ← hAb, ← hzB']
       group
     have e2 : ψ (InnerDiagA.conjSL (B' * Ab) u) = (b * z)⁻¹ * ψ u * (b * z) := by
-      rw [RootPlaneA.conjSL_mul, ← hzB', ← hAb]
+      rw [LinFusion.conjSL_mul, ← hzB', ← hAb]
       group
     rw [e1, e2, hzb]
   obtain ⟨l, hl⟩ : ∃ l : Fˣ, Ab * B' = GeneralLinearGroup.scalar (Fin (m + 1)) l * (B' * Ab) := by
@@ -281,7 +283,7 @@ theorem orderOf_ne_of_commute
       rw [Subgroup.mem_centralizer_iff]
       rintro _ ⟨u, rfl⟩
       have h2 := hzB' u
-      rw [hB'1, RootPlaneA.conjSL_one] at h2
+      rw [hB'1, LinFusion.conjSL_one] at h2
       calc ψ u * z = z * (z⁻¹ * ψ u * z) := by group
         _ = z * ψ u := by rw [h2]
     rw [hCψ, Subgroup.mem_bot] at hz1

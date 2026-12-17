@@ -29,7 +29,7 @@ theorem plane_isometry_iff_det (b : Module.Basis (Fin 2) K V)
     simpa using hg x y
   · intro hg x y
     have h := alternating_plane_det_identity b B hB g.toLinearMap x y
-    simpa only [LinearEquiv.coe_coe, hg, one_mul] using h
+    simpa only [LinearEquiv.coe_toLinearMap, hg, one_mul] using h
 
 theorem plane_isometry_iff_matrix_det (b : Module.Basis (Fin 2) K V)
     (B : BilinForm K V) (hB : B.IsAlt) (hBne : B ≠ 0) (g : V ≃ₗ[K] V) :

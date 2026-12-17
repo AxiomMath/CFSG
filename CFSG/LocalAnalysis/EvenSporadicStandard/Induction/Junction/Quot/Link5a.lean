@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Quot.Elem
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -27,7 +29,7 @@ theorem lf_conj_eq_iff {Z : Subgroup (CQ M)} (hZp : ⁅Z, Z⁆ = Z) (hZM : Z ≤
     exact this.symm
   · intro h
     refine eq_of_map_eq_cq M (map_conj_le_of_normal M (lf_le M Z) s) (lf_le M Z)
-      (commutator_map_of_perfect _ (commutator_lf M hZp hZM)) (commutator_lf M hZp hZM) ?_
+      (map_perfect _ (commutator_lf M hZp hZM)) (commutator_lf M hZp hZM) ?_
     rw [map_lf_conj M hZp hZM s, h, map_lf M hZp hZM]
 
 theorem cqEquiv_of_map_cq {P : Subgroup G} (hP : P ≤ M) (hPp : ⁅P, P⁆ = P) {Z : Subgroup (CQ M)}

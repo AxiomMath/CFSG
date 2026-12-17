@@ -98,13 +98,4 @@ theorem badEdge_centSylow_three_modOdd [Finite G] {K R V : Subgroup G}
   exact (Q3T6.normalizerToAutSL3_eq_one_iff e ⟨v, hvN⟩).mp
     (Q3T6.sl2Three_mulAut_eq_one_of_fixes_sylow P _ hfix) k hk
 
-theorem badEdge_exists_mul_of_mem_sup {A B : Subgroup G} (h : Commutes A B) {x : G}
-    (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b :=
-  CFSG.ClassicalInvolution.Asc77.exists_mul_of_mem_sup_of_commutes h hx
-
-theorem badEdge_natCard_sup_mul_natCard_inf {A C : Subgroup G}
-    (hC : C ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card ↥(A ⊔ C) * Nat.card ↥(A ⊓ C) = Nat.card A * Nat.card C :=
-  CFSG.ClassicalInvolution.Disconnected.AschTight.Hall196.card_sup_mul_card_inf' hC
-
 end CFSG.ClassicalInvolution.Q3.Q3AM

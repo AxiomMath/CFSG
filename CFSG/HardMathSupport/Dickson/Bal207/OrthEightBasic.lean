@@ -3,6 +3,13 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OrthQ2Unit
 public import CFSG.RankThree.PartOne.K159.RowFourType
 public import CFSG.ClassicalInvolution.RouteD.TWYType
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -16,17 +23,12 @@ section Field
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem charP_two (hK : Nat.card K = 8) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := 3) (by rw [← Nat.card_eq_fintype_card, hK]; norm_num)
-
 theorem ringChar_eq_two (hK : Nat.card K = 8) : ringChar K = 2 := by
-  have := charP_two hK
+  have := CFSG.charP_two_of_card_eight hK
   exact ringChar.eq K 2
 
 theorem irreducible_cyc3 (hK : Nat.card K = 8) : Irreducible (cyc3 K) := by
-  have := charP_two hK
+  have := CFSG.charP_two_of_card_eight hK
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
   have : Fintype K := Fintype.ofFinite K
   have hcard : Fintype.card K = 8 := by rw [← Nat.card_eq_fintype_card, hK]
@@ -82,12 +84,6 @@ theorem exists_algebraMap_eq_of_pow_eight {E : Type*} [Field E] [Algebra K E]
   rw [Polynomial.natDegree_X_pow_sub_X (R := E) (n := 8) (by norm_num : 1 < 8), hcard] at this
   omega
 
-omit [Finite K] in
-theorem eq_one_of_mul_self_eq_one [CharP K 2] {l : K} (h : l * l = 1) : l = 1 := by
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have h1 : (l - 1) * (l - 1) = 0 := by linear_combination h + (1 - l) * h2
-  exact sub_eq_zero.1 (mul_self_eq_zero.1 h1)
-
 end Field
 
 section Primary
@@ -133,19 +129,6 @@ theorem cyc3_le_othersSpace (hK : Nat.card K = 8) :
     rw [reciprocalPolynomial_X_sub_one]
     exact cyc3_ne_X_sub_one K
   · rw [primaryComponent_cyc3_eq_bot hK hh]
-    exact bot_le
-
-omit [Finite K] in
-theorem fixedSpace_le_othersSpace_cyc3 :
-    fixedSpace x ≤ othersSpace x.toLinearMap (cyc3 K) := by
-  by_cases hh : (X - 1 : K[X]) ∈ primaryFactors x.toLinearMap
-  · intro v hv
-    rw [fixedSpace_eq_primaryComponent] at hv
-    refine Submodule.mem_iSup_of_mem (X - 1) (Submodule.mem_iSup_of_mem
-      ⟨hh, (cyc3_ne_X_sub_one K).symm, ?_⟩ hv)
-    rw [reciprocal_cyc3]
-    exact (cyc3_ne_X_sub_one K).symm
-  · rw [fixedSpace_eq_bot_of_not_mem hh]
     exact bot_le
 
 theorem othersSpace_eq_cyc3 (hK : Nat.card K = 8) (hx : OddOrderIsometry Q 3 x) :
@@ -198,15 +181,11 @@ section WittType
 variable {K : Type} [Field K] [Finite K] {V : Type} [AddCommGroup V] [Module K V]
   [FiniteDimensional K V] {Q : QuadraticForm K V} {x : V ≃ₗ[K] V}
 
-omit [Finite K] [FiniteDimensional K V] in
-theorem restrict_eq_comp (U : Submodule K V) : Q.restrict U = Q.comp U.subtype :=
-  QuadraticMap.ext fun _ => rfl
-
 theorem isPlusType_fixedSpace_iff (hK : Nat.card K = 8) (hx : OddOrderIsometry Q 3 x)
     (hpar : IsPlusType Q ↔ Even (finrank K V / 2)) :
     IsPlusType (Q.comp (fixedSpace x).subtype) ↔ Even (finrank K (fixedSpace x) / 2) := by
   classical
-  have := charP_two hK
+  have := CFSG.charP_two_of_card_eight hK
   set W := fixedSpace x with hWdef
   set R := primaryComponent x.toLinearMap (cyc3 K) with hRdef
   set m := primaryMultiplicity x.toLinearMap (cyc3 K) with hm
@@ -267,7 +246,7 @@ theorem fixes_cyc3 (hK : Nat.card K = 8) (hx : OddOrderIsometry Q 3 x) {G : V �
       ∀ f ∈ specialBlock Q x (cyc3 K), G * f = f * G) :
     ∀ v ∈ primaryComponent x.toLinearMap (cyc3 K), G v = v := by
   classical
-  have := charP_two hK
+  have := CFSG.charP_two_of_card_eight hK
   have hirr := irreducible_cyc3 hK
   have : Fact (Irreducible (cyc3 K)) := ⟨hirr⟩
   set Vh := primaryComponent x.toLinearMap (cyc3 K) with hVh
@@ -352,7 +331,7 @@ theorem fixes_cyc3 (hK : Nat.card K = 8) (hx : OddOrderIsometry Q 3 x) {G : V �
     rw [hGl w₀ hw₀, hGl w hw, polar_smul_left, polar_smul_right, smul_eq_mul,
       smul_eq_mul, ← mul_assoc] at h1
     exact (mul_eq_right₀ hpol).1 h1
-  have hl1 : l = 1 := eq_one_of_mul_self_eq_one hl
+  have hl1 : l = 1 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hl
   intro v hv
   rw [hGl v hv, hl1, one_smul]
 

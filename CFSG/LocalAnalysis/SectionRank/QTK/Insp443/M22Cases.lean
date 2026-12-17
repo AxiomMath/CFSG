@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.RefConfig
 public import CFSG.Quasithin.Vol2.KGFactC31M22
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -66,7 +67,7 @@ theorem KConfig.m22_cases
     · simp only [map_mul, map_pow, map_inv, hfy, hft]
       exact hcommA j
     · rw [orbSub_map, hfy, hft]
-  rcases prime_dvd_m22 hp hp5 hpd with rfl | rfl | rfl
+  rcases primes_M22 hp hp5 hpd with rfl | rfl | rfl
   ·
     obtain ⟨g, y₁, t₁, hg, hmv, hord, hcm, hU⟩ := key x5 orderOf_x5 (by norm_num)
     rcases orbSub_cases5 hg hord hmv (fun j _ => hcm j) with hcase | hcase | hcase

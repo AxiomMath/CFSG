@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec1Thm318
 public import CFSG.Quasithin.Vol2.Ch3Sec1Lem319Defs
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 

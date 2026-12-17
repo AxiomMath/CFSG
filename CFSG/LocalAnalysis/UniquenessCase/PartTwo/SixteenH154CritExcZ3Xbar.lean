@@ -4,6 +4,9 @@ public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154CritExcZ3XbarS
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154CritExcZ3XbarT
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -11,56 +14,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup
 open scoped commutatorElement
-
-private theorem s16h_isElemAbelian_three_of_card {X : Type*} [Group X] {H : Subgroup X}
-    (h : Nat.card ↥H = 3) : IsElemAbelian 3 H := by
-  have hcyc : IsCyclic ↥H := isCyclic_of_prime_card h
-  refine ⟨hcyc.isMulCommutative, fun x hx => ?_⟩
-  have hx3 : (⟨x, hx⟩ : ↥H) ^ 3 = 1 := by
-    have := pow_card_eq_one' (G := ↥H) (x := ⟨x, hx⟩)
-    rwa [h] at this
-  simpa using congrArg (Subtype.val) hx3
-
-private theorem s16h_z3_inv_mul_inv {X : Type*} [Group X] {a : X} (ha : a ^ 3 = 1) :
-    a⁻¹ * a⁻¹ = a := by
-  have h : a * a = a⁻¹ := by
-    apply eq_inv_of_mul_eq_one_left
-    rw [pow_succ, pow_two] at ha
-    exact ha
-  calc a⁻¹ * a⁻¹ = (a * a)⁻¹ := by rw [mul_inv_rev]
-    _ = (a⁻¹)⁻¹ := by rw [h]
-    _ = a := by rw [inv_inv]
-
-private theorem s16h_z3_card_sup_eq {X : Type*} [Group X] {L L₂ : Subgroup X}
-    (hcomm : ∀ a ∈ L, ∀ b ∈ L₂, a * b = b * a) (hinf : L ⊓ L₂ = ⊥) :
-    Nat.card ↥(L ⊔ L₂) = Nat.card ↥L * Nat.card ↥L₂ := by
-  let f : ↥L × ↥L₂ → ↥(L ⊔ L₂) := fun p =>
-    ⟨(p.1 : X) * (p.2 : X), Subgroup.mul_mem_sup p.1.2 p.2.2⟩
-  have hinj : Function.Injective f := by
-    rintro ⟨a₁, b₁⟩ ⟨a₂, b₂⟩ h
-    simp only [f, Subtype.mk.injEq] at h
-    have hkey : (a₂ : X)⁻¹ * a₁ = (b₂ : X) * (b₁ : X)⁻¹ := by
-      calc (a₂ : X)⁻¹ * a₁ = (a₂ : X)⁻¹ * ((a₁ : X) * b₁) * (b₁ : X)⁻¹ := by group
-        _ = (a₂ : X)⁻¹ * ((a₂ : X) * b₂) * (b₁ : X)⁻¹ := by rw [h]
-        _ = (b₂ : X) * (b₁ : X)⁻¹ := by group
-    have hmem : (a₂ : X)⁻¹ * a₁ ∈ L ⊓ L₂ :=
-      ⟨L.mul_mem (L.inv_mem a₂.2) a₁.2, by rw [hkey]; exact L₂.mul_mem b₂.2 (L₂.inv_mem b₁.2)⟩
-    have h1 : (a₂ : X)⁻¹ * a₁ = 1 := by simpa [hinf] using hmem
-    have ha : (a₁ : X) = a₂ := by
-      calc (a₁ : X) = (a₂ : X) * ((a₂ : X)⁻¹ * a₁) := by group
-        _ = (a₂ : X) := by rw [h1, mul_one]
-    have hb : (b₁ : X) = b₂ := by
-      have hh : (a₁ : X) * (b₁ : X) = (a₁ : X) * b₂ := by
-        rw [h, ha]
-      exact mul_left_cancel hh
-    exact Prod.ext (Subtype.ext ha) (Subtype.ext hb)
-  have hsurj : Function.Surjective f := by
-    intro x
-    obtain ⟨a, ha, b, hb, hab⟩ := CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute hcomm x.2
-    exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), Subtype.ext hab⟩
-  have e : ↥L × ↥L₂ ≃ ↥(L ⊔ L₂) := Equiv.ofBijective f ⟨hinj, hsurj⟩
-  rw [← Nat.card_prod]
-  exact (Nat.card_congr e).symm
 
 theorem s16h_z3_xbar {X : Type*} [Group X] {A L L₂ : Subgroup X} {x : X} (hxA : x ∈ A)
     (hL₂ : L₂ = L.map (MulAut.conj x).toMonoidHom) (hL : Nat.card ↥L = 3) (hLd : L ≤ ⁅A, A⁆)
@@ -111,9 +64,9 @@ theorem s16h_z3_xbar {X : Type*} [Group X] {A L L₂ : Subgroup X} {x : X} (hxA 
       rw [sup_comm]
       exact Subgroup.mul_mem_sup ha' hb'
   refine ⟨hsup_le, hnorm, ?_, ?_⟩
-  · exact (s16h_isElemAbelian_three_of_card hL).sup_of_commute
-      (s16h_isElemAbelian_three_of_card hcardL2) hcommLR
-  · rw [s16h_z3_card_sup_eq hcommLR hinf, hL, hcardL2]
+  · exact (EmptyFaithfulMultiple.isElemAbelian_of_card_eq_three hL).sup_of_commute
+      (EmptyFaithfulMultiple.isElemAbelian_of_card_eq_three hcardL2) hcommLR
+  · rw [CFSG.card_sup_of_comm hcommLR hinf, hL, hcardL2]
     norm_num
 
 theorem s16h_z3_sub_of_invariant {X : Type*} [Group X] {L L₂ : Subgroup X}
@@ -126,7 +79,7 @@ theorem s16h_z3_sub_of_invariant {X : Type*} [Group X] {L L₂ : Subgroup X}
   have hcommLR : ∀ a ∈ L, ∀ b ∈ L₂, a * b = b * a := fun a ha b hb =>
     ((Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm) ha b hb).symm
   have hcard9 : Nat.card ↥(L ⊔ L₂) = 9 := by
-    rw [s16h_z3_card_sup_eq hcommLR hinf, hL, hL₂]
+    rw [CFSG.card_sup_of_comm hcommLR hinf, hL, hL₂]
   have : Finite ↥L := Nat.finite_of_card_ne_zero (by rw [hL]; norm_num)
   have : Finite ↥L₂ := Nat.finite_of_card_ne_zero (by rw [hL₂]; norm_num)
   have : Finite ↥(L ⊔ L₂) := Nat.finite_of_card_ne_zero (by rw [hcard9]; norm_num)
@@ -149,8 +102,8 @@ theorem s16h_z3_sub_of_invariant {X : Type*} [Group X] {L L₂ : Subgroup X}
     obtain ⟨y, hyY, hy_ne⟩ := (Subgroup.bot_or_exists_ne_one Y).resolve_left hYne
     obtain ⟨a, ha, b, hb, hy_eq⟩ :=
       CFSG.GroupTheory.exists_mul_of_mem_sup_of_commute hcommLR (hY hyY)
-    have ha3 : a ^ 3 = 1 := (s16h_isElemAbelian_three_of_card hL).2 a ha
-    have hb3 : b ^ 3 = 1 := (s16h_isElemAbelian_three_of_card hL₂).2 b hb
+    have ha3 : a ^ 3 = 1 := (EmptyFaithfulMultiple.isElemAbelian_of_card_eq_three hL).2 a ha
+    have hb3 : b ^ 3 = 1 := (EmptyFaithfulMultiple.isElemAbelian_of_card_eq_three hL₂).2 b hb
     have hyord : orderOf y = 3 := by
       have hdvd : orderOf y ∣ 3 := by
         rw [← hYcard3]
@@ -175,7 +128,7 @@ theorem s16h_z3_sub_of_invariant {X : Type*} [Group X] {L L₂ : Subgroup X}
         have h2 : (τ * y * τ⁻¹) * y⁻¹ = a := by
           rw [hτy_eq, ← hy_eq, mul_inv_rev]
           rw [show (a⁻¹ * b) * (b⁻¹ * a⁻¹) = a⁻¹ * a⁻¹ by group]
-          exact s16h_z3_inv_mul_inv ha3
+          exact inv_mul_inv_of_cube ha3
         rwa [h2] at h1
       by_cases ha1 : a = 1
       ·
@@ -214,7 +167,7 @@ theorem s16h_z3_sub_of_invariant {X : Type*} [Group X] {L L₂ : Subgroup X}
         have h2 : y⁻¹ * (τ * y * τ⁻¹) = b := by
           rw [hτy_eq, ← hy_eq, mul_inv_rev]
           rw [show (b⁻¹ * a⁻¹) * (a * b⁻¹) = b⁻¹ * b⁻¹ by group]
-          exact s16h_z3_inv_mul_inv hb3
+          exact inv_mul_inv_of_cube hb3
         rwa [h2] at h1
       by_cases hb1 : b = 1
       ·

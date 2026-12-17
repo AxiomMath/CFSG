@@ -56,28 +56,6 @@ section Pair
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
 
-theorem le_of_map_mk_le_of_isPGroup {H U A B : Subgroup G} (hUH : U ≤ H) (hUp : IsPGroup p U)
-    (hAU : A ≤ U) (hBU : B ≤ U)
-    (hAB : (A.subgroupOf H).map (QuotientGroup.mk' (primeComplementCore (G := H) p)) ≤
-      (B.subgroupOf H).map (QuotientGroup.mk' (primeComplementCore (G := H) p))) : A ≤ B := by
-  have hp : p.Prime := Fact.out
-  have hUN : U ⊓ GLBPrimeCore p H = ⊥ := inf_eq_bot_of_isPGroup hp hUp (glbPrimeCore_coprime p H)
-  intro a ha
-  obtain ⟨b, hb, hba⟩ := hAB (Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr ha) :
-    QuotientGroup.mk' (primeComplementCore (G := H) p) ⟨a, hUH (hAU ha)⟩ ∈ _)
-  have hbN : ((b⁻¹ * ⟨a, hUH (hAU ha)⟩ : H) : G) ∈ GLBPrimeCore p H := by
-    rw [mem_glbPrimeCore_iff_mk_eq_one, map_mul, map_inv, hba, inv_mul_cancel]
-  have hbU : ((b⁻¹ * ⟨a, hUH (hAU ha)⟩ : H) : G) ∈ U := by
-    simpa using U.mul_mem (U.inv_mem (hBU (Subgroup.mem_subgroupOf.mp hb))) (hAU ha)
-  have h1 : ((b⁻¹ * ⟨a, hUH (hAU ha)⟩ : H) : G) = 1 := by
-    have hmem : ((b⁻¹ * ⟨a, hUH (hAU ha)⟩ : H) : G) ∈ U ⊓ GLBPrimeCore p H := ⟨hbU, hbN⟩
-    rwa [hUN, Subgroup.mem_bot] at hmem
-  have h2 : (a : G) = b := by
-    have := congrArg (fun z => (b : G) * z) h1
-    simpa using this
-  rw [h2]
-  exact Subgroup.mem_subgroupOf.mp hb
-
 variable {P : Sylow p G} {M H R : Subgroup G}
   {Rbar : Sylow p (H ⧸ primeComplementCore (G := H) p)}
   {K : Subgroup (H ⧸ primeComplementCore (G := H) p)}

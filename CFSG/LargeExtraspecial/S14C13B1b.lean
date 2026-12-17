@@ -222,17 +222,6 @@ theorem exists_noncomm_RmodN (haQ : g * S.z * g⁻¹ ∈ S.QG) {t : S.O}
   exact ⟨MulEquiv.subgroupCongr (range_resV haQ t) a, MulEquiv.subgroupCongr (range_resV haQ t) b,
     by rw [← map_mul, ← map_mul, ne_eq, EmbeddingLike.apply_eq_iff_eq]; exact hab⟩
 
-theorem eq_one_of_central_of_simple {A : Type*} [Group A] [IsSimpleGroup A]
-    (hnc : ∃ a b : A, a * b ≠ b * a) {z : A} (hz : ∀ a, z * a = a * z) : z = 1 := by
-  rcases (center A).normal_of_characteristic.eq_bot_or_eq_top with h | h
-  · have : z ∈ center A := mem_center_iff.mpr fun a => (hz a).symm
-    rw [h] at this
-    exact this
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    have ha : a ∈ center A := h ▸ mem_top a
-    exact hab ((mem_center_iff.mp ha b).symm)
-
 theorem b1_Ct_le (hYb : Ybar13Stmt) [IsSimpleGroup G] {t0 : Mbar0 S}
     (hSt : Stage S g ((t0 : S.Mbar) : S.O))
     (hocc : Config.omegaPlus8b.Occurs S g ((t0 : S.Mbar) : S.O))

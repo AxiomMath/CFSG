@@ -25,38 +25,6 @@ private lemma l02qj5b1_perfect_of_isComponent {G : Type*} [Group G] {J C : Subgr
     rw [hJ.2.2.1, Subgroup.map_top, Subgroup.range_subtype]
   rwa [hmap] at htop
 
-private lemma l02qj5b1_centralizer_map {G H : Type*} [Group G] [Group H]
-    (e : G ≃* H) (z : G) :
-    (Subgroup.centralizer ({z} : Set G)).map e.toMonoidHom =
-      Subgroup.centralizer ({e z} : Set H) := by
-  ext x
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_iff] at hy
-    rw [Subgroup.mem_centralizer_iff]
-    intro w hw
-    rw [Set.mem_singleton_iff] at hw
-    subst hw
-    calc e z * e y = e (z * y) := (map_mul e z y).symm
-      _ = e (y * z) := by rw [hy z rfl]
-      _ = e y * e z := map_mul e y z
-  · intro hx
-    rw [Subgroup.mem_centralizer_iff] at hx
-    refine ⟨e.symm x, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro w hw
-    rw [Set.mem_singleton_iff] at hw
-    rw [hw]
-    apply e.injective
-    simp only [map_mul, MulEquiv.apply_symm_apply]
-    exact hx (e z) rfl
-
-private lemma l02qj5b1_centralizer_conj {G : Type*} [Group G] (g z : G) :
-    (Subgroup.centralizer ({z} : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ({g * z * g⁻¹} : Set G) := by
-  rw [l02qj5b1_centralizer_map (MulAut.conj g) z, MulAut.conj_apply]
-
 private noncomputable def l02qj5b1_centerQuotEquiv {G H : Type*} [Group G] [Group H]
     {J : Subgroup G} {J' : Subgroup H} (e : ↥J ≃* ↥J') :
     ↥J ⧸ Subgroup.center ↥J ≃* ↥J' ⧸ Subgroup.center ↥J' :=
@@ -98,8 +66,8 @@ private theorem l02qj5b1_lemmaA {K : Type} [Field K] [Finite K] [CharP K 2]
       J.map (MulAut.conj g).toMonoidHom with hJ'def
     have hcomp : IsComponentOf J' (Subgroup.centralizer ({z'} :
         Set (graphFixedRootGroup TwistTag.D4 K σ.toRingHom))) := by
-      have h1 := isComponentOf_map_mulEquiv' (MulAut.conj g) hJ
-      rw [← hJ'def, l02qj5b1_centralizer_conj g z] at h1
+      have h1 := SporadicShape.gk1_isComponentOf_map_mulEquiv (MulAut.conj g) hJ
+      rw [← hJ'def, map_conj_cen g z] at h1
       rwa [← hz'def] at h1
     have hJ'le : J' ≤ Subgroup.centralizer ({z'} :
         Set (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) := hcomp.1
@@ -162,10 +130,10 @@ theorem kgLangT3_conj_z0 {n : ℕ} (hn : 2 ≤ n) (hev : Even n) (K : Type) [Fie
     norm_num at h32
   have hJh_map : IsComponentOf (J₀.map e.toMonoidHom)
       ((Subgroup.centralizer ({h} : Set (GGTriD4R n K))).map e.toMonoidHom) :=
-    isComponentOf_map_mulEquiv' e hJ
+    SporadicShape.gk1_isComponentOf_map_mulEquiv e hJ
   have hJh : IsComponentOf (J₀.map e.toMonoidHom)
       (Subgroup.centralizer ({e h} : Set (graphFixedRootGroup TwistTag.D4 K σ.toRingHom))) := by
-    rwa [l02qj5b1_centralizer_map e h] at hJh_map
+    rwa [map_centralizer_singleton_eq e h] at hJh_map
   have heh3 : (e h) ^ 3 = 1 := by rw [← map_pow, h3, map_one]
   have heh1 : e h ≠ 1 := by
     intro hh
@@ -188,10 +156,10 @@ theorem kgLangT3_conj_z0 {n : ℕ} (hn : 2 ≤ n) (hev : Even n) (K : Type) [Fie
   obtain ⟨ιz, _⟩ := kgLangT3_component_equiv K k D Jz hJz
   have hJz_map : IsComponentOf (Jz.map e.toMonoidHom)
       ((Subgroup.centralizer ({D.z₀} : Set (GGTriD4R n K))).map e.toMonoidHom) :=
-    isComponentOf_map_mulEquiv' e hJz
+    SporadicShape.gk1_isComponentOf_map_mulEquiv e hJz
   have hJz' : IsComponentOf (Jz.map e.toMonoidHom)
       (Subgroup.centralizer ({e D.z₀} : Set (graphFixedRootGroup TwistTag.D4 K σ.toRingHom))) := by
-    rwa [l02qj5b1_centralizer_map e D.z₀] at hJz_map
+    rwa [map_centralizer_singleton_eq e D.z₀] at hJz_map
   have hez3 : (e D.z₀) ^ 3 = 1 := by rw [← map_pow, hz₀3, map_one]
   have hez1 : e D.z₀ ≠ 1 := by
     intro hh

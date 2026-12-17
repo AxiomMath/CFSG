@@ -25,8 +25,8 @@ theorem hCocode_pair_even (hδ : pair ΩC δ = 0) (p : LtPair) (k : Fin 3) :
     hCocode δ (tbasis (.inr (.inl (p, k)))) = tbasis (.inr (.inl (p, k))) := by
   obtain rfl | rfl | rfl : k = 0 ∨ k = 1 ∨ k = 2 := by fin_cases k <;> simp
   · exact hCocode_pair_zero δ p
-  · rw [tbasis_pair_one', map_sub, hCocode_Xlift_rMinus, hCocode_Xlift_rPlus_even hδ]
-  · rw [tbasis_pair_two', map_add, hCocode_Xlift_rMinus, hCocode_Xlift_rPlus_even hδ]
+  · rw [SignCompat.tbasis_pair_one_eq, map_sub, hCocode_Xlift_rMinus, hCocode_Xlift_rPlus_even hδ]
+  · rw [SignCompat.tbasis_pair_two_eq, map_add, hCocode_Xlift_rMinus, hCocode_Xlift_rPlus_even hδ]
 
 theorem hCocode_odd_even (hδ : pair ΩC δ = 0) (c : C₀) (i : Fin 24) (k : Fin 3) :
     hCocode δ (tbasis (.inr (.inr (.inl (c, i, k))))) =

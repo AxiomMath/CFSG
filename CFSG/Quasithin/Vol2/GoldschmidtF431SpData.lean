@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431SpLift
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2BorelAbs
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpAbs
 public import CFSG.Quasithin.Vol2.GoldschmidtF431SpLie
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -47,25 +50,6 @@ section Map
 
 variable {D : Type*} {H : Type*} [Group D] [Group H] (Φ : D →* H)
 
-theorem map_mem_normalizer_map {X : Subgroup D} {t : D}
-    (ht : t ∈ Subgroup.normalizer (X : Set D)) :
-    Φ t ∈ Subgroup.normalizer ((X.map Φ : Subgroup H) : Set H) := by
-  have key : ∀ s ∈ Subgroup.normalizer (X : Set D), ∀ x ∈ X.map Φ,
-      Φ s * x * (Φ s)⁻¹ ∈ X.map Φ := by
-    intro s hs x hx
-    obtain ⟨a, ha, rfl⟩ := hx
-    exact ⟨s * a * s⁻¹, (Subgroup.mem_normalizer_iff.mp hs a).mp ha, by simp [map_mul]⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact key t ht x
-  · intro hx
-    have := key t⁻¹ (inv_mem ht) _ hx
-    have e : Φ t⁻¹ * (Φ t * x * (Φ t)⁻¹) * (Φ t⁻¹)⁻¹ = x := by
-      rw [map_inv]
-      group
-    rwa [e] at this
-
 theorem normalizer_map_inf_range (hΦ : Function.Injective Φ) (X : Subgroup D) :
     Subgroup.normalizer ((X.map Φ : Subgroup H) : Set H) ⊓ Φ.range =
       (Subgroup.normalizer (X : Set D)).map Φ := by
@@ -82,7 +66,7 @@ theorem normalizer_map_inf_range (hΦ : Function.Injective Φ) (X : Subgroup D) 
       Subgroup.mem_map_iff_mem hΦ] at h
     exact h
   · rintro ⟨t, ht, rfl⟩
-    exact ⟨map_mem_normalizer_map Φ ht, t, rfl⟩
+    exact ⟨map_mem_normalizer Φ ht, t, rfl⟩
 
 theorem centralizer_singleton_inf_range (hΦ : Function.Injective Φ) (a : D) :
     Subgroup.centralizer ({Φ a} : Set H) ⊓ Φ.range =
@@ -111,7 +95,7 @@ theorem centralizer_le_normalizer_of_pCoreOf [Finite H] (hΦ : Function.Injectiv
   have h1 : C ⊓ Φ.range = (Subgroup.centralizer ({a} : Set D)).map Φ :=
     centralizer_singleton_inf_range Φ hΦ a
   have h2 : pCoreOf 2 (C ⊓ Φ.range) = P.map Φ := by
-    rw [h1, pCoreOf_map_of_injective Φ hΦ, hP]
+    rw [h1, ASVolI.burnsideB46_pCoreOf_map Φ hΦ, hP]
   calc C ≤ Subgroup.normalizer ((C ⊓ Φ.range : Subgroup H) : Set H) :=
         le_normalizer_inf_normal (Inn := Φ.range) C
     _ ≤ Subgroup.normalizer ((pCoreOf 2 (C ⊓ Φ.range) : Subgroup H) : Set H) :=
@@ -123,16 +107,16 @@ theorem SpShape.map (hΦ : Function.Injective Φ) {T : Subgroup D} {Q : Fin 2 �
   Q_le j := Subgroup.map_mono (S.Q_le j)
   Q_norm j := by
     rintro _ ⟨t, ht, rfl⟩
-    exact map_mem_normalizer_map Φ (S.Q_norm j ht)
+    exact map_mem_normalizer Φ (S.Q_norm j ht)
   Q_abel j := by
     rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     rw [← map_mul, ← map_mul, S.Q_abel j a ha b hb]
   Z_le j := by
-    rw [centerOf_map_of_injective Φ hΦ]
+    rw [ASVolI.burnsideB46_centerOf_map Φ hΦ]
     exact Subgroup.map_mono (S.Z_le j)
   Z_sq := by
     intro z hz
-    rw [centerOf_map_of_injective Φ hΦ] at hz
+    rw [ASVolI.burnsideB46_centerOf_map Φ hΦ] at hz
     obtain ⟨c, hc, rfl⟩ := hz
     rw [← map_pow, S.Z_sq c hc, map_one]
   inv_mem := by
@@ -145,7 +129,7 @@ theorem SpShape.map (hΦ : Function.Injective Φ) {T : Subgroup D} {Q : Fin 2 �
     obtain ⟨a, ha, rfl⟩ := hx
     obtain ⟨b, hb, rfl⟩ := hy
     have haZ : a ∉ centerOf T := fun h => hxZ (by
-      rw [centerOf_map_of_injective Φ hΦ]
+      rw [ASVolI.burnsideB46_centerOf_map Φ hΦ]
       exact Subgroup.mem_map_of_mem Φ h)
     have hab : b * a = a * b := hΦ (by rw [map_mul, map_mul]; exact hxy)
     exact Subgroup.mem_map_of_mem Φ (S.cen j a ha haZ b hb hab)
@@ -153,27 +137,11 @@ theorem SpShape.map (hΦ : Function.Injective Φ) {T : Subgroup D} {Q : Fin 2 �
     intro j
     obtain ⟨a, ha, haZ, ha2⟩ := S.ex j
     refine ⟨Φ a, Subgroup.mem_map_of_mem Φ ha, ?_, by rw [← map_pow, ha2, map_one]⟩
-    rw [centerOf_map_of_injective Φ hΦ]
+    rw [ASVolI.burnsideB46_centerOf_map Φ hΦ]
     rintro ⟨c, hc, hca⟩
     exact haZ (hΦ hca ▸ hc)
 
 end Map
-
-theorem mem_normalizer_sup {G : Type*} [Group G] {A B : Subgroup G} {n : G}
-    (hA : n ∈ Subgroup.normalizer (A : Set G)) (hB : n ∈ Subgroup.normalizer (B : Set G)) :
-    n ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have key : ∀ m : G, m ∈ Subgroup.normalizer (A : Set G) → m ∈ Subgroup.normalizer (B : Set G) →
-      ∀ x ∈ A ⊔ B, m * x * m⁻¹ ∈ A ⊔ B := by
-    intro m hmA hmB
-    have : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj m).toMonoidHom := by
-      refine sup_le (fun x hx => ?_) (fun x hx => ?_)
-      · exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp hmA x).mp hx)
-      · exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp hmB x).mp hx)
-    intro x hx
-    simpa [MulAut.conj_apply] using this hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  exact ⟨key n hA hB x, fun hx => by simpa [mul_assoc] using key n⁻¹ (inv_mem hA) (inv_mem hB) _ hx⟩
 
 section Lift
 
@@ -200,11 +168,11 @@ theorem exists_spLie_of_data (Φ : D →* H) (hΦ : Function.Injective Φ) [Φ.r
   have hQ : ∀ j, spQ (N 0) (N 1) j = (R j).map Φ := fun j => by
     unfold spQ
     rw [hspN j, pCoreOf_eq_inf_of_odd (Inn := Φ.range) (N j) hodd, hNinn j,
-      pCoreOf_map_of_injective Φ hΦ, hcore j]
+      ASVolI.burnsideB46_pCoreOf_map Φ hΦ, hcore j]
   have hZ : ∀ j, spZ (N 0) (N 1) j = (spZc R j).map Φ := fun j => by
     unfold spZ spZc
     rw [hspN j, perfectCore_eq_inf_of_odd (Inn := Φ.range) (N j) hodd, hNinn j,
-      perfectCore_map_of_injective Φ hΦ, centerOf_map_of_injective Φ hΦ]
+      perfectCore_map_of_injective Φ hΦ, ASVolI.burnsideB46_centerOf_map Φ hΦ]
   have SS : SpShape T (spQ (N 0) (N 1)) := by
     have h := hD.shape.map Φ hΦ
     have e : spQ (N 0) (N 1) = fun j => (R j).map Φ := funext hQ
@@ -216,7 +184,7 @@ theorem exists_spLie_of_data (Φ : D →* H) (hΦ : Function.Injective Φ) [Φ.r
     have h := SS.normalizer_le hSyl hn j
     rw [hQ j, ← hN j] at h
     exact h
-  have hcenT : centerOf T = (centerOf U).map Φ := centerOf_map_of_injective Φ hΦ U
+  have hcenT : centerOf T = (centerOf U).map Φ := ASVolI.burnsideB46_centerOf_map Φ hΦ U
   have hZle : ∀ j, spZ (N 0) (N 1) j ≤ centerOf T := fun j => by
     rw [hZ j, hcenT]
     exact Subgroup.map_mono (hD.Z_le j)
@@ -276,7 +244,7 @@ theorem exists_spLie_of_data (Φ : D →* H) (hΦ : Function.Injective Φ) [Φ.r
   have hcentU : pCoreOf 2 (Subgroup.centralizer ({i 2} : Set D)) = U := by
     have hUC : U ≤ Subgroup.centralizer ({i 2} : Set D) := fun u hu => by
       rw [Subgroup.mem_centralizer_singleton_iff]
-      exact (mem_centerOf_iff.mp (hD.i_mem 2)).2 u hu
+      exact (A1c.mem_centerOf_iff.mp (hD.i_mem 2)).2 u hu
     apply le_antisymm
     · exact isSylowTwoOf_pCoreOf_le (isSylowTwoOf_mono_right hD.borel.sylow hUC le_top)
     · exact le_pCoreOf_of_le_normalizer 2 hUC hD.cent2 hD.borel.sylow.2.1
@@ -317,13 +285,13 @@ theorem exists_spLie_of_data (Φ : D →* H) (hΦ : Function.Injective Φ) [Φ.r
   ·
     rintro _ ⟨u, hu, rfl⟩
     rw [hN 0]
-    exact map_mem_normalizer_map Φ (hD.shape.Q_norm 0 hu)
+    exact map_mem_normalizer Φ (hD.shape.Q_norm 0 hu)
   · rintro _ ⟨u, hu, rfl⟩
     rw [hN 1]
-    exact map_mem_normalizer_map Φ (hD.shape.Q_norm 1 hu)
+    exact map_mem_normalizer Φ (hD.shape.Q_norm 1 hu)
   · intro x hx
     obtain ⟨k, rfl⟩ := memI' x hx
-    exact Subgroup.mem_map_of_mem Φ (mem_centerOf_iff.mp (hD.i_mem k)).1
+    exact Subgroup.mem_map_of_mem Φ (A1c.mem_centerOf_iff.mp (hD.i_mem k)).1
   · intro x hx
     obtain ⟨k, rfl⟩ := memI' x hx
     refine orderOf_eq_prime ?_ ?_
@@ -342,7 +310,7 @@ theorem exists_spLie_of_data (Φ : D →* H) (hΦ : Function.Injective Φ) [Φ.r
     have hx2 : x ^ (2 ^ 1) = 1 := by
       rw [pow_one]
       exact hx ▸ pow_orderOf_eq_one x
-    obtain ⟨d, rfl⟩ := mem_of_pow_two_pow_eq_one (Inn := Φ.range) hodd hx2
+    obtain ⟨d, rfl⟩ := CFSG.mem_of_pow_two_pow_eq_one (N := Φ.range) hodd hx2
     have hd2 : orderOf d = 2 := by
       rw [← hx]
       exact (orderOf_injective Φ hΦ d).symm
@@ -381,7 +349,7 @@ theorem exists_spLie_of_data (Φ : D →* H) (hΦ : Function.Injective Φ) [Φ.r
     refine ⟨Φ (i k), memI k, ?_⟩
     have hmN : Φ m ∈ N j := by
       rw [hN j]
-      exact map_mem_normalizer_map Φ hm
+      exact map_mem_normalizer Φ hm
     have e : Φ m * Φ u * (Φ m)⁻¹ = Φ (i k) := by
       rw [← map_inv, ← map_mul, ← map_mul, hmu]
     fin_cases j
@@ -392,10 +360,10 @@ theorem exists_spLie_of_data (Φ : D →* H) (hΦ : Function.Injective Φ) [Φ.r
       refine le_inf ?_ ?_
       · rintro _ ⟨u, hu, rfl⟩
         rw [hN 0]
-        exact map_mem_normalizer_map Φ (hD.shape.Q_norm 0 hu)
+        exact map_mem_normalizer Φ (hD.shape.Q_norm 0 hu)
       · rintro _ ⟨u, hu, rfl⟩
         rw [hN 1]
-        exact map_mem_normalizer_map Φ (hD.shape.Q_norm 1 hu)
+        exact map_mem_normalizer Φ (hD.shape.Q_norm 1 hu)
     have hTjoin : T = (R 0).map Φ ⊔ (R 1).map Φ := by
       rw [← Subgroup.map_sup, hD.borel.sup]
     apply le_antisymm
@@ -403,7 +371,7 @@ theorem exists_spLie_of_data (Φ : D →* H) (hΦ : Function.Injective Φ) [Φ.r
     · have hnorm : N 0 ⊓ N 1 ≤ Subgroup.normalizer (T : Set H) := by
         intro n hn
         rw [hTjoin]
-        refine mem_normalizer_sup ?_ ?_
+        refine mem_normalizer_sup' ?_ ?_
         · have := hn.1
           rwa [hN 0] at this
         · have := hn.2
@@ -427,7 +395,7 @@ theorem exists_spLie_of_data (Φ : D →* H) (hΦ : Function.Injective Φ) [Φ.r
     obtain ⟨m, hm, hmx⟩ := hD.Z_trans j x' hx' y' hy' hx1' hy1'
     refine ⟨Φ m, ?_, ?_⟩
     · rw [hspN j, hN j]
-      exact map_mem_normalizer_map Φ hm
+      exact map_mem_normalizer Φ hm
     · rw [← map_inv, ← map_mul, ← map_mul, hmx]
   · intro j
     obtain ⟨x, hx, hx1⟩ := hD.Z_ne j

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Coordinator.Phi6RouteW
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4TD4Struct
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 set_option linter.unusedSectionVars false
 
@@ -159,7 +160,7 @@ theorem exists_mul_slB_commute (hK : ringChar K ≠ 2) {t : twistedGroup σ} (ht
     rw [hcomm, Matrix.mul_assoc]
     have hinv : z * (((diagGL s * Matrix.SpecialLinearGroup.toGL B)⁻¹ : GL (Fin 2) K) :
         Matrix (Fin 2) (Fin 2) K) = 1 := by
-      rw [← hDB]; exact gl_mul_inv _
+      rw [← hDB]; exact mul_glInv _
     rw [hinv, Matrix.mul_one]
   have hconj : (t * slB σ hσ B) * slB σ hσ m * (t * slB σ hσ B)⁻¹ = slB σ hσ m := by
     calc (t * slB σ hσ B) * slB σ hσ m * (t * slB σ hσ B)⁻¹
@@ -179,8 +180,8 @@ theorem SProd_le_of_invCentGroup_le (hK : ringChar K ≠ 2) {H : Subgroup (twist
     (htr : (m : Matrix (Fin 2) (Fin 2) K).trace ^ 2 ≠ 4)
     (hC : Subgroup.centralizer ({slB σ hσ m} : Set (twistedGroup σ)) ≤ H) :
     SProd σ hσ ≤ H := by
-  have hA : ∀ A, slLong σ hσ A ∈ H := fun A => hM (mem_sup_left ⟨A, rfl⟩)
-  have hB : ∀ B, slB σ hσ B ∈ H := fun B => hM (mem_sup_right ⟨B, rfl⟩)
+  have hA : ∀ A, slLong σ hσ A ∈ H := fun A => hM (Subgroup.mem_sup_left ⟨A, rfl⟩)
+  have hB : ∀ B, slB σ hσ B ∈ H := fun B => hM (Subgroup.mem_sup_right ⟨B, rfl⟩)
   rintro _ ⟨t, ht, A, B, rfl⟩
   obtain ⟨B', hB'⟩ := exists_mul_slB_commute hσ hK ht htr
   have htB : t * slB σ hσ B' ∈ H :=

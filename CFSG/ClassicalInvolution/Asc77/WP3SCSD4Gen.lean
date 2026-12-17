@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.RouteD.TwinYR2SpinGen
 public import CFSG.ClassicalInvolution.RouteD.SCRTwinGenSmall
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15D4Inner
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15D4Triality
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -108,7 +111,7 @@ theorem spinGroup_eq_centralizer_sup_ord [Finite F] [FiniteDimensional F V]
   have hker : (spinAction Q).ker ≤ Subgroup.center (spinGroup Q) := ker_spinAction_le_center Q
   obtain ⟨F₁, A, A', hF₁, hF₁', hθx, hθx', hθa, hθa', hAA, hA'A'⟩ := exists_twin_frame_ord hodd
     hrange hZ hV hRp hR'p hR hR' hnc hnc' hne hx hx2 hx1 hx' hx'2 hx'1 hord ha ha' hsq hsq'
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   have T := twinDatum_of_frame F₁ h2 hQ hAA hA'A' hV
   have hθu : spinAction Q (a * a') = twinInv F₁ A A' := by
     rw [map_mul, hθa, hθa']
@@ -183,7 +186,7 @@ theorem twinMFGenerationOn_d4 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     Gaps.fundPerfect_modelUniv hp2 (t := .POmegaPlus) (n := 4) (e := f) trivial hadm (by omega)
   have hnc : ∀ R ∈ fundamentalSubgroups .POmegaPlus (plusDatum 4 (GaloisField p f) hn3),
       ∀ r ∈ R, r ∈ Subgroup.center (spinGroup (quadPlus 4 (GaloisField p f))) → r = 1 :=
-    fund_noncentral_modelUniv (p := p) (e := f) (t := .POmegaPlus) (n := 4) trivial hadm (by simp)
+    S28.fund_noncentral_center (p := p) (f := f) (t := .POmegaPlus) (n := 4) trivial hadm (by simp)
   have hcorr := (Exotic.fundCorr_plus hp2 hq (le_refl 4)).1
   have hinj : ∀ R ∈ fundamentalSubgroups .POmegaPlus (plusDatum 4 (GaloisField p f) hn3),
       ∀ r ∈ R, spinAction (quadPlus 4 (GaloisField p f)) r = 1 → r = 1 := fun R hR =>
@@ -229,7 +232,7 @@ theorem twinMFGenerationOn_d4 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     rintro _ ⟨r, hr, rfl⟩
     show σ x * σ r = σ r * σ x
     rw [← map_mul, ← map_mul, hd.cx r hr]
-  have hgen := spinGroup_eq_centralizer_sup_ord hodd (five_le_card_galoisField hq)
+  have hgen := spinGroup_eq_centralizer_sup_ord hodd (five_le_card_gf hq)
     (nondegenerate_polarBilin_quadPlus 4 _) (range_spinAction_quadPlus hn3)
     (centerScalar_quadPlus hn3) (by omega) (hperf _ hR₁) (hperf _ hR₁') (hcorr _ hR₁)
     (hcorr _ hR₁') (hnc _ hR₁) (hnc _ hR₁') hne₁ hcomm₁ (x := σ x) (x' := σ x')

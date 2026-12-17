@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBasic
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Prop41
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Adapters.StatedPSLTwo
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -33,7 +38,7 @@ theorem eq_one_of_mem_iSup_of_center_eq_bot {Y : Type} [Group Y] [Finite Y]
       · exact absurd (h ▸ hK) hK₀
       · exact Subgroup.le_centralizer_iff.mp
           (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h)
-    have hK₀N : K₀ ≤ normalizer (N : Set Y) := fun k hk => mem_normalizer_of_commute
+    have hK₀N : K₀ ≤ normalizer (N : Set Y) := fun k hk => sec35_mem_normalizer_of_comm
       fun n hn => mem_centralizer_iff.mp (hNK₀ hn) k hk
     have hz' : z ∈ ((K₀ ⊔ N : Subgroup Y) : Set Y) := hz
     rw [coe_mul_of_left_le_normalizer_right K₀ N hK₀N] at hz'
@@ -43,7 +48,7 @@ theorem eq_one_of_mem_iSup_of_center_eq_bot {Y : Type} [Group Y] [Finite Y]
       rw [mem_center_iff]
       intro y
       apply Subtype.ext
-      have h1 := hzc y (mem_sup_left y.2)
+      have h1 := hzc y (Subgroup.mem_sup_left y.2)
       rw [← hkn'] at h1
       have h2 : (y : Y) * n = n * y := mem_centralizer_iff.mp (hNK₀ hn) y y.2
       show (y : Y) * k = k * y
@@ -56,7 +61,7 @@ theorem eq_one_of_mem_iSup_of_center_eq_bot {Y : Type} [Group Y] [Finite Y]
     have hk1 : k = 1 := congrArg Subtype.val hkc
     rw [hk1, one_mul] at hkn'
     subst hkn'
-    exact ih hs' hn fun y hy => hzc y (mem_sup_right hy)
+    exact ih hs' hn fun y hy => hzc y (Subgroup.mem_sup_right hy)
 
 theorem isComponent_map_of_isL2Type {C K : Subgroup G} (hKC : K ≤ C)
     (hKp : IsPComponent 2 (K.subgroupOf C)) {q : ℕ} (hK : IsL2Type q (K ⧸ pPrimeCore 2 K)) :
@@ -72,7 +77,7 @@ theorem isComponent_map_of_isL2Type {C K : Subgroup G} (hKC : K ≤ C)
     exact hM'
   refine ⟨hMc, ?_⟩
   let e : ↥K' ≃* ↥K := subgroupOfEquivOfLe hKC
-  have hsK : IsSimpleGroup (↥K ⧸ pPrimeCore 2 ↥K) := isSimpleGroup_of_lieModel_psl_two hK
+  have hsK : IsSimpleGroup (↥K ⧸ pPrimeCore 2 ↥K) := Blueprint.LieModel.isSimpleGroup_psl_two hK
   let eO : ↥K' ⧸ pPrimeCore 2 ↥K' ≃* ↥K ⧸ pPrimeCore 2 ↥K :=
     QuotientGroup.congr _ _ e (pPrimeCore_map_iso 2 e)
   have hsK' : IsSimpleGroup (↥K' ⧸ pPrimeCore 2 ↥K') := eO.isSimpleGroup
@@ -109,7 +114,7 @@ theorem two_dvd_card_of_isPComponent {C K : Subgroup G} (hKC : K ≤ C)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hq : IsQuasisimple (K ⧸ pPrimeCore 2 K) :=
     ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 K _ hKC).mp hKp).2.2
-  have h1 := Burgoyne.even_card_of_isQuasisimple hq
+  have h1 := GH74.GLS.Prop27.even_card_of_quasisimple hq
   exact (even_iff_two_dvd.mp h1).trans (Subgroup.card_quotient_dvd_card _)
 
 theorem inf_ne_bot_of_isPComponent {C K T : Subgroup G} (hTsyl : IsSylowTwoIn T C) (hKC : K ≤ C)
@@ -142,7 +147,7 @@ theorem false_of_isL2Type_of_center {u : G} {T K : Subgroup G} (hu2 : orderOf u 
         IsL2Type 7 (conjugate K g ⧸ pPrimeCore 2 (conjugate K g))) := by
     intro g hg
     obtain ⟨h1, h2⟩ := GSThmB.Six.isPComponent_conjugate hKu hKp g
-    have hCg : conjugate C g = C := conjugate_eq_self (le_normalizer (hTC hg))
+    have hCg : conjugate C g = C := CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer (le_normalizer (hTC hg))
     rw [hCg] at h1 h2
     refine ⟨h1, h2, ?_⟩
     let e : ↥K ≃* ↥(conjugate K g) :=
@@ -150,20 +155,20 @@ theorem false_of_isL2Type_of_center {u : G} {T K : Subgroup G} (hu2 : orderOf u 
     let eO : K ⧸ pPrimeCore 2 K ≃* conjugate K g ⧸ pPrimeCore 2 (conjugate K g) :=
       QuotientGroup.congr _ _ e (pPrimeCore_map_iso 2 e)
     rcases hK with h | h
-    · exact Or.inl (LieType.CurtisTits.lieModel_of_mulEquiv eO h)
-    · exact Or.inr (LieType.CurtisTits.lieModel_of_mulEquiv eO h)
+    · exact Or.inl (Blueprint.LieModel.of_mulEquiv eO h)
+    · exact Or.inr (Blueprint.LieModel.of_mulEquiv eO h)
   set N := ⨆ g : ↥T, conjugate K (g : G) with hN
   have hKN : K ≤ N := by
     have h1 := le_iSup (fun g : ↥T => conjugate K (g : G)) ⟨1, one_mem T⟩
-    rwa [conjugate_one] at h1
+    rwa [LiteratureLocal.conjugate_one'] at h1
   have hconjN : ∀ h ∈ T, ∀ x ∈ N, h⁻¹ * x * h ∈ N := by
     intro h hh x hx
     refine iSup_induction (fun g : ↥T => conjugate K (g : G))
       (C := fun x => h⁻¹ * x * h ∈ N) hx ?_ ?_ ?_
     · intro g y hy
       have h1 : h⁻¹ * y * h ∈ conjugate K ((g : G) * h) := by
-        rw [← conjugate_conjugate]
-        exact conj_mem_conjugate hy h
+        rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
+        exact LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc hy h
       exact le_iSup (fun g : ↥T => conjugate K (g : G)) ⟨(g : G) * h, mul_mem g.2 hh⟩ h1
     · rw [mul_one, inv_mul_cancel]
       exact one_mem _
@@ -256,7 +261,7 @@ theorem mem_zStarIn_of_le_normalizer {u : G} {T K : Subgroup G}
   have hwu : w = u := hZT w (mem_inf.mp hwTK).1 hwc hw2
   have huK : u ∈ K := hwu ▸ (mem_inf.mp hwTK).2
   refine ⟨⟨u, huK⟩, ?_, rfl⟩
-  rw [SetLike.mem_coe, Sol78.fusionZStar_eq_comap, mem_comap, mem_center_iff]
+  rw [SetLike.mem_coe, GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap, mem_center_iff]
   intro y
   obtain ⟨y', rfl⟩ := QuotientGroup.mk'_surjective (pPrimeCore 2 ↥K) y
   rw [← map_mul, ← map_mul]

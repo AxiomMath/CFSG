@@ -277,7 +277,7 @@ theorem coordSupport_nondegenerate [FiniteDimensional K V]
     (hQ : (polarBilin Q).Nondegenerate) (hQE : (polarBilin QE).Nondegenerate)
     (S : Finset (Fin m)) :
     (polarBilin (Q.comp (coordSupport ψ S).subtype)).Nondegenerate := by
-  exact CFSG.LieType.SeitzGeneration.OrthBlk.nondegenerate_of_polarNondegOn
+  exact LieType.SeitzGeneration.nondegenerate_restrict
     (K := K) (V := V) (Q := Q) (U := coordSupport ψ S)
     (coordSupport_polarNondegOn ψ hψ hQ hQE S)
 
@@ -594,3 +594,45 @@ variable {Q1 : QuadraticForm K V} {QR1 : QuadraticForm K R} {QE1 : QuadraticForm
 end Isometry
 
 end CFSG.RankThree.PartOne.KCOrthogonal
+
+end
+
+namespace CFSG.ClassicalGroups.Orthogonal.UnitaryOmega
+open CFSG.RankThree.PartOne.KCOrthogonal
+variable {F : Type} {K : Type} [Field F] [Field K] [Algebra F K] [Finite K] [CharP K 2]
+
+omit [Finite K] [CharP K 2] in
+public theorem finrank_coordAnchor_refl (n : ℕ) :
+    Module.finrank F (coordAnchor (LinearEquiv.refl F ((F × F) × (Fin n → K)))) = 2 := by
+  have hdim : Module.finrank F (coordAnchor (LinearEquiv.refl F ((F × F) × (Fin n → K)))) =
+      Module.finrank F (F × F) := by
+    dsimp only [coordAnchor]
+    exact LinearMap.finrank_range_of_inj LinearMap.inl_injective
+  rw [hdim, Module.finrank_prod, Module.finrank_self]
+
+end CFSG.ClassicalGroups.Orthogonal.UnitaryOmega
+
+namespace CFSG.ClassicalGroups.Orthogonal.UnitaryOmega
+open CFSG.ClassicalInvolution.Models.OrthogonalPairs
+open CFSG.LieType.BorelTits
+open CFSG.RankThree.PartOne.KCOrthogonal
+variable {F : Type} {K : Type} [Field F] [Field K] [Algebra F K] [Finite K] [CharP K 2] {f : ℕ} (E : QuadExt F K (unitaryInvolution K 2 f))
+
+public theorem finrank_coordPlane_refl (E : QuadExt F K (unitaryInvolution K 2 f))
+    (n : ℕ) (i : Fin n) :
+    Module.finrank F (coordPlane (LinearEquiv.refl F ((F × F) × (Fin n → K))) i) = 2 := by
+  have hdim : Module.finrank F (coordPlane (LinearEquiv.refl F ((F × F) × (Fin n → K))) i) =
+      Module.finrank F K := by
+    let L : K →ₗ[F] (Fin n → K) := LinearMap.single F (fun _ => K) i
+    have hL : Function.Injective L := by
+      intro x y hxy
+      have h := congrFun hxy i
+      simpa [L] using h
+    have hinj : Function.Injective
+        ((LinearMap.inr F (F × F) (Fin n → K)).comp L) :=
+      LinearMap.inr_injective.comp hL
+    dsimp only [coordPlane]
+    exact LinearMap.finrank_range_of_inj hinj
+  rw [hdim, E.finrank_eq]
+
+end CFSG.ClassicalGroups.Orthogonal.UnitaryOmega

@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.SmithL6KGSound
 public import CFSG.Certificates.Kernel.SmithL6CollSound
 public import Certificates.Data.Kernel.SmithL6KW
 public import CFSG.Certificates.Kernel.Spor.PK.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -15,7 +16,7 @@ open CFSG.SmithE (tri applyCols)
 theorem tvA_lt64 {p : Nat × Nat} (hp : TvP p) {x : Nat} (hx : x < 64) : tvA p x < 64 := by
   unfold tvA
   split
-  · exact xor_lt64 hx hp.1
+  · exact Certificates.Kernel.RouteCK.xor_lt64 hx hp.1
   · exact hx
 
 theorem form_conjP_snd (p q : Nat × Nat) (x : Nat) :
@@ -25,7 +26,7 @@ theorem form_conjP_snd (p q : Nat × Nat) (x : Nat) :
   unfold conjP tvA
   simp only
   cases hφw : form φ w <;> cases hψx : form ψ x <;>
-    simp [form_xor_left, form_xor_right, hφw, hψx]
+    simp [form_xor_left, CFSG.SmithL6.Kernel.form_xor, hφw, hψx]
 
 theorem setM_imgMaskK {p : Nat × Nat} (hp : TvP p) (M : Nat) :
     setM (imgMaskK (codeOf p) M) = (setM M).image (tvA p) := by
@@ -79,7 +80,7 @@ theorem clo_of_closeRowK {g R W M : Nat} (hg : g < 1953) (hW : ∀ i < 1395, fld
   · rw [← hW _ hj, hw, hW i hi, ← applyCols_toArray, Array.toArray_toList]
   · rw [← hM _ hj, hm, hM i hi, setM_imgMaskK (tvP_tvPair hg)]
     exact congrArg (fun f => Finset.image f (setM (wMask i)))
-      (funext fun x => (tvApply_eq_tvA g x).symm)
+      (funext fun x => (CertificateChecks.KernelSmithL6K.tvApply_eq g x).symm)
 
 theorem chkTW_of {G : List Nat} (hG : ∀ s < G.length, G.getD s 0 < 1953)
     (hG0 : G.getD 0 1 = 0) (hR : Reach 1953 G.length (· == 0)
@@ -133,14 +134,14 @@ theorem chkTW_of {G : List Nat} (hG : ∀ s < G.length, G.getD s 0 < 1953)
   constructor
   · have h1 : tvA (tvPair k) (tvPair a).1 ∈ setM (wMask j) := by
       rw [hm]
-      exact Finset.mem_image.mpr ⟨_, hv, tvApply_eq_tvA _ _⟩
+      exact Finset.mem_image.mpr ⟨_, hv, CertificateChecks.KernelSmithL6K.tvApply_eq _ _⟩
     exact (mem_setM.mp h1).2
   · have h2 : (conjP (tvPair k) (tvPair a)).2 ∈ annS (setM (wMask j)) := by
       rw [mem_annS]
       refine ⟨(conjP_tvP hp hq).2.1, fun y hy => ?_⟩
       rw [hm, Finset.mem_image] at hy
       obtain ⟨x, hx, rfl⟩ := hy
-      rw [form_conjP_snd, ← tvApply_eq_tvA, tvApply_tvApply hk]
+      rw [form_conjP_snd, ← CertificateChecks.KernelSmithL6K.tvApply_eq, tvApply_tvApply hk]
       exact (mem_annS.mp hφ).2 x hx
     rw [← hann j hj] at h2
     exact (mem_setM.mp h2).2
@@ -214,7 +215,7 @@ theorem xor_vpart_lt {z : Nat} (hz : z < 64) (v : Nat) {b : Nat} (hb : b < 6) :
   · have e : Nat.shiftLeft 1 b = 2 ^ b := Nat.one_shiftLeft b
     change z ^^^ Nat.shiftLeft 1 b < 64
     rw [e]
-    exact xor_lt64 hz (Nat.pow_lt_pow_right (by decide : 1 < 2) hb : 2 ^ b < 2 ^ 6)
+    exact Certificates.Kernel.RouteCK.xor_lt64 hz (Nat.pow_lt_pow_right (by decide : 1 < 2) hb : 2 ^ b < 2 ^ 6)
 
 theorem vpart_sum : ∀ v < 64, vpart v 5 ^^^ (vpart v 4 ^^^ (vpart v 3 ^^^ (vpart v 2 ^^^
     (vpart v 1 ^^^ vpart v 0)))) = v := by

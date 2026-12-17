@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotHR8
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTorus
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotGlobalNormalDescent
 public import CFSG.LocalAnalysis.SeitzReduction.Inheritance
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -31,7 +34,7 @@ theorem leviA2_le_centralizer_J₁ (hK4 : Nat.card K = 4) :
 
 theorem leviA2_inf_centralizer (hK4 : Nat.card K = 4) :
     d.leviA2 ⊓ centralizer (d.leviA2 : Set G) = d.J₁ := by
-  rw [← map_subtype_center_eq, (d.yamada_3_10_J₁_four_G hK4).2.2.1]
+  rw [← center_map_subtype_eq_inf_centralizer, (d.yamada_3_10_J₁_four_G hK4).2.2.1]
 
 theorem isQuasisimple_leviA2 (hK4 : Nat.card K = 4) : CFSG.IsQuasisimple d.leviA2 := by
   obtain ⟨e⟩ := (d.yamada_3_10_J₁_four_G hK4).2.2.2.2
@@ -179,7 +182,7 @@ theorem exists_mem_yamadaD₁_inf_centralizer_J₁_mul (h : Setup G L f t) (d : 
   have hcop : (Nat.card d.J₁).Coprime (Nat.card (yamadaD₁ d t)) := by
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 h2
     rw [hk, d.card_J₁, hK]
-    exact (odd_two_pow_sub_one (by have := h.two_le; omega)).coprime_two_right.pow_right k
+    exact (odd_two_pow_sub_one' (by have := h.two_le; omega)).coprime_two_right.pow_right k
   exact Common.exists_mem_inf_centralizer_mul_of_coprime hDD₁
     ((h.yamadaD₁_le_yamadaC₁ d hK).trans (h.yamadaC₁_le_normalizer_D d hK))
     (fun j hj => h.inf_normalizer_U_le_normalizer_yamadaD₁ d hK (d.J₁_le_inf_normalizer_U hj))

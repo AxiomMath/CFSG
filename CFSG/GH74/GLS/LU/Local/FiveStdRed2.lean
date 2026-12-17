@@ -9,6 +9,7 @@ public import CFSG.GH74.GLS.LU.Local.FiveStdDiag
 public import CFSG.GH74.GLS.LU.Local.FiveStdRepA3
 public import CFSG.GH74.GLS.Stage2.Final.ModelComps
 public import CFSG.GH74.GLS.Stage2.Final.ModelLUTransport
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 

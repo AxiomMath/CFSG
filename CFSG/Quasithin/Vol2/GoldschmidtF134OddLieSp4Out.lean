@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF134OddLieSp4Inner
 public import CFSG.Quasithin.Vol2.F134LieSp4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -31,7 +32,7 @@ theorem exists_forall_eq_conj_mul_pow_pow {L : Type*} [Group L] {F : Type} [Fiel
 theorem pow_mem_inner {L : Type*} [Group L] {τ : MulAut L} {m : ℕ} (hτm : τ ^ m = 1)
     (hτ : ∀ α : MulAut L, ∃ (x : L) (k : ℕ), α = MulAut.conj x * τ ^ k) (α : MulAut L) :
     ∃ y : L, α ^ m = MulAut.conj y := by
-  have := CFSG.Quasithin.F134.Sp4.range_conj_normal L
+  have := normal_range_conj L
   set I := (MulAut.conj : L →* MulAut L).range with hI
   obtain ⟨x, k, rfl⟩ := hτ α
   have hx : (QuotientGroup.mk' I) (MulAut.conj x) = 1 :=

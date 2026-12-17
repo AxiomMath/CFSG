@@ -10,6 +10,8 @@ import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L124Z4Pow
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L124Z4Prod
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L123aComp
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63Rank
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -18,16 +20,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-theorem z4o_conj_mem_centralizer {J : Subgroup G} {g c : G} (hg : g ∈ normalizer (J : Set G))
-    (hc : c ∈ centralizer (J : Set G)) : g⁻¹ * c * g ∈ centralizer (J : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro j hj
-  have hj' : g * j * g⁻¹ ∈ J := (Subgroup.mem_normalizer_iff.mp hg j).mp hj
-  have h := Subgroup.mem_centralizer_iff.mp hc _ hj'
-  calc j * (g⁻¹ * c * g) = g⁻¹ * ((g * j * g⁻¹) * c) * g := by group
-    _ = g⁻¹ * (c * (g * j * g⁻¹)) * g := by rw [h]
-    _ = g⁻¹ * c * g * j := by group
 
 theorem sec123z4_false_of_l29 [Finite G] (h65 : Asc82Lemma65) (hH : Asc82Hyp62 G) {t : G}
     {L S : Subgroup G} {z : G} {K1 K2 E : Subgroup G} (hctx : Sec12Ctx G t L S z K1 K2 E)
@@ -92,19 +84,19 @@ theorem sec123z4_false_of_l29 [Finite G] (h65 : Asc82Lemma65) (hH : Asc82Hyp62 G
   have hcD2t : ∀ h ∈ D2, h * t = t * h := fun h hh => (sec12E_t_comm_B F (hD2B hh)).symm
   have hE0card := z4o_card_sup_zpowers F.ht2 htD2 hcD2t
   have hE0el : CFSG.Open.IsElemAbelian 2 (D2 ⊔ zpowers t) := by
-    refine CFSG.Open.IsElemAbelian.sup_of_commute hD2el (CFSG.Open.isElemAbelian_zpowers ht2) ?_
+    refine CFSG.Open.IsElemAbelian.sup_of_commute hD2el (Quasithin.isElemAbelian_zpowers_of_pow_eq_one ht2) ?_
     intro a ha b hb
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     exact (Commute.zpow_right (show Commute a t from hcD2t a ha) i).eq
   have hE0K : D2 ⊔ zpowers t ≤ L ⊔ centralizer (L : Set G) :=
-    sup_le ((hD2B.trans F.bdata.1).trans le_sup_left) (zpowers_le.mpr (mem_sup_right F.htC))
+    sup_le ((hD2B.trans F.bdata.1).trans le_sup_left) (zpowers_le.mpr (Subgroup.mem_sup_right F.htC))
   have hsE0 : s ∉ D2 ⊔ zpowers t := fun h => hsL (hE0K h)
   have hE0s : D2 ⊔ zpowers t ≤ centralizer ({s} : Set G) := sup_le hD2s (zpowers_le.mpr hts)
   have hcE0s : ∀ h ∈ D2 ⊔ zpowers t, h * s = s * h := fun h hh =>
     Subgroup.mem_centralizer_singleton_iff.mp (hE0s hh)
   have hE1card := z4o_card_sup_zpowers hs hsE0 hcE0s
   have hE1el : CFSG.Open.IsElemAbelian 2 (D2 ⊔ zpowers t ⊔ zpowers s) := by
-    refine CFSG.Open.IsElemAbelian.sup_of_commute hE0el (CFSG.Open.isElemAbelian_zpowers hs2) ?_
+    refine CFSG.Open.IsElemAbelian.sup_of_commute hE0el (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hs2) ?_
     intro a ha b hb
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     exact (Commute.zpow_right (show Commute a s from hcE0s a ha) i).eq
@@ -123,13 +115,13 @@ theorem sec123z4_false_of_l29 [Finite G] (h65 : Asc82Lemma65) (hH : Asc82Hyp62 G
     exact sec63_involution_not_mem hx2 hJx hq (Or.inl hJ29) (hKJ hx.1)
   have hcKE1 : ∀ a ∈ K, ∀ b ∈ D2 ⊔ zpowers t ⊔ zpowers s, a * b = b * a := fun a ha b hb =>
     Subgroup.mem_centralizer_iff.mp (hE1J hb) a (hKJ ha)
-  have hE2card := sec124_card_sup hcKE1 hKE1
+  have hE2card := card_sup_eq_mul hcKE1 hKE1
   have hE2el : CFSG.Open.IsElemAbelian 2 (K ⊔ (D2 ⊔ zpowers t ⊔ zpowers s)) :=
     CFSG.Open.IsElemAbelian.sup_of_commute hKel hE1el hcKE1
   have hE2N : K ⊔ (D2 ⊔ zpowers t ⊔ zpowers s) ≤ normalizer (layerCent L s : Set G) :=
     sup_le (hKJ.trans Subgroup.le_normalizer)
       (hE1J.trans (Subgroup.centralizer_le_normalizer _))
-  obtain ⟨k, hk⟩ := CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.exists_card Nat.prime_two hE2el
+  obtain ⟨k, hk⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_two hE2el
   have h7 : k ≤ CFSG.Open.pRank 2 (normalizer (layerCent L s : Set G)) :=
     CFSG.SectionRank.le_pRank (by norm_num) hE2N hE2el hk
   have h6 := h65 G t L hS hH (layerCent L s) ⟨s, hs, hI⟩ (sec123_inFStar_of_isL29 hq hJ29)

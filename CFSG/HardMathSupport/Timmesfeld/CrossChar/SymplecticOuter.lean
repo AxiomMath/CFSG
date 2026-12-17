@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.OuterPlane
 public import CFSG.RankThree.PartOne.KC.SymplecticNoninnerPlaneDescent
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -27,7 +28,7 @@ theorem exists_inner_plane_psp {ℓ f r : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f)
   have hDE : D ≤ spSemilinearAutGroup r K := fun a ha => mem_E_of_mem O hp hp2 ha
   have := O.normal
   have hcyc : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   set Es := spSemilinearAutGroup r K with hEs
   set Dl := spLinearAutGroup r K with hDl
   have hcycQ : IsCyclic (↥Es ⧸ Dl.subgroupOf Es) := by

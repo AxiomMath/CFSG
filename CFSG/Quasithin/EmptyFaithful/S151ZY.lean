@@ -42,7 +42,7 @@ theorem input15124SevenElt_holds : Input15124SevenElt := by
   have hzA : d.z ∈ autOn M (V154 T Mc M) := oTwoUpper_le _ hzP
   have hz3 : d.z ^ 3 = 1 := SevenGen.z3 d.ctx d.gen
   have hfpf : ∀ w : ↥(V154 T Mc M), d.z w = w → w = 1 := SevenGen.fpf_z' d.ctx d.gen
-  obtain ⟨m, hmN, hmM, hmz⟩ := mem_autOn_iff_exists.mp hzA
+  obtain ⟨m, hmN, hmM, hmz⟩ := FLc.mem_autOn_iff.mp hzA
   have hord : orderOf m ≠ 0 := (orderOf_pos m).ne'
   obtain ⟨e, n', hn', hN⟩ := Nat.exists_eq_pow_mul_and_not_dvd hord 3 (by norm_num)
   have hn'0 : n' ≠ 0 := fun h => by
@@ -90,7 +90,7 @@ theorem input15124SevenElt_holds : Input15124SevenElt := by
     let u : ↥(V154 T Mc M) := ⟨g, hgV⟩
     have hau : conjAct (V154 T Mc M) ⟨m', hm'N⟩ u = u := by
       apply Subtype.ext
-      rw [conj_coe_apply]
+      rw [H13.M22F.conjAct_apply_m22f]
       show m' * g * m'⁻¹ = g
       rw [mul_inv_eq_iff_eq_mul]
       exact Subgroup.mem_centralizer_iff.mp hgC m' hm'
@@ -103,11 +103,11 @@ theorem input15124SevenElt_holds : Input15124SevenElt := by
         _ = conjAct (V154 T Mc M) ⟨m ^ k, hmk⟩ (conjAct (V154 T Mc M) ⟨m', hm'N⟩ u) := rfl
         _ = conjAct (V154 T Mc M) ⟨m ^ k, hmk⟩ u := by rw [hau]
     have e1 : ((conjAct (V154 T Mc M) ⟨m ^ k, hmk⟩ u : ↥(V154 T Mc M)) : G) =
-        m ^ k * g * (m ^ k)⁻¹ := conj_coe_apply (V154 T Mc M) ⟨m ^ k, hmk⟩ u
+        m ^ k * g * (m ^ k)⁻¹ := H13.M22F.conjAct_apply_m22f (V154 T Mc M) ⟨m ^ k, hmk⟩ u
     have e2 : ((conjAct (V154 T Mc M) ⟨m', hm'N⟩
         (conjAct (V154 T Mc M) ⟨m ^ k, hmk⟩ u) : ↥(V154 T Mc M)) : G) =
         m' * ((conjAct (V154 T Mc M) ⟨m ^ k, hmk⟩ u : ↥(V154 T Mc M)) : G) * m'⁻¹ :=
-      conj_coe_apply (V154 T Mc M) ⟨m', hm'N⟩ _
+      H13.M22F.conjAct_apply_m22f (V154 T Mc M) ⟨m', hm'N⟩ _
     have h3 := congrArg Subtype.val h1
     rw [e2, e1] at h3
     rw [mul_inv_eq_iff_eq_mul] at h3
@@ -139,7 +139,7 @@ theorem input15124SevenElt_holds : Input15124SevenElt := by
   let u : ↥(V154 T Mc M) := ⟨g, hgV⟩
   have hfix : (d.z ^ n') u = u := by
     apply Subtype.ext
-    rw [← hact', conj_coe_apply]
+    rw [← hact', H13.M22F.conjAct_apply_m22f]
     show m ^ n' * g * (m ^ n')⁻¹ = g
     rw [mul_inv_eq_iff_eq_mul]
     exact hcomm'.symm

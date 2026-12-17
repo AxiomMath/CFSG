@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.MaxD2.Basic
 public import Certificates.Data.Kernel.MaxD2.Block
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.MaxD2PermSound
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
+import CFSG.Shared.Init.Data.Bool
 
 public section
 
@@ -23,7 +25,7 @@ theorem blockK_sound {n w s G : Nat} {B : Nat → Nat} (h : blockK n w B G s = t
 theorem blockK_perm {n w s G : Nat} {B : Nat → Nat} {σ : Equiv.Perm (Fin n)}
     (hσ : TabRep (unpack n w G) σ) (h : blockK n w B G s = true) :
     ∀ p : Fin n, r32 B (σ p) = Nat.xor (r32 B p) s := fun p => by
-  rw [← hσ.apply p, get_u p.2]
+  rw [← hσ.apply p, SporSch.unpack_getT p.2]
   exact blockK_sound h p p.2
 
 theorem notPowK_sound {n w m c x : Nat} (h : notPowK n w m c x = true) :
@@ -63,7 +65,7 @@ theorem powNe_perm {n w c e : Nat} (hn : szOK n w = true) (hc : Cn n w c)
   have t1 := tab_pw hn hc hC e
   rw [e1] at t1
   have t2 : TabRep (unpack n w (pidn n w)) (1 : Equiv.Perm (Fin n)) := by
-    rw [← id_u hn]
+    rw [← PEnum.idTab_unpack hn]
     exact TabRep.idTab
   have := u_inj (pw_canon hn hc e) (pidn_canon hn) (t1.tab_eq t2)
   have h1 := bnot_e h

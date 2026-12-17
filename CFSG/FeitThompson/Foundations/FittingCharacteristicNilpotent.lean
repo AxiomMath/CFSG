@@ -128,3 +128,15 @@ theorem exists_normal_central_series_fittingRaw (G : Type*) [Group G] [Finite G]
 end
 
 end CFSG.FeitThompson
+
+namespace CFSG.FeitThompson
+open Subgroup
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {G : Type*} [Group G]
+
+public theorem isNilpotent_map_fittingRaw [Finite G] (M : Subgroup G) :
+    Group.IsNilpotent ((fittingRaw M).map M.subtype) :=
+  Group.nilpotent_of_mulEquiv ((fittingRaw M).equivMapOfInjective M.subtype M.subtype_injective)
+
+end CFSG.FeitThompson

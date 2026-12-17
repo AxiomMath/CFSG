@@ -7,6 +7,10 @@ public import CFSG.Quasithin.H13.NQRigidOverlapSylow
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyBasic
 public import CFSG.Quasithin.Background.B6Sections
 public import CFSG.Quasithin.H13.NQRigidCPUModule
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_2
 
 public section
 
@@ -20,18 +24,6 @@ open scoped Pointwise IsMulCommutative
 section Centralizer
 
 variable {Γ : Type*} [Group Γ] [Finite Γ]
-
-omit [Finite Γ] in
-theorem exists_pow_eq_mul_pow {L₀ : Subgroup Γ} {s : Γ} (hs : s ∈ normalizer (L₀ : Set Γ))
-    {l : Γ} (hl : l ∈ L₀) (k : ℕ) : ∃ l' ∈ L₀, (l * s) ^ k = l' * s ^ k := by
-  induction k with
-  | zero => exact ⟨1, one_mem _, by simp⟩
-  | succ k ih =>
-    obtain ⟨l', hl', he⟩ := ih
-    have hk : s ^ k ∈ normalizer (L₀ : Set Γ) := pow_mem hs k
-    refine ⟨l' * (s ^ k * l * (s ^ k)⁻¹), mul_mem hl' ((mem_normalizer_iff.mp hk l).mp hl), ?_⟩
-    rw [pow_succ, he, pow_succ]
-    group
 
 theorem eq_bot_of_le_centralizer {G₀ L₀ P X : Subgroup Γ}
     (hO2 : ∀ N : Subgroup Γ, N ≤ G₀ → G₀ ≤ normalizer (N : Set Γ) → IsPGroup 2 N → N = ⊥)
@@ -90,9 +82,9 @@ theorem eq_bot_of_le_centralizer {G₀ L₀ P X : Subgroup Γ}
     intro g hg
     rw [mem_normalizer_iff]
     intro x
-    refine ⟨fun hx => CFSG.LyonsUnitaryFour.conj_mem_map_of_characteristic (hGE hg) hx,
+    refine ⟨fun hx => conj_mem_map_of_characteristic' (hGE hg) hx,
       fun hx => ?_⟩
-    have h1 := CFSG.LyonsUnitaryFour.conj_mem_map_of_characteristic (hGE (inv_mem hg)) hx
+    have h1 := conj_mem_map_of_characteristic' (hGE (inv_mem hg)) hx
     simpa [mul_assoc] using h1
   have hQ0 := hO2 _ ((map_subtype_le _).trans inf_le_left) hQG (Q.isPGroup.map _)
   rw [eq_bot_iff]
@@ -113,19 +105,6 @@ end Centralizer
 section Main
 
 variable {H : Type} [Group H] [Finite H]
-
-omit [Finite H] in
-theorem characteristic_map_of_mulEquiv {A A' : Type*} [Group A] [Group A'] (e : A ≃* A')
-    {D : Subgroup A} (hD : D.Characteristic) : (D.map e.toMonoidHom).Characteristic := by
-  refine characteristic_iff_map_eq.mpr fun σ => ?_
-  have h1 := characteristic_iff_map_eq.mp hD ((e.trans σ).trans e.symm)
-  calc (D.map e.toMonoidHom).map σ.toMonoidHom
-      = (D.map ((e.trans σ).trans e.symm).toMonoidHom).map e.toMonoidHom := by
-        rw [map_map, map_map]
-        congr 1
-        ext x
-        simp
-    _ = D.map e.toMonoidHom := by rw [h1]
 
 theorem cpu_component_offender {R K M : Subgroup H}
     (hR2 : IsPGroup 2 R)
@@ -206,14 +185,14 @@ theorem cpu_component_offender {R K M : Subgroup H}
   have hLq : CFSG.IsQuasisimple (↥L ⧸ (CFSG.pCore 2 ↥B).subgroupOf L) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hLQ).trans
-        (QuotientGroup.congr _ _ eL (CFSG.LieType.SteinbergBR.pCore_map_equiv 2 eL))).symm hKq
+        (QuotientGroup.congr _ _ eL (pCore_map_iso 2 eL))).symm hKq
   have hLM : ¬ L ≤ M.subgroupOf B := fun hle => hKM fun k hk =>
     mem_subgroupOf.mp (hle (show (⟨k, hKB hk⟩ : ↥B) ∈ L from hk))
   have hM : ∀ D : Subgroup ↥S, D.Characteristic → D ≠ ⊥ →
       normalizer ((D.map S.subtype : Subgroup ↥B) : Set ↥B) ≤ M.subgroupOf B := by
     intro D hDc hD1 x hx
     let eS : ↥S ≃* ↥R := subgroupOfEquivOfLe hRB
-    have hD'c := characteristic_map_of_mulEquiv eS hDc
+    have hD'c := characteristic_map_equiv eS hDc
     have hD'1 : D.map eS.toMonoidHom ≠ ⊥ := by
       intro h0
       apply hD1
@@ -226,7 +205,7 @@ theorem cpu_component_offender {R K M : Subgroup H}
     have himg : (D.map S.subtype).map B.subtype = (D.map eS.toMonoidHom).map R.subtype := by
       rw [map_map, map_map]
       rfl
-    have h1 := coe_mem_normalizer_map hx
+    have h1 := Ch4.E443.coe_mem_normalizer_map hx
     rw [himg] at h1
     exact mem_subgroupOf.mpr (hRchar _ hD'c hD'1 h1)
   have hLS : (L : Set ↥B) * (S : Set ↥B) = Set.univ := by
@@ -359,7 +338,7 @@ theorem cpu_component_offender {R K M : Subgroup H}
   have hL₀q : CFSG.IsQuasisimple ↥L₀ :=
     CFSG.LocalCores.isQuasisimple_of_surjective hJ'q ψ hψs hψker
   let eJ : (↥L ⧸ CFSG.pCore 2 ↥L) ≃* (↥K ⧸ CFSG.pCore 2 ↥K) :=
-    QuotientGroup.congr _ _ eL (CFSG.LieType.SteinbergBR.pCore_map_equiv 2 eL)
+    QuotientGroup.congr _ _ eL (pCore_map_iso 2 eL)
   have hiso : Nonempty (↥L₀ ⧸ center ↥L₀ ≃*
       (↥K ⧸ CFSG.pCore 2 ↥K) ⧸ center (↥K ⧸ CFSG.pCore 2 ↥K)) :=
     ⟨(centerQuotEquivOfSurjective hJ'q.1 ψ hψs hψker).symm.trans (centerQuotEquivOfMulEquiv eJ)⟩

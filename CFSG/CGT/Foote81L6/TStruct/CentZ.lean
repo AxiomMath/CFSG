@@ -2,6 +2,9 @@ module
 
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.CGT.Foote81L6.TStruct.Classes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -14,15 +17,15 @@ namespace FooteCore
 variable {G : Type*} [Group G] {T : Subgroup G} {m n : ℕ} (D : FooteCore G T m n)
 
 theorem zpowers_b_le_B₀B₁ : zpowers D.b₀ ⊔ zpowers D.b₁ ≤ D.B₀ ⊔ D.B₁ :=
-  sup_le (zpowers_le.2 (mem_sup_left D.b₀_mem)) (zpowers_le.2 (mem_sup_right D.b₁_mem))
+  sup_le (zpowers_le.2 (Subgroup.mem_sup_left D.b₀_mem)) (zpowers_le.2 (Subgroup.mem_sup_right D.b₁_mem))
 
 theorem comm_of_mem_zpowers_b {z w : G} (hz : z ∈ zpowers D.b₀ ⊔ zpowers D.b₁)
     (hw : w ∈ D.B₀ ⊔ D.B₁) : w * z = z * w := by
-  refine (comm_of_mem_sup (g := w) (fun x hx => ?_) (fun x hx => ?_) hz).symm
-  · rcases eq_one_or_eq_of_mem_zpowers D.b₀_mul_b₀ hx with rfl | rfl
+  refine (ineq_commute_sup (g := w) (fun x hx => ?_) (fun x hx => ?_) hz).symm
+  · rcases mem_zpowers_involution D.b₀_mul_b₀ hx with rfl | rfl
     · rw [one_mul, mul_one]
     · exact (D.b₀_comm_B₀B₁ hw).symm
-  · rcases eq_one_or_eq_of_mem_zpowers D.b₁_mul_b₁ hx with rfl | rfl
+  · rcases mem_zpowers_involution D.b₁_mul_b₁ hx with rfl | rfl
     · rw [one_mul, mul_one]
     · exact (D.b₁_comm_B₀B₁ hw).symm
 
@@ -40,15 +43,15 @@ theorem conj_mem_zpowers_b {g z : G} (hg : g ∈ T) (hz : z ∈ zpowers D.b₀ �
       _ = (g * z * g⁻¹) * w := by group
   rcases D.eq_of_comm_B₀B₁ hmem hcen with h | h | h | h <;> rw [h]
   · exact one_mem _
-  · exact mem_sup_left (mem_zpowers _)
-  · exact mem_sup_right (mem_zpowers _)
-  · exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _))
+  · exact Subgroup.mem_sup_left (mem_zpowers _)
+  · exact Subgroup.mem_sup_right (mem_zpowers _)
+  · exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem le_normalizer_Z :
     T ≤ normalizer ((D.A ⊔ (zpowers D.b₀ ⊔ zpowers D.b₁) : Subgroup G) : Set G) := by
   intro g hg
   apply mem_normalizer_of_map_conj_eq
-  rw [Subgroup.map_sup, map_conj_eq_self_of_mem_normalizer (D.T_le_normalizer_A hg)]
+  rw [Subgroup.map_sup, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (D.T_le_normalizer_A hg)]
   congr 1
   apply le_antisymm
   · rintro _ ⟨z, hz, rfl⟩
@@ -62,21 +65,21 @@ theorem centralizer_Z (hm : m = 2) :
     T ⊓ centralizer ((D.A ⊔ (zpowers D.b₀ ⊔ zpowers D.b₁) : Subgroup G) : Set G) = D.T₁ := by
   have hAA : IsFourIn D.A D.A := D.repU_eq_A hm ▸ D.isFourIn_repU
   have hAc : ∀ x ∈ D.A, ∀ y ∈ D.A, x * y = y * x := fun x hx y hy =>
-    comm_of_mul_self hAA.2.1 hx hy
+    comm_of_sq hAA.2.1 hx hy
   apply le_antisymm
   · intro x hx
     obtain ⟨hxT, hxc⟩ := mem_inf.1 hx
     have hc : ∀ z ∈ D.A ⊔ (zpowers D.b₀ ⊔ zpowers D.b₁), z * x = x * z :=
       mem_centralizer_iff.1 hxc
-    have hx0 : x ∈ D.T₀ := D.mem_T₀_of_comm_four hAA hxT fun u hu => (hc u (mem_sup_left hu)).symm
+    have hx0 : x ∈ D.T₀ := D.mem_T₀_of_comm_four hAA hxT fun u hu => (hc u (Subgroup.mem_sup_left hu)).symm
     by_contra hx1
     have h := D.conj_b₀_of_not_mem_T₁ hx0 hx1
-    rw [← hc D.b₀ (mem_sup_right (mem_sup_left (mem_zpowers _))), mul_inv_cancel_right] at h
+    rw [← hc D.b₀ (Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers _))), mul_inv_cancel_right] at h
     exact D.b₀_ne_b₁ h
   · intro x hx
     refine mem_inf.2 ⟨D.T₁_le_T hx, mem_centralizer_iff.2 fun z hz => ?_⟩
     obtain ⟨α, hα, w, hw, rfl⟩ := D.mem_T₁_iff.1 hx
-    refine comm_of_mem_sup (g := α * w) (fun y hy => ?_) (fun y hy => ?_) hz
+    refine ineq_commute_sup (g := α * w) (fun y hy => ?_) (fun y hy => ?_) hz
     · calc y * (α * w) = (y * α) * w := by group
         _ = (α * y) * w := by rw [hAc y hy α hα]
         _ = α * (y * w) := by group

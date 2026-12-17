@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.L34FixPow
 public import Certificates.Data.CFSGNative.PSL3Four.L34Aut
 public import CFSG.Certificates.Kernel.L34W.Tab42Sound
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Certificates.Kernel.L34ScanSound
 
 public section
 
@@ -22,12 +23,12 @@ theorem itK_eq (x k p : Nat) : itK x k p = (pg 6 (mask 6) x)^[k] p := by
 theorem powTab_unpack {x : Nat} (hx : Cn x) : ∀ k, ∃ y, Cn y ∧
     powTab 42 (unpack 42 6 x) k = unpack 42 6 y ∧
       ∀ p < 42, pg 6 (mask 6) y p = (pg 6 (mask 6) x)^[k] p
-  | 0 => ⟨pidn 42 6, cn_pidn, idTab42, fun _ hp => pg_pidn' szOK42 hp⟩
+  | 0 => ⟨pidn 42 6, cn_pidn, idTab42, fun _ hp => pg_pidn' L34Scan.hsz42 hp⟩
   | k + 1 => by
     obtain ⟨y, cy, ey, py⟩ := powTab_unpack hx k
     refine ⟨pcomp 42 6 (mask 6) x y, canonK_pcomp hx cy, ?_, fun p hp => ?_⟩
     · change comp 42 (unpack 42 6 x) (powTab 42 (unpack 42 6 x) k) = _
-      rw [ey, comp_unpack' hx cy]
+      rw [ey, KD.LQT.HO.comp_unp hx cy]
     · rw [pg_pcomp' hx hp, py p hp, Function.iterate_succ_apply']
 
 theorem fixPow_eq {x : Nat} (hx : Cn x) (k : Nat) :
@@ -39,12 +40,12 @@ theorem fixPow_eq {x : Nat} (hx : Cn x) (k : Nat) :
   constructor
   · intro h p hp
     have e := py p hp
-    rw [Nat.eq_of_beq_eq_true h, pg_pidn' szOK42 hp] at e
+    rw [Nat.eq_of_beq_eq_true h, pg_pidn' L34Scan.hsz42 hp] at e
     rw [itK_eq, ← e]
     exact Nat.beq_refl p
   · intro h
     have e : y = pidn 42 6 := eq_of_pg cy cn_pidn fun p hp => by
-      rw [py p hp, pg_pidn' szOK42 hp, ← itK_eq]
+      rw [py p hp, pg_pidn' L34Scan.hsz42 hp, ← itK_eq]
       exact Nat.eq_of_beq_eq_true (h p hp)
     rw [e]
     exact Nat.beq_refl _

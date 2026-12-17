@@ -5,6 +5,7 @@ public import CFSG.ClassicalGroups.UnitaryFlag.GroupData
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryOrder
 public import CFSG.ClassicalGroups.Unitary.Simple
 import all CFSG.Fischer.F4
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -150,7 +151,7 @@ theorem map_Zh : Zh.map psiSU.toMonoidHom = unitaryScalars hF4 6 := by
     refine ⟨c, hF4_norm c, ?_, ?_⟩
     · refine Units.ext ?_
       rw [Units.val_pow_eq_pow_val, Units.val_one]
-      exact pow_six_eq_one _ c.ne_zero
+      exact Fischer.unit_pow_six _ c.ne_zero
     · change ((psiSU z : SUI) : GL (Fin 6) F4) = _
       rw [coe_psiSU, hc, scalar_conj]
   · rintro ⟨c, -, -, hc⟩
@@ -283,7 +284,7 @@ theorem unitaryScalars_le_comap : unitaryScalars hF4 6 ≤ (unitaryScalars hF4 6
   · exact hF4_norm _
   · refine Units.ext ?_
     rw [Units.val_pow_eq_pow_val, Units.val_one]
-    exact pow_six_eq_one _ (Units.map barHom.toMonoidHom c).ne_zero
+    exact Fischer.unit_pow_six _ (Units.map barHom.toMonoidHom c).ne_zero
   · change frobGL (g : GL (Fin 6) F4) = _
     rw [hg, frobGL_scalar]
 
@@ -308,7 +309,7 @@ theorem frobQI_mul_self : frobQI * frobQI = 1 := by
 @[expose] def frobPowI (ε : ZMod 2) : MulAut (unitaryPSU hF4 6) := if ε = 0 then 1 else frobQI
 
 theorem frobPowI_add (x y : ZMod 2) : frobPowI (x + y) = frobPowI x * frobPowI y := by
-  rcases zmod2_cases' x with rfl | rfl <;> rcases zmod2_cases' y with rfl | rfl
+  rcases CFSG.zmod2_cases x with rfl | rfl <;> rcases CFSG.zmod2_cases y with rfl | rfl
   · simp [frobPowI]
   · simp [frobPowI]
   · simp [frobPowI]
@@ -344,7 +345,7 @@ theorem tauI_mul_self : tauI * tauI = 1 := by
     | ofAdd x =>
     induction b using Multiplicative.rec with
     | ofAdd y =>
-    rcases zmod2_cases' x with rfl | rfl <;> rcases zmod2_cases' y with rfl | rfl
+    rcases CFSG.zmod2_cases x with rfl | rfl <;> rcases CFSG.zmod2_cases y with rfl | rfl
     · simp
     · simp
     · simp
@@ -375,7 +376,7 @@ theorem theta_compat (g : Multiplicative (ZMod 2)) :
   refine MonoidHom.ext fun q => ?_
   induction q using QuotientGroup.induction_on with
   | H g =>
-  rcases zmod2_cases' x with rfl | rfl
+  rcases CFSG.zmod2_cases x with rfl | rfl
   · change thetaN (frobPowQ 0 (g : SUh ⧸ Zh)) =
       (if (0 : ZMod 2) = 0 then 1 else tauI) * thetaN (g : SUh ⧸ Zh) *
         (if (0 : ZMod 2) = 0 then 1 else tauI)⁻¹
@@ -410,7 +411,7 @@ theorem theta_injective : Function.Injective theta := by
   induction e using Multiplicative.rec with
   | ofAdd ε =>
   rw [theta_mk] at h
-  rcases zmod2_cases' ε with rfl | rfl
+  rcases CFSG.zmod2_cases ε with rfl | rfl
   · rw [ite_eq_left rfl, mul_one] at h
     have h1 : psiQ q = 1 := congrArg SemidirectProduct.left h
     have hq : q = 1 := psiQ.injective (h1.trans (map_one psiQ).symm)

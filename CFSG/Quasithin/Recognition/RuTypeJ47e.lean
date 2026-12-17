@@ -1,17 +1,13 @@
 module
 
 public import CFSG.Quasithin.Recognition.RuTypeJ47d
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
 namespace CFSG.Quasithin.RuType
 
 open CFSG.Open CFSG.Quasithin
-
-theorem exists_pow_of_mem_zpowers {G : Type*} [Group G] [Finite G] {x y : G}
-    (h : y ∈ Subgroup.zpowers x) : ∃ n : ℕ, x ^ n = y := by
-  rw [← mem_powers_iff_mem_zpowers] at h
-  exact h
 
 theorem zpowers_eq_of_card_five {G : Type*} [Group G] {K : Subgroup G} (hK : Nat.card K = 5)
     {x : G} (hxK : x ∈ K) (hx5 : x ^ 5 = 1) (hx1 : x ≠ 1) : Subgroup.zpowers x = K := by
@@ -44,7 +40,7 @@ theorem exists_gen_of_card_five {G : Type*} [Group G] {K : Subgroup G} (hK : Nat
     rw [hK] at hc
     norm_num at hc
   · intro y hy
-    obtain ⟨n, hn⟩ := exists_pow_of_mem_zpowers (hg ⟨y, hy⟩)
+    obtain ⟨n, hn⟩ := exists_pow_eq_of_mem_zpowers (hg ⟨y, hy⟩)
     refine ⟨n, ?_⟩
     have h := congrArg Subtype.val hn
     rwa [Subgroup.coe_pow] at h

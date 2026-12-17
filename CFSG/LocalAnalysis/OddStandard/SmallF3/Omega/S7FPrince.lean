@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.S7FEven
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.S7FFrameOf
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12Prince
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L120G
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -70,11 +71,11 @@ theorem s7f_prince_of_frame [Finite G] {t : G} {B E H : Subgroup G}
     (hHU : ∀ h ∈ H, ∀ u ∈ U, h * u * h⁻¹ ∈ U) : IsElemAb2 U 8 ∨ IsZ4Pow4 U := by
   have hHH : s7fEven φ H ≤ H := s7fEven_le φ H
   have hnormU : s7fEven φ H ≤ normalizer (U : Set G) := fun h hh =>
-    s7f_mem_normalizer_of_conj_le fun u hu => hHU h (hHH hh) u hu
+    mem_normalizer_of_forall_conj_mem fun u hu => hHU h (hHH hh) u hu
   have hnormB : s7fEven φ H ≤ normalizer (B : Set G) := fun h hh =>
-    s7f_mem_normalizer_of_conj_le fun b hb => F.H_B (hHH hh) hb
+    mem_normalizer_of_forall_conj_mem fun b hb => F.H_B (hHH hh) hb
   have hUB : U ≤ normalizer (B : Set G) := fun u hu =>
-    s7f_mem_normalizer_of_conj_le fun b hb => by
+    mem_normalizer_of_forall_conj_mem fun b hb => by
       have h1 : u * b * u⁻¹ = b := by rw [F.comm_B u (hUE hu) b hb]; group
       rw [h1]
       exact hb
@@ -95,7 +96,7 @@ theorem s7f_prince_of_frame [Finite G] {t : G} {B E H : Subgroup G}
       exact U.mul_mem (hBU hb) (U.inv_mem hv)
   have htnorm : zpowers t ≤ normalizer (U : Set G) := by
     rw [Subgroup.zpowers_le]
-    exact s7f_mem_normalizer_of_conj_le fun u hu => F.conj_mem_of_B_le hUE hBU F.t_mem hu
+    exact mem_normalizer_of_forall_conj_mem fun u hu => F.conj_mem_of_B_le hUE hBU F.t_mem hu
   have hsurj : ∀ b ∈ B, ∃ v ∈ U, s7fKap t v = b := by
     intro b hb
     obtain ⟨e, he, hkb⟩ := F.kap_surj b hb
@@ -116,11 +117,11 @@ theorem s7f_prince_of_frame [Finite G] {t : G} {B E H : Subgroup G}
   refine asc82Prince_of G B U (s7fEven φ H) φ' φ hmod F.even_perm ?_
   intro h hh σ _ hσ v hv
   have hv' : φ' v ∈ U := hmod.2.2.2.2.1 v hv
-  have hσv : φ' (permVec σ v) ∈ U := hmod.2.2.2.2.1 _ (isEvenVec_permVec σ hv)
+  have hσv : φ' (permVec σ v) ∈ U := hmod.2.2.2.2.1 _ (permVec_even σ hv)
   have hx : h * φ' v * h⁻¹ ∈ E := F.H_E h (hHH hh) _ (hUE hv')
   have h1 : s7fKap t ((h * φ' v * h⁻¹)⁻¹ * φ' (permVec σ v)) = 1 := F.kap_B (hσ v hv)
   rw [F.kap_mul (E.inv_mem hx) (hUE hσv), F.kap_inv hx, F.kap_conj (hHH hh) (hUE hv'),
-    hφ' v hv, hφ' _ (isEvenVec_permVec σ hv)] at h1
+    hφ' v hv, hφ' _ (permVec_even σ hv)] at h1
   exact inv_mul_eq_one.mp h1
 
 theorem asc82Final7Prince_of_sec7 (h36 : Asc82Lemma36) (h76 : Asc82Lemma76) (hP : Asc82Tab6P)

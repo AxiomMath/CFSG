@@ -152,7 +152,7 @@ theorem qTwoLMDivStab_shear {G : Type} [Group G] [Finite G] {B Bs L : Subgroup G
         exact hn₁W
       have h := qTwoLMDivStab_ggConjAut_mul_inv hcW hn hab
       have h2 : ggConjAut W hab = ggConjAut W hn₁W :=
-        qTwoLMDivStab_ggConjAut_eq_of_eq hab hn₁W hconj.symm
+        ggConjAut_congr hab hn₁W hconj.symm
       rw [show β = ggConjAut W hcW from rfl, h, h2]
     obtain ⟨π', hπ'⟩ := F.norm_perm n₁ hn₁W
     refine ⟨π', ?_⟩
@@ -207,7 +207,7 @@ theorem qTwoLMDivStab_shear {G : Type} [Group G] [Finite G] {B Bs L : Subgroup G
         _ = ggConjAut W hn (F.theta (f b)) := by rw [hnh]
         _ = ggConjAut W hn ⟨ggGamma L F.hN b, hγmem b⟩ := by rw [hθ]
         _ = ggConjAut W hn'W ⟨ggGamma L F.hN b, hγmem b⟩ := by
-              rw [qTwoLMDivStab_ggConjAut_eq_of_eq hn hn'W hn'conj.symm]
+              rw [ggConjAut_congr hn hn'W hn'conj.symm]
         _ = ⟨ggGamma L F.hN b', hγmem b'⟩ := hβγ
     exact (F.theta.injective hstep).symm
   have hfixU : ∀ u ∈ U, ψ u = u := by

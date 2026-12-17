@@ -88,7 +88,7 @@ theorem holds_statedSU (hK : Nat.card K = (p ^ f) ^ 2) (n : ℕ) :
         have := hXrank (k + 1) (by omega)
         rw [← h, hXrank k (by omega)] at this
         omega
-      obtain ⟨x, hx, hxk⟩ := IsConcreteLE.exists_of_lt hlt
+      obtain ⟨x, hx, hxk⟩ := exists_mem_notMem_of_lt hlt
       have hxx : F.β x x = 0 := hXiso (k + 1) hx x hx
       have hXk1 : X (k + 1) = X k ⊔ K ∙ x := by
         refine (Submodule.eq_of_le_of_finrank_eq

@@ -5,6 +5,8 @@ public import CFSG.Certificates.Kernel.LocalQTPermSound
 public import CFSG.Certificates.Kernel.LocalQTA7KSound
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermEnc
 import Mathlib.Data.List.GetD
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -24,7 +26,7 @@ theorem anyA_of_mem {α : Type} {l : List α} {f : α → Bool} {x : α} (hx : x
 theorem setEqM_trans {a b T : SetM} (ha : setEqM a T = true) (hb : setEqM b T = true) :
     setEqM a b = true := by
   unfold setEqM at ha hb ⊢
-  rw [P.andB_iff, P.andB_iff, P.andB_iff, P.beq_iff, P.beq_iff] at ha hb ⊢
+  rw [P.andB_iff, P.andB_iff, P.andB_iff, beq_eq_true, beq_eq_true] at ha hb ⊢
   exact ⟨ha.1, hb.1, ha.2.2.1.trans hb.2.2.1.symm, ha.2.2.2.trans hb.2.2.2.symm⟩
 
 theorem isLat7_of_rec {C : List Lvl} {d : ℕ} {G : List ℕ} {Ls : List (List ℕ)} {T : SetM}
@@ -58,7 +60,7 @@ theorem isLat7_of_recG {C : List Lvl} {d : ℕ} {G Z : List Seven.P7} {Ls : List
   have hGZ := setEqM_trans hGT hT
   simp only [← LK.code_eq_P] at hGZ hT hcZ hmem ⊢
   unfold setEqM at hGZ hT
-  rw [P.andB_iff, P.andB_iff, P.andB_iff, P.beq_iff, P.beq_iff] at hGZ hT
+  rw [P.andB_iff, P.andB_iff, P.andB_iff, beq_eq_true, beq_eq_true] at hGZ hT
   obtain ⟨hbG, hbZ, -, hm⟩ := hGZ
   simp only [map_code7] at hbG hbZ hm hT hmem ⊢
   have repG := rep7 hok hI _ d hbG
@@ -464,7 +466,7 @@ theorem okK_addM {K : R → Prop} (hKF : ∀ r, K r → idxM n C F (φ r) < F) {
   rw [addM_eq]
   split_ifs
   · exact ⟨hok, hfr⟩
-  · refine ⟨P.andB_iff.2 ⟨hok, P.blt_iff.2 (hKF r hr)⟩, fun c hc => ?_⟩
+  · refine ⟨P.andB_iff.2 ⟨hok, blt_eq_true.2 (hKF r hr)⟩, fun c hc => ?_⟩
     rcases List.mem_cons.1 hc with rfl | hc
     · exact ⟨r, hr, rfl⟩
     · exact hfr c hc
@@ -524,7 +526,7 @@ theorem setEqM_of_mem_iff (hinj : IdxInj φ n C F)
   obtain ⟨E', hnd', hmem', -, hsz', hbit', -⟩ := rep_bfsM hinj hmf h1 L' d hb
   have hEE : ∀ r, r ∈ E ↔ r ∈ E' := fun r => by rw [← hmem, ← hmem', he]
   unfold setEqM
-  rw [P.andB_iff, P.andB_iff, P.andB_iff, P.beq_iff, P.beq_iff]
+  rw [P.andB_iff, P.andB_iff, P.andB_iff, beq_eq_true, beq_eq_true]
   refine ⟨ha, hb, ?_, Nat.eq_of_testBit_eq fun i => ?_⟩
   · rw [hsz, hsz']
     exact ((List.perm_ext_iff_of_nodup hnd hnd').2 hEE).length_eq
@@ -534,7 +536,7 @@ theorem setEqM_of_mem_iff (hinj : IdxInj φ n C F)
 theorem setEqM_trans' {a b T : SetM} (ha : setEqM a b = true) (hb : setEqM b T = true) :
     setEqM a T = true := by
   unfold setEqM at ha hb ⊢
-  rw [P.andB_iff, P.andB_iff, P.andB_iff, P.beq_iff, P.beq_iff] at ha hb ⊢
+  rw [P.andB_iff, P.andB_iff, P.andB_iff, beq_eq_true, beq_eq_true] at ha hb ⊢
   exact ⟨ha.1, hb.2.1, ha.2.2.1.trans hb.2.2.1, ha.2.2.2.trans hb.2.2.2⟩
 
 theorem recG_mono {C : List Lvl} {d : ℕ} {G G' Z : List Seven.P7} {T : SetM}
@@ -548,7 +550,7 @@ theorem recG_mono {C : List Lvl} {d : ℕ} {G G' Z : List Seven.P7} {T : SetM}
   simp only [← LK.code_eq_P] at h1 hmem hcZ hT hGZ ⊢
   have hT' := hT
   unfold setEqM at hGZ hT'
-  rw [P.andB_iff, P.andB_iff, P.andB_iff, P.beq_iff, P.beq_iff] at hGZ hT'
+  rw [P.andB_iff, P.andB_iff, P.andB_iff, beq_eq_true, beq_eq_true] at hGZ hT'
   obtain ⟨hbG, hbZ, -, hm⟩ := hGZ
   simp only [map_code7] at hbG hbZ hm hT hT' hmem h1 ⊢
   have repG := rep7 hok hI _ d hbG
@@ -625,7 +627,7 @@ theorem recG_ball {C : List Lvl} {d m k : ℕ} {S G' Z : List Seven.P7} {T : Set
   simp only [← LK.code_eq_P] at h1 hWo hW hmem hcZ hT hGZ ⊢
   have hT' := hT
   unfold setEqM at hGZ hT'
-  rw [P.andB_iff, P.andB_iff, P.andB_iff, P.beq_iff, P.beq_iff] at hGZ hT'
+  rw [P.andB_iff, P.andB_iff, P.andB_iff, beq_eq_true, beq_eq_true] at hGZ hT'
   obtain ⟨hbS, hbZ, -, hm⟩ := hGZ
   simp only [map_code7] at hbS hbZ hm hT hT' hmem h1 hWo hW ⊢
   have repS := rep7 hok hI _ m hbS

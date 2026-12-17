@@ -20,7 +20,7 @@ theorem asc512PSL4WidthThreeStmt : Asc512PSL4WidthThreeStmt := by
   have hc := Setting.center_LbarAsc_eq_bot_YL hS hst hnd
   have hLcard : Nat.card S.LbarAsc = 20160 := by
     have h1 := (CFSG.Timmesfeld.card_statedClassicalModel_two
-      (CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hL)).1 rfl
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hL)).1 rfl
     rw [← Nat.card_congr (AS35YL.quotEquiv_YL S.LbarAsc hc).toEquiv, h1]
     decide
   have hdim : finrank (ZMod 2) S.Qt = 2 * (2 + 1) := by rw [S.finrank_Qt_eq_two_mul_width, hw]
@@ -47,7 +47,7 @@ theorem asc512PSL4WidthThreeStmt : Asc512PSL4WidthThreeStmt := by
   obtain ⟨g, rfl⟩ := isConj_iff.mp (S.isConj_of_mem_ESet ht.1)
   obtain ⟨F, hFℓ, hFt⟩ := Setting.exists_frame_YR hS ht htM
   have hrad := Setting.radHyp_YR hS hidx ht htM F hFℓ hFt
-  have : Finite (S.Qt ≃ₗ[ZMod 2] S.Qt) := finite_linearEquiv_YR
+  have : Finite (S.Qt ≃ₗ[ZMod 2] S.Qt) := O62.finite_linearEquiv
   have hcard : Nat.card (S.PbarL_YR g) = 8 := by
     rw [Setting.card_PbarL_YR hS ht htM, hw]
     norm_num

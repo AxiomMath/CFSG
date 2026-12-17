@@ -11,17 +11,11 @@ namespace L26
 
 open L23 L23.F16c
 
-theorem two_add_F4c : ∀ x : F4c, x + x = 0 := by decide +kernel
-
 theorem two_add_F16c : ∀ x : F16c, x + x = 0 := by decide +kernel
 
 theorem barc_neg : ∀ y : F16c, barc (-y) = -barc y := by decide +kernel
 
 theorem barc_zero : barc (0 : F16c) = 0 := by decide +kernel
-
-theorem comm_UT3 {R : Type} [CommRing R] (g h : UT3 R) :
-    g * h * g⁻¹ * h⁻¹ = ⟨0, 0, g.a * h.b - h.a * g.b⟩ := by
-  ext <;> simp only [UT3.mul_def, UT3.inv_def] <;> ring
 
 theorem central_UT3 {R : Type} [CommRing R] (z : R) (x : UT3 R) :
     x * (⟨0, 0, z⟩ : UT3 R) = (⟨0, 0, z⟩ : UT3 R) * x := by
@@ -40,7 +34,7 @@ theorem central_UHc (z : F16c) (x : UHc) :
   refine UHc.ext ?_ ?_ <;> simp only [UHc.mul_def, barc_zero] <;> ring
 
 theorem sq_UT3 (g : UT3 F4c) : g * g = ⟨0, 0, g.c + g.c + g.a * g.b⟩ :=
-  UT3.ext (two_add_F4c _) (two_add_F4c _) rfl
+  UT3.ext (IVK.Proofs2.Ivk5An.UT3Aux.F4c_add_self _) (IVK.Proofs2.Ivk5An.UT3Aux.F4c_add_self _) rfl
 
 theorem sq_UHc (g : UHc) : g * g = ⟨0, g.b + g.b + g.a * barc g.a⟩ :=
   UHc.ext (two_add_F16c _) rfl

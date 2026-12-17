@@ -29,7 +29,7 @@ theorem card_center_bar2_dvd_of_row {M L : Subgroup G} (hL : L ∈ calC M) {t : 
   have hcard : Nat.card (CFSG.Open.griessHopfMultiplier (BarInf L)) =
       ((genericOrders t n p f).1 * (genericOrders t n p f).2) *
         ((exceptionalOrders t n p f).1 * (exceptionalOrders t n p f).2) := by
-    rw [Nat.card_congr e.toEquiv, CFSG.RankThree.PartOne.card_generic_exceptional]
+    rw [Nat.card_congr e.toEquiv, GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional']
   have : Finite (CFSG.Open.griessHopfMultiplier (BarInf L)) :=
     Nat.finite_of_card_ne_zero (by rw [hcard]; exact hpos.ne')
   have hq : CFSG.IsQuasisimple (Bar2 L) :=
@@ -82,7 +82,7 @@ theorem center_bar2_eq_bot_of_is3D4 {M L : Subgroup G} (hL : L ∈ calC M) {n : 
     (CFSG.LieType.Steinberg.CentralExt.GriessNative.trialityD4_row
       (CFSG.LieType.Steinberg.CentralExt.GriessNative.chevalley_of_lieModel hX (by decide)).2)
   unfold exceptionalOrders
-  split <;> simp_all
+  rfl
 
 end TrialityD4
 
@@ -96,7 +96,7 @@ theorem center_bar2_eq_bot_of_is2F4 {M L : Subgroup G} (hL : L ∈ calC M) {n : 
   refine center_bar2_eq_bot_of_row hL (t := .twistedF4) (n := 0) (p := 2) (f := n) rfl ?_
     (CFSG.LieType.Steinberg.CentralExt.GriessNative.twistedF4_row hX)
   unfold exceptionalOrders
-  split <;> simp_all
+  rfl
 
 end TwistedF4
 

@@ -14,28 +14,9 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private lemma b612_mul_self {E : Subgroup G} (h : IsElemAbelian 2 E) {x : G}
-    (hx : x ∈ E) : x * x = 1 := by
-  have h2 := h.2 x hx
-  rwa [pow_two] at h2
-
-omit [Finite G] in
-private lemma b612_mul_comm {p : ℕ} {E : Subgroup G} (h : IsElemAbelian p E) {x y : G}
-    (hx : x ∈ E) (hy : y ∈ E) : x * y = y * x := by
-  have : IsMulCommutative ↥E := h.1
-  have h' := mul_comm' (⟨x, hx⟩ : E) ⟨y, hy⟩
-  exact Subtype.ext_iff.mp h'
-
-omit [Finite G] in
-private lemma b612_isPGroup {p : ℕ} {E : Subgroup G} (h : IsElemAbelian p E) : IsPGroup p E :=
-  fun x => ⟨1, by
-    rw [pow_one]
-    exact Subtype.ext (by simpa using h.2 (x : G) x.2)⟩
-
-omit [Finite G] in
 private lemma b612_commutator_eq {V : Subgroup G} (hV : IsElemAbelian 2 V) {a v : G}
     (hv : v ∈ V) : ⁅v, a⁆ = v * (a * v * a⁻¹) := by
-  have hvv : v * v = 1 := b612_mul_self hV hv
+  have hvv : v * v = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hV hv
   rw [commutatorElement_def, inv_eq_of_mul_eq_one_right hvv]
   group
 
@@ -73,7 +54,7 @@ theorem exists_subgroup_two_mul_mQuot_le {V W : Subgroup G} (hV : IsElemAbelian 
     show (v * w : G) * (a * (v * w) * a⁻¹) =
       (v * (a * v * a⁻¹)) * (w * (a * w * a⁻¹))
     have h1 : (a * v * a⁻¹ : G) * w = w * (a * v * a⁻¹) :=
-      b612_mul_comm hV (haV' v v.2) w.2
+      RankThreeUC.S15.tiPair_comm hV (haV' v v.2) w.2
     calc (v * w : G) * (a * (v * w) * a⁻¹)
         = v * w * ((a * v * a⁻¹) * (a * w * a⁻¹)) := by group
       _ = v * (w * (a * v * a⁻¹)) * (a * w * a⁻¹) := by group
@@ -84,7 +65,7 @@ theorem exists_subgroup_two_mul_mQuot_le {V W : Subgroup G} (hV : IsElemAbelian 
     intro v
     rw [hψ]
     have h1 : (a * (v : G) * a⁻¹) * (v : G) = (v : G) * (a * (v : G) * a⁻¹) :=
-      b612_mul_comm hV (haV' v v.2) v.2
+      RankThreeUC.S15.tiPair_comm hV (haV' v v.2) v.2
     have h2 : a * (a * (v : G) * a⁻¹) * a⁻¹ = (v : G) := by
       calc a * (a * (v : G) * a⁻¹) * a⁻¹ = (a * a) * (v : G) * (a * a)⁻¹ := by group
         _ = (v : G) := by rw [ha2]; group
@@ -134,11 +115,11 @@ theorem exists_subgroup_two_mul_mQuot_le {V W : Subgroup G} (hV : IsElemAbelian 
     exact Nat.card_le_card_of_injective (Subgroup.inclusion hrange_le)
       (Subgroup.inclusion_injective hrange_le)
   have hP2 : IsPGroup 2 P :=
-    (b612_isPGroup hV).of_injective (Subgroup.inclusion hPleV)
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hV).of_injective (Subgroup.inclusion hPleV)
       (Subgroup.inclusion_injective hPleV)
   have hm : E3.mQuot V P ≤ E3.mQuot P W := by
     have h1 : 2 ^ E3.mQuot V P ≤ 2 ^ E3.mQuot P W := by
-      rw [← E3.relIndex_eq_two_pow (b612_isPGroup hV) P, ← E3.relIndex_eq_two_pow hP2 W]
+      rw [← E3.relIndex_eq_two_pow (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hV) P, ← E3.relIndex_eq_two_pow hP2 W]
       exact hrel
     exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).1 h1
   refine ⟨P, hP, ?_⟩
@@ -163,7 +144,7 @@ theorem exists_mem_sdiff_commutator_mem {V W : Subgroup G} (hV : IsElemAbelian 2
   have hm0 : E3.mQuot V W = 0 := by
     rw [hPeq] at hineq
     omega
-  exact hne ((E3.mQuot_eq_zero_iff (b612_isPGroup hV) hWV).1 hm0)
+  exact hne ((E3.mQuot_eq_zero_iff (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hV) hWV).1 hm0)
 
 theorem mQuot_add_one_le_of_mem {A C M : Subgroup G} (hA : IsElemAbelian 2 A) (hCA : C ≤ A)
     (hCM : C ≤ M) {a : G} (haA : a ∈ A) (haM : a ∈ M) (haC : a ∉ C) :
@@ -176,7 +157,7 @@ theorem mQuot_add_one_le_of_mem {A C M : Subgroup G} (hA : IsElemAbelian 2 A) (h
     rw [← h] at haU
     exact haC haU
   have hU2 : IsPGroup 2 U :=
-    (b612_isPGroup hA).of_injective (Subgroup.inclusion inf_le_right)
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA).of_injective (Subgroup.inclusion inf_le_right)
       (Subgroup.inclusion_injective inf_le_right)
   have hmU : 0 < E3.mQuot U C := Nat.pos_of_ne_zero (by
     intro h0

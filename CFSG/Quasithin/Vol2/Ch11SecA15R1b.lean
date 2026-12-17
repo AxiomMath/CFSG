@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecA15R1
 public import CFSG.Quasithin.Vol2.Ch11SecA15Aut
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -105,7 +106,7 @@ theorem ROf_act_V1 (hF : Facts15) (h1102 : Stmt11_0_2) (h : Hyp11 G T L I n)
   have h2 : conjV (fsuV T I) r hrV ∈
       stabW ((Subgroup.centralizer (L : Set G)).subgroupOf (fsuV T I)) := by
     rw [← inf_centralizer_subgroupOf, conjV_mem_stabW_iff inf_le_left hrV]
-    exact Subgroup.inf_normalizer_le_normalizer_inf ⟨hrV, mem_normalizer_centralizer hrL⟩
+    exact Subgroup.inf_normalizer_le_normalizer_inf ⟨hrV, mem_normalizer_centralizer_of_mem_normalizer hrL⟩
   have h3 : ∀ x ∈ autOn L (fsuV T I),
       conjV (fsuV T I) r hrV * x * (conjV (fsuV T I) r hrV)⁻¹ ∈ autOn L (fsuV T I) := by
     intro x hx

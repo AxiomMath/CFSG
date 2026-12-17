@@ -31,3 +31,16 @@ open scoped Matrix
   S < 2 ^ 1024 ∧ ∀ c d, S.testBit c = true → S.testBit d = true → S.testBit (c ^^^ d) = true
 
 end CFSG.Quasithin.D35Chk
+
+end
+
+namespace CFSG.Quasithin
+
+set_option exponentiation.threshold 1024 in
+public theorem isSub_land {a b : ℕ} (ha : D35Chk.IsSub a) (hb : D35Chk.IsSub b) :
+    D35Chk.IsSub (a &&& b) := by
+  refine ⟨Nat.and_lt_two_pow a hb.1, fun c d hc hd => ?_⟩
+  rw [Nat.testBit_and, Bool.and_eq_true] at hc hd ⊢
+  exact ⟨ha.2 c d hc.1 hd.1, hb.2 c d hc.2 hd.2⟩
+
+end CFSG.Quasithin

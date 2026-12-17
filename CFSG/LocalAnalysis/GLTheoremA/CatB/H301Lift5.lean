@@ -5,6 +5,13 @@ public import CFSG.LargeExtraspecial.BridgeNat
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Layer
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H301Lift3
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Lift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -16,12 +23,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA
 section Elementary
 
 variable {G : Type} [Group G]
-
-theorem isElemAbelian_zpowers' {p : ℕ} {a : G} (ha : a ^ p = 1) :
-    IsElemAbelian p (Subgroup.zpowers a) := by
-  refine ⟨inferInstance, fun g hg => ?_⟩
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ha, one_zpow]
 
 theorem centralizer_zpowers_sup (a b : G) :
     Subgroup.centralizer ((Subgroup.zpowers a ⊔ Subgroup.zpowers b : Subgroup G) : Set G) =
@@ -43,28 +44,14 @@ theorem centralizer_zpowers_sup (a b : G) :
 
 variable [Finite G]
 
-private theorem inf_zpowers_eq_bot {p : ℕ} (hp : p.Prime) {x : G} (hx : orderOf x = p)
-    {B : Subgroup G} (hxB : x ∉ B) : Subgroup.zpowers x ⊓ B = ⊥ := by
-  have hdvd : Nat.card (Subgroup.zpowers x ⊓ B : Subgroup G) ∣ p := by
-    rw [← hx, ← Nat.card_zpowers]
-    exact Subgroup.card_dvd_of_le inf_le_left
-  rcases (Nat.Prime.eq_one_or_self_of_dvd hp _ hdvd) with h | h
-  · exact Subgroup.card_eq_one.1 h
-  · exfalso
-    apply hxB
-    have heq : Subgroup.zpowers x ⊓ B = Subgroup.zpowers x :=
-      Subgroup.eq_of_le_of_card_ge inf_le_left (by rw [Nat.card_zpowers, hx, h])
-    have : x ∈ Subgroup.zpowers x ⊓ B := by rw [heq]; exact Subgroup.mem_zpowers x
-    exact this.2
-
 theorem card_zpowers_sup {p : ℕ} (hp : p.Prime) {x : G} (hx : orderOf x = p) {B : Subgroup G}
     (hxB : x ∉ B) (hBx : B ≤ cx x) :
     Nat.card (Subgroup.zpowers x ⊔ B : Subgroup G) = p * Nat.card B := by
   have hBN : B ≤ Subgroup.normalizer ((Subgroup.zpowers x : Subgroup G) : Set G) := fun b hb =>
-    CatB.mem_normalizer_zpowers_of_commute
+    zElement_mem_normalizer_zpowers_of_commute
       (show Commute b x from Subgroup.mem_centralizer_singleton_iff.1 (hBx hb))
-  have h := card_sup_mul_card_inf_of_le_normalizer hBN
-  rw [inf_zpowers_eq_bot hp hx hxB, Subgroup.card_bot, mul_one, Nat.card_zpowers, hx] at h
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hBN
+  rw [RankThree.PartOne.Sec12Three.zpowers_inf_eq_bot hp hx hxB, Subgroup.card_bot, mul_one, Nat.card_zpowers, hx] at h
   exact h
 
 end Elementary
@@ -74,15 +61,10 @@ section Images
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem subgroupOf_map_subtype' {L : Subgroup G} (A : Subgroup ↥L) :
-    (A.map L.subtype).subgroupOf L = A :=
-  Subgroup.comap_map_eq_self_of_injective L.subtype_injective A
-
-omit [Finite G] in
 theorem lImg_map_subtype (p : ℕ) {L : Subgroup G} (A : Subgroup ↥L) :
     lImg p L (A.map L.subtype) = A.map (pQuotHom p L) := by
   unfold lImg
-  rw [subgroupOf_map_subtype']
+  rw [EvenSporadicStandard.TwoFi22.DS81.Reifart.subgroupOf_map_subtype_eq]
 
 omit [Finite G] in
 theorem lImg_sup (p : ℕ) {L A B : Subgroup G} (hA : A ≤ L) (hB : B ≤ L) :
@@ -93,18 +75,6 @@ theorem lImg_sup (p : ℕ) {L A B : Subgroup G} (hA : A ≤ L) (hB : B ≤ L) :
   apply Subgroup.map_injective L.subtype_injective
   rw [Subgroup.map_sup, Subgroup.map_subgroupOf_eq_of_le hA, Subgroup.map_subgroupOf_eq_of_le hB,
     Subgroup.map_subgroupOf_eq_of_le (sup_le hA hB)]
-
-omit [Finite G] in
-theorem centralizer_subgroupOf' {L S : Subgroup G} (hS : S ≤ L) :
-    (Subgroup.centralizer (S : Set G)).subgroupOf L =
-      Subgroup.centralizer ((S.subgroupOf L : Subgroup ↥L) : Set ↥L) := by
-  ext y
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h s hs
-    exact Subtype.ext (h s hs)
-  · intro h s hs
-    exact congrArg Subtype.val (h ⟨s, hS hs⟩ hs)
 
 theorem exists_eq_zpowers_of_card_two {H : Type} [Group H] [Finite H] {Z : Subgroup H}
     (hZ : Nat.card Z = 2) : ∃ z ∈ Z, Z = Subgroup.zpowers z ∧ z ^ 2 = 1 := by
@@ -242,7 +212,7 @@ theorem le_centralizer_of_map_le (π : H →* M) (hk2 : ¬ 2 ∣ Nat.card π.ker
     have := congrArg (fun y => k⁻¹ * y) h1
     simpa using this.symm
   have hodd : Odd (Nat.card π.ker) := Nat.odd_iff.2 (by omega)
-  have hm' : m = 1 := eq_one_of_two_pow_of_odd hodd (k := a) (by exact hm1) hma
+  have hm' : m = 1 := eq_one_of_mem_odd_of_pow hodd (n := a) (by exact hm1) hma
   have : z * k * z⁻¹ = k := by rw [hzk, hm', mul_one]
   calc k * z = z * k * z⁻¹ * z := by rw [this]
     _ = z * k := by group
@@ -256,7 +226,7 @@ theorem le_glaPLayer_of_map_le {p : ℕ} (hp : p.Prime) (π : H →* M)
     HardMathSupport.Solomon.UniquenessMaximal.Sec7.le_normalizer_glaPLayer p Y
   have hEΘ : GLAPLayer p Y ≤ Subgroup.normalizer ((Y ⊓ π.ker : Subgroup H) : Set H) := by
     intro e he
-    refine S10.mem_normalizer_inf_of (Subgroup.le_normalizer (hEY he)) ?_
+    refine mem_normalizer_inf_of (Subgroup.le_normalizer (hEY he)) ?_
     rw [Subgroup.normalizer_eq_top_iff.mpr (MonoidHom.normal_ker π)]
     exact Subgroup.mem_top _
   have hΘ : Nat.Coprime (Nat.card (Y ⊓ π.ker : Subgroup H)) p :=

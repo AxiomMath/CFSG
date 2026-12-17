@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.EightThirteenANorm
 public import CFSG.LocalAnalysis.WeakClosure81.EightThirteenCommutator
 public import CFSG.LocalAnalysis.WeakClosure81.EightThirteenFiveMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -11,38 +15,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 open CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem mem_normalizer_inf_C {X Y : Subgroup G} {g : G}
-    (hX : g ∈ normalizer (X : Set G)) (hY : g ∈ normalizer (Y : Set G)) :
-    g ∈ normalizer ((X ⊓ Y : Subgroup G) : Set G) := by
-  refine Subgroup.mem_normalizer_fintype fun n hn => ?_
-  obtain ⟨hnX, hnY⟩ := Subgroup.mem_inf.mp hn
-  exact Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp hX n).1 hnX,
-    (Subgroup.mem_normalizer_iff.mp hY n).1 hnY⟩
-
-private theorem mem_normalizer_centralizer_C {N : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (N : Set G)) :
-    g ∈ normalizer ((centralizer (N : Set G) : Subgroup G) : Set G) := by
-  refine Subgroup.mem_normalizer_fintype fun z hz => ?_
-  have hg' : g⁻¹ ∈ normalizer (N : Set G) := (normalizer (N : Set G)).inv_mem hg
-  rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-  intro n hn
-  have hn' : g⁻¹ * n * g ∈ N := by
-    have h1 := (Subgroup.mem_normalizer_iff.mp hg' n).1 hn
-    simpa using h1
-  have hcomm := Subgroup.mem_centralizer_iff.mp hz _ hn'
-  calc n * (g * z * g⁻¹) = g * ((g⁻¹ * n * g) * z) * g⁻¹ := by group
-    _ = g * (z * (g⁻¹ * n * g)) * g⁻¹ := by rw [hcomm]
-    _ = (g * z * g⁻¹) * n := by group
-
-omit [Finite G] in
-private theorem inv_mul_mem_of_relIndex_two {C V : Subgroup G} (hidx : C.relIndex V = 2)
-    {v w : G} (hv : v ∈ V) (hw : w ∈ V) (hvC : v ∉ C) (hwC : w ∉ C) : v⁻¹ * w ∈ C := by
-  have h2 : (C.subgroupOf V).index = 2 := hidx
-  have key : (⟨v⁻¹, V.inv_mem hv⟩ * ⟨w, hw⟩ : ↥V) ∈ C.subgroupOf V := by
-    rw [Subgroup.mul_mem_iff_of_index_two h2, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-    exact iff_of_false (fun h => hvC (by simpa using h)) hwC
-  exact Subgroup.mem_subgroupOf.mp key
 
 theorem Sit813.relIndex_centralizer_oTwoMod_ne_two {V H T A L K : Subgroup G} {i : ℕ}
     (h : Sit813 V H T i A L K) :
@@ -54,23 +26,23 @@ theorem Sit813.relIndex_centralizer_oTwoMod_ne_two {V H T A L K : Subgroup G} {i
   set Z : Subgroup G := U ⊓ centralizer (N : Set G) with hZdef
   have D := h.fiveData
   have hKN : K ≤ normalizer (N : Set G) :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer oTwoMod_le_self).mp h.oTwoMod_normal
+    (Subgroup.normal_subgroupOf_iff_le_normalizer oTwoMod_le).mp h.oTwoMod_normal
   have hAN : A ≤ normalizer (N : Set G) := h.a_le_normalizer_oTwoMod
   have hZK : K ≤ normalizer (Z : Set G) := fun k hk =>
-    mem_normalizer_inf_C (D.u_normK hk) (mem_normalizer_centralizer_C (hKN hk))
+    mem_normalizer_inf_C (D.u_normK hk) (mem_normalizer_centralizer_of (hKN hk))
   have hZA : A ≤ normalizer (Z : Set G) := fun a ha =>
-    mem_normalizer_inf_C (D.u_normA ha) (mem_normalizer_centralizer_C (hAN ha))
+    mem_normalizer_inf_C (D.u_normA ha) (mem_normalizer_centralizer_of (hAN ha))
   have hVU : V ≤ U := le_conjClosure V K
   have hCZ : C ≤ Z := inf_le_inf_right _ hVU
   have hVC : ¬ V ≤ C := fun hle => by
     have h1 : C.relIndex V = 1 := Subgroup.relIndex_eq_one.mpr hle
     omega
-  obtain ⟨v, hvV, hvC⟩ := IsConcreteLE.not_le_iff_exists.mp hVC
+  obtain ⟨v, hvV, hvC⟩ := not_le_iff_exists_mem_notMem.mp hVC
   have step1 : ∀ x ∈ normalizer (V : Set G), x ∈ normalizer (N : Set G) →
       v⁻¹ * (x * v * x⁻¹) ∈ C := by
     intro x hxV hxN
     have hxC : x ∈ normalizer (C : Set G) :=
-      mem_normalizer_inf_C hxV (mem_normalizer_centralizer_C hxN)
+      mem_normalizer_inf_C hxV (mem_normalizer_centralizer_of hxN)
     have hw : x * v * x⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp hxV v).1 hvV
     have hwC : x * v * x⁻¹ ∉ C := fun hwC => hvC ((Subgroup.mem_normalizer_iff.mp hxC v).2 hwC)
     exact inv_mul_mem_of_relIndex_two hidx hvV hw hvC hwC
@@ -129,13 +101,13 @@ theorem Sit813.exists_fixed_of_noncomm_oTwoMod {V H T A L K : Subgroup G} {i : �
   set N : Subgroup G := oTwoMod (cGrp H T) K with hNdef
   set C : Subgroup G := V ⊓ centralizer (N : Set G) with hCdef
   have hKN : K ≤ normalizer (N : Set G) :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer oTwoMod_le_self).mp h.oTwoMod_normal
+    (Subgroup.normal_subgroupOf_iff_le_normalizer oTwoMod_le).mp h.oTwoMod_normal
   have hCV : C ≤ V := inf_le_left
   have hinv : ∀ k ∈ K ⊓ normalizer (V : Set G), ∀ c ∈ C, k * c * k⁻¹ ∈ C := by
     intro k hk c hc
     have hkC : k ∈ normalizer (C : Set G) :=
       mem_normalizer_inf_C (Subgroup.mem_inf.mp hk).2
-        (mem_normalizer_centralizer_C (hKN (Subgroup.mem_inf.mp hk).1))
+        (mem_normalizer_centralizer_of (hKN (Subgroup.mem_inf.mp hk).1))
     exact (Subgroup.mem_normalizer_iff.mp hkC c).1 hc
   have h8 : Nat.card V = 8 := h.card_V_eq_eight
   have hrel : C.relIndex V * Nat.card C = Nat.card V := by

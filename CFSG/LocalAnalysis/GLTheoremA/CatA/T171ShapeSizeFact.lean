@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeU6Size
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T1428CensusU6Field
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171Facts
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.CtxHolds
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds_2
 
 public section
 

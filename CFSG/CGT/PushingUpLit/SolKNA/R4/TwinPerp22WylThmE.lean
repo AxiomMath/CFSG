@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp22WylHyp
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp22WylMem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -90,7 +91,7 @@ theorem alpha_pair (h4 : Thm4RTwinBelow r n) (hT : Thm1RTwinInO2 r n) {i j : Fin
   have hcomm : cc * t = t * cc := hc _ hccW _ (F.z_mem_W c)
   have hA4 : IsElemAbelian2 (Subgroup.closure ({cc, t} : Set Y)) 2 :=
     ⟨by rw [S28B.card_closure_pair_eq_four hsq F.z_sq hcomm hc1 F.z_ne_one hct.symm]; norm_num,
-      Perp24.closure_pair_sq hsq F.z_sq hcomm⟩
+      mul_self_eq_one_of_mem_closure_pair hsq F.z_sq hcomm⟩
   have hEB : F'.E ≤ F'.B := by
     rw [WylFrame.E, Subgroup.closure_le]
     rintro x (rfl | hx)
@@ -150,8 +151,8 @@ theorem thmE_apply (hr : 4 ≤ r) (hE : TwinThmER r n) {H : Subgroup Y}
       obtain ⟨i, hi⟩ := F.hcover L hL.1 hLt
       obtain ⟨j, hj⟩ := F.hcover L' hL'.1 hL't
       have hij : i ≠ j := fun e => hLL' (by rw [hj, hi, e])
-      have hx2 : x * x = t := T7B.mul_self_eq_of_orderOf_four hLt (hR₁.1 hx) ox
-      have hy2 : y * y = t := T7B.mul_self_eq_of_orderOf_four hL't (hR₂.1 hy) oy
+      have hx2 : x * x = t := Uniform.U4.mul_self_eq_of_orderOf_four hLt (hR₁.1 hx) ox
+      have hy2 : y * y = t := Uniform.U4.mul_self_eq_of_orderOf_four hL't (hR₂.1 hy) oy
       have hxy : x * y = y * x := hcomm x hx y hy
       have hxy2 : (x * y) * (x * y) = 1 := by
         calc (x * y) * (x * y) = x * (y * x) * y := by group

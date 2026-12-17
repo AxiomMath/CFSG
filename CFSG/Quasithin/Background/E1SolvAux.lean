@@ -2,6 +2,7 @@ module
 
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Quasithin.Background.E1Sec7
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -30,7 +31,7 @@ theorem le_eGen {i : ℕ} {H T A K : Subgroup G} {Ω : Set (Subgroup G)} (hA : A
 theorem mem_normalizer_weakClosure [Finite G] {T : Subgroup G} {Ω : Set (Subgroup G)}
     (hΩ : IsInvColl ⊤ Ω) {x : G} (hx : ∀ w ∈ weakClosure T Ω, x * w * x⁻¹ ∈ T) :
     x ∈ Subgroup.normalizer (weakClosure T Ω : Set G) := by
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   have hle : weakClosure T Ω ≤ (weakClosure T Ω).comap (MulAut.conj x).toMonoidHom := by
     refine iSup₂_le fun A hA => iSup_le fun hAT => ?_
     intro a ha
@@ -59,15 +60,12 @@ section Quotient
 
 variable {Q : Type*} [Group Q]
 
-theorem isPGroup_of_isElemAbelian {p : ℕ} {E : Subgroup Q} (hE : IsElemAbelian p E) :
-    IsPGroup p E := CFSG.Open.IsElemAbelian.isPGroup hE
-
 theorem isInvColl_map_of_surjective {Q' : Type*} [Group Q'] (f : Q →* Q')
     (hf : Function.Surjective f) {Ω : Set (Subgroup Q)} (hΩ : IsInvColl ⊤ Ω) :
     IsInvColl ⊤ (Subgroup.map f '' Ω) := by
   refine ⟨fun _ _ => le_top, ?_, ?_⟩
   · rintro _ ⟨A, hA, rfl⟩
-    exact isElemAbelian_map' f (hΩ.isElemAbelian A hA)
+    exact SignalizerFunctorTheorem.Quadratic.lift_elem_map f (hΩ.isElemAbelian A hA)
   · rintro _ ⟨A, hA, rfl⟩ h' _
     obtain ⟨g, rfl⟩ := hf h'
     refine ⟨conjSub g A, hΩ.conj A hA g (Subgroup.mem_top g), ?_⟩
@@ -120,7 +118,7 @@ theorem weakClosure_map_quotient {N T : Subgroup Q} [N.Normal] (hT : IsSylowIn 2
   · refine iSup₂_le fun A' hA' => iSup_le fun hA'T => ?_
     obtain ⟨A₀, hA₀, rfl⟩ := hA'
     obtain ⟨n, hn, hnA⟩ := exists_mem_conj_le_of_map_le hT
-      (isPGroup_of_isElemAbelian (hΩ.isElemAbelian A₀ hA₀)) hA'T
+      (IsElemAbelian.isPGroup (hΩ.isElemAbelian A₀ hA₀)) hA'T
     have hconj : conjSub n A₀ ∈ Ω := hΩ.conj A₀ hA₀ n (Subgroup.mem_top n)
     have hle : conjSub n A₀ ≤ T := by
       intro y hy
@@ -171,7 +169,7 @@ theorem exists_mem_normalizer_of_mem_normalizer_map {N T : Subgroup Q} [N.Normal
       exact hWW)
     rwa [hC] at this
   have hgV : g ∈ Subgroup.normalizer (V : Set Q) := by
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro v hv
     rw [hVcomap] at hv ⊢
     rw [Subgroup.mem_comap] at hv ⊢

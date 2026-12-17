@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TwelveNotLeGraphTowerPar
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.LargeFieldProof
 public import CFSG.LargeExtraspecial.S14C10Sym3
 public import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -38,16 +39,16 @@ theorem hatOf_mulEquiv_of_pCoreOf_le {A : Type} [Group A] {P T : Subgroup A}
       have h2 : Subgroup.inclusion hTP t ∈ CFSG.pCore 2 ↥P :=
         (QuotientGroup.eq_one_iff _).mp h1
       have h3 : ((t : A)) ∈ pCoreOf 2 P :=
-        (CFSG.mem_openPCoreOf_iff (G := A) (p := 2) (H := P)
+        (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (G := A) (p := 2) (H := P)
           (Subgroup.inclusion hTP t)).mpr h2
       rw [← hpc] at h3
-      exact (CFSG.mem_openPCoreOf_iff (G := A) (p := 2) (H := T) t).mp h3
+      exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (G := A) (p := 2) (H := T) t).mp h3
     · intro ht
       have h1 : ((t : A)) ∈ pCoreOf 2 T :=
-        (CFSG.mem_openPCoreOf_iff (G := A) (p := 2) (H := T) t).mpr ht
+        (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (G := A) (p := 2) (H := T) t).mpr ht
       rw [hpc] at h1
       have h2 : Subgroup.inclusion hTP t ∈ CFSG.pCore 2 ↥P :=
-        (CFSG.mem_openPCoreOf_iff (G := A) (p := 2) (H := P)
+        (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (G := A) (p := 2) (H := P)
           (Subgroup.inclusion hTP t)).mp h1
       have h3 : π (Subgroup.inclusion hTP t) = 1 :=
         (QuotientGroup.eq_one_iff _).mpr h2
@@ -71,7 +72,7 @@ theorem hatOf_of_mem_cZero {A : Type} [Group A] [Finite A] {P T : Subgroup A}
     have hperf3 : Group.IsPerfect (Equiv.Perm (Fin 3)) :=
       Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
     have hbot : (⊤ : Subgroup (Equiv.Perm (Fin 3))) = ⊥ :=
-      CFSG.LargeExtraspecial.S14.eq_bot_of_perfect_perm_three
+      eq_bot_of_perfect_perm_three
         (P := ⊤) hperf3.commutator_eq_top
     have hcard1 : Nat.card (Equiv.Perm (Fin 3)) = 1 := by
       rw [← Subgroup.card_top (G := Equiv.Perm (Fin 3)), hbot, Subgroup.card_bot]
@@ -94,7 +95,7 @@ theorem preHatOf_hatOf_eq_of_le {A : Type} [Group A] {P T : Subgroup A} (hTP : T
     rw [QuotientGroup.ker_mk']
     intro x hx
     exact Subgroup.mem_subgroupOf.mpr
-      (hOT ((CFSG.mem_openPCoreOf_iff (G := A) (p := 2) (H := P) x).mpr hx))
+      (hOT ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (G := A) (p := 2) (H := P) x).mpr hx))
   rw [preHatOf, hatOf, Subgroup.comap_map_eq, sup_eq_left.mpr hker,
     Subgroup.map_subgroupOf_eq_of_le hTP]
 

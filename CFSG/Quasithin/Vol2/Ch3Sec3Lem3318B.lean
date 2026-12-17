@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec3Ln2A
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3323Chief
 public import CFSG.RankThree.FFModules.Transvections
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -40,12 +42,6 @@ theorem eq_zero_of_unitriangular_fix {n : ℕ} {v : Fin n → K}
     Matrix.single_mulVec] at h
   simpa using h
 
-theorem flagStabilizer_singleton {n : ℕ} (i : ℕ) :
-    flagStabilizer n K {i} = stabilizer (flagSpace n K i) := by
-  ext g
-  rw [mem_flagStabilizer]
-  simp
-
 theorem stabilizer_one_iff [Finite K] (hK : Nat.card K = 2) {n : ℕ} (hn : 0 < n)
     (g : SpecialLinearGroup (Fin n) K) :
     g ∈ stabilizer (flagSpace n K 1) ↔
@@ -55,7 +51,7 @@ theorem stabilizer_one_iff [Finite K] (hK : Nat.card K = 2) {n : ℕ} (hn : 0 < 
     split_ifs with hi
     · have hi' : i = ⟨0, hn⟩ := Fin.ext hi
       subst hi'
-      rcases eq_zero_or_eq_one_of_card_two hK ((g : Matrix (Fin n) (Fin n) K) ⟨0, hn⟩ ⟨0, hn⟩)
+      rcases eq_zero_or_eq_one_of_natCard_two hK ((g : Matrix (Fin n) (Fin n) K) ⟨0, hn⟩ ⟨0, hn⟩)
         with h0 | h1
       · exfalso
         have hcol : ∀ k : Fin n, (g : Matrix (Fin n) (Fin n) K) k ⟨0, hn⟩ = 0 := by

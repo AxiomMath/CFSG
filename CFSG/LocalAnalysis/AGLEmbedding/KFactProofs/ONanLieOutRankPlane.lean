@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanOutElemRankAut
 public import CFSG.RankThree.SteinbergR3ELinearFieldDescent
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 import CFSG.RankThree.PartOne.S11d.OutLinear
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -20,7 +22,7 @@ theorem exists_outerPlane {Y : Type} [Group Y] {p : ℕ} {L E : Subgroup Y}
     (hE : CFSG.Open.IsElemAbelian p E) (hcard : Nat.card E = p ^ 2)
     (hdisj : E ⊓ (L ⊔ Subgroup.centralizer (L : Set Y)) = ⊥) :
     ∃ R : Subgroup (MulAut (L ⧸ Subgroup.center L)), IsOuterPlane p R := by
-  have hEel := CFSG.AGLEmbedding.OutElemRank.isElementaryAbelian_of_open hE
+  have hEel := Open.IsElemAbelian.isElementaryAbelian hE
   obtain ⟨α, hα⟩ : ∃ α : E →* MulAut (L ⧸ Subgroup.center L),
       α = (actionOnQuot L).comp (Subgroup.inclusion hEN) := ⟨_, rfl⟩
   have hαe : ∀ e : E, α e = actionOnQuot L ⟨e, hEN e.2⟩ := fun e => by rw [hα]; rfl
@@ -205,22 +207,6 @@ theorem pow_prime_modEq {p x : ℕ} (hp : p.Prime) : x ^ p ≡ x [MOD p] := by
   have : Fact p.Prime := ⟨hp⟩
   exact (ZMod.natCast_eq_natCast_iff _ _ _).1 (by simp)
 
-theorem dvd_sub_one_of_dvd_pow_sub_one {p x : ℕ} (hp : p.Prime) (hx : 1 ≤ x)
-    (h : p ∣ x ^ p - 1) : p ∣ x - 1 := by
-  have hle : x ≤ x ^ p := Nat.le_self_pow hp.ne_zero x
-  have h1 : p ∣ x ^ p - x := (Nat.modEq_iff_dvd' hle).1 (pow_prime_modEq hp).symm
-  have h2 : x ^ p - 1 = (x ^ p - x) + (x - 1) := by omega
-  rw [h2] at h
-  exact (Nat.dvd_add_right h1).1 h
-
-theorem dvd_add_one_of_dvd_pow_add_one {p x : ℕ} (hp : p.Prime)
-    (h : p ∣ x ^ p + 1) : p ∣ x + 1 := by
-  have hle : x ≤ x ^ p := Nat.le_self_pow hp.ne_zero x
-  have h1 : p ∣ x ^ p - x := (Nat.modEq_iff_dvd' hle).1 (pow_prime_modEq hp).symm
-  have h2 : x ^ p + 1 = (x ^ p - x) + (x + 1) := by omega
-  rw [h2] at h
-  exact (Nat.dvd_add_right h1).1 h
-
 theorem sq_dvd_pow_sub_one {p x : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hx : 2 ≤ x)
     (h : p ∣ x - 1) : p ^ 2 ∣ x ^ p - 1 := by
   have : Fact p.Prime := ⟨hp⟩
@@ -316,7 +302,7 @@ theorem IsOuterPlane.sq_dvd_psu {T : Type} [Group T] {p n f : ℕ} (hp : p.Prime
   have h2 : 2 ^ (p * g) = (2 ^ g) ^ p := pow_mul' 2 p g
   rw [h2] at h1 ⊢
   exact sq_dvd_pow_add_one hp hp2 (Nat.one_le_two_pow)
-    (dvd_add_one_of_dvd_pow_add_one hp h1)
+    (dvd_succ_of_dvd_pow_succ hp h1)
 
 end Models
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBCover
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBSp4Lift
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -47,7 +48,7 @@ theorem exists_sl4_transport {J : Type} [Group J] [Finite J] {K : Subgroup J} [K
   have hψ't : ψ' ((rhoZ K).rangeRestrict t) = conjAut 4 F (signGL F J₀) := by
     change conjAut 4 F H * ψ _ * (conjAut 4 F H)⁻¹ = _
     rw [hA, ← map_inv, ← map_mul, ← map_mul, hHA, map_mul, conjAut_scalar, one_mul]
-  have hInnN := conj_range_normal (T := projectiveSL 4 F)
+  have hInnN := CFSG.ComponentClassification.Burgoyne.PSL.conj_range_normal (T := projectiveSL 4 F)
   have hpre : ∀ x, ψ' x ∈ (MulAut.conj : projectiveSL 4 F →* MulAut (projectiveSL 4 F)).range ↔
       ψ x ∈ (MulAut.conj : projectiveSL 4 F →* MulAut (projectiveSL 4 F)).range := by
     intro x
@@ -134,7 +135,7 @@ theorem exists_sl4_transport {J : Type} [Group J] [Finite J] {K : Subgroup J} [K
   apply hinj
   change MulAut.conj (proj 4 F (e.symm (phiO K j (e g)))) =
     MulAut.conj (ψ' ((rhoZ K).rangeRestrict j) (proj 4 F g))
-  rw [key, ← mul_conj_mul_inv, key, ← heα, e.apply_symm_apply, heα, liftHom_conj, map_mul,
+  rw [key, ← Fischer.mul_conj_mul_inv, key, ← heα, e.apply_symm_apply, heα, liftHom_conj, map_mul,
     map_mul, map_inv]
 
 end CFSG.ComponentClassification.CatFactsL4U4.BurgD

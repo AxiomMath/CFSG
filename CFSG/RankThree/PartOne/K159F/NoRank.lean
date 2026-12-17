@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.K133.KillRank
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -24,7 +25,7 @@ theorem noRankThree_of_isoLie_suzuki
     a ha hF' e'
   have hcyc : IsCyclic (Outer (CFSG.Blueprint.suzukiGroup a F)) :=
     (CFSG.LieType.Suzuki.suzukiGroup_outer_isCyclic_card_dvd ha hF').1
-  refine noRankThree_of_rank_le_one hp (center_eq_bot_of_simple_nonabelian hne) ?_ ?_
+  refine noRankThree_of_rank_le_one hp (center_eq_bot_of_nonabelian hne) ?_ ?_
   · intro A hA
     have hodd : Odd (Nat.card A) := by
       have : IsPGroup p A := IsElementaryAbelian.isPGroup p A

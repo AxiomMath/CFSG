@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3Shadow
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerReductionCyclic
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
 import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem5_1
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -54,16 +56,6 @@ theorem centralizer_le (h : GenericShadow3 p S z Γ)
   exact (le_centralizer_iff.mp hDC).trans
     ((centralizer_le_normalizer _).trans (h.normalizer_le _ hDS h2))
 
-
-omit [Finite Y] in
-theorem map_ne_top_of_centralizer_le {L : Subgroup Y} [L.Normal]
-    (hΓ : Γ ≠ ⊤) (hC : centralizer (L : Set Y) ≤ Γ) :
-    Γ.map (QuotientGroup.mk' (centralizer (L : Set Y))) ≠ ⊤ := by
-  intro htop
-  apply hΓ
-  have hcomap := Subgroup.comap_map_eq (QuotientGroup.mk' (centralizer (L : Set Y))) Γ
-  rw [htop, Subgroup.comap_top, QuotientGroup.ker_mk', sup_eq_left.mpr hC] at hcomap
-  exact hcomap.symm
 
 theorem exists_isElemAbelian_map (h : GenericShadow3 p S z Γ) {L : Subgroup Y}
     (hL : IsComponentOf L ⊤) [L.Normal] :
@@ -263,7 +255,7 @@ theorem isoLie_eight_of_isCyclic (h : GenericShadow3 p S z Γ) (hK : KFactCompon
     have hle : rankThreeGamma 1 p (P : Subgroup (Y ⧸ C)) ≤ Γ.map ρ := by
       refine sSup_le ?_
       rintro N ⟨Q, hQP, hQ1, rfl⟩
-      obtain ⟨q, hqQ, hqo⟩ := exists_orderOf_eq_of_one_le_pRank hp hQ1
+      obtain ⟨q, hqQ, hqo⟩ := GenericShadow.exists_orderOf_eq_of_one_le_pRank hp hQ1
       set V : Subgroup (Y ⧸ C) := Q ⊓ E.map ρ with hV
       have hVE : V ≤ E.map ρ := inf_le_right
       have hqV : q ∈ V := ⟨hqQ, hKS q (hQP hqQ) (hqo ▸ pow_orderOf_eq_one q)⟩

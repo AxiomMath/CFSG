@@ -6,6 +6,7 @@ import CFSG.Adapters.StatedPSLTwo
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrCritical
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrKernelQuotient
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrMaximalTriple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -81,7 +82,7 @@ omit [Finite G] in
 theorem fusionZStar_eq_pPrimeCore_of_isSimpleGroup {Y : Type*} [Group Y]
     (hs : IsSimpleGroup (Y ⧸ pPrimeCore 2 Y)) (hna : ∃ u v : Y ⧸ pPrimeCore 2 Y, u * v ≠ v * u) :
     CFSG.Open.fusionZStar Y = pPrimeCore 2 Y := by
-  have hO := UnbalancingLocal.fusionOddCore_eq_pPrimeCore Y
+  have hO := EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore Y
   have hc : center (Y ⧸ pPrimeCore 2 Y) = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center (Y ⧸ pPrimeCore 2 Y)) with h | h
     · exact h
@@ -111,11 +112,6 @@ theorem fusionZStar_eq_pPrimeCore_of_isSimpleGroup {Y : Type*} [Group Y]
     show QuotientGroup.mk' (CFSG.Open.fusionOddCore Y) x ∈ center _
     rw [QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff x).mpr h1]
     exact one_mem _
-
-omit [Finite G] in
-theorem isSimpleGroup_of_statedClassicalModel_psl_two {Y : Type} [Group Y] {p f : ℕ}
-    (hm : StatedClassicalModel Y .PSL 2 p f) : IsSimpleGroup Y :=
-  CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel_psl_two hm
 
 theorem original_critical_full_kernel_simple_or_diagonal_normal_closure_of_inputs
     (hS : LocalAnalysis.ComponentInitial.SchreierFor Blueprint.Catalog)
@@ -323,7 +319,7 @@ theorem original_critical_full_kernel_simple_or_diagonal_normal_closure_of_input
     rw [hVEeq, hEB]
     have : (pLayer ↥(H B) 2).Characteristic := CatalogueBPrimeJoin.pLayer_characteristic
     intro h hh
-    exact UnbalancedGS.normalizer_le_normalizer_map_of_characteristic (H B) (pLayer ↥(H B) 2)
+    exact normalizer_le_normalizer_map_characteristic (H B) (pLayer ↥(H B) 2)
       (le_normalizer hh)
   have hV'n : ((V B).subgroupOf (H B)).Normal :=
     (normal_subgroupOf_iff_le_normalizer hVH).mpr hHV
@@ -339,7 +335,7 @@ theorem original_critical_full_kernel_simple_or_diagonal_normal_closure_of_input
     hLcomp.1
   have hW1 : W ≠ ⊥ := fun h => (nontrivial_iff_ne_bot L).mp
     (LocalCores.isQuasisimple_nontrivial hLq) (le_bot_iff.mp (h ▸ hLW))
-  have hMperf : ⁅M, M⁆ = M := commutator_eq_of_isPComponent hMH hM
+  have hMperf : ⁅M, M⁆ = M := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hMH hM
   have hVperf : ⁅V B, V B⁆ = V B := by
     have h2 : ⁅conjugate M a, conjugate M a⁆ = conjugate M a := by
       unfold conjugate
@@ -363,7 +359,7 @@ theorem original_critical_full_kernel_simple_or_diagonal_normal_closure_of_input
       rw [hVEeq, hEB]
       exact comap_map_eq_self_of_injective (H B).subtype_injective _
     ext h
-    rw [pLayerCoreActionKernel, ← h1, mem_coreActionKernel_subgroupOf_iff hVH, mem_subgroupOf]
+    rw [pLayerCoreActionKernel, ← h1, FooteLit.mem_coreActionKernel_subgroupOf_iff hVH, mem_subgroupOf]
     exact ⟨fun hh => mem_inf.mpr ⟨h.2, hh⟩, fun hh => (mem_inf.mp hh).2⟩
   have hDH : D ≤ H B := inf_le_left
   have hDmap : (pLayerCoreActionKernel ↥(H B)).map (H B).subtype = D := by
@@ -440,7 +436,7 @@ theorem original_critical_full_kernel_simple_or_diagonal_normal_closure_of_input
       intro y hy
       have hyN : (y : G) ∈ (criticalOddTwoCore ↥(H B)).map (H B).subtype := by
         rw [hNeq]
-        exact mem_sup_right hy
+        exact Subgroup.mem_sup_right hy
       obtain ⟨z, hz, hzy⟩ := hyN
       have hz' : z = inclusion hDH y := Subtype.ext hzy
       rw [MonoidHom.mem_ker, MonoidHom.comp_apply, ← hz']
@@ -653,7 +649,7 @@ theorem original_critical_full_kernel_simple_or_diagonal_normal_closure_of_input
       exact isSimpleGroup_of_sup_centerless hS₁.1 hWsup hZW hc12
     have hWna : ∃ u w : ↥W, u * w ≠ w * u := by
       rw [← hWS]
-      exact exists_ne_of_isQuasisimple hS₁.1
+      exact HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hS₁.1
     obtain ⟨hcat, hLlt, hnontriv⟩ := simple_layer_facts hKF hWs hWa hLW hLC
     refine Or.inl ⟨⟨hWs, hWna, hcat, hLlt, hnontriv, ιA, hιinj, hιρ, hιinn⟩, ?_⟩
     rintro ⟨K₁, hK₁, -, hsup, hdisj, hcomm, -⟩
@@ -680,7 +676,7 @@ theorem original_critical_full_kernel_simple_or_diagonal_normal_closure_of_input
       rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center ↥L) with h | h
       · exact h
       · exfalso
-        obtain ⟨u, v, huv⟩ := exists_ne_of_isQuasisimple hLq
+        obtain ⟨u, v, huv⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hLq
         have hu : u ∈ center ↥L := by rw [h]; exact mem_top u
         exact huv (mem_center_iff.mp hu v).symm
     let eZ : ↥L ≃* ↥L ⧸ center ↥L := MulEquiv.ofBijective (QuotientGroup.mk' (center ↥L))
@@ -703,14 +699,14 @@ theorem original_critical_full_kernel_simple_or_diagonal_normal_closure_of_input
       (K₁.equivMapOfInjective (MulAut.conj ā⁻¹).toMonoidHom (MulAut.conj ā⁻¹).injective).symm
     have hJq : IsQuasisimple (J ⧸ pPrimeCore 2 J) :=
       ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 J _ hJa).mp hJ).2.2
-    have hJna := exists_ne_of_isQuasisimple hJq
+    have hJna := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hJq
     have hm1 : ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f →
         StatedClassicalModel (J ⧸ pPrimeCore 2 J) .PSL 2 p f →
         StatedClassicalModel ↥K₁ .PSL 2 p f ∧
           StatedClassicalModel ↥(conjugate K₁ ā) .PSL 2 p f := by
       intro p f _ _ _ hm
       have hZO := fusionZStar_eq_pPrimeCore_of_isSimpleGroup
-        (isSimpleGroup_of_statedClassicalModel_psl_two hm) hJna
+        (Open.StatedAPI.isSimpleGroup_of_statedClassicalModel_psl_two hm) hJna
       let e' : ↥K₁ ≃* J ⧸ pPrimeCore 2 J := eK.trans (QuotientGroup.quotientMulEquivOfEq hZO)
       exact ⟨SectionRank.statedClassicalModel_of_mulEquiv e' hm,
         SectionRank.statedClassicalModel_of_mulEquiv (eKa.trans e') hm⟩

@@ -102,7 +102,7 @@ theorem LangSetup.image_componentRoots_eq_of_five_leT
       rw [rform_smul_left, rform_sum_right]
       refine mul_eq_zero_of_right _ (Finset.sum_eq_zero fun γ _ => ?_)
       rw [rform_smul_right, rform_toReal,
-        iform_eq_zero_of_mem_componentRoots hij (simpleRoots_subset β.2)
+        LieType.Chevalley.iform_eq_zero_of_ne_class hij (simpleRoots_subset β.2)
           (hρΨ _ (simpleRoots_subset γ.2))]
       simp
     have hA0 : A = 0 := by

@@ -3,6 +3,9 @@ module
 public import CFSG.GF2Type.Aschbacher1976Full.HSPartEBasis
 public import CFSG.GF2Type.Aschbacher1976Full.HSEmbedFacts
 public import CFSG.GF2Type.Aschbacher1976Full.WidthForm
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -49,11 +52,11 @@ theorem ElemV.exists_basis (hz : orderOf z = 2) (hV : ElemV z V) :
   have hsq : ∀ {a : G}, a ∈ V → a * a = 1 := fun ha => hV.sq _ ha
   refine ⟨t₁, t₂, ht₁V, ht₂V, ht₁z, ?_, ?_⟩
   · intro hmem
-    rcases Width.mem_zpowers_involution hz hmem with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hz hmem with h | h
     · exact h2one h
     · exact h2z h
   · intro hmem
-    rcases Width.mem_zpowers_involution hz hmem with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hz hmem with h | h
     · apply h2t
       have := hsq ht₁V
       calc t₂ = t₁ * (t₁ * t₂) := by rw [← mul_assoc, this, one_mul]
@@ -98,11 +101,11 @@ theorem ElemV.exists_comm_one_not_comm_two (hset : HSSetting G z) (hV : ElemV z 
   have ht₁F : t₁ ∈ Fz z := hV.le_F hb.mem₁
   have ht₂F : t₂ ∈ Fz z := hV.le_F hb.mem₂
   have hyA : Width.cbit z y t₁ = 1 := by
-    rcases Width.zmod2_cases (Width.cbit z y t₁) with h | h
+    rcases zmod2_cases (Width.cbit z y t₁) with h | h
     · exact absurd ((cbit_eq_zero_iff y t₁).mp h) hy1
     · exact h
   have hyB : Width.cbit z y t₂ = 1 := by
-    rcases Width.zmod2_cases (Width.cbit z y t₂) with h | h
+    rcases zmod2_cases (Width.cbit z y t₂) with h | h
     · exact absurd ((cbit_eq_zero_iff y t₂).mp h) hy2
     · exact h
   have key : ∀ x ∈ Fz z, Width.cbit z x t₁ = Width.cbit z x t₂ := by
@@ -111,7 +114,7 @@ theorem ElemV.exists_comm_one_not_comm_two (hset : HSSetting G z) (hV : ElemV z 
     have hxyB := Width.cbit_mul_left hF hx hyF ht₂F
     rw [hyA] at hxyA
     rw [hyB] at hxyB
-    rcases Width.zmod2_cases (Width.cbit z x t₁) with h1 | h1
+    rcases zmod2_cases (Width.cbit z x t₁) with h1 | h1
     · have h2 : Width.cbit z x t₂ = 0 := (cbit_eq_zero_iff (z := z) x t₂).mpr
         (hcon x hx ((cbit_eq_zero_iff x t₁).mp h1))
       rw [h1, h2]
@@ -119,7 +122,7 @@ theorem ElemV.exists_comm_one_not_comm_two (hset : HSSetting G z) (hV : ElemV z 
       have h4 := (cbit_eq_zero_iff (z := z) (x * y) t₂).mpr (hcon (x * y) ((Fz z).mul_mem hx hyF)
         ((cbit_eq_zero_iff (x * y) t₁).mp h3))
       rw [hxyB] at h4
-      rcases Width.zmod2_cases (Width.cbit z x t₂) with h5 | h5
+      rcases zmod2_cases (Width.cbit z x t₂) with h5 | h5
       · rw [h5] at h4
         exact absurd h4 (by decide)
       · rw [h1, h5]
@@ -129,7 +132,7 @@ theorem ElemV.exists_comm_one_not_comm_two (hset : HSSetting G z) (hV : ElemV z 
     rw [key x hx] at h1
     have h2 : Width.cbit z x (t₁ * t₂) = 0 := by
       rw [h1]
-      rcases Width.zmod2_cases (Width.cbit z x t₂) with h | h <;> rw [h] <;> decide
+      rcases zmod2_cases (Width.cbit z x t₂) with h | h <;> rw [h] <;> decide
     exact (cbit_eq_zero_iff x (t₁ * t₂)).mp h2
   obtain ⟨f, hfF, hf⟩ := hV.exists_noncomm_F hset (V.mul_mem hb.mem₁ hb.mem₂) hb.not_mem₃
   exact hf (hcomm f hfF)

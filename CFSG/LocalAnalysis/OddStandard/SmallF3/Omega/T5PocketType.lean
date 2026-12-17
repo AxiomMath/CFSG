@@ -273,7 +273,7 @@ private lemma detSpinorNorm_pM_ne_one :
   have h3 : squareClass (-1 : (ZMod 3)ˣ) = 0 := by
     have := congrArg Multiplicative.toAdd h2
     simpa using this
-  exact aux_squareClass_neg_one_ne_zero h3
+  exact sqNegOne_ne_zero h3
 
 omit [FiniteDimensional (ZMod 3) V] in
 private lemma congr_piOrth {W : Type} [AddCommGroup W] [Module (ZMod 3) W]
@@ -318,7 +318,7 @@ theorem t5_pi_not_sq (hdim : Module.finrank (ZMod 3) V = 6) (hs : quadSign Q = -
       (map_mul _ _ _).symm, hPpi, congr_piOrth e]
   have hP'det : detSpinorNorm QM_nondegenerate P' = 1 := by
     rw [detSpinorNorm_orthogonalGroupCongr e hQ QM_nondegenerate P, hPdet]
-  have hconj := isConj_of_mul_self_eq_piOrth QM_nondegenerate hP'pi pM_sq
+  have hconj := aux_isConj QM_nondegenerate hP'pi pM_sq
   rw [isConj_iff] at hconj
   obtain ⟨g, hg⟩ := hconj
   have hP'Ω : P' ∈ omegaGroup QM_nondegenerate :=

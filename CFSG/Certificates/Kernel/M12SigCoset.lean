@@ -1,15 +1,12 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.KC.M12Sig
-
-theorem coset_conj_apply_aut {G : Type*} [Group G] (β : MulAut G) (f : G) :
-    MulAut.conj (β f) = β * MulAut.conj f * β⁻¹ := by
-  ext x
-  simp [MulAut.mul_apply, MulAut.inv_apply, MulAut.conj_apply]
 
 theorem le_range_conj_of_fixed {G : Type*} [Group G] [Finite G]
     (hinj : Function.Injective (MulAut.conj : G →* MulAut G))
@@ -73,7 +70,7 @@ theorem le_range_conj_of_fixed {G : Type*} [Group G] [Finite G]
       congrArg Subtype.val (hβ ⟨f, hf⟩)
     have h2 : MulAut.conj f * β.1 = β.1 * MulAut.conj f := mul_inv_eq_iff_eq_mul.mp h1
     apply hinj
-    rw [coset_conj_apply_aut, mul_inv_eq_iff_eq_mul, h2]
+    rw [conj_apply_eq, mul_inv_eq_iff_eq_mul, h2]
   exact β.2.2 (hinner β.1 hfix)
 
 end CFSG.KC.M12Sig

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1R925Kbar
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1R925Fit
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 

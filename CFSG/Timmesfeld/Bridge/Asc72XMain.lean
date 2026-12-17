@@ -5,6 +5,7 @@ public import CFSG.Timmesfeld.Bridge.Asc72WMain
 public import CFSG.CGT.Timmesfeld75.Sec215
 public import CFSG.CGT.Timmesfeld75.Sec213
 public import CFSG.CGT.Timmesfeld75.BenderInputs2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -70,8 +71,8 @@ theorem exists_pCore_not_commute_of_perfect [Finite G] (hS : Setup G D) {u w v :
       localSet D ((u * v * w) ^ n) := hv
   obtain ⟨q, hq, hqu⟩ := CentralQuot.exists_pCore_not_commute hz'c (Subtype.ext hzz) hSH
     (fun h => hzD h.1) hdiscH hu' hv' (fun h => htri.2.2.2.1 (congrArg Subtype.val h))
-    (commute_coe_iff.mp htri.2.2.2.2.1) huvz (fun h => hz1 (congrArg Subtype.val h)) hperf
-  exact ⟨q, hq, fun h => hqu (commute_coe_iff.mp h)⟩
+    (commute_coe_iff_of_subgroup.mp htri.2.2.2.2.1) huvz (fun h => hz1 (congrArg Subtype.val h)) hperf
+  exact ⟨q, hq, fun h => hqu (commute_coe_iff_of_subgroup.mp h)⟩
 
 theorem lemma44b_of_lemma316 (h : Lemma316Input) : Lemma44bInput := by
   intro G _ _ D hS hrad hdisc hZ hnorm hIH hnsq u hu w hw v hv htri n hn hn1 hord huw hperf
@@ -96,10 +97,10 @@ theorem lemma44b_of_lemma316 (h : Lemma316Input) : Lemma44bInput := by
       localSet D ((u * v * w) ^ n) := hv'
   have hQ := CentralQuot.pCore_eq_zpowers hz'c (Subtype.ext hzz) hSH (fun h => hzD h.1) hdiscH
     hu'' hv'' (fun h => htri.2.2.2.1 (congrArg Subtype.val h))
-    (commute_coe_iff.mp htri.2.2.2.2.1) huvz (fun q hq => commute_coe_iff.mp (hcon q hq))
+    (commute_coe_iff_of_subgroup.mp htri.2.2.2.2.1) huvz (fun q hq => commute_coe_iff_of_subgroup.mp (hcon q hq))
   intro q hq
   rw [hQ] at hq
-  rcases (mem_zpowers_of_mul_self (Subtype.ext hzz :
+  rcases (mem_zpowers_sq (Subtype.ext hzz :
       (⟨(u * v * w) ^ n, hzH⟩ : localGroup D ((u * v * w) ^ n)) * ⟨(u * v * w) ^ n, hzH⟩ = 1)).mp
       hq with h1 | h1
   · exact Or.inl (by rw [h1]; rfl)

@@ -113,7 +113,7 @@ theorem charNormal153_of_thompsonJ_le {Y S : Subgroup G} (hS2 : IsPGroup 2 S) (h
     (hRS : CFSG.Open.pCoreOf 2 (Y ⊔ S) ≤ S)
     (hJ : CFSG.Quasithin.thompsonJ S ≤ CFSG.Open.pCoreOf 2 (Y ⊔ S)) : CharNormal153 Y S :=
   ⟨CFSG.Quasithin.thompsonJ S, CFSG.QuasithinUnique.Setup.thompsonJ_ne_bot hS2 hS1,
-    thompsonJ_le_self S, CFSG.QuasithinUnique.Setup.characteristic_thompsonJ S,
+    Quasithin.B6.thompsonJ_le S, CFSG.QuasithinUnique.Setup.characteristic_thompsonJ S,
     le_normalizer_thompsonJ_of_le hJ hRS (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)⟩
 
 theorem listed315_of_mulEquiv {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q')

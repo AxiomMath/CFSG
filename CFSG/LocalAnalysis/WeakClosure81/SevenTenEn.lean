@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Milestones.ASVolI.I1
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -17,7 +20,7 @@ open CFSG.ASVolI.ChIJK Equiv
     simp only [Finset.sum_pi_single', Finset.mem_univ, ite_true]
     decide⟩
 
-private lemma coe_evenWeightRep_apply (n : ℕ) (σ : Perm (Fin n)) (x : evenWeight n) (i : Fin n) :
+public lemma coe_evenWeightRep_apply (n : ℕ) (σ : Perm (Fin n)) (x : evenWeight n) (i : Fin n) :
     ((evenWeightRep n σ x : evenWeight n) : Fin n → ZMod 2) i =
       (x : Fin n → ZMod 2) (σ⁻¹ i) := by
   simp [evenWeightRep, permRepF2, Representation.subrepresentation, LinearMap.funLeft,
@@ -33,10 +36,6 @@ private lemma evenPair_self (n : ℕ) (a : Fin n) : evenPair n a a = 0 := by
     decide
   · rw [ite_eq_right hk]
     simp
-
-private lemma zmod2_sub_eq_add (a b : ZMod 2) : a - b = a + b := by
-  revert a b
-  decide
 
 private lemma zmod2_add_eq_one_of_ne {a b : ZMod 2} (h : a ≠ b) : a + b = 1 := by
   revert a b
@@ -117,37 +116,6 @@ theorem span_evenPair_eq_top {n : ℕ} (hn : 1 ≤ n) :
   apply Submodule.smul_mem
   exact Submodule.subset_span ⟨(i, z), rfl⟩
 
-theorem exists_perm_apply_two {n : ℕ} {a b i j : Fin n} (hab : a ≠ b) (hij : i ≠ j) :
-    ∃ σ : Perm (Fin n), σ a = i ∧ σ b = j := by
-  have hne : swap a i b ≠ i := by
-    rintro h
-    by_cases hbi : b = i
-    · subst hbi
-      rw [Equiv.swap_apply_right] at h
-      exact hab h
-    · have hba : b ≠ a := fun h' => hab h'.symm
-      rw [Equiv.swap_apply_of_ne_of_ne hba hbi] at h
-      exact hbi h
-  refine ⟨swap (swap a i b) j * swap a i, ?_, ?_⟩
-  · simp only [Perm.mul_apply, Equiv.swap_apply_left]
-    exact Equiv.swap_apply_of_ne_of_ne (Ne.symm hne) hij
-  · simp only [Perm.mul_apply]
-    exact Equiv.swap_apply_left _ _
-
-theorem exists_perm_apply_three {n : ℕ} {a b d i j k : Fin n} (hab : a ≠ b) (had : a ≠ d)
-    (hbd : b ≠ d) (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
-    ∃ σ : Perm (Fin n), σ a = i ∧ σ b = j ∧ σ d = k := by
-  obtain ⟨σ', hσ'a, hσ'b⟩ := exists_perm_apply_two hab hij
-  have hd'i : σ' d ≠ i := fun h => had (σ'.injective (by rw [hσ'a, h]))
-  have hd'j : σ' d ≠ j := fun h => hbd (σ'.injective (by rw [hσ'b, h]))
-  refine ⟨swap (σ' d) k * σ', ?_, ?_, ?_⟩
-  · simp only [Perm.mul_apply, hσ'a]
-    exact Equiv.swap_apply_of_ne_of_ne (Ne.symm hd'i) hik
-  · simp only [Perm.mul_apply, hσ'b]
-    exact Equiv.swap_apply_of_ne_of_ne (Ne.symm hd'j) hjk
-  · simp only [Perm.mul_apply]
-    exact Equiv.swap_apply_left _ _
-
 theorem eq_top_of_not_le_constInEven {n : ℕ} (hn : 3 ≤ n) (N : Submodule (ZMod 2) (evenWeight n))
     (hN : ∀ (σ : Perm (Fin n)) (x : evenWeight n), x ∈ N → evenWeightRep n σ x ∈ N)
     (hnc : ¬ N ≤ constInEven n) : N = ⊤ := by
@@ -170,7 +138,7 @@ theorem eq_top_of_not_le_constInEven {n : ℕ} (hn : 3 ≤ n) (N : Submodule (ZM
     · subst hkl
       rw [evenPair_self]
       exact N.zero_mem
-    · obtain ⟨σ, hσk, hσl⟩ := exists_perm_apply_two hij_ne hkl
+    · obtain ⟨σ, hσk, hσl⟩ := exists_perm_pair hij_ne hkl
       have hσ : evenWeightRep n σ (evenPair n i j) ∈ N := hN σ _ heven
       rw [evenWeightRep_evenPair, hσk, hσl] at hσ
       exact hσ

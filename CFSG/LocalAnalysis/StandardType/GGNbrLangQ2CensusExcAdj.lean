@@ -17,6 +17,8 @@ import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.SsTwAux.RatLayer
 import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcLang
 import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.SsTwAux.ExcD4Layer
 public import CFSG.LocalAnalysis.StandardType.GGFamAssembly
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -239,8 +241,8 @@ theorem q2cEA_E6_bound {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
   obtain ⟨hr, hN⟩ := q2cEA_typeA_shape hτ S hp hp2 hT hap h1 i hq hd hm hF₀ θ
   have hℓ2 : ringChar L = 2 := ringChar.eq L 2
   have hpL : ((p : ℕ) : L) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne hp (by rw [hℓ2]; exact fun h => hp2 h.symm)
-  have hTp : rootDiagUnit .E6 a ^ p = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+    famComp_natCast_ne_zero_of_ringChar_ne hp (by rw [hℓ2]; exact fun h => hp2 h.symm)
+  have hTp : rootDiagUnit .E6 a ^ p = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   obtain ⟨v, μ, x, c, -, hc, -, hlen, -, hrank, hncard⟩ :=
     exists_cand_of_class kacE6 facts_E6 e6_tree e6_adj e6_check e6_lt e6_card S hp hpL hTp i
   have hrank6 : (Tag.E6).rank = 6 := rfl
@@ -333,10 +335,10 @@ theorem q2c_exc_comp_typeA {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
   have hℓ2 : ringChar (AlgebraicClosure K) = 2 := by rw [hℓL, hK2]
   have : CharP (AlgebraicClosure K) 2 := hℓ2 ▸ ringChar.charP (AlgebraicClosure K)
   have hpL : ((p : ℕ) : AlgebraicClosure K) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne hp (by rw [hℓL]; exact hpℓ.symm)
+    famComp_natCast_ne_zero_of_ringChar_ne hp (by rw [hℓL]; exact hpℓ.symm)
   have hsmall : τ = .G2 → 5 ≤ p ∨ 4 ≤ S.D.q := fun hG2 =>
     absurd hG2 (by rcases hτ with rfl | rfl | rfl <;> decide)
-  have hTame := langSetup_hTame_of_prime S hp hpL hsmall hT hap h1
+  have hTame := HardMathSupport.Solomon.Coordinator.LieSemisimple.langSetup_tame_of_prime S hp hpL hsmall hT hap h1
   obtain ⟨i, hqs, hJR⟩ := components_of_langSetup S hp ι hinj hrange β hconj hT hap h1 hTame hJ
   let eJ : ↥J ≃* ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i) :=
     (J.equivMapOfInjective ι hinj).trans (MulEquiv.subgroupCongr hJR)

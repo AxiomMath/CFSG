@@ -64,10 +64,6 @@ theorem iform_eq_dt (u v : Fin TwistTag.E6.tag.rank → ℤ) :
   simp only [Tag.symmetrizedCartan, show TwistTag.E6.tag.symmetrizer = 1 from rfl,
     Matrix.one_mul, Finset.mul_sum, mul_assoc]
 
-theorem emod_three_eq_zero_iff (m : ℤ) : m % 3 = 0 ↔ (m : ZMod 3) = 0 := by
-  rw [ZMod.intCast_zmod_eq_zero_iff_dvd]
-  omega
-
 theorem dt_encY (δ : Fin TwistTag.E6.tag.rank → ℤ) (y : Fin TwistTag.E6.tag.rank → ZMod 3) :
     ((dt (List.ofFn δ) (encY y) : ℤ) : ZMod 3) = dot3 δ y := by
   simp [encY, dt_ofFn, dot3, mul_comm]
@@ -87,7 +83,7 @@ variable {y : Fin TwistTag.E6.tag.rank → ZMod 3}
 
 theorem mem_phi (ε : Fin TwistTag.E6.tag.rank → ℤ) :
     List.ofFn ε ∈ phi (encY y) ↔ IsRoot TwistTag.E6.tag ε ∧ dot3 ε y = 0 := by
-  rw [phi, List.mem_filter, ← isRoot_iff_mem_artifactRoots, beq_iff_eq, emod_three_eq_zero_iff,
+  rw [phi, List.mem_filter, ← isRoot_iff_mem_artifactRoots, beq_iff_eq, GGQ2Frame.ExcRaw.RootFacts.int_emod_three_eq_zero_iff,
     dt_encY]
 
 theorem mem_star (δ : Fin TwistTag.E6.tag.rank → ℤ) :
@@ -124,7 +120,7 @@ theorem linearIndependent_of_indep4 (u : Fin 4 → Fin TwistTag.E6.tag.rank → 
     bne_iff_ne, ne_eq] at h'
   have hck : ∀ k : Fin TwistTag.E6.tag.rank, (((c 0).val : ℤ) * u 0 k + (((c 1).val : ℤ) * u 1 k +
       (((c 2).val : ℤ) * u 2 k + ((c 3).val : ℤ) * u 3 k))) % 3 = 0 := fun k => by
-    rw [emod_three_eq_zero_iff]
+    rw [GGQ2Frame.ExcRaw.RootFacts.int_emod_three_eq_zero_iff]
     have := congrFun hc k
     simp only [Fin.sum_univ_four, Pi.add_apply, Pi.smul_apply, smul_eq_mul, Pi.zero_apply] at this
     push_cast
@@ -164,7 +160,7 @@ theorem mem_span_of_span2 {d s : Fin TwistTag.E6.tag.rank → ℤ}
     obtain ⟨h0, h1, h2, h3, h4, h5⟩ := hab
     fin_cases k <;> assumption
   have heq : mod3 s = (a : ZMod 3) • mod3 g + (b : ZMod 3) • mod3 d := funext fun k => by
-    have := (emod_three_eq_zero_iff _).1 (hk k)
+    have := (GGQ2Frame.ExcRaw.RootFacts.int_emod_three_eq_zero_iff _).1 (hk k)
     push_cast at this
     simp only [mod3, Pi.add_apply, Pi.smul_apply, smul_eq_mul]
     linear_combination -this

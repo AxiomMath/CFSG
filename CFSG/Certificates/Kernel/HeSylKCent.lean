@@ -6,6 +6,7 @@ import CFSG.Certificates.Kernel.BfsPinSetSound
 import CFSG.Certificates.Kernel.BfsPinBaseSound
 import CFSG.Certificates.Kernel.Spor.RawOrbHead
 import CFSG.Certificates.Kernel.Spor.PcompFacts
+import CFSG.Shared.Certificates.Kernel.BfsPinAlg
 
 public section
 
@@ -51,12 +52,6 @@ open CFSG.KLie.CT (anyN andB orB notB)
 
 variable {n w : Nat}
 
-theorem sB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-theorem aB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-theorem oB_eq (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-theorem nB_eq (a : Bool) : notB a = !a := by cases a <;> rfl
-theorem sN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
 theorem setYK_recR (T : Nat → Nat) (FZ z x : Nat) : ∀ M acc,
     Nat.rec (motive := fun _ => List Nat → List Nat) (fun acc => acc)
       (fun r ih acc => Bool.rec (motive := fun _ => List Nat) (ih acc) (ih (r :: acc))
@@ -84,7 +79,7 @@ theorem cntR_eqR (F : Nat → Bool) : ∀ K, cntR F 0 K = ((List.range K).filter
   | K + 1 => by
     change strictN (cntR F 0 K)
       (fun a => Nat.add a (Bool.rec (motive := fun _ => Nat) 0 1 (F (Nat.add 0 K)))) = _
-    rw [sN_eq, cntR_eqR F K, List.range_succ, List.filter_append, List.length_append]
+    rw [PF.strictN_eqP, cntR_eqR F K, List.range_succ, List.filter_append, List.length_append]
     simp only [Nat.add_eq, Nat.zero_add]
     cases h : F K <;> simp [h]
 
@@ -93,7 +88,7 @@ theorem allR_iff {f : Nat → Bool} {lo : Nat} :
   | 0 => ⟨fun _ k hk => absurd hk (Nat.not_lt_zero k), fun _ => rfl⟩
   | N + 1 => by
     have e : allR f lo (N + 1) = andB (allR f lo N) (f (lo + N)) := rfl
-    rw [e, aB_eq, Bool.and_eq_true, allR_iff]
+    rw [e, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, allR_iff]
     constructor
     · rintro ⟨h1, h2⟩ k hk
       rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hk | rfl
@@ -118,9 +113,6 @@ theorem ppEq {p q : Nat} {g h : Equiv.Perm (Fin n)} (hp : PP n w p) (hq : PP n w
     obtain ⟨-, -, hq0, -⟩ := PF.canon_facts hq.1
     exact PF.eq_of_fields (PF.w_pos hw) hp0 hq0 fun i hi => (hg ⟨i, hi⟩).trans (hh ⟨i, hi⟩).symm
 
-theorem ppMul {p q : Nat} (hp : PP n w p) (hq : PP n w q) : PP n w (mul n w p q) :=
-  PP.mul hp hq
-
 theorem ppPrepMul {p q : Nat} {g h : Equiv.Perm (Fin n)} (hp : PP n w p) (hg : PRep n w p g)
     (hh : PRep n w q h) : PRep n w (mul n w p q) (g * h) :=
   prep_pcomp (PP.lt32 hp) hg hh
@@ -133,10 +125,10 @@ theorem commZ_iff {z a b : Nat} {Z A B : Equiv.Perm (Fin n)} (hz : PP n w z) (ha
     (hb : PP n w b) (hZ : PRep n w z Z) (hA : PRep n w a A) (hB : PRep n w b B) :
     commZ n w z a b = true ↔ (A * B = B * A ∨ A * B = B * A * Z) := by
   unfold commZ
-  rw [sB_eq, sB_eq, sB_eq, sB_eq, oB_eq, Bool.or_eq_true, Nat.beq_eq, Nat.beq_eq,
-    ppEq (ppMul ha hb) (ppMul hb ha) (ppPrepMul ha hA hB) (ppPrepMul hb hB hA),
-    ppEq (ppMul ha hb) (ppMul (ppMul hb ha) hz) (ppPrepMul ha hA hB)
-      (ppPrepMul (ppMul hb ha) (ppPrepMul hb hB hA) hZ)]
+  rw [Raw.strictB_eq, Raw.strictB_eq, Raw.strictB_eq, Raw.strictB_eq, oB_eq, Bool.or_eq_true, Nat.beq_eq, Nat.beq_eq,
+    ppEq (PP.mulK ha hb) (PP.mulK hb ha) (ppPrepMul ha hA hB) (ppPrepMul hb hB hA),
+    ppEq (PP.mulK ha hb) (PP.mulK (PP.mulK hb ha) hz) (ppPrepMul ha hA hB)
+      (ppPrepMul (PP.mulK hb ha) (ppPrepMul hb hB hA) hZ)]
 
 theorem cZ_mul {G : Type*} [Group G] {x z c c' : G} (hzz : z * z = 1) (hzx : z * x = x * z)
     (hzc : z * c = c * z) (hzc' : z * c' = c' * z)
@@ -203,13 +195,13 @@ public theorem pts_mulR {ng N : Nat} {G T E S : Nat → Nat} (hk : bfsK n w ng G
     obtain ⟨P, hP⟩ := ppPrep hp'
     obtain ⟨Q, hQ⟩ := ppPrep hq
     obtain ⟨R, hR⟩ := ppPrep hr
-    rw [ppEq (ppMul (ppMul hp' hq) hr) (ppMul hp' (ppMul hq hr))
-      (ppPrepMul (ppMul hp' hq) (ppPrepMul hp' hP hQ) hR) (ppPrepMul hp' hP (ppPrepMul hq hQ hR)),
+    rw [ppEq (PP.mulK (PP.mulK hp' hq) hr) (PP.mulK hp' (PP.mulK hq hr))
+      (ppPrepMul (PP.mulK hp' hq) (ppPrepMul hp' hP hQ) hR) (ppPrepMul hp' hP (ppPrepMul hq hQ hR)),
       mul_assoc]
   have hid : ∀ {p : Nat}, PP n w p → mul n w (pidn n w) p = p := by
     intro p hp'
     obtain ⟨P, hP⟩ := ppPrep hp'
-    rw [ppEq (ppMul (PP.id hsz) hp') hp' (ppPrepMul (PP.id hsz) (ppPrepId hsz) hP) hP, one_mul]
+    rw [ppEq (PP.mulK (PP.id hsz) hp') hp' (ppPrepMul (PP.id hsz) (ppPrepId hsz) hP) hP, one_mul]
   have key := bfsK_points (fun y => PP n w y ∧ ∀ b < N, ∃ c < N, T c = mul n w y (T b))
     ⟨PP.id hsz, fun b hb' => ⟨b, hb', (hid (hT b hb')).symm⟩⟩
     (fun y ⟨hy, hyc⟩ k hk' => ⟨PP.mul (hG k hk') hy, fun b hb' => by
@@ -240,8 +232,8 @@ theorem goodQK_of_goodQR {N : Nat} {T : Nat → Nat} {FZ z d : Nat} (hN : N = 10
   have hsz : CFSG.KS.Raw.szOK n w = true := PP.sz hz
   have fl : ∀ k, cfldH d k < N := fun k => hN ▸ cfldH_lt d k
   unfold cosRK at h
-  rw [aB_eq, aB_eq, aB_eq, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, allR_iff,
-    allR_iff, nB_eq, Bool.not_eq_true'] at h
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true, Bool.and_eq_true, allR_iff,
+    allR_iff, O8.PA.ctNotB_eq, Bool.not_eq_true'] at h
   obtain ⟨hgh, hpair, hj0, hj1⟩ := h
   obtain ⟨Z, hZ⟩ := ppPrep hz
   choose σ hσ using fun r (hr : r < N) => ppPrep (hT r hr)
@@ -257,15 +249,15 @@ theorem goodQK_of_goodQR {N : Nat} {T : Nat → Nat} {FZ z d : Nat} (hN : N = 10
     exact ⟨cfldH d 17, List.mem_filter.2 ⟨List.mem_range.2 (fl 17), hj1⟩, by simp [hj0]⟩
   have zc : ∀ r (hr : r < N), Z * σ r hr = σ r hr * Z := fun r hr => by
     have e := hzc r hr
-    rwa [ppEq (ppMul hz (hT r hr)) (ppMul (hT r hr) hz) (ppPrepMul hz hZ (hσ r hr))
+    rwa [ppEq (PP.mulK hz (hT r hr)) (PP.mulK (hT r hr) hz) (ppPrepMul hz hZ (hσ r hr))
       (ppPrepMul (hT r hr) (hσ r hr) hZ)] at e
   have hZZ : Z * Z = 1 := by
-    rwa [ppEq (ppMul hz hz) (PP.id hsz) (ppPrepMul hz hZ hZ) (ppPrepId hsz)] at hzz
+    rwa [ppEq (PP.mulK hz hz) (PP.id hsz) (ppPrepMul hz hZ hZ) (ppPrepId hsz)] at hzz
   let g : Nat → Nat := fun k => cfldH d (k + 1)
   let hk : Nat → Nat := fun k => cfldH d (k + 9)
   have ginv : ∀ k < 8, σ (g k) (fl _) * σ (hk k) (fl _) = 1 := fun k hk8 => by
     have e := hgh k hk8
-    rw [Nat.zero_add, Nat.beq_eq, ppEq (ppMul (hT _ (fl _)) (hT _ (fl _))) (PP.id hsz)
+    rw [Nat.zero_add, Nat.beq_eq, ppEq (PP.mulK (hT _ (fl _)) (hT _ (fl _))) (PP.id hsz)
       (ppPrepMul (hT _ (fl _)) (hσ _ (fl _)) (hσ _ (fl _))) (ppPrepId hsz)] at e
     exact e
   have inC : ∀ r (hr : r < N), commZ n w z (T i) (T r) = true ↔
@@ -275,8 +267,8 @@ theorem goodQK_of_goodQR {N : Nat} {T : Nat → Nat} {FZ z d : Nat} (hN : N = 10
       σ (g l) (fl _) * σ (hk k) (fl _) * σ i hi ∨ σ i hi * (σ (g l) (fl _) * σ (hk k) (fl _)) =
       σ (g l) (fl _) * σ (hk k) (fl _) * σ i hi * Z) := fun l hl k hkl hc => by
     have e := (allR_iff.1 (hpair l hl)) k (by omega)
-    rw [Nat.zero_add, Nat.zero_add, nB_eq, Bool.not_eq_true'] at e
-    have e' := (commZ_iff hz px (ppMul (hT _ (fl _)) (hT _ (fl _))) hZ (hσ i hi)
+    rw [Nat.zero_add, Nat.zero_add, O8.PA.ctNotB_eq, Bool.not_eq_true'] at e
+    have e' := (commZ_iff hz px (PP.mulK (hT _ (fl _)) (hT _ (fl _))) hZ (hσ i hi)
       (ppPrepMul (hT _ (fl _)) (hσ _ (fl _)) (hσ _ (fl _)))).2 hc
     rw [e] at e'
     exact Bool.false_ne_true e'
@@ -302,7 +294,7 @@ theorem goodQK_of_goodQR {N : Nat} {T : Nat → Nat} {FZ z d : Nat} (hN : N = 10
         simp only [f, a1, a2, b1, b2, and_self, ↓reduceDIte] at e
         have e' : mul n w (T p.1) (T (g p.2)) = mul n w (T q.1) (T (g q.2)) := by
           rw [← hme _ a1 _ a2, ← hme _ b1 _ b2, e]
-        rw [ppEq (ppMul (hT _ a1) (hT _ (fl _))) (ppMul (hT _ b1) (hT _ (fl _)))
+        rw [ppEq (PP.mulK (hT _ a1) (hT _ (fl _))) (PP.mulK (hT _ b1) (hT _ (fl _)))
           (ppPrepMul (hT _ a1) (hσ _ a1) (hσ _ (fl _)))
           (ppPrepMul (hT _ b1) (hσ _ b1) (hσ _ (fl _)))] at e'
         have cp := (inC _ a1).1 hpc
@@ -332,7 +324,7 @@ theorem goodQK_of_goodQR {N : Nat} {T : Nat → Nat} {FZ z d : Nat} (hN : N = 10
       List.toFinset_card_of_nodup (List.nodup_range.filter _)] at hcard
     exact hcard
   unfold goodQK
-  rw [sB_eq, oB_eq, Bool.or_eq_true]
+  rw [Raw.strictB_eq, oB_eq, Bool.or_eq_true]
   left
   have hlt : (setYK n w N T FZ z (T i)).length < 128 := by omega
   rw [Nat.blt_eq]
@@ -345,7 +337,7 @@ public theorem cntR_uqAt_of_R {NX NQ : Nat} {TX TQ : Nat → Nat} {FZ z D : Nat}
     (h : cntR (uqAtR n w NX TX NQ TQ FZ z D) 0 M = 0) :
     cntR (uqAt n w NX TX NQ TQ FZ z) 0 M = 0 := by
   unfold zcHK at hzc
-  rw [aB_eq, Bool.and_eq_true, Nat.beq_eq, allR_iff] at hzc
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.beq_eq, allR_iff] at hzc
   have hzc' : ∀ i < NX, mul n w z (TX i) = mul n w (TX i) z := fun i hi => by
     have := hzc.2 i hi
     rwa [Nat.zero_add, Nat.beq_eq] at this
@@ -353,8 +345,8 @@ public theorem cntR_uqAt_of_R {NX NQ : Nat} {TX TQ : Nat → Nat} {FZ z D : Nat}
       uqAt n w NX TX NQ TQ FZ z i = false := fun i hi h0 => by
     unfold uqAtR at h0
     unfold uqAt
-    rw [sB_eq] at h0 ⊢
-    rw [aB_eq, aB_eq, nB_eq, nB_eq] at h0 ⊢
+    rw [Raw.strictB_eq] at h0 ⊢
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, O8.PA.ctNotB_eq, O8.PA.ctNotB_eq] at h0 ⊢
     have hg := goodQK_of_goodQR (FZ := FZ) (d := slotR D i) hN hT hinj hcl hz hzc.1 hzc'
       (i := i) (by omega)
     revert h0 hg

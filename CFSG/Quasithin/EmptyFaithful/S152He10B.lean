@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.CharTwo
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.EmptyFaithful.S152He9A5
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -104,13 +105,6 @@ section A36
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem card_of_isElemAbelianOfRank' {V : Type*} [Group V] {p n : ℕ}
-    (h : IsElemAbelianOfRank p n V) : Nat.card V = p ^ n := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, Nat.card_congr (Multiplicative.toAdd : Multiplicative (Fin n →
-    ZMod p) ≃ (Fin n → ZMod p)), Nat.card_pi]
-  simp [Nat.card_zmod]
-
 theorem commute_of_normal_threeGroup {L D : Subgroup X} (hL : A36Strong L) (hDL : D ≤ L)
     (hDn : (D.subgroupOf L).Normal) (hD3 : IsPGroup 3 D) : ∀ d ∈ D, ∀ l ∈ L, Commute d l := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -138,7 +132,7 @@ theorem commute_of_normal_threeGroup {L D : Subgroup X} (hL : A36Strong L) (hDL 
     · exact quasi hc.1
     · left
       obtain ⟨p, hp, hp3, -, hF, -⟩ := h3
-      have hcard : Nat.card ↥(CFSG.fittingSubgroup ↥L) = p ^ 2 := card_of_isElemAbelianOfRank' hF
+      have hcard : Nat.card ↥(CFSG.fittingSubgroup ↥L) = p ^ 2 := He16.card_isElemAbelianOfRank hF
       have hdvd : Nat.card ↥D' ∣ p ^ 2 := hcard ▸ Subgroup.card_dvd_of_le hDF
       obtain ⟨a, ha⟩ := (IsPGroup.iff_card).1 hD'3
       rw [ha] at hdvd
@@ -279,7 +273,7 @@ theorem le_of_all_A3 (hK : quasithinIsQTKECat G) (hs : IsSimpleGroup G)
   have hLY : L ≤ Y := le_sup_right
   have hRY : R ≤ Y := le_sup_left
   have hLY' : L ∈ cComp Y := cComp_mem_of_le hL hLY hYG
-  have hOR : pCoreOf 2 Y ≤ R := B6.pCoreOf_two_le_of_isSylowTwoOf hsyl
+  have hOR : pCoreOf 2 Y ≤ R := pCoreOf_le_of_isSylowTwoOf hsyl
   have hRM : R ≤ M₁ := fun x hx =>
     hyp.cgs (inf_normalizer_le_cgsIn hyp.radical.2.1 ⟨hRG hx, Subgroup.le_normalizer hx⟩)
   have hOY : pCoreOf 2 Y ≤ M₁ ⊓ Y := le_inf (hOR.trans hRM) (pCoreOf_le 2 Y)
@@ -323,7 +317,7 @@ theorem le_of_all_A3 (hK : quasithinIsQTKECat G) (hs : IsSimpleGroup G)
     (hLb i).1.2.2.map (QuotientGroup.mk'_surjective _)
   have hBQ : ∀ i, imageOTwoQuot Y (Lb i) ≤ pCoreOf 3 (⊤ : Subgroup (OTwoQuot Y)) := by
     intro i
-    have hsub : IsSubnormal (imageOTwoQuot Y (Lb i)) ⊤ := A3.subnormal_top_iff.mpr (hBsub i)
+    have hsub : IsSubnormal (imageOTwoQuot Y (Lb i)) ⊤ := IsSubnormal.top_iff.mpr (hBsub i)
     have h1 : imageOTwoQuot Y (Lb i) ≤ pCoreOf 3 (imageOTwoQuot Y (Lb i)) :=
       le_pCoreOf_of_le_normalizer 3 le_rfl Subgroup.le_normalizer (hB3 i)
     exact h1.trans (A4.pCoreOf_le_of_subnormal 3 hsub)

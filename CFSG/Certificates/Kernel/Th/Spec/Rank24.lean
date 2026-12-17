@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.Th.S.OutS
 public import CFSG.Certificates.Kernel.Th.Spec.DceMat
 public import Mathlib.LinearAlgebra.Matrix.Rank
 import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -390,7 +391,7 @@ private theorem conj_iff {n : ℕ} {S P Q : Matrix (Fin n) (Fin n) (ZMod 2)} (hQ
 theorem rank24_eq (A : ℕ) : OutS.rank24 A = Matrix.rank (toMat A) := by
   have hg := good_st A 24 le_rfl
   have e : OutS.rank24 A = st A 24 &&& 31 := rfl
-  rw [e, Matrix.rank_eq_finrank_span_row (toMat A), ← bspan_rows, ← hg.hspan,
+  rw [e, ← Matrix.finrank_span_range_row (toMat A), ← bspan_rows, ← hg.hspan,
     finrank_bspan hg.hne hg.htri]
 
 theorem invRank_iff {r σ : ℕ} (_hσ : σ < 2 ^ 576) :
@@ -404,7 +405,7 @@ theorem invRank_iff {r σ : ℕ} (_hσ : σ < 2 ^ 576) :
   have h2 : OutS.rank24 (σ ^^^ ident24) = Matrix.rank (toMat σ + 1) := by
     rw [rank24_eq, toMat_xor, toMat_ident24]
   show andB (Nat.beq (mul24 σ σ) ident24) (Nat.beq (OutS.rank24 (σ ^^^ ident24)) r) = true ↔ _
-  rw [andB_iff, Nat.beq_eq, Nat.beq_eq, h1, h2]
+  rw [stAndB, Nat.beq_eq, Nat.beq_eq, h1, h2]
 
 theorem invRank_conj {r σ τ : ℕ} (hσ : σ < 2 ^ 576) (hτ : τ < 2 ^ 576)
     {P Q : Matrix (Fin 24) (Fin 24) (ZMod 2)} (hQP : Q * P = 1)

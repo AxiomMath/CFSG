@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YSylow
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -10,23 +12,6 @@ namespace CFSG.OddStandard.HigherRank.YamadaG23
 open Subgroup CFSG.OddStandard.HigherRank.G2Three.Sec1
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private lemma le_normalizer_of_conj {A B : Subgroup G}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b * a⁻¹ ∈ B) : A ≤ Subgroup.normalizer (B : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_set_normalizer_iff]
-  intro b
-  refine ⟨fun hb => h a ha b hb, fun hb => ?_⟩
-  have h' := h a⁻¹ (A.inv_mem ha) (a * b * a⁻¹) hb
-  rwa [show a⁻¹ * (a * b * a⁻¹) * (a⁻¹)⁻¹ = b by group] at h'
-
-omit [Finite G] in
-private theorem relIndex_sup_eq_of_le_normalizer {D T : Subgroup G}
-    (hT : T ≤ Subgroup.normalizer (D : Set G)) : D.relIndex (T ⊔ D) = D.relIndex T := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hT
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hT
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient T D hT).toEquiv.symm
 
 omit [Finite G] in
 theorem mem_sup_of_normalizes {T C : Subgroup G} (hTC : ∀ x ∈ T, ∀ c ∈ C, x * c * x⁻¹ ∈ C) :
@@ -48,9 +33,9 @@ theorem mem_sup_of_normalizes {T C : Subgroup G} (hTC : ∀ x ∈ T, ∀ c ∈ C
 
 theorem relIndex_sup_of_normalizes {T C : Subgroup G} (hTC : ∀ x ∈ T, ∀ c ∈ C, x * c * x⁻¹ ∈ C) :
     T.relIndex (T ⊔ C) = (T ⊓ C).relIndex C := by
-  have hTCn : T ≤ Subgroup.normalizer (C : Set G) := le_normalizer_of_conj hTC
+  have hTCn : T ≤ Subgroup.normalizer (C : Set G) := CFSG.le_normalizer_of_conj hTC
   have h3 : C.relIndex (T ⊔ C) = (T ⊓ C).relIndex T :=
-    (relIndex_sup_eq_of_le_normalizer hTCn).trans (Subgroup.inf_relIndex_left T C).symm
+    (Quasithin.H13.L32A.C.relIndex_sup_eq hTCn).trans (Subgroup.inf_relIndex_left T C).symm
   have h1 : (T ⊓ C).relIndex T * T.relIndex (T ⊔ C) = (T ⊓ C).relIndex (T ⊔ C) :=
     Subgroup.relIndex_mul_relIndex (T ⊓ C) T (T ⊔ C) inf_le_left le_sup_left
   have h2 : (T ⊓ C).relIndex C * C.relIndex (T ⊔ C) = (T ⊓ C).relIndex (T ⊔ C) :=
@@ -70,7 +55,7 @@ theorem sylow_sup_of_normal {X C N T : Subgroup G} (hCX : C ≤ X) (hNX : N ≤ 
   have hTN : T ≤ N := hT.1
   have hTX : T ≤ X := hTN.trans hNX
   have hTCn : T ≤ Subgroup.normalizer (C : Set G) :=
-    le_normalizer_of_conj fun x hx c hc => hCn x (hTX hx) c hc
+    CFSG.le_normalizer_of_conj fun x hx c hc => hCn x (hTX hx) c hc
   have hKX : T ⊔ C ≤ X := sup_le hTX hCX
   have hK2 : IsPGroup 2 ↥(T ⊔ C) := hT.2.1.to_sup_of_normal_right' hC2 hTCn
   have hNC : N ⊔ C = X := by
@@ -102,7 +87,7 @@ theorem le_sup_of_sylow {X C T T₁ : Subgroup G} (hCX : C ≤ X)
     (hS : IsSylowIn 2 X (T ⊔ C)) (hT₁X : T₁ ≤ X) (hT₁ : IsPGroup 2 ↥T₁) (hTT₁ : T ≤ T₁) :
     T₁ ≤ T ⊔ C := by
   have hT₁Cn : T₁ ≤ Subgroup.normalizer (C : Set G) :=
-    le_normalizer_of_conj fun x hx c hc => hCn x (hT₁X hx) c hc
+    CFSG.le_normalizer_of_conj fun x hx c hc => hCn x (hT₁X hx) c hc
   have hT₁C2 : IsPGroup 2 ↥(T₁ ⊔ C) := hT₁.to_sup_of_normal_right' hC2 hT₁Cn
   have hT₁CX : T₁ ⊔ C ≤ X := sup_le hT₁X hCX
   have heq : T ⊔ C = T₁ ⊔ C :=

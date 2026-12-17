@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Local.Defs
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralCore
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -15,12 +16,6 @@ private theorem exists_eq_r_of_mem_zpowers_r_one {k : ℕ} {x : DihedralGroup k}
   obtain ⟨n, rfl⟩ := hx
   exact ⟨n, DihedralGroup.r_one_zpow n⟩
 
-private theorem sr_mul_r_mul_inv {k : ℕ} (j i : ZMod k) :
-    (DihedralGroup.sr j : DihedralGroup k) * DihedralGroup.r i * (DihedralGroup.sr j)⁻¹ =
-      (DihedralGroup.r i)⁻¹ := by
-  simp [DihedralGroup.sr_mul_r, DihedralGroup.inv_sr, DihedralGroup.sr_mul_sr,
-    DihedralGroup.inv_r]
-
 theorem subgroup_dihedralGroup {k : ℕ} [NeZero k] (Y : Subgroup (DihedralGroup k)) :
     IsCyclic ↥Y ∨ ∃ m : ℕ, 2 ≤ m ∧ Nonempty (↥Y ≃* DihedralGroup m) := by
   classical
@@ -33,7 +28,7 @@ theorem subgroup_dihedralGroup {k : ℕ} [NeZero k] (Y : Subgroup (DihedralGroup
   by_cases hYR : Y ≤ R
   · left
     exact (Subgroup.isCyclic_iff_exists_zpowers_eq Y).2 ⟨ρ, hρ.trans (inf_eq_left.2 hYR)⟩
-  obtain ⟨s, hsY, hsR⟩ := IsConcreteLE.not_le_iff_exists.1 hYR
+  obtain ⟨s, hsY, hsR⟩ := not_le_iff_exists_mem_notMem.1 hYR
   obtain ⟨j, rfl⟩ : ∃ j, s = DihedralGroup.sr j := by
     cases s with
     | r i => exact absurd (GorensteinWalter.r_mem_zpowers_r_one i) hsR
@@ -71,7 +66,7 @@ theorem subgroup_dihedralGroup {k : ℕ} [NeZero k] (Y : Subgroup (DihedralGroup
     refine Subtype.ext ?_
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, σ', ρ']
     rw [hi]
-    exact sr_mul_r_mul_inv j i
+    exact Quasithin.sr_conj_r j i
   have hσρ : σ' ∉ zpowers ρ' := by
     rintro ⟨n, hn⟩
     have h1 := congrArg Subtype.val hn

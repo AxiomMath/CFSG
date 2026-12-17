@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Complement
 import CFSG.FeitThompson.Foundations.ProductSubgroupsCardinality
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 namespace CFSG.FeitThompson
 
@@ -79,7 +80,7 @@ theorem coprime_natCard_sup [H.Normal] (hJB : J.IsComplement' B) (hsup : H ⊔ U
 
 theorem natCard_sup_of_le_normalizer (hBU : B ≤ normalizer (U : Set M)) (hUB : Disjoint U B) :
     Nat.card (U ⊔ B : Subgroup M) = Nat.card U * Nat.card B := by
-  have h := natCard_mul_mul_natCard_inf U B
+  have h := card_setMul_mul_card_inf U B
   rw [← Subgroup.coe_mul_of_right_le_normalizer_left U B hBU, disjoint_iff.mp hUB] at h
   simpa using h
 

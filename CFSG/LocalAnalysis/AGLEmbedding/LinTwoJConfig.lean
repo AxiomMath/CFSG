@@ -88,9 +88,4 @@ theorem D1L2Config.toD1JConfig (h : D1L2Config p n P M H R X) : D1JConfig p P M 
 
 end Config
 
-theorem stmtToD1JConfig :
-    ∀ {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {n : ℕ} {P : Sylow p G}
-      {M H R X : Subgroup G}, D1L2Config p n P M H R X → D1JConfig p P M H R X :=
-  fun h => h.toD1JConfig
-
 end CFSG.AGLEmbedding

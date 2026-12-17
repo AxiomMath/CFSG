@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47Diag
 public import CFSG.GH74.Exceptional.UnitaryFourTwo
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDOdd
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

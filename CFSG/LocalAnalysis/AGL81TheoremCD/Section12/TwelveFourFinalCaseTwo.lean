@@ -7,7 +7,6 @@ import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveFourKerDecomp
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.HGenFinal
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.LThreeParabolic
 import CFSG.RankThree.PartOne.U5K.Kf.Sylow
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage2.Local.Statements
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveThreeData
 public import CFSG.LocalAnalysis.AGLEmbedding.CZeroOrbitLines

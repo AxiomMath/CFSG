@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32A756e
 public import CFSG.Quasithin.H13.L32A756d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -42,7 +43,7 @@ theorem u0_facts : (∀ c ∈ u0Codes, c ∈ qCodes) ∧
   one_mem' := ⟨0, by decide, ptQ_zero⟩
   inv_mem' := by
     rintro _ ⟨c, hc, rfl⟩
-    exact ⟨c, hc, (inv_eq_of_mul_eq_one_right (mul_self_Q _)).symm⟩
+    exact ⟨c, hc, (inv_eq_of_mul_eq_one_right (CFSG.Quasithin.B42U33.modQ_mul_self _)).symm⟩
 
 theorem inv_fix {σ : MulAut ModQ} {p : ModQ} (h : σ p = p) : σ⁻¹ p = p := by
   calc σ⁻¹ p = σ⁻¹ (σ p) := by rw [h]
@@ -91,7 +92,7 @@ theorem comm_mem_V1 (C : Ctx753 T L V K)
   have h2 := C.mem_V1_of_θG E ha hu h1
   have hau : a * u * a⁻¹ ∈ conjClosure V (hz T V) :=
     (Subgroup.mem_normalizer_iff.mp (le_normalizer_conjClosure V (hz T V) ha) u).mp hu
-  have hc := F7.isElemAbelian_comm C.hF98.F911_3 (inv_mem hu) hau
+  have hc := StandardType.a8nr_comm_of_mem C.hF98.F911_3 (inv_mem hu) hau
   rw [← hc]
   exact h2
 
@@ -107,7 +108,7 @@ theorem exists_comm_of_fix (C : Ctx753 T L V K)
   have hcomm_of : ∀ {c : G}, c * w * c⁻¹ = w → c * w = w * c := fun {c} hc => by
     calc c * w = (c * w * c⁻¹) * c := by group
       _ = w * c := by rw [hc]
-  rcases M755.eq_one_or_eq_of_card_two C.card_V1 hz1 hzne hw1 with e1 | e1
+  rcases eq_one_or_eq_of_mem_of_card_eq_two C.card_V1 hz1 hzne hw1 with e1 | e1
   · refine ⟨h, hh, hcomm_of ?_, rfl⟩
     calc h * w * h⁻¹ = w * (w⁻¹ * (h * w * h⁻¹)) := by group
       _ = w := by rw [e1, mul_one]
@@ -121,7 +122,7 @@ theorem exists_comm_of_fix (C : Ctx753 T L V K)
       exact (C.Φ_eq_one_iff E ⟨q, hqH⟩).2 hq
     have hq1 : w⁻¹ * (q * w * q⁻¹) ∈ fsuV1 T V := C.mem_V1_of_θG E hqH hwU (by
       rw [C.θG_conj E hqH hwU, hΦq, map_one, MulAut.one_apply])
-    rcases M755.eq_one_or_eq_of_card_two C.card_V1 hz1 hzne hq1 with e2 | e2
+    rcases eq_one_or_eq_of_mem_of_card_eq_two C.card_V1 hz1 hzne hq1 with e2 | e2
     · exfalso
       apply hqw
       apply hcomm_of
@@ -187,7 +188,7 @@ theorem class_p0 (C : Ctx753 T L V K)
   have hN' : ¬ C.ΦX E X ≤ g2Derived (ZMod 2) →
       sSubG ≤ Subgroup.normalizer (C.ΦX E X : Set ↥(quasithinG2 (ZMod 2))) := by
     intro hnd g hg
-    obtain ⟨a, ha, haD⟩ := IsConcreteLE.not_le_iff_exists.1 hnd
+    obtain ⟨a, ha, haD⟩ := not_le_iff_exists_mem_notMem.1 hnd
     obtain ⟨u, hu, rfl⟩ := (C.mem_ΦX E hXH).1 ha
     refine hnormg g ?_ (M755.sSubG_fix hg)
     by_cases hgD : g ∈ g2Derived (ZMod 2)

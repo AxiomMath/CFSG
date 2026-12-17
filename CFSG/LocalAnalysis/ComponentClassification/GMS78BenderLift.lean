@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78UnitaryLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -34,7 +37,7 @@ theorem mem_of_mk_mem (hZ : Odd (Nat.card (center L))) (hP : IsSylowOf 2 P L)
     rw [hxz, Commute.mul_pow hpz] at hxn
     exact eq_inv_of_mul_eq_one_right hxn
   have hbot : P.subgroupOf L ⊓ center L = ⊥ :=
-    AschbacherTightEmbedding.two_subgroup_of_odd_eq_bot _ (center L)
+    two_in_odd_eq_bot _ (center L)
       (hP.isPGroup.comap_subtype.to_inf_left) hZ inf_le_right
   have hzP : z ^ 2 ^ n ∈ P.subgroupOf L ⊓ center L := by
     refine mem_inf.mpr ⟨?_, pow_mem hz _⟩
@@ -47,12 +50,6 @@ theorem mem_of_mk_mem (hZ : Odd (Nat.card (center L))) (hP : IsSylowOf 2 P L)
   have hz1' : (z : G) = 1 := congrArg (fun w : center L => ((w : L) : G)) hz1
   rw [hxz, hz1', mul_one]
   exact p.2
-
-omit [Finite G] in
-theorem mem_normalizer_of_conj_mem {P : Subgroup G} {l : G}
-    (h : ∀ p ∈ P, l * p * l⁻¹ ∈ P) (h' : ∀ p ∈ P, l⁻¹ * p * l ∈ P) :
-    l ∈ normalizer (P : Set G) := mem_normalizer_iff.mpr fun p =>
-  ⟨h p, fun hp => by simpa [mul_assoc] using h' _ hp⟩
 
 theorem mem_normalizer_of_commute (hZ : Odd (Nat.card (center L))) (hP : IsSylowOf 2 P L)
     {q k : ℕ} (hB : fusionBenderBorel (rankTwoQuot L) q k) {a : G}
@@ -77,7 +74,7 @@ theorem mem_normalizer_of_commute (hZ : Odd (Nat.card (center L))) (hP : IsSylow
     have hne : π ⟨l, hlL⟩ • R ≠ R := fun h => hn (Sylow.smul_eq_iff_mem_normalizer.mp h)
     apply ha1'
     refine Omega.eq_one_of_mem_of_mem (hB R).1 hne haR ?_
-    rw [Omega.mem_conj_smul_iff]
+    rw [CGT.T75B.mem_smul_sylow]
     have h1 : (⟨l, hlL⟩ : L)⁻¹ * ⟨a, haL⟩ * ⟨l, hlL⟩ = ⟨a, haL⟩ := by
       apply Subtype.ext
       show l⁻¹ * a * l = a
@@ -100,7 +97,7 @@ theorem mem_normalizer_of_commute (hZ : Odd (Nat.card (center L))) (hP : IsSylow
       exact (mem_normalizer_iff.mp hm _).mp hpR
     · rw [show ((m : G) * p * (m : G)⁻¹) ^ 2 ^ n = (m : G) * p ^ 2 ^ n * (m : G)⁻¹ by
         rw [conj_pow], hpn, mul_one, mul_inv_cancel]
-  refine mem_normalizer_of_conj_mem (hconj ⟨l, hlL⟩ hlR) ?_
+  refine mem_normalizer_of_conj' (hconj ⟨l, hlL⟩ hlR) ?_
   have h1 := hconj ⟨l, hlL⟩⁻¹ (by rw [map_inv]; exact inv_mem hlR)
   simpa using h1
 
@@ -123,7 +120,7 @@ theorem mk_mem_of_normalizer (hP : IsSylowOf 2 P L) {R : Sylow 2 (rankTwoQuot L)
     rw [sylowProj_apply, sylowProj_apply, ← map_inv, ← map_mul, ← map_mul]
     rfl
   have hlR : π ⟨l, hlL⟩ ∈ normalizer ((R : Subgroup (rankTwoQuot L)) : Set (rankTwoQuot L)) := by
-    refine mem_normalizer_of_conj_mem (hconjR ⟨l, hlL⟩ hlN) ?_
+    refine mem_normalizer_of_conj' (hconjR ⟨l, hlL⟩ hlN) ?_
     intro r hr
     have h1 := hconjR ⟨l, hlL⟩⁻¹ (by simpa using inv_mem hlN) r hr
     simpa using h1
@@ -136,7 +133,7 @@ theorem mk_mem_of_normalizer (hP : IsSylowOf 2 P L) {R : Sylow 2 (rankTwoQuot L)
   have hsup := hzp.to_sup_of_normal_right' R.isPGroup (zpowers_le.mpr hlR)
   have heq := R.maximal_isPGroup.eq_of_ge hsup le_sup_right
   rw [← heq]
-  exact mem_sup_left (mem_zpowers _)
+  exact Subgroup.mem_sup_left (mem_zpowers _)
 
 theorem commute_of_normalizer (hP : IsSylowOf 2 P L) {l : G} (hlL : l ∈ L)
     (hlN : l ∈ normalizer (P : Set G)) {n : ℕ}
@@ -194,7 +191,7 @@ theorem exists_torus (hZ : Odd (Nat.card (center L))) (hP : IsSylowOf 2 P L) {q 
       ∀ z ∈ sylowCenter (R : Subgroup (rankTwoQuot L)), m * z * m⁻¹ = d * z * d⁻¹ := by
     intro m hm
     rw [← hND, sup_comm] at hm
-    obtain ⟨d, hd, r, hr, rfl⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hDN hm
+    obtain ⟨d, hd, r, hr, rfl⟩ := gmh_exists_mul_of_mem_sup hDN hm
     refine ⟨d, hd, fun z hz => ?_⟩
     have hrz : r * z * r⁻¹ = z := by
       rw [(mem_sylowCenter.mp hz).2 r hr, mul_inv_cancel_right]
@@ -215,7 +212,7 @@ theorem exists_torus (hZ : Odd (Nat.card (center L))) (hP : IsSylowOf 2 P L) {q 
         exact (mem_normalizer_iff.mp (hDN hm) _).mp (hπR p hp)
       · rw [show ((m : G) * p * (m : G)⁻¹) ^ 2 ^ n = (m : G) * p ^ 2 ^ n * (m : G)⁻¹ by
           rw [conj_pow], hpn, mul_one, mul_inv_cancel]
-    refine mem_normalizer_of_conj_mem (hconj ℓ (by rw [hℓ]; exact hd₀D)) ?_
+    refine mem_normalizer_of_conj' (hconj ℓ (by rw [hℓ]; exact hd₀D)) ?_
     have h1 := hconj ℓ⁻¹ (by rw [map_inv, hℓ]; exact inv_mem hd₀D)
     simpa using h1
   have hyodd : Odd (orderOf y) := by
@@ -276,7 +273,7 @@ theorem exists_torus (hZ : Odd (Nat.card (center L))) (hP : IsSylowOf 2 P L) {q 
     intro n hn
     obtain ⟨hnL, hnN⟩ := mem_inf.mp hn
     have hnR : π ⟨n, hnL⟩ ∈ normalizer ((R : Subgroup (rankTwoQuot L)) : Set (rankTwoQuot L)) := by
-      refine mem_normalizer_of_conj_mem ?_ ?_
+      refine mem_normalizer_of_conj' ?_ ?_
       · intro r hr
         rw [← hR] at hr ⊢
         obtain ⟨p, rfl⟩ := hr

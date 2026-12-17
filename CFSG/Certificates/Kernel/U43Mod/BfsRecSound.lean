@@ -3,6 +3,8 @@ module
 public import Certificates.Data.U43Model
 public import CFSG.Monster.B.Co2.PermArr
 public import Mathlib.Data.Set.Card
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -23,15 +25,6 @@ abbrev St : Type := Std.HashSet (ℕ × ℕ × ℕ) × Array (Array ℕ) × Arra
 @[expose] def initS (x0 : Array ℕ) : St :=
   (({} : Std.HashSet (ℕ × ℕ × ℕ)).insert (keyOf x0), #[x0], #[0], #[0])
 
-theorem forIn_yield_foldl {α β : Type} (l : List α) (init : β) (f : α → β → Id (ForInStep β))
-    (g : β → α → β) (hf : ∀ a b, f a b = pure (ForInStep.yield (g b a))) :
-    forIn l init f = pure (l.foldl g init) := by
-  induction l generalizing init with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.forIn_cons, hf]
-    exact ih _
-
 theorem bfsRec_eq (step : ℕ → Array ℕ → Array ℕ) (k cap : ℕ) (x0 : Array ℕ) :
     bfsRec step k cap x0 =
       ⟨((List.range cap).foldl (outerG step k) (initS x0)).2.1,
@@ -40,13 +33,13 @@ theorem bfsRec_eq (step : ℕ → Array ℕ → Array ℕ) (k cap : ℕ) (x0 : A
   unfold bfsRec
   simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', Std.Legacy.Range.size,
     Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one]
-  rw [forIn_yield_foldl _ _ _ (outerG step k) ?_]
+  rw [KC.MergeR.forIn_yield _ _ _ (outerG step k) ?_]
   · rw [List.range_eq_range']
     rfl
   · intro h s
     unfold outerG
     by_cases hc : h < s.2.1.size
-    · rw [ite_eq_left hc, ite_eq_left hc, forIn_yield_foldl _ _ _ (innerG step h s.2.1[h]!) ?_]
+    · rw [ite_eq_left hc, ite_eq_left hc, KC.MergeR.forIn_yield _ _ _ (innerG step h s.2.1[h]!) ?_]
       · rfl
       · intro j s'
         unfold innerG
@@ -54,13 +47,6 @@ theorem bfsRec_eq (step : ℕ → Array ℕ → Array ℕ) (k cap : ℕ) (x0 : A
         · rw [ite_eq_left hc', ite_eq_left hc']
         · rw [ite_eq_right hc', ite_eq_right hc']
     · rw [ite_eq_right hc, ite_eq_right hc]
-
-theorem push_get_lt {α : Type} [Inhabited α] {a : Array α} {x : α} {i : ℕ} (h : i < a.size) :
-    (a.push x)[i]! = a[i]! := by
-  rw [getElem!_pos (a.push x) i (by simp; omega), getElem!_pos a i h, Array.getElem_push_lt]
-
-theorem push_get_eq {α : Type} [Inhabited α] {a : Array α} {x : α} : (a.push x)[a.size]! = x := by
-  rw [getElem!_pos (a.push x) a.size (by simp), Array.getElem_push_eq]
 
 structure Inv (step : ℕ → Array ℕ → Array ℕ) (k : ℕ) (x0 : Array ℕ) (s : St) : Prop where
   szp : s.2.2.1.size = s.2.1.size
@@ -113,40 +99,40 @@ theorem inv_innerG {step : ℕ → Array ℕ → Array ℕ} {k : ℕ} {x0 : Arra
     have hsz : (L.push (step j x)).size = L.size + 1 := Array.size_push _
     have hpar : par.size = L.size := H.szp
     have hlab : lab.size = L.size := H.szl
-    refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ⟨by simp, fun i hi => push_get_lt hi⟩, ?_⟩
+    refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ⟨by simp, fun i hi => k43_push_lt hi⟩, ?_⟩
     · simp [hpar]
     · simp [hlab]
     · simp
-    · rw [push_get_lt H.pos]
+    · rw [k43_push_lt H.pos]
       exact H.head
     · intro i hi0 hi
       dsimp only at hi ⊢
       rw [hsz] at hi
       rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
       · obtain ⟨d1, d2, d3⟩ := H.der i hi0 hi
-        rw [push_get_lt (hpar ▸ hi), push_get_lt (hlab ▸ hi), push_get_lt hi,
-          push_get_lt (Nat.lt_trans d1 hi)]
+        rw [k43_push_lt (hpar ▸ hi), k43_push_lt (hlab ▸ hi), k43_push_lt hi,
+          k43_push_lt (Nat.lt_trans d1 hi)]
         exact ⟨d1, d2, d3⟩
       · have e1 : (par.push h)[L.size]! = h := by
           rw [← hpar]
-          exact push_get_eq
+          exact BfsReplay.push_eq
         have e2 : (lab.push j)[L.size]! = j := by
           rw [← hlab]
-          exact push_get_eq
-        rw [e1, e2, push_get_eq, push_get_lt hh, hx]
+          exact BfsReplay.push_eq
+        rw [e1, e2, BfsReplay.push_eq, k43_push_lt hh, hx]
         exact ⟨hh, hj, rfl⟩
     · intro key
       dsimp only
       rw [Std.HashSet.contains_insert, Bool.or_eq_true, beq_iff_eq, H.seen, hsz]
       constructor
       · rintro (e | ⟨i, hi, e⟩)
-        · exact ⟨L.size, Nat.lt_succ_self _, by rw [push_get_eq, e]⟩
-        · exact ⟨i, Nat.lt_succ_of_lt hi, by rw [push_get_lt hi, e]⟩
+        · exact ⟨L.size, Nat.lt_succ_self _, by rw [BfsReplay.push_eq, e]⟩
+        · exact ⟨i, Nat.lt_succ_of_lt hi, by rw [k43_push_lt hi, e]⟩
       · rintro ⟨i, hi, e⟩
         rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
-        · exact Or.inr ⟨i, hi, by rw [← push_get_lt hi]; exact e⟩
+        · exact Or.inr ⟨i, hi, by rw [← k43_push_lt hi]; exact e⟩
         · left
-          rw [← e, push_get_eq]
+          rw [← e, BfsReplay.push_eq]
     · intro i hi i' hi' e
       dsimp only at hi hi' e
       rw [hsz] at hi hi'
@@ -157,11 +143,11 @@ theorem inv_innerG {step : ℕ → Array ℕ → Array ℕ} {k : ℕ} {x0 : Arra
         exact Bool.false_ne_true this
       rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl <;>
         rcases Nat.lt_succ_iff_lt_or_eq.1 hi' with hi' | rfl
-      · rw [push_get_lt hi, push_get_lt hi'] at e
+      · rw [k43_push_lt hi, k43_push_lt hi'] at e
         exact H.nodup i hi i' hi' e
-      · rw [push_get_lt hi, push_get_eq] at e
+      · rw [k43_push_lt hi, BfsReplay.push_eq] at e
         exact absurd e (hnew i hi)
-      · rw [push_get_lt hi', push_get_eq] at e
+      · rw [k43_push_lt hi', BfsReplay.push_eq] at e
         exact absurd e.symm (hnew i' hi')
       · rfl
     · simp

@@ -9,14 +9,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC.AGL81C
 
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.LocalAnalysis.RankThreeUC.S15 Subgroup
 
-private theorem map_conj_map_conj {X : Type*} [Group X] (A : Subgroup X) (a b : X) :
-    (A.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      A.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
 theorem add_card_le_pRank_of_components {X : Type*} [Group X] [Finite X] {p : ℕ} (hp : p.Prime)
     {A : Subgroup X} {a : ℕ} (hA : IsElemAbelian p A) (hAc : Nat.card A = p ^ a)
     (s : Finset (Subgroup X))
@@ -69,7 +61,7 @@ theorem conj_pow_injective {X : Type*} [Group X] {p : ℕ} (hp : p.Prime) {q : X
       rw [Subgroup.mem_normalizer_iff_map_conj_eq]
       have h1 : (C.map (MulAut.conj (q ^ (a : ℕ))).toMonoidHom).map
           (MulAut.conj ((q ^ (a : ℕ))⁻¹)).toMonoidHom = C := by
-        rw [map_conj_map_conj, inv_mul_cancel, map_one]
+        rw [Subgroup.map_conj_map_conj, inv_mul_cancel, map_one]
         exact Subgroup.map_id C
       have h2 : (C.map (MulAut.conj (q ^ (b : ℕ))).toMonoidHom).map
           (MulAut.conj ((q ^ (a : ℕ))⁻¹)).toMonoidHom =
@@ -79,7 +71,7 @@ theorem conj_pow_injective {X : Type*} [Group X] {p : ℕ} (hp : p.Prime) {q : X
             ← zpow_natCast q ((b : ℕ) - (a : ℕ)), ← zpow_neg, ← zpow_add]
           congr 1
           omega
-        rw [map_conj_map_conj, hqd]
+        rw [Subgroup.map_conj_map_conj, hqd]
       have hconj := congrArg (fun D : Subgroup X =>
         D.map (MulAut.conj ((q ^ (a : ℕ))⁻¹)).toMonoidHom) h
       rw [h1, h2] at hconj

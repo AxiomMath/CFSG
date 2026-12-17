@@ -1,6 +1,6 @@
 module
 
-import TauCeti.GroupTheory.ExponentPrime
+import TauCeti.GroupTheory.ExponentPrime.Basic
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Rat.Cast.Order
 public import Mathlib.Data.ZMod.QuotientGroup
@@ -8,50 +8,14 @@ public import Mathlib.Tactic.Group
 public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Row
 
 variable {G : Type*} [Group G] {p : ℕ} [Fact p.Prime] {a b : G}
-
-private theorem mem_sup_zpowers_iff_exists_zpow {a b z : G} (hc : Commute a b) :
-    z ∈ Subgroup.zpowers a ⊔ Subgroup.zpowers b ↔ ∃ i j : ℤ, z = a ^ i * b ^ j := by
-  rw [Subgroup.zpowers_eq_closure a, Subgroup.zpowers_eq_closure b, ← Subgroup.closure_union]
-  have hpair : ({a} ∪ {b} : Set G) = {a, b} := by
-    ext x
-    simp only [Set.mem_union, Set.mem_singleton_iff, Set.mem_insert_iff]
-  rw [hpair]
-  constructor
-  · intro hz
-    induction hz using Subgroup.closure_induction with
-    | mem x hx =>
-      rcases hx with rfl | rfl
-      · exact ⟨1, 0, by simp⟩
-      · exact ⟨0, 1, by simp⟩
-    | one => exact ⟨0, 0, by simp⟩
-    | mul x y _ _ ihx ihy =>
-      obtain ⟨i, j, rfl⟩ := ihx
-      obtain ⟨i', j', rfl⟩ := ihy
-      refine ⟨i + i', j + j', ?_⟩
-      have hcomm : b ^ j * a ^ i' = a ^ i' * b ^ j := (hc.zpow_zpow i' j).eq.symm
-      calc a ^ i * b ^ j * (a ^ i' * b ^ j')
-          = a ^ i * (b ^ j * a ^ i') * b ^ j' := by group
-        _ = a ^ i * (a ^ i' * b ^ j) * b ^ j' := by rw [hcomm]
-        _ = a ^ (i + i') * b ^ (j + j') := by
-          rw [zpow_add, zpow_add]
-          group
-    | inv x _ ihx =>
-      obtain ⟨i, j, rfl⟩ := ihx
-      refine ⟨-i, -j, ?_⟩
-      rw [mul_inv_rev, zpow_neg, zpow_neg, ← zpow_neg, ← zpow_neg]
-      exact (hc.zpow_zpow (-i) (-j)).eq.symm
-  · rintro ⟨i, j, rfl⟩
-    exact Subgroup.mul_mem _
-      (Subgroup.zpow_mem (Subgroup.closure {a, b})
-        (Subgroup.subset_closure (by simp)) i)
-      (Subgroup.zpow_mem (Subgroup.closure {a, b})
-        (Subgroup.subset_closure (by simp)) j)
 
 omit [Fact p.Prime] in
 private theorem exists_pow_pow_of_mem_sup_zpowers (hp : p.Prime) (ha : a ^ p = 1)
@@ -74,19 +38,6 @@ private theorem exists_pow_pow_of_mem_sup_zpowers (hp : p.Prime) (ha : a ^ p = 1
   refine ⟨(i % (p : ℤ)).toNat, hlti, (j % (p : ℤ)).toNat, hltj, ?_⟩
   rw [zpow_eq_zpow_emod' i ha, zpow_eq_zpow_emod' j hb, ← zpow_natCast, ← zpow_natCast,
     Int.toNat_of_nonneg h0i, Int.toNat_of_nonneg h0j]
-
-omit [Fact p.Prime] in
-theorem not_mem_zpowers_of_forall_ne_pow_lt {n : ℕ} (hn : 0 < n) (ha : a ^ n = 1)
-    (hba : ∀ k < n, b ≠ a ^ k) : b ∉ Subgroup.zpowers a := by
-  intro hb
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
-  have hn' : (n : ℤ) ≠ 0 := by exact_mod_cast hn.ne'
-  refine hba (k % n).toNat ?_ ?_
-  · have := Int.emod_lt_of_pos k (by exact_mod_cast hn : (0 : ℤ) < n)
-    omega
-  · rw [← zpow_natCast, Int.toNat_of_nonneg (Int.emod_nonneg _ hn')]
-    conv_lhs => rw [← Int.emod_add_mul_ediv k n]
-    rw [zpow_add, zpow_mul, zpow_natCast, ha, one_zpow, mul_one]
 
 private theorem not_mem_zpowers_of_mem_zpowers {x y : G} (hx : x ^ p = 1) (hy1 : y ≠ 1)
     (hyx : x ∉ Subgroup.zpowers y) : y ∉ Subgroup.zpowers x := by

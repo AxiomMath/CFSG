@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I19_6Red
 public import CFSG.HardMathSupport.Timmesfeld.Proving.SporadicOuterLeTwo
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -23,7 +24,7 @@ set_option linter.unusedSectionVars false
 theorem sporadicTwoBalanceThree_J1 (hbr : SporadicBridges) (hOut : SporadicOuterLeTwo) :
     SporadicTwoBalanceThree .J1 := by
   intro S _ _ hS hnab he
-  have hcen : Subgroup.center S = ⊥ := center_eq_bot_of_isSimpleGroup hnab
+  have hcen : Subgroup.center S = ⊥ := b3Lie_center_eq_bot hnab
   have hcard : Nat.card S = 175560 := by
     rw [Nat.card_congr (he.some.trans (hbr .J1).some.symm).toEquiv]
     exact CFSG.Sporadic.J1.card_J1
@@ -32,7 +33,7 @@ theorem sporadicTwoBalanceThree_J1 (hbr : SporadicBridges) (hOut : SporadicOuter
 
 theorem localTwoBalanceSporadicThree_of_open_names (hOne : SporadicOneParts)
     (hopen : ∀ name ∈ openNames3, SporadicTwoBalanceThree name) : LocalTwoBalanceSporadicThree := by
-  have hbr : SporadicBridges := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  have hbr : SporadicBridges := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hOut : SporadicOuterLeTwo := CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
   intro name
   have hcls : SporadicOnePair name 3 ∨ name = .M24 ∨ name = .J2 ∨ name = .Ru ∨ name = .J1 ∨

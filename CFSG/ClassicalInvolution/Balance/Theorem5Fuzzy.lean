@@ -75,7 +75,7 @@ theorem FuzzyFrameOn.map (hΩ : ConjInvariant Ω) {A : Subgroup G} (h : FuzzyFra
     (g : G) : FuzzyFrameOn p f Ω (A.map (MulAut.conj g).toMonoidHom) := by
   obtain ⟨J, z, hJ, hAdef, hel, hcard, htriv⟩ := h
   refine ⟨fun i => conjSub g (J i), fun i => g * z i * g⁻¹, fun i => ⟨hΩ g _ (hJ i).1,
-    (hJ i).2.conj g⟩, ?_, isElemAbelian_two_map hel g, ?_, ?_⟩
+    (hJ i).2.conj g⟩, ?_, GMS78.isElemAbelian_map_mulAutConj hel g, ?_, ?_⟩
   · rw [hAdef, MonoidHom.map_closure]
     congr 1
     ext w
@@ -117,7 +117,7 @@ theorem mem_centralizer_of_alphaCore_eq_bot {J : Subgroup G} {z₁ z₂ : G}
     (hz₁ne : z₁ ≠ 1) (hα : alphaCore (Subgroup.closure ({z₁, z₂} : Set G)) = ⊥) :
     ∀ x ∈ J, z₂ * x = x * z₂ := by
   intro x hx
-  have hA : IsPGroup 2 (Subgroup.zpowers z₂) := isPGroup_zpowers_of_mul_self_eq_one hz₂sq
+  have hA : IsPGroup 2 (Subgroup.zpowers z₂) := RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hz₂sq
   have hAJ : Subgroup.zpowers z₂ ≤ trivialOnQuot J := Subgroup.zpowers_le.mpr hz₂
   obtain ⟨h, hh, n, hn, hxhn⟩ := exists_mem_inf_centralizer_mul hA hAJ hx
   have hn1 : n ∈ oddCoreIn (Subgroup.centralizer ({z₁} : Set G)) :=
@@ -431,7 +431,7 @@ theorem FuzzyFrameOn.exists_axisTriangle {A : Subgroup G} (h : FuzzyFrameOn p f 
   have hzA : ∀ i, z i ∈ A := fun i => hAdef ▸ Subgroup.subset_closure ⟨i, rfl⟩
   have hAc : ∀ {x y : G}, x ∈ A → y ∈ A → x * y = y * x := fun hx hy =>
     congrArg Subtype.val (hel.1.is_comm.comm (⟨_, hx⟩ : A) ⟨_, hy⟩)
-  have hsq : ∀ i, z i * z i = 1 := fun i => sq_eq_one (hJ i).2
+  have hsq : ∀ i, z i * z i = 1 := fun i => RouteD.mul_self_of_isClassicalMember (hJ i).2
   have hrange : Set.range z = ({z 0, z 1, z 2} : Set G) := by
     ext x
     simp only [Set.mem_range, Set.mem_insert_iff, Set.mem_singleton_iff]

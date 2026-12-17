@@ -2,21 +2,13 @@ module
 
 public import CFSG.Assembly.Defs
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.LocalCore
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
 namespace CFSG.RankThreeEvenClassification.Helpers
 
 universe u v
-
-theorem char_prime_power_eq_one {field : Type u} [Field field]
-    (prime : ℕ) (hprime : prime.Prime) [CharP field prime]
-    (member : field) (exponent : ℕ) (hpower : member ^ (prime ^ exponent) = 1) : member = 1 := by
-  have : Fact prime.Prime := ⟨hprime⟩
-  have hzero : (member - 1) ^ (prime ^ exponent) = 0 := by
-    rw [sub_pow_char_pow, hpower, one_pow, sub_self]
-  have hbase : member - 1 = 0 := eq_zero_of_pow_eq_zero hzero
-  exact sub_eq_zero.mp hbase
 
 theorem one_dimensional_linear_pElement_eq_one {field : Type u} {space : Type v}
     [Field field] [AddCommGroup space] [Module field space]

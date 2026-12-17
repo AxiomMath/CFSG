@@ -143,12 +143,12 @@ theorem luA3Lin_of_leaf₁ (h95 : IVK_9_5) (h44a : IVK_4_4a) (hM3 : L3InvTorus) 
   have hquasi : CFSG.IsQuasisimple SL(3, F) :=
     CFSG.LieType.Universal.SpecialLinear.isQuasisimple 2 F le_rfl
   refine ⟨F, hF, hFin, u', h, cj K₁ h, hFc, hu', hh, Or.inl rfl, ?_, ?_⟩
-  · refine ⟨_, ker_le_center_of_range hquasi _ hz1 (by rw [hrange]; exact mem_sup_left hzK), hrange⟩
+  · refine ⟨_, ker_le_center_of_range hquasi _ hz1 (by rw [hrange]; exact Subgroup.mem_sup_left hzK), hrange⟩
   · refine ⟨(MulAut.conj t).toMonoidHom.comp ((centralizer ({x} : Set G)).subtype.comp
         ((K₁.subgroupOf (centralizer ({x} : Set G)) ⊔
           (cj K₁ h).subgroupOf (centralizer ({x} : Set G))).subtype.comp α₀)), ?_, ?_⟩
     · rw [MonoidHom.ker_comp_of_injective _ _ (MulAut.conj t).injective]
-      exact ker_le_center_of_range hquasi _ hz1 (by rw [hrange]; exact mem_sup_left hzK)
+      exact ker_le_center_of_range hquasi _ hz1 (by rw [hrange]; exact Subgroup.mem_sup_left hzK)
     · have hLmap : (cj K₁ h).map (MulAut.conj t).toMonoidHom = cj K₁ h :=
         Subgroup.mem_normalizer_iff_map_conj_eq.mp htL
       rw [MonoidHom.range_comp, hrange, Subgroup.map_sup, hs.t_swap, hLmap, sup_comm]
@@ -192,14 +192,14 @@ theorem luA3Uni_core (h44a : IVK_4_4a) (hM3 : L3InvTorus) (hCov : L3Cover) (hLea
   refine ⟨F, hF, hFin, hFcp, GaloisField p f, inferInstance, inferInstance, u', h, cj K₁ h, hFc,
     ?_, hu', hh, Or.inl rfl, ?_, ?_⟩
   · exact GaloisField.card p f (by omega)
-  · refine ⟨_, ker_le_center_of_range hquasi _ hz1 (by rw [hrange]; exact mem_sup_left hzK), hrange⟩
+  · refine ⟨_, ker_le_center_of_range hquasi _ hz1 (by rw [hrange]; exact Subgroup.mem_sup_left hzK), hrange⟩
   · have hLmap : (cj K₁ h).map (MulAut.conj t).toMonoidHom = cj K₁ h :=
       Subgroup.mem_normalizer_iff_map_conj_eq.mp htL
     refine ⟨(MulAut.conj t).toMonoidHom.comp ((centralizer ({x} : Set G)).subtype.comp
         ((K₁.subgroupOf (centralizer ({x} : Set G)) ⊔
           (cj K₁ h).subgroupOf (centralizer ({x} : Set G))).subtype.comp α₀)), ?_, ?_⟩
     · rw [MonoidHom.ker_comp_of_injective _ _ (MulAut.conj t).injective]
-      exact ker_le_center_of_range hquasi _ hz1 (by rw [hrange]; exact mem_sup_left hzK)
+      exact ker_le_center_of_range hquasi _ hz1 (by rw [hrange]; exact Subgroup.mem_sup_left hzK)
     · rw [MonoidHom.range_comp, hrange, Subgroup.map_sup, hs.t_swap, hLmap, sup_comm]
 
 theorem luA3Uni_of_leaf₁ (h95 : IVK_9_5) (h44a : IVK_4_4a) (hM3 : L3InvTorus) (hCov : L3Cover)

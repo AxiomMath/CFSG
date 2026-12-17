@@ -333,7 +333,7 @@ theorem A_le_closure_of (E : Subgroup (Sp4 F))
         ↥(autOn L (Uq M T L))) : MulAut ↥(Uq M T L)) (ψ y) : G) = l * (ψ y : G) * l⁻¹ := by
       show ((((π g : ↥(autOn L (Uq M T L))) : MulAut ↥(Uq M T L)) (ψ y)) : G) = _
       rw [hπl]
-      exact InternalSec.coe_conjAct_apply _ _
+      exact H13.Ch4.G2Ru.conjAct_apply_coe _ _
     show ((ψ ⟨omega5Act F g z * z⁻¹, Subgroup.mem_top _⟩ : ↥(Uq M T L)) : G) ∈
       Subgroup.closure S
     rw [e1, map_mul, map_inv, h2, hρ g]

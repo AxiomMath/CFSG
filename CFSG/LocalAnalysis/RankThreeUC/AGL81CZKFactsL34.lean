@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.RankThreeUC.AGL81CZKFactsA6
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CZKFactsAlt
 import CFSG.LocalAnalysis.RankThreeUC.OddRankOneQuotient.OddRankOneQuotient
 import CFSG.Models.PGLOrders
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -29,7 +31,7 @@ theorem kFactAutL34_holds : KFactAutL34 := by
     e.trans (CFSG.RankThree.PartTwo.KFacts.L34.projSLEquivProjectiveSL 3 (GaloisField 2 2))
   rw [Nat.card_congr (MulAut.congr e').toEquiv,
     CFSG.RankThree.PartTwo.KFacts.L34.card_mulAut
-      CFSG.RankThree.PartTwo.KFacts.L34.card_galoisField_two_two]
+      card_galoisField_two_two]
   norm_num
 
 theorem kFactThreeRankL34_holds : KFactThreeRankL34 := by
@@ -43,7 +45,7 @@ theorem kFactThreeRankL34_holds : KFactThreeRankL34 := by
       ⟨Q, hQ, hd⟩
   have hLZ : CFSG.pRank 3 (L ⧸ Subgroup.center L) = 2 := by
     refine CFSG.RankThree.PartTwo.KFacts.L34.pRank_three_of_mulEquiv
-      CFSG.RankThree.PartTwo.KFacts.L34.card_galoisField_two_two ?_
+      card_galoisField_two_two ?_
     exact e.trans (e₂.trans
       (CFSG.RankThree.PartTwo.KFacts.L34.projSLEquivProjectiveSL 3 (GaloisField 2 2)))
   have hL1 : CFSG.pRank 3 L ≤ 1 := by

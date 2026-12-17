@@ -3,6 +3,9 @@ module
 public import CFSG.Fischer.Classification.Orthogonal2.Reflect
 public import CFSG.Fischer.Classification.Orthogonal2.Symplectic
 public import CFSG.LargeExtraspecial.S2Three
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
 
 public section
 
@@ -57,7 +60,7 @@ theorem eq_one_or_eq_of_mem_ker_rho {c : Subgroup.centralizer {t}}
     have h := eq_proj_add hyv δ
     rw [hproj, hδv, zero_smul, sub_zero, Submodule.coe_zero, zero_add] at h
     exact h
-  rcases zmod_two_eq_zero_or_eq_one (polar Q y δ) with h0 | h0
+  rcases CFSG.zmod2_cases (polar Q y δ) with h0 | h0
   · left
     refine Subtype.ext (LinearEquiv.ext fun x => ?_)
     rw [← hgdef, hform, hδeq, h0, zero_smul, smul_zero, sub_zero]
@@ -75,7 +78,7 @@ theorem localGroup_le_centralizer (t : TauCeti.QuadraticMap.orthogonalGroup Q) :
   exact Subgroup.mem_centralizer_singleton_iff.mpr hf.2.2
 
 noncomputable def rhoL : LocalGroup (reflClass Q) t →*
-    LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y)) :=
+    LinearMap.isometryGroup ((bil Q).restrict (perp Q v y)) :=
   (rho hnd hv hyv t ht).comp (Subgroup.inclusion (localGroup_le_centralizer t))
 
 theorem rhoL_apply (l : LocalGroup (reflClass Q) t) (w : perp Q v y) :
@@ -87,7 +90,7 @@ theorem rhoL_apply (l : LocalGroup (reflClass Q) t) (w : perp Q v y) :
 include hnd hv hyv ht in
 omit [FiniteDimensional (ZMod 2) V] hnd hyv in
 theorem coe_eq_reflect : (t : V ≃ₗ[ZMod 2] V) = reflect Q v :=
-  LinearEquiv.ext fun x => by rw [ht, reflect_apply_of_map_eq_one hv]
+  LinearEquiv.ext fun x => by rw [ht, LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hv]
 
 include hnd hv hyv ht in
 omit [FiniteDimensional (ZMod 2) V] in
@@ -101,7 +104,7 @@ theorem lift_mem_localClass {w : perp Q v y} (hw0 : w ≠ 0) :
     apply hw0
     rw [← proj_lift hyv w, h3, proj_left]
   · rw [Subgroup.coe_mul, Subgroup.coe_mul, coe_eq_reflect hv t ht]
-    exact reflect_lift_commute hv (t := reflect Q v) (fun x => reflect_apply_of_map_eq_one hv x) w
+    exact reflect_lift_commute hv (t := reflect Q v) (fun x => LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hv x) w
 
 include hnd hv hyv ht in
 theorem rhoL_surjective : Function.Surjective (rhoL hnd hv hyv t ht) := by
@@ -115,7 +118,7 @@ theorem rhoL_surjective : Function.Surjective (rhoL hnd hv hyv t ht) := by
   have hσ := CFSG.LargeExtraspecial.S2.sp_le_closure_spTransvection hB hndW σ.2
   have hle : Subgroup.closure (Set.range (spTransvection _ hB)) ≤
       (rhoL hnd hv hyv t ht).range.map
-        (LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y))).subtype := by
+        (LinearMap.isometryGroup ((bil Q).restrict (perp Q v y))).subtype := by
     rw [Subgroup.closure_le]
     rintro _ ⟨w, rfl⟩
     by_cases hw0 : w = 0
@@ -170,7 +173,7 @@ theorem ker_rhoL_eq_center :
   · intro z hz
     rw [MonoidHom.mem_ker]
     have hcen : rhoL hnd hv hyv t ht z ∈
-        Subgroup.center (LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y))) := by
+        Subgroup.center (LinearMap.isometryGroup ((bil Q).restrict (perp Q v y))) := by
       rw [Subgroup.mem_center_iff]
       intro σ
       obtain ⟨l, rfl⟩ := rhoL_surjective hnd hv hyv t ht σ
@@ -179,7 +182,7 @@ theorem ker_rhoL_eq_center :
     exact Subgroup.mem_bot.mp hcen
 
 noncomputable def localQuotientEquiv : LocalQuotient (reflClass Q) t ≃*
-    LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y)) :=
+    LinearMap.isometryGroup ((bil Q).restrict (perp Q v y)) :=
   (QuotientGroup.quotientMulEquivOfEq (ker_rhoL_eq_center hnd hv hyv t ht).symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective _ (rhoL_surjective hnd hv hyv t ht))
 
@@ -205,7 +208,7 @@ theorem localQuotient_simple [FiniteDimensional (ZMod 2) V] (hnd : (polarBilin Q
       ∃ a b : commutator (LocalQuotient (reflClass Q) t), a * b ≠ b * a := by
   obtain ⟨v, hv, htv⟩ := htD
   have ht : ∀ x, (t : V ≃ₗ[ZMod 2] V) x = x + polar Q x v • v := fun x => by
-    rw [htv, reflect_apply_of_map_eq_one hv]
+    rw [htv, LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hv]
   obtain ⟨y, hyv⟩ := exists_polar_eq_one hnd hv
   have hv0 : v ≠ 0 := ne_zero_of_map_eq_one hv
   have hvy : bil Q v y = 1 := by rw [bil_apply, polar_comm]; exact hyv

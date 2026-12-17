@@ -105,7 +105,7 @@ theorem le_pCore_two_of_commutator_action {Γ₀ : Type} [Group Γ₀] [Finite �
   have hU''X : ⁅U'', Subgroup.zpowers x⁆ = U'' :=
     SignalizerFunctor.Helpers.coprime_normalized_commutator_idempotent p hp _ U' hXpg hXU hcop
   have hXU'' : Subgroup.zpowers x ≤ Subgroup.normalizer (U'' : Set Γ) :=
-    Sec6.le_normalizer_commutator_right U' (Subgroup.zpowers x)
+    Subgroup.normalizer_commutator_ge_right U' (Subgroup.zpowers x)
   exact Sec16.Proof169.false_of_commutator_action hlocΓ hp hp3 hp5 hr hr3 hXp hU''2 hU''X hXU''
     hQr (hNQ _) (hNQ _) hxQ
 

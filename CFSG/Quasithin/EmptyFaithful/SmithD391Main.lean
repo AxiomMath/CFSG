@@ -36,7 +36,7 @@ theorem d391Deep_of_inputs (h35 : D35) (hB51 : AsB51) (hA21 : AsA21SQTKSection) 
   have hTG : T ≤ stabSub VT ⊓ stabSub C := le_sup_right.trans hG
   obtain ⟨htsT, hsplitX⟩ := split_autSec hTG htT hsplit
   obtain ⟨-, hsumX, hinfX, hnotX⟩ := z35_split_sum hZ htsT hsplitX
-  have hXsq : ∀ x : Sec VT C, x ^ 2 = 1 := Bridge.sec_sq_eq_one hexp VT C
+  have hXsq : ∀ x : Sec VT C, x ^ 2 = 1 := CGT.PushingUpLit.BHS.sec_sq_eq_one' hexp VT C
   set tM : ↥M := ⟨t, hTM htT⟩ with htM
   have hΛ := d391_Λ_normal hD
   have hirrQ := isIrr_tildeQ hD
@@ -58,11 +58,11 @@ theorem d391Deep_of_inputs (h35 : D35) (hB51 : AsB51) (hA21 : AsA21SQTKSection) 
     · have hAV' : ∀ a ∈ A.subgroupOf M, a • tilde L ⊤ V = tilde L ⊤ V := by
         intro a ha
         rw [smul_tildeQ hD.hyp.Mp_normal]
-        exact congrArg (tilde L ⊤) (mem_stabSub_iff_map_eq.1 (hAV ha))
+        exact congrArg (tilde L ⊤) (StabLat.mem_stabSub_iff_map.1 (hAV ha))
       have hAtV : ∀ a ∈ A.subgroupOf M, a • tM • tilde L ⊤ V = tM • tilde L ⊤ V := by
         intro a ha
         rw [smul_tildeQ hD.hyp.Mp_normal tM, smul_tildeQ hD.hyp.Mp_normal]
-        exact congrArg (tilde L ⊤) (mem_stabSub_iff_map_eq.1
+        exact congrArg (tilde L ⊤) (StabLat.mem_stabSub_iff_map.1
           (mem_stabSub_map_of_split htT htn hsplit (hAT ha) (hAV ha)))
       exact count_nonswap hQsq hΛ hirrQ hnotQ hgenQ hdichQ hApg hAV' hAtV
     · obtain ⟨a₀, ha₀A, ha₀n⟩ : ∃ a₀ ∈ A, a₀ ∉ stabSub V := by
@@ -89,12 +89,12 @@ theorem d391Deep_of_inputs (h35 : D35) (hB51 : AsB51) (hA21 : AsA21SQTKSection) 
       have hA₀V : ∀ a ∈ (A ⊓ stabSub V).subgroupOf M, a • tilde L ⊤ V = tilde L ⊤ V := by
         intro a ha
         rw [smul_tildeQ hD.hyp.Mp_normal]
-        exact congrArg (tilde L ⊤) (mem_stabSub_iff_map_eq.1 ha.2)
+        exact congrArg (tilde L ⊤) (StabLat.mem_stabSub_iff_map.1 ha.2)
       have ha₀V : (⟨a₀, hA.1 ha₀A⟩ : ↥M) • tilde L ⊤ V = tM • tilde L ⊤ V := by
         rw [smul_tildeQ hD.hyp.Mp_normal, smul_tildeQ hD.hyp.Mp_normal]
         refine congrArg (tilde L ⊤) ?_
         show V.map a₀.toMonoidHom = V.map t.toMonoidHom
-        rw [show a₀ = t * (t⁻¹ * a₀) by group, map_mul_aut', mem_stabSub_iff_map_eq.1 ht₀]
+        rw [show a₀ = t * (t⁻¹ * a₀) by group, map_mul_aut', StabLat.mem_stabSub_iff_map.1 ht₀]
       exact count_swap hQsq hΛ hirrQ hnotQ hgenQ hdichQ hApg hAc ha₀A ha₀2 hA₀A hsplitA hA₀V
         ha₀V
   set π : W →* W ⧸ modFix L (⊤ : Subgroup W) := QuotientGroup.mk' (modFix L (⊤ : Subgroup W))
@@ -185,7 +185,7 @@ theorem d391Deep_of_inputs (h35 : D35) (hB51 : AsB51) (hA21 : AsA21SQTKSection) 
     omega
   obtain ⟨n, hSND⟩ := sumNatDual_of_isFFModule hB51 hA21 hZ rfl htsT hsumX hnotX hFF
   have hTn : ∀ s ∈ autSec T VT C, ∀ l ∈ autSec L VT C, s * l * s⁻¹ ∈ autSec L VT C :=
-    fun s hs l hl => n6_conj_mem hZ hs hl
+    fun s hs l hl => n5_conj_mem hZ hs hl
   have hlt3 := two_mul_rk_lt hXsq hTn hZ.irr htsT hsumX hinfX hnotX hsplitX hSND hAsT
     hAsA2.2.2 hAsA2.2.1
   have hk3 : k ≤ 2 := by

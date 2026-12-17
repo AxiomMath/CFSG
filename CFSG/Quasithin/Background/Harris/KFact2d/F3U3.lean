@@ -52,7 +52,7 @@ theorem exists_scU_of_central (hp2 : p ≠ 2) (hF : Nat.card F = p ^ 2) {A : ↥
       QuatPair c d) :
     ∃ (a : Fˣ) (ha : (a : F) ^ (p + 1) = 1), A = scU a ha := by
   obtain ⟨c, d, hQ⟩ := hSU
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_u hp2 hF
+  have h2 : (2 : F) ≠ 0 := A312U3.two_ne_zero_of_card_sq hp2 hF
   have hQ' := hQ.map (StatedSU 2 (p ^ 1) F).subtype (StatedSU 2 (p ^ 1) F).subtype_injective
   obtain ⟨hC, hD, hDC⟩ := quat_relations h2 (det_of_mem_su2 hF c) hQ'
   have hYc : ((A : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) * ((c : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
@@ -110,21 +110,6 @@ theorem exists_scU_of_central (hp2 : p ≠ 2) (hF : Nat.card F = p ^ 2) {A : ↥
 
 
 omit [Finite F] in
-theorem blockzero_F (h2 : (2 : F) ≠ 0) {g : Matrix (Fin 3) (Fin 3) F}
-    (h : g * CFSG.RankThree.Classical.negNegOneDiag F = CFSG.RankThree.Classical.negNegOneDiag F * g) :
-    g 0 2 = 0 ∧ g 1 2 = 0 ∧ g 2 0 = 0 ∧ g 2 1 = 0 := by
-  have e02 := congrFun (congrFun h 0) 2
-  have e12 := congrFun (congrFun h 1) 2
-  have e20 := congrFun (congrFun h 2) 0
-  have e21 := congrFun (congrFun h 2) 1
-  simp [CFSG.RankThree.Classical.negNegOneDiag, Matrix.mul_apply, Matrix.diagonal_apply] at e02 e12 e20 e21
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · exact (mul_eq_zero.mp (by linear_combination e02 : (2 : F) * g 0 2 = 0)).resolve_left h2
-  · exact (mul_eq_zero.mp (by linear_combination e12 : (2 : F) * g 1 2 = 0)).resolve_left h2
-  · exact (mul_eq_zero.mp (by linear_combination -e20 : (2 : F) * g 2 0 = 0)).resolve_left h2
-  · exact (mul_eq_zero.mp (by linear_combination -e21 : (2 : F) * g 2 1 = 0)).resolve_left h2
-
-omit [Finite F] in
 theorem comm_diag3 {g : Matrix (Fin 3) (Fin 3) F}
     (h02 : g 0 2 = 0) (h12 : g 1 2 = 0) (h20 : g 2 0 = 0) (h21 : g 2 1 = 0) (u v : F) :
     g * !![u, 0, 0; 0, u, 0; 0, 0, v] = !![u, 0, 0; 0, u, 0; 0, 0, v] * g := by
@@ -150,7 +135,7 @@ theorem f3_core_uni (hp4 : p % 4 = 1) (hF : Nat.card F = p ^ 2) {U : Subgroup (P
     have := (Fact.out : p.Prime).two_le
     omega
   have hcard' : Nat.card F = (p ^ 1) ^ 2 := by simpa using hF
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_u hp2 hF
+  have h2 : (2 : F) ≠ 0 := A312U3.two_ne_zero_of_card_sq hp2 hF
   obtain ⟨α', g, φ, hα, hform, hiso, hφ⟩ :=
     CFSG.ClassicalInvolution.ModelFacts.UnitaryAut.unitaryAutClassification_isometry_of_card
       (K := F) (p := p) (f := 1) hcard' hp2 (by simpa using hp5) (le_refl 3) (PSU3F p F)

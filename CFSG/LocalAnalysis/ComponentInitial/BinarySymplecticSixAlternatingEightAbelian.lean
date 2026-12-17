@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixAlternatingEightRadical
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public noncomputable section
 
@@ -53,7 +56,7 @@ theorem eq_altBilin (t : (Fin 3 → ZMod 2) → (Fin 3 → ZMod 2) → (Fin 3 �
     funext k
     have hk := congrFun h k
     simp only [Pi.add_apply, Pi.zero_apply] at hk
-    have h2 := symThree_zmod_add_self (t a w k)
+    have h2 := two_add_self (t a w k)
     grind
   rw [bilin_expand t h₁ h₂ u v]
   simp only [Fin.sum_univ_three]
@@ -64,11 +67,6 @@ theorem eq_altBilin (t : (Fin 3 → ZMod 2) → (Fin 3 → ZMod 2) → (Fin 3 �
   ring
 
 @[expose] def twistComm {G : Type*} [Group G] (n y : G) : G := n * y * n⁻¹ * y⁻¹
-
-theorem card_mul_relIndex_of_le {G : Type*} [Group G] {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card H * H.relIndex K = Nat.card K := by
-  rw [← Nat.card_congr (subgroupOfEquivOfLe h).toEquiv]
-  exact (H.subgroupOf K).card_mul_index
 
 namespace AltTranslationData
 
@@ -208,7 +206,7 @@ theorem lab_eq_of_mem_complementSub {x : G} (hx : x ∈ H.complementSub hn) :
   funext k
   have hk := congrFun h0 k
   simp only [Pi.add_apply, Pi.zero_apply] at hk
-  have h2 := symThree_zmod_add_self (H.lab ⟨x, hxD⟩ k)
+  have h2 := two_add_self (H.lab ⟨x, hxD⟩ k)
   simp only [Pi.add_apply]
   grind
 
@@ -234,7 +232,7 @@ theorem complementSub_inf_R :
       change n * y * n⁻¹ * y⁻¹ ∈ _
       rw [h1, hBs, BinarySymThreeOrbit.symm_inv, BinarySymThreeOrbit.symm_mul_symm]
       refine BinarySymThreeOrbit.symm_mem_layerSub_iff θ |>.2 ⟨AddSubgroup.mem_top _, ?_⟩
-      exact symThree_zmod_add_self s
+      exact two_add_self s
     have h2 : x = (x * (twistComm n y)⁻¹) * twistComm n y := by group
     rw [h2]
     exact mul_mem ha hφA
@@ -260,7 +258,7 @@ theorem mem_A_of_lab_eq {x x' : G} (hx : x ∈ H.complementSub hn)
   rw [show (⟨x⁻¹ * x', hD⟩ : D) = (⟨x, H.complementSub_le hn hx⟩ : D)⁻¹ *
     ⟨x', H.complementSub_le hn hx'⟩ from rfl, H.lab_mul, H.lab_inv, h]
   funext k
-  exact symThree_zmod_add_self _
+  exact two_add_self _
 
 theorem conj_mem_complementSub {x : G} (hx : x ∈ H.complementSub hn) :
     n * x * n⁻¹ ∈ H.complementSub hn := by
@@ -455,7 +453,7 @@ theorem mem_or_z₀_mul_mem {d : G} (hd : d ∈ D) :
     rw [show (⟨d * c⁻¹, mul_mem hd (inv_mem (H.complementSub_le hn hc))⟩ : D) =
       ⟨d, hd⟩ * (⟨c, H.complementSub_le hn hc⟩ : D)⁻¹ from rfl, H.lab_mul, H.lab_inv, hl]
     funext k
-    exact symThree_zmod_add_self _
+    exact two_add_self _
   obtain ⟨⟨B, s⟩, hBs⟩ := BinarySymThreeOrbit.exists_symm θ hR
   have hBc : (θ.symm (.ofAdd (B, 0)) : G) * c ∈ H.complementSub hn :=
     mul_mem (H.A_le_complementSub hn
@@ -468,7 +466,7 @@ theorem mem_or_z₀_mul_mem {d : G} (hd : d ∈ D) :
   have hd' : d = θ.symm (.ofAdd (0, s)) * (θ.symm (.ofAdd (B, 0)) * c) := by
     rw [← mul_assoc, ← hsplit, ← hBs]
     group
-  rcases zmod_two_cases s with rfl | rfl
+  rcases zmod2_cases s with rfl | rfl
   · left
     rw [hd', Prod.mk_zero_zero, ofAdd_zero, map_one, OneMemClass.coe_one, one_mul]
     exact hBc
@@ -514,7 +512,7 @@ theorem card_D : Nat.card D = 1024 := by
       rfl
   have h1 := labD.ker.card_mul_index
   rw [Subgroup.index_ker, MonoidHom.range_eq_top.2 hsurj, Subgroup.card_top, hker,
-    Nat.card_congr (subgroupOfEquivOfLe H.le).toEquiv, BinarySymThreeOrbit.card_R θ,
+    Nat.card_congr (subgroupOfEquivOfLe H.le).toEquiv, SymThreeFullCoset.card_R_of_equiv θ,
     Nat.card_eq_fintype_card, Fintype.card_multiplicative, Fintype.card_fun, ZMod.card,
     Fintype.card_fin] at h1
   rw [← h1]
@@ -583,7 +581,7 @@ theorem eq_complementSub {F : Subgroup G} (hFD : F ≤ D)
     rw [← BinarySymThreeOrbit.card_layerSub_top θ]
     exact Subgroup.card_le_of_le hinter
   have hidxD : (H.complementSub hn).relIndex D = 2 := by
-    have h := card_mul_relIndex_of_le (H.complementSub_le hn)
+    have h := ComponentClassification.AutL2Facts.card_mul_relIndex (H.complementSub_le hn)
     rw [H.card_complementSub hn hσ, H.card_D] at h
     omega
   have hidx : (H.complementSub hn ⊓ F).relIndex F ≤ 2 := by
@@ -592,7 +590,7 @@ theorem eq_complementSub {F : Subgroup G} (hFD : F ≤ D)
     refine h1.trans ?_
     rw [← hidxD]
     exact relIndex_le_of_le_right hFD (by rw [hidxD]; norm_num)
-  have h := card_mul_relIndex_of_le (inf_le_right : H.complementSub hn ⊓ F ≤ F)
+  have h := ComponentClassification.AutL2Facts.card_mul_relIndex (inf_le_right : H.complementSub hn ⊓ F ≤ F)
   rw [hcard] at h
   have : Nat.card (H.complementSub hn ⊓ F : Subgroup G) *
       (H.complementSub hn ⊓ F).relIndex F ≤ 64 * 2 := Nat.mul_le_mul hle hidx

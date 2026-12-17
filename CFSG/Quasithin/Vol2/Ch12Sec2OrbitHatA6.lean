@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitCount
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -10,10 +13,6 @@ open CFSG.Quasithin CFSG.Quasithin.H.Mathieu
 open scoped Matrix
 
 variable {V : Type*} [CommGroup V]
-
-theorem card_alt6_eq : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
 
 theorem hatA6_index_not_small {G : Type*} [Group G] [Finite G] (hG : Nat.card G = 1080)
     (hperf : commutator G = ⊤) (hZ : Nat.card (Subgroup.center G) = 3)
@@ -63,7 +62,7 @@ theorem hatA6_index_not_small {G : Type*} [Group G] [Finite G] (hG : Nat.card G 
       Nat.card_le_card_of_surjective
         (fun n : φ.ker => (⟨ψ n, ⟨n, n.2, rfl⟩⟩ : φ.ker.map ψ))
         (by rintro ⟨_, n, hn, rfl⟩; exact ⟨⟨n, hn⟩, rfl⟩)
-    rw [h, Subgroup.card_top, card_alt6_eq] at h1
+    rw [h, Subgroup.card_top, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h1
     have hle3 : φ.ker.index ≤ 3 := by nlinarith
     have hge2 : 2 ≤ φ.ker.index := le_trans h2 (Nat.le_of_dvd hpos hN2)
     have hprime : (φ.ker.index).Prime := by
@@ -76,31 +75,6 @@ theorem hatA6_index_not_small {G : Type*} [Group G] [Finite G] (hG : Nat.card G 
     have : φ.ker = ⊤ := top_le_iff.1 hcomm
     rw [this, Subgroup.index_top] at hge2
     omega
-
-theorem card_sup_normal_of_inf_eq_bot {G : Type*} [Group G] [Finite G] (S N : Subgroup G) [N.Normal]
-    (h : S ⊓ N = ⊥) : Nat.card ↥(S ⊔ N) = Nat.card S * Nat.card N := by
-  have e := QuotientGroup.quotientInfEquivProdNormalQuotient S N
-  have h1 : N.subgroupOf S = ⊥ := by
-    rw [eq_bot_iff]
-    intro x hx
-    have : (x : G) ∈ S ⊓ N := ⟨x.2, Subgroup.mem_subgroupOf.1 hx⟩
-    rw [h, Subgroup.mem_bot] at this
-    exact (Subgroup.mem_bot).2 (Subtype.ext this)
-  have h2 := Nat.card_congr e.toEquiv
-  rw [h1] at h2
-  have h3 : Nat.card (↥S ⧸ (⊥ : Subgroup ↥S)) = Nat.card S :=
-    Nat.card_congr (QuotientGroup.quotientBot).toEquiv
-  have h4 := (N.subgroupOf (S ⊔ N)).card_eq_card_quotient_mul_card_subgroup
-  have h5 : Nat.card ↥(N.subgroupOf (S ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h5, ← h2, h3] at h4
-  exact h4
-
-theorem mem_orbitIn_trans {H : Subgroup (MulAut V)} {u v w : V}
-    (huv : v ∈ orbitIn H u) (hvw : w ∈ orbitIn H v) : w ∈ orbitIn H u := by
-  obtain ⟨h, hh, rfl⟩ := huv
-  obtain ⟨h', hh', rfl⟩ := hvw
-  exact ⟨h' * h, H.mul_mem hh' hh, rfl⟩
 
 theorem mem_orbitIn_symm {H : Subgroup (MulAut V)} {v w : V} (hvw : w ∈ orbitIn H v) :
     v ∈ orbitIn H w := by
@@ -121,7 +95,7 @@ theorem hatA6_orbits [Finite V] (hV : Nat.card V = 64) {H : Subgroup (MulAut V)}
   have : Fintype ↥H := Fintype.ofFinite _
   have hH : Nat.card ↥H = 1080 := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥H),
-      Nat.card_congr e.toEquiv, card_alt6_eq, hZ]
+      Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, hZ]
   have : Fintype ↥(Subgroup.center ↥H) := Fintype.ofFinite _
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   obtain ⟨zc, hzc⟩ := exists_prime_orderOf_dvd_card (G := ↥(Subgroup.center ↥H)) 3
@@ -161,7 +135,7 @@ theorem hatA6_orbits [Finite V] (hV : Nat.card V = 64) {H : Subgroup (MulAut V)}
       ext w
       simp only [Set.mem_inter_iff, Set.mem_empty_iff_false, iff_false, not_and]
       intro hw hwz
-      exact ne_one_of_mem_orbitIn hv hw (hfz w (mem_fixV_zpowers.1 hwz))
+      exact ne_one_of_mem_orbitIn hv hw (hfz w (mem_fixV_zpowers_iff_apply.1 hwz))
     rw [hempty, Nat.card_coe_set_eq (∅ : Set V), Set.ncard_empty] at h
     exact h
   have hdvd : ∀ v : V, Nat.card (orbitIn H v) ∣ 1080 := by
@@ -192,7 +166,7 @@ theorem hatA6_orbits [Finite V] (hV : Nat.card V = 64) {H : Subgroup (MulAut V)}
       rw [Subgroup.mem_bot]
       by_contra hg1
       exact hv (hfpf g hgZ hg1 v (MulAction.mem_stabilizer_iff.1 hgS))
-    have hcard := card_sup_normal_of_inf_eq_bot S (Subgroup.center ↥H) hSZ
+    have hcard := cfg_card_sup S (Subgroup.center ↥H) hSZ
     have hS := S.index_mul_card
     rw [hidx, h, hH] at hS
     have hL := (S ⊔ Subgroup.center ↥H).index_mul_card
@@ -219,7 +193,7 @@ theorem hatA6_orbits [Finite V] (hV : Nat.card V = 64) {H : Subgroup (MulAut V)}
     interval_cases h : Nat.card F <;> omega
   have hFz : ∀ w ∈ F, (z₀ : MulAut V) w ∈ F := by
     intro w hw
-    rw [hFdef, mem_fixV_zpowers] at hw ⊢
+    rw [hFdef, mem_fixV_zpowers_iff_apply] at hw ⊢
     rw [hcommV s w, hw]
   have hFnt : Nontrivial ↥F := by
     rw [← Finite.one_lt_card_iff_nontrivial, hF4]
@@ -323,7 +297,7 @@ theorem hatA6_orbits [Finite V] (hV : Nat.card V = 64) {H : Subgroup (MulAut V)}
     intro v hv
     rw [Set.disjoint_left]
     intro x hxf hxv
-    exact hv (mem_orbitIn_trans hxf (mem_orbitIn_symm hxv))
+    exact hv (orbitIn_trans hxf (mem_orbitIn_symm hxv))
   have hsub : ∀ v : V, v ≠ 1 → orbitIn H v ⊆ {x | x ≠ 1} :=
     fun v hv x hx => ne_one_of_mem_orbitIn hv hx
   have hother : ∀ v : V, v ≠ 1 → v ∉ orbitIn H f →
@@ -347,8 +321,8 @@ theorem hatA6_orbits [Finite V] (hV : Nat.card V = 64) {H : Subgroup (MulAut V)}
   refine ⟨f, hf1', fun v hv => ⟨fun hvf => ?_, fun hvf => ?_⟩⟩
   · have : orbitIn H v = orbitIn H f := by
       ext x
-      exact ⟨fun hx => mem_orbitIn_trans hvf hx,
-        fun hx => mem_orbitIn_trans (mem_orbitIn_symm hvf) hx⟩
+      exact ⟨fun hx => orbitIn_trans hvf hx,
+        fun hx => orbitIn_trans (mem_orbitIn_symm hvf) hx⟩
     rw [this, hOf]
   · rcases hother v hv hvf with h | h | h
     · exact absurd h (hnot15 v hv)
@@ -367,7 +341,7 @@ theorem hatA6_orbits [Finite V] (hV : Nat.card V = 64) {H : Subgroup (MulAut V)}
       have hdvw : Disjoint (orbitIn H v) (orbitIn H w) := by
         rw [Set.disjoint_left]
         intro x hxv hxw
-        exact hwv (mem_orbitIn_trans hxv (mem_orbitIn_symm hxw))
+        exact hwv (orbitIn_trans hxv (mem_orbitIn_symm hxw))
       have h3 : (orbitIn H f ∪ orbitIn H v ∪ orbitIn H w).ncard ≤ 63 := by
         have := Set.ncard_le_ncard
           (Set.union_subset (Set.union_subset (hsub f hf1') (hsub v hv)) (hsub w hw1))
@@ -400,7 +374,7 @@ theorem orbits_of_hatA6 [Finite V] (hV : Nat.card V = 64) {H : Subgroup (MulAut 
         by_contra hw'
         rw [h18, (hf w hw).2 hw'] at hvw
         omega
-      exact mem_orbitIn_trans (mem_orbitIn_symm h) hwf
+      exact orbitIn_trans (mem_orbitIn_symm h) hwf
     · have h45 := (hf v hv).2 h
       have hwf : w ∉ orbitIn H f := by
         intro hw'
@@ -409,7 +383,7 @@ theorem orbits_of_hatA6 [Finite V] (hV : Nat.card V = 64) {H : Subgroup (MulAut 
       have hdisj : Disjoint (orbitIn H f) (orbitIn H v) := by
         rw [Set.disjoint_left]
         intro x hxf hxv
-        exact h (mem_orbitIn_trans hxf (mem_orbitIn_symm hxv))
+        exact h (orbitIn_trans hxf (mem_orbitIn_symm hxv))
       have hsub : orbitIn H f ∪ orbitIn H v ⊆ {x | x ≠ 1} :=
         Set.union_subset (fun x hx => ne_one_of_mem_orbitIn hf1 hx)
           (fun x hx => ne_one_of_mem_orbitIn hv hx)
@@ -424,25 +398,6 @@ theorem orbits_of_hatA6 [Finite V] (hV : Nat.card V = 64) {H : Subgroup (MulAut 
       rcases hw' with h' | h'
       · exact absurd h' hwf
       · exact h'
-
-theorem map_center_mulEquiv {G G' : Type*} [Group G] [Group G'] (φ : G ≃* G') :
-    (Subgroup.center G).map φ.toMonoidHom = Subgroup.center G' := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_center_iff] at hx
-    rw [Subgroup.mem_center_iff]
-    intro g
-    obtain ⟨g', rfl⟩ := φ.surjective g
-    change φ g' * φ x = φ x * φ g'
-    rw [← map_mul, ← map_mul, hx g']
-  · intro hy
-    refine ⟨φ.symm y, ?_, by simp⟩
-    rw [Subgroup.mem_center_iff] at hy
-    rw [SetLike.mem_coe, Subgroup.mem_center_iff]
-    intro g
-    apply φ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hy (φ g)]
 
 theorem orbitTripleA6Six : OrbitTripleA6Six := by
   intro V _ _ H hH
@@ -517,7 +472,7 @@ theorem orbitTripleA6Six : OrbitTripleA6Six := by
       (MonoidHom.range_eq_top (f := φ.toMonoidHom)).2 φ.surjective] at h2
     rw [commutator_def]
     exact h2
-  have hcen := map_center_mulEquiv φ
+  have hcen := center_map_mulEquiv φ
   have hZ : Nat.card (Subgroup.center ↥H) = 3 := by
     rw [← hZ3]
     exact (Nat.card_congr (Subgroup.centerCongr φ).toEquiv).symm

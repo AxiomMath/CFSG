@@ -5,6 +5,8 @@ public import CFSG.RankThree.GF2n.Tim77Prop24TwoD
 public import CFSG.CGT.T75N.BenderCenter
 public import CFSG.CGT.T75N.UnitaryTwoGen
 import all CFSG.Timmesfeld.RootInvolutions.RootInvolutionSetting
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -78,32 +80,6 @@ theorem sec49_mem_normalizer_conj {G : Type} [Group G] (g x : G) (T : Subgroup G
     rw [mem_conjSubgroup, mem_conjSubgroup]
     exact hy
 
-theorem sec49_conjSubgroup_mono {G : Type} [Group G] {g : G} {X Y : Subgroup G}
-    (h : X ≤ Y) : conjSubgroup g X ≤ conjSubgroup g Y :=
-  fun _ hx => mem_conjSubgroup.mpr (h (mem_conjSubgroup.mp hx))
-
-theorem sec49_inv_mul_mem_index_two {G : Type} [Group G] {K A : Subgroup G}
-    (h2 : K.relIndex A = 2) {a a' : G} (ha : a ∈ A) (ha' : a' ∈ A)
-    (haK : a ∉ K) (ha'K : a' ∉ K) : a⁻¹ * a' ∈ K := by
-  have hidx : (K.subgroupOf A).index = 2 := h2
-  obtain ⟨c, hc⟩ := Subgroup.index_eq_two_iff'.mp hidx
-  have key : ∀ b : A, b ∉ K.subgroupOf A → c * b ∈ K.subgroupOf A := by
-    intro b hb
-    rcases hc b with ⟨h1, _⟩ | ⟨h1, _⟩
-    · exact h1
-    · exact absurd h1 hb
-  have hna : (⟨a, ha⟩ : A) ∉ K.subgroupOf A := by
-    rw [Subgroup.mem_subgroupOf]
-    exact haK
-  have hna' : (⟨a', ha'⟩ : A) ∉ K.subgroupOf A := by
-    rw [Subgroup.mem_subgroupOf]
-    exact ha'K
-  have hm := (K.subgroupOf A).mul_mem ((K.subgroupOf A).inv_mem (key _ hna))
-    (key _ hna')
-  rw [Subgroup.mem_subgroupOf] at hm
-  have e : ((c : G) * a)⁻¹ * ((c : G) * a') = a⁻¹ * a' := by group
-  simpa [Subgroup.coe_mul, Subgroup.coe_inv, e] using hm
-
 theorem tim77Sec49_holds :
     Tim77Sec49Statement := by
   intro G _ _ A Abar S₀ B h hq hA0
@@ -121,9 +97,9 @@ theorem tim77Sec49_holds :
     rw [← hS.relIndex_Lb]
     exact hq
   obtain ⟨a, ha, haA0⟩ : ∃ a ∈ A, a ∉ Section3.A0 A Abar :=
-    _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hS.L_le hA0ne)
+    _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hS.L_le hA0ne)
   obtain ⟨b, hb, hbA0⟩ : ∃ b ∈ Abar, b ∉ Section3.Abar0 A Abar :=
-    _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hS.Lb_le hAb0ne)
+    _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hS.Lb_le hAb0ne)
   obtain ⟨g0, hg0⟩ := hS.conj
   have hsqA : ∀ x ∈ A, x * x = 1 := fun x hx => hS.sq_A hx
   have hsqAb : ∀ x ∈ Abar, x * x = 1 := fun x hx => hS.sq_Ab hx
@@ -245,10 +221,10 @@ theorem tim77Sec49_holds :
     · exact Or.inl hne
     · right
       have hAne : A ⊓ conjSubgroup g A ≠ ⊥ := fun hbot =>
-        hne (le_bot_iff.mp (le_trans (inf_le_inf hS.L_le (sec49_conjSubgroup_mono hS.L_le))
+        hne (le_bot_iff.mp (le_trans (inf_le_inf hS.L_le (Stroth80.aux_conj_mono hS.L_le))
           hbot.le))
       have hgA : conjSubgroup g A = A := conjSubgroup_eq_of_isTI h.hyp.ti hAne
-      have hgN : g ∈ normalizer (A : Set G) := conjSubgroup_eq_self_iff.mp hgA
+      have hgN : g ∈ normalizer (A : Set G) := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hgA
       have hconj : conjSubgroup g (Section3.A0 A Abar) = Section3.A0 A Abar := by
         apply le_antisymm
         · intro x hx
@@ -264,7 +240,7 @@ theorem tim77Sec49_holds :
       ∃ n ∈ Section5.H A Abar, n * a * n⁻¹ = a' := by
     intro a1 ha1 ha1A0 a2 ha2 ha2A0
     have hc : a1⁻¹ * a2 ∈ Section3.A0 A Abar :=
-      sec49_inv_mul_mem_index_two hidx ha1 ha2 ha1A0 ha2A0
+      inv_mul_mem_of_relIndex_two hidx ha1 ha2 ha1A0 ha2A0
     obtain ⟨n, hn, hnc⟩ := hS.exists_commutator_eq ha1 ha1A0 hc
     have hnAb : n ∈ Abar := hS.Lb_le hn
     have ha1i : a1⁻¹ = a1 := inv_eq_of_mul_eq_one_right (hsqA a1 ha1)
@@ -334,15 +310,15 @@ theorem tim77Sec49_holds :
           exact S.mem_L_of_commute hc hxg hx1 hcx
       have hA0L : Section3.A0 A Abar ≤ A ⊓ normalizer (conjSubgroup g A : Set G) := by
         by_contra hnot
-        obtain ⟨c, hcA0, hcL⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+        obtain ⟨c, hcA0, hcL⟩ := not_le_iff_exists_mem_notMem.mp hnot
         have hstar : ∀ a' ∈ A, a' ∉ A ⊓ normalizer (conjSubgroup g A : Set G) →
             a' ∈ Section3.A0 A Abar := by
           intro a' ha' ha'L
           obtain ⟨g', hg', hc'⟩ := S.tim77_2_4_five hCen hU (hS.L_le hcA0) hcL ha' ha'L
           rw [← hc']
           exact hA0norm g' (Subgroup.mem_inf.mp hg').2 c hcA0
-        obtain ⟨u, huA, huL⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne S.L_le S.ne)
-        obtain ⟨v, hvA, hvA0⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hS.L_le hA0ne)
+        obtain ⟨u, huA, huL⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne S.L_le S.ne)
+        obtain ⟨v, hvA, hvA0⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hS.L_le hA0ne)
         have huA0 : u ∈ Section3.A0 A Abar := hstar u huA huL
         have hvL : v ∈ A ⊓ normalizer (conjSubgroup g A : Set G) := by
           by_contra hvL
@@ -360,7 +336,7 @@ theorem tim77Sec49_holds :
           exact Subgroup.mul_mem _ (Subgroup.inv_mem _ huA0) huv
       have hLA0 : A ⊓ normalizer (conjSubgroup g A : Set G) ≤ Section3.A0 A Abar := by
         by_contra hnot
-        obtain ⟨l, hlL, hlA0⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+        obtain ⟨l, hlL, hlA0⟩ := not_le_iff_exists_mem_notMem.mp hnot
         have hprod := Subgroup.relIndex_mul_relIndex _ _ _ hA0L S.L_le
         rw [hidx] at hprod
         have hp1 : (Section3.A0 A Abar).relIndex

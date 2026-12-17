@@ -63,7 +63,7 @@ theorem le_twoLocalRank_add_one {J D : Subgroup Ω} (hD : IsElemAbelian 3 D)
     (hcat : catalogIs (PSimple 3 J) (tyUnTwo n)) :
     n ≤ GLATwoLocalRank 3 Ω + 1 ∧ (¬ 3 ∣ n → n ≤ GLATwoLocalRank 3 Ω) := by
   obtain ⟨r, hw, h1, h2⟩ :=
-    exists_twoLocal_of_cover hq (I2611.isPGroup_center_pQuot' Nat.prime_three J) hn5 hcat
+    exists_twoLocal_of_cover hq (l227_isPGroup_center_pQuot Nat.prime_three J) hn5 hcat
   have hl := S8.L84.two_local_lift hD hD9 hDJ hw
   exact ⟨by omega, fun h3 => by have := h2 h3; omega⟩
 
@@ -72,7 +72,7 @@ theorem exists_elem_six {J D : Subgroup Ω} (hD : IsElemAbelian 3 D) (hD9 : Nat.
     (hn5 : 5 ≤ n) (hn6 : n ≤ 6) (hcat : catalogIs (PSimple 3 J) (tyUnTwo n)) :
     ∃ E : Subgroup Ω, E ≤ D ⊔ J ∧ IsElemAbelian 3 E ∧ 3 ^ 6 ≤ Nat.card E := by
   obtain ⟨Eb, hEb, hk⟩ :=
-    exists_elem_of_cover hq (I2611.isPGroup_center_pQuot' Nat.prime_three J) hn5 hn6 hcat
+    exists_elem_of_cover hq (l227_isPGroup_center_pQuot Nat.prime_three J) hn5 hn6 hcat
   obtain ⟨E, hEDJ, hE, hEc⟩ := exists_elem_lift hD hDJ hEb hk
   exact ⟨E, hEDJ, hE, le_trans (by norm_num [hD9]) hEc⟩
 

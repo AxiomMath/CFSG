@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf10Char
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -9,18 +10,6 @@ namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf10
 open CFSG.ClassicalInvolution.Q3.AE CFSG.ClassicalInvolution.Q3.AE.Wr
 
 variable {n : ℕ}
-
-theorem ofVec_mul_self (u : Fin n → ZMod 2) : ofVec u * ofVec u = 1 := by
-  refine Wr.ext (funext fun x => ?_) ?_
-  · show u x + u ((1 : Equiv.Perm (Fin n)).symm x) = 0
-    exact zmod_two_add_self _
-  · rfl
-
-theorem zOf_mul_self (ι : Fin 4 ↪ Fin n) : zOf ι * zOf ι = 1 := by
-  rw [zOf_eq_ofVec, ofVec_mul_self]
-
-theorem zOf_perm (ι : Fin 4 ↪ Fin n) : (zOf ι).perm = 1 := by
-  rw [zOf_eq_ofVec]; rfl
 
 theorem exists_split (hn : 5 ≤ n) (hn8 : n ≠ 8) (α : Finset (Fin n)) (hα : α.card = 4) (w : Wr n)
     (hB : ∀ c : Bool, ∀ x ∈ memBar α hα c, mkQ n w * x * (mkQ n w)⁻¹ = x) :

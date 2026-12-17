@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQTwoOrthogonalFrame
 public import CFSG.LocalAnalysis.StandardType.GGTBJSpParabolicAut
 public import CFSG.GroupTheory.InvolutionPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -96,7 +97,7 @@ theorem four_dvd_fixed_of_full_data
     rw [huAct, hvAct] at he
     exact htest k he.symm
   have hfour : 4 ∣ Nat.card H := by
-    have hcard := CFSG.GroupTheory.card_closure_pair_eq_four hu2 hv2 huv hu1 hv1 hne
+    have hcard := w183k3_card_closure_pair hu2 hv2 huv hu1 hv1 hne
     rw [← hcard]
     exact Subgroup.card_subgroup_dvd_card _
   change 4 ∣ Nat.card ((ggAutomizer (supportedFixedDerived Q (Δ.τ f₀)) E).map

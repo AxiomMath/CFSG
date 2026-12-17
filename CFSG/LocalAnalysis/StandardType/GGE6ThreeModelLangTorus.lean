@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelTFrame
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelTwE6Val
 public import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelModule
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -14,14 +15,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   CFSG.HardMathSupport.Lang.E6Descent CFSG.StandardType.TableBExc.E6Three
   CFSG.RankThree.Classical2 CFSG.StandardType.NoOffTwE6Three CFSG.SeitzReduction.E6Pilot
-
-private theorem card_mul_card_range_dvd_of_le_ker {G : Type*} [Group G] (N X : Subgroup G)
-    {α : Type*} (ρ : N →* Equiv.Perm α) (hXN : X ≤ N) (hX : X.subgroupOf N ≤ ρ.ker) :
-    Nat.card X * Nat.card ρ.range ∣ Nat.card N := by
-  have hdvd : Nat.card (X.subgroupOf N) ∣ Nat.card ρ.ker := Subgroup.card_dvd_of_le hX
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hXN).toEquiv] at hdvd
-  rw [← Subgroup.card_ker_mul_card_range ρ]
-  exact mul_dvd_mul_right hdvd _
 
 
 variable {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K] (hK : Nat.card K = (2 ^ n) ^ 2)
@@ -249,7 +242,7 @@ theorem langTorus_not_le_cgrp (h3 : 3 ∣ 2 ^ n + 1) {g : ModGL Tag.E6 Ω} (_hL 
     exact (inv_mul_eq_one.mp h2).symm
   have hWcard : Nat.card (adPerm .E6 3).range = 51840 := by
     rw [MonoidHom.range_eq_map, Subgroup.card_map_of_injective hInj, Subgroup.card_top]
-    exact CFSG.RankThree.E6.card_weylGroup_E6
+    exact HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6
   have hNleCg : N ≤ TwistedDiag.Cgrp K σ.toRingHom Ω := by
     refine (Subgroup.closure_le (TwistedDiag.Cgrp K σ.toRingHom Ω)).2 ?_
     rintro z (hz | hz)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.Stroth77.Extension212Group4
 public import CFSG.CGT.Stroth77.Extension212Profile
+import CFSG.Mathlib.RingTheory.Coprime.Basic
+import CFSG.Shared.CGT.Stroth77.TorusMat
 
 public section
 
@@ -97,9 +99,6 @@ theorem rhoA_t120 :
   have h1 : (StrothTypeIndex.t120 m hm).action.φρ (gen _ 1) = (1 : ℤ) • gen _ 2 :=
     Type120.rho_a (Type120.data m (by omega))
   rw [h1, one_smul]
-
-theorem isCoprime_two_pow_three (e : ℕ) : IsCoprime ((2 : ℤ) ^ e) 3 :=
-  (show IsCoprime (2 : ℤ) 3 from ⟨-1, 1, by norm_num⟩).pow_left
 
 theorem fix_t120 (v : Torus (StrothTypeIndex.t120 m hm).k)
     (hρ : (StrothTypeIndex.t120 m hm).action.φρ v = v)

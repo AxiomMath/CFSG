@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecD12B
 public import CFSG.Quasithin.Vol2.Ch10SecD12A
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -16,7 +18,7 @@ theorem V1_inf_V2_le (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQ
     fsuUL T L I ⊓ ⁅fsuVM T L I, CFSG.conjugate L t⁆ ≤
       Subgroup.centralizer (fsuL0 T L : Set G) := by
   intro x hx
-  have hxL : x ∈ Subgroup.centralizer (L : Set G) := V2_le_centralizer_L h37 h38 h ht htn hx.2
+  have hxL : x ∈ Subgroup.centralizer (L : Set G) := SecA.commutator_conjugate_le_centralizer h37 h38 h ht htn hx.2
   have hxLt : x ∈ Subgroup.centralizer (CFSG.conjugate L t : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro l hl
@@ -106,7 +108,7 @@ theorem inf_centralizer_le_of_mem (h37 : Vol2Native.A37ForSQTKCat)
       refine hVMg'.trans ?_
       rw [← conjSubgroup_normalizer]
       exact conjSubgroup_mono_left g hMV
-    exact hnc (E3.commutator_eq_bot_iff_le_centralizer'.2
+    exact hnc (Subgroup.commutator_eq_bot_iff_le_centralizer.2
       ((E3.e3_25_centralizer_iff_normalizer (SecA.isElemAbelian_fsuVM h) (hypE322 h) hw g).2
         hVN))
   obtain ⟨a, haA, haN⟩ : ∃ a ∈ conjSubgroup ⁅fsuVM T L I, K⁆ g ⊓ fsuM T L,
@@ -137,7 +139,7 @@ theorem inf_centralizer_le_of_mem (h37 : Vol2Native.A37ForSQTKCat)
   have haV : ∀ v ∈ fsuUL T L I, a * v * a⁻¹ ∈ ⁅fsuVM T L I, CFSG.conjugate L t⁆ := by
     intro v hv
     rw [← ha2] at hv
-    exact SecA.mem_conjugate_iff.mp hv
+    exact ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hv
   have hV2V : ⁅fsuVM T L I, CFSG.conjugate L t⁆ ≤ fsuVM T L I :=
     commutator_le_left_of_le_normalizer
       ((SecA.conjugate_le_fsuL0 ht).trans (SecA.fsuL0_le_normalizer_fsuVM T L I))
@@ -196,7 +198,7 @@ theorem inf_centralizer_le_of_mem (h37 : Vol2Native.A37ForSQTKCat)
     intro l hl
     refine centralizer_le_conjSubgroup h1029 h hK g (hV0W hw1) hw11 ?_
     have hlu : l * (a * v1 * a⁻¹) = (a * v1 * a⁻¹) * l :=
-      Subgroup.mem_centralizer_iff.mp (V2_le_centralizer_L h37 h38 h ht htn hu1) l hl.1
+      Subgroup.mem_centralizer_iff.mp (SecA.commutator_conjugate_le_centralizer h37 h38 h ht htn hu1) l hl.1
     have hlv : l * v1 = v1 * l := Subgroup.mem_centralizer_singleton_iff.mp hl.2
     rw [Subgroup.mem_centralizer_singleton_iff]
     have hlv' : l * v1⁻¹ = v1⁻¹ * l := (Commute.inv_right hlv).eq
@@ -212,7 +214,7 @@ theorem inf_centralizer_le_of_mem (h37 : Vol2Native.A37ForSQTKCat)
   have hLtMg : CFSG.conjugate L t ≤ conjSubgroup (fsuM T L) g := by
     rw [← hLa]
     intro x hx
-    have hx' := hLMg (SecA.mem_conjugate_iff.mp hx)
+    have hx' := hLMg (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx)
     have e : x = a⁻¹ * (a * x * a⁻¹) * a := by group
     rw [e]
     exact (conjSubgroup _ g).mul_mem ((conjSubgroup _ g).mul_mem

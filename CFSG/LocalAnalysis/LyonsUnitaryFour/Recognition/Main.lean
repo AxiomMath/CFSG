@@ -31,12 +31,4 @@ theorem lyons_unitary_four_recognition_from_strong_embedding
   obtain ⟨H, _, S, U, hH, hSU⟩ := h
   exact lyons_unitary_four_recognition_of_sylow hnonab S ⟨H, inferInstance, U, hH, hSU⟩
 
-theorem lyons_unitary_four_recognition [Finite G] [IsSimpleGroup G]
-    (hnonab : ∃ a b : G, a * b ≠ b * a)
-    (h : ∃ (H : Type) (_ : Group H) (S : Sylow 2 G) (U : Sylow 2 H),
-      CFSG.Assembly.LowTwoRank.StatedClassicalModel H .PSU 3 2 2 ∧
-        Nonempty ((S : Subgroup G) ≃* (U : Subgroup H))) :
-    CFSG.Assembly.LowTwoRank.StatedClassicalModel G .PSU 3 2 2 :=
-  lyons_unitary_four_recognition_from_strong_embedding hnonab h
-
 end CFSG.LyonsUnitaryFour

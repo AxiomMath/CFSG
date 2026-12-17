@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.KLC.G2
 public import CFSG.Quasithin.EmptyFaithful.A38c4Main
 public import CFSG.Quasithin.EmptyFaithful.R3c2Types
 public import CFSG.Quasithin.Vol2.Ch4Sec3L436Sp4A318
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -25,40 +26,6 @@ theorem isPSL_map {X Y : Type} [Group X] [Group Y] {K : Subgroup X} (e : X ≃* 
   exact ⟨hadm, F, hF, hFin, hcard,
     ⟨(K.equivMapOfInjective e.toMonoidHom e.injective).symm.trans eK⟩⟩
 
-theorem center_quasithinG2_eq_bot {F : Type} [Field F] [Finite F] {m : ℕ} (hm : 2 ≤ m)
-    (hF : Nat.card F = 2 ^ m) : Subgroup.center ↥(CFSG.Open.quasithinG2 F) = ⊥ := by
-  have : CharP F 2 := CFSG.Quasithin.B42G2Id.charP_two_of_card hF
-  obtain ⟨c, hc0, hc1⟩ := CFSG.Quasithin.B42G2Id.exists_ne_zero_ne_one_of_three_le (K := F)
-    (hF ▸ CFSG.Quasithin.B42G2Id.three_le_two_pow hm)
-  have hZc : Subgroup.center ↥(CFSG.Quasithin.Explicit.cayleyGroup F) = ⊥ :=
-    CFSG.Quasithin.A318Excl.center_cayleyGroup_eq_bot hc0 hc1
-  have e₀ : ↥(CFSG.Open.quasithinG2 F) ≃* ↥(CFSG.Quasithin.Explicit.cayleyGroup F) :=
-    MulEquiv.subgroupCongr CFSG.Quasithin.G11.P3G2.quasithinG2_eq_cayleyGroup
-  rw [eq_bot_iff]
-  intro x hx
-  have hx' : e₀ x ∈ Subgroup.center ↥(CFSG.Quasithin.Explicit.cayleyGroup F) := by
-    rw [Subgroup.mem_center_iff] at hx ⊢
-    intro y
-    obtain ⟨y', rfl⟩ := e₀.surjective y
-    rw [← map_mul, ← map_mul, hx y']
-  rw [hZc, Subgroup.mem_bot, map_eq_one_iff _ e₀.injective] at hx'
-  rw [Subgroup.mem_bot]
-  exact hx'
-
-theorem isSimpleGroup_of_quasisimple {X : Type} [Group X] (hX : CFSG.IsQuasisimple X)
-    (hZ : Subgroup.center X = ⊥) : IsSimpleGroup X := by
-  have : IsSimpleGroup (X ⧸ Subgroup.center X) := hX.2.1
-  have : Nontrivial X := by
-    obtain ⟨a, b, hab⟩ := hX.2.2
-    by_contra hnt
-    rw [not_nontrivial_iff_subsingleton] at hnt
-    obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-    exact hab (by rw [Subsingleton.elim a' b'])
-  let ι : X ⧸ Subgroup.center X ≃* X :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  exact IsSimpleGroup.isSimpleGroup_of_surjective ι.toMonoidHom ι.surjective
-
 
 theorem two_le_pRank_g2 {X : Type} [Group X] [Finite X] {F : Type} [Field F] [Finite F]
     {m p : ℕ} (hm : 2 ≤ m) (hF : Nat.card F = 2 ^ m) (e : X ≃* ↥(CFSG.Open.quasithinG2 F))
@@ -72,11 +39,11 @@ theorem two_le_pRank_g2 {X : Type} [Group X] [Finite X] {F : Type} [Field F] [Fi
       (↥(CFSG.Open.quasithinG2 F) ⧸ Subgroup.center ↥(CFSG.Open.quasithinG2 F)) .G2 0 2 m :=
     Or.inr (Or.inl ⟨rfl, by simp [CFSG.Blueprint.chevalleyExceptionalTags], hG2⟩)
   have hM : CFSG.Blueprint.LieModel X .G2 0 2 m :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (eq.trans e.symm) hM₀
+    Blueprint.LieModel.of_mulEquiv (eq.trans e.symm) hM₀
   obtain ⟨K', _, _, hK'card, ⟨e'⟩⟩ :=
     CFSG.RankThree.PartOne.Sec66T.exists_adjoint_equiv
       CFSG.RankThree.PartOne.Sec66T.untwistedTag_G2 hM
-  have : CharP K' 2 := CFSG.Quasithin.B42G2Id.charP_two_of_card hK'card
+  have : CharP K' 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK'card
   have h12 : p ∣ Nat.card K' ^ 2 - 1 := by rwa [hK'card, ← pow_mul, mul_comm]
   exact CFSG.RankThree.PartOne.KLC.two_le_pRank_of_orth_roots
     (τ := CFSG.Blueprint.Chevalley.Tag.G2) (K := K') CFSG.RankThree.PartOne.KLC.g2Orth_commute hp

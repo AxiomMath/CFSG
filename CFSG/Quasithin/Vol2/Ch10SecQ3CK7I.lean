@@ -55,12 +55,12 @@ theorem mem_of_orderOf_eq_three (hF : A318Facts) (h36 : A36ForSQTK) (h38 : A38Fo
     have hxH : (x : G) ∈ pCoreOf 2 H :=
       A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp hJ) hxG
     have hxP : (⟨x, hLH x.2⟩ : ↥H) ∈ CFSG.pCore 2 ↥H :=
-      (SecB.C10P34.mem_pCoreOf_iff (hLH x.2)).mp hxH
+      (LocalAnalysis.UniquenessCase.UC22.InS3.UC49.mem_pCoreOf_iff (hLH x.2)).mp hxH
     have hcop : Nat.Coprime 3 (Nat.card ↥(CFSG.pCore 2 ↥H)) := by
       obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp (CFSG.pCore_isPGroup (p := 2) (G := ↥H))
       rw [hk]
       exact Nat.Coprime.pow_right _ (by norm_num)
-    exact CFSG.le_pPrimeCore_of_normal_coprime CFSG.pCore_normal hcop hxP
+    exact LocalAnalysis.ComponentInitial.le_pPrimeCore CFSG.pCore_normal hcop hxP
   obtain ⟨π, hπ⟩ := R3c2.exists_surjection_starImage hLH (QuotientGroup.mk' (CFSG.pCore 2 ↥J))
     (QuotientGroup.mk'_surjective _) hk
   have hns : ¬ Subsingleton ↥(starImage 3 (J.subgroupOf H)) := by

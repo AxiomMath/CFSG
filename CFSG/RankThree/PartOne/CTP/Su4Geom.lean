@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalGroups.Unitary.Form
 public import CFSG.RankThree.PartOne.KC.CommonEigenbasis
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -82,7 +84,7 @@ theorem finrank_conjSub (hσ : ∀ c, σ (σ c) = c) (S : Submodule K (Fin n →
 theorem finrank_hermOrth_add (hσ : ∀ c, σ (σ c) = c) (S : Submodule K (Fin n → K)) :
     Module.finrank K (hermOrth σ S) + Module.finrank K S = n := by
   have hnd : (Matrix.toBilin' (1 : Matrix (Fin n) (Fin n) K)).Nondegenerate :=
-    Matrix.nondegenerate_toBilin'_iff.mpr (Matrix.nondegenerate_of_det_ne_zero (by simp))
+    Matrix.nondegenerate_toBilin'_iff.mpr (Matrix.Nondegenerate.of_det_ne_zero (by simp))
   have h := LinearMap.BilinForm.finrank_orthogonal hnd (conjSub σ hσ S)
   have hort : hermOrth σ S =
       (Matrix.toBilin' (1 : Matrix (Fin n) (Fin n) K)).orthogonal (conjSub σ hσ S) := by
@@ -147,11 +149,6 @@ theorem herm_eigU_eq_zero (g : SUid σ 4) {l m : K} (hlm : σ l * m ≠ 1) {u v 
   rw [mem_eigU.mp hu, mem_eigU.mp hv, herm_smul_left, herm_smul_right, ← mul_assoc] at h
   have h2 : (σ l * m - 1) * herm σ u v = 0 := by linear_combination h
   exact (mul_eq_zero.mp h2).resolve_left (sub_ne_zero.mpr hlm)
-
-theorem eq_one_of_mul_self_eq_one' [CharP K 2] {l : K} (h : l * l = 1) : l = 1 := by
-  rcases mul_self_eq_one_iff.mp h with h1 | h1
-  · exact h1
-  · rw [h1, CharTwo.neg_eq]
 
 theorem actU_pow_eq_one {n p : ℕ} {g : SUid σ n} (hg : g ^ p = 1) :
     (Matrix.mulVecLin (matU g) : Module.End K (Fin n → K)) ^ p = 1 := by
@@ -231,7 +228,7 @@ theorem herm_eigU_self_eq_zero [CharP K 2] (g : SUid σ 4) {l : K} (hl : l ≠ 1
     {u v : Fin 4 → K} (hu : u ∈ eigU g l) (hv : v ∈ eigU g l) : herm σ u v = 0 := by
   refine herm_eigU_eq_zero g (fun h => hl ?_) hu hv
   rw [hσl] at h
-  exact eq_one_of_mul_self_eq_one' h
+  exact PartTwo.Census.eq_one_of_mul_self_eq_one h
 
 theorem finrank_eigU_le_two [CharP K 2] (hσ : ∀ c, σ (σ c) = c) (g : SUid σ 4) {l : K}
     (hl : l ≠ 1) (hσl : σ l = l) : Module.finrank K (eigU g l) ≤ 2 := by

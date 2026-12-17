@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.GroupTheory.ElemThompsonTransport
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PGroupBasics
 public import CFSG.LocalAnalysis.SectionRank.SQT
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -99,10 +102,6 @@ theorem el_mul_two (a b c a' b' c' : ZMod (3 ^ n)) (t : ZMod 3) :
         toAdd_mul, toAdd_inv, ite_true, ite_false]
   · simp [el]
 
-theorem zmod3_cases (s : ZMod 3) : s = 0 ∨ s = 1 ∨ s = 2 := by
-  have h := ofAdd_cases (Multiplicative.ofAdd s)
-  simpa using h
-
 theorem one_ne_zero_zmod (hn : 1 ≤ n) : (1 : ZMod (3 ^ n)) ≠ 0 := by
   intro h
   have h' : ((1 : ℕ) : ZMod (3 ^ n)) = 0 := by simpa using h
@@ -133,7 +132,7 @@ theorem base_normal (n : ℕ) : (base n).Normal := by
 
 theorem el_mul_base (a b c d : ZMod (3 ^ n)) (s : ZMod 3) :
     el n a b c s * el n d d d 0 = el n (a + d) (b + d) (c + d) s := by
-  rcases zmod3_cases s with rfl | rfl | rfl
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases s with rfl | rfl | rfl
   · rw [el_mul_zero]
   · rw [el_mul_one]
     congr 1
@@ -171,7 +170,7 @@ theorem center_le_diag (hn : 1 ≤ n) : Subgroup.center (ZWr n) ≤ diagSub n :=
   obtain ⟨a, b, c, s, rfl⟩ : ∃ a b c s, w = el n a b c s := ⟨_, _, _, _, el_eta w⟩
   have hmem := Subgroup.mem_center_iff.mp hw
   have hs0 : s = 0 := by
-    rcases zmod3_cases s with hs | hs | hs
+    rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases s with hs | hs | hs
     · exact hs
     · exfalso
       have hc := hmem (el n 1 0 0 0)
@@ -402,7 +401,7 @@ theorem isElemAbelian_omegaBase : CFSG.Open.IsElemAbelian 3 (omegaBase n) :=
 theorem el_comm_base_diag {A B C a b c : ZMod (3 ^ n)} {s : ZMod 3} (hs : s ≠ 0)
     (h : el n A B C s * el n a b c 0 = el n a b c 0 * el n A B C s) :
     a = b ∧ b = c := by
-  rcases zmod3_cases s with h0 | h1 | h2
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases s with h0 | h1 | h2
   · exact False.elim (absurd h0 hs)
   · rw [h1] at h
     rw [el_mul_one, el_mul_zero] at h
@@ -479,7 +478,7 @@ theorem card_diag_inter_omegaBase_le (hn : 1 ≤ n) :
 theorem card_le_nine_of_not_le_base (hn : 1 ≤ n) {E : Subgroup (ZWr n)}
     (hE : CFSG.Open.IsElemAbelian 3 E) (hbase : ¬ E ≤ base n) : Nat.card E ≤ 9 := by
     classical
-    rw [_root_.IsConcreteLE.le_iff] at hbase
+    rw [_root_.IsMemLE.le_iff_mem_imp_mem] at hbase
     push Not at hbase
     let y := Classical.choose hbase
     have hyE : y ∈ E := (Classical.choose_spec hbase).1
@@ -638,7 +637,7 @@ theorem normal_elemAbelian_le_omegaBase_Zwr (hn : 1 ≤ n) {E : Subgroup (ZWr n)
   by_cases hbase : E ≤ base n
   · exact fun x hx => ⟨hbase hx, hE.2 x hx⟩
   · exfalso
-    rw [_root_.IsConcreteLE.le_iff] at hbase
+    rw [_root_.IsMemLE.le_iff_mem_imp_mem] at hbase
     push Not at hbase
     let y := Classical.choose hbase
     have hyE : y ∈ E := (Classical.choose_spec hbase).1
@@ -676,7 +675,7 @@ theorem normal_elemAbelian_le_omegaBase_Zwr (hn : 1 ≤ n) {E : Subgroup (ZWr n)
       simpa only [mul_assoc] using h2
     have hcommdiag : el n 1 0 0 0 * y * (el n 1 0 0 0)⁻¹ * y⁻¹ ∈ diagSub n :=
       centralizer_base_le_diag hybase ⟨hcommcent, hcommbase⟩
-    rcases zmod3_cases s with h0 | h1 | h2
+    rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases s with h0 | h1 | h2
     · exact hsne h0
     · rw [hy_eq, h1, commutator_base_one] at hcommdiag
       rw [el_mem_diagSub_iff] at hcommdiag
@@ -726,7 +725,7 @@ theorem centralizer_commutator_le_base_Zwr (hn : 1 ≤ n) :
     apply hgb
     rw [hg_eq, h0]
     exact (el_mem_base_iff A B C 0).mpr rfl
-  rcases zmod3_cases s with h0 | h1 | h2
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases s with h0 | h1 | h2
   · exact hs h0
   · rw [hg_eq, h1, conj_base_one] at hgc
     have h0' := congrArg
@@ -780,7 +779,7 @@ theorem zwr_centralizer_nonabelian_normal_Zwr (hn : 1 ≤ n) {T : Subgroup (ZWr 
     intro h
     apply hnab
     exact ⟨⟨fun a b => Subtype.ext (base_comm (h a.2) (h b.2))⟩⟩
-  rw [_root_.IsConcreteLE.le_iff] at hTnotbase
+  rw [_root_.IsMemLE.le_iff_mem_imp_mem] at hTnotbase
   push Not at hTnotbase
   let y := Classical.choose hTnotbase
   have hyT : y ∈ T := (Classical.choose_spec hTnotbase).1
@@ -1027,7 +1026,7 @@ theorem mem_Z2_omegaBase_iff (hn : 1 ≤ n) {a b c : ZMod (3 ^ n)}
   · intro hsum y
     obtain ⟨A, B, C, s, hy⟩ : ∃ A B C s, y = el n A B C s := ⟨_, _, _, _, el_eta y⟩
     rw [hy]
-    rcases zmod3_cases s with rfl | rfl | rfl
+    rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases s with rfl | rfl | rfl
     · rw [commutator_el_base_zero]
       exact (diagSub n).one_mem
     · rw [commutator_el_base_one, el_mem_diagSub_iff]
@@ -1363,7 +1362,7 @@ theorem zwr_unique_E27 (hn : 1 ≤ n) (e : P ≃* ZWr n) :
       (∀ E : Subgroup P, E.Normal → CFSG.Open.IsElemAbelian 3 E → E ≤ A) := by
   obtain ⟨Am, hET, hEA, hEc, huniq, hnorm⟩ := zwr_unique_E27_Zwr hn
   refine ⟨Am.map e.symm.toMonoidHom, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [← CFSG.elemThompson_map_mulEquiv e.symm 3, hET]
+  · rw [← RankThree.Coprime.elemThompson_map_mulEquiv e.symm 3, hET]
   · exact hEA.map e.symm.toMonoidHom
   · rw [Subgroup.card_map_of_injective e.symm.injective, hEc]
   · intro E hE hcard
@@ -1413,7 +1412,7 @@ theorem zwr_A_uniserial (hn : 1 ≤ n) (e : P ≃* ZWr n) {A : Subgroup P}
       U = ⊥ ∨ U = A ⊓ Subgroup.center P ∨ U = A ⊓ Subgroup.upperCentralSeries P 2 ∨ U = A := by
   obtain ⟨hcard1, hcard2, huni⟩ := zwr_A_uniserial_Zwr hn
   have hAmap : A.map e.toMonoidHom = omegaBase n := by
-    rw [← hA, CFSG.elemThompson_map_mulEquiv e 3, zwr_elemThompson_Zwr hn]
+    rw [← hA, RankThree.Coprime.elemThompson_map_mulEquiv e 3, zwr_elemThompson_Zwr hn]
   have hupper : (Subgroup.upperCentralSeries P 2).map e.toMonoidHom =
       Subgroup.upperCentralSeries (ZWr n) 2 := by
     have hcomap := Subgroup.comap_upperCentralSeries e 2
@@ -1476,3 +1475,45 @@ theorem zwr_A_uniserial (hn : 1 ≤ n) (e : P ≃* ZWr n) {A : Subgroup P}
       exact (hback h).trans hAmap'
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC326
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.Ctx82E3.A10Frame
+open CFSG.LocalAnalysis.UniquenessCase.UC22.InS3
+variable {G : Type} [Group G] [Finite G]
+
+public theorem le_centralizer_of_mem_center {B P' : Subgroup G} (hBP' : B ≤ P')
+    (hB3 : Nat.card B = 3) (hP'B : P' ≤ Subgroup.centralizer (B : Set G))
+    (e : ↥P' ≃* UC326.ZWr 1) {x : G} (hxP' : x ∈ P')
+    (hxcent : ∀ g ∈ P', g * x = x * g) :
+    Subgroup.centralizer (B : Set G) ≤ Subgroup.centralizer ({x} : Set G) := by
+  have hxZ : (⟨x, hxP'⟩ : ↥P') ∈ Subgroup.center ↥P' := by
+    rw [Subgroup.mem_center_iff]
+    intro g
+    apply Subtype.ext
+    simpa using hxcent (g : G) g.2
+  have hcard_center : Nat.card ↥(Subgroup.center ↥P') = 3 := by
+    have h := (UC326.zwr_card_center (n := 1) le_rfl e).2.2
+    simpa using h
+  have hBsub_le : B.subgroupOf P' ≤ Subgroup.center ↥P' := by
+    intro b hb
+    rw [Subgroup.mem_subgroupOf] at hb
+    rw [Subgroup.mem_center_iff]
+    intro g
+    apply Subtype.ext
+    simpa using (Subgroup.mem_centralizer_iff.mp (hP'B g.2) (b : G) hb).symm
+  have hcard_Bsub : Nat.card ↥(B.subgroupOf P') = 3 := by
+    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBP').toEquiv, hB3]
+  have heq : B.subgroupOf P' = Subgroup.center ↥P' :=
+    Subgroup.eq_of_le_of_card_ge hBsub_le (by rw [hcard_center, hcard_Bsub])
+  have hxB : x ∈ B := by
+    have hmem : (⟨x, hxP'⟩ : ↥P') ∈ B.subgroupOf P' := by
+      rw [heq]
+      exact hxZ
+    simpa using Subgroup.mem_subgroupOf.mp hmem
+  refine Subgroup.centralizer_le (fun y hy => ?_)
+  rw [Set.mem_singleton_iff] at hy
+  rw [hy]
+  exact hxB
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.Ctx82E3.A10Frame

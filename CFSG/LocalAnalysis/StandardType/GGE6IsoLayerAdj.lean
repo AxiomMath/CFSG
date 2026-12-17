@@ -127,7 +127,7 @@ theorem e6LineFactor_inf_coord_ne_one
     · simpa only [hJpre, hCpre] using hle
     · simpa only [hJpre, hCpre] using hsub
   exact hKJ
-    (CFSG.LocalAnalysis.ComponentInitial.eq_of_isComponentOf_le hJcomp hK hJK).symm
+    (QTwo.plh_eq_of_isComponentOf_of_le hJcomp hK hJK).symm
 
 end CFSG.StandardType.KGL
 

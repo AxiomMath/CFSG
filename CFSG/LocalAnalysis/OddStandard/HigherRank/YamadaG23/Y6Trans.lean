@@ -13,33 +13,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] {A C0 V : Subgroup G} {a₁ b₁ a₂ b₂ z t u : G}
 
-private lemma y6_conj_V (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) {v : G} (hv : v ∈ V) :
-    t * v * t⁻¹ = v⁻¹ := by
-  rw [h.hV] at hv
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
-  rw [← conj_zpow (a := t) (b := u) (i := k), h.t_inv, inv_zpow]
-
-private lemma y6_A_comm_V (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) {a v : G}
-    (ha : a ∈ A) (hv : v ∈ V) : a * v = v * a :=
-  y6_C0_comm h a ha v (y6_V_le_C0 h hv)
-
-private lemma y6_sq_atv (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) {a v : G}
-    (ha : a ∈ A) (hv : v ∈ V) : (a * t * v) ^ 2 = a ^ 2 := by
-  have ht2 : t ^ 2 = 1 := by simpa [h.t_ord] using pow_orderOf_eq_one t
-  have hvt : v * t = t * v⁻¹ := by
-    have h2 := y6_conj_V h (V.inv_mem hv)
-    calc v * t = (t * v⁻¹ * t⁻¹) * t := by rw [h2]; group
-      _ = t * v⁻¹ := by group
-  have htv2 : (t * v) ^ 2 = 1 := by
-    calc (t * v) ^ 2 = t * (v * t) * v := by rw [pow_two]; group
-      _ = t * (t * v⁻¹) * v := by rw [hvt]
-      _ = 1 := by rw [← mul_assoc t t v⁻¹, ← pow_two, ht2]; group
-  have hatv : Commute a (t * v) :=
-    Commute.mul_right (h.t_cent a ha) (y6_A_comm_V h ha hv)
-  calc (a * t * v) ^ 2 = (a * (t * v)) ^ 2 := by group
-    _ = a ^ 2 * (t * v) ^ 2 := Commute.mul_pow hatv 2
-    _ = a ^ 2 := by rw [htv2, mul_one]
-
 theorem y6_trans_t (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) {x : G}
     (hx1 : x ∈ normalizer ((A ⊔ C0 : Subgroup G) : Set G)) (hx2 : x ∈ normalizer (V : Set G))
     (hxA : ∀ a ∈ A, ⁅a, x⁆ ∈ V) : t⁻¹ * (x * t * x⁻¹) ∈ V := by
@@ -62,16 +35,16 @@ theorem y6_trans_t (h : Y6Cfg A C0 V a₁ b₁ a₂ b₂ z t u) {x : G}
     have hb1 : x * b * x⁻¹ = b * v₁ := by
       have hbc : x * b * x⁻¹ = (⁅b, x⁆)⁻¹ * b := by
         simp only [commutatorElement_def]; group
-      rw [hbc, ← hv₁_def, (y6_A_comm_V h hb hv₁).symm]
+      rw [hbc, ← hv₁_def, (y6_comm_A_V h hb hv₁).symm]
     have hvt : v₁ * t = t * v₁⁻¹ := by
-      have h2 := y6_conj_V h (V.inv_mem hv₁)
+      have h2 := y6_conj_t_eq_inv h (V.inv_mem hv₁)
       calc v₁ * t = (t * v₁⁻¹ * t⁻¹) * t := by rw [h2]; group
         _ = t * v₁⁻¹ := by group
     have hform : x * (b * t) * x⁻¹ = (b * a₀) * t * (v₁⁻¹ * v₀) := by
       have h1 : x * (b * t) * x⁻¹ = (x * b * x⁻¹) * (x * t * x⁻¹) := by group
       rw [h1, hb1, hxt_eq]
       calc (b * v₁) * (a₀ * t * v₀) = b * (v₁ * a₀) * t * v₀ := by group
-        _ = b * (a₀ * v₁) * t * v₀ := by rw [← y6_A_comm_V h ha₀ hv₁]
+        _ = b * (a₀ * v₁) * t * v₀ := by rw [← y6_comm_A_V h ha₀ hv₁]
         _ = (b * a₀) * (v₁ * t) * v₀ := by group
         _ = (b * a₀) * (t * v₁⁻¹) * v₀ := by rw [hvt]
         _ = (b * a₀) * t * (v₁⁻¹ * v₀) := by group

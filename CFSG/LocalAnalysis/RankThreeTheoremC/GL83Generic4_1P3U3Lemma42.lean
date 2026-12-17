@@ -35,17 +35,6 @@ theorem u3l42_not_gamma_le {P' M : Subgroup G} {u : G} (huP : u ∈ P') (hu1 : u
     ((gamma_normalizer_le 1 3 P' (zpowers u) (zpowers_le.mpr huP) h1).trans hle)
 
 omit [Finite G] in
-theorem u3l42_decomp {T Z : Subgroup G} (hTZ : ∀ t ∈ T, ∀ c ∈ Z, t * c = c * t) {g : G}
-    (hg : g ∈ T ⊔ Z) : ∃ t ∈ T, ∃ c ∈ Z, g = t * c := by
-  have hTN : T ≤ normalizer (Z : Set G) := fun t ht =>
-    Subgroup.centralizer_le_normalizer (Z : Set G)
-      (mem_centralizer_iff.mpr fun c hc => (hTZ t ht c hc).symm)
-  have hg' : g ∈ ((T ⊔ Z : Subgroup G) : Set G) := hg
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right T Z hTN] at hg'
-  obtain ⟨t, ht, c, hc, rfl⟩ := hg'
-  exact ⟨t, ht, c, hc, rfl⟩
-
-omit [Finite G] in
 theorem u3l42_commutator_mem {T Z : Subgroup G} (hTZ : ∀ t ∈ T, ∀ c ∈ Z, t * c = c * t)
     (hZab : ∀ a ∈ Z, ∀ b ∈ Z, a * b = b * a) {a b : G} (ha : a ∈ T ⊔ Z) (hb : b ∈ T ⊔ Z) :
     ⁅a, b⁆ ∈ T := by

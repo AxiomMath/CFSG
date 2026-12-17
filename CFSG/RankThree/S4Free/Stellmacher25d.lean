@@ -13,6 +13,8 @@ public import CFSG.RankThree.S4Free.Stellmacher24Ext
 public import CFSG.RankThree.S4Free.StellmacherSzSylow
 public import CFSG.Sporadic.Schreier.J4SSylowBase
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection7.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.RankThree.S4Free.Basic
 
 public section
 
@@ -58,7 +60,7 @@ omit [Finite H] in
 theorem IsL24Sz.sup_conj_subgroupOf (h : IsL24Sz S M A L) {x : H} (hxL : x ∈ L) (hxM : x ∉ M) :
     A.subgroupOf L ⊔ (A.subgroupOf L).map (MulAut.conj (⟨x, hxL⟩ : L)).toMonoidHom = ⊤ := by
   apply map_injective L.subtype_injective
-  rw [Subgroup.map_sup, map_map_conj, subgroupOf_map_subtype, inf_of_le_left h.le,
+  rw [Subgroup.map_sup, subgroup_map_conjugate, subgroupOf_map_subtype, inf_of_le_left h.le,
     ← MonoidHom.range_eq_map, range_subtype]
   exact h.sup_conj x hxL hxM
 
@@ -82,7 +84,7 @@ theorem IsL24Sz.le_of_suzuki (h : IsL24Sz S M A L)
     have : (MulAut.conj r).toMonoidHom b = (r * b * r⁻¹ * b⁻¹) * b := by
       simp [MulAut.conj_apply]
     rw [this]
-    exact mul_mem (mem_sup_right hrb) (mem_sup_left hb)
+    exact mul_mem (Subgroup.mem_sup_right hrb) (Subgroup.mem_sup_left hb)
   have htop : (⊤ : Subgroup L) ≤ A.subgroupOf L ⊔ R := by
     rw [← h.sup_conj_subgroupOf r.2 hrM]
     exact sup_le le_sup_left hAr
@@ -97,7 +99,7 @@ theorem IsL24Sz.le_of_suzuki (h : IsL24Sz S M A L)
   apply hxy
   obtain ⟨x', hx', rfl⟩ := hφA x
   obtain ⟨y', hy', rfl⟩ := hφA y
-  rw [← map_mul, ← map_mul, isElemAbelian_comm (isElemAbelian_subgroupOf hA) hx' hy']
+  rw [← map_mul, ← map_mul, StandardType.a8nr_comm_of_mem (isElemAbelian_subgroupOf hA) hx' hy']
 
 theorem IsL24Sz.exists_mem_not_mem_oTwo (h : IsL24Sz S M A L)
     (hA : CFSG.Open.IsElemAbelian 2 A) : ∃ a ∈ A, a ∉ (oTwo ↥L).map L.subtype := by
@@ -256,15 +258,15 @@ theorem Setting25.mem_of_comm_mem_section (hV : ∀ v : V, v ^ 2 = 1) {A L : Sub
       refine sup_le (le_inf (commSub_le_of_invariant fun g hg u hu => ?_) ?_) (le_inf hCU' ?_)
       · exact ((hUL (Subgroup.zpowers_le.mpr haL hg)) u).mpr hu
       · exact (commSub_mono hUW (Subgroup.zpowers_le.mpr haA)).trans
-          (h.quad.trans (fixV_le_fixV_of_le (Subgroup.zpowers_le.mpr haA)))
-      · exact inf_le_right.trans (fixV_le_fixV_of_le (Subgroup.zpowers_le.mpr haL))
+          (h.quad.trans (Quasithin.fixV_anti (Subgroup.zpowers_le.mpr haA)))
+      · exact inf_le_right.trans (Quasithin.fixV_anti (Subgroup.zpowers_le.mpr haL))
     refine eq_of_le_of_rk_le hV hle ?_
     omega
   have hwa1 : a w * w⁻¹ ∈ commSub U₁ (Subgroup.zpowers a) :=
     Subgroup.subset_closure ⟨a, Subgroup.mem_zpowers a, w, hw, rfl⟩
   have hwafix : a w * w⁻¹ ∈ fixV (Subgroup.zpowers a) :=
     (commSub_mono h1W (Subgroup.zpowers_le.mpr haA)).trans
-      (h.quad.trans (fixV_le_fixV_of_le (Subgroup.zpowers_le.mpr haA))) hwa1
+      (h.quad.trans (Quasithin.fixV_anti (Subgroup.zpowers_le.mpr haA))) hwa1
   have hmem : a w * w⁻¹ ∈ commSub U₂ (Subgroup.zpowers a) ⊔ (W ⊓ fixV L) := by
     rw [hdec U₂ hCU (h21.trans h1W) hU₂]
     exact mem_inf.mpr ⟨hwa, hwafix⟩
@@ -285,7 +287,7 @@ theorem Setting25.mem_of_comm_mem_section (hV : ∀ v : V, v ^ 2 = 1) {A L : Sub
   rw [commMulHom_apply] at hua
   have hwu : w * u⁻¹ ∈ U₁ ⊓ fixV (Subgroup.zpowers a) := by
     refine mem_inf.mpr ⟨U₁.mul_mem hw (U₁.inv_mem (h21 hu)), ?_⟩
-    rw [mem_fixV_zpowers_iff_apply, map_mul, map_inv]
+    rw [Quasithin.mem_fixV_zpowers_iff_apply, map_mul, map_inv]
     rw [hyc] at hua
     calc a w * (a u)⁻¹ = (a w * w⁻¹) * w * (a u)⁻¹ := by group
       _ = (a u * u⁻¹) * w * (a u)⁻¹ := by rw [hua]
@@ -293,7 +295,7 @@ theorem Setting25.mem_of_comm_mem_section (hV : ∀ v : V, v ^ 2 = 1) {A L : Sub
           rw [mul_comm (a u * u⁻¹) w, mul_assoc, mul_right_comm (a u), mul_inv_cancel, one_mul]
   have : w = (w * u⁻¹) * u := by group
   rw [this]
-  exact mul_mem (mem_sup_left hwu) (mem_sup_right hu)
+  exact mul_mem (Subgroup.mem_sup_left hwu) (Subgroup.mem_sup_right hu)
 
 end Sections
 
@@ -338,7 +340,7 @@ theorem ker_eq_bot_of_isQuadratic
   set F := fixV B with hF
   have hBF : ∀ b ∈ B, ∀ f ∈ F, b f = f := fun b hb f hf => hf b hb
   have hFb : ∀ b ∈ B, b ≠ 1 → fixV (Subgroup.zpowers b) = F := fun b hb hb1 =>
-    le_antisymm (hfix b hb hb1) (fixV_le_fixV_of_le (Subgroup.zpowers_le.mpr hb))
+    le_antisymm (hfix b hb hb1) (Quasithin.fixV_anti (Subgroup.zpowers_le.mpr hb))
   have hcomm : ∀ b ∈ B, ∀ v, b v * v⁻¹ ∈ F := fun b hb v =>
     hq (Subgroup.subset_closure ⟨b, hb, v, rfl⟩)
   have hQF : ∀ q ∈ Q, (q : MulAut V) ∈ stabSub F := by
@@ -367,7 +369,7 @@ theorem ker_eq_bot_of_isQuadratic
           have := congrArg (fun g : ↥Y => (g : MulAut V) v) hr
           simpa [MulAut.mul_apply] using this
       intro v
-      rw [← hFb _ hb' hb1', mem_fixV_zpowers_iff_apply, mem_fixV_zpowers_iff_apply, ← hrb]
+      rw [← hFb _ hb' hb1', Quasithin.mem_fixV_zpowers_iff_apply, Quasithin.mem_fixV_zpowers_iff_apply, ← hrb]
       exact (r : MulAut V).injective.eq_iff
     exact fun q hq => hle hq
   set P : Subgroup (MulAut V) := quotTriv ⊤ F ⊓ centSub F with hP
@@ -454,7 +456,7 @@ theorem ker_eq_bot_of_isQuadratic
       · rintro _ ⟨b, hb, rfl⟩
         have hxb : (MulAut.conj x).toMonoidHom b ∈ Y := by
           rw [← hx]
-          exact mem_sup_right ⟨b, hb, rfl⟩
+          exact Subgroup.mem_sup_right ⟨b, hb, rfl⟩
         refine ⟨⟨_, hxb⟩, hinvD _ (Subtype.ext ?_), rfl⟩
         simp only [Subgroup.coe_pow, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
           OneMemClass.coe_one]
@@ -573,7 +575,7 @@ theorem ker_secAct_eq
       simp only [hFx, mem_inf, mem_iInf, mem_comap, commMulHom_apply]
     have h2F : U₂ ≤ Fx := fun w hw => (hmemFx w).mpr ⟨h21.le hw, fun o _ =>
       U₂.mul_mem ((hU₂ o.2 w).mpr hw) (U₂.inv_mem hw)⟩
-    have hLF : L ≤ stabSub Fx := le_stabSub_of_forall_apply_mem fun l hl w hw => by
+    have hLF : L ≤ stabSub Fx := Quasithin.le_stabSub_of_forall fun l hl w hw => by
       obtain ⟨hw1, hwo⟩ := (hmemFx w).mp hw
       refine (hmemFx _).mpr ⟨(hU₁ hl w).mpr hw1, fun o ho => ?_⟩
       set l' : ↥L := ⟨l, hl⟩ with hl'
@@ -668,7 +670,7 @@ theorem ker_secAct_eq
       exact hb1 (MonoidHom.mem_ker.mp (hO ho))
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective v
     have hy : (b : MulAut V) y * (y : V)⁻¹ ∈ U₂ := by
-      have := mem_fixV_zpowers_iff_apply.mp hv
+      have := Quasithin.mem_fixV_zpowers_iff_apply.mp hv
       rw [hρ, secAct_mk] at this
       exact (sec_mk_eq_mk_iff _ _).mp this
     obtain ⟨b1, -, -, b4, -⟩ := h.fixV_eq hV hbA hbO

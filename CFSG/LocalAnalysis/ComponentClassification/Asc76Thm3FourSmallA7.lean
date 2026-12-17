@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsA7Core
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76Thm3FourSmallL2
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -13,11 +17,11 @@ open CFSG.ComponentClassification.AschbacherTightEmbedding
 open CFSG.ComponentClassification.AschbacherKnownGroup.FactsL2
 
 theorem eq_one_of_card_support_le_two {ρ : Perm (Fin 7)} (hρ : Perm.sign ρ = 1)
-    (h : ρ.support.card ≤ 2) : ρ = 1 := by
-  have h1 := ρ.card_support_ne_one
-  rcases (by omega : ρ.support.card = 0 ∨ ρ.support.card = 2) with h0 | h2
-  · exact Perm.support_eq_empty_iff.mp (Finset.card_eq_zero.mp h0)
-  · rw [(Perm.card_support_eq_two.mp h2).sign_eq] at hρ
+    (h : ρ.supportFinset.card ≤ 2) : ρ = 1 := by
+  have h1 := ρ.card_supportFinset_ne_one
+  rcases (by omega : ρ.supportFinset.card = 0 ∨ ρ.supportFinset.card = 2) with h0 | h2
+  · exact Perm.supportFinset_eq_empty_iff.mp (Finset.card_eq_zero.mp h0)
+  · rw [(Perm.card_supportFinset_eq_two.mp h2).sign_eq] at hρ
     exact absurd hρ (by decide)
 
 theorem eq_one_of_fixed {O : Finset (Fin 7)} (hO : O.card = 3) {τ : Perm (Fin 7)}
@@ -25,8 +29,8 @@ theorem eq_one_of_fixed {O : Finset (Fin 7)} (hO : O.card = 3) {τ : Perm (Fin 7
     (hτq : τ q = q) : τ = 1 := by
   by_contra hτ1
   have h4 := card_support_of_even_involution ((pow_two τ).trans hτ2) hτ1 hτ
-  have hsub : τ.support ⊆ (insert q O)ᶜ := fun x hx => by
-    rw [Perm.mem_support] at hx
+  have hsub : τ.supportFinset ⊆ (insert q O)ᶜ := fun x hx => by
+    rw [Perm.mem_supportFinset_iff] at hx
     rw [Finset.mem_compl, Finset.mem_insert, not_or]
     exact ⟨fun h => hx (by rw [h]; exact hτq), fun h => hx (hτO x h)⟩
   have h5 := Finset.card_le_card hsub
@@ -46,8 +50,8 @@ theorem perm_eq_of_apply_eq {O : Finset (Fin 7)} (hO : O.card = 3) {τ τ' : Per
       _ = q := hτa)
   have hρq : (τ' * τ) q = q := by rw [Perm.mul_apply, h, ← Perm.mul_apply, hτ'2, Perm.one_apply]
   have hρa : (τ' * τ) (τ q) = τ q := by rw [Perm.mul_apply, hτa, h]
-  have hsub : (τ' * τ).support ⊆ (insert (τ q) (insert q O))ᶜ := fun x hx => by
-    rw [Perm.mem_support] at hx
+  have hsub : (τ' * τ).supportFinset ⊆ (insert (τ q) (insert q O))ᶜ := fun x hx => by
+    rw [Perm.mem_supportFinset_iff] at hx
     rw [Finset.mem_compl, Finset.mem_insert, Finset.mem_insert, not_or, not_or]
     refine ⟨fun e => hx (by rw [e]; exact hρa), fun e => hx (by rw [e]; exact hρq),
       fun hxO => hx ?_⟩
@@ -88,14 +92,14 @@ theorem local_of_alt7 (e : X ≃* alternatingGroup (Fin 7)) (K R : Subgroup X)
   have hσsq : ∀ x : X, x * x = 1 → σ x * σ x = 1 := fun x hx => by
     rw [← map_mul, hx, map_one]
   have hCH : ∀ r ∈ R, r ≠ 1 → centralizer ({r} : Set X) ≤ H := fun r hr hr1 =>
-    CFSG.ComponentClassification.Asc75T4.centralizer_le_of_involution hK (hRK hr)
+    StandardSubgroupAPI.centralizer_le_normalizer_of_mem_of_orderOf_eq_two hK (hRK hr)
       (orderOf_eq_prime (hRe.2 r hr) hr1)
-  have hFixCard : ∀ r ∈ R, r ≠ 1 → (σ r).supportᶜ.card = 3 := fun r hr hr1 => by
+  have hFixCard : ∀ r ∈ R, r ≠ 1 → (σ r).supportFinsetᶜ.card = 3 := fun r hr hr1 => by
     have h1 : σ r ≠ 1 := fun h => hr1 (hσinj (h.trans (map_one σ).symm))
     rw [Finset.card_compl, Fintype.card_fin,
       card_support_of_even_involution ((pow_two _).trans (hσsq r (hsq r hr))) h1 (hσsign r)]
-  have hmemFix : ∀ (g : Perm (Fin 7)) (a : Fin 7), a ∈ g.supportᶜ ↔ g a = a := fun g a => by
-    rw [Finset.mem_compl, Perm.notMem_support]
+  have hmemFix : ∀ (g : Perm (Fin 7)) (a : Fin 7), a ∈ g.supportFinsetᶜ ↔ g a = a := fun g a => by
+    rw [Finset.mem_compl, Perm.notMem_supportFinset_iff]
   obtain ⟨p, hp⟩ : ∃ p : Fin 7, ∀ r ∈ R, σ r p = p := by
     let inst : MulAction R (Fin 7) := MulAction.compHom (Fin 7) (σ.comp R.subtype)
     have hmod := hR2.card_modEq_card_fixedPoints (Fin 7)
@@ -110,7 +114,7 @@ theorem local_of_alt7 (e : X ≃* alternatingGroup (Fin 7)) (K R : Subgroup X)
       ∃ y ∈ H, σ y p = a ∧ (σ y).IsThreeCycle := by
     intro r hr hr1 a ha hap
     obtain ⟨b, hb, hb'⟩ := Finset.exists_mem_notMem_of_card_lt_card
-      (s := {p, a}) (t := (σ r).supportᶜ)
+      (s := {p, a}) (t := (σ r).supportFinsetᶜ)
       (by rw [hFixCard r hr hr1]; exact Finset.card_le_two.trans_lt (by norm_num))
     rw [hmemFix] at hb
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hb'
@@ -151,7 +155,7 @@ theorem local_of_alt7 (e : X ≃* alternatingGroup (Fin 7)) (K R : Subgroup X)
   obtain ⟨r₁, hr₁, hr₁1, -⟩ := exists_mem_ne_ne' (T := R) (by omega) 1 1
   obtain ⟨a, ha, hap⟩ : ∃ a, σ r₁ a = a ∧ a ≠ p := by
     obtain ⟨a, ha, ha'⟩ := Finset.exists_mem_notMem_of_card_lt_card
-      (s := {p}) (t := (σ r₁).supportᶜ)
+      (s := {p}) (t := (σ r₁).supportFinsetᶜ)
       (by rw [hFixCard r₁ hr₁ hr₁1, Finset.card_singleton]; norm_num)
     exact ⟨a, (hmemFix _ a).mp ha, Finset.notMem_singleton.mp ha'⟩
   obtain ⟨y, hyH, -, hy3⟩ := h3c r₁ hr₁ hr₁1 a ha hap
@@ -188,7 +192,7 @@ theorem local_of_alt7 (e : X ≃* alternatingGroup (Fin 7)) (K R : Subgroup X)
     have h1 := Nat.card_le_card_of_injective f hf
     rw [h4, hcardOc] at h1
     omega
-  have hOeq : ∀ r ∈ R, r ≠ 1 → (σ r).supportᶜ = O := fun r hr hr1 =>
+  have hOeq : ∀ r ∈ R, r ≠ 1 → (σ r).supportFinsetᶜ = O := fun r hr hr1 =>
     Finset.eq_of_subset_of_card_le (fun a ha => hFixO r hr hr1 a ((hmemFix _ a).mp ha))
       (by rw [hFixCard r hr hr1]; exact hO3)
   have hOcard : O.card = 3 := by rw [← hOeq r₁ hr₁ hr₁1, hFixCard r₁ hr₁ hr₁1]
@@ -220,18 +224,18 @@ theorem local_of_alt7 (e : X ≃* alternatingGroup (Fin 7)) (K R : Subgroup X)
     have hord' : orderOf (σ h) = ℓ := by rw [orderOf_injective σ hσinj h, hord]
     have hcyc : (σ h).IsCycle := Perm.isCycle_of_prime_order' (by rw [hord']; exact hℓ)
       (by rw [Fintype.card_fin, hord']; omega)
-    have hsupp : (σ h).support.card = ℓ := by rw [← hcyc.orderOf, hord']
-    obtain ⟨x, hx⟩ : (σ h).support.Nonempty := Finset.card_pos.mp (by omega)
-    have hall : ∀ y ∈ (σ h).support, y ∈ O ↔ x ∈ O := by
+    have hsupp : (σ h).supportFinset.card = ℓ := by rw [← hcyc.orderOf, hord']
+    obtain ⟨x, hx⟩ : (σ h).supportFinset.Nonempty := Finset.card_pos.mp (by omega)
+    have hall : ∀ y ∈ (σ h).supportFinset, y ∈ O ↔ x ∈ O := by
       intro y hy
-      obtain ⟨i, hi⟩ := hcyc.exists_pow_eq (Perm.mem_support.mp hx) (Perm.mem_support.mp hy)
+      obtain ⟨i, hi⟩ := hcyc.exists_pow_eq (Perm.mem_supportFinset_iff.mp hx) (Perm.mem_supportFinset_iff.mp hy)
       rw [← hi, ← map_pow]
       exact hOinv _ (pow_mem hh i) x
     by_cases hxO : x ∈ O
-    · have h1 := Finset.card_le_card (s := (σ h).support) (t := O) fun y hy =>
+    · have h1 := Finset.card_le_card (s := (σ h).supportFinset) (t := O) fun y hy =>
         (hall y hy).mpr hxO
       omega
-    · have h1 := Finset.card_le_card (s := (σ h).support) (t := Oᶜ) fun y hy =>
+    · have h1 := Finset.card_le_card (s := (σ h).supportFinset) (t := Oᶜ) fun y hy =>
         Finset.mem_compl.mpr fun hyO => hxO ((hall y hy).mp hyO)
       rw [Finset.card_compl, Fintype.card_fin, hOcard] at h1
       omega
@@ -254,6 +258,6 @@ theorem local_of_alt7 (e : X ≃* alternatingGroup (Fin 7)) (K R : Subgroup X)
   obtain ⟨k₁, k₂, h1, h2, hk⟩ := Nat.dvd_mul.mp (hcop.dvd_of_dvd_mul_right hdvdX)
   obtain ⟨m, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
   obtain ⟨n, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp h2
-  exact isSolvable_of_card_two_three hk.symm
+  exact QuasithinUnique.Vol2Native.A312L.isSolvable_of_card_two_three hk.symm
 
 end CFSG.ComponentClassification.Asc76X.Thm3Four

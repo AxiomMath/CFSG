@@ -231,7 +231,7 @@ theorem pair2 : ∃ a ∈ seedGrp, ∃ b ∈ seedGrp, a * sE 2 = sE 2 * a ∧ b 
     obtain ⟨cS, vS⟩ := wordMul_τ cn_one J.S2 S2_lt
     obtain ⟨-, vSA⟩ := wordMul_τ cA J.S2 S2_lt
     obtain ⟨-, vAS⟩ := mul_mt cA cS
-    have e := congrArg Mt (eq_of_beq' MS.a2s)
+    have e := congrArg Mt (Nat.eq_of_beq_eq_true MS.a2s)
     rw [vSA, vAS, vS, mt_one, Matrix.mul_one, ← vA] at e
     refine Units.ext ?_
     rw [Units.val_mul, Units.val_mul]
@@ -272,7 +272,7 @@ theorem pair4 : ∃ a ∈ seedGrp, ∃ b ∈ seedGrp, a * sE 4 = sE 4 * a ∧ b 
     intro X hX x hx h
     refine Units.ext ?_
     rw [Units.val_mul, Units.val_mul, hx, vZ, ← (mul_mt hX cZ).2, ← (mul_mt cZ hX).2,
-      eq_of_beq' h]
+      Nat.eq_of_beq_eq_true h]
   exact ⟨xw J.A4, xw_mem A4_lt (even _ (by simp)), xw J.B4, xw_mem B4_lt (even _ (by simp)),
     comm cA vA MS.a4s, comm cB vB MS.b4s, oa, ob, h81⟩
 

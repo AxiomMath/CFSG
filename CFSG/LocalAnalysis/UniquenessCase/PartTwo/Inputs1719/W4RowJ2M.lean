@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowJ2Pack
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4RowLiftGen
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42J2Main
 public import CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.Heisenberg
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,11 +21,6 @@ open CFSG.Blueprint CFSG.QuasithinUnique.Setup CFSG.QuasithinUnique.Setup.X1
   CFSG.Quasithin.B45Exc.HSRu CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit
 
 namespace W4Row
-
-private theorem j2_orderOf_two_zmod_five : orderOf (2 : ZMod 5) = 4 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m <;> decide
 
 private theorem j2_ep2Line_mem {x₁ x₂ : Equiv.Perm (Fin 315)} (hx₁ : x₁ ∈ j2P)
     (hx₂ : x₂ ∈ j2P) : ∀ i, ep2Line x₁ x₂ i ∈ j2P
@@ -147,7 +143,7 @@ private theorem j2_e25_index {W : Type} [CommGroup W] [Finite W]
       j2_line_index_eq (W := W) hx₁ hx₂ hline ha hb hab hm' he' hm'e⟩
   have h := two_pow_le_index_of_ep2_partners (W := W) (p := 5) (a := ψ P₁) (b := ψ P₂)
     hW (by norm_num) ha hb ha1 hab hba' hpart'
-  rw [j2_orderOf_two_zmod_five] at h
+  rw [orderOf_two_zmod_five] at h
   refine ⟨fun i hi => ?_, ?_⟩
   · simpa [P₁, P₂] using h.1 i hi
   · simpa [P₁, P₂] using h.2
@@ -195,7 +191,7 @@ private theorem j2_inner_case {W : Type} [CommGroup W] [Finite W]
       (fixV (zpowers (psiOfLift ψL ⟨x₁, hx₁⟩))).index := by
     change (fixV (zpowers (psiOfLift ψL (c * ⟨x₁, hx₁⟩ * c⁻¹)))).index = _
     rw [map_mul, map_mul, map_inv]
-    rw [index_fixV_conj (psiOfLift ψL c) (psiOfLift ψL ⟨x₁, hx₁⟩)]
+    rw [HatM22.index_fixV_conj (psiOfLift ψL c) (psiOfLift ψL ⟨x₁, hx₁⟩)]
   have hsq := index_fixV_le_sq_of_inverts (W := W) (p := 5) (by norm_num) hp5 ht2 htp
   calc 2 ^ 8 ≤ (fixV (zpowers (psiOfLift ψL ⟨x₁, hx₁⟩))).index := hP₁
     _ = (fixV (zpowers (psiOfLift ψL p))).index := hzidx.symm
@@ -233,7 +229,7 @@ private theorem j2_outer_case {W : Type} [CommGroup W] [Finite W]
   have hLidx := index_fixV_le_pow_of_genSet ψL ht htransfer
   have hanti : (fixV (zpowers (psiOfLift ψL ⟨x₁, hx₁⟩) ⊔
       zpowers (psiOfLift ψL ⟨x₂, hx₂⟩))).index ≤ (fixV L).index :=
-    Subgroup.index_antitone (CFSG.QuasithinUnique.Setup.X1.fixV_anti hsupL)
+    Subgroup.index_antitone (s16t_blk_fixV_anti hsupL)
   have hbig : 2 ^ 12 ≤ (fixV (zpowers t)).index ^ 3 :=
     hX.trans (hanti.trans hLidx)
   have hn : 16 ≤ (fixV (zpowers t)).index := by

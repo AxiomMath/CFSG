@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma212InputsProofAutSL
+import CFSG.TauCeti.LinearAlgebra.Matrix.GeneralLinearGroup.InverseTranspose
 
 public section
 
@@ -57,7 +58,7 @@ theorem od_lin_lift {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 3 ≤ n)
           rw [htrans.2.2.2.2.1 B, htrans.2.2.1 σ _, map_mul, map_mul, map_inv]
     · change GeneralLinearGroup.det (A * GeneralLinearGroup.map (σ : K →+* K)
         (GeneralLinearGroup.inverseTranspose B) * A⁻¹) = _
-      rw [map_mul, map_mul, map_inv, l212in_det_map, l212in_det_inverseTranspose, map_inv, hρ,
+      rw [map_mul, map_mul, map_inv, l212in_det_map, det_inverseTranspose_psl, map_inv, hρ,
         mul_right_comm, mul_inv_cancel, one_mul, _root_.zpow_neg]
     · rintro _ ⟨c, rfl⟩
       change A * GeneralLinearGroup.map (σ : K →+* K)

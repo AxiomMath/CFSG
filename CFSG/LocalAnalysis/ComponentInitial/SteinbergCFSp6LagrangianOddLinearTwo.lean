@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.SteinbergCFOddLinearTwoSocleCo
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergCFSp6ActionParameters
 public import CFSG.LieType.CurtisTits.Conclusion
 import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -27,11 +28,6 @@ theorem oddCore_eq_bot_of_even {G : Type} [Group G] [Finite G] (hGs : IsSimpleGr
     rw [h] at hNodd
     have h1 : Nat.card C ∣ Nat.card (⊤ : Subgroup G) := Subgroup.card_dvd_of_le le_top
     exact (Nat.not_even_iff_odd.mpr (Odd.of_dvd_nat hNodd h1)) hC
-
-theorem not_normal_of_isStandardSubgroup {G : Type} [Group G] [Finite G] (hGs : IsSimpleGroup G)
-    (hGn : ∃ x y : G, x * y ≠ y * x) {L : Subgroup G}
-    (hL : CFSG.Assembly.ComponentType.IsStandardSubgroup L) : ¬ L.Normal :=
-  CFSG.Open.standardComponentIsStandard.not_normal hL hGs hGn
 
 theorem standard_binary_symplectic_six_elementary_lagrangian_odd_linear_two_ambient_exclusion
     (hF : Sp6LagrangianFullOddCoreStmt) {G : Type} [Group G] [Finite G] (hGs : IsSimpleGroup G)
@@ -63,7 +59,7 @@ theorem standard_binary_symplectic_six_elementary_lagrangian_odd_linear_two_ambi
   have hG : CFSG.oddCore G = ⊥ := oddCore_eq_bot_of_even hGs hL.2.1
   have hLn : ¬ L.Normal := not_normal_of_isStandardSubgroup hGs hGn hL
   have hmodel' : CFSG.Blueprint.LieModel L .PSp 3 2 1 :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+    Blueprint.LieModel.of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot) hmodel
   have hH : CFSG.oddCore (centralizer ({z} : Set G)) = ⊥ := hcore z hz
   obtain ⟨hTz, hzC, hsup, hinf, -⟩ :=

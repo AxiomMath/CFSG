@@ -4,20 +4,11 @@ public import Mathlib.GroupTheory.IndexNormal
 public import Mathlib.GroupTheory.Subgroup.Simple
 public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
 namespace CFSG.GH74.GLS.IVK.Proofs2
-
-theorem card_dvd_factorial_index_of_simple {K : Type*} [Group K] [Finite K]
-    (hs : IsSimpleGroup K) {M : Subgroup K} (hM : M ≠ ⊤) :
-    Nat.card K ∣ M.index.factorial := by
-  have hcore : M.normalCore = ⊥ := by
-    rcases hs.eq_bot_or_eq_top_of_normal M.normalCore with h | h
-    · exact h
-    · exact absurd (top_le_iff.mp (h ▸ M.normalCore_le)) hM
-  have h := M.index_normalCore_dvd_factorial_index
-  rwa [hcore, Subgroup.index_bot] at h
 
 theorem isCoatom_of_card_24 {K : Type} [Group K] [Finite K] (hs : IsSimpleGroup K)
     (hK : Nat.card K = 168 ∨ Nat.card K = 360) (Γ : Subgroup K) (hΓ : Nat.card ↥Γ = 24) :
@@ -32,7 +23,7 @@ theorem isCoatom_of_card_24 {K : Type} [Group K] [Finite K] (hs : IsSimpleGroup 
       intro h
       exact hΓM.ne (Subgroup.eq_of_le_of_card_ge hΓM.le (by rw [hΓ, h]))
     have hmul : M.index * Nat.card M = Nat.card K := M.index_mul_card
-    have hfac := card_dvd_factorial_index_of_simple hs hM
+    have hfac := card_dvd_factorial_index_of_isSimpleGroup hs hM
     have hpos : 0 < Nat.card M := Nat.card_pos
     have hidx : 1 < M.index := Subgroup.one_lt_index_of_ne_top hM
     obtain ⟨c, hc⟩ := h24

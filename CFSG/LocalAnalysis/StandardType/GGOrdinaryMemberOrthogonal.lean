@@ -43,7 +43,7 @@ theorem bstar_le_ggG0_of_original_E7 (hTBF : GGTBFixInput) (hWI : GGNbrInnerWeyl
     Bs ≤ ggG0 p B x L D J := by
   obtain ⟨hp, hp2⟩ := ggRouteCfg_prime hcfg
   have : Fact p.Prime := ⟨hp⟩
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hBs : IsElemAbelian p Bs := hcfg.1.1.tableB_facts.2.1
   have hNT : GGNoTransvection p Bs := hcfg.1.2.2.2.1
   have hN : Bs ≤ Subgroup.normalizer (ggG0 p B x L D J : Set G) :=
@@ -95,7 +95,7 @@ theorem lambda_actor_eq_of_center_eq_bot {H U : Type*} [Group H] [Group U]
     change lambda (z * u * z⁻¹) = lambda (Γ ⟨x, hx⟩ u)
     rw [map_mul, map_mul, map_inv, hz]
     exact (hΓ ⟨x, hx⟩ u).symm
-  have hzy : z = y := CFSG.mulAutConj_injective_of_center_eq_bot hZ (hzΓ.trans hinner)
+  have hzy : z = y := conj_injective_of_center_bot hZ (hzΓ.trans hinner)
   simpa only [hzy] using hz
 
 theorem GGSecFiveRouteCfg.lambda_native_actor_eq_of_original_E7
@@ -163,7 +163,7 @@ theorem exists_conj_torus_of_original_E7_bstar (hTBF : GGTBFixInput)
   let A := E.map rho
   have hAadj : A ≤ adjointGroup .E7 (AlgebraicClosure K) := by
     rintro z ⟨u, -, rfl⟩
-    exact TableBExcTwo.baseChangeGL_mem_adjointGroup _ (θ u).2
+    exact Quasithin.R3c18.baseChangeGL_mem_adj _ (θ u).2
   have hBs : IsElemAbelian 3 Bs := hcfg.1.1.tableB_facts.2.1
   have hcomm : ∀ z ∈ A, ∀ w ∈ A, z * w = w * z := by
     rintro z ⟨u, hu, rfl⟩ w ⟨v, hv, rfl⟩

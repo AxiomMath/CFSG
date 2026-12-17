@@ -19,7 +19,7 @@ theorem nonempty_autOn_fsuV_equiv {T Kp I : Subgroup G} (hfsu : FSU G T Kp I)
     (hKV : Kp ≤ Subgroup.normalizer (fsuV T I : Set G)) :
     Nonempty (↥(autOn Kp (fsuV T I)) ≃* ↥Kp ⧸ CFSG.pCore 2 ↥Kp) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hL0 : conjClosure Kp T = Kp := conjClosure_eq_self hTKp
+  have hL0 : conjClosure Kp T = Kp := SecA.conjClosure_eq_of_le_normalizer hTKp
   have hVR : fsuV T I ≤ reducedAggregate (Kp ⊔ T) := by
     have hN := (SecA.reducedAggregate_props (Kp ⊔ T)).2.2.2
     refine conjClosure_le fun t ht x hx => ?_
@@ -52,11 +52,11 @@ theorem list701Excl_of_ff (h328 : Stmt3_2_8) {T Kp I : Subgroup G} (hfsu : FSU G
       (Subgroup.normalizer (autOn Kp (fsuV T I) : Set (MulAut ↥(fsuV T I)))) A)
     (hne1 : autOn Kp (fsuV T I) ≠ ⊥) : List701Excl ↥(autOn Kp (fsuV T I)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hL0 : conjClosure Kp T = Kp := conjClosure_eq_self hTKp
+  have hL0 : conjClosure Kp T = Kp := SecA.conjClosure_eq_of_le_normalizer hTKp
   have hfsu' : FSU G T Kp (conjClosure I T) := by
     rw [← hI]
     exact hfsu
-  have hVc : conjClosure I T = conjClosure (conjClosure I T) T := (conjClosure_eq_self hTV).symm
+  have hVc : conjClosure I T = conjClosure (conjClosure I T) T := (SecA.conjClosure_eq_of_le_normalizer hTV).symm
   have hKpT : Kp ⊔ T ≤ Subgroup.normalizer (Kp : Set G) := sup_le Subgroup.le_normalizer hTKp
   obtain ⟨_, h8⟩ := h328 G T Kp (conjClosure I T) hfsu' hL0.symm hVc
     ⟨hcomm, isFFModule_of_offender hA⟩
@@ -92,7 +92,7 @@ theorem false_of_fsu_sporadic (hF : Facts42S1) (hM24 : IsSimpleGroup ↥NativeSp
     (hfsu : FSU G T Kp I) (hTKp : T ≤ Subgroup.normalizer (Kp : Set G))
     (hX : IsSporadic .M23 (↥Kp ⧸ CFSG.pCore 2 ↥Kp) ∨ IsSporadic .J4 (↥Kp ⧸ CFSG.pCore 2 ↥Kp)) :
     False := by
-  have hL0 : fsuL0 T Kp = Kp := conjClosure_eq_self hTKp
+  have hL0 : fsuL0 T Kp = Kp := SecA.conjClosure_eq_of_le_normalizer hTKp
   have hL0' : conjClosure Kp T = Kp := hL0
   have hs := (hF.m23j4 _ hX).1
   obtain ⟨hcomm, -, hNV, hcases⟩ := h701 G T Kp I hfsu

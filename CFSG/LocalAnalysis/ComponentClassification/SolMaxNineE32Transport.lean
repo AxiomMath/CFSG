@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxNineE32Syl
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -10,39 +12,6 @@ open Equiv Subgroup
 open scoped Pointwise
 
 variable {X : Type} [Group X]
-
-theorem exists_conj_le_of_card [Finite X] {P A B : Subgroup X} (hAP : A ≤ P)
-    (hA : Nat.card A = 2 ^ (Nat.card P).factorization 2) (hBP : B ≤ P) (hB : IsPGroup 2 B) :
-    ∃ c ∈ P, ∀ b ∈ B, c * b * c⁻¹ ∈ A := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set A' : Subgroup P := A.subgroupOf P with hA'def
-  have hA' : Nat.card A' = 2 ^ (Nat.card P).factorization 2 := by
-    rw [← hA]
-    exact Nat.card_congr (subgroupOfEquivOfLe hAP).toEquiv
-  have hB' : IsPGroup 2 (B.subgroupOf P) := hB.of_equiv (subgroupOfEquivOfLe hBP).symm
-  obtain ⟨S, hS⟩ := hB'.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq P S (Sylow.ofCard A' hA')
-  have h1 : MulAut.conj g • (S : Subgroup P) = A' := by
-    rw [← Sylow.coe_subgroup_smul, hg, Sylow.coe_ofCard]
-  refine ⟨g, g.2, fun b hb => ?_⟩
-  have hbS : (⟨b, hBP hb⟩ : P) ∈ (S : Subgroup P) := hS (mem_subgroupOf.mpr hb)
-  have h2 := smul_mem_pointwise_smul _ (MulAut.conj g) (S : Subgroup P) hbS
-  rw [h1, MulAut.smul_def, MulAut.conj_apply, hA'def, mem_subgroupOf] at h2
-  simpa using h2
-
-theorem natCard_comap_of_surjective_aux {G K : Type*} [Group G] [Group K] [Finite G]
-    (f : G →* K) (hf : Function.Surjective f) (N : Subgroup K) :
-    Nat.card ↥(N.comap f) = Nat.card ↥f.ker * Nat.card ↥N := by
-  have : Finite K := Finite.of_surjective f hf
-  have h1 := (N.comap f).card_mul_index
-  have h2 := N.card_mul_index
-  have h3 : (N.comap f).index = N.index := Subgroup.index_comap_of_surjective N hf
-  have h4 := card_ker_mul_card_of_surjective hf
-  rw [h3] at h1
-  have h5 : Nat.card ↥(N.comap f) * N.index = Nat.card ↥f.ker * Nat.card ↥N * N.index := by
-    rw [h1, ← h4, ← h2]
-    ring
-  exact Nat.eq_of_mul_eq_mul_right (Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite) h5
 
 theorem eq_one_of_mem_ker {H : Subgroup X} {φ : ↥H →* A9 × Multiplicative (ZMod 2)}
     (hodd : Odd (Nat.card φ.ker)) {y : ↥H} (hy : φ y = 1) {k : ℕ} (hk : y ^ 2 ^ k = 1) :
@@ -119,9 +88,9 @@ theorem exists_frame [Finite X] {H : Subgroup X} {φ : ↥H →* A9 × Multiplic
   have htP : t ∈ P := Frame.mem_P_iff.mpr ⟨htH, by rw [hφt, ← enc_tW]; exact ⟨_, rfl⟩⟩
   have hcardP : Nat.card P = Nat.card φ.ker * 32 := by
     rw [hP, Nat.card_congr (equivMapOfInjective _ _ H.subtype_injective).toEquiv.symm,
-      natCard_comap_of_surjective_aux φ hφ, card_A₀]
+      card_comap_of_surjective φ hφ, card_A₀]
   have hfac : (Nat.card P).factorization 2 = 5 := by
-    rw [hcardP, Nat.factorization_mul (by have := hodd.pos; omega) (by decide), Finsupp.add_apply,
+    rw [hcardP, Nat.factorization_mul (by have := hodd.pos; omega) (by decide), add_apply,
       Nat.factorization_eq_zero_of_not_dvd
         (by rw [← even_iff_two_dvd]; exact Nat.not_even_iff_odd.mpr hodd),
       show (32 : ℕ) = 2 ^ 5 by norm_num, Nat.factorization_pow_self Nat.prime_two]

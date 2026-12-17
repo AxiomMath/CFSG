@@ -3,6 +3,13 @@ module
 public import CFSG.Quasithin.Vol2.Ch9Sec3L34QBridge
 public import Certificates.Data.Kernel.L34Q.Defs
 public import CFSG.Certificates.Kernel.Misc.Spec.F2Mat
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Spor.PK.MiscBase
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -15,60 +22,14 @@ open CFSG.KC.Misc.Spec (xsum foldF2 stepF2 mulF2_eq_fold testBit_stepF2 shl1_eq)
 open CFSG.KC.L34Q (fm actN matN IDQ BP plane kerMask xlate spanAdd imMask letRec invRecsK subB
   memL countK popK capStepB plusStepB allR capOKK plusOKK eqRecs)
 
-theorem letN_eq (y : ℕ) (k : ℕ → ℕ) : letN y k = k y := by cases y <;> rfl
-
 theorem letRec_eq (y : ℕ) (k : ℕ → List (ℕ × (ℕ × ℕ))) : letRec y k = k y := by
   cases y <;> rfl
-
-theorem brec_and (x b : Bool) : (Bool.rec (motive := fun _ => Bool) false x b) = (b && x) := by
-  cases b <;> rfl
-
-theorem brec_or (x b : Bool) : (Bool.rec (motive := fun _ => Bool) x true b) = (b || x) := by
-  cases b <;> rfl
-
-theorem brec_imp (x b : Bool) :
-    (Bool.rec (motive := fun _ => Bool) true x b) = (!b || x) := by
-  cases b <;> rfl
 
 theorem pow_lt_256 {k : ℕ} (hk : k < 8) : 2 ^ k < 256 := by
   interval_cases k <;> norm_num
 
 theorem pow_le_256 {k : ℕ} (hk : k ≤ 8) : 2 ^ k ≤ 256 := by
   interval_cases k <;> norm_num
-
-theorem lt_256_two_pow {x : ℕ} (hx : x < 256) : x < 2 ^ 8 := by norm_num; exact hx
-
-theorem xor_lt_256 {x y : ℕ} (hx : x < 256) (hy : y < 256) : x ^^^ y < 256 :=
-  Nat.xor_lt_two_pow (n := 8) (lt_256_two_pow hx) (lt_256_two_pow hy)
-
-theorem blt_and (w j : ℕ) : Nat.blt 0 (Nat.land w (Nat.shiftLeft 1 j)) = w.testBit j := by
-  rw [shl1_eq]
-  have h : Nat.land w (2 ^ j) = if w.testBit j then 2 ^ j else 0 := by
-    apply Nat.eq_of_testBit_eq
-    intro i
-    change (w &&& 2 ^ j).testBit i = _
-    rw [Nat.testBit_and, Nat.testBit_two_pow]
-    by_cases hij : j = i
-    · subst hij
-      cases hw : w.testBit j <;> simp
-    · cases hw : w.testBit j <;> simp [hij]
-  rw [h]
-  cases hw : w.testBit j
-  · rfl
-  · simp only [↓reduceIte]
-    rw [Nat.blt_eq]
-    exact Nat.two_pow_pos j
-
-theorem xor_eq_zero_iff {a b : ℕ} : a ^^^ b = 0 ↔ a = b := by
-  constructor
-  · intro h
-    apply Nat.eq_of_testBit_eq
-    intro i
-    have := congrArg (fun x => Nat.testBit x i) h
-    simp only [Nat.testBit_xor, Nat.zero_testBit] at this
-    cases ha : a.testBit i <;> cases hb : b.testBit i <;> simp_all
-  · rintro rfl
-    exact Nat.xor_self a
 
 theorem xsum_congr {f h : ℕ → Bool} : ∀ n, (∀ k < n, f k = h k) → xsum f n = xsum h n
   | 0, _ => rfl
@@ -121,7 +82,7 @@ theorem countK_eq (D : List (ℕ × (ℕ × ℕ))) (W : ℕ) :
     obtain ⟨L, fx, cm⟩ := d
     change letN (countK D W) (fun c => Bool.rec (motive := fun _ => ℕ) c (Nat.succ c)
       (Bool.rec (motive := fun _ => Bool) false (subB cm W) (subB W fx))) = _
-    simp only [letN_eq, ih, List.countP_cons, brec_and]
+    simp only [KS.PK.letN_eq, ih, List.countP_cons, brec_and]
     cases subB W fx <;> cases subB cm W <;> rfl
 
 theorem popK_aux (W : ℕ) : ∀ n, (Nat.rec (motive := fun _ => ℕ) 0 (fun v ih => letN ih fun c =>
@@ -134,7 +95,7 @@ theorem popK_aux (W : ℕ) : ∀ n, (Nat.rec (motive := fun _ => ℕ) 0 (fun v i
       rw [e1, Nat.shiftRight_eq_div_pow, Nat.testBit_eq_decide_div_mod_eq]
       rcases Nat.mod_two_eq_zero_or_one (W / 2 ^ n) with h | h <;> simp [h]
     change letN _ _ = _
-    rw [letN_eq, popK_aux W n]
+    rw [KS.PK.letN_eq, popK_aux W n]
     rw [e, List.range_succ, List.countP_append, List.countP_singleton]
     rfl
 
@@ -146,10 +107,6 @@ theorem fm_code (x y : F4) : fm x.code.val y.code.val = (x * y).code.val := by
   revert x y
   decide +kernel
 
-theorem land_three (n : ℕ) : Nat.land n 3 = n % 4 := Nat.and_two_pow_sub_one_eq_mod n 2
-
-theorem shiftRight_div (n k : ℕ) : Nat.shiftRight n k = n / 2 ^ k := Nat.shiftRight_eq_div_pow n k
-
 theorem code_lanes (X : M2) :
     Nat.land (code X) 3 = (X 0 0).code.val ∧
     Nat.land (Nat.shiftRight (code X) 2) 3 = (X 0 1).code.val ∧
@@ -159,7 +116,7 @@ theorem code_lanes (X : M2) :
   have h2 := (X 0 1).code.isLt
   have h3 := (X 1 0).code.isLt
   have h4 := (X 1 1).code.isLt
-  simp only [land_three, shiftRight_div]
+  simp only [land_three, sh_div]
   unfold code
   omega
 
@@ -168,7 +125,7 @@ theorem actN_code (a a' b1 b b2 : F4) (s t : Bool) (X : M2) :
       code (gmap !![1, a; 0, a'] !![b1, b; 0, b2] s t X) := by
   obtain ⟨l1, l2, l3, l4⟩ := code_lanes X
   unfold actN
-  simp only [letN_eq, l1, l2, l3, l4]
+  simp only [KS.PK.letN_eq, l1, l2, l3, l4]
   have hb0 : Nat.beq 0 1 = false := rfl
   have hb1 : Nat.beq 1 1 = true := rfl
   cases s <;> cases t <;>
@@ -245,14 +202,8 @@ theorem xs_lin {f : ℕ → ℕ} (hf : ∀ u < 256, ∀ w < 256, f (u ^^^ w) = f
       split
       · exact pow_lt_256 (by omega)
       · norm_num
-    rw [mod_two_pow_succ_eq, hf _ hlt _ hlt2, xs_lin hf h0 v n (by omega), xs]
+    rw [mod_two_pow_succ_xor, hf _ hlt _ hlt2, xs_lin hf h0 v n (by omega), xs]
     split <;> simp [h0]
-
-theorem xor4 (a b c d : ℕ) : (a ^^^ b) ^^^ (c ^^^ d) = (a ^^^ c) ^^^ (b ^^^ d) := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  simp only [Nat.testBit_xor]
-  cases a.testBit i <;> cases b.testBit i <;> cases c.testBit i <;> cases d.testBit i <;> rfl
 
 @[expose] def cmp (p : Par) (v : ℕ) : ℕ := act p v ^^^ v
 
@@ -268,7 +219,7 @@ theorem cmp_eq_xs {g : MulAut VM4} {p : Par} (hg : Realizes g p) {v : ℕ} (hv :
   have hf : ∀ u < 256, ∀ w < 256, cmp p (u ^^^ w) = cmp p u ^^^ cmp p w := by
     intro u hu w hw
     unfold cmp
-    rw [act_xor hg hu hw, xor4]
+    rw [act_xor hg hu hw, xor_xor_xor]
   have h0 : cmp p 0 = 0 := by
     unfold cmp
     rw [act_zero hg]
@@ -418,7 +369,7 @@ theorem plane_eq (L i : ℕ) : plane L i = pt L i 0 ^^^ (pt L i 1 ^^^ (pt L i 2 
 theorem pt_bit (L i : ℕ) {k : ℕ} (hk : k < 8) {v : ℕ} (hv : v < 256) :
     (pt L i k).testBit v = (L.testBit (8 * k + i) && v.testBit k) := by
   unfold pt
-  rw [brecN_bit, blt_and, BP_bit k hk v hv]
+  rw [brecN_bit, KC.CoPair.blt_land_shiftLeft, BP_bit k hk v hv]
   rfl
 
 theorem pt_lt (L i : ℕ) {k : ℕ} (hk : k < 8) : pt L i k < 2 ^ 256 :=
@@ -446,22 +397,6 @@ theorem plane_bit {p : Par} (hp : p ∈ params) {g : MulAut VM4} (hg : Realizes 
     (plane (recL p) i).testBit v = (cmp p v).testBit i := by
   rw [plane_bit_gen _ i hv, cmp_eq_xs hg hv, testBit_xs]
   exact xsum_congr 8 fun k hk => by rw [testBit_recL hp hk hi, Bool.and_comm]
-
-theorem orRec_bit (P : ℕ → ℕ) (v : ℕ) : ∀ m,
-    (Nat.rec (motive := fun _ => ℕ) 0 (fun i ih => Nat.lor ih (P i)) m : ℕ).testBit v = true ↔
-      ∃ i < m, (P i).testBit v = true
-  | 0 => by simp
-  | m + 1 => by
-    change (_ ||| P m).testBit v = true ↔ _
-    rw [Nat.testBit_or, Bool.or_eq_true, orRec_bit P v m]
-    constructor
-    · rintro (⟨i, hi, h⟩ | h)
-      · exact ⟨i, by omega, h⟩
-      · exact ⟨m, by omega, h⟩
-    · rintro ⟨i, hi, h⟩
-      rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hi | rfl
-      · exact Or.inl ⟨i, hi, h⟩
-      · exact Or.inr h
 
 theorem orRec_lt (P : ℕ → ℕ) (hP : ∀ i, P i < 2 ^ 256) : ∀ m,
     (Nat.rec (motive := fun _ => ℕ) 0 (fun i ih => Nat.lor ih (P i)) m : ℕ) < 2 ^ 256
@@ -509,12 +444,12 @@ theorem kerMask_eq {p : Par} (hp : p ∈ params) {g : MulAut VM4} (hg : Realizes
         rw [plane_bit hp hg hi hv'] at h
         have : cmp p v ≠ 0 := (ne_zero_iff_bit (cmp_lt p hv')).mpr ⟨i, hi, h⟩
         unfold cmp at this
-        rw [Ne, xor_eq_zero_iff] at this
+        rw [Ne, Nat.xor_eq_zero_iff] at this
         simpa using this
       · intro h
         have : cmp p v ≠ 0 := by
           unfold cmp
-          rw [Ne, xor_eq_zero_iff]
+          rw [Ne, Nat.xor_eq_zero_iff]
           simpa using h
         obtain ⟨i, hi, h⟩ := (ne_zero_iff_bit (cmp_lt p hv')).mp this
         exact ⟨i, hi, by rw [plane_bit hp hg hi hv']; exact h⟩
@@ -537,7 +472,7 @@ theorem xlate_eq_steps (M w : ℕ) : xlate M w = xstep w 7 (xstep w 6 (xstep w 5
 theorem xstep_eq (w : ℕ) {j : ℕ} (hj : j < 8) (M : ℕ) :
     xstep w j M = if w.testBit j then tr1 M j else M := by
   unfold xstep tr1
-  rw [blt_and, letN_eq, letN_eq]
+  rw [KC.CoPair.blt_land_shiftLeft, KS.PK.letN_eq, KS.PK.letN_eq]
   have e := lo_eq j hj
   change CFSG.KC.L34Q.FULL - BP.getD j 0 = _ at e
   cases w.testBit j
@@ -617,7 +552,7 @@ theorem spanAdd_aux {p : Par} (hp : p ∈ params) (U : Subgroup VM4) : ∀ n, n 
     simp [this]
   | n + 1, hn => by
     change letN _ _ = _
-    rw [letN_eq, spanAdd_aux hp U n (by omega)]
+    rw [KS.PK.letN_eq, spanAdd_aux hp U n (by omega)]
     have hn8 : n < 8 := by omega
     rw [lane_recL hp hn8, or_xlate_mset _ (cmp_lt p (pow_lt_256 hn8)),
       sumOne_mset _ (cmp_lt p (pow_lt_256 hn8))]

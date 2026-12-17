@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig32C
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -41,31 +42,31 @@ theorem apply_eq_of_odd_commute_pairs [Fintype α] [DecidableEq α] {σ w : Perm
     (hodd : Odd (orderOf w))
     (hpairs : ∀ x z : α, σ x ≠ x → σ z ≠ z → z ≠ x → z ≠ σ x →
       w * (swap x (σ x) * swap z (σ z)) = (swap x (σ x) * swap z (σ z)) * w)
-    {x : α} (hx : x ∈ σ.support) : w x = x := by
+    {x : α} (hx : x ∈ σ.supportFinset) : w x = x := by
   classical
   have hσσ : ∀ v, σ (σ v) = v := fun v => by rw [← Perm.mul_apply, hσ, Perm.one_apply]
-  have hx' : σ x ≠ x := Perm.mem_support.mp hx
-  by_cases h4 : σ.support.card ≤ 4
+  have hx' : σ x ≠ x := Perm.mem_supportFinset_iff.mp hx
+  by_cases h4 : σ.supportFinset.card ≤ 4
   · exact apply_eq_of_odd_commute hσ h4 hw hodd hx
   · push Not at h4
     refine apply_eq_of_odd_of_mem_pair hσ hw hodd hx' ?_
-    have hσx : σ x ∈ σ.support := Perm.mem_support.mpr (by rw [hσσ]; exact hx'.symm)
-    have hc1 : 2 < ((σ.support.erase x).erase (σ x)).card := by
+    have hσx : σ x ∈ σ.supportFinset := Perm.mem_supportFinset_iff.mpr (by rw [hσσ]; exact hx'.symm)
+    have hc1 : 2 < ((σ.supportFinset.erase x).erase (σ x)).card := by
       rw [Finset.card_erase_of_mem (Finset.mem_erase.mpr ⟨hx', hσx⟩),
         Finset.card_erase_of_mem hx]
       omega
-    obtain ⟨z, hz⟩ := Finset.card_pos.mp (by omega : 0 < ((σ.support.erase x).erase (σ x)).card)
+    obtain ⟨z, hz⟩ := Finset.card_pos.mp (by omega : 0 < ((σ.supportFinset.erase x).erase (σ x)).card)
     simp only [Finset.mem_erase] at hz
     obtain ⟨hzσx, hzx, hzs⟩ := hz
-    have hz' : σ z ≠ z := Perm.mem_support.mp hzs
-    have hσz : σ z ∈ σ.support := Perm.mem_support.mpr (by rw [hσσ]; exact hz'.symm)
+    have hz' : σ z ≠ z := Perm.mem_supportFinset_iff.mp hzs
+    have hσz : σ z ∈ σ.supportFinset := Perm.mem_supportFinset_iff.mpr (by rw [hσσ]; exact hz'.symm)
     have hσzx : σ z ≠ x := fun h => hzσx (by rw [← h, hσσ])
     have hσzσx : σ z ≠ σ x := fun h => hzx (σ.injective h)
-    set T := (((σ.support.erase x).erase (σ x)).erase z).erase (σ z) with hT
+    set T := (((σ.supportFinset.erase x).erase (σ x)).erase z).erase (σ z) with hT
     have hTc : 0 < T.card := by
-      have h1 : z ∈ ((σ.support.erase x).erase (σ x)) :=
+      have h1 : z ∈ ((σ.supportFinset.erase x).erase (σ x)) :=
         Finset.mem_erase.mpr ⟨hzσx, Finset.mem_erase.mpr ⟨hzx, hzs⟩⟩
-      have h2 : σ z ∈ (((σ.support.erase x).erase (σ x)).erase z) :=
+      have h2 : σ z ∈ (((σ.supportFinset.erase x).erase (σ x)).erase z) :=
         Finset.mem_erase.mpr ⟨hz', Finset.mem_erase.mpr ⟨hσzσx, Finset.mem_erase.mpr
           ⟨hσzx, hσz⟩⟩⟩
       rw [hT, Finset.card_erase_of_mem h2, Finset.card_erase_of_mem h1]
@@ -73,7 +74,7 @@ theorem apply_eq_of_odd_commute_pairs [Fintype α] [DecidableEq α] {σ w : Perm
     obtain ⟨u, hu⟩ := Finset.card_pos.mp hTc
     simp only [hT, Finset.mem_erase] at hu
     obtain ⟨huσz, huz, huσx, hux, hus⟩ := hu
-    have hu' : σ u ≠ u := Perm.mem_support.mp hus
+    have hu' : σ u ≠ u := Perm.mem_supportFinset_iff.mp hus
     have hσux : σ u ≠ x := fun h => huσx (by rw [← h, hσσ])
     have hσuσx : σ u ≠ σ x := fun h => hux (σ.injective h)
     have hσuz : σ u ≠ z := fun h => huσz (by rw [← h, hσσ])
@@ -105,15 +106,6 @@ theorem apply_eq_of_odd_commute_pairs [Fintype α] [DecidableEq α] {σ w : Perm
       · exact absurd (h.symm.trans h') (Ne.symm huσz)
       · exact absurd (h.symm.trans h') (Ne.symm hσuσz)
 
-theorem swap_mul_comm_of_involution [DecidableEq α] {σ : Perm α} (hσ : σ * σ = 1) (v : α) :
-    swap v (σ v) * σ = σ * swap v (σ v) := by
-  have hσσ : σ (σ v) = v := by rw [← Perm.mul_apply, hσ, Perm.one_apply]
-  have h1 : σ * swap v (σ v) * σ⁻¹ = swap v (σ v) := by
-    rw [← swap_apply_apply, hσσ, swap_comm]
-  have hσi : σ⁻¹ = σ := inv_eq_of_mul_eq_one_right hσ
-  calc swap v (σ v) * σ = σ * swap v (σ v) * σ⁻¹ * σ := by rw [h1]
-    _ = σ * swap v (σ v) := by rw [hσi, mul_assoc, hσ, mul_one]
-
 theorem pairSwap_commute [Fintype α] [DecidableEq α] {σ : Perm α} (hσ : σ * σ = 1) (v w : α) :
     swap v (σ v) * swap w (σ w) = swap w (σ w) * swap v (σ v) := by
   classical
@@ -129,8 +121,8 @@ theorem pairSwap_commute [Fintype α] [DecidableEq α] {σ : Perm α} (hσ : σ 
   have hσwv : σ w ≠ v := fun h => hwσv (by rw [← h, hσσ])
   have hσwσv : σ w ≠ σ v := fun h => hwv (σ.injective h)
   have hd : (swap v (σ v)).Disjoint (swap w (σ w)) := by
-    rw [Perm.disjoint_iff_disjoint_support, Perm.support_swap (Ne.symm hv),
-      Perm.support_swap (Ne.symm hw), Finset.disjoint_left]
+    rw [Perm.disjoint_iff_disjoint_supportFinset, Perm.supportFinset_swap (Ne.symm hv),
+      Perm.supportFinset_swap (Ne.symm hw), Finset.disjoint_left]
     intro u hu hu'
     simp only [Finset.mem_insert, Finset.mem_singleton] at hu hu'
     rcases hu with rfl | rfl <;> rcases hu' with h | h
@@ -143,7 +135,7 @@ theorem pairSwap_commute [Fintype α] [DecidableEq α] {σ : Perm α} (hσ : σ 
 variable {n : ℕ}
 
 theorem eq_bot_of_odd_normal_centralizer {τ : Perm (Fin n)} (hτ : τ * τ = 1)
-    (h5 : 5 ≤ n - τ.support.card) {N : Subgroup (alternatingGroup (Fin n))}
+    (h5 : 5 ≤ n - τ.supportFinset.card) {N : Subgroup (alternatingGroup (Fin n))}
     (hodd : Odd (Nat.card N)) (hc : ∀ g ∈ N, (g : Perm (Fin n)) * τ = τ * g)
     (hn : ∀ b : alternatingGroup (Fin n), (b : Perm (Fin n)) * τ = τ * b →
       ∀ g ∈ N, b * g * b⁻¹ ∈ N) : N = ⊥ := by
@@ -253,7 +245,7 @@ theorem eq_bot_of_odd_normal_centralizer {τ : Perm (Fin n)} (hτ : τ * τ = 1)
     intro z hz
     rw [Finset.mem_compl]
     intro hzτ
-    exact (Perm.mem_support.mp hz)
+    exact (Perm.mem_supportFinset_iff.mp hz)
       (apply_eq_of_odd_commute_pairs hτ (hc g hg) hog (hpair g hg) hzτ)
   have : IsSimpleGroup (fixAlt τ) := isSimpleGroup_fixAlt h5
   have hnorm : (N.subgroupOf (fixAlt τ)).Normal := by

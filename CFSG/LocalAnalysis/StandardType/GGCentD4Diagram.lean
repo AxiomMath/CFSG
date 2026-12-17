@@ -84,7 +84,7 @@ private theorem d3b_chi {L : Type} [Field L] (a : Fin Tag.E6.rank → Lˣ) (v : 
     rw [Finset.smul_sum]
     exact Finset.sum_congr rfl fun i _ => smul_comm v (x i) _
   rw [hvx, rootChar_sum]
-  simp only [rootChar_zsmul]
+  simp only [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul]
   refine Finset.prod_eq_mul (0 : Fin Tag.E6.rank) 5 (by decide) (fun i _ hi => ?_)
     (fun h => absurd (Finset.mem_univ _) h) (fun h => absurd (Finset.mem_univ _) h)
   have h0 : i.val ≠ 0 := fun h => hi.1 (Fin.ext h)

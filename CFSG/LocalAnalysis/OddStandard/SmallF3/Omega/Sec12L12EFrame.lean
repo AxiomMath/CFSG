@@ -41,7 +41,7 @@ theorem sec12Frame_of (hp : Asc82Pre11) {G : Type} [Group G] [Finite G] {t : G}
       rw [Nat.card_zpowers]
       exact orderOf_dvd_iff_pow_eq_one.mpr hc2
     have hzpc : Subgroup.zpowers c ≤ centralizer ({t} : Set G) := Subgroup.zpowers_le.mpr hct
-    obtain ⟨Q, hQ, hzpcQ⟩ := exists_isSylow2Of_ge hPz hzpc
+    obtain ⟨Q, hQ, hzpcQ⟩ := sec68_exists_sylow_ge hPz hzpc
     obtain ⟨a, haC, ha_conj⟩ := IsSylow2Of.exists_conj_mem hctx.sylow hQ
     have haN : a ∈ normalizer (L : Set G) := hCt haC
     have hconjS : a⁻¹ * c * a ∈ S := (ha_conj c).mp (hzpcQ (Subgroup.mem_zpowers c))

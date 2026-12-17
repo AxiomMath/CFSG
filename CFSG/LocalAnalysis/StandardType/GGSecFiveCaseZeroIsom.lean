@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveCaseZeroCoordDefs
 public import CFSG.LocalAnalysis.StandardType.GGDepARefl
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -81,7 +84,7 @@ private theorem cz_neg_one_ne_zero : (-1 : ZMod p) ≠ 0 := by
 
 private theorem cz_neg_two_ne_zero (hp2 : p ≠ 2) : (-2 : ZMod p) ≠ 0 := by
   intro h
-  exact zmod_two_ne_zero hp2 (neg_eq_zero.mp h)
+  exact two_ne_zero_of_ne_two hp2 (neg_eq_zero.mp h)
 
 private theorem cz_form_root_self' {e : Fin m → V} {φ : Fin m → Module.Dual (ZMod p) V}
     (hd : GGCZDual e φ) {x : V} (hx : czIsRoot e φ x) : ggCZForm φ x x = 2 := by
@@ -185,41 +188,6 @@ private theorem cz_exists_pair (hm : 2 ≤ m) : ∃ a b : Fin m, a ≠ b := by
   obtain ⟨b, hb⟩ := Fintype.exists_ne_of_one_lt_card h1 a
   exact ⟨b, a, hb⟩
 
-private theorem cz_exists_ne (hm : 2 ≤ m) (k : Fin m) : ∃ l : Fin m, l ≠ k := by
-  have h1 : 1 < Fintype.card (Fin m) := by
-    rw [Fintype.card_fin]
-    omega
-  exact Fintype.exists_ne_of_one_lt_card h1 k
-
-private theorem cz_exists_third (hm : 3 ≤ m) {i j : Fin m} (hij : i ≠ j) :
-    ∃ s : Fin m, s ≠ i ∧ s ≠ j := by
-  have hmem : j ∈ ((Finset.univ : Finset (Fin m)).erase i) := by
-    rw [Finset.mem_erase]
-    exact ⟨hij.symm, Finset.mem_univ j⟩
-  have hpos : 0 < (((Finset.univ : Finset (Fin m)).erase i).erase j).card := by
-    rw [Finset.card_erase_of_mem hmem,
-      Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ,
-      Fintype.card_fin]
-    omega
-  obtain ⟨s, hs⟩ := Finset.card_pos.mp hpos
-  exact ⟨s, Finset.ne_of_mem_erase (Finset.mem_of_mem_erase hs),
-    Finset.ne_of_mem_erase hs⟩
-
-private theorem cz_exists_two_ne (hm : 3 ≤ m) (i : Fin m) :
-    ∃ j k : Fin m, j ≠ i ∧ k ≠ i ∧ j ≠ k := by
-  have hcard : ((Finset.univ : Finset (Fin m)).erase i).card = m - 1 := by
-    rw [Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ,
-      Fintype.card_fin]
-  obtain ⟨j, hj⟩ :=
-    Finset.card_pos.mp (by omega : 0 < ((Finset.univ : Finset (Fin m)).erase i).card)
-  have hpos : 0 < (((Finset.univ : Finset (Fin m)).erase i).erase j).card := by
-    rw [Finset.card_erase_of_mem hj]
-    omega
-  obtain ⟨k, hk⟩ := Finset.card_pos.mp hpos
-  exact ⟨j, k, Finset.ne_of_mem_erase hj,
-    Finset.ne_of_mem_erase (Finset.mem_of_mem_erase hk),
-    (Finset.ne_of_mem_erase hk).symm⟩
-
 private theorem cz_refl_mem {e : Fin m → V} {φ : Fin m → Module.Dual (ZMod p) V}
     (hd : GGCZDual e φ) {x : V} (hx : czIsRoot e φ x) :
     ∃ r : V ≃ₗ[ZMod p] V, r ∈ ggCZRD e φ ∧
@@ -321,7 +289,7 @@ private theorem cz_form_t_image {e : Fin m → V} {φ : Fin m → Module.Dual (Z
     (hN : ∀ r ∈ ggCZRD e φ, t * r * t⁻¹ ∈ ggCZRD e φ) {α : V} (hα : czIsRoot e φ α)
     (w : V) : ggCZForm φ (t w) (t α) = czLambda φ t α * ggCZForm φ w α := by
   obtain ⟨β, c, hβroot, hc0, hc, hbw⟩ := cz_image_root_data hd hp2 hN hα
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hpow : czLambda φ t α = c * c := by
     rw [czLambda, hc, ggCZForm_smul_left, ggCZForm_smul_right,
       cz_form_root_self' hd hβroot]
@@ -355,7 +323,7 @@ private theorem cz_lambda_same_first {e : Fin m → V} {φ : Fin m → Module.Du
   rcases hε with hε | hε
   · rw [hε, one_smul]
   · rw [hε]
-    obtain ⟨s, hsi, hsj⟩ := cz_exists_third hm hij
+    obtain ⟨s, hsi, hsj⟩ := LocalAnalysis.WeakClosure81.w85g_exists_third hm hij
     have hroot1 : czIsRoot e φ (e i - (-1 : ZMod p) • e j) :=
       ⟨i, j, hij, -1, Or.inr rfl, rfl⟩
     have hroot2 : czIsRoot e φ (e i - e s) :=
@@ -478,10 +446,10 @@ private theorem cz_form_t_span {e : Fin m → V} {φ : Fin m → Module.Dual (ZM
     (hN : ∀ r ∈ ggCZRD e φ, t * r * t⁻¹ ∈ ggCZRD e φ)
     {a b : Fin m} (hab : a ≠ b) {v u : V} (hu : u ∈ czSpan e φ) :
     ggCZForm φ (t v) (t u) = czLambda φ t (e a - e b) * ggCZForm φ v u := by
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hmem : ∀ k : Fin m, e k ∈ czRel φ t (czLambda φ t (e a - e b)) v := by
     intro k
-    obtain ⟨l, hl⟩ := cz_exists_ne (by omega : 2 ≤ m) k
+    obtain ⟨l, hl⟩ := exists_ne_of_two_le (by omega : 2 ≤ m) k
     have hroot1 : czIsRoot e φ (e k - e l) :=
       ⟨k, l, hl.symm, 1, Or.inl rfl, by simp⟩
     have hroot2 : czIsRoot e φ (e k + e l) := by
@@ -615,7 +583,7 @@ private theorem cz_lambda_eq_one {e : Fin m → V} {φ : Fin m → Module.Dual (
       rw [sub_mul, one_mul, ← h, sub_self]
     exact (mul_eq_zero.mp h1).resolve_left (sub_ne_zero.mpr (Ne.symm hlam1))
   obtain ⟨i, hi⟩ := cz_exists_e_of_ne_zero hd hfC hf0
-  obtain ⟨j, k, hji, hki, hjk⟩ := cz_exists_two_ne hm i
+  obtain ⟨j, k, hji, hki, hjk⟩ := exists_three_distinct hm i
   let A : ZMod p := f (e i)
   let Bj : ZMod p := f (e j)
   let Bk : ZMod p := f (e k)
@@ -675,7 +643,7 @@ theorem ggCZ_isom_of_normalizes [Finite V] (hp2 : p ≠ 2) (hm : 3 ≤ m) {e : F
   have hlam := cz_lambda_eq_one hd hp2 hm ht hC hN hab
   refine ⟨?_, ?_⟩
   · intro i
-    obtain ⟨j, hji⟩ := cz_exists_ne (by omega : 2 ≤ m) i
+    obtain ⟨j, hji⟩ := exists_ne_of_two_le (by omega : 2 ≤ m) i
     have hroot1 : czIsRoot e φ (e i - e j) :=
       ⟨i, j, hji.symm, 1, Or.inl rfl, by simp⟩
     have hroot2 : czIsRoot e φ (e i + e j) := by
@@ -686,7 +654,7 @@ theorem ggCZ_isom_of_normalizes [Finite V] (hp2 : p ≠ 2) (hm : 3 ≤ m) {e : F
     have hk : (2 : ZMod p)⁻¹ • ((e i - e j) + (e i + e j)) = e i := by
       rw [show (e i - e j) + (e i + e j) = (2 : ZMod p) • e i by
         rw [two_smul]; abel,
-        smul_smul, inv_mul_cancel₀ (zmod_two_ne_zero hp2), one_smul]
+        smul_smul, inv_mul_cancel₀ (two_ne_zero_of_ne_two hp2), one_smul]
     have hsum : t (e i) = (2 : ZMod p)⁻¹ • (t (e i - e j) + t (e i + e j)) := by
       have hsplit : e i = (2 : ZMod p)⁻¹ • ((e i - e j) + (e i + e j)) := hk.symm
       calc t (e i) = t ((2 : ZMod p)⁻¹ • ((e i - e j) + (e i + e j))) :=

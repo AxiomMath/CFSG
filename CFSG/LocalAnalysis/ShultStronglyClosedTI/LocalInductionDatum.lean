@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.CentralizerDescent
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.LocalEmbeddingInheritance
+import CFSG.Shared.Open.FusionDefs_4
 
 public noncomputable section
 
@@ -21,16 +22,6 @@ variable {G : Type u} [Group G]
       fusionIsTI W → ¬ W.Normal →
         fusionStronglyEmbedded ((Subgroup.normalizer (W : Set Y)).subgroupOf
           (Subgroup.normalClosure (W : Set Y)))
-
-theorem localInduction_pointClass_eq_conjugatesOf (z : G) :
-    involutionPointClass z = conjugatesOf z := by
-  ext x
-  constructor
-  · rintro ⟨g, rfl⟩
-    exact isConj_iff.mpr ⟨g⁻¹, by simp only [rightConjugateElem, inv_inv]⟩
-  · intro hx
-    obtain ⟨g, rfl⟩ := isConj_iff.mp hx
-    exact ⟨g⁻¹, by simp only [rightConjugateElem, inv_inv]⟩
 
 theorem localInductionHull_image (u z : G) :
     (localHull u z).map (localCentralizer u).subtype = localInvolutionPointHull z u := by

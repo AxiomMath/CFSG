@@ -1,7 +1,6 @@
 
 module
 
-public import CFSG.Sporadic.Schreier.M24CheckBase
 public import CFSG.Monster.B.Mathieu.M24Order
 public import CFSG.Sporadic.Schreier.Outer
 public import CFSG.Sporadic.Schreier.M24Data
@@ -16,10 +15,6 @@ namespace CFSG.Sporadic.Schreier
 open CFSG.Blueprint CFSG.Certificates CFSG.Sporadic.Mathieu CFSG.Monster.B.Mathieu
 open CFSG.Sporadic.Th CFSG.Sporadic.Schreier.Native
 open CFSG.ComponentClassification.OuterAutomorphisms
-
-theorem m24_card : Nat.card NativeSporadic.M24 = 244823040 := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, h⟩ := fam_M24_order
-  exact h
 
 theorem m24Certificate_originalSubgroup :
     m24Certificate.originalSubgroup = NativeSporadic.M24 := by

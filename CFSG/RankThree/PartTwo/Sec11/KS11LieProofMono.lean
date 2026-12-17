@@ -235,10 +235,6 @@ theorem eq_one_of_blockHom_mem_statedScalars {B : GL (Fin 2) K}
   ext i j
   fin_cases i <;> fin_cases j <;> simp_all
 
-theorem conj_pow_gl {M : Type*} [Group M] (h D : M) (n : ℕ) :
-    (h * D * h⁻¹) ^ n = h * D ^ n * h⁻¹ := by
-  rw [← conj_pow]
-
 end Block
 
 section Scalars

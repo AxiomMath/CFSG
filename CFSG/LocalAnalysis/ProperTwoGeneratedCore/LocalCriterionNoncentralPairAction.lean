@@ -18,16 +18,6 @@ universe u
 
 variable {G : Type u} [Group G]
 
-theorem pointRoots_eq {H : Subgroup G} {z : G} (h : InvolutionPointLocalEmbedding H z) (u : G) :
-    pointRoots H z u = involutionPointClass z ∩ (H : Set G) ∩
-      (Subgroup.centralizer ({u} : Set G) : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨⟨g, rfl⟩, hxu⟩
-    exact ⟨⟨⟨g, rfl⟩, (pointClass_conjugate_mem_iff h g).mpr g.2⟩, hxu⟩
-  · rintro ⟨⟨⟨g, rfl⟩, hgH⟩, hxu⟩
-    exact ⟨⟨⟨g, (pointClass_conjugate_mem_iff h g).mp hgH⟩, rfl⟩, hxu⟩
-
 theorem localHull_isPerfect {z u : G} (huz : Commute u z)
     (hclass : involutionPointClass z ∩ (Subgroup.centralizer ({u} : Set G) : Set G) =
       conjugacyWithin (localInvolutionPointHull z u) z) {a b : G}

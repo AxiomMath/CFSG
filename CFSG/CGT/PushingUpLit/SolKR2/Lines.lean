@@ -1,14 +1,14 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKR2.Pair
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.CGT.PushingUpLit.SolKR2
 
 open CFSG CFSG.CGT.Timmesfeld75 CFSG.RankThree.GF2n.Tim78
-open CFSG.RankThree.GF2n (conjSubgroup_mul conjSubgroup_eq_self_iff exists_mul_of_mem_sup
-  inSubgroup_pCore_two mem_normalizer_inf mem_normalizer_centralizer)
+open CFSG.RankThree.GF2n (conjSubgroup_mul inSubgroup_pCore_two mem_normalizer_centralizer)
 open CFSG.RankThree.PartTwo (omegaOneSub omegaOneSub_le)
 open scoped commutatorElement
 
@@ -146,7 +146,7 @@ omit [Finite G] in
 theorem le_normalizer_P : M ≤ Subgroup.normalizer
     ((inSubgroup (pCore 2) M ⊓ Subgroup.centralizer (omegaTwoSub B : Set G) : Subgroup G) :
       Set G) :=
-  fun _ hm => mem_normalizer_inf ((inSubgroup_pCore_two M).2.2 hm)
+  fun _ hm => ABGLocalTools.mem_normalizer_inf ((inSubgroup_pCore_two M).2.2 hm)
     (mem_normalizer_centralizer (Pair.le_normalizer_U h hm))
 
 theorem eq_one_of_mem_stabSeries {v : G}
@@ -185,7 +185,7 @@ theorem eq_one_of_mem_stabSeries {v : G}
         Set G) :=
     ⟨hvM, Subgroup.mem_centralizer_iff.mpr hcentral⟩
   rw [hα] at hvmem
-  exact eq_one_of_odd_of_isPGroup (inSubgroup_pCore_two M).1 hvmem.1.1 hodd
+  exact Quasithin.F53Push.eq_one_of_odd_of_mem (inSubgroup_pCore_two M).1 hvmem.1.1 hodd
 
 end Config
 
@@ -254,7 +254,7 @@ theorem comm_P_mem_U {A : Subgroup G} (hA : A ∈ Lam M B) {a p : G} (ha : a ∈
     have h1 : conjSubgroup p⁻¹ (conjSubgroup p A) = A := by
       rw [← conjSubgroup_mul, inv_mul_cancel, conjSubgroup_one]
     have h2 : conjSubgroup p⁻¹ (omegaOneSub B) = omegaOneSub B :=
-      conjSubgroup_eq_self_iff.mpr (Pair.le_normalizer_B0 h (M.inv_mem hpM))
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Pair.le_normalizer_B0 h (M.inv_mem hpM))
     rw [← h1, heq, h2]
   have he : p * a⁻¹ * p⁻¹ ∈ conjSubgroup p A := by
     rw [mem_conjSubgroup, show p⁻¹ * (p * a⁻¹ * p⁻¹) * p = a⁻¹ by group]
@@ -286,7 +286,7 @@ theorem comm_P_mem_U {A : Subgroup G} (hA : A ∈ Lam M B) {a p : G} (ha : a ∈
       rw [← hsup]
       exact Subgroup.mul_mem_sup ha he
     rw [sup_comm] at hzsup
-    obtain ⟨u, hu, a₂, ha₂, hz2⟩ := exists_mul_of_mem_sup
+    obtain ⟨u, hu, a₂, ha₂, hz2⟩ := exists_mul_of_sup
       (fun x hx => Pair.le_normalizer_U h (Lam.le_M hA' hx)) hzsup
     have hu1 : u⁻¹ ∈ Subgroup.centralizer (omegaTwoSub B : Set G) :=
       Subgroup.mem_centralizer_iff.mpr fun w hw =>
@@ -325,7 +325,7 @@ theorem iSup_lam_le_Q : (⨆ A ∈ Lam M B, A) ≤ inSubgroup (pCore 2) M := by
     exact le_iSup₂ (f := fun A (_ : A ∈ Lam M B) => A) (conjSubgroup m A) (Lam.conj_mem hA hm)
   have hWN : M ≤ Subgroup.normalizer (W : Set G) := by
     intro m hm
-    rw [← conjSubgroup_eq_self_iff]
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     refine le_antisymm (hconj m hm) ?_
     have h' := hconj m⁻¹ (M.inv_mem hm)
     intro w hw

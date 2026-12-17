@@ -7,6 +7,8 @@ public import CFSG.Certificates.Kernel.LocalQTWordSound
 public import CFSG.Certificates.Kernel.LocalQTListLemmas
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermLat
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127EvenCertDefs
+import CFSG.Init.Prelude
+import CFSG.Init.Core
 
 public section
 
@@ -26,10 +28,6 @@ theorem anyA_iff {α : Type} (l : List α) (f : α → Bool) :
     rw [P.orB_iff, ih]
     simp only [List.mem_cons, exists_eq_or_imp]
 
-theorem lenA_eq {α : Type} : ∀ l : List α, lenA l = l.length
-  | [] => rfl
-  | _ :: l => congrArg Nat.succ (lenA_eq l)
-
 theorem getO_eq {α : Type} : ∀ (l : List α) (i : ℕ), getO l i = l[i]?
   | [], _ => rfl
   | x :: l, i => by
@@ -47,14 +45,7 @@ theorem eqL_iff : ∀ l m : List ℕ, eqL l m = true ↔ l = m
   | _ :: _, [] => by simp [eqL]
   | x :: l, y :: m => by
     change CFSG.KC.Ord.andB (Nat.beq x y) (eqL l m) = true ↔ _
-    rw [P.andB_iff, P.beq_iff, eqL_iff l m, List.cons.injEq]
-
-theorem recMap {α β : Type} (f : α → β) : ∀ l : List α,
-    List.rec (motive := fun _ => List β) [] (fun x _ ih => f x :: ih) l = l.map f
-  | [] => rfl
-  | x :: l => by
-    change f x :: List.rec (motive := fun _ => List β) [] (fun x _ ih => f x :: ih) l = _
-    rw [recMap f l, List.map_cons]
+    rw [P.andB_iff, beq_eq_true, eqL_iff l m, List.cons.injEq]
 
 theorem code_eq_P : (CFSG.KC.LQT.S.code : Perm (Fin n) → ℕ) = P.code := rfl
 
@@ -89,14 +80,14 @@ theorem memK_rnc (hn : n ≤ 32) (L : List (Perm (Fin n))) (d : ℕ) (r : RN n) 
   rep_mem_iff (rnc_inj hn) (rep_bfsK hn L d) r
 
 theorem rnc_beq (hn : n ≤ 32) (a b : RN n) : Nat.beq (rnc a) (rnc b) = true ↔ a = b := by
-  rw [P.beq_iff]
+  rw [beq_eq_true]
   exact (rnc_inj hn).eq_iff
 
 theorem membersK_eq (n d : ℕ) (T : List (Perm (Fin n))) (lat : List (List (Perm (Fin n)))) :
     membersK n d (T.map P.code) (lat.map (List.map P.code)) =
       (T :: lat).map fun L => (L.map P.code, bfsK n (L.map P.code) d) := by
   unfold membersK
-  refine (recMap (fun L => (L, bfsK n L d)) (T.map P.code :: lat.map (List.map P.code))).trans ?_
+  refine (listRec_map (fun L => (L, bfsK n L d)) (T.map P.code :: lat.map (List.map P.code))).trans ?_
   simp only [List.map_cons, List.map_map, Function.comp_def]
 
 theorem evalWK_code (hn : n ≤ 32) (A : List (Perm (Fin n))) (w : List ℕ) :
@@ -123,7 +114,7 @@ theorem zipK_sound (A : List ℕ) : ∀ (B : List ℕ) (ws : List (List ℕ)), z
   | _ :: _, [], _ => by simp
   | b :: B, w :: ws, h => by
     change CFSG.KC.Ord.andB (Nat.beq (CFSG.KC.LQT.W.evalWK n A w) b) (zipK n A B ws) = true at h
-    rw [P.andB_iff, P.beq_iff] at h
+    rw [P.andB_iff, beq_eq_true] at h
     intro p hp
     rw [List.zip_cons_cons, List.mem_cons] at hp
     rcases hp with rfl | hp
@@ -137,7 +128,7 @@ theorem eqK_sound (hn : n ≤ 32) (A B : List (Perm (Fin n))) (d : ℕ) (ws : Li
   subst hA
   change CFSG.KC.Ord.andB _ (CFSG.KC.Ord.andB _ (zipK n (A.map P.code) (B.map P.code) ws)) = true
     at h
-  rw [P.andB_iff, P.andB_iff, P.allL_map, P.beq_iff, lenA_eq, lenA_eq, List.length_map] at h
+  rw [P.andB_iff, P.andB_iff, P.allL_map, beq_eq_true, BW.Pf.lenA_eq, BW.Pf.lenA_eq, List.length_map] at h
   obtain ⟨h1, h2, h3⟩ := h
   unfold eqCert
   simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, beq_iff_eq]
@@ -290,7 +281,7 @@ theorem joinsOK_of (hn : n ≤ 32) (c : LatCert (Perm (Fin n)))
       = true) : c.joinsOK RN.enc = true := by
   rw [membersK_eq] at h
   unfold joinsK at h
-  rw [P.andB_iff, P.allN_iff, allA_eq_true, lenA_eq, List.length_map] at h
+  rw [P.andB_iff, P.allN_iff, allA_eq_true, BW.Pf.lenA_eq, List.length_map] at h
   obtain ⟨h1, h2⟩ := h
   unfold LatCert.joinsOK LatCert.members
   dsimp only
@@ -305,7 +296,7 @@ theorem joinsOK_of (hn : n ≤ 32) (c : LatCert (Perm (Fin n)))
     have h1b := h1a b hb
     rw [anyA_iff] at h1b
     obtain ⟨j, hj, e⟩ := h1b
-    rw [P.andB_iff, P.beq_iff, P.beq_iff] at e
+    rw [P.andB_iff, beq_eq_true, beq_eq_true] at e
     rw [List.any_eq_true]
     exact ⟨j, hj, by simp [e.1, e.2]⟩
   · have := h2 j hj
@@ -320,13 +311,13 @@ theorem joinsOK_of (hn : n ≤ 32) (c : LatCert (Perm (Fin n)))
 theorem recSize (l : List (List ℕ × SetK)) :
     List.rec (motive := fun _ => List ℕ) [] (fun p _ ih => List.cons p.2.size ih) l =
       l.map fun p => p.2.size :=
-  recMap _ l
+  listRec_map _ l
 
 theorem sizesOK_of (hn : n ≤ 32) (c : LatCert (Perm (Fin n)))
     (h : sizesK n c.depth (c.mGens.map P.code) (c.tGens.map P.code) (c.lat.map (List.map P.code))
       c.sizes c.msize = true) : c.sizesOK RN.enc = true := by
   unfold sizesK at h
-  rw [P.andB_iff, eqL_iff, P.beq_iff, membersK_eq, recSize, List.map_map] at h
+  rw [P.andB_iff, eqL_iff, beq_eq_true, membersK_eq, recSize, List.map_map] at h
   unfold LatCert.sizesOK LatCert.members
   rw [Bool.and_eq_true, beq_iff_eq, beq_iff_eq, List.map_map, ← h.1, ← h.2, sizeK_eq hn]
   refine ⟨List.map_congr_left fun L _ => ?_, rfl⟩
@@ -361,12 +352,12 @@ theorem ctK_sound (hn : n ≤ 32) (ct : CTCert (Perm (Fin n)))
     (h : ctK n ct.depth (ct.hGens.map P.code) (ct.nGens.map P.code) ct.expo = true) :
     ct.check RN.enc = true := by
   unfold ctK at h
-  simp only [CFSG.KC.LQT.S.allBs_cons, CFSG.KC.LQT.S.allBs_nil, P.andB_iff, and_true] at h
+  simp only [CFSG.KC.LQT.A6.allBs_cons', CFSG.KC.LQT.S.allBs_nil, P.andB_iff, and_true] at h
   obtain ⟨c1, c2, c3, c4, c5, c6⟩ := h
   rw [closedK_iff hn] at c1 c2
   rw [P.allL_map] at c3
   rw [allK_iff hn] at c4 c5
-  rw [P.beq_iff, sizeK_eq hn] at c6
+  rw [beq_eq_true, sizeK_eq hn] at c6
   unfold CTCert.check
   simp only [Bool.and_eq_true, beq_iff_eq]
   refine ⟨⟨⟨⟨⟨c1, c2⟩, ?_⟩, ?_⟩, ?_⟩, c6⟩
@@ -421,7 +412,7 @@ theorem member_sound (hn : n ≤ 32) (c : LatCert (Perm (Fin n)))
     rcases List.mem_cons.1 hL with rfl | hL
     · exact List.mem_cons_self
     · exact List.mem_cons_of_mem _ (List.mem_map_of_mem hL))
-  rw [P.orB_iff, P.beq_iff, sizeK_eq hn, anyA_iff] at this
+  rw [P.orB_iff, beq_eq_true, sizeK_eq hn, anyA_iff] at this
   rw [Bool.or_eq_true, beq_iff_eq, List.any_eq_true]
   rcases this with e | ⟨ct', hct', e⟩
   · exact Or.inl e

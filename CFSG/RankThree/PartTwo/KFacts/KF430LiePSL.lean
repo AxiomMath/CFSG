@@ -45,7 +45,6 @@ public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918C6
@@ -96,7 +95,6 @@ public import CFSG.Quasithin.Vol2.Ch9KGFFQR
 public import CFSG.Quasithin.Vol2.Ch9KGFFQRCase
 public import CFSG.RankThree.PartTwo.KFacts.K71OddChar
 public import CFSG.RankThree.PartTwo.Sec10.Sec10XStepsS
-public import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 public import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 public import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item119K
@@ -108,7 +106,6 @@ public import CFSG.RankThree.PartTwo.Sec15.Item1512
 public import CFSG.RankThree.PartTwo.Sec21.Item211ProofListOf
 public import CFSG.RankThree.PartTwo.Sec4.Item41NarrowGriess
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowHComp2
-public import CFSG.Walter.J1Props
 public import Certificates.Certificate8166
 public import Certificates.Kernel.J4Count.Prim
 
@@ -148,7 +145,7 @@ theorem exists_lift_elemAbelian {G X : Type*} [Group G] [Group X] [Finite G] (π
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hEp : IsPGroup 3 E := fun x => ⟨1, Subtype.ext (by simpa using hE.2 x x.2)⟩
   obtain ⟨S, hSp, hSE⟩ :=
-    CFSG.RankThree.PartTwo.Sec4.Ronan148L.exists_isPGroup_map_eq_of_surjective hπ hEp
+    exists_isPGroup_map_eq_of_surjective hπ hEp
   set f : S →* X := π.comp S.subtype with hf
   have hfinj : Function.Injective f := by
     rw [injective_iff_map_eq_one]
@@ -237,7 +234,7 @@ theorem e9Move_projSL4 {p : ℕ} [Fact p.Prime] [CharP F p] (hp3 : 3 < p) (hp2 :
       CFSG.Assembly.IsElemAbelian 3 E → Nat.card E ≤ 9 := by
     intro E hE
     obtain ⟨S, hS, hSc⟩ := exists_lift_elemAbelian π hπs (by norm_num) hker E hE
-    have hS' := isElemAbelian_map (StatedSL 4 F).subtype hS
+    have hS' := StandardType.ExcFrames.isElemAbelian_map_frame (StatedSL 4 F).subtype hS
     have hcard := CFSG.RankThree.PartTwo.Sec21.Item223CensusResProof.card_sq_le_of_card_mod_two
       (ι := Fin 4) (p := p) (f := 1) (by rw [pow_one, ← Nat.card_eq_fintype_card, hF])
       (by rw [pow_one]; exact hp2) (S.map (StatedSL 4 F).subtype)

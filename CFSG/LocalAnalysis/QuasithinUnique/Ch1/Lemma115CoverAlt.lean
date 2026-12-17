@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115CoverOdd
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Glue
 public import Certificates.Certificate4100
 public import Certificates.Certificate4156
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.End.PermSixPowNine
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -198,26 +202,19 @@ theorem refConj6 :
     ∃ g : Perm (Fin 6), Perm.sign g = 1 ∧ g * a6 * g⁻¹ = t :=
   Certificates.certificate4100.1
 
-theorem exp6 : ∀ g : Perm (Fin 6), g ^ 9 = 1 → g ^ 3 = 1 :=
-  Certificates.certificate4100.2.1
-
 theorem twist6 :
     ∀ a b : Fin 6, a ≠ b → ∃ x : Perm (Fin 6), Perm.sign x = 1 ∧
     (x⁻¹ * (swap a b)⁻¹ * x * swap a b) * (x⁻¹ * (swap a b)⁻¹ * x * swap a b) = 1 ∧
     x⁻¹ * (swap a b)⁻¹ * x * swap a b ≠ 1 :=
   Certificates.certificate4100.2.2
 
-theorem card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
-
 theorem altFacts : AltFacts (alternatingGroup (Fin 6)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let a : alternatingGroup (Fin 6) := ⟨a6, Equiv.Perm.mem_alternatingGroup.2 a6_sign⟩
   let b : alternatingGroup (Fin 6) := ⟨b6, Equiv.Perm.mem_alternatingGroup.2 b6_sign⟩
   have hab : ((a * b : alternatingGroup (Fin 6)) : Perm (Fin 6)) = a6 * b6 := rfl
-  refine ⟨?_, ?_, cyclic_sylow_of_not_sq_dvd card_alt6 not_sq_dvd_360,
-    three_sylow_of_card card_alt6 (by norm_num) (by norm_num) (fun g hg => ?_)⟩
+  refine ⟨?_, ?_, cyclic_sylow_of_not_sq_dvd ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six not_sq_dvd_360,
+    three_sylow_of_card ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six (by norm_num) (by norm_num) (fun g hg => ?_)⟩
   · refine conj_of_ref a ?_
     intro t ht ht1
     have ht' : (t : Perm (Fin 6)) * t = 1 := by simpa using congrArg Subtype.val ht
@@ -226,7 +223,7 @@ theorem altFacts : AltFacts (alternatingGroup (Fin 6)) := by
     exact ⟨⟨g, Equiv.Perm.mem_alternatingGroup.2 hg⟩, Subtype.ext hgt⟩
   · have hx4 : (a * b) ^ 4 = 1 := Subtype.ext (by simpa using r6_pow_four)
     have hx2 : ¬ (a * b) ^ 2 = 1 := fun h => r6_pow_two (by simpa using congrArg Subtype.val h)
-    refine ⟨a, b, 45, by decide, by rw [card_alt6], Subtype.ext a6_sq, Subtype.ext b6_sq, ?_, ?_⟩
+    refine ⟨a, b, 45, by decide, by rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six], Subtype.ext a6_sq, Subtype.ext b6_sq, ?_, ?_⟩
     · have := orderOf_eq_prime_pow (p := 2) (n := 1) (x := a * b) (by simpa using hx2)
         (by simpa using hx4)
       simpa using this
@@ -235,7 +232,7 @@ theorem altFacts : AltFacts (alternatingGroup (Fin 6)) := by
       · exact fun h => a6_ne.2.1 (congrArg Subtype.val h)
       · exact fun h => a6_ne.2.2.1 (by simpa using congrArg Subtype.val h)
       · exact fun h => a6_ne.2.2.2 (by simpa using congrArg Subtype.val h)
-  · exact Subtype.ext (by simpa using exp6 g (by simpa using congrArg Subtype.val hg))
+  · exact Subtype.ext (by simpa using perm_six_pow_nine g (by simpa using congrArg Subtype.val hg))
 
 end Six
 
@@ -262,18 +259,11 @@ theorem refConj7 :
     ∃ g : Perm (Fin 7), Perm.sign g = 1 ∧ g * a7 * g⁻¹ = t :=
   Certificates.certificate4156.1
 
-theorem exp7 : ∀ g : Perm (Fin 7), g ^ 9 = 1 → g ^ 3 = 1 :=
-  Certificates.certificate4156.2.1
-
 theorem twist7 :
     ∀ σ : Perm (Fin 7), σ.cycleType = {2, 2, 2} → σ * σ = 1 ∧
     ∃ x : Perm (Fin 7), Perm.sign x = 1 ∧
       (x⁻¹ * σ⁻¹ * x * σ) * (x⁻¹ * σ⁻¹ * x * σ) = 1 ∧ x⁻¹ * σ⁻¹ * x * σ ≠ 1 :=
   Certificates.certificate4156.2.2
-
-theorem card_alt7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
 
 theorem altFacts : AltFacts (alternatingGroup (Fin 7)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -299,7 +289,7 @@ theorem altFacts : AltFacts (alternatingGroup (Fin 7)) := by
       · exact fun h => a7_ne.2.1 (congrArg Subtype.val h)
       · exact fun h => a7_ne.2.2.1 (by simpa using congrArg Subtype.val h)
       · exact fun h => a7_ne.2.2.2 (by simpa using congrArg Subtype.val h)
-  · exact Subtype.ext (by simpa using exp7 g (by simpa using congrArg Subtype.val hg))
+  · exact Subtype.ext (by simpa using perm_seven_pow_three g (by simpa using congrArg Subtype.val hg))
 
 end Seven
 

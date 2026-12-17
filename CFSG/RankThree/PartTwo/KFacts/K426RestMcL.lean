@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.K426McL
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -10,21 +12,13 @@ open Subgroup CFSG.RankThree.PartTwo.KFacts.K426 CFSG.Monster.B.Co2 CFSG.Monster
   CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Mathieu CFSG.Monster.B.Fischer
   CFSG.RankThree.Native CFSG.RankThree.PartOne CFSG.Sporadic.Schreier
 
-theorem centralizer_pow_eq {G : Type*} [Group G] {y : G} (hy : y ^ 3 = 1) {e : ℕ}
-    (he : e = 1 ∨ e = 2) : centralizer {y ^ e} = centralizer {y} := by
-  rcases he with rfl | rfl
-  · rw [pow_one]
-  · refine le_antisymm (centralizer_pow_two_le hy) fun z hz => ?_
-    rw [mem_centralizer_singleton_iff] at hz ⊢
-    exact (Commute.pow_right hz 2)
-
 theorem card_centralizer_conj {G : Type*} [Group G] {P : Subgroup G} {y k : G} (hk : k ∈ P)
     (hy : y ^ 3 = 1) {e : ℕ} (he : e = 1 ∨ e = 2) :
     Nat.card (centralizer {k * y ^ e * k⁻¹} ⊓ P : Subgroup G) =
       Nat.card (centralizer {y} ⊓ P : Subgroup G) := by
   have hmap : (centralizer {y} ⊓ P).map (MulAut.conj k).toMonoidHom =
       centralizer {k * y ^ e * k⁻¹} ⊓ P := by
-    rw [← centralizer_pow_eq hy he]
+    rw [← centralizer_pow_eq_of_pow_three hy he]
     ext w
     simp only [Subgroup.mem_map, Subgroup.mem_inf, mem_centralizer_singleton_iff,
       MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -59,33 +53,6 @@ theorem card_centralizer_mclP {x : Equiv.Perm (Fin 275)} (hx : x ∈ mclP) (hxo 
   · right
     rw [h, ← mcl3_caseB.1]
     exact mcl3_caseB.2
-
-theorem card_centralizer_of_mulEquiv {G G' : Type*} [Group G] [Group G'] {P : Subgroup G'}
-    (e : G ≃* P) (x : G) :
-    Nat.card (centralizer {x}) = Nat.card (centralizer {(e x : G')} ⊓ P : Subgroup G') := by
-  have hι : Function.Injective (P.subtype.comp e.toMonoidHom) :=
-    Subtype.val_injective.comp e.injective
-  have hmap : (centralizer {x}).map (P.subtype.comp e.toMonoidHom) =
-      centralizer {(e x : G')} ⊓ P := by
-    ext w
-    constructor
-    · rintro ⟨z, hz, rfl⟩
-      have hz' : z * x = x * z := mem_centralizer_singleton_iff.mp hz
-      refine mem_inf.2 ⟨?_, (e z).2⟩
-      rw [mem_centralizer_singleton_iff]
-      change ((e z : P) : G') * (e x : P) = (e x : P) * (e z : P)
-      rw [← Subgroup.coe_mul, ← Subgroup.coe_mul, ← map_mul, ← map_mul, hz']
-    · intro hw
-      obtain ⟨hwc, hwP⟩ := mem_inf.1 hw
-      rw [mem_centralizer_singleton_iff] at hwc
-      refine ⟨e.symm ⟨w, hwP⟩, mem_centralizer_singleton_iff.mpr ?_, ?_⟩
-      · apply e.injective
-        apply Subtype.ext
-        rw [map_mul, map_mul, MulEquiv.apply_symm_apply, Subgroup.coe_mul, Subgroup.coe_mul]
-        exact hwc
-      · change ((e (e.symm ⟨w, hwP⟩) : P) : G') = w
-        rw [MulEquiv.apply_symm_apply]
-  rw [← hmap, Subgroup.card_map_of_injective hι]
 
 theorem card_centralizer_all_of_mulEquiv {G G' : Type*} [Group G] [Group G'] {P : Subgroup G'}
     (e : G ≃* P) (h : ∀ x ∈ P, orderOf x = 3 →

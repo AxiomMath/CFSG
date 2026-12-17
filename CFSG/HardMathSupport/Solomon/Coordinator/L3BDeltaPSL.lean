@@ -12,7 +12,6 @@ public import CFSG.HardMathSupport.Timmesfeld.Balance.Reduction
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.Families
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
@@ -20,8 +19,7 @@ public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
 public import CFSG.LocalAnalysis.GLTheoremB.SchreierTools
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.Defs
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -203,12 +201,12 @@ theorem localDeltaIn_eq_bot_inner_plane (h4 : 4 ≤ Nat.card F) (hpF : ¬ 3 ∣ 
   set ψ : MulAut (projectiveSL 3 F) ≃* MulAut (ProjectiveSpecialLinearGroup (Fin 3) F) :=
     (MulAut.congr θ.symm) with hψ
   have hψc : ∀ x : projectiveSL 3 F, ψ (MulAut.conj x) = MulAut.conj (θ.symm x) := fun x =>
-    congr_conj_apply θ.symm x
+    congr_conj_eq θ.symm x
   have hinj : Function.Injective
       (MulAut.conj : ProjectiveSpecialLinearGroup (Fin 3) F →* _) := by
     intro a b hab
     have h1 : MulAut.conj (θ a) = MulAut.conj (θ b) := by
-      rw [← congr_conj_apply θ, ← congr_conj_apply θ]
+      rw [← congr_conj_eq θ, ← congr_conj_eq θ]
       have h2 : ψ.symm (MulAut.conj a) = ψ.symm (MulAut.conj b) := by rw [hab]
       simpa [hψ] using h2
     exact θ.injective (CFSG.RankThree.RegularUnipotent.conj_injective_projectiveSL (k := F)

@@ -33,9 +33,6 @@ theorem amalgamRoots_mono {I J : Finset (Fin (Tag.rank .E7))} (h : I ⊆ J) :
   rintro γ ⟨j, hj, hγ⟩
   exact ⟨j, h hj, hγ⟩
 
-theorem iform_neg_right_E7 (θ v : Fin (Tag.rank .E7) → ℤ) : iform θ (-v) = -iform θ v := by
-  simp only [iform, Pi.neg_apply, mul_neg, Finset.sum_neg_distrib]
-
 theorem amalgamRoots_subset_orthRoots_iff {J : Finset (Fin (Tag.rank .E7))}
     {θ : Fin (Tag.rank .E7) → ℤ} :
     amalgamRoots J ⊆ orthRoots θ ↔ ∀ j ∈ J, iform θ (Pi.single j 1) = 0 := by

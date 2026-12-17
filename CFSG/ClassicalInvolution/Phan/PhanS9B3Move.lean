@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Phan.PhanS9B2Rot
+import CFSG.Mathlib.Algebra.Algebra.Field
 
 public section
 
@@ -41,8 +42,8 @@ theorem exists_norm_eq {n : K} (hn0 : n ≠ 0) (hn : D.τ n = n) : ∃ l : K, l 
 
 theorem exists_decomp (h2 : (2 : F) ≠ 0) (z : K) :
     ∃ z₁ z₂ : F, z = algebraMap F K z₁ + algebraMap F K z₂ * D.θ := by
-  have h2K := two_ne_zero_K (K := K) h2
-  have hθ0 := theta_ne_zero D
+  have h2K := CFSG.two_ne_zero_of (K := K) h2
+  have hθ0 := A0.theta_ne D
   obtain ⟨z₁, hz₁⟩ := D.fixed ((z + D.τ z) / 2) (by
     rw [map_div₀, map_add, D.tau_tau, map_ofNat]
     ring)
@@ -57,7 +58,7 @@ theorem exists_decomp (h2 : (2 : F) ≠ 0) (z : K) :
 
 theorem exists_decomp_left (h2 : (2 : F) ≠ 0) (z : K) :
     ∃ a b : F, z = algebraMap F K a - 2 * algebraMap F K b * D.θ := by
-  have h2K := two_ne_zero_K (K := K) h2
+  have h2K := CFSG.two_ne_zero_of (K := K) h2
   obtain ⟨z₁, z₂, hz⟩ := exists_decomp D h2 z
   refine ⟨z₁, -(z₂ / 2), ?_⟩
   rw [hz]
@@ -67,7 +68,7 @@ theorem exists_decomp_left (h2 : (2 : F) ≠ 0) (z : K) :
 
 theorem exists_decomp_right (h2 : (2 : F) ≠ 0) (z : K) :
     ∃ c d : F, z = -algebraMap F K d - algebraMap F K c * D.θ / 2 := by
-  have h2K := two_ne_zero_K (K := K) h2
+  have h2K := CFSG.two_ne_zero_of (K := K) h2
   obtain ⟨z₁, z₂, hz⟩ := exists_decomp D h2 z
   refine ⟨-(2 * z₂), -z₁, ?_⟩
   rw [hz]
@@ -91,15 +92,6 @@ section Conj
 
 variable {F K : Type} [Field F] [Field K] [Algebra F K] (D : KDat F K)
 
-theorem conjV_mk7 (x0 x1 x2 y0 y1 y2 z : K) :
-    conjV D (mk7 x0 x1 x2 y0 y1 y2 z) =
-      mk7 (D.τ x0) (D.τ x1) (D.τ x2) (D.τ y0) (D.τ y1) (D.τ y2) (D.τ z) := by
-  funext s
-  rcases s with i | i | ⟨⟩
-  · fin_cases i <;> rfl
-  · fin_cases i <;> rfl
-  · rfl
-
 end Conj
 
 end HA1
@@ -111,7 +103,7 @@ variable {F K : Type} [Field F] [Field K] [Algebra F K] (D : KDat F K) (h2 : (2 
 theorem exists_La1_move (α β : K) (hff : IsFF7 D (α • vE2 D + β • vE3 D)) :
     ∃ A : SL(2, F), ∃ c : K, c ≠ 0 ∧
       extK (La1 h2 A).toLinearMap (vE2 D) = c • (α • vE2 D + β • vE3 D) := by
-  have h2K := HA1.two_ne_zero_K (K := K) h2
+  have h2K := CFSG.two_ne_zero_of (K := K) h2
   have hθ := D.theta_sq
   have hy := HA1.add_vE23 D α β
   have hhrm : hrm D (α • vE2 D + β • vE3 D) (α • vE2 D + β • vE3 D) =

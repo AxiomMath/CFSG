@@ -18,14 +18,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
 
 namespace AutSt
 
-theorem normal_range_conj {S : Type*} [Group S] :
-    (MulAut.conj : S →* MulAut S).range.Normal :=
-  ⟨fun _ ⟨g, hg⟩ σ => ⟨σ g, by rw [← hg, mulAut_mul_conj_mul_inv]⟩⟩
-
-theorem units_map_entrywiseHom_one {τ : Tag} {K : Type} [Field K] (g : ModGL τ K) :
-    Units.map (entrywiseHom (1 : K ≃+* K).toRingHom) g = g :=
-  Units.ext (entrywise_id _)
-
 section Model
 
 
@@ -78,7 +70,7 @@ theorem odd_relIndex_inn_ker_E6 [Finite K] {f : ℕ} (hf : 1 ≤ f) (hK : Nat.ca
       (e6DiagHom K).range) :
     Odd ((MulAut.conj : adjointGroup .E6 K →* MulAut (adjointGroup .E6 K)).range.relIndex I) := by
   subst hI
-  have := normal_range_conj (S := adjointGroup .E6 K)
+  have := LocalAnalysis.RankThreeTheoremC.Hyp111.normal_range_conj (K := adjointGroup .E6 K)
   rw [Subgroup.relIndex_sup_left]
   exact Odd.of_dvd_nat (odd_card_range_e6DiagHom hf hK) (Subgroup.relIndex_dvd_card _ _)
 
@@ -92,7 +84,7 @@ theorem exists_conj_of_mem_ker [Finite K] [CharP K 2] {α : MulAut (adjointGroup
         k * (w * xPar (rootOperatorFamily .E6) (Pi.single (e6Node 1) 1) (1 : K) * w⁻¹) * k⁻¹ := by
   have hαN : α = MulAut.conj g * exactNormalAut .E6 K a 1 0 :=
     eq_conj_mul_exactNormalAut_of_apply (σ := 1) (ε := 0) fun h => by
-      rw [hα h, exactQ_zero, units_map_entrywiseHom_one, inv_one, mul_one, mul_one]
+      rw [hα h, exactQ_zero, LieType.Chevalley.units_map_entrywiseHom_one_ringEquiv, inv_one, mul_one, mul_one]
   have h1 : α (xPar (rootOperatorFamily .E6) (Pi.single (e6Node 1) 1) (1 : K)) =
       g * xPar (rootOperatorFamily .E6) (Pi.single (e6Node 1) 1) (a (e6Node 1) : K) * g⁻¹ := by
     rw [hαN, MulAut.mul_apply, MulAut.conj_apply,
@@ -152,7 +144,7 @@ theorem autModel_E6 [Finite K] {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f
     rintro _ ⟨a, rfl⟩
     refine (hker _).2 ⟨1, a, fun h => ?_⟩
     change (exactNormalAut .E6 K a 1 0 h : ModGL .E6 K) = _
-    simp only [coe_exactNormalAut, exactQ_zero, units_map_entrywiseHom_one, OneMemClass.coe_one,
+    simp only [coe_exactNormalAut, exactQ_zero, LieType.Chevalley.units_map_entrywiseHom_one_ringEquiv, OneMemClass.coe_one,
       mul_one, inv_one, one_mul]
   have hkerle : Θ.ker ≤
       (MulAut.conj : adjointGroup .E6 K →* MulAut (adjointGroup .E6 K)).range ⊔
@@ -161,7 +153,7 @@ theorem autModel_E6 [Finite K] {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f
     obtain ⟨g, a, hga⟩ := (hker α).1 hα
     have e : α = MulAut.conj g * exactNormalAut .E6 K a 1 0 :=
       eq_conj_mul_exactNormalAut_of_apply (σ := 1) (ε := 0) fun h => by
-        rw [hga h, exactQ_zero, units_map_entrywiseHom_one, inv_one, mul_one, mul_one]
+        rw [hga h, exactQ_zero, LieType.Chevalley.units_map_entrywiseHom_one_ringEquiv, inv_one, mul_one, mul_one]
     rw [e]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨g, rfl⟩) (Subgroup.mem_sup_right ⟨a, rfl⟩)
   refine autModel_of_hom Θ (e6FieldGraph K) hInn

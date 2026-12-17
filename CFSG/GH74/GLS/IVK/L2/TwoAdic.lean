@@ -6,21 +6,11 @@ public import Mathlib.Data.Nat.Totient
 public import Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
 namespace CFSG.GH74.GLS.IVK
-
-theorem padicValNat_two_two_mul_odd {m : ℕ} (hm : Odd m) : padicValNat 2 (2 * m) = 1 := by
-  have h2 : (2 : ℕ) ≠ 0 := by norm_num
-  have hm0 : m ≠ 0 := by rintro rfl; simp at hm
-  rw [Nat.padicValNat_def, Nat.multiplicity_mul h2 hm0,
-    Nat.multiplicity_self (by norm_num : 1 < 2)]
-  have : ¬ 2 ∣ m := by
-    rintro ⟨c, hc⟩
-    obtain ⟨k, hk⟩ := hm
-    omega
-  rw [multiplicity_eq_zero_of_not_dvd this]
 
 theorem padicValNat_two_pow_four_sq_sub_one {a : ℕ} (ha : Odd a) (ha1 : 1 < a) :
     padicValNat 2 ((a ^ 4) ^ 2 - 1) = padicValNat 2 (a ^ 2 - 1) + 2 := by

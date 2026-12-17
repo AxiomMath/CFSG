@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenBN.Tits.I21LDich
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21LCaseE
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21LCaseA
 public import CFSG.GF2Type.Smith1980Orth.W4SigmaGL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -38,18 +40,6 @@ theorem thm107_two_elements_pow_eight (H : HypYW ρ t u x h) :
   apply H.inj
   rw [map_pow, map_one]
   simpa using this
-
-omit [Finite Y] in
-theorem thm107_closure_pair_inv (t u : Y) : closure ({t, u⁻¹} : Set Y) = closure {t, u} := by
-  refine le_antisymm ((Subgroup.closure_le _).2 ?_) ((Subgroup.closure_le _).2 ?_)
-  · rintro g (rfl | rfl)
-    · exact subset_closure (by simp)
-    · exact inv_mem (subset_closure (by simp))
-  · rintro g (rfl | rfl)
-    · exact subset_closure (by simp)
-    · have : g = (g⁻¹)⁻¹ := (inv_inv g).symm
-      rw [this]
-      exact inv_mem (subset_closure (by simp))
 
 omit [Finite Y] in
 theorem thm107_closure_triple_inv (t u x : Y) :
@@ -102,7 +92,7 @@ theorem thm107_exists_u_sq (H : HypYW ρ t u x h) :
         exact H.sec.sq_ne
       · have := H.sec.sylow
         unfold secTwoR at this ⊢
-        rwa [thm107_closure_pair_inv]
+        rwa [closure_pair_inv]
 
 theorem thm_10_7 (H : HypYW ρ t u x h) :
     ((Nonempty (normalClosure ({x} : Set Y) ≃* alternatingGroup (Fin 6)) ∧

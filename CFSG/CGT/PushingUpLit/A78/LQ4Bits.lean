@@ -36,6 +36,7 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -91,13 +92,9 @@ theorem dec4_val {w : ℕ} (h : w < 16) : (dec4 w).1 = w := Nat.mod_eq_of_lt h
 
 theorem dec4_val' (v : Bits 4) : dec4 v.1 = v := Subtype.ext (dec4_val v.lt16)
 
-theorem xor_lt16 {a b : ℕ} (ha : a < 16) (hb : b < 16) : a ^^^ b < 16 := by
-  have := Nat.xor_lt_two_pow (n := 4) (x := a) (y := b) (by simpa using ha) (by simpa using hb)
-  simpa using this
-
 theorem dec4_xor {v w : ℕ} (hv : v < 16) (hw : w < 16) : dec4 (v ^^^ w) = dec4 v * dec4 w := by
   apply Subtype.ext
-  rw [dec4_val (xor_lt16 hv hw), Bits.val_mul, dec4_val hv, dec4_val hw]
+  rw [dec4_val (xor_lt_sixteen hv hw), Bits.val_mul, dec4_val hv, dec4_val hw]
 
 theorem dec4_zero : dec4 0 = 1 := Subtype.ext rfl
 

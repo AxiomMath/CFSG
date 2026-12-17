@@ -37,7 +37,7 @@ theorem lemma96 {G : Type} [Group G] [Finite G] {p q : ℕ} {B : Subgroup G} {x 
   have hX : CFSG.Open.IsKGroup ↥(cx x) := isKGroup_cx hc hC.h.ne_one
   have hnoGB : ¬ IsGB 3 B L :=
     notIsGB_of_I269 hc hin.l94.lbal hin.l94.i269 hC.h
-      (catalogIs_mono L96.isList107_le_isList269 hlist)
+      (S10.catalogIs_imp L96.isList107_le_isList269 hlist)
   have hodd_cx : Odd (Nat.card (GLAPPrimeCoreOf 3 (cx x))) :=
     odd_core_of_not_isGB hc hin.l94.l93 hC.h hnoGB
   have hodd : Odd (Nat.card (GLAPPrimeCoreOf 3 L)) := by

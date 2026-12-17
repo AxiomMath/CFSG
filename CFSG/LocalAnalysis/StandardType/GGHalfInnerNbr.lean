@@ -73,7 +73,7 @@ theorem nbr_eq_of_alphaInner {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : S
       exact pComponent_conj_eq_of_perfect_common hPC hJK' hrnorm hP hJperf h3J
     have hRN : R ≤ Subgroup.normalizer (K' : Set G) := by
       intro r hr
-      exact mem_normalizer_iff_map_conj.mpr (hK'r r hr)
+      exact sz32b_mem_normalizer_iff_map.mpr (hK'r r hr)
     have hRCJ : R ≤ Subgroup.centralizer (J : Set G) := by
       intro r hr
       rw [Subgroup.mem_centralizer_iff]

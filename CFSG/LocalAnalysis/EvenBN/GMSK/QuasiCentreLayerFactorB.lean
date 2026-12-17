@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergBVSp6NonnormalLayer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.GroupTheory.LocalCores.Layer
 
 public section
 
@@ -11,16 +13,6 @@ open Subgroup CFSG.Blueprint
 section QcFactorB
 
 variable {H : Type*} [Group H]
-
-theorem qcMulSelf {a : H} (ha : orderOf a = 2) : a * a = 1 := by
-  rw [← pow_two, ← ha, pow_orderOf_eq_one]
-
-theorem qcConjConj {a : H} (ha : orderOf a = 2) (x : H) : a * (a * x * a⁻¹) * a⁻¹ = x := by
-  have haa := qcMulSelf ha
-  have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_right haa
-  rw [hainv]
-  calc a * (a * x * a) * a = (a * a) * x * (a * a) := by group
-    _ = x := by rw [haa, one_mul, mul_one]
 
 theorem qcPairCentreBot {a : H} (ha : orderOf a = 2) {K J : Subgroup H} (hKs : IsSimpleGroup K)
     (hZ : center K = ⊥) [Nontrivial J]
@@ -83,7 +75,7 @@ theorem qcPairCentreBot {a : H} (ha : orderOf a = 2) {K J : Subgroup H} (hKs : I
   have hδrange : δ.range = (K ⊔ K₁) ⊓ centralizer ({a} : Set H) := by
     apply le_antisymm
     · rintro _ ⟨x, rfl⟩
-      refine ⟨(K ⊔ K₁).mul_mem (mem_sup_left x.2) (mem_sup_right (hc₁ x x.2)), (hcfix _).1 ?_⟩
+      refine ⟨(K ⊔ K₁).mul_mem (Subgroup.mem_sup_left x.2) (Subgroup.mem_sup_right (hc₁ x x.2)), (hcfix _).1 ?_⟩
       rw [hδ, map_mul, hcc]
       exact (hcomm x x.2 (c x) (hc₁ x x.2)).symm
     · rintro d ⟨hd, hda⟩
@@ -172,7 +164,7 @@ theorem quasi_layer_factor_of_le_pair {H : Type} [Group H] [Finite H]
     center J = ⊥ ∨
       (IsSimpleGroup ↥K ∧ a ∈ normalizer (K : Set H) ∧ J ≤ K ∧ ∃ d ∈ K, a⁻¹ * d * a ≠ d) := by
   have hZK : center K = ⊥ :=
-    CFSG.LocalAnalysis.SteinbergBV.OneOrTwoLayer.center_eq_bot_of_fitting_eq_bot hF hK
+    EvenSporadicStandard.TwoHS.GH312.center_component_eq_bot' hF hK
   have hKs : IsSimpleGroup K :=
     (CFSG.LocalAnalysis.SteinbergBV.OneOrTwoLayer.isSimpleGroup_of_isComponent hK hZK).1
   have hJq' : CFSG.IsQuasisimple ↥J :=

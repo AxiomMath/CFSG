@@ -48,7 +48,7 @@ theorem mem_Mfr_iff_sigmaAct
 theorem n6vec_three :
     n6vec 3 = sW := by
   rw [n6vec, sW, pairW23_eq_decW]
-  exact congrArg decW n6Vec_one_three.2
+  exact congrArg decW Certificates.certificate16040.2
 
 theorem n6vec_one :
     n6vec 1 = wFr + sW := by

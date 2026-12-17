@@ -22,7 +22,6 @@ public import CFSG.GH74.Statements
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20Alt
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltMain
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONCAutSix
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONNotIso
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Down
@@ -80,7 +79,6 @@ public import CFSG.Quasithin.EmptyFaithful.S1421Defs
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Quasithin.H13.A5S1326
 public import CFSG.Quasithin.H13.A5Top
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 public import CFSG.Quasithin.Vol2.Ch11StatementsB
@@ -97,7 +95,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
 public import Certificates.Certificate10
-public import Certificates.Certificate10050
 public import Certificates.Certificate11
 public import Certificates.Certificate12
 public import Certificates.Certificate13660
@@ -114,9 +111,12 @@ public import Certificates.Certificate8
 public import Certificates.Certificate8117
 public import Certificates.Certificate9
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import Certificates.Kernel.SporSch.Th.Plane2320
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+public import Certificates.Certificate7014
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -172,7 +172,7 @@ theorem kd147c_inner_class (hT : rootDiagUnit Tag.G2 a ∈ S.D.torus)
     rationalComponent_eq_range_componentRootSpanT S hT i hs hmin σ z hnorm hz hsL
   have hR : f.range = rationalComponent S.ρ S.Γ (rootCharHom a) i :=
     le_antisymm (hf2 (Subgroup.isPerfect_iff.1 hperfC)) hf1
-  refine ⟨hR ▸ isQuasisimple_range_of_ker_le_center hQS f hker, ?_⟩
+  refine ⟨hR ▸ GH74.Generic.S1.isQuasisimple_range_of_ker hQS f hker, ?_⟩
   have hΨ := isRootComponent_componentRoots (χ := rootCharHom a) i
   have hγroot : IsRoot Tag.G2 γ := hΨ.isRoot γ hγ
   have hnγ : -γ ∈ componentRoots (rootCharHom a) i := hΨ.neg_mem γ hγ
@@ -185,7 +185,7 @@ theorem kd147c_inner_class (hT : rootDiagUnit Tag.G2 a ∈ S.D.torus)
           rootSubgroup Tag.G2 (fixSubfield σ) α) γ hγ)
         (le_iSup₂ (f := fun α (_ : α ∈ componentRoots (rootCharHom a) i) =>
           rootSubgroup Tag.G2 (fixSubfield σ) α) (-γ) hnγ)
-    rw [← CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot hγroot] at hle
+    rw [← ComponentClassification.ExcSelector.range_rootSL2_eq hγroot] at hle
     exact hle ⟨A, rfl⟩
   let m₁ : ↥(componentRootSpan (fixSubfield σ) (rootCharHom a) i) :=
     ⟨rootSL2 Tag.G2 (fixSubfield σ) γ (kd147cM (fixSubfield σ)), hmem _⟩
@@ -205,7 +205,7 @@ theorem kd147c_inner_class (hT : rootDiagUnit Tag.G2 a ∈ S.D.torus)
   have hfm₁ : f m₁ ≠ 1 := fun h => hm₁nc (hker h)
   have hfm₃ : (f m₁) ^ 3 = 1 := by rw [← map_pow, hm₁3, map_one]
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact kd147c_three_dvd_card (hR ▸ (⟨m₁, rfl⟩ : f m₁ ∈ f.range)) (orderOf_eq_prime hfm₃ hfm₁)
+  exact three_dvd_card_of_orderOf (hR ▸ (⟨m₁, rfl⟩ : f m₁ ∈ f.range)) (orderOf_eq_prime hfm₃ hfm₁)
 
 theorem kd147c_suN_class (hT : rootDiagUnit Tag.G2 a ∈ S.D.torus)
     (hTp : rootDiagUnit Tag.G2 a ^ 3 = 1) (h3L : ((3 : ℕ) : L) ≠ 0)
@@ -278,7 +278,7 @@ theorem kd147c_suN_class (hT : rootDiagUnit Tag.G2 a ∈ S.D.torus)
     have hCperf : Group.IsPerfect ↥(SU₃fix σQ) := hCq.1
     have hRf : f.range = rationalComponent S.ρ S.Γ (rootCharHom a) i :=
       le_antisymm (hf2 hCperf) hf1
-    refine ⟨hRf ▸ isQuasisimple_range_of_ker_le_center hCq f hfker, ?_⟩
+    refine ⟨hRf ▸ GH74.Generic.S1.isQuasisimple_range_of_ker hCq f hfker, ?_⟩
     have hCmem : ∀ Y : SL(3, L), Y ∈ SU₃fix σQ ↔
         stdUnitary σQ.toRingHom Y = Y := fun Y => by
       rw [CFSG.RankThree.Classical2.mem_fixSubgroup, stdUnitaryEquiv_apply]
@@ -294,7 +294,7 @@ theorem kd147c_suN_class (hT : rootDiagUnit Tag.G2 a ∈ S.D.torus)
     have hfP : f P₁ ≠ 1 := fun h => hPnc (hfker h)
     have hfP₃ : (f P₁) ^ 3 = 1 := by rw [← map_pow, hP₃, map_one]
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-    exact kd147c_three_dvd_card (hRf ▸ (⟨P₁, rfl⟩ : f P₁ ∈ f.range)) (orderOf_eq_prime hfP₃ hfP)
+    exact three_dvd_card_of_orderOf (hRf ▸ (⟨P₁, rfl⟩ : f P₁ ∈ f.range)) (orderOf_eq_prime hfP₃ hfP)
 
 theorem kd147c_rootDiagUnit_pow_three (hap : ∀ i, a i ^ 3 = 1) :
     rootDiagUnit Tag.G2 a ^ 3 = 1 := by
@@ -335,7 +335,7 @@ theorem kd147c_glaPComponent_of_rational {C : Type} [Group C] [Finite C]
   set R := rationalComponent S.ρ S.Γ (rootCharHom a) i with hR
   obtain ⟨hle, hsub⟩ := langSubnormal_of_mem_torus S hT i
   have hcompR : IsComponentOf R (S.Γ ⊓ Subgroup.centralizer {d}) :=
-    ⟨hle, (CFSG.Open.IsSubnormal.iff_subgroupOf hle).2 hsub, open_isQuasisimple hq⟩
+    ⟨hle, (CFSG.Open.IsSubnormal.iff_subgroupOf hle).2 hsub, T263.DX.open_of_native hq⟩
   have hCdrange : S.Γ ⊓ Subgroup.centralizer {d} ≤ ι.range := fun y hy => by
     rw [hrange]
     exact (Subgroup.mem_inf.1 hy).1
@@ -372,35 +372,6 @@ end Classes
 
 section Setup
 
-theorem kd147c_baseChangeGL_mem {τ : Tag} {K₁ K₂ : Type} [Field K₁] [Field K₂] (f : K₁ →+* K₂)
-    {g : ModGL τ K₁} (hg : g ∈ adjointGroup τ K₁) :
-    baseChangeGL f g ∈ adjointGroup τ K₂ := by
-  induction hg using Subgroup.closure_induction with
-  | mem y hy =>
-    obtain ⟨i, c, h | h⟩ := hy
-    · rw [show y = xUnit τ K₁ i c from Units.ext h, baseChangeGL_xUnit]
-      exact xUnit_mem_adjointGroup _ _
-    · rw [show y = yUnit τ K₁ i c from Units.ext h, baseChangeGL_yUnit]
-      exact yUnit_mem_adjointGroup _ _
-  | one => simp
-  | mul x y _ _ hx hy => simpa using mul_mem hx hy
-  | inv x _ hx => simpa using inv_mem hx
-
-theorem kd147c_natCast_ne_zero {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime)
-    (hpK : ¬ p ∣ Nat.card K) : ((p : ℕ) : AlgebraicClosure K) ≠ 0 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, hℓ, hn⟩ := FiniteField.card K (ringChar K)
-  have : CharP K (ringChar K) := ringChar.charP K
-  have : CharP (AlgebraicClosure K) (ringChar K) :=
-    charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective _
-  rw [Ne, CharP.cast_eq_zero_iff (AlgebraicClosure K) (ringChar K)]
-  intro h
-  have hpe : ringChar K = p := (Nat.prime_dvd_prime_iff_eq hℓ hp).1 h
-  apply hpK
-  rw [Nat.card_eq_fintype_card, hn, hpe]
-  exact dvd_pow_self p n.pos.ne'
-
 theorem kd147c_langSetup {K : Type} [Field K] [Finite K] (hpK : ¬ 3 ∣ Nat.card K)
     (hq4 : 4 ≤ Nat.card K) (x : ↥(adjointGroup Tag.G2 K)) (hx : orderOf x = 3) :
     ∃ (S : LangSetup Tag.G2 (AlgebraicClosure K) 3) (a : Fin Tag.G2.rank → (AlgebraicClosure K)ˣ)
@@ -418,7 +389,7 @@ theorem kd147c_langSetup {K : Type} [Field K] [Finite K] (hpK : ¬ 3 ∣ Nat.car
     rw [h, orderOf_one] at hx
     omega
   have hhL : baseChangeGL (algebraMap K (AlgebraicClosure K)) (x : ModGL Tag.G2 K) ∈
-      adjointGroup Tag.G2 (AlgebraicClosure K) := kd147c_baseChangeGL_mem _ x.2
+      adjointGroup Tag.G2 (AlgebraicClosure K) := Quasithin.R3c18.baseChangeGL_mem_adj _ x.2
   obtain ⟨S, a, ι, hSq, -, hT, hap, -, hinj, hrange, hconj⟩ :=
     exists_langSetup_of_inner_untw (Or.inl rfl) Nat.prime_three hpK (Or.inr hq4) hmon hperf
       (MulAut.conj x) (x : ModGL Tag.G2 K) hhL
@@ -434,7 +405,7 @@ theorem kd147c_component {K : Type} [Field K] [Finite K] (hpK : ¬ 3 ∣ Nat.car
         3 ∣ Nat.card R := by
   obtain ⟨S, a, ι, hSq, hT, hap, hinj, hrange, hconj⟩ := kd147c_langSetup hpK hq4 x hx
   obtain ⟨i, hq, h3⟩ := kd147c_exists_class S hT hap
-    (kd147c_natCast_ne_zero Nat.prime_three hpK) (by rw [hSq]; exact hq4)
+    (natCast_ne_zero_algebraicClosure Nat.prime_three hpK) (by rw [hSq]; exact hq4)
   exact ⟨_, kd147c_glaPComponent_of_rational S hT ι hinj hrange hconj i hq h3⟩
 
 end Setup

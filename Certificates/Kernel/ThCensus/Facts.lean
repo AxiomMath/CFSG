@@ -61,8 +61,8 @@ include hφ ha hb
 omit [Finite G] hφ in
 theorem regs_elem : ∀ r, 0 < r → r < nreg → ∃ u : G, φ u = pkMat (RB r) := by
   have hk := CFSG.KD.ThS.k0
-  obtain ⟨hL1, hL⟩ := Dce.andB_iff.1 ch17305L
-  obtain ⟨hL2, -⟩ := Dce.andB_iff.1 hL
+  obtain ⟨hL1, hL⟩ := Spec.stAndB.1 ch17305L
+  obtain ⟨hL2, -⟩ := Spec.stAndB.1 hL
   let Qp : ℕ → Prop := fun k => ∃ u : G, φ u = pkMat (RB k)
   have hmul : ∀ r x y, Qp x → Qp y → RB r = mulB CFSG.KD.ThS.c CFSG.KD.ThS.rm (RB x) (RB y) →
       Qp r := by
@@ -111,15 +111,15 @@ theorem census_facts {Z S U : G} (hZ : φ Z = pkMat (RB regZ)) (hS : φ S = pkMa
         (C = Z ∨ C = Z ^ 2 ∨ C = S ∨ C = S ^ 2 ∨ C = U ∨ C = U ^ 2) ∧ k * C * k⁻¹ = x := by
   have hk := CFSG.KD.ThS.k0
   have hreg := regs_elem ha hb
-  obtain ⟨-, hL⟩ := Dce.andB_iff.1 ch17305L
-  obtain ⟨-, hL⟩ := Dce.andB_iff.1 hL
-  obtain ⟨hpr, hL⟩ := Dce.andB_iff.1 hL
-  obtain ⟨hX1, hL⟩ := Dce.andB_iff.1 hL
-  obtain ⟨hX2, hL⟩ := Dce.andB_iff.1 hL
-  obtain ⟨hB2, -⟩ := Dce.andB_iff.1 hL
+  obtain ⟨-, hL⟩ := Spec.stAndB.1 ch17305L
+  obtain ⟨-, hL⟩ := Spec.stAndB.1 hL
+  obtain ⟨hpr, hL⟩ := Spec.stAndB.1 hL
+  obtain ⟨hX1, hL⟩ := Spec.stAndB.1 hL
+  obtain ⟨hX2, hL⟩ := Spec.stAndB.1 hL
+  obtain ⟨hB2, -⟩ := Spec.stAndB.1 hL
   have below : ∀ r, regBelow r nreg = true → ∃ u : G, φ u = pkMat (RB r) := by
     intro r hr
-    obtain ⟨h1, h2⟩ := Dce.andB_iff.1 hr
+    obtain ⟨h1, h2⟩ := Spec.stAndB.1 hr
     exact hreg r (Nat.blt_eq.mp h1) (Nat.blt_eq.mp h2)
   have hprs := SylowOrbit.regsIn_spec hpr
   have hex : ∀ k, ∃ u : G, k < 10 → φ u = pkMat (RB (regAt pr k)) := by
@@ -143,14 +143,14 @@ theorem census_facts {Z S U : G} (hZ : φ Z = pkMat (RB regZ)) (hS : φ S = pkMa
   have hconj : ∀ i j, i < j → j < 10 → (g i)⁻¹ * g j * g i ∈ SylowPc.pcSub g 10 (i + 1) :=
     fun i j hij hj => (hpc i j hij.le hj).2 hij
   have hup := SylowPc.pc_card_dvd φ hφ hk (by norm_num) (by norm_num) g hg hpw hrun
-  obtain ⟨hnb, hbl⟩ := Dce.andB_iff.1 ch17305G
+  obtain ⟨hnb, hbl⟩ := Spec.stAndB.1 ch17305G
   have hnb' : nb = 7 := Nat.eq_of_beq_eq_true hnb
   have hblk : ∀ b' < nb, SylowOrbit.BlockOK RB CFSG.KD.ThS.rm pr 10 3 bl b' := by
     intro b' hb'
     have h := ch17305Ball b' (lt_of_lt_of_eq hb' hnb')
-    obtain ⟨h1, h2⟩ := Dce.andB_iff.1 h
-    obtain ⟨h3, h4⟩ := Dce.andB_iff.1 h2
-    obtain ⟨h5, h6⟩ := Dce.andB_iff.1 h4
+    obtain ⟨h1, h2⟩ := Spec.stAndB.1 h
+    obtain ⟨h3, h4⟩ := Spec.stAndB.1 h2
+    obtain ⟨h5, h6⟩ := Spec.stAndB.1 h4
     exact ⟨fun k => PTS (boff.getD b' 0 + k), btree.getD b' [], bsrt.getD b' [], _,
       lt_of_inLayout h1, h3, Nat.eq_of_beq_eq_true h5, rfl, Nat.eq_of_beq_eq_true h6⟩
   have hlow := SylowOrbit.pow_le_card_closure hk hφ hg hbl hblk
@@ -162,7 +162,7 @@ theorem census_facts {Z S U : G} (hZ : φ Z = pkMat (RB regZ)) (hS : φ S = pkMa
       vecB CFSG.KD.ThS.rm (PTS (ooff + p)) (RB (regAt pr k)) =
         PTS (ooff + (tab.getD k []).getD p 0) := by
     intro k hk'
-    obtain ⟨h1, h2⟩ := Dce.andB_iff.1 (ch17305Oall k hk')
+    obtain ⟨h1, h2⟩ := Spec.stAndB.1 (ch17305Oall k hk')
     have hlen : (tab.getD k []).length = 243 := by
       rw [← lenN_eq]
       exact Nat.eq_of_beq_eq_true h1
@@ -181,11 +181,11 @@ theorem census_facts {Z S U : G} (hZ : φ Z = pkMat (RB regZ)) (hS : φ S = pkMa
       change pkVec (PTS (ooff + (tab.getD k []).getD p 0)) =
         Matrix.vecMul (pkVec (PTS (ooff + p))) (φ (g k))
       rw [← h3, pkVec_vecB hk, hg k hk'])
-  obtain ⟨hD, hD'⟩ := Dce.andB_iff.1 ch17305D
-  obtain ⟨-, hD'⟩ := Dce.andB_iff.1 hD'
-  obtain ⟨-, hD'⟩ := Dce.andB_iff.1 hD'
-  obtain ⟨ho0, hD'⟩ := Dce.andB_iff.1 hD'
-  obtain ⟨ho1, ho2⟩ := Dce.andB_iff.1 hD'
+  obtain ⟨hD, hD'⟩ := Spec.stAndB.1 ch17305D
+  obtain ⟨-, hD'⟩ := Spec.stAndB.1 hD'
+  obtain ⟨-, hD'⟩ := Spec.stAndB.1 hD'
+  obtain ⟨ho0, hD'⟩ := Spec.stAndB.1 hD'
+  obtain ⟨ho1, ho2⟩ := Spec.stAndB.1 hD'
   have hinj : ∀ p < 243, ∀ q < 243, vec p = vec q → p = q := by
     intro p hp q hq e
     have hs := (CFSG.Certificates.DceLoop.sortRun_spec (get := fun j => PTS (ooff + j)) (qb := 8)
@@ -203,13 +203,13 @@ theorem census_facts {Z S U : G} (hZ : φ Z = pkMat (RB regZ)) (hS : φ S = pkMa
     conj_spec hstep hinj (Nat.blt_eq.mp ho0) (Nat.blt_eq.mp ho1) (Nat.blt_eq.mp ho2)
       hsurj hmove hrec hx h3
   have hpwS := SylowPc.pw_spec φ hk g hg hpw
-  obtain ⟨hI1, hI⟩ := Dce.andB_iff.1 ch17305I
-  obtain ⟨hI2, hI⟩ := Dce.andB_iff.1 hI
-  obtain ⟨hI3, hI⟩ := Dce.andB_iff.1 hI
-  obtain ⟨hI4, hI⟩ := Dce.andB_iff.1 hI
-  obtain ⟨hI5, hI⟩ := Dce.andB_iff.1 hI
-  obtain ⟨hI6, hI⟩ := Dce.andB_iff.1 hI
-  obtain ⟨-, hI8⟩ := Dce.andB_iff.1 hI
+  obtain ⟨hI1, hI⟩ := Spec.stAndB.1 ch17305I
+  obtain ⟨hI2, hI⟩ := Spec.stAndB.1 hI
+  obtain ⟨hI3, hI⟩ := Spec.stAndB.1 hI
+  obtain ⟨hI4, hI⟩ := Spec.stAndB.1 hI
+  obtain ⟨hI5, hI⟩ := Spec.stAndB.1 hI
+  obtain ⟨hI6, hI⟩ := Spec.stAndB.1 hI
+  obtain ⟨-, hI8⟩ := Spec.stAndB.1 hI
   have hnr : lenN reps = 56 := Nat.eq_of_beq_eq_true hI1
   have hnt : tgts.length = 28 := by
     rw [← lenN_eq]
@@ -221,8 +221,8 @@ theorem census_facts {Z S U : G} (hZ : φ Z = pkMat (RB regZ)) (hS : φ S = pkMa
     ⟨a, ha⟩ ⟨b, hb⟩ (below _ hB2) (below _ hX1) (below _ hX2) hnt
     (by rw [← lenN_eq, hnr]) hI3 hI4 (fun j hj => ch17305Call j hj)
     (fun j hj => ch17305Kall j hj) (fun k hk' => ch17305Fall k (lt_of_lt_of_eq hk' hfl)) hI6 hI8
-  obtain ⟨hz1, hz⟩ := Dce.andB_iff.1 ch17305Z
-  obtain ⟨hs1, hu1⟩ := Dce.andB_iff.1 hz
+  obtain ⟨hz1, hz⟩ := Spec.stAndB.1 ch17305Z
+  obtain ⟨hs1, hu1⟩ := Spec.stAndB.1 hz
   refine ⟨ord3_spec hk hφ hZ hz1, ord3_spec hk hφ hS hs1, ord3_spec hk hφ hU hu1,
     SylowPc.pcSub g 10 0, hcard, fun x hx ho => ?_⟩
   rw [hnr] at hconjQ

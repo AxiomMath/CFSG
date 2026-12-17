@@ -23,7 +23,7 @@ theorem claim36 (hFV : FactsVM) (hPT : FactPointTrans) (hyp : Hyp11 G T L I n)
   have hTS : QuasithinUnique.IsSylowTwoOf T (Subgroup.normalizer (VM T L I : Set G)) :=
     isSylowTwoOf_of_quasithinIsSylowTwo hyp.fsu.sylow hfl.T_le_W
   obtain ⟨k, hkT, hnck, -, hky⟩ :=
-    exists_sym_gen hTS (B2F.isPGroup_of_isElemAbelian hfl.elemW) hBT hnc hWN
+    exists_sym_gen hTS (G92.isPGroup_two_of_elem hfl.elemW) hBT hnc hWN
   have hrank := hFV.offender G L (fsuV T I) (VM T L I) ⊤ T V₁ V₂ n hfl _ hkT
     (E3.isElemAbelian_conjSubgroup hfl.elemW k) (aSet_VM hfl hs hkT hnck)
   have hcV := hfl.cV
@@ -129,7 +129,7 @@ theorem claim36 (hFV : FactsVM) (hPT : FactPointTrans) (hyp : Hyp11 G T L I n)
     exact fun h => hm1 (conjSubgroup_eq_bot_iff.mp h)
   obtain ⟨hVEV, hVEst, hVEidx⟩ := hRE.resolve_left hVE1
   have hcard : Nat.card ↥P = 2 ^ n := by
-    rw [← E3.card_conjSubgroup P y'⁻¹, ← hVE, ← Subgroup.relIndex_bot_left, ← hcV, hVEidx]
+    rw [← S153E.card_conjSubgroup153 P y'⁻¹, ← hVE, ← Subgroup.relIndex_bot_left, ← hcV, hVEidx]
   have hPidx : (V ⊓ Subgroup.centralizer (L : Set G)).relIndex P = 2 ^ n := by
     rw [hcV, Subgroup.relIndex_bot_left, hcard]
   obtain ⟨l, hl, hlP⟩ := hPT G L V ⊤ T V₁ V₂ n hfl.toFlag24 P (by rw [hcV]; exact bot_le)
@@ -157,6 +157,6 @@ theorem claim36 (hFV : FactsVM) (hPT : FactPointTrans) (hyp : Hyp11 G T L I n)
   intro v hv
   rw [Subgroup.mem_centralizer_iff]
   intro w hw
-  exact B2F.isElemAbelian_comm hfl.elem hw hv
+  exact LocalAnalysis.RankThreeTheoremC.parity_comm hfl.elem hw hv
 
 end CFSG.Quasithin.Vol2.Ch11.SecB

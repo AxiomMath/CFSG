@@ -28,7 +28,7 @@ theorem fixS_of (h1222 : Stmt12_2_2) (h12213 : Stmt12_2_13) (hFixS : G11.SzG11S.
   obtain ⟨k, hk, hkN, hkY⟩ := L128P.exists_conjugate_eq hs.hyp hs.v1 hg hgN
   obtain ⟨hTW, hTZ⟩ := L128P.T_le_normalizer_w128 h1222 h12213 hs
   rw [hkY _ hTW, hkY _ hTZ]
-  have h3 := L14312.twelve_three_of_eq S ⟨hk, hkN⟩ (L128P.uA_eq h1222 hs) D
+  have h3 := L128A.g111_of_eq S ⟨hk, hkN⟩ (L128P.uA_eq h1222 hs) D
     (L128P.four_lt_relIndex h1222 h12213 hs) ha haV₁
   exact ⟨h3, hFixS D.V D.B _ (D.π a) _ _ _ h3 (L128P.isQuotientOfSQTK_img hs D)⟩
 
@@ -51,7 +51,7 @@ theorem data_of (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) (h1222 : Stmt12_2_2
   obtain ⟨-, -, -, hV1, -⟩ := hV G T L V h.hyp h.fsu
   have hV₂4 : Nat.card V₂ = 4 := hV₂.1.2.1
   have hlt12 : fsuV1 T V < V₂ := lt_of_le_of_ne hV₂.2 fun he => by rw [he] at hV1; omega
-  obtain ⟨a, haV₂, ha1⟩ := IsConcreteLE.exists_of_lt hlt12
+  obtain ⟨a, haV₂, ha1⟩ := exists_mem_notMem_of_lt hlt12
   obtain ⟨H, hconc⟩ := fixS_of h1222 h12213 hFixS hs hgP hgN haV₂ ha1 D
   refine ⟨a, H, hconc, ?_, ?_⟩
   ·

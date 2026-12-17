@@ -4,16 +4,12 @@ public import CFSG.Walter.J1.Uniform
 public import CFSG.Walter.J1.CosetClassify
 public import CFSG.Walter.J1.HThree
 public import CFSG.Walter.J1.InvCount
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.Walter.J1
-
-theorem sum_card_filter_comm {α β : Type*} (X : Finset α) (U : Finset β) (R : α → β → Prop)
-    [∀ a b, Decidable (R a b)] :
-    ∑ u ∈ U, (X.filter (fun x => R x u)).card = ∑ x ∈ X, (U.filter (fun u => R x u)).card := by
-  simp only [Finset.card_filter]
-  exact Finset.sum_comm
 
 namespace JankoHyp
 
@@ -69,7 +65,7 @@ theorem sum_invOrd_eq [Fintype G] (H : Subgroup G) (k : ℕ) :
       ∑ x ∈ Finset.univ.filter (fun x : G => x ∈ H ∧ orderOf x = k),
         {u : G | (orderOf u = 2 ∧ u ∉ H) ∧ u * x * u⁻¹ = x⁻¹}.ncard := by
   simp only [invOrd_eq_card]
-  rw [sum_card_filter_comm]
+  rw [cnt_dc]
   refine Finset.sum_congr rfl fun x _ => ?_
   exact card_filter_eq_ncard H _
 
@@ -80,7 +76,7 @@ theorem ncard_commute_outside (Q : Sylow 2 G) {H : Subgroup G}
     {u : G | (orderOf u = 2 ∧ u ∉ H) ∧ u * s * u⁻¹ = s⁻¹}.ncard = 24 := by
   subst hH
   have hsQ := mem_sylow_of_orderOf_eq_two Q hsH hs
-  have hsinv : s⁻¹ = s := inv_eq_of_mul_eq_one_right (orderOf_eq_two_iff.mp hs).1
+  have hsinv : s⁻¹ = s := inv_eq_of_mul_eq_one_right (orderOf_two_iff.mp hs).1
   have hQab := h.abelian_sylow Q
   set A := {u : G | orderOf u = 2 ∧ u * s = s * u}
   set B := {u : G | orderOf u = 2 ∧ u ∈ Subgroup.normalizer ((Q : Subgroup G) : Set G)}
@@ -233,9 +229,9 @@ theorem ncard_commute_three_outside (Q : Sylow 2 G) {H : Subgroup G}
         Subgroup.mem_centralizer_singleton_iff, Set.mem_singleton_iff, B]
       constructor
       · rintro ⟨hu, huH, hux⟩
-        exact ⟨⟨mem_sylow_of_orderOf_eq_two Q huH hu, hux⟩, (orderOf_eq_two_iff.mp hu).2⟩
+        exact ⟨⟨mem_sylow_of_orderOf_eq_two Q huH hu, hux⟩, (orderOf_two_iff.mp hu).2⟩
       · rintro ⟨⟨huQ, hux⟩, hu1⟩
-        exact ⟨orderOf_eq_two_iff.mpr ⟨h.mul_self_of_mem_sylow' Q huQ, hu1⟩,
+        exact ⟨orderOf_two_iff.mpr ⟨h.mul_self_of_mem_sylow' Q huQ, hu1⟩,
           Subgroup.le_normalizer huQ, hux⟩
     rw [this, Set.ncard_sdiff_singleton_of_mem (by simp), ← Nat.card_coe_set_eq,
       SetLike.coe_sort_coe, hK]
@@ -266,7 +262,7 @@ theorem sum_kap [Fintype G] (Q : Sylow 2 G) {H : Subgroup G}
     rw [card_filter_eq_ncard H (fun u => u * x = x * u)]
     exact h.ncard_commute_three_outside Q hH hd (Finset.mem_filter.mp hx).2.1
       (Finset.mem_filter.mp hx).2.2
-  rw [sum_card_filter_comm, Finset.sum_congr rfl hterm, Finset.sum_const, smul_eq_mul,
+  rw [cnt_dc, Finset.sum_congr rfl hterm, Finset.sum_const, smul_eq_mul,
     card_filter_H_eq_ncard]
   subst hH
   rw [h.ncard_orderOf_three Q]

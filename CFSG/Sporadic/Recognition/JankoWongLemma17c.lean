@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Sporadic.Recognition.JankoWongLemma16c
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -90,12 +94,12 @@ theorem IsW.card_normalizer
   have hU : c.NG ⊓ normalizer ((zpowers (c.a : G) : Subgroup G) : Set G) ≤
       normalizer ((zpowers (c.a : G) : Subgroup G) : Set G) := inf_le_right
   have h2 := card_eq_two_mul_inf_centralizer (x := (c.a : G)) (e := e) orderOf_aG hU
-    ⟨c.Bg_le_NG he, mem_normalizer_zpowers_of_inv hea⟩ hea
+    ⟨c.Bg_le_NG he, mem_normalizer_zpowers_of_conj_inv hea⟩ hea
   have hinf : (c.NG ⊓ normalizer ((zpowers (c.a : G) : Subgroup G) : Set G)) ⊓
       centralizer ({(c.a : G)} : Set G) = c.NG ⊓ centralizer ({(c.a : G)} : Set G) := by
     exact le_antisymm (inf_le_inf inf_le_left le_rfl)
       (le_inf (le_inf inf_le_left
-        (inf_le_right.trans (centralizer_le_normalizer_zpowers (c.a : G)))) inf_le_right)
+        (inf_le_right.trans (ggSix_centralizer_le_normalizer_zpowers (c.a : G)))) inf_le_right)
   rw [hW.normalizer_eq, h2, hinf, c.card_NG_inf_centralizer_a]
 
 theorem IsW.exists_sylow_two_normalizer
@@ -110,7 +114,7 @@ theorem IsW.exists_sylow_two_normalizer
   have hf2 : (Nat.card N').factorization 2 = 3 := by
     rw [hcard]
     have : (5832 : ℕ) = 2 ^ 3 * 729 := by norm_num
-    rw [this, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [this, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two]
     have h : (729 : ℕ).factorization 2 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
     simp [h]
@@ -124,7 +128,7 @@ theorem IsW.exists_sylow_two_normalizer
     intro h
     rw [h] at hQcard
     simp at hQcard
-  obtain ⟨q₀, hq₀Q, hq₀2, hq₀c⟩ := Setup.exists_central_involution hQp hQne
+  obtain ⟨q₀, hq₀Q, hq₀2, hq₀c⟩ := exists_central_involution_of_ne_bot hQp hQne
   refine ⟨Q, hQle, hQcard, q₀, hq₀Q, hq₀2, ?_, hq₀c⟩
   intro u huQ hu2 hu1
   by_contra hne

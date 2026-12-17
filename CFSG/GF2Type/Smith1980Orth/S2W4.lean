@@ -15,7 +15,6 @@ public import CFSG.GroupTheory.ABGLocalTools.PStabilityDefs
 public import CFSG.GroupTheory.HyperplaneGeneration
 public import CFSG.LargeExtraspecial.DW4Stmt
 public import CFSG.LargeExtraspecial.DWTransGen
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.PSL10Fix
 public import CFSG.LargeExtraspecial.S12InspUse
 public import CFSG.LargeExtraspecial.S14C12Lit
@@ -61,7 +60,6 @@ public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Bender1970_18
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 
@@ -128,9 +126,9 @@ include hτ1 hττ hT hK0 in
 private theorem Coord.exists_word (π : Perm (Fin 3)) : ∃ s : S.Mbar, K.ι s = (π, 1) ∧
     (s : S.O) ∈ zpowers (K0 : S.O) ⊔ zpowers (T : S.O) := by
   have hkm : ((K0 : S.O)) ∈ zpowers (K0 : S.O) ⊔ zpowers (T : S.O) :=
-    mem_sup_left (mem_zpowers _)
+    Subgroup.mem_sup_left (mem_zpowers _)
   have htm : ((T : S.O)) ∈ zpowers (K0 : S.O) ⊔ zpowers (T : S.O) :=
-    mem_sup_right (mem_zpowers _)
+    Subgroup.mem_sup_right (mem_zpowers _)
   rcases perm3_cases τ hτ1 hττ π with rfl | rfl | rfl | rfl | rfl | rfl
   · exact ⟨1, by rw [map_one]; rfl, one_mem _⟩
   · exact ⟨K0, hK0, hkm⟩
@@ -269,7 +267,7 @@ private theorem exists_s2Data_w4_of_coord [IsSimpleGroup G] (I : TimInputs)
   have htt : (T : S.O) * T = 1 := S4.mul_self_of_mem_Lbar S H.conj_mem htL
   have hN : Nbar S g (T : S.O) = zpowers (T : S.O) :=
     le_antisymm (W4.Nbar_le_zpowers H htL hirr hk3 htk hdec)
-      (zpowers_le.mpr (S6.self_mem_Nbar H htL))
+      (zpowers_le.mpr (S5.mem_Nbar_self H htL))
   have hC : Nat.card (W4.Cb S k (T : S.O)) ∣ 72 ∨ Nat.card (W4.Cb S k (T : S.O)) ∣ 120 := by
     by_cases hp : timmesfeldPlusType O.q
     · exact Or.inl (hCX.trans (hX.1 hp))

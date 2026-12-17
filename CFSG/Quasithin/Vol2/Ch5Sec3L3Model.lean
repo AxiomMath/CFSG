@@ -114,7 +114,7 @@ theorem isSolvable_normalizer_U (hD : L3DData U R₁ R₂ B₀ s₁ s₂) (hB : 
     intro h hh
     obtain ⟨u, hu, b, hb, rfl⟩ := hD.mul h hh
     exact (U ⊔ B₀).mul_mem (Subgroup.mem_sup_left hu) (Subgroup.mem_sup_right hb)
-  have hs : Group.IsSolvable ↥(U ⊔ B₀) := A3.isSolvable_sup_of_le_normalizer hD.B₀_le
+  have hs : Group.IsSolvable ↥(U ⊔ B₀) := B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer hD.B₀_le
   exact Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hle)
     (Subgroup.inclusion_injective hle)
 
@@ -124,15 +124,6 @@ theorem isSolvable_torus3 (F : Type) [Field F] : Group.IsSolvable ↥(P3.torus3 
   have : Group.IsSolvable (Fˣ × Fˣ) := Group.isSolvable_of_comm fun a b => mul_comm a b
   exact Group.isSolvable_of_surjective (f := (P3.dHom F).rangeRestrict)
     (P3.dHom F).rangeRestrict_surjective
-
-theorem mem_pCoreOf_iff_of_equiv {X Y : Type} [Group X] [Group Y] {A : Subgroup X}
-    {C : Subgroup Y} (e : ↥A ≃* ↥C) (a : ↥A) :
-    (a : X) ∈ pCoreOf 2 A ↔ ((e a : ↥C) : Y) ∈ pCoreOf 2 C := by
-  unfold pCoreOf
-  rw [show (a : X) = A.subtype a from rfl, show ((e a : ↥C) : Y) = C.subtype (e a) from rfl,
-    Subgroup.mem_map_iff_mem A.subtype_injective, Subgroup.mem_map_iff_mem C.subtype_injective,
-    ← CFSG.LieType.BorelTits.map_pCore_mulEquiv 2 e]
-  exact (Subgroup.mem_map_iff_mem e.injective).symm
 
 section Transport
 
@@ -288,7 +279,7 @@ theorem mem_pCoreOf_L_iff (Mo : L3Model (sec53G1 M L H B) (sec53G2 M L H D) F)
   constructor
   · intro hx
     have hxL : (x : G) ∈ L := CFSG.LieType.BorelTits.pCoreOf_le 2 L hx
-    have h1 := (mem_pCoreOf_iff_of_equiv e ⟨x, hxL⟩).mp hx
+    have h1 := (Sec53F.mem_pCoreOf_iff_of_equiv e ⟨x, hxL⟩).mp hx
     rw [hcore, coe_restrictEquiv] at h1
     exact h1
   · intro hx
@@ -296,7 +287,7 @@ theorem mem_pCoreOf_L_iff (Mo : L3Model (sec53G1 M L H B) (sec53G2 M L H D) F)
         projectiveSL 3 F) ∈ perfectCore (Subgroup.normalizer (Mo.R₁ : Set (projectiveSL 3 F))) :=
       le_perfectCore_normalizer Mo.data hx
     have hxL : (x : G) ∈ L := (Mo.mem_L_iff hyp x).mpr hxX
-    refine (mem_pCoreOf_iff_of_equiv e ⟨x, hxL⟩).mpr ?_
+    refine (Sec53F.mem_pCoreOf_iff_of_equiv e ⟨x, hxL⟩).mpr ?_
     rw [hcore, coe_restrictEquiv]
     exact hx
 
@@ -312,7 +303,7 @@ theorem mem_pCoreOf_K_iff (Mo : L3Model (sec53G1 M L H B) (sec53G2 M L H D) F)
   constructor
   · intro hx
     have hxK : (x : G) ∈ oTwoUpper H := CFSG.LieType.BorelTits.pCoreOf_le 2 _ hx
-    have h1 := (mem_pCoreOf_iff_of_equiv e ⟨x, hxK⟩).mp hx
+    have h1 := (Sec53F.mem_pCoreOf_iff_of_equiv e ⟨x, hxK⟩).mp hx
     rw [hcore, coe_restrictEquiv] at h1
     exact h1
   · intro hx
@@ -320,7 +311,7 @@ theorem mem_pCoreOf_K_iff (Mo : L3Model (sec53G1 M L H B) (sec53G2 M L H D) F)
         projectiveSL 3 F) ∈ perfectCore (Subgroup.normalizer (Mo.R₂ : Set (projectiveSL 3 F))) :=
       le_perfectCore_normalizer Mo.data.swap hx
     have hxK : (x : G) ∈ oTwoUpper H := (Mo.mem_K_iff hyp hty x).mpr hxX
-    refine (mem_pCoreOf_iff_of_equiv e ⟨x, hxK⟩).mpr ?_
+    refine (Sec53F.mem_pCoreOf_iff_of_equiv e ⟨x, hxK⟩).mpr ?_
     rw [hcore, coe_restrictEquiv]
     exact hx
 
@@ -332,7 +323,7 @@ theorem mem_S_iff (Mo : L3Model (sec53G1 M L H B) (sec53G2 M L H D) F)
       ((isoφ12 Mo.iso x : ↥(Subgroup.normalizer (Mo.R₁ : Set (projectiveSL 3 F)) ⊓
         Subgroup.normalizer (Mo.R₂ : Set (projectiveSL 3 F)))) : projectiveSL 3 F) ∈
         projUnitriangular 3 F := by
-  rw [← pCoreOf_inf h527 hyp, mem_pCoreOf_iff_of_equiv (isoφ12 Mo.iso) x,
+  rw [← pCoreOf_inf h527 hyp, Sec53F.mem_pCoreOf_iff_of_equiv (isoφ12 Mo.iso) x,
     pCoreOf_normalizer_inf Mo.data]
 
 omit [Finite G] [Finite F] in

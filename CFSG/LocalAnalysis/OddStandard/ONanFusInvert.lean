@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -209,10 +210,6 @@ theorem S_le_normalizer_U : S ≤ normalizer (H.U : Set K) := by
     exact mul_mem (H.C_le_normalizer_U ((H.S_cov s hs).resolve_left hsC))
       (le_normalizer H.j_mem_U)
 
-omit H in
-theorem normalizerMonoidHom_coe {W : Subgroup K} (n : normalizer (W : Set K)) (x : W) :
-    ((W.normalizerMonoidHom n x : W) : K) = (n : K) * x * (n : K)⁻¹ := rfl
-
 theorem not_conj_mem [Finite K] (hS : IsSylowOf 2 S ⊤) (hA4 : Nat.card A = 4) (k : K) :
     k⁻¹ * j * k ∉ C := by
   intro hk
@@ -417,18 +414,18 @@ theorem not_conj_mem [Finite K] (hS : IsSylowOf 2 S ⊤) (hA4 : Nat.card A = 4) 
       rwa [hT] at h0
     rw [← map_pow]
     refine MulEquiv.ext fun y => Subtype.ext ?_
-    rw [MulAut.one_apply, normalizerMonoidHom_coe, Subgroup.coe_pow]
+    rw [MulAut.one_apply, normalizerMonoidHom_val, Subgroup.coe_pow]
     have hs2 : (s : K) ^ 2 ∈ H.U := by rw [pow_two]; exact H.A_le_U (H.sq_mem_A hsS)
     rw [H.U_comm hs2 y.2, mul_inv_cancel_right]
   have hx04 : (H.U).normalizerMonoidHom ⟨x0, hx0N⟩ ^ 4 = 1 := by
     rw [← map_pow]
     refine MulEquiv.ext fun y => Subtype.ext ?_
-    rw [MulAut.one_apply, normalizerMonoidHom_coe, Subgroup.coe_pow]
+    rw [MulAut.one_apply, normalizerMonoidHom_val, Subgroup.coe_pow]
     exact hF4 y y.2
   have hx02 := sq_eq_one_of_sylow_image (H.U).normalizerMonoidHom T hTsq hx04
   have h1 := congrArg (fun φ : MulAut H.U => ((φ ⟨e2, H.A_le_U he2A⟩ : H.U) : K)) hx02
   simp only [MulAut.one_apply] at h1
-  rw [← map_pow, normalizerMonoidHom_coe, Subgroup.coe_pow] at h1
+  rw [← map_pow, normalizerMonoidHom_val, Subgroup.coe_pow] at h1
   rw [hF2e] at h1
   exact he1 (by simpa using h1)
 

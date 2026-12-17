@@ -136,12 +136,12 @@ theorem input31_2_three_holds : Input31_2_three := by
     intro x
     rw [Subgroup.mem_center_iff]
     intro g
-    exact Subtype.ext (((mem_centerOf_iff' Q _).1 (hcr x x.2)).2 g g.2)
+    exact Subtype.ext (((Lemma1314b.mem_centerOf_iff_aux Q _).1 (hcr x x.2)).2 g g.2)
   have hφm : ∀ x y, φ (x * y) = φ x * φ y := by
     intro x y
     refine Subtype.ext ?_
     exact commutatorElement_mul_right_of_comm
-      (((mem_centerOf_iff' Q _).1 (hcr y y.2)).2 (x : G) x.2)
+      (((Lemma1314b.mem_centerOf_iff_aux Q _).1 (hcr y y.2)).2 (x : G) x.2)
   have hexp' : ∀ x : ↥Q, x ^ 3 = 1 := fun x => Subtype.ext (hexp x x.2)
   have hder' : commutator ↥Q = Subgroup.center ↥Q := by
     apply Subgroup.map_injective Q.subtype_injective

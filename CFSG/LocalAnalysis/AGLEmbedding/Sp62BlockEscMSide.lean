@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoEscapeAux
 public import CFSG.LocalAnalysis.AGLEmbedding.Sp62Core
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -118,7 +119,7 @@ theorem Sp62Block.exists_isPGroup_map_eq_of_le_centralizer {Y : Type*} [Group Y]
   have hA' : IsPGroup 3 (⊤ : Subgroup A) := fun a => by
     obtain ⟨k, hk⟩ := hA a.1
     exact ⟨k, Subtype.ext hk⟩
-  obtain ⟨Q, hQ, hQg⟩ := exists_isPGroup_map_eq' hgs hA'
+  obtain ⟨Q, hQ, hQg⟩ := exists_isPGroup_map_eq_of_surjective hgs hA'
   refine ⟨(Q.map W.subtype).map C.subtype, Subgroup.map_subtype_le _,
     (hQ.map _).map _, ?_⟩
   ext a
@@ -173,7 +174,7 @@ theorem D1Sp62Data.exists_cent (h : D1Sp62Data P M H R V) (h84 : Asc81bEightFour
     intro Y hY
     refine hPLPi.trans ?_
     rintro _ ⟨⟨x, hxM⟩, hx, rfl⟩
-    exact mem_normalizer_barM hxM (hY x (Subgroup.mem_subgroupOf.mp hx))
+    exact LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hxM (hY x (Subgroup.mem_subgroupOf.mp hx))
   set mk := QuotientGroup.mk' (CFSG.pCore 2 ↥M) with hmk
   have hxM : x ∈ M := h3.le_M hxR
   have hRPL : barM M R ≤ blockParabolic M (pCoreOf 2 H) L :=
@@ -199,7 +200,7 @@ theorem D1Sp62Data.exists_cent (h : D1Sp62Data P M H R V) (h84 : Asc81bEightFour
     (fun l hl hcond => hb h3 h84 h86 hD2 hL l hl hcond) (barM M (Pi ⊓ N)) V
     (hVPi.trans hPiM) ((Subgroup.map_mono (Subgroup.comap_mono inf_le_left)).trans hPiPL)
     ((Subgroup.map_mono (Subgroup.comap_mono hVPi)).trans hPiPL) (hPLnorm _ hPiNPi)
-    (Nat.Coprime.coprime_dvd_right ((card_barM_dvd (inf_le_left.trans hPiM)).trans
+    (Nat.Coprime.coprime_dvd_right ((LocalAnalysis.RankThreeTheoremC.card_barM_dvd (inf_le_left.trans hPiM)).trans
       (Subgroup.card_dvd_of_le inf_le_right)) (glbPrimeCore_coprime 3 H))
     (by rw [barM_sup_eq hVPi hPiH hPiM]; exact hPLnorm _ hPiNV)
     (h.relIndex_le h84 h86 hD2 hB3 hb hL) hVV d ψ hd hψ hker

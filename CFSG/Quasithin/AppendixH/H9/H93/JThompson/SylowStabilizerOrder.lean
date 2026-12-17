@@ -1,16 +1,13 @@
 module
 
 public import CFSG.Quasithin.AppendixH.H9.ModelBasic
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
 namespace CFSG.ASVolI.ChH
 
 open CFSG.Quasithin CFSG.Open
-
-private theorem card_GL_four_two : Nat.card (GL (Fin 4) (ZMod 2)) = 20160 := by
-  rw [Matrix.card_GL_field 4]
-  simp [Fin.prod_univ_succ, ZMod.card]
 
 private theorem factorization_card_GL_four_two :
     (Nat.card (GL (Fin 4) (ZMod 2))).factorization 2 = 6 := by

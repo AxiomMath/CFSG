@@ -22,7 +22,7 @@ theorem two_le_pRank_of_sd16
     {H : Type} [Group H] [Finite H] (P : Subgroup H)
     (e : ↥P ≃* CFSG.Open.SemidihedralGroup 4) : 2 ≤ CFSG.pRank 2 H := by
   let eM : ↥P ≃* SD16M := e.trans (CFSG.Semidihedral.presentationEquivModel 4 (by norm_num))
-  obtain ⟨x, y, hx2, hy2, hx1, hy1, hxy, hne⟩ := sd16_two_involutions
+  obtain ⟨x, y, hx2, hy2, hx1, hy1, hxy, hne⟩ := CertificateChecks.Batch5018.sd16_two_involutions_0
   have hx : orderOf (eM.symm x : H) = 2 := by
     rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq]
     exact orderOf_eq_prime (by rw [sq]; exact hx2) hx1
@@ -38,7 +38,7 @@ theorem two_le_pRank_of_sd16
   obtain ⟨V, -, hV, hVcard⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.AlternatingFourGroup.exists_elementary_four_of_commute
       hx hy hcomm hne'
-  exact CFSG.LieType.SteinbergBR.le_pRank_of_card one_lt_two V hV (by rw [hVcard]; norm_num)
+  exact RankThree.PartOne.le_pRank_of_elementaryAbelian one_lt_two V hV (by rw [hVcard]; norm_num)
 
 theorem isCentralInvolution_of_sylow_le_cen {G : Type} [Group G] [Finite G] {t : G}
     (ht : orderOf t = 2) (S : Sylow 2 G) (hS : (S : Subgroup G) ≤ Cen t) :

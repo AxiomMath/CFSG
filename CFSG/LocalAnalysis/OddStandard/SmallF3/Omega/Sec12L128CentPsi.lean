@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L128CentW
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L127Nat
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -20,29 +21,6 @@ structure Sec128Two (V V1 V2 X : Subgroup G) (phi1 phi2 : (Fin 5 → ZMod 2) →
   inf : V1 ⊓ V2 = ⊥
   c1 : Sec127NatCoord V1 X phi1
   c2 : Sec127NatCoord V2 X phi2
-
-theorem sec128_mem_sup {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {g : G}
-    (hg : g ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, g = a * b := by
-  let P : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a1, ha1, b1, hb1, rfl⟩ ⟨a2, ha2, b2, hb2, rfl⟩
-        refine ⟨a1 * a2, A.mul_mem ha1 ha2, b1 * b2, B.mul_mem hb1 hb2, ?_⟩
-        have h : b1 * a2 = a2 * b1 := (hAB a2 ha2 b1 hb1).symm
-        calc a1 * b1 * (a2 * b2) = a1 * (b1 * a2) * b2 := by group
-          _ = a1 * (a2 * b1) * b2 := by rw [h]
-          _ = a1 * a2 * (b1 * b2) := by group
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, (mul_one 1).symm⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        have hc : Commute a b := hAB a ha b hb
-        rw [mul_inv_rev]
-        exact hc.inv_inv.eq.symm }
-  have hle : A ⊔ B ≤ P :=
-    sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, (mul_one a).symm⟩)
-      (fun b hb => ⟨1, A.one_mem, b, hb, (one_mul b).symm⟩)
-  exact hle hg
 
 variable {V V1 V2 X : Subgroup G} {phi1 phi2 : (Fin 5 → ZMod 2) → G}
 
@@ -105,7 +83,7 @@ theorem psi_surj (hd : Sec128Two V V1 V2 X phi1 phi2) {x : G} (hx : x ∈ V) :
     ∃ p : EvW × EvW, sec128Psi phi1 phi2 p = x := by
   rw [← hd.sup] at hx
   obtain ⟨a, ha, b, hb, rfl⟩ :=
-    sec128_mem_sup (fun a ha b hb => hd.comm a (hd.le1 ha) b (hd.le2 hb)) hx
+    exists_mul_of_mem_sup_of_comm (fun a ha b hb => hd.comm a (hd.le1 ha) b (hd.le2 hb)) hx
   obtain ⟨u, hu, rfl⟩ := hd.c1.surj a ha
   obtain ⟨w, hw, rfl⟩ := hd.c2.surj b hb
   exact ⟨(⟨u, hu⟩, ⟨w, hw⟩), rfl⟩
@@ -215,6 +193,6 @@ theorem sec128_exists_act {V1 X : Subgroup G} {phi : (Fin 5 → ZMod 2) → G}
   have e1 := hσ ⟨h, hh⟩ a.1 a.2
   have e2 := hτh a.1 a.2
   have e3 : phi (permVec (σ ⟨h, hh⟩) a.1) = phi (permVec τ a.1) := by rw [← e1, ← e2]
-  exact (hc.eq_iff (sec128_isEven_permVec _ a.2) (sec128_isEven_permVec _ a.2)).mp e3
+  exact (hc.eq_iff (kl_even_perm _ a.2) (kl_even_perm _ a.2)).mp e3
 
 end CFSG.OddStandard.SmallF3.Omega

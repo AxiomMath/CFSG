@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.JonesParshallSp4H1
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public noncomputable section
 
@@ -10,11 +12,6 @@ open Matrix CFSG.Quasithin.Explicit CFSG.Assembly.LowTwoRank
 open scoped commutatorElement
 
 variable {F : Type} [Field F] [CharP F 2]
-
-theorem commutatorElement_eq_of {G : Type*} [Group G] {h x t : G} (e : h * x = t * x * h) :
-    ⁅h, x⁆ = t := by
-  rw [commutatorElement_def, e]
-  group
 
 theorem spX_mul (a b d a' b' d' : F) : spX a b d * spX a' b' d' = spX (a + a') (b + b') (d + d') :=
   sp4_ext fun x y z w => by
@@ -33,12 +30,12 @@ theorem rootGens_subset_commutator {c : F} (hc0 : c ≠ 0) (hc1 : c ≠ 1) :
     have : c = -1 := eq_neg_of_add_eq_zero_left h
     rw [this, CharTwo.neg_eq])
   have hc2 : c ^ 2 + 1 ≠ 0 := by
-    have : c ^ 2 + 1 = (c + 1) ^ 2 := by rw [add_sq_F, one_pow]
+    have : c ^ 2 + 1 = (c + 1) ^ 2 := by rw [sq_add_char2, one_pow]
     rw [this]
     exact pow_ne_zero 2 hc1'
   have hmem : ∀ {g x t : ↥(sp4 F)}, (g : GL Ix F) * x = t * x * g →
       (t : GL Ix F) ∈ ⁅sp4 F, sp4 F⁆ := fun {g x t} e => by
-    rw [← commutatorElement_eq_of e]
+    rw [← comm_of_mul_eq e]
     exact Subgroup.commutator_mem_commutator g.2 x.2
   have hxa : ∀ s : F, (spX s 0 0 : GL Ix F) ∈ ⁅sp4 F, sp4 F⁆ := fun s => by
     refine hmem (g := spH c 1 hc0 one_ne_zero) (x := spX (s / (c ^ 2 + 1)) 0 0) ?_

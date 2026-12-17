@@ -18,19 +18,9 @@ variable {F : Type} [Field F] [CharP F 2] {σ : F ≃+* F}
 theorem NopS_apply (Sf : GL (Fin 6) F) {a b : Fin 6} (hab : a ≠ b) (ξ : Cube F) :
     NopS Sf hab ξ = rho F Sf (Nop F a b hab (rho F Sf⁻¹ ξ)) := rfl
 
-omit [CharP F 2] in
-private theorem h66_rho_rho_inv (Sf : GL (Fin 6) F) (v : Cube F) :
-    rho F Sf (rho F Sf⁻¹ v) = v := by
-  rw [← rho_mul_apply, mul_inv_cancel, rho_one, one_apply_eq_self]
-
-omit [CharP F 2] in
-private theorem h66_rho_inv_rho (Sf : GL (Fin 6) F) (v : Cube F) :
-    rho F Sf⁻¹ (rho F Sf v) = v := by
-  rw [← rho_mul_apply, inv_mul_cancel, rho_one, one_apply_eq_self]
-
 private theorem h66_NopS_rho (Sf : GL (Fin 6) F) {a b : Fin 6} (hab : a ≠ b) (u : Cube F) :
     NopS Sf hab (rho F Sf u) = rho F Sf (Nop F a b hab u) := by
-  rw [NopS_apply, h66_rho_inv_rho]
+  rw [NopS_apply, u6l_rho_inv_rho]
 
 theorem NopS_cubeBasis (Sf : GL (Fin 6) F) {a b : Fin 6} (hab : a ≠ b) (I : Set.powersetCard (Fin 6) 3)
     (h : b ∈ I.val ∧ a ∉ I.val) :
@@ -46,7 +36,7 @@ theorem NopS_cubeBasis (Sf : GL (Fin 6) F) {a b : Fin 6} (hab : a ≠ b) (I : Se
 omit [CharP F 2] in
 private theorem h66_rho_conj_sub (Sf x : GL (Fin 6) F) (v : Cube F) :
     rho F (Sf * x * Sf⁻¹) v - v = rho F Sf (rho F x (rho F Sf⁻¹ v) - rho F Sf⁻¹ v) := by
-  rw [rho_mul_apply, rho_mul_apply, map_sub, h66_rho_rho_inv]
+  rw [A5Cube.m5a_rho_mul_apply, A5Cube.m5a_rho_mul_apply, map_sub, A5Cube.qn_rho_inv_apply]
 
 theorem rho_gShort_sub (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω + σ ω = 1) {a b : Fin 6}
     (hab : a ≠ b) (hb : b ≠ partner a) (c : F) (v : Cube F) :
@@ -95,12 +85,6 @@ theorem NopS_mem_short (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω + σ ω
       rwa [rho_gShort_sub hσ hω hab hb c v] at hc)
   exact ⟨key.1, key.2.1⟩
 
-private theorem h67_conj_comm {G : Type*} [Group G] (S P x : G) (h : P * x = x * P) :
-    (S * P * S⁻¹) * (S * x * S⁻¹) = (S * x * S⁻¹) * (S * P * S⁻¹) := by
-  calc (S * P * S⁻¹) * (S * x * S⁻¹) = S * (P * x) * S⁻¹ := by group
-    _ = S * (x * P) * S⁻¹ := by rw [h]
-    _ = (S * x * S⁻¹) * (S * P * S⁻¹) := by group
-
 private theorem h67_mul_comm {G : Type*} [Monoid G] {P Q x : G} (hP : P * x = x * P)
     (hQ : Q * x = x * Q) : (P * Q) * x = x * (P * Q) := by
   calc (P * Q) * x = P * (Q * x) := mul_assoc _ _ _
@@ -121,7 +105,7 @@ theorem gShort_mem_Gcent (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω + σ 
   show (gShort hσ hω hab hb c : GL (Fin 6) F) * (t : GL (Fin 6) F) =
     (t : GL (Fin 6) F) * (gShort hσ hω hab hb c : GL (Fin 6) F)
   rw [ht]
-  exact h67_conj_comm (frameGL σ ω hω)
+  exact conj_comm_of (frameGL σ ω hω)
     (transvGL F a b hab c * transvGL F (partner b) (partner a) (partner_ne_partner hab) (σ c)) x
     (h67_mul_comm (hx c) (hx' (σ c)))
 
@@ -136,7 +120,7 @@ theorem gLong_mem_Gcent (hσ : IsUnitaryInvolution σ) {ω : F} (hω : ω + σ �
   show (gLong hσ hω a : GL (Fin 6) F) * (t : GL (Fin 6) F) =
     (t : GL (Fin 6) F) * (gLong hσ hω a : GL (Fin 6) F)
   rw [ht]
-  exact h67_conj_comm (frameGL σ ω hω) (transvGL F a (partner a) (partner_ne a).symm 1) x hx
+  exact conj_comm_of (frameGL σ ω hω) (transvGL F a (partner a) (partner_ne a).symm 1) x hx
 
 omit [CharP F 2] in
 private theorem h67_gen {t g : SUid σ 6} (hg : g ∈ Gcent σ t) (v : Cube F) :

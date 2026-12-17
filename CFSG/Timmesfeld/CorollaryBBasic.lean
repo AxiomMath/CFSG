@@ -2,6 +2,10 @@ module
 
 public import CFSG.Timmesfeld.Basic
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -26,9 +30,6 @@ structure Setup (t : X) : Prop where
 
 @[expose] def NoOddCent {G : Type*} [Group G] (D : Set G) : Prop :=
   ∀ x ∈ D, ∀ y ∈ D, ∀ z ∈ D, Commute x y → Commute x z → Odd (orderOf (y * z)) → y = z
-
-theorem orderOf_conj (g x : X) : orderOf (g * x * g⁻¹) = orderOf x :=
-  (SemiconjBy.orderOf_eq g (show g * x = g * x * g⁻¹ * g by group)).symm
 
 theorem mem_cls_self (t : X) : t ∈ cls t := IsConj.refl t
 
@@ -58,13 +59,6 @@ theorem conj_mem_conjCent {t x y g : X} (hg : g * t * g⁻¹ = x) (hy : y ∈ cl
     _ = g⁻¹ * ((g * t * g⁻¹) * y) * g := by rw [h]
     _ = t * (g⁻¹ * y * g) := by group
 
-theorem commute_conj {x y : X} (g : X) (h : Commute x y) :
-    Commute (g * x * g⁻¹) (g * y * g⁻¹) := by
-  change _ * _ = _ * _
-  calc g * x * g⁻¹ * (g * y * g⁻¹) = g * (x * y) * g⁻¹ := by group
-    _ = g * (y * x) * g⁻¹ := by rw [h.eq]
-    _ = g * y * g⁻¹ * (g * x * g⁻¹) := by group
-
 namespace Setup
 
 variable {t : X} (h : Setup t)
@@ -78,7 +72,7 @@ theorem mul_self {x : X} (hx : x ∈ cls t) : x * x = 1 := by
 
 theorem orderOf_mem {x : X} (hx : x ∈ cls t) : orderOf x = 2 := by
   obtain ⟨g, rfl⟩ := exists_conj_of_mem_cls hx
-  rw [orderOf_conj, h.orderOf_eq]
+  rw [Monster.GMS.orderOf_conj_aux, h.orderOf_eq]
 
 theorem mul_mem {d e : X} (hd : d ∈ cls t) (he : e ∈ cls t) (hde : Commute d e) (hne : d ≠ e) :
     d * e ∈ cls t := by
@@ -110,7 +104,7 @@ theorem exists_orderOf_eq_two_pow {x y z : X} (hx : x ∈ cls t) (hy : y ∈ cls
   obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp h.isPGroup ⟨_, (weakClosure t).mul_mem hy' hz'⟩
   refine ⟨k, ?_⟩
   rw [Subgroup.orderOf_mk, show g⁻¹ * y * g * (g⁻¹ * z * g) = g⁻¹ * (y * z) * g⁻¹⁻¹ by group,
-    orderOf_conj] at hk
+    Monster.GMS.orderOf_conj_aux] at hk
   exact hk
 
 theorem eq_of_odd_orderOf_mul {x y z : X} (hx : x ∈ cls t) (hy : y ∈ cls t) (hz : z ∈ cls t)
@@ -235,10 +229,10 @@ theorem exists_opposite_of_cls {t : X}
   have hx' : k * t * k⁻¹ = c * (g * t * g⁻¹) * c⁻¹ := by simp only [c]; group
   refine ⟨c * e * c⁻¹, conj_mem_cls c he, fun hc => hde ?_, ?_⟩
   · rw [hx'] at hc
-    have := commute_conj c⁻¹ hc
+    have := commute_conj_conj c⁻¹ hc
     simpa [mul_assoc] using this
   · rw [hx', show c * (g * t * g⁻¹) * c⁻¹ * (c * e * c⁻¹) = c * (g * t * g⁻¹ * e) * c⁻¹ by group,
-      orderOf_conj]
+      Monster.GMS.orderOf_conj_aux]
     exact hodd
 
 theorem forall_commute_of_mem_center {t : X} {u : ↥(normalClosure ({t} : Set X))}
@@ -251,7 +245,7 @@ theorem forall_commute_of_mem_center {t : X} {u : ↥(normalClosure ({t} : Set X
     have hc : (u : X) * (g⁻¹ * v * g⁻¹⁻¹) = (g⁻¹ * v * g⁻¹⁻¹) * u := by
       have := mem_center_iff.mp hu ⟨_, hv'⟩
       exact (congrArg Subtype.val this).symm
-    have := commute_conj g (show Commute (u : X) (g⁻¹ * v * g⁻¹⁻¹) from hc)
+    have := commute_conj_conj g (show Commute (u : X) (g⁻¹ * v * g⁻¹⁻¹) from hc)
     simpa [mul_assoc] using this
   intro d hd e he
   obtain ⟨k, rfl⟩ := exists_conj_of_mem_cls hd
@@ -295,13 +289,6 @@ theorem Setup.forall_mul_comm_of_commute {t : X} (h : Setup t)
 theorem mem_clsIn {t : X} {u : ↥(normalClosure ({t} : Set X))} : u ∈ clsIn t ↔ (u : X) ∈ cls t :=
   Iff.rfl
 
-theorem commute_coe_iff {H : Subgroup X} {u v : ↥H} : Commute (u : X) (v : X) ↔ Commute u v := by
-  constructor
-  · intro h
-    exact Subtype.ext h
-  · intro h
-    exact congrArg Subtype.val h
-
 theorem closure_clsIn (t : X) : closure (clsIn t) = ⊤ := by
   apply map_injective (normalClosure ({t} : Set X)).subtype_injective
   rw [MonoidHom.map_closure, ← MonoidHom.range_eq_map, range_subtype]
@@ -329,7 +316,7 @@ theorem mul_mem_clsIn {d e : ↥(normalClosure ({t} : Set X))} (hd : d ∈ clsIn
     (he : e ∈ clsIn t) (hde : Commute d e) (hne : d ≠ e) : d * e ∈ clsIn t := by
   rw [mem_clsIn]
   push_cast
-  exact h.mul_mem hd he (commute_coe_iff.mpr hde) fun heq => hne (Subtype.ext heq)
+  exact h.mul_mem hd he (commute_subtype_coe_iff.mpr hde) fun heq => hne (Subtype.ext heq)
 
 theorem isRootInvolutionSet_clsIn [Finite X] : IsRootInvolutionSet (clsIn t) := by
   obtain ⟨h1, h2, h3⟩ := h.isRootInvolutionSet
@@ -347,7 +334,7 @@ theorem exists_orderOf_eq_two_pow_clsIn {x y z : ↥(normalClosure ({t} : Set X)
     (hx : x ∈ clsIn t) (hy : y ∈ clsIn t) (hz : z ∈ clsIn t) (hxy : Commute x y)
     (hxz : Commute x z) : ∃ k : ℕ, orderOf (y * z) = 2 ^ k := by
   rw [← Subgroup.orderOf_coe]
-  exact h.exists_orderOf_eq_two_pow hx hy hz (commute_coe_iff.mpr hxy) (commute_coe_iff.mpr hxz)
+  exact h.exists_orderOf_eq_two_pow hx hy hz (commute_subtype_coe_iff.mpr hxy) (commute_subtype_coe_iff.mpr hxz)
 
 end Setup
 

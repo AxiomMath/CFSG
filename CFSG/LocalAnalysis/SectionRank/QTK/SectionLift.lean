@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -24,15 +25,6 @@ theorem conj_pow_eq_of_mem_center {c x y : Y} (hc : c ∈ center Y) (hxy : x * y
       _ = (x * c * x⁻¹) ^ n * (x * y * x⁻¹) := by rw [conj_pow]
       _ = c ^ n * (c * y) := by rw [hcx, hxy]
       _ = c ^ (n + 1) * y := by rw [pow_succ, mul_assoc]
-
-theorem eq_one_of_mem_center_of_not_dvd (hr : r.Prime) (hrZ : ¬ r ∣ Nat.card (center Y))
-    {w : Y} (hw : w ∈ center Y) (hwr : w ^ r = 1) : w = 1 := by
-  have hd : orderOf w ∣ r := orderOf_dvd_of_pow_eq_one hwr
-  have hdZ : orderOf w ∣ Nat.card (center Y) := by
-    rw [← Subgroup.orderOf_mk w hw]
-    exact orderOf_dvd_natCard _
-  have hcop : Nat.Coprime r (Nat.card (center Y)) := (Nat.Prime.coprime_iff_not_dvd hr).mpr hrZ
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd (hcop.coprime_dvd_left hd) hdZ)
 
 theorem mul_comm_of_mk_mem (hr : r.Prime) (hrZ : ¬ r ∣ Nat.card (center Y))
     {E : Subgroup (Y ⧸ center Y)} (hE : CFSG.Open.IsElemAbelian r E) {x y : Y}

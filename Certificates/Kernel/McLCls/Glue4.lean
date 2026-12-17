@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Kernel.McLCls.Glue3
+import CFSG.Init.Core
 
 public section
 
@@ -52,7 +53,7 @@ theorem fixO (i : Fin 275) : (∀ u ∈ eSub basis_fact, u i = i) ↔ i ∈ F.O 
   cases m305bit (m305mask oPts) i
   · intro hf
     change bIf(_, false, true) = true at hf
-    rcases bif_iff.1 hf with ⟨-, h⟩ | ⟨h, -⟩
+    rcases MonsterExist.ShortKey.bRec_true.1 hf with ⟨-, h⟩ | ⟨h, -⟩
     · exact absurd h Bool.false_ne_true
     · simp [h]
   · intro hf
@@ -62,7 +63,7 @@ theorem dist_nodup : ∀ {L : List Nat}, m305dist L = true → L.Nodup
   | [], _ => List.nodup_nil
   | x :: xs, h => by
     change bAnd(m305all (fun y => bIf(Nat.beq x y, false, true)) xs, m305dist xs) = true at h
-    rw [band] at h
+    rw [CFSG.band_true] at h
     refine List.nodup_cons.mpr ⟨fun hx => ?_, dist_nodup h.2⟩
     have h1 := (m305all_iff xs).1 h.1 x hx
     rw [Nat.beq_refl] at h1

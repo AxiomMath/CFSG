@@ -3,6 +3,7 @@ module
 public import CFSG.Foundations.MaxOrderThompson
 public import CFSG.Adapters.GlaubermanZJ
 public import CFSG.GroupTheory.Gorenstein.MaxCardThompson
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -16,25 +17,11 @@ theorem Open.thompsonSubgroup_eq_map_maxCardThompson (S : Subgroup G) :
     Open.thompsonSubgroup S = (maxCardThompson S).map S.subtype :=
   (Adapters.leanEval_thompsonSubgroup_eq S).trans (CFSG.thompsonSubgroup_eq_map_maxCardThompson S)
 
-theorem Open.thompsonSubgroup_le_self (S : Subgroup G) : Open.thompsonSubgroup S ≤ S :=
-  Open.thompsonSubgroup_eq_map_maxCardThompson S ▸ Subgroup.map_subtype_le _
-
-theorem Open.normalizer_le_normalizer_thompsonSubgroup (S : Subgroup G) :
-    Subgroup.normalizer (S : Set G) ≤ Subgroup.normalizer (Open.thompsonSubgroup S : Set G) :=
-  Open.thompsonSubgroup_eq_map_maxCardThompson S ▸
-    normalizer_le_normalizer_image_of_characteristic S (maxCardThompson S)
-
 end Bounded
 
 section FiniteSubgroup
 
 variable {G : Type*} [Group G]
-
-theorem centerIn_le_thompsonSubgroup_of_finite (S : Subgroup G) [Finite S] :
-    centerIn S ≤ thompsonSubgroup S := by
-  rw [thompsonSubgroup_eq_map_maxCardThompson, maxCardThompson_eq_orderThompson,
-    centerIn_eq_map_center]
-  exact Subgroup.map_mono center_le_orderThompson
 
 theorem thompsonSubgroup_ne_bot_of_finite {S : Subgroup G} [Finite S] (hS : S ≠ ⊥) :
     thompsonSubgroup S ≠ ⊥ := by
@@ -42,7 +29,7 @@ theorem thompsonSubgroup_ne_bot_of_finite {S : Subgroup G} [Finite S] (hS : S �
   obtain ⟨A, hA⟩ := maxOrderAbelianFamily_nonempty (G := S)
   obtain ⟨s, hs⟩ := exists_ne (1 : S)
   have hcard : Nat.card (Subgroup.zpowers s) ≤ Nat.card A :=
-    hA.2 ▸ card_le_maxAbelianOrder_of_isMulCommutative inferInstance
+    hA.2 ▸ RankThree.PGroups.card_le_maxAbelianOrder inferInstance
   intro hJ
   rw [thompsonSubgroup_eq_map_maxCardThompson, maxCardThompson_eq_orderThompson,
     Subgroup.map_eq_bot_iff_of_injective _ S.subtype_injective] at hJ

@@ -24,7 +24,7 @@ theorem nineteen_fourteen_reductio (D : Data G)
 
 theorem exists_mem_muStarSet_of_ne_empty (D : Data G) {B : Subgroup G}
     (h : muSet D B ≠ ∅) : ∃ Y : Subgroup G, Y ∈ muStarSet D B := by
-  obtain ⟨Y₀, hY₀⟩ := Set.nonempty_iff_ne_empty.mpr h
+  obtain ⟨Y₀, hY₀⟩ := Set.ne_empty_iff_nonempty.mp h
   obtain ⟨Y, -, hY⟩ :=
     Set.Finite.exists_le_maximal (s := muSet D B) (Set.toFinite _) hY₀
   exact ⟨Y, hY.1, fun Z hZ hYZ => le_antisymm (hY.2 hZ hYZ) hYZ⟩
@@ -58,7 +58,7 @@ theorem nineteen_fourteen (D : Data G)
   rw [Set.eq_empty_iff_forall_notMem]
   intro Y₀ hY₀
   obtain ⟨Y, hY⟩ :=
-    exists_mem_muStarSet_of_ne_empty D (Set.nonempty_iff_ne_empty.mp ⟨Y₀, hY₀⟩)
+    exists_mem_muStarSet_of_ne_empty D (Set.ne_empty_iff_nonempty.mpr ⟨Y₀, hY₀⟩)
   obtain ⟨N, hN, hNM⟩ := exists_calMOf_ne_of_mem_muSet D hY.1
   obtain ⟨Dsub, hD, hDle, hO2⟩ :=
     hglue Y N hY ⟨hN, hNM⟩

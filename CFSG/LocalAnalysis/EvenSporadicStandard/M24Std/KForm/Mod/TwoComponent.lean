@@ -5,6 +5,11 @@ public import CFSG.Open.FusionDefs
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.Milestones.OO_odd_order_solvable
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -12,115 +17,13 @@ namespace CFSG.EvenSporadicStandard.M24Std.KForm.Mod
 
 open Subgroup CFSG CFSG.Open
 
-private theorem exists_mul_ne_mul_of_four_dvd' {K : Type*} [Group K] [Finite K] [IsSimpleGroup K]
-    (h4 : 4 ∣ Nat.card K) : ∃ a b : K, a * b ≠ b * a := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_contra hc
-  push Not at hc
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := K) 2 (dvd_trans (by norm_num) h4)
-  have hN : (Subgroup.zpowers x).Normal :=
-    ⟨fun n hn g => by rw [hc g n, mul_inv_cancel_right]; exact hn⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.zpowers x) with h | h
-  · have hx1 : x = 1 := by
-      have hx' : x ∈ Subgroup.zpowers x := Subgroup.mem_zpowers x
-      rwa [h, Subgroup.mem_bot] at hx'
-    rw [hx1, orderOf_one] at hx
-    omega
-  · have hcard : Nat.card K = 2 := by
-      rw [← Subgroup.card_top (G := K), ← h, Nat.card_zpowers, hx]
-    rw [hcard] at h4
-    norm_num at h4
-
 private theorem isQuasisimple_alternatingGroup_six :
     CFSG.IsQuasisimple (alternatingGroup (Fin 6)) := by
   have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   refine (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup ?_).1
   have h4 : 4 ∣ Nat.card (alternatingGroup (Fin 6)) := by
-    rw [card_alternatingGroup_six]; norm_num
-  exact exists_mul_ne_mul_of_four_dvd' h4
-
-private theorem fusionOddCore_eq_pPrimeCore (X : Type*) [Group X] :
-    CFSG.Open.fusionOddCore X = CFSG.pPrimeCore 2 X := by
-  unfold CFSG.Open.fusionOddCore CFSG.pPrimeCore
-  congr 1
-  ext K
-  simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
-
-private theorem odd_natCard_fusionOddCore (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.Open.fusionOddCore X)) := by
-  rw [fusionOddCore_eq_pPrimeCore]
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
-private theorem odd_natCard_pPrimeCore (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.pPrimeCore 2 X)) :=
-  Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
-private theorem le_fusionOddCore_of_odd {X : Type*} [Group X] {N : Subgroup X} [N.Normal]
-    (hN : Odd (Nat.card N)) : N ≤ CFSG.Open.fusionOddCore X :=
-  le_sSup ⟨inferInstance, hN⟩
-
-private theorem le_perfectResidual_of_perfect {H : Type*} [Group H] (Q : Subgroup H)
-    (hQ : ⁅Q, Q⁆ = Q) :
-    Q ≤ CFSG.RankThreeCoreUniqueness.Helpers.perfectResidual H := by
-  refine le_iInf fun n => ?_
-  induction n with
-  | zero => exact le_top
-  | succ n ih =>
-    rw [Subgroup.derivedSeries_succ]
-    calc Q = ⁅Q, Q⁆ := hQ.symm
-      _ ≤ ⁅Subgroup.derivedSeries H n, Subgroup.derivedSeries H n⁆ :=
-        Subgroup.commutator_mono ih ih
-
-private theorem le_perfectResidualOf' {A : Type*} [Group A] {H Q : Subgroup A} (hQH : Q ≤ H)
-    (hQ : ⁅Q, Q⁆ = Q) : Q ≤ CFSG.RankThreeCoreUniqueness.Helpers.perfectResidualOf H := by
-  have hQ' : (Q.subgroupOf H).map H.subtype = Q := by
-    rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hQH]
-  have hperf : ⁅Q.subgroupOf H, Q.subgroupOf H⁆ = Q.subgroupOf H := by
-    apply Subgroup.map_injective H.subtype_injective
-    rw [Subgroup.map_commutator, hQ', hQ]
-  have h1 := le_perfectResidual_of_perfect (Q.subgroupOf H) hperf
-  calc Q = (Q.subgroupOf H).map H.subtype := hQ'.symm
-    _ ≤ CFSG.RankThreeCoreUniqueness.Helpers.perfectResidualOf H := by
-        simpa [CFSG.RankThreeCoreUniqueness.Helpers.perfectResidualOf] using
-          Subgroup.map_mono (f := H.subtype) h1
-
-private theorem eq_top_of_isSubnormal_of_sup_eq_top' {P : Type*} [Group P] [Group.IsPerfect P]
-    {K M : Subgroup P} (hK : K.IsSubnormal) (hM : M.Normal) (hMs : Group.IsSolvable M)
-    (hKM : K ⊔ M = ⊤) : K = ⊤ := by
-  revert hKM
-  induction hK with
-  | top => intro _; rfl
-  | step K T hKT _ hN ih =>
-    intro hKM
-    have hTM : T ⊔ M = ⊤ := by
-      rw [eq_top_iff, ← hKM]
-      exact sup_le_sup_right hKT M
-    have hT' : T = ⊤ := ih hTM
-    subst hT'
-    have hKn : K.Normal := by
-      rw [Subgroup.normal_subgroupOf_iff_le_normalizer hKT, top_le_iff,
-        Subgroup.normalizer_eq_top_iff] at hN
-      exact hN
-    have hf : Function.Surjective ((QuotientGroup.mk' K).comp M.subtype) := by
-      intro q
-      obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective q
-      have hg : g ∈ K ⊔ M := by
-        rw [hKM]
-        exact Subgroup.mem_top g
-      obtain ⟨k, hk, m, hm, rfl⟩ := (Subgroup.mem_sup_of_normal_right (s := K) (t := M)).mp hg
-      refine ⟨⟨m, hm⟩, ?_⟩
-      simp only [MonoidHom.comp_apply, Subgroup.coe_subtype, QuotientGroup.mk'_apply]
-      rw [QuotientGroup.eq]
-      simpa [mul_assoc] using hKn.conj_mem' k hk m
-    have hsolv : Group.IsSolvable (P ⧸ K) := Group.isSolvable_of_surjective hf
-    have hsub : Subsingleton (P ⧸ K) := by
-      by_contra hns
-      rw [not_subsingleton_iff_nontrivial] at hns
-      exact Group.IsPerfect.not_isSolvable (P ⧸ K) hsolv
-    refine top_le_iff.mp fun g _ => ?_
-    have h1 : (g : P ⧸ K) = ((1 : P) : P ⧸ K) := Subsingleton.elim _ _
-    rw [QuotientGroup.eq] at h1
-    simpa using h1
+    rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; norm_num
+  exact exists_ne_comm_of_simple h4
 
 private theorem map_perfectResidualOf_comap {F : Type*} [Group F] [Finite F] (Φ : F →* Z2S6)
     (hA : a6Factor ≤ Φ.range) :
@@ -182,7 +85,7 @@ theorem exists_twoComponent {F : Type} [Group F] [Finite F] (Φ : F →* Z2S6)
       calc P.map Φ = ⁅P, P⁆.map Φ := by rw [hP]
         _ = ⁅P.map Φ, P.map Φ⁆ := Subgroup.map_commutator _ _ _
         _ ≤ a6Factor := commutator_le_a6Factor _ _
-    exact le_perfectResidualOf' hPD hP
+    exact AGLEmbedding.le_perfectResidualOf_of_perfect' hPD hP
   let φJ : ↥J →* ↥a6Factor := (Φ.comp J.subtype).codRestrict a6Factor fun x => hJD x.2
   have hφJ_surj : Function.Surjective φJ := by
     intro y
@@ -212,7 +115,7 @@ theorem exists_twoComponent {F : Type} [Group F] [Finite F] (Φ : F →* Z2S6)
         · exact h
         · exfalso
           have hoddim : Odd (Nat.card ((fusionOddCore ↥J).map φJ)) :=
-            Odd.of_dvd_nat (odd_natCard_fusionOddCore ↥J)
+            Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore ↥J)
               (Subgroup.card_map_dvd (H := fusionOddCore ↥J) φJ)
           have hodd' : Odd (Nat.card ↥a6Factor) := by
             simpa [h, Subgroup.card_top] using hoddim
@@ -224,7 +127,7 @@ theorem exists_twoComponent {F : Type} [Group F] [Finite F] (Φ : F →* Z2S6)
         simpa using hmem
       have hmemker : x ∈ φJ.ker := MonoidHom.mem_ker.mpr hxker
       rwa [hker1] at hmemker
-    · apply le_fusionOddCore_of_odd
+    · apply M23Std.le_fusionOddCore_of_odd
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv]
       exact Odd.of_dvd_nat hodd (Subgroup.card_dvd_of_le inf_le_right)
   have hφJ_ker : φJ.ker = fusionOddCore ↥J := hker1.trans hcore.symm
@@ -255,7 +158,7 @@ theorem exists_twoComponent {F : Type} [Group F] [Finite F] (Φ : F →* Z2S6)
       exact hx
   have hker2 : (CFSG.pPrimeCore 2 F).subgroupOf J = fusionOddCore ↥J := by
     apply le_antisymm
-    · apply le_fusionOddCore_of_odd
+    · apply M23Std.le_fusionOddCore_of_odd
       have hcard : Nat.card ((CFSG.pPrimeCore 2 F).subgroupOf J) =
           Nat.card (J ⊓ CFSG.pPrimeCore 2 F : Subgroup F) := by
         rw [← Subgroup.card_map_of_injective (f := J.subtype) J.subtype_injective,
@@ -300,7 +203,7 @@ theorem exists_twoComponent {F : Type} [Group F] [Finite F] (Φ : F →* Z2S6)
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv]
     exact Odd.of_dvd_nat (odd_natCard_pPrimeCore F) (Subgroup.card_dvd_of_le inf_le_right)
   have : Group.IsPerfect ↥J := Subgroup.isPerfect_iff.mpr hJperfect
-  have htop := eq_top_of_isSubnormal_of_sup_eq_top' hJ'sub.subgroupOf hMnorm hMsolv hsup
+  have htop := eq_top_of_isSubnormal_of_sup_eq_top hJ'sub.subgroupOf hMnorm hMsolv hsup
   have hEq : J' = J := by
     have hmap := congrArg (Subgroup.map J.subtype) htop
     rw [Subgroup.map_subgroupOf_eq_of_le hJ'le, Subgroup.map_top, Subgroup.range_subtype] at hmap

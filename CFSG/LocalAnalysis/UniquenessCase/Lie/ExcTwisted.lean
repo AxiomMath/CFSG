@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.UniquenessCase.Lie.ExcShared
 import CFSG.Timmesfeld.Orders.ExceptionalTwistedBruhat
 import CFSG.LieType.Chevalley.C2E6StandardFixedData
 import CFSG.LieType.Chevalley.C2E6UnitaryFourImages
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -98,7 +99,7 @@ theorem uc22pwex_twE6_borelWit {G : Type} [Group G] [Finite G] {n : ℕ}
     uc22p20oBorelWit G p 4 := by
   obtain ⟨-, K, _, _, σ, hK, hσ, ⟨e⟩⟩ :=
     CFSG.SeitzReduction.TwistedE6Pilot.exists_mulEquiv_graphFixedRootGroup_of_lieModel hG
-  have : CharP K 2 := uc22pwex_charP_two (m := n * 2) (by rw [hK, ← pow_mul])
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := n * 2) (by rw [hK, ← pow_mul])
   have hσs : Function.Surjective σ := Finite.surjective_of_injective σ.injective
   obtain ⟨F, hN, hE, hc⟩ := uc22pwex_twisted_torus (t := .E6) σ hσs hσ (m := 2) hK hp hpn
     (fun c hc h => uc22pwex_e6_torusCoordHom_ker hp hp3 hc h)
@@ -120,7 +121,7 @@ theorem uc22pwex_d4_borelWit {G : Type} [Group G] [Finite G] {n : ℕ}
   obtain ⟨K, _, _, σ, hK, hσ, ⟨e⟩⟩ :=
     CFSG.RankThree.PartTwo.Sec4.exists_mulEquiv_graphFixedRootGroup_D4
       (hG.chevalleyExceptionalModel (by decide))
-  have : CharP K 2 := uc22pwex_charP_two (m := n * 3) (by rw [hK, ← pow_mul])
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := n * 3) (by rw [hK, ← pow_mul])
   have hσs : Function.Surjective σ := Finite.surjective_of_injective σ.injective
   obtain ⟨F, hN, hE, hc⟩ :=
     uc22pwex_twisted_torus (t := .D4) σ.toRingHom hσs hσ (m := 3) hK hp hpn

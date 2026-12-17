@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGInndiagNormalOtherAssembly
 public import CFSG.LocalAnalysis.StandardType.GGAssemblyFiveDefs
 public import CFSG.LocalAnalysis.StandardType.GGRawAutRest
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneOutdiag
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -45,25 +46,6 @@ theorem ggL45NtAutAsm_exists_pow_of_cyclic {C : Type*} [Group C] [IsCyclic C]
     have hzero : b ^ j = 1 := by rw [hm, pow_mul, hb, one_pow]
     exact ha1 (hbj.symm.trans hzero)
   exact ⟨j, hjnd, hbj.symm⟩
-
-theorem ggL45NtAutAsm_isCyclic_quotient {M : Type*} [Group M] {J S : Subgroup M}
-    (hN : (J.subgroupOf S).Normal)
-    (hgen : ∃ g ∈ S, ∀ s ∈ S, ∃ k : ℤ, g ^ k * s ∈ J) :
-    IsCyclic (S ⧸ J.subgroupOf S) := by
-  have : (J.subgroupOf S).Normal := hN
-  obtain ⟨g, hg, hgen'⟩ := hgen
-  refine ⟨⟨(QuotientGroup.mk (⟨g, hg⟩ : S) : S ⧸ J.subgroupOf S), fun x => ?_⟩⟩
-  induction x using QuotientGroup.induction_on with
-  | H s =>
-    obtain ⟨k, hk⟩ := hgen' s s.2
-    have h1 : (QuotientGroup.mk ((⟨g, hg⟩ : S) ^ k * s) : S ⧸ J.subgroupOf S) = 1 := by
-      rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
-      simpa using hk
-    rw [QuotientGroup.mk_mul, QuotientGroup.mk_zpow] at h1
-    refine ⟨-k, ?_⟩
-    change (QuotientGroup.mk (⟨g, hg⟩ : S) : S ⧸ J.subgroupOf S) ^ (-k) = _
-    rw [zpow_neg]
-    exact inv_eq_of_mul_eq_one_right h1
 
 @[expose] def GGL45NtNotD4Three (p : ℕ) (lab : LargeEvenLabel) : Prop :=
   ¬ (lab.tag = .D ∧ lab.rank = 4 ∧ p = 3)
@@ -149,7 +131,7 @@ theorem ggL45NtAutOn_notD4Three :
     change (b : MulAut R) ∈ (J' : Set (MulAut R)) at hJ'mem
     rw [hJ'coe] at hJ'mem
     simpa [b] using hJ'mem
-  have : IsCyclic (S ⧸ K) := ggL45NtAutAsm_isCyclic_quotient hJ'norm hgen
+  have : IsCyclic (S ⧸ K) := isCyclic_quotient hJ'norm hgen
   obtain ⟨j, hjnd, hqaeq⟩ :=
     ggL45NtAutAsm_exists_pow_of_cyclic hp hqa_pow hqb_pow hqa_ne hqb_ne
   refine ⟨j, hjnd, ?_⟩

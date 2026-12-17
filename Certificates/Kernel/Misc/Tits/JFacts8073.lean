@@ -37,16 +37,6 @@ theorem z_mem : titsZ ∈ titsJ := by
 
 @[expose] noncomputable def cc : Equiv.Perm (Fin 1755) := c0 * c0
 
-theorem compA_idN {n : ℕ} {a : Array ℕ} (ha : a.size = n) : compA n a (idA n) = a := by
-  apply Array.ext
-  · rw [ha]
-    exact Array.size_ofFn
-  · intro i h1 h2
-    have hi : i < n := by simpa [compA] using h1
-    rw [← getElem!_pos _ i h1, ← getElem!_pos _ i h2, compA_get hi, idA_get hi]
-
-theorem compA_id {a : Array ℕ} (ha : a.size = 1755) : compA 1755 a (idA 1755) = a := compA_idN ha
-
 theorem hWords_letters : ∀ w ∈ titsHWords, lettersOK 13 w = true := by decide
 theorem jWords_letters : ∀ w ∈ titsJWords, lettersOK 13 w = true := by decide
 
@@ -120,7 +110,7 @@ theorem gK_rep {k : ℕ} (hk : k < 4) : Rep 1755 (unpack 1755 11 (G k)) (gK k) :
 
 theorem canK_at {k : ℕ} (hk : k < 4) : Cn (G k) ∧ Cn (GI k) ∧
     permOK 1755 11 (mask 11) (1755 * 11) (G k) (GI k) = true ∧ Cn (TitsJ.S k) :=
-  ⟨allN_spec canG k hk, allN_spec canGI k hk, allN_spec permGK k hk, allN_spec canS k hk⟩
+  ⟨allN_spec canG k hk, allN_spec canGI k hk, allN_spec permGK k hk, allN_spec KernelSporSch.T614.canJ614 k hk⟩
 
 theorem conj_mem {k : ℕ} (hk : k < 4) {x : Equiv.Perm (Fin 1755)} (hx : x ∈ titsJ) :
     gK k * x * (gK k)⁻¹ ∈ titsJ := by
@@ -179,14 +169,14 @@ theorem inv_ok : (allLt 512 fun i => decide (jInvT[i]! < 512) &&
     eqA 1755 (invCand 1755 jPel[i]!) jPel[jInvT[i]!]!) = true := by
   refine allLt_iff.2 fun i hi => ?_
   have ri := el_rep hi
-  have rv := rep_invCandJ ri
+  have rv := CFSG.KS.Raw.rep_invCand ri
   obtain ⟨k, hk, ek, ik⟩ := jIdx_of rv (inv_mem (el_mem hi))
   have e : jInvT[i]! = k := by
     rw [jInvT, getElem!_ofFn_of_lt _ hi]
     exact ik
   rw [e]
   simp only [Bool.and_eq_true, decide_eq_true_eq]
-  exact ⟨⟨hk, isInvA_invCand ri⟩, (eqA_iff rv (el_rep hk)).2 ek.symm⟩
+  exact ⟨⟨hk, KC.Misc.RuInv.P.isInvA_invCand ri⟩, (eqA_iff rv (el_rep hk)).2 ek.symm⟩
 
 theorem one_ok : jOneI < 512 ∧ eqA 1755 jPel[jOneI]! (idA 1755) = true := by
   obtain ⟨k, hk, ek, ik⟩ := jIdx_of rep_idA (one_mem titsJ)
@@ -210,18 +200,18 @@ theorem dist_ok :
     simp [this]
 
 theorem genInv_get {k : ℕ} (hk : k < 3) : jGenInvArrs[k]! = invCand 1755 jGenArrs[k]! := by
-  rw [jGenInvArrs, getElem!_map_of_lt (by rw [gens_size]; exact hk)]
+  rw [jGenInvArrs, KernelOm2.get_map (by rw [gens_size]; exact hk)]
 
 theorem genInv_ok : (allLt 3 fun k => isInvA 1755 jGenArrs[k]! jGenInvArrs[k]!) = true :=
   allLt_iff.2 fun k hk => by
     rw [genInv_get hk]
-    exact isInvA_invCand (hGenArr hk).2
+    exact KC.Misc.RuInv.P.isInvA_invCand (hGenArr hk).2
 
 theorem conj_tab {a : Array ℕ} {g : Equiv.Perm (Fin 1755)} (ha : Rep 1755 a g)
     (hg : ∀ x ∈ titsJ, g * x * g⁻¹ ∈ titsJ) {i : ℕ} (hi : i < 512) :
     ∃ k < 512, jIdx (compA 1755 (compA 1755 a jPel[i]!) (invCand 1755 a)) = k ∧
       eqA 1755 (compA 1755 (compA 1755 a jPel[i]!) (invCand 1755 a)) jPel[k]! = true := by
-  have r := rep_compA (rep_compA ha (el_rep hi)) (rep_invCandJ ha)
+  have r := rep_compA (rep_compA ha (el_rep hi)) (CFSG.KS.Raw.rep_invCand ha)
   obtain ⟨k, hk, ek, ik⟩ := jIdx_of r (hg _ (el_mem hi))
   exact ⟨k, hk, ik, (eqA_iff r (el_rep hk)).2 ek.symm⟩
 
@@ -242,7 +232,7 @@ theorem cj_ok : (allLt 3 fun k => allLt 512 fun i => decide ((jCjT[k]!)[i]! < 51
   simp only [Bool.and_eq_true, decide_eq_true_eq]
   exact ⟨hm, em⟩
 
-theorem cInv_ok : isInvA 1755 jCArr jCInv = true := isInvA_invCand cFacts.2.2.1
+theorem cInv_ok : isInvA 1755 jCArr jCInv = true := KC.Misc.RuInv.P.isInvA_invCand cFacts.2.2.1
 
 theorem cc_ok : (allLt 512 fun i => decide (jCcT[i]! < 512) &&
     eqA 1755 (compA 1755 (compA 1755 jCArr jPel[i]!) jCInv) jPel[jCcT[i]!]!) = true := by

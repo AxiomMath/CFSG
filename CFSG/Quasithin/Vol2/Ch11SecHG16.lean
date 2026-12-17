@@ -72,7 +72,7 @@ theorem fsuV_inf_centralizer_P (i : Inp32) [IsMulCommutative ↥(fsuV T I)] {F :
     refine Subgroup.mem_inf.mpr ⟨(inf_le_left : bOf T I H ≤ fsuV T I) hb, ?_⟩
     rw [Subgroup.mem_centralizer_iff]
     intro p hp
-    exact comm_of_isElemAbelian hPab hp (Subgroup.mem_sup_left hb)
+    exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hPab hp (Subgroup.mem_sup_left hb)
 
 end Data
 

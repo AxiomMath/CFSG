@@ -46,29 +46,6 @@ theorem uc22p2214_false_of_sp (D : Data G) (Ch : Choice2011 G) (h1930 : H1930 D)
   exact s21_2 D Ch h1930 { c.toCtx21 with B := c.B0, hB := c.hB0, hle := le_rfl } (zpowers a) hAB
     (uc22p2214_normalizer_le_of_sp hq hsp (hAB.trans c.hBM) hA hA1)
 
-theorem uc22p2214_map_center {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (center A).map e.toMonoidHom = center B := by
-  ext b
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_center_iff] at ha
-    rw [Subgroup.mem_center_iff]
-    intro y
-    obtain ⟨x, rfl⟩ := e.surjective y
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, ha x]
-  · intro hb
-    refine ⟨e.symm b, ?_, by simp⟩
-    rw [Subgroup.mem_center_iff] at hb
-    rw [SetLike.mem_coe, Subgroup.mem_center_iff]
-    intro x
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hb (e x)]
-
-theorem uc22p2214_quotCenter_congr {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nonempty ((A ⧸ center A) ≃* (B ⧸ center B)) :=
-  ⟨QuotientGroup.congr (center A) (center B) e (uc22p2214_map_center e)⟩
-
 theorem uc22p2214_shape_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) {n : ℕ}
     (h : Shape2214 A n) : Shape2214 B n := by
   rcases h with h | h | h | h
@@ -127,7 +104,7 @@ theorem uc22p2214_conjClosure_eq_of_normal {M K : Subgroup G} (hKM : K ≤ M) (h
 
 theorem uc22p2214_quotCenter_of_simple {X : Type} [Group X] [IsSimpleGroup X] (hq : CFSG.Open.IsQuasisimple X) :
     Nonempty (X ≃* (X ⧸ center X)) := by
-  obtain ⟨e⟩ := uc22p21k_quotCenter_equiv (uc22p21k_center_eq_bot hq)
+  obtain ⟨e⟩ := nonempty_quotCenter_mulEquiv (GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq)
   exact ⟨e.symm⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

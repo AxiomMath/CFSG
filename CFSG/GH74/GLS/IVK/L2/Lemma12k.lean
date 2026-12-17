@@ -6,6 +6,8 @@ public import CFSG.GH74.GLS.IVK.L2.FieldProj
 public import CFSG.GH74.GLS.IVK.L2.Lemma12
 public import CFSG.GH74.GLS.IVK.L2.DihedralAux
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralCore
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -72,7 +74,7 @@ theorem card_le_eight_of_elemAbelian (hF : L2Field F) (A : Subgroup (MulAut K))
       (fun x hx y hy => hcomm x (hXA hx) y (hXA hy)) (fun x hx => hsq x (hXA hx))
     omega
   have hrange : Nat.card φ.range ≤ 2 := by
-    have := ringAut_isCyclic F
+    have := isCyclic_ringEquiv F
     have : IsCyclic φ.range := Subgroup.isCyclic _
     have h1 : Monoid.exponent φ.range ∣ 2 := by
       rw [Monoid.exponent_dvd_iff_forall_pow_eq_one]

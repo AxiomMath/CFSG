@@ -2,12 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.U43ConfigMain
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.U43ConfigCos
-public import Certificates.Certificate27274
 public import Certificates.Certificate27275
 public import Certificates.Certificate27276
 public import Certificates.Certificate27277
 public import Certificates.Certificate27278
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.CU43CoverBase
+import Certificates.Kernel.HSStd.U43I4Glue
 
 public section
 
@@ -64,23 +64,16 @@ theorem solList_facts {d : CaseData} {tPar yPar : Array (ℕ × ℕ)}
 
 section Vacuous
 
-theorem eq_of_rep {n : ℕ} {t : Table} {g h : Equiv.Perm (Fin n)} (hg : Rep n t g)
-    (hh : Rep n t h) : g = h := by
-  refine Equiv.ext fun x => Fin.ext ?_
-  have e := (hg x x.2).symm.trans (hh x x.2)
-  rw [idx_of_lt g x.2, idx_of_lt h x.2] at e
-  simpa using e
-
 theorem caseI4_vacuous {T y c k : Equiv.Perm (Fin 820)}
     (hT : Rep 820 (tabOf reps[4]!) T) (_hT2 : T * T = 1) (hs : SigRel T y c k) (hy : y ∈ R)
     (hc : c ∈ R) (hk : k ∈ R) : False := by
-  rw [eq_of_rep hT (rep_tabOf_rP (by norm_num))] at hs
-  exact Certificates.certificate27274 hs hy hc hk
+  rw [TwoFi22.DS81.RouteP.Model.rep_unique hT (rep_tabOf_rP (by norm_num))] at hs
+  exact CertificateChecks.KernelHSStd.U43I4.i4_false hs hy hc hk
 
 theorem caseI5_vacuous {T y c k : Equiv.Perm (Fin 820)}
     (hT : Rep 820 (tabOf reps[5]!) T) (_hT2 : T * T = 1) (hs : SigRel T y c k) (hy : y ∈ R)
     (hc : c ∈ R) (hk : k ∈ R) : False := by
-  rw [eq_of_rep hT (rep_tabOf_rP (by norm_num))] at hs
+  rw [TwoFi22.DS81.RouteP.Model.rep_unique hT (rep_tabOf_rP (by norm_num))] at hs
   exact Certificates.certificate27275 hs hy hc hk
 
 end Vacuous
@@ -162,7 +155,7 @@ theorem va_central (hP : P ≤ G) (hR : G ≤ R)
     rw [this] at hz1
     exact Bool.noConfusion hz1
   · intro h
-    have := (tblEq_iff_eq hz hT).2 h
+    have := (KS.Tbl.tblEq_iff_eq hz hT).2 h
     rw [this] at hzT
     exact Bool.noConfusion hzT
   · exact (commTT_iff hz hT).1 hzc

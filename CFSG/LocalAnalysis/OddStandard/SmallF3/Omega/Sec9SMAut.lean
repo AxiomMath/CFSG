@@ -29,10 +29,6 @@ theorem sec9m_mem_autIn {X B : Subgroup G} {φ : MulAut ↥B} :
       rw [Subgroup.normalizerMonoidHom_apply_apply_coe]
       exact (hxφ b).symm
 
-theorem sec9m_autIn_mono {X Y B : Subgroup G} (h : X ≤ Y) : autIn X B ≤ autIn Y B := by
-  rw [autIn, autIn]
-  exact Subgroup.map_mono (Subgroup.subgroupOf_mono _ h)
-
 theorem sec9m_card_autIn_dvd [Finite G] {X B : Subgroup G} (hX : X ≤ normalizer (B : Set G)) :
     Nat.card (autIn X B) ∣ Nat.card X := by
   rw [autIn]

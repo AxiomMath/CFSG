@@ -208,10 +208,6 @@ theorem prod5_eq_one (x : K) (hx : x ∈ Subgroup.normalizer (E : Set K)) (j : �
   have := congrArg Subtype.val key
   simpa using this
 
-theorem orderOf_a0 : orderOf (Delta5.a0 : Equiv.Perm (Fin 5)) = 5 := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  exact orderOf_eq_prime (by decide +kernel) (by decide +kernel)
-
 theorem exists_order_five [Finite K] (h25 : ¬ 25 ∣ Nat.card K) (hact : Delta5Norm E β) :
     ∃ (x : K) (hx : x ∈ Subgroup.normalizer (E : Set K)), orderOf x = 5 ∧
       ∃ j ∈ ({1, 2, 3, 4} : Finset ℕ), psi β ⟨x, hx⟩ = permHom (Delta5.a0 ^ j) := by
@@ -219,7 +215,7 @@ theorem exists_order_five [Finite K] (h25 : ¬ 25 ∣ Nat.card K) (hact : Delta5
   obtain ⟨l, hlN, hl⟩ := hact _ ha
   have hψ := psi_eq_permHom β hlN hl
   have hoψ : orderOf (permHom Delta5.a0 : MulAut Dm) = 5 := by
-    rw [orderOf_injective permHom permHom_injective, orderOf_a0]
+    rw [orderOf_injective permHom permHom_injective, Quasithin.Vol2.Ch10.SecF.a0_orderOf]
   have h5l : 5 ∣ orderOf l := by
     have h1 : orderOf (psi β ⟨l, hlN⟩) ∣ orderOf (⟨l, hlN⟩ : ↥(Subgroup.normalizer (E : Set K))) :=
       orderOf_map_dvd _ _
@@ -235,7 +231,7 @@ theorem exists_order_five [Finite K] (h25 : ¬ 25 ∣ Nat.card K) (hact : Delta5
         ⟨l, hlN⟩ ^ r := Subtype.ext (by simp)
     rw [hxe, map_pow, hψ, ← map_pow]
     congr 1
-    rw [← pow_mod_orderOf, orderOf_a0]
+    rw [← pow_mod_orderOf, Quasithin.Vol2.Ch10.SecF.a0_orderOf]
 
 theorem exists_x_conj [Finite K] (x₀ : K) (hx₀ : orderOf x₀ = 5) (h25 : ¬ 25 ∣ Nat.card K)
     (hact : Delta5Norm E β) :
@@ -256,7 +252,7 @@ theorem exists_x_conj [Finite K] (x₀ : K) (hx₀ : orderOf x₀ = 5) (h25 : ¬
         ⟨x, hx⟩ ^ i' := Subtype.ext (by simp)
     rw [hxe, map_pow, hψ, ← map_pow, ← pow_mul]
     congr 1
-    rw [← pow_mod_orderOf, orderOf_a0]
+    rw [← pow_mod_orderOf, Quasithin.Vol2.Ch10.SecF.a0_orderOf]
 
 end Five
 

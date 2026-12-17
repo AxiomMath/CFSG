@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.BaumannS3
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.ShortCommAlg
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_11
 
 public section
 
@@ -14,22 +18,6 @@ open CFSG.RankThreeCoreUniqueness.Helpers CFSG.QuasithinUnique.Setup.Campbell
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem conj_mem_centralizer {V : Subgroup G} {g c : G}
-    (hg : g ∈ Subgroup.normalizer (V : Set G)) (hc : c ∈ Subgroup.centralizer (V : Set G)) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro v hv
-  have h1 : g⁻¹ * v * g ∈ V := by
-    have h := (Subgroup.mem_normalizer_iff.mp hg (g⁻¹ * v * g)).mpr
-    have e : g * (g⁻¹ * v * g) * g⁻¹ = v := by group
-    rw [e] at h
-    exact h hv
-  have h2 := hc _ h1
-  calc v * (g * c * g⁻¹) = g * ((g⁻¹ * v * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * v * g)) * g⁻¹ := by rw [h2]
-    _ = g * c * g⁻¹ * v := by group
 
 omit [Finite G] in
 theorem commutator_mem_of_mem_normalizer {N : Subgroup G} {x y : G}
@@ -72,8 +60,8 @@ theorem exists_baumann_commutator
     intro g hg
     rw [Subgroup.mem_normalizer_iff]
     intro c
-    refine ⟨fun hc => conj_mem_centralizer (hX₀V hg) hc, fun hc => ?_⟩
-    have := conj_mem_centralizer (V := V) (hX₀V (X₀.inv_mem hg)) hc
+    refine ⟨fun hc => EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hX₀V hg) hc, fun hc => ?_⟩
+    have := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (V := V) (hX₀V (X₀.inv_mem hg)) hc
     have e : g⁻¹ * (g * c * g⁻¹) * g⁻¹⁻¹ = c := by group
     rw [e] at this
     exact this
@@ -134,7 +122,7 @@ theorem exists_baumann_commutator
   have hnot : ¬ ∀ q : ↥X₀ ⧸ Q.subgroupOf X₀, ∃ n : ℕ, q ^ 2 ^ n = 1 := by
     intro h
     obtain ⟨n, hn⟩ := h c
-    exact hc1 (eq_one_of_pow_three_of_pow_two_pow hc3 hn)
+    exact hc1 (eq_one_of_pow_three_of_pow_two hc3 hn)
   obtain ⟨e⟩ := nonempty_mulEquiv_perm_three_of_involutions' ha2 hb2 hab3 ha1 hgen hnot
   set π : ↥X₀ →* Equiv.Perm (Fin 3) := e.toMonoidHom.comp mk with hπdef
   have hπ1 : ∀ y : ↥X₀, π y = 1 ↔ (y : G) ∈ Q := by
@@ -197,9 +185,9 @@ theorem exists_baumann_commutator
     have hk'' : π ⟨y', hy'⟩ ^ 2 ^ k = 1 := by rw [← map_pow, hk', map_one]
     rcases hRy with hRy | hRy
     · rw [hRy] at hk''
-      exact hRne (eq_one_of_pow_three_of_pow_two_pow hR3 hk'')
+      exact hRne (eq_one_of_pow_three_of_pow_two hR3 hk'')
     · rw [hRy] at hk''
-      exact hRne (inv_eq_one.mp (eq_one_of_pow_three_of_pow_two_pow hR3' hk''))
+      exact hRne (inv_eq_one.mp (eq_one_of_pow_three_of_pow_two hR3' hk''))
   have hK2 : ∀ y ∈ X₀, y ∈ Subgroup.centralizer (V : Set G) → y ∈ Q := by
     intro y hy hyC
     by_contra hyQ
@@ -235,7 +223,7 @@ theorem exists_baumann_commutator
     have hy' : y ∈ Q ⊔ Subgroup.zpowers s := by rw [sup_comm]; exact hSgen hy
     have hsN : Subgroup.zpowers s ≤ Subgroup.normalizer (Q : Set G) :=
       Subgroup.zpowers_le.mpr (hMQ hsM)
-    obtain ⟨q, hq, t, ht, rfl⟩ := mem_sup_of_le_normalizer hsN hy'
+    obtain ⟨q, hq, t, ht, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hsN hy'
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ht
     have hqX : q ∈ X₀ := hQX₀ hq
     have hsk : s ^ k ∈ X₀ := X₀.zpow_mem hsX₀ k
@@ -275,7 +263,7 @@ theorem exists_baumann_commutator
       rw [hH₂, Nat.card_zpowers]
       exact orderOf_eq_prime (by rw [pow_two]; exact hA2) hAne
     have hmul := Subgroup.card_mul_index (T.map π)
-    rw [hcard, card_perm3] at hmul
+    rw [hcard, card_perm_three] at hmul
     rw [hidx]
     omega
   have hsyl : IsSylowTwoOf S X₀ := ⟨hSX₀, hS2, hodd⟩

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265BSClTwo
 public import CFSG.HardMathSupport.Dickson.Bal207.LocalBalClassicalOrthTwoLocal
 public import CFSG.HardMathSupport.Dickson.I271.Support.EngineKL
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -53,7 +55,7 @@ theorem glaPLayer_inf_ne_bot_of_specialBlock (hF : Nat.card F = 2)
     GLAPLayer 3 (X ⊓ Subgroup.centralizer ({a} : Set (V ≃ₗ[F] V)) ⊓
       Subgroup.centralizer ({e} : Set (V ≃ₗ[F] V))) ≠ ⊥ := by
   classical
-  have := charP_two hF
+  have := charP_two_of_card_two' hF
   have : Finite V := Module.finite_of_finite F
   have : Finite (V ≃ₗ[F] V) := Finite.of_injective (fun g : V ≃ₗ[F] V => (g : V → V))
     fun g g' h => LinearEquiv.ext (congrFun h)
@@ -73,7 +75,7 @@ theorem glaPLayer_inf_ne_bot_of_specialBlock (hF : Nat.card F = 2)
     simp only [mul_apply_eq_comp, hw] at h
     exact h
   have hJe : ∀ j ∈ specialBlock Q a (cyc3 F), j * e = e * j := fun j hj => by
-    have hjW := fixes_fixedSpace_of_mem_supportedBlock_cyc3
+    have hjW := HardMathSupport.Dickson.Bal207.OrthEight.fixes_fixedSpace_of_mem_supportedBlock_cyc3
       (specialBlock_le_supportedBlock (Q := Q) (x := a) (cyc3 F) hj)
     have hja : j * a = a * j :=
       Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 (hJc hj)).2

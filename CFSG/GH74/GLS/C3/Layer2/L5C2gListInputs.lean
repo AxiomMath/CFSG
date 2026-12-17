@@ -48,11 +48,6 @@ theorem evalWG_mem {G : Type} [Group G] (S : Subgroup G) {gs : List G} (hgs : �
     | cons i w ih => intro a ha; exact ih _ (S.mul_mem ha (hgen i))
   exact key w 1 S.one_mem
 
-theorem sh1WW_chk :
-    (sh1WW.all fun pw => decide (evalWG sh1Gens pw.2 = pw.1)) = true ∧
-    sh1WW.length = 128 ∧ (sh1WW.map fun pw => codeP16 pw.1).Nodup :=
-  Certificates.certificate5057
-
 theorem mem_closureList_gens {G : Type} [Group G] [DecidableEq G] (gens : List G) (k : ℕ) {g : G}
     (hg : g ∈ gens) : g ∈ closureList gens (k + 1) := by
   have h1 := one_mem_closureList gens k
@@ -66,7 +61,7 @@ theorem sh1Gens_mem : ∀ g ∈ sh1Gens, g ∈ Sh1 := fun _ hg =>
 
 theorem sh1WW_mem
     (pw : Perm (Fin 16) × List Nat) (h : pw ∈ sh1WW) : pw.1 ∈ Sh1 := by
-  have := sh1WW_chk.1
+  have := CertificateChecks.Batch5057.sh1WW_chk_0.1
   simp only [List.all_eq_true, decide_eq_true_eq] at this
   rw [← this pw h]
   exact evalWG_mem Sh1 sh1Gens_mem pw.2

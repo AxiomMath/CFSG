@@ -7,6 +7,11 @@ public import CFSG.Quasithin.Background.C2Nine
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
 public import CFSG.Adapters.QiuzhenLegacy.FeitThompson.GroupAction.Quotient
 public import CFSG.Quasithin.Vol2.Ch4Sec4Lem445
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -17,34 +22,6 @@ open CFSG.Quasithin.C2Nine
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem pRank_type_eq_open_pRank (p : ℕ) (H : Subgroup G) :
-    CFSG.pRank p ↥H = CFSG.Open.pRank p H := CFSG.SectionRank.pRank_coe_eq_openPRank p H
-
-theorem pRank_le_card {p : ℕ} (hp : 1 < p) (H : Subgroup G) :
-    CFSG.Open.pRank p H ≤ Nat.card G := by
-  refine csSup_le' fun k hk => ?_
-  obtain ⟨E, -, -, hE⟩ := hk
-  have h1 : k < p ^ k := Nat.lt_pow_self hp
-  have h2 : Nat.card E ≤ Nat.card G := Subgroup.card_le_card_group E
-  omega
-
-theorem le_pRank_of_isElemAbelian {p : ℕ} (hp : 1 < p) {H E : Subgroup G} (hEH : E ≤ H)
-    (hE : CFSG.Open.IsElemAbelian p E) {k : ℕ} (hk : Nat.card E = p ^ k) :
-    k ≤ CFSG.Open.pRank p H := by
-  refine le_csSup ⟨Nat.card G, fun j hj => ?_⟩ ⟨E, hEH, hE, hk⟩
-  obtain ⟨E', -, -, hE'⟩ := hj
-  have h1 : j < p ^ j := Nat.lt_pow_self hp
-  have h2 : Nat.card E' ≤ Nat.card G := Subgroup.card_le_card_group E'
-  omega
-
-theorem pRank_le_two_of_isTwoLocal (hqtke : quasithinIsQTKECat G) {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) {X : Subgroup G} (hX : CFSG.Open.IsTwoLocal X) : CFSG.Open.pRank p X ≤ 2 := by
-  refine le_trans ?_ hqtke.2.2
-  refine le_csSup ⟨Nat.card G, fun j hj => ?_⟩ ⟨p, X, hp, hp2, hX, rfl⟩
-  obtain ⟨q, Y, hq, -, -, hY⟩ := hj
-  rw [← hY]
-  exact pRank_le_card hq.one_lt Y
 
 theorem commutator_mem_of_perfect_of_index_le_four {L V W : Subgroup G} (hL : ⁅L, L⁆ = L)
     (hLV : L ≤ Subgroup.normalizer (V : Set G)) (hLW : L ≤ Subgroup.normalizer (W : Set G))
@@ -189,23 +166,6 @@ theorem eq_bot_or_eq_of_card_eight {L V : Subgroup G} (hL : ⁅L, L⁆ = L)
   omega
 
 omit [Finite G] in
-theorem le_normalizer_map_subtype {H : Subgroup G} (N : Subgroup ↥H) [N.Normal] :
-    H ≤ Subgroup.normalizer ((N.map H.subtype : Subgroup G) : Set G) := by
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨⟨h, hh⟩ * x * ⟨h, hh⟩⁻¹, Subgroup.Normal.conj_mem x hx _, rfl⟩
-  · rintro ⟨x, hx, hxg⟩
-    refine ⟨⟨h, hh⟩⁻¹ * x * ⟨h, hh⟩, ?_, ?_⟩
-    · have := Subgroup.Normal.conj_mem x hx ⟨h, hh⟩⁻¹
-      simpa using this
-    · simp only [Subgroup.subtype_apply, Subgroup.coe_mul, Subgroup.coe_inv] at hxg ⊢
-      rw [hxg]
-      group
-
-omit [Finite G] in
 theorem mem_fusionZStar_of_commutator_mem_oddCoreIn {H : Subgroup G} {g : G} (hg : g ∈ H)
     (hc : ∀ h ∈ H, g * h * g⁻¹ * h⁻¹ ∈ oddCoreIn H) : (⟨g, hg⟩ : ↥H) ∈ fusionZStar ↥H := by
   show QuotientGroup.mk' (fusionOddCore ↥H) ⟨g, hg⟩ ∈ Subgroup.center _
@@ -290,7 +250,7 @@ theorem lemma448_holds (h128 : CFSG.Quasithin.ASInputs.AS_A_1_28) : Lemma448 := 
   have hVBel : CFSG.Open.IsElemAbelian 2 VB :=
     ⟨⟨⟨fun x y => Subtype.ext (hVBcomm _ x.2 _ y.2)⟩⟩, fun v hv =>
       (mem_quasithinOmegaOneCenter_iff.mp (s.hyp.VB_le hv)).2.2⟩
-  have hVB2 : IsPGroup 2 VB := isPGroup_two_of_isElemAbelian hVBel
+  have hVB2 : IsPGroup 2 VB := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hVBel
   have hLBV : LB ≤ Subgroup.normalizer (VB : Set G) :=
     (perfectCore_le _).trans (inf_le_left.trans (le_sup_left.trans s.hyp.VB_normalized))
   have hVBeq : ⁅VB, LB⁆ = VB := s.VB_eq_commutator_LB.symm
@@ -331,15 +291,15 @@ theorem lemma448_holds (h128 : CFSG.Quasithin.ASInputs.AS_A_1_28) : Lemma448 := 
     push Not at hgt
     obtain ⟨h3, hZ⟩ := h128 G p hp hp2
       (fun P hP hP2 => by
-        rw [pRank_type_eq_open_pRank]
+        rw [LocalAnalysis.UniqueFourCatalog.groupPRank_eq_pRank]
         exact pRank_le_two_of_isTwoLocal s.hyp.qtke hp hp2 ⟨P, hP, hP2, rfl⟩)
-      GB (by rw [pRank_type_eq_open_pRank]; exact hgt)
-    rw [pRank_type_eq_open_pRank] at h3
+      GB (by rw [LocalAnalysis.UniqueFourCatalog.groupPRank_eq_pRank]; exact hgt)
+    rw [LocalAnalysis.UniqueFourCatalog.groupPRank_eq_pRank] at h3
     have hmle : m ≤ CFSG.Open.pRank 2 GB :=
-      le_pRank_of_isElemAbelian (by norm_num) hVBGB hVBel hm
+      LocalAnalysis.RankThreeTheoremC.le_pRank_of_isElemAbelian' (by norm_num) hVBGB hVBel hm
     have hm3' : m = 3 := by omega
     have hV8 : Nat.card VB = 8 := by rw [hm, hm3']; norm_num
-    obtain ⟨w₀', hw₀GB, hw₀o, hw₀c'⟩ := hZ (by rw [pRank_type_eq_open_pRank]; omega)
+    obtain ⟨w₀', hw₀GB, hw₀o, hw₀c'⟩ := hZ (by rw [LocalAnalysis.UniqueFourCatalog.groupPRank_eq_pRank]; omega)
     set ZS := fusionZStar ↥GB with hZS
     set OC := fusionOddCore ↥GB with hOC
     have hOZ : OC ≤ ZS := by
@@ -432,7 +392,7 @@ theorem lemma448_holds (h128 : CFSG.Quasithin.ASInputs.AS_A_1_28) : Lemma448 := 
     ·
       set J := VB ⊓ ZS.map GB.subtype with hJ
       have hLBJ : LB ≤ Subgroup.normalizer (J : Set G) := fun l hl =>
-        A4.mem_normalizer_inf (hLBV hl) (le_normalizer_map_subtype ZS (hLBGB hl))
+        A4.mem_normalizer_inf (hLBV hl) (LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype ZS (hLBGB hl))
       rcases eq_bot_or_eq_of_card_eight hLBperf hLBV hVBcomm hV8 hVBeq J inf_le_left hLBJ with
         hJ0 | hJV
       · have hwJ : w ∈ J := ⟨hwV, ⟨⟨w, hwGB⟩, hwZS, rfl⟩⟩
@@ -471,7 +431,7 @@ theorem lemma448_holds (h128 : CFSG.Quasithin.ASInputs.AS_A_1_28) : Lemma448 := 
         · exfalso
           rw [h1, zpow_one] at hyV
           exact hwV hyV
-      have hcardE := card_sup_mul_card_inf_of_le_normalizer hVBw
+      have hcardE := GroupTheory.card_sup_mul_card_inf_of_normalizes hVBw
       rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, hwo, hV8] at hcardE
       have hEcl : Subgroup.zpowers w ⊔ VB = Subgroup.closure (({w} : Set G) ∪ VB) := by
         rw [Subgroup.closure_union, ← Subgroup.zpowers_eq_closure, Subgroup.closure_eq]
@@ -505,7 +465,7 @@ theorem lemma448_holds (h128 : CFSG.Quasithin.ASInputs.AS_A_1_28) : Lemma448 := 
         rw [hc.mul_pow, h1, hwsq, one_zpow, one_mul]
         exact (mem_quasithinOmegaOneCenter_iff.mp (s.hyp.VB_le hv)).2.2
       have hE4 : 4 ≤ CFSG.Open.pRank 2 GB :=
-        le_pRank_of_isElemAbelian (by norm_num)
+        LocalAnalysis.RankThreeTheoremC.le_pRank_of_isElemAbelian' (by norm_num)
           (_root_.sup_le (Subgroup.zpowers_le.mpr hwGB) hVBGB) hE (by rw [hcardE]; norm_num)
       omega
   have hcent := a126_one hLBGB (opResidual_eq_of_perfect hLBperf) hVBGB hVB2 hVBeq hrank

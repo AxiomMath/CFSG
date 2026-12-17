@@ -20,7 +20,7 @@ theorem IsDelta5Group.isElemAbelian_pCore {B : Type} [Group B] (h : IsDelta5Grou
       apply hβ.1
       rw [map_mul, map_one]
       apply Multiplicative.toAdd.injective
-      simp [evenWeight_add_self]
+      simp [Kc3L3.add_self_evenWeight]
     rw [sq]
     exact congrArg Subtype.val hxx
 
@@ -28,7 +28,7 @@ theorem noDelta5In_of_card_lt {X : Type} [Group X] [Finite X]
     (h : ∀ E : Subgroup X, IsElemAbelian 2 E → Nat.card E < 16) : NoDelta5In X := by
   intro T hT B hB hne hTB hD
   have hE : IsElemAbelian 2 ((CFSG.pCore 2 ↥B).map B.subtype) :=
-    Lin2.isElemAbelian_map' hD.isElemAbelian_pCore B.subtype
+    LocalAnalysis.UniquenessCase.PartTwo.Small.isElemAbelian_map hD.isElemAbelian_pCore B.subtype
   have hcard : Nat.card ((CFSG.pCore 2 ↥B).map B.subtype) = 16 := by
     rw [Subgroup.card_map_of_injective B.subtype_injective]
     exact hD.card_pCore
@@ -40,7 +40,7 @@ theorem card_lt_sixteen_of_card_eq {X : Type} [Group X] [Finite X] {m : ℕ}
     Nat.card E < 16 := by
   by_contra hlt
   push Not at hlt
-  obtain ⟨j, hj⟩ := (Lin2.OddRank.isPGroup_two_of_isElemAbelian hE).exists_card_eq
+  obtain ⟨j, hj⟩ := (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hE).exists_card_eq
   have hj4 : 4 ≤ j := by
     by_contra hj4
     have : 2 ^ j ≤ 2 ^ 3 := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -70,12 +70,12 @@ theorem noDelta5In_l3odd {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Prime
   obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := h
   have hchar : CharP F p :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp le_rfl hF
-  have h2 : (2 : F) ≠ 0 := Lin2.two_ne_zero_of_charP hp hp2
-  have hE' : IsElemAbelian 2 (E.map e.toMonoidHom) := Lin2.isElemAbelian_map' hE _
+  have h2 : (2 : F) ≠ 0 := GH74.GLS.Stage4.Rest.Mix11cK.two_ne_zero_of_charP hp hp2
+  have hE' : IsElemAbelian 2 (E.map e.toMonoidHom) := LocalAnalysis.UniquenessCase.PartTwo.Small.isElemAbelian_map hE _
   have hc : Nat.card (E.map e.toMonoidHom) = Nat.card E :=
     Lin2.card_map_of_inf_ker_eq_bot E _ fun x _ hx => e.injective (by rw [map_one] at *; exact hx)
   have h4 := Lin2.card_le_four_of_stated_proj h2 (CFSG.Assembly.LowTwoRank.StatedSL 3 F)
-    (fun x hx => Lin2.det_eq_one_of_mem_statedSL hx) hE'
+    (fun x hx => H13.det_eq_one_of_mem_statedSL_ch615 hx) hE'
   omega
 
 theorem noDelta5In_u3odd {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -85,13 +85,13 @@ theorem noDelta5In_u3odd {X : Type} [Group X] [Finite X] {p : ℕ} (hp : p.Prime
   have hchar : CharP F p :=
     CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp
       (k := 2) (by norm_num) (by rw [hF]; ring)
-  have h2 : (2 : F) ≠ 0 := Lin2.two_ne_zero_of_charP hp hp2
-  have hE' : IsElemAbelian 2 (E.map e.toMonoidHom) := Lin2.isElemAbelian_map' hE _
+  have h2 : (2 : F) ≠ 0 := GH74.GLS.Stage4.Rest.Mix11cK.two_ne_zero_of_charP hp hp2
+  have hE' : IsElemAbelian 2 (E.map e.toMonoidHom) := LocalAnalysis.UniquenessCase.PartTwo.Small.isElemAbelian_map hE _
   have hc : Nat.card (E.map e.toMonoidHom) = Nat.card E :=
     Lin2.card_map_of_inf_ker_eq_bot E _ fun x _ hx => e.injective (by rw [map_one] at *; exact hx)
   have h4 := Lin2.card_le_four_of_stated_proj h2
     (CFSG.Assembly.LowTwoRank.StatedSU 3 (p ^ 1) F)
-    (fun x hx => Lin2.det_eq_one_of_mem_statedSU hx) hE'
+    (fun x hx => GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated hx) hE'
   omega
 
 theorem noDelta5In_sl3odd {X : Type} [Group X] [Finite X] {s : Bool} {p : ℕ} (hp : p.Prime)
@@ -102,21 +102,21 @@ theorem noDelta5In_sl3odd {X : Type} [Group X] [Finite X] {s : Bool} {p : ℕ} (
     have hchar : CharP F p :=
       CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp
         (k := 2) (by norm_num) hF
-    have h2 : (2 : F) ≠ 0 := Lin2.two_ne_zero_of_charP hp hp2
+    have h2 : (2 : F) ≠ 0 := GH74.GLS.Stage4.Rest.Mix11cK.two_ne_zero_of_charP hp hp2
     have := card_le_four_of_embedding h2
       ((CFSG.Assembly.LowTwoRank.StatedSU 3 p F).subtype.comp e.toMonoidHom)
       ((CFSG.Assembly.LowTwoRank.StatedSU 3 p F).subtype_injective.comp e.injective)
-      (fun x => Lin2.det_eq_one_of_mem_statedSU (e x).2) hE
+      (fun x => GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated (e x).2) hE
     omega
   · obtain ⟨F, _, _, hF, ⟨e⟩⟩ := h
     have hchar : CharP F p :=
       CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp
         (k := 1) le_rfl (by rw [hF, pow_one])
-    have h2 : (2 : F) ≠ 0 := Lin2.two_ne_zero_of_charP hp hp2
+    have h2 : (2 : F) ≠ 0 := GH74.GLS.Stage4.Rest.Mix11cK.two_ne_zero_of_charP hp hp2
     have := card_le_four_of_embedding h2
       ((CFSG.Assembly.LowTwoRank.StatedSL 3 F).subtype.comp e.toMonoidHom)
       ((CFSG.Assembly.LowTwoRank.StatedSL 3 F).subtype_injective.comp e.injective)
-      (fun x => Lin2.det_eq_one_of_mem_statedSL (e x).2) hE
+      (fun x => H13.det_eq_one_of_mem_statedSL_ch615 (e x).2) hE
     omega
 
 theorem noDelta5In_hat7 {X : Type} [Group X] [Finite X]

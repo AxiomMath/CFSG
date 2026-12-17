@@ -9,6 +9,11 @@ public import CFSG.RankThree.PartTwo.Sec4.HeringK419UnitaryU4Arith
 public import CFSG.RankThree.PartTwo.Sec8.Item87ProofOrders
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res2ProofGenTools
 public import CFSG.RankThree.PartTwo.KFacts.K71OddChar
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.RankThree.PartTwo.Sec21.Item229Orders
+import CFSG.Shared.Models.PGLOrders
+import CFSG.Shared.RankThree.PartTwo.Sec21.Item229Orders
 
 public section
 
@@ -20,9 +25,6 @@ open CFSG.Assembly.RankThreeEven (projSL projSU projSp)
 section Facts
 
 variable {k : ℕ}
-
-theorem center_projSU_four (hk : 1 ≤ k) : Subgroup.center (projSU 4 2 k) = ⊥ :=
-  Sec4.RonanK432.center_projSU_four_two_eq_bot hk
 
 theorem two_mul_le_twoRank_projSU_four (hk : 1 ≤ k) :
     2 * k ≤ CFSG.Open.twoRank (projSU 4 2 k) := by
@@ -37,17 +39,11 @@ theorem two_mul_le_twoRank_projSU_four (hk : 1 ≤ k) :
   (2 ^ k) ^ 6 * (((2 ^ k) ^ 2 - 1) * ((2 ^ k) ^ 3 + 1) * ((2 ^ k) ^ 4 - 1))
 
 theorem card_projSU_four_eq_ordU4 (hk : 1 ≤ k) : Nat.card (projSU 4 2 k) = ordU4 k :=
-  Sec4.RonanK432.card_projSU_four_two_eq hk
+  Sec19.Step1911Proof.card_projSU_four hk
 
 theorem ordU4_eq (_hk : 1 ≤ k) : ordU4 k = 2 ^ (6 * k) *
     (((2 ^ k) ^ 2 - 1) * ((2 ^ k) ^ 3 + 1) * ((2 ^ k) ^ 4 - 1)) := by
   rw [ordU4, ← pow_mul, mul_comm k 6]
-
-theorem odd_ordU4_part (hk : 1 ≤ k) :
-    Odd (((2 ^ k) ^ 2 - 1) * ((2 ^ k) ^ 3 + 1) * ((2 ^ k) ^ 4 - 1)) :=
-  ((Timmesfeld.Orders.odd_pow_sub_one (by omega) (by norm_num)).mul
-    (Timmesfeld.Orders.odd_pow_add_one (by omega) (by norm_num))).mul
-      (Timmesfeld.Orders.odd_pow_sub_one (by omega) (by norm_num))
 
 theorem ordU4_ne_card_SU3 (hk : 1 ≤ k) {m : ℕ} (hm : 1 ≤ m) :
     ordU4 k ≠ 2 ^ (3 * m) * (((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 3 + 1)) := by
@@ -56,7 +52,7 @@ theorem ordU4_ne_card_SU3 (hk : 1 ≤ k) {m : ℕ} (hm : 1 ≤ m) :
   have hodd2 : Odd (((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 3 + 1)) :=
     (Timmesfeld.Orders.odd_pow_sub_one (by omega) (by norm_num)).mul
       (Timmesfeld.Orders.odd_pow_add_one (by omega) (by norm_num))
-  have h6 := Sec4.HeringUnitary.two_pow_mul_eq_of_odd_mul (odd_ordU4_part hk) hodd2 h
+  have h6 := eq_of_pow_mul_odd (Sec21.odd_ordTwistedA_three_part hk) hodd2 h
   have hm2 : m = 2 * k := by omega
   subst hm2
   have e : 2 ^ (6 * k) = (2 ^ k) ^ 6 := by rw [← pow_mul, mul_comm]
@@ -93,7 +89,7 @@ theorem ordU4_ne_card_SL3 (hk : 1 ≤ k) {n : ℕ} (hn : 1 ≤ n) :
   have h : 2 ^ (6 * k) * (((2 ^ k) ^ 2 - 1) * ((2 ^ k) ^ 3 + 1) * ((2 ^ k) ^ 4 - 1)) =
       2 ^ (3 * n) * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1)) := by
     rw [← ordU4_eq hk, h0, e3]
-  have h6 := Sec4.HeringUnitary.two_pow_mul_eq_of_odd_mul (odd_ordU4_part hk) hodd2 h
+  have h6 := eq_of_pow_mul_odd (Sec21.odd_ordTwistedA_three_part hk) hodd2 h
   have hn2 : n = 2 * k := by omega
   subst hn2
   rw [← e3] at h
@@ -128,7 +124,7 @@ theorem ordU4_ne_card_L2 (hk : 1 ≤ k) {m : ℕ} (hm : 1 ≤ m) :
   intro h
   rw [ordU4_eq hk] at h
   have hodd2 : Odd ((2 ^ m) ^ 2 - 1) := Timmesfeld.Orders.odd_pow_sub_one (by omega) (by norm_num)
-  have h6 := Sec4.HeringUnitary.two_pow_mul_eq_of_odd_mul (odd_ordU4_part hk) hodd2 h
+  have h6 := eq_of_pow_mul_odd (Sec21.odd_ordTwistedA_three_part hk) hodd2 h
   have hm2 : m = 6 * k := by omega
   subst hm2
   have e : 2 ^ (6 * k) = (2 ^ k) ^ 6 := by rw [← pow_mul, mul_comm]
@@ -172,7 +168,7 @@ theorem thousand_lt_ordU4 (hk : 3 ≤ k) : 1000 < ordU4 k := by
   have h8 : 8 ≤ 2 ^ k := by
     calc 8 = 2 ^ 3 := by norm_num
       _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
-  have hodd := odd_ordU4_part (by omega : 1 ≤ k)
+  have hodd := Sec21.odd_ordTwistedA_three_part (by omega : 1 ≤ k)
   rw [ordU4_eq (by omega : 1 ≤ k)]
   have hpos : 1 ≤ ((2 ^ k) ^ 2 - 1) * ((2 ^ k) ^ 3 + 1) * ((2 ^ k) ^ 4 - 1) := hodd.pos
   have h6 : 2 ^ 18 ≤ 2 ^ (6 * k) := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -251,7 +247,7 @@ theorem false_Sp4 (hk : 3 ≤ k) (e : X ≃* projSU 4 2 k) {n : ℕ} (hn : 1 ≤
   by_cases hn1 : n = 1
   · subst hn1
     have h720 : Nat.card X = 720 := by
-      rw [Nat.card_congr φ.toEquiv, Item812Res2.card_projSp_two_one]
+      rw [Nat.card_congr φ.toEquiv, PGLModel.card_projSp_two_two]
     have := thousand_lt_ordU4 hk
     rw [← card_eq_ordU4 (by omega) e, h720] at this
     omega
@@ -329,16 +325,16 @@ theorem false_oddL3 [Finite X] (hk : 3 ≤ k) (e : X ≃* projSU 4 2 k) {p e' : 
   have h2 := two_mul_le_twoRank_projSU_four (by omega : 1 ≤ k)
   rcases hX with ⟨F, _, _, (⟨hF, -, ⟨φ⟩⟩ | ⟨hF, -, ⟨φ⟩⟩)⟩ | (⟨-, ⟨φ⟩⟩ | ⟨-, ⟨φ⟩⟩)
   · have h2F : (2 : F) ≠ 0 :=
-      CFSG.GH74.Filter.two_ne_zero_of_card_eq hpf.out (by omega) (m := e') hF
+      two_ne_zero_of_card_eq hpf.out (by omega) (f := e') hF
     have h1 := Sec4.HeringUnitary.twoRank_le_two_of_det_one h2F (StatedSL 3 F)
-      (fun x hx => CFSG.SectionRank.OddCover.det_eq_one_of_mem_statedSL hx)
+      (fun x hx => Quasithin.H13.det_eq_one_of_mem_statedSL_ch615 hx)
     rw [← CFSG.GH74.twoRank_eq_of_mulEquiv φ, CFSG.GH74.twoRank_eq_of_mulEquiv e] at h1
     omega
   · have h2F : (2 : F) ≠ 0 :=
-      CFSG.GH74.Filter.two_ne_zero_of_card_eq hpf.out (by omega) (m := e' * 2)
+      two_ne_zero_of_card_eq hpf.out (by omega) (f := e' * 2)
         (by rw [hF, pow_mul])
     have h1 := Sec4.HeringUnitary.twoRank_le_two_of_det_one h2F (StatedSU 3 (p ^ e') F)
-      (fun x hx => CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU hx)
+      (fun x hx => GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated hx)
     rw [← CFSG.GH74.twoRank_eq_of_mulEquiv φ, CFSG.GH74.twoRank_eq_of_mulEquiv e] at h1
     omega
   · have h1 := Sec4.HeringUnitary.twoRank_le_two_of_projSL_three (by omega) he1 φ

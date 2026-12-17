@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ZStar
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,19 +13,6 @@ namespace CFSG.RankThree.PartOne.FIS
 universe u
 
 namespace WidthOne
-
-theorem eq_one_of_pow_eq_one_of_pow_eq_one {Y : Type*} [Group Y] {p q : ℕ} (hp : p.Prime)
-    (hq : q.Prime) (hpq : p ≠ q) {c : Y} {k j : ℕ} (h1 : c ^ p ^ k = 1) (h2 : c ^ q ^ j = 1) :
-    c = 1 := by
-  have hcop : Nat.Coprime (p ^ k) (q ^ j) := ((Nat.coprime_primes hp hq).2 hpq).pow k j
-  have h := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h1) (orderOf_dvd_of_pow_eq_one h2)
-  rw [hcop.gcd_eq_one] at h
-  exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 h)
-
-theorem exists_pow_eq_one_of_mem {Y : Type*} [Group Y] {p : ℕ} {M : Subgroup Y}
-    (hM : IsPGroup p M) {c : Y} (hc : c ∈ M) : ∃ k : ℕ, c ^ p ^ k = 1 := by
-  obtain ⟨k, hk⟩ := hM ⟨c, hc⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
 
 theorem eq_of_comm_of_cube {Y : Type*} [Group Y] {a b : Y} (ha : a * a = 1) (hb : b * b = 1)
     (hab : a * b = b * a) (h3 : (a * b) ^ 3 = 1) : a = b := by
@@ -100,25 +90,6 @@ theorem pairClosure_normal {X : Type*} [Group X] {E : Set X}
     have : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
     rw [this]
     exact inv_mem hx
-
-theorem exists_odd_normal {X : Type u} [Group X] [Finite X] (t : X) (ht1 : t ≠ 1)
-    (ht2 : t * t = 1)
-    (hiso : ∀ g : X, (g * t * g⁻¹) * t = t * (g * t * g⁻¹) → g * t * g⁻¹ = t) :
-    ∃ N : Subgroup X, N.Normal ∧ Odd (Nat.card N) ∧ ∀ g : X, g * t * g⁻¹ * t⁻¹ ∈ N := by
-  let e : Shrink.{0} X ≃* X := Shrink.mulEquiv
-  have : Finite (Shrink.{0} X) := Finite.of_equiv X e.toEquiv.symm
-  let := Fintype.ofFinite (Shrink.{0} X)
-  obtain ⟨N, hNn, hNodd, hN⟩ := CFSG.ZStar.glauberman_zStar (Shrink.{0} X) (e.symm t)
-    (fun h => ht1 (by simpa using congrArg e h))
-    (by rw [← map_mul, ht2, map_one])
-    (fun g hg => by
-      apply e.injective
-      simpa using hiso (e g) (by simpa using congrArg e hg))
-  refine ⟨N.map e.toMonoidHom, hNn.map e.toMonoidHom e.surjective, ?_, ?_⟩
-  · rw [Subgroup.card_map_of_injective e.injective]
-    exact hNodd
-  · intro g
-    exact ⟨e.symm g * e.symm t * (e.symm g)⁻¹ * (e.symm t)⁻¹, hN (e.symm g), by simp⟩
 
 theorem isPGroup_three_aux (n : ℕ) : ∀ {X : Type u} [Group X] [Finite X] (E : Set X),
     Nat.card X = n → Conditions E →
@@ -209,8 +180,8 @@ theorem isPGroup_three_aux (n : ℕ) : ∀ {X : Type u} [Group X] [Finite X] (E 
         have h1 := M.mul_mem (hMn.conj_mem m hm e) (M.inv_mem hm)
         rw [hei] at h1
         simpa [mul_assoc] using h1
-      obtain ⟨k, hk⟩ := exists_pow_eq_one_of_mem hMp hcM
-      have hc1 : e * (m * e * m⁻¹) = 1 := eq_one_of_pow_eq_one_of_pow_eq_one hp Nat.prime_three
+      obtain ⟨k, hk⟩ := LocalAnalysis.RankThreeTheoremC.Hyp111.exists_pow_eq_one_of_mem hMp hcM
+      have hc1 : e * (m * e * m⁻¹) = 1 := eq_one_of_coprime_prime_pows hp Nat.prime_three
         hp3 hk (j := 1) (by rw [pow_one]; exact hc3)
       have h2 : m * e * m⁻¹ = e := (eq_inv_of_mul_eq_one_right hc1).trans hei
       calc m * e = (m * e * m⁻¹) * m := by group
@@ -256,9 +227,9 @@ theorem isPGroup_three_aux (n : ℕ) : ∀ {X : Type u} [Group X] [Finite X] (E 
     intro m hm
     by_contra hm1
     exact h ⟨m, hm, hm1⟩
-  obtain ⟨k, hk⟩ := exists_pow_eq_one_of_mem hMp hm
-  obtain ⟨j, hj⟩ := exists_pow_eq_one_of_mem hT3 (hPT (hMP hm))
-  exact hm1 (eq_one_of_pow_eq_one_of_pow_eq_one hp Nat.prime_three hp3 hk hj)
+  obtain ⟨k, hk⟩ := LocalAnalysis.RankThreeTheoremC.Hyp111.exists_pow_eq_one_of_mem hMp hm
+  obtain ⟨j, hj⟩ := LocalAnalysis.RankThreeTheoremC.Hyp111.exists_pow_eq_one_of_mem hT3 (hPT (hMP hm))
+  exact hm1 (eq_one_of_coprime_prime_pows hp Nat.prime_three hp3 hk hj)
 
 end WidthOne
 

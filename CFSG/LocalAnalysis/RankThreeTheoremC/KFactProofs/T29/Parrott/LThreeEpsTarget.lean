@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.LThreeEpsForm
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -17,7 +20,7 @@ section Transport
 
 theorem isInnDiagThree_of_mulEquiv {Y Y' : Type*} [Group Y] [Group Y'] (e : Y ≃* Y')
     {α : MulAut Y} (h : IsInnDiagThree α) : IsInnDiagThree (e.symm.trans (α.trans e)) := by
-  have hc := Lemma511Ns.map_center_mulEquiv e
+  have hc := center_map_mulEquiv e
   let ē : Y ⧸ center Y ≃* Y' ⧸ center Y' := QuotientGroup.congr _ _ e hc
   have hē : ∀ y, ē (QuotientGroup.mk y) = QuotientGroup.mk (e y) := fun y =>
     QuotientGroup.congr_mk _ _ e hc y
@@ -77,18 +80,6 @@ theorem barAut_eq_congr (hcore : GLAPPrimeCore 3 ↥L = ⊥) (g : X)
   rw [← h2]
   rfl
 
-theorem inv_mul_mem_centralizer_of_conjNormal_eq {g : X} {l : ↥L}
-    (h : (MulAut.conjNormal g : MulAut ↥L) = MulAut.conj l) :
-    (l : X)⁻¹ * g ∈ centralizer (L : Set X) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  have h1 := congrArg (fun α : MulAut ↥L => ((α ⟨y, hy⟩ : ↥L) : X)) h
-  simp only [MulAut.conjNormal_apply, MulAut.conj_apply] at h1
-  change g * y * g⁻¹ = (l : X) * y * (l : X)⁻¹ at h1
-  calc y * ((l : X)⁻¹ * g) = (l : X)⁻¹ * ((l : X) * y * (l : X)⁻¹) * g := by group
-    _ = (l : X)⁻¹ * (g * y * g⁻¹) * g := by rw [h1]
-    _ = (l : X)⁻¹ * g * y := by group
-
 end BarAut
 
 section Conclusions
@@ -107,7 +98,7 @@ theorem inducesInnDiagNonInner_of_isLiftAt (M : LModel L π p f K ν)
     exact isInnDiagThree_of_mulEquiv (barEquivL hcore).symm (M.isInnDiagThree_of_isLiftAt hx)
   · rintro ⟨lb, hlb⟩
     have h1 := congr_barEquivL_barAut hcore x hn
-    rw [← hlb, CFSG.RankThree.PartTwo.KFacts.congr_mulAutConj] at h1
+    rw [← hlb, congr_mulAutConj] at h1
     exact hni _ (barEquivL hcore lb).2 (inv_mul_mem_centralizer_of_conjNormal_eq h1.symm)
 
 theorem inducesNontrivialFieldAut_of_isFieldAt (M : LModel L π p f K ν)

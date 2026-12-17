@@ -4,6 +4,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LargeExtraspecial.S6ThreeH
 public import CFSG.LargeExtraspecial.S9Basic
 public import CFSG.LargeExtraspecial.S9Mod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -18,14 +19,6 @@ open CFSG.LargeExtraspecial.S4 CFSG.LargeExtraspecial.S6 CFSG.LargeExtraspecial.
 universe u
 
 variable {G : Type u} [Group G] [Finite G] {S : Setting G} {g : G}
-
-theorem two_mul_lt_two_pow {m : ℕ} (hm : 3 ≤ m) : 2 * m < 2 ^ m := by
-  induction m, hm using Nat.le_induction with
-  | base => norm_num
-  | succ m hm ih =>
-    rw [pow_succ]
-    have : 2 ≤ 2 ^ m := Nat.le_self_pow (n := m) (by omega) 2
-    omega
 
 theorem mem_Nbar_of_mem_Lbar_mul (H : Hyp4 S g) {t : S.O}
     (hL : ∀ x ∈ S.Mbar, x * t * x⁻¹ ∈ S.Lbar g → x * t * x⁻¹ ∈ Nbar S g t) {k : S.M}
@@ -119,14 +112,14 @@ theorem apply_sub_mem_Vone_of_fix (h6 : 6 ≤ finrank (ZMod 2) (Vt S g t)) {x : 
     have hu' : u = secMk X hw₁ := Subtype.ext (by
       rw [coe_secMk]
       simp only [Submodule.coe_subtype, LinearMap.sub_apply, one_apply_eq_self,
-        LinearEquiv.coe_coe] at hwe
+        LinearEquiv.coe_toLinearMap] at hwe
       exact hwe.symm)
     rw [hu']
     have hrY : ((r : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w ∈ Y :=
       apply_mem_Wone hCE H hNo C ht ht1 hVQ hSp hh hb r.2 hw
     refine ⟨_, ⟨((r : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) w, hrY, rfl⟩, ?_⟩
     rw [Submodule.coe_subtype, hρ e r hr.symm _ hw₁]
-    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap]
     obtain ⟨k, hk⟩ := MonoidHom.mem_range.mp hτM
     have hτR : τ * r * τ⁻¹ ∈ Rbar S g t := by
       have := conj_mem_Rbar (k := k) (by rw [hk]; exact hτt) r.2
@@ -175,7 +168,7 @@ theorem apply_sub_mem_Vone_of_fix (h6 : 6 ≤ finrank (ZMod 2) (Vt S g t)) {x : 
       have e2 := Submodule.finrank_mono e1
       rw [hcomm, LinearEquiv.finrank_map_eq] at e2
       exact e2
-    have h4 := two_mul_lt_two_pow (m := m) (by omega)
+    have h4 := two_mul_lt_two_pow (f := m) (by omega)
     omega
   have hw₁ : (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) w - w ∈ Y := sub_mem (hτY w hw) hw
   have hmem : secMk X hw₁ ∈ U := ⟨_, ⟨w, hw, rfl⟩, by simp [coe_secMk]⟩

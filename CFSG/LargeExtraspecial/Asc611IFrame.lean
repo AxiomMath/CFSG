@@ -70,7 +70,7 @@ theorem mul_self {M : Matrix (Fin r) (Fin r) K} {g : SUid frob m} (hg : ActsBy e
   refine ext_smul _ fun x => ?_
   rw [mul_smul, hg, hg, frameMap_add,
     frameMap_eq_zero_of M (fun l => herm_invN_frameMap he _ _ _), add_zero, add_assoc,
-    vec_add_self, add_zero, one_smul]
+    Fischer.Classification.O2Mod.vadd_self, add_zero, one_smul]
 
 theorem inv_eq {M : Matrix (Fin r) (Fin r) K} {g : SUid frob m} (hg : ActsBy e q M g) :
     g⁻¹ = g :=

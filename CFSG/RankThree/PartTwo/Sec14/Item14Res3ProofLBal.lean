@@ -16,6 +16,9 @@ public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.RankThree.PartTwo.Sec14.Item14Res2ProofLBal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -129,7 +132,7 @@ theorem elemAbelian_sup_step [Finite X] {p : ℕ} (hp : p.Prime) {W : Subgroup X
   have hyW : y ∉ W := fun h => hyZ (hWK h)
   have hdisj : W ⊓ Subgroup.zpowers y = ⊥ := by
     rw [inf_comm]
-    exact CFSG.RankThree.zpowers_inf_eq_bot_of_not_mem hp hy hyW
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.Sp48Cfg.zpowers_inf_eq_bot hp hy hyW
   have hvW : y ∈ Subgroup.centralizer (W : Set X) := by
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
@@ -143,7 +146,7 @@ theorem false_of_five_components [Finite X] (hX : CFSG.pPrimeCore 3 X = ⊥) {p 
     (hpK : ∀ i, p ∣ Nat.card (K i)) : False := by
   have : Fact p.Prime := ⟨hp⟩
   have hcent : ∀ i j, i ≠ j → K i ≤ Subgroup.centralizer (K j : Set X) := fun i j hij =>
-    CFSG.RankThree.OddKernel.le_centralizer_of_components (hK i) (hK j) (hinj.ne hij)
+    IVK.Proofs2.Ivk94.le_centralizer_of_components' (hK i) (hK j) (hinj.ne hij)
   have hy : ∀ i, ∃ y ∈ K i, orderOf y = p := fun i => by
     obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := K i) p (hpK i)
     exact ⟨y, y.2, by rw [Subgroup.orderOf_coe, hy]⟩
@@ -237,14 +240,14 @@ theorem le_normalizer_component_of_perfect [Finite X] (hX : CFSG.pPrimeCore 3 X 
   set n : Fin 5 → ↥P := fun i => Quotient.out (e i) with hn
   set Kc : Fin 5 → Subgroup X := fun i => K.map (MulAut.conj ((n i : ↥P) : X)).toMonoidHom
     with hKc
-  have hKcc : ∀ i, IsComponent (Kc i) := fun i => isComponent_conj hK _
+  have hKcc : ∀ i, IsComponent (Kc i) := fun i => Sec4.dmr_conj_isComponent hK _
   have hinj : Function.Injective Kc := by
     intro i j hij
     have hij' : K.map (MulAut.conj ((n i : ↥P) : X)).toMonoidHom =
         K.map (MulAut.conj ((n j : ↥P) : X)).toMonoidHom := hij
     have h1 := congrArg (fun L : Subgroup X =>
       L.map (MulAut.conj ((n i : ↥P) : X)⁻¹).toMonoidHom) hij'
-    simp only [map_conj_map_conj, inv_mul_cancel, map_conj_one] at h1
+    simp only [Subgroup.map_conj_map_conj, inv_mul_cancel, conj_map_one] at h1
     have hmem : ((n i)⁻¹ * n j : ↥P) ∈ H := by
       rw [hH, Subgroup.mem_subgroupOf]
       refine Subgroup.mem_normalizer_iff_map_conj_eq.mpr ?_
@@ -331,15 +334,15 @@ theorem le_centralizer_component2 [Finite X] (hX : CFSG.pPrimeCore 3 X = ⊥) {b
     · exact hB K hK hbK hbc P hPK hPb (inf_le_left.trans hPN) hPp hP3
   obtain ⟨hK1, hK2, hK12⟩ := orbit_ne hb3 hbK
   have hKic : ∀ i : ℕ, IsComponent (K.map (MulAut.conj (b ^ i)).toMonoidHom) := fun i =>
-    isComponent_conj hK _
+    Sec4.dmr_conj_isComponent hK _
   have hmem : ∀ i : ℕ, ∀ k ∈ K, b ^ i * k * (b ^ i)⁻¹ ∈ K.map (MulAut.conj (b ^ i)).toMonoidHom :=
-    fun i k hk => conj_mem_map hk _
+    fun i k hk => conj_mem_conjMap hk _
   have hc1 : ∀ k ∈ K, ∀ k' ∈ K, Commute k' (b ^ 1 * k * (b ^ 1)⁻¹) := fun k hk k' hk' =>
-    commute_of_ne hK (hKic 1) hK1 hk' (hmem 1 k hk)
+    ComponentClassification.GSThmB.HConfig.commute_of_isComponent hK (hKic 1) hK1 hk' (hmem 1 k hk)
   have hc2 : ∀ k ∈ K, ∀ k' ∈ K, Commute k' (b ^ 2 * k * (b ^ 2)⁻¹) := fun k hk k' hk' =>
-    commute_of_ne hK (hKic 2) hK2 hk' (hmem 2 k hk)
+    ComponentClassification.GSThmB.HConfig.commute_of_isComponent hK (hKic 2) hK2 hk' (hmem 2 k hk)
   have hc12 : ∀ k ∈ K, ∀ k' ∈ K, Commute (b ^ 1 * k' * (b ^ 1)⁻¹) (b ^ 2 * k * (b ^ 2)⁻¹) :=
-    fun k hk k' hk' => commute_of_ne (hKic 1) (hKic 2) hK12 (hmem 1 k' hk') (hmem 2 k hk)
+    fun k hk k' hk' => ComponentClassification.GSThmB.HConfig.commute_of_isComponent (hKic 1) (hKic 2) hK12 (hmem 1 k' hk') (hmem 2 k hk)
   set d : X → X := fun k => k * (b ^ 1 * k * (b ^ 1)⁻¹) * (b ^ 2 * k * (b ^ 2)⁻¹) with hd
   have hdmul : ∀ k ∈ K, ∀ k' ∈ K, d (k * k') = d k * d k' := fun k hk k' hk' =>
     diag_mul (hc1 k hk k' hk') (hc2 k hk k' hk') (hc12 k hk k' hk')
@@ -413,7 +416,7 @@ theorem le_centralizer_component2 [Finite X] (hX : CFSG.pPrimeCore 3 X = ⊥) {b
         rwa [hφ] at this
       have hdc : d (n * (k : X) * n⁻¹) = n * d k * n⁻¹ := diag_conj hnb k
       rw [hdmul _ hnkn _ (inv_mem k.2), hdinv _ k.2, hdc]
-      exact commutator_mem hn (hPN (hdb _ k.2))
+      exact comm_mem_of_mem hn (hPN (hdb _ k.2))
     have hcZ := hT hcT
     have heq : k⁻¹ * φ k = k⁻¹ * (⟨_, hck⟩ : K) * k := by
       apply Subtype.ext

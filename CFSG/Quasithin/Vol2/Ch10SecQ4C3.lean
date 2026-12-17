@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ4C2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,38 +14,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecF.C10E4
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
 variable {G : Type} [Group G]
-
-theorem conj_mem_centralizer {S : Subgroup G} {g c : G}
-    (hg : g ∈ Subgroup.normalizer (S : Set G)) (hc : c ∈ Subgroup.centralizer (S : Set G)) :
-    g * c * g⁻¹ ∈ Subgroup.centralizer (S : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro s hs
-  have hs' : g⁻¹ * s * g ∈ S := (Subgroup.mem_normalizer_iff''.mp hg s).mp hs
-  have key := hc _ hs'
-  calc s * (g * c * g⁻¹) = g * ((g⁻¹ * s * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * s * g)) * g⁻¹ := by rw [key]
-    _ = g * c * g⁻¹ * s := by group
-
-theorem le_normalizer_zpowers {X : Subgroup G} {w : G}
-    (h : ∀ s ∈ X, s * w * s⁻¹ ∈ Subgroup.zpowers w) :
-    X ≤ Subgroup.normalizer ((Subgroup.zpowers w : Subgroup G) : Set G) := by
-  have hmap : ∀ s ∈ X, ∀ y ∈ Subgroup.zpowers w, s * y * s⁻¹ ∈ Subgroup.zpowers w := by
-    intro s hs y hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp (h s hs)
-    refine Subgroup.mem_zpowers_iff.mpr ⟨m * k, ?_⟩
-    rw [zpow_mul, hm, ← conj_zpow]
-  intro s hs
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · exact hmap s hs y
-  · intro hy
-    have := hmap s⁻¹ (X.inv_mem hs) _ hy
-    simpa [mul_assoc] using this
-
-theorem orderOf_conj' (s z : G) : orderOf (s * z * s⁻¹) = orderOf z :=
-  (SemiconjBy.orderOf_eq s (show s * z = s * z * s⁻¹ * s by group)).symm
 
 theorem false_of_isHat [Finite G] {L J X T₁ P : Subgroup G} {t z z₀ x : G}
     (hhat : IsHat (↥J ⧸ CFSG.pCore 2 ↥J) ↥(alternatingGroup (Fin 7)))
@@ -61,8 +34,8 @@ theorem false_of_isHat [Finite G] {L J X T₁ P : Subgroup G} {t z z₀ x : G}
     intro s hs
     have hsJ := hT₁J hs
     have h1 : s * z * s⁻¹ ∈ J := (Subgroup.mem_normalizer_iff.mp hsJ z).mp hzJ
-    have h2 : s * z * s⁻¹ ∈ Subgroup.centralizer (J : Set G) := conj_mem_centralizer hsJ hzC
-    have h3 : orderOf (s * z * s⁻¹) = 3 := by rw [orderOf_conj']; exact hzo
+    have h2 : s * z * s⁻¹ ∈ Subgroup.centralizer (J : Set G) := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hsJ hzC
+    have h3 : orderOf (s * z * s⁻¹) = 3 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hzo
     rw [hzeq]
     exact mem_zpowers_of_isHat hhat hz₀J hz₀C hz₀ hxJ h1 hxo h3
       (Subgroup.mem_centralizer_iff.mp h2 x hxJ)
@@ -74,7 +47,7 @@ theorem false_of_isHat [Finite G] {L J X T₁ P : Subgroup G} {t z z₀ x : G}
     refine Subgroup.mem_zpowers_iff.mpr ⟨m, ?_⟩
     rw [conj_zpow, hm]
     group
-  exact false_of_le_normalizer_zpowers hA hP hzt (by rw [orderOf_conj']; exact hzo) hPn
+  exact false_of_le_normalizer_zpowers hA hP hzt (by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hzo) hPn
 
 @[expose] def threeCycle5 : ↥(alternatingGroup (Fin 5)) :=
   ⟨Equiv.swap 0 1 * Equiv.swap 0 2, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩
@@ -99,7 +72,7 @@ theorem exists_elemAbelian_gt_three [Finite G] {J K : Subgroup G} (hKJ : K ≤ J
     intro hyz
     have hyC : (y' : G) ∈ Subgroup.centralizer (J : Set G) :=
       (Subgroup.zpowers_le.mpr hz₀C) hyz
-    have hcen : α y' = 1 := alt5_center _ (fun h => by
+    have hcen : α y' = 1 := alternatingGroup_five_center _ (fun h => by
       obtain ⟨l, rfl⟩ := hαs h
       rw [← map_mul, ← map_mul]
       congr 1

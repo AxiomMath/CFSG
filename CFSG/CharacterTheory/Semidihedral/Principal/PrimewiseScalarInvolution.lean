@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimewiseScalarInvolutionSupport
 public import CFSG.GroupTheory.PrimeCommutatorSupport
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -115,7 +116,7 @@ theorem hall_full (N : Subgroup M) (hNsolv : Group.IsSolvable N) (hNodd : Odd (N
   obtain ⟨V, hVU, hVN, hVn, hVA, hVA', hVcard⟩ := hall_structure N hNsolv hNodd hsN hs hall
   set A := N ⊓ Subgroup.centralizer ({s} : Set M) with hAdef
   have hAN : A ≤ N := inf_le_left
-  have hss : s⁻¹ = s := inv_eq_self_of_orderOf_two hs
+  have hss : s⁻¹ = s := inv_eq_self_of_orderOf_eq_two hs
   have hinv : ∀ x ∈ V, s * x * s⁻¹ = x⁻¹ := by
     intro x hx
     have : x ∈ invertedSet N s := by rw [← hVU]; exact hx
@@ -229,7 +230,7 @@ theorem hall_full (N : Subgroup M) (hNsolv : Group.IsSolvable N) (hNodd : Odd (N
     · rw [Subgroup.commutator_le]
       intro n hn g hg
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-      rcases zpow_eq_one_or_self hs k with h | h
+      rcases zpow_involution hs k with h | h
       · rw [h, commutatorElement_one_right]
         exact V.one_mem
       · rw [h, ← SetLike.mem_coe, hVU]
@@ -249,7 +250,7 @@ theorem card_eq_of_isHallSubgroup_singleton {G : Type*} [Group G] [Finite G] {�
   have hidx : ¬ ℓ ∣ H.index := fun h => hH.p_in_pi_of_p_dvd_index ⟨ℓ, hℓ⟩ h rfl
   have hG := H.card_mul_index
   rw [← hG, Nat.factorization_mul Nat.card_pos.ne' Subgroup.index_ne_zero_of_finite,
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hidx, add_zero, hk,
+    add_apply, Nat.factorization_eq_zero_of_not_dvd hidx, add_zero, hk,
     hℓ.factorization_pow, Finsupp.single_eq_same]
 
 @[expose] def IsSylowOf (N : Subgroup M) (ℓ : ℕ) (P : Subgroup M) : Prop :=
@@ -401,7 +402,7 @@ theorem scalar_of_hall (N : Subgroup M) (hNsolv : Group.IsSolvable N) (hNodd : O
         Sylow.card_eq_multiplicity, card_eq_card_mul_relIndex N A hAN,
         Nat.factorization_mul Nat.card_pos.ne' (by
           intro h0; rw [h0] at hidx; exact hidx (dvd_zero ℓ)),
-        Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hidx, add_zero]
+        add_apply, Nat.factorization_eq_zero_of_not_dvd hidx, add_zero]
     have hKeq : K = P₁ := Subgroup.eq_of_le_of_card_ge hKP₁ hKcard.ge
     have hP₁A : P₁ ≤ A := hKeq ▸ hKA
     obtain ⟨c, -, hc, hcP⟩ :=
@@ -419,7 +420,7 @@ theorem scalar_of_hall (N : Subgroup M) (hNsolv : Group.IsSolvable N) (hNodd : O
       rw [card_isSylowOf hP] at hqP
       have hqℓ : q = ℓ := (Nat.prime_dvd_prime_iff_eq hq hℓ).mp (hq.dvd_of_dvd_pow hqP)
       exact hℓA (hqℓ ▸ hqd.trans (Subgroup.card_dvd_of_le inf_le_right))
-    have hss : s⁻¹ = s := inv_eq_self_of_orderOf_two hs
+    have hss : s⁻¹ = s := inv_eq_self_of_orderOf_eq_two hs
     have hsP : s ∈ Subgroup.normalizer (P : Set M) := by
       rw [Subgroup.mem_normalizer_iff]
       intro x
@@ -483,7 +484,7 @@ theorem hall_of_scalar (N : Subgroup M) (hNsolv : Group.IsSolvable N) (hNodd : O
         rw [card_eq_card_mul_relIndex N A hAN, h0, mul_zero])
     have h2 := (hℓ.pow_dvd_iff_le_factorization hA0).mp h1
     rw [card_eq_card_mul_relIndex N A hAN, Nat.factorization_mul hA0 hI0,
-      Finsupp.add_apply] at h2
+      add_apply] at h2
     have h3 : 0 < (A.relIndex N).factorization ℓ := hℓ.factorization_pos_of_dvd hI0 hℓI
     omega
   ·

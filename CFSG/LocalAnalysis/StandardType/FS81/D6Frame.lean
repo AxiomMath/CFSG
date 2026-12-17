@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.FS81.D6Cent
 public import CFSG.LocalAnalysis.StandardType.FS81.D6RootCore
 public import CFSG.LocalAnalysis.StandardType.FS81.D6Gen
 public import CFSG.LocalAnalysis.StandardType.FS81.RootHostOrth
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -97,7 +98,7 @@ private theorem node_rel {K : Subgroup G} (e : ↥K ≃* ↥Om12) :
 
 private theorem node_pair' {K : Subgroup G} (e : ↥K ≃* ↥Om12) {i j : Fin 6} (h : edgeD 6 j i) :
     ∃ W, LinearBlockStandardPair (ZMod 2) W (tr e (node i)) (tr e (node j)) :=
-  ((node_rel e).2 j i h).imp fun _ => pair_symm
+  ((node_rel e).2 j i h).imp fun _ => FF81.lbsp_symm
 
 private theorem iSup_node_eq [Finite G] {b₀ : G} {K E : Subgroup G}
     (hstd : StdLoc b₀ K E Row.D6) (e : ↥K ≃* ↥Om12) : ⨆ j, tr e (node j) = K := by
@@ -188,7 +189,7 @@ theorem exists_d6Frame [Finite G] {b₀ : G} {K E : Subgroup G}
       (tr e (node 4)) := by
     obtain ⟨W, hW⟩ := hK6.pair_K5
     have h := pair_map_conj hW k
-    rw [map_conj_eq_of_commute (hkc (by decide))] at h
+    rw [map_conj_eq_of_forall_commute (hkc (by decide))] at h
     exact ⟨_, h⟩
   set U : Fin 7 → Subgroup G := ![K₆.map (MulAut.conj k).toMonoidHom, tr e (node 5),
     tr e (node 4), tr e (node 3), tr e (node 2), tr e (node 1), tr e (node 0)] with hU
@@ -222,7 +223,7 @@ theorem exists_d6Frame [Finite G] {b₀ : G} {K E : Subgroup G}
     all_goals exact (tr_le_K e _).trans hKU
   have hb₀U : b₀ ∈ ⨆ i, U i := by
     refine hLU ?_
-    rw [mem_map_conj, hb₀, (hH.w₁v vθ).2, wbar1_vθ]
+    rw [mem_conj_map, hb₀, (hH.w₁v vθ).2, wbar1_vθ]
     exact E7Frame.vec_mem_K hB (vP_zero 0)
   refine ⟨U, w₁, hcomm, hpair, hKU, hb₀U, ?_, ?_, hH.w₁N, fun i => ?_, hLU,
     fun v => (hH.w₁v v).1, fun i hi => ?_⟩

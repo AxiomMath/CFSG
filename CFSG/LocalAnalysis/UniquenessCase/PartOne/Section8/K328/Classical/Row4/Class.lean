@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Rows
 import CFSG.Open.StatedZModTwo
 public import CFSG.LinearAlgebra.FixedPointFreeOrderThreeField
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_3
 
 public section
 
@@ -71,14 +74,6 @@ private instance k328r4c_instTower {V : Type*} [AddCommGroup V] [Module (ZMod 2)
   refine ⟨fun c x v => ?_⟩
   rw [Algebra.smul_def, mul_smul, k328r4c_algebraMap_smul]
 
-private theorem k328r4c_commute_omegaHom {U : Type*} [AddCommGroup U] [Module (ZMod 2) U]
-    {a b : Module.End (ZMod 2) U} (hb : b ^ 2 + b + 1 = 0) (hab : Commute a b) (c : OmegaField) :
-    Commute a (omegaHom b hb c) := by
-  obtain ⟨x, y, rfl⟩ := omegaField_eq c
-  rw [map_add, map_mul, omegaHom_algebraMap, omegaHom_algebraMap, omegaHom_omega]
-  exact (Algebra.commute_algebraMap_right _ _).add_right
-    ((Algebra.commute_algebraMap_right _ _).mul_right hab)
-
 private noncomputable def k328r4c_gW {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     (z g : Module.End (ZMod 2) V) (hg : Commute g z) : Module.End (ZMod 2) ↥(k328r4c_W z) :=
   LinearMap.restrict g (fun _ hw => k328r4c_mem_W_of_commute hg hw)
@@ -140,15 +135,6 @@ private theorem k328r4c_delta_self {V : Type*} [AddCommGroup V] [Module (ZMod 2)
       rfl)
   rw [this, LinearMap.det_smul, LinearMap.det_id, mul_one]
 
-private theorem k328r4c_omega_order : orderOf (omega : OmegaField) = 3 := by
-  have hω3 : (omega : OmegaField) ^ 3 = 1 := by
-    linear_combination (omega + 1) * omega_sq + omega * omegaField_two_eq_zero
-  have hω1 : (omega : OmegaField) ≠ 1 := fun h => by
-    have := omega_sq
-    rw [h] at this
-    exact one_ne_zero (by linear_combination (-1 : OmegaField) * this)
-  exact orderOf_eq_prime hω3 hω1
-
 private theorem k328r4c_three_dvd_finrank {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     (z : Module.End (ZMod 2) V) {G : Type*} [Group G] (ρ : G →* Module.End (ZMod 2) V)
     (hρ : ∀ g, Commute (ρ g) z) (hperf : commutator G = ⊤) (g₀ : G) (hg₀ : ρ g₀ = z) :
@@ -160,11 +146,6 @@ private theorem k328r4c_three_dvd_finrank {V : Type*} [AddCommGroup V] [Module (
   rw [k328r4c_delta_self z ρ hρ g₀ hg₀] at h1
   rw [← k328r4c_omega_order]
   exact orderOf_dvd_of_pow_eq_one h1
-
-private theorem k328r4c_z_cube {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-    (z : Module.End (ZMod 2) V) (hz3 : z ^ 3 = 1) (v : V) : z (z (z v)) = v := by
-  rw [← mul_apply_eq_comp, ← mul_apply_eq_comp, ← pow_two, ← pow_succ, hz3,
-    one_apply_eq_self]
 
 private theorem k328r4c_fpf_of_perfect {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
     [Module.Finite (ZMod 2) V] (hdim : Module.finrank (ZMod 2) V = 6)
@@ -187,7 +168,7 @@ private theorem k328r4c_fpf_of_perfect {V : Type*} [AddCommGroup V] [Module (ZMo
     have hv : z v - v ∈ k328r4c_W z := by
       rw [k328r4c_mem_W]
       simp only [map_sub]
-      rw [k328r4c_z_cube z hz3 v]
+      rw [caseI_pair0_apply_cube z hz3 v]
       abel
     rw [hW, Submodule.mem_bot, sub_eq_zero] at hv
     simpa using hv
@@ -321,19 +302,6 @@ private theorem k328r4c_core (z : GL (Fin 6) (ZMod 2)) (hz3 : z ^ 3 = 1) (hz1 : 
   have hGL : z * P = P * k328r4c_zStd := Units.ext hmat
   rw [inv_inv, mul_assoc, hGL, ← mul_assoc, inv_mul_cancel, one_mul]
 
-private theorem k328r4c_map_blockDiag3 {F : Type} [Field F] [Fintype F] [DecidableEq F]
-    (ι : ZMod 2 →+* F) (A B C : Matrix (Fin 2) (Fin 2) (ZMod 2)) :
-    ι.mapMatrix (blockDiag3 (ZMod 2) 6 A B C) =
-      blockDiag3 F 6 (ι.mapMatrix A) (ι.mapMatrix B) (ι.mapMatrix C) := by
-  ext i j
-  simp only [RingHom.mapMatrix_apply, Matrix.map_apply, blockDiag3, Matrix.of_apply]
-  split_ifs <;> simp [Matrix.one_apply]
-
-private theorem k328r4c_map_rho {F : Type} [Field F] [Fintype F] [DecidableEq F]
-    (ι : ZMod 2 →+* F) : ι.mapMatrix (rhoOmega (ZMod 2)) = rhoOmega F := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [rhoOmega]
-
 private theorem k328r4c_map_zStd {F : Type} [Field F] [Fintype F] [DecidableEq F]
     (ι : ZMod 2 →+* F) (z₀ : GL (Fin 6) F)
     (hz : (z₀ : Matrix (Fin 6) (Fin 6) F) =
@@ -344,13 +312,6 @@ private theorem k328r4c_map_zStd {F : Type} [Field F] [Fintype F] [DecidableEq F
   show ι.mapMatrix (blockDiag3 (ZMod 2) 6 (rhoOmega (ZMod 2)) (rhoOmega (ZMod 2))
     (rhoOmega (ZMod 2))) = _
   rw [k328r4c_map_blockDiag3, k328r4c_map_rho]
-
-private theorem k328r4c_map_symm {F : Type} [Field F] (e : ZMod 2 ≃+* F) (g : GL (Fin 6) F) :
-    Matrix.GeneralLinearGroup.map e.toRingHom
-      (Matrix.GeneralLinearGroup.map e.symm.toRingHom g) = g := by
-  refine Units.ext (Matrix.ext fun i j => ?_)
-  rw [Matrix.GeneralLinearGroup.map_apply, Matrix.GeneralLinearGroup.map_apply]
-  exact e.apply_symm_apply _
 
 theorem row4_class (F : Type) [Field F] [Fintype F] [DecidableEq F]
     (hF : Fintype.card F = 2) (z₀ t₀ : GL (Fin 6) F)

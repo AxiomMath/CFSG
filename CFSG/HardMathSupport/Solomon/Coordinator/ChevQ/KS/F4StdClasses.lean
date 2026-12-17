@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.F4InnerCompOut
 public import CFSG.HardMathSupport.Solomon.LocalBalance.I1433.F4TwoMain
 public import CFSG.HardMathSupport.Timmesfeld.RootAut.Main
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.KacShape
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -49,7 +50,7 @@ theorem isQuasisimple_of_tame_of_model_PSU {R : Type} [Group R]
     (hT : CFSG.IsQuasisimple R ∨ Group.IsSolvable R) {ν p f : ℕ}
     (h : StatedClassicalModel (R ⧸ Subgroup.center R) .PSU ν p f) : CFSG.Open.IsQuasisimple R := by
   rcases hT with h1 | h1
-  · exact open_isQuasisimple h1
+  · exact LocalAnalysis.GLTheoremA.T263.DX.open_of_native h1
   · exfalso
     have : Group.IsSolvable R := h1
     exact not_isSolvable_of_model_PSU h inferInstance
@@ -224,3 +225,45 @@ end KSF4Std
 end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ
 
 end
+
+namespace CFSG.StandardType.TableCRes
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.LangTorus
+open CFSG.RankThree.PartOne.KF4
+open scoped MatrixGroups commutatorElement
+
+public theorem l10lH5_compRank_f4ShortSupport :
+    compRank (parabolicRoots Tag.F4 f4ShortSupport) = 2 := by
+  refine l10lH5_compRank_parabolicRoots_of_two
+    (C := ({some 2, some 3} : Finset (Option (Fin Tag.F4.rank)))) ?_ ?_ ?_
+  · decide
+  · intro j
+    rw [mem_f4ShortSupport]
+    revert j
+    decide
+  · decide
+
+end CFSG.StandardType.TableCRes
+
+namespace CFSG.StandardType.TableCRes
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.LangTorus
+open CFSG.RankThree.PartOne.KF4
+open scoped MatrixGroups commutatorElement
+
+public theorem l10lH5_compRank_f4LongSupport :
+    compRank (parabolicRoots Tag.F4 f4LongSupport) = 2 := by
+  refine l10lH5_compRank_parabolicRoots_of_two
+    (C := ({some 0, some 1} : Finset (Option (Fin Tag.F4.rank)))) ?_ ?_ ?_
+  · decide
+  · intro j
+    rw [mem_f4LongSupport]
+    revert j
+    decide
+  · decide
+
+end CFSG.StandardType.TableCRes

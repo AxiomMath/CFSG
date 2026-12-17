@@ -117,8 +117,8 @@ theorem mem_QG_of_isConj_of_mem_M (hM : Nat.card S.Mbar ∣ 1512) (hw : S.width 
           rwa [hxdef.trans hyx.symm]
         · rw [hk]
           exact hyD.2
-      have hbQ : k⁻¹ * S.z * k ∈ S.QG := (SME.mem_Qa_iff S k S.z).mp hzk
-      have hcQ : k⁻¹ * x * k ∈ S.QG := (SME.mem_Qa_iff S k x).mp hxQak
+      have hbQ : k⁻¹ * S.z * k ∈ S.QG := (Quasithin.H13.AS91.mem_Qa_iff_conj S k S.z).mp hzk
+      have hcQ : k⁻¹ * x * k ∈ S.QG := (Quasithin.H13.AS91.mem_Qa_iff_conj S k x).mp hxQak
       have hb : IsConj S.z (k⁻¹ * S.z * k) := by
         refine isConj_iff.mpr ⟨k⁻¹, ?_⟩
         group

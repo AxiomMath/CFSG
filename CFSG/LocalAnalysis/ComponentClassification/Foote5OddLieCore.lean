@@ -4,6 +4,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.ComponentLay
 import CFSG.FeitThompson.OddOrderTheorem
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import Mathlib.Data.Nat.Factorial.DoubleFactorial
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -18,24 +20,6 @@ variable {S : Type} [Group S]
 
 @[expose] def innerPart (i : MulAut S) (R : Subgroup (MulAut S)) : Subgroup S :=
   oddFixed i ⊓ R.comap MulAut.conj
-
-theorem conj_apply_eq (σ : MulAut S) (s : S) :
-    MulAut.conj (σ s) = σ * MulAut.conj s * σ⁻¹ := by
-  ext x
-  simp [MulAut.mul_apply, map_mul, map_inv]
-
-theorem conj_injective (hZ : center S = ⊥) : Function.Injective (MulAut.conj : S →* MulAut S) := by
-  intro a b hab
-  have hc : a⁻¹ * b ∈ center S := by
-    rw [mem_center_iff]
-    intro g
-    have h := congrArg (fun τ : MulAut S => τ g) hab
-    simp only [MulAut.conj_apply] at h
-    calc g * (a⁻¹ * b) = a⁻¹ * (a * g * a⁻¹) * b := by group
-      _ = a⁻¹ * (b * g * b⁻¹) * b := by rw [h]
-      _ = a⁻¹ * b * g := by group
-  rw [hZ, mem_bot, inv_mul_eq_one] at hc
-  exact hc
 
 variable {i : MulAut S} {R : Subgroup (MulAut S)}
   (hRi : ∀ r ∈ R, r * i = i * r)
@@ -77,7 +61,7 @@ include hRi hRconj in
 theorem mul_inv_mem_innerPart {r : MulAut S} (hr : r ∈ R) {t : S} (ht : t ∈ oddFixed i) :
     r t * t⁻¹ ∈ innerPart i R := by
   refine mem_inf.mpr ⟨mul_mem (map_mem_oddFixed hRi hr ht) (inv_mem ht), ?_⟩
-  rw [mem_comap, map_mul, map_inv, conj_apply_eq]
+  rw [mem_comap, map_mul, map_inv, StandardType.conj_apply_mulAut]
   have h1 : MulAut.conj t * r⁻¹ * (MulAut.conj t)⁻¹ ∈ R :=
     (mem_normalizer_iff.mp (conj_mem_normalizer hRconj ht) _).mp (inv_mem hr)
   have e : r * MulAut.conj t * r⁻¹ * (MulAut.conj t)⁻¹ =
@@ -99,7 +83,7 @@ theorem odd_card_innerPart [Finite S] (hZ : center S = ⊥) (hRodd : Odd (Nat.ca
     rintro _ ⟨n, hn, rfl⟩
     exact (mem_inf.mp hn).2
   have h1 := card_dvd_of_le hle
-  rw [card_map_of_injective (conj_injective hZ)] at h1
+  rw [card_map_of_injective (conj_inj_of_center_bot hZ)] at h1
   exact Odd.of_dvd_nat hRodd h1
 
 variable {K : Subgroup S} (hKT : K ≤ oddFixed i)

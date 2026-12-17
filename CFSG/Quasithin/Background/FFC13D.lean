@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.FFC12E
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -30,17 +33,17 @@ theorem mem_M_of_conj_closed {X T M L : Subgroup (MulAut V)} (hmp : MinParabolic
     intro t ht
     have htX : t ∈ X := hmp.isSylow.1 ht
     have htX' : t⁻¹ ∈ X := X.inv_mem htX
-    refine mem_normalizer_closure_of_gens (fun y hy => ?_) (fun y hy => ?_)
+    refine mem_normalizer_closure_of_conj (fun y hy => ?_) (fun y hy => ?_)
     · obtain ⟨hyT, L', hL', hyL'⟩ := hy
       refine Subgroup.subset_closure ⟨T.mul_mem (T.mul_mem ht hyT) (T.inv_mem ht),
-        B6.conjSub t L', B113.isComponentOf_conj hL' htX, ?_⟩
+        B6.conjSub t L', CGT.Foote82.BranchAAux.isComponentOf_conj hL' htX, ?_⟩
       rw [B6.mem_conjSub]
       have : t⁻¹ * (t * y * t⁻¹) * t = y := by group
       rw [this]
       exact hyL'
     · obtain ⟨hyT, L', hL', hyL'⟩ := hy
       refine Subgroup.subset_closure ⟨T.mul_mem (T.mul_mem (T.inv_mem ht) hyT) ht,
-        B6.conjSub t⁻¹ L', B113.isComponentOf_conj hL' htX', ?_⟩
+        B6.conjSub t⁻¹ L', CGT.Foote82.BranchAAux.isComponentOf_conj hL' htX', ?_⟩
       rw [B6.mem_conjSub]
       have : (t⁻¹)⁻¹ * (t⁻¹ * y * t) * t⁻¹ = y := by group
       rw [this]
@@ -89,7 +92,7 @@ theorem mem_M_of_conj_closed {X T M L : Subgroup (MulAut V)} (hmp : MinParabolic
     rw [inv_inv]
     exact hbn' y hy
   have hbU : b ∈ Subgroup.normalizer (U : Set (MulAut V)) :=
-    mem_normalizer_closure_of_gens (key b hbn hbc)
+    mem_normalizer_closure_of_conj (key b hbn hbc)
       (fun y hy => by simpa using key b⁻¹ hbn'' hbc' y hy)
   exact hRM ⟨hbX, hbU⟩
 
@@ -142,7 +145,7 @@ theorem mStructure_of {V : Type} [CommGroup V] [Finite V] {X T M A L : Subgroup 
         (π'.comp (MulAut.conj ρ).toMonoidHom) := by
   have hLAX : L ⊔ A ≤ X := sup_le hL.1 hAX
   have hTL : CFSG.QuasithinUnique.IsSylowTwoOf (T ⊓ L) L :=
-    A312.isSylowTwoOf_inf_of_subnormal hL.2.1 hmp.isSylow
+    QuasithinUnique.L246C127.isSylowTwoOf_inf_of_isSubnormal' hL.2.1 hmp.isSylow
   set φ : Equiv.Perm (Fin 5) →* MulAut V := (L ⊔ A).subtype.comp π' with hφ
   have hφi : Function.Injective φ := fun a b h => hπ'i (Subtype.ext h)
   have hφmem : ∀ σ, φ σ ∈ L ⊔ A := fun σ => (π' σ).2

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.AmbientFixedFactorization
 public import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerHyperplaneCores
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -82,14 +83,14 @@ theorem signalizer_hyperplane_core_splitting
     (signalizerSpectrum prime rank actor values \ {groupPrime})
   let core := signalizerHyperplaneCore prime rank groupPrime actor hyperplane values
   have rank_bound : prime ^ (rank + 1) ≤ Nat.card actor :=
-    (pow_le_pow_right' prime_prime.one_le (by omega : rank + 1 ≤ rank + 2)).trans large
+    (pow_le_pow_right prime_prime.one_le (by omega : rank + 1 ≤ rank + 2)).trans large
   have prime_complete := (locally_complete.2 groupPrime prime_member).1
   have control := signalizer_prime_completion_control prime rank prime_prime actor elementary rank_bound
     values conditions (signalizerSpectrum prime rank actor values \ {groupPrime}) prime_complete
   have properties := signalizer_hyperplane_core_properties prime rank groupPrime prime_prime groupPrime_prime
     actor hyperplane elementary rank_bound values conditions locally_complete prime_member
   have completion_coprime := signalizer_subgroup_coprime prime rank prime_prime actor elementary
-    ((pow_le_pow_right' prime_prime.one_le (Nat.le_succ rank)).trans rank_bound) values conditions.coprime
+    ((pow_le_pow_right prime_prime.one_le (Nat.le_succ rank)).trans rank_bound) values conditions.coprime
     completion control.1.1 control.1.2
   have hyperplane_bound := elementary_hyperplane_rank_bound prime rank prime_prime actor hyperplane
     hyperplane_le large hyperplane_index

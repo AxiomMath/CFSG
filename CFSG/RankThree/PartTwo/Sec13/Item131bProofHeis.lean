@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThree
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.RankThree.PartTwo.Sec12.Item124Bar
 public import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -30,7 +31,7 @@ abbrev HeisType (X : Type) [Group X] : Prop :=
 theorem card_center_eq_three {X : Type} [Group X] (hty : HeisType X) :
     Nat.card (Subgroup.center X) = 3 := by
   rcases hty with h | h | h
-  · exact Sec12.card_center_eq_three_of_isSLThreePi h
+  · exact card_center_of_isSLThreePi h
   · exact h.1
   · exact h.1
 
@@ -42,26 +43,6 @@ theorem type122_of {X : Type} [Group X] (hty : HeisType X) :
   · exact Or.inl h
   · exact Or.inr (Or.inr (Or.inl h))
   · exact Or.inr (Or.inr (Or.inr h))
-
-theorem eleven_dvd_card_M22 : 11 ∣ Nat.card CFSG.Blueprint.NativeSporadic.M22 := by
-  have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
-  set a : Equiv.Perm (Fin 22) := List.formPerm [0, 12] * List.formPerm [1, 7] *
-    List.formPerm [2, 15] * List.formPerm [3, 11] * List.formPerm [5, 21] *
-    List.formPerm [6, 16] * List.formPerm [8, 9] * List.formPerm [10, 13] with ha
-  set b : Equiv.Perm (Fin 22) := List.formPerm [0, 21, 2, 20] * List.formPerm [1, 17, 3, 12] *
-    List.formPerm [4, 11] * List.formPerm [5, 10, 6, 14] * List.formPerm [7, 13, 19, 9] *
-    List.formPerm [16, 18] with hb
-  have haM : a ∈ CFSG.Blueprint.NativeSporadic.M22 :=
-    Subgroup.subset_closure (Set.mem_insert _ _)
-  have hbM : b ∈ CFSG.Blueprint.NativeSporadic.M22 :=
-    Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
-  have h11 : (a * b) ^ 11 = 1 := by rw [ha, hb]; decide +kernel
-  have h1 : a * b ≠ 1 := by rw [ha, hb]; decide
-  set x : CFSG.Blueprint.NativeSporadic.M22 := ⟨a * b, mul_mem haM hbM⟩ with hx
-  have hx11 : x ^ 11 = 1 := Subtype.ext (by simpa [hx] using h11)
-  have hx1 : x ≠ 1 := fun h => h1 (by simpa [hx] using congrArg Subtype.val h)
-  rw [← orderOf_eq_prime hx11 hx1]
-  exact orderOf_dvd_natCard x
 
 theorem card_ne_of_isSLThreePi {X : Type} [Group X] (hX : Sec4.IsSLThreePi X) :
     Nat.card X ≠ 1080 := by
@@ -131,7 +112,7 @@ theorem not_isTripleCover_six {X : Type} [Group X] (hty : HeisType X)
       rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
       rfl
     rw [h6] at h
-    have h11 := eleven_dvd_card_M22
+    have h11 := CGT.Timmesfeld75.eleven_dvd_card_nativeM22
     rw [h] at h11
     revert h11
     decide
@@ -146,10 +127,6 @@ theorem no_E27_le (hD : Sec13Data G A c L) (hty : HeisType (L ⧸ aschbacherSolv
     rwa [Group.isPerfect_def] at h1
   exact Sec12.false_of_E27_le_thetaQuotCentralizer hFE hperf (card_center_eq_three hty)
     (KFacts.two_dvd_card_of_item122_type (type122_of hty)) hDe hD27 hDC
-
-omit [Finite G] in
-theorem isElemAbelian_of_le {E S : Subgroup G} (hE : CFSG.Assembly.IsElemAbelian 3 E)
-    (hSE : S ≤ E) : CFSG.Assembly.IsElemAbelian 3 S := CFSG.Open.IsElemAbelian.mono hE hSE
 
 theorem nine_le_card {S : Subgroup G} (hexp : ∀ x ∈ S, x ^ 3 = 1) (hS : ¬ IsCyclic S) :
     9 ≤ Nat.card S := by
@@ -199,8 +176,8 @@ theorem e_facts (hD : Sec13Data G A c L) (hty : HeisType (L ⧸ aschbacherSolvab
   have hcE : c ∈ E := by
     by_contra hcE
     have hc3 : c ^ 3 = 1 := by rw [← hD.orderOf_eq]; exact pow_orderOf_eq_one c
-    have hCe : CFSG.Assembly.IsElemAbelian 3 C := isElemAbelian_of_le hEe inf_le_left
-    have hDe := Sec15.isElemAbelian_sup_zpowers hCe hc3 fun e he =>
+    have hCe : CFSG.Assembly.IsElemAbelian 3 C := HardMathSupport.Solomon.LocalBalance.Lemma27Ns.bf_isElemAbelian_of_le hEe inf_le_left
+    have hDe := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hCe hc3 fun e he =>
       (Subgroup.mem_centralizer_singleton_iff.mp (hEc he.1))
     have hcN : Subgroup.zpowers c ≤ Subgroup.normalizer (C : Set G) := by
       rw [Subgroup.zpowers_le]
@@ -208,7 +185,7 @@ theorem e_facts (hD : Sec13Data G A c L) (hty : HeisType (L ⧸ aschbacherSolvab
       have hce : c * e = e * c := (Subgroup.mem_centralizer_singleton_iff.mp (hEc he.1)).symm
       rw [hce, mul_inv_cancel_right]
       exact he
-    have hcard := Sec6.card_sup_mul_card_inf hcN
+    have hcard := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hcN
     have hbot : Subgroup.zpowers c ⊓ C = ⊥ := by
       rw [inf_comm]
       exact Sec12.inf_zpowers_eq_bot_of_not_mem hD.orderOf_eq fun h => hcE h.1
@@ -240,7 +217,7 @@ theorem e_facts (hD : Sec13Data G A c L) (hty : HeisType (L ⧸ aschbacherSolvab
       rw [hEcomm t ht.1 b hb.1, mul_inv_cancel_right]
       exact hb
   refine Subgroup.eq_of_le_of_card_ge (sup_le inf_le_left inf_le_left) ?_
-  have h1 := Sec6.card_sup_mul_card_inf hTN
+  have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hTN
   have h2 : Nat.card (C ⊓ (E ⊓ L) : Subgroup G) ≤ 3 :=
     hCL _ inf_le_left (inf_le_right.trans inf_le_right)
   have hpos : 0 < Nat.card (C ⊓ (E ⊓ L) : Subgroup G) := Nat.card_pos
@@ -279,8 +256,8 @@ theorem range_aBarHom_inf_lBar (hD : Sec13Data G A c L)
       simpa [mul_assoc] using h1⟩
   have hNnorm : N ≤ Subgroup.normalizer (Λ : Set (lBarA c L A)) := fun x _ => hall x
   have hAbnorm : Ab ≤ Subgroup.normalizer (Λ : Set (lBarA c L A)) := fun x _ => hall x
-  have h1 := Sec6.card_sup_mul_card_inf hNnorm
-  have h2 := Sec6.card_sup_mul_card_inf hAbnorm
+  have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hNnorm
+  have h2 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hAbnorm
   have hAbΛ : Ab ⊔ Λ = ⊤ := by
     rw [sup_comm]
     exact lBar_sup_range_aBarHom hD
@@ -433,9 +410,6 @@ theorem sec12StdBar_of_heis (hD : Sec13Data G A c L) (hcL : c ∈ L) {E : Subgro
   have h1 := Subgroup.card_le_of_le hDc
   rw [Nat.card_zpowers, hD.orderOf_eq, hC9] at h1
   omega
-
-theorem isElemAbelian_zpowers {H : Type*} [Group H] {x : H} (hx : x ^ 3 = 1) :
-    CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers x) := CFSG.Open.isElemAbelian_zpowers hx
 
 
 theorem mk_mem_normalizer_lBar {K : Subgroup G}

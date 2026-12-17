@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Model1520GlueD4Orth
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Model1520GlueSpin
 public import CFSG.ClassicalInvolution.Q3.Q3TLKD4Fix
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -111,8 +112,8 @@ theorem model1520_of_spinCtx3_d4 {𝓕 : Set (Subgroup (spinGroup Q₄))} (ctx :
     {R : Subgroup (spinGroup Q₄)} (hR : R ∈ 𝓕) (e₂ : R ≃* SL(2, 𝔽₃)) :
     Model1520 X ((ψ (sl2Inv e₂) : ↥X) : G) := by
   classical
-  have h3 : Nat.card 𝔽₃ = 3 := natCard_galoisField_three
-  have hodd := odd_natCard_galoisField_three
+  have h3 : Nat.card 𝔽₃ = 3 := Q3Z.natCard_galoisField_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
   obtain ⟨fr, hfr⟩ := ctx.hframe R hR
   have hθ : spinAction Q₄ (sl2Inv e₂) = fr.La (-1) := theta_sl2Inv e₂ hfr
   have hQ := ctx.hQ

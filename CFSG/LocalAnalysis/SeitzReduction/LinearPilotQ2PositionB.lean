@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2Centralizer
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2RootSL2
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotPositionB
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotPositionPerfectOdd
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -89,7 +92,7 @@ theorem sup_map_blockSL_eq_of_rank_one (hn : 5 ≤ n) (hφ : Function.Injective 
   have hQZ : (P.radicalP K).map φ ≤ centralizer
       ((⁅(P.radicalP K).map φ, (P.radicalP K).map φ⁆ : Subgroup G) : Set G) := by
     rw [← Subgroup.map_commutator]
-    exact map_le_centralizer_map φ P.radicalP_le_centralizer_commutator
+    exact map_le_centralizer_map_of_le φ P.radicalP_le_centralizer_commutator
   have hS : (blockSL (K := K) P.free).map φ =
       perfectCore ((P.leviOneP K ⊔ blockSL (K := K) P.free).map φ ⊓
         centralizer ((⁅(P.radicalP K).map φ, (P.radicalP K).map φ⁆ : Subgroup G) : Set G)) := by
@@ -382,7 +385,7 @@ theorem not_normal_map_oddCore_of_conj_eq_mul_of_transvection (hset : StandardSe
   have htK : t ∈ centralizer (L : Set G) ⊓ centralizer ({t} : Set G) := hKt ▸ mem_zpowers t
   have hDt : ((blockSL (K := K) ({a, b}ᶜ : Finset (Fin n))).map e.symm.toMonoidHom).map
       L.subtype ≤ centralizer ({t} : Set G) :=
-    (map_subtype_le _).trans (le_centralizer_of_mem_centralizer htK.1)
+    (map_subtype_le _).trans (le_centralizer_singleton_of_mem htK.1)
   obtain ⟨-, y₁, hy₁D, hy₁, -, P, hP, hPD⟩ :=
     exists_le_centralizer_mulEquiv_of_conj_eq_mul_of_transvection hset hOut hn e ht hKt hab hXodd
       hXJ hyD hy hg hgy hy'

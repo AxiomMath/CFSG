@@ -14,16 +14,6 @@ section Prelim
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem exists_rankThreeIsMaxTwoLocal_ge_uc6 {H : Subgroup G} (hH : IsTwoLocal H) :
-    ∃ N : Subgroup G, rankThreeIsMaxTwoLocal N ∧ H ≤ N := by
-  classical
-  set S : Set (Subgroup G) := {M | IsTwoLocal M ∧ H ≤ M} with hS
-  obtain ⟨M, ⟨hM, hHM⟩, hmax⟩ :=
-    Set.exists_max_image S (fun M => Nat.card M) (Set.toFinite S) ⟨H, hH, le_rfl⟩
-  refine ⟨M, ⟨hM, fun K hK hMK => ?_⟩, hHM⟩
-  have hKS : K ∈ S := ⟨hK, hHM.trans hMK⟩
-  exact (Subgroup.eq_of_le_of_card_ge hMK (hmax K hKS)).symm
-
 omit [Finite G] in
 theorem normalizer_ne_top_of_card_prime_uc6 (hsimp : IsSimpleGroup G)
     (hnab : ∃ a b : G, a * b ≠ b * a) {p : ℕ} (hp : p.Prime) {X : Subgroup G}
@@ -35,7 +25,7 @@ theorem normalizer_ne_top_of_card_prime_uc6 (hsimp : IsSimpleGroup G)
     rw [hX] at this
     exact hp.ne_one this
   · obtain ⟨a, b, hab⟩ := hnab
-    have hel := isElemAbelian_of_card_prime hp hX
+    have hel := PartTwo.s16h_isElemAbelian_of_card_eq_prime hp hX
     have ha : a ∈ X := by rw [ht]; exact mem_top a
     have hb' : b ∈ X := by rw [ht]; exact mem_top b
     exact hab (congrArg Subtype.val (hel.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb'⟩))
@@ -50,7 +40,7 @@ theorem inf_normalizer_le_pCoreOf_uc6 (M X : Subgroup G) :
   intro h hh
   rw [mem_normalizer_iff]
   intro x
-  have h1 := mem_normalizer_iff.1 (le_normalizer_pCoreOf 2 M hh.2) x
+  have h1 := mem_normalizer_iff.1 (LieType.BorelTits.le_normalizer_pCoreOf 2 M hh.2) x
   have h2 : x ∈ normalizer (X : Set G) ↔ h * x * h⁻¹ ∈ normalizer (X : Set G) := by
     constructor
     · intro hx
@@ -177,7 +167,7 @@ theorem r6_9_of_K47 (hK : UCK.K47) (hC : TheoremCAt S.M) (h67 : R6_7 (dataOfSetu
       omega
     have hXp : IsPGroup 2 X := IsPGroup.of_card (n := 1) (by rw [pow_one]; exact hXcard)
     have hloc : IsTwoLocal (normalizer (X : Set G)) := ⟨X, hXbot, hXp, rfl⟩
-    obtain ⟨N', hN'max, hN'⟩ := exists_rankThreeIsMaxTwoLocal_ge_uc6 hloc
+    obtain ⟨N', hN'max, hN'⟩ := RankThreeUC.Section12.NonTI.exists_max_above hloc
     have h63 : calMOf E = {S.M} := r6_3_dataOfSetup4 hS hU S hC r hr hr2 E hEM hEel hEcard hΓ
     have hN'E : N' ∈ calMOf E := ⟨hN'max, hEX.trans hN'⟩
     rw [h63] at hN'E

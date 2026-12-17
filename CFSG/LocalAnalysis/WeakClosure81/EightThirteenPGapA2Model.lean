@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.EightThirteenPGapKill
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearFlagData
 
 public section
 
@@ -27,53 +28,6 @@ private lemma wcgapa2_wMat_injective :
     (A : Matrix (Fin 3) (Fin 3) F) 0 2) h
   simpa [LinearFieldFour.coe_wMat, LinearFieldFour.wM] using h'
 
-private lemma wcgapa2_wMat_zero :
-    LinearFieldFour.wMat (0 : F) = 1 := by
-  apply Subtype.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [LinearFieldFour.coe_wMat, LinearFieldFour.wM]
-
-private lemma wcgapa2_wMat_mem_unitriangular (c : F) :
-    LinearFieldFour.wMat c ∈ LinearFlag.unitriangular 3 F := by
-  rw [LinearFlag.mem_unitriangular]
-  constructor
-  · intro i j hij
-    fin_cases i <;> fin_cases j <;>
-      simp_all [LinearFieldFour.coe_wMat, LinearFieldFour.wM]
-  · intro i
-    fin_cases i <;> simp [LinearFieldFour.coe_wMat, LinearFieldFour.wM]
-
-private lemma wcgapa2_wMat_mem_centralizer (c : F) :
-    LinearFieldFour.wMat c ∈
-      Subgroup.centralizer (LinearFlag.unitriangular 3 F :
-        Set (Matrix.SpecialLinearGroup (Fin 3) F)) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro u hu
-  apply Subtype.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [LinearFieldFour.coe_wMat, LinearFieldFour.wM, Matrix.mul_apply,
-      Fin.sum_univ_three, hu.2 0, hu.2 1, hu.2 2, hu.1 1 0 (by decide),
-      hu.1 2 0 (by decide), hu.1 2 1 (by decide)]; ring
-
-private lemma wcgapa2_xMat_mem_unitriangular (a : F) :
-    LinearFieldFour.xMat a ∈ LinearFlag.unitriangular 3 F := by
-  rw [LinearFlag.mem_unitriangular]
-  constructor
-  · intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all [LinearFieldFour.xMat, LinearFieldFour.xM]
-  · intro i
-    fin_cases i <;> simp [LinearFieldFour.xMat, LinearFieldFour.xM]
-
-private lemma wcgapa2_yMat_mem_unitriangular (b : F) :
-    LinearFieldFour.yMat b ∈ LinearFlag.unitriangular 3 F := by
-  rw [LinearFlag.mem_unitriangular]
-  constructor
-  · intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all [LinearFieldFour.yMat, LinearFieldFour.yM]
-  · intro i
-    fin_cases i <;> simp [LinearFieldFour.yMat, LinearFieldFour.yM]
-
 private lemma wcgapa2_coe_eq_of_mem_unitriangular (u : Matrix.SpecialLinearGroup (Fin 3) F)
     (hu : u ∈ LinearFlag.unitriangular 3 F) :
     (u : Matrix (Fin 3) (Fin 3) F) =
@@ -92,8 +46,8 @@ private lemma wcgapa2_mem_inf_centralizer_imp (u : Matrix.SpecialLinearGroup (Fi
     ∃ c : F, LinearFieldFour.wMat c = u := by
   obtain ⟨huU, huc⟩ := Subgroup.mem_inf.mp hu
   have hu_eq := wcgapa2_coe_eq_of_mem_unitriangular u huU
-  have hx := huc (LinearFieldFour.xMat 1) (wcgapa2_xMat_mem_unitriangular 1)
-  have hy := huc (LinearFieldFour.yMat 1) (wcgapa2_yMat_mem_unitriangular 1)
+  have hx := huc (LinearFieldFour.xMat 1) (SBd19F.xMat_mem_unitriangular 1)
+  have hy := huc (LinearFieldFour.yMat 1) (SBd19F.yMat_mem_unitriangular 1)
   have h12 : (u : Matrix (Fin 3) (Fin 3) F) 1 2 = 0 := by
     have h := congrFun (congrFun (congrArg (fun A : Matrix.SpecialLinearGroup (Fin 3) F =>
       (A : Matrix (Fin 3) (Fin 3) F)) hx) 0) 2
@@ -120,7 +74,7 @@ private lemma wcgapa2_card_inf_centralizer_unitriangular [Finite F] (hF : Nat.ca
   let f : F → ↥(LinearFlag.unitriangular 3 F ⊓
       Subgroup.centralizer (LinearFlag.unitriangular 3 F :
         Set (Matrix.SpecialLinearGroup (Fin 3) F))) := fun c => ⟨LinearFieldFour.wMat c,
-    Subgroup.mem_inf.mpr ⟨wcgapa2_wMat_mem_unitriangular c, wcgapa2_wMat_mem_centralizer c⟩⟩
+    Subgroup.mem_inf.mpr ⟨SBd19F.wMat_mem_unitriangular c, wcgapa2_wMat_mem_centralizer c⟩⟩
   have hf : Function.Bijective f := by
     refine ⟨fun a b h => wcgapa2_wMat_injective (congrArg Subtype.val h), fun z => ?_⟩
     obtain ⟨c, hc⟩ := wcgapa2_mem_inf_centralizer_imp
@@ -156,7 +110,7 @@ private lemma wcgapa2_a2KleinData_unitriangular [Finite F] (hF : Nat.card F = 4)
       obtain ⟨c, rfl⟩ := wcgapa2_mem_inf_centralizer_imp z hz
       have hc : c ≠ 0 := by
         intro hc0
-        exact hz1 (by rw [hc0, wcgapa2_wMat_zero])
+        exact hz1 (by rw [hc0, Fin257.L3.wMat_zero])
       have hne : ω * ω * c ≠ c := by
         intro heq
         have hω2 : ω * ω = 1 := by

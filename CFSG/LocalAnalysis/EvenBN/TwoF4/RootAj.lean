@@ -1,6 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.RootAi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -17,54 +24,7 @@ section Generic
 
 variable {X : Type*} [Group X]
 
-theorem card_sup_mul_card_inf_of_normal' (A L : Subgroup X) [L.Normal] :
-    Nat.card (A ⊔ L : Subgroup X) * Nat.card (A ⊓ L : Subgroup X) = Nat.card A * Nat.card L := by
-  have h1 := Subgroup.relIndex_mul_card (H := L) (K := A ⊔ L)
-  have h2 := Subgroup.relIndex_mul_card (H := L) (K := A)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : L ≤ A ⊔ L)] at h1
-  rw [inf_comm] at h2
-  rw [← h1, ← h2]
-  ring
-
-theorem card_sup_mul_card_inf_of_le_normalizer' {A B : Subgroup X}
-    (hB : B ≤ normalizer (A : Set X)) :
-    Nat.card (A ⊔ B : Subgroup X) * Nat.card (A ⊓ B : Subgroup X) = Nat.card A * Nat.card B := by
-  set N := normalizer (A : Set X)
-  have hAN : A ≤ N := le_normalizer
-  have : (A.subgroupOf N).Normal := normal_in_normalizer
-  have h := card_sup_mul_card_inf_of_normal' (B.subgroupOf N) (A.subgroupOf N)
-  have hc : ∀ Y : Subgroup X, Y ≤ N → Nat.card (Y.subgroupOf N) = Nat.card Y := fun Y hY =>
-    Nat.card_congr (subgroupOfEquivOfLe hY).toEquiv
-  have hsup : B.subgroupOf N ⊔ A.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    rw [sup_comm]
-    exact (subgroupOf_sup hAN hB).symm
-  have hinf : B.subgroupOf N ⊓ A.subgroupOf N = (A ⊓ B).subgroupOf N := by
-    rw [inf_comm]
-    exact Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hinf, hc _ (sup_le hAN hB), hc _ (inf_le_left.trans hAN), hc A hAN, hc B hB] at h
-  rw [h, mul_comm]
-
 variable [Finite X]
-
-theorem inf_center_ne_bot_of_normalized' {T N : Subgroup X} (hT : IsPGroup 2 T)
-    (hNT : N ≤ T) (hn : T ≤ normalizer (N : Set X)) (hN : N ≠ ⊥) :
-    N ⊓ (T ⊓ centralizer (T : Set X)) ≠ ⊥ := by
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have hnormal : (N.subgroupOf T).Normal := normal_subgroupOf_of_le_normalizer hn
-  have hne : N.subgroupOf T ≠ ⊥ := by
-    intro h
-    apply hN
-    rw [← map_subgroupOf_eq_of_le hNT, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  have hyC : (y : X) ∈ centralizer (T : Set X) := by
-    rw [mem_centralizer_iff]
-    intro t ht
-    exact congrArg Subtype.val (mem_center_iff.mp hy.2 ⟨t, ht⟩)
-  intro h
-  have hmem : (y : X) ∈ N ⊓ (T ⊓ centralizer (T : Set X)) := ⟨hy.1, y.2, hyC⟩
-  rw [h, mem_bot] at hmem
-  exact hy1 (Subtype.ext (Subtype.ext hmem))
 
 end Generic
 
@@ -130,7 +90,7 @@ theorem eq_one_of_mem_V1_sup_t_of_mem_R {x : G} (hx : x ∈ h.V .i1 ⊔ zpowers 
   have hx' : x ∈ ((h.V .i1 ⊔ zpowers h.t : Subgroup G) : Set G) := hx
   rw [coe_mul_of_right_le_normalizer_left _ _ hVt, Set.mem_mul] at hx'
   obtain ⟨v, hv, c, hc, rfl⟩ := hx'
-  rcases eq_one_or_eq_of_mem_zpowers h.t_mul_t hc with rfl | rfl
+  rcases mem_zpowers_involution h.t_mul_t hc with rfl | rfl
   · rw [mul_one] at hxR ⊢
     have : v ∈ h.V .i1 ⊓ h.R := mem_inf.2 ⟨hv, hxR⟩
     rwa [h.V1_inf_R, mem_bot] at this
@@ -176,7 +136,7 @@ theorem V1_le_normalizer_W2 : h.V .i1 ≤ normalizer (d.W2 : Set G) := by
     exact d.conj_mem_WA4 (d.J_le_normalizer_A1 (h.R_le_J ((h.V_le_R (by decide)) hv4)))
       (h.V_le_CH (by decide) (Or.inl rfl) hv4) hy
   intro v hv
-  refine mem_normalizer_of_conj_mem (key hv) fun y hy => ?_
+  refine mem_normalizer_of_both (key hv) fun y hy => ?_
   have := key (inv_mem hv) y hy
   rwa [inv_inv] at this
 
@@ -191,7 +151,7 @@ theorem t_mem_normalizer_W2 : h.t ∈ normalizer (d.W2 : Set G) := by
         _ = h.t * (h.s * y * h.s⁻¹) * h.t⁻¹ := by group
     rw [e]
     exact d.conj_mem_WA4 (d.J_le_normalizer_A1 h.t_mem_J) (h.t_mem_CH .i4) hy
-  refine mem_normalizer_of_conj_mem key fun y hy => ?_
+  refine mem_normalizer_of_both key fun y hy => ?_
   have := key y hy
   rw [h.t_inv] at this ⊢
   exact this
@@ -243,7 +203,7 @@ theorem V1_sup_t_le_normalizer_W2 : h.V .i1 ⊔ zpowers h.t ≤ normalizer (d.W2
 theorem isPGroup_Ystar : IsPGroup 2 d.Ystar :=
   d.isPGroup_W2.to_sup_of_normal_left' h.isPGroup_V1_sup_t d.V1_sup_t_le_normalizer_W2
 
-theorem t_mem_Ystar : h.t ∈ d.Ystar := mem_sup_right (mem_sup_right (mem_zpowers _))
+theorem t_mem_Ystar : h.t ∈ d.Ystar := Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem Ystar_le_normalizer_D : d.Ystar ≤ normalizer (d.D : Set G) :=
   sup_le (d.W2_le_B4.trans d.B4_le_normalizer_D)
@@ -261,13 +221,13 @@ theorem mem_V1_sup_t_of_mem_Ystar {y : G} (hy : y ∈ d.Ystar) (hyt : y * h.t = 
     calc w * h.t = w * u * h.t * u⁻¹ := by rw [mul_assoc w u, hut]; group
       _ = h.t * (w * u) * u⁻¹ := by rw [this]
       _ = h.t * w := by group
-  exact mul_mem (mem_sup_left (d.mem_V1_of_mem_W2_of_commute hw hwt)) hu
+  exact mul_mem (Subgroup.mem_sup_left (d.mem_V1_of_mem_W2_of_commute hw hwt)) hu
 
 theorem Ystar_inf_D : d.Ystar ⊓ d.D = ⊥ := by
   by_contra hne
   have hn : d.Ystar ≤ normalizer ((d.Ystar ⊓ d.D : Subgroup G) : Set G) := fun y hy =>
-    mem_normalizer_inf (le_normalizer hy) (d.Ystar_le_normalizer_D hy)
-  have h1 := inf_center_ne_bot_of_normalized' d.isPGroup_Ystar inf_le_left hn hne
+    mem_normalizer_inf_of_mem (le_normalizer hy) (d.Ystar_le_normalizer_D hy)
+  have h1 := inf_center_ne_bot d.isPGroup_Ystar inf_le_left hn hne
   obtain ⟨⟨z, hz⟩, hz1⟩ := ne_bot_iff_exists_ne_one.mp h1
   have hz1' : z ≠ 1 := fun e => hz1 (Subtype.ext e)
   have hzY : z ∈ d.Ystar := hz.1.1
@@ -283,7 +243,7 @@ theorem card_Ystar : 2 * Nat.card (h.V .i1 ⊔ zpowers h.t : Subgroup G) ≤ Nat
   obtain ⟨w, hw, hwt⟩ := d.exists_mem_W2_comm_ne_one
   have hlt : h.V .i1 ⊔ zpowers h.t < d.Ystar := by
     refine lt_of_le_of_ne hle fun heq => hwt ?_
-    have hwY : w ∈ d.Ystar := mem_sup_left hw
+    have hwY : w ∈ d.Ystar := Subgroup.mem_sup_left hw
     rw [← heq] at hwY
     have hwC := h.V1_sup_t_le_C hwY
     exact commutatorElement_eq_one_iff_mul_comm.2 (mem_centralizer_singleton_iff.1 hwC)
@@ -307,17 +267,17 @@ theorem exists_le_normalizer_A : ∃ S : Subgroup G, S ≤ normalizer (d.A : Set
   have hAt2 : IsPGroup 2 (d.A ⊔ zpowers h.t : Subgroup G) :=
     d.isPGroup_A.to_sup_of_normal_left' h.isPGroup_zpowers_t (zpowers_le.2 htA)
   have hAtX : d.A ⊔ zpowers h.t ≤ X :=
-    sup_le (d.A_le_D.trans le_sup_left) (zpowers_le.2 (mem_sup_right d.t_mem_Ystar))
-  obtain ⟨S₁, hS₁, hAtS₁⟩ := exists_isSylowOf_ge hAtX hAt2
-  have htS₁ : h.t ∈ S₁ := hAtS₁ (mem_sup_right (mem_zpowers _))
+    sup_le (d.A_le_D.trans le_sup_left) (zpowers_le.2 (Subgroup.mem_sup_right d.t_mem_Ystar))
+  obtain ⟨S₁, hS₁, hAtS₁⟩ := EvenSporTransfer.exists_isSylowOf_ge hAtX hAt2
+  have htS₁ : h.t ∈ S₁ := hAtS₁ (Subgroup.mem_sup_right (mem_zpowers _))
   have hS₁D : S₁ ⊓ d.D = d.A := d.eq_A_of_le_D inf_le_right (hS₁.isPGroup.to_le inf_le_left)
     (le_inf (le_sup_left.trans hAtS₁) d.A_le_D)
-    (mem_normalizer_inf (le_normalizer htS₁) (d.J_le_normalizer_D h.t_mem_J))
+    (mem_normalizer_inf_of_mem (le_normalizer htS₁) (d.J_le_normalizer_D h.t_mem_J))
   have hS₁N : S₁ ≤ normalizer (d.A : Set G) := fun x hx => by
     rw [← hS₁D]
-    exact mem_normalizer_inf (le_normalizer hx) (hXN (hS₁.le hx))
+    exact mem_normalizer_inf_of_mem (le_normalizer hx) (hXN (hS₁.le hx))
   refine ⟨S₁, hS₁N, hS₁.isPGroup, le_sup_left.trans hAtS₁, ?_⟩
-  obtain ⟨S₂, hS₂, hYS₂⟩ := exists_isSylowOf_ge (le_sup_right : d.Ystar ≤ X) d.isPGroup_Ystar
+  obtain ⟨S₂, hS₂, hYS₂⟩ := EvenSporTransfer.exists_isSylowOf_ge (le_sup_right : d.Ystar ≤ X) d.isPGroup_Ystar
   obtain ⟨k, hkX, hk⟩ := exists_conj_le_of_isSylowOf hS₂ hS₁.le hS₁.isPGroup
   have hcardA : Nat.card d.A ≤ Nat.card (S₂ ⊓ d.D : Subgroup G) := by
     let f : d.A → (S₂ ⊓ d.D : Subgroup G) := fun a => ⟨k⁻¹ * a * k,
@@ -329,8 +289,8 @@ theorem exists_le_normalizer_A : ∃ S : Subgroup G, S ≤ normalizer (d.A : Set
       exact Subtype.ext (mul_left_cancel (mul_right_cancel this))
     exact Nat.card_le_card_of_injective f hf
   have hYN : d.Ystar ≤ normalizer ((S₂ ⊓ d.D : Subgroup G) : Set G) := fun y hy =>
-    mem_normalizer_inf (le_normalizer (hYS₂ hy)) (d.Ystar_le_normalizer_D hy)
-  have hcard := card_sup_mul_card_inf_of_le_normalizer' hYN
+    mem_normalizer_inf_of_mem (le_normalizer (hYS₂ hy)) (d.Ystar_le_normalizer_D hy)
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hYN
   have hinf : (S₂ ⊓ d.D) ⊓ d.Ystar = ⊥ := by
     rw [eq_bot_iff, ← d.Ystar_inf_D]
     exact fun x hx => ⟨hx.2, hx.1.2⟩

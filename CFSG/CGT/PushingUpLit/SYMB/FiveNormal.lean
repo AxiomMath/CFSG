@@ -136,7 +136,7 @@ theorem sym_ker_le_pCore (S : SymSetting G T V n φ ψ T') {E : Subgroup Γ}
       rwa [hj'] at this
     obtain ⟨i, hi, hio⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
     exact ⟨i, by rw [← Subgroup.orderOf_coe]; exact hio⟩
-  exact le_pCoreOf_of_normalizes hRG (le_normalizer_kerG G φ) hR2
+  exact GroupTheory.le_pCoreOf_of_le_normalizer' hRG (le_normalizer_kerG G φ) hR2
 
 omit [Finite Γ] in
 theorem sym_ker_le_T (S : SymSetting G T V n φ ψ T') {E : Subgroup Γ}

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSL9TwoBlock
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -57,10 +58,6 @@ private theorem ggSL9_decomp {k : Fin 3} (hij : i ≠ j) (hki : k ≠ i) (hkj : 
   · simp [Pi.single_eq_same, Pi.single_eq_of_ne hij, Pi.single_eq_of_ne hki.symm]
   · simp [Pi.single_eq_same, Pi.single_eq_of_ne hij.symm, Pi.single_eq_of_ne hkj.symm]
   · simp [Pi.single_eq_same, Pi.single_eq_of_ne hki, Pi.single_eq_of_ne hkj]
-
-private theorem ggSL9_exists_third {i j : Fin 3} (hij : i ≠ j) :
-    ∃ k : Fin 3, k ≠ i ∧ k ≠ j := by
-  fin_cases i <;> fin_cases j <;> simp_all <;> decide
 
 private noncomputable def ggSL9D1 (i j : Fin 3) (e : ZMod 3) (x : (GaloisField 2 3)ˣ) :
     GGSL9V ≃ₗ[ZMod 2] GGSL9V :=
@@ -454,11 +451,6 @@ private theorem ggSL9_c_single_k {c : GGSL9V ≃ₗ[ZMod 2] GGSL9V} (hc : c ∈ 
       _ = Pi.single k (s * (c (Pi.single k 1)) k) := by
             rw [ggSL9D2_single, Units.val_mk0]
 
-private theorem ggSL9BlockFun_apply_i (M : Matrix (Fin 2) (Fin 2) (GaloisField 2 3))
-    (v : GGSL9V) :
-    ggSL9BlockFun i j e M v i = M 0 0 * v i + M 0 1 * v j ^ 2 ^ (-e).val := by
-  simp [ggSL9BlockFun]
-
 private theorem ggSL9BlockFun_apply_j (hij : i ≠ j) (M : Matrix (Fin 2) (Fin 2) (GaloisField 2 3))
     (v : GGSL9V) :
     ggSL9BlockFun i j e M v j = (M 1 0 * v i + M 1 1 * v j ^ 2 ^ (-e).val) ^ 2 ^ e.val := by
@@ -540,10 +532,6 @@ private theorem ggSL9D2_apply_i {k : Fin 3} (hki : k ≠ i) (y : (GaloisField 2 
     (ggSL9D2 k y u) i = u i := by
   rw [ggSL9D2, ggSL9Diag_apply, Pi.mulSingle_eq_of_ne hki.symm, Units.val_one, one_mul]
 
-private theorem ggSL9D2_apply_j {k : Fin 3} (hkj : k ≠ j) (y : (GaloisField 2 3)ˣ) (u : GGSL9V) :
-    (ggSL9D2 k y u) j = u j := by
-  rw [ggSL9D2, ggSL9Diag_apply, Pi.mulSingle_eq_of_ne hkj.symm, Units.val_one, one_mul]
-
 private theorem ggSL9D2_apply_k {k : Fin 3} (y : (GaloisField 2 3)ˣ) (u : GGSL9V) :
     (ggSL9D2 k y u) k = (y : GaloisField 2 3) * u k := by
   rw [ggSL9D2, ggSL9Diag_apply, Pi.mulSingle_eq_same]
@@ -554,9 +542,9 @@ private theorem ggSL9D2_BlockFun (e : ZMod 3) (hij : i ≠ j) {k : Fin 3} (hki :
     ggSL9D2 k y (ggSL9BlockFun i j e M v) = ggSL9BlockFun i j e M (ggSL9D2 k y v) := by
   apply ggSL9_fun_ext3 hij hki hkj
   · rw [ggSL9D2_apply_i hki, ggSL9BlockFun_apply_i, ggSL9BlockFun_apply_i, ggSL9D2_apply_i hki,
-      ggSL9D2_apply_j hkj]
-  · rw [ggSL9D2_apply_j hkj, ggSL9BlockFun_apply_j e hij, ggSL9BlockFun_apply_j e hij,
-      ggSL9D2_apply_i hki, ggSL9D2_apply_j hkj]
+      ggSL9D2_apply_i hkj]
+  · rw [ggSL9D2_apply_i hkj, ggSL9BlockFun_apply_j e hij, ggSL9BlockFun_apply_j e hij,
+      ggSL9D2_apply_i hki, ggSL9D2_apply_i hkj]
   · rw [ggSL9D2_apply_k, ggSL9BlockFun_apply_k e hki hkj, ggSL9BlockFun_apply_k e hki hkj,
       ggSL9D2_apply_k]
 
@@ -572,14 +560,6 @@ private theorem ggSL9D2_single_i {k : Fin 3} (hki : k ≠ i) (y : (GaloisField 2
   by_cases hl : l = k
   · subst hl
     rw [ggSL9D2_apply_k, Pi.single_eq_of_ne hki, mul_zero]
-  · rw [ggSL9D2, ggSL9Diag_apply, Pi.mulSingle_eq_of_ne hl, Units.val_one, one_mul]
-
-private theorem ggSL9D2_single_j {k : Fin 3} (hkj : k ≠ j) (y : (GaloisField 2 3)ˣ) :
-    ggSL9D2 k y (Pi.single j 1) = Pi.single j 1 := by
-  funext l
-  by_cases hl : l = k
-  · subst hl
-    rw [ggSL9D2_apply_k, Pi.single_eq_of_ne hkj, mul_zero]
   · rw [ggSL9D2, ggSL9Diag_apply, Pi.mulSingle_eq_of_ne hl, Units.val_one, one_mul]
 
 private theorem ggSL9BlockFun_single_i (e : ZMod 3) (hij : i ≠ j) {k : Fin 3} (hki : k ≠ i)
@@ -614,7 +594,7 @@ private theorem ggSL9_det_isUnit {c : GGSL9V ≃ₗ[ZMod 2] GGSL9V} (hc : c ∈ 
   have h₂j : c⁻¹ (Pi.single j 1) = ggSL9BlockFun i j e N₂ (Pi.single j 1) := by
     have h := h₂ (Pi.single j 1)
     rwa [show ggSL9Diag (Pi.mulSingle k lu₂) (Pi.single j 1) = Pi.single j 1 from
-      ggSL9D2_single_j hkj lu₂] at h
+      ggSL9D2_single_i hkj lu₂] at h
   have hfixi : Pi.single i 1 = ggSL9BlockFun i j e (N₁ * N₂) (Pi.single i 1) := by
     calc Pi.single i 1 = c (c⁻¹ (Pi.single i 1)) := by simp
       _ = c (ggSL9BlockFun i j e N₂ (Pi.single i 1)) := by rw [h₂i]
@@ -644,7 +624,7 @@ private theorem ggSL9_det_isUnit {c : GGSL9V ≃ₗ[ZMod 2] GGSL9V} (hc : c ∈ 
                 ggSL9D2_BlockFun e hij hki hkj lu₁ N₂ (Pi.single j 1)]
       _ = ggSL9BlockFun i j e N₁ (ggSL9BlockFun i j e N₂ (Pi.single j 1)) := by
             rw [show ggSL9Diag (Pi.mulSingle k lu₁) (Pi.single j 1) = Pi.single j 1 from
-              ggSL9D2_single_j hkj lu₁]
+              ggSL9D2_single_i hkj lu₁]
       _ = ggSL9BlockFun i j e (N₁ * N₂) (Pi.single j 1) :=
             (ggSL9BlockFun_mul hij e N₁ N₂ (Pi.single j 1)).symm
   have h00 : (N₁ * N₂) 0 0 = 1 := by

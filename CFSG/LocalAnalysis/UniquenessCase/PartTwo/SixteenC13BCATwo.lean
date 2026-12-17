@@ -86,7 +86,7 @@ theorem s16c13bcA_case168_2 (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (h1
     exact hJ0 ((Subgroup.map_eq_bot_iff_of_injective J₀
       (f := (κ : MulAut (Vtil ⊥ V hV)).toMonoidHom) (κ : MulAut (Vtil ⊥ V hV)).injective).1 h0)
   obtain ⟨n, hnY, hn1, hnfix⟩ := s16c13bc_exists_fixed_in D h hY0
-    (fun b hb => s16c13bcA_mem_stabSub_of_map_eq (hi₀ b hb))
+    (fun b hb => s16n9b_mem_stabSub_of_map_eq (hi₀ b hb))
   have htw := s16c13bcA_pairFix_twist hpair (κ := (κ : MulAut (Vtil ⊥ V hV)))
     (fun l hl => hKL κ κ.2 l hl)
   obtain ⟨a', ha', b', hb', ha3, hb3, hab, hnot, han, hbn⟩ :=

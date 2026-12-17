@@ -12,16 +12,6 @@ open CFSG.Blueprint.Chevalley CoxeterSystem
 
 variable {τ : Tag} {R : Type*} [CommRing R]
 
-theorem rootModule_end_ext {f g : Module.End R (RootModule τ R)}
-    (hh : ∀ j, f (hVec τ R j) = g (hVec τ R j))
-    (hr : ∀ α, IsRoot τ α → f (rootVec τ R α) = g (rootVec τ R α)) : f = g := by
-  refine Finsupp.lhom_ext' fun b => LinearMap.ext_ring ?_
-  simp only [LinearMap.comp_apply, Finsupp.lsingle_apply]
-  rcases b with j | ⟨α, hα⟩
-  · exact hh j
-  · have h := hr α hα
-    rwa [rootVec, dite_eq_left hα] at h
-
 theorem sum_cartan_mul_reflect_apply (i j : Fin τ.rank) (v : Fin τ.rank → ℤ) :
     ∑ k, τ.cartan j k * reflect τ i v k =
       ∑ k, τ.cartan j k * v k - τ.cartan j i * ∑ k, τ.cartan i k * v k := by
@@ -47,7 +37,7 @@ variable (τ R) in
 theorem weylElt_mul_torusElt (i j : Fin τ.rank) (s t : Rˣ) :
     weylElt τ R i s * torusElt τ R j t =
       torusElt τ R j t * torusElt τ R i (t ^ (-τ.cartan j i)) * weylElt τ R i s := by
-  refine Units.ext (rootModule_end_ext (fun k => ?_) (fun α hα => ?_))
+  refine Units.ext (Blueprint.Chevalley.end_ext (fun k => ?_) (fun α hα => ?_))
   · simp only [Units.val_mul, mul_apply_eq_comp, torusElt_hVec, weylElt_hVec, map_sub,
       map_smul]
   · simp only [Units.val_mul, mul_apply_eq_comp, torusElt_rootVec _ _ hα, map_smul,
@@ -118,7 +108,7 @@ theorem prod_alternatingWord_weylElt_of_lt {i j : Fin τ.rank} (hij : i < j) :
         fun k => weylElt τ R k 1).prod := by
   obtain ⟨hh, hr⟩ := braidCheckPair_of_lt hij
   rw [coxeterOrder_eq_braidLength]
-  refine Units.ext (rootModule_end_ext (fun k => ?_) (fun α hα => ?_))
+  refine Units.ext (Blueprint.Chevalley.end_ext (fun k => ?_) (fun α hα => ?_))
   · rw [← hVecSum_single, prod_weylElt_hVecSum, prod_weylElt_hVecSum, hh k]
   · obtain ⟨k, hk, rfl⟩ := RootCertificate.exists_root_eq τ.rootCertificate_check hα
     rw [prod_weylElt_rootVec_root R _ hk, prod_weylElt_rootVec_root R _ hk, hr k hk]
@@ -136,3 +126,36 @@ theorem prod_alternatingWord_weylElt (i j : Fin τ.rank) :
     exact (prod_alternatingWord_weylElt_of_lt hij).symm
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.Y10F.TwE6B
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped commutatorElement
+variable {Ω : Type} [Field Ω] [CharP Ω 2]
+
+public theorem weylElt_one_sq_eq_one (i : Fin Tag.E6.rank) :
+    weylElt Tag.E6 Ω i 1 * weylElt Tag.E6 Ω i 1 = 1 := by
+  rw [weylElt_one_mul_self]
+  have h : (-1 : Ωˣ) = 1 := by
+    ext
+    rw [Units.val_neg, Units.val_one]
+    exact CharTwo.neg_eq 1
+  rw [h, torusElt_one]
+
+end CFSG.LocalAnalysis.GLTheoremA.Y10F.TwE6B
+
+namespace CFSG.StandardType.SCFourCover
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {Ω : Type} [Field Ω]
+
+public theorem weylElt_conj_torusElt (i : Fin Tag.E6.rank) (s : Ωˣ) :
+    weylElt Tag.E6 Ω i 1 * torusElt Tag.E6 Ω i s * (weylElt Tag.E6 Ω i 1)⁻¹ =
+      (torusElt Tag.E6 Ω i s)⁻¹ := by
+  rw [weylElt_one_mul_torusElt_mul_inv, Tag.E6.cartan_self, eq_inv_iff_mul_eq_one,
+    ← torusElt_mul, ← torusElt_mul, show s * s ^ (-(2 : ℤ)) * s = 1 by group, torusElt_one]
+
+end CFSG.StandardType.SCFourCover

@@ -10,16 +10,16 @@ public import CFSG.LocalAnalysis.StandardType.GGTWVCfgFrom
 public import CFSG.LocalAnalysis.StandardType.GGTWSurvOne
 public import CFSG.LocalAnalysis.StandardType.GGTWSurvTwo
 public import CFSG.LocalAnalysis.StandardType.GGTWLowWeyl
-public import CFSG.LocalAnalysis.StandardType.GGTWDCells77
-public import CFSG.LocalAnalysis.StandardType.GGTWDCells510
-public import CFSG.LocalAnalysis.StandardType.GGTWDCells55
-public import CFSG.LocalAnalysis.StandardType.GGTWDCells39
-public import CFSG.LocalAnalysis.StandardType.GGTWDCells36Cert
-public import CFSG.LocalAnalysis.StandardType.GGTWLowCells55
-public import CFSG.LocalAnalysis.StandardType.GGTWLowCells36
-public import CFSG.LocalAnalysis.StandardType.GGTWLowCells39
-public import CFSG.LocalAnalysis.StandardType.GGTWCells77
-public import CFSG.LocalAnalysis.StandardType.GGTWCells510
+import Certificates.Kernel.TWDK.G36
+import Certificates.Kernel.TWDK.G39
+import Certificates.Kernel.TWDK.G510
+import Certificates.Kernel.TWDK.G55
+import Certificates.Kernel.TWDK.G77
+import Certificates.Kernel.TWLK.G36
+import Certificates.Kernel.TWLK.G39
+import Certificates.Kernel.TWLK.G55
+import Certificates.Kernel.TWLKF.G510
+import Certificates.Kernel.TWLKF.G77
 
 public section
 
@@ -36,9 +36,9 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 theorem ggTWSmallCells_holds :
     GGTWSmallCells :=
-  ⟨ggTWD_cells_7_7, ggTWD_cells_5_10, ggTWD_cells_5_5, ggTWD_cells_3_9, ggTWD_cells_3_6,
-    ggTW_low_cells_5_5, ggTW_low_cells_3_6, ggTW_low_cells_3_9, ggTW_cells_frame_7_7,
-    ggTW_cells_frame_5_10⟩
+  ⟨KD.TWDK77.cells, KD.TWDK510.cells, KD.TWDK55.cells, KD.TWDK39.cells, KD.TWDK36.cells,
+    KD.TWLK55.cells, KD.TWLK36.cells, KD.TWLK39.cells, KD.TWLKF77.cells,
+    KD.TWLKF510.cells⟩
 
 theorem ggTWSmall_row_of_dvd {p N : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p) (hpN : p ∣ N)
     (hN : N = 5 ∨ N = 6 ∨ N = 7 ∨ N = 9 ∨ N = 10) :

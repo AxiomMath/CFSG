@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorEvenG2Two
 public import CFSG.RankThree.PartOne.SEITZ2.G2Outer
 public import CFSG.RankThree.SteinbergBRThreeG2Noninner
 public import CFSG.RankThree.Chevalley.SteinbergCFOddInnerFieldLocalCore
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -105,10 +107,6 @@ end G2Descent
 section G2Fix
 
 
-theorem two_le_card (q : PrimePower) : 2 ≤ q.card := by
-  rw [PrimePower.card_def]
-  exact le_trans q.prime_p.two_le (Nat.le_self_pow q.exponent_pos.ne' _)
-
 theorem valid_G2_of_three_le {q : PrimePower} (h : 3 ≤ q.card) :
     (LieTypeIndex.G2 q).Valid := by
   refine (LieTypeIndex.valid_iff _).2 ⟨?_, ?_⟩
@@ -119,7 +117,7 @@ theorem valid_G2_of_three_le {q : PrimePower} (h : 3 ≤ q.card) :
 theorem conj_injective_cat_G2 (q : PrimePower) (hv : (LieTypeIndex.G2 q).Valid) :
     Function.Injective (MulAut.conj : Cat ⟨.G2 q, hv⟩ →* MulAut (Cat ⟨.G2 q, hv⟩)) := by
   obtain ⟨K, _, _, -, -, ⟨e⟩⟩ := exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.g2 q hv
-  exact conj_injective_of_mulEquiv e (CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot
+  exact conj_injective_of_mulEquiv e (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
     (center_adjointGroup_eq_bot (τ := .G2) (K := K)))
 
 theorem fixPlaneGen_G2 (hLow : ExcInnerLowPlanes) {q : PrimePower} (hq3 : 3 ≤ q.card)
@@ -137,7 +135,7 @@ theorem fixPlaneGen_G2 (hLow : ExcInnerLowPlanes) {q : PrimePower} (hq3 : 3 ≤ 
       exact stdDescent_G2_even hf (by rw [hK', h2]) hp
     · by_cases h3 : q.p = 3
       · have hp5 : 5 ≤ p :=
-          five_le_of_prime_ne_two_three hp hp2 (by rw [h3] at hpq; exact hpq)
+          Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 (by rw [h3] at hpq; exact hpq)
         exact stdDescent_G2_three q.exponent_pos (by rw [hK', h3]) hp hp5
       · exact stdDescent_G2_odd q.prime_p h2 h3 q.exponent_pos hK' hp
   refine fixPlaneGen_untw_of_data hLow Even.chevalleyBridgesAll.g2
@@ -151,7 +149,7 @@ theorem fixPlaneGen_G2 (hLow : ExcInnerLowPlanes) {q : PrimePower} (hq3 : 3 ≤ 
     by_contra h
     exact hv (valid_G2_of_three_le (not_lt.1 h))
   have h2 : q₀.card = 2 := by
-    have := two_le_card q₀
+    have := card_ge_two q₀
     omega
   have hc : Nat.card (adjointGroup .G2 k) = 12096 :=
     CFSG.ComponentClassification.ExcSelector.card_adjointGroup_G2_two (hk.trans h2)
@@ -162,7 +160,7 @@ theorem fixPlaneGen_G2 (hLow : ExcInnerLowPlanes) {q : PrimePower} (hq3 : 3 ≤ 
     refine ⟨hp3, ?_⟩
     rw [hqq, h2, hp3]
     norm_num
-  · exact not_sq_dvd_card_G2_two hp (five_le_of_prime_ne_two_three hp hp2 hp3)
+  · exact not_sq_dvd_card_G2_two hp (Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3)
 
 end G2Fix
 

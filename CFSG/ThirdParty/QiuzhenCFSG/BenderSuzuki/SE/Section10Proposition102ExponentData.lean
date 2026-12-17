@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section10Proposition102Fitting
+import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_8.Linear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 namespace CFSG
 end CFSG
@@ -235,33 +237,33 @@ public theorem proposition102_exponent_data_of_prime_dvd
     exact le_inf (hRleS1.trans (by
       simpa [S1] using Subgroup.map_subtype_le (pCore r H))) hRleV
   have hprod0 :=
-    proposition102_nilpotent_internalDirectProduct_pCore_pPrimeCore r hr hnil
+    External.nilpotent_internalDirectProduct_pCore_pPrimeCore r hr hnil
   have hprod : Section2.IsInternalDirectProduct H S1 S2 := by
     simpa [S1, S2] using
-      proposition102_internalDirectProduct_map_subtype_top hprod0
+      Section9.internalDirectProduct_map_subtype_top_sec9 hprod0
   have htNormH : t ∈ Subgroup.normalizer (H : Set X) := by
     have : (derivedSubgroup E).Characteristic :=
       Subgroup.derivedSeries_characteristic E 1
     simpa [H] using
-      (proposition102_normalizer_le_normalizer_map_subtype_of_characteristic
+      (External.hkt_normalizer_le_normalizer_map_subtype_of_characteristic
         E (derivedSubgroup E)) htnormE
   have htNormS1 : t ∈ Subgroup.normalizer (S1 : Set X) := by
     simpa [S1] using
-      (proposition102_normalizer_le_normalizer_map_subtype_of_characteristic
+      (External.hkt_normalizer_le_normalizer_map_subtype_of_characteristic
         H (pCore r H)) htNormH
   have htNormS2 : t ∈ Subgroup.normalizer (S2 : Set X) := by
     simpa [S2] using
-      (proposition102_normalizer_le_normalizer_map_subtype_of_characteristic
+      (External.hkt_normalizer_le_normalizer_map_subtype_of_characteristic
         H (pPrimeCore r H)) htNormH
   have htNormV : t ∈ Subgroup.normalizer (V : Set X) := by
     have htNormC := proposition102_involution_mem_normalizer_centralizer_singleton ht
-    exact (Subgroup.le_normalizer_inf
+    exact (section13_le_normalizer_inf
       (A := Subgroup.zpowers t)
       (H := D) (K := Subgroup.centralizer ({t} : Set X))
       (Subgroup.zpowers_le.mpr htnormD)
       (Subgroup.zpowers_le.mpr htNormC)) (Subgroup.mem_zpowers t)
   have htNormR : t ∈ Subgroup.normalizer (R : Set X) := by
-    exact (Subgroup.le_normalizer_inf
+    exact (section13_le_normalizer_inf
       (A := Subgroup.zpowers t)
       (H := S1) (K := V)
       (Subgroup.zpowers_le.mpr htNormS1)
@@ -279,17 +281,17 @@ public theorem proposition102_exponent_data_of_prime_dvd
   have hPnormS1 : P ≤ Subgroup.normalizer (S1 : Set X) := by
     intro p hp
     simpa [S1] using
-      (proposition102_normalizer_le_normalizer_map_subtype_of_characteristic
+      (External.hkt_normalizer_le_normalizer_map_subtype_of_characteristic
         H (pCore r H)) (hPnormH hp)
   have hPnormS2 : P ≤ Subgroup.normalizer (S2 : Set X) := by
     intro p hp
     simpa [S2] using
-      (proposition102_normalizer_le_normalizer_map_subtype_of_characteristic
+      (External.hkt_normalizer_le_normalizer_map_subtype_of_characteristic
         H (pPrimeCore r H)) (hPnormH hp)
   have hPnormV : P ≤ Subgroup.normalizer (V : Set X) := by
     exact d.choice.P_le_V.trans (Subgroup.le_normalizer (H := V))
   have hPnormR : P ≤ Subgroup.normalizer (R : Set X) := by
-    exact Subgroup.le_normalizer_inf hPnormS1 hPnormV
+    exact section13_le_normalizer_inf hPnormS1 hPnormV
   have hA1V : A1 ≤ V := by
     change d.choice.initial.A1 ≤ V
     rw [d.choice.initial.A1_eq]
@@ -300,7 +302,7 @@ public theorem proposition102_exponent_data_of_prime_dvd
   have hPnormA1 : P ≤ Subgroup.normalizer (A1 : Set X) :=
     d.choice.P_le_V.trans hVnormA1
   have hcommA1 : ⁅A1, P⁆ ≤ A1 :=
-    section12_commutator_le_left_of_le_normalizer hPnormA1
+    Quasithin.F112W.commutator_le_self_of_le_normalizer hPnormA1
   have hRleA1 : R ≤ A1 := by
     calc
       R ≤ H ⊓ V := hRleHV
@@ -327,7 +329,7 @@ public theorem proposition102_exponent_data_of_prime_dvd
       (Subgroup.zpowers_le.mpr htNormR)) (Subgroup.mem_zpowers t)
   have htNormC1 : t ∈ Subgroup.normalizer (C1 : Set X) := by
     simpa [C1, subgroupCentralizerIn] using
-      (Subgroup.le_normalizer_inf
+      (section13_le_normalizer_inf
         (A := Subgroup.zpowers t)
         (Subgroup.zpowers_le.mpr htNormS1)
         (Subgroup.zpowers_le.mpr htNormCentR)) (Subgroup.mem_zpowers t)
@@ -419,7 +421,7 @@ public theorem proposition102_exponent_data_of_prime_dvd
       (Subgroup.center S1) S1.subtype_injective).mp hZbot
   have htNormZ : t ∈ Subgroup.normalizer (Z : Set X) := by
     simpa [Z] using
-      (proposition102_normalizer_le_normalizer_map_subtype_of_characteristic
+      (External.hkt_normalizer_le_normalizer_map_subtype_of_characteristic
         S1 (Subgroup.center S1)) htNormS1
   have hZleD : Z ≤ D := hZleS1.trans hS1leD
   have hZodd : Odd (Nat.card Z) :=

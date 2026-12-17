@@ -94,7 +94,7 @@ theorem exists_shortNode_of_pair [Finite G] (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (
   have hW : TwistedB2BlockPair hirr W (locImg Ω x M) (locImg Ω x Us) := by
     rw [hMR, hUsimg]
     exact hpair
-  refine ⟨Us, ⟨hUsY, le_antisymm (commutator_self_le _) hUsperf, hUsrange,
+  refine ⟨Us, ⟨hUsY, le_antisymm (Subgroup.commutator_le_self _) hUsperf, hUsrange,
     twistedB2BlockPair_of_locImg_perfect hirr hg6 hcov h4 hP1 hMY hUsY hMperf hUsperf hW, ?_, ?_⟩,
     hUsimg⟩
   · intro N hN j hj hNj

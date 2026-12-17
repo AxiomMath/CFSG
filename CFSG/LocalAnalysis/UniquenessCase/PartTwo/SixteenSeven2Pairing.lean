@@ -408,18 +408,18 @@ theorem s16c167_pairing_core {W : Type} [CommGroup W] [Finite W] {Mb P : Subgrou
     intro Y
     obtain ⟨g, hg, hgY⟩ := Y.2
     change rk ↥(Y : Subgroup W) = m
-    rw [hgY, CFSG.Quasithin.RonanH163.rk_map g Z, hZrk]
+    rw [hgY, ASVolI.H16.rk_map_mulEquiv g Z, hZrk]
   have hrkI : ∀ J ∈ Δ, rk ↥J = 2 * m := by
     intro J hJ
     rw [hmemΔ] at hJ
     rcases hJ with rfl | rfl
     · rw [hIB₁,
-        CFSG.Quasithin.A6Amt.rk_sup_of_inf_eq_bot
+        Inputs1719.MultSpace.rk_sup_of_disjoint
           (disjoint_iff.mp (show Disjoint (G Y₁) (G Y₂) from hpair12)),
         hrkY Y₁, hrkY Y₂]
       ring
     · rw [hIB₂,
-        CFSG.Quasithin.A6Amt.rk_sup_of_inf_eq_bot
+        Inputs1719.MultSpace.rk_sup_of_disjoint
           (disjoint_iff.mp (show Disjoint (G Y₃) (G Y₄) from hpair34)),
         hrkY Y₃, hrkY Y₄]
       ring

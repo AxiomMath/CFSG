@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Lem3328
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3329
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 namespace CFSG.Quasithin.H13
@@ -33,7 +34,7 @@ theorem stmt3_3_29_of_F4
   obtain ⟨-, -, hFQ⟩ := h28 G T M L D h hP
   have hred := Hyp331.vPlus_reduced h.toSetup331
   have hQ2 : IsPGroup 2 ↥(qL L T) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
-  have hQe : IsElemAbelian 2 (qL L T) := isElemAbelian_of_frattini_eq_bot hQ2 hFQ
+  have hQe : IsElemAbelian 2 (qL L T) := ComponentClassification.Asc76X.isElemAbelian_of_frattini_eq_bot hQ2 hFQ
   obtain ⟨hQT₀, -, hidx⟩ := h.preCenterAut_of_isPSL h38 h39 hTL hP
   have hCQ : T ⊓ Subgroup.centralizer (vPlus L T : Set G) = qL L T :=
     (h.centralizer_vPlus h38 h39).2.1
@@ -59,7 +60,7 @@ theorem stmt3_3_29_of_F4
       IsMaxElemAbelian (preCenterAut T (vPlus L T)) (B.map (MulAut.conj g).toMonoidHom) := by
     intro g hg B hB
     have hT₀g : (preCenterAut T (vPlus L T)).map (MulAut.conj g).toMonoidHom =
-        preCenterAut T (vPlus L T) := A38.map_conj_eq_iff.mpr (hDT₀ hg)
+        preCenterAut T (vPlus L T) := LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hDT₀ hg)
     have := (isMaxElemAbelian_map_mulEquiv (MulAut.conj g)).mpr hB
     rwa [hT₀g] at this
   have hinQ : ∀ B, IsMaxElemAbelian (preCenterAut T (vPlus L T)) B → B ≤ qL L T →
@@ -68,14 +69,14 @@ theorem stmt3_3_29_of_F4
   apply hDQ
   by_cases hall : ∀ B, IsMaxElemAbelian (preCenterAut T (vPlus L T)) B → B ≤ qL L T
   ·
-    obtain ⟨A₀, hA₀⟩ := GammaExtra.exists_isMaxElemAbelian (preCenterAut T (vPlus L T))
+    obtain ⟨A₀, hA₀⟩ := exists_isMaxElemAbelian (preCenterAut T (vPlus L T))
     have hQmax := (hinQ A₀ hA₀ (hall A₀ hA₀)) ▸ hA₀
     intro g hg
-    exact A38.map_conj_eq_iff.mp (hinQ _ (hperm g hg _ hQmax) (hall _ (hperm g hg _ hQmax)))
+    exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp (hinQ _ (hperm g hg _ hQmax) (hall _ (hperm g hg _ hQmax)))
   ·
     push Not at hall
     obtain ⟨A, hA, hAQ⟩ := hall
-    obtain ⟨a, haA, haQ⟩ := IsConcreteLE.not_le_iff_exists.mp hAQ
+    obtain ⟨a, haA, haQ⟩ := not_le_iff_exists_mem_notMem.mp hAQ
     have hCA : qL L T ⊓ Subgroup.centralizer (A : Set G) =
         qL L T ⊓ Subgroup.centralizer ({a} : Set G) := by
       refine le_antisymm (inf_le_inf_left _ (Subgroup.centralizer_le
@@ -145,7 +146,7 @@ theorem stmt3_3_29_of_F4
       exact Odd.of_dvd_nat h.Dodd h1
     have hQg := hperm g hg _ hQmax
     by_cases hgQ : (qL L T).map (MulAut.conj g).toMonoidHom ≤ qL L T
-    · exact A38.map_conj_eq_iff.mp (hinQ _ hQg hgQ)
+    · exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp (hinQ _ hQg hgQ)
     ·
       have h1 := hAeq _ hQg hgQ
       have hAg := hperm g hg _ hA
@@ -157,7 +158,7 @@ theorem stmt3_3_29_of_F4
         have : qL L T = A := Subgroup.map_injective (MulAut.conj g).injective (h1.trans h3.symm)
         rw [← this]
       have hg2 : g ^ 2 ∈ Subgroup.normalizer (qL L T : Set G) := by
-        refine A38.map_conj_eq_iff.mp ?_
+        refine LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp ?_
         have e : (MulAut.conj (g ^ 2)).toMonoidHom =
             (MulAut.conj g).toMonoidHom.comp (MulAut.conj g).toMonoidHom := by
           ext x
@@ -166,6 +167,6 @@ theorem stmt3_3_29_of_F4
           rw [pow_two]
           group
         rw [e, ← Subgroup.map_map, h1, h2]
-      exact (Subgroup.zpowers_le.mpr hg2) (mem_zpowers_sq_of_odd hodd)
+      exact (Subgroup.zpowers_le.mpr hg2) (LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1QuotAux.mem_zpowers_sq_of_odd hodd)
 
 end CFSG.Quasithin.H13

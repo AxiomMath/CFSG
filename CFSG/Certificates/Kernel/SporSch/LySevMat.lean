@@ -3,6 +3,10 @@ module
 public import CFSG.Certificates.Kernel.SporSch.LyKeyLemmas
 public import CFSG.Sporadic.Schreier.LyCheckSeven
 import CFSG.Certificates.Kernel.Spor.OrdCanon
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star
 
 public section
 
@@ -14,31 +18,31 @@ open CFSG.Sporadic.LySchreier.Native CFSG.Sporadic.Ly.Native CFSG.Sporadic.He.Na
 theorem mulM_ent (A B : Array (Array Nat)) {i k : Nat} (hi : i < 111) (hk : k < 111) :
     ((mulM 5 111 A B)[i]!)[k]! = (∑ j ∈ Finset.range 111, (A[i]!)[j]! * (B[j]!)[k]!) % 5 := by
   unfold mulM
-  rw [ofFn_get! _ hi, ofFn_get! _ hk]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk]
   unfold dot
   rw [fold_sum]
   refine congrArg (· % 5) (Finset.sum_congr rfl fun j hj => ?_)
   unfold col
-  rw [ofFn_get! _ (Finset.mem_range.1 hj)]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ (Finset.mem_range.1 hj)]
 
 theorem mulXU_ent (A : Array (Array Nat)) {i m : Nat} (hi : i < 111) (hm : m < 7) :
     ((mulXU A)[i]!)[m]! = (∑ k ∈ Finset.range 111, (A[i]!)[k]! * (uArr[k]!)[m]!) % 5 := by
   unfold mulXU
-  rw [ofFn_get! _ hi, ofFn_get! _ hm]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hm]
   dsimp only
   rw [fold_sum]
 
 theorem mulUR_ent (R : Array Nat) {i c : Nat} (hi : i < 111) (hc : c < 7) :
     ((mulUR R)[i]!)[c]! = (∑ m ∈ Finset.range 7, (uArr[i]!)[m]! * R[7 * m + c]!) % 5 := by
   unfold mulUR
-  rw [ofFn_get! _ hi, ofFn_get! _ hc]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hc]
   dsimp only
   rw [fold_sum]
 
 theorem restr_ent (A : Array (Array Nat)) {t : Nat} (ht : t < 49) :
     (restrArr A)[t]! = ((mulXU A)[t / 7]!)[t % 7]! := by
   unfold restrArr
-  rw [ofFn_get! _ ht]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ ht]
 
 @[expose] def IsPad (PU : Array (Array Nat)) : Prop :=
   ∀ i < 111, ∀ j < 111, (PU[i]!)[j]! = if j < 7 then (uArr[i]!)[j]! else 0
@@ -46,7 +50,7 @@ theorem restr_ent (A : Array (Array Nat)) {t : Nat} (ht : t < 49) :
 theorem unpack_ent {w S X : Nat} {i j : Nat} (hi : i < 111) (hj : j < 111) :
     ((unpackL 111 w S X)[i]!)[j]! = fld(X, S * i + w * j, 2 ^ w - 1) := by
   unfold unpackL
-  rw [ofFn_get! _ hi, ofFn_get! _ hj]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj]
 
 theorem mulPad_ent {PU : Array (Array Nat)} (hPU : IsPad PU) (A : Array (Array Nat)) {i j : Nat}
     (hi : i < 111) (hj : j < 111) :
@@ -163,28 +167,28 @@ theorem unpack_size (w S X : Nat) : (unpackL 111 w S X).size = 111 ∧
     ∀ i < 111, ((unpackL 111 w S X)[i]!).size = 111 := by
   refine ⟨by simp [unpackL], fun i hi => ?_⟩
   unfold unpackL
-  rw [ofFn_get! _ hi]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi]
   simp
 
 theorem mulXU_size (A : Array (Array Nat)) : (mulXU A).size = 111 ∧
     ∀ i < 111, ((mulXU A)[i]!).size = 7 := by
   refine ⟨by simp [mulXU], fun i hi => ?_⟩
   unfold mulXU
-  rw [ofFn_get! _ hi]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi]
   simp
 
 theorem mulUR_size (R : Array Nat) : (mulUR R).size = 111 ∧
     ∀ i < 111, ((mulUR R)[i]!).size = 7 := by
   refine ⟨by simp [mulUR], fun i hi => ?_⟩
   unfold mulUR
-  rw [ofFn_get! _ hi]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi]
   simp
 
 theorem mulM_size (A B : Array (Array Nat)) : (mulM 5 111 A B).size = 111 ∧
     ∀ i < 111, ((mulM 5 111 A B)[i]!).size = 111 := by
   refine ⟨by simp [mulM], fun i hi => ?_⟩
   unfold mulM
-  rw [ofFn_get! _ hi]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi]
   simp
 
 theorem stab_facts {w S T L H CM RM ONE LV HV X UP : Nat}
@@ -213,7 +217,7 @@ theorem stab_facts {w S T L H CM RM ONE LV HV X UP : Nat}
   have qent : ∀ i < 111, ∀ j < 111, Nat.land Pm (2 ^ (7 * S) - 1) / 2 ^ (S * i + w * j) % 2 ^ w =
       if i < 7 ∧ j < 7 then ((mulXU A)[i]!)[j]! else 0 := by
     intro i hi j hj
-    rw [land_eq, land_lane]
+    rw [raw_land, land_lane]
     by_cases hi7 : i < 7
     · have h1 : S * i + w * j + w ≤ 7 * S := by
         rw [hS']
@@ -302,10 +306,6 @@ theorem stab_eqL {w S T L H CM RM ONE LV HV X UP : Nat}
 @[expose] noncomputable def packK (K : ByteArray) : Nat :=
   placeF (fun p => keyDigit K p) (fun p => 4 * p) 826
 
-theorem keyDigit_lt (K : ByteArray) (p : Nat) : keyDigit K p < 5 := by
-  unfold keyDigit
-  exact Nat.mod_lt _ (by norm_num)
-
 theorem packK_fld (K : ByteArray) {p : Nat} (hp : p < 826) :
     fld(packK K, 4 * p, 15) = keyDigit K p := by
   have hspec := placeF_spec (d := 826) (w := 4) (S := 4 * 826) (N := 826) (by omega)
@@ -316,7 +316,7 @@ theorem packK_fld (K : ByteArray) {p : Nat} (hp : p < 826) :
   have e := hspec.1 p hp
   unfold entL at e
   rw [Nat.div_eq_of_lt hp, Nat.mod_eq_of_lt hp, Nat.mul_zero, Nat.zero_add] at e
-  rw [land_eq, (by rfl : (15 : Nat) = 2 ^ 4 - 1), Nat.and_two_pow_sub_one_eq_mod]
+  rw [raw_land, (by rfl : (15 : Nat) = 2 ^ 4 - 1), Nat.and_two_pow_sub_one_eq_mod]
   change packK K >>> (4 * p) % 2 ^ 4 = _
   rw [Nat.shiftRight_eq_div_pow]
   exact e

@@ -38,3 +38,16 @@ theorem input19Delta_of_localBalance (hΔ : DeltaOfLocalBalance) (h3 : LocalThre
     (h3 G hKP p hp hp2 H hH B hBH hBel hrank h3B)
 
 end CFSG.HardMathSupport.Timmesfeld.Coordinator
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs196
+open CFSG.HardMathSupport.Solomon.LocalBalance (innerAut)
+open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner inner_map_congr congr_conj)
+
+public theorem congr_mem_innerAut {G K : Type*} [Group G] [Group K] (e : G ≃* K) {x : MulAut G}
+    (h : x ∈ innerAut G) : MulAut.congr e x ∈ innerAut K := by
+  obtain ⟨g, rfl⟩ := h
+  exact ⟨e g, (congr_conj e g).symm⟩
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs196

@@ -4,18 +4,14 @@ public import CFSG.RankThree.PartOne.S15K.LinAutRank
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedGraphTools
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
 namespace CFSG.GH74.GLS.IVK.GHInv
 
 open Matrix Subgroup CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
-
-theorem pow_apply_eq_pow_of_frobenius {F : Type} [Field F] {p : ℕ} {σ : F ≃+* F}
-    (hσ : ∀ a, σ a = a ^ p) (k : ℕ) (a : F) : (σ ^ k) a = a ^ (p ^ k) := by
-  induction k with
-  | zero => simp
-  | succ k ih => rw [pow_succ, RingAut.mul_apply, hσ, map_pow, ih, ← pow_mul, ← pow_succ]
 
 theorem exists_preimages_of_card_eq_four {G Θ : Type*} [Group G] [Group Θ] (π : G →* Θ)
     (E : Subgroup G) (hE4 : Nat.card E = 4) (hinj : ∀ e ∈ E, π e = 1 → e = 1) {w v : Θ}

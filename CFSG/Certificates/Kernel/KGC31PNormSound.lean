@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.KGC31PNorm
 public import CFSG.Certificates.Kernel.KGC31PPow
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -16,21 +17,6 @@ variable {n w : Nat}
 
 theorem pc_pidn (hsz : szOK n w = true) {c : Nat} (hc : PP n w c) : pc n w (pidn n w) c = c :=
   (PP_eq_iff ((PP.id hsz).pc hc) hc).2 (by rw [sg_pc (PP.id hsz) hc, sg_id hsz, one_mul])
-
-theorem mem_normalizer_of_conj_fin {G : Type} [Group G] [Finite G] {K : Subgroup G} {x : G}
-    (h : ∀ b ∈ K, x * b * x⁻¹ ∈ K) : x ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  refine ⟨h b, fun hb => ?_⟩
-  let F : K → K := fun c => ⟨x * c * x⁻¹, h c c.2⟩
-  have hF : Function.Injective F := fun c c' e => Subtype.ext (by
-    have e' : x * (c : G) * x⁻¹ = x * c' * x⁻¹ := congrArg Subtype.val e
-    simpa using e')
-  obtain ⟨c, hc⟩ := Finite.injective_iff_surjective.1 hF ⟨_, hb⟩
-  have e : x * (c : G) * x⁻¹ = x * b * x⁻¹ := congrArg Subtype.val hc
-  have e' : (c : G) = b := by simpa using e
-  rw [← e']
-  exact c.2
 
 theorem pinSpan_iff (hsz : szOK n w = true) {bs : List Nat} (hb : ∀ b ∈ bs, PP n w b) {t : Nat}
     (ht : PP n w t) : pinSpan n w bs t = true ↔ ∃ s ∈ pspan n w bs, sg n w s = sg n w t := by
@@ -109,7 +95,7 @@ theorem pnormAll_iff (hsz : szOK n w = true) {bs : List Nat} (hb : ∀ b ∈ bs,
       obtain ⟨s, hs, e⟩ := List.any_eq_true.1 (h b hb')
       rw [← hcj b hb', Nat.eq_of_beq_eq_true e]
       exact (mem_spanG_iff hsz hb hok).2 ⟨s, hs, rfl⟩
-    refine mem_normalizer_of_conj_fin fun k hk => ?_
+    refine mem_normalizer_of_forall_conj_mem fun k hk => ?_
     unfold spanG at hgen hk ⊢
     induction hk using Subgroup.closure_induction with
     | mem x hx =>

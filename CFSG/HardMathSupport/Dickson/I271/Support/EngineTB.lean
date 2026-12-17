@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Dickson.I271.Support.EngineQ
 public import CFSG.HardMathSupport.Dickson.I271.Support.EngineBasic
 public import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -77,7 +78,7 @@ theorem centralizes_pCore_of_isSCp_coprime (i20 : Input20_1) {Q : Type} [Group Q
       have := pow_mem_of_mem_sup (K := P) (W := W) hWPn ((Subgroup.mem_subgroupOf).1 hx)
       exact (Subgroup.mem_subgroupOf).2 (by simpa using this)
     have hBPW : B ≤ Subgroup.normalizer ((P ⊔ W : Subgroup Q) : Set Q) := fun b hb =>
-      mem_normalizer_sup ((Subgroup.normalizer_eq_top_iff.2 hPn) ▸ Subgroup.mem_top b) (hBW hb)
+      mem_normalizer_sup' ((Subgroup.normalizer_eq_top_iff.2 hPn) ▸ Subgroup.mem_top b) (hBW hb)
     have hYN : Y ≤ Subgroup.normalizer ((P ⊔ W : Subgroup Q) : Set Q) := by
       have : Y = (P ⊔ W) ⊔ B := by rw [hY, sup_assoc]
       rw [this]

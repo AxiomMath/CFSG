@@ -6,6 +6,7 @@ public import CFSG.SignalizerFunctorTheorem.NonLocal.OrbitBound
 public import CFSG.SignalizerFunctorTheorem.NonLocal.SpData
 public import CFSG.SignalizerFunctorTheorem.NonLocal.SpSiegel
 public import CFSG.SignalizerFunctorTheorem.NonLocal.SpTwoTwo
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -17,13 +18,6 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag (proj)
 open CFSG.ComponentClassification.UnbalancedCatalog.SpChain (subfieldSpHom)
 
 namespace CFSG.SignalizerFunctorTheorem.NonLocal
-
-theorem two_pow_gt_two_mul (r : ℕ) (hr : 3 ≤ r) : 2 * r < 2 ^ r := by
-  induction r, hr using Nat.le_induction with
-  | base => norm_num
-  | succ n hn ih =>
-    rw [pow_succ]
-    omega
 
 theorem sp_numerics {r f ℓ s m j : ℕ} (hr : 2 ≤ r) (hf : 1 ≤ f) (hℓ : ℓ.Prime)
     (hq : ¬ (r = 2 ∧ ℓ ^ f ≤ 3)) (hs : 2 ≤ s)

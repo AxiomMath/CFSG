@@ -1,11 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps6L2Transport
-public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsHilbert90
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFieldCentPGL
 public import CFSG.RankThree.PartTwo.Sec8.Item82OneProofL2
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonSplitTorusMatrices
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsSubfield
+import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.PGammaL2ProjectiveHilbert90
 
 public section
 
@@ -867,7 +867,7 @@ theorem l2CaseIII_pGammaL2 {K : Type} [Field K] [Finite K]
       rw [hβpow, map_one, SemidirectProduct.rightHom_eq_right] at h
       exact h.symm
     exact orderOf_eq_prime h3 hβ
-  obtain ⟨C, hC⟩ := exists_conj_inr_of_involution hoddK β hβord hβ
+  obtain ⟨C, hC⟩ := GorensteinWalter.pGammaL2_involution_conj_inr hoddK β hβord hβ
   let g : PGammaL2 K := SemidirectProduct.inl C
   let f : PGammaL2 K →* PGammaL2 K := (MulAut.conj g).toMonoidHom
   let v : PGammaL2 K := SemidirectProduct.inr β.right

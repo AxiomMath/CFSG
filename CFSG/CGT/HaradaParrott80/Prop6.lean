@@ -2,6 +2,9 @@ module
 
 public import CFSG.CGT.HaradaParrott80.Normalizer
 public import CFSG.CGT.Harada80.Core
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,16 +22,6 @@ variable {G : Type} [Group G] [Finite G] {M J : Subgroup G} {m : ℕ} (S : Setti
 abbrev qCore {X : Type} [Group X] (a : X) : Subgroup X :=
   CFSG.Open.pCoreOf 2 (Subgroup.centralizer ({a} : Set X))
 
-omit [Finite G] in
-theorem conj_eq_of_mem_centralizer {a x : G} (hx : x ∈ Subgroup.centralizer ({a} : Set G)) :
-    x * a * x⁻¹ = a :=
-  mul_inv_eq_iff_eq_mul.mpr (Subgroup.mem_centralizer_singleton_iff.mp hx)
-
-omit [Finite G] in
-theorem mem_centralizer_of_conj_eq {a x : G} (h : x * a * x⁻¹ = a) :
-    x ∈ Subgroup.centralizer ({a} : Set G) :=
-  Subgroup.mem_centralizer_singleton_iff.mpr (mul_inv_eq_iff_eq_mul.mp h)
-
 theorem isPGroup_qCore (a : G) : IsPGroup 2 (qCore a) :=
   haveI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
@@ -42,19 +35,6 @@ theorem conj_mem_qCore {a x q : G} (hx : x ∈ Subgroup.centralizer ({a} : Set G
     (hq : q ∈ qCore a) : x * q * x⁻¹ ∈ qCore a :=
   (Subgroup.mem_normalizer_iff.mp (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ hx) q).mp hq
 
-omit [Finite G] in
-theorem centralizer_zpowers_eq (a : G) :
-    Subgroup.centralizer (Subgroup.zpowers a : Set G) = Subgroup.centralizer ({a} : Set G) := by
-  ext x
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hx h hh
-    rw [Set.mem_singleton_iff.mp hh]
-    exact hx a (Subgroup.mem_zpowers a)
-  · intro hx h hh
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-    exact Commute.zpow_left (hx a (Set.mem_singleton a) : Commute a x) k
-
 include S in
 theorem mem_qCore_self (a : ↥(blockU J)) : (a : G) ∈ qCore (a : G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -62,7 +42,7 @@ theorem mem_qCore_self (a : ↥(blockU J)) : (a : G) ∈ qCore (a : G) := by
     Subgroup.zpowers_le.mpr (Subgroup.mem_centralizer_singleton_iff.mpr rfl)
   have hn : Subgroup.centralizer ({(a : G)} : Set G) ≤
       Subgroup.normalizer (Subgroup.zpowers (a : G) : Set G) := by
-    rw [← centralizer_zpowers_eq]
+    rw [← centralizer_zpowers']
     exact Subgroup.centralizer_le_normalizer _
   exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hle hn
     ((isPGroup_blockU S).to_le (Subgroup.zpowers_le.mpr a.2)) (Subgroup.mem_zpowers _)
@@ -77,7 +57,7 @@ theorem mem_qCore_of_commute {a : ↥(blockU J)} (ha1 : a ≠ 1) {x : G}
   have hD1 : Subgroup.zpowers (a : G) ≠ ⊥ := fun h =>
     ha1 (Subtype.ext (Subgroup.zpowers_eq_bot.mp h))
   have hchar := CFSG.CGT.PushingUpLit.T2K.isCharacteristicP_centralizer S.charTwo hD hD1
-  rw [centralizer_zpowers_eq] at hchar
+  rw [centralizer_zpowers'] at hchar
   refine Subgroup.mem_map.mpr ⟨⟨x, hx⟩,
     hchar (Subgroup.mem_centralizer_iff.mpr fun y hy => Subtype.ext ?_), rfl⟩
   exact hc _ (Subgroup.mem_map.mpr ⟨y, hy, rfl⟩)
@@ -95,7 +75,7 @@ theorem exists_mem_J_lin_eq (hZ : blockZ J = ⊥) {a : ↥(blockU J)}
 theorem qCore_inf_le_rootSub (hZ : blockZ J = ⊥) {a : ↥(blockU J)} (ha1 : a ≠ 1)
     (ha : quadQ m (S.vec a) = 0) : qCore (a : G) ⊓ M ≤ rootSub S hZ a := by
   refine le_rootSub S hZ ha1 ha inf_le_right ((isPGroup_qCore _).to_le inf_le_left)
-    (fun t ht => conj_eq_of_mem_centralizer (qCore_le_centralizer _ ht.1)) ?_
+    (fun t ht => t_conj_of_mem_C (qCore_le_centralizer _ ht.1)) ?_
   intro ℓ hℓ hℓa t ht
   exact ⟨conj_mem_qCore (mem_centralizer_of_conj_eq hℓa) ht.1,
     M.mul_mem (M.mul_mem (S.le hℓ) ht.2) (M.inv_mem (S.le hℓ))⟩
@@ -111,7 +91,7 @@ theorem qCore_le_rootSub (hH1 : H1Natural m) (hZ : blockZ J = ⊥)
   by_contra hle
   have hlt : rootSub S hZ a < qCore (a : G) ⊔ rootSub S hZ a :=
     lt_of_le_of_ne le_sup_right fun h => hle (le_sup_left.trans h.ge)
-  obtain ⟨y, hyY, hyR, hyN⟩ := exists_mem_normalizer_of_lt hY hlt
+  obtain ⟨y, hyY, hyR, hyN⟩ := LocalAnalysis.UniquenessCase.PartTwo.exists_mem_normalizer_of_lt_pGroup hY hlt
   have hyM : y ∈ M := normalizer_perpSub_le S hH1 hZ hC ha1 ha
     (normalizer_rootSub_le S hH1 hZ hC ha1 ha hyN)
   have hyQR : y ∈ (qCore (a : G) : Set G) * (rootSub S hZ a : Set G) := by
@@ -240,7 +220,7 @@ theorem qCore_inf_blockU (hH1 : H1Natural m) (hZ : blockZ J = ⊥)
       refine ⟨(blockU J).mul_mem hw ((blockU J).inv_mem huA), ?_⟩
       rw [show (⟨w * u⁻¹, (blockU J).mul_mem hw ((blockU J).inv_mem huA)⟩ : ↥(blockU J)) =
           ⟨w, hw⟩ * (⟨u, huA⟩ : ↥(blockU J))⁻¹ from rfl, S.vec_mul, vec_inv, polar_add_left,
-        polar_neg_left, zmod2_eq_one_of_ne_zero hw0, zmod2_eq_one_of_ne_zero hu0]
+        polar_neg_left, zmod_two_eq_one hw0, zmod_two_eq_one hu0]
       exact add_neg_cancel 1
     have h := (qCore (a : G)).mul_mem (hA₁Q hwu) huQ
     rwa [inv_mul_cancel_right] at h
@@ -339,7 +319,7 @@ theorem isExtraspecial_qCore (hH1 : H1Natural m) (hZ : blockZ J = ⊥)
       refine sup_le (fun d hd => ?_) (Subgroup.zpowers_le.mpr ?_)
       · exact Subgroup.mem_sup_left (hDn g hg d hd)
       · change g * (a : G) * g⁻¹ ∈ Y
-        rw [conj_eq_of_mem_centralizer hg]
+        rw [t_conj_of_mem_C hg]
         exact Subgroup.mem_sup_right (Subgroup.mem_zpowers _)
     exact fun y hy => hle hy
   rcases perpSub_dichotomy S hZ ha1 ha (Subgroup.mem_sup_right (Subgroup.mem_zpowers _))
@@ -430,7 +410,7 @@ theorem vec_eq_of_singular (hZ : blockZ J = ⊥) {a : ↥(blockU J)} (ha1 : a �
   have hns : S.vec a ∉ (ZMod 2) ∙ Multiplicative.toAdd (S.beta a) := by
     intro h
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp h
-    rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
     · rw [zero_smul] at hc
       exact vec_ne_zero S hZ ha1 hc.symm
     · rw [one_smul] at hc

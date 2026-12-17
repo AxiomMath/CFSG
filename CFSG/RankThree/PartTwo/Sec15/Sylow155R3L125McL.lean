@@ -9,6 +9,8 @@ public import CFSG.Sporadic.McL.Simple
 public import CFSG.Sporadic.Schreier.PairMcLFaithful
 public import CFSG.Sporadic.Schreier.PairOuter
 public import Certificates.Data.K426McL
+import Certificates.Kernel.K426.McLFacts
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -23,7 +25,7 @@ theorem mcl3_O_exp :
       ((closure (permsA 275 mcl3OGens)).subgroupOf (closure (permsA 275 mcl3CAGens))).Normal ∧
       Nat.card (closure (permsA 275 mcl3OGens)) = 243 ∧
       Monoid.exponent (closure (permsA 275 mcl3OGens)) = 3 := by
-  obtain ⟨-, -, hle, hnorm, -, hcard, hexp⟩ := normal_p Nat.prime_three mcl3Keys_lt
+  obtain ⟨-, -, hle, hnorm, -, hcard, hexp⟩ := normal_p Nat.prime_three CertificateChecks.KernelK426.hps
     (centOKP_enum mcl3_caseA_check.2.1) mcl3_caseA_check.2.2 mem_mclP_of_sift (by norm_num)
   exact ⟨hle, hnorm, hcard, hexp⟩
 

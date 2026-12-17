@@ -57,10 +57,6 @@ theorem Sec6Ctx.conjSubgroup_swap (hc : Sec6Ctx T T₁ n m) {a b : G} (ha : a �
   rw [← conjSubgroup_conjSubgroup, ← hT] at this
   exact this
 
-theorem conjSubgroup_swap_symm {b : G} (hb2 : b * b = 1) (h : conjSubgroup b T = T₁) :
-    conjSubgroup b T₁ = T := by
-  rw [← h, conjSubgroup_conjSubgroup, hb2, conjSubgroup_one]
-
 theorem mem_normIn_swap {b α : G} (hb2 : b * b = 1) (h : conjSubgroup b T = T₁)
     (hα : α ∈ normIn T T₁) : b * α * b ∈ normIn T₁ T := by
   obtain ⟨hαT, hαN⟩ := mem_normIn.1 hα

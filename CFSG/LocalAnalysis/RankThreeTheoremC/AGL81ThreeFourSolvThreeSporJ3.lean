@@ -12,6 +12,7 @@ import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeKillAux
 public import CFSG.LocalAnalysis.AGLEmbedding.J3InSitu
 public import CFSG.Sporadic.J3
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 

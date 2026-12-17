@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveLocal
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
 
 public section
 
@@ -126,7 +130,7 @@ theorem mem_centralizer_of_odd_of_commute {A : Subgroup G} (e : ↥A ≃* A5) {x
     have h2 : orderOf σ ∣ orderOf x := orderOf_dvd_of_pow_eq_one h1
     have h3 : orderOf σ ∣ 8 * 15 := by
       have := orderOf_dvd_natCard σ
-      rwa [card_perm5] at this
+      rwa [card_perm_five] at this
     have h4 : Nat.Coprime (orderOf σ) 8 := by
       have h5 : Odd (orderOf σ) := hx.of_dvd_nat h2
       exact Nat.Coprime.pow_right 3 (Nat.coprime_two_right.mpr h5)
@@ -139,7 +143,7 @@ theorem oddCoreIn_centralizer_le_centralizer [Finite G] {A' R' : Subgroup G} (e 
     (hRN : ∀ r ∈ R', r ≠ 1 → centralizer ({r} : Set G) ≤ normalizer (A' : Set G)) :
     oddCoreIn (centralizer ({z} : Set G)) ≤ centralizer (A' : Set G) := by
   set X := oddCoreIn (centralizer ({z} : Set G)) with hXdef
-  have hXz : X ≤ centralizer ({z} : Set G) := oddCoreIn_le _
+  have hXz : X ≤ centralizer ({z} : Set G) := Asc76X.oddCoreIn_le _
   have hRz : R' ≤ centralizer ({z} : Set G) := fun r hr =>
     mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp (hRC hr) z hzA).symm
   have hRX : R' ≤ normalizer (X : Set G) := hRz.trans (le_normalizer_oddCoreIn _)
@@ -180,7 +184,7 @@ theorem centralizer_le_normalizer_conj [Finite G] {A : Subgroup G}
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hh
     exact ((Commute.zpow_left (mem_centralizer_singleton_iff.mp hc).symm k)).eq
   have h1 := normalizer_two_subgroup_le _ _
-    (tightlyEmbedded_rightConjugate (tightlyEmbedded_centralizer hA) x) hP hle hne hcN
+    (CGT.PushingUpLit.LIT.Foote.tightlyEmbedded_conj (standardComponentIsStandard.tightlyEmbedded_centralizer hA) x) hP hle hne hcN
   rw [mem_normalizer_rightConjugate_iff] at h1 ⊢
   rwa [← normalizer_centralizer_eq hA]
 

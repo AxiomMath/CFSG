@@ -10,6 +10,8 @@ import CFSG.RankThree.Asc83Table.Reduction
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.CenterCard
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.ExtraspecialConstructor
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.ExtraspecialTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -114,7 +116,7 @@ theorem exists_isExtraspecialExpP_slPi {π : Bool} {p f : ℕ} {K : Type} [Field
   have hy3 : y ^ 3 = 1 := by
     apply Subtype.ext
     rw [Subgroup.coe_pow, Subgroup.coe_one, hyval]
-    exact cycThree_pow_three
+    exact RankThree.PartTwo.Sec13.RonanItem137PGL.cycThree_cube
   have hcommval : ((⁅x, y⁆ : slPi π 3 (p ^ f) K) : GL (Fin 3) K) =
       Matrix.GeneralLinearGroup.scalar (Fin 3) (Units.mk0 τ hτ0) :=
     commutator_val_eq_scalar_hs hτ hτ0 hxval hyval
@@ -150,7 +152,7 @@ theorem exists_isExtraspecialExpP_of_isSLThreePiAt {Q : Type} [Group Q] [Finite 
   refine ⟨E₀.comap (e : Q →* slPi π 3 (p ^ f) K), ?_, ?_⟩
   · intro g hg
     exact Subgroup.mem_comap.mpr
-      (hZ (CFSG.RankThree.PartTwo.KFacts.mem_center_of_mulEquiv e hg))
+      (hZ (mem_center_map e hg))
   · have hmap : (E₀.comap (e : Q →* slPi π 3 (p ^ f) K)).map
         (e : Q →* slPi π 3 (p ^ f) K) = E₀ :=
       Subgroup.map_comap_eq_self_of_surjective e.surjective E₀

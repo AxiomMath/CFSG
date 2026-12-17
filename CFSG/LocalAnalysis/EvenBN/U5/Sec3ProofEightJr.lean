@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3ProofEightE1
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -21,7 +22,7 @@ open scoped commutatorElement
 
 theorem sec38a2_card_VB₂_le (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) :
     Nat.card (d.V ⊔ d.B₂ : Subgroup G) ≤ 2 * (2 ^ f) ^ 9 := by
-  have h := Common.card_sup_mul_card_inf_eq (hd.sec38a1_B₂_le_normalizer_V hGMS)
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (hd.sec38a1_B₂_le_normalizer_V hGMS)
   rw [hd.card_V, hd.card_B₂] at h
   have hpos : 0 < Nat.card (d.V ⊓ d.B₂ : Subgroup G) := Nat.card_pos
   have h2 : Nat.card (d.V ⊔ d.B₂ : Subgroup G) ≤
@@ -44,24 +45,24 @@ theorem sec38a2_card_eq (hp : d.CaseHyp) {Y : Subgroup G} (hY : Y ≤ d.E ⊔ d.
   have hYN : Y ≤ normalizer (d.E : Set G) := sec38a2_le_normalizer_E hp hY
   set S := (d.E ⊔ Y) ⊓ d.T with hS
   have hSN : S ≤ normalizer (d.E : Set G) := inf_le_right.trans hTN
-  have h1 := Common.card_sup_mul_card_inf_eq hYN
-  have h2 := Common.card_sup_mul_card_inf_eq hSN
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hYN
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hSN
   have hsup : d.E ⊔ S = d.E ⊔ Y := by
     refine le_antisymm (sup_le le_sup_left inf_le_left) (sup_le le_sup_left ?_)
     intro y hy
-    obtain ⟨e, he, s, hs, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hTN (hY hy)
+    obtain ⟨e, he, s, hs, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hTN (hY hy)
     have hsS : s ∈ S := by
       refine ⟨?_, hs⟩
       have : s = e⁻¹ * (e * s) := by group
       rw [this]
-      exact mul_mem (inv_mem (Subgroup.mem_sup_left he) : e⁻¹ ∈ d.E ⊔ Y) (mem_sup_right hy)
-    exact mul_mem (mem_sup_left he) (mem_sup_right hsS)
+      exact mul_mem (inv_mem (Subgroup.mem_sup_left he) : e⁻¹ ∈ d.E ⊔ Y) (Subgroup.mem_sup_right hy)
+    exact mul_mem (Subgroup.mem_sup_left he) (Subgroup.mem_sup_right hsS)
   have hinf : d.E ⊓ S = d.A₂ := by
     refine le_antisymm (fun g hg => ?_) (fun a ha => ?_)
     · have : g ∈ d.E ⊓ d.T := ⟨hg.1, hg.2.2⟩
       rw [hd.sec38a1_E_inf_T hGMS] at this
       exact this
-    · exact ⟨hd.A₂_le_E hGMS ha, mem_sup_left (hd.A₂_le_E hGMS ha), hd.P_le (d.A₂_le_P ha)⟩
+    · exact ⟨hd.A₂_le_E hGMS ha, Subgroup.mem_sup_left (hd.A₂_le_E hGMS ha), hd.P_le (d.A₂_le_P ha)⟩
   rw [hsup, hinf, d.card_A₂, hd.card_E hGMS] at h2
   rw [hd.card_E hGMS] at h1
   have hq : 0 < (2 ^ f) ^ 14 := by positivity
@@ -81,7 +82,7 @@ theorem sec38a2_sq_mem (hp : d.CaseHyp) {Y : Subgroup G} (hY : Y ≤ d.E ⊔ d.T
   have hGMS := hp.gms
   have hd := hp.hyp
   obtain ⟨e1, he1, y, hy, rfl⟩ :=
-    exists_mul_of_mem_sup_of_le_normalizer (sec38a2_le_normalizer_E hp hY) hg.1
+    ABGTheoremB.exists_mul_of_mem_sup (sec38a2_le_normalizer_E hp hY) hg.1
   have hyN := sec38a2_le_normalizer_E hp hY hy
   have hmem : e1 * y * (e1 * y) ∈ d.E := by
     have e : e1 * y * (e1 * y) = e1 * (y * e1 * y⁻¹) * (y * y) := by group
@@ -94,11 +95,11 @@ theorem sec38a2_sq_mem (hp : d.CaseHyp) {Y : Subgroup G} (hY : Y ≤ d.E ⊔ d.T
 theorem sec38a2_exists_comp (hp : d.CaseHyp) {Y : Subgroup G} (hY : Y ≤ d.E ⊔ d.T) {y : G}
     (hy : y ∈ Y) : ∃ e ∈ d.E, ∃ x ∈ (d.E ⊔ Y) ⊓ d.T, y = e * x := by
   obtain ⟨e, he, s, hs, rfl⟩ :=
-    exists_mul_of_mem_sup_of_le_normalizer (hp.hyp.T_le_normalizer_E hp.gms) (hY hy)
+    ABGTheoremB.exists_mul_of_mem_sup (hp.hyp.T_le_normalizer_E hp.gms) (hY hy)
   refine ⟨e, he, s, ⟨?_, hs⟩, rfl⟩
   have : s = e⁻¹ * (e * s) := by group
   rw [this]
-  exact mul_mem (inv_mem (Subgroup.mem_sup_left he) : e⁻¹ ∈ d.E ⊔ Y) (mem_sup_right hy)
+  exact mul_mem (inv_mem (Subgroup.mem_sup_left he) : e⁻¹ ∈ d.E ⊔ Y) (Subgroup.mem_sup_right hy)
 
 theorem sec38a2_comm_mem (hp : d.CaseHyp) {Y : Subgroup G} (hY : ElemAbMod d.V Y) {e x : G}
     (he : e ∈ d.E) (hy : e * x ∈ Y) {z : G} (hz : z ∈ d.E ⊓ Y) : ⁅z, x⁆ ∈ d.V := by
@@ -179,14 +180,14 @@ theorem sec38a2_of_hyp (hp : d.CaseHyp) (_h1 : d.Sec38a1) : d.Sec38a2 := by
     have hsq := sec38a2_sq_mem hp hYET hY.1
     have hlt : Nat.card Y < (2 ^ f) ^ 14 := by
       by_cases hS : (d.E ⊔ Y) ⊓ d.T ≤ d.tP
-      · obtain ⟨y', hy'Y, hy'Z⟩ := IsConcreteLE.not_le_iff_exists.1 hYZ
+      · obtain ⟨y', hy'Y, hy'Z⟩ := not_le_iff_exists_mem_notMem.1 hYZ
         obtain ⟨e', he', x, hxS, rfl⟩ := sec38a2_exists_comp hp hYET hy'Y
         have hxB : x ∉ d.B₂ := by
           intro hxB
           apply hy'Z
           have hB2 : d.B₂ ≤ d.E ⊔ zpowers d.t :=
             sup_le le_sup_right (hd.A₂_le_E hGMS |>.trans le_sup_left)
-          exact mul_mem (mem_sup_left he') (hB2 hxB)
+          exact mul_mem (Subgroup.mem_sup_left he') (hB2 hxB)
         have h5 := hd.sec38e1_card_le_C1_sq hGMS hxS.2 (X := d.E ⊓ Y) inf_le_left
           (fun z hz => sec38a2_comm_mem hp hY he' hy'Y hz)
         have h6 := hd.sec38c1_card_le_in (hS hxS) hxB (sec38e1_C1_le_A₂ d x) (fun a ha => ha.2)
@@ -198,9 +199,9 @@ theorem sec38a2_of_hyp (hp : d.CaseHyp) (_h1 : d.Sec38a1) : d.Sec38a2 := by
             rw [Data.tP, hd.card_zpowers_sup d.P_le_L, d.card_P]
           rwa [h8] at h7
         exact sec38a2_arith_b hq4 hcnt hSc hW
-      · obtain ⟨x', hx'S, hx'P⟩ := IsConcreteLE.not_le_iff_exists.1 hS
+      · obtain ⟨x', hx'S, hx'P⟩ := not_le_iff_exists_mem_notMem.1 hS
         obtain ⟨e1, he1, y1, hy1, hx'e⟩ :=
-          exists_mul_of_mem_sup_of_le_normalizer (sec38a2_le_normalizer_E hp hYET) hx'S.1
+          ABGTheoremB.exists_mul_of_mem_sup (sec38a2_le_normalizer_E hp hYET) hx'S.1
         have hy1x : e1⁻¹ * x' = y1 := by rw [hx'e]; group
         have h5 := hd.sec38e1_card_le_C1_sq hGMS hx'S.2 (X := d.E ⊓ Y) inf_le_left
           (fun z hz => sec38a2_comm_mem hp hY (inv_mem he1) (hy1x ▸ hy1) hz)

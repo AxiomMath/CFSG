@@ -122,7 +122,7 @@ theorem isSylowOf_S₀
   have hwt := hW.wt_comm
   have htv : t * (t * w) = (t * w) * t := by rw [mul_assoc t w t, hwt]
   have htS₀ : t ∈ S₀ :=
-    mem_inf.mpr ⟨hW.le_S₂ (mem_sup_right hW.t_mem), mem_centralizer_singleton_iff.mpr htv⟩
+    mem_inf.mpr ⟨hW.le_S₂ (Subgroup.mem_sup_right hW.t_mem), mem_centralizer_singleton_iff.mpr htv⟩
   have hsS₀ : s ∈ S₀ := by
     refine mem_inf.mpr ⟨hW.s_mem_S₂, mem_centralizer_singleton_iff.mpr ?_⟩
     calc s * (t * w) = s * (t * w) * s⁻¹ * s := by group
@@ -152,7 +152,7 @@ theorem isSylowOf_S₀
     mem_centralizer_singleton_iff.mp (mem_inf.mp hyt).2
   obtain ⟨σ, hσS₀, hσ⟩ : ∃ σ ∈ S₀, σ * t * σ⁻¹ = y * t * y⁻¹ := by
     have hFS₀ : ∀ x ∈ U₁ ⊓ centralizer ({t * w} : Set G), x ∈ S₀ := fun x hx =>
-      mem_inf.mpr ⟨hW.le_S₂ (mem_sup_left (hL.U₁_le (mem_inf.mp hx).1)), (mem_inf.mp hx).2⟩
+      mem_inf.mpr ⟨hW.le_S₂ (Subgroup.mem_sup_left (hL.U₁_le (mem_inf.mp hx).1)), (mem_inf.mp hx).2⟩
     rcases hW.conj_t_mem_of_commute_tw y hytU hytv with h1 | h1
     · obtain ⟨x, hxF, hx⟩ := hW.exists_F_conj_eq h1
       refine ⟨x, hFS₀ x hxF, ?_⟩
@@ -188,7 +188,7 @@ theorem isSylowOf_S₀
   apply hy'S
   apply hT₀S₀
   rw [← heq]
-  exact mem_sup_right (mem_zpowers _)
+  exact Subgroup.mem_sup_right (mem_zpowers _)
 
 end U3C1OuterSwapHigh
 

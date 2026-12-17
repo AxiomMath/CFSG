@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3GammaL
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3Schur
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3SixPointB
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3Partition
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -80,7 +82,7 @@ theorem ThreeQuaternaryData.nonabelian (hD : ThreeQuaternaryData F V L) :
     have hb : (QuotientGroup.mk b : L ⧸ Subgroup.center L) = 1 := (QuotientGroup.eq_one_iff b).2 (hall b)
     rw [ha, hb]
   have hcard : Nat.card (L ⧸ Subgroup.center L) = 360 := by
-    rw [Nat.card_congr e.toEquiv, card_alt6]
+    rw [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   have := Nat.card_unique (α := L ⧸ Subgroup.center L)
   omega
 

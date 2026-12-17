@@ -87,7 +87,7 @@ theorem pResidualOf_le_commutator {hC : HypothesisC D} {T : Sylow 2 (Halpha D hC
     CFSG.Quasithin.pResidualOf 2 (Halpha D hC.alpha) ≤ commutator G := by
   obtain ⟨e⟩ := nonempty_pResidualOf_mulEquiv h3 hU h5
   have hB : CFSG.BenderSuzuki.IsBenderGroup (CFSG.Quasithin.pResidualOf 2 (Halpha D hC.alpha)) :=
-    isBenderGroup_of_mulEquiv e hH.bender
+    CGT.Timmesfeld75.isBenderGroup_of_mulEquiv e hH.bender
   have hc := IsBenderGroup.commutator_eq_top hB
   set L := CFSG.Quasithin.pResidualOf 2 (Halpha D hC.alpha)
   have hperf : ⁅L, L⁆ = L := by

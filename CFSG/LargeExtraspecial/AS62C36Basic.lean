@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.AS62F431b
 public import Certificates.Data.A5
 public import CFSG.LargeExtraspecial.AS62C36PackK
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -14,27 +16,6 @@ namespace CFSG.LargeExtraspecial
 open Subgroup CFSG.Open CFSG.Quasithin
 
 namespace AS62
-
-theorem exists_comm_pow_ne : ∀ σ : Equiv.Perm (Fin 5), σ ≠ 1 →
-    ∃ a : Equiv.Perm (Fin 5), Equiv.Perm.sign a = 1 ∧ (a * σ * a⁻¹ * σ⁻¹) ^ 8 ≠ 1 :=
-  AS62PackK.exists_comm_pow_ne_pack
-
-theorem pow_eight_eq_one_of_pow_two_pow {c : Equiv.Perm (Fin 5)} {k : ℕ} (hc : c ^ 2 ^ k = 1) :
-    c ^ 8 = 1 := by
-  have h1 : orderOf c ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hc
-  obtain ⟨j, hj, hjc⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  have h2 : orderOf c ∣ 120 := by
-    have := orderOf_dvd_card (G := Equiv.Perm (Fin 5)) (x := c)
-    rwa [Fintype.card_perm, Fintype.card_fin] at this
-  have hj3 : j ≤ 3 := by
-    rw [hjc] at h2
-    by_contra hj3
-    have h16 : 2 ^ 4 ∣ 120 := (Nat.pow_dvd_pow 2 (by omega)).trans h2
-    norm_num at h16
-  have h8 : orderOf c ∣ 8 := by
-    rw [hjc]
-    exact (Nat.pow_dvd_pow 2 hj3).trans (by norm_num)
-  exact orderOf_dvd_iff_pow_eq_one.mp h8
 
 variable {G : Type} [Group G] [Finite G] {S : Setting G} {H : Subgroup G}
 
@@ -78,7 +59,7 @@ theorem card_normalizer_V (hc : ConfHyp S H) :
       5 * Nat.card ↥(normalizer ((closure (S.zConj H) : Subgroup G) : Set G) ⊓ S.M) := by
   have h1 := Setting.card_eq_relIndex_mul
     (normalizer ((closure (S.zConj H) : Subgroup G) : Set G)) S.M
-  rw [Setting.relIndex_centralizer_eq_ncard, hc.orbit_normalizer_V, hc.ncard_zConj] at h1
+  rw [relIndex_centralizer_eq_ncard, hc.orbit_normalizer_V, hc.ncard_zConj] at h1
   exact h1
 
 @[expose] def normPerm (hc : ConfHyp S H) :
@@ -129,7 +110,7 @@ theorem pCoreOf_normalizer_V (hc : ConfHyp S H) :
   · rintro _ ⟨x, hx, rfl⟩
     have hπx : π x = 1 := by
       by_contra hne
-      obtain ⟨a, ha, hpow⟩ := exists_comm_pow_ne (π x) hne
+      obtain ⟨a, ha, hpow⟩ := CFSG.LargeExtraspecial.AS62PackK.exists_comm_pow_ne_pack (π x) hne
       obtain ⟨h, hh⟩ := L.exists_σ_eq hc.isAFive ha
       set c : N := ⟨h, hHN h.2⟩ * x * ⟨h, hHN h.2⟩⁻¹ * x⁻¹ with hc'
       have hcP : c ∈ CFSG.pCore 2 N :=
@@ -141,7 +122,7 @@ theorem pCoreOf_normalizer_V (hc : ConfHyp S H) :
       have hck : c ^ 2 ^ k = 1 := congrArg Subtype.val hk
       apply hpow
       rw [← hcπ]
-      exact pow_eight_eq_one_of_pow_two_pow (by rw [← map_pow, hck, map_one])
+      exact pow_eight_of_pow (by rw [← map_pow, hck, map_one])
     refine hc.mem_V_of_commute (fun ω hω => ?_) hp hpz
     obtain ⟨i, rfl⟩ := L.exists_zz_eq hω
     have e1 : π x i = i := by rw [hπx, Equiv.Perm.one_apply]
@@ -179,19 +160,19 @@ theorem pCoreOf_sup_eq_bot_of_le (hc : ConfHyp S H) {K : Subgroup G} (hHK : H �
   obtain ⟨g⟩ := hc.exists_gens
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set O := pCoreOf 2 (S.M ⊔ K) with hOdef
-  have hOp : IsPGroup 2 O := isPGroup_pCoreOf 2 _
+  have hOp : IsPGroup 2 O := LocalAnalysis.GLTheoremA.TD4Le.isPGroup_pCoreOf 2 _
   have hOn : ∀ k ∈ S.M ⊔ K, ∀ o ∈ O, k * o * k⁻¹ ∈ O := fun k hk o ho => conj_mem_pCoreOf 2 hk ho
   have hOM : O ⊓ S.M ≤ S.QG := S.le_QG_of_normalizes' inf_le_right
-    (fun c hcM o ho => ⟨hOn c (mem_sup_left hcM) o ho.1,
+    (fun c hcM o ho => ⟨hOn c (Subgroup.mem_sup_left hcM) o ho.1,
       S.M.mul_mem (S.M.mul_mem hcM ho.2) (S.M.inv_mem hcM)⟩) (hOp.to_le inf_le_left)
   have hzO : S.z ∉ O := by
     intro hz
-    have htO := hOn g.s (mem_sup_right (hHK (g.mem_H g.rep_s))) S.z hz
+    have htO := hOn g.s (Subgroup.mem_sup_right (hHK (g.mem_H g.rep_s))) S.z hz
     rw [g.isFrameOf.conj_z_of_rep_sD g.rep_s, ← g.t_eq] at htO
     exact hc.not_mem_QG g.t_mem_zConj g.t_ne_z (hOM ⟨htO, g.t_mem_M hc⟩)
   by_contra hne
-  obtain ⟨o, hoO, ho1, hoc⟩ := exists_ne_one_commute_of_normalizes (P := S.QG)
-    (S.extraspecial.1.map _) hOp hne fun q hq o ho => hOn q (mem_sup_left (S.QG_le_M hq)) o ho
+  obtain ⟨o, hoO, ho1, hoc⟩ := GroupTheory.exists_ne_one_commute_of_normalizes (P := S.QG)
+    (S.extraspecial.1.map _) hOp hne fun q hq o ho => hOn q (Subgroup.mem_sup_left (S.QG_le_M hq)) o ho
   have hoM : o ∈ S.M := S.mem_M_iff.mpr (hoc S.z S.z_mem_QG).symm
   rcases S.eq_one_or_z_of_commute (hOM ⟨hoO, hoM⟩) (fun y hy => (hoc y hy).symm) with h | h
   · exact ho1 h

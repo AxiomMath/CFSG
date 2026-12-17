@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3C9Prod
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3C9CentA
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -28,12 +30,12 @@ theorem s1611e3_case9_E_fixed {D : Data G} (h : S1611e3Std D) {V₀ V L : Subgro
   have hL3 : IsL3 ↥Lb 1 := h9.2.1
   have hs15 : s15 D.M V₀ V hV L = 2 := h9.2.2.1
   have hsum : SumOfNat (fun H U Z => BinaryNaturalSL H U Z 3 1) Lb Wt ⊥ 3 := h9.2.2.2.1
-  have hPSL : IsPSL 3 2 1 ↥Lb := s16c167_isPSL_of_isL3 hL3
+  have hPSL : IsPSL 3 2 1 ↥Lb := s16n9b_isPSL_of_isL3 hL3
   have hNat : NatSum3 Lb Wt := s16c167_natSum3_of_sumOfNat hsum
   have hWp_eq : commSub (⊤ : Subgroup (Vtil V₀ V hV)) Lp = Wp :=
     s16c167_commSub_top_conj g Lb
   have hxE' : x ∈ Lb ⊔ Lp := hEeq ▸ hxE
-  obtain ⟨a, haL, b, hbL, hab⟩ := s1611e3_exists_mul_of_mem_sup_of_commute hcomm hxE'
+  obtain ⟨a, haL, b, hbL, hab⟩ := CFSG.mem_sup_of_comm hcomm hxE'
   have hcommab : a * b = b * a := hcomm a haL b hbL
   have hpow : a ^ 7 * b ^ 7 = 1 := by
     rw [← Commute.mul_pow hcommab]

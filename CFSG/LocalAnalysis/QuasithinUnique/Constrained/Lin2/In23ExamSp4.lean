@@ -60,7 +60,7 @@ theorem exam_sp4_swap (hF2 : ∃ k : ℕ, Nat.card F = 2 ^ k)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P, hP⟩ := SymplecticFlag.exists_sylow_projUnipotent (K := F) 2 (r := 2) (by norm_num)
   have hU₀ : CFSG.QuasithinUnique.IsSylowTwoOf (SymplecticFlag.projUnipotent 2 F) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    hP ▸ Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   obtain ⟨ψ, -, hres⟩ := (symplectic_two_residualOvergroupsAt hF2).exists_iso_of_isSylow φ hU₀ hR
   set Pm : Fin 2 → Subgroup (StatedProj (StatedSp 2 F)) :=
     fun j => projStabilizer 2 F (flag 2 F ((j : ℕ) + 1)) with hPm

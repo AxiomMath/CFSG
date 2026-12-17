@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res7ProofField
 import CFSG.RankThree.PartTwo.Sec11.KS11LieProofSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -10,27 +11,6 @@ namespace CFSG.RankThree.PartTwo.Sec4
 open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 
 namespace Item424Res4
-
-theorem pow_three_eq_one_of_mem_closure {M : Type*} [Group M] {a b : M} (hab : a * b = b * a)
-    (ha : a ^ 3 = 1) (hb : b ^ 3 = 1) {g : M} (hg : g ∈ Subgroup.closure ({a, b} : Set M)) :
-    g ^ 3 = 1 := by
-  have hpair : ({a, b} : Set M).Pairwise Commute := by
-    rintro u (rfl | rfl) v (rfl | rfl) -
-    · exact Commute.refl _
-    · exact hab
-    · exact hab.symm
-    · exact Commute.refl _
-  have hcomm := Subgroup.isMulCommutative_closure hpair
-  induction hg using Subgroup.closure_induction with
-  | mem u hu =>
-    rcases hu with rfl | rfl
-    · exact ha
-    · exact hb
-  | one => exact one_pow 3
-  | mul u v hu hv hu3 hv3 =>
-    have huv : Commute u v := congrArg Subtype.val (hcomm.is_comm.comm ⟨u, hu⟩ ⟨v, hv⟩)
-    rw [huv.mul_pow, hu3, hv3, one_mul]
-  | inv u hu hu3 => rw [inv_pow, hu3, inv_one]
 
 theorem not_isType424_of_e9 {Γ : Type} [Group Γ] [Finite Γ] {L : Subgroup Γ}
     (hLq : CFSG.IsQuasisimple (L ⧸ aschbacherSolvableCore 3 L)) {x y : Γ} (hxL : x ∈ L)
@@ -46,7 +26,7 @@ theorem not_isType424_of_e9 {Γ : Type} [Group Γ] [Finite Γ] {L : Subgroup Γ}
   have hxyl : xl * yl = yl * xl := Subtype.ext hxy
   have hθ : ∀ l : L, l ^ 3 = 1 → π l = 1 → l = 1 := fun l hl h1 => by
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    exact Sec11.eq_one_of_mem_theta_of_pow_eq_one h1 (k := 1) (by simpa using hl)
+    exact Sec11.eq_one_of_mem_theta_of_pow_eq_one h1 (e := 1) (by simpa using hl)
   set xb := π xl with hxb
   set yb := π yl with hyb
   have hxb1 : xb ≠ 1 := fun h => hx1 (congrArg Subtype.val (hθ xl hxl3 h))
@@ -60,7 +40,7 @@ theorem not_isType424_of_e9 {Γ : Type} [Group Γ] [Finite Γ] {L : Subgroup Γ}
   have hP : IsPGroup 3 (Subgroup.closure ({xb, yb} : Set (L ⧸ aschbacherSolvableCore 3 L))) :=
     fun g => ⟨1, Subtype.ext (by
       rw [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
-      exact pow_three_eq_one_of_mem_closure hxyb hxb3 hyb3 g.2)⟩
+      exact pow_three_of_mem_closure_pair hxyb hxb3 hyb3 g.2)⟩
   obtain ⟨S, hS⟩ := hP.exists_le_sylow
   have hSc : IsCyclic S := Sec11.KS11LieProof.isCyclic_sylow_three_of_isType424 hT hLq S
   have hxS : xb ∈ S := hS (Subgroup.subset_closure (by simp))
@@ -103,7 +83,7 @@ theorem not_hasType424_of_quasisimple {Γ : Type} [Group Γ] [Finite Γ] (N : Su
     exact hcomm a b
   have hsn : (L.subgroupOf N).IsSubnormal := hLsn.subgroupOf
   have hNL : N ≤ L := by
-    rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hN hsn with
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hN hsn with
       htop | hcen
     · intro n hn
       have h2 : (⟨n, hn⟩ : N) ∈ L.subgroupOf N := htop ▸ Subgroup.mem_top _

@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Spor.VOrb
 public import CFSG.Certificates.Kernel.Spor.TBfsSound
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -14,7 +15,7 @@ theorem vstep_spec {PA LA : Nat → Nat} {h g c a : Nat} (hv : vstep PA LA h g c
     c ≠ 0 ∧ ((a < c ∧ vstep PA LA h g c a = c) ∨
       (a = c ∧ r32 PA c = h ∧ r32 LA c = g ∧ vstep PA LA h g c a = c + 1)) := by
   unfold vstep at hv ⊢
-  simp only [Raw.Orb.nIf_eq, Raw.Orb.bAnd_eq, Bool.and_eq_true, Nat.beq_eq, Nat.blt_eq] at hv ⊢
+  simp only [KC.SlpM.chk_nIf, Raw.Orb.bAnd_eq, Bool.and_eq_true, Nat.beq_eq, Nat.blt_eq] at hv ⊢
   by_cases h0 : c = 0
   · simp [h0] at hv
   refine ⟨h0, ?_⟩
@@ -36,7 +37,7 @@ theorem cnt_succ (h : Nat) (AL BE PA LA : Nat → Nat) : vorbCnt (h + 1) AL BE P
   have e : vorbCnt (h + 1) AL BE PA LA = strictN (vorbCnt h AL BE PA LA) (fun c' =>
       Bool.rec (motive := fun _ => Nat) 0 (strictN (vstep PA LA h 1 c' (r32 AL h)) (fun c2 =>
         vstep PA LA h 2 c2 (r32 BE h))) (Nat.blt h c')) := rfl
-  rw [e, Raw.Orb.strictN_eq, Raw.Orb.nIf_eq, Raw.Orb.strictN_eq]
+  rw [e, QMdlK.strictN_q, KC.SlpM.chk_nIf, QMdlK.strictN_q]
   by_cases hh : h < vorbCnt h AL BE PA LA
   · have : Nat.blt h (vorbCnt h AL BE PA LA) = true := by rw [Nat.blt_eq]; exact hh
     simp only [this, hh, ↓reduceIte]
@@ -155,7 +156,7 @@ theorem ArrEq.push {β : Type} [Inhabited β] {a : Array β} {n : Nat} {f : Nat 
   refine ⟨by rw [Array.size_push, h.1], fun i hi => ?_⟩
   rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
   · rw [push_lt (by rw [h.1]; exact hi), h.2 i hi]
-  · rw [← h.1, push_eq, hx, h.1]
+  · rw [← h.1, BfsReplay.push_eq, hx, h.1]
 
 theorem ArrEq.eq_ofFn {β : Type} [Inhabited β] {a : Array β} {n : Nat} {f : Nat → β}
     (h : ArrEq a n f) : a = Array.ofFn (n := n) fun i => f i.val := by
@@ -217,7 +218,7 @@ theorem look_step {T : Nat → α} {k : α → κ} {N c a : Nat} {idx : Std.Hash
     fun x j hx => ?_⟩⟩
   · rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
     · rw [push_lt (by rw [I.size]; exact hi), I.get i hi]
-    · rw [← I.size, push_eq]
+    · rw [← I.size, BfsReplay.push_eq]
   · rw [Std.HashMap.getElem?_insert, I.size]
     rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
     · have hne : (k (T a) == k (T j)) = false := by

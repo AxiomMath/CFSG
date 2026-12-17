@@ -68,7 +68,7 @@ private theorem s136a_exists_lift_pRank_two {M : Subgroup G} {p : ℕ} (hpp : p.
   have : Fact p.Prime := ⟨hpp⟩
   obtain ⟨S⟩ : Nonempty (Sylow p ↥(barPreimage M Y)) := inferInstance
   have hA₀M : (S : Subgroup ↥(barPreimage M Y)).map (barPreimage M Y).subtype ≤ M :=
-    (map_subtype_le _).trans (uc22p21c_barPreimage_le M Y)
+    (map_subtype_le _).trans (s13_barPreimage_le M Y)
   have hbar := uc22ine229_barImage_map_sylow hY.isPGroup S
   refine ⟨_, hA₀M, S.isPGroup.map _, hbar, ?_⟩
   rw [← s13_pRank_barImage hpp hp2 hA₀M, hbar]
@@ -106,8 +106,8 @@ theorem s136a_stronglyEmbedded_three (hThin : ThinList13) {D : Data G} (hS : Set
     CFSG.RankThree.PartOne.IsStronglyPEmbedded 3 D.M := by
   obtain ⟨hpp, hp2⟩ := D.sig_prime p hp
   have hns := s13_normalSimple hThin D hS
-  have hLc := s13_barImage_isComponent hL
-  have hKc := s13_barImage_isComponent hK
+  have hLc := UC22.uc22p22l_barImage_isComponent hL
+  have hKc := UC22.uc22p22l_barImage_isComponent hK
   have hLK : barImage D.M L ≤ centralizer (barImage D.M K : Set (Bar2 D.M)) :=
     s13_components_commute hns hLc hKc hne
   obtain ⟨a, haL, y₁, hy₁L, hao, hy₁o, hay⟩ := s136a_exists_commute_three hL hLs hn hpp hp2 hpn

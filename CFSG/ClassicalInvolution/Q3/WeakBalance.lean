@@ -38,20 +38,6 @@ theorem map_oddCoreIn_subtype {Y : Subgroup G} (C : Subgroup ↥Y) :
     rfl
   rw [oddCoreIn, oddCoreIn, ← hO, Subgroup.map_map, Subgroup.map_map, hcomp]
 
-omit [Finite G] in
-theorem map_centralizer_subtype {Y : Subgroup G} {a : G} (ha : a ∈ Y) :
-    (Subgroup.centralizer ({(⟨a, ha⟩ : ↥Y)} : Set ↥Y)).map Y.subtype =
-      Y ⊓ Subgroup.centralizer ({a} : Set G) := by
-  ext x
-  simp only [Subgroup.mem_map, Subgroup.mem_inf]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, Subgroup.mem_centralizer_singleton_iff.mpr
-      (congrArg Subtype.val (Subgroup.mem_centralizer_singleton_iff.mp hy))⟩
-  · rintro ⟨hxY, hxa⟩
-    exact ⟨⟨x, hxY⟩, Subgroup.mem_centralizer_singleton_iff.mpr
-      (Subtype.ext (Subgroup.mem_centralizer_singleton_iff.mp hxa)), rfl⟩
-
 theorem localOddCentralizer3_of_lieSystem {Ω : Set (Subgroup G)}
     (hMF : LieSystemOddCentralizer3) (hIH : LocalLieSystems3 Ω) : LocalOddCentralizer3 Ω := by
   intro b hb a haY ha2
@@ -60,7 +46,7 @@ theorem localOddCentralizer3_of_lieSystem {Ω : Set (Subgroup G)}
     (restrictFamily (centralizingMembers Ω {b}) (centralizingLayer Ω {b})) hLie ⟨a, haY⟩
     (by rw [Subgroup.orderOf_mk]; exact ha2)
   have h2 := Subgroup.map_mono (f := (centralizingLayer Ω {b}).subtype) h1
-  rw [map_oddCoreIn_subtype, map_centralizer_subtype haY] at h2
+  rw [map_oddCoreIn_subtype, RankThree.PartOne.KFU.map_centralizer_subtype haY] at h2
   exact h2
 
 end Local

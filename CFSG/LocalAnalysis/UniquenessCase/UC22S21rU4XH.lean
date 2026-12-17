@@ -29,7 +29,7 @@ theorem u4x_s21_1Hyp {D : Data G} {X : Subgroup G} {r : ℕ} (hr : r.Prime) (hr2
     rcases (Nat.Prime.dvd_mul hp.1).1 (hp.2.trans hcard) with h | h
     · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp.1 Nat.prime_two).1 (hp.1.dvd_of_dvd_pow h))
     · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hp.1 hr).1 (hp.1.dvd_of_dvd_pow h))
-  obtain ⟨P, hP, -⟩ := UC6.exists_isSylowOf_ge (p := r) (bot_le : ⊥ ≤ X ⊔ D.T) IsPGroup.of_bot
+  obtain ⟨P, hP, -⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge (p := r) (bot_le : ⊥ ≤ X ⊔ D.T) IsPGroup.of_bot
   obtain ⟨hPY, hPp, hPi⟩ := CFSG.ABGLocalTools.isSylowOf_iff.1 hP
   obtain ⟨j, hj⟩ := hPp.exists_card_eq
   have hj2 : j ≤ 2 := by
@@ -101,7 +101,7 @@ theorem false_of_eq_one (u : U4X D L K n) {Ch : Choice2011 G} (h211 : S21_1 D Ch
         _ = x₀ * x₁⁻¹ * (x₀ * x₁) := by group
     rw [map_mul, hl, e, ← hbx]
     exact mul_mem (barImage_mono le_sup_right hyX)
-      (uc22p21c_mem_barImage.2 ⟨⟨b, c.hBM hb⟩, mem_sup_left (mem_zpowers b), rfl⟩)
+      (uc22p21c_mem_barImage.2 ⟨⟨b, c.hBM hb⟩, Subgroup.mem_sup_left (mem_zpowers b), rfl⟩)
   have hx₀o : orderOf x₀ = 2 ^ n - 1 := orderOf_eq_prime hx₀q hx₀1
   have hw1 : x₀ * x₀ ≠ 1 := fun h => u.r_ne_two <| by
     have h2 : orderOf x₀ ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact h)

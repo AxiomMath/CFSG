@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs141c2
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cInspF4
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cLieTwoBase
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1430LieDefs
+import CFSG.Shared.HardMathSupport.Dickson.Bal207.FamF42Class
 
 public section
 
@@ -105,7 +106,7 @@ theorem i1430InnNoF4_proved
     rw [← Finite.one_lt_card_iff_nontrivial, h360]
     norm_num
   obtain ⟨φ⟩ := I1431C2.nonempty_centerQuot_equiv_psimple hJc.2.2 inferInstance
-  have h6 := card_of_f42CompType (hsh.type J hJc)
+  have h6 := CatB.I2610.card_of_f42CompType (hsh.type J hJc)
   rw [Nat.card_congr φ.toEquiv, h360] at h6
   norm_num at h6
 
@@ -144,7 +145,7 @@ theorem i1430InnNoOther_proved
     have : 2 ^ 3 ≤ 2 ^ (2 * m + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
   · have := hS
-    exact CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs141c.false_of_glaPComponent_of_isSolvable
+    exact H1429Sub.false_of_solvable
       (CFSG.HardMathSupport.Solomon.Coordinator.LieComp.isSolvable_fixSubgroup_tits hv hnc ⟨e⟩
         Nat.prime_three (by norm_num) hα3 hα1) hJ
 

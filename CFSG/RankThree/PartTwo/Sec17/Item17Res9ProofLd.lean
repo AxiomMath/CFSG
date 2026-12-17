@@ -37,7 +37,7 @@ theorem lB_le_ld {A L : Subgroup G} {c d : G} (hΩ : omegaA A = {Subgroup.zpower
     rw [hΩ] at hbΩ
     exact hbΩ
   have hLLb : L = Lb := by
-    have hL' : L ∈ lA A b := (lA_eq_of_zpowers_eq hbc) ▸ hLc
+    have hL' : L ∈ lA A b := (Sec13.lA_congr hbc) ▸ hLc
     rw [hLb] at hL'
     exact hL'
   subst hLLb
@@ -49,7 +49,7 @@ theorem lB_le_ld {A L : Subgroup G} {c d : G} (hΩ : omegaA A = {Subgroup.zpower
     rw [hD, Set.insert_eq, Subgroup.closure_union, ← Subgroup.zpowers_eq_closure,
       ← Subgroup.zpowers_eq_closure, hbc]
   have hcN : Subgroup.zpowers c ≤ Subgroup.normalizer (Subgroup.zpowers d' : Set G) :=
-    Subgroup.zpowers_le.mpr (centralizer_singleton_le_normalizer_zpowers d'
+    Subgroup.zpowers_le.mpr (ggCentralizer_le_normalizer_zpowers d'
       (Subgroup.mem_centralizer_singleton_iff.mpr (hAcomm c hcA d' hd'A)))
   have hdD' : d ∈ ((Subgroup.zpowers c ⊔ Subgroup.zpowers d' : Subgroup G) : Set G) := by
     rw [← hDeq]
@@ -144,7 +144,7 @@ theorem claim143LdThree_of
   obtain ⟨hθs, -, hθ3, -, -⟩ :=
     solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three
   have hG4 : SectionFourHyp ↥C := hD13.toTheoremFourHyp.sectionFourHyp
-    (centralizer_singleton_ne_top h14.isSimpleGroup h14.nonabelian hd1)
+    (AGLEmbedding.centralizer_singleton_ne_top h14.isSimpleGroup h14.nonabelian hd1)
   have hJq := residual_inf_centralizer_quasisimple_of_quot Sec4.Sporadic.rank3II_4_15 hθ3 hθs
     hJ hdL hd1 ⟨S, hdS, hSd⟩
   obtain ⟨X, hX, hLdX⟩ :=
@@ -173,7 +173,7 @@ theorem claim143LdThree_of
     have hO'L : O' ≤ Subgroup.normalizer (L : Set G) :=
       ((pPrimeCoreOf_le 3 _).trans hCAc).trans (centralizer_le_normalizer_of_three_dvd h14 h3L)
     have hO'CN : O' ≤ Subgroup.normalizer (C : Set G) := hO'C.trans Subgroup.le_normalizer
-    exact (Late.le_normalizer_inf hO'L hO'CN).trans
+    exact (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hO'L hO'CN).trans
       (CFSG.RankThree.GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_perfectResidual
         _)
   have hJN : O'.subgroupOf C ≤ Subgroup.normalizer ((Ld.subgroupOf C : Subgroup ↥C) : Set ↥C) := by
@@ -189,7 +189,7 @@ theorem claim143LdThree_of
     exact hKΔ.trans hΔ
   have hO'3 : ¬ 3 ∣ Nat.card (O'.subgroupOf C) := fun h3 =>
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp (coprime_card_pPrimeCoreOf 3 _)
-      (h3.trans (Proof17Res8.card_subgroupOf_dvd O' C))
+      (h3.trans (ComponentClassification.HarrisLit.L219.card_subgroupOf_dvd O' C))
   have hO3 : ¬ 3 ∣ Nat.card (CFSG.pPrimeCore 3 ↥C) :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp CFSG.pPrimeCore_coprime_card
   rw [hcardK] at hK3

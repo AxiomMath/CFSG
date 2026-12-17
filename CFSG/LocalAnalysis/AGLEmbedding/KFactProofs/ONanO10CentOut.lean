@@ -50,7 +50,7 @@ theorem card_outer_dvd_two {L : Type} [Group L] {n : ℕ} (hn : 4 ≤ n)
     (by rw [← Nat.card_eq_fintype_card, hK, pow_one])
   obtain ⟨-, hnd, -, -⟩ := coordinate_model_witness_minus h K hK b c hirr e
   have hQ' : ∃ v, coordinateQuadMinus n K (by omega) b c v ≠ 0 :=
-    CFSG.RankThree.PartOne.AUTSL.exists_ne_zero_of_polar_nondegenerate (by omega) _ hnd
+    cM1_exists_Q_ne_zero (by omega) _ hnd
   have e3 : L ≃* matrixDerived (coordinateQuadMinus n K (by omega) b c) :=
     (coordinateMinusWitnessEquiv K (by omega) b c e).trans (derivedToProj _ hQ').symm
   obtain ⟨τ, hgen, h2f, -, -⟩ :=

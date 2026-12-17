@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.OddCover.SL2
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoOddLieModelTight
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,11 +13,6 @@ namespace CFSG.ComponentClassification.RankTwoOddLie
 open Subgroup CFSG.Open CFSG.ABGLocalTools CFSG.ComponentClassification.AS76b
   CFSG.ClassicalInvolution CFSG.ComponentClassification.AschbacherTightEmbedding
 open scoped MatrixGroups commutatorElement
-
-theorem commutator_self_le {H : Type*} [Group H] (L : Subgroup H) : ⁅L, L⁆ ≤ L :=
-  Subgroup.commutator_le.mpr fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact L.mul_mem (L.mul_mem (L.mul_mem ha hb) (L.inv_mem ha)) (L.inv_mem hb)
 
 variable {K : Type} [Group K]
 
@@ -39,12 +37,6 @@ theorem eq_one_of_mem_oddCenter_top {z : K} (hz : z ∈ oddCenter (⊤ : Subgrou
   have hcop : Nat.Coprime (orderOf z) (2 ^ k) :=
     Nat.Coprime.pow_right k (Nat.coprime_two_right.2 hodd)
   exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd hcop h1)
-
-theorem commutator_self_eq_of_perfect {H : Type*} [Group H] {L : Subgroup H}
-    (hL : Group.IsPerfect L) : ⁅L, L⁆ = L := by
-  have := congrArg (Subgroup.map L.subtype) hL.commutator_eq_top
-  rwa [_root_.commutator, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at this
 
 structure IsSL2Lift (O : Subgroup K) [O.Normal] (L : Subgroup (K ⧸ O)) (L' : Subgroup K) :
     Prop where
@@ -103,17 +95,17 @@ theorem exists_sl2Lift_of_four_le [Finite K] {p e : ℕ} [Fact p.Prime] (hp2 : p
   set Lh := L.comap π
   have hLperf : Group.IsPerfect L := isPerfect_of_equiv_sl2 h4 eL
   set L' := ⁅Lh, Lh⁆
-  have hL'Lh : L' ≤ Lh := commutator_self_le Lh
+  have hL'Lh : L' ≤ Lh := Subgroup.commutator_le_self Lh
   have hmap : L'.map π = L := by
     rw [Subgroup.map_commutator, map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective O),
-      commutator_self_eq_of_perfect hLperf]
+      RankThree.PartTwo.Sec6.commutator_self_eq_of_isPerfect hLperf]
   have hcomm : ⁅L', L'⁆ = L' := by
-    refine le_antisymm (commutator_self_le L') ?_
+    refine le_antisymm (Subgroup.commutator_le_self L') ?_
     rw [Subgroup.commutator_le]
     intro a ha b hb
     obtain ⟨l₁, hl₁, ho₁⟩ := exists_mul_mem_of_map_eq hmap ha
     obtain ⟨l₂, hl₂, ho₂⟩ := exists_mul_mem_of_map_eq hmap hb
-    have h := commutatorElement_mul_center l₁ l₂ (oddCenter_top_le_center ho₁)
+    have h := comm_mul_central l₁ l₂ (oddCenter_top_le_center ho₁)
       (oddCenter_top_le_center ho₂)
     rw [mul_inv_cancel_left, mul_inv_cancel_left] at h
     rw [h]
@@ -177,9 +169,6 @@ theorem exists_sl2Lift_of_four_le [Finite K] {p e : ℕ} [Fact p.Prime] (hp2 : p
     rw [conjSubgroup_eq_rightConjugate, inv_inv]]
   exact hconj _ (inv_mem hk)
 
-theorem sl2_zmod_three_pow_twelve : ∀ x : SL(2, ZMod 3), x ^ 12 = 1 := by
-  decide +kernel
-
 theorem sl2_pow_twelve_of_card_three {F : Type} [Field F] [Finite F] (h3 : Nat.card F = 3)
     (x : SL(2, F)) : x ^ 12 = 1 := by
   classical
@@ -189,7 +178,7 @@ theorem sl2_pow_twelve_of_card_three {F : Type} [Field F] [Finite F] (h3 : Nat.c
   set e' := sl2RingEquiv (FiniteField.ringEquivOfCardEq hcard)
   apply e'.injective
   rw [map_pow, map_one]
-  exact sl2_zmod_three_pow_twelve _
+  exact sl2_three_pow_twelve _
 
 theorem exists_sl2Lift_three [Finite K] {F : Type} [Field F] [Finite F] (h3 : Nat.card F = 3)
     (hO : ∀ z ∈ oddCenter (⊤ : Subgroup K), z ^ 3 = 1 → z = 1)

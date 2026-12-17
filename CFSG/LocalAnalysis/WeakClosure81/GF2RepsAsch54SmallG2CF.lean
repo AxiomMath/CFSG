@@ -5,13 +5,14 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch54SmallCF
 
 import CFSG.GH74.Generic.BProg.B2.GenLocG2OuterShape
 import CFSG.GH74.SectionalRankExtension
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81.Asch80G2
 
 open Subgroup CFSG.Quasithin
-open CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab (Shape mem_sup_of_commute)
+open CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab (Shape)
 open CFSG.GH74.Generic.BProg.B2.GenLocG2OuterShape (mem_E_or two_ne_zero₁ two_ne_zero₂)
 
 theorem shape_quotient_comm {K : Type} [Group K] {F₁ F₂ : Type} [Field F₁] [Field F₂]
@@ -53,7 +54,7 @@ theorem shape_not_isCompositionFactor {P : ∀ (X : Type) [Group X], Prop}
       have hf : Function.Surjective f := by
         intro w
         obtain ⟨⟨x, hx⟩, rfl⟩ := QuotientGroup.mk_surjective w
-        obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute S.comm hx
+        obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' S.comm hx
         refine ⟨⟨b, hb⟩, ?_⟩
         show ((⟨b, _⟩ : ↥(S.I₁ ⊔ S.I₂)) : ↥(S.I₁ ⊔ S.I₂) ⧸ S.I₁.subgroupOf (S.I₁ ⊔ S.I₂)) =
           ((⟨a * b, hx⟩ : ↥(S.I₁ ⊔ S.I₂)) : ↥(S.I₁ ⊔ S.I₂) ⧸ S.I₁.subgroupOf (S.I₁ ⊔ S.I₂))

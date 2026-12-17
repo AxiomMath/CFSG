@@ -7,6 +7,7 @@ public import Certificates.Kernel.Fi22Core.OrbData
 public import CFSG.Sporadic.Fi22.Simple
 public import CFSG.Sporadic.Th.CertificateChunks
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Shared.Certificates.Kernel.Fi22Core.Conj
 
 public section
 
@@ -97,10 +98,10 @@ theorem treeAct_cTab : ∀ k, ∀ m < 3510,
     · rw [dite_eq_left h, dite_eq_left h]
       by_cases hl : (ap orbL.lab k == 1) = true
       · have hm' : ap orbL.alpha m < 3510 := by rw [ap_alpha]; exact gA_lt hm
-        rw [ite_eq_left hl, ite_eq_left hl, ap_compT _ _ hm, ap_compT _ _ hm', ih _ h.2 _ hm']
+        rw [ite_eq_left hl, ite_eq_left hl, CFSG.KS.Fi23Tr.ap_compT_lt _ _ hm, CFSG.KS.Fi23Tr.ap_compT_lt _ _ hm', ih _ h.2 _ hm']
       · have hm' : ap (CFSG.Sporadic.Fi22.Native.genTables orbL (-2)) m < 3510 := by
           rw [(bi_get hm).1]; exact (bi_get hm).2
-        rw [ite_eq_right hl, ite_eq_right hl, ap_compT _ _ hm, ap_compT _ _ hm', ih _ h.2 _ hm']
+        rw [ite_eq_right hl, ite_eq_right hl, CFSG.KS.Fi23Tr.ap_compT_lt _ _ hm, CFSG.KS.Fi23Tr.ap_compT_lt _ _ hm', ih _ h.2 _ hm']
     · rw [dite_eq_right h, dite_eq_right h]
 
 theorem cK_idx {k m : ℕ} (hk : k < 3510) (hm : m < 3510) :
@@ -214,7 +215,7 @@ theorem itK_pow {p : Equiv.Perm (Fin 31671)} {f : ℕ → ℕ} (hp : ActsAs p f)
   | 0, x, hx => rfl
   | m + 1, x, hx => by
     have e : CFSG.KS.Fi22Cent.itK f (m + 1) x = CFSG.KS.Fi22Cent.itK f m (f x) :=
-      strictN_eq (f x) _
+      CFSG.KS.QMdlK.strictN_q (f x) _
     rw [e, ← hp x hx, itK_pow hp m _ (Fin.isLt _), pow_succ, Equiv.Perm.mul_apply]
 
 theorem word_pow : ((starWord.map cp).prod) ^ 11 = phiX wD := by
@@ -311,12 +312,12 @@ theorem cent_ok :
     exact starPts_size dTable_star
   · rw [beq_iff_eq]
     exact starPhi_size
-  · refine CFSG.Sporadic.Th.allIn_eq_true.2 fun i _ hi => ?_
+  · refine CFSG.KS.PK.mth_allIn_iff.2 fun i _ hi => ?_
     have hp := phi_facts hi
     rw [starPhi_get hi, starPhiPos_get hp.1, hp.2.2.1]
     simp [hp.1]
-  · refine CFSG.Sporadic.Th.parAll_eq_true_of fun i hi =>
-      CFSG.Sporadic.Th.allIn_eq_true.2 fun j _ hj => ?_
+  · refine CFSG.KC.VecK.parAll_of fun i hi =>
+      CFSG.KS.PK.mth_allIn_iff.2 fun j _ hj => ?_
     rw [beq_iff_eq]
     exact pair_ok hi hj
   · refine List.all_eq_true.2 fun k hk => ?_

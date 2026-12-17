@@ -1,11 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec19.Statements
-public import Certificates.Certificate2193
 public import Certificates.Certificate2194
-public import Certificates.Certificate2200
-public import Certificates.Certificate2201
-public import Certificates.Certificate3086
 import CFSG.RankThree.PartTwo.Sec19.Step1914Tri
 import CFSG.RankThree.PartTwo.Sec19.Step1914E
 import CFSG.RankThree.PartTwo.Sec19.O2Centralizer
@@ -14,6 +10,19 @@ import CFSG.RankThree.PartTwo.KFacts.KS18M12Proof
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.GroupTheory.ABGLocalTools.Basic
 import CFSG.RankThree.PartTwo.Sec13.Item13Theta
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreModel
+public import CFSG.Sporadic.Schreier.MathieuOddCoreOuter
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreOuter
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.PartTwo.Sec19.Step1914E
 
 public section
 
@@ -50,19 +59,6 @@ theorem isE27_A (hctx : Ctx1912 G A c L E M) : IsE27 A :=
 theorem ne_E (hctx : Ctx1912 G A c L E M) : A ≠ E := fun h =>
   hctx.not_mem_partTwoT (h ▸ hctx.mem_partTwoT)
 
-theorem center_eq_bot_of_mulEquiv' {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (hY : Subgroup.center Y = ⊥) : Subgroup.center X = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have h1 : e x ∈ Subgroup.center Y := by
-    rw [Subgroup.mem_center_iff] at hx ⊢
-    intro y
-    obtain ⟨y', rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, hx y']
-  rw [hY, Subgroup.mem_bot] at h1
-  rw [Subgroup.mem_bot]
-  exact e.injective (h1.trans e.map_one.symm)
-
 theorem lBar_facts
     (h1913 : Step1913) (hctx : Ctx1912 G A c L E M) :
     aschbacherSolvableCore 3 L = CFSG.pCore 2 L ∧
@@ -71,61 +67,22 @@ theorem lBar_facts
   rcases h1913 G A c L E M hctx with ⟨p, e, hp, he, hiso⟩ | hM12
   · obtain ⟨hXs, -⟩ := Step1914TriProof.isSimpleGroup_of_isoLThreePi he hiso
     have hθ : aschbacherSolvableCore 3 L = CFSG.pCore 2 L :=
-      Step1914TriProof.theta_eq_pCore_two_of_isSimpleGroup
+      SimsC198.theta_eq_pCore_two_of_simple
     have hZ : Subgroup.center (L ⧸ CFSG.pCore 2 L) = ⊥ :=
-      Step1914TriProof.center_eq_bot_of_isSimpleGroup_of_isPerfect
-    refine ⟨hθ, center_eq_bot_of_mulEquiv' (QuotientGroup.quotientMulEquivOfEq hθ) hZ,
+      center_eq_bot_of_isSimpleGroup_of_isPerfect
+    refine ⟨hθ, GorensteinWalter.center_eq_bot_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hθ) hZ,
       (Step1914TriProof.three_dvd_card_of_isoLThreePi he hiso).trans
         (Subgroup.card_quotient_dvd_card _)⟩
   · obtain ⟨h3, hZ, -, hsol⟩ := KFacts.ks18M12 _ hM12
     have hθ : aschbacherSolvableCore 3 L = CFSG.pCore 2 L :=
       theta_eq_pCore_two_of_solvable fun N hN hs => hsol N hN hs
-    exact ⟨hθ, center_eq_bot_of_mulEquiv' (QuotientGroup.quotientMulEquivOfEq hθ) hZ,
+    exact ⟨hθ, GorensteinWalter.center_eq_bot_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hθ) hZ,
       h3.trans (Subgroup.card_quotient_dvd_card _)⟩
 
 theorem le_normalizer_E (hctx : Ctx1912 G A c L E M) (hL3 : 3 ∣ Nat.card L) :
     E ≤ Subgroup.normalizer (L : Set G) :=
   (hctx.le_centralizer.trans (centralizer_le_normalizer_zpowers c)).trans
     (Step1914TriProof.normalizer_zpowers_le_of_three_dvd hctx hL3)
-
-theorem exists_mem_of_normal {T S : Subgroup G} (hT : IsPGroup 3 T) (hST : S ≤ T)
-    (hTS : T ≤ Subgroup.normalizer (S : Set G)) (hS : S ≠ ⊥) :
-    ∃ z ∈ S, z ≠ 1 ∧ z ^ 3 = 1 ∧ ∀ t ∈ T, t * z = z * t := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hn : (S.subgroupOf T).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hST).mpr hTS
-  have hS' : S.subgroupOf T ≠ ⊥ := by
-    intro h
-    apply hS
-    rw [eq_bot_iff]
-    intro x hx
-    have hx' : (⟨x, hST hx⟩ : T) ∈ S.subgroupOf T := Subgroup.mem_subgroupOf.mpr hx
-    rw [h, Subgroup.mem_bot] at hx'
-    rw [Subgroup.mem_bot]
-    exact congrArg Subtype.val hx'
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have hne := Group.IsNilpotent.inf_center_ne_bot_of_normal hS'
-  set W := S.subgroupOf T ⊓ Subgroup.center T with hW
-  have hW3 : IsPGroup 3 W := hT.to_subgroup W
-  have hnt : Nontrivial W := (Subgroup.nontrivial_iff_ne_bot W).mpr hne
-  obtain ⟨n, hn⟩ := hW3.exists_card_eq
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    exact (Finite.one_lt_card_iff_nontrivial.mpr hnt).ne' (by simpa using hn)
-  obtain ⟨w, hw⟩ := exists_prime_orderOf_dvd_card' (G := W) 3
-    (by rw [hn]; exact dvd_pow_self 3 hn0)
-  have hwS : (((w : T) : G)) ∈ S := Subgroup.mem_subgroupOf.mp w.2.1
-  have hwZ := w.2.2
-  refine ⟨((w : T) : G), hwS, ?_, ?_, ?_⟩
-  · intro h1
-    have : w = 1 := Subtype.ext (Subtype.ext h1)
-    rw [this, orderOf_one] at hw
-    norm_num at hw
-  · have h3 : w ^ 3 = 1 := by rw [← hw]; exact pow_orderOf_eq_one w
-    simpa using congrArg (fun x : W => ((x : T) : G)) h3
-  · intro t ht
-    have := (Subgroup.mem_center_iff.mp hwZ) ⟨t, ht⟩
-    exact congrArg Subtype.val this
 
 theorem exists_mem_inf_of_three_dvd (hctx : Ctx1912 G A c L E M) (hL3 : 3 ∣ Nat.card L) :
     ∃ z ∈ A ⊓ E, z ∈ L ∧ z ≠ 1 ∧ z ^ 3 = 1 := by

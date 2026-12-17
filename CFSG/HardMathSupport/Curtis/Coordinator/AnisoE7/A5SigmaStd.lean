@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KE.E7ThreeA5
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.Quasithin.Vol2.Ch11SecOE5B
 public import CFSG.RankThree.PartOne.KA5L.Final
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -44,11 +45,11 @@ theorem a5_sigmaFactor_std [IsAlgClosed L] {ℓ f : ℕ} [Fact ℓ.Prime] [CharP
     Subgroup.mem_inf.2 ⟨(Subgroup.mem_normalizer_iff.1 hy γ).1 hγ.1,
       mul_mem (mul_mem hyR hγ.2) (inv_mem hyR)⟩
   exact ⟨fun _ => hfin, fun _ => hq,
-    fun _ => (commutator_le_self_subgroup Γ').trans inf_le_left,
-    fun _ => (commutator_le_self_subgroup Γ').trans inf_le_right,
-    fun _ => ((commutator_le_self_subgroup Γ').trans inf_le_left).trans
+    fun _ => (Subgroup.commutator_le_self Γ').trans inf_le_left,
+    fun _ => (Subgroup.commutator_le_self Γ').trans inf_le_right,
+    fun _ => ((Subgroup.commutator_le_self Γ').trans inf_le_left).trans
       (rootSpan_le_adjointGroup L _),
-    fun _ y hy hyR u hu => conj_mem_commutator_of_normalizes (hnormΓ y hy hyR) hu,
+    fun _ y hy hyR u hu => commutator_conj_mem (hnormΓ y hy hyR) hu,
     fun y hy hc => hcent y hy fun u hu => hc () u hu⟩
 
 end CFSG.HardMathSupport.Curtis.Coordinator.AnisoE7

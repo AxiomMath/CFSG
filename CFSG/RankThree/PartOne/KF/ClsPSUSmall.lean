@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KF.ClsSUUpper
 public import CFSG.RankThree.PartOne.KF.ClsSpUpper
 public import CFSG.RankThree.PartOne.KF.ClsSU3
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -51,7 +52,7 @@ theorem psu_four_row {G : Type} [Group G] [Finite G] {p : ℕ} {L A₀ F : Subgr
   by_cases hq' : p ∣ 2 ^ f + 1
   · exact ⟨9, by norm_num, by norm_num, by norm_num, f, hf1, hq', hmodel⟩
   exfalso
-  have h1 : ¬ p ∣ (2 ^ f) ^ 2 - 1 := not_dvd_sq_sub_one hp Nat.one_le_two_pow hq hq'
+  have h1 : ¬ p ∣ (2 ^ f) ^ 2 - 1 := CFSG.not_dvd_sq_sub_one hp Nat.one_le_two_pow hq hq'
   have hrank := h.localRank_eq_two_of_mulEquiv e
   have hgcd : ¬ p ∣ Nat.gcd 4 (2 ^ f + 1) := fun hd => hq' (hd.trans (Nat.gcd_dvd_right _ _))
   have h2 := localRank_statedProj_statedSU_le hK (by norm_num : 1 ≤ 4) hp hp2 hgcd
@@ -75,7 +76,7 @@ theorem psu_five_row {G : Type} [Group G] [Finite G] {p : ℕ} {L A₀ F : Subgr
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact charP_of_card_eq_prime_pow (p := 2) (f := f * 2)
       (by rw [Fintype.card_eq_nat_card, hK, pow_mul])
-  have hU : UnitaryFieldData 2 f K := unitaryFieldData_two hK hf1
+  have hU : UnitaryFieldData 2 f K := SeitzReduction.SymplecticPilot.ctua_unitaryFieldData hK hf1
   have hrank := h.localRank_eq_two_of_mulEquiv e
   by_cases hq : p ∣ 2 ^ f - 1
   · exact ⟨6, by norm_num, by norm_num, by norm_num, f, hf1, hq, hmodel⟩
@@ -94,7 +95,7 @@ theorem psu_five_row {G : Type} [Group G] [Finite G] {p : ℕ} {L A₀ F : Subgr
       have h3 := le_localRank_statedSU_torus (k := 2) hU hp hq' (by norm_num) (Or.inr hn5)
       omega
   · exfalso
-    have h1 : ¬ p ∣ (2 ^ f) ^ 2 - 1 := not_dvd_sq_sub_one hp Nat.one_le_two_pow hq hq'
+    have h1 : ¬ p ∣ (2 ^ f) ^ 2 - 1 := CFSG.not_dvd_sq_sub_one hp Nat.one_le_two_pow hq hq'
     have hgcd : ¬ p ∣ Nat.gcd 5 (2 ^ f + 1) := fun hd => hq' (hd.trans (Nat.gcd_dvd_right _ _))
     have h2 := localRank_statedProj_statedSU_le hK (by norm_num : 1 ≤ 5) hp hp2 hgcd
     have h3 := localRank_statedSU_five_le_one hK hp hp2 h1

@@ -5,6 +5,8 @@ public import Certificates.Kernel.EvenBN.Lists
 public import Certificates.Kernel.SporSch.Tits.Inv2266
 import CFSG.Certificates.Kernel.Common.Harness
 public import Certificates.Certificate7050Base
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -78,14 +80,14 @@ theorem vE {i : Nat} (hi : i < 13) : vA i = unpack 1755 11 (V i) ∧ C (V i) := 
 
 theorem E_get {i : Nat} (hi : i < 32) :
     (EL.map (unpack 1755 11)).getD i #[] = unpack 1755 11 (EL.getD i 0) ∧ C (EL.getD i 0) :=
-  ⟨getD_mapU (by rw [EL_len]; exact hi), eArrs_eq.2 _ (getD_mem (by rw [EL_len]; exact hi))⟩
+  ⟨getD_mapU (by rw [EL_len]; exact hi), eArrs_eq.2 _ (CFSG.getD_mem (by rw [EL_len]; exact hi))⟩
 
 theorem F_get {i : Nat} (hi : i < 32) :
     (FL.map (unpack 1755 11)).getD i #[] = unpack 1755 11 (FL.getD i 0) ∧ C (FL.getD i 0) :=
-  ⟨getD_mapU (by rw [FL_len]; exact hi), fArrs_eq.2 _ (getD_mem (by rw [FL_len]; exact hi))⟩
+  ⟨getD_mapU (by rw [FL_len]; exact hi), fArrs_eq.2 _ (CFSG.getD_mem (by rw [FL_len]; exact hi))⟩
 
 theorem p1 : eOrbData.all (eOrbOK (EL.map (unpack 1755 11))) = eOrbData.all eOK := by
-  refine all_congr_mem fun e he => ?_
+  refine CFSG.all_eq_of fun e he => ?_
   have h1 : e.1 < 32 := by revert e; decide
   obtain ⟨hg, cg⟩ := E_get h1
   unfold eOrbOK eOK
@@ -99,7 +101,7 @@ theorem p1 : eOrbData.all (eOrbOK (EL.map (unpack 1755 11))) = eOrbData.all eOK 
 
 theorem p2 : fOrbData.all (fOrbOK (FL.map (unpack 1755 11)) (UL.map (unpack 1755 11))) =
     fOrbData.all fOK := by
-  refine all_congr_mem fun e he => ?_
+  refine CFSG.all_eq_of fun e he => ?_
   have h1 : e.1 < 32 := by revert e; decide
   obtain ⟨hg, cg⟩ := F_get h1
   unfold fOrbOK fOK
@@ -117,7 +119,7 @@ theorem p3 : eGenData.all (fun e => eqA 1755 ((EL.map (unpack 1755 11)).getD e.1
       (compA 1755 ((EL.map (unpack 1755 11)).getD e.2.1 #[])
         ((EL.map (unpack 1755 11)).getD e.2.2 #[]))) =
     eGenData.all (fun e => Nat.beq (EL.getD e.1 0) (pc (EL.getD e.2.1 0) (EL.getD e.2.2 0))) := by
-  refine all_congr_mem fun e he => ?_
+  refine CFSG.all_eq_of fun e he => ?_
   have h : e.1 < 32 ∧ e.2.1 < 32 ∧ e.2.2 < 32 := by revert e; decide
   obtain ⟨g1, c1⟩ := E_get h.1
   obtain ⟨g2, c2⟩ := E_get h.2.1
@@ -129,27 +131,27 @@ theorem p4 : mGens.all (fun g => fIdx.all fun i => (FL.map (unpack 1755 11)).any
       conjToA g (vA i) f) = MG.all (fun g => fIdx.all fun i =>
         strictB (pc g (V i)) fun y => FL.any fun f => Nat.beq y (pc f g)) := by
   rw [mGens_eq.1]
-  refine all_mapU mGens_eq.2 fun g cg => all_congr_mem fun i hi => ?_
+  refine all_mapU mGens_eq.2 fun g cg => CFSG.all_eq_of fun i hi => ?_
   have hi' : i < 13 := by revert i; decide
   obtain ⟨hv, cv⟩ := vE hi'
-  rw [hv, strictB_app]
+  rw [hv, CFSG.KS.PF.strictB_eqP]
   exact any_mapU fArrs_eq.2 fun f cf => cj_eq cg cv cf
 
 theorem p5 : mGens.all (fun g => [10, 11, 12].all fun i => (UL.map (unpack 1755 11)).any fun u =>
       conjToA g (vA i) u) = MG.all (fun g => [10, 11, 12].all fun i =>
         strictB (pc g (V i)) fun y => UL.any fun u => Nat.beq y (pc u g)) := by
   rw [mGens_eq.1]
-  refine all_mapU mGens_eq.2 fun g cg => all_congr_mem fun i hi => ?_
+  refine all_mapU mGens_eq.2 fun g cg => CFSG.all_eq_of fun i hi => ?_
   have hi' : i < 13 := by revert i; decide
   obtain ⟨hv, cv⟩ := vE hi'
-  rw [hv, strictB_app]
+  rw [hv, CFSG.KS.PF.strictB_eqP]
   exact any_mapU u10Arrs_eq.2 fun f cf => cj_eq cg cv cf
 
 theorem p6 : (UL.map (unpack 1755 11)).all (fun a => (UL.map (unpack 1755 11)).all fun b =>
       (UL.map (unpack 1755 11)).any (eqA 1755 (compA 1755 a b))) =
     UL.all (fun a => UL.all fun b => strictB (pc a b) fun y => UL.any fun c => Nat.beq y c) := by
   refine all_mapU u10Arrs_eq.2 fun a ca => all_mapU u10Arrs_eq.2 fun b cb => ?_
-  rw [strictB_app]
+  rw [CFSG.KS.PF.strictB_eqP]
   refine any_mapU u10Arrs_eq.2 fun c cc => ?_
   rw [cmpU ca cb, eqU (cmpC ca cb) cc]
   rfl
@@ -159,7 +161,7 @@ theorem p7 : (List.range 32).all (fun a => (List.range 32).all fun b =>
         ((FL.map (unpack 1755 11)).getD b #[])) =
     (List.range 32).all (fun a => (List.range 32).all fun b =>
       a == b || !Nat.beq (FL.getD a 0) (FL.getD b 0)) := by
-  refine all_congr_mem fun a ha => all_congr_mem fun b hb => ?_
+  refine CFSG.all_eq_of fun a ha => CFSG.all_eq_of fun b hb => ?_
   obtain ⟨ga, ca⟩ := F_get (List.mem_range.1 ha)
   obtain ⟨gb, cb⟩ := F_get (List.mem_range.1 hb)
   rw [ga, gb, eqU ca cb]
@@ -174,7 +176,7 @@ theorem p8 : (nLetters n0Word && conjToA (nArr n0Word) titsTArr (vA 10)) =
 theorem p9 : fCommData.all (fun e => hLetters e.2.1 && hLetters e.2.2 &&
       eqA 1755 (compA 1755 (hArr e.2.1) (hArr e.2.2))
         (compA 1755 (compA 1755 (vA e.1) (hArr e.2.2)) (hArr e.2.1))) = fCommData.all cOK := by
-  refine all_congr_mem fun e he => ?_
+  refine CFSG.all_eq_of fun e he => ?_
   have hi : e.1 < 13 := by revert e; decide
   obtain ⟨hv, cv⟩ := vE hi
   unfold cOK
@@ -200,8 +202,5 @@ end CertificateChecks.Batch27581
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate27581 : Certificates.TitsAschbacherE32.orbCheck () = true := by
-  exact CertificateChecks.Batch27581.tits_e32_orb_check_0
 
 end Certificates

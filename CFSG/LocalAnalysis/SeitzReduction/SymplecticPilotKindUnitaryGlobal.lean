@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindUnitaryOdd
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindLinear
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -22,7 +23,7 @@ theorem forall_nonempty_unitaryNeighbourParam {G : Type} [Group G] [Finite G] {L
       (hC₀ : (C₀ : Matrix (Fin (2 * m)) (Fin (2 * m)) K') = blockSwapJ (2 * m) m)
       (ι : K ≃+* h.fixedField), Nonempty (UnitaryNeighbourParam h e t k hC hC₀ ι) :=
   nonempty_unitaryNeighbourParam hset hKc hf hm e
-    (LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt) ht k (hroot k)
+    (mem_centralizer_of_inf_eq_zpowers hKt) ht k (hroot k)
 
 end Param
 
@@ -65,7 +66,7 @@ theorem forall_nonempty_unitaryOddNeighbourParam {G : Type} [Group G] [Finite G]
           matrixIsometryGroup (1 : Matrix (Fin (2 * m + 1)) (Fin (2 * m + 1)) h.fixedField),
         ∃ ι : K ≃+* h.fixedField, Nonempty (UnitaryOddNeighbourParam h e t k hC hC₀ β ι) :=
   nonempty_unitaryOddNeighbourParam hset hKc hf hm e
-    (LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt) ht k (hroot k)
+    (mem_centralizer_of_inf_eq_zpowers hKt) ht k (hroot k)
 
 end Odd
 

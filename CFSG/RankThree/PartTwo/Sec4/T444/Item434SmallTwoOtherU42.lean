@@ -6,12 +6,15 @@ import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherU42Tools
 import CFSG.RankThree.PartTwo.Sec4.Item47CasesEven
 import CFSG.LocalAnalysis.SectionRank.EvenCover.Unitary
 import CFSG.LocalAnalysis.SectionRank.EvenCover.CoverMap
-import CFSG.Permutation.AlternatingAutomorphism
 import CFSG.RankThree.PartTwo.Sec12.Notation
 import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 import CFSG.RankThree.PartTwo.Sec8.Statements
 import Certificates.Kernel.SporSch.Th.Orb2315
 import Certificates.Kernel.SporSch.Th.Plane2320
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 

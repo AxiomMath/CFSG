@@ -23,6 +23,10 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.GH74.GLS.IVK.Defs
+import CFSG.Shared.GH74.GLS.Stage1.Thm6.Glue.Dihedral
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -34,32 +38,6 @@ local notation "S₇" => Equiv.Perm (Fin 7)
 local notation "A₇" => alternatingGroup (Fin 7)
 
 section Generic
-
-theorem isEA_map_hom {X Y : Type*} [Group X] [Group Y] {V : Subgroup X} (f : X →* Y)
-    (hV : Dihedral.IsEA V) : Dihedral.IsEA (V.map f) := by
-  rintro _ ⟨a, ha, rfl⟩
-  refine ⟨?_, ?_⟩
-  · rw [← map_mul, (hV a ha).1, map_one]
-  · rintro _ ⟨b, hb, rfl⟩
-    rw [← map_mul, ← map_mul, (hV a ha).2 b hb]
-
-theorem isEA_of_isElementaryAbelian {X : Type*} [Group X] {A : Subgroup X}
-    (hA : IsElementaryAbelian 2 ↥A) : Dihedral.IsEA A := by
-  intro a ha
-  refine ⟨?_, fun b hb => ?_⟩
-  · have := elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := A) a ha
-    rwa [pow_two] at this
-  · have := (IsMulCommutative.is_comm (M := ↥A)).comm ⟨a, ha⟩ ⟨b, hb⟩
-    exact congrArg Subtype.val this
-
-theorem isFourSubgroup_of_isEA {X : Type} [Group X] {U : Subgroup X} (hU : Dihedral.IsEA U)
-    (hc : Nat.card U = 4) : IVK.IsFourSubgroup U := by
-  refine ⟨?_, hc⟩
-  have hcomm : IsMulCommutative ↥U := ⟨⟨fun a b => Subtype.ext ((hU a a.2).2 b b.2)⟩⟩
-  exact { toIsMulCommutative := hcomm
-          exponent_dvd_p := Monoid.exponent_dvd_iff_forall_pow_eq_one.2 (fun g => by
-            have := (hU g g.2).1
-            exact Subtype.ext (by simpa [pow_two] using this)) }
 
 theorem exists_elemAb_of_pRank_eq {X : Type*} [Group X] [Finite X] {r : ℕ} (h : pRank 2 X = r) :
     ∃ A : Subgroup X, IsElementaryAbelian 2 ↥A ∧ Nat.card A = 2 ^ r := by
@@ -135,32 +113,6 @@ theorem exists_four_of_comm_invol {A : Type*} [Group A] {s w : A} (hs : s * s = 
     · simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
       exact ⟨d1, d2, d3⟩
 
-theorem exists_three_cycle_action {Y : Type*} [Group Y] {W : Subgroup Y} (hW : Dihedral.IsEA W)
-    (hc : Nat.card W = 4)
-    (hY : Nonempty (Y ≃* alternatingGroup (Fin 4)) ∨ Nonempty (Y ≃* Equiv.Perm (Fin 4))) :
-    ∃ m : Y, m ^ 3 = 1 ∧ ∃ w ∈ W, m * w * m⁻¹ ≠ w := by
-  obtain ⟨a, ha, -, -, ha1, -, -⟩ := Dihedral.exists_two_ne_one W hc
-  have hcA : ∃ c : alternatingGroup (Fin 4), c ^ 3 = 1 ∧ ∀ w : alternatingGroup (Fin 4),
-      w * w = 1 → w ≠ 1 → c * w * c⁻¹ ≠ w := by
-    refine ⟨⟨Equiv.swap 0 1 * Equiv.swap 1 2, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩,
-      by decide, by decide⟩
-  have hcS : ∃ c : Equiv.Perm (Fin 4), c ^ 3 = 1 ∧ ∀ w : Equiv.Perm (Fin 4),
-      w * w = 1 → w ≠ 1 → c * w * c⁻¹ ≠ w := by
-    refine ⟨Equiv.swap 0 1 * Equiv.swap 1 2, by decide, by decide⟩
-  rcases hY with ⟨⟨e₂⟩⟩ | ⟨⟨e₂⟩⟩
-  · obtain ⟨c, hc3, hcw⟩ := hcA
-    refine ⟨e₂.symm c, by rw [← map_pow, hc3, map_one], a, ha, fun h => ?_⟩
-    apply hcw (e₂ a) (by rw [← map_mul, (hW a ha).1, map_one])
-      (fun h1 => ha1 (e₂.injective (by rw [h1, map_one])))
-    have := congrArg e₂ h
-    simpa using this
-  · obtain ⟨c, hc3, hcw⟩ := hcS
-    refine ⟨e₂.symm c, by rw [← map_pow, hc3, map_one], a, ha, fun h => ?_⟩
-    apply hcw (e₂ a) (by rw [← map_mul, (hW a ha).1, map_one])
-      (fun h1 => ha1 (e₂.injective (by rw [h1, map_one])))
-    have := congrArg e₂ h
-    simpa using this
-
 end Generic
 
 theorem exists_three_elem_normalizing (hf : IVK.IVK_1_1f) {U : Subgroup S₇} (hU : U ≤ A₇)
@@ -172,7 +124,7 @@ theorem exists_three_elem_normalizing (hf : IVK.IVK_1_1f) {U : Subgroup S₇} (h
     let M : Subgroup S₇ := normalizer (U : Set S₇) ⊓ A₇
     have hUM : U ≤ M := fun u hu => ⟨le_normalizer hu, hU hu⟩
     obtain ⟨mY, hmY3, w, hw, hmw⟩ := exists_three_cycle_action (Y := ↥M) (W := U.subgroupOf M)
-      (isEA_subgroupOf' hEA) (by rw [card_subgroupOf hUM]; exact hc) (Or.inr ⟨hY⟩)
+      (isEA_subgroupOf' hEA) (by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hUM]; exact hc) (Or.inr ⟨hY⟩)
     refine ⟨(mY : S₇), by simpa using congrArg Subtype.val hmY3, mY.2.2,
       fun y => Subgroup.mem_normalizer_iff.1 mY.2.1 y, (w : S₇), Subgroup.mem_subgroupOf.1 hw,
       fun hh => hmw (Subtype.ext (by simpa using hh))⟩
@@ -180,43 +132,12 @@ theorem exists_three_elem_normalizing (hf : IVK.IVK_1_1f) {U : Subgroup S₇} (h
     have hAN : A ≤ normalizer (U : Set S₇) ⊓ A₇ := by
       rw [hN]; exact le_trans le_sup_left le_sup_left
     obtain ⟨mY, hmY3, w, hw, hmw⟩ := exists_three_cycle_action (Y := ↥A) (W := U.subgroupOf A)
-      (isEA_subgroupOf' hEA) (by rw [card_subgroupOf hUA]; exact hc) (Or.inl ⟨hA4⟩)
+      (isEA_subgroupOf' hEA) (by rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hUA]; exact hc) (Or.inl ⟨hA4⟩)
     refine ⟨(mY : S₇), by simpa using congrArg Subtype.val hmY3, (hAN mY.2).2,
       fun y => Subgroup.mem_normalizer_iff.1 (hAN mY.2).1 y, (w : S₇),
       Subgroup.mem_subgroupOf.1 hw, fun hh => hmw (Subtype.ext (by simpa using hh))⟩
 
 variable {G : Type} [Group G]
-
-theorem Ox_odd [Finite G] (x : G) : ¬ 2 ∣ Nat.card (Ox x) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := pPrimeCore_coprime_card (p := 2) (G := ↥(Cx x))
-  exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).1 this
-
-theorem mem_map_mk_iff {x : G} {V : Subgroup G} {y : CentralizerBar x} :
-    y ∈ (V.subgroupOf (Cx x)).map (QuotientGroup.mk' (Ox x)) ↔ ∃ g ∈ V, ∃ hg : g ∈ Cx x,
-      (QuotientGroup.mk ⟨g, hg⟩ : CentralizerBar x) = y := by
-  constructor
-  · rintro ⟨g', hg', rfl⟩
-    exact ⟨g'.1, hg', g'.2, rfl⟩
-  · rintro ⟨g, hg, hgC, rfl⟩
-    exact ⟨⟨g, hgC⟩, Subgroup.mem_subgroupOf.2 hg, rfl⟩
-
-theorem card_map_mk_of_inf_eq_bot {C : Type*} [Group C] (N : Subgroup C) [N.Normal]
-    (A : Subgroup C) (h : A ⊓ N = ⊥) :
-    Nat.card (A.map (QuotientGroup.mk' N)) = Nat.card A := by
-  symm
-  refine Nat.card_congr (Equiv.ofBijective
-    (fun a : A => (⟨QuotientGroup.mk' N a, a, a.2, rfl⟩ : A.map (QuotientGroup.mk' N))) ⟨?_, ?_⟩)
-  · intro a b hab
-    have h1 : (QuotientGroup.mk' N) (a : C) = (QuotientGroup.mk' N) (b : C) :=
-      congrArg Subtype.val hab
-    have h2 : (a : C)⁻¹ * b ∈ N := by
-      rw [← QuotientGroup.eq]; exact h1
-    have h3 : (a : C)⁻¹ * b ∈ A ⊓ N := ⟨A.mul_mem (A.inv_mem a.2) b.2, h2⟩
-    rw [h, Subgroup.mem_bot] at h3
-    exact Subtype.ext (inv_mul_eq_one.1 h3)
-  · rintro ⟨y, a, ha, rfl⟩
-    exact ⟨⟨a, ha⟩, rfl⟩
 
 theorem exists_lift_elemAb [Finite G] (x : G) {Eb : Subgroup (CentralizerBar x)}
     (hEb : Dihedral.IsEA Eb) :

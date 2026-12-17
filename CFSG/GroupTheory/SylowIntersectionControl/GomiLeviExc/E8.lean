@@ -12,23 +12,17 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Steinberg.Adjoint CFSG.LieType.Cheval
 
 section Roots
 
-private theorem iform_self_eq_two_E8 {γ : Fin (Tag.rank .E8) → ℤ} (hγ : IsRoot .E8 γ) :
-    iform γ γ = 2 := by
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hγ
-  rw [hj, show (Tag.symmetrizer .E8) j j = 1 by simp [Tag.symmetrizer]]
-  norm_num
-
 private theorem not_isRoot_sub_of_isRoot_add_E8 {α β : Fin (Tag.rank .E8) → ℤ}
     (hα : IsRoot .E8 α) (hβ : IsRoot .E8 β) (h : IsRoot .E8 (α + β)) :
     ¬ IsRoot .E8 (β - α) := by
   intro hsub
-  have hsum : iform (α + β) (α + β) = 2 := iform_self_eq_two_E8 h
-  rw [iform_add_left, iform_add_right, iform_add_right, iform_self_eq_two_E8 hα,
-    iform_self_eq_two_E8 hβ, iform_comm β α] at hsum
+  have hsum : iform (α + β) (α + β) = 2 := HardMathSupport.Timmesfeld.CrossChar.iform_self_E8 h
+  rw [iform_add_left, iform_add_right, iform_add_right, HardMathSupport.Timmesfeld.CrossChar.iform_self_E8 hα,
+    HardMathSupport.Timmesfeld.CrossChar.iform_self_E8 hβ, iform_comm β α] at hsum
   have hαβ : iform α β = -1 := by omega
   have hsq : iform (β - α) (β - α) = 6 := by
-    rw [iform_sub_left, iform_sub_right, iform_sub_right, iform_self_eq_two_E8 hβ,
-      iform_self_eq_two_E8 hα, iform_comm β α, hαβ]
+    rw [iform_sub_left, iform_sub_right, iform_sub_right, HardMathSupport.Timmesfeld.CrossChar.iform_self_E8 hβ,
+      HardMathSupport.Timmesfeld.CrossChar.iform_self_E8 hα, iform_comm β α, hαβ]
     ring
   rcases iform_self_cases noG2_E8 hsub with h2 | h4 <;> omega
 
@@ -41,7 +35,7 @@ private theorem not_isRoot_add_two_smul_E8 {α β : Fin (Tag.rank .E8) → ℤ}
     h1 | h2 | h3
   · omega
   · obtain ⟨-, -, h4, -⟩ := h2
-    have h2' := iform_self_eq_two_E8 hα
+    have h2' := HardMathSupport.Timmesfeld.CrossChar.iform_self_E8 hα
     omega
   · omega
 
@@ -55,7 +49,7 @@ private theorem not_isRoot_two_smul_add_E8 {α β : Fin (Tag.rank .E8) → ℤ}
   · omega
   · omega
   · obtain ⟨-, -, -, h4, -⟩ := h3
-    have h2' := iform_self_eq_two_E8 hβ
+    have h2' := HardMathSupport.Timmesfeld.CrossChar.iform_self_E8 hβ
     omega
 
 end Roots

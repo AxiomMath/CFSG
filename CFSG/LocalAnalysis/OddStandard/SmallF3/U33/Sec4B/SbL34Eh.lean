@@ -66,7 +66,7 @@ theorem exists_rep {G : Type} [Group G] [Finite G] (H N V : Subgroup G) {k : ℕ
   let Q := ↥N ⧸ V'
   have hcommQ : ∀ x y : Q, x * y = y * x := by
     intro x y
-    refine Quotient.inductionOn₂' x y (fun a b => ?_)
+    refine Quotient.inductionOn₂ x y (fun a b => ?_)
     show ((a * b : ↥N) : Q) = ((b * a : ↥N) : Q)
     rw [QuotientGroup.eq_iff_div_mem, Subgroup.mem_subgroupOf]
     simpa [div_eq_mul_inv, mul_assoc] using hcomm (a : G) a.2 (b : G) b.2
@@ -91,7 +91,7 @@ theorem exists_rep {G : Type} [Group G] [Finite G] (H N V : Subgroup G) {k : ℕ
   have hmulQ : ∀ g h : ↥H, φ (g * h) = φ g * φ h := by
     intro g h
     ext q
-    refine Quotient.inductionOn' q (fun n => ?_)
+    refine Quotient.inductionOn q (fun n => ?_)
     rw [MulAut.mul_apply, QuotientGroup.congr_mk, QuotientGroup.congr_mk,
       QuotientGroup.congr_mk]
     exact congrArg QuotientGroup.mk (Subtype.ext (by
@@ -151,7 +151,7 @@ theorem exists_rep {G : Type} [Group G] [Finite G] (H N V : Subgroup G) {k : ℕ
       simpa [aN, conjN, div_eq_mul_inv, mul_assoc] using h1
     · intro h
       ext q
-      refine Quotient.inductionOn' q (fun a => ?_)
+      refine Quotient.inductionOn q (fun a => ?_)
       show φ g (QuotientGroup.mk a) = QuotientGroup.mk a
       rw [QuotientGroup.congr_mk, QuotientGroup.eq_iff_div_mem, Subgroup.mem_subgroupOf]
       simpa [conjN, div_eq_mul_inv, mul_assoc] using h (a : G) a.2

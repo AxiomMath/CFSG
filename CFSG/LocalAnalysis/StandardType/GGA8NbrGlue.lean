@@ -3,54 +3,17 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGA8NbrFinite
 public import CFSG.LocalAnalysis.StandardType.GGA8NbrInf
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Combinatorics.SimpleGraph.DegreeSum
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Certificates.Data.A8Nbr476
+import CFSG.Shared.LocalAnalysis.StandardType.GGA8NbrFinite
 
 public section
 
 namespace CFSG.StandardType.A8Coord
 
 open Certificates.A8Nbr476 CFSG.StandardType.A8NbrInf CFSG.Assembly CFSG.StandardType Matrix
-
-private lemma a8g_zmod_smul_eq_nsmul (c : ZMod 7) (v : Fin 4 → ZMod 7) :
-    c • v = c.val • v := by
-  rw [← Nat.cast_smul_eq_nsmul (ZMod 7), ZMod.natCast_zmod_val]
-
-private lemma a8g_two_ne_zero : (2 : ZMod 7) ≠ 0 := by decide
-
-private lemma a8g_single_vecMul (A : M4) (i : Fin 4) :
-    vecMul (Pi.single i 1) A = A i := by
-  funext j
-  simp [Matrix.vecMul, dotProduct, Pi.single_apply, Finset.mem_univ]
-
-private lemma a8g_matrix_eq_of_rows {A B : M4}
-    (h : ∀ i, vecMul (Pi.single i (1 : ZMod 7)) A =
-      vecMul (Pi.single i (1 : ZMod 7)) B) : A = B := by
-  ext i j
-  have hh := congrFun (h i) j
-  simpa [Matrix.vecMul, dotProduct, Pi.single_apply, Finset.sum_ite_eq, Finset.mem_univ] using hh
-
-private lemma a8g_vecMul_a8MonK_succ (v : Fin 4 → ZMod 7) (π : Equiv.Perm (Fin 3))
-    (k : Fin 3 → ZMod 3) (i : Fin 3) :
-    vecMul v (a8MonK π k) (π i).succ = v i.succ * (2 : ZMod 7) ^ (k i).val := by
-  fin_cases i <;>
-    simp [a8MonK, blk, a8MonK3, Matrix.vecMul, dotProduct, Fin.sum_univ_four]
-
-private lemma a8g_vecMul_a8Dscal (a u : ZMod 7) (hu : u ≠ 0) :
-    vecMul ![a, u, u, u] (a8Dscal u⁻¹) = ![a, 1, 1, 1] := by
-  have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-  funext j
-  fin_cases j <;> simp [a8Dscal, Matrix.vecMul, dotProduct, Matrix.diagonal]
-  all_goals exact mul_inv_cancel₀ hu
-
-private lemma a8g_det_ne_zero_of_mul_eq_one {A B : M4} (h : A * B = 1) : A.det ≠ 0 := by
-  intro h0
-  have hd := congrArg Matrix.det h
-  rw [Matrix.det_mul, h0, zero_mul, Matrix.det_one] at hd
-  exact (by decide : (0 : ZMod 7) ≠ 1) hd
-
-private lemma a8g_mul_comm_of_mul_eq_one {A B : M4} (h : A * B = 1) : B * A = 1 := by
-  have hdet : Invertible A.det := Matrix.detInvertibleOfRightInverse (A := A) (B := B) h
-  let : Invertible A := Matrix.invertibleOfDetInvertible (A := A)
-  rw [← Matrix.inv_eq_right_inv h, Matrix.inv_mul_of_invertible]
 
 private def a8g_matAddEquiv (m m' : M4) (hm : m * m' = 1) :
     (Fin 4 → ZMod 7) ≃+ (Fin 4 → ZMod 7) where
@@ -70,54 +33,13 @@ private noncomputable def a8g_matAut {G : Type} [Group G] {Bs : Subgroup G}
     (ι : Additive ↥Bs ≃+ (Fin 4 → ZMod 7)) (m m' : M4) (hm : m * m' = 1) : MulAut ↥Bs :=
   Additive.toMul (AddAutAdditive ↥Bs (ι.trans ((a8g_matAddEquiv m m' hm).trans ι.symm)))
 
-private lemma a8g_addAutAdditive_apply {G : Type} [Group G] {Bs : Subgroup G}
-    (A : Additive ↥Bs ≃+ Additive ↥Bs) (b : ↥Bs) :
-    Additive.toMul (AddAutAdditive ↥Bs A) b = Additive.toMul (A (Additive.ofMul b)) := by
-  rw [← AddAutAdditive_apply_apply]
-  rfl
-
 private lemma a8g_matAut_apply {G : Type} [Group G] {Bs : Subgroup G}
     (ι : Additive ↥Bs ≃+ (Fin 4 → ZMod 7)) (m m' : M4) (hm : m * m' = 1) (b : ↥Bs) :
     ι (Additive.ofMul (a8g_matAut ι m m' hm b)) = vecMul (ι (Additive.ofMul b)) m := by
   rw [a8g_matAut, a8g_addAutAdditive_apply]
   simp [a8g_matAddEquiv]
 
-private lemma a8g_decomp {G : Type} [Group G] {Bs : Subgroup G}
-    (e f : Additive ↥Bs ≃+ (Fin 4 → ZMod 7)) :
-    ∀ b : Additive ↥Bs, f b =
-      vecMul (e b) (Matrix.of fun i j => f (e.symm (Pi.single i 1)) j) := by
-  let : AddCommMonoid (Additive ↥Bs) :=
-    { (inferInstance : AddMonoid (Additive ↥Bs)) with
-      add_comm := fun x y => e.injective (by rw [map_add, map_add, add_comm]) }
-  intro b
-  let v : Fin 4 → ZMod 7 := e b
-  let P : M4 := Matrix.of fun i j => f (e.symm (Pi.single i 1)) j
-  have hb : b = ∑ i : Fin 4, (v i).val • e.symm (Pi.single i (1 : ZMod 7)) := by
-    apply e.injective
-    rw [map_sum]
-    simp only [map_nsmul, AddEquiv.apply_symm_apply]
-    change v = ∑ i : Fin 4, (v i).val • (Pi.single i (1 : ZMod 7) : Fin 4 → ZMod 7)
-    trans ∑ i : Fin 4, (v i) • (Pi.single i (1 : ZMod 7) : Fin 4 → ZMod 7)
-    · exact (by
-        funext j
-        simp [Finset.sum_apply, Pi.single_apply, Finset.sum_ite_eq, Finset.mem_univ])
-    · apply Finset.sum_congr rfl
-      intro i _
-      rw [a8g_zmod_smul_eq_nsmul]
-  calc f b = f (∑ i : Fin 4, (v i).val • e.symm (Pi.single i (1 : ZMod 7))) := by rw [hb]
-    _ = ∑ i : Fin 4, (v i).val • f (e.symm (Pi.single i (1 : ZMod 7))) := by
-        rw [map_sum]
-        simp only [map_nsmul]
-    _ = ∑ i : Fin 4, (v i) • f (e.symm (Pi.single i (1 : ZMod 7))) := by
-        apply Finset.sum_congr rfl
-        intro i _
-        rw [a8g_zmod_smul_eq_nsmul]
-    _ = vecMul v P := by
-        funext j
-        simp only [Finset.sum_apply, Pi.smul_apply, smul_eq_mul, P, Matrix.vecMul, dotProduct,
-          Matrix.of_apply]
-
-private lemma a8g_exists_frame {G : Type} [Group G] {Bs : Subgroup G}
+public lemma a8g_exists_frame {G : Type} [Group G] {Bs : Subgroup G}
     (ιK ιL : Additive ↥Bs ≃+ (Fin 4 → ZMod 7)) :
     ∃ P Q : M4, (∀ b, ιL b = vecMul (ιK b) P) ∧ P * Q = 1 ∧ Q * P = 1 := by
   let P : M4 := Matrix.of fun i j => ιL (ιK.symm (Pi.single i 1)) j
@@ -144,12 +66,6 @@ private lemma a8g_exists_frame {G : Type} [Group G] {Bs : Subgroup G}
     rw [hQb, hPb, AddEquiv.apply_symm_apply, Matrix.vecMul_one]
   exact ⟨P, Q, hP, hPQ, hQP⟩
 
-private lemma a8g_old_of_new {G : Type} [Group G] {Bs : Subgroup G}
-    {ι ιK : Additive ↥Bs ≃+ (Fin 4 → ZMod 7)} {T T' : M4}
-    (hTT' : T * T' = 1) (hι : ∀ b, ι b = vecMul (ιK b) T) (b : Additive ↥Bs) :
-    ιK b = vecMul (ι b) T' := by
-  rw [hι b, Matrix.vecMul_vecMul, hTT', Matrix.vecMul_one]
-
 private lemma a8g_matAut_mem_of_frame {G : Type} [Group G] {Bs K : Subgroup G}
     {ιK : Additive ↥Bs ≃+ (Fin 4 → ZMod 7)}
     (hK : ∀ φ : MulAut ↥Bs, φ ∈ ggAutomizer K Bs ↔
@@ -172,102 +88,6 @@ private lemma a8g_matAut_mem_of_frame {G : Type} [Group G] {Bs K : Subgroup G}
         rw [Matrix.vecMul_vecMul]
         simp only [mul_assoc]
     _ = vecMul (ιK (Additive.ofMul b)) (a8MonK π k) := by rw [hπk]
-
-private lemma a8g_rel_of_aut {G : Type} [Group G] {Bs : Subgroup G}
-    {ιK ιL : Additive ↥Bs ≃+ (Fin 4 → ZMod 7)} {P : M4}
-    (hP : ∀ b, ιL b = vecMul (ιK b) P)
-    {ψ : MulAut ↥Bs} {g : M4}
-    (hg : ∀ b : ↥Bs, ιK (Additive.ofMul (ψ b)) = vecMul (ιK (Additive.ofMul b)) g)
-    {S : M4} (hS : ∀ b : ↥Bs, ιL (Additive.ofMul (ψ b)) = vecMul (ιL (Additive.ofMul b)) S) :
-    g * P = P * S := by
-  apply a8g_matrix_eq_of_rows
-  intro j
-  let b : Additive ↥Bs := ιK.symm (Pi.single j 1)
-  have hb : ιK b = Pi.single j 1 := AddEquiv.apply_symm_apply ιK _
-  have hL : vecMul (Pi.single j 1) (g * P) = ιL (Additive.ofMul (ψ (Additive.toMul b))) := by
-    rw [← Matrix.vecMul_vecMul, ← hb]
-    change vecMul (vecMul (ιK (Additive.ofMul (Additive.toMul b))) g) P = _
-    rw [← hg (Additive.toMul b), ← hP (Additive.ofMul (ψ (Additive.toMul b)))]
-  have hR : vecMul (Pi.single j 1) (P * S) = ιL (Additive.ofMul (ψ (Additive.toMul b))) := by
-    rw [← Matrix.vecMul_vecMul, ← hb]
-    change vecMul (vecMul (ιK b) P) S = _
-    rw [← hP b]
-    exact (hS (Additive.toMul b)).symm
-  rw [hL, hR]
-
-private lemma a8g_fix_of_aut {G : Type} [Group G] {Bs : Subgroup G}
-    {ιK : Additive ↥Bs ≃+ (Fin 4 → ZMod 7)}
-    {ψ : MulAut ↥Bs} {g : M4} {xb : ↥Bs}
-    (hg : ∀ b : ↥Bs, ιK (Additive.ofMul (ψ b)) = vecMul (ιK (Additive.ofMul b)) g)
-    (hfix : ψ xb = xb) : vecMul (ιK (Additive.ofMul xb)) g = ιK (Additive.ofMul xb) := by
-  rw [← hg xb, hfix]
-
-private lemma a8g_sq_eq_one {g P Q S : M4} (hPQ : P * Q = 1) (hrel : g * P = P * S)
-    (hS : S * S = 1) : g * g = 1 := by
-  calc g * g = (g * g) * (P * Q) := by rw [hPQ, mul_one]
-    _ = ((g * g) * P) * Q := by simp only [mul_assoc]
-    _ = (g * (g * P)) * Q := by simp only [mul_assoc]
-    _ = (g * (P * S)) * Q := by rw [hrel]
-    _ = ((g * P) * S) * Q := by simp only [mul_assoc]
-    _ = ((P * S) * S) * Q := by rw [hrel]
-    _ = (P * (S * S)) * Q := by simp only [mul_assoc]
-    _ = (P * 1) * Q := by rw [hS]
-    _ = 1 := by rw [mul_one, hPQ]
-
-private lemma a8g_pow_mul {g P S : M4} (hrel : g * P = P * S) (n : ℕ) :
-    g ^ n * P = P * S ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-      calc g ^ (n + 1) * P = (g ^ n * g) * P := by rw [pow_succ]
-        _ = g ^ n * (g * P) := by simp only [mul_assoc]
-        _ = g ^ n * (P * S) := by rw [hrel]
-        _ = (g ^ n * P) * S := by simp only [mul_assoc]
-        _ = (P * S ^ n) * S := by rw [ih]
-        _ = P * S ^ (n + 1) := by rw [mul_assoc, pow_succ]
-
-private lemma a8g_pow_three_eq_one {g h P Q S T : M4} (hPQ : P * Q = 1)
-    (hrelg : g * P = P * S) (hrelh : h * P = P * T) (hST : (S * T) ^ 3 = 1) :
-    (g * h) ^ 3 = 1 := by
-  have hrel : (g * h) * P = P * (S * T) := by
-    rw [mul_assoc, hrelh, ← mul_assoc, hrelg, mul_assoc]
-  have hp := a8g_pow_mul hrel 3
-  rw [hST, mul_one] at hp
-  have hcancel : ((g * h) ^ 3 * P) * Q = (g * h) ^ 3 := by
-    rw [mul_assoc, hPQ, mul_one]
-  rw [← hcancel, hp, hPQ]
-
-private lemma a8g_ne_one {g h P Q S T : M4} (hPQ : P * Q = 1)
-    (hrelg : g * P = P * S) (hrelh : h * P = P * T) (hST : S * T ≠ 1) :
-    g * h ≠ 1 := by
-  have hQP : Q * P = 1 := a8g_mul_comm_of_mul_eq_one hPQ
-  intro hgh
-  have hrel : (g * h) * P = P * (S * T) := by
-    rw [mul_assoc, hrelh, ← mul_assoc, hrelg, mul_assoc]
-  have hP : P = P * (S * T) := by
-    rw [← hrel, hgh, one_mul]
-  have hT : S * T = 1 := by
-    calc S * T = 1 * (S * T) := by rw [one_mul]
-      _ = (Q * P) * (S * T) := by rw [hQP]
-      _ = Q * (P * (S * T)) := by rw [mul_assoc]
-      _ = Q * P := by rw [← hP]
-      _ = 1 := hQP
-  exact hST hT
-
-private lemma a8g_genK_rel {C C' g Dp P S : M4} (hC'C : C' * C = 1)
-    (hDcommC : Dp * C = C * Dp) (hDcommC' : Dp * C' = C' * Dp) (hDcommg : Dp * g = g * Dp)
-    (hrel : g * P = P * S) :
-    (C * g * C') * (Dp * C * P) = (Dp * C * P) * S := by
-  calc (C * g * C') * (Dp * C * P)
-      = C * g * (C' * Dp) * (C * P) := by noncomm_ring
-    _ = C * g * (Dp * C') * (C * P) := by rw [hDcommC']
-    _ = C * g * Dp * (C' * C) * P := by noncomm_ring
-    _ = C * g * Dp * P := by rw [hC'C, mul_one]
-    _ = C * (Dp * g) * P := by rw [hDcommg]; noncomm_ring
-    _ = Dp * C * g * P := by rw [hDcommC]; noncomm_ring
-    _ = Dp * C * (g * P) := by noncomm_ring
-    _ = Dp * C * (P * S) := by rw [hrel]
-    _ = (Dp * C * P) * S := by noncomm_ring
 
 theorem ggA8Nbr_glue {G : Type} [Group G] {Bs L K J : Subgroup G} (hNT : GGNoTransvection 7 Bs)
     (hJK : J ≤ K) (xb : ↥Bs) (hJx : ∀ ψ ∈ ggAutomizer J Bs, ψ xb = xb)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Inputs28
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalMcLBasic
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -41,24 +43,6 @@ theorem i285_eq_bot_of_pCoreOf {X K : Subgroup G} (hX : CFSG.Open.pCoreOf 2 X = 
   rw [hX] at hK
   exact le_bot_iff.1 hK
 
-theorem i285_closure_le_centralizer {S T : Set G} (h : ∀ s ∈ S, ∀ t ∈ T, s * t = t * s) :
-    Subgroup.closure S ≤ Subgroup.centralizer (Subgroup.closure T : Set G) := by
-  rw [Subgroup.closure_le]
-  intro s hs
-  rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-  intro t ht
-  have hle : Subgroup.closure T ≤ Subgroup.centralizer ({s} : Set G) := by
-    rw [Subgroup.closure_le]
-    intro t' ht'
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    intro s' hs'
-    rw [Set.mem_singleton_iff] at hs'
-    rw [hs']
-    exact h s hs t' ht'
-  have := hle ht
-  rw [Subgroup.mem_centralizer_iff] at this
-  exact (this s rfl).symm
-
 end Group
 
 section GLBasics
@@ -66,23 +50,6 @@ section GLBasics
 variable {M : Type*} [AddCommGroup M] [Module (ZMod 2) M]
 
 local notation "𝔾" => LinearMap.GeneralLinearGroup (ZMod 2) M
-
-theorem i285_mul_apply (g h : 𝔾) (v : M) :
-    ((g * h : 𝔾) : M →ₗ[ZMod 2] M) v = (g : M →ₗ[ZMod 2] M) ((h : M →ₗ[ZMod 2] M) v) := rfl
-
-theorem i285_one_apply (v : M) : ((1 : 𝔾) : M →ₗ[ZMod 2] M) v = v := rfl
-
-theorem i285_inv_apply_apply (g : 𝔾) (v : M) :
-    ((g⁻¹ : 𝔾) : M →ₗ[ZMod 2] M) ((g : M →ₗ[ZMod 2] M) v) = v := by
-  rw [← i285_mul_apply, inv_mul_cancel, i285_one_apply]
-
-theorem i285_apply_inv_apply (g : 𝔾) (v : M) :
-    (g : M →ₗ[ZMod 2] M) (((g⁻¹ : 𝔾) : M →ₗ[ZMod 2] M) v) = v := by
-  rw [← i285_mul_apply, mul_inv_cancel, i285_one_apply]
-
-theorem i285_ext {g h : 𝔾} (hgh : ∀ v, (g : M →ₗ[ZMod 2] M) v = (h : M →ₗ[ZMod 2] M) v) :
-    g = h :=
-  Units.ext (LinearMap.ext hgh)
 
 @[expose] def i285_stab (S : Submodule (ZMod 2) M) : Subgroup 𝔾 where
   carrier := {g | ∀ v, (g : M →ₗ[ZMod 2] M) v ∈ S ↔ v ∈ S}
@@ -93,7 +60,7 @@ theorem i285_ext {g h : 𝔾} (hgh : ∀ v, (g : M →ₗ[ZMod 2] M) v = (h : M 
   one_mem' v := Iff.rfl
   inv_mem' {g} hg v := by
     have := hg (((g⁻¹ : 𝔾) : M →ₗ[ZMod 2] M) v)
-    rw [i285_apply_inv_apply] at this
+    rw [gl_apply_inv_apply] at this
     exact this.symm
 
 theorem i285_le_stab {H : Subgroup 𝔾} {S : Submodule (ZMod 2) M}
@@ -101,14 +68,14 @@ theorem i285_le_stab {H : Subgroup 𝔾} {S : Submodule (ZMod 2) M}
   intro g hg v
   refine ⟨fun hv => ?_, h g hg v⟩
   have := h g⁻¹ (H.inv_mem hg) _ hv
-  rwa [i285_inv_apply_apply] at this
+  rwa [gl_inv_apply] at this
 
 @[expose] def i285_fix (S : Submodule (ZMod 2) M) : Subgroup 𝔾 where
   carrier := {g | ∀ v ∈ S, (g : M →ₗ[ZMod 2] M) v = v}
   mul_mem' {g h} hg hh v hv := by rw [i285_mul_apply, hh v hv, hg v hv]
   one_mem' v _ := rfl
   inv_mem' {g} hg v hv := by
-    have := i285_inv_apply_apply g v
+    have := gl_inv_apply g v
     rwa [hg v hv] at this
 
 theorem i285_mem_fix {S : Submodule (ZMod 2) M} {g : 𝔾} :
@@ -125,7 +92,7 @@ theorem i285_mem_fix {S : Submodule (ZMod 2) M} {g : 𝔾} :
     exact S.zero_mem
   inv_mem' {g} hg v := by
     have := S.neg_mem (hg (((g⁻¹ : 𝔾) : M →ₗ[ZMod 2] M) v))
-    rwa [i285_apply_inv_apply, neg_sub] at this
+    rwa [gl_apply_inv_apply, neg_sub] at this
 
 theorem i285_mem_triv {S : Submodule (ZMod 2) M} {g : 𝔾} :
     g ∈ i285_triv S ↔ ∀ v, (g : M →ₗ[ZMod 2] M) v - v ∈ S := Iff.rfl
@@ -160,7 +127,7 @@ theorem i285_triv_le_stab (S : Submodule (ZMod 2) M) : i285_triv S ≤ i285_stab
     have hgv : ((g⁻¹ : 𝔾) : M →ₗ[ZMod 2] M) v ∈ P :=
       (i285_triv_le_stab P ((i285_triv P).inv_mem g1) v).2 hv
     have := Q.neg_mem (g2 _ hgv)
-    rwa [i285_apply_inv_apply, neg_sub] at this
+    rwa [gl_apply_inv_apply, neg_sub] at this
 
 theorem i285_mem_U3 {P Q : Submodule (ZMod 2) M} {g : 𝔾} :
     g ∈ i285_U3 P Q ↔ (∀ v, (g : M →ₗ[ZMod 2] M) v - v ∈ P) ∧
@@ -178,14 +145,14 @@ theorem i285_pow_four {P Q : Submodule (ZMod 2) M} {g : 𝔾} (hg : g ∈ i285_U
           (((g : M →ₗ[ZMod 2] M) v - v) + ((g : M →ₗ[ZMod 2] M) v - v)) := by
       rw [map_sub]
       abel
-    rw [e, zmod2_add_self, add_zero]
+    rw [e, f2_add_self, add_zero]
     exact hq
   have e4 : g ^ 4 = (g * g) * (g * g) := by
     simp only [pow_succ, pow_zero, one_mul, mul_assoc]
   rw [e4]
   apply i285_ext
   intro v
-  rw [i285_mul_apply, i285_one_apply]
+  rw [i285_mul_apply, gl_one_apply]
   set k := g * g with hk
   have hkv : ∀ v, (k : M →ₗ[ZMod 2] M) v - v ∈ Q := fun v => by
     rw [hk, i285_mul_apply]
@@ -198,15 +165,15 @@ theorem i285_pow_four {P Q : Submodule (ZMod 2) M} {g : 𝔾} (hg : g ∈ i285_U
       = (k : M →ₗ[ZMod 2] M) (v + ((k : M →ₗ[ZMod 2] M) v - v)) := by rw [← e2]
     _ = (k : M →ₗ[ZMod 2] M) v + ((k : M →ₗ[ZMod 2] M) v - v) := by rw [map_add, hkq _ hu]
     _ = v + (((k : M →ₗ[ZMod 2] M) v - v) + ((k : M →ₗ[ZMod 2] M) v - v)) := by abel
-    _ = v := by rw [zmod2_add_self, add_zero]
+    _ = v := by rw [f2_add_self, add_zero]
 
 theorem i285_mem_map {g : 𝔾} {R : Submodule (ZMod 2) M} {v : M} :
     v ∈ R.map (g : M →ₗ[ZMod 2] M) ↔ ((g⁻¹ : 𝔾) : M →ₗ[ZMod 2] M) v ∈ R := by
   constructor
   · rintro ⟨y, hy, rfl⟩
-    rwa [i285_inv_apply_apply]
+    rwa [gl_inv_apply]
   · intro h
-    exact ⟨_, h, i285_apply_inv_apply g v⟩
+    exact ⟨_, h, gl_apply_inv_apply g v⟩
 
 theorem i285_map_eq_of_stab {g : 𝔾} {T : Submodule (ZMod 2) M} (hg : g ∈ i285_stab T) :
     T.map (g : M →ₗ[ZMod 2] M) = T := by
@@ -221,7 +188,7 @@ theorem i285_stab_inf {g : 𝔾} {A B : Submodule (ZMod 2) M} (hA : g ∈ i285_s
 theorem i285_mem_stab_map {g w : 𝔾} {R : Submodule (ZMod 2) M} (hw : g⁻¹ * w * g ∈ i285_stab R) :
     w ∈ i285_stab (R.map (g : M →ₗ[ZMod 2] M)) := fun v => by
   rw [i285_mem_map, i285_mem_map, ← hw (((g⁻¹ : 𝔾) : M →ₗ[ZMod 2] M) v), i285_mul_apply,
-    i285_mul_apply, i285_apply_inv_apply]
+    i285_mul_apply, gl_apply_inv_apply]
 
 theorem i285_map_mul (g h : 𝔾) (R : Submodule (ZMod 2) M) :
     R.map ((g * h : 𝔾) : M →ₗ[ZMod 2] M) =

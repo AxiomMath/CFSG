@@ -5,6 +5,8 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch7Sec77Setup
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -40,13 +42,6 @@ theorem mem_centralizer_iff_convI {x : G} (hx : x ∈ Subgroup.normalizer (V : S
       _ = x * v := by group
 
 end Fix
-
-omit [Finite G] in
-theorem pow_apply_eq_self {W : Type*} [Group W] {φ : MulAut W} {x : W} (h : φ x = x) (n : ℕ) :
-    (φ ^ n) x = x := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, MulAut.mul_apply, h, ih]
 
 omit [Finite G] in
 theorem pow_two_pow_pow {W : Type*} [Group W] {φ : MulAut W} (h3 : φ ^ 3 = 1) (k : ℕ) :
@@ -105,10 +100,10 @@ theorem exists_model_th0 {θ : G} (hθL : θ ∈ L)
     rw [mem_centralizer_iff_convI S.hV hθ₁N hv, mem_centralizer_iff_convI S.hV hθN hv, hθb₁]
     constructor
     · intro h
-      have h' := pow_apply_eq_self h (2 ^ k)
+      have h' := F112Crit.autPow_apply_eq h (2 ^ k)
       rwa [pow_two_pow_pow hθb3 k] at h'
     · intro h
-      exact pow_apply_eq_self h _
+      exact F112Crit.autPow_apply_eq h _
   obtain ⟨htw, hnat⟩ := S.row
   obtain ⟨t, -, φ, hφN, hinf, hsup, hniso, -⟩ := exists_twist_eq S.hV S.hN S.hNM htw
   have hL3 : BinaryNaturalSL (V := IntMod (fsuV T I) S.hV) (autI S.hV (fsuL0 T L))
@@ -139,10 +134,10 @@ theorem exists_model_th0 {θ : G} (hθL : θ ∈ L)
         mem_centralizer_iff_convI S.hV hθ₁N hv, hsqb, hθb₁]
       constructor
       · intro h
-        have h' := pow_apply_eq_self h 2
+        have h' := F112Crit.autPow_apply_eq h 2
         rwa [h4] at h'
       · intro h
-        exact pow_apply_eq_self h 2
+        exact F112Crit.autPow_apply_eq h 2
     · rw [hsqb]
       have h2 : th0 * th0 * (th0 * th0) = th0 := by
         rw [← pow_two, ← pow_two, ← pow_mul, show 2 * 2 = 3 + 1 by norm_num, pow_succ,

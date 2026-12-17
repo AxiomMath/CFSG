@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Semisimple
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -34,7 +35,7 @@ theorem map_kOf_eq_layer [Finite G] (X : Subgroup G) :
 theorem layer_quotient_eq_generalizedFitting [Finite G] (X : Subgroup G) :
     CFSG.layer (↥X ⧸ CFSG.solvableRadical ↥X) =
       CFSG.generalizedFitting (↥X ⧸ CFSG.solvableRadical ↥X) :=
-  (generalizedFitting_eq_layer_of_solvableRadical_eq_bot solvableRadical_quotient).symm
+  (LocalAnalysis.WeakClosure81.MinCex183.w183_generalizedFitting_eq_layer solvableRadical_quotient).symm
 
 theorem isSemisimple_layer_quotient [Finite G] (X : Subgroup G) :
     IsSemisimple (CFSG.layer (↥X ⧸ CFSG.solvableRadical ↥X)) :=
@@ -43,11 +44,6 @@ theorem isSemisimple_layer_quotient [Finite G] (X : Subgroup G) :
 section IsoCompat
 
 variable {A B : Type*} [Group A] [Group B]
-
-theorem map_symm_map_mulEquiv (e : A ≃* B) (S : Subgroup B) :
-    (S.map e.symm.toMonoidHom).map e.toMonoidHom = S := by
-  have := CFSG.LocalCores.map_map_symm e.symm S
-  rwa [MulEquiv.symm_symm] at this
 
 theorem isSolvable_map_mulEquiv (e : A ≃* B) {N : Subgroup A} (h : Group.IsSolvable N) :
     Group.IsSolvable (N.map e.toMonoidHom) :=
@@ -64,7 +60,7 @@ theorem solvableRadical_map_mulEquiv (e : A ≃* B) :
     exact ⟨hn.map _ e.surjective, isSolvable_map_mulEquiv e hs⟩
   · refine ⟨N'.map e.symm.toMonoidHom, ⟨hN'.1.map _ e.symm.surjective,
       isSolvable_map_mulEquiv e.symm hN'.2⟩, ?_⟩
-    exact CFSG.LocalCores.map_map_symm e.symm N' |> fun h => by simpa using h
+    exact LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv e.symm N' |> fun h => by simpa using h
 
 theorem isSubnormal_not_isSolvable_map_mulEquiv (e : A ≃* B) {S : Subgroup A} :
     ((S.map e.toMonoidHom).IsSubnormal ∧ ¬ Group.IsSolvable (S.map e.toMonoidHom)) ↔
@@ -73,11 +69,11 @@ theorem isSubnormal_not_isSolvable_map_mulEquiv (e : A ≃* B) {S : Subgroup A} 
   · rintro ⟨h1, h2⟩
     refine ⟨?_, fun hs => h2 (isSolvable_map_mulEquiv e hs)⟩
     have := h1.map (f := e.symm.toMonoidHom) e.symm.surjective
-    rwa [CFSG.LocalCores.map_map_symm] at this
+    rwa [LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv] at this
   · rintro ⟨h1, h2⟩
     refine ⟨h1.map (f := e.toMonoidHom) e.surjective, fun hs => h2 ?_⟩
     have := isSolvable_map_mulEquiv e.symm hs
-    rwa [CFSG.LocalCores.map_map_symm] at this
+    rwa [LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv] at this
 
 theorem isSolComponent_map_mulEquiv_iff [Finite A] (e : A ≃* B) {K : Subgroup A} :
     IsSolComponent (K.map e.toMonoidHom) ↔ IsSolComponent K := by
@@ -89,15 +85,15 @@ theorem isSolComponent_map_mulEquiv_iff [Finite A] (e : A ≃* B) {K : Subgroup 
     have h1 := hmin ((isSubnormal_not_isSolvable_map_mulEquiv e).mpr hS)
       (Subgroup.map_mono hSK)
     have h2 := Subgroup.map_mono (f := e.symm.toMonoidHom) h1
-    rwa [CFSG.LocalCores.map_map_symm, CFSG.LocalCores.map_map_symm] at h2
+    rwa [LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv, LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv] at h2
   · rintro ⟨hK, hmin⟩
     refine ⟨(isSubnormal_not_isSolvable_map_mulEquiv e).mpr hK, fun S hS hSK => ?_⟩
     have hS' := (isSubnormal_not_isSolvable_map_mulEquiv e.symm).mpr hS
     have hSK' : S.map e.symm.toMonoidHom ≤ K := by
       have := Subgroup.map_mono (f := e.symm.toMonoidHom) hSK
-      rwa [CFSG.LocalCores.map_map_symm] at this
+      rwa [LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv] at this
     have h1 := Subgroup.map_mono (f := e.toMonoidHom) (hmin hS' hSK')
-    rwa [map_symm_map_mulEquiv] at h1
+    rwa [map_symm_map'] at h1
 
 theorem solLayer_map_mulEquiv [Finite A] (e : A ≃* B) :
     (solLayer A).map e.toMonoidHom = solLayer B := by
@@ -108,7 +104,7 @@ theorem solLayer_map_mulEquiv [Finite A] (e : A ≃* B) :
   · rintro ⟨K', hK', rfl⟩
     exact (isSolComponent_map_mulEquiv_iff e).mpr hK'
   · have : Finite B := Finite.of_equiv A e.toEquiv
-    have hback : (K.map e.symm.toMonoidHom).map e.toMonoidHom = K := map_symm_map_mulEquiv e K
+    have hback : (K.map e.symm.toMonoidHom).map e.toMonoidHom = K := map_symm_map' e K
     refine ⟨K.map e.symm.toMonoidHom, ?_, hback⟩
     exact (isSolComponent_map_mulEquiv_iff (K := K.map e.symm.toMonoidHom) e).mp
       (by rw [hback]; exact hK)

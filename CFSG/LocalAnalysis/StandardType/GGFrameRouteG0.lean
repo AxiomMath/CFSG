@@ -19,30 +19,13 @@ open CFSG.Open CFSG.Assembly
     ∀ E : Subgroup G, IsElemAbelian 3 E → Nat.card E = 3 ^ m →
       Nat.card (Subgroup.normalizer (E : Set G)) ≤ 3 ^ m * Nat.card M.Group
 
-private theorem g0_not_isCyclic_of_isElemAbelian_card {R : Type} [Group R] {E : Subgroup R}
-    {k : ℕ} (hE : IsElemAbelian 3 E) (hcard : Nat.card E = 3 ^ k) (hk : 2 ≤ k) :
-    ¬ IsCyclic E := by
-  intro hcyc
-  have : IsCyclic E := hcyc
-  obtain ⟨g, hg⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := E)
-  have hg3 : g ^ 3 = 1 := Subtype.ext (by simpa using hE.2 (g : R) g.2)
-  have hdvd : orderOf g ∣ 3 := orderOf_dvd_iff_pow_eq_one.mpr hg3
-  have hle : Nat.card E ≤ 3 := by
-    rw [← hg]
-    exact Nat.le_of_dvd (by norm_num) hdvd
-  have h9 : 9 ≤ Nat.card E := by
-    rw [hcard]
-    calc 9 = 3 ^ 2 := by norm_num
-      _ ≤ 3 ^ k := Nat.pow_le_pow_right (by norm_num) hk
-  omega
-
 private theorem g0_bs_le_normalizer_ggG0 {G : Type} [Group G] [Finite G] {B Bs : Subgroup G}
     {x : G} {L D J : Subgroup G} (hR : GGSecFiveRestHyp 3 B Bs x L D J) :
     Bs ≤ Subgroup.normalizer (ggG0 3 B x L D J : Set G) := by
   refine le_normalizer_of_map_conj_le fun b hb => ?_
   unfold ggG0
   rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer
-    (GGDichotomy.le_normalizer_of_innerDiagOn hR.2.2.1.1 hb)]
+    (ggInnerDiagOn_le_normalizer hR.2.2.1.1 hb)]
   refine sup_le le_sup_left ?_
   rw [Subgroup.map_iSup]
   refine iSup_le fun y => ?_
@@ -51,7 +34,7 @@ private theorem g0_bs_le_normalizer_ggG0 {G : Type} [Group G] [Finite G] {B Bs :
   rw [Subgroup.map_iSup]
   refine iSup_le fun hyK => ?_
   rw [map_conj_eq_of_mem_normalizer
-    (GGDichotomy.le_normalizer_of_innerDiagOn (hR.2.2.1.2 y K hyK) hb)]
+    (ggInnerDiagOn_le_normalizer (hR.2.2.1.2 y K hyK) hb)]
   exact le_ggG0_of_ggNbr hyK
 
 theorem normalizer_bstar_le_normalizer_ggG0_of_le {ι : Type} (M : CoxeterMatrix ι) (m : ℕ)
@@ -171,7 +154,7 @@ theorem not_le_normalizer_bstar {G : Type} [Group G] [Finite G] {B Bs : Subgroup
       IsCyclic S := hSstar.2.2.2.2
   have hEab : IsElemAbelian 3 Bs := hR.1.2.1.2.1
   have hBsL : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hR.2.2.1.1
+    ggInnerDiagOn_le_normalizer hR.2.2.1.1
   have hAnormal : ((L ⊓ Bs).subgroupOf L).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr
       ((le_inf Subgroup.le_normalizer hLle).trans
@@ -211,7 +194,7 @@ theorem not_le_normalizer_bstar {G : Type} [Group G] [Finite G] {B Bs : Subgroup
     Subgroup.commutator_eq_bot_iff_le_centralizer.mp
       (by rw [Subgroup.commutator_comm]; exact h3)
   exact absurd (hcyc Bs hBsc (CFSG.Open.IsElemAbelian.isPGroup hEab))
-    (g0_not_isCyclic_of_isElemAbelian_card hEab hcard hm)
+    (fsEnds_not_isCyclic_of_card hEab hcard hm)
 
 theorem ggG0_eq_top_of_torusInputs_of_le {ι : Type} (M : CoxeterMatrix ι) (m : ℕ) (hm : 2 ≤ m)
     (hMax : LSS92TorusMaxInput) (hOrd : LSS92TorusOrderInput M m)

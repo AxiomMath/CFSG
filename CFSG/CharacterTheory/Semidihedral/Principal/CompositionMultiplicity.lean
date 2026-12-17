@@ -367,7 +367,7 @@ noncomputable def equivOfAsModuleEquiv {ρ : Representation k G V} {σ : Represe
   Representation.Equiv.mk ((ρ.asModuleEquiv.symm.trans (e.restrictScalars k)).trans
     σ.asModuleEquiv) fun g => by
       ext x
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.trans_apply,
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.trans_apply,
         LinearEquiv.restrictScalars_apply]
       rw [ρ.asModuleEquiv_symm_map_rho, e.map_smul, σ.asModuleEquiv_map_smul, asAlgebraHom_of]
 

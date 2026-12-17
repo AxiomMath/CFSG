@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PLd
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4NoPSpOrth
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -30,16 +32,6 @@ theorem coe_graphLift (A : GL (Fin 4) F) (g : SpecialLinearGroup (Fin 4) F) :
   rw [coe_slConjugation]
   rfl
 
-theorem coe_mul_coe_inv (g : SpecialLinearGroup (Fin 4) F) :
-    (g : Matrix (Fin 4) (Fin 4) F) *
-      ((g⁻¹ : SpecialLinearGroup (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) = 1 := by
-  rw [← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one]
-
-theorem coe_inv_mul_coe (g : SpecialLinearGroup (Fin 4) F) :
-    ((g⁻¹ : SpecialLinearGroup (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) *
-      (g : Matrix (Fin 4) (Fin 4) F) = 1 := by
-  rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one]
-
 theorem mem_fixOf_graphLift_iff (A : GL (Fin 4) F) (g : SpecialLinearGroup (Fin 4) F) :
     g ∈ CatFactsSp4.fixOf (graphLift A) ↔
       (g : Matrix (Fin 4) (Fin 4) F)ᵀ * ((A⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) *
@@ -51,8 +43,8 @@ theorem mem_fixOf_graphLift_iff (A : GL (Fin 4) F) (g : SpecialLinearGroup (Fin 
     rw [hR, ← Units.val_mul, mul_inv_cancel, Units.val_one]
   have hRA : R * (A : Matrix (Fin 4) (Fin 4) F) = 1 := by
     rw [hR, ← Units.val_mul, inv_mul_cancel, Units.val_one]
-  have hGGi : G * Gi = 1 := coe_mul_coe_inv g
-  have hGiG : Gi * G = 1 := coe_inv_mul_coe g
+  have hGGi : G * Gi = 1 := coe_mul_inv_self g
+  have hGiG : Gi * G = 1 := coe_inv_mul_self g
   rw [CatFactsSp4.mem_fixOf]
   constructor
   · intro hg
@@ -92,7 +84,7 @@ theorem isometry_of_mem_fixOf_graphLift (A : GL (Fin 4) F) {g : SpecialLinearGro
           ((g⁻¹ : SpecialLinearGroup (Fin 4) F) : Matrix (Fin 4) (Fin 4) F))ᵀ := by
         rw [Matrix.mul_assoc _ ((A⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F), hRA,
           Matrix.mul_one, Matrix.transpose_mul, Matrix.mul_assoc]
-    _ = A := by rw [coe_mul_coe_inv, transpose_one, Matrix.mul_one]
+    _ = A := by rw [coe_mul_inv_self, transpose_one, Matrix.mul_one]
 
 theorem negOne4_mem_fixOf_graphLift (A : GL (Fin 4) F) :
     negOne4 ∈ CatFactsSp4.fixOf (graphLift A) := by
@@ -108,8 +100,8 @@ theorem det_glEquiv (G : GL (Fin 4) F) :
   have h : (StabL.glEquiv G : (Fin 4 → F) →ₗ[F] (Fin 4 → F)) =
       Matrix.toLin' (G : Matrix (Fin 4) (Fin 4) F) :=
     LinearMap.ext fun v => by
-      rw [LinearEquiv.coe_coe, StabL.glEquiv_apply, Matrix.toLin'_apply]
-  rw [h, LinearMap.det_toLin']
+      rw [LinearEquiv.coe_toLinearMap, StabL.glEquiv_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+  rw [h, Matrix.toLin'_apply', Matrix.det_mulVecLin]
 
 theorem exists_anisotropic (h2 : (2 : F) ≠ 0) {R : Matrix (Fin 4) (Fin 4) F} (hR : Rᵀ = R)
     (hRu : IsUnit R.det) : ∃ v, Matrix.toQuadraticForm' R v ≠ 0 := by
@@ -164,12 +156,6 @@ theorem card_orthogonalGroup_dvd [Finite F] (h2 : (2 : F) ≠ 0) (hodd : Odd (Na
       push_cast
       ring
     exact_mod_cast key
-
-theorem orderOf_neg_one_units (h2 : (2 : F) ≠ 0) : orderOf (-1 : Fˣ) = 2 := by
-  refine orderOf_eq_prime (by rw [neg_one_sq]) fun h => h2 ?_
-  have h1 := congrArg Units.val h
-  rw [Units.val_neg, Units.val_one] at h1
-  linear_combination -h1
 
 theorem two_mul_card_specialOrthogonalWithin_dvd [Finite F] (h2 : (2 : F) ≠ 0)
     {R : Matrix (Fin 4) (Fin 4) F} (hR : Rᵀ = R) (hRu : IsUnit R.det) :

@@ -3,37 +3,21 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.PairFrameA
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Basic
 import CFSG.RankThree.GF2n.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
 namespace CFSG.CGT.PushingUpLit.SolKNA
 
 open CFSG.ComponentClassification.AschbacherTightEmbedding
-open CFSG.RankThree.GF2n (exists_mul_of_mem_sup mem_normalizer_inf)
 
 set_option linter.unusedSectionVars false
 
 variable {G : Type} [Group G]
 
 namespace C4Aux
-
-theorem comm_of_sq_eq_one {S : Subgroup G} (h : ∀ x ∈ S, x * x = 1) {a b : G} (ha : a ∈ S)
-    (hb : b ∈ S) : a * b = b * a := by
-  have e1 : a⁻¹ = a := inv_eq_of_mul_eq_one_right (h a ha)
-  have e2 : b⁻¹ = b := inv_eq_of_mul_eq_one_right (h b hb)
-  have e3 : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right (h _ (S.mul_mem ha hb))
-  rw [mul_inv_rev, e1, e2] at e3
-  exact e3.symm
-
-theorem le_normalizer_of_conj_mem {S P : Subgroup G}
-    (h : ∀ s ∈ S, ∀ p ∈ P, s * p * s⁻¹ ∈ P) : S ≤ Subgroup.normalizer (P : Set G) := by
-  intro s hs
-  rw [Subgroup.mem_normalizer_iff]
-  intro p
-  refine ⟨fun hp => h s hs p hp, fun hp => ?_⟩
-  have e : s⁻¹ * (s * p * s⁻¹) * s⁻¹⁻¹ = p := by group
-  have := h s⁻¹ (S.inv_mem hs) _ hp
-  rwa [e] at this
 
 theorem sup_eq_of_index_two [Finite G] {H H' R : Subgroup G} (hHR : H ≤ R) (hH'R : H' ≤ R)
     (hcard : Nat.card ↥R = 2 * Nat.card ↥H) (hcard' : Nat.card ↥H' = Nat.card ↥H)
@@ -64,13 +48,13 @@ include A
 
 theorem T_le_normalizer_N :
     T ≤ Subgroup.normalizer ((R ⊓ Subgroup.normalizer (T : Set G) : Subgroup G) : Set G) :=
-  fun _ ht => mem_normalizer_inf (A.T_norm ht)
+  fun _ ht => ABGLocalTools.mem_normalizer_inf (A.T_norm ht)
     (Subgroup.le_normalizer (Subgroup.le_normalizer ht))
 
 theorem exists_mul_NT {x : G}
     (hx : x ∈ (R ⊓ Subgroup.normalizer (T : Set G)) ⊔ T) :
     ∃ n ∈ R ⊓ Subgroup.normalizer (T : Set G), ∃ t ∈ T, x = n * t :=
-  exists_mul_of_mem_sup A.T_le_normalizer_N hx
+  exists_mul_of_sup A.T_le_normalizer_N hx
 
 theorem comm_mem_N {a b : G} (ha : a ∈ W) (hb : b ∈ W) :
     a * b * a⁻¹ * b⁻¹ ∈ R ⊓ Subgroup.normalizer (T : Set G) := by
@@ -84,7 +68,7 @@ theorem sq_mem_N {a : G} (ha : a ∈ W) : a * a ∈ R ⊓ Subgroup.normalizer (T
 theorem W_le_normalizer_P :
     W ≤ Subgroup.normalizer
       (((R ⊓ Subgroup.normalizer (T : Set G)) ⊔ T : Subgroup G) : Set G) := by
-  apply le_normalizer_of_conj_mem
+  apply le_normalizer_of_conj
   intro w hw p hp
   obtain ⟨n, hn, t, ht, rfl⟩ := A.exists_mul_NT hp
   have hcomm := A.comm_mem_N hw (A.T_le ht)

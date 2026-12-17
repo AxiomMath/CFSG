@@ -14,16 +14,12 @@ namespace Q16
 
 variable {G : Type} [Group G] [Finite G] {T M H K1 : Subgroup G}
 
-omit [Finite G] in
-theorem omegaOneCenter_le_T (T : Subgroup G) : quasithinOmegaOneCenter T ≤ T :=
-  (Subgroup.closure_le _).mpr fun _ hz => hz.1.1
-
 theorem isPGroup_omegaOneCenter (st : Setting1427 T M H K1) :
     IsPGroup 2 (quasithinOmegaOneCenter T) :=
-  st.hyp.sylow.1.to_le (omegaOneCenter_le_T T)
+  st.hyp.sylow.1.to_le (H13.quasithinOmegaOneCenter_le_self T)
 
 theorem omegaOneCenter_le_mcOf (st : Setting1427 T M H K1) : quasithinOmegaOneCenter T ≤ mcOf T :=
-  (omegaOneCenter_le_T T).trans st.hyp.toQTFE14.t_le_mc
+  (H13.quasithinOmegaOneCenter_le_self T).trans st.hyp.toQTFE14.t_le_mc
 
 theorem omegaOneCenter_le_pCoreOf_mcOf (st : Setting1427 T M H K1) :
     quasithinOmegaOneCenter T ≤ pCoreOf 2 (mcOf T) :=
@@ -44,7 +40,7 @@ theorem pCoreOf_mcOf_le_sOf (st : Setting1427 T M H K1) :
   le_inf (pCoreOf_mcOf_le_T st) ((pCoreOf_mcOf_le_pCoreOf_H st).trans st.notation_.pCore_le)
 
 theorem sup_sOf_le_mcOf (st : Setting1427 T M H K1) : K1 ⊔ S1421.sOf T K1 ≤ mcOf T :=
-  sup_le (Q9.k1_le_mcOf st) (inf_le_left.trans st.hyp.toQTFE14.t_le_mc)
+  sup_le (S1421.K1_le_mcOf st) (inf_le_left.trans st.hyp.toQTFE14.t_le_mc)
 
 theorem pCoreOf_mcOf_le_pCoreOf_sup (st : Setting1427 T M H K1) :
     pCoreOf 2 (mcOf T) ≤ pCoreOf 2 (K1 ⊔ S1421.sOf T K1) :=

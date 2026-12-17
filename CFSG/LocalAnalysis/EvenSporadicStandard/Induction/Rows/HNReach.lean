@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.ReachGen
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.HNHostHered
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Hyp.Reach
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.Thm24Gen
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Blueprint.NativeSporadic_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -50,7 +55,7 @@ attribute [local irreducible] CFSG.Blueprint.NativeSporadic.carrierGroup
 theorem hn_pair_data {u : Carrier .HN} {K : Subgroup (Carrier .HN)}
     (h : PairShape (· = 88704000) (Carrier .HN) ⊤ K u) :
     CFSG.IsQuasisimple ↥K ∧ Nat.card (center ↥K) = 2 ∧ IsSporadic (↥K ⧸ center ↥K) .HS := by
-  have : Finite (Carrier .HN) := CFSG.Sporadic.finite_carrier_of_ne_M .HN (by decide)
+  have : Finite (Carrier .HN) := Sporadic.Catalog.finite_carrier_of_ne_M .HN (by decide)
   obtain ⟨huL, hu2, hKL, hKu, hcard⟩ := h
   obtain ⟨hcov, -⟩ := hn_pair_cover (G := Carrier .HN) (L := ⊤) ⟨Subgroup.topEquiv⟩ huL hu2
     hKL hKu hcard
@@ -59,7 +64,7 @@ theorem hn_pair_data {u : Carrier .HN} {K : Subgroup (Carrier .HN)}
   let φ := Subgroup.subgroupOfEquivOfLe hKC
   have hq := (isComponent_of_isHSCover hcov).1
   refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv φ hq, ?_, ?_⟩
-  · rw [← card_center_of_mulEquiv' φ]
+  · rw [← card_center_congr φ]
     exact hcov.card_center
   · obtain ⟨e⟩ := hcov.quotient
     exact ⟨(quotientCenterEquiv' φ).symm.trans e⟩
@@ -71,7 +76,7 @@ theorem isKHN_data {X : Type} [Group X] (h : IsKHN X) :
   obtain ⟨hq, hz, ⟨e⟩⟩ := hn_pair_data hQ
   refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv f.symm hq, ?_,
     ⟨(quotientCenterEquiv' f).trans e⟩, ?_⟩
-  · rw [card_center_of_mulEquiv' f]
+  · rw [card_center_congr f]
     exact hz
   · rw [Nat.card_congr f.toEquiv]
     exact hQ.2.2.2.2
@@ -80,7 +85,7 @@ theorem isKHN_of_doubleCover {X : Type} [Group X] [Finite X] (hq : CFSG.IsQuasis
     (hZ : Nat.card (center X) = 2) (hX : IsSporadic (X ⧸ center X) .HS) : IsKHN X := by
   obtain ⟨u, K, hQ⟩ := hn_exists_pair
   obtain ⟨hKq, hKZ, hKS⟩ := hn_pair_data hQ
-  have : Finite (Carrier .HN) := CFSG.Sporadic.finite_carrier_of_ne_M .HN (by decide)
+  have : Finite (Carrier .HN) := Sporadic.Catalog.finite_carrier_of_ne_M .HN (by decide)
   have : Finite ↥K := inferInstance
   have hXp : Group.IsPerfect X := hq.1
   have hKp : Group.IsPerfect ↥K := hKq.1
@@ -114,7 +119,7 @@ theorem hn_false_of_isAlt {Y : Type} [Group Y] [Finite Y] {N' : Subgroup Y}
     (hM : OddCover .HS M) : False :=
   Balance.false_of_isAlt hN hidx hAlt (s := .HS) (c := 44352000)
     (hs_pinned_card _ ⟨MulEquiv.refl _⟩) (by norm_num)
-    (fun m _ => factorial_div_two_ne_of_between (n₀ := 11) (N := 44352000)
+    (fun m _ => factorial_div_two_ne_aux (n₀ := 11) (N := 44352000)
       (by norm_num [Nat.factorial]) (by norm_num [Nat.factorial]) m) hv hMC hM
 
 theorem hn_false_of_catalog (hC : Balance.CatalogNoHSOdd) {Y : Type} [Group Y] [Finite Y]

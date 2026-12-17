@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.BfsPinAlg
 import CFSG.Certificates.Kernel.HexaKGlue
 import CFSG.Certificates.Kernel.PackSetSound
 import CFSG.Certificates.Kernel.HeSylKSound
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -67,7 +68,7 @@ theorem oFold_sum (SZ : Nat → Nat) (TR : Nat → Nat → Nat) {F : Nat → Nat
     change foldN (SZ k) (fun j st' => strictN (HexaK.mul 64 7 p (TR k j)) fun q =>
       oFold SZ TR F r (k + 1) q st') st = _
     rw [CFSG.KC.Pack.foldN_eq]
-    simp only [strictN_eq', oFold_sum SZ TR c hF r]
+    simp only [CFSG.KS.PF.strictN_eqP, oFold_sum SZ TR c hF r]
     rw [foldr_add, pl, sum_flatMap_map]
 
 theorem sum_bn (f : Nat → Bool) : ∀ L : List Nat, (L.map fun t => bn (f t)).sum = (L.filter f).length
@@ -97,7 +98,7 @@ noncomputable def incT (W1 W2 : Array Nat) (L30 : List (Array Nat)) (cs : List C
 theorem oStep_eq (W1 W2 : Array Nat) (L30 : List (Array Nat)) (cs : List Cls) (t st : Nat) :
     oStep W1 W2 L30 cs t st = st + incT W1 W2 L30 cs t := by
   unfold oStep incT
-  rw [strictN_eq']
+  rw [CFSG.KS.PF.strictN_eqP]
   simp only [Nat.add_eq, Nat.mul_eq]
   omega
 
@@ -131,30 +132,17 @@ theorem compA_assoc {n : Nat} (a b e : Array Nat) (hc : ∀ i < n, e[i]! < n) :
   rw [← getElem!_pos (compA n a (compA n b e)) i h1, ← getElem!_pos (compA n (compA n a b) e) i h2,
     compA_get _ _ hi, compA_get _ _ hi, compA_get _ _ hi, compA_get _ _ (hc i hi)]
 
-theorem idA_get {n i : Nat} (hi : i < n) : (idA n)[i]! = i := by
-  unfold idA
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
-theorem compA_idA {n : Nat} {a : Array Nat} (ha : a.size = n) : compA n a (idA n) = a := by
-  have hs : (compA n a (idA n)).size = n := by simp [compA]
-  apply Array.ext (by rw [hs, ha])
-  intro i h1 h2
-  have hi : i < n := by rwa [hs] at h1
-  rw [← getElem!_pos (compA n a (idA n)) i h1, compA_get _ _ hi, idA_get hi, getElem!_pos a i h2]
-
 theorem Bd_compA {a b : Array Nat} (ha : Bd a) (hb : Bd b) : Bd (compA 64 a b) := fun i hi => by
   rw [compA_get _ _ hi]
   exact ha _ (hb i hi)
 
 theorem Bd_idA : Bd (idA 64) := fun i hi => by
-  rw [idA_get hi]
+  rw [CFSG.Monster.B.Co2.idA_get hi]
   exact hi
 
 theorem Bd_unpack {t : Nat} (ht : PP 64 7 t) : Bd (unpack 64 7 t) := fun i hi => by
-  rw [unpack_getElem!, ite_eq_left hi]
+  rw [WordF.getElem!_unpack, ite_eq_left hi]
   exact ht.2.1 i hi
-
-theorem size_unpack (n w t : Nat) : (unpack n w t).size = n := by simp [unpack]
 
 abbrev oF (T : List (Array Nat)) (acc : List (Array Nat)) : List (Array Nat) :=
   T.flatMap fun t => acc.map fun a => compA 64 t a
@@ -171,13 +159,6 @@ theorem foldr_Bd : ∀ (Ts : List (List (Array Nat))), (∀ T ∈ Ts, ∀ t ∈ 
     obtain ⟨b, hb, rfl⟩ := List.mem_map.1 ha
     exact Bd_compA (h T List.mem_cons_self t ht)
       (foldr_Bd Ts (fun T' hT' => h T' (List.mem_cons_of_mem T hT')) b hb)
-
-theorem flatMap_congr_mem {α β : Type} {f g : α → List β} : ∀ {l : List α},
-    (∀ a ∈ l, f a = g a) → l.flatMap f = l.flatMap g
-  | [], _ => rfl
-  | a :: l, h => by
-    rw [List.flatMap_cons, List.flatMap_cons, h a List.mem_cons_self,
-      flatMap_congr_mem fun b hb => h b (List.mem_cons_of_mem a hb)]
 
 theorem list_of_bound {n w : Nat} {gs : List (Array Nat)} {G : Nat → Nat} (h : Bound n w gs G) :
     gs = (List.range gs.length).map fun k => unpack n w (G k) := by
@@ -209,7 +190,7 @@ theorem pl_unpack : ∀ r k p, k + r = 6 → PP 64 7 p →
   | 0, k, p, hk, hp => by
     have e : Ts.drop k = [] := List.drop_eq_nil_of_le (by omega)
     rw [e, pl, List.foldr_nil, List.map_cons, List.map_nil, List.map_cons, List.map_nil,
-      compA_idA (size_unpack 64 7 p)]
+      CertificateChecks.Batch27013.compA_idG (SporSch.RuOrbKS.unpack_sizeR 64 7 p)]
   | r + 1, k, p, hk, hp => by
     have hk6 : k < Ts.length := by omega
     have hBd : ∀ a ∈ (Ts.drop (k + 1)).foldr oF [idA 64], Bd a := by
@@ -220,7 +201,7 @@ theorem pl_unpack : ∀ r k p, k + r = 6 → PP 64 7 p →
       exact Bd_unpack (hT i (by omega) j (List.mem_range.1 hj))
     rw [List.drop_eq_getElem_cons hk6, List.foldr_cons, ← getElem!_pos Ts k hk6, hTk k (by omega),
       pl, List.map_flatMap, oF, List.map_flatMap, List.flatMap_map]
-    refine flatMap_congr_mem fun j hj => ?_
+    refine flatMap_congr' fun j hj => ?_
     have pj := hT k (by omega) j (List.mem_range.1 hj)
     have e : HexaK.mul 64 7 p (TR k j) = pcomp 64 7 (mask 7) p (TR k j) := rfl
     rw [pl_unpack r (k + 1) (HexaK.mul 64 7 p (TR k j)) (by omega) (hp.mul pj), List.map_map, e,
@@ -235,7 +216,7 @@ theorem oAll_eq (hSZ : SZ 0 = 35) :
   unfold oAllG
   rw [← List.drop_zero (l := Ts), List.drop_eq_getElem_cons h0, List.foldr_cons,
     ← getElem!_pos Ts 0 h0, hTk 0 (by omega), hSZ, List.map_flatMap, List.flatMap_map]
-  refine flatMap_congr_mem fun s hs => ?_
+  refine flatMap_congr' fun s hs => ?_
   exact pl_unpack hl hTk hT 5 1 _ rfl (hT 0 (by omega) s (by rw [hSZ]; exact List.mem_range.1 hs))
 
 end Prods
@@ -344,7 +325,7 @@ theorem ord3F47_eq {t : Nat} (ht : PP 64 7 t) : ord3F47 t = ord3 t := by
   apply Bool.eq_iff_iff.2
   rw [List.all_eq_true, eqA, CFSG.Monster.B.Co2.allLt_iff]
   have hu : ∀ x < 64, (unpack 64 7 t)[x]! = pg 7 (mask 7) t x ∧ pg 7 (mask 7) t x < 64 :=
-    fun x hx => ⟨by simp only [unpack_getElem!, hx, ite_true], ht.2.1 x hx⟩
+    fun x hx => ⟨by simp only [WordF.getElem!_unpack, hx, ite_true], ht.2.1 x hx⟩
   have hp : ∀ x < 64, (ComponentClassification.AS81.HeSylow.powN 64 (unpack 64 7 t) 3)[x]! =
       pg 7 (mask 7) t (pg 7 (mask 7) t (pg 7 (mask 7) t x)) := by
     intro x hx
@@ -353,15 +334,15 @@ theorem ord3F47_eq {t : Nat} (ht : PP 64 7 t) : ord3F47 t = ord3 t := by
     have h1 := hu x hx
     have h2 := hu _ h1.2
     have h3 := hu _ h2.2
-    rw [compA_get _ _ hx, compA_get _ _ hx, compA_get _ _ hx, idA_get hx, h1.1, h2.1, h3.1]
+    rw [compA_get _ _ hx, compA_get _ _ hx, compA_get _ _ hx, CFSG.Monster.B.Co2.idA_get hx, h1.1, h2.1, h3.1]
   constructor
   · intro h x hx
-    rw [hp x hx, idA_get hx]
+    rw [hp x hx, CFSG.Monster.B.Co2.idA_get hx]
     simpa using h x (List.mem_range.2 hx)
   · intro h x hx
     have hx' := List.mem_range.1 hx
     have := h x hx'
-    rw [hp x hx', idA_get hx'] at this
+    rw [hp x hx', CFSG.Monster.B.Co2.idA_get hx'] at this
     simpa using this
 
 noncomputable def incF47 (W1 W2 : Array Nat) (LM : List Nat) (cs : List Cls) (t : Nat) : Nat :=
@@ -373,7 +354,7 @@ theorem oStepF_eq {m1 m2 : Nat} {W1 W2 : Array Nat} (hm1 : maskOf W1 = m1) (hm2 
     (LM : List Nat) (cs : List Cls) (t st : Nat) :
     oStepF m1 m2 W1 W2 LM cs t st = st + incF47 W1 W2 LM cs t := by
   unfold oStepF incF47 swapK
-  rw [strictN_eq', strictN_eq', strictN_eq']
+  rw [CFSG.KS.PF.strictN_eqP, CFSG.KS.PF.strictN_eqP, CFSG.KS.PF.strictN_eqP]
   simp only [mapsK_eq, hm1, hm2, Nat.add_eq, Nat.mul_eq]
   omega
 
@@ -455,7 +436,7 @@ theorem o_sound {SZ : Nat → Nat} {TR : Nat → Nat → Nat} {Ts : List (List (
       (lt_of_le_of_lt (List.length_filter_le _ _) (hlen s))
       (lt_of_le_of_lt (List.length_filter_le _ _) (hlen s))
   unfold bcK at hBC
-  simp only [andB_eq, Bool.and_eq_true] at hBC
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at hBC
   obtain ⟨c1, c2, c3, c4⟩ := hBC
   rw [sumN_list] at c1 c2 c3
   rw [allN_eq', List.all_eq_true] at c4
@@ -472,7 +453,7 @@ theorem o_sound {SZ : Nat → Nat} {TR : Nat → Nat → Nat} {Ts : List (List (
     have h0 := Nat.eq_of_beq_eq_true (c4 s hs)
     rw [(hblk s hs').2.2.2, List.length_eq_zero_iff, List.filter_eq_nil_iff] at h0
     have := h0 t ht
-    rw [notB_eq] at this
+    rw [O8.PA.ctNotB_eq] at this
     have hok : okF47 LM cs t (imgM47 t W1) (imgM47 t W2) = true := by simpa using this
     exact okT_of_okF47 hLM
       (pl_PP hT 5 1 _ (by omega) (hT 0 (by omega) s (by rw [hSZ]; exact hs')) t ht) hok

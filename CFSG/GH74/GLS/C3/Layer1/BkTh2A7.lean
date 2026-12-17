@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.BkS4Wr
 public import CFSG.GH74.GLS.C3.Layer1.BkA7Facts
 public import CFSG.GH74.GLS.C3.Layer1.Th2P73
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,17 +15,6 @@ open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.C3.Layer1.Back
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem exists_a_of_lt [Finite G] {T S : Subgroup G} (hS : IsPGroup 2 ↥S) (hTS : T < S) :
-    ∃ a ∈ S, a ∈ normalizer (T : Set G) ∧ a ∉ T ∧ a * a ∈ T := by
-  have hH : T.subgroupOf S < ⊤ := by
-    refine lt_top_iff_ne_top.2 fun h0 => ?_
-    exact not_le_of_gt hTS (Subgroup.subgroupOf_eq_top.1 h0)
-  obtain ⟨a, ha, haT, ha2⟩ := exists_normalizer_sq_mem_of_lt_top hS hH
-  rw [← Subgroup.subgroupOf_normalizer_eq hTS.le] at ha
-  refine ⟨(a : G), a.2, ha, haT, ?_⟩
-  have h2 : (a : G) ^ 2 ∈ T := ha2
-  rwa [sq] at h2
 
 theorem mem_of_two_mul_card [Finite G] {P D : Subgroup G} (hDP : D ≤ P)
     (h : 2 * Nat.card ↥D = Nat.card ↥P) : ∀ p ∈ P, ∀ d ∈ D, p * d * p⁻¹ ∈ D := by
@@ -55,7 +47,7 @@ theorem sec4Core_th2_A7 [Finite G] (hc5 : B_thm2_cent5) (hG : C3Hyp G) {x y : G}
     ⟨T.mul_mem (T.mul_mem ht hp.1) (T.inv_mem ht), hKN t (hTC ht) p hp.2⟩
   have hNxK : ∀ t ∈ T, t ∈ NxK x K := by
     intro t ht
-    refine ⟨hTC ht, mem_normalizer_of_two_sided (fun w hw => hKN t (hTC ht) w hw) (fun w hw => ?_)⟩
+    refine ⟨hTC ht, mem_normalizer_of_conj' (fun w hw => hKN t (hTC ht) w hw) (fun w hw => ?_)⟩
     have := hKN t⁻¹ ((centralizer ({x} : Set G)).inv_mem (hTC ht)) w hw
     simpa using this
   have hQn : ∀ t ∈ T, ∀ q ∈ T ⊓ CxK x K, t * q * t⁻¹ ∈ T ⊓ CxK x K := by
@@ -117,7 +109,7 @@ theorem sec4Core_th2_A7 [Finite G] (hc5 : B_thm2_cent5) (hG : C3Hyp G) {x y : G}
     have hcommQ : ∀ u v : ↥(T ⊓ CxK x K), u * v = v * u := fun u v => hQcomm.is_comm.comm u v
     by_cases hsq : ∀ g : ↥(T ⊓ CxK x K), g * g = 1
     · left
-      exact isElementaryAbelian_of_forall
+      exact Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall
         (fun u hu v hv => congrArg Subtype.val (hcommQ ⟨u, hu⟩ ⟨v, hv⟩))
         (fun u hu => congrArg Subtype.val (hsq ⟨u, hu⟩))
     · right
@@ -233,7 +225,7 @@ theorem b_thm2_A7_3b_T (hc5 : B_thm2_cent5) : B_thm2_A7_3b_T := by
   have hDnT : ∀ t ∈ T, ∀ d ∈ D, t * d * t⁻¹ ∈ D := by
     intro t ht d hd
     rw [hTeq] at ht
-    obtain ⟨p, hp, q, hq, rfl⟩ := mem_sup_of_commute hcore.comm_P_conj ht
+    obtain ⟨p, hp, q, hq, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcore.comm_P_conj ht
     have hdq : d * q = q * d := hcore.comm_P_conj d (hDP hd) q hq
     have e : p * q * d * (p * q)⁻¹ = p * d * p⁻¹ := by
       calc p * q * d * (p * q)⁻¹ = p * (q * d) * q⁻¹ * p⁻¹ := by group
@@ -258,16 +250,16 @@ theorem b_thm2_A7_3b_T (hc5 : B_thm2_cent5) : B_thm2_A7_3b_T := by
         exact Subgroup.mem_iSup_of_mem (1 : G) (Subgroup.mem_iSup_of_mem (one_mem S)
           ⟨d, hd, by show 1 * d * 1⁻¹ = d; group⟩)
       · intro y hy
-        have hy' : a * y * a⁻¹ ∈ D := mem_conjugate_iff'.1 hy
+        have hy' : a * y * a⁻¹ ∈ D := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hy
         exact Subgroup.mem_iSup_of_mem a⁻¹ (Subgroup.mem_iSup_of_mem (S.inv_mem hcore.a_mem)
           ⟨a * y * a⁻¹, hy', by show a⁻¹ * (a * y * a⁻¹) * a⁻¹⁻¹ = y; group⟩)
   rw [hsup]
   have hPaT : conjugate (T ⊓ K) a ≤ T := hcore.conj_le hcore.P_le
   have hDaP : conjugate D a ≤ conjugate (T ⊓ K) a := by
     intro y hy
-    rw [mem_conjugate_iff'] at hy ⊢
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hy ⊢
     exact hDP hy
-  have hDa_el : CFSG.IsElementaryAbelian 2 ↥(conjugate D a) := isElementaryAbelian_conjugate hDel a
+  have hDa_el : CFSG.IsElementaryAbelian 2 ↥(conjugate D a) := Generic.BProg.B2.T4.T4Basic.isElementaryAbelian_conjugate hDel a
   have hcomm : ∀ d ∈ D, ∀ d' ∈ conjugate D a, d * d' = d' * d := fun d hd d' hd' =>
     hcore.comm_P_conj d (hDP hd) d' (hDaP hd')
   have hdisj : D ⊓ conjugate D a = ⊥ := by
@@ -278,7 +270,7 @@ theorem b_thm2_A7_3b_T (hc5 : B_thm2_cent5) : B_thm2_A7_3b_T := by
     exact this
   have hEel := isElementaryAbelian_sup_of_commute hDel hDa_el hcomm
   have hEcard : Nat.card ↥(D ⊔ conjugate D a) = 16 := by
-    rw [card_sup_of_commute_of_disjoint hcomm hdisj, card_conjugate', hD4]
+    rw [card_sup_of_commute_of_inf hcomm hdisj, Stage1.Thm3.Sec8.conjugate_card, hD4]
   refine ⟨hEel, ?_, sup_le (hDP.trans hcore.P_le) (hDaP.trans hPaT)⟩
   have h1 := card_eq_two_pow_pRank hEel
   rw [hEcard] at h1

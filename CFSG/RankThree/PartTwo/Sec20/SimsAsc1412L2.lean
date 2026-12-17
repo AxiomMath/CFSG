@@ -16,6 +16,7 @@ import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
 import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+import CFSG.Shared.RankThree.PartTwo.Sec20.OneTools
 
 public section
 
@@ -25,25 +26,6 @@ open Subgroup CFSG.GorensteinWalter
 open scoped MatrixGroups
 
 variable {X : Type} [Group X] [Finite X] {L S : Subgroup X}
-
-private theorem normalizer_le_normalizer_fourChar_1412 (S : Subgroup X) (k : Fin 4) :
-    Subgroup.normalizer (S : Set X) ≤ Subgroup.normalizer (Sec18.fourChar S k : Set X) := by
-  have h0 : Subgroup.normalizer (S : Set X) ≤ Subgroup.normalizer (Sec18.fourChar S 0 : Set X) := by
-    rw [Sec18.Item181ThreeProof.fourChar_zero]
-    exact Sec18.Item181ThreeProof.normalizer_le_normalizer_omegaG S
-  have h1 : Subgroup.normalizer (S : Set X) ≤ Subgroup.normalizer (Sec18.fourChar S 1 : Set X) := by
-    rw [Sec18.Item181ThreeProof.fourChar_one]
-    exact Sec18.Item181ThreeProof.normalizer_le_normalizer_jG S 0
-  have h2 : Subgroup.normalizer (S : Set X) ≤ Subgroup.normalizer (Sec18.fourChar S 2 : Set X) := by
-    rw [Sec18.Item181ThreeProof.fourChar_two]
-    exact (Sec18.Item181ThreeProof.normalizer_le_normalizer_jG S 1).trans
-      (Sec18.Item181ThreeProof.normalizer_le_normalizer_omegaG (Sec3.jG S 1))
-  have h3 : Subgroup.normalizer (S : Set X) ≤ Subgroup.normalizer (Sec18.fourChar S 3 : Set X) := by
-    rw [Sec18.Item181ThreeProof.fourChar_three]
-    exact (Sec18.Item181ThreeProof.normalizer_le_normalizer_jG S 2).trans
-      (Sec18.Item181ThreeProof.normalizer_le_normalizer_omegaG (Sec3.jG S 2))
-  fin_cases k
-  exacts [h0, h1, h2, h3]
 
 theorem forall_conj_mem_zpowers_of_sup_ne_top (h : Hyp1411 X L S)
     (hKQ : CFSG.pPrimeCore 3 X = CFSG.pCore 2 X) {p f : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
@@ -69,7 +51,7 @@ theorem forall_conj_mem_zpowers_of_sup_ne_top (h : Hyp1411 X L S)
   have hF : Nat.card F = p ^ f := GaloisField.card p f hf0
   have hLn : (L.map π).Normal := h.2.1.map π (QuotientGroup.mk'_surjective K)
   have hSH : S ≤ H :=
-    (Subgroup.le_normalizer.trans (normalizer_le_normalizer_fourChar_1412 S i)).trans le_sup_right
+    (Subgroup.le_normalizer.trans (normalizer_le_normalizer_fourChar S i)).trans le_sup_right
   have hKH : K ≤ H := by rw [hKQ]; exact h.2.2.2.2.2.1.trans hSH
   set ε := e.trans (CFSG.RankThree.PartTwo.Sec4.projSLEquivPSL F) with hεdef
   set xs : ↥(L.map π) := ⟨π x, Subgroup.mem_map_of_mem π hxL⟩ with hxsdef

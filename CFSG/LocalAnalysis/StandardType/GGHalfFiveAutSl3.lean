@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGHalfFiveTorusSupp
 public import CFSG.LocalAnalysis.StandardType.GGHalfFiveRes
 public import CFSG.LocalAnalysis.StandardType.GGHalfCentSupp
 public import CFSG.LocalAnalysis.StandardType.GGHalfWeylTorusCoord
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

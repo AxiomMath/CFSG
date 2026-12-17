@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogLargeR
 public import CFSG.Sporadic.Schreier.TitsAutD
 public import CFSG.Sporadic.Schreier.TitsComponent
 public import CFSG.Sporadic.Schreier.TitsOuter
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,28 +17,10 @@ namespace CFSG.GH74.Generic.S45
 open CFSG CFSG.Blueprint Subgroup CFSG.GH74.Uniqueness.Bender
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 
-theorem map_centralizer_mulEquiv' {X Γ : Type*} [Group X] [Group Γ] (e : X ≃* Γ) (x : X) :
-    (Subgroup.centralizer ({x} : Set X)).map e.toMonoidHom =
-      Subgroup.centralizer ({e x} : Set Γ) := by
-  ext y
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hz
-    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, hz]
-  · intro hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hy
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hy
-
 @[expose] noncomputable def centralizerEquiv' {X Γ : Type*} [Group X] [Group Γ] (e : X ≃* Γ)
     (x : X) : ↥(Subgroup.centralizer ({x} : Set X)) ≃* ↥(Subgroup.centralizer ({e x} : Set Γ)) :=
   ((Subgroup.centralizer ({x} : Set X)).equivMapOfInjective e.toMonoidHom e.injective).trans
-    (MulEquiv.subgroupCongr (map_centralizer_mulEquiv' e x))
+    (MulEquiv.subgroupCongr (map_centralizer_singleton_eq e x))
 
 theorem false_of_inner_qdata {S Γ : Type} [Group S] [Group Γ] (hZ : Subgroup.center S = ⊥)
     (e : S ≃* Γ) {ya : MulAut S} {Lb : Subgroup S} {q : ℕ} (hQ : QData S ya Lb q)
@@ -71,7 +56,7 @@ theorem false_of_inner_qdata {S Γ : Type} [Group S] [Group Γ] (hZ : Subgroup.c
     rwa [hfixeq] at this
   have hB : CFSG.IsComponent (Lb.subgroupOf (Subgroup.centralizer ({x} : Set S))) := by
     refine ⟨?_, hsub⟩
-    have hq : CFSG.IsQuasisimple ↥Lb := isQuasisimple_of_simple_nonab hQ.simple hQ.nonab
+    have hq : CFSG.IsQuasisimple ↥Lb := OddStandard.SmallF3.Omega.ff_isQuasisimple_of_simple hQ.simple hQ.nonab
     exact (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr
       (Subgroup.subgroupOfEquivOfLe hLbF)).2 hq
   have hB' := CFSG.LocalCores.isComponent_map_mulEquiv (centralizerEquiv' e x) hB
@@ -87,7 +72,7 @@ theorem even_twistedF4_false
     {S : Type} [Group S] (hSs : IsSimpleGroup S)
     (hSnab : ∃ a b : S, a * b ≠ b * a) {f : ℕ} (hmodel : ReeTitsModel S .twistedF4 2 f)
     {ya : MulAut S} {Lb : Subgroup S} {q : ℕ} (hQ : QData S ya Lb q) : False := by
-  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple_nonab hSs hSnab
+  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple' hSs hSnab
   obtain ⟨-, -, -, -, -, hinner, hiso⟩ :=
     CFSG.ComponentClassification.UnbalancedCatalog.large_Ree_model_field_outer_group_and_inner_involutions
       S 2 f hmodel
@@ -103,29 +88,11 @@ theorem even_twistedF4_false
     (CFSG.LieType.Ree.LargeReeInvolution.large_Ree_involution_centralizers_component_free a ha F
       hF').1 y hy B) (hinner _ (by rw [pow_two]; exact hQ.sq))
 
-theorem titsD_involutory_aut_inner'
-    (α : MulAut CFSG.Sporadic.Schreier.Tits.titsD) (hα : α * α = 1) :
-    α ∈ inner CFSG.Sporadic.Schreier.Tits.titsD := by
-  obtain ⟨hbij, -, hmap, -⟩ :=
-    CFSG.Sporadic.Schreier.Tits.CTUC_Tits_derived_full_automorphism_realization
-  obtain ⟨a, rfl⟩ := hbij.2 α
-  have haa : a * a = 1 := hbij.1 (by rw [map_mul, hα, map_one])
-  by_cases ha1 : a = 1
-  · rw [ha1, map_one]
-    exact Subgroup.one_mem _
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have hord : orderOf (a : Equiv.Perm (Fin 1755)) = 2 := by
-      rw [Subgroup.orderOf_coe]
-      exact orderOf_eq_prime (by rw [pow_two]; exact haa) ha1
-    have hD := CFSG.Sporadic.Schreier.Tits.titsA_involution_mem_D a.2 hord
-    rw [← hmap]
-    exact ⟨a, Subgroup.mem_subgroupOf.mpr hD, rfl⟩
-
 theorem even_tits_false
     {S : Type} [Group S] (hSs : IsSimpleGroup S) (hSnab : ∃ a b : S, a * b ≠ b * a) {f : ℕ}
     (hmodel : ReeTitsModel S .Tits 2 f) {ya : MulAut S} {Lb : Subgroup S} {q : ℕ}
     (hQ : QData S ya Lb q) : False := by
-  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple_nonab hSs hSnab
+  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple' hSs hSnab
   obtain ⟨e⟩ := CFSG.Sporadic.Schreier.Tits.titsModelEquiv S 2 f hmodel
   have hββ : MulAut.congr e ya * MulAut.congr e ya = 1 := by
     rw [← map_mul, hQ.sq, map_one]

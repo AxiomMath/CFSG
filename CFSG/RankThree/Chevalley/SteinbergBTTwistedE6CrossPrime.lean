@@ -26,7 +26,7 @@ theorem twisted_E6_cross_prime_actual_component_toral_factor_restriction {X : Ty
   obtain ⟨-, hmodel⟩ := hmod
   obtain ⟨K, _, _, hK, σ, hσ, φ, hφ, hker⟩ := exists_surj_graphFixedRootGroup_of_model hℓ hf hmodel
   have hcharK : ringChar K = ℓ :=
-    ringChar_eq_of_card hℓ (by omega : 1 ≤ f * 2) (by rw [hK, ← pow_mul])
+    ComponentClassification.CatLeafProof.ringChar_eq_of_card hℓ (by omega : 1 ≤ f * 2) (by rw [hK, ← pow_mul])
   have : Fintype (RingHom.eqLocusField σ (RingHom.id K)) := Fintype.ofFinite _
   have hk : Fintype.card (RingHom.eqLocusField σ (RingHom.id K)) = ℓ ^ f := by
     rw [Fintype.card_eq_nat_card]

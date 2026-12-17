@@ -141,18 +141,13 @@ theorem card_ne_of_oddCatalog {G : Type} [Group G] (d : ValidLieTypeIndex)
   obtain ⟨t, n, f, hm⟩ := exists_blueprint_lieModel_of_odd d hd e
   exact lieModel_odd_card_ne_L34 lieOrderFormulasInput hd hm.admissible hm
 
-theorem card_mul_divisor_of_lieModel {X : Type} [Group X] {t : StatedLieTag} {n p f : ℕ}
-    (hm : CFSG.Blueprint.LieModel X t n p f) :
-    Nat.card X * lieOrderDivisor t n (p ^ f) = lieOrderNumerator t n (p ^ f) :=
-  (lieOrderFormulasInput X t n p f hm.admissible hm).2.1
-
 theorem card_ne_of_typeA_one_eight {G : Type} [Group G] (q : PrimePower)
     (hv : (LieTypeIndex.A 1 q).Valid) (hq : q.card = 8) (e : G ≃* ValidLieTypeIndex.Group ⟨.A 1 q, hv⟩) :
     Nat.card G ≠ 20160 := by
   intro hcard
   have hm := CFSG.Models.LieModel.toBlueprint (by simp [CFSG.Blueprint.classicalTags])
     (CFSG.Models.lieModel_A 1 q hv e)
-  have h := card_mul_divisor_of_lieModel hm
+  have h := OddStandard.Seitz77.lie_card_mul hm
   have h8 : q.p ^ q.exponent = 8 := (PrimePower.card_def q).symm.trans hq
   rw [h8, hcard] at h
   have h1 : lieOrderDivisor .PSL (1 + 1) 8 = 1 := by decide
@@ -170,7 +165,7 @@ theorem card_ne_of_typeTwistedA_three_two {G : Type} [Group G] (q : PrimePower)
   have hf : ValidLieTypeIndex.fieldExponent ⟨.twistedA 3 q, hv⟩ = q.exponent :=
     LieTypeIndex.fieldExponent_twistedA 3 q
   rw [hc, hf] at hm
-  have h := card_mul_divisor_of_lieModel (CFSG.Models.LieModel.toBlueprint
+  have h := OddStandard.Seitz77.lie_card_mul (CFSG.Models.LieModel.toBlueprint
     (by simp [CFSG.Blueprint.classicalTags]) hm)
   have h2 : q.p ^ q.exponent = 2 := (PrimePower.card_def q).symm.trans hq
   rw [h2, hcard] at h

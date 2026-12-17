@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5SixGlobalInputs
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeaklyClosed
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -37,37 +39,6 @@ structure EndSetting (Ahat E S V : Subgroup Y) {m : ℕ} (X : Fin m → Subgroup
   comm_le : ∀ e ∈ E, ∀ s ∈ S, e⁻¹ * s⁻¹ * e * s ∈ V
   wcl : ∀ x ∈ Ahat, rightConjugate E x ≤ S ⊔ E → rightConjugate E x ≤ E ⊔ V
   card_lt : Nat.card V < Nat.card E
-
-theorem isQuasisimple_of_simple {L : Type*} [Group L] [IsSimpleGroup L]
-    (hna : ∃ a b : L, a * b ≠ b * a) : IsQuasisimple L := by
-  obtain ⟨a, b, hab⟩ := hna
-  refine ⟨?_, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator L) with hbot | htop
-    · exfalso
-      have hmem : ⁅a, b⁆ ∈ commutator L :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [hbot, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-      exact hab hmem
-    · exact htop
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center L) with hbot | htop
-    · exact ((QuotientGroup.quotientMulEquivOfEq hbot).trans
-        QuotientGroup.quotientBot).isSimpleGroup
-    · exfalso
-      have hmem : a ∈ Subgroup.center L := htop ▸ Subgroup.mem_top a
-      exact hab (Subgroup.mem_center_iff.mp hmem b).symm
-
-theorem goldschmidtSimpleType_of_equiv {L L' : Type} [Group L] [Group L'] (e : L ≃* L')
-    (h : goldschmidtSimpleType L') : goldschmidtSimpleType L := by
-  unfold goldschmidtSimpleType at h ⊢
-  rcases h with ⟨f, hf, ⟨e'⟩⟩ | ⟨n, hn, ⟨e'⟩⟩ | ⟨f, hf, ⟨e'⟩⟩ |
-      ⟨p, f, hp, hodd, hf, h5, h8, ⟨e'⟩⟩ | ⟨k, hk, hcard⟩ | ⟨⟨e'⟩⟩
-  · exact Or.inl ⟨f, hf, ⟨e.trans e'⟩⟩
-  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.trans e'⟩⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨f, hf, ⟨e.trans e'⟩⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p, f, hp, hodd, hf, h5, h8, ⟨e.trans e'⟩⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      ⟨k, hk, (Nat.card_congr e.toEquiv).trans hcard⟩))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨e.trans e'⟩))))
 
 namespace EndSetting
 
@@ -205,30 +176,8 @@ theorem le_normalizer_of_inf_eq_bot (h : EndSetting Ahat E S V X) [Finite Y] (l 
       _ = y * s := by rw [h1, one_mul]
 
 
-omit [Group Y] in
-theorem exists_involution {Y : Type} [Group Y] [Finite Y] {P : Subgroup Y} (hP : IsPGroup 2 P)
-    (hP1 : P ≠ ⊥) : ∃ x ∈ P, orderOf x = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := hP.exists_card_eq
-  have hn0 : n ≠ 0 := by
-    rintro rfl
-    rw [pow_zero] at hn
-    exact hP1 (Subgroup.eq_bot_of_card_eq P hn)
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 (hn ▸ dvd_pow_self 2 hn0)
-  exact ⟨x, x.2, by rw [Subgroup.orderOf_coe, hx]⟩
-
 theorem isPGroup_E (h : EndSetting Ahat E S V X) : IsPGroup 2 E := fun x =>
   ⟨1, Subtype.ext (by simpa using h.elem.2 x x.2)⟩
-
-omit [Group Y] in
-theorem le_normalizer_inf {Y : Type} [Group Y] {R P Q : Subgroup Y}
-    (hP : R ≤ Subgroup.normalizer (P : Set Y)) (hQ : R ≤ Subgroup.normalizer (Q : Set Y)) :
-    R ≤ Subgroup.normalizer ((P ⊓ Q : Subgroup Y) : Set Y) := by
-  intro e he
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_normalizer_iff.mp (hP he) x,
-    Subgroup.mem_normalizer_iff.mp (hQ he) x]
 
 theorem oddCore_eq_bot (h : EndSetting Ahat E S V X) [Finite Y] (l : Fin m) :
     CFSG.oddCore (X l) = ⊥ := by
@@ -236,7 +185,7 @@ theorem oddCore_eq_bot (h : EndSetting Ahat E S V X) [Finite Y] (l : Fin m) :
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (CFSG.oddCore (X l)) with hbot | htop
   · exact hbot
   · exfalso
-    have hodd := AschbacherTheorem3.odd_card_oddCore (X l)
+    have hodd := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore (X l)
     rw [htop, Subgroup.card_top] at hodd
     exact (Nat.not_even_iff_odd.mpr hodd) (h.even_card l)
 
@@ -247,7 +196,7 @@ theorem centralizes_of_inf_eq_bot (h : EndSetting Ahat E S V X) [Finite Y] (l : 
   set P := S ⊓ X l with hPdef
   have hEN : E ≤ Subgroup.normalizer (X l : Set Y) :=
     h.le_normalizer_of_inf_eq_bot l hM hVM hXM
-  have hEP : E ≤ Subgroup.normalizer (P : Set Y) := le_normalizer_inf h.sylow_normalizer hEN
+  have hEP : E ≤ Subgroup.normalizer (P : Set Y) := le_normalizer_inf' h.sylow_normalizer hEN
   have hEX : E ⊓ X l = ⊥ := le_bot_iff.mp (h.inf_eq ▸ inf_le_inf_left E (h.le l))
   have hF : AschbacherTheorem3.Frame (X l) E := ⟨hEN, hEX, h.isPGroup_E⟩
   have hsyl := AschbacherTheorem3.isSylowOf_sup_of_frame hF (h.isSylowOf_inf l) hEP
@@ -305,7 +254,7 @@ theorem exists_centralizing_of_type (hin : SectionSixGlobalInputs)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set P := S ⊓ X l with hPdef
   have hP2 : IsPGroup 2 P := (h.isSylowOf_inf l).isPGroup
-  obtain ⟨t, htP, ht2⟩ := exists_involution hP2 (h.inf_ne_bot l)
+  obtain ⟨t, htP, ht2⟩ := exists_orderOf_eq_two_of_isPGroup hP2 (h.inf_ne_bot l)
   have htΩ : t ∈ AschbacherTheorem3.omegaOne P :=
     Subgroup.subset_closure ⟨htP, by rw [← ht2, pow_orderOf_eq_one]⟩
   have hΩ1 : AschbacherTheorem3.omegaOne P ≠ ⊥ := by
@@ -318,7 +267,7 @@ theorem exists_centralizing_of_type (hin : SectionSixGlobalInputs)
   have hEN : E ≤ Subgroup.normalizer (X l : Set Y) :=
     h.le_normalizer_of_centralizes l ((AschbacherTheorem3.omegaOne_le P).trans inf_le_right)
       hΩ1 hEΩ
-  have hEP : E ≤ Subgroup.normalizer (P : Set Y) := le_normalizer_inf h.sylow_normalizer hEN
+  have hEP : E ≤ Subgroup.normalizer (P : Set Y) := le_normalizer_inf' h.sylow_normalizer hEN
   have hcomm : ∀ e ∈ E, ∀ p ∈ P, e⁻¹ * p⁻¹ * e * p ∈ AschbacherTheorem3.omegaOne P := by
     intro e he p hp
     have hV := h.comm_le e he p hp.1
@@ -416,7 +365,7 @@ theorem goldschmidt_component (hgold : CFSG.Goldschmidt.TopStatement)
   have hOodd : Odd (Nat.card O) := by
     have hO : O = CFSG.oddCore M := rfl
     rw [hO]
-    exact AschbacherTheorem3.odd_card_oddCore M
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore M
   have hMA : M ≤ Ahat := by
     have := h.normal
     exact Subgroup.normalClosure_le_normal fun v hv => h.sylow.le (h.V_le hv)
@@ -471,7 +420,7 @@ theorem goldschmidt_component (hgold : CFSG.Goldschmidt.TopStatement)
     exact e.symm.isSimpleGroup
   have hKq : IsQuasisimple K := by
     obtain ⟨x, hx, y, hy, hxy⟩ := h.nonabelian l
-    refine isQuasisimple_of_simple ⟨e ⟨x, hx⟩, e ⟨y, hy⟩, fun heq => hxy ?_⟩
+    refine HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple ⟨e ⟨x, hx⟩, e ⟨y, hy⟩, fun heq => hxy ?_⟩
     rw [← map_mul, ← map_mul] at heq
     exact congrArg Subtype.val (e.injective heq)
   have hKc : IsComponentOf K ⊤ := by

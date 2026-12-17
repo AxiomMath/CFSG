@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.A38c7Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -35,7 +37,7 @@ theorem core4 {Lm B W Y₁ Y₂ : Subgroup F} (D : BorelIso 4 Lm B) (hB : IsSylo
       Y₁ ⊔ Y₂ ≤ P₂ ∧ P₂ = (Y₁ ⊔ B) ⊔ (Y₂ ⊔ B) ∧
       ((Y₁ ≤ P₁ ∧ ¬ Y₁ ≤ P₃ ∧ Y₂ ≤ P₃ ∧ ¬ Y₂ ≤ P₁) ∨ (Y₁ ≤ P₃ ∧ ¬ Y₁ ≤ P₁ ∧ Y₂ ≤ P₁ ∧ ¬ Y₂ ≤ P₃)) := by
   have hBL : B ≤ Lm := hB.1
-  have hWN : W ≤ Subgroup.normalizer (Lm : Set F) := le_normalizer_of_conj_mem hWL
+  have hWN : W ≤ Subgroup.normalizer (Lm : Set F) := CFSG.le_normalizer_of_conj hWL
   have key : ∀ Y : Subgroup F, Y ≤ Lm → (∀ w ∈ W, ∀ y ∈ Y, w * y * w⁻¹ ∈ Y) →
       (∃ a, Nat.card Y = 2 ^ a * 3) →
       ∃ Q : Subgroup F, B ≤ Q ∧ Q ≤ Lm ∧ Y ≤ Q ∧ (∀ w ∈ W, ∀ q ∈ Q, w * q * w⁻¹ ∈ Q) ∧

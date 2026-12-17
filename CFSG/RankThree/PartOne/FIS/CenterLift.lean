@@ -11,9 +11,6 @@ open CFSG.Blueprint.Fischer CFSG.Fischer CFSG.Fischer.Classification
   CFSG.Permutation.SymmetricCoxeter
 open Equiv Equiv.Perm
 
-private theorem isSwap_adjSwap {m i : ℕ} (hi : i < m) : (adjSwap m i).IsSwap :=
-  ⟨⟨i, by omega⟩, ⟨i + 1, by omega⟩, by simp [Fin.ext_iff], adjSwap_of_lt hi⟩
-
 private theorem adjSwap_apply_left {m i : ℕ} (hi : i < m) :
     adjSwap m i ⟨i, by omega⟩ = ⟨i + 1, by omega⟩ := by
   rw [adjSwap_of_lt hi]
@@ -51,7 +48,7 @@ theorem exists_coxeter_lift {G : Type} [Group G] {D : Set G} (hP : Pair G D) {m 
   have hex : ∀ i : ℕ, ∃ x : G, i < m → x ∈ D ∧ π x = ψ (adjSwap m i) := by
     intro i
     by_cases hi : i < m
-    · have hmem : ψ (adjSwap m i) ∈ π '' D := hψ ▸ ⟨adjSwap m i, isSwap_adjSwap hi, rfl⟩
+    · have hmem : ψ (adjSwap m i) ∈ π '' D := hψ ▸ ⟨adjSwap m i, OddStandard.AltStdSec.adjSwap_isSwap hi, rfl⟩
       obtain ⟨x, hx, hxe⟩ := hmem
       exact ⟨x, fun _ => ⟨hx, hxe⟩⟩
     · exact ⟨1, fun h => absurd h hi⟩
@@ -112,7 +109,7 @@ theorem exists_mulEquiv_of_center_quotient {G : Type} [Group G] [Finite G] {D : 
     ψ.injective (by rw [← hcomp, ← hcomp, hxy])
   have hA : ∀ s : Perm (Fin (m + 1)), s.IsSwap → Ψ₀ s ∈ D := by
     rintro _ ⟨x, y, hxy, rfl⟩
-    obtain ⟨a, b, hab, h0⟩ := isSwap_adjSwap hm
+    obtain ⟨a, b, hab, h0⟩ := OddStandard.AltStdSec.adjSwap_isSwap hm
     have hc : IsConj (Ψ₀ (swap a b)) (Ψ₀ (swap x y)) := Ψ₀.map_isConj (isConj_swap hab hxy)
     rw [← h0] at hc
     exact Pair.mem_of_isConj hP (hmem 0 hm) hc

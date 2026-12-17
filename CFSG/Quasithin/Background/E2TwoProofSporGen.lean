@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatLat
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
-public import CFSG.ClassicalGroups
 public import CFSG.LocalAnalysis.ComponentInitial.PGroupRankOneClassification
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporSimpleTop
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
@@ -18,7 +17,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -31,19 +29,16 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
 public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -57,8 +52,10 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.Vol2.Ch1Local
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -74,29 +71,13 @@ section TwoMax
 
 variable {H : Type} [Group H] {K T : Subgroup H}
 
-theorem le_normalizer_inf (hK : K.Normal) :
-    T ≤ Subgroup.normalizer ((T ⊓ K : Subgroup H) : Set H) := by
-  intro t ht
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  simp only [Subgroup.mem_inf]
-  constructor
-  · rintro ⟨hxT, hxK⟩
-    exact ⟨T.mul_mem (T.mul_mem ht hxT) (T.inv_mem ht), hK.conj_mem x hxK t⟩
-  · rintro ⟨hxT, hxK⟩
-    have e : x = t⁻¹ * (t * x * t⁻¹) * t := by group
-    rw [e]
-    refine ⟨T.mul_mem (T.mul_mem (T.inv_mem ht) hxT) ht, ?_⟩
-    have := hK.conj_mem _ hxK t⁻¹
-    rwa [inv_inv] at this
-
 theorem sup_ne_top {Y : Subgroup H} (hYK : Y ≤ K) (hSY : T ⊓ K ≤ Y) (hY : Y ≠ K)
     (hT : T ≤ Subgroup.normalizer (Y : Set H)) : Y ⊔ T ≠ ⊤ := by
   intro h
   apply hY
   refine le_antisymm hYK fun x hxK => ?_
   have hxZ : x ∈ Y ⊔ T := by rw [h]; trivial
-  obtain ⟨y, hy, t, ht, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer' hT hxZ
+  obtain ⟨y, hy, t, ht, rfl⟩ := sixK_mem_sup_factor hT hxZ
   have htK : t ∈ K := by
     have := K.mul_mem (K.inv_mem (hYK hy)) hxK
     simpa using this
@@ -200,7 +181,7 @@ theorem asc86bClauseB_of_hasInvPair {s : TauCeti.SporadicName} {Γ : Type} [Grou
   obtain ⟨e', he'⟩ := exists_equiv_sylow (e₀.trans eΓ) hSK hU
   have hα : ∀ t ∈ T, U.map (autK e' t).toMonoidHom = U := fun t ht => by
     rw [← he']
-    exact map_autK_of_mem_normalizer' e' inf_le_right (le_normalizer_inf hK ht)
+    exact map_autK_of_mem_normalizer' e' inf_le_right (LocalAnalysis.WeakClosure81.Chev2Orbit.le_normalizer_inf_of_normal hK ht)
   have hS : ∀ {P : Subgroup Γ}, U ≤ P → T ⊓ K ≤ (P.map e'.symm.toMonoidHom).map K.subtype :=
     fun hUP => (le_pull_iff e' inf_le_right).mpr (he' ▸ hUP)
   exact exists_two_max hKT (pull_le e' P₀) (pull_le e' P₁) (hS hU₀) (hS hU₁)
@@ -521,3 +502,23 @@ end SporB
 end E2P
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open CFSG.QuasithinUnique
+open Subgroup
+open CFSG.Quasithin.E2P.SporB
+open CFSG.QuasithinUnique.Ch1.SporLat (memberOrTop)
+variable {Γ : Type} [Group Γ] {Y : ℕ → Subgroup Γ} {L : Array ℕ} {N : ℕ} {k : ℕ}
+
+public theorem list_ne_top_of_ne (hcard : ∀ j < L.size, Nat.card (Y j) = L[j]! * 2 ^ k)
+    (hΓ : Nat.card Γ = N * 2 ^ k) {a : ℕ} (hN : latSz L N a ≠ N) :
+    memberOrTop L.size Y a ≠ ⊤ := by
+  intro h
+  have h1 := congrArg (fun Z : Subgroup Γ => Nat.card Z) h
+  rw [list_card hcard hΓ, Subgroup.card_top, hΓ] at h1
+  exact hN (Nat.eq_of_mul_eq_mul_right (by positivity) h1)
+
+end CFSG.LocalAnalysis.WeakClosure81

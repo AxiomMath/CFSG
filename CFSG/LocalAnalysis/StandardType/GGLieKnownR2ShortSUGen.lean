@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2ShortSUDefs
 public import CFSG.Timmesfeld.Transvection.ModelSUGen
 public import CFSG.Timmesfeld.Transvection.ModelSUTransvLe
 public import CFSG.Timmesfeld.Transvection.ModelSUTheta
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -88,11 +89,6 @@ private theorem projW_mem {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}
   · rw [(suH hc n).β_zero_left]
   · rw [(suH hc n).add_left, ihx, ihz, add_zero]
   · rw [(suH hc n).smul_left, ih, mul_zero]
-
-private theorem su_vec_add_self_eq_zero {F : Type} [Field F] [CharP F 2] {n : ℕ}
-    (v : Fin n → F) : v + v = 0 := by
-  funext i
-  exact CharTwo.add_self_eq_zero (v i)
 
 private theorem su_vec_sub_eq_add {F : Type} [Field F] [CharP F 2] {n : ℕ}
     (v w : Fin n → F) : v - w = v + w := by
@@ -240,7 +236,7 @@ theorem suStabRad_sup_suPair_eq_top {F : Type} [Field F] [Finite F] [CharP F 2] 
         change y + (α + (y - b)) = α + b
         rw [su_vec_sub_eq_add]
         have h : y + (α + (y + b)) = α + (y + y) + b := by abel
-        rw [h, su_vec_add_self_eq_zero, add_zero]
+        rw [h, vec_add_self_charTwo, add_zero]
       have hdd : c + unitaryInvolution F 2 f c = (suH hc n).β d d := by
         have e1 : (suH hc n).β (y + d) (y + d) =
             (suH hc n).β y (y + d) + (suH hc n).β d (y + d) :=
@@ -296,7 +292,7 @@ theorem suStabRad_sup_suPair_eq_top {F : Type} [Field F] [Finite F] [CharP F 2] 
         rw [hT' (α + b), hw'αb, hv'αb, one_mul, map_one, one_mul]
         rw [add_assoc (α + b) (β₁ • v') (β₂ • w')]
         change (α + b) + b = α
-        rw [add_assoc, su_vec_add_self_eq_zero b, add_zero]
+        rw [add_assoc, vec_add_self_charTwo b, add_zero]
       refine ⟨T' * E, L.mul_mem hT'L (hrad hErad), ?_⟩
       rw [map_mul, mul_apply_eq_comp, hEy, hT'αb]
       exact hαA

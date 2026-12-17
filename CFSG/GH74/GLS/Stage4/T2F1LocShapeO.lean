@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47abShape
 public import CFSG.GH74.GLS.IVK.Lifted.SL2Aut
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -74,7 +77,7 @@ theorem mem_or_inv_mul_mem_of_sup_zpowers_eq_top {Y : Type} [Group Y] {J : Subgr
     rwa [Subgroup.map_sup, QuotientGroup.map_mk'_self, bot_sup_eq, MonoidHom.map_zpowers] at h2
   have hsq : QuotientGroup.mk' J t * QuotientGroup.mk' J t = 1 := by
     rw [← map_mul, ht, map_one]
-  rcases mem_zpowers_of_sq hsq hmem with h | h
+  rcases zpowers_cases hsq hmem with h | h
   · exact Or.inl ((QuotientGroup.eq_one_iff y).mp h)
   · exact Or.inr (QuotientGroup.eq.mp h)
 
@@ -110,7 +113,7 @@ theorem Shape.pPrimeCore_eq_bot {Y : Type} [Group Y] [Finite Y] {F₁ F₂ : Typ
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_right hnL) (hJle h)
   rw [Subgroup.eq_bot_iff_forall]
   intro n hn
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute S.comm (hnJ n hn)
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' S.comm (hnJ n hn)
   have hcomm_ab : b * a = a * b := (S.comm a ha b hb).symm
   have ha₁ : a * a = 1 := by
     refine sq_eq_one_of_forall_commute_sl2 S.e₁ S.z_mem₁ S.e₁_z S.z_sq ha fun x hx => ?_

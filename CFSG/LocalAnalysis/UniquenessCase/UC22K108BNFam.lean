@@ -45,7 +45,6 @@ import CFSG.LieType.Ree.SuzukiOrder
 import CFSG.LieType.Ree.LargeReeModelSchreier
 import CFSG.LieType.Ree.LargeReeFixedGroupOddCore
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
@@ -59,6 +58,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.Asc1930
 public import CFSG.Quasithin.Background.A1bGroups
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -68,21 +68,10 @@ open CFSG.ASVolI.ChIJK
 open CFSG.Assembly.LowTwoRank (StatedLieTag)
 open CFSG.Blueprint (LieModel)
 
-private theorem k108BNFam_ne_top {S : Type} [Group S] {p : ℕ} {B N : Subgroup S} (hBN : IsSplitBNPair p B N)
-    (hp : p ∣ Nat.card S) : B ≠ ⊤ := by
-  rintro rfl
-  obtain ⟨U, -, -, -, hUi, hUN, -, hsat⟩ := hBN.split
-  have hconj : ∀ g : S, CFSG.conjugate (⊤ : Subgroup S) g = ⊤ := fun g =>
-    Subgroup.map_top_of_surjective _ (MulAut.conj g⁻¹).surjective
-  simp only [hconj, iInf_top, top_inf_eq] at hsat
-  rw [← hsat, inf_top_eq] at hUN
-  rw [hUN, Subgroup.index_bot] at hUi
-  exact hUi hp
-
 private theorem k108BNFam_of {S : Type} [Group S] (h : ∃ B N : Subgroup S, IsSplitBNPair 2 B N)
     (h2 : 2 ∣ Nat.card S) : ∃ B N : Subgroup S, IsSplitBNPair 2 B N ∧ B ≠ ⊤ := by
   obtain ⟨B, N, hBN⟩ := h
-  exact ⟨B, N, hBN, k108BNFam_ne_top hBN h2⟩
+  exact ⟨B, N, hBN, PartTwo.Inputs1719.chev2star_ne_top_of_dvd_card hBN h2⟩
 
 private theorem k108BNFam_two_dvd_classical {S : Type} [Group S] {t : StatedLieTag} {m n : ℕ}
     (h : LieModel S t m 2 n) (ht : t = .PSL ∨ t = .PSU ∨ t = .PSp ∨ t = .POmegaMinus) : 2 ∣ Nat.card S := by
@@ -217,7 +206,7 @@ theorem k108Fam2F4_splitBN : ∀ (S : Type) [Group S] [Finite S], K108Fam2F4 S �
   have hr := (LieModel.reeTitsModel h (by decide)).2
   obtain ⟨-, -, -, -, -, hiso⟩ := CFSG.LieType.Ree.ReeTag.large_Ree_model_Schreier S 2 n hr
   obtain ⟨-, a, rfl, K, _, _, hK, he⟩ := hr
-  have : CharP K 2 := burnsideI2BN_charP_of_card Nat.prime_two (by omega) hK
+  have : CharP K 2 := ASVolI.burnsideTA11_charP_of_card Nat.prime_two (by omega) hK
   have : CharP K CFSG.LieType.Ree.ReeTag.F4.prime := ‹CharP K 2›
   obtain ⟨e⟩ := hiso a K rfl hK he
   by_contra h2

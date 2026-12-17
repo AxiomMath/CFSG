@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.SteinbergBSA7ReversalPair
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.CharTwo
+import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection13.lemma_13_1
+import CFSG.Shared.Foundations.Basic_6
 
 public section
 
@@ -14,24 +16,9 @@ section Helpers
 
 variable {G : Type*} [Group G]
 
-theorem conjugate_conjugate' (H : Subgroup G) (a b : G) :
-    CFSG.conjugate (CFSG.conjugate H a) b = CFSG.conjugate H (a * b) :=
-  SteinbergBS.ReversalOvergroup.conjugate_conjugate_eq H a b
-
-theorem conjugate_commutator' (H K : Subgroup G) (g : G) :
-    CFSG.conjugate ⁅H, K⁆ g = ⁅CFSG.conjugate H g, CFSG.conjugate K g⁆ :=
-  Subgroup.map_commutator _ _ _
-
 theorem conjugate_le_conjJoin {D U : Subgroup G} {g : G} (hg : g ∈ D) :
     CFSG.conjugate U g ≤ conjJoin D U :=
   le_iSup (fun s : D => U.map (MulAut.conj (s : G)).toMonoidHom) ⟨g⁻¹, inv_mem hg⟩
-
-theorem commutator_le_of_le_normalizer {H K V : Subgroup G} (hH : H ≤ normalizer (V : Set G))
-    (hK : K ≤ V) : ⁅H, K⁆ ≤ V := by
-  rw [Subgroup.commutator_le]
-  intro h hh k hk
-  rw [commutatorElement_def]
-  exact mul_mem ((mem_normalizer_iff.1 (hH hh) k).1 (hK hk)) (inv_mem (hK hk))
 
 end Helpers
 
@@ -118,10 +105,10 @@ theorem A3_reversal_diagonal_characteristic_two_overgroup
     rw [eq_bot_iff, ← hKKt]
     exact inf_le_inf (hEU.trans hUK) (Subgroup.map_mono (hEU.trans hUK))
   have hEtV : CFSG.conjugate E t ≤ V := by
-    rw [hE, conjugate_commutator', hA, conjugate_conjugate']
-    refine commutator_le_of_le_normalizer ?_ ((conjugate_le_conjJoin hxt).trans hV.ge)
+    rw [hE, conjugate_commutator', hA, H13.A7.conjugate_conjugate_eq_conjugate_mul]
+    refine section13_commutator_le_right_of_le_normalizer ?_ ((conjugate_le_conjJoin hxt).trans hV.ge)
     have hUtP : CFSG.conjugate U t ≤ P := by
-      rw [← conjugate_eq_self_of_mem_normalizer htY]
+      rw [← SteinbergBS.conjugate_of_mem_normalizer htY]
       exact Subgroup.map_mono hUP
     exact (hUtP.trans (hSyl.1)).trans hXV
   have hdiag : ∀ e ∈ E, e ≠ 1 →
@@ -129,13 +116,13 @@ theorem A3_reversal_diagonal_characteristic_two_overgroup
       e * (t⁻¹ * e * t) ≠ 1 ∧ (e * (t⁻¹ * e * t)) ^ 2 = 1 := by
     intro e he he1
     have hetE : t⁻¹ * e * t ∈ CFSG.conjugate E t := by
-      rw [mem_conjugate_iff_conj]
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
       simpa [mul_assoc] using he
     have heZ := hEZ he
     have hZt : CFSG.conjugate (P ⊓ centralizer (P : Set G)) t = P ⊓ centralizer (P : Set G) := by
-      rw [conjugate_inf, conjugate_centralizer, conjugate_eq_self_of_mem_normalizer htY]
+      rw [LocalAnalysis.GorensteinLyons.conjugate_inf_wc, ComponentClassification.GSLit.conjugate_centralizer, SteinbergBS.conjugate_of_mem_normalizer htY]
     have hetZ : t⁻¹ * e * t ∈ P ⊓ centralizer (P : Set G) := by
-      rw [← hZt, mem_conjugate_iff_conj]
+      rw [← hZt, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
       simpa [mul_assoc] using heZ
     have he2 : e * e = 1 := hUexp e (hEU he)
     have hcomm : e * (t⁻¹ * e * t) = (t⁻¹ * e * t) * e :=

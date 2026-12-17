@@ -49,7 +49,7 @@ theorem reeGamma_component_not_smallType {b : ℕ} (hK : Nat.card K = 3 ^ (2 * b
       (QuotientGroup.quotientMulEquivOfEq hJsub.symm).surjective
   rw [eq_of_isComponentOf_of_normal_simple hJF hJn hsolv hM, ← smallType_congr eJ]
   obtain ⟨w₀, hw₀⟩ := Finite.exists_max (coxeterSystem ReeTag.G2.tag).length
-  have hZ : center D = ⊥ := center_eq_bot_of_isSimpleGroup' hnab
+  have hZ : center D = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   rcases Nat.eq_zero_or_pos b with rfl | hb
   ·
     have hD := (hzero rfl w₀ hw₀).2.1
@@ -79,7 +79,7 @@ theorem small_ree_involution_not_smallType {b : ℕ} (hK : Nat.card K = 3 ^ (2 *
   obtain ⟨⟨ψ, hψ⟩, -, -⟩ := G2_exceptional_coset_involution_fixed_p_components b K hK g hα
   set α := MulAut.conj g * ReeTag.G2.finiteReeAut K b
   have hc : MulAut.congr ψ α = ψ * α * ψ⁻¹ := MulEquiv.ext fun _ => rfl
-  have hfix := fixedSubgroup_congr ψ α
+  have hfix := CatFC.fixedSubgroup_congr_eq ψ α
   rw [hc, hψ] at hfix
   refine not_smallType_of_map_eq ((adjointGroup ReeTag.G2.tag K).subtype.comp ψ.toMonoidHom)
     (Subtype.val_injective.comp ψ.injective) (MonoidHom.id _) Function.injective_id

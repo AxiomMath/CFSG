@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscP1ThompsonBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 

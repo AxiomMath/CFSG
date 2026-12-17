@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265BBigAb
 import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowXUnStructNonab
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_11
+import Mathlib.Algebra.CharP.CharAndCard
 
 public section
 
@@ -31,7 +33,7 @@ private theorem abelian_exp_three_of_invariant [Finite K] (hK : Nat.card K = 4)
       rw [hρ, LinearMap.det_smul, LinearMap.det_id, mul_one] at h1
       exact Units.ext (by rw [Units.val_pow_eq_pow_val, h1, Units.val_one])
     have hc1 : c = 1 := by
-      have h := pow_gcd_eq_one.2 ⟨units_pow_three hK c, hdet⟩
+      have h := pow_gcd_eq_one.2 ⟨Quasithin.H13.Ch4.L4316.units_pow_three hK c, hdet⟩
       rwa [show Nat.gcd 3 (Module.finrank K W) = 1 from
         (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 h3, pow_one] at h
     refine LinearEquiv.ext fun v => ?_
@@ -42,7 +44,7 @@ private theorem abelian_exp_three_of_invariant [Finite K] (hK : Nat.card K = 4)
       rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
       exact mul_comm _ _) (hQ.1 x hx y hy)
     exact commutatorElement_eq_one_iff_mul_comm.1 h
-  · have h := key ((⟨x, hx⟩ : Q) ^ 3) (by rw [map_pow]; exact units_pow_three hK _) (hQ.2 x hx)
+  · have h := key ((⟨x, hx⟩ : Q) ^ 3) (by rw [map_pow]; exact Quasithin.H13.Ch4.L4316.units_pow_three hK _) (hQ.2 x hx)
     simpa using h
 
 theorem abelian_exp_three_of_commute_involution [Finite K] (hK : Nat.card K = 4)

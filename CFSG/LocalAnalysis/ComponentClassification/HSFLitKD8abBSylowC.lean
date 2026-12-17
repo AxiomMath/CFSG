@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD8abBSylowB
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitKD8abCTools
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -125,7 +126,7 @@ theorem false_of_normalizer {Q : Subgroup X} (hQ : IsPGroup 2 Q) (hTQ : D.T2 ≤
     have hmax := B.G.D₁.S₁_maximal (B.G.D₁.S₁ ⊔ zpowers (r' * h'))
       (hQ.to_le (sup_le (D.S₁_le_T2.trans hTQ) (zpowers_le.mpr hgQ))) le_sup_left
       (sup_le B.G.D₁.S₁_le (zpowers_le.mpr hgN))
-    have hgS : r' * h' ∈ B.G.D₁.S₁ := hmax ▸ mem_sup_right (mem_zpowers _)
+    have hgS : r' * h' ∈ B.G.D₁.S₁ := hmax ▸ Subgroup.mem_sup_right (mem_zpowers _)
     apply hh'T
     have := mul_mem (inv_mem hr'T) (D.S₁_le_T2 hgS)
     rwa [inv_mul_cancel_left] at this
@@ -196,7 +197,7 @@ theorem T2_maximal : ∀ Q : Subgroup X, IsPGroup 2 Q → D.T2 ≤ Q → Q = D.T
   intro Q hQ hTQ
   by_contra hne
   obtain ⟨h, hhQ, hhT, hhN⟩ :=
-    KD8abC.exists_mem_normalizer hQ (lt_of_le_of_ne hTQ (Ne.symm hne))
+    exists_mem_normalizer_of_lt hQ (lt_of_le_of_ne hTQ (Ne.symm hne))
   exact D.false_of_normalizer hQ hTQ hhQ hhN hhT
 
 @[expose] def sylow : Sylow 2 X where

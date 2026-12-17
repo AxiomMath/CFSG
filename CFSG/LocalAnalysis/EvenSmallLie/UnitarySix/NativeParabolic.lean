@@ -357,3 +357,19 @@ theorem nonempty_toddParabolic
   exact ⟨ToddParabolic.ofMulEquivT46 e⟩
 
 end CFSG.EvenSmallLie.UnitarySix
+
+end
+
+namespace CFSG.EvenSmallLie.UnitarySix.ToddParabolic
+variable {Q : Type} [Group Q] (D : ToddParabolic Q)
+
+include D in
+public theorem card_sylow (P : Sylow 2 Q) : Nat.card P = 2 ^ 15 := by
+  have := D.finite
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hP : IsPGroup 2 D.S := IsPGroup.of_card D.card_S
+  have hi : ¬ 2 ∣ D.S.index := by rw [D.index_of_card D.card_S]; norm_num
+  rw [Sylow.card_eq_multiplicity, ← Sylow.card_eq_multiplicity (hP.toSylow hi)]
+  exact D.card_S
+
+end CFSG.EvenSmallLie.UnitarySix.ToddParabolic

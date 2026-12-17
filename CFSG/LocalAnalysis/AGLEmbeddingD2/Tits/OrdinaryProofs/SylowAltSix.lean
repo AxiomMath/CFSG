@@ -2,6 +2,8 @@ module
 
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -152,10 +154,6 @@ theorem card_H0 : Nat.card H0 = 24 := by
   rw [h1, Nat.card_perm, card_low]
   rfl
 
-theorem card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
 theorem exists_sylow_in_H0 :
     ∃ Q : Subgroup (alternatingGroup (Fin 6)), Q ≤ H0 ∧ Nat.card Q = 8 := by
   obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime (G := H0) 2 (n := 3)
@@ -173,7 +171,7 @@ theorem exists_conj_sylow_le (S : Subgroup (alternatingGroup (Fin 6))) (hS2 : Is
   have hQp : IsPGroup 2 Q := IsPGroup.of_card (n := 3) (by rw [hQcard]; norm_num)
   have hQidx : ¬ 2 ∣ Q.index := by
     have h := Subgroup.card_mul_index Q
-    rw [hQcard, card_alt6] at h
+    rw [hQcard, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h
     have h45 : Q.index = 45 := by omega
     rw [h45]
     norm_num

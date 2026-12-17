@@ -237,20 +237,6 @@ theorem twKill_F_pinnedX [CharP K 2] (σ : K →+* K) {β : Fin TwistTag.E6.tag.
       pinnedX TwistTag.E6.tag K (permLattice TwistTag.E6.perm β) (σ d) :=
   twistHom_pinnedX_eq_of_charTwo (CharP.cast_eq_zero K 2) σ hβ d
 
-theorem twKill_F_mem_rootSpan [CharP K 2] (σ : K →+* K)
-    {S T : Set (Fin TwistTag.E6.tag.rank → ℤ)} (hS : ∀ β ∈ S, IsRoot TwistTag.E6.tag β)
-    (hST : ∀ β ∈ S, permLattice TwistTag.E6.perm β ∈ T) {g : ModGL TwistTag.E6.tag K}
-    (hg : g ∈ rootSpan TwistTag.E6.tag K S) :
-    twistHom TwistTag.E6 K σ g ∈ rootSpan TwistTag.E6.tag K T := by
-  have hle : rootSpan TwistTag.E6.tag K S ≤
-      (rootSpan TwistTag.E6.tag K T).comap (twistHom TwistTag.E6 K σ) := by
-    refine iSup₂_le fun β hβ => ?_
-    rw [rootSubgroup, Subgroup.closure_le]
-    rintro _ ⟨d, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_comap, twKill_F_pinnedX σ (hS β hβ)]
-    exact classKill_pinnedX_mem (hST β hβ) _
-  exact hle hg
-
 theorem twKill_FF [CharP K 2] {σ : K →+* K} (hσσ : ∀ x, σ (σ x) = x)
     {S : Set (Fin TwistTag.E6.tag.rank → ℤ)} (hS : ∀ β ∈ S, IsRoot TwistTag.E6.tag β)
     {g : ModGL TwistTag.E6.tag K} (hg : g ∈ rootSpan TwistTag.E6.tag K S) :
@@ -264,7 +250,7 @@ theorem twKill_FF [CharP K 2] {σ : K →+* K} (hσσ : ∀ x, σ (σ x) = x)
       pinnedX TwistTag.E6.tag K β d
     rw [twKill_F_pinnedX σ (hS β hβ),
       twKill_F_pinnedX σ ((hS β hβ).permLattice TwistTag.E6.cartan_perm),
-      permLattice_twistedE6_perm_perm, hσσ]
+      HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm, hσσ]
   exact hle hg
 
 end Twist
@@ -343,7 +329,7 @@ theorem twKillDeg_permLattice (i : Fin TwistTag.E6.tag.rank) (v : Fin TwistTag.E
   unfold twKillDeg
   rw [← Equiv.sum_comp TwistTag.E6.perm]
   refine Finset.sum_congr rfl fun m _ => ?_
-  simp only [permLattice, Function.comp_apply, twistedE6_perm_symm_apply, twistedE6_perm_perm,
+  simp only [permLattice, Function.comp_apply, RankThree.PartOne.KE.e6_perm_symm_apply, twistedE6_perm_perm,
     twKill_perm_eq_iff, TwistTag.E6.perm.injective.eq_iff, or_comm]
 
 theorem twKillLev_permLattice (i : Fin TwistTag.E6.tag.rank) (v : Fin TwistTag.E6.tag.rank → ℤ) :
@@ -351,7 +337,7 @@ theorem twKillLev_permLattice (i : Fin TwistTag.E6.tag.rank) (v : Fin TwistTag.E
   unfold twKillLev
   rw [← Equiv.sum_comp TwistTag.E6.perm]
   refine Finset.sum_congr rfl fun m _ => ?_
-  simp only [permLattice, Function.comp_apply, twistedE6_perm_symm_apply, twistedE6_perm_perm,
+  simp only [permLattice, Function.comp_apply, RankThree.PartOne.KE.e6_perm_symm_apply, twistedE6_perm_perm,
     twKill_perm_eq_iff, TwistTag.E6.perm.injective.eq_iff, or_comm]
 
 theorem twKill_classKillPair_permLattice (i : Fin TwistTag.E6.tag.rank)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.C2Thirteen
 public import CFSG.Quasithin.Background.C1PackC129Case
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Quasithin.Background.C2Defs
 
 public section
 
@@ -24,18 +26,11 @@ theorem oTwoFstarIn_subgroupOf (H : Subgroup G) : (oTwoFstarIn H).subgroupOf H =
   unfold oTwoFstarIn preimageModTwoCore Subgroup.subgroupOf
   exact Subgroup.comap_map_eq_self_of_injective H.subtype_injective _
 
-theorem oTwoFstarIn_le (H : Subgroup G) : oTwoFstarIn H ≤ H := Subgroup.map_subtype_le _
-
 theorem le_normalizer_oTwoFstarIn (H : Subgroup G) :
     H ≤ Subgroup.normalizer (oTwoFstarIn H : Set G) := by
   refine (Subgroup.normal_subgroupOf_iff_le_normalizer (oTwoFstarIn_le H)).mp ?_
   rw [oTwoFstarIn_subgroupOf]
   exact Subgroup.Normal.comap (CFSG.LocalCores.generalized_fitting_characteristic.2) _
-
-theorem subgroupOf_perfect {L H : Subgroup G} (hLH : L ≤ H) (hL : ⁅L, L⁆ = L) :
-    ⁅L.subgroupOf H, L.subgroupOf H⁆ = L.subgroupOf H := by
-  apply Subgroup.map_injective H.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hLH, hL]
 
 variable [Finite G]
 
@@ -90,7 +85,7 @@ theorem commutator_commutator_le_pCoreOf {H M L : Subgroup G} (hMH : M ≤ H)
       change φ ⁅(⟨d, hDL hd⟩ : ↥L), (⟨l, hl⟩ : ↥L)⁆ = 1
       rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
       exact (Subgroup.mem_center_iff.mp hcd (φ ⟨l, hl⟩)).symm
-    exact C2Six.mem_pCore_two_iff.mp hker
+    exact H13.KGFFZ.mem_pCore_iff'.mp hker
   have hle1 : ⁅⁅L, N⁆, L⁆ ≤ pCoreOf 2 L :=
     (Subgroup.commutator_mono (le_inf h3 h3') le_rfl).trans hDLO
   have hle2 : ⁅⁅L, N⁆, L⁆ ≤ N := by
@@ -145,7 +140,7 @@ theorem commutator_fitting_eq_bot {H M L : Subgroup G} (hMH : M ≤ H) (hNM : oT
     have hy' : (y : G) ∈ ⁅⁅L, oTwoFIn H⁆, L⁆ := by
       rw [← hLmap, ← hNmap', ← Subgroup.map_commutator, ← Subgroup.map_commutator]
       exact ⟨y, hy, rfl⟩
-    exact C2Six.mem_pCore_two_iff.mpr (hcc hy')
+    exact H13.KGFFZ.mem_pCore_iff'.mpr (hcc hy')
   have h2 : ⁅⁅L'.map π, F⁆, L'.map π⁆ = ⊥ := by
     rw [← hNmap, ← Subgroup.map_commutator, ← Subgroup.map_commutator, eq_bot_iff]
     rintro _ ⟨y, hy, rfl⟩
@@ -271,7 +266,7 @@ theorem c2_13_of_mem (hC129 : ASC129Statement G) (hC111 : ASC111Statement G)
     have hHset₂ : ∀ g ∈ H, conjByElt g (conjByElt t L) = L ∨
         conjByElt g (conjByElt t L) = conjByElt t L := by
       intro g hg
-      rw [← C2Eleven.conjByElt_mul]
+      rw [← GoldMLA.conjByElt_mul']
       exact hHset (g * t) (H.mul_mem hg htH)
     have hpair : ∀ g ∈ H, conjByElt g (L ⊔ conjByElt t L) = L ⊔ conjByElt t L := fun g hg =>
       C2Thirteen.conjByElt_sup_pair hne (hHset g hg) (hHset₂ g hg)
@@ -302,7 +297,7 @@ theorem c2_13_of_mem (hC129 : ASC129Statement G) (hC111 : ASC111Statement G)
     have hb := b.2
     have h1 : b * ⟨t, htH⟩ ∈ M.subgroupOf H ↔ conjByElt (b : G) (conjByElt t L) = L := by
       rw [Subgroup.mem_subgroupOf, Subgroup.coe_mul, hmemM _ (H.mul_mem hb htH),
-        C2Eleven.conjByElt_mul]
+        GoldMLA.conjByElt_mul']
     have h2 : b ∈ M.subgroupOf H ↔ conjByElt (b : G) L = L := by
       rw [Subgroup.mem_subgroupOf, hmemM _ hb]
     rw [h1, h2]

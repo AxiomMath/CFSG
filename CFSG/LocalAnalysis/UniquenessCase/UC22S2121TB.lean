@@ -22,6 +22,7 @@ import CFSG.LocalAnalysis.EvenBN.GMSK.U3Facts
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214c
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214e2
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846d
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralCore
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -9,15 +11,9 @@ namespace CFSG.Quasithin.E22L2
 
 open DihedralGroup
 
-theorem e22pd1_four_mul_q (k : ℕ) : (4 : ZMod (2 ^ (k + 2))) * 2 ^ k = 0 := by
-  have h : ((2 ^ (k + 2) : ℕ) : ZMod (2 ^ (k + 2))) = 0 := ZMod.natCast_self _
-  have h' : (2 : ZMod (2 ^ (k + 2))) ^ (k + 2) = 0 := by exact_mod_cast h
-  calc (4 : ZMod (2 ^ (k + 2))) * 2 ^ k = 2 ^ (k + 2) := by ring
-    _ = 0 := h'
-
 theorem e22pd1_h_add_h (k : ℕ) :
     (2 : ZMod (2 ^ (k + 2))) ^ (k + 1) + 2 ^ (k + 1) = 0 := by
-  have := e22pd1_four_mul_q k
+  have := four_mul_two_pow k
   linear_combination this
 
 theorem e22pd1_neg_h (k : ℕ) : -(2 : ZMod (2 ^ (k + 2))) ^ (k + 1) = 2 ^ (k + 1) := by
@@ -59,15 +55,6 @@ theorem e22pd1_int_mul_h (k : ℕ) (a : ℤ) :
   · right
     push_cast
     linear_combination (c : ZMod (2 ^ (k + 2))) * hh
-
-theorem e22pd1_sr_ne_one {n : ℕ} (a : ZMod n) : sr a ≠ 1 := by
-  rw [one_def]
-  intro h
-  cases h
-
-theorem e22pd1_sr_ne_r {n : ℕ} (a b : ZMod n) : sr a ≠ r b := by
-  intro h
-  cases h
 
 @[expose] def e22pd1_kf (k : ℕ) (j : ZMod (2 ^ (k + 2))) :
     Subgroup (DihedralGroup (2 ^ (k + 2))) where
@@ -126,14 +113,14 @@ theorem e22pd1_kf_card (k : ℕ) (j : ZMod (2 ^ (k + 2))) : Nat.card ↥(e22pd1_
   have h1 : (1 : DihedralGroup (2 ^ (k + 2))) ∉
       ({r (2 ^ (k + 1)), sr j, sr (j + 2 ^ (k + 1))} : Set (DihedralGroup (2 ^ (k + 2)))) := by
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
-    refine ⟨fun h => hh ?_, fun h => e22pd1_sr_ne_one _ h.symm,
-      fun h => e22pd1_sr_ne_one _ h.symm⟩
+    refine ⟨fun h => hh ?_, fun h => sr_ne_one _ h.symm,
+      fun h => sr_ne_one _ h.symm⟩
     rw [← r_zero] at h
     simpa using (DihedralGroup.r.inj h).symm
   have h2 : r (2 ^ (k + 1) : ZMod (2 ^ (k + 2))) ∉
       ({sr j, sr (j + 2 ^ (k + 1))} : Set (DihedralGroup (2 ^ (k + 2)))) := by
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff, not_or]
-    exact ⟨fun h => e22pd1_sr_ne_r _ _ h.symm, fun h => e22pd1_sr_ne_r _ _ h.symm⟩
+    exact ⟨fun h => sr_ne_r _ _ h.symm, fun h => sr_ne_r _ _ h.symm⟩
   have h3 : sr j ≠ sr (j + 2 ^ (k + 1) : ZMod (2 ^ (k + 2))) := by
     intro h
     apply hh

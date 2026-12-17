@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSp48NSV
 public import CFSG.LocalAnalysis.AGLEmbedding.Sp48NDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSp48CenFact
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 

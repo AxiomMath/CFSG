@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Uniform.UInduction
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -108,7 +109,7 @@ variable {p f : ℕ} [Fact p.Prime] {Y : Type} [Group Y] {Λ : Set (Subgroup Y)}
 theorem LieSystemModU.toLieSystemU (h : LieSystemModU (.sl2 p f) Λ) :
     LieSystemU p f (Y ⧸ classicalInvolutionOddCore Y) (oddQuotientFamily Λ) := by
   by_cases h3 : p ^ f = 3
-  · obtain ⟨rfl, rfl⟩ := eq_three_one_of_pow_eq_three Fact.out h3
+  · obtain ⟨rfl, rfl⟩ := eq_three_of_pow Fact.out h3
     exact lieSystemU_three_iff.mpr ((lieSystemModU_sl2_of_eq_three h3).mp h)
   · exact lieSystemU_of_lieSystem h3 ((lieSystemModU_sl2_of_ne_three h3).mp h)
 

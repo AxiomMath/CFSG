@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q2207
 public import CFSG.ClassicalInvolution.Q3.Q3T7W21B01
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -34,7 +36,7 @@ theorem Hyp21.mem_tqMembers_tz_K
     hΩ.eight_le_of_mem_RSet (mem_RSet_of_isSylow2In h.hJ.1 hTsyl)
   have htT : t ∈ T := mem_of_isUniqueInvolution_of_isPGroup h.ht hTsyl.1 hTsyl.2.1 (by omega)
   refine (Q3T8.Asc77.ExactLayer.mem_tqMembers_iff_exists_sylow hΩ
-      (Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one h.tz_sq)).mpr
+      (isPGroup_two_zpowers_of_sq h.tz_sq)).mpr
     ⟨hK, R, hRsyl, fun x hx => Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
   have hxz : x * z = z * x := (hz.commute_of_mem (hRsyl.1 hx)).symm
   have hxt : x * t = t * x := hRT x hx t htT
@@ -59,7 +61,7 @@ theorem Hyp21.sectionConnected_tz
   set c : G := t * z with hcdef
   have hc2 : c * c = 1 := h.tz_sq
   have hc1 : c ≠ 1 := h.tz_ne_one
-  have hcA : IsPGroup 2 (Subgroup.zpowers c) := Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one
+  have hcA : IsPGroup 2 (Subgroup.zpowers c) := isPGroup_two_zpowers_of_sq
       hc2
   set A : Subgroup G := Subgroup.zpowers c with hAdef
 
@@ -92,7 +94,7 @@ theorem Hyp21.sectionConnected_tz
     (Q3T8.Asc77.ExactLayer.mem_tqMembers_iff_exists_sylow hΩ hcA).mpr ⟨hK'Ω, R', hR'syl, hR'c⟩
   have hJt : J ∈ Q3T8.Asc77.ExactLayer.tqMembers Ω c :=
     (Q3T8.Asc77.ExactLayer.mem_tqMembers_iff_exists_sylow hΩ hcA).mpr ⟨hJΩ, T, hTsyl, hTc⟩
-  have hΩg : Disconnected.AschTight.HypOmegaGen Ω := Q3T7.modU_toGen3 hΩ
+  have hΩg : Disconnected.AschTight.HypOmegaGen Ω := Q3T6D.hypGen_of_modU hΩ
   have hRA : IsSylow2In R (Q3T8.Asc77.ExactLayer.exactCore c K) :=
     (Q3T8.Asc77.ExactLayer.isSylow2In_exactCore_iff hΩg hcA hK hKt.2).mpr ⟨hRsyl, hRc⟩
   have hR'A : IsSylow2In R' (Q3T8.Asc77.ExactLayer.exactCore c K') :=
@@ -114,14 +116,14 @@ theorem Hyp21.sectionConnected_tz
       ((Q3T8.Asc77.ExactLayer.exactCore c K : Subgroup G) : Set G) :=
     fun x hx => mem_normalizer_iff_conjSub_eq.mpr (by
       have h6 := Q3T8.Asc77.ExactLayer.exactCore_conjSub x c K
-      rw [Balance.Bootstrap.conj_eq_of_mem_centralizer_singleton (hTc hx),
+      rw [t_conj_of_mem_C (hTc hx),
         mem_normalizer_iff_conjSub_eq.mp (hTNK hx)] at h6
       exact h6.symm)
   have hTNK'A : T ≤ Subgroup.normalizer
       ((Q3T8.Asc77.ExactLayer.exactCore c K' : Subgroup G) : Set G) :=
     fun x hx => mem_normalizer_iff_conjSub_eq.mpr (by
       have h6 := Q3T8.Asc77.ExactLayer.exactCore_conjSub x c K'
-      rw [Balance.Bootstrap.conj_eq_of_mem_centralizer_singleton (hTc hx),
+      rw [t_conj_of_mem_C (hTc hx),
         mem_normalizer_iff_conjSub_eq.mp (hTNK' hx)] at h6
       exact h6.symm)
   set Y : Subgroup G := Q3T8.Asc77.ExactLayer.exactLayer Ω c with hYdef
@@ -196,7 +198,7 @@ theorem Hyp21.centralizer_tz_le_normalizer_alpha
   have hmα : (n * x)⁻¹ * c' ∈ Subgroup.normalizer
       (alphaOf (Subgroup.closure ({u, z} : Set G)) : Set G) :=
     mem_normalizer_iff_conjSub_eq.mpr
-      (hs.conj_alpha_of_mem_centralizer h (T7A.mem_centralizer_of_conj_eq (h.std.hz.conj_eq hm)))
+      (hs.conj_alpha_of_mem_centralizer h (CGT.HaradaParrott80.mem_centralizer_of_conj_eq (h.std.hz.conj_eq hm)))
   have e : c' = (n * x) * ((n * x)⁻¹ * c') := by group
   rw [e]
   exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hnα hxN) hmα
@@ -243,7 +245,7 @@ theorem Hyp21.centralizer_u_le_normalizer_alpha
   have hmα : (n * x)⁻¹ * (c' * x₀) ∈ Subgroup.normalizer
       (alphaOf (Subgroup.closure ({u, z} : Set G)) : Set G) :=
     mem_normalizer_iff_conjSub_eq.mpr
-      (hs.conj_alpha_of_mem_centralizer h (T7A.mem_centralizer_of_conj_eq (hz.conj_eq hm)))
+      (hs.conj_alpha_of_mem_centralizer h (CGT.HaradaParrott80.mem_centralizer_of_conj_eq (hz.conj_eq hm)))
   have e : c' = ((n * x) * ((n * x)⁻¹ * (c' * x₀))) * x₀⁻¹ := by group
   rw [e]
   exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hnα hxN) hmα)
@@ -395,7 +397,7 @@ theorem Hyp21.normalizer_le_normalizer_alpha
     Subgroup.normalizer (K : Set G) ≤
       Subgroup.normalizer (alphaOf (Subgroup.closure ({u, z} : Set G)) : Set G) := fun _ hn =>
   mem_normalizer_iff_conjSub_eq.mpr (hs.conj_alpha_of_mem_centralizer h
-    (T7A.mem_centralizer_of_conj_eq (h.std.hz.conj_eq (mem_normalizer_iff_conjSub_eq.mp hn))))
+    (CGT.HaradaParrott80.mem_centralizer_of_conj_eq (h.std.hz.conj_eq (mem_normalizer_iff_conjSub_eq.mp hn))))
 
 theorem Hyp21.centralizer_tz_le_normalizer_alpha_of_M
     (h : Q3T8.Asc77.Hyp21 Ω K K' z u J t W)
@@ -421,7 +423,7 @@ theorem Hyp21.centralizer_tz_le_normalizer_alpha_of_M
   have hmα : (n * x)⁻¹ * c' ∈ Subgroup.normalizer
       (alphaOf (Subgroup.closure ({u, z} : Set G)) : Set G) :=
     mem_normalizer_iff_conjSub_eq.mpr
-      (hs.conj_alpha_of_mem_centralizer h (T7A.mem_centralizer_of_conj_eq (h.std.hz.conj_eq hm)))
+      (hs.conj_alpha_of_mem_centralizer h (CGT.HaradaParrott80.mem_centralizer_of_conj_eq (h.std.hz.conj_eq hm)))
   have e : c' = (n * x) * ((n * x)⁻¹ * c') := by group
   rw [e]
   exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hnα hxN) hmα
@@ -464,7 +466,7 @@ theorem Hyp21.centralizer_u_le_normalizer_alpha_of_M
   have hmα : (n * x)⁻¹ * (c' * x₀) ∈ Subgroup.normalizer
       (alphaOf (Subgroup.closure ({u, z} : Set G)) : Set G) :=
     mem_normalizer_iff_conjSub_eq.mpr
-      (hs.conj_alpha_of_mem_centralizer h (T7A.mem_centralizer_of_conj_eq (hz.conj_eq hm)))
+      (hs.conj_alpha_of_mem_centralizer h (CGT.HaradaParrott80.mem_centralizer_of_conj_eq (hz.conj_eq hm)))
   have e : c' = ((n * x) * ((n * x)⁻¹ * (c' * x₀))) * x₀⁻¹ := by group
   rw [e]
   exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ hnα hxN) hmα)
@@ -676,7 +678,7 @@ theorem Hyp21.involution_eq_of_mem_omegaNbr
   obtain ⟨R_J, hRJS, hP₃⟩ := exists_isPGroup_sup_sylow hP₂ hP₂N
   have hRJset : R_J ∈ RSet Ω := mem_RSet_of_isSylow2In hJΩ hRJS
 
-  obtain ⟨W₁, hW₁, hD⟩ := Q3T8.Asc77.exists_W_of_isPGroup (Q3T7.modU_toGen3 hΩ) hP₃
+  obtain ⟨W₁, hW₁, hD⟩ := Q3T8.Asc77.exists_W_of_isPGroup (Q3T6D.hypGen_of_modU hΩ) hP₃
   have hR₁D : R₁ ∈ DSet Ω W₁ :=
     hD R₁ hR₁ (le_sup_left.trans (le_sup_left.trans le_sup_left))
   have hRKD : R_K ∈ DSet Ω W₁ :=

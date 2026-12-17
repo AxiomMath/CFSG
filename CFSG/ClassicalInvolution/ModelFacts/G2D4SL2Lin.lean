@@ -4,6 +4,8 @@ public import CFSG.LieType.Chevalley.RankOneGaussian
 public import CFSG.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.ClassicalInvolution.SL2Facts
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public noncomputable section
 
@@ -16,32 +18,24 @@ section Conj
 
 variable {F : Type} [Field F]
 
-theorem gl_mul_inv (D : GL (Fin 2) F) :
-    (D : Matrix (Fin 2) (Fin 2) F) * ((D⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = 1 := by
-  rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-
-theorem gl_inv_mul (D : GL (Fin 2) F) :
-    ((D⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) * (D : Matrix (Fin 2) (Fin 2) F) = 1 := by
-  rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
-
 @[expose] def glConjSL (D : GL (Fin 2) F) : SL2 F →* SL2 F where
   toFun A := ⟨(D : Matrix (Fin 2) (Fin 2) F) * A *
     ((D⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F), by
       rw [det_mul, det_mul, A.2, mul_one]
-      have := congrArg det (gl_mul_inv D)
+      have := congrArg det (mul_glInv D)
       rwa [det_mul, det_one] at this⟩
   map_one' := by
     apply Subtype.ext
     show (D : Matrix (Fin 2) (Fin 2) F) * (1 : Matrix (Fin 2) (Fin 2) F) *
       ((D⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = 1
-    rw [mul_one, gl_mul_inv]
+    rw [mul_one, mul_glInv]
   map_mul' A B := by
     apply Subtype.ext
     show (D : Matrix (Fin 2) (Fin 2) F) * ((A : Matrix (Fin 2) (Fin 2) F) * B) *
       ((D⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
       ((D : Matrix (Fin 2) (Fin 2) F) * A * ((D⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F)) *
         ((D : Matrix (Fin 2) (Fin 2) F) * B * ((D⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F))
-    have h := gl_inv_mul D
+    have h := glInv_mul D
     calc (D : Matrix (Fin 2) (Fin 2) F) * ((A : Matrix (Fin 2) (Fin 2) F) * B) *
           ((D⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F)
         = (D : Matrix (Fin 2) (Fin 2) F) * A * (1 : Matrix (Fin 2) (Fin 2) F) * B *
@@ -251,21 +245,6 @@ section Quaternion
 
 variable {F : Type} [Field F]
 
-theorem exists_sq_add_sq_eq_neg_one [Finite F] (hodd : Odd (Nat.card F)) :
-    ∃ a b : F, a ^ 2 + b ^ 2 = -1 := by
-  classical
-  have := Fintype.ofFinite F
-  have hcard : Fintype.card F % 2 = 1 := by
-    rw [← Nat.card_eq_fintype_card]
-    exact Nat.odd_iff.mp hodd
-  obtain ⟨a, b, h⟩ := FiniteField.exists_root_sum_quadratic
-    (f := (Polynomial.X ^ 2 : Polynomial F))
-    (g := (Polynomial.X ^ 2 + Polynomial.C 1 : Polynomial F)) (by simp)
-    (by rw [Polynomial.degree_X_pow_add_C (by norm_num)]; simp) hcard
-  refine ⟨a, b, ?_⟩
-  simp at h
-  linear_combination h
-
 @[expose] def quatI : SL2 F := ⟨!![0, -1; 1, 0], by simp [det_fin_two]⟩
 
 @[expose] def quatJ {a b : F} (h : a ^ 2 + b ^ 2 = -1) : SL2 F :=
@@ -334,24 +313,14 @@ section Fix
 
 variable {F : Type} [Field F]
 
-theorem commute_conj_aux {R : Type*} [Monoid R] {ρ ρ' D i : R} (h1 : ρ' * ρ = 1)
-    (h : D * (ρ * i * ρ') = (ρ * i * ρ') * D) : (ρ' * D * ρ) * i = i * (ρ' * D * ρ) := by
-  have e : ρ * i * ρ' * ρ = ρ * i := by rw [mul_assoc (ρ * i), h1, mul_one]
-  calc ρ' * D * ρ * i = ρ' * D * (ρ * i) := by simp only [mul_assoc]
-    _ = ρ' * D * (ρ * i * ρ' * ρ) := by rw [e]
-    _ = ρ' * (D * (ρ * i * ρ')) * ρ := by simp only [mul_assoc]
-    _ = ρ' * ((ρ * i * ρ') * D) * ρ := by rw [h]
-    _ = (ρ' * ρ) * i * (ρ' * D * ρ) := by simp only [mul_assoc]
-    _ = i * (ρ' * D * ρ) := by rw [h1, one_mul]
-
 theorem glConjSL_eq_of_fix_quaternion {a b : F} (h : a ^ 2 + b ^ 2 = -1) (h2 : (2 : F) ≠ 0)
     (ρ : SL2 F) {D : GL (Fin 2) F}
     (hI : glConjSL D (ρ * quatI * ρ⁻¹) = ρ * quatI * ρ⁻¹)
     (hJ : glConjSL D (ρ * quatJ h * ρ⁻¹) = ρ * quatJ h * ρ⁻¹) : ∀ A, glConjSL D A = A := by
   have hDD : (D : Matrix (Fin 2) (Fin 2) F) * ((D⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) =
-    1 := gl_mul_inv D
+    1 := mul_glInv D
   have hDD' : ((D⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) * (D : Matrix (Fin 2) (Fin 2) F) =
-    1 := gl_inv_mul D
+    1 := glInv_mul D
   have hρ : ((ρ⁻¹ : SL2 F) : Matrix (Fin 2) (Fin 2) F) * (ρ : Matrix (Fin 2) (Fin 2) F) = 1 := by
     rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel]; rfl
   have hρ' : (ρ : Matrix (Fin 2) (Fin 2) F) * ((ρ⁻¹ : SL2 F) : Matrix (Fin 2) (Fin 2) F) = 1 := by
@@ -368,10 +337,10 @@ theorem glConjSL_eq_of_fix_quaternion {a b : F} (h : a ^ 2 + b ^ 2 = -1) (h2 : (
       _ = ((D : Matrix (Fin 2) (Fin 2) F) * X * ((D⁻¹ : GL (Fin 2) F) : Matrix (Fin 2) (Fin 2) F))
           * D := by simp only [Matrix.mul_assoc]
       _ = (X : Matrix (Fin 2) (Fin 2) F) * D := by rw [this]
-  have hIm := commute_conj_aux hρ (by
+  have hIm := b5_commute_of_conj hρ (by
     have := key _ hI
     simpa only [Matrix.SpecialLinearGroup.coe_mul] using this)
-  have hJm := commute_conj_aux hρ (by
+  have hJm := b5_commute_of_conj hρ (by
     have := key _ hJ
     simpa only [Matrix.SpecialLinearGroup.coe_mul] using this)
   obtain ⟨μ, hμ⟩ := scalar_of_commute_quat h h2 hIm hJm
@@ -447,5 +416,20 @@ theorem sl2_normal_le_center_or_eq_top [Finite F] (h4 : 4 ≤ Nat.card F) {N : S
     exact N.mul_mem (N.mul_mem (N.mul_mem hn₁ hn₂) (N.inv_mem hn₁)) (N.inv_mem hn₂)
 
 end Normal
+
+end CFSG.ClassicalInvolution.G2D4Models
+
+end
+
+namespace CFSG.ClassicalInvolution.G2D4Models
+open Matrix
+open scoped MatrixGroups
+set_option linter.unusedSectionVars false
+variable {F : Type} [Field F]
+
+public theorem diagGL_one : (diagGL (1 : Fˣ) : GL (Fin 2) F) = 1 := by
+  apply Units.ext
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [diagGL]
 
 end CFSG.ClassicalInvolution.G2D4Models

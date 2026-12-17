@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCatAssembly
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotEndSwap
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotParamMain
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRecognizeFieldFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,7 +29,7 @@ theorem false_of_working_four_le_of_inputs (hGLS : GLS3OddLieAutComponentsInput)
     (e : L ≃* StatedSp (m + 1) K) {t : G} (ht : orderOf t = 2)
     (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t) : False := by
   have hK4 : 4 ≤ Nat.card K := (LinearPilot.four_le_card_iff_two_le hKc).2 hf
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hcat : Sp2mCatalogueClausesAt m :=
     sp2mCatalogueClausesAt_of_inputs hGLS (hX m hm) hMinn hMcomp (hres m hm)
   obtain ⟨κ, hκ, hfield, hswap⟩ := exists_rootKindSp_param hcat hset hKc hf (by omega) e htC ht

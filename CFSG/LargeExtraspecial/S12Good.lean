@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S3Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,18 +16,6 @@ open Subgroup
 @[expose] def S12NoNormalTwo {X : Type*} [Group X] (H : Subgroup X) : Prop :=
   ∀ P : Subgroup X, P ≤ H → IsPGroup 2 P → H ≤ normalizer (P : Set X) → P = ⊥
 
-theorem s12_le_normalizer_sup {X : Type*} [Group X] {H P₁ P₂ : Subgroup X}
-    (h₁ : H ≤ normalizer (P₁ : Set X)) (h₂ : H ≤ normalizer (P₂ : Set X)) :
-    H ≤ normalizer ((P₁ ⊔ P₂ : Subgroup X) : Set X) := by
-  intro h hh
-  rw [mem_normalizer_iff_map_conj_eq, Subgroup.map_sup]
-  rw [mem_normalizer_iff_map_conj_eq.mp (h₁ hh), mem_normalizer_iff_map_conj_eq.mp (h₂ hh)]
-
-theorem s12_mem_map_conj_iff {X : Type*} [Group X] {Q : Subgroup X} {k y : X} :
-    y ∈ Q.map (MulAut.conj k).toMonoidHom ↔ k⁻¹ * y * k ∈ Q := by
-  rw [Subgroup.mem_map_equiv]
-  simp [MulAut.conj_symm_apply]
-
 theorem S12NoNormalTwo.of_normal {X : Type*} [Group X] [Finite X] {K H : Subgroup X}
     (hK : S12NoNormalTwo K) (hHK : H ≤ K) (hN : K ≤ normalizer (H : Set X)) :
     S12NoNormalTwo H := by
@@ -36,7 +26,7 @@ theorem S12NoNormalTwo.of_normal {X : Type*} [Group X] [Finite X] {K H : Subgrou
   have hne : F.Nonempty := ⟨P, hPF⟩
   have hdir : DirectedOn (· ≤ ·) F := by
     rintro Q₁ ⟨h1H, h1p, h1N⟩ Q₂ ⟨h2H, h2p, h2N⟩
-    refine ⟨Q₁ ⊔ Q₂, ⟨sup_le h1H h2H, ?_, s12_le_normalizer_sup h1N h2N⟩, le_sup_left,
+    refine ⟨Q₁ ⊔ Q₂, ⟨sup_le h1H h2H, ?_, le_normalizer_sup' h1N h2N⟩, le_sup_left,
       le_sup_right⟩
     exact IsPGroup.to_sup_of_normal_right' h1p h2p (le_trans h1H h2N)
   set O := sSup F with hO
@@ -63,7 +53,7 @@ theorem S12NoNormalTwo.of_normal {X : Type*} [Group X] [Finite X] {K H : Subgrou
           simpa using this
         rw [mem_normalizer_iff]
         intro y
-        rw [s12_mem_map_conj_iff, s12_mem_map_conj_iff]
+        rw [mem_map_conj_iff', mem_map_conj_iff']
         have e : k⁻¹ * (h * y * h⁻¹) * k =
             (k⁻¹ * h * k) * (k⁻¹ * y * k) * (k⁻¹ * h * k)⁻¹ := by group
         rw [e]

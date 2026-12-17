@@ -13,6 +13,7 @@ import all CFSG.RankThree.PartOne.KS.PKit
 import all Certificates.Data.CFSGNative.MonsterB.Co2Chain
 import all Init.Data.Nat.Fold
 import all Init.Data.Range.Basic
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -26,10 +27,6 @@ set_option maxRecDepth 1000000
 
 #kc_forall_chunks nodes_c (fun k => (List.range' (61 * k) 61).all nodeF = true) 2
   CertificateChecks.KernelCensus.M12K.kN 61
-
-theorem getElem!_map_lt {α β : Type} [Inhabited α] [Inhabited β] (a : Array α) (f : α → β)
-    {k : Nat} (hk : k < a.size) : (a.map f)[k]! = f a[k]! := by
-  rw [getElem!_pos (a.map f) k (by simpa using hk), Array.getElem_map, getElem!_pos a k hk]
 
 theorem m12_ok : ∃ (sG roots : Array ℕ) (nodes : Array NodeP) (cS : ArrCertP)
     (wcs : Array (Array ArrCertP)) (excs : List ExcRefP),
@@ -62,7 +59,7 @@ theorem m12_ok : ∃ (sG roots : Array ℕ) (nodes : Array NodeP) (cS : ArrCertP
     rw [Array.size_map] at hk
     have h := List.all_eq_true.1 kG k (List.mem_range.2 hk)
     simp only [Bool.and_eq_true] at h
-    rw [getElem!_map_lt _ _ hk]
+    rw [CFSG.getElem!_map_lt _ _ hk]
     have := inRP_eq h.1 (pvalid_of_penumOK kS hk)
     unfold inRP m12InR at this
     rw [← this]

@@ -5,6 +5,7 @@ public import CFSG.LieType.BorelTits.Basic
 public import CFSG.RankThree.GF2n.Tim77Prop24Conj
 public import CFSG.CGT.Timmesfeld75.Config
 public import CFSG.LargeExtraspecial.S9TIX
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -23,11 +24,6 @@ theorem t75_conjSubgroup_eq (T : Subgroup G) (g : G) :
   simp
 
 omit [Finite G] in
-private theorem conjSubgroup_inf (g : G) (U V : Subgroup G) :
-    conjSubgroup (U ⊓ V) g = conjSubgroup U g ⊓ conjSubgroup V g :=
-  Subgroup.map_inf_eq U V (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective
-
-omit [Finite G] in
 theorem card_conjSubgroup' (g : G) (T : Subgroup G) :
     Nat.card (conjSubgroup T g) = Nat.card T :=
   Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
@@ -38,7 +34,7 @@ theorem inf_conjSubgroup_eq_bot_or_eq {V : Subgroup G} (hTI : CFSG.CGT.Timmesfel
   set A := conjSubgroup V a with hA
   set B := conjSubgroup V b with hB
   have hmap : conjSubgroup (A ⊓ B) a⁻¹ = conjSubgroup A a⁻¹ ⊓ conjSubgroup B a⁻¹ :=
-    conjSubgroup_inf a⁻¹ A B
+    conjSubgroup_inf_eq a⁻¹ A B
   have hA' : conjSubgroup A a⁻¹ = V := by
     rw [hA, conjSubgroup_conjSubgroup, mul_inv_cancel, conjSubgroup_one]
   have hB'' : conjSubgroup B a⁻¹ = conjSubgroup V (b * a⁻¹) := by
@@ -141,13 +137,6 @@ theorem commute_mem_normalizer {V : Subgroup G} (hTI : CFSG.CGT.Timmesfeld75.IsT
       exact hc
 
 omit [Finite G] in
-theorem isElemAbelian_conjSubgroup' {V : Subgroup G} (hV : IsElemAbelian 2 V) (g : G) :
-    IsElemAbelian 2 (conjSubgroup V g) := by
-  have h := CFSG.CGT.Timmesfeld75.isElemAbelian_conjSubgroup hV g⁻¹
-  rw [t75_conjSubgroup_eq] at h
-  simpa using h
-
-omit [Finite G] in
 theorem isTI_conj {V : Subgroup G} (hTI : CFSG.CGT.Timmesfeld75.IsTI V) (g : G) :
     CFSG.CGT.Timmesfeld75.IsTI (conjSubgroup V g) := by
   have h := CFSG.RankThree.GF2n.isTI_conjSubgroup hTI g⁻¹
@@ -227,7 +216,7 @@ omit [Finite G] in
 private theorem commute_commutator_of_mem_normalizer {V : Subgroup G}
     (hV : IsElemAbelian 2 V) {v b : G} (hv : v ∈ V) (hb2 : b * b = 1)
     (hbN : b ∈ normalizer (V : Set G)) : b * ⁅v, b⁆ = ⁅v, b⁆ * b := by
-  have hv2 : v * v = 1 := CFSG.CGT.Timmesfeld75.elemAbelian_mul_self hV hv
+  have hv2 : v * v = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hV hv
   have hcV : ⁅v, b⁆ ∈ V := by
     rw [commutatorElement_def]
     have h1 : b * v * b⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp hbN v).mp hv
@@ -235,12 +224,12 @@ private theorem commute_commutator_of_mem_normalizer {V : Subgroup G}
     have e : v * b * v⁻¹ * b⁻¹ = v * (b * v⁻¹ * b⁻¹) := by group
     rw [e]
     exact V.mul_mem hv h2
-  have hc2 : ⁅v, b⁆ * ⁅v, b⁆ = 1 := CFSG.CGT.Timmesfeld75.elemAbelian_mul_self hV hcV
+  have hc2 : ⁅v, b⁆ * ⁅v, b⁆ = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hV hcV
   have hcV' : ⁅b, v⁆ ∈ V := by
     rw [commutatorElement_def]
     have h1 : b * v * b⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp hbN v).mp hv
     exact V.mul_mem h1 (V.inv_mem hv)
-  have hcc : ⁅b, v⁆ * ⁅b, v⁆ = 1 := CFSG.CGT.Timmesfeld75.elemAbelian_mul_self hV hcV'
+  have hcc : ⁅b, v⁆ * ⁅b, v⁆ = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hV hcV'
   obtain ⟨hbc, -⟩ :=
     CFSG.LargeExtraspecial.S9.TIX.commute_commutator_of_involutions hb2 hv2 rfl hcc
   have hinv : ⁅v, b⁆ = ⁅b, v⁆⁻¹ := by
@@ -262,7 +251,7 @@ theorem commutator_mem_nVSub {V : Subgroup G} (hV : IsElemAbelian 2 V)
   have hbW : b ∈ conjSubgroup V g := (mem_bSub.mp hb).1
   have hbN : b ∈ normalizer V := (mem_bSub.mp hb).2
   have hb2 : b * b = 1 :=
-    CFSG.CGT.Timmesfeld75.elemAbelian_mul_self (isElemAbelian_conjSubgroup' hV g) hbW
+    Sporadic.Co2Heavy.mul_self_of_isElemAbelian (Quasithin.conjSubgroup_isElemAbelian hV g) hbW
   have hcV : ⁅v, b⁆ ∈ V := by
     rw [commutatorElement_def]
     have h2 : b * v⁻¹ * b⁻¹ ∈ V := (Subgroup.mem_normalizer_iff.mp hbN v⁻¹).mp (V.inv_mem hv)
@@ -286,7 +275,7 @@ theorem commutator_mem_bSub {V : Subgroup G} (hV : IsElemAbelian 2 V)
     (hw : w ∈ conjSubgroup V g) (hu : u ∈ nVSub V g) : ⁅w, u⁆ ∈ bSub V g := by
   have huV : u ∈ V := (mem_nVSub.mp hu).1
   have huN : u ∈ normalizer (conjSubgroup V g) := (mem_nVSub.mp hu).2
-  have hu2 : u * u = 1 := CFSG.CGT.Timmesfeld75.elemAbelian_mul_self hV huV
+  have hu2 : u * u = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hV huV
   have hcW : ⁅w, u⁆ ∈ conjSubgroup V g := by
     rw [commutatorElement_def]
     have h1 : u * w⁻¹ * u⁻¹ ∈ conjSubgroup V g :=
@@ -298,7 +287,7 @@ theorem commutator_mem_bSub {V : Subgroup G} (hV : IsElemAbelian 2 V)
   · subst hu1
     simp [commutatorElement_def]
   · have hcomm : u * ⁅w, u⁆ = ⁅w, u⁆ * u :=
-      commute_commutator_of_mem_normalizer (isElemAbelian_conjSubgroup' hV g) hw hu2 huN
+      commute_commutator_of_mem_normalizer (Quasithin.conjSubgroup_isElemAbelian hV g) hw hu2 huN
     exact centralizer_le_normalizer_of_isTI hTI huV hu1
       (Subgroup.mem_centralizer_iff.mpr fun y hy => by
         rw [Set.mem_singleton_iff] at hy
@@ -322,8 +311,8 @@ theorem exists_mul_of_mem_sup_nVSub_bSub {V : Subgroup G} (hV : IsElemAbelian 2 
       rw [hfix u hu]
       exact hu
     · intro hu
-      have hb2 : b * b = 1 := CFSG.CGT.Timmesfeld75.elemAbelian_mul_self
-        (isElemAbelian_conjSubgroup' hV g) (mem_bSub.mp hb).1
+      have hb2 : b * b = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian
+        (Quasithin.conjSubgroup_isElemAbelian hV g) (mem_bSub.mp hb).1
       have h2 : b * (b * u * b⁻¹) * b⁻¹ = b * u * b⁻¹ := hfix _ hu
       rw [show b * (b * u * b⁻¹) * b⁻¹ = u by
             rw [show b * (b * u * b⁻¹) * b⁻¹ = (b * b) * u * (b⁻¹ * b⁻¹) by group,
@@ -342,7 +331,7 @@ theorem isElemAbelian_sup_nVSub_bSub {V : Subgroup G} (hV : IsElemAbelian 2 V)
   have hUab : ∀ a ∈ nVSub V g, ∀ b ∈ nVSub V g, a * b = b * a := fun a ha b hb =>
     CFSG.CGT.Timmesfeld75.elemAbelian_mul_comm hV (mem_nVSub.mp ha).1 (mem_nVSub.mp hb).1
   have hBab : ∀ a ∈ bSub V g, ∀ b ∈ bSub V g, a * b = b * a := fun a ha b hb =>
-    CFSG.CGT.Timmesfeld75.elemAbelian_mul_comm (isElemAbelian_conjSubgroup' hV g)
+    CFSG.CGT.Timmesfeld75.elemAbelian_mul_comm (Quasithin.conjSubgroup_isElemAbelian hV g)
       (mem_bSub.mp ha).1 (mem_bSub.mp hb).1
   have hUB : ∀ u ∈ nVSub V g, ∀ b ∈ bSub V g, u * b = b * u := fun u hu b hb =>
     nVSub_comm_bSub hTI hg hu hb
@@ -360,9 +349,9 @@ theorem isElemAbelian_sup_nVSub_bSub {V : Subgroup G} (hV : IsElemAbelian 2 V)
       _ = v * (v' * u) * u' := by rw [(hUB u hu v' hv').symm]
       _ = (v * v') * (u * u') := by group
   · obtain ⟨u, hu, b, hb, rfl⟩ := exists_mul_of_mem_sup_nVSub_bSub hV hTI hg hx
-    have hu2 : u * u = 1 := CFSG.CGT.Timmesfeld75.elemAbelian_mul_self hV (mem_nVSub.mp hu).1
-    have hb2 : b * b = 1 := CFSG.CGT.Timmesfeld75.elemAbelian_mul_self
-      (isElemAbelian_conjSubgroup' hV g) (mem_bSub.mp hb).1
+    have hu2 : u * u = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hV (mem_nVSub.mp hu).1
+    have hb2 : b * b = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian
+      (Quasithin.conjSubgroup_isElemAbelian hV g) (mem_bSub.mp hb).1
     have hUBcomm : u * b = b * u := nVSub_comm_bSub hTI hg hu hb
     calc (u * b) ^ 2 = (u * b) * (u * b) := by rw [pow_two]
       _ = u * (b * u) * b := by group
@@ -394,7 +383,7 @@ theorem sup_le_normalizer_sup_nVSub_bSub {V : Subgroup G} (hV : IsElemAbelian 2 
     intro w hw y hy
     obtain ⟨u, hu, b, hb, rfl⟩ := exists_mul_of_mem_sup_nVSub_bSub hV hTI hg hy
     have hwb : w * b * w⁻¹ = b := by
-      rw [CFSG.CGT.Timmesfeld75.elemAbelian_mul_comm (isElemAbelian_conjSubgroup' hV g) hw
+      rw [CFSG.CGT.Timmesfeld75.elemAbelian_mul_comm (Quasithin.conjSubgroup_isElemAbelian hV g) hw
         (mem_bSub.mp hb).1]
       group
     have hc : ⁅w, u⁆ ∈ bSub V g := commutator_mem_bSub hV hTI hw hu
@@ -426,7 +415,7 @@ theorem sup_nVSub_bSub_le_pCoreOf {V : Subgroup G} (hV : IsElemAbelian 2 V)
       · exact (inf_le_left : nVSub V g ≤ V).trans le_sup_left
       · exact (inf_le_left : bSub V g ≤ conjSubgroup V g).trans le_sup_right)
     (sup_le_normalizer_sup_nVSub_bSub hV hTI hg)
-    (CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian
+    (G92.isPGroup_two_of_elem
       (isElemAbelian_sup_nVSub_bSub hV hTI hg))
 
 omit [Finite G] in
@@ -460,8 +449,8 @@ private theorem two_conj_eq_or_comm_conj {V : Subgroup G} (hV : IsElemAbelian 2 
         conjSubgroup V b = conjSubgroup (conjSubgroup V a) y := by
   let A := conjSubgroup V a
   let B := conjSubgroup V b
-  have hAelem : IsElemAbelian 2 A := isElemAbelian_conjSubgroup' hV a
-  have hBelem : IsElemAbelian 2 B := isElemAbelian_conjSubgroup' hV b
+  have hAelem : IsElemAbelian 2 A := Quasithin.conjSubgroup_isElemAbelian hV a
+  have hBelem : IsElemAbelian 2 B := Quasithin.conjSubgroup_isElemAbelian hV b
   have hATI : CFSG.CGT.Timmesfeld75.IsTI A := isTI_conj hTI a
   have hBTI : CFSG.CGT.Timmesfeld75.IsTI B := isTI_conj hTI b
   have hA75 : A = CFSG.CGT.Timmesfeld75.conjSubgroup a⁻¹ V := by
@@ -488,7 +477,7 @@ private theorem two_conj_eq_or_comm_conj {V : Subgroup G} (hV : IsElemAbelian 2 
         have : (u : G) ∈ A ⊓ normalizer (B : Set G) := by rw [hL]; exact huA
         exact (Subgroup.mem_inf.mp this).2
       have hu2 : (u : G) * (u : G) = 1 :=
-        CFSG.CGT.Timmesfeld75.elemAbelian_mul_self hAelem huA
+        Sporadic.Co2Heavy.mul_self_of_isElemAbelian hAelem huA
       have hBne : B ≠ ⊥ := by
         intro h
         apply hAne
@@ -499,7 +488,7 @@ private theorem two_conj_eq_or_comm_conj {V : Subgroup G} (hV : IsElemAbelian 2 
         rw [← hcard] at h1
         exact Subgroup.card_eq_one.mp h1
       have hBsq : ∀ x ∈ B, x * x = 1 := fun x hx =>
-        CFSG.CGT.Timmesfeld75.elemAbelian_mul_self hBelem hx
+        Sporadic.Co2Heavy.mul_self_of_isElemAbelian hBelem hx
       obtain ⟨x, hxB, hx1, hux⟩ :=
         CFSG.LargeExtraspecial.S9.TIX.exists_ne_one_commute hBsq hBne huN hu2
       have hxN : x ∈ normalizer (A : Set G) :=
@@ -603,9 +592,9 @@ theorem not_isPGroup_sup_of_odd {V : Subgroup G} (hV : IsElemAbelian 2 V)
   have h1 : orderOf (v * x) = 1 :=
     ((Nat.coprime_two_right.2 hodd).pow_right k).eq_one_of_dvd hk'
   have hvx : v * x = 1 := orderOf_eq_one_iff.mp h1
-  have hv2 : v * v = 1 := CFSG.CGT.Timmesfeld75.elemAbelian_mul_self hV hv
-  have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right (CFSG.CGT.Timmesfeld75.elemAbelian_mul_self
-    (isElemAbelian_conjSubgroup' hV g) hx)
+  have hv2 : v * v = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hV hv
+  have hxinv : x⁻¹ = x := inv_eq_of_mul_eq_one_right (Sporadic.Co2Heavy.mul_self_of_isElemAbelian
+    (Quasithin.conjSubgroup_isElemAbelian hV g) hx)
   have hvx' : v = x := by
     have h : x = v := by
       have h := eq_inv_of_mul_eq_one_right hvx
@@ -615,5 +604,22 @@ theorem not_isPGroup_sup_of_odd {V : Subgroup G} (hV : IsElemAbelian 2 V)
   have hvbot : v ∈ (⊥ : Subgroup G) := by rw [← hbot]; exact ⟨hv, hvx' ▸ hx⟩
   rw [Subgroup.mem_bot] at hvbot
   exact hvU (by rw [hvbot]; exact (nVSub V g).one_mem)
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin
+open CFSG.Open
+open Subgroup
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.LocalAnalysis.WeakClosure81.nineTwoA_isElemAbelian_of_mem_omegaSet {V H E U : Subgroup G} (hV : IsElemAbelian 2 V)
+    (hU : U ∈ omegaSet V H E) : IsElemAbelian 2 U := by
+  obtain ⟨g, rfl, -, -⟩ := mem_omegaSet.mp hU
+  exact Quasithin.conjSubgroup_isElemAbelian hV g
 
 end CFSG.LocalAnalysis.WeakClosure81

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem528Blocks
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalLem528SKG
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_16
 
 public section
 
@@ -88,9 +91,9 @@ theorem not_a38Types_of_card
   rintro (⟨n, hn⟩ | ⟨n, hn⟩ | hn | ⟨p, hp, hp3, hn⟩)
   · obtain ⟨hn1, hc⟩ := Vol2.Ch11.SecA.card_of_isPSL_two_two hn
     rw [hX, show (2520 : ℕ) = 2 ^ 3 * 315 by norm_num] at hc
-    obtain ⟨rfl, h2⟩ := two_pow_mul_odd_inj (by decide) (odd_oSL2 hn1) hc
+    obtain ⟨rfl, h2⟩ := two_pow_mul_odd_eq (by decide) (odd_oSL2 hn1) hc
     exact absurd h2 (by decide)
-  · exact not_three_dvd_card_of_isSz hn (by rw [hX]; decide)
+  · exact A6.SzCase.not_three_dvd_of_isSz hn (by rw [hX]; decide)
   · have hsp : ∀ {s : TauCeti.SporadicName} {N : ℕ}, Nat.card (NativeSporadic.Carrier s) = N →
         IsSporadic s X → Nat.card X = N := fun hN ⟨e⟩ => (Nat.card_congr e.toEquiv).trans hN
     have := hsp (s := .J1) (N := 175560) CFSG.Sporadic.J1.card_J1 hn
@@ -107,26 +110,6 @@ theorem not_a38Types_of_card
     interval_cases p <;> norm_num at h2
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem eq_one_of_forall_commute_a7 {σ : alternatingGroup (Fin 7)}
-    (h : ∀ τ : alternatingGroup (Fin 7), σ * τ = τ * σ) : σ = 1 := by
-  have hs : IsSimpleGroup (alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by norm_num)
-  have hσ : σ ∈ Subgroup.center (alternatingGroup (Fin 7)) :=
-    Subgroup.mem_center_iff.mpr fun τ => (h τ).symm
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (alternatingGroup (Fin 7)))
-    with hb | ht
-  · rw [hb] at hσ
-    exact Subgroup.mem_bot.mp hσ
-  · exfalso
-    set u : alternatingGroup (Fin 7) :=
-      ⟨Equiv.swap 0 1 * Equiv.swap 1 2, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩
-    set v : alternatingGroup (Fin 7) :=
-      ⟨Equiv.swap 1 2 * Equiv.swap 2 3, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩
-    have huv := Subgroup.mem_center_iff.mp (ht ▸ Subgroup.mem_top u) v
-    have := congrArg Subtype.val huv
-    revert this
-    decide
 
 omit [Finite G] in
 theorem exists_induced_aut {Kh : Subgroup G} (α : ↥Kh →* alternatingGroup (Fin 7))
@@ -267,7 +250,7 @@ theorem false_of_a7_of
       rw [e1, map_mul, map_mul, map_inv] at h1
       calc α ⟨x, hx⟩ * α k = (α ⟨x, hx⟩ * α k * (α ⟨x, hx⟩)⁻¹) * α ⟨x, hx⟩ := by group
         _ = α k * α ⟨x, hx⟩ := by rw [← h1]
-    have h1 := eq_one_of_forall_commute_a7 hcent
+    have h1 := alternatingSeven_eq_one_of_commute hcent
     have hxR : x ∈ R := (hαR ⟨x, hx⟩).mp h1
     obtain ⟨t, ht⟩ := hR2 ⟨x, hxR⟩
     have ht' : x ^ 2 ^ t = 1 := congrArg Subtype.val ht

@@ -121,7 +121,7 @@ theorem exists_localized_factors {P : Sylow 3 G} {M H R L : Subgroup G}
     obtain ⟨k₀, hk₀, hL'⟩ := L'.2
     have hconj : (L'.1).map (MulAut.conj (k' : G)).toMonoidHom =
         L.map (MulAut.conj ((k' : G) * k₀)).toMonoidHom := by
-      rw [hL', map_conj_mul_eq]
+      rw [hL', RankThreeEvenClassification.Helpers.subgroup_map_conj_mul]
     have hmem : (L'.1).map (MulAut.conj (k' : G)).toMonoidHom ∈
         {L'' : Subgroup G | ∃ k ∈ H ⊓ M, L'' = L.map (MulAut.conj k).toMonoidHom} :=
       ⟨(k' : G) * k₀, (H ⊓ M).mul_mem hkKM hk₀, hconj⟩

@@ -10,14 +10,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique S126
 
 attribute [local instance] commGroupOfFact
 
-theorem conjSub_le_of_mem_normalizer_L32S2 {G : Type} [Group G] {X I : Subgroup G} {x : G}
-    (hx : x ∈ Subgroup.normalizer (X : Set G)) (hIX : I ≤ X) :
-    CFSG.Quasithin.conjSub x I ≤ X := by
-  intro y hy
-  rw [CFSG.Quasithin.mem_conjSub] at hy
-  have h1 := (Subgroup.mem_normalizer_iff.mp hx _).mp (hIX hy)
-  simpa [mul_assoc] using h1
-
 theorem binaryNaturalSL_transport_L32S2 {G : Type} [Group G] (V₁ K J IH IH' : Subgroup G)
     (e : IH = IH') (E : IsElemAbelian 2 (tildeOf V₁ IH))
     (E' : IsElemAbelian 2 (tildeOf V₁ IH')) :
@@ -107,7 +99,7 @@ theorem leafBridge_holds : LeafBridge := by
     (CFSG.Quasithin.le_normalizer_conjClosure I H) hV₁I hIIH x
   rw [hkey] at hinf hsup
   have hJ : CFSG.Quasithin.conjSub (x : G) I ≤ conjClosure I H :=
-    conjSub_le_of_mem_normalizer_L32S2 (CFSG.Quasithin.le_normalizer_conjClosure I H x.2) hIIH
+    zl_conj_le (CFSG.Quasithin.le_normalizer_conjClosure I H x.2) hIIH
   refine ⟨(x : G), Subgroup.mem_subgroupOf.mp hxT,
     tildeOf_inf_eq_bot_of_subM_L32S2 hIIH hinf, ?_, ?_⟩
   · have hsupU := tildeOf_sup_eq_of_subM_L32S2 hIIH hJ hsup

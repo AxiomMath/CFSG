@@ -36,7 +36,7 @@ theorem asc82Lemma56_of (h52b : Asc82Lemma52b) (h55 : Asc82Lemma55) (tab : Asc82
       rw [htb]
       group
     · have := inducesTypeSome_conjugate hβ g₀⁻¹
-      rwa [conjugate_conjugate_inv, inv_inv] at this
+      rwa [Quasithin.H13.conjugate_conjugate_inv', inv_inv] at this
   · exact ⟨g₁⁻¹ * t * g₁, ⟨g₁, rfl⟩, hall g₁ hC hne⟩
 
 end CFSG.OddStandard.SmallF3.Omega

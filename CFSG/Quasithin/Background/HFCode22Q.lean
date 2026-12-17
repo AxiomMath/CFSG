@@ -17,7 +17,7 @@ theorem two_lt_qOf_code22_self
   have hLL : IsOver L L := ⟨le_rfl, Subgroup.le_normalizer⟩
   obtain ⟨e, he⟩ := code22_std h
   refine two_lt_qOf_of_forall fun A hA hq => ?_
-  have hc := card_eq_two_pow_rk hA.isElemAbelian2
+  have hc := B1.card_elemAbelian hA.isElemAbelian2
   have hk := code22_card_le hLL h hA.1 hA.isElemAbelian2 hc
   obtain ⟨g, l, hind, hpred, hchain⟩ := exists_chainModel psiC22 rhoC10_mog22plus_injective
     phi22 (T22s2.toSub_injective _ _) card_T22s2 (fun _ h1 h2 => T22s2.mem_invols h1 h2)

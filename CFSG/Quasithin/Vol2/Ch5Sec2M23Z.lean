@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec2M23G0Ext
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C123Alt7
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 

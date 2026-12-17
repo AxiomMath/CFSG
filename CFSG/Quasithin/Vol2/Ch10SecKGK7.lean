@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecCFacts2
 public import CFSG.Quasithin.Vol2.Ch11SecQ9bKGC
 public import CFSG.LieType.Simplicity.Classical
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_5
 
 public section
 
@@ -30,7 +31,7 @@ theorem factK7_holds : FactK7 := by
       card_alternatingGroup, Fintype.card_fin]
     rfl
   cases s
-  · have h := card_mul_gcd_of_isPSU3 hX
+  · have h := B69.card_psu_three_mul hX
     generalize r ^ e = q at h
     have hd1 : 1 ≤ Nat.gcd 3 (q + 1) := Nat.gcd_pos_of_pos_left _ (by norm_num)
     have hd3 : Nat.gcd 3 (q + 1) ≤ 3 := Nat.gcd_le_left _ (by norm_num)

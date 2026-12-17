@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.QuasithinUnique.CharTwoTransport
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftBlockTransferHyp
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15O1218
 import CFSG.Quasithin.Background.C58Push
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -56,7 +58,7 @@ theorem exists_char_normal_of_l34_sup_pCoreOf
   have hcharX : CFSG.QuasithinUnique.CharTwo X :=
     CFSG.QuasithinUnique.CharTwo.of_pCoreOf_le hcharH hXH (hO2HleR.trans hRX)
   have hcharTop : CFSG.QuasithinUnique.CharTwo (⊤ : Subgroup ↥X) :=
-    CFSG.QuasithinUnique.Setup.Lift.charTwo_top hcharX
+    Quasithin.C58.charTwo_top_of_charTwo hcharX
   have hXO2 : X ≤ Subgroup.normalizer (CFSG.Open.pCoreOf 2 X : Set G) :=
     CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 X
   have hTK : T ≤ Subgroup.normalizer (K : Set G) := hTH.trans (hK 3 A H h)
@@ -101,7 +103,7 @@ theorem exists_char_normal_of_l34_sup_pCoreOf
     have hxmap : (x : G) ∈ (CFSG.Open.pCoreOf 2 (⊤ : Subgroup ↥X)).map X.subtype :=
       Subgroup.mem_map_of_mem _ hx
     rw [CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_map_subtype 2 X ⊤,
-      CFSG.QuasithinUnique.Setup.Lift.map_top_subtype] at hxmap
+      LieType.Chevalley.RootWeightDatum.top_map_subtype_eq] at hxmap
     exact hO2XleR hxmap
   have hK'odd : K' = Subgroup.closure {x : ↥X | x ∈ K' ∧ Odd (orderOf x)} := by
     apply Subgroup.map_injective X.subtype_injective
@@ -154,7 +156,7 @@ theorem exists_char_normal_of_l34_sup_pCoreOf
         refine ⟨⟨x, hxR⟩, Subgroup.mem_subgroupOf.mpr hxD, ?_⟩
         apply Subtype.ext
         exact hxy
-    have hchar := CFSG.Quasithin.C58.characteristic_map_mulEquiv hD'char eR
+    have hchar := characteristic_map_mulEquiv hD'char eR
     rwa [hDsub] at hchar
   ·
     have hXnorm : X ≤ Subgroup.normalizer (D'.map X.subtype : Set G) :=
@@ -177,13 +179,13 @@ theorem normalizer_pCoreOf_sup_le
     (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 (A ⊔ T)).to_le hDR
   have hDloc : IsTwoLocal (Subgroup.normalizer (D : Set G)) := ⟨D, hDne, hDp, rfl⟩
   obtain ⟨N, hNmax, hDN⟩ :=
-    CFSG.LocalAnalysis.RankThreeUC.S15.O1218Proof.exists_maxTwoLocal_ge hDloc
+    RankThreeUC.Section12.NonTI.exists_max_above hDloc
   have hKM : ¬ kSub 3 M H ≤ M :=
     not_kSub_le_of_not_pLayerIn_le (p := 3) (hL 3 A H h)
   have hND : N = H :=
     h.eq_of_isMaxTwoLocal_of_le_kSub hC3 hTwo hK hU hAK hKM hmax hNmax (hKD.trans hDN)
   have hNT :=
-    CFSG.section9_normalizer_le_normalizer_map_subtype_of_characteristic R (D.subgroupOf R)
+    normalizer_le_normalizer_map_characteristic R (D.subgroupOf R)
   have hDRmap : ((D.subgroupOf R).map R.subtype : Subgroup G) = D :=
     Subgroup.map_subgroupOf_eq_of_le hDR
   rw [hDRmap] at hNT

@@ -202,7 +202,7 @@ theorem Data.exists_local_conj (D : Data p f Ω S η β) {V U : Subgroup G} (hV 
       have h1 : y₀ * (y⁻¹ * w * y) * y₀⁻¹ ∈ conjSub y₀ V := conj_mem_conjSub hv
       rw [hy₀V] at h1
       exact h1
-    exact Subgroup.eq_of_le_of_card_ge hle (by rw [AscL62.natCard_conjSub, hU4, hV4])
+    exact Subgroup.eq_of_le_of_card_ge hle (by rw [NDB.NDBG.card_conjSub, hU4, hV4])
   refine ⟨y, hyV, fun A hAη hAV g hg => ?_, fun A hAβ hAU g hg => ?_⟩
   · exact (hyP g ((le_iSup₂ (f := fun A (_ : A ∈ {A : Subgroup G |
       (A ∈ η ∧ A ≠ V) ∨ (A ∈ β ∧ A ≠ U)}) => A) A (Or.inl ⟨hAη, hAV⟩)) hg)).symm

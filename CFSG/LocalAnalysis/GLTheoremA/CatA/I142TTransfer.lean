@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I142NChain
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I142NStep
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -65,7 +67,7 @@ theorem nonempty_quot_center_equiv (π : G →* H)
                 rw [commutatorElement_def]; group
             _ = ⁅x, a⁆ * ⁅x, b⁆ := by rw [hconj]) }
     have hperf : (⁅(⊤ : Subgroup ↥K), ⊤⁆ : Subgroup ↥K) = ⊤ :=
-      I142N.commutator_top_of_comm_self_eq hKp
+      Quasithin.H13.Ch4.E443.F4411.commutator_eq_top_of_perfect hKp
     have hχker : ⁅(⊤ : Subgroup ↥K), ⊤⁆ ≤ χ.ker := by
       rw [Subgroup.commutator_le]
       intro a _ b _
@@ -182,7 +184,7 @@ theorem exists_isComponentOf_fixA_lift (π : G →* H)
     rw [I142N.mem_fixA]
     intro a
     rw [← hc, I142N.mem_fixA.1 hx a]
-  have hperf : ⁅Kb, Kb⁆ = Kb := I142N.comm_self_eq_of_commutator_top hKb.2.2.1
+  have hperf : ⁅Kb, Kb⁆ = Kb := commutator_self_eq_of_commutator_eq_top hKb.2.2.1
   have hle : Kb ≤ (I142N.fixA ρ).map π := by
     have h1 : ⁅Kb, Kb⁆ ≤ ⁅I142N.fixA σ ⊓ π.range, I142N.fixA σ ⊓ π.range⁆ :=
       Subgroup.commutator_mono hKb.1 hKb.1
@@ -217,7 +219,7 @@ private theorem isComponentOf_comap_subtype {H : Subgroup G} {X : Subgroup ↥H}
   refine ⟨hle, hsub, ?_⟩
   have hmap : (K.comap H.subtype).map H.subtype = K :=
     Subgroup.map_comap_eq_self (f := H.subtype) (by rwa [Subgroup.range_subtype])
-  exact I142N.isQuasisimple_of_mulEquiv' (e := (Subgroup.equivMapOfInjective (K.comap H.subtype)
+  exact Open.IsQuasisimple.of_mulEquiv (e := (Subgroup.equivMapOfInjective (K.comap H.subtype)
     H.subtype H.subtype_injective).trans (MulEquiv.subgroupCongr hmap)) hK.2.2
 
 private theorem cplus_of_comap_subtype {H : Subgroup G} {K : Subgroup G} (hKH : K ≤ H)
@@ -258,7 +260,7 @@ theorem typesA_of_component (ρ : A →* MulAut S) (K₀ : Subgroup S)
   have hCP2 : I142N.CPlus (↥(K.comap K₀.subtype) ⧸ Subgroup.center ↥(K.comap K₀.subtype)) :=
     (cplus_iff_of_perfect_map (QuotientGroup.mk' (Subgroup.center ↥K₀))
       (fun g hg => (QuotientGroup.eq_one_iff g).1 hg)
-      (I142N.comm_self_eq_of_commutator_top hK'.2.2.1)).2 hCP1
+      (commutator_self_eq_of_commutator_eq_top hK'.2.2.1)).2 hCP1
   exact cplus_of_comap_subtype hKle hCP2
 
 end TypesTransfer
@@ -369,16 +371,16 @@ theorem typesA_iSup_coord {ι : Type} [Fintype ι] [DecidableEq ι] (ρ : A →*
       intro m hm
       exact (Subgroup.mem_centralizer_iff.1 (hcent hm) k hk').symm
     have hKleJ : K ≤ ⨆ j, (I142N.fixA ρ ⊓ H j) := by
-      calc K = ⁅K, K⁆ := (I142N.comm_self_eq_of_commutator_top hK.2.2.1).symm
+      calc K = ⁅K, K⁆ := (commutator_self_eq_of_commutator_eq_top hK.2.2.1).symm
         _ ≤ _ := (Subgroup.commutator_mono hK.1 hK.1).trans hcommY
     have hbot : K = ⊥ := by
       have h1 : ⁅K, K⁆ ≤ ⁅K, ⨆ j, (I142N.fixA ρ ⊓ H j)⁆ := Subgroup.commutator_mono le_rfl hKleJ
       rw [hbotcomm, le_bot_iff] at h1
       refine eq_bot_iff.2 ?_
-      rw [← I142N.comm_self_eq_of_commutator_top hK.2.2.1]
+      rw [← commutator_self_eq_of_commutator_eq_top hK.2.2.1]
       exact le_of_eq h1
     exact absurd hbot ((Subgroup.nontrivial_iff_ne_bot K).1
-      (I142N.nontrivial_of_isQuasisimple hK.2.2))
+      (CGT.Foote82.nontrivial_of_isQuasisimple_inh hK.2.2))
 
 omit [Finite S] in
 private theorem coordFun_fixA_coord {ι : Type} [Fintype ι] [DecidableEq ι]
@@ -493,11 +495,11 @@ theorem typesA_iSup_transitive {ι : Type} [Fintype ι] [DecidableEq ι]
     exact Subgroup.one_mem _
   have hKuinj : IsComponentOf (Ku.comap W.subtype) ⊤ := by
     apply isComponentOf_comap_subtype
-    rw [I142N.map_subtype_top]
+    rw [map_top_subtype_eq]
     exact hKu
   have hV : (⊤ : Subgroup ↥W).map ((I142N.coordPr H i₀).comp W.subtype) =
       I142N.fixA (ρ.comp (I142N.stabSub σ i₀).subtype) ⊓ H i₀ := by
-    rw [← Subgroup.map_map, I142N.map_subtype_top]
+    rw [← Subgroup.map_map, map_top_subtype_eq]
     exact map_coordPr_fixA ρ H σ hmap i₀ htrans
   have hKuV : (Ku.comap W.subtype).map ((I142N.coordPr H i₀).comp W.subtype) =
       Ku.map (I142N.coordPr H i₀) := by
@@ -523,7 +525,7 @@ theorem typesA_iSup_transitive {ι : Type} [Fintype ι] [DecidableEq ι]
         W.subtype_injective).trans (MulEquiv.subgroupCongr hmap2))).1 hCP2
   rw [← hKuK]
   exact (cplus_iff_of_perfect_map (I142N.piProd H hcomm) hk
-    (I142N.comm_self_eq_of_commutator_top hKu.2.2.1)).1 hCP3
+    (commutator_self_eq_of_commutator_eq_top hKu.2.2.1)).1 hCP3
 
 end Product
 

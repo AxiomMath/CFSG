@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Sec1Proof.ConjFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,66 +13,6 @@ open CFSG.OddStandard.HigherRank.G2Three.Sec1 CFSG.Open Subgroup
 open scoped commutatorElement
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
-
-omit [Finite Γ] in
-lemma conjSub_mul (a b : Γ) (H : Subgroup Γ) :
-    conjSub a (conjSub b H) = conjSub (a * b) H := by
-  have hf : (MulAut.conj a).toMonoidHom.comp (MulAut.conj b).toMonoidHom =
-      (MulAut.conj (a * b)).toMonoidHom := by
-    ext x
-    simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-  rw [conjSub, conjSub, conjSub, Subgroup.map_map, hf]
-
-omit [Finite Γ] in
-private lemma mem_normalizer_self {H : Subgroup Γ} {g : Γ} (hg : g ∈ H) :
-    g ∈ normalizer (H : Set Γ) := by
-  rw [Subgroup.mem_set_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact H.mul_mem (H.mul_mem hg hx) (H.inv_mem hg)
-  · intro hx
-    have := H.mul_mem (H.mul_mem (H.inv_mem hg) hx) hg
-    simpa [mul_assoc] using this
-
-omit [Finite Γ] in
-private lemma mem_normalizer_inf {A B : Subgroup Γ} {g : Γ}
-    (hA : g ∈ normalizer (A : Set Γ)) (hB : g ∈ normalizer (B : Set Γ)) :
-    g ∈ normalizer ((A ⊓ B : Subgroup Γ) : Set Γ) := by
-  rw [Subgroup.mem_set_normalizer_iff] at hA hB ⊢
-  intro x
-  constructor
-  · intro hx
-    exact ⟨(hA x).mp hx.1, (hB x).mp hx.2⟩
-  · intro hx
-    exact ⟨(hA x).mpr hx.1, (hB x).mpr hx.2⟩
-
-omit [Finite Γ] in
-private lemma mem_normalizer_centralizer {X : Subgroup Γ} {g : Γ}
-    (hg : g ∈ normalizer (X : Set Γ)) :
-    g ∈ normalizer ((Subgroup.centralizer (X : Set Γ) : Subgroup Γ) : Set Γ) := by
-  have fwd : ∀ {h x : Γ}, h ∈ normalizer (X : Set Γ) →
-      x ∈ Subgroup.centralizer (X : Set Γ) →
-      h * x * h⁻¹ ∈ Subgroup.centralizer (X : Set Γ) := by
-    intro h x hh hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro y hy
-    have hy' : h⁻¹ * y * h ∈ X := (Subgroup.mem_set_normalizer_iff.mp hh (h⁻¹ * y * h)).mpr (by
-      show h * (h⁻¹ * y * h) * h⁻¹ ∈ X
-      simpa [mul_assoc] using hy)
-    have hcomm := hx (h⁻¹ * y * h) hy'
-    calc y * (h * x * h⁻¹) = h * ((h⁻¹ * y * h) * x) * h⁻¹ := by group
-      _ = h * (x * (h⁻¹ * y * h)) * h⁻¹ := by rw [hcomm]
-      _ = (h * x * h⁻¹) * y := by group
-  rw [Subgroup.mem_set_normalizer_iff]
-  intro x
-  constructor
-  · exact fwd hg
-  · intro hx
-    have hginv : g⁻¹ ∈ normalizer (X : Set Γ) := inv_mem hg
-    have := fwd hginv hx
-    simpa [mul_assoc] using this
 
 omit [Finite Γ] in
 theorem card_invols_mul {L : Subgroup Γ} {u : Γ} (hu : u ∈ invols L)
@@ -203,10 +146,10 @@ omit [Finite Γ] in
 theorem mem_normalizer_cen {T : Subgroup Γ} {g : Γ} (hg : g ∈ normalizer (T : Set Γ)) :
     g ∈ normalizer ((cen T : Subgroup Γ) : Set Γ) := by
   have h2 : g ∈ normalizer ((Subgroup.centralizer (T : Set Γ) : Subgroup Γ) : Set Γ) :=
-    mem_normalizer_centralizer hg
+    mem_normalizer_centralizer_of_mem_normalizer hg
   have hcen : cen T = T ⊓ Subgroup.centralizer (T : Set Γ) := rfl
   rw [hcen]
-  exact mem_normalizer_inf hg h2
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hg h2
 
 omit [Finite Γ] in
 theorem normIn_cen_le {L B : Subgroup Γ} (hcen : centIn L (cen B) = B) :
@@ -214,13 +157,13 @@ theorem normIn_cen_le {L B : Subgroup Γ} (hcen : centIn L (cen B) = B) :
   intro g hg
   obtain ⟨hgL, hgN⟩ := hg
   refine ⟨hgL, ?_⟩
-  have hgLnorm : g ∈ normalizer (L : Set Γ) := mem_normalizer_self hgL
+  have hgLnorm : g ∈ normalizer (L : Set Γ) := a_mem_norm_of_mem hgL
   have hgCnorm : g ∈ normalizer
       ((Subgroup.centralizer (cen B : Set Γ) : Subgroup Γ) : Set Γ) :=
-    mem_normalizer_centralizer hgN
+    mem_normalizer_centralizer_of_mem_normalizer hgN
   have hB : B = L ⊓ Subgroup.centralizer (cen B : Set Γ) := hcen.symm
   rw [hB]
-  exact mem_normalizer_inf hgLnorm hgCnorm
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hgLnorm hgCnorm
 
 omit [Finite Γ] in
 theorem normIn_le_normIn_cen {L B : Subgroup Γ} : normIn L B ≤ normIn L (cen B) := by

@@ -96,9 +96,6 @@ theorem card_wr [Finite Q] (hQ : Nat.card Q = 2) : Nat.card (Perm (Fin 5) ≀ᵣ
     Fintype.card_fin, hQ]
   rfl
 
-theorem natCard_qTwo : Nat.card (Multiplicative (ZMod 2)) = 2 := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
-
 end C11AmS
 
 end CFSG.Quasithin.Vol2.Ch10.SecB

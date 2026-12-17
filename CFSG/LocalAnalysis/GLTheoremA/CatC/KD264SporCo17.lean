@@ -7,9 +7,11 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.GFR2SporCo1
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.Co1Seven
 public import CFSG.Sporadic.Schreier.Co1SplitMono
 public import CFSG.Sporadic.Bridge.Co1Surj
-public import Certificates.Certificate10144
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431SporAux.Assembly
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264RowData
+import Certificates.Kernel.Co1SevenK.PerfGlue
+public import Certificates.Data.Co1SevenPerfect
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -34,7 +36,7 @@ theorem perf_parts :
       word (gDag Native.aR Native.bR).1 (gDag Native.aR Native.bR).2.1 sWords[0]! ≠ one () ∧
       ∀ i < 6, (sIdx[i]!).1 < 6 ∧ (sIdx[i]!).2 < 6 ∧
         perfAt (gDag Native.aR Native.bR).1 (gDag Native.aR Native.bR).2.1 i = true := by
-  have h := Certificates.certificate10144
+  have h := CertificateChecks.KernelCo1SevenK.co1PerfOK_K
   unfold co1PerfOK at h
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, decide_eq_true_eq,
     bne_iff_ne, ne_eq] at h
@@ -143,7 +145,7 @@ section Comp
 
 theorem exists_component :
     ∃ J0 : Subgroup ↥GA, GLAPComponent 7 (Subgroup.centralizer ({tE} : Set ↥GA)) J0 := by
-  have : Finite ↥GA := finite_GA
+  have : Finite ↥GA := HardMathSupport.Foote.E27.Co1S0.finite_GA
   have hS : sylowOK Native.aR Native.bR = true := Certificates.certificate13696
   set L : Subgroup ↥GA := Subgroup.closure (s '' Set.Iio 6) with hL
   have hLC : L ≤ Subgroup.centralizer ({tE} : Set ↥GA) := by
@@ -168,10 +170,10 @@ theorem exists_component :
     CFSG.HardMathSupport.Solomon.Coordinator.Co1Spor.card_centralizer_tE hLC hperf hne
 
 theorem kd264RowData_Co1_seven : KD264RowData 7 ↥GA := by
-  have : Finite ↥GA := finite_GA
+  have : Finite ↥GA := HardMathSupport.Foote.E27.Co1S0.finite_GA
   have hS : sylowOK Native.aR Native.bR = true := Certificates.certificate13696
   obtain ⟨J0, hJ0⟩ := exists_component
-  exact kd264RowData_of_sq (by norm_num) factorization_card_GA_seven (orderOf_tE hS) hJ0
+  exact kd264RowData_of_sq (by norm_num) CertificateChecks.KernelCo1Seven.val_seven (orderOf_tE hS) hJ0
 
 end Comp
 
@@ -184,18 +186,18 @@ set_option maxRecDepth 100000 in
 theorem kd264SporAt_Co1_seven
     (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.SporadicOuterLeTwo) :
     KD264SporAt 7 .Co1 := by
-  have : Finite ↥GA := finite_GA
+  have : Finite ↥GA := HardMathSupport.Foote.E27.Co1S0.finite_GA
   have : IsSimpleGroup ↥GA := CFSG.HardMathSupport.Dickson.I271.co1_isSimple
   obtain ⟨e⟩ := CFSG.Sporadic.Bridge.Co1.nonempty_mulEquiv
   have hp : ¬ (Nat.card ↥GA).Prime := by
     intro h
-    have h7 := factorization_card_GA_seven
+    have h7 := CertificateChecks.KernelCo1Seven.val_seven
     rw [h.factorization] at h7
     by_cases h72 : Nat.card ↥GA = 7
     · rw [h72, Finsupp.single_eq_same] at h7; omega
     · rw [Finsupp.single_eq_of_ne (Ne.symm h72)] at h7; omega
   have hnc : ∃ x y : ↥GA, x * y ≠ y * x :=
-    CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple (S := ↥GA) hp
+    RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (Q := ↥GA) hp
   have hb : ↥GA ≃* (TauCeti.CFSGIndex.sporadic .Co1).Group :=
     CFSG.Sporadic.Co1Block.co1MatEquiv.symm.trans e
   have hrd : KD264RowData 7 ↥GA := Co1Perf.kd264RowData_Co1_seven

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78SwapBasic
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitCaseB
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.GroupTheory.LocalCores.MinimalNormal
 
 public section
 
@@ -76,14 +78,6 @@ section Perm
 
 variable {G : Type*} [Group G]
 
-theorem conjugate_conjugate (M : Subgroup G) (a b : G) :
-    conjugate (conjugate M a) b = conjugate M (a * b) := by
-  unfold conjugate
-  rw [Subgroup.map_map]
-  congr 1
-  ext g
-  simp [mul_inv_rev, mul_assoc]
-
 theorem card_le_two_mul_card_inf_normalizer [Finite G] {Q M M' : Subgroup G}
     (hperm : ∀ q ∈ Q, conjugate M q = M ∨ conjugate M q = M') :
     Nat.card Q ≤ 2 * Nat.card (Q ⊓ normalizer (M : Set G) : Subgroup G) := by
@@ -94,13 +88,13 @@ theorem card_le_two_mul_card_inf_normalizer [Finite G] {Q M M' : Subgroup G}
     have hmem : ∀ q ∈ Q, conjugate M q ≠ M → q * q₀⁻¹ ∈ Q ⊓ normalizer (M : Set G) := by
       intro q hq hqM
       have hqM' : conjugate M q = M' := (hperm q hq).resolve_left hqM
-      refine mem_inf.mpr ⟨mul_mem hq (inv_mem hq₀), mem_normalizer_of_conjugate_eq ?_⟩
-      rw [← conjugate_conjugate, hqM', ← hq₀M', conjugate_conjugate, mul_inv_cancel]
+      refine mem_inf.mpr ⟨mul_mem hq (inv_mem hq₀), LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq ?_⟩
+      rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hqM', ← hq₀M', Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel]
       ext g
       simp [conjugate]
     let f : Q → (Q ⊓ normalizer (M : Set G) : Subgroup G) × Bool := fun q =>
       if hq : conjugate M q = M then
-        (⟨q, mem_inf.mpr ⟨q.2, mem_normalizer_of_conjugate_eq hq⟩⟩, false)
+        (⟨q, mem_inf.mpr ⟨q.2, LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hq⟩⟩, false)
       else (⟨q * q₀⁻¹, hmem q q.2 hq⟩, true)
     have hf : Function.Injective f := by
       intro a b hab
@@ -117,7 +111,7 @@ theorem card_le_two_mul_card_inf_normalizer [Finite G] {Q M M' : Subgroup G}
           rw [Nat.card_prod, Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool, mul_comm]
   · push Not at h
     have hle : Q ≤ Q ⊓ normalizer (M : Set G) := fun q hq =>
-      mem_inf.mpr ⟨hq, mem_normalizer_of_conjugate_eq (h q hq)⟩
+      mem_inf.mpr ⟨hq, LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq (h q hq)⟩
     have := Subgroup.card_le_of_le hle
     omega
 
@@ -218,7 +212,7 @@ theorem swap_pump_up (hSchur : SolAltLit.SchurAlternatingMultiplierInput) {x y :
   have hδR : ∀ u : A, δ u ∈ R := by
     intro u
     rw [hRmem]
-    refine ⟨⟨u, mem_sup_left u.2⟩, u.2, ?_⟩
+    refine ⟨⟨u, Subgroup.mem_sup_left u.2⟩, u.2, ?_⟩
     rw [hδ, diagonalHom_apply, Subgroup.coe_mul, hαapp]
     rfl
   have hδsurj : ∀ r ∈ R, ∃ u : A, δ u = r := by
@@ -289,7 +283,7 @@ theorem swap_pump_up (hSchur : SolAltLit.SchurAlternatingMultiplierInput) {x y :
   have hZM : center (M ⧸ pPrimeCore 2 M) ≠ ⊥ := by
     intro h
     apply hZA
-    rw [← map_center_eq_of_mulEquiv eMA, h, Subgroup.map_bot]
+    rw [← center_map_mulEquiv eMA, h, Subgroup.map_bot]
   have hMne : Open.fusionZStar M ≠ pPrimeCore 2 M := fun h => hZM ((fusionZStar_eq_iff M).mp h)
   have hPair : IsDoublePair y M m := ⟨hy, hMy, hM, hmo, hm7, hMne, ⟨eMalt⟩⟩
   refine ⟨hPair, ?_⟩
@@ -346,7 +340,7 @@ theorem swap_pump_up (hSchur : SolAltLit.SchurAlternatingMultiplierInput) {x y :
     set M₃ := conjugate M₁ q' with hM₃
     set M₄ := conjugate M₂ q' with hM₄
     have hM₄eq : M₄ = conjugate M₃ x' := by
-      rw [hM₄, hM₃, hM₂, conjugate_conjugate, conjugate_conjugate, hqx']
+      rw [hM₄, hM₃, hM₂, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hqx']
     have hT'34 : T' ≤ M₃ ⊔ M₄ := by
       intro t ht
       have htT : (t : X) ∈ T := ht
@@ -354,7 +348,7 @@ theorem swap_pump_up (hSchur : SolAltLit.SchurAlternatingMultiplierInput) {x y :
       have h1' : q' * t * q'⁻¹ ∈ T' := h1
       have h2 : q' * t * q'⁻¹ ∈ M₁ ⊔ M₂ := (hT'C.trans inf_le_left) h1'
       have h3 : t ∈ conjugate (M₁ ⊔ M₂) q' := by
-        rw [mem_conjugate_iff]
+        rw [SolAltLit.mem_conjugate_iff_conj]
         exact h2
       unfold conjugate at h3
       rwa [Subgroup.map_sup] at h3
@@ -376,7 +370,7 @@ theorem swap_pump_up (hSchur : SolAltLit.SchurAlternatingMultiplierInput) {x y :
       exact h
     have hx'x' : ∀ K : Subgroup Hb, conjugate (conjugate K x') x' = K := by
       intro K
-      rw [conjugate_conjugate, hx'2]
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hx'2]
       ext w
       simp [conjugate]
     have h41 : M₄ ≠ M₁ := by
@@ -437,7 +431,7 @@ theorem swap_pump_up (hSchur : SolAltLit.SchurAlternatingMultiplierInput) {x y :
     have hqM : q ∈ normalizer (M : Set X) := (mem_inf.mp hq).2
     rw [mem_normalizer_iff]
     intro w
-    rw [mem_conjugate_iff, mem_conjugate_iff]
+    rw [SolAltLit.mem_conjugate_iff_conj, SolAltLit.mem_conjugate_iff_conj]
     have h1 : x * (q * w * q⁻¹) * x⁻¹ = q * (x * w * x⁻¹) * q⁻¹ := by
       have hx' : x * q = q * x := hqx.symm
       calc x * (q * w * q⁻¹) * x⁻¹ = (x * q) * w * (x * q)⁻¹ := by group
@@ -465,7 +459,7 @@ theorem swap_pump_up (hSchur : SolAltLit.SchurAlternatingMultiplierInput) {x y :
     have : Group.IsPerfect A := hAq.1
     exact Subgroup.commutator_eq_self
   have hDA : ∀ d ∈ A ⊓ B, ∀ a ∈ A, d * a = a * d :=
-    fun d hd a ha => hDcent d hd a (mem_sup_left ha)
+    fun d hd a ha => hDcent d hd a (Subgroup.mem_sup_left ha)
   have hQ₁A : ∀ q (hq : q ∈ Q₁), ∀ u ∈ A,
       π (⟨q, hQy (mem_inf.mp hq).1⟩ : Hb) * u * (π ⟨q, hQy (mem_inf.mp hq).1⟩)⁻¹ = u := by
     intro q hq
@@ -525,8 +519,8 @@ theorem swap_pump_up (hSchur : SolAltLit.SchurAlternatingMultiplierInput) {x y :
     ((MulAut.conj g).subgroupMap A).trans (MulEquiv.subgroupCongr hAB')
   obtain ⟨-, -, hZM2, -⟩ := hPair.coreQuotient hSchur
   have hZB : Nat.card (center B) = 2 := by
-    rw [← map_center_eq_of_mulEquiv eAB, Subgroup.card_map_of_injective eAB.injective,
-      ← map_center_eq_of_mulEquiv eMA, Subgroup.card_map_of_injective eMA.injective, hZM2]
+    rw [← center_map_mulEquiv eAB, Subgroup.card_map_of_injective eAB.injective,
+      ← center_map_mulEquiv eMA, Subgroup.card_map_of_injective eMA.injective, hZM2]
   have hodd2 : ∀ w ∈ Q, w ∈ (N.map Hb.subtype : Subgroup X) → w = 1 := by
     intro w hwQ hwN
     obtain ⟨k, hk⟩ := hQ ⟨w, hwQ⟩
@@ -617,7 +611,7 @@ theorem swap_pump_up (hSchur : SolAltLit.SchurAlternatingMultiplierInput) {x y :
     exact dvd_mul_of_dvd_left (by rw [mul_comm]; exact h5) _
   set W := Q₁ ⊔ conjugate M x with hW
   have hWK : W ≤ Hb ⊓ coreActionKernel M := sup_le hQ₁K hMxK
-  have hprod := card_sup_mul_card_inf' (hqxN · ·)
+  have hprod := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf (hqxN · ·)
   obtain ⟨a, ha⟩ := (IsPGroup.iff_card).mp hQ₁2
   have hWdvd : 2 ^ (a + 3) ∣ Nat.card W := by
     have h1 : 2 ^ (a + 4) ∣ Nat.card W * Nat.card (Q₁ ⊓ conjugate M x : Subgroup X) := by

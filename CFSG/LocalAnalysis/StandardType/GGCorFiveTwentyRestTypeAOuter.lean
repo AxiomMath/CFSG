@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRestTypeA
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRestPerm
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -106,7 +107,7 @@ theorem recipeLinear_weylNormInner {d N p : ℕ} (hp : p.Prime) (hpN : p ∣ N -
     · rw [h0, pow_zero] at hK
       omega
     · exact h0
-  have hp2 : p ≠ 2 := prime_ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
   have hp3 : 3 ≤ p := by
     have := hp.two_le
     omega
@@ -118,7 +119,7 @@ theorem recipeLinear_weylNormInner {d N p : ℕ} (hp : p.Prime) (hpN : p ∣ N -
       MulAut.congr (recipeEquiv d K) φ ∈ Set.range (conjAut d K) := fun _ hφ =>
     congr_recipeEquiv_mem hφ
   rcases (show d ≤ 3 ∨ 4 ≤ d by omega) with hd3 | hd4
-  · exact ⟨0, ggTorusLift_of_mulEquiv (recipeEquiv d K)
+  · exact ⟨0, TableBF4.ggTorusLift_of_mulEquiv (recipeEquiv d K)
         (ggTorusLift_zero (two_dvd_card_projectiveSL hd)),
       ggTorusPseudoReflGen_of_mulEquiv (recipeEquiv d K) hI
         (ggTorusPseudoReflGen_small hp hpK (by omega) hd3 hpd'),
@@ -126,7 +127,7 @@ theorem recipeLinear_weylNormInner {d N p : ℕ} (hp : p.Prime) (hpN : p ∣ N -
         (ggTorusWeylNormInner_small hp hpK (by omega) hd3 hpd')⟩
   · have hsec : SLHasSections d K :=
       slHasSections_of_card (by omega) (by omega) (by omega) (by omega)
-    exact ⟨d - 1, ggTorusLift_of_mulEquiv (recipeEquiv d K)
+    exact ⟨d - 1, TableBF4.ggTorusLift_of_mulEquiv (recipeEquiv d K)
         (ggTorusLift_coprime hp hpK hd hpd' hsec),
       ggTorusPseudoReflGen_of_mulEquiv (recipeEquiv d K) hI
         (ggTorusPseudoReflGen_coprime hp hp2 hpK hd4 hpd' hsec),
@@ -149,7 +150,7 @@ theorem largeEvenLabelAll_weylNormInner_typeA {p : ℕ} (hp : p.Prime) {lab : La
     subst h hl
     dsimp only [LargeEvenRawDatum] at hQ ⊢
     rw [ite_eq_left rfl] at hQ ⊢
-    have hp2 := prime_ne_two_of_dvd_two_pow_sub_one hn hpn
+    have hp2 := ne_two_of_dvd_two_pow_sub_one hn hpn
     refine recipeLinear_weylNormInner hp hpn ⟨n, rfl⟩ (by norm_num) (fun h4 => hp2 ?_) hQ
     have h1 : p ∣ 2 ^ 2 := by norm_num; exact h4
     exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h1)
@@ -158,7 +159,7 @@ theorem largeEvenLabelAll_weylNormInner_typeA {p : ℕ} (hp : p.Prime) {lab : La
     dsimp only [LargeEvenRawDatum] at hQ ⊢
     rw [ite_eq_left rfl] at hQ ⊢
     have hpn' : p ∣ 2 ^ (2 * n) - 1 := by rw [mul_comm, pow_mul]; exact hpn
-    have hp2 := prime_ne_two_of_dvd_two_pow_sub_one (by omega) hpn'
+    have hp2 := ne_two_of_dvd_two_pow_sub_one (by omega) hpn'
     refine recipeLinear_weylNormInner hp hpn ⟨2 * n, by rw [mul_comm, pow_mul]⟩ le_rfl
       (fun h2 => hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h2)) hQ
 

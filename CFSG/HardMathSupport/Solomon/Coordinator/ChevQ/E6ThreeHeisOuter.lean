@@ -260,13 +260,6 @@ theorem commute_conjUnit_of_intertwine {P : GL (Fin 3) F} {M N : Matrix (Fin 3) 
     _ = M * ((P : Matrix (Fin 3) (Fin 3) F) * k *
           ((P⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F)) := by simp only [Matrix.mul_assoc]
 
-theorem heisC_mul_diag {c b : F} (hb : b ≠ 0) (hbb : b⁻¹ * 1 * b = 1) :
-    heisC c * (diagSL b⁻¹ 1 b hbb : Matrix (Fin 3) (Fin 3) F) =
-      (diagSL b⁻¹ 1 b hbb : Matrix (Fin 3) (Fin 3) F) * (b⁻¹ • heisC (c * b ^ 3)) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [heisC, diagSL, Matrix.mul_apply, Fin.sum_univ_three] <;> field_simp
-
 theorem diagSL_mul_mul_diagSL_apply (a b d a' b' d' : F) (h : a * b * d = 1)
     (h' : a' * b' * d' = 1) (m : SpecialLinearGroup (Fin 3) F) (i j : Fin 3) :
     ((diagSL a b d h * m * diagSL a' b' d' h' : SpecialLinearGroup (Fin 3) F) :

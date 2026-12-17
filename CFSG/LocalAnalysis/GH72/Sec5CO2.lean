@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GH72.Sec5CTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -50,7 +52,7 @@ theorem exists_mul_mem_normalizer_of_map_conj_le {T O : Subgroup G} (hT : IsPGro
     exact (Nat.not_even_iff_odd.mpr hO) (even_iff_two_dvd.mpr (h2.trans (index_dvd_card _)))
   obtain ⟨c, hc, hcT⟩ := exists_mem_map_conj_le_of_isSylowOf hsyl hn (hT.map _)
   have hcn : c * n ∈ normalizer (T : Set G) := by
-    apply mem_normalizer_of_map_conj_le
+    apply mem_normalizer_of_map_le
     have e : (MulAut.conj (c * n)).toMonoidHom =
         (MulAut.conj c).toMonoidHom.comp (MulAut.conj n).toMonoidHom := by
       ext y

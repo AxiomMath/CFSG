@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811Sign
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811ModelUnpack
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811ModelUnpackSU
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811SignedConstruct
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -13,9 +14,6 @@ open CFSG.Open CFSG.GroupTheory CFSG.LieType.Universal.Unitary CFSG.LieType.Bore
 open CFSG.Blueprint (LieModel)
 open CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedFacts
 open CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.SignedModel
-
-private theorem not_dvd_pow_add_one {r f : ℕ} (hr : r.Prime) (hf : f ≠ 0) : ¬ r ∣ r ^ f + 1 :=
-  fun h => hr.one_lt.ne' (Nat.dvd_one.1 ((Nat.dvd_add_right (dvd_pow_self r hf)).1 h))
 
 theorem signedModelK6c_of_lieModel_psu {n : ℕ} (hF : SUK6cFacts n) (hn : n = 6 ∨ n = 7)
     {Y : Type} [Group Y] {r f : ℕ} (hq : r ^ f % 3 = 1) (h : LieModel (Y ⧸ center Y) .PSU n r f) :
@@ -42,7 +40,7 @@ theorem signedModelK6r_of_lieModel_psu {n : ℕ} (hF : SUK6rFacts n) (hn : n = 6
     ModelUnpackSU.not_dvd_card_scalars_SU (by omega) Nat.prime_three (by omega),
     ModelUnpackSU.uniqueElemSylow_statedProj_SU hK hq hn, fun hr5 =>
       ⟨ModelUnpackSU.not_dvd_card_scalars_SU (by omega) h.admissible.1
-        (not_dvd_pow_add_one h.admissible.1 (by have := h.admissible.2.1; omega)),
+        (AGLEmbedding.not_dvd_pow_add_one h.admissible.1 (by have := h.admissible.2.1; omega)),
         hr r h.admissible.1 hchar hr5⟩⟩
 
 theorem signedModelK7_of_lieModel_psu {n : ℕ} (hF : SUK7Facts n) (hn : n = 6 ∨ n = 7)

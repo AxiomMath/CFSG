@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTBJE6ThreeData
 public import CFSG.LocalAnalysis.StandardType.GGTBJE6ThreeD4Label
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -12,34 +14,6 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley TableBEx
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma e6c3i_commutator_sup_central_le {G : Type*} [Group G] {J K : Subgroup G}
-    (hK : K ≤ Subgroup.center G) : ⁅J ⊔ K, J ⊔ K⁆ ≤ ⁅J, J⁆ := by
-  have : K.Normal := ⟨fun k hk g => by
-    have h := Subgroup.mem_center_iff.mp (hK hk) g
-    rw [h]
-    simpa using hk⟩
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  obtain ⟨jx, hjx, kx, hkx, rfl⟩ := (Subgroup.mem_sup_of_normal_right (s := J) (t := K)).mp hx
-  obtain ⟨jy, hjy, ky, hky, rfl⟩ := (Subgroup.mem_sup_of_normal_right (s := J) (t := K)).mp hy
-  have hcx : ∀ z : G, kx * z * kx⁻¹ = z := by
-    intro z
-    rw [← Subgroup.mem_center_iff.mp (hK hkx) z]
-    group
-  have hcy : ∀ z : G, ky * z * ky⁻¹ = z := by
-    intro z
-    rw [← Subgroup.mem_center_iff.mp (hK hky) z]
-    group
-  convert Subgroup.commutator_mem_commutator hjx hjy using 1
-  rw [commutatorElement_def, commutatorElement_def]
-  rw [mul_inv_rev, mul_inv_rev]
-  rw [show (jx * kx) * (jy * ky) * (kx⁻¹ * jx⁻¹) * (ky⁻¹ * jy⁻¹) =
-      jx * (kx * (jy * ky) * kx⁻¹) * jx⁻¹ * ky⁻¹ * jy⁻¹ by group]
-  rw [hcx]
-  rw [show jx * (jy * ky) * jx⁻¹ * ky⁻¹ * jy⁻¹ =
-      jx * jy * (ky * jx⁻¹ * ky⁻¹) * jy⁻¹ by group]
-  rw [hcy]
 
 private lemma e6c3i_excComp_map_le {K : Type} [Field K]
     {χ : Multiplicative (Fin Tag.E6.rank → ℤ) →* Kˣ} {i : KernelComponent χ}
@@ -314,7 +288,7 @@ theorem ggE6Three_frameClass_of_tb
               ((ExcSplitRootGen.excComp (K := K) c).map
               (MulAut.conj (⟨g, hg⟩ : adjointGroup Tag.E6 K)).toMonoidHom).comap ψ₀⁆
             ≤ ⁅J ⊔ ψ₁.ker, J ⊔ ψ₁.ker⁆ := Subgroup.commutator_mono hle hle
-          _ ≤ ⁅J, J⁆ := e6c3i_commutator_sup_central_le hker₁
+          _ ≤ ⁅J, J⁆ := commutator_sup_le_of_le_center hker₁
           _ = J := Subgroup.isPerfect_iff.1 ⟨hJ.2.2.1⟩
       exact hcomm hmem
     refine ⟨n, hn, hmemJ, hW, ?_⟩

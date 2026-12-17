@@ -28,7 +28,7 @@ theorem rdValues_E6 : ∀ (L : Type) [Field L] [CharP L 2] (a : Fin Tag.E6.rank 
         (componentRoots (rootCharHom a) i).ncard = 40 ∨
         (componentRoots (rootCharHom a) i).ncard = 72 := by
   intro L _ _ a ha i
-  obtain ⟨s, hs, h | h⟩ := RD.size_of_check2 RD.noG2_E6 73 RD.okE6 RD.rdCheck2_E6 a ha i
+  obtain ⟨s, hs, h | h⟩ := RD.size_of_check2 CFSG.LieType.Steinberg.Adjoint.noG2_E6 73 RD.okE6 RD.rdCheck2_E6 a ha i
   · obtain ⟨h1, h2⟩ := h
     simp only [RD.okE6, Bool.or_eq_true, beq_iff_eq] at hs
     omega
@@ -42,6 +42,6 @@ theorem rdSize_E6 : RDSize .E6 := by
 
 theorem rdGlue_E6 : RDGlue .E6 := by
   intro L _ _ a ha i hi
-  exact RD.glue_of_check2 RD.noG2_E6 73 RD.okE6 (by norm_num) RD.rdCheck2_E6 a ha i hi
+  exact RD.glue_of_check2 CFSG.LieType.Steinberg.Adjoint.noG2_E6 73 RD.okE6 (by norm_num) RD.rdCheck2_E6 a ha i hi
 
 end CFSG.HardMathSupport.Dickson.Sec6.Up34Exc

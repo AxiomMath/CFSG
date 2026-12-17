@@ -115,7 +115,7 @@ theorem oddCoreIn_inf_centralizer_of_normal_eq_bot {u t : G}
       exact Subgroup.mem_subgroupOf.mp h
     exact Subgroup.mem_subgroupOf.mpr
       (Subgroup.mem_inf.mpr ⟨hconjX, C.mul_mem (C.mul_mem hgC hnC) (C.inv_mem hgC)⟩)
-  have hsub : IsSubnormal (X ⊓ C) (C ⊓ Ct) := isSubnormal_of_normal_subgroupOf hYX hnorm
+  have hsub : IsSubnormal (X ⊓ C) (C ⊓ Ct) := Quasithin.A3.subnormal_of_normal hYX hnorm
   have h0 : oddCoreIn (X ⊓ C) ≤ oddCoreIn (C ⊓ Ct) := oddCoreIn_le_of_isSubnormal hsub
   have h2 : oddCoreIn (C ⊓ Ct) = ⊥ := oddCoreIn_inf_centralizer_eq_bot htu ht2 ht1 h1 hL
   exact eq_bot_iff.mpr (h0.trans h2.le)

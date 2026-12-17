@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.McLTypeFactsOrth
 public import CFSG.HardMathSupport.Solomon.Coordinator.McLTypeFactsSL
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -114,11 +115,6 @@ end Models
 
 section Orders
 
-theorem card_SL_two (n : ℕ) [NeZero n] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) = ∏ i : Fin n, (2 ^ n - 2 ^ (i : ℕ)) := by
-  rw [Matrix.card_SL_field, ZMod.card]
-  simp
-
 theorem pow_le_prod_SL (n : ℕ) :
     2 ^ ((n - 1) * n) ≤ ∏ i : Fin n, (2 ^ n - 2 ^ (i : ℕ)) := by
   have h := Finset.pow_card_le_prod Finset.univ (fun i : Fin n => 2 ^ n - 2 ^ (i : ℕ))
@@ -138,7 +134,7 @@ theorem eq_four_of_card_SL {n : ℕ} (hn : 2 ≤ n)
     (hc : Nat.card (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) = 20160 ∨
       Nat.card (Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) = 40320) : n = 4 := by
   have : NeZero n := ⟨by omega⟩
-  rw [card_SL_two] at hc
+  rw [Quasithin.H13.card_sl_zmod_two] at hc
   rcases (show n = 2 ∨ n = 3 ∨ n = 4 ∨ 5 ≤ n by omega) with rfl | rfl | rfl | h5
   · revert hc
     decide
@@ -209,7 +205,7 @@ theorem card_glaMinus_ne {n : ℕ} (hn : 1 ≤ n)
       Nat.card ↥(GLAOrthGroup (GLAQMinus n (1 : ZMod 2) 1)) = 40320) : False := by
   rw [card_glaMinus] at hc
   have h := CFSG.GroupTheory.WeirSylow.natCard_orthogonalGroup_quadMinus (K := ZMod 2)
-    mcltf_irr n
+    omHirrZ n
   rw [Nat.card_zmod] at h
   push_cast at h
   rcases (show n = 1 ∨ n = 2 ∨ 3 ≤ n by omega) with rfl | rfl | h3

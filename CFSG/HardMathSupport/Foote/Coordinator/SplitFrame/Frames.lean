@@ -58,11 +58,6 @@ theorem orth_list : ∀ α ∈ f4LongList, ∀ β ∈ f4ShortList,
     iform (τ := Tag.F4) α β = 0 ∧ ¬ ∃ m : Fin 48, f4RootVec m = α + β := by
   decide +kernel
 
-theorem rootSpan_union_eq {τ : Tag} {K : Type} [Field K] (A B : Set (Fin τ.rank → ℤ)) :
-    rootSpan τ K (A ∪ B) = rootSpan τ K A ⊔ rootSpan τ K B := by
-  simp only [rootSpan]
-  exact iSup_union
-
 theorem rootSpan_commute_of_gen' {τ : Tag} {K : Type} [Field K] {S₁ S₂ : Set (Fin τ.rank → ℤ)}
     (h : ∀ α ∈ S₁, ∀ β ∈ S₂, ∀ c d : K,
       pinnedX τ K α c * pinnedX τ K β d = pinnedX τ K β d * pinnedX τ K α c) :
@@ -143,7 +138,7 @@ theorem exists_splitFrame_F4 (K : Type) [Field K] :
   · refine hcomm _ ?_ _ ?_
     · rw [← hrA]; exact ⟨A, rfl⟩
     · rw [← hrB]; exact ⟨B, rfl⟩
-  · rw [hrA, hrB, coset_eq, rootSpan_union_eq]
+  · rw [hrA, hrB, coset_eq, RankThree.PartOne.KE.rootSpan_union_eq]
 
 section E8
 
@@ -257,8 +252,58 @@ theorem exists_splitFrame_E8 (K : Type) [Field K] :
   · refine hcomm _ ?_ _ ?_
     · rw [← hrA]; exact ⟨A, rfl⟩
     · rw [← hrB]; exact ⟨B, rfl⟩
-  · rw [hrA, hrB, e8_coset_eq, rootSpan_union_eq]
+  · rw [hrA, hrB, e8_coset_eq, RankThree.PartOne.KE.rootSpan_union_eq]
 
 end E8
 
 end CFSG.HardMathSupport.Foote.Coordinator.SplitFrame
+
+end
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.QuasiE8Ten
+open Matrix
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.RankThree.PartOne.KE
+open CFSG.RankThree.E6
+open CFSG.RankThree.Lattice
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame
+open scoped MatrixGroups
+set_option linter.unusedSectionVars false
+
+public theorem sigmaSet_B : sigmaSetE8A4 e8VB = {r | r ∈ e8ListB} := by
+  rw [sigmaSetE8A4_eq]
+  ext r
+  simp only [Set.mem_ofPred_eq, sigmaRootE8A4_eq_smul, e8VB_smul]
+  constructor
+  · rintro ⟨i, j, hij, rfl⟩
+    exact e8B_img i j hij
+  · intro hr
+    exact e8B_cover r hr
+
+end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.QuasiE8Ten
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.QuasiE8Ten
+open Matrix
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.RankThree.PartOne.KE
+open CFSG.RankThree.E6
+open CFSG.RankThree.Lattice
+open CFSG.HardMathSupport.Foote.Coordinator.SplitFrame
+open scoped MatrixGroups
+set_option linter.unusedSectionVars false
+
+public theorem sigmaSet_A : sigmaSetE8A4 e8VA = {r | r ∈ e8ListA} := by
+  rw [sigmaSetE8A4_eq]
+  ext r
+  simp only [Set.mem_ofPred_eq, sigmaRootE8A4_eq_smul, e8VA_smul]
+  constructor
+  · rintro ⟨i, j, hij, rfl⟩
+    exact e8A_img i j hij
+  · intro hr
+    exact e8A_cover r hr
+
+end CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.QuasiE8Ten

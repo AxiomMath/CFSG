@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -13,59 +16,6 @@ open scoped Pointwise
 variable {G : Type} [Group G] [Finite G]
 
 namespace ElevenNine
-
-omit [Finite G] in
-private theorem le_normalizer_centralizer {A V : Subgroup G}
-    (h : A ≤ normalizer (V : Set G)) :
-    A ≤ normalizer ((centralizer (V : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.le_set_normalizer_iff] at h ⊢
-  intro a ha v hv
-  change ∀ w ∈ (V : Set G), w * v = v * w at hv
-  change ∀ w ∈ (V : Set G), w * (a * v * a⁻¹) = (a * v * a⁻¹) * w
-  intro w hw
-  have haw : a⁻¹ * w * a ∈ V := by
-    simpa using h a⁻¹ (A.inv_mem ha) w hw
-  have hv' : (a⁻¹ * w * a) * v = v * (a⁻¹ * w * a) := hv _ haw
-  calc w * (a * v * a⁻¹) = a * ((a⁻¹ * w * a) * v) * a⁻¹ := by group
-    _ = a * (v * (a⁻¹ * w * a)) * a⁻¹ := by rw [hv']
-    _ = (a * v * a⁻¹) * w := by group
-
-omit [Finite G] in
-private theorem map_conj_mul (H : Subgroup G) (a b : G) :
-    (H.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      H.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  refine congrArg (fun f : G →* G => H.map f) ?_
-  ext x
-  change b * (a * x * a⁻¹) * b⁻¹ = (b * a) * x * (b * a)⁻¹
-  group
-
-private theorem exists_conj_map_eq_of_isSylowOf {p : ℕ} [Fact p.Prime] {P Q H : Subgroup G}
-    (hP : CFSG.ABGLocalTools.IsSylowOf p P H)
-    (hQ : CFSG.ABGLocalTools.IsSylowOf p Q H) :
-    ∃ g ∈ H, P.map (MulAut.conj g).toMonoidHom = Q := by
-  obtain ⟨P', hP'⟩ := hP.exists_sylow_eq_subgroupOf
-  obtain ⟨Q', hQ'⟩ := hQ.exists_sylow_eq_subgroupOf
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (↥H) P' Q'
-  have hsub : (P' : Subgroup ↥H).map (MulAut.conj g).toMonoidHom = (Q' : Subgroup ↥H) := by
-    have h := congrArg (fun S : Sylow p ↥H => (S : Subgroup ↥H)) hg
-    rw [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def] at h
-    convert h using 2
-    ext x
-    rfl
-  have hleft : ((P' : Subgroup ↥H).map (MulAut.conj g).toMonoidHom).map H.subtype =
-      P.map (MulAut.conj (g : G)).toMonoidHom := by
-    rw [Subgroup.map_map]
-    have hcomp : H.subtype.comp (MulAut.conj g).toMonoidHom =
-        (MulAut.conj (g : G)).toMonoidHom.comp H.subtype := by
-      ext x
-      rfl
-    rw [hcomp, ← Subgroup.map_map, hP', Subgroup.map_subgroupOf_eq_of_le hP.le]
-  refine ⟨(g : G), g.2, ?_⟩
-  calc P.map (MulAut.conj (g : G)).toMonoidHom
-      = ((P' : Subgroup ↥H).map (MulAut.conj g).toMonoidHom).map H.subtype := hleft.symm
-    _ = (Q' : Subgroup ↥H).map H.subtype := by rw [hsub]
-    _ = Q := by rw [hQ', Subgroup.map_subgroupOf_eq_of_le hQ.le]
 
 theorem le_centralizer_sup_normalizer_of_sylow {M T Y V₀ : Subgroup G}
     (hT : CFSG.ABGLocalTools.IsSylowOf 2 T M) (hYM : Y ≤ M)
@@ -80,7 +30,7 @@ theorem le_centralizer_sup_normalizer_of_sylow {M T Y V₀ : Subgroup G}
   let C : Subgroup G := M ⊓ Z
   let H : Subgroup G := W ⊔ Q
   change Y ≤ W ⊔ (Y ⊓ normalizer (Q : Set G))
-  have hMZ : M ≤ normalizer (Z : Set G) := le_normalizer_centralizer hV₀n
+  have hMZ : M ≤ normalizer (Z : Set G) := le_normalizer_centralizer_of_le_normalizer hV₀n
   have hMC : M ≤ normalizer (C : Set G) := by
     change M ≤ normalizer ((M ⊓ Z : Subgroup G) : Set G)
     exact (le_inf (Subgroup.le_normalizer : M ≤ normalizer (M : Set G)) hMZ).trans
@@ -136,16 +86,16 @@ theorem le_centralizer_sup_normalizer_of_sylow {M T Y V₀ : Subgroup G}
   have hqmap : Q.map (MulAut.conj q).toMonoidHom = Q :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hqQ)
   have hgw : Q.map (MulAut.conj g).toMonoidHom = Q.map (MulAut.conj w).toMonoidHom := by
-    rw [← hwq, ← map_conj_mul Q q w, hqmap]
+    rw [← hwq, ← UC22.uc22p22d_map_conj_map_conj Q q w, hqmap]
   have hwy : Q.map (MulAut.conj w).toMonoidHom = Q.map (MulAut.conj y).toMonoidHom :=
     hgw.symm.trans hgmap
   have hww : (Q.map (MulAut.conj w).toMonoidHom).map (MulAut.conj w⁻¹).toMonoidHom = Q := by
-    rw [map_conj_mul Q w w⁻¹, inv_mul_cancel, map_one]
+    rw [UC22.uc22p22d_map_conj_map_conj Q w w⁻¹, inv_mul_cancel, map_one]
     exact Subgroup.map_id Q
   have hn : w⁻¹ * y ∈ normalizer (Q : Set G) := by
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     change Q.map (MulAut.conj (w⁻¹ * y)).toMonoidHom = Q
-    rw [← map_conj_mul Q y w⁻¹, ← hwy]
+    rw [← UC22.uc22p22d_map_conj_map_conj Q y w⁻¹, ← hwy]
     exact hww
   have hyW : w⁻¹ * y ∈ Y ⊓ normalizer (Q : Set G) :=
     ⟨Y.mul_mem (Y.inv_mem hwW.1) hyY, hn⟩

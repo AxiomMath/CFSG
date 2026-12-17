@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTorusGenRDefs
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL48TBRkDefs
 public import CFSG.LocalAnalysis.StandardType.GGTorusGenSCLiftP
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -281,8 +282,8 @@ theorem ggTorusGenR_of_mulEquiv {p r : ℕ} {R R' : Type} [Group R] [Group R'] (
   have hx1' : e x ≠ 1 := fun h1 => hx1 (e.map_eq_one_iff.mp h1)
   have hJ' : IsComponentOf (J.map e.toMonoidHom)
       (Subgroup.centralizer ({e x} : Set R')) := by
-    rw [← TableBSymp.map_centralizer_singleton e x]
-    exact isComponentOf_map_mulEquiv' e hJ
+    rw [← map_centralizer_singleton_eq e x]
+    exact SporadicShape.gk1_isComponentOf_map_mulEquiv e hJ
   have hc' : e c ∈ Subgroup.centralizer (E.map e.toMonoidHom : Set R') := by
     change e.toMonoidHom c ∈ Subgroup.centralizer (E.map e.toMonoidHom : Set R')
     exact Subgroup.map_centralizer_le_centralizer_image (E : Set R) e.toMonoidHom

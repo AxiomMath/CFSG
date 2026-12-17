@@ -5,6 +5,7 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Models.Unitary
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.UnitaryAut.Fixing
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.UnitaryAut.Local
 import CFSG.SignalizerFunctorTheorem.McBride.Models.Conj
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -67,7 +68,7 @@ theorem fixedData_fixedFitting_psu3 (hp : p.Prime)
 theorem itemC_psu3 (hp : p.Prime) (hcop : Nat.Coprime p (Nat.card (PSU3 2 p)))
     (f : MulAut (PSU3 2 p)) (hf : orderOf f = p) : ItemC p f := by
   have hF := fixedData_fixedFitting_psu3 hp hcop f hf
-  refine isPGroup_of_forall_coprime_orderOf_eq_one hp fun g hgcop => ?_
+  refine isPGroup_of_coprime_eq_one hp fun g hgcop => ?_
   have hgfix : ∀ y ∈ signalizerFixedSubgroup f, (g : MulAut (PSU3 2 p)) y = y := fun y hy =>
     (mem_fixingSubgroup_iff _).mp g.2 y hy
   have hgcop' : Nat.Coprime p (orderOf (g : MulAut (PSU3 2 p))) := by

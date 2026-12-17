@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.AGL81I.Section3.Sp43.Classes
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenDefs
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CDefs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -36,15 +39,15 @@ variable {M : ℕ → Subgroup G} {nc : ℕ → ℕ} {x : ℕ → ℕ → G}
 theorem mem_familyM_conj {K : Subgroup G} (hK : K ∈ familyM M) (g : G) :
     K.map (MulAut.conj g).toMonoidHom ∈ familyM M := by
   obtain ⟨j, hj, g', rfl⟩ := hK
-  exact ⟨j, hj, g * g', CFSG.Sp43.map_conj_map_conj _ g g'⟩
+  exact ⟨j, hj, g * g', szz_map_conj_mul _ g g'⟩
 
 theorem member_mem_familyM {j : ℕ} (hj : j < 6) : M j ∈ familyM M :=
-  ⟨j, hj, 1, (CFSG.Sp43.map_conj_one _).symm⟩
+  ⟨j, hj, 1, (map_conj_one' _).symm⟩
 
 theorem GFacts.join_closed (F : GFacts M nc x) :
     ∀ K ∈ familyM M, ∀ σ : G, (∃ k, orderOf σ = 3 ^ k) → K ⊔ zpowers σ ∈ familyM M := by
   rintro K ⟨j, hj, g, rfl⟩ σ ⟨k, hk⟩
-  obtain ⟨y, hσ⟩ : ∃ y, MulAut.conj g y = σ := ⟨_, CFSG.Sp43.conj_conj_inv_apply g σ⟩
+  obtain ⟨y, hσ⟩ : ∃ y, MulAut.conj g y = σ := ⟨_, conj_conj_inv_apply g σ⟩
   have hyk : orderOf y = 3 ^ k := by rw [← hk, ← hσ, MulEquiv.orderOf_eq]
   have hsup : (M j).map (MulAut.conj g).toMonoidHom ⊔ zpowers σ =
       (M j ⊔ zpowers y).map (MulAut.conj g).toMonoidHom := by
@@ -64,7 +67,7 @@ theorem GFacts.join_closed (F : GFacts M nc x) :
     exact member_mem_familyM hj
   · obtain ⟨j', hj', g', hcase⟩ := F.case_spec j hj5' r hr
     have : M j ⊔ zpowers y = (M j ⊔ zpowers (x j r)).map (MulAut.conj n).toMonoidHom := by
-      rw [Subgroup.map_sup, CFSG.Sp43.map_conj_eq_of_mem_normalizer hn, MonoidHom.map_zpowers,
+      rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer' hn, MonoidHom.map_zpowers,
         MulEquiv.coe_toMonoidHom, MulAut.conj_apply, ← e]
     rw [this, hcase]
     exact mem_familyM_conj (mem_familyM_conj (member_mem_familyM hj') _) n
@@ -116,7 +119,7 @@ theorem GFacts.genProp_four (F : GFacts M nc x) : GenProp (M 4) := by
   have hU : U.subgroupOf X ≤ normalizer (zpowers a : Set X) := by
     intro u hu
     rw [Subgroup.mem_subgroupOf] at hu
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro k hk
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
     rw [← conj_zpow]

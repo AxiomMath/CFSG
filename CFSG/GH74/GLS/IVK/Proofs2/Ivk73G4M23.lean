@@ -3,7 +3,9 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4PerfApply
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvSpor
 public import CFSG.LocalAnalysis.OddStandard.MathieuInvolution
-public import Certificates.Certificate5155
+import Certificates.Kernel.SporSch.Mathieu.M23Comm
+public import Certificates.Data.CommProdM23
+public meta import Certificates.Data.CommProdM23
 
 public section
 
@@ -78,7 +80,7 @@ theorem m23_inv_centralizer_data :
       centralizerIn NativeSporadic.M23 m23Rec1.representative := by
     rw [← hclos]
     exact perfect_of_commProdOK m23Cg1 Certificates.CommProd.m23CentPerfWit
-      Certificates.certificate5155
+      CertificateChecks.KernelSporSch.M23Comm.commProd
   refine ⟨?_, ?_⟩
   · have h2 := GHInv.commutator_centralizerIn_conj hg hperf0
     rw [← hug] at h2

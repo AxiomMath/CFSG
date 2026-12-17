@@ -22,14 +22,14 @@ theorem mem_setNormalizer_dInter_of_conjSub_eq (h : Hyp41 P D) {U : Subgroup (Mu
       rwa [hg] at this⟩
   have hg' : conjSub g⁻¹ U = U := by
     have := congrArg (conjSub g⁻¹) hg
-    rw [FourTwoTools.conjSub_inv_conjSub] at this
+    rw [E1.conjSub_inv_left_cancel] at this
     exact this.symm
   refine ⟨hgP, fun A => ⟨h1 A, fun hA => ?_⟩⟩
   have h2 : conjSub g⁻¹ (conjSub g A) ∈ dInter D U :=
     ⟨h.conj_mem _ hA.1 g⁻¹ (P.inv_mem hgP), by
       have := conjSub_mono g⁻¹ hA.2
       rwa [hg'] at this⟩
-  rwa [FourTwoTools.conjSub_inv_conjSub] at h2
+  rwa [E1.conjSub_inv_left_cancel] at h2
 
 end Hyp41
 

@@ -10,7 +10,9 @@ public import Certificates.Kernel.Co2Cls.Rec9e
 public import Certificates.Kernel.Co2Cls.Rec9f
 public import Certificates.Kernel.Co2Cls.Rec9g
 public import Certificates.Kernel.Co2Cls.Rec9h
-import Mathlib.Data.Finset.Attr
+import Aesop.Frontend
+import Aesop.Frontend.Basic
+import Mathlib.Init
 import Mathlib.Data.Rat.Cast.Order
 import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod

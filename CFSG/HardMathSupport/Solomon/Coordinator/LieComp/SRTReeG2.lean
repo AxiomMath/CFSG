@@ -14,7 +14,7 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalBalance
   CFSG.HardMathSupport.Solomon.Coordinator
 open CFSG.LieType.Ree CFSG.LieType.Chevalley CFSG.Blueprint CFSG.Blueprint.Chevalley
-open CFSG.HardMathSupport.Dickson.SuzukiReeB (exists_eq_conj_of_mem_range fixSubgroup_conj)
+open CFSG.HardMathSupport.Dickson.SuzukiReeB (exists_eq_conj_of_mem_range)
 open CFSG.HardMathSupport.Dickson.DefCharOuter.Export.SuzukiReeTits (reeG2_valid
   nonempty_reeGamma_equiv_catalog isChevSimple_commutator_reeGamma fixSubgroup_eq_fixSub)
 
@@ -86,8 +86,8 @@ theorem srtOut_reeGamma_G2 {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite
     obtain ⟨x, rfl, hxp, hx1⟩ :=
       exists_eq_conj_of_mem_range (b3Lie_center_eq_bot hnc) hin hβ hβ1
     refine srtOut_of_isSolvable 3 _ ?_
-    rw [fixSubgroup_conj]
-    exact isSolvable_centralizer_reeGamma_G2 ha K hK hp hp2 hp3 (orderOf_eq_prime hxp hx1)
+    rw [b3Lie_fixSubgroup_conj]
+    exact isSolvable_centralizer_reeGamma ha K hK hp hp2 hp3 (orderOf_eq_prime hxp hx1)
   · exact srtOut_reeGamma_G2_outer ha hK hp hp2 hβ hin
 
 theorem srtOut_reeG2 (m : ℕ) (hv : (TauCeti.LieTypeIndex.reeG2 m).Valid) {S : Type} [Group S]

@@ -5,15 +5,13 @@ public import CFSG.Blueprint.LieModelAPI
 public import CFSG.Quasithin.EmptyFaithful.S1421F112
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieAlt
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
 namespace CFSG.GH74.QTGen4.DSGen4.L34
 
 open CFSG.Quasithin CFSG.LocalAnalysis.ComponentInitial.LinearFlag
-
-theorem natCard_gf4 : Nat.card (GaloisField 2 2) = 4 :=
-  (GaloisField.card 2 2 (by norm_num)).trans (by norm_num)
 
 theorem isYAmalgamPair_of_borelData {M : Type} [Group M] {U R₁ R₂ : Subgroup M}
     (h : CFSG.QuasithinUnique.Borel252.BorelData M U R₁ R₂)
@@ -45,7 +43,7 @@ theorem isLieOverTwo_psl3_four :
     IsLieOverTwo .PSL 3 2 (projectiveSL 3 (GaloisField 2 2)) := by
   refine (CFSG.Blueprint.LieModel.classical_iff (t := .PSL) (by decide)).2 ?_
   exact ⟨CFSG.ComponentClassification.PSL3Four.admissible, GaloisField 2 2, inferInstance,
-    inferInstance, natCard_gf4.trans (by norm_num),
+    inferInstance, card_galoisField_two_two.trans (by norm_num),
     ⟨CFSG.QuasithinUnique.Id2519.projectiveSLEquivStatedProj 3 (GaloisField 2 2)⟩⟩
 
 end CFSG.GH74.QTGen4.DSGen4.L34

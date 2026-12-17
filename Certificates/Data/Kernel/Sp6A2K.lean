@@ -88,3 +88,10 @@ open CFSG.KD.Sp62 CFSG.KC.Loop
 end CFSG.KD.Sp6A2
 
 end
+
+namespace CFSG.KC.Misc.Sp6RefS
+
+public theorem strictB_eq (y : Nat) (k : Nat → Bool) : CFSG.KD.Sp6A2.strictB y k = k y := by
+  cases y <;> rfl
+
+end CFSG.KC.Misc.Sp6RefS

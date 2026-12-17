@@ -59,7 +59,7 @@ theorem commutator_le (N : Not1471 T L V H γ γ' g h) (hF : HypF98 T V L (fsuV1
       conjClosure V H ⊓ conjSub (h : G) (F8.Uγ V H (g : G)) := by
   have h1 := conjSub_mono (h : G) (hF.F913_3 N.setup (Or.inr rfl) (Or.inr rfl))
   have hU : conjSub (h : G) (conjClosure V H) = conjClosure V H :=
-    conjSub_eq_self_iff.mpr (le_normalizer_conjClosure V H N.mem)
+    ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_conjClosure V H N.mem)
   rwa [conjSub_inf, ← conjSub_commutator, hU] at h1
 
 theorem le_normalizer (N : Not1471 T L V H γ γ' g h) (hF : HypF98 T V L (fsuV1 T V) V H) :
@@ -87,13 +87,13 @@ theorem uα_ne (N : Not1471 T L V H γ γ' g h) (hF : HypF98 T V L (fsuV1 T V) V
     have h1 := congrArg (conjSub (h : G)⁻¹) heq
     rw [conjSub_conjSub_inv] at h1
     rw [h1]
-    exact conjSub_eq_self_iff.mpr (le_normalizer_conjClosure V H (inv_mem N.mem))
+    exact ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_conjClosure V H (inv_mem N.mem))
   have hD : F8.Dγ V (fsuV1 T V) H (g : G) = F8.Uγ V H (g : G) := by
     refine le_antisymm (centralizerMod_le_left _ _ _) fun x hx => ?_
     have hx' : x ∈ conjClosure V H := hγ ▸ hx
     refine ⟨hx, F8.le_normalizer_of_le hF.F911_2 (inf_le_left.trans (le_conjClosure V H)) hx',
       fun u hu => ?_⟩
-    rw [F7.isElemAbelian_comm hF.F911_2 hx' hu, mul_inv_cancel_right, mul_inv_cancel]
+    rw [StandardType.a8nr_comm_of_mem hF.F911_2 hx' hu, mul_inv_cancel_right, mul_inv_cancel]
     exact one_mem _
   have := N.pos
   rw [hD] at this
@@ -123,9 +123,9 @@ theorem lemma14_7_12_two (N : Not1471 T L V H γ γ' g h) (hF : HypF98 T V L (fs
   obtain ⟨l, hl, t, ht, hlt⟩ := hk'
   refine ⟨l, hl, ?_⟩
   have hTU : conjSub t (conjClosure V H) = conjClosure V H :=
-    conjSub_eq_self_iff.mpr (le_normalizer_conjClosure V H (hF.T_le_H ht))
+    ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_conjClosure V H (hF.T_le_H ht))
   have hHU : conjSub ((k⁻¹ * h * g : ↥((L ⊔ T) ⊔ H)) : G) (conjClosure V H) = conjClosure V H :=
-    conjSub_eq_self_iff.mpr (le_normalizer_conjClosure V H hkH)
+    ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_conjClosure V H hkH)
   calc conjSub (h : G) (F8.Uγ V H (g : G)) =
         conjSub (k : G) (conjSub ((k⁻¹ * h * g : ↥((L ⊔ T) ⊔ H)) : G) (conjClosure V H)) := by
         rw [F8.Uγ, ← conjSub_mul, ← conjSub_mul]

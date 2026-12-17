@@ -223,7 +223,7 @@ theorem conj_mem_range_ggBeta_of_centerPrime {G : Type} [Group G] [Finite G]
     rw [Subgroup.mem_centralizer_iff]
     intro b hb
     let w : L := L.normalizerMonoidHom ⟨b, hN hb⟩ l
-    have hw : (w : G) = b * l * b⁻¹ := normalizerMonoidHom_coe L ⟨b, hN hb⟩ l
+    have hw : (w : G) = b * l * b⁻¹ := nmh_coe L ⟨b, hN hb⟩ l
     have hψw : ψ w = g := by
       have h1 := ggLAut_apply L θ ⟨b, hN hb⟩ l
       have h2 : ggLAut L θ ⟨b, hN hb⟩ g = g := hfix _ ⟨⟨b, hb⟩, rfl⟩
@@ -251,7 +251,7 @@ theorem conj_mem_range_ggBeta_of_centerPrime {G : Type} [Group G] [Finite G]
     induction q using QuotientGroup.induction_on with
     | H m =>
       have hm : (L.normalizerMonoidHom ⟨(l : G), hN hlBs⟩ m : L) = l * m * l⁻¹ :=
-        Subtype.ext (normalizerMonoidHom_coe L ⟨(l : G), hN hlBs⟩ m)
+        Subtype.ext (nmh_coe L ⟨(l : G), hN hlBs⟩ m)
       have h1 := ggLAut_apply L θ ⟨(l : G), hN hlBs⟩ m
       rw [hm] at h1
       have hψl' : θ (l : L ⧸ Subgroup.center L) = g := hψl

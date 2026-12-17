@@ -9,6 +9,10 @@ import CFSG.FeitThompson.Local.PLengthOneQuotientLift
 import CFSG.FeitThompson.Local.FrattiniArgumentNormalSylow
 import CFSG.FeitThompson.Local.FittingOfComplementaryPrimeCore
 import CFSG.FeitThompson.Local.PSubgroupCentralizersLiftQuotient
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -42,22 +46,6 @@ theorem isZGroup_map {G' : Type*} [Group G'] {W : Subgroup G} [Finite ↥W] [IsZ
   rintro ⟨y, x, hx, rfl⟩
   exact ⟨⟨x, hx⟩, rfl⟩
 
-theorem normal_commutator_of_sup_eq_top {H R : Subgroup G} (hsup : H ⊔ R = ⊤) :
-    (⁅H, R⁆ : Subgroup G).Normal := by
-  rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff, ← hsup, sup_le_iff]
-  exact ⟨Subgroup.normalizer_commutator_ge_left H R, Subgroup.normalizer_commutator_ge_right H R⟩
-
-theorem subgroupOf_inf {K J A : Subgroup G} :
-    (J ⊓ A).subgroupOf K = J.subgroupOf K ⊓ A.subgroupOf K := Subgroup.comap_inf _ _ _
-
-theorem commutator_subgroupOf {K J A : Subgroup G} (hJ : J ≤ K) (hA : A ≤ K) :
-    ⁅J.subgroupOf K, A.subgroupOf K⁆ = ⁅J, A⁆.subgroupOf K := by
-  refine Subgroup.map_injective K.subtype_injective ?_
-  rw [Subgroup.map_commutator, subgroupOf_map_subtype, subgroupOf_map_subtype,
-      subgroupOf_map_subtype, inf_eq_left.2 hJ, inf_eq_left.2 hA,
-      inf_eq_left.2 (Subgroup.commutator_le.2 fun a ha b hb =>
-        mul_mem (mul_mem (mul_mem (hJ ha) (hA hb)) (K.inv_mem (hJ ha))) (K.inv_mem (hA hb)))]
-
 theorem natCard_map_mk'_of_inf_eq_bot {D S : Subgroup G} [D.Normal] (h : D ⊓ S = ⊥) :
     Nat.card ↥(S.map (mk' D)) = Nat.card ↥S := by
   have hker : ((mk' D).comp S.subtype).ker = ⊥ := by
@@ -80,15 +68,6 @@ noncomputable def quotientSubgroupOfEquivMapMk' (H D : Subgroup G) [D.Normal] :
     ((QuotientGroup.quotientKerEquivRange _).trans
       (MulEquiv.subgroupCongr (by rw [MonoidHom.range_comp, Subgroup.subtype_range])))
 
-theorem index_lt_natCard [Finite G] {D : Subgroup G} (hD : D ≠ ⊥) : D.index < Nat.card G := by
-  have h := Subgroup.card_mul_index D
-  have h1 : 1 < Nat.card ↥D := (Subgroup.one_lt_card_iff_ne_bot D).2 hD
-  have hidx : 0 < D.index := Nat.pos_of_ne_zero fun h0 => by
-    rw [h0, mul_zero] at h; exact Nat.card_pos.ne h
-  calc D.index = 1 * D.index := (one_mul _).symm
-    _ < Nat.card ↥D * D.index := Nat.mul_lt_mul_of_lt_of_le h1 le_rfl hidx
-    _ = Nat.card G := h
-
 instance pComplCore_map_subtype_normal (H : Subgroup G) [H.Normal] [Finite G] :
     ((pComplCore p ↥H).map H.subtype).Normal := ConjAct.normal_of_characteristic_of_normal
 
@@ -109,9 +88,9 @@ theorem isAdmissible_subgroupOf {H R R0 : Subgroup G}
   · rw [← subgroupOf_inf, show B ⊓ R = ⊥ from
       le_bot_iff.1 (le_trans (inf_le_inf_right R hBH) (le_of_eq hadm.inf_eq_bot)),
       Subgroup.bot_subgroupOf]
-  · rw [natCard_subgroupOf_of_le hBK, natCard_subgroupOf_of_le hRK]
+  · rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hBK, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hRK]
     exact hadm.coprime.coprime_dvd_left (Subgroup.card_dvd_of_le hBH)
-  · rw [natCard_subgroupOf_of_le hR0K]; exact hadm.prime_card
+  · rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hR0K]; exact hadm.prime_card
   · refine isZGroup_of_map_subtype_le (W := centralizer (R0 : Set G) ⊓ H) _ ?_
     rintro x ⟨y, hy, rfl⟩
     obtain ⟨hy1, hy2⟩ := Subgroup.mem_inf.1 hy
@@ -236,7 +215,7 @@ theorem eq_commutator_of_minimal : H = ⁅H, R⁆ := by
   have hsolv : Group.IsSolvable G := hadm.isSolvable
   set B : Subgroup G := ⁅H, R⁆ with hBdef
   have hBH : B ≤ H := Subgroup.commutator_le_left H R
-  have hBnormal : B.Normal := normal_commutator_of_sup_eq_top hadm.sup_eq_top
+  have hBnormal : B.Normal := commutator_normal_of_sup_eq_top hadm.sup_eq_top
   by_contra hne
   have hlt : B < H := hBH.lt_of_ne fun h => hne h.symm
   set K : Subgroup G := B ⊔ R with hKdef
@@ -245,13 +224,13 @@ theorem eq_commutator_of_minimal : H = ⁅H, R⁆ := by
   have hadm' := isAdmissible_subgroupOf hadm hBH hBnormal
   have hcard : Nat.card ↥K < Nat.card G := by
     have h1 := hadm'.card_mul_card
-    rw [natCard_subgroupOf_of_le hBK, natCard_subgroupOf_of_le hRK] at h1
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hBK, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hRK] at h1
     rw [← h1, ← hadm.card_mul_card]
     exact (Nat.mul_lt_mul_right Nat.card_pos).2
       (Nat.lt_of_le_of_ne (Nat.le_of_dvd Nat.card_pos (Subgroup.card_dvd_of_le hBH))
         fun he => hlt.ne (Subgroup.eq_of_le_of_card_ge hBH he.ge))
   have hplen := hmin ↥K _ _ _ hadm' hcard
-  rw [commutator_subgroupOf hBK hRK,
+  rw [rcs_commutator_subgroupOf hBK hRK,
     show ⁅B, R⁆ = B from commutator_commutator_eq_commutator H R hadm.coprime.symm] at hplen
   exact hnot (hplen.of_surjective
     (f := ((Subgroup.subgroupOfEquivOfLe hBK) : ↥(B.subgroupOf K) →* ↥B))

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3CompBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239ListedBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3NoProper
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -67,7 +70,7 @@ theorem exists_conj_eq_of_mem_cComp {S K B H : Subgroup G}
     calc B = ⁅B, B⁆ := (perfect_of_mem_cComp hB).symm
       _ ≤ pCoreOf 2 H := by
         refine Subgroup.commutator_le.mpr fun b hb b' hb' => ?_
-        have h1 := (mem_pCore_iff_mem_pCoreOf
+        have h1 := (Quasithin.szN4_mem_pCore_iff
           (⁅(⟨b, hBH hb⟩ : ↥H), (⟨b', hBH hb'⟩ : ↥H)⁆)).mp (hcommBB b hb b' hb')
         simpa [commutatorElement_def] using h1
   have hBp : IsPGroup 2 B := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H).to_le hBle
@@ -85,8 +88,8 @@ theorem compChi0Block_of (h238 : Lemma2_3_8_4) (h37 : Vol2Native.A37ForSQTKCat) 
   have hSH₁ : S ≤ H₁ := hSH.1
   have hKH : K ≤ H₁ := le_of_mem_cComp hK
   have hK₀H : conjJoin S K ≤ H₁ := conjJoin_le_of_le hSH₁ hKH
-  have hSN : S ≤ Subgroup.normalizer (conjJoin S K : Set G) := le_normalizer_conjJoin' S K
-  have hKK₀ : K ≤ conjJoin S K := le_conjJoin S K
+  have hSN : S ≤ Subgroup.normalizer (conjJoin S K : Set G) := Lin2.S_le_normalizer_conjJoin' S K
+  have hKK₀ : K ≤ conjJoin S K := Setup.Lift.PieceDel.self_le_conjJoin S K
   have hK₀perf : ⁅conjJoin S K, conjJoin S K⁆ = conjJoin S K :=
     perfect_conjJoin (perfect_of_mem_cComp hK)
   have hK₀sub : IsSubnormal (conjJoin S K) H₁ := isSubnormal_conjJoin hSH₁ hK
@@ -120,10 +123,10 @@ theorem compChi0Block_of (h238 : Lemma2_3_8_4) (h37 : Vol2Native.A37ForSQTKCat) 
     obtain ⟨t, htS, hBt⟩ := exists_conj_eq_of_mem_cComp (h37 _ hQH) hSH₁ hK hBH hBK.1.2.1
     have hBblock : IsChi0Block H₁ (L i) := by
       refine ⟨⟨hBK.1.1, le_of_mem_cComp hBH, ?_⟩, hBK.2⟩
-      exact (isSubnormal_iff_subgroupOf (le_of_mem_cComp hBH)).mp (subnormal_of_mem_cComp hBH)
+      exact (IsSubnormal.iff_subgroupOf (le_of_mem_cComp hBH)).mp (subnormal_of_mem_cComp hBH)
     have hconj := isChi0Block_conj hBblock (H₁.inv_mem (hSH₁ htS))
     have hKeq : (L i).map (MulAut.conj t⁻¹).toMonoidHom = K := by
-      rw [hBt, map_conj_map_conj, inv_mul_cancel, map_conj_one]
+      rw [hBt, LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel, conj_map_one]
     rw [hKeq] at hconj
     exact hconj
   ·

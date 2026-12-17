@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.OrthOdd
 public import CFSG.LocalAnalysis.ComponentClassification.InnAutDerived
 public import CFSG.GroupTheory.CenterlessInnerCentralizer
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -45,7 +46,7 @@ theorem exists_pow_eq_one_of_mem_inner {S : Type} [Group S] (hZ : Subgroup.cente
   have h : MulAut.conj (a ^ p) = 1 := by
     rw [map_pow]
     exact hβp
-  exact CFSG.mulAutConj_injective_of_center_eq_bot hZ (h.trans (map_one _).symm)
+  exact conj_injective_of_center_bot hZ (h.trans (map_one _).symm)
 
 end CFSG.ComponentClassification.OuterAutomorphisms
 

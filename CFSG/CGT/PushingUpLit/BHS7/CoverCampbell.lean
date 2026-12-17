@@ -87,7 +87,7 @@ theorem natural_blockQ_le_blockU (h : IsNatQuotSetting R M V ρ φ)
   obtain ⟨-, -, -, -, hU, -⟩ := natural_chi0_block_ext h hchar hnc hJ hn hcard hGb
   obtain ⟨-, -, -, -, -, hQK, -⟩ := h.actual_Campbell_natural_minimal_parabolic_output hchar hnc hJ
   have hA : (CFSG.pCore 2 ↥(baumannOvergroup R)).map (baumannOvergroup R).subtype =
-      blockQ (baumannOvergroup R) := (blockQ_eq_map _).symm
+      blockQ (baumannOvergroup R) := (HardMathSupport.Curtis.Proving.blockQ_eq_map _).symm
   have hB : (Kodd ↥(baumannOvergroup R)).map (baumannOvergroup R).subtype =
       oddOrderSubgroup (baumannOvergroup R) := map_Kodd_subtype' _
   have hC : (Vmod ↥(baumannOvergroup R)).map (baumannOvergroup R).subtype =

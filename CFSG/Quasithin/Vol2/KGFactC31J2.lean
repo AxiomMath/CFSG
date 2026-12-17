@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.KGFactC31Act
 public import Certificates.Certificate7199
 public import CFSG.Sporadic.Schreier.PairJ2Order
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutTables
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import Certificates.Kernel.SporSch.Pair.J2Fib
 
 public section
 
@@ -11,16 +13,6 @@ namespace CFSG.Quasithin.KGC31
 
 open CFSG.Open CFSG.Blueprint CFSG.Certificates CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
   CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.Native CFSG.Quasithin.KGC31.Native
-
-theorem prime_dvd_j2 {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) (h : p ∣ 604800) : p = 5 ∨ p = 7 := by
-  have h' : p ∣ 2 ^ 7 * 3 ^ 3 * 5 ^ 2 * 7 := by norm_num; exact h
-  rcases (Nat.Prime.dvd_mul hp).mp h' with h1 | h1
-  · rcases (Nat.Prime.dvd_mul hp).mp h1 with h2 | h2
-    · rcases (Nat.Prime.dvd_mul hp).mp h2 with h3 | h3
-      · have := Nat.le_of_dvd (by norm_num) (hp.dvd_of_dvd_pow h3); omega
-      · have := Nat.le_of_dvd (by norm_num) (hp.dvd_of_dvd_pow h3); omega
-    · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp (hp.dvd_of_dvd_pow h2))
-  · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).mp h1)
 
 theorem rep_genTab {j : ℕ} (hj : j < 7) :
     Rep 315 (J2.genTab j) (j2StrongPerm j) := by
@@ -48,7 +40,7 @@ theorem noOddAct_j2P :
     · exact rep_genTab (by norm_num)
   have htabs : orderTables j2Chain 2 = J2.invTabs := by
     unfold orderTables J2.invTabs
-    rw [CFSG.ComponentClassification.J2Cover.levelTables_eq j2ChainArrays
+    rw [CFSG.ComponentClassification.J2Cover.levelTables_eq CertificateChecks.KernelSporSch.PJ2Fib.arrs
       (chainCheckFacts PairJ2.chain_check.1)]
   have hinvs : ∀ t : j2P, orderOf t = 2 →
       ∃ T ∈ J2.invTabs, Rep 315 T (t : Equiv.Perm (Fin 315)) := fun t ht => by
@@ -65,7 +57,7 @@ theorem noOddAct_j2P :
     exact (ordTest_iff perm_faithful hx hq).1 h
   intro p hp hp5 y hy W hW hyW t ht
   by_cases hpd : p ∣ 604800
-  · rcases prime_dvd_j2 hp hp5 hpd with rfl | rfl
+  · rcases primes_J2 hp hp5 hpd with rfl | rfl
     ·
       have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
       obtain ⟨x, -, hx⟩ := hword J2.w5a
@@ -76,7 +68,7 @@ theorem noOddAct_j2P :
         apply Subtype.ext
         have h1 := Rep.compT hx hz
         have h2 := Rep.compT hz hx
-        exact rep_unique (rep_of_tblEq h2 hcomm) h1 |>.symm
+        exact EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_of_tblEq h2 hcomm) h1 |>.symm
       have hx5 : x ^ 5 = 1 := by rw [← hox]; exact pow_orderOf_eq_one x
       have hz5 : z ^ 5 = 1 := by rw [← hoz]; exact pow_orderOf_eq_one z
       have hgrid : ∀ a b : ℕ, Rep 315 (compT 315 (powT 315 a (wordT 315 J2.gensT J2.w5a))

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -57,23 +58,6 @@ private theorem exists_shear {A : Type*} [Group A] (θ : A →* A)
   show _ = a
   calc a * (θ a)⁻¹ * (θ a)⁻¹ * (θ a)⁻¹ = a * ((θ a) ^ 3)⁻¹ := by group
     _ = a := by rw [h4]; simp
-
-private theorem comm_of_fix_of_supp {Ω₀ : Set (Fin 13)} {a b : Equiv.Perm (Fin 13)}
-    (ha : ∀ j ∈ Ω₀, a j = j) (hb : ∀ j, j ∉ Ω₀ → b j = j) : a * b = b * a := by
-  refine Equiv.ext fun p => ?_
-  by_cases hp : p ∈ Ω₀
-  · have hbp : b p ∈ Ω₀ := by
-      by_contra h
-      have hbpp : b p = p := b.injective (hb _ h)
-      apply h
-      rw [hbpp]
-      exact hp
-    rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, ha _ hp, ha _ hbp]
-  · have hap : a p ∉ Ω₀ := by
-      intro h
-      have happ : a p = p := a.injective (ha _ h)
-      exact hp (happ ▸ h)
-    rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hb _ hp, hb _ hap]
 
 private theorem exists_extend {Ω₀ : Set (Fin 13)} {F' : Subgroup (Equiv.Perm (Fin 13))}
     (hFfix : ∀ g ∈ F', ∀ j ∈ Ω₀, g j = j)
@@ -235,8 +219,8 @@ theorem permB (Ω₀ : Set (Fin 13)) (_hΩ₀ : Ω₀.ncard = 4)
     rw [h] at h2
     have h2' : a₀ = a₀ * (θ a₀)⁻¹ := h2
     simpa using h2'.symm
-  have hσy : σ * y = y * σ := (comm_of_fix_of_supp (hFfix y hy) hσsupp).symm
-  have hσx : x * σ = σ * x := comm_of_fix_of_supp hxΩ hσsupp
+  have hσy : σ * y = y * σ := (perm_comm_of_fix_of_supp (hFfix y hy) hσsupp).symm
+  have hσx : x * σ = σ * x := perm_comm_of_fix_of_supp hxΩ hσsupp
   refine ⟨x, ?_, hxne hm1, hx3, hxΩ, ?_, j₀, y j₀, hj₀, hyj₀Ω, hyj₀.symm, ?_, ?_⟩
   · rw [Equiv.Perm.mem_alternatingGroup]
     have h := congrArg Equiv.Perm.sign hx3

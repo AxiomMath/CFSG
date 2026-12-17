@@ -90,3 +90,20 @@ structure QPCfg (M V Q P H : Subgroup G) {n : ℕ}
         cfg.aG ∈ Stroth78.QaOf b
 
 end CFSG.RankThree.GF2n.Tim79a
+
+end
+
+namespace CFSG.RankThree.GF2n.Tim79a
+open CFSG
+open CFSG.Open
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem sh_Q_eq_P {M V Q P H : Subgroup G} {n : ℕ}
+    {Φ : ↥(StatedSp n (GaloisField 2 1)) ≃* Xbar V H}
+    {ψ : (Fin n ⊕ Fin n → GaloisField 2 1) ≃+ Additive ↥(wOf V H)}
+    {a : Fin n ⊕ Fin n → GaloisField 2 1} {T : Subgroup ↥(StatedSp n (GaloisField 2 1))}
+    (cfg : QPCfg M V Q P H Φ ψ a T) : Q = P :=
+  le_antisymm cfg.qp cfg.hyp.setup.mc.toMinCex.P_le_Q
+
+end CFSG.RankThree.GF2n.Tim79a

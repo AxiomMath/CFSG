@@ -55,42 +55,6 @@ theorem excU62_perfect_le_of_derived {G : Type*} [Group G] {X P Y : Subgroup G} 
   obtain ⟨y, hy, rfl⟩ := key k hx
   exact hk y hy
 
-theorem excU62_map_fixSubgroup_of_commute {S : Type} [Group S] (β ω : MulAut S)
-    (hω : ω * β = β * ω) : (fixSubgroup β).map ω.toMonoidHom = fixSubgroup β := by
-  have hcomm : ∀ x, ω (β x) = β (ω x) := fun x => congrArg (fun φ : MulAut S => φ x) hω
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    have hx' : β x = x := hx
-    show β (ω x) = ω x
-    rw [← hcomm, hx']
-  · intro hy
-    have hy' : β y = y := hy
-    refine ⟨ω.symm y, ?_, ω.apply_symm_apply y⟩
-    show β (ω.symm y) = ω.symm y
-    apply ω.injective
-    rw [hcomm, ω.apply_symm_apply]
-    exact hy'
-
-theorem excU62_compShape_of_unique {T : ∀ (Q : Type) [Group Q], Prop} {S : Type} [Group S]
-    (β : MulAut S) (N : Subgroup S) (hlayer : PerfectInLayer β)
-    (hall : ∀ L : Subgroup S, CFSG.Open.IsComponentOf L (fixSubgroup β) → L = N)
-    (hT : T (↥N ⧸ Subgroup.center ↥N)) : CompShape T β where
-  layer := hlayer
-  type := fun L hL => by
-    rw [hall L hL]
-    exact hT
-  norm := fun ω hω L hL => by
-    have h1 : CFSG.Open.IsComponentOf (L.map ω.toMonoidHom) ((fixSubgroup β).map ω.toMonoidHom) :=
-      CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map (ω : S ≃* S) hL
-    rw [excU62_map_fixSubgroup_of_commute β ω hω] at h1
-    rw [hall _ h1, hall L hL]
-
-theorem excU62_nontrivial_of_isQuasisimple {Q : Type*} [Group Q] (hq : CFSG.Open.IsQuasisimple Q) :
-    Nontrivial Q := by
-  have := hq.2.toNontrivial
-  exact (QuotientGroup.mk'_surjective (Subgroup.center Q)).nontrivial
-
 theorem excU62_compShape_of_core {T : ∀ (Q : Type) [Group Q], Prop} {S : Type} [Group S] [Finite S]
     (β : MulAut S) (N : Subgroup S)
     (hN : N = ⊥ ∨ (CFSG.Open.IsComponentOf N (fixSubgroup β) ∧ T (↥N ⧸ Subgroup.center ↥N)))
@@ -99,7 +63,7 @@ theorem excU62_compShape_of_core {T : ∀ (Q : Type) [Group Q], Prop} {S : Type}
   · have hnot : ∀ L : Subgroup S, ¬ CFSG.Open.IsComponentOf L (fixSubgroup β) := by
       intro L hL
       have hLb : L ≤ ⊥ := (hperf L hL.1 (Subgroup.isPerfect_iff.1 ⟨hL.2.2.1⟩)).trans hNb.le
-      have := excU62_nontrivial_of_isQuasisimple hL.2.2
+      have := ComponentClassification.Quasisimple.nontrivial hL.2.2
       obtain ⟨x, hx⟩ := exists_ne (1 : ↥L)
       exact hx (Subtype.ext (Subgroup.mem_bot.1 (hLb x.2)))
     exact ⟨fun P hPC hP => (hperf P hPC hP).trans (hNb.le.trans bot_le),
@@ -112,7 +76,7 @@ theorem excU62_compShape_of_core {T : ∀ (Q : Type) [Group Q], Prop} {S : Type}
           rw [iSup_const]
           exact hperf P hPC (Subgroup.isPerfect_iff.1 ⟨hP⟩)) hL
       exact hLN
-    exact excU62_compShape_of_unique β N
+    exact excRee_compShape_of_unique β N
       (fun P hPC hP => (hperf P hPC hP).trans (le_sSup hcomp)) hall hT
 
 end CFSG.HardMathSupport.Dickson.Bal207

@@ -21,7 +21,7 @@ theorem BorelBase.map {U H : Subgroup Y} (D : BorelBase U H) (e : Y ≃* Y') :
       exact hy' _
     calc y' = e (e.symm y') := (e.apply_symm_apply y').symm
       _ = 1 := by rw [h1, map_one]
-  sylow := isSylowTwoOf_top_map D.sylow e
+  sylow := E9P2.ExCrit.isSylowTwoOf_map D.sylow e
   H_comm := by
     rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     rw [← map_mul, ← map_mul, D.H_comm a ha b hb]
@@ -51,7 +51,7 @@ theorem congr_apply (e : Y ≃* Y') (α : MulAut Y) (x : Y) :
 theorem stab_map (e : Y ≃* Y') {S : MulAut Y} (h : ∀ x, S x ∈ U ↔ x ∈ U) (x' : Y') :
     (MulAut.congr e S) x' ∈ U.map e.toMonoidHom ↔ x' ∈ U.map e.toMonoidHom := by
   obtain ⟨x, rfl⟩ := e.surjective x'
-  rw [congr_apply, mem_map_equiv_iff', mem_map_equiv_iff', h]
+  rw [congr_apply, mem_map_iff_symm, mem_map_iff_symm, h]
 
 theorem map (D : BorelAutDiag U H F E) (e : Y ≃* Y') :
     BorelAutDiag (U.map e.toMonoidHom) (H.map e.toMonoidHom) (F.map (MulAut.congr e).toMonoidHom)
@@ -118,7 +118,7 @@ theorem map (D : BorelAutDiag U H F E) (e : Y ≃* Y') :
       have h2 : α' (e x) = e (α x) := by
         have := congr_apply e α x
         rwa [hα, MulEquiv.apply_symm_apply] at this
-      rw [h2, mem_map_equiv_iff', mem_map_equiv_iff'] at h1
+      rw [h2, mem_map_iff_symm, mem_map_iff_symm] at h1
       exact h1
     obtain ⟨ε, hε, σ, hσ, hασ⟩ := D.normal_form α hstab
     refine ⟨(MulAut.congr e) ε, ⟨ε, hε, rfl⟩, (MulAut.congr e) σ, ⟨σ, hσ, rfl⟩, ?_⟩
@@ -128,7 +128,7 @@ theorem map (D : BorelAutDiag U H F E) (e : Y ≃* Y') :
 theorem exists_of_equiv [Finite C] {U₀ H₀ : Subgroup C} {F₀ E₀ : Subgroup (MulAut C)}
     (D₀ : BorelAutDiag U₀ H₀ F₀ E₀) (e : Y ≃* C) {U : Subgroup Y} (hU : IsSylowTwoOf U ⊤) :
     ∃ (H : Subgroup Y) (F E : Subgroup (MulAut Y)), BorelAutDiag U H F E := by
-  have hU' := isSylowTwoOf_top_map hU e
+  have hU' := E9P2.ExCrit.isSylowTwoOf_map hU e
   obtain ⟨k, -, hk⟩ := D₀.sylow.exists_conj hU'
   let e' : C ≃* Y := (MulAut.conj k).trans e.symm
   have hUe : U₀.map e'.toMonoidHom = U := by

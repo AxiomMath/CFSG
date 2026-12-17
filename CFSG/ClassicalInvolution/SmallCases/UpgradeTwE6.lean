@@ -6,6 +6,8 @@ public import CFSG.ClassicalInvolution.SmallCases.UpgradeExcAdjoint
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Chain
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalTwistedE6Conj
 public import CFSG.LieType.Chevalley.OddE7AllInvolutionComponents
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -64,7 +66,7 @@ theorem e6_card_eq_cross (hp : p ≠ 2)
       (Or.inr (Or.inr (Or.inl rfl)))
   obtain ⟨r, hr, D, hDχ, hqD, -, J', O₀, hO₀, hA, hcard⟩ :=
     exists_datum_of_isPComponent_twist_cross p TwistTag.E6 hp hk he e6SignDiagramReps
-      (r₀ := 2) symmetrizedCartan_perm_E6 h6.permChar_eq h6.exists_rep hunt
+      (r₀ := 2) StandardType.TwE6SplitFold.tf_symmetrizedCartan_perm h6.permChar_eq h6.exists_rep hunt
       (fun r hr => h6.theta r hr [] (nil_mem_omegaWords_e6 hr))
       (fun r hr => n6 r hr [] (nil_mem_omegaWords_e6 hr)) hx hx2 hL hLc φ₀ O hO hodd₂ eY
   have hd : orbitCard O₀ = 1 :=
@@ -96,9 +98,9 @@ theorem card_eq_of_isClassicalMember_twistedE6 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f
     obtain ⟨y₁, y₂, hy₁, hy₂, hne⟩ := exists_two_involutions_fixedGroup (frobQ r e)
       (two_ne_zero_galoisField (2 * e) hr2)
     by_cases h : y₁ = z
-    · exact false_of_isClassicalMember_of_central (open_isQuasisimple hqs) hodd hL hzc hy₂
+    · exact false_of_isClassicalMember_of_central (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hqs) hodd hL hzc hy₂
         (fun h' => hne (h.trans h'.symm))
-    · exact false_of_isClassicalMember_of_central (open_isQuasisimple hqs) hodd hL hzc hy₁ h
+    · exact false_of_isClassicalMember_of_central (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hqs) hodd hL hzc hy₁ h
   let Φ' : twistedE6Group r e →* ↥⁅R, R⁆ :=
     Φ.codRestrict _ (fun g => by rw [← hrange]; exact ⟨g, rfl⟩)
   have hΦ'surj : Function.Surjective Φ' := by
@@ -113,7 +115,7 @@ theorem card_eq_of_isClassicalMember_twistedE6 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f
   have hz' : Φ' z ≠ 1 := fun h1 => hz (congrArg Subtype.val h1)
   have hL' := isClassicalMember_map_central Φ' hΦ'surj hker' hodd hL hz'
   have hL'cent : L.map Φ' ≤ Subgroup.centralizer ({Φ' z} : Set ↥⁅R, R⁆) :=
-    isSubnormal_le hL'.subnormal
+    IsSubnormal.le hL'.subnormal
   have h4 : 4 ≤ Nat.card (GaloisField p f) := by omega
   have hP := isPComponent_two_of_isClassicalMember h4 hL'
   have hPM := isPComponent_inf_centralizer_of_isPComponent ⁅R, R⁆ (Φ' z) hL'cent hP
@@ -136,7 +138,7 @@ theorem card_eq_of_isClassicalMember_twistedE6 (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f
   have hf0 : f ≠ 0 := by
     rintro rfl
     simp at hq
-  have hcard := e6_card_eq_cross r hr2 (isAlgebraic_zmod_of_isAlgClosure r K0 k) he hxR hx2
+  have hcard := e6_card_eq_cross r hr2 (RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' r K0 k) he hxR hx2
     hL₁le hPM ((L.map Φ').equivMapOfInjective (⁅R, R⁆).subtype (⁅R, R⁆).subtype_injective)
     (classicalInvolutionOddCore (L.map Φ')) (CFSG.ComponentClassification.OddCore.odd_card _)
     hodd eY

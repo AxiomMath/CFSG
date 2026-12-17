@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol76PclsLinear
 public import CFSG.LieType.Steinberg.CentralExt.SpinPlusCenter
 public import CFSG.LieType.Steinberg.CentralExt.OrthogonalPerfect
 public import CFSG.LieType.Steinberg.CentralExt.SpTorus
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -77,7 +78,7 @@ theorem three_le_pRank_of_spin (hO : pPrimeCore 2 Q = ⊥) {z : Q} (hzZ : z ∈ 
   set πQ := e.toMonoidHom.comp (QuotientGroup.mk' (center Q)) with hπQ
   have hπQs : Function.Surjective πQ := e.surjective.comp (QuotientGroup.mk'_surjective _)
   have hkerQ := ker_quotientMap e
-  have h2Q : IsPGroup 2 πQ.ker := hkerQ ▸ isPGroup_center_of_pPrimeCore_eq_bot hO
+  have h2Q : IsPGroup 2 πQ.ker := hkerQ ▸ OddStandard.Solomon75.Sec6L51B.isPGroup_center_of_pPrimeCore_eq_bot hO
   set πG := spinToStatedProj Qf hR with hπG
   have hπG1 : ∀ x, πG x = 1 ↔ spinMatrix Qf x ∈ StatedScalars σ K := fun x => by
     rw [← MonoidHom.mem_ker, hπG, ker_spinToStatedProj, Subgroup.mem_comap]

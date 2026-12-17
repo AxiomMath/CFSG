@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCF23ONOutCard
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCF23SocBase
 public import CFSG.Sporadic.ONOddCore.LocalComp
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -49,7 +50,7 @@ theorem cf81X11ON_of_local
         rw [MulAut.conjNormal_val]
         exact hs
       apply htN
-      rw [← Soc.conjNormal_injective hC hc]
+      rw [← EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective hC hc]
       exact s.2
     have hfix : Sporadic.Schreier.fixSub (Soc.beta N t) = fixedSubgroup (Soc.beta N t) :=
       Subgroup.ext fun _ => Iff.rfl

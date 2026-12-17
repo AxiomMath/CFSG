@@ -9,6 +9,7 @@ import CFSG.CGT.Timmesfeld75.L2Real
 import CFSG.LocalAnalysis.OddStandard.Seitz77Nat16Inv
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotNonsplitSL2
 public import CFSG.RankThree.PartOne.CTP.SeitzSpClosure
+import CFSG.Shared.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
 
 public section
 
@@ -45,31 +46,6 @@ private theorem spPlane_spSL2Hom_planeEmb {r : ℕ} {K : Type} [Field K]
   rw [Matrix.sub_mulVec, Matrix.one_mulVec]
   abel
 
-theorem spPlane_spSL2Hom_injective {r : ℕ} {K : Type} [Field K]
-    {e f : Fin r ⊕ Fin r → K} (hef : spForm r K e f = 1) :
-    Function.Injective (RootPair.spSL2Hom hef) := by
-  intro g h hgh
-  have hcol : ∀ y : Fin 2 → K,
-      (g : Matrix (Fin 2) (Fin 2) K) *ᵥ y = (h : Matrix (Fin 2) (Fin 2) K) *ᵥ y := by
-    intro y
-    have h1 : RootPair.planeProj e f
-        (spEnd (RootPair.spSL2Hom hef g) (RootPair.planeEmb e f y)) =
-        (g : Matrix (Fin 2) (Fin 2) K) *ᵥ y := by
-      rw [RootPair.spEnd_spSL2Hom, RootPair.planeProj_ext hef, RootPair.planeProj_emb hef]
-    have h2 : RootPair.planeProj e f
-        (spEnd (RootPair.spSL2Hom hef h) (RootPair.planeEmb e f y)) =
-        (h : Matrix (Fin 2) (Fin 2) K) *ᵥ y := by
-      rw [RootPair.spEnd_spSL2Hom, RootPair.planeProj_ext hef, RootPair.planeProj_emb hef]
-    have h3 := congrArg (fun s => RootPair.planeProj e f
-      (spEnd s (RootPair.planeEmb e f y))) hgh
-    rw [h1, h2] at h3
-    exact h3
-  apply Subtype.ext
-  ext i j
-  fin_cases j
-  · simpa [Matrix.mulVec_single_one, Matrix.col] using congrFun (hcol (Pi.single 0 1)) i
-  · simpa [Matrix.mulVec_single_one, Matrix.col] using congrFun (hcol (Pi.single 1 1)) i
-
 private theorem spPlane_planeEmb_zero {r : ℕ} {K : Type} [Field K]
     (e f : Fin r ⊕ Fin r → K) : RootPair.planeEmb e f (0 : Fin 2 → K) = 0 := by
   simp [RootPair.planeEmb]
@@ -87,12 +63,6 @@ private theorem spPlane_eq_zero_of_forall_spForm_eq_zero {u : Fin k ⊕ Fin k �
     (h : ∀ b, spForm k F b u = 0) : u = 0 :=
   CFSG.RankThree.Classical.spForm_nondegenerate.1 u (fun b => by
     rw [RootPair.spForm_antisymm, h b, neg_zero])
-
-private theorem spPlane_exists_spForm_ne_zero {b : Fin k ⊕ Fin k → F} (hb : b ≠ 0) :
-    ∃ y : Fin k ⊕ Fin k → F, spForm k F y b ≠ 0 := by
-  by_contra h
-  push Not at h
-  exact hb (spPlane_eq_zero_of_forall_spForm_eq_zero h)
 
 private theorem spPlane_exists_smul_of_forall_spForm_eq_zero {z u : Fin k ⊕ Fin k → F}
     (hz : z ≠ 0) (h : ∀ b, spForm k F b z = 0 → spForm k F b u = 0) :
@@ -232,7 +202,7 @@ private theorem spPlaneSL2Hom_l2 (hk : 0 < k) (x : F) :
 
 private theorem spPlaneSL2Hom_injective (hk : 0 < k) :
     Function.Injective (spPlaneSL2Hom (F := F) hk) :=
-  spPlane_spSL2Hom_injective (spForm_single_inl_zero_inr_zero (F := F) hk)
+  StandardType.FieldTwoPSp.spSL2Hom_injective (spForm_single_inl_zero_inr_zero (F := F) hk)
 
 private theorem spPlaneSL2Hom_planeEmb (hk : 0 < k) (g : Matrix.SpecialLinearGroup (Fin 2) F)
     (a : Fin 2 → F) :
@@ -413,7 +383,7 @@ private theorem spPlane_closure_range_u2_l2 :
     rw [l2_coe]
     rfl
   rw [hu, hl]
-  exact CFSG.StandardType.RankOneXfer.closure_sl2Upper_sl2Lower_eq_top
+  exact HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2_closure_eq_top
 
 private theorem spPlane_planeSL2_le_closure_of_map (hk : 0 < k) {_c : F}
     {z z' : Fin k ⊕ Fin k → F} {s : Matrix.SpecialLinearGroup (Fin 2) F} {mu : F}
@@ -726,7 +696,7 @@ theorem exists_subgroup_of_isSymplecticTransvection {X : Type} [Group X]
   obtain rfl : k = k' := by omega
   let : Finite F := hFfin
   let : Field F := hF
-  have : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hFcard
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFcard
   set S : Set X := {x | IsConj s x} with hS
   let ψ : X ≃* X ⧸ Subgroup.center X :=
     (QuotientGroup.quotientBot (G := X)).symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)

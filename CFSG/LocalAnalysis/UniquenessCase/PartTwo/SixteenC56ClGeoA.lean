@@ -161,7 +161,7 @@ theorem exists_comm_eq_of_card_le [Finite W] {A : Subgroup (MulAut W)} (hA : IsE
       _ = (MulAction.stabilizer A w).index := (MulAction.index_stabilizer A w).symm
       _ = ((stabAt A w).subgroupOf A).index := by rw [hstab]
       _ = (stabAt A w).relIndex A := rfl
-      _ = 2 ^ E3.mQuot A (stabAt A w) := E3.relIndex_eq_two_pow (E3.isPGroup_of_isElemAbelian2 hA) _
+      _ = 2 ^ E3.mQuot A (stabAt A w) := E3.relIndex_eq_two_pow (IsElemAbelian2.isPGroup hA) _
   have hbij : Function.Bijective f :=
     hf_inj.bijective_of_nat_card_le (by rw [hcard]; exact hge)
   intro u hu

@@ -4,6 +4,8 @@ public import CFSG.Walter.Bender1970.S4.Rank
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der61a
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.NormalizerEqOfNontrivialNormalInCoatom
 import CFSG.Adapters.GeneralizedFitting
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Adapters.GeneralizedFitting
 
 public section
 
@@ -14,160 +16,7 @@ namespace CFSG.GH74.GLS.Stage2.Bender.Thm1.BenderProof
 
 universe u
 
-private theorem isNormalIn_sup_of_commutator {G : Type u} [Group G]
-    {H K E : Subgroup G} (hHKle : H ≤ K) (hHK : (H.subgroupOf K).Normal)
-    (hE : ⁅E, K⁆ = ⊥) : IsNormalIn (H ⊔ E) (K ⊔ E) := by
-  refine ⟨?_, ?_⟩
-  · intro x hx
-    exact (sup_le_sup hHKle le_rfl) hx
-  · have hKleN : K ≤ Subgroup.normalizer (((H ⊔ E) : Subgroup G) : Set G) := by
-      rw [Subgroup.le_normalizer_iff]
-      intro k hk y hy
-      rw [Subgroup.sup_eq_closure] at hy
-      refine (Subgroup.closure_induction''
-        (p := fun v _hv => k * v * k⁻¹ ∈ H ⊔ E) ?_ ?_ ?_ ?_) hy
-      · intro v hv
-        rcases hv with hvH | hvE
-        · have hvK : v ∈ K := hHKle hvH
-          have hvHK : (⟨v, hvK⟩ : ↥K) ∈ H.subgroupOf K := by
-            rw [Subgroup.mem_subgroupOf]
-            exact hvH
-          have hkv : k * v * k⁻¹ ∈ H := by
-            have hz : (⟨k, hk⟩ : ↥K) * (⟨v, hvK⟩ : ↥K) * (⟨k, hk⟩ : ↥K)⁻¹ ∈ H.subgroupOf K :=
-              hHK.conj_mem (⟨v, hvK⟩ : ↥K) hvHK (⟨k, hk⟩ : ↥K)
-            exact (Subgroup.mem_subgroupOf).1 hz
-          exact (le_sup_left : H ≤ H ⊔ E) hkv
-        · have hKleC : K ≤ Subgroup.centralizer (E : Set G) := by
-            rw [← Subgroup.le_centralizer_iff]
-            exact (Subgroup.commutator_eq_bot_iff_le_centralizer).1 hE
-          have hcomm : v * k = k * v :=
-            (Subgroup.mem_centralizer_iff (g := k) (s := (E : Set G))).1 (hKleC hk) v hvE
-          have hvHE : v ∈ H ⊔ E := (le_sup_right : E ≤ H ⊔ E) hvE
-          rw [← hcomm]
-          simpa using hvHE
-      · intro v hv
-        rcases hv with hvH | hvE
-        · have hvK : v ∈ K := hHKle hvH
-          have hkv : k * v⁻¹ * k⁻¹ ∈ H := by
-            have hz : (⟨k, hk⟩ : ↥K) * (⟨v⁻¹, K.inv_mem hvK⟩ : ↥K) * (⟨k, hk⟩ : ↥K)⁻¹ ∈
-                H.subgroupOf K :=
-              hHK.conj_mem (⟨v⁻¹, K.inv_mem hvK⟩ : ↥K)
-                (by rw [Subgroup.mem_subgroupOf]; exact H.inv_mem hvH) (⟨k, hk⟩ : ↥K)
-            exact (Subgroup.mem_subgroupOf).1 hz
-          exact (le_sup_left : H ≤ H ⊔ E) hkv
-        · have hKleC : K ≤ Subgroup.centralizer (E : Set G) := by
-            rw [← Subgroup.le_centralizer_iff]
-            exact (Subgroup.commutator_eq_bot_iff_le_centralizer).1 hE
-          have hcomm : v⁻¹ * k = k * v⁻¹ :=
-            (Subgroup.mem_centralizer_iff (g := k) (s := (E : Set G))).1 (hKleC hk) v⁻¹ (E.inv_mem hvE)
-          have hvHE : v⁻¹ ∈ H ⊔ E := (le_sup_right : E ≤ H ⊔ E) (E.inv_mem hvE)
-          rw [← hcomm]
-          simpa using hvHE
-      · simp
-      · intro a b _ha _hb hpa hpb
-        have h1 : k * (a * b) * k⁻¹ = (k * a * k⁻¹) * (k * b * k⁻¹) := by group
-        rw [h1]
-        exact (H ⊔ E).mul_mem hpa hpb
-    have hEleN : E ≤ Subgroup.normalizer (((H ⊔ E) : Subgroup G) : Set G) :=
-      le_sup_right.trans (H ⊔ E).le_normalizer
-    exact (Subgroup.le_normalizer_iff (H := (K ⊔ E)) (K := (H ⊔ E))).1
-      (sup_le hKleN hEleN)
 
-private theorem subgroupOf_normal_of_isNormalIn {G : Type u} [Group G]
-    {H K L : Subgroup G} (hHK : IsNormalIn H K) (_hKL : K ≤ L) :
-    ((H.subgroupOf L).subgroupOf (K.subgroupOf L)).Normal := by
-  refine ⟨?conj_mem⟩
-  intro n hn g
-  have hnH : ((n : ↥L) : G) ∈ H :=
-    (Subgroup.mem_subgroupOf).mp (Subgroup.mem_subgroupOf.mp hn)
-  have hnK : ((n : ↥L) : G) ∈ K := (Subgroup.mem_subgroupOf).mp n.2
-  have hgK : ((g : ↥L) : G) ∈ K := (Subgroup.mem_subgroupOf).mp g.2
-  have hconj : (g : ↥L).1 * (n : ↥L).1 * (g : ↥L).1⁻¹ ∈ H :=
-    hHK.2 (g : ↥L).1 hgK (n : ↥L).1 hnH
-  rw [Subgroup.mem_subgroupOf]
-  rw [Subgroup.mem_subgroupOf]
-  exact hconj
-
-private theorem subgroupOf_normal_of_map {G : Type u} [Group G] {F : Subgroup G}
-    {H K : Subgroup (↥F)} (hHKle : H ≤ K) (hHK : (H.subgroupOf K).Normal) :
-    ((H.map F.subtype).subgroupOf (K.map F.subtype)).Normal := by
-  rw [Subgroup.normal_subgroupOf_iff_le_normalizer
-    (h := Subgroup.map_mono (f := F.subtype) hHKle)]
-  rw [Subgroup.le_normalizer_iff]
-  intro x hx y hy
-  rcases (Subgroup.mem_map).1 hx with ⟨kx, hkx, rfl⟩
-  rcases (Subgroup.mem_map).1 hy with ⟨ky, hky, rfl⟩
-  have hkyK : ky ∈ K := hHKle hky
-  have hkyHK : (⟨ky, hkyK⟩ : ↥K) ∈ H.subgroupOf K := by
-    rw [Subgroup.mem_subgroupOf]
-    exact hky
-  have hconj : kx * ky * kx⁻¹ ∈ H := by
-    have hzc : (⟨kx, hkx⟩ : ↥K) * (⟨ky, hkyK⟩ : ↥K) * (⟨kx, hkx⟩ : ↥K)⁻¹ ∈ H.subgroupOf K :=
-      hHK.conj_mem (⟨ky, hkyK⟩ : ↥K) hkyHK (⟨kx, hkx⟩ : ↥K)
-    exact (Subgroup.mem_subgroupOf).1 hzc
-  exact Subgroup.mem_map.mpr ⟨kx * ky * kx⁻¹, hconj, by simp⟩
-
-theorem isSubnormal_sup_of_centralizing' {G : Type u} [Group G]
-    {T F E : Subgroup G} (hTF : T ≤ F) (hT : (T.subgroupOf F).IsSubnormal)
-    (hE : ⁅E, F⁆ = ⊥) : ((T ⊔ E).subgroupOf (F ⊔ E)).IsSubnormal := by
-  classical
-  let P : Subgroup (↥F) → Prop := fun U =>
-    ((U.map F.subtype ⊔ E).subgroupOf (F ⊔ E)).IsSubnormal
-  have hmain : ∀ U : Subgroup (↥F), U.IsSubnormal → P U := by
-    intro U hU
-    induction hU with
-    | top =>
-        have hmap : (⊤ : Subgroup (↥F)).map F.subtype = F := by
-          apply le_antisymm
-          · intro y hy
-            rcases (Subgroup.mem_map).1 hy with ⟨u, _hu, rfl⟩
-            exact u.2
-          · intro x hx
-            exact Subgroup.mem_map.mpr ⟨⟨x, hx⟩, by simp, rfl⟩
-        simp [P, hmap]
-    | step H K h_le hK hN ih =>
-        have hmap_le : H.map F.subtype ≤ K.map F.subtype :=
-          Subgroup.map_mono (f := F.subtype) h_le
-        have hNmap : ((H.map F.subtype).subgroupOf (K.map F.subtype)).Normal :=
-          subgroupOf_normal_of_map h_le hN
-        have hKmap_le_F : K.map F.subtype ≤ F := by
-          intro y hy
-          rcases (Subgroup.mem_map).1 hy with ⟨u, _hu, rfl⟩
-          exact u.2
-        have hEcentral : ⁅E, K.map F.subtype⁆ = ⊥ := by
-          have hle : ⁅E, K.map F.subtype⁆ ≤ ⁅E, F⁆ :=
-            Subgroup.commutator_mono le_rfl hKmap_le_F
-          simpa [hE] using hle
-        have hNsup : IsNormalIn (H.map F.subtype ⊔ E) (K.map F.subtype ⊔ E) :=
-          isNormalIn_sup_of_commutator hmap_le hNmap hEcentral
-        have hKleL : K.map F.subtype ⊔ E ≤ F ⊔ E :=
-          sup_le (hKmap_le_F.trans le_sup_left) le_sup_right
-        have hN' : (((H.map F.subtype ⊔ E).subgroupOf (F ⊔ E)).subgroupOf
-            ((K.map F.subtype ⊔ E).subgroupOf (F ⊔ E))).Normal :=
-          subgroupOf_normal_of_isNormalIn hNsup hKleL
-        have hle' : (H.map F.subtype ⊔ E).subgroupOf (F ⊔ E) ≤
-            (K.map F.subtype ⊔ E).subgroupOf (F ⊔ E) :=
-          Subgroup.subgroupOf_mono (F ⊔ E) (sup_le_sup hmap_le le_rfl)
-        exact Subgroup.IsSubnormal.step _ _ hle' ih hN'
-  have hmap_eq : (T.subgroupOf F).map F.subtype = T := by
-    apply le_antisymm
-    · intro y hy
-      rcases (Subgroup.mem_map).1 hy with ⟨u, hu, rfl⟩
-      exact (Subgroup.mem_subgroupOf).1 hu
-    · intro x hx
-      exact Subgroup.mem_map.mpr ⟨⟨x, hTF hx⟩, by rw [Subgroup.mem_subgroupOf]; exact hx, rfl⟩
-  simpa [P, hmap_eq] using hmain (T.subgroupOf F) hT
-
-
-
-theorem gfs_top_eq (Y : Type) [Group Y] [Finite Y] :
-    generalizedFittingSubgroupOf (⊤ : Subgroup Y) = CFSG.generalizedFitting Y :=
-  CFSG.Adapters.generalizedFittingSubgroupOf_top_eq_foundations Y
-
-theorem Fs_eq {G : Type} [Group G] [Finite G] (M : Subgroup G) :
-    Fs M = generalizedFittingSubgroupOf M := by
-  rw [← generalizedFittingSubgroupOf_subgroup_top_eq M, gfs_top_eq]
-  rfl
 
 
 
@@ -220,7 +69,7 @@ theorem S_subnormal {G : Type} [Group G] [Finite G] (M Y : Subgroup G)
   have hTsub : ((F ⊓ N).subgroupOf F).IsSubnormal :=
     isSubnormal_of_nilpotent hFnil (F ⊓ N) inf_le_left
   have hTsubE : (((F ⊓ N) ⊔ E).subgroupOf (F ⊔ E)).IsSubnormal :=
-    isSubnormal_sup_of_centralizing' inf_le_left hTsub hEF
+    GorensteinWalter.isSubnormal_sup_of_centralizing inf_le_left hTsub hEF
   show (S.subgroupOf K).IsSubnormal
   rw [hS_eq]
   rw [show K = F ⊔ E from rfl]
@@ -321,7 +170,7 @@ theorem bender12_thm : CFSG.GH74.GLS.Stage2.Bender.Thm1.Bender12 := by
       have hcomm := hasm.2 q hq hqmem
       have hRA := pResidualOf_generalizedFitting_isNormalIn M q
       have hN := normalizer_eq_of_nontrivial_normal_in_coatom hsimple hM hRA.1 hres
-        ((Subgroup.normal_subgroupOf_iff_le_normalizer hRA.1).mpr (le_normalizer_of_isNormalIn hRA))
+        ((Subgroup.normal_subgroupOf_iff_le_normalizer hRA.1).mpr (GorensteinWalter.le_normalizer_of_isNormalIn_local hRA))
       calc qCoreOf N q
           ≤ Subgroup.centralizer (pResidualOf (generalizedFittingSubgroupOf M) q : Set G) :=
             Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm
@@ -428,7 +277,7 @@ theorem bender13_thm : CFSG.GH74.GLS.Stage2.Bender.Thm1.Bender13 := by
         have hRA := generalizedFittingSubgroupOf_isNormalIn N
         exact le_qCoreOf_of_normal_isPGroup N _ q hRA.1
           ((Subgroup.normal_subgroupOf_iff_le_normalizer hRA.1).mpr
-            (le_normalizer_of_isNormalIn hRA)) hFNq
+            (GorensteinWalter.le_normalizer_of_isNormalIn_local hRA)) hFNq
       have hSbarbot : generalizedFittingSubgroupOf N ⊓ Subgroup.normalizer (Y' : Set G) = ⊥ := by
         rw [eq_bot_iff, ← hdisj]
         exact le_inf (inf_le_left.trans hFNle) hY'M
@@ -453,7 +302,7 @@ theorem Fm_map {G : Type} [Group G] [Finite G] (c : G ≃* G) (M : Subgroup G) :
     Fm (M.map c.toMonoidHom) = (Fm M).map c.toMonoidHom := by
   let e := Subgroup.equivMapOfInjective M c.toMonoidHom c.injective
   have h1 : (fittingSubgroup ↥M).map e.toMonoidHom = fittingSubgroup ↥(M.map c.toMonoidHom) :=
-    CFSG.Walter.map_fittingSubgroup_of_mulEquiv' e
+    GorensteinWalter.map_fittingSubgroup_of_mulEquiv e
   show (fittingSubgroup ↥(M.map c.toMonoidHom)).map (M.map c.toMonoidHom).subtype =
     ((fittingSubgroup ↥M).map M.subtype).map c.toMonoidHom
   rw [← h1, Subgroup.map_map, Subgroup.map_map]
@@ -464,7 +313,7 @@ theorem Em_map {G : Type} [Group G] [Finite G] (c : G ≃* G) (M : Subgroup G) :
   let e := Subgroup.equivMapOfInjective M c.toMonoidHom c.injective
   have h1 : (layer ↥M).map e.toMonoidHom = layer ↥(M.map c.toMonoidHom) := by
     rw [← CFSG.Walter.componentLayerOf_top_eq_layer, ← CFSG.Walter.componentLayerOf_top_eq_layer]
-    exact CFSG.Walter.componentLayerOf_top_map_of_mulEquiv' e
+    exact GorensteinWalter.componentLayerOf_top_map_of_mulEquiv e
   show (layer ↥(M.map c.toMonoidHom)).map (M.map c.toMonoidHom).subtype =
     ((layer ↥M).map M.subtype).map c.toMonoidHom
   rw [← h1, Subgroup.map_map, Subgroup.map_map]
@@ -521,7 +370,7 @@ theorem bender14_thm : CFSG.GH74.GLS.Stage2.Bender.Thm1.Bender14 := by
     intro h
     have h1 : h ∈ CFSG.conjugate M g ↔ h ∈ N := by rw [← hNg]
     rw [← hMN] at h1
-    rw [← h1, CFSG.GH74.GLS.Stage2.Bender.Thm1.mem_conjugate_iff]
+    rw [← h1, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   by_contra hgM
   have hlt : M < Subgroup.normalizer (M : Set G) :=
     lt_of_le_of_ne Subgroup.le_normalizer (fun h => hgM (h ▸ hgN))
@@ -534,12 +383,6 @@ theorem bender14_thm : CFSG.GH74.GLS.Stage2.Bender.Thm1.Bender14 := by
 end CFSG.GH74.GLS.Stage2.Bender.Thm1.BenderProof
 
 namespace CFSG.GH74.GLS.Stage2.Bender.Thm1
-
-theorem bender12_thm : Bender12 := BenderProof.bender12_thm
-
-theorem bender13_thm : Bender13 := BenderProof.bender13_thm
-
-theorem bender14_thm : Bender14 := BenderProof.bender14_thm
 
 end CFSG.GH74.GLS.Stage2.Bender.Thm1
 

@@ -6,6 +6,9 @@ public import CFSG.Certificates.Kernel.OpsMcertNSound
 public import CFSG.Certificates.Kernel.OpsLayKSndP
 public import CFSG.Certificates.Kernel.OpsRenLSound
 import CFSG.Certificates.Kernel.OpsKSound
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -27,14 +30,6 @@ structure Sim {M V₀ V : Type} (O₀ : Ops M V₀) (O : Ops Nat V) where
   unit {k : Nat} : T k → RV (O₀.unit k) (O.unit k)
   vne {u u' : V₀} {v v' : V} : RV u v → RV u' v' → O.vne v v' = true → O₀.vne u u' = true
   pow {X : M} {x e : Nat} : R X x → E e → R (O₀.pow X e) (pw x e)
-
-theorem all_of_forall₂ {α β : Type} {P : α → β → Prop} {p : α → Bool} {q : β → Bool}
-    (hpq : ∀ X x, P X x → q x = true → p X = true) :
-    ∀ {Xs : List α} {xs : List β}, List.Forall₂ P Xs xs → xs.all q = true → Xs.all p = true
-  | _, _, .nil, _ => rfl
-  | _, _, .cons hX hs, h => by
-    rw [List.all_cons, Bool.and_eq_true] at h ⊢
-    exact ⟨hpq _ _ hX h.1, all_of_forall₂ hpq hs h.2⟩
 
 namespace Sim
 
@@ -79,7 +74,7 @@ theorem elemOK {Xs : List M} {xs : List Nat} (h : List.Forall₂ S.R Xs xs) {tes
     (hT : ∀ k ∈ tests, S.T k) (he : O.elemOK xs tests = true) : O₀.elemOK Xs tests = true := by
   unfold Ops.elemOK at he ⊢
   simp only [Bool.and_eq_true] at he ⊢
-  exact ⟨⟨all_of_forall₂ (p := O₀.cubeOK) (q := O.cubeOK)
+  exact ⟨⟨all_of_forall₂ (P := O₀.cubeOK) (p := O.cubeOK)
     (fun _ _ hX hc => S.eq (S.mul (S.mul hX hX) hX) S.one hc) h he.1.1,
     S.commsOK h he.1.2⟩, S.kerOK h hT he.2⟩
 
@@ -87,7 +82,7 @@ theorem conjOK {X T T₁ T₂ : M} {x t t₁ t₂ : Nat} (hX : S.R X x) (hT : S.
     (h₁ : S.R T₁ t₁) (h₂ : S.R T₂ t₂) (h : conjG O x t t₁ t₂ (O.mul t₁ t₂) = true) :
     LiftData.conjOK O₀ X T T₁ T₂ = true := by
   unfold conjG at h
-  rw [forceB_eq] at h
+  rw [J3Rec.forceB_eq] at h
   unfold LiftData.conjOK
   simp only [Bool.or_eq_true] at h ⊢
   rcases h with (h | h) | h
@@ -97,7 +92,7 @@ theorem conjOK {X T T₁ T₂ : M} {x t t₁ t₂ : Nat} (hX : S.R X x) (hT : S.
 
 theorem outs_getD {D : LiftData} {i : Nat} (hi : i < D.base.outs.length) :
     D.base.outs[i]! = D.base.outs.getD i 0 ∧ D.base.outs.getD i 0 ∈ D.base.outs := by
-  rw [getElem!_pos D.base.outs i hi, Snd.getD_eq_of_lt 0 hi]
+  rw [getElem!_pos D.base.outs i hi, Mtx.getD_of_lt 0 hi]
   exact ⟨rfl, List.getElem_mem hi⟩
 
 theorem mem_regsL_out {D : LiftData} {r : Nat} (h : r ∈ D.base.outs) : r ∈ regsL D :=
@@ -155,7 +150,7 @@ theorem liftCheck [Inhabited M] {D : LiftData} (hn : 2 ≤ D.base.nregs)
   unfold liftG at h
   simp only [Bool.and_eq_true, decide_eq_true_eq, and_assoc] at h
   obtain ⟨hout, h₁, h₂, hel, hT₁, hT₂, hc, hmov, hconj, hunits, hrels⟩ := h
-  rw [forceB_eq] at hconj
+  rw [J3Rec.forceB_eq] at hconj
   have hoR : ∀ r ∈ D.base.outs, r < D.base.nregs := fun r hr =>
     of_decide_eq_true (List.all_eq_true.1 hout r hr)
   have r₁ := hg D.inv₁ (List.mem_append_right _ List.mem_cons_self) h₁

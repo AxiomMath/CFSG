@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.T75M.SzPair
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -62,28 +64,7 @@ variable {T T₁ : Subgroup G}
 theorem card_inf_centralizer_conj (c : Cfg T T₁) {x : G} (hx : x ∈ normIn T₁ T) (hx1 : x ≠ 1)
     {h : G} (hh : h ∈ Subgroup.normalizer (T : Set G)) :
     Nat.card ↥(T ⊓ Subgroup.centralizer ({h * x * h⁻¹} : Set G)) = Nat.card (normIn T T₁) := by
-  rw [inf_centralizer_conj c hx hx1 hh, card_conjSubgroup]
-
-theorem exists_mul_of_mem_sup_of_commute {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    {n : G} (hn : n ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, n = a * b := by
-  have hle : A ≤ Subgroup.normalizer (B : Set G) := fun a ha => by
-    rw [Subgroup.mem_normalizer_iff]
-    intro b
-    constructor
-    · intro hb
-      have : a * b * a⁻¹ = b := by rw [hAB a ha b hb]; group
-      rw [this]; exact hb
-    · intro hb
-      have h1 : a⁻¹ * (a * b * a⁻¹) = (a * b * a⁻¹) * a⁻¹ := hAB a⁻¹ (A.inv_mem ha) _ hb
-      have h2 : b = a * b * a⁻¹ := by
-        calc b = a⁻¹ * (a * b * a⁻¹) * a := by group
-          _ = (a * b * a⁻¹) * a⁻¹ * a := by rw [h1]
-          _ = a * b * a⁻¹ := by group
-      rw [h2]; exact hb
-  have hmul := Subgroup.coe_mul_of_left_le_normalizer_right A B hle
-  have : n ∈ ((A : Set G) * (B : Set G)) := by rw [← hmul]; exact hn
-  obtain ⟨a, ha, b, hb, h⟩ := this
-  exact ⟨a, ha, b, hb, h.symm⟩
+  rw [inf_centralizer_conj c hx hx1 hh, RankThree.GF2n.Stroth80.natCard_conjSubgroup]
 
 theorem isElemAbelian_sup_of_commute {A B : Subgroup G} (hA : IsElemAbelian 2 A)
     (hB : IsElemAbelian 2 B) (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
@@ -97,13 +78,6 @@ section Mech
 variable [Finite G] {T T₁ : Subgroup G} {a : ℕ}
 
 omit [Finite G] in
-theorem mem_normalizer_sup_of_mem_normalizer {u : G} (huT : u ∈ Subgroup.normalizer (T : Set G))
-    (huT₁ : u ∈ Subgroup.normalizer (T₁ : Set G)) :
-    u ∈ Subgroup.normalizer ((T ⊔ T₁ : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_conjSubgroup_eq, conjSubgroup_sup_eq_sup,
-    mem_normalizer_iff_conjSubgroup_eq.1 huT, mem_normalizer_iff_conjSubgroup_eq.1 huT₁]
-
-omit [Finite G] in
 theorem mem_normalizer_cfgM_of_mem_normalizer {u : G} (huT : u ∈ Subgroup.normalizer (T : Set G))
     (huT₁ : u ∈ Subgroup.normalizer (T₁ : Set G)) :
     u ∈ Subgroup.normalizer ((cfgM T T₁ : Subgroup G) : Set G) := by
@@ -115,7 +89,7 @@ theorem SzData.centralizes_of_normalizes (hD : SzData T T₁ a)
     (huT₁ : u ∈ Subgroup.normalizer (T₁ : Set G)) (hu2 : u * u = 1)
     (hc : Nat.card T ≤ 2 ^ (2 * a + 1) * Nat.card ↥(T ⊓ Subgroup.centralizer ({u} : Set G))) :
     (∀ x ∈ T ⊔ T₁, ⁅u, x⁆ ∈ cfgM T T₁) ∧ ∀ m ∈ cfgM T T₁, m * u = u * m := by
-  have huX := mem_normalizer_sup_of_mem_normalizer huT huT₁
+  have huX := mem_normalizer_sup_of_mem huT huT₁
   have huM := mem_normalizer_cfgM_of_mem_normalizer huT huT₁
   obtain ⟨y, -, hy, hyM⟩ := hD.exists_comm_of_normalizes huX huM huT hu2
   have hyM' := hyM huT₁

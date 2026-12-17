@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.S11.PlaneData
 public import CFSG.RankThree.PartOne.S11c.Sec66Plane
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -16,7 +18,7 @@ theorem centerQuotientConj_inner_of_mem_sup {J : Subgroup H} {a : H}
     (ha : a ∈ Subgroup.normalizer (J : Set H))
     (hmem : a ∈ J ⊔ Subgroup.centralizer (J : Set H)) :
     ∃ q : J ⧸ Subgroup.center J, centerQuotientConj J ⟨a, ha⟩ = MulAut.conj q := by
-  obtain ⟨j, hj, z, hz, hjz⟩ := exists_mul_of_mem_sup_centralizer hmem
+  obtain ⟨j, hj, z, hz, hjz⟩ := exists_mul_of_mem_sup_centralizer' hmem
   refine ⟨((⟨j, hj⟩ : J) : J ⧸ Subgroup.center J), ?_⟩
   ext q
   induction q using QuotientGroup.induction_on with
@@ -36,35 +38,6 @@ theorem centerQuotientConj_inner_of_mem_sup {J : Subgroup H} {a : H}
     rfl
 
 
-omit [Finite H] in
-theorem conj_mem_center {J : Subgroup H} {a : H} (ha : a ∈ Subgroup.normalizer (J : Set H))
-    {w : H} (hw : w ∈ (Subgroup.center J).map J.subtype) :
-    a * w * a⁻¹ ∈ (Subgroup.center J).map J.subtype := by
-  obtain ⟨w0, hw0, rfl⟩ := hw
-  have hJ : a * (w0 : H) * a⁻¹ ∈ J := (Subgroup.mem_normalizer_iff.mp ha (w0 : H)).mp w0.2
-  refine ⟨⟨a * (w0 : H) * a⁻¹, hJ⟩, ?_, rfl⟩
-  change (⟨a * (w0 : H) * a⁻¹, hJ⟩ : J) ∈ Subgroup.center J
-  rw [Subgroup.mem_center_iff]
-  intro g
-  apply Subtype.ext
-  have hg : a⁻¹ * (g : H) * a ∈ J := by
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem ha) (g : H)).mp g.2
-    simpa using this
-  have h1 := Subgroup.mem_center_iff.mp hw0 ⟨a⁻¹ * (g : H) * a, hg⟩
-  have h2 : a⁻¹ * (g : H) * a * (w0 : H) = (w0 : H) * (a⁻¹ * (g : H) * a) :=
-    congrArg Subtype.val h1
-  show (g : H) * (a * (w0 : H) * a⁻¹) = a * (w0 : H) * a⁻¹ * (g : H)
-  calc (g : H) * (a * (w0 : H) * a⁻¹) = a * (a⁻¹ * (g : H) * a * (w0 : H)) * a⁻¹ := by group
-    _ = a * ((w0 : H) * (a⁻¹ * (g : H) * a)) * a⁻¹ := by rw [h2]
-    _ = a * (w0 : H) * a⁻¹ * (g : H) := by group
-
-omit [Finite H] in
-theorem commute_of_mem_center_map {J : Subgroup H} {z : H}
-    (hz : z ∈ (Subgroup.center J).map J.subtype) {x : H} (hx : x ∈ J) : x * z = z * x := by
-  obtain ⟨z0, hz0, rfl⟩ := hz
-  have := Subgroup.mem_center_iff.mp hz0 ⟨x, hx⟩
-  exact congrArg Subtype.val this.symm |>.symm
-
 theorem exists_fixed_in_coset {p : ℕ} (hp : p.Prime) {J : Subgroup H}
     (hZ : ¬ p ∣ Nat.card (Subgroup.center J)) {a : H}
     (ha : a ∈ Subgroup.normalizer (J : Set H)) (hap : a ^ p = 1) {x : H} (hxJ : x ∈ J)
@@ -79,7 +52,7 @@ theorem exists_fixed_in_coset {p : ℕ} (hp : p.Prime) {J : Subgroup H}
     rw [hZs] at hw
     obtain ⟨w0, -, rfl⟩ := hw
     exact w0.2
-  have hconj : ∀ w ∈ Zs, a * w * a⁻¹ ∈ Zs := fun w hw => hZs ▸ conj_mem_center ha (hZs ▸ hw)
+  have hconj : ∀ w ∈ Zs, a * w * a⁻¹ ∈ Zs := fun w hw => hZs ▸ conj_mem_center_map ha (hZs ▸ hw)
   have hcomm : ∀ z ∈ Zs, x * z = z * x := fun z hz =>
     commute_of_mem_center_map (hZs ▸ hz) hxJ
   have hmaps : ∀ y : H, x⁻¹ * y ∈ Zs → x⁻¹ * (a * y * a⁻¹) ∈ Zs := by

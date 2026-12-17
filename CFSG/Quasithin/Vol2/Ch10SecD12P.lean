@@ -46,7 +46,7 @@ theorem one_lt_wParam_three (h331 : Stmt3_3_1) (h37 : Vol2Native.A37ForSQTKCat)
       refine hVM.trans ?_
       rw [← conjSubgroup_normalizer]
       exact conjSubgroup_mono_left g' (SecA.fsuM_le_normalizer_fsuVM T L I)
-    exact E3.commutator_eq_bot_iff_le_centralizer'.2
+    exact Subgroup.commutator_eq_bot_iff_le_centralizer.2
       ((E3.e3_25_centralizer_iff_normalizer (SecA.isElemAbelian_fsuVM h) (hypE322 h) hw g').2
         hVN)
   by_cases hc : fsuCVM T L I = ⊥

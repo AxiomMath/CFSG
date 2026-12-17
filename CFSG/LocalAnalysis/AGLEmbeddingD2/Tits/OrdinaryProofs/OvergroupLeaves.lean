@@ -4,6 +4,7 @@ public import Mathlib.GroupTheory.PGroup
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.Tactic.NoncommRing
 public import Mathlib.Data.Rat.Floor
+import CFSG.Mathlib.Combinatorics.SimpleGraph.AdjMatrix
 
 public section
 
@@ -11,17 +12,12 @@ namespace CFSG.AGLEmbeddingD2.Tits.OrdinaryProofs.OvergroupLeaves
 
 section GL2
 
-theorem add_self_eq_zero_matrix {F : Type} [Field F] [CharP F 2]
-    (A : Matrix (Fin 2) (Fin 2) F) : A + A = 0 := by
-  ext i j
-  simp [CharTwo.add_self_eq_zero]
-
 theorem add_one_pow_two_pow {F : Type} [Field F] [CharP F 2] (A : Matrix (Fin 2) (Fin 2) F)
     (n : ℕ) : (A + 1) ^ (2 ^ n) = A ^ (2 ^ n) + 1 := by
   have sq_step : ∀ a : Matrix (Fin 2) (Fin 2) F, (a + 1) ^ 2 = a ^ 2 + 1 := by
     intro a
     rw [sq, sq, show (a + 1) * (a + 1) = a * a + (a + a) + 1 by noncomm_ring,
-      add_self_eq_zero_matrix, add_zero]
+      matrix_add_self, add_zero]
   induction n with
   | zero => simp
   | succ n ih =>
@@ -65,15 +61,15 @@ theorem mul_self_eq_one_of_pow_two_pow {F : Type} [Field F] [CharP F 2] {g : GL 
     ⟨2 ^ n - 1, by have := Nat.one_le_two_pow (n := n); omega⟩
   have hN : (A + 1) ^ (m + 1) = 0 := by
     rw [← hm, add_one_pow_two_pow, hA]
-    exact add_self_eq_zero_matrix (1 : Matrix (Fin 2) (Fin 2) F)
+    exact matrix_add_self (1 : Matrix (Fin 2) (Fin 2) F)
   have hsq := mul_self_eq_zero_of_pow_succ_eq_zero _ hN
   have h1 : A * A + (A + A) + 1 = 0 := by
     have e : (A + 1) * (A + 1) = A * A + (A + A) + 1 := by noncomm_ring
     rw [← e]
     exact hsq
-  rw [add_self_eq_zero_matrix, add_zero] at h1
+  rw [matrix_add_self, add_zero] at h1
   have hAA : A * A = 1 := by
-    calc A * A = A * A + (1 + 1) := by rw [add_self_eq_zero_matrix 1, add_zero]
+    calc A * A = A * A + (1 + 1) := by rw [matrix_add_self 1, add_zero]
       _ = (A * A + 1) + 1 := by abel
       _ = 1 := by rw [h1, zero_add]
   exact Units.ext (by simpa [hAdef] using hAA)

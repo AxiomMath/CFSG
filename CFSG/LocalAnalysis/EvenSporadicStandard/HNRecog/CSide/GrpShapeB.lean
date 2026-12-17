@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Shapes
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzClass.A5CentBase
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 @[expose] public section
 
@@ -60,42 +63,14 @@ private theorem gsb_five_not_conj :
   rw [isConj_iff]
   decide +kernel
 
-private theorem gsb_sigma_ne_one :
-    (Multiplicative.ofAdd (1 : ZMod 2) : Multiplicative (ZMod 2)) ≠ 1 := by
-  decide
-
-private theorem gsb_sigma_mul_self :
-    (Multiplicative.ofAdd (1 : ZMod 2)) * Multiplicative.ofAdd (1 : ZMod 2) = 1 := by
-  decide
-
-private theorem gsb_coord_cases (q : Multiplicative (ZMod 2)) :
-    q = 1 ∨ q = Multiplicative.ofAdd 1 := by
-  rcases (show ∀ e : ZMod 2, e = 0 ∨ e = 1 by decide) (Multiplicative.toAdd q) with h | h
-  · left
-    rw [← ofAdd_toAdd q, h]
-    rfl
-  · right
-    rw [← ofAdd_toAdd q, h]
-
 private abbrev gsb_swap : A5WrTwo := ⟨1, Multiplicative.ofAdd (1 : ZMod 2)⟩
 
 private theorem gsb_swap_mul_self : gsb_swap * gsb_swap = 1 := by
   apply RegularWreathProduct.ext
   · funext q
-    rcases gsb_coord_cases q with rfl | rfl <;>
-      simp [gsb_swap, RegularWreathProduct.mul_def, gsb_sigma_mul_self]
-  · simp [gsb_swap, RegularWreathProduct.mul_def, gsb_sigma_mul_self]
-
-private theorem gsb_baseEmb_right (p : alternatingGroup (Fin 5) × alternatingGroup (Fin 5)) :
-    (A5WrTwo.baseEmb p).right = 1 := by
-  have hmem : A5WrTwo.baseEmb p ∈ A5WrTwo.baseEmb.range := MonoidHom.mem_range.mpr ⟨p, rfl⟩
-  rw [A5WrTwo.range_baseEmb, A5WrTwo.commutator_eq_ker] at hmem
-  exact hmem
-
-private theorem gsb_baseEmb_conj (p q : alternatingGroup (Fin 5) × alternatingGroup (Fin 5)) :
-    A5WrTwo.baseEmb p * A5WrTwo.baseEmb q * (A5WrTwo.baseEmb p)⁻¹ =
-      A5WrTwo.baseEmb (p * q * p⁻¹) := by
-  rw [← map_mul, ← map_inv, ← map_mul]
+    rcases zmodTwo_cases q with rfl | rfl <;>
+      simp [gsb_swap, RegularWreathProduct.mul_def, ofAdd_one_mul_self]
+  · simp [gsb_swap, RegularWreathProduct.mul_def, ofAdd_one_mul_self]
 
 private theorem gsb_baseEmb_mul_swap_conj (g h x y : alternatingGroup (Fin 5)) :
     (A5WrTwo.baseEmb (g, h) * gsb_swap) * A5WrTwo.baseEmb (x, y) *
@@ -107,7 +82,7 @@ private theorem gsb_baseEmb_mul_swap_conj (g h x y : alternatingGroup (Fin 5)) :
         (A5WrTwo.baseEmb (g, h))⁻¹ := by
     group
   rw [h1, A5WrTwo.swap_mul_baseEmb_mul_inv]
-  exact gsb_baseEmb_conj (g, h) (y, x)
+  exact Section3.baseEmb_conj (g, h) (y, x)
 
 private theorem gsb_exists_baseEmb_mul_swap_of_right_eq (g : A5WrTwo)
     (hg : g.right = Multiplicative.ofAdd (1 : ZMod 2)) :
@@ -115,7 +90,7 @@ private theorem gsb_exists_baseEmb_mul_swap_of_right_eq (g : A5WrTwo)
       g = A5WrTwo.baseEmb p * gsb_swap := by
   have hgs : (g * gsb_swap).right = 1 := by
     rw [RegularWreathProduct.mul_right, hg]
-    simpa [gsb_swap] using gsb_sigma_mul_self
+    simpa [gsb_swap] using ofAdd_one_mul_self
   have hmem : g * gsb_swap ∈ A5WrTwo.baseEmb.range := by
     rw [A5WrTwo.range_baseEmb, A5WrTwo.commutator_eq_ker]
     exact hgs
@@ -182,7 +157,7 @@ theorem cSide_exists_outer_cent_iff (x y : alternatingGroup (Fin 5)) :
     have hwne : w.right ≠ 1 := by
       intro h
       exact hw (by rw [A5WrTwo.commutator_eq_ker]; exact h)
-    rcases gsb_coord_cases w.right with h | h
+    rcases zmodTwo_cases w.right with h | h
     · exact absurd h hwne
     · obtain ⟨p, hp⟩ := gsb_exists_baseEmb_mul_swap_of_right_eq w h
       have hconj : w * A5WrTwo.baseEmb (x, y) * w⁻¹ = A5WrTwo.baseEmb (x, y) := by
@@ -202,7 +177,7 @@ theorem cSide_exists_outer_cent_iff (x y : alternatingGroup (Fin 5)) :
         rw [RegularWreathProduct.mul_right, gsb_baseEmb_right, one_mul]
       have h1 : (A5WrTwo.baseEmb (c⁻¹, c) * gsb_swap).right = 1 := MonoidHom.mem_ker.mp h
       rw [hright] at h1
-      exact gsb_sigma_ne_one h1
+      exact ofAdd_one_ne_one h1
     · have hconj : (A5WrTwo.baseEmb (c⁻¹, c) * gsb_swap) * A5WrTwo.baseEmb (x, y) *
           (A5WrTwo.baseEmb (c⁻¹, c) * gsb_swap)⁻¹ = A5WrTwo.baseEmb (x, y) := by
         rw [gsb_baseEmb_mul_swap_conj]

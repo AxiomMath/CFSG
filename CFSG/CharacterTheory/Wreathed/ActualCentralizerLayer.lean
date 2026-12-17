@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Wreathed.DihedralLayerAlternatives
 public import CFSG.CharacterTheory.Wreathed.UniqueInvolutionLift
 public import CFSG.CharacterTheory.Wreathed.ArbitraryCentralizerKernel
+public import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 
@@ -10,18 +11,13 @@ namespace CFSG.Wreathed
 
 universe u v
 
-theorem wreathed_two_pow_div_two (n : ℕ) (hn : 1 ≤ n) :
-    2 ^ n / 2 = 2 ^ (n - 1) := by
-  conv_lhs => rw [show n = (n - 1) + 1 by omega]
-  rw [pow_succ, Nat.mul_div_cancel _ (by decide : 0 < 2)]
-
 variable {G : Type u} [Group G] [Finite G] [IsSimpleGroup G]
 
 @[expose] def centralizerDihedralSylowExactEquiv
     (hnonab : ∃ a b : G, a * b ≠ b * a)
     (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n)) :
     centralizerDihedralSylow hnonab n hn S e ≃* DihedralGroup (2 ^ (n - 1)) := by
-  rw [← wreathed_two_pow_div_two n (by omega)]
+  rw [← CFSG.half_two_pow_eq n (by omega)]
   exact centralizerDihedralSylowEquiv hnonab n hn S e
 
 theorem centralizerFullQuotient_layer_exactly_one
@@ -237,7 +233,7 @@ theorem centralizerLiftedLayer_twoPart_index
   have hfac : (centralizerLiftedLayer n hn S e).index.factorization 2 = n := by
     rw [← hidx, Nat.factorization_mul (by
       change ((centralizerLiftedLayer n hn S e).subgroupOf (centralizerResidualImage n hn S e)).index ≠ 0
-      exact Subgroup.index_ne_zero_of_finite) (pow_ne_zero _ (by decide)), Finsupp.add_apply,
+      exact Subgroup.index_ne_zero_of_finite) (pow_ne_zero _ (by decide)), add_apply,
       Nat.factorization_eq_zero_of_not_dvd hodd.not_two_dvd_nat,
       Nat.factorization_pow_self Nat.prime_two, zero_add]
   exact ⟨hfac, by rw [hfac]⟩

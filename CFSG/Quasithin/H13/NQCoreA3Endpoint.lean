@@ -38,7 +38,7 @@ theorem isBinaryTransvection_of_mul_self_eq_one {g : LinearMap.GeneralLinearGrou
   have hφf : ∀ x, φ x = f x • u := by
     intro x
     have h1 : e (f x) = ⟨φ x, hrange x⟩ := by
-      rw [hf, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply]
+      rw [hf, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply]
       rfl
     have h2 := congrArg Subtype.val h1
     rw [he, LinearEquiv.toSpanNonzeroSingleton_apply] at h2
@@ -398,7 +398,7 @@ theorem actual_A3_reduced_actor_S3_or_S7_normalizer_endpoint (hX : CharTwo X)
       rintro z hz _ ⟨t, ht, rfl⟩
       have h1 : (z * t * z⁻¹ : ↥X) ∈ (T ⊔ K₀).subgroupOf X := by
         rw [mem_subgroupOf]
-        exact (mem_normalizer_iff.mp hz t).mp (mem_sup_left ht)
+        exact (mem_normalizer_iff.mp hz t).mp (Subgroup.mem_sup_left ht)
       rw [mem_subgroupOf] at h1
       have h2 : ((z * t * z⁻¹ : ↥X) : G) ∈ (T : Set G) * (K₀ : Set G) := by
         rw [← coe_mul_of_left_le_normalizer_right T K₀ hTK₀]
@@ -425,6 +425,6 @@ theorem actual_A3_reduced_actor_S3_or_S7_normalizer_endpoint (hX : CharTwo X)
     have h1 : x = (t : G) * ((t⁻¹ * x' : ↥X) : G) := by
       rw [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_cancel_left]
     rw [h1]
-    exact mul_mem (mem_sup_left ht) (mem_sup_right ⟨_, hker, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left ht) (Subgroup.mem_sup_right ⟨_, hker, rfl⟩)
 
 end CFSG.Quasithin.H13.NQCore

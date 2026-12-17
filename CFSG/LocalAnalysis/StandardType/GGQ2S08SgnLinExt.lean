@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08SgnLin
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -153,7 +157,7 @@ theorem sym_frame_B2 {c a : Vn (r + 2)}
           intro h0
           rw [h0, zero_mul] at htc
           exact hcj htc.symm
-        rcases zmod3_ne_zero t htne with ht1 | ht1
+        rcases omm_sign_eq t htne with ht1 | ht1
         · have hcjeq : c j.castSucc.castSucc = c i0.castSucc.castSucc := by rw [← htc, ht1, one_mul]
           have hai : a i0.castSucc.castSucc - a j.castSucc.castSucc = 0 :=
             (hD' i0 j (Ne.symm hj)).mpr (by rw [hcjeq, sub_self])
@@ -541,7 +545,7 @@ theorem frameFlip_mem_even2 {W : Subgroup (Vn (r + 2) ≃ₗ[ZMod 3] Vn (r + 2))
         obtain ⟨i, hiS⟩ := hne
         have herase : (S.erase i).card = S.card - 1 := Finset.card_erase_of_mem hiS
         have hne2 : (S.erase i).Nonempty := by
-          rw [Finset.nonempty_iff_ne_empty]
+          rw [← Finset.ne_empty_iff_nonempty]
           intro h0
           have hc0 : (S.erase i).card = 0 := by rw [h0]; simp
           omega
@@ -724,30 +728,6 @@ theorem canonAD2_last (l e d : ZMod 3) :
     canonAD2 r l e d (Fin.last (r + 1)) = d := by
   simp [canonAD2, Fin.val_last]
 
-private theorem finset_fin_eq_filter_val_lt {r k : ℕ} (S : Finset (Fin r))
-    (hdown : ∀ i ∈ S, ∀ j : Fin r, j ≤ i → j ∈ S) (hcard : S.card = r - k) :
-    S = Finset.univ.filter (fun i : Fin r => i.val < r - k) := by
-  ext i
-  constructor
-  · intro hi
-    by_contra hlt
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and, not_lt] at hlt
-    have hsub : Finset.Iic i ⊆ S := fun j hj => hdown i hi j (Finset.mem_Iic.mp hj)
-    have hle := Finset.card_le_card hsub
-    rw [hcard, Fin.card_Iic] at hle
-    omega
-  · intro hi
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hi
-    by_contra hni
-    have hsub : S ⊆ Finset.Iio i := by
-      intro j hj
-      rw [Finset.mem_Iio]
-      by_contra hji
-      have hij : i ≤ j := Nat.le_of_not_lt hji
-      exact hni (hdown j hj i hij)
-    have hle := Finset.card_le_card hsub
-    rw [hcard, Fin.card_Iio] at hle
-    omega
 theorem exists_frame_canonical_D2 {W : Subgroup (Vn (r + 2) ≃ₗ[ZMod 3] Vn (r + 2))}
     (hr : 3 ≤ r)
     (hWd : ∀ (i j : Fin r) (h : i ≠ j), sgnDiff2 i j h ∈ W)
@@ -853,7 +833,7 @@ theorem exists_frame_canonical_D2 {W : Subgroup (Vn (r + 2) ≃ₗ[ZMod 3] Vn (r
       · rw [ite_eq_left ((hmemS i).mpr h2), h2]
         decide
       · have h1 : (w1 c) i.castSucc.castSucc = 1 := by
-          rcases zmod3_ne_zero _ hne with h | h
+          rcases omm_sign_eq _ hne with h | h
           · exact h
           · exact absurd h h2
         rw [ite_eq_right (fun hh => h2 ((hmemS i).mp hh)), h1]
@@ -926,7 +906,7 @@ theorem exists_frame_canonical_D2 {W : Subgroup (Vn (r + 2) ≃ₗ[ZMod 3] Vn (r
             simp only [ite_eq_left (Finset.mem_insert_self z S)]
             have hne2 : (w1 c) z.castSucc.castSucc ≠ 2 := fun h => hzS ((hmemS z).mpr h)
             have h1 : (w1 c) z.castSucc.castSucc = 1 := by
-              rcases zmod3_ne_zero _ hz0 with h | h
+              rcases omm_sign_eq _ hz0 with h | h
               · exact h
               · exact absurd h hne2
             rw [h1, ite_eq_left hzval]

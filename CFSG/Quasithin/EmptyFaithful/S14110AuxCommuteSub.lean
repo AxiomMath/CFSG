@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S14110AuxCommuteBasic
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
 
 public section
 

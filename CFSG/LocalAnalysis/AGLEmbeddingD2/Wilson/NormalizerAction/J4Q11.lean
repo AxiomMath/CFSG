@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.HeisSolv
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.CentralizerExtraspecial
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4OrderThreeFixed
 public import CFSG.Sporadic.Schreier.J4SOutOdd
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -47,12 +48,12 @@ theorem actMat_nrm₂ :
   have hx : Q11.normalizerMonoidHom ⟨nrm₂, nrm₂_mem_normalizer⟩ ⟨qx, qx_mem⟩ =
       ⟨qx, qx_mem⟩ ^ 8 * ⟨qy, qy_mem⟩ ^ 6 * ⟨qz, qz_mem⟩ ^ 3 := by
     apply Subtype.ext
-    rw [normalizerMonoidHom_coe]
+    rw [kgLangS1AUniCompAux_normalizerMonoidHom_coe]
     simpa using nrm₂_qx
   have hy : Q11.normalizerMonoidHom ⟨nrm₂, nrm₂_mem_normalizer⟩ ⟨qy, qy_mem⟩ =
       ⟨qx, qx_mem⟩ ^ 10 * ⟨qy, qy_mem⟩ ^ 5 * ⟨qz, qz_mem⟩ ^ 8 := by
     apply Subtype.ext
-    rw [normalizerMonoidHom_coe]
+    rw [kgLangS1AUniCompAux_normalizerMonoidHom_coe]
     simpa using nrm₂_qy
   have hπx : heisData.π ⟨qx, qx_mem⟩ = Multiplicative.ofAdd (![1, 0] : Fin 2 → ZMod 11) := by
     rw [← heisData_x]; exact heisData.π_x
@@ -114,7 +115,7 @@ theorem odd_card_centralizer_of_pointwise {G : Type*} [Group G] (Q : Subgroup G)
 
 theorem odd_card_centralizer_Q11 :
     Odd (Nat.card (Subgroup.centralizer (Q11 : Set J))) :=
-  odd_card_centralizer_of_pointwise Q11 center_J odd_card_pointwiseFixingAut_Q11
+  odd_card_centralizer_of_pointwise Q11 Quasithin.H13.KGT3J4.center_J_eq_bot odd_card_pointwiseFixingAut_Q11
 
 theorem hbig_rowGroup :
     ∀ g ∈ rowGroup, orderOf g = 3 → 3 ≤ Module.finrank (ZMod 2) (LinearMap.ker
@@ -170,7 +171,7 @@ theorem isSolvable_normalizer_Q11 :
     Group.IsSolvable (Subgroup.normalizer (Q11 : Set J)) := by
   refine isSolvable_normalizer_of_heis (M := 2 ^ 21 * 3 ^ 3 * 5 * 7 * 23 * 29 * 31 * 37 * 43)
     heisData card_Q11 actMat_eq_one_mem ?_ ?_ ⟨nrm₂, nrm₂_mem_normalizer⟩ det_actHom_nrm₂
-  · rw [card_J_eq]; ring
+  · rw [QT2.card_J_factored]; ring
   · norm_num
 
 end Solvable

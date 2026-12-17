@@ -22,6 +22,13 @@ public import CFSG.RankThree.PartOne.K133Spor.HNLeaf6
 public import CFSG.LocalAnalysis.GLTheoremA.S8.Lemma83Inputs
 public import CFSG.GH74.Generic.S45.LLinSel
 public import CFSG.LocalAnalysis.GLTheoremA.S8.Lemma89
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OuterAutomorphisms_4
 
 public section
 
@@ -102,7 +109,7 @@ theorem false_of_five_cube_core {Y : Type} [Group Y] [Finite Y] {a b : Y}
     omega
   have hEW : E ≤ Subgroup.normalizer (W : Set Y) := by
     intro e he
-    refine mem_normalizer_of_conj_le fun w hw => ?_
+    refine mem_normalizer_of_forall fun w hw => ?_
     obtain ⟨hwV, hw2, hwc⟩ := hw
     refine ⟨(Subgroup.mem_normalizer_iff.1 (hEV he) w).1 hwV, by rw [conj_pow, hw2]; group, ?_⟩
     intro v hv
@@ -223,7 +230,7 @@ theorem false_of_five_cube_core {Y : Type} [Group Y] [Finite Y] {a b : Y}
         calc e * x = e * x * e⁻¹ * e := by group
           _ = x * e := by rw [hEx e he])
     have hcx : Nat.card (Subgroup.centralizer ({x} : Set Y)) = 3686400 := by
-      rw [← hg, centralizer_conj,
+      rw [← hg, centralizer_conj_eq,
         Subgroup.card_map_of_injective (MulAut.conj g).injective, hcb]
     have := Subgroup.card_dvd_of_le hle
     rw [hEc, hcx] at this
@@ -281,10 +288,10 @@ theorem i1016_HN_core {Y : Type} [Group Y] [Finite Y] {a b : Y}
         Nat.card (Subgroup.centralizer ({t} : Set Y)) ∣ 3686400 := by
       rcases hcls t ht2 ht1 with ⟨g, hg⟩ | ⟨g, hg⟩
       · left
-        rw [← hg, centralizer_conj,
+        rw [← hg, centralizer_conj_eq,
           Subgroup.card_map_of_injective (MulAut.conj g).injective, hca]
       · right
-        rw [← hg, centralizer_conj,
+        rw [← hg, centralizer_conj_eq,
           Subgroup.card_map_of_injective (MulAut.conj g).injective, hcb]
     obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp hFp
     have hFd := Subgroup.card_dvd_of_le hF
@@ -304,7 +311,7 @@ theorem i1016_HN_core {Y : Type} [Group Y] [Finite Y] {a b : Y}
     have h125 : 5 ^ 3 ∣ Nat.card E := hn ▸ pow_dvd_pow 5 hn3
     obtain ⟨P, hP⟩ := Sylow.exists_subgroup_card_pow_prime 5 h125
     refine false_of_five_cube_core hHS hcore hcls hcb q hq (E := P.map E.subtype) ?_ ?_ hV hV1 ?_
-    · refine CFSG.LocalAnalysis.GLTheoremA.S8.L84.elemAbelian_of_le hE ?_
+    · refine IsElemAbelian.mono hE ?_
       rintro _ ⟨a', -, rfl⟩
       exact a'.2
     · rw [Subgroup.card_map_of_injective E.subtype_injective, hP]; norm_num
@@ -341,13 +348,6 @@ theorem q_of_iso {Y Q M : Type} [Group Y] [Group Q] [Group M] (e : Y ≃* Q) {a 
     calc (u : Y) = e.symm (e u) := (e.symm_apply_apply _).symm
       _ = e.symm a := by rw [h']
 
-theorem isElementaryAbelian_of {X : Type*} [Group X] {p : ℕ} {D : Subgroup X}
-    (hc : ∀ x ∈ D, ∀ y ∈ D, x * y = y * x) (hp : ∀ d ∈ D, d ^ p = 1) :
-    CFSG.IsElementaryAbelian p D where
-  is_comm := ⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩
-  exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun g =>
-    Subtype.ext (by simpa using hp g g.2)
-
 
 theorem false_of_abelian_125_autHS (E : Subgroup (MulAut (NativeSporadic.Carrier .HS)))
     (hE : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (hc : Nat.card E = 125) : False := by
@@ -357,10 +357,10 @@ theorem false_of_abelian_125_autHS (E : Subgroup (MulAut (NativeSporadic.Carrier
     Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have : IsSimpleGroup (NativeSporadic.Carrier .HS) := CFSG.Sporadic.HS.isSimpleGroup_HS
   have hZ : Subgroup.center (NativeSporadic.Carrier .HS) = ⊥ :=
-    CFSG.HardMathSupport.Dickson.I271.center_eq_bot_of_simple_nonab
-      (exists_noncomm_of_simple (by rw [hcard]; norm_num))
-  have hKc := CFSG.GH74.GLS.IVK.Proofs2.centralizer_inner_eq_bot_of_center_eq_bot hZ
-  have hinj := CFSG.GH74.GLS.IVK.Proofs2.conj_injective_of_center_eq_bot hZ
+    center_eq_bot_of_nonabelian
+      (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card (by rw [hcard]; norm_num))
+  have hKc := GH74.Generic.S45.centralizer_inner_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.HS.nonempty_mulEquiv
   have eK : ↥(inner (NativeSporadic.Carrier .HS)) ≃* (TauCeti.CFSGIndex.sporadic .HS).Group :=
     (MonoidHom.ofInjective hinj).symm.trans b
@@ -394,7 +394,7 @@ theorem i1016_HN_native {Y : Type} [Group Y] [Finite Y] (ψ : Y ≃* NativeSpora
   obtain ⟨q, hq⟩ := CFSG.RankThree.PartOne.HNRed.exists_q6
   obtain ⟨q', hq'⟩ := @q_of_iso Y CFSG.Sporadic.HNSchreier.JH _ _ inferInstance _ e _ q hq
   have hca : Nat.card (Subgroup.centralizer ({a'} : Set Y)) = 177408000 :=
-    (@CFSG.Sporadic.HN.Local.card_centralizer_equiv CFSG.Sporadic.HNSchreier.JH Y inferInstance _
+    (@card_centralizer_congr CFSG.Sporadic.HNSchreier.JH Y inferInstance _
       e.symm CFSG.Sporadic.HNSchreier.aJ).symm.trans CFSG.Sporadic.HNOddCore.card_CJ_t6
   have ha'2 : a' ^ 2 = 1 := by rw [ha', ← map_pow, CFSG.Sporadic.HNOddCore.aJ_sq, map_one]
   have ha'1 : a' ≠ 1 := fun h => CFSG.Sporadic.HNOddCore.aJ_ne_one
@@ -405,7 +405,7 @@ theorem i1016_HN_native {Y : Type} [Group Y] [Finite Y] (ψ : Y ≃* NativeSpora
       (by rw [← map_pow, hx2, map_one]) (fun h => hx1 (ψ.injective (h.trans (map_one ψ).symm)))
   set b : Y := ψ.symm CFSG.Sporadic.HN.Local.hnT4 with hb
   have hcb : Nat.card (Subgroup.centralizer ({b} : Set Y)) = 3686400 := by
-    rw [@CFSG.Sporadic.HN.Local.card_centralizer_equiv Y NativeSporadic.HN _ Units.instGroup ψ b,
+    rw [@card_centralizer_congr Y NativeSporadic.HN _ Units.instGroup ψ b,
       hb, MulEquiv.apply_symm_apply]
     exact CFSG.Sporadic.HN.Local.hn_card_centralizer_t4
   have hψa : IsConj CFSG.Sporadic.HN.Local.hnT2 (ψ a') := by
@@ -413,9 +413,9 @@ theorem i1016_HN_native {Y : Type} [Group Y] [Finite Y] (ψ : Y ≃* NativeSpora
     · exact h
     · exfalso
       have h' : IsConj (ψ b) (ψ a') := by rw [hb, MulEquiv.apply_symm_apply]; exact h
-      obtain ⟨c, hc⟩ := isConj_iff.1 ((@CFSG.Sporadic.HN.Local.isConj_equiv_iff Y NativeSporadic.HN _ Units.instGroup ψ b a').1 h')
+      obtain ⟨c, hc⟩ := isConj_iff.1 ((@isConj_equiv_iff Y NativeSporadic.HN _ Units.instGroup ψ b a').1 h')
       have h1 : Nat.card (Subgroup.centralizer ({a'} : Set Y)) = 3686400 := by
-        rw [← hc, centralizer_conj,
+        rw [← hc, centralizer_conj_eq,
           Subgroup.card_map_of_injective (MulAut.conj c).injective, hcb]
       rw [hca] at h1
       norm_num at h1
@@ -423,11 +423,11 @@ theorem i1016_HN_native {Y : Type} [Group Y] [Finite Y] (ψ : Y ≃* NativeSpora
     intro x hx2 hx1
     rcases hinv x hx2 hx1 with h | h
     · left
-      exact isConj_iff.1 ((@CFSG.Sporadic.HN.Local.isConj_equiv_iff Y NativeSporadic.HN _ Units.instGroup ψ a' x).1
+      exact isConj_iff.1 ((@isConj_equiv_iff Y NativeSporadic.HN _ Units.instGroup ψ a' x).1
         (hψa.symm.trans h))
     · right
       refine isConj_iff.1
-        ((@CFSG.Sporadic.HN.Local.isConj_equiv_iff Y NativeSporadic.HN _ Units.instGroup ψ b x).1 ?_)
+        ((@isConj_equiv_iff Y NativeSporadic.HN _ Units.instGroup ψ b x).1 ?_)
       rw [hb, MulEquiv.apply_symm_apply]
       exact h
   have hcore : ∀ D V' : Subgroup Y, (∀ x ∈ D, ∀ y ∈ D, x * y = y * x) → (∀ d ∈ D, d ^ 5 = 1) →
@@ -435,9 +435,9 @@ theorem i1016_HN_native {Y : Type} [Group Y] [Finite Y] (ψ : Y ≃* NativeSpora
       Nat.card V' = 4 → (∀ d ∈ D, ∀ v ∈ V', d * v = v * d) → False :=
     fun D V' h1 h2 h3 h4 h5 h6 h7 =>
       CFSG.RankThree.PartOne.K133Spor.hnKleinPlaneFree Y ⟨ψ⟩ D V'
-        (isElementaryAbelian_of h1 h2) h3 (isElementaryAbelian_of h4 h5) h6 h7
+        (IsElementaryAbelian.of_forall h1 h2) h3 (IsElementaryAbelian.of_forall h4 h5) h6 h7
   have hY : Nat.card Y = 273030912000000 :=
-    (Nat.card_congr ψ.toEquiv).trans CFSG.Sporadic.HNSchreier.card_HN
+    (Nat.card_congr ψ.toEquiv).trans CFSG.Sporadic.HN.card_HN
   exact i1016_HN_core false_of_abelian_125_autHS hcore hcls hca hcb q' hq' hY hp hp2 hE hV hV1
     hEV h3
 
@@ -451,7 +451,7 @@ theorem nonempty_pquot_equiv_HN_p {G : Type} [Group G] [Finite G] {p : ℕ} (hp 
   subst hi
   obtain ⟨b⟩ := CFSG.Sporadic.Bridge.HN.nonempty_mulEquiv
   let eS : PSimple p L ≃* CFSG.Blueprint.NativeSporadic.Carrier .HN := e.trans b.symm
-  have hq := S8.L84.cfsgQuasisimple_of_open (isQuasisimple_pQuot_of_glaPComponent hp hL)
+  have hq := ClassicalInvolution.ModelFacts.native_isQuasisimple (isQuasisimple_pQuot_of_glaPComponent hp hL)
   have h := CFSG.GH74.Generic.card_center_dvd_hopfMultiplier hq
     (X := CFSG.Blueprint.NativeSporadic.Carrier .HN) eS
   have hM : Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier

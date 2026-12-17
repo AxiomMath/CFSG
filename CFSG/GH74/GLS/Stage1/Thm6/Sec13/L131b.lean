@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec13.InH
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -10,42 +11,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem mem_sup_zpowers_invol {N : Subgroup G} {x : G} (hx : x * x = 1)
-    (hN : ∀ q ∈ N, x * q * x⁻¹ ∈ N) {g : G} :
-    g ∈ N ⊔ zpowers x ↔ ∃ q ∈ N, g = q ∨ g = q * x := by
-  have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  constructor
-  · intro hg
-    let S : Subgroup G :=
-      { carrier := {g | ∃ q ∈ N, g = q ∨ g = q * x}
-        one_mem' := ⟨1, N.one_mem, Or.inl rfl⟩
-        mul_mem' := by
-          intro a b ha hb
-          obtain ⟨u, hu, ha | ha⟩ := ha <;> obtain ⟨w, hw, hb | hb⟩ := hb <;> rw [ha, hb]
-          · exact ⟨u * w, N.mul_mem hu hw, Or.inl rfl⟩
-          · exact ⟨u * w, N.mul_mem hu hw, Or.inr (by rw [mul_assoc])⟩
-          · refine ⟨u * (x * w * x⁻¹), N.mul_mem hu (hN w hw), Or.inr ?_⟩
-            group
-          · refine ⟨u * (x * w * x⁻¹), N.mul_mem hu (hN w hw), Or.inl ?_⟩
-            calc u * x * (w * x) = u * (x * w * x) := by group
-              _ = u * (x * w * x⁻¹) := by rw [hxi]
-        inv_mem' := by
-          intro a ha
-          obtain ⟨u, hu, ha | ha⟩ := ha <;> rw [ha]
-          · exact ⟨u⁻¹, N.inv_mem hu, Or.inl rfl⟩
-          · refine ⟨x * u⁻¹ * x⁻¹, hN _ (N.inv_mem hu), Or.inr ?_⟩
-            calc (u * x)⁻¹ = x⁻¹ * u⁻¹ := by group
-              _ = x * u⁻¹ := by rw [hxi]
-              _ = x * u⁻¹ * x⁻¹ * x := by group }
-    have hle : N ⊔ zpowers x ≤ S := by
-      refine sup_le (fun v hv => ⟨v, hv, Or.inl rfl⟩) ?_
-      rw [zpowers_le]
-      exact ⟨1, N.one_mem, Or.inr (by simp)⟩
-    exact hle hg
-  · rintro ⟨q, hq, hg | hg⟩ <;> rw [hg]
-    · exact Subgroup.mem_sup_left hq
-    · exact (N ⊔ zpowers x).mul_mem (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_right (mem_zpowers x))
 
 theorem card_sup_zpowers_invol {N : Subgroup G} {x : G} (hx : x * x = 1)
     (hN : ∀ q ∈ N, x * q * x⁻¹ ∈ N) (hxN : x ∉ N) :

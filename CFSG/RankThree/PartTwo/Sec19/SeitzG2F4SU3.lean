@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KF.UnitaryDiag
 public import CFSG.RankThree.PartOne.SEITZQ1.Plane
 public import CFSG.RankThree.PartOne.SEITZ3.PlaneCount
+import CFSG.Mathlib.LinearAlgebra.Matrix.IsDiag
 
 public section
 
@@ -93,11 +94,6 @@ theorem mem_su3DiagPlane_of_diag {ω : K'ˣ} (hω : (ω : K') ^ 2 + (ω : K') + 
   fin_cases i <;> rfl
 
 
-theorem su3_isDiag_mul {A B : Matrix (Fin 3) (Fin 3) K'} (hA : A.IsDiag) (hB : B.IsDiag) :
-    (A * B).IsDiag := by
-  rw [← hA.diagonal_diag, ← hB.diagonal_diag, Matrix.diagonal_mul_diagonal]
-  exact Matrix.isDiag_diagonal _
-
 theorem su3_diag_unitary (h : UnitaryFieldData 2 f K') (d : K'ˣ) (hbd : h.bar (d : K') * (d : K') = 1) :
     q1DiagGL ![d⁻¹, 1, 1] ∈ primeFormUnitary h (idGram K' 3) := by
   rw [mem_primeFormUnitary]
@@ -186,7 +182,7 @@ theorem exists_conj_to_su3DiagPlane (h : UnitaryFieldData 2 f K') {ω : K'ˣ}
     SetLike.coe_mem _
   refine mem_su3DiagPlane_of_diag hω ?_ ((mem_unitarySU_iff h).1 hmemSU).1 ?_
   · rw [hconj, Units.val_mul, Units.val_mul]
-    refine su3_isDiag_mul (su3_isDiag_mul ?_ hxP) ?_
+    refine isDiag_mul' (isDiag_mul' ?_ hxP) ?_
     · rw [hδinv, coe_q1DiagGL]; exact Matrix.isDiag_diagonal _
     · rw [hδ, coe_q1DiagGL]; exact Matrix.isDiag_diagonal _
   · have h3 : (s⁻¹ * x * s : unitarySU 2 f K' 3) ^ 3 = 1 := by
@@ -196,13 +192,6 @@ theorem exists_conj_to_su3DiagPlane (h : UnitaryFieldData 2 f K') {ω : K'ˣ}
     have := congrArg (fun y : unitarySU 2 f K' 3 => (y : GL (Fin 3) K')) h3
     simpa using this
 
-
-open CFSG.RankThree.PartOne.SEITZ3 in
-theorem su3_cj_mul_cj {G : Type*} [Group G] (E : Subgroup G) (a b : G) :
-    cj (cj E a) b = cj E (b * a) := by
-  ext x
-  rw [mem_cj, mem_cj, mem_cj]
-  simp [mul_assoc]
 
 theorem su3DiagPlane_le_su (h : UnitaryFieldData 2 f K') {ω : K'ˣ} (hω3 : ω ^ 3 = 1)
     (hpq : 3 ∣ 2 ^ f + 1) : su3DiagPlane ω ≤ unitarySU 2 f K' 3 := by
@@ -262,7 +251,7 @@ theorem su3_planes_conj (h : UnitaryFieldData 2 f K') (hf : Odd f)
   obtain ⟨s₁, hs₁⟩ := key S hcomm hexp hSc
   obtain ⟨s₂, hs₂⟩ := key S' hcomm' hexp' hSc'
   refine ⟨s₂ * s₁⁻¹, ?_⟩
-  rw [← hs₂, ← hs₁, su3_cj_mul_cj]
+  rw [← hs₂, ← hs₁, SEITZQ3.cj_cj_mul]
   congr 1
   group
 

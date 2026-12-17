@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.QTNQRLinearUnitaryOuterDerived
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public noncomputable section
 
@@ -56,7 +57,7 @@ theorem unitary_outer_filtration {p f : ℕ} {K : Type} [Field K] (h : UnitaryFi
       IsCyclic (Outer (primeFormP h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) ⧸ N) := by
   have : Finite K := h.finite
   have : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   obtain ⟨-, -, -, -, -, -, -, hFker, -, hinner, -⟩ :=
     unitary_prime_form_full_semilinear_realization h isPrimeFormGram_one hn hq
   set F := primeFormFieldFactor h (isPrimeFormGram_one (n := n) (K := K)) hn hq

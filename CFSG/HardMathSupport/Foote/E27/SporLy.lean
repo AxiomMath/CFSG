@@ -5,7 +5,8 @@ public import CFSG.HardMathSupport.Foote.E27.TableMat
 public import CFSG.HardMathSupport.Foote.E27.SporSylowBound
 public import CFSG.HardMathSupport.Foote.E27.SporKill
 public import CFSG.Sporadic.Ly
-public import Certificates.Certificate131100
+import Certificates.Kernel.LyS0.Facts
+public import Certificates.Data.E27.LyS0
 
 public section
 
@@ -37,7 +38,7 @@ theorem regJ_one : regJ 1 = b lySeed := by rw [regJ]; simp
 
 theorem lyS0Check_parts :
     shapeOK = true ∧ killOK = true ∧ leftOK = true ∧ distinctOK = true := by
-  have h := Certificates.certificate131100
+  have h := CertificateChecks.KernelLyS0.lyS0Check_true
   unfold lyS0Check at h
   simp only [Bool.and_eq_true] at h
   exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
@@ -150,17 +151,7 @@ theorem killOK_parts :
   · exact absurd hcube h1
   · exact h2
 
-theorem card_J_eq : Nat.card (J lySeed) = 51765179004000000 := by
-  rw [← Nat.card_congr (lyEquivJ lySeed).toEquiv]; exact card_Ly
-
-theorem finite_J : Finite (J lySeed) := Nat.finite_of_card_ne_zero (by rw [card_J_eq]; norm_num)
-
-theorem factorization_J : (Nat.card (J lySeed)).factorization 3 = 7 := by
-  rw [card_J_eq]
-  have h : (51765179004000000 : ℕ) = 3 ^ 7 * (2 ^ 8 * 5 ^ 6 * 7 * 11 * 31 * 37 * 67) := by norm_num
-  rw [h, Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
+theorem finite_J : Finite (J lySeed) := Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Ly.card_J]; norm_num)
 
 theorem e27_lyS0_table :
     ∃ T : Subgroup (J lySeed), Nat.card T = 3 ^ (Nat.card (J lySeed)).factorization 3 ∧

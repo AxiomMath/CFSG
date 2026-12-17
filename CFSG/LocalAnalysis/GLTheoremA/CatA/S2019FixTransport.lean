@@ -22,7 +22,7 @@ theorem s2019FixCentralizes_of_congr {p : ℕ} (hp : p.Prime) (e : G ≃* G') (�
     have hy1 : y = 1 := e.injective (by rw [map_one]; exact (Subgroup.mem_inf.1 hy).2)
     rw [hy1, mul_one, one_mul]
   have hL' : GLAPComponent p (fixSubgroup (MulAut.congr e β)) (L.map e.toMonoidHom) := by
-    rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr]
+    rw [GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k]
     exact (CFSG.glaPComponent_map_bijective_of_ker_le_center hp e.toMonoidHom hc).1 L hL
   have hT' : IsPGroup 2 (T.map e.toMonoidHom) := hT.map _
   have hLT' : L.map e.toMonoidHom ≤

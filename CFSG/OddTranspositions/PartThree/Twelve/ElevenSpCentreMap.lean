@@ -16,6 +16,8 @@ public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeLinear
 public import CFSG.RankThree.PartOne.KC.UnitaryPrimaryAlgebra
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 import CFSG.ClassicalGroups.Alternating.I4SpLineElt
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -92,7 +94,7 @@ private theorem spTransvection_one_eq_one_iff {a : Fin k ⊕ Fin k → F} :
   constructor
   · intro h
     by_contra ha
-    obtain ⟨z, hz⟩ := CFSG.OddTranspositions.PartThree.exists_spForm_ne_zero ha
+    obtain ⟨z, hz⟩ := PartFour.spPlane_exists_spForm_ne_zero ha
     have h1 := congrArg (fun g : StatedSp k F => spEnd g z) h
     change spEnd (spTransvection a 1) z = spEnd (1 : StatedSp k F) z at h1
     rw [spEnd_spTransvection, spEnd_one, one_apply_eq_self] at h1
@@ -103,7 +105,7 @@ private theorem spTransvection_one_eq_one_iff {a : Fin k ⊕ Fin k → F} :
     · exact hz h3
     · exact ha h3
   · rintro rfl
-    exact CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoOther.spTransvection_zero_eq_one 1
+    exact RankThree.PartOne.CTP.spTransvection_zero 1
 
 private theorem spTransvection_one_eq_iff [CharP F 2] {v w : Fin k ⊕ Fin k → F} :
     spTransvection v 1 = spTransvection w 1 ↔ v = w := by
@@ -111,7 +113,7 @@ private theorem spTransvection_one_eq_iff [CharP F 2] {v w : Fin k ⊕ Fin k →
   · intro h
     by_cases hw : w = 0
     · subst hw
-      rw [CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoOther.spTransvection_zero_eq_one] at h
+      rw [RankThree.PartOne.CTP.spTransvection_zero] at h
       exact spTransvection_one_eq_one_iff.mp h
     · exact CFSG.OddTranspositions.PartThree.eq_of_spTransvection_eq one_ne_zero hw h
   · rintro rfl
@@ -248,7 +250,7 @@ private theorem centerMap_ne_zero {y y' : Fin k ⊕ Fin k → F}
   intro hzero
   have h1 : spTransvection (centerMap α hα a : Fin k ⊕ Fin k → F) 1 = (1 : StatedSp k F) := by
     rw [hzero]
-    exact spTransvection_zero_eq_one 1
+    exact RankThree.PartOne.CTP.spTransvection_zero 1
   have h2 : (α ⟨spTransvection (a : Fin k ⊕ Fin k → F) 1,
       (spTransvection_mem_fixing_singleton_iff one_ne_zero).mpr (mem_vecPerp.mp a.2)⟩ :
       ↥(StatedSp k F)) = 1 := by
@@ -345,7 +347,7 @@ private theorem spEnd_mem_vecPerp {y : Fin k ⊕ Fin k → F} {g : ↥(fixing {y
     {x : Fin k ⊕ Fin k → F} (hx : x ∈ vecPerp y) : spEnd g x ∈ vecPerp y := by
   rw [mem_vecPerp] at hx ⊢
   have hgy : spEnd g y = y := (mem_fixing.mp g.2) y (Set.mem_singleton y)
-  have hiso := spForm_spEnd_spEnd g x y
+  have hiso := RankThree.PartOne.CTP.spEnd_isometry g x y
   rw [hgy, hx] at hiso
   exact hiso
 
@@ -388,11 +390,11 @@ private theorem centerMap_vecPerpMap [CharP F 2] {y y' : Fin k ⊕ Fin k → F}
       apply Subtype.ext
       simp only [G, G', Subgroup.coe_mul, Subgroup.coe_inv]
       rw [coe_vecPerpMap]
-      exact conj_spTransvection (g : StatedSp k F) (x : Fin k ⊕ Fin k → F) 1
+      exact RankThree.PartOne.CTP.spTransvection_conj (g : StatedSp k F) (x : Fin k ⊕ Fin k → F) 1
     have hmap := congrArg (fun p : ↥(fixing {y}) => (α p : ↥(StatedSp k F))) hconj
     simp only [G, G', Subgroup.coe_mul, Subgroup.coe_inv, map_mul, map_inv] at hmap
     rw [centerMap_apply α hα x hx, centerMap_apply α hα (vecPerpMap g x) hgx] at hmap
-    rw [conj_spTransvection] at hmap
+    rw [RankThree.PartOne.CTP.spTransvection_conj] at hmap
     apply Subtype.ext
     rw [coe_vecPerpMap]
     exact (spTransvection_one_eq_iff.mp hmap).symm
@@ -458,8 +460,8 @@ private theorem centerMap_spForm_eq_zero_iff [CharP F 2] {y y' : Fin k ⊕ Fin k
 
 private theorem spTransvection_mul_smul [CharP F 2] (a : Fin k ⊕ Fin k → F) (c : F) :
     spTransvection a 1 * spTransvection (c • a) 1 = spTransvection ((1 + c) • a) 1 := by
-  rw [spTransvection_smul_eq, spTransvection_smul_eq,
-    CFSG.LocalAnalysis.WeakClosure81.spConf_transvection_mul]
+  rw [RankThree.PartOne.CTP.spTransvection_smul, RankThree.PartOne.CTP.spTransvection_smul,
+    LocalAnalysis.WeakClosure81.SpSeitz.spTransvection_mul_same]
   congr 1
   have h2 : (1 + c) * (1 + c) = 1 + c * c := by
     rw [← pow_two, CharTwo.add_sq, pow_two]
@@ -567,8 +569,8 @@ private theorem mu_one [CharP F 2] {y y' : Fin k ⊕ Fin k → F}
 private theorem spTransvection_mul_smul_smul [CharP F 2] (a : Fin k ⊕ Fin k → F) (c d : F) :
     spTransvection (c • a) 1 * spTransvection (d • a) 1 =
       spTransvection ((c + d) • a) 1 := by
-  rw [spTransvection_smul_eq, spTransvection_smul_eq,
-    CFSG.LocalAnalysis.WeakClosure81.spConf_transvection_mul, spTransvection_smul_eq]
+  rw [RankThree.PartOne.CTP.spTransvection_smul, RankThree.PartOne.CTP.spTransvection_smul,
+    LocalAnalysis.WeakClosure81.SpSeitz.spTransvection_mul_same, RankThree.PartOne.CTP.spTransvection_smul]
   congr 1
   have h2 : (c + d) * (c + d) = c * c + d * d := by
     rw [← pow_two, CharTwo.add_sq, pow_two, pow_two]
@@ -1590,7 +1592,7 @@ private theorem centerMap_smul_selfVecPerp_aux [Fintype F] [CharP F 2] (hk : 2 �
     centerMap α hα (s • selfVecPerp y) =
       (centerFieldEquiv hk hy α hα s * radicalScalar hk hy α hα 1) • selfVecPerp y' := by
   have h4 : 4 ≤ Nat.card F := by simpa [Nat.card_eq_fintype_card] using hF
-  obtain ⟨b, hb0, hb1⟩ := exists_ne_zero_ne_one_of_four_le h4
+  obtain ⟨b, hb0, hb1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one h4
   let x : vecPerp y := basePoint hk hy
   let u2 : vecPerp y := b • x + ((1 + b) * s) • selfVecPerp y
   let u3 : vecPerp y := (1 + b) • x + (b * s) • selfVecPerp y
@@ -2042,13 +2044,13 @@ private theorem centreFun_transvection {y y' : Fin k ⊕ Fin k → F}
     have hp1 : p = 1 := by
       apply Subtype.ext
       rw [hp]
-      exact CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoOther.spTransvection_zero_eq_one 1
+      exact RankThree.PartOne.CTP.spTransvection_zero 1
     have h0E : (0 : Fin k ⊕ Fin k → F) ∈ vecPerp y := by
       rw [mem_vecPerp]
       simp
     rw [hp1, map_one, centreFun_of_mem α hα h0E]
     rw [show (⟨0, h0E⟩ : vecPerp y) = 0 from Subtype.ext rfl, centerMap_zero]
-    exact (CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoOther.spTransvection_zero_eq_one 1).symm
+    exact (RankThree.PartOne.CTP.spTransvection_zero 1).symm
   · have hsub : p = ⟨spTransvection a 1,
         (spTransvection_mem_fixing_singleton_iff one_ne_zero).mpr (mem_vecPerp.mp ha)⟩ :=
       Subtype.ext hp
@@ -2060,7 +2062,7 @@ theorem ne_zero_of_mulEquiv_fixing {y y' : Fin k ⊕ Fin k → F} (hy : y ≠ 0)
     (hαy : (α ⟨spTransvection y 1, spTransvection_mem_fixing_singleton y 1⟩ :
       ↥(StatedSp k F)) = spTransvection y' 1) : y' ≠ 0 := by
   rintro rfl
-  rw [CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoOther.spTransvection_zero_eq_one] at hαy
+  rw [RankThree.PartOne.CTP.spTransvection_zero] at hαy
   have h1 : (α ⟨spTransvection y 1, spTransvection_mem_fixing_singleton y 1⟩ :
       ↥(fixing {0})) = 1 := Subtype.ext hαy
   have h2 : (⟨spTransvection y 1, spTransvection_mem_fixing_singleton y 1⟩ :

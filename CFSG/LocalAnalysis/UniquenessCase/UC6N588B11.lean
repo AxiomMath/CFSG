@@ -12,41 +12,6 @@ open CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.A10Perm
 open CFSG.LocalAnalysis.UniquenessCase.UC6.A10N588
 open scoped commutatorElement
 
-theorem commutator_eq_self_of_simple {G : Type*} [Group G] {S : Subgroup G}
-    (hS : IsSimpleGroup S) {x y : G} (hx : x ∈ S) (hy : y ∈ S) (hxy : x * y ≠ y * x) :
-    ⁅S, S⁆ = S := by
-  have htop : ⁅(⊤ : Subgroup S), (⊤ : Subgroup S)⁆ = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (⁅(⊤ : Subgroup S), (⊤ : Subgroup S)⁆) with
-      h | h
-    · exfalso
-      have hmem : ⁅(⟨x, hx⟩ : S), (⟨y, hy⟩ : S)⁆ ∈ ⁅(⊤ : Subgroup S), (⊤ : Subgroup S)⁆ :=
-        Subgroup.commutator_mem_commutator (mem_top _) (mem_top _)
-      rw [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at hmem
-      exact hxy (congrArg Subtype.val hmem)
-    · exact h
-  have e := congrArg (Subgroup.map S.subtype) htop
-  rwa [Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at e
-
-theorem isQuasisimple_of_simple_uc6b {Q : Type*} [Group Q] (hQ : IsSimpleGroup Q) {x y : Q}
-    (hxy : x * y ≠ y * x) : CFSG.IsQuasisimple Q := by
-  have hZ : center Q = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center Q) with h | h
-    · exact h
-    · exact absurd ((mem_center_iff.1 (h ▸ mem_top y)) x) hxy
-  have hperf : Group.IsPerfect Q := by
-    rw [Group.isPerfect_def]
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Q) with h | h
-    · exfalso
-      have h1 : ⁅x, y⁆ ∈ commutator Q := Subgroup.commutator_mem_commutator (mem_top x) (mem_top y)
-      rw [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
-      exact hxy h1
-    · exact h
-  let e : Q ⧸ center Q ≃* Q :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine ⟨hperf, e.isSimpleGroup, e.symm x, e.symm y, fun h => hxy ?_⟩
-  have := congrArg e h
-  simpa using this
-
 theorem pow_five_of_mem_S₀ {x : A10} (hx : x ∈ S₀) : x ^ 5 = 1 := by
   obtain ⟨i, j, rfl⟩ := mem_S₀.1 hx
   rw [(Commute.pow_pow a₁₂_commute i j).mul_pow, ← pow_mul, ← pow_mul, mul_comm i, mul_comm j,

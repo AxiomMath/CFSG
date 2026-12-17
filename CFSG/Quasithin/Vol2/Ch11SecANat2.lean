@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecANat
 public import CFSG.GroupTheory.ABGLocalTools.OddOrderLocal
 public import CFSG.Quasithin.Vol2.Ch11SecABasicV
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.GroupTheory.PCore.Transport
 
 public section
 
@@ -13,11 +15,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13
 section Flags
 
 variable {W : Type*} [Group W]
-
-theorem mem_map_mulAut {U : Subgroup W} {τ : MulAut W} {w : W} :
-    w ∈ U.map τ.toMonoidHom ↔ τ⁻¹ w ∈ U := by
-  rw [Subgroup.mem_map_equiv]
-  rfl
 
 theorem map_eq_of_mem_stabW {Z : Subgroup W} {τ : MulAut W} (hτ : τ ∈ stabW Z) :
     Z.map τ.toMonoidHom = Z := by
@@ -121,14 +118,14 @@ theorem inf_centralizer_eq_pCoreOf {L V : Subgroup G} (hL : L ≤ Subgroup.norma
       ((CFSG.pCore_normal (p := 2) (G := ↥L)).map f hf).map e'.toMonoidHom e'.surjective
     have hKp : IsPGroup 2 K := ((CFSG.pCore_isPGroup (p := 2) (G := ↥L)).map f).map _
     have hK : K ≤ CFSG.pCore 2 (↥L ⧸ CFSG.pCore 2 ↥L) :=
-      (CFSG.LieType.BorelTits.le_pCore 2 hKn hKp).trans_eq (open_pCore_eq 2 _)
+      (CFSG.LieType.BorelTits.le_pCore 2 hKn hKp).trans_eq (Open.pCore_eq_pCore 2 _)
     rw [CFSG.ABGLocalTools.pCore_quotient_pCore_eq_bot, le_bot_iff] at hK
     have hfx : f x ∈ (CFSG.pCore 2 ↥L).map f := Subgroup.mem_map_of_mem f hx
     have : e' (f x) ∈ K := Subgroup.mem_map_of_mem e'.toMonoidHom hfx
     rw [hK, Subgroup.mem_bot, MulEquiv.map_eq_one_iff] at this
     exact this
   have hcard : Nat.card (N.subgroupOf L) = Nat.card (CFSG.pCore 2 ↥L) := by
-    have h1 : Nat.card (autOn L V) = N.relIndex L := card_autOn_eq_relIndex hL
+    have h1 : Nat.card (autOn L V) = N.relIndex L := AutOn.card_autOn_eq_relIndex hL
     have h2 : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = Nat.card (autOn L V) :=
       Nat.card_congr e.toEquiv
     have h3 := (N.subgroupOf L).card_mul_index

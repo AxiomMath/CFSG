@@ -85,3 +85,19 @@ public theorem proposition_1_a
 
 end PFchapter1section1
 end CFSG.BenderSuzuki
+
+namespace CFSG.ProperTwoGeneratedCore.LocalCriterionInvariantNormalizer
+open CFSG
+open scoped BigOperators Pointwise
+open CFSG.BenderSuzuki.PFchapter1section1
+universe u
+variable {G : Type u} [Group G]
+
+public theorem invariant_subgroup_mem_normalizer {Y : Subgroup G} {z : G}
+    (hYz : rightConjugate Y z = Y) : z ∈ Subgroup.normalizer (Y : Set G) := by
+  have hzinv : z⁻¹ ∈ Subgroup.normalizer (Y : Set G) := by
+    apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
+    exact hYz
+  exact (Subgroup.normalizer (Y : Set G)).inv_mem_iff.mp hzinv
+
+end CFSG.ProperTwoGeneratedCore.LocalCriterionInvariantNormalizer

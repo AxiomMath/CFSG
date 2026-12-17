@@ -38,10 +38,6 @@ theorem card_sylow_of_equiv {Y : Type*} [Group Y] {F : Type} [Field F] [Finite F
   rw [ha]
   exact Nat.dvd_antisymm h3 h4
 
-omit [Finite G] in
-theorem card_conjSubgroup (A : Subgroup G) (x : G) : Nat.card (conjSubgroup A x) = Nat.card A :=
-  Subgroup.card_map_of_injective (MulAut.conj x⁻¹).injective
-
 namespace Data
 
 variable {T L I : Subgroup G} {n : ℕ} {V₁ H : Subgroup G} {g h y : G}
@@ -54,7 +50,7 @@ theorem card_vStar : Nat.card (autOn (fsuV T I) (VZ T H)) = 2 ^ n := by
 
 theorem card_fsuV : Nat.card (fsuV T I) = 2 ^ n * Nat.card (bOf T I H) := by
   have hVN : fsuV T I ≤ Subgroup.normalizer (VZ T H : Set G) :=
-    d.c.V_le_H.trans (SecC.le_normalizer_VZ T H)
+    d.c.V_le_H.trans (le_normalizer_VZ T H)
   have h1 := Nat.card_congr (SecC.autOnEquiv (fsuV T I) (VZ T H) hVN).toEquiv
   rw [SecC.ker_autOnHom, d.card_vStar] at h1
   have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup
@@ -83,7 +79,7 @@ theorem Bh_inf_centralizer_V (i : Inp32) :
 
 theorem card_autOn_Bh (i : Inp32) :
     Nat.card (autOn (conjSubgroup (bOf T I H) h) (fsuV T I)) = Nat.card (bOf T I H) := by
-  rw [← card_conjSubgroup (bOf T I H) h]
+  rw [← Sec1217.card_conj1217 (bOf T I H) h]
   have h1 := Nat.card_congr (SecC.autOnEquiv _ (fsuV T I) (d.Bh_le_normalizer_V i)).toEquiv
   rw [SecC.ker_autOnHom] at h1
   have hker : (Subgroup.centralizer (fsuV T I : Set G)).subgroupOf
@@ -119,7 +115,7 @@ theorem autOn_Bh_fix (i : Inp32) : ∀ σ ∈ autOn (conjSubgroup (bOf T I H) h)
     ∀ u ∈ (bOf T I H).subgroupOf (fsuV T I), σ u = u := by
   rintro _ ⟨⟨x, hxN⟩, hx, rfl⟩ u hu
   apply Subtype.ext
-  rw [conjAct_apply_coe]
+  rw [M22F.conjAct_apply_m22f]
   change x * u * x⁻¹ = u
   rw [← d.comm_B_Bh i (Subgroup.mem_subgroupOf.mp hu) (Subgroup.mem_subgroupOf.mp hx),
     mul_inv_cancel_right]

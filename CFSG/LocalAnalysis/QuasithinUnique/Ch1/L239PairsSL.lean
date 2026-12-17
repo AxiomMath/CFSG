@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListFlag5
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsBlocks
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsCases
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs_4
 
 public section
 
@@ -11,22 +13,6 @@ namespace CFSG.QuasithinUnique.Vol2Native.L239
 
 open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
   CFSG.QuasithinUnique.Vol2Native.A312L CFSG.QuasithinUnique CFSG.ABGLocalTools
-
-theorem isSylowOf_top_of_sylowTwo {X : Type*} [Group X] [Finite X] {T H : Subgroup X}
-    (hT : IsSylowTwoOf T H) : IsSylowOf 2 (T.subgroupOf H) (⊤ : Subgroup ↥H) := by
-  have := Fact.mk Nat.prime_two
-  rw [isSylowOf_iff]
-  refine ⟨le_top, hT.2.1.comap_subtype, ?_⟩
-  rw [Subgroup.relIndex_top_right]
-  exact hT.2.2
-
-theorem isSylowOf_map_injective_local {G G' : Type*} [Group G] [Group G'] [Finite G] [Finite G']
-    {p : ℕ} [Fact p.Prime] {P K : Subgroup G} (f : G →* G') (hf : Function.Injective f)
-    (h : IsSylowOf p P K) : IsSylowOf p (P.map f) (K.map f) := by
-  rw [isSylowOf_iff] at h ⊢
-  obtain ⟨hle, hP, hdvd⟩ := h
-  refine ⟨Subgroup.map_mono hle, hP.map f, ?_⟩
-  rwa [Subgroup.relIndex_map_map_of_injective _ _ hf]
 
 
 theorem pairConclusion_of_sl {G : Type} [Group G] [Finite G] {L R : Subgroup G}
@@ -39,7 +25,7 @@ theorem pairConclusion_of_sl {G : Type} [Group G] [Finite G] {L R : Subgroup G}
   set SL : Subgroup ↥L := (R ⊓ L).subgroupOf L with hSL
   have hSyl : IsSylowOf 2 SL (⊤ : Subgroup ↥L) := isSylowOf_top_of_sylowTwo hS
   have hSyl' : IsSylowOf 2 (SL.map φ.toMonoidHom) (⊤ : Subgroup (SpecialLinearGroup (Fin (m + 1)) K)) := by
-    have := isSylowOf_map_injective_local φ.toMonoidHom φ.injective hSyl
+    have := Setup.X6.isSylowOf_map_injective φ.toMonoidHom φ.injective hSyl
     rwa [Subgroup.map_top_of_surjective φ.toMonoidHom φ.surjective] at this
   obtain ⟨Sy, hSy⟩ := exists_sylow_unitriangular (K := K) 2 (n := m + 1) (by omega)
   have hU : IsSylowOf 2 (unitriangular (m + 1) K) ⊤ := by
@@ -173,20 +159,6 @@ theorem not_chi0Order_20160 : ¬ Chi0Order 20160 := by
       omega
     · have : n = 2 ∨ n = 3 ∨ n = 4 := by omega
       rcases this with rfl | rfl | rfl <;> norm_num at h
-
-theorem card_sl_three {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    Nat.card (SpecialLinearGroup (Fin 3) K) = 168 := by
-  have := Fintype.ofFinite K
-  have hKf : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  rw [Matrix.card_SL_field 3]
-  simp [Fin.prod_univ_three, hKf]
-
-theorem card_sl_four {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    Nat.card (SpecialLinearGroup (Fin 4) K) = 20160 := by
-  have := Fintype.ofFinite K
-  have hKf : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  rw [Matrix.card_SL_field 4]
-  simp [Fin.prod_univ_four, hKf]
 
 theorem pairsFor_L42 : PairsFor TypeL42 := by
   intro G _ _ L R hq ⟨hmodel, hout⟩ hR hRN hS

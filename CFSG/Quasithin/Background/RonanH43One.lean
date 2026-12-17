@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Background.RonanH43Trv
 public import CFSG.Quasithin.Background.RonanH43Fin
 public import CFSG.Quasithin.Background.RonanH43Sub
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -92,13 +96,9 @@ theorem card_fixV_part1 {A : Subgroup (MulAut PV)} {a b : MulAut PV} {c φ : Fin
   rw [hcard, Nat.card_eq_fintype_card, Fintype.card_subtype]
   exact card_perp_three φ hφ
 
-theorem p2_add_self : ∀ s : ZMod 2, s + s = 0 := by decide
-
-theorem p2_add_add_cancel : ∀ s t : ZMod 2, s + (t + s) = t := by decide
-
 theorem p2_vec_add_add_cancel (p q : Fin 3 → ZMod 2) : p + (q + p) = q := by
   funext i
-  exact p2_add_add_cancel (p i) (q i)
+  exact zmod_two_decomp_identity (p i) (q i)
 
 theorem p2_mem_fixV {g : MulAut PV} {v : PV} :
     v ∈ fixV (Subgroup.zpowers g) ↔ g v = v :=
@@ -141,7 +141,7 @@ theorem xi_eq_part1 {A : Subgroup (MulAut PV)} {a b : MulAut PV} {c φ : Fin 3 �
       have h1 : mk (D *ᵥ w) (H *ᵥ v) = mk v w := (hb v w).symm.trans hx
       obtain ⟨-, e2⟩ := mk_inj.1 h1
       have h3 : φ ⬝ᵥ v = c ⬝ᵥ w := by rw [← F3 v, e2]
-      rw [h3, p2_add_self]
+      rw [h3, two_add_self]
     ·
       rw [h, MulAut.mul_apply] at hx
       have h1 : (a * a) (b (mk v w)) = b (mk v w) := by rw [haa, MulAut.one_apply]
@@ -152,7 +152,7 @@ theorem xi_eq_part1 {A : Subgroup (MulAut PV)} {a b : MulAut PV} {c φ : Fin 3 �
       have h3 : c ⬝ᵥ (H *ᵥ v) = c ⬝ᵥ w := by
         rw [e2, dotProduct_add, dotProduct_smul, hcp, smul_eq_mul, mul_zero, add_zero]
       have h4 : φ ⬝ᵥ v = c ⬝ᵥ w := (F3 v).symm.trans h3
-      rw [h4, p2_add_self]
+      rw [h4, two_add_self]
   · intro x hx
     obtain ⟨v, w, rfl⟩ : ∃ v w, x = mk v w := ⟨_, _, eq_mk x⟩
     have hsum : φ ⬝ᵥ v + c ⬝ᵥ w = 0 := mem_hyper.1 hx
@@ -192,7 +192,7 @@ theorem classify_four {A : Subgroup (MulAut PV)} (hA4 : Nat.card A = 4) {a b : M
   have hb1 : b ≠ 1 := fun h => hbL (h ▸ Subgroup.one_mem _)
   have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_right hbb
   intro x hx
-  have key := eq_of_card_four hA4 (a := (⟨1, A.one_mem⟩ : ↥A)) (b := ⟨a, haA⟩) (c := ⟨b, hbA⟩)
+  have key := eq_or_eq_or_eq_or_eq_of_card_four hA4 (a := (⟨1, A.one_mem⟩ : ↥A)) (b := ⟨a, haA⟩) (c := ⟨b, hbA⟩)
     (d := ⟨a * b, A.mul_mem haA hbA⟩)
     (fun h => ha1 (congrArg Subtype.val h).symm)
     (fun h => hb1 (congrArg Subtype.val h).symm)
@@ -226,7 +226,7 @@ theorem exists_ab {A : Subgroup (MulAut PV)} (hAN : A ≤ pairNorm (ZMod 2))
       ∀ x ∈ A, x = 1 ∨ x = a ∨ x = b ∨ x = a * b := by
   classical
   have : Finite (MulAut PV) := MulEquiv.finite_left
-  obtain ⟨b, hbA, hbL⟩ := IsConcreteLE.not_le_iff_exists.mp hAL
+  obtain ⟨b, hbA, hbL⟩ := not_le_iff_exists_mem_notMem.mp hAL
   have hbb : b * b = 1 := by rw [← sq]; exact hA2.2 b hbA
   have hb1 : b ≠ 1 := fun h => hbL (h ▸ Subgroup.one_mem _)
   have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_right hbb
@@ -241,7 +241,7 @@ theorem exists_ab {A : Subgroup (MulAut PV)} (hAN : A ≤ pairNorm (ZMod 2))
       · rw [hcon x hx hx1]
         exact Subgroup.mem_zpowers b
     have := Subgroup.card_le_of_le hle
-    rw [card_zpowers_eq_two hbb hb1, hA4] at this
+    rw [card_zpowers_of_sq hbb hb1, hA4] at this
     omega
   by_cases ha'L : a' ∈ pairSL (ZMod 2)
   · exact ⟨a', b, ha'A, hbA, ha'L, ha'1, hbL, classify_four hA4 ha'A hbA hbb ha'L ha'1 hbL⟩
@@ -341,7 +341,7 @@ theorem part1 {A : Subgroup (MulAut PV)} (hAN : A ≤ pairNorm (ZMod 2))
   have hb1 : b ≠ 1 := fun h => hbL (h ▸ Subgroup.one_mem _)
   obtain ⟨c, φ, H, D, hc, hφ, hφc, ha, hb, hHs, hHc, hDH⟩ :=
     part1_data haL ha1 (hAN hbA) hbL haa hbb hab
-  refine ⟨rk_of_card (k := 2) ?_, rk_of_card (k := 5) ?_⟩
+  refine ⟨LocalAnalysis.UniquenessCase.PartTwo.s16c1610_rk_of_card_two_pow (k := 2) ?_, LocalAnalysis.UniquenessCase.PartTwo.s16c1610_rk_of_card_two_pow (k := 5) ?_⟩
   · rw [card_fixV_part1 hcl haA hbA hc hφ hφc ha hb hHs hHc hDH]
     norm_num
   · rw [xi_eq_part1 hcl haA hbA hc hφ hφc ha hb hHs hHc hDH haa ha1 hb1, card_hyper c φ hφ]

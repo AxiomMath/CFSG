@@ -1,6 +1,6 @@
 module
+public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3CycTwoP7M6AA2AAA
 
-public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3CycTwoP7M6AA2AA
 
 public section
 
@@ -30,7 +30,7 @@ theorem s16h_e3_CycTwoP7M6A_exists_normal_sylow_seven
         ∀ Q : Subgroup (MulAut (Vtil V₀ V hV)), Q ≤ Mbar D.M V₀ V hV →
           IsPGroup 7 ↥Q → Q ≤ P := by
   obtain ⟨P, hPM, hnorm, hrel, hP7, hrk, -⟩ :=
-    s16h_e3_CycTwoP7M6A_normSylow_selfCent D S hr3 hσ hV h hc hp hLp hχ hs2 hres hp7 hm hbad
+    s16h_e3_CycTwoSevenAssembly_exists D S hr3 hσ hV h hc hp hLp hχ hs2 hres hp7 hm hbad
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   have hnormal : (P.subgroupOf (Mbar D.M V₀ V hV)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hPM).2 hnorm

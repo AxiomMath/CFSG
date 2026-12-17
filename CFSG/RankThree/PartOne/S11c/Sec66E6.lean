@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.S11c.Sec66Exc
 public import CFSG.RankThree.Chevalley.SteinbergBTEvenE6Noninner
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -123,7 +126,7 @@ theorem sec66T_K1_E6 :
     exact hnc
   have hJperf : Group.IsPerfect ↥(fixedFieldImage Tag.E6 σ₀) := by
     have := hsimple
-    exact isPerfect_of_simple_nonabelian hnc'
+    exact Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hnc'
   have hNperf : Group.IsPerfect ↥N :=
     Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hJC).symm.toMonoidHom)
       (Subgroup.subgroupOfEquivOfLe hJC).symm.surjective

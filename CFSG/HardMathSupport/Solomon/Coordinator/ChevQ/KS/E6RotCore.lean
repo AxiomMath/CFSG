@@ -5,6 +5,10 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E6RotDefs
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_StructAct
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_2_FamilyRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -13,16 +17,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ
 namespace KSFourU
 
 open CFSG.HardMathSupport.Timmesfeld.ComponentBalance
-
-theorem closure_commute {G : Type*} [Group G] {s : Set G} (hc : ∀ a ∈ s, ∀ b ∈ s, a * b = b * a) :
-    ∀ a ∈ Subgroup.closure s, ∀ b ∈ Subgroup.closure s, a * b = b * a := by
-  have hcomm : Subgroup.closure s ≤ Subgroup.centralizer (Subgroup.closure s : Set G) := by
-    rw [Subgroup.centralizer_closure]
-    refine (Subgroup.closure_le _).2 fun a ha => ?_
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-    exact fun b hb => hc b hb a ha
-  intro a ha b hb
-  exact Subgroup.mem_centralizer_iff.1 (hcomm hb) a ha
 
 variable {S : Type*} [Group S] {X : Type} [Group X] [Finite X]
 
@@ -213,27 +207,11 @@ theorem closure_rotGen_le_centralizer (d : RotData S) :
 theorem closure_rotGen_commute (d : RotData S) :
     ∀ a ∈ Subgroup.closure (Set.range (rotGen d ψ x)), ∀ b ∈ Subgroup.closure
       (Set.range (rotGen d ψ x)), a * b = b * a := by
-  apply closure_commute
+  apply GroupTheory.TwoWeights.closure_comm
   rintro _ ⟨i, rfl⟩ _ ⟨j, rfl⟩
   exact h.rotGen_commute d i j
 
 end RotSetup
-
-omit [Finite X] in
-theorem isPGroup_two_zpowers {g : X} (hg1 : g ≠ 1) (hg2 : g ^ 2 = 1) :
-    IsPGroup 2 (Subgroup.zpowers g) := by
-  have h2 : orderOf g = 2 := orderOf_eq_prime hg2 hg1
-  refine IsPGroup.of_card (n := 1) ?_
-  rw [Nat.card_zpowers, h2, pow_one]
-
-omit [Finite X] in
-theorem mem_normalizer_zpowers_of_commute {g f : X} (hf : f * g = g * f) :
-    f ∈ Subgroup.normalizer ((Subgroup.zpowers g : Subgroup X) : Set X) := by
-  refine Subgroup.centralizer_le_normalizer ((Subgroup.zpowers g : Subgroup X) : Set X) ?_
-  rw [Subgroup.mem_centralizer_iff]
-  intro z hz
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-  exact ((Commute.zpow_left (show Commute g f from hf.symm) n)).eq
 
 def rotZ (ψ : S →* X) (x : X) (i : ℕ) : Subgroup X := (Subgroup.center S).map (rotConj ψ x i)
 
@@ -275,7 +253,7 @@ theorem rotZ_commute {i j : ℕ} (hi : i < 3) (hj : j < 3) {a b : X} (ha : a ∈
   · exact h.cross_commute hi hj hij c c'
 
 theorem rotZz_commute : ∀ a ∈ rotZz ψ x, ∀ b ∈ rotZz ψ x, a * b = b * a := by
-  apply closure_commute
+  apply GroupTheory.TwoWeights.closure_comm
   intro a ha b hb
   obtain ⟨i, hi⟩ := Set.mem_iUnion.1 ha
   obtain ⟨j, hj⟩ := Set.mem_iUnion.1 hb
@@ -499,7 +477,7 @@ theorem inf_Bc_le (d : RotData S) {E : Subgroup X}
       ((rotZz ψ x).mul_mem (rotZ_le_rotZz ψ x 1 h1) (rotZ_le_rotZz ψ x 2 h2))
   · show e ∈ Subgroup.centralizer ({x} : Set X)
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact (i116pI_comm h.elem h.xB heBc.1).symm
+    exact (Open.IsElemAbelian.comm h.elem h.xB heBc.1).symm
 
 theorem card_inf_Bc_le (d : RotData S) {E : Subgroup X}
     (hE : E ≤ Subgroup.closure (Set.range (rotGen d ψ x))) :
@@ -563,7 +541,7 @@ omit [Finite X] in
 theorem conj_rotConj {y : X} (hyB : y ∈ B) (φ : MulAut S)
     (hy : ∀ s : S, y * ψ s * y⁻¹ = ψ (φ s)) (i : ℕ) (s : S) :
     y * rotConj ψ x i s * y⁻¹ = rotConj ψ x i (φ s) := by
-  have hcomm : Commute y (x ^ i) := i116pI_comm h.elem hyB (B.pow_mem h.xB i)
+  have hcomm : Commute y (x ^ i) := Open.IsElemAbelian.comm h.elem hyB (B.pow_mem h.xB i)
   have h1 : y * (x ^ i)⁻¹ = (x ^ i)⁻¹ * y := hcomm.inv_right.eq
   have h2 : x ^ i * y⁻¹ = y⁻¹ * x ^ i := hcomm.symm.inv_right.eq
   rw [rotConj_apply, rotConj_apply, ← hy]
@@ -690,10 +668,10 @@ theorem rot_core (d : RotData S) {B L : Subgroup X} {x : X} {ψ : S →* X}
   obtain ⟨E, hE3, hEcl, hEcard⟩ :=
     exists_elemAbelian_of_commute (rotGen d ψ x) (h.rotGen_commute d) (h.rotGen_rel d)
   have hEel : CFSG.Open.IsElemAbelian 3 E := h.isElemAbelian_of_le_closure d hEcl hE3
-  have hBcel : CFSG.Open.IsElemAbelian 3 (i112Bc B L) := isElemAbelian_of_le h.elem i112Bc_le_B
+  have hBcel : CFSG.Open.IsElemAbelian 3 (i112Bc B L) := Open.IsElemAbelian.mono h.elem i112Bc_le_B
   have hc : ∀ a ∈ E, ∀ b ∈ i112Bc B L, a * b = b * a := fun a ha b hb =>
     h.closure_rotGen_commute_Bc d a (hEcl ha) b hb
-  obtain ⟨b, hb⟩ := exists_card_eq_of_isElemAbelian Nat.prime_three hBcel
+  obtain ⟨b, hb⟩ := Timmesfeld.ComponentBalance.isElemAbelian_exists_card_eq_pow Nat.prime_three hBcel
   have hrk : CFSG.Open.pRank 3 (i112Bc B L) = b := pRank_eq_of_card (by norm_num : 1 < 3) hBcel hb
   have hW : CFSG.Open.pRank 3 (E ⊓ i112Bc B L) ≤ 1 := by
     refine CFSG.SectionRank.pRank_le (by norm_num : 1 < 3) fun E' hE' _ => ?_
@@ -703,10 +681,10 @@ theorem rot_core (d : RotData S) {B L : Subgroup X} {x : X} {ψ : S →* X}
   obtain ⟨hFel, hcard⟩ := card_mul_le_card_sup_mul_pow Nat.prime_three hEel hBcel hc le_rfl hW
   refine ⟨E, hE3, hEcl, hFel, ?_, ?_⟩
   · refine sup_le (fun e he => ?_) (fun e he => ?_)
-    · refine mem_normalizer_zpowers_of_commute ?_
+    · refine LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm ?_
       have := h.closure_rotGen_le_centralizer d (hEcl he)
       exact Subgroup.mem_centralizer_singleton_iff.1 this
-    · refine mem_normalizer_zpowers_of_commute ?_
+    · refine LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm ?_
       have := h.commute_Bc he (i := 0) (by norm_num) d.t
       rw [rotConj_zero] at this
       exact this.symm.eq
@@ -734,7 +712,7 @@ theorem rot_rank_four (d : RotData S) {B L : Subgroup X} (hB : CFSG.Open.IsElemA
     rw [this]
     exact (Subgroup.center S).one_mem
   have ht2 : (ψ d.t) ^ 2 = 1 := by rw [← map_pow, d.t_sq, map_one]
-  refine ⟨E ⊔ i112Bc B L, Subgroup.zpowers (ψ d.t), ?_, isPGroup_two_zpowers ht1 ht2, hFel, hFN,
+  refine ⟨E ⊔ i112Bc B L, Subgroup.zpowers (ψ d.t), ?_, Quasithin.H13.Ch4.G443J4.isPGroup_zpowers ht1 ht2, hFel, hFN,
     hFcard⟩
   rw [Ne, Subgroup.zpowers_eq_bot]
   exact ht1
@@ -766,7 +744,7 @@ theorem rot_rank_five (d : RotData S) {B L : Subgroup X} (hB : CFSG.Open.IsElemA
   have hk3 := mod_three_of_pow_three d φ k hk₁ hφ3
   have hyc : ∀ e ∈ E, e * y = y * e := h.E_commute_y d hyB φ hy k hk₁ hk₂ hk3 hEcl hE3
   have hBy : ∀ b ∈ i112Bc B L, b * y = y * b := fun b hb =>
-    i116pI_comm h.elem (i112Bc_le_B hb) hyB
+    Open.IsElemAbelian.comm h.elem (i112Bc_le_B hb) hyB
   have hFy : ∀ f ∈ E ⊔ i112Bc B L, f * y = y * f := by
     intro f hf
     have : E ⊔ i112Bc B L ≤ Subgroup.centralizer ({y} : Set X) :=
@@ -799,7 +777,7 @@ theorem rot_rank_five (d : RotData S) {B L : Subgroup X} (hB : CFSG.Open.IsElemA
     exact (Commute.zpow_right (show Commute f y from hFy f hf) n).eq
   have hcardF : Nat.card ↥(E ⊔ i112Bc B L ⊔ Subgroup.zpowers y) =
       Nat.card ↥(E ⊔ i112Bc B L) * 3 := by
-    rw [card_sup_of_commute_of_disjoint hcomm hdisj, hzp]
+    rw [RankThree.PartOne.Torsion37.card_sup_of_commute_disjoint hcomm hdisj, hzp]
   have ht1 : ψ d.t ≠ 1 := by
     intro h1
     apply d.t_not_central
@@ -812,13 +790,13 @@ theorem rot_rank_five (d : RotData S) {B L : Subgroup X} (hB : CFSG.Open.IsElemA
     rw [hkt] at this
     exact mul_inv_eq_iff_eq_mul.1 this
   refine ⟨E ⊔ i112Bc B L ⊔ Subgroup.zpowers y, Subgroup.zpowers (ψ d.t), ?_,
-    isPGroup_two_zpowers ht1 ht2, ?_, ?_, ?_⟩
+    Quasithin.H13.Ch4.G443J4.isPGroup_zpowers ht1 ht2, ?_, ?_, ?_⟩
   · rw [Ne, Subgroup.zpowers_eq_bot]
     exact ht1
-  · exact CFSG.Open.IsElemAbelian.sup_of_commute hFel (CFSG.Open.isElemAbelian_zpowers hy3) hcomm
+  · exact CFSG.Open.IsElemAbelian.sup_of_commute hFel (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy3) hcomm
   · refine sup_le hFN ?_
     rw [Subgroup.zpowers_le]
-    exact mem_normalizer_zpowers_of_commute hyt
+    exact LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm hyt
   · rw [hcardF]
     calc 3 ^ (CFSG.Open.pRank 3 (i112Bc B L) + 5)
         = 3 ^ (CFSG.Open.pRank 3 (i112Bc B L) + 4) * 3 := by ring

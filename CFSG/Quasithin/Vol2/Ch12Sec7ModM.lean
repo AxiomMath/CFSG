@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec7ModK
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -135,7 +137,7 @@ theorem dc_spanX_mem {C : Coding ↥V} {W : Subgroup G} {l : List ℕ}
     (hl : ∀ g ∈ l, g < 64 ∧ (C.dc g : G) ∈ W) : ∀ x ∈ spanX l, x < 64 ∧ (C.dc x : G) ∈ W :=
   mem_spanX (P := fun c => c < 64 ∧ (C.dc c : G) ∈ W)
     ⟨by norm_num, by rw [C.dc_zero]; exact W.one_mem⟩
-    (fun _ _ ha hb => ⟨xor_lt_64' ha.1 hb.1, by
+    (fun _ _ ha hb => ⟨Certificates.Kernel.RouteCK.xor_lt64 ha.1 hb.1, by
       rw [C.dc_xor ha.1 hb.1]
       exact W.mul_mem ha.2 hb.2⟩) hl
 
@@ -164,7 +166,7 @@ theorem lemma12_7_2_three
   · by_cases hW : W ≤ V1 T L V
     · exact Or.inl (le_antisymm hW hV1W)
     · right
-      obtain ⟨w, hwW, hwV1⟩ := IsConcreteLE.not_le_iff_exists.1 hW
+      obtain ⟨w, hwW, hwV1⟩ := not_le_iff_exists_mem_notMem.1 hW
       have hwV := hWV hwW
       set c := C.cd ⟨w, hwV⟩ with hcdef
       have hc : c ∉ p1c := fun hc => hwV1 (by
@@ -178,7 +180,7 @@ theorem lemma12_7_2_three
           rcases List.mem_append.1 hg with hg | hg
           · exact ⟨p1c_lt g hg, hV1W (hdcV1 g hg)⟩
           · obtain ⟨B, hB, rfl⟩ := List.mem_map.1 hg
-            exact ⟨B6.app_lt (gm6_valid B (List.mem_filter.1 hB).1) c,
+            exact ⟨B6.app_lt (KP.C7215.gm6_valid B (List.mem_filter.1 hB).1) c,
               dc_app_mem h1222 h hC hPW (C.cd_lt _) hcW hB⟩)
       apply le_antisymm hWV
       intro v hv
@@ -215,7 +217,7 @@ theorem lemma12_7_2_three
         (l := (gm6.filter (presv p1c)).map (·.app c)) (by
           intro g hg
           obtain ⟨B, hB, rfl⟩ := List.mem_map.1 hg
-          exact ⟨B6.app_lt (gm6_valid B (List.mem_filter.1 hB).1) c,
+          exact ⟨B6.app_lt (KP.C7215.gm6_valid B (List.mem_filter.1 hB).1) c,
             dc_app_mem h1222 h hC (fun x hx => hPW hx) (C.cd_lt _) hcW hB⟩)
       apply le_antisymm hWV1
       intro v hv

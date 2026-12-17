@@ -41,41 +41,14 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.ClassicalInvolution
 
 open scoped commutatorElement
-
-theorem exists_involution_pow {R : Type*} [Group R] (hR : IsPGroup 2 R) {x : R} (hx : x ≠ 1) :
-    ∃ k : ℕ, orderOf (x ^ k) = 2 := by
-  obtain ⟨m, hm⟩ := (IsPGroup.iff_orderOf.mp hR) x
-  have hm1 : 1 ≤ m := by
-    by_contra h
-    have h0 : m = 0 := by omega
-    rw [h0] at hm
-    simp only [pow_zero, orderOf_eq_one_iff] at hm
-    exact hx hm
-  refine ⟨2 ^ (m - 1), ?_⟩
-  have hdvd : 2 ^ (m - 1) ∣ orderOf x := by
-    rw [hm]
-    exact pow_dvd_pow 2 (by omega)
-  rw [orderOf_pow_of_dvd (by positivity) hdvd, hm]
-  have h2 : 2 ^ m = 2 ^ (m - 1) * 2 := by
-    rw [← pow_succ]
-    congr 1
-    omega
-  rw [h2]
-  exact Nat.mul_div_cancel_left 2 (by positivity)
-
-theorem mem_of_ne_bot_of_unique_involution {R : Type*} [Group R] (hR : IsPGroup 2 R) {z : R}
-    (huniq : ∀ x : R, orderOf x = 2 → x = z) {H : Subgroup R} (hH : H ≠ ⊥) : z ∈ H := by
-  obtain ⟨x, hx1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hH
-  obtain ⟨k, hk⟩ := exists_involution_pow hR (x := (x : R)) (by simpa using hx1)
-  have hz : (x : R) ^ k = z := huniq _ hk
-  rw [← hz]
-  exact H.pow_mem x.2 k
 
 theorem card_le_four_of_perm_fin_seven {R : Type*} [Group R] [Finite R] (hR : IsPGroup 2 R)
     {z : R} (huniq : ∀ x : R, orderOf x = 2 → x = z)
@@ -98,7 +71,7 @@ theorem card_le_four_of_perm_fin_seven {R : Type*} [Group R] [Finite R] (hR : Is
     have hxa : f x a = a := by
       rw [hx, map_mul, Equiv.Perm.mul_apply, hrs, ← Equiv.Perm.mul_apply, ← map_mul]
       simp
-    obtain ⟨k, hk⟩ := exists_involution_pow hR hx1
+    obtain ⟨k, hk⟩ := exists_pow_orderOf_eq_two hR hx1
     have hyz : x ^ k = z := huniq _ hk
     have hya : f (x ^ k) a = a := by
       rw [map_pow]
@@ -135,19 +108,6 @@ theorem involution_acts_trivially_of_four_lt_card {R L : Type*} [Group R] [Finit
     ρ z = 1 :=
   (card_le_four_or_involution_acts_trivially hR huniq ρ ι hι).resolve_left (by omega)
 
-theorem hom_trivial_of_perfect_of_commute {K B : Type*} [Group K] [Group B]
-    (hK : Group.IsPerfect K) (f : K →* B) (hcomm : ∀ x y : K, f x * f y = f y * f x) :
-    ∀ k : K, f k = 1 := by
-  have htop : commutator K = ⊤ := hK.commutator_eq_top
-  have hle : commutator K ≤ f.ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro g₁ _ g₂ _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_def, hcomm g₁ g₂]
-    group
-  intro k
-  have : k ∈ f.ker := hle (by rw [htop]; trivial)
-  simpa using this
-
 theorem commute_of_perfect_of_commutator_central {G : Type*} [Group G] {K : Subgroup G}
     (hK : Group.IsPerfect K) {z : G} (hz : z ∈ Subgroup.normalizer (K : Set G))
     (hc : ∀ k ∈ K, ∀ l ∈ K, (k * z * k⁻¹ * z⁻¹) * l = l * (k * z * k⁻¹ * z⁻¹)) :
@@ -178,7 +138,7 @@ theorem commute_of_perfect_of_commutator_central {G : Type*} [Group G] {K : Subg
     intro x y
     apply Subtype.ext
     exact hc x.1 x.2 (y.1 * z * y.1⁻¹ * z⁻¹) (hmem y.1 y.2)
-  have hφ := hom_trivial_of_perfect_of_commute hK φ hcomm
+  have hφ := Quasithin.H13.Ch9.KGFF.eq_one_of_perfect hK φ hcomm
   intro k hk
   have h3 : k * z * k⁻¹ * z⁻¹ = 1 := congrArg Subtype.val (hφ ⟨k, hk⟩)
   calc k * z = (k * z * k⁻¹ * z⁻¹) * z * k := by group

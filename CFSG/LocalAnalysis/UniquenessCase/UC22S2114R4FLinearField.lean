@@ -61,7 +61,6 @@ import CFSG.LocalAnalysis.AGLEmbedding.SporadicBetaSmall
 import CFSG.LocalAnalysis.AGLEmbeddingD2.AltThreeRank
 import CFSG.LocalAnalysis.AGLEmbeddingD2.PairMaximal
 import CFSG.LocalAnalysis.AGLEmbeddingD2.ScalarTorus
-import CFSG.LocalAnalysis.AGLEmbeddingD2.Survivor
 import CFSG.LocalAnalysis.AGLEmbeddingD2.ThreeStrong
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherWalterSchurEight
 import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsCentModel
@@ -94,10 +93,8 @@ import CFSG.Quasithin.Background.B5CompB
 import CFSG.Quasithin.Background.B69Core
 import CFSG.Quasithin.Background.C1GNSolvConnect
 import CFSG.Quasithin.Background.C1PackS1531Top
-import CFSG.Quasithin.Background.D2
 import CFSG.Quasithin.Background.D2Dihedral
 import CFSG.Quasithin.Background.E2Statements
-import CFSG.Quasithin.Background.E3
 import CFSG.Quasithin.Background.E3Nprime
 import CFSG.Quasithin.Background.E3Uniq
 import CFSG.Quasithin.Background.F6CatRecogL2
@@ -180,23 +177,22 @@ import CFSG.Sporadic.Schreier.Fi22Schreier
 import CFSG.Sporadic.Schreier.J1QT
 import CFSG.Sporadic.SuzOddCore.GraphData
 import CFSG.Sporadic.SuzOddCore.SmallActionData
-import CFSG.Walter.J1Props
-import CFSG.Walter.J1Recog
-import CFSG.Walter.PSL2Facts
 import Certificates.Certificate16041
-import Certificates.Certificate2098
-import Certificates.Certificate2103
-import Certificates.Certificate2108
-import Certificates.Certificate2109
 import Certificates.Certificate2130
 import Certificates.Certificate2135
-import Certificates.Certificate2136
-import Certificates.Certificate2139
-import Certificates.Certificate2140
 import Certificates.Certificate2145
 import Certificates.Certificate2323
-import Certificates.Certificate7233Base
 import Certificates.Kernel.J4Count.Prim
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+meta import Certificates.Certificate2097
+meta import Certificates.Certificate2145
+import Certificates.Kernel.SporSch.HN.Pt2108
+meta import Certificates.Kernel.SporSch.HN.Pt2108
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -821,7 +817,7 @@ theorem uc22s2114r4f_le_pRank_of_dvd_sub_one_psl_with_scalar {G : Type} [Group G
     (by omega) hr2 (Or.inl ⟨hK, rfl, hrf⟩) φ.ker hker
   have hCcard : Nat.card ((StatedScalars (Fin m) K).subgroupOf (StatedSL m K)) ∣ m :=
     CFSG.SectionRank.OddCover.card_scalars_dvd (by omega) _ fun x c hc => by
-      have hd := CFSG.SectionRank.OddCover.det_of_mem_statedSL x.1.2
+      have hd := Quasithin.H13.det_eq_one_of_mem_statedSL_ch615 x.1.2
       rw [hc, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal,
         Finset.prod_const, Finset.card_univ, Fintype.card_fin] at hd
       exact Units.ext (by rw [Units.val_pow_eq_pow_val, hd, Units.val_one])
@@ -872,8 +868,8 @@ theorem uc22s2114r4f_not_dvd_gcd_psl_lower {G : Type} [Group G] [Finite G]
     have hr5eq : r = 5 := (Nat.prime_dvd_prime_iff_eq hr Nat.prime_five).1
       (hd.trans (Nat.gcd_dvd_left _ _))
     rcases hcase with hc | ⟨-, hf, -⟩
-    · exact uc22p20v_not_five_dvd_sub_one hc (hr5eq ▸ hrn)
-    · exact uc22p20v_not_five_dvd_sub_one hf (hr5eq ▸ (hd.trans (Nat.gcd_dvd_right _ _)))
+    · exact five_not_dvd_two_pow_sub_one hc (hr5eq ▸ hrn)
+    · exact five_not_dvd_two_pow_sub_one hf (hr5eq ▸ (hd.trans (Nat.gcd_dvd_right _ _)))
 
 theorem uc22s2114r4f_fieldDataBody_psl_of_ctx {G : Type} [Group G] [Finite G]
     {D : Data G} {Ch : Choice2011 G} (hSg : UC6S846.SigmaStd D) (hH : H1930 D)
@@ -899,7 +895,7 @@ theorem uc22s2114r4f_four_le_pRank_three_psl_even {G : Type} [Group G] [Finite G
     {M L : Subgroup G} (hL : L ∈ calC M) {m f : ℕ} (hm : 5 ≤ m)
     (hX : LieModel (BarInf L) .PSL m 2 f) (hfe : Even f) : 4 ≤ CFSG.Open.pRank 3 L := by
   have h3f : 3 ∣ 2 ^ f - 1 := by
-    have hmod := uc22p20v_two_pow_mod_three_even hfe
+    have hmod := two_pow_mod_three_even hfe
     have hpos : 1 ≤ 2 ^ f := Nat.one_le_two_pow
     omega
   have h := uc22s2114r4f_le_pRank_of_dvd_sub_one_psl_with_scalar hL hm hX
@@ -923,7 +919,7 @@ theorem uc22s2114r4f_exists_odd_fixed_split_prime {f r : ℕ} (hfo : Odd f)
     have h2 : 2 ∣ 2 ^ (f / r) := dvd_pow_self 2 (by omega)
     omega
   · exact fun h => uc22p20v_not_three_dvd_sub_one hfo0 (h ▸ hpd)
-  · exact fun h => uc22p20v_not_five_dvd_sub_one hfo0 (h ▸ hpd)
+  · exact fun h => five_not_dvd_two_pow_sub_one hfo0 (h ▸ hpd)
 
 theorem uc22s2114r4f_four_le_pRank_fixed_split_prime_psl {G : Type} [Group G] [Finite G]
     {M L : Subgroup G} (hL : L ∈ calC M) {m f r p : ℕ} (hm : 5 ≤ m)

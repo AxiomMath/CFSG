@@ -48,7 +48,7 @@ theorem hyp_of_smallF3Cyclic
       mem_centralizer := htL
       oddCore_eq_bot := hC.balanced t ht
       center_eq_bot := hZ
-      lieModel := LieModel.of_quotient_center hZ hQ
+      lieModel := GH74.E2.lieModel_of_center_bot hZ hQ
       layer_eq := inSubgroup_layer_invCent_eq hC ht htL
       normal := hLn
       centralizer_eq := centralizer_inf_invCent_eq_twoCore hC ht htL
@@ -68,3 +68,46 @@ theorem exists_hyp_of_smallF3Cyclic
   exact ⟨t, hyp_of_smallF3Cyclic hC hQ ht htL⟩
 
 end CFSG.OddStandard.SmallF3.HarrisU33
+
+end
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4A
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G}
+
+public theorem twoCore_commute (h : Hyp G t L) : ∀ a ∈ twoCore t, ∀ b ∈ L, a * b = b * a := by
+  intro a ha b hb
+  have ha' : a ∈ Subgroup.centralizer (L : Set G) := by
+    have hmem : a ∈ Subgroup.centralizer (L : Set G) ⊓ invCent t := by
+      rw [h.centralizer_eq]
+      exact ha
+    exact (Subgroup.mem_inf.mp hmem).1
+  exact (Subgroup.mem_centralizer_iff.mp ha' b hb).symm
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4A
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4A
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G}
+
+public theorem _root_.CFSG.OddStandard.SmallF3.HarrisU33.S4B.p12a_hyp_t_sq (h : Hyp G t L) : t * t = 1 := by
+  have h1 := pow_orderOf_eq_one t
+  rw [h.ord_t] at h1
+  simpa [pow_two] using h1
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4A
+
+namespace CFSG.OddStandard.SmallF3.HarrisU33.S4B
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G] {t : G} {L : Subgroup G}
+
+public lemma p12a_hyp_t_not_mem_L (h : Hyp G t L) : t ∉ L := by
+  intro htL
+  have hmem : t ∈ twoCore t ⊓ L := ⟨h.mem_twoCore, htL⟩
+  rw [h.twoCore_inf, Subgroup.mem_bot] at hmem
+  have h2 : orderOf t = 1 := by rw [hmem, orderOf_one]
+  rw [h.ord_t] at h2
+  omega
+
+end CFSG.OddStandard.SmallF3.HarrisU33.S4B

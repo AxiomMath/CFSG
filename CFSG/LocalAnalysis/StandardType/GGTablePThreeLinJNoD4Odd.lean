@@ -35,7 +35,7 @@ theorem linJNoD4Odd_holds :
   have : IsSimpleGroup R := hRsimple
   have : IsSimpleGroup (J ⧸ Subgroup.center J) := MulEquiv.isSimpleGroup θ
   have hquis : CFSG.IsQuasisimple J :=
-    CFSG.RankThree.PartOne.S11d.isQuasisimple_of_perfect_of_simple ⟨hc⟩ inferInstance
+    ComponentClassification.GrSLit.isQuasisimple_of_perfect_of_simple_quot ⟨hc⟩ inferInstance
   have hraw' : CFSG.Assembly.LargeEvenRawDatum lab
       (fun R _ _ _ => Nonempty (J ⧸ Subgroup.center J ≃* R)) :=
     CFSG.StandardType.Canonical.largeEvenRawDatum_mono

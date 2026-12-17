@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2P9b
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2RStruct
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+public import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -60,7 +65,7 @@ theorem exists_alpha_model (h9 : Stmt3_3_9) (hGA : GriessAllModelsStatement)
   have hUPz : FLc.Ut 4 ≤ Pz := by
     rw [← hαU]
     refine Subgroup.map_mono (Subgroup.subgroupOf_mono L fun t ht => ⟨ht.2, ?_⟩)
-    exact CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T ht.1
+    exact A5.T_le_centralizer_omegaOneCenter T ht.1
   have hP2Pz : P2 ≤ Pz := by
     intro g hg
     obtain ⟨l, rfl⟩ := hαs g
@@ -128,50 +133,6 @@ section Generic
 
 variable {G : Type} [Group G]
 
-theorem e5_exists_mul_sup_comm {A B : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
-    {x : G} (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, B.one_mem, mul_one x⟩
-    · exact ⟨1, A.one_mem, x, hx, one_mul x⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, mul_one 1⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := hx
-    obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := hy
-    refine ⟨a₁ * a₂, A.mul_mem ha₁ ha₂, b₁ * b₂, B.mul_mem hb₁ hb₂, ?_⟩
-    have h := hc a₂ ha₂ b₁ hb₁
-    calc a₁ * a₂ * (b₁ * b₂) = a₁ * (a₂ * b₁) * b₂ := by group
-      _ = a₁ * (b₁ * a₂) * b₂ := by rw [h]
-      _ = a₁ * b₁ * (a₂ * b₂) := by group
-  | inv x _ hx =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-    have h := hc a ha b hb
-    calc a⁻¹ * b⁻¹ = (b * a)⁻¹ := by rw [mul_inv_rev]
-      _ = (a * b)⁻¹ := by rw [h]
-
-theorem e5_comm_mul_left {z w n : G} (hzw : z * w = w * z) (hzn : z * n = n * z) :
-    ⁅z * w, n⁆ = ⁅w, n⁆ := by
-  have hzwi : z * w⁻¹ * z⁻¹ = w⁻¹ := by
-    have h : z * w⁻¹ = w⁻¹ * z := by
-      calc z * w⁻¹ = w⁻¹ * (w * z) * w⁻¹ := by group
-        _ = w⁻¹ * (z * w) * w⁻¹ := by rw [hzw]
-        _ = w⁻¹ * z := by group
-    rw [h]
-    group
-  have hstar : z * w * n = w * n * z := by
-    calc z * w * n = w * z * n := by rw [hzw]
-      _ = w * (z * n) := by rw [mul_assoc]
-      _ = w * (n * z) := by rw [hzn]
-      _ = w * n * z := by rw [mul_assoc]
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc z * w * n * (w⁻¹ * z⁻¹) * n⁻¹ = (z * w * n) * w⁻¹ * z⁻¹ * n⁻¹ := by group
-    _ = (w * n * z) * w⁻¹ * z⁻¹ * n⁻¹ := by rw [hstar]
-    _ = w * n * (z * w⁻¹ * z⁻¹) * n⁻¹ := by group
-    _ = w * n * w⁻¹ * n⁻¹ := by rw [hzwi]
-
 theorem e5_eq_zero_or_single (v : Fin 6 → ZMod 2) (hv : ∀ j, j ≠ k₀ → v j = 0) :
     v = 0 ∨ v = Pi.single k₀ 1 := by
   by_cases h : v k₀ = 0
@@ -232,7 +193,7 @@ variable {G : Type} [Group G] {V L : Subgroup G} [IsMulCommutative ↥V]
   {ρ : FLc.SLt 4 →* MulAut ↥V} {Z₀ : Subgroup ↥V}
 
 theorem e5_mem_commV (hLV : L ≤ Subgroup.normalizer (V : Set G)) {x : G}
-    (hx : x ∈ ⁅V, L⁆) : (⟨x, commutator_le_left_of_le_normalizer' hLV hx⟩ : ↥V) ∈
+    (hx : x ∈ ⁅V, L⁆) : (⟨x, comm_le_of_le_normalizer hLV hx⟩ : ↥V) ∈
       commV (autOn L V) := by
   rw [AutOn.commV_autOn_eq hLV]
   exact Subgroup.mem_subgroupOf.2 hx
@@ -242,7 +203,7 @@ noncomputable def e5Phi (hLV : L ≤ Subgroup.normalizer (V : Set G))
       (Multiplicative (⋀[ZMod 2]^2 (Fin 4 → ZMod 2))) FLc.actW) :
     ↥(⁅V, L⁆ : Subgroup G) →* Multiplicative (⋀[ZMod 2]^2 (Fin 4 → ZMod 2)) :=
   Dm.β.comp
-    { toFun := fun x => ⟨⟨x.1, commutator_le_left_of_le_normalizer' hLV x.2⟩,
+    { toFun := fun x => ⟨⟨x.1, comm_le_of_le_normalizer hLV x.2⟩,
         e5_mem_commV hLV x.2⟩
       map_one' := rfl
       map_mul' := fun _ _ => rfl }
@@ -251,7 +212,7 @@ omit [IsMulCommutative ↥V] in
 theorem e5_conj_mem (hLV : L ≤ Subgroup.normalizer (V : Set G)) (l : ↥L) {x : G}
     (hx : x ∈ ⁅V, L⁆) : (l : G) * x * (l : G)⁻¹ ∈ ⁅V, L⁆ :=
   (Subgroup.mem_normalizer_iff.1
-    (mem_normalizer_commutator_of (hLV l.2) (Subgroup.le_normalizer l.2)) x).1 hx
+    (mem_normalizer_commutator' (hLV l.2) (Subgroup.le_normalizer l.2)) x).1 hx
 
 theorem e5Phi_equiv (hLV : L ≤ Subgroup.normalizer (V : Set G))
     (Dm : FLc.VModel 4 ρ (commV (autOn L V)) Z₀
@@ -260,14 +221,14 @@ theorem e5Phi_equiv (hLV : L ≤ Subgroup.normalizer (V : Set G))
     (l : ↥L) (x : ↥(⁅V, L⁆ : Subgroup G)) :
     e5Phi hLV Dm ⟨(l : G) * x * (l : G)⁻¹, e5_conj_mem hLV l x.2⟩ =
       FLc.actW (α l) (e5Phi hLV Dm x) := by
-  have hxV : x.1 ∈ V := commutator_le_left_of_le_normalizer' hLV x.2
+  have hxV : x.1 ∈ V := comm_le_of_le_normalizer hLV x.2
   have hxl : (l : G) * x.1 * (l : G)⁻¹ ∈ V :=
-    commutator_le_left_of_le_normalizer' hLV (e5_conj_mem hLV l x.2)
+    comm_le_of_le_normalizer hLV (e5_conj_mem hLV l x.2)
   have hu : ρ (α l) ⟨x.1, hxV⟩ ∈ commV (autOn L V) :=
     Dm.inv (α l) _ (e5_mem_commV hLV x.2)
   have key : ρ (α l) ⟨x.1, hxV⟩ = ⟨(l : G) * x.1 * (l : G)⁻¹, hxl⟩ := by
     apply Subtype.ext
-    rw [hαv l, FLc.conjAct_coe]
+    rw [hαv l, SimsF5.tr_conjAct_apply]
   have h1 := Dm.equiv (α l) ⟨⟨x.1, hxV⟩, e5_mem_commV hLV x.2⟩ hu
   have h2 : Dm.β ⟨⟨(l : G) * x.1 * (l : G)⁻¹, hxl⟩, e5_mem_commV hLV
       (e5_conj_mem hLV l x.2)⟩ = Dm.β ⟨ρ (α l) ⟨x.1, hxV⟩, hu⟩ :=
@@ -280,9 +241,9 @@ theorem e5Phi_comm (hLV : L ≤ Subgroup.normalizer (V : Set G))
     (α : ↥L →* L3321.SL4) (hαv : ∀ l : ↥L, ρ (α l) = conjAct V ⟨l, hLV l.2⟩)
     (l : ↥L) (x : ↥(⁅V, L⁆ : Subgroup G)) :
     e5Phi hLV Dm ⟨⁅x.1, (l : G)⁆, Subgroup.commutator_mem_commutator
-        (commutator_le_left_of_le_normalizer' hLV x.2) l.2⟩ =
+        (comm_le_of_le_normalizer hLV x.2) l.2⟩ =
       e5Phi hLV Dm x * FLc.actW (α l) (e5Phi hLV Dm x)⁻¹ := by
-  have hxV : x.1 ∈ V := commutator_le_left_of_le_normalizer' hLV x.2
+  have hxV : x.1 ∈ V := comm_le_of_le_normalizer hLV x.2
   have hel : (l : G) * x.1⁻¹ * (l : G)⁻¹ ∈ ⁅V, L⁆ := e5_conj_mem hLV l (inv_mem x.2)
   have hsplit : (⟨⁅x.1, (l : G)⁆, Subgroup.commutator_mem_commutator hxV l.2⟩ :
       ↥(⁅V, L⁆ : Subgroup G)) = x * ⟨(l : G) * x.1⁻¹ * (l : G)⁻¹, hel⟩ := by
@@ -302,7 +263,7 @@ theorem e5wc_comm_P2 (hLV : L ≤ Subgroup.normalizer (V : Set G))
     (α : ↥L →* L3321.SL4) (hαv : ∀ l : ↥L, ρ (α l) = conjAct V ⟨l, hLV l.2⟩)
     (l : ↥L) (hl : α l ∈ L3321.P2) (x : ↥(⁅V, L⁆ : Subgroup G)) :
     e5wc (e5Phi hLV Dm ⟨⁅x.1, (l : G)⁆, Subgroup.commutator_mem_commutator
-        (commutator_le_left_of_le_normalizer' hLV x.2) l.2⟩) k₁ = 0 := by
+        (comm_le_of_le_normalizer hLV x.2) l.2⟩) k₁ = 0 := by
   rw [e5Phi_comm hLV Dm α hαv l x, e5wc_mul, Pi.add_apply, e5wc_actW_P2 hl, e5wc_inv, Pi.neg_apply,
     add_neg_cancel]
 
@@ -313,7 +274,7 @@ theorem e5wc_comm_U2 (hLV : L ≤ Subgroup.normalizer (V : Set G))
     (l : ↥L) (hl : α l ∈ U2) (x : ↥(⁅V, L⁆ : Subgroup G))
     (hx : e5wc (e5Phi hLV Dm x) k₁ = 0) (j : Fin 6) (hj : j ≠ k₀) :
     e5wc (e5Phi hLV Dm ⟨⁅x.1, (l : G)⁆, Subgroup.commutator_mem_commutator
-        (commutator_le_left_of_le_normalizer' hLV x.2) l.2⟩) j = 0 := by
+        (comm_le_of_le_normalizer hLV x.2) l.2⟩) j = 0 := by
   obtain ⟨hgP, hA, hC⟩ := (mem_U2_iff (α l)).1 hl
   have hy : e5wc ((e5Phi hLV Dm x)⁻¹) k₁ = 0 := by
     rw [e5wc_inv, Pi.neg_apply, hx, neg_zero]
@@ -377,12 +338,12 @@ theorem A2Cfg.comm_comm_R_le_Z
       Subgroup.mem_inf.2 ⟨u.2, hzC⟩
     rw [c.inf_centralizer_L_eq_bot h36 h5 h128 h37 h38 h39, Subgroup.mem_bot] at h2
     exact h2
-  have hWV : ⁅vPlus L T, L⁆ ≤ vPlus L T := commutator_le_left_of_le_normalizer' hLV
+  have hWV : ⁅vPlus L T, L⁆ ≤ vPlus L T := comm_le_of_le_normalizer hLV
   have hinj : Function.Injective (e5Phi hLV Dm) := by
     rw [injective_iff_map_eq_one]
     intro x hx
-    have hu : (⟨x.1, commutator_le_left_of_le_normalizer' hLV x.2⟩ : ↥(vPlus L T)) ∈ Z₀ :=
-      Dm.ker ⟨⟨x.1, commutator_le_left_of_le_normalizer' hLV x.2⟩, e5_mem_commV hLV x.2⟩ hx
+    have hu : (⟨x.1, comm_le_of_le_normalizer hLV x.2⟩ : ↥(vPlus L T)) ∈ Z₀ :=
+      Dm.ker ⟨⟨x.1, comm_le_of_le_normalizer hLV x.2⟩, e5_mem_commV hLV x.2⟩ hx
     have h1 := hZ0 _ hu
     exact Subtype.ext h1
   obtain ⟨⟨z₀, hz₀⟩, hz₀ne⟩ :=
@@ -421,17 +382,17 @@ theorem A2Cfg.comm_comm_R_le_Z
     exact congrArg Subtype.val (isMulCommutative_iff.1 hc ⟨a, hZV a ha⟩ ⟨b, hWV hb⟩)
   have hTZN : T ≤ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) :=
     fun t ht => Subgroup.centralizer_le_normalizer _
-      (CFSG.QuasithinUnique.L246C127.le_centralizer_omegaOneCenter T ht)
+      (A5.T_le_centralizer_omegaOneCenter T ht)
   have hTN : T ≤ Subgroup.normalizer
       ((L ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) : Subgroup G) : Set G) :=
-    F7.le_normalizer_inf hTL (hTZN.trans (F7.normalizer_le_normalizer_centralizer _))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hTL (hTZN.trans (F7.normalizer_le_normalizer_centralizer _))
   have hYC : oTwoUpper H ≤ L ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) := by
     show Subgroup.closure {x | x ∈ H ∧ Odd (orderOf x)} ≤ _
     refine (Subgroup.closure_le _).2 fun y hy => ?_
     have hyC : y ∈ (L ⊓ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G)) ⊔ T := by
       rw [← c.hH]
       exact hy.1
-    exact mem_of_odd_orderOf_of_le_sup c.nf.hyp.sylow.1 hTN hyC hy.2
+    exact odd_mem_of_sup c.nf.hyp.sylow.1 hTN hyC hy.2
   have hαP2 : ∀ n : ↥L, (n : G) ∈ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) →
       α n ∈ L3321.P2 := by
     intro n hn
@@ -443,9 +404,9 @@ theorem A2Cfg.comm_comm_R_le_Z
   have hVYS : ⁅vPlus L T, oTwoUpper H⁆ ≤ e5Sub hLV Dm := by
     refine Subgroup.commutator_le.2 fun m hm n hn => ?_
     obtain ⟨hnL, hnCent⟩ := Subgroup.mem_inf.1 (hYC hn)
-    obtain ⟨z, hz, w, hw, hzw⟩ := e5_exists_mul_sup_comm hcomm (c.vPlus_le_omegaOne_sup hm)
+    obtain ⟨z, hz, w, hw, hzw⟩ := exists_mul_of_mem_sup' hcomm (c.vPlus_le_omegaOne_sup hm)
     have hmn : ⁅z * w, n⁆ = ⁅w, n⁆ :=
-      e5_comm_mul_left (hcomm z hz w hw) (Subgroup.mem_centralizer_iff.1 hnCent z hz)
+      comm_mul_left_central (hcomm z hz w hw) (Subgroup.mem_centralizer_iff.1 hnCent z hz)
     rw [← hzw, hmn]
     exact e5_mem_Sub hLV Dm |>.2 ⟨Subgroup.commutator_mem_commutator (hWV hw) hnL,
       e5wc_comm_P2 hLV Dm α hαv ⟨n, hnL⟩ (hαP2 ⟨n, hnL⟩ hnCent) ⟨w, hw⟩⟩

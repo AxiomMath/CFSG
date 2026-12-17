@@ -14,9 +14,6 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] {G : Subgroup (GLV V)} 
 
 section EW
 
-theorem mem_evenWeight_iff {n : ℕ} {x : Fin n → ZMod 2} : x ∈ evenWeight n ↔ ∑ i, x i = 0 := by
-  rw [evenWeight, AddMonoidHom.mem_ker, AddMonoidHom.mk'_apply]
-
 theorem mem_evenWeightOnes_iff {n : ℕ} {x : evenWeight n} :
     x ∈ evenWeightOnes n ↔ (x : Fin n → ZMod 2) = 0 ∨ (x : Fin n → ZMod 2) = allOnes n := by
   rw [evenWeightOnes, AddSubgroup.mem_addSubgroupOf, AddSubgroup.mem_zmultiples_iff]
@@ -45,7 +42,7 @@ section Natural
 variable {φ : ↥G ≃* alternatingGroup (Fin N)} {n : ℕ} {τ : Fin n ↪ Fin N}
 
 @[expose] def pairE (i j : Fin n) : evenWeight n :=
-  ⟨Pi.single i 1 + Pi.single j 1, mem_evenWeight_iff.2 (by
+  ⟨Pi.single i 1 + Pi.single j 1, Quasithin.C124.mem_evenWeight_iff'.2 (by
     simp only [Pi.add_apply, Finset.sum_add_distrib, Finset.sum_pi_single', Finset.mem_univ,
       ite_true]
     decide)⟩
@@ -66,7 +63,7 @@ theorem sum_res {F : Finset (Fin N)} (hF : F = Finset.univ.map τ) {y : Fin N �
 
 @[expose] def resE (τ : Fin n ↪ Fin N) {F : Finset (Fin N)} (hF : F = Finset.univ.map τ)
     {y : Fin N → ZMod 2} (hy : y ∈ Ew F) : evenWeight n :=
-  ⟨res τ y, mem_evenWeight_iff.2 (sum_res hF hy)⟩
+  ⟨res τ y, Quasithin.C124.mem_evenWeight_iff'.2 (sum_res hF hy)⟩
 
 theorem res_jS {F : Finset (Fin N)} (hF : F = Finset.univ.map τ) : res τ (jS F) = allOnes n := by
   funext i
@@ -189,7 +186,7 @@ theorem heartW_of_natural (hn : 1 ≤ n) {F : Finset (Fin N)} (hF : F = Finset.u
       · simp_rw [hxk]
         rw [Finset.sum_comm]
         simp only [mul_ite, mul_one, mul_zero, Finset.sum_ite_eq', Finset.mem_univ, ite_true]
-        exact mem_evenWeight_iff.1 z.2
+        exact Quasithin.C124.mem_evenWeight_iff'.1 z.2
     have hres : resE τ hF hxE = z := by
       apply Subtype.ext
       funext j
@@ -265,7 +262,7 @@ theorem isAltHeartFor_of_heartW_univ (hN : 5 ≤ N) (hirr : IsIrr G ⊤)
   have hW : commSpace (AS φ (Finset.univ : Finset (Fin N))) ⊤ = ⊤ := by
     rw [AS_univ, htop]
   have hEw : ∀ x : evenWeight N, (x : Fin N → ZMod 2) ∈ Ew Finset.univ := fun x =>
-    ⟨fun k hk => absurd (Finset.mem_univ k) hk, mem_evenWeight_iff.1 x.2⟩
+    ⟨fun k hk => absurd (Finset.mem_univ k) hk, Quasithin.C124.mem_evenWeight_iff'.1 x.2⟩
   let Φ : evenWeight N →+ V :=
     { toFun := fun x => θ x
       map_zero' := by simp
@@ -277,7 +274,7 @@ theorem isAltHeartFor_of_heartW_univ (hN : 5 ≤ N) (hirr : IsIrr G ⊤)
       h.span (by rw [hW]; exact Submodule.mem_top)
     rw [hT, sup_bot_eq] at hv
     obtain ⟨y, hy, rfl⟩ := hv
-    exact ⟨⟨y, mem_evenWeight_iff.2 hy.2⟩, rfl⟩
+    exact ⟨⟨y, Quasithin.C124.mem_evenWeight_iff'.2 hy.2⟩, rfl⟩
   have hj : jS (Finset.univ : Finset (Fin N)) = allOnes N := by
     funext k
     simp [jS_apply, allOnes]

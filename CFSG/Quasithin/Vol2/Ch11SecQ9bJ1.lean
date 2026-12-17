@@ -21,7 +21,7 @@ omit [Finite G] in
 theorem pCore_modO2Image_eq_bot {H K : Subgroup G} (hn : (K.subgroupOf H).Normal) :
     CFSG.pCore 2 ↥(modO2Image H K) = ⊥ := by
   have : (modO2Image H K).Normal := hn.map _ (QuotientGroup.mk'_surjective _)
-  have h1 := map_pCore_le_pCore (modO2Image H K)
+  have h1 := OddStandard.ThmC.O2.Gor.gn_pCore_normal_le (modO2Image H K)
   rw [pCore_two_quotient_pCore_two, le_bot_iff] at h1
   exact (Subgroup.map_eq_bot_iff_of_injective _ (Subgroup.subtype_injective _)).mp h1
 
@@ -77,7 +77,7 @@ theorem le_normalizer_of_J1 (hFb : Facts12b) (h331 : Stmt3_3_1) (hN : NatFacts)
   have hSJ : IsSporadic .J1 ↥(modO2Image H K) := ⟨e.symm.trans j⟩
   have hTsyl : QuasithinUnique.IsSylowTwoOf T H :=
     isSylowTwoOf_of_quasithinIsSylowTwo h.fsu.sylow le_sup_right
-  have hOT : pCoreOf 2 H ≤ T := pCoreOf_two_le_of_isSylowTwoOf hTsyl
+  have hOT : pCoreOf 2 H ≤ T := F53Push.pCoreOf_le_of_sylow hTsyl
   have hL₁H : LOf L V₁ ≤ H := hLK.trans le_sup_left
   have hJ1 := hFb.j1 _ (modO2Image H K) (modO2Image H T) (modO2Image H (LOf L V₁)) hSn hSJ
     (isSylowTwoOf_modO2Image hTsyl)

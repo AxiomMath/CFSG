@@ -6,6 +6,9 @@ import CFSG.LocalAnalysis.StandardType.GGHdRo7SUSmallBridge
 import CFSG.LocalAnalysis.StandardType.GGQTwoReflLin
 import Mathlib.Tactic.Module
 import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -15,25 +18,6 @@ open CFSG.StandardType.HdRo7C CFSG.StandardType.HdRo7SU CFSG.StandardType.HdRo7S
 open CFSG.RankThree.PartOne.ReflF
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma hdRo7DRedUAux_two_ne_zero : (2 : ZMod 3) ≠ 0 := by decide
-
-private lemma hdRo7DRedUAux_eq_one_or_neg_one (x : ZMod 3) (hx : x ≠ 0) :
-    x = 1 ∨ x = -1 := by
-  decide +revert
-
-private lemma hdRo7DRedUAux_sq_eq_one (x : ZMod 3) (hx : x ≠ 0) : x * x = 1 := by
-  decide +revert
-
-private lemma hdRo7DRedUAux_mul_eq_one_or_neg_one {a b : ZMod 3}
-    (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) : a * b = 1 ∨ a * b = -1 := by
-  decide +revert
-
-private lemma hdRo7DRedUAux_dsp_apply_zero {p : ℕ} {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] {n : ℕ} {b : Module.Basis (Fin (n + 1)) (ZMod p) V}
-    {a : V ≃ₗ[ZMod p] V} (ha : DSP p b a) : a (b 0) = b 0 := by
-  obtain ⟨σ, c, hσ0, hc0, -, -, happly⟩ := ha
-  rw [happly 0, hσ0, hc0, one_smul]
 
 private noncomputable def hdRo7DRedUAux_signChangeLin {V : Type} [AddCommGroup V]
     [Module (ZMod 3) V] {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V)
@@ -89,7 +73,7 @@ private lemma hdRo7DRedUAux_signChange_coord_term {V : Type} [AddCommGroup V]
     b.coord i (hdRo7DRedUAux_signChange b T ((b.repr v) j • b j)) =
       (if i = j then (if i ∈ T then -1 else 1) * b.repr v j else 0) := by
   rw [Module.Basis.coord_apply, map_smul, map_smul]
-  rw [Finsupp.smul_apply, hdRo7DRedUAux_signChange_apply]
+  rw [smul_apply, hdRo7DRedUAux_signChange_apply]
   by_cases hji : i = j
   · subst hji
     by_cases hiT : i ∈ T
@@ -145,7 +129,7 @@ private lemma hdRo7DRedUAux_signChange_apply_neg {V : Type} [AddCommGroup V]
     hdRo7DRedUAux_signChange b T v = -v := by
   apply b.ext_elem
   intro i
-  rw [map_neg, Finsupp.neg_apply]
+  rw [map_neg, neg_apply]
   simpa only [Module.Basis.coord_apply] using
     hdRo7DRedUAux_coord_signChange_neg b T v hT i
 
@@ -336,7 +320,7 @@ private theorem hdRo7DRedUAux_phi_axis_of_neg {V : Type} [AddCommGroup V]
     {w : V ≃ₗ[ZMod 3] V} (hwDSP : DSP 3 b w) (hwh : w h = -h) :
     φ (b 0) = 0 := by
   have hwH : w ∈ H := hD.hPH w hwDSP
-  have hw0 : w (b 0) = b 0 := hdRo7DRedUAux_dsp_apply_zero hwDSP
+  have hw0 : w (b 0) = b 0 := hdRo7DIrrAux_dsp_apply_zero hwDSP
   have hws0 : w.symm (b 0) = b 0 := by
     apply w.injective
     rw [w.apply_symm_apply, hw0]
@@ -356,7 +340,7 @@ private theorem hdRo7DRedUAux_phi_axis_of_neg {V : Type} [AddCommGroup V]
   have h2 : (2 : ZMod 3) * φ (b 0) = 0 := by
     have h1 := congrArg (fun y : ZMod 3 => y + φ (b 0)) h0
     simpa [two_mul] using h1
-  exact (mul_eq_zero.mp h2).resolve_left hdRo7DRedUAux_two_ne_zero
+  exact (mul_eq_zero.mp h2).resolve_left two_ne_zero_z3
 
 private theorem hdRo7DRedUAux_mul_phi_eq {V : Type} [AddCommGroup V]
     [Module (ZMod 3) V] {n : ℕ}
@@ -369,15 +353,15 @@ private theorem hdRo7DRedUAux_mul_phi_eq {V : Type} [AddCommGroup V]
     b.coord i h * φ (b i) = b.coord j h * φ (b j) := by
   let ε : ZMod 3 := b.coord i h * b.coord j h
   have hε1 : ε = 1 ∨ ε = -1 :=
-    hdRo7DRedUAux_mul_eq_one_or_neg_one
-      (hdRo7DRedUAux_eq_one_or_neg_one _ hi) (hdRo7DRedUAux_eq_one_or_neg_one _ hj)
+    plnf_sign_mul
+      (omm_sign_eq _ hi) (omm_sign_eq _ hj)
   have hεsq : ε * ε = 1 := by rcases hε1 with h | h <;> rw [h] <;> norm_num
   have hψh : (b.coord i - ε • b.coord j) h = 0 := by
     rw [LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul]
     dsimp only [ε]
     rw [show b.coord i h * b.coord j h * b.coord j h =
         b.coord i h * (b.coord j h * b.coord j h) by ring,
-      hdRo7DRedUAux_sq_eq_one _ hj]
+      zmod3_sq_eq_one _ hj]
     ring
   have htdata : ReflData (hdRo7DRedUAux_signedSwap b hij ε hεsq) (b i - ε • b j)
       (b.coord i - ε • b.coord j) :=
@@ -397,7 +381,7 @@ private theorem hdRo7DRedUAux_mul_phi_eq {V : Type} [AddCommGroup V]
     _ = (b.coord i h * b.coord i h) * (b.coord j h * φ (b j)) := by
         dsimp only [ε]; ring
     _ = b.coord j h * φ (b j) := by
-        rw [hdRo7DRedUAux_sq_eq_one _ hi, one_mul]
+        rw [zmod3_sq_eq_one _ hi, one_mul]
 
 private theorem hdRo7DRedUAux_phi_axis_of_even {V : Type} [AddCommGroup V]
     [Module (ZMod 3) V] {n : ℕ}
@@ -486,7 +470,7 @@ private theorem hdRo7DRedUAux_full_support_data {V : Type} [AddCommGroup V]
   have hφ : ∀ i, i ≠ 0 → φ (b i) = μ * b.coord i h := by
     intro i hi0
     have hμ := hmul i hi0
-    have hsq := hdRo7DRedUAux_sq_eq_one (b.coord i h) (hfull i hi0)
+    have hsq := zmod3_sq_eq_one (b.coord i h) (hfull i hi0)
     calc φ (b i) = (b.coord i h * b.coord i h) * φ (b i) := by rw [hsq, one_mul]
       _ = b.coord i h * (b.coord i h * φ (b i)) := by ring
       _ = b.coord i h * μ := by rw [hμ]
@@ -554,9 +538,9 @@ private theorem hdRo7DRedUAux_axis_of_mod_one {V : Type} [AddCommGroup V]
     simp [i1, i2] at h
   let ε : ZMod 3 := b.coord i1 h * b.coord i2 h
   have hε1 : ε = 1 ∨ ε = -1 :=
-    hdRo7DRedUAux_mul_eq_one_or_neg_one
-      (hdRo7DRedUAux_eq_one_or_neg_one _ (hfull i1 hi10))
-      (hdRo7DRedUAux_eq_one_or_neg_one _ (hfull i2 hi20))
+    plnf_sign_mul
+      (omm_sign_eq _ (hfull i1 hi10))
+      (omm_sign_eq _ (hfull i2 hi20))
   let ε' : ZMod 3 := -ε
   have hε'1 : ε' = 1 ∨ ε' = -1 := by
     rcases hε1 with h | h
@@ -580,7 +564,7 @@ private theorem hdRo7DRedUAux_axis_of_mod_one {V : Type} [AddCommGroup V]
     rw [neg_smul, sub_neg_eq_add]
   have hφg : φ g = b.coord i1 h := by
     have h2sq : b.coord i2 h * b.coord i2 h = 1 :=
-      hdRo7DRedUAux_sq_eq_one _ (hfull i2 hi20)
+      zmod3_sq_eq_one _ (hfull i2 hi20)
     rw [hg, map_add, map_smul, hφμ i1 hi10, hφμ i2 hi20, smul_eq_mul, hμ]
     dsimp only [ε]
     rw [show (b.coord i1 h * b.coord i2 h) * (2 * b.coord i2 h) =
@@ -616,7 +600,7 @@ private theorem hdRo7DRedUAux_axis_of_mod_one {V : Type} [AddCommGroup V]
     simp
   have hroot1 : b.coord i1 (r g) = 0 := by
     rw [hr.apply g, map_sub, map_smul, smul_eq_mul, hg1, hφg]
-    rw [hdRo7DRedUAux_sq_eq_one _ (hfull i1 hi10), sub_self]
+    rw [zmod3_sq_eq_one _ (hfull i1 hi10), sub_self]
   have hmem : r * t * r ∈ H := H.mul_mem (H.mul_mem hrH htH) hrH
   have hzero := hdRo7DRedUAux_phi_axis_of_zero_coord hD hconj hmem hroot0 hi10 hroot1
   have hψ0 : (b.coord i1 - ε' • b.coord i2) (b 0) = 0 := by
@@ -626,7 +610,7 @@ private theorem hdRo7DRedUAux_axis_of_mod_one {V : Type} [AddCommGroup V]
     simp
   have hψh : (b.coord i1 - ε' • b.coord i2) h = 2 * b.coord i1 h := by
     have h2sq : b.coord i2 h * b.coord i2 h = 1 :=
-      hdRo7DRedUAux_sq_eq_one _ (hfull i2 hi20)
+      zmod3_sq_eq_one _ (hfull i2 hi20)
     rw [LinearMap.sub_apply, LinearMap.smul_apply, smul_eq_mul]
     dsimp only [ε', ε]
     rw [show (-(b.coord i1 h * b.coord i2 h)) * b.coord i2 h =
@@ -772,7 +756,7 @@ private lemma hdRo7DRedUAux_mul_phi_of_phi_eq {V : Type} [AddCommGroup V]
   calc b.coord i h * φ (b i) = b.coord i h * (μ * b.coord i h) := by
         rw [hφμ i hi0]
     _ = μ * (b.coord i h * b.coord i h) := by ring
-    _ = μ * 1 := by rw [hdRo7DRedUAux_sq_eq_one _ (hfull i hi0)]
+    _ = μ * 1 := by rw [zmod3_sq_eq_one _ (hfull i hi0)]
     _ = μ := by ring
 
 private theorem hdRo7DRedUAux_axis_of_mod_two {V : Type} [AddCommGroup V]
@@ -795,7 +779,7 @@ private theorem hdRo7DRedUAux_axis_of_mod_two {V : Type} [AddCommGroup V]
     hdRo7DRedUAux_signChange_dsp b T (hdRo7DRedUAux_T6_zero_notMem hn)
       (hdRo7DRedUAux_T6_even hn)
   have hwH : w ∈ H := hD.hPH w hwDSP
-  have hw0 : w (b 0) = b 0 := hdRo7DRedUAux_dsp_apply_zero hwDSP
+  have hw0 : w (b 0) = b 0 := hdRo7DIrrAux_dsp_apply_zero hwDSP
   have hw_sq : w * w = 1 := hdRo7DRedUAux_signChange_mul_self b T
   have hw_inv : w⁻¹ = w := inv_eq_of_mul_eq_one_right hw_sq
   have hw_symm : w.symm = w := by
@@ -873,7 +857,7 @@ private theorem hdRo7DRedUAux_phi_axis_of_full_support {V : Type} [AddCommGroup 
   · have hcast : (n : ZMod 3) = 0 :=
       (ZMod.natCast_eq_zero_iff n 3).mpr (Nat.dvd_of_mod_eq_zero (m := 3) (n := n) h0)
     rw [hcast, zero_mul] at h2
-    exact absurd h2 hdRo7DRedUAux_two_ne_zero
+    exact absurd h2 two_ne_zero_z3
   · have hcast : (n : ZMod 3) = 1 := by
       have hm : n ≡ 1 [MOD 3] := by
         show n % 3 = 1 % 3

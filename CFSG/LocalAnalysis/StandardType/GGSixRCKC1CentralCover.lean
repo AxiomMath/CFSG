@@ -85,7 +85,7 @@ theorem coreCommAt_map_subtype
     CoreCommAt J (V.map J.subtype) (r : U) := by
   intro v hv y hy
   obtain ⟨vJ, hvJ, rfl⟩ := Subgroup.mem_map.mp hv
-  have hyJ : y ∈ J := (GGRootNorm.pCoreOf_le _ hy).1
+  have hyJ : y ∈ J := (rckGL1_pCoreOf_le _ hy).1
   have hyInner : (⟨y, hyJ⟩ : J) ∈ pCoreOf 2 (Subgroup.centralizer ({r} : Set J)) := by
     have hMap := CFSG.GroupTheory.map_pCoreOf_inf_centralizer_mulEquiv (MulEquiv.refl J) r.2
     simp only [MulEquiv.refl_apply] at hMap

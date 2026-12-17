@@ -93,7 +93,7 @@ theorem sign_symmetric_five_power_normalizer_generator_column_involution_sum
   obtain ⟨θp, hθp⟩ := FiveKernel.exists_label_of_virtual_norm_one basisH (thetaP hWE hdisj σ)
     (thetaP_mem_virtualCharacters hWE hdisj σ basisH) (characterPairing_thetaP hWE hdisj σ a hWcard)
     5 (by norm_num) (by rw [thetaP_one]; norm_num)
-  obtain ⟨θm, hθm⟩ := exists_twist_label basisH (sgnH hWE hdisj σ) θp
+  obtain ⟨θm, hθm⟩ := LinearTwistComplement.exists_twist_label basisH (sgnH hWE hdisj σ) θp
   have hθm' : ∀ h, (basisH.representation θm).character h =
       (sgnH hWE hdisj σ h : ℂ) * thetaP hWE hdisj σ h := fun h => by rw [hθm, hθp]
   have hind1 : ∀ h, inducedFunction K data1.character h =

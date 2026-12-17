@@ -42,3 +42,21 @@ theorem imgPermOf_mono (ψ : ↥(Mg 4) ≃* Equiv.Perm (Fin 8)) {A B : Subgroup 
   g ∈ Lg 4 ∧ rk ↥(commOn (V1n 4) (Subgroup.zpowers g)) = 1
 
 end CFSG.ASVolI.ChH
+
+end
+
+namespace CFSG.ASVolI.ChH
+
+public theorem le_of_imgPermOf_le (ψ : ↥(Mg 4) ≃* Equiv.Perm (Fin 8))
+    {A B : Subgroup (MulAut (PairN 4))} (hA : A ≤ Mg 4)
+    (h : imgPermOf ψ A ≤ imgPermOf ψ B) : A ≤ B := by
+  intro x hx
+  have hxM : x ∈ Mg 4 := hA hx
+  have hxE : ψ ⟨x, hxM⟩ ∈ imgPermOf ψ A :=
+    (mem_imgPermOf ψ).2 ⟨x, hxM, hx, rfl⟩
+  obtain ⟨g, hg, hgB, hgx⟩ := (mem_imgPermOf ψ).1 (h hxE)
+  have hgm : (⟨g, hg⟩ : ↥(Mg 4)) = ⟨x, hxM⟩ := ψ.injective hgx
+  have hgx' : g = x := congrArg Subtype.val hgm
+  exact hgx' ▸ hgB
+
+end CFSG.ASVolI.ChH

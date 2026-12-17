@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.GilmanCensus.CompsSound
 import all Certificates.Data.Census
 public import CFSG.Certificates.Kernel.GilmanCensus.LinAlgSound
+import CFSG.Init.Data.List.Control
 
 public section
 
@@ -30,7 +31,7 @@ open Certificates.Census
 theorem clInner_eq (refl : Array (Array Nat)) (j : Nat) (ids : Array Nat) (s : Nat × Array Nat) :
     Id.run (forIn ids s (clInner refl j)) = ids.toList.foldl (clStep refl j) s := by
   rw [← Array.forIn_toList]
-  rw [forIn_yield (clStep refl j) _ (fun i s => by unfold clInner clStep; split <;> rfl)]
+  rw [CFSG.forIn_yield (clStep refl j) _ (fun i s => by unfold clInner clStep; split <;> rfl)]
   rfl
 
 theorem closureOf_run (dt : Data) (ids : Array Nat) :

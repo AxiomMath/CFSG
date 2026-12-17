@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldModelMk
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldModelLoop
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -65,17 +67,6 @@ theorem foldl_range_iterate (a : Array ℕ) (k x : ℕ) :
   induction k with
   | zero => rfl
   | succ k ih => rw [List.range_succ, List.foldl_append, ih, Function.iterate_succ_apply']; rfl
-
-theorem eraseDups_nodup (l : List ℕ) : l.eraseDups.Nodup := by
-  induction h : l.length using Nat.strong_induction_on generalizing l with
-  | _ n ih =>
-    cases l with
-    | nil => simp
-    | cons b l =>
-      rw [List.eraseDups_cons, List.nodup_cons, List.mem_eraseDups]
-      refine ⟨by simp, ih _ ?_ _ rfl⟩
-      rw [← h, List.length_cons]
-      exact Nat.lt_succ_of_le (List.length_filter_le _ _)
 
 namespace Rep
 
@@ -184,7 +175,7 @@ theorem isBij_iff (R : Rep M H) {a : Array ℕ} (σ : H → H)
   constructor
   · intro H g
     have := H (R.pt g) (by rw [h1]; exact R.pt_lt g)
-    rw [id, ← getElem!_pos, h2, getElem!_replicate_false] at this
+    rw [id, ← getElem!_pos, h2, replicate_false_get] at this
     obtain ⟨y, hy, hyg⟩ := this.resolve_left Bool.false_ne_true
     obtain ⟨h, rfl⟩ := R.pt_surj y (List.mem_range.1 hy)
     exact ⟨h, R.pt_inj (by rw [← ha]; exact hyg)⟩
@@ -387,7 +378,7 @@ theorem twOrbits_spec (R : Rep M H) (σ : H →* H) {a : Array ℕ}
   obtain ⟨k1, k2, -, k4⟩ := twFold_spec R σ
     (fun s => ((List.range M.N).map fun x => M.m (M.m M.inv[x]! s) a[x]!).eraseDups) horb _
     (fun _ _ => rfl) (M.twInvs a) (twInvs_lt R a) (Array.replicate M.N false, []) (by simp)
-    (fun z => by simp [getElem!_replicate_false]) (by simp) List.Pairwise.nil
+    (fun z => by simp [replicate_false_get]) (by simp) List.Pairwise.nil
   rw [twOrbits_eq_foldl]
   refine ⟨fun o ho => ?_, fun s hs => k4 _ ((mem_twInvs R σ ha).2 ⟨s, rfl, hs⟩),
     fun o ho s₁ s₂ hs₁ => ?_, fun o ho y hy => ?_, k2⟩

@@ -53,3 +53,16 @@ theorem theorem_2_1_1_of_branches (hB : BenderBranch) (hC : ConstrainedBranch)
   · exact Or.inl (hB G T M h fun D hD => hδ ⟨D, hD⟩)
 
 end CFSG.QuasithinUnique
+
+end
+
+namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA
+
+end CFSG.EvenSporadicStandard.HSStd.Zassenhaus.PartA
+
+namespace CFSG.LocalAnalysis.WeakClosure81.OddCoreLiftF
+open CFSG.Open
+open Subgroup
+open scoped Pointwise
+
+end CFSG.LocalAnalysis.WeakClosure81.OddCoreLiftF

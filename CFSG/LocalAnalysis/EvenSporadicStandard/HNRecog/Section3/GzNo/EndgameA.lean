@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzNo.Spec
 import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzNo.Count
 import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzNo.Qz
 import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzNo.Symm
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 

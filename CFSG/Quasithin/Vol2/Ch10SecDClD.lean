@@ -56,7 +56,7 @@ theorem eq_of_isLocal_of_le
       rw [← h4]
       exact hHH'.trans hJN
     apply hHM
-    rw [← oTwoUpper_sup_eq (A4.isSylowTwoOf_mono hTY hTH hHY)]
+    rw [← C1Pack12.oTwoUpper_sup_eq_of_sylow (A4.isSylowTwoOf_mono hTY hTH hHY)]
     refine sup_le (le_trans ?_ hXM) (SecA.le_fsuM T L)
     exact (Subgroup.closure_le _).mpr fun x hx =>
       forall_odd_mem_of_normal hW e (hXK.trans hKzH) hXN hyX hyo hy1 hx.1 hx.2
@@ -84,7 +84,7 @@ theorem eq_of_isLocal_of_le
         exact le_sup_right
     have hKzJ : K₁ ⊔ CFSG.conjugate K₁ s ≤ KOf P (K' ⊔ T) := by
       refine sup_le (hle.trans hK'J') fun x hx => ?_
-      have hx' : s * x * s⁻¹ ∈ K₁ := SecA.mem_conjugate_iff.mp hx
+      have hx' : s * x * s⁻¹ ∈ K₁ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx
       have e1 : x = s⁻¹ * (s * x * s⁻¹) * s⁻¹⁻¹ := by group
       rw [e1]
       exact (Subgroup.mem_normalizer_iff.mp (hJN ((K' ⊔ T).inv_mem hsH')) _).mp

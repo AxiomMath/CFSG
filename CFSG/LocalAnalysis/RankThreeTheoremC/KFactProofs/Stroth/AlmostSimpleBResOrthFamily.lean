@@ -12,13 +12,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData (IsChevIndexTwo)
 open CFSG.LieType.SeitzGeneration (not_rankLE2_three_plus not_rankLE2_three_minus)
 
-theorem five_le_of_prime_ne {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) : 5 ≤ p := by
-  by_contra h
-  have h2 := hp.two_le
-  have h4 : p = 4 := by omega
-  subst h4
-  exact absurd hp (by norm_num)
-
 theorem chevTwoOuterFixesPair_omegaPlus : ChevTwoOuterFixesPair LieIndexOmegaPlus := by
   intro p hp hp2 L _ _ hrk ⟨d, hchar, hF, ⟨e⟩⟩ hne α hα hαp
   obtain ⟨d, hv⟩ := d
@@ -37,7 +30,7 @@ theorem chevTwoOuterFixesPair_omegaPlus : ChevTwoOuterFixesPair LieIndexOmegaPlu
     · subst hp3
       exact absurd hrk2 (not_rankLE2_three_plus hr4)
     · obtain ⟨E, hE, hEc⟩ := exists_elemAbelian_sq_of_pRank_eq_two hp hrk
-      exact plus_outer_fixesPair hcl' hp (five_le_of_prime_ne hp hp2 hp3) ⟨E, hE, hEc⟩ hα hαp
+      exact plus_outer_fixesPair hcl' hp (Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3) ⟨E, hE, hEc⟩ hα hαp
   | A _ _ => exact absurd hF (by simp [LieIndexOmegaPlus])
   | twistedA _ _ => exact absurd hF (by simp [LieIndexOmegaPlus])
   | B _ _ => exact absurd hF (by simp [LieIndexOmegaPlus])
@@ -73,7 +66,7 @@ theorem chevTwoOuterFixesPair_omegaMinus : ChevTwoOuterFixesPair LieIndexOmegaMi
     · subst hp3
       exact absurd hrk2 (not_rankLE2_three_minus hr4 hirr)
     · obtain ⟨E, hE, hEc⟩ := exists_elemAbelian_sq_of_pRank_eq_two hp hrk
-      exact minus_outer_fixesPair hcl' hp (five_le_of_prime_ne hp hp2 hp3) ⟨E, hE, hEc⟩ hα hαp
+      exact minus_outer_fixesPair hcl' hp (Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3) ⟨E, hE, hEc⟩ hα hαp
   | A _ _ => exact absurd hF (by simp [LieIndexOmegaMinus])
   | twistedA _ _ => exact absurd hF (by simp [LieIndexOmegaMinus])
   | B _ _ => exact absurd hF (by simp [LieIndexOmegaMinus])

@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.ModelFacts
 import CFSG.SignalizerFunctorTheorem.McBride.Models.PSL2Even.Setup
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210Setup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -46,7 +47,7 @@ theorem exists_fpf_fixedNormalizer
     ∃ v ∈ signalizerFixedSubgroup f,
       ∀ y ∈ CFSG.fittingSubgroupOf (fixedNormalizer f), y ≠ 1 → v * y * v⁻¹ ≠ y := by
   obtain ⟨ℓ, hF⟩ := frame_of_nearSimple h hf
-  obtain ⟨v, hv, hv0⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne (fixedFitting_le f) hF.C0_ne)
+  obtain ⟨v, hv, hv0⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne (fixedFitting_le f) hF.C0_ne)
   refine ⟨v, hv, fun y hy hy1 hcomm => hy1 ?_⟩
   have hy' : y ∈ Subgroup.centralizer (fixedFitting f : Set X) := by
     rw [← (near_fitting_eq_centralizer h hf).1]
@@ -194,7 +195,7 @@ theorem card_fixed_cases
       exact h.coprime
     refine ⟨⟨e⟩, ?_⟩
     rw [← ModelFacts.card_fixed_congr e f]
-    exact PSL2Even.card_fixed h.prime hcop _ (by rw [orderOf_congr, hf])
+    exact PSL2Even.card_fixed h.prime hcop _ (by rw [gdf_orderOf_congr, hf])
   · right
     left
     exact ⟨⟨e⟩, (NearSimple.fixedNormalizer_eq_of_psl3 h hf ⟨e⟩).2.1⟩
@@ -206,7 +207,7 @@ theorem card_fixed_cases
       rw [← Nat.card_congr e.toEquiv]
       exact h.coprime
     rw [← ModelFacts.card_fixed_congr e f,
-      SzModel.card_fixed h.prime hcop _ (by rw [orderOf_congr, hf])]
+      SzModel.card_fixed h.prime hcop _ (by rw [gdf_orderOf_congr, hf])]
   · right
     right
     right
@@ -215,7 +216,7 @@ theorem card_fixed_cases
       exact h.coprime
     refine ⟨⟨e⟩, ?_⟩
     rw [← ModelFacts.card_fixed_congr e f,
-      UnitaryFrame.card_fixedSubgroup h.prime hcop _ (by rw [orderOf_congr, hf])]
+      UnitaryFrame.card_fixedSubgroup h.prime hcop _ (by rw [gdf_orderOf_congr, hf])]
 
 omit [Finite X] in
 theorem nonempty_mulEquiv_of_card_pow_eq

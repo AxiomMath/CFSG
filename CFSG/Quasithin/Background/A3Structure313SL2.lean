@@ -4,28 +4,17 @@ public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.PrimeLinear
 import CFSG.Adapters.StatedPSLTwo
 public import CFSG.Quasithin.Background.A3StructureDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Shared.LinearAlgebra.LinearGroups.Perfect
 
 public section
 
 namespace CFSG.Quasithin.A313
 
 open Matrix CFSG.Assembly.LowTwoRank
-
-theorem exists_finset_card_four {r : ℕ} [Fact r.Prime] (h5 : 5 ≤ r) :
-    ∃ s : Finset (ZMod r), s.card = 4 := by
-  obtain ⟨t, -, ht⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset (ZMod r)))
-    (n := 4) (by rw [Finset.card_univ, ZMod.card]; omega)
-  exact ⟨t, ht⟩
-
-theorem isPerfect_sl2 {r : ℕ} (hr : r.Prime) (h5 : 5 ≤ r) :
-    Group.IsPerfect (SpecialLinearGroup (Fin 2) (ZMod r)) := by
-  have := Fact.mk hr
-  exact CFSG.LinearGroups.special_linear_dimension_two_perfect (exists_finset_card_four h5)
-
-theorem isSimple_psl2 {r : ℕ} (hr : r.Prime) (h5 : 5 ≤ r) :
-    IsSimpleGroup (ProjectiveSpecialLinearGroup (Fin 2) (ZMod r)) := by
-  have := Fact.mk hr
-  exact Matrix.ProjectiveSpecialLinearGroup.rank_two_simple (by rw [Nat.card_zmod]; omega)
 
 theorem isQuasisimple_sl2 {r : ℕ} (hr : r.Prime) (h5 : 5 ≤ r) :
     CFSG.IsQuasisimple (SpecialLinearGroup (Fin 2) (ZMod r)) := by
@@ -49,55 +38,6 @@ theorem card_sl2 {r : ℕ} (hr : r.Prime) :
       Fintype.card (ZMod r) * (Fintype.card (ZMod r) - 1) by rw [Nat.mul_sub_one, sq],
     ← mul_assoc, Nat.mul_div_cancel _ (by omega), mul_comm, ZMod.card]
 
-theorem card_rootsOfUnity_two {K : Type*} [Field K] (hchar : (2 : K) ≠ 0) :
-    Nat.card (rootsOfUnity 2 K) = 2 := by
-  classical
-  let z : rootsOfUnity 2 K :=
-    ⟨(-1 : Kˣ), by
-      rw [mem_rootsOfUnity]
-      apply Units.ext
-      simp [pow_two]⟩
-  have hz : z ≠ (1 : rootsOfUnity 2 K) := by
-    intro hz
-    have hvU : (-1 : Kˣ) = 1 := by
-      simpa [z] using congrArg (fun x : rootsOfUnity 2 K ↦ (x : Kˣ)) hz
-    have hv' : (-1 : K) = 1 := congrArg Units.val hvU
-    apply hchar
-    calc (2 : K) = 1 - (-1) := by ring
-      _ = 1 - 1 := by rw [hv']
-      _ = 0 := by ring
-  apply (Nat.card_eq_two_iff' (1 : rootsOfUnity 2 K)).2
-  refine ⟨z, hz, ?_⟩
-  intro y hy
-  have hyPow : (y : Kˣ) ^ 2 = 1 := (mem_rootsOfUnity 2 (y : Kˣ)).mp y.property
-  let a : K := ((y : Kˣ) : K)
-  have hyPow' : a ^ 2 = 1 := by simpa [a] using congrArg Units.val hyPow
-  have hfactor : (a - 1) * (a + 1) = 0 := by
-    calc (a - 1) * (a + 1) = a ^ 2 - 1 := by ring
-      _ = 0 := by rw [hyPow']; ring
-  rcases mul_eq_zero.mp hfactor with hminus | hplus
-  · exfalso
-    apply hy
-    apply Subtype.ext
-    apply Units.ext
-    change a = 1
-    exact sub_eq_zero.mp hminus
-  · apply Subtype.ext
-    apply Units.ext
-    change a = -1
-    exact eq_neg_of_add_eq_zero_left hplus
-
-theorem card_center_sl2 {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) :
-    Nat.card (Subgroup.center (SpecialLinearGroup (Fin 2) (ZMod r))) = 2 := by
-  have := Fact.mk hr
-  have e := Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (i := (0 : Fin 2)) (R := ZMod r)
-  rw [Nat.card_congr e.toEquiv]
-  exact card_rootsOfUnity_two (CFSG.SectionRank.Ccomm.two_ne_zero_zmod hr2)
-
-theorem isPSL_two_of_mulEquiv {r : ℕ} (hr : r.Prime) (h5 : 5 ≤ r) {Y : Type} [Group Y]
-    (e : Y ≃* ProjectiveSpecialLinearGroup (Fin 2) (ZMod r)) : IsPSL 2 r 1 Y :=
-  CFSG.Open.StatedAPI.statedClassicalModel_psl_two_of_mulEquiv_zmod hr h5 e
-
 variable {X : Type} [Group X]
 
 theorem IsSL2.isQuasisimple {r : ℕ} (hr : r.Prime) (h5 : 5 ≤ r) (h : IsSL2 r X) :
@@ -114,54 +54,11 @@ theorem IsSL2.card_center {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) (h : IsSL2 r 
     rw [← card_center_sl2 hr hr2, ← Subgroup.map_center_eq e,
       Subgroup.card_map_of_injective e.injective]
 
-theorem mul_sq_sub_one_injective {p q : ℕ} (hp : 1 ≤ p) (hq : 1 ≤ q)
-    (h : p * (p ^ 2 - 1) = q * (q ^ 2 - 1)) : p = q := by
-  by_contra hne
-  rcases lt_or_gt_of_ne hne with hlt | hlt
-  · have h1 : p ^ 2 - 1 < q ^ 2 - 1 := by
-      have : p ^ 2 < q ^ 2 := Nat.pow_lt_pow_left hlt (by norm_num)
-      have : 1 ≤ p ^ 2 := Nat.one_le_pow _ _ hp
-      omega
-    have h2 : 0 < p ^ 2 - 1 → p * (p ^ 2 - 1) < q * (q ^ 2 - 1) := fun hpos =>
-      Nat.mul_lt_mul'' hlt h1
-    by_cases hpos : 0 < p ^ 2 - 1
-    · exact absurd h (Nat.ne_of_lt (h2 hpos))
-    · have hp1 : p = 1 := by
-        by_contra hp1
-        have : 2 ≤ p := by omega
-        have : 4 ≤ p ^ 2 := by nlinarith
-        omega
-      subst hp1
-      have : 0 < q * (q ^ 2 - 1) := by
-        have : 2 ≤ q := by omega
-        have : 4 ≤ q ^ 2 := by nlinarith
-        exact Nat.mul_pos (by omega) (by omega)
-      simp at h
-      omega
-  · have h1 : q ^ 2 - 1 < p ^ 2 - 1 := by
-      have : q ^ 2 < p ^ 2 := Nat.pow_lt_pow_left hlt (by norm_num)
-      have : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ hq
-      omega
-    by_cases hpos : 0 < q ^ 2 - 1
-    · exact absurd h (Nat.ne_of_gt (Nat.mul_lt_mul'' hlt h1))
-    · have hq1 : q = 1 := by
-        by_contra hq1
-        have : 2 ≤ q := by omega
-        have : 4 ≤ q ^ 2 := by nlinarith
-        omega
-      subst hq1
-      have : 0 < p * (p ^ 2 - 1) := by
-        have : 2 ≤ p := by omega
-        have : 4 ≤ p ^ 2 := by nlinarith
-        exact Nat.mul_pos (by omega) (by omega)
-      simp at h
-      omega
-
 theorem IsSL2.eq_of_isSL2 {p q : ℕ} (hp : p.Prime) (hq : q.Prime) (h1 : IsSL2 p X)
     (h2 : IsSL2 q X) : p = q := by
   have := IsSL2.card_eq hp h1
   rw [IsSL2.card_eq hq h2] at this
-  exact (mul_sq_sub_one_injective hq.one_lt.le hp.one_lt.le this).symm
+  exact (eq_of_mul_sq_sub_one_eq hq.one_lt.le hp.one_lt.le this).symm
 
 theorem IsSL2.eq_bot_of_odd {r : ℕ} (hr : r.Prime) (h5 : 5 ≤ r) (h : IsSL2 r X) {K : Subgroup X}
     [K.Normal] (hK : Odd (Nat.card K)) : K = ⊥ := by

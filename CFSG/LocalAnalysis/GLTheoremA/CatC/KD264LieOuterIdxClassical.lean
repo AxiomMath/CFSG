@@ -35,7 +35,7 @@ theorem lieOuterIdx_classicalBCD :
       have hSC : CFSG.Open.StatedClassicalModel (TauCeti.CFSGIndex.lie ⟨.B n q, hd⟩).Group
           .POmegaOdd n q.p q.exponent :=
         ⟨⟨q.prime_p, q.exponent_pos, hn3, hB.2⟩, _, inferInstance,
-          CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _,
+          TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _,
           CFSG.Models.card_fixedField_of (TauCeti.LieTypeIndex.characteristic_B n q)
             (TauCeti.LieTypeIndex.fieldExponent_B n q),
           ⟨CFSG.RankThree.PartTwo.Census.Carrier.SpinB.typeBGroupEquivStatedProj_odd n q hd hB.2

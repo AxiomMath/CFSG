@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscFusionR9
 public import CFSG.ClassicalInvolution.Asc77.AscFusionS2
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -116,7 +118,7 @@ theorem exists_fixed_order_four_of_inner (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {K :
   classical
   obtain ⟨e⟩ := hK.nonempty_equiv
   have hKz := ConnectedA2.isUniqueInvolution_of_isClassicalMember hp2 hq hK
-  have hodd : Odd (Nat.card (GaloisField p f)) := odd_natCard_galoisField hp2 hq
+  have hodd : Odd (Nat.card (GaloisField p f)) := odd_card_galoisField hp2 hq
   have hF2 : (2 : GaloisField p f) ≠ 0 :=
     CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card _ hodd
   set φ : ↥K →* SL(2, GaloisField p f) := chartMap e with hφ

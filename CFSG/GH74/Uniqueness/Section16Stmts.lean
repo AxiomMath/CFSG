@@ -169,3 +169,70 @@ variable (Z : Set X) (M : Subgroup X)
 end Stmts
 
 end CFSG.GH74.Uniqueness
+
+end
+
+namespace CFSG.GH74.Uniqueness
+open Subgroup
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem isPGroup_oTwoIn (H : Subgroup X) : IsPGroup 2 (oTwoIn H) :=
+  CFSG.pCore_isPGroup.map H.subtype
+
+end CFSG.GH74.Uniqueness
+
+namespace CFSG.GH74.Uniqueness.Cor166
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X} (c : Conf16 Z M)
+
+public theorem T1_le_B : c.T1 ≤ c.B := c.hT1.le.trans inf_le_left
+
+end CFSG.GH74.Uniqueness.Cor166
+
+namespace CFSG.GH74.Uniqueness.Sec164
+open Subgroup
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X} (c : Conf16 Z M)
+
+public theorem t_mem_B0 : c.t ∈ c.B0 := subset_closure ⟨c.ht, c.ht_B⟩
+
+end CFSG.GH74.Uniqueness.Sec164
+
+namespace CFSG.GH74.Uniqueness.Sec164
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X}
+
+public theorem Q_le_B0 (c : Conf16 Z M) : c.Q ≤ c.B0 :=
+  calc c.Q ≤ c.P := (closure_le _).mpr fun _ hx => hx.1
+    _ ≤ c.B0 := c.hP.le.trans inf_le_left
+
+end CFSG.GH74.Uniqueness.Sec164
+
+namespace CFSG.GH74.Uniqueness.Cor166
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X} (c : Conf16 Z M)
+
+public theorem _root_.CFSG.GH74.Uniqueness.Conf16.u_ne_one : c.u ≠ 1 := by
+  intro h
+  have h2 := c.hu2
+  rw [h, orderOf_one] at h2
+  exact absurd h2 (by norm_num)
+
+end CFSG.GH74.Uniqueness.Cor166
+
+namespace CFSG.GH74.Uniqueness.Conf16
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X} (c : Conf16 Z M)
+
+public theorem u_mem_M : c.u ∈ M := (mem_inf.mp c.hu).1
+
+end CFSG.GH74.Uniqueness.Conf16
+
+namespace CFSG.GH74.Uniqueness.Conf16
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X} (c : Conf16 Z M)
+
+public theorem u_mul_self : c.u * c.u = 1 := by rw [← sq, ← c.hu2, pow_orderOf_eq_one]
+
+end CFSG.GH74.Uniqueness.Conf16

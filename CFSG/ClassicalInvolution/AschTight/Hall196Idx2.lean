@@ -6,6 +6,8 @@ public import CFSG.ClassicalInvolution.AschTight.Hall196Wr3
 public import CFSG.ClassicalInvolution.AschTight.S1916Basic
 public import CFSG.ClassicalInvolution.AschTight.S1911EtaY3
 public import CFSG.ClassicalInvolution.AschTight.Sec19DataT
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2
 
 public section
 
@@ -92,11 +94,11 @@ theorem not_map_le_pGammaL2PSLRange [IsSimpleGroup G] {S : Sylow 2 G} {W L : Sub
         (normalizerToPGammaL2Mod e hFcard hF h3) ≤ pGammaL2PSLRange F := by
   intro hle
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Finite (PGammaL2 F) := finite_pGammaL2
+  have : Finite (PGammaL2 F) := GH74.Generic.BProg.B3.S3KG.finite_pGammaL2
   have hd := hDT.toSec19Data
   have htb := hd.tight.toTightBranch
   have hI := isUniqueInvolution_of_tight htb
-  have hNC := normalizer_eq_centralizer_of_tight htb
+  have hNC := S19R.TightStdDelta.normEq htb
   set N := Subgroup.normalizer (K : Set G) with hN
   set Ψ := normalizerToPGammaL2Mod e hFcard hF h3 with hΨ
   set R : Subgroup G := (S : Subgroup G) ⊓ K with hR
@@ -145,7 +147,7 @@ theorem not_map_le_pGammaL2PSLRange [IsSimpleGroup G] {S : Sylow 2 G} {W L : Sub
     rw [ef.disj, Subgroup.mem_bot] at hxVY
     exact (Subgroup.mem_bot).mpr (Subtype.ext hxVY)
   have hVcard : Nat.card ↥((V.subgroupOf N).map Ψ) = Nat.card V := by
-    rw [card_map_of_inf_ker_eq_bot Ψ hVker]
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_map_eq_of_inf_ker_eq_bot Ψ hVker]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hVN).toEquiv
   have hRV : Nat.card R = 2 * Nat.card V := by
     rw [S1911.card_inf_eq hd, S1911.card_inf_eq_card hDT]
@@ -153,7 +155,7 @@ theorem not_map_le_pGammaL2PSLRange [IsSimpleGroup G] {S : Sylow 2 G} {W L : Sub
     ((S.isPGroup.to_le (hDT.leW.trans hd.hWS)).comap_subtype (K := N)).map Ψ
   have hVsyl : IsSylow2In ((V.subgroupOf N).map Ψ) (pGammaL2PSLRange F) :=
     IsSylow2In.of_natCard_le hQsyl hV2 hle (by omega)
-  obtain ⟨x, -, hx⟩ := exists_conjSub_eq_of_isSylow2In hQsyl hVsyl
+  obtain ⟨x, -, hx⟩ := Thompson.exists_conj_of_isSylow2In hQsyl hVsyl
   obtain ⟨-, -, -, hVcyc, -⟩ := hDT.memV
   have hV'cyc : IsCyclic ↥(V.subgroupOf N) :=
     (MulEquiv.isCyclic (Subgroup.subgroupOfEquivOfLe hVN)).mpr hVcyc
@@ -250,7 +252,7 @@ theorem relIndex_sup_sec19Y_of_sec19DataT [IsSimpleGroup G] {S : Sylow 2 G} {W L
   obtain ⟨⟨e⟩, hFcard, hF, h3⟩ := exists_data_of_tightBranchD ht
   set N := Subgroup.normalizer (K : Set G) with hN
   set Ψ := normalizerToPGammaL2Mod e hFcard hF h3 with hΨ
-  have hNC := normalizer_eq_centralizer_of_tight ht.toTightBranch
+  have hNC := S19R.TightStdDelta.normEq ht.toTightBranch
   have hXN : sec19X K z ≤ N := (gammaGen_le_centralizer _ z).trans hNC.ge
   have hKX : K ≤ sec19X K z := S1916.le_sec19X ht.branch.member
   have hYX : sec19Y K z ≤ sec19X K z := sec19Y_le_sec19X K z

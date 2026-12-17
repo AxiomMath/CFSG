@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.T75H.LocalA
 public import CFSG.CGT.T75H.D8Data
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -64,31 +65,6 @@ theorem LocalCfg.subgroupOf {ℓ a b y x₁ : G} (C : LocalCfg T ℓ a b y x₁)
   haN := fun u hu => by
     rw [conjSubgroup_subgroupOf] at hu ⊢
     exact Subgroup.mem_subgroupOf.2 (C.haN (u : G) (Subgroup.mem_subgroupOf.1 hu))
-
-theorem card_centralizer_lt [Finite G] [IsSimpleGroup G] (hna : ∃ a b : G, a * b ≠ b * a) {γ : G}
-    (hγ1 : γ ≠ 1) : Nat.card (Subgroup.centralizer ({γ} : Set G)) < Nat.card G := by
-  have hW : Subgroup.centralizer ({γ} : Set G) ≠ ⊤ := by
-    intro htop
-    have hmem : γ ∈ Subgroup.center G := by
-      rw [Subgroup.mem_center_iff]
-      intro g
-      have hg : g ∈ Subgroup.centralizer ({γ} : Set G) := htop ▸ Subgroup.mem_top g
-      exact Subgroup.mem_centralizer_singleton_iff.1 hg
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-    · rw [h, Subgroup.mem_bot] at hmem
-      exact hγ1 hmem
-    · obtain ⟨a, b, hab⟩ := hna
-      apply hab
-      have := (Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top b)) a
-      exact this
-  have hidx : (Subgroup.centralizer ({γ} : Set G)).index ≠ 1 := fun h =>
-    hW (Subgroup.index_eq_one.1 h)
-  have hmul := (Subgroup.centralizer ({γ} : Set G)).card_mul_index
-  have hpos : 0 < Nat.card (Subgroup.centralizer ({γ} : Set G)) := Nat.card_pos
-  have hidx2 : 2 ≤ (Subgroup.centralizer ({γ} : Set G)).index := by
-    have : (Subgroup.centralizer ({γ} : Set G)).index ≠ 0 := Subgroup.index_ne_zero_of_finite
-    omega
-  nlinarith
 
 theorem local_A_G [Finite G] [IsSimpleGroup G] (hna : ∃ a b : G, a * b ≠ b * a)
     (hInd : SimpleCaseUpTo (Nat.card G)) (h215 : Lemma215Stmt) (hI : ListWCIdentification)

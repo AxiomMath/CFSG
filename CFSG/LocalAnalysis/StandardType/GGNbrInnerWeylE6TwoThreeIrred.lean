@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylFrameIrred
 import CFSG.LocalAnalysis.StandardType.GGTableBE6TwoPilotToral
 import CFSG.LocalAnalysis.StandardType.GGTableBExcE6ThreeTwoTorus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -10,22 +11,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open TableBExc.E6Three E6TwoPilot
-
-theorem ggE6TwoIrred_normalizer_of_action {M : Type} [Group M] {G : Type} [Group G]
-    (f : M →* G) (n : G) (φ : M ≃* M) (h : ∀ m, n * f m * n⁻¹ = f (φ m)) :
-    n ∈ Subgroup.normalizer (f.range : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · rintro ⟨v, rfl⟩
-    exact ⟨φ v, (h v).symm⟩
-  · rintro ⟨v, hv⟩
-    refine ⟨φ.symm v, ?_⟩
-    have h1 := h (φ.symm v)
-    rw [φ.apply_symm_apply] at h1
-    rw [hv] at h1
-    have h2 := congrArg (fun y => n⁻¹ * y * n) h1
-    simpa [mul_assoc] using h2
 
 theorem ggE6TwoIrred_refl_invol : ∀ (i : Fin 4) (v : Multiplicative (Fin 4 → ZMod 3)),
     reflE6Two i (reflE6Two i v) = v := by
@@ -62,14 +47,14 @@ theorem ggSCWeylIrred_adjoint_E6_two {K : Type} [Field K] [Finite K] (hK : Nat.c
   have hfull : ∀ i k : Fin 4, msCol i k ≠ 0 := by decide +kernel
   have hB : GGWeylIrred (torusE6Two (K := K) h2).range := by
     refine ggWeylIrred_range_of_frame (torusE6Two h2) (2 : ZMod 3) (by decide) (fun i => ?_) ?_
-    · refine ⟨nE6Two i, ggE6TwoIrred_normalizer_of_action (torusE6Two h2) (nE6Two i)
+    · refine ⟨nE6Two i, ggE6TwoThree_normalizer_of_action (torusE6Two h2) (nE6Two i)
         (ggE6TwoIrred_reflEquiv i) (fun m => ?_), fun v => ?_⟩
       · have h := nE6Two_conj_torus h2 i (Multiplicative.toAdd m)
         rwa [ofAdd_toAdd m] at h
       · rw [nE6Two_conj_torus h2 i v, ggE6TwoIrred_refl_eq_update]
     · intro T hTinv hscT ⟨i₀, hi₀⟩
       have hsN : sE6Two K ∈ Subgroup.normalizer ((torusE6Two (K := K) h2).range : Set _) :=
-        ggE6TwoIrred_normalizer_of_action (torusE6Two h2) (sE6Two K) msAut
+        ggE6TwoThree_normalizer_of_action (torusE6Two h2) (sE6Two K) msAut
           (fun m => torusE6Two_msAut h2 m)
       have hmem := hTinv (sE6Two K) hsN _ hi₀ _
         (torusE6Two_msAut h2 (Multiplicative.ofAdd (Pi.single i₀ (1 : ZMod 3))))

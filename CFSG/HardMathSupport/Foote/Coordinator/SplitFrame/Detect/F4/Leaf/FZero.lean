@@ -18,6 +18,8 @@ public import CFSG.RankThree.PartOne.KE.SigmaUntwisted
 public import CFSG.RankThree.PartOne.KE.StabGeneral
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -123,7 +125,7 @@ theorem eq_of_pure_class_two (K : Type) [Field K] [Finite K] {D : Subgroup (ModG
     rw [hrep a, hrep' f, ← map_mul, ← map_mul, FZero.tv_comm k l hkl hcase]
   have hnorm : rootSubgroup Tag.F4 K ν ≤
       Subgroup.normalizer (rootSubgroup Tag.F4 K (-theta) : Set (ModGL Tag.F4 K)) :=
-    fun x hx => mem_normalizer_of_forall_mul_eq fun y hy => hcomm x hx y hy
+    fun x hx => mem_normalizer_of_commutes fun y hy => hcomm x hx y hy
   have hDle : D ≤ rootSubgroup Tag.F4 K ν := by
     intro d hd
     have hd' : d ∈ (↑(rootSubgroup Tag.F4 K ν ⊔ rootSubgroup Tag.F4 K (-theta)) :

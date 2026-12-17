@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79R38Q
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 @[expose] public section
 

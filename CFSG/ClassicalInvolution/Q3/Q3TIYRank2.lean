@@ -27,7 +27,7 @@ theorem twinRow_admissible3 {t : StatedLieTag} {n : ℕ} (hrow : TwinRow t n) :
   · exact ⟨Nat.prime_three, Nat.one_pos, hn⟩
   · exact ⟨Nat.prime_three, Nat.one_pos, by norm_num, by decide, by decide⟩
   · exact ⟨Nat.prime_three, Nat.one_pos, hn, by norm_num⟩
-  · exact Q3Z.statedLieAdmissible_psp2
+  · exact Q3Z.admissible_psp_two_three
   · exact ⟨Nat.prime_three, Nat.one_pos, hn⟩
   · exact ⟨Nat.prime_three, Nat.one_pos, by norm_num, by decide⟩
 
@@ -170,7 +170,7 @@ variable {G : Type} [Group G] [Finite G] {ι : Type} {Ω : Set (Subgroup G)} {x 
 theorem mem_comp_of_card_one3 (D : LieSystemData3 ι (locQuot Ω x) (locFamily Ω x)) (i : ι)
     (hone : ∀ j : ι, j = i) {N : Subgroup G} (hN : N ∈ centralizingMembers Ω {x}) :
     N ∈ compMembers3 Ω x D i := by
-  obtain ⟨j, hj⟩ := exists_range_of_mem3 D (mem_locFamily_iff.mpr ⟨N, hN, rfl⟩)
+  obtain ⟨j, hj⟩ := PhilipHall.Frame.TwinIdent.exists_le_range D (mem_locFamily_iff.mpr ⟨N, hN, rfl⟩)
   exact ⟨hN, hone j ▸ hj⟩
 
 end Comp
@@ -193,7 +193,7 @@ theorem twinYKind3_of_model {P : StatedLieTag → ℕ → Prop}
   have h₃ := mem_comp_of_card_one3 D i hone hNu
   rcases D.valid i with ⟨t', n', hft, hadm, hk⟩ | hk | hk
   · obtain ⟨hG2, hD4⟩ := tag3_ne_of_commuting_triple hΩ hex D h₁ h₂ h₃ hJJ₂ hJN hJ₂N hadm hk
-    have hnA1 := not_psl_two_of_admissible3 hadm
+    have hnA1 := CFSG.Open.StatedAPI.not_psl_two_of_statedLieAdmissible_three_one hadm
     have hsc := EX.singleClass_of_kind hk hft hadm hG2 hD4
     have hpc := EX.powCop3_of_kind hk hft hadm hG2 hD4
     obtain ⟨F, hF, hFinj, hFcomm, hFtwin⟩ := EX.twinFamily_of_family3 (ι' := Fin 2) hΩ hex hP1u

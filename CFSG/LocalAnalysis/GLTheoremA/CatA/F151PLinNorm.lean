@@ -7,6 +7,7 @@ import CFSG.Blueprint.SourceClassicalTransport
 import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeFamInLinTransPsl
 import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,36 +16,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.F151
 open CFSG.Open CFSG.Assembly CFSG.LocalAnalysis.GLTheoremA.T171Sh
 open CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
-
-private theorem charP_two_of_card {F : Type} [Field F] [Finite F] {n : ℕ}
-    (h : Nat.card F = 2 ^ n) : CharP F 2 := by
-  let : Fintype F := Fintype.ofFinite F
-  obtain ⟨m, hp, hm⟩ := FiniteField.card F (ringChar F)
-  rw [← Nat.card_eq_fintype_card, h] at hm
-  have hd : ringChar F ∣ 2 ^ n := by
-    rw [hm]
-    exact dvd_pow_self _ (by have := m.pos; omega)
-  have h2 : ringChar F = 2 :=
-    (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hd)
-  exact (ringChar.eq_iff).1 h2
-
-private theorem map_centralizer_singleton {A B : Type*} [Group A] [Group B]
-    (f : A ≃* B) (t : A) :
-    (Subgroup.centralizer ({t} : Set A)).map f.toMonoidHom =
-      Subgroup.centralizer ({f t} : Set B) := by
-  ext y
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact hx.map f
-  · intro hy
-    rw [Subgroup.mem_centralizer_singleton_iff] at hy
-    refine ⟨f.symm y, ?_, by simp⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    apply f.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hy]
 
 private theorem shapeModelNormAt_of_mulEquiv {R R' : Type} [Group R] [Finite R] [Group R']
     [Finite R'] (e : R ≃* R') {p : ℕ} (hp : p.Prime) (h : ShapeModelNormAt R p) :
@@ -83,7 +54,7 @@ private theorem shapeModelNormAt_of_mulEquiv {R R' : Type} [Group R] [Finite R] 
       exact ⟨e z, by simpa using hz, by simp⟩
   have hJ : GLAPComponent p (Subgroup.centralizer ({x} : Set R)) J := by
     have hmap := CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv hp e.symm hJ'
-    rw [map_centralizer_singleton e.symm x', hJmap'] at hmap
+    rw [map_centralizer_singleton_eq e.symm x', hJmap'] at hmap
     simpa [hx] using hmap
   have hy' : y ∈ Subgroup.normalizer (J : Set R) := h x y hx1' hxp' hyp' hcomm' J hJ
   have hmap : (Subgroup.normalizer (J : Set R)).map e.toMonoidHom =
@@ -203,7 +174,7 @@ private theorem shapeModelNormAt_statedSL {K : Type} [Field K] [Finite K]
     {N m p : ℕ} (hN : 2 ≤ N) (hcard : Nat.card K = 2 ^ m) (hp : p.Prime) (hp2 : p ≠ 2)
     (hnot : ¬ p ∣ Nat.gcd N (2 ^ m - 1)) :
     ShapeModelNormAt (LargeEvenProj (StatedSL N K)) p := by
-  have hKchar : CharP K 2 := charP_two_of_card hcard
+  have hKchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
   have hnot' : ¬ p ∣ Nat.gcd N (Nat.card K - 1) := by
     rw [hcard]; exact hnot

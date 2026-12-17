@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcTorusFam
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -44,7 +45,7 @@ theorem exists_elemAbelian_ge_of_twisted_torus {τ : Tag} {C : Type} [Group C] {
     rw [hcg_apply, map_mul, map_mul, map_inv, hg0]
     calc g0 * n * Φ x * (g0 * n)⁻¹ = g0 * (n * Φ x * n⁻¹) * g0⁻¹ := by group
       _ = g0 * x * g0⁻¹ := by rw [hxfix]
-  have hXcomm : IsMulCommutative X := isMulCommutative_map cg hcomm
+  have hXcomm : IsMulCommutative X := isMulCommutative_map_of_hom cg hcomm
   have hidx := hrat X hXC hXF
   set V : Subgroup (ModGL τ L) := torsionSubgroup X hXcomm p with hV
   have hVX : V ≤ X := fun x hx => hx.1
@@ -148,7 +149,7 @@ theorem exists_elemAbelian_ge_untwisted {τ : Tag} {d : ℕ} (hd : d ≠ 0) (K :
       (Units.map (entrywiseHom Fr))) := by
     show IsMulCommutative (twistedTorus (canonicalRep (coxeterSystem τ) L w) Fr)
     rw [hT0]
-    exact isMulCommutative_map _ inferInstance
+    exact isMulCommutative_map_of_hom _ inferInstance
   set B : Matrix (Fin τ.rank) (Fin τ.rank) ℤ :=
     M - (Nat.card K : ℤ) • (1 : Matrix (Fin τ.rank) (Fin τ.rank) ℤ) with hB
   have hdetB : B.det.natAbs = (M.charpoly.eval (Nat.card K : ℤ)).natAbs :=

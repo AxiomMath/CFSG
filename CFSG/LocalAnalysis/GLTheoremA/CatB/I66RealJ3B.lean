@@ -20,18 +20,18 @@ theorem rep_j3WordArr :
     ∀ w : List ℕ, (∀ l ∈ w, l < 5) →
       Rep 6156 (j3WordArr w) (w.map CFSG.Sporadic.Schreier.j3Gen).prod
   | [], _ => by
-    simp only [j3WordArr, List.foldr_nil, List.map_nil, List.prod_nil]
+    simp -implicitDefEqProofs only [j3WordArr, List.foldr_nil, List.map_nil, List.prod_nil]
     exact rep_idA
   | l :: w, hw => by
     have ih := rep_j3WordArr w fun z hz => hw z (List.mem_cons_of_mem _ hz)
-    simp only [j3WordArr, List.foldr_cons, List.map_cons, List.prod_cons] at ih ⊢
+    simp -implicitDefEqProofs only [j3WordArr, List.foldr_cons, List.map_cons, List.prod_cons] at ih ⊢
     exact rep_compA (CFSG.Sporadic.Schreier.rep_j3StrongPerm (hw l List.mem_cons_self)) ih
 
 theorem prod_j3Gen_mem : ∀ w : List ℕ, (∀ l ∈ w, l < 2) →
     (w.map CFSG.Sporadic.Schreier.j3Gen).prod ∈ CFSG.Sporadic.Schreier.j3P
-  | [], _ => by simp only [List.map_nil, List.prod_nil]; exact Subgroup.one_mem _
+  | [], _ => by simp -implicitDefEqProofs only [List.map_nil, List.prod_nil]; exact Subgroup.one_mem _
   | l :: w, hw => by
-    simp only [List.map_cons, List.prod_cons]
+    simp -implicitDefEqProofs only [List.map_cons, List.prod_cons]
     refine Subgroup.mul_mem _ ?_ (prod_j3Gen_mem w fun z hz => hw z (List.mem_cons_of_mem _ hz))
     have hl := hw l List.mem_cons_self
     unfold CFSG.Sporadic.Schreier.j3P

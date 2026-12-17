@@ -5,17 +5,13 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCOneFourTen.CoreFac
 import CFSG.Goldschmidt75.TheoremBcN1
 import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UC410
 
 open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
-
-private theorem two_pow_mod_five (m : ℕ) : 2 ^ m % 5 = 2 ^ (m % 4) % 5 := by
-  conv_lhs => rw [← Nat.div_add_mod m 4, pow_add, pow_mul]
-  rw [Nat.mul_mod, Nat.pow_mod]
-  norm_num
 
 theorem one_le_padicValNat_five_two_pow {n : ℕ} (hn : Odd n) :
     1 ≤ padicValNat 5 (2 ^ (2 * n) + 1) := by

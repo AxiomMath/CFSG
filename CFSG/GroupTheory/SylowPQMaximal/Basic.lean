@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.SylowPQMaximal.Defs
 import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4Mul
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,16 +13,10 @@ open scoped Pointwise
 
 variable {p q : ℕ} {Y : Type*} [Group Y]
 
-private theorem isPGroup_of_forall_prime_dvd_eq {G : Type*} [Group G] [Finite G] {p : ℕ}
-    (h : ∀ r : ℕ, r.Prime → r ∣ Nat.card G → r = p) : IsPGroup p G := by
-  have hcard : Nat.card G = p ^ (Nat.card G).primeFactorsList.length :=
-    Nat.eq_prime_pow_of_unique_prime_dvd Nat.card_pos.ne' (fun hr hd => h _ hr hd)
-  exact IsPGroup.of_card hcard
-
 theorem sylowPQMaximal_of_not_dvd [Finite Y] [Fact p.Prime] (hq : ¬ q ∣ Nat.card Y) :
     SylowPQMaximal p q Y := by
   intro P H hPH hH
-  refine isPGroup_of_forall_prime_dvd_eq (p := p) fun r hr hrH => ?_
+  refine isPGroup_of_forall_prime_eq (p := p) fun r hr hrH => ?_
   have hqH : ¬ q ∣ Nat.card H := fun h => hq (h.trans (Subgroup.card_subgroup_dvd_card H))
   rcases (isPiSubgroup_pair_iff.mp hH) r hr hrH with h | h
   · exact h

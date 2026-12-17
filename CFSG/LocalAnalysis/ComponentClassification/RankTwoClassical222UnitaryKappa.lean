@@ -94,7 +94,7 @@ theorem adjM_one_add_mul_unitGram [CharP K 2]
   have h1 : adjM σ (1 + P) * unitGram K ℓ r = unitGram K ℓ r + unitGram K ℓ r * P := by
     rw [adjM_add, adjM_one, Matrix.add_mul, Matrix.one_mul, hP]
   rw [h1, Matrix.add_mul, Matrix.mul_add, Matrix.mul_add, Matrix.mul_one, Matrix.mul_one,
-    Matrix.mul_assoc, hP2, Matrix.mul_zero, add_zero, add_assoc, matrix_add_self, add_zero]
+    Matrix.mul_assoc, hP2, Matrix.mul_zero, add_zero, add_assoc, matrix_add_self_wedge, add_zero]
 
 @[simp] theorem single_mul_sqZeroStd_inr_inl (p : Fin ℓ ⊕ (Fin ℓ ⊕ Fin r)) (d : Fin ℓ) :
     Matrix.single p (.inr (.inl d)) (1 : K) * sqZeroStd ℓ r = Matrix.single p (.inl d) 1 := by
@@ -167,6 +167,6 @@ theorem one_add_mul_one_add_mul_one_add [CharP K 2]
     (1 + P) * (1 + S) * (1 + P) = (1 + S) + (P * S + S * P + P * S * P) := by
   have h : (1 + P) * (1 + S) * (1 + P) =
       (1 + S) + (P * S + S * P + P * S * P) + (P + P) + P * P := by noncomm_ring
-  rw [h, matrix_add_self, hP2, add_zero, add_zero]
+  rw [h, matrix_add_self_wedge, hP2, add_zero, add_zero]
 
 end CFSG.ComponentClassification.RankTwoClassical

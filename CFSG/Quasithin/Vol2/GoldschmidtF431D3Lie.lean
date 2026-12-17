@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D3Cent
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4AutSetting
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -47,7 +50,7 @@ theorem orderOf_d3t (hs : IsSimpleGroup D) : orderOf d3t = 2 := by
 theorem d3_not_conj_zt (hs : IsSimpleGroup D) : ¬ IsConj d3z d3t := by
   intro h
   obtain ⟨c, hc⟩ := isConj_iff.1 h
-  rw [d3z, d3t, aut_mul_conj_inv] at hc
+  rw [d3z, d3t, Fischer.mul_conj_mul_inv] at hc
   have h1 : c d4z = d4t := conj_injective hs hc
   obtain ⟨c', hc'⟩ := exists_aut_d4z c
   exact d4_not_conj_zt (isConj_iff.2 ⟨c', by rw [← hc', h1]⟩)
@@ -55,7 +58,7 @@ theorem d3_not_conj_zt (hs : IsSimpleGroup D) : ¬ IsConj d3z d3t := by
 theorem mem_range_conj_of_orderOf_two
     (hodd : ¬ 2 ∣ (MulAut.conj : D →* MulAut D).range.index) {x : MulAut D}
     (hx : orderOf x = 2) : x ∈ (MulAut.conj : D →* MulAut D).range := by
-  have := normal_conj_range D
+  have := normal_range_conj D
   have hsq : x ^ 2 = 1 := by
     rw [← hx]
     exact pow_orderOf_eq_one x

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3AInnerLay
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma514Cover
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -37,10 +38,6 @@ theorem l514vinn_nonempty_barEquiv_of_surjective {A B : Type*} [Group A] [Group 
       exact (MonoidHom.mem_ker.1 (h ▸ Subgroup.mem_top x))
   exact ⟨MulEquiv.ofBijective ψ' ⟨(MonoidHom.ker_eq_bot_iff ψ').1 hker, hsurj⟩⟩
 
-theorem l514vinn_isTypeL2_congr {A B : Type*} [Group A] [Group B] (e : A ≃* B) {r : ℕ}
-    (h : IsTypeL2 r A) : IsTypeL2 r B :=
-  p6_isTypeL2_of_equiv e h
-
 theorem l514vinn_exists_slPiTwo_proj {π : Bool} {p f : ℕ} {K : Type} [Field K]
     (hK : PiField π p f K) :
     ∃ (F₂ : Type) (_ : Field F₂) (_ : Finite F₂), Nat.card F₂ = p ^ f ∧
@@ -68,7 +65,7 @@ theorem l514vinn_isTypeL2_of_range_slPiTwo {π : Bool} {p f : ℕ} {K : Type} [F
     IsTypeL2 (p ^ f) (↥J ⧸ GLAPPrimeCore 3 ↥J) := by
   obtain ⟨F₂, _, _, hc, ⟨e⟩⟩ := l514vinn_exists_slPiTwo_proj hK
   have hQ : CFSG.Open.IsQuasisimple ↥(slPi π 2 (p ^ f) K) :=
-    isQuasisimple_open (isQuasisimple_slPi_two hK hq hq2)
+    LocalAnalysis.GLTheoremA.T263.DX.open_of_native (isQuasisimple_slPi_two hK hq hq2)
   let ψ : ↥(slPi π 2 (p ^ f) K) →* (↥J ⧸ GLAPPrimeCore 3 ↥J) :=
     (QuotientGroup.mk' (GLAPPrimeCore 3 ↥J)).comp
       ((MulEquiv.subgroupCongr hΦ).toMonoidHom.comp Φ.rangeRestrict)

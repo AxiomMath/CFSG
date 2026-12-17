@@ -23,15 +23,15 @@ theorem tc_okP : tcCheck wP = true := by
   refine ⟨⟨⟨⟨⟨⟨tcE_ok, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
   · simp only [wP, decE_keys_size]
     decide +kernel
-  · simp only [wP, gensIn, memK_decE_eq hsC (by decide +kernel), ← Array.all_toList]
+  · simp only [wP, gensIn, CFSG.KC.O8.memK_decE_eq_proved hsC (by decide +kernel), ← Array.all_toList]
     quickRfl
-  · simp only [wP, centerCheck, commGens, mulK_eq, idK_eq, ← Array.all_toList, decE_toList]
+  · simp only [wP, centerCheck, commGens, CFSG.KC.O8.mulK_eq_proved, idK_eq, ← Array.all_toList, CFSG.KC.O8.decE_toList_proved]
     quickRfl
-  · simp only [commGens, mulK_eq, ← Array.all_toList]
+  · simp only [commGens, CFSG.KC.O8.mulK_eq_proved, ← Array.all_toList]
     quickRfl
-  · simp only [commGens, mulK_eq, ← Array.all_toList]
+  · simp only [commGens, CFSG.KC.O8.mulK_eq_proved, ← Array.all_toList]
     quickRfl
-  · simp only [wP, memK_decE_eq hsT (by decide +kernel)]
+  · simp only [wP, CFSG.KC.O8.memK_decE_eq_proved hsT (by decide +kernel)]
     quickRfl
 
 theorem u_okP : uCheck wP = true := by
@@ -40,10 +40,10 @@ theorem u_okP : uCheck wP = true := by
   refine ⟨⟨⟨uE_ok, ?_⟩, ?_⟩, ?_⟩
   · simp only [wP, decE_keys_size]
     decide +kernel
-  · simp only [wP, gensIn, memK_decE_eq hsT (by decide +kernel), ← Array.all_toList]
+  · simp only [wP, gensIn, CFSG.KC.O8.memK_decE_eq_proved hsT (by decide +kernel), ← Array.all_toList]
     quickRfl
-  · simp only [wP, invFixCheckW, decE_keys_size, decE_getD, mulK_eq, idK_eq, fixLB,
-      mulVecK_eq]
+  · simp only [wP, invFixCheckW, decE_keys_size, decE_getD, CFSG.KC.O8.mulK_eq_proved, idK_eq, fixLB,
+      CFSG.KC.O8.mulVecK_eq_proved]
     quickRfl
 
 theorem p3_okP : p3Check wP = true := by
@@ -52,22 +52,22 @@ theorem p3_okP : p3Check wP = true := by
   refine ⟨⟨p3E_ok, ?_⟩, ?_⟩
   · simp only [wP, decE_keys_size]
     decide +kernel
-  · simp only [wP, gensIn, memK_decE_eq hs2 (by decide +kernel), ← Array.all_toList]
+  · simp only [wP, gensIn, CFSG.KC.O8.memK_decE_eq_proved hs2 (by decide +kernel), ← Array.all_toList]
     quickRfl
 
 theorem phi_okP : phiCheck wP = true := by
   have hi : imgCheckW phiK wP.imgX = true := by
-    simp only [imgCheckW, mulVecK_eq, wP]
+    simp only [imgCheckW, CFSG.KC.O8.mulVecK_eq_proved, wP]
     quickRfl
   have hinv : invPair phiK phiK = true := by
-    simp only [invPair, mulK_eq, idK_eq]
+    simp only [invPair, CFSG.KC.O8.mulK_eq_proved, idK_eq]
     quickRfl
   simp only [phiCheck, Bool.and_eq_true, decide_eq_true_eq]
   refine ⟨⟨⟨⟨⟨⟨⟨⟨?_, hi⟩, hinv⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
   · rw [fixCount_eq_of_imgCheckW hinv hi]
     decide
   all_goals
-    try simp only [commGens, mulK_eq, idK_eq, ← Array.all_toList]
+    try simp only [commGens, CFSG.KC.O8.mulK_eq_proved, idK_eq, ← Array.all_toList]
     quickRfl
 
 end CertificateChecks.KernelO8

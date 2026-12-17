@@ -27,13 +27,6 @@ theorem le_normalizer_pPrimeCoreOf (H : Subgroup G) (r : ℕ) :
   obtain ⟨y, hy, rfl⟩ := hx
   exact ⟨⟨c, hc⟩ * y * ⟨c, hc⟩⁻¹, (CFSG.pPrimeCore_normal).conj_mem y hy ⟨c, hc⟩, rfl⟩
 
-theorem odd_card_pPrimeCoreOf (H : Subgroup G) : Odd (Nat.card ↥(pPrimeCoreOf 2 H)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : Nat.card ↥(pPrimeCoreOf 2 H) = Nat.card ↥(pPrimeCore 2 ↥H) :=
-    Subgroup.card_map_of_injective H.subtype_injective
-  rw [h1]
-  exact Nat.coprime_two_left.1 (pPrimeCore_coprime_card (p := 2) (G := ↥H))
-
 variable {k : Kind} {z : G} {S T Tstar : Subgroup G} {p : ℕ} {H P : Subgroup G}
 
 omit [Finite G] in
@@ -54,12 +47,12 @@ theorem part_b (hctx : Ctx51 k z S T Tstar p H P) (hT : T = S) (hTs : Tstar = S)
   obtain ⟨hPH, hPp, hSP, -⟩ := hmax.1
   have hQp : IsPGroup p ↥(Op p H ⊔ P) :=
     IsPGroup.to_sup_of_normal_left' (isPGroup_Op p hctx.prime H) hPp
-      (hPH.trans (le_normalizer_Op p H))
+      (hPH.trans (Bender.Thm2.le_normalizer_Op' p H))
   have hSQ : S ≤ normalizer ((Op p H ⊔ P : Subgroup G) : Set G) :=
     fun t ht => Subgroup.inf_normalizer_le_normalizer_sup (Op p H) P
-      ⟨le_normalizer_Op p H (hSH ht), hSP ht⟩
+      ⟨Bender.Thm2.le_normalizer_Op' p H (hSH ht), hSP ht⟩
   have hinv : InvCover p H S S (Op p H ⊔ P) :=
-    invCover_of hSH (sup_le (Op_le p H) hPH) hQp hSQ
+    invCover_of hSH (sup_le (Bender.Thm2.Op_le' p H) hPH) hQp hSQ
   have := hmax.2 _ hinv le_sup_right
   exact le_sup_left.trans this.le
 
@@ -91,7 +84,7 @@ theorem odd_card_sup [Fact p.Prime] (hp : p ≠ 2) (hPH : P ≤ H) (hPp : IsPGro
   have hO' : Nat.card ↥(O.subgroupOf K) = Nat.card ↥O :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hOK).toEquiv
   rw [hcard, hn, hO']
-  exact (hp_odd hp).pow.mul (odd_card_pPrimeCoreOf H)
+  exact (hp_odd hp).pow.mul (L52Two.odd_card_O H)
 where
   hp_odd (hp : p ≠ 2) : Odd p := ((Fact.out : p.Prime).eq_two_or_odd'.resolve_left hp)
 

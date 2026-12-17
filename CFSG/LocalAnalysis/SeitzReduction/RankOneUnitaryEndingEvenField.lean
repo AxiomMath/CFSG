@@ -9,6 +9,8 @@ public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
 public import Mathlib.Tactic.NormNum.GCD
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Tactic.LinearCombination
 
 public section
 
@@ -18,22 +20,12 @@ namespace NormIsometry
 
 variable {E : Type*} [Field E] [CharP E 2] (σ : E →+* E)
 
-theorem eq_of_add_eq_zero' {a b : E} (h : a + b = 0) : b = a := by
-  have h2 : (2 : E) = 0 := CharTwo.two_eq_zero
-  linear_combination h - a * h2
-
-omit [CharP E 2] in
-theorem norm_add (a b : E) :
-    (a + b) * σ (a + b) = a * σ a + b * σ b + (a * σ b + σ a * b) := by
-  rw [map_add]
-  ring
-
 omit [CharP E 2] in
 theorem polar_apply {α : E → E} (hadd : ∀ a b, α (a + b) = α a + α b)
     (hN : ∀ a, α a * σ (α a) = a * σ a) (a b : E) :
     α a * σ (α b) + σ (α a) * α b = a * σ b + σ a * b := by
   have h1 := hN (a + b)
-  rw [hadd, norm_add, norm_add, hN a, hN b] at h1
+  rw [hadd, norm_add_eq, norm_add_eq, hN a, hN b] at h1
   linear_combination h1
 
 theorem eq_mul_of_polar_eq_zero (hσσ : ∀ x, σ (σ x) = x) {c y : E} (hc : c ≠ 0)
@@ -43,7 +35,7 @@ theorem eq_mul_of_polar_eq_zero (hσσ : ∀ x, σ (σ x) = x) {c y : E} (hc : c
     apply hc
     rw [← hσσ c, h0, map_zero]
   refine ⟨?_, by field_simp⟩
-  have h' : c * σ y = σ c * y := (eq_of_add_eq_zero' h).symm
+  have h' : c * σ y = σ c * y := (eq_of_add_eq_zero h).symm
   rw [map_div₀, div_eq_div_iff hσc hc]
   linear_combination h'
 
@@ -80,7 +72,7 @@ theorem eq_or_eq_reflection (hσσ : ∀ x, σ (σ x) = x) {α : E → E}
   have hquad : ∀ x, lam x * (lam x * (c * σ c) + (x * σ c + σ x * c)) = 0 := by
     intro x
     have h1 := hN x
-    rw [hαx x, norm_add, norm_mul_of_fixed σ (hlamF x), map_mul, hlamF x] at h1
+    rw [hαx x, norm_add_eq, norm_mul_of_fixed σ (hlamF x), map_mul, hlamF x] at h1
     linear_combination h1
   set lam₀ : E → E := fun x => (x * σ c + σ x * c) / (c * σ c) with hlam₀
   have hcases : ∀ x, lam x = 0 ∨ lam x = lam₀ x := by
@@ -181,7 +173,7 @@ theorem exists_apply_eq_add (hσσ : ∀ x, σ (σ x) = x) {ω : E} (hω : σ ω
     apply hc
     rw [← hσσ c, h0, map_zero]
   have hNc : c * σ c ≠ 0 := mul_ne_zero hc hσc
-  have hτ : ω + σ ω ≠ 0 := fun h => hω (eq_of_add_eq_zero' h)
+  have hτ : ω + σ ω ≠ 0 := fun h => hω (eq_of_add_eq_zero h)
   have hστ : σ (ω + σ ω) = ω + σ ω := by rw [map_add, hσσ, add_comm]
   rcases eq_or_eq_reflection σ hσσ hadd hN hc hαc with h | h
   · obtain ⟨y, hy⟩ := hne
@@ -202,7 +194,7 @@ theorem eq_of_fixes_image (hσσ : ∀ x, σ (σ x) = x) {ω : E} (hω : σ ω �
   have h2 : (2 : E) = 0 := CharTwo.two_eq_zero
   obtain ⟨b, hb⟩ := hne
   set c := b + α b with hcdef
-  have hc : c ≠ 0 := fun h => hb (eq_of_add_eq_zero' h)
+  have hc : c ≠ 0 := fun h => hb (eq_of_add_eq_zero h)
   have hαc : α c = c := by rw [hcdef, hadd, hαα, add_comm]
   obtain ⟨x₀, hx₀⟩ := exists_apply_eq_add σ hσσ hω hadd hN ⟨b, hb⟩ hc hαc
   have hα'c : α' c = c := by

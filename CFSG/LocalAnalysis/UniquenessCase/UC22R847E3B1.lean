@@ -28,7 +28,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCR638
 public import CFSG.RankThree.PartOne.Q1327T.Defs
 public import CFSG.RankThree.PartOne.Q1327T.ThetaLift
 public import CFSG.RankThree.PartOne.S12.Equivariance
-public import CFSG.RankThree.PartTwo.KFacts.KS116Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item1115
 public import CFSG.RankThree.PartTwo.Sec11.Item116E2
 public import CFSG.RankThree.PartTwo.Sec11.Item116H3Main
@@ -42,10 +41,8 @@ public import CFSG.RankThree.PartTwo.Sec13.Item131Transport
 public import CFSG.RankThree.PartTwo.Sec4.Statements423
 public import CFSG.RankThree.PartTwo.Sec6.Item612
 public import CFSG.RankThree.PartTwo.Sec6.Item65Tools
-public import CFSG.Walter.Bender1970.S2
 public import CFSG.Walter.Bender1970.S3.Basic
 public import CFSG.Walter.Bender1970.S3.OStar
-public import CFSG.Walter.PSL2Facts
 import CFSG.HardMathSupport.Lang.Coordinator.OuterFixedOrderE6Order
 import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneFieldRoot
 import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneHilbertNinety
@@ -56,12 +53,9 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22Bridge
 import CFSG.Monster.GMS.Fi23Gen
 import CFSG.Monster.GMS.Fi23GenIso
 import CFSG.Monster.GMS.Fi23GenSix
-import CFSG.Monster.GMS.LeechCoh
 import CFSG.Monster.GMS.LeechCohGroup
 import CFSG.Monster.GMS.S365Center
-import CFSG.Monster.GMS.S37
 import CFSG.Monster.GMS.S4Assembly
-import CFSG.Monster.GMS.S4CohB
 import CFSG.Monster.GMS.S5Inputs
 import CFSG.Quasithin.H13.QRCThreeFreeRankOneStep
 import CFSG.Quasithin.SteinbergBKHigherElementaryThompson
@@ -73,27 +67,17 @@ import CFSG.RankThree.PartOne.KC.OrthogonalFieldDescent
 import CFSG.RankThree.PartOne.KC.OrthogonalSubfield
 import CFSG.RankThree.PartOne.KC.SymplecticOrthogonalNoninner
 import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-import CFSG.RankThree.PartOne.KD4T.Certs
 import CFSG.RankThree.PartOne.KF.F128Count
 import CFSG.RankThree.PartOne.KF.F128Cyclic
 import CFSG.RankThree.PartOne.RF4.FinalSec66
 import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.Sporadic.Co1.Module.Co2Stab
 import CFSG.Sporadic.SuzOddCore.GraphData
 import CFSG.Sporadic.SuzOddCore.SmallActionData
 import Certificates.Certificate16005
 import Certificates.Certificate16041
-import Certificates.Certificate2098
-import Certificates.Certificate2103
-import Certificates.Certificate2108
-import Certificates.Certificate2109
-import Certificates.Certificate2136
-import Certificates.Certificate2139
-import Certificates.Certificate2140
 import Certificates.Certificate2145
-import Certificates.Certificate2274
 import Certificates.Certificate2323
 import Certificates.Certificate3044
 import Certificates.Certificate3122
@@ -117,6 +101,25 @@ import Certificates.Certificate7008
 import Certificates.Certificate7009
 import Certificates.Certificate7010
 import Certificates.Certificate7011
+import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+import CFSG.Sporadic.Schreier.Co1LiftCheckInputs
+import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
+import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public import CFSG.Walter.Bender1970.S2.AutEven
+public import CFSG.Walter.Bender1970.S2.AutJR
+public import CFSG.Walter.Bender1970.S2.AutOdd
+public import CFSG.Walter.Bender1970.S2.Generation
+public import CFSG.Walter.Bender1970.S2.Involutions
+public import CFSG.Walter.Bender1970.S2.OddCentralizerSubgroup
+public import CFSG.Walter.Bender1970.S2.TwoSubgroup
+meta import Certificates.Certificate2097
+meta import Certificates.Certificate2145
+import Certificates.Kernel.SporSch.HN.Pt2108
+meta import Certificates.Kernel.SporSch.HN.Pt2108
+import CFSG.LocalAnalysis.ComponentClassification.AschbacherShapeExclusionTools
+import CFSG.Monster.GMS.S46A12
+import CFSG.Monster.GMS.S4FamilyTwoB
+import CFSG.Shared.Foundations.Catalog
 
 public section
 
@@ -168,7 +171,7 @@ theorem R847E3.exists_kernel {M Y : Subgroup G} (hY : IsSubnormal Y M) {p k : �
   refine ⟨B₀, hB₀K.trans hKB, hB₀el, hB₀c, fun b hb y hy => ?_⟩
   obtain ⟨_, ⟨m, hm, rfl⟩, rfl⟩ := hB₀K hb
   have h1 : UC6S846.rhoL Y (m : ↥(normalizer (Y : Set G))) = 1 := (MonoidHom.mem_ker).1 hm
-  exact uc22ine229_pCoreOf_le_of_isSubnormal hY
+  exact Quasithin.H13.A5.pCoreOf_two_le_of_subnormal hY
     ((UC6S846.rhoL_fix_iff Y (m : ↥(normalizer (Y : Set G))) ⟨y, hy⟩).1
       (by rw [h1, MulAut.one_apply]))
 
@@ -177,7 +180,7 @@ theorem R847E3.isMulCommutative_outer_of_thin (hThin : PartTwo.ThinList13)
     (hK : CFSG.Open.IsKGroup ↥M) {Y : Subgroup G} (hY : Y ∈ calC M) (hthin : F08.Thin8 Y) :
     IsSimpleGroup (Bar2 Y) ∧ IsMulCommutative (Outer (Bar2 Y)) := by
   have hKY : CFSG.IsKGroup (Bar2 Y) :=
-    uc22br4_isKGroup_catalog_of_open ((hK.of_le hY.1.le).quotient (CFSG.pCore 2 ↥Y))
+    AGLEmbeddingD2.McLaughlin.cfsgIsKGroup_of_open ((hK.of_le hY.1.le).quotient (CFSG.pCore 2 ↥Y))
   have hs : IsSimpleGroup (Bar2 Y) := (hThin (Bar2 Y) hKY hY.2.2 (PartTwo.s13_pCore_bar_eq_bot Y)
     fun r hr hr2 => PartTwo.s13_pRank_bar_le_one hthin hr hr2).1
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -221,9 +224,9 @@ theorem R847E3.exists_B₁_of_thin (hThin : PartTwo.ThinList13)
   obtain ⟨B₀, hB₀C, hB₀el, hB₀c⟩ := UC6S846.exists_elemAbelian_card_of_le_pRank
     (M := F08.CentOverO2 M Y) (k := 2) hp (by omega)
   have hB₀ : ∀ b ∈ B₀, b ∈ M ∧ ∀ y ∈ Y, b * y * b⁻¹ * y⁻¹ ∈ pCoreOf 2 Y := fun b hb =>
-    PartTwo.mem_centOverO2_iff.1 (hB₀C hb)
+    PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.1 (hB₀C hb)
   exact uc22ine229_exists_copy hY.1.le hp hp2 hq hq2 (fun b hb => (hB₀ b hb).1) hB₀el hB₀c
-    (fun b hb y hy => uc22ine229_pCoreOf_le_of_isSubnormal hY.1 ((hB₀ b hb).2 y hy)) hXY hXq
+    (fun b hb y hy => Quasithin.H13.A5.pCoreOf_two_le_of_subnormal hY.1 ((hB₀ b hb).2 y hy)) hXY hXq
 
 theorem R847E3.exists_B₁_of_isSU3 {M Y : Subgroup G} (hY : Y ∈ calC M)
     (hYN : M ≤ normalizer (Y : Set G)) {n : ℕ} (hYn : IsSU3 (Bar2 Y) n) {p : ℕ} (hp : p.Prime)

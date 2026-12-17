@@ -13,18 +13,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.Setup
   CFSG.QuasithinUnique.Setup.Campbell
 open scoped LinearAlgebra.Projectivization Pointwise commutatorElement
 
-theorem map_oddOrderSubgroup_top {Γ : Type*} [Group Γ] (H : Subgroup Γ) :
-    (oddOrderSubgroup (⊤ : Subgroup H)).map H.subtype = oddOrderSubgroup H := by
-  unfold oddOrderSubgroup
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext y
-  constructor
-  · rintro ⟨x, ⟨-, hx⟩, rfl⟩
-    exact ⟨x.2, by rw [Subgroup.coe_subtype, Subgroup.orderOf_coe]; exact hx⟩
-  · rintro ⟨hyH, hy⟩
-    exact ⟨⟨y, hyH⟩, ⟨Subgroup.mem_top _, by rw [Subgroup.orderOf_mk]; exact hy⟩, rfl⟩
-
 variable {Γ : Type} [Group Γ] [Finite Γ] {F : Type} [Field F] [Finite F] [CharP F 2]
 
 theorem three_seven_linear {P T V : Subgroup Γ} (hmin : IsMinParabolic2 T P)
@@ -62,7 +50,7 @@ theorem three_seven_linear {P T V : Subgroup Γ} (hmin : IsMinParabolic2 T P)
   obtain ⟨ℓ, hSyl, -, -, hBρ, hLS, -, -, -⟩ := hset.Baumann_Sylow hJ'
   have hBmap := C56.elemBaumannIn_subgroupOf_map hRH
   have hLmap : (oddOrderSubgroup (⊤ : Subgroup ↥P)).map P.subtype = oddOrderSubgroup P :=
-    map_oddOrderSubgroup_top P
+    Wreath.oddOrderSubgroup_top_map P
   have hBR : baum T ≤ T := inf_le_left
   have hB2 : IsPGroup 2 (baum T) := hR2.to_le hBR
   have hSylG : IsSylowTwoOf (baum T) (twoResidual P ⊔ baum T) := by

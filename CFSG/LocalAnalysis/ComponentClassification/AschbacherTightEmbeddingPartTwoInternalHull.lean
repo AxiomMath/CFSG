@@ -88,7 +88,7 @@ theorem internal_hull_normalClosure_top (Q : Subgroup G)
   rw [← tightly_embedded_point_hull_eq_normalClosure]
   change Subgroup.closure (involutionPointClass
     (⟨z, localPointHull_distinguished_mem z⟩ : involutionPointHull z)) = ⊤
-  rw [localPointHullClass_eq_conjugatesOf]
+  rw [ShultStronglyClosedTI.localInduction_pointClass_eq_conjugatesOf]
   exact internal_hull_class_generates Q hodd hnormal z hzQ hz
 
 theorem group_eq_centralizer_mul_point_hull (Q : Subgroup G)

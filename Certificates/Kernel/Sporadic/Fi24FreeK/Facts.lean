@@ -67,30 +67,30 @@ theorem frame_facts : FrameN := by
   obtain ⟨f5, f6⟩ := and_t f4
   obtain ⟨f7, f8⟩ := and_t f6
   obtain ⟨f9, f10⟩ := and_t f8
-  refine ⟨by rw [← ptC_eq]; exact beq_t p1, by rw [← ptC_eq]; exact beq_t p2, beq_t f1, beq_t f3,
-    ⟨beq_t f5, beq_t f7, beq_t f9, beq_t f10⟩, ?_, ?_, by decide +kernel, ?_, ?_⟩
+  refine ⟨by rw [← ptC_eq]; exact Nat.eq_of_beq_eq_true p1, by rw [← ptC_eq]; exact Nat.eq_of_beq_eq_true p2, Nat.eq_of_beq_eq_true f1, Nat.eq_of_beq_eq_true f3,
+    ⟨Nat.eq_of_beq_eq_true f5, Nat.eq_of_beq_eq_true f7, Nat.eq_of_beq_eq_true f9, Nat.eq_of_beq_eq_true f10⟩, ?_, ?_, by decide +kernel, ?_, ?_⟩
   · intro b hb
     obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 hb
     have h := cj_all i (by rw [base_len] at hi; exact hi)
     unfold cj at h
     rw [nthD_eq 0 base i hi] at h
-    have e := beq_t h
+    have e := Nat.eq_of_beq_eq_true h
     rw [ptC_eq, ptC_eq] at e
     rw [e]
     unfold xQ
     rw [xP_eq]
   · intro j hj p hp
     have h := allL_spec Ck.ef_t (nthD [] eps j) (nthD_mem [] (by have : eps.length = 6 := rfl; omega))
-    have := beq_t (allL_spec h p hp)
+    have := Nat.eq_of_beq_eq_true (allL_spec h p hp)
     rw [ptC_eq] at this
     exact this
   · intro i hi b hb
     have h := rel_all i hi
     unfold rel at h
-    have := beq_t (allL_spec h b hb)
+    have := Nat.eq_of_beq_eq_true (allL_spec h b hb)
     rw [ptC_eq] at this
     exact this
-  · have := nbeq_t Ck.e0m_t
+  · have := KS.Fi24ThreeO.ne_of_notB_beq Ck.e0m_t
     rw [ptC_eq] at this
     exact this
 
@@ -126,20 +126,15 @@ theorem lmk_all : ∀ j < 6, lmk j = true := by
   interval_cases j
   exacts [Ck.lmk0, Ck.lmk1, Ck.lmk2, Ck.lmk3, Ck.lmk4, Ck.lmk5]
 
-theorem or_t {a b : Bool} (h : orB a b = true) : a = true ∨ b = true := by
-  cases a <;> cases b <;> first | exact Or.inl rfl | exact Or.inr rfl | exact absurd h (by decide)
-
 theorem memB_spec {y : Nat} : ∀ {l : List Nat}, memB y l = true → y ∈ l
   | [], h => by
     change false = true at h
     exact absurd h (by decide)
   | a :: l, h => by
     rcases or_t h with h | h
-    · rw [beq_t h]
+    · rw [Nat.eq_of_beq_eq_true h]
       exact List.mem_cons_self
     · exact List.mem_cons_of_mem a (memB_spec h)
-
-theorem hw_lt : ∀ w ∈ hw, ∀ c ∈ w, c < 26 := by decide +kernel
 
 theorem scan_facts : ScanN := by
   obtain ⟨g1, g2⟩ := and_t Ck.ghk_t
@@ -159,7 +154,7 @@ theorem scan_facts : ScanN := by
       omega
     have h := hg i hi'
     rw [Nat.zero_add, nthD_eq 0 hr i hi, e] at h
-    have e2 := beq_t h
+    have e2 := Nat.eq_of_beq_eq_true h
     rw [ptC_eq, cP_invC' G1_lt] at e2
     rw [e2]
     exact List.getElem_mem hi'
@@ -175,7 +170,7 @@ theorem scan_facts : ScanN := by
       rcases or_t h with h | h
       · exact absurd h (by decide)
       · obtain ⟨h1, h2⟩ := and_t h
-        refine Or.inr ⟨bit_of h1, ?_⟩
+        refine Or.inr ⟨KS.Fi24ThreeO.testBit_of_bitN h1, ?_⟩
         rcases or_t h2 with h | h
         · obtain ⟨a1, a2, a3, a4⟩ := failB_spec h
           exact Or.inl ⟨hp, _, wq_lt i (by rw [gh_len] at hi; exact hi), a1, a2, a3, a4⟩
@@ -183,7 +178,7 @@ theorem scan_facts : ScanN := by
     · exact Or.inl hp
   ·
     intro x hx
-    have e : (PP &&& ptsM).testBit x = PP.testBit x := by rw [← nland, beq_t q1]
+    have e : (PP &&& ptsM).testBit x = PP.testBit x := by rw [← nland, Nat.eq_of_beq_eq_true q1]
     rw [Nat.testBit_and, hx, Bool.true_and] at e
     by_contra hc
     rw [ptsM_bit' hc] at e

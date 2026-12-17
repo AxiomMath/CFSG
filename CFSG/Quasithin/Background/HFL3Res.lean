@@ -242,8 +242,8 @@ theorem blkW_le_fixV_of_card (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) {D :
   set W := fixV (Subgroup.zpowers (rhoT hK D)) ⊓ blkW n K with hW
   have hWsm : ∀ (c : K) (hc : bar n c = c), ∀ X ∈ W, smulH hc X ∈ W := by
     intro c hc X hX
-    refine ⟨mem_fixV_zpowers_iff.mpr ?_, smulH_mem_blkW hc hX.2⟩
-    rw [rhoT_smulH, mem_fixV_zpowers_iff.mp hX.1]
+    refine ⟨mem_fixV_zpowers_iff_apply.mpr ?_, smulH_mem_blkW hc hX.2⟩
+    rw [rhoT_smulH, mem_fixV_zpowers_iff_apply.mp hX.1]
   intro X hX
   by_contra hXW
   have hXW' : X ∉ W := fun h => hXW h.1
@@ -375,8 +375,8 @@ theorem pow_eq_one_of_large (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
     obtain ⟨D, hD⟩ := pow_mem_linImg hn hK hxN
     have hZ'y : Z' ≤ fixV (Subgroup.zpowers y) := by
       rintro _ ⟨v, hv, rfl⟩
-      refine mem_fixV_zpowers_iff.mpr ?_
-      have h1 : x v = v := mem_fixV_zpowers_iff.mp (hZx hv)
+      refine mem_fixV_zpowers_iff_apply.mpr ?_
+      have h1 : x v = v := mem_fixV_zpowers_iff_apply.mp (hZx hv)
       have h2 : (c * x * c⁻¹) (c v) = c v := by
         show c (x (c⁻¹ (c v))) = c v
         rw [MulAut.inv_apply_self, h1]
@@ -394,7 +394,7 @@ theorem pow_eq_one_of_large (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2)
       rw [hy]
       exact pow_mem hxN _
     have hy2 := pow_eq_one_of_fix_blkW hn hK hyN fun X hX => by
-      have := mem_fixV_zpowers_iff.mp (hble hX)
+      have := mem_fixV_zpowers_iff_apply.mp (hble hX)
       rwa [hD] at this
     rw [hy, ← pow_mul, conj_pow, conj_eq_one_iff] at hy2
     exact hy2

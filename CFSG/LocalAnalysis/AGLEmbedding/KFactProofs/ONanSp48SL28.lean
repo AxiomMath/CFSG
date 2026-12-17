@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.CertF8
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -10,12 +12,10 @@ namespace CFSG.AGLEmbedding.KFactProofs.Sp48
 open CFSG.Quasithin
 open scoped MatrixGroups
 
-theorem fintype_card_gf8 : Fintype.card GF8 = 8 := by decide
-
 noncomputable def gf8Equiv : GaloisField 2 3 ≃+* GF8 :=
   haveI : Fintype (GaloisField 2 3) := Fintype.ofFinite _
   FiniteField.ringEquivOfCardEq (by
-    rw [fintype_card_gf8, ← Nat.card_eq_fintype_card, GaloisField.card 2 3 (by norm_num)]
+    rw [G28.SU.fintype_card_gf8, ← Nat.card_eq_fintype_card, GaloisField.card 2 3 (by norm_num)]
     norm_num)
 
 noncomputable def slCongr {R S : Type*} [CommRing R] [CommRing S] (e : R ≃+* S) :
@@ -25,26 +25,9 @@ noncomputable def slCongr {R S : Type*} [CommRing R] [CommRing S] (e : R ≃+* S
     (MonoidHom.ext fun A => Subtype.ext (Matrix.ext fun i j => e.symm_apply_apply (A i j)))
     (MonoidHom.ext fun A => Subtype.ext (Matrix.ext fun i j => e.apply_symm_apply (A i j)))
 
-theorem center_sl2_eq_bot {F : Type*} [Field F] [CharP F 2] :
-    Subgroup.center SL(2, F) = ⊥ := by
-  ext A
-  rw [Subgroup.mem_bot]
-  constructor
-  · intro hA
-    obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-    have h2 : r ^ 2 = 1 := by simpa using hr
-    have h3 : (r - 1) ^ 2 = 0 := by
-      have h4 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-      linear_combination h2 + (1 - r) * h4
-    have h5 : r = 1 := sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h3)
-    subst h5
-    exact Subtype.ext (by simpa using hrA.symm)
-  · rintro rfl
-    exact Subgroup.one_mem _
-
 noncomputable def slEquivPSL (F : Type*) [Field F] [CharP F 2] : SL(2, F) ≃* PSL(2, F) :=
   QuotientGroup.quotientBot.symm.trans
-    (QuotientGroup.quotientMulEquivOfEq (center_sl2_eq_bot (F := F)).symm)
+    (QuotientGroup.quotientMulEquivOfEq (ShultStronglyClosedTI.linearCover_sl_center_eq_bot (K := F)).symm)
 
 noncomputable def sl28Equiv : SL(2, GF8) ≃* PSL(2, GaloisField 2 3) :=
   (slCongr gf8Equiv.symm).trans (slEquivPSL (GaloisField 2 3))

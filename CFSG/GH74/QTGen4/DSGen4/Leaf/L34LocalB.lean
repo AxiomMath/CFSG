@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.L34LocalA
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.A5Classify
 public import CFSG.GH74.QTGen4.U42.CoordsB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Open.LocalVocabulary_7
+import CFSG.Shared.Quasithin.Background.A1cTransfer
 
 public section
 
@@ -15,27 +18,16 @@ section Sides
 
 variable {G : Type} [Group G]
 
-theorem comm_of_elemAb {Q : Subgroup G} (hQ : IsElemAbelian 2 Q) {a b : G} (ha : a ∈ Q) (hb : b ∈ Q) :
-    a * b = b * a :=
-  congrArg Subtype.val (hQ.1.is_comm.comm (⟨a, ha⟩ : ↥Q) ⟨b, hb⟩)
-
-theorem le_normalizer_pCore (H : Subgroup G) : H ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
-  (Subgroup.le_normalizer).trans (normalizer_le_normalizer_pCoreOf H)
-
-theorem isElemAbelian_of_le {Q E : Subgroup G} (hQ : IsElemAbelian 2 Q) (hE : E ≤ Q) :
-    IsElemAbelian 2 E :=
-  ⟨⟨⟨fun a b => Subtype.ext (comm_of_elemAb hQ (hE a.2) (hE b.2))⟩⟩, fun x hx => hQ.2 x (hE hx)⟩
-
 theorem a5pre_self [Finite G] {L : Subgroup G} (hQe : IsElemAbelian 2 (pCoreOf 2 L))
     (hQc : Nat.card (pCoreOf 2 L) = 16) (hquot : IsL2Quot 2 (oTwoQuot ↥L))
     (hnt : ∃ l ∈ L, ∃ e ∈ pCoreOf 2 L, ⁅l, e⁆ ∉ (⊥ : Subgroup G)) :
     A5Pre L L (pCoreOf 2 L) ⊥ := by
   have hcent : pCoreOf 2 L ≤ Subgroup.centralizer (pCoreOf 2 L : Set G) := fun a ha =>
-    Subgroup.mem_centralizer_iff.mpr fun b hb => comm_of_elemAb hQe hb ha
+    Subgroup.mem_centralizer_iff.mpr fun b hb => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hQe hb ha
   refine
     { le := le_rfl
       norm_L := Subgroup.le_normalizer
-      norm_E := le_normalizer_pCore L
+      norm_E := AGLEmbeddingD2.le_normalizer_twoCore L
       norm_K := fun g _ => by
         rw [Subgroup.mem_normalizer_iff]
         intro h
@@ -43,7 +35,7 @@ theorem a5pre_self [Finite G] {L : Subgroup G} (hQe : IsElemAbelian 2 (pCoreOf 2
       sec := ⟨bot_le, ?_, fun e he => Subgroup.mem_bot.mpr (hQe.2 e he)⟩
       card := ?_
       core := fun q hq e he => Subgroup.mem_bot.mpr
-        (commutatorElement_eq_one_iff_mul_comm.mpr (comm_of_elemAb hQe hq he))
+        (commutatorElement_eq_one_iff_mul_comm.mpr (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hQe hq he))
       quot := hquot
       nontriv := hnt }
   · have : ⁅pCoreOf 2 L, pCoreOf 2 L⁆ = ⊥ := Subgroup.commutator_eq_bot_iff_le_centralizer.mpr hcent
@@ -75,27 +67,6 @@ theorem nontriv_of_natSec [Finite G] {L : Subgroup G} (hnat : NatSec L ⊥ (pCor
   rw [hall, Subgroup.card_bot] at hcard
   norm_num at hcard
 
-theorem card_mul_le_of_inf_bot [Finite G] {C A B : Subgroup G} (hA : A ≤ C) (hB : B ≤ C)
-    (hAB : A ⊓ B = ⊥) : Nat.card A * Nat.card B ≤ Nat.card C := by
-  let f : ↥A × ↥B → ↥C := fun p => ⟨(p.1 : G) * (p.2 : G), C.mul_mem (hA p.1.2) (hB p.2.2)⟩
-  have hinj : Function.Injective f := by
-    rintro ⟨a, b⟩ ⟨a', b'⟩ h
-    have h' : (a : G) * (b : G) = (a' : G) * (b' : G) := congrArg Subtype.val h
-    have hx : (a' : G)⁻¹ * (a : G) = (b' : G) * (b : G)⁻¹ := by
-      calc (a' : G)⁻¹ * (a : G) = (a' : G)⁻¹ * ((a : G) * (b : G)) * (b : G)⁻¹ := by group
-        _ = (a' : G)⁻¹ * ((a' : G) * (b' : G)) * (b : G)⁻¹ := by rw [h']
-        _ = (b' : G) * (b : G)⁻¹ := by group
-    have hmem : (a' : G)⁻¹ * (a : G) ∈ A ⊓ B :=
-      ⟨A.mul_mem (A.inv_mem a'.2) a.2, by rw [hx]; exact B.mul_mem b'.2 (B.inv_mem b.2)⟩
-    rw [hAB, Subgroup.mem_bot] at hmem
-    have hae : (a : G) = a' := (inv_mul_eq_one.mp hmem).symm
-    have hbe : (b : G) = b' := by
-      have h2 : (a : G) * (b : G) = (a : G) * (b' : G) := by rw [h', hae]
-      exact mul_left_cancel h2
-    exact Prod.ext (Subtype.ext hae) (Subtype.ext hbe)
-  have := Nat.card_le_card_of_injective f hinj
-  rwa [Nat.card_prod] at this
-
 theorem split_of_sylow [Finite G] {H T R' : Subgroup G} (hT : IsSylowTwoOf T H) (hT64 : Nat.card T = 64)
     (hQT : pCoreOf 2 H ≤ T) (hQe : IsElemAbelian 2 (pCoreOf 2 H)) (hQc : Nat.card (pCoreOf 2 H) = 16)
     (hR'T : R' ≤ T) (hR'e : IsElemAbelian 2 R') (hR'c : Nat.card R' = 16)
@@ -114,8 +85,8 @@ theorem split_of_sylow [Finite G] {H T R' : Subgroup G} (hT : IsSylowTwoOf T H) 
   have hQH : pCoreOf 2 H ≤ H := CFSG.LieType.BorelTits.pCoreOf_le 2 H
   have hQp : IsPGroup 2 (pCoreOf 2 H) := CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H
   obtain ⟨A, hAH, hAV, hVA⟩ :=
-    CFSG.GH74.QTGen4.U42.gaschutzSplitU hQH hQT hT.1 (fun h hh v hv => conj_mem_pCoreOf (Subgroup.le_normalizer hh) hv)
-      hQp (fun a ha b hb => comm_of_elemAb hQe ha hb) hT.2.1 hT.2.2 hK0T hinf hdec
+    CFSG.GH74.QTGen4.U42.gaschutzSplitU hQH hQT hT.1 (fun h hh v hv => LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.hypPCore_conj_pCoreOf (Subgroup.le_normalizer hh) hv)
+      hQp (fun a ha b hb => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hQe ha hb) hT.2.1 hT.2.2 hK0T hinf hdec
   exact ⟨A, hAH, hAV, hVA⟩
 
 theorem card_inf_four [Finite G] {M M' T0 : Subgroup G} (hT64 : Nat.card T0 = 64)
@@ -129,8 +100,8 @@ theorem card_inf_four [Finite G] {M M' T0 : Subgroup G} (hT64 : Nat.card T0 = 64
   have hxM : x ∈ M := hxMM.1
   have hxM' : x ∈ M' := hxMM.2
   have hxE : ∀ e ∈ pCoreOf 2 M ⊓ pCoreOf 2 M', x * e * x⁻¹ ∈ pCoreOf 2 M ⊓ pCoreOf 2 M' := fun e he =>
-    ⟨conj_mem_pCoreOf (Subgroup.le_normalizer hxM) he.1, conj_mem_pCoreOf (Subgroup.le_normalizer hxM') he.2⟩
-  have hEe : IsElemAbelian 2 (pCoreOf 2 M ⊓ pCoreOf 2 M') := isElemAbelian_of_le hQe inf_le_left
+    ⟨LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.hypPCore_conj_pCoreOf (Subgroup.le_normalizer hxM) he.1, LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.hypPCore_conj_pCoreOf (Subgroup.le_normalizer hxM') he.2⟩
+  have hEe : IsElemAbelian 2 (pCoreOf 2 M ⊓ pCoreOf 2 M') := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hQe inf_le_left
   have hx3' : x ^ 3 = 1 := by rw [← hx3]; exact pow_orderOf_eq_one x
   have hff : ∀ e ∈ pCoreOf 2 M ⊓ pCoreOf 2 M', x * e * x⁻¹ = e → e = 1 := by
     intro e he hfix
@@ -140,7 +111,7 @@ theorem card_inf_four [Finite G] {M M' T0 : Subgroup G} (hT64 : Nat.card T0 = 64
         _ = x * e := by group
     have hb : ⁅e, x⁆ ∈ (⊥ : Subgroup G) := Subgroup.mem_bot.mpr hcomm
     exact Subgroup.mem_bot.mp (hNat x hxM hx3 e he.1 hb)
-  have hmod := card_modEq_one_of_fixedPointFree hEe hx3' hxE hff
+  have hmod := OddStandard.SmallF3.HarrisU33.L34Z.card_modEq_one_of_fixedPointFree_aux hEe hx3' hxE hff
   have hdvd : Nat.card ↥(pCoreOf 2 M ⊓ pCoreOf 2 M') ∣ 2 ^ 4 := by
     rw [show (2 : ℕ) ^ 4 = 16 by norm_num, ← hQc]
     exact Subgroup.card_dvd_of_le inf_le_left
@@ -272,7 +243,7 @@ theorem alpha_beta {Y : Type} [Group Y] [Finite G] {L K : Subgroup G} {M K' : Su
   intro k q q' hq'
   have A1 := FL.act (iL k) q q' hq'
   let e2 : ↥(pCoreOf 2 M) := ⟨(f k : Y) * (β q : Y) * (f k : Y)⁻¹,
-    conj_mem_pCoreOf (Subgroup.le_normalizer (hK'M (f k).2)) (β q).2⟩
+    LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.hypPCore_conj_pCoreOf (Subgroup.le_normalizer (hK'M (f k).2)) (β q).2⟩
   have A2 := FM.act (iM (f k)) (β q) e2 rfl
   have key : Multiplicative.toAdd (FM.φ (β q')) = Multiplicative.toAdd (FM.φ e2) := by
     calc Multiplicative.toAdd (FM.φ (β q')) = Multiplicative.toAdd (FL.φ q') := by rw [hβ q']

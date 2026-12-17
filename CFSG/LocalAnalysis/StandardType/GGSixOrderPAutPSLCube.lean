@@ -48,6 +48,9 @@ import CFSG.Quasithin.Background.G1Basic
 import CFSG.StronglyEmbedded.UniqueCoset
 import Certificates.Kernel.J4Count.Cent11Base
 import Certificates.Kernel.J4Count.Fix11
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -108,9 +111,9 @@ theorem ggPsiInnerDiag_sl_of_cube_of_card_eq_two_or_four
   intro σ
   rcases hF with hF | hF
   · have hσ : σ = 1 := RingEquiv.ext fun x => by
-      rcases OrthRest.eq_zero_or_eq_one_of_card_two hF x with rfl | rfl <;> simp
+      rcases eq_zero_or_one_of_card_two hF x with rfl | rfl <;> simp
     rw [hσ, one_mul]
   · simpa only [pow_two] using
-      CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs256q.ringEquiv_sq_eq_one_of_card_four hF σ
+      ringEquiv_sq_eq_one hF σ
 
 end CFSG.StandardType

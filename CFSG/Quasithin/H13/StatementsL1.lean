@@ -144,3 +144,22 @@ open CFSG.Assembly.LowTwoRank (StatedLieTag StatedLieAdmissible)
           ¬ H ≤ Subgroup.normalizer (T : Set G)
 
 end CFSG.Quasithin.H13
+
+end
+
+namespace CFSG.Quasithin.H13.Hyp14310One
+open CFSG.Open
+open CFSG.Blueprint
+open scoped IsMulCommutative
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem qt13Excluded_of_alt (hA : Alt12_2_2 G) : QT13Excluded G := by
+  rcases hA with ⟨t, n, f, hf, -, hadm, hL⟩ | hU | hM22 | hM23 | hJ4
+  · exact Or.inl ⟨t, n, f, hf, hadm, hL⟩
+  · exact Or.inl ⟨.PSU, 5, 2, le_rfl, ⟨Nat.prime_two, by norm_num, by norm_num, by decide⟩, hU⟩
+  · exact Or.inr (Or.inr (Or.inr (Or.inl hM22)))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl hM23))))
+  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr hJ4))))))
+
+end CFSG.Quasithin.H13.Hyp14310One

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.L3YC.L3YCRow4A
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.L3YC.L3YCClassIIRows
 public import CFSG.RankThree.PartOne.S11b.Sec109SylowTransport
+import CFSG.Adapters.StatedSLTwoField
 
 public section
 
@@ -79,7 +80,7 @@ theorem transfer4 {K B : Subgroup Y} (hBK : B ≤ K)
     by_cases hXB : X ≤ B
     · exact Or.inl (le_antisymm hXB hBX)
     · right
-      obtain ⟨x, hxX, hxB⟩ := IsConcreteLE.not_le_iff_exists.mp hXB
+      obtain ⟨x, hxX, hxB⟩ := not_le_iff_exists_mem_notMem.mp hXB
       refine le_antisymm hXK fun h hhK => ?_
       rcases hdouble' x (hXK hxX) hxB h hhK with hh | ⟨a, ha, b, hb, rfl⟩
       · exact hBX hh
@@ -88,10 +89,10 @@ theorem transfer4 {K B : Subgroup Y} (hBK : B ≤ K)
 theorem ne_of_L4 {K P B : Subgroup Y} (hK4 : IsPSL 4 2 1 ↥K) (hBP : B = perfectCore P)
     (hB3 : IsPSL 3 2 1 (ModO2 B)) : P ≠ K := by
   intro hPK
-  obtain ⟨e⟩ := CFSG.RankThree.PartOne.Sec109.exists_mulEquiv_sl_two hK4
+  obtain ⟨e⟩ := StatedAPI.nonempty_mulEquiv_specialLinear_zmod_two_of_psl hK4
   have hperf : Group.IsPerfect ↥K := by
     have : Group.IsPerfect (SpecialLinearGroup (Fin 4) (ZMod 2)) :=
-      CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := ZMod 2) (n := 4)
+      ClassicalModels.specialLinear_isPerfect_of_three_le (K := ZMod 2) (n := 4)
         (by norm_num)
     exact Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
   have hKK : ⁅K, K⁆ = K := Subgroup.isPerfect_iff.mp hperf
@@ -102,7 +103,7 @@ theorem ne_of_L4 {K P B : Subgroup Y} (hK4 : IsPSL 4 2 1 ↥K) (hBP : B = perfec
   have h1 : Nat.card ↥B = Nat.card (ModO2 B) * Nat.card (CFSG.pCore 2 ↥B) :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥B)
   obtain ⟨a, ha⟩ := (IsPGroup.iff_card.mp (CFSG.pCore_isPGroup (G := ↥B) (p := 2)))
-  rw [card_L32 hB3, ha, hBK, hcardK] at h1
+  rw [S153H.card_psl_three_two hB3, ha, hBK, hcardK] at h1
   have h5 : 5 ∣ 2 ^ a := by
     have : 2 ^ a = 120 := by omega
     rw [this]; norm_num
@@ -114,7 +115,7 @@ theorem l4_parabolic_data {K P B : Subgroup Y} (hK4 : IsPSL 4 2 1 ↥K) (hpar : 
     Nat.card ↥B = 1344 ∧ (∀ X : Subgroup Y, B ≤ X → X ≤ K → X = B ∨ X = K) ∧
       (∀ g ∈ K, g ∉ B → ∀ h ∈ K, h ∈ B ∨ ∃ a ∈ B, ∃ b ∈ B, h = a * g * b) := by
   classical
-  obtain ⟨ψ⟩ := CFSG.RankThree.PartOne.Sec109.exists_mulEquiv_sl_two hK4
+  obtain ⟨ψ⟩ := StatedAPI.nonempty_mulEquiv_specialLinear_zmod_two_of_psl hK4
   have hPK : P ≠ K := ne_of_L4 hK4 hBP hB3
   have hBP' : B ≤ P := hBP ▸ perfectCore_le P
   have hBK : B ≤ K := hBP'.trans hpar.1

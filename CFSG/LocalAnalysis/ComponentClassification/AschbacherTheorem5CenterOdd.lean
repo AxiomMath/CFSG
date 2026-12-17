@@ -6,6 +6,7 @@ public import CFSG.CharacterTheory.TwoRankLowerBound.RankOneClassification
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Hyp
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Semisimple
 public import CFSG.LocalAnalysis.SectionRank.SubgroupRank
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public noncomputable section
 
@@ -48,7 +49,7 @@ theorem two_element_mem_commutator (D : Subgroup G)
       (QuotientGroup.eq_one_iff c).mpr hc
     rw [map_mul, map_inv, hcone, inv_one, one_mul]
   have hone : QuotientGroup.mk' (commutator (aschbacherThm5Preimage D Abar)) w = 1 := by
-    apply eq_one_of_two_pow_of_odd (k := k) (n := Nat.card (aschbacherThm5Core D))
+    apply eq_one_of_pow_two_pow_of_pow_odd (i := k) (n := Nat.card (aschbacherThm5Core D))
     · rw [← map_pow, hw, map_one]
     · exact core_odd D
     · rw [hmk, ← map_pow, hodd, map_one]

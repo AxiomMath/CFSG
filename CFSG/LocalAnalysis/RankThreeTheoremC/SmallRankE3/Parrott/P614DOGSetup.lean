@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614CEPlane
 import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614CEOmega
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank627Lines
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank65Plane
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -67,19 +68,19 @@ theorem exists_data278 (k278 : KFact278L34) {P : Sylow 3 G} {M : Subgroup G} {x 
     calc 27 = 3 ^ 3 := by norm_num
       _ ≤ 3 ^ n := Nat.pow_le_pow_right (by norm_num) hn3
   have hH2 : CFSG.Open.pRank 3 H = 2 := le_antisymm hyp.optimal.pRank_le
-    (le_pRank_of_isElemAbelian Nat.prime_three hBH hpl.isElemAbelian hpl.card_eq)
+    (GLTheoremA.S11.y10xE_le_pRank Nat.prime_three hBH hpl.isElemAbelian hpl.card_eq)
   obtain ⟨U, hUQ, hUe, hUc, hUr⟩ := P614CE.sit_exists_plane_centralizer_three hsit hQp hQM hBQ
     hpl.isElemAbelian hpl.card_eq hqQ hq3 hqB
   have hnc : ∀ g ∈ H, B.map (MulAut.conj g).toMonoidHom ≠ U := by
     intro g _ hgU
     have hxU : g * x * g⁻¹ ∈ U := by
       rw [← hgU]
-      exact ⟨x, mem_sup_left (mem_zpowers x), rfl⟩
+      exact ⟨x, Subgroup.mem_sup_left (mem_zpowers x), rfl⟩
     have hx1 : g * x * g⁻¹ ≠ 1 := fun h => hyp.point.ne_one (conj_eq_one_iff.mp h)
     have h3 := hUr _ hxU hx1
     have h2 : CFSG.Open.pRank 3 (M ⊓ centralizer ({g * x * g⁻¹} : Set G)) ≤ 2 := by
       refine (pRank_mono 3 Nat.prime_three.one_lt inf_le_right).trans ?_
-      rw [P614CE.centralizer_conj_singleton, pRank_map_automorphism 3 Nat.prime_three.one_lt]
+      rw [centralizer_conj_eq, pRank_map_automorphism 3 Nat.prime_three.one_lt]
       exact P614CE.sit_pRank_centralizer_point_le_two hsit
     omega
   have hcentZ : ∀ w ∈ Q, w ^ 3 = 1 → w ≠ 1 → (∀ q ∈ Q, q * w = w * q) → w ∈ zpowers z := by
@@ -114,7 +115,7 @@ theorem exists_data278 (k278 : KFact278L34) {P : Sylow 3 G} {M : Subgroup G} {x 
     rw [hzw, ← hj, ← conj_zpow]
     exact zpow_mem hgzZ j
   have hzc : ∀ g ∈ Q, g * z = z * g := by
-    have : Nontrivial ↥Q := ⟨⟨⟨z, hBQ (mem_sup_right (mem_zpowers z))⟩, 1, fun h =>
+    have : Nontrivial ↥Q := ⟨⟨⟨z, hBQ (Subgroup.mem_sup_right (mem_zpowers z))⟩, 1, fun h =>
       hyp.central.ne_one (congrArg Subtype.val h)⟩⟩
     have hQp' : IsPGroup 3 ↥Q := hQp
     have : Nontrivial (center ↥Q) := hQp'.center_nontrivial
@@ -148,7 +149,7 @@ theorem exists_data278 (k278 : KFact278L34) {P : Sylow 3 G} {M : Subgroup G} {x 
     · subst hRU'
       exact normalizer_le_of_le_of_two_le_pRank hS hyp.u0 hsit'.mem_sigmaA
         hsit'.isCoreMaxLocal (elementary_isPGroup 3 R hUe) (hUQ.trans hQM)
-        (le_pRank_of_isElemAbelian Nat.prime_three le_rfl hUe hUc) hg.1
+        (GLTheoremA.S11.y10xE_le_pRank Nat.prime_three le_rfl hUe hUc) hg.1
     ·
       have hRc : Nat.card R = 3 := by
         obtain ⟨k, hk2, hk⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp
@@ -182,7 +183,7 @@ theorem exists_data278 (k278 : KFact278L34) {P : Sylow 3 G} {M : Subgroup G} {x 
   have hKH : CFSG.Open.IsKGroup ↥H :=
     CFSG.AGLEmbedding.catalogSimpleSections_iff_isKGroup.mp
       (CFSG.AGLEmbedding.catalogSimpleSections_of_isKProper hS.kProper H
-        (twoLocal_ne_top hS.nonab H hyp.optimal.ext.pair.isTwoLocal))
+        (RankThreeEvenClassification.Helpers.twoLocal_ne_top hS.nonab H hyp.optimal.ext.pair.isTwoLocal))
   obtain ⟨K, hKX, hKn, -, -, hKmax, hcov, hiso, -⟩ := k278 G H Q B U (H ⊓ M) hKH hH2 hQsyl
     (P614CE.isCyclic_center_of_pRank_le_two hH2.le hQH hQp hBQ hpl.isElemAbelian hpl.card_eq
       hqQ hq3 hqB)

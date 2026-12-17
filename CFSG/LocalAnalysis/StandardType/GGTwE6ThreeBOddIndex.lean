@@ -11,6 +11,7 @@ public import CFSG.RankThree.PartOne.KE.ConjRootSpan
 public import CFSG.LieType.HighestRoot.CentTrialityMain
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoOddLieDefs
 public import CFSG.Quasithin.Background.G64SymCase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -78,7 +79,7 @@ theorem mem_rootSpan_of_mem_toralCentralizer_of_two_pow
       Set (ModGL τ L)) := hxR
   rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hT] at hx'
   obtain ⟨t, ht, s, hs, rfl⟩ := hx'
-  obtain ⟨s', hs', h⟩ := CFSG.Quasithin.H13.Lem16A8.exists_pow_mul_eq (hT ht) hs (2 ^ k)
+  obtain ⟨s', hs', h⟩ := exists_pow_mul_eq_pow_mul (hT ht) hs (2 ^ k)
   rw [h] at hxk
   have htp : t ^ (2 ^ k) ∈ rootSpan τ L (rootCharKernel a) := by
     rw [eq_inv_of_mul_eq_one_left hxk]
@@ -176,7 +177,7 @@ theorem isSimpleGroup_CQ_d4
     IsSimpleGroup (CQ σ i) ∧ Group.IsPerfect (CQ σ i) ∧ LieModel (CQ σ i) .POmegaPlus 4 2 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hfin, hcard⟩ :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.finite_card_fixSubfield (r := 2) (n := 1)
+    HardMathSupport.Timmesfeld.LangTorus.outer_fixSubfield_card (r := 2) (n := 1)
       one_pos σ (fun c => by rw [hσ, pow_one])
   have : Finite (fixSubfield σ) := hfin
   have : CharP (fixSubfield σ) 2 :=

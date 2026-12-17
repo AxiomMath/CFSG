@@ -85,7 +85,7 @@ theorem tau_lft (g : SL3) : tauM * lft g * tauM = rgt (sigma3 g) := by
     change tauM * lft (gen3 s) * tauM = rgt (sigma3 (gen3 s))
     rw [hg, lft_st3 hne, sigma3_st3 hne, rgt_st3 (Ne.symm hne), code_frobF4, code_coefOf, tauM,
       ← toMat_bmul, ← toMat_bmul]
-    have := tlCheck_eq_true
+    have := CertificateChecks.Batch3702.tlCheck_eq_true_3
     simp only [tlCheck, List.all_eq_true, List.mem_finRange, beq_iff_eq, true_implies] at this
     rw [toMat_bmul, toMat_bmul, Matrix.mul_assoc, ← toMat_bmul, ← toMat_bmul, this s]
   exact DFunLike.congr_fun h g
@@ -120,7 +120,7 @@ theorem rhoA_gL {m : ℕ} (hm : m < 4) :
 
 theorem candX1_eq {m : ℕ}
     (hm : m < 4) : toMat 18 18 (candXBits 1 m) = rgt (cL m) * kact (gL m) := by
-  have h := lIdCheck_eq_true
+  have h := CertificateChecks.Batch3702.lIdCheck_eq_true_2
   simp only [lIdCheck, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   rw [h m hm, toMat_bmul, toMat_bd9_self, kact_eq_rhoN, rhoA_gL hm, cL, rgt_st3 lTr_ne]
   congr 3
@@ -131,7 +131,7 @@ theorem st3_mem_of_gen' {N : Subgroup SL3} {a b : Fin 3} (hab : a ≠ b)
   have hω : st3 a b F4.ω ∈ N := by
     have := mul_mem h1 h3
     rw [st3_mul_st3 hab] at this
-    have e : (1 : F4) + ⟨3⟩ = F4.ω := f4_ext rfl
+    have e : (1 : F4) + ⟨3⟩ = F4.ω := Quasithin.F112R.St84.Heis.F4.ext_code rfl
     rwa [e] at this
   exact st3_mem_of_gen hab h1 hω c
 
@@ -141,8 +141,6 @@ variable {Γ : Type*} [Group Γ] {W : Type*} [AddCommGroup W] [Module (ZMod 2) W
 variable {π : Γ →* (W →ₗ[ZMod 2] W)} {θ : SL3 →* Γ} {τW : W →ₗ[ZMod 2] W}
   {ι : (Fin 9 → ZMod 2) →ₗ[ZMod 2] W} {D : Subgroup Γ} {W₀ V : Submodule (ZMod 2) W}
   {τ : Γ →* Γ} {e : W ≃ₗ[ZMod 2] (Fin (9 + 9) → ZMod 2)}
-
-theorem kact_eq_lft_rgt (g : SL3) : kact g = lft g * rgt (sigma3 g) := kact_apply g
 
 theorem conj_rgt (x y b : SL3) :
     lft x * rgt y * rgt b * (lft x⁻¹ * rgt y⁻¹) = rgt (y * b * y⁻¹) := by
@@ -175,7 +173,7 @@ theorem exists_liftL (hK : ∀ g, matOfN e (π (θ g)) = rhoN (rhoA g)) {d : ℕ
       rwa [coe_fU, hρR] at this
     refine ⟨θ (sigma3 y) * γ * θ (sigma3 y)⁻¹, Units.ext ?_⟩
     rw [map_mul, map_mul, Units.val_mul, Units.val_mul, coe_fU, coe_fU, coe_fU, hKθ, hKθ, hγ', hρR,
-      kact_eq_lft_rgt, kact_eq_lft_rgt, sigma3_sigma3]
+      CFSG.EvenSmallLie.UnitarySix.YamadaN2.kact_apply, CFSG.EvenSmallLie.UnitarySix.YamadaN2.kact_apply, sigma3_sigma3]
     rw [show sigma3 (sigma3 y)⁻¹ = y⁻¹ by rw [map_inv, sigma3_sigma3], conj_rgt]
   have hc : ∀ m < 4, cL m ∈ N := fun m hm => by
     refine ⟨d m * (θ (gL m))⁻¹, Units.ext ?_⟩
@@ -199,7 +197,7 @@ theorem exists_liftL (hK : ∀ g, matOfN e (π (θ g)) = rhoN (rhoA g)) {d : ℕ
     refine ⟨θ g * γ⁻¹, Units.ext ?_⟩
     have hγ' : (f γ⁻¹).val = rgt (sigma3 g)⁻¹ := by
       rw [map_inv, hγ, ← map_inv]; rfl
-    rw [map_mul, Units.val_mul, hγ', coe_fU, hKθ, kact_eq_lft_rgt, Matrix.mul_assoc, ← map_mul,
+    rw [map_mul, Units.val_mul, hγ', coe_fU, hKθ, CFSG.EvenSmallLie.UnitarySix.YamadaN2.kact_apply, Matrix.mul_assoc, ← map_mul,
       mul_inv_cancel, map_one, Matrix.mul_one]
     rfl
   obtain ⟨ψ, hψ⟩ := exists_hom_comp_eq_of_odd_center (F := CFSG.Fischer.F4) (m := 2)
@@ -247,7 +245,7 @@ theorem R3bHyp.concl_L [Finite Γ] (h : R3bHyp π θ τW ι D W₀ V τ) (he : m
         (Matrix (Fin (9 + 9)) (Fin (9 + 9)) (ZMod 2))ˣ) :
           Matrix (Fin (9 + 9)) (Fin (9 + 9)) (ZMod 2))
         = lft g * rgt (sigma3 g) := by rw [Units.val_mul, hfψ, hconj]
-    rw [e1, coe_fU, hKθ, kact_eq_lft_rgt]
+    rw [e1, coe_fU, hKθ, CFSG.EvenSmallLie.UnitarySix.YamadaN2.kact_apply]
   have hd' : ∀ n < 4, fU e π (d n) = fU e π (ψ (gL n)) *
       (TU * fU e π (ψ (sigma3 (cL n * sigma3 (gL n)))) * TU⁻¹) := fun n hn => by
     ext1
@@ -256,7 +254,7 @@ theorem R3bHyp.concl_L [Finite Γ] (h : R3bHyp π θ τW ι D W₀ V τ) (he : m
           Matrix (Fin (9 + 9)) (Fin (9 + 9)) (ZMod 2))
         = lft (gL n) * rgt (cL n * sigma3 (gL n)) := by
       rw [Units.val_mul, hfψ, hconj, sigma3_sigma3]
-    rw [e1, coe_fU, hX n hn, candX1_eq hn, kact_eq_lft_rgt, map_mul, ← Matrix.mul_assoc,
+    rw [e1, coe_fU, hX n hn, candX1_eq hn, CFSG.EvenSmallLie.UnitarySix.YamadaN2.kact_apply, map_mul, ← Matrix.mul_assoc,
       ← lft_rgt_comm, Matrix.mul_assoc]
   refine concl_of_assemble τ (fU e π) TU ψ θ h.ττ (by rw [hfk]; exact hKc) (by rw [hfk]; exact hKo)
     (fun g hg hτ => h.Kr g (by rw [hfk] at hg; exact hg) hτ) (h.fU_τ he) hcomm hsc hθ h.τK

@@ -44,7 +44,7 @@ theorem k1419ClsTransJ_holds : K1419ClsTransJFact := by
   have hJq : CFSG.Open.IsQuasisimple (PQuot 3 J) := isQuasisimple_pQuot_of_glaPComponent hp hJ
   have hJ'q : CFSG.Open.IsQuasisimple (PQuot 3 (J.map π)) :=
     isQuasisimple_pQuot_of_glaPComponent hp hcomp
-  have hB : Nontrivial (PQuot 3 (J.map π)) := isQuasisimple_nontrivial hJ'q
+  have hB : Nontrivial (PQuot 3 (J.map π)) := ComponentClassification.Quasisimple.nontrivial hJ'q
   let φ : ↥J →* ↥(J.map π) := π.subgroupMap J
   have hφ : Function.Surjective φ := π.subgroupMap_surjective J
   have hkerle : (pQuotMapOfSurjective hp φ hφ).ker ≤ Subgroup.center (PQuot 3 J) :=

@@ -20,10 +20,6 @@ section Rank
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ : Subgroup G} {t : G}
   {N₁ N₂ : Subgroup (MulAut ↥(VZ T M))} {g : G} {s : ℕ} {y t₁ : G}
 
-theorem rk_eq_of_card {W : Type*} [Group W] {n : ℕ} (h : Nat.card W = 2 ^ n) : rk W = n := by
-  unfold rk
-  rw [h, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
-
 theorem map_phi_top_eq_Pt (cx : Ctx15350 T Mc M V₁ V₂ t) (c : Chain15359 cx N₁ N₂ g s y t₁)
     {a : G} (ha : a ∈ VZ T M) (haU : a ∉ UH153 T M V₁ Mc) (hN : a ∈ S153E57.NZ T) :
     letI : CommGroup ↥(tildeOf (quasithinOmegaOneCenter T) (UH153 T M V₁ Mc)) :=
@@ -60,11 +56,11 @@ theorem rho_a_mem_K (cx : Ctx15350 T Mc M V₁ V₂ t) (c : Chain15359 cx N₁ N
     rw [← hX, ← S153E58.commIn153_top_eq_commV]
     exact S153E58.commIn153_eq_Pt cx c.toChain15356
   have hrkP : rk ↥(S153E58.Pt T M V₁ Mc) = 2 := by
-    refine rk_eq_of_card (n := 2) ?_
+    refine LocalAnalysis.UniquenessCase.PartTwo.s16c1610_rk_of_card_two_pow (k := 2) ?_
     rw [S153E58.card_Pt cx c.toChain15356]
     norm_num
   have hrkU : rk ↥(S153E59.UT T M V₁ Mc) = 6 := by
-    refine rk_eq_of_card (n := 6) ?_
+    refine LocalAnalysis.UniquenessCase.PartTwo.s16c1610_rk_of_card_two_pow (k := 6) ?_
     have h := S153E57.card_tilde cx c.toChain15356
     rw [c.h58.two_s] at h
     exact h

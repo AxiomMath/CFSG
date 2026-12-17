@@ -56,16 +56,11 @@ theorem coordE_gensL (i : Fin 6) (v : Vec6) (hv : v 5 = 0) :
   revert i
   decide +kernel
 
-theorem gensL_apply_five (i : Fin 6) (v : Vec6) : ((gensL i).mulVec v) 5 = v 5 := by
-  revert v
-  revert i
-  decide +kernel
-
 theorem closureL_apply_five {g : Mat6} (hg : g ∈ closureL) (v : Vec6) : (g.mulVec v) 5 = v 5 := by
   induction hg using Submonoid.closure_induction generalizing v with
   | mem g hg =>
     obtain ⟨i, rfl⟩ := hg
-    exact gensL_apply_five i v
+    exact gensL_five i v
   | one => simp
   | mul g h _ _ ihg ihh =>
     rw [← Matrix.mulVec_mulVec, ihg, ihh]
@@ -96,3 +91,40 @@ end E6Dep
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType.E6Dep
+
+public theorem vec_eq_smul_xs_add_smul_xx : ∀ u : Vec6,
+    u 0 = 0 → u 1 = 0 → u 2 = 0 → u 3 = 0 → u = u 4 • xs + u 5 • xx := by
+  decide +kernel
+
+end CFSG.StandardType.E6Dep
+
+namespace CFSG.StandardType.E6Dep
+
+public theorem gensL_mulVec_xx (i : Fin 6) :
+    (gensL i).mulVec (Pi.single 5 (1 : ZMod 3)) = Pi.single 5 (1 : ZMod 3) := by
+  revert i
+  decide +kernel
+
+end CFSG.StandardType.E6Dep
+
+namespace CFSG.StandardType.E6Dep
+
+public theorem closureL_fix_x {g : Mat6} (hg : g ∈ closureL) :
+    g.mulVec (Pi.single 5 (1 : ZMod 3)) = Pi.single 5 (1 : ZMod 3) := by
+  induction hg using Submonoid.closure_induction with
+  | mem g hg =>
+    obtain ⟨i, rfl⟩ := hg
+    revert i
+    decide +kernel
+  | one => rw [Matrix.one_mulVec]
+  | mul g h _ _ ihg ihh => rw [← Matrix.mulVec_mulVec, ihh, ihg]
+
+end CFSG.StandardType.E6Dep
+
+namespace CFSG.StandardType.E6Dep
+
+public theorem xx_eq_single : (xx : Vec6) = Pi.single 5 1 := by decide +kernel
+
+end CFSG.StandardType.E6Dep

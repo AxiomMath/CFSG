@@ -10,6 +10,7 @@ import CFSG.FeitThompson.OddOrderTheorem
 import CFSG.RankThree.PartTwo.Sec21.StronglyEmbedded
 import CFSG.RankThree.PartTwo.Sec5.Bender.Core
 import CFSG.GroupTheory.CentralizeSolvableOfPCores
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -46,7 +47,7 @@ theorem commutator_layerLift_pCoreOf_eq_bot (k : Sec7Core4 G) {H : Subgroup G}
     rw [hKcard]
     exact CFSG.pPrimeCore_coprime_card
   have hHK : H ≤ Subgroup.normalizer (K : Set G) :=
-    CFSG.ABGLocalTools.le_normalizer_map_subtype H K₀
+    le_normalizer_map_subtype' H K₀
   have hHR : H ≤ Subgroup.normalizer (R : Set G) :=
     hHK.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf q K)
   have hJR : J ≤ Subgroup.normalizer (R : Set G) := (layerLift_le k.p H).trans hHR
@@ -59,14 +60,14 @@ theorem commutator_layerLift_pCoreOf_eq_bot (k : Sec7Core4 G) {H : Subgroup G}
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have h2R : 2 ∣ Nat.card R := by
       rw [← hqeq]
-      exact CFSG.RankThree.PartTwo.Sec21.dvd_card_of_isPGroup_ne_bot hRq hRne
+      exact dvd_card_of_isPGroup hRq hRne
     have h2K : 2 ∣ Nat.card K := h2R.trans (Subgroup.card_dvd_of_le hRK)
     exact Nat.not_even_iff_odd.mpr hKodd (even_iff_two_dvd.mpr h2K)
   have hqp : q ≠ k.p := by
     intro hqeq
     have hpR : k.p ∣ Nat.card R := by
       rw [← hqeq]
-      exact CFSG.RankThree.PartTwo.Sec21.dvd_card_of_isPGroup_ne_bot hRq hRne
+      exact dvd_card_of_isPGroup hRq hRne
     have hpK : k.p ∣ Nat.card K := hpR.trans (Subgroup.card_dvd_of_le hRK)
     exact (hp.coprime_iff_not_dvd).mp hKcop hpK
   obtain ⟨D, hDR, hDN, hDexp, hDcl, hDfaith⟩ :=
@@ -273,7 +274,7 @@ theorem step75_of_coverActsTriviallyOnSmall (k : Sec7Core4 G)
     exact k.odd_card_pPrimeCore_of_not_le hH.not_le hH.two_le_pRank
   have hKsolv : Group.IsSolvable ↥K := CFSG.FeitThompson.isSolvable_of_odd_natCard ↥K hKodd
   have hJK : layerLift k.p H ≤ Subgroup.normalizer (K : Set G) :=
-    (layerLift_le k.p H).trans (CFSG.ABGLocalTools.le_normalizer_map_subtype H K₀)
+    (layerLift_le k.p H).trans (le_normalizer_map_subtype' H K₀)
   exact CFSG.GroupTheory.commutator_eq_bot_of_forall_pCoreOf hKsolv
     (commutator_layerLift k.p H) hJK
     (fun q hq => commutator_layerLift_pCoreOf_eq_bot k hH (hB H hH) hq)

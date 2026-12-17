@@ -105,7 +105,7 @@ theorem uc22p2014e_nonempty_mulEquiv {p : ℕ} (hp : p.Prime) {A B L : Subgroup 
     ext k
     simp only [hf₁, hf₂, MonoidHom.mem_ker, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq_one_iff]
-    rw [hA, ← CFSG.mem_openPCoreOf_iff, ← CFSG.mem_openPCoreOf_iff]
+    rw [hA, ← RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff, ← RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff]
     simp only [Subgroup.coe_inclusion]
     exact ⟨fun h => CFSG.GroupTheory.inf_pCoreOf_le_pCoreOf 2 hAB ⟨hopp k.2, h⟩,
       fun h => CFSG.GroupTheory.pCoreOf_le_pCoreOf_of_le_normalizer 2 hAB hBA h⟩

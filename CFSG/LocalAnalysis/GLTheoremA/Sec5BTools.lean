@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.Lemma48
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5A
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -28,36 +31,6 @@ theorem isCyclic_of_forall_conj_mem {S P : Subgroup G} (hP : IsCyclic P) (w : G)
   have h2 : w⁻¹ * (a : G) * w = w⁻¹ * (b : G) * w := h1
   exact Subtype.ext (by simpa using h2)
 
-theorem isElemAbelian_zpowers {p : ℕ} {a : G} (ha : a ^ p = 1) :
-    IsElemAbelian p (Subgroup.zpowers a) := by
-  refine ⟨inferInstance, fun g hg => ?_⟩
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ha, one_zpow]
-
-theorem mem_centralizer_zpowers_of_comm {a b : G} (hab : a * b = b * a) :
-    a ∈ Subgroup.centralizer (Subgroup.zpowers b : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro h hh
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
-  exact (Commute.zpow_left (show Commute b a from hab.symm) k).eq
-
-theorem mem_normalizer_zpowers_of_comm {a b : G} (hab : a * b = b * a) :
-    a ∈ Subgroup.normalizer (Subgroup.zpowers b : Set G) :=
-  Subgroup.centralizer_le_normalizer _ (mem_centralizer_zpowers_of_comm hab)
-
-theorem mem_centralizer_of_le_centralizer {D : Subgroup G} {b : G}
-    (h : D ≤ Subgroup.centralizer ({b} : Set G)) : b ∈ Subgroup.centralizer (D : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro d hd
-  exact Subgroup.mem_centralizer_singleton_iff.1 (h hd)
-
-theorem mem_normalizer_inf_of_mem {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊓ K : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hH hK ⊢
-  intro h
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, hH h, hK h]
-
 theorem le_of_sylow_of_isPGroup {p : ℕ} (hp : p.Prime) {W Q R : Subgroup G} (hQR : Q ≤ R)
     (hRW : R ≤ W) (hR : IsPGroup p R) (hQp : IsPGroup p Q) (hQi : ¬ p ∣ Q.relIndex W) :
     R ≤ Q := by
@@ -74,37 +47,6 @@ theorem le_of_sylow_of_isPGroup {p : ℕ} (hp : p.Prime) {W Q R : Subgroup G} (h
   rw [heq] at h1
   exact Subgroup.mem_subgroupOf.1 h1
 
-theorem isElemAbelian_sup_of_commute {p : ℕ} {D C : Subgroup G} (hD : IsElemAbelian p D)
-    (hC : IsElemAbelian p C) (hcomm : ∀ d ∈ D, ∀ c ∈ C, d * c = c * d) :
-    IsElemAbelian p (D ⊔ C) := by
-  have hnorm : D ≤ Subgroup.normalizer (C : Set G) := by
-    intro d hd
-    apply Subgroup.centralizer_le_normalizer
-    rw [Subgroup.mem_centralizer_iff]
-    intro c hc
-    exact (hcomm d hd c hc).symm
-  have hdec : ∀ x ∈ D ⊔ C, ∃ d ∈ D, ∃ c ∈ C, x = d * c := by
-    intro x hx
-    rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right D C hnorm] at hx
-    obtain ⟨d, hd, c, hc, rfl⟩ := Set.mem_mul.mp hx
-    exact ⟨d, hd, c, hc, rfl⟩
-  refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨d₁, hd₁, c₁, hc₁, hx⟩ := hdec x x.2
-    obtain ⟨d₂, hd₂, c₂, hc₂, hy⟩ := hdec y y.2
-    change (x : G) * y = y * x
-    rw [hx, hy]
-    calc d₁ * c₁ * (d₂ * c₂) = d₁ * (c₁ * d₂) * c₂ := by group
-      _ = d₁ * (d₂ * c₁) * c₂ := by rw [← hcomm d₂ hd₂ c₁ hc₁]
-      _ = (d₁ * d₂) * (c₁ * c₂) := by group
-      _ = (d₂ * d₁) * (c₂ * c₁) := by
-        rw [isElemAbelian_commute hD hd₁ hd₂, isElemAbelian_commute hC hc₁ hc₂]
-      _ = d₂ * (d₁ * c₂) * c₁ := by group
-      _ = d₂ * (c₂ * d₁) * c₁ := by rw [hcomm d₁ hd₁ c₂ hc₂]
-      _ = d₂ * c₂ * (d₁ * c₁) := by group
-  · obtain ⟨d, hd, c, hc, rfl⟩ := hdec x hx
-    have hdc : Commute d c := hcomm d hd c hc
-    rw [hdc.mul_pow, hD.2 d hd, hC.2 c hc, one_mul]
-
 theorem mem_of_commute_of_sylow {p : ℕ} (hp : p.Prime) {W Q : Subgroup G} {x : G}
     (hQW : Q ≤ W) (hQp : IsPGroup p Q) (hQi : ¬ p ∣ Q.relIndex W) (hxW : x ∈ W)
     (hxp : x ^ p = 1) (hxc : ∀ q ∈ Q, q * x = x * q) : x ∈ Q := by
@@ -115,7 +57,7 @@ theorem mem_of_commute_of_sylow {p : ℕ} (hp : p.Prime) {W Q : Subgroup G} {x :
     intro q hq
     exact hxc q hq
   have hzp : IsPGroup p (Subgroup.zpowers x) :=
-    isPGroup_of_isElemAbelian (isElemAbelian_zpowers hxp)
+    RankThreeTheoremC.isPGroup_of_openIsElemAbelian (idiag_elemAbelian_zpowers hxp)
   have hR : IsPGroup p (Q ⊔ Subgroup.zpowers x : Subgroup G) :=
     hQp.to_sup_of_normal_left' hzp hxn
   have hle := le_of_sylow_of_isPGroup hp le_sup_left
@@ -205,7 +147,7 @@ theorem isCyclic_of_inf_centralizer {p : ℕ} (hp : p.Prime) {P : Subgroup G} {x
     rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
     exact hzcomm x hxP
   have hDexp : ∀ d ∈ Subgroup.zpowers x ⊔ Subgroup.zpowers z, d ^ p = 1 := fun d hd =>
-    (isElemAbelian_sup_zpowers (isElemAbelian_zpowers hxp) hxz' hzp).2 d hd
+    (isElemAbelian_sup_zpowers (idiag_elemAbelian_zpowers hxp) hxz' hzp).2 d hd
   have hzx : z ∈ Subgroup.zpowers x :=
     mem_zpowers_of_card_sup_le hp hxp hx1 (card_le_of_isCyclic_of_pow hp hDcyc hDexp)
   have heq : Subgroup.zpowers z = Subgroup.zpowers x :=
@@ -243,11 +185,11 @@ theorem isElemAbelian_card_sup_zpowers {p : ℕ} (hp : p.Prime) {a b : G} (hab :
   have hBb : Subgroup.zpowers a ≤ Subgroup.centralizer ({b} : Set G) := by
     rw [Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
     exact hab
-  refine ⟨isElemAbelian_sup_zpowers (isElemAbelian_zpowers ha) hBb hb, ?_⟩
+  refine ⟨isElemAbelian_sup_zpowers (idiag_elemAbelian_zpowers ha) hBb hb, ?_⟩
   have hnorm : Subgroup.zpowers a ≤ Subgroup.normalizer (Subgroup.zpowers b : Set G) := by
     rw [Subgroup.zpowers_le]
-    exact mem_normalizer_zpowers_of_comm hab
-  have h1 := card_sup_mul_card_inf_of_le_normalizer hnorm
+    exact CGT.Hall82.Setting.normalizer_zpowers_of_commute hab
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
   have hcb := card_zpowers_eq_of_pow hp hb hb1
   have hca := card_zpowers_eq_of_pow hp ha ha1
   have hI : Nat.card (Subgroup.zpowers b ⊓ Subgroup.zpowers a : Subgroup G) = 1 := by
@@ -267,20 +209,6 @@ theorem isElemAbelian_card_sup_zpowers {p : ℕ} (hp : p.Prime) {a b : G} (hab :
   rw [hI, hcb, hca, mul_one] at h1
   rw [sup_comm, h1]
   ring
-
-theorem mem_normalizer_zpowers_sup {a b g : G}
-    (ha : g * a * g⁻¹ ∈ Subgroup.zpowers a ⊔ Subgroup.zpowers b)
-    (hb : g * b * g⁻¹ ∈ Subgroup.zpowers a ⊔ Subgroup.zpowers b) :
-    g ∈ Subgroup.normalizer ((Subgroup.zpowers a ⊔ Subgroup.zpowers b : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_conj_mem
-  set V := Subgroup.zpowers a ⊔ Subgroup.zpowers b with hV
-  set K' := V.comap (MulAut.conj g).toMonoidHom with hK'
-  have hmem : ∀ y, y ∈ K' ↔ g * y * g⁻¹ ∈ V := fun y => by
-    simp [hK', MulAut.conj_apply]
-  have hle : V ≤ K' :=
-    sup_le (Subgroup.zpowers_le.2 ((hmem a).2 ha)) (Subgroup.zpowers_le.2 ((hmem b).2 hb))
-  intro y hy
-  exact (hmem y).1 (hle hy)
 
 end Finite
 

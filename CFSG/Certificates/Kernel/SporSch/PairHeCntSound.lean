@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.SporSch.PairHeCnt
 public import CFSG.Certificates.Kernel.SporSch.PairJ3CntSound
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -110,9 +111,9 @@ theorem scanHeAt_eq (hH : BaseFaithful H bs) (hbs : ∀ b ∈ bs, b < n) {X Z ZI
       orderOf (z * z * elt5 S base (nfX 5 (X i)) * z) = 15 then 1 else 0 := by
   unfold scanHeAt
   by_cases hi : i < c
-  · rw [blt_true hi]
+  · rw [blt_t hi]
     change strictN (nfX 5 (X i)) _ = _
-    rw [strictN_val]
+    rw [QMdlK.strictN_q]
     have hR := (nfPtT5 hT (hV hi)).2
     have hx := hE hi
     set x := elt5 (n := n) S base (nfX 5 (X i))
@@ -151,10 +152,10 @@ theorem scanHeP_eq (hH : BaseFaithful H bs) (hbs : ∀ b ∈ bs, b < n) {X K Z Z
   have hA := scanHeAt_eq hT hH hbs hZ hZI hz hV hE (i := i)
   unfold scanHeP
   by_cases hi : i < c
-  · rw [blt_true hi]
+  · rw [blt_t hi]
     change strictN (nfX 5 (X i)) _ = _
-    rw [strictN_val]
-    rw [strictN_val]
+    rw [QMdlK.strictN_q]
+    rw [QMdlK.strictN_q]
     cases hpre : preP (nfPtT w NR NL LT PT (nat_lit 5) (nfX (nat_lit 5) (X i))) Z ZI
       (Nat.mod (Nat.div (K i) D1) n) (Nat.mod (Nat.div (K i) D0) n)
     · change 0 = _
@@ -175,7 +176,7 @@ theorem bind5_spec {F P : Nat} (hF : nfValidK 5 LR F = true)
   intro x hx
   have h1 := h x hx
   unfold bind5At at h1
-  rw [blt_true hx] at h1
+  rw [blt_t hx] at h1
   rw [Nat.eq_of_beq_eq_true h1]
   exact (nfPtT5 hT hF).2 x hx
 

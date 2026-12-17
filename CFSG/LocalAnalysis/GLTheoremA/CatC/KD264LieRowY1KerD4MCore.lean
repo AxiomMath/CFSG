@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerD4MType
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -30,7 +31,7 @@ variable {ρ : Γ →* Module.End K V} {Q : QuadraticForm K V}
 omit [Finite K] [FiniteDimensional K V] [Fintype Γ] in
 theorem Setting.hB (hs : Setting ρ Q) (g : Γ) (u w : V) :
     polar Q (ρ g u) (ρ g w) = polar Q u w :=
-  polar_map_of_isometry (T := ρ g) (hs.hQ g) u w
+  polar_map_invol (A := ρ g) (hs.hQ g) u w
 
 omit [Finite K] [FiniteDimensional K V] in
 theorem Setting.oidem (hs : Setting ρ Q) (o : Option (Subgroup Γ)) : OIdem Q (Qf ρ o) :=

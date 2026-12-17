@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16OFixM
 public import CFSG.RankThree.OrthogonalInvolutions.Witt
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -13,18 +15,6 @@ open TauCeti.QuadraticMap (orthogonalGroup)
 open CFSG.LieType.Universal.Spin (quadMinus coe_quadMinus nondegenerate_polarBilin_quadMinus_of_finite)
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {b c : F}
-
-theorem conj_commutator_mem {G : Type*} [Group G] (O : Subgroup G) {g : G} (hg : g ∈ O) {h : G}
-    (hh : h ∈ ⁅O, O⁆) : g * h * g⁻¹ ∈ ⁅O, O⁆ := by
-  have h1 : O.map (MulAut.conj g).toMonoidHom = O := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      exact O.mul_mem (O.mul_mem hg hy) (O.inv_mem hg)
-    · intro hx
-      exact ⟨g⁻¹ * x * g, O.mul_mem (O.mul_mem (O.inv_mem hg) hx) hg, by simp [mul_assoc]⟩
-  have : g * h * g⁻¹ ∈ (⁅O, O⁆ : Subgroup G).map (MulAut.conj g).toMonoidHom := ⟨h, hh, by simp⟩
-  rwa [Subgroup.map_commutator, h1] at this
 
 omit [Finite F] [CharP F 2] in
 theorem conj_mem_statedOmega (_hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
@@ -134,8 +124,8 @@ theorem exists_isometry_apply_eq (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) {w�
       rw [quadMinus_eq_stated, quadMinus_eq_stated]
       exact hQ)
     (fun i j => by
-      have e1 := polar_self_eq_two_mul (Q := quadMinus 3 F b c) w
-      have e2 := polar_self_eq_two_mul (Q := quadMinus 3 F b c) w₀
+      have e1 := HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq (Q := quadMinus 3 F b c) w
+      have e2 := HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq (Q := quadMinus 3 F b c) w₀
       simp only [e1, e2, h2, zero_mul])
   exact ⟨g, hg, hgu 0⟩
 

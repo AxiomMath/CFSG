@@ -4,6 +4,13 @@ public import CFSG.Quasithin.H13.U3U33Fixed
 public import CFSG.Quasithin.H13.L32NNotation
 public import CFSG.Quasithin.H13.U3L15Core
 public import CFSG.Quasithin.Recognition.HSTypeModels
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmallLieModel
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -50,7 +57,7 @@ theorem card_sylow_two_eq {Q : Type} [Group Q] [Finite Q] (S : Sylow 2 Q) {a m :
   have hm0 : m ≠ 0 := by
     rintro rfl
     exact hm (dvd_zero 2)
-  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hm0, Finsupp.add_apply,
+  rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hm0, add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
 
@@ -119,10 +126,6 @@ theorem normalizer_c5_codes : ∀ σ : Perm (Fin 6), σ * c5 * σ⁻¹ ∈ [c5, 
 
 theorem n20_length : n20.length = 20 := by
   decide
-
-theorem card_alt6 : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
 
 @[expose] def c5A : ↥(alternatingGroup (Fin 6)) := ⟨c5, Perm.mem_alternatingGroup.2 c5_codes.1⟩
 
@@ -214,7 +217,7 @@ theorem false_of_le_normalizer_zpowers {S : Subgroup Alt6G} (hS : Nat.card S = 8
     False := by
   classical
   have h5 : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  have hA := card_alt6
+  have hA := ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hy5 : IsPGroup 5 (zpowers y) := IsPGroup.of_card (n := 1) (by
     rw [Nat.card_zpowers, hy, pow_one])
   have hyi : (zpowers y).index = 72 := by
@@ -283,7 +286,7 @@ theorem sylOvergroupProp_alt6 : SylOvergroupProp ↥(alternatingGroup (Fin 6)) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hs : IsSimpleGroup ↥(alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
   rintro H ⟨S, hS⟩ p hp hp2 hp3 ⟨y, hyH, hy⟩
-  have hA := card_alt6
+  have hA := ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
   have hp5 : p = 5 := by
     have h := hy ▸ orderOf_dvd_natCard y
     rw [hA] at h
@@ -417,9 +420,9 @@ theorem sylOvergroupProp_of_qt13Five
       rfl
     exact SylOvergroupProp.of_mulEquiv e (sylOvergroupProp_of_simple (a := 2) (r := 5)
       (by rw [hc]; norm_num) (by norm_num) (by norm_num) (by rw [hc]; norm_num))
-  · obtain ⟨e⟩ := nonempty_equiv_SL32_of_lieModel h
-    have hs := HSType.isSimpleGroup_SL_three_two
-    have hc := HSType.card_SL_three_two
+  · obtain ⟨e⟩ := LieModel.nonempty_mulEquiv_SL_three_two h
+    have hs := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
+    have hc := E9P2.FinL3.card_sl3
     exact SylOvergroupProp.of_mulEquiv e (sylOvergroupProp_of_simple (a := 3) (r := 7)
       (by rw [hc]; norm_num) (by norm_num) (by norm_num) (by rw [hc]; norm_num))
   · exact SylOvergroupProp.of_mulEquiv e sylOvergroupProp_alt6
@@ -451,7 +454,7 @@ theorem isTwoThreeGroup_of_overgroup [Finite G] {T L X : Subgroup G} (hT : IsPGr
     rw [← Subgroup.orderOf_coe] at hk
     rw [← hk]
     exact pow_orderOf_eq_one t
-  obtain ⟨l', hl', he⟩ := pow_mem_mul_of_normalizes' hl (hTL ht) (2 ^ k)
+  obtain ⟨l', hl', he⟩ := exists_pow_eq_mul hl (hTL ht) (2 ^ k)
   have hxk : (x : G) ^ 2 ^ k ∈ L := by
     rw [← hxlt, he, htk, mul_one]
     exact hl'

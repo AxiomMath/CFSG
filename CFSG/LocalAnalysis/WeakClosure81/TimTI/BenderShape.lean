@@ -9,6 +9,8 @@ public import CFSG.GH74.Bender.Suzuki
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.RootSp2
 import CFSG.GroupTheory.CommutingConjugatePair
 public import CFSG.LocalAnalysis.WeakClosure81.TimTI.Quot
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -34,7 +36,7 @@ private theorem timti_commute_of_mk_commute {T : Subgroup X} (hT : IsPGroup 2 T)
   have hzT : x * y * (y * x)⁻¹ ∈ T :=
     T.mul_mem (T.mul_mem hx hy) (T.inv_mem (T.mul_mem hy hx))
   have hbot : x * y * (y * x)⁻¹ ∈ T ⊓ Subgroup.center X := ⟨hzT, hz⟩
-  rw [CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd hT hodd, Subgroup.mem_bot] at hbot
+  rw [RankThree.OddKernel.inf_eq_bot_of_odd hT hodd, Subgroup.mem_bot] at hbot
   rw [commute_iff_eq]
   exact mul_inv_eq_one.mp hbot
 
@@ -75,7 +77,7 @@ private theorem timti_mk_ne_one_of_mem_rootGroup (h : Hyp X S) {d : X} (hd : d �
       rw [MonoidHom.mem_ker]; exact hcon
     rwa [QuotientGroup.ker_mk'] at h1
   have hbot : w ∈ CFSG.Timmesfeld.rootGroup (dSet S) d ⊓ Subgroup.center X := ⟨hw, hwZ⟩
-  rw [CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd
+  rw [RankThree.OddKernel.inf_eq_bot_of_odd
     (CFSG.Timmesfeld.isPGroup_rootGroup h.root hd) h.odd_card_center, Subgroup.mem_bot] at hbot
   exact hw1 hbot
 
@@ -153,7 +155,7 @@ theorem bender_shape
     right; right
     refine ⟨?_, ?_⟩
     · exact CFSG.GH74.Bender.suzukiModel_of_mulEquiv_sz ha
-        (e.trans (MulEquiv.subgroupCongr (CFSG.GH74.Bender.szModel_eq_sz a)))
+        (e.trans (MulEquiv.subgroupCongr (Models.benderSzModel_eq_sz a)))
     · obtain ⟨T, hT⟩ := Sylow.mapSurjective_surjective (f := π) hπ 2 Tb
       have hTcoe : (T : Subgroup X).map π = (Tb : Subgroup _) := by
         rw [← Sylow.coe_mapSurjective (f := π) hπ T, hT]

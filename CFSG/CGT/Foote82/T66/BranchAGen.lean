@@ -5,6 +5,9 @@ import CFSG.CGT.Foote82.T66.Overgroup
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -44,30 +47,6 @@ theorem le_or_commute_of_normal {Q U H : Subgroup Γ} (hQ : IsComponentOf Q H) (
     rwa [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hQ.1,
       Subgroup.map_subgroupOf_eq_of_le hUH, Subgroup.map_bot] at this
 
-omit [Finite Γ] in
-theorem map_conj_self {H : Subgroup Γ} {g : Γ} (hg : g ∈ H) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  rw [mem_map_conj_iff]
-  constructor
-  · intro hx
-    have : x = g * (g⁻¹ * x * g) * g⁻¹ := by group
-    rw [this]
-    exact H.mul_mem (H.mul_mem hg hx) (H.inv_mem hg)
-  · intro hx
-    exact H.mul_mem (H.mul_mem (H.inv_mem hg) hx) hg
-
-omit [Finite Γ] in
-theorem isComponentOf_conj {Q H : Subgroup Γ} (hQ : IsComponentOf Q H) {g : Γ} (hg : g ∈ H) :
-    IsComponentOf (Q.map (MulAut.conj g).toMonoidHom) H := by
-  refine ⟨?_, ?_, ?_⟩
-  · rw [← map_conj_self hg]
-    exact Subgroup.map_mono hQ.1
-  · have := hQ.2.1.map (MulAut.conj g).toMonoidHom
-    rwa [map_conj_self hg] at this
-  · exact CFSG.Open.IsQuasisimple.of_mulEquiv
-      (Q.equivMapOfInjective _ (MulAut.conj g).injective).symm hQ.2.2
-
 theorem sSup_le_normalizer {Q H : Subgroup Γ} (hQ : IsComponentOf Q H) :
     sSup {P : Subgroup Γ | IsComponentOf P H} ≤ Subgroup.normalizer (Q : Set Γ) := by
   refine sSup_le fun P hP => ?_
@@ -75,15 +54,6 @@ theorem sSup_le_normalizer {Q H : Subgroup Γ} (hQ : IsComponentOf Q H) :
   · exact Subgroup.le_normalizer
   · exact (Subgroup.commutator_eq_bot_iff_le_centralizer.1 hc).trans
       (Subgroup.centralizer_le_normalizer _)
-
-omit [Finite Γ] in
-theorem not_isSolvable_of_isQuasisimple {Q : Subgroup Γ} (hQ : CFSG.Open.IsQuasisimple ↥Q) :
-    ¬ Group.IsSolvable ↥Q := by
-  have hQ' : CFSG.IsQuasisimple ↥Q :=
-    (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥Q).1 hQ
-  have : Nontrivial ↥Q := CFSG.LocalCores.isQuasisimple_nontrivial hQ'
-  have : Group.IsPerfect ↥Q := hQ'.1
-  exact Group.IsPerfect.not_isSolvable ↥Q
 
 end Components
 
@@ -154,7 +124,7 @@ theorem false_of_centralizes (h : StdForm G L z) {J : Subgroup (GLV V)} (hJ : Is
     have hLJs : IsSubnormal L J := by
       have := hLC.2.1.inf_of_le hJC
       rwa [inf_eq_left.2 hLJ] at this
-    have hLG : IsComponentOf L G := ⟨L_le_G h, hLJs.trans hJGn, hLC.2.2⟩
+    have hLG : IsComponentOf L G := ⟨MC2.stdForm_L_le h, hLJs.trans hJGn, hLC.2.2⟩
     apply not_le_normalizer h
     intro g hg
     rcases eq_or_commute_of_isComponentOf hLG (isComponentOf_conj hLG hg) with heq | hc
@@ -166,7 +136,7 @@ theorem false_of_centralizes (h : StdForm G L z) {J : Subgroup (GLV V)} (hJ : Is
         exact ⟨l, hl, rfl⟩
       · intro hl
         have : g * l * g⁻¹ ∈ L.map (MulAut.conj g).toMonoidHom := by rw [← heq]; exact hl
-        rw [mem_map_conj_iff] at this
+        rw [mem_map_conj_iff'] at this
         simpa [mul_assoc] using this
     · exact absurd hc (h.commutator_ne_bot g hg)
   ·
@@ -180,14 +150,14 @@ theorem false_of_centralizes (h : StdForm G L z) {J : Subgroup (GLV V)} (hJ : Is
         (G ⊓ Subgroup.centralizer (L : Set (GLV V))).map (MulAut.conj g).toMonoidHom := by
       intro j hj
       refine Subgroup.mem_inf.2 ⟨hJK hj, ?_⟩
-      rw [mem_map_conj_iff]
+      rw [mem_map_conj_iff']
       have hginv : g⁻¹ ∈ Subgroup.normalizer (J : Set (GLV V)) := hGN (G.inv_mem hg)
       have := (Subgroup.mem_normalizer_iff.1 hginv j).1 hj
       rw [inv_inv] at this
       exact hJK this
     have hodd : Odd (Nat.card J) :=
       Odd.of_dvd_nat (h.tight g hg hgN) (Subgroup.card_dvd_of_le hJKg)
-    exact not_isSolvable_of_isQuasisimple hJ.2.2 (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd)
+    exact LargeExtraspecial.S5.not_isSolvable_of_isQuasisimple hJ.2.2 (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd)
 
 theorem isComponentOf_le_classClosure (h : StdForm G L z) {J : Subgroup (GLV V)}
     (hJ : IsComponentOf J G) : J ≤ classClosure G z := by
@@ -195,7 +165,7 @@ theorem isComponentOf_le_classClosure (h : StdForm G L z) {J : Subgroup (GLV V)}
   have hJq : CFSG.IsQuasisimple ↥J :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native ↥J).1 hJ.2.2
   have hJperf : Group.IsPerfect ↥J := hJq.1
-  have hJp : ⁅J, J⁆ = J := commutator_eq_self_of_isQuasisimple hJ.2.2
+  have hJp : ⁅J, J⁆ = J := AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hJ.2.2
   by_cases hzN : z ∈ Subgroup.normalizer (J : Set (GLV V))
   ·
     have hN : ((J ⊓ classClosure G z).subgroupOf J).Normal := by
@@ -252,12 +222,12 @@ theorem isComponentOf_le_classClosure (h : StdForm G L z) {J : Subgroup (GLV V)}
         rw [heq]
         exact ⟨j, hj, rfl⟩
       · intro hj
-        rw [heq, mem_map_conj_iff] at hj
+        rw [heq, mem_map_conj_iff'] at hj
         simpa [mul_assoc] using hj
     · rw [← hJp, Subgroup.commutator_le]
       intro j₁ hj₁ j₂ hj₂
       have hc₁ : z * j₁⁻¹ * z⁻¹ ∈ J.map (MulAut.conj z).toMonoidHom := by
-        rw [mem_map_conj_iff]
+        rw [mem_map_conj_iff']
         simpa [mul_assoc] using J.inv_mem hj₁
       have hcomm : z * j₁⁻¹ * z⁻¹ * j₂ = j₂ * (z * j₁⁻¹ * z⁻¹) :=
         Subgroup.mem_centralizer_iff.1
@@ -297,7 +267,7 @@ theorem commutator_eq_layerIn (h : StdForm G L z) : ⁅G, G⁆ = layerIn G := by
       Subgroup.range_subtype] at this
   · calc layerIn G = ⁅layerIn G, layerIn G⁆ := by
           rw [← Subgroup.map_commutator, CFSG.LocalCores.layer_perfect]
-      _ ≤ ⁅G, G⁆ := Subgroup.commutator_mono (layerIn_le G) (layerIn_le G)
+      _ ≤ ⁅G, G⁆ := Subgroup.commutator_mono (BranchB.layerIn_le G) (BranchB.layerIn_le G)
 
 end Gen
 

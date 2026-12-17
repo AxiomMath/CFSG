@@ -2,7 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.FrameJInputs
 public import Certificates.Data.CFSGNative.Fi23.Centralizer
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Data.Nat.Notation
 public import Mathlib.Tactic.Bound.Init
 public import Mathlib.Tactic.Finiteness.Attr

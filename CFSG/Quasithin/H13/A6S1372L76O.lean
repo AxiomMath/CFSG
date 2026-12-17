@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeKVocab
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitG2Cert
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -117,7 +118,7 @@ theorem eq_bot_of_split8 {U : Submodule (ZMod 2) M} (hU : ∀ g, ∀ u ∈ U, ρ
       rw [this, sub_self]
       exact U.zero_mem
     have hv : v = n + (ρ t8 (ρ t8 v) - ρ t8 v) := by
-      have h2 := A7Q528.add_self_eq_zero₂ (ρ t8 (ρ t8 v))
+      have h2 := add_self_V (ρ t8 (ρ t8 v))
       rw [hn]
       calc v = v + (ρ t8 (ρ t8 v) + ρ t8 (ρ t8 v)) := by rw [h2, add_zero]
         _ = v + ρ t8 v + ρ t8 (ρ t8 v) + (ρ t8 (ρ t8 v) - ρ t8 v) := by abel

@@ -8,6 +8,10 @@ import CFSG.RankThree.PartTwo.Sec21.Item2119End4Proof2126
 import CFSG.RankThree.PartTwo.KFacts.L34Sections
 public import CFSG.RankThree.PartTwo.Sec21.Item21Late2ProofFrame
 public import CFSG.RankThree.PartTwo.Sec6.Item612Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -54,7 +58,7 @@ theorem facts_Le (h45 : Sec4.Item4_5) {A E U L U₀ X : Subgroup G} {c d a : G}
   obtain ⟨eL⟩ := h26
   have eLe' := eLe.trans eL
   have hZ : Subgroup.center (lBar (Lf e)) = ⊥ :=
-    Item2119End3Proof.center_eq_bot_of_mulEquiv' eLe'
+    GorensteinWalter.center_eq_bot_of_mulEquiv eLe'
       (Item21Early2Proof.center_projSL_three_eq_bot (by norm_num) (by decide))
   have hLeC : Lf e ≤ Subgroup.centralizer ({e} : Set G) :=
     Sec6.le_centralizer_of_mem_thetaComponentsAt hLe
@@ -71,7 +75,7 @@ theorem facts_Le (h45 : Sec4.Item4_5) {A E U L U₀ X : Subgroup G} {c d a : G}
     have h3L' : 3 ∣ Nat.card ((Lf e).map (MulAut.conj g).toMonoidHom) := by
       rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
       exact hLe3
-    exact mem_normalizer_of_map_conj_eq (hLeU _ hL' h3L')
+    exact mem_normalizer_of_map_conj_eq_self (hLeU _ hL' h3L')
   exact ⟨⟨eLe'⟩, hLeC, Item2119End3Proof.not_mem_of_mem_thetaComponentsAt hLe hZ he3 he1, hALe,
     hCN, hdLe⟩
 
@@ -89,7 +93,7 @@ theorem three_pow_le_81 (h45 : Sec4.Item4_5) {A E U L U₀ X : Subgroup G} {c d 
   have h27A : Nat.card A = 27 := by rw [hcfg.card]; norm_num
   have hA3 : IsPGroup 3 A := fun x => ⟨1, Subtype.ext (by simpa using hAe.2 x x.2)⟩
   obtain ⟨⟨eLe⟩, hLeC, heLe, hALe, -, hdLe⟩ := facts_Le h45 hE hLf h26 he hed
-  obtain ⟨R₀, hR₀, hAR₀⟩ := Item2119End5Proof.exists_isSylowOf_ge
+  obtain ⟨R₀, hR₀, hAR₀⟩ := GH74.Uniqueness.stage2_exists_isSylowOf_ge
     (le_sup_left : A ≤ A ⊔ Lf e) hA3
   have hRL : IsSylowOf 3 (R₀ ⊓ Lf e) (Lf e) :=
     hR₀.inf_of_le_normalizer le_sup_right (sup_le hALe Subgroup.le_normalizer)
@@ -105,7 +109,7 @@ theorem three_pow_le_81 (h45 : Sec4.Item4_5) {A E U L U₀ X : Subgroup G} {c d 
 theorem card_le_three_pow_of_isPGroup {C R : Subgroup G} (hRC : R ≤ C) (hR3 : IsPGroup 3 R) :
     Nat.card R ≤ 3 ^ (Nat.card C).factorization 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨S, hS, hRS⟩ := Item2119End5Proof.exists_isSylowOf_ge hRC hR3
+  obtain ⟨S, hS, hRS⟩ := GH74.Uniqueness.stage2_exists_isSylowOf_ge hRC hR3
   rw [← hS.card_eq]
   exact Subgroup.card_le_of_le hRS
 
@@ -197,7 +201,7 @@ theorem item2127Q_of
     rw [hk] at hwck
     exact congrArg Subtype.val hwck
   have hT9 : 9 ≤ Nat.card T := by
-    have h9 := Item21LateProof.card_zpowers_sup_zpowers hwx hwT3 hxT3 hwT1 hxw
+    have h9 := HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers hwx hwT3 hxT3 hwT1 hxw
     rw [← h9]
     exact Subgroup.card_le_of_le (sup_le (Subgroup.zpowers_le.mpr hwT)
       (Subgroup.zpowers_le.mpr hxT))
@@ -214,9 +218,9 @@ theorem item2127Q_of
     change ρ ⟨y, _⟩ ∈ T
     rw [hρA y hy]
     exact T.one_mem
-  obtain ⟨P₁, hP₁, hAP₁⟩ := Item2119End5Proof.exists_isSylowOf_ge hANT hA3
+  obtain ⟨P₁, hP₁, hAP₁⟩ := GH74.Uniqueness.stage2_exists_isSylowOf_ge hANT hA3
   obtain ⟨P, hP, hP₁P⟩ :=
-    Item2119End5Proof.exists_isSylowOf_ge (hP₁.le.trans hNTW) hP₁.isPGroup
+    GH74.Uniqueness.stage2_exists_isSylowOf_ge (hP₁.le.trans hNTW) hP₁.isPGroup
   have hPW : P ≤ W := hP.le
   have hAP : A ≤ P := hAP₁.trans hP₁P
   have hP3 : IsPGroup 3 P := hP.isPGroup
@@ -277,7 +281,7 @@ theorem item2127Q_of
       rw [← Subgroup.mem_centralizer_iff.mp hyC z z.2, mul_inv_cancel_right]
   have hcardP : Nat.card P =
       Nat.card (P ⊓ Subgroup.centralizer (A : Set G) : Subgroup G) * Nat.card (starOf A P) := by
-    rw [card_eq_card_ker_mul_card_range ψP, hrangeP, ← hkerP,
+    rw [card_eq_ker_mul_range ψP, hrangeP, ← hkerP,
       Subgroup.card_map_of_injective P.subtype_injective]
   have hPd : ∀ p ∈ P, p * d * p⁻¹ = d := by
     intro p hp

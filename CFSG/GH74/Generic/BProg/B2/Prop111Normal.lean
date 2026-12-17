@@ -87,15 +87,6 @@ theorem normal_of_component_elem {X : Type} [Group X] [Finite X] (hX : Gen4 X) {
   have := RankCertified.of_central_involution (K := φ.range) hc hc2 hcB hcert
   exact this.not_gen4 (by norm_num) hX
 
-theorem eq_one_of_mem_pPrimeCore_of_two_pow {Y : Type} [Group Y] [Finite Y] {k : Y}
-    (hk : k ∈ pPrimeCore 2 Y) {n : ℕ} (hkn : k ^ (2 ^ n) = 1) : k = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : orderOf k ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hkn
-  have h2 : orderOf k ∣ Nat.card (pPrimeCore 2 Y) := Subgroup.orderOf_dvd_natCard _ hk
-  have h3 : orderOf k = 1 :=
-    Nat.eq_one_of_dvd_coprimes ((CFSG.pPrimeCore_coprime_card (p := 2) (G := Y)).pow_left n) h1 h2
-  exact orderOf_eq_one_iff.1 h3
-
 section Bar
 
 open CFSG.GH74.GLS.C3.Layer1 CFSG.GH74.L5U5
@@ -128,7 +119,7 @@ theorem bar_normal_of_elem [Finite G] (hG : Gen4 G) {y : G} (hy : orderOf y = 2)
     have hmem : (s : ↥Cy) ∈ pPrimeCore 2 ↥Cy := (QuotientGroup.eq_one_iff (s : ↥Cy)).1 hs
     obtain ⟨n, hn⟩ := IsElementaryAbelian.isPGroup 2 ↥E ⟨(s : G), Subgroup.mem_subgroupOf.mp s.2⟩
     have hn' : (s : ↥Cy) ^ (2 ^ n) = 1 := Subtype.ext (by simpa using congrArg Subtype.val hn)
-    exact Subtype.ext (eq_one_of_mem_pPrimeCore_of_two_pow hmem hn')
+    exact Subtype.ext (T1KleM.eq_one_of_mem_pPrimeCore hmem hn')
   have hrange : (f.comp S.subtype).range = Eb := by
     rw [MonoidHom.range_comp, Subgroup.range_subtype]
   have hcardS : Nat.card ↥S = Nat.card ↥E := by

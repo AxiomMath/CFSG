@@ -45,10 +45,10 @@ theorem V₁_le_Vp (h : HypF91V T V L V₁ Vp H) : V₁ ≤ Vp := h.V₁_lt_Vp.l
 theorem V₁_le_V (h : HypF91V T V L V₁ Vp H) : V₁ ≤ V := h.V₁_le_Vp.trans h.Vp_le_V
 
 theorem elemAbelian_Vp (h : HypF91V T V L V₁ Vp H) : IsElemAbelian 2 Vp :=
-  isElemAbelian_mono h.elemAbelian h.Vp_le_V
+  RankThree.PartTwo.Sec5.isElemAbelian_of_le h.elemAbelian h.Vp_le_V
 
 theorem isPGroup_V (h : HypF91V T V L V₁ Vp H) : IsPGroup 2 V :=
-  isPGroup_of_isElemAbelian h.elemAbelian
+  G92.isPGroup_two_of_elem h.elemAbelian
 
 theorem V_le_T (h : HypF91V T V L V₁ Vp H) : V ≤ T := by
   have := le_pCoreOf_of_le_normalizer 2 h.reduced.1 h.reduced.2.1 h.isPGroup_V
@@ -72,7 +72,7 @@ theorem conj_eq_of_mem_V₁ (h : HypF91V T V L V₁ Vp H) {k c : G} (hk : k ∈ 
 theorem conjSub_le_pCoreOf (_h : HypF91V T V L V₁ Vp H) (hVQ : V ≤ pCoreOf 2 H) {k : G}
     (hk : k ∈ H) : conjSub k V ≤ pCoreOf 2 H := by
   have hkQ : conjSub k (pCoreOf 2 H) = pCoreOf 2 H :=
-    F7.conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 H hk)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 H hk)
   have := conjSub_mono k hVQ
   rwa [hkQ] at this
 
@@ -138,7 +138,7 @@ theorem commutator_mul_left (h : HypF91V T V L V₁ Vp H) {x₁ x₂ u : G}
   have h1 := h.commutator_mem_V₁ hx₁ hu
   have h2 := h.commutator_mem_V₁ hx₂ hu
   have hc := h.conj_eq_of_mem_V₁ (pCoreOf_le 2 H hx₁) h2
-  have hcomm := isElemAbelian_comm (isElemAbelian_mono h.elemAbelian h.V₁_le_V) h1 h2
+  have hcomm := StandardType.a8nr_comm_of_mem (RankThree.PartTwo.Sec5.isElemAbelian_of_le h.elemAbelian h.V₁_le_V) h1 h2
   calc (x₁ * x₂) * u * (x₁ * x₂)⁻¹ * u⁻¹
       = (x₁ * (x₂ * u * x₂⁻¹ * u⁻¹) * x₁⁻¹) * (x₁ * u * x₁⁻¹ * u⁻¹) := by group
     _ = (x₂ * u * x₂⁻¹ * u⁻¹) * (x₁ * u * x₁⁻¹ * u⁻¹) := by rw [hc]
@@ -161,7 +161,7 @@ theorem F97_card_mul (h : HypF91V T V L V₁ Vp H)
         Nat.card ↥(conjClosure Vp H ⊓ Subgroup.centralizer (pCoreOf 2 H : Set G)) =
       Nat.card (conjClosure Vp H) *
         Nat.card ↥(pCoreOf 2 H ⊓ Subgroup.centralizer (conjClosure Vp H : Set G)) := by
-  have hV₁ : IsElemAbelian 2 V₁ := isElemAbelian_mono h.elemAbelian h.V₁_le_V
+  have hV₁ : IsElemAbelian 2 V₁ := RankThree.PartTwo.Sec5.isElemAbelian_of_le h.elemAbelian h.V₁_le_V
   let _ : CommGroup ↥(conjClosure Vp H) := commGroupOfElemAbelian hU
   let _ : CommGroup ↥V₁ := commGroupOfElemAbelian hV₁
   have hB : ∀ u : ↥(conjClosure Vp H), u ^ 2 = 1 := fun u => Subtype.ext (by

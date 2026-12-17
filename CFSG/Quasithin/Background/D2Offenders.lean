@@ -2,15 +2,13 @@ module
 
 public import CFSG.Quasithin.Background.D2Params
 public import Mathlib.Algebra.Order.Star.Rat
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
 namespace CFSG.Quasithin
 
 variable {V : Type*} [CommGroup V]
-
-theorem fixV_anti {X X' : Subgroup (MulAut V)} (h : X ≤ X') : fixV X' ≤ fixV X :=
-  fun _ hv x hx => hv x (h hx)
 
 theorem le_fixV_inf_centSub (U : Subgroup V) (A : Subgroup (MulAut V)) :
     U ≤ fixV (A ⊓ centSub U) := fun _ hu _ hg => hg.2 _ hu
@@ -270,9 +268,6 @@ theorem D2_3_2 [Finite V] {X A : Subgroup (MulAut V)} {k : ℕ} (hA : IsA2 X A)
     le_bot_iff.mp (hk ▸ commSeries_mono hBA k)
   exact le_kq_iff.mp hr.le B hB2 hBk
 
-theorem autSub_bot (U : Subgroup V) : autSub (⊥ : Subgroup (MulAut V)) U = ⊥ := by
-  simp [autSub]
-
 section D24
 
 variable [Finite V]
@@ -310,7 +305,7 @@ theorem D2_4 (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup (MulAut V)} {r : ℚ}
       obtain ⟨D, hDA, rfl⟩ := exists_le_of_le_autSub hB'le
       have hD : D ≠ ⊥ := by
         rintro rfl
-        exact hB' (autSub_bot U)
+        exact hB' (B1.autSub_bot U)
       have hDs : D ≤ stabSub U := hDA.trans hU
       have hDB : D ⊓ centSub U = ⊥ :=
         le_bot_iff.mp (hB ▸ inf_le_inf_right _ hDA)
@@ -431,7 +426,7 @@ theorem D2_8 (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup (MulAut V)} {r : ℚ}
   obtain ⟨D, hDA, rfl⟩ := exists_le_of_le_autSub hB'le
   have hD : D ≠ ⊥ := by
     rintro rfl
-    exact hB'2.ne_bot (autSub_bot U)
+    exact hB'2.ne_bot (B1.autSub_bot U)
   by_cases hDeq : D = A
   · rw [hDeq]
   · exfalso
@@ -451,3 +446,39 @@ theorem D2_8 (hV : ∀ v : V, v ^ 2 = 1) {X A : Subgroup (MulAut V)} {r : ℚ}
 end D27
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+variable {W : Type} [CommGroup W] [Finite W] {L : Subgroup (MulAut W)} {V : Subgroup W}
+
+omit [Finite W] in
+public theorem insp5a_sec_comm (hLs : L ≤ stabSub V) (hc : commSub V L = V) : commV (autSub L V) = ⊤ := by
+  have h1 := map_commSub_autSub hLs (⊤ : Subgroup ↥V)
+  have htop : (⊤ : Subgroup ↥V).map V.subtype = V := by
+    rw [← MonoidHom.range_eq_map]
+    exact V.range_subtype
+  rw [htop, hc] at h1
+  rw [commV_eq_commSub]
+  apply Subgroup.map_injective V.subtype_injective
+  rw [h1, htop]
+
+end CFSG.Quasithin
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open Subgroup
+open scoped commutatorElement Pointwise
+
+public theorem s15_T7_commSub_autSub_top {W : Type} [CommGroup W] {L : Subgroup (MulAut W)}
+    {V : Subgroup W} (hLs : L ≤ stabSub V) (hc : commSub V L = V) :
+    commSub (⊤ : Subgroup ↥V) (autSub L V) = ⊤ := by
+  have h1 := map_commSub_autSub hLs (⊤ : Subgroup ↥V)
+  have htop : (⊤ : Subgroup ↥V).map V.subtype = V := by
+    rw [← MonoidHom.range_eq_map]
+    exact V.range_subtype
+  rw [htop, hc] at h1
+  apply Subgroup.map_injective V.subtype_injective
+  rw [h1, htop]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo

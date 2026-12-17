@@ -6,6 +6,11 @@ public import CFSG.Quasithin.Background.C2PushMain
 public import CFSG.Quasithin.H13.L32NA3SQTK
 public import CFSG.Quasithin.Background.C2A3Orbits
 public import CFSG.Quasithin.H13.NQS1312R
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Quasithin.Background.C1GNBlockLemmas
 
 public section
 
@@ -18,71 +23,7 @@ open Subgroup CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.QuasithinUnique
 open CFSG.Quasithin.SteinbergCB
 open scoped IsMulCommutative
 
-theorem exists_orderOf_three_sl2 {F : Type*} [Field F] (h2 : (1 : F) + 1 = 0) :
-    ∃ A : Matrix.SpecialLinearGroup (Fin 2) F, orderOf A = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hdet : Matrix.det !![(0 : F), 1; 1, 1] = 1 := by
-    rw [Matrix.det_fin_two_of]
-    have : (-1 : F) = 1 := neg_eq_iff_add_eq_zero.mpr h2
-    simpa using this
-  let A : Matrix.SpecialLinearGroup (Fin 2) F := ⟨!![0, 1; 1, 1], hdet⟩
-  have hA : (A : Matrix (Fin 2) (Fin 2) F) = !![0, 1; 1, 1] := rfl
-  have h3 : (!![(0 : F), 1; 1, 1] : Matrix (Fin 2) (Fin 2) F) ^ 3 = 1 := by
-    rw [pow_three, Matrix.mul_fin_two, Matrix.mul_fin_two, Matrix.one_fin_two]
-    simp [h2]
-  refine ⟨A, orderOf_eq_prime ?_ ?_⟩
-  · ext i j
-    rw [Matrix.SpecialLinearGroup.coe_pow, hA, h3, Matrix.SpecialLinearGroup.coe_one]
-  · intro h
-    have h' := congrArg (fun B : Matrix.SpecialLinearGroup (Fin 2) F =>
-      (B : Matrix (Fin 2) (Fin 2) F) 0 0) h
-    simp only [hA, Matrix.SpecialLinearGroup.coe_one] at h'
-    simp at h'
-
-theorem one_add_one_eq_zero_of_card_line {F : Type*} [Field F] [Fintype F] {n : ℕ}
-    (hn : 1 ≤ n) (hcard : Fintype.card F = 2 ^ n) : (1 : F) + 1 = 0 := by
-  have h0 : ((Fintype.card F : ℕ) : F) = 0 := FiniteField.cast_card_eq_zero F
-  rw [hcard, Nat.cast_pow, Nat.cast_ofNat] at h0
-  rw [one_add_one_eq_two]
-  exact pow_eq_zero_iff (by omega) |>.mp h0
-
-theorem exists_orderOf_three_alt {m : ℕ} (hm : 3 ≤ m) :
-    ∃ g : alternatingGroup (Fin m), orderOf g = 3 := by
-  set a : Fin m := ⟨0, by omega⟩
-  set b : Fin m := ⟨1, by omega⟩
-  set c : Fin m := ⟨2, by omega⟩
-  have hab : a ≠ b := by simp [a, b, Fin.ext_iff]
-  have hac : a ≠ c := by simp [a, c, Fin.ext_iff]
-  have hbc : b ≠ c := by simp [b, c, Fin.ext_iff]
-  have h : (Equiv.swap a b * Equiv.swap a c).IsThreeCycle :=
-    Equiv.Perm.isThreeCycle_swap_mul_swap_same hab hac hbc
-  exact ⟨⟨_, h.mem_alternatingGroup⟩, by rw [Subgroup.orderOf_mk]; exact h.orderOf⟩
-
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem three_dvd_card_of_surjective {K : Subgroup G} {X : Type*} [Group X] (α : ↥K →* X)
-    (hα : Function.Surjective α) {g : X} (hg : orderOf g = 3) : 3 ∣ Nat.card K := by
-  obtain ⟨k, rfl⟩ := hα g
-  rw [← hg]
-  exact (orderOf_map_dvd α k).trans (orderOf_dvd_natCard k)
-
-omit [Finite G] in
-theorem three_dvd_card_of_isChi0Block {X K : Subgroup G} (h : IsChi0Block X K) :
-    3 ∣ Nat.card K := by
-  rcases h.2 with ⟨n, hn, F, _, _, hcard, α, hα, -⟩ | ⟨α, hα, -⟩ | ⟨α, hα, -⟩
-  · obtain ⟨A, hA⟩ := exists_orderOf_three_sl2 (one_add_one_eq_zero_of_card_line (by omega) hcard)
-    exact three_dvd_card_of_surjective α hα hA
-  · obtain ⟨g, hg⟩ := exists_orderOf_three_alt (m := 3) le_rfl
-    exact three_dvd_card_of_surjective α hα hg
-  · obtain ⟨g, hg⟩ := exists_orderOf_three_alt (m := 5) (by norm_num)
-    exact three_dvd_card_of_surjective α hα hg
-
-theorem charTwo_of_isSubnormal_line {K X : Subgroup G} (h : IsSubnormal K X) (hX : CharTwo X) :
-    CharTwo K := by
-  induction h with
-  | refl => exact hX
-  | step hle hN _ ih => exact CharTwo.of_normal (ih hX) hle hN
 
 omit [Finite G] in
 theorem isSubnormal_lineH {V : Subgroup G} [IsElementaryAbelian 2 V]
@@ -141,7 +82,7 @@ theorem le_of_not_le_normalizer_line
   rcases h24 _ _ _ K hyp hK hKc hq hsyl hQK with hKM | ⟨hchi, -, -⟩
   · exact hKM.trans inf_le_right
   exfalso
-  have hK3 := three_dvd_card_of_isChi0Block hchi
+  have hK3 := ASVolI.burnsideC5h_c53_three_dvd hchi
   obtain ⟨k₁, hk₁L, x, hxL, hk₁3, hx3, hxk, hk₁τ, hxτ⟩ := exists_e9 hU3 hF hΦLs
   have hk₁H := mem_lineH_of_tau_k (hLV hk₁L) hk₁τ
   obtain ⟨-, hNK⟩ := le_normalizer_of_commute_three hA3 h38 (isSQTKIn_lineN hH) lineH_le_lineN

@@ -99,10 +99,6 @@ theorem rhoW_conj_mem_stabW (hf : IsCoord (lmG K) H Z π f) {c₀ : K} (hc0 : c�
 
 end Real
 
-theorem conjSubgroup_le_of_le {G : Type*} [Group G] {U V : Subgroup G} (hUV : U ≤ V) {y : G}
-    (hy : y ∈ Subgroup.normalizer (V : Set G)) : conjSubgroup U y ≤ V := fun z hz =>
-  (Subgroup.mem_normalizer_iff.mp hy z).mpr (hUV (mem_conjSubgroup_iff.mp hz))
-
 theorem factG2LineGen_holds : SecB.FactG2LineGen := by
   intro G _ _ L V X T V₁ V₂ V₃ n hfl l hl
   obtain ⟨_, hnat⟩ := hfl.nat
@@ -130,7 +126,7 @@ theorem factG2LineGen_holds : SecB.FactG2LineGen := by
         hfl.kind).elim
     · exact hG2
   have : CharP K 2 := KGNat.charP_two_of_card (by omega) hK
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨c₀, hc0, hc1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   obtain ⟨f, hf⟩ := exists_isCoord (lmG K) hπ
   have hTL : QuasithinUnique.IsSylowTwoOf (T ⊓ L) L :=
     B6.isSylowTwoOf_inf_normal hfl.sylow le_sup_left (sup_le Subgroup.le_normalizer hfl.T_le_L)
@@ -196,7 +192,7 @@ theorem factG2LineGen_holds : SecB.FactG2LineGen := by
     intro x hx h h1 h3 hIx
     constructor
     · intro z hz
-      have hzV := conjSubgroup_le_of_le h₁ (hLV hl) hz
+      have hzV := LocalAnalysis.WeakClosure81.w183_conjSubgroup_le_of_mem_normalizer h₁ (hLV hl) hz
       have hz' : f ⟨z, hzV⟩ ∈ gmapG (al⁻¹ * g) (stdF K 1) := by
         have h0 : (⟨z, hzV⟩ : ↥V) ∈ (conjSubgroup V₁ l).subgroupOf V := hz
         rw [hP₁] at h0
@@ -206,7 +202,7 @@ theorem factG2LineGen_holds : SecB.FactG2LineGen := by
         exact gmapG_le_gmapG h1 hz'
       exact h0
     · intro z hz
-      have hzV := conjSubgroup_le_of_le h₂ (hLV hx) hz
+      have hzV := LocalAnalysis.WeakClosure81.w183_conjSubgroup_le_of_mem_normalizer h₂ (hLV hx) hz
       have hz' : f ⟨z, hzV⟩ ∈ gmapG (al⁻¹ * g * h) (stdF K 2) := by
         have h0 : (⟨z, hzV⟩ : ↥V) ∈ (conjSubgroup V₂ x).subgroupOf V := hz
         rw [hIx] at h0
@@ -227,7 +223,7 @@ theorem factG2LineGen_holds : SecB.FactG2LineGen := by
       (conjSubgroup V₂ x).subgroupOf V = hf.pre (gmapG d (stdF K 2)).toAddSubgroup →
       ∀ k ∈ sl2E1 K, rhoW hc0 hc1 π (d * k * d⁻¹) ∈ autOn Y V := by
     intro x hx d hId k hk
-    have hU : conjSubgroup V₂ x ≤ V := conjSubgroup_le_of_le h₂ (hLV hx.1)
+    have hU : conjSubgroup V₂ x ≤ V := LocalAnalysis.WeakClosure81.w183_conjSubgroup_le_of_mem_normalizer h₂ (hLV hx.1)
     have hKd : ⁅((sl2E1 K).map (MulAut.conj d).toMonoidHom).map (rhoW hc0 hc1 π),
         ((sl2E1 K).map (MulAut.conj d).toMonoidHom).map (rhoW hc0 hc1 π)⁆ =
         ((sl2E1 K).map (MulAut.conj d).toMonoidHom).map (rhoW hc0 hc1 π) := by
@@ -237,7 +233,7 @@ theorem factG2LineGen_holds : SecB.FactG2LineGen := by
       refine le_perfectCore_of_perfect ?_ hKd ⟨_, ⟨k, hk, rfl⟩, rfl⟩
       rintro _ ⟨_, ⟨k', hk', rfl⟩, rfl⟩
       exact ⟨(rhoG hc0 hc1 π _).2, rhoW_conj_mem_stabW hf hc0 hc1 d hk'⟩
-    exact SecS.autOn_mono (le_iSup₂ (f := fun x (_ : x ∈ L ∧ conjSubgroup V₁ l ≤
+    exact SmithC27.autOn_mono' (le_iSup₂ (f := fun x (_ : x ∈ L ∧ conjSubgroup V₁ l ≤
       conjSubgroup V₂ x ∧ conjSubgroup V₂ x ≤ conjSubgroup V₃ l) =>
         LOf L (conjSubgroup V₂ x)) x hx) hmem
   have key : ∀ b ∈ genE12 K, rhoW hc0 hc1 π ((al⁻¹ * g) * b * (al⁻¹ * g)⁻¹) ∈ autOn Y V := by

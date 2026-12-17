@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.AschTight.Sec71Rel
 public import CFSG.ClassicalInvolution.Asc77.AscL62Lem33
 public import CFSG.ClassicalInvolution.AschTight.Sec71Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -53,11 +54,6 @@ theorem even_of_even (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω
     (hRJ (Subgroup.commutator_mem_commutator hzR hd'.r_memK))
 
 omit [Finite G] in
-theorem odd_orderOf_of_mem {H : Subgroup G} (hH : Odd (Nat.card H)) {x : G} (hx : x ∈ H) :
-    Odd (orderOf x) :=
-  hH.of_dvd_nat (Subgroup.orderOf_dvd_natCard H hx)
-
-omit [Finite G] in
 theorem comm_mem_normalizer (hd : DData Ω W R K u r z) (hd' : DData Ω W T J v t j) {a b : G}
     (ha : a ∈ R) (hb : b ∈ T) : a * b * a⁻¹ * b⁻¹ ∈ Subgroup.normalizer (W : Set G) := by
   have h1 := hd.memD.2 ha
@@ -76,7 +72,7 @@ theorem case_two_of_twin (hΩ : HypOmegaMod p f Ω) (hd : DData Ω W R K u r z)
     have := (hc (Subgroup.commutator_mem_commutator (hd.le ha) (hd'.le hb))).2
     rwa [commutatorElement_def] at this
   exact hd'.mem_OCW_of_odd hΩ (oddCoreOf_le_self J hmem) (comm_mem_normalizer hd hd' ha hb)
-    (odd_orderOf_of_mem (oddCoreOf_odd_natCard J) hmem)
+    (odd_orderOf_of_odd_card (oddCoreOf_odd_natCard J) hmem)
 
 theorem odd_natCard_inf (hd : DData Ω W R K u r z) (hd' : DData Ω W T J v t j) (hzj : z ≠ j) :
     Odd (Nat.card ↥(K ⊓ J)) := by
@@ -123,7 +119,7 @@ theorem case_two_of_even (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p 
     have h1 : a * b * a⁻¹ ∈ J := (Subgroup.mem_normalizer_iff.mp (hRJ ha) b).mp (hd'.le hb)
     exact J.mul_mem h1 (J.inv_mem (hd'.le hb))
   exact hd.mem_OCW_of_odd hΩ hK' (comm_mem_normalizer hd hd' ha hb)
-    (odd_orderOf_of_mem (odd_natCard_inf hd hd' hzj) ⟨hK', hJ'⟩)
+    (odd_orderOf_of_odd_card (odd_natCard_inf hd hd' hzj) ⟨hK', hJ'⟩)
 
 theorem case_three_of_odd (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω)
     (hd : DData Ω W R K u r z) (hd' : DData Ω W T J v t j)

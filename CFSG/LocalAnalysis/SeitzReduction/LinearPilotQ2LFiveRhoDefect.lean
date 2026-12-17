@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveRhoRoot
 import all CFSG.Fischer.F4
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Init.Core
 
 public section
 
@@ -44,11 +46,6 @@ theorem conj_comm_identity {a b h α β : G} (hα : h * a * h⁻¹ = a * α)
 
 end Identities
 
-theorem commute_commutatorElement' {G : Type*} [Group G] {k x y : G} (hx : Commute k x)
-    (hy : Commute k y) : Commute k ⁅x, y⁆ := by
-  rw [commutatorElement_def]
-  exact ((hx.mul_right hy).mul_right hx.inv_right).mul_right hy.inv_right
-
 namespace RhoExt
 
 variable {E : Type*} [Group E] (X : RhoExt E)
@@ -63,12 +60,10 @@ theorem rootLift_commute_ptK {i j m : Fin 4} (hij : i ≠ j) (him : i ≠ m) (hj
     (s : F4) : Commute (X.ptK m) (X.rootLift i j s) :=
   X.rootLift_commute_tor hij (coe_rhoDiag (rhoPtVec_prod m)) (by simp [rhoPtVec, him, hjm]) s
 
-theorem ω_ne_one : F4.ω ≠ 1 := by decide +kernel
-
 theorem βE_eq_zero_of_commute_ptK {m : Fin 4} {w : E} (hw1 : X.π w = 1)
     (hw : Commute (X.ptK m) w) {r : Fin 4} (hr : r ≠ m) : X.βE w r = 0 :=
   X.βE_eq_zero_of_commute (X.π_ptK m) hw1 hw.eq
-    (by simp only [rhoPtVec, hr, ite_false]; exact ω_ne_one)
+    (by simp only [rhoPtVec, hr, ite_false]; exact LocalAnalysis.GLTheoremA.KU6Cent.F4_omega_ne_one)
 
 theorem π_commutator_rootLift {i j k l : Fin 4} (hij : i ≠ j) (hkl : k ≠ l) (hjk : j ≠ k)
     (hli : l ≠ i) (s t : F4) : X.π ⁅X.rootLift i j s, X.rootLift k l t⁆ = 1 := by
@@ -84,7 +79,7 @@ theorem rootLift_commute_disj {i j k l : Fin 4} (hij : i ≠ j) (hkl : k ≠ l) 
     X.rootLift_commute_tor hkl (coe_rhoDiag (rhoPairVec_prod i j hij))
       (by simp [rhoPairVec, hki, hkj, hli, hlj]) t
   have hc := X.eq_one_of_commute (X.π_rootK hij) (rhoPairVec_ne_one i j)
-    (X.π_commutator_rootLift hij hkl hkj.symm hli s t) (commute_commutatorElement' h1 h2).eq
+    (X.π_commutator_rootLift hij hkl hkj.symm hli s t) (LieType.Chevalley.G2FieldFour.commute_commutatorElement h1 h2).eq
   exact commutatorElement_eq_one_iff_mul_comm.mp hc
 
 theorem conj_eq_mul_commutator {i j : Fin 4} (hij : i ≠ j) (s : F4) (g : E) :
@@ -117,14 +112,14 @@ theorem row_chain_rel {i j l m : Fin 4} (hij : i ≠ j) (hil : i ≠ l) (him : i
     rw [hΔdef, map_mul, map_inv, map_commutatorElement, X.π_rootLift hij, X.π_rootLift hjl,
       X.π_rootLift hil, tv_chain hij hjl hil, inv_mul_cancel]
   have hAl : ∀ r, r ≠ l → X.βE A r = 0 := fun r hr => X.βE_eq_zero_of_commute_ptK hA1
-    (commute_commutatorElement' (X.rootLift_commute_ptK hij hil hjl s)
+    (LieType.Chevalley.G2FieldFour.commute_commutatorElement (X.rootLift_commute_ptK hij hil hjl s)
       (X.rootLift_commute_ptK him hil hlm.symm u)) hr
   have hBj : ∀ r, r ≠ j → X.βE B r = 0 := fun r hr => X.βE_eq_zero_of_commute_ptK hB1
-    (commute_commutatorElement' (X.rootLift_commute_ptK hil hij hjl.symm (s * t))
+    (LieType.Chevalley.G2FieldFour.commute_commutatorElement (X.rootLift_commute_ptK hil hij hjl.symm (s * t))
       (X.rootLift_commute_ptK him hij hjm.symm u)) hr
   have hΔm : ∀ r, r ≠ m → X.βE Δ r = 0 := fun r hr => X.βE_eq_zero_of_commute_ptK hΔ1
     (((X.rootLift_commute_ptK hil him hlm (s * t)).inv_right).mul_right
-      (commute_commutatorElement' (X.rootLift_commute_ptK hij him hjm s)
+      (LieType.Chevalley.G2FieldFour.commute_commutatorElement (X.rootLift_commute_ptK hij him hjm s)
         (X.rootLift_commute_ptK hjl hjm hlm t))) hr
   have hgb : g * b * g⁻¹ = b := by
     rw [hg, hb, X.rootLift_commute_disj him hjl hij.symm hjm hil.symm hlm u t,
@@ -179,13 +174,13 @@ theorem row_hall_rel {i j l m : Fin 4} (hij : i ≠ j) (hil : i ≠ l) (him : i 
   have hβ1 : X.π β = 1 := X.π_commutator_rootLift hij hil hij.symm hil.symm 1 1
   have hP1 : X.π P = 1 := X.π_commutator_rootLift him hij him.symm hij.symm 1 1
   have hαj : ∀ r, r ≠ j → X.βE α r = 0 := fun r hr => X.βE_eq_zero_of_commute_ptK hα1
-    (commute_commutatorElement' (X.rootLift_commute_ptK him hij hjm.symm 1)
+    (LieType.Chevalley.G2FieldFour.commute_commutatorElement (X.rootLift_commute_ptK him hij hjm.symm 1)
       (X.rootLift_commute_ptK hil hij hjl.symm 1)) hr
   have hβm : ∀ r, r ≠ m → X.βE β r = 0 := fun r hr => X.βE_eq_zero_of_commute_ptK hβ1
-    (commute_commutatorElement' (X.rootLift_commute_ptK hij him hjm 1)
+    (LieType.Chevalley.G2FieldFour.commute_commutatorElement (X.rootLift_commute_ptK hij him hjm 1)
       (X.rootLift_commute_ptK hil him hlm 1)) hr
   have hPl : ∀ r, r ≠ l → X.βE P r = 0 := fun r hr => X.βE_eq_zero_of_commute_ptK hP1
-    (commute_commutatorElement' (X.rootLift_commute_ptK him hil hlm.symm 1)
+    (LieType.Chevalley.G2FieldFour.commute_commutatorElement (X.rootLift_commute_ptK him hil hlm.symm 1)
       (X.rootLift_commute_ptK hij hil hjl 1)) hr
   have key : h * P * h⁻¹ = P * ((b * (a * (b⁻¹ * α * b) * a⁻¹) * b⁻¹) *
       (b * (a * β * a⁻¹) * b⁻¹) * (b * (a * α⁻¹ * a⁻¹) * b⁻¹) * (b * β⁻¹ * b⁻¹)) :=
@@ -240,32 +235,28 @@ theorem row_eq_zero {i x y z : Fin 4} (hix : i ≠ x) (hiy : i ≠ y) (hiz : i �
   rw [one_mul] at h1 h2
   rw [h1, ← hs, h2, h3, mul_zero, mul_zero]
 
-theorem exists_fourth (i j l : Fin 4) : ∃ m : Fin 4, m ≠ i ∧ m ≠ j ∧ m ≠ l := by
-  revert i j l
-  decide
-
 theorem rootLift_commute_row {i j l : Fin 4} (hij : i ≠ j) (hil : i ≠ l) (hjl : j ≠ l)
     (s t : F4) : X.rootLift i j s * X.rootLift i l t = X.rootLift i l t * X.rootLift i j s := by
-  obtain ⟨m, hmi, hmj, hml⟩ := exists_fourth i j l
+  obtain ⟨m, hmi, hmj, hml⟩ := exists_fin_four_ne i j l
   have hπ := X.π_commutator_rootLift hij hil hij.symm hil.symm s t
   refine commutatorElement_eq_one_iff_mul_comm.mp (X.eq_one_of_βE hπ (funext fun r => ?_))
   by_cases hr : r = m
   · subst hr
     exact X.row_eq_zero hij hil hmi.symm hjl hmj.symm hml.symm s t
-  · exact X.βE_eq_zero_of_commute_ptK hπ (commute_commutatorElement'
+  · exact X.βE_eq_zero_of_commute_ptK hπ (LieType.Chevalley.G2FieldFour.commute_commutatorElement
       (X.rootLift_commute_ptK hij hmi.symm hmj.symm s)
       (X.rootLift_commute_ptK hil hmi.symm hml.symm t)) hr
 
 theorem rootLift_chain {i j l : Fin 4} (hij : i ≠ j) (hjl : j ≠ l) (hil : i ≠ l) (s t : F4) :
     ⁅X.rootLift i j s, X.rootLift j l t⁆ = X.rootLift i l (s * t) := by
-  obtain ⟨m, hmi, hmj, hml⟩ := exists_fourth i j l
+  obtain ⟨m, hmi, hmj, hml⟩ := exists_fin_four_ne i j l
   have hΔ1 : X.π ((X.rootLift i l (s * t))⁻¹ * ⁅X.rootLift i j s, X.rootLift j l t⁆) = 1 := by
     rw [map_mul, map_inv, map_commutatorElement, X.π_rootLift hij, X.π_rootLift hjl,
       X.π_rootLift hil, tv_chain hij hjl hil, inv_mul_cancel]
   have hc : Commute (X.ptK m)
       ((X.rootLift i l (s * t))⁻¹ * ⁅X.rootLift i j s, X.rootLift j l t⁆) :=
     ((X.rootLift_commute_ptK hil hmi.symm hml.symm (s * t)).inv_right).mul_right
-      (commute_commutatorElement' (X.rootLift_commute_ptK hij hmi.symm hmj.symm s)
+      (LieType.Chevalley.G2FieldFour.commute_commutatorElement (X.rootLift_commute_ptK hij hmi.symm hmj.symm s)
         (X.rootLift_commute_ptK hjl hmj.symm hml.symm t))
   have hm := (X.row_chain_rel hij hil hmi.symm hjl hmj.symm hml.symm s t 1).2
   rw [X.row_eq_zero hij hmi.symm hil hmj.symm hjl hml s 1, mul_zero, one_mul] at hm
@@ -278,14 +269,14 @@ theorem rootLift_chain {i j l : Fin 4} (hij : i ≠ j) (hjl : j ≠ l) (hil : i 
 
 theorem rootLift_commute_col {i j k : Fin 4} (hij : i ≠ j) (hkj : k ≠ j) (hik : i ≠ k)
     (s t : F4) : X.rootLift i j s * X.rootLift k j t = X.rootLift k j t * X.rootLift i j s := by
-  obtain ⟨m, hmi, hmj, hmk⟩ := exists_fourth i j k
+  obtain ⟨m, hmi, hmj, hmk⟩ := exists_fin_four_ne i j k
   have hπ := X.π_commutator_rootLift hij hkj hkj.symm hij.symm s t
   have hg1 : Commute (X.rootLift i m 1) (X.rootLift i j s) :=
     X.rootLift_commute_row hmi.symm hij hmj (1 : F4) s
   have hg2 : Commute (X.rootLift i m 1) (X.rootLift k j t) :=
     X.rootLift_commute_disj hmi.symm hkj hik.symm hmk.symm hij.symm hmj.symm 1 t
   have hc := X.βE_conj (X.rootLift i m 1) hπ
-  rw [(commute_commutatorElement' hg1 hg2).eq, mul_inv_cancel_right,
+  rw [(LieType.Chevalley.G2FieldFour.commute_commutatorElement hg1 hg2).eq, mul_inv_cancel_right,
     X.π_rootLift hmi.symm] at hc
   have hi := congrFun hc i
   rw [tv_mulVec hmi.symm, ite_eq_left rfl, one_mul, left_eq_add] at hi
@@ -293,7 +284,7 @@ theorem rootLift_commute_col {i j k : Fin 4} (hij : i ≠ j) (hkj : k ≠ j) (hi
   by_cases hr : r = m
   · subst hr
     exact hi
-  · exact X.βE_eq_zero_of_commute_ptK hπ (commute_commutatorElement'
+  · exact X.βE_eq_zero_of_commute_ptK hπ (LieType.Chevalley.G2FieldFour.commute_commutatorElement
       (X.rootLift_commute_ptK hij hmi.symm hmj.symm s)
       (X.rootLift_commute_ptK hkj hmk.symm hmj.symm t)) hr
 

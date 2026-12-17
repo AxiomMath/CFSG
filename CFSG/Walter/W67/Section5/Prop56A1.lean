@@ -3,6 +3,10 @@ module
 public import CFSG.Walter.W67.Section5.P56Glaub
 import CFSG.GroupTheory.Gorenstein.MaxOrderThompson
 public import CFSG.Walter.W67.Section5.Prop56N
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -43,25 +47,13 @@ omit [Finite G] in
 theorem mem_normalizer_thompsonSubgroup [Finite G] {R : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (R : Set G)) :
     g ∈ Subgroup.normalizer ((thompsonSubgroup (G := G) R : Subgroup G) : Set G) :=
-  (Adapters.leanEval_thompsonSubgroup_eq R ▸ Open.normalizer_le_normalizer_thompsonSubgroup R) hg
-
-theorem map_conj_eq {H : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (H : Set G)) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg y).mp hy
-  exact Subgroup.eq_of_le_of_card_ge hle
-    (Subgroup.card_map_of_injective (MulAut.conj g).injective).ge
-
-theorem mem_normalizer_of_map_conj_le {H : Subgroup G} {g : G}
-    (h : H.map (MulAut.conj g).toMonoidHom ≤ H) : g ∈ Subgroup.normalizer (H : Set G) :=
-  Sec53.mem_normalizer_of_conj_le fun y hy => h ⟨y, hy, rfl⟩
+  (Adapters.leanEval_thompsonSubgroup_eq R ▸ AGLEmbedding.normalizer_le_normalizer_thompsonSubgroup R) hg
 
 theorem mem_normalizer_commutator {H : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (H : Set G)) :
     g ∈ Subgroup.normalizer ((⁅H, H⁆ : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_map_conj_le
-  rw [Subgroup.map_commutator, map_conj_eq hg]
+  apply mem_normalizer_of_map_le
+  rw [Subgroup.map_commutator, map_eq_of_mem_normalizer hg]
 
 omit [Finite G] in
 theorem map_lpc_one (H : Subgroup G) :
@@ -72,24 +64,6 @@ theorem map_lpc_one (H : Subgroup G) :
   congr 2
   ext y
   simp
-
-omit [Finite G] in
-theorem isMulCommutative_sup {H K : Subgroup G} (hH : ∀ a ∈ H, ∀ b ∈ H, a * b = b * a)
-    (hK : ∀ a ∈ K, ∀ b ∈ K, a * b = b * a) (hHK : ∀ a ∈ H, ∀ b ∈ K, a * b = b * a) :
-    IsMulCommutative (H ⊔ K : Subgroup G) := by
-  have hKN : K ≤ Subgroup.normalizer (H : Set G) := fun k hk =>
-    Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun h hh =>
-      hHK h hh k hk)
-  refine ⟨⟨fun x y => Subtype.ext ?_⟩⟩
-  obtain ⟨h₁, hh₁, k₁, hk₁, hx⟩ := (mem_sup_iff_of_le_normalizer hKN).mp x.2
-  obtain ⟨h₂, hh₂, k₂, hk₂, hy⟩ := (mem_sup_iff_of_le_normalizer hKN).mp y.2
-  simp only [Subgroup.coe_mul]
-  rw [← hx, ← hy]
-  calc h₁ * k₁ * (h₂ * k₂) = (h₁ * h₂) * (k₁ * k₂) := by
-        rw [mul_assoc, ← mul_assoc k₁, ← hHK h₂ hh₂ k₁ hk₁]; group
-    _ = (h₂ * h₁) * (k₂ * k₁) := by rw [hH h₁ hh₁ h₂ hh₂, hK k₁ hk₁ k₂ hk₂]
-    _ = h₂ * k₂ * (h₁ * k₁) := by
-        rw [mul_assoc, ← mul_assoc h₁, hHK h₁ hh₁ k₂ hk₂]; group
 
 end Sec56
 
@@ -167,10 +141,10 @@ theorem Z_eq
     apply hab
     have hb' : b ∈ R ⊓ Subgroup.centralizer (R : Set G) := by rw [h]; exact hb
     exact (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hb').2 a ha)
-  · exact fun b hb => Sec54.mem_normalizer_inf (hR.B_le hb)
-      (Sec54.mem_normalizer_centralizer (hR.B_le hb))
-  · exact fun e he => Sec54.mem_normalizer_inf (hR.E_le he)
-      (Sec54.mem_normalizer_centralizer (hR.E_le he))
+  · exact fun b hb => mem_normalizer_inf_C (hR.B_le hb)
+      (mem_normalizer_centralizer_of (hR.B_le hb))
+  · exact fun e he => mem_normalizer_inf_C (hR.E_le he)
+      (mem_normalizer_centralizer_of (hR.E_le he))
 
 theorem commutator_eq
     (h22 : S_lemma_2_2) (h26i : S_lemma_2_6_i) (hp : s.p = 3)
@@ -216,8 +190,8 @@ theorem commutator_eq
     exact Subtype.ext this
   have hP₁D : f5.P₁ ≤ ⁅R, R⁆ := by
     obtain ⟨k, hk⟩ := hR.card_eq_q_pow h22 h26i hp (inf_le_left.trans hDR)
-      (fun b hb => Sec54.mem_normalizer_inf (hBD hb) (f5.B_le_normalizer_P₁ hb))
-      (fun e he => Sec54.mem_normalizer_inf (hED he) (f5.E_le_normalizer_P₁ he))
+      (fun b hb => mem_normalizer_inf_C (hBD hb) (f5.B_le_normalizer_P₁ hb))
+      (fun e he => mem_normalizer_inf_C (hED he) (f5.E_le_normalizer_P₁ he))
     have hk0 : k ≠ 0 := by
       rintro rfl
       exact hD1 (Subgroup.eq_bot_of_card_eq _ (by rw [hk, pow_zero]))
@@ -257,8 +231,8 @@ theorem lpc_one_eq
     ((Subgroup.closure_le R).mpr (by rintro _ ⟨n, hn, rfl⟩; exact R.pow_mem hn 3))
   have hLN : ∀ g ∈ Subgroup.normalizer (R : Set G), g ∈ Subgroup.normalizer (L : Set G) := by
     intro g hg
-    apply Sec56.mem_normalizer_of_map_conj_le
-    rw [hLdef, Subgroup.map_sup, Subgroup.map_commutator, Sec56.map_conj_eq hg,
+    apply mem_normalizer_of_map_le
+    rw [hLdef, Subgroup.map_sup, Subgroup.map_commutator, map_eq_of_mem_normalizer hg,
       MonoidHom.map_closure, Set.image_image]
     refine sup_le le_sup_left (le_sup_of_le_right (Subgroup.closure_mono ?_))
     rintro _ ⟨n, hn, rfl⟩
@@ -445,7 +419,7 @@ theorem false_of_nonabelian
     exact inf_le_inf_left _ hP₀E
   set S := R ⊔ P₀ with hSdef
   have hScard : Nat.card S = Nat.card R * 3 ^ a := by
-    rw [hSdef, Sec54.card_sup_eq_mul hP₀N hinf, hP₀card]
+    rw [hSdef, ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot hP₀N hinf, hP₀card]
   have hS3 : IsPGroup 3 S := IsPGroup.of_card (n := 2 * s.f + a) (by
     rw [hScard, hRq, Hyp.q, hp, ← pow_mul, ← pow_add, mul_comm])
   have hSN : S ≤ Subgroup.normalizer (R : Set G) := sup_le Subgroup.le_normalizer hP₀N
@@ -457,7 +431,7 @@ theorem false_of_nonabelian
     nlinarith
   have hP₁c : ∀ a ∈ f5.P₁, ∀ b ∈ f5.P₁, a * b = b * a := f5.P₁_comm
   set B₀ := f5.P₁ ⊔ Subgroup.zpowers v with hB₀def
-  have hB₀c : IsMulCommutative B₀ := Sec56.isMulCommutative_sup hP₁c
+  have hB₀c : IsMulCommutative B₀ := OddStandard.GH71.isMulCommutative_sup hP₁c
     (fun a ha b hb => by
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
@@ -492,7 +466,7 @@ theorem false_of_nonabelian
     ⟨hA₁R, hA₁c, fun B hBR hBc => hA₁max B ⟨hBR, hBc⟩⟩
   have hA₁J : A₁ ≤ thompsonSubgroup (G := G) R := le_sSup hA₁T
   have hP₁A₁ : f5.P₁ ≤ A₁ := by
-    have hc : IsMulCommutative (A₁ ⊔ f5.P₁ : Subgroup G) := Sec56.isMulCommutative_sup
+    have hc : IsMulCommutative (A₁ ⊔ f5.P₁ : Subgroup G) := OddStandard.GH71.isMulCommutative_sup
       (fun a ha b hb => congrArg Subtype.val (hA₁c.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)) hP₁c
       (fun a ha b hb => (Subgroup.mem_centralizer_iff.mp (hR.P₁_le_centralizer hb) a
         (hA₁R ha)))
@@ -525,7 +499,7 @@ theorem false_of_nonabelian
   have hNRP : Subgroup.normalizer (R : Set G) ≤ Subgroup.normalizer (f5.P₁ : Set G) := by
     intro g hg
     rw [← hZ]
-    exact Sec54.mem_normalizer_inf hg (Sec54.mem_normalizer_centralizer hg)
+    exact mem_normalizer_inf_C hg (mem_normalizer_centralizer_of hg)
   have hQmax : ∀ Q' : Subgroup G, IsPGroup 3 Q' → S ≤ Q' →
       Q' ≤ Subgroup.normalizer (R : Set G) → Q' ≤ S := by
     intro Q' hQ' hSQ' hQ'N

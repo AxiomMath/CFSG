@@ -20,19 +20,6 @@ section Blk
 
 variable {F : Type} [Field F] {n : ℕ}
 
-theorem commute_of_isBlk_of_diagonal {blk : Fin n → ℕ} {M : Matrix (Fin n) (Fin n) F}
-    (hM : IsBlk blk M) {d : Fin n → F} (hd : ∀ a b, blk a = blk b → blk a ≠ 0 → d a = d b) :
-    M * diagonal d = diagonal d * M := by
-  ext a b
-  rw [mul_diagonal, diagonal_mul]
-  by_cases h : blk a = blk b ∧ blk a ≠ 0
-  · rw [hd a b h.1 h.2, mul_comm]
-  · rw [hM a b h]
-    by_cases hab : a = b
-    · subst hab
-      rw [one_apply_eq, mul_one, one_mul]
-    · rw [one_apply_ne hab, zero_mul, mul_zero]
-
 theorem mem_ctuBlock_of_isBlk {N ε : ℕ} {σ : F ≃+* F} {blk : Fin (2 * N + ε) → ℕ}
     {x : SU σ (2 * N + ε)} (hx : IsBlk blk (mat σ (2 * N + ε) x)) {R : Finset (Fin N)}
     (hR : ∀ a ∈ ctuPlanes ε R, blk a = 0) : x ∈ ctuBlock σ ε R := by
@@ -176,7 +163,7 @@ theorem commute_rankOne_short_ctuEmbed_diagSp {j : Fin ((2 * N + ε) / 2)}
   have hjN : j.val + 1 < N := by omega
   apply mat_injective
   rw [map_mul, map_mul, mat_ctuEmbed_diagSp]
-  refine commute_of_isBlk_of_diagonal (isBlk_short_of_mem hj hx).1 fun a b hab ha => ?_
+  refine StandardType.KGPosSU.isBlk_commute_diagonal (isBlk_short_of_mem hj hx).1 fun a b hab ha => ?_
   have hp := lowIdx_eq_ctuCoord (ε := ε) (j := j) (by omega)
   have hq := lowIdx_eq_ctuCoord (ε := ε) (j := ⟨j.val + 1, hj⟩) hjN
   have hp' := rev_lowIdx_eq_ctuCoord hε (j := j) (by omega)
@@ -224,7 +211,7 @@ theorem commute_rankOne_last_ctuEmbed_diagSp {j : Fin ((2 * N + ε) / 2)}
       rcases w with u | i
       · rcases u with u | u <;> simp [ctuPar] at h'
       · exact ctuDiag_inr t i
-  exact commute_of_isBlk_of_diagonal (isBlk_last_of_mem hj hx) fun a b _ ha => by
+  exact StandardType.KGPosSU.isBlk_commute_diagonal (isBlk_last_of_mem hj hx) fun a b _ ha => by
     rw [key a ha, key b (by rwa [← ‹blkLast j a = blkLast j b›])]
 
 end Torus

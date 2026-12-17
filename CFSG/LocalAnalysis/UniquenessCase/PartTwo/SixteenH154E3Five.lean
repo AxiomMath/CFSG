@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154CritO2Hyp
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -49,7 +50,7 @@ theorem s16h_uniqueMax_of_blockBound_one_five (D : Data G) (h61 : UC6.R6_1 D) (h
   have hpp := D.sig_prime q hq
   obtain ⟨E, hEM, hE, hEcard⟩ :=
     c23_exists_elemAbelian_card_pow (p := q) (M := D.M) (k := 3) hpp.1
-      (by rw [UC6.groupPRank_eq_pRank]; exact h3)
+      (by rw [UniqueFourCatalog.groupPRank_eq_pRank]; exact h3)
   set E₁ := E ⊓ nBar D.M V₀ V hV L with hE₁
   have hthree := s16h_card_le_three_mul_card_inf_nBar D h.hyp151 hs hEM
   have hE₁card : Nat.card ↥E₁ = q ^ 3 :=
@@ -90,7 +91,7 @@ theorem s16h_uniqueMax_or_dvd_of_blockBound_one_five (D : Data G) (h61 : UC6.R6_
     have huV : u ∈ V := preTil_le V₀ V hV _ hu'
     obtain ⟨E, hEM, hE, hEcard⟩ :=
       c23_exists_elemAbelian_card_pow (p := q) (M := D.M) (k := 3) hpp.1
-        (by rw [UC6.groupPRank_eq_pRank]; exact h3)
+        (by rw [UniqueFourCatalog.groupPRank_eq_pRank]; exact h3)
     have hcard := s16h_card_le_sq_mul_card_inf_preBarSub_sup D h.hyp151 hs hpp.1 hpp.2 hBB hEM hE
       hx hy
     set P := (E ⊓ nBar D.M V₀ V hV L) ⊓ preBarSub D.M V₀ V hV (centSub (wTil V₀ V hV
@@ -123,13 +124,13 @@ theorem s16h_inf_eq_bot_of_blockBound_one_five (D : Data G) (h61 : UC6.R6_1 D) (
       conjSubgroup (wSub V₀ V h.hyp151.isElemAbelian L ⊔
         v1Sub D.M V₀ V h.hyp151.isElemAbelian L) g = ⊥ := by
   have hV := h.hyp151.isElemAbelian
-  have hV1 := s15_Infra_v1Sub_le (L := L) h.hyp151.hyp125 hV
+  have hV1 := s15_LP_v1Sub_le (L := L) h.hyp151.hyp125 hV
   have h1 := s16h_uniqueMax_of_blockBound_one_five D h61 h127 h hs.le hq h3 h5 hBB
   exact s16h_inf_conjSubgroup_eq_bot_of_strong D.maxLocal
     (fun _ hg' => s16h_not_dvd_inf_conjSubgroup hsp hg')
-    (s16h_isPGroup_two_of_le hV (sup_le (sup_le (s16h_wConj_le_v D h.hyp151 hX)
-      (s16h_wConj_le_v D h.hyp151 hY)) hV1))
-    (s16h_isPGroup_two_of_le hV (sup_le (preTil_le V₀ V hV _) hV1))
+    (RankThree.GF2n.Tim77.notation_isPGroup_two_of_le hV (sup_le (sup_le (s16c34_wConj_le_v D h.hyp151 hX)
+      (s16c34_wConj_le_v D h.hyp151 hY)) hV1))
+    (RankThree.GF2n.Tim77.notation_isPGroup_two_of_le hV (sup_le (preTil_le V₀ V hV _) hV1))
     (s16h_uniqueMax_or_dvd_of_blockBound_one_five D h61 h127 h hs hq h3 h5 hv1 hBB hX hY)
     (s16h_unique₁_of_wSub D h.hyp151 hv1 h1) hg
 

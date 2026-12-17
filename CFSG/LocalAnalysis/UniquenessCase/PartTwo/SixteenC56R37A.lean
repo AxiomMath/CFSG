@@ -21,7 +21,7 @@ theorem exists_b_of_not_oneFirst {M V₀ V : Subgroup G} {g : G} {n : ℕ}
     ∃ b ∈ conjSubgroup V g ⊓ M, b ∉ F11.CTilde M V₀ V ∧
       E3.mQuot V (V ⊓ centralizer ({b} : Set G)) ≤ n := by
   unfold OneFirst at h
-  obtain ⟨b, hb, hbC⟩ := IsConcreteLE.not_le_iff_exists.1 h
+  obtain ⟨b, hb, hbC⟩ := not_le_iff_exists_mem_notMem.1 h
   rw [Subgroup.mem_inf] at hb
   obtain ⟨hbVM, hbcent⟩ := hb
   refine ⟨b, hbVM, hbC, ?_⟩
@@ -47,7 +47,7 @@ theorem exists_b_of_twoFirst {M V : Subgroup G} (hV : IsPGroup 2 V) {g : G} {n :
   obtain ⟨I, hI, hne⟩ := h
   simp only [E3.gammaSet, Set.mem_ofPred_eq] at hI
   obtain ⟨hIX, t, hIt, hmt⟩ := hI
-  obtain ⟨b, hb, hbV⟩ := IsConcreteLE.not_le_iff_exists.1 hne
+  obtain ⟨b, hb, hbV⟩ := not_le_iff_exists_mem_notMem.1 hne
   rw [Subgroup.mem_inf] at hb
   obtain ⟨hbVM, hbCI⟩ := hb
   refine ⟨b, hbVM, hbV, ?_⟩
@@ -62,7 +62,7 @@ theorem exists_b_of_twoFirst {M V : Subgroup G} (hV : IsPGroup 2 V) {g : G} {n :
   have hcardVt : Nat.card (conjSubgroup V t) =
       2 ^ E3.mQuot (conjSubgroup V t) I * Nat.card I :=
     E3.card_eq_two_pow_mul (E3.isPGroup_conjSubgroup hV t) hIt
-  have hcard : Nat.card (conjSubgroup V t) = Nat.card V := E3.card_conjSubgroup V t
+  have hcard : Nat.card (conjSubgroup V t) = Nat.card V := S153E.card_conjSubgroup153 V t
   have hprod : 2 ^ E3.mQuot V I * Nat.card I = 2 ^ n * Nat.card I := by
     rw [← hmt, ← hcardVt, hcard, hcardV]
   have hpow : 2 ^ E3.mQuot V I = 2 ^ n :=

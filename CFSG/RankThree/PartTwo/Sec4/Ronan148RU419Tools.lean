@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Monster.B.Fischer.Fi22Order
 public import CFSG.Permutation.UnitaryThreeRecognition.ModelFinite
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Adapters.StatedClassicalUnitaryOrders
 
 public section
 
@@ -31,7 +33,7 @@ theorem exists_e9_of_cfg [Finite X] {α : MulAut X} {Y : Subgroup X} {m : ℕ}
   set eQ : Y ⧸ π.ker ≃* projSU 3 2 m := QuotientGroup.quotientKerEquivOfSurjective π hπ
   obtain ⟨E', hE', h9'⟩ := Sec15.exists_e9_of_isLThreePi (X := Y ⧸ π.ker)
     ⟨2, m, inferInstance, by have := hc.one_lt; omega,
-      Or.inr ⟨two_pow_mod_three_of_odd hc.odd, ⟨eQ⟩⟩⟩
+      Or.inr ⟨two_pow_mod_three_odd hc.odd, ⟨eQ⟩⟩⟩
   obtain ⟨P, -, hP9, hPN, hP⟩ := RonanK429Lie.exists_e9_lift π.ker hN3 hE' h9'
   refine ⟨P.map Y.subtype, Subgroup.map_subtype_le P, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
@@ -87,12 +89,12 @@ theorem dvd_facts_of_card {m M : ℕ} (hm : Odd m) (hm1 : 1 < m)
   refine ⟨(pow_dvd_pow 2 (by omega)).trans h2, ?_, ?_⟩
   · rcases (show m = 3 ∨ 5 ≤ m by obtain ⟨j, rfl⟩ := hm; omega) with rfl | h5
     · left
-      rw [Item419Res3.card_projSU_three_two_three] at hM
+      rw [PGLModel.card_projSU_three_eight] at hM
       exact (show (19 : ℕ) ∣ 5515776 by norm_num).trans hM
     · exact Or.inr ((pow_dvd_pow 2 (by omega)).trans h2)
   · rcases (show m = 3 ∨ m = 5 ∨ 7 ≤ m by obtain ⟨j, rfl⟩ := hm; omega) with rfl | rfl | h7
     · left
-      rw [Item419Res3.card_projSU_three_two_three] at hM
+      rw [PGLModel.card_projSU_three_eight] at hM
       exact (show (19 : ℕ) ∣ 5515776 by norm_num).trans hM
     · exact Or.inr (Or.inl (Item419Res3.eleven_dvd_card_projSU_three_two_five.trans hM))
     · exact Or.inr (Or.inr ((pow_dvd_pow 2 (by omega)).trans h2))

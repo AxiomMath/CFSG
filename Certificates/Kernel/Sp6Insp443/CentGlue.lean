@@ -38,7 +38,7 @@ theorem prepGen : ∀ j < 2, PRep 36 6 (XQ.S j) (sp6Gens.getD j 1) := fun j hj =
   prep_of_imageList (imgX j hj)
 
 theorem prepGenInv : ∀ j < 2, PRep 36 6 (XQ.SI j) (sp6Gens.getD j 1)⁻¹ := fun j hj =>
-  prep_inv_of_permOK (pX j hj) (prepGen j hj)
+  Suz27216.suzPrep_inv (pX j hj) (prepGen j hj)
 
 theorem genMem : ∀ j < 2, sp6Gens.getD j 1 ∈ sp6Q.originalSubgroup := fun j hj => by
   apply sp6Gens_mem
@@ -49,7 +49,7 @@ theorem genMem : ∀ j < 2, sp6Gens.getD j 1 ∈ sp6Q.originalSubgroup := fun j 
 theorem prepRep {i : Nat} (hi : i < 4) :
     PRep 36 6 (wordK 36 6 (mask 6) One36 XQ.S XQ.SI (sp6InvRepWords.getD i []))
       (sp6InvReps.getD i 1) := by
-  have h := (and_of_bAnd (Orb.allN_iff.1 kWX i hi)).2
+  have h := (SporSch.CodesImg.bAnd_true (Orb.allN_iff.1 kWX i hi)).2
   have e : wordK 36 6 (mask 6) One36 XQ.S XQ.SI (sp6InvRepWords.getD i []) =
       wordK 36 6 (mask 6) (pidn 36 6) XQ.S XQ.SI (sp6InvRepWords.getD i []) := rfl
   rw [e, Nat.eq_of_beq_eq_true h]
@@ -73,7 +73,7 @@ theorem centTest_of {k : Nat} (hd : ch725106d k = true) (hi : ch725106i k = true
   rw [Orb.bAnd_eq, Bool.and_eq_true] at hi
   obtain ⟨c, hcH, hc⟩ := wordNK_prep (by norm_num) prepOne prepGen prepGenInv genMem _ h1
   rw [Nat.eq_of_beq_eq_true h2] at hc
-  have hci := prep_inv_of_permOK h3 hc
+  have hci := Suz27216.suzPrep_inv h3 hc
   have hr := prepRep (Nat.le_of_ble_eq_true h12)
   rw [← Nat.eq_of_beq_eq_true h13] at hr
   exact centTestS_false_of_cnt (by norm_num) (by norm_num) (by norm_num) hbs hQ hC prepOne shrOne

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431q2G2Chain
 public import CFSG.Quasithin.Vol2.GoldschmidtF431q2LocMap
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -21,13 +23,13 @@ theorem false_of_embeddings {G : Type} [Group G] [Finite G] [IsSimpleGroup G] {z
     (agree : ∀ (g : G2Group k) (h₁ : g ∈ (lat h2 hk2).P₁) (h₂ : g ∈ (lat h2 hk2).P₂),
       g ∈ (lat h2 hk2).S → φ₁ ⟨g, h₂⟩ = φ₂ ⟨g, h₁⟩)
     (hz1 : z ≠ 1) (hz2 : z * z = 1) : False := by
-  have hzr : z ∈ φ₁.range := by rw [range₁]; exact mem_centralizer_singleton.2 rfl
+  have hzr : z ∈ φ₁.range := by rw [range₁]; exact sixK_mem_cent_iff.2 rfl
   obtain ⟨p₀, hp₀⟩ := hzr
   have hcen : ∀ q : ↥(lat h2 hk2).P₂, q * p₀ = p₀ * q := fun q => by
     apply inj₁
     have : φ₁ q ∈ Subgroup.centralizer ({z} : Set G) := by rw [← range₁]; exact ⟨q, rfl⟩
     rw [map_mul, map_mul, hp₀]
-    exact (mem_centralizer_singleton.1 this).symm
+    exact (sixK_mem_cent_iff.1 this).symm
   have hp1 : p₀ ≠ 1 := fun h => hz1 (by rw [← hp₀, h, map_one])
   have hp2 : p₀ * p₀ = 1 := inj₁ (by rw [map_mul, hp₀, hz2, map_one])
   have hpz : (p₀ : G2Group k) = sEl h2 26 := eq_z_of_central h2 hk2 p₀.2

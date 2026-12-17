@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB45ExcL2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -61,7 +62,7 @@ theorem primeLinearTwoExclusion2F
     (Subgroup.subgroupOfEquivOfLe (le_sup_left : L ≤ L ⊔ A)).trans θ
   have hC : ∀ z : ↥(L ⊔ A), (∀ n ∈ L.subgroupOf (L ⊔ A), z * n = n * z) → z = 1 := by
     intro z hz
-    obtain ⟨l, hl, a, ha, hzla⟩ := mem_sup_of_le_normalizer hA z.2
+    obtain ⟨l, hl, a, ha, hzla⟩ := exists_mul_of_sup hA z.2
     have hzc : ∀ y ∈ L, (z : MulAut W) * y = y * (z : MulAut W) := by
       intro y hy
       have hyN : (⟨y, Subgroup.mem_sup_left hy⟩ : ↥(L ⊔ A)) ∈ L.subgroupOf (L ⊔ A) := hy

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.AS91Sec4EightLift
 public import CFSG.Quasithin.Background.A1cTransfer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -96,7 +98,7 @@ theorem card_closure_le_sixteen {X : Type} [Group X] [Finite X] {a b c : X} (ha 
     rw [e]
     exact zpow_mem (inv_mem (mem_zpowers _)) k
   have hH8 : Nat.card H ≤ 8 := by
-    have h1 := card_sup_mul_card_inf_of_le_normalizer hanorm
+    have h1 := nfCard_sup_mul_card_inf hanorm
     rw [sup_comm] at h1
     have h2 : Nat.card (zpowers a) ≤ 2 :=
       card_zpowers_le_of_pow (by norm_num) (by rw [pow_two]; exact ha)
@@ -122,15 +124,15 @@ theorem card_closure_le_sixteen {X : Type} [Group X] [Finite X] {a b c : X} (ha 
     apply le_antisymm
     · rw [closure_le]
       simp only [Set.insert_subset_iff, Set.singleton_subset_iff, SetLike.mem_coe]
-      refine ⟨mem_sup_right (mem_sup_right (mem_zpowers _)), ?_, mem_sup_left (mem_zpowers _)⟩
+      refine ⟨Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers _)), ?_, Subgroup.mem_sup_left (mem_zpowers _)⟩
       have e : b = a * (a * b) := by rw [← mul_assoc, ha, one_mul]
       rw [e]
-      exact mem_sup_right (mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left (mem_zpowers _)))
+      exact Subgroup.mem_sup_right (mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left (mem_zpowers _)))
     · refine sup_le ?_ (sup_le ?_ ?_) <;> rw [zpowers_le]
       · exact subset_closure (by simp)
       · exact mul_mem (subset_closure (by simp)) (subset_closure (by simp))
       · exact subset_closure (by simp)
-  have h1 := card_sup_mul_card_inf_of_le_normalizer hcnorm
+  have h1 := nfCard_sup_mul_card_inf hcnorm
   have h2 : Nat.card (zpowers c) ≤ 2 :=
     card_zpowers_le_of_pow (by norm_num) (by rw [pow_two]; exact hc)
   have h4 : 0 < Nat.card (zpowers c ⊓ H : Subgroup X) := Nat.card_pos
@@ -533,7 +535,7 @@ theorem card_Ugrp : Nat.card D.Ugrp = 2 ^ 6 := by
       rw [← h1, mul_inv_cancel_right]
     rw [e]
     exact hn
-  have h1 := card_sup_mul_card_inf_of_le_normalizer hzN
+  have h1 := nfCard_sup_mul_card_inf hzN
   have hinf : zpowers z ⊓ D.Ugrp = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hx1, hx2⟩
@@ -547,12 +549,12 @@ theorem card_Ugrp : Nat.card D.Ugrp = 2 ^ 6 := by
     · exact sup_le (zpowers_le.mpr hzU) D.Ugrp_le_U1
     · intro u hu
       rcases (CFSG.Quasithin.H13.AS91.Data41.eq_one_or_z_of_mem_zpowers h) (D.nrm_mem_zpowers hHat hu) with h0 | h0
-      · exact mem_sup_right ⟨hu, h0⟩
+      · exact Subgroup.mem_sup_right ⟨hu, h0⟩
       · have huz : u * z ∈ D.Ugrp :=
           ⟨mul_mem hu hzU, by rw [D.nrm_mul hu hzU, h0, D.nrm_z]; exact h.z_mul_z⟩
         have e : u = (u * z) * z := by rw [mul_assoc, h.z_mul_z, mul_one]
         rw [e]
-        exact mul_mem (mem_sup_right huz) (mem_sup_left (mem_zpowers z))
+        exact mul_mem (Subgroup.mem_sup_right huz) (Subgroup.mem_sup_left (mem_zpowers z))
   rw [hsup, hinf, card_bot, mul_one, Nat.card_zpowers, h.orderOf_z, D.card_U1] at h1
   omega
 
@@ -701,7 +703,7 @@ theorem exists_compl_T : ∃ K : Subgroup G, K ≤ D.T ∧ K ⊓ D.E = ⊥ ∧ N
       rw [hf, MonoidHom.comp_apply, (h.setting.ρ_eq_one_iff y).mpr hyQ, map_one]
     rw [hinj y hy hfy]
     exact one_mem _
-  have hK := card_sup_mul_card_inf_of_le_normalizer hS1N
+  have hK := nfCard_sup_mul_card_inf hS1N
   rw [hinf, card_bot, mul_one, hS1card, D.card_Ugrp hHat] at hK
   refine ⟨S1 ⊔ D.Ugrp, sup_le hS1T (D.Ugrp_le_U1.trans ((h.setting.clPre_le_QG _).trans D.QG_le_T)),
     ?_, by rw [hK]; norm_num⟩
@@ -709,7 +711,7 @@ theorem exists_compl_T : ∃ K : Subgroup G, K ≤ D.T ∧ K ⊓ D.E = ⊥ ∧ N
   rw [eq_bot_iff]
   rintro x ⟨hxK, hxE⟩
   rw [sup_comm] at hxK
-  obtain ⟨u, hu, s, hs, rfl⟩ := exists_mul_of_mem_sup hS1N hxK
+  obtain ⟨u, hu, s, hs, rfl⟩ := sixK_mem_sup_factor hS1N hxK
   obtain ⟨y, hy, rfl⟩ := hs
   have huQ : u ∈ h.setting.QG := (D.Ugrp_le_U1 hu).1
   have hxM : u * (y : G) ∈ h.setting.M := mul_mem (h.setting.QG_le_M huQ) y.2
@@ -751,7 +753,7 @@ theorem exists_split : ∃ C : Subgroup G, C ≤ normalizer (D.E : Set G) ∧ C 
   have hEM : D.E ≤ M := le_normalizer
   have hKM : K ≤ M := hKT.trans hTM
   have hEK : K ⊔ D.E = D.T := by
-    have h1 := card_sup_mul_card_inf_of_le_normalizer (H := K) (N := D.E) hKM
+    have h1 := nfCard_sup_mul_card_inf (A := K) (B := D.E) hKM
     rw [hKE, card_bot, mul_one, hKc, D.card_E hOut hTw] at h1
     refine Subgroup.eq_of_le_of_card_ge (sup_le hKT (D.E_le_T hOut hTw)) ?_
     rw [D.card_T hOut hTw, h1]

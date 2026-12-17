@@ -5,6 +5,13 @@ public import CFSG.RankThree.PartTwo.Sec14.Item142L3ResProofDefs
 import CFSG.LocalAnalysis.SignalizerFunctor.Maximality
 import CFSG.RankThree.PartTwo.Sec19.Step1919NarrowRank
 import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.RankThree.PartTwo.Sec6.Item612Plus
 
 public section
 
@@ -15,12 +22,6 @@ open CFSG.LieType.SeitzGeneration (heisC)
 open Matrix (ProjGenLinGroup GeneralLinearGroup)
 
 variable {K : Type} [Field K]
-
-theorem heisC_mul_diagonal (β a b c : K) :
-    heisC β * diagonal ![a, b, c] = diagonal ![c, a, b] * heisC β := by
-  ext i j
-  rw [Matrix.mul_diagonal, Matrix.diagonal_mul]
-  fin_cases i <;> fin_cases j <;> simp [heisC, mul_comm]
 
 theorem diagonal_mul_heisC {τ : K} (hτ : τ ^ 3 = 1) (β : K) :
     diagonal ![τ, τ ^ 2, 1] * heisC β = τ • (heisC β * diagonal ![τ, τ ^ 2, 1]) := by
@@ -82,7 +83,7 @@ theorem offDiag_of_comm_d {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {X : GL 
       ProjGenLinGroup.mk (diagTau hτ) * ProjGenLinGroup.mk X)
     (hX3 : Nat.Coprime 3 (orderOf (ProjGenLinGroup.mk X))) :
     ∀ i j : Fin 3, i ≠ j → (X : Matrix (Fin 3) (Fin 3) K) i j = 0 :=
-  Sec17.Proof17Res7.offDiag_of_comm_diagTau hτ hτ1
+  Sec4.offdiag_eq_zero_of_commute_diagTau hτ hτ1
     (Res8Hess.commute_of_mk_commute_of_coprime' hX hX3)
 
 theorem mk_comm_of_offDiag {X Y : GL (Fin 3) K}
@@ -98,12 +99,6 @@ theorem mk_comm_of_offDiag {X Y : GL (Fin 3) K}
   congr 1
   funext i
   exact mul_comm _ _
-
-theorem offDiag_diagTau {τ : K} (hτ : τ ^ 3 = 1) :
-    ∀ i j : Fin 3, i ≠ j → ((diagTau hτ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) i j = 0 := by
-  intro i j hij
-  rw [coe_diagTau_eq_diagonal]
-  exact diagonal_apply_ne _ hij
 
 theorem offDiag_of_comm_conj {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {β : K}
     {cβ : GL (Fin 3) K} (hcβ : (cβ : Matrix (Fin 3) (Fin 3) K) = heisC β)
@@ -131,13 +126,13 @@ theorem offDiag_of_comm_conj {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) {β :
     exact congrArg (fun x : GL (Fin 3) K => (x : Matrix (Fin 3) (Fin 3) K)) this
   have k1 := key Z h1 hz3
   have k2 := key (cβ * Z * cβ⁻¹) (by simpa only [map_mul, map_inv] using h2) (by
-    rw [map_mul, map_mul, map_inv, Res8Hess.orderOf_conj_eq]
+    rw [map_mul, map_mul, map_inv, Monster.GMS.orderOf_conj_aux]
     exact hz3)
   have k3 := key (cβ⁻¹ * Z * cβ) (by simpa only [map_mul, map_inv] using h3) (by
     rw [map_mul, map_mul, map_inv,
       show (ProjGenLinGroup.mk cβ)⁻¹ * ProjGenLinGroup.mk Z * ProjGenLinGroup.mk cβ =
         (ProjGenLinGroup.mk cβ)⁻¹ * ProjGenLinGroup.mk Z * (ProjGenLinGroup.mk cβ)⁻¹⁻¹ by
-          rw [inv_inv], Res8Hess.orderOf_conj_eq]
+          rw [inv_inv], Monster.GMS.orderOf_conj_aux]
     exact hz3)
   have hcd : (cβ : Matrix (Fin 3) (Fin 3) K) * diagonal ![a, b, c] =
       diagonal ![c, a, b] * cβ := by
@@ -180,7 +175,7 @@ theorem commute_of_commute_poly [Finite K] {ℓ : K} (hℓ : ∀ μ : K, μ ^ 3 
     {y : Matrix (Fin 3) (Fin 3) K} (hy : y ^ 3 = ℓ • 1) {z x : Matrix (Fin 3) (Fin 3) K}
     (hzy : z * y = y * z) (hz : ∀ c : K, z ≠ c • 1) (hxz : x * z = z * x) :
     x * y = y * x := by
-  have : Fact (Irreducible (X ^ 3 - C ℓ : K[X])) := ⟨irreducible_X_pow_three_sub_C hℓ⟩
+  have : Fact (Irreducible (X ^ 3 - C ℓ : K[X])) := ⟨X3subC_irreducible hℓ⟩
   obtain ⟨ζ, rfl⟩ := (mem_range_cubeHom hℓ hy z).mpr hzy
   set pb := AdjoinRoot.powerBasis' (monic_cube ℓ) with hpb
   have hF3 : Module.finrank K (cubeField ℓ) = 3 := by
@@ -296,24 +291,12 @@ theorem mk_c_pow_three : ProjGenLinGroup.mk cβ ^ 3 = 1 := by
   apply mk_eq_of_coe_eq_smul (a := β)
   rw [Units.val_pow_eq_pow_val, hcβ, heisC_pow_three, Units.val_one]
 
-include hτ1 in
-theorem mk_d_ne_one : ProjGenLinGroup.mk (diagTau hτ) ≠ 1 := by
-  intro h
-  rw [ProjGenLinGroup.mk_eq_one, GeneralLinearGroup.center_eq_range_scalar] at h
-  obtain ⟨u, hu⟩ := h
-  have e0 := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 0 0) hu
-  have e2 := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 2 2) hu
-  simp only [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, coe_diagTau] at e0 e2
-  simp at e0 e2
-  rw [e2, Units.val_one] at e0
-  exact hτ1 e0.symm
-
 include hcβ in
 theorem mk_c_not_mem :
     ProjGenLinGroup.mk cβ ∉ Subgroup.zpowers (ProjGenLinGroup.mk (diagTau hτ)) := by
   intro hmem
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hmem
-  rw [Sec4.zpow_emod_three (mk_d_pow_three hτ) k] at hk
+  rw [zpow_emod_three (mk_d_pow_three hτ) k] at hk
   have h0 : 0 ≤ k % 3 := Int.emod_nonneg k (by norm_num)
   rw [← Int.toNat_of_nonneg h0, zpow_natCast, ← map_pow] at hk
   have hoff : ∀ i j : Fin 3, i ≠ j →
@@ -342,7 +325,7 @@ theorem exists_partner {b : ProjGenLinGroup (Fin 3) K}
   have hD3 : D ^ 3 = 1 := mk_d_pow_three hτ
   have hC3 : C ^ 3 = 1 := mk_c_pow_three hcβ
   obtain ⟨i, j, rfl⟩ := Sec4.exists_zpow_mul_of_mem_sup hDC hb
-  rw [Sec4.zpow_emod_three hD3 i, Sec4.zpow_emod_three hC3 j] at hb1 ⊢
+  rw [zpow_emod_three hD3 i, zpow_emod_three hC3 j] at hb1 ⊢
   have hi0 : 0 ≤ i % 3 := Int.emod_nonneg i (by norm_num)
   have hj0 : 0 ≤ j % 3 := Int.emod_nonneg j (by norm_num)
   have hi3 : (i % 3).toNat < 3 := by omega
@@ -411,7 +394,7 @@ theorem conj_mem_thetaP {b x : ProjGenLinGroup (Fin 3) K} (g : ProjGenLinGroup (
   clear hx
   induction hx' using Subgroup.closure_induction with
   | mem x hx =>
-    refine mem_thetaP_of ?_ (by rw [Res8Hess.orderOf_conj_eq]; exact hx.2)
+    refine mem_thetaP_of ?_ (by rw [Monster.GMS.orderOf_conj_aux]; exact hx.2)
     calc g * x * g⁻¹ * (g * b * g⁻¹) = g * (x * b) * g⁻¹ := by group
       _ = g * (b * x) * g⁻¹ := by rw [hx.1]
       _ = g * b * g⁻¹ * (g * x * g⁻¹) := by group
@@ -482,9 +465,9 @@ theorem torus_facts [Finite K] {R : Subgroup (ProjGenLinGroup (Fin 3) K)}
       have := (Subgroup.mem_normalizer_iff.mp hcR' z).mp hzR
       rwa [inv_inv] at this
     have hz'C : C * z * C⁻¹ ∈ Subgroup.centralizer (R : Set (ProjGenLinGroup (Fin 3) K)) :=
-      Res8Hess.mem_centralizer_conj' hcR hzC
+      conj_mem_centralizer_of_mem_normalizer hcR hzC
     have hz''C : C⁻¹ * z * C ∈ Subgroup.centralizer (R : Set (ProjGenLinGroup (Fin 3) K)) := by
-      have := Res8Hess.mem_centralizer_conj' hcR' hzC
+      have := conj_mem_centralizer_of_mem_normalizer hcR' hzC
       rwa [inv_inv] at this
     have hdiag : ∀ G : GL (Fin 3) K, z * ProjGenLinGroup.mk G = ProjGenLinGroup.mk G * z →
         C * z * C⁻¹ * ProjGenLinGroup.mk G = ProjGenLinGroup.mk G * (C * z * C⁻¹) →
@@ -553,7 +536,7 @@ theorem e_facts [Finite K] :
       ← _root_.zpow_mul, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, mul_comm (j : ℤ),
       _root_.zpow_mul]
     simp [hD3, hC3]
-  · rw [Sec19.Step1919NarrowRank.card_sup_zpowers_of_orderOf _ hCo hCD (by
+  · rw [Sec20.Res7.card_sup_zpowers _ hCo hCD (by
       rintro _ ⟨k, rfl⟩
       exact ((Commute.zpow_left hDC k).eq)), Nat.card_zpowers, hDo]
 
@@ -595,7 +578,7 @@ theorem exists_thetaP_of_pGroup [Finite K] {r : ℕ} [Fact r.Prime] (hr3 : r ≠
     rw [hZ0, Subgroup.mem_bot] at hz₀Z
     exact hz₀1 (Subtype.ext (Subtype.ext hz₀Z))
   have hEZ : E ≤ Subgroup.normalizer (Z : Set (ProjGenLinGroup (Fin 3) K)) :=
-    Res8Hess.le_normalizer_inf' hER (hER.trans (Res8Hess.normalizer_le_normalizer_centralizer' R))
+    le_normalizer_inf_of_le hER (hER.trans (normalizer_le_normalizer_centralizer' R))
   have hR3 : ∀ x ∈ R, Nat.Coprime 3 (orderOf x) := by
     intro x hx
     obtain ⟨k, hk⟩ := hRr ⟨x, hx⟩
@@ -653,7 +636,7 @@ theorem exists_thetaP_of_pGroup [Finite K] {r : ℕ} [Fact r.Prime] (hr3 : r ≠
   have huN : u⁻¹ ∈ Subgroup.normalizer
       ((Subgroup.centralizer (R : Set (ProjGenLinGroup (Fin 3) K)) : Subgroup _) :
         Set (ProjGenLinGroup (Fin 3) K)) :=
-    Res8Hess.normalizer_le_normalizer_centralizer' R (inv_mem (hUR hu))
+    normalizer_le_normalizer_centralizer' R (inv_mem (hUR hu))
   have hcC : c ∈ Subgroup.centralizer (R : Set (ProjGenLinGroup (Fin 3) K)) := by
     have h1 : u⁻¹ * b * u⁻¹⁻¹ ∈ Subgroup.centralizer (R : Set (ProjGenLinGroup (Fin 3) K)) :=
       (Subgroup.mem_normalizer_iff.mp huN b).mp hbC

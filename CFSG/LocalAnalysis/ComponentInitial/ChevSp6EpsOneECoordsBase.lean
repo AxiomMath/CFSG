@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneCoordsDefs
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneECoordsMat
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -44,7 +46,7 @@ open Classical in
   cm (lift Jh cV p) (lift Jh cV q)
 
 theorem pvec_add_self (p : 𝔽 × 𝔽) : p + p = 0 :=
-  Prod.ext (vec_add_self p.1) (vec_add_self p.2)
+  Prod.ext (add_self_v p.1) (add_self_v p.2)
 
 theorem conj_cm (g a b : G) : g * cm a b * g⁻¹ = cm (g * a * g⁻¹) (g * b * g⁻¹) := by
   simp only [cm]

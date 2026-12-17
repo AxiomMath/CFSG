@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch512FStar
 import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.Reduce
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -16,11 +18,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8
 open CFSG.Open Subgroup
 open CFSG.Blueprint (LieModel)
 open CFSG.LocalAnalysis.UniquenessCase.UC22
-
-private theorem le_map_subtype_of_subgroupOf_le {Y : Type*} [Group Y] {X K : Subgroup Y}
-    {E : Subgroup ↥X} (hKX : K ≤ X) (hKE : K.subgroupOf X ≤ E) : K ≤ E.map X.subtype := by
-  intro k hk
-  exact Subgroup.mem_map.mpr ⟨⟨k, hKX hk⟩, hKE hk, rfl⟩
 
 private theorem map_subtype_eq_of_normalClosure_le {Y : Type*} [Group Y] {X K : Subgroup Y}
     {E : Subgroup ↥X} (hN : (E.map X.subtype).Normal)
@@ -66,9 +63,9 @@ theorem isSimpleGroup_of_normalClosure (hSch : CFSG.AGLEmbedding.KFactCatalogSch
     CFSG.LocalAnalysis.GLTheoremB.outer_solvable_of_component hSch (hY.subgroup X)
       ((CFSG.isComponent_iff_open E).mp hEcomp)
   have hKE : K' ≤ E :=
-    CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.perfect_le_of_outer
+    OddStandard.HigherRank.YamadaG23.y6f4a_perfect_le_of_outer
       hEcen hout hK'perf
-  have hEnormY : (E.map X.subtype).Normal := uc22p20h_normal_map_of_char X E
+  have hEnormY : (E.map X.subtype).Normal := normal_map_subtype_of_characteristic X E
   have hKle : K ≤ E.map X.subtype := le_map_subtype_of_subgroupOf_le hKX hKE
   have hmap : E.map X.subtype = X := map_subtype_eq_of_normalClosure_le hEnormY hXK hKle
   have htop : (⊤ : Subgroup ↥X).map X.subtype = X := by

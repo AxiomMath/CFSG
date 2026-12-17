@@ -46,7 +46,7 @@ theorem incClosed_V (H : Hyp4 S g) {t : S.O} {ht : t ∈ S.Lbar g} (hL : LinCase
     by_cases hkz : k * S.z * k⁻¹ = S.z
     · rw [S.Qa_eq_QG_of_conj_eq hkz]
       exact V_le_QG
-    obtain ⟨m, hm, e⟩ := exists_of_mem_V H hL hk (conj_z_ne_one S k) hkz
+    obtain ⟨m, hm, e⟩ := exists_of_mem_V H hL hk (Setting.s12_conj_z_ne_one S k) hkz
     rw [S.Qa_eq_of_conj_eq e]
     exact V_le_Qa_mul H hL.le_Qa hm
 

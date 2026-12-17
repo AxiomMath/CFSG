@@ -24,8 +24,8 @@ include C
 
 theorem relIndex_Qv_inf_Qv {δ μ : Geo H M} (hδ : vtype δ = false) (hμ : μ ∈ nbrs δ) :
     (Qv δ ⊓ Qv μ).relIndex (Qv δ) = 2 := by
-  have hvμ := vtype_true_of_mem_nbrs_false hμ hδ
-  have hδμ : δ ∈ nbrs μ := mem_nbrs_comm hμ
+  have hvμ := Stellmacher.tabE_vtype_of_adj_false hμ hδ
+  have hδμ : δ ∈ nbrs μ := S42B1.nbrs_symm hμ
   have h28 := C.h28 C.hb1 μ δ hδμ (C.bAt_eq_of_true hvμ)
   have h2 := relIndex_Qv_inf_true C.hA hδμ hvμ
   have hn : Qv δ ≤ Subgroup.normalizer (Qv μ : Set G) := fun x hx =>

@@ -17,7 +17,7 @@ theorem kg_false_of_notC
     dsimp only [GGHasLabel, CFSG.StandardType.LargeEvenRawDatum, LargeEvenRecipeSymplectic] at hC
     obtain ⟨K, hKfield, hKfin, _, hproj⟩ := hC
     obtain ⟨eC⟩ := hproj
-    refine CFSG.StandardType.center_eq_bot_of_mulEquiv_of_center_eq_bot eC.symm ?_
+    refine center_eq_bot_congr eC.symm ?_
     exact CFSG.LieType.SeitzGeneration.center_statedProj_statedSp_eq_bot (k := K) (r := k)
       (by omega)
   obtain ⟨lab', hl', htag, -, -, -, hraw⟩ :=

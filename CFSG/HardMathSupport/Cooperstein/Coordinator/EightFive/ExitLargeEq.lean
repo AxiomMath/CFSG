@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.StepFix
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.ToolLarge
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -17,7 +19,7 @@ theorem conj_viaEmbedding_of_apply {ι : Fin m ↪ Fin n} {π : Perm (Fin n)} {�
     (hπ : ∀ i, π (ι i) = ι (τ i)) (σ : Perm (Fin m)) :
     π * viaEmbedding σ ι * π⁻¹ = viaEmbedding (τ * σ * τ⁻¹) ι := by
   have hinv : ∀ i, π⁻¹ (ι i) = ι (τ⁻¹ i) := fun i => by
-    rw [Perm.inv_eq_iff_eq, hπ, perm_apply_inv_apply]
+    rw [Perm.inv_eq_iff_eq, hπ, CFSG.perm_apply_inv_self]
   ext x
   by_cases hx : x ∈ Set.range ι
   · obtain ⟨i, rfl⟩ := hx
@@ -26,9 +28,9 @@ theorem conj_viaEmbedding_of_apply {ι : Fin m ↪ Fin n} {π : Perm (Fin n)} {�
       rintro ⟨j, hj⟩
       apply hx
       refine ⟨τ j, ?_⟩
-      rw [← hπ, hj, perm_apply_inv_apply]
+      rw [← hπ, hj, CFSG.perm_apply_inv_self]
     rw [Perm.mul_apply, Perm.mul_apply, viaEmbedding_apply_of_notMem _ _ _ hx',
-      perm_apply_inv_apply, viaEmbedding_apply_of_notMem _ _ _ hx]
+      CFSG.perm_apply_inv_self, viaEmbedding_apply_of_notMem _ _ _ hx]
 
 end Perm
 

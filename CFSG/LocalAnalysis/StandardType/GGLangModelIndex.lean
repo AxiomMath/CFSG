@@ -39,7 +39,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 public import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.StabGeneral
 public import CFSG.RankThree.PartOne.N143.Weyl613Defs
 public import CFSG.RankThree.PartOne.N143X.KF64WSimple
@@ -48,10 +47,7 @@ public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 
 public section
 
@@ -106,7 +102,7 @@ theorem pow_mem_map_adjointGroup_of_fixed
       ((fixedFieldImage τ σE).subgroupOf (entrywiseFixedGroup τ σE)).index ∈
         (fixedFieldImage τ σE).subgroupOf (entrywiseFixedGroup τ σE) :=
     Subgroup.pow_index_mem _ _
-  obtain ⟨c, hc⟩ := hN E σE (natCard_fixSubfield_eq Fr hFr E hKE σE hσE)
+  obtain ⟨c, hc⟩ := hN E σE (RankThree.PartOne.KE.natCard_fixSubfield_eq_of_frobenius Fr hFr E hKE σE hσE)
   have h2 : y ^ N ∈ fixedFieldImage τ σE := by
     have h3 : y ^ ((fixedFieldImage τ σE).subgroupOf (entrywiseFixedGroup τ σE)).index ∈
         fixedFieldImage τ σE := h1

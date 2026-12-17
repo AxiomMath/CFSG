@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76T13Tools
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -31,25 +34,6 @@ theorem twoLayerIn_le_sup_coreActionKernel {H X : Subgroup G} (hX : IsTwoCompone
       exact le_sup_left
     · exact (GSThmB.B5a.le_coreActionKernel_of_ne hX.1 hY.1 hX.2 hY.2 (Ne.symm hYX)).trans
         le_sup_right
-
-omit [Finite G] in
-theorem mem_oddCoreIn_of_mem_coreActionKernel {X : Subgroup G}
-    (hZ : center (↥X ⧸ pPrimeCore 2 ↥X) = ⊥) {x : G} (hxX : x ∈ X)
-    (hxC : x ∈ coreActionKernel X) : x ∈ oddCoreIn X := by
-  have hc : (QuotientGroup.mk ⟨x, hxX⟩ : ↥X ⧸ pPrimeCore 2 ↥X) ∈
-      center (↥X ⧸ pPrimeCore 2 ↥X) := by
-    rw [FooteLit.mk_mem_center_iff]
-    intro y
-    have h1 := (mem_coreActionKernel.mp hxC).2 y y.2
-    rw [mem_pPrimeCore_iff_mem_oddCoreIn]
-    have e : (((y * ⟨x, hxX⟩)⁻¹ * (⟨x, hxX⟩ * y) : ↥X) : G) =
-        ((y : G)⁻¹ * x⁻¹ * (y : G) * x)⁻¹ := by
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv]
-      group
-    rw [e]
-    exact inv_mem h1
-  rw [hZ, mem_bot, QuotientGroup.eq_one_iff] at hc
-  exact (mem_pPrimeCore_iff_mem_oddCoreIn _).mp hc
 
 omit [Finite G] in
 theorem le_normalizer_biSup {𝒮 : Set (Subgroup G)} {N : Subgroup G}
@@ -89,7 +73,7 @@ theorem mem_biSup_oddCoreIn_of_mem_biSup {H : Subgroup G} {𝒮 : Set (Subgroup 
         le_normalizer_biSup fun X hX => (le_twoLayerIn_of_isTwoComponentIn hY).trans
           (twoLayerIn_le_normalizer (h𝒮 X (hsub' hX)).1 (h𝒮 X (hsub' hX)).2)
       obtain ⟨q, hq, y, hy, rfl⟩ :=
-        Sol76.exists_mul_of_mem_sup_normalizer hYN (by rwa [sup_comm] at hp)
+        Quasithin.SBd8.mem_sup_of_le_normalizer hYN (by rwa [sup_comm] at hp)
       have hne : ∀ X ∈ 𝒯, X ≠ Y := fun X hX h => hY𝒯 (h ▸ hX)
       have hyC : ∀ X ∈ 𝒯, y ∈ coreActionKernel X := fun X hX =>
         GSThmB.B5a.le_coreActionKernel_of_ne (h𝒮 X (hsub' hX)).1 hY.1 (h𝒮 X (hsub' hX)).2 hY.2
@@ -105,8 +89,8 @@ theorem mem_biSup_oddCoreIn_of_mem_biSup {H : Subgroup G} {𝒮 : Set (Subgroup 
       have hyCY : y ∈ coreActionKernel Y := by
         have h1 := mul_mem (inv_mem (hQY hq')) (hpC Y (Set.mem_insert Y 𝒯))
         rwa [inv_mul_cancel_left] at h1
-      have hyO := mem_oddCoreIn_of_mem_coreActionKernel (hZ Y (hsub (Set.mem_insert Y 𝒯))) hy hyCY
-      exact mul_mem (mem_sup_right hq') (mem_sup_left hyO)
+      have hyO := FooteLit.mem_oddCoreIn_of_mem_coreActionKernel (hZ Y (hsub (Set.mem_insert Y 𝒯))) hy hyCY
+      exact mul_mem (Subgroup.mem_sup_right hq') (Subgroup.mem_sup_left hyO)
   exact key 𝒮 (Set.toFinite 𝒮) le_rfl p hp hpC
 
 theorem le_sup_of_le_twoLayerIn {H J : Subgroup G} (hJL : J ≤ twoLayerIn H)
@@ -159,30 +143,14 @@ theorem le_sup_of_le_twoLayerIn {H J : Subgroup G} (hJL : J ≤ twoLayerIn H)
   rw [← hJperf]
   refine commutator_le.mpr fun j₁ hj₁ j₂ hj₂ => ?_
   obtain ⟨a, ha, u, hu, rfl⟩ :=
-    Sol76.exists_mul_of_mem_sup_normalizer (hUE.trans hEP) (hEPU (hJL hj₁))
+    Quasithin.SBd8.mem_sup_of_le_normalizer (hUE.trans hEP) (hEPU (hJL hj₁))
   have hc : u * j₂ * u⁻¹ * j₂⁻¹ ∈ N₀ := (hUD hu).2 j₂ hj₂
   have ha' : j₂ * a⁻¹ * j₂⁻¹ ∈ P := (mem_normalizer_iff.mp (hEP (hJL hj₂)) a⁻¹).mp (inv_mem ha)
   have e : ⁅a * u, j₂⁆ = a * (u * j₂ * u⁻¹ * j₂⁻¹) * (j₂ * a⁻¹ * j₂⁻¹) := by
     rw [commutatorElement_def]
     group
   rw [e]
-  exact mul_mem (mul_mem (mem_sup_left ha) (mem_sup_right hc)) (mem_sup_left ha')
-
-omit [Finite G] in
-theorem conj_mem_coreActionKernel {X : Subgroup G} {x g : G} (hx : x ∈ normalizer (X : Set G))
-    (hg : g ∈ coreActionKernel X) : x * g * x⁻¹ ∈ coreActionKernel X := by
-  obtain ⟨hgN, hgk⟩ := mem_coreActionKernel.mp hg
-  refine mem_coreActionKernel.mpr ⟨mul_mem (mul_mem hx hgN) (inv_mem hx), fun j hj => ?_⟩
-  have hj' : x⁻¹ * j * x ∈ X := by
-    have := (mem_normalizer_iff.mp (inv_mem hx) j).mp hj
-    rwa [inv_inv] at this
-  have hON : x ∈ normalizer (oddCoreIn X : Set G) :=
-    mem_normalizer_iff_map_conj_eq.mpr (map_conj_oddCoreIn hx)
-  have h1 := (mem_normalizer_iff.mp hON _).mp (hgk _ hj')
-  have e : j⁻¹ * (x * g * x⁻¹)⁻¹ * j * (x * g * x⁻¹) =
-      x * ((x⁻¹ * j * x)⁻¹ * g⁻¹ * (x⁻¹ * j * x) * g) * x⁻¹ := by group
-  rw [e]
-  exact h1
+  exact mul_mem (mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hc)) (Subgroup.mem_sup_left ha')
 
 theorem mem_coreActionKernel_of_center_eq_bot {H J X : Subgroup G} {z : G}
     (hX : IsTwoComponentIn X H) (hJL : J ≤ twoLayerIn H) (hJres : oddResidualIn J = J)
@@ -202,8 +170,8 @@ theorem mem_coreActionKernel_of_center_eq_bot {H J X : Subgroup G} {z : G}
     intro x hx
     rw [mem_normalizer_iff]
     intro g
-    refine ⟨fun hg => conj_mem_coreActionKernel (le_normalizer hx) hg, fun hg => ?_⟩
-    have h1 := conj_mem_coreActionKernel (inv_mem (le_normalizer hx)) hg
+    refine ⟨fun hg => FooteLit.conj_mem_coreActionKernel (le_normalizer hx) hg, fun hg => ?_⟩
+    have h1 := FooteLit.conj_mem_coreActionKernel (inv_mem (le_normalizer hx)) hg
     rwa [inv_inv, show x⁻¹ * (x * g * x⁻¹) * x = g by group] at h1
   have hWNC : W ≤ normalizer (C : Set G) := sup_le hXNC le_normalizer
   have : (C.subgroupOf W).Normal := (normal_subgroupOf_iff_le_normalizer hCW).mpr hWNC
@@ -211,12 +179,12 @@ theorem mem_coreActionKernel_of_center_eq_bot {H J X : Subgroup G} {z : G}
     rw [eq_bot_iff]
     intro q hq
     obtain ⟨w, rfl⟩ := QuotientGroup.mk_surjective q
-    obtain ⟨x, hx, c, hc, hw⟩ := Sol76.exists_mul_of_mem_sup_normalizer hCN w.2
+    obtain ⟨x, hx, c, hc, hw⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hCN w.2
     have hwN : (w : G) ∈ normalizer (X : Set G) := by
       rw [hw]
       exact mul_mem (le_normalizer hx) (hCN hc)
     have hxO : x ∈ oddCoreIn X := by
-      refine mem_oddCoreIn_of_mem_coreActionKernel hZ hx
+      refine FooteLit.mem_oddCoreIn_of_mem_coreActionKernel hZ hx
         (mem_coreActionKernel.mpr ⟨le_normalizer hx, fun y hy => ?_⟩)
       have hq' := (FooteLit.mk_mem_center_iff _ w).mp hq ⟨y, hXW hy⟩
       rw [mem_subgroupOf] at hq'
@@ -232,7 +200,7 @@ theorem mem_coreActionKernel_of_center_eq_bot {H J X : Subgroup G} {z : G}
           have := (mem_normalizer_iff.mp (inv_mem hwN) y⁻¹).mp (inv_mem hy)
           rwa [inv_inv] at this
         exact mul_mem h1 hy
-      have hkO := mem_oddCoreIn_of_mem_coreActionKernel hZ hkX hk
+      have hkO := FooteLit.mem_oddCoreIn_of_mem_coreActionKernel hZ hkX hk
       have hm : x⁻¹ * y⁻¹ * x ∈ X := mul_mem (mul_mem (inv_mem hx) (inv_mem hy)) hx
       have ho₁ : c⁻¹ * (x⁻¹ * y⁻¹ * x) * c * (x⁻¹ * y⁻¹ * x)⁻¹ ∈ oddCoreIn X := by
         have h1 := (mem_coreActionKernel.mp hc).2 _ (inv_mem hm)
@@ -259,7 +227,7 @@ theorem mem_coreActionKernel_of_center_eq_bot {H J X : Subgroup G} {z : G}
     have hfs : Function.Surjective f := by
       intro q
       obtain ⟨w, rfl⟩ := QuotientGroup.mk_surjective q
-      obtain ⟨x, hx, c, hc, hw⟩ := Sol76.exists_mul_of_mem_sup_normalizer hCN w.2
+      obtain ⟨x, hx, c, hc, hw⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hCN w.2
       refine ⟨⟨x, hx⟩, ?_⟩
       change QuotientGroup.mk' _ (Subgroup.inclusion hXW ⟨x, hx⟩) = QuotientGroup.mk w
       rw [QuotientGroup.mk'_apply, QuotientGroup.eq, mem_subgroupOf]
@@ -275,7 +243,7 @@ theorem mem_coreActionKernel_of_center_eq_bot {H J X : Subgroup G} {z : G}
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_subgroupOf]
     rfl
   have hker : g.ker ≤ Open.fusionZStar ↥J := by
-    rw [Sol78.fusionZStar_eq_comap]
+    rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore]
     set π := QuotientGroup.mk' (pPrimeCore 2 ↥J) with hπ
     have hNn : (g.ker.map π).Normal :=
       (MonoidHom.normal_ker g).map π (QuotientGroup.mk'_surjective _)
@@ -388,7 +356,7 @@ theorem exists_center_ne_bot_of_moves {H J : Subgroup G} {z : G}
     (map_subtype_le _ : oddCoreIn Y ≤ Y).trans (le_twoLayerIn_of_isTwoComponentIn hY)
   have hN₀P : N₀ ≤ normalizer ((⨆ X ∈ Smv, X : Subgroup G) : Set G) :=
     le_normalizer_biSup fun X hX => hN₀L.trans (twoLayerIn_le_normalizer hX.1.1 hX.1.2)
-  obtain ⟨p, hp, o, ho, rfl⟩ := Sol76.exists_mul_of_mem_sup_normalizer hN₀P hzP
+  obtain ⟨p, hp, o, ho, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hN₀P hzP
   have hpC : ∀ X ∈ Smv, p ∈ coreActionKernel X := fun X hX => by
     have h1 := mul_mem (hzC X hX.1) (inv_mem (hN₀C X hX.1 ho))
     rwa [mul_inv_cancel_right] at h1

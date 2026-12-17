@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.F918U1
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -18,18 +19,6 @@ private theorem pv_spec (S k : ℕ) :
   cases hb : Nat.beq ((S >>> 2 ^ k) &&& (2 ^ 2 ^ k - 1)) 0
   · exact Or.inr ⟨rfl, Nat.ne_of_beq_eq_false hb⟩
   · exact Or.inl ⟨rfl, Nat.eq_of_beq_eq_true hb⟩
-
-private theorem testBit_of_le_of_lt {x k : ℕ} (h1 : 2 ^ k ≤ x) (h2 : x < 2 ^ (k + 1)) :
-    x.testBit k = true := by
-  have hk : 2 ^ (k + 1) = 2 ^ k * 2 := Nat.pow_succ 2 k
-  obtain ⟨y, rfl⟩ := Nat.exists_eq_add_of_le h1
-  simp only [Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow (by omega : y < 2 ^ k), Bool.not_false]
-
-private theorem lt_of_testBit_eq_false {x k : ℕ} (h2 : x < 2 ^ (k + 1)) (hb : x.testBit k = false) :
-    x < 2 ^ k := by
-  refine Nat.lt_of_not_ge fun h1 => ?_
-  rw [testBit_of_le_of_lt h1 h2] at hb
-  cases hb
 
 private theorem xor_xor_cancel (c s : ℕ) : c ^^^ s ^^^ s = c := by
   rw [Nat.xor_assoc, Nat.xor_self, Nat.xor_zero]
@@ -87,14 +76,14 @@ private theorem card_filter_range_two_pow_succ {S : ℕ} (hS : IsSub S) (k : ℕ
       · intro c hc
         simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_range] at hc ⊢
         obtain ⟨⟨hc1, hc2⟩, hc3⟩ := hc
-        refine ⟨lt_of_testBit_eq_false (Nat.xor_lt_two_pow hc1 ha2) ?_, hS.2 c a hc2 ha⟩
-        simp only [Nat.testBit_xor, testBit_of_le_of_lt (Nat.le_of_not_lt hc3) hc1,
-          testBit_of_le_of_lt ha1 ha2, Bool.xor_self]
+        refine ⟨lt_of_testBit_false (Nat.xor_lt_two_pow hc1 ha2) ?_, hS.2 c a hc2 ha⟩
+        simp only [Nat.testBit_xor, testBit_of_range (Nat.le_of_not_lt hc3) hc1,
+          testBit_of_range ha1 ha2, Bool.xor_self]
       · intro c hc
         simp only [Finset.mem_coe, Finset.mem_filter, Finset.mem_range] at hc ⊢
         obtain ⟨hc1, hc2⟩ := hc
         have hb : (c ^^^ a).testBit k = true := by
-          simp only [Nat.testBit_xor, Nat.testBit_lt_two_pow hc1, testBit_of_le_of_lt ha1 ha2,
+          simp only [Nat.testBit_xor, Nat.testBit_lt_two_pow hc1, testBit_of_range ha1 ha2,
             Bool.false_xor]
         exact ⟨⟨Nat.xor_lt_two_pow (by omega) ha2, hS.2 c a hc2 ha⟩,
           Nat.not_lt.2 (Nat.ge_two_pow_of_testBit hb)⟩
@@ -125,3 +114,32 @@ theorem card_filter_eq_two_pow_pivotDim {S : ℕ} (hS : IsSub S) (h0 : S.testBit
   simp only [pivotDim, Nat.add_eq, Finset.sum_range_succ, Finset.sum_range_zero, Nat.zero_add]
 
 end CFSG.Quasithin.D35Chk
+
+end
+
+namespace CFSG.Quasithin
+
+set_option exponentiation.threshold 1024 in
+public theorem card_le_pivot {α : Type*} [Finite α] {S : ℕ} (hS : D35Chk.IsSub S)
+    (h0 : S.testBit 0 = true) (f : α → ℕ) (hf : Function.Injective f)
+    (hmem : ∀ a, S.testBit (f a) = true) : Nat.card α ≤ 2 ^ D35Chk.pivotDim S := by
+  have hlt : ∀ a, f a < 1024 := by
+    intro a
+    by_contra hge
+    have hge := Nat.le_of_not_lt hge
+    have hS' : S < 2 ^ f a :=
+      lt_of_lt_of_le hS.1 (Nat.pow_le_pow_right Nat.two_pos hge)
+    have := Nat.testBit_lt_two_pow hS'
+    rw [hmem a] at this
+    exact Bool.noConfusion this
+  have hcard := D35Chk.card_filter_eq_two_pow_pivotDim hS h0
+  let g : α → ((Finset.range 1024).filter fun c => S.testBit c = true) :=
+    fun a => ⟨f a, by simp [hlt a, hmem a]⟩
+  have hg : Function.Injective g := fun a b h => hf (congrArg Subtype.val h)
+  calc Nat.card α ≤ Nat.card ((Finset.range 1024).filter fun c => S.testBit c = true) :=
+        Nat.card_le_card_of_injective g hg
+    _ = ((Finset.range 1024).filter fun c => S.testBit c = true).card := by
+        rw [Nat.card_eq_fintype_card, Fintype.card_coe]
+    _ = 2 ^ D35Chk.pivotDim S := hcard
+
+end CFSG.Quasithin

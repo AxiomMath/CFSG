@@ -6,6 +6,10 @@ import CFSG.GH74.Uniqueness.Section128Bender
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointMaxPair
 import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2Small
 import CFSG.RankThree.PartTwo.Sec8.Item82OneProofMax
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -67,12 +71,6 @@ theorem bender_sylow_data {n e : ℕ} (h : BenderType K n 3 e)
       hc.elemAbelian_le_rootCenter hEQ (fun x hx => by rw [← sq]; exact hE.2 x hx)
     exact Subgroup.eq_of_le_of_card_ge hEz (by rw [hEc, hc.card_center])
 
-theorem odd_two_pow_sub_one_add_one {n : ℕ} (hn : 1 ≤ n) :
-    Odd (2 ^ n - 1) ∧ Odd (2 ^ n + 1) := by
-  have h2 : 2 ∣ 2 ^ n := dvd_pow_self 2 (by omega)
-  have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  constructor <;> rw [Nat.odd_iff] <;> omega
-
 theorem bender_card_mulAut {n e : ℕ} (hn : Odd n)
     (h : BenderType K n 3 e) :
     ∃ u : ℕ, Odd u ∧ Nat.card (MulAut K) = 2 * (2 ^ n) ^ 3 * u := by
@@ -115,7 +113,7 @@ theorem bender_card_autCentralizer {n e : ℕ}
   obtain ⟨D, hinf, hsup, hnorm, hDc, -⟩ := h.lemma_3_6_c_unitary P
   obtain ⟨t, hc⟩ := h.exists_benderCore P
   have hinj : Function.Injective (MulAut.conj : K →* MulAut K) :=
-    CFSG.RankThree.PartTwo.Sec8.Item82OneProof.conj_injective_of_center_eq_bot h.center_eq_bot
+    conj_injective_of_center_bot h.center_eq_bot
   have hAle : (P : Subgroup K).map (MulAut.conj : K →* MulAut K) ≤
       autCentralizer (rootCenter (P : Subgroup K)) := hsup ▸ le_sup_left
   have hDnorm : D ≤ Subgroup.normalizer
@@ -123,7 +121,7 @@ theorem bender_card_autCentralizer {n e : ℕ}
         Set (MulAut K)) :=
     (hsup ▸ le_sup_right : D ≤ autCentralizer (rootCenter (P : Subgroup K))).trans
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hAle).mp hnorm)
-  rw [← hsup, card_sup_eq_mul_of_le_normalizer hDnorm hinf, hDc,
+  rw [← hsup, LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot hDnorm hinf, hDc,
     Subgroup.card_map_of_injective hinj, hc.card_eq]
 
 theorem bender_autCentralizer_eq {n e : ℕ} (hn : Odd n)
@@ -203,7 +201,7 @@ theorem bender_aut_le_autCentralizer {n e : ℕ} (hn : Odd n)
         MulAut.one_apply]
     exact this
   obtain ⟨k, hk⟩ := hF.exists_card_eq
-  have hdvd := CFSG.LocalAnalysis.RankFourTheoremC.card_sup_dvd_mul_of_le_normalizer hFn
+  have hdvd := thc_card_sup_dvd hFn
   have hCF : C ⊔ F = C := by
     refine bender_autCentralizer_eq hn h P (le_sup_left) (k := k) ?_
     rw [← hk]

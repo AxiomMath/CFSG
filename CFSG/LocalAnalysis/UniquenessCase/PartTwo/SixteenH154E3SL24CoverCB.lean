@@ -37,7 +37,7 @@ theorem s16h_sl24_cover_natNorm (_hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup (MulA
   have hUmem : ∀ u : ↥U, (u : W) ∈ U := fun u => u.2
   have hLstab : ∀ l : ↥L, ∀ u : ↥U, ((l : MulAut W) (u : W)) ∈ U := by
     intro l u
-    exact (mem_stabSub.mp (s16h_sl24_commSub_stab (L := L)
+    exact (mem_stabSub.mp (s16h_zresGroup_commSub_stab (L := L)
       (Subgroup.le_normalizer l.2)) (u : W)).mpr u.2
   have hnU'U : ∀ u : ↥U, n (u : W) ∈ U := by
     intro u
@@ -46,7 +46,7 @@ theorem s16h_sl24_cover_natNorm (_hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup (MulA
   have hnZ : ∀ z : ↥Z, n (z : W) ∈ Z := by
     intro z
     change n (z : W) ∈ commSub ⊤ L ⊓ fixV L
-    exact (mem_stabSub.mp (s16h_sl24_le_stabSub_Z (L := L) hn) (z : W)).mpr z.2
+    exact (mem_stabSub.mp (s16h_le_stabSub_commSub_fixV (L := L) hn) (z : W)).mpr z.2
   have hUmap : U.map (n : W →* W) = U := by
     refine le_antisymm ?_ ?_
     · rintro x ⟨u, hu, rfl⟩
@@ -196,7 +196,7 @@ theorem s16h_sl24_cover_transfer (hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup (MulA
       s ∈ natNorm (CFSG.Assembly.LowTwoRank.StatedSL 2 K) ∧ s ^ 2 = 1 ∧ s ≠ 1 ∧
       rkIdx (fixV (Subgroup.zpowers s)) ≤ rkIdx (fixV (Subgroup.zpowers n)) := by
   have hnstab : n ∈ stabSub (commSub ⊤ L) :=
-    mem_stabSub_commSub (mem_stabSub.mpr fun u => Iff.rfl) hn
+    Quasithin.d321h_stab_commSub (mem_stabSub.mpr fun u => Iff.rfl) hn
   have hnU' : ∀ u : ↥(commSub ⊤ L), n (u : W) ∈ commSub ⊤ L :=
     fun u => (mem_stabSub.mp hnstab (u : W)).2 u.2
   obtain ⟨s, hsN, hs2, hs1, hβe'⟩ :=

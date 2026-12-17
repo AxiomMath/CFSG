@@ -4,6 +4,10 @@ public import CFSG.GH74.Uniqueness.Section156Defs
 public import CFSG.GH74.Uniqueness.Section15Derived
 public import CFSG.GH74.Uniqueness.Section15Aux3
 public import CFSG.GH74.Uniqueness.Section157Norm
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,26 +18,6 @@ open Subgroup
 variable {X : Type} [Group X] [Finite X]
 
 namespace Sec157
-
-private theorem exists_pow_prime_order {a : X} (ha : a ≠ 1) :
-    ∃ e : ℕ, (orderOf (a ^ e)).Prime ∧ orderOf (a ^ e) ∣ orderOf a ∧ a ^ e ≠ 1 := by
-  have h1 : orderOf a ≠ 1 := by rwa [Ne, orderOf_eq_one_iff]
-  obtain ⟨r, hr, hra⟩ := Nat.exists_prime_and_dvd h1
-  have hord := orderOf_pow_orderOf_div (orderOf_pos a).ne' hra
-  refine ⟨orderOf a / r, ?_, ?_, ?_⟩
-  · rw [hord]
-    exact hr
-  · rw [hord]
-    exact hra
-  · intro h
-    rw [h, orderOf_one] at hord
-    exact hr.one_lt.ne hord
-
-omit [Finite X] in
-private theorem isPGroup_zpowers_of_orderOf' {p : ℕ} {x : X} (hx : orderOf x = p) :
-    IsPGroup p (zpowers x) := by
-  refine IsPGroup.of_card (n := 1) ?_
-  rw [Nat.card_zpowers, hx, pow_one]
 
 omit [Finite X] in
 theorem pow_fix_coset {N : Subgroup X} {k x : X} (hkN : ∀ m ∈ N, k * m * k⁻¹ ∈ N)
@@ -47,25 +31,6 @@ theorem pow_fix_coset {N : Subgroup X} {k x : X} (hkN : ∀ m ∈ N, k * m * k�
       group
     rw [e]
     exact N.mul_mem hfix (hkN _ ih)
-
-omit [Finite X] in
-theorem card_mul_index_subgroupOf {N P : Subgroup X} (h : N ≤ P) :
-    Nat.card N * (N.subgroupOf P).index = Nat.card P := by
-  rw [← Nat.card_congr (subgroupOfEquivOfLe h).toEquiv]
-  exact Subgroup.card_mul_index (N.subgroupOf P)
-
-omit [Finite X] in
-theorem ncard_coe_subgroup (H : Subgroup X) : (H : Set X).ncard = Nat.card H :=
-  (Nat.card_coe_set_eq (H : Set X)).symm
-
-omit [Finite X] in
-theorem comm_of_three_sq {x y : X} (hx : x * x = 1) (hy : y * y = 1) (hxy : x * y * (x * y) = 1) :
-    x * y = y * x := by
-  have h1 : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  have h2 : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-  have h3 : (x * y)⁻¹ = x * y := inv_eq_of_mul_eq_one_right hxy
-  rw [mul_inv_rev, h1, h2] at h3
-  exact h3.symm
 
 end Sec157
 
@@ -139,7 +104,7 @@ theorem sq_mul_Mo (C : Conf156 M n L D K J Mo V R₁ u) {x m : X} (hx : x ∈ V)
 theorem coset_fix (C : Conf156 M n L D K J Mo V R₁ u) {k : X} (hk : k ∈ K) (hk1 : k ≠ 1) {x : X}
     (hx : x ∈ R₁) (hfix : x⁻¹ * (k * x * k⁻¹) ∈ Mo) : x ∈ Mo ∨ u * x ∈ Mo := by
   have F := C.F
-  obtain ⟨e, hpr, hdvd, hne⟩ := Sec157.exists_pow_prime_order hk1
+  obtain ⟨e, hpr, hdvd, hne⟩ := exists_pow_orderOf_prime hk1
   have hk'K : k ^ e ∈ K := K.pow_mem hk e
   have hcardK : orderOf k ∣ Nat.card K := by
     have := orderOf_dvd_natCard (⟨k, hk⟩ : ↥K)
@@ -151,7 +116,7 @@ theorem coset_fix (C : Conf156 M n L D K J Mo V R₁ u) {k : X} (hk : k ∈ K) (
   have hv : x⁻¹ * (k ^ e * x * (k ^ e)⁻¹) ∈ Mo :=
     Sec157.pow_fix_coset (fun m hm => F.Mo_normal k (F.K_le_M hk) m hm) hfix e
   obtain ⟨c, hc1, hc2⟩ := exists_commute_mem_coset hpr hp2
-    (Sec157.isPGroup_zpowers_of_orderOf' rfl) F.Mo_isPGroup
+    (isPGroup_zpowers_of_orderOf rfl) F.Mo_isPGroup
     (fun m hm => F.Mo_normal (k ^ e) (F.K_le_M hk'K) m hm) hv
   have hcR : c ∈ R₁ := by
     have e1 : c = x * (x⁻¹ * c) := by group
@@ -209,7 +174,7 @@ theorem exists_R0Data (C : Conf156 M n L D K J Mo V R₁ u) :
     · exact h
     · exact absurd (by simpa using R₀.mul_mem (hMo h) (R₀.inv_mem hx)) hu
   have hindex : (Mo.subgroupOf R₀).index = 2 ^ n := by
-    have h := Sec157.card_mul_index_subgroupOf hMo
+    have h := tf_card_mul_index hMo
     rw [F.card_Mo, hcardR₀, two_mul, pow_add] at h
     exact Nat.eq_of_mul_eq_mul_left (by positivity) h
   have htrans : ∀ x ∈ R₀, x ∉ Mo → ∀ y ∈ R₀, y ∉ Mo → ∃ a ∈ K, y⁻¹ * (a * x * a⁻¹) ∈ Mo :=
@@ -241,7 +206,7 @@ theorem exists_R0Data (C : Conf156 M n L D K J Mo V R₁ u) :
       · exact F.Mo_sq x hxMo
       · exact hsq_iff a ha haMo x hx hxMo ha2
     have habel : ∀ x ∈ R₀, ∀ y ∈ R₀, x * y = y * x := fun x hx y hy =>
-      Sec157.comm_of_three_sq (hall x hx) (hall y hy) (hall _ (R₀.mul_mem hx hy))
+      comm_of_mul_self_eq_one (hall x hx) (hall y hy) (hall _ (R₀.mul_mem hx hy))
     obtain ⟨g, hg, hga⟩ := C.inv_R₁ a (hle ha) haMo ha2
     have hu' : u = g⁻¹ * a * g := by rw [← hga]; group
     let A₀ : Subgroup X := R₀.map (MulAut.conj g⁻¹).toMonoidHom
@@ -272,8 +237,8 @@ theorem exists_R0Data (C : Conf156 M n L D K J Mo V R₁ u) :
     have hT : (R₀ : Set X) \ (Mo : Set X) ⊆ {x : X | x ∈ R₁ ∧ x * x ≠ 1} :=
       fun x hx => ⟨hle hx.1, hno x hx.1 hx.2⟩
     have hcardT : ((R₀ : Set X) \ (Mo : Set X)).ncard = 2 ^ n * (2 ^ n - 1) := by
-      rw [Set.ncard_sdiff (fun x hx => hMo hx) (Set.toFinite _), Sec157.ncard_coe_subgroup,
-        Sec157.ncard_coe_subgroup, hcardR₀, F.card_Mo, two_mul, pow_add, Nat.mul_sub_one]
+      rw [Set.ncard_sdiff (fun x hx => hMo hx) (Set.toFinite _), ncard_coe_subgroup,
+        ncard_coe_subgroup, hcardR₀, F.card_Mo, two_mul, pow_add, Nat.mul_sub_one]
     have hS : ({x : X | x ∈ R₁ ∧ x * x ≠ 1}).ncard ≤ ((R₀ : Set X) \ (Mo : Set X)).ncard := by
       rw [C.card_four, hcardT]
     exact (Set.eq_of_subset_of_ncard_le hT hS (Set.toFinite _)).symm.subset

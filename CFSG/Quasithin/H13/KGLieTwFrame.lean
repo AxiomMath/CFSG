@@ -20,9 +20,6 @@ variable {ι : Type} {F : Type} [Field F]
 @[expose] def twist [Fintype ι] (a : ℕ) (g X : Matrix ι ι F) : Matrix ι ι F :=
   g * X * (frobPow a g)ᵀ
 
-theorem frobPow_eq_map [CharP F 2] (a : ℕ) (X : Matrix ι ι F) :
-    frobPow a X = X.map (iterateFrobenius F 2 a) := rfl
-
 theorem frobPow_mul [Fintype ι] [CharP F 2] (a : ℕ) (A B : Matrix ι ι F) :
     frobPow a (A * B) = frobPow a A * frobPow a B := by
   rw [frobPow_eq_map, frobPow_eq_map, frobPow_eq_map, Matrix.map_mul]
@@ -39,8 +36,6 @@ theorem frobPow_add [CharP F 2] (a : ℕ) (A B : Matrix ι ι F) :
 theorem frobPow_zero_mat (a : ℕ) : frobPow a (0 : Matrix ι ι F) = 0 := by
   ext i j
   simp [frobPow]
-
-theorem frobPow_transpose (a : ℕ) (X : Matrix ι ι F) : frobPow a Xᵀ = (frobPow a X)ᵀ := rfl
 
 theorem frobPow_frobPow [Finite F] {a : ℕ} (hF : Nat.card F = 2 ^ (2 * a)) (X : Matrix ι ι F) :
     frobPow a (frobPow a X) = X := by

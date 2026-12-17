@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15GNBridgeB
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.Asc83Table.Automizer
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -49,20 +50,6 @@ private lemma zpowers_ofAdd_single_injective {n : ℕ} {i j : Fin n}
   have h2 := congrFun h1 i
   rw [Pi.smul_apply, Pi.single_eq_of_ne hne, smul_zero, Pi.single_eq_same] at h2
   exact one_ne_zero h2.symm
-
-private lemma mulVec_ne_zero_of_unit {n : ℕ} (A : GL (Fin n) (ZMod 3))
-    {v : Fin n → ZMod 3} (hv : v ≠ 0) :
-    ((A : Matrix (Fin n) (Fin n) (ZMod 3)) *ᵥ v) ≠ 0 := by
-  intro h
-  apply hv
-  have h1 : (((A⁻¹ : GL (Fin n) (ZMod 3)) : Matrix (Fin n) (Fin n) (ZMod 3)) *
-      (A : Matrix (Fin n) (Fin n) (ZMod 3))) *ᵥ v = v := by
-    rw [← Units.val_mul, inv_mul_cancel, Units.val_one, Matrix.one_mulVec]
-  have h2 : (((A⁻¹ : GL (Fin n) (ZMod 3)) : Matrix (Fin n) (Fin n) (ZMod 3)) *
-      (A : Matrix (Fin n) (Fin n) (ZMod 3))) *ᵥ v = 0 := by
-    rw [← Matrix.mulVec_mulVec, h, Matrix.mulVec_zero]
-  rw [h2] at h1
-  exact h1.symm
 
 theorem exists_hom_perm_four_of_lines {V : Type} [Group V] [Finite V]
     (hVc : ∀ a b : V, a * b = b * a) (_hV3 : ∀ v : V, v ^ 3 = 1) (hV : Nat.card V = 27)
@@ -199,7 +186,7 @@ theorem exists_hom_perm_four_of_lines {V : Type} [Group V] [Finite V]
         intro h
         have := congrFun h j
         simp at this
-      have hne := mulVec_ne_zero_of_unit A hsingle
+      have hne := gl_mulVec_ne_zero A hsingle
       rw [hcol j, hsj, zero_smul] at hne
       exact hne rfl
     have hmat : (A : Matrix (Fin 3) (Fin 3) (ZMod 3)) = signedMat π s := by

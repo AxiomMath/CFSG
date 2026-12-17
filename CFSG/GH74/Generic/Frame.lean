@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.Generic.Context
 public import CFSG.GH74.Generic.Centralizer
 public import CFSG.GH74.GLS.AssemblyComponents
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -32,7 +35,7 @@ variable {G : Type} [Group G] [Finite G]
 
 theorem central_swap_fixed {g : Q8 × Q8} (hc : ∀ a : Q8 × Q8, g * a = a * g)
     (hs : g = (g.2, g.1)) : g = 1 ∨ g = (QuaternionGroup.a 2, QuaternionGroup.a 2) := by
-  have h1 : g.1 = 1 ∨ g.1 = QuaternionGroup.a 2 := quaternion_center g.1 (fun y => by
+  have h1 : g.1 = 1 ∨ g.1 = QuaternionGroup.a 2 := ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central g.1 (fun y => by
     have := congrArg Prod.fst (hc (y, 1))
     simpa using this)
   have h12 : g.1 = g.2 := congrArg Prod.fst hs
@@ -49,7 +52,7 @@ theorem frame_xbar_eq (hG : Gen4 G) {x : G} (hx : orderOf x = 2)
   let Φ : Q8 × Q8 →* CentralizerBar x := K.subtype.comp φ
   have hΦ : Function.Injective Φ := K.subtype_injective.comp hφ
   obtain ⟨g, hg, hgc⟩ := q8q8_commuting_two_subgroup_le_center (gen4_centralizerBar hG x) Φ hΦ
-    (Subgroup.zpowers (xbar x)) (isPGroup_zpowers_of_orderOf_eq_two (orderOf_xbar hx))
+    (Subgroup.zpowers (xbar x)) (isPGroup_zpowers_of_orderOf_two (orderOf_xbar hx))
     (fun a t ht => commute_of_mem_zpowers_xbar x (Φ a) ht) (xbar x) (Subgroup.mem_zpowers _)
   have hsw' : g = (g.2, g.1) := by
     apply hΦ
@@ -116,7 +119,7 @@ theorem frame_B2 (hG : Gen4 G) {x : G} (hx : orderOf x = 2) {K : Subgroup (Centr
   obtain ⟨φ, hφ, hw⟩ := hfr
   have hxK : xbar x ∈ K := xbar_mem_of_q8q8 hG hx φ hφ
   have hX : pPrimeCore 2 (CentralizerBar x) = ⊥ :=
-    GLS.pPrimeCore_quotient_eq_bot (↥(centralizer ({x} : Set G)))
+    Uniqueness.pPrimeCore_quotient_pPrimeCore (↥(centralizer ({x} : Set G)))
   have hT : ∀ T : Subgroup (CentralizerBar x), IsPGroup 2 T →
       T ≤ centralizer (K : Set (CentralizerBar x)) → T ≤ Subgroup.zpowers (xbar x) :=
     fun T hT hTK => frame_centralizer_two_le hG hx ⟨φ, hφ, hw⟩ T hT hTK

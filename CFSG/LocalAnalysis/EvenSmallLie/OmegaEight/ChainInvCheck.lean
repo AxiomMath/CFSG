@@ -1,6 +1,7 @@
 module
 
-public import Certificates.Certificate3491
+import Certificates.Kernel.OmegaEight.Orth
+public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.ChainInvData
 
 public section
 
@@ -9,9 +10,9 @@ namespace CFSG.EvenSmallLie.OmegaEight.Chain
 open Stage1
 
 
-theorem invCheck_plus : invCheck .plus = true := Certificates.certificate3491.1
+theorem invCheck_plus : invCheck .plus = true := CertificateChecks.KernelO8.cert3491.1
 
-theorem invCheck_minus : invCheck .minus = true := Certificates.certificate3491.2
+theorem invCheck_minus : invCheck .minus = true := CertificateChecks.KernelO8.cert3491.2
 
 theorem invCheck_spec (ε : Eps) : invCheck ε = true := by
   cases ε

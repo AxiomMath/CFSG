@@ -106,9 +106,6 @@ theorem not_dvd_of_goodB {n : ℕ} (hn : 3 ≤ n) {x : ℤ} (h : goodB x = true)
     (decide (sp ≠ sq) && (xp.getD sp 0 - xq.getD sp 0 == 0 || xp.getD sp 0 - xq.getD sp 0 == c ||
       xp.getD sp 0 - xq.getD sp 0 == -c))
 
-theorem getD_ofFn7 (x : Fin Tag.E7.rank → ℤ) (l : Fin Tag.E7.rank) : (List.ofFn x).getD l 0 = x l := by
-  simp [List.getD_eq_getElem?_getD]
-
 theorem fc_of_fcB {n : ℕ} (hn : 3 ≤ n) {c : ℤ} {sp sq : Fin Tag.E7.rank}
     {x y : Fin Tag.E7.rank → ℤ} (h : fcB c sp sq (List.ofFn x) (List.ofFn y) = true) :
     (∃ l, l ≠ sp ∧ l ≠ sq ∧ ¬ ((2 ^ n - 1 : ℕ) : ℤ) ∣ (x - y) l) ∨

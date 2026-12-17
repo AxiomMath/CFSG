@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Co2SmithS.Rows
 public import CFSG.Certificates.Kernel.Co2InvS.Mat
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -41,14 +42,6 @@ theorem validM_unpack (M : Nat) : validM (unpackR 22 M) = true := by
   refine ⟨by simp [unpackR], fun i hi => ?_⟩
   simp only [unpackR, Array.getElem_ofFn]
   exact Nat.mod_lt _ (by decide)
-
-theorem all_congr' {α : Type} {l : List α} {p q : α → Bool} (h : ∀ x ∈ l, p x = q x) :
-    l.all p = l.all q := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    simp only [List.all_cons]
-    rw [h a (List.mem_cons_self ..), ih fun x hx => h x (List.mem_cons_of_mem _ hx)]
 
 theorem sCode_lt (l : Fin 8 × Bool) : sCode l < 16 := by
   unfold sCode
@@ -91,7 +84,7 @@ theorem sp6Check_eq {seeds : Array (Array Nat)} {F : Nat → Nat} {a b : Nat}
     split
     · exact hab.1
     · exact hab.2
-  rw [all_congr' h1, all_congr' h2, all_congr' h3,
+  rw [all_eq_of h1, all_eq_of h2, all_eq_of h3,
     h4 _ 2 (by simpa using ha) (Or.inl rfl), h4 _ 3 (by simpa using hb) (Or.inr rfl)]
   simp
 

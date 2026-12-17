@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.Setting
 public import CFSG.Monster.GMS.Transport
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -12,33 +13,6 @@ namespace CFSG.LargeExtraspecial
 
 open Subgroup CFSG.Monster.GMS
 
-theorem map_center_of_mulEquiv {P R : Type*} [Group P] [Group R] (e : P ≃* R) :
-    (center P).map e.toMonoidHom = center R := by
-  ext y
-  obtain ⟨x, rfl⟩ := e.surjective y
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, Subgroup.mem_center_iff,
-    Subgroup.mem_center_iff]
-  constructor
-  · intro hx g
-    obtain ⟨g, rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, hx]
-  · intro hx g
-    apply e.injective
-    rw [map_mul, map_mul, hx]
-
-theorem isExtraspecialPGroup_of_mulEquiv {p : ℕ} {P R : Type*} [Group P] [Group R]
-    (e : P ≃* R) (h : IsExtraspecialPGroup p P) : IsExtraspecialPGroup p R := by
-  obtain ⟨hp, hcomm, hfrat, hcard⟩ := h
-  have hc : (commutator P).map e.toMonoidHom = commutator R := by
-    rw [_root_.commutator_def, _root_.commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ e.surjective]
-  have hf : (frattini P).map e.toMonoidHom = frattini R :=
-    OrderIso.map_radical (MulEquiv.mapSubgroup e)
-  refine ⟨hp.of_equiv e, ?_, ?_, ?_⟩
-  · rw [← hc, hcomm, map_center_of_mulEquiv]
-  · rw [← hf, hfrat, map_center_of_mulEquiv]
-  · rw [← map_center_of_mulEquiv e, Subgroup.card_map_of_injective e.injective, hcard]
-
 namespace Setting
 
 variable {G G' : Type*} [Group G] [Group G']
@@ -48,7 +22,7 @@ variable {G G' : Type*} [Group G] [Group G']
   orderOf_z := by rw [MulEquiv.orderOf_eq, S.orderOf_z]
   Q := S.Q.map (centralizerMulEquiv e S.z).toMonoidHom
   normal := S.normal.map _ (centralizerMulEquiv e S.z).surjective
-  extraspecial := isExtraspecialPGroup_of_mulEquiv
+  extraspecial := RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
     ((centralizerMulEquiv e S.z).subgroupMap S.Q) S.extraspecial
   centralizer_le := by
     set f := centralizerMulEquiv e S.z
@@ -111,3 +85,52 @@ theorem Qa_one [Finite G] (S : Setting G) : S.Qa 1 = S.QG := by
 end Setting
 
 end CFSG.LargeExtraspecial
+
+end
+
+namespace CFSG.LargeExtraspecial.S11
+open Subgroup
+variable {G : Type*} [Group G] [Finite G] {S : Setting G}
+
+omit [Finite G] in
+public theorem _root_.CFSG.LargeExtraspecial.S11.commute_of_mem_Qa' {k x : G} (hx : x ∈ S.Qa k) :
+    x * (k * S.z * k⁻¹) = k * S.z * k⁻¹ * x :=
+  mem_centralizer_singleton_iff.mp ((S.conjBy k).QG_le_M hx)
+
+end CFSG.LargeExtraspecial.S11
+
+namespace CFSG.LargeExtraspecial.S4
+open Subgroup
+variable {G : Type*} [Group G] (S : Setting G)
+
+public theorem _root_.CFSG.LargeExtraspecial.Setting.s12_Qa_mul (h g : G) : S.Qa (h * g) = (S.Qa g).map (MulAut.conj h).toMonoidHom := by
+  rw [Setting.Qa_eq_map, Setting.Qa_eq_map, Subgroup.map_map]
+  congr 1
+  ext x
+  simp [mul_assoc]
+
+end CFSG.LargeExtraspecial.S4
+
+namespace CFSG.LargeExtraspecial.S4
+variable {G : Type*} [Group G] (S : Setting G)
+
+public theorem _root_.CFSG.LargeExtraspecial.Setting.s12_conj_z_ne_one (k : G) : k * S.z * k⁻¹ ≠ 1 := (S.conjBy k).z_ne_one
+
+end CFSG.LargeExtraspecial.S4
+
+namespace CFSG.Quasithin.H13.AS91
+open Subgroup
+open CFSG.LargeExtraspecial
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem mem_Qa_iff_conj (S : Setting G) (k x : G) : x ∈ S.Qa k ↔ k⁻¹ * x * k ∈ S.QG := by
+  rw [Setting.Qa_eq_map]
+  constructor
+  · rintro ⟨y, hy, rfl⟩
+    simpa [MulAut.conj_apply, mul_assoc] using hy
+  · intro hx
+    exact ⟨k⁻¹ * x * k, hx, by simp [MulAut.conj_apply, mul_assoc]⟩
+
+end CFSG.Quasithin.H13.AS91

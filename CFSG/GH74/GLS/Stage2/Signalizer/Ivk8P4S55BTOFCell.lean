@@ -4,6 +4,10 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTOFCfg
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTLink
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTRk
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55Cross
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -61,7 +65,7 @@ theorem btConfig_of_cell (hInv : InvSec) (h : Cfg55E G z k S T Tstar p H P g X Y
     (hU : innerPart (K := K) P' ≠ ⊥) : BTConfig k p (↥K ⧸ center ↥K) := by
   obtain ⟨e, he⟩ := hTr
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hZ : center ↥J = ⊥ := EL3.center_eq_bot_of_centralizer_eq_bot hJC
+  have hZ : center ↥J = ⊥ := kdSporC_center_eq_bot hJC
   let Φ : HBar H →* MulAut (↥K ⧸ center ↥K) :=
     (MulAut.congr e).toMonoidHom.comp (actYHom (K := J))
   have hΦinj : Function.Injective Φ :=
@@ -84,7 +88,7 @@ theorem btConfig_of_cell (hInv : InvSec) (h : Cfg55E G z k S T Tstar p H P g X Y
     refine ⟨γ, hγ, ?_⟩
     ext w
     show MulAut.congr e (actYHom (K := J) (QuotientGroup.mk' (pPrimeCore 2 ↥H) h0)) w = _
-    rw [OFC.congr_apply', hγe, MulEquiv.apply_symm_apply]
+    rw [szT_congr_apply, hγe, MulEquiv.apply_symm_apply]
   have hWN : ∀ h0 : ↥H, (h0 : G) ∈ normalizer (P : Set G) →
       ∀ w ∈ innerPart (K := K) P', Φ (QuotientGroup.mk' (pPrimeCore 2 ↥H) h0) w ∈
         innerPart (K := K) P' := by
@@ -93,10 +97,10 @@ theorem btConfig_of_cell (hInv : InvSec) (h : Cfg55E G z k S T Tstar p H P g X Y
     rw [hΦγ]
     obtain ⟨x, hx, hxw⟩ := mem_innerPart.mp hw
     refine mem_innerPart.mpr ⟨γ * x * γ⁻¹, (Subgroup.mem_normalizer_iff.mp hγ x).mp hx, ?_⟩
-    rw [map_mul, map_mul, map_inv, hxw, OFC.mul_conj_inv]
+    rw [map_mul, map_mul, map_inv, hxw, mul_conj_mul_inv]
   have hIJ : barIn H I ≤ J :=
     hd.i.good.layer.trans (OFC.layer_le_of_centralizer_eq_bot hJ hJC)
-  have hQJ : barIn H Q₁ ≤ J := (L52Two.barIn_mono hd.Q₁_le).trans hIJ
+  have hQJ : barIn H Q₁ ≤ J := (Final.Thm6.barIn_mono hd.Q₁_le).trans hIJ
   have hQ₁H : Q₁ ≤ H := hd.Q₁_le.trans hd.i.good.le_H
   have hUN : L52Two.U4 z t ≤ normalizer (P : Set G) := hd.u.U_le_T.trans (T_norm h)
   have hUbar := OFC.isFourSubgroup_barIn hd.u.four (U_le_H h hd.u)
@@ -104,15 +108,15 @@ theorem btConfig_of_cell (hInv : InvSec) (h : Cfg55E G z k S T Tstar p H P g X Y
   refine ⟨innerPart (K := K) P', ((barIn H I).subgroupOf J).map ψ,
     ((barIn H Q₁).subgroupOf J).map ψ, (barIn H (L52Two.U4 z t)).map Φ, hU,
     isPGroup_innerPart (center_quot_eq_bot hq) hPp, ?_, ?_,
-    Subgroup.map_mono (Subgroup.comap_mono (L52Two.barIn_mono hd.Q₁_le)),
-    OFC.isFourSubgroup_map (OFC.isFourSubgroup_subgroupOf
+    Subgroup.map_mono (Subgroup.comap_mono (Final.Thm6.barIn_mono hd.Q₁_le)),
+    Odd87.hat_isFourSubgroup_map (OFC.isFourSubgroup_subgroupOf
       (OFC.isFourSubgroup_barIn hd.Q₁_four hQ₁H) hQJ) ψ hψinj,
-    OFC.isFourSubgroup_map hUbar Φ hΦinj, ?_, ?_, ?_⟩
-  · exact OFC.perfect_map (OFC.perfect_subgroupOf hIJ
-      (OFC.perfect_map (OFC.perfect_subgroupOf hd.i.good.le_H hd.i.perf) _)) ψ
+    Odd87.hat_isFourSubgroup_map hUbar Φ hΦinj, ?_, ?_, ?_⟩
+  · exact OFC.perfect_map (subgroupOf_perfect hIJ
+      (OFC.perfect_map (subgroupOf_perfect hd.i.good.le_H hd.i.perf) _)) ψ
   · rintro _ ⟨⟨x, hxJ⟩, hx, rfl⟩
     obtain ⟨i, hi, rfl⟩ := (Subgroup.mem_subgroupOf.mp hx :)
-    refine mem_normalizer_of_conj_le fun w hw => ?_
+    refine mem_normalizer_of_forall fun w hw => ?_
     have h1 := hWN i (hd.i.norm_P (Subgroup.mem_subgroupOf.mp hi)) w hw
     rwa [hΦin _ hxJ, MulAut.conj_apply] at h1
   · rintro _ ⟨x, hx, rfl⟩ w hw
@@ -124,7 +128,7 @@ theorem btConfig_of_cell (hInv : InvSec) (h : Cfg55E G z k S T Tstar p H P g X Y
     have hui : (u : G) * i = i * u :=
       hd.i.good.comm i (Subgroup.mem_subgroupOf.mp hi) u (Subgroup.mem_subgroupOf.mp hu)
     show MulAut.congr e (actYHom (K := J) _) (e _) = e _
-    rw [OFC.congr_apply', MulEquiv.symm_apply_apply]
+    rw [szT_congr_apply, MulEquiv.symm_apply_apply]
     congr 1
     show actYHom (K := J) _ (QuotientGroup.mk _) = QuotientGroup.mk _
     rw [actYHom_mk]

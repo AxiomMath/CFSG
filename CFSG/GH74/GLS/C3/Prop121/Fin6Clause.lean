@@ -7,7 +7,11 @@ public meta import Mathlib.Algebra.Group.End
 public meta import Mathlib.GroupTheory.Perm.Sign
 public meta import Mathlib.GroupTheory.Perm.Basic
 public meta import Mathlib.GroupTheory.Perm.Fin
-public meta import Mathlib.GroupTheory.Perm.Support
+public meta import Mathlib.GroupTheory.Perm.Support.Basic
+public meta import Mathlib.GroupTheory.Perm.Support.Disjoint
+public meta import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+public meta import Mathlib.GroupTheory.Perm.Support.Finset.Card
+public meta import Mathlib.GroupTheory.Perm.Support.NoncommProd
 public meta import Mathlib.GroupTheory.Perm.Cycle.Basic
 public meta import Mathlib.GroupTheory.Perm.Cycle.Type
 public meta import Mathlib.Logic.Equiv.Fin.Basic
@@ -23,9 +27,6 @@ namespace CFSG.GH74.GLS.C3.Prop121
 
 open Equiv Perm
 
-theorem ok6c_true : ok6c = true :=
-  Certificates.certificate5087.1
-
 theorem finite_six_clause4 {τ a b : Perm (Fin 7)}
     (ha : a * a = 1 ∧ a ≠ 1 ∧ sign a = 1) (hb : b * b = 1 ∧ b ≠ 1 ∧ sign b = 1)
     (hab : a * b = b * a ∧ a ≠ b)
@@ -34,7 +35,7 @@ theorem finite_six_clause4 {τ a b : Perm (Fin 7)}
     (hτa : τ * a * τ⁻¹ = b ∨ τ * a * τ⁻¹ = a * b)
     (hτb : τ * b * τ⁻¹ = a ∨ τ * b * τ⁻¹ = b ∨ τ * b * τ⁻¹ = a * b)
     (h0 : a 0 = 0 ∧ b 0 = 0 ∧ τ 0 = 0) : τ.IsThreeCycle := by
-  have h1 := List.all_eq_true.1 (List.all_eq_true.1 ok6c_true a (mem_inv7.2 ha)) b (mem_inv7.2 hb)
+  have h1 := List.all_eq_true.1 (List.all_eq_true.1 CertificateChecks.Batch5087.ok6c_true_0 a (mem_inv7.2 ha)) b (mem_inv7.2 hb)
   have hC0 : (a * b = b * a ∧ a ≠ b ∧ a 0 = 0 ∧ b 0 = 0) = True :=
     eq_true ⟨hab.1, hab.2, h0.1, h0.2.1⟩
   simp only [hC0, ite_true] at h1
@@ -47,19 +48,12 @@ theorem finite_six_clause4 {τ a b : Perm (Fin 7)}
       (τ * b * τ⁻¹ = a ∨ τ * b * τ⁻¹ = b ∨ τ * b * τ⁻¹ = a * b) ∧ τ 0 = 0) = True :=
     eq_true ⟨hτa, hτb, h0.2.2⟩
   simp only [hC1, ite_true] at h3
-  exact card_support_eq_three_iff.1 (of_decide_eq_true h3)
-
-theorem exists_comm_ord3_six_check :
-    ((allPerms 6).all fun σ =>
-      !(decide (σ * σ * σ = 1 ∧ σ ≠ 1)) ||
-        (allPerms 6).any fun k =>
-          decide (k * k * k = 1 ∧ k ≠ 1 ∧ k * σ = σ * k ∧ k ≠ σ ∧ k ≠ σ⁻¹)) = true :=
-  Certificates.certificate5087.2
+  exact card_supportFinset_eq_three_iff.1 (of_decide_eq_true h3)
 
 theorem exists_comm_ord3_six
     {σ : Perm (Fin 6)} (hσ : σ * σ * σ = 1 ∧ σ ≠ 1) :
     ∃ k : Perm (Fin 6), k * k * k = 1 ∧ k ≠ 1 ∧ k * σ = σ * k ∧ k ≠ σ ∧ k ≠ σ⁻¹ := by
-  have h1 := List.all_eq_true.1 exists_comm_ord3_six_check σ (mem_allPerms 6 σ)
+  have h1 := List.all_eq_true.1 CertificateChecks.Batch5087.exists_comm_ord3_six_check_1 σ (mem_allPerms 6 σ)
   have h2 : decide (σ * σ * σ = 1 ∧ σ ≠ 1) = true := decide_eq_true hσ
   rw [h2] at h1
   simp only [Bool.not_true, Bool.false_or] at h1

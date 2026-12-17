@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011I61
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166TwE6A4
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166TwE6B4
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166TwE6B2
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LocalAnalysis.StandardType.MarkingDict
 
 public section
 
@@ -26,7 +28,7 @@ theorem exists_mulEquiv_twE6C_quot_of_isLabel {X : Type} [Group X] [Finite X] {l
   classical
   obtain ⟨-, -, hM⟩ := rk2_model_of_isLabel hX
   obtain ⟨F, hField, hFin, σ, hcard, hσ, ⟨e1⟩⟩ :=
-    CFSG.LocalAnalysis.GLTheoremA.exists_twistedE6RootGroup_of_marked (u6_model_twE6 ht hM)
+    CFSG.LocalAnalysis.GLTheoremA.exists_twistedE6RootGroup_of_marked (lieModel_of_markedModel_twE6 ht hM)
   let : Field F := hField
   let : Finite F := hFin
   have : Fintype F := Fintype.ofFinite F
@@ -65,7 +67,7 @@ theorem twE6_caseB_arith {X : Type} [Group X] [Finite X] {lab : GLALabel}
     · exact h3
   have h3gcd : 3 ∣ Nat.gcd 3 (2 ^ lab.n + 1) := hcard ▸ hdvd
   have h3dvd : 3 ∣ 2 ^ lab.n + 1 := h3gcd.trans (Nat.gcd_dvd_right 3 _)
-  have hoddn : Odd lab.n := i61_odd_of_three_dvd_two_pow_add_one h3dvd
+  have hoddn : Odd lab.n := odd_of_three_dvd_two_pow_add_one h3dvd
   refine ⟨hcard, h3dvd, hoddn, ?_⟩
   obtain ⟨k, hk⟩ := hoddn
   omega
@@ -100,7 +102,7 @@ theorem eleven_mul_le_twoRank_of_isLabel_twE6 {X : Type} [Group X] [Finite X]
   classical
   obtain ⟨-, -, hM⟩ := rk2_model_of_isLabel hX
   obtain ⟨F, hField, hFin, σ, hcard, hσ, ⟨e1⟩⟩ :=
-    CFSG.LocalAnalysis.GLTheoremA.exists_twistedE6RootGroup_of_marked (u6_model_twE6 ht hM)
+    CFSG.LocalAnalysis.GLTheoremA.exists_twistedE6RootGroup_of_marked (lieModel_of_markedModel_twE6 ht hM)
   let : Field F := hField
   let : Finite F := hFin
   have : Fintype F := Fintype.ofFinite F

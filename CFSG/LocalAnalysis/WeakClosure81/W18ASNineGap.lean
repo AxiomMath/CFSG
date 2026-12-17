@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W18ASNine
 public import CFSG.LocalAnalysis.WeakClosure81.W18ASNineCF
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -58,17 +59,6 @@ theorem of_isSimpleGroup {Y : Type} [Group Y] [IsSimpleGroup Y]
 
 end NoSocle185Factor
 
-private theorem odd_natCard_fusionOddCore' (X : Type) [Group X] [Finite X] :
-    Odd (Nat.card (fusionOddCore X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h : fusionOddCore X = CFSG.pPrimeCore 2 X := by
-    unfold fusionOddCore CFSG.pPrimeCore
-    congr 1
-    ext L
-    simp [Nat.coprime_two_left]
-  rw [h]
-  exact Nat.coprime_two_left.1 (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
 theorem tail189TwoNoSection_of_families
     (hEven : ∀ (T : Type) [Group T], Socle185Shape T → 2 ∣ Nat.card T)
     (hSp : ∀ (Y : Type) [Group Y] (m n : ℕ), IsSpGp Y m n → NoSocle185Factor Y)
@@ -92,7 +82,7 @@ theorem tail189TwoNoSection_of_families
     · refine NoSocle185Factor.of_normal (fusionOddCore X) ?_ (hSym _ n hn)
       refine NoSocle185Factor.of_not_dvd fun T _ hT hdvd => ?_
       have h2 : 2 ∣ Nat.card (fusionOddCore X) := (hEven T hT).trans hdvd
-      exact (Nat.not_even_iff_odd.mpr (odd_natCard_fusionOddCore' X)) (even_iff_two_dvd.mpr h2)
+      exact (Nat.not_even_iff_odd.mpr (OddCoreLiftSC.odd_card_fusionOddCore X)) (even_iff_two_dvd.mpr h2)
     · obtain ⟨Y, _, φ, hφ, -, hker, hY⟩ := hX
       refine NoSocle185Factor.of_normal φ.ker
         (NoSocle185Factor.of_commute fun a b =>

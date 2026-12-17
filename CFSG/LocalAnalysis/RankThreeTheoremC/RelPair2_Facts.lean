@@ -73,7 +73,7 @@ theorem IsOptimalRelPair.facts (hS : Setting G) (hD1 : TheoremD1 G) (hK : KFactL
   exists_component := by
     have := hS.simple
     exact CFSG.AGLEmbedding.isKProper_not_hasPrimeConstraint_catalog_component hS.kProper H
-      (twoLocal_ne_top hS.nonab H hopt.pair.cand.twoLocal) p (sigmaA_prime p hp)
+      (RankThreeEvenClassification.Helpers.twoLocal_ne_top hS.nonab H hopt.pair.cand.twoLocal) p (sigmaA_prime p hp)
       (hopt.pair.cand.not_hasPrimeConstraint hS hD1 hp hd.ext hd.not_le_normalizer hR h13)
   pCore_quotient := hopt.pair.cand.pCore_quotient_eq_bot hS hD1 hK hp hd.ext
     hd.not_le_normalizer hR h13

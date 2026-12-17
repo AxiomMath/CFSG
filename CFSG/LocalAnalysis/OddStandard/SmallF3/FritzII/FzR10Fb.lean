@@ -27,11 +27,6 @@ private theorem fzrAux_ne_one {x : ℕ} (hx : x < 512) (hx0 : x ≠ 0) :
   have h0 : fzrMu D x = fzrMu D 0 := by rw [h, fzrMu_zero]
   exact hx0 (fzrMu_inj D hx (by norm_num) h0)
 
-private theorem fzrAux_wreath_le_L (h : Ctx t L S x₁ x₂ lam rho tau) :
-    wreathGrp x₁ x₂ lam ≤ L := by
-  rw [← h.inf_eq]
-  exact inf_le_right
-
 private theorem fzrAux_comm_L (h : Ctx t L S x₁ x₂ lam rho tau) {c : G} (hc : c ∈ L) :
     c * t = t * c :=
   Subgroup.mem_centralizer_iff.mp h.hyp.mem_centralizer c hc
@@ -100,7 +95,7 @@ theorem fzr_th_ktl [IsSimpleGroup G] (h : Ctx t L S x₁ x₂ lam rho tau)
     (hx0 : x ≠ 0) (hxx : (fzrPar D).e x x = 0) :
     fzrTh D ((fzrPar D).e (fzrPar D).tI x) := by
   have hz : (x₁ * x₂) ^ 2 ∈ fourGrp x₁ x₂ := Subgroup.subset_closure (by simp)
-  obtain ⟨n, -, hn⟩ := fzr_exists_conj_t_mul h hK hz
+  obtain ⟨n, -, hn⟩ := fzl_exists_swap h hK hz
   have hyL : fzrMu D x ∈ L := fzrAux_wreath_le_L h (fzrMu_inTL D hx hTL)
   have hy2 : fzrMu D x * fzrMu D x = 1 := fzrAux_sq_eq_one D hx hxx
   have hy1 : fzrMu D x ≠ 1 := fzrAux_ne_one D hx hx0

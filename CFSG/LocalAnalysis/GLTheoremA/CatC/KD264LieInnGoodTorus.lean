@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieInnGoodInner
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.LangFrame
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotPieces
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -100,7 +101,7 @@ theorem PerfectCentralizerPlanes.of_conj_le {G : Type} [Group G] {p : ℕ} {Γ E
     have hcomm := (Subgroup.mem_centralizer_singleton_iff.1 (hRcent hzR)).eq
     simpa [δ] using hcomm
   have hRc_perf : ⁅Rc, Rc⁆ = Rc :=
-    CFSG.SeitzReduction.OmegaPilot.commutator_subgroupOf_eq_of_le_perfect hRΓ hRperf
+    commutator_subgroupOf_self hRΓ hRperf
   have hRc_dvd : p ∣ Nat.card Rc := by
     rw [hRc, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hRΓ).toEquiv]
     exact hRdvd
@@ -174,7 +175,7 @@ theorem perfectCentralizerPlanes_of_conj_into_torus {p : ℕ} (hp : p.Prime) (hp
     PerfectCentralizerPlanes p (adjointGroup τ K) := by
   classical
   obtain ⟨t, htp, ht⟩ := exists_orderOf_units_of_dvd hp hp2 hpK
-  let k : Fin τ.rank := ⟨0, CFSG.LieType.Chevalley.Tag.rank_pos τ⟩
+  let k : Fin τ.rank := ⟨0, CFSG.Blueprint.Chevalley.Tag.rank_pos τ⟩
   refine PerfectCentralizerPlanes.of_conj_le (Γ := adjointGroup τ K)
     (E := torusGroup τ K) ?_ ?_
   · intro F hF hFpow _

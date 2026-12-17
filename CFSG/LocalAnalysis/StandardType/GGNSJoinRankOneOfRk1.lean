@@ -15,7 +15,6 @@ import Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Reduce
 import CFSG.Quasithin.Background.A3Structure312Facts
 import CFSG.Quasithin.Background.A3Structure36A
-import CFSG.Quasithin.Background.A3Structure36BBase
 import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 import CFSG.Quasithin.Background.B1More13A
 import CFSG.Quasithin.Background.B1More13Defs
@@ -23,7 +22,6 @@ import CFSG.Quasithin.Background.B1MoreEleven
 import CFSG.Quasithin.Background.B5CompA
 import CFSG.Quasithin.Background.B5CompB
 import CFSG.Quasithin.Background.B5FinOut
-import CFSG.Quasithin.Background.B6
 import CFSG.Quasithin.Background.B6Example
 import CFSG.Quasithin.Background.E2Hyp
 import CFSG.Quasithin.Background.E2SolvTwo
@@ -41,7 +39,9 @@ import CFSG.Quasithin.Vol2.Ch11StatementsC
 import CFSG.Quasithin.Vol2.Ch12Sec2Statements
 import CFSG.Quasithin.Vol2.Ch1Faithful
 import CFSG.Quasithin.Vol2.Ch3Sec3StatementsB
-import Certificates.Certificate8026Base
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -51,23 +51,11 @@ open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.LieType.Universa
 
 open scoped MatrixGroups
 
-private theorem rk1_card_eq {G : Type} [Group G] {F : Type} [Field F] [Finite F]
+public theorem rk1_card_eq {G : Type} [Group G] {F : Type} [Field F] [Finite F]
     {θ : SL(2, F) →* G} (hθinj : Function.Injective θ) {S : Subgroup G} (hθrange : θ.range = S) :
     Nat.card ↥S = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  rw [← hθrange, ← ggSL2_card F]
+  rw [← hθrange, ← LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two F]
   exact Nat.card_congr (MonoidHom.ofInjective hθinj).toEquiv.symm
-
-private theorem rk1_four_le_card {F : Type} [Field F] [Finite F] [CharP F 2]
-    (h6 : Nat.card F * (Nat.card F ^ 2 - 1) ≠ 6) : 4 ≤ Nat.card F := by
-  have := Fintype.ofFinite F
-  obtain ⟨n, -, hn⟩ := FiniteField.card F 2
-  rw [Nat.card_eq_fintype_card, hn] at h6 ⊢
-  rcases Nat.lt_or_ge (n : ℕ) 2 with h | h
-  · have hn1 : (n : ℕ) = 1 := by have := n.pos; omega
-    rw [hn1] at h6
-    norm_num at h6
-  · calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ (n : ℕ) := Nat.pow_le_pow_right (by norm_num) h
 
 theorem ggRankOneIn_sl2_of_concl {G : Type} [Group G] [Finite G] {p : ℕ} {Bs X : Subgroup G}
     {r : MulAut ↥Bs} (hRkX : GGRk1Concl p Bs X r) :
@@ -144,7 +132,7 @@ theorem ggRankOneIn_minimal_of_concl {G : Type} [Group G] [Finite G] {p : ℕ}
   obtain ⟨F, _, _, θ, hchar, hθinj, hθrange, -, -, -⟩ := ggRankOneIn_sl2_of_concl hRkX
   have := hchar
   have h4 : 4 ≤ Nat.card F := rk1_four_le_card (rk1_card_eq hθinj hθrange ▸ h6)
-  have : IsSimpleGroup SL(2, F) := CFSG.Quasithin.Vol2.Ch10.HeL.sl2_isSimpleGroup h4
+  have : IsSimpleGroup SL(2, F) := isSimpleGroup_SL_two_of_charTwo h4
   intro N hN hN1 hnorm
   rw [← hθrange] at hN hnorm ⊢
   exact s2jn_range_simple θ hθinj N hN hN1 hnorm

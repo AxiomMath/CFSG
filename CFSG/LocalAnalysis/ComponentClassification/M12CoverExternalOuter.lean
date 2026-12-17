@@ -64,7 +64,7 @@ theorem conj_beta_apply_conj (g x : NativeSporadic.M12) (hx : beta x = x) :
 theorem fixSub_conj_beta (g : NativeSporadic.M12) :
     fixSub (MulAut.conj g * beta * (MulAut.conj g)⁻¹) =
       (fixSub beta).map (MulAut.conj g).toMonoidHom :=
-  fixSub_conj _ _
+  J2Cover.External.fixSub_conj _ _
 
 theorem card_fixSub_conj_beta (g : NativeSporadic.M12) :
     Nat.card (fixSub (MulAut.conj g * beta * (MulAut.conj g)⁻¹)) = 120 := by

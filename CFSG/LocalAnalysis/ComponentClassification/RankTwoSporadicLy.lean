@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicYCriterion
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCensus
 public import CFSG.RankThree.PartOne.SPOR.OuterLy
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -16,33 +21,13 @@ section General
 
 variable {G : Type*} [Group G]
 
-theorem mul_conj_mul_inv (β : MulAut G) (g : G) :
-    β * MulAut.conj g * β⁻¹ = MulAut.conj (β g) := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
 theorem commutatorElement_conj (β : MulAut G) (g : G) :
     ⁅β, MulAut.conj g⁆ = MulAut.conj (β g * g⁻¹) := by
-  rw [commutatorElement_def, mul_conj_mul_inv, map_mul, map_inv]
-
-theorem conj_injective_of_center (hc : center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  intro x y hxy
-  have hmem : y⁻¹ * x ∈ center G := by
-    rw [mem_center_iff]
-    intro g
-    have h := congrArg (fun φ : MulAut G => φ g) hxy
-    simp only [MulAut.conj_apply] at h
-    calc g * (y⁻¹ * x) = y⁻¹ * (y * g * y⁻¹) * y * y⁻¹ * x := by group
-      _ = y⁻¹ * (x * g * x⁻¹) * y * y⁻¹ * x := by rw [h]
-      _ = y⁻¹ * x * g := by group
-  rw [hc, mem_bot] at hmem
-  calc x = y * (y⁻¹ * x) := by group
-    _ = y := by rw [hmem, mul_one]
+  rw [commutatorElement_def, Fischer.mul_conj_mul_inv, map_mul, map_inv]
 
 theorem autModel_mulAut {X₀ : Type*} [Group X₀] (e : G ≃* X₀) (hc : center G = ⊥) :
     AutModel X₀ (MulAut G) (inner G) := by
-  have hinj := conj_injective_of_center hc
+  have hinj := conj_injective_of_center_bot hc
   set φ : G ≃* inner G := MonoidHom.ofInjective hinj with hφ
   have hφv : ∀ g : G, ((φ g : inner G) : MulAut G) = MulAut.conj g := fun g => rfl
   refine ⟨inner_normal G, ?_, ⟨φ.symm.trans e⟩, fun α => ?_⟩
@@ -54,13 +39,13 @@ theorem autModel_mulAut {X₀ : Type*} [Group X₀] (e : G ≃* X₀) (hc : cent
     have h1 : β * MulAut.conj g * β⁻¹ = MulAut.conj g := by
       rw [← hc']
       group
-    rw [mul_conj_mul_inv] at h1
+    rw [Fischer.mul_conj_mul_inv] at h1
     exact hinj h1
   · refine ⟨(φ.trans α).trans φ.symm, fun x => ?_⟩
     obtain ⟨g, rfl⟩ := φ.surjective x
     have hβg : φ (((φ.trans α).trans φ.symm) g) = α (φ g) := by
       simp only [MulEquiv.trans_apply, MulEquiv.apply_symm_apply]
-    rw [← hβg, hφv, hφv, mul_conj_mul_inv]
+    rw [← hβg, hφv, hφv, Fischer.mul_conj_mul_inv]
 
 theorem displacement_normal (f : G →* G) :
     (Subgroup.closure {d : G | ∃ c, d = f c * c⁻¹}).Normal := by
@@ -108,7 +93,7 @@ theorem closure_displacement_eq_top (hC : C = centralizer {z})
     Subgroup.closure {d : ↥C | ∃ c, d = restrictCent hC β hβ c * c⁻¹} = ⊤ := by
   have : Group.IsPerfect ↥C := ⟨hq.1⟩
   have := displacement_normal (restrictCent hC β hβ)
-  rcases Quasisimple.normal_le_center_or_eq_top hq
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq
       (Subgroup.closure {d : ↥C | ∃ c, d = restrictCent hC β hβ c * c⁻¹}) with h | h
   · exfalso
     have hcen : ∀ c : ↥C, c⁻¹ * restrictCent hC β hβ c ∈ center ↥C := by
@@ -136,7 +121,7 @@ theorem yWitness_of_mem_quasisimple (hc : center T = ⊥) (hz : orderOf z = 2)
     (hfix : ∀ α : MulAut T, (∀ c ∈ C, α c = c) → α = 1 ∨ α = MulAut.conj z)
     (h4 : ∃ y : ↥C, 4 ∣ orderOf y) {E : Subgroup (MulAut T)} (hE : IsElemAbelian 2 E)
     (hE4 : 4 ≤ Nat.card E) (hzE : MulAut.conj z ∈ E) : YWitness (inner T) E := by
-  have hinj := conj_injective_of_center hc
+  have hinj := conj_injective_of_center_bot hc
   have : Finite (MulAut T) :=
     Finite.of_injective (fun f : MulAut T => (f : T → T)) DFunLike.coe_injective
   set ι := MulAut.conj z with hι
@@ -152,7 +137,7 @@ theorem yWitness_of_mem_quasisimple (hc : center T = ⊥) (hz : orderOf z = 2)
     congrArg Subtype.val (hE.1.is_comm.comm ⟨β, hβE⟩ ⟨ι, hzE⟩)
   have hβfix : β z = z := by
     apply hinj
-    rw [← mul_conj_mul_inv]
+    rw [← Fischer.mul_conj_mul_inv]
     change β * ι * β⁻¹ = ι
     rw [hcomm, mul_inv_cancel_right]
   set ψ := (MulAut.conj (G := T)).comp C.subtype with hψ
@@ -196,7 +181,7 @@ theorem yCensus_inner_of_quasisimple (hc : center T = ⊥) (hout : Nat.card (Out
     (hfix : ∀ α : MulAut T, (∀ c ∈ C, α c = c) → α = 1 ∨ α = MulAut.conj z)
     (h4 : ∃ y : ↥C, 4 ∣ orderOf y) : YCensus (inner T) (fun _ => False) := by
   intro E hE hE4 _
-  have hinj := conj_injective_of_center hc
+  have hinj := conj_injective_of_center_bot hc
   set X := inner T
   obtain ⟨e, heE, heX, he1⟩ : ∃ e ∈ E, e ∈ X ∧ e ≠ 1 := by
     have hidx : X.relIndex E ∣ 2 := (relIndex_dvd_index_of_normal X E).trans hout
@@ -228,13 +213,13 @@ theorem yCensus_inner_of_quasisimple (hc : center T = ⊥) (hout : Nat.card (Out
   have hzE : MulAut.conj z ∈ E.map σ.toMonoidHom := by
     refine ⟨MulAut.conj j, heE, ?_⟩
     show w * MulAut.conj j * w⁻¹ = MulAut.conj z
-    rw [mul_conj_mul_inv]
+    rw [Fischer.mul_conj_mul_inv]
     congr 1
     simp only [w, MulAut.conj_inv_apply, ← hx]
     group
   have hw := yWitness_of_mem_quasisimple hc hz hC hq hfix h4
     (isElemAbelian_map hE σ.toMonoidHom) (by rwa [card_map_of_injective σ.injective]) hzE
-  rwa [← map_conj_eq_of_normal (inner_normal T) w,
+  rwa [← map_conj_of_normal (inner_normal T) w,
     yWitness_map_iff σ.toMonoidHom σ.injective] at hw
 
 end Quasisimple
@@ -243,26 +228,10 @@ open CFSG.Sporadic.Ly CFSG.Sporadic.LySchreier
 
 open Certificates.certificate3085 (lySeed)
 
-theorem card_J : Nat.card ↥(J lySeed) = 51765179004000000 := by
-  rw [← Nat.card_congr (lyEquivJ lySeed).toEquiv]
-  exact card_Ly'
-
-theorem center_J : center ↥(J lySeed) = ⊥ := by
-  have : IsSimpleGroup ↥(J lySeed) := isSimpleGroup_J
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center ↥(J lySeed)) with h | h
-  · exact h
-  · exfalso
-    let _ : CommGroup ↥(J lySeed) :=
-      { (inferInstance : Group ↥(J lySeed)) with
-        mul_comm := fun a b => mem_center_iff.mp (h ▸ mem_top b) a }
-    have hp := IsSimpleGroup.prime_card (α := ↥(J lySeed))
-    rw [card_J] at hp
-    exact absurd hp (by norm_num)
-
 theorem lyAutModel :
     AutModel (Blueprint.NativeSporadic.Carrier .Ly) (MulAut ↥(J lySeed)) (inner ↥(J lySeed)) :=
   autModel_mulAut (G := ↥(J lySeed)) (X₀ := Blueprint.NativeSporadic.Carrier .Ly)
-    (lyEquivJ lySeed).symm center_J
+    (lyEquivJ lySeed).symm LocalAnalysis.GLTheoremA.H301B.LyA11.center_lyJ_eq_bot
 
 instance finite_mulAut_J : Finite (MulAut ↥(J lySeed)) :=
   Finite.of_injective (fun f : MulAut ↥(J lySeed) => (f : ↥(J lySeed) → ↥(J lySeed)))
@@ -304,8 +273,8 @@ theorem exists_four_dvd_orderOf_C :
 
 theorem ly_yCensus :
     YCensus (inner ↥(J lySeed)) (fun _ => False) :=
-  yCensus_inner_of_quasisimple (T := ↥(J lySeed)) (z := lyz lySeed) (C := lyC lySeed) center_J
-    CFSG.RankThree.PartOne.SPOR.card_outer_J_dvd' orderOf_a
+  yCensus_inner_of_quasisimple (T := ↥(J lySeed)) (z := lyz lySeed) (C := lyC lySeed) LocalAnalysis.GLTheoremA.H301B.LyA11.center_lyJ_eq_bot
+    CFSG.Sporadic.LySchreier.card_outer_J_dvd orderOf_a
     (involution_centralizer_fusion_generator).2 lyC_eq_centralizer isQuasisimple_C
     (fun _ h => fixes_C_cases h) exists_four_dvd_orderOf_C
 

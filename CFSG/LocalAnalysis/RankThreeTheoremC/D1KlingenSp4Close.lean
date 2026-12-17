@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSPLK0H1ThmZ
 import CFSG.LocalAnalysis.AGLEmbedding.SocleCompetitor
 import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseThree3Families
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeKillAux
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -196,17 +197,6 @@ theorem exists_caseThree_of_config3 (hβ : KFactBetaRank2) (h1s : D1CaseOneSmall
       (hred.pRank_eq_three_of_pRank_mulAut_le_two hK hKX₀ hAut)).elim
   · exact ⟨K, hK, fun L hL => hred.eq_of_forall_mem_center hK hL hcent, hnc, hcent⟩
 
-theorem simple_nonabelian_of_center_eq_bot {Y : Type} [Group Y] {K : Subgroup Y}
-    (hK : IsComponentOf K ⊤) (hZ : Subgroup.center K = ⊥) :
-    IsSimpleGroup K ∧ ∃ a b : K, a * b ≠ b * a := by
-  let e : K ≃* K ⧸ Subgroup.center K :=
-    QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
-  have : IsSimpleGroup (K ⧸ Subgroup.center K) := hK.2.2.2
-  refine ⟨e.isSimpleGroup, ?_⟩
-  obtain ⟨a, b, hab⟩ :=
-    CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian K hK.2.2
-  exact ⟨e.symm a, e.symm b, fun hba => hab (by simpa using congrArg e hba)⟩
-
 theorem competitorsOn_klingen3 {p : ℕ} [Fact p.Prime] {P : Sylow p G} {M R : Subgroup G}
     (hmod : StmtKlingenModel) (hk : KFactKlingenLocal) (hβ : KFactBetaRank2)
     (h1s : D1CaseOneSmall3 G) (h2 : D1CaseTwo3 G) (h3 : D1CaseThreeNotKlingen3 G)
@@ -274,7 +264,7 @@ theorem competitorsOn_klingen3 {p : ℕ} [Fact p.Prime] {P : Sylow p G} {M R : S
     have hxn : x ^ p ^ n = 1 := by simpa using congrArg Subtype.val hn
     have hmem := mem_sup_centralizer_of_pow hp hOut' hxn
     rwa [hC', sup_bot_eq] at hmem
-  obtain ⟨hK's, hK'nab⟩ := simple_nonabelian_of_center_eq_bot hK' hZ'
+  obtain ⟨hK's, hK'nab⟩ := isSimpleGroup_of_isComponentOf_of_center_eq_bot hK' hZ'
   refine ⟨⟨↥K', inferInstance, hK's, hK'nab, ⟨d', hd', ⟨eK'⟩⟩, hext', h.glob,
     le_rfl, K', hKn', ⟨MulEquiv.refl _⟩, hC', (inf_eq_left.mpr hRK'').symm⟩, ?_⟩
   calc nclIn H R = nclIn (nclIn H R) R :=

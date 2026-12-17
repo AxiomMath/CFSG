@@ -22,14 +22,6 @@ variable (hc) in
 @[expose] def tbar {t : G} (ht : t ∈ LB M Q B) : Mbar M Q :=
   QuotientGroup.mk (⟨t, hc.LB_le_M ht⟩ : ↥M)
 
-omit [Finite G] [Finite K] in
-theorem dmap_act_comm {g h : Mbar M Q} (hgh : g * h = h * g) (e : M₀.E) :
-    dmap ρ g ((ρ h).toAdd e) = (ρ h).toAdd (dmap ρ g e) := by
-  have e1 : ∀ (a c : Mbar M Q) (v : M₀.E), (ρ a).toAdd ((ρ c).toAdd v) = (ρ (a * c)).toAdd v :=
-    fun a c v => by rw [map_mul]; rfl
-  simp only [dmap, map_sub]
-  rw [e1 g h, e1 h g, hgh]
-
 theorem tbar_mem (hc : Ctx M Q Z B) {n' : ℕ} {t : G} (hs : Sec7Hyp hc n' t) :
     tbar hc hs.toSec5.mem ∈ bar M Q (Rt M (LB M Q B) t) ∧
       tbar hc hs.toSec5.mem ∈ bar M Q (hc.CN t) ∧ tbar hc hs.toSec5.mem ∈ bar M Q (H0 M Z) := by
@@ -152,10 +144,10 @@ theorem exists_act_eq_add_smul (h310chi : Stroth310ChiStatement) (h52a : Stroth5
   have hψS : ∀ (x : ↥(bar M Q (Rt M (LB M Q B) t))) (e : M₀.E),
       dlin hS (tbar hc ht) htH ((ρ (x : Mbar M Q)).toAdd e) =
         (ρ (x : Mbar M Q)).toAdd (dlin hS (tbar hc ht) htH e) := fun x e =>
-    dmap_act_comm (endg_comm_centre hZ0 hRM (z := ⟨t, htM⟩) htZ0 x.2) e
+    S714.dmap_act_comm (endg_comm_centre hZ0 hRM (z := ⟨t, htM⟩) htZ0 x.2) e
   have hφS : ∀ (x : ↥(bar M Q (Rt M (LB M Q B) t))) (e : M₀.E),
       dlin hS _ haH ((ρ (x : Mbar M Q)).toAdd e) = (ρ (x : Mbar M Q)).toAdd (dlin hS _ haH e) :=
-    fun x e => dmap_act_comm (endg_comm_centre hZ0 hRM ha' x.2) e
+    fun x e => S714.dmap_act_comm (endg_comm_centre hZ0 hRM ha' x.2) e
   obtain ⟨K', hF', hFin', ι, hFι, hDι, hNι, Xcl, hK', hcomm, hnat⟩ := sec7_natural_data hc hs
   obtain ⟨θ, Ψ, π, hπr, -, hΨc, hΨx⟩ := hc.natural_transport hS ht hK' hcomm hnat
   obtain ⟨c, hcφ⟩ := endg_schur hcomm (hc.VtSub hS.model t) θ Ψ hΨc π hπr
@@ -265,7 +257,7 @@ theorem cscal_surj (h310chi : Stroth310ChiStatement) (h52a : Stroth52aStatement)
         rw [h1]
         exact add_neg_eq_zero.mpr h)
     exact Subtype.ext (mul_inv_eq_one.mp h2)
-  have hcard := bar_card_mul_card_of_le (hc.Q_le_centre hs.toSec5.mem hZ0)
+  have hcard := Tim37.card_bar_mul_card_of_le (hc.Q_le_centre hs.toSec5.mem hZ0)
     (hZ0.le.trans (hc.Rt_le_M t))
   rw [hZcard G M Q Z B hc n' t hs Z0 hZ0, mul_comm (Nat.card Q)] at hcard
   have hbar : Nat.card ↥(bar M Q Z0) = Nat.card Z := Nat.eq_of_mul_eq_mul_right Nat.card_pos hcard
@@ -696,14 +688,14 @@ theorem mem_ker_bForm_iff (h310chi : Stroth310ChiStatement) (h52a : Stroth52aSta
     rw [bN_delta h310chi h52a hMp hCommN hS hs hr hZ0 hg hy'] at h1
     have h2 := (cscal_eq_zero_iff h310chi h52a hMp hS hs hr hZ0
       (comm_mem_bar_Z0 hCommN hs hZ0 hg hy')).mp h1
-    exact (mk_commute_iff x ⟨y, hyM⟩).mp (commutatorElement_eq_one_iff_commute.mp h2)
+    exact (caseA2_commute_iff x ⟨y, hyM⟩).mp (commutatorElement_eq_one_iff_commute.mp h2)
   · intro hgZ
     refine LinearMap.ext fun f => ?_
     obtain ⟨h, hh, hfh⟩ := hSΔ f f.2
     obtain ⟨z, hz, rfl⟩ := exists_of_mem_bar hgZ
     obtain ⟨y, hy, rfl⟩ := exists_of_mem_bar hh
     have hc1 : ⁅(QuotientGroup.mk z : Mbar M Q), QuotientGroup.mk y⁆ = 1 :=
-      commutatorElement_eq_one_iff_commute.mpr ((mk_commute_iff z y).mpr (((hZn z).mp hz).2 y hy))
+      commutatorElement_eq_one_iff_commute.mpr ((caseA2_commute_iff z y).mpr (((hZn z).mp hz).2 y hy))
     rw [LinearMap.zero_apply, bForm_apply]
     show bN hS hs.toSec5.mem (delta hS t _ (mem_bar_H0_of_CN hg)) (f : ↥(wsub hS t) →ₗ[K] M₀.E) = 0
     rw [hfh, bN_delta h310chi h52a hMp hCommN hS hs hr hZ0 hg hh, hc1, cscal_one h310chi hS hs]

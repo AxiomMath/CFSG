@@ -21,6 +21,7 @@ public import CFSG.LocalAnalysis.StandardType.ZS.OrthExtSix
 public import CFSG.LocalAnalysis.StandardType.ZS.OrthExtTable
 public import CFSG.LocalAnalysis.StandardType.ZS.PrimExtTable
 public import CFSG.LocalAnalysis.StandardType.ZS.UseInputOfCases
+import CFSG.Mathlib.Algebra.Group.Basic
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -495,9 +496,9 @@ private theorem exists_pair_of_modelIso_n4
     have h := hrel.1 1 2
     rwa [show nFourExp 1 2 = 3 by decide] at h
   have hconj01 : IsConj (t 0) (t 1) := isConj_iff.mpr
-    ⟨t 0 * t 1, CFSG.Timmesfeld.Components.conj_eq_of_pow_three hsq0 hsq1 h3a⟩
+    ⟨t 0 * t 1, conj_eq_of_cube hsq0 hsq1 h3a⟩
   have hconj12 : IsConj (t 1) (t 2) := isConj_iff.mpr
-    ⟨t 1 * t 2, CFSG.Timmesfeld.Components.conj_eq_of_pow_three hsq1 hsq2 h3b⟩
+    ⟨t 1 * t 2, conj_eq_of_cube hsq1 hsq2 h3b⟩
   obtain ⟨c, hc⟩ := isConj_iff.mp (hconj01.trans hconj12)
   exact exists_pair_of_model e hrefl href0 hord hc
 
@@ -524,9 +525,9 @@ private theorem exists_pair_of_modelIso_en4
     have h := hrel.1 1 2
     rwa [show enFourExp 1 2 = 3 by decide] at h
   have hconj01 : IsConj (t 0) (t 1) := isConj_iff.mpr
-    ⟨t 0 * t 1, CFSG.Timmesfeld.Components.conj_eq_of_pow_three hsq0 hsq1 h3a⟩
+    ⟨t 0 * t 1, conj_eq_of_cube hsq0 hsq1 h3a⟩
   have hconj12 : IsConj (t 1) (t 2) := isConj_iff.mpr
-    ⟨t 1 * t 2, CFSG.Timmesfeld.Components.conj_eq_of_pow_three hsq1 hsq2 h3b⟩
+    ⟨t 1 * t 2, conj_eq_of_cube hsq1 hsq2 h3b⟩
   obtain ⟨c, hc⟩ := isConj_iff.mp (hconj01.trans hconj12)
   exact exists_pair_of_model e hrefl href0 hord hc
 

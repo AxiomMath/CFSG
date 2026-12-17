@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO3CXa
 public import CFSG.Quasithin.Vol2.Ch11SecFQ2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -65,7 +66,7 @@ theorem frame_of (hF : Sp4Facts) (h1102 : Stmt11_0_2) (h1103 : Stmt11_0_3)
   have hWV := wH_le_normalizer_fsuV hF h1102 h1103 h1141 h1143 h1154 h1156 h hV₁ hk
   have hyV := SecA.L_le_normalizer_fsuV h hy
   have hV₁V := SecA.IsVi.le_fsuV hV₁
-  have hVW : fsuV T I ≤ wH T I V₁ := le_conjClosure_self _ _
+  have hVW : fsuV T I ≤ wH T I V₁ := S1549C.le_conjClosure_self _ _
   have hVW' : fsuV T I ≤ conjSubgroup (wH T I V₁) y := fsuV_le_conj_wH h hy
   have hVy : conjSubgroup (fsuV T I) y = fsuV T I := conjSubgroup_eq_self hyV
   have hconj : ∀ x : G, y * x * y⁻¹ ∈ V₁ → x ∈ wH T I V₁ := fun x hx => by
@@ -75,8 +76,8 @@ theorem frame_of (hF : Sp4Facts) (h1102 : Stmt11_0_2) (h1103 : Stmt11_0_3)
   refine
     { cW := centralizer_le_normalizer_wH hV₁
       cW' := centralizer_le_normalizer_conj_wH h hV₁ hy
-      wC := fun w hw => mem_normalizer_centralizer' (hWV hw)
-      w'C := fun w hw => mem_normalizer_centralizer' (conj_le_normalizer hWV hyV hw)
+      wC := fun w hw => mem_normalizer_centralizer_of_mem_normalizer (hWV hw)
+      w'C := fun w hw => mem_normalizer_centralizer_of_mem_normalizer (conj_le_normalizer hWV hyV hw)
       ww := fun a ha b hb => hVW' (hV₁V (hWW (Subgroup.commutator_mem_commutator ha hb)))
       w'w' := fun a ha b hb => hconj _ ?_
       sqw := fun a ha => by

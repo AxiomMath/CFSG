@@ -51,6 +51,8 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -131,7 +133,7 @@ theorem false_of_normalizes (hnab : ∃ x y : G, x * y ≠ y * x) (S : RouteDSet
     (h : ∀ N ∈ centralizingMembers (𝒞 K) {t}, N ≠ J → N ≠ A.J₂ →
       N ≤ normX K T z) : False := by
   classical
-  have hcen : Subgroup.center G = ⊥ := CoreAssembly.center_eq_bot hnab
+  have hcen : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnab
   have hJΦ : J ∈ phi K T z := ⟨hJ, hJK, hJT⟩
   have hJ₂Φ : A.J₂ ∈ phi K T z := ⟨A.hJ₂z, A.hJ₂K, A.hJ₂T⟩
   have hΦX : ∀ N ∈ phi K T z, N ≤ normX K T z := fun N hN =>
@@ -165,7 +167,7 @@ theorem false_of_normalizes (hnab : ∃ x y : G, x * y ≠ y * x) (S : RouteDSet
       le_iSup₂ (f := fun (N : Subgroup G) (_ : N ∈ phi K T z) => N) J hJΦ
     rw [hbot] at hJle
     have := Subgroup.mem_bot.mp (hJle hJt.mem)
-    exact ne_one_of_orderOf_eq_two hJt.orderOf_eq_two this
+    exact OddStandard.Solomon75.sca_ne_one hJt.orderOf_eq_two this
   · have hKc : K ≤ Subgroup.center G := by
       intro k hk
       rw [Subgroup.mem_center_iff]
@@ -181,7 +183,7 @@ theorem false_of_normalizes (hnab : ∃ x y : G, x * y ≠ y * x) (S : RouteDSet
       exact this.symm
     rw [hcen] at hKc
     have := Subgroup.mem_bot.mp (hKc S.cls.mem)
-    exact ne_one_of_orderOf_eq_two S.cls.orderOf_eq_two this
+    exact OddStandard.Solomon75.sca_ne_one S.cls.orderOf_eq_two this
 
 end Layers
 

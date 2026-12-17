@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.A38c8Defs
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM24
+import CFSG.Shared.Sporadic.Mathieu.M24
 
 public section
 
@@ -13,7 +14,7 @@ theorem outer_card_M24 :
     Nat.card (Outer (NativeSporadic.Carrier .M24)) = 1 := by
   have hinner : inner NativeSporadic.M24 = ⊤ :=
     CFSG.Sporadic.Schreier.inner_eq_top_of_card_le
-      CFSG.Sporadic.Schreier.m24_center_eq_bot' CFSG.Sporadic.Schreier.m24_mulAut_card
+      RankThree.PartTwo.Sec21.Item21Early2Proof.center_nativeM24_eq_bot CFSG.Sporadic.Schreier.m24_mulAut_card
   show (inner NativeSporadic.M24).index = 1
   rw [hinner]
   exact Subgroup.index_top

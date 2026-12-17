@@ -104,7 +104,7 @@ theorem conj_mem (hA : A ∈ Lam M B) {m : G} (hm : m ∈ M) : conjSubgroup m A 
 omit [Finite G] in
 theorem card_eq (h : R2 M B) (hA : A ∈ Lam M B) : Nat.card ↥A = 4 := by
   obtain ⟨g, rfl⟩ := exists_conj hA
-  rw [card_conjSubgroup, h.card4]
+  rw [Stroth80.natCard_conjSubgroup, h.card4]
 
 omit [Finite G] in
 theorem ne_bot (h : R2 M B) (hA : A ∈ Lam M B) : A ≠ ⊥ := by

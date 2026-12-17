@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.Chevalley.EvenOddCentralizerRadicalKempf
 public import CFSG.LieType.Chevalley.EvenOddCentralizerRadicalGroup
 public import CFSG.LieType.Chevalley.EvenOddCentralizerRadicalLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -14,7 +16,7 @@ variable {τ : Tag} {K : Type} [Field K]
 
 theorem le_normalizer_inf_centralizer {G : Type*} [Group G] {S X : Subgroup G} (hSX : S ≤ X) :
     S ≤ Subgroup.normalizer ((X ⊓ Subgroup.centralizer (S : Set G) : Subgroup G) : Set G) :=
-  le_normalizer_of_conj_mem fun s hs c hc => by
+  HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun s hs c hc => by
     refine Subgroup.mem_inf.2 ⟨mul_mem (mul_mem (hSX hs) (Subgroup.mem_inf.1 hc).1)
       (inv_mem (hSX hs)), Subgroup.mem_centralizer_iff.2 fun s' hs' => ?_⟩
     have ht : s⁻¹ * s' * s ∈ S := mul_mem (mul_mem (inv_mem hs) hs') hs

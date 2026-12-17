@@ -76,7 +76,7 @@ theorem Zv_le_Qv (i : ℤ) : t.Zv i ≤ t.Qv i := by
 omit [Finite G] in
 theorem Zv_le_centralizer (i : ℤ) : t.Zv i ≤ centralizer (t.Qv i : Set G) := by
   rw [t.Zv_eq i]
-  exact (A4.omegaOneCenterOf_le_centerOf _).trans inf_le_right
+  exact (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _).trans inf_le_right
 
 theorem isPGroup_Zv (i : ℤ) : IsPGroup 2 (t.Zv i) :=
   (t.isPGroup_Qv i).to_le (t.Zv_le_Qv i)
@@ -126,3 +126,56 @@ end Track
 end CFSG.Quasithin.Stroth.Rq
 
 end
+
+namespace CFSG.Quasithin.Stroth.Rq
+open Subgroup
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G] {L1 : Subgroup G} {L2 : Subgroup G} {S : Subgroup G}
+
+end CFSG.Quasithin.Stroth.Rq
+
+namespace CFSG.Quasithin.Stroth.Rq
+open Subgroup
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G] {L1 : Subgroup G} {L2 : Subgroup G} {S : Subgroup G}
+
+public theorem Q1_le_S (hF : F112HypW L1 L2 S) : Q1 L1 L2 S ≤ S :=
+  F7.isSylowTwoOf_pCoreOf_le (f112_isSylowTwoOf_P1 hF)
+
+end CFSG.Quasithin.Stroth.Rq
+
+namespace CFSG.Quasithin.Stroth.Rq.Track
+open Subgroup
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G] {L1 : Subgroup G} {L2 : Subgroup G} {S : Subgroup G} (t : Track L1 L2 S)
+
+public theorem szp_bigB_le_Gv_one {a f : ℕ}
+    (hfr : Frame L1 L2 S a f) : bigB L1 L2 S ≤ t.Gv 1 := by
+  rw [t.Gv_one, ← f112_parabolic_inf_eq_bigB hfr.hF]
+  exact inf_le_right
+
+end CFSG.Quasithin.Stroth.Rq.Track
+
+namespace CFSG.Quasithin.Stroth.Rq.Track
+open Subgroup
+open CFSG.Quasithin
+open scoped commutatorElement MatrixGroups
+variable {G : Type} [Group G] [Finite G] {L1 : Subgroup G} {L2 : Subgroup G} {S : Subgroup G} (t : Track L1 L2 S)
+
+public theorem S_le_Gw_zero_one (hF : F112HypW L1 L2 S) :
+    S ≤ t.Gw 0 1 := by
+  rw [t.Gw_zero_one hF]
+  exact le_sup_right
+
+end CFSG.Quasithin.Stroth.Rq.Track
+
+namespace CFSG.Quasithin.Stroth.Rq.Track
+open Subgroup
+open CFSG.Quasithin
+open scoped commutatorElement MatrixGroups
+variable {G : Type} [Group G] [Finite G] {L1 : Subgroup G} {L2 : Subgroup G} {S : Subgroup G} (t : Track L1 L2 S)
+
+omit [Finite G] in
+public theorem D2_le_Gv (i : ℤ) : t.D2 ≤ t.Gv i := t.D2_le_K.trans (t.K_le_Gv i)
+
+end CFSG.Quasithin.Stroth.Rq.Track

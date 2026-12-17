@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolK.PermBlock
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,7 +15,7 @@ theorem swap_not_mem {I : Finset (Fin d)} (hN2 : IsPGroup 2 N)
     (hA : ∀ τ ∈ altOn I, ∀ σ ∈ N, τ * σ * τ⁻¹ ∈ N) {y z w : Fin d} (hy : y ∈ I) (hz : z ∈ I)
     (hw : w ∈ I) (hyz : y ≠ z) (hyw : y ≠ w) (hzw : z ≠ w) : swap y z ∉ N := by
   intro hs
-  have hc : cyc y z w ∈ altOn I := cyc_mem_altOn_of_mem hy hz hw hyz hyw hzw
+  have hc : cyc y z w ∈ altOn I := BHS6.cyc_mem_altOn hy hz hw hyz hyw hzw
   have h1 := hA _ hc _ hs
   have hcy : cyc y z w y = w := cyc_apply_first hyw hzw
   have hcz : cyc y z w z = y := cyc_apply_second hyz hzw
@@ -106,7 +107,7 @@ theorem card_le_of_free {I : Finset (Fin d)} {F : Subgroup (Perm (Fin d))} (a : 
     intro σ τ h
     have h1 : (σ : Perm (Fin d)) a = (τ : Perm (Fin d)) a := congrArg Subtype.val h
     have h2 : ((τ : Perm (Fin d))⁻¹ * σ) a = a := by
-      rw [Perm.mul_apply, h1, perm_inv_apply_self]
+      rw [Perm.mul_apply, h1, bk_inv_apply]
     have h3 : (τ : Perm (Fin d))⁻¹ * σ ∈ F := F.mul_mem (F.inv_mem τ.2) σ.2
     have h4 : (τ : Perm (Fin d))⁻¹ * σ = 1 := by
       by_contra hne
@@ -190,7 +191,7 @@ theorem card_fixV_mul_card_lt (hd : Odd d) (hd5 : 5 ≤ d) {I : Finset (Fin d)}
     have hσ'a_ne_a : σ' a ≠ a := hfree σ' hσ'F hσ'1 a haI
     have hσ'a_ne_b : σ' a ≠ b := fun h => by
       have h4 : (σ'⁻¹ * σ) a = a := by
-        rw [Perm.mul_apply, hb, ← h, perm_inv_apply_self]
+        rw [Perm.mul_apply, hb, ← h, bk_inv_apply]
       have h5 : σ'⁻¹ * σ ∈ F := F.mul_mem (F.inv_mem hσ'F) hσF
       have h6 : σ'⁻¹ * σ = 1 := by
         by_contra hne

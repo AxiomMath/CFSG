@@ -37,29 +37,6 @@ theorem mem_of_normalizes_sylowTwo_cs5 {Y : Type} [Group Y] [Finite Y] {X S : Su
     Subgroup.relIndex_eq_one.mp (by rw [hm', hm0, pow_zero])
   exact hle (Subgroup.mem_sup_left (Subgroup.mem_zpowers x))
 
-theorem card_mul_le_card_sup_cs5 {Y : Type} [Group Y] [Finite Y] {A B : Subgroup Y}
-    (h : A ⊓ B = ⊥) : Nat.card A * Nat.card B ≤ Nat.card ↥(A ⊔ B) := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_injective
-    (fun ab : A × B => (⟨(ab.1 : Y) * ab.2, mul_mem (Subgroup.mem_sup_left ab.1.2)
-      (Subgroup.mem_sup_right ab.2.2)⟩ : ↥(A ⊔ B))) ?_
-  rintro ⟨a, b⟩ ⟨a', b'⟩ hab
-  have hab' : (a : Y) * b = a' * b' := congrArg Subtype.val hab
-  have hmem : (a' : Y)⁻¹ * a ∈ A ⊓ B := by
-    refine Subgroup.mem_inf.mpr ⟨A.mul_mem (A.inv_mem a'.2) a.2, ?_⟩
-    have heq : (a' : Y)⁻¹ * a = (b' : Y) * (b : Y)⁻¹ := by
-      calc (a' : Y)⁻¹ * a = (a' : Y)⁻¹ * ((a : Y) * b) * (b : Y)⁻¹ := by group
-        _ = (a' : Y)⁻¹ * ((a' : Y) * b') * (b : Y)⁻¹ := by rw [hab']
-        _ = (b' : Y) * (b : Y)⁻¹ := by group
-    rw [heq]
-    exact B.mul_mem b'.2 (B.inv_mem b.2)
-  rw [h, Subgroup.mem_bot] at hmem
-  have ha : (a : Y) = a' := (inv_mul_eq_one.mp hmem).symm
-  have hb : (b : Y) = b' := by
-    rw [ha] at hab'
-    exact mul_left_cancel hab'
-  exact Prod.ext (Subtype.ext ha) (Subtype.ext hb)
-
 theorem eq_top_of_simple_card_sixty_cs5 {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
     (hX : Nat.card X = 60) {W : Subgroup X} (hW : 16 ≤ Nat.card W) : W = ⊤ := by
   by_contra hWtop

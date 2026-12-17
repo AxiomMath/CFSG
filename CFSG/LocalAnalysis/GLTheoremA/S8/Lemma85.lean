@@ -15,7 +15,7 @@ variable {G : Type} [Group G] [Finite G] {p : ℕ}
 
 theorem card_le_of_cyclic {E : Subgroup G} (hp : p.Prime) (hE : IsElemAbelian p E) (hc : IsCyclic E) :
     Nat.card E ≤ p := by
-  obtain ⟨k, hk⟩ := exists_card_eq_pow_of_isElemAbelian hp hE
+  obtain ⟨k, hk⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hE
   by_contra hlt
   push Not at hlt
   have h2 : p ^ 2 ≤ Nat.card E := by
@@ -24,7 +24,7 @@ theorem card_le_of_cyclic {E : Subgroup G} (hp : p.Prime) (hE : IsElemAbelian p 
     · rw [hk] at hlt; simp at hlt; exact absurd hlt (by have := hp.two_le; omega)
     · rw [hk] at hlt; simp at hlt
     · exact Nat.pow_le_pow_right hp.pos (by omega)
-  exact S3.not_isCyclic_of_card hp hE h2 hc
+  exact UniquenessCase.PartTwo.s16c7_not_isCyclic_of_elemAbelian hp hE h2 hc
 
 theorem lemma85 (hc : S8Ctx G p) (h1017 : I1017At G p) {B : Subgroup G} {x : G} {L : Subgroup G}
     (h82 : Sp82 G p B x L) (hsp : catalogIs (PSimple p L) isSporIndex)
@@ -34,7 +34,7 @@ theorem lemma85 (hc : S8Ctx G p) (h1017 : I1017At G p) {B : Subgroup G} {x : G} 
   have hp := hc.ctx.prime
   have hrk1 : ∀ A : Subgroup G, IsElemAbelian p A → A ≤ cx x → (∀ a ∈ A, CentMod p L a) →
       Nat.card A ≤ p := fun A hA _ hAc =>
-    card_le_of_cyclic hp hA (h82.hcyc A hAc (isPGroup_of_isElemAbelian hA))
+    card_le_of_cyclic hp hA (h82.hcyc A hAc (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA))
   obtain ⟨T, hTL, hT2, hTB, hTT, hTn⟩ := h82.hT
   have hTnle : ¬ (⁅T, B⁆ : Subgroup G) ≤ GLAPPrimeCoreOf p L := by rwa [hTT]
   obtain ⟨hrows, hmore⟩ := h1017 hp hc.ctx.odd B x L h82.hB hc.ctx.rank_ge h82.hxB h82.hx1 h82.hL
@@ -56,7 +56,7 @@ theorem lemma87 (hc : S8Ctx G p) (h1016 : I1016RowAt G p) (h301 : I301AAt G p) {
   have hp := hc.ctx.prime
   have hrk1 : ∀ A : Subgroup G, IsElemAbelian p A → A ≤ cx x → (∀ a ∈ A, CentMod p L a) →
       Nat.card A ≤ p := fun A hA _ hAc =>
-    card_le_of_cyclic hp hA (h82.hcyc A hAc (isPGroup_of_isElemAbelian hA))
+    card_le_of_cyclic hp hA (h82.hcyc A hAc (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA))
   have hx : orderOf x = p := orderOf_eq_of_isElemAbelian hp h82.hB.1 h82.hxB h82.hx1
   obtain ⟨T, hTL, hT2, hTB, hTT, hTn⟩ := h82.hT
   have hBle : B ≤ L ⊔ Subgroup.zpowers x := h82.hBL.trans (sup_le_sup_right inf_le_right _)

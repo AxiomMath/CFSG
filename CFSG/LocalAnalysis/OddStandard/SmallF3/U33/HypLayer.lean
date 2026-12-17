@@ -14,17 +14,6 @@ namespace CFSG.OddStandard.SmallF3.HarrisU33
 
 open Subgroup
 
-private lemma rank_le_one_of_isCyclic {A : Type*} [Group A] [Finite A] (h : IsCyclic A) :
-    Group.rank A ≤ 1 := by
-  classical
-  obtain ⟨x, hx⟩ := isCyclic_iff_exists_zpowers_eq_top.mp h
-  have hS : Subgroup.closure ({x} : Set A) = ⊤ := by
-    rw [← Subgroup.zpowers_eq_closure]
-    exact hx
-  have hle : Group.rank A ≤ ({x} : Finset A).card :=
-    Group.rank_le (S := ({x} : Finset A)) (by simpa using hS)
-  simpa using hle
-
 theorem inSubgroup_layer_invCent_eq {G : Type} [Group G] [Finite G] {L : Subgroup G}
     (hC : SmallF3Cyclic G L) {t : G} (ht : orderOf t = 2)
     (htL : t ∈ Subgroup.centralizer (L : Set G)) :
@@ -41,7 +30,7 @@ theorem inSubgroup_layer_invCent_eq {G : Type} [Group G] [Finite G] {L : Subgrou
     have e : L' ≃* L := Subgroup.subgroupOfEquivOfLe hLT
     exact (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native L').1
       ((ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_open L').2
-        (ComponentClassification.Components.quasisimple_of_equiv e hC.standard.1))
+        (Open.IsQuasisimple.of_mulEquiv e hC.standard.1))
   have hL'map : L'.map H.subtype = L := Subgroup.map_subgroupOf_eq_of_le hLT
   have hlayer_le : L' ≤ CFSG.layer ↥H := by
     rw [CFSG.layer.eq_sSup]
@@ -81,7 +70,7 @@ theorem inSubgroup_layer_invCent_eq {G : Type} [Group G] [Finite G] {L : Subgrou
         have : IsCyclic ↥(S : Subgroup CC) := hScyc
         exact Subgroup.isCyclic_of_le hS
       have hT₂rank : Group.rank ↥(T₁.subgroupOf CC) ≤ 1 :=
-        rank_le_one_of_isCyclic hT₂cyc
+        Omega.rank_le_one_of_isCyclic hT₂cyc
       have e₂ : (T₁.subgroupOf CC) ≃* T₁ := Subgroup.subgroupOfEquivOfLe hT₁le'
       have e₁ : T ≃* T₁ := Subgroup.equivMapOfInjective T fK hfKinj
       have hr₁ : Group.rank ↥T₁ = Group.rank ↥T := (Group.rank_congr e₁).symm

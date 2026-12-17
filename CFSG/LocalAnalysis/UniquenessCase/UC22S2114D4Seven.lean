@@ -19,7 +19,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCe
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 public import CFSG.Combinatorics.AperiodicCentralInvolution
 public import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -45,7 +44,6 @@ public import CFSG.LocalAnalysis.SectionRank.QTK.Exc
 public import CFSG.LocalAnalysis.SectionRank.QTK.OddOrth
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20b
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 public import CFSG.RankThree.OddKernel.CompleteRankComparison
 public import CFSG.RankThree.PartOne.KF.ClsPSL
@@ -62,6 +60,8 @@ public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.Sporadic.Recognition.JankoWongPSLNine
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -138,15 +138,6 @@ theorem not_seven_dvd_two_pow_sub_one {f : ℕ} (hf : IsPowTwo f) : ¬ 7 ∣ 2 ^
   have hm := uc22s2114_two_pow_two_pow_mod k
   have h1 : 1 ≤ 2 ^ 2 ^ k := Nat.one_le_two_pow
   omega
-
-private theorem isSylowTwoOf_map_mulEquiv {Y Z : Type} [Group Y] [Group Z] (e : Y ≃* Z)
-    {U : Subgroup Y} (hU : IsSylowTwoOf U ⊤) : IsSylowTwoOf (U.map e.toMonoidHom) ⊤ := by
-  refine ⟨le_top, hU.2.1.map _, ?_⟩
-  have h := hU.2.2
-  rw [show (U.subgroupOf ⊤).index = U.index from Subgroup.relIndex_top_right U] at h
-  rw [show ((U.map e.toMonoidHom).subgroupOf ⊤).index = (U.map e.toMonoidHom).index from
-    Subgroup.relIndex_top_right _, Subgroup.index_map_of_bijective e.bijective]
-  exact h
 
 section TorusUnits
 
@@ -249,7 +240,7 @@ theorem commutator_xPar_of_repCheck {k₁ k₂ k : ℕ} {C : ℤ}
     (h : k < (Tag.rootCertificate d4).roots.length) (s t : K) :
     ⁅𝕩 (d4Root k₁) s, 𝕩 (d4Root k₂) t⁆ = 𝕩 (d4Root k) ((C : K) * s * t) := by
   have key := commutator_eltElement_of_repCheck (τ := d4)
-    (RootOps.d4_allValid : RootOps.allValid d4 = true) hcheck h
+    (CertificateChecks.Batch48.d4_allValid : RootOps.allValid d4 = true) hcheck h
     (α := ⟨d4Root k₁, isRoot_d4Root h₁⟩) (β := ⟨d4Root k₂, isRoot_d4Root h₂⟩)
     (RootOps.rootPos_eq h₁ rfl) (RootOps.rootPos_eq h₂ rfl) s t
   have hr : RootOps.rootAt d4 k h = ⟨d4Root k, isRoot_d4Root h⟩ := Subtype.ext rfl
@@ -519,7 +510,7 @@ theorem centralizer_seven_of_is3D4 {Y : Type} [Group Y] [Finite Y] {f : ℕ} (hY
         CFSG.Open.IsElemAbelian 3 A ∧ Nat.card A = 3 ^ 2) := by
   obtain ⟨hf1, K, _, _, _, σ, hσ3, hσ, hK, hk, ⟨e⟩⟩ := uc22s218_d4_exists_model hY
   set y₀ := e y
-  have hP := isSylowTwoOf_map_mulEquiv e hU
+  have hP := AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e hU
   have hy₀P : y₀ ∈ Subgroup.normalizer ((U.map e.toMonoidHom : Subgroup _) : Set _) := by
     rw [Subgroup.mem_normalizer_iff]
     intro x

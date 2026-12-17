@@ -153,13 +153,6 @@ private theorem fzb_evalW_map {words : Array (List ℕ)} (hw : wordsOK words = t
     rw [fzb_genImg ha i, ih,
       ← fzb_isAutArr_hom hw ha (gensU_getElem!_lt i) (fzb_evalW_lt w)]
 
-private theorem extArr_getElem! (words : Array (List ℕ)) (y : Array ℕ) {x : ℕ} (hx : x < 64) :
-    (extArr words y)[x]! = evalW y words[x]! := by
-  have hsize : x < ((Array.range 64).map (fun z => evalW y words[z]!)).size := by
-    simpa [Array.size_map, Array.size_range] using hx
-  rw [show extArr words y = (Array.range 64).map (fun z => evalW y words[z]!) from rfl,
-    getElem!_pos _ x hsize, Array.getElem_map, Array.getElem_range]
-
 theorem fzb_extArr_eq {words : Array (List ℕ)} (hw : wordsOK words = true) {a : Array ℕ}
     (ha : isAutArr a = true) : extArr words #[a[16]!, a[32]!, a[4]!, a[8]!] = a := by
   apply Array.ext
@@ -167,7 +160,7 @@ theorem fzb_extArr_eq {words : Array (List ℕ)} (hw : wordsOK words = true) {a 
   · intro i hi hi'
     rw [← getElem!_pos (extArr words #[a[16]!, a[32]!, a[4]!, a[8]!]) i hi, ← getElem!_pos a i hi']
     have hi64 : i < 64 := by simpa [(isAutArr_spec ha).1] using hi'
-    rw [extArr_getElem! words _ hi64, fzb_evalW_map hw ha (words[i]!), evalW_words hw hi64]
+    rw [KC.FzBMod.extArr_getElem! words _ hi64, fzb_evalW_map hw ha (words[i]!), evalW_words hw hi64]
 
 @[expose] noncomputable def FzbCoding.twist {G : Type} [Group G] {P : Subgroup G} (C : FzbCoding P)
     {words : Array (List ℕ)} (hw : wordsOK words = true) (g : Array ℕ)

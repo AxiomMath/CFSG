@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.SquareSpinMinus
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.HeisEngine
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.PartStab
 import CFSG.Timmesfeld.RankTwo.LevisBRankOne
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,7 +23,7 @@ variable {k : Type} [Field k]
 theorem sl2Lower_sq [CharP k 2] (c : k) : (sl2Lower c) ^ 2 = 1 := by
   have h2 : (2 : k) = 0 := CharTwo.two_eq_zero
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, coe_sl2Lower]
+  rw [Matrix.SpecialLinearGroup.coe_pow, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [pow_two, Matrix.mul_apply, Fin.sum_univ_two]
   grind
@@ -30,7 +31,7 @@ theorem sl2Lower_sq [CharP k 2] (c : k) : (sl2Lower c) ^ 2 = 1 := by
 theorem sl2Upper_sq [CharP k 2] (c : k) : (sl2Upper c) ^ 2 = 1 := by
   have h2 : (2 : k) = 0 := CharTwo.two_eq_zero
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, coe_sl2Upper]
+  rw [Matrix.SpecialLinearGroup.coe_pow, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [pow_two, Matrix.mul_apply, Fin.sum_univ_two]
   grind
@@ -39,14 +40,14 @@ theorem sl2Upper_ne_one : sl2Upper (1 : k) ≠ 1 := by
   intro h
   have := congrArg (fun A : Matrix.SpecialLinearGroup (Fin 2) k =>
     (A : Matrix (Fin 2) (Fin 2) k) 0 1) h
-  simp [coe_sl2Upper] at this
+  simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe] at this
 
 theorem sl2_upper_lower_pow_five [CharP k 2] {ω : k} (hω : ω ^ 2 + ω + 1 = 0) :
     (sl2Upper (1 : k) * sl2Lower ω) ^ 5 = 1 := by
   have h2 : (2 : k) = 0 := CharTwo.two_eq_zero
   apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper,
-    coe_sl2Lower]
+  rw [Matrix.SpecialLinearGroup.coe_pow, Matrix.SpecialLinearGroup.coe_mul, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe,
+    HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
   simp only [pow_succ, pow_zero, one_mul, Matrix.mul_fin_two, Matrix.SpecialLinearGroup.coe_one]
   ext i j
   fin_cases i <;> fin_cases j <;> simp <;> grind
@@ -56,7 +57,7 @@ theorem exists_root_of_card_eq_four_pow [Finite k] {m : ℕ} (h : Nat.card k = 4
   have h3 : 3 ∣ Nat.card k - 1 := by
     rw [h]
     simpa using Nat.sub_dvd_pow_sub_pow 4 1 m
-  obtain ⟨ω, hω⟩ := SquareLinear.exists_orderOf_eq_three h3
+  obtain ⟨ω, hω⟩ := exists_unit_orderOf_three h3
   have h1 : (ω : k) ^ 3 = 1 := by
     have := congrArg Units.val (show ω ^ 3 = 1 by rw [← hω, pow_orderOf_eq_one])
     simpa using this
@@ -170,10 +171,10 @@ theorem hasRealFive_spinMinus_short {k : Fin (n - 1)} (hk : ¬k.val + 1 < n - 1)
   have := finite_shortField (b := b) (c := c)
   have : CharP (ShortField b c) 2 :=
     charP_of_injective_algebraMap (algebraMap F (ShortField b c)).injective 2
-  obtain ⟨f, -, hcard⟩ := exists_card_eq_two_pow F
+  obtain ⟨f, -, hcard⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow F
   obtain ⟨ω, hω⟩ : ∃ ω : ShortField b c, ω ^ 2 + ω + 1 = 0 :=
     exists_root_of_card_eq_four_pow (m := f) (by
-      rw [CFSG.LieType.Steinberg.CentralExt.SpinMinusClosed.card_shortField, hcard, ← pow_mul,
+      rw [HardMathSupport.Cooperstein.Coordinator.LieInput.card_shortField, hcard, ← pow_mul,
         mul_comm, pow_mul]
       norm_num)
   obtain ⟨Θ, hU, hL⟩ := exists_hom_of_rankOneRels' (shortRels n hirr k)

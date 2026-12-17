@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Basic
 import CFSG.Quasithin.Background.FixVZPowersMem
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -13,21 +14,6 @@ variable {V : Type} [CommGroup V] [Finite V]
 
 @[expose] def IsTransvCentred (τ : MulAut V) (u : V) : Prop :=
   τ ≠ 1 ∧ τ * τ = 1 ∧ u ≠ 1 ∧ τ u = u ∧ ∀ v : V, τ v = v ∨ τ v = v * u
-
-theorem mem_zpowers_iff_eq_one_or_eq_of_mul_self {G : Type*} [Group G] {x w : G}
-    (hx : x * x = 1) : w ∈ Subgroup.zpowers x ↔ w = 1 ∨ w = x := by
-  have hxx : x ^ (2 : ℤ) = 1 := by rw [zpow_two, hx]
-  constructor
-  · intro hw
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
-    obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-    · left
-      rw [zpow_mul, hxx, one_zpow]
-    · right
-      rw [zpow_add, zpow_mul, hxx, one_zpow, one_mul, zpow_one]
-  · rintro (rfl | rfl)
-    · exact Subgroup.one_mem _
-    · exact Subgroup.mem_zpowers _
 
 omit [Finite V] in
 theorem IsTransvCentred.center_unique {τ : MulAut V} {u u' : V}
@@ -151,7 +137,7 @@ theorem exists_isTransvCentred (hV : ∀ v : V, v * v = 1) {τ : MulAut V}
   have hzp_eq : Subgroup.zpowers u = δ.range :=
     Subgroup.eq_of_le_of_card_ge hzp (by rw [hcard_zp, hcard_range])
   have hmem : δ v = 1 ∨ δ v = u :=
-    (mem_zpowers_iff_eq_one_or_eq_of_mul_self hu2).mp (hzp_eq.symm ▸ hv)
+    (mem_zpowers_iff_of_mul_self hu2).mp (hzp_eq.symm ▸ hv)
   rcases hmem with h1 | h1
   · left
     have h1' : v⁻¹ * τ v = 1 := by simpa only [hδ_apply] using h1
@@ -196,7 +182,7 @@ theorem IsTransvCentred.card_eq_two_mul_card_fix (hV : ∀ v : V, v * v = 1)
         · right
           rw [e]
           exact inv_mul_cancel_left v u
-      exact (mem_zpowers_iff_eq_one_or_eq_of_mul_self (hV u)).mpr hmem
+      exact (mem_zpowers_iff_of_mul_self (hV u)).mpr hmem
     · have hu_range : u ∈ δ.range := by
         obtain ⟨v, hv⟩ : ∃ v, τ v ≠ v := by
           by_contra hcon

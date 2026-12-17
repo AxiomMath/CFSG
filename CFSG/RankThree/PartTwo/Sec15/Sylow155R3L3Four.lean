@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiDefs
 import CFSG.RankThree.PartTwo.KFacts.L34Aut
 import CFSG.RankThree.PartTwo.KFacts.K72SLPiAut
 import CFSG.RankThree.PartTwo.Sec12.Hering129LSL3
+import CFSG.Shared.RankThree.PartTwo.Sec4.LThreePiKind
 
 public section
 

@@ -38,24 +38,12 @@ theorem exists_zpow_mul_of_mem_closure_pair_of_commute {x y z : G} (hxy : Commut
     rw [mul_inv_rev, zpow_neg, zpow_neg]
     exact hc.inv_inv.eq.symm
 
-private theorem tpkl_isElemAbelian_range_of_comm {X Y : Type*} [Group X] [Group Y] {p : ℕ}
-    (hcomm : ∀ a b : X, a * b = b * a) (hexp : ∀ a : X, a ^ p = 1) (f : X →* Y) :
-    IsElemAbelian p f.range := by
-  refine ⟨⟨⟨fun u v => ?_⟩⟩, ?_⟩
-  · obtain ⟨_, ⟨a, rfl⟩⟩ := u
-    obtain ⟨_, ⟨b, rfl⟩⟩ := v
-    apply Subtype.ext
-    change f a * f b = f b * f a
-    rw [← map_mul, ← map_mul, hcomm a b]
-  · rintro _ ⟨a, rfl⟩
-    rw [← map_pow, hexp a, map_one]
-
 omit [Finite G] in
 private theorem tpkl_isElemAbelian_ggAutsOf {X S : Subgroup G} {p : ℕ}
     (h : S ≤ Subgroup.normalizer (X : Set G)) (hS : IsElemAbelian p S) :
     IsElemAbelian p (ggAutsOf X S h) := by
   simpa only [ggAutsOf] using
-    tpkl_isElemAbelian_range_of_comm (fun a b => hS.1.is_comm.comm a b)
+    LocalAnalysis.UniquenessCase.PartTwo.s1614e3_isElemAbelian_range (fun a b => hS.1.is_comm.comm a b)
       (fun a => Subtype.ext (by simpa using hS.2 a a.2))
       (X.normalizerMonoidHom.comp (Subgroup.inclusion h))
 
@@ -133,7 +121,7 @@ theorem ggKLocalCoreGen {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup 
   have hSJ : Bs ≤ Subgroup.normalizer (J : Set G) := by
     rw [hpre.2.2.2.2.1]
     exact le_normalizer_of_map_conj_le fun g hg => map_conj_largeEvenLayer_le
-      (mem_normalizer_inf_centralizer (hBsL hg) (hBsD hg))
+      (l94_normalizes_inf (hBsL hg) (hBsD hg))
   have hInv := ggAutsOf_apply_mem hN hSJ
   exact ⟨hAelem, hσmem, hσne, hcomp, hInv⟩
 
@@ -164,7 +152,7 @@ theorem ggKLocalGen {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
       rw [hba, hfixj]
     have h2 : b * j * b⁻¹ = j := by
       have h2' := congrArg (fun t : K => (t : G)) h1
-      rw [normalizerMonoidHom_apply_coe] at h2'
+      rw [GGRootNorm.coe_normalizerMonoidHom] at h2'
       simpa using h2'
     have h3 : b * j = j * b := by
       calc b * j = (b * j * b⁻¹) * b := by group

@@ -157,7 +157,7 @@ theorem mem_V_of_mem_center {x : G} (hxQ : x ∈ Q) (hxc : ∀ q ∈ Q, q * x = 
       group
     rw [e]
     exact Z.one_mem
-  obtain ⟨w0, hw0W, hw0Q⟩ := IsConcreteLE.not_le_iff_exists.mp h.vh.wq
+  obtain ⟨w0, hw0W, hw0Q⟩ := not_le_iff_exists_mem_notMem.mp h.vh.wq
   have hw0S : w0 ∈ S := h.vh.ws hw0W
   have hxS : x ∈ S := h.vh.qs hxQ
   have hcZ : x * w0 * x⁻¹ * w0⁻¹ ∈ Z := by

@@ -3,6 +3,12 @@ module
 public import CFSG.GH74.GLS.Stage4.T6W.T6RA
 public import CFSG.GH74.GLS.Stage4.T6Avg
 public import CFSG.GH74.GLS.Stage4.T2HCard
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -22,7 +28,7 @@ theorem t6_pelt_K {N : T2N3 G} {u : G} {p : ℕ} (h : T6CtxW N u p) {r : G} (hrz
   have hFz : ∀ f ∈ N.F, f * N.z = N.z * f := fun f hf => h.FS f hf _ h.sec5.loc.z_mem_S
   have hrC : r ∈ centralizer ({N.z} : Set G) := Subgroup.mem_centralizer_singleton_iff.2 hrz
   have hFn := t2P53_F_normC₁ h.ctx hFz
-  obtain ⟨c, hc, f, hf, hrcf⟩ := t2P53_split hFn (hF.C_le hrC)
+  obtain ⟨c, hc, f, hf, hrcf⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hFn (hF.C_le hrC)
   have hvC₁ : v ∈ N.K₁ ⊔ N.K₂ ⊔ N.S := Subgroup.mem_sup_right hv
   have hfv : f * v = v * f := h.FS f hf v hv
   have hfv' : f * v⁻¹ = v⁻¹ * f := by
@@ -55,7 +61,7 @@ theorem t6_pelt_K {N : T2N3 G} {u : G} {p : ℕ} (h : T6CtxW N u p) {r : G} (hrz
   have hfK : f * f ∈ N.K₁ ⊔ N.K₂ := h.oddK _ hf2 hfodd
   have hbot : f * f ∈ N.F ⊓ (N.K₁ ⊔ N.K₂) := ⟨N.F.mul_mem hf hf, hfK⟩
   rw [hF.F_inter_K, Subgroup.mem_bot] at hbot
-  have hf1 : f = 1 := t2P53_odd_sq (hF.F_odd f hf) hbot
+  have hf1 : f = 1 := sq_eq_one_of_odd (hF.F_odd f hf) hbot
   subst hf1
   rw [mul_one] at hrcf
   rw [hrcf] at hrodd ⊢
@@ -96,7 +102,7 @@ theorem RA_conj_K {N : T2N3 G} {u : G} {p : ℕ} (h : T6CtxW N u p) {r : G} (hr 
       have := MulEquiv.orderOf_eq (MulAut.conj N.a) r
       simpa [MulAut.conj_apply] using this
     rw [this]
-    exact t6_odd_of_pGroup h.prime h.p_ne_two hpg hr.1
+    exact odd_orderOf_of_isPGroup h.prime h.p_ne_two hpg hr.1
   refine t6_pelt_K h ?_ hodd (v := N.z * u)
     (N.S.mul_mem h.sec5.loc.z_mem_S h.sec5.loc.u_mem_S) ?_
   ·
@@ -111,20 +117,6 @@ theorem RA_conj_K {N : T2N3 G} {u : G} {p : ℕ} (h : T6CtxW N u p) {r : G} (hr 
         = N.a * (N.z * r * N.z⁻¹) * N.a⁻¹ := by group
       _ = N.a * r⁻¹ * N.a⁻¹ := by rw [hrz]
       _ = (N.a * r * N.a⁻¹)⁻¹ := by group
-
-theorem t6_mem_of_pow {p : ℕ} {c : G} {L : Subgroup G} {n : ℕ}
-    (hord : ∃ j : ℕ, orderOf c = p ^ j) (hn : Nat.Coprime p n) (hcn : c ^ n ∈ L) : c ∈ L := by
-  obtain ⟨j, hj⟩ := hord
-  have hcop : (orderOf c).Coprime n := by rw [hj]; exact Nat.Coprime.pow_left j hn
-  have hord' : orderOf (c ^ n) = orderOf c := Nat.Coprime.orderOf_pow hcop
-  have hle : Subgroup.zpowers (c ^ n) ≤ Subgroup.zpowers c := by
-    rw [Subgroup.zpowers_le]
-    exact Subgroup.pow_mem _ (Subgroup.mem_zpowers c) n
-  have heq : Subgroup.zpowers (c ^ n) = Subgroup.zpowers c := by
-    apply Subgroup.eq_of_le_of_card_ge hle
-    rw [Nat.card_zpowers, Nat.card_zpowers, hord']
-  have : c ∈ Subgroup.zpowers (c ^ n) := by rw [heq]; exact Subgroup.mem_zpowers c
-  exact (Subgroup.zpowers_le.2 hcn) this
 
 theorem t6_hinv {N : T2N3 G} {u : G} {p : ℕ} (h : T6CtxW N u p) (hm₁ : ∃ m : ℕ, N.q₁ = p ^ m) {A : Subgroup G}
     (hAK : A ≤ N.K₁ ⊔ N.K₂) (hAp : IsPGroup p ↥A) (hAab : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x)
@@ -181,7 +173,7 @@ theorem t6_hinv {N : T2N3 G} {u : G} {p : ℕ} (h : T6CtxW N u p) (hm₁ : ∃ m
         refine (Subgroup.closure_le A₁).2 ?_ hd
         rintro y ⟨x, hx, b, hb, rfl⟩
         refine ⟨A.mul_mem (hAH x hx.1 b hb) (A.inv_mem hb), ?_⟩
-        obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := (mem_sup_iff_of_comm hloc.K_comm b).1 (hAK hb)
+        obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := (mem_sup_iff_of_comm' hloc.K_comm b).1 (hAK hb)
         have hxk₂ : x * k₂ = k₂ * x := hloc.K_comm x hx.2 k₂ hk₂
         have hxk₂' : k₂ * x⁻¹ = x⁻¹ * k₂ := by
           calc k₂ * x⁻¹ = x⁻¹ * (x * k₂) * x⁻¹ := by group
@@ -194,7 +186,7 @@ theorem t6_hinv {N : T2N3 G} {u : G} {p : ℕ} (h : T6CtxW N u p) (hm₁ : ∃ m
         rw [e]
         exact N.K₁.mul_mem (N.K₁.mul_mem (N.K₁.mul_mem hx.2 hk₁) (N.K₁.inv_mem hx.2)) (N.K₁.inv_mem hk₁)
       have hcK₂ : c ∈ N.K₂ := by
-        obtain ⟨k₁, hk₁, k₂, hk₂, hck⟩ := (mem_sup_iff_of_comm hloc.K_comm c).1 (hAK hc)
+        obtain ⟨k₁, hk₁, k₂, hk₂, hck⟩ := (mem_sup_iff_of_comm' hloc.K_comm c).1 (hAK hc)
         have hk₁c : ∀ t ∈ tSub F₁, k₁ * φ₁ t = φ₁ t * k₁ := by
           intro t ht
           have hφt : φ₁ t ∈ N.H ⊓ N.K₁ := by rw [hHK₁]; exact Subgroup.mem_map_of_mem φ₁ ht
@@ -215,7 +207,7 @@ theorem t6_hinv {N : T2N3 G} {u : G} {p : ℕ} (h : T6CtxW N u p) (hm₁ : ∃ m
             _ = φ₁ t * k₁ := by group
         have hk₁H : k₁ ∈ N.H ⊓ N.K₁ := by
           rw [hHK₁]
-          exact t6_cent_torus hinj₁ (by rw [hcard₁, hm]; have := hloc.q₁_ge; rw [hm] at this; exact this)
+          exact T6.t6_cent_torus hinj₁ (by rw [hcard₁, hm]; have := hloc.q₁_ge; rw [hm] at this; exact this)
             (hrange₁ ▸ hk₁) hk₁c
         set nH := Nat.card ↥(N.H ⊓ N.K₁) with hnH
         have hk₁n : k₁ ^ nH = 1 := by
@@ -249,7 +241,7 @@ theorem t6_hinv {N : T2N3 G} {u : G} {p : ℕ} (h : T6CtxW N u p) (hm₁ : ∃ m
     rw [eq_bot_iff]
     intro x hx
     rw [Subgroup.mem_bot]
-    rcases t2C_zpowers_cases h.ctx.zz (hloc.K_inter ⟨hx.1.2, hx.2.2⟩) with h1 | h1
+    rcases zpowers_cases h.ctx.zz (hloc.K_inter ⟨hx.1.2, hx.2.2⟩) with h1 | h1
     · exact h1
     · exact absurd (h1 ▸ hx.1.1) (z_not_mem_pGroup h hAp)
   have hcard : Nat.card ↥A = Nat.card ↥A₁ * Nat.card ↥A₂ := by

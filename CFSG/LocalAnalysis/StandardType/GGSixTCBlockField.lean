@@ -8,6 +8,10 @@ public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.HeisenbergDefs
 public import CFSG.LocalAnalysis.StandardType.GGSixTCKSpace
 public import Mathlib.FieldTheory.KummerPolynomial
 public import Mathlib.LinearAlgebra.Matrix.Charpoly.Minpoly
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Ring.Hom.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -24,6 +28,10 @@ variable {ι F : Type} [Fintype ι] [Field F]
 @[expose] def blockSpace (e : Matrix ι ι F) : Submodule F (ι → F) :=
   LinearMap.range e.mulVecLin
 
+lemma finrank_blockSpace (e : Matrix ι ι F) :
+    Module.finrank F (blockSpace e) = Matrix.rank e :=
+  Matrix.finrank_range_mulVecLin e
+
 lemma mulVec_mem_blockSpace {e a : Matrix ι ι F} (hea : e * a = a * e) {w : ι → F}
     (hw : w ∈ blockSpace e) : a.mulVec w ∈ blockSpace e := by
   obtain ⟨v, rfl⟩ := hw
@@ -34,58 +42,6 @@ lemma mulVec_mem_blockSpace {e a : Matrix ι ι F} (hea : e * a = a * e) {w : ι
 end Basic
 
 variable {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
-
-theorem adjoin_commute {S : Set (GL ι F)} (hS : ∀ s ∈ S, ∀ s' ∈ S, Commute s s') :
-    ∀ a ∈ Algebra.adjoin F (Units.val '' S), ∀ b ∈ Algebra.adjoin F (Units.val '' S),
-      Commute a b := by
-  intro a ha b hb
-  have hgen : (Units.val '' S : Set (Matrix ι ι F)) ⊆
-      (Subalgebra.centralizer F (Units.val '' S) : Set (Matrix ι ι F)) := by
-    rintro x ⟨s, hs, rfl⟩
-    refine (Subalgebra.mem_centralizer_iff F).mpr ?_
-    intro y hy
-    rcases hy with ⟨s', hs', rfl⟩
-    have h := congrArg (fun u : GL ι F => (u : Matrix ι ι F)) (hS s' hs' s hs).eq
-    simpa [Units.val_mul] using h
-  have hA : Algebra.adjoin F (Units.val '' S) ≤ Subalgebra.centralizer F (Units.val '' S) :=
-    Algebra.adjoin_le hgen
-  have ha' : a ∈ Subalgebra.centralizer F (Units.val '' S) := hA ha
-  have hgen2 : (Units.val '' S : Set (Matrix ι ι F)) ⊆
-      (Subalgebra.centralizer F ({a} : Set (Matrix ι ι F)) : Set (Matrix ι ι F)) := by
-    rintro x ⟨s, hs, rfl⟩
-    refine (Subalgebra.mem_centralizer_iff F).mpr ?_
-    intro y hy
-    rw [Set.mem_singleton_iff] at hy
-    subst hy
-    have h := (Subalgebra.mem_centralizer_iff F).mp ha' (s : Matrix ι ι F) ⟨s, hs, rfl⟩
-    exact h.symm
-  have hA2 : Algebra.adjoin F (Units.val '' S) ≤
-      Subalgebra.centralizer F ({a} : Set (Matrix ι ι F)) := Algebra.adjoin_le hgen2
-  have hb' : b ∈ Subalgebra.centralizer F ({a} : Set (Matrix ι ι F)) := hA2 hb
-  exact (Subalgebra.mem_centralizer_iff F).mp hb' a (Set.mem_singleton a)
-
-theorem commute_adjoin_of_commute_gens {S : Set (GL ι F)} {g : GL ι F}
-    (hg : ∀ s ∈ S, (g : Matrix ι ι F) * (s : Matrix ι ι F) =
-      (s : Matrix ι ι F) * (g : Matrix ι ι F)) :
-    ∀ a ∈ Algebra.adjoin F (Units.val '' S),
-      (g : Matrix ι ι F) * a = a * (g : Matrix ι ι F) := by
-  intro a ha
-  refine Algebra.adjoin_induction
-    (p := fun x _ => (g : Matrix ι ι F) * x = x * (g : Matrix ι ι F)) ?_ ?_ ?_ ?_ ha
-  · rintro x ⟨s, hs, rfl⟩
-    exact hg s hs
-  · intro r
-    rw [Algebra.algebraMap_eq_smul_one, Matrix.mul_smul, Matrix.smul_mul, mul_one, one_mul]
-  · intro x y _ _ hx hy
-    rw [mul_add, add_mul, hx, hy]
-  · intro x y _ _ hx hy
-    rw [← mul_assoc, hx, mul_assoc, hy, ← mul_assoc]
-
-private lemma tck_factor {A K E : Type*} [Ring A] [Ring K] [Ring E] (π : A →+* K)
-    (hπ : Function.Surjective π) (ρ : A →+* E) (hker : ∀ a, π a = 0 → ρ a = 0) :
-    ∃ φ : K →+* E, ∀ a, φ (π a) = ρ a :=
-  ⟨RingHom.liftOfSurjective π hπ ⟨ρ, fun a ha => hker a ha⟩, fun a =>
-    RingHom.liftOfSurjective_comp_apply π hπ ⟨ρ, fun a ha => hker a ha⟩ a⟩
 
 private theorem tck_blockModule_aux (A : Subalgebra F (Matrix ι ι F)) {e : Matrix ι ι F}
     (hcomm : ∀ a ∈ A, e * a = a * e) {K : Type} [Field K] [Algebra F K]
@@ -164,7 +120,7 @@ theorem exists_blockModule [Finite F] [CharP F 2] {S : Set (GL ι F)}
   let : Field K := hKf
   let : Algebra F K := hKa
   obtain ⟨hM, hT, hact⟩ := tck_blockModule_aux (Algebra.adjoin F (Units.val '' S))
-    (fun a ha => (adjoin_commute hS e he.1 a ha).eq) π hπs hπk
+    (fun a ha => (adjoin_comm hS e he.1 a ha).eq) π hπs hπk
   exact ⟨K, hKf, hKa, hKfin, hM, hT, π, hπs, hπk, hπd, hact⟩
 
 theorem exists_subgroup_index_le_blockBound [Finite F] [CharP F 2] {Γ : Type} [Group Γ]
@@ -277,7 +233,7 @@ theorem exists_subgroup_index_le_blockBound [Finite F] [CharP F 2] {Γ : Type} [
   have hrank : Module.finrank K (blockSpace e) =
       Matrix.rank e / blockDegree (Algebra.adjoin F (Units.val '' S)) e := by
     have h1 := Module.finrank_mul_finrank F K (blockSpace e)
-    have hrk : Module.finrank F (blockSpace e) = Matrix.rank e := rfl
+    have hrk : Module.finrank F (blockSpace e) = Matrix.rank e := finrank_blockSpace e
     have hpos : 0 < Module.finrank F K := Module.finrank_pos
     rw [hrk, hπd] at h1
     rw [hπd] at hpos
@@ -314,7 +270,7 @@ theorem exists_blockDegree_mul_eq_rank [Finite F] [CharP F 2] {S : Set (GL ι F)
     Module.Finite.of_restrictScalars_finite F K (blockSpace e)
   have hpos : 0 < Module.finrank F K := Module.finrank_pos
   refine ⟨hπd ▸ hpos, Module.finrank K (blockSpace e), ?_⟩
-  rw [← hπd]
+  rw [← hπd, ← finrank_blockSpace e]
   exact Module.finrank_mul_finrank F K (blockSpace e)
 
 theorem commute_of_blockScalar {A : Subalgebra F (Matrix ι ι F)} {ε a : Matrix ι ι F}
@@ -476,7 +432,7 @@ theorem card_le_pow_rank_div_blockDegree [Finite F] [CharP F 2] {ι₀ : Type} [
   have hrank : Module.finrank K (blockSpace e) =
       Matrix.rank e / blockDegree (Algebra.adjoin F (Units.val '' S)) e := by
     have h1 := Module.finrank_mul_finrank F K (blockSpace e)
-    have hrk : Module.finrank F (blockSpace e) = Matrix.rank e := rfl
+    have hrk : Module.finrank F (blockSpace e) = Matrix.rank e := finrank_blockSpace e
     have hpos : 0 < Module.finrank F K := Module.finrank_pos
     rw [hrk, hπd] at h1
     rw [hπd] at hpos
@@ -511,15 +467,6 @@ open CFSG.StandardType.ClassicalPosition.Geo
 
 variable {ι F : Type} [Fintype ι] [DecidableEq ι] [Field F]
 
-private lemma kt3_formAdj_idem (σ : F →+* F) {G : Matrix ι ι F} (hG : IsUnit G.det)
-    {e : Matrix ι ι F} (he : IsIdempotentElem e) : IsIdempotentElem (formAdj σ G e) := by
-  rw [isIdempotentElem_iff] at he ⊢
-  rw [← formAdj_mul σ hG, he]
-
-private lemma kt3_formAdj_zero (σ : F →+* F) (G : Matrix ι ι F) : formAdj σ G 0 = 0 := by
-  unfold formAdj
-  rw [Matrix.map_zero σ (map_zero σ), Matrix.transpose_zero, Matrix.mul_zero, Matrix.zero_mul]
-
 private lemma kt3_primIdem_formAdj [Finite F] (σ : F →+* F) (hσ : ∀ x, σ (σ x) = x)
     {G : Matrix ι ι F} (hG : IsUnit G.det) (hGh : Matrix.transpose (G.map σ) = G)
     {S : Set (GL ι F)}
@@ -531,25 +478,25 @@ private lemma kt3_primIdem_formAdj [Finite F] (σ : F →+* F) (hσ : ∀ x, σ 
   have hesA : formAdj σ G e ∈ Algebra.adjoin F (Units.val '' S) :=
     formAdj_mem_adjoin σ hG hSU he.1
   unfold IsPrimIdemIn
-  refine ⟨hesA, kt3_formAdj_idem σ hG he.2.1, ?_, ?_⟩
+  refine ⟨hesA, Geo.gDP_formAdj_idem σ hG he.2.1, ?_, ?_⟩
   · intro h0
     apply he.2.2.1
     calc e = formAdj σ G (formAdj σ G e) := (formAdj_formAdj σ hσ hG hGh e).symm
       _ = formAdj σ G 0 := by rw [h0]
-      _ = 0 := kt3_formAdj_zero σ G
+      _ = 0 := Geo.gDP_formAdj_zero σ G
   · intro e' he'A he'idem he'e
     have hfA : formAdj σ G e' ∈ Algebra.adjoin F (Units.val '' S) :=
       formAdj_mem_adjoin σ hG hSU he'A
-    have hfidem : IsIdempotentElem (formAdj σ G e') := kt3_formAdj_idem σ hG he'idem
+    have hfidem : IsIdempotentElem (formAdj σ G e') := Geo.gDP_formAdj_idem σ hG he'idem
     have h1 := congrArg (formAdj σ G) he'e
     rw [formAdj_mul σ hG e' (formAdj σ G e), formAdj_formAdj σ hσ hG hGh e] at h1
     have hfe : formAdj σ G e' * e = formAdj σ G e' :=
-      (adjoin_commute hS _ hfA _ heA).eq.trans h1
+      (adjoin_comm hS _ hfA _ heA).eq.trans h1
     rcases he.2.2.2 (formAdj σ G e') hfA hfidem hfe with h0 | h0
     · left
       calc e' = formAdj σ G (formAdj σ G e') := (formAdj_formAdj σ hσ hG hGh e').symm
         _ = formAdj σ G 0 := by rw [h0]
-        _ = 0 := kt3_formAdj_zero σ G
+        _ = 0 := Geo.gDP_formAdj_zero σ G
     · right
       calc e' = formAdj σ G (formAdj σ G e') := (formAdj_formAdj σ hσ hG hGh e').symm
         _ = formAdj σ G e := by rw [h0]
@@ -575,7 +522,7 @@ theorem exists_mem_mul_add_formAdj_eq_of_isometry [Finite F] [CharP F 2] (σ : F
   have he' : IsPrimIdemIn (Algebra.adjoin F (Units.val '' S)) (formAdj σ G e) :=
     kt3_primIdem_formAdj σ hσ hG hGh hSU hS he
   have hesidem : IsIdempotentElem (formAdj σ G e) := he'.2.1
-  obtain ⟨hz1, hz2⟩ := mul_formAdj_eq_zero_of_dualPair σ hσ hG hGh hSU hS he hpair
+  obtain ⟨hz1, hz2⟩ := Geo.gDP_mul_formAdj_eq_zero σ hσ hG hGh hSU hS he hpair
   have hTinv : formAdj σ G (t : Matrix ι ι F) = ((t⁻¹ : GL ι F) : Matrix ι ι F) :=
     formAdj_eq_inv_of_isometry σ hG t ht
   have hTiT : ((t⁻¹ : GL ι F) : Matrix ι ι F) * (t : Matrix ι ι F) = 1 := by
@@ -601,7 +548,7 @@ theorem exists_mem_mul_add_formAdj_eq_of_isometry [Finite F] [CharP F 2] (σ : F
       _ = (t : Matrix ι ι F) * (formAdj σ G e * formAdj σ G a) := mul_assoc _ _ _
   have hc0e : (formAdj σ G e * formAdj σ G a) * formAdj σ G e =
       formAdj σ G e * formAdj σ G a := by
-    have hcm : Commute (formAdj σ G a) (formAdj σ G e) := adjoin_commute hS _ hfa _ hesA
+    have hcm : Commute (formAdj σ G a) (formAdj σ G e) := adjoin_comm hS _ hfa _ hesA
     calc (formAdj σ G e * formAdj σ G a) * formAdj σ G e
         = formAdj σ G e * (formAdj σ G a * formAdj σ G e) := mul_assoc _ _ _
       _ = formAdj σ G e * (formAdj σ G e * formAdj σ G a) := by rw [hcm.eq]
@@ -808,15 +755,9 @@ private lemma avgPow_aux_sum_shift {M : Type} [AddCommMonoid M] (g : ℕ → M) 
   | succ m =>
     rw [Finset.sum_range_succ (fun i => g (i + 1)) m, Finset.sum_range_succ' g m, h]
 
-private lemma avgPow_aux_cast_odd [CharP F 2] {p : ℕ} (hp : Odd p) : (p : F) = 1 := by
-  obtain ⟨k, rfl⟩ := hp
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  push_cast
-  rw [h2, zero_mul, zero_add]
-
 private lemma avgPow_aux_nsmul_odd [CharP F 2] {M : Type*} [AddCommMonoid M] [Module F M]
     {p : ℕ} (hp : Odd p) (A : M) : p • A = A := by
-  rw [← Nat.cast_smul_eq_nsmul F, avgPow_aux_cast_odd (F := F) hp, one_smul]
+  rw [← Nat.cast_smul_eq_nsmul F, cast_odd_eq_one (K := F) hp, one_smul]
 
 private lemma avgPow_aux_pow_left_fix {s : GL ι F} {A : Matrix ι ι F}
     (hA : (s : Matrix ι ι F) * A = A) (i : ℕ) :

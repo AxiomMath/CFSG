@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6F4AP
 public import CFSG.Open.StandardComponentRecognitionMilestoneDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,29 +11,6 @@ namespace CFSG.OddStandard.HigherRank.YamadaG23
 open Subgroup
 
 variable {X : Type*} [Group X] [Finite X] {τ : X} {A : Subgroup X}
-
-omit [Finite X] in
-theorem y6f4a_mem_normalizer_cent_of_mem_normalizer {y : X} (hy : y ∈ normalizer (A : Set X)) :
-    y ∈ normalizer ((centralizer (A : Set X) : Subgroup X) : Set X) := by
-  rw [Subgroup.mem_set_normalizer_iff]
-  intro c
-  change (∀ a ∈ A, a * c = c * a) ↔
-    (∀ a ∈ A, a * (y * c * y⁻¹) = (y * c * y⁻¹) * a)
-  constructor
-  · intro hc a ha
-    have hya : y⁻¹ * a * y ∈ A := (Subgroup.mem_set_normalizer_iff''.mp hy a).mp ha
-    have hcomm := hc (y⁻¹ * a * y) hya
-    calc a * (y * c * y⁻¹)
-        = y * ((y⁻¹ * a * y) * c) * y⁻¹ := by group
-      _ = y * (c * (y⁻¹ * a * y)) * y⁻¹ := by rw [hcomm]
-      _ = (y * c * y⁻¹) * a := by group
-  · intro hc a ha
-    have hya : y * a * y⁻¹ ∈ A := (Subgroup.mem_set_normalizer_iff.mp hy a).mp ha
-    have hcomm := hc (y * a * y⁻¹) hya
-    calc a * c
-        = y⁻¹ * ((y * a * y⁻¹) * (y * c * y⁻¹)) * y := by group
-      _ = y⁻¹ * ((y * c * y⁻¹) * (y * a * y⁻¹)) * y := by rw [hcomm]
-      _ = c * a := by group
 
 theorem y6f4a_mem_normalizer_of_mem_normalizer_cent (hτ : orderOf τ = 2)
     (hτA : τ ∈ centralizer (A : Set X)) (hN : centralizer ({τ} : Set X) ≤ normalizer (A : Set X))
@@ -48,7 +26,7 @@ theorem y6f4a_normalizer_cent_eq (hτ : orderOf τ = 2) (hτA : τ ∈ centraliz
     normalizer ((centralizer (A : Set X) : Subgroup X) : Set X) = normalizer (A : Set X) := by
   refine le_antisymm (fun y hy => ?_) (fun y hy => ?_)
   · exact y6f4a_mem_normalizer_of_mem_normalizer_cent hτ hτA hN hC hy
-  · exact y6f4a_mem_normalizer_cent_of_mem_normalizer hy
+  · exact mem_normalizer_centralizer_of_mem hy
 
 theorem y6f4a_tight [Group.IsPerfect ↥A] (hτ : orderOf τ = 2) (hτA : τ ∈ centralizer (A : Set X))
     (hN : centralizer ({τ} : Set X) ≤ normalizer (A : Set X))

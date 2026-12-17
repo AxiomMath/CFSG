@@ -5,6 +5,7 @@ public import CFSG.Fischer.Uniq.Connected
 import CFSG.LocalAnalysis.ZStar
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -510,26 +511,6 @@ theorem eq_bot_of_normal_isPGroup_perm_three {P : Subgroup (Equiv.Perm (Fin 3))}
   exact hg (hsq _ (mul_mem (hPn.conj_mem x hx g) hx))
 
 omit hP [Finite X] in
-theorem isPGroup_two_closure {S : Set X} (hc : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x)
-    (hs : ∀ x ∈ S, x * x = 1) : IsPGroup 2 (closure S) := by
-  have hcomm : IsMulCommutative (closure S) :=
-    Subgroup.isMulCommutative_closure fun x hx y hy _ => hc x hx y hy
-  have hsq : ∀ x ∈ closure S, x * x = 1 := by
-    intro x hx
-    induction hx using closure_induction with
-    | mem y hy => exact hs y hy
-    | one => exact mul_one 1
-    | mul y z hy hz ihy ihz =>
-      have hyz : y * z = z * y :=
-        congrArg Subtype.val (hcomm.is_comm.comm (⟨y, hy⟩ : closure S) ⟨z, hz⟩)
-      calc y * z * (y * z) = y * (z * y) * z := by group
-        _ = y * (y * z) * z := by rw [hyz]
-        _ = 1 := by rw [show y * (y * z) * z = y * y * (z * z) by group, ihy, ihz, one_mul]
-    | inv y hy ih => rw [← mul_inv_rev, ih, inv_one]
-  intro g
-  exact ⟨1, Subtype.ext (by simpa [pow_two] using hsq g g.2)⟩
-
-omit hP [Finite X] in
 theorem le_normalizer_closure {S : Set X} {K : Subgroup X}
     (h : ∀ k ∈ K, ∀ s ∈ S, k * s * k⁻¹ ∈ S) : K ≤ normalizer (closure S : Set X) := by
   have hmap : ∀ k ∈ K, ∀ x ∈ closure S, k * x * k⁻¹ ∈ closure S := by
@@ -725,7 +706,7 @@ theorem ker_eq_pCore {φ : X →* Equiv.Perm (Fin 3)} (hφ : Function.Surjective
     closure {x | ∃ e ∈ D, ∃ f ∈ D, φ e = c ∧ φ f = c ∧ x = e * f}
   have hQc2 : ∀ c, IsPGroup 2 (Qc c) := by
     intro c
-    refine isPGroup_two_closure ?_ ?_
+    refine isPGroup_closure_of_pairwise ?_ ?_
     · rintro _ ⟨e, he, f, hf, hec, hfc, rfl⟩ _ ⟨e', he', f', hf', hec', hfc', rfl⟩
       have c1 := hcomm' e he e' he' (hec.trans hec'.symm)
       have c2 := hcomm' e he f' hf' (hec.trans hfc'.symm)
@@ -766,9 +747,9 @@ theorem ker_eq_pCore {φ : X →* Equiv.Perm (Fin 3)} (hφ : Function.Surjective
     have hgen : ∀ c, φ e = c → e * f ∈ Qc c := fun c hc =>
       subset_closure ⟨e, he, f, hf, hc, hef.symm.trans hc, rfl⟩
     rcases hcases e he with h | h | h
-    · exact mem_sup_left (mem_sup_left (hgen _ h))
-    · exact mem_sup_left (mem_sup_right (hgen _ h))
-    · exact mem_sup_right (hgen _ h)
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (hgen _ h))
+    · exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (hgen _ h))
+    · exact Subgroup.mem_sup_right (hgen _ h)
   have hk2 : IsPGroup 2 φ.ker := hQeq ▸ hsup2.to_le hQle
   apply le_antisymm
   · exact le_sSup ⟨inferInstance, hk2⟩

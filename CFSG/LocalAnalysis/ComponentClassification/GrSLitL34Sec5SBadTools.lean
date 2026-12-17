@@ -5,6 +5,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL34InvSylow
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitL34UniqElem
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSylow
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5OTwoFam510
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -16,16 +22,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
 open CFSG.LocalAnalysis.ComponentInitial (SchreierFor)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem eq_one_of_mul_self_of_odd {D : Subgroup G} (hD : Odd (Nat.card D)) {y : G}
-    (hy : y ∈ D) (hy2 : y * y = 1) : y = 1 := by
-  have h1 : orderOf y ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact hy2)
-  have h2 : orderOf y ∣ Nat.card D := Subgroup.orderOf_dvd_natCard D hy
-  rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at h2
-    exact absurd (Odd.of_dvd_nat hD h2) (by decide)
 
 theorem le_of_twoExp_eq_two
     (hS : SchreierFor Blueprint.Catalog)
@@ -49,9 +45,9 @@ theorem le_of_twoExp_eq_two
   have hz2 : z * z = 1 := by rw [← pow_two, ← hzo, pow_orderOf_eq_one]
   have hzQ : z ∈ S ⊓ coreActionKernel L := by
     rw [hQΩ, hΩ]
-    exact mem_sup_right (mem_zpowers z)
+    exact Subgroup.mem_sup_right (mem_zpowers z)
   have hzt' : z ∉ zpowers t := fun h => by
-    rcases eq_one_or_eq_of_mem_zpowers' ht2 h with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ht2 h with h1 | h1
     · rw [h1] at hzo
       simp at hzo
     · exact hzt h1
@@ -65,7 +61,7 @@ theorem le_of_twoExp_eq_two
   have hZn : ((zStarIn L).subgroupOf L).Normal := by
     have h1 : (zStarIn L).subgroupOf L = Open.fusionZStar L :=
       comap_map_eq_self_of_injective L.subtype_injective _
-    rw [h1, Sol78.fusionZStar_eq_comap]
+    rw [h1, GrS4.fusionZStar_eq_comap_pPrimeCore]
     exact Subgroup.Normal.comap inferInstance _
   have hZsyl : IsSylowTwoIn (S ⊓ L ⊓ zStarIn L) (zStarIn L) :=
     isSylowTwoIn_inf_of_isSubnormal hS₀ (map_subtype_le _) hZn.isSubnormal
@@ -100,7 +96,7 @@ theorem commute_of_mem_zStarIn (hSol : SolomonCommutingCoreInput) {L : Subgroup 
   have hZn : ((zStarIn K₁).subgroupOf K₁).Normal := by
     have h1 : (zStarIn K₁).subgroupOf K₁ = Open.fusionZStar K₁ :=
       comap_map_eq_self_of_injective K₁.subtype_injective _
-    rw [h1, Sol78.fusionZStar_eq_comap]
+    rw [h1, GrS4.fusionZStar_eq_comap_pPrimeCore]
     exact Subgroup.Normal.comap inferInstance _
   have hPsyl : IsSylowTwoIn (S₁ ⊓ K₁ ⊓ zStarIn K₁) (zStarIn K₁) :=
     isSylowTwoIn_inf_of_isSubnormal hP₀ hZK hZn.isSubnormal
@@ -119,11 +115,11 @@ theorem commute_of_mem_zStarIn (hSol : SolomonCommutingCoreInput) {L : Subgroup 
       _ = 1 := by rw [h]; group)
   have hcP : c ∈ S₁ ⊓ K₁ ⊓ zStarIn K₁ := by
     refine HSFLit.L34Inv.le_of_isSylowTwoIn hPsyl (zpowers_le.mpr hcZ)
-      (HSFLit.L34Inv.isPGroup_zpowers_of_mul_self hc2) (fun s hs => ?_) (mem_zpowers c)
-    exact mem_normalizer_of_commute fun w hw => by
+      (isPGroup_zpowers_of_mul_self hc2) (fun s hs => ?_) (mem_zpowers c)
+    exact normalizer_of_commute fun w hw => by
       obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hw
       exact (Commute.zpow_right (show Commute s c from hab s (mem_inf.mp hs).2 c hcZ) k).eq
-  have hcb := HSFLit.L34Uniq.eq_of_card_two hPc hcP hbP hc1 hb1
+  have hcb := eq_of_card_two_subgroup hPc hcP hbP hc1 hb1
   calc y * b = c * y := by rw [hc]; group
     _ = b * y := by rw [hcb]
 

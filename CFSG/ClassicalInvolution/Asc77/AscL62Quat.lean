@@ -11,38 +11,10 @@ open CFSG.Open CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.Asc77
 
 variable {G : Type} [Group G]
 
-theorem uniqueInvolution_comm {R : Subgroup G} {z : G} (hz : IsUniqueInvolution R z) {r : G}
-    (hr : r ∈ R) : r * z = z * r := by
-  have h1 : r * z * r⁻¹ ∈ R := R.mul_mem (R.mul_mem hr hz.mem) (R.inv_mem hr)
-  have h2 : (r * z * r⁻¹) * (r * z * r⁻¹) = 1 := by
-    calc (r * z * r⁻¹) * (r * z * r⁻¹) = r * (z * z) * r⁻¹ := by group
-      _ = 1 := by rw [hz.sq]; group
-  rcases hz.unique _ h1 h2 with h | h
-  · exfalso
-    apply hz.ne_one
-    have : r⁻¹ * (r * z * r⁻¹) * r = r⁻¹ * 1 * r := by rw [h]
-    simpa [mul_assoc] using this
-  · calc r * z = (r * z * r⁻¹) * r := by group
-      _ = z * r := by rw [h]
-
-theorem natCard_conjSub (g : G) (A : Subgroup G) : Nat.card ↥(conjSub g A) = Nat.card ↥A :=
-  (Nat.card_congr (Subgroup.equivMapOfInjective A (MulAut.conj g).toMonoidHom
-    (MulAut.conj g).injective).toEquiv).symm
-
 theorem isCyclic_conjSub (g : G) {A : Subgroup G} (h : IsCyclic ↥A) :
     IsCyclic ↥(conjSub g A) := by
   let e := Subgroup.equivMapOfInjective A (MulAut.conj g).toMonoidHom (MulAut.conj g).injective
   exact (MulEquiv.isCyclic e).mp h
-
-theorem cyclic_comm {A : Subgroup G} (h : IsCyclic ↥A) {x y : G} (hx : x ∈ A) (hy : y ∈ A) :
-    x * y = y * x := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := ↥A)
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨x, hx⟩)
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨y, hy⟩)
-  have hx' : x = (g : G) ^ m := by simpa using (congrArg Subtype.val hm).symm
-  have hy' : y = (g : G) ^ n := by simpa using (congrArg Subtype.val hn).symm
-  rw [hx', hy']
-  exact (Commute.zpow_zpow_self (g : G) m n).eq
 
 theorem isPGroup_of_isQuatSub {R : Subgroup G} (hR : IsQuatSub R) : IsPGroup 2 ↥R := by
   obtain ⟨k, -, hk⟩ := hR.natCard_eq
@@ -185,7 +157,7 @@ theorem conj_eq_inv_of_not_mem {R C : Subgroup G} (hR : IsQuatSub R) {z : G}
   have hgcC : g * c ∉ C := fun h => hgC (by simpa using C.mul_mem h (C.inv_mem hc))
   have h1 : (g * c) * (g * c) = z := sq_eq_of_not_mem hR hz hCR hC hcard hgc hgcC
   have h2 : g * g = z := sq_eq_of_not_mem hR hz hCR hC hcard hg hgC
-  have hzc : c⁻¹ * z = z * c⁻¹ := (uniqueInvolution_comm hz (hCR (C.inv_mem hc))).symm.symm
+  have hzc : c⁻¹ * z = z * c⁻¹ := (Q3.Sec13.comm_uniqueInvolution hz (hCR (C.inv_mem hc))).symm.symm
   have h3 : c * g * c = g := by
     have : g * (c * g * c) = g * g := by
       calc g * (c * g * c) = (g * c) * (g * c) := by group
@@ -221,7 +193,7 @@ theorem exists_invariant_cyclic {R V : Subgroup G} (hR : IsQuatSub R) {z : G}
       have := conjSub_mono (n := y) hC₁R
       rwa [hVR y hy] at this
     exact hR.eq_of_cyclic hle hC₁R (isCyclic_conjSub y hC₁c) hC₁c
-      (by rw [natCard_conjSub]; exact hC₁card) hC₁card h16
+      (by rw [NDB.NDBG.card_conjSub]; exact hC₁card) hC₁card h16
   · have hR8 := natCard_eq_eight_of_not_sixteen_le hR h16
     have hVn : V ≤ Subgroup.normalizer (R : Set G) := fun y hy =>
       mem_normalizer_iff_conjSub_eq.mpr (hVR y hy)

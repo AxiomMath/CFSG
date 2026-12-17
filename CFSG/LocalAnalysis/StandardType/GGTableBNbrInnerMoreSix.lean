@@ -30,7 +30,7 @@ namespace NbrInnerMore
 
 theorem ordG2_ne_ordE6 {g f : ℕ} (hg : 1 ≤ g) (hf : 1 ≤ f) : ordG2 (2 ^ g) ≠ ordE6 (2 ^ f) := by
   intro h
-  have h1 := CFSG.SeitzReduction.F4Pilot.EvenExc.profile_ordG2' hg
+  have h1 := RankThree.PartTwo.Sec8.Item8ModelProof.profG2 hg
   rw [h] at h1
   obtain ⟨hN, hZ⟩ := h1.transfer (CFSG.SeitzReduction.F4Pilot.EvenExc.profile_ordE6' hf)
   have hk := (hZ (g * 6) (by omega) (by omega)).mp (Or.inl dvd_rfl)
@@ -62,7 +62,7 @@ theorem ordTits_ne_ordE6 {f : ℕ} (hf : 1 ≤ f) : ordTits ≠ ordE6 (2 ^ f) :=
 theorem ordG2_ne_ordTwistedE6 {g f : ℕ} (hg : 1 ≤ g) (hf : 1 ≤ f) :
     ordG2 (2 ^ g) ≠ ordTwistedE6 (2 ^ f) := by
   intro h
-  have h1 := CFSG.SeitzReduction.F4Pilot.EvenExc.profile_ordG2' hg
+  have h1 := RankThree.PartTwo.Sec8.Item8ModelProof.profG2 hg
   rw [h] at h1
   obtain ⟨hN, hZ⟩ := h1.transfer (CFSG.SeitzReduction.F4Pilot.EvenExc.profile_ordTwistedE6' hf)
   have hk := (hZ (g * 6) (by omega) (by omega)).mp (Or.inl dvd_rfl)

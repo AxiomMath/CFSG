@@ -4,23 +4,13 @@ public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Gen
 public import CFSG.GroupTheory.PRankCoprimeQuotient
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBRankSmallSources
 public import CFSG.GH74.GLS.C3.Layer1.Thm1AutModel
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.GH74.GLS.C3.Layer1.Thm1
 
 open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.C3.Layer1
-
-theorem ringChar_ne_two_of_odd_card (F : Type) [Field F] [Finite F] (hodd : Odd (Nat.card F)) :
-    ringChar F ≠ 2 := by
-  intro h
-  have hc : CharP F 2 := h ▸ ringChar.charP F
-  have := Fintype.ofFinite F
-  obtain ⟨n, -, hn⟩ := FiniteField.card F 2
-  have : Even (Nat.card F) := by
-    rw [Nat.card_eq_fintype_card, hn]
-    exact Nat.even_pow.2 ⟨even_two, PNat.ne_zero n⟩
-  exact (Nat.not_even_iff_odd.2 hodd) this
 
 theorem two_le_pRank_of_shape {G : Type} [Group G] [Finite G] {K : Subgroup G}
     (hshape : HasL2Model (kBar K) Odd ∨ Nonempty (kBar K ≃* alternatingGroup (Fin 7))) :
@@ -40,19 +30,6 @@ theorem two_le_pRank_of_shape {G : Type} [Group G] [Finite G] {K : Subgroup G}
       (ringChar_ne_two_of_odd_card F hF.1)
   · rw [Stage1.Thm2.Recip.pRank_eq_of_mulEquiv' e7]
     exact ComponentClassification.UnbalancedGS.RankSmallSources.two_le_pRank_alternating_seven
-
-theorem map_conj_eq_self_of_mem {G : Type} [Group G] {C : Subgroup G} {c : G} (hc : c ∈ C) :
-    C.map (MulAut.conj c).toMonoidHom = C := by
-  ext y
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    have : (MulAut.conj c).toMonoidHom w = c * w * c⁻¹ := by simp [MulAut.conj_apply]
-    rw [this]
-    exact C.mul_mem (C.mul_mem hc hw) (C.inv_mem hc)
-  · intro hy
-    refine ⟨c⁻¹ * y * c, C.mul_mem (C.mul_mem (C.inv_mem hc) hy) hc, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
 
 end CFSG.GH74.GLS.C3.Layer1.Thm1
 

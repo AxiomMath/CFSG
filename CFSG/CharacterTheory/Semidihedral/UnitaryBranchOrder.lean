@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Semidihedral.UnitaryBranchLocalData
 public import CFSG.CharacterTheory.Semidihedral.SimpleLayerFrontierOrder
 public import CFSG.CharacterTheory.Semidihedral.Principal.FieldFactorOneFixedCoreRegular
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -51,7 +53,7 @@ theorem unitary_order_formulas
       Nat.card G = 2 * Nat.card (N t) * (p ^ f) ^ 3 * (p ^ f - 1) * ((p ^ f) ^ 3 + 1) := by
   classical
   have hG : ∀ U : Subgroup G, U.index ≠ 2 :=
-    PerfectLayerNormalization.nonabelian_simple_has_no_subgroup_index_two hGnonab
+    index_ne_two_of_isSimpleGroup hGnonab
   obtain ⟨hz, ht2, -, hsC, hs2, hst⟩ := Principal.supplied_t_s_facts hn fS ht
   obtain ⟨hval, -, hNA, hNne, hNcyc, hNdvd, hNp⟩ :=
     actual_field_factor_one_nontrivial_fixed_core_is_regular_and_has_no_inverted_odd_factor
@@ -100,7 +102,7 @@ theorem unitary_order_formulas
     rw [Subgroup.mem_center_iff]
     intro c
     have htop : Subgroup.centralizer ({y} : Set (C t)) = ⊤ := by
-      refine SimpleLayerFrontier.eq_top_of_index_two_le hY ?_ (x := sC) ?_ hsY
+      refine eq_top_of_index_two hY ?_ (x := sC) ?_ hsY
       · rw [hYJN]
         refine sup_le ?_ ?_
         · intro j hj

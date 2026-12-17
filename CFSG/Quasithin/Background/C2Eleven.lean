@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.C2Six
 public import CFSG.Quasithin.Background.C2Aux
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,20 +17,6 @@ variable {G : Type} [Group G] [Finite G] {H R M L V T : Subgroup G}
 namespace C2Eleven
 
 omit [Finite G] in
-theorem conjByElt_one (K : Subgroup G) : conjByElt 1 K = K := by
-  ext x
-  rw [mem_conjByElt]
-  simp
-
-omit [Finite G] in
-theorem conjByElt_mul (a b : G) (K : Subgroup G) :
-    conjByElt (a * b) K = conjByElt a (conjByElt b K) := by
-  ext x
-  rw [mem_conjByElt, mem_conjByElt, mem_conjByElt]
-  have : (a * b)⁻¹ * x * (a * b) = b⁻¹ * (a⁻¹ * x * a) * b := by group
-  rw [this]
-
-omit [Finite G] in
 theorem mem_normalizer_iff_conjByElt {K : Subgroup G} {g : G} :
     g ∈ Subgroup.normalizer (K : Set G) ↔ conjByElt g K = K :=
   Subgroup.mem_normalizer_iff_map_conj_eq
@@ -37,11 +26,6 @@ theorem conj_mem_conjByElt {K : Subgroup G} {g x : G} (hx : x ∈ K) :
     g * x * g⁻¹ ∈ conjByElt g K := by
   rw [mem_conjByElt]
   simpa [mul_assoc] using hx
-
-omit [Finite G] in
-theorem orderOf_conj_eq (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  have := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
-  simpa [MulAut.conj_apply] using this
 
 omit [Finite G] in
 theorem not_mem_centerOf_conjByElt {K : Subgroup G} {g x : G} (hx : x ∉ centerOf K) :
@@ -86,7 +70,7 @@ theorem three_le_pRank {p : ℕ} (hp : p.Prime) {K₁ K₂ K₃ H : Subgroup G} 
   have c23 : K₂ ≤ Subgroup.centralizer (K₃ : Set G) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.mp h23
   have c123 : K₁ ⊔ K₂ ≤ Subgroup.centralizer (K₃ : Set G) := sup_le c13 c23
-  have hE0 : IsElemAbelian p (⊥ : Subgroup G) := CFSG.SectionRank.isElemAbelian_bot p
+  have hE0 : IsElemAbelian p (⊥ : Subgroup G) := LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux p
   obtain ⟨hE1, hc1⟩ := elemAbelian_step hp hE0 (L := ⊥) le_rfl bot_le hx₁ ho₁ hc₁
   have hE1K : (⊥ : Subgroup G) ⊔ Subgroup.zpowers x₁ ≤ K₁ :=
     sup_le bot_le (Subgroup.zpowers_le.mpr hx₁)
@@ -96,7 +80,7 @@ theorem three_le_pRank {p : ℕ} (hp : p.Prime) {K₁ K₂ K₃ H : Subgroup G} 
   obtain ⟨hE3, hc3⟩ := elemAbelian_step hp hE2 hE2K c123 hx₃ ho₃ hc₃
   have hE3H : ((⊥ ⊔ Subgroup.zpowers x₁) ⊔ Subgroup.zpowers x₂) ⊔ Subgroup.zpowers x₃ ≤ H :=
     sup_le (hE2K.trans (sup_le hK₁ hK₂)) ((Subgroup.zpowers_le.mpr hx₃).trans hK₃)
-  refine CFSG.Quasithin.le_pRank hp hE3H hE3 (k := 3) ?_
+  refine HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank hp hE3H hE3 (k := 3) ?_
   rw [hc3, hc2, hc1, Subgroup.card_bot]
   ring
 
@@ -122,8 +106,8 @@ theorem conjByElt_eq_or_eq_or_eq (hC19 : ASC19Statement G) (hH : IsSQTKIn H)
     exact h1
   have h3 := three_le_pRank hxo (hcomm h₁ h₂ n12) (hcomm h₁ h₃ n13) (hcomm h₂ h₃ n23)
     (hle h₁) (hle h₂) (hle h₃) (conj_mem_conjByElt hxB) (conj_mem_conjByElt hxB)
-    (conj_mem_conjByElt hxB) (orderOf_conj_eq g₁ x) (orderOf_conj_eq g₂ x)
-    (orderOf_conj_eq g₃ x) (not_mem_centerOf_conjByElt hxc) (not_mem_centerOf_conjByElt hxc)
+    (conj_mem_conjByElt hxB) (ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g₁ x) (ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g₂ x)
+    (ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq g₃ x) (not_mem_centerOf_conjByElt hxc) (not_mem_centerOf_conjByElt hxc)
     (not_mem_centerOf_conjByElt hxc)
   omega
 
@@ -147,18 +131,6 @@ theorem eq_top_of_perfect_of_card_quotient_le_two {Q : Type*} [Group Q] [Finite 
   rw [MulAction.Quotient.smul_mk, QuotientGroup.eq] at h2
   simpa using N.inv_mem h2
 
-omit [Finite G] in
-theorem isBlock2_of_isBlock2_oTwoFIn {X : Subgroup G} (hX : IsBlock2 (oTwoFIn H) X) :
-    IsBlock2 H X := by
-  have hXH : X ≤ H := hX.2.1.trans C2Six.oTwoFIn_le
-  refine ⟨hX.1, hXH, ?_⟩
-  have h2 : IsSubnormal (oTwoFIn H) H :=
-    A3.subnormal_of_normal C2Six.oTwoFIn_le
-      ((Subgroup.normal_subgroupOf_iff_le_normalizer C2Six.oTwoFIn_le).mpr
-        C2Six.le_normalizer_oTwoFIn)
-  exact (isSubnormal_iff_subgroupOf hXH).mp
-    (A3.subnormal_trans (IsBlock2.isSubnormal hX) h2)
-
 end C2Eleven
 
 theorem perfect_le_normalizer_of_odd_prime (hC19 : ASC19Statement G) (hH : IsSQTKIn H)
@@ -172,8 +144,8 @@ theorem perfect_le_normalizer_of_odd_prime (hC19 : ASC19Statement G) (hH : IsSQT
   have key : ∀ a b : ↥P, conjByElt (a : G) B = conjByElt (b : G) B →
       (QuotientGroup.mk a : ↥P ⧸ N) = QuotientGroup.mk b := by
     intro a b hab
-    rw [QuotientGroup.eq, hmem, Subgroup.coe_mul, Subgroup.coe_inv, C2Eleven.conjByElt_mul, ← hab,
-      ← C2Eleven.conjByElt_mul, inv_mul_cancel, C2Eleven.conjByElt_one]
+    rw [QuotientGroup.eq, hmem, Subgroup.coe_mul, Subgroup.coe_inv, GoldMLA.conjByElt_mul', ← hab,
+      ← GoldMLA.conjByElt_mul', inv_mul_cancel, C2Eleven.conjByElt_one]
   have hcard : Nat.card (↥P ⧸ N) ≤ 2 := by
     by_contra hlt
     have hlt := not_le.mp hlt
@@ -208,7 +180,7 @@ theorem c2_11 (hC129 : ASC129Statement G) (hC19 : ASC19Statement G) (h : HypC28 
     simpa using hm.1
   obtain ⟨hXb, hX3, hXM⟩ := hLb ⟨0, hr⟩
   set X : Subgroup G := Lb ⟨0, hr⟩ with hXdef
-  have hXH : IsBlock2 H X := C2Eleven.isBlock2_of_isBlock2_oTwoFIn hXb
+  have hXH : IsBlock2 H X := isBlock2_of_oTwoFIn hXb
   obtain ⟨c, hcX, hcp, hc2, hcc⟩ :=
     exists_noncentral_odd_prime_of_isChi0Block (X := oTwoFIn H) (B := X)
       ⟨hXb, Or.inr (Or.inl hX3)⟩

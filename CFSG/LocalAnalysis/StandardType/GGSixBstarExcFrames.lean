@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesTags
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -45,7 +46,7 @@ theorem false_of_card_lt {τ : Tag}
     (hBs : IsElemAbelian p Bs) (h4 : p ^ 4 ≤ Nat.card Bs)
     (h : ∀ E : Subgroup (adjointGroup τ K), IsElemAbelian p E → Nat.card E < p ^ 4) : False := by
   have hlt := h (Bs.comap χ) (isElemAbelian_comap_frame χ hχ hBs)
-  rw [card_comap_of_le_range χ hχ hBsR] at hlt
+  rw [ktw_card_comap χ hχ hBsR] at hlt
   omega
 
 section Frames

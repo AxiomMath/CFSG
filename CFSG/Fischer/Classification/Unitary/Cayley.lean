@@ -66,11 +66,7 @@ theorem ne_zero_of_trace {a : K} (ha : a + frob a = 1) : a ≠ 0 := by
 theorem trace_frob (c : K) : frob c + frob (frob c) = c + frob c := by
   rw [frob_frob, add_comm]
 
-theorem trace_omega : ω + frob ω = 1 := omega_add_frob
-
 theorem trace_frob_omega : frob ω + frob (frob ω) = 1 := by rw [trace_frob, omega_add_frob]
-
-theorem trace_one : (1 : K) + frob 1 = 0 := one_add_frob_one
 
 theorem trace_zero : (0 : K) + frob 0 = 0 := by rw [map_zero, add_zero]
 
@@ -138,7 +134,7 @@ theorem exists_mid (hn : 2 ≤ n) {v : Fin n → K} (hv : herm frob v v = 1) :
   obtain ⟨w, hw, hvw⟩ := exists_norm_one_perp isUnitaryInvolution_frob hn hv
   have hvx : herm frob v (ω • (v + w)) = ω := by
     rw [herm_smul_right, herm_add_right, hv, hvw, add_zero, mul_one]
-  refine ⟨ω • (v + w), fun h => ?_, ?_, by rw [hvx, trace_omega]⟩
+  refine ⟨ω • (v + w), fun h => ?_, ?_, by rw [hvx, CFSG.Fischer.Classification.Unitary.omega_add_frob]⟩
   · rw [h, herm_zero_right] at hvx
     exact omega_ne_zero hvx.symm
   · rw [herm_smul_self_eq, herm_add_self, hv, hw, hvw, trace_zero, add_self_K, add_zero,
@@ -158,7 +154,7 @@ theorem exists_mid_mid {v w : Fin n → K} (hv : herm frob v v = 1) (hw : herm f
       rw [herm_smul_right, herm_add_right, hv, h0, add_zero, mul_one]
     have hwx : herm frob w (ω • (v + w)) = ω := by
       rw [herm_smul_right, herm_add_right, hw, h0', zero_add, mul_one]
-    refine ⟨ω • (v + w), fun h => ?_, ?_, by rw [hvx, trace_omega], by rw [hwx, trace_omega]⟩
+    refine ⟨ω • (v + w), fun h => ?_, ?_, by rw [hvx, CFSG.Fischer.Classification.Unitary.omega_add_frob], by rw [hwx, CFSG.Fischer.Classification.Unitary.omega_add_frob]⟩
     · rw [h, herm_zero_right] at hvx
       exact omega_ne_zero hvx.symm
     · rw [herm_smul_self_eq, herm_add_self, hv, hw, h0, trace_zero, add_self_K, add_zero,
@@ -168,7 +164,7 @@ theorem exists_mid_mid {v w : Fin n → K} (hv : herm frob v v = 1) (hw : herm f
     have hz0 : z ≠ 0 := sub_ne_zero.2 (Ne.symm hne)
     have hvz : herm frob v z = 0 := by rw [hz, herm_sub_right, h1, hv, sub_self]
     have hzz : herm frob z z = 0 := by
-      rw [hz, herm_sub_self, hw, hv, add_self_K, zero_add, trace_herm_comm, h1, trace_one]
+      rw [hz, herm_sub_self, hw, hv, add_self_K, zero_add, trace_herm_comm, h1, CFSG.Fischer.Classification.Unitary.one_add_frob_one]
     obtain ⟨z', hvz', hz'z', hzz'⟩ := exists_partner_perp hσ hv hz0 hzz hvz
     have hzv : herm frob z v = 0 := herm_eq_zero_comm frob frob_frob hvz
     have hz'z : herm frob z' z = 1 := by rw [herm_conj frob frob_frob, hzz', map_one]
@@ -187,12 +183,12 @@ theorem exists_mid_mid {v w : Fin n → K} (hv : herm frob v v = 1) (hw : herm f
       simp
     have hwx : herm frob w x = ω + 1 := by
       rw [show w = v + z by rw [hz]; abel, herm_add_left, hvx, hzx]
-    refine ⟨x, fun h => ?_, ?_, by rw [hvx, trace_omega], ?_⟩
+    refine ⟨x, fun h => ?_, ?_, by rw [hvx, CFSG.Fischer.Classification.Unitary.omega_add_frob], ?_⟩
     · rw [h, herm_zero_right] at hvx
       exact omega_ne_zero hvx.symm
     · rw [hx, herm_add_self, herm_smul_self_eq, hv, hyy, herm_smul_left, hvy, mul_zero,
         trace_zero, frob_mul_self omega_ne_zero, mul_one, add_self_K, add_zero]
-    · rw [hwx, trace_add, trace_omega, trace_one, add_zero]
+    · rw [hwx, trace_add, CFSG.Fischer.Classification.Unitary.omega_add_frob, CFSG.Fischer.Classification.Unitary.one_add_frob_one, add_zero]
 
 section Connected
 
@@ -324,7 +320,7 @@ theorem reachable_midSet {x : Fin n → K} (hx : x ∈ midSet v) {x' : Fin n →
       rw [hl₀def]
       split_ifs with h
       · rw [h, mul_zero, trace_zero]
-      · rw [inv_mul_cancel₀ h, trace_one]
+      · rw [inv_mul_cancel₀ h, CFSG.Fischer.Classification.Unitary.one_add_frob_one]
     have hedge : (cayleyGraph n).Adj (a • v + (1 : K) • y) (a • v + l₀ • y') := by
       rw [adj_combo_iff hv hvy hy hvy' hy' ha one_ne_zero ha hl₀]
       refine ⟨fun h => ?_, ?_⟩
@@ -332,7 +328,7 @@ theorem reachable_midSet {x : Fin n → K} (hx : x ∈ midSet v) {x' : Fin n →
         have h' : (1 : K) • y = l₀ • y' := add_left_cancel h
         rw [one_smul] at h'
         rw [h', smul_smul, inv_mul_cancel₀ hl₀, one_smul]
-      · rw [map_one, one_mul, trace_add, frob_mul_self (ne_zero_of_trace ha), trace_one,
+      · rw [map_one, one_mul, trace_add, frob_mul_self (ne_zero_of_trace ha), CFSG.Fischer.Classification.Unitary.one_add_frob_one,
           zero_add, hl₀t]
     exact (show ((cayleyGraph n).induce (midSet v)).Adj
       ⟨a • v + (1 : K) • y, mem_midSet hv hvy hy ha one_ne_zero⟩

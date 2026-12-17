@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma415Inputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -114,13 +115,13 @@ theorem beta_mem_W : w ^ (orderOf w / 2) * t ^ i * z ^ j ∈ W := by
   have hN : W ≤ normalizer ((zpowers (w ^ (orderOf w / 2) * t ^ i * z ^ j) : Subgroup X) :
       Set X) := by
     refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
-    rw [centralizer_zpowers_eq]
+    rw [centralizer_zpowers_om]
     exact hD.fd.isSylowOf_W.le
   have hp := hD.fd.isSylowOf_W.isPGroup.to_sup_of_normal_right' hβ2 hN
   have heq := hD.fd.isSylowOf_W.eq_of_le le_sup_left
     (sup_le hD.fd.isSylowOf_W.le (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr rfl))) hp
   rw [← heq]
-  exact mem_sup_right (mem_zpowers _)
+  exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem beta_mem_V₀ : w ^ (orderOf w / 2) * t ^ i * z ^ j ∈ 𝒱 ⊓ centralizer {z₁} :=
   mem_inf.mpr ⟨hD.fd.W_le hD.beta_mem_W, mem_centralizer_singleton_iff.mpr hD.beta_comm_z₁⟩

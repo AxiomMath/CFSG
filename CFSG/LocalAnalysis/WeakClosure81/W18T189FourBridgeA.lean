@@ -55,12 +55,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -80,12 +77,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 open CFSG.ComponentClassification.CatLeaf
 open scoped MatrixGroups
 
-theorem pglb_lieOrderNumerator_psl_two (q : ℕ) :
-    lieOrderNumerator .PSL 2 q = q * (q ^ 2 - 1) := by
-  simp only [lieOrderNumerator]
-  rw [Finset.prod_Icc_succ_top (show 2 ≤ 1 + 1 by norm_num)]
-  simp
-
 theorem pglb_lieOrderNumerator_psl_three (q : ℕ) :
     lieOrderNumerator .PSL 3 q = q ^ 3 * (q ^ 2 - 1) * (q ^ 3 - 1) := by
   simp only [lieOrderNumerator]
@@ -101,15 +92,6 @@ theorem pglb_lieOrderNumerator_psu_three (q : ℕ) :
   rw [Finset.prod_Icc_succ_top (show 2 ≤ 1 + 1 by norm_num)]
   norm_num
   ring
-
-theorem pglb_lieOrderDivisor_psl_two (q : ℕ) :
-    lieOrderDivisor .PSL 2 q = Nat.gcd 2 (q - 1) := rfl
-
-theorem pglb_lieOrderDivisor_psl_three (q : ℕ) :
-    lieOrderDivisor .PSL 3 q = Nat.gcd 3 (q - 1) := rfl
-
-theorem pglb_lieOrderDivisor_psu_three (q : ℕ) :
-    lieOrderDivisor .PSU 3 q = Nat.gcd 3 (q + 1) := rfl
 
 theorem pglb_card_gl_two (K : Type) [Field K] [Finite K] :
     Nat.card (GL (Fin 2) K) = (Nat.card K ^ 2 - 1) * (Nat.card K ^ 2 - Nat.card K) := by

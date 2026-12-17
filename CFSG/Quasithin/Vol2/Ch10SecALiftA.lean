@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecALiftMain
 public import CFSG.Quasithin.Vol2.Ch10SecALiftConj
 public import CFSG.Quasithin.Vol2.Ch10SecALiftSyl
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -26,7 +27,7 @@ theorem mem_centralizer_of_case_one (hyp : Ch10.Hyp10 G T L I) {n : ℕ}
   have hLV : L ≤ Subgroup.normalizer (fsuVM T L I : Set G) :=
     (le_fsuL0 T L).trans (fsuL0_le_normalizer_fsuVM T L I)
   have hLU : L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    le_normalizer_commutator hLV Subgroup.le_normalizer
+    A5.le_normalizer_commutator hLV Subgroup.le_normalizer
   have hUV : fsuUL T L I ≤ fsuVM T L I := Subgroup.le_normalizer_iff_commutator_le_left.mp hLV
   have hel := isElemAbelian_fsuVM hyp
   have hM : ∀ m : ↥(fsuUL T L I), m ^ 2 = 1 := fun m =>
@@ -59,7 +60,7 @@ theorem mem_centralizer_of_case_one (hyp : Ch10.Hyp10 G T L I) {n : ℕ}
     apply Subtype.ext
     show ((((eρ γ : ↥(autOn L (fsuUL T L I))) : MulAut ↥(fsuUL T L I)) z : ↥(fsuUL T L I)) : G) =
       (z : G)
-    rw [← hg, coe_conjAct_apply', Subgroup.mem_centralizer_iff.mp hzL g hgL]
+    rw [← hg, Ch4.G2Ru.conjAct_apply_coe, Subgroup.mem_centralizer_iff.mp hzL g hgL]
     group
   set Q' := (autOn (T ⊓ L) (fsuUL T L I)).subgroupOf (autOn L (fsuUL T L I)) with hQ'def
   have hQ' : Q' = ((T ⊓ L).subgroupOf L).map (autOnHomOf hLU) :=
@@ -69,7 +70,7 @@ theorem mem_centralizer_of_case_one (hyp : Ch10.Hyp10 G T L I) {n : ℕ}
   have hP2 : IsPGroup 2 P := by
     have hle : autOn (T ⊓ L) (fsuUL T L I) ≤ autOn L (fsuUL T L I) := A4.autOn_mono inf_le_right
     have hQ2 : IsPGroup 2 Q' :=
-      (isPGroup_autOn hsylTL.2.1).of_equiv (Subgroup.subgroupOfEquivOfLe hle).symm
+      (H13.autOn_isPGroup hsylTL.2.1).of_equiv (Subgroup.subgroupOfEquivOfLe hle).symm
     exact hQ2.comap_of_injective eρ.toMonoidHom eρ.injective
   have hPidx : ¬ 2 ∣ P.index := by
     rw [hPdef, Subgroup.index_comap_of_surjective Q' eρ.surjective, hQ']
@@ -85,7 +86,7 @@ theorem mem_centralizer_of_case_one (hyp : Ch10.Hyp10 G T L I) {n : ℕ}
       have h1 : ((ρ p ⟨x, hxU⟩ : ↥(fsuUL T L I)) : G) = s * x * (s : G)⁻¹ := by
         show ((((eρ p : ↥(autOn L (fsuUL T L I))) : MulAut ↥(fsuUL T L I))
           ⟨x, hxU⟩ : ↥(fsuUL T L I)) : G) = _
-        rw [← hs, coe_conjAct_apply']
+        rw [← hs, Ch4.G2Ru.conjAct_apply_coe]
       rw [Subgroup.coe_mul, Subgroup.coe_inv, h1]
       exact (hx s hsTL).2
     rw [← mul_inv_eq_one, ← map_inv, ← map_mul]

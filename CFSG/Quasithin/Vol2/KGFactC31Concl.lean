@@ -24,22 +24,6 @@ open scoped Pointwise
 
 variable {A : Type} [Group A]
 
-theorem sup_inf_centralizer_eq {M₀ R V : Subgroup A}
-    (hRN : R ≤ Subgroup.normalizer (M₀ : Set A)) (hRC : R ≤ Subgroup.centralizer (V : Set A))
-    (hM₀C : M₀ ⊓ Subgroup.centralizer (V : Set A) ≤ V) (hVR : V ≤ R) :
-    (M₀ ⊔ R) ⊓ Subgroup.centralizer (V : Set A) = R := by
-  refine le_antisymm (fun x ⟨hx, hxC⟩ => ?_) (le_inf le_sup_right hRC)
-  have hx' : x ∈ ((M₀ : Set A) * (R : Set A)) := by
-    rw [← Subgroup.coe_mul_of_right_le_normalizer_left M₀ R hRN]
-    exact hx
-  obtain ⟨m, hm, r, hr, rfl⟩ := hx'
-  have hmC : m ∈ Subgroup.centralizer (V : Set A) := by
-    have : m = m * r * r⁻¹ := by group
-    rw [this]
-    exact (Subgroup.centralizer (V : Set A)).mul_mem hxC
-      ((Subgroup.centralizer (V : Set A)).inv_mem (hRC hr))
-  exact R.mul_mem (hVR (hM₀C ⟨hm, hmC⟩)) hr
-
 theorem summand_of_card [Finite A] {M₀ R V : Subgroup A} (hV : Nat.card V ≤ 16) :
     ∀ m k : ℕ, (m = 3 ∨ m = 4) → IsPSL m 2 1 (ModO2 M₀) →
       IsSumOfNaturalModules (M₀ ⊔ R) V ⊥ (R.subgroupOf (M₀ ⊔ R)) (StatedSL m (ZMod 2)) false k →
@@ -72,10 +56,6 @@ theorem ecoords_conj {Γ : Type*} [Group Γ] {n : ℕ} {v : Fin n → Γ} (hv : 
   apply eElt_injective hv
   rw [eElt_ecoords, ← conj_eq_eElt_mulVec, eElt_ecoords]
   exact hw
-
-theorem mem_eNorm_of_cent {Γ : Type*} [Group Γ] {n : ℕ} {v : Fin n → Γ} (hv : EBasis v) {r : Γ}
-    (hr : r ∈ Subgroup.centralizer (eSub hv : Set Γ)) : r ∈ eNorm hv :=
-  Subgroup.centralizer_le_normalizer _ hr
 
 end CFSG.Quasithin.KGC31
 

@@ -3,6 +3,9 @@ module
 public import CFSG.CGT.Timmesfeld75.Sec66Count
 public import CFSG.CGT.Timmesfeld75.Sec66Eight
 public import CFSG.CGT.Timmesfeld75.Sec66Stmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_5
 
 public section
 
@@ -35,7 +38,7 @@ theorem Sec6Ctx.sec66_core (h62 : Sec62) (h63 : Sec63) (hH : Sec66ThreeStep)
   have hP := hc.hy.pair
   have hTab := hP.wc.1
   have hyy : y * y = 1 := mul_self_eq_one_of_mem_classD hTab hy
-  have hxx : x * x = 1 := elemAbelian_mul_self hTab hx
+  have hxx : x * x = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTab hx
   have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right hyy
   have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hxx
   have hxD : x ∈ classD T := mem_classD_of_mem hx hx1
@@ -158,7 +161,7 @@ theorem Sec6Ctx.sec66_core (h62 : Sec62) (h63 : Sec63) (hH : Sec66ThreeStep)
     have hSab : IsElemAbelian 2 (conjSubgroup g T) := isElemAbelian_conjSubgroup hTab g
     have hy2 : y ^ 2 = 1 := by rw [pow_two]; exact hyy
     have h23S := card_commSub_mul_card_centralizer hSab hy2 hyN
-    rw [card_conjSubgroup] at h23S
+    rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup] at h23S
     have hcnt : Nat.card ↥(normIn T (conjSubgroup y T)) ≤
         Nat.card ↥(commSub y (conjSubgroup g T)) ^ 2 :=
       hc1.trans (Nat.pow_le_pow_left (Subgroup.card_le_of_le hc2) 2)
@@ -212,7 +215,7 @@ theorem sec66_of_step (h62 : Sec62) (h63 : Sec63) (hH : Sec66ThreeStep) : Sec66 
   have e : t * (k * y * k⁻¹) = k * (x * y) * k⁻¹ := by rw [hxk]; group
   have hconj : orderOf (t * (k * y * k⁻¹)) = 4 := by
     rw [e, ← h4]
-    have := orderOf_inv_mul_mul_eq k⁻¹ (x * y)
+    have := orderOf_conj_inv k⁻¹ (x * y)
     rwa [inv_inv] at this
   have hcore := hc.sec66_core h62 h63 hH ht ht1 hy' hconj
   have e2 : (x * y) ^ 2 = k⁻¹ * (t * (k * y * k⁻¹)) ^ 2 * k := by

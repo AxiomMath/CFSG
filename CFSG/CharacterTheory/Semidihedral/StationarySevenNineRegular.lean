@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Semidihedral.StationarySevenNine
 public import CFSG.CharacterTheory.Semidihedral.StationarySevenNineRows
 public import CFSG.CharacterTheory.Semidihedral.Principal.ParameterNineNonregularOrderSupport
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -95,7 +96,7 @@ theorem parameter_nine_regular_of_central_core
       Nat.card ↥(C t ⊓ Subgroup.centralizer ({(fS (s n) : G)} : Set G)) = 100 ∧
       Nat.card G = 42573600 ∧ (C t).index = 5913 := by
   have : Fintype G := Fintype.ofFinite G
-  have : Group.IsPerfect G := StationaryLayerCover.isPerfect_of_nonabelian hGnonab
+  have : Group.IsPerfect G := isPerfect_of_simple hGnonab
   have hG : ∀ U : Subgroup G, U.index ≠ 2 := RotationCongruence.index_ne_two_of_isPerfect
   obtain ⟨-, ht2, hcent, -, -, -⟩ := supplied_t_s_facts hn fS ht
   obtain ⟨basis⟩ := finiteIrreducibleCharacterBasis_exists (G := G)

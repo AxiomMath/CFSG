@@ -27,21 +27,21 @@ theorem nIdx_injective : Function.Injective nIdx := fun _ _ h =>
   toFun v := ∑ x : Coord, ((natSgn x : F) * v x) • Finsupp.single (nIdx x) 1
   map_add' v v' := by
     ext a
-    simp only [Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.coe_add, Pi.add_apply,
-      Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul, ← Finset.sum_add_distrib]
+    simp only [FunLike.coe_sum, Finset.sum_apply, FunLike.coe_add, Pi.add_apply,
+      FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, ← Finset.sum_add_distrib]
     exact Finset.sum_congr rfl fun x _ => by ring
   map_smul' c v := by
     ext a
-    simp only [Finsupp.coe_finsetSum, Finset.sum_apply, Finsupp.coe_smul, Pi.smul_apply,
+    simp only [FunLike.coe_sum, Finset.sum_apply, FunLike.coe_smul, Pi.smul_apply,
       smul_eq_mul, RingHom.id_apply, Finset.mul_sum]
     exact Finset.sum_congr rfl fun x _ => by ring
 
 @[expose] def psi : M F →ₗ[F] V F where
   toFun w x := (natSgn x : F) * w (nIdx x)
   map_add' w w' := funext fun x => by
-    simp only [Finsupp.coe_add, Pi.add_apply, mul_add]
+    simp only [FunLike.coe_add, Pi.add_apply, mul_add]
   map_smul' c w := funext fun x => by
-    simp only [Finsupp.coe_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
+    simp only [FunLike.coe_smul, Pi.smul_apply, smul_eq_mul, RingHom.id_apply]
     ring
 
 variable {F}
@@ -60,10 +60,10 @@ theorem phi_single (x : Coord) (c : F) :
 
 theorem phi_apply (v : V F) (a : Fin d4tData.d) :
     phi F v a = ∑ x : Coord, if nIdx x = a then (natSgn x : F) * v x else 0 := by
-  rw [phi, LinearMap.coe_mk, AddHom.coe_mk, Finsupp.finsetSum_apply]
+  rw [phi, LinearMap.coe_mk, AddHom.coe_mk, sum_apply]
   refine Finset.sum_congr rfl fun x _ => ?_
-  rw [Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul]
-  split_ifs <;> simp
+  rw [smul_apply, Finsupp.single_apply, smul_eq_mul]
+  split_ifs <;> simp_all
 
 theorem psi_apply (w : M F) (x : Coord) :
     psi F w x = (natSgn x : F) * w (nIdx x) := rfl
@@ -100,16 +100,16 @@ theorem phi_psi {w : M F} (hw : InBlock w) : phi F (psi F w) = w := by
     exact Finset.sum_eq_zero fun x _ => ite_eq_right (ha x)
 
 theorem InBlock.add {w w' : M F} (hw : InBlock w) (hw' : InBlock w') : InBlock (w + w') :=
-  fun a ha => by rw [Finsupp.add_apply, hw a ha, hw' a ha, add_zero]
+  fun a ha => by rw [add_apply, hw a ha, hw' a ha, add_zero]
 
 theorem InBlock.sub {w w' : M F} (hw : InBlock w) (hw' : InBlock w') : InBlock (w - w') :=
-  fun a ha => by rw [Finsupp.sub_apply, hw a ha, hw' a ha, sub_zero]
+  fun a ha => by rw [sub_apply, hw a ha, hw' a ha, sub_zero]
 
 theorem InBlock.smul {w : M F} (hw : InBlock w) (c : F) : InBlock (c • w) :=
-  fun a ha => by rw [Finsupp.smul_apply, hw a ha, smul_zero]
+  fun a ha => by rw [smul_apply, hw a ha, smul_zero]
 
 theorem inBlock_single (x : Coord) (c : F) : InBlock (Finsupp.single (nIdx x) c) :=
-  fun a ha => by rw [Finsupp.single_apply, ite_eq_right (ha x)]
+  fun a ha => by rw [Finsupp.single_apply, ite_eq_right (ha x).symm]
 
 @[expose] def nMap (u w : Coord) : V F →ₗ[F] V F where
   toFun v := v (dualC u) • Pi.single w 1 - v (dualC w) • Pi.single u 1
@@ -194,15 +194,6 @@ theorem eq_zero_of_polar_plusVec {v : V F}
   · have := h i true
     rwa [plusVec_true, polar_quadPlus_single_inl] at this
 
-omit [Field F] in
-theorem eichler_swap {K W : Type*} [Field K] [AddCommGroup W] [Module K W]
-    {Q : QuadraticForm K W} {u w : W} (hu : Q u = 0) (hw : Q w = 0) (huw : polar Q u w = 0) :
-    eichler Q u w = eichler Q w (-u) := by
-  have hwu : polar Q w (-u) = 0 := by rw [polar_neg_right, polar_comm, huw, neg_zero]
-  refine LinearEquiv.ext fun x => ?_
-  rw [eichler_apply hu huw, eichler_apply hw hwu, hw, QuadraticMap.map_neg, hu, polar_neg_right]
-  module
-
 theorem eichler_single_swap {u w : Coord} (h : cIdx u ≠ cIdx w) (c : F) :
     eichler (quadPlus 4 F) (Pi.single u 1) (c • Pi.single w 1) =
       eichler (quadPlus 4 F) (Pi.single w 1) ((-c) • Pi.single u 1) := by
@@ -214,7 +205,7 @@ theorem eichler_single_swap {u w : Coord} (h : cIdx u ≠ cIdx w) (c : F) :
       = eichler (quadPlus 4 F) (c • Pi.single u 1) (Pi.single w 1) :=
         (eichler_smul_left c _ _).symm
     _ = eichler (quadPlus 4 F) (Pi.single w 1) (-(c • Pi.single u 1)) :=
-        eichler_swap h1 (quadPlus_single w) h2
+        SeitzReduction.OmegaPilot.eichler_eq_eichler_neg h1 (quadPlus_single w) h2
     _ = _ := by rw [neg_smul]
 
 theorem E_single_natIdx (k : Fin 24) (x : Coord) :

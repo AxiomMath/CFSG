@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveEpsLines
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -96,18 +97,18 @@ theorem card_inf_centralizer_V_le {u : G} (huR : u ∈ normalizer (R : Set G))
     refine mul_mem ?_ ?_
     · rcases hfixR r hr hrfix with rfl | rfl
       · exact one_mem _
-      · exact mem_sup_left (mem_zpowers _)
+      · exact Subgroup.mem_sup_left (mem_zpowers _)
     · rcases hfixV₀ w hw hwfix with rfl | rfl
       · exact one_mem _
-      · exact mem_sup_right (mem_zpowers _)
+      · exact Subgroup.mem_sup_right (mem_zpowers _)
   have h1 := card_le_of_le hle
   have hz2 : Nat.card (zpowers z) ≤ 2 := by
     rw [Nat.card_zpowers]
     exact orderOf_le_of_pow_eq_one two_pos (by rw [sq]; exact h.mul_self (h.V₀_le hz))
   have hr2 : Nat.card (zpowers r₁) ≤ 2 := by
     rw [Nat.card_zpowers]
-    exact orderOf_le_of_pow_eq_one two_pos (by rw [sq]; exact h.mul_self (mem_sup_left hr₁))
-  have hc : r₁ * z = z * r₁ := h.comm (mem_sup_left hr₁) (h.V₀_le hz)
+    exact orderOf_le_of_pow_eq_one two_pos (by rw [sq]; exact h.mul_self (Subgroup.mem_sup_left hr₁))
+  have hc : r₁ * z = z * r₁ := h.comm (Subgroup.mem_sup_left hr₁) (h.V₀_le hz)
   have hrc : r₁ ∈ centralizer (zpowers z : Set G) := by
     rw [mem_centralizer_iff]
     intro y hy
@@ -115,7 +116,7 @@ theorem card_inf_centralizer_V_le {u : G} (huR : u ∈ normalizer (R : Set G))
     exact ((show Commute r₁ z from hc).symm.zpow_left k).eq
   have hN : zpowers r₁ ≤ normalizer (zpowers z : Set G) :=
     zpowers_le.mpr (centralizer_le_normalizer _ hrc)
-  have h2 := card_sup_mul_card_inf_of_le hN
+  have h2 := nfCard_sup_mul_card_inf hN
   have h3 : 0 < Nat.card (zpowers r₁ ⊓ zpowers z : Subgroup G) := Nat.card_pos
   have h4 : Nat.card (zpowers r₁ ⊔ zpowers z : Subgroup G) ≤ 4 := by
     have h5 : Nat.card (zpowers r₁ ⊔ zpowers z : Subgroup G) * 1 ≤ 2 * 2 := by
@@ -131,16 +132,16 @@ theorem exists_outerInvol (hP64 : Nat.card P = 64) (hVP : R ⊔ T ≤ P)
     (hε : ¬ EpsOne (R ⊔ T) P) : ∃ x z r₁ : G, OuterInvol R T V₀ P x z r₁ := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hR2 : ∀ x ∈ R, x * x = 1 := fun x hx => h.mul_self (mem_sup_left hx)
+  have hR2 : ∀ x ∈ R, x * x = 1 := fun x hx => h.mul_self (Subgroup.mem_sup_left hx)
   have hV₀2 : ∀ x ∈ V₀, x * x = 1 := fun x hx => h.mul_self (h.V₀_le hx)
   have hPV : P ≤ normalizer ((R ⊔ T : Subgroup G) : Set G) := fun n hn => (hP.le hn).1
-  obtain ⟨Q₀, hQ₀, hPQ₀⟩ := exists_isSylowOf_le hPV hP.isPGroup
+  obtain ⟨Q₀, hQ₀, hPQ₀⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hPV hP.isPGroup
   have hPQ₀' : P < Q₀ := lt_of_le_of_ne hPQ₀ fun he => hε (by
     change IsSylowOf 2 P _
     rw [he]
     exact hQ₀)
-  have hQ₁ := lt_inf_normalizer hQ₀.isPGroup hPQ₀'
-  obtain ⟨σ, hσ, hσP⟩ := IsConcreteLE.exists_of_lt hQ₁
+  have hQ₁ := CGT.PushingUpLit.T2KSW.WeakCl.lt_inf_normalizer_aux hQ₀.isPGroup hPQ₀'
+  obtain ⟨σ, hσ, hσP⟩ := exists_mem_notMem_of_lt hQ₁
   obtain ⟨hσQ, hσN⟩ := mem_inf.mp hσ
   obtain ⟨p, hp, hσp⟩ := h.exists_mul_mem_normalizer_R hP hPC hP64 (hQ₀.le hσQ)
   set σ' := σ * p with hσ'
@@ -188,7 +189,7 @@ theorem exists_outerInvol (hP64 : Nat.card P = 64) (hVP : R ⊔ T ≤ P)
       h.eq_of_le_centralizer le_sup_left (sup_le hVC (zpowers_le.mpr hC))
         (hQ₀.isPGroup.to_le (sup_le (hVP.trans hPQ₀) (zpowers_le.mpr hσ₂Q)))
     rw [← hX]
-    exact mem_sup_right (mem_zpowers _)
+    exact Subgroup.mem_sup_right (mem_zpowers _)
   have hnotV₀ : σ₂ ∉ centralizer (V₀ : Set G) := fun hC =>
     hnotC (h.mem_centralizer_of_mem_centralizer_V₀ hσ₂V' hσ₂R hσ₂2 hC)
   have hnotR : σ₂ ∉ centralizer (R : Set G) := fun hC =>
@@ -196,8 +197,8 @@ theorem exists_outerInvol (hP64 : Nat.card P = 64) (hVP : R ⊔ T ≤ P)
   have hσ₂sqV₀ : σ₂ * σ₂ ∈ centralizer (V₀ : Set G) :=
     centralizer_le (fun v hv => h.V₀_le hv) (hVC hσ₂sq)
   have hσ₂sqR : σ₂ * σ₂ ∈ centralizer (R : Set G) :=
-    centralizer_le (fun v hv => mem_sup_left hv) (hVC hσ₂sq)
-  have hV₀e : IsElemAbelian 2 V₀ := isElemAbelian_of_le h.loc.elem h.V₀_le
+    centralizer_le (fun v hv => Subgroup.mem_sup_left hv) (hVC hσ₂sq)
+  have hV₀e : IsElemAbelian 2 V₀ := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le h.loc.elem h.V₀_le
   have hcV₀ := card_inf_centralizer_of_card_four hV₀e h.card_V₀ hσ₂V₀ hσ₂sqV₀ hnotV₀
   have hcR := card_inf_centralizer_of_card_four h.elemR h.cardR hσ₂R hσ₂sqR hnotR
   have hV₀C : (V₀ ⊓ centralizer ({σ₂} : Set G) : Subgroup G) ≠ ⊥ := fun he => by
@@ -250,7 +251,7 @@ theorem exists_outerInvol (hP64 : Nat.card P = 64) (hVP : R ⊔ T ≤ P)
         _ = v * x := by rw [h2]
   refine ⟨x, z, r₁, ⟨hxsq, ?_, mul_mem hσ₂V' (le_normalizer he), mul_mem hσ₂N
     (le_normalizer (hVP he)), mul_mem hσ₂R (centralizer_le_normalizer _
-      (centralizer_le (fun v hv => mem_sup_left hv) heC)), (mem_inf.mp hz).1, hz1', ?_, ?_,
+      (centralizer_le (fun v hv => Subgroup.mem_sup_left hv) heC)), (mem_inf.mp hz).1, hz1', ?_, ?_,
     (mem_inf.mp hr₁).1, hr₁1', ?_, ?_, ?_⟩⟩
   · intro hxP
     apply hσ₂P
@@ -260,20 +261,20 @@ theorem exists_outerInvol (hP64 : Nat.card P = 64) (hVP : R ⊔ T ≤ P)
       (mem_centralizer_singleton_iff.mp (mem_inf.mp hz).2).symm
   · intro w hw hwc
     exact hfixV₀ w hw ((hxcomm w (h.V₀_le hw)).mp hwc)
-  · exact (hxcomm r₁ (mem_sup_left (mem_inf.mp hr₁).1)).mpr
+  · exact (hxcomm r₁ (Subgroup.mem_sup_left (mem_inf.mp hr₁).1)).mpr
       (mem_centralizer_singleton_iff.mp (mem_inf.mp hr₁).2).symm
   · intro r hr hrc
-    exact hfixR r hr ((hxcomm r (mem_sup_left hr)).mp hrc)
+    exact hfixR r hr ((hxcomm r (Subgroup.mem_sup_left hr)).mp hrc)
   ·
     by_contra hall
     push Not at hall
     obtain ⟨w, hw, hw1, hwz⟩ := exists_ne_one_ne h.card_V₀ hV₀2 (mem_inf.mp hz).1
     obtain ⟨q, hq, hqw⟩ := h.exists_mem_P_transvHom hP hPC hP64 (mem_inf.mp hr₁).1 hr₁1' hw
-    have hxr : x * r₁ = r₁ * x := (hxcomm r₁ (mem_sup_left (mem_inf.mp hr₁).1)).mpr
+    have hxr : x * r₁ = r₁ * x := (hxcomm r₁ (Subgroup.mem_sup_left (mem_inf.mp hr₁).1)).mpr
       (mem_centralizer_singleton_iff.mp (mem_inf.mp hr₁).2).symm
     obtain ⟨v, hv, hqv⟩ : ∃ v ∈ R ⊔ T, x * q * x⁻¹ = q * v :=
       ⟨q⁻¹ * (x * q * x⁻¹), hall q hq, by group⟩
-    have hvr : v * (r₁ : G) = r₁ * v := h.comm hv (mem_sup_left (mem_inf.mp hr₁).1)
+    have hvr : v * (r₁ : G) = r₁ * v := h.comm hv (Subgroup.mem_sup_left (mem_inf.mp hr₁).1)
     have hxw : x * w * x⁻¹ = w := by
       rw [← hqw]
       calc x * ((r₁ : G)⁻¹ * (q * r₁ * q⁻¹)) * x⁻¹ =
@@ -343,7 +344,7 @@ theorem outer_card_inf_centralizer_V₀ {u : G} (hu : ∀ w ∈ V₀, u * w * u�
 
 theorem outer_card_le_four_V {u : G} (hu : x * u ∈ P) {X : Subgroup G} (hXV : X ≤ R ⊔ T)
     (hXC : X ≤ centralizer ({u} : Set G)) : Nat.card X ≤ 4 := by
-  have hR2 : ∀ y ∈ R, y * y = 1 := fun y hy => h.mul_self (mem_sup_left hy)
+  have hR2 : ∀ y ∈ R, y * y = 1 := fun y hy => h.mul_self (Subgroup.mem_sup_left hy)
   have hVP : R ⊔ T ≤ P := hPC ▸ inf_le_left
   by_contra hX4
   push Not at hX4
@@ -354,7 +355,7 @@ theorem outer_card_le_four_V {u : G} (hu : x * u ∈ P) {X : Subgroup G} (hXV : 
     exact (card_le_of_le hle).trans
       (h.outer_card_inf_centralizer_V₀ hx fun w hw => outer_conj_V₀ hP hx hu hw)
   have hV₀N : V₀ ≤ normalizer (X : Set G) := le_normalizer_of_le h.loc.elem hXV h.V₀_le
-  have hc := card_sup_mul_card_inf_of_le hV₀N
+  have hc := nfCard_sup_mul_card_inf hV₀N
   rw [h.card_V₀, inf_comm] at hc
   have hsupV : V₀ ⊔ X ≤ R ⊔ T := sup_le h.V₀_le hXV
   have hsup16 := card_le_of_le hsupV
@@ -372,8 +373,8 @@ theorem outer_card_le_four_V {u : G} (hu : x * u ∈ P) {X : Subgroup G} (hXV : 
     nlinarith
   obtain ⟨r, hr, hr1, hrr₁⟩ := exists_ne_one_ne h.cardR hR2 hx.r_mem
   have hXN : X ≤ normalizer (V₀ : Set G) := le_normalizer_of_le h.loc.elem h.V₀_le hXV
-  have hrV : r ∈ X ⊔ V₀ := by rw [sup_comm, hsupeq]; exact mem_sup_left hr
-  obtain ⟨a, ha, w, hw, hraw⟩ := exists_mul_of_mem_sup_of_le_normalizer hV₀N hrV
+  have hrV : r ∈ X ⊔ V₀ := by rw [sup_comm, hsupeq]; exact Subgroup.mem_sup_left hr
+  obtain ⟨a, ha, w, hw, hraw⟩ := ABGTheoremB.exists_mul_of_mem_sup hV₀N hrV
   have hua : u * a * u⁻¹ = a := by
     rw [← mem_centralizer_singleton_iff.mp (hXC ha)]; group
   have hp : x * u ∈ P := hu
@@ -393,7 +394,7 @@ theorem outer_card_le_four_V {u : G} (hu : x * u ∈ P) {X : Subgroup G} (hXV : 
     have hxV₀ : ∀ y ∈ V₀, x * y * x⁻¹ ∈ V₀ := fun y hy =>
       (mem_normalizer_iff.mp (h.normalizer_le_normalizer_V₀ hx.normV) y).mp hy
     set p := x * u with hpdef
-    have h1 := P_mod hP hp (mem_sup_left hr)
+    have h1 := P_mod hP hp (Subgroup.mem_sup_left hr)
     have hup : u = x * p := by rw [hpdef, ← mul_assoc, hx.sq, one_mul]
     have e : r⁻¹ * (x * r * x⁻¹) =
         (r⁻¹ * (u * r * u⁻¹)) * (x * (r⁻¹ * (p * r * p⁻¹)) * x⁻¹)⁻¹ := by
@@ -457,7 +458,7 @@ theorem outer_card_le_four_V' {u : G} (hu : x * u ∈ P) {X : Subgroup G} (hXV :
     exact (card_le_of_le hle).trans
       (h.outer_card_inf_centralizer_V₀ hx fun w hw => outer_conj_V₀ hP hx hu hw)
   have hV₀N : V₀ ≤ normalizer (X : Set G) := le_normalizer_of_le hV'.elem hXV hV₀V'
-  have hc := card_sup_mul_card_inf_of_le hV₀N
+  have hc := nfCard_sup_mul_card_inf hV₀N
   rw [h.card_V₀, inf_comm] at hc
   have hsupV : V₀ ⊔ X ≤ V' := sup_le hV₀V' hXV
   have hsup16 := card_le_of_le hsupV
@@ -479,7 +480,7 @@ theorem outer_card_le_four_V' {u : G} (hu : x * u ∈ P) {X : Subgroup G} (hXV :
   have htriv : ∀ v ∈ V', v⁻¹ * (x * v * x⁻¹) ∈ V₀ := by
     intro v hv
     have hvX : v ∈ X ⊔ V₀ := by rw [sup_comm, hsupeq]; exact hv
-    obtain ⟨a, ha, w, hw, hvaw⟩ := exists_mul_of_mem_sup_of_le_normalizer hV₀N hvX
+    obtain ⟨a, ha, w, hw, hvaw⟩ := ABGTheoremB.exists_mul_of_mem_sup hV₀N hvX
     have hua : u * a * u⁻¹ = a := by
       rw [← mem_centralizer_singleton_iff.mp (hXC ha)]; group
     have hwu : u * w * u⁻¹ ∈ V₀ := by
@@ -511,7 +512,7 @@ theorem outer_card_le_four_V' {u : G} (hu : x * u ∈ P) {X : Subgroup G} (hXV :
   apply hpx
   have hV'N : V' ≤ normalizer ((R ⊔ T : Subgroup G) : Set G) := fun v hv => (hP.le (hV'.le hv)).1
   have hpV : p ∈ (R ⊔ T) ⊔ V' := hV'.sup ▸ hp
-  obtain ⟨v, hv, v', hv', rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hV'N hpV
+  obtain ⟨v, hv, v', hv', rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hV'N hpV
   have hxv : x * v * x⁻¹ ∈ R ⊔ T := (mem_normalizer_iff.mp hx.normV v).mp hv
   have h1 := htriv v' hv'
   have e : (v * v')⁻¹ * (x * (v * v') * x⁻¹) =
@@ -536,7 +537,7 @@ theorem outer_card_le_four_V'_of_isVprime {u : G} (hu : x * u ∈ P) {X : Subgro
     exact (card_le_of_le hle).trans
       (h.outer_card_inf_centralizer_V₀ hx fun w hw => outer_conj_V₀ hP hx hu hw)
   have hV₀N : V₀ ≤ normalizer (X : Set G) := le_normalizer_of_le hV'.elem hXV hV₀V'
-  have hc := card_sup_mul_card_inf_of_le hV₀N
+  have hc := nfCard_sup_mul_card_inf hV₀N
   rw [h.card_V₀, inf_comm] at hc
   have hsupV : V₀ ⊔ X ≤ V' := sup_le hV₀V' hXV
   have hsup16 := card_le_of_le hsupV
@@ -558,7 +559,7 @@ theorem outer_card_le_four_V'_of_isVprime {u : G} (hu : x * u ∈ P) {X : Subgro
   have htriv : ∀ v ∈ V', v⁻¹ * (x * v * x⁻¹) ∈ V₀ := by
     intro v hv
     have hvX : v ∈ X ⊔ V₀ := by rw [sup_comm, hsupeq]; exact hv
-    obtain ⟨a, ha, w, hw, hvaw⟩ := exists_mul_of_mem_sup_of_le_normalizer hV₀N hvX
+    obtain ⟨a, ha, w, hw, hvaw⟩ := ABGTheoremB.exists_mul_of_mem_sup hV₀N hvX
     have hua : u * a * u⁻¹ = a := by
       rw [← mem_centralizer_singleton_iff.mp (hXC ha)]; group
     have hwu : u * w * u⁻¹ ∈ V₀ := by
@@ -590,7 +591,7 @@ theorem outer_card_le_four_V'_of_isVprime {u : G} (hu : x * u ∈ P) {X : Subgro
   apply hpx
   have hV'N : V' ≤ normalizer ((R ⊔ T : Subgroup G) : Set G) := fun v hv => (hP.le (hV'.le hv)).1
   have hpV : p ∈ (R ⊔ T) ⊔ V' := hV'.sup ▸ hp
-  obtain ⟨v, hv, v', hv', rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hV'N hpV
+  obtain ⟨v, hv, v', hv', rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hV'N hpV
   have hxv : x * v * x⁻¹ ∈ R ⊔ T := (mem_normalizer_iff.mp hx.normV v).mp hv
   have h1 := htriv v' hv'
   have e : (v * v')⁻¹ * (x * (v * v') * x⁻¹) =
@@ -643,7 +644,7 @@ theorem outer_exists_conj_eq (hP64 : Nat.card P = 64) {u : G} (hu : x * u ∈ P)
   have hfp : x * ((f ⟨p, hPP₀ hu⟩ : ↥V₀) : G) * x⁻¹ = (f ⟨p, hPP₀ hu⟩ : ↥V₀) := by
     have h1 := transvHom_conj hx.r_mem hxr (hPP₀ hu) (hPP₀ (hxP p hu))
     rw [← h1]
-    have hpsq : p * p * r₁ = r₁ * (p * p) := h.comm (h.P_sq_mem_V hP hPC hu) (mem_sup_left hx.r_mem)
+    have hpsq : p * p * r₁ = r₁ * (p * p) := h.comm (h.P_sq_mem_V hP hPC hu) (Subgroup.mem_sup_left hx.r_mem)
     change r₁⁻¹ * (x * p * x⁻¹ * r₁ * (x * p * x⁻¹)⁻¹) = r₁⁻¹ * (p * r₁ * p⁻¹)
     rw [hxpx, inv_inv]
     congr 1
@@ -655,7 +656,7 @@ theorem outer_exists_conj_eq (hP64 : Nat.card P = 64) {u : G} (hu : x * u ∈ P)
   have hcx : x * c = c * x := by
     calc x * c = x * c * x⁻¹ * x := by group
       _ = c * x := by rw [hfp]
-  have hV₀e : IsElemAbelian 2 V₀ := isElemAbelian_of_le h.loc.elem h.V₀_le
+  have hV₀e : IsElemAbelian 2 V₀ := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le h.loc.elem h.V₀_le
   have hxV₀ : x ∈ normalizer (V₀ : Set G) := h.normalizer_le_normalizer_V₀ hx.normV
   have hcardV₀ : Nat.card (V₀ ⊓ centralizer ({x} : Set G) : Subgroup G) ^ 2 ≤ Nat.card V₀ := by
     have h1 := h.outer_card_inf_centralizer_V₀ hx (u := x) fun w _ => rfl
@@ -743,7 +744,7 @@ theorem outer_exists_conj_mul_r : ∃ r ∈ R, r⁻¹ * x * r = x * r₁ := by
     have h1 : Nat.card (R ⊓ centralizer ({x} : Set G) : Subgroup G) ≤ 2 := by
       refine (card_le_of_le hle).trans ?_
       rw [Nat.card_zpowers]
-      exact orderOf_le_of_pow_eq_one two_pos (by rw [sq]; exact h.mul_self (mem_sup_left hx.r_mem))
+      exact orderOf_le_of_pow_eq_one two_pos (by rw [sq]; exact h.mul_self (Subgroup.mem_sup_left hx.r_mem))
     rw [h.cardR]
     calc Nat.card (R ⊓ centralizer ({x} : Set G) : Subgroup G) ^ 2 ≤ 2 ^ 2 :=
           Nat.pow_le_pow_left h1 2
@@ -754,7 +755,7 @@ theorem outer_exists_conj_mul_r : ∃ r ∈ R, r⁻¹ * x * r = x * r₁ := by
 omit hIIa hV' hPC in
 theorem outer_exists_conj_mul_z {u : G} (hu : x * u ∈ P) (hu2 : u * u = 1) :
     ∃ w ∈ V₀, w⁻¹ * u * w = u * z := by
-  have hV₀e : IsElemAbelian 2 V₀ := isElemAbelian_of_le h.loc.elem h.V₀_le
+  have hV₀e : IsElemAbelian 2 V₀ := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le h.loc.elem h.V₀_le
   have hact := fun w (hw : w ∈ V₀) => outer_conj_V₀ hP hx hu hw
   have hxV₀ : x ∈ normalizer (V₀ : Set G) := h.normalizer_le_normalizer_V₀ hx.normV
   have hu' : u = x * (x * u) := by rw [← mul_assoc, hx.sq, one_mul]

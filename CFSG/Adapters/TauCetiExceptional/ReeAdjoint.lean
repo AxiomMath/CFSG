@@ -30,10 +30,10 @@ theorem adOp_single (g h : Matrix (Fin 7) (Fin 7) A) (b : Label .G2) :
 
 theorem adOp_single_apply (g h : Matrix (Fin 7) (Fin 7) A) (b x : Label .G2) :
     adOp g h (Finsupp.single b 1) x = coord (bas.symm x) (g * labMat A b * h) := by
-  rw [adOp_single, Finsupp.finsetSum_apply, Finset.sum_eq_single (bas.symm x)]
-  · rw [Finsupp.smul_apply, lab_bas_symm, Finsupp.single_eq_same, smul_eq_mul, mul_one]
+  rw [adOp_single, sum_apply, Finset.sum_eq_single (bas.symm x)]
+  · rw [smul_apply, lab_bas_symm, Finsupp.single_eq_same, smul_eq_mul, mul_one]
   · intro u _ hu
-    rw [Finsupp.smul_apply, Finsupp.single_eq_of_ne, smul_zero]
+    rw [smul_apply, Finsupp.single_eq_of_ne, smul_zero]
     intro h
     exact hu (by rw [h, ← bas_apply, Equiv.symm_apply_apply])
   · exact fun h => absurd (Finset.mem_univ _) h

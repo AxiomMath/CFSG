@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSixE32Perm
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxEightD
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveN
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -76,13 +79,10 @@ include Z
 theorem mem_normalizer_of_mem_C {x : X} (hx : x ∈ centralizer ({t} : Set X)) :
     x ∈ normalizer (M : Set X) := Z.hHN (Z.hCt hx)
 
-omit [Finite X] Z in
-theorem t_mem_C : t ∈ centralizer ({t} : Set X) := mem_centralizer_singleton_iff.mpr rfl
-
 theorem s_mem_C : s ∈ centralizer ({t} : Set X) :=
   mem_centralizer_singleton_iff.mpr Z.hst
 
-theorem t_mem_N : t ∈ normalizer (M : Set X) := Z.mem_normalizer_of_mem_C Ctx.t_mem_C
+theorem t_mem_N : t ∈ normalizer (M : Set X) := Z.mem_normalizer_of_mem_C t_mem_C
 
 theorem s_mem_N : s ∈ normalizer (M : Set X) := Z.mem_normalizer_of_mem_C Z.s_mem_C
 
@@ -99,11 +99,11 @@ private theorem orderOf_t : orderOf t = 2 :=
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   orderOf_eq_prime (by rw [pow_two]; exact Z.ht2) Z.ht1
 
-private theorem isPGroup_zpowers_t : IsPGroup 2 (zpowers t) :=
+public theorem isPGroup_zpowers_t : IsPGroup 2 (zpowers t) :=
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, Z.orderOf_t, pow_one])
 
-private theorem rhoX_eq_one_of_mem_zpowers {g : X} (hg : g ∈ zpowers t) : rhoX ρ g = 1 := by
+public theorem rhoX_eq_one_of_mem_zpowers {g : X} (hg : g ∈ zpowers t) : rhoX ρ g = 1 := by
   have hk : (⟨t, Z.t_mem_N⟩ : ↥(normalizer (M : Set X))) ∈ ρ.ker := by
     rw [MonoidHom.mem_ker, ← rhoX_of_mem Z.t_mem_N]
     exact Z.rho_t
@@ -115,7 +115,7 @@ private theorem rhoX_eq_one_of_mem_zpowers {g : X} (hg : g ∈ zpowers t) : rhoX
   rw [rhoX_of_mem k.2]
   exact MonoidHom.mem_ker.mp hk'
 
-private theorem exists_rho_even (π : Perm (Fin 9)) (hπ : π ∈ alternatingGroup (Fin 9)) :
+public theorem exists_rho_even (π : Perm (Fin 9)) (hπ : π ∈ alternatingGroup (Fin 9)) :
     ∃ c ∈ M, c ∈ centralizer ({t} : Set X) ∧ rhoX ρ c = π := by
   have hBN : zpowers t ≤ normalizer (M : Set X) := zpowers_le.mpr Z.t_mem_N
   obtain ⟨x, hxC, hxθ⟩ := Z.hρ.exists_lift_of_isPGroup (b := ⟨π, hπ⟩) hBN Z.isPGroup_zpowers_t
@@ -167,7 +167,7 @@ variable [Finite X] {M : Subgroup X} {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alter
 include Z
 
 theorem N0_odd : Odd (Nat.card (N0 M t)) := by
-  refine odd_card_of_forall_mem_odd_orderOf fun n hn => ?_
+  refine GH74.Generic.S45.odd_card_of_forall_odd_orderOf fun n hn => ?_
   simp only [N0, Subgroup.mem_inf] at hn
   obtain ⟨-, hnM, hnK⟩ := hn
   exact odd_orderOf_of_rho_eq_one Z.hρ hnM (Z.hρ.eq_one_of_mem_coreActionKernel (by norm_num) hnK)

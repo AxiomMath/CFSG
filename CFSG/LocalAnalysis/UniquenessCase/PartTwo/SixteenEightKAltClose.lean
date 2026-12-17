@@ -176,7 +176,7 @@ theorem s16k_false_of_alt_fix (h : S16gRowCtx D V₀ V L hV) {n : ℕ} (hn : 5 �
         have hZfix : ∀ z ∈ fixV (lBar V₀ V hV L),
             ((π b₀ : ↥(lBar V₀ V hV L)) : MulAut (Vtil V₀ V hV)) z = z :=
           fun z hz => (mem_fixV.1 hz) (π b₀) (π b₀).2
-        exact s16g_apply_eq_of_odd (s15_Infra_vtil_sq_eq_one V₀ V hV) hodd hpow hZfix hZmem
+        exact s16g_apply_eq_of_odd (s15_LP_vtil_sq_eq_one V₀ V hV) hodd hpow hZfix hZmem
   have hmain : ∃ a : G6.PermMod n, a ∈ G6.coreMod n ∧ a ≠ 1 ∧ a ≠ G6.allOnes n ∧
       (x ∈ fixV (lBar V₀ V hV L) ∨ ∃ m : ↥(G6.coreMod n), (m : G6.PermMod n) = a ∧
         β ⟨x, hxU⟩ = QuotientGroup.mk m) := by

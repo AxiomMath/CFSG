@@ -41,21 +41,6 @@ private theorem lk0xu7a_ggPhi_map_rootSubgroup_twistedE6 {f : ℕ}
     rw [← hc]
     exact ggPhi_pinnedX_twistedE6 f hγ c
 
-private theorem lk0xu7a_image_eq_of_componentOrbitLength_eq_one {τ : Tag}
-    {ρ : Equiv.Perm (Fin τ.rank → ℤ)} {Ψ : Set (Fin τ.rank → ℤ)}
-    (h : componentOrbitLength ρ Ψ = 1) :
-    (ρ : (Fin τ.rank → ℤ) → (Fin τ.rank → ℤ)) '' Ψ = Ψ := by
-  let S : Set ℕ := {s : ℕ | 0 < s ∧
-    (ρ : (Fin τ.rank → ℤ) → (Fin τ.rank → ℤ))^[s] '' Ψ = Ψ}
-  have hS : componentOrbitLength ρ Ψ = sInf S := rfl
-  have hne : S.Nonempty := by
-    by_contra hc
-    rw [Set.not_nonempty_iff_eq_empty] at hc
-    simp [hS, hc] at h
-  have hmem := Nat.sInf_mem hne
-  rw [← hS, h] at hmem
-  simpa [S] using hmem.2
-
 theorem excU7_orbit_data {X : Type} [Group X] {f p : ℕ} {G₀ B₁ D J : Subgroup X} {x : X}
     {R Rm : Subgroup X} (hp : p.Prime) (_hp2 : p ≠ 2)
     (P : ExcPacket Tag.E6 f p G₀ B₁ D J x R Rm) (hb : P.b = 2) :
@@ -129,7 +114,7 @@ theorem excU7_classes {X : Type} [Group X] {f p : ℕ} {G₀ B₁ D J : Subgroup
   obtain ⟨hrJ, -, hrI₂, -⟩ := twE6_twoOrbit_is_A2_pair rfl P.chiD hne.symm h2 hcard
   have hstable : (fun u => P.ρ u) '' componentRoots (P.chiAt e) iK =
       componentRoots (P.chiAt e) iK :=
-    lk0xu7a_image_eq_of_componentOrbitLength_eq_one horb
+    u1aE3i_image_eq_of_componentOrbitLength_eq_one horb
   have hsub₂ : (fun u => P.ρ u) '' P.rootsJ ⊆ componentRoots (P.chiAt e) iK := by
     rw [← hstable]
     exact Set.image_mono hsub
@@ -156,7 +141,7 @@ theorem excU7_proper {X : Type} [Group X] {f p : ℕ} {G₀ B₁ D J : Subgroup 
     have h1 : rootChar (P.coord e) (Pi.single i 1) = 1 := by
       have := hker (Pi.single i 1) (isRoot_single Tag.E6 i)
       simpa [ExcPacket.chiAt, CFSG.LieType.AlgebraicGroups.rootCharHom] using this
-    rw [rootChar_single] at h1
+    rw [RankThree.PartOne.KE.CTTorus.rootChar_single] at h1
     exact h1
   have hdiag : rootDiagUnit Tag.E6 (P.coord e) = 1 := by
     rw [hcoord]

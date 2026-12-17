@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLargeFixDefs
 public import CFSG.LocalAnalysis.StandardType.GGRCTypeADet
 import CFSG.LocalAnalysis.StandardType.GGTBTorCartan
 import CFSG.LocalAnalysis.StandardType.GGResTwoNodeIndepFrame
+import CFSG.Shared.LocalAnalysis.StandardType.GGCoxeterLabel
 
 public section
 

@@ -85,12 +85,6 @@ theorem ptL_reverse {n w : ℕ} :
     rw [List.reverse_cons, e, ptL_reverse h z, List.prod_cons, Equiv.Perm.mul_apply]
     exact ht _
 
-theorem canonK_of_permOK {n w p q : ℕ} (hs : szOK n w = true)
-    (h : permOK n w (mask w) (n * w) p q = true) : canonK n w (mask w) (n * w) p = true := by
-  refine (bAnd_iff _ _).2 ⟨hs, (bAnd_iff _ _).2 ⟨?_, range_of_permOK h⟩⟩
-  unfold permOK at h
-  exact ((bAnd_iff _ _).1 h).1
-
 theorem forall_of_prodLazyK' {n w kS kO nb BP : ℕ} {PS PSI LR TR TRI : ℕ → ℕ}
     {SA : Array (Array ℕ)} {base : Array ℕ} {W : Array (List ℤ)} {f : List ℕ → Bool}
     (hb : Binds n w PS kS nb BP SA base)
@@ -181,7 +175,7 @@ theorem forall_of_prodLazyK' {n w kS kO nb BP : ℕ} {PS PSI LR TR TRI : ℕ →
   refine ⟨((List.range nb).map T).reverse, fun t ht => ?_, fun z => ?_, ?_⟩
   · obtain ⟨j, hj, rfl⟩ := List.mem_map.1 (List.mem_reverse.1 ht)
     exact (hTj j (List.mem_range.1 hj)).2.1
-  · rw [Raw.Orb.unpack_get z.2, prodL, pg_foldl hn32 _ _ _ z.2, CFSG.KS.PF.pg_pidn hn24 hw' z.2]
+  · rw [SporSch.unpack_getT z.2, prodL, pg_foldl hn32 _ _ _ z.2, CFSG.KS.PF.pg_pidn hn24 hw' z.2]
     have e : x = ((List.range nb).map fun j =>
         CFSG.Certificates.ChainArrays.levT n SA base j (κ j)).prod := by
       rw [hx']

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotKindsX
+import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma34Basic
 
 public section
 
@@ -100,7 +101,7 @@ theorem hr8FieldKind_or_hr8SwapKind_X (hGLS : GLS3OddLieAutComponentsInput)
     (D := modelToG e (su6Levi σ)) rfl
   obtain ⟨h1, -⟩ := commutator_ne_bot_of_le_sup_conj (mk_mul_self_eq_one_2E6 htX ht) hDKK
     (mk_mem_centralizer_map_subgroupOf_2E6 htX hDt)
-    (commutator_eq_self_of_isQuasisimple' hcomp.2.2) (ne_bot_of_isQuasisimple hcomp.2.2)
+    (AGLEmbedding.commutator_eq_self_of_open_isQuasisimple hcomp.2.2) (ne_bot_of_isQuasisimple hcomp.2.2)
   rcases hrow with ⟨hKt, -⟩ | ⟨hne, hcomm, hZ, hφ⟩
   · exact Or.inl ⟨htX, Kc, hKc, by rw [commutator_comm]; exact h1, hKt⟩
   · exact Or.inr ⟨htX, Kc, hKc, hDKK, hne, hcomm, hZ, hφ⟩

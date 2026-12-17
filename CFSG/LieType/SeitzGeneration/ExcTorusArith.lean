@@ -2,21 +2,14 @@ module
 
 public import Mathlib.RingTheory.Polynomial.Cyclotomic.Eval
 public import Mathlib.NumberTheory.Multiplicity
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
 namespace CFSG.LieType.SeitzGeneration
 
 open Polynomial
-
-theorem dvd_pow_sub_one_iff_orderOf {p q e d : ℕ} (hq : 1 ≤ q) (he : orderOf (q : ZMod p) = e) :
-    p ∣ q ^ d - 1 ↔ e ∣ d := by
-  rw [← he, orderOf_dvd_iff_pow_eq_one, ← ZMod.natCast_eq_zero_iff,
-    Nat.cast_sub (Nat.one_le_pow _ _ hq), sub_eq_zero]
-  simp
-
-theorem ordProj_eq_one_of_not_dvd' {p n : ℕ} (h : ¬ p ∣ n) : p ^ n.factorization p = 1 := by
-  rw [Nat.factorization_eq_zero_of_not_dvd h, pow_zero]
 
 theorem orderOf_natCast_ne_zero {p q : ℕ} (hp : p.Prime) (hpq : ¬ p ∣ q) :
     orderOf (q : ZMod p) ≠ 0 := by
@@ -30,7 +23,7 @@ theorem orderOf_natCast_ne_zero {p q : ℕ} (hp : p.Prime) (hpq : ¬ p ∣ q) :
 
 theorem ordProj_pow_sub_one_of_not_dvd {p q e d : ℕ} (hq : 1 ≤ q)
     (he : orderOf (q : ZMod p) = e) (hd : ¬ e ∣ d) : p ^ (q ^ d - 1).factorization p = 1 :=
-  ordProj_eq_one_of_not_dvd' fun h => hd ((dvd_pow_sub_one_iff_orderOf hq he).1 h)
+  ordProj_eq_one fun h => hd ((dvd_pow_sub_one_iff_orderOf hq he).1 h)
 
 theorem ordProj_pow_sub_one_of_dvd {p q e k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpq : ¬ p ∣ q)
     (hq : 2 ≤ q) (he : orderOf (q : ZMod p) = e) (hk : k ≠ 0) :
@@ -106,7 +99,7 @@ theorem ordProj_cyclotomic_eval {p q e : ℕ} (hp : p.Prime) (hq : 2 ≤ q)
   have hs : S.natAbs ≠ 0 := fun h => hN0 (by rw [hN, h, mul_zero])
   have hSp' : ¬ p ∣ S.natAbs := fun h => hSp (Int.natCast_dvd.2 h)
   conv_rhs => rw [hN]
-  rw [Nat.ordProj_mul p hn1 hs, ordProj_eq_one_of_not_dvd' hSp', mul_one]
+  rw [Nat.ordProj_mul p hn1 hs, ordProj_eq_one hSp', mul_one]
 
 theorem ordProj_cyclotomic_pow_mul_eval {p q e m : ℕ} (hp : p.Prime) (hq : 2 ≤ q)
     (he : orderOf (q : ZMod p) = e) (he0 : e ≠ 0) {R : ℤ[X]} (hR : ¬ (p : ℤ) ∣ R.eval (q : ℤ)) :
@@ -118,8 +111,8 @@ theorem ordProj_cyclotomic_pow_mul_eval {p q e m : ℕ} (hp : p.Prime) (hq : 2 �
     rw [Int.natAbs_eq_zero.1 h]
     exact dvd_zero _)
   rw [eval_mul, eval_pow, Int.natAbs_mul, Int.natAbs_pow, Nat.ordProj_mul p (pow_ne_zero m hΦ) hR0,
-    Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul, pow_mul', ← ordProj_cyclotomic_eval hp
-      hq he he0, ordProj_eq_one_of_not_dvd' (fun h => hR (Int.natCast_dvd.2 h)), mul_one]
+    Nat.factorization_pow, smul_apply, smul_eq_mul, pow_mul', ← ordProj_cyclotomic_eval hp
+      hq he he0, ordProj_eq_one (fun h => hR (Int.natCast_dvd.2 h)), mul_one]
 
 theorem prod_ordProj_pow_sub_one {p q e : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpq : ¬ p ∣ q)
     (hq : 2 ≤ q) (he : orderOf (q : ZMod p) = e) (D : List ℕ)
@@ -136,7 +129,7 @@ theorem prod_ordProj_pow_sub_one {p q e : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h
       obtain ⟨k, rfl⟩ := hed
       have he0 : e ≠ 0 := fun h => hd0 (by rw [h, zero_mul])
       have hk : k ≠ 0 := fun h => hd0 (by rw [h, mul_zero])
-      have hk1 : p ^ k.factorization p = 1 := ordProj_eq_one_of_not_dvd' (by
+      have hk1 : p ^ k.factorization p = 1 := ordProj_eq_one (by
         simpa [Nat.mul_div_cancel_left _ (Nat.pos_of_ne_zero he0)] using hpd)
       rw [ordProj_pow_sub_one_of_dvd hp hp2 hpq hq he hk, hk1, mul_one,
         List.filter_cons_of_pos (by simp), List.length_cons, pow_succ,

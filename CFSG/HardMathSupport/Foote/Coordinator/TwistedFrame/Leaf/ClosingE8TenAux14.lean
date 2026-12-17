@@ -135,8 +135,8 @@ theorem pair_pos1 {β₀ β₁ : Fin Tag.E8.rank → ℤ} (h₀ : β₀ ∈ Deg1
     change (gE D)⁻¹ * (gE D * (pinnedX Tag.E8 D.L β₀ s * pinnedX Tag.E8 D.L β₁ d) *
       (gE D)⁻¹) * gE D = _
     group
-  have hQ0 := pinnedX_mem_Qθ_of_mem_Deg1 h₀ s
-  have hQ1 := pinnedX_mem_Qθ_of_mem_Deg1 h₁ d
+  have hQ0 := IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 h₀ s
+  have hQ1 := IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 h₁ d
   refine ⟨?_, ?_⟩
   · show (toSetup D H).h⁻¹ * baseChangeGL (algebraMap K D.L) l * (toSetup D H).h ∈ Qθ Tag.E8 D.L
     rw [e]

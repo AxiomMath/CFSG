@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.TwistDce3.Cover
 public import CFSG.Certificates.Kernel.TwistDce3.Words
 public import CFSG.Certificates.Kernel.TwistDce2.RelsSound
 import CFSG.Certificates.Kernel.TwistDce.Core
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Prelude
 
 public section
 
@@ -16,20 +18,6 @@ open CFSG.KC.TwDce2 hiding evP isOne tStep posStep walkRun walkOK recOK foldStep
   lettersOK coverK coverRange relsOK fixAll stabRange
 open CFSG.KC.TwDce3 CFSG.KC.YModel
 open CFSG.Certificates.TwDce.Words (sB_eq)
-open CFSG.Certificates.TwDce2.Words (kandB_iff)
-
-private theorem fld_one_iff (m p : ℕ) : fld m p 1 = 1 ↔ m.testBit p = true := by
-  unfold fld
-  change (m >>> p) &&& 1 = 1 ↔ _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.testBit_eq_decide_div_mod_eq,
-    decide_eq_true_iff]
-
-private theorem testBit_lor_shl (m x q : ℕ) :
-    (Nat.lor m (Nat.shiftLeft 1 x)).testBit q = true ↔ m.testBit q = true ∨ q = x := by
-  change (m ||| (1 <<< x)).testBit q = true ↔ _
-  rw [Nat.testBit_or, Nat.shiftLeft_eq, Nat.one_mul, Nat.testBit_two_pow, Bool.or_eq_true,
-    decide_eq_true_iff]
-  exact or_congr_right eq_comm
 
 theorem memN_sound {r : ℕ} : ∀ {G : List ℕ}, CFSG.KC.LaneChain.memN r G = true → r ∈ G
   | [], h => absurd h Bool.false_ne_true
@@ -51,7 +39,7 @@ private theorem natRec_and {P : ℕ → Bool} : ∀ n,
   | succ n ih =>
     intro h c hc
     change andB _ (P n) = true at h
-    rw [kandB_iff] at h
+    rw [KC.KDenseP.rpAnd] at h
     rcases Nat.lt_succ_iff_lt_or_eq.1 hc with hc | rfl
     · exact ih h.1 c hc
     · exact h.2
@@ -123,21 +111,21 @@ theorem coverLoop_sound {PB : ℕ} {F : ℕ → ℕ} {INVM : ℕ} {RD RW : ℕ �
   | cons e L ih =>
     intro mask h hinit
     rw [coverLoop_cons] at h
-    simp only [sB_eq, CFSG.Certificates.TwDce.Core.brec_eq] at h
+    simp only [sB_eq, bool_rec_eq] at h
     split_ifs at h with he
-    · simp only [kandB_iff] at h
+    · simp only [KC.KDenseP.rpAnd] at h
       obtain ⟨⟨hf, hfa, hk, hnd⟩, h⟩ := h
       refine ih _ h (fun q hq => ?_)
-      rcases (testBit_lor_shl _ _ _).1 hq with hq | rfl
+      rcases (testBit_set _ _ _).1 hq with hq | rfl
       · exact hinit q hq
       · exact ⟨_, Nat.blt_eq.mp hf, hfa, Nat.eq_of_beq_eq_true hk, memN_sound hnd, [],
           by simp, rfl⟩
-    · simp only [kandB_iff] at h
+    · simp only [KC.KDenseP.rpAnd] at h
       obtain ⟨⟨hst, hb⟩, h⟩ := h
       obtain ⟨f, hf, hfa, hk, hnd, cs, hcs, hq0⟩ :=
-        hinit _ ((fld_one_iff _ _).1 (Nat.eq_of_beq_eq_true hb))
+        hinit _ ((TwDce2.fld_one_iff _ _).1 (Nat.eq_of_beq_eq_true hb))
       refine ih _ h (fun q hq => ?_)
-      rcases (testBit_lor_shl _ _ _).1 hq with hq | rfl
+      rcases (testBit_set _ _ _).1 hq with hq | rfl
       · exact hinit q hq
       · refine ⟨f, hf, hfa, hk, hnd, cs ++ [fld e 1 (ones 21)], fun c hc => ?_, ?_⟩
         · rcases List.mem_append.1 hc with hc | hc
@@ -170,11 +158,11 @@ theorem lettersOK_sound {PB : ℕ} {F : ℕ → ℕ} {INVM NL NP : ℕ}
     (Nat.rec (motive := fun _ => Bool) true
       (fun x acc2 => andB acc2 (sB (fieldAt PB (F c) x) (fun y =>
         andB (Nat.blt y NP) (Nat.beq (fieldAt PB (F (ivL INVM c)) y) x)))) NP)) NL h c hc
-  rw [kandB_iff, Nat.blt_eq] at h1
+  rw [KC.KDenseP.rpAnd, Nat.blt_eq] at h1
   refine ⟨h1.1, fun x hx => ?_⟩
   have h2 := natRec_and (P := fun x => sB (fieldAt PB (F c) x) (fun y =>
     andB (Nat.blt y NP) (Nat.beq (fieldAt PB (F (ivL INVM c)) y) x))) NP h1.2 x hx
-  rw [sB_eq, kandB_iff, Nat.blt_eq] at h2
+  rw [sB_eq, KC.KDenseP.rpAnd, Nat.blt_eq] at h2
   exact ⟨h2.1, Nat.eq_of_beq_eq_true h2.2⟩
 
 theorem fixAll_sound {PB : ℕ} {F : ℕ → ℕ} {NP v : ℕ} (h : fixAll PB F NP v = true) :
@@ -188,7 +176,7 @@ theorem relsOK_sound {PB : ℕ} {F : ℕ → ℕ} {NP : ℕ} : ∀ {ws : List (L
   | w :: ws, h, hl => by
     change andB (andB (codesOK w) (sB (codesW w) (fun v => fixAll PB F NP v)))
       (relsOK PB F NP ws) = true at h
-    rw [kandB_iff, kandB_iff, sB_eq] at h
+    rw [KC.KDenseP.rpAnd, KC.KDenseP.rpAnd, sB_eq] at h
     obtain ⟨⟨h1, h2⟩, h3⟩ := h
     intro v hv
     rcases List.mem_cons.1 hv with rfl | hv

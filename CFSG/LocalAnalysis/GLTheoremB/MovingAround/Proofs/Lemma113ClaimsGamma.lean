@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma113ClaimsCtx
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -21,7 +22,7 @@ theorem mem_normalizer_E (c : Ctx E A e K Q)
     (hB : ¬ Subgroup.normalizer (E : Set G) ≤
       Subgroup.normalizer ((Subgroup.zpowers e : Subgroup G) : Set G))
     {q : G} (hq : q ∈ Q) : q ∈ Subgroup.normalizer (E : Set G) := by
-  apply mem_normalizer_of_conj_le
+  apply mem_normalizer_of_forall_conj_mem
   intro y hy
   have h1 : q * y * q⁻¹ * y⁻¹ ∈ E := c.Q0_le_E (c.comm_mem_Q0 hB q hq y (c.hEQ hy))
   have h2 : q * y * q⁻¹ = (q * y * q⁻¹ * y⁻¹) * y := by group
@@ -32,7 +33,7 @@ theorem exists_mul_of_mem_Q (c : Ctx E A e K Q)
     (hB : ¬ Subgroup.normalizer (E : Set G) ≤
       Subgroup.normalizer ((Subgroup.zpowers e : Subgroup G) : Set G))
     {w : G} (hwQ : w ∈ Q) : ∃ z ∈ E, ∃ a ∈ A, z * a = w := by
-  obtain ⟨b, hbA, hbE⟩ := IsConcreteLE.not_le_iff_exists.1 c.hAnE
+  obtain ⟨b, hbA, hbE⟩ := not_le_iff_exists_mem_notMem.1 c.hAnE
   have hb3 : b ^ 3 = 1 := c.hAel.2 b hbA
   have hb1 : b ≠ 1 := fun h => hbE (h ▸ E.one_mem)
   have hbQ : b ∈ Q := c.hAQ hbA
@@ -69,8 +70,8 @@ theorem cube_mul_eq_one (c : Ctx E A e K Q)
     have h2 : d = (z * a * z⁻¹ * a⁻¹)⁻¹ := by rw [hd]; group
     rw [h2]
     exact A.inv_mem h1
-  have hda : d * a = a * d := Lemma113f.comm_of_isElemAbelian c.hAel hdA haA
-  have hdz : d * z = z * d := Lemma113f.comm_of_isElemAbelian c.hEel hdE hzE
+  have hda : d * a = a * d := RankThreeUC.S15.tiPair_comm c.hAel hdA haA
+  have hdz : d * z = z * d := RankThreeUC.S15.tiPair_comm c.hEel hdE hzE
   have h1 : a * z * a⁻¹ = d * z := by rw [hd]; group
   have had : a * d * a⁻¹ = d := by rw [← hda]; group
   have h2 : a * a * z * (a * a)⁻¹ = d * d * z := by

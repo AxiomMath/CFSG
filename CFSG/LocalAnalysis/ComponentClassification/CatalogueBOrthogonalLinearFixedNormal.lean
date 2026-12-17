@@ -78,7 +78,7 @@ theorem normal_subgroup_pComponent_quasisimple (N : Subgroup X) [N.Normal]
   have himage := CatalogueBAlternating.pComponent_of_normal_subgroup p N L hL
   have hquasi := hX (L.map N.subtype) himage
   exact CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv (L.equivMapOfInjective N.subtype N.subtype_injective)
+    (Open.IsQuasisimple.of_mulEquiv (L.equivMapOfInjective N.subtype N.subtype_injective)
       (CatalogueBAlternating.quasisimple_iff_native.mp hquasi))
 
 theorem normal_fixed_pComponent_quasisimple (N : Subgroup X) [N.Normal]

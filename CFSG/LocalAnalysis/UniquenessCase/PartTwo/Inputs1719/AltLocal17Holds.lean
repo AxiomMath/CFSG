@@ -13,6 +13,11 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.AutFactsU33
 public import CFSG.GroupTheory.PermSylowTwo.Alt
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen2
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15420Config
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -35,7 +40,7 @@ theorem k_L33Local_holds : K_L33Local := by
   have hKnoncomm : ∃ x y : ↥K, x * y ≠ y * x :=
     CFSG.Quasithin.H13.InspA312.exists_noncomm_of_isPSL hKpsl
   have hKcenter : Subgroup.center ↥K = ⊥ :=
-    CFSG.Quasithin.EmptyFaithfulMultiple.F618Comp.center_eq_bot_of_isSimpleGroup hKnoncomm
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hKnoncomm
   have hSylY' : IsSylowTwoOf S ⊤ := hSylY
   set T : Subgroup Y := S ⊓ K with hTdef
   have hTsyl : IsSylowTwoOf T K := by
@@ -120,7 +125,7 @@ theorem k_U33SThreePair_holds :
     CFSG.Quasithin.H13.InspA312.exists_noncomm_of_isPSU hKpsu
   have : IsSimpleGroup ↥K := CFSG.Quasithin.H13.InspA312.isSimpleGroup_of_isPSU hKpsu
   have hKcenter : Subgroup.center ↥K = ⊥ :=
-    CFSG.Quasithin.EmptyFaithfulMultiple.F618Comp.center_eq_bot_of_isSimpleGroup hKnoncomm
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hKnoncomm
   have hSylY' : IsSylowTwoOf S ⊤ := hSylY
   set T : Subgroup Y := S ⊓ K with hTdef
   have hTsyl : IsSylowTwoOf T K := by
@@ -132,9 +137,9 @@ theorem k_U33SThreePair_holds :
       hKpsu
   let TK : Subgroup ↥K := T.subgroupOf K
   have hTKtop : IsSylowTwoOf TK ⊤ :=
-    CFSG.GroupTheory.PermSylowTwo.isSylowTwoOf_subgroupOf_top hTsyl
+    Quasithin.isSylowTwoOf_subgroupOf_top'' hTsyl
   have hT'syl : IsSylowTwoOf (TK.map e.toMonoidHom) ⊤ := by
-    have h := CFSG.GroupTheory.PermSylowTwo.isSylowTwoOf_map_mulEquiv e hTKtop
+    have h := H13.isSylowTwoOf_map_mulEquiv614 e hTKtop
     simpa using h
   obtain ⟨k, -, hk⟩ :=
     (CFSG.QuasithinUnique.Setup.X6.isSylowTwoOf_iff_isSylowOf.1 hT'syl).exists_mem_conj
@@ -190,8 +195,8 @@ theorem k_U33SThreePair_holds :
     have h1 : BK.map e'.toMonoidHom =
         Subgroup.centralizer (centerOf (TK.map e'.toMonoidHom) : Set U33G) := by
       change (Subgroup.centralizer (centerOf TK : Set ↥K)).map e'.toMonoidHom = _
-      rw [← CFSG.Quasithin.centralizer_map_equiv e' (centerOf TK),
-        ← CFSG.Quasithin.centerOf_map_equiv e' TK]
+      rw [← fiCentralizer_map_mulEquiv e' (centerOf TK),
+        ← R3c11.centerOf_map e' TK]
     rw [h1, hTeq, hBcen]
   have hBKcard : Nat.card ↥BK = 96 := by
     have h := Subgroup.card_map_of_injective (f := e'.toMonoidHom) e'.injective (K := BK)
@@ -238,9 +243,9 @@ theorem k_U33SThreePair_holds :
     intro s hs
     have hcenterfix : (centerOf TK).map (MulAut.conjNormal (H := K) s).toMonoidHom =
         centerOf TK := by
-      rw [← CFSG.Quasithin.centerOf_map_equiv (MulAut.conjNormal (H := K) s) TK,
+      rw [← R3c11.centerOf_map (MulAut.conjNormal (H := K) s) TK,
         hTKfix s hs]
-    have h1 := CFSG.Quasithin.centralizer_map_equiv (MulAut.conjNormal (H := K) s)
+    have h1 := fiCentralizer_map_mulEquiv (MulAut.conjNormal (H := K) s)
       (centerOf TK)
     change (Subgroup.centralizer (centerOf TK : Set ↥K)).map
       (MulAut.conjNormal (H := K) s).toMonoidHom = _
@@ -446,7 +451,7 @@ theorem k_U33Local_holds :
     CFSG.Quasithin.H13.InspA312.exists_noncomm_of_isPSU hKpsu
   have : IsSimpleGroup ↥K := CFSG.Quasithin.H13.InspA312.isSimpleGroup_of_isPSU hKpsu
   have hKcenter : Subgroup.center ↥K = ⊥ :=
-    CFSG.Quasithin.EmptyFaithfulMultiple.F618Comp.center_eq_bot_of_isSimpleGroup hKnoncomm
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hKnoncomm
   have hSylY' : IsSylowTwoOf S ⊤ := hSylY
   set T : Subgroup Y := S ⊓ K with hTdef
   have hTsyl : IsSylowTwoOf T K := by
@@ -456,7 +461,7 @@ theorem k_U33Local_holds :
   have hpair := k_U33SThreePair_holds (Y := Y) (K := K) (S := S)
   obtain ⟨P₁, P₂, hSP₁, hSP₂, hsup, hbar₁, hbar₂⟩ := hpair hKY' hLie
   have hSylP₁ : IsSylowTwoOf S P₁ :=
-    CFSG.Quasithin.EmptyFaithfulMultiple.L15420.isSylowTwoOf_of_le_of_le hSylY' hSP₁ le_top
+    H13.F431.D4q.Out.isSylowTwoOf_of_le_of_le hSylY' hSP₁ le_top
   have hO2le : pCoreOf 2 P₁ ≤ S :=
     CFSG.Quasithin.pCoreOf_le_of_isSylowTwoOf hSylP₁
   have hperm3 : Nat.card (Equiv.Perm (Fin 3)) = 6 := by

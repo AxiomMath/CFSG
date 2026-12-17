@@ -22,6 +22,7 @@ public import CFSG.GH74.Generic.S1.TLeafA
 public import CFSG.GH74.Generic.S1.TLeafBar
 public import CFSG.GroupTheory.Fitting.CoprimeAutomorphisms
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieAlt
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -38,7 +39,7 @@ theorem ivk93w_l2 : ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f →
     Ivk93WEmpty (fun X _ => LieModel X .PSL 2 p f) := by
   intro p f hp hp2 hf J _ _ hJ x q B h _
   obtain ⟨k, _, _, hkcard, ⟨e⟩⟩ :=
-    CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hJ
+    LocalAnalysis.ComponentInitial.LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hJ
   have hπ := ivk95x_isCentralQuot_of_equiv e
   obtain ⟨g, hg, hgc, -⟩ := hπ.lift_involution h.ord
   rw [← hg] at h
@@ -65,7 +66,7 @@ theorem ivk93w_l216 :
 theorem ivk93w_u34 :
     Ivk93WEmpty (fun X _ => LieModel X .PSU 3 2 2) := by
   intro J _ _ hJ x q B h _
-  have hS := CFSG.GH74.Generic.stated_of_lieModel_PSU hJ
+  have hS := Generic.BProg.B2.T4.T4OutCore.stated_PSU hJ
   obtain ⟨e⟩ := (RankTwoShapes.statedClassicalModel_PSU_three_two_iff J 2 le_rfl).1 hS
   have hB : BenderType J 2 3 _ := .unitary 2 le_rfl e
   have hcard := bender_card_centralizer_involution hB h.mul_self_eq_one h.ne_one
@@ -88,7 +89,7 @@ theorem ivk93w_sz8 :
 theorem ivk93w_l34 :
     Ivk93WEmpty (fun X _ => LieModel X .PSL 3 2 2) := by
   intro J _ _ hJ x q B h _
-  have hst := CFSG.GH74.Generic.stated_of_lieModel_PSL hJ
+  have hst := Generic.BProg.B2.T4.T4OutCore.stated_PSL hJ
   obtain ⟨θ⟩ := nonempty_equiv_of_stated J hst
   have hcard := GHInv.card_centralizer_eq_centralizerIn S42 θ x
   have hx2 : orderOf ((θ x : ↥S42) : Equiv.Perm (Fin 42)) = 2 := by

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.H13.L32A768c
 public import CFSG.Quasithin.SteinbergCBAlternatingAut
 public import CFSG.LocalAnalysis.QuasithinUnique.CatalogBridgeLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -13,19 +15,9 @@ open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
 
-theorem center_sl24_eq_bot : Subgroup.center SL(2, F4) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hA'⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  rw [Fintype.card_fin] at hr
-  rw [Subgroup.mem_bot]
-  ext i j
-  rw [← hA', f4_sq_eq_one r hr]
-  simp [Matrix.one_apply]
-
 theorem card_mulAut_sl24 : Nat.card (MulAut SL(2, F4)) = 120 := by
   have := isSimpleGroup_sl24
-  obtain ⟨e⟩ := nonempty_mulEquiv_alternatingGroup_five_of_card_sixty card_sl24
+  obtain ⟨e⟩ := nonempty_mulEquiv_alternatingGroup_five_of_card_sixty CFSG.Quasithin.H13.L32A.card_SL_two_F4
   have e5 : Equiv.Perm (Fin 5) ≃* MulAut (alternatingGroup (Fin 5)) :=
     MulEquiv.ofBijective (SteinbergCB.conjPerm 5) ⟨SteinbergCB.conjPerm_injective (by norm_num),
       SteinbergCB.conjPerm_surjective (Or.inl rfl)⟩
@@ -190,7 +182,7 @@ theorem inf_dK_le (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14_7_63
   have hTK : T ≤ Subgroup.normalizer (kz T V : Set G) := hTH.trans (le_normalizer_oTwoUpper _)
   have hHK : hz T V ≤ mK T V := le_normalizer_oTwoUpper _
   have hN : hz T V ≤ Subgroup.normalizer ((hz T V ⊓ dK T V : Subgroup G) : Set G) := fun g hg =>
-    mem_normalizer_inf_of_mem (Subgroup.le_normalizer hg) (mK_le_normalizer_dK (hHK hg))
+    mem_normalizer_inf_of (Subgroup.le_normalizer hg) (mK_le_normalizer_dK (hHK hg))
   have hp : IsPGroup 2 ↥(hz T V ⊓ dK T V) := by
     rintro ⟨c, hc⟩
     obtain ⟨hcH, hcD⟩ := Subgroup.mem_inf.mp hc
@@ -200,7 +192,7 @@ theorem inf_dK_le (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14_7_63
     obtain ⟨t, ht, k, hk, rfl⟩ := hcH'
     obtain ⟨n, hn⟩ := h.fsu.sylow.1 ⟨t, ht⟩
     have ht2 : t ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
-    obtain ⟨k', hk', e⟩ := pow_mul_mem_of_le_normalizer (hTK ht) hk (2 ^ n)
+    obtain ⟨k', hk', e⟩ := CFSG.pow_mul_mem_of_normalizes (hTK ht) hk (2 ^ n)
     rw [ht2, one_mul] at e
     have hk'D : k' ∈ dK T V := e ▸ pow_mem hcD _
     obtain ⟨m, hm⟩ := (pCoreOf_isPGroup 2 (kz T V))

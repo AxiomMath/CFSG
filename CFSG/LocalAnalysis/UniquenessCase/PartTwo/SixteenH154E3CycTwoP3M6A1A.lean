@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154CritExcZ3G
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3Z3Nine
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -29,7 +30,7 @@ theorem s16h_e3_CycTwoP3M6_noncyclic (D : Data G) (S : s16h_Std D)
   have hc136 : Conc4_136 D V₀ V h.hyp151.isElemAbelian L := hc
   obtain ⟨E, hEM, hEea, hEcard⟩ :=
     c23_exists_elemAbelian_card_pow (p := 3) (M := D.M) (k := 3) hp3
-      (by rw [UC6.groupPRank_eq_pRank]; exact S.hx.three_le 3 h3mem)
+      (by rw [UniqueFourCatalog.groupPRank_eq_pRank]; exact S.hx.three_le 3 h3mem)
   let X : Subgroup G := preBarSub D.M V₀ V h.hyp151.isElemAbelian
     (centSub (wTil V₀ V h.hyp151.isElemAbelian L))
   let Q : Subgroup (MulAut (Vtil V₀ V h.hyp151.isElemAbelian)) :=
@@ -98,7 +99,7 @@ theorem s16h_e3_CycTwoP3M6_noncyclic (D : Data G) (S : s16h_Std D)
         (hc := hc136) (hLp := hLp) (hrk := hrk) (hs := hs) (h3 := h3)
     obtain ⟨P, hPle, hPe, hP9⟩ :=
       s16h_exists_elem_nine_of_Z3_six_two_nine
-        (fun w => s15_Infra_vtil_sq_eq_one V₀ V h.hyp151.isElemAbelian w)
+        (fun w => s15_LP_vtil_sq_eq_one V₀ V h.hyp151.isElemAbelian w)
         hB hLA hLp.2 hrk hfix hO2 hm htM ht2 htr hLt hQA hQea hQ9
     have hPM : P ≤ Mbar D.M V₀ V h.hyp151.isElemAbelian := hPle.trans inf_le_left
     have hP9' : 3 ^ 2 ≤ Nat.card ↥P := by

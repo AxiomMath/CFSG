@@ -16,7 +16,7 @@ theorem suzukiModel_no_order_three (m : ℕ) (hm1 : 1 ≤ m) :
         η ^ 3 = 1 ∧ η ≠ 1 := by
   have hK : Nat.card (GaloisField 2 (2 * m + 1)) = 2 ^ (2 * m + 1) :=
     GaloisField.card 2 (2 * m + 1) (by omega)
-  have hZ := CFSG.Quasithin.H13.NQCore.center_suzukiGroup_eq_bot
+  have hZ := Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot
     (a := m) (K := GaloisField 2 (2 * m + 1)) hm1 hK
   have h3 := CFSG.Quasithin.H13.QRC.not_three_dvd_card_suzukiGroup
     (a := m) (k := GaloisField 2 (2 * m + 1)) hK

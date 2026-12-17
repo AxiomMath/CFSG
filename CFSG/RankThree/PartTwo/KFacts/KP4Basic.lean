@@ -1,10 +1,15 @@
 module
 
-public import CFSG.RankThree.PartTwo.KFacts.KP4Check
 public import CFSG.LocalAnalysis.ComponentInitial.FourGroupCommuting
 public import CFSG.RankThree.LocalRank.SolvablePrimeComplementCore
 public import CFSG.GH74.GLS.Basic
 public import Certificates.Certificate18952
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22Hexads
+public meta import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22Hexads
+public meta import CFSG.RankThree.PartTwo.KFacts.KP4Data
+public import Certificates.Certificate8165
 
 public section
 
@@ -31,17 +36,11 @@ theorem tw_mem (i : Fin 4) : tw i ∈ NativeSporadic.M22 := by
   · exact y_mem
   all_goals exact x_mem
 
-theorem vA_eq_word : ∀ i : Fin 4, vA i = permWord gens (vAWord i) :=
-  Certificates.certificate18952.1
-
 theorem vA_mem (i : Fin 4) : vA i ∈ NativeSporadic.M22 :=
-  (vA_eq_word i) ▸ permWord_mem gens_mem _
-
-theorem vB_eq : ∀ i : Fin 4, vB i = (tw i)⁻¹ * vA i * tw i :=
-  Certificates.certificate18952.2.1
+  (cert18952_vA_eq_word i) ▸ permWord_mem gens_mem _
 
 theorem vB_mem (i : Fin 4) : vB i ∈ NativeSporadic.M22 := by
-  rw [vB_eq]
+  rw [cert18952_vB_eq]
   exact mul_mem (mul_mem (inv_mem (tw_mem i)) (vA_mem i)) (tw_mem i)
 
 @[expose] def lineE (i : Fin 4) : G22 := ⟨line i, line_mem i⟩
@@ -49,27 +48,6 @@ theorem vB_mem (i : Fin 4) : vB i ∈ NativeSporadic.M22 := by
 @[expose] def vAE (i : Fin 4) : G22 := ⟨vA i, vA_mem i⟩
 
 @[expose] def vBE (i : Fin 4) : G22 := ⟨vB i, vB_mem i⟩
-
-theorem perm_facts : ∀ i : Fin 4,
-    vA i * vA i = 1 ∧ vB i * vB i = 1 ∧ vA i * vB i = vB i * vA i ∧ vA i ≠ 1 ∧ vB i ≠ 1 ∧
-      vA i ≠ vB i ∧ vA i * line i = line i * vA i ∧ vB i * line i = line i * vB i ∧
-      line i ^ 3 = 1 ∧ line i ≠ 1 :=
-  Certificates.certificate18952.2.2.1
-
-theorem conj_facts :
-    ∀ i : Fin 4, x * vA i * x⁻¹ = vElem i (conjIdx 0 i) ∧
-    x * vB i * x⁻¹ = vElem i (conjIdx 1 i) ∧ y * vA i * y⁻¹ = vElem i (conjIdx 2 i) ∧
-    y * vB i * y⁻¹ = vElem i (conjIdx 3 i) :=
-  Certificates.certificate18952.2.2.2.1
-
-theorem tw_facts :
-    ∀ i : Fin 4, tw i * vA i * (tw i)⁻¹ = vA i * vB i ∧
-    tw i * vB i * (tw i)⁻¹ = vA i ∧ (tw i = x ∨ tw i = y) :=
-  Certificates.certificate18952.2.2.2.2.1
-
-theorem ofTab_lineTab :
-    ∀ i : Fin 4, ∀ p, ofTab (lineTab i) p = line i p :=
-  Certificates.certificate18952.2.2.2.2.2.1
 
 theorem coe_lineE (i : Fin 4) : ((lineE i : G22) : Perm (Fin 22)) = line i := rfl
 
@@ -80,28 +58,28 @@ theorem coe_vBE
     (i : Fin 4) : ((vBE i : G22) : Perm (Fin 22)) = vB i := rfl
 
 theorem vAE_sq
-    (i : Fin 4) : vAE i * vAE i = 1 := Subtype.ext (perm_facts i).1
+    (i : Fin 4) : vAE i * vAE i = 1 := Subtype.ext (cert18952_perm_facts i).1
 
 theorem vBE_sq
-    (i : Fin 4) : vBE i * vBE i = 1 := Subtype.ext (perm_facts i).2.1
+    (i : Fin 4) : vBE i * vBE i = 1 := Subtype.ext (cert18952_perm_facts i).2.1
 
 theorem vAE_vBE_comm (i : Fin 4) : vAE i * vBE i = vBE i * vAE i :=
-  Subtype.ext (perm_facts i).2.2.1
+  Subtype.ext (cert18952_perm_facts i).2.2.1
 
 theorem vAE_ne_one (i : Fin 4) : vAE i ≠ 1 := fun h =>
-  (perm_facts i).2.2.2.1 (congrArg Subtype.val h)
+  (cert18952_perm_facts i).2.2.2.1 (congrArg Subtype.val h)
 
 theorem vBE_ne_one (i : Fin 4) : vBE i ≠ 1 := fun h =>
-  (perm_facts i).2.2.2.2.1 (congrArg Subtype.val h)
+  (cert18952_perm_facts i).2.2.2.2.1 (congrArg Subtype.val h)
 
 theorem vAE_ne_vBE (i : Fin 4) : vAE i ≠ vBE i := fun h =>
-  (perm_facts i).2.2.2.2.2.1 (congrArg Subtype.val h)
+  (cert18952_perm_facts i).2.2.2.2.2.1 (congrArg Subtype.val h)
 
 theorem lineE_cube (i : Fin 4) : lineE i ^ 3 = 1 :=
-  Subtype.ext (perm_facts i).2.2.2.2.2.2.2.2.1
+  Subtype.ext (cert18952_perm_facts i).2.2.2.2.2.2.2.2.1
 
 theorem lineE_ne_one (i : Fin 4) : lineE i ≠ 1 := fun h =>
-  (perm_facts i).2.2.2.2.2.2.2.2.2 (congrArg Subtype.val h)
+  (cert18952_perm_facts i).2.2.2.2.2.2.2.2.2 (congrArg Subtype.val h)
 
 theorem orderOf_lineE (i : Fin 4) : orderOf (lineE i) = 3 :=
   orderOf_eq_prime (lineE_cube i) (lineE_ne_one i)
@@ -114,21 +92,13 @@ theorem X_mem_P0 : X ∈ P0 := subset_closure (Set.mem_insert _ _)
 
 theorem Y_mem_P0 : Y ∈ P0 := subset_closure (Set.mem_insert_of_mem _ rfl)
 
-theorem line_eq : ∀ i : Fin 4, line i = x ^ lineA i * y ^ lineB i :=
-  Certificates.certificate18952.2.2.2.2.2.2.1
-
 theorem lineE_eq
     (i : Fin 4) : lineE i = X ^ lineA i * Y ^ lineB i :=
-  Subtype.ext (line_eq i)
+  Subtype.ext (cert18952_line_eq i)
 
 theorem lineE_mem_P0 (i : Fin 4) : lineE i ∈ P0 := by
   rw [lineE_eq]
   exact P0.mul_mem (P0.pow_mem X_mem_P0 _) (P0.pow_mem Y_mem_P0 _)
-
-theorem pow_mul_pow_cases :
-    ∀ a b : Fin 3, (a, b) ≠ (0, 0) → ∃ i : Fin 4,
-    x ^ (a : ℕ) * y ^ (b : ℕ) = line i ∨ x ^ (a : ℕ) * y ^ (b : ℕ) = line i ^ 2 :=
-  Certificates.certificate18952.2.2.2.2.2.2.2
 
 theorem exists_line_of_mem {c : G22} (hc : c ∈ P0) (hc1 : c ≠ 1) :
     ∃ i : Fin 4, c = lineE i ∨ c = lineE i ^ 2 := by
@@ -138,25 +108,10 @@ theorem exists_line_of_mem {c : G22} (hc : c ∈ P0) (hc1 : c ≠ 1) :
     simp only [Prod.mk.injEq, Fin.ext_iff, Fin.val_zero] at h
     obtain ⟨rfl, rfl⟩ := h
     exact hc1 (by simp)
-  obtain ⟨i, hi⟩ := pow_mul_pow_cases ⟨a, ha⟩ ⟨b, hb⟩ hab
+  obtain ⟨i, hi⟩ := cert18952_pow_mul_pow_cases ⟨a, ha⟩ ⟨b, hb⟩ hab
   refine ⟨i, hi.imp (fun h => Subtype.ext ?_) (fun h => Subtype.ext ?_)⟩
   · exact h
   · exact h
-
-theorem centralizer_sq_eq {G : Type*} [Group G] {u : G} (hu : u ^ 3 = 1) :
-    centralizer ({u ^ 2} : Set G) = centralizer ({u} : Set G) := by
-  have hu4 : (u ^ 2) ^ 2 = u := by
-    rw [← pow_mul, show 2 * 2 = 3 + 1 by rfl, pow_succ, hu, one_mul]
-  ext g
-  rw [mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have h' : g * (u ^ 2) ^ 2 = (u ^ 2) ^ 2 * g := by
-      rw [sq, ← mul_assoc, h, mul_assoc, h, ← mul_assoc]
-    rwa [hu4] at h'
-  · intro h
-    rw [pow_two]
-    exact h.mul_right h
 
 theorem exists_centralizer_eq
     {c : G22} (hc : c ∈ P0) (hc1 : c ≠ 1) :
@@ -164,14 +119,6 @@ theorem exists_centralizer_eq
   obtain ⟨i, rfl | rfl⟩ := exists_line_of_mem hc hc1
   · exact ⟨i, rfl⟩
   · exact ⟨i, centralizer_sq_eq (lineE_cube i)⟩
-
-theorem zpowers_sq_eq {G : Type*} [Group G] {u : G} (hu : u ^ 3 = 1) :
-    zpowers (u ^ 2) = zpowers u := by
-  refine le_antisymm (zpowers_le.2 (pow_mem (mem_zpowers u) 2)) (zpowers_le.2 ?_)
-  have h4 : (u ^ 2) ^ 2 = u := by
-    rw [← pow_mul, show 2 * 2 = 3 + 1 by rfl, pow_succ, hu, one_mul]
-  have h : (u ^ 2) ^ 2 ∈ zpowers (u ^ 2) := pow_mem (mem_zpowers (u ^ 2)) 2
-  rwa [h4] at h
 
 theorem exists_zpowers_eq
     {C : Subgroup G22} (hC : C ≤ P0) (h3 : Nat.card C = 3) :
@@ -230,8 +177,8 @@ theorem V_le_centralizer
     (i : Fin 4) : V i ≤ centralizer ({lineE i} : Set G22) := by
   rw [← V_eq_closure, closure_le]
   rintro _ (rfl | rfl)
-  · exact mem_centralizer_singleton_iff.2 (Subtype.ext (perm_facts i).2.2.2.2.2.2.1)
-  · exact mem_centralizer_singleton_iff.2 (Subtype.ext (perm_facts i).2.2.2.2.2.2.2.1)
+  · exact mem_centralizer_singleton_iff.2 (Subtype.ext (cert18952_perm_facts i).2.2.2.2.2.2.1)
+  · exact mem_centralizer_singleton_iff.2 (Subtype.ext (cert18952_perm_facts i).2.2.2.2.2.2.2.1)
 
 theorem vElem_mem
     (i k : Fin 4) {g : G22} (hg : (g : Perm (Fin 22)) = vElem i k) : g ∈ V i := by
@@ -248,8 +195,8 @@ theorem X_mem_normalizer_V
   refine mem_normalizer_closure_of_conj_mem ?_
   rw [V_eq_closure]
   rintro _ (rfl | rfl)
-  · exact vElem_mem i _ (conj_facts i).1
-  · exact vElem_mem i _ (conj_facts i).2.1
+  · exact vElem_mem i _ (cert18952_conj_facts i).1
+  · exact vElem_mem i _ (cert18952_conj_facts i).2.1
 
 theorem Y_mem_normalizer_V
     (i : Fin 4) : Y ∈ normalizer (V i : Set G22) := by
@@ -257,8 +204,8 @@ theorem Y_mem_normalizer_V
   refine mem_normalizer_closure_of_conj_mem ?_
   rw [V_eq_closure]
   rintro _ (rfl | rfl)
-  · exact vElem_mem i _ (conj_facts i).2.2.1
-  · exact vElem_mem i _ (conj_facts i).2.2.2
+  · exact vElem_mem i _ (cert18952_conj_facts i).2.2.1
+  · exact vElem_mem i _ (cert18952_conj_facts i).2.2.2
 
 theorem P0_le_normalizer_V
     (i : Fin 4) : P0 ≤ normalizer (V i : Set G22) := by
@@ -270,7 +217,7 @@ theorem P0_le_normalizer_V
 theorem exists_tw
     (i : Fin 4) : ∃ t ∈ P0, t * vAE i * t⁻¹ = vAE i * vBE i ∧
     t * vBE i * t⁻¹ = vAE i := by
-  obtain ⟨h1, h2, h3⟩ := tw_facts i
+  obtain ⟨h1, h2, h3⟩ := cert18952_tw_facts i
   rcases h3 with h3 | h3
   · refine ⟨X, X_mem_P0, Subtype.ext ?_, Subtype.ext ?_⟩
     · change x * vA i * x⁻¹ = vA i * vB i
@@ -330,7 +277,7 @@ theorem mem_centralizer_line_iff (i : Fin 4) (g : G22) :
       ∀ p, (g : Perm (Fin 22)) (ofTab (lineTab i) p) =
         ofTab (lineTab i) ((g : Perm (Fin 22)) p) := by
   rw [mem_centralizer_singleton_iff]
-  simp only [ofTab_lineTab]
+  simp only [cert18952_ofTab_lineTab]
   constructor
   · intro h p
     exact congrArg (fun σ : G22 => (σ : Perm (Fin 22)) p) h
@@ -347,14 +294,14 @@ theorem card_centralizer_line
     (i : Fin 4) :
     Nat.card (centralizer ({lineE i} : Set G22)) = 36 := by
   refine (Nat.card_congr (Equiv.subtypeEquivRight fun g => mem_centralizer_line_iff i g)).trans
-    ((card_m22_subtype _).trans (kp4_counts.1 i))
+    ((card_m22_subtype _).trans (Certificates.certificate8165.1 i))
 
 theorem card_pow_four
     (i : Fin 4) :
     Nat.card {g : G22 // g ∈ centralizer ({lineE i} : Set G22) ∧ g ^ 4 = 1} = 4 := by
   refine (Nat.card_congr (Equiv.subtypeEquivRight fun g => and_congr
     (mem_centralizer_line_iff i g) (pow_four_iff g))).trans
-    ((card_m22_subtype _).trans (kp4_counts.2.1 i))
+    ((card_m22_subtype _).trans (Certificates.certificate8165.2.1 i))
 
 theorem mem_V_of_pow_four
     {i : Fin 4} {g : G22} (hg : g ∈ centralizer ({lineE i} : Set G22))

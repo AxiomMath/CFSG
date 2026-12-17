@@ -12,12 +12,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly TableB
 
-private theorem mulAut_conj_mul {R : Type} [Group R] (t : MulAut R) (y : R) :
-    t * MulAut.conj y = MulAut.conj (t y) * t := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply]
-  rw [map_mul, map_mul, map_inv]
-
 theorem absorption_twE6
     {p : ℕ} (hp : p.Prime) {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
     (hrow : GGL48TBTwE6Row p lab) :
@@ -46,6 +40,6 @@ theorem absorption_twE6
   rw [he]
   show ((MulAut.conj ρ)⁻¹ * i) * MulAut.conj r =
     MulAut.conj r * ((MulAut.conj ρ)⁻¹ * i)
-  rw [mulAut_conj_mul ((MulAut.conj ρ)⁻¹ * i) r, htr]
+  rw [mulAut_mul_conj_eq ((MulAut.conj ρ)⁻¹ * i) r, htr]
 
 end CFSG.StandardType

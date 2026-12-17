@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan1422SExcl
 public import CFSG.RankThree.PartTwo.Sec14.Ronan1422SLiftP
 public import CFSG.RankThree.PartTwo.Sec14.Ronan1422SSyl
 import CFSG.Models.PGLOrders
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -15,22 +17,6 @@ open CFSG.Assembly.RankThreeEven (projSp)
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem card_sup_mul_card_inf1422 {X : Type*} [Group X] [Finite X] (H N : Subgroup X)
-    [N.Normal] : Nat.card (H ⊔ N : Subgroup X) * Nat.card (H ⊓ N : Subgroup X) =
-      Nat.card H * Nat.card N := by
-  have e := QuotientGroup.quotientInfEquivProdNormalQuotient H N
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf H)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (H ⊔ N))
-  have h3 : Nat.card (N.subgroupOf H) = Nat.card (H ⊓ N : Subgroup X) := by
-    rw [← Subgroup.card_map_of_injective H.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (N.subgroupOf (H ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h3] at h1
-  rw [h4, ← Nat.card_congr e.toEquiv] at h2
-  rw [h2, h1]
-  ring
 
 omit [Finite G] in
 theorem card_img148_of_injOn1422 {A Y : Subgroup G} [(ker148 A Y).Normal] {X : Subgroup G}

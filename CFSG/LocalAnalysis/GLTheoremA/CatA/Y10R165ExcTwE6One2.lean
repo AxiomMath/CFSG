@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesTwE6ThreeSC
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesTwE6ThreeHolds
 public import CFSG.HardMathSupport.Lang.AnisoE6.PlaneConjGen
 public import CFSG.GroupTheory.PGroup.ElemAbelianSq
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -22,10 +23,6 @@ noncomputable def thetaTorusP {f : ℕ} {k : Type} [Field k]
     (Units.map (algebraMap k (GaloisField 2 (2 * f))).toMonoidHom t))).subgroupOf (C0 f)
 
 variable {f : ℕ} {k : Type} [Field k] [Algebra k (GaloisField 2 (2 * f))]
-
-private theorem card_galoisField_two_mul' (hf : 1 ≤ f) :
-    Nat.card (GaloisField 2 (2 * f)) = (2 ^ f) ^ 2 := by
-  rw [GaloisField.card 2 (2 * f) (by omega), ← pow_mul, mul_comm]
 
 private theorem thetaTorusHom_mem_C0 [Finite k] (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f)
     (t : kˣ) :

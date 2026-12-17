@@ -25,22 +25,6 @@ theorem card_centralizer_mul_le {G : Type*} [Group G] [Finite G] (r : G) {N : �
   calc Nat.card C * N ≤ Nat.card C * C.index := Nat.mul_le_mul_left _ hN
     _ = Nat.card G := C.card_mul_index
 
-theorem card_centralizer_conj {G : Type*} [Group G] (g z : G) :
-    Nat.card (Subgroup.centralizer ({g * z * g⁻¹} : Set G)) =
-      Nat.card (Subgroup.centralizer ({z} : Set G)) := by
-  refine (Nat.card_congr ((MulAut.conj g).toEquiv.subtypeEquiv fun y => ?_)).symm
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  change y * z = z * y ↔ (g * y * g⁻¹) * (g * z * g⁻¹) = (g * z * g⁻¹) * (g * y * g⁻¹)
-  constructor
-  · intro h
-    calc (g * y * g⁻¹) * (g * z * g⁻¹) = g * (y * z) * g⁻¹ := by group
-      _ = g * (z * y) * g⁻¹ := by rw [h]
-      _ = (g * z * g⁻¹) * (g * y * g⁻¹) := by group
-  · intro h
-    calc y * z = g⁻¹ * ((g * y * g⁻¹) * (g * z * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * z * g⁻¹) * (g * y * g⁻¹)) * g := by rw [h]
-      _ = z * y := by group
-
 theorem exists_conj_mem_of_card {G : Type*} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime]
     {P : Subgroup G} (hP : Nat.card P = p ^ (Nat.card G).factorization p) {z : G}
     (hz : z ^ p = 1) : ∃ g : G, g⁻¹ * z * g ∈ P := by

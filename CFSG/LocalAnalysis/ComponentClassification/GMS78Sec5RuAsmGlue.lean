@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuAsmDefs
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
 
 public section
 
@@ -17,13 +18,6 @@ theorem map_lift_fin7 (θ : H →* H') (f : Fin 7 → H) (x : FreeGroup (Fin 7))
   have h : θ.comp (FreeGroup.lift f) = FreeGroup.lift (θ ∘ f) :=
     FreeGroup.ext_hom _ _ fun i => by simp
   exact DFunLike.congr_fun h x
-
-theorem lift_mk_congr_fin7 {f f' : Fin 7 → H} {w : List (Fin 7 × Bool)}
-    (h : ∀ p ∈ w, f p.1 = f' p.1) :
-    FreeGroup.lift f (FreeGroup.mk w) = FreeGroup.lift f' (FreeGroup.mk w) := by
-  rw [FreeGroup.lift_mk, FreeGroup.lift_mk]
-  congr 1
-  exact List.map_congr_left fun p hp => by rw [h p hp]
 
 theorem pi7Word_eq_lift (w : List (Fin 7 × Bool)) :
     pi7Word w = FreeGroup.lift (fun i => (PresentedGroup.of i : Pi7)) (FreeGroup.mk w) := by

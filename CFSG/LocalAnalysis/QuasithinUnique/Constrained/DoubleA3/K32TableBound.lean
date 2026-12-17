@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableCrit
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableTransport
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -36,7 +37,7 @@ theorem k32_noDatum_of_quot {K N : Type} [Group K] [Finite K] [Group N] [Finite 
     refine ⟨e (k : K ⧸ Subgroup.center K), ?_⟩
     show MulAut.conj (e (k : K ⧸ Subgroup.center K)) =
       MulAut.congr e (k32AutQuot K (MulAut.conj k))
-    rw [k32AutQuot_conj, k32_congr_conj]
+    rw [k32AutQuot_conj, congr_conj']
   have hWΦC : W.map Φ ≤ Subgroup.centralizer ({Φ ω} : Set (MulAut N)) := by
     rintro _ ⟨w, hw, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
@@ -59,7 +60,7 @@ theorem k32ZBound_of_centralizer {N : Type} [Group N] [Finite N] (hZ : Subgroup.
     rw [injective_iff_map_eq_one]
     intro a ha
     have h1 : a ∈ (MulAut.conj : N →* MulAut N).ker := ha
-    rw [k32_conj_ker, hZ, Subgroup.mem_bot] at h1
+    rw [conj_ker, hZ, Subgroup.mem_bot] at h1
     exact h1
   obtain ⟨g, rfl⟩ := hout ω hω3
   have hg3 : orderOf g = 3 := (orderOf_injective _ hinj g).symm.trans hω3

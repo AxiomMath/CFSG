@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3TY35
 public import CFSG.ClassicalInvolution.RouteD.TwinSmallFix
 public import CFSG.ClassicalInvolution.Q3.Q3TY34
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -26,89 +27,11 @@ section Nodes
 
 variable {F : Type} [Field F] {b c : F} (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) {n : ℕ}
 
-private theorem spinAction_rankOne_vec0 (h0 : 0 < n - 1) {k : Fin (n - 1)} (hk : 1 ≤ k.val)
-    {r : spinGroup (quadMinus n F b c)} (hr : r ∈ rankOne (minusDatum n hirr).rootGroup k)
-    (u : Bool) :
-    spinAction (quadMinus n F b c) r (minusVec n ⟨0, h0⟩ u) = minusVec n ⟨0, h0⟩ u := by
-  let Fix0 : Subgroup (spinGroup (quadMinus n F b c)) :=
-    { carrier := {y | ∀ u, spinAction (quadMinus n F b c) y (minusVec n ⟨0, h0⟩ u) =
-        minusVec n ⟨0, h0⟩ u}
-      mul_mem' := fun {x y} hx hy u => by
-        rw [map_mul, mul_apply_eq_comp, hy u, hx u]
-      one_mem' := fun u => by simp
-      inv_mem' := fun {x} hx u => by
-        have h1 := hx u
-        calc spinAction (quadMinus n F b c) x⁻¹ (minusVec n ⟨0, h0⟩ u)
-            = spinAction (quadMinus n F b c) x⁻¹
-                (spinAction (quadMinus n F b c) x (minusVec n ⟨0, h0⟩ u)) := by rw [h1]
-          _ = minusVec n ⟨0, h0⟩ u := by
-            rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one]
-            rfl }
-  have hle : rankOne (minusDatum n hirr).rootGroup k ≤ Fix0 := by
-    unfold rankOne
-    by_cases hlong : k.val + 1 < n - 1
-    · have hij : k ≠ ⟨k.val + 1, hlong⟩ := fun h => by
-        have := congrArg Fin.val h
-        simp at this
-      have hk0 : (⟨0, h0⟩ : Fin (n - 1)) ≠ k := fun h => by
-        have := congrArg Fin.val h
-        simp at this
-        omega
-      have hk1 : (⟨0, h0⟩ : Fin (n - 1)) ≠ ⟨k.val + 1, hlong⟩ := fun h => by
-        have := congrArg Fin.val h
-        simp at this
-      refine sup_le ?_ ?_
-      · show minusRootGroup n hirr (Pi.single k 1) ≤ Fix0
-        rw [minusRootGroup_eq_long n hirr hij true false (toStdB_single_of_lt' n hlong)]
-        rintro _ ⟨x, rfl⟩ u
-        obtain ⟨a, rfl⟩ := Multiplicative.ofAdd.surjective x
-        exact (minusFrame n b c).toHypFrame.spinAction_longRoot_vec_of_ne hij true false a hk0 hk1 u
-      · show minusRootGroup n hirr (-Pi.single k 1) ≤ Fix0
-        rw [minusRootGroup_eq_long n hirr hij.symm true false (toStdB_neg_single_of_lt' n hlong)]
-        rintro _ ⟨x, rfl⟩ u
-        obtain ⟨a, rfl⟩ := Multiplicative.ofAdd.surjective x
-        exact (minusFrame n b c).toHypFrame.spinAction_longRoot_vec_of_ne hij.symm true false a hk1
-          hk0 u
-    · have hk0 : (⟨0, h0⟩ : Fin (n - 1)) ≠ k := fun h => by
-        have := congrArg Fin.val h
-        simp at this
-        omega
-      refine sup_le ?_ ?_
-      · show minusRootGroup n hirr (Pi.single k 1) ≤ Fix0
-        rw [minusRootGroup_eq_short n hirr k true (toStdB_single_of_not_lt' n hlong)]
-        rintro _ ⟨x, rfl⟩ u
-        obtain ⟨a, rfl⟩ := Multiplicative.ofAdd.surjective x
-        exact spinAction_twShortRoot_vec_of_ne n hirr hk0 true a u
-      · show minusRootGroup n hirr (-Pi.single k 1) ≤ Fix0
-        rw [minusRootGroup_eq_short n hirr k false (toStdB_neg_single_of_not_lt' n hlong)]
-        rintro _ ⟨x, rfl⟩ u
-        obtain ⟨a, rfl⟩ := Multiplicative.ofAdd.surjective x
-        exact spinAction_twShortRoot_vec_of_ne n hirr hk0 false a u
-  exact hle hr u
-
 end Nodes
 
 section Main
 
 variable {F : Type} [Field F] [Finite F] {b c : F} (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
-
-omit [Finite F] in
-private theorem leaf_sign {V : Type} [AddCommGroup V] [Module F V] {g : V ≃ₗ[F] V}
-    {S : Submodule F V} (hS : (∀ v ∈ S, g v = v) ∨ (∀ v ∈ S, g v = -v)) {v : V} (hv : v ∈ S)
-    (hv0 : v ≠ 0) {ε : F} (hε : g v = ε • v) : ∀ u ∈ S, g u = ε • u := by
-  rcases hS with h | h
-  · have h1 : ε • v = v := by rw [← hε]; exact h v hv
-    have h2 : ε = 1 := by
-      have : (ε - 1) • v = 0 := by rw [sub_smul, h1, one_smul, sub_self]
-      exact sub_eq_zero.mp ((smul_eq_zero.mp this).resolve_right hv0)
-    intro u hu
-    rw [h u hu, h2, one_smul]
-  · have h1 : ε • v = -v := by rw [← hε]; exact h v hv
-    have h2 : ε = -1 := by
-      have : (ε + 1) • v = 0 := by rw [add_smul, h1, one_smul, neg_add_cancel]
-      exact eq_neg_of_add_eq_zero_left ((smul_eq_zero.mp this).resolve_right hv0)
-    intro u hu
-    rw [h u hu, h2, neg_one_smul]
 
 theorem minus_nodes_fixed_seven3 (h2 : (2 : F) ≠ 0)
     (hcopZ : ∀ w ∈ Subgroup.center (spinGroup (quadMinus 7 F b c)), ¬ 3 ∣ orderOf w)
@@ -326,8 +249,8 @@ theorem minus_nodes_fixed_seven3 (h2 : (2 : F) ≠ 0)
       TauCeti.QuadraticMap.orthogonalGroup (quadMinus 7 F b c) :=
     TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr fun v => map_spinAction _ r0 v
   have h0 : 0 < 7 - 1 := by omega
-  have hc := hcl _ hY0O (spinAction_rankOne_vec0 hirr h0 hk hr0 true)
-    (spinAction_rankOne_vec0 hirr h0 hk hr0 false)
+  have hc := hcl _ hY0O (Gaps.spinAction_rankOne_vec0 hirr h0 hk hr0 true)
+    (Gaps.spinAction_rankOne_vec0 hirr h0 hk hr0 false)
   have := comm_conj hc
   show g₀ * spinAction (quadMinus 7 F b c) (x * r0 * x⁻¹) =
     spinAction (quadMinus 7 F b c) (x * r0 * x⁻¹) * g₀

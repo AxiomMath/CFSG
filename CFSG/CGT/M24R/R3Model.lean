@@ -102,14 +102,14 @@ theorem rep_wTab (w : N0Word) : Rep 24 (wTab w) (FreeGroup.lift n0Perm (FreeGrou
 theorem perm_eq_of_tabEq {T T' : Table} {σ τ : Equiv.Perm (Fin 24)} (hT : Rep 24 T σ)
     (hT' : Rep 24 T' τ) (h : tabEq T T' = true) : σ = τ := by
   refine Equiv.ext fun i => Fin.ext ?_
-  have e := allIn_eq_true.1 h i.val (Nat.zero_le _) i.isLt
+  have e := KS.PK.mth_allIn_iff.1 h i.val (Nat.zero_le _) i.isLt
   rw [beq_iff_eq, hT i.val i.isLt, hT' i.val i.isLt, idx_of_lt σ i.isLt,
     idx_of_lt τ i.isLt] at e
   exact e
 
 theorem tabEq_of_perm_eq {T T' : Table} {σ τ : Equiv.Perm (Fin 24)} (hT : Rep 24 T σ)
     (hT' : Rep 24 T' τ) (h : σ = τ) : tabEq T T' = true := by
-  refine allIn_eq_true.2 fun i _ hi => ?_
+  refine KS.PK.mth_allIn_iff.2 fun i _ hi => ?_
   rw [beq_iff_eq, hT i hi, hT' i hi, h]
 
 abbrev N0 : Type := PG 10 relsN8Ten

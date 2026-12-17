@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Malle.Coordinator.CoverThree.CoverIso
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -54,7 +55,7 @@ theorem coverThree_gen_toral_linear {K : Type} [Group K] [Finite K] (hK : Open.I
   have hP'3 : ∀ x ∈ P', x ^ 3 ∈ Subgroup.center SL(3, F) := by
     rintro _ ⟨x, hx, rfl⟩
     rw [MulEquiv.coe_toMonoidHom, ← map_pow]
-    exact (mem_center_map_iff ψ.symm _).2 (hP3 x hx)
+    exact (mem_center_iff_equiv ψ.symm _).2 (hP3 x hx)
   have htop := sl3_closure_centralizers hF9 P' hP'comm hP'card hP'Z hP'3
   have hmap : P'.map ψ.toMonoidHom = P := by
     rw [hP', Subgroup.map_map]

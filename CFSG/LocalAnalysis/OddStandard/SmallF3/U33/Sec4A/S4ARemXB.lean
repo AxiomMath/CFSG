@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ARemXA
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -9,23 +10,6 @@ namespace CFSG.OddStandard.SmallF3.HarrisU33.S4A
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
-
-private theorem conj_mem_L (h : Hyp G t L) {g : G} (hg : g ∈ invCent t) {x : G}
-    (hx : x ∈ L) : g * x * g⁻¹ ∈ L := by
-  have hxH : x ∈ invCent t := L_le_invCent h hx
-  have hmem : (⟨g, hg⟩ : ↥(invCent t)) * (⟨x, hxH⟩ : ↥(invCent t)) *
-      (⟨g, hg⟩ : ↥(invCent t))⁻¹ ∈ L.subgroupOf (invCent t) :=
-    h.normal.conj_mem ⟨x, hxH⟩ (Subgroup.mem_subgroupOf.mpr hx) ⟨g, hg⟩
-  simpa using (Subgroup.mem_subgroupOf.mp hmem)
-
-private theorem baseGrp_le_L (h : Ctx0 t L S x₁ x₂ lam rho) : baseGrp x₁ x₂ ≤ L := by
-  rw [baseGrp]
-  refine (Subgroup.closure_le L).mpr ?_
-  intro g hg
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
-  rcases hg with rfl | rfl
-  · exact (generators_mem_L h).1
-  · exact (generators_mem_L h).2.1
 
 private theorem baseGrp_comm (h : Ctx t L S x₁ x₂ lam rho tau) :
     ∀ a ∈ baseGrp x₁ x₂, ∀ b ∈ baseGrp x₁ x₂, a * b = b * a := by
@@ -63,16 +47,6 @@ private theorem fourGrp_le_baseGrp (x₁ x₂ : G) : fourGrp x₁ x₂ ≤ baseG
   · exact Subgroup.pow_mem _ (Subgroup.subset_closure (by simp)) 2
   · exact Subgroup.pow_mem _ (Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
       (Subgroup.subset_closure (by simp))) 2
-
-omit [Finite G] in
-private theorem fourGrp_le_ctxE (t x₁ x₂ : G) : fourGrp x₁ x₂ ≤ ctxE t x₁ x₂ := by
-  rw [fourGrp, ctxE]
-  exact Subgroup.closure_mono (fun a ha => by rcases ha with rfl | rfl <;> simp)
-
-omit [Finite G] in
-private theorem ctxE_le_ctxX (t tau x₁ x₂ : G) : ctxE t x₁ x₂ ≤ ctxX t tau x₁ x₂ := by
-  rw [ctxE, ctxX]
-  exact Subgroup.closure_mono (fun a ha => by rcases ha with rfl | rfl | rfl <;> simp)
 
 omit [Finite G] in
 private theorem fourGrp_le_ctxX (t tau x₁ x₂ : G) : fourGrp x₁ x₂ ≤ ctxX t tau x₁ x₂ :=
@@ -173,22 +147,6 @@ private theorem tau_conj_baseGrp (h : Ctx t L S x₁ x₂ lam rho tau) {a : G}
           = (tau * x * tau⁻¹)⁻¹ := by group
         _ = (x⁻¹)⁻¹ := by rw [ihx]
 
-omit [Finite G] in
-private theorem mem_zpowers_tau_of_sq_one (h44 : tau ^ 2 = 1) {u : G} (hu : u ∈ zpowers tau) :
-    u = 1 ∨ u = tau := by
-  have ht2 : tau * tau = 1 := by simpa [pow_two] using h44
-  let K : Subgroup G :=
-    { carrier := {g : G | g = 1 ∨ g = tau}
-      one_mem' := Or.inl rfl
-      mul_mem' := by
-        rintro a b (ha | ha) (hb | hb) <;> rw [ha, hb] <;> simp [ht2]
-      inv_mem' := by
-        rintro a (ha | ha)
-        · rw [ha]; simp
-        · rw [ha]; exact Or.inr (inv_eq_of_mul_eq_one_right ht2) }
-  have hle : zpowers tau ≤ K := Subgroup.zpowers_le.mpr (Or.inr rfl)
-  exact hle hu
-
 private theorem ctxE_inf_L (h : Ctx t L S x₁ x₂ lam rho tau) (h43 : twoCore t = zpowers t) :
     ctxE t x₁ x₂ ⊓ L = fourGrp x₁ x₂ := by
   have hVE : fourGrp x₁ x₂ ≤ ctxE t x₁ x₂ := fourGrp_le_ctxE t x₁ x₂
@@ -238,7 +196,7 @@ private theorem ctxX_inf_PL_eq_ctxE (h : Ctx t L S x₁ x₂ lam rho tau)
       have heq : e⁻¹ * x = u := by rw [hxeu]; group
       rw [← heq]
       exact Subgroup.mul_mem _ (Subgroup.inv_mem _ hePL) hxPL
-    rcases mem_zpowers_tau_of_sq_one h44 hu with hu1 | hutau
+    rcases shapeThree_mem_zpowers h44 hu with hu1 | hutau
     · have hxe : x = e := by rw [hxeu, hu1, mul_one]
       rw [hxe]; exact he
     · rw [hutau] at huPL
@@ -294,7 +252,7 @@ private theorem mem_ctxM_of (h : Ctx t L S x₁ x₂ lam rho tau) {g : G}
         rw [WreathRel.fourGrp_eq_mho h.wreath]
         exact Subgroup.subset_closure ⟨g * (x₁ * x₂) * g⁻¹, hconjA, rfl⟩)
   change g ∈ normalizer ((ctxX t tau x₁ x₂ : Subgroup G) : Set G)
-  apply mem_normalizer_of_conj_mem
+  apply HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem
   intro w hw
   exact conj_mem_ctxX h hgen hw
 
@@ -307,21 +265,21 @@ private theorem normalizes_baseGrp_of (h : Ctx t L S x₁ x₂ lam rho tau)
   have hyV : x₁ ^ 2 ∈ fourGrp x₁ x₂ := Subgroup.subset_closure (by simp)
   have hzV : (x₁ * x₂) ^ 2 ∈ fourGrp x₁ x₂ := Subgroup.subset_closure (by simp)
   have hgNP : g ∈ normalizer ((twoCore t : Subgroup G) : Set G) :=
-    mem_normalizer_of_conj_mem (fun p hp => twoCore_conj_mem t hgH hp)
+    HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (fun p hp => twoCore_conj_mem t hgH hp)
   have hgNL : g ∈ normalizer ((L : Subgroup G) : Set G) :=
-    mem_normalizer_of_conj_mem (fun l hl => conj_mem_L h.hyp hgH hl)
+    HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem (fun l hl => hyp_conj_mem_L h.hyp hgH hl)
   have hgNPL : g ∈ normalizer ((twoCore t ⊔ L : Subgroup G) : Set G) := by
-    apply mem_normalizer_of_conj_mem
+    apply HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem
     intro w hw
     obtain ⟨p, hp, l, hl, rfl⟩ := (mem_sup_iff_of_commute (twoCore_commute h.hyp)).mp hw
     have hp' : g * p * g⁻¹ ∈ twoCore t := twoCore_conj_mem t hgH hp
-    have hl' : g * l * g⁻¹ ∈ L := conj_mem_L h.hyp hgH hl
+    have hl' : g * l * g⁻¹ ∈ L := hyp_conj_mem_L h.hyp hgH hl
     have heq : g * (p * l) * g⁻¹ = (g * p * g⁻¹) * (g * l * g⁻¹) := by group
     rw [heq]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hp') (Subgroup.mem_sup_right hl')
   have hgNXPL : g ∈
       normalizer (((ctxX t tau x₁ x₂ ⊓ (twoCore t ⊔ L)) : Subgroup G) : Set G) := by
-    apply mem_normalizer_of_conj_mem
+    apply HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem
     intro e he
     rw [Subgroup.mem_inf] at he
     obtain ⟨heX, hePL⟩ := he
@@ -331,16 +289,16 @@ private theorem normalizes_baseGrp_of (h : Ctx t L S x₁ x₂ lam rho tau)
     rwa [ctxX_inf_PL_eq_ctxE h h44] at hgNXPL
   have hgNV : g ∈ normalizer ((fourGrp x₁ x₂ : Subgroup G) : Set G) := by
     have hgNEL : g ∈ normalizer (((ctxE t x₁ x₂ ⊓ L) : Subgroup G) : Set G) := by
-      apply mem_normalizer_of_conj_mem
+      apply HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem
       intro e he
       rw [Subgroup.mem_inf] at he
       obtain ⟨heE, heL⟩ := he
       exact ⟨(Subgroup.mem_normalizer_iff.mp hgNE e).mp heE,
         (Subgroup.mem_normalizer_iff.mp hgNL e).mp heL⟩
     rwa [ctxE_inf_L h h43] at hgNEL
-  apply mem_normalizer_of_conj_mem
+  apply HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem
   intro a ha
-  have hkL : g * a * g⁻¹ ∈ L := conj_mem_L h.hyp hgH (hAL ha)
+  have hkL : g * a * g⁻¹ ∈ L := hyp_conj_mem_L h.hyp hgH (hAL ha)
   have hky : (g * a * g⁻¹) * x₁ ^ 2 = x₁ ^ 2 * (g * a * g⁻¹) := by
     have hu : g⁻¹ * x₁ ^ 2 * g ∈ fourGrp x₁ x₂ :=
       ((Subgroup.mem_normalizer_iff''.mp hgNV) (x₁ ^ 2)).mp hyV
@@ -379,7 +337,7 @@ theorem normalizer_X_of (h : Ctx t L S x₁ x₂ lam rho tau) (h43 : twoCore t =
   have hrhoH : rho ∈ invCent t := L_le_invCent h.hyp h.toCtx0.rho_mem
   have hlamH : lam ∈ invCent t := L_le_invCent h.hyp (generators_mem_L h.toCtx0).2.2
   have htNA : t ∈ normalizer ((baseGrp x₁ x₂ : Subgroup G) : Set G) := by
-    apply mem_normalizer_of_conj_mem
+    apply HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem
     intro a ha
     have hat : a * t = t * a :=
       Subgroup.mem_centralizer_iff.mp h.hyp.mem_centralizer a (hAL ha)
@@ -391,7 +349,7 @@ theorem normalizer_X_of (h : Ctx t L S x₁ x₂ lam rho tau) (h43 : twoCore t =
     rw [this]; exact Subgroup.subset_closure (by simp)
   have htM : t ∈ ctxM t tau x₁ x₂ := mem_ctxM_of h htH htNA htτ
   have htauNA : tau ∈ normalizer ((baseGrp x₁ x₂ : Subgroup G) : Set G) := by
-    apply mem_normalizer_of_conj_mem
+    apply HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem
     intro a ha
     rw [tau_conj_baseGrp h ha]
     exact Subgroup.inv_mem (baseGrp x₁ x₂) ha
@@ -431,11 +389,11 @@ theorem normalizer_X_of (h : Ctx t L S x₁ x₂ lam rho tau) (h43 : twoCore t =
   have hx1M : x₁ ∈ ctxM t tau x₁ x₂ := mem_ctxM_of h hx1H hx1NA hx1τ
   have hx2M : x₂ ∈ ctxM t tau x₁ x₂ := mem_ctxM_of h hx2H hx2NA hx2τ
   have hrhoNA : rho ∈ normalizer ((baseGrp x₁ x₂ : Subgroup G) : Set G) := by
-    apply mem_normalizer_of_conj_mem
+    apply HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem
     intro a ha
     have hconjW : rho * a * rho⁻¹ ∈ ctxW t x₁ x₂ :=
       (Subgroup.mem_normalizer_iff.mp h.toCtx0.rho_normalizes a).mp (Subgroup.mem_sup_right ha)
-    have hconjL : rho * a * rho⁻¹ ∈ L := conj_mem_L h.hyp hrhoH (hAL ha)
+    have hconjL : rho * a * rho⁻¹ ∈ L := hyp_conj_mem_L h.hyp hrhoH (hAL ha)
     have hmem : rho * a * rho⁻¹ ∈ ctxW t x₁ x₂ ⊓ L := ⟨hconjW, hconjL⟩
     rwa [ctxW_inf_L h] at hmem
   have hrhoτ : rho * tau * rho⁻¹ ∈ ctxX t tau x₁ x₂ := by
@@ -468,7 +426,7 @@ theorem normalizer_X_of (h : Ctx t L S x₁ x₂ lam rho tau) (h43 : twoCore t =
         rw [show (MulAut.conj lam).toMonoidHom x₂ = x₁ from by
               simpa [MulAut.conj_apply] using hconj_x₂]
         exact Subgroup.subset_closure (by simp)
-    apply mem_normalizer_of_conj_mem
+    apply HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem
     intro a ha
     simpa [MulAut.conj_apply] using Subgroup.mem_comap.mp (hA ha)
   have hlamτ : lam * tau * lam⁻¹ ∈ ctxX t tau x₁ x₂ := by

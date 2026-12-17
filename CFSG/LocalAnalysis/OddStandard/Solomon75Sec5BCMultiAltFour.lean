@@ -17,9 +17,9 @@ section AltFour
 variable {n : ℕ}
 
 private theorem bcdAltFour_card_support_le {σ a : Perm (Fin n)} (ha : ∀ x, σ x ≠ x → a x = x) :
-    a.support.card ≤ fixCount σ := by
+    a.supportFinset.card ≤ fixCount σ := by
   refine Finset.card_le_card fun x hx => ?_
-  rw [Equiv.Perm.mem_support] at hx
+  rw [Equiv.Perm.mem_supportFinset_iff] at hx
   simp only [Finset.mem_filter, Finset.mem_univ, true_and]
   by_contra h
   exact hx (ha x h)
@@ -30,7 +30,7 @@ private theorem bcdAltFour_cycleType {σ a : Perm (Fin n)} (hfix : fixCount σ =
   rw [hfix] at hle
   obtain ⟨k, hk⟩ : ∃ k, a.cycleType = Multiset.replicate k 2 :=
     ⟨_, Equiv.Perm.cycleType_of_pow_prime_eq_one (p := 2) (by rw [pow_two]; exact ha2)⟩
-  have hsum : 2 * k = a.support.card := by
+  have hsum : 2 * k = a.supportFinset.card := by
     rw [← Equiv.Perm.sum_cycleType, hk, Multiset.sum_replicate, smul_eq_mul, mul_comm]
   have hk0 : k ≠ 0 := by
     rintro rfl
@@ -47,19 +47,12 @@ private theorem bcdAltFour_cycleType {σ a : Perm (Fin n)} (hfix : fixCount σ =
   rw [hk, hk2]
   rfl
 
-private theorem bcdAltFour_altFixOf_eq_map (σ : Perm (Fin n)) :
-    altFixOf σ = (alternatingGroup {x : Fin n // σ x = x}).map
-      (Equiv.Perm.ofSubtype : Perm {x : Fin n // σ x = x} →* Perm (Fin n)) := by
-  ext g
-  exact (CFSG.ComponentClassification.SymmetricLocal.mem_map_ofSubtype_alternatingGroup_iff
-    (p := fun x => σ x = x)).symm
-
 private theorem bcdAltFour_equiv {σ : Perm (Fin n)} (hfix : fixCount σ = 4) :
     Nonempty (↥(altFixOf σ) ≃* alternatingGroup (Fin 4)) := by
   have hcard : Fintype.card {x : Fin n // σ x = x} = 4 := by
     rw [Fintype.card_subtype]
     exact hfix
-  exact ⟨(MulEquiv.subgroupCongr (bcdAltFour_altFixOf_eq_map σ)).trans
+  exact ⟨(MulEquiv.subgroupCongr (altFixOf_eq_map_ofSubtype σ)).trans
     ((Subgroup.equivMapOfInjective _ Equiv.Perm.ofSubtype Equiv.Perm.ofSubtype_injective).symm.trans
       (Equiv.altCongrHom (Fintype.equivFinOfCardEq hcard)))⟩
 

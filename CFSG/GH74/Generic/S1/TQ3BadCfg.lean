@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.Generic.S1.TQ3BadFrame
 public import CFSG.GH74.Generic.S1.TQ3BarMain
 public import CFSG.GH74.Generic.S1.TDualLin
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.GH74.Generic.S1.SymBlocksLin
 
 public section
 
@@ -42,7 +46,7 @@ theorem A_center (hF3 : Nat.card F = 3) :
     ∀ z ∈ Fr.Ablk, (∀ w ∈ Fr.Ablk, z * w = w * z) → z = 1 := by
   intro z hz hzc
   obtain ⟨-, ⟨e⟩⟩ := Fr.A_data hF3
-  have := Q3Frame.q3_eq_one_of_central_of_equiv e (center_sl3_three hF3) (z := ⟨z, hz⟩)
+  have := Q3Frame.q3_eq_one_of_central_of_equiv e (center_sl3_eq_bot hF3) (z := ⟨z, hz⟩)
     (fun w => Subtype.ext (hzc w w.2))
   exact congrArg Subtype.val this
 
@@ -158,7 +162,7 @@ theorem X23_eq_cases {s : ↥(StatedSL 4 F)}
 theorem X23_eq_ι (hF3 : Nat.card F = 3) {s : ↥(StatedSL 4 F)}
     (hs : ((s : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) = zblkMat F 2 3) (hs2 : s * s = 1)
     (hs1 : s ≠ 1) (hsb : s ∈ blkLin (F := F) 2 3) : Fr.X 2 * Fr.X 3 = (Fr.D 4).ι s := by
-  have h2 := q3_two_ne_zero hF3
+  have h2 := two_ne_zero_of_card_three hF3
   have hF4 : Nat.card F % 4 = 3 := by rw [hF3]
   rcases Fr.X23_eq_cases hs hs2 with h | h
   · exact h
@@ -200,7 +204,7 @@ theorem perf2 (hF3 : Nat.card F = 3) {Q : Subgroup G}
     (hQ : Q ≤ centralizer ({Fr.X 2} : Set G) ⊓ centralizer ({Fr.X 2 * Fr.X 3} : Set G))
     (hperf : ⁅Q, Q⁆ = Q) : Q ≤ Fr.Ablk := by
   set D2 := Fr.D 2 with hD2
-  have h2 := q3_two_ne_zero hF3
+  have h2 := two_ne_zero_of_card_three hF3
   have hQX : Q ≤ centralizer ({Fr.X 2} : Set G) := fun q hq => (Subgroup.mem_inf.1 (hQ hq)).1
   have hQc : ∀ q ∈ Q, q * (Fr.X 2 * Fr.X 3) = (Fr.X 2 * Fr.X 3) * q := fun q hq =>
     mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 (hQ hq)).2
@@ -240,7 +244,7 @@ theorem perfx (hF3 : Nat.card F = 3) {s : ↥(StatedSL 4 F)}
     (hQ : Q ≤ centralizer ({Fr.X 4} : Set G) ⊓ centralizer ({Fr.X 2 * Fr.X 3} : Set G))
     (hperf : ⁅Q, Q⁆ = Q) : Q = ⊥ := by
   set D4 := Fr.D 4 with hD4
-  have h2 := q3_two_ne_zero hF3
+  have h2 := two_ne_zero_of_card_three hF3
   have hc := Fr.X23_eq_ι hF3 hs hs2 hs1 hsb
   have hQX : Q ≤ centralizer ({Fr.X 4} : Set G) := fun q hq => (Subgroup.mem_inf.1 (hQ hq)).1
   have hrange : Q ≤ D4.ι.range := D4.le_range_ι hperf hQX
@@ -262,8 +266,8 @@ theorem perfx (hF3 : Nat.card F = 3) {s : ↥(StatedSL 4 F)}
   have hle := perfect_le_pair_lin h2 (a := 0) (b := 1) (c := 2) (d := 3) (by decide) (by decide)
     (by decide) (by decide) (by decide) (by decide) hsb hs2 hs1 Q' hcomm hQ'perf
   have hsolv : Group.IsSolvable ↥(blkLin (F := F) 0 1 ⊔ blkLin (F := F) 2 3) := by
-    have := blkLin_isSolvable (F := F) hF3 (a := 0) (b := 1) (by decide)
-    have := blkLin_isSolvable (F := F) hF3 (a := 2) (b := 3) (by decide)
+    have := Exo.isSolvable_blkLin_of_card_three (F := F) hF3 (a := 0) (b := 1) (by decide)
+    have := Exo.isSolvable_blkLin_of_card_three (F := F) hF3 (a := 2) (b := 3) (by decide)
     exact q3_isSolvable_sup_of_commute (fun a ha b hb => blkLin_commute 0 1 2 3
       (by decide) (by decide) (by decide) (by decide) a ha b hb)
   have hQ's : Group.IsSolvable ↥Q' := by
@@ -318,7 +322,7 @@ theorem A_comm_J (hF3 : Nat.card F = 3) :
 
 theorem cfg (hF3 : Nat.card F = 3) :
     Q3Cfg G F (Fr.X 2 * Fr.X 3) (Fr.X 4) (Fr.X 2) (Fr.X 4 * (Fr.X 2 * Fr.X 3)) Fr.Ablk Fr.Jblk := by
-  have h2 := q3_two_ne_zero hF3
+  have h2 := two_ne_zero_of_card_three hF3
   have hF4 : Nat.card F % 4 = 3 := by rw [hF3]
   have hodd3 : Odd (Nat.card F) := by rw [hF3]; exact ⟨1, rfl⟩
   obtain ⟨s, hsb, hsmat, hss, hs1, hscen⟩ := exists_zblk h2 (c := 2) (d := 3) (by decide)

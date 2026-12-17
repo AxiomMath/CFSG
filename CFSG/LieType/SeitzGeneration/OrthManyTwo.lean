@@ -35,16 +35,9 @@ theorem manyTwo_finrank_iSup_fin_le {n : ℕ} (P : Fin n → Submodule K V) :
       _ ≤ _ := Nat.add_le_add_right (ih (fun i => P i.castSucc)) _
 
 omit [Finite K] [FiniteDimensional K V] in
-theorem manyTwo_orthSep_sup_left {S S' T : Submodule K V} (h : OrthSep Q S T)
-    (h' : OrthSep Q S' T) : OrthSep Q (S ⊔ S') T := by
-  intro x hx t ht
-  obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.mp hx
-  rw [polar_add_left, h a ha t ht, h' b hb t ht, add_zero]
-
-omit [Finite K] [FiniteDimensional K V] in
 theorem manyTwo_orthSep_sup_right {S T T' : Submodule K V} (h : OrthSep Q S T)
     (h' : OrthSep Q S T') : OrthSep Q S (T ⊔ T') :=
-  (manyTwo_orthSep_sup_left h.symm h'.symm).symm
+  (manyBig_orthSep_sup_left h.symm h'.symm).symm
 
 theorem manyTwo_exists_fin_notMem {n m : ℕ} (hn : m < n) (S : Finset (Fin n)) (hS : S.card ≤ m) :
     ∃ l : Fin n, l ∉ S := by
@@ -156,7 +149,7 @@ theorem closure_eq_top_of_noSingular_two {K V : Type} [Field K] [Finite K] [AddC
         have := Submodule.finrank_sup_add_finrank_inf_eq (P k) (P l)
         rw [hdisj.eq_bot, finrank_bot, add_zero, hdimP k, hdimP l] at this
         omega
-      exact ⟨P k ⊔ P l, le_sup_left, fun h => absurd hV0 h, manyTwo_orthSep_sup_left hkab hlab,
+      exact ⟨P k ⊔ P l, le_sup_left, fun h => absurd hV0 h, manyBig_orthSep_sup_left hkab hlab,
         polarNondegOn_sup (hP k).regular (hP l).regular hkl,
         hEichPair k l (Ne.symm hlk), by omega, fun h => absurd h (by omega)⟩
     ·
@@ -169,7 +162,7 @@ theorem closure_eq_top_of_noSingular_two {K V : Type} [Field K] [Finite K] [AddC
       have hle : planeFixSpace E ⊔ P k ≤ planeFixSpace E ⊔ lineSpace (M k) :=
         sup_le le_sup_left ((hMP k).trans le_sup_right)
       refine ⟨planeFixSpace E ⊔ P k, le_sup_right, fun _ => le_sup_left,
-        manyTwo_orthSep_sup_left (manyTwo_orthSep_sup_right (hPV a) (hPV b)) hkab,
+        manyBig_orthSep_sup_left (manyTwo_orthSep_sup_right (hPV a) (hPV b)) hkab,
         polarNondegOn_sup hV0reg (hP k).regular (hPV k),
         fun e he w hw => eichler_mem_span_of_mem_sup hEΩ (ne_bot_of_card_prime hp (hMc k))
           (hle he) (hle hw), by omega, fun h3 => ?_⟩

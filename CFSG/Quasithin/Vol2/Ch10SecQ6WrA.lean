@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ6WrPM
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -89,14 +91,10 @@ theorem tens_ne_right {u v v' : Fin 5 → ZMod 2} (hu : u ≠ 0) (hv : v' ≠ v)
   simp only [tens] at this ⊢
   rw [mul_comm, this, mul_comm]
 
-theorem zmod_two_mul_self (x : ZMod 2) : x * x = x := by
-  revert x
-  decide
-
 theorem eq_of_tens_diag {u w : Fin 5 → ZMod 2} (h : tens w w = tens u u) : w = u := by
   funext i
   have := congrFun (congrFun h i) i
-  simp only [tens, zmod_two_mul_self] at this
+  simp only [tens, zmod2_mul_self] at this
   exact this
 
 end C10P06

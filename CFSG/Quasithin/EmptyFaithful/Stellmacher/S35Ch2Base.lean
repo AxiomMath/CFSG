@@ -72,7 +72,7 @@ noncomputable def chart2OfSecData {δ : Geo H M} (hle : Cb δ ≤ Vn δ)
       rw [← MonoidHom.mem_ker, hθk, Subgroup.mem_subgroupOf]
       constructor
       · intro h x hx
-        exact ((F53B3.N37.mem_cSecIn_iff (F := stab δ) (L := Cb δ) (X := Vn δ)
+        exact ((F53Mod.mem_cSecIn_iff (F := stab δ) (L := Cb δ) (N := Vn δ)
           hsec.normL).mp h).2 x hx
       · intro h
         exact Subgroup.subset_closure ⟨g.2, h⟩ }

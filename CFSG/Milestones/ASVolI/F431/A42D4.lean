@@ -58,7 +58,7 @@ theorem burnsideF4m_A42_chart_D4 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : 
     have hchar : ringChar K = 2 := ringChar.eq K 2
     have hΓ := twistedFixedGroup_eq_graphFixedRootGroup_triality σ _hσ3 (Or.inl hchar)
     obtain ⟨-, -, -, -, -, hD, hZ, -⟩ := even_triality_exact_automorphism_normal_form hf K hK σ hσ'
-    obtain ⟨e, he⟩ := burnsideF4gD4_exists_derivedEquiv _ _ hD hZ
+    obtain ⟨e, he⟩ := burnsideF4h_tits_exists_derivedEquiv _ _ hD hZ
     have hmap : ∀ P : Subgroup (ModGL TwistTag.D4.tag K),
         ((derivedImage (twistedFixedGroup TwistTag.D4 K σ.toRingHom) P).map marking.toMonoidHom) =
           (P.subgroupOf (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)).map
@@ -69,7 +69,7 @@ theorem burnsideF4m_A42_chart_D4 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : 
         refine MonoidHom.ext fun q => ?_
         simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulEquiv.trans_apply,
           MulEquiv.symm_apply_apply]
-      rw [← burnsideF4gD4_map_derivedImage _ _ P hD e he, Subgroup.map_map, hcomp]
+      rw [← burnsideF4h_tri_map_derivedImage _ _ P hD e he, Subgroup.map_map, hcomp]
     have h0 := burnsideF4gD4_trialityParabolic_zero σ.toRingHom hΓ
     have h1 := burnsideF4gD4_trialityParabolic_one σ.toRingHom hΓ
     refine ⟨K, fK, finK, hCharP, σ, _hσ3, hf, hK, hσ, e.symm.trans marking, ?_, ?_, ?_⟩
@@ -133,8 +133,8 @@ theorem burnsideF4m_A42_D4 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgro
         φ.toMonoidHom).map Gp.subtype := by
       rw [← hP2, Subgroup.subgroupOf_map_subtype, inf_comm]
     show ((φ (CFSG.Quasithin.H13.F431.D4q.Loc.tC σ hσ3) : ↥Gp) : E) ∈ pCoreOf 2 (Gp ⊓ M₂)
-    rw [hGM, CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective _ Gp.subtype_injective,
-      CFSG.Quasithin.H13.F431.pCoreOf_map_of_injective _ φ.injective]
+    rw [hGM, burnsideB46_pCoreOf_map _ Gp.subtype_injective,
+      burnsideB46_pCoreOf_map _ φ.injective]
     exact ⟨φ (CFSG.Quasithin.H13.F431.D4q.Loc.tC σ hσ3),
       ⟨CFSG.Quasithin.H13.F431.D4q.Loc.tC σ hσ3, burnsideF4gD4Inv_t_core σ hσ3, rfl⟩, rfl⟩
   ·

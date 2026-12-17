@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4ExitTwoE4A
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeAut
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -24,7 +25,7 @@ theorem phi_mem_autT (g : G) : phi e g ∈ autT := (phiA e g).2
 theorem phi_injective (hC : Subgroup.centralizer (N : Set G) = ⊥) :
     Function.Injective (phi e) :=
   Subtype.val_injective.comp (autEquiv.symm.injective.comp
-    ((MulAut.congr e).injective.comp (conjNormal_injective hC)))
+    ((MulAut.congr e).injective.comp (EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective hC)))
 
 theorem phi_of_mem (n : ↥N) : phi e n = ((e n : ↥omegaT) : Equiv.Perm (Fin 360)) := by
   have h : phiA e n = ⟨e n, omegaT_le_autT (e n).2⟩ := by
@@ -97,33 +98,6 @@ theorem q8_sq {K : Subgroup G} {z : G} (eK : ↥K ≃* QuaternionGroup 2)
   have h2 : eK.symm (eK ⟨y, hy⟩ * eK ⟨y, hy⟩) = eK.symm (QuaternionGroup.a 2) := by rw [h]
   rw [map_mul, MulEquiv.symm_apply_apply] at h2
   exact congrArg Subtype.val h2
-
-theorem mem_zpowers_of_comm {K : Subgroup G} (eK : ↥K ≃* QuaternionGroup 2) {u y : G}
-    (hu : u ∈ K) (hy : y ∈ K) (hu2 : u * u ≠ 1) (hyu : y * u = u * y) :
-    y = 1 ∨ y = u ∨ y = u * u ∨ y = u * u * u := by
-  have key : ∀ a b : QuaternionGroup 2, a * a ≠ 1 → b * a = a * b →
-      b = 1 ∨ b = a ∨ b = a * a ∨ b = a * a * a := by decide
-  have h1 : eK ⟨u, hu⟩ * eK ⟨u, hu⟩ ≠ 1 := by
-    rw [← map_mul, ← map_one eK]
-    intro h
-    exact hu2 (congrArg Subtype.val (eK.injective h))
-  have h2 : eK ⟨y, hy⟩ * eK ⟨u, hu⟩ = eK ⟨u, hu⟩ * eK ⟨y, hy⟩ := by
-    rw [← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext hyu
-  rcases key _ _ h1 h2 with h | h | h | h
-  · left
-    have := congrArg (fun b => ((eK.symm b : ↥K) : G)) h
-    simpa using this
-  · right; left
-    have := congrArg (fun b => ((eK.symm b : ↥K) : G)) h
-    simpa using this
-  · right; right; left
-    have := congrArg (fun b => ((eK.symm b : ↥K) : G)) h
-    simpa [← map_mul] using this
-  · right; right; right
-    have := congrArg (fun b => ((eK.symm b : ↥K) : G)) h
-    simpa [← map_mul] using this
 
 end Members
 

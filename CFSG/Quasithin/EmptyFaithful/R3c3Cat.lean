@@ -10,6 +10,9 @@ public import CFSG.RankThree.PartTwo.Sec3.OrderThreeFixedPointFreeModule
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiKind
 public import CFSG.Quasithin.EmptyFaithful.R3c2List
 public import CFSG.Quasithin.EmptyFaithful.T1515eE
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -17,11 +20,6 @@ namespace CFSG.Quasithin.R3c3
 
 open CFSG.Assembly.LowTwoRank CFSG.Quasithin CFSG.QuasithinUnique CFSG.Quasithin.R3c2
 open scoped MatrixGroups
-
-theorem isSz_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {f : ℕ} (h : IsSz f Y) :
-    IsSz f X := by
-  obtain ⟨hp, a, ha, K, _, _, hf, hK, ⟨e'⟩⟩ := h
-  exact ⟨hp, a, ha, K, inferInstance, inferInstance, hf, hK, ⟨e.trans e'⟩⟩
 
 theorem fermat_mersenne_cases {p : ℕ} (hFM : Ch1.IsFermatOrMersennePrime p) (h3 : p ≠ 3) :
     p = 5 ∨ p = 7 ∨ 17 ≤ p := by
@@ -79,8 +77,8 @@ theorem rankOne_of_lemma115LieCharTwo {L P Q : Subgroup G} (hs : IsSimpleGroup �
           omega
         obtain ⟨-, K, _, hKfin, hK, ⟨e⟩⟩ := hm
         have : Fintype K := Fintype.ofFinite K
-        have : CharP K 2 := R3c.charP_two_of_natCard_eq_two_pow hK
-        have hscal : ∀ c : Kˣ, c ^ 2 = 1 → c = 1 := fun c hc => eq_one_of_sq_eq_one_charTwo hc
+        have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
+        have hscal : ∀ c : Kˣ, c ^ 2 = 1 → c = 1 := fun c hc => units_eq_one_of_sq_eq_one hc
         let eSL : (↥L ⧸ CFSG.pCore 2 ↥L) ≃* Matrix.SpecialLinearGroup (Fin 2) K :=
           (quotPCoreEquivOfSimple hs hp).trans
             (e.trans ((statedProjStatedSLEquiv hscal).trans
@@ -103,10 +101,10 @@ theorem rankOne_of_lemma115LieCharTwo {L P Q : Subgroup G} (hs : IsSimpleGroup �
           have : Fintype K := Fintype.ofFinite K
           have h3 : ¬ 3 ∣ Nat.card K - 1 := by
             rw [hK]
-            have := R3c.two_pow_mod_three_of_odd hodd
+            have := two_pow_mod_three_odd hodd
             omega
           have hscal : ∀ c : Kˣ, c ^ 3 = 1 → c = 1 := fun c hc =>
-            eq_one_of_cube_eq_one_of_not_dvd h3 hc
+            units_eq_one_of_pow_three h3 hc
           let eSL : (↥L ⧸ CFSG.pCore 2 ↥L) ≃* ↥(StatedSL 3 K) :=
             (quotPCoreEquivOfSimple hs hp).trans (e.trans (statedProjStatedSLEquiv hscal))
           exact solvOvergroupsThreePrime_holds G L P Q
@@ -182,7 +180,7 @@ theorem rankOneListCatalogue_holds : RankOneListCatalogue := by
   ·
     have hp : Group.IsPerfect ↥L := hq.1
     let eC := quotCenterEquivOfSimple hs hp
-    have hnoSz' : ¬ ∃ e : ℕ, IsSz e ↥L := fun ⟨e, he⟩ => hnoSz ⟨e, isSz_of_mulEquiv eC he⟩
+    have hnoSz' : ¬ ∃ e : ℕ, IsSz e ↥L := fun ⟨e, he⟩ => hnoSz ⟨e, E2.isSz_of_mulEquiv' eC he⟩
     exact RankOneConcl.of_mulEquiv eC.symm
       (rankOne_of_lemma115LieCharTwo hs hp hnoSz' hrk hQL hQs hP hPQ h3Q hlie)
   ·

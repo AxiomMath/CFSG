@@ -37,6 +37,8 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -47,16 +49,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.QuasithinUnique.Vol2Native.L239.Lie.D4
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.Quasithin.B42D4
-
-theorem card_SL2_field (F : Type*) [Field F] [Finite F] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  classical
-  have := Fintype.ofFinite F
-  have hq : 1 < Fintype.card F := Fintype.one_lt_card
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
-    Nat.card_eq_fintype_card, show Fintype.card F ^ 2 - Fintype.card F =
-      Fintype.card F * (Fintype.card F - 1) by rw [Nat.mul_sub_one, sq], ← mul_assoc,
-    Nat.mul_div_cancel _ (by omega), mul_comm]
 
 theorem not_dvd_two_pow_mul {f : ℕ} {ε : ℤ} (hε : ε = 1 ∨ ε = -1) {d : ℕ}
     (hd : (d : ℤ) = ((2 ^ f : ℕ) : ℤ) ^ 2 + ε * (2 ^ f : ℕ) + 1) {p : ℕ} (hp : p.Prime)
@@ -174,7 +166,7 @@ theorem orderOf_H_negH_dvd_fixed {μ lam : K} (hμ : σ μ = μ) (hlam : σ lam 
     rw [canonicalRep_conj_charTwo' _ (isRoot_of_d4 (by decide +kernel)), hC]
   have h2 : n * Xr (-d4C) lam * n⁻¹ = Xr (-d4H) lam := by
     rw [canonicalRep_conj_charTwo' _ (isRoot_of_d4 (by decide +kernel)), smul_neg, hC]
-  rw [← h1, ← h2, ← conj_mul2, orderOf_conj']
+  rw [← h1, ← h2, ← aux_conj_mul, ComponentClassification.RankTwoClassical.orderOf_conj']
   exact orderOf_C_negC_dvd_of_mem _ (mem_trialityFixedField.2 hμ)
     (mem_trialityFixedField.2 hlam)
 
@@ -205,7 +197,7 @@ theorem order_mul_conj_fixed {g : ModGL TwistTag.D4.tag K} (hg : g ∈ C₀) :
   have e2 : Xr d4H 1 * (b * Xr ((w : WeylGroup TwistTag.D4.tag) • d4H) lam * b⁻¹) =
       b * (Xr d4H μ * Xr ((w : WeylGroup TwistTag.D4.tag) • d4H) lam) * b⁻¹ := by
     rw [← hμ, inv_inv]; group
-  rw [e1, e2, orderOf_conj']
+  rw [e1, e2, ComponentClassification.RankTwoClassical.orderOf_conj']
   rcases rho_fixed_roots hroot hfixw with h | h | h | h | h | h <;> rw [h]
   · exact Or.inl ((orderOf_dvd_of_pow_eq_one
       (pow_two_of_comm (by decide +kernel) μ lam)).trans (by norm_num))
@@ -241,7 +233,7 @@ theorem not_conj_H_of_inverts_fixed {y t : C₀} (hyt : y * t * y⁻¹ = t⁻¹)
         (Xr d4H 1 * (c * t * c⁻¹) * (Xr d4H 1)⁻¹) * (c * t * c⁻¹)⁻¹ := by rw [hzinv]; group
       _ = _ := by rw [hz]
   have hot : orderOf (c * (t : ModGL TwistTag.D4.tag K) * c⁻¹) = orderOf t := by
-    rw [orderOf_conj', Subgroup.orderOf_coe]
+    rw [ComponentClassification.RankTwoClassical.orderOf_conj', Subgroup.orderOf_coe]
   have hdvd' : p ∣ orderOf (Xr d4H 1 * ((c * t * c⁻¹) * Xr d4H 1 * (c * t * c⁻¹)⁻¹)) := by
     rw [hprod, ← sq]
     exact B42Disp.dvd_orderOf_sq hp hp2 (by rw [orderOf_inv, hot]; exact hdvd)
@@ -270,7 +262,7 @@ theorem conjC_ox₁_of_inverts {ε : ℤ} (hε : ε = 1 ∨ ε = -1) {d : ℕ}
   have hσ3 := sigma_cube hK σ hσ
   have hpk :
       ¬ p ∣ Nat.card (Matrix.SpecialLinearGroup (Fin 2) (trialityFixedField K σ.toRingHom)) := by
-    rw [card_SL2_field, card_fixedField hf hK σ hσ]
+    rw [card_SL_two_D4, card_fixedField hf hK σ hσ]
     exact not_dvd_two_pow_mul hε hd hp hp3 hpd
   rcases involution_conj σ hσ3 y hy hy1 with hH | hx
   · exact absurd hH (not_conj_H_of_inverts_fixed σ hσ3 hyt hp (by omega) hpk hdvd)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecDXI2
 public import CFSG.Quasithin.Vol2.Ch10SecDFactX
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -26,10 +27,6 @@ theorem mem_normalizer_V12_of_mem_Xz (h37 : Vol2Native.A37ForSQTKCat)
     (Subgroup.subset_closure (Set.mem_insert _ _))).symm, hN2 hy'.1,
     ((Subgroup.mem_centralizer_iff.mp hE) v₂
     (Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl))).symm⟩
-
-omit [Finite G] in
-theorem pow_mul_comm {x v : G} (hxv : x * v = v * x) (n : ℕ) : x ^ n * v = v * x ^ n :=
-  ((Commute.pow_left (show Commute x v from hxv) n)).eq
 
 theorem exists_pow_mul_mem_kOf
     (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat)
@@ -62,7 +59,7 @@ theorem exists_pow_mul_mem_kOf
       (pow_eq_one_of_rho D hgN hγ (pow_three_eq_one_of_mem h37 h38 h h3 hc hd hg hgo))
     refine ⟨i, mem_kOf_of_rho D (Subgroup.mul_mem _ (Subgroup.pow_mem _ hxN _) hgN) hv1 ?_
       (rho_mul_of D _ hgN (rho_pow_of D hxN hδ i) hγ) hi⟩
-    rw [mul_assoc, hgv, ← mul_assoc, pow_mul_comm hxv, mul_assoc]
+    rw [mul_assoc, hgv, ← mul_assoc, comm_pow_mul hxv, mul_assoc]
   ·
     obtain ⟨i, hi⟩ := iha
     obtain ⟨j, hj⟩ := ihb
@@ -71,7 +68,7 @@ theorem exists_pow_mul_mem_kOf
       rw [pow_add]
       group
     rw [e]
-    exact Subgroup.mul_mem _ (conj_mem_kOf (Subgroup.pow_mem _ hxN j) (pow_mul_comm hxv j) hi) hj
+    exact Subgroup.mul_mem _ (conj_mem_kOf (Subgroup.pow_mem _ hxN j) (comm_pow_mul hxv j) hi) hj
   ·
     obtain ⟨i, hi⟩ := iha
     refine ⟨2 * i, ?_⟩
@@ -84,7 +81,7 @@ theorem exists_pow_mul_mem_kOf
     rw [e]
     have hv' : (x ^ i)⁻¹ * v₁ = v₁ * (x ^ i)⁻¹ := by
       calc (x ^ i)⁻¹ * v₁ = (x ^ i)⁻¹ * (v₁ * x ^ i) * (x ^ i)⁻¹ := by group
-        _ = v₁ * (x ^ i)⁻¹ := by rw [← pow_mul_comm hxv i]; group
+        _ = v₁ * (x ^ i)⁻¹ := by rw [← comm_pow_mul hxv i]; group
     exact conj_mem_kOf (Subgroup.inv_mem _ (Subgroup.pow_mem _ hxN i)) hv'
       (Subgroup.inv_mem _ hi)
 

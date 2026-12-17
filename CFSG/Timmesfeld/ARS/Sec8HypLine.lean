@@ -3,6 +3,8 @@ module
 public import CFSG.Timmesfeld.ARS.Sec8Closure
 public import CFSG.Timmesfeld.ARS.Sec8Orbit
 public import CFSG.Timmesfeld.ARS.Sec8Projection
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -122,7 +124,7 @@ theorem commutator_eq_of_commuting_iff (h : Hyp G R) {A A₀ X X' P : Subgroup G
       (show ⁅c, t₀⁆⁻¹ ∈ ((⁅P, T⁆ : Subgroup G) : Set G) from hPTD ▸ D.inv_mem hct)
     have hpt' : ⁅p, t₀⁆ = ⁅c, t₀⁆⁻¹ := hpt
     have hy : ⁅p * c, t₀⁆ = 1 := by
-      rw [Plane.commutatorElement_mul_left_of_commute, hpt', mul_inv_cancel]
+      rw [Quasithin.F112R.St84.commutatorElement_mul_left_eq, hpt', mul_inv_cancel]
       exact (hPD.1.2.2 _ hct p hp).symm
     have hy1 : p * c ≠ 1 := by
       intro e
@@ -209,7 +211,7 @@ theorem commutator_eq_of_commuting_iff (h : Hyp G R) {A A₀ X X' P : Subgroup G
     intro hc
     apply hT'C
     have h1 := hc.conjSub m⁻¹
-    rw [hYdef, Plane.conjSub_conjSub_inv] at h1
+    rw [hYdef, RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] at h1
     have hCle : C ≤ A ⊔ conjSub C m⁻¹ := by
       have hle : A ⊔ conjSub C m⁻¹ ≤ M R A := sup_le QD.le_M_self
         ((Subgroup.map_mono (QD.le_M hCst.1)).trans (conjSub_of_mem (Subgroup.inv_mem _ hm)).le)

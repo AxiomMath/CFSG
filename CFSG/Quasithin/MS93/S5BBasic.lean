@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.MS93.S32Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -71,7 +74,7 @@ theorem S5B.commutator_le_pCoreOf_of_normal (h : PUHyp M T L) {K : Subgroup G} (
     simpa using this
   set π := QuotientGroup.mk' (CFSG.pCore 2 ↥L) with hπ
   have hHn : (D.map π).Normal := hDn.map π (QuotientGroup.mk'_surjective _)
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple h.quasisimple (D.map π)
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy h.quasisimple (D.map π)
     with hc | htop
   · rw [Subgroup.commutator_le]
     intro x hx l hl
@@ -83,7 +86,7 @@ theorem S5B.commutator_le_pCoreOf_of_normal (h : PUHyp M T L) {K : Subgroup G} (
       rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
       exact (Subgroup.mem_center_iff.mp hcen _).symm
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hk
-    exact mem_pCoreOf_of_mem_pCore_two hk
+    exact H13.Ch4.CentK.mem_pCoreOf_of_mem_pCore_lemma27 hk
   · exfalso
     apply hLK
     have hperf : Group.IsPerfect ↥L := Subgroup.isPerfect_iff.mpr h.perfect
@@ -129,7 +132,7 @@ theorem S5B.commutator_le_of_two_elt (h : PUHyp M T L) {W Z : Subgroup G}
   exfalso
   have hKK : ⁅K, L⁆ ≤ pCoreOf 2 L :=
     S5B.commutator_le_pCoreOf_of_normal h (fun _ hx => hx.1) (S5B.le_normalizer_centIn hWn hZn) hLK
-  have hQn : M ≤ Subgroup.normalizer (pCoreOf 2 M : Set G) := le_normalizer_pCoreOf M
+  have hQn : M ≤ Subgroup.normalizer (pCoreOf 2 M : Set G) := AGLEmbeddingD2.le_normalizer_twoCore M
   have hKR : ∀ k ∈ K, k ∈ relCent M L (pCoreOf 2 M) hQn h.le_normalizer := by
     intro k hk
     refine ⟨h.L_le hk.1, fun l hl => ?_⟩
@@ -189,7 +192,7 @@ theorem mem_preM {W : Subgroup (puAmalgam hTM).Universal} (m : ↥M) :
 theorem imM_preM {W : Subgroup (puAmalgam hTM).Universal}
     (hW : W ≤ stab (puAmalgam hTM) (baseA _)) : imM hTM (preM hTM W) = W := by
   rw [puAmalgam.stab_baseA, imM, Subgroup.subgroupOf_self, ← MonoidHom.range_eq_map] at hW
-  rw [imM, preM, PU.map_subtype_subgroupOf, Subgroup.map_comap_eq, inf_eq_right.2 hW]
+  rw [imM, preM, map_subtype_subgroupOf_eq, Subgroup.map_comap_eq, inf_eq_right.2 hW]
 
 theorem le_normalizer_preM {K : Subgroup G} (hKM : K ≤ M) {W : Subgroup (puAmalgam hTM).Universal}
     (hKW : imM hTM K ≤ Subgroup.normalizer (W : Set (puAmalgam hTM).Universal)) :
@@ -209,7 +212,7 @@ theorem le_normalizer_preM {K : Subgroup G} (hKM : K ≤ M) {W : Subgroup (puAma
 
 theorem commutator_imM_le_iff {A B C : Subgroup G} (hA : A ≤ M) (hB : B ≤ M) :
     ⁅imM hTM A, imM hTM B⁆ ≤ imM hTM C ↔ ⁅A, B⁆ ≤ C := by
-  rw [← imM_commutator hTM hA hB, imM_le_imM_iff hTM (commutator_le_of_le hA hB)]
+  rw [← imM_commutator hTM hA hB, imM_le_imM_iff hTM (commutator_le_M hA hB)]
 
 end PreM
 
@@ -224,7 +227,7 @@ theorem finite_imM (hTM : T ≤ M) (K : Subgroup G) : Finite ↥(imM hTM K) :=
 
 theorem card_qv_eq (h : PUHyp M T L) {δ : Vtx (puAmalgam h.le)} (hδ : IsMVtx _ δ) :
     Nat.card (Qv (puAmalgam h.le) δ) = Nat.card (Qv (puAmalgam h.le) (baseA _)) := by
-  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (isMVtx_baseA _) hδ
+  obtain ⟨g, rfl⟩ := exists_smul_eq_of_isMVtx _ (PU.isMVtx_baseA _) hδ
   rw [qv_smul, Subgroup.card_map_of_injective (MulAut.conj g).injective]
 
 end L2
@@ -232,3 +235,67 @@ end L2
 end S5B
 
 end CFSG.Quasithin.MS93
+
+end
+
+namespace CFSG.Quasithin.MS93.S59
+open CFSG.Quasithin
+open CFSG.Quasithin.Fan86.Univ
+open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus StatedQuadPlus StatedQuadOdd StatedScalars StatedClassicalModel StatedLieAdmissible
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {T : Subgroup G} {L : Subgroup G}
+
+public theorem commutator_le_of_elt_baseA (h : PUHyp M T L) {P Z₀ : Subgroup (puAmalgam h.le).Universal}
+    (hPst : P ≤ stab _ (baseA (puAmalgam h.le))) (hZst : Z₀ ≤ stab _ (baseA (puAmalgam h.le)))
+    (hPn : puTrans h.le L (baseA _) ≤ Subgroup.normalizer (P : Set (puAmalgam h.le).Universal))
+    (hZn : puTrans h.le L (baseA _) ≤ Subgroup.normalizer (Z₀ : Set (puAmalgam h.le).Universal))
+    {y : (puAmalgam h.le).Universal} (hy : y ∈ stab _ (baseA (puAmalgam h.le)))
+    (hy2 : ∃ e : ℕ, y ^ 2 ^ e = 1) (hyQ : y ∉ Qv _ (baseA (puAmalgam h.le)))
+    (hyZ : y ∈ Subgroup.normalizer (Z₀ : Set (puAmalgam h.le).Universal))
+    (hyP : ∀ w ∈ P, y * w * y⁻¹ * w⁻¹ ∈ Z₀) :
+    ⁅P, puTrans h.le L (baseA _)⁆ ≤ Z₀ := by
+  have hLα : puTrans h.le L (baseA _) = imM h.le L := S5.puTrans_L_baseA h
+  have hQα : Qv _ (baseA (puAmalgam h.le)) = imM h.le (pCoreOf 2 M) :=
+    puAmalgam.qv_baseA_eq_pCoreOf h.le h.isPGroup h.pCore_le
+  have hstM : stab _ (baseA (puAmalgam h.le)) = (puAmalgam h.le).ofA.range := by
+    rw [puAmalgam.stab_baseA, imM, Subgroup.subgroupOf_self, ← MonoidHom.range_eq_map]
+  have hPP := S5B.imM_preM h.le hPst
+  have hZZ := S5B.imM_preM h.le hZst
+  have hPn₀ : L ≤ Subgroup.normalizer (S5B.preM h.le P : Set G) :=
+    S5B.le_normalizer_preM h.le h.L_le (hLα ▸ hPn)
+  have hZn₀ : L ≤ Subgroup.normalizer (S5B.preM h.le Z₀ : Set G) :=
+    S5B.le_normalizer_preM h.le h.L_le (hLα ▸ hZn)
+  have hyst := hy
+  rw [hstM] at hy
+  obtain ⟨y₀, rfl⟩ := hy
+  have hyZ₀ : (y₀ : G) ∈ Subgroup.normalizer (S5B.preM h.le Z₀ : Set G) := by
+    have hle : imM h.le (Subgroup.zpowers (y₀ : G)) ≤
+        Subgroup.normalizer (Z₀ : Set (puAmalgam h.le).Universal) := by
+      rintro _ ⟨m, hm, rfl⟩
+      obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 (Subgroup.mem_subgroupOf.1 hm)
+      have : m = y₀ ^ n := Subtype.ext (by simpa using hn.symm)
+      rw [this, map_zpow]
+      exact zpow_mem hyZ n
+    have hzM : Subgroup.zpowers (y₀ : G) ≤ M := (Subgroup.zpowers_le).2 y₀.2
+    exact S5B.le_normalizer_preM h.le hzM hle (Subgroup.mem_zpowers _)
+  have hcore := S5B.commutator_le_of_two_elt h (W := S5B.preM h.le P)
+    (Z := S5B.preM h.le Z₀) hPn₀ hZn₀ y₀.2 ?_ ?_ hyZ₀ ?_
+  · have := (S5B.commutator_imM_le_iff h.le (S5B.preM_le h.le _) h.L_le).2 hcore
+    rwa [hPP, ← hLα, hZZ] at this
+  · obtain ⟨e, he⟩ := hy2
+    refine ⟨e, ?_⟩
+    have he' : (puAmalgam h.le).ofA (y₀ ^ 2 ^ e) = (puAmalgam h.le).ofA 1 := by
+      rw [map_pow, map_one, he]
+    have := (puAmalgam h.le).ofA_injective he'
+    simpa using congrArg Subtype.val this
+  · intro hO
+    apply hyQ
+    rw [hQα]
+    exact ⟨y₀, Subgroup.mem_subgroupOf.2 hO, rfl⟩
+  · rintro _ ⟨m, hm, rfl⟩
+    have h2 : (puAmalgam h.le).ofA (y₀ * m * y₀⁻¹ * m⁻¹) ∈ Z₀ := by
+      simpa [map_mul, map_inv] using hyP _ hm
+    have hgoal := (S5B.mem_preM h.le (y₀ * m * y₀⁻¹ * m⁻¹)).2 h2
+    simpa using hgoal
+
+end CFSG.Quasithin.MS93.S59

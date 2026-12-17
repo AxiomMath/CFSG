@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.QiuzhenLegacy.FeitThompson.Gorenstein.Normality
 public import CFSG.GroupTheory.ABGLocalTools.ZJFactorization
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection6.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.Gorenstein.Chapter8_2
 
 public section
 
@@ -16,34 +17,6 @@ section
 variable {G : Type*} [Group G]
 
 
-private theorem rzj_thompsonSubgroup_top_map_subtype (P : Subgroup G) :
-    (thompsonSubgroup (G := P) (⊤ : Subgroup P)).map P.subtype = thompsonSubgroup (G := G) P :=
-  CFSG.thompsonSubgroup_top_map_subtype P
-
-private theorem rzj_centerIn_top_map_subtype (P : Subgroup G) (H : Subgroup P) :
-    (centerIn (G := P) H).map P.subtype = centerIn (G := G) (H.map P.subtype) :=
-  CFSG.centerIn_top_map_subtype P H
-
-private theorem rzj_thompsonCenter_top_map_subtype (P : Subgroup G) :
-    (thompsonCenter (G := P) (⊤ : Subgroup P)).map P.subtype = thompsonCenter (G := G) P :=
-  CFSG.thompsonCenter_top_map_subtype P
-
-private theorem rzj_centerIn_map_mulEquiv {H : Type*} [Group H] [Finite H] (e : G ≃* H)
-    (J : Subgroup G) :
-    (centerIn (G := G) J).map e.toMonoidHom = centerIn (G := H) (J.map e.toMonoidHom) :=
-  CFSG.centerIn_map_mulEquiv e J
-
-private theorem rzj_thompsonSubgroup_top_map_mulEquiv {H : Type*} [Group H] [Finite H]
-    (e : G ≃* H) :
-    (thompsonSubgroup (G := G) (⊤ : Subgroup G)).map e.toMonoidHom =
-      thompsonSubgroup (G := H) (⊤ : Subgroup H) :=
-  CFSG.thompsonSubgroup_top_map_mulEquiv e
-
-private theorem rzj_thompsonCenter_top_map_mulEquiv {H : Type*} [Group H] [Finite H] (e : G ≃* H) :
-    (thompsonCenter (G := G) (⊤ : Subgroup G)).map e.toMonoidHom =
-      thompsonCenter (G := H) (⊤ : Subgroup H) :=
-  CFSG.thompsonCenter_top_map_mulEquiv e
-
 section ConstraintAndStability
 
 variable (p : ℕ) [Fact p.Prime]
@@ -54,170 +27,6 @@ private theorem rzj_quotient_pPrimeCore_subgroupMap_injective
     (H : Subgroup G) (hHp : IsPGroup p H) :
     Function.Injective ((QuotientGroup.mk' (pPrimeCore p G)).comp H.subtype) :=
   CFSG.quotient_pPrimeCore_subgroupMap_injective (p := p) H hHp
-
-private theorem rzj_pConstrained_quotient_pPrimeCore
-    (hconstrained : PConstrainedGroup (G := G) p) :
-    PConstrainedGroup (G := G ⧸ pPrimeCore p G) p := by
-  classical
-  let M : Subgroup G := pPrimeCore p G
-  let q : G →* G ⧸ M := QuotientGroup.mk' M
-  let T : Sylow p (Op_p'p p G) := Classical.choice (Sylow.nonempty (p := p) (G := Op_p'p p G))
-  let TG : Subgroup G := T.1.map (Op_p'p p G).subtype
-  let Tbar : Subgroup (G ⧸ M) := TG.map q
-  have hqsurj : Function.Surjective q := QuotientGroup.mk'_surjective M
-  have hMnormal : M.Normal := by
-    dsimp [M]
-    infer_instance
-  have hMcop : Nat.Coprime p (Nat.card M) := by
-    simpa [M] using (pPrimeCore_coprime_card (G := G) (p := p))
-  have hTG_p : IsPGroup p TG := by
-    simpa [TG] using
-      (IsPGroup.map (p := p) (H := (T : Subgroup (Op_p'p p G))) T.isPGroup
-        (Op_p'p p G).subtype)
-  have hTG_le_op : TG ≤ Op_p'p p G := by
-    simpa [TG] using
-      (Subgroup.map_subtype_le (H := Op_p'p p G) (K := (T : Subgroup (Op_p'p p G))))
-  have hmap_op : (Op_p'p p G).map q = pCore p (G ⧸ M) := by
-    dsimp [Op_p'p, q, M]
-    simpa using
-      (Subgroup.map_comap_eq_self_of_surjective
-        (f := QuotientGroup.mk' (pPrimeCore p G))
-        (h := QuotientGroup.mk'_surjective (pPrimeCore p G))
-        (H := pCore p (G ⧸ pPrimeCore p G)))
-  have hTbar_le_pcore : Tbar ≤ pCore p (G ⧸ M) := by
-    exact (Subgroup.map_mono hTG_le_op).trans hmap_op.le
-  let f : Op_p'p p G →* pCore p (G ⧸ M) :=
-    ((q.comp (Op_p'p p G).subtype)).codRestrict (pCore p (G ⧸ M)) (by
-      intro x
-      have hxmap : (q (x : G) : G ⧸ M) ∈ (Op_p'p p G).map q :=
-        Subgroup.mem_map.mpr ⟨(x : G), x.property, rfl⟩
-      exact hmap_op ▸ hxmap)
-  have hf_surj : Function.Surjective f := by
-    intro y
-    rcases hqsurj y.1 with ⟨x, hx⟩
-    refine ⟨⟨x, ?_⟩, ?_⟩
-    · have hxmem : (q x : G ⧸ M) ∈ pCore p (G ⧸ M) := by
-        simp [hx]
-      simpa [Op_p'p, q, M] using hxmem
-    · apply Subtype.ext
-      simpa [f] using hx
-  have hmapf_eq :
-      (Subgroup.map f (T : Subgroup (Op_p'p p G))).map (pCore p (G ⧸ M)).subtype = Tbar := by
-    ext z
-    constructor
-    · intro hz
-      rcases Subgroup.mem_map.mp hz with ⟨x, hx, hxz⟩
-      rcases Subgroup.mem_map.mp hx with ⟨t, ht, htx⟩
-      refine Subgroup.mem_map.mpr ?_
-      refine ⟨(t : Op_p'p p G), ?_, ?_⟩
-      · exact Subgroup.mem_map.mpr ⟨t, ht, rfl⟩
-      · rw [← hxz]
-        exact congrArg Subtype.val htx
-    · intro hz
-      rcases Subgroup.mem_map.mp hz with ⟨x, hx, hxz⟩
-      rcases Subgroup.mem_map.mp hx with ⟨t, ht, htx⟩
-      refine Subgroup.mem_map.mpr ?_
-      refine ⟨f t, ?_, ?_⟩
-      · exact Subgroup.mem_map.mpr ⟨t, ht, rfl⟩
-      · rw [← hxz]
-        simpa [f] using congrArg q htx
-  have hT_not_dvd : ¬ p ∣ (T : Subgroup (Op_p'p p G)).index := T.not_dvd_index
-  have hidx_dvd :
-      (Subgroup.map f (T : Subgroup (Op_p'p p G))).index ∣
-        (T : Subgroup (Op_p'p p G)).index :=
-    Subgroup.index_map_dvd (H := (T : Subgroup (Op_p'p p G))) (f := f) hf_surj
-  have hmapf_not_dvd : ¬ p ∣ (Subgroup.map f (T : Subgroup (Op_p'p p G))).index := by
-    intro hp_dvd
-    exact hT_not_dvd (hp_dvd.trans hidx_dvd)
-  have hpcore_p : IsPGroup p (pCore p (G ⧸ M)) := pCore_isPGroup (p := p) (G := (G ⧸ M))
-  have hpow_idx :
-      ∃ n, (Subgroup.map f (T : Subgroup (Op_p'p p G))).index = p ^ n := by
-    exact IsPGroup.index (hG := hpcore_p) (H := Subgroup.map f (T : Subgroup (Op_p'p p G)))
-  rcases hpow_idx with ⟨n, hn⟩
-  have hnzero : n = 0 := by
-    cases n with
-    | zero => rfl
-    | succ n =>
-        exfalso
-        apply hmapf_not_dvd
-        refine ⟨p ^ n, ?_⟩
-        rw [hn]
-        simp [Nat.pow_succ, Nat.mul_comm]
-  have hidx_one : (Subgroup.map f (T : Subgroup (Op_p'p p G))).index = 1 := by
-    rw [hn, hnzero]
-    simp
-  have hmapf_top : Subgroup.map f (T : Subgroup (Op_p'p p G)) = ⊤ :=
-    (Subgroup.index_eq_one).1 hidx_one
-  have hTbar_eq_pcore : Tbar = pCore p (G ⧸ M) := by
-    have htop_map :
-        (⊤ : Subgroup (pCore p (G ⧸ M))).map (pCore p (G ⧸ M)).subtype = pCore p (G ⧸ M) := by
-      let K : Subgroup (G ⧸ M) := pCore p (G ⧸ M)
-      have hsubtop : K.subgroupOf K = ⊤ := (Subgroup.subgroupOf_eq_top).2 le_rfl
-      calc
-        (⊤ : Subgroup K).map K.subtype = (K.subgroupOf K).map K.subtype := by rw [hsubtop]
-        _ = K ⊓ K := Subgroup.subgroupOf_map_subtype (H := K) (K := K)
-        _ = K := inf_eq_right.mpr le_rfl
-    have hEq :
-        Tbar = (⊤ : Subgroup (pCore p (G ⧸ M))).map (pCore p (G ⧸ M)).subtype := by
-      calc
-        Tbar = (Subgroup.map f (T : Subgroup (Op_p'p p G))).map (pCore p (G ⧸ M)).subtype := by
-          exact hmapf_eq.symm
-        _ = (⊤ : Subgroup (pCore p (G ⧸ M))).map (pCore p (G ⧸ M)).subtype := by
-          rw [hmapf_top]
-    exact hEq.trans htop_map
-  have hM_le_comap_opmap : M ≤ Subgroup.comap q ((Op_p'p p G).map q) := by
-    intro x hx
-    change q x ∈ (Op_p'p p G).map q
-    have hx1 : q x = 1 := by
-      simpa [q, M] using hx
-    rw [hx1]
-    simp
-  have hTG_sup : M ⊔ TG = Op_p'p p G := by
-    calc
-      M ⊔ TG = Subgroup.comap q (TG.map q) := by
-        simp [q]
-      _ = Subgroup.comap q Tbar := rfl
-      _ = Subgroup.comap q (pCore p (G ⧸ M)) := by rw [hTbar_eq_pcore]
-      _ = Subgroup.comap q ((Op_p'p p G).map q) := by rw [hmap_op]
-      _ = Op_p'p p G := by
-        rw [QuotientGroup.comap_map_mk' M (Op_p'p p G)]
-        exact sup_eq_right.mpr <| by
-          dsimp [M, Op_p'p]
-          exact QuotientGroup.le_comap_mk' (pPrimeCore p G) (pCore p (G ⧸ pPrimeCore p G))
-  have hcent_TG : Subgroup.centralizer (TG : Set G) ≤ Op_p'p p G :=
-    hconstrained (Q := TG) hTG_p hTG_sup
-  have hcent_Tbar :
-      Subgroup.centralizer (Tbar : Set (G ⧸ M)) ≤ pCore p (G ⧸ M) := by
-    let : Fact (IsPGroup p (↥TG)) := ⟨hTG_p⟩
-    have hcent_map :
-        Subgroup.centralizer ((TG.map q : Subgroup (G ⧸ M)) : Set (G ⧸ M)) =
-          (Subgroup.centralizer (TG : Set G)).map q := by
-      have h := centralizer_map_quotient_eq_map_centralizer (G := G) (p := p)
-        (T := TG) (M := M) hMnormal hMcop
-      change
-        Subgroup.centralizer ((fun a : G => q a) '' (TG : Set G)) =
-          (Subgroup.centralizer (TG : Set G)).map q at h
-      simpa using h
-    have hcent_map' :
-        Subgroup.centralizer (Tbar : Set (G ⧸ M)) =
-          (Subgroup.centralizer (TG : Set G)).map q := by
-      simpa [Tbar] using hcent_map
-    rw [hcent_map']
-    exact (Subgroup.map_mono hcent_TG).trans hmap_op.le
-  have hquot_core_bot : pPrimeCore p (G ⧸ M) = ⊥ := by
-    simpa [M] using (pPrimeCore_quotient_pPrimeCore_eq_bot (G := G) (p := p))
-  have hOp_eq_pCore_quot : Op_p'p p (G ⧸ M) = pCore p (G ⧸ M) := by
-    simpa [hquot_core_bot] using
-      (Op_p'p_eq_pCore_of_pPrimeCore_eq_bot (G := G ⧸ M) (p := p) hquot_core_bot)
-  intro Q hQ hQeq
-  have hQ_eq_pcore : Q = pCore p (G ⧸ M) := by
-    rw [hquot_core_bot, hOp_eq_pCore_quot, bot_sup_eq] at hQeq
-    exact hQeq
-  rw [hQ_eq_pcore]
-  have hcent_pcore : Subgroup.centralizer (pCore p (G ⧸ M) : Set (G ⧸ M)) ≤ pCore p (G ⧸ M) := by
-    simpa [hTbar_eq_pcore] using hcent_Tbar
-  exact hcent_pcore.trans <| by
-    rw [← hOp_eq_pCore_quot]
 
 end ConstraintAndStability
 
@@ -293,10 +102,10 @@ theorem relative_zj_normal (hp : p ≠ 2) (U : Subgroup G) (hU : IsPGroup p U)
     refine ⟨fun z _ g => ?_⟩
     rw [hall g, hall z]
     simp
-  have hZU : Z ≤ U := rzj_thompsonCenter_le U
+  have hZU : Z ≤ U := ABGLocalTools.thompsonCenter_le_self U
   have hUZ : U ≤ normalizer (Z : Set G) :=
     Subgroup.le_normalizer.trans (rzj_normalizer_le_normalizer_thompsonCenter U)
-  have hZcomm : IsMulCommutative Z := rzj_thompsonCenter_isMulCommutative U
+  have hZcomm : IsMulCommutative Z := thompsonCenter_isMulCommutative U
   have hBZ : ⁅B, Z⁆ ≤ Z := by
     rw [Subgroup.commutator_le]
     intro b hb z hz
@@ -519,7 +328,7 @@ private theorem rzj_relativeStable_quotient (U : Subgroup G) (hU : IsPGroup p U)
     (A.subgroupOf N).map (QuotientGroup.mk' (C.subgroupOf N))
   have hφ_surj : Function.Surjective φ := by
     intro y
-    refine Quotient.inductionOn' y ?_
+    refine Quotient.inductionOn y ?_
     intro z
     rcases hqN1_surj z with ⟨x, rfl⟩
     refine ⟨QuotientGroup.mk' (C1.subgroupOf N1) x, ?_⟩
@@ -579,7 +388,7 @@ theorem centralizer_pCore_quotient_le (hcon : IsPConstrained p G) :
     centralizer (pCore p (G ⧸ pPrimeCore p G) : Set (G ⧸ pPrimeCore p G)) ≤
       pCore p (G ⧸ pPrimeCore p G) := by
   have hcon' : PConstrainedGroup (G := G ⧸ pPrimeCore p G) p :=
-    rzj_pConstrained_quotient_pPrimeCore (G := G) (p := p)
+    pConstrained_quotient_pPrimeCore (G := G) (p := p)
       (isPConstrained_iff_pConstrainedGroup.mp hcon)
   have hbot : pPrimeCore p (G ⧸ pPrimeCore p G) = ⊥ :=
     pPrimeCore_quotient_pPrimeCore_eq_bot (G := G) (p := p)
@@ -635,7 +444,7 @@ theorem relative_zj_factorization_of_normal (U : Subgroup G) (hU : IsPGroup p U)
     have hcomp : ((Subgroup.subtype (U.map q)).comp e.toMonoidHom) = q.comp U.subtype := rfl
     calc
       Z.map q = ((thompsonCenter (G := U) (⊤ : Subgroup U)).map U.subtype).map q := by
-        rw [rzj_thompsonCenter_top_map_subtype]
+        rw [thompsonCenter_top_map_subtype]
       _ = (thompsonCenter (G := U) (⊤ : Subgroup U)).map (q.comp U.subtype) := by
         rw [Subgroup.map_map]
       _ = ((thompsonCenter (G := U) (⊤ : Subgroup U)).map e.toMonoidHom).map
@@ -643,8 +452,8 @@ theorem relative_zj_factorization_of_normal (U : Subgroup G) (hU : IsPGroup p U)
         rw [Subgroup.map_map, hcomp]
       _ = (thompsonCenter (G := U.map q) (⊤ : Subgroup (U.map q))).map
             (Subgroup.subtype (U.map q)) := by
-        rw [rzj_thompsonCenter_top_map_mulEquiv]
-      _ = Zbar := rzj_thompsonCenter_top_map_subtype (G := G ⧸ M) (U.map q)
+        rw [thompsonCenter_top_map_mulEquiv]
+      _ = Zbar := thompsonCenter_top_map_subtype (G := G ⧸ M) (U.map q)
   have hsup_map : (Z ⊔ M).map q = Zbar := by
     calc
       (Z ⊔ M).map q = Z.map q ⊔ M.map q := Subgroup.map_sup _ _ _
@@ -659,7 +468,7 @@ theorem relative_zj_factorization_of_normal (U : Subgroup G) (hU : IsPGroup p U)
     have : (Subgroup.comap q Zbar).Normal := hN.comap q
     rw [hcomap_eq, sup_comm] at this
     exact this
-  have hZp : IsPGroup p Z := hU.to_le (rzj_thompsonCenter_le U)
+  have hZp : IsPGroup p Z := hU.to_le (ABGLocalTools.thompsonCenter_le_self U)
   have hsyl : IsSylowOf p Z (M ⊔ Z) := isSylowOf_sup_of_coprime pPrimeCore_coprime_card hZp
   obtain ⟨T, hT⟩ := hsyl
   have hfr := Sylow.normalizer_sup_eq_top (N := M ⊔ Z) T

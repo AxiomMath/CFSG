@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.TwoRankLowerBound.CentralQuotientPair
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

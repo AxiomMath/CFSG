@@ -41,10 +41,6 @@ theorem smallF3_of_isCyclic {S : Type} [Group S] (h : IsCyclic (Outer S)) : Smal
   have := h
   exact inferInstance
 
-theorem isCyclic_outer_of_equiv {S T : Type} [Group S] [Group T] (e : S ≃* T)
-    (h : IsCyclic (Outer T)) : IsCyclic (Outer S) :=
-  (MulEquiv.isCyclic (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e)).2 h
-
 theorem card_outer_A2 {S : Type} [Group S] (q : PrimePower) (hv : (LieTypeIndex.A 2 q).Valid)
     (hq : q.card = 27) (e : S ≃* (ValidLieTypeIndex.Group ⟨LieTypeIndex.A 2 q, hv⟩)) :
     Nat.card (Outer S) ∣ 6 := by

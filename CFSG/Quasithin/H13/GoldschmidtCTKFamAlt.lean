@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtCTKFamCore
 public import CFSG.Quasithin.H13.GoldschmidtCTKFamAltEight
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Equivariance
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -13,15 +16,10 @@ theorem not_core_of_not_dvd {S : Type} [Group S] (h : ¬ 960 ∣ Nat.card S) : �
   rintro ⟨K, V, -, -, hK, -⟩
   exact h (hK ▸ Subgroup.card_subgroup_dvd_card K)
 
-theorem card_alternatingGroup_fin {n : ℕ} (hn : 2 ≤ n) :
-    Nat.card ↥(alternatingGroup (Fin n)) = n.factorial / 2 := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 hn
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-
 theorem not_core_alternatingGroup_small {S : Type} [Group S] {n : ℕ} (h5 : 5 ≤ n) (h7 : n ≤ 7)
     (e : S ≃* alternatingGroup (Fin n)) : ¬ A5Core S := by
   apply not_core_of_not_dvd
-  rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin (by omega)]
+  rw [Nat.card_congr e.toEquiv, card_altGroup (by omega)]
   interval_cases n <;> decide
 
 theorem not_core_alternatingGroup_eight {S : Type} [Group S]
@@ -36,7 +34,7 @@ theorem not_core_alternatingGroup_eight {S : Type} [Group S]
   · rw [orderOf_injective φ hφ x, hx5]
   · rw [Subgroup.card_map_of_injective hφ, hV]
   · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
-    rw [← map_mul, ← map_mul, mul_comm_of_isElemAbelian hel ha hb]
+    rw [← map_mul, ← map_mul, Lin2.IsElemAbelian.comm hel ha hb]
   · rintro _ ⟨v, hv, rfl⟩
     exact ⟨x * v * x⁻¹, (Subgroup.mem_normalizer_iff.1 hxN v).1 hv, by simp [map_mul, map_inv]⟩
   · rintro _ ⟨v, hv, rfl⟩

@@ -12,9 +12,6 @@ open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.M1F2 CFSG.KC.Co1F2 CFSG.KC.F2W CFSG.KC.Ta
 
 open scoped Matrix
 
-private theorem andB_eq (a b : Bool) : CFSG.KLie.CT.andB a b = (a && b) := by
-  cases a <;> rfl
-
 theorem card_mul_le {G α : Type*} [Group G] (H S : Subgroup G) [Finite H] (hSH : S ≤ H)
     (f : G → α) (hf : ∀ s ∈ S, ∀ h, f (s * h) = f h) {N : ℕ} (p : Fin N → α)
     (hp : Function.Injective p) (hpH : ∀ k, ∃ h ∈ H, f h = p k) :
@@ -37,7 +34,7 @@ theorem fixK_spec : ∀ {gens : List Nat} {x : Nat}, fixK gens x = true → ∀ 
   | [], _, _ => fun _ h => absurd h List.not_mem_nil
   | g :: gens, x, h => by
     change CFSG.KLie.CT.andB (Nat.beq (vmS g x) x) (fixK gens x) = true at h
-    rw [andB_eq, Bool.and_eq_true] at h
+    rw [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
     intro g' hg'
     rcases List.mem_cons.1 hg' with rfl | hg'
     · exact Nat.eq_of_beq_eq_true h.1

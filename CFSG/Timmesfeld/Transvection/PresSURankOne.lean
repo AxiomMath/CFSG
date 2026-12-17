@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.Transvection.PresSUHalf
 import all CFSG.LieType.Universal.Unitary.Roots
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -168,16 +169,11 @@ end Long
 section Roots
 
 omit [Field F] in
-theorem toStd_even (he : Even m) (v : Fin (m / 2) → ℤ) :
-    toStd m v = Symplectic.toStd (m / 2) v := by
-  simp only [Unitary.toStd, ite_eq_left he]
-
-omit [Field F] in
 theorem exists_root_of_rt (he : Even m) {a b : Fin (m / 2) ⊕ Fin (m / 2)}
     (hab : b ≠ Sum.swap a) :
     ∃ β ∈ roots (isFiniteType_cartan m) (divisible m), toStd m β = rt a b := by
   obtain ⟨β, -, hβ⟩ := CFSG.LieType.Steinberg.Sp.exists_root_of_stdVec (n := m / 2) (rtIdx a b)
-  have e : toStd m β = rt a b := by rw [toStd_even he, hβ, stdVec_rtIdx hab]
+  have e : toStd m β = rt a b := by rw [CentralExt.SUClosed.toStd_even he, hβ, stdVec_rtIdx hab]
   exact ⟨β, (mem_roots_iff_su he β).2 (e ▸ rt_mem hab), e⟩
 
 omit [Field F] in
@@ -493,7 +489,7 @@ theorem SURelations.longB (hm : 4 ≤ m) (htr : ∀ c, σ c = c → ∃ s, s + �
   rw [R.eval_long] at e₄
   have hx := R.eq_commutator_trace hij₁ s
   rw [hs, Sum.swap_inl] at hx
-  rw [hx, conj_commutator, ← e₁, ← e₂, ← e₄, R.conj_long hσ he hk hz hz0 hδ hαδ,
+  rw [hx, conj_commutatorElement_eq, ← e₁, ← e₂, ← e₄, R.conj_long hσ he hk hz hz0 hδ hαδ,
     R.conj_long hσ he hk hz hz0 hδ₂ hαδ₂]
   obtain ⟨f, hf₁, hf₂⟩ := exists_addHom_pos_pos (linIndepPair_refl i hδδ₂)
   have hrα : -Pi.single i 1 =
@@ -511,7 +507,7 @@ theorem SURelations.longB (hm : 4 ≤ m) (htr : ∀ c, σ c = c → ∃ s, s + �
     dsimp only
     have hxM := (suRelationsModel hσ m).eq_commutator_trace hij₁ s
     rw [hs, Sum.swap_inl] at hxM
-    rw [← conj_commutator, SURelations.eval_short _ (ne_of_idx_ne hij₁),
+    rw [← conj_commutatorElement_eq, SURelations.eval_short _ (ne_of_idx_ne hij₁),
       SURelations.eval_short _ (ne_of_idx_ne hij₂), SURelations.eval_long, ← hxM,
       suRelationsModel_ξL]
     exact longWeyl_conj_x hk (z := ⟨z, add_map_eq_zero_iff.2 hz⟩) hz0

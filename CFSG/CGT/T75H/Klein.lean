@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.Timmesfeld75.Involutions
 public import CFSG.CGT.Timmesfeld75.Sec3TwelveIrr
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -145,18 +147,6 @@ theorem mul_cent_of_fixed {f x : G} (hxT : x ∈ T) (hx1 : x ≠ 1) (hxf : x ≠
       _ = ((w * w') * x) * f := by rw [hcx]
       _ = (w * w') * (x * f) := by group
 
-theorem eq_one_of_mul_self_eq_one_of_odd {N : Subgroup G} (hNodd : Odd (Nat.card N)) {n : G}
-    (hn : n ∈ N) (h : n * n = 1) : n = 1 := by
-  have h5 : orderOf n ∣ Nat.card N := by
-    have := orderOf_dvd_natCard (⟨n, hn⟩ : N)
-    rwa [Subgroup.orderOf_mk] at this
-  have hodd : Odd (orderOf n) := Odd.of_dvd_nat hNodd h5
-  have hd : orderOf n ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact h)
-  rcases (Nat.dvd_prime Nat.prime_two).1 hd with h' | h'
-  · exact orderOf_eq_one_iff.1 h'
-  · rw [h'] at hodd
-    exact absurd hodd (by decide)
-
 theorem eq_mul_of_fixed {H N : Subgroup G} (hHN : H ≤ Subgroup.normalizer (T : Set G))
     (hNodd : Odd (Nat.card N)) (hTN : T ⊓ N = ⊥) (hNc : N ≤ Subgroup.centralizer (T : Set G))
     (hdec : ∀ c ∈ Subgroup.centralizer (T : Set G) ⊓ H, ∃ t ∈ T, ∃ n ∈ N, c = t * n)
@@ -208,7 +198,7 @@ theorem eq_mul_of_fixed {H N : Subgroup G} (hHN : H ≤ Subgroup.normalizer (T :
     have : g * t * g⁻¹ = t⁻¹ := eq_inv_of_mul_eq_one_right hmem
     rw [this, htinv]
   have hn1 : n = 1 := by
-    apply eq_one_of_mul_self_eq_one_of_odd hNodd hn
+    apply eq_one_of_mul_self_of_odd hNodd hn
     rw [hmem] at h3
     have h4 : (n * n)⁻¹ = 1 := by rw [mul_inv_rev]; exact h3.symm
     exact inv_eq_one.1 h4

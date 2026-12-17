@@ -13,6 +13,10 @@ import CFSG.FeitThompson.OddOrder.TypeIIntersectionInSupportingKernel
 import CFSG.FeitThompson.OddOrder.FrobeniusKernelContainsRoots
 import CFSG.FeitThompson.OddOrder.InvariantHallComplement
 import CFSG.FeitThompson.Representations.ConjugationTransportsDadeSignalizers
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.FeitThompson.Foundations.LiftHallByNormalComplement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 open Pointwise
 
@@ -115,13 +119,6 @@ theorem natCard_dvd_of_isCyclic_of_pow_eq_one {K : Type*} [Group K] [Finite K] [
   obtain ⟨x, hx⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := K)
   exact hx ▸ orderOf_dvd_of_pow_eq_one (h x)
 
-theorem natCard_eq_mul_of_coe_mul_coe {Q C N : Subgroup G}
-    (hNmul : (Q : Set G) * (C : Set G) = (N : Set G)) (hQC : Q ⊓ C = ⊥) :
-    Nat.card ↥N = Nat.card ↥Q * Nat.card ↥C := by
-  have h := natCard_mul_mul_natCard_inf Q C
-  rw [hQC, hNmul] at h
-  simpa using h
-
 theorem exists_mem_le_conj_smul_of_natCard_eq_prime [Finite G] (hq : q.Prime)
     {L H E₀ B : Subgroup G} [Group.IsSolvable ↥L] (hHL : H ≤ L) (hE₀L : E₀ ≤ L)
     (hHnorm : (H.subgroupOf L).Normal)
@@ -133,8 +130,8 @@ theorem exists_mem_le_conj_smul_of_natCard_eq_prime [Finite G] (hq : q.Prime)
   set π : Set ℕ := ((Nat.card ↥E₀).primeFactors : Set ℕ) with hπ
   have hcompl : (H.subgroupOf L).IsComplement' (E₀.subgroupOf L) :=
     isComplement'_subgroupOf_of_coe_mul_coe_eq hmul hdisj
-  have hcardH : Nat.card ↥(H.subgroupOf L) = Nat.card ↥H := natCard_subgroupOf_of_le' hHL
-  have hcardE₀ : Nat.card ↥(E₀.subgroupOf L) = Nat.card ↥E₀ := natCard_subgroupOf_of_le' hE₀L
+  have hcardH : Nat.card ↥(H.subgroupOf L) = Nat.card ↥H := natCard_subgroupOf hHL
+  have hcardE₀ : Nat.card ↥(E₀.subgroupOf L) = Nat.card ↥E₀ := natCard_subgroupOf hE₀L
   have hidx : (E₀.subgroupOf L).index = Nat.card ↥H := by rw [hcompl.index_eq_card, hcardH]
   have hidxH : (H.subgroupOf L).index = Nat.card ↥E₀ := by
     rw [hcompl.symm.index_eq_card, hcardE₀]
@@ -151,7 +148,7 @@ theorem exists_mem_le_conj_smul_of_natCard_eq_prime [Finite G] (hq : q.Prime)
       have hrp : r.Prime := Nat.prime_of_mem_primeFactors hr
       exact hrp.one_lt.ne' (Nat.eq_one_of_dvd_one (hcop ▸ Nat.dvd_gcd
         (Nat.dvd_of_mem_primeFactors hr) (Nat.dvd_of_mem_primeFactors hmem)))
-  have hcardB : Nat.card ↥(B.subgroupOf L) = q := by rw [natCard_subgroupOf_of_le' hBL, hB]
+  have hcardB : Nat.card ↥(B.subgroupOf L) = q := by rw [natCard_subgroupOf hBL, hB]
   have hqE₀ : q ∣ Nat.card ↥E₀ := by
     have hqL : q ∣ Nat.card ↥L := hB ▸ Subgroup.card_dvd_of_le hBL
     have hLcard : Nat.card ↥H * Nat.card ↥E₀ = Nat.card ↥L := by
@@ -167,7 +164,7 @@ theorem exists_mem_le_conj_smul_of_natCard_eq_prime [Finite G] (hq : q.Prime)
     simp [hπ, Nat.mem_primeFactors, hrq, hq, hqE₀, Nat.card_pos.ne']
   obtain ⟨F, hF, hBF⟩ := exists_isHallSubgroup_ge (G := ↥L) (π := π) hBpi
   obtain ⟨g, hg⟩ := exists_conj_smul_eq_of_isHallSubgroup hHallE₀ hF
-  refine ⟨(g : G), g.2, le_of_subgroupOf_le hBL ?_⟩
+  refine ⟨(g : G), g.2, LocalCores.le_of_subgroupOf_le hBL ?_⟩
   rw [conj_smul_subgroupOf hE₀L g]
   exact hg ▸ hBF
 
@@ -189,7 +186,7 @@ theorem free_complement_conj_smul {L H E₀ : Subgroup G} (hHL : H ≤ L) (hE₀
     exact isComplement'_conj_smul hcompl _
   refine ⟨hEL, coe_mul_coe_eq_coe_of_isComplement'_subgroupOf hHL hEL hcompl',
     inf_eq_bot_of_isComplement'_subgroupOf hEL hcompl',
-    free_conj_smul (le_normalizer_of_normal_subgroupOf hHL hHnorm hl) hfree⟩
+    free_conj_smul (le_normalizer_of_subgroupOf_normal hHL hHnorm hl) hfree⟩
 
 theorem eq_inf_of_le_normalizer_of_isElementaryAbelian [Finite G] (hq : q.Prime)
     {Q C L H E B : Subgroup G} (hQea : IsElementaryAbelian q Q)
@@ -211,10 +208,10 @@ theorem eq_inf_of_le_normalizer_of_isElementaryAbelian [Finite G] (hq : q.Prime)
     rw [hNmul] at h; exact h
   obtain ⟨d, hQd⟩ := hQea.exists_natCard_eq_pow hq
   have hNcard : Nat.card ↥N = p * q ^ d := by
-    rw [natCard_eq_mul_of_coe_mul_coe hNmul hQC, hQd, hCcard, mul_comm]
+    rw [natCard_eq_mul_of_mul_eq_of_inf_eq_bot hNmul hQC, hQd, hCcard, mul_comm]
   have hQindex : (Q.subgroupOf N).index = p := by
     have h := Subgroup.card_mul_index (Q.subgroupOf N)
-    rw [natCard_subgroupOf_of_le' hQN, hQd, hNcard] at h
+    rw [natCard_subgroupOf hQN, hQd, hNcard] at h
     exact Nat.eq_of_mul_eq_mul_left (pow_pos hq.pos d) (by rw [h, mul_comm])
   have hrel : Q.relIndex E ∣ p := by
     have h1 : (Q.subgroupOf N).relIndex (E.subgroupOf N) ∣ (Q.subgroupOf N).index :=
@@ -256,9 +253,9 @@ theorem exists_mem_conj_smul_eq_of_natCard_eq_prime [Finite G] (hp : p.Prime) (h
   have hfac : (Nat.card ↥N).factorization p = 1 :=
     factorization_eq_of_eq_pow_mul hp hpq' (by rw [hNcard, pow_one])
   have hC' : Nat.card ↥(C.subgroupOf N) = p ^ (Nat.card ↥N).factorization p := by
-    rw [natCard_subgroupOf_of_le' hCN, hC, hfac, pow_one]
+    rw [natCard_subgroupOf hCN, hC, hfac, pow_one]
   have hD' : Nat.card ↥(D.subgroupOf N) = p ^ (Nat.card ↥N).factorization p := by
-    rw [natCard_subgroupOf_of_le' hDN, hD, hfac, pow_one]
+    rw [natCard_subgroupOf hDN, hD, hfac, pow_one]
   obtain ⟨g, hg⟩ := exists_conj_smul_eq hC' hD'
   refine ⟨(g : G), g.2, ?_⟩
   have h := congrArg (Subgroup.map N.subtype) hg
@@ -275,12 +272,12 @@ theorem eq_or_exists_eq_sup_conj_smul [Finite G] (hp : p.Prime) (hq : q.Prime) (
     have h : x ∈ (Q : Set G) * (C : Set G) := ⟨1, Q.one_mem, x, hx, one_mul x⟩
     rw [hNmul] at h; exact h
   have hNcard : Nat.card ↥N = p * q ^ a := by
-    rw [natCard_eq_mul_of_coe_mul_coe hNmul hQC, hQa, hCcard, mul_comm]
+    rw [natCard_eq_mul_of_mul_eq_of_inf_eq_bot hNmul hQC, hQa, hCcard, mul_comm]
   have hidxeq : (B.subgroupOf E).index = Q.relIndex E := by
     rw [← hinf, Subgroup.inf_subgroupOf_right]; rfl
   have hEcard : Nat.card ↥E = q * (B.subgroupOf E).index := by
     have h := Subgroup.card_mul_index (B.subgroupOf E)
-    rw [natCard_subgroupOf_of_le' hBE, hBcard] at h
+    rw [natCard_subgroupOf hBE, hBcard] at h
     exact h.symm
   rcases hp.eq_one_or_self_of_dvd _ (hidxeq ▸ hrel) with h1 | hp1
   ·
@@ -300,9 +297,9 @@ theorem eq_or_exists_eq_sup_conj_smul [Finite G] (hp : p.Prime) (hq : q.Prime) (
     have hBD : B ⊔ D = E := by
       have hcompl : (B.subgroupOf E).IsComplement' (D.subgroupOf E) := by
         refine Subgroup.isComplement'_of_coprime ?_ ?_
-        · rw [natCard_subgroupOf_of_le' hBE, natCard_subgroupOf_of_le' hDE, hBcard, hDcard,
+        · rw [natCard_subgroupOf hBE, natCard_subgroupOf hDE, hBcard, hDcard,
             hEcard']
-        · rw [natCard_subgroupOf_of_le' hBE, natCard_subgroupOf_of_le' hDE, hBcard, hDcard]
+        · rw [natCard_subgroupOf hBE, natCard_subgroupOf hDE, hBcard, hDcard]
           exact (Nat.coprime_primes hq hp).2 (Ne.symm hpq)
       have h := hcompl.sup_eq_top
       rw [← Subgroup.subgroupOf_sup hBE hDE] at h
@@ -344,7 +341,7 @@ theorem supporting_frobenius_complement_shape [Finite G] (hp : p.Prime) (hq : q.
     rwa [inf_eq_left.2 hHL] at h1
   have hHnil' : Group.IsNilpotent ↥(H.subgroupOf L) :=
     (Group.isNilpotent_congr (Subgroup.subgroupOfEquivOfLe hHL)).2 hHnil
-  have hBcard' : Nat.card ↥(B.subgroupOf L) = q := by rw [natCard_subgroupOf_of_le' hBL, hBcard]
+  have hBcard' : Nat.card ↥(B.subgroupOf L) = q := by rw [natCard_subgroupOf hBL, hBcard]
   have hEN : E ≤ normalizer (B : Set G) :=
     le_normalizer_of_subgroupOf_le_normalizer hBL hEL
       (le_normalizer_of_natCard_eq_prime (L := ↥L) (H := H.subgroupOf L) (E := E.subgroupOf L)

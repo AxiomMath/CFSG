@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Walter.ReeOrder.JT.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -86,30 +89,6 @@ section General
 
 variable {X : Type*} [Group X]
 
-theorem mul_self_of_isKleinFour' {V : Subgroup X} (hV : IsKleinFour V) {x : X} (hx : x ∈ V) :
-    x * x = 1 := by
-  have := congrArg Subtype.val (Monoid.pow_exponent_eq_one (⟨x, hx⟩ : V))
-  rw [hV.exponent_two, pow_two] at this
-  exact this
-
-theorem mem_normalizer_of_conj_mem [Finite X] {H : Subgroup X} {g : X}
-    (hg : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨hg x, fun hx => ?_⟩
-  let φ : H → H := fun y => ⟨g * y * g⁻¹, hg y y.2⟩
-  have hφ : Function.Injective φ := by
-    intro y z hyz
-    have := congrArg Subtype.val hyz
-    change g * y * g⁻¹ = g * z * g⁻¹ at this
-    exact Subtype.ext (mul_left_cancel (mul_right_cancel this))
-  obtain ⟨y, hy⟩ := (Finite.injective_iff_surjective.mp hφ) ⟨_, hx⟩
-  have := congrArg Subtype.val hy
-  change g * y * g⁻¹ = g * x * g⁻¹ at this
-  have hyx : (y : X) = x := by simpa using this
-  rw [← hyx]
-  exact y.2
-
 theorem eq_one_of_conj_eq_of_orderOf_eq_three {V : Subgroup X} (hV : IsKleinFour V) {z : X}
     (hz : orderOf z = 3) (hzN : z ∈ Subgroup.normalizer (V : Set X))
     (hzC : z ∉ Subgroup.centralizer (V : Set X)) {v : X} (hv : v ∈ V)
@@ -157,7 +136,7 @@ theorem eq_one_of_conj_eq_of_orderOf_eq_three {V : Subgroup X} (hV : IsKleinFour
       (fun h1 => hwv (congrArg Subtype.val h1))
       (fun h1 => hzu (congrArg Subtype.val h1))
     exact congrArg Subtype.val this
-  have hvv : v * v = 1 := mul_self_of_isKleinFour' hV hv
+  have hvv : v * v = 1 := mul_self_of_isKleinFour hV hv
   have hzw : z * w * z⁻¹ = u := by
     rw [hwvu, show z * (v * u) * z⁻¹ = (z * v * z⁻¹) * (z * u * z⁻¹) by group, hzv]
     change v * w = u
@@ -167,20 +146,6 @@ theorem eq_one_of_conj_eq_of_orderOf_eq_three {V : Subgroup X} (hV : IsKleinFour
   calc z * u * z⁻¹ = z * (z * w * z⁻¹) * z⁻¹ := by rw [hzw]
     _ = z ^ 3 * u * (z ^ 3)⁻¹ := by simp only [w]; rw [pow_three]; group
     _ = u := by rw [hz3]; group
-
-theorem map_conj_mul (H : Subgroup X) (a b : X) :
-    H.map (MulAut.conj (a * b)).toMonoidHom =
-      (H.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem map_conj_one (H : Subgroup X) : H.map (MulAut.conj (1 : X)).toMonoidHom = H := by
-  conv_rhs => rw [← Subgroup.map_id H]
-  congr 1
-  ext x
-  simp
 
 end General
 
@@ -252,34 +217,6 @@ theorem isKleinFour_of_card [Finite G] (hF : PSL2Facts F p f) (h8 : p ^ f % 8 = 
     omega
   · exact h2
 
-theorem card_mulAut_of_isKleinFour (V : Type*) [Group V] [IsKleinFour V] :
-    Nat.card (MulAut V) = 6 := by
-  classical
-  have : Finite V := Nat.finite_of_card_ne_zero (by rw [IsKleinFour.card_four (G := V)]; decide)
-  let : Fintype V := Fintype.ofFinite V
-  let φ : MulAut V →* Equiv.Perm {v : V // v ≠ 1} :=
-    { toFun := fun a => Equiv.Perm.subtypePerm a.toEquiv (by intro v; simp)
-      map_one' := by ext v; rfl
-      map_mul' := by intro a b; ext v; rfl }
-  have hφ : Function.Bijective φ := by
-    refine ⟨fun a b hab => ?_, fun σ => ?_⟩
-    · ext v
-      by_cases hv : v = 1
-      · simp [hv]
-      · exact congrArg Subtype.val (DFunLike.congr_fun hab ⟨v, hv⟩)
-    · let e := Equiv.Perm.ofSubtype σ
-      have he : e 1 = 1 := Equiv.Perm.ofSubtype_apply_of_not_mem σ (by simp)
-      refine ⟨IsKleinFour.mulEquiv e he, ?_⟩
-      ext v
-      exact Equiv.Perm.ofSubtype_apply_coe σ v
-  have hthree : Fintype.card {v : V // v ≠ 1} = 3 := by
-    rw [Fintype.card_subtype_compl]
-    have hone : Fintype.card {v : V // v = 1} = 1 := by simp
-    rw [hone, IsKleinFour.card_four']
-  rw [Nat.card_congr (Equiv.ofBijective φ hφ), Nat.card_eq_fintype_card, Fintype.card_perm,
-    hthree]
-  decide
-
 theorem card_inf_normalizer [Finite G] (hF : PSL2Facts F p f)
     (h8 : p ^ f % 8 = 3 ∨ p ^ f % 8 = 5) {V : Subgroup G} (hVF : V ≤ F) (hV : IsKleinFour V) :
     Nat.card (F ⊓ Subgroup.normalizer (V : Set G) : Subgroup G) = 12 := by
@@ -314,7 +251,7 @@ theorem card_inf_normalizer [Finite G] (hF : PSL2Facts F p f)
       hV.card_four] at h1
     exact h1.symm
   have hdvd6 : Nat.card φ.range ∣ 6 := by
-    rw [← card_mulAut_of_isKleinFour V]
+    rw [← kleinFourAut_card V]
     exact Subgroup.card_subgroup_dvd_card _
   have hodd : ¬ 2 ∣ Nat.card φ.range := by
     rintro ⟨k, hk⟩
@@ -349,7 +286,7 @@ theorem card_inf_normalizer [Finite G] (hF : PSL2Facts F p f)
         Subgroup.centralizer ((P : Subgroup F) : Set F) := by
       intro n hn
       have hnN₀ : (n : G) ∈ N₀ := by
-        refine ⟨n.2, mem_normalizer_of_conj_mem fun v hv => ?_⟩
+        refine ⟨n.2, CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun v hv => ?_⟩
         have := (Subgroup.mem_normalizer_iff.mp hn ⟨v, hVF hv⟩).mp (by
           rw [hPV, Subgroup.mem_subgroupOf]
           exact hv)
@@ -415,13 +352,6 @@ theorem JTHyp.exists_not_commute {G : Type} [Group G] [Finite G] (h : JTHyp G) (
     hz1 hcon
   exact h.index_ne_two H hH
 
-theorem disjoint_orbit_of_not_mem {A X : Type*} [Group A] [MulAction A X] {x y : X}
-    (hy : y ∉ MulAction.orbit A x) : Disjoint (MulAction.orbit A x) (MulAction.orbit A y) := by
-  rw [Set.disjoint_left]
-  intro z h1 h2
-  exact hy (MulAction.orbit_eq_iff.mp ((MulAction.orbit_eq_iff.mpr h2).symm.trans
-    (MulAction.orbit_eq_iff.mpr h1)))
-
 theorem orbit_eq_of_ncard_eq_seven {A X : Type*} [Group A] [MulAction A X] [Finite X]
     (T : Set X) (hT : T.ncard = 7) (hTinv : ∀ a : A, ∀ x ∈ T, a • x ∈ T)
     (hodd : ∀ x ∈ T, Odd (MulAction.orbit A x).ncard ∧ (MulAction.orbit A x).ncard ≠ 1) :
@@ -439,7 +369,7 @@ theorem orbit_eq_of_ncard_eq_seven {A X : Type*} [Group A] [MulAction A X] [Fini
     by_contra h
     push Not at h
     exact hne (Set.Subset.antisymm (hsub x hx) h)
-  have hxy := Set.ncard_union_eq (disjoint_orbit_of_not_mem hyx)
+  have hxy := Set.ncard_union_eq (CFSG.disjoint_orbit_of_not_mem hyx)
   have hxyle : (MulAction.orbit A x ∪ MulAction.orbit A y).ncard ≤ 7 :=
     hT ▸ Set.ncard_le_ncard (Set.union_subset (hsub x hx) (hsub y hyT))
   have hx3 : (MulAction.orbit A x).ncard = 3 := by
@@ -456,8 +386,8 @@ theorem orbit_eq_of_ncard_eq_seven {A X : Type*} [Group A] [MulAction A X] [Fini
     have := Set.ncard_le_ncard h
     omega
   have hdz : Disjoint (MulAction.orbit A x ∪ MulAction.orbit A y) (MulAction.orbit A z) :=
-    Disjoint.union_left (disjoint_orbit_of_not_mem fun h => hzxy (Or.inl h))
-      (disjoint_orbit_of_not_mem fun h => hzxy (Or.inr h))
+    Disjoint.union_left (CFSG.disjoint_orbit_of_not_mem fun h => hzxy (Or.inl h))
+      (CFSG.disjoint_orbit_of_not_mem fun h => hzxy (Or.inr h))
   have hall := Set.ncard_union_eq hdz
   have hallle : (MulAction.orbit A x ∪ MulAction.orbit A y ∪ MulAction.orbit A z).ncard ≤ 7 :=
     hT ▸ Set.ncard_le_ncard (Set.union_subset (Set.union_subset (hsub x hx) (hsub y hyT))
@@ -545,12 +475,6 @@ theorem isKleinFour_inf_F
     (hp : h.p ≠ 2) (S : Sylow 2 G) (htS : h.t ∈ S) :
     IsKleinFour ((S : Subgroup G) ⊓ h.F : Subgroup G) :=
   (h.facts hp).isKleinFour_of_card (h.mod_eight hp) inf_le_right (h.card_inf_F hp S htS)
-
-theorem _root_.CFSG.Walter.JT.mul_self_of_isKleinFour {X : Type*} [Group X] {V : Subgroup X}
-    (hV : IsKleinFour V) {x : X} (hx : x ∈ V) : x * x = 1 := by
-  have := congrArg Subtype.val (Monoid.pow_exponent_eq_one (⟨x, hx⟩ : V))
-  rw [hV.exponent_two, pow_two] at this
-  exact this
 
 theorem mul_self_of_mem_sylow
     (hp : h.p ≠ 2) (S : Sylow 2 G) (htS : h.t ∈ S) {x : G}
@@ -708,7 +632,7 @@ theorem isConj_of_orderOf_eq_two
 theorem mem_normalizer_sylow_of_mem_F (S : Sylow 2 G) (htS : h.t ∈ S) {y : G} (hyF : y ∈ h.F)
     (hyN : y ∈ Subgroup.normalizer (((S : Subgroup G) ⊓ h.F : Subgroup G) : Set G)) :
     y ∈ Subgroup.normalizer ((S : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_conj_mem fun s hs => ?_
+  refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun s hs => ?_
   have hc := h.commute_of_mem_F hyF
   rcases h.mem_centralizer_t.mp (h.sylow_le_centralizer S htS hs) with hsF | hsF
   · exact ((Subgroup.mem_normalizer_iff.mp hyN s).mp ⟨hs, hsF⟩).1
@@ -725,7 +649,7 @@ theorem mem_normalizer_sylow_of_mem_F (S : Sylow 2 G) (htS : h.t ∈ S) {y : G} 
 theorem mem_normalizer_inf_F_of_mem_F (S : Sylow 2 G) {y : G} (hyF : y ∈ h.F)
     (hyN : y ∈ Subgroup.normalizer ((S : Subgroup G) : Set G)) :
     y ∈ Subgroup.normalizer (((S : Subgroup G) ⊓ h.F : Subgroup G) : Set G) :=
-  mem_normalizer_of_conj_mem fun x hx =>
+  CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx =>
     ⟨(Subgroup.mem_normalizer_iff.mp hyN x).mp hx.1,
       h.F.mul_mem (h.F.mul_mem hyF hx.2) (h.F.inv_mem hyF)⟩
 
@@ -865,10 +789,6 @@ theorem not_isCyclic_normalizer_quotient
   rw [hz3] at h8
   omega
 
-theorem _root_.CFSG.Walter.JT.orderOf_eq_two_of_isKleinFour {X : Type*} [Group X]
-    {V : Subgroup X} (hV : IsKleinFour V) {x : X} (hx : x ∈ V) (hx1 : x ≠ 1) : orderOf x = 2 :=
-  orderOf_eq_prime (by rw [pow_two]; exact mul_self_of_isKleinFour' hV hx) hx1
-
 theorem exists_conj_kleinFour_eq
     (hp : h.p ≠ 2) {v : G} (hvF : v ∈ h.F) (hv : v * v = 1)
     (hv1 : v ≠ 1) {W : Subgroup G} (hW : IsKleinFour W) :
@@ -882,7 +802,7 @@ theorem exists_conj_kleinFour_eq
     norm_num
   obtain ⟨⟨w, hwW⟩, hw1⟩ := exists_ne (1 : W)
   have hw1' : w ≠ 1 := fun h0 => hw1 (Subtype.ext h0)
-  obtain ⟨g, hg⟩ := h.exists_conj_eq_t hp (orderOf_eq_two_of_isKleinFour hW hwW hw1')
+  obtain ⟨g, hg⟩ := h.exists_conj_eq_t hp (orderOf_eq_two_of_kleinFour hW hwW hw1')
   set W' := W.map (MulAut.conj g).toMonoidHom
   have eW : W ≃* W' := W.equivMapOfInjective _ (MulAut.conj g).injective
   have hW' : IsKleinFour W' := ⟨by rw [← Nat.card_congr eW.toEquiv, hcard4],
@@ -909,7 +829,7 @@ theorem exists_conj_kleinFour_eq
       have : x = h.t⁻¹ := eq_inv_of_mul_eq_one_right h1
       rw [this, h.t_inv]
   obtain ⟨f, hfF, hfy⟩ := (h.facts hp).isConj y hyF v hvF
-    (orderOf_eq_two_of_isKleinFour hW' hyW' hy1) (orderOf_eq_prime (by rw [pow_two]; exact hv) hv1)
+    (orderOf_eq_two_of_kleinFour hW' hyW' hy1) (orderOf_eq_prime (by rw [pow_two]; exact hv) hv1)
   set T₀ := GorensteinWalter.kleinFourOfCommutingInvolutions h.t v h.t_mul_t hv
     (h.commute_of_mem_F hvF).symm
   have hT₀ : IsKleinFour T₀ := GorensteinWalter.isKleinFour_kleinFourOfCommutingInvolutions _ _
@@ -929,7 +849,7 @@ theorem exists_conj_kleinFour_eq
   have hcard'' : Nat.card W'' = 4 := by
     rw [Subgroup.card_map_of_injective (MulAut.conj f).injective, hW'.card_four]
   refine ⟨f * g, ?_⟩
-  have hmap : W.map (MulAut.conj (f * g)).toMonoidHom = W'' := map_conj_mul W f g
+  have hmap : W.map (MulAut.conj (f * g)).toMonoidHom = W'' := map_conj_mul_eq W f g
   rw [hmap]
   exact (Subgroup.eq_of_le_of_card_ge hT₀W'' (by rw [hcard'', hT₀.card_four])).symm
 
@@ -975,6 +895,65 @@ theorem lemma_2_1
     obtain ⟨g₁, hg₁⟩ := h.exists_conj_kleinFour_eq hp hU.w_mem hU.w_mul_self hw1 hV
     obtain ⟨g₂, hg₂⟩ := h.exists_conj_kleinFour_eq hp hU.w_mem hU.w_mul_self hw1 hW
     refine ⟨g₂⁻¹ * g₁, ?_⟩
-    rw [map_conj_mul, hg₁, ← hg₂, ← map_conj_mul, inv_mul_cancel, map_conj_one]
+    rw [map_conj_mul_eq, hg₁, ← hg₂, ← map_conj_mul_eq, inv_mul_cancel, map_conj_one']
 
 end CFSG.Walter.JT
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.SuzukiReeB
+open scoped commutatorElement
+open CFSG.Walter.JT
+
+public theorem sylow_two_centralizer_small {G : Type} [Group G] [Finite G] (hJ : JTHyp G)
+    (hJ2 : hJ.p ≠ 2) {x : G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hx : orderOf x = p)
+    (C : Subgroup G) (hC : ∀ c ∈ C, c * x = x * c) (T : Sylow 2 C) :
+    Nat.card T ≤ 4 ∧ ∀ a ∈ (T : Subgroup C), ∀ b ∈ (T : Subgroup C), a * b = b * a ∧ a * a = 1 := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨-, hSyl, -, hcent, -⟩ := lemma_2_1 hJ hJ2
+  have hcardT' : Nat.card ((T : Subgroup C).map C.subtype) = Nat.card T := by
+    rw [Subgroup.card_map_of_injective C.subtype_injective]
+  have hT'p : IsPGroup 2 ((T : Subgroup C).map C.subtype) :=
+    IsPGroup.of_card (n := (Nat.card C).factorization 2)
+      (by rw [hcardT']; exact T.card_eq_multiplicity)
+  obtain ⟨E, hTE⟩ := hT'p.exists_le_sylow
+  obtain ⟨hEA, hE8⟩ := hSyl E
+  have := hEA
+  have hT'C : ∀ e ∈ (T : Subgroup C).map C.subtype, e * x = x * e := by
+    intro e he
+    obtain ⟨c, -, rfl⟩ := Subgroup.mem_map.mp he
+    exact hC c c.2
+  refine ⟨?_, ?_⟩
+  · by_contra hgt
+    push Not at hgt
+    have h8 : Nat.card T ∣ 2 ^ 3 := by
+      have := Subgroup.card_dvd_of_le hTE
+      rw [hE8, hcardT'] at this
+      simpa using this
+    obtain ⟨i, hi, hTi⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h8
+    have hT8 : Nat.card T = 8 := by
+      rw [hTi] at hgt ⊢
+      interval_cases i <;> simp_all
+    have hEq : (T : Subgroup C).map C.subtype = (E : Subgroup G) :=
+      Subgroup.eq_of_le_of_card_ge hTE (by rw [hE8, hcardT', hT8])
+    have hxE : x ∈ Subgroup.centralizer ((E : Subgroup G) : Set G) := by
+      rw [Subgroup.mem_centralizer_iff]
+      intro e he
+      exact hT'C e (hEq ▸ he)
+    rw [hcent E] at hxE
+    have hx2 : x ^ 2 = 1 :=
+      CFSG.elemPow_eq_one_of_isElementaryAbelian (A := (E : Subgroup G)) x hxE
+    have : p ∣ 2 := hx ▸ orderOf_dvd_of_pow_eq_one hx2
+    exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp this)
+  · intro a ha b hb
+    have haE : (a : G) ∈ (E : Subgroup G) := hTE (Subgroup.mem_map_of_mem _ ha)
+    have hbE : (b : G) ∈ (E : Subgroup G) := hTE (Subgroup.mem_map_of_mem _ hb)
+    refine ⟨Subtype.ext ?_, Subtype.ext ?_⟩
+    · have := hEA.toIsMulCommutative.is_comm.comm ⟨a, haE⟩ ⟨b, hbE⟩
+      have h' : (a : G) * b = b * a := congrArg Subtype.val this
+      exact h'
+    · have h2 :=
+        CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := (E : Subgroup G)) (a : G) haE
+      simpa [sq] using h2
+
+end CFSG.HardMathSupport.Dickson.SuzukiReeB

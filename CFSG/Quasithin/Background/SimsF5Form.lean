@@ -33,7 +33,7 @@ local instance : Invertible (2 : ZMod 3) := invertibleOfNonzero (by decide)
 
 theorem QV_nondeg : (QuadraticMap.polarBilin QV).Nondegenerate := by
   refine QuadraticMap.nondegenerate_polar_iff.mpr ?_
-  refine QuadraticMap.nondegenerate_weightedSumSquares fun i => isRegular_iff_ne_zero.mpr ?_
+  refine QuadraticMap.nondegenerate_weightedSumSquares_iff.mpr fun i => isRegular_iff_ne_zero.mpr ?_
   fin_cases i <;> decide
 
 @[expose] def hp1 : HypPair QV where
@@ -122,11 +122,6 @@ theorem card_OVq_eq : Nat.card ↥OVq = 4 * Nat.card ↥MDot := by
 theorem qV_add (u v : V6) : qV (u + v) = qV u + qV v + bil u v := by
   unfold bil; ring
 
-theorem bil_coord (u v : V6) : bil u v =
-    2 * (u 0 * v 0 + u 1 * v 1 + u 2 * v 2 + u 3 * v 3 + u 4 * v 4) - 2 * (u 5 * v 5) := by
-  simp only [bil, qV, Pi.add_apply]
-  ring
-
 theorem bil_comm (u v : V6) : bil u v = bil v u := by
   rw [bil_coord, bil_coord]; ring
 
@@ -159,20 +154,9 @@ theorem qV_sub_smul (x z : V6) (c : ZMod 3) :
   simp only [qV, Pi.sub_apply, Pi.smul_apply, smul_eq_mul]
   ring
 
-theorem qV_mulVec_of_mem_OVq {g : GL6} (hg : g ∈ OVq) (v : V6) :
-    qV ((g : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ v) = qV v :=
-  qV_smul_of_mem_isometryCore hg v
-
 theorem mem_OVq_iff_forall {g : GL6} :
     g ∈ OVq ↔ ∀ v : V6, qV ((g : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ v) = qV v :=
   ⟨fun hg => qV_mulVec_of_mem_OVq hg, fun h => Subgroup.subset_closure h⟩
-
-theorem bil_mulVec_of_mem_OVq {g : GL6} (hg : g ∈ OVq) (u v : V6) :
-    bil ((g : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ u) ((g : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ v)
-      = bil u v := by
-  unfold bil
-  rw [← Matrix.mulVec_add, qV_mulVec_of_mem_OVq hg, qV_mulVec_of_mem_OVq hg,
-    qV_mulVec_of_mem_OVq hg]
 
 @[expose] def wv (z : V6) : V6 := ![2 * z 0, 2 * z 1, 2 * z 2, 2 * z 3, 2 * z 4, 0 - 2 * z 5]
 

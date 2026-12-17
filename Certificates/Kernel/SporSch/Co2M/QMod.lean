@@ -118,20 +118,15 @@ theorem eqA_mat {a b : Array ℕ} {A B : ℕ} (ha : a = permOfMat 22 co2PackedVe
   intro i _
   exact beq_self_eq_true _
 
-theorem idA_eq' : idA 2300 = permOfMat 22 co2PackedVecs I22 := by
-  rw [I22_eq, permOfMat_idM good.hd good.nodup good.lt, V_size]
-
 theorem oneOrZ_of {t : Array ℕ} {p : ℕ × ℕ} (ht : MatRep.Rep 22 co2PackedVecs t p.1 p.2)
     (h : oneOrZK p.1 = true) : isOneOrZ t = true := by
   unfold isOneOrZ
   unfold oneOrZK at h
   rcases Bool.or_eq_true_iff.1 h with h1 | h1
-  · rewrite [eqA_mat ht.1 idA_eq' (Nat.eq_of_beq_eq_true h1)]
+  · rewrite [eqA_mat ht.1 CertificateChecks.KernelSporSch.Co2M.idA_eq (Nat.eq_of_beq_eq_true h1)]
     rfl
   · rewrite [eqA_mat ht.1 zRep.1 (Nat.eq_of_beq_eq_true h1), Bool.or_true]
     rfl
-
-theorem c_len' : cT.length = 2 := by rw [cT, List.length_map, cInitT, List.length_map, lens.1]
 
 theorem rep_prodFold (l : List ℕ) (hl : ∀ i ∈ l, i < 8) :
     ∀ (a : Array ℕ) (p : ℕ × ℕ), MatRep.Rep 22 co2PackedVecs a p.1 p.2 →
@@ -144,13 +139,13 @@ theorem rep_prodFold (l : List ℕ) (hl : ∀ i ∈ l, i < 8) :
     intro a p h
     rw [List.foldl_cons, List.foldl_cons]
     exact ih (fun j hj => hl j (List.mem_cons_of_mem _ hj)) _ _
-      (rep_cmp h (repT_get qRep (by rw [q_len]; exact hl i List.mem_cons_self)))
+      (rep_cmp h (repT_get qRep (by rw [CertificateChecks.KernelSporSch.Co2M.qT_len]; exact hl i List.mem_cons_self)))
 
 theorem rep_qProd (w : ℕ) :
     MatRep.Rep 22 co2PackedVecs (qProdArr w) (prodP (bits8 w)).1 (prodP (bits8 w)).2 := by
   unfold qProdArr prodArr prodP
   have h := rep_idA good
-  rw [V_size, ← I22_eq] at h
+  rw [CertificateChecks.KernelSpor.Co2Faith.size_ok, ← I22_eq] at h
   exact rep_prodFold _ (fun i hi => by
     unfold bits8 at hi
     exact List.mem_range.1 (List.mem_filter.1 hi).1) _ (I22, I22) h
@@ -193,9 +188,9 @@ theorem qmod_check : qmodCheck witRec = true := by
   simp only [Bool.and_eq_true] at hr
   obtain ⟨⟨⟨hcol, h143⟩, hth⟩, h218⟩ := hr
   have hq : ∀ k < 8, MatRep.Rep 22 co2PackedVecs qArrs[k]! (qT.getD k (0, 0)).1
-      (qT.getD k (0, 0)).2 := fun k hk => repT_get qRep (by rw [q_len]; exact hk)
+      (qT.getD k (0, 0)).2 := fun k hk => repT_get qRep (by rw [CertificateChecks.KernelSporSch.Co2M.qT_len]; exact hk)
   have hc : ∀ i < 2, MatRep.Rep 22 co2PackedVecs cArrs[i]! (cT.getD i (0, 0)).1
-      (cT.getD i (0, 0)).2 := fun i hi => repT_get cRep (by rw [c_len']; exact hi)
+      (cT.getD i (0, 0)).2 := fun i hi => repT_get cRep (by rw [c_len'']; exact hi)
   have eC : ∀ i, qActCols witRec i = colsL i := fun i => by
     unfold qActCols qActRows colsL
     rw [rows_eq]

@@ -40,9 +40,9 @@ theorem ringEquiv_cases_of_cubic (σ : K ≃+* K) {d e₁ e₂ e₃ : K} (hd : d
     ring
   have h0 := linearIndependent_iff.mp hli l hl
   have hχ := congrArg (fun m : (K →* K) →₀ K => m χ) h0
-  simp only [l, Finsupp.coe_sub, Pi.sub_apply, Finsupp.single_eq_same,
+  simp only [l, FunLike.coe_sub, Pi.sub_apply, Finsupp.single_eq_same,
     Finsupp.single_eq_of_ne h1, Finsupp.single_eq_of_ne h2, Finsupp.single_eq_of_ne h3,
-    Finsupp.coe_zero, Pi.zero_apply, sub_zero] at hχ
+    FunLike.coe_zero, Pi.zero_apply, sub_zero] at hχ
   exact hd hχ
 
 theorem eq_one_of_forall_eq_cube [CharP K 2] (σ : K ≃+* K) (h : ∀ t, σ t = t ^ 3) : σ = 1 := by
@@ -98,9 +98,9 @@ theorem exists_cubic_of_conj_elt (α : Root τ) (N : (Module.End K (RootModule �
   have e := congrArg (fun A : Module.End K (RootModule τ K) => A (Finsupp.single b 1) a) (h t)
   rw [RootOperatorFamily'.elt_apply_of_shift F α (σ t) hshift] at e
   rw [mul_comm, ← e, RootOperatorFamily.elt, Finset.mul_sum, Finset.sum_mul,
-    LinearMap.sum_apply, Finsupp.finsetSum_apply]
+    LinearMap.sum_apply, sum_apply]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero, mul_smul_comm, smul_mul_assoc,
-    LinearMap.smul_apply, Finsupp.smul_apply, smul_eq_mul]
+    LinearMap.smul_apply, smul_apply, smul_eq_mul]
   have h0 := hM0
   simp only [hM] at h0
   rw [h0]

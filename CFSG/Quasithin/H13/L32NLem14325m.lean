@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32NLem14325l
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -64,7 +65,7 @@ omit [Finite G] in
 theorem conj_mem_nK {h n : G} (hh : h ∈ l32nH T V) (hn : n ∈ nK T V g) :
     h * n * h⁻¹ ∈ nK T V g :=
   ⟨CtxI.conj_mem_zU hh hn.1, (Subgroup.mem_normalizer_iff.mp
-    (le_normalizer_centralizer (CtxI.le_normalizer_kI hh)) n).mp hn.2⟩
+    (mem_normalizer_centralizer_of_mem_normalizer (CtxI.le_normalizer_kI hh)) n).mp hn.2⟩
 
 omit [Finite G] in
 theorem le_normalizer_cHat : l32nH T V ≤ Subgroup.normalizer (l32nCHat T V : Set G) := by

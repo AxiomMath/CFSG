@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGSummandStructBasic
 import CFSG.LinearAlgebra.SLBlockFourRankOne
 import CFSG.LinearAlgebra.SLBlockFourRankTwo
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -20,7 +21,7 @@ theorem rckIIpSLFourBridge : RCKIIpSLFourBridge := by
   obtain ⟨hrV, hVJ, hVab, _hVcard, hrne, hconjV⟩ := hFour
   obtain ⟨m, φ, W, E, H, hφrange, hφker, hBlock, hHmap, hWdim⟩ := hEmbed
   obtain ⟨hWE, hHmem⟩ := hBlock
-  have hF2 : ∀ a : GaloisField 2 1, a = 0 ∨ a = 1 := rck1416_gf2_eq_zero_or_one
+  have hF2 : ∀ a : GaloisField 2 1, a = 0 ∨ a = 1 := gf2_eq_zero_or_one
   have hcenter :
       Subgroup.center (Matrix.SpecialLinearGroup (Fin (m + 1)) (GaloisField 2 1)) = ⊥ := by
     rw [eq_bot_iff]
@@ -71,11 +72,11 @@ theorem rckIIpSLFourBridge : RCKIIpSLFourBridge := by
   let UE : Submodule (GaloisField 2 1) (Fin (m + 1) → GaloisField 2 1) := U ⊔ E
   have hNE : ∀ e ∈ E, N e = 0 := by
     intro e he
-    simp only [N, Matrix.toLin'_apply]
+    simp only [N, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rw [Matrix.sub_mulVec, hr₀E e he, Matrix.one_mulVec, sub_self]
   have hNW : ∀ w ∈ W, N w ∈ W := by
     intro w hw
-    simp only [N, Matrix.toLin'_apply]
+    simp only [N, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rw [Matrix.sub_mulVec, Matrix.one_mulVec]
     exact W.sub_mem (hr₀W w hw) hw
   have hr₀sqM :
@@ -88,7 +89,7 @@ theorem rckIIpSLFourBridge : RCKIIpSLFourBridge := by
       CharP.cast_eq_zero (GaloisField 2 1) 2, zero_smul]
   have hN2 : ∀ x, N (N x) = 0 := by
     intro x
-    simp only [N, Matrix.toLin'_apply]
+    simp only [N, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     have hinner : ((r₀ : Mat) - 1).mulVec x =
         (r₀ : Mat).mulVec x - x := by
       rw [Matrix.sub_mulVec, Matrix.one_mulVec]
@@ -217,7 +218,7 @@ theorem rckIIpSLFourBridge : RCKIIpSLFourBridge := by
           ((y' : Mat) - 1) := by
         rw [Matrix.SpecialLinearGroup.coe_mul]
         noncomm_ring
-      rw [hmat, map_add, map_add, Matrix.toLin'_mul]
+      rw [hmat, map_add, map_add, Matrix.toLin'_apply', Matrix.mulVecLin_mul]; rfl
     have hcomp0 : ∀ y y' : Matrix.SpecialLinearGroup (Fin (m + 1)) (GaloisField 2 1),
         P y → P y' →
         (Matrix.toLin' ((y : Matrix (Fin (m + 1)) (Fin (m + 1))
@@ -275,16 +276,16 @@ theorem rckIIpSLFourBridge : RCKIIpSLFourBridge := by
           · intro x
             have h1 : ((1 : Matrix.SpecialLinearGroup (Fin (m + 1)) (GaloisField 2 1)) :
                 Mat) - 1 = 0 := by simp
-            rw [h1, Matrix.toLin'_apply, Matrix.zero_mulVec]
+            rw [h1, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.zero_mulVec]
             exact U.zero_mem
           · intro u _
             have h1 : ((1 : Matrix.SpecialLinearGroup (Fin (m + 1)) (GaloisField 2 1)) :
                 Mat) - 1 = 0 := by simp
-            rw [h1, Matrix.toLin'_apply, Matrix.zero_mulVec]
+            rw [h1, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.zero_mulVec]
           · intro e _
             have h1 : ((1 : Matrix.SpecialLinearGroup (Fin (m + 1)) (GaloisField 2 1)) :
                 Mat) - 1 = 0 := by simp
-            rw [h1, Matrix.toLin'_apply, Matrix.zero_mulVec]
+            rw [h1, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.zero_mulVec]
         mul_mem' := fun hy hy' => hPmul _ _ hy hy'
         inv_mem' := fun {y} hy => by
           have hsq := hPsq y hy
@@ -299,7 +300,7 @@ theorem rckIIpSLFourBridge : RCKIIpSLFourBridge := by
         change (y : Mat).mulVec w ∈ W
         have h2 : ((y : Mat) - 1).mulVec w ∈ W := hUleW' (by
           show ((y : Mat) - 1).mulVec w ∈ U
-          simpa only [Matrix.toLin'_apply] using hy.1 w)
+          simpa only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hy.1 w)
         have h3 : (y : Mat).mulVec w = ((y : Mat) - 1).mulVec w + w := by
           rw [Matrix.sub_mulVec, Matrix.one_mulVec]
           abel
@@ -307,7 +308,7 @@ theorem rckIIpSLFourBridge : RCKIIpSLFourBridge := by
         exact W.add_mem h2 hw
       · intro e he
         have h1 := hy.2.2 e he
-        rw [Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero] at h1
+        rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec, sub_eq_zero] at h1
         exact h1
     have hYr : ∀ y ∈ Y₀, y * r₀ = r₀ * y := by
       intro y hy
@@ -326,12 +327,12 @@ theorem rckIIpSLFourBridge : RCKIIpSLFourBridge := by
         exact hNrange0 _ (hy.1 x)
       have hm1 : ((y : Mat) - 1) *
           ((r₀ : Mat) - 1) = 0 := by
-        apply Matrix.toLin'.injective
-        rw [Matrix.toLin'_mul, h1, map_zero]
+        apply Matrix.mulVecLin_injective
+        rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_zero]; exact h1
       have hm2 : ((r₀ : Mat) - 1) *
           ((y : Mat) - 1) = 0 := by
-        apply Matrix.toLin'.injective
-        rw [Matrix.toLin'_mul, h2, map_zero]
+        apply Matrix.mulVecLin_injective
+        rw [Matrix.mulVecLin_mul, Matrix.mulVecLin_zero]; exact h2
       apply Subtype.ext
       rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
       have h : (y : Mat) * r₀ -
@@ -355,7 +356,7 @@ theorem rckIIpSLFourBridge : RCKIIpSLFourBridge := by
           (GaloisField 2 1)).mulVec u ∈ U := by
         rintro u ⟨x, rfl⟩
         refine ⟨(c : Mat).mulVec x, ?_⟩
-        simp only [N, Matrix.toLin'_apply]
+        simp only [N, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
         rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
         congr 1
         have hcmat : (c : Mat) * r₀ =
@@ -373,7 +374,7 @@ theorem rckIIpSLFourBridge : RCKIIpSLFourBridge := by
         rintro u ⟨x, rfl⟩
         refine ⟨((c⁻¹ : Matrix.SpecialLinearGroup (Fin (m + 1)) (GaloisField 2 1)) :
           Mat).mulVec x, ?_⟩
-        simp only [N, Matrix.toLin'_apply]
+        simp only [N, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
         rw [Matrix.mulVec_mulVec, Matrix.mulVec_mulVec]
         congr 1
         have hcmat : ((c⁻¹ : Matrix.SpecialLinearGroup (Fin (m + 1)) (GaloisField 2 1)) :
@@ -439,23 +440,23 @@ theorem rckIIpSLFourBridge : RCKIIpSLFourBridge := by
                   Mat)) := by noncomm_ring
       refine ⟨?_, ?_, ?_⟩
       · intro x
-        rw [Matrix.toLin'_apply, hmat]
+        rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hmat]
         rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
         exact hcU _ (hy.1 _)
       · intro u hu
-        rw [Matrix.toLin'_apply, hmat]
+        rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hmat]
         rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
         have h0 : ((y : Mat) - 1).mulVec
             (((c⁻¹ : Matrix.SpecialLinearGroup (Fin (m + 1)) (GaloisField 2 1)) :
               Mat).mulVec u) = 0 := by
-          simpa only [Matrix.toLin'_apply] using hy.2.1 _ (hciU u hu)
+          simpa only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hy.2.1 _ (hciU u hu)
         rw [h0, Matrix.mulVec_zero]
       · intro e he
-        rw [Matrix.toLin'_apply, hmat]
+        rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hmat]
         rw [← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
         rw [hciE e he]
         have h0 : ((y : Mat) - 1).mulVec e = 0 := by
-          simpa only [Matrix.toLin'_apply] using hy.2.2 e he
+          simpa only [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hy.2.2 e he
         rw [h0, Matrix.mulVec_zero]
     have hYnormal : ∀ c ∈ H, c * r₀ = r₀ * c →
         ∀ y ∈ Y₀, c * y * c⁻¹ ∈ Y₀ := by

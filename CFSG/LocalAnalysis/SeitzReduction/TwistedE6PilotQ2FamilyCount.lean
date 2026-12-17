@@ -130,18 +130,10 @@ theorem center_subsystemGroup_setA [CharP K 2] (h2 : (2 : K) = 0) :
   rw [mem_bot]
   exact Subtype.ext (center_le_ker_realize h2 hB)
 
-theorem subsystemGroup_setA_perfect (h2 : (2 : K) = 0) :
-    ⁅subsystemGroup TwistTag.E6.tag K setA, subsystemGroup TwistTag.E6.tag K setA⁆ =
-      subsystemGroup TwistTag.E6.tag K setA := by
-  have hP := CFSG.ClassicalModels.specialLinear_isPerfect_of_three_le (K := K) (n := 6)
-    (by norm_num)
-  rw [← E6GraphLevi.range_realize h2, MonoidHom.range_eq_map, ← Subgroup.map_commutator,
-    ← commutator_def, hP.commutator_eq_top]
-
 theorem center_map_conj_subsystemGroup_setA [CharP K 2] (h2 : (2 : K) = 0)
     (m : ModGL TwistTag.E6.tag K) :
     center ((subsystemGroup TwistTag.E6.tag K setA).map (MulAut.conj m).toMonoidHom) = ⊥ :=
-  F4Pilot.center_eq_bot_congr ((subsystemGroup TwistTag.E6.tag K setA).equivMapOfInjective _
+  center_eq_bot_congr ((subsystemGroup TwistTag.E6.tag K setA).equivMapOfInjective _
     (MulAut.conj m).injective) (center_subsystemGroup_setA h2)
 
 theorem le_map_conj_subsystemGroup_of_perfect {k : Type} [Field k] [Finite k] [Finite K]
@@ -247,7 +239,7 @@ theorem nbCover_E_le [Finite K] [CharP K 2] (hk : Nat.card k = 2)
   set MN := (subsystemGroup TwistTag.E6.tag K setA).map
     (MulAut.conj (m : ModGL TwistTag.E6.tag K)).toMonoidHom with hMN
   have hMNperf : ⁅MN, MN⁆ = MN := by
-    rw [hMN, ← Subgroup.map_commutator, subsystemGroup_setA_perfect h2]
+    rw [hMN, ← Subgroup.map_commutator, commutator_subsystemGroup_setA h2]
   have hMNadj : MN ≤ adjointGroup TwistTag.E6.tag K := by
     rintro _ ⟨x, hx, rfl⟩
     exact mul_mem (mul_mem hmadj (subsystemGroup_le_adjointGroup_E6 setA hx)) (inv_mem hmadj)

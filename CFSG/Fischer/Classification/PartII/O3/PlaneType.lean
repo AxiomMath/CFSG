@@ -86,7 +86,7 @@ theorem isWit_iff {v : X} (hv : Cent E φ v) {p q : Pt} :
     IsWit E v (φ p) (φ q) ↔ q - p ∈ typ E φ v := by
   rw [← hπ.fib_iff hP hv]
   exact ⟨fun h => ⟨hπ.mem q, h.2⟩,
-    fun h => ⟨⟨mem_localClass_symm hv.1 (hv.2 p), mem_localClass_symm hv.1 (hv.2 q)⟩, h.2⟩⟩
+    fun h => ⟨⟨LocalR3.mem_localClass_symm hv.1 (hv.2 p), LocalR3.mem_localClass_symm hv.1 (hv.2 q)⟩, h.2⟩⟩
 
 omit hP in
 theorem isTauClosed_commute {e : X} : IsTauClosed {p | e * φ p = φ p * e} := by
@@ -117,7 +117,7 @@ theorem typ_eq_of_not_commute {v v' : X} (hv : Cent E φ v) (hv' : Cent E φ v')
       rw [sub_zero_pt] at h'
       exact hrb h'
     have hbmu : b ∈ muSet E (φ 0) (φ r) :=
-      ⟨mem_localClass_symm hb.1 (hb.2 0), mem_localClass_symm hb.1 (hb.2 r)⟩
+      ⟨LocalR3.mem_localClass_symm hb.1 (hb.2 0), LocalR3.mem_localClass_symm hb.1 (hb.2 r)⟩
     exact hab (Pair.commute_of_isWit hP hwa hbmu hnb)
   exact Set.Subset.antisymm (key hv hv' hvv) (key hv' hv fun h => hvv h.symm)
 
@@ -125,7 +125,7 @@ theorem cent_of_isWit {v e : X} (hv : Cent E φ v) {p q s : Pt} (hpq : p ≠ q)
     (hs : s ∈ typ E φ v) (hsl : s ∉ lineSet (q - p))
     (hnw : ¬ IsWit E v (φ p) (φ q)) (he : IsWit E e (φ p) (φ q)) : Cent E φ e := by
   have hvmu : v ∈ muSet E (φ p) (φ q) :=
-    ⟨mem_localClass_symm hv.1 (hv.2 p), mem_localClass_symm hv.1 (hv.2 q)⟩
+    ⟨LocalR3.mem_localClass_symm hv.1 (hv.2 p), LocalR3.mem_localClass_symm hv.1 (hv.2 q)⟩
   have hev : e * v = v * e := Pair.commute_of_isWit hP he hvmu hnw
   have heD : e ∈ LocalClass E v := ⟨he.1.1.1, fun h => hnw (h ▸ he), hev⟩
   have heπ : ∀ r, e ≠ φ r := by

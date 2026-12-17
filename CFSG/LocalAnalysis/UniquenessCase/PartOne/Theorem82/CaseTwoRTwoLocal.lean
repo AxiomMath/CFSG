@@ -9,6 +9,7 @@ import all CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoRArgument
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoPi
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoShapeB
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -176,9 +177,9 @@ theorem commutator_mem_inf_N_of_mem (hK32 : CFSG.LocalAnalysis.UniquenessCase.UC
 
 private theorem permHom_eq_one_of_coprime_six {m : G} (hm : m ∈ c.S.M)
     (hcop : Nat.Coprime 6 (orderOf m)) :
-    t.d.permHom t.hinj (hperm_d t) ⟨m, t.hdM.symm ▸ hm⟩ = 1 := by
+    t.d.permHom t.hinj (hpermM t) ⟨m, t.hdM.symm ▸ hm⟩ = 1 := by
   have hmM : m ∈ t.d.M := t.hdM.symm ▸ hm
-  let σ : Equiv.Perm (Fin 3) := t.d.permHom t.hinj (hperm_d t) ⟨m, hmM⟩
+  let σ : Equiv.Perm (Fin 3) := t.d.permHom t.hinj (hpermM t) ⟨m, hmM⟩
   have hdvd6 : orderOf σ ∣ 6 := by
     have h := orderOf_dvd_natCard σ
     rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin] at h
@@ -188,7 +189,7 @@ private theorem permHom_eq_one_of_coprime_six {m : G} (hm : m ∈ c.S.M)
     have hord : orderOf (⟨m, hmM⟩ : ↥t.d.M) = orderOf m := by
       rw [← Subgroup.orderOf_coe (⟨m, hmM⟩ : ↥t.d.M)]
     have hpow : σ ^ orderOf (⟨m, hmM⟩ : ↥t.d.M) = 1 := by
-      change (t.d.permHom t.hinj (hperm_d t) ⟨m, hmM⟩) ^
+      change (t.d.permHom t.hinj (hpermM t) ⟨m, hmM⟩) ^
         orderOf (⟨m, hmM⟩ : ↥t.d.M) = 1
       rw [← map_pow, pow_orderOf_eq_one, map_one]
     rw [← hord]
@@ -202,7 +203,7 @@ private theorem normalizes_Lf_of_coprime_six {m : G} (hm : m ∈ c.S.M)
     m ∈ Subgroup.normalizer (t.d.Lf i : Set G) := by
   have hmM : m ∈ t.d.M := t.hdM.symm ▸ hm
   have h1 := permHom_eq_one_of_coprime_six t hm hcop
-  rw [t.d.mem_normalizer_Lf_iff t.hinj (hperm_d t) ⟨m, hmM⟩ i, h1]
+  rw [t.d.mem_normalizer_Lf_iff t.hinj (hpermM t) ⟨m, hmM⟩ i, h1]
   rfl
 
 private noncomputable def fM {f : G} (hfM : f ∈ c.S.M) : ↥t.M := ⟨f, hfM⟩
@@ -519,7 +520,7 @@ theorem le_M_of_commutator_mem (hK32 : CFSG.LocalAnalysis.UniquenessCase.UCK.K32
     exact (QuotientGroup.eq_one_iff _).mp hx
   have hrank_eq : CFSG.Open.pRank r (⊤ : Subgroup ↥X) =
       CFSG.Open.pRank r qX.range := by
-    have hquot := CFSG.SectionRank.pRank_quotient_two_group (G := ↥X) qX.ker hker2 hr hr2
+    have hquot := Quasithin.H13.Ch4.CentK.pRank_quotient_two_top (Y := ↥X) qX.ker hker2 hr hr2
     rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv hr.one_lt
         (QuotientGroup.quotientKerEquivRange qX)] at hquot
     rw [← CFSG.SectionRank.pRank_eq_open_pRank_top r qX.range,

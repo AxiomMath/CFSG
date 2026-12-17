@@ -123,29 +123,6 @@ theorem ob5_V_cover (f : ↥I →* DihedralGroup 5) (hfP : ∀ g ∈ I, ob5dd f 
       rw [ob5dd_mul f (I.inv_mem hvI) hwI, ob5dd_inv f hvI, hbeq, inv_mul_cancel]
     exact (hfP _ (I.mul_mem (I.inv_mem hvI) hwI)).mp hdd
 
-theorem ob5_Vh_cover (f : ↥I →* DihedralGroup 5) (hfP : ∀ g ∈ I, ob5dd f g = 1 ↔ g ∈ P)
-    {Vh A : Subgroup G} (hAdef : ∀ x, x ∈ A ↔ x ∈ Vh ∧ x ∈ P) (hVhI : Vh ≤ I)
-    (hVh2 : ∀ w ∈ Vh, w * w = 1) (hVhc : ∀ w ∈ Vh, ∀ w' ∈ Vh, w * w' = w' * w)
-    {w0 : G} (hw0 : w0 ∈ Vh) (hw0P : ob5dd f w0 ≠ 1) :
-    ∀ w ∈ Vh, w ∈ A ∨ ∃ a ∈ A, w = w0 * a := by
-  intro w hw
-  have hwI : w ∈ I := hVhI hw
-  have hw0I : w0 ∈ I := hVhI hw0
-  have ha2 : ob5dd f w0 * ob5dd f w0 = 1 := by
-    rw [← ob5dd_mul f hw0I hw0I, hVh2 w0 hw0, ob5dd_one]
-  have hb2 : ob5dd f w * ob5dd f w = 1 := by
-    rw [← ob5dd_mul f hwI hwI, hVh2 w hw, ob5dd_one]
-  have hab : ob5dd f w0 * ob5dd f w = ob5dd f w * ob5dd f w0 := by
-    rw [← ob5dd_mul f hw0I hwI, ← ob5dd_mul f hwI hw0I, hVhc w0 hw0 w hw]
-  rcases ob5_dih_comm_inv _ _ ha2 hw0P hb2 hab with hb1 | hbeq
-  · left
-    exact (hAdef w).mpr ⟨hw, (hfP w hwI).mp hb1⟩
-  · right
-    refine ⟨w0⁻¹ * w, (hAdef _).mpr ⟨Vh.mul_mem (Vh.inv_mem hw0) hw, ?_⟩, by group⟩
-    have hdd : ob5dd f (w0⁻¹ * w) = 1 := by
-      rw [ob5dd_mul f (I.inv_mem hw0I) hwI, ob5dd_inv f hw0I, hbeq, inv_mul_cancel]
-    exact (hfP _ (I.mul_mem (I.inv_mem hw0I) hwI)).mp hdd
-
 theorem ob5_vw_rel (f : ↥I →* DihedralGroup 5) (hfP : ∀ g ∈ I, ob5dd f g = 1 ↔ g ∈ P)
     {V : Subgroup G} (hVI : V ≤ I) {y : G} (hyI : y ∈ I) (hy : ob5dd f y = DihedralGroup.r 1)
     {v : G} (hv : v ∈ V) (hvP : ob5dd f v ≠ 1) (hV2 : ∀ v ∈ V, v * v = 1)

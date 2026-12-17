@@ -35,6 +35,8 @@ import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.KeyAbstract
 import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.OrtHShell
 import CFSG.HardMathSupport.Dickson.Sec6.I1431LieAux.Inner
 import CFSG.HardMathSupport.Dickson.Sec6.I1431LieAux.Split
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -44,12 +46,6 @@ open CFSG.Assembly
 open CFSG.Open (StatedOmega)
 
 variable {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K] [Finite K] [CharP K 2]
-
-omit [DecidableEq ι] [Finite K] in
-private theorem even_card_of_polarBilin_nondegenerate (Φ : QuadraticForm K (ι → K))
-    (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate) : Even (Fintype.card ι) :=
-  Module.finrank_fintype_fun_eq_card (R := K) (η := ι) ▸
-    CFSG.ComponentClassification.UnbalancedCatalog.even_finrank_of_charTwo Φ hΦ
 
 omit [Finite K] in
 theorem not_isComponentOf_statedOmega_of_card_le_three (Φ : QuadraticForm K (ι → K))
@@ -144,14 +140,6 @@ open CFSG.RankThree.PartOne.AUTSL
 open CFSG.LieType.Universal.Spin (quadPlus quadMinus)
 
 variable {K : Type} [Field K]
-
-private theorem mulAut_congr_congr_symm {G H : Type} [Group G] [Group H]
-    (e : G ≃* H) (a : MulAut H) :
-    MulAut.congr e (MulAut.congr e.symm a) = a := by
-  apply MulEquiv.ext
-  intro x
-  simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply,
-    MulEquiv.apply_symm_apply]
 
 theorem largeEvenMarking_omegaPlus_inn
     {X : Type} [Group X] (hX : CFSG.Assembly.IsQuasisimple X) {m f : ℕ} (hm : 4 ≤ m)
@@ -376,7 +364,7 @@ theorem exists_largeEvenMarking_fixedFactor_left_not_mem_inner
   have hX : CFSG.Assembly.IsQuasisimple C :=
     CFSG.Assembly.IsQuasisimple.of_mulEquiv eC.symm hSL
   have hcenterSL : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ :=
-    CFSG.Timmesfeld.RankOne.center_SL2_eq_bot K
+    center_sl_eq_bot K
   have hbot : Subgroup.center C = ⊥ := by
     have h1 := Subgroup.map_center_eq eC
     rw [hcenterSL] at h1
@@ -433,7 +421,7 @@ theorem exists_largeEvenMarking_fixedFactor_left_not_mem_inner
     rwa [← huniq]
   have hcqInner : centerQuotAut C f' ∈
       CFSG.ComponentClassification.OuterAutomorphisms.inner (C ⧸ Subgroup.center C) := by
-    rw [← congr_mem_inner_iff θ (centerQuotAut C f')]
+    rw [← HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ (centerQuotAut C f')]
     change MulAut.congr θ (centerQuotAut C f') ∈
       CFSG.ComponentClassification.OuterAutomorphisms.inner R at hkgInner
     exact hkgInner
@@ -443,7 +431,7 @@ theorem exists_largeEvenMarking_fixedFactor_left_not_mem_inner
     centerQuotAut_eq_congr_bot hbot f'
   have hfInner : f' ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner C := by
     rw [← hcqEq]
-    exact (congr_mem_inner_iff eBot (centerQuotAut C f')).2 hcqInner
+    exact (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv eBot (centerQuotAut C f')).2 hcqInner
   exact hnotInner hfInner
 
 theorem exists_largeEvenMarking_fixedFactor_right_not_mem_inner
@@ -484,7 +472,7 @@ theorem exists_largeEvenMarking_fixedFactor_right_not_mem_inner
   have hX : CFSG.Assembly.IsQuasisimple C :=
     CFSG.Assembly.IsQuasisimple.of_mulEquiv eC.symm hSL
   have hcenterSL : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ :=
-    CFSG.Timmesfeld.RankOne.center_SL2_eq_bot K
+    center_sl_eq_bot K
   have hbot : Subgroup.center C = ⊥ := by
     have h1 := Subgroup.map_center_eq eC
     rw [hcenterSL] at h1
@@ -541,7 +529,7 @@ theorem exists_largeEvenMarking_fixedFactor_right_not_mem_inner
     rwa [← huniq]
   have hcqInner : centerQuotAut C f' ∈
       CFSG.ComponentClassification.OuterAutomorphisms.inner (C ⧸ Subgroup.center C) := by
-    rw [← congr_mem_inner_iff θ (centerQuotAut C f')]
+    rw [← HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ (centerQuotAut C f')]
     change MulAut.congr θ (centerQuotAut C f') ∈
       CFSG.ComponentClassification.OuterAutomorphisms.inner R at hkgInner
     exact hkgInner
@@ -551,7 +539,7 @@ theorem exists_largeEvenMarking_fixedFactor_right_not_mem_inner
     centerQuotAut_eq_congr_bot hbot f'
   have hfInner : f' ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner C := by
     rw [← hcqEq]
-    exact (congr_mem_inner_iff eBot (centerQuotAut C f')).2 hcqInner
+    exact (HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv eBot (centerQuotAut C f')).2 hcqInner
   exact hnotInner hfInner
 
 end CFSG.StandardType

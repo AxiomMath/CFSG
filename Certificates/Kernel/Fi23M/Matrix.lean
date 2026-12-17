@@ -4,6 +4,7 @@ module
 public import Certificates.Kernel.Fi23M.Facts
 public import Certificates.Kernel.Fi23M.WGlue
 public import Certificates.Kernel.Fi23K.Orb
+import CFSG.Shared.Certificates.Kernel.Fi23M.Facts
 
 public section
 

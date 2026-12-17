@@ -26,6 +26,7 @@ import CFSG.LocalAnalysis.StandardType.GGForkJrPumpLattice
 import CFSG.LocalAnalysis.StandardType.GGSecFiveIdentDefs
 import CFSG.LocalAnalysis.StandardType.GGSecFiveKGPosBridge
 import CFSG.LocalAnalysis.StandardType.GGSecFiveSplitNbrSmallRank
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -112,7 +113,7 @@ theorem ggX_inndiag_pRank_ge_three {G : Type} [Group G] [Finite G] {p : ℕ}
     intro lab R _ I _ θ hP
     obtain ⟨hSlab, hN, hind⟩ := hP
     have hBN : B ≤ Subgroup.normalizer (X : Set G) := hBBs.trans hN
-    have hBsB : IsElemAbelian p B := isElemAbelian_of_le hBs hBBs
+    have hBsB : IsElemAbelian p B := Open.IsElemAbelian.mono hBs hBBs
     refine ⟨hSlab, (ggBeta X θ hBN).range, ?_,
       isElemAbelian_range_ggBeta θ hBsB hBN, ?_⟩
     · rintro _ ⟨b, rfl⟩

@@ -28,7 +28,7 @@ theorem card_le_two_pow_pred_of_orderOf_four {G : Type} [Group G] [Finite G] {k 
     have hm2 : m % 2 = 1 := Nat.odd_iff.1 hm
     omega
   have hfac : Nat.factorization (Nat.card G) 2 = k := by
-    rw [hG, Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hm0, Finsupp.add_apply,
+    rw [hG, Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hm0, add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd h2m, add_zero]
   obtain ⟨Q, hBQ⟩ := hB2g.exists_le_sylow
@@ -59,11 +59,5 @@ theorem card_le_two_pow_pred_of_orderOf_four {G : Type} [Group G] [Finite G] {k 
         _ = 1 := by rw [h']; group
   rw [hi]
   exact Nat.pow_le_pow_right (by norm_num) (by omega)
-
-theorem rank_le_two_pow_pred_of_orderOf_four {G : Type} [Group G] [Finite G] {k m : ℕ}
-    (hG : Nat.card G = 2 ^ k * m) (hm : Odd m) {y : G} (hy : orderOf y = 4) :
-    ∀ B : Subgroup G, (∀ x ∈ B, ∀ z ∈ B, x * z = z * x) → (∀ x ∈ B, x * x = 1) →
-      Nat.card B ≤ 2 ^ (k - 1) :=
-  fun B hBc hB2 => card_le_two_pow_pred_of_orderOf_four hG hm hy B hBc hB2
 
 end CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit

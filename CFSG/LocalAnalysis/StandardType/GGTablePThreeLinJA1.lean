@@ -10,6 +10,7 @@ import CFSG.RankThree.PartOne.KC.LinearCommutatorOdd
 import CFSG.RankThree.PartOne.KC.LinearDegreeFive
 import CFSG.RankThree.PartOne.KC.LinearEndpointStatements
 import CFSG.RankThree.PartOne.KC.PlaneReductionGeneral
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -58,7 +59,7 @@ theorem linJA1_holds :
     rw [← CFSG.Assembly.largeEvenSLGroup_eq_statedSL m]
     exact φE
   have : CharP E 2 := hchar
-  obtain ⟨k, _hk, hcardE⟩ := CFSG.RankThree.PartOne.CTP.exists_card_eq_two_pow E
+  obtain ⟨k, _hk, hcardE⟩ := spHomTriv_card E
   have hcanon := CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.linLabelDict_holds
     J lab m k E hLinJ.1 hcardE hHasLabel hφStated
   have hself : CFSG.LocalAnalysis.GLTheoremA.canonLabel lab = lab :=

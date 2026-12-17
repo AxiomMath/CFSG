@@ -38,7 +38,8 @@ private lemma sub_one_rank_autGL_zb {K : Type*} [Field K] {V : Type*} [AddCommGr
       Module.finrank K (LinearMap.range ((t : V →ₗ[K] V) - LinearMap.id)) := by
   rw [show (((autGL e t : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) - 1).rank =
       Module.finrank K (LinearMap.range
-        ((((autGL e t : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) - 1).mulVecLin)) from rfl]
+        ((((autGL e t : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) - 1).mulVecLin)) from
+      (Matrix.finrank_range_mulVecLin _).symm]
   rw [sub_one_mulVecLin_autGL_zb, LinearMap.range_comp, LinearEquiv.finrank_map_eq,
     LinearMap.range_comp, LinearEquiv.range, Submodule.map_top]
 
@@ -87,6 +88,7 @@ theorem isRefl_iff_autGL (hp : p ≠ 2) (e : U ≃ₗ[ZMod p] (Fin 3 → ZMod p)
     refine ⟨?_, ?_⟩
     · exact (autGL e).injective (by simpa using hsq)
     · rw [← hrk, hgm]
+      rw [← Matrix.finrank_range_mulVecLin]
       exact finrank_range_vecMulVec_zb (neg_ne_zero.mpr hr) hφ0
 
 theorem det_autGL (e : U ≃ₗ[ZMod p] (Fin 3 → ZMod p)) (g : U ≃ₗ[ZMod p] U) :

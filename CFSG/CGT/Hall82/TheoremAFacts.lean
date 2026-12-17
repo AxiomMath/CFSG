@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Hall82.TheoremASetting
 import CFSG.HardMathSupport.Cooperstein.Proving.EvenWeightCard
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -20,15 +21,13 @@ open CFSG.HardMathSupport.Cooperstein.AlternatingGeometry
   (pairEW pairEW_apply exists_ne_four perm_mem_of_pair_fixed perm_eq_one_of_altHeart_fixed)
 open Equiv
 
-private theorem zmod2_add_self (a : ZMod 2) : a + a = 0 := by revert a; decide
-
 private theorem zmod2_neg_add (a b c : ZMod 2) : -a + b = c ↔ a + b = c := by
   revert a b c; decide
 
 private theorem altHeart_add_self (v : altHeart 6) : v + v = 0 := by
   obtain ⟨x, rfl⟩ := QuotientAddGroup.mk_surjective v
   rw [← QuotientAddGroup.mk_add]
-  have : x + x = 0 := Subtype.ext (funext fun i => zmod2_add_self _)
+  have : x + x = 0 := Subtype.ext (funext fun i => two_add_self _)
   rw [this, QuotientAddGroup.mk_zero]
 
 private theorem neg_heart (v : altHeart 6) : -v = v :=
@@ -50,29 +49,10 @@ private theorem mk_eq_mk_iff {x y : evenWeight 6} :
     simp only [AddSubgroup.coe_add, AddSubgroup.coe_neg, Pi.add_apply, Pi.neg_apply]
     exact (zmod2_neg_add _ _ _).2 (hc p)
 
-private theorem card_evenWeightOnes_six : Nat.card (evenWeightOnes 6) = 2 := by
-  have hmem : allOnes 6 ∈ evenWeight 6 := by
-    show ∑ _i : Fin 6, (1 : ZMod 2) = 0
-    decide
-  rw [Nat.card_eq_two_iff]
-  refine ⟨0, ⟨⟨allOnes 6, hmem⟩, mem_evenWeightOnes_of_forall_eq (c := 1) fun _ => rfl⟩,
-    ?_, ?_⟩
-  · intro h
-    have h01 : (0 : ZMod 2) = 1 := congrArg (fun z : evenWeightOnes 6 => (z : Fin 6 → ZMod 2) 0) h
-    exact absurd h01 (by decide)
-  · ext z
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_univ, iff_true]
-    obtain ⟨c, hc⟩ := exists_forall_eq_of_mem_evenWeightOnes z.2
-    rcases (by decide : ∀ c : ZMod 2, c = 0 ∨ c = 1) c with rfl | rfl
-    · left
-      exact Subtype.ext (Subtype.ext (funext fun p => hc p))
-    · right
-      exact Subtype.ext (Subtype.ext (funext fun p => hc p))
-
 theorem card_altHeart_six : Nat.card (altHeart 6) = 16 := by
   have h := AddSubgroup.card_eq_card_quotient_mul_card_addSubgroup (evenWeightOnes 6)
   rw [CFSG.HardMathSupport.Cooperstein.Proving.card_evenWeight 6 (by norm_num),
-    card_evenWeightOnes_six] at h
+    Stroth77.card_evenWeightOnes_six] at h
   have h' : Nat.card (altHeart 6) * 2 = 32 := by simpa [altHeart] using h.symm
   omega
 
@@ -82,7 +62,7 @@ private theorem pc_eq_mk (a b : Fin 6) : pc a b = ((pairEW a b : evenWeight 6) :
 private theorem pc_self (a : Fin 6) : pc a a = 0 := by
   have h : pairEW a a = 0 := Subtype.ext <| funext fun p => by
     rw [pairEW_apply]
-    exact zmod2_add_self _
+    exact two_add_self _
   rw [pc_eq_mk, h, QuotientAddGroup.mk_zero]
 
 private theorem pc_comm (a b : Fin 6) : pc a b = pc b a := by
@@ -156,21 +136,11 @@ theorem fixed_pc_iff (σ : Perm (Fin 6)) (i j : Fin 6) (hij : i ≠ j) :
     · rw [altAct_pc, h1, h2]
     · rw [altAct_pc, h1, h2, pc_comm]
 
-private theorem exists_perm_pair {a b c d : Fin 6} (hab : a ≠ b) (hcd : c ≠ d) :
-    ∃ σ : Perm (Fin 6), σ a = c ∧ σ b = d := by
-  have hb : swap a c b ≠ c := by
-    intro h
-    exact hab (((swap a c).injective (h.trans (swap_apply_left a c).symm)).symm)
-  refine ⟨swap (swap a c b) d * swap a c, ?_, ?_⟩
-  · rw [Perm.mul_apply, swap_apply_left, swap_apply_of_ne_of_ne (Ne.symm hb) hcd]
-  · rw [Perm.mul_apply]
-    exact swap_apply_left _ _
-
 theorem altAct_transitive (u v : altHeart 6) (hu : u ≠ 0) (hv : v ≠ 0) :
     ∃ σ : Perm (Fin 6), altAct σ u = v := by
   obtain ⟨a, b, hab, rfl⟩ := exists_pc u hu
   obtain ⟨c, d, hcd, rfl⟩ := exists_pc v hv
-  obtain ⟨σ, h1, h2⟩ := exists_perm_pair hab hcd
+  obtain ⟨σ, h1, h2⟩ := qtwoFarSix_exists_perm_pair hab hcd
   exact ⟨σ, by rw [altAct_pc, h1, h2]⟩
 
 theorem altAct_faithful (σ : Perm (Fin 6)) (h : ∀ v, altAct σ v = v) : σ = 1 :=
@@ -350,7 +320,7 @@ private theorem swap_diff_apply (i j : Fin 6) (hij : i ≠ j) (x : evenWeight 6)
     · subst hpj
       simp [hpi, swap_apply_right]
     · rw [swap_apply_of_ne_of_ne hpi hpj]
-      simp [hpi, hpj, zmod2_add_self]
+      simp [hpi, hpj, two_add_self]
 
 private theorem diffHom_swap_mk (i j : Fin 6) (hij : i ≠ j) (x : evenWeight 6) :
     diffHom (swap i j) (x : altHeart 6) = 0 ∨ diffHom (swap i j) (x : altHeart 6) = pc i j := by
@@ -367,7 +337,7 @@ private theorem diffHom_swap_mk (i j : Fin 6) (hij : i ≠ j) (x : evenWeight 6)
     refine mk_eq_mk_iff.2 ⟨0, fun p => ?_⟩
     simp only [AddSubgroup.coe_add, Pi.add_apply, evenWeightPerm_apply, pairEW_apply]
     rw [swap_diff_apply i j hij x p, hc, one_mul]
-    exact zmod2_add_self _
+    exact two_add_self _
 
 private theorem range_diffHom_swap (i j : Fin 6) (hij : i ≠ j) :
     (diffHom (swap i j)).range = AddSubgroup.zmultiples (pc i j) := by

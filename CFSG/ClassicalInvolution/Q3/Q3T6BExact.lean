@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TNGen
 public import CFSG.ClassicalInvolution.Q3.Q3T6BTwinP
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,7 +20,7 @@ variable {F : Type} [Group F] [Finite F]
 theorem exAt_conj {a : F} (h : ExAt a) (g : F) : ExAt (g * a * g⁻¹) := by
   have h1 := Balance.Bootstrap.oddCoreIn_conjSub_eq g (Subgroup.centralizer ({a} : Set F))
   have h2 : conjSub g (Subgroup.centralizer ({a} : Set F)) =
-      Subgroup.centralizer ({g * a * g⁻¹} : Set F) := map_conj_centralizer_singleton g a
+      Subgroup.centralizer ({g * a * g⁻¹} : Set F) := map_conj_cen g a
   rw [h2] at h1
   unfold ExAt at h ⊢
   rw [h1, h]

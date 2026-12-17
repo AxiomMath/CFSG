@@ -2,6 +2,8 @@ module
 
 public import CFSG.Open.GriessSchurMultipliersMilestoneDefs
 public import CFSG.LieType.Steinberg.CentralExt.PerfectCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -67,13 +69,13 @@ theorem exists_surjective_hopfMultiplier (hP : commutator P = ⊤) (π : P →* 
       have eb : b = φ (FreeGroup.of (π b)) * b' := by rw [hb']; group
       have key : ⁅a, b⁆ = ⁅φ (FreeGroup.of (π a)), φ (FreeGroup.of (π b))⁆ := by
         conv_lhs => rw [ea, eb]
-        rw [← CFSG.LieType.Steinberg.commutatorElement_mul_mul_of_mem_center
+        rw [← commutatorElement_mul_central'
           (one_mem _) (one_mem _) (φ (FreeGroup.of (π a))) (φ (FreeGroup.of (π b)))]
         have h1 : ⁅φ (FreeGroup.of (π a)) * a', φ (FreeGroup.of (π b)) * b'⁆ =
             ⁅a' * φ (FreeGroup.of (π a)), b' * φ (FreeGroup.of (π b))⁆ := by
           rw [mem_center_iff.1 ha1 (φ (FreeGroup.of (π a))),
             mem_center_iff.1 hb1 (φ (FreeGroup.of (π b)))]
-        rw [h1, CFSG.LieType.Steinberg.commutatorElement_mul_mul_of_mem_center ha1 hb1,
+        rw [h1, commutatorElement_mul_central' ha1 hb1,
           one_mul, one_mul]
       rw [key, ← map_commutatorElement]
       rw [_root_.commutator_def]

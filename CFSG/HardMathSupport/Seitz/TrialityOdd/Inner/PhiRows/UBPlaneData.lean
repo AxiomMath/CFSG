@@ -105,8 +105,8 @@ theorem exists_explicit_plane (hcen : Subgroup.center (twistedGroup σ) = ⊥) {
     exact hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).1 this)
   have htr' : t ^ r = 1 := by rw [← htord]; exact pow_orderOf_eq_one t
   have hzpow : (slShort σ hσ (HSL t)) ^ r = 1 := by
-    rw [← map_pow, CFSG.GH74.GLS.Stage1.Thm3.Sec8.G2Syl.HSL_pow, htr',
-      CFSG.GH74.GLS.Stage1.Thm3.Sec8.G2Syl.HSL_one', map_one]
+    rw [← map_pow, RankThree.PartTwo.Sec11.KS11Lie6Proof.HSL_pow_units, htr',
+      LieType.Chevalley.HSL_one, map_one]
   have hz1 : slShort σ hσ (HSL t) ≠ 1 := by
     intro h
     have h1 := slShort_HSL_fix_d4X_zero hσ t ht2 (1 : K) (by rw [h]; simp)

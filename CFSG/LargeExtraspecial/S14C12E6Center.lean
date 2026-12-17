@@ -111,7 +111,7 @@ theorem rootCoord_eq_zero_of_commute
     {γ : Fin TwistTag.E6.tag.rank → ℤ} (hγ : IsRoot TwistTag.E6.tag γ ∧ 0 < height γ)
     (hγh : height γ = h) (hne : γ ≠ e6HighestRoot) : rootCoord hγ z = 0 := by
   obtain ⟨i, hi⟩ := isRoot_add_single_of_ne hγ.1 hγ.2 hne
-  have hβh : height (γ + Pi.single i 1) = h + 1 := by rw [height_add_e6, height_single, hγh]
+  have hβh : height (γ + Pi.single i 1) = h + 1 := by rw [SeitzReduction.twKill_height_add, height_single, hγh]
   have hβ : IsRoot TwistTag.E6.tag (γ + Pi.single i 1) ∧ 0 < height (γ + Pi.single i 1) :=
     ⟨hi, by omega⟩
   have hπ1 : ∀ d : K, rootCoord hβ ⁅z, pinnedX TwistTag.E6.tag K (Pi.single i 1) d⁆ =

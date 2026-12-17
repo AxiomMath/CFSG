@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.WeylE8.Roots
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylData
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 public import CFSG.Certificates.Kernel.Spor.RawDefs
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -39,12 +41,6 @@ theorem cf_eq (K k : ℕ) : cf K k = K / 16 ^ k % 16 := by
 public theorem cf_lt (K k : ℕ) : cf K k < 16 := by
   rw [cf_eq]
   exact Nat.mod_lt _ (by norm_num)
-
-public theorem band_true {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a <;> simp_all
-
-public theorem blt_true {a b : ℕ} (h : Nat.blt a b = true) : a < b := by simpa using h
 
 theorem expand_aux : ∀ n x : ℕ, x < 16 ^ n → x = ∑ k ∈ Finset.range n, x / 16 ^ k % 16 * 16 ^ k
   | 0, x, h => by simp_all
@@ -102,7 +98,7 @@ theorem hiBit {W : ℕ} (h : Nat.land W HI = 0) {k : ℕ} (hk : k < 8) : cf W k 
   exact key _ (cf_lt W k) h2
 
 theorem small_le {Y : ℕ} (hY : Y < 4294967296) (hs : small Y = true) : ∀ k < 8, cf Y k ≤ 4 := by
-  obtain ⟨h1, h2⟩ := band_true hs
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t hs
   have h1' : Nat.land Y HI = 0 := Nat.eq_of_beq_eq_true h1
   generalize hZ : Nat.add Y (Nat.mul (nat_lit 3) REP) = Z at h2
   have h2' : Nat.land Z HI = 0 := Nat.eq_of_beq_eq_true h2
@@ -137,7 +133,7 @@ theorem bindRow_aux (K : ℕ) : ∀ (v : List ℤ) (k : ℕ),
     have : k = 8 := Nat.eq_of_beq_eq_true h
     simp [this]
   | c :: v, k, h => by
-    obtain ⟨h1, h2⟩ := band_true h
+    obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
     obtain ⟨ih1, ih2⟩ := bindRow_aux K v (Nat.succ k) h2
     rw [Int.beq'_eq] at h1
     refine ⟨by simp only [List.length_cons]; omega, ?_⟩
@@ -165,14 +161,14 @@ theorem bindRoots_aux (RK : ℕ → ℕ) : ∀ (L : List (List ℤ)) (i : ℕ),
     have : i = 240 := Nat.eq_of_beq_eq_true h
     simp [this]
   | v :: L, i, h => by
-    obtain ⟨h1, h2⟩ := band_true h
-    obtain ⟨h2, h3⟩ := band_true h2
-    obtain ⟨h3, h4⟩ := band_true h3
+    obtain ⟨h1, h2⟩ := SporSch.Pf.band_t h
+    obtain ⟨h2, h3⟩ := SporSch.Pf.band_t h2
+    obtain ⟨h3, h4⟩ := SporSch.Pf.band_t h3
     obtain ⟨ih1, ih2⟩ := bindRoots_aux RK L (Nat.succ i) h4
     refine ⟨by simp only [List.length_cons]; omega, ?_⟩
     intro j hj
     cases j with
-    | zero => exact ⟨blt_true h1, h2, bindRow_eq h3⟩
+    | zero => exact ⟨lt_of_blt h1, h2, bindRow_eq h3⟩
     | succ j =>
       have e : i + (j + 1) = Nat.succ i + j := by omega
       simpa [e] using ih2 j (by simpa using hj)
@@ -202,11 +198,11 @@ public theorem key_eq_of_vec {K K' : ℕ} (hK : K < 4294967296) (hK' : K' < 4294
 open CFSG.KS.Raw.Orb in
 theorem sorted_inj {RK : ℕ → ℕ} {SO : ℕ} (hs : sortedOK RK SO = true) {i j : ℕ} (hi : i < 240)
     (hj : j < 240) (h : RK i = RK j) : i = j := by
-  obtain ⟨h1, h2⟩ := band_true hs
+  obtain ⟨h1, h2⟩ := SporSch.Pf.band_t hs
   rw [allN_iff] at h1 h2
   set f : ℕ → ℕ := fun t => pg (nat_lit 8) (nat_lit 255) SO t with hf
-  have hlt : ∀ t < 240, f t < 240 := fun t ht => blt_true (h1 t ht)
-  have hstep : ∀ t < 239, RK (f t) < RK (f (t + 1)) := fun t ht => blt_true (h2 t ht)
+  have hlt : ∀ t < 240, f t < 240 := fun t ht => lt_of_blt (h1 t ht)
+  have hstep : ∀ t < 239, RK (f t) < RK (f (t + 1)) := fun t ht => lt_of_blt (h2 t ht)
   have mono : ∀ a b, a < b → b < 240 → RK (f a) < RK (f b) := by
     intro a b hab hb
     induction b with
@@ -302,7 +298,7 @@ theorem refl_finish {x r e : ℕ} (c : ℤ) (hc5 : c = -2 ∨ c = -1 ∨ c = 0 �
 
 theorem keyIf_eq {Y : ℕ} (h : keyIf Y < 4294967296) : keyIf Y = Y := by
   unfold keyIf at h ⊢
-  rw [CFSG.KS.Raw.Orb.nIf_eq] at h ⊢
+  rw [KC.SlpM.chk_nIf] at h ⊢
   split_ifs at h ⊢
   · rfl
   · exact absurd h (lt_irrefl _)
@@ -314,10 +310,10 @@ theorem key2_false {x r : ℕ} (h : key2 false x r < 4294967296) :
       65536 * ((cf x 4 : ℤ) + 4 - 2 * cf r 4) + 1048576 * ((cf x 5 : ℤ) + 4 - 2 * cf r 5) +
       16777216 * ((cf x 6 : ℤ) + 4 - 2 * cf r 6) + 268435456 * ((cf x 7 : ℤ) + 4 - 2 * cf r 7) := by
   unfold key2 at h ⊢
-  simp only [nIf_eq] at h ⊢
+  simp only [KC.SlpM.chk_nIf] at h ⊢
   split_ifs at h ⊢ with hok
   · have g : ∀ k < 8, 2 * cf r k ≤ cf x k + 4 := fun k hk =>
-      Nat.le_of_ble_eq_true (band_true (allN_iff.mp hok k hk)).1
+      Nat.le_of_ble_eq_true (SporSch.Pf.band_t (allN_iff.mp hok k hk)).1
     have hs : sumN (nat_lit 8) (fun k => Nat.shiftLeft (Nat.sub (Nat.add (cf x k) (nat_lit 4))
         (Nat.mul (nat_lit 2) (cf r k))) (Nat.mul (nat_lit 4) k)) =
         sumN 8 (fun k => (cf x k + 4 - 2 * cf r k) * 16 ^ k) := by
@@ -342,10 +338,10 @@ theorem key2_true {x r : ℕ} (h : key2 true x r < 4294967296) :
       65536 * ((cf x 4 : ℤ) + 2 * cf r 4 - 4) + 1048576 * ((cf x 5 : ℤ) + 2 * cf r 5 - 4) +
       16777216 * ((cf x 6 : ℤ) + 2 * cf r 6 - 4) + 268435456 * ((cf x 7 : ℤ) + 2 * cf r 7 - 4) := by
   unfold key2 at h ⊢
-  simp only [nIf_eq] at h ⊢
+  simp only [KC.SlpM.chk_nIf] at h ⊢
   split_ifs at h ⊢ with hok
   · have g : ∀ k < 8, 4 ≤ cf x k + 2 * cf r k := fun k hk =>
-      Nat.le_of_ble_eq_true (band_true (allN_iff.mp hok k hk)).1
+      Nat.le_of_ble_eq_true (SporSch.Pf.band_t (allN_iff.mp hok k hk)).1
     have hs : sumN (nat_lit 8) (fun k => Nat.shiftLeft (Nat.sub (Nat.add (cf x k)
         (Nat.mul (nat_lit 2) (cf r k))) (nat_lit 4)) (Nat.mul (nat_lit 4) k)) =
         sumN 8 (fun k => (cf x k + 2 * cf r k - 4) * 16 ^ k) := by
@@ -490,17 +486,6 @@ public theorem digitsZ {Y : ℕ} (hY : Y < 4294967296) (c : ℕ → ℤ) (hc : �
   have := u k hk
   omega
 
-public theorem bit01 (m k : ℕ) : Nat.land (Nat.shiftRight m k) 1 = 0 ∨ Nat.land (Nat.shiftRight m k) 1 = 1 := by
-  have e : Nat.land (Nat.shiftRight m k) 1 = (m >>> k) % 2 := Nat.and_one_is_mod _
-  rw [e]
-  exact Nat.mod_two_eq_zero_or_one _
-
-public theorem bit_testBit (m k : ℕ) : Nat.land (Nat.shiftRight m k) 1 = 1 ↔ m.testBit k = true := by
-  have e : Nat.land (Nat.shiftRight m k) 1 = m / 2 ^ k % 2 := by
-    rw [← Nat.shiftRight_eq_div_pow]
-    exact Nat.and_one_is_mod _
-  rw [e, Nat.testBit_eq_decide_div_mod_eq, decide_eq_true_iff]
-
 theorem fieldMask_eq (m : ℕ) : fieldMask m =
     Nat.land (Nat.shiftRight m 0) 1 * 15 + 16 * (Nat.land (Nat.shiftRight m 1) 1 * 15) +
       256 * (Nat.land (Nat.shiftRight m 2) 1 * 15) + 4096 * (Nat.land (Nat.shiftRight m 3) 1 * 15) +
@@ -532,7 +517,7 @@ theorem flip_cf {m x : ℕ} (hx : x < 4294967296) (sx : ∀ k < 8, cf x k ≤ 4)
   have hfk : flipKey m x = Nat.lor (Nat.sub x (Nat.land x (fieldMask m)))
       (Nat.land (negKey x) (fieldMask m)) := by
     unfold flipKey
-    rw [CFSG.KS.Raw.Orb.strictN_eq]
+    rw [QMdlK.strictN_q]
   have hF := fieldMask_eq m
   have hb : ∀ k, Nat.land (Nat.shiftRight m k) 1 = 0 ∨ Nat.land (Nat.shiftRight m k) 1 = 1 :=
     fun k => bit01 m k
@@ -619,7 +604,7 @@ public theorem pop8_eq (m : ℕ) : pop8 m = framePop m := by
   simp only [e, Nat.shiftRight_zero]
   omega
 
-theorem sumN_congr {f g : ℕ → ℕ} : ∀ {n : ℕ}, (∀ i < n, f i = g i) → sumN n f = sumN n g
+public theorem sumN_congr {f g : ℕ → ℕ} : ∀ {n : ℕ}, (∀ i < n, f i = g i) → sumN n f = sumN n g
   | 0, _ => rfl
   | n + 1, h => by
     change f n + sumN n f = g n + sumN n g
@@ -660,8 +645,8 @@ theorem refl_sound {L : List (List ℤ)} {RK RT : Nat → Nat} {SO : Nat}
     generalize hE : pg (nat_lit 8) (nat_lit 255) (RT r) i.val = e at hi
     have hpg : pg 8 (mask 8) (RT r) i.val = e := hE
     rw [hpg]
-    obtain ⟨he1, he2⟩ := band_true hi
-    have he240 : e < 240 := blt_true he1
+    obtain ⟨he1, he2⟩ := SporSch.Pf.band_t hi
+    have he240 : e < 240 := lt_of_blt he1
     obtain ⟨xr, sr, vr⟩ := hf r hr0
     obtain ⟨xi, si, vi⟩ := hf i.val i.isLt
     obtain ⟨xe, se, ve⟩ := hf e he240
@@ -684,9 +669,9 @@ theorem tables_sound {L : List (List ℤ)} {RK RT : Nat → Nat} {SO NEG : Nat}
     generalize hE : pg (nat_lit 8) (nat_lit 255) NEG i.val = e at hi
     have hpg : pg 8 (mask 8) NEG i.val = e := hE
     rw [hpg]
-    obtain ⟨he1, he2⟩ := band_true hi
-    obtain ⟨-, he3⟩ := band_true he2
-    have he240 : e < 240 := blt_true he1
+    obtain ⟨he1, he2⟩ := SporSch.Pf.band_t hi
+    obtain ⟨-, he3⟩ := SporSch.Pf.band_t he2
+    have he240 : e < 240 := lt_of_blt he1
     obtain ⟨xi, si, vi⟩ := hf i.val i.isLt
     obtain ⟨xe, se, ve⟩ := hf e he240
     rw [vi, neg_vec xi xe si se (Nat.eq_of_beq_eq_true he3), ← ve]
@@ -715,9 +700,9 @@ theorem signs_sound {L : List (List ℤ)} {RK ST : Nat → Nat} {SO : Nat}
   generalize hE : pg (nat_lit 8) (nat_lit 255) (ST m) i.val = e at hi
   have hpg : pg 8 (mask 8) (ST m) i.val = e := hE
   rw [hpg]
-  obtain ⟨he1, he2⟩ := band_true hi
-  obtain ⟨-, he3⟩ := band_true he2
-  have he240 : e < 240 := blt_true he1
+  obtain ⟨he1, he2⟩ := SporSch.Pf.band_t hi
+  obtain ⟨-, he3⟩ := SporSch.Pf.band_t he2
+  have he240 : e < 240 := lt_of_blt he1
   obtain ⟨xi, si, vi⟩ := hf i.val i.isLt
   obtain ⟨-, -, ve⟩ := hf e he240
   rw [vi, flip_vec xi si (Nat.eq_of_beq_eq_true he3), ← ve]
@@ -730,7 +715,7 @@ theorem fixCntK_sound (n w p : Nat) : fixCount n (unpack n w p) = fixCntK n w p 
   intro i hi
   have hg : (unpack n w p)[i]! = pg w (mask w) p i := by
     rw [unpack, getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-  rw [hg, CFSG.KS.Raw.Orb.nIf_eq]
+  rw [hg, KC.SlpM.chk_nIf]
   by_cases h : pg w (mask w) p i = i
   · simp [h]
   · simp [h]
@@ -744,3 +729,19 @@ theorem signArr_eq (v : FrameVec) : signArr v = signArrL rootList v := rfl
 end CFSG.KLC.E8
 
 end
+
+namespace CFSG.KLC.E8
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+
+public theorem rt_lt8 {RK RT : Nat → Nat} (hr : ∀ r < 240, reflRowOK RK r (RT r) = true) {r : Nat}
+    (hr' : r < 240) {i : Nat} (hi : i < 240) : pg 8 (mask 8) (RT r) i < 240 := by
+  have h := hr r hr'
+  unfold reflRowOK at h
+  rw [Orb.strictB_eq, Orb.allN_iff] at h
+  have h1 := h i hi
+  rw [Orb.strictB_eq] at h1
+  exact lt_of_blt (SporSch.Pf.band_t h1).1
+
+end CFSG.KLC.E8

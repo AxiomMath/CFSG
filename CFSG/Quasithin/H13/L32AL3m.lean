@@ -6,6 +6,7 @@ public import CFSG.Quasithin.H13.L32AL3l
 public import CFSG.Quasithin.H13.L32AL3S
 public import CFSG.Quasithin.H13.L32A7S6wa
 public import CFSG.Quasithin.H13.L32AL3d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -82,7 +83,7 @@ theorem lemma14_7_32_L2_loc_of (hD36 : D36) (hD37 : D37)
       simpa [mul_assoc] using this
     by_cases h0 : (t : G) * d * (t : G)⁻¹ * d⁻¹ = 1
     · exact Or.inl h0
-    · exact Or.inr (WrData.eq_of_card_le_two hcardz' h3 (Subgroup.mem_zpowers z') h0 hz'1)
+    · exact Or.inr (eq_of_card_le_two hcardz' h3 (Subgroup.mem_zpowers z') h0 hz'1)
   have hR1t : (t : G) ∈ pCoreOf 2 (l1 T L V ⊔ T) := hcR htU
   have C : X.CfgAt e t hz'U := X.l2Cfg hA37 hA38 h76 h33 h36 hlist h1222 h1332 h1334 h13314
     Y.card e he1 he2 he3 hR1t ht2 ht1 hidx hDH.le hz'U hDt
@@ -103,7 +104,7 @@ theorem lemma14_7_32_L2_loc_of (hD36 : D36) (hD37 : D37)
   have hS := isSylowTwoOf_sup h1 hTN hTz hT2 hOT hQT
   have hO := pCoreOf_sup_eq h1 hTN hTz hT2 hOT hQT
   have hMod := stmtL32NModule_of_inputs h1332 h1334
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 R.S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 R.S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have hCV := X.centralizer_V2_le e h1332 h1334 C hV2
   have hU : ∀ g : G, Quasithin.conjSub g (fsuV1 T V) ≤ VY →
       Quasithin.conjSub g (fsuU T V) ≤ Subgroup.centralizer (VY : Set G) := by
@@ -121,7 +122,7 @@ theorem lemma14_7_32_L2_loc_of (hD36 : D36) (hD37 : D37)
         _ = z * (y⁻¹ * g) := by group
     have hgU : Quasithin.conjSub g (fsuU T V) = Quasithin.conjSub y (fsuU T V) := by
       rw [show g = y * (y⁻¹ * g) by group, Quasithin.conjSub_mul,
-        L32A.conjSub_eq_self_iff.mpr (le_normalizer_conjClosure V (A6.g1 T V) hyg)]
+        ASVolI.burnsideF437_conjSub_eq_iff.mpr (le_normalizer_conjClosure V (A6.g1 T V) hyg)]
     rw [hgU]
     intro u hu
     rw [Quasithin.mem_conjSub] at hu
@@ -132,7 +133,7 @@ theorem lemma14_7_32_L2_loc_of (hD36 : D36) (hD37 : D37)
       simpa using this
     have hVYU : VY ≤ conjClosure V (A6.g1 T V) :=
       sup_le (hF.toHypF91.V₁_le_V.trans (le_conjClosure V _)) (Subgroup.zpowers_le.mpr hz'U)
-    have hc := F7.isElemAbelian_comm hF.F911_3 (hVYU hv') hu
+    have hc := StandardType.a8nr_comm_of_mem hF.F911_3 (hVYU hv') hu
     calc v * u = y * ((y⁻¹ * v * y) * (y⁻¹ * u * y)) * y⁻¹ := by group
       _ = y * ((y⁻¹ * u * y) * (y⁻¹ * v * y)) * y⁻¹ := by rw [hc]
       _ = u * v := by group

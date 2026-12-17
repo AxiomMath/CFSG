@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.ExcTorusTw
 public import CFSG.LieType.SeitzGeneration.ExcTorusNeg
 public import CFSG.LieType.SeitzGeneration.ExcTorusBlocks
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -54,7 +55,7 @@ theorem sylowTorus_twistedE6_eighteen
   have hpq : ¬ p ∣ ℓ ^ f := not_dvd_of_orderOf_pos hp he (by norm_num)
   have hlt := orderOf_lt_prime hp hpq he
   have : Fact p.Prime := ⟨hp⟩
-  have h1 : (-1 : ZMod p) ≠ 1 := neg_one_ne_one_zmod hp (by omega)
+  have h1 : (-1 : ZMod p) ≠ 1 := linAlg_neg_one_ne hp (by omega)
   have he' : orderOf (((-((ℓ ^ f : ℕ) : ℤ) : ℤ)) : ZMod p) = 9 := by
     have h := orderOf_neg_of_two_mod_four he (by norm_num)
     push_cast

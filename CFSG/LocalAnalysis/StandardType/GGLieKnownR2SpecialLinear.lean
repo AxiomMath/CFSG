@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2CoverNC
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2SLFpf
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2SLRankOne
 public import CFSG.LieType.Universal.SpecialLinearExtras
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -45,7 +46,7 @@ theorem exists_mulEquiv_rootSubgroup_eq_rootSL {F : Type} [Field F] {m : ℕ} {i
     change (Matrix.SpecialLinearGroup.toLin'
       (Matrix.SpecialLinearGroup.transvection hij c) : _ ≃ₗ[F] _) v = v + ι (c * π v)
     rw [Matrix.SpecialLinearGroup.toLin'_apply, Matrix.SpecialLinearGroup.transvection_coe,
-      Matrix.toLin'_apply, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.single_mulVec_eq]
+      Matrix.add_mulVec, Matrix.one_mulVec, Matrix.single_mulVec_eq]
     simp [ι, π]
   refine ⟨X', inferInstance, inferInstance, inferInstance,
     Matrix.SpecialLinearGroup.toLin'_equiv.trans e₀, ?_, ?_⟩
@@ -68,7 +69,7 @@ theorem exists_mulEquiv_rootSubgroup_eq_rootSL {F : Type} [Field F] {m : ℕ} {i
     rw [Module.finrank_fin_fun, Module.finrank_self] at h5
     omega
 
-private theorem isPGroup_rootSubgroup {F : Type} [Field F] [CharP F 2] {m : ℕ}
+public theorem isPGroup_rootSubgroup {F : Type} [Field F] [CharP F 2] {m : ℕ}
     {i j : Fin (m + 1)} (hij : i ≠ j) : IsPGroup 2 (SpecialLinear.rootSubgroup m F hij) := by
   rintro ⟨x, hx⟩
   obtain ⟨c, rfl⟩ := (SpecialLinear.mem_rootSubgroup hij x).1 hx
@@ -76,17 +77,6 @@ private theorem isPGroup_rootSubgroup {F : Type} [Field F] [CharP F 2] {m : ℕ}
   change (Matrix.SpecialLinearGroup.transvection hij c) ^ 2 ^ 1 = 1
   rw [pow_one, pow_two, ← Matrix.SpecialLinearGroup.transvection_add, CharTwo.add_self_eq_zero,
     Matrix.SpecialLinearGroup.transvection_coeff_zero]
-
-private theorem noCentral_top_map_mulEquiv {U U' : Type} [Group U] [Group U'] (e : U ≃* U')
-    {R : Subgroup U} (h : GGRootNoCentralAt (⊤ : Subgroup U) R) :
-    GGRootNoCentralAt (⊤ : Subgroup U') (R.map e.toMonoidHom) := by
-  intro A B hRA hAB hB hNA hNB hc
-  simp only [top_inf_eq] at hB hNA hNB hc
-  refine ggRootNormNoCentral_map_mulEquiv e ?_ A B hRA hAB hB hNA hNB hc
-  intro A' B' hRA' hAB' hB' hNA' hNB' hc'
-  exact h A' B' hRA' hAB' (by simpa only [top_inf_eq] using hB')
-    (by simpa only [top_inf_eq] using hNA') (by simpa only [top_inf_eq] using hNB')
-    (by simpa only [top_inf_eq] using hc')
 
 theorem ggRootNoCentralAt_specialLinear {m g : ℕ} (hm : 1 ≤ m) (hg : 1 ≤ g)
     (hexc : ¬ (m = 2 ∧ g = 1)) {X : Type} [Group X] [Finite X]
@@ -119,7 +109,7 @@ theorem ggRootNoCentralAt_specialLinear {m g : ℕ} (hm : 1 ≤ m) (hg : 1 ≤ g
           calc 4 = 2 ^ 2 := by norm_num
             _ ≤ 2 ^ g := Nat.pow_le_pow_right (by norm_num) hg2)
       have h5 := noCentral_top_map_mulEquiv e.symm h4
-      rwa [← he, GGRootNorm.map_symm_map] at h5
+      rwa [← he, map_symm_map_mulEquiv] at h5
   have h2g := isPGroup_rootSubgroup (F := GaloisField 2 g) (SpecialLinear.idx_spec m hβ).1
   have h3 := ggRootNoCentralAt_map_of_odd_central_ker φ hker hodd
     (h2g.map (MulAut.conj u).toMonoidHom) (noCentral_top_map_mulEquiv (MulAut.conj u) hNC)

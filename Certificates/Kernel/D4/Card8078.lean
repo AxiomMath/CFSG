@@ -73,7 +73,7 @@ theorem evalK8078_spec {w : List ℕ} {V : ℕ} (h : evalK8078 w = some V) :
           simp [wordGL]
 
 theorem d4Rho_eq_rho8078 :
-    (d4Rho : lineGroup →* Equiv.Perm (Fin 2457)) = rho d4_link_check.1 d4_link_check.2.1 := by
+    (d4Rho : lineGroup →* Equiv.Perm (Fin 2457)) = rho Certificates.certificate9543.1 Certificates.certificate9543.2.1 := by
   have hS : Subgroup.closure (((↑) : lineGroup → GL (Fin 8) GF8) ⁻¹' (letterGL '' {k | k < 18})) =
       ⊤ := Subgroup.closure_closure_coe_preimage
   refine MonoidHom.eq_of_eqOn_dense hS ?_
@@ -81,11 +81,11 @@ theorem d4Rho_eq_rho8078 :
   have hk' : k < 18 := hk
   have hs : s = letterX k := Subtype.ext (by simp [letterX, hk', hks])
   subst hs
-  exact (rep_d4Rho_letter hk').unique (rep_piArr d4_link_check.1 d4_link_check.2.1 hk')
+  exact (rep_d4Rho_letter hk').unique (rep_piArr Certificates.certificate9543.1 Certificates.certificate9543.2.1 hk')
 
 theorem eq_one_of_d4Rho_eq_one (g : lineGroup) (hg : d4Rho g = 1) : g = 1 := by
-  have hc := d4_link_check.1
-  have hsize := d4_link_check.2.1
+  have hc := Certificates.certificate9543.1
+  have hsize := Certificates.certificate9543.2.1
   have hfix : ∀ i : Fin 2457, (g : GL (Fin 8) GF8) • ptL lineCert i = ptL lineCert i := by
     intro i
     have h := ptL_rho hc hsize g i
@@ -118,14 +118,5 @@ theorem eq_one_of_d4Rho_eq_one (g : lineGroup) (hg : d4Rho g = 1) : g = 1 := by
     exact ⟨c, by rw [← hvec]; exact hc⟩
   have hmem : (g : GL (Fin 8) GF8) ∈ trialityGroup8 := lineGroup_eq ▸ g.2
   exact Subtype.ext (eq_one_of_fixes_wv hmem key)
-
-theorem card8078 : Nat.card trialityGroup8 = 211341312 := by
-  have hinj : Function.Injective (d4Rho : lineGroup →* Equiv.Perm (Fin 2457)) := by
-    rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-    intro g hg
-    exact (Subgroup.mem_bot).2 (eq_one_of_d4Rho_eq_one g hg)
-  have h1 : Nat.card lineGroup = Nat.card d4Rho.range :=
-    Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv
-  rw [← lineGroup_eq, h1, d4Rho_range, card_d4P]
 
 end CertificateChecks.KernelD4

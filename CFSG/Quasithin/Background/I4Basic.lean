@@ -3,6 +3,9 @@ module
 public import CFSG.Open.QuasithinDefs
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_6
+import CFSG.Shared.Open.LocalVocabulary_3
 
 public section
 
@@ -12,64 +15,16 @@ open CFSG.Open
 
 variable {G : Type*} [Group G]
 
-theorem eq_one_or_eq_of_mem_zpowers {z x : G} (hz : orderOf z = 2)
-    (hx : x ∈ Subgroup.zpowers z) : x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rw [← zpow_mod_orderOf, hz]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [show ((2 : ℕ) : ℤ) = 2 from rfl, h, zpow_zero]
-  · right
-    rw [show ((2 : ℕ) : ℤ) = 2 from rfl, h, zpow_one]
-
 theorem conj_eq_of_mem_zpowers {z h y : G} (hh : Commute h z) (hy : y ∈ Subgroup.zpowers z) :
     h * y * h⁻¹ = y := by
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
   rw [(hh.zpow_right k).eq, mul_inv_cancel_right]
-
-theorem normalizer_zpowers_eq_centralizer {z : G} (hz : orderOf z = 2) :
-    Subgroup.normalizer (Subgroup.zpowers z : Set G) = Subgroup.centralizer {z} := by
-  have hz1 : z ≠ 1 := by
-    rintro rfl
-    simp at hz
-  ext g
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    have hmem : g * z * g⁻¹ ∈ Subgroup.zpowers z := (h z).mp (Subgroup.mem_zpowers z)
-    rcases eq_one_or_eq_of_mem_zpowers hz hmem with h1 | h1
-    · refine absurd ?_ hz1
-      calc z = g⁻¹ * (g * z * g⁻¹) * g := by group
-        _ = 1 := by rw [h1]; group
-    · calc g * z = g * z * g⁻¹ * g := by group
-        _ = z * g := by rw [h1]
-  · intro hg x
-    have hc : Commute g z := hg
-    constructor
-    · intro hx
-      rwa [conj_eq_of_mem_zpowers hc hx]
-    · intro hx
-      have hx' := conj_eq_of_mem_zpowers hc.inv_left hx
-      rw [inv_inv] at hx'
-      have : x = g⁻¹ * (g * x * g⁻¹) * g := by group
-      rw [this, hx']
-      exact hx
 
 theorem le_centralizer_of_mem_center {T : Subgroup G} {z : T} (hz : z ∈ Subgroup.center T) :
     T ≤ Subgroup.centralizer {(z : G)} := by
   intro t ht
   rw [Subgroup.mem_centralizer_singleton_iff]
   exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hz ⟨t, ht⟩)
-
-theorem isTwoLocal_centralizer {z : G} (hz : orderOf z = 2) :
-    IsTwoLocal (Subgroup.centralizer ({z} : Set G)) := by
-  refine ⟨Subgroup.zpowers z, ?_, ?_, (normalizer_zpowers_eq_centralizer hz).symm⟩
-  · intro h
-    have : z ∈ (⊥ : Subgroup G) := h ▸ Subgroup.mem_zpowers z
-    rw [Subgroup.mem_bot] at this
-    rw [this] at hz
-    simp at hz
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hz, pow_one])
 
 variable [Finite G]
 
@@ -131,22 +86,6 @@ theorem pPrimeCore_centralizer_eq_bot (hE : quasithinEvenCharacteristic G) {z : 
     CFSG.pPrimeCore 2 (Subgroup.centralizer ({z} : Set G)) = ⊥ :=
   pPrimeCore_eq_bot_of_le (hE _ (isTwoLocal_centralizer hz) hS)
 
-omit [Finite G] in
-theorem orderOf_mul_eq_two {a b : G} (ha : orderOf a = 2) (hb : orderOf b = 2) (hab : a ≠ b)
-    (hc : a * b = b * a) : orderOf (a * b) = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  apply orderOf_eq_prime
-  · have ha2 : a ^ 2 = 1 := ha ▸ pow_orderOf_eq_one a
-    have hb2 : b ^ 2 = 1 := hb ▸ pow_orderOf_eq_one b
-    rw [(Commute.mul_pow hc 2), ha2, hb2, one_mul]
-  · intro h
-    apply hab
-    have hb2 : b ^ 2 = 1 := hb ▸ pow_orderOf_eq_one b
-    have hbinv : b⁻¹ = b := by
-      rw [inv_eq_iff_mul_eq_one, ← sq, hb2]
-    rw [← hbinv]
-    exact eq_inv_of_mul_eq_one_left h
-
 theorem eq_bot_of_inf_centralizer_eq_bot {K : Subgroup G} [K.Normal]
     (hK : ∀ u : G, orderOf u = 2 → K ⊓ Subgroup.centralizer {u} = ⊥)
     {a b : G} (ha : orderOf a = 2) (hb : orderOf b = 2) (hab : a ≠ b) (hc : a * b = b * a) :
@@ -178,7 +117,7 @@ theorem eq_bot_of_inf_centralizer_eq_bot {K : Subgroup G} [K.Normal]
     have h := congrFun (hfree.coe_eq_inv_of_involutive hinvol) ⟨k, hk⟩
     have h' := congrArg Subtype.val h
     rwa [hφ] at h'
-  have hab2 := orderOf_mul_eq_two ha hb hab hc
+  have hab2 := GroupTheory.InvolutionHexagon.orderOf_mul_eq_two ha hb hab hc
   rw [eq_bot_iff, ← hK (a * b) hab2]
   intro k hk
   refine Subgroup.mem_inf.mpr ⟨hk, ?_⟩
@@ -217,51 +156,6 @@ theorem eq_bot_of_isConj_of_inf_centralizer_eq_bot {K : Subgroup G} [K.Normal] {
     K = ⊥ :=
   eq_bot_of_inf_centralizer_eq_bot
     (fun u hu => inf_centralizer_eq_bot_of_isConj hKz (hinv u hu)) ha hb hab hc
-
-omit [Finite G] in
-theorem map_centralizer_singleton {H : Type*} [Group H] (f : G ≃* H) (z : G) :
-    (Subgroup.centralizer ({z} : Set G)).map f.toMonoidHom = Subgroup.centralizer {f z} := by
-  ext y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    rw [commute_iff_eq]
-    simpa using congrArg f h.eq
-  · intro h
-    rw [commute_iff_eq] at h
-    show f.symm y * z = z * f.symm y
-    simpa using congrArg f.symm h
-
-omit [Finite G] in
-theorem card_centralizer_map {H : Type*} [Group H] (f : G ≃* H) (z : G) :
-    Nat.card (Subgroup.centralizer ({f z} : Set H)) =
-      Nat.card (Subgroup.centralizer ({z} : Set G)) := by
-  rw [← map_centralizer_singleton f z]
-  exact (Nat.card_congr ((Subgroup.centralizer {z}).equivMapOfInjective f.toMonoidHom
-    f.injective).toEquiv).symm
-
-omit [Finite G] in
-theorem mem_of_odd_index {N : Subgroup G} [N.Normal] (hN : Odd N.index) {x : G} {k : ℕ}
-    (hx : orderOf x = 2 ^ k) : x ∈ N := by
-  rw [← QuotientGroup.eq_one_iff, ← orderOf_eq_one_iff]
-  have h1 : orderOf (x : G ⧸ N) ∣ 2 ^ k := hx ▸ orderOf_map_dvd (QuotientGroup.mk' N) x
-  have h2 : orderOf (x : G ⧸ N) ∣ N.index := by
-    rw [Subgroup.index_eq_card]
-    exact orderOf_dvd_natCard _
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  have hodd : Odd (2 ^ j) := hj ▸ Odd.of_dvd_nat hN h2
-  have hj0 : j = 0 := by
-    by_contra hj0
-    exact (Nat.not_even_iff_odd.mpr hodd) (Nat.even_pow.mpr ⟨even_two, hj0⟩)
-  rw [hj, hj0, pow_zero]
-
-omit [Finite G] in
-theorem le_of_odd_index {N P : Subgroup G} [N.Normal] (hN : Odd N.index) (hP : IsPGroup 2 P) :
-    P ≤ N := by
-  intro x hx
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hP ⟨x, hx⟩
-  exact mem_of_odd_index hN (k := k) (by rw [← Subgroup.orderOf_mk x hx]; exact hk)
 
 theorem index_centralizer_eq_ncard {z : G} (hz : orderOf z = 2)
     (hinv : ∀ u : G, orderOf u = 2 → IsConj z u) :
@@ -332,7 +226,7 @@ theorem exists_index_two_of_index_eq_two_mul_odd {N : Subgroup G} [N.Normal] {m 
     rintro rfl
     simp at hm
   have hfac : (2 * m).factorization 2 = 1 := by
-    rw [Nat.factorization_mul (by norm_num) hm0, Finsupp.add_apply,
+    rw [Nat.factorization_mul (by norm_num) hm0, add_apply,
       Nat.Prime.factorization_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.mpr hm)
         (even_iff_two_dvd.mpr h))]
@@ -347,20 +241,5 @@ theorem exists_index_two_of_index_eq_two_mul_odd {N : Subgroup G} [N.Normal] {m 
   refine ⟨K.comap (QuotientGroup.mk' N), ?_⟩
   rw [Subgroup.index_comap_of_surjective _ (QuotientGroup.mk'_surjective N),
     hK.symm.index_eq_card, hP]
-
-omit [Finite G] in
-theorem index_ne_two_of_isSimpleGroup [IsSimpleGroup G]
-    (hnonab : ∃ a b : G, a * b ≠ b * a) (M : Subgroup G) : M.index ≠ 2 := by
-  intro hM
-  have : M.Normal := Subgroup.normal_of_index_eq_two hM
-  rcases this.eq_bot_or_eq_top with rfl | rfl
-  · rw [Subgroup.index_bot] at hM
-    have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have : Finite G := Nat.finite_of_card_ne_zero (by omega)
-    have hcyc : IsCyclic G := isCyclic_of_prime_card hM
-    obtain ⟨a, b, hab⟩ := hnonab
-    exact hab (hcyc.commGroup.mul_comm a b)
-  · rw [Subgroup.index_top] at hM
-    omega
 
 end CFSG.Quasithin.I4

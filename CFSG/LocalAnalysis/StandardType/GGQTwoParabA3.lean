@@ -405,10 +405,6 @@ private def ggQ2xA3c_Pform (D : GGQ2Lin 3) (f : Fin 3 ≃ {k // k ≠ D.a})
     (g : D.V ≃ₗ[ZMod 3] D.V) (N : Matrix (Fin 3) (Fin 3) (ZMod 3)) : Prop :=
   ∀ v, g v = v + ggQ2xA3c_Qv D f ((N - 1).mulVec (ggQ2xA3c_pi D f v))
 
-private theorem ggQ2xA3c_simpleRefl_inv (D : GGQ2Lin 3) (k : D.ι) :
-    (D.simpleRefl k)⁻¹ = D.simpleRefl k := by
-  rw [GGQ2Lin.simpleRefl, Module.reflection_inv]
-
 private theorem ggQ2xA3c_gen (D : GGQ2Lin 3) (f : Fin 3 ≃ {k // k ≠ D.a})
     (_hf : ∀ i j, (D.cartan (f i).1 (f j).1 : ZMod 3) = ggQ2xA3_C i j) (i : Fin 3) :
     ggQ2xA3c_Pform D f (D.simpleRefl (f i).1) (ggQ2xA3_S i) := by
@@ -491,7 +487,7 @@ private theorem ggQ2xA3c_forward (D : GGQ2Lin 3) (f : Fin 3 ≃ {k // k ≠ D.a}
         rw [← hkx, ← hfi]
         exact hgen
       · refine ⟨ggQ2xA3_S i, Submonoid.subset_closure ⟨i, rfl⟩, ?_⟩
-        rw [← hkx, ← hfi, ggQ2xA3c_simpleRefl_inv]
+        rw [← hkx, ← hfi, ggQ2xQ_inv_simpleRefl]
         exact hgen
     · exact ⟨⟨1, M.one_mem, ggQ2xA3c_Pform_one D f⟩,
              ⟨1, M.one_mem, by rw [inv_one]; exact ggQ2xA3c_Pform_one D f⟩⟩

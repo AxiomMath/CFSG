@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8E7Classes
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8E8Classes
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bSec8ExcSub
 
 public section
 
@@ -104,7 +105,7 @@ theorem residual_witness_e7_x [Finite K] [CharP K 2] :
       P ≤ closure {c | c * e7FramePt K [highRoot .E7] = e7FramePt K [highRoot .E7] * c ∧
         Odd (orderOf c)} ∧ e7FramePt K [highRoot .E7] ∈ ⁅P, P⁆ := by
   have hτ : Tag.E7 = .E6 ∨ Tag.E7 = .E7 ∨ Tag.E7 = .E8 := Or.inr (Or.inl rfl)
-  obtain ⟨m, hm, hK⟩ := exists_card_eq_two_pow_eClasses K
+  obtain ⟨m, hm, hK⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow K
   have ht : ((e7FramePt K [highRoot .E7] : adjointGroup .E7 K) : ModGL .E7 K) =
       pinnedX .E7 K (highRoot .E7) 1 := by
     simp [e7FramePt]
@@ -147,20 +148,20 @@ theorem residualMem_e7FramePt_x [Finite K] [CharP K 2] :
   obtain ⟨g, hg⟩ := isConj_iff.1 (isConj_e7FramePt_inner (K := K)).1
   obtain ⟨P, hP, hPx, hxP⟩ := residual_witness_e7_x (K := K)
   rw [← hg]
-  exact E8.residualMem_conj_of_witness hP hPx hxP g
+  exact E6Sec8.residualMem_conj_of hP hPx hxP g
 
 theorem residualMem_e7FramePt_y [Finite K] [CharP K 2] :
     Exc.ResidualMem (e7FramePt K e7FrameY) := by
   obtain ⟨g, hg⟩ := isConj_iff.1 (isConj_e7FramePt_inner (K := K)).2.1
   obtain ⟨P, hP, hPx, hxP⟩ := residual_witness_e7_y (K := K)
   rw [← hg]
-  exact E8.residualMem_conj_of_witness hP hPx hxP g
+  exact E6Sec8.residualMem_conj_of hP hPx hxP g
 
 theorem residualMem_e7FramePt_z [Finite K] [CharP K 2] :
     Exc.ResidualMem (e7FramePt K e7FrameZ) := by
   obtain ⟨g, hg⟩ := isConj_iff.1 (isConj_e7FramePt_inner (K := K)).2.2.1
   obtain ⟨P, hP, hPx, hxP⟩ := residual_witness_e7_z (K := K)
   rw [← hg]
-  exact E8.residualMem_conj_of_witness hP hPx hxP g
+  exact E6Sec8.residualMem_conj_of hP hPx hxP g
 
 end CFSG.ComponentClassification.RankTwoExceptional.E7Sec8

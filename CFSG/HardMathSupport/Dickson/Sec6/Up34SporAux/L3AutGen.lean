@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34SporAux.BMCenter
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearOuterOrder
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryDiagonalOuterOrder
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -13,13 +14,10 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.Coordinator
   CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 
-theorem finite_mulAut (P : Type) [Group P] [Finite P] : Finite (MulAut P) :=
-  Finite.of_injective (fun _a : MulAut P => (_a : P → P)) fun _a _b hab => MulEquiv.ext (congrFun hab)
-
 theorem card_mulAut_dvd_of_outer {P : Type} [Group P] [Finite P] {a g N : ℕ}
     (hout : Nat.card (Outer P) ∣ a * g) (hcard : Nat.card P * g = N) :
     Nat.card (MulAut P) ∣ a * N := by
-  have := finite_mulAut P
+  have := quotFiniteMulAut P
   have hinn : Nat.card (inner P) ∣ Nat.card P := Subgroup.card_range_dvd _
   have hAut : Nat.card (MulAut P) = Nat.card (Outer P) * Nat.card (inner P) :=
     (Subgroup.card_eq_card_quotient_mul_card_subgroup (inner P)).trans rfl
@@ -124,11 +122,6 @@ theorem unitary_aut_dvd {W K : Type} [Group W] [Finite W] [Field K] {p f : ℕ}
     exact h1.symm
   rw [Nat.card_congr (MulAut.congr ψ).toEquiv]
   exact card_mulAut_dvd_of_outer hout hcard
-
-theorem finite_of_sl3EpsOfChar {p : ℕ} {W : Type} [Group W] (h : SL3EpsOfChar p W) : Finite W := by
-  rcases h with ⟨F, hF, hfin, -, -, ⟨e⟩⟩ | ⟨F, hF, hfin, q, -, -, -, -, ⟨e⟩⟩
-  · exact Finite.of_equiv _ e.symm.toEquiv
-  · exact Finite.of_equiv _ e.symm.toEquiv
 
 theorem sl3Eps_aut_data {p : ℕ} {W : Type} [Group W] [Finite W] (h : SL3EpsOfChar p W) :
     ∃ (r : ℕ) (ε : Bool) (f : ℕ), L3Cond r ε ∧ Nat.card W = L3Ord r ε ∧ r = p ^ f ∧

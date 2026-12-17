@@ -20,15 +20,9 @@ theorem twoLocalPrimeRank_le_of_card_le {K : Type} [Group K] [Finite K] {p k : �
   obtain ⟨R, hR, hR2, rfl⟩ := hH
   exact CFSG.SectionRank.pRank_le hp.one_lt fun E hE hEel => h R E hR hR2 hE hEel
 
-theorem glaTwoLocalRank_le_of_card_le {K : Type} [Group K] [Finite K] {p k : ℕ} (hp : p.Prime)
-    (h : ∀ R E : Subgroup K, R ≠ ⊥ → IsPGroup 2 R →
-      E ≤ Subgroup.normalizer (R : Set K) → IsElemAbelian p E → Nat.card E ≤ p ^ k) :
-    GLATwoLocalRank p K ≤ k :=
-  twoLocalPrimeRank_le_of_card_le hp h
-
 private lemma card_generic_exceptional_psp (n f : ℕ) (hf : 2 ≤ f) :
     Nat.card (Multiplier.generic .PSp n 2 f × Multiplier.exceptional .PSp n 2 f) = 1 := by
-  have hodd : Nat.gcd 2 (2 ^ f - 1) = 1 := CFSG.SeitzReduction.SymplecticPilot.gcd_two_two_pow_sub_one (by omega)
+  have hodd : Nat.gcd 2 (2 ^ f - 1) = 1 := gcd_two_two_pow_sub_one (by omega)
   have hex : Multiplier.exceptionalOrders .PSp n 2 f = (1, 1) := by
     unfold Multiplier.exceptionalOrders
     split <;> simp_all
@@ -60,7 +54,7 @@ private lemma card_generic_exceptional_f4 (f : ℕ) (hf : 2 ≤ f) :
 
 private lemma card_generic_exceptional_e7 (f : ℕ) (hf : 2 ≤ f) :
     Nat.card (Multiplier.generic .E7 0 2 f × Multiplier.exceptional .E7 0 2 f) = 1 := by
-  have hodd : Nat.gcd 2 (2 ^ f - 1) = 1 := CFSG.SeitzReduction.SymplecticPilot.gcd_two_two_pow_sub_one (by omega)
+  have hodd : Nat.gcd 2 (2 ^ f - 1) = 1 := gcd_two_two_pow_sub_one (by omega)
   have hex : Multiplier.exceptionalOrders .E7 0 2 f = (1, 1) := by
     unfold Multiplier.exceptionalOrders
     split <;> simp_all

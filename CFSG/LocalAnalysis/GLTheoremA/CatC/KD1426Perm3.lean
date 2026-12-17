@@ -1,7 +1,11 @@
 module
 
 public import Mathlib.Data.Sym.Sym2.Init
-public import Mathlib.GroupTheory.Perm.Support
+public import Mathlib.GroupTheory.Perm.Support.Basic
+public import Mathlib.GroupTheory.Perm.Support.Disjoint
+public import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+public import Mathlib.GroupTheory.Perm.Support.Finset.Card
+public import Mathlib.GroupTheory.Perm.Support.NoncommProd
 public import Mathlib.Tactic.NormNum.GCD
 
 public section
@@ -12,14 +16,14 @@ namespace CFSG.LocalAnalysis.GLTheoremA.KD1426Perm3
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
-theorem mem_support_apply' {σ : Perm α} {x : α} (hx : x ∈ σ.support) : σ x ∈ σ.support := by
-  rw [Equiv.Perm.mem_support] at hx ⊢
+theorem mem_support_apply' {σ : Perm α} {x : α} (hx : x ∈ σ.supportFinset) : σ x ∈ σ.supportFinset := by
+  rw [Equiv.Perm.mem_supportFinset_iff] at hx ⊢
   intro h
   exact hx (σ.injective (by simpa using h))
 
-theorem three_cycle_orbit {σ : Perm α} (h3 : σ ^ 3 = 1) (hcard : (σ.support).card = 3) {p : α}
-    (hp : p ∈ σ.support) : ∀ t ∈ σ.support, ∃ i : ℕ, i < 3 ∧ (σ ^ i) p = t := by
-  have hp1 : σ p ≠ p := Equiv.Perm.mem_support.1 hp
+theorem three_cycle_orbit {σ : Perm α} (h3 : σ ^ 3 = 1) (hcard : (σ.supportFinset).card = 3) {p : α}
+    (hp : p ∈ σ.supportFinset) : ∀ t ∈ σ.supportFinset, ∃ i : ℕ, i < 3 ∧ (σ ^ i) p = t := by
+  have hp1 : σ p ≠ p := Equiv.Perm.mem_supportFinset_iff.1 hp
   have hσ3 : σ (σ (σ p)) = p := by
     have := congrArg (fun π : Perm α => π p) h3
     simpa [pow_succ, Perm.mul_apply] using this
@@ -28,7 +32,7 @@ theorem three_cycle_orbit {σ : Perm α} (h3 : σ ^ 3 = 1) (hcard : (σ.support)
     have h' : σ (σ (σ p)) = σ p := by rw [h]
     rw [hσ3] at h'
     exact h'.symm)
-  have hsub : ({p, σ p, σ (σ p)} : Finset α) ⊆ σ.support := by
+  have hsub : ({p, σ p, σ (σ p)} : Finset α) ⊆ σ.supportFinset := by
     intro x hx
     simp only [Finset.mem_insert, Finset.mem_singleton] at hx
     rcases hx with rfl | rfl | rfl
@@ -39,7 +43,7 @@ theorem three_cycle_orbit {σ : Perm α} (h3 : σ ^ 3 = 1) (hcard : (σ.support)
     rw [Finset.card_insert_of_notMem, Finset.card_pair hp2.symm]
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
     exact ⟨hp1.symm, hne2.symm⟩
-  have heq : ({p, σ p, σ (σ p)} : Finset α) = σ.support :=
+  have heq : ({p, σ p, σ (σ p)} : Finset α) = σ.supportFinset :=
     Finset.eq_of_subset_of_card_le hsub (by rw [hcard3, hcard])
   intro t ht
   rw [← heq] at ht
@@ -49,19 +53,19 @@ theorem three_cycle_orbit {σ : Perm α} (h3 : σ ^ 3 = 1) (hcard : (σ.support)
   · exact ⟨1, by norm_num, rfl⟩
   · exact ⟨2, by norm_num, rfl⟩
 
-theorem centralizer_eq_pow_on_support {σ x : Perm α} (h3 : σ ^ 3 = 1) (hcard : (σ.support).card = 3)
-    (hx : x * σ = σ * x) : ∃ i : ℕ, i < 3 ∧ ∀ t ∈ σ.support, x t = (σ ^ i) t := by
+theorem centralizer_eq_pow_on_support {σ x : Perm α} (h3 : σ ^ 3 = 1) (hcard : (σ.supportFinset).card = 3)
+    (hx : x * σ = σ * x) : ∃ i : ℕ, i < 3 ∧ ∀ t ∈ σ.supportFinset, x t = (σ ^ i) t := by
   have hcomm : ∀ t, x (σ t) = σ (x t) := fun t => by
     have := congrArg (fun π : Perm α => π t) hx
     simpa [Perm.mul_apply] using this
-  have hstable : ∀ t ∈ σ.support, x t ∈ σ.support := by
+  have hstable : ∀ t ∈ σ.supportFinset, x t ∈ σ.supportFinset := by
     intro t ht
-    rw [Equiv.Perm.mem_support] at ht ⊢
+    rw [Equiv.Perm.mem_supportFinset_iff] at ht ⊢
     intro h
     apply ht
     apply x.injective
     rw [hcomm t, h]
-  have hne : σ.support.Nonempty := by
+  have hne : σ.supportFinset.Nonempty := by
     rw [← Finset.card_pos, hcard]
     norm_num
   obtain ⟨p, hp⟩ := hne

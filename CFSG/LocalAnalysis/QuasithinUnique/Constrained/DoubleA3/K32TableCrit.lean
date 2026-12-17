@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TablePSL2Core
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 

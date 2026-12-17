@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalOrthLift
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,7 +27,7 @@ theorem le_of_map_le_of_isPerfect (hker : θ.ker ≤ Subgroup.center K) {L L' : 
         rw [MonoidHom.mem_ker, map_mul, map_inv, hyy', inv_mul_cancel])
       have hx2 : x = x' * (x'⁻¹ * x) := by group
       have hy2 : y = y' * (y'⁻¹ * y) := by group
-      rw [hx2, hy2, commutatorElement_mul_central hcx hcy]
+      rw [hx2, hy2, commutatorElement_mul_center hcx hcy]
       rw [← hL']
       exact Subgroup.commutator_mem_commutator hx' hy'
 
@@ -40,19 +42,10 @@ theorem perfLift_le (C : Subgroup K) (N : Subgroup Γ) : perfLift θ C N ≤ C :
 theorem perfLift_le_comap (C : Subgroup K) (N : Subgroup Γ) : perfLift θ C N ≤ N.comap θ :=
   (Subgroup.commutator_le_of_le le_rfl le_rfl).trans inf_le_left
 
-theorem map_perfLift_aux {C : Subgroup K} {N : Subgroup Γ} (hN : N ≤ C.map θ) :
-    (N.comap θ ⊓ C).map θ = N := by
-  refine le_antisymm ?_ ?_
-  · rintro _ ⟨c, hc, rfl⟩
-    exact hc.1
-  · intro n hn
-    obtain ⟨c, hc, rfl⟩ := hN hn
-    exact ⟨c, ⟨hn, hc⟩, rfl⟩
-
 theorem map_perfLift {C : Subgroup K} {N : Subgroup Γ} (hN : N ≤ C.map θ)
     (hNp : ⁅N, N⁆ = N) : (perfLift θ C N).map θ = N := by
   unfold perfLift
-  rw [Subgroup.map_commutator, map_perfLift_aux hN, hNp]
+  rw [Subgroup.map_commutator, LocalAnalysis.GorensteinLyons.SteinbergCG.map_comap_inf_of_le_map hN, hNp]
 
 theorem perfLift_perfect (hker : θ.ker ≤ Subgroup.center K) {C : Subgroup K} {N : Subgroup Γ}
     (hN : N ≤ C.map θ) (hNp : ⁅N, N⁆ = N) :
@@ -75,14 +68,14 @@ theorem perfLift_perfect (hker : θ.ker ≤ Subgroup.center K) {C : Subgroup K} 
   obtain ⟨p₂, hp₂, hc₂⟩ := hdec y hy
   have hx2 : x = p₁ * (p₁⁻¹ * x) := by group
   have hy2 : y = p₂ * (p₂⁻¹ * y) := by group
-  rw [hx2, hy2, commutatorElement_mul_central hc₁ hc₂]
+  rw [hx2, hy2, commutatorElement_mul_center hc₁ hc₂]
   exact Subgroup.commutator_mem_commutator hp₁ hp₂
 
 
 theorem perfLift_eq_of_perfect (hker : θ.ker ≤ Subgroup.center K) {C : Subgroup K} {N : Subgroup Γ}
     (hN : N ≤ C.map θ) (hNp : ⁅N, N⁆ = N) {L : Subgroup K}
     (hL : ⁅L, L⁆ = L) (hLN : L.map θ = N) : L = perfLift θ C N :=
-  eq_of_map_eq_of_isPerfect θ hker hL (perfLift_perfect hker hN hNp)
+  StandardType.TableCRes.tcPerfect_eq_of_map_eq θ hker hL (perfLift_perfect hker hN hNp)
     (hLN.trans (map_perfLift hN hNp).symm)
 
 theorem perfLift_mono (hker : θ.ker ≤ Subgroup.center K) {C : Subgroup K} {N N' : Subgroup Γ}
@@ -116,8 +109,8 @@ theorem isSubnormal_perfLift (hker : θ.ker ≤ Subgroup.center K) {C : Subgroup
     IsSubnormal (perfLift θ C N') C := by
   have h1 : perfLift θ C N' ≤ perfLift θ C N := perfLift_mono hker hN' hN'p hN hNp hle
   have h2 : perfLift θ C N ≤ C := perfLift_le C N
-  refine isSubnormal_trans (M := perfLift θ C N) ?_ ?_
-  · refine isSubnormal_of_normal_subgroupOf h1 ?_
+  refine IsSubnormal.trans (M := perfLift θ C N) ?_ ?_
+  · refine Quasithin.A3.subnormal_of_normal h1 ?_
     rw [Subgroup.normal_subgroupOf_iff h1]
     intro ρ r hρ hr
     have hrN : θ r ∈ N := perfLift_le_comap C N hr
@@ -134,7 +127,7 @@ theorem isSubnormal_perfLift (hker : θ.ker ≤ Subgroup.center K) {C : Subgroup
     have := map_conj_perfLift_eq hker hN' hN'p hc
     rw [← this]
     exact ⟨ρ, hρ, rfl⟩
-  · refine isSubnormal_of_normal_subgroupOf h2 ?_
+  · refine Quasithin.A3.subnormal_of_normal h2 ?_
     rw [Subgroup.normal_subgroupOf_iff h2]
     intro ρ c hρ hc
     have := map_conj_perfLift_eq hker hN hNp (c := c) (hstable c hc)

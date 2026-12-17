@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.P55.Inputs
 public import CFSG.LocalAnalysis.GLTheoremA.Pump
 public import CFSG.HardMathSupport.Solomon.LocalBalance.BarAut
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.HardMathSupport.Solomon.LocalBalance.BarAut
 
 public section
 
@@ -38,44 +40,6 @@ variable {G : Type} [Group G] [Finite G]
 
 section Aux
 
-private theorem isCatalogGroup_center_quotient {Y : Type*} [Group Y] (hY : CFSG.Open.IsKGroup Y)
-    (hq : CFSG.Open.IsQuasisimple Y) : IsCatalogGroup (Y ⧸ Subgroup.center Y) := by
-  have : IsSimpleGroup (Y ⧸ Subgroup.center Y) := hq.2
-  refine hY.isCatalogGroup_of_surjective ⊤
-    (CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Y hq)
-    ((QuotientGroup.mk' (Subgroup.center Y)).comp (⊤ : Subgroup Y).subtype) ?_
-  intro q
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective _ q
-  exact ⟨⟨y, Subgroup.mem_top y⟩, rfl⟩
-
-omit [Finite G] in
-private theorem inducesInnerMod_of_inner {p : ℕ} {J : Subgroup G}
-    [Group.IsPerfect (PQuot p J)] {g : G} (hg : g ∈ Subgroup.normalizer (J : Set G))
-    (h : centerQuotientHom (PQuot p J) (barAut p J ⟨g⁻¹, Subgroup.inv_mem _ hg⟩) ∈
-      inner (PSimple p J)) : InducesInnerMod p J g := by
-  obtain ⟨m, hm⟩ := h
-  obtain ⟨u, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center (PQuot p J)) m
-  have hu : barAut p J ⟨g⁻¹, Subgroup.inv_mem _ hg⟩ = MulAut.conj u :=
-    (centerQuotientHom_injective (PQuot p J)) (hm.symm.trans (centerQuotient_conj u).symm)
-  obtain ⟨w, rfl⟩ := QuotientGroup.mk_surjective u
-  set γ : ↥(Subgroup.normalizer (J : Set G)) := ⟨g⁻¹, Subgroup.inv_mem _ hg⟩ with hγ
-  refine ⟨((w : ↥J) : G)⁻¹, J.inv_mem w.2, fun y hy => ?_⟩
-  have hs : ∀ y : ↥J, ((J.normalizerMonoidHom γ y : ↥J) : G) = g⁻¹ * y * g := fun y => by
-    change (g⁻¹ : G) * y * (g⁻¹)⁻¹ = _
-    rw [inv_inv]
-  have h1 : barAut p J γ (QuotientGroup.mk ⟨y, hy⟩) =
-      QuotientGroup.mk (w * ⟨y, hy⟩ * w⁻¹) := by
-    rw [hu, MulAut.conj_apply]
-    rfl
-  rw [barAut_mk] at h1
-  have h2 : (((w * ⟨y, hy⟩ * w⁻¹)⁻¹ * J.normalizerMonoidHom γ ⟨y, hy⟩ : ↥J) : G) ∈
-      GLAPPrimeCoreOf p J :=
-    Subgroup.mem_map_of_mem J.subtype (QuotientGroup.eq.1 h1.symm)
-  have h3 : (((w * ⟨y, hy⟩ * w⁻¹)⁻¹ * J.normalizerMonoidHom γ ⟨y, hy⟩ : ↥J) : G) =
-      (((w : G)⁻¹)⁻¹ * y * (w : G)⁻¹)⁻¹ * (g⁻¹ * y * g) := by
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv, hs, inv_inv]
-  rwa [h3] at h2
-
 end Aux
 
 theorem i71UsedAt_of_kd (hOut : KDOut) (hD4 : I117D4UsedAt G) (hsimple : IsSimpleGroup G)
@@ -83,7 +47,7 @@ theorem i71UsedAt_of_kd (hOut : KDOut) (hD4 : I117D4UsedAt G) (hsimple : IsSimpl
     (hp2 : p ≠ 2) : I71UsedAt G p := by
   intro B x J S hB hx hJ hBJ hS hSC hSJ hBS hSB s hs
   have hC : Subgroup.centralizer ({x} : Set G) ≠ ⊤ :=
-    centralizer_ne_top_of_ne_one hsimple hnonab hx.2.1
+    asm_centralizer_ne_top hsimple hnonab hx.2.1
   have hKC : CFSG.Open.IsKGroup ↥(Subgroup.centralizer ({x} : Set G)) :=
     isKGroup_of_isKProper hKP hC
   have hKJ : CFSG.Open.IsKGroup ↥J := CFSG.Open.IsKGroup.of_le hKC hJ.1
@@ -93,7 +57,7 @@ theorem i71UsedAt_of_kd (hOut : KDOut) (hD4 : I117D4UsedAt G) (hsimple : IsSimpl
   have hsimple₀ : IsSimpleGroup (PSimple p J) := hq.2
   have hnonab₀ : ∃ a b : PSimple p J, a * b ≠ b * a :=
     CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian _ hq
-  have hcat₀ : IsCatalogGroup (PSimple p J) := isCatalogGroup_center_quotient hKq hq
+  have hcat₀ : IsCatalogGroup (PSimple p J) := I2611.isCatalogGroup_center_quotient' hKq hq
   have hSN : S ≤ Subgroup.normalizer (J : Set G) := hSJ
   have hBN : B ≤ Subgroup.normalizer (J : Set G) := hBJ
   set N : Subgroup G := Subgroup.normalizer (J : Set G) with hN
@@ -111,7 +75,7 @@ theorem i71UsedAt_of_kd (hOut : KDOut) (hD4 : I117D4UsedAt G) (hsimple : IsSimpl
     exact hSB
   have hTp : IsPGroup 2 ((S.subgroupOf N).map φ) := hS.comap_subtype.map φ
   have hPp : IsPGroup p ((B.subgroupOf N).map φ) :=
-    (isPGroup_of_isElemAbelian hB.1).comap_subtype.map φ
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB.1).comap_subtype.map φ
   have hPT : (B.subgroupOf N).map φ ≤
       Subgroup.normalizer (((S.subgroupOf N).map φ : Subgroup (MulAut (PSimple p J))) :
         Set (MulAut (PSimple p J))) :=

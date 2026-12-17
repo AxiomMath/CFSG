@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4Pre43m
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4Pre43q
 public import CFSG.RankThree.PartTwo.Sec21.FF84S4Pre43r
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -20,7 +21,7 @@ theorem S43_tstarCen₁_holds :
   have hKL : K ≤ L := fun x hx => by
     have : x ∈ L ⊓ Cen b₁ := by rw [← h.hK.2.2.1]; exact Subgroup.mem_sup_right hx
     exact (Subgroup.mem_inf.1 this).1
-  have hK₀K : (⁅K, K⁆ : Subgroup G) ≤ K := commutator_le_self
+  have hK₀K : (⁅K, K⁆ : Subgroup G) ≤ K := sh_derived_le
   have hKb₁ : ∀ x ∈ K, x * b₁ = b₁ * x := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.1 (h.hK.2.2.2.2 hx)
   have hK₀b : (⁅K, K⁆ : Subgroup G) ≤ Cen b := fun x hx => h.hyp.hLC (hKL (hK₀K hx))
@@ -32,7 +33,7 @@ theorem S43_tstarCen₁_holds :
     rw [Subgroup.mem_centralizer_iff.1 (hXL (hV.1 hy)) l hl]
     group
   have hLN : ∀ l ∈ L, l ∈ Nor V := fun l hl =>
-    FF79.L41.mem_nor_of_forall (fun y hy => by rw [hVL l hl y hy]; exact hy)
+    StandardType.GGFF.mem_nor_of_conj_mem (fun y hy => by rw [hVL l hl y hy]; exact hy)
   obtain ⟨W, hWdef⟩ : ∃ W : Subgroup G, W = Op 2 (Nor V) ⊓ Cen b₁ := ⟨_, rfl⟩
   have hWmem : ∀ z, z ∈ W ↔ z ∈ Op 2 (Nor V) ∧ z ∈ Cen b₁ := fun z => by
     rw [hWdef]; exact Subgroup.mem_inf
@@ -56,7 +57,7 @@ theorem S43_tstarCen₁_holds :
   have hWK : ∀ k ∈ (⁅K, K⁆ : Subgroup G), ∀ w ∈ W, k * w * k⁻¹ ∈ W := by
     intro k hk w hw
     obtain ⟨hwT, hwc⟩ := (hWmem w).1 hw
-    refine (hWmem _).2 ⟨FF79.L41.Op_conj_mem (hLN k (hKL (hK₀K hk))) hwT, ?_⟩
+    refine (hWmem _).2 ⟨FF79.Op_conj_mem (hLN k (hKL (hK₀K hk))) hwT, ?_⟩
     exact Subgroup.mem_centralizer_singleton_iff.2
       (hconj k w (hKb₁ k (hK₀K hk)) (Subgroup.mem_centralizer_singleton_iff.1 hwc))
   have hW2 : IsPGroup 2 W := by

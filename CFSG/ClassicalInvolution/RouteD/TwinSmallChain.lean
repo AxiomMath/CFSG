@@ -161,10 +161,10 @@ theorem chain_twin_data_seven (c : TCtx p f .POmegaMinus 7 Ω K z)
   have hKJ : ∀ a (h : a < 7 - 1), 2 ≤ a → Commutes K (nd.J ⟨a, h⟩) := by
     intro a h ha
     rw [← h0]
-    exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by simp; omega)) (by fr_idx)
+    exact nd.commutes_of_not_adj (Fin.ne_of_val_ne (by simp; omega)) (by fr_idx)
   have hmemz : ∀ a (h : a < 7 - 1), 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} :=
     fun a h ha => mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem
-      (commutes_symm (hKJ a h ha))
+      (Commutes.symm (hKJ a h ha))
   have a23 : DNodes.Adj (⟨2, by omega⟩ : Fin (7 - 1)) ⟨3, by omega⟩ := by fr_idx
   have a34 : DNodes.Adj (⟨3, by omega⟩ : Fin (7 - 1)) ⟨4, by omega⟩ := by fr_idx
   have a35 : DNodes.Adj (⟨3, by omega⟩ : Fin (7 - 1)) ⟨5, by omega⟩ := by fr_idx
@@ -182,17 +182,17 @@ theorem chain_twin_data_seven (c : TCtx p f .POmegaMinus 7 Ω K z)
       (nd.conjSub_w h2 a35)
   have hc24 : Commutes R₂ R₄ :=
     (c.commutes_iff_fund (hmemz 2 _ le_rfl) (hmemz 4 _ (by omega)) hR₂ hi₂ hi₄).mp
-      (nd.commutes_of_not_adj (fin_ne_of_val_ne (by simp)) (by fr_idx))
+      (nd.commutes_of_not_adj (Fin.ne_of_val_ne (by simp)) (by fr_idx))
   have hc25 : Commutes R₂ R₅ :=
     (c.commutes_iff_fund (hmemz 2 _ le_rfl) (hmemz 5 _ (by omega)) hR₂ hi₂ hi₅).mp
-      (nd.commutes_of_not_adj (fin_ne_of_val_ne (by simp)) (by fr_idx))
+      (nd.commutes_of_not_adj (Fin.ne_of_val_ne (by simp)) (by fr_idx))
   have hc45 : Commutes R₄ R₅ :=
     (c.commutes_iff_fund (hmemz 4 _ (by omega)) (hmemz 5 _ (by omega)) hR₄ hi₄ hi₅).mp
-      (nd.commutes_of_not_adj (fin_ne_of_val_ne (by simp)) (by fr_idx))
+      (nd.commutes_of_not_adj (Fin.ne_of_val_ne (by simp)) (by fr_idx))
   obtain ⟨xM, hxM⟩ := hΩ.classical M hMΩ
   obtain ⟨cM⟩ := exists_ctx_member c hsingle hshape hMΩ hxM
   have hmemM : ∀ a : Fin (7 - 1), nd.J a ∈ centralizingMembers Ω {xM} := fun a =>
-    mem_centralizingMembers_of_commutes (nd.mem a) hxM.mem (commutes_symm (nd.commK a))
+    mem_centralizingMembers_of_commutes (nd.mem a) hxM.mem (Commutes.symm (nd.commK a))
   have hnb : ∀ a : Fin (7 - 1), ∃ b : Fin (7 - 1), DNodes.Adj a b := by
     rintro ⟨a, ha⟩
     have : a < 6 := ha
@@ -232,16 +232,16 @@ theorem chain_twin_data_seven (c : TCtx p f .POmegaMinus 7 Ω K z)
       exact hadjM _ _ (by fr_idx))
     (fun a b hab hb => by
       rw [hR'eq a (by omega), hR'eq b (by omega)]
-      exact hcommM _ _ (fin_ne_of_val_ne (by simp; omega)) (by fr_idx))
+      exact hcommM _ _ (Fin.ne_of_val_ne (by simp; omega)) (by fr_idx))
     (by
       rw [hR'eq (1 + 2) (by omega)]
       exact hadjM _ _ (by fr_idx))
     (fun a ha => by
       rw [hR'eq a (by omega)]
-      exact hcommM _ _ (fin_ne_of_val_ne (by simp; omega)) (by fr_idx))
+      exact hcommM _ _ (Fin.ne_of_val_ne (by simp; omega)) (by fr_idx))
     (by
       rw [hR'eq (1 + 3) (by omega)]
-      exact hcommM _ _ (fin_ne_of_val_ne (by simp)) (by fr_idx))
+      exact hcommM _ _ (Fin.ne_of_val_ne (by simp)) (by fr_idx))
   have hframe : ∀ a : Fin (7 - 1), ∃ F : OPFrame (QM p f 7),
       (Rm a).map (spinAction (QM p f 7)) = F.La.range := fun a => by
     obtain ⟨i, F, hF, -⟩ := cq.map_mem _ (hRm a).1
@@ -282,9 +282,9 @@ theorem chain_twin_data_seven (c : TCtx p f .POmegaMinus 7 Ω K z)
       (hmemM ⟨2, by omega⟩) (hmemM ⟨4, by omega⟩) (nd.cl _) (nd.cl _) hR₂ hR₄ hi₂ hi₄
       (hsame hij hi hj) (hRm ⟨2, by omega⟩).1 (hRm ⟨4, by omega⟩).1 hKimg (hRm _).2 (hRm _).2
       (Fm ⟨0, by omega⟩) (Fm ⟨2, by omega⟩) (Fm ⟨4, by omega⟩) (hFm _) (hFm _) (hFm _)
-      (hspan _ _ (fin_ne_of_val_ne (by simp)) (by fr_idx) (hFne _ _ (by simp) (by simp)))
-      (hspan _ _ (fin_ne_of_val_ne (by simp)) (by fr_idx) (hFne _ _ (by simp) (by simp)))
-      (hspan _ _ (fin_ne_of_val_ne (by simp)) (by fr_idx) (hFne _ _ (by simp) (by simp)))
+      (hspan _ _ (Fin.ne_of_val_ne (by simp)) (by fr_idx) (hFne _ _ (by simp) (by simp)))
+      (hspan _ _ (Fin.ne_of_val_ne (by simp)) (by fr_idx) (hFne _ _ (by simp) (by simp)))
+      (hspan _ _ (Fin.ne_of_val_ne (by simp)) (by fr_idx) (hFne _ _ (by simp) (by simp)))
   have hn05 : ∀ i j, IsFundamental (QM p f 7) (R₂.map (spinAction (QM p f 7))) i →
       IsFundamental (QM p f 7) (R₅.map (spinAction (QM p f 7))) j → i ≠ j := by
     intro i j hi hj hij
@@ -298,9 +298,9 @@ theorem chain_twin_data_seven (c : TCtx p f .POmegaMinus 7 Ω K z)
       (hmemM ⟨2, by omega⟩) (hmemM ⟨5, by omega⟩) (nd.cl _) (nd.cl _) hR₂ hR₅ hi₂ hi₅
       (hsame hij hi hj) (hRm ⟨2, by omega⟩).1 (hRm ⟨5, by omega⟩).1 hKimg (hRm _).2 (hRm _).2
       (Fm ⟨0, by omega⟩) (Fm ⟨2, by omega⟩) (Fm ⟨5, by omega⟩) (hFm _) (hFm _) (hFm _)
-      (hspan _ _ (fin_ne_of_val_ne (by simp)) (by fr_idx) (hFne _ _ (by simp) (by simp)))
-      (hspan _ _ (fin_ne_of_val_ne (by simp)) (by fr_idx) hne05)
-      (hspan _ _ (fin_ne_of_val_ne (by simp)) (by fr_idx) hne25)
+      (hspan _ _ (Fin.ne_of_val_ne (by simp)) (by fr_idx) (hFne _ _ (by simp) (by simp)))
+      (hspan _ _ (Fin.ne_of_val_ne (by simp)) (by fr_idx) hne05)
+      (hspan _ _ (Fin.ne_of_val_ne (by simp)) (by fr_idx) hne25)
   exact ⟨hn02, star_twin hodd (by omega) cq hR₂ hR₃ hR₄ hR₅ hadj23 hadj34 hadj35 hc24 hc25 hc45
     hn02 hn05⟩
 

@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnExcLang
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcAssemblyE
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcMonomial
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcToralityFive
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -81,7 +82,7 @@ theorem noL34Layer_exc_inner_untw_two {τ : Tag} (hτ : τ = .F4 ∨ τ = .E6 �
   have h3L : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 :=
     natCast_ne_zero_algebraicClosure Nat.prime_three h3K
   refine noL34Layer_of_langSetup S Nat.prime_three ι hinj hrange β hconj hT hap h1
-    (langSetup_hTame_of_prime S Nat.prime_three h3L (fun h' => absurd h' (by rcases hτ with h | h | h | h <;> simp [h])) hT hap h1) ?_
+    (LieSemisimple.langSetup_tame_of_prime S Nat.prime_three h3L (fun h' => absurd h' (by rcases hτ with h | h | h | h <;> simp [h])) hT hap h1) ?_
   intro i hq hL34
   cases hk : twistKind S.ρ (rootCharHom a) i with
   | inner => exact hI _ _ S a hT hap h1 i hk hq hL34

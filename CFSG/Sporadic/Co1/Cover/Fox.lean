@@ -4,8 +4,6 @@ public import CFSG.Sporadic.Co1.Cover.Data
 public import CFSG.Monster.Schur.M24.Words
 public meta import CFSG.Sporadic.Co1.Cover.Data
 public meta import CFSG.Monster.Schur.M24.Words
-public import CFSG.Sporadic.Co1.Module.InvDataBase
-public meta import CFSG.Sporadic.Co1.Module.InvDataBase
 public import CFSG.Sporadic.Co1.Module.InvRepsBase
 public meta import CFSG.Sporadic.Co1.Module.InvRepsBase
 

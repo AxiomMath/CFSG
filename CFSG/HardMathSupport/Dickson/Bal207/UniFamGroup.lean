@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.Bal207.UniLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -43,7 +44,7 @@ theorem uni_mem_normalizer_of_map [Finite X] {J : Subgroup X} (hJK : J ≤ K) (h
   have h5 : J₀.map γ₀.toMonoidHom = J₀ :=
     Subgroup.eq_of_le_of_card_ge h4
       (Subgroup.card_map_of_injective (f := γ₀.toMonoidHom) γ₀.injective).ge
-  apply mem_normalizer_of_map_conj_eq
+  apply mem_normalizer_of_map_conj_eq'
   have hcomp : (MulAut.conj g).toMonoidHom.comp K.subtype = K.subtype.comp γ₀.toMonoidHom := by
     ext k
     rfl

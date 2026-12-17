@@ -6,6 +6,10 @@ public import CFSG.GH74.GLS.TwoThin.Struct
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma46c
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitSD46A
 public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionQuaternion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -44,7 +48,7 @@ theorem not_quaternion_of_le_dihedral {G : Type*} [Group G] {P N : Subgroup G} (
   have eH : ↥H ≃* QuaternionGroup (2 ^ k) :=
     ((N.subgroupOf P).equivMapOfInjective _ eP.injective).symm.trans
       ((subgroupOfEquivOfLe hNP).trans eN)
-  rcases GorensteinWalter.subgroups_dihedral_twoGroup_cyclic_or_dihedral hm H with hc |
+  rcases GorensteinWalter.isCyclic_or_dihedral_of_subgroup_dihedral_two_group hm H with hc |
     ⟨j, hj, ⟨eD⟩⟩
   · let _ : CommGroup ↥H := IsCyclic.commGroup
     apply quaternion_mul_ne hk
@@ -73,7 +77,7 @@ theorem eq_of_mem_center_of_semidihedral {G : Type*} [Group G] {P : Subgroup G} 
       rw [← map_mul, ← map_mul]
       exact congrArg eP (Subtype.ext (mem_center_iff.mp hv u'))
     rw [CFSG.Semidihedral.center_eq_zpowers n hn] at hc
-    rcases SD46.eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements
       (CFSG.Semidihedral.orderOf_z n (by omega)) hc with h | h
     · exfalso
       apply hv1
@@ -134,7 +138,7 @@ theorem harris46Quaternion_of_classical
   have hNbO : Nb ≤ pCore 2 (MBar β) := le_sSup ⟨hNb, IsPGroup.of_card hNbcard⟩
   have hNbP : Nb ≤ pCore 2 (MBar β) ⊔ zpowers (hs.setup.tBar i' j') := hNbO.trans le_sup_left
   have hβP : betaBar β ∈ pCore 2 (MBar β) ⊔ zpowers (hs.setup.tBar i' j') :=
-    mem_sup_left (mem_inf.mp hβO).1
+    Subgroup.mem_sup_left (mem_inf.mp hβO).1
   have hbw : betaBar β = w₀ := by
     rcases hP with h4 | ⟨m, hm, ⟨eP⟩⟩ | ⟨n, hn, ⟨eP⟩⟩
     · exfalso
@@ -157,7 +161,7 @@ theorem harris46Quaternion_of_classical
   have hβJ₀ : β ∈ J₀ := ⟨b', hbNb, rfl⟩
   have hb'Z : ∀ y : ↥M, y * b' = b' * y := fun y =>
     Subtype.ext (mem_centralizer_singleton_iff.mp y.2)
-  have hOodd : Odd (Nat.card ↥(pPrimeCore 2 ↥M)) := odd_card_pPrimeCore _
+  have hOodd : Odd (Nat.card ↥(pPrimeCore 2 ↥M)) := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore _
   have hinv : ∀ y ∈ J₀, orderOf y = 2 → y = β := by
     rintro _ ⟨y', hy', rfl⟩ hy2
     have hy2' : y' ^ 2 = 1 := by
@@ -168,7 +172,7 @@ theorem harris46Quaternion_of_classical
     by_cases hy1 : π y' = 1
     · exfalso
       have hO : y' ∈ pPrimeCore 2 ↥M := (QuotientGroup.eq_one_iff _).mp hy1
-      have h1 := SD46.eq_one_of_mem_of_odd hOodd hO hy2'
+      have h1 := secTwo_eq_one_of_sq hOodd hO hy2'
       rw [h1, map_one, orderOf_one] at hy2
       omega
     · have hyord : orderOf (π y') = 2 :=
@@ -177,7 +181,7 @@ theorem harris46Quaternion_of_classical
       have hk' : y'⁻¹ * b' ∈ pPrimeCore 2 ↥M := QuotientGroup.eq.mp hyb
       have hk2 : (y'⁻¹ * b') ^ 2 = 1 := by
         rw [(show Commute y'⁻¹ b' from hb'Z y'⁻¹).mul_pow, inv_pow, hy2', inv_one, one_mul, hb'2]
-      have h1 := SD46.eq_one_of_mem_of_odd hOodd hk' hk2
+      have h1 := secTwo_eq_one_of_sq hOodd hk' hk2
       rw [inv_mul_eq_one.mp h1]
       rfl
   have htight : Open.classicalInvolutionTightlyEmbedded J₀ := by

@@ -21,7 +21,7 @@ variable {L : Type} [Field L] [IsAlgClosed L] {p : ℕ} {S : LangSetup .E6 L p}
 theorem compRank_eq_four_of_ncard_eq_24 {R : Set (Fin Tag.E6.rank → ℤ)}
     (hR : IsRootComponent R) (hne : R.Nonempty) (h24 : R.ncard = 24) : compRank R = 4 := by
   have hle : compRank R ≤ 6 := by
-    have h := CFSG.HardMathSupport.Timmesfeld.RootAut.compRank_le (τ := .E6) R
+    have h := HardMathSupport.Timmesfeld.LangTorus.compRank_le_rank (τ := .E6) R
     simpa [Tag.rank] using h
   rcases CFSG.StandardType.LieKnownR2.ExcPos.compRank_ncard_ade
     (τ := .E6) (Or.inr (Or.inl rfl)) hR hne with h1 | ⟨h2, h3⟩ | ⟨h4, h3⟩ |
@@ -343,7 +343,7 @@ theorem componentLabel_e6Split_eq_label (hS : E6SplitLangTwo S) {ι : Type}
         exact h2
       have hrank : compRank Ψ = 1 := by
         have hle : compRank Ψ ≤ 6 := by
-          have h := CFSG.HardMathSupport.Timmesfeld.RootAut.compRank_le (τ := .E6) Ψ
+          have h := HardMathSupport.Timmesfeld.LangTorus.compRank_le_rank (τ := .E6) Ψ
           simpa [Tag.rank] using h
         rcases CFSG.StandardType.LieKnownR2.ExcPos.compRank_ncard_ade
           (τ := .E6) (Or.inr (Or.inl rfl)) hΨcomp hΨne with h1 | ⟨h2, h3⟩ | ⟨h4, h3⟩ |
@@ -437,7 +437,7 @@ theorem componentLabel_e6Split_eq_label (hS : E6SplitLangTwo S) {ι : Type}
       have hrankR : compRank R = 1 := by
         have hcomp : IsRootComponent R := by rwa [← hΨR]
         have hle : compRank R ≤ 6 := by
-          have h := CFSG.HardMathSupport.Timmesfeld.RootAut.compRank_le (τ := .E6) R
+          have h := HardMathSupport.Timmesfeld.LangTorus.compRank_le_rank (τ := .E6) R
           simpa [Tag.rank] using h
         rcases CFSG.StandardType.LieKnownR2.ExcPos.compRank_ncard_ade
           (τ := .E6) (Or.inr (Or.inl rfl)) hcomp hRne with h1 | ⟨h2, h3⟩ | ⟨h4, h3⟩ |
@@ -499,7 +499,7 @@ theorem componentLabel_e6Split_eq_label (hS : E6SplitLangTwo S) {ι : Type}
       have hrankR : compRank R = 3 := by
         have hcomp : IsRootComponent R := by rwa [← hΨR]
         have hle : compRank R ≤ 6 := by
-          have h := CFSG.HardMathSupport.Timmesfeld.RootAut.compRank_le (τ := .E6) R
+          have h := HardMathSupport.Timmesfeld.LangTorus.compRank_le_rank (τ := .E6) R
           simpa [Tag.rank] using h
         rcases CFSG.StandardType.LieKnownR2.ExcPos.compRank_ncard_ade
           (τ := .E6) (Or.inr (Or.inl rfl)) hcomp hRne with h1 | ⟨h2, h3⟩ | ⟨h4, h3⟩ |
@@ -544,7 +544,7 @@ theorem componentLabel_e6Split_eq_label (hS : E6SplitLangTwo S) {ι : Type}
       have hrankR : compRank R = 5 := by
         have hcomp : IsRootComponent R := by rwa [← hΨR]
         have hle : compRank R ≤ 6 := by
-          have h := CFSG.HardMathSupport.Timmesfeld.RootAut.compRank_le (τ := .E6) R
+          have h := HardMathSupport.Timmesfeld.LangTorus.compRank_le_rank (τ := .E6) R
           simpa [Tag.rank] using h
         rcases CFSG.StandardType.LieKnownR2.ExcPos.compRank_ncard_ade
           (τ := .E6) (Or.inr (Or.inl rfl)) hcomp hRne with h1 | ⟨h2, h3⟩ | ⟨h4, h3⟩ |
@@ -620,7 +620,7 @@ theorem componentLabel_e6Split_eq_label (hS : E6SplitLangTwo S) {ι : Type}
       have hrankR : compRank R = 6 := by
         have hcomp : IsRootComponent R := by rwa [← hΨR]
         have hle : compRank R ≤ 6 := by
-          have h := CFSG.HardMathSupport.Timmesfeld.RootAut.compRank_le (τ := .E6) R
+          have h := HardMathSupport.Timmesfeld.LangTorus.compRank_le_rank (τ := .E6) R
           simpa [Tag.rank] using h
         rcases CFSG.StandardType.LieKnownR2.ExcPos.compRank_ncard_ade
           (τ := .E6) (Or.inr (Or.inl rfl)) hcomp hRne with h1 | ⟨h2, h3⟩ | ⟨h4, h3⟩ |

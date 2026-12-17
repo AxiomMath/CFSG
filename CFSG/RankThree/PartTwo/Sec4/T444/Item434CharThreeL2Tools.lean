@@ -12,7 +12,16 @@ import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Center
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoPglFaithful
 public import Certificates.Kernel.ThCent.Leaves
-public import CFSG.Permutation.AlternatingAutomorphism
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoPglFaithful
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -40,7 +49,7 @@ theorem exists_eq_mk_unip_of_mem {x : PSL(2, K)} (hx : x ∈ unipotent K) :
   obtain ⟨h10, h00, h11⟩ := (PSL2Table.mem_unipSL_iff A).mp hA
   refine ⟨(A : Matrix (Fin 2) (Fin 2) K) 0 1, ?_⟩
   congr 1
-  apply PSL2Table.SL_ext <;> simp [h10, h00, h11]
+  apply SL_ext_entries <;> simp [h10, h00, h11]
 
 theorem exists_eq_mk_toGL_unip_of_mem {w : PGL2 K} (hw : w ∈ unipPGL K) :
     ∃ t : K, w = ProjGenLinGroup.mk (SpecialLinearGroup.toGL (unip t)) := by
@@ -188,10 +197,6 @@ theorem finite_pgl2 : Finite (PGL2 (GaloisField 3 e)) := by
   have : Finite (GL (Fin 2) (GaloisField 3 e)) := Finite.of_injective _ Units.val_injective
   exact Finite.of_surjective _ (ProjGenLinGroup.mk_surjective (n := Fin 2) (R := GaloisField 3 e))
 
-theorem pglAction_injective (K : Type) [Field K] [Finite K] :
-    Function.Injective (pglAction K) :=
-  CFSG.ComponentClassification.CatalogueSchreierLinearTwo.pglAction_injective K
-
 theorem exists_pgl_part (he : e ≠ 0) {E : Subgroup (MulAut (PSL2 (GaloisField 3 e)))}
     (hE : CFSG.Assembly.IsElemAbelian 3 E) (hE27 : Nat.card E = 27) :
     ∃ (P : Subgroup (PGL2 (GaloisField 3 e))) (h : PGL2 (GaloisField 3 e)),
@@ -206,7 +211,7 @@ theorem exists_pgl_part (he : e ≠ 0) {E : Subgroup (MulAut (PSL2 (GaloisField 
   have hE'card : Nat.card E' = 27 := by
     rw [← hE27, ← hE'map, Subgroup.card_map_of_injective (f := S.toMonoidHom) S.injective]
   have hE'e : CFSG.Assembly.IsElemAbelian 3 E' :=
-    Item434Kit.isElemAbelian_of_map_injective S.injective (hE'map ▸ hE)
+    HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' S.injective (hE'map ▸ hE)
   set ρ : PGammaL2 K →* (K ≃+* K) := SemidirectProduct.rightHom with hρ
   have hcyc : IsCyclic (K ≃+* K) :=
     (CFSG.LocalAnalysis.ComponentInitial.card_ringAut_and_isCyclic Nat.prime_three K hKc).2
@@ -217,7 +222,7 @@ theorem exists_pgl_part (he : e ≠ 0) {E : Subgroup (MulAut (PSL2 (GaloisField 
     apply Subtype.ext
     rw [Subgroup.coe_pow, Subgroup.coe_one, ← map_pow, hE'e.2 y hy, map_one]
   have h9 : 9 ≤ Nat.card (E' ⊓ ρ.ker : Subgroup (PGammaL2 K)) := by
-    have hcardE := Item434Alt.card_eq_card_inf_ker_mul_card_map ρ E'
+    have hcardE := card_eq_card_inf_ker_mul_card_map ρ E'
     have hd := Nat.le_of_dvd (by norm_num) hρ3
     rw [hE'card] at hcardE
     by_contra hlt
@@ -234,7 +239,7 @@ theorem exists_pgl_part (he : e ≠ 0) {E : Subgroup (MulAut (PSL2 (GaloisField 
     rw [← hPmap, Subgroup.card_map_of_injective SemidirectProduct.inl_injective]
   have hPp : IsPGroup 3 P := by
     have h1 : IsPGroup 3 (E' ⊓ ρ.ker : Subgroup (PGammaL2 K)) :=
-      (Sec5.isPGroup_of_isElemAbelian hE'e).to_le inf_le_left
+      (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE'e).to_le inf_le_left
     exact h1.comap_of_injective _ SemidirectProduct.inl_injective
   have : Finite (PGL2 K) := finite_pgl2
   obtain ⟨h, hh⟩ := Item434AltPerm.exists_le_map_conj_of_card (P₀ := unipPGL K)
@@ -248,12 +253,6 @@ theorem exists_pgl_part (he : e ≠ 0) {E : Subgroup (MulAut (PSL2 (GaloisField 
 end Galois
 
 section TwentySeven
-
-theorem mul_conj_mul_inv {X : Type*} [Group X] (φ : MulAut X) (x : X) :
-    φ * MulAut.conj x * φ⁻¹ = MulAut.conj (φ x) := by
-  ext y
-  change φ (x * φ.symm y * x⁻¹) = φ x * y * (φ x)⁻¹
-  rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
 
 theorem exists_ne_one_mem_inf {G : Type*} [Group G] {E H F : Subgroup G} [Finite E]
     (hH : H ≤ E) (hF : F ≤ E) (hcard : Nat.card E < Nat.card H * Nat.card F) :
@@ -293,7 +292,7 @@ theorem eq_bot_of_le_normalizer_twentySeven
   have : Finite (MulAut (PSL2 K)) := MulEquiv.finite_left
   obtain ⟨P, h, hPW, hP9, hPE⟩ := exists_pgl_part (by norm_num) hE hE27
   have hZ : Subgroup.center (PSL2 K) = ⊥ := CFSG.GorensteinWalter.psl2_center_eq_bot K
-  have hinj := Item434Kit.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hpinj := pglAction_injective K
   have hfix : ∀ g ∈ P, g ≠ 1 → ∀ x : PSL2 K, pglAction K g x = x → x ^ 3 = 1 := by
     intro g hg hg1 x hx
@@ -344,7 +343,7 @@ theorem eq_bot_of_le_normalizer_twentySeven
     have hcomm := Subgroup.mem_centralizer_iff.mp hyC _ hφH
     have hx : pglAction K g x = x := by
       apply hinj
-      rw [← mul_conj_mul_inv, hcomm, mul_inv_cancel_right]
+      rw [← Fischer.mul_conj_mul_inv, hcomm, mul_inv_cancel_right]
     have hx3 := hfix g hgP hg1 x hx
     rw [Subgroup.mem_bot]
     exact hY1 _ hyY (by rw [← map_pow, hx3, map_one])

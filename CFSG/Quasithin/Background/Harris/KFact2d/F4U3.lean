@@ -7,6 +7,9 @@ public import CFSG.ClassicalInvolution.ModelFacts.UnitaryAutSimilitude
 public import CFSG.ClassicalInvolution.ModelFacts.UnitaryAutMain
 public import CFSG.Quasithin.EmptyFaithful.SzOneV2d
 public import CFSG.Quasithin.Vol2.Ch3E213MOLFacts
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -54,22 +57,6 @@ theorem exists_lift_hom {E G X : Type} [Group E] [Finite E] [Group G] [Finite G]
   have h2 : ((s x : P) : E × G).2 = x := hs x
   exact h1.trans (congrArg θ h2)
 
-theorem commutator_mul_center_left {E : Type} [Group E] {a b z : E}
-    (hz : z ∈ Subgroup.center E) : ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  have h := Subgroup.mem_center_iff.mp hz b
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc a * z * b * (z⁻¹ * a⁻¹) * b⁻¹ = a * (z * b) * z⁻¹ * a⁻¹ * b⁻¹ := by group
-    _ = a * (b * z) * z⁻¹ * a⁻¹ * b⁻¹ := by rw [← h]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem commutator_mul_center_right {E : Type} [Group E] {a b w : E}
-    (hw : w ∈ Subgroup.center E) : ⁅a, b * w⁆ = ⁅a, b⁆ := by
-  have h := Subgroup.mem_center_iff.mp hw a⁻¹
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc a * (b * w) * a⁻¹ * (w⁻¹ * b⁻¹) = a * b * (w * a⁻¹) * w⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * w) * w⁻¹ * b⁻¹ := by rw [← h]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
 theorem surjective_of_perfect {E G : Type} [Group E] [Group G] (hE : commutator E = ⊤)
     (φ : G →* E) (h : ∀ e : E, ∃ x : G, ∃ z ∈ Subgroup.center E, e = φ x * z) :
     Function.Surjective φ := by
@@ -78,7 +65,7 @@ theorem surjective_of_perfect {E G : Type} [Group E] [Group G] (hE : commutator 
     rintro a - b -
     obtain ⟨x, z, hz, rfl⟩ := h a
     obtain ⟨y, w, hw, rfl⟩ := h b
-    rw [commutator_mul_center_left hz, commutator_mul_center_right hw, ← map_commutatorElement]
+    rw [commutator_mul_central_left hz, commutator_mul_center_right hw, ← map_commutatorElement]
     exact ⟨_, rfl⟩
   rw [hE] at hle
   exact MonoidHom.range_eq_top.mp (top_le_iff.mp hle)
@@ -92,11 +79,6 @@ variable {F : Type} [Field F] [Finite F] {p : ℕ} [Fact p.Prime] [CharP F p]
 omit [Finite F] [CharP F p] in
 theorem unitaryFieldData_one (hK : Nat.card F = (p ^ 1) ^ 2) : UnitaryFieldData p 1 F :=
   ⟨Fact.out, le_refl 1, by rw [hK, ← pow_mul, mul_comm]⟩
-
-omit [Finite F] in
-theorem mat_mul_inv (g : GL (Fin 3) F) :
-    (g : Matrix (Fin 3) (Fin 3) F) * ((g⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = 1 := by
-  rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
 
 theorem sq_comm {n : Type} [Fintype n] [DecidableEq n] {R : Type} [CommRing R]
     (G Gi Y : Matrix n n R) (h1 : Gi * G = 1) (h : G * (G * Y * Gi) * Gi = Y) :
@@ -117,7 +99,7 @@ theorem su3_id_inner (hK : Nat.card F = (p ^ 1) ^ 2) (hp2 : p ≠ 2)
   set σ := unitaryInvolution F p 1 with hσdef
   set G : Matrix (Fin 3) (Fin 3) F := (g : Matrix (Fin 3) (Fin 3) F) with hG
   set Gi : Matrix (Fin 3) (Fin 3) F := ((g⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) with hGi
-  have hGGi : G * Gi = 1 := mat_mul_inv g
+  have hGGi : G * Gi = 1 := gl_mul_inv g
   have hGiG : Gi * G = 1 := by
     rw [hG, hGi, ← Units.val_mul, inv_mul_cancel, Units.val_one]
   have hbar : ∀ c, h.bar c = σ c := fun c => by
@@ -237,7 +219,7 @@ theorem su3_bar_scalar
       = Matrix.scalar (Fin 3) (σ c) *
         ((g : Matrix (Fin 3) (Fin 3) F) * ((g⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F)) *
           Matrix.scalar (Fin 3) c := by simp only [Matrix.mul_assoc]
-    _ = 1 := by rw [mat_mul_inv, Matrix.mul_one]; exact hX
+    _ = 1 := by rw [gl_mul_inv, Matrix.mul_one]; exact hX
 
 theorem su3_perfect_center (hK : Nat.card F = (p ^ 1) ^ 2) (hp5 : 5 ≤ p ^ 1) :
     Group.IsPerfect (Su F p 1 3) ∧ ∀ x ∈ Subgroup.center (Su F p 1 3),
@@ -303,7 +285,7 @@ theorem f4_psu_core {E : Type} [Group E] [Finite E]
   have hφcen : ∀ x, φ x ∈ Subgroup.center E → x ∈ Subgroup.center (Su F p 1 3) := by
     intro x hx
     have := hperf
-    refine mem_center_of_commutator_mem_center fun y => hφker ?_
+    refine mem_center_of_forall_commutator_mem_center fun y => hφker ?_
     rw [MonoidHom.mem_ker, map_commutatorElement]
     exact commutatorElement_eq_one_iff_mul_comm.mpr
       ((Subgroup.mem_center_iff.mp hx (φ y)).symm)

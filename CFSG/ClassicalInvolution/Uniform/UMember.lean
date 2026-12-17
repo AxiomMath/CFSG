@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Generic.StepOdd
 public import CFSG.ClassicalInvolution.SubnormalClosure.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -47,7 +48,7 @@ theorem Witness.of_quotientEquiv {t : MemberType} {A B : Type*} [Group A] [Group
     have hZ : (Subgroup.center (JA ⧸ classicalInvolutionOddCore JA)).map q.toMonoidHom =
         Subgroup.center (JB ⧸ classicalInvolutionOddCore JB) := Subgroup.map_center_eq q
     obtain ⟨hqs, hcard, ⟨ψ⟩⟩ := h
-    refine ⟨CFSG.ComponentClassification.Components.quasisimple_of_equiv q.symm hqs, ?_,
+    refine ⟨Open.IsQuasisimple.of_mulEquiv q.symm hqs, ?_,
       ⟨(QuotientGroup.congr _ _ q hZ).symm.trans ψ⟩⟩
     rw [← hcard, ← hZ]
     exact Subgroup.card_map_of_injective q.injective
@@ -64,12 +65,9 @@ theorem three_le_pow_of_odd_prime {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf
   have h3 : 3 ≤ p := by have := hp.two_le; omega
   exact h3.trans (Nat.le_self_pow hf.ne' p)
 
-theorem natCard_galoisField_eq {p f : ℕ} [Fact p.Prime] (hf : 0 < f) :
-    Nat.card (GaloisField p f) = p ^ f := GaloisField.card p f hf.ne'
-
 theorem odd_natCard_galoisField_of_pos {p f : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hf : 0 < f) :
     Odd (Nat.card (GaloisField p f)) := by
-  rw [natCard_galoisField_eq hf]
+  rw [ComponentClassification.TBLit.L34P.card_galoisField hf]
   exact (Fact.out (p := p.Prime) |>.odd_of_ne_two hp2).pow
 
 structure IsClassicalMemberU (t : MemberType) {Y : Type} [Group Y] (L : Subgroup Y) (z : Y) :
@@ -97,7 +95,7 @@ theorem mul_self (h : IsClassicalMemberU t L z) : z * z = 1 := by
 
 theorem le_centralizer (h : IsClassicalMemberU t L z) :
     L ≤ Subgroup.centralizer ({z} : Set Y) :=
-  isSubnormal_le h.subnormal
+  IsSubnormal.le h.subnormal
 
 theorem comm_of_mem (h : IsClassicalMemberU t L z) {k : Y} (hk : k ∈ L) : z * k = k * z :=
   (Subgroup.mem_centralizer_iff.mp (h.le_centralizer hk) z (Set.mem_singleton z))
@@ -105,7 +103,7 @@ theorem comm_of_mem (h : IsClassicalMemberU t L z) {k : Y} (hk : k ∈ L) : z * 
 theorem conj (h : IsClassicalMemberU t L z) (g : Y) :
     IsClassicalMemberU t (conjSub g L) (g * z * g⁻¹) where
   admissible := h.admissible
-  orderOf_eq_two := by rw [orderOf_conj_eq]; exact h.orderOf_eq_two
+  orderOf_eq_two := by rw [Monster.GMS.orderOf_conj_aux]; exact h.orderOf_eq_two
   mem := conj_mem_conjSub h.mem
   subnormal := isSubnormal_map_conj_centralizer h.subnormal g
   witness := by
@@ -125,7 +123,7 @@ theorem subgroupOf (h : IsClassicalMemberU t L z) {H : Subgroup Y} (hLH : L ≤ 
   mem := Subgroup.mem_subgroupOf.mpr h.mem
   subnormal := by
     have h1 : IsSubnormal L (Subgroup.centralizer ({z} : Set Y) ⊓ H) := by
-      have := isSubnormal_inf h.subnormal H
+      have := IsSubnormal.inf h.subnormal H
       rwa [inf_eq_left.mpr hLH] at this
     have h2 : (Subgroup.centralizer ({z} : Set Y) ⊓ H).subgroupOf H =
         Subgroup.centralizer ({(⟨z, hLH h.mem⟩ : H)} : Set H) := by
@@ -134,7 +132,7 @@ theorem subgroupOf (h : IsClassicalMemberU t L z) {H : Subgroup Y} (hLH : L ≤ 
         Set.mem_singleton_iff, forall_eq]
       exact ⟨fun hx => Subtype.ext hx.1, fun hx => ⟨congrArg Subtype.val hx, x.2⟩⟩
     rw [← h2]
-    exact isSubnormal_subgroupOf h1 H
+    exact ComponentClassification.LBalance.subnormal_subgroupOf h1 H
   witness := by
     let e : L.subgroupOf H ≃* L := Subgroup.subgroupOfEquivOfLe hLH
     exact MemberType.Witness.of_mulEquiv e.symm h.witness
@@ -151,7 +149,7 @@ theorem map_oddQuotient [Finite Y] (h : IsClassicalMemberU t L z) :
   mem := Subgroup.mem_map_of_mem _ h.mem
   subnormal := by
     rw [← centralizer_map_oddCore h.orderOf_eq_two]
-    exact CFSG.ComponentClassification.Components.chain_map _ h.subnormal
+    exact LocalAnalysis.GLTheoremA.I142N.isSubnormal_map _ h.subnormal
   witness :=
     MemberType.Witness.of_quotientEquiv
       (CFSG.ComponentClassification.OddKernel.coreQuotientEquiv

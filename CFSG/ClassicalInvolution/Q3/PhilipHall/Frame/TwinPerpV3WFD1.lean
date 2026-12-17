@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3WFStepCEnd
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 

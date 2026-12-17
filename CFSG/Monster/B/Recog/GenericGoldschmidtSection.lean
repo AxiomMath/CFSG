@@ -2,6 +2,11 @@ module
 
 public import CFSG.Monster.B.Recog.GenericGoldschmidtApp
 public import CFSG.Adapters.Involutions
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -26,7 +31,7 @@ theorem relIndex_centralizer_dvd {Y : Type*} [Group Y] [Finite Y] {K : Subgroup 
       ((goldschmidtLayer Y ⊓ Subgroup.centralizer (K : Set Y) : Subgroup Y) : Set Y) :=
     fun e he => Subgroup.mem_normalizer_fintype fun c hc =>
       ⟨(goldschmidtLayer Y).mul_mem ((goldschmidtLayer Y).mul_mem he hc.1)
-        ((goldschmidtLayer Y).inv_mem he), conj_mem_centralizer (hEK he) hc.2⟩
+        ((goldschmidtLayer Y).inv_mem he), conj_mem_centralizer_of_mem_normalizer (hEK he) hc.2⟩
   have hsup : (goldschmidtLayer Y ⊓ Subgroup.centralizer (K : Set Y)) ⊔ K = goldschmidtLayer Y := by
     refine le_antisymm (sup_le inf_le_left hKE) (sSup_le fun K₂ hK₂ => ?_)
     by_cases hne : K₂ = K
@@ -36,8 +41,8 @@ theorem relIndex_centralizer_dvd {Y : Type*} [Group Y] [Finite Y] {K : Subgroup 
           (LocalComponents.commute_of_ne K₂ K hK₂ hK hne)))
   have hinf : ((goldschmidtLayer Y ⊓ Subgroup.centralizer (K : Set Y)) ⊓ K : Subgroup Y) =
       (Subgroup.center K).map K.subtype := by
-    rw [map_center_eq_inf_centralizer, inf_comm, ← inf_assoc, inf_eq_left.mpr hKE]
-  have h2 := natCard_sup_mul_natCard_inf_of_le_normalizer (hKE.trans hEC)
+    rw [center_map_subtype_eq_inf_centralizer, inf_comm, ← inf_assoc, inf_eq_left.mpr hKE]
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (hKE.trans hEC)
   rw [hsup, hinf, Subgroup.card_map_of_injective K.subtype_injective] at h2
   have h3 := (Subgroup.center K).card_mul_index
   have hrel : (Subgroup.centralizer (K : Set Y)).relIndex H =
@@ -46,7 +51,7 @@ theorem relIndex_centralizer_dvd {Y : Type*} [Group Y] [Finite Y] {K : Subgroup 
       ← Subgroup.inf_relIndex_right (goldschmidtLayer Y ⊓ Subgroup.centralizer (K : Set Y)) H,
       inf_comm (goldschmidtLayer Y), inf_assoc, inf_eq_right.mpr hHE]
   have h4 := Subgroup.relIndex_mul_card (goldschmidtLayer Y ⊓ Subgroup.centralizer (K : Set Y)) H
-  have h5 := natCard_sup_mul_natCard_inf_of_le_normalizer (hHE.trans hEC)
+  have h5 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (hHE.trans hEC)
   have h6 := Subgroup.card_dvd_of_le (sup_le (inf_le_left :
     goldschmidtLayer Y ⊓ Subgroup.centralizer (K : Set Y) ≤ goldschmidtLayer Y) hHE)
   rw [hrel]
@@ -83,7 +88,7 @@ theorem peel_step {Y : Type*} [Group Y] [Finite Y] {Q : Type*} [Group Q] [IsSimp
     refine ⟨a * y * a⁻¹, ?_, by rw [map_mul, map_mul, map_inv]⟩
     simp only [SetLike.mem_coe, Subgroup.mem_subgroupOf] at ha hy ⊢
     refine ⟨A.mul_mem (A.mul_mem ha hy.1) (A.inv_mem ha), ?_⟩
-    exact conj_mem_centralizer (hEK (hHE a.2)) hy.2
+    exact conj_mem_centralizer_of_mem_normalizer (hEK (hHE a.2)) hy.2
   have := hnorm
   rcases Subgroup.Normal.eq_bot_or_eq_top
     (((A ⊓ Subgroup.centralizer (K : Set Y)).subgroupOf H).map f) with h | h
@@ -153,7 +158,7 @@ theorem eq_inf_of_isPGroup [Finite G] (S : Sylow 2 G) {N R : Subgroup G} [N.Norm
     (hR : IsPGroup 2 R) (hRN : R ≤ N) (hSR : (S : Subgroup G) ⊓ N ≤ R) :
     R = (S : Subgroup G) ⊓ N := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 := natCard_sup_mul_natCard_inf_of_le_normalizer (A := N) (B := (S : Subgroup G))
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := N) (B := (S : Subgroup G))
     (by rw [Subgroup.normalizer_eq_top N]; exact le_top)
   have h2 := Subgroup.relIndex_mul_card ((S : Subgroup G) ⊓ N) N
   rw [inf_assoc, inf_idem] at h2
@@ -400,7 +405,7 @@ theorem normal_of_goldschmidt_conclusion_of_section {X : Type} [Group X] [Finite
       simp only [Subgroup.coe_mul] at h2
       exact h2
     rcases hQB1' (V ⊓ Subgroup.centralizer ((E.map ι : Subgroup X) : Set X)) inf_le_left
-        (fun n hn => mem_normalizer_inf hn
+        (fun n hn => LocalAnalysis.EvenBN.TrialityD4.mem_normalizer_inf_D4 hn
           (hnorm (Subgroup.centralizer ((E.map ι : Subgroup X) : Set X)) n)) with h | h
     · have hmem : (v : X) ∈ V ⊓ Subgroup.centralizer ((E.map ι : Subgroup X) : Set X) :=
         ⟨v.2, hvC⟩

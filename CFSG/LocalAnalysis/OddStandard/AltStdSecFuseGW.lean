@@ -1,7 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecFuseWr
-
+public import Mathlib.Algebra.BigOperators.Finprod
 public section
 
 namespace CFSG.OddStandard.AltStdSec.SylowSn

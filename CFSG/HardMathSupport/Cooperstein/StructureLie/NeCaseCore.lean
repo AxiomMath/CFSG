@@ -14,21 +14,6 @@ section FStar
 
 variable {M : Type*} [Group M] [Finite M]
 
-theorem fittingSubgroup_le_pPrimeCore (hM : pCore 2 M = ⊥) :
-    fittingSubgroup M ≤ pPrimeCore 2 M := by
-  rw [CFSG.LocalCores.fittingSubgroup_eq_iSup_pCore]
-  refine iSup_le fun p => ?_
-  by_cases hp : (p : ℕ) = 2
-  · have : pCore (p : ℕ) M = ⊥ := by rw [hp]; exact hM
-    rw [this]; exact bot_le
-  · have hpp : Nat.Prime (p : ℕ) := Nat.prime_of_mem_primeFactors p.2
-    have : Fact (Nat.Prime (p : ℕ)) := ⟨hpp⟩
-    obtain ⟨n, hn⟩ := (CFSG.pCore_isPGroup (G := M) (p := (p : ℕ))).exists_card_eq
-    have hcop : Nat.Coprime 2 (Nat.card (pCore (p : ℕ) M)) := by
-      rw [hn]
-      exact ((Nat.coprime_primes Nat.prime_two hpp).2 (fun h => hp h.symm)).pow_right n
-    exact le_sSup ⟨inferInstance, hcop⟩
-
 omit [Finite M] in
 theorem layer_le_of_isSolvable_quotient {E : Subgroup M} [E.Normal]
     (hsolv : Group.IsSolvable (M ⧸ E)) : layer M ≤ E := by
@@ -49,7 +34,7 @@ theorem generalizedFitting_le (hM : pCore 2 M = ⊥) {E : Subgroup M} [E.Normal]
     (hsolv : Group.IsSolvable (M ⧸ E)) : generalizedFitting M ≤ E ⊔ pPrimeCore 2 M := by
   show fittingSubgroup M ⊔ layer M ≤ _
   refine sup_le ?_ ?_
-  · exact (fittingSubgroup_le_pPrimeCore hM).trans le_sup_right
+  · exact (GroupTheory.fittingSubgroup_le_pPrimeCore_two_of_pCore_eq_bot hM).trans le_sup_right
   · exact (layer_le_of_isSolvable_quotient hsolv).trans le_sup_left
 
 end FStar

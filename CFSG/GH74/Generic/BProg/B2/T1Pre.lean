@@ -76,13 +76,16 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieAl
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
 public import CFSG.RankThree.PartOne.S10.PlaneContract
 public import CFSG.Sporadic.Th.Max3.Packet
-import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCert
 import CFSG.GH74.AS16.Defs
 import CFSG.GH74.E2.Components
 import CFSG.GH74.E2.OddRankG
 import CFSG.GH74.GLS.IVK.Proofs2.Ivk94G4Defs
 import CFSG.Sporadic.Schreier.LyFixedSet
 import Certificates.Certificate5007
+import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCheck
+meta import CFSG.ClassicalInvolution.SmallCases.Sporadic.LyCheck
+import Certificates.Certificate9310
+import CFSG.Shared.GH74.Generic.BProg.Stage2Defs
 
 public section
 
@@ -163,7 +166,7 @@ theorem puTargetG4_of_c2_pre (hL4m : TA7.RefinePuL4) (hG2 : TA7.RefinePuG2) (hB 
       (ghList_of_simple_pre hs h1 hF hsimple) with h5 | h4 | h3 | hg
   · exact Or.inl h5
   · exact Or.inr (Or.inl
-      (hL4m (Mbar M) (barIn M H) _ (barIn M K) hSh (sectionalTwoRankLE_Mbar hs) h4))
+      (hL4m (Mbar M) (barIn M H) _ (barIn M K) hSh (SD2.SDCheap.sectionalTwoRankLE_Mbar hs) h4))
   · exact Or.inr (Or.inr (Or.inl h3))
   · exact Or.inr (Or.inr (Or.inr (hG2 (Mbar M) (barIn M H) _ (barIn M K) hSh hg)))
 
@@ -188,7 +191,7 @@ theorem qShapeNS_of_swap_pre (hB : B_B2_g4) (hs : Stage2Setup G x K A M P Q) {H 
         ((CFSG.LocalCores.distinct_components_commute hL₁ hL₂).resolve_left hne)
     exact (Subgroup.mem_centralizer_iff.1 (hle ha) b hb).symm
   have hZ1 : center ↥L₁ = ⊥ :=
-    Thm2AssemblyC3.center_eq_bot_of_simple_quasisimple hL₁.1 hs₁
+    L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hL₁.1 hs₁
   have hcap : L₁ ⊓ L₂ = ⊥ := by
     rw [eq_bot_iff]
     intro z hz
@@ -215,7 +218,7 @@ theorem qShapeNS_of_swap_pre (hB : B_B2_g4) (hs : Stage2Setup G x K A M P Q) {H 
   have hKsimple : IsSimpleGroup ↥(barIn M K) := e'.isSimpleGroup
   obtain ⟨Z, hZc, -, hZn, hZshape⟩ := Prop31.exists_shape hs h1.K_le hKq
   have hZbot : Z = ⊥ := by
-    have := Thm2AssemblyC3.center_eq_bot_of_simple_quasisimple hKq hKsimple
+    have := L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hKq hKsimple
     rw [this] at hZc
     exact le_bot_iff.1 hZc
   subst hZbot
@@ -266,7 +269,7 @@ theorem stage2Concl1Pre_of (hB : B_B2_g4) (h1 : GenConj QShape1 8) (h3 : ShapeGe
     (hs : Stage2Setup G x K A M P Q) : ∃ H : Subgroup G, Stage2Concl1Pre x K M Q H := by
   have hKM : K ≤ M := K_le_M h1 h3 h4 h5 hs
   have hQM : Q ≤ M := Q_le_M hs
-  obtain ⟨H, hH⟩ := exists_isMinSubnormalIn hKM
+  obtain ⟨H, hH⟩ := Th2.exists_minSubnormal hKM
   exact ⟨H, hKM, hQM, Q_syl_M hs hKM hQM, hH, lemma119 hB hs hKM hQM hH⟩
 
 section Proved

@@ -184,7 +184,7 @@ theorem exists_E9_stab_point {x : Fin 4 → F.K} (hx0 : x ≠ 0) (hx : herm F.σ
     refine Prod.ext (Subtype.ext ?_) (Subtype.ext ?_)
     · simpa using hZp a.1 a.1.2
     · simpa using hZp a.2 a.2.2
-  have hEab : IsElemAbelian 3 Ψ.range := isElemAbelian_range Ψ hA
+  have hEab : IsElemAbelian 3 Ψ.range := HardMathSupport.Dickson.Sec6.I1431.isElemAbelian_range Ψ hA
   have hPGroup : IsPGroup 3 Ψ.range :=
     fun g => ⟨1, Subtype.ext (by simpa using hEab.2 (g : GL (Fin 4) F.K) g.2)⟩
   have hNotCyc : ¬ IsCyclic Ψ.range := by

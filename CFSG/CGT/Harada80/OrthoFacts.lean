@@ -4,6 +4,12 @@ public import CFSG.ClassicalGroups.Orthogonal.CharTwoTransvection
 public import CFSG.LargeExtraspecial.OrthoF2Basic
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupStabilizer
 public import CFSG.Timmesfeld.TransvectionActions.CommonCenterFixedSpace
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_5
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -58,7 +64,7 @@ private theorem rootAction_apply {a : V} {E : Subgroup (V ≃ₗ[ZMod 2] V)}
     (rootAction E hE g z : V) = g.1 z.1 := rfl
 
 omit [FiniteDimensional (ZMod 2) V] in
-private theorem apply_eq_self_of_sub_mem_span_of_polar_ne_zero {a : V} (ha : Q a = 0)
+public theorem apply_eq_self_of_sub_mem_span_of_polar_ne_zero {a : V} (ha : Q a = 0)
     {g : V ≃ₗ[ZMod 2] V} (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) {z : V}
     (hz : polar Q z a ≠ 0) (hsub : g z - z ∈ (ZMod 2) ∙ a) : g z = z := by
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hsub
@@ -85,7 +91,7 @@ theorem eq_one_of_forall_sub_mem_span (hQ : (polarBilin Q).Nondegenerate) {a : V
     simpa [sub_eq_zero] using h x
   · obtain ⟨y, hy⟩ := exists_polar_ne_zero hQ ha0
     have hy' : polar Q y a ≠ 0 := by rwa [polar_comm] at hy
-    have hy1 : polar Q y a = 1 := zmod2_eq_one_of_ne_zero hy'
+    have hy1 : polar Q y a = 1 := zmod_two_eq_one hy'
     have hyfix : g y = y :=
       apply_eq_self_of_sub_mem_span_of_polar_ne_zero ha hg hy' (h y)
     refine eq_one_of_fix_orthogonal_of_map_eq_zero hQ ha hg ?_
@@ -149,7 +155,7 @@ theorem IsRootElt.exists_sub_eq (hQ : (polarBilin Q).Nondegenerate) {a : V}
     intro z hz
     have hz' : polar Q z a = 0 := by rwa [polar_comm] at hz
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp (hg.2.2 z hz')
-    rcases zmod2_eq_zero_or_eq_one c with h0 | h1
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one c with h0 | h1
     · rw [h0, zero_smul] at hc
       exact sub_eq_zero.mp hc.symm
     · rw [h1, one_smul] at hc
@@ -163,11 +169,11 @@ theorem reflect_apply_eq_self_iff {b : V} (hb : Q b = 1) {x : V} :
   constructor
   · intro h
     have h1 := h
-    rw [reflect_apply_of_map_eq_one hb] at h1
+    rw [LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hb] at h1
     have h' : polar Q x b • b = 0 := add_eq_left.mp h1
     exact (smul_eq_zero.mp h').resolve_right hb0
   · intro h
-    calc reflect Q b x = x + polar Q x b • b := reflect_apply_of_map_eq_one hb x
+    calc reflect Q b x = x + polar Q x b • b := LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hb x
       _ = x := by rw [h, zero_smul, add_zero]
 
 private theorem exists_singular_in_submodule {W : Submodule (ZMod 2) V}
@@ -184,7 +190,7 @@ private theorem finrank_span_pair_eq_two_of_singular_nonsingular {u b : V}
   have hli : LinearIndependent (ZMod 2) ![u, b] := by
     rw [LinearIndependent.pair_iff' hu0]
     intro a ha
-    rcases zmod2_eq_zero_or_eq_one a with rfl | rfl
+    rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
     · rw [zero_smul] at ha
       exact hb0 ha.symm
     · rw [one_smul] at ha
@@ -235,7 +241,7 @@ theorem exists_singular_pair_perp (hQ : (polarBilin Q).Nondegenerate)
   let P : Submodule (ZMod 2) V :=
     LinearMap.BilinForm.orthogonal (polarBilin Q) ((ZMod 2) ∙ b)
   have hbP : b ∈ P := mem_orth_span_single_iff.mpr (by
-    rw [polar_self_eq_two_mul, hb, mul_one]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hb, mul_one]
     exact CharTwo.two_eq_zero)
   have hPdim : Module.finrank (ZMod 2) P = Module.finrank (ZMod 2) V - 1 := by
     dsimp only [P]
@@ -277,10 +283,10 @@ private theorem exists_singular_polar_ne_zero_of_not_mem (hQ : (polarBilin Q).No
   obtain ⟨z, hzP, hxz⟩ := exists_polar_ne_zero_of_not_mem hQ hxL
   by_cases hzQ : Q z = 0
   · exact ⟨z, hzP, hzQ, hxz⟩
-  have hzQ1 : Q z = 1 := zmod2_eq_one_of_ne_zero hzQ
+  have hzQ1 : Q z = 1 := zmod_two_eq_one hzQ
   have hbP : b ∈ LinearMap.BilinForm.orthogonal (polarBilin Q) ((ZMod 2) ∙ b) :=
     mem_orth_span_single_iff.mpr (by
-      rw [polar_self_eq_two_mul, hb, mul_one]
+      rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hb, mul_one]
       exact CharTwo.two_eq_zero)
   have hxb0 : polar Q x b = 0 := by
     rw [polar_comm]
@@ -309,10 +315,10 @@ private theorem eichler_add_smul_mem_of_invariant {b x u w : V} {X : Submodule (
   have hmem := hinv (eichler Q u w) (eichler_mem_elementaryGroup Q u w) hgb x hxX
   have hsub := X.sub_mem hmem hxX
   have hformula : eichler Q u w x - x = w + (polar Q x w + Q w) • u := by
-    rw [eichler_apply huQ huw, hxu, one_smul, mul_one, vec_sub, vec_sub]
+    rw [eichler_apply huQ huw, hxu, one_smul, mul_one, e_sub, e_sub]
     calc x + w + (polar Q x w + Q w) • u + x
         = w + (polar Q x w + Q w) • u + (x + x) := by abel
-      _ = w + (polar Q x w + Q w) • u := by rw [vec_add_self, add_zero]
+      _ = w + (polar Q x w + Q w) • u := by rw [f2_add_self, add_zero]
   rwa [hformula] at hsub
 
 omit [FiniteDimensional (ZMod 2) V] in
@@ -352,13 +358,13 @@ theorem eq_span_or_eq_orth_of_map_eq_one (hQ : (polarBilin Q).Nondegenerate)
   have hxP : x ∈ LinearMap.BilinForm.orthogonal (polarBilin Q) ((ZMod 2) ∙ b) := hXb hxX
   obtain ⟨u, huP, huQ, hxu⟩ :=
     exists_singular_polar_ne_zero_of_not_mem hQ hb hxP hxL
-  have hxu1 : polar Q x u = 1 := zmod2_eq_one_of_ne_zero hxu
+  have hxu1 : polar Q x u = 1 := zmod_two_eq_one hxu
   let R : Submodule (ZMod 2) V :=
     LinearMap.BilinForm.orthogonal (polarBilin Q)
       (Submodule.span (ZMod 2) ({u, b} : Set V))
   obtain ⟨w₁, hw₁, w₂, hw₂, h12⟩ :=
     exists_polar_ne_zero_of_finrank hQ (finrank_span_pair_le u b) (by omega)
-  have h12one : polar Q w₁ w₂ = 1 := zmod2_eq_one_of_ne_zero h12
+  have h12one : polar Q w₁ w₂ = 1 := zmod_two_eq_one h12
   have h1X : w₁ + (polar Q x w₁ + Q w₁) • u ∈ X :=
     eichler_add_smul_mem_of_invariant hb hinv hxX hxP huP huQ hxu1 hw₁
   have h2X : w₂ + (polar Q x w₂ + Q w₂) • u ∈ X :=

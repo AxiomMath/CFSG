@@ -5,6 +5,9 @@ public import CFSG.Quasithin.EmptyFaithful.SBd18Br
 public import CFSG.Quasithin.EmptyFaithful.SBd18Lift
 public import CFSG.Quasithin.EmptyFaithful.SBd18A
 public import CFSG.Quasithin.EmptyFaithful.SBd17CV
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_14
 
 public section
 
@@ -42,8 +45,8 @@ theorem RestHyp.exists_outer_setup (r : RestHyp T Mc M V₁ V₂ Yp I L t) (h113
   have hσI : σ ∈ I := r.S_le_I hσS
   have hσN : σ ∈ Subgroup.normalizer (L : Set G) := r.hNL hσI
   have hσ1 : σ ≠ 1 := fun h => hσL (h ▸ L.one_mem)
-  have hunits : Nat.card Kˣ = 3 := LinearThreeFourOuter.card_units_eq_three hK4
-  have h3 : ∀ x : Kˣ, x ^ 3 = 1 := LinearThreeFourOuter.units_pow_three hK4
+  have hunits : Nat.card Kˣ = 3 := nat_card_units_of_card_four hK4
+  have h3 : ∀ x : Kˣ, x ^ 3 = 1 := units_pow_three_of_card_four hK4
   have hne : ∃ u : Kˣ, u ≠ 1 := by
     have : Nontrivial Kˣ := Finite.one_lt_card_iff_nontrivial.mp (by rw [hunits]; norm_num)
     exact exists_ne 1
@@ -175,7 +178,7 @@ theorem RestHyp.exists_sigma_data (r : RestHyp T Mc M V₁ V₂ Yp I L t) (h113 
     rw [hker] at hz
     have hzV : (z : G) ∈ V₁ := by
       rw [hV₁]
-      exact SBd9.mem_centerOf_iff.mpr hz
+      exact C35Pf.mem_centerOf_iff.mpr hz
     exact Subtype.ext (r.V_sq _ (r.ctx.hyp.decomp.le₁ hzV))
   obtain ⟨F₀, hF₀3, hF₀9, hF₀fix, hF₀C⟩ := SBd18.exists_threeSubgroup ρ hsurj hZc hZ2 E hE9
     hCEgen (φ s) (Φ s) (fun x => hΦ s x) hEfix
@@ -196,7 +199,7 @@ theorem RestHyp.exists_sigma_data (r : RestHyp T Mc M V₁ V₂ Yp I L t) (h113 
     refine ⟨(f₀ : G), ⟨f₀, hf₀, rfl⟩, (z : G), ?_, congrArg Subtype.val hlz⟩
     rw [hV₁]
     rw [hker] at hz
-    exact SBd9.mem_centerOf_iff.mpr hz
+    exact C35Pf.mem_centerOf_iff.mpr hz
 
 theorem RestHyp.exists_core_pair (r : RestHyp T Mc M V₁ V₂ Yp I L t) (h113 : StageLemma14113)
     (hOut : ∀ (K : Type) [Field K] [Finite K] [CharP K 2], Nat.card K = 4 → SBd18.OutFacts K)
@@ -217,7 +220,7 @@ theorem RestHyp.exists_core_pair (r : RestHyp T Mc M V₁ V₂ Yp I L t) (h113 :
   obtain ⟨K, _, _, _, ρ, φ, Φ, Ψ, hK4, hsurj, hker, hφ, hΦ, hΘker, hΘs, hcls, -, htypes⟩ :=
     r.exists_outer_setup h113 hOut hτS hττ hmove hσS hσ2 hcent hσL
   have hV₁ : V₁ = centerOf L := r.V₁_eq_center h113
-  have h3 : ∀ x : Kˣ, x ^ 3 = 1 := LinearThreeFourOuter.units_pow_three hK4
+  have h3 : ∀ x : Kˣ, x ^ 3 = 1 := units_pow_three_of_card_four hK4
   have hτI : τ ∈ I := r.S_le_I hτS
   have hfI : f ∈ I := r.S_le_I hfS
   have hσI : τ * f ∈ I := r.S_le_I hσS
@@ -299,7 +302,7 @@ theorem RestHyp.exists_core_pair (r : RestHyp T Mc M V₁ V₂ Yp I L t) (h113 :
       have hker1 : ((e.symm z : ↥K₀) : ↥L) ∈ ρ.ker := h1
       rw [hker] at hker1
       rw [hzeq, hV₁]
-      exact SBd9.mem_centerOf_iff.mpr hker1
+      exact C35Pf.mem_centerOf_iff.mpr hker1
     · rintro _ ⟨k, hk, rfl⟩
       have h1 := hψfix k hk
       have h2 := hφ x' k
@@ -325,7 +328,7 @@ theorem RestHyp.exists_core_pair (r : RestHyp T Mc M V₁ V₂ Yp I L t) (h113 :
             _ = x * g⁻¹ := by group
         have := hfwd g⁻¹ (I.inv_mem hgI) hginv _ hy
         simpa [mul_assoc] using this
-    · exact (SBd18.card_quot_center_congr e).symm.trans (hcardK.trans hAcard)
+    · exact (card_quot_center_congr e).symm.trans (hcardK.trans hAcard)
   have hτff : τ * f * f = τ := by rw [mul_assoc, hff, mul_one]
   have hfm : ∃ v ∈ V₁, f * v ≠ v * f := by
     obtain ⟨v, hv, hne⟩ := hmove

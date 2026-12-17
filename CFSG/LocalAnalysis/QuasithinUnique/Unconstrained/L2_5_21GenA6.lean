@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21FinAut
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6FactsS6
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19L2pGen
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -22,16 +25,10 @@ theorem surj_D : ∀ c ∈ Core.dLit, ∃ x ∈ P0 ⊓ A6Models.psl29, code x = 
   obtain ⟨x, hx, rfl⟩ := exists_P0_of_code (List.mem_filter.mp hc).1
   exact ⟨x, (mem_D_iff x).mpr (by rw [Core.d_eq]; exact hc), rfl⟩
 
-theorem dLit_nodup : Core.dLit.Nodup := by
-  rw [Core.d_eq]
-  exact Core.p0_nodup.filter _
-
 theorem dLit_length : Core.dLit.length = 8 := by decide +kernel
 
 theorem card_D : Nat.card ↥(P0 ⊓ A6Models.psl29) = 8 :=
   (card_eq_of_code_mem dLit_nodup mem_D_iff surj_D).trans dLit_length
-
-theorem factorization_360 : (360 : ℕ).factorization 2 = 3 := by norm_num [Nat.factorization]
 
 theorem isSylowTwoOf_D : IsSylowTwoOf (P0 ⊓ A6Models.psl29) A6Models.psl29 := by
   refine isSylowTwoOf_of_card_eq inf_le_right
@@ -85,14 +82,6 @@ theorem g17_mem : g17 ∈ A6Models.psl29 := by
   rw [mem_psl29_iff]
   decide +kernel
 
-theorem tSq_mem : A6Models.tSq ∈ A6Models.psl29 := by
-  rw [mem_psl29_iff]
-  decide +kernel
-
-theorem tInv_mem : A6Models.tInv ∈ A6Models.psl29 := by
-  rw [mem_psl29_iff]
-  decide +kernel
-
 theorem g2_comm : g2 * inv3 = inv3 * g2 := by decide
 
 theorem g17_comm : g17 * inv2 = inv2 * g17 := by decide
@@ -111,9 +100,9 @@ theorem psl29_gen {W : Subgroup P10}
   have m17 : g17 ∈ A6Models.psl29 ⊓ Subgroup.centralizer ({inv2} : Set P10) :=
     Subgroup.mem_inf.mpr ⟨g17_mem, Subgroup.mem_centralizer_singleton_iff.mpr g17_comm⟩
   have mSq : A6Models.tSq ∈ A6Models.psl29 ⊓ Subgroup.centralizer ({inv3} : Set P10) :=
-    Subgroup.mem_inf.mpr ⟨tSq_mem, Subgroup.mem_centralizer_singleton_iff.mpr tSq_comm⟩
+    Subgroup.mem_inf.mpr ⟨tSq_mem_psl29, Subgroup.mem_centralizer_singleton_iff.mpr tSq_comm⟩
   have mInv : A6Models.tInv ∈ A6Models.psl29 ⊓ Subgroup.centralizer ({inv4} : Set P10) :=
-    Subgroup.mem_inf.mpr ⟨tInv_mem, Subgroup.mem_centralizer_singleton_iff.mpr tInv_comm⟩
+    Subgroup.mem_inf.mpr ⟨A6Fusion.tInv_mem, Subgroup.mem_centralizer_singleton_iff.mpr tInv_comm⟩
   have h2 : g2 ∈ W := hW inv3 inv3_mem inv3_ne inv3_sq m2
   have h17 : g17 ∈ W := hW inv2 inv2_mem inv2_ne inv2_sq m17
   have hSq : A6Models.tSq ∈ W := hW inv3 inv3_mem inv3_ne inv3_sq mSq
@@ -139,7 +128,7 @@ theorem exists_psl29_equiv : Nonempty (↥A6Models.psl29 ≃* alternatingGroup (
   let ψ' : ↥A6Models.psl29 →* ↥(alternatingGroup (Fin 6)) := ψ.codRestrict _ hev
   have hinj' : Function.Injective ψ' := fun a b h => hinj (congrArg Subtype.val h)
   have hcard : Nat.card ↥(alternatingGroup (Fin 6)) ≤ Nat.card ↥A6Models.psl29 := by
-    rw [card_psl29, card_alternatingGroup_fin_six]
+    rw [card_psl29, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   exact ⟨MulEquiv.ofBijective ψ' (hinj'.bijective_of_nat_card_le hcard)⟩
 
 theorem genStmt_of_sylow_model {A : Type} [Group A] [Finite A] {M Q : Subgroup P10}
@@ -148,7 +137,7 @@ theorem genStmt_of_sylow_model {A : Type} [Group A] [Finite A] {M Q : Subgroup P
       M ⊓ Subgroup.centralizer ({a} : Set P10) ≤ W) → M ≤ W) : GenStmt A := by
   intro D W hD hW
   have : Finite ↥M := Finite.of_equiv A φ.toEquiv
-  have hD1 : IsSylowTwoOf (D.map φ.toMonoidHom) ⊤ := isSylowTwoOf_top_map φ hD
+  have hD1 : IsSylowTwoOf (D.map φ.toMonoidHom) ⊤ := Quasithin.GoldS146R.isSylowTwoOf_map_equiv' φ hD
   set D₁ : Subgroup P10 := (D.map φ.toMonoidHom).map M.subtype with hD₁
   have hD₁M : D₁ ≤ M := Subgroup.map_subtype_le _
   have hD₁S : IsSylowTwoOf D₁ M := by
@@ -226,7 +215,7 @@ theorem a6Gen {G : Type} [Group G] [Finite G] {X D : Subgroup G}
     X ≤ W := by
   obtain ⟨ψ⟩ := exists_psl29_equiv
   have hgen : GenStmt ↥X := genStmt_of_sylow_model (e.trans ψ.symm) isSylowTwoOf_D fun _ hW => psl29_gen hW
-  have hD' := isSylowTwoOf_top_of_subgroupOf hD
+  have hD' := Quasithin.isSylowTwoOf_top_subgroupOf hD
   have hW' : ∀ a ∈ D.subgroupOf X, a ≠ 1 → a ^ 2 = 1 →
       Subgroup.centralizer ({a} : Set ↥X) ≤ W.comap X.subtype := by
     intro a ha ha1 ha2 y hy

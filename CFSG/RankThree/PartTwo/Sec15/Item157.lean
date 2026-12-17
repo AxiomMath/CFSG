@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 import CFSG.RankThree.PartOne.K1214.Basic
 public import CFSG.RankThree.PartTwo.Sec15.HypR
 public import CFSG.RankThree.PartTwo.Sec15.Item15Statements
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -53,20 +54,20 @@ theorem not_dvd_relIndex_sup_of_card {X O : Subgroup G} (hO : ¬ 3 ∣ Nat.card 
 theorem not_dvd_relIndex_sup_of_le_normalizer {X O : Subgroup G} (hO : ¬ 3 ∣ Nat.card O)
     (hXO : X ≤ Subgroup.normalizer (O : Set G)) : ¬ 3 ∣ X.relIndex (X ⊔ O) := by
   refine not_dvd_relIndex_sup_of_card hO ?_
-  have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hXO
+  have h := Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hXO
   rw [sup_comm, inf_comm, mul_comm (Nat.card O)] at h
   exact h
 
 theorem not_dvd_relIndex_sup_of_normalizer_le {X O : Subgroup G} (hO : ¬ 3 ∣ Nat.card O)
     (hOX : O ≤ Subgroup.normalizer (X : Set G)) : ¬ 3 ∣ X.relIndex (X ⊔ O) :=
   not_dvd_relIndex_sup_of_card hO
-    (CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hOX)
+    (Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hOX)
 
 theorem relIndex_sup_dvd_of_le_normalizer {A X L : Subgroup G} (hXL : X ≤ L)
     (hAX : A ≤ Subgroup.normalizer (X : Set G)) (hAL : A ≤ Subgroup.normalizer (L : Set G)) :
     (A ⊔ X).relIndex (A ⊔ L) ∣ X.relIndex L := by
-  have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hAX
-  have h2 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hAL
+  have h1 := Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hAX
+  have h2 := Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hAL
   rw [sup_comm] at h1 h2
   have hle : A ⊔ X ≤ A ⊔ L := sup_le_sup_left hXL A
   have h3 := Subgroup.relIndex_mul_card (A ⊔ X) (A ⊔ L)
@@ -158,7 +159,7 @@ theorem exists_lA_dec_of_isSimpleGroup_img148
       exact ⟨c', hc', hdec, L', hL', ⟨e.symm.trans φ⟩⟩
     · obtain ⟨φ⟩ := hφ
       exact (hA7.false (e.symm.trans φ)).elim
-    · exact (hL3 p f (IsLThreeEpsAt.of_mulEquiv e hL3')).elim
+    · exact (hL3 p f (Main148.isLThreeEpsAt_congr148 e hL3')).elim
     · exact (not_isTripleCover_of_isSimpleGroup hXs hXnab h3A6).elim
     · obtain ⟨φ⟩ := hφ
       exact (hA5.false (e.symm.trans φ)).elim
@@ -185,7 +186,7 @@ theorem exists_lA_dec_of_isSimpleGroup_img148
       calc 2 < 2 ^ 3 := by norm_num
         _ ≤ 2 ^ (3 * n) := Nat.pow_le_pow_right (by norm_num) (by omega)
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact (hL3 2 (3 * n) (IsLThreeEpsAt.of_mulEquiv e (isLThreeEpsAt_of_isoLThreePi hq hiso))).elim
+    exact (hL3 2 (3 * n) (Main148.isLThreeEpsAt_congr148 e (isLThreeEpsAt_of_isoLThreePi hq hiso))).elim
   ·
     obtain ⟨hφ, -⟩ := h6
     obtain ⟨φ⟩ := hφ
@@ -219,7 +220,7 @@ theorem exists_lA_dec_of_isSimpleGroup_img148
     have key : ∀ J : Subgroup G, J ≤ Y → img148 A Y J = ⊥ →
         ∀ p f : ℕ, IsZ3PGLThreeAt ↥(img148 A Y (J ⊔ A)) p f → False := by
       intro J hJY hJ p f hZ
-      rw [img148_sup (hJY.trans le_sup_left) hAle, hJ, bot_sup_eq] at hZ
+      rw [Sec14.img148_sup (hJY.trans le_sup_left) hAle, hJ, bot_sup_eq] at hZ
       obtain ⟨a, b, hab⟩ := hPGL _ p f hZ
       exact hab (img148_comm hAab a b)
     rcases hbot with h | h
@@ -314,3 +315,30 @@ theorem rank3II_15_7_of
     rank3II_15_1_of h134 h135 h48 h415 hJ2c h.toSec14Std hY4
 
 end CFSG.RankThree.PartTwo.Sec15
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec15.Proof1515
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec14
+open CFSG.GH74.GLS
+variable {G : Type} [Group G] [Finite G]
+
+public theorem three_dvd_card_of_mem_scriptY4 {A Y : Subgroup G} {LB : Subgroup G → Subgroup G}
+    (hY : Y ∈ scriptY4 A LB) : 3 ∣ Nat.card (↥Y ⧸ CFSG.pCore 2 ↥Y) := by
+  have hO2 : CFSG.pCore 2 ↥Y ≠ ⊤ := by
+    intro h2
+    obtain ⟨-, -, -, -, hs, -⟩ := hY
+    have hnt := hs.toNontrivial
+    obtain ⟨x, hx⟩ := exists_ne (1 : (↥Y ⧸ CFSG.pCore 2 ↥Y) ⧸
+      Subgroup.center (↥Y ⧸ CFSG.pCore 2 ↥Y))
+    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective x
+    obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective x
+    apply hx
+    rw [(QuotientGroup.eq_one_iff y).mpr (h2 ▸ Subgroup.mem_top y)]
+    rfl
+  exact three_dvd_card_quotient_of_eq_oPrimeResidualOf hY.2.1 (CFSG.pCore 2 ↥Y) hO2
+
+end CFSG.RankThree.PartTwo.Sec15.Proof1515

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SmithB45MatIndM23Amal
 public import CFSG.Quasithin.Background.SmithB45MatIndRealize
 public import CFSG.Quasithin.Background.SmithB45MatIndM23Frob
+import CFSG.Shared.Quasithin.Background.FFC4Real
 
 public section
 
@@ -20,8 +21,9 @@ theorem forall_of_gens23
   have : Finite ↥mog23 := Subgroup.instFiniteSubtypeMem mog23
   refine forall_of_closure closure_m23g (fun g => ∀ s, Ψ (Matrix.toLin' (mulAutMat n (R g)) s) =
     ρ g (Ψ s)) (fun s => ?_) (fun s ⟨z, hz⟩ => hz ▸ h z) (fun g g' hg hg' s => ?_)
-  · rw [map_one, map_one, Matrix.toLin'_one, map_one, LinearMap.id_apply, one_apply_eq_self]
-  · rw [map_mul, map_mul, Matrix.toLin'_mul, LinearMap.comp_apply, hg,
+  · rw [map_one, map_one, Matrix.toLin'_apply', Matrix.mulVecLin_one, map_one, LinearMap.id_apply, one_apply_eq_self]
+  · rw [map_mul, map_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul, LinearMap.comp_apply,
+      ← Matrix.toLin'_apply' (mulAutMat n (R g)), ← Matrix.toLin'_apply' (mulAutMat n (R g')), hg,
       hg', map_mul, mul_apply_eq_comp]
 
 theorem m23_conclude
@@ -102,7 +104,7 @@ theorem lin_m23Xcol_code
 
 theorem lin_m23Xcol_one
     (z : Bool) (k : ℕ) (g : G22) : lin 1 (m23Xcol 0 z k) = Matrix.toLin' (rep1 g) := by
-  rw [show rep1 g = 1 from rfl, Matrix.toLin'_one]
+  rw [show rep1 g = 1 from rfl, Matrix.toLin'_apply', Matrix.mulVecLin_one]
   exact lin_eq_id fun j hj => by
     have : j = 0 := by omega
     subst this
@@ -132,7 +134,7 @@ theorem m23_binary_small36
     rw [matrixBaseChange_apply, RingHom.coe_id, Matrix.map_id] at h1
     change ((e.symm (Matrix.toLin' (m22Rep4 i g) v) : Y.toSubmodule) : X) =
       ρ (iota22 g) ((e.symm v : Y.toSubmodule) : X)
-    rw [Matrix.toLin'_apply, h1]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, h1]
     rfl
   have hψ0 : ψ ≠ 0 := by
     intro h
@@ -206,17 +208,17 @@ theorem mathieuSmallIrr23_holds :
     obtain ⟨φ, hφ⟩ := exists_map_congrHom_eq_range' hV θ (rhoC11 mog23 inf_le_left) e.symm
       fun g v => by
         have h1 := he g (e.symm v)
-        rw [LinearEquiv.apply_symm_apply, Matrix.toLin'_apply] at h1
+        rw [LinearEquiv.apply_symm_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h1
         rw [← autRepOfG_apply, ← h1, LinearEquiv.symm_apply_apply]
     obtain ⟨x, hx⟩ := code23_rhoC11
-    exact ⟨x, realizes_of_map_congrHom φ hφ hx⟩
+    exact ⟨x, M12.realizes_of_map_congrHom φ hφ hx⟩
   · right
     obtain ⟨φ, hφ⟩ := exists_map_congrHom_eq_range' hV θ (rho11 mog23 inf_le_left) e.symm
       fun g v => by
         have h1 := he g (e.symm v)
-        rw [LinearEquiv.apply_symm_apply, Matrix.toLin'_apply] at h1
+        rw [LinearEquiv.apply_symm_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at h1
         rw [← autRepOfG_apply, ← h1, LinearEquiv.symm_apply_apply]
     obtain ⟨x, hx⟩ := cocode23_rho11
-    exact ⟨x, realizes_of_map_congrHom φ hφ hx⟩
+    exact ⟨x, M12.realizes_of_map_congrHom φ hφ hx⟩
 
 end CFSG.Quasithin

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.Foote5Basic
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5Inputs
 public import CFSG.GH74.Conclusion
 import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCF23SocOdd
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public noncomputable section
 
@@ -12,21 +13,6 @@ namespace CFSG.ComponentClassification.Foote5
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ComponentClassification.UnbalancedCorr CFSG.ComponentClassification.FooteLit
   CFSG.ABGLocalTools
-
-theorem oddLieType_of_lieModel_ne_two {X : Type} [Group X]
-    {t : Assembly.LowTwoRank.StatedLieTag} {n p f : ℕ} (hm : Blueprint.LieModel X t n p f)
-    (hp : p.Prime) (hp2 : p ≠ 2) : Blueprint.OddLieType X :=
-  CFSG.ComponentClassification.GSThmB.Soc.oddLieType_of_lieModel hm hp hp2
-
-theorem ne_two_of_pow_mod_four {p f : ℕ} (hf : 1 ≤ f) (h : p ^ f % 4 = 3 ∨ p ^ f % 4 = 1) :
-    p ≠ 2 := by
-  rintro rfl
-  obtain ⟨g, rfl⟩ : ∃ g, f = g + 1 := ⟨f - 1, by omega⟩
-  rcases g with _ | g
-  · simp at h
-  · have : 2 ^ (g + 1 + 1) = 4 * 2 ^ g := by ring
-    rw [this] at h
-    omega
 
 @[expose] def MacWilliamsStatement : Prop :=
   ∀ (S : Type) [Group S] [Finite S], IsPGroup 2 S →
@@ -40,7 +26,7 @@ theorem gen4_of_isSylowOf {T : Subgroup G} (hT : IsSylowOf 2 T ⊤)
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro P hP
-  obtain ⟨k, -, hk⟩ := exists_conj_le_of_isSylowOf hT (le_top : P ≤ ⊤) hP
+  obtain ⟨k, -, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hT (le_top : P ≤ ⊤) hP
   set U := P.map (MulAut.conj k⁻¹).toMonoidHom with hUdef
   have hU : U ≤ T := by
     rintro _ ⟨e, he, rfl⟩
@@ -66,7 +52,7 @@ include h
 
 theorem nonabelian : ∃ a b : G, a * b ≠ b * a := by
   have hq := isQuasisimple_quotient_of_isPComponent h.zL.2.1 h.zL.2.2
-  obtain ⟨a, b, hab⟩ := exists_mul_ne_mul_of_isQuasisimple hq
+  obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq
   obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
   obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
   refine ⟨a, b, fun hab' => hab ?_⟩

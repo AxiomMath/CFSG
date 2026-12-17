@@ -1,6 +1,8 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.Quadratic.Thompson
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.SignalizerFunctorTheorem.Glauberman.Basic
 
 public section
 
@@ -12,18 +14,6 @@ section CoprimeKernel
 
 variable {H : Type*} [Group H] {K : Type*} [Group K]
 
-private theorem lift_inf_eq_bot {q : ℕ} {Y N : Subgroup H} (hY : IsPGroup q Y)
-    (hN : Nat.Coprime q (Nat.card N)) : Y ⊓ N = ⊥ := by
-  rw [eq_bot_iff]
-  rintro z ⟨hzY, hzN⟩
-  obtain ⟨k, hk⟩ := hY ⟨z, hzY⟩
-  have hk' : z ^ (q ^ k) = 1 := congrArg Subtype.val hk
-  have h1 : orderOf z ∣ q ^ k := orderOf_dvd_of_pow_eq_one hk'
-  have h2 : orderOf z ∣ Nat.card N := Subgroup.orderOf_dvd_natCard N hzN
-  have h3 : orderOf z ∣ Nat.gcd (q ^ k) (Nat.card N) := Nat.dvd_gcd h1 h2
-  rw [(Nat.Coprime.pow_left k hN).gcd_eq_one] at h3
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_one h3)
-
 private theorem lift_inj_on {q : ℕ} (psi : H →* K) {Y : Subgroup H} (hY : IsPGroup q Y)
     (hkc : Nat.Coprime q (Nat.card psi.ker)) :
     ∀ x ∈ Y, ∀ y ∈ Y, psi x = psi y → x = y := by
@@ -31,7 +21,7 @@ private theorem lift_inj_on {q : ℕ} (psi : H →* K) {Y : Subgroup H} (hY : Is
   have hmem : x⁻¹ * y ∈ Y ⊓ psi.ker :=
     ⟨Y.mul_mem (Y.inv_mem hx) hy,
       MonoidHom.mem_ker.mpr (by rw [map_mul, map_inv, hxy, inv_mul_cancel])⟩
-  rw [lift_inf_eq_bot hY hkc] at hmem
+  rw [pGroup_inf_eq_bot_of_coprime hY hkc] at hmem
   have := Subgroup.mem_bot.mp hmem
   rw [inv_mul_eq_one] at this
   exact this
@@ -78,7 +68,7 @@ private theorem lift_inf_centralizer [Finite H] {q : ℕ} (hq : q.Prime) (psi : 
       have := Subgroup.mem_centralizer_iff.mp hx.2 (psi y) (Subgroup.mem_map_of_mem psi hy)
       rw [map_mul, map_mul, map_mul, map_inv, map_inv, ← this]
       group
-    rw [lift_inf_eq_bot hY hkc] at hc
+    rw [pGroup_inf_eq_bot_of_coprime hY hkc] at hc
     have := Subgroup.mem_bot.mp hc
     rw [mul_inv_eq_one] at this
     exact (mul_inv_eq_iff_eq_mul.mp this).symm
@@ -146,9 +136,6 @@ private theorem lift_exists_surj (psi : H →* K) {S : Subgroup H} {Db : Subgrou
   obtain ⟨s, hs, hsb⟩ := hDS b.2
   exact ⟨⟨s, hs, Subgroup.mem_comap.mpr (by rw [hsb]; exact b.2)⟩, Subtype.ext hsb⟩
 
-private theorem lift_elem_map {p : ℕ} (f : H →* K) {E : Subgroup H} (hE : IsElemAbelian p E) :
-    IsElemAbelian p (E.map f) := CFSG.Open.IsElemAbelian.map hE _
-
 private theorem lift_elem_comap {p : ℕ} {f : K →* H} (hf : Function.Injective f) {E : Subgroup H}
     (hE : IsElemAbelian p E) : IsElemAbelian p (E.comap f) := by
   obtain ⟨hcomm, hpow⟩ := hE
@@ -189,9 +176,6 @@ open CFSG.SignalizerFunctor.Helpers
 
 variable {G : Type*} [Group G]
 
-private theorem lift_primeCoreIn_le (π : Set ℕ) (U : Subgroup G) : primeCoreIn π U ≤ U :=
-  Subgroup.map_subtype_le _
-
 private theorem lift_primeCoreIn_normal (π : Set ℕ) (U : Subgroup G) :
     ((primeCoreIn π U).subgroupOf U).Normal := by
   have h : (primeCoreIn π U).subgroupOf U = primeSetCore (GroupType := U) π :=
@@ -199,7 +183,7 @@ private theorem lift_primeCoreIn_normal (π : Set ℕ) (U : Subgroup G) :
   rw [h]
   exact prime_set_core_normal π
 
-private theorem lift_primeCoreIn_cop [Finite G] {q : ℕ} (hq : q.Prime) (U : Subgroup G) :
+public theorem lift_primeCoreIn_cop [Finite G] {q : ℕ} (hq : q.Prime) (U : Subgroup G) :
     Nat.Coprime q (Nat.card (primeCoreIn ({q}ᶜ : Set ℕ) U)) := by
   have hcard : Nat.card (primeCoreIn ({q}ᶜ : Set ℕ) U) =
       Nat.card (primeSetCore (GroupType := U) ({q}ᶜ : Set ℕ)) :=
@@ -311,7 +295,7 @@ private theorem LiftSetup.reduced [Finite H] [Finite K] (h : LiftSetup q r psi U
 
 private theorem LiftSetup.core_bar [Finite H] [Finite K] (h : LiftSetup q r psi U A T) :
     primeCoreIn ({q}ᶜ : Set ℕ) (U.map psi) = ⊥ :=
-  h.reduced.noCore _ (lift_primeCoreIn_le _ _) (lift_primeCoreIn_normal _ _)
+  h.reduced.noCore _ (Steps678.primeCoreIn_le _ _) (lift_primeCoreIn_normal _ _)
     (lift_primeCoreIn_cop h.prime_q _)
 
 private theorem LiftSetup.thompsonJ_eq [Finite H] (h : LiftSetup q r psi U A T) :
@@ -378,7 +362,7 @@ private theorem lift_three_core [Finite H] [Finite K] {r : ℕ} {psi : H →* K}
     reduced_three h.reduced (fun hfac => hnot (h.factor_of_bar hfac))
   have hA3 := h.bar_centralizer_A
   obtain ⟨W, hWS, hWpg, hWmap, hWinj⟩ := lift_exists_pgroup h.prime_q psi h.ker_cop
-    (CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup 3 Wb hWe)
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup 3 Wb hWe)
     (by rw [hA3]; exact hWb)
   obtain ⟨D, hDS, f, hf⟩ := lift_exists_surj psi (S := U ⊓ Subgroup.centralizer (A : Set H))
     (Db := Db) (by rw [hA3]; exact hDb)
@@ -399,7 +383,7 @@ private theorem lift_two_core [Finite H] [Finite K] {r : ℕ} {psi : H →* K} {
     reduced_two h.reduced (fun hfac => hnot (h.factor_of_bar hfac))
   have hA3 := h.bar_centralizer_A
   obtain ⟨W, hWS, hWpg, hWmap, hWinj⟩ := lift_exists_pgroup h.prime_q psi h.ker_cop
-    (CFSG.SignalizerFunctor.Helpers.elementary_abelian_isPGroup 2 Wb hWe)
+    (RankThreeCoreUniqueness.Helpers.elementary_isPGroup 2 Wb hWe)
     (by rw [hA3]; exact hWb)
   have hAW : A ≤ Subgroup.normalizer (W : Set H) := by
     rw [Subgroup.le_normalizer_iff]
@@ -511,12 +495,6 @@ private theorem lift_map_inf_normalizer (hi : Function.Injective i) (U X : Subgr
   rw [Subgroup.map_inf _ _ _ hi, lift_map_normalizer_eq hi, ← inf_assoc,
     inf_eq_left.mpr (Subgroup.map_le_range i U)]
 
-private theorem lift_map_inf_centralizer (hi : Function.Injective i) (U X : Subgroup H) :
-    (U ⊓ Subgroup.centralizer (X : Set H)).map i =
-      U.map i ⊓ Subgroup.centralizer (X.map i : Set G) := by
-  rw [Subgroup.map_inf _ _ _ hi, lift_map_centralizer_eq hi, ← inf_assoc,
-    inf_eq_left.mpr (Subgroup.map_le_range i U)]
-
 end InjMap
 
 section Reduce
@@ -526,12 +504,6 @@ open CFSG.SignalizerFunctor.Helpers
 universe u
 
 variable {G : Type u} [Group G] [Finite G]
-
-private theorem lift_le_normalizer_primeCoreIn (π : Set ℕ) {A U : Subgroup G}
-    (h : A ≤ Subgroup.normalizer (U : Set G)) :
-    A ≤ Subgroup.normalizer (primeCoreIn π U : Set G) := by
-  have : (primeSetCore (GroupType := U) π).Characteristic := prime_set_core_characteristic π
-  exact characteristic_subgroup_map_normalized A U h (primeSetCore (GroupType := U) π)
 
 private theorem lift_isSylowOf_iff {q : ℕ} (hq : q.Prime) {T U : Subgroup G} :
     IsSylowOf q T U ↔ T ≤ U ∧ Nat.card T = q ^ (Nat.card U).factorization q := by
@@ -573,10 +545,10 @@ private theorem lift_reduce {q r : ℕ} (hq : q.Prime) (hr : r.Prime) {U A T : S
       U ≤ P ∧ A ≤ P ∧ T ≤ P ∧ psi.ker = (primeCoreIn ({q}ᶜ : Set ℕ) U).subgroupOf P ∧
       LiftSetup q r psi (U.subgroupOf P) (A.subgroupOf P) (T.subgroupOf P) := by
   set N := primeCoreIn ({q}ᶜ : Set ℕ) U
-  have hNU : N ≤ U := lift_primeCoreIn_le _ _
+  have hNU : N ≤ U := Steps678.primeCoreIn_le _ _
   have hUP : U ≤ Subgroup.normalizer (N : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hNU).mp (lift_primeCoreIn_normal _ _)
-  have hAP : A ≤ Subgroup.normalizer (N : Set G) := lift_le_normalizer_primeCoreIn _ hAU
+  have hAP : A ≤ Subgroup.normalizer (N : Set G) := Steps678.le_normalizer_primeCoreIn _ hAU
   have hTU : T ≤ U := ((lift_isSylowOf_iff hq).mp hT).1
   have hNP : N ≤ Subgroup.normalizer (N : Set G) := Subgroup.le_normalizer
   refine ⟨Subgroup.normalizer (N : Set G), ↥(Subgroup.normalizer (N : Set G)) ⧸
@@ -640,12 +612,6 @@ private theorem lift_map_centralizer_omega (q : ℕ) {P U T : Subgroup G} (hUP :
     map_omegaCenter q P.subtype (fun x _ y _ h => P.subtype_injective h),
     Subgroup.map_subgroupOf_eq_of_le hUP, Subgroup.map_subgroupOf_eq_of_le hTP]
 
-private theorem lift_map_centralizer_A {P U A : Subgroup G} (hUP : U ≤ P) (hAP : A ≤ P) :
-    (U.subgroupOf P ⊓ Subgroup.centralizer (A.subgroupOf P : Set P)).map P.subtype =
-      U ⊓ Subgroup.centralizer (A : Set G) := by
-  rw [lift_map_inf_centralizer P.subtype_injective, Subgroup.map_subgroupOf_eq_of_le hUP,
-    Subgroup.map_subgroupOf_eq_of_le hAP]
-
 private theorem lift_factorizable_of_subgroupOf (q : ℕ) {P U T : Subgroup G} (hUP : U ≤ P)
     (hTP : T ≤ P)
     (h : (primeCoreIn ({q}ᶜ : Set ℕ) U).subgroupOf P ⊔
@@ -656,7 +622,7 @@ private theorem lift_factorizable_of_subgroupOf (q : ℕ) {P U T : Subgroup G} (
   have key := congrArg (Subgroup.map P.subtype) h
   rw [Subgroup.map_sup, Subgroup.map_sup, lift_map_normalizer_J q hUP hTP,
     lift_map_centralizer_omega q hUP hTP,
-    Subgroup.map_subgroupOf_eq_of_le ((lift_primeCoreIn_le _ _).trans hUP),
+    Subgroup.map_subgroupOf_eq_of_le ((Steps678.primeCoreIn_le _ _).trans hUP),
     Subgroup.map_subgroupOf_eq_of_le hUP] at key
   exact key
 
@@ -722,7 +688,7 @@ theorem lift_generation {q r : ℕ} (hq : q.Prime) (hr : r.Prime)
   have key := congrArg (Subgroup.map P.subtype) (lift_generation_core h)
   rw [hker, Subgroup.map_sup, Subgroup.map_sup, Subgroup.map_sup, lift_map_normalizer_J q hUP hTP,
     lift_map_centralizer_omega q hUP hTP, lift_map_centralizer_A hUP hAP,
-    Subgroup.map_subgroupOf_eq_of_le ((lift_primeCoreIn_le _ _).trans hUP),
+    Subgroup.map_subgroupOf_eq_of_le ((Steps678.primeCoreIn_le _ _).trans hUP),
     Subgroup.map_subgroupOf_eq_of_le hUP] at key
   exact key
 

@@ -20,7 +20,7 @@ theorem innerPlaneBalance_three_B_orth (r : ℕ) (q : TauCeti.PrimePower)
     InnerPlaneBalance 3 (Cat ⟨.B r q, hv⟩) := by
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   set F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.B r q, hv⟩) with hF
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card F = q.p ^ q.exponent :=
     card_fixedField_validIndex_orth ⟨.B r q, hv⟩ r q (Or.inl rfl)
   have hqc : q.card = q.p ^ q.exponent := TauCeti.PrimePower.card_def q
@@ -69,7 +69,7 @@ private theorem innerPlaneBalance_three_D_four (q : TauCeti.PrimePower)
     InnerPlaneBalance 3 (Cat ⟨.D 4 q, hv⟩) := by
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   set F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D 4 q, hv⟩) with hF
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card F = q.p ^ q.exponent :=
     card_fixedField_validIndex_orth ⟨.D 4 q, hv⟩ 4 q (Or.inr (Or.inl rfl))
   have hqc : q.card = q.p ^ q.exponent := TauCeti.PrimePower.card_def q
@@ -106,7 +106,7 @@ private theorem innerPlaneBalance_three_D_ge_five (r : ℕ) (q : TauCeti.PrimePo
     InnerPlaneBalance 3 (Cat ⟨.D r q, hv⟩) := by
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   set F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) with hF
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card F = q.p ^ q.exponent :=
     card_fixedField_validIndex_orth ⟨.D r q, hv⟩ r q (Or.inr (Or.inl rfl))
   have hqc : q.card = q.p ^ q.exponent := TauCeti.PrimePower.card_def q
@@ -161,7 +161,7 @@ theorem innerPlaneBalance_three_twistedD (r : ℕ) (q : TauCeti.PrimePower)
     ((TauCeti.LieTypeIndex.valid_iff _).mp hv).1
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   set F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) with hF
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card F = q.p ^ q.exponent :=
     card_fixedField_validIndex_orth ⟨.twistedD r q, hv⟩ r q (Or.inr (Or.inr rfl))
   have hqc : q.card = q.p ^ q.exponent := TauCeti.PrimePower.card_def q

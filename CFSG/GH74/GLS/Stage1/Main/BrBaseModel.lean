@@ -2,6 +2,10 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Main.BrBaseFour
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -14,19 +18,6 @@ open scoped Pointwise
 section ModelSylow
 
 variable {Gs : Type} [Group Gs] [Finite Gs]
-
-omit [Finite Gs] in
-theorem isPGroup_zpowers_of_pow_four {x : Gs} (hx : x ^ 4 = 1) : IsPGroup 2 ↥(zpowers x) := by
-  intro g
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 g.2
-  refine ⟨2, ?_⟩
-  apply Subtype.ext
-  show (g : Gs) ^ (2 ^ 2) = 1
-  have h4 : (x ^ k) ^ (4 : ℕ) = (x ^ (4 : ℕ)) ^ k := by
-    rw [← zpow_natCast (x ^ k) 4, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast]
-  rw [← hk]
-  show (x ^ k) ^ (4 : ℕ) = 1
-  rw [h4, hx, one_zpow]
 
 omit [Finite Gs] in
 theorem mem_normalizer_zpowers_quat {a b z' : Gs} (haa : a * a = z') (hsq : z' * z' = 1)
@@ -86,8 +77,8 @@ theorem quat_pair_in_sylow {q : ℕ} (hodd : Odd q) {z' : Gs} {S' E₁ E₂ : Su
       _ = z' * z' := by rw [hbb]
       _ = 1 := hz'sq
   have hQp : IsPGroup 2 ↥(zpowers b₀ ⊔ zpowers a₀) :=
-    IsPGroup.to_sup_of_normal_right' (isPGroup_zpowers_of_pow_four hb4)
-      (isPGroup_zpowers_of_pow_four ha4)
+    IsPGroup.to_sup_of_normal_right' (burnsideA315y_isPGroup_zpowers hb4)
+      (burnsideA315y_isPGroup_zpowers ha4)
       (Subgroup.zpowers_le.2 (mem_normalizer_zpowers_quat haa hz'sq hba hz'a))
   have hQE : zpowers b₀ ⊔ zpowers a₀ ≤ E₁ :=
     sup_le (Subgroup.zpowers_le.2 hb₀) (Subgroup.zpowers_le.2 ha₀)
@@ -110,7 +101,7 @@ theorem quat_pair_in_sylow {q : ℕ} (hodd : Odd q) {z' : Gs} {S' E₁ E₂ : Su
     intro y hy
     rw [hEz] at hy
     obtain ⟨e₁, he₁, e₂, he₂, rfl⟩ :=
-      CFSG.GH74.GLS.Stage1.Thm3.Sec8.Basic.mem_sup_of_commute' hcomm hy
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hy
     have h1 : e₁ ∈ normalizer (E₁ : Set Gs) := Subgroup.le_normalizer he₁
     have h2 : e₂ ∈ normalizer (E₁ : Set Gs) := by
       apply Subgroup.centralizer_le_normalizer
@@ -157,7 +148,7 @@ theorem swap_case_false {z' u a : Gs} {S' E₁ E₂ : Subgroup Gs} (hinter : E�
     (hcomm : ∀ x ∈ S', x * u * x⁻¹ = u ∨ x * u * x⁻¹ = u * z') : False := by
   have hnotz : a ∉ zpowers z' := by
     intro hmem
-    rcases eq_one_or_eq_of_mem_zpowers_sq hsq hmem with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hsq hmem with h | h
     · rw [h, mul_one] at haa
       exact hz'1 haa.symm
     · rw [h, hsq] at haa
@@ -253,7 +244,7 @@ theorem fix_case_false
     exact hu
   obtain ⟨p, hp, r, hr, hpr⟩ := Set.mem_mul.1 hu'
   have hpEz : p ∈ IVK.Ez z' := hp.2
-  rcases eq_one_or_eq_of_mem_zpowers_sq hw2 hr with hr1 | hrw
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hw2 hr with hr1 | hrw
   · exfalso
     apply huE
     rw [← hpr, hr1, mul_one]
@@ -261,7 +252,7 @@ theorem fix_case_false
   rw [hrw] at hpr
   rw [hEz] at hpEz
   obtain ⟨e₁, he₁, e₂, he₂, hpe⟩ :=
-    CFSG.GH74.GLS.Stage1.Thm3.Sec8.Basic.mem_sup_of_commute' hcommE hpEz
+    HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommE hpEz
   have hu_eq : u = e₁ * e₂ * w' := by rw [← hpr, hpe]
   have hact : ∀ x ∈ E₁, u * x * u⁻¹ = (e₁ * w') * x * (e₁ * w')⁻¹ := by
     intro x hx
@@ -304,7 +295,7 @@ theorem fix_case_false
     exact Iff.rfl
   have hnotz : ∀ g : Gs, g * g = z' → g ∉ zpowers z' := by
     intro g hg hmem
-    rcases eq_one_or_eq_of_mem_zpowers_sq hsq hmem with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hsq hmem with h | h
     · rw [h, mul_one] at hg
       exact hz'1 hg.symm
     · rw [h, hsq] at hg
@@ -341,7 +332,7 @@ theorem fix_case_false
     rw [hx, hy, QuotientGroup.eq] at h
     have h' : a⁻¹ * b ∈ zpowers z' := h
     have hcab : b * a = a * b := by
-      rcases eq_one_or_eq_of_mem_zpowers_sq hsq h' with h1 | h1
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hsq h' with h1 | h1
       · have hb' : b = a := by
           calc b = a * (a⁻¹ * b) := by group
             _ = a := by rw [h1, mul_one]
@@ -460,7 +451,7 @@ theorem model_normal_four_le
   have huC : u ∈ centralizer ({z'} : Set Gs) :=
     Subgroup.mem_centralizer_singleton_iff.2 (hz'c u huS)
   rcases conj_perm hq₁ hq₂ hD.Ez_eq hD.comm_E huC with hfix | hswap
-  · have hunorm : u ∈ normalizer (E₁ : Set Gs) := mem_normalizer_of_map_eq hfix
+  · have hunorm : u ∈ normalizer (E₁ : Set Gs) := mem_normalizer_of_map_conj_eq_self hfix
     by_cases hw1 : w' = 1
     · apply huE
       have hh : u ∈ normalizer (E₁ : Set Gs) ⊓ S' := ⟨hunorm, huS⟩

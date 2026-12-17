@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.FS81.D6ModelGen
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1OmCFrame
 public import CFSG.Monster.B.Recog.GenericTrianglePresentation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -49,9 +50,6 @@ theorem coe_conj_rotGL_genGL (i : Fin 6) {a b : Fin 6} (hab : a ≠ b) (P : Fins
       Matrix (Fin 6 ⊕ Fin 6) (Fin 6 ⊕ Fin 6) (ZMod 2))
       = rotMat i * genMat a b P * (rotMat i * rotMat i) := by
   rw [Units.val_mul, Units.val_mul, coe_genGL, coe_rotGL_inv, coe_rotGL]
-
-theorem lin_injective : Function.Injective lin :=
-  (CFSG.ClassicalGroups.Orthogonal.toLinEquiv (Fin 6 ⊕ Fin 6) (ZMod 2)).injective
 
 theorem frameRot_eq_lin_rotGL (i : Fin 6) : frameRot i = lin (rotGL i) := by
   have hp : MinusPair Q12 (framePair i).1 (framePair i).2 :=
@@ -177,33 +175,13 @@ theorem conj_rootL_mem {a b : Fin 6} (hab : a ≠ b) (P : Finset (Fin 6)) (i : F
     ∀ z ∈ rootL {a, b} P, frameRot i * z * (frameRot i)⁻¹ ∈ rootL {a, b} P := by
   intro z hz
   rw [rootL_eq_closure hab P] at hz ⊢
-  refine CFSG.Glauberman.conj_mem_closure (frameRot i) z hz ?_
+  refine chapter2_claim15_conj_mem_closure (frameRot i) z hz ?_
   intro w hw
   rcases hw with rfl | rfl
   · rw [frameRot_eq_lin_rotGL i, ← map_inv, ← map_mul, ← map_mul]
     exact lin_mem_closure_of_mat hab P h1 (coe_conj_rotGL_genGL i hab P)
   · rw [frameRot_eq_lin_rotGL i, ← map_inv, ← map_mul, ← map_mul]
     exact lin_mem_closure_of_mat hab P h2 (coe_conj_rotGL_genGL i hab.symm P)
-
-theorem node_zero : node 0 = rootL ({0, 1} : Finset (Fin 6)) ∅ := by
-  unfold node
-  rw [show plusNodeSet 6 0 = ({0, 1} : Finset (Fin 6)) from by decide,
-    show plusNodeFlip 6 0 = (∅ : Finset (Fin 6)) from by decide]
-
-theorem node_two : node 2 = rootL ({2, 3} : Finset (Fin 6)) ∅ := by
-  unfold node
-  rw [show plusNodeSet 6 2 = ({2, 3} : Finset (Fin 6)) from by decide,
-    show plusNodeFlip 6 2 = (∅ : Finset (Fin 6)) from by decide]
-
-theorem node_four : node 4 = rootL ({4, 5} : Finset (Fin 6)) ∅ := by
-  unfold node
-  rw [show plusNodeSet 6 4 = ({4, 5} : Finset (Fin 6)) from by decide,
-    show plusNodeFlip 6 4 = (∅ : Finset (Fin 6)) from by decide]
-
-theorem node_five : node 5 = rootL ({4, 5} : Finset (Fin 6)) {5} := by
-  unfold node
-  rw [show plusNodeSet 6 5 = ({4, 5} : Finset (Fin 6)) from by decide,
-    show plusNodeFlip 6 5 = ({5} : Finset (Fin 6)) from by decide]
 
 theorem frameRot_conj_node0 (i : Fin 6) :
     ∀ z ∈ node 0, frameRot i * z * (frameRot i)⁻¹ ∈ node 0 := by

@@ -12,24 +12,6 @@ open CFSG.Assembly.RankThreeEven (projSL projSU)
 open CFSG.LocalAnalysis.ComponentInitial (SchreierFor)
 
 
-theorem ys03_I02_isComponent_eq_of_le {X : Type} [Group X] [Finite X] {T S : Subgroup X}
-    (hT : CFSG.IsComponent T) (hS : CFSG.IsComponent S) (hTS : T ≤ S) : T = S := by
-  by_contra hne
-  rcases CFSG.LocalCores.distinct_components_commute hT hS with hEq | hcomm
-  · exact hne hEq
-  · have hTC : T ≤ Subgroup.centralizer (S : Set X) :=
-      Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm
-    have hcomm_T : ∀ x y : T, x * y = y * x := by
-      intro x y
-      apply Subtype.ext
-      have h1 := Subgroup.mem_centralizer_iff.mp (hTC x.2) (y : X) (hTS y.2)
-      simp only [Subgroup.coe_mul]
-      exact h1.symm
-    rcases hT.1 with ⟨_, _, a, b, hab⟩
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-    exact hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hcomm_T x y])
-
 open scoped commutatorElement in
 theorem ys03_I02_le_of_le_sup_commute {X : Type} [Group X] {S E I : Subgroup X}
     (hSE : ∀ s ∈ S, ∀ e ∈ E, s * e = e * s)

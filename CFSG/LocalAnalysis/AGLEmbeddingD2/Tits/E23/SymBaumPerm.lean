@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS.SymNatNormalizer
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.NQCoreP134X27Cfg
 public import CFSG.Quasithin.Vol2.F134LieL3
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -121,22 +122,6 @@ theorem mem_upperTriangular_of_le27 [Finite K] [CharP K 2] {Q : Subgroup (projec
   intro i j hij
   fin_cases i <;> fin_cases j <;> simp_all
 
-theorem proj_commutator_mem {g h : SL(3, K)} (hg : g ∈ upperTriangular 3 K)
-    (hh : h ∈ upperTriangular 3 K) :
-    proj 3 K (g * h * g⁻¹ * h⁻¹) ∈ projUnitriangular 3 K := by
-  have hm : g * h * g⁻¹ * h⁻¹ ∈ upperTriangular 3 K :=
-    mul_mem (mul_mem (mul_mem hg hh) (inv_mem hg)) (inv_mem hh)
-  have hd : ∀ i : Fin 3, ((g * h * g⁻¹ * h⁻¹ : SL(3, K)) : Matrix (Fin 3) (Fin 3) K) i i = 1 := by
-    intro i
-    have he : (⟨g * h * g⁻¹ * h⁻¹, hm⟩ : upperTriangular 3 K) =
-        ⟨g, hg⟩ * ⟨h, hh⟩ * (⟨g, hg⟩)⁻¹ * (⟨h, hh⟩)⁻¹ := rfl
-    have h1 : diagUnit i (⟨g * h * g⁻¹ * h⁻¹, hm⟩ : upperTriangular 3 K) = 1 := by
-      rw [he, map_mul, map_mul, map_mul, map_inv, map_inv, mul_comm (diagUnit i ⟨g, hg⟩),
-        mul_assoc, mul_assoc, mul_inv_cancel_left, mul_inv_cancel]
-    have h2 := congrArg (fun u : Kˣ => (u : K)) h1
-    simpa [coe_diagUnit] using h2
-  exact proj_mem_projUnitriangular hm ((hd 0).trans (hd 1).symm) ((hd 1).trans (hd 2).symm)
-
 theorem false_of_x27Config {A : Type} [Group A] [Finite A] {L P T : Subgroup A}
     [Finite K] [CharP K 2] (hK6 : 6 ≤ Nat.card K) (hK8 : Nat.card K ≠ 8)
     (hK26 : Nat.card K ≠ 26) (e₁ : ↥L ≃* projectiveSL 3 K) (hcfg : OddConfig 3 L P T)
@@ -215,7 +200,7 @@ theorem false_of_x27Config {A : Type} [Group A] [Finite A] {L P T : Subgroup A}
     obtain ⟨g₁, rfl⟩ := proj_surjective 3 K x
     obtain ⟨g₂, rfl⟩ := proj_surjective 3 K y
     have hc : proj 3 K (g₁ * g₂ * g₁⁻¹ * g₂⁻¹) ∈ P' ⊓ projUnitriangular 3 K := by
-      refine ⟨?_, proj_commutator_mem (hPB g₁ hx) (hPB g₂ hy)⟩
+      refine ⟨?_, Psl3Even.proj_commutator_mem_projUnitriangular (hPB g₁ hx) (hPB g₂ hy)⟩
       rw [map_mul, map_mul, map_mul, map_inv, map_inv]
       exact P'.mul_mem (P'.mul_mem (P'.mul_mem hx hy) (P'.inv_mem hx)) (P'.inv_mem hy)
     rw [hPU, Subgroup.mem_bot, map_mul, map_mul, map_mul, map_inv, map_inv] at hc
@@ -395,7 +380,7 @@ theorem noX27Simple_psl3Even (n : ℕ) :
     · subst hn2
       exact not_dvd_card_psl3_four hL (OddConfig.twentyseven_dvd_card hcfg h27)
     obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := hL
-    have := LieL3.charP_two_of_card_eq_two_pow hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     have hq2 : 2 ≤ Nat.card K := Finite.one_lt_card
     have hn4 : 4 ≤ n := by
       obtain ⟨k, rfl⟩ := hn
@@ -431,7 +416,7 @@ theorem noE9Cfg_psl3Even (n : ℕ) :
   rcases Nat.even_or_odd n with hn | hn
   · intro A _ _ L P T hL hcfg
     obtain ⟨-, K, _, _, hK, ⟨e₀⟩⟩ := hL
-    have := LieL3.charP_two_of_card_eq_two_pow hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     refine false_of_e9Cfg (K := K) ?_ ?_
       (e₀.trans ((projectiveSpecialLinearGroupEquivStatedProj 3 K).symm.trans
         (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 K))) hcfg

@@ -97,7 +97,7 @@ theorem intrSet_prod {X : ChamberSystem ι C} {Y : ChamberSystem ι' D} (hX : X.
   (flagSg hK c.2, flagSg hK c.1)
 
 omit [Finite K] [CharP K 2] in
-private theorem q2cFPr_flagSys_one_adj (x y : FlagK K 2) (i : Fin 1) :
+public theorem q2cFPr_flagSys_one_adj (x y : FlagK K 2) (i : Fin 1) :
     (flagSys K 1).adj i x y := by
   intro j hj
   have hi : i.val = 0 := Fin.val_eq_zero i
@@ -211,3 +211,19 @@ theorem intrSet_exchA1A1 (hK : Nat.card K = (2 ^ f) ^ 2) :
   exact ⟨fun h => h.1, fun h => ⟨h, h⟩⟩
 
 end CFSG.ClassicalInvolution.Phan.PhanE.Flag
+
+end
+
+namespace CFSG.ClassicalInvolution.Phan.PhanE.Res
+open CFSG.ClassicalInvolution.Phan.PhanE
+open CFSG.ClassicalInvolution.Phan.PhanE.Flag
+variable {K : Type} [Field K] [Finite K] {f : ℕ} [CharP K 2]
+
+public theorem flagSg_stdFlag (hK : Nat.card K = (2 ^ f) ^ 2) (n : ℕ) :
+    flagSg hK (stdFlag K n) = stdFlag K n := by
+  apply FlagK.ext
+  intro j
+  rw [flagSg_E]
+  exact sgS_Vsub j
+
+end CFSG.ClassicalInvolution.Phan.PhanE.Res

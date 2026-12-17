@@ -3,6 +3,7 @@ module
 public import CFSG.FeitThompson.Definitions.DadeData
 import CFSG.FeitThompson.Foundations.SylowContainmentConjugacy
 import CFSG.FeitThompson.Representations.DadeSignalizersCanonicalNormalHall
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_3
 
 namespace CFSG.FeitThompson
 
@@ -14,11 +15,6 @@ set_option maxSynthPendingDepth 3
 open Pointwise
 
 variable {G : Type*} [Group G]
-
-theorem mem_conj_smul_iff {l x : G} {X : Subgroup G} :
-    x ∈ MulAut.conj l • X ↔ l⁻¹ * x * l ∈ X := by
-  rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simp [MulAut.smul_def, mul_assoc]
 
 theorem smul_centralizer_singleton (l a : G) :
     MulAut.conj l • Subgroup.centralizer ({a} : Set G) =

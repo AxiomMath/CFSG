@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Smith81.TiRootLines
 public import CFSG.RankThree.GF2n.Stroth80.Sec5Vt
 public import CFSG.RankThree.GF2n.Smith81.TiLane
 public import CFSG.RankThree.GF2n.Smith81.TiLemmaC
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_3
 
 public section
 
@@ -142,7 +143,7 @@ theorem p2 : P2Prop M Q Z := by
   obtain ⟨hbQ, hbB⟩ := Subgroup.mem_inf.mp hbQQ
   have hXcard : Nat.card X = Nat.card Z := by
     obtain ⟨g', hg'⟩ := hs.conj
-    rw [hg', card_conjSubgroup]
+    rw [hg', Stroth80.natCard_conjSubgroup]
   have hXS : X ⊓ Lgen M (LB M Q B) ≠ ⊥ := by
     intro hbot
     have h1 := R.card_le_two_mul h12.1

@@ -16,21 +16,10 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {Ω : Type} [Field Ω]
 
-private theorem torusElt_pow_eq (i : Fin Tag.E6.rank) (s : Ωˣ) (k : ℕ) :
-    torusElt Tag.E6 Ω i s ^ k = torusElt Tag.E6 Ω i (s ^ k) := by
-  induction k with
-  | zero => rw [pow_zero, pow_zero, torusElt_one]
-  | succ k ih => rw [pow_succ, ih, pow_succ, torusElt_mul]
-
-private theorem prod_zpow_eq {G : Type*} [CommGroup G] (y : G) (e : Fin Tag.E6.rank → ℤ) :
-    ∏ k, y ^ e k = y ^ ∑ k, e k := by
-  have h : ∀ m : ℤ, y ^ m = zpowersHom G y (Multiplicative.ofAdd m) := fun _ => rfl
-  simp only [h, ofAdd_sum, map_prod]
-
 private theorem cartanChar_pow_val (ζ : Ωˣ) (x : Fin Tag.E6.rank → ZMod 3) (l : Fin Tag.E6.rank) :
     cartanChar (fun j => ζ ^ (x j).val) l = ζ ^ ∑ j, ((x j).val : ℤ) * Tag.E6.cartan j l := by
   simp only [cartanChar]
-  rw [← prod_zpow_eq]
+  rw [← NTPlane.n1d1_prod_zpow_eq]
   exact Finset.prod_congr rfl fun j _ => by rw [← zpow_natCast, ← zpow_mul]
 
 private theorem eq_of_cartan_eq {y y' : Fin 5 → ZMod 3}
@@ -61,19 +50,13 @@ private theorem weylElt_mul_self_of_two (h2 : (2 : Ω) = 0) (i : Fin Tag.E6.rank
     linear_combination -h2)
   rw [weylElt_one_mul_self, h, torusElt_one]
 
-private theorem weylElt_conj_torusElt (i : Fin Tag.E6.rank) (s : Ωˣ) :
-    weylElt Tag.E6 Ω i 1 * torusElt Tag.E6 Ω i s * (weylElt Tag.E6 Ω i 1)⁻¹ =
-      (torusElt Tag.E6 Ω i s)⁻¹ := by
-  rw [weylElt_one_mul_torusElt_mul_inv, Tag.E6.cartan_self, eq_inv_iff_mul_eq_one,
-    ← torusElt_mul, ← torusElt_mul, show s * s ^ (-(2 : ℤ)) * s = 1 by group, torusElt_one]
-
 theorem inverts_conj_torusElt (h2 : (2 : Ω) = 0) (g : ModGL Tag.E6 Ω) {ζ : Ωˣ} (hζ : ζ ^ 3 = 1)
     (i : Fin Tag.E6.rank) :
     (g * torusElt Tag.E6 Ω i ζ * g⁻¹) ^ 3 = 1 ∧
       g * weylElt Tag.E6 Ω i 1 * g⁻¹ * (g * weylElt Tag.E6 Ω i 1 * g⁻¹) = 1 ∧
       g * weylElt Tag.E6 Ω i 1 * g⁻¹ * (g * torusElt Tag.E6 Ω i ζ * g⁻¹) *
           (g * weylElt Tag.E6 Ω i 1 * g⁻¹)⁻¹ = (g * torusElt Tag.E6 Ω i ζ * g⁻¹)⁻¹ := by
-  refine ⟨by rw [conj_pow, torusElt_pow_eq, hζ, torusElt_one, mul_one, mul_inv_cancel], ?_, ?_⟩
+  refine ⟨by rw [conj_pow, ggL45E67_torusElt_pow, hζ, torusElt_one, mul_one, mul_inv_cancel], ?_, ?_⟩
   · rw [show g * weylElt Tag.E6 Ω i 1 * g⁻¹ * (g * weylElt Tag.E6 Ω i 1 * g⁻¹) =
       g * (weylElt Tag.E6 Ω i 1 * weylElt Tag.E6 Ω i 1) * g⁻¹ by group,
       weylElt_mul_self_of_two h2, mul_one, mul_inv_cancel]
@@ -109,7 +92,7 @@ theorem conj_rootDiagUnit_conj_weylElt (g : ModGL Tag.E6 Ω) {b : Fin Tag.E6.ran
     rw [show g * rootDiagUnit Tag.E6 b * g⁻¹ * (g * weylElt Tag.E6 Ω i 1 * g⁻¹) *
           (g * rootDiagUnit Tag.E6 b * g⁻¹)⁻¹ = g * (rootDiagUnit Tag.E6 b *
             weylElt Tag.E6 Ω i 1 * (rootDiagUnit Tag.E6 b)⁻¹) * g⁻¹ by group,
-      rootDiagUnit_conj_weylElt_one, h1, ← hk, ← torusElt_pow_eq, conj_pow]
+      rootDiagUnit_conj_weylElt_one, h1, ← hk, ← ggL45E67_torusElt_pow, conj_pow]
     group
 
 theorem three_pow_five_le_card_of_conj_torusElt_mem {X : Subgroup (ModGL Tag.E6 Ω)} [Finite X]
@@ -127,7 +110,7 @@ theorem three_pow_five_le_card_of_conj_torusElt_mem {X : Subgroup (ModGL Tag.E6 
     rw [← list_prod_torusElt_eq_rootDiagUnit, e, List.map_map]
     refine Subgroup.list_prod_mem _ fun m hm => ?_
     obtain ⟨j, -, rfl⟩ := List.mem_map.1 hm
-    rw [Function.comp_apply, ← torusElt_pow_eq, ← conj_pow]
+    rw [Function.comp_apply, ← ggL45E67_torusElt_pow, ← conj_pow]
     exact pow_mem (hX j) _
   let e : (Fin 5 → ZMod 3) → X := fun y => ⟨_, hmem y⟩
   have he : Function.Injective e := by

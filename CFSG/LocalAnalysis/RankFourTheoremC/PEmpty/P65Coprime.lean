@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.P65Defs
 import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
 import CFSG.Permutation.FiveTransitive.CharacteristicAutomorphism
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -10,12 +12,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty
 
 open Subgroup
 open scoped commutatorElement
-
-private theorem p65cp_eq_one_of_coprime {M : Type*} [Group M] {σ : M} {a b : ℕ}
-    (ha : σ ^ a = 1) (hb : σ ^ b = 1) (hab : Nat.Coprime a b) : σ = 1 := by
-  have h1 : orderOf σ ∣ a := orderOf_dvd_of_pow_eq_one ha
-  have h2 : orderOf σ ∣ b := orderOf_dvd_of_pow_eq_one hb
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hab h1 h2)
 
 private theorem p65cp_not_dvd_prod {f p : ℕ} (hf : f.Prime) (hp : p.Prime) (hf2 : f ≠ 2)
     (hfp : f < p) {d : ℕ} (hd : d ≤ 2) : ¬ p ∣ ∏ i : Fin d, (f ^ d - f ^ (i : ℕ)) := by
@@ -67,7 +63,7 @@ private theorem p65cp_aut_elementary_trivial {f p : ℕ} [hf : Fact f.Prime] (hp
     (hf2 : f ≠ 2) (hfp : f < p) {W : Type*} [Group W] [Finite W]
     (hcomm : ∀ a b : W, a * b = b * a) (hpow : ∀ a : W, a ^ f = 1) {d : ℕ} (hd : d ≤ 2)
     (hcard : Nat.card W = f ^ d) {τ : MulAut W} {m : ℕ} (hτ : τ ^ p ^ m = 1) : τ = 1 := by
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hcomm hpow hcard
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hcomm hpow hcard
   have h1 : Nat.card (MulAut W) = ∏ i : Fin d, (f ^ d - f ^ (i : ℕ)) := by
     rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod]
   have h2 : τ ^ Nat.card (MulAut W) = 1 := pow_card_eq_one'
@@ -118,7 +114,7 @@ private theorem p65cp_aut_trivial {f p : ℕ} [hf : Fact f.Prime] (hp : p.Prime)
     have h1 := hb1 hrankD
     rwa [CFSG.RankThree.PartTwo.pRank_eq_of_isMulCommutative hf.out
       (CFSG.RankThree.PartTwo.quotient_pow_eq_one hexp _)
-      CFSG.RankThree.PartTwo.isMulCommutative_quotient_commutator hd'] at h1
+      instIsMulCommutativeQuotientSubgroupCommutator hd'] at h1
   have hτ : (CFSG.OrderReductions.FrattiniAutomorphisms.quotientAutomorphism (frattini D) σD) ^
       p ^ m = 1 := by
     rw [← map_pow, hσD, map_one]

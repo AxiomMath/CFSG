@@ -205,7 +205,7 @@ theorem mem_F1_or_mem_F2_of_mul_self (hS : Setting h L η t Q T) {J : Subgroup G
       _ = y * w := by rw [e1, one_mul]
   have hyF := hS.mem_F_of_commute_W hJW hJE htrans hw hw1 hy hc
   rw [hS.F2_eq]
-  exact mul_mem (mem_sup_right hw) (mem_sup_left hyF)
+  exact mul_mem (Subgroup.mem_sup_right hw) (Subgroup.mem_sup_left hyF)
 
 end Setting
 

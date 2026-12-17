@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Monster.B.TwoA.Base.ElemAut
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -24,12 +25,6 @@ private lemma conj_mem_of_rel {G : Type*} [Group G] {S : Subgroup G} {x w σ : G
     group
   rw [show σ * x * σ⁻¹ = (σ * x⁻¹ * σ⁻¹)⁻¹ by group, h2]
   exact inv_mem (mul_mem (inv_mem hx) hw)
-
-private lemma sigma_conj_inv_of_sq {G : Type*} [Group G] {σ y : G} (hσ : σ ^ 2 = 1) :
-    σ * (σ * y * σ⁻¹) * σ⁻¹ = y := by
-  have h1 : σ * σ = 1 := by simpa only [pow_two] using hσ
-  rw [show σ * (σ * y * σ⁻¹) * σ⁻¹ = (σ * σ) * y * (σ⁻¹ * σ⁻¹) by group]
-  rw [h1, ← mul_inv_rev, h1, inv_one, one_mul, mul_one]
 
 omit [Finite Q] in
 private lemma gens11_0 : fr.gens11 0 = fr.a₁ := by simp [Frame.gens11]

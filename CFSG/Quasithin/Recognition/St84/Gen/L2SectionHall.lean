@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 import CFSG.Quasithin.Recognition.St84.Gen.SL2TorusAut
 import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Counting
 import TauCeti.Algebra.Group.Subgroup.ModularLaw
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -301,33 +302,13 @@ section Counting
 
 variable {G : Type} [Group G]
 
-theorem odd_two_pow_sub_one {k : ℕ} (hk : 1 ≤ k) : Odd (2 ^ k - 1) := by
-  have h2 : Even (2 ^ k) := (show Even 2 by norm_num).pow_of_ne_zero (by omega)
-  exact Nat.Even.sub_odd (Nat.one_le_two_pow) h2 (by norm_num)
-
-theorem twoPart_of_card {X : Subgroup G} {a u : ℕ} (hu : Odd u)
-    (hcard : Nat.card ↥X = 2 ^ a * u) : twoPart X = 2 ^ a := by
-  have hnot : ¬ 2 ∣ u := fun hdvd => (Nat.not_even_iff_odd.mpr hu) (even_iff_two_dvd.mpr hdvd)
-  unfold twoPart
-  rw [hcard, Nat.factorization_mul (by positivity) hu.pos.ne', Finsupp.add_apply,
-    Nat.factorization_eq_zero_of_not_dvd hnot, add_zero, Nat.factorization_pow,
-    Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_two]
-  simp
-
-theorem card_eq_card_oTwoQuot_mul (L : Subgroup G) :
-    Nat.card ↥L = Nat.card (oTwoQuot ↥L) * Nat.card (pCoreOf 2 L) := by
-  have hpc : Nat.card (pCoreOf 2 L) = Nat.card (CFSG.pCore 2 ↥L) := by
-    rw [CFSG.Open.pCoreOf, Subgroup.card_map_of_injective L.subtype_injective]
-  rw [hpc]
-  exact Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥L)
-
 theorem twoPart_of_isL2Quot {L : Subgroup G} {a f : ℕ} (hf : 1 ≤ f)
     (h : IsL2Quot f (oTwoQuot ↥L)) (hc : Nat.card (pCoreOf 2 L) = 2 ^ a) :
     twoPart L = 2 ^ (a + f) := by
   refine twoPart_of_card (a := a + f) (u := 4 ^ f - 1) ?_ ?_
   · rw [show (4 : ℕ) ^ f = 2 ^ (2 * f) by rw [pow_mul]; norm_num]
-    exact odd_two_pow_sub_one (by omega)
-  · rw [card_eq_card_oTwoQuot_mul, IsL2Quot.card hf h, hc, pow_add]
+    exact odd_two_pow_sub_one' (by omega)
+  · rw [H13.card_eq_card_oTwoQuot_mul_card_pCoreOf, IsL2Quot.card hf h, hc, pow_add]
     ring
 
 end Counting

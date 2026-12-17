@@ -42,7 +42,7 @@ theorem move_normal_form [CharP K 2] {a : K} (_ha : a ≠ 0) {δ : Fin (Tag.rank
       act7 u⁻¹ (((act7 (e7Data_valid.xm K theta a) : V K →ₗ[K] V K) - 1) x) =
         ((act7 (e7Data_valid.xm K theta a) : V K →ₗ[K] V K) - 1) (act7 u⁻¹ x) := by
     intro x
-    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, map_sub, hcomm]
+    simp only [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap, map_sub, hcomm]
   have hμ : pr μ theta = 1 := by
     refine e7_single_mem_range_theta (a := a) ?_
     rw [hline, LinearMap.mem_range] at hqr

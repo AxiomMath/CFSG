@@ -54,7 +54,7 @@ theorem exists_V1_of_sp4Block (hF : Facts15c) (hG2 : FactG2DerivedOrder) (h1102 
         Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) *ᵥ bb x := by
     intro l hl x hx
     have hx' : l * x * l⁻¹ ∈ blockU L :=
-      (Subgroup.mem_normalizer_iff.mp (L_le_normalizer_blockU L hl) x).mp hx
+      (Subgroup.mem_normalizer_iff.mp (C1GN.le_normalizer_blockU' L hl) x).mp hx
     rw [bb_def _ hx', bb_def x hx]
     exact hβ ⟨l, hl⟩ ⟨x, hx⟩ ⟨_, hx'⟩ rfl
   have bb_zero : ∀ x ∈ blockU L, bb x = 0 ↔ x ∈ blockZ L := by
@@ -126,13 +126,13 @@ theorem exists_V1_of_sp4Block (hF : Facts15c) (hG2 : FactG2DerivedOrder) (h1102 
         a * (b * z * b⁻¹ * z⁻¹) * a⁻¹ * (a * z * a⁻¹ * z⁻¹) := by group
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, hgd]
     rw [bb_mul _ (hdV _) _ (Subgroup.inv_mem _ (Subgroup.mul_mem _
-        ((Subgroup.mem_normalizer_iff.mp (L_le_normalizer_blockU L haL) _).mp (hdV g')) (hdV g))),
+        ((Subgroup.mem_normalizer_iff.mp (C1GN.le_normalizer_blockU' L haL) _).mp (hdV g')) (hdV g))),
       bb_inv _ (Subgroup.mul_mem _
-        ((Subgroup.mem_normalizer_iff.mp (L_le_normalizer_blockU L haL) _).mp (hdV g')) (hdV g)),
-      bb_mul _ ((Subgroup.mem_normalizer_iff.mp (L_le_normalizer_blockU L haL) _).mp (hdV g'))
+        ((Subgroup.mem_normalizer_iff.mp (C1GN.le_normalizer_blockU' L haL) _).mp (hdV g')) (hdV g)),
+      bb_mul _ ((Subgroup.mem_normalizer_iff.mp (C1GN.le_normalizer_blockU' L haL) _).mp (hdV g'))
         _ (hdV g),
       bb_conj a haL _ (hdV g'), h1, h2, h3, hcomm,
-      bb_mul _ ((Subgroup.mem_normalizer_iff.mp (L_le_normalizer_blockU L haL) _).mp (hzc b hbL))
+      bb_mul _ ((Subgroup.mem_normalizer_iff.mp (C1GN.le_normalizer_blockU' L haL) _).mp (hzc b hbL))
         _ (hzc a haL),
       bb_conj a haL _ (hzc b hbL)]
     abel

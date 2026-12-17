@@ -6,6 +6,7 @@ public import CFSG.Quasithin.H13.NQTermTrialityCyclic
 public import CFSG.Quasithin.H13.NQCatSymplecticFour
 public import CFSG.Quasithin.H13.NQBlockExcludesLargeRee
 public import CFSG.LieType.Chevalley.OddExceptionalOuterTwoRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -64,12 +65,6 @@ theorem exists_centerPreimage {K : Type*} [Group K] [Finite K] {p : ℕ} (hp : p
   exact ⟨N, hNc, hNp, ⟨(QuotientGroup.quotientMulEquivOfEq hmap.symm).trans
     (QuotientGroup.quotientQuotientEquivQuotient M N hMN)⟩⟩
 
-theorem mulAut_smul_subgroup {C : Type*} [Group C] (α : MulAut C) (S : Subgroup C) :
-    α • S = S.map α.toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_smul_pointwise_iff_exists, Subgroup.mem_map]
-  rfl
-
 theorem cyclic_QW_of_cyclic_pair_restriction {H : Type} [Group H] [Finite H] {p : ℕ}
     (hp : p.Prime) (hp5 : 5 ≤ p) {D : Subgroup H} (Q : Sylow 2 H) (hQD : (Q : Subgroup H) ≤ D)
     {K : Subgroup H} [K.Normal] {X : Subgroup H} (hXD : X ≤ D) (hXn : (X.subgroupOf D).Normal)
@@ -101,7 +96,7 @@ theorem cyclic_QW_of_cyclic_pair_restriction {H : Type} [Group H] [Finite H] {p 
     obtain ⟨h1, h2⟩ := mem_inf.mp hγ
     have e1 : γ • P₀ = P₀ := h1
     have e2 : γ • U₀ = U₀ := h2
-    rw [mulAut_smul_subgroup] at e1 e2
+    rw [mulAut_smul_eq_map] at e1 e2
     exact ⟨e1, e2⟩
   have hΓ2 : ∀ γ ∈ pairAutSubgroup P₀ U₀, γ ∈ MulAction.stabilizer (MulAut (K ⧸ N)) P₀ ⊓
       MulAction.stabilizer (MulAut (K ⧸ N)) U₀ := by
@@ -109,10 +104,10 @@ theorem cyclic_QW_of_cyclic_pair_restriction {H : Type} [Group H] [Finite H] {p 
     obtain ⟨e1, e2⟩ := hγ
     refine mem_inf.mpr ⟨?_, ?_⟩
     · show γ • P₀ = P₀
-      rw [mulAut_smul_subgroup]
+      rw [mulAut_smul_eq_map]
       exact e1
     · show γ • U₀ = U₀
-      rw [mulAut_smul_subgroup]
+      rw [mulAut_smul_eq_map]
       exact e2
   have hrange : gres.range = (pairAutRestrict P₀ U₀).range := by
     ext θ

@@ -1,8 +1,6 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.ExcPay.Defs
-public import Certificates.Certificate13723
-public import Certificates.Certificate13724
 import CFSG.LocalAnalysis.StandardType.GGLieCoreToralHolds
 import CFSG.LocalAnalysis.StandardType.GGLieCoreLang
 import CFSG.LocalAnalysis.StandardType.GGLieCoreRatFinite
@@ -12,6 +10,7 @@ import CFSG.LocalAnalysis.StandardType.GGKGForkExcRootsA
 import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.WeylTorusAct
 import CFSG.LieType.Chevalley.GraphFixedE6DiagonalCubes
 import CFSG.RankThree.Chevalley.G2CyclotomicTori
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -29,13 +28,6 @@ open CFSG.RankThree.PartOne.KE (twistedTorusOf mem_twistedTorusOf)
 private noncomputable abbrev excPayQ_Tp (p : ℕ) : Subgroup (ModGL Tag.E7 GGL) :=
   Subgroup.closure {z | ∃ a : Fin Tag.E7.rank → GGLˣ,
     (∀ i, a i ^ p = 1) ∧ rootDiagUnit Tag.E7 a = z}
-
-private theorem excPayQ_pow_eq_inv_of_dvd_add_one {G : Type*} [Group G] {p m : ℕ} {x : G}
-    (hx : x ^ p = 1) (h : p ∣ m + 1) : x ^ m = x⁻¹ := by
-  obtain ⟨k, hk⟩ := h
-  have h1 : x ^ (m + 1) = 1 := by rw [hk, pow_mul, hx, one_pow]
-  rw [pow_add, pow_one] at h1
-  exact mul_eq_one_iff_eq_inv.mp h1
 
 private theorem excPayQ_weylAct_inv {τ : Tag} {K : Type} [Field K] (w : WeylGroup τ)
     (a : Fin τ.rank → Kˣ) : weylAct w a⁻¹ = (weylAct w a)⁻¹ := by
@@ -62,12 +54,6 @@ private def excPayQ_muP_equiv (p : ℕ) :
     exact (f _i).2⟩
   left_inv a := by ext _i; rfl
   right_inv f := by ext _i; rfl
-
-private theorem excPayQ_card_rootsOfUnity {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    Nat.card (rootsOfUnity p GGL) = p := by
-  have : NeZero p := ⟨hp.ne_zero⟩
-  exact IsPrimitiveRoot.card_rootsOfUnity'
-    (IsPrimitiveRoot.iff_orderOf.2 (ggZeta_order p hp hp2))
 
 private theorem excPayQ_card_muP {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     Nat.card (excPayQ_muP p) = p ^ Tag.E7.rank := by
@@ -141,14 +127,14 @@ private theorem excPayQ_coord_mod {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     rwa [inv_smul_smul] at h2
   have hleft : rootChar a e = ζ ^ (e j) := by
     dsimp [a, e]
-    rw [CFSG.LieType.Chevalley.RootTorus.rootChar_mulSingle]
+    rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv]
   have hright : rootChar a⁻¹ (w • e) = ζ ^ (-((w • e) j)) := by
     have hainv : a⁻¹ = Pi.mulSingle j ζ⁻¹ := by
       funext i
       by_cases hij : i = j
       · subst hij; simp [a]
       · simp [a, Pi.mulSingle_eq_of_ne hij]
-    rw [hainv, CFSG.LieType.Chevalley.RootTorus.rootChar_mulSingle, inv_zpow']
+    rw [hainv, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv, inv_zpow']
   have hz : ζ ^ (e j) = ζ ^ (-((w • e) j)) := by
     rw [← hleft, h1, hright]
   have hmod' : (e j) ≡ -((w • e) j) [ZMOD orderOf ζ] :=
@@ -187,7 +173,7 @@ private theorem excPayQ_smul_neg_of_weylAct_inv {p f : ℕ} (hp : p.Prime) (hp3 
       omega
     · exact h
   intro u
-  rw [smul_eq_sum_single w u]
+  rw [LieType.Chevalley.smul_eq_sum_smul_single w u]
   simp only [hbasis, smul_neg]
   rw [Finset.sum_neg_distrib]
   exact congrArg Neg.neg (eq_sum_single u).symm
@@ -299,7 +285,7 @@ private theorem excPayQ_toral_of_card {p f : ℕ} {ht : GGExcFive .E7}
   obtain ⟨hΦZ, hfin⟩ := excPayQ_phi_ratFinite ht hf
   have hArat : A ≤ ratPoints (ggPhi .E7 f) := hA
   have halg : (letI := ZMod.algebra GGL 2; Algebra.IsAlgebraic (ZMod 2) GGL) :=
-    CFSG.HardMathSupport.Timmesfeld.CrossChar.isAlgebraic_zmod_algebraicClosure_of_finite
+    OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure
       (ZMod 2) 2
   refine CFSG.StandardType.LieCore.ggLieToralPosition_holds .E7 (isExcTag .E7) GGL
     halg f hf (ggPhi .E7 f) hΦZ hfin p hp hp2 A hArat hAel ?_

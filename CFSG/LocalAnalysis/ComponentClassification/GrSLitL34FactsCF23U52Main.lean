@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCF23U52Cent
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCF23U52Outer
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -25,20 +27,6 @@ theorem nonempty_mulEquiv_X₀ {X : Type} [Group X] (h : LieModel X .PSU 5 2 1) 
   all_goals exact absurd h0 (by norm_num)
 
 variable {G : Type} [Group G]
-
-theorem conjNormal_injective {N : Subgroup G} [N.Normal] (hC : centralizer (N : Set G) = ⊥) :
-    Function.Injective (MulAut.conjNormal : G →* MulAut N) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hgC : g ∈ centralizer (N : Set G) := by
-    rw [mem_centralizer_iff]
-    intro x hx
-    have h1 := congrArg (fun φ : MulAut N => ((φ ⟨x, hx⟩ : N) : G)) hg
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h1
-    calc x * g = g * x * g⁻¹ * g := by rw [h1]
-      _ = g * x := by group
-  rw [hC, mem_bot] at hgC
-  exact hgC
 
 theorem fixedSubgroup_conjNormal (N : Subgroup G) [N.Normal] (t : G) :
     fixedSubgroup (MulAut.conjNormal t : MulAut N) = (centralizer ({t} : Set G)).subgroupOf N := by
@@ -72,7 +60,7 @@ theorem cf81X11U52_holds :
       exact ht
     have h1 : Nat.card ↥(N ⊓ centralizer ({t} : Set G)) =
         Nat.card (centralizer ({e a} : Set U52.X₀)) := by
-      rw [← U52.card_centralizer_congr e a, U52.card_centralizer_subtype]
+      rw [← card_centralizer_congr e a, card_centralizer_subgroup]
     rw [h1]
     rcases U52.card_centralizer_of_orderOf_eq_two ha with h | h
     · exact Or.inl h
@@ -87,7 +75,7 @@ theorem cf81X11U52_holds :
         rw [MulAut.conjNormal_val]
         exact hs
       apply htN
-      rw [← U52.conjNormal_injective hC hc]
+      rw [← EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective hC hc]
       exact s.2
     have hβ1 : β ≠ 1 := fun h1 => hβ (h1 ▸ (inner ↥N).one_mem)
     have hβ2 : orderOf β = 2 := by

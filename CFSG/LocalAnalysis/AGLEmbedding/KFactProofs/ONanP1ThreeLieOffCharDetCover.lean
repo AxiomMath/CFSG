@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanP1ThreeLieOffCharOutTower
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanP1ThreeLieOffCharNonNormal
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -63,7 +66,7 @@ theorem false_of_detCover {p : ℕ} {X : Type} [Group X] [Finite X] {R : Sylow p
   have : Fact p.Prime := ⟨h.prime⟩
   have hp : p.Prime := h.prime
   obtain ⟨D, hab, ⟨γ₀, hγ⟩, hDp, hcov⟩ := hT
-  have hinj := conjNormal_injective (K := K) hC
+  have hinj := EvenSporadicStandard.HSStd.InvCent.Harris.conjNormal_injective (S := K) hC
   set ρ : X →* MulAut K := MulAut.conjNormal with hρ
   have hDn : D.Normal := ⟨fun δ hδ α => by
     have e : α * δ * α⁻¹ = (α * δ * α⁻¹ * δ⁻¹) * δ := by group

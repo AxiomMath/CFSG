@@ -2,6 +2,11 @@ module
 
 public import Certificates.Data.Kernel.E6TT.Cover
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TableTBridge
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.BenesSound
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -12,22 +17,6 @@ open CFSG.KC.Enum (strictN strictB)
 open Certificates.Data.E6TableT (Vec reps genAct cartan)
 open CFSG.StandardType.TablePThreeKG (vecZ repZ genActZ)
 
-theorem strictN_eqC (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-theorem strictB_eqC (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem nIf_eqC (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem bIf_eqC (c t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem bAnd_trueC {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a <;> simp_all
-
 theorem bitN_eqC (s c : Nat) : bitN s c = s.testBit c := by
   change Nat.beq ((s >>> c) &&& 1) 1 = _
   rw [Nat.testBit_eq_decide_div_mod_eq, Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
@@ -36,15 +25,6 @@ theorem bitN_eqC (s c : Nat) : bitN s c = s.testBit c := by
     rfl
   · rw [h]
     rfl
-
-theorem testBit_lor_one_shiftLeft (s c i : Nat) :
-    (Nat.lor s (Nat.shiftLeft 1 c)).testBit i = (s.testBit i || decide (c = i)) := by
-  change (s ||| 1 <<< c).testBit i = _
-  rw [Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow]
-
-theorem natDiv_eqC (a b : Nat) : Nat.div a b = a / b := rfl
-
-theorem natMod_eqC (a b : Nat) : Nat.mod a b = a % b := rfl
 
 theorem dec_enc {w : Vec} (hl : w.length = 6) (hw : ∀ x ∈ w, 0 ≤ x ∧ x < 3) :
     dec (enc w) = w := by
@@ -72,7 +52,7 @@ theorem dec_enc {w : Vec} (hl : w.length = 6) (hw : ∀ x ∈ w, 0 ≤ x ∧ x <
     have hf' : f' < 3 := by omega
     change [dg _ 1, dg _ 3, dg _ 9, dg _ 27, dg _ 81, dg _ 243] = _
     rw [hE]
-    simp only [dg, natDiv_eqC, natMod_eqC, List.cons.injEq, and_true, Int.ofNat_eq_natCast,
+    simp only [dg, CFSG.ndiv_eq, CFSG.nmod_eq, List.cons.injEq, and_true, Int.ofNat_eq_natCast,
       Nat.cast_inj]
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> omega
 
@@ -146,7 +126,7 @@ theorem coverStep_eqF (e seen : Nat) :
     coverStep e seen = coverStepF (Nat.land e 1023) (Nat.shiftRight e 20)
       fld(e, 10, 1023) seen := by
   unfold coverStep
-  rw [strictN_eqC, strictN_eqC, strictB_eqC]
+  rw [KS.QMdlK.strictN_q, KS.QMdlK.strictN_q, KS.PackFld.strictB_eqP]
   rfl
 
 theorem coverInv_lor {seen : Nat} (h : seen.testBit 0 = true) (x : Nat) :
@@ -159,23 +139,23 @@ theorem coverInv_lor {seen : Nat} (h : seen.testBit 0 = true) (x : Nat) :
 theorem coverInv_stepF (c j p seen : Nat) (h : CoverInv seen) : CoverInv (coverStepF c j p seen) := by
   rcases h with h0 | hall
   · unfold coverStepF
-    rw [nIf_eqC]
+    rw [SlpM.chk_nIf]
     split_ifs
     · exact coverInv_lor h0 _
     · exact coverInv_lor h0 _
   have hadd : Reached c → CoverInv (Nat.lor seen (Nat.shiftLeft 1 c)) := fun hc => by
     right
     intro i hi
-    rw [testBit_lor_one_shiftLeft, Bool.or_eq_true] at hi
+    rw [PcReach.testBit_lor_shift, Bool.or_eq_true] at hi
     rcases hi with hi | hi
     · exact hall i hi
     · rw [decide_eq_true_eq] at hi
       rw [← hi]
       exact hc
   unfold coverStepF
-  rw [nIf_eqC]
+  rw [SlpM.chk_nIf]
   split_ifs with hcond
-  · rw [bIf_eqC] at hcond
+  · rw [KS.Raw.Orb.bIf_eq] at hcond
     split_ifs at hcond with hj
     · have hc := Nat.eq_of_beq_eq_true hcond
       by_cases hk : j - 7 < 5
@@ -192,9 +172,9 @@ theorem coverInv_stepF (c j p seen : Nat) (h : CoverInv seen) : CoverInv (coverS
         change c = 0 at hc
         subst hc
         left
-        rw [testBit_lor_one_shiftLeft]
+        rw [PcReach.testBit_lor_shift]
         simp
-    · obtain ⟨hp, hc⟩ := bAnd_trueC hcond
+    · obtain ⟨hp, hc⟩ := Benes.andB_true hcond
       have hc := Nat.eq_of_beq_eq_true hc
       rw [bitN_eqC] at hp
       obtain ⟨k, hk⟩ := hall p hp
@@ -214,7 +194,7 @@ theorem coverInv_run : ∀ (CT : List Nat) (seen : Nat), CoverInv seen → Cover
   | [], _, h => h
   | e :: es, seen, h => by
     change CoverInv (strictN (coverStep e seen) (coverRun es))
-    rw [strictN_eqC, coverStep_eqF]
+    rw [KS.QMdlK.strictN_q, coverStep_eqF]
     exact coverInv_run es _ (coverInv_stepF _ _ _ _ h)
 
 theorem beq_full_eq {x n : Nat}

@@ -99,6 +99,9 @@ public import CFSG.RankThree.PartTwo.Sec14.Item14Res2ProofLBalComp
 public import CFSG.RankThree.PartTwo.Sec14.Item14Res7ProofDescFix
 public import Certificates.Kernel.J4Count.Cent11Base
 public import Certificates.Kernel.J4Count.Fix11
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.ToLin
 
 public section
 
@@ -109,56 +112,6 @@ open Polynomial
 open CFSG.RankThree.PartOne.KCPrimary CFSG.RankThree.PartOne.KCUnitary
 open CFSG.RankThree.PartOne.KCOrthogonal CFSG.ClassicalGroups.Orthogonal
 open CFSG.RankThree.OrthogonalInvolutions CFSG.RankThree.Classical2
-
-lemma ggOmegaBlk_adjoin_commute_commutant {K V : Type} [Field K] [AddCommGroup V]
-    [Module K V] (x : Module.End K V) :
-    ∀ z ∈ Algebra.adjoin K ({x} : Set (Module.End K V)),
-      ∀ w ∈ commutant x, z * w = w * z := by
-  intro z hz
-  refine Algebra.adjoin_induction (p := fun z _ => ∀ w ∈ commutant x, z * w = w * z)
-    ?_ ?_ ?_ ?_ hz
-  · intro y hy
-    rw [Set.mem_singleton_iff] at hy
-    rw [hy]
-    intro w hw
-    rw [Subalgebra.mem_centralizer_iff] at hw
-    exact hw x (Set.mem_singleton x)
-  · intro c w _
-    exact (Algebra.commute_algebraMap_left c w).eq
-  · intro y z hy hz ihy ihz w hw
-    rw [add_mul, mul_add, ihy w hw, ihz w hw]
-  · intro y z hy hz ihy ihz w hw
-    rw [mul_assoc, ihz w hw, ← mul_assoc, ihy w hw, mul_assoc]
-
-lemma ggOmegaBlk_primaryProjection_mem_adjoin {K V : Type} [Field K] [AddCommGroup V]
-    [Module K V] (x : Module.End K V) (a : K[X]) :
-    primaryProjection x a ∈ Algebra.adjoin K ({x} : Set (Module.End K V)) := by
-  unfold primaryProjection
-  exact ((primaryIdempotent x a).aeval x :
-    Algebra.adjoin K ({x} : Set (Module.End K V))).2
-
-lemma ggOmegaBlk_primaryProjection_idem {K V : Type} [Field K] [AddCommGroup V]
-    [Module K V] [FiniteDimensional K V] {x : Module.End K V} (hsq : Squarefree (minpoly K x))
-    {a : K[X]} (ha : a ∈ primaryFactors x) : IsIdempotentElem (primaryProjection x a) :=
-  primaryProjection_mul_self hsq ha
-
-lemma ggOmegaBlk_adjoin_le_commutant {K V : Type} [Field K] [AddCommGroup V]
-    [Module K V] (x : Module.End K V) :
-    Algebra.adjoin K ({x} : Set (Module.End K V)) ≤ commutant x := by
-  refine Algebra.adjoin_le ?_
-  intro y hy
-  rw [Set.mem_singleton_iff] at hy
-  rw [hy]
-  exact (mem_commutant x).mpr (Commute.refl x)
-
-lemma ggOmegaBlk_primaryProjection_mul_eq_zero {K V : Type} [Field K] [AddCommGroup V]
-    [Module K V] [FiniteDimensional K V] {x : Module.End K V} (hsq : Squarefree (minpoly K x))
-    {a b : K[X]} (ha : a ∈ primaryFactors x) (hb : b ∈ primaryFactors x) (hab : a ≠ b) :
-    primaryProjection x a * primaryProjection x b = 0 := by
-  apply LinearMap.ext
-  intro v
-  rw [mul_apply_eq_comp, LinearMap.zero_apply]
-  exact primaryProjection_of_mem_ne hsq ha hb (Ne.symm hab) (primaryProjection_mem hsq hb v)
 
 lemma ggOmegaBlk_isPrimIdem_map {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq ι]
     {V : Type} [AddCommGroup V] [Module K V]
@@ -180,13 +133,6 @@ lemma ggOmegaBlk_isPrimIdem_map {K : Type} [Field K] {ι : Type} [Fintype ι] [D
   · left; rw [h0, map_zero]
   · right; rw [heq]; rfl
 
-lemma ggOmegaBlk_toLinAlgEquiv'_eq_toLin' {K : Type} [Field K] {ι : Type}
-    [Fintype ι] [DecidableEq ι] (M : Matrix ι ι K) :
-    Matrix.toLinAlgEquiv' M = Matrix.toLin' M := by
-  apply LinearMap.ext
-  intro v
-  rw [Matrix.toLinAlgEquiv'_apply, Matrix.toLin'_apply]
-
 lemma ggOmegaBlk_toLinEquiv_toLinearMap {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     (u : GL ι K) :
     (CFSG.ClassicalGroups.Orthogonal.toLinEquiv ι K u).toLinearMap =
@@ -195,7 +141,7 @@ lemma ggOmegaBlk_toLinEquiv_toLinearMap {ι K : Type} [Fintype ι] [DecidableEq 
   intro v
   show (CFSG.ClassicalGroups.Orthogonal.toLinEquiv ι K u) v =
     Matrix.toLin' (u : Matrix ι ι K) v
-  rw [CFSG.ClassicalGroups.Orthogonal.toLinEquiv_apply, Matrix.toLin'_apply]
+  rw [CFSG.ClassicalGroups.Orthogonal.toLinEquiv_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 lemma ggOmegaBlk_prim_idem_eq_primaryProjection
     {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq ι]
@@ -281,67 +227,6 @@ lemma ggOmegaBlk_prim_idem_eq_primaryProjection
         congrArg Subtype.val heq
       simpa [x] using h
 
-lemma ggOmegaBlk_G_isUnit_det {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (Φ : QuadraticForm K (ι → K)) (hΦ : (QuadraticMap.polarBilin Φ).Nondegenerate) :
-    IsUnit (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)).det := by
-  have hEqB : Matrix.toLinearMap₂' K (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ))
-      = QuadraticMap.polarBilin Φ := by
-    rw [show LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)
-      = LinearMap.BilinForm.toMatrix' (QuadraticMap.polarBilin Φ) from rfl]
-    exact Matrix.toLinearMap₂'_toMatrix' _
-  have hJnd : (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)).Nondegenerate := by
-    refine ⟨Matrix.separatingLeft_def.mpr fun v hv => ?_,
-      Matrix.separatingRight_def.mpr fun w hw => ?_⟩
-    · apply hΦ.1 v
-      intro w
-      have h := hv w
-      rwa [← Matrix.toLinearMap₂'_apply'
-        (M := LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)), hEqB] at h
-    · apply hΦ.2 w
-      intro v
-      have h := hw v
-      rwa [← Matrix.toLinearMap₂'_apply'
-        (M := LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)), hEqB] at h
-  exact isUnit_iff_ne_zero.mpr (Matrix.nondegenerate_iff_det_ne_zero.mp hJnd)
-
-lemma ggOmegaBlk_G_transpose {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (Φ : QuadraticForm K (ι → K)) :
-    Matrix.transpose ((LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)).map (RingHom.id K))
-      = LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ) := by
-  rw [show (⇑(RingHom.id K) : K → K) = id from rfl, Matrix.map_id]
-  ext i j
-  rw [Matrix.transpose_apply, LinearMap.toMatrix₂'_apply, LinearMap.toMatrix₂'_apply]
-  exact QuadraticMap.polar_comm Φ (Pi.single j 1) (Pi.single i 1)
-
-lemma ggOmegaBlk_polar_eq_dot {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (Φ : QuadraticForm K (ι → K)) (x y : ι → K) :
-    QuadraticMap.polar Φ x y =
-      dotProduct x ((LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)).mulVec y) := by
-  have h1 : (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)) =
-      LinearMap.BilinForm.toMatrix' (QuadraticMap.polarBilin Φ) := rfl
-  rw [h1]
-  rw [← Matrix.toBilin'_apply' (LinearMap.BilinForm.toMatrix' (QuadraticMap.polarBilin Φ)) x y,
-    Matrix.toBilin'_toMatrix', QuadraticMap.polarBilin_apply_apply]
-
-lemma ggOmegaBlk_formAdj_id {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    (G a : Matrix ι ι K) : formAdj (RingHom.id K) G a = G⁻¹ * a.transpose * G := by
-  unfold formAdj
-  rw [show a.map (⇑(RingHom.id K)) = a from by ext i j; rfl]
-
-lemma ggOmegaBlk_formAdj_mulVec {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
-    {G a : Matrix ι ι K} (hG : IsUnit G.det) (y : ι → K) :
-    G.mulVec ((formAdj (RingHom.id K) G a).mulVec y) = a.transpose.mulVec (G.mulVec y) := by
-  have hmat : G * (G⁻¹ * a.transpose * G) = a.transpose * G := by
-    rw [← Matrix.mul_assoc G (G⁻¹ * a.transpose) G,
-      ← Matrix.mul_assoc G G⁻¹ a.transpose, Matrix.mul_nonsing_inv G hG, Matrix.one_mul]
-  rw [ggOmegaBlk_formAdj_id, Matrix.mulVec_mulVec, hmat, Matrix.mulVec_mulVec]
-
-lemma ggOmegaBlk_dotProduct_mulVec_transpose {ι K : Type} [Fintype ι] [CommSemiring K]
-    (M : Matrix ι ι K) (x y : ι → K) :
-    dotProduct (M.mulVec x) y = dotProduct x (M.transpose.mulVec y) := by
-  exact ((Matrix.dotProduct_mulVec x M.transpose y).trans
-    (by rw [Matrix.vecMul_transpose])).symm
-
 lemma ggOmegaBlk_formAdj_apply {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     (Φ : QuadraticForm K (ι → K))
     (hG : IsUnit (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)).det)
@@ -349,10 +234,10 @@ lemma ggOmegaBlk_formAdj_apply {ι K : Type} [Fintype ι] [DecidableEq ι] [Fiel
     QuadraticMap.polar Φ (a.mulVec x) y =
       QuadraticMap.polar Φ x ((formAdj (RingHom.id K)
         (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)) a).mulVec y) := by
-  rw [ggOmegaBlk_polar_eq_dot Φ, ggOmegaBlk_polar_eq_dot Φ,
-    ggOmegaBlk_dotProduct_mulVec_transpose a x
+  rw [nbrpom_polar_eq_dot Φ, nbrpom_polar_eq_dot Φ,
+    nbrpom_dotProduct_mulVec_transpose a x
       ((LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)).mulVec y),
-    ggOmegaBlk_formAdj_mulVec hG y]
+    ClassicalPosition.cpOm_formAdj_mulVec hG y]
 
 lemma ggOmegaBlk_polar_selfAdjoint {ι K : Type} [Fintype ι] [DecidableEq ι] [Field K]
     (Φ : QuadraticForm K (ι → K))
@@ -454,7 +339,7 @@ lemma ggOmegaBlk_matrix_adjoint_primaryProjection
       (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)) e) =
       primaryProjection x.toLinearMap (reciprocalPolynomial c) := by
   have hG : IsUnit (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)).det :=
-    ggOmegaBlk_G_isUnit_det Φ hΦ
+    polarGram_isUnit_det Φ hΦ
   rw [ggOmegaBlk_toLinAlgEquiv'_eq_toLin']
   apply LinearMap.ext
   intro w
@@ -466,7 +351,7 @@ lemma ggOmegaBlk_matrix_adjoint_primaryProjection
   have h1 : QuadraticMap.polar Φ u (Matrix.toLin' (formAdj (RingHom.id K)
       (LinearMap.toMatrix₂' K (QuadraticMap.polarBilin Φ)) e) w) =
       QuadraticMap.polar Φ (e.mulVec u) w := by
-    rw [Matrix.toLin'_apply, ← ggOmegaBlk_formAdj_apply Φ hG e u w]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← ggOmegaBlk_formAdj_apply Φ hG e u w]
   rw [h1, ← ggOmegaBlk_polar_adjoint_primaryProjection hx hc u w,
     ← Matrix.toLinAlgEquiv'_apply, hae]
 
@@ -496,25 +381,12 @@ lemma ggOmegaBlk_supportedBlock_le_orthDerived
   exact ⟨(Subgroup.mem_inf.mp (mem_supportedBlock.mp hg).1).1,
     hx.even_finrank_commSpace_of_mem_supportedBlock hp2 ha hne1 hg⟩
 
-lemma ggOmegaBlk_mem_glFixing_iff {K : Type} [Field K] {ι : Type} [Fintype ι]
-    [DecidableEq ι] (u : GL ι K) (P : Matrix ι ι K) :
-    u ∈ glFixing P ↔
-      ∀ v, Matrix.toLin' (u : Matrix ι ι K) (Matrix.toLin' P v) = Matrix.toLin' P v := by
-  constructor
-  · intro h v
-    rw [← Matrix.toLin'_mul_apply (u : Matrix ι ι K) P v, h]
-  · intro h
-    apply Matrix.toLin'.injective
-    apply LinearMap.ext
-    intro v
-    rw [Matrix.toLin'_mul_apply, h v]
-
 lemma ggOmegaBlk_toLin_one_sub {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq ι]
     (ε : Matrix ι ι K) :
     Matrix.toLin' (1 - ε : Matrix ι ι K) = 1 - Matrix.toLin' ε := by
   apply LinearMap.ext
   intro v
-  rw [Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec, LinearMap.sub_apply,
-    one_apply_eq_self, Matrix.toLin'_apply]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec, LinearMap.sub_apply,
+    one_apply_eq_self, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 end CFSG.StandardType.ClassicalBlocks

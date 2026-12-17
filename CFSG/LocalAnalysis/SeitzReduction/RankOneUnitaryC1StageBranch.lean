@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1StageLevel
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1StageFpf
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1Lambda
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -154,7 +155,7 @@ theorem exists_conj_escape (hU : ¬ ∃ S : Sylow 2 G, (S : Subgroup G) = U) :
   have hxU : g * t * g⁻¹ ∈ U := (mem_normalizer_iff.mp hgN t).mp h.t_mem_U
   have hxU₁ := h.conj_not_mem_U₁ g
   refine ⟨g, hgN, hgU, (h.mem_or_mul_t_mem hxU).resolve_left hxU₁, fun hxR => ?_⟩
-  rcases CFSG.SeitzReduction.mem_or_mul_mem_of_mem_sup_zpowers h.t_mul_self
+  rcases diag_mem_sup_zpowers h.t_mul_self
     h.t_mem_normalizer_sup hxR with h1 | h1
   · exact hxU₁ (h.sup_le_U₁ h1)
   obtain ⟨y, hy, r, hr, hyr⟩ := h.exists_mul_of_mem_sup h1
@@ -339,7 +340,7 @@ theorem le_sup_inf_centralizer (h : U3C1Stage G L f t T d V U U₁ k)
         _ = w * y' := by group⟩
   have hx' : x = y⁻¹ * w := by rw [hw]; group
   rw [hx']
-  exact mul_mem (mem_sup_left (inv_mem hy)) (mem_sup_right hwC')
+  exact mul_mem (Subgroup.mem_sup_left (inv_mem hy)) (Subgroup.mem_sup_right hwC')
 
 theorem reduction (h : U3C1Stage G L f t T d V U U₁ k)
     (hfpf : U3C1TorusFpf L T d) :

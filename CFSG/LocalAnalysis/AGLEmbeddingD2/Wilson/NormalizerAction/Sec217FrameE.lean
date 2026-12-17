@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J3AutTra
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J3CoverCore
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J3OuterKey
 public import CFSG.RankThree.PartTwo.KFacts.K426RestMcL
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -100,7 +101,7 @@ theorem false_of_pure3B {G : Type} [Group G] [Finite G] {L : Subgroup G}
       apply hb1
       rw [← MonoidHom.mem_ker, hθker]
       exact hxc
-    rw [hθ, ← CFSG.RankThree.PartTwo.KFacts.K426Rest.card_centralizer_of_mulEquiv ψ,
+    rw [hθ, ← card_centralizer_of_mulEquiv ψ,
       hEB x ((hEXmem x).1 hx) hxc]
     exact ⟨121, by norm_num⟩
   have hNW : ∀ b ∈ E', ∀ w ∈ W, b * w * b⁻¹ ∈ W := by

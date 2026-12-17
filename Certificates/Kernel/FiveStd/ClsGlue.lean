@@ -5,6 +5,7 @@ public import Certificates.Kernel.FiveStd.Cls
 public import Certificates.Kernel.FiveStd.GenInv
 public import CFSG.Certificates.Kernel.FiveStdKOrbSound
 public import CFSG.GH74.GLS.LU.Local.FiveStdMat4
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -30,7 +31,7 @@ theorem tree_all : ∀ i < 28800, tPt T G 2 28800 i = true := by
   intro i hi
   have h := (allN_iff _ _).1 (tree_chunks (i / 900) (by omega)) (i % 900) (Nat.mod_lt _ (by omega))
   have hi' : Nat.add (900 * (i / 900)) (i % 900) = i := by
-    rw [nat_add]
+    rw [CFSG.r_add]
     omega
   rw [hi'] at h
   exact h

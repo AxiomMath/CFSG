@@ -20,7 +20,7 @@ theorem false_of_bender {A : Type} [Group A] [Finite A]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hK₀K, U, hU, hUN⟩ := hpar
   obtain ⟨n, i, e, hBT⟩ := Bender.isBenderGroup_iff_exists_benderType.mp
-    (CFSG.GH74.isBenderGroup_of_fusionIsBenderGroup hB)
+    (Timmesfeld.Bridge.isBenderGroup_of_fusionIsBenderGroup hB)
   obtain ⟨Q, hQ⟩ := hU.exists_sylow_eq_subgroupOf
   have hUK : U ≤ K := hU.le
   have hUK₀ : U ≤ K₀ := fun u hu => hUN ⟨Subgroup.le_normalizer hu, hUK hu⟩

@@ -109,17 +109,6 @@ theorem ascList_of_isSolvable_Halpha (h2 : AschbacherTheoremTwo) (hC : Hypothesi
   · exact Or.inl h
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h)))))
 
-theorem natCard_quotient_Halpha_lt (hC : HypothesisC D)
-    (hrad : ∀ N : Subgroup G, N.Normal → Group.IsSolvable N → N = ⊥) :
-    Nat.card (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) < Nat.card G := by
-  have h1 : Nat.card (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) ≤
-      Nat.card (Halpha D hC.alpha) :=
-    Nat.le_of_dvd Nat.card_pos (Subgroup.card_quotient_dvd_card _)
-  have h2 : Nat.card (Halpha D hC.alpha) < Nat.card G := by
-    rw [← Subgroup.card_top (G := G)]
-    exact Subgroup.card_lt_of_lt (lt_top_iff_ne_top.mpr (Halpha_ne_top hC hrad))
-  exact lt_of_le_of_lt h1 h2
-
 theorem localSecond_of_threeTransp_imageClass (hC : HypothesisC D)
     (h3 : ∀ d ∈ imageClass hC, ∀ e ∈ imageClass hC, orderOf (d * e) ∈ ({1, 2, 3} : Set ℕ)) :
     LocalSecond D := by

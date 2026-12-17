@@ -122,7 +122,7 @@ theorem Ih8Model.twin_stable_sect (hΩ : HypOmegaMod p f Ω) (hp2 : p ≠ 2) (hq
   have hpB := M.cls_perfect hp2 hD4 hq hB
   have hpS := M.cls_perfect hp2 hD4 hq hS
   have hne' : A.map M.ψ ≠ B.map M.ψ := fun h =>
-    hAB (ih8_eq_of_map_eq M.ψ M.ker_le_center hpA hpB h)
+    hAB (RouteD.eq_of_map_eq_of_perfect M.ψ M.ker_le_center hpA hpB h)
   obtain ⟨-, x, hx, x', hx', hψx, hψx', hx'1, hcen⟩ := ih8_twin_data hΩ M.ker_le_center hpA
     (M.map_mem hA) (M.map_mem hB) hne' hzA hzB hexA
   obtain ⟨eB⟩ := M.cls_equiv_sl2 hp2 hG2 hD4 hB
@@ -157,7 +157,7 @@ theorem Ih8Model.twin_stable_sect (hΩ : HypOmegaMod p f Ω) (hp2 : p ≠ 2) (hq
   have hz1 : z ∈ B.map M.ψ := hzB.mem
   rcases hdich.map_of_commute hp2 hq' M.ψ M.ker_le_center hBl hSl hx' (sl2Inv_mem eS) hord ho2
     hcomm with h | h | ⟨W, hW⟩ | ⟨W, hW⟩
-  · exact Or.inl (ih8_eq_of_map_eq M.ψ M.ker_le_center hpS hpB h.symm)
+  · exact Or.inl (RouteD.eq_of_map_eq_of_perfect M.ψ M.ker_le_center hpS hpB h.symm)
   · exact Or.inr (ih8_commutes_of_commutes_map M.ψ M.ker_le_center hpB h).symm
   · exact absurd (LinearBlockStandardPair.eq_one_of_centralizes
       (M.four_le_natCard_galoisField hD4 hq) hW hz1 hzc) hzB.ne_one
@@ -174,7 +174,7 @@ theorem Ih8Model.modelTwinClass_two_sect (hΩ : HypOmegaMod p f Ω) (hp2 : p ≠
   have hpA := M.cls_perfect hp2 hD4 hq hA
   have hpB := M.cls_perfect hp2 hD4 hq hB
   have hne' : A.map M.ψ ≠ B.map M.ψ := fun h =>
-    hAB (ih8_eq_of_map_eq M.ψ M.ker_le_center hpA hpB h)
+    hAB (RouteD.eq_of_map_eq_of_perfect M.ψ M.ker_le_center hpA hpB h)
   obtain ⟨hcomm, -⟩ := ih8_twin_data hΩ M.ker_le_center hpA (M.map_mem hA) (M.map_mem hB) hne'
     hzA hzB hexA
   refine ⟨![A, B], ?_, ?_, ?_, ?_⟩
@@ -236,7 +236,7 @@ theorem Ih8Model.not_omegaNbr_of_noCommute_sect (hΩ : HypOmegaMod p f Ω) (hp2 
   rcases hdich.map_of_commute hp2 hq' M.ψ M.ker_le_center hRl hSl (sl2Inv_mem eR)
     (sl2Inv_mem eS) (orderOf_sl2Inv hodd eR) (orderOf_sl2Inv hodd eS) hzcomm.symm
     with h | h | ⟨W, hW⟩ | ⟨W, hW⟩
-  · exact hRS (ih8_eq_of_map_eq M.ψ M.ker_le_center hpR hpS h)
+  · exact hRS (RouteD.eq_of_map_eq_of_perfect M.ψ M.ker_le_center hpR hpS h)
   · exact hnc R hR S hS hRS (ih8_commutes_of_commutes_map M.ψ M.ker_le_center hpR h)
   · obtain ⟨x, hx, y, hy, hxy⟩ := hAnc
     exact hxy (LinearBlockStandardPair.comm_of_normalizes

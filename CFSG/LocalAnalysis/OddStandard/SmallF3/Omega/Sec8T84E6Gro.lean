@@ -25,7 +25,7 @@ theorem sec8t84_sylow_growth {G : Type} [Group G] [Finite G] {t : G} {T : Subgro
       exact Subgroup.mem_subgroupOf.mp hx'
     have : Group.IsNilpotent Q := Q.isPGroup.isNilpotent
     have hnc : NormalizerCondition Q := Group.normalizerCondition_of_isNilpotent
-    obtain ⟨g, hgN, hgH⟩ := IsConcreteLE.exists_of_lt (hnc _ hHlt)
+    obtain ⟨g, hgN, hgH⟩ := exists_mem_notMem_of_lt (hnc _ hHlt)
     have hg_norm : (g : G) ∈ Subgroup.normalizer T := by
       have h : g ∈ (Subgroup.normalizer T).subgroupOf Q := by
         rw [Subgroup.subgroupOf_normalizer_eq hTQ]

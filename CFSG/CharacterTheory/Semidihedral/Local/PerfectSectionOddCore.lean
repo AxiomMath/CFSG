@@ -1,16 +1,11 @@
 module
 
 public import CFSG.GroupTheory.PerfectResidualNodes
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
 namespace CFSG.Semidihedral.Local
-
-theorem derivedSeries_eq_top_of_isPerfect {G : Type*} [Group G] [Group.IsPerfect G] (k : ℕ) :
-    Subgroup.derivedSeries G k = ⊤ := by
-  induction k with
-  | zero => rfl
-  | succ k ih => rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def, Group.IsPerfect.commutator_eq_top]
 
 theorem equal_perfect_section_forces_local_odd_core_intersection {C : Type*} [Group C] [Finite C]
     (N : Subgroup C) [N.Normal] (hN : Odd (Nat.card N)) (Q : Subgroup (C ⧸ N)) [Q.Normal]

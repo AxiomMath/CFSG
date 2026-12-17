@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.FaithfulSimple.SectionAction
 public import CFSG.SignalizerFunctorTheorem.Inheritance.HypB
 public import CFSG.SignalizerFunctorTheorem.Inheritance.Induction
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

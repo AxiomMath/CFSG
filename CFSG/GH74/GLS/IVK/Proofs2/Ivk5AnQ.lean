@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk5AnLift
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk5AnPermFacts1
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk5AnPermFacts2
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,10 +19,6 @@ variable {G : Type*} [Group G]
 
 theorem zpow2_zero (g : G) : zpow2 g 0 = 1 := by simp [zpow2]
 theorem zpow2_one (g : G) : zpow2 g 1 = g := by simp [zpow2]
-
-theorem zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
 
 theorem zpow2_add {g : G} (hg : g * g = 1) (a b : ZMod 2) : zpow2 g (a + b) = zpow2 g a * zpow2 g b := by
   rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases b with rfl | rfl
@@ -126,10 +124,10 @@ theorem sign_c3 (m : ℕ) (h7 : 7 ≤ m) (h10 : m ≤ 10) : Perm.sign (c3 m) = 1
     exact absurd h (by decide)
 
 theorem exists_lifts (hz : R.KerData z) (h7 : 7 ≤ m) (h10 : m ≤ 10) : Nonempty (Lifts R) := by
-  obtain ⟨u, hu⟩ := R.lift_even (PermRep.sign_eq_one_of_cycleType_two_two_two_two (ct_ub m h7 h10))
-  obtain ⟨v, hv⟩ := R.lift_even (PermRep.sign_eq_one_of_cycleType_two_two_two_two (ct_vb m h7 h10))
-  obtain ⟨x1, hx1⟩ := R.lift_even (PermRep.sign_eq_one_of_cycleType_two_two_two_two (ct_xb1 m h7 h10))
-  obtain ⟨x2, hx2⟩ := R.lift_even (PermRep.sign_eq_one_of_cycleType_two_two_two_two (ct_xb2 m h7 h10))
+  obtain ⟨u, hu⟩ := R.lift_even (sign_eq_one_of_cycleType_two_four (ct_ub m h7 h10))
+  obtain ⟨v, hv⟩ := R.lift_even (sign_eq_one_of_cycleType_two_four (ct_vb m h7 h10))
+  obtain ⟨x1, hx1⟩ := R.lift_even (sign_eq_one_of_cycleType_two_four (ct_xb1 m h7 h10))
+  obtain ⟨x2, hx2⟩ := R.lift_even (sign_eq_one_of_cycleType_two_four (ct_xb2 m h7 h10))
   obtain ⟨g, hg⟩ := R.lift_even (PermRep.sign_eq_one_of_cycleType_two_two (ct_sg m h7 h10))
   obtain ⟨c, hc, hc3⟩ := exists_lift_pow_three hz (c3_cube m h7 h10) (sign_c3 m h7 h10)
   exact ⟨⟨u, v, x1, x2, g, c, hu, hv, hx1, hx2, hg, hc, hc3⟩⟩

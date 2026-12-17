@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step110Dih
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,7 +23,7 @@ theorem commute_of_mem_zpowers_of_mem_center (hz : z ∈ center K) {e : K} (he :
 omit [Finite K] in
 theorem mul_self_eq_one_of_mem_zpowers (hzo : orderOf z = 2) {e : K} (he : e ∈ zpowers z) :
     e * e = 1 := by
-  rcases (ExtraIn.mem_zpowers_iff_of_order hzo).mp he with rfl | rfl
+  rcases (mem_zpowers_iff_of_order hzo).mp he with rfl | rfl
   · exact mul_one 1
   · rw [← sq, ← hzo, pow_orderOf_eq_one]
 
@@ -124,7 +126,7 @@ theorem false_of_lagrangian {Y B₁ D₀ : Subgroup K} (hz : z ∈ center K) (hz
     (hD4 : Nat.card B₁ ≤ Nat.card D₀) : False := by
   have hstar := fun {x₀ : K} (hx₀ : x₀ ∈ Y) (hx₀B : x₀ ∉ B₁) {b : K} (hb : b ∈ B₁) =>
     conj_eq_cube_of_lagrangian hz hzo hY2 hBY hzB hD1 hD2 hD3 hD4 hx₀ hx₀B hb
-  obtain ⟨x₀, hx₀, hx₀B⟩ := IsConcreteLE.not_le_iff_exists.mp hBne
+  obtain ⟨x₀, hx₀, hx₀B⟩ := not_le_iff_exists_mem_notMem.mp hBne
   have hsub : (Y : Set K) ⊆ (B₁ : Set K) ∪
       (fun c => c * x₀) '' ((Y ⊓ centralizer (B₁ : Set K) : Subgroup K) : Set K) := by
     intro x hx
@@ -201,8 +203,8 @@ theorem card_eq_four_mul_of_Q8 (h8 : Nat.card (tim77I X g) = 8) {H : Subgroup K}
         (mem_centralizer_singleton_iff.mp hdb).symm))
     exact mem_centralizer_singleton_iff.mp (hle (hab hj))
   have e4 := card_le_of_le e3
-  have hprod := card_sup_mul_card_inf (H := tim77I X g)
-    (R := H ⊓ centralizer (tim77I X g : Set K))
+  have hprod := card_sup_mul_card_inf_ch62 (A := tim77I X g)
+    (C := H ⊓ centralizer (tim77I X g : Set K))
     (inf_le_right.trans (centralizer_le_normalizer _))
   have hinf : tim77I X g ⊓ (H ⊓ centralizer (tim77I X g : Set K)) ≤ zpowers z := by
     intro c hc'
@@ -249,8 +251,8 @@ theorem card_centralizer_le_of_Q8' (h8 : Nat.card (tim77I X g) = 8) :
   have hIU : tim77I X g ⊔ (tim77B X g ⊓ centralizer (tim77I X g : Set K)) ≤ X :=
     sup_le inf_le_left hUX
   have h := hc.extra.card_centralizer hIU ((le_sup_left : tim77I X g ≤ _) hc.z_mem_I)
-  have hprod := card_sup_mul_card_inf (H := tim77I X g)
-    (R := tim77B X g ⊓ centralizer (tim77I X g : Set K))
+  have hprod := card_sup_mul_card_inf_ch62 (A := tim77I X g)
+    (C := tim77B X g ⊓ centralizer (tim77I X g : Set K))
     (inf_le_right.trans (centralizer_le_normalizer _))
   have hinf : tim77I X g ⊓ (tim77B X g ⊓ centralizer (tim77I X g : Set K)) ≤ zpowers z := by
     intro c hc'

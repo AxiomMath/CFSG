@@ -7,11 +7,9 @@ public meta import CFSG.Sporadic.Schreier.Co1ElemData
 public meta import CFSG.Sporadic.Schreier.Co1ElemThreeData
 public meta import CFSG.Sporadic.Schreier.Co1SplitCheck
 public import CFSG.Sporadic.Schreier.Co1LocalOrbitInputs
-public import Certificates.Certificate2140
 public import Certificates.Certificate2133
 public import Certificates.Certificate2147
-public import Certificates.Certificate2150
-public import Certificates.Certificate3024
+import Certificates.Kernel.SporSch.Co1.Orb
 
 public section
 
@@ -236,12 +234,6 @@ theorem charOrbit_subset {f : Fin 6 → ZMod 3} {S : Finset (Fin 6 → ZMod 3)} 
   rintro f' ⟨x, hx, hxf⟩
   exact (hP x hx).2 f hf f' hxf
 
-theorem tree_check : (∀ k, treeOK k = true ∧ treeClosed k = true ∧
-      ∀ c ∈ treeCodes k, encodeF (decodeF c) = c) ∧
-    (∀ f, ∃ k, encodeF f ∈ treeCodes k) ∧ (∀ f, decodeF (encodeF f) = f) ∧
-    (∀ f, encodeF f ∈ treeCodes 1 ↔ ∃ j, f = γ j ∨ f = -γ j) :=
-  Certificates.certificate2140
-
 @[expose] def orbSet (k : Fin 4) : Finset (Fin 6 → ZMod 3) := ((treeCodes k).map decodeF).toFinset
 
 theorem treeCodes_getD (k : Fin 4) {m : ℕ} (hm : m < (orbTree k).length) :
@@ -251,11 +243,11 @@ theorem treeCodes_getD (k : Fin 4) {m : ℕ} (hm : m < (orbTree k).length) :
   exact List.mem_map_of_mem (List.getElem_mem hm)
 
 theorem orbSet_subset (k : Fin 4) : ↑(orbSet k) ⊆ charOrbit (orbRep k) := by
-  have hok := (tree_check.1 k).1
+  have hok := (CertificateChecks.KernelSporSch.Co1Orb.facts.1 k).1
   simp only [treeOK, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range,
     Bool.or_eq_true, decide_eq_true_eq] at hok
   obtain ⟨⟨_, hroot⟩, hstep⟩ := hok
-  have hdec := tree_check.2.2.1
+  have hdec := CertificateChecks.KernelSporSch.Co1Orb.facts.2.2.1
   have key : ∀ m < (orbTree k).length,
       decodeF ((orbTree k).getD m (0, 0, 0)).1 ∈ charOrbit (orbRep k) := by
     intro m
@@ -284,30 +276,30 @@ theorem orbSet_subset (k : Fin 4) : ↑(orbSet k) ⊆ charOrbit (orbRep k) := by
   rwa [List.getD_eq_getElem _ _ hm, hxm] at this
 
 theorem orbSet_closed (k : Fin 4) : ∀ i, ∀ h ∈ orbSet k, actT i h ∈ orbSet k := by
-  have hcl := (tree_check.1 k).2.1
+  have hcl := (CertificateChecks.KernelSporSch.Co1Orb.facts.1 k).2.1
   simp only [treeClosed, List.all_eq_true, List.mem_finRange, true_implies,
     List.contains_iff_mem] at hcl
   intro i h hh
   simp only [orbSet, List.mem_toFinset, List.mem_map] at hh ⊢
   obtain ⟨c, hc, rfl⟩ := hh
-  exact ⟨_, hcl c hc i, tree_check.2.2.1 _⟩
+  exact ⟨_, hcl c hc i, CertificateChecks.KernelSporSch.Co1Orb.facts.2.2.1 _⟩
 
 theorem card_orbSet (k : Fin 4) : (orbSet k).card = orbSize k := by
-  have hok := (tree_check.1 k).1
+  have hok := (CertificateChecks.KernelSporSch.Co1Orb.facts.1 k).1
   simp only [treeOK, Bool.and_eq_true, beq_iff_eq] at hok
   obtain ⟨⟨⟨hlen, hnd⟩, _⟩, _⟩ := hok
   rw [orbSet, List.toFinset_card_of_nodup (by simpa using hnd), List.length_map, treeCodes,
     List.length_map, hlen]
 
 theorem orbRep_mem (k : Fin 4) : orbRep k ∈ orbSet k := by
-  have hok := (tree_check.1 k).1
+  have hok := (CertificateChecks.KernelSporSch.Co1Orb.facts.1 k).1
   simp only [treeOK, Bool.and_eq_true, beq_iff_eq] at hok
   obtain ⟨⟨⟨hlen, _⟩, hroot⟩, _⟩ := hok
   have hpos : 0 < (treeCodes k).length := by
     rw [treeCodes, List.length_map, hlen]
     fin_cases k <;> simp [orbSize]
   simp only [orbSet, List.mem_toFinset, List.mem_map]
-  refine ⟨(treeCodes k).headD 0, ?_, by rw [hroot, tree_check.2.2.1]⟩
+  refine ⟨(treeCodes k).headD 0, ?_, by rw [hroot, CertificateChecks.KernelSporSch.Co1Orb.facts.2.2.1]⟩
   cases h : treeCodes k with
   | nil => rw [h] at hpos; simp at hpos
   | cons x l => exact List.mem_cons_self
@@ -316,11 +308,11 @@ theorem charOrbit_orbRep (k : Fin 4) : charOrbit (orbRep k) = ↑(orbSet k) :=
   le_antisymm (charOrbit_subset (orbRep_mem k) (orbSet_closed k)) (orbSet_subset k)
 
 theorem charOrbit_eq (f : Fin 6 → ZMod 3) : ∃ k, charOrbit f = ↑(orbSet k) := by
-  obtain ⟨k, hk⟩ := tree_check.2.1 f
+  obtain ⟨k, hk⟩ := CertificateChecks.KernelSporSch.Co1Orb.facts.2.1 f
   refine ⟨k, ?_⟩
   have hf : f ∈ orbSet k := by
     simp only [orbSet, List.mem_toFinset, List.mem_map]
-    exact ⟨_, hk, tree_check.2.2.1 f⟩
+    exact ⟨_, hk, CertificateChecks.KernelSporSch.Co1Orb.facts.2.2.1 f⟩
   rw [charOrbit_eq_of_mem (orbSet_subset k hf), charOrbit_orbRep]
 
 theorem ncard_charOrbit_orbRep (k : Fin 4) : (charOrbit (orbRep k)).ncard = orbSize k := by
@@ -329,12 +321,12 @@ theorem ncard_charOrbit_orbRep (k : Fin 4) : (charOrbit (orbRep k)).ncard = orbS
 theorem orbSet_one : (orbSet 1 : Set (Fin 6 → ZMod 3)) = {f | ∃ j, f = γ j ∨ f = -γ j} := by
   ext f
   simp only [orbSet, List.coe_toFinset, List.mem_map, Set.mem_ofPred_eq]
-  rw [← tree_check.2.2.2 f]
+  rw [← CertificateChecks.KernelSporSch.Co1Orb.facts.2.2.2 f]
   constructor
   · rintro ⟨c, hc, rfl⟩
-    rwa [(tree_check.1 1).2.2 c hc]
+    rwa [(CertificateChecks.KernelSporSch.Co1Orb.facts.1 1).2.2 c hc]
   · intro hf
-    exact ⟨_, hf, tree_check.2.2.1 f⟩
+    exact ⟨_, hf, CertificateChecks.KernelSporSch.Co1Orb.facts.2.2.1 f⟩
 
 theorem charOrbit_facts :
     Set.ncard (Set.range charOrbit) = 4 ∧

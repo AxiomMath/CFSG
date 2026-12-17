@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.Hyp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -15,7 +19,7 @@ variable {A : Type} [Group A] [Finite A] {X K R P : Subgroup A}
 omit [Finite A] in
 theorem CampbellHyp.normalizer_W (h : CampbellHyp X K R P) :
     X ≤ normalizer (omegaCenter (K ⊓ pCoreOf 2 X) : Set A) :=
-  normalizer_omegaCenter (normalizer_inf_of_normalizes h.K_normal (normalizer_pCoreOf X))
+  normalizer_omegaCenter (le_normalizer_inf_of h.K_normal (AGLEmbeddingD2.le_normalizer_twoCore X))
 
 omit [Finite A] in
 theorem CampbellHyp.commutator_W_le (h : CampbellHyp X K R P) :
@@ -38,14 +42,14 @@ theorem wFacts_Q_le_inf (h : CampbellHyp X K R P) :
   unfold CFSG.Quasithin.c134Q
   rw [Subgroup.commutator_le]
   intro o ho k hk
-  have hoX : o ∈ X := pCoreOf_le_self X ho
+  have hoX : o ∈ X := UniquenessCase.UC22.uc22p20b_pCoreOf_le X ho
   have hkX : k ∈ X := h.K_le hk
   refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
   · have h1 : o * k * o⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.1 (h.K_normal hoX) k).1 hk
     rw [commutatorElement_def]
     exact K.mul_mem h1 (K.inv_mem hk)
   · have h1 : k * o⁻¹ * k⁻¹ ∈ pCoreOf 2 X :=
-      (Subgroup.mem_normalizer_iff.1 (normalizer_pCoreOf X hkX) o⁻¹).1
+      (Subgroup.mem_normalizer_iff.1 (AGLEmbeddingD2.le_normalizer_twoCore X hkX) o⁻¹).1
         ((pCoreOf 2 X).inv_mem ho)
     have h2 : ⁅o, k⁆ = o * (k * o⁻¹ * k⁻¹) := by
       rw [commutatorElement_def]
@@ -73,7 +77,7 @@ theorem CampbellHyp.commutator_W_le_center_Q (h : CampbellHyp X K R P) :
 omit [Finite A] in
 theorem CampbellHyp.normalizer_B0 (h : CampbellHyp X K R P) :
     X ≤ normalizer ((⁅omegaCenter (K ⊓ pCoreOf 2 X), K⁆ : Subgroup A) : Set A) :=
-  normalizer_commutator_of_normalizes h.normalizer_W h.K_normal
+  Quasithin.H13.A5.le_normalizer_commutator h.normalizer_W h.K_normal
 end
 
 section
@@ -95,7 +99,7 @@ theorem commW_conj_mem (h : CampbellHyp X K R P) {z k : A} (hz : z ∈ omegaCent
     (hk : k ∈ X) :
     k * z * k⁻¹ ∈ pCoreOf 2 X ∧ ∀ q ∈ pCoreOf 2 X, q * (k * z * k⁻¹) = (k * z * k⁻¹) * q := by
   obtain ⟨hzQ, hzC⟩ := commW_mem_pCore h hz
-  have hn := normalizer_pCoreOf X hk
+  have hn := AGLEmbeddingD2.le_normalizer_twoCore X hk
   refine ⟨(Subgroup.mem_normalizer_iff.1 hn z).1 hzQ, fun q hq => ?_⟩
   have hq' : k⁻¹ * q * k ∈ pCoreOf 2 X := (Subgroup.mem_normalizer_iff''.1 hn q).1 hq
   have hcomm := hzC _ hq'

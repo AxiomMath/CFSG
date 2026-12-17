@@ -25,7 +25,7 @@ theorem s4LinkModelLeafAt_odd3 : S4LinkModelLeafAt (CompData.model .POmegaOdd 3)
   have hadm : StatedLieAdmissible .POmegaOdd 3 3 1 :=
     ⟨Nat.prime_three, le_rfl, le_rfl, by norm_num⟩
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
-  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_three
+  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   have hM : modelUniv .POmegaOdd 3 3 1 Nat.prime_three =
       ⟨spinGroup (quadOdd 3 (GaloisField 3 1)), oddDatum 3 (GaloisField 3 1)⟩ := rfl
   have hsingle : FundamentalSingleClass .POmegaOdd (modelUniv .POmegaOdd 3 3 1 Nat.prime_three).D :=

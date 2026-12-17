@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.AschTight.S19QStmt
 public import CFSG.ClassicalInvolution.AschTight.S19GG2Inv
 public import CFSG.ClassicalInvolution.AschTight.S19GG2Aut
 public import CFSG.ClassicalInvolution.AschTight.S19GD4Aut
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -22,13 +23,6 @@ variable {K E : Type*} [Group K] [Group E]
     x ∈ ⁅⁅Subgroup.centralizer (R : Set K), Subgroup.centralizer (R : Set K)⁆,
       ⁅Subgroup.centralizer (R : Set K), Subgroup.centralizer (R : Set K)⁆⁆) ∧
   ∀ α : MulAut K, (∃ n : ℕ, α ^ (2 ^ n) = 1) → (∀ x ∈ R, α x = x) → ∃ g, α = MulAut.conj g
-
-theorem map_centralizer_le (f : K →* E) (R : Subgroup K) :
-    (Subgroup.centralizer (R : Set K)).map f ≤ Subgroup.centralizer (R.map f : Set E) := by
-  rintro _ ⟨y, hy, rfl⟩
-  rw [Subgroup.mem_centralizer_iff]
-  rintro _ ⟨r, hr, rfl⟩
-  rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_iff.mp hy r hr]
 
 theorem fg0_of_transport (f : K →* E) (hf : Function.Bijective f) {R : Subgroup K} {z : E}
     (hz : IsUniqueInvolution (R.map f) z) (hR : FG0Model R) :
@@ -62,7 +56,7 @@ theorem fg0_of_transport (f : K →* E) (hf : Function.Bijective f) {R : Subgrou
     rw [← hfx]
     have hmem := Subgroup.mem_map_of_mem f hxC
     rw [Subgroup.map_commutator, Subgroup.map_commutator] at hmem
-    have hle := map_centralizer_le f R
+    have hle := uPiece_map_centralizer_le f R
     exact Subgroup.commutator_mono (Subgroup.commutator_mono hle hle)
       (Subgroup.commutator_mono hle hle) hmem
   ·

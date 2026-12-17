@@ -10,6 +10,9 @@ import CFSG.LocalAnalysis.SeitzReduction.F4PilotLeviRootSL2Sp
 import CFSG.LocalAnalysis.StandardType.GGTorCPlane
 import CFSG.LocalAnalysis.StandardType.GGSecFiveBPermUniBlocks
 import CFSG.LocalAnalysis.StandardType.GGTBJSympMinusBlockAux
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -55,7 +58,7 @@ private theorem eta_apply_eq_one_of_isComponentOf [CharP F 2]
     calc s * T = (T * s * T⁻¹) * T := by rw [harg s]
       _ = T * s := by group
   have hT1 : T = 1 := by
-    have hbot := CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot (K := F) m
+    have hbot := LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot (K := F) m
     exact Subgroup.mem_bot.mp (hbot ▸ hTcent)
   have hfun : (fun l : Fin m => eta b (ι l)) = 1 := by
     apply CFSG.StandardType.TorC.spPlaneTorus_injective hκ.2.2.2.1 m
@@ -78,13 +81,6 @@ private theorem mem_ggBsCoordZeroOn_of_isComponentOf [CharP F 2]
   intro c hc
   obtain ⟨l, rfl⟩ := hc
   exact eta_apply_eq_one_of_isComponentOf hκ hyB hK (σ l)
-
-private theorem spEmbed_lam {a b : ℕ} {σ : Fin a → Fin b} (hσ : Function.Injective σ)
-    (i : Fin a) (g : SL(2, F)) :
-    spEmbed (K := F) σ hσ (lam i g) = lam (σ i) g := by
-  rw [CFSG.StandardType.SympMinus.sympMinus_lam_eq_longBlock i g,
-    CFSG.ClassicalInvolution.Models.SymplecticPairs.spEmbed_longBlock]
-  exact (CFSG.StandardType.SympMinus.sympMinus_lam_eq_longBlock (σ i) g).symm
 
 noncomputable def piExtend {M : Type*} [CommMonoid M] {a b : ℕ}
     (σ : Fin a → Fin b) : (Fin a → M) →* (Fin b → M) where
@@ -131,26 +127,11 @@ private theorem spPlaneTorus_piExtend {p a b : ℕ}
       SpJoin.spPlaneTorus_mulSingle, SpJoin.spPlaneTorus_mulSingle, spEmbed_lam]
   exact congrArg (fun f => f w) hhom
 
-private theorem spPlaneTorus_mem_range_spEmbed {p a b : ℕ}
-    (ζ : Multiplicative (ZMod p) →* SL(2, F))
-    {σ : Fin a → Fin b} (hσ : Function.Injective σ)
-    {v : Fin b → Multiplicative (ZMod p)}
-    (hv : ∀ i, i ∉ Set.range σ → v i = 1) :
-    SpJoin.spPlaneTorus b ζ v ∈ (spEmbed (K := F) σ hσ).range := by
-  have hv' : piExtend σ (fun l => v (σ l)) = v := by
-    funext i
-    change (if h : ∃ l', σ l' = i then v (σ (Classical.choose h)) else 1) = v i
-    split_ifs with h
-    · rw [Classical.choose_spec h]
-    · exact (hv i (by rintro ⟨l, hl⟩; exact h ⟨l, hl⟩)).symm
-  refine ⟨SpJoin.spPlaneTorus a ζ (fun l => v (σ l)), ?_⟩
-  rw [← spPlaneTorus_piExtend ζ hσ, hv']
-
 private theorem zeta_ofAdd_one_ne_one [Fact p.Prime]
     {ζ : Multiplicative (ZMod p) →* SL(2, F)} (hζ : Function.Injective ζ) :
     ζ (Multiplicative.ofAdd (1 : ZMod p)) ≠ 1 := by
   intro h
-  exact CFSG.StandardType.StdSubSp.ofAdd_one_ne_one (Fact.out : p.Prime)
+  exact ggTBJSpC_ofAdd_one_ne_one (Fact.out : p.Prime)
     (hζ (by rw [h, map_one]))
 
 private theorem spPlaneTorus_mem_ggBsCoordZeroOn {a b : ℕ} [Fact p.Prime] [CharP F 2]
@@ -315,7 +296,7 @@ private theorem exists_two_element_ne_one_statedSp {a : ℕ} (ha : 1 ≤ a)
       simp [g, Matrix.mul_apply, Fin.sum_univ_two, CharTwo.add_self_eq_zero]
   have hne : lam i g ≠ 1 := by
     intro h
-    exact hg1 (CFSG.StandardType.SpJoin.lam_injective i (by simpa using h))
+    exact hg1 (LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.k330c_lam_injective i (by simpa using h))
   have h2 : (lam i g) ^ 2 = 1 := by rw [← map_pow, hg2, map_one]
   exact ⟨lam i g, hne, 1, by simpa using h2⟩
 
@@ -498,7 +479,7 @@ private theorem center_range_sp_eq_bot {a : ℕ} [CharP F 2]
     {H : Type} [Group H] (φ : StatedSp a F →* H) (hinj : Function.Injective φ) :
     Subgroup.center φ.range = ⊥ := by
   have hZsp : Subgroup.center (StatedSp a F) = ⊥ :=
-    CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot a
+    LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot a
   have he := Subgroup.map_center_eq (MonoidHom.ofInjective hinj)
   rw [hZsp, Subgroup.map_bot] at he
   exact he.symm
@@ -514,34 +495,6 @@ private theorem conj_mem_range_of_mem_Bs {a b : ℕ} {Bs K : Subgroup G}
     exact hx
   rw [← hκ.2.2.1]
   exact ⟨_, (hκ.2.2.2.2 ⟨h, hhB⟩ s).symm⟩
-
-private theorem ringEquiv_eq_refl_of_card_two {F : Type} [Field F] (hF : Nat.card F = 2)
-    (ρ : F ≃+* F) : ρ = RingEquiv.refl F := by
-  have h : ∃! y : F, y ≠ 0 := (Nat.card_eq_two_iff' (0 : F)).mp hF
-  obtain ⟨y, _, hyuniq⟩ := h
-  have hy1 : y = 1 := (hyuniq 1 one_ne_zero).symm
-  ext x
-  rcases eq_or_ne x 0 with rfl | hx
-  · simp
-  · have hx1 : x = 1 := (hyuniq x hx).trans hy1
-    rw [hx1]
-    exact map_one ρ
-
-private theorem mem_zpowers_of_odd_mul {Y : Type} [Group Y] [Finite Y] {a u : Y}
-    (hcomm : a * u = u * a) (hu : ∃ n : ℕ, u ^ (2 ^ n) = 1)
-    (hodd : Odd (orderOf (a * u))) : u ∈ Subgroup.zpowers a := by
-  obtain ⟨n, hn⟩ := hu
-  set m : ℕ := orderOf (a * u) with hm
-  have hmu : (a * u) ^ m = 1 := pow_orderOf_eq_one _
-  have hc : Commute a u := hcomm
-  rw [hc.mul_pow] at hmu
-  have hum : u ^ m = (a ^ m)⁻¹ := eq_inv_of_mul_eq_one_right hmu
-  have hord : orderOf u ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hn
-  have hcop : Nat.Coprime (orderOf u) m :=
-    Nat.Coprime.coprime_dvd_left hord (Nat.Coprime.pow_left n (Nat.coprime_two_left.mpr hodd))
-  obtain ⟨k, hk⟩ := exists_pow_eq_self_of_coprime (x := u) (n := m) hcop.symm
-  rw [← hk, hum, inv_pow, ← pow_mul, ← zpow_natCast, ← zpow_neg]
-  exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers a) _
 
 private theorem exists_mem_K_conj_eq [Finite F] {a b : ℕ} [CharP F 2]
     (hF : Nat.card F = 2) (ha : 3 ≤ a)
@@ -662,16 +615,6 @@ private theorem mem_centralizer_of_conj_eq {a b k : ℕ} [CharP F 2]
       _ = l := mul_one l
   calc h * l = (h * l * h⁻¹) * h := by group
     _ = l * h := by rw [hhl_eq]
-
-private theorem centralizer_K_of_conj {K : Subgroup G} {t l : G}
-    (hconj : ∀ x ∈ K, t * x * t⁻¹ = l * x * l⁻¹) :
-    l⁻¹ * t ∈ Subgroup.centralizer (K : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro x hx
-  have hx' := hconj x hx
-  calc x * (l⁻¹ * t) = l⁻¹ * (l * x * l⁻¹) * t := by group
-    _ = l⁻¹ * (t * x * t⁻¹) * t := by rw [← hx']
-    _ = (l⁻¹ * t) * x := by group
 
 private theorem centralizer_H_of_conj {a b k : ℕ}
     {Bs : Subgroup G} {eta : ↥Bs ≃* (Fin b → Multiplicative (ZMod p))}
@@ -801,7 +744,7 @@ private theorem mem_range_of_two_element [Finite G] [Finite F] {a b k : ℕ}
   let c : G := l⁻¹ * t
   have hcK : c ∈ Subgroup.centralizer (K : Set G) := by
     dsimp only [c]
-    exact centralizer_K_of_conj hconj
+    exact mem_centralizer_inv_mul_of_conj_eq hconj
   have hcC : c ∈ Subgroup.centralizer
       (ggBsCoordZeroOn Bs eta (Set.range fun l => ι (σ l)) : Set G) := by
     dsimp only [c]
@@ -886,31 +829,6 @@ theorem ggBlockTwo_compl_eq_of_planeFrame [Finite G] {p n r : ℕ} [Fact p.Prime
   rw [hrange, hcomp] at h
   exact h
 
-private theorem map_conj_centralizer (H : Subgroup G) (g : G) :
-    (Subgroup.centralizer (H : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ((H.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have hy' := Subgroup.mem_centralizer_iff.mp hy
-    refine Subgroup.mem_centralizer_iff.mpr ?_
-    rintro _ ⟨h, hh, rfl⟩
-    show g * h * g⁻¹ * (g * y * g⁻¹) = g * y * g⁻¹ * (g * h * g⁻¹)
-    calc g * h * g⁻¹ * (g * y * g⁻¹) = g * (h * y) * g⁻¹ := by group
-      _ = g * (y * h) * g⁻¹ := by rw [hy' h hh]
-      _ = g * y * g⁻¹ * (g * h * g⁻¹) := by group
-  · intro hx
-    have hx' := Subgroup.mem_centralizer_iff.mp hx
-    refine ⟨g⁻¹ * x * g, ?_, ?_⟩
-    · refine Subgroup.mem_centralizer_iff.mpr ?_
-      intro h hh
-      have hc := hx' (g * h * g⁻¹) ⟨h, hh, rfl⟩
-      calc h * (g⁻¹ * x * g) = g⁻¹ * ((g * h * g⁻¹) * x) * g := by group
-        _ = g⁻¹ * (x * (g * h * g⁻¹)) * g := by rw [hc]
-        _ = g⁻¹ * x * g * h := by group
-    · show g * (g⁻¹ * x * g) * g⁻¹ = x
-      group
-
 theorem ggBlockTwo_map_conj {p n : ℕ} {Bs : Subgroup G}
     {eta : ↥Bs ≃* (Fin n → Multiplicative (ZMod p))} {g : G}
     (hg : g ∈ Subgroup.normalizer (Bs : Set G)) {τ : Equiv.Perm (Fin n)}
@@ -922,7 +840,7 @@ theorem ggBlockTwo_map_conj {p n : ℕ} {Bs : Subgroup G}
   have hC : (Subgroup.centralizer (ggBsCoordZeroOn Bs eta S : Set G)).map
       (MulAut.conj g).toMonoidHom =
       Subgroup.centralizer (ggBsCoordZeroOn Bs eta (τ '' S) : Set G) := by
-    rw [map_conj_centralizer, hH]
+    rw [shapeConj_map_centralizer, hH]
   rw [ggBlockTwo, ggBlockTwo, MonoidHom.map_closure, ← hC]
   congr 1
   ext x

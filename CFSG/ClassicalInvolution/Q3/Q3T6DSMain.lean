@@ -36,7 +36,7 @@ theorem c20_5_of_hyp51AtThree (hH : Res20_7Hyp51AtThree) : C20_5Three :=
   c20_5_of_hyp51Three (res20_7Hyp51_of_atThree hH)
 
 theorem t3CaseII3_of_hyp51At (hH : Res20_7Hyp51AtThree) (hP1 : Res10bP1Three) : T3CaseII3 :=
-  t3CaseII3_of_steps sec20Setup3_proved (c20_3_of_hyp51AtThree hH) c20_4Three
+  t3CaseII3_of_steps CFSG.ClassicalInvolution.Q3.Q3T6D.sec20Setup3_of (c20_3_of_hyp51AtThree hH) c20_4Three
     (c20_5_of_hyp51AtThree hH) c20_7Three c20_8Three (c20_10b_of_P1Three hP1)
 
 end Main

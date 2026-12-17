@@ -4,6 +4,11 @@ public import CFSG.Quasithin.H13.A6S1354
 public import CFSG.Quasithin.H13.A6Producer4
 public import Certificates.Certificate17016
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 
 public section
@@ -12,46 +17,7 @@ namespace CFSG.Quasithin.H13.A6
 
 open Equiv CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 
-theorem eq_one_of_comm_three : ∀ σ : Perm (Fin 6),
-    σ * (swap 0 1 * swap 1 2) = swap 0 1 * swap 1 2 * σ →
-    σ * (swap 3 4 * swap 4 5) = swap 3 4 * swap 4 5 * σ →
-    σ * (swap 0 3 * swap 1 4) = swap 0 3 * swap 1 4 * σ → σ = 1 :=
-  Certificates.certificate17016.1
-
-theorem redWit : ∀ σ : Perm (Fin 6), σ ≠ 1 → RedWit σ :=
-  Certificates.certificate17016.2.1
-
-theorem redList_sign : ∀ τ ∈ RedList, Perm.sign τ = 1 :=
-  Certificates.certificate17016.2.2.1
-
-theorem pow_four_of_pow_sixteen : ∀ σ : Perm (Fin 6), σ ^ 16 = 1 → σ ^ 4 = 1 :=
-  Certificates.certificate17016.2.2.2
-
-theorem pow_four_of_pow_two_pow
-    {σ : Perm (Fin 6)} {k : ℕ} (h : σ ^ 2 ^ k = 1) : σ ^ 4 = 1 := by
-  refine pow_four_of_pow_sixteen σ ?_
-  have h1 := orderOf_dvd_of_pow_eq_one h
-  obtain ⟨j, -, hjeq⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1
-  have h2 : orderOf σ ∣ 720 := by
-    have := orderOf_dvd_card (x := σ)
-    rwa [Fintype.card_perm, Fintype.card_fin] at this
-  rw [hjeq] at h2
-  have hj4 : j ≤ 4 := by
-    by_contra hj4
-    have : 2 ^ 5 ∣ 2 ^ j := Nat.pow_dvd_pow 2 (by omega)
-    have := this.trans h2
-    norm_num at this
-  rw [← orderOf_dvd_iff_pow_eq_one, hjeq]
-  exact Nat.pow_dvd_pow 2 hj4 |>.trans (by norm_num)
-
-theorem nat_card_alt_six : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
 variable {G : Type} [Group G]
-
-theorem mem_pCore_iff {L : Subgroup G} (x : ↥L) : x ∈ CFSG.pCore 2 ↥L ↔ (x : G) ∈ pCoreOf 2 L :=
-  (CFSG.mem_openPCoreOf_iff x).symm
 
 theorem comm_mem_of_mem_o2Z {L : Subgroup G} {c l : G} (hc : c ∈ o2Z L) (hl : l ∈ L) :
     c * l * c⁻¹ * l⁻¹ ∈ pCoreOf 2 L := by
@@ -63,7 +29,7 @@ theorem comm_mem_of_mem_o2Z {L : Subgroup G} {c l : G} (hc : c ∈ o2Z L) (hl : 
       QuotientGroup.mk_mul, QuotientGroup.mk_inv, QuotientGroup.mk_inv,
       ← hz ((⟨l, hl⟩ : ↥L) : ↥L ⧸ CFSG.pCore 2 ↥L)]
     group
-  exact (mem_pCore_iff _).1 h1
+  exact (szN4_mem_pCore_iff _).1 h1
 
 namespace Setting4
 
@@ -90,15 +56,6 @@ theorem rho_eq_one_iff (g : ↥(Subgroup.normalizer (V : Set G))) :
     rw [map_one, MulAut.one_apply]
     exact this
 
-theorem elemAbelian_V : IsElemAbelian 2 V := by
-  refine ⟨⟨⟨fun a b => S.frame.ψ.injective (by rw [map_mul, map_mul, mul_comm])⟩⟩,
-    fun x hx => ?_⟩
-  have h : (⟨x, hx⟩ : ↥V) ^ 2 = 1 := by
-    apply S.frame.ψ.injective
-    rw [map_pow, map_one, pow_two]
-    exact Subtype.ext (sq_W4 _)
-  simpa using congrArg Subtype.val h
-
 theorem isTwoLocal_NV : IsTwoLocal (Subgroup.normalizer (V : Set G)) := by
   refine ⟨V, ?_, S.isPGroup_V, rfl⟩
   intro h
@@ -107,7 +64,7 @@ theorem isTwoLocal_NV : IsTwoLocal (Subgroup.normalizer (V : Set G)) := by
   omega
 
 theorem NV_le_M : Subgroup.normalizer (V : Set G) ≤ Subgroup.normalizer (L : Set G) := by
-  obtain ⟨M', hM', hM'le⟩ := exists_maxTwoLocal_ge S.isTwoLocal_NV
+  obtain ⟨M', hM', hM'le⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal S.isTwoLocal_NV
   have h := S.uniqueM.2 M' ⟨hM', (sup_le S.frame.L_le S.frame.T_le).trans hM'le⟩
   exact h ▸ hM'le
 
@@ -117,22 +74,22 @@ theorem reduced : IsTwoReducedIn (L ⊔ T) V := by
     fun g hg hcomm => ?_
   refine (S.rho_eq_one_iff ⟨g, hLTV hg⟩).1 ?_
   by_contra hne
-  obtain ⟨τ, hτR, hτ4⟩ := redWit _ hne
+  obtain ⟨τ, hτR, hτ4⟩ := CertificateChecks.Batch17016.redWit_1 _ hne
   obtain ⟨l, hlL, rfl⟩ :=
-    (S.frame.image_L τ).2 (Perm.mem_alternatingGroup.2 (redList_sign τ hτR))
+    (S.frame.image_L τ).2 (Perm.mem_alternatingGroup.2 (CertificateChecks.Batch17016.redList_sign_2 τ hτR))
   obtain ⟨k, hk⟩ := hcomm l hlL
   apply hτ4
   have h1 : S.frame.ρ ((⟨g, hLTV hg⟩ * l * ⟨g, hLTV hg⟩⁻¹ * l⁻¹) ^ 2 ^ k) = 1 :=
     (S.rho_eq_one_iff _).2 (by simpa using hk)
   rw [map_pow, map_mul, map_mul, map_mul, map_inv, map_inv] at h1
-  exact pow_four_of_pow_two_pow h1
+  exact RankThree.Native.ONTriple.perm_six_pow_four_of h1
 
 theorem pCoreOf_L_le_centralizer
     : pCoreOf 2 L ≤ Subgroup.centralizer (V : Set G) :=
-  (pCoreOf_le_pCoreOf_sup S.T_le_NL).trans (pCoreOf_le_centralizer_of_reduced S.reduced)
+  (U3.pCoreOf_le_pCoreOf_sup_of_le S.T_le_NL).trans (pCoreOf_le_centralizer_of_reduced S.reduced)
 
 theorem pCoreOf_L_le_T : pCoreOf 2 L ≤ T :=
-  (pCoreOf_le_pCoreOf_sup S.T_le_NL).trans (pCoreOf_le_of_sylow S.h13.sylow le_sup_right)
+  (U3.pCoreOf_le_pCoreOf_sup_of_le S.T_le_NL).trans (pCoreOf_le_of_sylow S.h13.sylow le_sup_right)
 
 theorem centralizer_le_o2Z
     : L ⊓ Subgroup.centralizer (V : Set G) ≤ o2Z L := by
@@ -172,7 +129,7 @@ theorem centralizer_le_o2Z
         rw [map_mul, map_mul, map_mul, map_inv, map_inv, ← hzc (π₁ l)]
         group
       have h2 : z * l * z⁻¹ * l⁻¹ ∈ CFSG.pCore 2 ↥L := (QuotientGroup.eq_one_iff _).1 h1
-      have h3 := (hρL _).2 (S.pCoreOf_L_le_centralizer ((mem_pCore_iff _).1 h2))
+      have h3 := (hρL _).2 (S.pCoreOf_L_le_centralizer ((szN4_mem_pCore_iff _).1 h2))
       rw [map_mul, map_mul, map_mul, map_inv, map_inv] at h3
       calc ρL z * ρL l = (ρL z * ρL l * (ρL z)⁻¹ * (ρL l)⁻¹) * (ρL l * ρL z) := by group
         _ = ρL l * ρL z := by rw [h3, one_mul]
@@ -184,11 +141,11 @@ theorem centralizer_le_o2Z
       (Perm.mem_alternatingGroup.2 (by decide))
     exact eq_one_of_comm_three _ (hl1 ▸ hcomm l1) (hl2 ▸ hcomm l2) (hl3 ▸ hcomm l3)
   have hcardφ : Nat.card ↥L = Nat.card φ.ker * 360 := by
-    rw [← nat_card_alt_six,
+    rw [← ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six,
       ← Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective φ hφ).toEquiv, mul_comm]
     exact Subgroup.card_eq_card_quotient_mul_card_subgroup φ.ker
   have hcardρ : Nat.card ↥L = Nat.card ρL.ker * 360 := by
-    rw [← nat_card_alt_six, ← hrange,
+    rw [← ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, ← hrange,
       ← Nat.card_congr (QuotientGroup.quotientKerEquivRange ρL).toEquiv, mul_comm]
     exact Subgroup.card_eq_card_quotient_mul_card_subgroup ρL.ker
   have heq : φ.ker = ρL.ker := Subgroup.eq_of_le_of_card_ge hle (by omega)
@@ -211,5 +168,34 @@ theorem cT
     fun _ hl _ ht => S.pCoreOf_L_le_T (S.comm_mem_pCoreOf ⟨S.T_le_NL ht.1, ht.2⟩ hl)
 
 end Setting4
+
+end CFSG.Quasithin.H13.A6
+
+end
+
+namespace CFSG.Quasithin.H13.A6.Setting4
+open Equiv
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {L : Subgroup G} {V : Subgroup G} (S : Setting4 G T L V)
+
+omit [Finite G] S in
+public theorem hat_cube_center (hhat : IsHatA6 L) {ζ : ↥L ⧸ CFSG.pCore 2 ↥L}
+    (hζ : ζ ∈ Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)) : ζ ^ 3 = 1 := by
+  have h := pow_card_eq_one' (G := Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)) (x := ⟨ζ, hζ⟩)
+  rw [hhat.2.1] at h
+  exact congrArg Subtype.val h
+
+end CFSG.Quasithin.H13.A6.Setting4
+
+namespace CFSG.Quasithin.H13.A6
+open Subgroup
+open Equiv
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {L : Subgroup G} {V : Subgroup G}
+
+public theorem _root_.CFSG.Quasithin.H13.A6.Setting4.conjAct_eq_one_iff' (S : Setting4 G T L V) (g : ↥(normalizer (V : Set G))) :
+    conjAct V g = 1 ↔ S.frame.ρ g = 1 := by
+  rw [A4.conjAct_eq_one_iff, S.rho_eq_one_iff]
 
 end CFSG.Quasithin.H13.A6

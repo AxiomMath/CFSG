@@ -14,6 +14,9 @@ import CFSG.Sporadic.Bridge.M12
 public import CFSG.LocalAnalysis.AGLEmbedding.J3Facts
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanM12CoverData
 public import CFSG.Sporadic.J3
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank_3
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -22,32 +25,12 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen
 open CFSG.Open Subgroup
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 
-private theorem inf_centralizer_eq_bot_of_center {Y : Type*} [Group Y] {K : Subgroup Y}
-    (hZ : center K = ⊥) : K ⊓ centralizer (K : Set Y) = ⊥ := by
-  rw [eq_bot_iff]
-  rintro z ⟨hzK, hzC⟩
-  have h : (⟨z, hzK⟩ : K) ∈ center K :=
-    mem_center_iff.mpr fun g => Subtype.ext (mem_centralizer_iff.mp hzC g g.2)
-  rw [hZ, mem_bot] at h
-  exact mem_bot.mpr (congrArg Subtype.val h)
-
 private theorem center_eq_bot_of_mulEquiv {K X : Type*} [Group K] [Group X] [IsSimpleGroup X]
     (e : K ≃* X) (hnab : ∃ a b : X, a * b ≠ b * a) : center K = ⊥ := by
   have : IsSimpleGroup K := MulEquiv.isSimpleGroup e
   obtain ⟨a, b, hab⟩ := hnab
   exact CFSG.ComponentClassification.Helpers.center_eq_bot K
     ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
-
-private theorem isSolvable_of_card_le_two {G : Type*} [Group G] [Finite G]
-    (h : Nat.card G ≤ 2) : Group.IsSolvable G := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hpos : 0 < Nat.card G := Nat.card_pos
-  have hp : IsPGroup 2 G := by
-    rcases (by omega : Nat.card G = 2 ^ 0 ∨ Nat.card G = 2 ^ 1) with hc | hc
-    · exact IsPGroup.of_card hc
-    · exact IsPGroup.of_card hc
-  have := hp.isNilpotent
-  infer_instance
 
 section M12
 
@@ -153,7 +136,7 @@ private theorem isElemAbelian_of_forall_not_mem_normalizer {X : Type*} [Group X]
           mul_right_inj] using hzy
       exact hzy' ▸ hz
   obtain ⟨D, hDR, hD, hDc⟩ :=
-    GL83.I243.Inner.exists_isElemAbelian_card_sq_of_not_isCyclic hp2 (IsPGroup.of_card hR) hnc
+    Quasithin.A1c.exists_isElemAbelian_card_sq hp2 (IsPGroup.of_card hR) hnc
   rwa [eq_of_le_of_card_ge hDR (by rw [hR, hDc])] at hD
 
 
@@ -204,9 +187,9 @@ theorem threeFourTwoNoneAt_m11 :
   intro Y _ _ K Y₀ E R _ _ hKn hKX _ _ _ hER hE hEc hcore _ hKY₀
   have := hKn
   obtain ⟨eK⟩ := hKX
-  obtain ⟨T, hT⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T, hT⟩ := exists_sylow_inf_normal R K
   obtain ⟨hTel, hTc, hmax, hsol, hO⟩ := m11_sylow_three_facts ⟨eK⟩ T
-  have hZK := inf_centralizer_eq_bot_of_center (center_eq_bot_of_mulEquiv eK hnab)
+  have hZK := inf_centralizer_eq_bot_of_center_eq_bot (center_eq_bot_of_mulEquiv eK hnab)
   have hT₀el : IsElemAbelian 3 ((R : Subgroup Y) ⊓ K) :=
     hT ▸ CFSG.SectionRank.isElemAbelian_map hTel K.subtype
   have hT₀c : Nat.card ((R : Subgroup Y) ⊓ K : Subgroup Y) = 3 ^ 2 := by
@@ -221,17 +204,6 @@ theorem threeFourTwoNoneAt_m11 :
 end M11
 
 section J3
-
-private theorem centerOf_eq_map_center {G : Type*} [Group G] (T : Subgroup G) :
-    CFSG.Quasithin.centerOf T = (center T).map T.subtype := by
-  ext x
-  constructor
-  · rintro ⟨hxT, hxC⟩
-    exact ⟨⟨x, hxT⟩, mem_center_iff.mpr fun t => Subtype.ext (mem_centralizer_iff.mp hxC t t.2),
-      rfl⟩
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, mem_centralizer_iff.mpr fun t ht =>
-      congrArg Subtype.val (mem_center_iff.mp hy ⟨t, ht⟩)⟩
 
 
 theorem threeFourTwoNoneAt_j3 :
@@ -256,7 +228,7 @@ theorem threeFourTwoNoneAt_j3 :
       (by rw [hcard]; norm_num)) hout ?_
   intro Y _ _ K Y₀ E R _ _ hKn hKX _ _ _ _ _ _ hcore _ hKY₀
   have := hKn
-  obtain ⟨T, hT⟩ := CFSG.QuasithinUnique.exists_sylow_map_eq_inf_of_normal R K
+  obtain ⟨T, hT⟩ := exists_sylow_inf_normal R K
   have hF := CFSG.AGLEmbedding.kFactJ3Sylow K hKX T
   have hrk := (hOR K hKX).2
   set Z : Subgroup K := CFSG.Quasithin.centerOf (T : Subgroup K) with hZdef
@@ -286,8 +258,8 @@ theorem threeFourTwoNoneAt_j3 :
   refine Or.inl (isSolvable_inf_of_normalizer_le T hF.maximal
     (CFSG.AGLEmbedding.isSolvable_normalizer_of_facts T.isPGroup hF) ?_ hKY₀)
   have hNZ : normalizer ((T : Subgroup K) : Set K) ≤ normalizer (Z : Set K) := by
-    rw [hZdef, centerOf_eq_map_center]
-    exact CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (center T)
+    rw [hZdef, Quasithin.A1c.centerOf_eq_map_center]
+    exact Holt.General.NoRelevant.normalizer_le_normalizer_map (center T)
   exact (map_mono hNZ).trans ((le_normalizer_map K.subtype).trans hNX)
 
 end J3

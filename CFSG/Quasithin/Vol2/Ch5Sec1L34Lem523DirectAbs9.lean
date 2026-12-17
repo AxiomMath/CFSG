@@ -128,7 +128,7 @@ theorem case_b_false (hH47 : CFSG.ASVolI.H_4_7) (K : Type) [Field K] [Finite K] 
     exact h2
   have hV2 : ∀ x : Vsec Y₀ Y₁, x ^ 2 = 1 := Vsec_sq Y₀ Y₁ hE2
   have hVne : (⊤ : Subgroup (Vsec Y₀ Y₁)) ≠ ⊥ := by
-    obtain ⟨y, hyY₁, hyY₀⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨y, hyY₁, hyY₀⟩ := _root_.exists_mem_notMem_of_lt hlt
     intro h
     have hmem : vec Y₀ y hyY₁ ∈ (⊤ : Subgroup (Vsec Y₀ Y₁)) := Subgroup.mem_top _
     rw [h, Subgroup.mem_bot] at hmem

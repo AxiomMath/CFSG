@@ -666,13 +666,6 @@ private theorem commutator_mem_elationGenerators (W : Submodule F (Fin 3 → F))
     rw [hgInvW _ (hkWinv' w hw), Matrix.mulVec_smul, hkki, Matrix.mulVec_smul,
       hgW w hw, smul_smul, inv_mul_cancel₀ hα, one_smul]
 
-private theorem mulVec_mem_of_mem_stabilizer {W : Submodule F (Fin 3 → F)} {g : SL(3, F)}
-    (hg : g ∈ stabilizer W) {v : Fin 3 → F} (hv : v ∈ W) :
-    (g : Matrix (Fin 3) (Fin 3) F) *ᵥ v ∈ W := by
-  rw [mem_stabilizer] at hg
-  rw [← hg]
-  exact Submodule.mem_map_of_mem hv
-
 private theorem commutator_mem_pCoreOf [CharP F 2] (K Y : Subgroup SL(3, F))
     (W : Submodule F (Fin 3 → F)) (b : Fˣ) (α β : F) (hα : α ≠ 0)
     (hzy : Subgroup.normalizer (Subgroup.zpowers (zNF F) : Set SL(3, F)) ≤ Y)
@@ -690,10 +683,10 @@ private theorem commutator_mem_pCoreOf [CharP F 2] (K Y : Subgroup SL(3, F))
       (Subgroup.mem_normalizer_iff.mp hgN k).mp hk
     exact Subgroup.mul_mem K hk' (Subgroup.inv_mem K hk)
   have hkW : ∀ w ∈ W, (k : Matrix (Fin 3) (Fin 3) F) *ᵥ w ∈ W :=
-    fun w hw => mulVec_mem_of_mem_stabilizer (hKstab hk) hw
+    fun w hw => ASVolI.burnsideF411_l3_stab_mulVec (hKstab hk) hw
   have hkWinv : ∀ w ∈ W,
       ((k⁻¹ : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) *ᵥ w ∈ W :=
-    fun w hw => mulVec_mem_of_mem_stabilizer (hKstab (Subgroup.inv_mem K hk)) hw
+    fun w hw => ASVolI.burnsideF411_l3_stab_mulVec (hKstab (Subgroup.inv_mem K hk)) hw
   have hcommU : diagHom b * k * (diagHom b)⁻¹ * k⁻¹ ∈ elationSubgroup W :=
     mem_elationSubgroup_of_mem
       (commutator_mem_elationGenerators W (diagHom b) k α β hα hgW hgQ hkW hkWinv)
@@ -798,7 +791,7 @@ theorem l3OvMatrix_of_dickson (hD : L3OvDickson) : L3OvMatrix := by
   have hKstab : K ≤ stabilizer W :=
     hKnormQ.trans (normalizer_le_stabilizer_fixedSubspace Q)
   have hzW : ∀ v ∈ W, (zNF F : Matrix (Fin 3) (Fin 3) F) *ᵥ v ∈ W :=
-    fun v hv => mulVec_mem_of_mem_stabilizer (hKstab hzK) hv
+    fun v hv => ASVolI.burnsideF411_l3_stab_mulVec (hKstab hzK) hv
   have hclass := zInvariant_eq_line_or_plane hcard hodd hzW hWbot hWtop
   rcases hclass with hWline | hWplane
   · rw [hWline] at hKstab

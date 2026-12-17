@@ -15,7 +15,6 @@ import CFSG.LocalAnalysis.SectionRank.SubgroupRank
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.CharacterTheory.Wreathed.OddKernelSylowQuotient
-public import CFSG.ClassicalGroups
 public import CFSG.Goldschmidt.Statements
 public import CFSG.Goldschmidt.StatementsG3
 public import CFSG.Goldschmidt.StatementsH
@@ -29,7 +28,6 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81CZeroLeaves
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenSevenCfgOf
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAlt
-public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAtProof
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseOne3ACentralBaseXQ
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseThree3LinTwo
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3CentralU
@@ -61,6 +59,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank614PrimeDefs
 import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerOdd
 import Certificates.Kernel.Sporadic.Fi22.C2068
 import Certificates.Kernel.Sporadic.Fi22.C3151
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -117,7 +118,7 @@ theorem one_le_pRank_d1KBar (hp2 : p ≠ 2) {M : Subgroup G} (hne : d1KBar p M C
   have htK : t ∈ d1KBar p M C := le_d1KBar hL hLX htL
   rw [← CFSG.SectionRank.pRank_eq_pRank_top_subgroup]
   have htp' : t ^ p = 1 := orderOf_dvd_iff_pow_eq_one.mp (by rw [htp])
-  have hE := CFSG.Open.isElemAbelian_zpowers htp'
+  have hE := Quasithin.isElemAbelian_zpowers_of_pow_eq_one htp'
   exact CFSG.SectionRank.le_pRank hp.one_lt (Subgroup.zpowers_le.mpr htK) hE
     (by rw [Nat.card_zpowers, htp, pow_one])
 

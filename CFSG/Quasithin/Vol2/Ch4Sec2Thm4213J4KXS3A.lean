@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213J4KXGT
 public import CFSG.Milestones.ASVolI.I3Components
 public import CFSG.Goldschmidt.Steps.G37Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Foundations.Basic
 
 public section
 
@@ -13,10 +15,10 @@ open scoped commutatorElement
 
 theorem oddCore_le_center_of_even {K : Type} [Group K] [Finite K] (hK : CFSG.IsQuasisimple K)
     (hev : 2 ∣ Nat.card K) : CFSG.oddCore K ≤ Subgroup.center K := by
-  rcases normal_le_center_or_top hK (CFSG.oddCore K) with h | h
+  rcases LocalAnalysis.UniquenessCase.PartOne.Section8.k89kf_normal_dichotomy hK (CFSG.oddCore K) with h | h
   · exact h
   · exfalso
-    have hodd := CFSG.ABGTheoremB.odd_card_oddCore K
+    have hodd := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore K
     rw [h, Subgroup.card_top] at hodd
     exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr hev)
 
@@ -50,7 +52,7 @@ theorem twoComp_quasisimple {Γ : Type} [Group Γ] [Finite Γ] {J : Subgroup Γ}
     (hcenJ : ∀ o ∈ CFSG.oddCore Γ, ∀ j ∈ J, o * j = j * o) :
     CFSG.IsQuasisimple ↥J ∧ CFSG.oddCore ↥J ≤ Subgroup.center ↥J := by
   have hc := isCComponent_of_twoComp_top hJ
-  have hP : Group.IsPerfect ↥J := isPerfect_of_commutator_eq hc.2.1
+  have hP : Group.IsPerfect ↥J := isPerfect_of_comm_eq_self hc.2.1
   have hOJ : CFSG.oddCore ↥J ≤ Subgroup.center ↥J := by
     have hNJ : (CFSG.oddCore ↥J).map J.subtype ≤ J := Subgroup.map_subtype_le _
     have hsub : ((CFSG.oddCore ↥J).map J.subtype).subgroupOf J = CFSG.oddCore ↥J := by
@@ -70,9 +72,9 @@ theorem twoComp_quasisimple {Γ : Type} [Group Γ] [Finite Γ] {J : Subgroup Γ}
       exact Subgroup.IsSubnormal.trans hNJ hnorm hc.2.2.1
     have hodd : Odd (Nat.card ↥((CFSG.oddCore ↥J).map J.subtype)) := by
       rw [Subgroup.card_map_of_injective J.subtype_injective]
-      exact CFSG.ABGTheoremB.odd_card_oddCore ↥J
-    have hle := CFSG.Goldschmidt.G37.le_pPrimeCore_of_isSubnormal_of_odd hsn hodd
-    rw [← CFSG.ASVolI.burnsideI31_oddCore_eq Γ] at hle
+      exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥J
+    have hle := ComponentClassification.SolMax.FiveFHe.le_pPrimeCore_of_isSubnormal_odd hsn hodd
+    rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two Γ] at hle
     intro x hx
     rw [Subgroup.mem_center_iff]
     intro g
@@ -87,7 +89,7 @@ theorem twoComp_oddTwoCore_le_center {Γ : Type} [Group Γ] [Finite Γ] {J : Sub
     (hOJ : CFSG.oddCore ↥J ≤ Subgroup.center ↥J)
     (hO22 : CFSG.ASVolI.ChIJK.oddTwoCore ↥J ≠ ⊤) :
     CFSG.ASVolI.ChIJK.oddTwoCore ↥J ≤ Subgroup.center ↥J := by
-  have hP : Group.IsPerfect ↥J := isPerfect_of_commutator_eq (isCComponent_of_twoComp_top hJ).2.1
+  have hP : Group.IsPerfect ↥J := isPerfect_of_comm_eq_self (isCComponent_of_twoComp_top hJ).2.1
   have hQ : CFSG.IsQuasisimple (↥J ⧸ CFSG.oddCore ↥J) := hJ.2
   have hPne : CFSG.pCore 2 (↥J ⧸ CFSG.oddCore ↥J) ≠ ⊤ := by
     intro htop
@@ -95,7 +97,7 @@ theorem twoComp_oddTwoCore_le_center {Γ : Type} [Group Γ] [Finite Γ] {J : Sub
     unfold CFSG.ASVolI.ChIJK.oddTwoCore
     rw [htop, Subgroup.comap_top]
   have hPle : CFSG.pCore 2 (↥J ⧸ CFSG.oddCore ↥J) ≤ Subgroup.center (↥J ⧸ CFSG.oddCore ↥J) :=
-    (normal_le_center_or_top hQ _).resolve_right hPne
+    (LocalAnalysis.UniquenessCase.PartOne.Section8.k89kf_normal_dichotomy hQ _).resolve_right hPne
   intro x hx
   have hxP : QuotientGroup.mk' (CFSG.oddCore ↥J) x ∈
       CFSG.pCore 2 (↥J ⧸ CFSG.oddCore ↥J) := hx
@@ -108,28 +110,9 @@ theorem twoComp_oddTwoCore_le_center {Γ : Type} [Group Γ] [Finite Γ] {J : Sub
     group
   exact (QuotientGroup.eq_one_iff _).mp h1
 
-theorem normalizer_of_map_eq {Γ : Type} [Group Γ] {L : Subgroup Γ} {g : Γ}
-    (h : L.map (MulAut.conj g).toMonoidHom = L) : g ∈ Subgroup.normalizer (L : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have hm : (MulAut.conj g).toMonoidHom x ∈ L.map (MulAut.conj g).toMonoidHom :=
-      Subgroup.mem_map_of_mem _ hx
-    rw [h] at hm
-    exact hm
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.mp hx
-    have hyx' : y = x := by
-      have h2 : g * y * g⁻¹ = g * x * g⁻¹ := hyx
-      exact mul_left_cancel (mul_right_cancel h2)
-    rw [← hyx']
-    exact hy
-
 theorem isComponentOf_top_of_quasisimple {Γ : Type} [Group Γ] {L : Subgroup Γ}
     (hL : L.IsSubnormal) (hq : CFSG.IsQuasisimple ↥L) : CFSG.Open.IsComponentOf L ⊤ :=
-  ⟨le_top, (CFSG.Quasithin.A3.subnormal_top_iff).mpr hL, hq.1.commutator_eq_top, hq.2.1⟩
+  ⟨le_top, (IsSubnormal.top_iff).mpr hL, hq.1.commutator_eq_top, hq.2.1⟩
 
 theorem isComponentOf_top_conj {Γ : Type} [Group Γ] {L : Subgroup Γ}
     (hL : L.IsSubnormal) (hq : CFSG.IsQuasisimple ↥L) (g : Γ) :

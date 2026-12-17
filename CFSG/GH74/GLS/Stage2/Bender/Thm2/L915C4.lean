@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915K1
 public import CFSG.Walter.Bender1970.S3.Involution
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915A1
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915C2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -89,7 +91,7 @@ theorem A1_transitive (hC : Ctx9 G z k S M p) (h : Hyp95 z M p N A B) (hO2 : Op 
   have hzN : z ∈ N := z_mem_N h
   have hO2' : pCore 2 ↥N = ⊥ := by
     have := hO2
-    rw [Op_eq_map, Subgroup.map_eq_bot_iff, Subgroup.ker_subtype] at this
+    rw [Final.Thm4.Op_eq, Subgroup.map_eq_bot_iff, Subgroup.ker_subtype] at this
     exact le_bot_iff.mp this
   have hz2 : z * z = 1 := by
     have h1 := pow_orderOf_eq_one z
@@ -181,29 +183,6 @@ theorem A1_transitive (hC : Ctx9 G z k S M p) (h : Hyp95 z M p N A B) (hO2 : Op 
   have := hinj _ hmem _ hy' heq
   exact congrArg Subtype.val this
 
-omit [Finite G] in
-theorem mem_normalizer_normalizer {S : Subgroup G} {g : G} (hg : g ∈ normalizer (S : Set G)) :
-    g ∈ normalizer ((normalizer (S : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ normalizer (S : Set G), ∀ x ∈ normalizer (S : Set G),
-      g * x * g⁻¹ ∈ normalizer (S : Set G) := by
-    intro g hg x hx
-    rw [mem_normalizer_iff] at hx ⊢
-    intro s
-    have e1 := mem_normalizer_iff.mp hg (g⁻¹ * s * g)
-    have e2 := hx (g⁻¹ * s * g)
-    have e3 := mem_normalizer_iff.mp hg (x * (g⁻¹ * s * g) * x⁻¹)
-    have c1 : g * (g⁻¹ * s * g) * g⁻¹ = s := by group
-    have c2 : g * (x * (g⁻¹ * s * g) * x⁻¹) * g⁻¹ = (g * x * g⁻¹) * s * (g * x * g⁻¹)⁻¹ := by
-      group
-    rw [c1] at e1
-    rw [c2] at e3
-    exact e1.symm.trans (e2.trans e3)
-  rw [mem_normalizer_iff]
-  intro x
-  exact ⟨fun hx => key g hg x hx, fun hx => by
-    have := key g⁻¹ ((normalizer (S : Set G)).inv_mem hg) _ hx
-    simpa [mul_assoc] using this⟩
-
 
 theorem P_eq_A1 (hC : Ctx9 G z k S M p) (h : Hyp95 z M p N A B) (hA₀ : Op p M ⊓ N ⊓ Cen z = ⊥)
     (htrans : ∀ x ∈ A1 z M N p, x ≠ 1 → ∀ y ∈ A1 z M N p, y ≠ 1 →
@@ -250,7 +229,7 @@ theorem P_eq_A1 (hC : Ctx9 G z k S M p) (h : Hyp95 z M p N A B) (hA₀ : Op p M 
     have hjM : (j : G) ∈ M := hC.cen_le hjz
     have hjA : (j : G) ∈ normalizer ((A1 z M N p : Subgroup G) : Set G) := inv_A1 hC j.2 hjz
     have hjP₁ : (j : G) ∈ normalizer ((P₁ : Subgroup G) : Set G) :=
-      Thm1.mem_normalizer_inf (le_normalizer_Op' p M hjM) (mem_normalizer_normalizer hjA)
+      mem_normalizer_inf_of (le_normalizer_Op' p M hjM) (mem_normalizer_normalizer_of hjA)
     rw [← hjt]
     rw [Subgroup.mem_centralizer_iff]
     intro u hu

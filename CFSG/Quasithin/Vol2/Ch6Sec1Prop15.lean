@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch6Conj
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem13
 public import CFSG.Quasithin.Background.E3Weak
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -14,45 +18,6 @@ open scoped IsMulCommutative
 
 variable {G : Type} [Group G]
 
-theorem exists_two_part [Finite G] (t : G) :
-    ∃ t₂ t₀ : G, t₂ ∈ Subgroup.zpowers t ∧ t₀ ∈ Subgroup.zpowers t ∧ t = t₂ * t₀ ∧
-      (∃ k : ℕ, t₂ ^ 2 ^ k = 1) ∧ Odd (orderOf t₀) := by
-  obtain ⟨k, r, hr, hord⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos t).ne'
-  have hcop : Nat.Coprime (2 ^ k) r := Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hr)
-  obtain ⟨a, b, hab⟩ := Nat.isCoprime_iff_coprime.mpr hcop
-  have ht1 : t ^ ((2 ^ k * r : ℕ) : ℤ) = 1 := by rw [zpow_natCast, ← hord, pow_orderOf_eq_one]
-  refine ⟨t ^ (b * (r : ℤ)), t ^ (a * ((2 ^ k : ℕ) : ℤ)), ⟨b * r, rfl⟩,
-    ⟨a * ((2 ^ k : ℕ) : ℤ), rfl⟩, ?_, ⟨k, ?_⟩, ?_⟩
-  · rw [← zpow_add]
-    have : b * (r : ℤ) + a * ((2 ^ k : ℕ) : ℤ) = 1 := by linear_combination hab
-    rw [this, zpow_one]
-  · rw [← zpow_natCast, ← zpow_mul]
-    have : b * (r : ℤ) * ((2 ^ k : ℕ) : ℤ) = ((2 ^ k * r : ℕ) : ℤ) * b := by push_cast; ring
-    rw [this, zpow_mul, ht1, one_zpow]
-  · refine hr.of_dvd_nat (orderOf_dvd_of_pow_eq_one ?_)
-    rw [← zpow_natCast, ← zpow_mul]
-    have : a * ((2 ^ k : ℕ) : ℤ) * (r : ℤ) = ((2 ^ k * r : ℕ) : ℤ) * a := by push_cast; ring
-    rw [this, zpow_mul, ht1, one_zpow]
-
-theorem centralizer_map_conj (X : Subgroup G) (m : G) :
-    Subgroup.centralizer ((X.map (MulAut.conj m).toMonoidHom : Subgroup G) : Set G) =
-      (Subgroup.centralizer (X : Set G)).map (MulAut.conj m).toMonoidHom := by
-  ext x
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-    Subgroup.mem_centralizer_iff, SetLike.mem_coe]
-  constructor
-  · intro hx
-    refine ⟨m⁻¹ * x * m, fun y hy => ?_, by group⟩
-    have := hx (m * y * m⁻¹) ⟨y, hy, rfl⟩
-    calc y * (m⁻¹ * x * m) = m⁻¹ * ((m * y * m⁻¹) * x) * m := by group
-      _ = m⁻¹ * (x * (m * y * m⁻¹)) * m := by rw [this]
-      _ = m⁻¹ * x * m * y := by group
-  · rintro ⟨y, hy, rfl⟩ z ⟨w, hw, rfl⟩
-    have := hy w hw
-    calc m * w * m⁻¹ * (m * y * m⁻¹) = m * (w * y) * m⁻¹ := by group
-      _ = m * (y * w) * m⁻¹ := by rw [this]
-      _ = m * y * m⁻¹ * (m * w * m⁻¹) := by group
-
 variable [Finite G] {T M L V : Subgroup G} {n : ℕ}
 
 theorem Hyp611.centralizer_ZS_map_le (h : Hyp611 G T M L V n) {m : G} (hmM : m ∈ M)
@@ -61,17 +26,17 @@ theorem Hyp611.centralizer_ZS_map_le (h : Hyp611 G T M L V n) {m : G} (hmM : m �
     Subgroup.centralizer (ch6ZS (T.map (MulAut.conj m).toMonoidHom) L V : Set G) ≤ M := by
   have hinj : Function.Injective (MulAut.conj m).toMonoidHom := (MulAut.conj m).injective
   have hM : M.map (MulAut.conj m).toMonoidHom = M :=
-    map_conj_eq_of_mem_normalizer_ch6 (Subgroup.le_normalizer hmM)
+    map_conj_eq_self (Subgroup.le_normalizer hmM)
   have hL : L.map (MulAut.conj m).toMonoidHom = L :=
-    map_conj_eq_of_mem_normalizer_ch6 (h.normal hmM)
-  have hV : V.map (MulAut.conj m).toMonoidHom = V := map_conj_eq_of_mem_normalizer_ch6 hmV
+    map_conj_eq_self (h.normal hmM)
+  have hV : V.map (MulAut.conj m).toMonoidHom = V := map_conj_eq_self hmV
   have hZmap : (ch6ZS T L V).map (MulAut.conj m).toMonoidHom =
       ch6ZS (T.map (MulAut.conj m).toMonoidHom) L V := by
     show (V ⊓ Subgroup.centralizer ((T ⊓ L : Subgroup G) : Set G)).map _ =
       V ⊓ Subgroup.centralizer ((T.map (MulAut.conj m).toMonoidHom ⊓ L : Subgroup G) : Set G)
-    rw [Subgroup.map_inf_eq _ _ _ hinj, ← centralizer_map_conj, Subgroup.map_inf_eq _ _ _ hinj,
+    rw [Subgroup.map_inf_eq _ _ _ hinj, ← centralizer_map_conj_eq, Subgroup.map_inf_eq _ _ _ hinj,
       hV, hL]
-  rw [← hZmap, centralizer_map_conj, ← hM]
+  rw [← hZmap, centralizer_map_conj_eq, ← hM]
   exact Subgroup.map_mono hZ
 
 namespace Hyp611Nat
@@ -83,7 +48,7 @@ theorem le_pCoreOf_L (h : Hyp611Nat G T M L V n) : V ≤ pCoreOf 2 L := by
     exact Subgroup.le_normalizer_iff_commutator_le_right.mp
       ((h.toHyp611.le_T.trans h.T_le).trans h.normal)
   exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hVL h.data.le_normalizer
-    (B2F.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian)
+    (G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian)
 
 theorem commutator_mem_pCoreOf (h : Hyp611Nat G T M L V n) {s : G}
     (hsN : s ∈ Subgroup.normalizer (L : Set G)) (hsC : s ∈ Subgroup.centralizer (V : Set G))
@@ -217,7 +182,7 @@ theorem stmt6_1_15 (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10) (h6111 : Stmt6_1_11)
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) h.two_le
   have hU := h.toHyp611.isUniqueM h432
   have hV := h.toHyp611.isElemAbelian
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hV
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
   have hQ := h.toHyp611.centralizer_eq
   have hQ1 : ch6Q T V ≠ ⊥ := by rw [hQ]; exact h.maximal.1.2.2.2
   have hQ2 : IsPGroup 2 (ch6Q T V) := h.sylow.1.to_le inf_le_left

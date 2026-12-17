@@ -52,7 +52,7 @@ theorem height_of_mem_diagramOrbit
     {α β : Fin t.tag.rank → ℤ} (hβ : β ∈ t.diagramOrbit α) :
     height β = height α := by
   obtain ⟨k, -, rfl⟩ := Finset.mem_image.1 hβ
-  exact height_permLattice _ _
+  exact ToralSign.height_permLattice _ _
 
 theorem permLattice_pow_smul
     {w : WeylGroup t.tag} (hw : w ∈ relWeylTwist t) (k : ℕ)
@@ -183,9 +183,6 @@ theorem card_orbit (a : Fin t.foldedTag.rank) :
     (t.orbit a).card = 1 ∨ (t.orbit a).card = t.order := by
   revert a
   cases t <;> decide
-
-theorem symmetrizedCartan_tag : t.tag.symmetrizedCartan = t.tag.cartan := by
-  cases t <;> exact one_mul _
 
 theorem rootForm_smul_single_eq_zero
     (w : WeylGroup t.tag) {a : Fin t.foldedTag.rank}
@@ -339,3 +336,17 @@ theorem diagram_root_orbit_reduction
     exact t.rootForm_smul_single_eq_zero w hi hj fun hij => hne (by rw [hij])
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.LieType.Chevalley.C2E6Std.RelativeRoots
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+
+public theorem diagramOrbit_eq_pair (α : Fin TwistTag.E6.tag.rank → ℤ) :
+    TwistTag.E6.diagramOrbit α = {α, permLattice TwistTag.E6.perm α} := by
+  have h2 : Finset.range TwistTag.E6.order = {0, 1} := by decide
+  rw [TwistTag.diagramOrbit, h2, Finset.image_insert, Finset.image_singleton, pow_zero, pow_one]
+  rfl
+
+end CFSG.LieType.Chevalley.C2E6Std.RelativeRoots

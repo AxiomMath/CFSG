@@ -116,7 +116,7 @@ theorem map_e6InndiagGL_le {K L : Type} [Field K] [Field L] (ι : K →+* L)
     exact baseChangeGL_mem_adjointGroup ι hg
   · rintro _ ⟨_, ⟨a, rfl⟩, rfl⟩
     change baseChangeGL ι (rootDiagUnit Tag.E6 a) ∈ _
-    rw [baseChangeGL_rootDiagUnit]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     refine rootDiagUnit_mem_adjointGroup_of_roots fun j => ?_
     obtain ⟨u, hu⟩ := hroot (a j)
     refine ⟨u, ?_⟩

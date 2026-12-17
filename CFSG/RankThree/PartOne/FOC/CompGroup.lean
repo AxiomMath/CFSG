@@ -84,18 +84,6 @@ end Central
 
 section Comm
 
-theorem exists_involution_of_isQuasisimple {Q : Type*} [Group Q] [Finite Q]
-    (hQ : CFSG.IsQuasisimple Q) : ∃ t : Q, orderOf t = 2 := by
-  obtain ⟨-, hs, hnab⟩ := hQ
-  have := hs
-  have heven := (CFSG.ComponentClassification.SimpleEvenOrder.nonabelian_simple_even hnab).1
-  obtain ⟨k, hk⟩ := Subgroup.card_quotient_dvd_card (Subgroup.center Q)
-  have h2 : 2 ∣ Nat.card Q := by
-    rw [hk]
-    exact Dvd.dvd.mul_right (even_iff_two_dvd.mp heven) k
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact exists_prime_orderOf_dvd_card' 2 h2
-
 variable {T : Type} [Group T]
 
 theorem exists_two_subgroup_of_isComponentOf [Finite T] {N E : Subgroup T} (hE : IsComponentOf N E) :
@@ -111,34 +99,15 @@ theorem exists_two_subgroup_of_isComponentOf [Finite T] {N E : Subgroup T} (hE :
   · rw [Subgroup.zpowers_le]
     exact t.2
 
-theorem commutator_eq_self_of_isQuasisimple {E : Subgroup T} (hq : CFSG.IsQuasisimple ↥E) :
-    ⁅E, E⁆ = E := by
-  have h1 : (commutator ↥E).map E.subtype = ⁅E, E⁆ := by
-    rw [_root_.commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-      Subgroup.range_subtype]
-  have h2 : commutator ↥E = ⊤ := hq.1.commutator_eq_top
-  rw [h2, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h1
-  exact h1.symm
-
-theorem not_commutative_of_isQuasisimple {E : Subgroup T} (hq : CFSG.IsQuasisimple ↥E)
-    (hcomm : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) : False := by
-  obtain ⟨a, b, hab⟩ := hq.2.2
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  apply hab
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-  congr 1
-  exact Subtype.ext (hcomm a' a'.2 b' b'.2)
-
 theorem false_of_isComponentOf_of_comm {C E A : Subgroup T}
     (hA : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) (hC : ∀ x ∈ C, ∀ y ∈ C, x * y * x⁻¹ * y⁻¹ ∈ A)
     (hE : IsComponentOf C E) : False := by
   have hq := hE.2.1
   have hEA : E ≤ A := by
-    rw [← commutator_eq_self_of_isQuasisimple hq]
+    rw [← LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.perfect_of_quasisimple hq]
     refine Subgroup.commutator_le.mpr fun x hx y hy => ?_
     exact hC x (hE.1 hx) y (hE.1 hy)
-  exact not_commutative_of_isQuasisimple hq fun a ha b hb => hA a (hEA ha) b (hEA hb)
+  exact Quasithin.not_commute_of_isQuasisimple1527d hq fun a ha b hb => hA a (hEA ha) b (hEA hb)
 
 end Comm
 

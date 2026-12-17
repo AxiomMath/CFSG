@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenBN.Common.SL2TorusThree
 public import CFSG.LocalAnalysis.EvenBN.Common.SL2TorusFive
 public import CFSG.LocalAnalysis.EvenBN.Common.ProdFactors
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -37,7 +40,7 @@ theorem centralizer_eq_upperSL_of_mem [Finite k] {u : SL(2, k)} (hu : u ∈ uppe
       have : (a - 1) ^ 2 = 0 := by linear_combination h + (1 - a) * h2 + a * had + b * hc
       exact sub_eq_zero.1 ((pow_eq_zero_iff two_ne_zero).1 this)
     have hd : d = 1 := by rw [← had, ha]
-    refine mem_upperSL_iff.2 ⟨b, eq_of_coe_eq ?_⟩
+    refine mem_upperSL_iff.2 ⟨b, sl_eq ?_⟩
     ext i j
     fin_cases i <;> fin_cases j <;> simp [coe_mkSL, coe_unipotent, ha, hc, hd]
   · intro hx
@@ -61,14 +64,14 @@ theorem centralizer_eq_of_mem_of_card [Finite k] {W : Subgroup SL(2, k)}
   have hu1 : u ≠ 1 := by
     rintro rfl
     exact hw1 (map_one _)
-  rw [← centralizer_eq_upperSL_of_mem hu hu1, map_equiv_centralizer, Set.image_singleton]
+  rw [← centralizer_eq_upperSL_of_mem hu hu1, map_centralizer_set, Set.image_singleton]
   rfl
 
 theorem centralizer_eq_of_mem_of_mulEquiv [Finite k] {X : Type*} [Group X] (ψ : X ≃* SL(2, k))
     {S : Subgroup X} (hS : Nat.card S = Nat.card k) {s : X} (hs : s ∈ S) (hs1 : s ≠ 1) :
     centralizer ({s} : Set X) = S := by
   apply Subgroup.map_injective (f := ψ.toMonoidHom) ψ.injective
-  rw [map_equiv_centralizer, Set.image_singleton]
+  rw [map_centralizer_set, Set.image_singleton]
   exact centralizer_eq_of_mem_of_card (by rw [card_map_of_injective ψ.injective, hS])
     ⟨s, hs, rfl⟩ (by simpa using hs1)
 

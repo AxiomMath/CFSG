@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.KGroups.L3EpsSylow
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

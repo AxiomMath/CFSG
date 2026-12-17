@@ -15,16 +15,16 @@ open CFSG.EvenSmallLie.UnitarySix.YamadaPar
 
 set_option maxRecDepth 100000
 
-private theorem lCheck_eq_true_0 : lCheck = true := by
+public theorem lCheck_eq_true_0 : lCheck = true := by
   decide +kernel
 
-private theorem uCheck_eq_true_1 : uCheck = true := by
+public theorem uCheck_eq_true_1 : uCheck = true := by
   decide +kernel
 
-private theorem cCheck_eq_true_2 : cCheck = true := by
+public theorem cCheck_eq_true_2 : cCheck = true := by
   decide +kernel
 
-private theorem tCheck_eq_true_3 : tCheck = true := by
+public theorem tCheck_eq_true_3 : tCheck = true := by
   decide +kernel
 
 end CertificateChecks.Batch3300

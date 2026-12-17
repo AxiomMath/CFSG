@@ -56,7 +56,17 @@ public import CFSG.ClassicalInvolution.RouteD.ExoticD4FourLift
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageCompletion
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
-public import CFSG.LocalAnalysis.SignalizerFunctor
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -70,31 +80,6 @@ open CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.Generic.CoreAssem
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
 section Aux
-
-theorem range_hom_normal {X : Type} [Group X] {Φ : Set (Subgroup X)}
-    (D : LieSystemData p f X Φ) (i : Fin D.card) : ((D.hom i).range).Normal := by
-  have key : ∀ g ∈ (⨆ k, (D.hom k).range : Subgroup X), ∀ n ∈ (D.hom i).range,
-      g * n * g⁻¹ ∈ (D.hom i).range := by
-    intro g hg
-    induction hg using Subgroup.iSup_induction' with
-    | hp k y hy =>
-      intro n hn
-      by_cases hki : k = i
-      · subst hki
-        exact (D.hom k).range.mul_mem ((D.hom k).range.mul_mem hy hn)
-          ((D.hom k).range.inv_mem hy)
-      · have := commutes_range D hki y hy n hn
-        rw [this, mul_assoc, mul_inv_cancel, mul_one]
-        exact hn
-    | h1 => intro n hn; simpa using hn
-    | hmul x y _ _ hx hy =>
-      intro n hn
-      have e : x * y * n * (x * y)⁻¹ = x * (y * n * y⁻¹) * x⁻¹ := by group
-      rw [e]
-      exact hx _ (hy n hn)
-  refine ⟨fun n hn g => key g ?_ n hn⟩
-  rw [D.generate]
-  trivial
 
 omit [Finite G] in
 theorem conjSub_mem_compMembers_of_mem_layer (hΩ : ConjInvariant Ω) {u : G}
@@ -111,7 +96,7 @@ theorem conjSub_mem_compMembers_of_mem_layer (hΩ : ConjInvariant Ω) {u : G}
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hcC h1) (Subgroup.inv_mem _ hcC)
   · rw [locImg_conjSub_layer N ⟨c, hc⟩]
     rintro _ ⟨a, ha, rfl⟩
-    exact (range_hom_normal D i).conj_mem a (hN.2 ha) (locMk Ω u ⟨c, hc⟩)
+    exact (LieSystemData.range_normal D i).conj_mem a (hN.2 ha) (locMk Ω u ⟨c, hc⟩)
 
 theorem locMk_eq_of_involutions (hΩ : InClass p f Ω) (hex : ExactMembers Ω) {x : G}
     {N N' : Subgroup G} (hN : N ∈ centralizingMembers Ω {x})

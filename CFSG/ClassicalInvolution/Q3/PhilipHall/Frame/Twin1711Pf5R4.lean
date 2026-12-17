@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Pf5Words
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Pf5Count
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinE4PerfPf2Sp6Data
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -57,14 +58,6 @@ theorem hIL : ∀ l, LG36 (invL l) = (LG36 l)⁻¹ := by
 
 section Cert
 
-
-theorem litA_mem : TwinE4Sp6.litA ∈ co3X36 := by
-  rw [← sp6Q_originalSubgroup, ← TwinE4Sp6.sp6A_eq]
-  exact sp6Gens_mem _ (by simp [sp6Gens])
-
-theorem litB_mem : TwinE4Sp6.litB ∈ co3X36 := by
-  rw [← sp6Q_originalSubgroup, ← TwinE4Sp6.sp6B_eq]
-  exact sp6Gens_mem _ (by simp [sp6Gens])
 
 theorem GB_mem : ∀ l, GB l ∈ co3X36
   | 0 => litA_mem

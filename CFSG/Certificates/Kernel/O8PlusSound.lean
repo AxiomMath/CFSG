@@ -16,7 +16,7 @@ open CFSG.EvenSmallLie.OmegaEight.Stage2
 theorem powK_eq (a n : ℕ) : powK a n = powKK a n := by
   induction n with
   | zero => simp [powK, powKK, idK_eq]
-  | succ n ih => simp [powK, powKK, ih, mulK_eq]
+  | succ n ih => simp [powK, powKK, ih, mulK_eq_proved]
 
 @[expose] noncomputable def fpowAuxK : ℕ → ℕ → ℕ → ℕ → ℕ
   | 0, _, _, acc => acc
@@ -26,7 +26,7 @@ theorem powK_eq (a n : ℕ) : powK a n = powKK a n := by
 theorem fpowAux_eq (f b n acc : ℕ) : fpowAux f b n acc = fpowAuxK f b n acc := by
   induction f generalizing b n acc with
   | zero => simp [fpowAux, fpowAuxK]
-  | succ f ih => simp [fpowAux, fpowAuxK, ih, mulK_eq]
+  | succ f ih => simp [fpowAux, fpowAuxK, ih, mulK_eq_proved]
 
 theorem fpowK_eq (a n : ℕ) : fpowK a n = fpowAuxK 64 a n ID12 := by
   rw [fpowK, fpowAux_eq, idK_eq]
@@ -37,7 +37,7 @@ theorem fpowK_eq (a n : ℕ) : fpowK a n = fpowAuxK 64 a n ID12 := by
 
 theorem stepK_eq : stepK = stepKK := by
   funext R ins
-  simp only [stepK, stepKK, mulK_eq, powK_eq, idK_eq]
+  simp only [stepK, stepKK, mulK_eq_proved, powK_eq, idK_eq]
 
 theorem runK_eq (gens : Array ℕ) (prog : List (ℕ × ℕ × ℕ)) :
     runK gens prog = prog.foldl stepKK gens := by
@@ -49,7 +49,7 @@ theorem runK_eq (gens : Array ℕ) (prog : List (ℕ × ℕ × ℕ)) :
 
 theorem conPart_eq : ∀ (cs : List (ℕ × ℕ)) (qs : List (List ℕ)) (m : ℕ),
     conPart cs qs m = conPartK cs qs m
-  | c :: cs, q :: qs, m => by simp only [conPart, conPartK, mulK_eq, conPart_eq cs qs m]
+  | c :: cs, q :: qs, m => by simp only [conPart, conPartK, mulK_eq_proved, conPart_eq cs qs m]
   | [], _, _ => by simp [conPart, conPartK]
   | _ :: _, [], _ => by simp [conPart, conPartK]
 
@@ -159,8 +159,8 @@ theorem sqAllK_imp (mul : ℕ → ℕ → ℕ) (hl : ∀ a b c, mul (a ^^^ b) c 
 theorem combAllK_of_sqChunkK {Q : ℕ → ℕ → Bool} {qs : List ℕ} {s k : ℕ}
     (h : sqChunkK Q qs s k = true) :
     combAllK (fun m => Q m (mul12K m m)) (qs.take s) (linComb (qs.drop s) k) = true :=
-  sqAllK_imp mul12K (fun a b c => by simp only [← mulK_eq]; exact mulK_xor_left a b c)
-    (fun a b c => by simp only [← mulK_eq]; exact mulK_xor_right a b c) Q _ _ _ rfl h
+  sqAllK_imp mul12K (fun a b c => by simp only [← mulK_eq_proved]; exact mulK_xor_left a b c)
+    (fun a b c => by simp only [← mulK_eq_proved]; exact mulK_xor_right a b c) Q _ _ _ rfl h
 
 theorem spanAll_of_sqChunkK {qf : List ℕ} {d s : ℕ} {P : ℕ → Bool} {Q : ℕ → ℕ → Bool}
     (hQ : ∀ m, Q m (mul12K m m) = P m) (hd : qf.length = d) (hs : s ≤ d)

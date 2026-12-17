@@ -4,6 +4,9 @@ public import CFSG.LieType.SteinbergBRBlockParabolicDInfSolvable
 public import CFSG.Quasithin.EmptyFaithful.S153LComp
 public import CFSG.Quasithin.Background.HSL3S77Blk
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneL1
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -14,15 +17,6 @@ open Matrix CFSG.LieType.SteinbergBR.BlockPar
 namespace S125Pb
 
 variable {a b : Type} [Fintype a] [Fintype b] [DecidableEq a] [DecidableEq b]
-
-theorem det_GL (A : GL a (ZMod 2)) : (A : Matrix a a (ZMod 2)).det = 1 := by
-  have h : (A : Matrix a a (ZMod 2)).det ≠ 0 := by
-    rw [← Matrix.GeneralLinearGroup.val_det_apply]
-    exact Units.ne_zero _
-  generalize (A : Matrix a a (ZMod 2)).det = x at h ⊢
-  fin_cases x
-  · exact absurd rfl h
-  · rfl
 
 theorem toGL_bijective :
     Function.Bijective (SpecialLinearGroup.toGL : SpecialLinearGroup a (ZMod 2) →* GL a (ZMod 2)) :=
@@ -137,7 +131,7 @@ theorem noO2_SL3 : NoO2 (SpecialLinearGroup (Fin 3) (ZMod 2)) := by
   have := (isSimpleGroup_sl_zmod_two (m := 3) (by norm_num)).1
   refine noO2_of_simple ?_
   rintro ⟨k, hk⟩
-  rw [card_sl_three_zmod_two] at hk
+  rw [E9P2.FinL3.card_sl3] at hk
   have h1 : k ≤ 7 := by
     by_contra h
     have : 2 ^ 8 ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -148,7 +142,7 @@ theorem noO2_SL4 : NoO2 (SpecialLinearGroup (Fin 4) (ZMod 2)) := by
   have := (isSimpleGroup_sl_zmod_two (m := 4) (by norm_num)).1
   refine noO2_of_simple ?_
   rintro ⟨k, hk⟩
-  rw [card_sl_four_zmod_two] at hk
+  rw [card_SL_four_two] at hk
   have h1 : k ≤ 15 := by
     by_contra h
     have : 2 ^ 16 ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -160,7 +154,7 @@ theorem noO2_SL2 : NoO2 (SpecialLinearGroup (Fin 2) (ZMod 2)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hcard : Nat.card (SpecialLinearGroup (Fin 2) (ZMod 2)) = 6 := by
     rw [Nat.card_congr (glEquivSL (a := Fin 2)).symm.toEquiv]
-    exact CFSG.Quasithin.H.S77.card_GL2
+    exact natCard_GL_two
   obtain ⟨k, hk⟩ := hp.exists_card_eq
   have hdvd : 2 ^ k ∣ 6 := hk ▸ hcard ▸ Subgroup.card_subgroup_dvd_card N
   have hk1 : k ≤ 1 := by
@@ -327,7 +321,7 @@ theorem uniRad_le_parJL : uniRad a b ≤ parJL (ZMod 2) a b := by
   exact uniHom_mem_parJL x
 
 theorem isSolvable_GL2 : Group.IsSolvable (GL (Fin 2) (ZMod 2)) :=
-  CFSG.Quasithin.S153L.comp_solvable_of_card_six CFSG.Quasithin.H.S77.card_GL2
+  CFSG.Quasithin.S153L.comp_solvable_of_card_six natCard_GL_two
 
 theorem isSolvable_GL1 : Group.IsSolvable (GL (Fin 1) (ZMod 2)) := by
   have : Subsingleton (GL (Fin 1) (ZMod 2)) := by

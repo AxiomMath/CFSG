@@ -11,6 +11,8 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 import CFSG.LocalAnalysis.RankThreeTheoremC.InvariantTwoBalance
 public import CFSG.LocalAnalysis.AGLEmbedding.Signalizer
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -69,25 +71,6 @@ private theorem u3c_commutator_double_eq_self (P K : Subgroup G)
     exact hx
   exact hcomm₂_le hx₂
 
-omit [Finite G] in
-private theorem u3c_mem_normalizer_commutator {A D : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hD : g ∈ Subgroup.normalizer (D : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅A, D⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hD ⊢
-  rw [Subgroup.map_commutator, hA, hD]
-
-omit [Finite G] in
-private theorem u3c_exists_mul_of_sup_eq {T Z S : Subgroup G}
-    (hcomm : ∀ z ∈ Z, ∀ t ∈ T, z * t = t * z) (hsup : T ⊔ Z = S) :
-    ∀ s ∈ S, ∃ t ∈ T, ∃ z ∈ Z, s = t * z := by
-  have hrange := MonoidHom.noncommCoprod_range T.subtype Z.subtype
-    (fun a b => (hcomm b b.2 a a.2).symm)
-  rw [Subgroup.range_subtype, Subgroup.range_subtype] at hrange
-  intro s hs
-  rw [← hsup, ← hrange] at hs
-  obtain ⟨⟨a, b⟩, rfl⟩ := hs
-  exact ⟨a, a.2, b, b.2, rfl⟩
-
 private theorem u3c_commutator_le_O (hc : U3Config G p P M x J) {D : Subgroup G}
     (hDC : D ≤ Subgroup.centralizer ({x} : Set G)) (hDp : ¬ p ∣ Nat.card D)
     {t : G} (ht : t ∈ u3ZT P x J) (htD : t ∈ Subgroup.normalizer (D : Set G)) :
@@ -145,7 +128,7 @@ private theorem u3c_commutator_le_O (hc : U3Config G p P M x J) {D : Subgroup G}
   have hWp : ¬ p ∣ Nat.card W := fun h => hDp (h.trans (Subgroup.card_dvd_of_le hWD))
   have hWn : t ∈ Subgroup.normalizer (W : Set G) := by
     rw [hW]
-    exact u3c_mem_normalizer_commutator htD (Subgroup.le_normalizer (Subgroup.mem_zpowers t))
+    exact mem_normalizer_commutator_of_mem htD (Subgroup.le_normalizer (Subgroup.mem_zpowers t))
   have hVp : ¬ p ∣ Nat.card ((W.subgroupOf J).map ψ) := by
     intro h
     apply hWp
@@ -236,7 +219,7 @@ private theorem u3c_le_M (hS : Setting G) (hD1 : TheoremD1 G) (hU0 : FullCoreLoc
     have h2 : (p ^ 2).factorization p = 2 := by
       rw [hp.factorization_pow]
       simp
-    rw [Nat.factorization_mul hO0 (pow_ne_zero 2 hp.ne_zero), Finsupp.add_apply, h1, h2]
+    rw [Nat.factorization_mul hO0 (pow_ne_zero 2 hp.ne_zero), add_apply, h1, h2]
   have hHM : rankThreePrimeCore p J ⊔ u3U0 P x J ≤ M := sup_le hOM hU0M
   have hZTU0 : u3ZT P x J ≤ u3U0 P x J := le_sup_left
   have hxU0' : Subgroup.zpowers x ≤ u3U0 P x J := le_sup_right
@@ -248,7 +231,7 @@ private theorem u3c_le_M (hS : Setting G) (hD1 : TheoremD1 G) (hU0 : FullCoreLoc
   have hdC : d ∈ Subgroup.centralizer ({x} : Set G) := hDC hd
   have hEH : (u3U0 P x J).map (MulAut.conj d).toMonoidHom ≤ rankThreePrimeCore p J ⊔ u3U0 P x J := by
     rintro _ ⟨u, hu, rfl⟩
-    obtain ⟨t, ht, z, hz, rfl⟩ := u3c_exists_mul_of_sup_eq hcommx
+    obtain ⟨t, ht, z, hz, rfl⟩ := fus_exists_mul_of_sup_eq hcommx
       (rfl : u3ZT P x J ⊔ Subgroup.zpowers x = u3U0 P x J) u hu
     have hxd : x ∈ Subgroup.centralizer ({d} : Set G) := by
       rw [Subgroup.mem_centralizer_singleton_iff]

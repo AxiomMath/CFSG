@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GroupTheory.SolvableHallNodes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -9,17 +12,6 @@ namespace CFSG.Walter.W67
 namespace JROut
 
 open scoped Pointwise
-
-theorem mul_comm_of_mem {G : Type*} [Group G] {S : Subgroup G} [hS : IsMulCommutative S]
-    {a b : G} (ha : a ∈ S) (hb : b ∈ S) : a * b = b * a :=
-  congrArg Subtype.val (hS.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-
-theorem exists_mul_of_mem_sup {G : Type*} [Group G] {N H : Subgroup G} [N.Normal] {x : G}
-    (hx : x ∈ N ⊔ H) : ∃ n ∈ N, ∃ h ∈ H, n * h = x := by
-  have hx' : x ∈ ((N ⊔ H : Subgroup G) : Set G) := hx
-  rw [Subgroup.normal_mul] at hx'
-  obtain ⟨n, hn, h, hh, rfl⟩ := hx'
-  exact ⟨n, hn, h, hh, rfl⟩
 
 theorem exists_conj_of_fix {X : Type*} [Group X] [Finite X] (S : Subgroup X) [hSn : S.Normal]
     [IsMulCommutative S] (hcop : Nat.Coprime (Nat.card S) S.index)
@@ -70,7 +62,7 @@ theorem exists_conj_of_fix {X : Type*} [Group X] [Finite X] (S : Subgroup X) [hS
     exact hd₂
   have hγS : ∀ s ∈ S, n * φ s * n⁻¹ = s := by
     intro s hs
-    rw [hφS s hs, mul_comm_of_mem hn hs, mul_inv_cancel_right]
+    rw [hφS s hs, suzPlane_mul_comm_of_mem hn hs, mul_inv_cancel_right]
   have hγd : ∀ d ∈ D, n * φ d * n⁻¹ = d := by
     intro d hd
     set e := d⁻¹ * (n * φ d * n⁻¹) with he
@@ -92,7 +84,7 @@ theorem exists_conj_of_fix {X : Type*} [Group X] [Finite X] (S : Subgroup X) [hS
     exact he1.symm
   have hγ : ∀ x, n * φ x * n⁻¹ = x := by
     intro x
-    obtain ⟨s, hs, d, hd, rfl⟩ := exists_mul_of_mem_sup (hsup ▸ Subgroup.mem_top x :
+    obtain ⟨s, hs, d, hd, rfl⟩ := exists_mul_of_mem_sup_normal (hsup ▸ Subgroup.mem_top x :
       x ∈ S ⊔ D)
     have h1 : n * φ (s * d) * n⁻¹ = (n * φ s * n⁻¹) * (n * φ d * n⁻¹) := by
       rw [map_mul]
@@ -133,7 +125,7 @@ theorem exists_conj_on_normalizer {G : Type*} [Group G] [Finite G] {S : Subgroup
   set S' := S.subgroupOf N with hS'
   have : S'.Normal := Subgroup.normal_in_normalizer
   have : IsMulCommutative S' :=
-    ⟨⟨fun a b => Subtype.ext (Subtype.ext (mul_comm_of_mem (S := S) a.2 b.2))⟩⟩
+    ⟨⟨fun a b => Subtype.ext (Subtype.ext (suzPlane_mul_comm_of_mem (S := S) a.2 b.2))⟩⟩
   have hcard : Nat.card S' = Nat.card S := Nat.card_congr (Subgroup.subgroupOfEquivOfLe hSN).toEquiv
   obtain ⟨t, ht, hφt⟩ := exists_conj_of_fix S' (by rw [hcard]; exact hcop)
     (fun x hx => by

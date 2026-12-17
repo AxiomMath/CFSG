@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S146F9
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -167,10 +171,10 @@ theorem IsDec12.exists_fixed_vector (S : Setting146 G T M) {PQ : Subgroup G}
       Subgroup.normalizer (conjClosure (VZ T M) H : Set G) := (inf_le_left.trans hTH).trans hHU
   have hT₀NZ : (T ⊓ Subgroup.normalizer (H₁ : Set G) : Subgroup G) ≤
       Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) := fun x hx =>
-    Subgroup.centralizer_le_normalizer _ (le_centralizer_quasithinOmegaOneCenter T hx.1)
+    Subgroup.centralizer_le_normalizer _ (H13.A5.T_le_centralizer_omegaOneCenter T hx.1)
   have hT₀Nuhi : (T ⊓ Subgroup.normalizer (H₁ : Set G) : Subgroup G) ≤
       Subgroup.normalizer (uHi T M H H₁ : Set G) :=
-    (le_inf (S145.le_normalizer_commutator hT₀NU hT₀N₁) hT₀NZ).trans
+    (le_inf (le_normalizer_commutator_of hT₀NU hT₀N₁) hT₀NZ).trans
       (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   have huhiT₀ : uHi T M H H₁ ≤ (T ⊓ Subgroup.normalizer (H₁ : Set G) : Subgroup G) :=
     le_inf ((huHi_le.trans hUQ).trans hQT) ((huHi_le.trans hUH₁).trans Subgroup.le_normalizer)
@@ -347,7 +351,7 @@ theorem card_le_two_mul_of_comm_mem_Z (S : Setting146 G T M) {Y : Subgroup G} (h
       have hbY : (b : G) ∈ Y := b.2
       have hbZ := hc b hbY
       have hmul : ⁅(b : G) * q₀, w⁆ = ⁅q₀, w⁆ * ⁅(b : G), w⁆ := by
-        rw [S146T.comm_mul_left]
+        rw [commutatorElement_mul_left']
         have : (b : G) * ⁅q₀, w⁆ * (b : G)⁻¹ = ⁅q₀, w⁆ := by
           rw [S146T.comm_Z (hY hbY) hq₀Z]; group
         rw [this]
@@ -406,7 +410,7 @@ theorem IsDec12.T_le_tZero_pair (S : Setting146 G T M) {PQ : Subgroup G} (hred :
   have hu₁G : u₁ ∈ mcOf T := S.mem_mcOf_of_mem_conjClosure hH hu₁U
   have hu₂G : t * u₁ * t⁻¹ ∈ mcOf T := S.mem_mcOf_of_mem_conjClosure hH hu₂U
   have hw₀G : u₁ * (t * u₁ * t⁻¹) ∈ mcOf T := (mcOf T).mul_mem hu₁G hu₂G
-  have hcomm : u₁ * (t * u₁ * t⁻¹) = (t * u₁ * t⁻¹) * u₁ := isElemAbelian_comm hUab hu₁U hu₂U
+  have hcomm : u₁ * (t * u₁ * t⁻¹) = (t * u₁ * t⁻¹) * u₁ := StandardType.a8nr_comm_of_mem hUab hu₁U hu₂U
   have hT₀eq := h.inf_normalizer_eq hTH
   have htH₀ : t ∉ H₀ := fun ht0 => h.t_not (h.H₀_le_normalizer_H₁ ht0)
   have htinvH₀ : t⁻¹ ∉ H₀ := fun ht0 => htH₀ (by simpa using H₀.inv_mem ht0)
@@ -431,7 +435,7 @@ theorem IsDec12.T_le_tZero_pair (S : Setting146 G T M) {PQ : Subgroup G} (hred :
       rw [e, hc]
       simpa [mul_assoc] using hζ'
     refine (S146T.mem_tZero_iff hw₀G).mpr ⟨hs.1, ?_⟩
-    rw [S146T.comm_mul_right]
+    rw [cmE_mul_right]
     have hc2 : u₁ * ⁅s, t * u₁ * t⁻¹⁆ = ⁅s, t * u₁ * t⁻¹⁆ * u₁ := S146T.comm_Z hu₁G hζ₂
     rw [hc2]
     have : ⁅s, t * u₁ * t⁻¹⁆ * u₁ * u₁⁻¹ = ⁅s, t * u₁ * t⁻¹⁆ := by group
@@ -486,7 +490,7 @@ theorem IsDec12.exists_singular_centralizer (S : Setting146 G T M) {PQ : Subgrou
   have hU₁ : uHi T M H H₁ ≤ conjClosure (VZ T M) H := uHi_le_conjClosure hH₁H
   have hU₂ : uHi T M H H₂ ≤ conjClosure (VZ T M) H := uHi_le_conjClosure hH₂H
   have hc : ∀ x ∈ uHi T M H H₁, ∀ y ∈ uHi T M H H₂, x * y = y * x := fun x hx y hy =>
-    isElemAbelian_comm hUab (hU₁ hx) (hU₂ hy)
+    StandardType.a8nr_comm_of_mem hUab (hU₁ hx) (hU₂ hy)
   obtain ⟨-, hset⟩ := CFSG.GroupTheory.card_sup_mul_card_inf_of_commute (uHi T M H H₁)
     (uHi T M H H₂) hc
   have hwsup : w ∈ uHi T M H H₁ ⊔ uHi T M H H₂ := by
@@ -570,7 +574,7 @@ theorem IsDec12.exists_singular_centralizer (S : Setting146 G T M) {PQ : Subgrou
   have hcG : c₁ * c₂ ∈ mcOf T := hHG hcH
   have hwU : w ∈ conjClosure (VZ T M) H := by
     have : w ∈ ((uK T M H : Subgroup G)) := hw
-    exact S145.commutator_le_of_le_normalizer (le_normalizer_conjClosure _ _) hw
+    exact commutator_le_left_of_le_normalizer (le_normalizer_conjClosure _ _) hw
   have hwG : w ∈ mcOf T := S.mem_mcOf_of_mem_conjClosure hH hwU
   have hvG : (c₁ * c₂)⁻¹ * w * (c₁ * c₂) ∈ mcOf T :=
     (mcOf T).mul_mem ((mcOf T).mul_mem ((mcOf T).inv_mem hcG) hwG) hcG
@@ -618,7 +622,7 @@ theorem IsDec12.exists_singular_centralizer (S : Setting146 G T M) {PQ : Subgrou
   refine ⟨conjSub (c₁ * c₂) T ⊓ Subgroup.centralizer ({w} : Set G),
     le_inf (inf_le_left.trans hY) inf_le_right, ?_, ?_⟩
   · exact (isPGroup_conjSub S.hyp.sylow.1).to_le inf_le_left
-  · rw [← CosetGeom.card_conjSub (c₁ * c₂) T]
+  · rw [← Loc442Q.card_conjSub_eq (c₁ * c₂) T]
     exact hcard
 
 end SingularMain

@@ -29,9 +29,7 @@ public import CFSG.Quasithin.Background.HMathieuCodeCentInputs
 public import CFSG.Quasithin.Background.HMathieuCodeMask
 public import CFSG.Quasithin.Background.HMathieuNorm
 public import CFSG.Quasithin.Background.HMathieuCodeInvInputs
-public import CFSG.Quasithin.Background.HMathieuSyl22
 public import CFSG.Quasithin.Background.HMathieuSyl23
-public import CFSG.Quasithin.Background.HMathieuSyl24
 public import CFSG.Quasithin.Background.HMathieuSyl22Inputs
 public import CFSG.Quasithin.Background.HMathieuPT24
 public import CFSG.Quasithin.Background.HMathieuPred
@@ -42,7 +40,6 @@ public import CFSG.Quasithin.Background.HMathieuEnumAll
 public import CFSG.Quasithin.Background.HMathieuFacts24Inputs
 public import CFSG.Quasithin.Background.HMathieuFacts22
 public import CFSG.Quasithin.Background.HMathieuSyl24Greedy
-public import CFSG.Quasithin.Background.HMathieuSyl24Odd
 public import CFSG.Quasithin.Background.HMathieuNormInputs
 public import CFSG.Quasithin.Background.HMathieuCent
 public import CFSG.Monster.B.TwoA.Base.M22
@@ -55,6 +52,7 @@ public import CFSG.Sporadic.Schreier.M23
 public import CFSG.Sporadic.Schreier.M24
 public import Certificates.Certificate7071
 public import Certificates.Certificate7074
+import Certificates.Kernel.MathieuAut.Checks7063
 
 public section
 
@@ -156,7 +154,7 @@ theorem code24_card_le
     (greedy24 le_rfl) e
     (map_le_of_normalizer hLM he normalizer_rhoC11_autPerm (hBA.trans hA)) hBe hB
   have hlen := (pred24_spec hind hpred).1
-  have hcl := card_of_chainSub hchain
+  have hcl := ASVolI.AppH.chain_card hchain
     (chainAut_injective (rhoC11_injective _ _) (T24s2.toSub_injective _ _) g) hind
   rw [hB] at hcl
   have := Nat.pow_right_injective (le_refl 2) hcl
@@ -209,7 +207,7 @@ theorem code24_mParam
     [Finite V] (hLM : IsOver L M) (h : MathieuCode24 L ⊤ ⊥) :
     E3.mParam M = 4 := by
   obtain ⟨e, he⟩ := code24_std h
-  obtain ⟨hok, hinv, hne, -⟩ := inv24Arr_ok
+  obtain ⟨hok, hinv, hne, -⟩ := CertificateChecks.KernelMathieuAut.inv24ArrK
   obtain ⟨-, -, -, -, -, -, hfix⟩ := invArr_ok
   obtain ⟨t, htL, ht, hX⟩ := exists_inv_of_arr_gen (rhoC11 AutPerm le_rfl) (rhoC11_injective _ _)
     actC11 (fun σ a ha m => rhoC11_toW AutPerm le_rfl σ ha m) actC11_lt hok hinv 0 hne

@@ -40,8 +40,8 @@ public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.Sporadic.HeldB.Common
 public import Certificates.Certificate14953
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate8166
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_3
 
 public section
 
@@ -54,28 +54,6 @@ open scoped commutatorElement
 section Basic
 
 variable {G : Type} [Group G]
-
-private theorem t158i_indAut_mul {p : ℕ} {L : Subgroup G} {g h : G} (hg : g ∈ Subgroup.normalizer (L : Set G))
-    (hh : h ∈ Subgroup.normalizer (L : Set G)) :
-    indAut p L (g * h) (Subgroup.mul_mem _ hg hh) = indAut p L h hh * indAut p L g hg := by
-  unfold indAut
-  rw [← map_mul]
-  congr 1
-  apply Subtype.ext
-  simp
-
-private theorem t158i_indAut_zpow {p : ℕ} {L : Subgroup G} {g : G} (hg : g ∈ Subgroup.normalizer (L : Set G))
-    (k : ℤ) : indAut p L (g ^ k) (Subgroup.zpow_mem _ hg k) = indAut p L g hg ^ k := by
-  unfold indAut
-  rw [← map_zpow]
-  congr 1
-  apply Subtype.ext
-  simp [zpow_neg]
-
-private theorem t158i_innDiagOn_mono {p : ℕ} {A A' L : Subgroup G} (hA : InnDiagOn p A L) (h : A' ≤ A) :
-    InnDiagOn p A' L :=
-  ⟨h.trans hA.1, Canonical.largeEvenMarking_mono
-    (fun _ _ _ _ _ _ hP a ha => hP a (h ha)) hA.2⟩
 
 end Basic
 
@@ -116,7 +94,7 @@ theorem t158_innDiagOn_mul {p : ℕ} (hp : p.Prime) {X L : Subgroup G} (hL : GLA
   have ea := (induces_indRel_iff haN θ).1 hindA
   have eb := (induces_indRel_iff hbN θ).1 hindB
   refine ⟨(φb * φa) ^ k, J.zpow_mem (J.mul_mem hφb hφa) k, (induces_indRel_iff hck θ).2 ?_⟩
-  rw [ea, eb, t158i_indAut_zpow habN k, t158i_indAut_mul haN hbN, map_zpow, map_mul]
+  rw [ea, eb, F151.sympTrans_indAut_zpow habN k, t158i_indAut_mul haN hbN, map_zpow, map_mul]
 
 theorem t158_innDiagOn_sup {p : ℕ} (hp : p.Prime) {X L : Subgroup G} (hL : GLAPComponent p X L)
     (hchev : IsChevSimple 2 (PSimple p L)) {a b : G} (hab : a * b = b * a)
@@ -139,8 +117,8 @@ theorem t158_innDiagOn_sup {p : ℕ} (hp : p.Prime) {X L : Subgroup G} (hL : GLA
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hv
   exact t158_innDiagOn_mul hp hL hchev
-    (t158i_innDiagOn_mono ha (Subgroup.zpowers_le.2 (Subgroup.zpow_mem _ (Subgroup.mem_zpowers a) i)))
-    (t158i_innDiagOn_mono hb (Subgroup.zpowers_le.2 (Subgroup.zpow_mem _ (Subgroup.mem_zpowers b) j)))
+    (S10.innDiagOn_mono ha (Subgroup.zpowers_le.2 (Subgroup.zpow_mem _ (Subgroup.mem_zpowers a) i)))
+    (S10.innDiagOn_mono hb (Subgroup.zpowers_le.2 (Subgroup.zpow_mem _ (Subgroup.mem_zpowers b) j)))
 
 end Marking
 
@@ -157,7 +135,7 @@ theorem t158InnOn_of_elem (h : T158InnElemOn t158FamTwo) : T158InnOn t158FamTwo 
   obtain ⟨h1, h2⟩ := h X p K B x₁ x₂ L₁ L₂ hQ hp hp2 hh
   obtain ⟨⟨-, hK, hBel, -, -, hx1B, hx2B, -⟩, -, -⟩ := hh
   have hKc : IsChevSimple 2 (PSimple p K) := Or.inl hQ
-  exact t158_innDiagOn_sup hp hK hKc (isElemAbelian_commute hBel hx1B hx2B) h1 h2
+  exact t158_innDiagOn_sup hp hK hKc (RankThreeUC.S15.tiPair_comm hBel hx1B hx2B) h1 h2
 
 end Group
 

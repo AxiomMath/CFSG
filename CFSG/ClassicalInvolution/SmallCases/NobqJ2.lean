@@ -3,11 +3,9 @@ module
 public import CFSG.ClassicalInvolution.SmallCases.NobqArr
 public import CFSG.ClassicalInvolution.SmallCases.NobqLists
 public import CFSG.ClassicalInvolution.SmallCases.Sporadic.J2
-public import Certificates.Certificate10019
 public import CFSG.ClassicalInvolution.SmallCases.NobqJ2Inputs
 public import Certificates.Certificate9302
 public import Certificates.Certificate9308
-public import Certificates.Certificate3139
 public meta import CFSG.ClassicalInvolution.SmallCases.Sporadic.J2
 public meta import CFSG.ClassicalInvolution.SmallCases.NobqArr
 
@@ -18,10 +16,6 @@ namespace CFSG.ClassicalInvolution.Nobq
 open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
   CFSG.ComponentClassification.J2Cover CFSG.Sporadic.RuSchreier CFSG.ClassicalInvolution.J2Data
   CFSG.ClassicalInvolution.J2Proof
-
-theorem cent2A_cqAll :
-    all3 315 cent2ALevels (cqTestA 315 twoAArr cent2AWit) = true := by
-  exact Certificates.certificate9302
 
 theorem cent2A_witness :
     ∀ c ∈ cent2AChain.originalSubgroup, c * c = permTwoA →
@@ -46,7 +40,7 @@ theorem cent2A_witness :
   refine chain_forall_of_all3 (ofArrays_chainArrays cent2A_ok) (by norm_num) cent2A_ok
     (by show 3 ≤ 3; exact le_rfl) (fun i hi hi' => by
       have : i < 3 := hi'
-      omega) ?_ cent2A_cqAll
+      omega) ?_ Certificates.certificate9302
   intro t g ht hp hgg
   exact cqTestA_sound rep_permTwoA ht hws hp hgg
 

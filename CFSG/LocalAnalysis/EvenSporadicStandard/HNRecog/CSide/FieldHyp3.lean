@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.CSide.SetupModel
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.CSide.FreeSwap
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 @[expose] public section
 
@@ -13,14 +15,6 @@ open CFSG.EvenSporadicStandard.HNRecog.Fpf
 open CFSG.RankThree.Literature.FSmith
 open Module Subgroup
 open scoped commutatorElement
-
-private theorem ds_isPGroup_zpowers_of_sq_eq_one {C : Type*} [Group C] {t : C}
-    (ht2 : t ^ 2 = 1) : IsPGroup 2 ↥(Subgroup.zpowers t) := by
-  rw [isPGroup_iff_orderOf_dvd_pow]
-  intro x
-  refine ⟨1, ?_⟩
-  simpa using dvd_trans (orderOf_dvd_of_mem_zpowers x.2)
-    (orderOf_dvd_iff_pow_eq_one.mpr ht2)
 
 theorem cSideFacts_hyp3_of_free :
     ∀ (C : Type) [Group C] (Q : Subgroup C) [Q.Normal],
@@ -47,7 +41,7 @@ theorem cSideFacts_hyp3_of_free :
   have hfree : cSideFreeSwap (extraspecialQuadForm hC.isExtraspecialPGroup) S.σ
       (conjLinEquiv hQn t) :=
     CSideSetup.cSideFreeSwap_of_card_le hC S ht ht2' hcard
-  obtain ⟨T, hT⟩ := IsPGroup.exists_le_sylow (ds_isPGroup_zpowers_of_sq_eq_one ht2)
+  obtain ⟨T, hT⟩ := IsPGroup.exists_le_sylow (GroupTheory.isPGroup_zpowers_of_sq_eq_one ht2)
   have htT : t ∈ T := hT (Subgroup.mem_zpowers t)
   let H : Subgroup C := (T : Subgroup C) ⊓ commutator C
   have hH : IsPGroup 2 H := T.isPGroup.to_inf_left

@@ -21,14 +21,6 @@ section Char
 
 variable {τ : Tag}
 
-theorem rootChar_single_one (b : Fin τ.rank → Kˣ) (j : Fin τ.rank) :
-    rootChar b (Pi.single j 1) = b j := by
-  simpa using rootChar_nsmul_single b j 1
-
-theorem rootChar_neg_eq_inv (b : Fin τ.rank → Kˣ) (v : Fin τ.rank → ℤ) :
-    rootChar b (-v) = (rootChar b v)⁻¹ := by
-  rw [← zero_sub, rootChar_sub, rootChar_zero, one_mul]
-
 theorem rootChar_mulSingle_apply (i : Fin τ.rank) (c : Kˣ) (v : Fin τ.rank → ℤ) :
     rootChar (Pi.mulSingle i c) v = c ^ v i := by
   rw [rootChar, Finset.prod_eq_single i (fun j _ hj => by
@@ -250,7 +242,7 @@ theorem commutator_rootPair_eq {t : Kˣ} (ht : t ^ 2 ≠ 1) (j : Fin τ.rank) :
     rw [← torusElt_eq_rootDiagUnit]
     exact torusElt_mem_rootPair j t
   have haj : rootChar a (Pi.single j 1) = t ^ 2 := by
-    rw [rootChar_single_one]
+    rw [RankThree.Chevalley.rootChar_pi_single]
     change t ^ τ.cartan j j = t ^ 2
     rw [Tag.cartan_self]
     rfl
@@ -260,7 +252,7 @@ theorem commutator_rootPair_eq {t : Kˣ} (ht : t ^ 2 ≠ 1) (j : Fin τ.rank) :
     exact ht
   · refine rootSubgroup_le_commutator_of_rootChar_ne_one (IsRoot.neg (isRoot_single τ j)) ?_ hd
       le_sup_right
-    rw [rootChar_neg_eq_inv, haj]
+    rw [ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, haj]
     exact fun h => ht (inv_eq_one.1 h)
 
 theorem commutator_rootSpan_signedSimpleRoots_eq {t : Kˣ} (ht : t ^ 2 ≠ 1)
@@ -291,9 +283,9 @@ theorem rootSpan_amalgamRoots_le_inf_centralizer_leviTorusOf (A : Subgroup Kˣ)
   obtain ⟨b, hb, rfl⟩ := mem_leviTorusOf.1 ht
   have hS : amalgamRoots J ⊆ rootCharKernel b := by
     rintro γ ⟨j, hj, rfl | rfl⟩
-    · exact ⟨isRoot_single _ j, by rw [rootChar_single_one, hb.1 j hj]⟩
+    · exact ⟨isRoot_single _ j, by rw [RankThree.Chevalley.rootChar_pi_single, hb.1 j hj]⟩
     · exact ⟨IsRoot.neg (isRoot_single _ j), by
-        rw [rootChar_neg_eq_inv, rootChar_single_one, hb.1 j hj, inv_one]⟩
+        rw [ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, RankThree.Chevalley.rootChar_pi_single, hb.1 j hj, inv_one]⟩
   exact (mem_centralizer_singleton_iff.1 (rootSpan_le_centralizer b hS hx)).symm
 
 theorem commutator_rootSpan_amalgamRoots_eq {A : Subgroup Kˣ} (hA : 3 ≤ Nat.card A)

@@ -7,6 +7,7 @@ public import CFSG.Sporadic.SuzRecog.SuzL34Cert.CheckClosure
 public import CFSG.Certificates.Kernel.B0SuzK.Glue
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Prelude
 
 public section
 
@@ -54,13 +55,6 @@ theorem kBindK : allN 2 (fun j => Nat.beq (SuzClK.G j) (decK (l1CompDecs.getD j 
 
 theorem kCntK : SuzClK.cnt ≤ 4 := by decide
 
-theorem andT {a b : Bool} (ha : a = true) (hb : b = true) : (a && b) = true := by
-  rw [ha, hb]
-  rfl
-
-theorem and2' {a b : Bool} (h : (a && b) = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all
-
 theorem decs_get {l : List (List Nat × Nat)} {k : Nat} (hk : k < l.length) :
     (decs l)[k]! = decTab (l.getD k ([], 0)) := by
   unfold decs
@@ -103,17 +97,17 @@ theorem tabsFacts {T : Nat → Nat} {ds : List (List Nat × Nat)} (hl : ds.lengt
     (hd : ∀ k < 4, (∀ c ∈ (ds.getD k ([], 0)).1, c < 10) ∧ (ds.getD k ([], 0)).2 < 128)
     (h : tabsK T ds = true) : TabsFacts T ds := by
   unfold tabsK at h
-  obtain ⟨h, h4⟩ := and2' h
-  obtain ⟨h, h3⟩ := and2' h
-  obtain ⟨h1, h2⟩ := and2' h
+  obtain ⟨h, h4⟩ := CFSG.and_of h
+  obtain ⟨h, h3⟩ := CFSG.and_of h
+  obtain ⟨h1, h2⟩ := CFSG.and_of h
   have gen : ∀ k < 4, P (decs ds)[k]! (T (2 ^ k)) := fun k hk => by
     rw [decs_get (by omega)]
     exact p_eq (pDec (hd k hk).1 (hd k hk).2) (allN_spec h1 k hk)
-  have hi := fun i (hi : i < 16) => and2' (and2' (allN_spec h2 i hi)).1
+  have hi := fun i (hi : i < 16) => CFSG.and_of (CFSG.and_of (allN_spec h2 i hi)).1
   have p : ∀ i < 16, P (bitProd (decs ds) i) (T i) := fun i hi' =>
     p_eq (pBit (by rw [decs_size, hl]) gen i) (hi i hi').1
-  refine ⟨p, gen, fun i hi' => PP_of_permOK CFSG.KC.B0SuzK.szOK_1782 (hi i hi').2,
-    fun i hi' => (and2' (allN_spec h2 i hi')).2,
+  refine ⟨p, gen, fun i hi' => PP_of_permOK KernelLC.CF23Suz.szOK1782 (hi i hi').2,
+    fun i hi' => (CFSG.and_of (allN_spec h2 i hi')).2,
     fun i hi' j hj => allN_spec (allN_spec h3 i hi') j hj, fun i hi' j hj e => ?_⟩
   have := allN_spec (allN_spec h4 i hi') j hj
   rw [e, Nat.beq_refl] at this
@@ -133,7 +127,7 @@ theorem closure_true {T : Nat → Nat} {ds : List (List Nat × Nat)} (H : TabsFa
       allBelow A.size (fun k => found (indexOf A) A A[k]!)) = true := by
   have hs : A.size = 16 := by rw [hA, Array.size_ofFn]
   have hg : ∀ i < 16, P A[i]! (T i) := fun i hi => by
-    rw [hA, ofFn_get (fun i => bitProd (decs ds) i) hi]
+    rw [hA, CFSG.KC.Co3Bfs.ofFn_get (fun i => bitProd (decs ds) i) hi]
     exact H.p i hi
   have h0 : Nat.beq (T 0) Id = true := by
     have := H.mul 1 (by omega) 1 (by omega)
@@ -145,22 +139,22 @@ theorem closure_true {T : Nat → Nat} {ds : List (List Nat × Nat)} (H : TabsFa
       rw [List.any_eq_true]
       exact ⟨k, List.mem_range.2 (by omega), h⟩
   rw [hs]
-  refine andT (andT (andT (andT (andT (andT ?_ ?_) ?_) ?_) ?_) ?_) ?_
-  · refine allBelow_of fun k hk => ?_
+  refine Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro ?_ ?_) ?_) ?_) ?_) ?_) ?_
+  · refine CFSG.KD.LQT.TA.allBelow_of fun k hk => ?_
     rw [beqP (hg (2 ^ k) (by interval_cases k <;> decide)) (H.gen k hk)]
     exact Nat.beq_refl _
-  · refine allBelow_of fun k hk => ?_
+  · refine CFSG.KD.LQT.TA.allBelow_of fun k hk => ?_
     rw [(hg k hk).1]
     exact CFSG.KC.B0SuzK.permOK_unpack (H.pp k hk)
   · refine anyB 0 (by omega) ?_
     rw [beqP (hg 0 (by omega)) pId']
     exact h0
-  · refine allBelow_of fun i hi => allBelow_of fun j hj => ?_
+  · refine CFSG.KD.LQT.TA.allBelow_of fun i hi => CFSG.KD.LQT.TA.allBelow_of fun j hj => ?_
     have hx : Nat.xor i j < 16 := Nat.xor_lt_two_pow (n := 4) hi hj
     refine anyB (Nat.xor i j) hx ?_
     rw [beqP (hg _ hx) (pc' (hg i hi) (hg j hj))]
     exact H.mul i hi j hj
-  · refine allBelow_of fun i hi => anyB i hi ?_
+  · refine CFSG.KD.LQT.TA.allBelow_of fun i hi => anyB i hi ?_
     rw [beqP (pc' (hg i hi) (hg i hi)) pId']
     exact H.sq i hi
   · refine decide_eq_true ?_
@@ -174,7 +168,7 @@ theorem closure_true {T : Nat → Nat} {ds : List (List Nat × Nat)} (H : TabsFa
     · exact absurd e'.symm (H.dist b b.isLt a h)
     · exact Fin.ext h
     · exact absurd e' (H.dist a a.isLt b h)
-  · refine allBelow_of fun k hk => ?_
+  · refine CFSG.KD.LQT.TA.allBelow_of fun k hk => ?_
     rw [found_indexOf_iff]
     exact ⟨k, by omega, rfl⟩
 
@@ -202,10 +196,6 @@ theorem l1Tabs_eq : l1Tabs () = Array.ofFn (n := 16) fun i => bitProd (decs l1De
 theorem m21Tabs_eq : m21Tabs () = Array.ofFn (n := 16) fun i => bitProd (decs m21Decs) i.val :=
   rfl
 
-theorem l1TabsClosureCheck_true : l1TabsClosureCheck () = true := by
-  unfold l1TabsClosureCheck
-  exact closure_true hL l1Tabs_eq
-
 theorem all_permOK {ds : List (List Nat × Nat)} {G : Nat → Nat}
     (h : ∀ k < ds.length, P (decs ds)[k]! (G k) ∧ PP 1782 11 (G k)) :
     ds.all (fun d => CFSG.Sporadic.SuzOddCore.permOK 1782 (decTab d)) = true := by
@@ -220,11 +210,11 @@ theorem all_permOK {ds : List (List Nat × Nat)} {G : Nat → Nat}
 theorem bindK {j : Nat} (hj : j < 2) : P (decs l1CompDecs)[j]! (SuzClK.G j) ∧
     PP 1782 11 (SuzClK.G j) := by
   have h := allN_spec kBindK j hj
-  obtain ⟨h, hp⟩ := and2' h
-  obtain ⟨hb, -⟩ := and2' h
+  obtain ⟨h, hp⟩ := CFSG.and_of h
+  obtain ⟨hb, -⟩ := CFSG.and_of h
   rw [decs_get (by simpa [l1CompDecs] using hj)]
   exact ⟨p_eq (pDec (l1CompDecs_ok j hj).1 (l1CompDecs_ok j hj).2) hb,
-    PP_of_permOK CFSG.KC.B0SuzK.szOK_1782 hp⟩
+    PP_of_permOK KernelLC.CF23Suz.szOK1782 hp⟩
 
 theorem gK : GensOK 1782 11 2 SuzClK.G (decs l1CompDecs) :=
   ⟨by rw [decs_size]; rfl, fun j hj => ⟨(bindK hj).1.1, (bindK hj).1.2⟩⟩
@@ -234,7 +224,7 @@ theorem ptK : ∀ i < SuzClK.cnt, penumPtK 1782 11 (mask 11) (1782 * 11) false S
   fun i hi => penumSl_spec kSlK i (Nat.zero_le _) (by have := kCntK; omega) hi
 
 theorem enumK : enumOK 1782 (decs l1CompDecs) (enumBFS 1782 (decs l1CompDecs) 4) = true := by
-  obtain ⟨e, h⟩ := penumK_left_sound kSz gK kHdK ptK
+  obtain ⟨e, h⟩ := penumK_left_sound KernelLC.CF23Suz.szOK1782 gK kHdK ptK
   rw [e]
   exact h
 

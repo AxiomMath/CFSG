@@ -15,33 +15,6 @@ namespace Dickson
 
 universe u
 
-public theorem hmem_eq_one_of_coprime_card
-    {G : Type u} [Group G] [Finite G]
-    (A B : Subgroup G) (hcoprime : Nat.Coprime (Nat.card A) (Nat.card B))
-    {x : G} (hxA : x ∈ A) (hxB : x ∈ B) :
-    x = 1 := by
-  have horder_A : orderOf x ∣ Nat.card A := by
-    simpa [Subgroup.orderOf_coe] using
-      (orderOf_dvd_natCard (⟨x, hxA⟩ : A))
-  have horder_B : orderOf x ∣ Nat.card B := by
-    simpa [Subgroup.orderOf_coe] using
-      (orderOf_dvd_natCard (⟨x, hxB⟩ : B))
-  exact orderOf_eq_one_iff.mp
-    (Nat.eq_one_of_dvd_coprimes hcoprime horder_A horder_B)
-
-public theorem hq_coprime_split_order (q : ℕ) (hq : 1 ≤ q) :
-    Nat.Coprime q ((q - 1) / Nat.gcd (q - 1) 2) := by
-  apply ((Nat.coprime_self_sub_right hq).mpr (Nat.coprime_one_right q)).coprime_dvd_right
-  exact Nat.div_dvd_of_dvd (Nat.gcd_dvd_left (q - 1) 2)
-
-public theorem hq_coprime_nonsplit_order (q : ℕ) (hq : 1 ≤ q) :
-    Nat.Coprime q ((q + 1) / Nat.gcd (q - 1) 2) := by
-  apply ((Nat.coprime_self_add_right).mpr (Nat.coprime_one_right q)).coprime_dvd_right
-  apply Nat.div_dvd_of_dvd
-  convert Nat.dvd_add (Nat.gcd_dvd_left (q - 1) 2)
-    (Nat.gcd_dvd_right (q - 1) 2) using 1
-  omega
-
 public theorem hsplit_nonsplit_order_coprime (q : ℕ) (hq : 2 ≤ q) :
     Nat.Coprime
       ((q - 1) / Nat.gcd (q - 1) 2)
@@ -80,3 +53,79 @@ public theorem hsplit_nonsplit_order_coprime (q : ℕ) (hq : 2 ≤ q) :
 end Dickson
 end CFSG.Glauberman
 
+namespace CFSG.CGT.PushingUpLit.SolKNA.R4.C2516.Four
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound.mem_of_pow_mem_odd {N : Subgroup G} {g : G} (hg : Odd (orderOf g)) {a : ℕ}
+    (h : g ^ 2 ^ a ∈ N) : g ∈ N := by
+  have hcop : Nat.Coprime (2 ^ a) (orderOf g) :=
+    (Nat.Coprime.pow_right a (Odd.coprime_two_right hg)).symm
+  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime hcop
+  rw [← hm]
+  exact N.pow_mem h m
+
+end CFSG.CGT.PushingUpLit.SolKNA.R4.C2516.Four
+
+namespace CFSG
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs141f.mem_of_two_of_odd_pow_mem {Y : Subgroup G} {n : G} {s m : ℕ} (hs : n ^ 2 ^ s = 1)
+    (hm : Odd m) (hnm : n ^ m ∈ Y) : n ∈ Y := by
+  have hcop : Nat.Coprime m (2 ^ s) := Nat.Coprime.pow_right s (Nat.coprime_two_right.2 hm)
+  rcases Nat.eq_zero_or_pos s with rfl | hs0
+  · simp only [pow_zero, pow_one] at hs
+    rw [hs]
+    exact one_mem _
+  have h1 : 1 < 2 ^ s := Nat.one_lt_two_pow hs0.ne'
+  obtain ⟨u, -, hu⟩ := Nat.exists_mul_mod_eq_one_of_coprime hcop h1
+  have key : n ^ (m * u) = n := by
+    rw [← Nat.mod_add_div (m * u) (2 ^ s), hu, pow_add, pow_mul, hs, one_pow, mul_one, pow_one]
+  rw [← key, pow_mul]
+  exact pow_mem hnm u
+
+end CFSG
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434.Cl
+
+public theorem prime_pow_eq_four {ℓ n : ℕ} (hℓ : ℓ.Prime) (h : ℓ ^ n = 4) : ℓ = 2 ∧ n = 2 := by
+  have hn : n ≠ 0 := by rintro rfl; simp at h
+  have h1 : ℓ ∣ 2 ^ 2 := by
+    have : ℓ ∣ ℓ ^ n := dvd_pow_self ℓ hn
+    rw [h] at this
+    simpa using this
+  have hℓ2 : ℓ = 2 := (Nat.prime_dvd_prime_iff_eq hℓ Nat.prime_two).1 (hℓ.dvd_of_dvd_pow h1)
+  subst hℓ2
+  exact ⟨rfl, Nat.pow_right_injective (le_refl 2) (by simpa using h)⟩
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434.Cl
+
+namespace CFSG.Quasithin.E6
+
+public theorem eq_one_of_sq_of_odd {M : Type*} [Monoid M] {δ : M} (hodd : Odd (orderOf δ))
+    (h : δ * δ = 1) : δ = 1 := by
+  have hd := orderOf_dvd_of_pow_eq_one (show δ ^ 2 = 1 by rw [pow_two]; exact h)
+  have h1 : orderOf δ = 1 := by
+    rcases (Nat.dvd_prime Nat.prime_two).1 hd with h1 | h2
+    · exact h1
+    · rw [h2] at hodd
+      exact absurd hodd (by decide)
+  exact orderOf_eq_one_iff.1 h1
+
+end CFSG.Quasithin.E6
+
+namespace CFSG.OddTranspositions.PartFour.ListFive
+
+public theorem eq_of_mem_zpowers_of_ne_one {X : Type} [Group X] {s x : X} (hs : orderOf s = 2)
+    (hx : x ∈ Subgroup.zpowers s) (hx1 : x ≠ 1) : x = s := by
+  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
+  rw [← zpow_mod_orderOf, hs, Nat.cast_ofNat] at hx1 ⊢
+  rcases Int.emod_two_eq k with h | h
+  · rw [h, zpow_zero] at hx1
+    exact absurd rfl hx1
+  · rw [h, zpow_one]
+
+end CFSG.OddTranspositions.PartFour.ListFive

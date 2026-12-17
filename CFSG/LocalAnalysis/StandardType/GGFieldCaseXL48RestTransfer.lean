@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Transfer
 public import Mathlib.GroupTheory.Abelianization.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -14,11 +15,6 @@ open Subgroup MulAction
 section Transfer
 
 variable {N : Type*} [Group N]
-
-theorem inv_mul_pow_mul_eq (n g : N) (k : ℕ) : n⁻¹ * g ^ k * n = (n⁻¹ * g * n) ^ k := by
-  have h := conj_pow (a := n⁻¹) (b := g) (i := k)
-  rw [inv_inv] at h
-  exact h.symm
 
 theorem transfer_eq_pow_of_forall_conj {K : Subgroup N} [K.FiniteIndex] {A : Type*}
     [CommGroup A] (ϕ : K →* A) {g : N} (hg : g ∈ K)
@@ -35,7 +31,7 @@ theorem transfer_eq_pow_of_forall_conj {K : Subgroup N} [K.FiniteIndex] {A : Typ
       ⟨q.out.out⁻¹ * g * q.out.out, h⟩ ^ Function.minimalPeriod (g • ·) q.out := by
     apply Subtype.ext
     simp only [SubgroupClass.coe_pow]
-    exact inv_mul_pow_mul_eq _ _ _
+    exact CFSG.inv_mul_pow_mul _ _ _
   rw [e, map_pow, hϕ]
 
 noncomputable abbrev abQuotMap (K C : Subgroup N) :
@@ -58,7 +54,7 @@ theorem mem_commutator_sup_of_abQuotMap_eq_one {K C : Subgroup N} {x : K}
     exact ⟨_, hk, rfl⟩
   have e : (x : N) = (c : N) * ((c : N)⁻¹ * x) := by group
   rw [e]
-  exact mul_mem (mem_sup_right (Subgroup.mem_subgroupOf.mp hc)) (mem_sup_left hk')
+  exact mul_mem (Subgroup.mem_sup_right (Subgroup.mem_subgroupOf.mp hc)) (Subgroup.mem_sup_left hk')
 
 theorem pow_ne_one_of_not_dvd {A : Type*} [Group A] {p : ℕ} [hp : Fact p.Prime] {a : A}
     (ha : a ≠ 1) (hap : a ^ p = 1) {m : ℕ} (hm : ¬ p ∣ m) : a ^ m ≠ 1 := by

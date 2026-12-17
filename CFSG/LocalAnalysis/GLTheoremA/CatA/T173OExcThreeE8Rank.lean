@@ -83,11 +83,11 @@ private theorem card_le_pow_six_subsystemGroup_e8delete2 {K : Type} [Field K] [F
       rcases hb' with rfl | rfl | rfl | rfl | rfl | rfl <;> decide)
   have hboundA : ∀ F : Subgroup (subsystemGroup Tag.E8 K ({0} : Set (Fin Tag.E8.rank))),
       IsElemAbelian p F → Nat.card F ≤ p ^ 1 :=
-    bound_subgroup_of_ambient (fun F hF hFel =>
+    transfer_bound (fun F hF hFel =>
       card_le_pow_one_subsystemGroup_e8node hp hp2 hpq 0 hF hFel)
   have hboundB : ∀ F : Subgroup (subsystemGroup Tag.E8 K (Set.range e8A6Node)),
       IsElemAbelian p F → Nat.card F ≤ p ^ 3 :=
-    bound_subgroup_of_ambient (fun F hF hFel =>
+    transfer_bound (fun F hF hFel =>
       card_le_pow_three_subsystemGroup_e8A6 hp hp2 hpq hF hFel)
   have h := card_le_pow_add_of_le_sup_of_not_dvd_inf (p := p) hp hcomm
     (not_dvd_card_inf_subsystemGroup_e8 hp hpq hcomm) hboundA hboundB hE' hEel
@@ -127,22 +127,22 @@ private theorem card_le_pow_six_subsystemGroup_e8delete3 {K : Type} [Field K] [F
       rcases ha' with rfl | rfl <;> rcases hb' with rfl | rfl | rfl | rfl <;> decide)
   have hboundA : ∀ F : Subgroup (subsystemGroup Tag.E8 K ({1} : Set (Fin Tag.E8.rank))),
       IsElemAbelian p F → Nat.card F ≤ p ^ 1 :=
-    bound_subgroup_of_ambient (fun F hF hFel =>
+    transfer_bound (fun F hF hFel =>
       card_le_pow_one_subsystemGroup_e8node hp hp2 hpq 1 hF hFel)
   have hboundB : ∀ F : Subgroup (subsystemGroup Tag.E8 K
       (({0, 2} : Set (Fin Tag.E8.rank)) ∪ Set.range e8A4Node)),
       IsElemAbelian p F → Nat.card F ≤ p ^ (1 + 2) :=
-    bound_subgroup_of_ambient (fun E hE hEel => by
+    transfer_bound (fun E hE hEel => by
       have hE' : E ≤ subsystemGroup Tag.E8 K ({0, 2} : Set (Fin Tag.E8.rank)) ⊔
           subsystemGroup Tag.E8 K (Set.range e8A4Node) := by
         rw [← subsystemGroup_union]
         exact hE
       exact card_le_pow_add_of_le_sup_of_not_dvd_inf (p := p) hp hcomm₂
         (not_dvd_card_inf_subsystemGroup_e8 hp hpq hcomm₂)
-        (bound_subgroup_of_ambient (fun G hG hGel =>
+        (transfer_bound (fun G hG hGel =>
           card_le_pow_one_subsystemGroup_e8A2 (i := 0) (j := 2) hp hp2 hpq
             (by decide) (by decide) (by decide) ⟨3, by decide⟩ hG hGel))
-        (bound_subgroup_of_ambient (fun G hG hGel =>
+        (transfer_bound (fun G hG hGel =>
           card_le_pow_two_subsystemGroup_e8A4 hp hp2 hpq hG hGel)) hE' hEel)
   have h := card_le_pow_add_of_le_sup_of_not_dvd_inf (p := p) hp hcomm₁
     (not_dvd_card_inf_subsystemGroup_e8 hp hpq hcomm₁) hboundA hboundB hE' hEel
@@ -172,11 +172,11 @@ private theorem card_le_pow_six_subsystemGroup_e8delete4 {K : Type} [Field K] [F
         rcases hb' with rfl | rfl | rfl <;> decide)
   have hboundA : ∀ F : Subgroup (subsystemGroup Tag.E8 K (Set.range e8A4Node')),
       IsElemAbelian p F → Nat.card F ≤ p ^ 2 :=
-    bound_subgroup_of_ambient (fun F hF hFel =>
+    transfer_bound (fun F hF hFel =>
       card_le_pow_two_subsystemGroup_e8A4' hp hp2 hpq hF hFel)
   have hboundB : ∀ F : Subgroup (subsystemGroup Tag.E8 K (Set.range e8A3Node)),
       IsElemAbelian p F → Nat.card F ≤ p ^ 2 :=
-    bound_subgroup_of_ambient (fun F hF hFel =>
+    transfer_bound (fun F hF hFel =>
       card_le_pow_two_subsystemGroup_e8A3 hp hp2 hpq hF hFel)
   have h := card_le_pow_add_of_le_sup_of_not_dvd_inf (p := p) hp hcomm
     (not_dvd_card_inf_subsystemGroup_e8 hp hpq hcomm) hboundA hboundB hE' hEel
@@ -206,11 +206,11 @@ private theorem card_le_pow_six_subsystemGroup_e8delete5 {K : Type} [Field K] [F
         rcases hb' with rfl | rfl <;> decide)
   have hboundA : ∀ F : Subgroup (subsystemGroup Tag.E8 K (Set.range e8D5Node)),
       IsElemAbelian p F → Nat.card F ≤ p ^ 4 :=
-    bound_subgroup_of_ambient (fun F hF hFel =>
+    transfer_bound (fun F hF hFel =>
       card_le_pow_four_subsystemGroup_e8D5 hp hp2 hd hF hFel)
   have hboundB : ∀ F : Subgroup (subsystemGroup Tag.E8 K (Set.range e8A2Node)),
       IsElemAbelian p F → Nat.card F ≤ p ^ 1 :=
-    bound_subgroup_of_ambient (fun E hE hEel => by
+    transfer_bound (fun E hE hEel => by
       have hE' : E ≤ subsystemGroup Tag.E8 K ({6, 7} : Set (Fin Tag.E8.rank)) := by
         rw [← e8A2Node_range]
         exact hE
@@ -244,11 +244,11 @@ private theorem card_le_pow_six_subsystemGroup_e8delete6 {K : Type} [Field K] [F
       rcases ha' with rfl | rfl | rfl | rfl | rfl | rfl <;> decide)
   have hboundA : ∀ F : Subgroup (subsystemGroup Tag.E8 K (Set.range e8E6Node)),
       IsElemAbelian p F → Nat.card F ≤ p ^ 4 :=
-    bound_subgroup_of_ambient (fun F hF hFel =>
+    transfer_bound (fun F hF hFel =>
       card_le_pow_four_subsystemGroup_e8E6 hp hp2 hd hF hFel)
   have hboundB : ∀ F : Subgroup (subsystemGroup Tag.E8 K ({7} : Set (Fin Tag.E8.rank))),
       IsElemAbelian p F → Nat.card F ≤ p ^ 1 :=
-    bound_subgroup_of_ambient (fun F hF hFel =>
+    transfer_bound (fun F hF hFel =>
       card_le_pow_one_subsystemGroup_e8node hp hp2 hpq 7 hF hFel)
   have h := card_le_pow_add_of_le_sup_of_not_dvd_inf (p := p) hp hcomm
     (not_dvd_card_inf_subsystemGroup_e8 hp hpq hcomm) hboundA hboundB hE' hEel

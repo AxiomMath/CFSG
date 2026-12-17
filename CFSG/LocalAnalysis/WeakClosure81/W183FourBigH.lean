@@ -11,6 +11,7 @@ import CFSG.LocalAnalysis.WeakClosure81.W183Br1ShapeAux1
 import CFSG.LocalAnalysis.ComponentClassification.FooteLitCF23Sp44Main
 public import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -23,49 +24,6 @@ open CFSG.ComponentClassification.CatLeaf (LieOrderFormulasInput lieOrderNumerat
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem w183fourbig_card_alt6 {X : Type} [Group X] (h : IsAlt X 6) :
-    Nat.card X = 360 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
-  norm_num
-
-private theorem w183fourbig_card_PSL_3_2_1 {T : Type} [Group T] (hO : LieOrderFormulasInput)
-    (h : CFSG.Blueprint.LieModel T .PSL 3 2 1) : Nat.card T = 168 := by
-  obtain ⟨-, hM, -⟩ := hO T .PSL 3 2 1 h.admissible h
-  have hd : lieOrderDivisor .PSL 3 (2 ^ 1) = 1 := by decide
-  rw [hd, mul_one] at hM
-  rw [hM]
-  simp [lieOrderNumerator, show Finset.Icc 2 3 = {2, 3} by decide]
-
-private theorem w183fourbig_card_PSL_3_2_2 {T : Type} [Group T] (hO : LieOrderFormulasInput)
-    (h : CFSG.Blueprint.LieModel T .PSL 3 2 2) : Nat.card T = 20160 := by
-  obtain ⟨-, hM, -⟩ := hO T .PSL 3 2 2 h.admissible h
-  have hd : lieOrderDivisor .PSL 3 (2 ^ 2) = 3 := by decide
-  rw [hd] at hM
-  have hnum : lieOrderNumerator .PSL 3 (2 ^ 2) = 60480 := by
-    simp [lieOrderNumerator, show Finset.Icc 2 3 = {2, 3} by decide]
-  rw [hnum] at hM
-  omega
-
-private theorem w183fourbig_card_PSp_2_2_2 {T : Type} [Group T] (hO : LieOrderFormulasInput)
-    (h : CFSG.Blueprint.LieModel T .PSp 2 2 2) : Nat.card T = 979200 := by
-  obtain ⟨-, hM, -⟩ := hO T .PSp 2 2 2 h.admissible h
-  have hd : lieOrderDivisor .PSp 2 (2 ^ 2) = 1 := by decide
-  rw [hd, mul_one] at hM
-  rw [hM]
-  simp [lieOrderNumerator, show Finset.Icc 1 2 = {1, 2} by decide]
-
-private theorem w183fourbig_nonab_of_simple_of_card {X : Type} [Group X] (hs : IsSimpleGroup X)
-    {n : ℕ} (hcard : Nat.card X = n) (hn : ¬ n.Prime) : ∃ a b : X, a * b ≠ b * a := by
-  by_contra hnab
-  have hcomm : IsMulCommutative X := IsMulCommutative.of_comm (fun a b => by
-    by_contra hab
-    exact hnab ⟨a, b, hab⟩)
-  let : IsMulCommutative X := hcomm
-  have hp : (Nat.card X).Prime := CommGroup.is_simple_iff_prime_card.mp hs
-  rw [hcard] at hp
-  exact hn hp
-
 private theorem w183fourbig_simple_nonab_of_shape {X : Type} [Group X]
     (h : IsAlt X 6 ∨ IsL3 X 1 ∨ IsL3 X 2 ∨ IsSp4 X 2) :
     IsSimpleGroup X ∧ ∃ a b : X, a * b ≠ b * a := by
@@ -73,7 +31,7 @@ private theorem w183fourbig_simple_nonab_of_shape {X : Type} [Group X]
   · obtain ⟨e⟩ := hAlt
     have hs : IsSimpleGroup X :=
       (MulEquiv.isSimpleGroup_congr e).mpr (alternatingGroup.isSimpleGroup (by simp))
-    exact ⟨hs, w183fourbig_nonab_of_simple_of_card hs (w183fourbig_card_alt6 ⟨e⟩)
+    exact ⟨hs, w183fourbig_nonab_of_simple_of_card hs (UniquenessCase.PartTwo.s16t3_card_of_isAlt_six ⟨e⟩)
       (by norm_num)⟩
   · have hs : IsSimpleGroup X :=
       CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hL31
@@ -99,23 +57,6 @@ private theorem w183fourbig_shape_of_mulEquiv {X Y : Type} [Group X] [Group Y] (
   · exact Or.inr (Or.inr (Or.inl (CFSG.Blueprint.LieModel.of_mulEquiv e hL32)))
   · exact Or.inr (Or.inr (Or.inr (CFSG.Blueprint.LieModel.of_mulEquiv e hSp)))
 
-private theorem w183fourbig_two_le_mRank_of_mem {D : Data G} {V₀ V H : Subgroup G} {i : ℕ}
-    (x : Ctx188 D V₀ V H i 3) (M : ModDataE H (eOmegaZ H D.T))
-    (hbig : ∀ g' : G, Gam183 V H (eOmegaZ H D.T) i g' →
-      3 ≤ (Subgroup.centralizer (eOmegaZ H D.T : Set G)).relIndex (vInH V H g'))
-    {A : Subgroup (LGL 2 M.W)} (hA : A ∈ Ctx188.packFamilyU D V H i M) :
-    2 ≤ mRank A := by
-  obtain ⟨g', hgam, rfl⟩ := hA
-  have hab : IsElemAbelian 2 (vInH V H g') :=
-    (E3.isElemAbelian_conjSubgroup x.hyp.setting.isElemAbelian g').mono inf_le_left
-  obtain ⟨-, hA4⟩ := four_le_card_img M inf_le_right hab (hbig g' hgam)
-  have hAH : M.img (vInH V H g') ≤ M.img H := M.img_mono inf_le_right
-  have hA4' : 4 ≤ Nat.card ↥(M.img (vInH V H g')) :=
-    (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAH).toEquiv) ▸ hA4
-  have hp : 2 ^ 2 ≤ Nat.card ↥(M.img (vInH V H g')) := by simpa using hA4'
-  have hlog := Nat.le_log_of_pow_le (by norm_num : 1 < 2) hp
-  simpa only [mRank] using hlog
-
 omit [Finite G] in
 theorem w183four_big_three_dvd (hO : LieOrderFormulasInput) {K L : Subgroup G}
     (hX : HasQuotShape L (K : Set G)
@@ -128,19 +69,19 @@ theorem w183four_big_three_dvd (hO : LieOrderFormulasInput) {K L : Subgroup G}
   rw [Subgroup.relIndex, ← hker, Subgroup.index_ker, MonoidHom.range_eq_top.mpr hs,
     Subgroup.card_top]
   rcases hP with hAlt | hL31 | hL32 | hSp
-  · rw [w183fourbig_card_alt6 hAlt]; norm_num
-  · rw [w183fourbig_card_PSL_3_2_1 hO hL31]; norm_num
-  · rw [w183fourbig_card_PSL_3_2_2 hO hL32]; norm_num
-  · rw [w183fourbig_card_PSp_2_2_2 hO hSp]; norm_num
+  · rw [UniquenessCase.PartTwo.s16t3_card_of_isAlt_six hAlt]; norm_num
+  · rw [w183_card_PSL_3_2_1 hO hL31]; norm_num
+  · rw [w183_card_PSL_3_2_2 hO hL32]; norm_num
+  · rw [w183_card_PSp_2_2_2 hO hSp]; norm_num
 
 theorem w183four_not_sp4 (hO : LieOrderFormulasInput) {X : Type} [Group X]
     (h : IsAlt X 6 ∨ IsL3 X 1 ∨ IsL3 X 2) : ¬ IsSp4 X 2 := by
   intro hsp
-  have hcardSp := w183fourbig_card_PSp_2_2_2 hO hsp
+  have hcardSp := w183_card_PSp_2_2_2 hO hsp
   rcases h with hAlt | hL31 | hL32
-  · rw [w183fourbig_card_alt6 hAlt] at hcardSp; norm_num at hcardSp
-  · rw [w183fourbig_card_PSL_3_2_1 hO hL31] at hcardSp; norm_num at hcardSp
-  · rw [w183fourbig_card_PSL_3_2_2 hO hL32] at hcardSp; norm_num at hcardSp
+  · rw [UniquenessCase.PartTwo.s16t3_card_of_isAlt_six hAlt] at hcardSp; norm_num at hcardSp
+  · rw [w183_card_PSL_3_2_1 hO hL31] at hcardSp; norm_num at hcardSp
+  · rw [w183_card_PSL_3_2_2 hO hL32] at hcardSp; norm_num at hcardSp
 
 theorem w183four_big_one (rows : Br1Rows) {D : Data G} {V₀ V H : Subgroup G} {i : ℕ}
     (x : Ctx188 D V₀ V H i 3) (M : ModDataE H (eOmegaZ H D.T))

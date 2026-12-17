@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K1419ExcPlumbEmb
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang.TwE6
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcAssemblyE
+import CFSG.Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
 
 public section
 
@@ -57,7 +58,7 @@ theorem noL3U3Layer_exc_inner_untw_two {τ : Tag}
   have h3L : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 :=
     natCast_ne_zero_algebraicClosure Nat.prime_three h3K
   refine noL3U3Layer_of_langSetup S Nat.prime_three ι hinj hrange β hconj hT hap h1
-    (langSetup_hTame_of_prime S Nat.prime_three h3L
+    (LieSemisimple.langSetup_tame_of_prime S Nat.prime_three h3L
       (fun h' => absurd h' (by rcases hτ with h | h | h | h <;> simp [h])) hT hap h1) ?_
   intro i hq hL3
   exact hres _ _ _ S a hT hap h1 i rfl hq hL3
@@ -95,7 +96,7 @@ theorem noL3U3Layer_inndiag_twE6_two (hres : ∀ k, Char2L3U3 Tag.E6 k) {f : ℕ
   have h3L : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 :=
     natCast_ne_zero_algebraicClosure Nat.prime_three h3K
   refine noL3U3Layer_of_langSetup S Nat.prime_three ι hinj hrange β hconj hT hap h1
-    (langSetup_hTame_of_prime S Nat.prime_three h3L (fun h' => absurd h' (by simp)) hT hap h1) ?_
+    (LieSemisimple.langSetup_tame_of_prime S Nat.prime_three h3L (fun h' => absurd h' (by simp)) hT hap h1) ?_
   intro i hq hL3
   exact hres _ _ _ S a hT hap h1 i rfl hq hL3
 

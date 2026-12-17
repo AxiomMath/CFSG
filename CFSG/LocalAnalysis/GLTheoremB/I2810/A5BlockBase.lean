@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.I2810.Defs
 import CFSG.LocalAnalysis.GLTheoremB.I2810.BlocksChief
 import CFSG.LocalAnalysis.GLTheoremB.I2810.A5BlockInd
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,23 +14,9 @@ namespace CFSG.LocalAnalysis.GLTheoremB.Prop95Iv.I2810.A5Base
 
 section Alt
 
-theorem commutator_alt5 : commutator ↥(alternatingGroup (Fin 5)) = ⊤ :=
-  commutator_alternatingGroup_eq_top (α := Fin 5) (by simp)
-
 end Alt
 
 section Pure
-
-theorem commutatorElement_mul_central' {Y : Type*} [Group Y] {a b z w : Y}
-    (hz : z ∈ Subgroup.center Y) (hw : w ∈ Subgroup.center Y) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have hz' : ∀ x : Y, z * x * z⁻¹ = x := fun x => by
-    rw [← Subgroup.mem_center_iff.1 hz x, mul_inv_cancel_right]
-  have hw' : ∀ x : Y, w * x * w⁻¹ = x := fun x => by
-    rw [← Subgroup.mem_center_iff.1 hw x, mul_inv_cancel_right]
-  calc ⁅a * z, b * w⁆ = a * (z * (b * w) * z⁻¹) * a⁻¹ * w⁻¹ * b⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = a * b * (w * a⁻¹ * w⁻¹) * b⁻¹ := by rw [hz']; group
-    _ = ⁅a, b⁆ := by rw [hw', commutatorElement_def]
 
 theorem eq_top_of_sup_center {G : Type*} [Group G] (hG : commutator G = ⊤) (H : Subgroup G)
     (h : ∀ g : G, ∃ a ∈ H, ∃ z ∈ Subgroup.center G, g = a * z) : H = ⊤ := by
@@ -37,7 +24,7 @@ theorem eq_top_of_sup_center {G : Type*} [Group G] (hG : commutator G = ⊤) (H 
   intro g₁ _ g₂ _
   obtain ⟨a₁, ha₁, z₁, hz₁, rfl⟩ := h g₁
   obtain ⟨a₂, ha₂, z₂, hz₂, rfl⟩ := h g₂
-  rw [commutatorElement_mul_central' hz₁ hz₂]
+  rw [commutatorElement_mul_center hz₁ hz₂]
   exact H.mul_mem (H.mul_mem (H.mul_mem ha₁ ha₂) (H.inv_mem ha₁)) (H.inv_mem ha₂)
 
 end Pure
@@ -55,10 +42,6 @@ theorem toBar_pow_two_pow {z : ↥K} {m : ℕ} (hz : (z : X) ^ (2 ^ m) = 1) :
     toBar W K z ^ (2 ^ m) = 1 := by
   have h1 : z ^ (2 ^ m) = 1 := Subtype.ext (by simpa using hz)
   rw [← map_pow, h1, map_one]
-
-theorem pow_two_pow_add {G : Type*} [Group G] {a : G} {m : ℕ} (h : a ^ (2 ^ m) = 1) (n : ℕ) :
-    a ^ (2 ^ (m + n)) = 1 := by
-  rw [pow_add, pow_mul, h, one_pow]
 
 theorem piOf_apply
     (e : (↥(bar W K) ⧸ Subgroup.center ↥(bar W K)) ≃* ↥(alternatingGroup (Fin n))) (k : ↥K) :
@@ -92,18 +75,9 @@ theorem piOf_eq_one_of_mem {e : (↥(bar W K) ⧸ Subgroup.center ↥(bar W K)) 
     {k : ↥K} (hk : (k : X) ∈ W) : piOf e k = 1 := by
   rw [piOf_apply, (BlocksChief.toBar_eq_one_iff k).2 hk, map_one]
 
-omit [Finite X] in
-theorem perfect_bar (h : Setup28 W K S) : commutator ↥(bar W K) = ⊤ := by
-  have hK : (⁅(⊤ : Subgroup ↥K), ⊤⁆ : Subgroup ↥K) = ⊤ := by
-    rw [← commutator_def]; exact A5Ind.commutator_K h
-  have h1 := Subgroup.map_commutator (⊤ : Subgroup ↥K) ⊤ (toBar W K)
-  rw [hK, Subgroup.map_top_of_surjective _ (BlocksChief.toBar_surjective W K)] at h1
-  rw [commutator_def]
-  exact h1.symm
-
 theorem central_odd (h : Setup28 W K S) {z : ↥(bar W K)} (hz : z ∈ Subgroup.center ↥(bar W K)) :
     Odd (orderOf z) := by
-  have h1 := BlocksChief.centre_odd_aux h
+  have h1 := OmegaCentre.centre_odd h
   have h2 : orderOf (⟨z, hz⟩ : ↥(Subgroup.center ↥(bar W K))) ∣
       Nat.card ↥(Subgroup.center ↥(bar W K)) := orderOf_dvd_natCard _
   rw [Subgroup.orderOf_mk] at h2

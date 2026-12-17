@@ -22,7 +22,7 @@ theorem card_autOn_Uγ (C : Ctx753 T L V K) {γ γ' : F8.Geom T L (hz T V)}
         (tildeOf (fsuV1 T V) (conjClosure V (hz T V)))) =
       2 ^ mIdx (F8.Uγ V (hz T V) (g : G)) (F8.Dγ V (fsuV1 T V) (hz T V) (g : G)) := by
   rw [C.hF98.toHypF91.card_autOn_tilde (C.hF98.Uγ_le_H s), ← C.hF98.Dγ_eq_inf_pCoreOf s]
-  exact HypF98.relIndex_eq_two_pow_mIdx (isPGroup_of_isElemAbelian C.hF98.isElemAbelian_Uγ)
+  exact HypF98.relIndex_eq_two_pow_mIdx (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' C.hF98.isElemAbelian_Uγ)
 
 variable [Fact (IsElemAbelian 2 (tildeOf (fsuV1 T V) (conjClosure V (hz T V))))]
 
@@ -98,7 +98,7 @@ theorem not_two_factor
     have h3 : ((F8.DH V (fsuV1 T V) (hz T V) (g : G)).subgroupOf
         (conjClosure V (hz T V))).index = 8 := by
       show (F8.DH V (fsuV1 T V) (hz T V) (g : G)).relIndex (conjClosure V (hz T V)) = 8
-      rw [HypF98.relIndex_eq_two_pow_mIdx (isPGroup_of_isElemAbelian C.hF98.F911_3), ← hmeq,
+      rw [HypF98.relIndex_eq_two_pow_mIdx (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' C.hF98.F911_3), ← hmeq,
         ← hcardB, h8]
     rw [h3] at h1
     exact Nat.le_of_dvd (by norm_num) h1

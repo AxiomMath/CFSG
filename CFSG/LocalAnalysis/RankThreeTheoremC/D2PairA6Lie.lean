@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.
 import CFSG.LocalAnalysis.RankThreeTheoremC.D2PairA6Sec
 import CFSG.LocalAnalysis.RankThreeTheoremC.D2PairA6Twin
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2PairStrong3Residues
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -28,7 +29,7 @@ theorem pairOneImageLieTR3_of_gl83 {G : Type} [Group G] [Finite G]
   have hpr := hctx.pair
   have hNX : NoXBlockFor G := noXBlockFor_of_setting hX hctx.setting
   have hsolv : BlockPLThreeSolv M (pCoreOf 2 H) L :=
-    blockPLThreeSolv_of_perfectThreePrime hctx.pair hctx.perf hL
+    AGLPair.blockPLThreeSolv_of_perfectThreePrime hctx.pair hctx.perf hL
   have hSylneg := (hpr.nineThree_not_one h85 hNX hL).2 h2
   have hclass := isClassicalOverTwo_of_nineThreeTwo hLF hSA hL h2 hSylneg hsolv hZ hr
   have hZ' : ¬ 3 ∣ Nat.card (Subgroup.center ↥(barM M L)) := by

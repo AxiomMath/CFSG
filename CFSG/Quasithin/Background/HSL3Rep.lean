@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Background.HSL3S77Model
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.BinaryThreeSpaceIrreducibleModules
 public import CFSG.Quasithin.Background.HSL3Six
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -13,12 +17,6 @@ namespace CFSG.Quasithin.H.SL3Rep
 
 open Matrix Module CFSG.ProperTwoGeneratedCore.BinaryThreeSpace
 
-theorem finrank_V3 : finrank (ZMod 2) (Fin 3 → ZMod 2) = 3 := by simp
-
-theorem card_SL3 : Nat.card (SpecialLinearGroup (Fin 3) (ZMod 2)) = 168 := by
-  rw [Matrix.card_SL_field]
-  simp [Fin.prod_univ_three]
-
 instance finite_linearEquiv : Finite ((Fin 3 → ZMod 2) ≃ₗ[ZMod 2] (Fin 3 → ZMod 2)) :=
   Finite.of_injective (fun f : (Fin 3 → ZMod 2) ≃ₗ[ZMod 2] (Fin 3 → ZMod 2) =>
     (f : (Fin 3 → ZMod 2) ≃ (Fin 3 → ZMod 2))) fun _ _ h => LinearEquiv.toEquiv_injective h
@@ -27,7 +25,7 @@ instance finite_linearEquiv : Finite ((Fin 3 → ZMod 2) ≃ₗ[ZMod 2] (Fin 3 �
     SpecialLinearGroup (Fin 3) (ZMod 2) ≃* ((Fin 3 → ZMod 2) ≃ₗ[ZMod 2] (Fin 3 → ZMod 2)) :=
   MulEquiv.ofBijective Matrix.SpecialLinearGroup.toLin'
     (Matrix.SpecialLinearGroup.toLin'_injective.bijective_of_nat_card_le (by
-      rw [card_SL3, natCard_linearEquiv finrank_V3]))
+      rw [E9P2.FinL3.card_sl3, natCard_linearEquiv finrank_vec]))
 
 theorem iota_apply (g : SpecialLinearGroup (Fin 3) (ZMod 2)) (v : Fin 3 → ZMod 2) :
     iota g v = (g : Matrix (Fin 3) (Fin 3) (ZMod 2)) *ᵥ v := by
@@ -99,12 +97,6 @@ theorem not_inner_tauT (P : SpecialLinearGroup (Fin 3) (ZMod 2)) :
   rw [det3_eq, P.2] at h3
   exact one_ne_zero h3
 
-theorem natCard_eq_two_pow (E : Type*) [AddCommGroup E] [Module (ZMod 2) E] [Finite E] :
-    Nat.card E = 2 ^ finrank (ZMod 2) E := by
-  classical
-  let _ : Fintype E := Fintype.ofFinite E
-  rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := ZMod 2) (V := E), ZMod.card]
-
 theorem card_fix_eq_two {U : Type*} [AddCommGroup U] [Module (ZMod 2) U] [Finite U]
     (hU : Nat.card U = 8) (f : U ≃ₗ[ZMod 2] U) (hf3 : f ^ 3 = 1) (hf1 : f ≠ 1) :
     Nat.card {u : U // f u = u} = 2 := by
@@ -145,7 +137,7 @@ theorem card_fix_eq_two {U : Type*} [AddCommGroup U] [Module (ZMod 2) U] [Finite
       exact hfk k
   set K : Submodule (ZMod 2) U := LinearMap.ker (f.toLinearMap - LinearMap.id) with hK
   have hKeq : ∀ u, u ∈ K ↔ f u = u := fun u => by
-    rw [hK, LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply,
+    rw [hK, LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply,
       sub_eq_zero]
   have hcardK : Nat.card {u : U // f u = u} = Nat.card K :=
     Nat.card_congr (Equiv.subtypeEquivRight fun u => (hKeq u).symm)
@@ -184,7 +176,7 @@ theorem false_of_twist {U : Type*} [AddCommGroup U] [Module (ZMod 2) U] [Finite 
   have : Finite (U ≃ₗ[ZMod 2] U) := Finite.of_injective (fun f : U ≃ₗ[ZMod 2] U =>
     (f : U ≃ U)) fun _ _ h => LinearEquiv.toEquiv_injective h
   have hbij : Function.Bijective ψ := hψ.bijective_of_nat_card_le (by
-    rw [natCard_linearEquiv hfr, card_SL3])
+    rw [natCard_linearEquiv hfr, E9P2.FinL3.card_sl3])
   obtain ⟨P, hP⟩ := hbij.2 τ
   apply not_inner_tauT (P * g₁⁻¹)
   intro g
@@ -215,7 +207,7 @@ theorem card_eq_eight_or {E : Type*} [AddCommGroup E] [Module (ZMod 2) E] [Finit
     Nat.card E = 8 ∨ 16 * Nat.card {v : E // ρ (iota S77.th0) v = v} ≤ Nat.card E := by
   classical
   let _ : Fintype (Module.Dual (ZMod 2) (Fin 3 → ZMod 2)) := Fintype.ofFinite _
-  rcases exists_equiv_model finrank_V3 ρ hρ with h | h | h | h
+  rcases exists_equiv_model finrank_vec ρ hρ with h | h | h | h
   · exfalso
     obtain ⟨φ⟩ := h
     obtain ⟨g, v, hgv⟩ := hnt
@@ -226,18 +218,18 @@ theorem card_eq_eight_or {E : Type*} [AddCommGroup E] [Module (ZMod 2) E] [Finit
     exact h1
   · left
     obtain ⟨φ⟩ := h
-    rw [Nat.card_congr φ.toLinearEquiv.toEquiv, natCard_eq_two_pow, finrank_V3]
+    rw [Nat.card_congr φ.toLinearEquiv.toEquiv, natCard_eq_two_pow, finrank_vec]
     norm_num
   · left
     obtain ⟨φ⟩ := h
     rw [Nat.card_congr φ.toLinearEquiv.toEquiv, natCard_eq_two_pow, Subspace.dual_finrank_eq,
-      finrank_V3]
+      finrank_vec]
     norm_num
   · right
     obtain ⟨φ⟩ := h
     have hE : Nat.card E = 256 := by
       rw [Nat.card_congr φ.toLinearEquiv.toEquiv, natCard_eq_two_pow,
-        finrank_traceZeroEnd finrank_V3]
+        finrank_traceZeroEnd finrank_vec]
       norm_num
     rw [hE]
     set g₀ := iota S77.th0 with hg₀
@@ -245,7 +237,7 @@ theorem card_eq_eight_or {E : Type*} [AddCommGroup E] [Module (ZMod 2) E] [Finit
         (S77.th0 : Matrix (Fin 3) (Fin 3) (ZMod 2)) := by
       have : (g₀ : (Fin 3 → ZMod 2) →ₗ[ZMod 2] (Fin 3 → ZMod 2)) =
           Matrix.toLin' (S77.th0 : Matrix (Fin 3) (Fin 3) (ZMod 2)) := rfl
-      rw [this, LinearMap.toMatrix'_toLin']
+      rw [this, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
     have hfix : Nat.card {v : E // ρ g₀ v = v} ≤ 8 := by
       rw [← card_comm_th0, ← Fintype.card_coe, ← Nat.card_eq_fintype_card]
       refine Nat.card_le_card_of_injective (fun v => ⟨LinearMap.toMatrix'

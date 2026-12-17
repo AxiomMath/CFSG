@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630Apply
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,20 +28,6 @@ theorem centralizer_le_of_three_dvd {M : Subgroup G} (hM : GLBStronglyEmbedded 3
   have hdvd := orderOf_dvd_natCard (⟨m, hmem⟩ : ↥(M ⊓ GLBConj g M))
   rw [orderOf_mk] at hdvd
   exact hM.2.2 g hgM (h3.trans hdvd)
-
-omit [Finite G] in
-theorem mem_map_conj_iff {K : Subgroup G} {l y : G} :
-    y ∈ K.map (MulAut.conj l).toMonoidHom ↔ l⁻¹ * y * l ∈ K := by
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    have : l⁻¹ * ((MulAut.conj l).toMonoidHom k) * l = k := by
-      show l⁻¹ * (l * k * l⁻¹) * l = k
-      group
-    rw [this]
-    exact hk
-  · intro h
-    refine ⟨l⁻¹ * y * l, h, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
 
 theorem exists_conj_eq_of_card_five {L A B : Subgroup G} (hAL : A ≤ L) (hBL : B ≤ L)
     (hA : Nat.card A = 5) (hB : Nat.card B = 5)
@@ -116,7 +104,7 @@ theorem covering_of_involution {F : Subgroup G} {x c : G}
   have hC_le_N : C ≤ N := Subgroup.centralizer_le_normalizer _
   have hCn : (C.subgroupOf N).Normal := ⟨fun n hn g => by
     rw [Subgroup.mem_subgroupOf] at hn ⊢
-    simpa using conj_mem_centralizer_of_mem_normalizer g.2 hn⟩
+    simpa using EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer g.2 hn⟩
   have hodd' : Odd (Nat.card (C.subgroupOf N)) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hC_le_N).toEquiv]
     exact hodd
@@ -190,7 +178,7 @@ theorem covering_of_involution {F : Subgroup G} {x c : G}
     refine ⟨?_, ?_⟩
     · show (MulAut.conj (m : G)) y ∈ C
       rw [MulAut.conj_apply]
-      exact conj_mem_centralizer_of_mem_normalizer hmN hyC
+      exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hmN hyC
     · refine mem_centralizer_singleton_iff.mpr ?_
       show (MulAut.conj (m : G)) y * c = c * (MulAut.conj (m : G)) y
       rw [MulAut.conj_apply]
@@ -240,11 +228,11 @@ theorem covering_of_involution {F : Subgroup G} {x c : G}
       exact h2
     · intro hh
       have h3 : (l * (m : G)) * h * (l * (m : G))⁻¹ ∈ A := hh
-      rw [← hlB, mem_map_conj_iff] at h3
+      rw [← hlB, mem_conj_map] at h3
       have h4 : l⁻¹ * ((l * (m : G)) * h * (l * (m : G))⁻¹) * l = (m : G) * h * (m : G)⁻¹ := by
         group
       rw [h4] at h3
-      rw [hBdef, mem_map_conj_iff] at h3
+      rw [hBdef, mem_conj_map] at h3
       have h5 : (m : G)⁻¹ * ((m : G) * h * (m : G)⁻¹) * (m : G) = h := by group
       rw [h5] at h3
       exact h3

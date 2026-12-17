@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y54One
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y54Two
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -13,23 +14,9 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-private theorem y57_t_sq (c : Ctx5 G L) : c.s.t * c.s.t = 1 := by
-  rw [← pow_two, ← c.s.t_order]
-  exact pow_orderOf_eq_one c.s.t
-
 private theorem y57_t_sq_pow (c : Ctx5 G L) : c.s.t ^ 2 = 1 := by
   rw [pow_two]
-  exact y57_t_sq c
-
-omit [Finite G] in
-private theorem y57_zpow_eq_one_or {x y : G} (hy2 : y ^ 2 = 1) (hx : x ∈ zpowers y) :
-    x = 1 ∨ x = y := by
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : y ^ (2 : ℤ) = 1 := by simpa using hy2
-  rw [zpow_eq_zpow_emod m h2]
-  rcases Int.emod_two_eq_zero_or_one m with h | h
-  · left; rw [h]; simp
-  · right; rw [h]; simp
+  exact y6b_t_sq c
 
 private theorem y57_tdt (c : Ctx5 G L) (hH : F33Hyp c.s c.e) :
     c.s.t * c.d * c.s.t⁻¹ = c.s.fr.z * c.d := by
@@ -68,7 +55,7 @@ theorem y57_d_or_td (c : Ctx5 G L) (hH : F33Hyp c.s c.e) :
     rw [hdu]
     simpa using hm
   · right
-    rw [hdu, show c.s.t * (c.s.t * m) = m by rw [← mul_assoc, y57_t_sq c, one_mul]]
+    rw [hdu, show c.s.t * (c.s.t * m) = m by rw [← mul_assoc, y6b_t_sq c, one_mul]]
     exact hm
 
 theorem y57_d_dichotomy_M2 (c : Ctx5 G L) (hH : F33Hyp c.s c.e) :
@@ -88,7 +75,7 @@ theorem y57_d_dichotomy_M2 (c : Ctx5 G L) (hH : F33Hyp c.s c.e) :
     · exact Or.inl h
     · refine Or.inr ?_
       rw [hdm]
-      rwa [mul_assoc, y57_t_sq c, mul_one]
+      rwa [mul_assoc, y6b_t_sq c, mul_one]
   · intro hdM2
     exact y54_K_le_M3 c hH (Subgroup.mem_inf.mpr ⟨hdM2, hdCentF⟩)
   · intro hdtM2
@@ -200,7 +187,7 @@ theorem y57_V1_B (c : Ctx5 G L) (hH : F33Hyp c.s c.e) (htd : c.s.t * c.d ∈ M3 
     V1 c.e = zpowers (c.d * c.s.t) ∧ V1 c.e ≤ M2 c.s := by
   have hd2 : c.d * c.d = 1 := by rw [← pow_two]; exact y5_d_sq c
   have hdt_eq : c.d * c.s.t = (c.s.t * c.d)⁻¹ := by
-    rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hd2, inv_eq_of_mul_eq_one_right (y57_t_sq c)]
+    rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hd2, inv_eq_of_mul_eq_one_right (y6b_t_sq c)]
   have hdtM3 : c.d * c.s.t ∈ M3 c.s := by
     rw [hdt_eq]
     exact (M3 c.s).inv_mem htd
@@ -215,12 +202,12 @@ theorem y57_V1_B (c : Ctx5 G L) (hH : F33Hyp c.s c.e) (htd : c.s.t * c.d ∈ M3 
     rw [hQ]
     have h : (c.d * c.s.t) * c.s.t ∈ zpowers (c.d * c.s.t) ⊔ zpowers c.s.t :=
       Subgroup.mul_mem_sup (Subgroup.mem_zpowers _) (Subgroup.mem_zpowers _)
-    rwa [mul_assoc, y57_t_sq c, mul_one] at h
+    rwa [mul_assoc, y6b_t_sq c, mul_one] at h
   have htu : c.s.t * (c.d * c.s.t) * c.s.t⁻¹ = (c.d * c.s.t)⁻¹ := by
     have h1 : c.s.t * (c.d * c.s.t) * c.s.t⁻¹ = c.s.t * c.d := by
       rw [mul_assoc, mul_assoc, mul_inv_cancel, mul_one]
     have h2 : (c.d * c.s.t)⁻¹ = c.s.t * c.d := by
-      rw [mul_inv_rev, inv_eq_of_mul_eq_one_right (y57_t_sq c),
+      rw [mul_inv_rev, inv_eq_of_mul_eq_one_right (y6b_t_sq c),
         inv_eq_of_mul_eq_one_right hd2]
     rw [h1, h2]
   have htQ : ∀ q ∈ Q, c.s.t * q * c.s.t⁻¹ ∈ Q := by

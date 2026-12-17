@@ -141,3 +141,17 @@ theorem item1118_of (h1116 : Item1116) (h1117 : Item1117) (hset : SetUp1118)
     exact hnever G A c L a' R Y' d x s r' g' hbig
 
 end CFSG.RankThree.PartTwo.Sec11
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec11.Item1121Proof
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L : Subgroup G} {a : G} {R : Subgroup G} {Y : Subgroup G} {d : G} {x : G} {s : G} {r : G} {g : G}
+
+public theorem g_pow_three (hbig : Sec11Big G A c L a R Y d x s r g) : g ^ 3 = 1 :=
+  hbig.orderOf_g ▸ pow_orderOf_eq_one g
+
+end CFSG.RankThree.PartTwo.Sec11.Item1121Proof

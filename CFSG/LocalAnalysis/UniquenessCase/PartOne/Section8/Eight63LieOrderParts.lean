@@ -88,38 +88,38 @@ theorem factorization_ordTwistedF4_of_dvd_sub_one {q r : ℕ} (hr : r.Prime) (hr
     rw [hsq]
     ring
   have hqfac : (q ^ 12).factorization r = 0 := by
-    simp only [Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul,
+    simp only [Nat.factorization_pow, smul_apply, smul_eq_mul,
       Nat.factorization_eq_zero_of_not_dvd hrdq, mul_zero]
   have t1 : (q ^ 12 * (q ^ 6 + 1)).factorization r = 0 := by
-    rw [Nat.factorization_mul hq12 h6p1nz, Finsupp.add_apply, hqfac,
+    rw [Nat.factorization_mul hq12 h6p1nz, add_apply, hqfac,
       Nat.factorization_eq_zero_of_not_dvd hrd6p1, add_zero]
   have u1 : ((q - 1) * (q + 1)).factorization r = (q - 1).factorization r := by
-    rw [Nat.factorization_mul hqm1 hqp1, Finsupp.add_apply,
+    rw [Nat.factorization_mul hqm1 hqp1, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hrdp1, add_zero]
   have t2 : ((q - 1) * (q + 1) * (q ^ 2 + 1)).factorization r =
       (q - 1).factorization r := by
-    rw [Nat.factorization_mul (mul_ne_zero hqm1 hqp1) h2p1nz, Finsupp.add_apply, u1,
+    rw [Nat.factorization_mul (mul_ne_zero hqm1 hqp1) h2p1nz, add_apply, u1,
       Nat.factorization_eq_zero_of_not_dvd hrd2p1, add_zero]
   have t3 : ((q + 1) * (q ^ 2 - q + 1)).factorization r = 0 := by
-    rw [Nat.factorization_mul hqp1 h2mq1nz, Finsupp.add_apply,
+    rw [Nat.factorization_mul hqp1 h2mq1nz, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hrdp1,
       Nat.factorization_eq_zero_of_not_dvd hrd2mq1, add_zero]
   have t4 : ((q ^ 12 * (q ^ 6 + 1)) * ((q - 1) * (q + 1) * (q ^ 2 + 1))).factorization r =
       (q - 1).factorization r := by
     rw [Nat.factorization_mul (mul_ne_zero hq12 h6p1nz)
-      (mul_ne_zero (mul_ne_zero hqm1 hqp1) h2p1nz), Finsupp.add_apply, t1, t2, zero_add]
+      (mul_ne_zero (mul_ne_zero hqm1 hqp1) h2p1nz), add_apply, t1, t2, zero_add]
   have t5 : (((q ^ 12 * (q ^ 6 + 1)) * ((q - 1) * (q + 1) * (q ^ 2 + 1))) *
       ((q + 1) * (q ^ 2 - q + 1))).factorization r = (q - 1).factorization r := by
     rw [Nat.factorization_mul
       (mul_ne_zero (mul_ne_zero hq12 h6p1nz) (mul_ne_zero (mul_ne_zero hqm1 hqp1) h2p1nz))
-      (mul_ne_zero hqp1 h2mq1nz), Finsupp.add_apply, t4, t3, add_zero]
+      (mul_ne_zero hqp1 h2mq1nz), add_apply, t4, t3, add_zero]
   have t6 : ((((q ^ 12 * (q ^ 6 + 1)) * ((q - 1) * (q + 1) * (q ^ 2 + 1))) *
       ((q + 1) * (q ^ 2 - q + 1))) * (q - 1)).factorization r =
       2 * (q - 1).factorization r := by
     rw [Nat.factorization_mul
       (mul_ne_zero (mul_ne_zero (mul_ne_zero hq12 h6p1nz)
         (mul_ne_zero (mul_ne_zero hqm1 hqp1) h2p1nz)) (mul_ne_zero hqp1 h2mq1nz)) hqm1,
-      Finsupp.add_apply, t5]
+      add_apply, t5]
     omega
   unfold ordTwistedF4
   rw [h4, h3]

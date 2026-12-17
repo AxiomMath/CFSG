@@ -68,10 +68,6 @@ theorem level_run {LC : Nat → Nat} {NL : Nat} {bs : List Nat} {R : Nat → Nat
   rw [e] at h1
   omega
 
-private theorem getD_map_range (g : Nat → Nat) {N k : Nat} (hk : k < N) :
-    ((List.range N).map g).getD k 0 = g k := by
-  simp [List.getD_eq_getElem?_getD, hk]
-
 private theorem lt_of_mem_map_rf {R : Nat → Nat} {i t N l : Nat}
     (hl : l ∈ (List.range N).map (rf R i t)) : l < 2 ^ 32 := by
   rw [List.mem_map] at hl
@@ -132,7 +128,7 @@ theorem treeRec_of {LC : Nat → Nat} {NL : Nat} {bs : List Nat} {R : Nat → Na
     rcases hpos x hx with e | ⟨-, e⟩
     · omega
     · exact hm (List.mem_map.2 ⟨rf R i 3 x, List.mem_range.2 hlt, e⟩)
-  refine ⟨by rw [treeOf_size]; simp, hNn, fun x hx => ?_, fun x hx hlt => ?_, fun k hk' => ?_,
+  refine ⟨by rw [KS.PK.treeOf_pts_size]; simp, hNn, fun x hx => ?_, fun x hx hlt => ?_, fun k hk' => ?_,
     fun k hk' => ?_, fun k hk' hk0 _ => ?_⟩
   · by_cases hm : x ∈ (List.range N).map (rf R i 0)
     · obtain ⟨h1, h2⟩ := hmem x hm

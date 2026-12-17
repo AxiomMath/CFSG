@@ -35,7 +35,7 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-private theorem ker_proj_eq_center {X : Type} [Group X] {R : Type} [Group R]
+public theorem ker_proj_eq_center {X : Type} [Group X] {R : Type} [Group R]
     (θ : X ⧸ Subgroup.center X ≃* R) :
     (TablePThreeKG.proj θ).ker = Subgroup.center X := by
   rw [show TablePThreeKG.proj θ =

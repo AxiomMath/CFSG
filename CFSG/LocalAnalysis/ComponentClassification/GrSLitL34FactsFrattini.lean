@@ -17,7 +17,7 @@ theorem isSylowTwoIn_of_card {T M : Subgroup G} (hTM : T ≤ M) (hT : IsPGroup 2
   have hk0 : k ≠ 0 := fun h => hk (h ▸ dvd_zero 2)
   have hcard : Nat.card (T.subgroupOf M) = 2 ^ (Nat.card M).factorization 2 := by
     rw [Nat.card_congr (subgroupOfEquivOfLe hTM).toEquiv, hM, ha,
-      Nat.factorization_mul (by positivity) hk0, Finsupp.add_apply,
+      Nat.factorization_mul (by positivity) hk0, add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hk, add_zero]
   exact ⟨hTM, Sylow.ofCard _ hcard, Sylow.coe_ofCard _ _⟩

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516InnerHWA
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma57HW
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
 
 public section
 
@@ -159,7 +163,7 @@ theorem false_of_row516_inner (hB1 : ConjFixStatementHW) (hB6 : SylowKernelState
         _ = 1 := by rw [he]; group)
     have hyB : y ∉ h.B := fun hyB => by
       have hyx : y ∈ conjugate h.B h.x := by
-        rw [mem_conjugate_iff, hy]
+        rw [SolAltLit.mem_conjugate_iff_conj, hy]
         convert hbB using 1
         group
       exact hy1 (mem_bot.mp (h.inf_conjugate_x ▸ mem_inf.mpr ⟨hyB, hyx⟩))
@@ -234,14 +238,14 @@ theorem false_of_row516_inner (hB1 : ConjFixStatementHW) (hB6 : SylowKernelState
   have hKperf : ⁅h.K, h.K⁆ = h.K := Subgroup.isPerfect_iff.mp
     (B5a.isPerfect_of_isPComponent_subgroupOf h.isPComponent_K.1 h.isPComponent_K.2)
   have hKO : ¬ h.K ≤ oddCoreIn L := fun hle => hab1 (by
-    have h1 := eq_bot_of_le_two_group_of_le_odd (isPGroup_zpowers_of_sq_eq_one hab2')
+    have h1 := eq_bot_of_le_two_group_of_le_odd (GroupTheory.isPGroup_zpowers_of_sq_eq_one hab2')
       (Nat.coprime_two_left.mp (Over516.coprime_card_oddCoreIn L)) le_rfl
       (zpowers_le.mpr (hle habK))
     exact mem_bot.mp (h1 ▸ mem_zpowers _))
   have hNL : ∀ g ∈ Cb, g ∈ normalizer (h.K : Set H) → g ∈ normalizer (L : Set H) :=
     fun g hg hgK => Over516.mem_normalizer_of_isPComponent_of_le hLC hLp hKL hKperf hKO hg hgK
   have hBX : h.B ≤ Cb := fun β hβ =>
-    mem_centralizer_singleton_iff.mpr (commute_of_mem_isCyclic hBc hβ hbB)
+    mem_centralizer_singleton_iff.mpr (cyc_comm hBc hβ hbB)
   have hBL : h.B ≤ coreActionKernel L := by
     intro β hβ
     have hβL := hNL β (hBX hβ) (hWK (le_normalizer hβ))
@@ -346,7 +350,7 @@ theorem false_of_row516_inner (hB1 : ConjFixStatementHW) (hB6 : SylowKernelState
       ((MulAut.congr ι).symm (oddBarConj L ⟨c * b⁻¹ * c⁻¹, hCbN hu⟩))
       ((MulAut.congr ι).symm (oddBarConj L ⟨c * h.x⁻¹ * c⁻¹, hCbN hv⟩))
     refine ⟨ι m, ?_⟩
-    rw [← Over516.congr_conj ι m, hm, map_commutatorElement, MulEquiv.apply_symm_apply,
+    rw [← congr_conj_eq ι m, hm, map_commutatorElement, MulEquiv.apply_symm_apply,
       MulEquiv.apply_symm_apply]
   obtain ⟨ℓ, hℓ⟩ := hαinn
   have hℓ2 : ℓ ^ 2 = 1 := by
@@ -479,7 +483,7 @@ theorem false_of_row516_inner (hB1 : ConjFixStatementHW) (hB6 : SylowKernelState
   have hℓ2' : (ι.symm ℓ) ^ 2 = 1 := by rw [← map_pow, hℓ2, map_one]
   obtain ⟨hON₀, hPSpε₀⟩ := hPSp H h.toHyp52W hrow hin p f hp hp2 hf hJlie (ι.symm ℓ) hℓ2'
   have hNmap : (centralizerCore516 (p ^ f) (ι.symm ℓ)).map ι.toMonoidHom = N := by
-    rw [Over516.map_centralizerCore516, MulEquiv.apply_symm_apply]
+    rw [CatFactsL4U4.map_centralizerCore516, MulEquiv.apply_symm_apply]
   have hON : pPrimeCore 2 ↥N = ⊥ := by
     rw [← hNmap, ← pPrimeCore_map_iso 2 ((centralizerCore516 (p ^ f) (ι.symm ℓ)).equivMapOfInjective
       ι.toMonoidHom ι.injective), hON₀, Subgroup.map_bot]
@@ -493,7 +497,7 @@ theorem false_of_row516_inner (hB1 : ConjFixStatementHW) (hB6 : SylowKernelState
       rw [← hε₀, MulAut.congr_apply]
       simp only [MulEquiv.trans_apply, MulEquiv.symm_apply_apply]
     have hcℓ : MulAut.congr ι (MulAut.conj (ι.symm ℓ)) = MulAut.conj ℓ := by
-      rw [Over516.congr_conj, MulEquiv.apply_symm_apply]
+      rw [congr_conj_eq, MulEquiv.apply_symm_apply]
     obtain ⟨M₀, hM₀fix, hM₀lie⟩ := hPSpε₀ ε₀
       ((MulAut.congr ι).injective (by rw [map_pow, hε₀, h2, map_one]))
       (fun he => h1 (by rw [← hε₀, he, map_one]))

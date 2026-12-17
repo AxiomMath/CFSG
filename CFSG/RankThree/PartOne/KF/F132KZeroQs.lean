@@ -8,6 +8,8 @@ import CFSG.RankThree.PartOne.S12.PerfectOddPrime
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.RankThree.PartOne.N1322.Statements
 public import CFSG.RankThree.PartOne.S12.Sec1322Inputs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -97,7 +99,7 @@ theorem kZero_le_of_block_qs (h : Sec12Hyp G p A c L E) (t : MulAut E)
     exact isPerfect_map_subtype' hK.1.1
   have hTB : T ≤ Subgroup.centralizer (B : Set G) := sSup_le hSB
   have hTE : T ≤ Subgroup.centralizer (E : Set G) := sSup_le hSE
-  have hTp : Group.IsPerfect T := isPerfect_sSup_of_forall_isPerfect' hSp
+  have hTp : Group.IsPerfect T := isPerfect_sSup_of_forall_isPerfect hSp
   have hT3 : ¬ p ∣ Nat.card T := by
     intro hdvd
     obtain ⟨e, he, hecenter⟩ := exists_pow_eq_one_not_mem_center_of_isPerfect hp2 hTp hdvd
@@ -258,7 +260,7 @@ theorem kZero_eq_of_layer_qs (h : Sec12Hyp G p A c L E) (hE3 : Nat.card E = p ^ 
   have hdec : ∀ e ∈ E, ∃ u ∈ autFixedInG E t, ∃ i : ℤ, e = u * z ^ i := by
     intro e he
     rw [hEeq] at he
-    obtain ⟨u, hu, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_commute hzcomm he
+    obtain ⟨u, hu, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hzcomm he
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
     exact ⟨u, hu, i, rfl⟩
   have hBnorm : ∀ y ∈ L ⊓ Subgroup.centralizer (autFixedInG E t : Set G), ∀ k ∈ K,

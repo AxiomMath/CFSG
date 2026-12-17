@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGLargeFixDefs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -10,46 +11,6 @@ open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-theorem l04fD5_ggIntCartan_A (n : ℕ) : GGIntCartan (CoxeterMatrix.A n) (CartanMatrix.A n) := by
-  refine ⟨fun i => by simp [CartanMatrix.A], fun i j hij => ?_⟩
-  have hij' : (i : ℕ) ≠ j := fun h => hij (Fin.ext h)
-  simp only [CoxeterMatrix.A, CartanMatrix.A, Matrix.of_apply, Fin.ext_iff]
-  split_ifs <;> omega
-lemma l04fD5_swap_mul_apply {p m : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod p) V]
-    {h : Fin m → V} {α : Fin m → Module.Dual (ZMod p) V}
-    (r : Fin m → (V ≃ₗ[ZMod p] V)) (hr : ∀ i v, r i v = v - α i v • h i)
-    (hpair : ∀ i j, α i (h j) = (CartanMatrix.A m i j : ZMod p))
-    {i j : Fin m} (hij : (i : ℕ) + 1 = (j : ℕ)) : r i (r j (h i)) = h j := by
-  have hji : α j (h i) = -1 := by
-    rw [hpair j i]
-    have hne : ¬ (j = i) := by
-      intro hh
-      have hval := congrArg Fin.val hh
-      omega
-    have hadj : (j : ℕ) + 1 = (i : ℕ) ∨ (i : ℕ) + 1 = (j : ℕ) := Or.inr hij
-    simp only [CartanMatrix.A, Matrix.of_apply]
-    rw [ite_eq_right hne, ite_eq_left hadj]
-    norm_num
-  have hij' : α i (h j) = -1 := by
-    rw [hpair i j]
-    have hne : ¬ (i = j) := by
-      intro hh
-      have hval := congrArg Fin.val hh
-      omega
-    have hadj : (i : ℕ) + 1 = (j : ℕ) ∨ (j : ℕ) + 1 = (i : ℕ) := Or.inl hij
-    simp only [CartanMatrix.A, Matrix.of_apply]
-    rw [ite_eq_right hne, ite_eq_left hadj]
-    norm_num
-  have hii : α i (h i) = 2 := by
-    rw [hpair i i]
-    simp [CartanMatrix.A]
-  have hrj : r j (h i) = h i + h j := by
-    rw [hr j (h i), hji]
-    module
-  have hri : r i (h i + h j) = h j := by
-    rw [map_add, hr i (h i), hr i (h j), hii, hij']
-    module
-  rw [hrj, hri]
 theorem l04fD5_perm_embed {p m : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hm : 5 ≤ m + 1)
     {V : Type} [AddCommGroup V] [Module (ZMod p) V] {h : Fin m → V}
     {α : Fin m → Module.Dual (ZMod p) V}
@@ -65,7 +26,7 @@ theorem l04fD5_perm_embed {p m : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (hm : 5 ≤
   have hCartan : GGIntCartan M (CartanMatrix.A m) := by
     dsimp only [M]
     rw [coxeterMatrix_isFiniteType_A_eq m]
-    exact l04fD5_ggIntCartan_A m
+    exact CFSG.StandardType.ggIntCartan_A m
   have hLift : M.IsLiftable (fun i : Fin m => Module.reflection (hα i)) := isLiftable_reflection_of_intCartan hCartan h α hα hP
   let lift : M.Group →* (V ≃ₗ[ZMod p] V) := M.toCoxeterSystem.lift ⟨fun i : Fin m => Module.reflection (hα i), hLift⟩
   let ρ : Equiv.Perm (Fin (m + 1)) →* (V ≃ₗ[ZMod p] V) := lift.comp (typeAWeylEquiv m).toMonoidHom

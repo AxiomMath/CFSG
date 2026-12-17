@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item2119EndProof2124
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -50,24 +53,12 @@ theorem lBarMapConj_mk (g : G) (L : Subgroup G) (l : L) :
       lBar (L.map (MulAut.conj g).toMonoidHom)) :=
   rfl
 
-omit [Finite G] in
-theorem conj_mem_normalizer_map {L : Subgroup G} {x : G} (g : G)
-    (hx : x ∈ Subgroup.normalizer (L : Set G)) :
-    g * x * g⁻¹ ∈ Subgroup.normalizer ((L.map (MulAut.conj g).toMonoidHom : Subgroup G) :
-      Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_map_equiv]
-  simp only [MulAut.conj_symm_apply]
-  rw [show g⁻¹ * (g * x * g⁻¹ * y * (g * x * g⁻¹)⁻¹) * g = x * (g⁻¹ * y * g) * x⁻¹ by group]
-  exact (Subgroup.mem_normalizer_iff.mp hx _)
-
 theorem inducesTypeOn_map_conj {L : Subgroup G} {x : G} {k : ℕ} (g : G)
     (h : Sec4.InducesTypeOn L x k) :
     Sec4.InducesTypeOn (L.map (MulAut.conj g).toMonoidHom) (g * x * g⁻¹) k := by
   obtain ⟨hx, π, p, f, K, hF, hK, hq, e, y, hy, hty, hact⟩ := h
   set L' := L.map (MulAut.conj g).toMonoidHom with hL'
-  have hx' := conj_mem_normalizer_map g hx
+  have hx' := k2_mem_normalizer_map_conj g hx
   have hkey : ∀ w : lBar L, Sec4.thetaQuotMulAut L' (L'.normalizerMonoidHom ⟨g * x * g⁻¹, hx'⟩)
       (lBarMapConj g L w) =
         lBarMapConj g L (Sec4.thetaQuotMulAut L (L.normalizerMonoidHom ⟨x, hx⟩) w) := by
@@ -77,28 +68,14 @@ theorem inducesTypeOn_map_conj {L : Subgroup G} {x : G} {k : ℕ} (g : G)
       rw [Sec4.thetaQuotMulAut_mk, lBarMapConj_mk, lBarMapConj_mk, Sec4.thetaQuotMulAut_mk]
       congr 1
       apply Subtype.ext
-      rw [Sec4.normalizerMonoidHom_apply_coe, coe_conjEquiv, coe_conjEquiv,
-        Sec4.normalizerMonoidHom_apply_coe]
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, coe_conjEquiv, coe_conjEquiv,
+        StandardType.GGRootNorm.coe_normalizerMonoidHom]
       group
   refine ⟨hx', π, p, f, K, hF, hK, hq, (lBarMapConj g L).symm.trans e, y, hy, hty, fun z => ?_⟩
   obtain ⟨w, rfl⟩ := (lBarMapConj g L).surjective z
   simp only [MulEquiv.trans_apply, MulEquiv.symm_apply_apply]
   rw [hkey, MulEquiv.symm_apply_apply]
   exact hact w
-
-omit [Finite G] in
-theorem thetaComponentsAt_eq_of_zpowers_eq {x y : G}
-    (h : Subgroup.zpowers x = Subgroup.zpowers y) :
-    thetaComponentsAt 3 x = thetaComponentsAt 3 y := by
-  have hc : Subgroup.centralizer ({x} : Set G) = Subgroup.centralizer ({y} : Set G) := by
-    have hx : Subgroup.centralizer ({x} : Set G) =
-        Subgroup.centralizer (Subgroup.zpowers x : Set G) := by
-      rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-    have hy : Subgroup.centralizer ({y} : Set G) =
-        Subgroup.centralizer (Subgroup.zpowers y : Set G) := by
-      rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-    rw [hx, hy, h]
-  rw [thetaComponentsAt_eq_thetaComponentsIn, thetaComponentsAt_eq_thetaComponentsIn, hc]
 
 omit [Finite G] in
 theorem zpowers_mul_pow_eq {x δ : G} (hx3 : x ^ 3 = 1) (hδ3 : δ ^ 3 = 1) (hxδ : x * δ = δ * x)
@@ -109,14 +86,14 @@ theorem zpowers_mul_pow_eq {x δ : G} (hx3 : x ^ 3 = 1) (hδ3 : δ ^ 3 = 1) (hx�
   have hi' : i = 1 ∨ i = 2 := by omega
   have e1 : (x * δ ^ ((i * j) % 3)) ^ i = x ^ i * δ ^ j := by
     rw [(by simpa using hc 1 ((i * j) % 3) : Commute x (δ ^ ((i * j) % 3))).mul_pow, ← pow_mul,
-      Item21LateProof.pow_eq_pow_mod_three hδ3 ((i * j) % 3 * i),
-      Item21LateProof.pow_eq_pow_mod_three hδ3 j]
+      pow_mod_three hδ3 ((i * j) % 3 * i),
+      pow_mod_three hδ3 j]
     congr 2
     rcases hi' with rfl | rfl <;> omega
   have e2 : (x ^ i * δ ^ j) ^ i = x * δ ^ ((i * j) % 3) := by
     rw [(hc i j).mul_pow, ← pow_mul, ← pow_mul,
-      Item21LateProof.pow_eq_pow_mod_three hx3 (i * i),
-      Item21LateProof.pow_eq_pow_mod_three hδ3 (j * i)]
+      pow_mod_three hx3 (i * i),
+      pow_mod_three hδ3 (j * i)]
     rcases hi' with rfl | rfl
     · simp
     · rw [show 2 * 2 % 3 = 1 by norm_num, pow_one, Nat.mul_comm j 2]
@@ -192,8 +169,8 @@ theorem item2125_of
   have haB : a ∉ Subgroup.zpowers d ⊔ Subgroup.zpowers c := by
     rw [sup_comm]
     exact not_mem_sup_of_config2119End hE
-  have hB9 := Item21LateProof.card_zpowers_sup_zpowers (hcomm d hdA c hcA) hd3 (h3 c hcA) hd1 hcd
-  obtain ⟨k₁, hk₁, hk₁e⟩ := Item21LateProof.exists_pow_lt_three_of_mem_zpowers hd3 (hwA a haA)
+  have hB9 := HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hcomm d hdA c hcA) hd3 (h3 c hcA) hd1 hcd
+  obtain ⟨k₁, hk₁, hk₁e⟩ := exists_pow_lt_three_of_mem_zpowers hd3 (hwA a haA)
   have hwa : w * a * w⁻¹ = a * d ^ k₁ := by
     rw [← hk₁e]
     group
@@ -202,7 +179,7 @@ theorem item2125_of
     rw [pow_zero, mul_one] at hwa
     obtain ⟨y, hyA, hy⟩ := hwmove
     exact hy (conj_eq_of_fix_basis hcomm h3 h27 hcA hdA haA hB9 haB hwa hwd hwc y hyA)
-  obtain ⟨k₂, hk₂, hk₂e⟩ := Item21LateProof.exists_pow_lt_three_of_mem_zpowers hd3 (hw'A c hcA)
+  obtain ⟨k₂, hk₂, hk₂e⟩ := exists_pow_lt_three_of_mem_zpowers hd3 (hw'A c hcA)
   have hw'c : w' * c * w'⁻¹ = c * d ^ k₂ := by
     rw [← hk₂e]
     group

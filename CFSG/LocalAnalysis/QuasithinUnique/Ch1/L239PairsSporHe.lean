@@ -1,13 +1,15 @@
 module
 
-public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporHeWit
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporModel
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHe
 import CFSG.Blueprint.NativeSporadic
-public import Certificates.Certificate3168
 public import Certificates.Certificate4033
 public import Certificates.Certificate4090
 public import Certificates.Certificate4141
+public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporHeCnt
+public meta import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporHeCnt
+public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHeCertificate
+public meta import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHeCertificate
 
 public section
 
@@ -60,10 +62,10 @@ theorem he_goodLocal_Y7
   have hodd : (heCtx (inferInstance : HeOverFacts)).D.Om[7]!.lbl.size % 2 = 1 := by rw [hcard]
   have h3 : Wit3Ok 8330 (heCtx (inferInstance : HeOverFacts)).A.act ((heCtx (inferInstance : HeOverFacts)).D.sTabs ++ (heCtx (inferInstance : HeOverFacts)).D.mt[7]!) ((heCtx (inferInstance : HeOverFacts)).Λ 7) b7a q7a q7b := by
     rw [he_letters7]
-    exact he_wit_cert.2.1.mono_lbls (he_labels7 (inferInstance : HeOverFacts))
+    exact Certificates.certificate4090.2.1.mono_lbls (he_labels7 (inferInstance : HeOverFacts))
   have hP : WitPOk 8330 (heCtx (inferInstance : HeOverFacts)).A.act ((heCtx (inferInstance : HeOverFacts)).D.sTabs ++ (heCtx (inferInstance : HeOverFacts)).D.mt[7]!) ((heCtx (inferInstance : HeOverFacts)).Λ 7) 7 b7p q7p := by
     rw [he_letters7]
-    exact he_wit_cert.2.2.mono_lbls (he_labels7 (inferInstance : HeOverFacts))
+    exact Certificates.certificate4090.2.2.mono_lbls (he_labels7 (inferInstance : HeOverFacts))
   exact (heCtx (inferInstance : HeOverFacts)).goodLocal_of_wit he_J7 hodd he_base_lt he_base_property (p := 7) (by norm_num)
     (by norm_num) hcard h3 hP
 
@@ -88,7 +90,7 @@ theorem he_goodLocal_Y2
     norm_num
   have h : CntOk 8330 (heCtx (inferInstance : HeOverFacts)).A.act ((heCtx (inferInstance : HeOverFacts)).D.sTabs ++ (heCtx (inferInstance : HeOverFacts)).D.mt[2]!) ((heCtx (inferInstance : HeOverFacts)).Λ 2) r2a r2b q2s := by
     rw [he_letters2]
-    exact he_wit_cert.1.mono_lbls (he_labels2 (inferInstance : HeOverFacts))
+    exact Certificates.certificate4090.1.mono_lbls (he_labels2 (inferInstance : HeOverFacts))
   exact (heCtx (inferInstance : HeOverFacts)).goodLocal_of_cnt_nine he_J2 hodd he_base_lt he_base_property hcard hO2 h
 
 theorem he_card_vals
@@ -98,7 +100,7 @@ theorem he_card_vals
 
 theorem he_localPair
     : LocalPair CFSG.Sporadic.He.J := by
-  have hcard : Nat.card CFSG.Sporadic.He.J = 2 ^ 10 * 3935925 := he_card
+  have hcard : Nat.card CFSG.Sporadic.He.J = 2 ^ 10 * 3935925 := KD.HeDc.he_card
   refine localPair_of_ctx_pair (heCtx (inferInstance : HeOverFacts)) (he_S_sylow (inferInstance : HeOverFacts)) 7 2 3 4 ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_
     he_goodLocal_Y7 he_goodLocal_Y2
   · intro j hj h

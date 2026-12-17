@@ -1,34 +1,13 @@
 module
 
 public import CFSG.CGT.PushingUpLit.LIT.A4.Setup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
 namespace CFSG.CGT.PushingUpLit.A4
 
 open CFSG CFSG.RankThree.PartOne CFSG.CGT.PushingUpLit CFSG.CGT.PushingUp CFSG.Assembly
-
-theorem centralizer_le_normalizer' {G : Type} [Group G] (P : Subgroup G) :
-    Subgroup.centralizer (P : Set G) ≤ Subgroup.normalizer (P : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  have hg' : ∀ q ∈ P, g * q * g⁻¹ = q := fun q hq => by
-    have := (Subgroup.mem_centralizer_iff.1 hg q hq).symm
-    rw [mul_inv_eq_iff_eq_mul]
-    exact this
-  constructor
-  · intro hh
-    rw [hg' h hh]
-    exact hh
-  · intro hh
-    have hq : (g * h * g⁻¹) * g = g * (g * h * g⁻¹) := Subgroup.mem_centralizer_iff.1 hg _ hh
-    have e : h = g * h * g⁻¹ :=
-      calc h = g⁻¹ * ((g * h * g⁻¹) * g) := by group
-        _ = g⁻¹ * (g * (g * h * g⁻¹)) := by rw [hq]
-        _ = g * h * g⁻¹ := by group
-    rw [e]
-    exact hh
 
 namespace A4Cfg
 
@@ -43,8 +22,8 @@ theorem centralizer_le {P : Subgroup G} (hP : IsPGroup 2 P) (hP1 : P ≠ ⊥) {m
     rw [Subgroup.mem_centralizer_iff]
     intro p hp
     exact (Subgroup.mem_centralizer_iff.1 (hPX hp) x hx).symm
-  exact (centralizer_le_normalizer' P).trans
-    (c.normalizer_le hP hP1 hm (hXC.trans (centralizer_le_normalizer' P)))
+  exact (centralizer_le_normalizer_self P).trans
+    (c.normalizer_le hP hP1 hm (hXC.trans (centralizer_le_normalizer_self P)))
 
 theorem exists_conj_ne (hnot : ¬ (X.subgroupOf M).Normal) : ∃ m ∈ M, conjSub m X ≠ X := by
   by_contra hall

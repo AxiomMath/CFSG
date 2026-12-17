@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecOE7G
 public import CFSG.Quasithin.Vol2.Ch11SecOE8P
 public import CFSG.Quasithin.Vol2.Ch11SecOE8Q
 public import CFSG.Quasithin.Vol2.Ch11SecOE8R
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -104,9 +105,9 @@ theorem member_of_twisted {L T A : Subgroup G} [hLn : L.Normal] (h : AlmostSimpl
     have hmul := Subgroup.relIndex_mul_card (H := T ⊓ L₀) (K := L₀)
     rw [inf_of_le_left inf_le_right] at hmul
     obtain ⟨s, hs⟩ := Subgroup.card_dvd_of_le hZT
-    rw [Subgroup.card_map_of_injective hι, card_Wg] at hs
+    rw [Subgroup.card_map_of_injective hι, H13.F431.L3.P3.card_Wg] at hs
     have hL₀c : Nat.card L₀ = Nat.card K * (Nat.card K ^ 2 - 1) := by
-      rw [Nat.card_congr eL.toEquiv, card_SL_two]
+      rw [Nat.card_congr eL.toEquiv, card_specialLinear_two]
     rw [hs, hL₀c] at hmul
     have hKpos : 0 < Nat.card K := Nat.card_pos
     have hrs : (T ⊓ L₀).relIndex L₀ * s = Nat.card K ^ 2 - 1 := by
@@ -130,7 +131,7 @@ theorem member_of_twisted {L T A : Subgroup G} [hLn : L.Normal] (h : AlmostSimpl
       exact ha
     have huL₀ : ι u ∈ L₀ := ⟨u, hWF (hBW huB), rfl⟩
     have : IsSimpleGroup SL(2, K) := E1.RootLift.isSimpleGroup_SL2 hK4
-    have hZ := SecE3.center_eq_bot_of_simple (SecE3.sl2_nonabelian (K := K))
+    have hZ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot (exists_noncommuting_sl2 (F := K))
     have hcen : eL ⟨ι u, huL₀⟩ ∈ Subgroup.center SL(2, K) := by
       rw [Subgroup.mem_center_iff]
       intro y

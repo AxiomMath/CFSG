@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.HeisSpinPlusPart
 public import CFSG.GroupTheory.WeirSylow.OrthogonalModels
 import CFSG.LocalAnalysis.AGLEmbeddingD2.HeisSpinPlusWeir
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -44,12 +45,12 @@ theorem polar_blockForm (hsw : ∀ z, s z = κ₀ → s z.swap = κ₀) (v : {z 
   have h : polar (blockForm (F := F) s κ₀) v (Pi.single a 1) =
       polar (quadPlus n F) (blockExt s κ₀ v) (blockExt s κ₀ (Pi.single a 1)) := by
     simp only [polar, blockForm, QuadraticMap.comp_apply, map_add]
-  rw [h, blockExt_single, polar_quadPlus_single_swap]
+  rw [h, blockExt_single, StandardType.GGOppRadOmega.polar_single_eq]
   exact blockExt_of_eq v (hsw a.1 a.2)
 
 theorem nondegenerate_polarBilin_blockForm (hsw : ∀ z, s z = κ₀ → s z.swap = κ₀) :
     (polarBilin (blockForm (F := F) s κ₀)).Nondegenerate := by
-  refine nondegenerate_polarBilin_of_forall fun v hv => ?_
+  refine nondegenerate_polarBilin fun v hv => ?_
   funext a
   have h := hv (Pi.single ⟨a.1.swap, hsw a.1 a.2⟩ 1)
   rw [polar_blockForm hsw] at h

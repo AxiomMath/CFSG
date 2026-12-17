@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.A9MSideBlocks
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockFactsThreeFive
 import CFSG.LocalAnalysis.AGLEmbedding.EscapeRankBar
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -14,30 +15,6 @@ open CFSG.RankThreeCoreUniqueness.Helpers
 section Conj
 
 variable {G : Type} [Group G]
-
-private theorem map_conj_inv_map_conj_self (A : Subgroup G) (g : G) :
-    (A.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = A := by
-  rw [← map_conj_mul_eq, inv_mul_cancel]
-  ext x
-  simp
-
-private theorem inv_mul_mem_normalizer_of_map_conj_eq {A : Subgroup G} {a g : G}
-    (he : A.map (MulAut.conj g).toMonoidHom = A.map (MulAut.conj a).toMonoidHom) :
-    a⁻¹ * g ∈ Subgroup.normalizer (A : Set G) := by
-  have h1 : A.map (MulAut.conj (a⁻¹ * g)).toMonoidHom = A := by
-    rw [map_conj_mul_eq, he]
-    exact map_conj_inv_map_conj_self A a
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr h1
-
-private theorem mem_normalizer_map_conj_of_conj_mem {A : Subgroup G} {a g : G}
-    (h : a⁻¹ * g * a ∈ Subgroup.normalizer (A : Set G)) :
-    g ∈ Subgroup.normalizer ((A.map (MulAut.conj a).toMonoidHom : Subgroup G) : Set G) := by
-  have h' : A.map (MulAut.conj (a⁻¹ * g * a)).toMonoidHom = A :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp h
-  have h1 : (A.map (MulAut.conj a).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      A.map (MulAut.conj a).toMonoidHom := by
-    rw [← map_conj_mul_eq, show g * a = a * (a⁻¹ * g * a) by group, map_conj_mul_eq, h']
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr h1
 
 private theorem card_le_of_inf_eq_bot {U A B C : Subgroup G} (hker : U ⊓ (A ⊓ B ⊓ C) = ⊥)
     (hA : A.relIndex U ≤ 3) (hB : B.relIndex U ≤ 3) (hC : C.relIndex U ≤ 3) :
@@ -91,7 +68,7 @@ theorem D1A9DataCore.not_mem_blockCentralizer (h : D1A9DataCore P M H R X σ z)
   have step : ∀ A : Subgroup G, z ∈ blockCentralizer M A →
       z ∈ blockCentralizer M (A.map (MulAut.conj σ).toMonoidHom) := fun A hA => by
     have h1 := conj_mem_blockCentralizer (L := A.map (MulAut.conj σ).toMonoidHom) hσM (w := z)
-      (by rwa [map_conj_inv_map_conj_self])
+      (by rwa [StandardType.ggQ2s08t1c_map_conj_map_conj_inv])
     rwa [hσz] at h1
   refine h.z_ne (h.surv.eq_one_of_forall_mem h84 hD2 hB3 hO h.z_mem fun L'' hL'' => ?_)
   obtain he | he | he := h.eq_of_not_mem_normalizer hB3 hL' hL''
@@ -195,7 +172,7 @@ theorem D1A9DataCore.index_normalizer_le (h : D1A9DataCore P M H R X σ z) (hB3 
     · refine ⟨⟨2, by norm_num⟩, QuotientGroup.eq.mpr (Subgroup.mem_subgroupOf.mpr ?_)⟩
       have he' : L.map (MulAut.conj (g : G)).toMonoidHom =
           L.map (MulAut.conj (σ ^ 2)).toMonoidHom := by
-        rw [he, pow_two, map_conj_mul_eq]
+        rw [he, pow_two, RankThreeEvenClassification.Helpers.subgroup_map_conj_mul]
       simpa using inv_mul_mem_normalizer_of_map_conj_eq he'
   calc ((Subgroup.normalizer (L : Set G)).subgroupOf (P : Subgroup G)).index
       = Nat.card (↥(P : Subgroup G) ⧸

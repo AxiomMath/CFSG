@@ -27,7 +27,7 @@ private theorem holds_of_binaryNaturalSL {W : Type} [CommGroup W] [Finite W]
   obtain ⟨K, hField, hFinite, hK, hR⟩ := h
   let : Field K := hField
   let : Finite K := hFinite
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : NeZero d := ⟨by omega⟩
   have he0 : (Pi.single 0 1 : Fin d → K) ≠ 0 := by
     intro h0
@@ -44,7 +44,7 @@ private theorem holds_of_natSpn {W : Type} [CommGroup W] [Finite W]
   obtain ⟨-, K, hField, hFinite, hK, hR⟩ := h
   let : Field K := hField
   let : Finite K := hFinite
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have : NeZero (N / 2) := ⟨by omega⟩
   have he0 : (Pi.single (Sum.inl 0) 1 : Fin (N / 2) ⊕ Fin (N / 2) → K) ≠ 0 := by
     intro h0
@@ -61,7 +61,7 @@ private theorem holds_of_natOmegaMinus {W : Type} [CommGroup W] [Finite W]
   obtain ⟨-, K, hField, hFinite, b, c, hK, hirr, hR⟩ := h
   let : Field K := hField
   let : Finite K := hFinite
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨e, hline, he0, he⟩ :
       ∃ e : Fin (N / 2 - 1) ⊕ Fin (N / 2 - 1) ⊕ Fin 2 → K,
         KTabC.SylowFixedLine (StatedOmega (StatedQuadMinus (N / 2) K b c)) e ∧
@@ -83,7 +83,7 @@ private theorem holds_of_natOmegaPlusFour {W : Type} [CommGroup W] [Finite W]
   obtain ⟨-, K, hField, hFinite, hK, hR⟩ := h
   let : Field K := hField
   let : Finite K := hFinite
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   by_cases hK2 : 2 < Nat.card K
   · have hn2 : 2 ≤ n := by
       rcases n with _ | _ | k
@@ -123,7 +123,7 @@ private theorem holds_of_natOmegaPlusSix {W : Type} [CommGroup W] [Finite W]
   obtain ⟨-, K, hField, hFinite, hK, hR⟩ := h
   let : Field K := hField
   let : Finite K := hFinite
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   rw [show 6 / 2 = 3 by norm_num] at hR
   obtain ⟨e, hline, he0, he⟩ :
       ∃ e : Fin 3 ⊕ Fin 3 → K,
@@ -147,7 +147,7 @@ private theorem holds_of_natSUn {W : Type} [CommGroup W] [Finite W]
   let : Finite K := hFinite
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : CharP K 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (hK.trans (pow_mul 2 a 2).symm)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hK.trans (pow_mul 2 a 2).symm)
   obtain ⟨e, hline, he0, he⟩ :
       ∃ e : Fin 4 → K,
         KTabC.SylowFixedLine (StatedSU 4 (2 ^ a) K) e ∧ e ≠ 0 ∧

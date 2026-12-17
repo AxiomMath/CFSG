@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5112Lie
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.GH74.Bender.Suzuki
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryCentralCover
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.Quasithin.Background.A4Four_4
+import CFSG.Shared.Quasithin.EmptyFaithful.S1421QA15Defs
 
 public section
 
@@ -20,7 +24,7 @@ theorem n_eq_two_of_nonquasi {Q : Type} [Group Q] [Finite Q] {B L : Subgroup Q} 
     (hD : BarData B n) (hBL : B ≤ L) (h36 : A36Strong L) (h : A312Nonquasi B L) : n = 2 := by
   have hnq := A312.not_quasisimple_of_nonquasi h
   obtain ⟨p₀, hp₀, hp₀3, hΛ⟩ := A312.exists_isSL2_oddCore h36 hnq
-  have hr5₀ : 5 ≤ p₀ := A313.five_le_of_prime hp₀ hp₀3
+  have hr5₀ : 5 ≤ p₀ := five_le_of_prime hp₀ hp₀3
   unfold A312Nonquasi at h
   dsimp only at h
   rcases h with ⟨-, hLB, -⟩ | ⟨-, -, N, hNn, hNeq, hN5⟩
@@ -45,21 +49,11 @@ section Context
 
 variable {G : Type} [Group G] [Finite G] {T M H K1 L M₁ : Subgroup G}
 
-omit [Finite G] in
-theorem sl2Equiv_of_isL2Quot {K : Subgroup G} {f : ℕ} (h : IsL2Quot f (OTwoQuot K)) :
-    Nonempty (ModO2 K ≃* Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) := by
-  obtain ⟨e⟩ := h
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact ⟨((QuotientGroup.quotientMulEquivOfEq (CFSG.pCore_eq_open ↥K 2)).trans e).trans
-    ((CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL 2
-      (GaloisField 2 f)).trans
-      (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSLTwoEquivSL (GaloisField 2 f)))⟩
-
 theorem isL2Quot_two (hSL2 : A312SL2Fact) (h36 : A36ForSQTK)
     (h37 : A37ForSQTK) (c : S1421.Core3Ctx T M H K1 L M₁)
     (hnq : ¬ CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L)) : IsL2Quot 2 (OTwoQuot K1) := by
   obtain ⟨-, h36', hA⟩ := nonquasi_data hSL2 h36 h37 c hnq
-  have l := embLoc h37 c
+  have l := S1421.Core3Ctx.embLoc h37 c
   obtain ⟨n, hn, hB⟩ := c.st.notation_.bender
   have : Group.IsPerfect ↥K1 :=
     Subgroup.isPerfect_iff.mpr (perfect_of_mem_cComp c.st.notation_.cComp_mem)
@@ -87,7 +81,7 @@ theorem isL2Quot_two (hSL2 : A312SL2Fact) (h36 : A36ForSQTK)
       l.bar_lt.le (H13.barMap l.le_X) (H13.barMap_surjective _) hA
   · exfalso
     obtain ⟨eX⟩ := hU
-    have hadm := CFSG.ShultStronglyClosedTI.unitaryCover_psu_admissible n hn
+    have hadm := RankTwoShapes.statedLieAdmissible_PSU_three_two n hn
     have hmodel : CFSG.Assembly.LowTwoRank.StatedClassicalModel
         (CFSG.Assembly.LowTwoRank.StatedProj (CFSG.Assembly.LowTwoRank.StatedSU 3 (2 ^ n) F))
         .PSU 3 2 n := ⟨hadm, F, inferInstance, inferInstance, hF, ⟨MulEquiv.refl _⟩⟩
@@ -116,7 +110,7 @@ theorem isL2Quot_two (hSL2 : A312SL2Fact) (h36 : A36ForSQTK)
       l.bar_lt.le (H13.barMap l.le_X) (H13.barMap_surjective _) hA
   · exfalso
     obtain ⟨eX⟩ := hU
-    have hadm := CFSG.ShultStronglyClosedTI.unitaryCover_psu_admissible n hn
+    have hadm := RankTwoShapes.statedLieAdmissible_PSU_three_two n hn
     have hmodel : CFSG.Assembly.LowTwoRank.StatedClassicalModel
         (CFSG.Assembly.LowTwoRank.StatedProj (CFSG.Assembly.LowTwoRank.StatedSU 3 (2 ^ n) F))
         .PSU 3 2 n := ⟨hadm, F, inferInstance, inferInstance, hF, ⟨MulEquiv.refl _⟩⟩

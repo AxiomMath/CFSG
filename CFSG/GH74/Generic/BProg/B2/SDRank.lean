@@ -90,10 +90,6 @@ theorem cover_facts {K B C : Type} [Group K] [Finite K] [Group B] [Group C] (φ 
   have h4 : Nat.Coprime (orderOf (φ k)) 2 := Nat.coprime_two_right.2 (Odd.of_dvd_nat hk h3)
   exact orderOf_eq_one_iff.1 (Nat.Coprime.eq_one_of_dvd (h4.pow_right n) h2)
 
-theorem odd_orderOf_of_mem_pPrimeCore {K : Type} [Group K] [Finite K] {k : K}
-    (hk : k ∈ pPrimeCore 2 K) : Odd (orderOf k) :=
-  Odd.of_dvd_nat (Nat.coprime_two_left.1 pPrimeCore_coprime_card) (Subgroup.orderOf_dvd_natCard _ hk)
-
 theorem exists_cover {M K : Subgroup G} (hKM : K ≤ M) :
     ∃ φ : ↥K →* ↥(barIn M K), Function.Surjective φ ∧
       φ.ker ≤ (QuotientGroup.mk' (pPrimeCore 2 ↥K)).ker := by
@@ -107,7 +103,7 @@ theorem exists_cover {M K : Subgroup G} (hKM : K ≤ M) :
     rfl
   · rw [QuotientGroup.ker_mk']
     have hnormal : φ.ker.Normal := MonoidHom.normal_ker φ
-    refine le_pPrimeCore_of_normal_coprime hnormal ?_
+    refine LocalAnalysis.ComponentInitial.le_pPrimeCore hnormal ?_
     have hinj : Function.Injective ι := Subgroup.inclusion_injective hKM
     have hle : φ.ker.map ι ≤ pPrimeCore 2 ↥M := by
       rintro _ ⟨k, hk, rfl⟩
@@ -132,11 +128,11 @@ theorem sectionalRank_centBarK_le_two {x : G} {K A M P Q H : Subgroup G} (hs : S
   have hcert : RankCertified (↥K ⧸ pPrimeCore 2 ↥K) 1 := by
     obtain ⟨p, f, -, hp2, -, hmodel⟩ := h3
     rcases hmodel with h | h
-    · exact rankCertified_one_of_l3 (t := .PSL) (Or.inl rfl) hp2 (stated_of_lieModel_PSL h)
-    · exact rankCertified_one_of_l3 (t := .PSU) (Or.inr rfl) hp2 (stated_of_lieModel_PSU h)
+    · exact rankCertified_one_of_l3 (t := .PSL) (Or.inl rfl) hp2 (T4.T4OutCore.stated_PSL h)
+    · exact rankCertified_one_of_l3 (t := .PSU) (Or.inr rfl) hp2 (T4.T4OutCore.stated_PSU h)
   obtain ⟨hK1, hZ⟩ := SDRank.cover_facts φ (QuotientGroup.mk' (pPrimeCore 2 ↥K)) hφ
     (QuotientGroup.mk'_surjective _) hker
-    (fun k hk => SDRank.odd_orderOf_of_mem_pPrimeCore ((QuotientGroup.eq_one_iff k).1 hk)) hC hcert
+    (fun k hk => IVK.Proofs2.Ivk93M12.odd_orderOf_of_mem_pPrimeCore' ((QuotientGroup.eq_one_iff k).1 hk)) hC hcert
   refine SDRank.sectionalTwoRankLE_of_forall_le _ (fun P hPC hP2 => ?_)
   refine SDRank.exists_two_generators_of_commuting hgen hK1
     (fun k hk p hp => Subgroup.mem_centralizer_iff.1 (hPC hp) k hk) ?_ hP2

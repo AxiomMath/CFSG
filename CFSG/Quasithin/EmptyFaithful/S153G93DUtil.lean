@@ -17,11 +17,6 @@ section Involution
 variable {W : Type} [CommGroup W] [Finite W]
 
 omit [Finite W] in
-theorem isElemAbelian2_zpowers {a : MulAut W} (ha : a ^ 2 = 1) :
-    IsElemAbelian2 (Subgroup.zpowers a) :=
-  CFSG.Quasithin.StabLat.isElemAbelian2_zpowers ha
-
-omit [Finite W] in
 theorem rk_commV_eq_two {a : MulAut W} (h : Nat.card ↥(commV (Subgroup.zpowers a)) = 2 ^ 2) :
     rk ↥(commV (Subgroup.zpowers a)) = 2 := by
   unfold rk
@@ -51,7 +46,7 @@ theorem qOf_le_two {X : Subgroup (MulAut W)} {a : MulAut W} (hW : ∀ w : W, w ^
     norm_num
   have hA2 : IsA2 X (Subgroup.zpowers a) :=
     ⟨Subgroup.zpowers_le.mpr haX, fun hb => ha1 (by simpa using (Subgroup.zpowers_eq_bot.mp hb)),
-      isElemAbelian2_zpowers ha2⟩
+      ASVolI.burnsideK312_AS_zpowers_elem ha2⟩
   exact qOf_le_iff.mpr ⟨Subgroup.zpowers a, hA2, isQuadratic_zpowers hW ha2, hr⟩
 
 theorem qhatOf_le_two {X : Subgroup (MulAut W)} {a : MulAut W} (hW : ∀ w : W, w ^ 2 = 1)

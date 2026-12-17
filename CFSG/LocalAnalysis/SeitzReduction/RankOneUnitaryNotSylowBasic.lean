@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryStartInner
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,29 +13,6 @@ open Subgroup CFSG.ABGLocalTools CFSG.LocalAnalysis
 section General
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_map_conj_inv_iff' {T : Subgroup G} {g y : G} :
-    y ∈ T.map (MulAut.conj g⁻¹).toMonoidHom ↔ g * y * g⁻¹ ∈ T := by
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    simpa [mul_assoc] using hz
-  · intro hy
-    exact ⟨g * y * g⁻¹, hy, by simp [mul_assoc]⟩
-
-omit [Finite G] in
-theorem exists_isSylowOf_le_of_isPGroup {p : ℕ} [Fact p.Prime] {K P : Subgroup G} (hPK : P ≤ K)
-    (hP : IsPGroup p P) : ∃ R, IsSylowOf p R K ∧ P ≤ R := by
-  have hP' : IsPGroup p (P.subgroupOf K) := hP.comap_subtype
-  obtain ⟨Q, hQ⟩ := hP'.exists_le_sylow
-  exact ⟨_, ⟨Q, rfl⟩, fun x hx => ⟨⟨x, hPK hx⟩, hQ (mem_subgroupOf.mpr hx), rfl⟩⟩
-
-theorem exists_conj_mem_of_isSylowOf {p : ℕ} [Fact p.Prime] {K S P : Subgroup G}
-    (hS : IsSylowOf p S K) (hPK : P ≤ K) (hP : IsPGroup p P) :
-    ∃ a ∈ K, ∀ x ∈ P, a⁻¹ * x * a ∈ S := by
-  obtain ⟨R, hR, hPR⟩ := exists_isSylowOf_le_of_isPGroup hPK hP
-  obtain ⟨a, haK, ha⟩ := hS.exists_mem_conj hR
-  exact ⟨a, haK, fun x hx => (ha x).mp (hPR hx)⟩
 
 theorem exists_mem_normalizer_inv_mul_mem_of_weakClosed {S R N : Subgroup G}
     (hS : IsSylowOf 2 S ⊤) (hSN : S ≤ normalizer (N : Set G)) (hRS : R ≤ S)
@@ -70,7 +48,7 @@ theorem exists_mem_normalizer_inv_mul_mem_of_weakClosed {S R N : Subgroup G}
     exact h1
   have hRkC : R.map (MulAut.conj k⁻¹).toMonoidHom ≤ C := by
     intro y hy
-    have hy' : k * y * k⁻¹ ∈ R := mem_map_conj_inv_iff'.mp hy
+    have hy' : k * y * k⁻¹ ∈ R := mem_conjMap.mp hy
     have hyr : y = k⁻¹ * (k * y * k⁻¹) * k := by group
     refine ⟨?_, ?_⟩
     · rw [hyr]
@@ -82,16 +60,16 @@ theorem exists_mem_normalizer_inv_mul_mem_of_weakClosed {S R N : Subgroup G}
       exact (mem_normalizer_iff''.mp hk _).mp (hcomm _ (inv_mem hz) _ (inv_mem hy'))
   have hRp : IsPGroup 2 R := hS.isPGroup.to_le hRS
   have hRkp : IsPGroup 2 (R.map (MulAut.conj k⁻¹).toMonoidHom) := hRp.map _
-  obtain ⟨P, hPC, hRP⟩ := exists_isSylowOf_le_of_isPGroup hRC hRp
-  obtain ⟨c, hcC, hc⟩ := exists_conj_mem_of_isSylowOf hPC hRkC hRkp
+  obtain ⟨P, hPC, hRP⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge hRC hRp
+  obtain ⟨c, hcC, hc⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hPC hRkC hRkp
   have hSsyl : IsSylowOf 2 S (normalizer (N : Set G)) := hS.of_le hSN le_top
-  obtain ⟨m, hmN, hm⟩ := exists_conj_mem_of_isSylowOf hSsyl (hPC.le.trans hCN) hPC.isPGroup
+  obtain ⟨m, hmN, hm⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hSsyl (hPC.le.trans hCN) hPC.isPGroup
   have hmR : ∀ r ∈ R, m⁻¹ * r * m ∈ R := hwc m hmN fun r hr => hm r (hRP hr)
   have hw : k * c * m ∈ normalizer (N : Set G) := mul_mem (mul_mem hk (hCN hcC)) hmN
   have hwR : ∀ r ∈ R, (k * c * m)⁻¹ * r * (k * c * m) ∈ R := by
     refine hwc _ hw fun r hr => ?_
     have h1 : c⁻¹ * (k⁻¹ * r * k) * c ∈ P := hc _ (by
-      rw [mem_map_conj_inv_iff', show k * (k⁻¹ * r * k) * k⁻¹ = r by group]
+      rw [mem_conjMap, show k * (k⁻¹ * r * k) * k⁻¹ = r by group]
       exact hr)
     have h2 := hm _ h1
     rwa [show m⁻¹ * (c⁻¹ * (k⁻¹ * r * k) * c) * m = (k * c * m)⁻¹ * r * (k * c * m) by group]
@@ -124,8 +102,8 @@ theorem exists_conj_mem_szA₁_of_card_sylow (h : U3Start G L f t T)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, -, -, -, hinvT₁, -, -⟩ := h.facts_of_card_sylow hS2
   have hP : IsPGroup 2 (zpowers ℓ) :=
-    CFSG.GH74.Uniqueness.Bender.isPGroup_two_zpowers_of_mul_self_eq_one (by rw [← sq, hℓ2])
-  obtain ⟨m, hmL, hm⟩ := exists_conj_mem_of_isSylowOf (h.isSylowOf_szT₁_of_card_sylow hS2)
+    isPGroup_two_zpowers_of_mul_self (by rw [← sq, hℓ2])
+  obtain ⟨m, hmL, hm⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup (h.isSylowOf_szT₁_of_card_sylow hS2)
     (zpowers_le.mpr hℓ) hP
   refine ⟨m, hmL, hinvT₁ _ (hm ℓ (mem_zpowers ℓ)) ?_⟩
   calc (m⁻¹ * ℓ * m) ^ 2 = m⁻¹ * ℓ ^ 2 * m := by rw [sq, sq]; group
@@ -154,7 +132,7 @@ theorem exists_normalizer_szA₁_conj_of_card_sylow
         _ = 1 := by rw [hA₁sq a ha]; group
     obtain ⟨ℓ, hℓ, z, hz, hℓz⟩ := exists_mul_eq_of_mem_sup_zpowers htL
       (show a' ∈ L ⊔ zpowers t from hin a ha)
-    rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with hz1 | hz1
+    rcases mem_zpowers_of_sq h.sq_eq_one hz with hz1 | hz1
     · rw [hz1, mul_one] at hℓz
       rw [← hℓz]
       exact hℓ
@@ -190,7 +168,7 @@ theorem exists_normalizer_szA₁_conj_of_card_sylow
   have hPL : (szA₁ (szT₁ L T)).map (MulAut.conj g).toMonoidHom ≤ L := by
     rintro _ ⟨a, ha, rfl⟩
     exact hstep a ha
-  obtain ⟨m, hmL, hm⟩ := exists_conj_mem_of_isSylowOf (h.isSylowOf_szT₁_of_card_sylow hS2) hPL hP
+  obtain ⟨m, hmL, hm⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup (h.isSylowOf_szT₁_of_card_sylow hS2) hPL hP
   have hmA : ∀ a ∈ szA₁ (szT₁ L T), (g⁻¹ * m)⁻¹ * a * (g⁻¹ * m) ∈ szA₁ (szT₁ L T) := by
     intro a ha
     have h1 : m⁻¹ * (g * a * g⁻¹) * m ∈ szT₁ L T := hm _ ⟨a, ha, by simp⟩

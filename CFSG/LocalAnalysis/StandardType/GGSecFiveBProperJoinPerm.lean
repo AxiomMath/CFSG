@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.StandardType.GGSecFiveBProperUnique
 import CFSG.LocalAnalysis.StandardType.GGSecFiveBNbrCompare
 import CFSG.LocalAnalysis.StandardType.GGSignedCoordFix
 import CFSG.LocalAnalysis.StandardType.GGSignedCoordReflGroup
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -13,10 +14,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly SpCoord
 
 variable {G : Type} [Group G]
-
-private theorem le_join_of_mem {L K : Subgroup G} {𝒦 : Finset (Subgroup G)} (hK : K ∈ 𝒦) :
-    K ≤ L ⊔ ⨆ K' ∈ 𝒦, K' :=
-  le_sup_of_le_right (le_iSup₂_of_le K hK le_rfl)
 
 private theorem le_join_of_conj {L K₀ : Subgroup G} {𝒦 : Finset (Subgroup G)} (hK₀ : K₀ ∈ 𝒦)
     {g : G} (hg : g ∈ L ⊔ K₀) :
@@ -49,7 +46,7 @@ private theorem hline_of_anchor [Finite G] {p n : ℕ} {B Bs L : Subgroup G} {x 
   let b : ↥Bs := eta.symm f
   have hbB : (b : G) ∈ B := (hroot b).mpr (by simpa [b] using hfij)
   have hbfix : ∀ φ ∈ ggAutomizer K₀ Bs, φ b = b := by
-    rw [← forall_map_congr_fix_iff eta (ggAutomizer K₀ Bs) b]
+    rw [← fixed_map_congr_iff eta (ggAutomizer K₀ Bs) b]
     rw [show eta b = f from by simp [b], hΓeq]
     exact (forall_bBlockOn_fix_iff hF.prime hF.ne_two I f).mpr hfvan
   have hbzp : (b : G) ∈ Subgroup.zpowers (y₀b : G) :=

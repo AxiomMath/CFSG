@@ -11,6 +11,7 @@ import CFSG.CGT.PushingUpLit.BlocksCommuteDefs
 public import CFSG.GroupTheory.SylowIntersectionControl.CharPair
 import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -100,7 +101,7 @@ private theorem gomi410c1_block_subnormal_s4c1 {N S : Subgroup Ω} (hNG : N ≤ 
     exact hsub
   have hBsubN : ((B₀.map (N ⊔ S).subtype).subgroupOf N).IsSubnormal :=
     isSubnormal_subgroupOf_of_le hNH hBsubH
-  exact isSubnormal_subgroupOf_trans hBN hNG hBsubN hNnormalG.isSubnormal
+  exact fj_isSubnormal_subgroupOf_trans hBN hNG hBsubN hNnormalG.isSubnormal
 
 theorem isSylowTwoOf_inf_sup_pCoreOf {N S : Subgroup Ω} (hNG : N ≤ G)
     (hN : G ≤ normalizer (N : Set Ω)) (hS : IsSylowTwoOf S G) :
@@ -123,7 +124,7 @@ theorem Gomi410Cex.isRegular_sup_of_normal (h : Gomi410Cex f hyp G) (hchar : Cha
   have hHG : N ⊔ S ≤ G := sup_le hNG hS.1
   have hHltG : N ⊔ S < G := lt_of_le_of_ne hHG hne
   have hQH : pCoreOf 2 G ≤ N ⊔ S :=
-    (CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hS).trans le_sup_right
+    (Quasithin.pCoreOf_le_of_isSylowTwoOf hS).trans le_sup_right
   obtain ⟨B₀, hB₀⟩ := h.minimal (N ⊔ S) hHltG hQH (hmono (N ⊔ S) hHG hQH) hnotreg
   have hBN : B₀.map (N ⊔ S).subtype ≤ N :=
     gomi410c1_block_le_normal_s4c1 hNG hN hS hB₀.residual
@@ -163,7 +164,7 @@ theorem Gomi410Cex.not_isRegular_inf_normalizer (h : Gomi410Cex f hyp G)
       (CFSG.Quasithin.B6.frattini_two hNQleG hNQnorm hTsyl)
       (sup_le (sup_le hNG (CFSG.LieType.BorelTits.pCoreOf_le 2 G)) inf_le_left)
   have hQT : pCoreOf 2 G ≤ T := by
-    rw [hT]; exact le_inf (CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hS) le_sup_right
+    rw [hT]; exact le_inf (Quasithin.pCoreOf_le_of_isSylowTwoOf hS) le_sup_right
   have hTH : T ≤ H := by
     rw [hH]; exact le_inf (hTsyl.1.trans hNQleG) Subgroup.le_normalizer
   have hQH : pCoreOf 2 G ≤ H := hQT.trans hTH
@@ -195,7 +196,7 @@ theorem inf_sup_pCoreOf_not_le {N S B : Subgroup Ω} (hNG : N ≤ G)
   have hTsyl : IsSylowTwoOf (S ⊓ (N ⊔ pCoreOf 2 G)) (N ⊔ pCoreOf 2 G) :=
     isSylowTwoOf_inf_sup_pCoreOf hNG hN hS
   have hQT : pCoreOf 2 G ≤ S ⊓ (N ⊔ pCoreOf 2 G) :=
-    le_inf (CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hS) le_sup_right
+    le_inf (Quasithin.pCoreOf_le_of_isSylowTwoOf hS) le_sup_right
   have hTQ : S ⊓ (N ⊔ pCoreOf 2 G) = pCoreOf 2 G := le_antisymm hle hQT
   have hQsyl : IsSylowTwoOf (pCoreOf 2 G) (N ⊔ pCoreOf 2 G) := by
     have := hTsyl

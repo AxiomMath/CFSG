@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA4Block
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA4Transport
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -219,9 +220,9 @@ theorem kerConcl_diagonal [Finite K] {ζ : K} (hζ : IsPrimitiveRoot ζ 3) :
     rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, ← hB, ← hy']
     show piSL K (emb B') = piSL K y * piSL K (emb B) * (piSL K y)⁻¹
     rw [hB', map_mul, map_mul, map_inv]
-  · exact isQuasisimple_equiv (MonoidHom.ofInjective (psi_injective (K := K)))
+  · exact GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv (MonoidHom.ofInjective (psi_injective (K := K)))
       (isQuasisimple_SL2 hζ)
-  · rw [← card_quotient_center_equiv (MonoidHom.ofInjective (psi_injective (K := K)))]
+  · rw [← card_quot_center_congr (MonoidHom.ofInjective (psi_injective (K := K)))]
     exact three_dvd_card_PSL2 hζ
 
 end CFSG.LocalAnalysis.GLTheoremA.KD264Lie

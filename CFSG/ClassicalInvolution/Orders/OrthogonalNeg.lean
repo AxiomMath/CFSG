@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Orders.OrthogonalIndex
 import TauCeti.Algebra.Group.Units.Basic
 public import CFSG.ClassicalGroups.Orthogonal.Models
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -36,7 +37,7 @@ theorem prod_map_reflect_apply_of_mem {l : List V} (hl0 : ∀ a ∈ l, Q a ≠ 0
     rcases List.mem_cons.1 hv with rfl | hvl
     · rw [prod_map_reflect_apply_of_forall_polar_eq_zero
         (fun u hu => by rw [polar_comm]; exact hw u hu),
-        reflect_apply (hl0 _ List.mem_cons_self), polar_self_eq_two_mul,
+        reflect_apply (hl0 _ List.mem_cons_self), HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq,
         mul_div_cancel_right₀ _ (hl0 _ List.mem_cons_self)]
       module
     · rw [ih (fun a ha => hl0 a (List.mem_cons_of_mem _ ha)) hpair' hvl, map_neg,
@@ -55,7 +56,7 @@ theorem span_eq_top_of_pairwise_polar [FiniteDimensional K V] (h2 : (2 : K) ≠ 
   have hli : LinearIndependent K l.get := by
     refine LinearMap.BilinForm.linearIndependent_of_iIsOrtho hortho fun i => ?_
     change polar Q (l.get i) (l.get i) ≠ 0
-    rw [polar_self_eq_two_mul]
+    rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
     exact mul_ne_zero h2 (hl0 _ (List.get_mem l i))
   have := hli.span_eq_top_of_card_eq_finrank' (by rw [Fintype.card_fin, hlen])
   rw [← this]
@@ -219,8 +220,8 @@ variable {m : ℕ} {P : Fin m → HypPair Q}
 theorem hypList_map_ne_zero (a : V) (ha : a ∈ hypList P) : Q a ≠ 0 := by
   simp only [hypList, List.mem_append, List.mem_map] at ha
   rcases ha with ⟨i, -, rfl⟩ | ⟨i, -, rfl⟩
-  · rw [map_hypPair_add_smul]; exact one_ne_zero
-  · rw [map_hypPair_add_smul]; exact neg_ne_zero.2 one_ne_zero
+  · rw [LieType.Universal.Spin.map_hyp]; exact one_ne_zero
+  · rw [LieType.Universal.Spin.map_hyp]; exact neg_ne_zero.2 one_ne_zero
 
 theorem hypList_pairwise (hP : ∀ i j, i ≠ j → (P i).Orth (P j)) :
     (hypList P).Pairwise (fun u v => polar Q u v = 0) := by
@@ -252,14 +253,14 @@ theorem hypList_prod_map : ((hypList P).map Q).prod = (-1) ^ m := by
   have h1 : (List.map (⇑Q ∘ fun i => (P i).e + (1 : K) • (P i).f) (List.finRange m)).prod = 1 := by
     refine List.prod_eq_one fun x hx => ?_
     obtain ⟨i, -, rfl⟩ := List.mem_map.1 hx
-    exact map_hypPair_add_smul (P i) 1
+    exact LieType.Universal.Spin.map_hyp (P i) 1
   have h2 : (List.map (⇑Q ∘ fun i => (P i).e + (-1 : K) • (P i).f) (List.finRange m)).prod =
       (-1) ^ m := by
     have : List.map (⇑Q ∘ fun i => (P i).e + (-1 : K) • (P i).f) (List.finRange m) =
         List.replicate m (-1 : K) := by
       refine List.eq_replicate_iff.2 ⟨by simp, fun x hx => ?_⟩
       obtain ⟨i, -, rfl⟩ := List.mem_map.1 hx
-      exact map_hypPair_add_smul (P i) (-1)
+      exact LieType.Universal.Spin.map_hyp (P i) (-1)
     rw [this, List.prod_replicate]
   rw [h1, h2, one_mul]
 

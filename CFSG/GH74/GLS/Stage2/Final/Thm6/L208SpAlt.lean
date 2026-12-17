@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Final.Thm6.L208SpPerm
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -116,7 +117,7 @@ theorem std_case (hπ : TwoCover π) (hn : 8 ≤ n) (hn' : n ≤ 11) {t : H}
   have hνk : ν ∈ π.ker := by
     rw [MonoidHom.mem_ker]
     exact Subtype.ext hσ1
-  exact eq_one_of_sq_of_odd (hπ.sq_eq_one_of_mem_ker' hνk) hodd
+  exact eq_one_of_sq_eq_one_of_odd (hπ.sq_eq_one_of_mem_ker' hνk) hodd
 
 theorem eq_one_of_commute_involutions (hπ : TwoCover π) (hn : 8 ≤ n) (hn' : n ≤ 11) {t : H}
     (ht : orderOf t = 2) (htk : t ∉ π.ker) {ν : H} (hν : Odd (orderOf ν))

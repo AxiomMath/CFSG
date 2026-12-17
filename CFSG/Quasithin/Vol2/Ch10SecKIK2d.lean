@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.C1PackImage
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.Quasithin.Vol2.Ch1ModO2
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -12,21 +13,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecC.C10KH
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 open scoped commutatorElement Pointwise
-
-theorem eq_top_of_forall_eq_mul_center {X : Type*} [Group X] (hperf : Group.IsPerfect X)
-    {K : Subgroup X} (h : ∀ x : X, ∃ k ∈ K, ∃ z ∈ Subgroup.center X, x = k * z) : K = ⊤ := by
-  have hc : ∀ z ∈ Subgroup.center X, ∀ g : X, Commute z g := fun z hz g =>
-    (Subgroup.mem_center_iff.mp hz g).symm
-  rw [eq_top_iff, ← hperf.commutator_eq_top, commutator_def, Subgroup.commutator_le]
-  intro a _ b _
-  obtain ⟨k₁, hk₁, z₁, hz₁, rfl⟩ := h a
-  obtain ⟨k₂, hk₂, z₂, hz₂, rfl⟩ := h b
-  rw [commutatorElement_mul_left_eq_conj_mul,
-    commutatorElement_eq_one_iff_commute.mpr (hc z₁ hz₁ _), mul_one, mul_inv_cancel, one_mul,
-    commutatorElement_mul_right_eq_mul_conj,
-    commutatorElement_eq_one_iff_commute.mpr (hc z₂ hz₂ k₁).symm, mul_one, mul_inv_cancel_right,
-    commutatorElement_def]
-  exact K.mul_mem (K.mul_mem (K.mul_mem hk₁ hk₂) (K.inv_mem hk₁)) (K.inv_mem hk₂)
 
 section Pi
 
@@ -56,7 +42,7 @@ variable {hV hJN} in
 theorem pCore_le_ker_rhoJ (hO : pCoreOf 2 J ≤ Subgroup.centralizer (V : Set Γ)) :
     CFSG.pCore 2 ↥J ≤ (rhoJ hV hJN).ker := fun j hj => by
   rw [MonoidHom.mem_ker, rhoJ_eq_one_iff]
-  exact hO ((C1Pack.coe_mem_pCoreOf_iff J j).mpr hj)
+  exact hO ((H13.U3.GC137.mem_pCoreOf_iff_gc J j).mpr hj)
 
 @[expose] noncomputable def piJ (hO : pCoreOf 2 J ≤ Subgroup.centralizer (V : Set Γ)) :
     ↥J ⧸ CFSG.pCore 2 ↥J →* ↥(autI hV J) :=

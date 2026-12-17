@@ -13,6 +13,8 @@ public import CFSG.HardMathSupport.Timmesfeld.Torality.A2Block
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcLang
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.Sporadic.Schreier.TitsIso
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public noncomputable section
 
@@ -214,7 +216,7 @@ variable {Ω : Type} [Field Ω] [CharP Ω 2]
 @[expose] def e6AntiIdSL : Matrix.SpecialLinearGroup (Fin 6) Ω :=
   ⟨E6GraphLevi.antiId Ω, by
     have h2 : (2 : Ω) = 0 := CharP.cast_eq_zero Ω 2
-    exact eq_one_of_mul_self_eq_one_of_two_eq_zero h2
+    exact eq_one_of_mul_self_eq_one_char_two h2
       (E6GraphLevi.det_antiId_sq (E := Ω))⟩
 
 @[expose] def e6AdjSwap (i : Fin 5) : Matrix.SpecialLinearGroup (Fin 6) Ω :=
@@ -272,7 +274,7 @@ theorem e6AdjSwap_realize (h2 : (2 : Ω) = 0) (i : Fin 5) :
     E6GraphLevi.realize h2 (e6AdjSwap (Ω := Ω) i) =
       weylElt TwistTag.E6.tag Ω (E6GraphLevi.pathIdx i) 1 := by
   simp [e6AdjSwap, map_mul, E6GraphLevi.realize_x, E6GraphLevi.realize_y,
-    LieType.Chevalley.weylElt_eq_xUnit_mul, neg_eq_self_of_two h2]
+    LieType.Chevalley.weylElt_eq_xUnit_mul, sixTorus_neg_eq h2]
 
 omit [CharP Ω 2] in
 theorem e6AntiIdWord_realize (h2 : (2 : Ω) = 0) :
@@ -317,7 +319,7 @@ theorem e6AntiIdSL_diagramMap_pinnedX_general (α : Fin Tag.E6.rank → ℤ)
       (TwistTag.cartan_perm .E6)).2 hα
   have hδ := diagramMap_conj_pinnedX_of_two (E := K)
     (h2 := CharP.cast_eq_zero K 2) hα c
-  have hw := canonicalRep_mul_pinnedX_mul_inv_of_two
+  have hw := StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two
     (h2 := CharP.cast_eq_zero K 2) w hpermα c
   have hj : E6GraphLevi.realize (CharP.cast_eq_zero K 2) (e6AntiIdSL (Ω := K)) =
       canonicalRep (coxeterSystem TwistTag.E6.tag) K w :=
@@ -350,7 +352,7 @@ theorem e6AntiIdSL_diagramMap_pinnedBeta (c : K) :
     exact isRoot_single Tag.E6 1
   have hroot : (coxeterSystem TwistTag.E6.tag).wordProd e6AntiIdPathWord •
       permLattice TwistTag.E6.perm e6BlockPlaneBeta = e6BlockPlaneGamma := by
-    rw [wordProd_smul]
+    rw [Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     funext i
     fin_cases i <;> decide +kernel
   have h := e6AntiIdSL_diagramMap_pinnedX_general e6BlockPlaneBeta hβ c
@@ -367,7 +369,7 @@ theorem e6AntiIdSL_diagramMap_pinnedNegBeta (c : K) :
   have hβneg : IsRoot TwistTag.E6.tag (-e6BlockPlaneBeta) := IsRoot.neg hβ
   have hrootneg : (coxeterSystem TwistTag.E6.tag).wordProd e6AntiIdPathWord •
       permLattice TwistTag.E6.perm (-e6BlockPlaneBeta) = -e6BlockPlaneGamma := by
-    rw [wordProd_smul]
+    rw [Cooperstein.Coordinator.CurtisExc.wordProd_smul']
     funext i
     fin_cases i <;> decide +kernel
   have h := e6AntiIdSL_diagramMap_pinnedX_general (-e6BlockPlaneBeta) hβneg c
@@ -448,7 +450,7 @@ private theorem e6Vuv (h2 : (2 : Ω) = 0) (a : Ωˣ) :
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul]
   fin_cases i <;> fin_cases j <;>
     simp [nSL, uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two, Units.val_inv_eq_inv_val,
-      neg_eq_self_of_two h2, h12]
+      sixTorus_neg_eq h2, h12]
 
 theorem e6ThetaAct_gamma : e6ThetaAct e6BlockPlaneGamma = -e6BlockPlaneBeta := by
   unfold e6ThetaAct
@@ -966,7 +968,7 @@ theorem e6FrobEnd_rootSL2_beta (σQ : Ω →+* Ω) (η : Ωˣ) (r : Ωˣ) :
       pinnedX Tag.E6 Ω e6BlockPlaneBeta (r : Ω) *
         pinnedX Tag.E6 Ω (-e6BlockPlaneBeta) (-((r⁻¹ : Ωˣ) : Ω)) *
         pinnedX Tag.E6 Ω e6BlockPlaneBeta (r : Ω) := by
-    rw [CFSG.HardMathSupport.Timmesfeld.Torality.nSL_eq_uSL_vSL_uSL]
+    rw [Seitz.G2Anisotropic.UnitaryEmbedding.nSL_eq_uvu]
     simp only [map_mul, CFSG.RankThree.Chevalley.rootSL2_uSL_of_charTwo hβ,
       CFSG.RankThree.Chevalley.rootSL2_vSL_of_charTwo hβ]
   have hs : (s : Ω) = σQ (r : Ω) := rfl
@@ -980,7 +982,7 @@ theorem e6FrobEnd_rootSL2_beta (σQ : Ω →+* Ω) (η : Ωˣ) (r : Ωˣ) :
     have hmap : σQ (-((r⁻¹ : Ωˣ) : Ω)) = -((s : Ω)⁻¹) := by
       rw [map_neg, Units.val_inv_eq_inv_val, map_inv₀]
       rfl
-    rw [hmap, neg_eq_self_of_two (CharP.cast_eq_zero Ω 2)]
+    rw [hmap, sixTorus_neg_eq (CharP.cast_eq_zero Ω 2)]
     change ((η : Ωˣ) : Ω) * (s : Ω)⁻¹ = ((η * s⁻¹ : Ωˣ) : Ω)
     rw [Units.val_mul, Units.val_inv_eq_inv_val]
   rw [hword]

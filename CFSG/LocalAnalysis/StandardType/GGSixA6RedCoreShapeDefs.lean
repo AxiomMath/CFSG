@@ -29,3 +29,17 @@ open Matrix CFSG.StandardType.LayerCores
 
 
 end CFSG.StandardType.A6Red.CoreShape
+
+end
+
+namespace CFSG.StandardType.A6Red.CoreShape
+open CFSG.StandardType.LayerCores
+
+public theorem hasCoreLie_of_isSolvable {G : Type} [Group G] {U : Subgroup G}
+    (hU : Group.IsSolvable U) : HasCoreLie U := by
+  obtain ⟨k, hk⟩ := exists_ggDer_eq_bot hU
+  refine ⟨⊥, bot_le, fun u _ s hs => ?_, ⟨k, hk.le⟩, Or.inl rfl⟩
+  rw [Subgroup.mem_bot.mp hs, mul_one, mul_inv_cancel]
+  exact Subgroup.one_mem _
+
+end CFSG.StandardType.A6Red.CoreShape

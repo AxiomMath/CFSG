@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Sec13End16G
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -17,27 +18,6 @@ namespace Sit16
 variable {Ω : Set (Subgroup G)} {K K' W : Subgroup G} {z u e g : G}
 
 omit [Finite G] in
-private theorem e16h_conjSub_le {H K : Subgroup G} (hK : K ≤ H) {x : G} (hx : x ∈ H) :
-    conjSub x K ≤ H := by
-  intro m hm
-  rw [mem_conjSub_iff] at hm
-  have h1 := H.mul_mem (H.mul_mem hx (hK hm)) (H.inv_mem hx)
-  have e1 : x * (x⁻¹ * m * x) * x⁻¹ = m := by group
-  rwa [e1] at h1
-
-omit [Finite G] in
-private theorem e16h_le_centralizer_of_mem {K : Subgroup G} {e : G}
-    (he : e ∈ Subgroup.centralizer (K : Set G)) : K ≤ Subgroup.centralizer ({e} : Set G) := by
-  intro k hk
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  exact (Subgroup.mem_centralizer_iff.mp he) k hk
-
-omit [Finite G] in
-private theorem e16h_comm_mul {x u t : G} (hu : x * u = u * x) (ht : x * t = t * x) :
-    x * (u * t) = u * t * x := by
-  rw [← mul_assoc, hu, mul_assoc u x t, ht, ← mul_assoc]
-
-omit [Finite G] in
 private theorem e16h_le_centralizer_e {L : Subgroup G} {u e : G} (hu2 : u * u = 1)
     (hLu : L ≤ Subgroup.centralizer ({u} : Set G)) (hLt : IsUniqueInvolution L (u * e)) :
     L ≤ Subgroup.centralizer ({e} : Set G) := by
@@ -47,7 +27,7 @@ private theorem e16h_le_centralizer_e {L : Subgroup G} {u e : G} (hu2 : u * u = 
   have h2 : x * (u * e) = u * e * x := (hLt.commute_of_mem hx).symm
   have he : u * (u * e) = e := by rw [← mul_assoc, hu2, one_mul]
   calc x * e = x * (u * (u * e)) := by rw [he]
-    _ = u * (u * e) * x := e16h_comm_mul h1 h2
+    _ = u * (u * e) * x := comm_mul_of h1 h2
     _ = e * x := by rw [he]
 
 theorem exists_mul_eq_of_mem_centralizer_u (c : Sit16 Ω K K' W z u e g) (h : EndHyp Ω)
@@ -152,7 +132,7 @@ theorem conjSub_le_sup_of_mem_centralizer_z
         rw [← conjSub_mul, ← hkc]
     _ ≤ conjSub y (pSpan (centMembers Ω e)) := conjSub_mono hnX
     _ ≤ pSpan (centMembers Ω e) ⊔ pSpan (centMembers Ω u) :=
-        e16h_conjSub_le hXH (hYH hy)
+        Q3Y.conjSub_le_of_mem hXH (hYH hy)
 
 theorem pSpan_sup_eq_top_of_X (c : Sit16 Ω K K' W z u e g)
     (h : EndHyp Ω) (h9 : Perp9 Ω) (h13 : zGroup Ω ≠ eGroup Ω K) :
@@ -162,7 +142,7 @@ theorem pSpan_sup_eq_top_of_X (c : Sit16 Ω K K' W z u e g)
   have hXH : pSpan (centMembers Ω e) ≤ H := le_sup_left
   have hK : K ≤ H := by
     have hKc : K ∈ centMembers Ω e :=
-      ⟨c.twin.mem, e16h_le_centralizer_of_mem (c.e_mem_centralizer h).1⟩
+      ⟨c.twin.mem, le_centralizer_of_mem_centralizer (c.e_mem_centralizer h).1⟩
     exact (le_pSpan hKc).trans hXH
   have hcentres : ∀ {e' : G}, e' ∈ centres Ω K K' z → pSpan (centMembers Ω e') ≤ H := by
     intro e' he'
@@ -191,7 +171,7 @@ theorem pSpan_sup_eq_top_of_X (c : Sit16 Ω K K' W z u e g)
       exact ⟨W', u', g', c'⟩
     have hNc : N ∈ centMembers Ω e' := dSet_subset_centMembers c' h hD
     have hKc' : K ∈ centMembers Ω e' :=
-      ⟨c.twin.mem, e16h_le_centralizer_of_mem (c'.e_mem_centralizer h).1⟩
+      ⟨c.twin.mem, le_centralizer_of_mem_centralizer (c'.e_mem_centralizer h).1⟩
     obtain ⟨x, hx, hxN⟩ := centMembers_oneClass c' h h9 K hKc' N hNc
     exact ⟨x, hcentres hcen' hx, hxN⟩
   have horbit : ∀ J ∈ dstarComp Ω K, ∃ x ∈ H, conjSub x K = J := by
@@ -217,7 +197,7 @@ theorem pSpan_sup_eq_top_of_X (c : Sit16 Ω K K' W z u e g)
     intro M hM
     obtain ⟨x, hx, hxM⟩ := horbit M (h.star K c.twin.mem M hM)
     rw [← hxM]
-    exact e16h_conjSub_le hK hx
+    exact Q3Y.conjSub_le_of_mem hK hx
   have htop : (⊤ : Subgroup G) ≤ H := by
     rw [← h.thmD.gen]
     exact pSpan_le hall

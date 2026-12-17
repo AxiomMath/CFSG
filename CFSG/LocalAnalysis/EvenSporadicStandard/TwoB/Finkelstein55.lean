@@ -11,10 +11,6 @@ namespace CFSG.EvenSporadicStandard.TwoB
 
 open Subgroup CFSG.Blueprint.NativeSporadic CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977
 
-theorem isElemAbelian_map_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    {E : Subgroup X} (hE : CFSG.Open.IsElemAbelian 2 E) :
-    CFSG.Open.IsElemAbelian 2 (E.map e.toMonoidHom) := CFSG.Open.IsElemAbelian.map hE _
-
 section Certified
 
 
@@ -26,7 +22,7 @@ theorem ds81Lemma55CentralizerEq_of_finkelstein (hI : HypothesisOne (Carrier .B)
   obtain ⟨E, hE1, hE2⟩ := hE
   have hI' : HypothesisOne (↥L ⧸ center ↥L) :=
     CFSG.EvenSmallLie.hypothesisOne_of_mulEquiv e.symm hI
-  have hE' := isElemAbelian_map_mulEquiv e.symm hE1
+  have hE' := Quasithin.H13.LocDbl.isElemAbelian_map_mulEquiv e.symm hE1
   have hcard : Nat.card (E.map e.symm.toMonoidHom) = 8 := by
     rw [Subgroup.card_map_of_injective e.symm.injective, hE2]
   have hrank : 3 ≤ CFSG.Open.twoRank (↥L ⧸ center ↥L) :=

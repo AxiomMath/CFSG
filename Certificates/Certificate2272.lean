@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.SmallOddCore.HSCheckInputs
 import Certificates.Kernel.SporSch.PairHS.HS2272Main
+import CFSG.Shared.Certificates.Kernel.LocalQT.SV.C4126TB
 
 public section
 

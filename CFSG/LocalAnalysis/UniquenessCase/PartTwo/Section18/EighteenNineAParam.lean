@@ -7,7 +7,7 @@ public import CFSG.Quasithin.Background.C126A5ExtractFam
 public import CFSG.Adapters.LieModelSimple
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22g
 public import CFSG.LocalAnalysis.WeakClosure81.EightFiveOTwoBar
-public import TauCeti.GroupTheory.PGroup
+public import TauCeti.GroupTheory.PGroup.Basic
 
 public section
 
@@ -34,7 +34,7 @@ theorem aParam_autI_le_of_fixFree (hKL2 : Inputs1719.K_L2SzAutRank) {V T J X₁ 
   set L : Subgroup ↥A := (autI hU J).subgroupOf A with hL
   have hLnorm : L.Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hJA).mpr
-      (CFSG.Quasithin.C126.A5.autI_le_normalizer_autI hU hXJ)
+      (C124.L2.autI_le_normalizer_of_le_normalizer hU hXJ)
   obtain ⟨e₂⟩ := CFSG.Quasithin.Vol2.Ch10.SecC.nonempty_quotient_equiv (V := U) (J := J)
     hU hJN hJC (MulEquiv.refl ↥(autI hU J))
   have h2a : IsL2 ↥(autI hU J) m := CFSG.Blueprint.LieModel.of_mulEquiv e₂ hL2

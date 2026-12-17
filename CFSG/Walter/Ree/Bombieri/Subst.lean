@@ -40,7 +40,7 @@ noncomputable def substMap (k lam : ℕ) (neg : Bool) (j : Fin 5) :
   X ⟨substIdx k neg j, substIdx_lt k neg j⟩ ^ 3 ^ substExp k lam neg j
 
 noncomputable def Hs (k lam : ℕ) (neg : Bool) : MvPolynomial (Fin (k + 1)) (ZMod 3) :=
-  bind₁ (substMap k lam neg) H
+  aeval (substMap k lam neg) H
 
 theorem H_ne_zero_of_Hs_ne_zero {k lam : ℕ} {neg : Bool} (h : Hs k lam neg ≠ 0) : H ≠ 0 := by
   intro h0
@@ -49,8 +49,8 @@ theorem H_ne_zero_of_Hs_ne_zero {k lam : ℕ} {neg : Bool} (h : Hs k lam neg ≠
 
 theorem degreeOf_bind₁_le {σ τ R : Type*} [CommSemiring R] [Fintype σ]
     (φ : σ → MvPolynomial τ R) (p : MvPolynomial σ R) (i : τ) :
-    (bind₁ φ p).degreeOf i ≤ ∑ j, p.degreeOf j * (φ j).degreeOf i := by
-  rw [bind₁, aeval_def, algebraMap_eq, eval₂_eq']
+    (aeval φ p).degreeOf i ≤ ∑ j, p.degreeOf j * (φ j).degreeOf i := by
+  rw [aeval_def, algebraMap_eq, eval₂_eq']
   refine (degreeOf_sum_le _ _ _).trans (Finset.sup_le fun α hα => ?_)
   refine (degreeOf_C_mul_le _ _ _).trans ?_
   refine (degreeOf_prod_le _ _ _).trans (Finset.sum_le_sum fun j _ => ?_)
@@ -78,7 +78,7 @@ theorem evA5_eq (zs : Fin 5 → K) : evA5 zs = eval₂Hom (castThree K) zs := by
 theorem eval₂_Hs {k lam : ℕ} {neg : Bool} (w : Fin (k + 1) → K) :
     eval₂ (castThree K) w (Hs k lam neg) =
       evA5 (fun j => w ⟨substIdx k neg j, substIdx_lt k neg j⟩ ^ 3 ^ substExp k lam neg j) H := by
-  rw [evA5_eq, Hs, ← coe_eval₂Hom, eval₂Hom_bind₁]
+  rw [evA5_eq, Hs, ← coe_eval₂Hom, map_aeval, algebraMap_eq, eval₂Hom_comp_C]
   congr 2
   funext j
   simp [substMap]

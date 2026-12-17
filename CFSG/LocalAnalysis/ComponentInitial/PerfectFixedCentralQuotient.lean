@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -11,14 +14,6 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G]
 
-theorem mem_map_center_iff {E : Subgroup G} {x : G} :
-    x ∈ (center E).map E.subtype ↔ x ∈ E ∧ ∀ e ∈ E, e * x = x * e := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, fun e he => congrArg Subtype.val (mem_center_iff.1 hy ⟨e, he⟩)⟩
-  · rintro ⟨hx, h⟩
-    exact ⟨⟨x, hx⟩, mem_center_iff.2 fun e => Subtype.ext (h e e.2), rfl⟩
-
 @[expose] def fixedCentralQuotient (E : Subgroup G) (t : G) : Subgroup G where
   carrier := {e | e ∈ E ∧ e⁻¹ * (t⁻¹ * e * t) ∈ (center E).map E.subtype}
   one_mem' := ⟨E.one_mem, by
@@ -28,7 +23,7 @@ theorem mem_map_center_iff {E : Subgroup G} {x : G} :
     rintro e f ⟨he, hze⟩ ⟨hf, hzf⟩
     refine ⟨E.mul_mem he hf, ?_⟩
     have hc : f * (e⁻¹ * (t⁻¹ * e * t)) = (e⁻¹ * (t⁻¹ * e * t)) * f :=
-      (mem_map_center_iff.1 hze).2 f hf
+      (Quasithin.SteinbergBQ.mem_map_center_subtype.1 hze).2 f hf
     have key : (e * f)⁻¹ * (t⁻¹ * (e * f) * t) =
         (e⁻¹ * (t⁻¹ * e * t)) * (f⁻¹ * (t⁻¹ * f * t)) := by
       calc (e * f)⁻¹ * (t⁻¹ * (e * f) * t)
@@ -40,7 +35,7 @@ theorem mem_map_center_iff {E : Subgroup G} {x : G} :
   inv_mem' := by
     rintro e ⟨he, hze⟩
     refine ⟨E.inv_mem he, ?_⟩
-    have hc : Commute e (e⁻¹ * (t⁻¹ * e * t)) := (mem_map_center_iff.1 hze).2 e he
+    have hc : Commute e (e⁻¹ * (t⁻¹ * e * t)) := (Quasithin.SteinbergBQ.mem_map_center_subtype.1 hze).2 e he
     have key : e⁻¹⁻¹ * (t⁻¹ * e⁻¹ * t) = (e⁻¹ * (t⁻¹ * e * t))⁻¹ := by
       calc e⁻¹⁻¹ * (t⁻¹ * e⁻¹ * t) = e * (e⁻¹ * (t⁻¹ * e * t))⁻¹ * e⁻¹ := by group
         _ = (e⁻¹ * (t⁻¹ * e * t))⁻¹ * e * e⁻¹ := by rw [hc.inv_right.eq]

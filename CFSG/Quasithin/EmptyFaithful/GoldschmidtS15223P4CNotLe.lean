@@ -45,7 +45,7 @@ theorem exists_three_elt_not_Mc : ∃ y ∈ X ⊓ (M ⊓ I), y ∉ Mc := by
     norm_num
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨yb, hyb⟩ := exists_prime_orderOf_dvd_card' 3 h3
-  obtain ⟨y₀, hy₀V, hy₀N, hy₀⟩ := mem_autOn_iff_exists.mp yb.2
+  obtain ⟨y₀, hy₀V, hy₀N, hy₀⟩ := FLc.mem_autOn_iff.mp yb.2
   have hy₀ne : orderOf y₀ ≠ 0 := (orderOf_pos y₀).ne'
   obtain ⟨a, m, hm3, hord⟩ := Nat.exists_eq_pow_mul_and_not_dvd hy₀ne 3 (by norm_num)
   have hmdvd : m ∣ orderOf y₀ := ⟨3 ^ a, by rw [hord]; ring⟩
@@ -62,7 +62,7 @@ theorem exists_three_elt_not_Mc : ∃ y ∈ X ⊓ (M ⊓ I), y ∉ Mc := by
       exact ⟨(inf_le_left : M ⊓ I ≤ M) (pow_mem hy₀N m), hyMc⟩
     have hyV : y₀ ^ m ∈ Subgroup.normalizer (V154 T Mc M : Set G) := pow_mem hy₀V m
     have h := mem_autOn_of_mem hyV hyU
-    rw [S15223.autOn_sup (inf_le_left.trans hMV) hTV, S15223.autOn_inf_centralizer_eq_bot,
+    rw [H13.autOn_sup_eq_sup_autOn (inf_le_left.trans hMV) hTV, S15223.autOn_inf_centralizer_eq_bot,
       bot_sup_eq] at h
     have hpow : conjAct (V154 T Mc M) ⟨y₀ ^ m, hyV⟩ = (yb : MulAut (V154 T Mc M)) ^ m := by
       rw [← hy₀, ← map_pow]

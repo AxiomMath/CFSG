@@ -5,9 +5,9 @@ public import Certificates.Kernel.AS81.Checks
 public import CFSG.Certificates.Kernel.SporSch.TitsPrimSound
 public import CFSG.Certificates.Kernel.Spor.PrimSound
 public import CFSG.Certificates.Kernel.Spor.RawOrbHead
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.Spor.PackFld
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Core
 
 public section
 
@@ -23,13 +23,10 @@ open CFSG.EvenSmallLie.OmegaEight CFSG.Certificates
 theorem key_div {x y : Nat} (hy : y < 120) : (120 * x + y) / 120 = x ∧ (120 * x + y) % 120 = y := by
   constructor <;> omega
 
-theorem bIf_or (c d : Bool) : Bool.rec (motive := fun _ => Bool) d true c = (c || d) := by
-  cases c <;> rfl
-
 theorem onLine_eq {t v : Nat} (ht : t < 1120) : onLine lineArr[t]! v = onK LT t v := by
   rw [lt_bind ht]
   unfold onLine onK
-  rw [bIf_or, bIf_or]
+  rw [CFSG.KC.B3M.mmBOr, CFSG.KC.B3M.mmBOr]
   apply Bool.eq_iff_iff.2
   simp only [Bool.or_eq_true, beq_iff_eq, Nat.beq_eq, or_assoc]
 
@@ -37,7 +34,7 @@ theorem pairIn_key {a b c x y : Nat} (_hy : y < 120) (ha : a < 120) (hb : b < 12
     (h : pairIn a b c x y = true) : 120 * x + y ∈ keys (a, b, c) := by
   unfold pairIn at h
   unfold keys
-  simp only [CFSG.KC.MergeG.bIfT_iff, CFSG.KC.Pack.band_iff, Nat.beq_eq] at h
+  simp only [CFSG.bIfT_iff, CFSG.band_true, Nat.beq_eq] at h
   simp only [List.mem_cons, List.not_mem_nil, or_false]
   rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
     simp
@@ -62,7 +59,7 @@ theorem pl_get {k : Nat} (hk : k < 14400) : pairLine[k]! = plK PR (k / 120) (k %
     have hy : k % 120 < 120 := Nat.mod_lt _ (by norm_num)
     have h := allN_spec (allN_spec kTab _ hx) _ hy
     rw [CFSG.KC.Pack.strictB_eq] at h
-    rcases (CFSG.KC.MergeG.bIfT_iff _ _).1 h with h0 | h0
+    rcases (CFSG.bIfT_iff _ _).1 h with h0 | h0
     · exact Or.inl (Nat.eq_of_beq_eq_true h0)
     · obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h0
       have ht := Nat.blt_eq.mp h1
@@ -86,7 +83,7 @@ theorem lg_size : lineGens.size = 8 := by
 
 theorem lg_bind {i : Nat} (hi : i < 8) : lineGens[i]! = unpack 1120 11 (G i) := by
   unfold lineGens
-  rw [getElem!_map_of_lt (by rw [o_size]; exact hi)]
+  rw [KernelOm2.get_map (by rw [o_size]; exact hi)]
   unfold lineImage unpack
   apply Array.ext
   · rw [Array.size_ofFn, Array.size_ofFn]
@@ -105,12 +102,12 @@ theorem hgG : lineGens.size = 8 ∧ ∀ i < 8, lineGens[i]! = unpack 1120 11 (G 
   ⟨lg_size, fun _ hi => lg_bind hi⟩
 
 theorem lg_get {i y : Nat} (hi : i < 8) (hy : y < 1120) : (lineGens[i]!)[y]! = pgW 11 (G i) y := by
-  rw [lg_bind hi, unpackW_get hy, pgW_eq]
+  rw [lg_bind hi, CFSG.KS.SporSch.unpack_getT hy, pgW_eq]
 
 theorem line_check : lineCheck = true := by
   unfold lineCheck
   rw [Bool.and_eq_true]
-  refine ⟨allLt_of fun t ht => ?_, allLt_of fun a ha => allLt_of fun b hb => ?_⟩
+  refine ⟨KeySearch.allLt_true fun t ht => ?_, KeySearch.allLt_true fun a ha => KeySearch.allLt_true fun b hb => ?_⟩
   · obtain ⟨f1, f2, f3, e1, -⟩ := line_facts ht
     rw [lt_bind ht]
     dsimp only
@@ -143,7 +140,7 @@ theorem line_check : lineCheck = true := by
 theorem lineGens_check : lineGensCheck = true := by
   unfold lineGensCheck
   rw [Bool.and_eq_true]
-  refine ⟨allLt_of fun j hj => ?_, allLt_of fun i hi => allLt_of fun t ht => ?_⟩
+  refine ⟨KeySearch.allLt_true fun j hj => ?_, KeySearch.allLt_true fun i hi => KeySearch.allLt_true fun t ht => ?_⟩
   · rw [lg_size] at hj
     have hp := allN_spec kPermG j hj
     rw [lg_bind hj, CFSG.KC.BfsPin.invCand_unpack hp]
@@ -199,8 +196,8 @@ theorem lineH0_check : lineH0Check = true := by
   simp only [Bool.and_eq_true]
   have hr : lineH0Reps.size = 5 ∧ ∀ c < 5, lineH0Reps[c]! = pg 11 (mask 11) (FH 0) c :=
     ⟨rfl, by decide +kernel⟩
-  refine ⟨⟨by decide +kernel, allLt_of fun j hj => ?_⟩, ?_⟩
-  · rw [h0_bind hj, unpackW_get (by norm_num)]
+  refine ⟨⟨by decide +kernel, KeySearch.allLt_true fun j hj => ?_⟩, ?_⟩
+  · rw [h0_bind hj, CFSG.KS.SporSch.unpack_getT (by norm_num)]
     exact beq_iff_eq.2 (Nat.eq_of_beq_eq_true (allN_spec kFix j hj))
   · unfold lineH0Forest
     rw [bfsTK_sound hw hgH kCanH hr kFH]
@@ -212,7 +209,7 @@ theorem mergeCKG_of {l x : Nat} (hl : l < 4) (hx : x < 1120) (hp : mergeParts l 
     (hs : ∀ s < 35, segCG 1120 11 8 G (MC l) 32 (MT l) (MP l) (mA l) (rI l) (rU l) (rV l) s =
       true) :
     mergeCKG 1120 11 8 G 0 x (MC l) 32 35 (rI l) (rU l) (rV l) (MT l) (MP l) (mA l) = true := by
-  simp only [mergeParts, CFSG.KC.Pack.band_iff] at hp
+  simp only [mergeParts, CFSG.band_true] at hp
   obtain ⟨p1, p2, p3, p4⟩ := hp
   unfold mergeCKG
   rw [p1, CFSG.KS.PackFld.allN_of_forall hs, p2, p3, p4, Nat.blt_eq.mpr hx, mc_eq hl]
@@ -227,7 +224,7 @@ theorem merge_of {l x : Nat} (hl : l < 4) (hx : x < 1120) (hx0 : 0 ≠ x)
     rw [mc_eq hl]
     norm_num
   have hGp : ∀ i < 8, ∀ y < 1120, (lineGens[i]!)[y]! = pg 11 2047 (G i) y := fun i hi y hy => by
-    rw [lg_bind hi, unpackW_get hy]
+    rw [lg_bind hi, CFSG.KS.SporSch.unpack_getT hy]
     rfl
   have hL : mergeVals (lineMerge l) = (List.range (MC l)).map fun k => (rI l k, rU l k, rV l k) := by
     unfold mergeVals lineMerge
@@ -239,7 +236,7 @@ theorem merge_of {l x : Nat} (hl : l < 4) (hx : x < 1120) (hx0 : 0 ≠ x)
 
 theorem lineMerge_check : lineMergeCheck = true := by
   unfold lineMergeCheck
-  refine allLt_of fun l hl => ?_
+  refine KeySearch.allLt_true fun l hl => ?_
   match l, hl with
   | 0, _ => refine merge_of ?_ ?_ ?_ kS0 (mergeCKG_of ?_ ?_ kP0 M0.all) rfl <;> norm_num
   | 1, _ => refine merge_of ?_ ?_ ?_ kS1 (mergeCKG_of ?_ ?_ kP1 M1.all) rfl <;> norm_num

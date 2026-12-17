@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L128SplB
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L128WrDef
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -115,7 +116,7 @@ theorem sec128_psi_act2 (h : Sec128Spl ρ V1 V2 φ1 φ2) (ht : Sec128Tw ρ V1 V2
   rw [sec128Psi'_apply, e1, e2]
   show ρ (a, 1) (τ (ρ (c, 1) (τ (τ (φ1 v))))) = _
   rw [ht.apply_apply, h.act1 c 1 v hv]
-  exact h.fixed1 (ht.mem_of_mem1 (h.c1.mem _ (sec128_isEven_permVec _ hv))) a
+  exact h.fixed1 (ht.mem_of_mem1 (h.c1.mem _ (kl_even_perm _ hv))) a
 
 @[expose] def sec128tau (τ : MulAut M) (q : Multiplicative (ZMod 2)) : MulAut M :=
   if q = 1 then 1 else τ
@@ -298,7 +299,7 @@ theorem sec128_card_wr : Nat.card (WrZ2 Sec128A5) = 7200 := by
   have h2 : Nat.card (Multiplicative (ZMod 2)) = 2 := by
     rw [Nat.card_eq_fintype_card]
     rfl
-  rw [RegularWreathProduct.card, h2, sec127_card_alt5_type]
+  rw [RegularWreathProduct.card, h2, card_alternatingGroup_fin_five]
   norm_num
 
 theorem sec128_wrAct_of {G : Type} [Group G] {V : Subgroup G} {Y : Subgroup (MulAut ↥V)}
@@ -323,7 +324,7 @@ theorem sec128_wrAct_of {G : Type} [Group G] {V : Subgroup G} {Y : Subgroup (Mul
     have h1 := Subgroup.card_mul_index (ρ.range.subgroupOf Y)
     rw [hidx, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hρY).toEquiv,
       ← Nat.card_congr (MonoidHom.ofInjective h.inj).toEquiv, Nat.card_prod,
-      sec127_card_alt5_type] at h1
+      card_alternatingGroup_fin_five] at h1
     omega
   have : Finite ↥Y := Nat.finite_of_card_ne_zero (by rw [hcardY]; norm_num)
   have hE1bij : Function.Bijective E1 :=

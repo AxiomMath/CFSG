@@ -46,7 +46,7 @@ theorem exists_g0 [IsSimpleGroup G] {K K' W : Subgroup G} {S : Sylow 2 G} {R R' 
   rcases T7E.involution_cases hs hRsyl hR'syl hd.hR.2.2 hd.hR'.2.2 hbR hb'R' ob ob' huK
     (hd.hWS huW) hu2 hu1 huz (hWab u huW b hbKW.2) (hWab u huW b' hb'KW.2) with h | h
   · exact T7D.c24_2_of_frame hs hd hbKW hb'KW ob ob' h
-  · have hbb : b * b = z := T7A.sq_eq_of_orderOf_four hz hbKW.1 ob
+  · have hbb : b * b = z := Uniform.U4.mul_self_eq_of_orderOf_four hz hbKW.1 ob
     have hbinv : b⁻¹ = z * b :=
       (eq_inv_of_mul_eq_one_left (by rw [mul_assoc, hbb, hz.sq])).symm
     refine T7D.c24_2_of_frame hs hd (b := b⁻¹) ⟨K.inv_mem hbKW.1, W.inv_mem hbKW.2⟩ hb'KW

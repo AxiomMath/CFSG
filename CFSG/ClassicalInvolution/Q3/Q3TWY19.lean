@@ -43,7 +43,7 @@ theorem exists_layer_leaf3 (c : TCtx3 .POmegaOdd 4 Ω K z) {M : Subgroup G}
     exact nd.commutes_of_not_adj (Fin.ne_of_val_ne (by b4_idx)) (by b4_idx)
   have hJz : ∀ a : ℕ, ∀ h : a < 4, 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} :=
     fun a h ha => mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem
-      (commutes_symm (hKJ a h ha))
+      (Commutes.symm (hKJ a h ha))
   have hJK : ∀ a : ℕ, ∀ h : a < 4, 2 ≤ a → nd.J ⟨a, h⟩ ≠ K := fun a h ha => by
     rw [← h0]
     exact (nd.ne_J (Fin.ne_of_val_ne (by b4_idx))).symm
@@ -70,7 +70,7 @@ theorem twinYPatternAtL3_b4 (h3 : OddThreeFreeInput) :
     rintro L ⟨g, rfl⟩
     exact ⟨g, rfl⟩
   have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
-  have hodd : Odd (Nat.card 𝔽₃) := odd_gf3
+  have hodd : Odd (Nat.card 𝔽₃) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hm4 : 3 ≤ 4 := by norm_num
   have hadm : StatedLieAdmissible .POmegaOdd 4 3 1 :=
     ⟨Nat.prime_three, le_rfl, by norm_num, by norm_num⟩
@@ -103,7 +103,7 @@ theorem twinYPatternAtL3_b4 (h3 : OddThreeFreeInput) :
   obtain ⟨nd, h0, h1⟩ := exists_dnodes_of_pair_odd3_ge4 (le_refl 4) c hsingle hβΩ ht hcfg.linear
     hJΩ hKJ hcfg.comm_J
   have hnodeW : ∀ a : Fin 4, nd.J a ∈ centralizingMembers (conjClass3 K) {w} := fun a =>
-    mem_centralizingMembers_of_commutes (nd.mem a) hcfg.clsJ.mem (commutes_symm (nd.commK a))
+    mem_centralizingMembers_of_commutes (nd.mem a) hcfg.clsJ.mem (Commutes.symm (nd.commK a))
   have hneJ' : ∀ a : Fin 4, nd.J a ≠ J' := by
     intro a h
     obtain ⟨b, hab⟩ : ∃ b : Fin 4, DNodes3.DAdj a b := by
@@ -117,12 +117,12 @@ theorem twinYPatternAtL3_b4 (h3 : OddThreeFreeInput) :
   obtain ⟨N₁, hN₁, N₂, hN₂, hKN₁, hβN₁, hKN₂, hβN₂, hnc, hne₁₂⟩ := exists_noncommuting_members3
     hΩ hex hP1u' hO3u' hty' hKu hβu hR.cls ht hcfg.linear
   have hN₁z : N₁ ∈ centralizingMembers (conjClass3 K) {z} :=
-    mem_centralizingMembers_of_commutes hN₁.1 hR.cls.mem (commutes_symm hKN₁)
+    mem_centralizingMembers_of_commutes hN₁.1 hR.cls.mem (Commutes.symm hKN₁)
   have hN₂z : N₂ ∈ centralizingMembers (conjClass3 K) {z} :=
-    mem_centralizingMembers_of_commutes hN₂.1 hR.cls.mem (commutes_symm hKN₂)
+    mem_centralizingMembers_of_commutes hN₂.1 hR.cls.mem (Commutes.symm hKN₂)
   obtain ⟨hN₁K, hN₁Q⟩ := c.ne_and_not_le_Q₁3 hN₁z hN₂z hne₁₂ hnc
   obtain ⟨hN₂K, hN₂Q⟩ := c.ne_and_not_le_Q₁3 hN₂z hN₁z (fun h => hne₁₂ h.symm)
-    (fun h => hnc (commutes_symm h))
+    (fun h => hnc (Commutes.symm h))
   obtain ⟨RN₁, hRN₁, hN₁R⟩ := c.exists_fund_of_ne hN₁z hN₁K hN₁Q
   obtain ⟨RN₂, hRN₂, hN₂R⟩ := c.exists_fund_of_ne hN₂z hN₂K hN₂Q
   obtain ⟨b, hb2, hJbz, hJbK, hJbQ⟩ := exists_layer_leaf3 c nd h0
@@ -155,7 +155,7 @@ theorem twinYPatternAtL3_b4 (h3 : OddThreeFreeInput) :
   have hcommg : ∀ {R : Subgroup (spinGroup (quadOdd 4 𝔽₃))},
       R ∈ fundamentalSubgroups .POmegaOdd (oddDatum 4 𝔽₃) → (∀ r ∈ R, σ (θ r) = θ r) →
       ∀ l ∈ R.map (spinAction (quadOdd 4 𝔽₃)), g₀ * l = l * g₀ :=
-    fun hR' hfix => commute_of_fixed3 θ c.d.ker_le c.ker_cop σ α hαθ (cq.pow3 _ hR') hfix hconj
+    fun hR' hfix => Q3TD.commute_spin_of_fixed3 θ c.d.ker_le c.ker_cop σ α hαθ (cq.pow3 _ hR') hfix hconj
   have hadjb : DNodes3.DAdj b (⟨1, by omega⟩ : Fin 4) := by
     have := b.isLt
     simp [DNodes3.DAdj, edgeD]
@@ -215,7 +215,7 @@ theorem twinYPatternAtL3_b4 (h3 : OddThreeFreeInput) :
     have := nd.commutes_of_not_adj (a := ⟨0, by omega⟩) (b := b) (Fin.ne_of_val_ne (by b4_idx))
       (by b4_idx)
     rwa [h0] at this
-  exact pattern_odd3 hm4 c htz (nd.mem b) hKJb ⟨W₁, linearBlockStandardPair_symm hW₁⟩ hn2 hαθ hg₀O
+  exact pattern_odd3 hm4 c htz (nd.mem b) hKJb ⟨W₁, Generic.linearBlockStandardPair_symm hW₁⟩ hn2 hαθ hg₀O
     hconj
     (by rcases hε with rfl | rfl <;> norm_num) hscal
 

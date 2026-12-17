@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.BlueprintB2Reduced
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -12,7 +13,7 @@ variable {E : Type*} [Group E]
 
 theorem isElementaryAbelian_centerTorsion (p : ℕ) (K : Subgroup E) :
     IsElementaryAbelian p (centerTorsion p K) :=
-  isElementaryAbelian_iff.mpr
+  RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mpr
     ⟨fun _ ha _ hb => (mem_centerTorsion_iff.mp hb).2.1 _ (centerTorsion_le p K ha),
       fun _ ha => (mem_centerTorsion_iff.mp ha).2.2⟩
 

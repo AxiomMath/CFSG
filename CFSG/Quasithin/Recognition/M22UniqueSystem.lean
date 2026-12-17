@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.M22UniqueData
 public import CFSG.Quasithin.Background.F3Paths
+import Certificates.Kernel.LocalComp.WittA7041
 
 public section
 
@@ -48,7 +49,7 @@ theorem exists_fix_zero
 
 theorem card_m22TwoStab :
     Nat.card m22TwoStab = 960 := by
-  rw [← count_two_point, ← card_m22_subtype]
+  rw [← CertificateChecks.KernelLC.Witt.count_two_point, ← card_m22_subtype]
   refine Nat.card_congr (Equiv.subtypeEquivRight fun g => ?_)
   simp only [Subgroup.mem_inf, MulAction.mem_stabilizer_iff, Subgroup.smul_def,
     Equiv.Perm.smul_def]
@@ -72,7 +73,7 @@ theorem presHex_iff_mapsTo (σ : Equiv.Perm (Fin 22)) :
 
 theorem card_m22TwoStab_hexad :
     Nat.card ((m22HexStab).subgroupOf m22TwoStab) = 192 := by
-  rw [← count_two_point_hexad, ← card_m22_subtype]
+  rw [← CertificateChecks.KernelLC.Witt.count_two_point_hexad, ← card_m22_subtype]
   refine Nat.card_congr ((Equiv.subtypeSubtypeEquivSubtypeInter (fun x : M22 => x ∈ m22TwoStab)
     (fun x => x ∈ m22HexStab)).trans (Equiv.subtypeEquivRight fun g => ?_))
   rw [mem_m22HexStab_iff, presHex_iff_mapsTo]

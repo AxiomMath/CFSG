@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem12StD
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem12StB
 public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitL52Rep
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 

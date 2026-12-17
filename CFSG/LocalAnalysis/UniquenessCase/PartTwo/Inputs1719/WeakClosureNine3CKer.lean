@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNine3CBound
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNine3CIso
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.ONan.PGL29Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -13,7 +15,7 @@ open scoped commutatorElement
 
 theorem card_inf_ker (G : Subgroup Y) :
     Nat.card G = Nat.card (G.map π10) * Nat.card (G ⊓ π10.ker : Subgroup Y) := by
-  rw [card_eq_card_range_mul_card_ker (π10.comp G.subtype), MonoidHom.range_comp, range_subtype]
+  rw [card_eq_range_mul_ker (π10.comp G.subtype), MonoidHom.range_comp, range_subtype]
   congr 1
   have h1 : (π10.comp G.subtype).ker = π10.ker.subgroupOf G := by ext x; exact Iff.rfl
   rw [h1, ← card_map_of_injective G.subtype_injective, subgroupOf_map_subtype, inf_comm]
@@ -150,29 +152,29 @@ theorem sup_TP : ML ⊔ TP = GP := by
   refine le_antisymm (sup_le ML_le_GP TP_le) ?_
   rw [GP, closure_le]
   rintro _ (rfl | rfl | rfl | rfl)
-  · exact mem_sup_left (genML_mem 0)
-  · exact mem_sup_left (genML_mem 1)
-  · exact mem_sup_left (genML_mem 2)
-  · exact mem_sup_right (Subgroup.subset_closure (by simp))
+  · exact Subgroup.mem_sup_left (genML_mem 0)
+  · exact Subgroup.mem_sup_left (genML_mem 1)
+  · exact Subgroup.mem_sup_left (genML_mem 2)
+  · exact Subgroup.mem_sup_right (Subgroup.subset_closure (by simp))
 
 theorem sup_TM : ML ⊔ TM = GM := by
   refine le_antisymm (sup_le ML_le_GM TM_le) ?_
   rw [GM, closure_le]
   rintro _ (rfl | rfl | rfl | rfl)
-  · exact mem_sup_left (genML_mem 0)
-  · exact mem_sup_left (genML_mem 1)
-  · exact mem_sup_left (genML_mem 2)
-  · exact mem_sup_right (Subgroup.subset_closure (by simp))
+  · exact Subgroup.mem_sup_left (genML_mem 0)
+  · exact Subgroup.mem_sup_left (genML_mem 1)
+  · exact Subgroup.mem_sup_left (genML_mem 2)
+  · exact Subgroup.mem_sup_right (Subgroup.subset_closure (by simp))
 
 theorem sup_TA : ML ⊔ TA = GA := by
   refine le_antisymm (sup_le ML_le_GA TA_le) ?_
   rw [GA, closure_le]
   rintro _ (rfl | rfl | rfl | rfl | rfl)
-  · exact mem_sup_left (genML_mem 0)
-  · exact mem_sup_left (genML_mem 1)
-  · exact mem_sup_left (genML_mem 2)
-  · exact mem_sup_right (Subgroup.subset_closure (by simp))
-  · exact mem_sup_right (Subgroup.subset_closure (by simp))
+  · exact Subgroup.mem_sup_left (genML_mem 0)
+  · exact Subgroup.mem_sup_left (genML_mem 1)
+  · exact Subgroup.mem_sup_left (genML_mem 2)
+  · exact Subgroup.mem_sup_right (Subgroup.subset_closure (by simp))
+  · exact Subgroup.mem_sup_right (Subgroup.subset_closure (by simp))
 
 @[expose] def uP : Equiv.Perm (Fin 10) := A6Models.tAdd
 @[expose] def vP : Equiv.Perm (Fin 10) :=

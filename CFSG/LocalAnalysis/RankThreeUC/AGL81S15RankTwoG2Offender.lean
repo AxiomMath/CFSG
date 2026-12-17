@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.SmithB42G2FMain
 public import CFSG.Quasithin.Vol2.Ch4Sec3L436InspFFG2
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15InnerStrict
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public section
 
@@ -40,7 +42,7 @@ theorem exists_g2AdjointEquiv (hn : 2 ≤ n) (hF : Fintype.card F = 2 ^ n)
     Nonempty (↥L ≃* ↥(CFSG.Blueprint.Chevalley.adjointGroup .G2 F)) := by
   classical
   have hNatF : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card]; exact hF
-  have : CharP F 2 := CFSG.Quasithin.B42G2Id.charP_two_of_card hNatF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hNatF
   obtain ⟨ψ, -, hsurj, hker⟩ :=
     CFSG.Quasithin.B42G2Id.exists_adjointGroup_hom_cayleyGroup (K := F) hNatF hn
   have hZadj : Subgroup.center ↥(CFSG.Blueprint.Chevalley.adjointGroup .G2 F) = ⊥ :=
@@ -58,7 +60,7 @@ theorem g2_relIndex_innerPart_le_two (h : InnerCtx L B) (hn : 2 ≤ n)
     (innerPart L B).relIndex B ≤ 2 := by
   classical
   have hNatF : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card]; exact hF
-  have : CharP F 2 := CFSG.Quasithin.B42G2Id.charP_two_of_card hNatF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hNatF
   have hBN : B ≤ Subgroup.normalizer (L : Set K) := by
     rw [Subgroup.normalizer_eq_top_iff.mpr h.normal_L]
     exact le_top
@@ -199,9 +201,9 @@ theorem g2_offender_facts_of_natural (hn : 2 ≤ n) (hF : Fintype.card F = 2 ^ n
     calc 3 ≤ 4 := by norm_num
       _ = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-  obtain ⟨c, hc0, hc1⟩ := CFSG.Quasithin.B42G2Id.exists_ne_zero_ne_one_of_three_le (K := F) h3
+  obtain ⟨c, hc0, hc1⟩ := exists_ne_zero_ne_one_of_three_le (K := F) h3
   let ε : ↥⁅quasithinG2 F, quasithinG2 F⁆ ≃* ↥(cayleyGroup F) :=
-    MulEquiv.subgroupCongr (CFSG.Quasithin.Vol2.Ch11.G2Q8.g2Derived_eq hc0 hc1)
+    MulEquiv.subgroupCongr (Vol2.KGNat.commutator_quasithinG2_eq hc0 hc1)
   let lm : (Y ≃ₗ[ZMod 2] Y) →* MulAut (Multiplicative Y) := linearEquivToMulAut Y
   let H : Subgroup (MulAut (Multiplicative Y)) := π.range.map lm
   let gamToSub : (FFModel.zornQ ⁅quasithinG2 F, quasithinG2 F⁆).Gam →
@@ -337,7 +339,7 @@ theorem core_inner_g2 (h : InnerCtx L B) (hn : 2 ≤ n) (hF : Fintype.card F = 2
   classical
   have := hd.nontrivial
   have hNatF : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card]; exact hF
-  have : CharP F 2 := CFSG.Quasithin.B42G2Id.charP_two_of_card hNatF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hNatF
   have hperf : commutator ↥L = ⊤ := h.quasi.1
   have hZbot : Subgroup.center ↥L = ⊥ := by
     have hmap : (Subgroup.center ↥L).map (e : ↥L →* ↥(quasithinG2 F)) = ⊥ := by

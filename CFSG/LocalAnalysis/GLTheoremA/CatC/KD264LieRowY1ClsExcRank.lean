@@ -9,17 +9,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.KD264Lie
 
 open CFSG.Yardstones.Md0ec50421ce4
 
-theorem pRank_three_top_le_two_of_rankLE2 {K : Type} [Group K] [Finite K]
-    (h : CFSG.LieType.SeitzGeneration.RankLE2 3 K) : CFSG.Open.pRank 3 (⊤ : Subgroup K) ≤ 2 := by
-  refine csSup_le' ?_
-  rintro k ⟨E, -, hE, hk⟩
-  have h9 := h E hE
-  rw [hk] at h9
-  by_contra hc
-  have h27 : 3 ^ 3 ≤ 3 ^ k := Nat.pow_le_pow_right (by norm_num) (by omega)
-  norm_num at h9 h27
-  omega
-
 theorem pRank_three_top_le_zero_of_not_dvd {K : Type} [Group K] [Finite K] (h : ¬ 3 ∣ Nat.card K) :
     CFSG.Open.pRank 3 (⊤ : Subgroup K) ≤ 0 := by
   refine csSup_le' ?_

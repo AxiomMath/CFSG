@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977StandardCyclic
 public import CFSG.HardMathSupport.Curtis.Proving.ToralQuotient
 public import CFSG.LocalAnalysis.AGLEmbedding.SPLMSide
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -164,7 +165,7 @@ theorem exists_splAutData {Y : Type} [Group Y] [Finite Y] (L : Subgroup Y) [Grou
     · obtain ⟨a, rfl⟩ := hx
       exact hpowβ a
   have hcard : Nat.card β.range = p ^ 4 := by
-    rw [← hidx, ← card_quotient_eq_relIndex T X, ← hker]
+    rw [← hidx, ← card_section T X, ← hker]
     exact (Nat.card_congr (QuotientGroup.quotientKerEquivRange β).toEquiv).symm
   refine ⟨β.range, α ⟨u, hu⟩, α ⟨c, hcN⟩, ?_⟩
   refine ⟨hp, hp2, hr, hdvd, hndvd, hE, hcard, ?_, ?_, ?_, ?_, ?_, ?_, isSolvable_autFix hu hsolv⟩

@@ -20,7 +20,7 @@ theorem originalWitnessExcludesEvenSymplecticFour_holds
   have : Fact p.Prime := ⟨hp⟩
   have hTL : T ≤ normalizer (L : Set G) := h.t_le.trans h.eq_normalizer.le
   have hLX : normalizer (L : Set G) ≤ normalizer (X : Set G) := by
-    have h1 := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map
       (X.subgroupOf L)
     rwa [map_subgroupOf_eq_of_le hXL] at h1
   have hTX : T ≤ normalizer (X : Set G) := hTL.trans hLX
@@ -45,7 +45,7 @@ theorem originalWitnessExcludesEvenSymplecticFour_holds
       intro d hd
       have hdN : (d : G) ∈ normalizer (X : Set G) :=
         (sup_le le_normalizer hTX) (mem_subgroupOf.mp hd)
-      have h1 := NQRigid.mem_normalizer_subgroupOf_of d.2 hdN
+      have h1 := mem_normalizer_subgroupOf_of d.2 hdN
       exact h1
     have hX'K : X.subgroupOf Y ≤ K.subgroupOf Y :=
       fun x hx => mem_subgroupOf.mpr (hXK (mem_subgroupOf.mp hx))
@@ -69,7 +69,7 @@ theorem originalWitnessExcludesEvenSymplecticFour_holds
         (normalizerFrattiniConj (X.subgroupOf Y))) := by
       rw [hQ]
       intro hc
-      exact hnc' ((NQRigid.isCyclic_congr (NQRigid.imageEquivSubgroupOf hXY hTY hTX)).mp hc)
+      exact hnc' ((MulEquiv.isCyclic (NQRigid.imageEquivSubgroupOf hXY hTY hTX)).mp hc)
     exact (NQRigid.stmtNoncyclicLocalSylowFourEven_holds ↥Y p hp hp5 ((X ⊔ T).subgroupOf Y) Q
       hQD (K.subgroupOf Y) (X.subgroupOf Y) hX'D hX'Dn hX'K hX'A hnc hZ').1 f hf hmodel'
   set ψ : ↥L →* MulAut ((X ⧸ CFSG.pCore 2 X) ⧸ frattini (X ⧸ CFSG.pCore 2 X)) :=

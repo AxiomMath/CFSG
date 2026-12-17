@@ -1,8 +1,13 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HexaOrbCert
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Step46
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Cent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.LocalComp.HexaCheck
+import Certificates.Kernel.LocalComp.HexaOrb
+public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4HexaOrbTests
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -65,7 +70,7 @@ theorem mem_or_mem_of_mul_self_eq_one (hF : Frame G A A R g E F) (hL : TypeL34 (
     have hcK : (c : G) ∈ centralizer (A : Set G) := mem_centralizer_iff.mpr fun a ha =>
       congrArg Subtype.val (mem_center_iff.mp hc ⟨a, ha⟩)
     refine mem_of_mem_centralizer_of_isPGroup hR c.2 hcK
-      (AS76b.isPGroup_zpowers_of_pow_eq_one (n := 1) ?_)
+      (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) ?_)
     rw [pow_one, pow_two]
     exact congrArg Subtype.val hcc
   have himg : ∀ Y : Subgroup G, Y ≤ A → IsElemAbelian 2 Y → Nat.card Y = 64 → R ≤ Y →
@@ -73,12 +78,12 @@ theorem mem_or_mem_of_mul_self_eq_one (hF : Frame G A A R g E F) (hL : TypeL34 (
     intro Y hYA hYe hY64 hRY hYEF
     have hYK : Y ⊓ centralizer (A : Set G) = R :=
       hR.eq_of_le (le_inf hRY hR.le) inf_le_right
-        ((isPGroup_two_of_isElemAbelian hYe).to_le inf_le_left)
+        ((LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hYe).to_le inf_le_left)
     have h16 : Nat.card ((Y.subgroupOf A).map φ) = 16 := by
-      have h1 := card_eq_card_inf_ker_mul_card_map φ (Y.subgroupOf A)
+      have h1 := card_eq_mul_card_map φ (Y.subgroupOf A)
       rw [hφk, Nat.card_congr (subgroupOfEquivOfLe hYA).toEquiv] at h1
       have h2 : Nat.card (Y.subgroupOf A ⊓ center ↥A : Subgroup ↥A) = 4 := by
-        rw [← card_map_of_injective A.subtype_injective, map_subgroupOf_inf_center hYA, hYK,
+        rw [← card_map_of_injective A.subtype_injective, map_inf_center_eq hYA, hYK,
           hF.cardR]
       rw [h2, hY64] at h1
       omega
@@ -254,7 +259,7 @@ theorem sec4FusionEF_of_check
     exact absurd hx2 (by norm_num)
   have hRA : R ≤ A := (h16 G A R g E F hset.frame hset.even).1
   obtain ⟨hQE, hQF, hcent, -⟩ := sec4Q_qe h44 hQ
-  have horb := Hexa.hexaOrb_facts hexa_check ho
+  have horb := Hexa.hexaOrb_facts CertificateChecks.KernelLC.HexaCheck.hexaCheck_true ho
   rcases mem_or_mem_of_mul_self_eq_one hset.frame hset.type hRA hx hxx with hxE | hxF
   · exact conj_z_or_mem_of_mem hexaFacts horb hNX hQ hcent (Or.inl rfl) hQE hxE hx1
   · exact conj_z_or_mem_of_mem hexaFacts horb hNX hQ hcent (Or.inr rfl) hQF hxF hx1
@@ -262,6 +267,6 @@ theorem sec4FusionEF_of_check
 theorem sec4FusionEF_of
     (h16 : Step16) (h44 : Step44ii) (hNX : Sec4NXModel) :
     Sec4FusionEF :=
-  sec4FusionEF_of_check Hexa.hexaOrb_check h16 h44 hNX
+  sec4FusionEF_of_check CertificateChecks.KernelLC.HexaOrb.hexaOrbCheck_eq h16 h44 hNX
 
 end CFSG.ComponentClassification.AS81

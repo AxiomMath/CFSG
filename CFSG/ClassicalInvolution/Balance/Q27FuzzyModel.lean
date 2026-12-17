@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Balance.BootstrapLayersFuzzyPair
 public import CFSG.ClassicalInvolution.Balance.Q27PairData
 public import CFSG.ClassicalInvolution.Balance.Q27ThreeD4Model
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -111,7 +112,7 @@ theorem isQuasisimple_range_of_sl2 {F : Type} [Field F] [Finite F] (h4 : 4 ≤ N
     CFSG.Open.IsQuasisimple ↥φ.range := by
   have hq : CFSG.Open.IsQuasisimple SL(2, F) := isQuasisimple_specialLinearGroup_two h4
   have hq' : CFSG.IsQuasisimple SL(2, F) := ModelFacts.native_isQuasisimple hq
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hq'
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hq'
     (MonoidHom.normal_ker φ).isSubnormal with h | h
   · exfalso
     apply hφ
@@ -121,7 +122,7 @@ theorem isQuasisimple_range_of_sl2 {F : Type} [Field F] [Finite F] (h4 : 4 ≤ N
     rw [MonoidHom.mem_ker.mp this]
     exact Subgroup.one_mem _
   · have hq'' := Quasisimple.central_quotient hq φ.ker h
-    exact Components.quasisimple_of_equiv (QuotientGroup.quotientKerEquivRange φ).symm hq''
+    exact Open.IsQuasisimple.of_mulEquiv (QuotientGroup.quotientKerEquivRange φ).symm hq''
 
 theorem not_long_of_member_image {n e : ℕ} (hadm : StatedLieAdmissible .trialityD4 n p e)
     (hf : 3 * e = f) {K₂ : Subgroup G} (hK₂a : K₂ ≤ Subgroup.centralizer ({a} : Set G))

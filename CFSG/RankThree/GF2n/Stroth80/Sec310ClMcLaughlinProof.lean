@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec310Stmt
 public import CFSG.ClassicalGroups.McLaughlin.Theorem
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -17,12 +18,6 @@ variable {K : Type} [Field K] {ι : Type} [Fintype ι] [DecidableEq ι]
 private theorem toLin_mulVec (g : GL ι K) (x : ι → K) :
     (Matrix.GeneralLinearGroup.toLin g : (ι → K) →ₗ[K] (ι → K)) x = (g : Matrix ι ι K) *ᵥ x :=
   rfl
-
-private theorem matrix_eq_of_mulVec_eq' (A B : Matrix ι ι K) (h : ∀ x, A *ᵥ x = B *ᵥ x) :
-    A = B := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single_one] using this
 
 private def dotLin (f : ι → K) : (ι → K) →ₗ[K] K where
   toFun x := f ⬝ᵥ x
@@ -54,9 +49,9 @@ private theorem det_toLin_eq (g : GL ι K) :
       (g : Matrix ι ι K).det := by
   rw [show (Matrix.GeneralLinearGroup.toLin g : (ι → K) →ₗ[K] (ι → K)) =
     Matrix.toLin' (g : Matrix ι ι K) from LinearMap.ext fun x => by
-      rw [Matrix.toLin'_apply]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       rfl]
-  exact LinearMap.det_toLin' _
+  exact Matrix.det_mulVecLin _
 
 private theorem mem_slCore_iff (g : GL ι K) :
     g ∈ CFSG.MatrixModel.slCore ι K ↔ (g : Matrix ι ι K).det = 1 := by

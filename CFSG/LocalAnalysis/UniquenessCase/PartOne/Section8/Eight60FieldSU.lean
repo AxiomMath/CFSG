@@ -241,20 +241,6 @@ private theorem testBlocksHomSU_injective {p f : ℕ} {K : Type} [Field K]
   obtain ⟨hA, hB⟩ := testBlocksHomSU_eq_one h hm hAB
   exact Prod.ext hA hB
 
-private theorem blockMat_map_SU {F F' : Type*} [Field F] [Field F'] (f : F →+* F') {m k i : ℕ}
-    (A : Matrix (Fin k) (Fin k) F) : (blockMat m i A).map f = blockMat m i (A.map f) := by
-  have hL : (blockSel F m k i).map f = blockSel F' m k i := by
-    ext a j
-    simp only [Matrix.map_apply, blockSel_apply]
-    split_ifs <;> simp
-  have hLt : ((blockSel F m k i)ᵀ).map f = (blockSel F' m k i)ᵀ := by
-    rw [Matrix.transpose_map, hL]
-  have hN : (A - 1).map f = A.map f - 1 := by
-    rw [Matrix.map_sub _ (map_sub f), Matrix.map_one _ (map_zero f) (map_one f)]
-  unfold blockMat
-  rw [Matrix.map_add _ (map_add f), Matrix.map_one _ (map_zero f) (map_one f), Matrix.map_mul,
-    Matrix.map_mul, hL, hLt, hN]
-
 private theorem map_blkSU {p f : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData p f K) {m k i : ℕ} (hk : i + k ≤ m)
     (φ : K →+* K) {s : ℕ} (A : StatedSU k (p ^ f) K)

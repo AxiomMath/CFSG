@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S5B512
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -29,7 +30,7 @@ theorem uSub_le_bSub_of_forall_normalizes_sel (h32 : S32) (h55 : S55)
   have hyp := h.hyp20
   have hb0 := h.critDist_pos
   have h32' := (h32 G M T L h).2.1
-  have hα : IsMVtx _ (baseA (puAmalgam h.le)) := isMVtx_baseA _
+  have hα : IsMVtx _ (baseA (puAmalgam h.le)) := PU.isMVtx_baseA _
   have hBy : ∀ y ∈ stab _ (baseA (puAmalgam h.le)),
       S5.uSub h.le L (y⁻¹ • δ) ≤ S5.bSub h.le L (baseA _) →
         S5.uSub h.le L δ ≤ S5.bSub h.le L (baseA _) := by
@@ -59,9 +60,9 @@ theorem uSub_le_bSub_of_forall_normalizes_sel (h32 : S32) (h55 : S55)
     have hJn : S5.rconj g (S5.jOff h.le L (2 ^ k) (baseA (puAmalgam h.le)) (baseB _)) ≤
         Subgroup.normalizer ((ZM _ (g⁻¹ • δ) ⊔ XM _ (baseA (puAmalgam h.le)) :
           Subgroup _) : Set _) :=
-      le_normalizer_sup (h1.trans ((qv_le_stab_of_adj _ hβ₁α₁).trans
+      A1a.le_normalizer_sup (h1.trans ((qv_le_stab_of_adj _ hβ₁α₁).trans
         (stab_le_normalizer_zm _ _))) (h1.trans ((qv_le_stab_of_isMVtx _ hyp
-          (isMVtx_baseA _) hαβ₁).trans (stab_le_normalizer_xm _ _)))
+          (PU.isMVtx_baseA _) hαβ₁).trans (stab_le_normalizer_xm _ _)))
     have hZn₂ : S5.rconj x⁻¹ (S5.zHat _ (baseA (puAmalgam h.le)) α') ≤
         Subgroup.normalizer ((ZM _ (g⁻¹ • δ) ⊔ XM _ (baseA (puAmalgam h.le)) :
           Subgroup _) : Set _) := by
@@ -69,10 +70,10 @@ theorem uSub_le_bSub_of_forall_normalizes_sel (h32 : S32) (h55 : S55)
           (ZM _ (x⁻¹ • g⁻¹ • δ) ⊔ XM _ (baseA (puAmalgam h.le))).map
             (MulAut.conj x).toMonoidHom := by
         rw [Subgroup.map_sup, ← zm_smul, smul_inv_smul, hxX]
-      rw [rconj_eq_map, inv_inv, hW, normalizer_map_conj, map_conj_le_map_conj_iff]
+      rw [rconj_eq_map, inv_inv, hW, burnsideJ4NP_normalizer_map_conj, map_conj_le_map_conj_iff]
       exact hn₂
     have hall := hc6.trans (sup_le (sup_le hJn hn₁) hZn₂)
-    have hZB := le_bSub_of_xm h hb h32' (isMVtx_baseA _) hdα₁ (zm_le_xm _ hyp hb0 hα₁)
+    have hZB := le_bSub_of_xm h hb h32' (PU.isMVtx_baseA _) hdα₁ (zm_le_xm _ hyp hb0 hα₁)
       (zm_le_vv_of_dist hα₁ hdα₁.le) hall
     exact hBy g hg ((uSub_le_zm h.le _).trans hZB)
   ·
@@ -97,7 +98,7 @@ theorem uSub_le_bSub_of_forall_normalizes_sel (h32 : S32) (h55 : S55)
       qv_le_stab_of_adj _ hβ₁α₁
     have hTn : Qv _ (g⁻¹ • baseB (puAmalgam h.le)) ≤ Subgroup.normalizer
         ((ZM _ (g⁻¹ • δ) ⊔ XM _ (baseA (puAmalgam h.le)) : Subgroup _) : Set _) :=
-      le_normalizer_sup (hT₁α₁.trans (stab_le_normalizer_zm _ _))
+      A1a.le_normalizer_sup (hT₁α₁.trans (stab_le_normalizer_zm _ _))
         (hT₁.trans (stab_le_normalizer_xm _ _))
     have hall : stab _ (baseA (puAmalgam h.le)) ≤ Subgroup.normalizer
         ((ZM _ (g⁻¹ • δ) ⊔ XM _ (baseA (puAmalgam h.le)) : Subgroup _) : Set _) := by
@@ -122,7 +123,7 @@ theorem s512chain_sel (h32 : S32) (h55 : S55) (h58 : S58) (h : PUHyp M T L)
   have hyp := h.hyp20
   have hb : 2 < critDist (puAmalgam h.le) := by omega
   have hd' : (puAmalgam h.le).treeGraph.dist (baseA _) α' = 4 := hc.2.1.trans hb4
-  have hα : IsMVtx _ (baseA (puAmalgam h.le)) := isMVtx_baseA _
+  have hα : IsMVtx _ (baseA (puAmalgam h.le)) := PU.isMVtx_baseA _
   have hβδ : (puAmalgam h.le).treeGraph.Adj (baseB _) (geo _ (baseA (puAmalgam h.le)) α' 2) := by
     have := adj_geo _ (u := baseA (puAmalgam h.le)) (w := α') (i := 1) (by omega)
     rwa [hαβ] at this
@@ -141,10 +142,10 @@ theorem s512chain_sel (h32 : S32) (h55 : S55) (h58 : S58) (h : PUHyp M T L)
   have hyα : y • baseA (puAmalgam h.le) = baseA _ := (mem_stab _).1 hy
   have hδM : IsMVtx _ (geo _ (baseA (puAmalgam h.le)) α' 2) :=
     isMVtx_geo_two _ hyp h.critDist_pos hc
-  have hμM : IsMVtx _ (y • geo _ (baseA (puAmalgam h.le)) α' 2) := (isMVtx_smul _ y _).2 hδM
+  have hμM : IsMVtx _ (y • geo _ (baseA (puAmalgam h.le)) α' 2) := (PU.isMVtx_smul _ y _).2 hδM
   have hdyα : (puAmalgam h.le).treeGraph.dist (baseA _)
       (y • geo _ (baseA (puAmalgam h.le)) α' 2) = 2 := by
-    have := dist_smul _ y (baseA (puAmalgam h.le)) (geo _ (baseA (puAmalgam h.le)) α' 2)
+    have := PU.dist_smul _ y (baseA (puAmalgam h.le)) (geo _ (baseA (puAmalgam h.le)) α' 2)
     rw [hyα] at this
     rw [this, hdδ]
   have hZQ : ZM _ (y • geo _ (baseA (puAmalgam h.le)) α' 2) ≤

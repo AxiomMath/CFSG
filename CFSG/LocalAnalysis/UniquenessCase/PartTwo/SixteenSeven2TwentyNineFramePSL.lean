@@ -22,15 +22,6 @@ theorem s16c167_isPSL_simpleCentreless {X : Type} [Group X] (h : IsPSL 3 2 1 X) 
     rw [SBc11.center_eq_bot_of_list (Or.inl h)] at hzc
     exact Subgroup.mem_bot.mp hzc
 
-theorem s16c167_isPSL_isPerfect {X : Type} [Group X] (h : IsPSL 3 2 1 X) : Group.IsPerfect X := by
-  have hs : IsSimpleGroup X := SBc11.isSimpleGroup_of_list (Or.inl h)
-  have := hs
-  refine TauCeti.IsSimpleGroup.isPerfect_of_not_isMulCommutative (fun hcomm => ?_)
-  have := hcomm
-  have hp : (Nat.card X).Prime := Group.is_simple_iff_prime_card.mp hs
-  rw [SBc11.card_of_isPSL_three_two h] at hp
-  norm_num at hp
-
 theorem s16c167_isPSL_even_card {X : Type} [Group X] (h : IsPSL 3 2 1 X) :
     Even (Nat.card X) := by
   rw [SBc11.card_of_isPSL_three_two h]

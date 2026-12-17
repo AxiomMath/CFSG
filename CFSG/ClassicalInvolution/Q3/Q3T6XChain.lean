@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3T6RChain
 public import CFSG.ClassicalInvolution.Q3.Q3T6XQuot
 public import CFSG.CharacterTheory.Semidihedral.Principal.FreeSixCharacterDefectFourSupport
 public import CFSG.ClassicalInvolution.Uniform.U4Class
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -44,10 +45,10 @@ theorem mem_actTriv_of_chain_min {J : Subgroup F} {t δ z v : F} (hJ : Mem3 J t)
   have hPle : P ≤ J := hPJ ▸ oddCoreOf_le_self J
   have hJn : ∀ m ∈ J, m ∈ Subgroup.normalizer (P : Set F) := fun m hm => by
     rw [← hPJ]
-    exact AscFusion.mem_normalizer_oddCoreOf_of_mem_normalizer' (Subgroup.le_normalizer hm)
+    exact Asc77.mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer hm)
   have hJ'n : ∀ m ∈ conjSub δ J, m ∈ Subgroup.normalizer (P : Set F) := fun m hm => by
     rw [← hPJ']
-    exact AscFusion.mem_normalizer_oddCoreOf_of_mem_normalizer' (Subgroup.le_normalizer hm)
+    exact Asc77.mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer hm)
   have hPδ : ∀ p ∈ P, δ * p * δ⁻¹ ∈ P := by
     have hδC : δ ∈ Subgroup.centralizer ({t} : Set F) :=
       Subgroup.mem_centralizer_singleton_iff.mpr hδt.symm
@@ -287,7 +288,7 @@ theorem fusion_chain_contradiction_min {S : Set F} (hB : BstarOn F S) (hSy : Sym
       _ = z * (v * v) := by group
   obtain ⟨hδ2, hnδ, hδvδ⟩ := AscFusion.kappa_delta_facts hz2 hvz hκ2 hκn hcomm
   have hκ4 : orderOf κ = 4 :=
-    AscFusion.orderOf_eq_four_of_sq_eq hz2 (hK.isUniqueInvolution).ne_one hκ2
+    orderOf_eq_four_of_sq_eq hz2 (hK.isUniqueInvolution).ne_one hκ2
   have hκδ : κ * (κ * (v⁻¹ * κ * v)) = (κ * (v⁻¹ * κ * v)) * κ := by
     conv_lhs => rw [hcomm]
     group
@@ -323,14 +324,14 @@ theorem core_four_min {S : Set F} (hS : ∀ x ∈ S, ∀ g : F, g * x * g⁻¹ �
   obtain ⟨κ, hκK, hκ2, hκn, hcomm⟩ := exists_kappa hK hv4 hvz hv hvK hnt
   obtain ⟨a, haK, b, hbK', ha2, hb2, hab, hat⟩ :=
     exists_twin_product hK hJ hne hvJ hv4 hvz hvK hv
-  have hvK'' : conjSub v⁻¹ K ≠ K := conjSub_inv_ne hv
+  have hvK'' : conjSub v⁻¹ K ≠ K := A7Core.conjSub_inv_ne hv
   obtain ⟨hK'mem, -, -, -⟩ := hK.twin_facts_conj (inv_comm_of_comm hvz) hvK''.symm
   have hκ'K' : v⁻¹ * κ * v ∈ conjSub v⁻¹ K := by
     have := conj_mem_conjSub (n := v⁻¹) hκK
     rwa [inv_inv] at this
   have hκ'2 : (v⁻¹ * κ * v) * (v⁻¹ * κ * v) = z := by
     calc (v⁻¹ * κ * v) * (v⁻¹ * κ * v) = v⁻¹ * (κ * κ) * v := by group
-      _ = z := by rw [hκ2, conj_eq_of_comm hvz]
+      _ = z := by rw [hκ2, conj_eq_of_commute hvz]
   obtain ⟨w, hw⟩ := exists_conj_of_twin_pairs hK hK'mem hvK''.symm haK hκK hbK' hκ'K' ha2 hb2 hab
     hκ2 hκ'2 hcomm
   rw [hat] at hw

@@ -46,14 +46,6 @@ theorem coe_tauHat (ε : k ≃+* k) (κ : kˣ) (N : Matrix.SpecialLinearGroup (F
     ((tauHat ε κ N : Matrix.SpecialLinearGroup (Fin 2) k) : Matrix (Fin 2) (Fin 2) k) =
       tauMat ε κ (N : Matrix (Fin 2) (Fin 2) k) := rfl
 
-theorem sl2U_coe (c : k) :
-    ((sl2Upper c : Matrix.SpecialLinearGroup (Fin 2) k) : Matrix (Fin 2) (Fin 2) k) =
-      !![1, c; 0, 1] := rfl
-
-theorem sl2L_coe (c : k) :
-    ((sl2Lower c : Matrix.SpecialLinearGroup (Fin 2) k) : Matrix (Fin 2) (Fin 2) k) =
-      !![1, 0; c, 1] := rfl
-
 theorem tauHat_upper (ε : k ≃+* k) (κ : kˣ) (a : k) :
     tauHat ε κ (sl2Upper a) = sl2Lower ((κ : k) * ε a) := by
   apply Subtype.ext
@@ -127,12 +119,6 @@ theorem tauMat_fixed_aux (ε : k ≃+* k) {κ : kˣ} {t : k} (ht : t ≠ 0) (hκ
   fin_cases i <;> fin_cases j <;>
     simp [map_add, map_mul, map_div₀, map_neg, ha, hb, hc, hd, hεw, h2ε] <;>
     field_simp <;> ring
-
-theorem sl2Lower_inv' (a : k) : (sl2Lower a)⁻¹ = sl2Lower (-a) := by
-  refine inv_eq_of_mul_eq_one_right (Subtype.ext ?_)
-  simp only [Matrix.SpecialLinearGroup.coe_mul, sl2L_coe, Matrix.mul_fin_two]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
 
 theorem tauHat_phi (ε : k ≃+* k) {κ t : kˣ} (hκ : (κ : k) = t * ε t) {w : k} (hw : w ≠ 0)
     (hεw : ε w = -w) (h2 : (2 : k) ≠ 0) (F : Subfield k) (hF : ∀ a ∈ F, ε a = a)

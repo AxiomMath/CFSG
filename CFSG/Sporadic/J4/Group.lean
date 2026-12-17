@@ -27,7 +27,7 @@ theorem a_coe : (a : GL (Fin 112) (ZMod 2)) = gA := Subtype.coe_mk _ _
 theorem b_coe : (b : GL (Fin 112) (ZMod 2)) = gB := Subtype.coe_mk _ _
 
 theorem closure_ab : Subgroup.closure ({a, b} : Set J) = ⊤ := by
-  have h := CFSG.Certificates.schreier_subtype_generators_generate
+  have h := Subgroup.closure_preimage_eq_top
     ({gA, gB} : Set (GL (Fin 112) (ZMod 2)))
   convert h using 2
   ext x

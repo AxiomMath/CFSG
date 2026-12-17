@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.Chevalley.CubicMonomialElementaryNine
 public import CFSG.RankThree.PartOne.KE.CTCasesE6Arith
 public import CFSG.RankThree.SteinbergR3EOrdinaryECrossPrimeParts
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public noncomputable section
 
@@ -60,7 +63,7 @@ theorem e8P4_ordProj_five {K : Type} [Field K] [Finite K]
   have hnd : ∀ y : ℤ, (y : ZMod 5) ≠ 0 → ¬ ((5 : ℕ) : ℤ) ∣ y := fun y hy hd =>
     hy ((ZMod.intCast_zmod_eq_zero_iff_dvd y 5).2 hd)
   have hqne : ∀ d : ℕ, ¬ 4 ∣ d → ordProj[5] (q ^ d - 1) = 1 := fun d hd =>
-    CTE6.ordProj_eq_one_of_not_dvd (fun h => hd ((CTE6.dvd_pow_sub_one_iff (by omega) hord).1 h))
+    ordProj_eq_one (fun h => hd ((LieType.SeitzGeneration.dvd_pow_sub_one_iff_orderOf (by omega) hord).1 h))
   have key8 : ordProj[5] (q ^ 8 - 1) = ordProj[5] (q * q + 1) :=
     CTE6.ordProj_eq_of_int_factor hn₀ (hN 8 (by norm_num))
       (R := ((q : ℤ) * (q : ℤ) - 1) * ((q : ℤ) ^ 4 + 1))
@@ -134,7 +137,7 @@ theorem e8P4_ordProj_five {K : Type} [Field K] [Finite K]
     have hR2n : R₂.natAbs ≠ 0 := Int.natAbs_ne_zero.2 hR20
     have h5R2 : ¬ 5 ∣ R₂.natAbs := fun h => hR₂nd (Int.natCast_dvd.2 h)
     rw [hNn, Int.natAbs_mul, Nat.ordProj_mul 5 hn₀ (mul_ne_zero (by norm_num) hR2n),
-      Nat.ordProj_mul 5 (by norm_num) hR2n, CTE6.ordProj_eq_one_of_not_dvd h5R2, mul_one,
+      Nat.ordProj_mul 5 (by norm_num) hR2n, ordProj_eq_one h5R2, mul_one,
       mul_comm]
     congr 1
     simp [Nat.factorization]

@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch4Sec1Lem412
 public import CFSG.Quasithin.Background.A4Local
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.CharTwo
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -18,13 +20,13 @@ theorem oTwoUpper_le_sup_of_le_sup {X A P : Subgroup G} (hXAP : X ≤ A ⊔ P)
     (hA : A ≤ Subgroup.normalizer (P : Set G)) (hPX : P ≤ X) :
     oTwoUpper X ≤ oTwoUpper (X ⊓ A) ⊔ P := by
   refine oTwoUpper_le_of_pow_mem fun x hx => ?_
-  obtain ⟨a, ha, p, hp, rfl⟩ := (mem_sup_of_le_normalizer hA).mp (hXAP hx)
+  obtain ⟨a, ha, p, hp, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hA).mp (hXAP hx)
   have haX : a ∈ X := by
     have := X.mul_mem hx (X.inv_mem (hPX hp))
     simpa using this
   obtain ⟨k, hk⟩ := exists_pow_mem_oTwoUpper (X ⊓ A) ⟨haX, ha⟩
   have hp' : a * p * a⁻¹ ∈ P := (Subgroup.mem_normalizer_iff.mp (hA ha) p).mp hp
-  obtain ⟨x', hx', he⟩ := exists_pow_mul_eq hp' (hA ha) (2 ^ k)
+  obtain ⟨x', hx', he⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hp' (hA ha) (2 ^ k)
   refine ⟨k, ?_⟩
   have e : a * p = a * p * a⁻¹ * a := by group
   rw [e, he]
@@ -41,18 +43,11 @@ theorem centralizerSection_eq_inf {K M X Z : Subgroup G} (hKM : K ≤ M) :
   · rintro ⟨hK, -, h1, h2, h3⟩
     exact ⟨hK, h1, h2, h3⟩
 
-omit [Finite G] in
-theorem normalizer_le_normalizer_of_char {C R : Subgroup G} (hCR : C ≤ R)
-    (hC : (C.subgroupOf R).Characteristic) :
-    Subgroup.normalizer (R : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-  have h := normalizer_le_normalizer_map_of_characteristic (H := R) (C.subgroupOf R)
-  rwa [Subgroup.map_subgroupOf_eq_of_le hCR] at h
-
 theorem CGS_le_of_isUniqueM {R X M : Subgroup G} (hU : IsUniqueM X M) (hR : IsPGroup 2 R)
     (hXR : X ≤ Subgroup.normalizer (R : Set G)) : CGS R ≤ M := by
   refine iSup_le fun C => iSup_le fun hCR => iSup_le fun hC => iSup_le fun hch => ?_
   exact isUniqueM_normalizer_le hU hC (hR.to_le hCR)
-    (hXR.trans (normalizer_le_normalizer_of_char hCR hch))
+    (hXR.trans (LocalAnalysis.UniquenessCase.UC22.F09.normalizer_le_normalizer_of_char hCR hch))
 
 omit [Finite G] in
 theorem coe_eq_inf_mul_of_eq_sup {X Y : Subgroup G} (hYX : Y ≤ X) (hX : X = Y ⊔ pCoreOf 2 X)
@@ -66,16 +61,6 @@ theorem coe_eq_inf_mul_self {X Y : Subgroup G} (hYX : Y ≤ X) :
   rw [inf_eq_right.mpr hYX,
     ← Subgroup.coe_mul_of_left_le_normalizer_right Y _ (le_normalizer_pCoreOf 2 Y),
     sup_eq_left.mpr (pCoreOf_le 2 Y)]
-
-omit [Finite G] in
-theorem isSylowTwoOf_top {T : Subgroup G} (hT : quasithinIsSylowTwo T) : IsSylowTwoOf T ⊤ :=
-  isSylowTwoOf_of_le hT le_top
-
-omit [Finite G] in
-theorem normalizer_pCoreOf_eq_of_isMaxTwoLocal [Finite G] {H : Subgroup G}
-    (hH : quasithinIsMaxTwoLocal H) : Subgroup.normalizer (pCoreOf 2 H : Set G) = H :=
-  hH.2 _ ⟨pCoreOf 2 H, pCoreOf_ne_bot_of_isTwoLocal hH.1, pCoreOf_isPGroup 2 H, rfl⟩
-    (le_normalizer_pCoreOf 2 H)
 
 namespace Hyp4_1_1
 
@@ -127,8 +112,8 @@ theorem lemma_4_1_4_two_core (h : Hyp4_1_1 G T M Mp) (hS : IsSigma M Mp Mm) {I :
   set M₁ := Mm ⊓ Subgroup.normalizer (R : Set G) with hM₁
   have hIM₁ : I ≤ M₁ := le_inf hI.1.1.1 (le_normalizer_pCoreOf 2 I)
   have hRM₁ : R ≤ M₁ ⊓ C := le_inf ((pCoreOf_le 2 I).trans hIM₁) hRC
-  obtain ⟨R₁, hR₁, hRR₁⟩ := exists_isSylowTwoOf_ge hRM₁ hR2
-  obtain ⟨Rp, hRp, hR₁Rp⟩ := exists_isSylowTwoOf_ge (hR₁.1.trans inf_le_right) hR₁.2.1
+  obtain ⟨R₁, hR₁, hRR₁⟩ := Loc442Q.exists_sylowTwo_ge hRM₁ hR2
+  obtain ⟨Rp, hRp, hR₁Rp⟩ := Loc442Q.exists_sylowTwo_ge (hR₁.1.trans inf_le_right) hR₁.2.1
   have hR₁N : R₁ ≤ Subgroup.normalizer (R : Set G) := hR₁.1.trans (inf_le_left.trans inf_le_right)
   have hR₁eq : Rp ⊓ Subgroup.normalizer (R : Set G) = R₁ := by
     refine le_antisymm ?_ (le_inf hR₁Rp hR₁N)
@@ -142,7 +127,7 @@ theorem lemma_4_1_4_two_core (h : Hyp4_1_1 G T M Mp) (hS : IsSigma M Mp Mm) {I :
     rw [hRRp]
     exact inf_le_right
   · have hlt : R < Rp := lt_of_le_of_ne (hRR₁.trans hR₁Rp) hRRp
-    obtain ⟨x, hxRp, hxN, hxR⟩ := exists_mem_normalizer_not_mem hRp.2.1 hlt
+    obtain ⟨x, hxRp, hxN, hxR⟩ := exists_mem_normalizer_ssub_twoGroup hRp.2.1 hlt
     have hxR₁ : x ∈ R₁ := by
       rw [← hR₁eq]
       exact ⟨hxRp, hxN⟩
@@ -205,9 +190,9 @@ theorem lemma_4_1_4_four_inf (h : Hyp4_1_1 G T M Mp) (hS : IsSigma M Mp Mm) {I H
   have hHpMp : Hp ≤ Mp := (oTwoUpper_le _).trans inf_le_left
   have hHpH : Hp ≤ H := (oTwoUpper_le _).trans inf_le_right
   have hHpHM : Hp ≤ H ⊓ M := le_inf hHpH (hHpMp.trans h.Mp_le)
-  have hHp : Hp = oTwoUpper Hp := (A4.oTwoUpper_oTwoUpper _).symm
+  have hHp : Hp = oTwoUpper Hp := (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' _).symm
   have hsub : IsSubnormal Hp (H ⊓ M) :=
-    subnormal_of_normal hHpHM (Subgroup.normal_subgroupOf_of_le_normalizer hHMn)
+    A3.subnormal_of_normal hHpHM (Subgroup.normal_subgroupOf_of_le_normalizer hHMn)
   have hCHMle : CHM ≤ H ⊓ M := centralizerSection_le_left _ _ _
   have hSylC : ∀ S, IsSylowTwoOf S CHM → S ≤ C := fun S hSs =>
     h.le_C_of_isSignalizer hHpMp hMpHp
@@ -232,17 +217,17 @@ theorem lemma_4_1_4_four_inf (h : Hyp4_1_1 G T M Mp) (hS : IsSigma M Mp Mm) {I H
     exact hHpO2 ⟨h2, h1⟩
   have hRHC : R ≤ H ⊓ C := le_inf ((pCoreOf_le 2 I).trans hIH) hRC
   by_contra hns
-  obtain ⟨S, hSs, hRS⟩ := exists_isSylowTwoOf_ge (hRHC.trans hHC) hR2
+  obtain ⟨S, hSs, hRS⟩ := Loc442Q.exists_sylowTwo_ge (hRHC.trans hHC) hR2
   have hRlt : R < S := lt_of_le_of_ne hRS fun e => hns (e ▸ hSs)
   have hSHC : S ≤ H ⊓ C := le_inf (hSs.1.trans (hCHMle.trans inf_le_left)) (hSylC S hSs)
   set H₁ := H ⊓ Mm ⊓ Subgroup.normalizer (R : Set G) with hH₁
   have hIH₁ : I ≤ H₁ := le_inf (le_inf hIH hI.1.1.1) (le_normalizer_pCoreOf 2 I)
   have hRH₁C : R ≤ H₁ ⊓ C := le_inf ((pCoreOf_le 2 I).trans hIH₁) hRC
-  obtain ⟨R₁, hR₁, hRR₁⟩ := exists_isSylowTwoOf_ge hRH₁C hR2
+  obtain ⟨R₁, hR₁, hRR₁⟩ := Loc442Q.exists_sylowTwo_ge hRH₁C hR2
   have hR₁HC : R₁ ≤ H ⊓ C :=
     le_inf (hR₁.1.trans (inf_le_left.trans (inf_le_left.trans inf_le_left)))
       (hR₁.1.trans inf_le_right)
-  obtain ⟨RH, hRH, hR₁RH⟩ := exists_isSylowTwoOf_ge hR₁HC hR₁.2.1
+  obtain ⟨RH, hRH, hR₁RH⟩ := Loc442Q.exists_sylowTwo_ge hR₁HC hR₁.2.1
   have hR₁N : R₁ ≤ Subgroup.normalizer (R : Set G) := hR₁.1.trans (inf_le_left.trans inf_le_right)
   have hRHeq : RH ⊓ Subgroup.normalizer (R : Set G) = R₁ := by
     refine le_antisymm ?_ (le_inf hR₁RH hR₁N)
@@ -252,7 +237,7 @@ theorem lemma_4_1_4_four_inf (h : Hyp4_1_1 G T M Mp) (hS : IsSigma M Mp Mm) {I H
       (inf_le_left.trans (hRH.1.trans (inf_le_right.trans hCMm)))) inf_le_right)
       (inf_le_left.trans (hRH.1.trans inf_le_right))
   have hRHs : IsSylowTwoOf RH CHM := by
-    obtain ⟨S', hS', hRHS'⟩ := exists_isSylowTwoOf_ge (hRH.1.trans hHC) hRH.2.1
+    obtain ⟨S', hS', hRHS'⟩ := Loc442Q.exists_sylowTwo_ge (hRH.1.trans hHC) hRH.2.1
     have hS'HC : S' ≤ H ⊓ C := le_inf (hS'.1.trans (hCHMle.trans inf_le_left)) (hSylC S' hS')
     have heq := (isSylowTwoOf_iff_maximal.mp hRH).2.2 S' hS'HC hS'.2.1 hRHS'
     rwa [le_antisymm heq hRHS'] at hS'
@@ -260,7 +245,7 @@ theorem lemma_4_1_4_four_inf (h : Hyp4_1_1 G T M Mp) (hS : IsSigma M Mp Mm) {I H
     refine lt_of_le_of_ne (hRR₁.trans hR₁RH) fun e => ?_
     rw [← e] at hRH
     exact hRlt.not_ge ((isSylowTwoOf_iff_maximal.mp hRH).2.2 S hSHC hSs.2.1 hRS)
-  obtain ⟨x, hxRH, hxN, hxR⟩ := exists_mem_normalizer_not_mem hRH.2.1 hRRH
+  obtain ⟨x, hxRH, hxN, hxR⟩ := exists_mem_normalizer_ssub_twoGroup hRH.2.1 hRRH
   have hxR₁ : x ∈ R₁ := by
     rw [← hRHeq]
     exact ⟨hxRH, hxN⟩
@@ -296,7 +281,7 @@ theorem lemma_4_1_4_four_inf (h : Hyp4_1_1 G T M Mp) (hS : IsSigma M Mp Mm) {I H
     have hyRH : y ∈ Subgroup.normalizer (RH : Set G) := by
       have hyMp : y ∈ Hp ⊔ pCoreOf 2 Mp := hMpHp ▸ hy.1
       obtain ⟨a, ha, o, ho, rfl⟩ :=
-        (mem_sup_of_le_normalizer (hHpMp.trans (h.Mp_le.trans h.le_normalizer_pCoreOf_Mp))).mp
+        (mem_sup_iff_mul_of_le_normalizer (hHpMp.trans (h.Mp_le.trans h.le_normalizer_pCoreOf_Mp))).mp
           hyMp
       have hoH : o ∈ H := by
         have := H.mul_mem (H.inv_mem (hHpH ha)) hy.2.1.1
@@ -321,7 +306,7 @@ theorem lemma_4_1_4_four (h : Hyp4_1_1 G T M Mp) (hS : IsSigma M Mp Mm) {I H : S
   have h4 := lemma_4_1_4_four_inf h hS hI hH hHM
   refine ⟨?_, h4⟩
   have hNR := lemma_4_1_4_two_normalizer h hS hI
-  obtain ⟨S, hSs, hRS⟩ := exists_isSylowTwoOf_ge
+  obtain ⟨S, hSs, hRS⟩ := Loc442Q.exists_sylowTwo_ge
     (h4.1.trans (centralizerSection_mono inf_le_left _ _)) (pCoreOf_isPGroup 2 I)
   have hle : S ⊓ Subgroup.normalizer (pCoreOf 2 I : Set G) ≤ pCoreOf 2 I := by
     refine (isSylowTwoOf_iff_maximal.mp h4).2.2 _ ?_ (hSs.2.1.to_le inf_le_left)
@@ -332,7 +317,7 @@ theorem lemma_4_1_4_four (h : Hyp4_1_1 G T M Mp) (hS : IsSigma M Mp Mm) {I H : S
   have hRS' : pCoreOf 2 I = S := by
     by_contra hne
     obtain ⟨x, hxS, hxN, hxR⟩ :=
-      exists_mem_normalizer_not_mem hSs.2.1 (lt_of_le_of_ne hRS hne)
+      exists_mem_normalizer_ssub_twoGroup hSs.2.1 (lt_of_le_of_ne hRS hne)
     exact hxR (hle ⟨hxS, hxN⟩)
   rw [hRS']
   exact hSs
@@ -349,7 +334,7 @@ theorem lemma_4_1_4_five (h : Hyp4_1_1 G T M Mp) (hS : IsSigma M Mp Mm) {I H : S
   obtain ⟨-, hHMn⟩ := lemma_4_1_4_three h hS hI.1.1 hH.1
   have hHpMp : Hp ≤ Mp := (oTwoUpper_le _).trans inf_le_left
   have hHpHM : Hp ≤ H ⊓ M := le_inf ((oTwoUpper_le _).trans inf_le_right) (hHpMp.trans h.Mp_le)
-  have hrad := (c1_2_four (A4.oTwoUpper_oTwoUpper _).symm hHpHM
+  have hrad := (c1_2_four (Vol2.Ch10.SecB.oTwoUpper_oTwoUpper' _).symm hHpHM
     (Subgroup.normal_subgroupOf_of_le_normalizer hHMn) h4 hI.1.1.2.2.2).2
   have he : H ⊓ M ⊓ Subgroup.normalizer (R : Set G) = H ⊓ Subgroup.normalizer (R : Set G) := by
     rw [inf_assoc, inf_eq_right.mpr hNR]
@@ -367,7 +352,7 @@ theorem lemma_4_1_4_six (h : Hyp4_1_1 G T M Mp) (hS : IsSigma M Mp Mm) {I H : Su
   have hIH₁ : InH I H₁ := ⟨hH.1.trans hHH₁, pCoreOf_ne_bot_of_isTwoLocal hH₁.1⟩
   obtain ⟨-, -, h5a, h5b⟩ := lemma_4_1_4_five h hS hI hIH₁ hH₁M
   have hc : CharTwo (H₁ ⊓ M) := by
-    refine charTwo_of_isTwoLocal_of_pCore_centralizer_le h.qtke.2.1 (isSylowTwoOf_top h.sylow)
+    refine charTwo_of_isTwoLocal_of_pCore_centralizer_le h.qtke.2.1 (U3.isSylowTwoOf_top_of_quasithin h.sylow)
       h.maxTwoLocal.1 h.T_le inf_le_right ?_
     intro x hx
     refine ⟨?_, (pCoreOf_le 2 M) hx.1⟩

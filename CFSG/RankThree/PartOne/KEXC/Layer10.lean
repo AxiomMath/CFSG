@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.KLAY10.Radical
 public import CFSG.RankThree.PartOne.KF.LayerTransfer
 public import CFSG.RankThree.PartOne.KF.FratRows
 public import CFSG.RankThree.PartOne.KF.LayerFrame
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -112,7 +113,7 @@ theorem kf1212LayerRow10 : KF1212LayerRow 10 := by
       have := congrArg Prod.snd h2
       simp only at this
       omega
-    · obtain ⟨e₃⟩ := exists_centerQuotient_mulEquiv (MulEquiv.subgroupCongr hKM)
+    · obtain ⟨e₃⟩ := nonempty_center_quot_mulEquiv (MulEquiv.subgroupCongr hKM)
       obtain ⟨e₄⟩ := exists_model_range_blk2 (K := K)
       exact ⟨eqv.trans (e₃.trans e₄)⟩
   set T₀ : Subgroup ↥(M10 K) := (A₀'.map ε).comap q with hT₀

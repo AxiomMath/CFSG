@@ -14,48 +14,6 @@ namespace CFSG.StandardType.RCKK1IIISU
 open CFSG.Assembly CFSG.Blueprint CFSG.StandardType CFSG.StandardType.RCKC1
   CFSG.StandardType.RCKK1IIISp CFSG.StandardType.LieOddCover
 
-private theorem rckSUasm_ker_comp_mk_le_center {K Jb : Type*} [Group K] [Group Jb]
-    (φ : K →* Jb) (hkerφ : φ.ker ≤ Subgroup.center K)
-    (hZ2 : Subgroup.center (K ⧸ Subgroup.center K) = ⊥) :
-    ((QuotientGroup.mk' (Subgroup.center Jb)).comp φ).ker ≤ Subgroup.center K := by
-  intro x hx
-  have hxφ : φ x ∈ Subgroup.center Jb := by
-    have hx' : (QuotientGroup.mk' (Subgroup.center Jb)) (φ x) = 1 := hx
-    exact (QuotientGroup.eq_one_iff (N := Subgroup.center Jb) (φ x)).mp hx'
-  rw [Subgroup.mem_center_iff] at hxφ
-  have hmkx : (QuotientGroup.mk' (Subgroup.center K)) x ∈
-      Subgroup.center (K ⧸ Subgroup.center K) := by
-    rw [Subgroup.mem_center_iff]
-    intro q
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center K) q
-    have hcomm : x * y * x⁻¹ * y⁻¹ ∈ Subgroup.center K := by
-      apply hkerφ
-      rw [MonoidHom.mem_ker]
-      simp only [map_mul, map_inv]
-      rw [(hxφ (φ y)).symm]
-      group
-    have h1 : (QuotientGroup.mk' (Subgroup.center K)) (x * y * x⁻¹ * y⁻¹) = 1 :=
-      (QuotientGroup.eq_one_iff (N := Subgroup.center K) _).mpr hcomm
-    have h1' : (QuotientGroup.mk' (Subgroup.center K)) x *
-        (QuotientGroup.mk' (Subgroup.center K)) y *
-        ((QuotientGroup.mk' (Subgroup.center K)) x)⁻¹ *
-        ((QuotientGroup.mk' (Subgroup.center K)) y)⁻¹ = 1 := by
-      simpa only [map_mul, map_inv] using h1
-    have key : (QuotientGroup.mk' (Subgroup.center K)) x *
-        (QuotientGroup.mk' (Subgroup.center K)) y =
-        ((QuotientGroup.mk' (Subgroup.center K)) x *
-          (QuotientGroup.mk' (Subgroup.center K)) y *
-          ((QuotientGroup.mk' (Subgroup.center K)) x)⁻¹ *
-          ((QuotientGroup.mk' (Subgroup.center K)) y)⁻¹) *
-          ((QuotientGroup.mk' (Subgroup.center K)) y *
-          (QuotientGroup.mk' (Subgroup.center K)) x) := by group
-    rw [key, h1', one_mul]
-  rw [hZ2, Subgroup.mem_bot] at hmkx
-  rw [Subgroup.mem_center_iff]
-  intro y
-  exact (Subgroup.mem_center_iff.mp
-    ((QuotientGroup.eq_one_iff (N := Subgroup.center K) x).mp hmkx)) y
-
 theorem rckRowK1IIISU_holds
     (hcov : GGLieOddCover) : RCKRowK1IIISU := by
   intro Jb _ _ hodd hmark
@@ -78,7 +36,7 @@ theorem rckRowK1IIISU_holds
   let ψ : SUG k →* Jb ⧸ Subgroup.center Jb := (QuotientGroup.mk' (Subgroup.center Jb)).comp φ
   have hψsurj : Function.Surjective ψ := (QuotientGroup.mk'_surjective _).comp hsurj
   have hψker : ψ.ker = Subgroup.center (SUG k) := by
-    refine le_antisymm (rckSUasm_ker_comp_mk_le_center φ hker hZ2) ?_
+    refine le_antisymm (rckBP_ker_comp_mk_le_center φ hker hZ2) ?_
     intro z hz
     rw [MonoidHom.mem_ker]
     have hzc : ψ z ∈ Subgroup.center (Jb ⧸ Subgroup.center Jb) := by

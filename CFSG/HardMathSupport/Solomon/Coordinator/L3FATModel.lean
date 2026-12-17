@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3AGap
 public import CFSG.Quasithin.Background.A318PL3Lin
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -42,7 +44,7 @@ theorem exists_autModel {Y : Type} [Group Y] [Finite Y] (hY : CFSG.Open.IsQuasis
         centerDescend Y α = 1) := by
   rcases hε with hL | hU
   · obtain ⟨F, _, hfin, e, σ, γ, he⟩ := fieldAutPSL3_data hL
-    have := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic F
+    have := fieldAut_isCyclic F
     refine ⟨projectiveSL 3 F, inferInstance, e.trans (γ⁻¹ : MulAut (projectiveSL 3 F)),
       stdPinnedPSL 3 F, goodPinned_psl F, F ≃+* F, inferInstance, this, fieldAut 3 F,
       fun β k hk => ?_, ⟨σ, ?_⟩, fun α hα hin => ?_⟩
@@ -50,19 +52,19 @@ theorem exists_autModel {Y : Type} [Group Y] [Finite Y] (hY : CFSG.Open.IsQuasis
         (CFSG.Quasithin.A318P.mem_semilinear_of_orderOf_three_pow hk)
       exact ⟨conjAut 3 F A, by
         rw [stdPinnedPSL_inndiag]; exact conjAut_mem_linearAutGroup A, σ', hA⟩
-    · rw [congr_trans', he, congr_self]
+    · rw [congr_trans_apply, he, mulAut_congr_eq]
       group
     · exact descend_eq_one_of_inndiag_field_model _ _ (goodPinned_psl F) hin hα
   · obtain ⟨p, f, F, _, hF, e, σ, γ, hodd, he⟩ := fieldAutPSU3_data hU
     have hfin := hF.finite
     have hq : 2 < p ^ f := two_lt_pow_of_quasisimple hY hF e
-    have := CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic F
+    have := fieldAut_isCyclic F
     refine ⟨unitaryPSU hF 3, inferInstance, e.trans (γ⁻¹ : MulAut (unitaryPSU hF 3)),
       stdPinnedPSU3 hF, goodPinned_psu hF hq, F ≃+* F, inferInstance, this, psuField hF,
       fun β k hk => ?_, ⟨σ, ?_⟩, fun α hα hin => ?_⟩
     · obtain ⟨A, σ', hA⟩ := exists_psuConj_mul_psuField hq β
       exact ⟨psuConj hF A, ⟨A, rfl⟩, σ', hA⟩
-    · rw [congr_trans', he, congr_self]
+    · rw [congr_trans_apply, he, mulAut_congr_eq]
       group
     · exact descend_eq_one_of_inndiag_field_model _ _ (goodPinned_psu hF hq) hin hα
 

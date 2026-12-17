@@ -4,6 +4,8 @@ module
 public import CFSG.Sporadic.Co1.Module.OddFactsBase1
 
 public import CFSG.Sporadic.Co1.Module.OddBuild
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -66,7 +68,7 @@ theorem rho3_facts
       ∀ g ∈ Subgroup.centralizer ({rho3} : Set NativeSporadic.Co1),
       g ∈ Subgroup.centralizer ({z * sRep k * z⁻¹} : Set NativeSporadic.Co1) →
       (∀ v : Vec24, rho3 • v = v → (z * sRep k * z⁻¹) • v = v → g • v = v) → g = 1) := by
-  have := finite_co1
+  have := CFSG.Sporadic.Co1.Module.finite_co1
   obtain ⟨C, hω, hρ, hs, hZn, ho, hd⟩ := exists_cert hC
   refine ⟨?_, ?_, ?_⟩
   · intro s hconj hne hodd ⟨v, hv, h1, h2⟩

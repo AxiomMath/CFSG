@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.P4InspectStmt
 public import CFSG.Quasithin.Background.P4InspSpA6
 public import CFSG.Quasithin.Background.P4InspSpRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Properties
 
 public section
 
@@ -21,7 +23,7 @@ theorem p4inspsp_s5_case [Finite U] (hd : Module.finrank (ZMod 2) U = 4) {M K A 
     (e : ↥M ≃* Equiv.Perm (Fin 5)) (hAM : A ≤ M) (hA : IsL24ModuleFor A) (hKM : K ≤ M)
     (hnorm : ∀ m ∈ M, ∀ k ∈ K, m * k * m⁻¹ ∈ K) (hirr : IsIrr K ⊤)
     (hperf : Group.IsPerfect ↥K) : IsSimpleGroup ↥K ∧ IsL24ModuleFor K := by
-  have : Finite (GLV U) := p4inspsp_finite_glv
+  have : Finite (GLV U) := SzG11S.M12Vec.finite_glv
   let ι : Equiv.Perm (Fin 5) →* GLV U := M.subtype.comp e.symm.toMonoidHom
   have hι : Function.Injective ι := Subtype.val_injective.comp e.symm.injective
   have hMrange : M ≤ ι.range := fun m hm => ⟨e ⟨m, hm⟩, by simp [ι]⟩
@@ -34,7 +36,7 @@ theorem p4inspsp_s5_case [Finite U] (hd : Module.finrank (ZMod 2) U = 4) {M K A 
   have : IsSimpleGroup ↥(Subgroup.map ι (alternatingGroup (Fin 5))) :=
     p4inspsp_isSimpleGroup_map_alt (by norm_num) ι hι
   have hKeq : K = Subgroup.map ι (alternatingGroup (Fin 5)) :=
-    p4inspsp_eq_of_normalized hKP (fun p hp k hk => hnorm p (hPM hp) k hk)
+    eq_of_normalized_of_simple hKP (fun p hp k hk => hnorm p (hPM hp) k hk)
       (p4inspsp_ne_bot hirr (by omega))
   obtain ⟨⟨eA⟩, hω⟩ := hA
   have hA5perf : Group.IsPerfect ↥(alternatingGroup (Fin 5)) :=
@@ -64,7 +66,7 @@ theorem inspectSpCase : InspectSpCase := by
   have hdim : 2 < Module.finrank (ZMod 2) U := hdata.dim
   have : FiniteDimensional (ZMod 2) U := Module.Finite.of_finite
   have heven : Even (Module.finrank (ZMod 2) U) :=
-    CFSG.ComponentClassification.CatalogueBAlternatingIsometry.even_finrank f hsymp.1
+    even_finrank_of_alt_nondegenerate f hsymp.1
       (P4InspSp.p4inspsp_nondeg hsymp)
   have hcases : Module.finrank (ZMod 2) U = 4 ∨ 6 ≤ Module.finrank (ZMod 2) U := by
     obtain ⟨k, hk⟩ := heven
@@ -75,7 +77,7 @@ theorem inspectSpCase : InspectSpCase := by
       hdata.K_perf
     exact ⟨hs, fun _ => Or.inr (Or.inr (Or.inl hmod))⟩
   · have : IsSimpleGroup ↥(spSub f) := P4InspSp.p4inspsp_isSimpleGroup_spSub hsymp h6
-    have hKeq : K = spSub f := P4InspSp.p4inspsp_eq_of_normalized hdata.K_le hdata.K_norm
+    have hKeq : K = spSub f := eq_of_normalized_of_simple hdata.K_le hdata.K_norm
       (P4InspSp.p4inspsp_ne_bot hdata.K_irr (by omega))
     subst hKeq
     exact ⟨inferInstance, fun hsqt => absurd hsqt (P4InspSp.p4inspsp_not_sqt_spSub hsymp h6)⟩

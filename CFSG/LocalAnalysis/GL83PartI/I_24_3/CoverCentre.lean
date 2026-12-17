@@ -32,7 +32,7 @@ theorem coprime_card_primeCentre [Finite K] [Fact p.Prime] :
 theorem pCore_le_center [Finite K] [Fact p.Prime] (hq : CFSG.Open.IsQuasisimple K) :
     CFSG.pCore p K ≤ Subgroup.center K := by
   have hn : (CFSG.pCore p K).Normal := CFSG.pCore_normal
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq
+  rcases CFSG.LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq
     (CFSG.pCore p K) with h | h
   · exact h
   · exfalso
@@ -45,7 +45,7 @@ theorem pCore_le_center [Finite K] [Fact p.Prime] (hq : CFSG.Open.IsQuasisimple 
 theorem exists_mul_eq_of_mem_center [Finite K] [Fact p.Prime] {z : K}
     (hz : z ∈ Subgroup.center K) :
     ∃ a ∈ CFSG.pCore p K, ∃ n ∈ primeCentre p K, a * n = z := by
-  have htop := CFSG.nilpotent_top_le_pCore_sup_pPrimeCore (Q := ↥(Subgroup.center K)) (p := p)
+  have htop := CFSG.GorensteinWalter.top_le_pCore_sup_pPrimeCore (Q := ↥(Subgroup.center K)) (p := p)
     inferInstance
   obtain ⟨a, ha, b, hb, hab⟩ := Subgroup.mem_sup_of_normal_right.1
     (htop (Subgroup.mem_top (⟨z, hz⟩ : ↥(Subgroup.center K))))

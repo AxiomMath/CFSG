@@ -46,7 +46,7 @@ theorem asc82StepZ4Comp_of (hp : Asc82Pre11) (h63 : Asc82Lemma63) (hH : ∀ (G :
     apply hs0L
     have e : s0 = (s0 * b) * b⁻¹ := by group
     rw [e]
-    exact mul_mem h (mem_sup_left (inv_mem (hBL hbB')))
+    exact mul_mem h (Subgroup.mem_sup_left (inv_mem (hBL hbB')))
   have hs1 : s0 * b ≠ 1 := fun h => hsK (h ▸ one_mem _)
   have hsord : orderOf (s0 * b) = 2 := orderOf_eq_prime (by rw [sq]; exact hss) hs1
   have hsS : s0 * b ∈ S := mul_mem hs0S (secB_le_S S L hbB')

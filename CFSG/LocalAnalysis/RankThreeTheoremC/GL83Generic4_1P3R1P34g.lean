@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3R1P34f
 import CFSG.RankThree.PartOne.S9.Planes.Basic
 import CFSG.LocalAnalysis.AGLEmbedding.ConstrainedRankForm
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,7 +27,7 @@ theorem p34_fusion {x : G} {Q K₀ : Subgroup G}
   rintro y hyE ⟨g, hg⟩
   by_contra hyx
   have hxo : orderOf x = 3 := orderOf_eq_prime hx3 hx1
-  have hCz := p34_centralizer_zpowers x
+  have hCz := centralizer_zpowers' x
   have hK₀z : ∀ k ∈ K₀, k ∈ centralizer ((zpowers x : Subgroup G) : Set G) := fun k hk => by
     rw [hCz]; exact hK₀C hk
   have hK₀N : K₀ ≤ normalizer ((zpowers x : Subgroup G) : Set G) := fun k hk =>
@@ -41,10 +43,10 @@ theorem p34_fusion {x : G} {Q K₀ : Subgroup G}
   have hk3 : k ^ 3 = 1 := hK₀el.2 k hk
   have hko : orderOf k = 3 := orderOf_eq_prime hk3 hk1
   have hkx : k ∉ zpowers x := fun hkz => by
-    have := p34_zpowers_eq_of_mem hxo hkz hk1
+    have := zpowers_eq_of_mem hxo hkz hk1
     exact hxK₀ (zpowers_le.mpr hk (this ▸ mem_zpowers x))
   have hku : k * u = u * k := (mem_centralizer_iff.mp (hK₀z k hk) u hu).symm
-  have hu3 : u ^ 3 = 1 := (CFSG.AGLEmbedding.isElemAbelian_zpowers hx3).2 u hu
+  have hu3 : u ^ 3 = 1 := (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3).2 u hu
   have hconjN : ∀ k' ∈ K₀, k' ≠ 1 → ∃ h : G, h * x * h⁻¹ = k' * u := by
     intro k' hk' hk'1
     obtain ⟨n, hnC, -, hnk⟩ := hK₀tr k hk k' hk' hk1 hk'1
@@ -79,7 +81,7 @@ theorem p34_fusion {x : G} {Q K₀ : Subgroup G}
     · intro h
       have hmem : k * k₂ ∈ zpowers k₂ := by rw [h]; exact mem_zpowers _
       have hk' : k ∈ zpowers k₂ := (Subgroup.mul_mem_cancel_right _ (mem_zpowers k₂)).mp hmem
-      have := p34_zpowers_eq_of_mem hk₂o hk' hk1
+      have := zpowers_eq_of_mem hk₂o hk' hk1
       exact hk₂n (this ▸ mem_zpowers k₂)
     · obtain ⟨h, hh⟩ := hconjN k₂ hk₂ hk₂1
       exact ⟨h, by simpa using hh⟩
@@ -91,20 +93,20 @@ theorem p34_fusion {x : G} {Q K₀ : Subgroup G}
       (mem_centralizer_iff.mp (hK₀z k hk) e he)
     have hxk : zpowers x ≤ centralizer ((zpowers k : Subgroup G) : Set G) := by
       refine zpowers_le.mpr ?_
-      rw [p34_centralizer_zpowers k]
+      rw [centralizer_zpowers' k]
       exact mem_centralizer_singleton_iff.mpr (hcomm x (mem_zpowers x))
     have hDel : IsElemAbelian 3 (zpowers x ⊔ zpowers k) :=
       CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting 3
-        (CFSG.AGLEmbedding.isElemAbelian_zpowers hx3)
-        (CFSG.AGLEmbedding.isElemAbelian_zpowers hk3) hxk
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3)
+        (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hk3) hxk
     have hDcard : Nat.card ↥(zpowers x ⊔ zpowers k) = 3 ^ 2 := by
       rw [CFSG.RankThree.PartOne.Planes.card_sup_zpowers Nat.prime_three (zpowers x) hk3 hkx
         hcomm, Nat.card_zpowers, hxo]
       norm_num
     have hDQ : zpowers x ⊔ zpowers k ≤ Q :=
       sup_le (zpowers_le.mpr hxQ) (zpowers_le.mpr (hK₀Q hk))
-    have hkD : k ∈ zpowers x ⊔ zpowers k := mem_sup_right (mem_zpowers k)
-    have huD : u ∈ zpowers x ⊔ zpowers k := mem_sup_left hu
+    have hkD : k ∈ zpowers x ⊔ zpowers k := Subgroup.mem_sup_right (mem_zpowers k)
+    have huD : u ∈ zpowers x ⊔ zpowers k := Subgroup.mem_sup_left hu
     have hy₂D : k * u ∈ zpowers x ⊔ zpowers k := Subgroup.mul_mem _ hkD huD
     have hy₃D : k⁻¹ * u ∈ zpowers x ⊔ zpowers k := Subgroup.mul_mem _ (inv_mem hkD) huD
     have hy₂1 : k * u ≠ 1 := fun h => hyx (h ▸ one_mem _)
@@ -120,7 +122,7 @@ theorem p34_fusion {x : G} {Q K₀ : Subgroup G}
       calc (k * u) * (k⁻¹ * u) = (u * k) * (k⁻¹ * u) := by rw [hku]
         _ = u * u := by group
     refine p34_false_of_three_lines hL33 hDQ hDel hDcard (y₁ := x) (y₂ := k * u)
-      (y₃ := k⁻¹ * u) (mem_sup_left (mem_zpowers x)) hy₂D hy₃D hx1 hy₂1 hy₃1 ?_ ?_ ?_
+      (y₃ := k⁻¹ * u) (Subgroup.mem_sup_left (mem_zpowers x)) hy₂D hy₃D hx1 hy₂1 hy₃1 ?_ ?_ ?_
       ⟨1, by simp⟩ ⟨g, hg⟩ (hconjN k⁻¹ (K₀.inv_mem hk) (inv_ne_one.mpr hk1))
     · exact fun h => hyx (by rw [h]; exact mem_zpowers _)
     · exact fun h => hy₃x (by rw [h]; exact mem_zpowers _)
@@ -128,8 +130,8 @@ theorem p34_fusion {x : G} {Q K₀ : Subgroup G}
       have hmem : k⁻¹ * u ∈ zpowers (k * u) := by rw [h]; exact mem_zpowers _
       have h1 : u * u ∈ zpowers (k * u) := by
         rw [← huu]; exact Subgroup.mul_mem _ (mem_zpowers _) hmem
-      have h2 := p34_zpowers_eq_of_mem hy₂o h1 huu1
-      have h3 := p34_zpowers_eq_of_mem hxo (Subgroup.mul_mem _ hu hu) huu1
+      have h2 := zpowers_eq_of_mem hy₂o h1 huu1
+      have h3 := zpowers_eq_of_mem hxo (Subgroup.mul_mem _ hu hu) huu1
       exact hyx (by rw [← h3, h2]; exact mem_zpowers _)
 
 end CFSG.LocalAnalysis.RankThreeTheoremC

@@ -6,6 +6,8 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Om2.Involutio
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Om2.Quat
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Om2.Pairing
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711Om1.Main
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -148,7 +150,7 @@ theorem coreData_identY (R : Subgroup HY) (t : HY) (hC : CoreData (⊤ : Subgrou
       hS0T (by rw [hS0c]; norm_num) (by rw [hTc]; norm_num) ⟨13, rfl⟩
     obtain ⟨e⟩ := hC2.q8
     obtain ⟨x, y, hx, hy, hxx, hyy, hyx, hRxy⟩ := exists_quat_gens e hC2.inv
-    have hcard : Nat.card (conjSub h (conjSub g R)) = 8 := Om1.card_quat_eight e
+    have hcard : Nat.card (conjSub h (conjSub g R)) = 8 := card_quat_eight e
     rcases q8_S0Y (hle hx) (hle hy) hxx hyy hyx with ⟨hx0, hy0⟩ | ⟨s, hs, hfail⟩
     · have hle0 : conjSub h (conjSub g R) ≤ R0Y := by
         intro r hr
@@ -160,7 +162,7 @@ theorem coreData_identY (R : Subgroup HY) (t : HY) (hC : CoreData (⊤ : Subgrou
       refine ⟨MulAut.conj (h * g), ?_, ?_⟩
       · simp only [MulAut.conj_apply]
         rw [show h * g * t * (h * g)⁻¹ = h * (g * t * g⁻¹) * h⁻¹ by group, h0,
-          Om1.conj_eq_of_comm' hh]
+          mul_conj_eq_of_mem_centralizer hh]
       · show conjSub (h * g) R = R0Y
         rw [conjSub_mul, heq]
     · exfalso
@@ -176,27 +178,6 @@ theorem coreData_identY (R : Subgroup HY) (t : HY) (hC : CoreData (⊤ : Subgrou
     obtain ⟨s, hs, hfail⟩ := q8_ScY (hle hx) (hle hy) hxx hyy hyx
     exact Om1.not_twinFail hC2 hx hy hxx hRxy
       (Subgroup.mem_centralizer_singleton_iff.1 (hCcC hs)) hfail
-
-theorem conjSub_R0Y_eq_iff (hR : IsUniqueInvolution R0Y t0Y) {a b : HY} :
-    conjSub a R0Y = conjSub b R0Y ↔ a * t0Y * a⁻¹ = b * t0Y * b⁻¹ := by
-  constructor
-  · intro h
-    have h1 : conjSub (b⁻¹ * a) R0Y = R0Y := by
-      rw [conjSub_mul, h, ← conjSub_mul, inv_mul_cancel, conjSub_one]
-    have h2 := (normalizer_R0Y hR _).1 h1
-    have h3 := Om1.conj_eq_of_comm' h2
-    calc a * t0Y * a⁻¹ = b * ((b⁻¹ * a) * t0Y * (b⁻¹ * a)⁻¹) * b⁻¹ := by group
-      _ = b * t0Y * b⁻¹ := by rw [h3]
-  · intro h
-    have h1 : b⁻¹ * a ∈ T0Y := by
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      calc b⁻¹ * a * t0Y = b⁻¹ * (a * t0Y * a⁻¹) * a := by group
-        _ = b⁻¹ * (b * t0Y * b⁻¹) * a := by rw [h]
-        _ = t0Y * (b⁻¹ * a) := by group
-    have h2 := (normalizer_R0Y hR _).2 h1
-    calc conjSub a R0Y = conjSub b (conjSub (b⁻¹ * a) R0Y) := by
-          rw [← conjSub_mul, mul_inv_cancel_left]
-      _ = conjSub b R0Y := by rw [h2]
 
 theorem fuse0_mem_of_conj {M : Subgroup HY} (hM : T0Y ≤ M) {m : HY} (hm : m ∈ M) {k : ℕ}
     (hk : k < 3) (h : m * t0Y * m⁻¹ = t0Y * cK k) : fuse0 k ∈ M := by
@@ -214,7 +195,7 @@ theorem fuse0_mem_of_conj {M : Subgroup HY} (hM : T0Y ≤ M) {m : HY} (hm : m �
 theorem conjSub_fuse0_ne_R0Y (hR : IsUniqueInvolution R0Y t0Y) {k : ℕ} (hk : k < 3) :
     conjSub (fuse0 k) R0Y ≠ R0Y := by
   intro h
-  have h1 := (conjSub_R0Y_eq_iff hR).1 (h.trans (conjSub_one R0Y).symm)
+  have h1 := (pr2_eq_iff hR).1 (h.trans (conjSub_one R0Y).symm)
   rw [fuse0_conj hk, one_mul, inv_one, mul_one] at h1
   exact cK_ne_one hk (mul_left_cancel (h1.trans (mul_one t0Y).symm))
 
@@ -247,13 +228,13 @@ theorem sandwich_R0Y (B : Set (Subgroup HY)) (N : Subgroup HY)
     · rintro ⟨m, hm, rfl⟩
       rcases hov m hm with h0 | ⟨k, hk, hkm⟩
       · left
-        have h2 := conjSub_R0Y_eq_iff hR (a := m) (b := 1)
+        have h2 := pr2_eq_iff hR (a := m) (b := 1)
         rw [conjSub_one] at h2
         rw [h2, h0]
         group
       · right
         refine ⟨k, hk, fuse0_mem_of_conj hM hm hk hkm, ?_⟩
-        rw [conjSub_R0Y_eq_iff hR, hkm, fuse0_conj hk]
+        rw [pr2_eq_iff hR, hkm, fuse0_conj hk]
     · rintro (rfl | ⟨k, hk, hkM, rfl⟩)
       · exact ⟨1, M.one_mem, conjSub_one _⟩
       · exact ⟨fuse0 k, hkM, rfl⟩

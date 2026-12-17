@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.OneLieReduced
 import CFSG.LocalAnalysis.AGLEmbedding.SporCaseThreeDataAux
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoDataAt
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -90,7 +92,7 @@ theorem le_inf_sup_inf_centralizer [Fact p.Prime] {K : Subgroup Y} [K.Normal]
       calc (k : Y) * x * (k : Y)⁻¹ = k * (c * x * c⁻¹) * (k : Y)⁻¹ := by
             rw [hcx, mul_inv_cancel_right]
         _ = k * c * x * (k * c)⁻¹ := by group
-    · refine le_normalizer_of_forall_mul_mul_inv_mem ?_
+    · refine le_normalizer_of_forall_conj ?_
       rintro _ ⟨w, hw, rfl⟩ _ ⟨t, ht, rfl⟩
       rw [key]
       have htY : (t : Y) ∈ (Rb : Subgroup Y) ⊓ K := hT₁ ▸ ⟨t, ht, rfl⟩
@@ -214,7 +216,7 @@ theorem D1OneSmallData.le_centralizer_czElt (hd : D1OneSmallData p P M H R Rbar 
     rw [hy] at this
     simpa using this.symm
   have hrN : r ∈ Subgroup.normalizer (Subgroup.zpowers z : Set G) :=
-    mem_normalizer_zpowers_of_mem_zpowers (hconj ▸ Subgroup.zpow_mem_zpowers z k)
+    mem_normalizer_zpowers_of_mem (hconj ▸ Subgroup.zpow_mem_zpowers z k)
   obtain ⟨n, hn⟩ := hRp ⟨r, hr⟩
   have hrn : r ^ p ^ n = 1 := by simpa using congrArg Subtype.val hn
   exact Subgroup.mem_centralizer_singleton_iff.mpr

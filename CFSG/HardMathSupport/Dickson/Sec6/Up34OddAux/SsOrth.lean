@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.OrthInner
 public import CFSG.RankThree.PartOne.S11d.LieCentralizerPOmega
 public import CFSG.RankThree.PartOne.S11c.Sec66ClassCommon
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -89,7 +91,7 @@ theorem noL34Layer_conj_projOrth (hO : LieOrderFormulasInput)
     refine noL34Layer_of_components hPIL fun J hJ hJ34 => ?_
     have hJ' : CFSG.Open.IsComponentOf J
         (Subgroup.centralizer ({b} : Set (ProjOrthDerived Q))) := by
-      rw [← fixSubgroup_conj_eq_centralizer]
+      rw [← StandardType.ggTBJ_fixSubgroup_conj]
       exact hJ
     obtain ⟨τ, n', f', hadm, hmodel⟩ :=
       oddLie_component_projOrth hQ hT hℓ (by omega) (by omega) hf hK hord hJ'
@@ -116,7 +118,7 @@ theorem noL34Layer_of_projOrth_equiv (hO : LieOrderFormulasInput)
     rw [this]
     exact hPIL
   exact noL34Layer_conj_projOrth hO hQ hT hℓ hℓ5 hf hK
-    (fun h => hnot (IsLThreeFour.of_mulEquiv ε.symm h)) hb hPIL'
+    (fun h => hnot (I28_8.isLThreeFour_of_equiv ε.symm h)) hb hPIL'
 
 end TLevel
 
@@ -146,7 +148,7 @@ theorem noL34Layer_of_inner_omega (hO : LieOrderFormulasInput) {t : StatedLieTag
   have hnabG : ∃ c d : G, c * d ≠ d * c := by
     obtain ⟨c, d, hcd⟩ := hnonab
     exact ⟨ε.symm c, ε.symm d, fun h' => hcd (ε.symm.injective (by rw [map_mul, map_mul]; exact h'))⟩
-  have hZ : Subgroup.center G = ⊥ := up34_center_eq_bot_of_simple hnabG
+  have hZ : Subgroup.center G = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnabG
   have ha3 : a ^ 3 = 1 := by
     have h1 : MulAut.conj (a ^ 3) = 1 := by rw [map_pow]; exact hψ
     have hcen : a ^ 3 ∈ Subgroup.center G := by

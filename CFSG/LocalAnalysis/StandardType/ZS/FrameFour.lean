@@ -473,7 +473,7 @@ private lemma zff_r_eq_diagMap {b : Basis (Fin 4) (ZMod p) U}
     refine b.ext (fun k => ?_)
     rw [LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap]
     rw [hr i, reflection_apply (b k) (hφ i),
-      diagMap_apply_basis b (fun k => if k = i then (-1 : (ZMod p)ˣ) else 1) k]
+      wMon_diagMap_apply b (fun k => if k = i then (-1 : (ZMod p)ˣ) else 1) k]
     by_cases hki : k = i
     · subst k
       rw [hφ i, ite_eq_left rfl]
@@ -542,7 +542,7 @@ omit [Module.Finite (ZMod p) U] in
 private lemma zff_wEps_apply {b : Basis (Fin 4) (ZMod p) U} {ε : Fin 4 → ZMod p}
     (hε : ∀ i, ε i = 1 ∨ ε i = -1) (i : Fin 4) :
     diagMap p b (fun j => zff_signUnit (ε j) (hε j)) (b i) = ε i • b i := by
-  rw [diagMap_apply_basis, zff_signUnit_val]
+  rw [wMon_diagMap_apply, zff_signUnit_val]
 
 omit [Module.Finite (ZMod p) U] in
 private lemma zff_wEps_mul_self {b : Basis (Fin 4) (ZMod p) U} {ε : Fin 4 → ZMod p}
@@ -600,11 +600,11 @@ private lemma zff_diagMap_bf_eq {b bf : Basis (Fin 4) (ZMod p) U} {x : Fin 4 →
   have hlin : ((diagMap p bf u : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) =
       ((diagMap p b u : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) := by
     refine b.ext (fun k => ?_)
-    rw [LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, diagMap_apply_basis]
+    rw [LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, wMon_diagMap_apply]
     have hb : b k = (x k)⁻¹ • bf k := by
       rw [hbf k, smul_smul, inv_mul_cancel₀ (hx k), one_smul]
     conv_lhs =>
-      rw [hb, map_smul, diagMap_apply_basis]
+      rw [hb, map_smul, wMon_diagMap_apply]
     rw [hb, smul_smul, mul_comm ((x k)⁻¹) (u k : ZMod p), smul_smul]
   exact congrArg (fun f : U →ₗ[ZMod p] U => f v) hlin
 
@@ -627,7 +627,7 @@ private lemma zff_diagMap_sign_eq_coordRefl (bf : Basis (Fin 4) (ZMod p) U) (i :
         U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) =
       ((zff_coordRefl bf i : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) := by
     refine bf.ext (fun k => ?_)
-    rw [LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, diagMap_apply_basis,
+    rw [LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, wMon_diagMap_apply,
       zff_coordRefl_apply, Basis.coord_apply, Basis.repr_self]
     by_cases hki : k = i
     · subst k
@@ -1109,7 +1109,7 @@ private lemma zff_r_linePerm {bf : Basis (Fin 4) (ZMod p) U}
     · left; simp [ε, hki]
   have hw : ∀ k, r i (bf k) = ε k • bf k := by
     intro k
-    rw [hrdiag i, diagMap_apply_basis]
+    rw [hrdiag i, wMon_diagMap_apply]
     by_cases hki : k = i <;> simp [ε, hki]
   have hww : r i * r i = 1 := by
     rw [hrdiag i, diagMap_mul]

@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415P47
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415PK
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415PS1
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415PU
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Walter.AStar.Subnormal
 
 public noncomputable section
 
@@ -39,7 +42,7 @@ theorem layerIn_inf_eq_of_unique {G : Type*} [Group G] [Finite G] {E : Subgroup 
       GSThmB.layerIn (E ⊓ centralizer {b}) = J := by
   have hJ : IsTwoComponentIn J (E ⊓ centralizer {b}) := by
     rw [isTwoComponentIn_iff (le_inf hJE hJb)]
-    exact UnbalancedCorr.isPComponent_subgroupOf_of_le (le_inf hJE hJb) inf_le_right hJc
+    exact GSThmB.B5a.isPComponent_subgroupOf_of_le (le_inf hJE hJb) inf_le_right hJc
   have hu : ∀ J' : Subgroup G, IsTwoComponentIn J' (E ⊓ centralizer {b}) → J' = J := by
     intro J' hJ'
     have h1 := (isTwoComponentIn_iff hJ'.1).mp hJ'
@@ -84,8 +87,8 @@ theorem exists_J₀ (hFC : AutPSL2FieldCentralizerInput) (hKC : AutPSL2Centraliz
   have hK'L : GSThmB.layerIn (centralizer {t} ⊓ centralizer {x}) = K' := hσ.pLayer_M hFC hKC i' j'
   have hCC : (centralizer {t} ⊓ centralizer {x}).map (MulAut.conj g).toMonoidHom =
       centralizer {z₁} ⊓ centralizer {α} := by
-    rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective, L415.map_conj_centralizer,
-      L415.map_conj_centralizer, hgα, hgz, inf_comm]
+    rw [Subgroup.map_inf _ _ _ (MulAut.conj g).injective, conjugation_centralizer_singleton_eq,
+      conjugation_centralizer_singleton_eq, hgα, hgz, inf_comm]
   refine ⟨K'.map (MulAut.conj g).toMonoidHom, ?_, fun J hJ => ?_, ?_⟩
   · rw [← hCC]
     exact L415.isTwoComponentIn_map_mulEquiv _ hK'c
@@ -97,7 +100,7 @@ theorem exists_J₀ (hFC : AutPSL2FieldCentralizerInput) (hKC : AutPSL2Centraliz
       MonoidHom.id X by ext; simp [mul_assoc], map_id]
   · have e := UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
       (K'.equivMapOfInjective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective)
-    exact GSThmB.OddQuot.lieModel_of_equiv e (hσ.lieModel_bar_K hFC hKC i' j')
+    exact Blueprint.LieModel.of_mulEquiv e (hσ.lieModel_bar_K hFC hKC i' j')
 
 theorem orderOf_alphaF :
     orderOf (QuotientGroup.mk ⟨α, hD.alpha_mem_F⟩ : MBar z₁) = 2 := by
@@ -135,9 +138,9 @@ theorem lieModel_layerIn_alpha [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ 
   obtain ⟨hJc, -, hlay⟩ := L415.layerIn_inf_eq_of_unique hJE hJC hJpc huniqF
   have hJbL : Blueprint.LieModel (↥(barOf (centralizer {z₁}) J₀) ⧸
       pPrimeCore 2 ↥(barOf (centralizer {z₁}) J₀)) .PSL 2 p (f / 2) :=
-    GSThmB.OddQuot.lieModel_of_equiv eJ hJ₀L
+    Blueprint.LieModel.of_mulEquiv eJ hJ₀L
   have : IsSimpleGroup (↥(barOf (centralizer {z₁}) J₀) ⧸
-      pPrimeCore 2 ↥(barOf (centralizer {z₁}) J₀)) := isSimpleGroup_of_lieModel_psl2 hJbL
+      pPrimeCore 2 ↥(barOf (centralizer {z₁}) J₀)) := Blueprint.LieModel.isSimpleGroup_psl_two hJbL
   have hKZ : center (↥(barOf (centralizer {z₁}) J₀) ⧸
       pPrimeCore 2 ↥(barOf (centralizer {z₁}) J₀)) = ⊥ :=
     (LocalCores.isQuasisimple_of_isSimpleGroup (nonabelian_of_lieModel_psl2 hJbL)).2
@@ -204,7 +207,7 @@ theorem lieModel_layerIn_alpha [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ 
   have hFE : HarrisF p (↥(layer (MBar z₁)) ⧸ center ↥(layer (MBar z₁))) := by
     obtain ⟨-, Y, _, hY, ⟨eY⟩⟩ := hF
     exact harrisF_of_mulEquiv ((QuotientGroup.quotientMulEquivOfEq hZs.symm).trans eY).symm hY
-  have hO := pPrimeCore_eq_bot_of_harris34 h34 hq (isPGroup_center_of_pPrimeCore_eq_bot hOE)
+  have hO := pPrimeCore_eq_bot_of_harris34 h34 hq (Sol78.center_isPGroup_two hOE)
     hD.orderOf_alphaF hτE hJc hKZ hD.hs.prime_p hD.hs.p_ne_two hFE ⟨p, f / 2, hJbL⟩
   rw [hlay]
   exact lieModel_psl2_of_mulEquiv ((QuotientGroup.quotientMulEquivOfEq hO).trans

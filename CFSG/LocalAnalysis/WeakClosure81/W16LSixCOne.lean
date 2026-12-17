@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W16LSixCDefs
 public import CFSG.LocalAnalysis.WeakClosure81.W16LCGrp
 public import CFSG.LocalAnalysis.WeakClosure81.W162TenTwoBGroup
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -123,21 +124,6 @@ theorem w16l_traceSpace_ti {X W : Type} [Group X] [AddCommGroup W] [Module (ZMod
     · rw [← hAt]; exact hconjA
   have h3 := congrArg (fun z => z * y) hconj_eq
   simpa [mul_assoc] using h3
-
-private theorem w16l_le_fusionOddCore {Y : Type*} [Group Y] {N : Subgroup Y} [N.Normal]
-    (hN : Odd (Nat.card N)) : N ≤ fusionOddCore Y :=
-  le_sSup ⟨inferInstance, hN⟩
-
-private theorem w16l_odd_fusionOddCore (Y : Type*) [Group Y] [Finite Y] :
-    Odd (Nat.card (fusionOddCore Y)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h : fusionOddCore Y = CFSG.pPrimeCore 2 Y := by
-    unfold fusionOddCore CFSG.pPrimeCore
-    congr 1
-    ext K
-    simp [Nat.coprime_two_left]
-  rw [h]
-  exact Nat.coprime_two_left.1 (CFSG.pPrimeCore_coprime_card (p := 2) (G := Y))
 
 private theorem w16l_map_conj_normal_subgroupOf {Γ : Type} [Group Γ] {L N : Subgroup Γ}
     (hL : L.Normal) (hNL : N ≤ L) (hN : (N.subgroupOf L).Normal) (γ : Γ) :
@@ -268,7 +254,7 @@ theorem IsMinFam16.exp_class_oddCore (_h1 : W16One G) (_h5 : W16Five G) (_hS : S
     exact Subgroup.card_map_of_injective hιinj
   have hodd_EΓ : Odd (Nat.card EΓ) := by
     rw [hcardEΓ]
-    exact w16l_odd_fusionOddCore X
+    exact CGT.Timmesfeld75.odd_card_fusionOddCore X
   have hSsub2 : IsPGroup 2 (S.subgroupOf H) :=
     (h.sylow.isPGroup).of_equiv (Subgroup.subgroupOfEquivOfLe hS_le_H).symm
   have hP2 : IsPGroup 2 P := by
@@ -315,8 +301,8 @@ theorem IsMinFam16.exp_class_oddCore (_h1 : W16One G) (_h5 : W16Five G) (_hS : S
         change Nat.card ((fusionOddCore X).map ι) = Nat.card (fusionOddCore X)
         exact Subgroup.card_map_of_injective hιinj
       rw [hc1, hc2, hc3]
-      exact w16l_odd_fusionOddCore X
-    have hE'le : E' ≤ fusionOddCore X := w16l_le_fusionOddCore hE'odd
+      exact CGT.Timmesfeld75.odd_card_fusionOddCore X
+    have hE'le : E' ≤ fusionOddCore X := EvenSporadicStandard.M23Std.le_fusionOddCore_of_odd hE'odd
     calc M = E'.map ι := hE'map.symm
       _ ≤ (fusionOddCore X).map ι := Subgroup.map_mono hE'le
       _ = EΓ := rfl

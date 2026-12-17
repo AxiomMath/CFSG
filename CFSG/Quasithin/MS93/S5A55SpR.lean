@@ -4,6 +4,9 @@ public import CFSG.Quasithin.MS93.S5A55SpC
 public import CFSG.Quasithin.MS93.MSPQuad
 public import CFSG.Quasithin.MS93.S5A54Sp
 public import CFSG.Quasithin.MS93.S5A55SpE
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -188,28 +191,6 @@ theorem card_le_card_inf_Q₁_mul [Finite F] {E : Subgroup (Sp4 F)}
     _ = Nat.card F := rfl
 
 omit [CharP F 2] in
-theorem card_sup_mul_card_inf {Γ : Type*} [Group Γ] {A B : Subgroup Γ}
-    (hB : B ≤ Subgroup.normalizer (A : Set Γ)) :
-    Nat.card (A ⊔ B : Subgroup Γ) * Nat.card (A ⊓ B : Subgroup Γ) = Nat.card A * Nat.card B := by
-  set N := Subgroup.normalizer (A : Set Γ)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have hc : ∀ X : Subgroup Γ, X ≤ N → Nat.card (X.subgroupOf N) = Nat.card X := fun X hX =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hX).toEquiv
-  have h1 := Subgroup.relIndex_mul_card (H := A.subgroupOf N) (K := B.subgroupOf N ⊔ A.subgroupOf N)
-  have h2 := Subgroup.relIndex_mul_card (H := A.subgroupOf N) (K := B.subgroupOf N)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : A.subgroupOf N ≤ _)] at h1
-  have hsup : B.subgroupOf N ⊔ A.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    rw [sup_comm]
-    exact (Subgroup.subgroupOf_sup hAN hB).symm
-  have hinf : A.subgroupOf N ⊓ B.subgroupOf N = (A ⊓ B).subgroupOf N :=
-    Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hc _ (sup_le hAN hB), hc A hAN] at h1
-  rw [hinf, hc _ (inf_le_left.trans hAN), hc B hB] at h2
-  rw [← h1, ← h2]
-  ring
-
-omit [CharP F 2] in
 theorem ln₀_inf_mu₀ : ln₀ F ⊓ mu₀ F = pt₀ F := by
   refine le_antisymm (fun v hv => ?_) (le_inf pt₀_le_ln₀ pt₀_le_mu₀)
   obtain ⟨h2, h3⟩ := mem_ln₀.1 hv.1
@@ -284,7 +265,7 @@ theorem not_inf_le_qPoint_gv [Finite F] {R A₀ D : Subgroup (Sp4 F)} (hR : IsPG
     have hb := (hNbd _ hcomm).1
     have hcq := q1c_conj_of_stab hu₀s hu₀e hu₀t hmQ
     have hm' := conj_mem_Q₁ hu₀s hmQ
-    rw [entry_mul_inv_of_mem_Q₁ hm' hmQ] at hb
+    rw [S37L.entry_mul_inv_of_mem_Q₁ hm' hmQ] at hb
     have hc1 : mat (u₀ * m * u₀⁻¹) (.inl 0) (.inr 0) =
         mat m (.inl 0) (.inr 0) + mat u₀ (.inl 0) (.inl 1) ^ 2 * mat m (.inl 1) (.inr 1) :=
       congrArg Prod.fst hcq
@@ -318,7 +299,7 @@ theorem not_inf_le_qPoint_gv [Finite F] {R A₀ D : Subgroup (Sp4 F)} (hR : IsPG
       ext x
       simp only [Subgroup.mem_inf]
       exact ⟨fun h => ⟨h.2, h.1.1⟩, fun h => ⟨⟨h.2, hDR h.1⟩, h.1⟩⟩
-    have hcs := card_sup_mul_card_inf hnorm
+    have hcs := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
     rw [hinf, hNq', hA2, hD2] at hcs
     have hcard : Nat.card ↥(A₀ ⊔ D) = Nat.card F ^ 3 := by
       have hq0 : 0 < Nat.card F := by omega

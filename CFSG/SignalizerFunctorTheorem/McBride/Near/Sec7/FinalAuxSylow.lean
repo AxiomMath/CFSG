@@ -38,7 +38,7 @@ theorem coord_mem_of_maximal [Finite G] {S : Set (Subgroup G)} {K P : Subgroup G
     intro p' hp'
     have hp'K : p' ∈ K := hPK hp'
     have hmem : p' ∈ J ⊔ sSup (S \ {J}) := (hK.isDirectPair hJ).sup_eq ▸ hp'K
-    obtain ⟨j, hj, l, hl, rfl⟩ := (mem_sup_iff_of_commute (hK.commute_sSup_diff hJ)).mp hmem
+    obtain ⟨j, hj, l, hl, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute (hK.commute_sSup_diff hJ)).mp hmem
     have hcoord : ((hK.coord hJ ⟨j * l, hp'K⟩ : J) : G) = j := hK.coord_mul hJ hj hl
     have hxx : Commute (⟨y, hPK hy⟩ : K) ⟨j * l, hp'K⟩ :=
       Subtype.ext (isMulCommutative_iff_of_setLike.mp hPab y hy _ hp')

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.SzG11G94Plane
 public import CFSG.Quasithin.Background.SzG11G94Solv
 public import CFSG.Quasithin.EmptyFaithful.SzN31SmD4
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -131,13 +134,13 @@ theorem three_nonsolv {Γ A : Subgroup (GLV V)} {m : ℕ} (hyp : G94Hyp Γ A m)
     have h2 : 2 ^ 2 ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) (by omega)
     omega
   have hPΓ : P ≤ Γ := Subgroup.map_subtype_le _
-  obtain ⟨h180, hΓeq⟩ := eq_normalizer_zpowers_of_nonsolvable (card_linearEquiv_four hV) hord
+  obtain ⟨h180, hΓeq⟩ := eq_normalizer_zpowers_of_nonsolvable (natCard_GL_four hV) hord
     (hPΓ hwP) haΓ (fun γ hγ => by rw [← hPz]; exact pCoreOf_normal_conj 3 Γ γ hγ w hwP)
     (hinv a haA ha1 w hwP) hns (card_centralizer_le hw hV)
   refine ⟨hm1, ⟨P, hP, ?_, by rw [hPz]; exact hΓeq⟩, (by norm_num : 10 ∣ 180).trans h180⟩
   intro b hb hb1 v hbv
   have hb' : b ∈ Subgroup.zpowers w := by rw [← hPz]; exact hb
-  rcases mem_zpowers_cases_of_orderOf_three hord hb' with h | h | h
+  rcases eq_of_mem_zpowers_three hord hb' with h | h | h
   · exact absurd h hb1
   · apply hfpf
     rw [← h]

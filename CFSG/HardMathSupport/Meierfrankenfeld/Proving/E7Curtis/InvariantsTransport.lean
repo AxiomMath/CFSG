@@ -45,7 +45,7 @@ theorem finrank_invariants_le_of_basis {K k V : Type*} [Field K] [Field k]
       rw [← Module.Basis.equivFun_apply]
       exact b.equivFun.apply_symm_apply x
     rw [hx] at key
-    rw [← hN g, Matrix.toLin'_apply, key, Module.Basis.equivFun_apply]
+    rw [← hN g, Matrix.toLin'_apply', Matrix.mulVecLin_apply, key, Module.Basis.equivFun_apply]
   have hmap : (Representation.invariants ρ).map b.equivFun.toLinearMap =
       ⨅ g : G, LinearMap.ker (Matrix.toLin' ((N g).map ι) - 1) := by
     ext x

@@ -38,17 +38,6 @@ theorem exists_chain (m : ℕ) {a b c d : Fin m} (hab : a ≠ b) (hcd : c ≠ d)
           exact dTau_symm m ε₂ c b
         · exact absurd (comm_of_disjoint m ε₁ ε₂ hab hcd hac had hbc hbd) hnc
 
-theorem e_simple_of_lt {m : ℕ} {e : (ggCoxeterMatrixD m).Group ≃* dEven m} (he : IsDEquiv m e)
-    {j : Fin m} (hj : j.val + 1 < m) :
-    ((e ((ggCoxeterMatrixD m).simple j) : dEven m) : DVec m ≃ₗ[ZMod 3] DVec m) =
-      dTau m false j ⟨j.val + 1, hj⟩ := by
-  have hdec : decide (j.val + 1 = m) = false := by
-    have hne : j.val + 1 ≠ m := by omega
-    simp [hne]
-  have hlo : OrthTorus.simpleLo j = j := Fin.ext (OrthTorus.simpleLo_of_lt hj)
-  have hhi : OrthTorus.simpleHi j = ⟨j.val + 1, hj⟩ := Fin.ext (OrthTorus.simpleHi_of_lt hj)
-  rw [he j, hdec, hlo, hhi]
-
 theorem e_simple_last {m : ℕ} (hm : 4 ≤ m) {e : (ggCoxeterMatrixD m).Group ≃* dEven m}
     (he : IsDEquiv m e) {t : Fin m} (ht : t.val + 1 = m) :
     ((e ((ggCoxeterMatrixD m).simple t) : dEven m) : DVec m ≃ₗ[ZMod 3] DVec m) =
@@ -128,9 +117,9 @@ theorem exists_simple_pair_conj_W {m : ℕ} (hm : 4 ≤ m) {x y : (ggCoxeterMatr
   obtain ⟨D, hD, -, hD1, hD2⟩ := exists_conj_pair m h01 h02 h03 h12 h13 h23 ε₁ ε₂
   have hU : dPerm m π * D ∈ dEven m := (dEven m).mul_mem (dPerm_mem_dEven m π) hD
   have hs0 : ((e ((ggCoxeterMatrixD m).simple q₀) : dEven m) : DVec m ≃ₗ[ZMod 3] DVec m) =
-      dTau m false q₀ q₁ := e_simple_of_lt he (j := q₀) (by simp [q₀]; omega)
+      dTau m false q₀ q₁ := plh_e_simple_of_lt he (j := q₀) (by simp [q₀]; omega)
   have hs1 : ((e ((ggCoxeterMatrixD m).simple q₁) : dEven m) : DVec m ≃ₗ[ZMod 3] DVec m) =
-      dTau m false q₁ q₂ := e_simple_of_lt he (j := q₁) (by simp [q₁]; omega)
+      dTau m false q₁ q₂ := plh_e_simple_of_lt he (j := q₁) (by simp [q₁]; omega)
   have hconj : ∀ z : (ggCoxeterMatrixD m).Group,
       ((e (e.symm ⟨dPerm m π * D, hU⟩ * z * (e.symm ⟨dPerm m π * D, hU⟩)⁻¹) : dEven m) :
         DVec m ≃ₗ[ZMod 3] DVec m) =

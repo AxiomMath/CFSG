@@ -29,20 +29,13 @@ private theorem mem_coords_union_iff {m : ℕ} {i j : Fin m} (y : Fin m ⊕ Fin 
   · rw [inr_mem_union_iff]
     simp
 
-private theorem parClosed_coords_union {m : ℕ} (i j : Fin m) :
-    ParClosed (coords i ∪ coords j) := by
-  intro a ha
-  rcases ha with ha | ha
-  · exact Or.inl (parClosed_coords i a ha)
-  · exact Or.inr (parClosed_coords j a ha)
-
 omit [Finite K] [CharP K 2] in
 theorem levi_pair_eq_range_spEmbed {m : ℕ} {i j : Fin m} (hij : i ≠ j) :
     levi (K := K) m ({i, j} : Finset (Fin m)) =
       (spEmbed (K := K) (pairMap i j) (pairMap_injective hij)).range := by
   rw [range_spEmbed (pairMap_injective hij), range_pairMap]
   ext g
-  rw [mem_suppGroup_iff (parClosed_coords_union i j)]
+  rw [mem_suppGroup_iff (ClassicalInvolution.Models.SymplecticPairs.parClosed_union_coords i j)]
   constructor
   · intro hg t ht x
     exact coe_apply_of_mem_levi hg x ((mem_coords_union_iff t).not.mp ht)
@@ -83,7 +76,7 @@ private theorem sl2W_eq_upper_lower_upper :
     (sl2W : SpecialLinearGroup (Fin 2) K) = sl2Upper 1 * sl2Lower 1 * sl2Upper 1 := by
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_sl2W,
-    Sp.coe_sl2Upper, Sp.coe_sl2Lower]
+    HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Upper', HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Lower']
   ext i j
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two, CharTwo.neg_eq, CharTwo.add_self_eq_zero]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S46FFSec
 public import CFSG.Quasithin.MS93.S46FF
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -188,8 +189,8 @@ theorem inf_centSec_eq_bot (hnt : ∃ g s, secRho ρ hW hU g s ≠ s) {A : Subgr
   have hker : g ∈ (secRho ρ hW hU).ker :=
     MonoidHom.mem_ker.mpr ((secRho_eq_one_iff ρ hW hU g).mpr hac)
   have hc := ker_le_center (secRho ρ hW hU) hnt hker
-  have h3 : ρ g ^ 3 = 1 := by rw [← map_pow, pow_three_eq_one_of_mem_center hc, map_one]
-  exact eq_one_of_pow_three h3 (e := 1) (by simpa using hA2 _ haA)
+  have h3 : ρ g ^ 3 = 1 := by rw [← map_pow, ML3.pow_three_eq_one_of_mem_center hc, map_one]
+  exact eq_one_of_pow_three_of_pow_two_pow627 h3 (k := 1) (by simpa using hA2 _ haA)
 
 end SL3Sec
 
@@ -244,8 +245,8 @@ theorem sd_trivial {F : Type} [Field F] [Fintype F] {n : ℕ} {V : Type} [CommGr
     have hfaith := inf_centSec_eq_bot ρ hXinv hM₀inv hntS hAK hAe.2
     have hffS := sec_ff ρ hXinv hM₀inv hM₀X hAK hA1 hAe hAcard hfaith
     obtain ⟨F', iF', fF', hFF', σ, θ, hθ⟩ := exists_natCoord (secRho ρ hXinv hM₀inv) h14 hSQ
-      hsq hF' (sec_sq hV2) hirrS hntS hffS
-    have : CharP F' 2 := FFC.charP_two_of_card_pow (hFF'.trans hF')
+      hsq hF' (Vol2.Ch10.SecB.B48.sq_eq_one hV2) hirrS hntS hffS
+    have : CharP F' 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hFF'.trans hF')
     have hAX : A ≤ stabSub X := hAK.trans (range_le_stabSub ρ hXinv)
     have hAM : A ≤ stabSub M₀ := hAK.trans (range_le_stabSub ρ hM₀inv)
     have hcĀ : Nat.card (autSec A X M₀) = Nat.card A := by
@@ -372,7 +373,7 @@ theorem sd_trivial {F : Type} [Field F] [Fintype F] {n : ℕ} {V : Type} [CommGr
     have hfaith' := inf_centSec_eq_bot ρ hTinv hU'inv hntS' hAK hAe.2
     have hffS' := sec_ff ρ hTinv hU'inv inf_le_left hAK hA1 hAe hAcard hfaith'
     obtain ⟨F', iF', fF', -, σ, θ, hθ⟩ := exists_natCoord (secRho ρ hTinv hU'inv) h14 hSQ hsq
-      hF' (sec_sq hV2) hirrS' hntS' hffS'
+      hF' (Vol2.Ch10.SecB.B48.sq_eq_one hV2) hirrS' hntS' hffS'
     have h1 : ∀ u ∈ perpIn f X M₀ ⊓ M₀, ∀ w ∈ perpIn f X M₀, f u w = 1 :=
       fun u hu w hw => hfskew _ _ (hw.2 u hu.2)
     have h2 : ∀ w ∈ perpIn f X M₀, ∀ u ∈ perpIn f X M₀ ⊓ M₀, f w u = 1 :=

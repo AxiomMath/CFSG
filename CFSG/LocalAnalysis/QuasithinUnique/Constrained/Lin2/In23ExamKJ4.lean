@@ -5,12 +5,9 @@ public import CFSG.Sporadic.J4
 public import CFSG.Sporadic.J4.QTRankInvProof
 public meta import CFSG.Sporadic.J4.QTRankInvNative
 public import Certificates.Certificate4017
-public import Certificates.Certificate4024
-public import Certificates.Certificate4025
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKJ4Inputs
 public import Certificates.Certificate4077
 public import Certificates.Certificate3084
-public import CFSG.Foundations
 public import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBSymplecticTwoKernel
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
@@ -35,7 +32,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Containment
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.Interface
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.Quasithin.Background.A1cModuleCoprime
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.OrderingMax
 public import CFSG.Quasithin.Vol2.Ch1Local
@@ -44,7 +40,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.propos
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.Walter.Defs
-public import Certificates.Certificate8026Base
+import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocDef
 
 public section
 
@@ -107,15 +103,6 @@ theorem E_le_of_stronglyClosed {H E P R₀ : Subgroup X} (hEP : E ≤ P) (hPH : 
 end Abstract
 
 section Data
-
-theorem invGens_check :
-    (∀ j < 4, invEs.getD j 0 < 1024 ∧ isInvE (invEs.getD j 0) = true ∧ invCs.getD j 0 < 2048 ∧
-      ∃ x ∈ invData, x.1 = invEs.getD j 0 ∧
-        invCs.getD j 0 ^^^ actT (tabE (invEs.getD j 0)) (invCs.getD j 0) = x.2.1) ∧
-    (∀ i < 4, (∀ j ∈ invWords.getD i [], j < 4) ∧
-      compT (kInvTab i)
-        (((invWords.getD i []).map fun j => tabE (invEs.getD j 0)).foldr compT idT) = idT) :=
-  Certificates.certificate4077
 
 end Data
 
@@ -209,12 +196,9 @@ theorem mem_Eg_of_Acts_idT (hF : J4Facts) {h : J} (hh : h ∈ Hj) (ha : Acts h i
   calc h * eta uJ 11 d = (h * eta uJ 11 d * h⁻¹) * h := by group
     _ = eta uJ 11 d * h := by rw [this]
 
-theorem P0_isPGroup (hF : J4Facts) : IsPGroup 2 P0 :=
-  IsPGroup.of_card (n := 21) (card_P0 hF.mat hF)
-
 theorem isSylowTwoOf_P0 (hF : J4Facts) : IsSylowTwoOf P0 ⊤ := by
   rw [CFSG.QuasithinUnique.K1.isSylowTwoOf_top_iff]
-  refine ⟨P0_isPGroup hF, fun hd => ?_⟩
+  refine ⟨Quasithin.J4Loc.isPGroup_P0 hF, fun hd => ?_⟩
   have h := Subgroup.card_mul_index P0
   rw [card_P0 hF.mat hF] at h
   have h22 : 2 ^ 22 ∣ Nat.card J := by
@@ -231,7 +215,7 @@ theorem J4_E_le (hF : J4Facts) {R₀ : Subgroup J} (hR : R₀ ≤ P0) (hne : R�
     (hstrong : ∀ r ∈ R₀, r * r = 1 → ∀ g : J, g * r * g⁻¹ ∈ P0 → g * r * g⁻¹ ∈ R₀) :
     Eg uJ 11 ≤ R₀ := by
   have hM := hF.mat
-  refine E_le_of_stronglyClosed (H := Hj) Eg_le_P0 P0_le_Hj (P0_isPGroup hF) ?_ ?_ ?_
+  refine E_le_of_stronglyClosed (H := Hj) Eg_le_P0 P0_le_Hj (Quasithin.J4Loc.isPGroup_P0 hF) ?_ ?_ ?_
     (centralizer_Hj hM hF) hR hne hnorm hstrong
   · exact eg_normalizes (elem_uJ hM) Hj XJ act letters (fun ℓ hℓ c => hX_all hM hℓ c)
       (fun ℓ hℓ => XJ_inv hℓ) Hj_le_closure

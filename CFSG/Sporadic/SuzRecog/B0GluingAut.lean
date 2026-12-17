@@ -1,7 +1,14 @@
 module
 
-public import CFSG.Sporadic.SuzRecog.B0GluingCert
 public import CFSG.Sporadic.SuzRecog.C1ModelT0
+import CFSG.Init.GetElem
+import Certificates.Kernel.Sporadic.OddCore.SuzGl
+import Certificates.Kernel.Sporadic.OddCore.SuzGlC
+import Certificates.Kernel.Sporadic.OddCore.SuzGlE
+public import Certificates.Certificate15110
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourEnumSpec
 
 public section
 
@@ -31,8 +38,6 @@ open Subgroup CFSG.ComponentClassification.AS81.SuzB0 CFSG.Monster.B.Co2
 
 section Pos
 
-
-theorem ttabs_size : ttabs.size = 64 := t0_parts.2.1
 
 theorem tabRep_tE {k : ℕ} (hk : k < 64) : TabRep ttabs[k]! (tE k) := by
   obtain ⟨g, -, hr⟩ := enumerates_T0.exists_elt (k := k) (by rw [t0_parts.2.1]; exact hk)
@@ -78,8 +83,8 @@ theorem idx_parts :
       (∀ k < 64, k = 0 ∨ (gammaIs[r]!)[k]! =
         mulP (gammaGen r t0Enum.lab[k]!) (gammaIs[r]!)[t0Enum.par[k]!]!) ∧
       ∀ k < 64, (gammaInvIs[r]!)[k]! < 64 ∧ (gammaIs[r]!)[(gammaInvIs[r]!)[k]!]! = k) := by
-  have h := b0Idx_check
-  simp only [idxCheck, Bool.and_eq_true, Bool.or_eq_true, allBelow_eq_true, anyBelow_eq_true,
+  have h := CertificateChecks.KernelSpor.SuzGl.idxCheck_true
+  simp only [idxCheck, Bool.and_eq_true, Bool.or_eq_true, KS.BfsReplay.allBelow_iff, KS.MaxD2.anyBelow_iff,
     beq_iff_eq, decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩, h13⟩,
     h14⟩, h15⟩ := h
@@ -97,8 +102,6 @@ theorem tE_mulP {a b : ℕ} (ha : a < 64) (hb : b < 64) :
   rw [h2]
   exact (tabRep_tE ha).comp (tabRep_tE hb)
 
-theorem oneI_eq : oneI = 0 := idx_parts.2.2.1
-
 theorem tE_oneI : oneI < 64 ∧ tE oneI = 1 := by
   obtain ⟨h1, h2⟩ := tFound_spec idx_parts.2.1
   have hrep : TabRep ttabs[tPos (idTab 1782)]! (1 : Equiv.Perm (Fin 1782)) := by
@@ -107,7 +110,7 @@ theorem tE_oneI : oneI < 64 ∧ tE oneI = 1 := by
   exact ⟨h1, (tabRep_tE h1).perm_eq hrep⟩
 
 theorem tE_zero : tE 0 = 1 := by
-  rw [← oneI_eq]
+  rw [← CertificateChecks.KernelSpor.SuzGl.oneI_eq]
   exact tE_oneI.2
 
 theorem tE_invP {a : ℕ} (ha : a < 64) : invP a < 64 ∧ tE (invP a) = (tE a)⁻¹ := by
@@ -118,7 +121,7 @@ theorem tE_invP {a : ℕ} (ha : a < 64) : invP a < 64 ∧ tE (invP a) = (tE a)�
 theorem cmP_eq {a b : ℕ} (ha : a < 64) (hb : b < 64) :
     cmP a b = mulP (mulP a b) (mulP (invP a) (invP b)) := by
   unfold cmP cmI
-  rw [getElem!_ofFn' _ ha, getElem!_ofFn' _ hb]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ ha, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hb]
 
 theorem tE_cmP {a b : ℕ} (ha : a < 64) (hb : b < 64) :
     cmP a b < 64 ∧ tE (cmP a b) = tE a * tE b * (tE a)⁻¹ * (tE b)⁻¹ := by
@@ -140,25 +143,13 @@ theorem t1Pos_spec : tPos tTab < 64 ∧ tE (tPos tTab) = suzInv 1 := by
   obtain ⟨h1, h2⟩ := tFound_spec idx_parts.2.2.2.2.1
   exact ⟨h1, tE_eq_of_rep h1 h2 rep_tTab⟩
 
-theorem getElem!_quad_zero {α : Type} [Inhabited α] (a b c d : α) :
-    (#[a, b, c, d] : Array α)[0]! = a := rfl
+theorem zI_zero : zI[0]! = oneI := arr4_get0 _ _ _ _
 
-theorem getElem!_quad_one {α : Type} [Inhabited α] (a b c d : α) :
-    (#[a, b, c, d] : Array α)[1]! = b := rfl
+theorem zI_one : zI[1]! = tPos tTab := arr4_get1 _ _ _ _
 
-theorem getElem!_quad_two {α : Type} [Inhabited α] (a b c d : α) :
-    (#[a, b, c, d] : Array α)[2]! = c := rfl
+theorem zI_two : zI[2]! = cmP (gP 0) (gP 3) := arr4_get2 _ _ _ _
 
-theorem getElem!_quad_three {α : Type} [Inhabited α] (a b c d : α) :
-    (#[a, b, c, d] : Array α)[3]! = d := rfl
-
-theorem zI_zero : zI[0]! = oneI := getElem!_quad_zero _ _ _ _
-
-theorem zI_one : zI[1]! = tPos tTab := getElem!_quad_one _ _ _ _
-
-theorem zI_two : zI[2]! = cmP (gP 0) (gP 3) := getElem!_quad_two _ _ _ _
-
-theorem zI_three : zI[3]! = mulP (cmP (gP 0) (gP 3)) (tPos tTab) := getElem!_quad_three _ _ _ _
+theorem zI_three : zI[3]! = mulP (cmP (gP 0) (gP 3)) (tPos tTab) := arr4_get3 _ _ _ _
 
 theorem zI_spec2 : zI[2]! < 64 ∧ tE zI[2]! = z2 := by
   rw [zI_two]
@@ -198,7 +189,7 @@ theorem tauZ_parts :
     tFound (conjTab 1782 tauT tauT ttabs[zI[2]!]!) = true ∧
       tPos (conjTab 1782 tauT tauT ttabs[zI[2]!]!) = zI[3]! ∧
       comp 1782 tTab C1Model.zT ≠ comp 1782 C1Model.zT tTab := by
-  have h := b0TauZ_check
+  have h := CertificateChecks.KernelSpor.SuzGl.tauZCheck_true
   simp only [tauZCheck, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true', beq_eq_false_iff_ne] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
@@ -218,19 +209,13 @@ theorem suzInv_one_not_comm_zJ0 : suzInv 1 * zJ0 ≠ zJ0 * suzInv 1 := fun h =>
   tauZ_parts.2.2 (((tabRep_comp' rep_tTab tabRep_zJ0.2).eq_iff
     (tabRep_comp' tabRep_zJ0.2 rep_tTab)).mpr h)
 
-theorem rtabs_get {k : ℕ} (hk : k < 64) : rtabs[k]! = resTab ttabs[k]! := by
-  have hk' : k < ttabs.size := by rw [ttabs_size]; exact hk
-  unfold rtabs
-  rw [getElem!_pos _ k (by rw [Array.size_map]; exact hk'), Array.getElem_map,
-    getElem!_pos ttabs k hk']
-
 theorem tabRep_rtabs {k : ℕ} (hk : k < 64) :
     TabRep rtabs[k]! (resW0 ⟨tE k, T0_le_centralizer_w0 (tE_mem hk)⟩) :=
-  rtabs_get hk ▸ tabRep_resTab (tabRep_tE hk).2
+  CertificateChecks.KernelSpor.SuzGl.rtabs_get hk ▸ tabRep_resTab (tabRep_tE hk).2
 
 theorem tabRep_p0Gens {i : ℕ} (hi : i < 4) :
     TabRep p0Gens[i]! (resW0 ⟨t0Gen i, T0_le_centralizer_w0 (t0Gen_mem_T0 hi)⟩) := by
-  rw [show p0Gens[i]! = resTab t0Tabs[i]! from getElem!_ofFn' _ hi, t0Tabs_get hi]
+  rw [show p0Gens[i]! = resTab t0Tabs[i]! from GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi, t0Tabs_get hi]
   exact tabRep_resTab (tabRep_t0Tab hi).2
 
 @[expose] def repImg (G : ℕ → ℕ) (m : ℕ) : List ℕ := (List.range m).map fun i => G (cReps.getD i 0)
@@ -299,7 +284,7 @@ theorem cMap_get {G : ℕ → ℕ} (hd : cDataOK p0F = true)
     (hP : ∀ k < 4, ∀ y < 42, p0F k y < 42) (hGl : ∀ y < 42, G y < 42)
     (hGc : ∀ k < 4, ∀ y < 42, G (p0F k y) = p0F k (G y)) {x : ℕ} (hx : x < 42) :
     cMap p0F (repImg G 6) x = G x := by
-  simp only [cDataOK, Bool.and_eq_true, allBelow_eq_true, beq_iff_eq, decide_eq_true_eq,
+  simp only [cDataOK, Bool.and_eq_true, KS.BfsReplay.allBelow_iff, beq_iff_eq, decide_eq_true_eq,
     List.all_eq_true] at hd
   obtain ⟨⟨hi, hw⟩, hx'⟩ := hd.2 x hx
   unfold cMap
@@ -331,7 +316,7 @@ theorem eAdj_of_mem_R {g : Equiv.Perm (Fin 42)} (hg : g ∈ ComponentClassificat
       ∀ x y : Fin 42, eAdj x y = eAdj (h x) (h y) := by
     intro k hk h hr x y
     have := hE k hk
-    simp only [eInv, allBelow_eq_true, beq_iff_eq] at this
+    simp only [eInv, KS.BfsReplay.allBelow_iff, beq_iff_eq] at this
     rw [this x x.2 y y.2, hr.apply x, hr.apply y]
   induction hg using Subgroup.closure_induction with
   | mem h hh =>
@@ -353,8 +338,8 @@ theorem centR_T0 {g : Equiv.Perm (Fin 42)}
         (j0Equiv ⟨x, T0_le_J0 hx⟩ : Equiv.Perm (Fin 42)) * g) :
     ∃ w, ∃ hw : w ∈ J0, (w = 1 ∨ w = suzInv 1 ∨ w = z2 ∨ w = z2 * suzInv 1) ∧
       g = (j0Equiv ⟨w, hw⟩ : Equiv.Perm (Fin 42)) := by
-  have hcheck := b0CentR_check
-  simp only [centRCheck, centRSearch, Bool.and_eq_true, allBelow_eq_true] at hcheck
+  have hcheck := CertificateChecks.KernelSpor.SuzGl.centRCheck_true
+  simp only [centRCheck, centRSearch, Bool.and_eq_true, KS.BfsReplay.allBelow_iff] at hcheck
   obtain ⟨⟨hE, hd⟩, hs⟩ := hcheck
   have hEg := eAdj_of_mem_R hg hE
   set G := natMap g with hG
@@ -380,7 +365,7 @@ theorem centR_T0 {g : Equiv.Perm (Fin 42)}
     exact h
   have hstab : ∀ m < 6, stabOK p0F (cReps.getD m 0) (G (cReps.getD m 0)) = true := by
     intro m hm
-    simp only [stabOK, allBelow_eq_true, Bool.or_eq_true, Bool.not_eq_true', beq_eq_false_iff_ne,
+    simp only [stabOK, KS.BfsReplay.allBelow_iff, Bool.or_eq_true, Bool.not_eq_true', beq_eq_false_iff_ne,
       beq_iff_eq]
     intro k hk
     by_cases e : p0F k (cReps.getD m 0) = cReps.getD m 0
@@ -392,17 +377,17 @@ theorem centR_T0 {g : Equiv.Perm (Fin 42)}
     cMap_get hd (fun k hk y hy => p0Gens_lt hk hy) hGl hGc hx
   have hX : (allBelow 4 fun k => allBelow 42 fun y =>
       cMap p0F (repImg G 6) (p0F k y) == p0F k (cMap p0F (repImg G 6) y)) = true := by
-    simp only [allBelow_eq_true, beq_iff_eq]
+    simp only [KS.BfsReplay.allBelow_iff, beq_iff_eq]
     intro k hk y hy
     rw [hcm _ (p0Gens_lt hk hy), hcm y hy, hGc k hk y hy]
   have hY : eMap (cMap p0F (repImg G 6)) = true := by
-    simp only [eMap, allBelow_eq_true, List.all_eq_true]
+    simp only [eMap, KS.BfsReplay.allBelow_iff, List.all_eq_true]
     intro x hx y hy
     have hy42 : y < 42 := eNbr_lt ⟨x, hx⟩ y hy
     rw [hcm x hx, hcm y hy42]
     exact hadj x y (List.contains_iff_mem.2 hy)
   have hO : onto42 (cMap p0F (repImg G 6)) = true := by
-    simp only [onto42, allBelow_eq_true, anyBelow_eq_true, beq_iff_eq]
+    simp only [onto42, KS.BfsReplay.allBelow_iff, KS.MaxD2.anyBelow_iff, beq_iff_eq]
     intro y hy
     refine ⟨(g⁻¹ ⟨y, hy⟩ : Fin 42), Fin.isLt _, ?_⟩
     rw [hcm _ (Fin.isLt _), hG, natMap, dite_eq_left (Fin.isLt _)]
@@ -412,10 +397,10 @@ theorem centR_T0 {g : Equiv.Perm (Fin 42)}
     have h := hleaf
     rw [cLeaf, hO, hX, hY] at h
     simpa using h
-  simp only [anyBelow_eq_true, allBelow_eq_true, beq_iff_eq] at hmem
+  simp only [KS.MaxD2.anyBelow_iff, KS.BfsReplay.allBelow_iff, beq_iff_eq] at hmem
   obtain ⟨j, hj', hjt⟩ := hmem
   obtain ⟨hz, hw⟩ := zI_spec hj'
-  have e : zRes[j]! = rtabs[zI[j]!]! := getElem!_ofFn' _ hj'
+  have e : zRes[j]! = rtabs[zI[j]!]! := GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj'
   have hrep : TabRep zRes[j]! g := by
     refine ⟨by rw [e]; exact (tabRep_rtabs hz).1, fun i => ?_⟩
     rw [← hjt i i.2, hcm i i.2, hG, natMap, dite_eq_left i.2]
@@ -456,8 +441,8 @@ theorem theta_parts {i : ℕ} (hi : i < 36) :
       (∀ k < 64, (thetaPerms[i]!)[k]! < 64 ∧
         rtabs[(thetaPerms[i]!)[k]!]! = conjTab 42 (thetaTab i) (thetaInvTab i) rtabs[k]!) ∧
       ∀ k < 64, (thetaInvPerms[i]!)[k]! < 64 ∧ (thetaPerms[i]!)[(thetaInvPerms[i]!)[k]!]! = k := by
-  have h := b0Theta_check
-  simp only [thetaCheck, Bool.and_eq_true, allBelow_eq_true, beq_iff_eq, decide_eq_true_eq] at h
+  have h := CertificateChecks.KernelSpor.SuzGl.thetaCheck_true
+  simp only [thetaCheck, Bool.and_eq_true, KS.BfsReplay.allBelow_iff, beq_iff_eq, decide_eq_true_eq] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h i hi
   exact ⟨h1, h2, h3, h4⟩
 
@@ -522,7 +507,7 @@ theorem not_inKer (hsurj : ∀ y ∈ T0, ∃ x ∈ T0, f x = y) {a : ℕ → ℕ
     (ha : ∀ i < 4, a i < 64 ∧ tE (a i) = f (t0Gen i)) : inKer (a 0) (a 1) (a 2) (a 3) = false := by
   by_contra hne
   rw [Bool.not_eq_false] at hne
-  simp only [inKer, anyBelow_eq_true, Bool.and_eq_true, beq_iff_eq] at hne
+  simp only [inKer, KS.MaxD2.anyBelow_iff, Bool.and_eq_true, beq_iff_eq] at hne
   obtain ⟨v, hv, ⟨⟨h0, h1⟩, h2⟩, h3⟩ := hne
   obtain ⟨hc0, -, hhom, i, hi, hgi⟩ := idx_parts.2.2.2.2.2.2.2.2.2.2.2.2.2.1 v hv
   set ch := chiIs[v]!
@@ -538,7 +523,7 @@ theorem not_inKer (hsurj : ∀ y ∈ T0, ∃ x ∈ T0, f x = y) {a : ℕ → ℕ
       exact ⟨a j, (ha j hj).1, (ha j hj).2, hz j hj⟩
     | one =>
       refine ⟨oneI, tE_oneI.1, by rw [tE_oneI.2, hom_one hmul], ?_⟩
-      rw [oneI_eq]
+      rw [CertificateChecks.KernelSpor.SuzGl.oneI_eq]
       exact hc0
     | mul x y hx hy ihx ihy =>
       obtain ⟨kx, hkx, ex, cx⟩ := ihx
@@ -552,7 +537,7 @@ theorem not_inKer (hsurj : ∀ y ∈ T0, ∃ x ∈ T0, f x = y) {a : ℕ → ℕ
       have hi' := tE_invP hkx
       refine ⟨invP kx, hi'.1, by rw [hi'.2, ex, hom_inv hmul (closure_t0Gen_le_T0 hx)], ?_⟩
       have e := hhom kx hkx (invP kx) hi'.1
-      rw [idx_parts.2.2.2.2.2.1 kx hkx |>.2, oneI_eq, hc0, cx, zero_add] at e
+      rw [idx_parts.2.2.2.2.2.1 kx hkx |>.2, CertificateChecks.KernelSpor.SuzGl.oneI_eq, hc0, cx, zero_add] at e
       have hlt : ch[invP kx]! < 2 := chi_lt hv hi'.1
       omega
   obtain ⟨hgP, egP⟩ := gP_spec hi
@@ -579,7 +564,7 @@ theorem aut_spec {a b c d : ℕ} (ha : a < 64) (hb : b < 64) (hc : c < 64) (hd :
     (hcc : mulP c c = oneI) (hdd : mulP d d = oneI) (hcd : cmP c d = oneI)
     (hacbd : cmP a c = cmP b d) (hrel : mulP (mulP (cmP a d) (cmP b c)) (cmP a c) = oneI) :
     inKer a b c d = true ∨ decompOK a b c d = true := by
-  have h := b0Aut_check
+  have h := CertificateChecks.KernelSpor.SuzGl.autCheck_true
   have hp : ∀ x y, x < 64 → y < 64 → mulP x x = oneI → mulP y y = oneI → cmP x y = oneI →
       (x, y) ∈ cPairs := fun x y hx hy hxx hyy hxy => by
     simp only [cPairs, invPs, List.mem_flatMap, List.mem_map, List.mem_filter, List.mem_range,

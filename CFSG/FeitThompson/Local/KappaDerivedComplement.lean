@@ -11,6 +11,7 @@ public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -98,16 +99,11 @@ theorem commutator_le_of_sup_eq_of_isCyclic {M D K : Subgroup G} [IsCyclic ↥K]
     _ ≤ map M.subtype (D.subgroupOf M) := map_mono h
     _ = D := map_subgroupOf_eq_of_le hDM
 
-theorem natCard_mul_relIndex_of_le [Finite G] {H L : Subgroup G} (h : H ≤ L) :
-    Nat.card ↥H * H.relIndex L = Nat.card ↥L := by
-  have hidx := Subgroup.card_mul_index (G := L) (H.subgroupOf L)
-  rwa [← Subgroup.card_subtype L (H.subgroupOf L), Subgroup.map_subgroupOf_eq_of_le h] at hidx
-
 theorem natCard_commutator_eq_relIndex [Finite G] {M K : Subgroup G} (hKM : K ≤ M)
     (hmain : IsSemidirect M (⁅M, M⁆ : Subgroup G) K) :
     Nat.card (⁅M, M⁆ : Subgroup G) = K.relIndex M := by
   refine Nat.eq_of_mul_eq_mul_right (Nat.card_pos (α := ↥K)) ?_
-  rw [← natCard_of_isSemidirect hmain, ← natCard_mul_relIndex_of_le hKM]
+  rw [← natCard_of_isSemidirect hmain, ← natCard_mul_relIndex hKM]
   ring
 
 theorem kappaPrimes_eq_tau1Primes_of_isSemidirect_commutator [Finite G] {M K : Subgroup G}

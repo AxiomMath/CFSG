@@ -9,6 +9,7 @@ public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySpCoord
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyAut
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotLeviFact
+import CFSG.Mathlib.Data.Set.Operations
 
 public section
 
@@ -105,15 +106,6 @@ private theorem block_range_eq [Finite G] {p n s : ℕ} [Fact p.Prime] (hp2 : p 
       ggBlockComm Bs eta (Set.range fun l => π (σ l).succ) :=
   (ggSecFiveBPermZeta_commutator_centralizer_eq_of_or (r := s + 1) hp2 hF hBs hyB hK hκ
     σ hσ hσs).symm
-
-private theorem set_range_fin_two {α : Type} (g : Fin 2 → α) : Set.range g = {g 0, g 1} := by
-  ext x
-  constructor
-  · rintro ⟨i, rfl⟩
-    fin_cases i <;> simp
-  · rintro (rfl | rfl)
-    · exact ⟨0, rfl⟩
-    · exact ⟨1, rfl⟩
 
 private theorem set_range_fin_one {α : Type} (c : α) : Set.range (fun _ : Fin 1 => c) = {c} := by
   ext x

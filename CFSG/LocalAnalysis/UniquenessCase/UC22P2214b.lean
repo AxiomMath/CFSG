@@ -7,6 +7,11 @@ import CFSG.LocalAnalysis.GLTheoremB.TwoGroupTools
 import CFSG.HardMathSupport.Timmesfeld.Tables.Census.U3Rank
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22a
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22d
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.LocalAnalysis.RankThreeTheoremC.ObstructionElements
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_3
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -16,29 +21,11 @@ open CFSG.Open CFSG.LocalAnalysis.RankThreeUC Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem uc22p2214_eq_one_of_central {X : Type*} [Group X] (hX : commutator X = ⊤) (σ : MulAut X)
-    (h : ∀ x : X, σ x * x⁻¹ ∈ center X) : σ = 1 := by
-  let f : X →* center X :=
-    { toFun := fun x => ⟨σ x * x⁻¹, h x⟩
-      map_one' := by ext; simp
-      map_mul' := fun x y => by
-        ext
-        have hy := Subgroup.mem_center_iff.1 (h y) x
-        simp only [Subgroup.coe_mul, map_mul, mul_inv_rev]
-        calc σ x * σ y * (y⁻¹ * x⁻¹) = σ x * x⁻¹ * (x * (σ y * y⁻¹) * x⁻¹) := by group
-          _ = σ x * x⁻¹ * (σ y * y⁻¹ * x * x⁻¹) := by rw [hy]
-          _ = σ x * x⁻¹ * (σ y * y⁻¹) := by group }
-  have hker : commutator X ≤ f.ker := Group.Abelianization.commutator_le_ker f
-  ext x
-  have hx : f x = 1 := hker (hX ▸ Subgroup.mem_top x)
-  have h1 : σ x * x⁻¹ = 1 := congrArg Subtype.val hx
-  simpa [mul_inv_eq_one] using h1
-
 theorem uc22p2214_comm_eq_one_of_central {Q : Type*} [Group Q] {L : Subgroup Q} (hL : commutator ↥L = ⊤)
     {y : Q} (hy : y ∈ normalizer (L : Set Q))
     (h : ∀ l ∈ L, y * l * y⁻¹ * l⁻¹ ∈ (center ↥L).map L.subtype) : ∀ l ∈ L, y * l * y⁻¹ = l := by
   have h1 : L.normalizerMonoidHom ⟨y, hy⟩ = 1 := by
-    refine uc22p2214_eq_one_of_central hL _ fun l => ?_
+    refine eq_one_of_mul_inv_mem_center hL _ fun l => ?_
     obtain ⟨z, hz, hzl⟩ := h l l.2
     have hzl' : z = L.normalizerMonoidHom ⟨y, hy⟩ l * l⁻¹ := Subtype.ext hzl
     rw [← hzl']
@@ -89,7 +76,7 @@ theorem uc22p2214_centralizesBar_of_comm {M V K : Subgroup G} (hVM : M ≤ norma
   have hcomm : ∀ k : ↥K, (⟨x * k * x⁻¹ * k⁻¹, K.mul_mem (K.normalizerMonoidHom ⟨x, hx⟩ k).2
       (K.inv_mem k.2)⟩ : ↥K) ∈ f.ker := fun k => (hfker _).2 (h k k.2)
   have hσ1 : σ = 1 := by
-    refine uc22p2214_eq_one_of_central hK.2.2.1 σ fun q => ?_
+    refine eq_one_of_mul_inv_mem_center hK.2.2.1 σ fun q => ?_
     obtain ⟨k, rfl⟩ := hg q
     rw [hσk]
     have h2 := hcen (Subgroup.mem_map_of_mem g (hcomm k))
@@ -101,16 +88,6 @@ theorem uc22p2214_centralizesBar_of_comm {M V K : Subgroup G} (hVM : M ≤ norma
   rw [hσ1, MulAut.one_apply] at h3
   have h4 := (QuotientGroup.eq_iff_div_mem (N := CFSG.pCore 2 ↥K)).1 h3.symm
   exact ⟨_, h4, by simp [div_eq_mul_inv]⟩
-
-theorem uc22p2214_isSylowOf_inf {Q : Type*} [Group Q] [Finite Q] {p : ℕ} [Fact p.Prime] {P H K : Subgroup Q}
-    (hP : CFSG.ABGLocalTools.IsSylowOf p P K) (hH : CFSG.Open.IsSubnormal H K) :
-    CFSG.ABGLocalTools.IsSylowOf p (P ⊓ H) H := by
-  induction hH with
-  | refl A => rwa [inf_eq_left.2 hP.le]
-  | step hHM hn _ ih =>
-    have h1 := ih hP
-    have h2 := h1.inf_of_le_normalizer hHM ((Subgroup.normal_subgroupOf_iff_le_normalizer hHM).1 hn)
-    rwa [inf_assoc, inf_eq_right.2 hHM] at h2
 
 omit [Finite G] in
 theorem uc22p2214_conjSetOf_eq {M K K' : Subgroup G} (hK' : K' ∈ conjSetOf M K) :
@@ -205,14 +182,8 @@ theorem uc22p2214_two_le_pRank_of_surj {K : Subgroup G} {Y : Type*} [Group Y] [F
     let e := (P : Subgroup ↥(E₀.comap f)).equivMapOfInjective _ hinj
     exact hPnc (isCyclic_of_surjective e.symm.toMonoidHom e.symm.surjective)
   have hRK : R ≤ K := Subgroup.map_subtype_le _
-  exact (CFSG.LocalAnalysis.UniquenessCase.UC6.two_le_pRank_of_not_isCyclic hp hp2 hRp hRnc).trans
+  exact (RankThreeTheoremC.two_le_pRank_of_not_isCyclic hp hp2 hRp hRnc).trans
     (CFSG.SectionRank.pRank_mono hp.one_lt hRK)
-
-theorem uc22p2214_two_le_pRank_sp4 {X : Type} [Group X] [Finite X] {n : ℕ} (hX : IsSp4 X n) :
-    2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X) := by
-  obtain ⟨-, F, _, _, -, ⟨e⟩⟩ := CFSG.Blueprint.LieModel.statedClassicalModel hX (by decide)
-  rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num) e]
-  exact CFSG.QuasithinUnique.Vol2Native.EvenWit.two_le_pRank_three_psp le_rfl
 
 theorem uc22p2214_not_thin_single (M V : Subgroup G) {K : Subgroup G} (hKM : K ≤ M) {n : ℕ}
     (h : IsSp4 ↥(mbarImage M V K) n ∨ (IsSU3 ↥(mbarImage M V K) n ∧ Odd n)) : ¬ F08.Thin8 K := by

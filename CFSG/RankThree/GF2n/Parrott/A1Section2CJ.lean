@@ -21,7 +21,7 @@ omit [Finite G] in
 private theorem CJ_eq_inf_centralizer_zpowers (x : G) :
     CJ z x = J z ⊓ Subgroup.centralizer ((Subgroup.zpowers x : Subgroup G) : Set G) := by
   ext y
-  rw [mem_CJ, Subgroup.mem_inf, CFSG.GroupTheory.centralizer_zpowers_eq]
+  rw [mem_CJ, Subgroup.mem_inf, ComponentClassification.UnbalancedLayer.centralizer_zpowers_eq]
   exact And.comm
 
 omit [Finite G] in
@@ -224,8 +224,6 @@ private theorem sigma1_mul_xbarA1_ne_one : sigma1 * xbarA1 ≠ 1 := by decide +k
 
 private theorem sigma1_sq_mul_xbarA1_ne_one : sigma1 ^ 2 * xbarA1 ≠ 1 := by decide +kernel
 
-private theorem sigma1_mul_sigma2_ne_one : sigma1 * sigma2 ≠ 1 := by decide +kernel
-
 
 private theorem card_CJ_eq_of_qHP_conj [hN : ((J z).subgroupOf (H z)).Normal]
     (D : QuotientDataPSp (z := z) hN) {x y g : ↥(H z)} (hx : orderOf x = 3)
@@ -370,7 +368,7 @@ private theorem orderOf_s1HP_mul_s2HP [hN : ((J z).subgroupOf (H z)).Normal]
     rw [← orderOf_s2HP D]
     exact pow_orderOf_eq_one _
   refine orderOf_eq_prime (by rw [(commute_s1HP_s2HP D).mul_pow, h1, h2, one_mul])
-    fun h12 => sigma1_mul_sigma2_ne_one ?_
+    fun h12 => Remarks.sigma1_mul_sigma2_ne_one ?_
   have e : qHP D (s1HP D) * qHP D (s2HP D) = 1 := by rw [← map_mul, h12, map_one]
   have e' := congrArg Subtype.val e
   rw [Subgroup.coe_mul, qHP_s1HP, qHP_s2HP] at e'

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFCD
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFCE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,7 +19,7 @@ theorem centralizer_inf_le_normalizer_of_four [Finite X] {F : Subgroup X}
     (hF4 : Nat.card F = 4) (hFsq : ∀ x ∈ F, x * x = 1) {v₁ v₂ : X} (hv₁ : v₁ ∈ F) (hv₂ : v₂ ∈ F)
     (hv₁1 : v₁ ≠ 1) (hv₂1 : v₂ ≠ 1) (h12 : v₁ ≠ v₂) :
     centralizer ({v₁} : Set X) ⊓ centralizer ({v₂} : Set X) ≤ normalizer (F : Set X) := by
-  have : IsKleinFour ↥F := isKleinFour_of_card hF4 fun g => Subtype.ext (hFsq g g.2)
+  have : IsKleinFour ↥F := isKleinFour_of_card_four' hF4 fun g => Subtype.ext (hFsq g g.2)
   intro x hx
   obtain ⟨hx₁, hx₂⟩ := mem_inf.mp hx
   rw [mem_centralizer_singleton_iff] at hx₁ hx₂
@@ -76,7 +80,7 @@ theorem false_of_isPComponent_centralizer_of_mem_E (S : Sig36 X t J 9 e E D)
     have h1 := card_support_rho_eq_of_sup (by norm_num) e hJM hsup hρ he₀J
     rw [h4] at h1
     have h2 : ρ ⟨e₀, le_normalizer (hJM he₀J)⟩ = 1 := h
-    rw [h2, Perm.support_one, Finset.card_empty] at h1
+    rw [h2, Perm.supportFinset_one, Finset.card_empty] at h1
     exact absurd h1 (by norm_num)
   have hte₀ : t ∈ Y :=
     mem_centralizer_singleton_iff.mpr (mem_centralizer_singleton_iff.mp
@@ -85,12 +89,12 @@ theorem false_of_isPComponent_centralizer_of_mem_E (S : Sig36 X t J 9 e E D)
   have hcover : ∀ Y' : Subgroup X, Y' ≤ K₀ → Y' ≤ H →
       Y' ⊔ (pPrimeCore 2 ↥K₀).map K₀.subtype = K₀ → False := fun Y' hY'K hY'H hY'sup =>
     S.false_of_cover_of_centralizer_of_isPComponent h33 h35 hT13 hML hSch hMH hMpc hHN hsup θ hρ
-      (isPGroup_zpowers_of_mul_self he₀2) he₀H hρe₀ hK₀C hK₀pc θK hY'K hY'H hY'sup
+      (isPGroup_two_zpowers_of_mul_self he₀2) he₀H hρe₀ hK₀C hK₀pc θK hY'K hY'H hY'sup
   have hK₀H : ¬ K₀ ≤ H := fun h => hcover K₀ le_rfl h (sup_eq_left.mpr (map_subtype_le _))
   obtain ⟨L₀, hL₀J, hL₀pc, hinv, -, χ, -⟩ :=
     exists_fixed_component_of_acts S.pair.1.2.1 S.pair.1.2.2.1 e (le_normalizer he₀J) he₀2
       he₀J (by rw [mul_inv_cancel]; exact one_mem _) (by rw [h4])
-  have hβ : Fintype.card ↥((coreImage e he₀J).supportᶜ : Finset (Fin 9)) = 5 := by
+  have hβ : Fintype.card ↥((coreImage e he₀J).supportFinsetᶜ : Finset (Fin 9)) = 5 := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, h4]
   let eL₀ : ↥L₀ ⧸ pPrimeCore 2 ↥L₀ ≃* alternatingGroup (Fin 5) :=
     χ.trans (Fintype.equivFinOfCardEq hβ).altCongrHom
@@ -98,11 +102,11 @@ theorem false_of_isPComponent_centralizer_of_mem_E (S : Sig36 X t J 9 e E D)
   have hL₀Y : L₀ ≤ Y := hL₀J.trans inf_le_right
   obtain ⟨F, DF, hFJ, hF4, hFsq, hDF, hdisj, hFs, hFE⟩ :=
     exists_commuting_four_subgroup S.nine_le e S.le S.isPGroup S.card S.supp
-  have hsuppD : (coreImage e he₀J).support ⊆ D := by
+  have hsuppD : (coreImage e he₀J).supportFinset ⊆ D := by
     intro ω hω
     by_contra hωD
-    exact (Perm.mem_support.mp hω) (S.supp ⟨e₀, he₀J⟩ he₀E ω hωD)
-  have hDFc : DF ⊆ (coreImage e he₀J).supportᶜ := by
+    exact (Perm.mem_supportFinset_iff.mp hω) (S.supp ⟨e₀, he₀J⟩ he₀E ω hωD)
+  have hDFc : DF ⊆ (coreImage e he₀J).supportFinsetᶜ := by
     intro ω hω
     rw [Finset.mem_compl]
     intro h
@@ -115,7 +119,7 @@ theorem false_of_isPComponent_centralizer_of_mem_E (S : Sig36 X t J 9 e E D)
     · intro ω hω
       refine hDFc ?_
       by_contra hωF
-      exact (Perm.mem_support.mp hω) (hFs ⟨x, hxJ⟩ hx ω hωF)
+      exact (Perm.mem_supportFinset_iff.mp hω) (hFs ⟨x, hxJ⟩ hx ω hωF)
   have hFk := klein_of_card_sq hF4 hFsq
   have hFH : normalizer (F : Set X) ≤ H := by
     have hFW := S.completion_eq_of_four h33 h35 hFJ hFk hDF hFs
@@ -145,8 +149,8 @@ theorem false_of_isPComponent_centralizer_of_mem_E (S : Sig36 X t J 9 e E D)
           by_contra h2
           exact hA ⟨h1, h2⟩
         have h3 : M₁ = K₀.map (MulAut.conj t).toMonoidHom := by
-          rw [← h2, map_conj_map_conj_of_mul_self ht2]
-        rw [h3, map_conj_map_conj_of_mul_self ht2, sup_comm]
+          rw [← h2, map_conj_conj_of_sq ht2]
+        rw [h3, map_conj_conj_of_sq ht2, sup_comm]
     by_cases hfix : K₀.map (MulAut.conj t).toMonoidHom = K₀
     ·
       have hL₀K₀ : L₀ ≤ K₀ := by
@@ -154,7 +158,7 @@ theorem false_of_isPComponent_centralizer_of_mem_E (S : Sig36 X t J 9 e E D)
         rwa [hsupK, hfix, sup_idem] at h1
       have htN : t ∈ normalizer (K₀ : Set X) := mem_normalizer_iff_map_conj_eq.mpr hfix
       have he₀t : e₀ * t = t * e₀ := (mem_centralizer_singleton_iff.mp hte₀).symm
-      have he₀2' : IsPGroup 2 (zpowers e₀) := isPGroup_zpowers_of_mul_self he₀2
+      have he₀2' : IsPGroup 2 (zpowers e₀) := isPGroup_two_zpowers_of_mul_self he₀2
       obtain ⟨v₁, v₂, -, hv₁, hv₂, -, hv₁1, hv₂1, -, h12, -, -⟩ := exists_three_of_klein hFk
       have hv₁P := mem_fiveClosure_of_mul_self eL₀ hL₀Y hL₀Ct he₀2' ht2 he₀t (hFL₀ hv₁)
         (hFsq v₁ hv₁)
@@ -188,7 +192,7 @@ theorem false_of_isPComponent_centralizer_of_mem_E (S : Sig36 X t J 9 e E D)
           rw [← h2, h]
           exact h
       obtain ⟨φ⟩ := hswap hne
-      have hZL : Open.fusionZStar ↥L₀ = pPrimeCore 2 ↥L₀ := fusionZStar_eq_of_alt (by norm_num) eL₀
+      have hZL : Open.fusionZStar ↥L₀ = pPrimeCore 2 ↥L₀ := EvenPump.fusionZStar_eq_of_alt (by norm_num) eL₀
       have hM₁θ : Nonempty (↥M₁ ⧸ pPrimeCore 2 ↥M₁ ≃* alternatingGroup (Fin 9)) := by
         by_cases h1 : M₁ = K₀
         · subst h1
@@ -197,12 +201,12 @@ theorem false_of_isPComponent_centralizer_of_mem_E (S : Sig36 X t J 9 e E D)
             by_contra h2
             exact hA ⟨h1, h2⟩
           have h3 : M₁ = K₀.map (MulAut.conj t).toMonoidHom := by
-            rw [← h2, map_conj_map_conj_of_mul_self ht2]
+            rw [← h2, map_conj_conj_of_sq ht2]
           rw [h3]
           exact ⟨(Sol78.coreQuotCongr (K₀.equivMapOfInjective (MulAut.conj t).toMonoidHom
             (MulAut.conj t).injective)).symm.trans θK⟩
       obtain ⟨θM₁⟩ := hM₁θ
-      have hZM : Open.fusionZStar ↥M₁ = pPrimeCore 2 ↥M₁ := fusionZStar_eq_of_alt (by norm_num) θM₁
+      have hZM : Open.fusionZStar ↥M₁ = pPrimeCore 2 ↥M₁ := EvenPump.fusionZStar_eq_of_alt (by norm_num) θM₁
       have hcard := Nat.card_congr φ.toEquiv
       rw [Nat.card_congr (QuotientGroup.quotientMulEquivOfEq hZL).toEquiv,
         Nat.card_congr (QuotientGroup.quotientMulEquivOfEq hZM).toEquiv, Nat.card_congr eL₀.toEquiv,
@@ -220,7 +224,7 @@ theorem false_of_isPComponent_centralizer_of_four (S : Sig36 X t J 9 e E D)
     (hHN : normalizer (Sol78.signalizerCompletion E E : Set X) ≤ normalizer (M : Set X))
     (hsup : J ⊔ FooteLit.oddCoreIn M = M) (θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin 9))
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin 9)} (hρ : IsPermAction θ ρ) {x : X}
-    (hxM : x ∈ M) (hx2 : x * x = 1) (hx4 : (ρ ⟨x, le_normalizer hxM⟩).support.card = 4)
+    (hxM : x ∈ M) (hx2 : x * x = 1) (hx4 : (ρ ⟨x, le_normalizer hxM⟩).supportFinset.card = 4)
     {K : Subgroup X} (hKC : K ≤ centralizer ({x} : Set X))
     (hKpc : IsPComponent 2 (K.subgroupOf (centralizer ({x} : Set X))))
     (θK : ↥K ⧸ pPrimeCore 2 ↥K ≃* alternatingGroup (Fin 9)) : False := by
@@ -228,7 +232,7 @@ theorem false_of_isPComponent_centralizer_of_four (S : Sig36 X t J 9 e E D)
   have ha₁J : a₁ ∈ J := S.le h₁
   have ha₁M : a₁ ∈ M := hJM ha₁J
   have ha₁2 : a₁ * a₁ = 1 := by rw [← sq]; exact (card_sq_of_klein S.klein).2 a₁ h₁
-  have ha₁4 : (ρ ⟨a₁, le_normalizer ha₁M⟩).support.card = 4 := by
+  have ha₁4 : (ρ ⟨a₁, le_normalizer ha₁M⟩).supportFinset.card = 4 := by
     have h1 := card_support_rho_eq_of_sup (by norm_num) e hJM hsup hρ ha₁J
     rw [S.card_support_coreImage_E h₁ h₁₁] at h1
     exact h1
@@ -239,7 +243,7 @@ theorem false_of_isPComponent_centralizer_of_four (S : Sig36 X t J 9 e E D)
     (le_normalizer hxM) ha₁M hxM ha₁2 hx2 ha₁4 hx4
   have hCmap : (centralizer ({x} : Set X)).map (MulAut.conj c⁻¹).toMonoidHom =
       centralizer ({a₁} : Set X) := by
-    rw [map_conj_centralizer_singleton, ← hc]
+    rw [map_centralizer_conj, ← hc]
     congr 2
     group
   have hK'C : K.map (MulAut.conj c⁻¹).toMonoidHom ≤ centralizer ({a₁} : Set X) := by
@@ -248,7 +252,7 @@ theorem false_of_isPComponent_centralizer_of_four (S : Sig36 X t J 9 e E D)
   have hK'pc : IsPComponent 2 ((K.map (MulAut.conj c⁻¹).toMonoidHom).subgroupOf
       (centralizer ({a₁} : Set X))) := by
     rw [← hCmap]
-    exact isPComponent_map_conj hKC hKpc c⁻¹
+    exact isPComponent_subgroupOf_map_conj hKC hKpc c⁻¹
   exact S.false_of_isPComponent_centralizer_of_mem_E h33 h35 hT13 hML hSch hMH hMpc hJM hHN hsup
     θ hρ h₁ h₁₁ hK'C hK'pc ((Sol78.coreQuotCongr (K.equivMapOfInjective
       (MulAut.conj c⁻¹).toMonoidHom (MulAut.conj c⁻¹).injective)).symm.trans θK)

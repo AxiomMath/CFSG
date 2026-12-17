@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S143GD
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Quasithin.Vol2.Ch12Sec8Basic
 
 public section
 
@@ -54,7 +56,7 @@ theorem Counter.isSylowTwoOf_rOf_sup_uOfL22 {A : Subgroup G} {t : G} (hb : Concl
   have hle := c.rOf_sup_uOfL22_le_kOf hrW hrV hr2
   have hKcard := card_kOf_of_isA6Block (c.card_Ac hrW hrV hr2) hK
   have hRT : rOf T M ≤ T := le_sup_left.trans (rq_le_of_hyp c.h1281)
-  have hUT : uOfL22 T M ≤ T := uOfL22_le_T_of_hyp c.h1281
+  have hUT : uOfL22 T M ≤ T := Hyp1281Two.uOfL22_le_T c.h1281
   have hRUT : rOf T M ⊔ uOfL22 T M ≤ T := sup_le hRT hUT
   have hUR : uOfL22 T M ≤ Subgroup.normalizer (rOf T M : Set G) :=
     hUT.trans (c.hyp.m_max.1.2.trans (M_le_normalizer_rOf c))
@@ -64,7 +66,7 @@ theorem Counter.isSylowTwoOf_rOf_sup_uOfL22 {A : Subgroup G} {t : G} (hb : Concl
       have : x ∈ rOf T M ⊓ qOf T := ⟨hx.1, uOfL22_le_qOf c hx.2⟩
       rwa [rOf_inf_qOf c] at this
     · exact le_inf (fun w hw => c.mem_rOf_of_mem_wOfU hw) (Hyp1281Two.wOfU_le_uOfL22 T M)
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hUR
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hUR
   have hW : Nat.card (Hyp1281Two.wOfU T M) = 16 := card_wOf c
   rw [hRU, hW, card_rOf c, c.c15.q8sq.1] at hprod
   have hRUcard : Nat.card ↥(rOf T M ⊔ uOfL22 T M) = 128 := by omega

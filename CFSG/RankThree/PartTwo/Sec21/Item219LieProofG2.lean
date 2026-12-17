@@ -16,7 +16,6 @@ import CFSG.RankThree.PartTwo.Sec21.Item219LieProofLayer
 public import CFSG.RankThree.PartTwo.Sec7.ThreeTranspositions
 public import Certificates.Certificate2197
 public import Certificates.Certificate3084
-public import Certificates.Certificate3169
 public import Certificates.Certificate6103
 import CFSG.ClassicalInvolution.Balance.PassTwoFinal
 import CFSG.LieType.Ree.SmallReeModelSchreier
@@ -24,6 +23,8 @@ import CFSG.LocalAnalysis.ComponentClassification.BadTwoComponentSubgroup
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddLieClassical
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddLieE6E7Triality
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwo
+import CFSG.Mathlib.Algebra.Field.ZMod
+public import Certificates.Data.CFSGNative.J3.Data
 
 public section
 
@@ -71,7 +72,7 @@ theorem g2_exists_model {K : Type} [Field K] [Finite K] (h31 : 3 ∣ Nat.card K 
     rw [map_mul, map_mul, hz']
     exact (Subgroup.mem_centralizer_iff.mp hg2 (φ p) (Subgroup.mem_map_of_mem φ hp)).symm
   obtain ⟨ζ, hζ⟩ := exists_units_orderOf_eq_of_dvd_card_sub_one Nat.prime_three h31
-  obtain ⟨-, hω1⟩ := primitive_cube_root_of_orderOf hζ
+  obtain ⟨-, hω1⟩ := cube_root_of_orderOf_eq_three hζ
   have hω3 : (ζ : K) ^ 3 = 1 := by
     have h := pow_orderOf_eq_one ζ
     rw [hζ] at h

@@ -59,7 +59,7 @@ theorem T8inv_mem : ∀ g ∈ T8inv, g ∈ T8S := by decide +kernel
 
 theorem T8inv_sq : ∀ g ∈ T8inv, g * g = 1 := by decide +kernel
 
-theorem T8inv_support : ∀ g ∈ T8inv, g.support.card = 8 := by decide +kernel
+theorem T8inv_support : ∀ g ∈ T8inv, g.supportFinset.card = 8 := by decide +kernel
 
 end T8Compute
 
@@ -132,7 +132,7 @@ theorem T8_center_card : Nat.card (Subgroup.center T8) = 2 := by
   exact T8Z_card
 
 theorem T8_eq_closure_involutions :
-    T8 = Subgroup.closure {t : Perm (Fin 8) | t ∈ T8 ∧ t * t = 1 ∧ t.support.card = 8} := by
+    T8 = Subgroup.closure {t : Perm (Fin 8) | t ∈ T8 ∧ t * t = 1 ∧ t.supportFinset.card = 8} := by
   apply le_antisymm
   · refine (Subgroup.closure_le _).2 fun g hg => ?_
     have hg' : g ∈ T8gens := hg

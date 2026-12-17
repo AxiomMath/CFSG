@@ -126,7 +126,7 @@ private lemma mem_unitaryBlock_LE {K : Type} [Field K] {f n : ℕ} (h : UnitaryF
 private lemma mem_eigenspace_diagonal {K : Type} [Field K] {n : ℕ} {w : Fin n → K} {μ : K} {v : Fin n → K} :
     v ∈ Module.End.eigenspace (Matrix.toLin' (Matrix.diagonal w)) μ ↔
       ∀ i, w i ≠ μ → v i = 0 := by
-  rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+  rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   constructor
   · intro h i hi
     have h' := congrFun h i
@@ -179,7 +179,7 @@ private lemma mem_cubeEigen_conj {K : Type} [Field K] {n : ℕ} (S D : GL (Fin n
       v ∈ Module.End.eigenspace (Matrix.toLin' ((D : GL (Fin n) K) :
         Matrix (Fin n) (Fin n) K)) μ
   rw [Module.End.mem_eigenspace_iff, Module.End.mem_eigenspace_iff,
-    Matrix.toLin'_apply, Matrix.toLin'_apply]
+    Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   constructor
   · intro h
     have h' : (S : Matrix (Fin n) (Fin n) K) *ᵥ ((D : Matrix (Fin n) (Fin n) K) *ᵥ v) =
@@ -200,11 +200,11 @@ private lemma finrank_cubeEigen_conj {K : Type} [Field K] {n : ℕ} {S D d : GL 
     LinearEquiv.ofBijective (Matrix.toLin' (S : Matrix (Fin n) (Fin n) K))
       ⟨by
         intro a b hab
-        exact mulVec_injective S (by simpa [Matrix.toLin'_apply] using hab),
+        exact mulVec_injective S (by simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hab),
        by
         intro y
         refine ⟨(((S⁻¹ : GL (Fin n) K)) : Matrix (Fin n) (Fin n) K) *ᵥ y, ?_⟩
-        rw [Matrix.toLin'_apply]
+        rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
         rw [Matrix.mulVec_mulVec, hSin, Matrix.one_mulVec]⟩
   have hmap : cubeEigen (S * D * S⁻¹) μ =
       Submodule.map (Matrix.toLin' (S : Matrix (Fin n) (Fin n) K)) (cubeEigen D μ) := by
@@ -218,9 +218,9 @@ private lemma finrank_cubeEigen_conj {K : Type} [Field K] {n : ℕ} {S D d : GL 
             (μ := μ)).mp ?_
         rw [Matrix.mulVec_mulVec, hSin, Matrix.one_mulVec]
         exact hy
-      · rw [Matrix.toLin'_apply, Matrix.mulVec_mulVec, hSin, Matrix.one_mulVec]
+      · rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, hSin, Matrix.one_mulVec]
     · rintro ⟨x, hx, rfl⟩
-      rw [Matrix.toLin'_apply]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
       exact (mem_cubeEigen_conj S D (v := x) (μ := μ)).mpr hx
   rw [hmap]
   have heq : (e : (Fin n → K) →ₗ[K] (Fin n → K)) =

@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13Bridge
 import CFSG.GroupTheory.BinaryFixedFreeRank
 import CFSG.Quasithin.Background.SzG11NCSchur
 import CFSG.RankThree.S4Free.Stellmacher25
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
+import CFSG.Shared.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -15,20 +18,6 @@ open CFSG.Quasithin.G11 CFSG.Quasithin.SzG11NC
 
 variable {W : Type} [CommGroup W] [Finite W]
 
-
-private theorem inv_mem_of_map_mem {G : Type*} [Group G] {M : Subgroup G} [Finite M]
-    {y : MulAut G} (hy : ∀ m ∈ M, y m ∈ M) : ∀ m ∈ M, y⁻¹ m ∈ M := by
-  classical
-  have hinj : Function.Injective (fun m : M => (⟨y m, hy m m.2⟩ : M)) := by
-    intro a b hab
-    exact Subtype.ext (y.injective (congrArg Subtype.val hab))
-  have hsurj : Function.Surjective (fun m : M => (⟨y m, hy m m.2⟩ : M)) :=
-    Finite.injective_iff_surjective.1 hinj
-  intro m hm
-  obtain ⟨m', hm'⟩ := hsurj ⟨m, hm⟩
-  have hm'' : y m' = m := congrArg Subtype.val hm'
-  subst hm''
-  simp
 
 private noncomputable def mulAutToGL (G : Type*) [CommGroup G]
     [Module (ZMod 2) (Additive G)] : MulAut G →* (Additive G ≃ₗ[ZMod 2] Additive G) where
@@ -63,7 +52,7 @@ theorem dParam_dvd_rk (hW : ∀ w : W, w ^ 2 = 1) {p : ℕ} (hp : p.Prime) (_hp2
     (hfix : M ⊓ fixV (zpowers x) = ⊥) : dParam p ∣ rk ↥M := by
   classical
   have : Fact p.Prime := ⟨hp⟩
-  have hxinv : ∀ m ∈ M, x⁻¹ m ∈ M := inv_mem_of_map_mem hMx
+  have hxinv : ∀ m ∈ M, x⁻¹ m ∈ M := inv_mapsTo hMx
   have hx_stab : x ∈ stabSub M := by
     rw [mem_stabSub]
     intro u
@@ -127,12 +116,12 @@ private theorem isIrr_zpowers_of_apply {E : Type} [CommGroup E] [Finite E] {p : 
     intro u hu
     rw [Subgroup.mem_bot]
     have hfixu : yU u = u :=
-      CFSG.RankThree.S4Free.Stell.mem_fixV_zpowers_iff_apply.mp hu.2
+      Quasithin.mem_fixV_zpowers_iff_apply.mp hu.2
     have hyu : y u.1 = u.1 := by
       have := congrArg (fun v : U => (v : E)) hfixu
       simpa [hyU_apply u] using this
     have hmem' : (u.1 : E) ∈ U ⊓ fixV (Subgroup.zpowers y) :=
-      ⟨u.2, CFSG.RankThree.S4Free.Stell.mem_fixV_zpowers_iff_apply.mpr hyu⟩
+      ⟨u.2, Quasithin.mem_fixV_zpowers_iff_apply.mpr hyu⟩
     rw [hfix] at hmem'
     exact Subtype.ext (by simpa using hmem')
   have hdvd := dParam_dvd_rk (W := U) hU2 hp hp2 hyU_order hyUJ hfixUJ
@@ -151,14 +140,6 @@ private theorem isIrr_zpowers_of_apply {E : Type} [CommGroup E] [Finite E] {p : 
   omega
 
 
-private theorem coe_pow_linearEquiv {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
-    (e : V ≃ₗ[K] V) (n : ℕ) :
-    ((e ^ n : V ≃ₗ[K] V) : Module.End K V) = (e : Module.End K V) ^ n := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-      rw [pow_succ, pow_succ, LinearEquiv.coe_toLinearMap_mul, ih]
-
 theorem exists_two_pow_of_conj_eq_pow (hW : ∀ w : W, w ^ 2 = 1) {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) {x n : MulAut W} (hx : orderOf x = p) {M : Subgroup W}
     (hMx : ∀ m ∈ M, x m ∈ M) (hMn : ∀ m ∈ M, n m ∈ M) (hfix : M ⊓ fixV (zpowers x) = ⊥)
@@ -167,7 +148,7 @@ theorem exists_two_pow_of_conj_eq_pow (hW : ∀ w : W, w ^ 2 = 1) {p : ℕ} (hp 
   classical
   have : Module (ZMod 2) (Additive ↥M) :=
     CFSG.RankThree.FFModules.moduleOfSq (fun m : ↥M => Subtype.ext (hW m.1))
-  have hxinv : ∀ m ∈ M, x⁻¹ m ∈ M := inv_mem_of_map_mem hMx
+  have hxinv : ∀ m ∈ M, x⁻¹ m ∈ M := inv_mapsTo hMx
   have hx_stab : x ∈ stabSub M := by
     rw [mem_stabSub]
     intro u
@@ -194,7 +175,7 @@ theorem exists_two_pow_of_conj_eq_pow (hW : ∀ w : W, w ^ 2 = 1) {p : ℕ} (hp 
       have := congrArg (fun f : MulAut ↥M => ((f ⟨m, hm⟩ : ↥M) : W)) h1
       simpa [xM, resHom_apply] using this
     have hmem : m ∈ M ⊓ fixV (Subgroup.zpowers x) :=
-      ⟨hm, CFSG.RankThree.S4Free.Stell.mem_fixV_zpowers_iff_apply.mpr hxm⟩
+      ⟨hm, Quasithin.mem_fixV_zpowers_iff_apply.mpr hxm⟩
     rw [hfix] at hmem
     have hm_eq : m = 1 := by simpa using hmem
     exact hm1 (Subtype.ext hm_eq)
@@ -216,7 +197,7 @@ theorem exists_two_pow_of_conj_eq_pow (hW : ∀ w : W, w ^ 2 = 1) {p : ℕ} (hp 
     have hc : Commute X (X ^ m) := Commute.self_zpow X m
     simpa [mul_apply_eq_comp] using
       congrArg (fun f : Additive ↥M ≃ₗ[ZMod 2] Additive ↥M => f v) hc.eq
-  have hninv : ∀ m ∈ M, n⁻¹ m ∈ M := inv_mem_of_map_mem hMn
+  have hninv : ∀ m ∈ M, n⁻¹ m ∈ M := inv_mapsTo hMn
   have hn_stab : n ∈ stabSub M := by
     rw [mem_stabSub]
     intro u
@@ -293,7 +274,7 @@ theorem exists_two_pow_of_conj_eq_pow (hW : ∀ w : W, w ^ 2 = 1) {p : ℕ} (hp 
     · rw [show algebraMap (ZMod 2) (CommF H hirr) (1 : ZMod 2) = 1 from map_one _]
       simp
   let σ : CommF H hirr ≃ₐ[ZMod 2] CommF H hirr :=
-    AlgEquiv.ofRingEquiv (f := σRing) hσRing_alg
+    AlgEquiv.ofCommutes (e := σRing) hσRing_alg
   obtain ⟨j, hj⟩ := FiniteField.exists_forall_apply_eq_pow (ZMod 2) 2 (CommF H hirr) σ
   rw [Nat.card_zmod] at hj
   let XK : CommF H hirr := CommF.mk (X : Module.End (ZMod 2) (Additive ↥M)) hXmem
@@ -303,7 +284,7 @@ theorem exists_two_pow_of_conj_eq_pow (hW : ∀ w : W, w ^ 2 = 1) {p : ℕ} (hp 
     have h1 : ((N * X * N⁻¹ : Additive ↥M ≃ₗ[ZMod 2] Additive ↥M) :
         Module.End (ZMod 2) (Additive ↥M)) =
         (X : Module.End (ZMod 2) (Additive ↥M)) ^ k := by
-      rw [← coe_pow_linearEquiv X k]
+      rw [← RankThree.PartOne.KCOrthogonal.toLinearMap_pow X k]
       exact congrArg (fun e : Additive ↥M ≃ₗ[ZMod 2] Additive ↥M =>
         (e : Module.End (ZMod 2) (Additive ↥M))) hNX
     simpa [conjEnd] using h1
@@ -323,7 +304,7 @@ theorem exists_two_pow_of_conj_eq_pow (hW : ∀ w : W, w ^ 2 = 1) {p : ℕ} (hp 
         Module.End (ZMod 2) (Additive ↥M)) := by
     have h1 : XK ^ k = XK ^ (2 ^ j) := by rw [← hσXK_eq, hσXK]
     have h2 := congrArg (fun e : CommF H hirr => e.val) h1
-    simpa [hXKpow_val, coe_pow_linearEquiv] using h2
+    simpa [hXKpow_val, RankThree.PartOne.KCOrthogonal.toLinearMap_pow] using h2
   have hXpow : X ^ k = X ^ (2 ^ j) := by
     apply LinearEquiv.ext
     intro v

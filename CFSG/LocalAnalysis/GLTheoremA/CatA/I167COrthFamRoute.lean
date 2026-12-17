@@ -23,7 +23,6 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviPerp
@@ -34,7 +33,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotHR7iii
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotHR8Field
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMinusClassDescent
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotWeakCT
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.G11Stmts
 import CFSG.HardMathSupport.Dickson.I271.SporGenBM
 import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.RkBM
@@ -64,6 +62,10 @@ import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Prop1310a5b
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3M11Defs
 import CFSG.RankThree.PartOne.S11d.OrthModels
 import Certificates.Certificate41501
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -88,16 +90,6 @@ open CFSG.SeitzReduction.OmegaPilot (orthDerivedProjEquiv)
       catalogIs S (isOmPA (n + 1) 2)) ∨
     ∃ n k : ℕ, Odd n ∧ 1 ≤ k ∧ p ∣ 2 ^ k + 1 ∧ catalogIs (PSimple p J) (isOmPA n (2 ^ k)) ∧
       catalogIs S (isOmMA (n + 1) (2 ^ k))
-
-theorem i167COrth_fermat {p m : ℕ} (hp : p.Prime) (h : p ∣ m ^ p + 1) : p ∣ m + 1 := by
-  have := Fact.mk hp
-  have h1 : ((m ^ p + 1 : ℕ) : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff _ _).2 h
-  have h2 : (m : ZMod p) ^ p = m := ZMod.pow_card (m : ZMod p)
-  have h3 : ((m + 1 : ℕ) : ZMod p) = 0 := by
-    push_cast at h1 ⊢
-    rw [h2] at h1
-    exact h1
-  exact (ZMod.natCast_eq_zero_iff _ _).1 h3
 
 theorem i167COrth_psi_fix_iff {S : Type} [Group S] {β : MulAut S} {K : Type} [Field K] [Finite K]
     [CharP K 2] {d : ℕ} (Q : QuadraticForm K (Fin d → K)) (σ : K ≃+* K)
@@ -131,7 +123,7 @@ theorem i167COrth_prelude (hD : COrthLabelDict) (hRig : GGLabelRigidInput) {S : 
     ∃ a₀ : S, α = MulAut.conj a₀ ∧ IsComponentOf J (fixSubgroup (MulAut.conj a₀)) ∧
       Nonempty (↥J ⧸ Subgroup.center ↥J ≃* PSimple p J) ∧ p ∣ 2 ^ (canonLabel labK).n + 1 := by
   obtain ⟨hmod, a₀, rfl⟩ := Y10GInnOrthMark.innDiagKind_orth_data hZ hFam hInn
-  have hinj := i167COrth_conj_injective hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hαp1 : (MulAut.conj a₀ : MulAut S) ^ p = 1 := by
     rw [← hαp]
     exact pow_orderOf_eq_one _
@@ -157,7 +149,7 @@ theorem i167COrth_route_d4 (hD : COrthLabelDict) (hRig : GGLabelRigidInput)
     (hJc : GLAPComponent p (fixSubgroup α) J) (hJt : Type167J p J) (h4 : labK.rank = 4) :
     COrthConcl p S J := by
   obtain ⟨a₀, rfl, hJcomp, eJ, hpq⟩ := i167COrth_prelude hD hRig hp hp2 hFam hZ hαp hInn hhalf hJc hJt
-  have hinj := i167COrth_conj_injective hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hαp1 : (MulAut.conj a₀ : MulAut S) ^ p = 1 := by
     rw [← hαp]
     exact pow_orderOf_eq_one _
@@ -259,9 +251,9 @@ theorem i167COrth_route_field (hD : COrthLabelDict) (hRig : GGLabelRigidInput)
   have hdim : Module.finrank K (Fin (2 * labK.rank) → K) = 2 * labK.rank := by simp
   let Ψ : S ≃* ↥(orthDerived Q) := ψ.trans (orthDerivedProjEquiv Q hQex).symm
   have hg : orderOf (Ψ a₀) = p := by
-    rw [MulEquiv.orderOf_eq, ← hαp, orderOf_injective _ (i167COrth_conj_injective hZ) a₀]
+    rw [MulEquiv.orderOf_eq, ← hαp, orderOf_injective _ (conj_inj_of_center_bot hZ) a₀]
   exact i167COrth_outer_model hD hRig hb SS.hnd hp hp2 hpK hdim hN Ψ hZ hαp hJcomp eJ hJt
-    (i167COrth_field_witt SS hp hp2 hN hpK (i167COrth_fermat hp (by rw [← hKk]; exact hpK)) Ψ hZ
+    (i167COrth_field_witt SS hp hp2 hN hpK (dvd_succ_of_dvd_pow_succ hp (by rw [← hKk]; exact hpK)) Ψ hZ
       hBb hα hβ (i167COrth_psi_fix_iff Q σ SS.hQσ hQex ψ hψ) hcyc hScp hCent hg)
 
 end CFSG.LocalAnalysis.GLTheoremA.I167

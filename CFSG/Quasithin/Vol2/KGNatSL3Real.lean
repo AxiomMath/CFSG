@@ -28,8 +28,8 @@ theorem IsCoord.injective_nat (hf : IsCoord (linModelNat Γ) H Z π f) : Functio
       (h1.trans ((hf.act γ' w).trans (linModelNat_lin Γ γ' (f w)))))
   apply Subtype.ext
   apply Units.ext
-  exact Matrix.toLin'.injective (LinearMap.ext fun x => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  exact Matrix.mulVecLin_injective (LinearMap.ext fun x => by
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
     exact hlin x)
 
 end Faithful

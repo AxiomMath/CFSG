@@ -2,6 +2,8 @@ module
 
 public import CFSG.Milestones.ASVolI.A2OddAut
 public import CFSG.Milestones.ASVolI.A3Aut.SmallBase
+import Certificates.Kernel.LocalQT.Tits4139.Overgroups
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6TitsLatticeCoreBase
 
 public section
 
@@ -58,7 +60,7 @@ theorem burnsideAut_a315_tits :
   have h3B : ∀ k : ℕ, Nat.card ↥B = 3 ^ k → False := fun k hk =>
     hc''.false_of_pow_three (k := k) (by rw [hcardB]; exact hk)
   refine ⟨hL, ?_⟩
-  rcases tits_overgroups (B₂ ⊔ titsFlagStab) le_sup_right with h5 | h5 | h5 | h5
+  rcases CertificateChecks.KernelLocalQT.Tits4139.overgroups (B₂ ⊔ titsFlagStab) le_sup_right with h5 | h5 | h5 | h5
   · rw [h5, card_titsFlagStab] at hcard
     exact (h3B 0 (by omega)).elim
   · rw [h5, card_titsPointStab] at hcard

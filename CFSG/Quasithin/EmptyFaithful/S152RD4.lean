@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S152RDef
 public import CFSG.Quasithin.EmptyFaithful.S152RSL2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Triality
 public import CFSG.LieType.BorelTits.Twisted
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -289,7 +290,7 @@ theorem noE9CentralizedByInvolution_of_trialityD4_two
     have hc : Nat.card (Subgroup.zpowers l) = 2 := by rw [Nat.card_zpowers, hord]
     exact IsPGroup.of_card (n := 1) (by rw [hc]; norm_num)
   obtain ⟨S, P, hPtop, hN, -, -, hSP⟩ := hBT' _ hUbot hUp
-  have hEP : E ≤ P := fun x hx => hN (centralizer_singleton_le_normalizer_zpowers l (hEl hx))
+  have hEP : E ≤ P := fun x hx => hN (ggCentralizer_le_normalizer_zpowers l (hEl hx))
   exact false_of_E9_le_overgroup_normalizer_sylow_d4 hK8 σ hL₀ hL₁ S hPtop hSP hEP hE9 hE3
 
 end CFSG.Quasithin

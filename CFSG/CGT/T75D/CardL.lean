@@ -180,7 +180,7 @@ theorem six_mul_le (hAsc : AschbacherNoPolarInput)
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe sec4N_le_sec4Y).toEquiv, hm]
   have hcen := normal_le_center_of_perfect_quotient_ppd
     ((sec4N T T₁ T₂).subgroupOf (sec4Y T T₁ T₂)) hNab hNcard hr hlt hperf hBsimple hrB
-  obtain ⟨x, hxT, hxL⟩ := IsConcreteLE.exists_of_lt (h.sec3.cfg.normIn_lt h.pair.conj)
+  obtain ⟨x, hxT, hxL⟩ := exists_mem_notMem_of_lt (h.sec3.cfg.normIn_lt h.pair.conj)
   have hxN : x ∉ sec4N T T₁ T₂ := fun hx => hxL (h.inf_sec4N_eq ▸ ⟨hxT, hx⟩)
   have hxM : x ∉ cfgM T T₁ := fun hx => hxN (cfgM_le_sec4N hx)
   obtain ⟨⟨l, hl⟩, hl1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 h.sec3.cfg.ne₁

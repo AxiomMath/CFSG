@@ -16,6 +16,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.RankThree.GroupTheory.ClassTwoThree
 public import CFSG.RankThree.OrthogonalInvolutions.SuzukiTypes
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Utils
+import CFSG.Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -319,18 +321,10 @@ theorem vecE_appE (E : El) (v : Nat × Nat) : vecE (appE E v) = semE E (vecE v) 
   unfold appE vecE semE act
   cases hs : E.s <;> simp [toVecD_vecMulN]
 
-theorem ite_add_ite_xor (p q : Bool) :
-    ((if p then 1 else 0 : ZMod 2) + if q then 1 else 0) = if (p ^^ q) then 1 else 0 := by
-  cases p <;> cases q <;> decide
-
-theorem ite_mul_ite_and (p q : Bool) :
-    ((if p then 1 else 0 : ZMod 2) * if q then 1 else 0) = if (p && q) then 1 else 0 := by
-  cases p <;> cases q <;> decide
-
 theorem dot_vec (x y : Nat) : vec x ⬝ᵥ vec y = if dot4 x y then 1 else 0 := by
   have h3 : ((3 : Fin 4) : Nat) = 3 := rfl
   simp only [dotProduct, Fin.sum_univ_four, toVecD_apply, dot4, Fin.val_zero, Fin.val_one,
-    Fin.val_two, h3, Fin.isValue, ite_mul_ite_and, ite_add_ite_xor]
+    Fin.val_two, h3, Fin.isValue, ite_and_zmod, ite_xor_zmod]
   rfl
 
 theorem q0_vecE (v : Nat × Nat) : q0 (vecE v) = if dot4 v.1 v.2 then 1 else 0 := by
@@ -346,12 +340,8 @@ theorem polar_q0 (x y : Vm) : polar q0 x y = x.1 ⬝ᵥ y.2 + y.1 ⬝ᵥ x.2 := 
 theorem polar_q0_vecE (a b : Nat × Nat) :
     polar q0 (vecE a) (vecE b) = if polarB a b then 1 else 0 := by
   rw [polar_q0]
-  simp only [vecE, dot_vec, polarB, ite_add_ite_xor]
+  simp only [vecE, dot_vec, polarB, ite_xor_zmod]
   rfl
-
-theorem zmod2_val_le_one (a : ZMod 2) : a.val ≤ 1 := by
-  have := ZMod.val_lt a
-  omega
 
 @[expose] def codeV (x : V4) : Nat :=
   (x 0).val + 2 * (x 1).val + 4 * (x 2).val + 8 * (x 3).val

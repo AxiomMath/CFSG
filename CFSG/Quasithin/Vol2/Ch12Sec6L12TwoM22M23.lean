@@ -34,7 +34,7 @@ theorem card_mul_dvd_of_a6Config {X : Type} [Group X] [Finite X] {Y F : Subgroup
 
 theorem isPGroup_of_a6Config {X : Type} [Group X] {Y F : Subgroup X} (h : A6Config Y F) :
     IsPGroup 2 ↥F :=
-  (CFSG.LargeExtraspecial.AS62.isPGroup_pCoreOf 2 Y).to_le h.2.2.1
+  (LocalAnalysis.GLTheoremA.TD4Le.isPGroup_pCoreOf 2 Y).to_le h.2.2.1
 
 private theorem le_sixteen_of_dvd {F : Type} [Group F] [Finite F] (hF : IsPGroup 2 F) {m : ℕ}
     (hm : Odd m) (h : Nat.card F * 360 ∣ 2 ^ 7 * m) : Nat.card F ≤ 16 := by
@@ -51,7 +51,7 @@ private theorem le_sixteen_of_dvd {F : Type} [Group F] [Finite F] (hF : IsPGroup
 theorem a6LocM22_holds : A6LocM22 := by
   intro X _ _ ⟨e⟩ Y F h
   have hX : Nat.card X = 2 ^ 7 * 3465 := by
-    rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.Schreier.m22_card]; norm_num
+    rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.Mathieu.card_M22]; norm_num
   have hd := card_mul_dvd_of_a6Config h
   rw [hX] at hd
   exact le_sixteen_of_dvd (isPGroup_of_a6Config h) (by decide) hd

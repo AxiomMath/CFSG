@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineCDefs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineCOrbGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -103,7 +104,7 @@ theorem CoordModel914.coordFacts {G L₀ T₀ Es : Subgroup P} (hM : CoordModel9
         rw [← map_mul, ← map_mul, (mem_centralizer_iff.mp hx.2) z hz]
       rw [hw.inf_centralizer, mem_bot, ← map_one ι] at h1
       exact hι h1
-    · refine NFA6.mem_normalizer_of_map hι ?_
+    · refine mem_normalizer_of_map_inj hι ?_
       rw [hmc hHG]
       exact hw.normalizes (mem_map_of_mem ι he)
     · refine (TC914.twoPTwoIrred_map_iff hι).mp ?_
@@ -112,7 +113,7 @@ theorem CoordModel914.coordFacts {G L₀ T₀ Es : Subgroup P} (hM : CoordModel9
     · obtain ⟨y, ⟨⟨hyH, hyT⟩, hyN⟩, x, hx, hne⟩ := hw.nontriv
       obtain ⟨y', rfl⟩ := hpre (hHG hyH)
       obtain ⟨x', rfl⟩ := hpre (hXG hx)
-      refine ⟨y', ⟨⟨hyH, (hmemD y').mp hyT⟩, NFA6.mem_normalizer_of_map hι ?_⟩, x', hx,
+      refine ⟨y', ⟨⟨hyH, (hmemD y').mp hyT⟩, mem_normalizer_of_map_inj hι ?_⟩, x', hx,
         fun h => hne ?_⟩
       · rw [hmc hXG]
         exact hyN
@@ -169,7 +170,7 @@ theorem CoordModel914.coordFacts {G L₀ T₀ Es : Subgroup P} (hM : CoordModel9
     have hEsG : Es ≤ G := hEsT.trans hM.T_le
     refine ⟨fun x hx => (hmemD x).mp (hEsT hx), fun d hd => ?_, TC914.isElemAbelian_comap hι hEse,
       fun E hE hEe => ?_, {K.comap ι}, fun K' hK' => ?_, ?_⟩
-    · refine NFA6.mem_normalizer_of_map hι ?_
+    · refine mem_normalizer_of_map_inj hι ?_
       rw [hmc hEsG]
       exact hTN ((hmemD d).mpr hd)
     · have hE' : E.map ι ≤ T₀ ⊓ centralizer (Es : Set P) := by
@@ -178,7 +179,7 @@ theorem CoordModel914.coordFacts {G L₀ T₀ Es : Subgroup P} (hM : CoordModel9
       obtain ⟨H, Xh, hw, hEsH, hcomm⟩ := hstar (E.map ι) hE' (hEe.map ι)
       have hHG : H ≤ G := hw.le.trans hM.L_le
       refine ⟨H.comap ι, Xh.comap ι, hmov hw, fun e he => ?_, fun e he x hx => ?_⟩
-      · refine NFA6.mem_normalizer_of_map hι ?_
+      · refine mem_normalizer_of_map_inj hι ?_
         rw [hmc hHG]
         exact hEsH he
       · have h1 := hcomm (ι e) he (ι x) hx

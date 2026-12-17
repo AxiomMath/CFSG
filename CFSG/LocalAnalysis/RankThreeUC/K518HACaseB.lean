@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.GOrbNodes
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.GOrbLeviRad
 public import CFSG.LocalAnalysis.RankThreeUC.K518HANodeSU
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -182,7 +185,7 @@ theorem caseB (h : BorelQuotient D n H π M) (hZ : Subgroup.center Y = ⊥)
   classical
   have : Fact p.Prime := ⟨hp⟩
   have hinj : Function.Injective (MulAut.conj : Y →* MulAut Y) :=
-    conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   obtain ⟨s, t, hst, hcart⟩ := exists_nonadjacent_orbit h hp hp2 c hc hcS i hmove
   set σ : Equiv.Perm (Fin D.rank) := nodePerm h c hcS with hσ
   set x : Fin D.rank := (σ ^ s) i with hx
@@ -222,7 +225,7 @@ theorem caseB (h : BorelQuotient D n H π M) (hZ : Subgroup.center Y = ⊥)
     rw [← map_unipJ_pow_nodePerm h c hcS i m] at hz
     obtain ⟨w, hw, rfl⟩ := hz
     have h1 : (MulAut.conj ((c ^ m).toMonoidHom w) : MulAut Y) =
-        c ^ m * MulAut.conj w * (c ^ m)⁻¹ := (mulAut_mul_conj_mul_inv (c ^ m) w).symm
+        c ^ m * MulAut.conj w * (c ^ m)⁻¹ := (Fischer.mul_conj_mul_inv (c ^ m) w).symm
     rw [h1]
     have hcm : c ^ m ∈ J := Subgroup.mem_sup_right (Subgroup.pow_mem _ (Subgroup.mem_zpowers c) m)
     exact J.mul_mem (J.mul_mem hcm (Subgroup.mem_sup_left ⟨w, hw, rfl⟩)) (J.inv_mem hcm)

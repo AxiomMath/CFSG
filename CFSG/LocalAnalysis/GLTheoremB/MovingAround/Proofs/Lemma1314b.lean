@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Sec10Closed
 import CFSG.RankThree.PartOne.S9.Planes.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherEscapingRankTwo
 
 public section
 
@@ -18,37 +20,6 @@ namespace Lemma1314b
 section Helpers
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_centerOf_iff_aux (H : Subgroup G) (z : G) :
-    z ∈ centerOf H ↔ z ∈ H ∧ ∀ h ∈ H, h * z = z * h := by
-  unfold centerOf
-  constructor
-  · intro hz
-    obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hz
-    refine ⟨x.2, fun h hh => ?_⟩
-    have := congrArg Subtype.val ((Subgroup.mem_center_iff.1 hx) ⟨h, hh⟩)
-    simpa using this
-  · rintro ⟨hz, hcomm⟩
-    refine Subgroup.mem_map.2 ⟨⟨z, hz⟩, ?_, rfl⟩
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (hcomm g.1 g.2)
-
-omit [Finite G] in
-theorem centerOf_le_aux (H : Subgroup G) : centerOf H ≤ H := Subgroup.map_subtype_le _
-
-theorem exists_isSylowIn_above {p : ℕ} {X P : Subgroup G} (hPX : P ≤ X) (hP : IsPGroup p ↥P) :
-    ∃ Q : Subgroup G, IsSylowIn p X Q ∧ P ≤ Q := by
-  obtain ⟨Q, hPQ, hQmax⟩ :=
-    (Set.toFinite {R : Subgroup G | R ≤ X ∧ IsPGroup p ↥R}).exists_le_maximal ⟨hPX, hP⟩
-  exact ⟨Q, ⟨hQmax.1.1, hQmax.1.2, fun R' hR'X hR'p hQR' =>
-    le_antisymm (hQmax.2 ⟨hR'X, hR'p⟩ hQR') hQR'⟩, hPQ⟩
-
-omit [Finite G] in
-theorem isPGroup_gLBConj {p : ℕ} {H : Subgroup G} (hH : IsPGroup p ↥H) (g : G) :
-    IsPGroup p ↥(GLBConj g H) :=
-  hH.map (MulAut.conj g⁻¹).toMonoidHom
 
 omit [Finite G] in
 theorem isSylowIn_gLBConj {p : ℕ} {X R : Subgroup G} (hR : IsSylowIn p X R) {x : G} (hx : x ∈ X) :
@@ -88,13 +59,6 @@ theorem gLBConj_centerOf_le (x : G) (R : Subgroup G) :
     _ = x⁻¹ * ((x * u * x⁻¹) * (x * s * x⁻¹)) * x := by rw [h]
     _ = u * s := by group
 
-omit [Finite G] in
-theorem mem_centralizer_zpowers_aux {x y : G} (h : x * y = y * x) :
-    y ∈ Subgroup.centralizer (Subgroup.zpowers x : Set G) := by
-  refine Subgroup.mem_centralizer_iff.2 (fun k hk => ?_)
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
-  exact (show Commute x y from h).zpow_left n
-
 end Helpers
 
 section Main
@@ -121,10 +85,10 @@ theorem ii_core {m p : ℕ} {B M E A D T R L0 : Subgroup G} {d : G}
   have hmemC : ∀ {x : G}, x ∈ C ↔ x ∈ M ∧ x * d = d * x := by
     intro x
     rw [hCdef, Subgroup.mem_inf, Cg, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
-  have hAC : A ≤ C := fun a ha => hmemC.2 ⟨hAM ha, (elemAbelian_comm hAel hdA ha).symm⟩
-  have hAp' : IsPGroup p ↥A := isPGroup_of_isElemAbelian' hAel
-  obtain ⟨Pd, hPd, hAPd⟩ := exists_isSylowIn_above hAC hAp'
-  obtain ⟨P, hP, hPdP⟩ := exists_isSylowIn_above (hPd.1.trans hCM) hPd.2.1
+  have hAC : A ≤ C := fun a ha => hmemC.2 ⟨hAM ha, (StandardType.a8nr_comm_of_mem hAel hdA ha).symm⟩
+  have hAp' : IsPGroup p ↥A := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hAel
+  obtain ⟨Pd, hPd, hAPd⟩ := Sec13f.sylowIn_above hAC hAp'
+  obtain ⟨P, hP, hPdP⟩ := Sec13f.sylowIn_above (hPd.1.trans hCM) hPd.2.1
   have hdPd : d ∈ Pd := hAPd hdA
   have hdP : d ∈ P := hPdP hdPd
   have hZP_Pd : centerOf P ≤ Pd := by
@@ -134,7 +98,7 @@ theorem ii_core {m p : ℕ} {B M E A D T R L0 : Subgroup G} {d : G}
       exact hmemC.2 ⟨hP.1 hzP, (hzc d hdP).symm⟩
     have hsupC : Pd ⊔ centerOf P ≤ C := sup_le hPd.1 hZC
     have hsupP : IsPGroup p ↥(Pd ⊔ centerOf P) :=
-      hP.2.1.to_le (sup_le hPdP (centerOf_le_aux P))
+      hP.2.1.to_le (sup_le hPdP (Claims1316.centerOf_le P))
     have heq := hPd.2.2 (Pd ⊔ centerOf P) hsupC hsupP le_sup_left
     exact le_sup_right.trans heq.le
   have hZP_Z : centerOf P ≤ centerOf Pd := by
@@ -158,11 +122,11 @@ theorem ii_core {m p : ℕ} {B M E A D T R L0 : Subgroup G} {d : G}
   have hcommUd : ∀ u ∈ GLBConj x U, u * d = d * u := fun u hu =>
     (((mem_centerOf_iff_aux P u).1 (hU'Z hu)).2 d hdP).symm
   have hdel : IsElemAbelian p (Subgroup.zpowers d) :=
-    isElemAbelian_mono hAel (Subgroup.zpowers_le.2 hdA)
+    RankFourTheoremC.crossRank_isElemAbelian_of_le hAel (Subgroup.zpowers_le.2 hdA)
   have hU'cent : GLBConj x U ≤ Subgroup.centralizer (Subgroup.zpowers d : Set G) := fun u hu =>
-    mem_centralizer_zpowers_aux (hcommUd u hu).symm
+    l113_mem_centralizer_zpowers (hcommUd u hu).symm
   have hVel : IsElemAbelian p (GLBConj x U ⊔ Subgroup.zpowers d) :=
-    isElemAbelian_sup_of_commute hU'el hdel hU'cent
+    AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hU'el hdel hU'cent
   have hVcard : Nat.card ↥(GLBConj x U ⊔ Subgroup.zpowers d) = p ^ 3 := by
     rw [CFSG.RankThree.PartOne.Planes.card_sup_zpowers hp (GLBConj x U) hdp hdU' hcommUd,
       hU'card]
@@ -170,14 +134,14 @@ theorem ii_core {m p : ℕ} {B M E A D T R L0 : Subgroup G} {d : G}
   have hVZ : GLBConj x U ⊔ Subgroup.zpowers d ≤ centerOf Pd :=
     sup_le hU'Zd (Subgroup.zpowers_le.2 hdZd)
   have hVM : GLBConj x U ⊔ Subgroup.zpowers d ≤ M :=
-    (hVZ.trans (centerOf_le_aux Pd)).trans (hPd.1.trans hCM)
+    (hVZ.trans (Claims1316.centerOf_le Pd)).trans (hPd.1.trans hCM)
   have hAV : A ≤ Subgroup.centralizer ((GLBConj x U ⊔ Subgroup.zpowers d : Subgroup G) : Set G) := by
     intro a ha
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
     exact (((mem_centerOf_iff_aux Pd v).1 (hVZ hv)).2 a (hAPd ha)).symm
   have hAsup : IsElemAbelian p (A ⊔ (GLBConj x U ⊔ Subgroup.zpowers d)) :=
-    isElemAbelian_sup_of_commute hAel hVel hAV
+    AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hAel hVel hAV
   have hAeq : A ⊔ (GLBConj x U ⊔ Subgroup.zpowers d) = A :=
     hAmax _ (sup_le hAM hVM) hAsup le_sup_left
   have hVA : GLBConj x U ⊔ Subgroup.zpowers d ≤ A := le_sup_right.trans hAeq.le
@@ -194,10 +158,10 @@ theorem ii_core {m p : ℕ} {B M E A D T R L0 : Subgroup G} {d : G}
   have hA1sc : IsSCp p M A1 := hA1.1.1
   have hA1M : A1 ≤ M := hA1sc.1
   have hA1el : IsElemAbelian p A1 := hA1sc.2.1
-  have hA1C : A1 ≤ C := fun a ha => hmemC.2 ⟨hA1M ha, (elemAbelian_comm hA1el hdA1 ha).symm⟩
+  have hA1C : A1 ≤ C := fun a ha => hmemC.2 ⟨hA1M ha, (StandardType.a8nr_comm_of_mem hA1el hdA1 ha).symm⟩
   obtain ⟨y, hyC, S, hSp, hSC, hPdS, hA1S⟩ :=
     exists_conj_le_pGroup' (p := p) (K := C) (X := Pd) (Y := A1) hPd.1 hPd.2.1 hA1C
-      (isPGroup_of_isElemAbelian' hA1el)
+      (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA1el)
   have hSPd : S = Pd := hPd.2.2 S hSC hSp hPdS
   have hA1Pd : GLBConj y A1 ≤ Pd := hA1S.trans hSPd.le
   have hyM : y ∈ M := hCM hyC
@@ -211,7 +175,7 @@ theorem ii_core {m p : ℕ} {B M E A D T R L0 : Subgroup G} {d : G}
     intro v hv
     exact ((mem_centerOf_iff_aux Pd a).1 (hAZ ha)).2 v (hA1Pd hv)
   have hAsup' : IsElemAbelian p (A ⊔ GLBConj y A1) :=
-    isElemAbelian_sup_of_commute hAel hA1'el hAcent
+    AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hAel hA1'el hAcent
   have hAeq' : A ⊔ GLBConj y A1 = A := hAmax _ (sup_le hAM hA1'sc.1) hAsup' le_sup_left
   have hA1'A : GLBConj y A1 ≤ A := le_sup_right.trans hAeq'.le
   have hAeq'' : A = GLBConj y A1 := hA1'sc.2.2 A hAM hAel hA1'A

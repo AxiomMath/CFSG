@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S143FH
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -17,14 +18,14 @@ variable {W : Type*} [CommGroup W] {X L₁ L₂ : Subgroup (MulAut W)} {t₀ : M
 theorem eq_one_of_odd_fix (h : OfourStruct X L₁ L₂ t₀) {α : MulAut W} (hαX : α ∈ X)
     (hαN : α ∉ L₁ ⊔ L₂) {y : MulAut W} (hyX : y ∈ X) (hyα : α * y = y * α)
     (hodd : Odd (orderOf y)) {w : W} (hw : w ≠ 1) (hyw : y w = w) : y = 1 := by
-  have hconj := conjAut_swap_of_not_mem_sup h hαX hαN
+  have hconj := conjAut_eq_of_swap h hαX hαN
   have hyN : y ∈ L₁ ⊔ L₂ := h.odd_mem_sup hyX hodd
   obtain ⟨l, hl, hyl⟩ := exists_eq_delta h hconj hyN hyα
   have hl' : α * l * α⁻¹ ∈ L₂ := conj_mem_of_conjAut hconj.1 hl
   obtain ⟨a₁, ha₁, a₂, ha₂, hya, ha₁3, ha₂3⟩ := h.odd_decomp hyN hodd
-  have hl1 : l = a₁ := (S1417.eq_of_mul_eq_of_inf_eq_bot h.Linf hl ha₁ hl' ha₂ (hyl.symm.trans hya)).1
+  have hl1 : l = a₁ := (eq_of_mul_eq_mul h.Linf hl ha₁ hl' ha₂ (hyl.symm.trans hya)).1
   have hl2 : α * l * α⁻¹ = a₂ :=
-    (S1417.eq_of_mul_eq_of_inf_eq_bot h.Linf hl ha₁ hl' ha₂ (hyl.symm.trans hya)).2
+    (eq_of_mul_eq_mul h.Linf hl ha₁ hl' ha₂ (hyl.symm.trans hya)).2
   have hodd3 : Odd (3 : ℕ) := by decide
   have hlodd : Odd (orderOf l) := by
     rw [hl1]; exact Odd.of_dvd_nat hodd3 (orderOf_dvd_of_pow_eq_one ha₁3)
@@ -39,7 +40,7 @@ theorem eq_one_of_odd_fix (h : OfourStruct X L₁ L₂ t₀) {α : MulAut W} (h�
   have hexp : (l * (α * l * α⁻¹)) (u₁ * u₂) = (l u₁) * ((α * l * α⁻¹) u₂) := by
     rw [MulAut.mul_apply, map_mul, e1, map_mul, h.L₁_fix₂ hl hl'u₂]
   rw [hexp] at hfix
-  obtain ⟨hf1, hf2⟩ := S1417.eq_of_mul_eq_of_inf_eq_bot h.inf hlu₁ hu₁ hl'u₂ hu₂ hfix
+  obtain ⟨hf1, hf2⟩ := eq_of_mul_eq_mul h.inf hlu₁ hu₁ hl'u₂ hu₂ hfix
   by_cases hu₁1 : u₁ = 1
   · have hu₂1 : u₂ ≠ 1 := by
       intro hu₂1; apply hw; rw [hu₁1, hu₂1, mul_one]

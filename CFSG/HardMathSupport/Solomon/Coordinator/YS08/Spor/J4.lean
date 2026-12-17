@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Spor.Numerics
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.Sporadic
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4CentCEQuasisimple
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4ThreeClass
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -24,7 +25,7 @@ theorem j4_noL3Comp_cE :
       (Subgroup.center ↥(Subgroup.centralizer ({CFSG.Quasithin.J4M2.cE} : Set ↥CFSG.Sporadic.J4.J)))
     rw [Nat.card_congr hm.toEquiv, CFSG.Sporadic.Mathieu.card_M22, hz] at h
     omega
-  refine noL3Comp_of_quasisimple_central (isQuasisimple_open_of_native hq) ?_
+  refine noL3Comp_of_quasisimple_central (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq) ?_
   intro d hd hcop
   rw [hz] at hd
   rw [hcard]
@@ -42,11 +43,11 @@ theorem nonempty_j4_equiv (hbr : SporadicBridges) :
 
 theorem sporL3DownInner_J4 (hbr : SporadicBridges) : SporL3DownInner .J4 := by
   have : Finite ↥CFSG.Sporadic.J4.J := Nat.finite_of_card_ne_zero (by
-    rw [CFSG.Sporadic.J4.card_J CFSG.Sporadic.J4.j4Facts]; norm_num)
+    rw [Sporadic.J4.J4Facts.cardJ CFSG.Sporadic.J4.j4Facts]; norm_num)
   have h1 := @sporL3DownInner_of_comp .J4 ↥CFSG.Sporadic.J4.J inferInstance inferInstance
     (nonempty_j4_equiv hbr)
   have hcard : NoL3Eq (Nat.card ↥CFSG.Sporadic.J4.J) := by
-    rw [CFSG.Sporadic.J4.card_J CFSG.Sporadic.J4.j4Facts]
+    rw [Sporadic.J4.J4Facts.cardJ CFSG.Sporadic.J4.j4Facts]
     exact noL3Eq_86775571046077562880
   have h2 := h1 hcard
   refine h2 ?_

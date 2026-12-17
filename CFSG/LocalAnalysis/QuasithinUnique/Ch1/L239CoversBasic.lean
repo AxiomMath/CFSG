@@ -41,6 +41,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -189,19 +191,6 @@ section Generation
 
 variable {M : Type*} [Group M]
 
-theorem commutator_mul_center_left {a c z : M} (hz : z ∈ Subgroup.center M) :
-    ⁅a * z, c⁆ = ⁅a, c⁆ := by
-  have hzc : c * z = z * c := Subgroup.mem_center_iff.mp hz c
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * c * (a * z)⁻¹ * c⁻¹ = a * (z * c) * (z⁻¹ * a⁻¹) * c⁻¹ := by
-        simp only [mul_assoc, mul_inv_rev]
-    _ = a * (c * z) * (z⁻¹ * a⁻¹) * c⁻¹ := by rw [← hzc]
-    _ = a * c * a⁻¹ * c⁻¹ := by group
-
-theorem commutator_mul_center_right {a c z : M} (hz : z ∈ Subgroup.center M) :
-    ⁅a, c * z⁆ = ⁅a, c⁆ := by
-  rw [← commutatorElement_inv, commutator_mul_center_left hz, commutatorElement_inv]
-
 variable {E G : Type*} [Group E] [Group G]
 
 theorem closure_eq_top_of_lifts (π : E →* G)
@@ -221,16 +210,11 @@ theorem closure_eq_top_of_lifts (π : E →* G)
     intro a _ b _
     obtain ⟨a₀, ha₀, za, hza, rfl⟩ := hdec a
     obtain ⟨b₀, hb₀, zb, hzb, rfl⟩ := hdec b
-    rw [commutator_mul_center_left (hz za hza), commutator_mul_center_right (hz zb hzb),
+    rw [StandardType.TwoLocalAt.commutatorElement_mul_center_left (hz za hza), StandardType.TwoLocalAt.commutatorElement_mul_center_right (hz zb hzb),
       commutatorElement_def]
     exact E₀.mul_mem (E₀.mul_mem (E₀.mul_mem ha₀ hb₀) (E₀.inv_mem ha₀)) (E₀.inv_mem hb₀)
   rw [hperf] at hcomm
   exact top_le_iff.mp hcomm
-
-theorem card_eq_card_mul_card_ker (π : E →* G) (hπ : Function.Surjective π) :
-    Nat.card E = Nat.card G * Nat.card π.ker := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup π.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective π hπ).toEquiv]
 
 end Generation
 

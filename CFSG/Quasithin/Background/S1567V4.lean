@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.S1567V3
 public import CFSG.Quasithin.EmptyFaithful.S146F3
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Adapters.ProjectiveSpecialLinear
 
 public section
 
@@ -30,9 +32,9 @@ theorem top_mem_cComp_top_of_simple {Q : Type} [Group Q] [Finite Q] [IsSimpleGro
         _ = b * a := by rw [hmem, one_mul]
     · exact h
   refine ⟨hnt, hperf, ?_, ?_⟩
-  · exact A3.subnormal_top_iff.mpr (Subgroup.IsSubnormal.top)
+  · exact IsSubnormal.top_iff.mpr (Subgroup.IsSubnormal.top)
   · intro K hKlt hKne _ hKsub
-    rcases Subgroup.IsSubnormal.eq_bot_or_top_of_isSimpleGroup inferInstance (A3.subnormal_top_iff.mp hKsub) with h | h
+    rcases Subgroup.IsSubnormal.eq_bot_or_top_of_isSimpleGroup inferInstance (IsSubnormal.top_iff.mp hKsub) with h | h
     · exact hKne h
     · exact (ne_of_lt hKlt) h
 
@@ -65,7 +67,7 @@ theorem exists_cComp_L (r68 : Res15368NoTwo T Mc M E s)
   have : IsSimpleGroup (↥G0 ⧸ (pCoreOf 2 G0).subgroupOf G0) := e'.isSimpleGroup
   have hcard : Nat.card (↥G0 ⧸ (pCoreOf 2 G0).subgroupOf G0) = 168 := by
     rw [Nat.card_congr e'.toEquiv]
-    exact S153E59.card_statedSL_three_two
+    exact StatedAPI.card_statedSL_three_zmod_two
   have hnc : ∃ a b : ↥G0 ⧸ (pCoreOf 2 G0).subgroupOf G0, a * b ≠ b * a := by
     by_contra hcon
     push Not at hcon
@@ -161,24 +163,6 @@ section O2L
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem pCoreOf_eq_inf_of_normal {X L : Subgroup G} (hLX : L ≤ X) (hN : X ≤ Subgroup.normalizer (L : Set G)) :
-    pCoreOf 2 L = L ⊓ pCoreOf 2 X := by
-  apply le_antisymm
-  · refine le_inf (pCoreOf_le 2 L) ?_
-    have hnorm : X ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) := by
-      intro g hg
-      refine conjSubgroup_eq_iff_mem_normalizer.mp ?_
-      rw [CFSG.QuasithinUnique.C5.conjSubgroup_pCoreOf, conjSubgroup_eq_iff_mem_normalizer.mpr (hN hg)]
-    exact le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 L).trans hLX) hnorm (pCoreOf_isPGroup 2 L)
-  · have hnorm : L ≤ Subgroup.normalizer ((L ⊓ pCoreOf 2 X : Subgroup G) : Set G) := fun l hl =>
-      mem_normalizer_inf67 (Subgroup.le_normalizer hl) (le_normalizer_pCoreOf 2 X (hLX hl))
-    exact le_pCoreOf_of_le_normalizer 2 inf_le_left hnorm
-      ((pCoreOf_isPGroup 2 X).to_le inf_le_right)
-
-omit [Finite G] in
-theorem mem_pCoreOf_iff_mem_pCore67 {X : Subgroup G} (x : ↥X) :
-    (x : G) ∈ pCoreOf 2 X ↔ x ∈ CFSG.pCore 2 ↥X := CFSG.mem_openPCoreOf_iff x
-
 theorem exists_modO2Surj {X L : Subgroup G} (hLX : L ≤ X) (hN : X ≤ Subgroup.normalizer (L : Set G))
     (e : (↥X ⧸ (pCoreOf 2 X).subgroupOf X) ≃* ↥(StatedSL 3 (ZMod 2)))
     (hLmap : (L.subgroupOf X).map (QuotientGroup.mk' ((pCoreOf 2 X).subgroupOf X)) = ⊤) :
@@ -198,7 +182,7 @@ theorem exists_modO2Surj {X L : Subgroup G} (hLX : L ≤ X) (hN : X ≤ Subgroup
   · ext l
     simp only [MonoidHom.mem_ker, α, MonoidHom.comp_apply]
     rw [map_eq_one_iff e.toMonoidHom e.injective, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-      Subgroup.mem_subgroupOf, ← mem_pCoreOf_iff_mem_pCore67, pCoreOf_eq_inf_of_normal hLX hN]
+      Subgroup.mem_subgroupOf, ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523, LocalAnalysis.UniquenessCase.UC22.P22k2.s3_pCoreOf_eq_inf hLX hN]
     simp [Subgroup.mem_inf, l.2]
 
 omit [Finite G] in

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryStartFusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -23,19 +26,6 @@ theorem map_eq_bot_of_perfect {G H : Type*} [Group G] [Group H] [Group.IsSolvabl
   have h1 := Group.IsSolvable.commutator_lt_of_ne_bot hne
   rw [← map_commutator, hP] at h1
   exact lt_irrefl _ h1
-
-theorem commutator_eq_self_of_simple {G : Type*} [Group G] {P : Subgroup G}
-    (hs : IsSimpleGroup P) (hnab : ∃ a b : P, a * b ≠ b * a) :
-    ⁅(P : Subgroup G), (P : Subgroup G)⁆ = P := by
-  have htop : commutator P = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator P) with h1 | h1
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      have h2 : ⁅a, b⁆ ∈ commutator P := commutator_mem_commutator (mem_top a) (mem_top b)
-      rw [h1, mem_bot, commutatorElement_eq_one_iff_mul_comm] at h2
-      exact hab h2
-    · exact h1
-  rw [← map_subtype_commutator, htop, ← MonoidHom.range_eq_map, range_subtype]
 
 namespace U3Start
 
@@ -106,7 +96,7 @@ theorem le_of_perfect_of_card_sylow (h : U3Start G L f t T)
         _ = (g : G)⁻¹ * m * y := by group
     have e1 : m = g * ((g : G)⁻¹ * m) := by group
     rw [e1]
-    exact mul_mem (mem_sup_left g.2) (mem_sup_right hk)
+    exact mul_mem (Subgroup.mem_sup_left g.2) (Subgroup.mem_sup_right hk)
   calc M = ⁅M, M⁆ := hMp.symm
     _ ≤ ⁅L ⊔ zpowers t, L ⊔ zpowers t⁆ := commutator_mono hle hle
     _ ≤ L := h.commutator_sup_zpowers_le
@@ -154,7 +144,7 @@ theorem exists_conj_eq_mul_of_outer (h : U3Start G L f t T)
       calc x = g⁻¹ * s * g := by rw [hx, h1]
         _ = t := by rw [hs]; group
     rw [this]
-    exact mem_sup_right (mem_zpowers t)
+    exact Subgroup.mem_sup_right (mem_zpowers t)
   set M := Lx.map (MulAut.conj g).toMonoidHom with hM
   have hmemM : ∀ y ∈ Lx, g * y * g⁻¹ ∈ M := fun y hy => ⟨y, hy, rfl⟩
   have hMt : M ≤ centralizer ({t} : Set G) := by
@@ -229,7 +219,7 @@ theorem exists_conj_eq_mul_of_outer (h : U3Start G L f t T)
       intro y hy
       have hys := mem_centralizer_singleton_iff.mp (hMs hy)
       have hyt := mem_centralizer_singleton_iff.mp (hMt hy)
-      rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hk with h1 | h1
+      rcases mem_zpowers_of_sq h.sq_eq_one hk with h1 | h1
       · have hls : (l : G) = s := by
           calc (l : G) = l * ((l : G)⁻¹ * s) := by rw [h1, mul_one]
             _ = s := by group
@@ -244,7 +234,7 @@ theorem exists_conj_eq_mul_of_outer (h : U3Start G L f t T)
           _ = (y * s) * t := by rw [hys]
           _ = y * (s * t) := by group
     have hl2 : (l : G) * l = 1 := by
-      rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hk with h1 | h1
+      rcases mem_zpowers_of_sq h.sq_eq_one hk with h1 | h1
       · have hls : (l : G) = s := by
           calc (l : G) = l * ((l : G)⁻¹ * s) := by rw [h1, mul_one]
             _ = s := by group
@@ -260,7 +250,7 @@ theorem exists_conj_eq_mul_of_outer (h : U3Start G L f t T)
     have hl1 : (l : G) ≠ 1 := by
       intro h1
       rw [h1, inv_one, one_mul] at hk
-      rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hk with h2 | h2
+      rcases mem_zpowers_of_sq h.sq_eq_one hk with h2 | h2
       · have h3 : t = 1 := by
           calc t = g⁻¹ * s * g := by rw [hs]; group
             _ = 1 := by rw [h2]; group
@@ -288,7 +278,7 @@ theorem exists_conj_eq_mul_of_outer (h : U3Start G L f t T)
           _ = g * b * g⁻¹ * (g * y * g⁻¹) := e1.symm
           _ = g * (b * y) * g⁻¹ := by group
       simpa using e2)
-    rw [center_eq_bot_of_simple_nonabelian hLs hLnab, mem_bot] at hbZ
+    rw [sd_center_eq_bot_of_simple hLs hLnab, mem_bot] at hbZ
     have hb1 : b = 1 := congrArg Subtype.val hbZ
     apply hl1
     rw [← hbl, hb1]

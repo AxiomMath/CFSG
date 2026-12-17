@@ -53,8 +53,4 @@ theorem isUniqueMaximalOvergroup_conj_inv_smul_iff (g : G) (X M : Subgroup G) :
       IsUniqueMaximalOvergroup X M :=
   isUniqueMaximalOvergroup_smul_iff g⁻¹ X M
 
-theorem mem_conj_inv_smul_iff {g x : G} {X : Subgroup G} :
-    x ∈ MulAut.conj g⁻¹ • X ↔ g * x * g⁻¹ ∈ X := by
-  simp [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, MulAut.smul_def]
-
 end CFSG.FeitThompson

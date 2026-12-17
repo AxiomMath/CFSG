@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialTorusDihedral
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialSetup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -136,7 +137,7 @@ theorem LocalData.torus_involutions [Finite G] (hL : LocalData t s d J B W)
     exact Nat.eq_of_mul_eq_mul_right hW0 h2
   rw [centralizer_map_mk hOodd ht'2] at hmapcard
   have hxt : Nat.card (Subgroup.centralizer ({φ (π t')} : Set (PGL2 F'))) = 8 * Nat.card B := by
-    rw [← map_centralizer_mulEquiv, Subgroup.card_map_of_injective φ.injective]
+    rw [← Walter.map_centralizer_singleton_mulEquiv, Subgroup.card_map_of_injective φ.injective]
     exact hmapcard
   have hxt2 : φ (π t') * φ (π t') = 1 := by rw [← map_mul, ← map_mul, ht'2, map_one, map_one]
   have hxt1 : φ (π t') ≠ 1 := by
@@ -240,14 +241,14 @@ theorem LocalData.torus_involutions [Finite G] (hL : LocalData t s d J B W)
     have h3 : (a : G) * a = 1 := by
       calc (a : G) * a = (a : G)⁻¹⁻¹ * a := by rw [inv_inv]
         _ = 1 := by rw [← h2, h1, inv_mul_cancel]
-    exact Subtype.ext (eq_one_of_mul_self_eq_one_of_odd (hL.W_odd a haW) h3)
+    exact Subtype.ext (eq_one_of_odd_of_mul_self (hL.W_odd a haW) h3)
   have hinj : Set.InjOn θ A := by
     intro a ha b hb hab
     have h1 : θ (a⁻¹ * b) = 1 := by rw [map_mul, map_inv, hab, inv_mul_cancel]
     have h3 := hAO _ (A.mul_mem (A.inv_mem ha) hb) ((hθ _).mp h1)
     exact (inv_mul_eq_one.mp h3)
   have hAθ : A.map θ = Subgroup.centralizer ({θ v'} : Set (PGL2 F')) := by
-    rw [hθdef, ← Subgroup.map_map, centralizer_map_mk hOodd hv'2, map_centralizer_mulEquiv]
+    rw [hθdef, ← Subgroup.map_map, centralizer_map_mk hOodd hv'2, Walter.map_centralizer_singleton_mulEquiv]
     rfl
   set ψ : A ≃* Subgroup.centralizer ({θ v'} : Set (PGL2 F')) :=
     (mulEquivMapOfInjOn θ hinj).trans (MulEquiv.subgroupCongr hAθ) with hψdef
@@ -285,8 +286,8 @@ theorem LocalData.torus_involutions [Finite G] (hL : LocalData t s d J B W)
       rw [Subgroup.orderOf_coe]
       exact (Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))).of_dvd_nat
         (Subgroup.orderOf_dvd_natCard _ hy)
-    have hmem := mem_of_index_two_of_odd (Y := K.subgroupOf H) hKH2
-      (x := ⟨(y : G), hyH⟩) (by rw [Subgroup.orderOf_mk]; exact hodd)
+    have hmem := ABGTheoremB.mem_of_index_eq_two_of_odd (K := K.subgroupOf H) hKH2
+      (h := ⟨(y : G), hyH⟩) (by rw [Subgroup.orderOf_mk]; exact hodd)
     exact Subgroup.mem_subgroupOf.mp hmem
   have htA : t' ∈ A := by
     refine Subgroup.mem_centralizer_singleton_iff.mpr (Subtype.ext ?_)

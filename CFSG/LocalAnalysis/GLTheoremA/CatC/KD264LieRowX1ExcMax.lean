@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1ExcMain
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E8FourAux.Lift
 public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4StandardParabolic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -16,15 +18,10 @@ open CFSG.RankThree.PartOne.KE CFSG.StandardType.TableBExc
 section Model
 
 
-theorem mul_comm_of_smul_neg {τ : Tag} {w : WeylGroup τ} (hw : ∀ x : Fin τ.rank → ℤ, w • x = -x)
-    (q : WeylGroup τ) : w * q = q * w := by
-  refine eq_of_smul_eq_smul (α := Fin τ.rank → ℤ) fun x => ?_
-  rw [mul_smul, mul_smul, hw (q • x), hw x, smul_neg]
-
 theorem langTorus_le_model {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ}
     (S : LangSetup τ L p) : S.D.torus ≤ S.D.model := fun x hx => by
   obtain ⟨hxT, hxeq⟩ := mem_twistedTorusOf.1 hx
-  exact ⟨torusGroup_le_adjointGroup' hxT, hxeq⟩
+  exact ⟨RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hxT, hxeq⟩
 
 theorem canonicalRep_mem_model {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p : ℕ}
     (S : LangSetup τ L p) (Fr : L →+* L) (w : WeylGroup τ)
@@ -33,10 +30,10 @@ theorem canonicalRep_mem_model {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [
     (hw : ∀ x : Fin τ.rank → ℤ, w • x = -x) (q : WeylGroup τ) :
     canonicalRep (coxeterSystem τ) L q ∈ S.D.model := by
   refine (LangDatum.mem_model _).2 ⟨canonicalRep_mem_adjointGroup _ L q, ?_⟩
-  rw [hn, hΦ, CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E8Lift.units_map_entrywiseHom_canonicalRep,
+  rw [hn, hΦ, RankThree.PartOne.KE.frobenius_canonicalRep,
     CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_inv_of_charTwo,
-    ← CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo,
-    ← CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo,
+    ← StandardType.KG87B.canonicalRep_mul_two,
+    ← StandardType.KG87B.canonicalRep_mul_two,
     mul_comm_of_smul_neg hw q, mul_assoc, mul_inv_cancel, mul_one]
 
 theorem baseChange_monomial_mem_model {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]
@@ -48,8 +45,8 @@ theorem baseChange_monomial_mem_model {τ : Tag} {L : Type} [Field L] [IsAlgClos
     baseChangeGL ι x ∈ S.D.model := by
   obtain ⟨w', k, hk, hgk⟩ := monomialSubgroup_le_torusWeylCosets hx
   obtain ⟨a, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hk
-  rw [hgk, map_mul, baseChangeGL_rootDiagUnit,
-    CFSG.RankThree.Chevalley.baseChangeGL_canonicalRep]
+  rw [hgk, map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map,
+    HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.canonicalRep_baseChange_eq]
   refine mul_mem (langTorus_le_model S (rootDiagUnit_mem_langTorus S Fr hFr w hΦ hn hw
     (fun i => ?_))) (canonicalRep_mem_model S Fr w hΦ hn hw w')
   rw [← map_pow, hK3, map_one]
@@ -65,13 +62,6 @@ theorem exists_conj_le_of_not_dvd_index' {G : Type*} [Group G] {Γ P E : Subgrou
   have h1 : (MulAut.conj g) (⟨e, hEΓ he⟩ : Γ) ∈ P.subgroupOf Γ := hg ⟨⟨e, hEΓ he⟩, he, rfl⟩
   have h2 := Subgroup.mem_subgroupOf.1 h1
   simpa [MulAut.conj_apply] using h2
-
-theorem charP_two_of_card_two' {K : Type} [Field K] (hK : Nat.card K = 2) : CharP K 2 := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype K := Fintype.ofFinite K
-  have hK' : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime hK'
 
 theorem exc_maxRank_of_data {τ : Tag} {w : WeylGroup τ}
     (hw : ∀ x : Fin τ.rank → ℤ, w • x = -x)
@@ -114,7 +104,7 @@ theorem exc_maxRank_of_data {τ : Tag} {w : WeylGroup τ}
   have hT3 : torus3 τ L ≤ S.D.model := by
     rintro _ ⟨a, ha, rfl⟩
     exact langTorus_le_model S (rootDiagUnit_mem_langTorus S Fr hFr w hΦ hn hw ha)
-  have hT3Γ : torus3 τ L ≤ S.Γ := h3sub _ hT3 (isPGroup_of_isElemAbelian' isElemAbelian_torus3)
+  have hT3Γ : torus3 τ L ≤ S.Γ := h3sub _ hT3 (IsElemAbelian.isPGroup isElemAbelian_torus3)
   set X := weylX τ (GaloisField 2 2) Q with hXdef
   set P₁ : Subgroup (ModGL τ L) := X.map φ₄ with hP₁
   have hP₁model : P₁ ≤ S.D.model := by
@@ -145,13 +135,13 @@ theorem exc_maxRank_of_data {τ : Tag} {w : WeylGroup τ}
       refine ⟨fun i => Units.map ι.toMonoidHom (a i), fun i => ?_, ?_⟩
       · rw [← map_pow, hK43, map_one]
       · show baseChangeGL ι (x : ModGL τ (GaloisField 2 2)) = _
-        rw [ha, baseChangeGL_rootDiagUnit]
+        rw [ha, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     refine Subgroup.eq_of_le_of_card_ge hle ?_
     rw [Subgroup.card_map_of_injective hφ₄inj, hV, card_torus3 hζ hζ']
   refine ⟨hT3Γ, fun E hEΓ hEel hEcard => ?_⟩
-  obtain ⟨g, hgΓ, hg⟩ := exists_conj_le_of_not_dvd_index' hidx hEΓ (isPGroup_of_isElemAbelian' hEel)
+  obtain ⟨g, hgΓ, hg⟩ := exists_conj_le_of_not_dvd_index' hidx hEΓ (IsElemAbelian.isPGroup hEel)
   set E₁ := E.map (MulAut.conj g).toMonoidHom with hE₁
-  have hE₁el : IsElemAbelian 3 E₁ := isElemAbelian_map' _ hEel
+  have hE₁el : IsElemAbelian 3 E₁ := StandardType.ExcFrames.isElemAbelian_map_frame _ hEel
   have hE₁card : Nat.card E₁ = Nat.card E :=
     Subgroup.card_map_of_injective (MulAut.conj g).injective
   set E₂ : Subgroup (adjointGroup τ (GaloisField 2 2)) := E₁.comap φ₄ with hE₂
@@ -164,7 +154,7 @@ theorem exc_maxRank_of_data {τ : Tag} {w : WeylGroup τ}
     obtain ⟨y, hy, hyx⟩ := hg (show φ₄ x ∈ E₁ from hx)
     rw [← hφ₄inj hyx]
     exact hy
-  have hE₂el : IsElemAbelian 3 E₂ := isElemAbelian_comap' hφ₄inj hE₁el
+  have hE₂el : IsElemAbelian 3 E₂ := UniquenessCase.PartTwo.s16g_isElemAbelian_comap hφ₄inj hE₁el
   have hE₂card : Nat.card E₂ = Nat.card E := by
     rw [← hE₁card, ← hE₂map, Subgroup.card_map_of_injective hφ₄inj]
   obtain ⟨A, hAQ, hA, hA1, hEA⟩ :=
@@ -178,10 +168,6 @@ theorem exc_maxRank_of_data {τ : Tag} {w : WeylGroup τ}
   · exact Subgroup.commutator_le_self S.D.model (hgΓ : g ∈ S.D.Γ)
   · show E₁ = torus3 τ L
     rw [← hE₂map, hE₂V, hVmap]
-
-theorem card_galoisField_two_two : Nat.card (GaloisField 2 2) = 4 := by
-  rw [GaloisField.card 2 2 (by norm_num)]
-  norm_num
 
 theorem exc_maxRank_E7 : ExcMaxRank Tag.E7 e7Neg := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

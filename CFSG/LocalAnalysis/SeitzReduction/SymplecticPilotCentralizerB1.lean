@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCentralizerPerfec
 import CFSG.ClassicalGroups.Symplectic.ProjectivePerfect
 import CFSG.ClassicalGroups.Symplectic.Simple
 import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenSymplecticNormalForm
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -85,7 +88,7 @@ theorem mem_centralizer_siegDiag_iff {g : StatedSp n K} :
       · intro c _ hc
         simp [hcol, hc]
       · simp
-    have hl1 : lam = 1 := eq_one_of_mul_self_eq_one_of_charTwo hsq
+    have hl1 : lam = 1 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hsq
     intro r
     rw [hcol, hl1, Matrix.one_apply]
   · intro hcol
@@ -354,7 +357,7 @@ theorem centralizer_siegDiag_eq_sup :
       StatedSp n K) * m := by
     simp [g', m']
   rw [e]
-  exact Subgroup.mul_mem _ (mem_sup_left hq) (mem_sup_right (comprHom_mem_complSp g'))
+  exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hq) (Subgroup.mem_sup_right (comprHom_mem_complSp g'))
 
 theorem disjoint_transvRadical_complSp : Disjoint (transvRadical K p) (complSp K p) := by
   rw [Subgroup.disjoint_def]
@@ -623,17 +626,10 @@ section Perfect
 
 variable {m : ℕ}
 
-omit [Field K] in
-theorem exists_finset_card_four [Finite K] (hK : 4 ≤ Nat.card K) : ∃ s : Finset K, s.card = 4 := by
-  have := Fintype.ofFinite K
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset K)) (n := 4)
-    (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact hK)
-  exact ⟨s, hs⟩
-
 theorem commutator_complSp [Finite K] (hK : 4 ≤ Nat.card K) (p : Fin (m + 1)) :
     ⁅complSp K p, complSp K p⁆ = complSp K p := by
   have : Group.IsPerfect (StatedSp m K) :=
-    CFSG.ClassicalGroups.Symplectic.isPerfect_statedSp m K (Or.inl (exists_finset_card_four hK))
+    CFSG.ClassicalGroups.Symplectic.isPerfect_statedSp m K (Or.inl (exists_finset_four hK))
   rw [complSp_eq_range_spEmbed, MonoidHom.range_eq_map, ← Subgroup.map_commutator,
     ← _root_.commutator_def, Group.IsPerfect.commutator_eq_top]
 
@@ -660,7 +656,7 @@ theorem commutator_centralizer_siegDiag [Finite K] (hK : 4 ≤ Nat.card K) {p : 
       centralizer ({siegDiag K p 1} : Set (StatedSp (m + 1) K))⁆ =
       centralizer ({siegDiag K p 1} : Set (StatedSp (m + 1) K)) := by
   set C := centralizer ({siegDiag K p 1} : Set (StatedSp (m + 1) K)) with hC
-  obtain ⟨κ, hκ⟩ := exists_units_ne_one hK
+  obtain ⟨κ, hκ⟩ := QuasithinUnique.Vol2Native.L239.Lie.G2.exists_units_ne_one hK
   have hκ1 : (κ : K) - 1 ≠ 0 := sub_ne_zero.2 fun h => hκ (Units.ext h)
   have hκ2 : ((κ⁻¹ : Kˣ) : K) - 1 ≠ 0 := sub_ne_zero.2 fun h => hκ (inv_eq_one.1 (Units.ext h))
   have hMC : complSp K p ≤ C := complSp_le_centralizer_siegDiag
@@ -727,7 +723,7 @@ theorem eq_bot_of_normal_of_isPGroup_complSp (hK : 4 ≤ Nat.card K) (hm : 1 ≤
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with h | h
   · exact h
   exfalso
-  obtain ⟨κ, hκ⟩ := exists_units_ne_one hK
+  obtain ⟨κ, hκ⟩ := QuasithinUnique.Vol2Native.L239.Lie.G2.exists_units_ne_one hK
   obtain ⟨j, hpj⟩ : ∃ j : Fin (m + 1), p ≠ j := by
     by_cases h0 : p = 0
     · refine ⟨⟨1, by omega⟩, fun h => ?_⟩

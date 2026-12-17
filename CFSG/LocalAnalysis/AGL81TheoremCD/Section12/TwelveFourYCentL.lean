@@ -14,6 +14,7 @@ import CFSG.LocalAnalysis.ABGTheoremB.IV1
 import CFSG.LocalAnalysis.UniquenessCase.UCFront10K101
 import CFSG.Quasithin.H13.NQCatT513A7
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveThreeData
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -157,7 +158,7 @@ private theorem commutator_mem_of_nineThreeFive (hL : IsTwoPrimeComponent M L)
     rw [inf_comm] at hc
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp hc h3
   have hKd : ¬ d ∣ Nat.card (barM M (H ⊓ L)) := fun h => by
-    rcases h23 d hd (h.trans (card_barM_dvd hHLM)) with h | h <;> omega
+    rcases h23 d hd (h.trans (RankThreeTheoremC.card_barM_dvd hHLM)) with h | h <;> omega
   obtain ⟨t, htK, ht3, hbt⟩ :=
     exists_orderOf_three_fixed (barM_mono inf_le_right) e hK3 hd hd5 hKd hbK hbk
   have htL : t ∈ barM M L := barM_mono inf_le_right htK

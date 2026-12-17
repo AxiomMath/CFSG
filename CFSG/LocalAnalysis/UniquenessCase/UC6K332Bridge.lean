@@ -5,6 +5,8 @@ import CFSG.Models.PGL
 import CFSG.RankThree.PartTwo.Sec4.RonanK432Transport
 import CFSG.Blueprint.SourceClassicalTransport
 import CFSG.LocalAnalysis.RankThreeUC.OddRankOneQuotient.OddRankOneQuotient
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -13,34 +15,9 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UCK.K332Route
 open CFSG.Blueprint CFSG.PGLModel
 open CFSG.RankThree.PartTwo.Sec4.RonanK432 (GoodRow)
 
-theorem isQuasisimple_open {L : Type} [Group L] (h : CFSG.IsQuasisimple L) :
-    CFSG.Open.IsQuasisimple L :=
-  ⟨@Group.IsPerfect.commutator_eq_top L _ h.1, h.2.1⟩
-
-theorem nonabelian_of_isQuasisimple {L : Type} [Group L] (h : CFSG.IsQuasisimple L) :
-    ∃ a b : L, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := h.2.2
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  exact ⟨a, b, fun h => hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h])⟩
-
-theorem center_eq_bot_of_simple {L : Type} [Group L] (hs : IsSimpleGroup L)
-    (hna : ∃ a b : L, a * b ≠ b * a) : Subgroup.center L = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center L) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hna
-    have ha : a ∈ Subgroup.center L := by
-      rw [h]
-      exact Subgroup.mem_top a
-    exact absurd ((Subgroup.mem_center_iff.mp ha) b).symm hab
-
-theorem nonempty_quotCenter_mulEquiv {L : Type} [Group L] (h : Subgroup.center L = ⊥) :
-    Nonempty (L ⧸ Subgroup.center L ≃* L) :=
-  ⟨(QuotientGroup.quotientMulEquivOfEq h).trans QuotientGroup.quotientBot⟩
-
 theorem goodRow_quot_of_simple {L : Type} [Group L] [Finite L] (hs : IsSimpleGroup L)
     (hna : ∃ a b : L, a * b ≠ b * a) (h : GoodRow L) : GoodRow (L ⧸ Subgroup.center L) := by
-  obtain ⟨e⟩ := nonempty_quotCenter_mulEquiv (center_eq_bot_of_simple hs hna)
+  obtain ⟨e⟩ := nonempty_quotCenter_mulEquiv (center_eq_bot_of_simple' hs hna)
   exact CFSG.RankThree.PartTwo.Sec4.RonanK432.GoodRow.of_mulEquiv e.symm h
 
 theorem nonempty_projSL_of_lieModel {S : Type} [Group S] {n p f : ℕ} [Fact p.Prime]
@@ -65,7 +42,7 @@ theorem isCatalogGroup_quot {L : Type} [Group L] (hK : CFSG.Open.IsKGroup L)
     (hq : CFSG.IsQuasisimple L) : CFSG.Open.IsCatalogGroup (L ⧸ Subgroup.center L) := by
   have := hq.2.1
   refine
-    CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.isCatalogGroup_of_isKGroup_of_surjective
+    Open.IsKGroup.isCatalogGroup_of_surjective
       hK ⊤ hq.2.2 ((QuotientGroup.mk' (Subgroup.center L)).comp (⊤ : Subgroup L).subtype) ?_
   intro x
   obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center L) x

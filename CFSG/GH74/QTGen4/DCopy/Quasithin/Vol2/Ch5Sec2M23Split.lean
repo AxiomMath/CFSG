@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec2M23Split
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2M23Fus
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -52,7 +53,7 @@ theorem exists_isComplement_of_setting_F4
   have hcardM2 : Nat.card M2 = 40320 := by
     have h1 := card_map_mul_card_inf hS.ker_eq (le_refl M2)
     rw [Subgroup.subgroupOf_self, ← MonoidHom.range_eq_map, hS.range_eq,
-      CFSG.Quasithin.H13.card_alternatingGroup_seven, inf_of_le_right hUM2, hU16] at h1
+      card_alt7, inf_of_le_right hUM2, hU16] at h1
     exact h1.symm
   have hW2 : IsPGroup 2 ↥(Y ⊔ P) := IsPGroup.of_card (n := 7) (by rw [hcardW]; norm_num)
   have hidx : ¬ 2 ∣ (Y ⊔ P).index := by

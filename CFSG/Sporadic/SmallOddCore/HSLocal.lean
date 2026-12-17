@@ -4,6 +4,8 @@ public import CFSG.Sporadic.SmallOddCore.HS
 public import CFSG.Sporadic.SmallOddCore.HSLocalCheck
 public import CFSG.Sporadic.SmallOddCore.CentCoset
 public import CFSG.Sporadic.SmallOddCore.LocalTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import Certificates.Kernel.Sporadic.HS.L2273F
 
 public noncomputable section
 
@@ -12,10 +14,6 @@ namespace CFSG.Sporadic.SmallOddCore
 open Subgroup CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier CFSG.Blueprint
 open CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four
 open CFSG.LocalAnalysis.ComponentInitial CFSG.Sporadic.SmallOddCore.Native
-
-theorem tabRep_natArr {n : ℕ} {T : Table} (hp : permOK n T = true) (hs : (natArr T).size = n) :
-    TabRep (natArr T) (tp n T) :=
-  ⟨hs, co2Rep_natArr_iff.2 (rep_tp hp)⟩
 
 abbrev hsT1 : Equiv.Perm (Fin 3850) := tp 3850 (hsCentTbl 5)
 
@@ -66,14 +64,14 @@ theorem tabRep_hsC1Tabs :
   intro k hk
   have hk2 : k < 2 := by simpa [hsC1Tabs] using hk
   rw [hsC1Tabs, getElem!_pos _ k (by simpa using hk2), Array.getElem_ofFn]
-  exact tabRep_natArr (hs_local_basic.1 k hk2).1 (hs_local_basic.1 k hk2).2
+  exact tabRep_natArr (KD.HSL.basic.1 k hk2).1 (KD.HSL.basic.1 k hk2).2
 
 theorem tabRep_hsC2Tabs :
     ∀ k < hsC2Tabs.size, TabRep hsC2Tabs[k]! (hsC2Perm k) := by
   intro k hk
   have hk4 : k < 4 := by simpa [hsC2Tabs] using hk
   rw [hsC2Tabs, getElem!_pos _ k (by simpa using hk4), Array.getElem_ofFn]
-  exact tabRep_natArr (hs_local_basic.2.1 k hk4).1 (hs_local_basic.2.1 k hk4).2
+  exact tabRep_natArr (KD.HSL.basic.2.1 k hk4).1 (KD.HSL.basic.2.1 k hk4).2
 
 theorem hsC1_enumerates :
     Enumerates (genGroup 3850 hsC1Tabs hsC1Perm) hsC1Enum.tabs.toList :=
@@ -123,7 +121,7 @@ theorem tabRep_hsQGens :
   have hj6 : j < 6 := by simpa [hsQGens] using hj
   rw [hsQGens, getElem!_pos _ j (by simpa using hj6), Array.getElem_ofFn]
   exact tabRep_wordTabS tabRep_hsC1Tabs _ fun i hi => by
-    have := hs_local_basic.2.2.1 j hj6 i hi
+    have := KD.HSL.basic.2.2.1 j hj6 i hi
     simpa [hsC1Tabs] using this
 
 theorem hsQ_enumerates :
@@ -139,7 +137,7 @@ theorem hsQPerm_mem
   · have hq : ∀ j, ∀ i ∈ hsQWords.getD j [], i < 2 := by
       intro j i hi
       by_cases hj : j < 6
-      · exact hs_local_basic.2.2.1 j hj i hi
+      · exact KD.HSL.basic.2.2.1 j hj i hi
       · rw [List.getD_eq_default _ _ (by simp [hsQWords]; omega)] at hi
         exact absurd hi (List.not_mem_nil)
     exact absurd (hq j i hi) hi2
@@ -164,7 +162,7 @@ theorem hsC1_no_component
     (hB : CFSG.Assembly.IsComponentOf B hsC1) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hQcard, hQC1, hC1Q, hC1cent⟩ := hs_Q_facts
-  rcases isComponentOf_le_or_commute hB hQC1 hC1Q with hle | hcomm
+  rcases LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.comp_le_or_commute_aux hB hQC1 hC1Q with hle | hcomm
   · exact not_le_of_isPGroup hB.2.2 (isPGroup_two_of_card (k := 6) (by rw [hQcard]; norm_num)) hle
   · have hle : B ≤ hsC1 ⊓ centralizer
         (genGroup 3850 hsQGens hsQPerm : Set (Equiv.Perm (Fin 3850))) := by
@@ -186,7 +184,7 @@ theorem tabRep_hsDGens :
   have hj2 : j < 2 := by simpa [hsDGens] using hj
   rw [hsDGens, getElem!_pos _ j (by simpa using hj2), Array.getElem_ofFn]
   exact tabRep_wordTabS tabRep_hsC2Tabs _ fun i hi => by
-    have := hs_local_basic.2.2.2 j hj2 i hi
+    have := KD.HSL.basic.2.2.2 j hj2 i hi
     simpa [hsC2Tabs] using this
 
 theorem hsD_enumerates :
@@ -202,7 +200,7 @@ theorem hsDPerm_mem
   · have hq : ∀ j, ∀ i ∈ hsDWords.getD j [], i < 4 := by
       intro j i hi
       by_cases hj : j < 2
-      · exact hs_local_basic.2.2.2 j hj i hi
+      · exact KD.HSL.basic.2.2.2 j hj i hi
       · rw [List.getD_eq_default _ _ (by simp [hsDWords]; omega)] at hi
         exact absurd hi (List.not_mem_nil)
     exact absurd (hq j i hi) hi4
@@ -227,24 +225,24 @@ theorem tabRep_hsCosTabs {i : ℕ} (hi : i < 8) :
     TabRep hsCosTabs[i]! (hsCosPerm i) := by
   rw [hsCosTabs, getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
   exact tabRep_wordTabS tabRep_hsC2Tabs _ fun j hj => by
-    have := hs_local_cosets.1 i hi j hj
+    have := KD.HSL.cosets.1 i hi j hj
     simpa [hsC2Tabs] using this
 
 theorem tabRep_hsCosInvs {i : ℕ} (hi : i < 8) :
     TabRep hsCosInvs[i]! (hsCosPerm i)⁻¹ :=
-  invsOK_spec hs_local_cosets.2.1 (by simpa [hsCosTabs] using hi) (tabRep_hsCosTabs hi)
+  invsOK_spec KD.HSL.cosets.2.1 (by simpa [hsCosTabs] using hi) (tabRep_hsCosTabs hi)
 
 theorem hsCosPerm_mem {i : ℕ} (hi : i < 8) :
     hsCosPerm i ∈ genGroup 3850 hsC2Tabs hsC2Perm := by
   refine (genGroup 3850 hsC2Tabs hsC2Perm).list_prod_mem fun x hx => ?_
   obtain ⟨j, hj, rfl⟩ := List.mem_map.1 hx
-  exact subset_closure ⟨j, by simpa [hsC2Tabs] using hs_local_cosets.1 i hi j hj, rfl⟩
+  exact subset_closure ⟨j, by simpa [hsC2Tabs] using KD.HSL.cosets.1 i hi j hj, rfl⟩
 
 theorem not_mem_toList_of_notInOK {T : Array Tab} {x : Tab} (h : notInOK T x = true) :
     x ∉ T.toList := by
   intro hx
   obtain ⟨k, hk, rfl⟩ := exists_getElem!_of_mem hx
-  simp only [notInOK, allBelow_eq_true] at h
+  simp only [notInOK, KS.BfsReplay.allBelow_iff] at h
   have := h k hk
   simp at this
 
@@ -253,15 +251,15 @@ theorem hsCos_dist {i j : ℕ} (hi : i < 8) (hj : j < 8)
   intro hm
   obtain ⟨t, ht, hrep⟩ := hsD_enumerates.complete _ hm
   have e := hrep.tab_eq ((tabRep_hsCosInvs hi).comp (tabRep_hsCosTabs hj))
-  exact not_mem_toList_of_notInOK (hs_local_cosets.2.2.1 i hi j hj hij) (e ▸ ht)
+  exact not_mem_toList_of_notInOK (KD.HSL.cosets.2.2.1 i hi j hj hij) (e ▸ ht)
 
 theorem hsCos_one_mem :
     hsCosPerm 1 ∈ centralizer (genGroup 3850 hsDGens hsDPerm : Set (Equiv.Perm (Fin 3850))) := by
   have hle : genGroup 3850 hsDGens hsDPerm ≤ centralizer ({hsCosPerm 1} : Set _) := by
     rw [genGroup, closure_le]
     rintro _ ⟨j, hj, rfl⟩
-    have hc := hs_local_cosets.2.2.2.1
-    simp only [commAll, allBelow_eq_true] at hc
+    have hc := KD.HSL.cosets.2.2.2.1
+    simp only [commAll, KS.BfsReplay.allBelow_iff] at hc
     have e := ((tabRep_hsCosTabs (i := 1) (by norm_num)).comp (tabRep_hsDGens j hj)).beq_iff
       ((tabRep_hsDGens j hj).comp (tabRep_hsCosTabs (i := 1) (by norm_num)))
     rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
@@ -283,7 +281,7 @@ theorem hsCos_bad {i : ℕ} (hi : i < 6) :
     exact tabRep_hsCosTabs (by omega)
   have hc := (tabRep_hsCosInvs (i := i + 2) (by omega)).conjTab hx hg
   rw [inv_inv, ← he] at hc
-  exact not_mem_toList_of_notInOK (hs_local_cosets.2.2.2.2 i hi) (hrep.tab_eq hc ▸ ht)
+  exact not_mem_toList_of_notInOK (KD.HSL.cosets.2.2.2.2 i hi) (hrep.tab_eq hc ▸ ht)
 
 theorem hsC2_cent_card
     (hs : IsSimpleGroup (genGroup 3850 hsDGens hsDPerm))
@@ -324,7 +322,7 @@ theorem hs_D_facts :
       Nat.card ↥(hsC2 ⊓ centralizer
         (genGroup 3850 hsDGens hsDPerm : Set (Equiv.Perm (Fin 3850)))) = 2 := by
   have hsim := isSimpleGroup_of_classCert tabRep_hsDGens hsD_cert (by norm_num)
-    (by rw [hs_local_D.2.1]; norm_num) (by rw [hs_local_D.2.1]; exact hs_local_sums)
+    (by rw [hs_local_D.2.1]; norm_num) (by rw [hs_local_D.2.1]; exact KD.HSL.sizes_sums)
     ⟨1, by decide⟩
   have hDC : genGroup 3850 hsDGens hsDPerm ≤ genGroup 3850 hsC2Tabs hsC2Perm := by
     rw [genGroup, closure_le]
@@ -344,9 +342,9 @@ theorem hsC2_component
     (hB : CFSG.Assembly.IsComponentOf B hsC2) : B = genGroup 3850 hsDGens hsDPerm := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨⟨hDs, hDnab⟩, -, hDC2, hC2D, hC2cent⟩ := hs_D_facts
-  rcases isComponentOf_le_or_commute hB hDC2 hC2D with hle | hcomm
+  rcases LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.comp_le_or_commute_aux hB hDC2 hC2D with hle | hcomm
   · obtain ⟨hDq, hDZ⟩ := CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hDnab
-    exact isComponentOf_eq_of_isQuasisimple (isComponentOf_of_le hB hle hDC2) hDq (p := 2)
+    exact isComponentOf_eq_of_isQuasisimple (Assembly.IsComponentOf.of_le_of_le hB hle hDC2) hDq (p := 2)
       (by rw [hDZ]; exact IsPGroup.of_bot)
   · exfalso
     have hle : B ≤ hsC2 ⊓ centralizer
@@ -383,7 +381,7 @@ theorem hsP_local_components
   have hBr : CFSG.Assembly.IsComponentOf (B.map (MulAut.conj g⁻¹).toMonoidHom)
       (hsP ⊓ centralizer ({r} : Set _)) := by
     have h := (isComponentOf_map_iff hfinj).2 hB
-    rwa [Subgroup.map_inf _ _ _ hfinj, map_conj_self (hsP.inv_mem hg), map_conj_centralizer,
+    rwa [Subgroup.map_inf _ _ _ hfinj, map_conj_self_of_mem (hsP.inv_mem hg), map_conj_centralizer,
       Set.image_singleton, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hgr] at h
   refine simpleOfOrder360_congr (B.equivMapOfInjective _ hfinj).symm ?_
   rcases hr with rfl | rfl
@@ -412,3 +410,46 @@ theorem cti_hs_involution_local_components_simple_order_360
   exact simpleOfOrder360_congr (B.equivMapOfInjective ι hι).symm (hsP_local_components hτP hτ hB')
 
 end CFSG.Sporadic.SmallOddCore
+
+end
+
+namespace CFSG.EvenSporadicStandard.HSStd
+open Subgroup
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.SmallOddCore
+open CFSG.Sporadic.Schreier
+open scoped commutatorElement
+
+public theorem hsT2_mem_ord :
+    hsT2 ∈ hsP ∧ orderOf hsT2 = 2 := by
+  obtain ⟨-, -, -, hrows, -⟩ := hs_involution_centralizers
+  obtain ⟨-, h2, hout, -⟩ := hrows _ (List.mem_cons_of_mem _ List.mem_cons_self)
+  dsimp only at h2 hout
+  refine ⟨?_, h2⟩
+  by_contra h
+  exact Bool.false_ne_true (hout.2 h)
+
+end CFSG.EvenSporadicStandard.HSStd
+
+namespace CFSG.ComponentClassification.GSThmB.CovHS
+open Subgroup
+open CFSG.Sporadic.SmallOddCore
+open CFSG.Sporadic.Schreier
+
+public theorem t2_mem :
+    hsT2 ∈ hsP := EvenSporadicStandard.HSStd.hsT2_mem_ord.1
+
+end CFSG.ComponentClassification.GSThmB.CovHS
+
+namespace CFSG.ComponentClassification.GSThmB.CovHS
+open Subgroup
+open CFSG.Sporadic.SmallOddCore
+open CFSG.Sporadic.Schreier
+
+public theorem t2_mul_self :
+    hsT2 * hsT2 = 1 := by
+  have h1 : hsT2 ^ orderOf hsT2 = 1 := pow_orderOf_eq_one _
+  rw [EvenSporadicStandard.HSStd.hsT2_mem_ord.2, sq] at h1
+  exact h1
+
+end CFSG.ComponentClassification.GSThmB.CovHS

@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeE6FourRigid
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeE6FourFusion
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeFactsBalanceCop
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -51,7 +52,7 @@ theorem innerOneBalanceThree_E6_four
     (hK : Nat.card K = 4) :
     InnerOneBalanceThree (adjointGroup Tag.E6 K) := by
   obtain ⟨ω, hω⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3
-    (by rw [card_units_four hK])
+    (by rw [card_units_three hK])
   refine innerOneBalanceThree_E6_four_of_fusion hK hω fun hs hs3 => ?_
   obtain ⟨c, hc, y, hcy⟩ := exists_conj_dE6_four hK hω hs hs3
   exact ⟨c, hc, y, by rw [coe_dE6]; exact hcy⟩

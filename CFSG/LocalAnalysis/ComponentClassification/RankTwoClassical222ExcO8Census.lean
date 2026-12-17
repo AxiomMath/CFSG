@@ -18,7 +18,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -162,11 +163,6 @@ theorem exists_deriv_of_zip {al : List (Equiv.Perm (Fin n))} {okW : List ℤ →
   rw [hne, Bool.false_or] at h
   exact ⟨_, h⟩
 
-theorem zip_map_self {α β : Type*} (f : α → β) :
-    ∀ l : List α, l.zip (l.map f) = l.map fun a => (a, f a)
-  | [] => rfl
-  | a :: l => by simp [zip_map_self f l]
-
 theorem all_zip_repSizes {gens gensInv : Array Table} {cap : ℕ} {L : List (Equiv.Perm (Fin n))}
     {P : Equiv.Perm (Fin n) × ℕ → Bool}
     (h : (L.zip (repSizes n gens gensInv (L.map toTable) cap)).all P = true) :
@@ -178,22 +174,6 @@ theorem all_zip_repSizes {gens gensInv : Array Table} {cap : ℕ} {L : List (Equ
     rfl
   rw [e, List.all_map, List.all_eq_true] at h
   exact h r hr
-
-theorem exists_conj_le_of_card_le {G : Type*} [Group G] [Finite G] {S : Subgroup G}
-    (hS : IsPGroup 2 S) (hmax : ∀ R : Subgroup G, IsPGroup 2 R → Nat.card R ≤ Nat.card S)
-    {X : Subgroup G} (hX : IsPGroup 2 X) : ∃ c : G, ∀ x ∈ X, c * x * c⁻¹ ∈ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨R, hXR⟩ := hX.exists_le_sylow
-  obtain ⟨R₂, hSR⟩ := hS.exists_le_sylow
-  have hR₂ : (R₂ : Subgroup G) = S :=
-    (Subgroup.eq_of_le_of_card_ge hSR (hmax R₂ R₂.isPGroup)).symm
-  obtain ⟨c, hc⟩ := MulAction.exists_smul_eq G R R₂
-  refine ⟨c, fun x hx => ?_⟩
-  have h2 : c * x * c⁻¹ ∈ ((c • R : Sylow 2 G) : Subgroup G) := by
-    rw [Sylow.coe_subgroup_smul]
-    exact ⟨x, hXR hx, rfl⟩
-  rw [hc, hR₂] at h2
-  exact h2
 
 theorem exists_conj_le_of_card_le' {K S X : Subgroup (Equiv.Perm (Fin n))} (hSK : S ≤ K)
     (hS : IsPGroup 2 S)
@@ -231,22 +211,6 @@ theorem exists_conj_le_of_odd_index {G T Q : Subgroup (Equiv.Perm (Fin n))}
   have h3 : g * ⟨q, hQG hq⟩ * g⁻¹ ∈ T.subgroupOf G := by simpa [S'] using h2
   rw [Subgroup.mem_subgroupOf] at h3
   simpa using h3
-
-theorem isPGroup_of_sq {X : Subgroup (Equiv.Perm (Fin n))} (h : ∀ p ∈ X, p ^ 2 = 1) :
-    IsPGroup 2 X := by
-  refine IsPGroup.of_exponent_dvd_pow (n := 1) (Monoid.exponent_dvd_of_forall_pow_eq_one ?_)
-  intro g
-  rw [pow_one]
-  exact Subtype.ext (h g g.2)
-
-theorem conjClass_conj' (K : Subgroup (Equiv.Perm (Fin n))) {c : Equiv.Perm (Fin n)}
-    (hc : c ∈ K) (r : Equiv.Perm (Fin n)) : conjClass K (c * r * c⁻¹) = conjClass K r := by
-  ext v
-  constructor
-  · rintro ⟨d, hd, rfl⟩
-    exact ⟨d * c, K.mul_mem hd hc, by group⟩
-  · rintro ⟨d, hd, rfl⟩
-    exact ⟨d * c⁻¹, K.mul_mem hd (K.inv_mem hc), by group⟩
 
 theorem conj_classes {G T : Subgroup (Equiv.Perm (Fin n))} {zs : List (Equiv.Perm (Fin n))}
     (hZ : ∀ g ∈ G, ∀ z ∈ zs, g * z = z * g) (hTG : T ≤ G)
@@ -333,7 +297,7 @@ theorem card_le_of_commute {G T : Subgroup (Equiv.Perm (Fin n))} [Finite T]
   have hmr := hm r hr hfr hrz
   have hcls : conjClass T y = conjClass T r := by
     rw [hyr]
-    exact conjClass_conj' T hc r
+    exact CFSG.ComponentClassification.M12Cover.conjClass_conj T hc r
   have hcard := ncard_conjClass_mul_card T y
   rw [hcls] at hcard
   have hle : Nat.card R ≤ Nat.card (centralizerIn T y) := by
@@ -368,7 +332,7 @@ theorem false_of_pair {G : Subgroup (Equiv.Perm (Fin n))} {zs : List (Equiv.Perm
     rw [hZ g hg z hz, mul_inv_cancel_right]
   have hXC : X ≤ G ⊓ Subgroup.centralizer {x} := fun y hy =>
     ⟨hX.le hy, Subgroup.mem_centralizer_singleton_iff.2 (hX.mul_comm hy hx)⟩
-  obtain ⟨c, hcC, hc⟩ := exists_conj_le_of_card_le' hS hS2 hmax hXC (isPGroup_of_sq hX.sq_eq_one)
+  obtain ⟨c, hcC, hc⟩ := exists_conj_le_of_card_le' hS hS2 hmax hXC (s16c11_big_orb_isPGroup hX.sq_eq_one)
   have hcx : c * x * c⁻¹ = x := by
     rw [Subgroup.mem_centralizer_singleton_iff.1 hcC.2, mul_inv_cancel_right]
   have hX₂ := hX.conj hcC.1 (hZc c hcC.1)

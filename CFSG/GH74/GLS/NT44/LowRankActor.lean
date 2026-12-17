@@ -178,7 +178,7 @@ theorem low_rank_conjugate_closure_actor_of_noncentral_involution
       rw [commutatorElement_def]
       exact J.mul_mem (J.mul_mem (J.mul_mem hj hcJ) (J.inv_mem hj)) (J.inv_mem hcJ)
     have hcommP : ⁅j, c⁆ ∈ CFSG.GH74.GLS.pPrimeCoreOf 2 P := hcCS.2.2 j (hJP hj)
-    exact CFSG.GH74.GLS.Bg.Pu5.inf_pPrimeCoreOf_le hJP ⟨hcommJ, hcommP⟩
+    exact OddStandard.Solomon75.inf_pPrimeCoreOf_le_pPrimeCoreOf hJP ⟨hcommJ, hcommP⟩
 
   have huP : u ∈ P := hJP huJ
   have huW : u ∉ W := by

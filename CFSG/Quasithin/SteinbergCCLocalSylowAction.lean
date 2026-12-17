@@ -3,6 +3,7 @@ module
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.Quasithin.SteinbergCCPerfectCentralization
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.FrattiniAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -116,7 +117,7 @@ theorem original_local_sylow_prime_action_is_quotient_of_common_normalizer_restr
     exact mem_map_of_mem _ ha
   have hAQ : A ≤ Q := by
     have h := Q.maximal_isPGroup.eq_of_ge (Q.isPGroup.to_sup_of_normal_right' hA2
-      (le_normalizer_of_conj_mem fun g hg a ha => hNA g (hQN hg) a ha)) le_sup_left
+      (le_normalizer_of_forall_conj fun g hg a ha => hNA g (hQN hg) a ha)) le_sup_left
     rw [← h]
     exact le_sup_right
   have hπP : (P.subgroupOf X).map (QuotientGroup.mk' (CFSG.pCore 2 X)) = ⊤ := by

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenGlueB
 public import CFSG.Quasithin.EmptyFaithful.R3cBase
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GF3ThreeRankHolds
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GF3PermutabilityHolds
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -68,7 +69,7 @@ theorem seventeen_nine (D : Data G) (V₀ V L : Subgroup G) (r q : ℕ) (hC : Ct
   have hm3 : 2 < Open.pRank 3 L :=
     two_lt_pRank_three_of_qs Inputs1719.k_GF3_three_rank_qs_holds hC h17_8 hq3
   have hstr : CFSG.RankThree.PartOne.IsStronglyPEmbedded 3 D.M :=
-    h82 L ⟨hC.memL.1, hC.memL.2.1, hm3, Or.inl (s15_Three_qs_of_open hC.memL.2.2)⟩
+    h82 L ⟨hC.memL.1, hC.memL.2.1, hm3, Or.inl (E2.isQuasisimple_of_open hC.memL.2.2)⟩
   have hk : D.k = 1 :=
     CFSG.LocalAnalysis.UniquenessCase.PartTwo.Data.k_eq_one_of_isStronglyPEmbedded D hstr
   have hKp : Inputs1719.K_GF3_permutability :=

@@ -32,7 +32,7 @@ theorem pPrimeCore_le {M H : Subgroup G} {p : ℕ} (hM : IsStronglyPEmbedded p M
     exact CFSG.pPrimeCore_coprime_card
   have hAX : E ≤
       Subgroup.normalizer (((CFSG.pPrimeCore p ↥H).map H.subtype : Subgroup G) : Set G) :=
-    hEH.trans (CFSG.ABGLocalTools.le_normalizer_map_subtype H (CFSG.pPrimeCore p ↥H))
+    hEH.trans (le_normalizer_map_subtype' H (CFSG.pPrimeCore p ↥H))
   have hgen := CFSG.SignalizerFunctorTheorem.McBride.iSup_centralizer_nonidentity (G := G) hp
     hE hE2 hAX hXcop
   rw [← hgen]

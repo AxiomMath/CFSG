@@ -5,6 +5,9 @@ public import CFSG.GH74.Generic.BProg.B3.LocBalL3Uni
 public import CFSG.GH74.Generic.BProg.B1.Stage3aRank
 public import CFSG.RankThree.PartOne.AUTSL.Interface
 public import CFSG.GH74.Generic.JMaxShapes
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LieType.Simplicity.Classical
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -24,8 +27,8 @@ theorem modelData_of_qShape3 {Kt : Type} [Group Kt] (hK : QShape3 Kt) :
     omega
   rcases hmod with hL | hU
   · obtain ⟨F, _, _, hF, ⟨e⟩⟩ :=
-      CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hL
-    have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_card_eq hp hp2 hF
+      LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hL
+    have hF2 : ringChar F ≠ 2 := ringChar_ne_two_of_card hp hp2 hF
     have h2 : (2 : F) ≠ 0 := fun h0 => hF2 (by
       have : CharP F 2 := (CharP.charP_iff_prime_eq_zero Nat.prime_two).mpr (by exact_mod_cast h0)
       exact ringChar.eq F 2)
@@ -35,7 +38,7 @@ theorem modelData_of_qShape3 {Kt : Type} [Group Kt] (hK : QShape3 Kt) :
     have : Fact p.Prime := ⟨hp⟩
     have := hUF.charP
     obtain ⟨θ, hθ⟩ := KGroups.L3Eps.Uni.exists_cover_of_equiv hUF e₀
-    exact LocBalL3Uni.modelData_cover hUF hp2 h5 hodd hθ (isSimpleGroup_of_lieModel_L3' (Or.inr hU))
+    exact LocBalL3Uni.modelData_cover hUF hp2 h5 hodd hθ (ClassicalInvolution.Q3.TL4.S289.isSimpleGroup_of_lieModel3 (Or.inr hU))
       (S3.SingleInv.of_mulEquiv e₀.symm (S3.singleInv_psu hUF hp2))
 
 end LocBalL3
@@ -46,7 +49,7 @@ theorem locBal32_L3_gen {Kt : Type} [Group Kt] [Finite Kt] (hK : QShape3 Kt) (B 
   intro E E' hE2 hE4 hE2' hE4'
   have hel : ∀ {U : Subgroup Kt}, (∀ e ∈ U, e * e = 1) → CFSG.IsElementaryAbelian 2 ↥U := by
     intro U hU
-    refine B2.WeakSigGen.isElementaryAbelian_of_forall (fun a ha b hb => ?_) hU
+    refine Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun a ha b hb => ?_) hU
     have h1 := hU _ (U.mul_mem ha hb)
     have e1 : a⁻¹ = a := inv_eq_of_mul_eq_one_right (hU a ha)
     have e2 : b⁻¹ = b := inv_eq_of_mul_eq_one_right (hU b hb)

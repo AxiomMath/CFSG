@@ -84,7 +84,7 @@ theorem largeEvenLabelAll_innSubgroup {lab : LargeEvenLabel} (hlab : LargeEvenIn
     LargeEvenLabelAll lab (LargeEvenSimpleGuard GGRawInnSubgroup) :=
   ggRawInnSubgroupInput_of_rawInnField ggRawInnFieldInput_holds lab hlab
 
-private theorem tag_ne_twF4der_of_markTag {lab : LargeEvenLabel} {t : StatedLieTag}
+public theorem tag_ne_twF4der_of_markTag {lab : LargeEvenLabel} {t : StatedLieTag}
     (htag : markTag lab = t) (htits : t ≠ .Tits) : lab.tag ≠ .twF4der := by
   obtain ⟨tag, r, m⟩ := lab
   rintro rfl
@@ -97,7 +97,7 @@ private theorem not_D4_of_model {lab : LargeEvenLabel} {t : StatedLieTag} {n : �
   rintro ⟨rfl, rfl⟩
   exact hnotD4 ⟨by rw [← htag]; rfl, by rw [← hrank]; rfl⟩
 
-private theorem not_derivedLab_of_markChar {lab : LargeEvenLabel} (hc : markChar lab = 2)
+public theorem not_derivedLab_of_markChar {lab : LargeEvenLabel} (hc : markChar lab = 2)
     (htits : lab.tag ≠ .twF4der) : ¬ MI.DerivedLab lab := by
   obtain ⟨tag, r, m⟩ := lab
   rintro (h | h)
@@ -105,22 +105,6 @@ private theorem not_derivedLab_of_markChar {lab : LargeEvenLabel} (hc : markChar
     rw [h'] at hc
     simp [markChar] at hc
   · exact htits h
-
-private theorem mem_of_mem_ggInndiag {R : Type} [Group R] {I : Set (MulAut R)}
-    (hmul : ∀ φ ∈ I, ∀ ψ ∈ I, φ * ψ ∈ I) (hinv : ∀ φ ∈ I, φ⁻¹ ∈ I)
-    (hinn : ∀ r : R, MulAut.conj r ∈ I) {φ : MulAut R}
-    (h : φ ∈ CFSG.StandardType.ggInndiag R I) : φ ∈ I := by
-  let Isub : Subgroup (MulAut R) :=
-    { carrier := I
-      mul_mem' := fun {φ ψ} hφ hψ => hmul φ hφ ψ hψ
-      one_mem' := by simpa using hinn 1
-      inv_mem' := fun {φ} hφ => hinv φ hφ }
-  have : CFSG.StandardType.ggInndiag R I ≤ Isub := by
-    refine sup_le ?_ ?_
-    · rintro _ ⟨r, rfl⟩
-      exact hinn r
-    · exact (Subgroup.closure_le Isub).2 fun φ hφ => hφ
-  exact this h
 
 theorem innDiagOn_of_lieModel
     {Γ : Type} [Group Γ] [Finite Γ] {p : ℕ} {J : Subgroup Γ} {a : Γ}
@@ -158,7 +142,7 @@ theorem innDiagOn_of_lieModel
     have ha'N : a' ∈ Subgroup.normalizer (J : Set Γ) := Subgroup.zpowers_le.2 haJ ha'
     refine ⟨MulAut.congr θ (MI.indAut p J a' ha'N), ?_,
       (MI.induces_indRel_iff ha'N θ).2 rfl⟩
-    apply mem_of_mem_ggInndiag hmul hinv hinn
+    apply I141F.mem_of_mem_ggInndiag hmul hinv hinn
     rw [hEq, CFSG.StandardType.ggInndiagComm_eq_innAutDerived,
       CFSG.ComponentClassification.OuterAutomorphisms.mem_innAutDerived_congr]
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha'

@@ -4,6 +4,8 @@ public import CFSG.Certificates.Kernel.DELKHKSound
 public import CFSG.LocalAnalysis.StandardType.GGDepELLowCheck2
 public import Certificates.Data.Kernel.DELKWF
 import CFSG.Certificates.Kernel.TWLK6Sound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -15,89 +17,11 @@ open Certificates.TWLK (kAll2)
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-theorem dk_isRefl_of_valid {q : GGDepANPair} (hq : GGDepELNValid q) :
-    GGDepELIsRefl (ggDepELNRflOf q) :=
-  ⟨ggDepELToZ q.1, ggDepELToZ q.2, ggDepELNValid_dot hq, rfl⟩
-
-theorem dk_refl_mul_self_of_isRefl (r : Module.End (ZMod 3) (GGDepAE 3 6))
-    (hr : GGDepELIsRefl r) : r * r = 1 := by
-  rcases hr with ⟨c, f, h, rfl⟩
-  exact l05nL6_refl_invol c f h
-
-private lemma dkPB_fix_refl {q : GGDepANPair} {z : List ℕ} (hq : GGDepELNValid q)
-    (hz : z.length = 6) (h : ggDepANDot 3 q.2 z = 0) :
-    ggDepELNRflOf q (ggDepELToZ z) = ggDepELToZ z := by
-  have hdot : ggDepAdot (ggDepELToZ q.2) (ggDepELToZ z) = 0 := by
-    have hcast := ggDepELDot_cast (a := q.2) (b := z) hq.2.1 hz
-    rw [h] at hcast
-    exact hcast.symm
-  change ggDepARefl (ggDepELToZ q.1) (ggDepELToZ q.2) (ggDepELToZ z) = ggDepELToZ z
-  rw [l05nNC_refl_apply, hdot, zero_smul, sub_zero]
-
-private lemma dkPB_conj_fold (C : Submonoid (Module.End (ZMod 3) (GGDepAE 3 6)))
-    (q : GGDepANPair) (hq : GGDepELNValid q) :
-    ∀ fixes : List GGDepANPair,
-      (∀ g ∈ fixes, GGDepELNValid g) →
-      (∀ g ∈ fixes, ggDepELNRflOf g ∈ C) →
-      ∃ G ∈ C, ∃ G' ∈ C, G * G' = 1 ∧
-        GGDepELNValid (fixes.foldr (fun g acc => ggDepANConj 3 acc g) q) ∧
-        ggDepELNRflOf (fixes.foldr (fun g acc => ggDepANConj 3 acc g) q) =
-          G * ggDepELNRflOf q * G' := by
-  intro fixes
-  induction fixes with
-  | nil =>
-      intro _ _
-      exact ⟨1, C.one_mem, 1, C.one_mem, by simp, by simpa using hq, by simp⟩
-  | cons g gs ih =>
-      intro hfixv hfixmem
-      have hgv : GGDepELNValid g := hfixv g (by simp)
-      have hgsv : ∀ g' ∈ gs, GGDepELNValid g' := fun g' hg' => hfixv g' (by simp [hg'])
-      have hgmem : ggDepELNRflOf g ∈ C := hfixmem g (by simp)
-      have hgsmem : ∀ g' ∈ gs, ggDepELNRflOf g' ∈ C := fun g' hg' => hfixmem g' (by simp [hg'])
-      obtain ⟨G, hG, G', hG', hGG', hvrest, hEq⟩ := ih hgsv hgsmem
-      refine ⟨ggDepELNRflOf g * G, Submonoid.mul_mem _ hgmem hG,
-        G' * ggDepELNRflOf g, Submonoid.mul_mem _ hG' hgmem, ?_, ?_, ?_⟩
-      · calc (ggDepELNRflOf g * G) * (G' * ggDepELNRflOf g)
-            = ggDepELNRflOf g * (G * G') * ggDepELNRflOf g := by simp only [mul_assoc]
-          _ = ggDepELNRflOf g * 1 * ggDepELNRflOf g := by rw [hGG']
-          _ = ggDepELNRflOf g * ggDepELNRflOf g := by rw [mul_one]
-          _ = 1 := dk_refl_mul_self_of_isRefl _ (dk_isRefl_of_valid hgv)
-      · rw [List.foldr_cons]
-        exact (ggDepELNConj_rfl hvrest hgv).1
-      · rw [List.foldr_cons, (ggDepELNConj_rfl hvrest hgv).2, hEq]
-        simp only [mul_assoc]
-
-private lemma dkPB_word_cons (news : List GGDepANPair) (q : GGDepANPair) (g : ℕ)
-    (w : List ℕ) :
-    ggDepELNWord news q (g :: w) =
-      ggDepANConj 3 (ggDepELNWord news q w) (ggDepELNGen news g) := by
-  simp [ggDepELNWord]
-
-private lemma dkPB_word_J {news : List GGDepANPair} (hnews : ∀ q ∈ news, GGDepELNValid q)
-    (S : Submonoid (Module.End (ZMod 3) (GGDepAE 3 6)))
-    (w : List ℕ) (hw : ∀ g ∈ w, g < 6 + news.length)
-    (hmem : ∀ g ∈ w, ggDepELNRflOf (ggDepELNGen news g) ∈ S)
-    (q : GGDepANPair) (hq : GGDepELNValid q) (hqm : ggDepELNRflOf q ∈ S) :
-    GGDepELNValid (ggDepELNWord news q w) ∧ ggDepELNRflOf (ggDepELNWord news q w) ∈ S := by
-  induction w generalizing q with
-  | nil => simpa [ggDepELNWord] using ⟨hq, hqm⟩
-  | cons g w ih =>
-      rw [dkPB_word_cons]
-      have hg : g < 6 + news.length := hw g (by simp)
-      have hw' : ∀ g' ∈ w, g' < 6 + news.length := fun g' hg' => hw g' (by simp [hg'])
-      have hmem' : ∀ g' ∈ w, ggDepELNRflOf (ggDepELNGen news g') ∈ S :=
-        fun g' hg' => hmem g' (by simp [hg'])
-      obtain ⟨ihV, ihM⟩ := ih hw' hmem' q hq hqm
-      have hG : GGDepELNValid (ggDepELNGen news g) := ggDepELNGen_valid hnews hg
-      refine ⟨(ggDepELNConj_rfl ihV hG).1, ?_⟩
-      rw [(ggDepELNConj_rfl ihV hG).2]
-      exact Submonoid.mul_mem _ (Submonoid.mul_mem _ (hmem g (by simp)) ihM) (hmem g (by simp))
-
 theorem dk_orbit_involution (gens : Set (Module.End (ZMod 3) (GGDepAE 3 6)))
     (z : GGDepAE 3 6) : ∀ t ∈ ggDepELPZOrbit gens z, t * t = 1 := by
   intro t ht
   rcases ht with ⟨r, hrJ, g, hg, g', hg', hgg', rfl⟩
-  have hrr : r * r = 1 := dk_refl_mul_self_of_isRefl r hrJ.2
+  have hrr : r * r = 1 := l05nPB_refl_mul_self_of_isRefl r hrJ.2
   have hg'g : g' * g = 1 := mul_eq_one_comm.mp hgg'
   calc (g * r * g') * (g * r * g') = g * (r * (g' * g) * r) * g' := by simp only [mul_assoc]
     _ = g * (r * 1 * r) * g' := by rw [hg'g]
@@ -108,63 +32,6 @@ theorem dk_orbit_involution (gens : Set (Module.End (ZMod 3) (GGDepAE 3 6)))
 instance dk_end_finite : Finite (Module.End (ZMod 3) (GGDepAE 3 6)) :=
   Finite.of_injective (fun f : Module.End (ZMod 3) (GGDepAE 3 6) => (f : GGDepAE 3 6 → GGDepAE 3 6))
     LinearMap.coe_injective
-
-private theorem dk_submonoid_inv_mem {P : Type*} [Group P] [Finite P] (T : Submonoid P)
-    {g : P} (hg : g ∈ T) : g⁻¹ ∈ T := by
-  have h1 : g ^ (orderOf g - 1) * g = 1 := by
-    rw [← pow_succ, Nat.sub_add_cancel (orderOf_pos g), pow_orderOf_eq_one]
-  have h2 : g⁻¹ = g ^ (orderOf g - 1) := (eq_inv_of_mul_eq_one_left h1).symm
-  rw [h2]
-  exact T.pow_mem hg _
-
-private lemma dk_card_subgroup {M : Type*} [Monoid M] {S : Set M}
-    (hinv : ∀ g ∈ Submonoid.closure S, ∃ g' ∈ Submonoid.closure S, g * g' = 1 ∧ g' * g = 1)
-    (H : Subgroup Mˣ)
-    (hH : ∀ u : Mˣ, u ∈ H ↔ (u : M) ∈ Submonoid.closure S) :
-    Nat.card ↥H = Nat.card ↥(Submonoid.closure S) := by
-  apply Nat.card_eq_of_bijective
-    (fun u : ↥H => (⟨(u.1 : M), (hH u.1).mp u.2⟩ : ↥(Submonoid.closure S)))
-  constructor
-  · intro a b hab
-    apply Subtype.ext
-    apply Units.ext
-    simpa using congrArg Subtype.val hab
-  · intro g
-    obtain ⟨g', hg'mem, hg'1, hg'2⟩ := hinv (g : M) g.2
-    refine ⟨⟨(⟨(g : M), g', hg'1, hg'2⟩ : Mˣ), ?_⟩, ?_⟩
-    · exact (hH _).mpr g.2
-    · apply Subtype.ext
-      rfl
-
-private lemma dk_sub_inv {S S' : Set (Module.End (ZMod 3) (GGDepAE 3 6))}
-    (hS : ∀ s ∈ S, s * s = 1) (hsub : S' ⊆ Submonoid.closure S) :
-    ∀ g ∈ Submonoid.closure S', ∃ g' ∈ Submonoid.closure S', g * g' = 1 ∧ g' * g = 1 := by
-  let M := Module.End (ZMod 3) (GGDepAE 3 6)
-  have hinv : ∀ g ∈ Submonoid.closure S, ∃ g' ∈ Submonoid.closure S, g * g' = 1 ∧ g' * g = 1 :=
-    l05nDA_inv_mem (T := S) (fun t ht =>
-      ⟨t, Submonoid.subset_closure ht, hS t ht, hS t ht⟩)
-  intro g hg'
-  have hg : g ∈ Submonoid.closure S := Submonoid.closure_le.mpr hsub hg'
-  obtain ⟨g', hg'mem, hgg', hg'g⟩ := hinv g hg
-  let P : Submonoid Mˣ :=
-    { carrier := {u | (u : M) ∈ Submonoid.closure S'}
-      one_mem' := by
-        change ((1 : Mˣ) : M) ∈ Submonoid.closure S'
-        rw [Units.val_one]
-        exact Submonoid.one_mem _
-      mul_mem' := by
-        intro u v hu hv
-        change ((u * v : Mˣ) : M) ∈ Submonoid.closure S'
-        rw [Units.val_mul]
-        exact Submonoid.mul_mem _ hu hv }
-  let u : Mˣ := ⟨g, g', hgg', hg'g⟩
-  have hu : u ∈ P := by
-    change (u : M) ∈ Submonoid.closure S'
-    exact hg'
-  have huinv : ((u⁻¹ : Mˣ) : M) ∈ Submonoid.closure S' :=
-    dk_submonoid_inv_mem P hu
-  have hval : ((u⁻¹ : Mˣ) : M) = g' := rfl
-  exact ⟨g', hval ▸ huinv, hgg', hg'g⟩
 
 noncomputable def kT (Q : List GGDepANPair) : Set (Module.End (ZMod 3) (GGDepAE 3 6)) :=
   {g | ∃ q ∈ Q, g = ggTWLMatLin 3 6 (ggTWLMatOfPair 3 6 q)}
@@ -240,11 +107,6 @@ theorem kAll2_mem_left {α β : Type} (t : α → β → Bool) :
       · obtain ⟨i, hi, ht⟩ := kAll2_mem_left t cs is h.2 c' hc'
         exact ⟨i, List.mem_cons_of_mem _ hi, ht⟩
 
-theorem dk_length_of_veceq {a b : List ℕ} (h : ggTWLVecEq 3 a b = true) :
-    a.length = b.length := by
-  rw [ggTWLVecEq, Bool.and_eq_true] at h
-  exact decide_eq_true_eq.mp h.1
-
 theorem dk_matOfPair {q : GGDepANPair} (hq : GGDepELNValid q) :
     ggTWLMatWF 6 (ggTWLMatOfPair 3 6 q) ∧
       ggTWLMatLin 3 6 (ggTWLMatOfPair 3 6 q) = ggDepELNRflOf q :=
@@ -292,8 +154,8 @@ theorem kPZRef_sound {news : List GGDepANPair} (hnews : ∀ q ∈ news, GGDepELN
       ggDepELAdd_length ggDepELNX_length (ggDepELSmul_length c0 hy)
     have hfixz : ggDepELNRflOf (ggDepELNWord news (ggDepELNGen news e.1) e.2) zvec = zvec := by
       rw [← hztest]
-      exact dkPB_fix_refl hv hzl hdotmod
-    exact ⟨hv, hm, dk_isRefl_of_valid hv, hfixz⟩
+      exact l05nPB_fix_refl hv hzl hdotmod
+    exact ⟨hv, hm, dkHH_isRefl hv, hfixz⟩
   have horbit : ∀ q ∈ orbP, GGDepELNValid q ∧
       ggDepELNRflOf q ∈ ggDepELPZOrbit A zvec := by
     intro q hq
@@ -333,13 +195,13 @@ theorem kPZRef_sound {news : List GGDepANPair} (hnews : ∀ q ∈ news, GGDepELN
       intro g hg
       have := ggDepELNInJ_lt (heJw g hg)
       omega
-    obtain ⟨hqinV, hqinM⟩ := dkPB_word_J hnews
+    obtain ⟨hqinV, hqinM⟩ := l05nPB_word_J hnews
       (Submonoid.closure ((fun i : {i : Fin 6 // GGDepED4In i} => ggDepELrefl i.1) ''
         Set.univ)) e.2.1 hwlt hmemJ (ggDepELNGen news e.1)
       (ggDepELNGen_valid hnews (by omega)) hJmem
     have hqinJ : ggDepELNRflOf qin ∈ ggDepELPZJRefl := by
       rw [ggDepELPZJRefl]
-      exact ⟨hqinM, dk_isRefl_of_valid hqinV⟩
+      exact ⟨hqinM, dkHH_isRefl hqinV⟩
     set fixes : List GGDepANPair := e.2.2.map (fun k => fixP.getD k ([], [])) with hfixes
     have hgetmem : ∀ k ∈ e.2.2, fixP.getD k ([], []) ∈ fixP := by
       intro k hk
@@ -358,7 +220,7 @@ theorem kPZRef_sound {news : List GGDepANPair} (hnews : ∀ q ∈ news, GGDepELN
       rcases List.mem_map.mp hg with ⟨k, hk, rfl⟩
       exact Submonoid.subset_closure (hfix_all _ (hgetmem k hk)).2
     obtain ⟨G, hG, G', hG', hGG', hvfold, hfold⟩ :=
-      dkPB_conj_fold (Submonoid.closure (ggDepELPZFixRefl A zvec)) qin hqinV
+      l05nPB_conj_fold (Submonoid.closure (ggDepELPZFixRefl A zvec)) qin hqinV
         fixes hfixe_v hfixe_m
     have hfoldmap : fixes.foldr (fun g acc => ggDepANConj 3 acc g) qin =
         e.2.2.foldr (fun k acc => ggDepANConj 3 acc (fixP.getD k ([], []))) qin :=
@@ -643,7 +505,7 @@ theorem kOrb_dvd {G : List (List (List ℕ))} (hG : ∀ g ∈ G, ggTWLMatWF 6 g)
         rw [hcalc]
         exact hg'mem }
   have hcard : Nat.card ↥H = Nat.card ↥(Submonoid.closure S') :=
-    dk_card_subgroup hinv H (fun u => Iff.rfl)
+    twlk_card_subgroup hinv H (fun u => Iff.rfl)
   let b : Fin B.length → GGDepAE 3 6 := fun i => ggDepELToZ (B.get i)
   have hsmul : ∀ (u : ↥H) (v : Fin B.length → GGDepAE 3 6),
       u • v = fun i => ((u : Mˣ) : M) (v i) := fun _ _ => rfl
@@ -680,7 +542,7 @@ theorem kT_inv {Q : List GGDepANPair} (hQ : ∀ q ∈ Q, GGDepELNValid q) :
     ∀ t ∈ kT Q, t * t = 1 := by
   rintro t ⟨q, hq, rfl⟩
   rw [(dk_matOfPair (hQ q hq)).2]
-  exact dk_refl_mul_self_of_isRefl _ (dk_isRefl_of_valid (hQ q hq))
+  exact l05nPB_refl_mul_self_of_isRefl _ (dkHH_isRefl (hQ q hq))
 
 theorem dk_om_wf {Q : List GGDepANPair} (hQ : ∀ q ∈ Q, GGDepELNValid q) :
     ∀ t ∈ Q.map (ggTWLMatOfPair 3 6), ggTWLMatWF 6 t := by
@@ -737,7 +599,7 @@ theorem kPZBase_facts {Q : List GGDepANPair} (hQ : ∀ q ∈ Q, GGDepELNValid q)
       rintro f ⟨g, hg, rfl⟩
       obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hg
       exact (dk_word_mem hQ (hw' u hu)).2
-    exact (kOrb_dvd hGwf (dk_sub_inv (kT_inv hQ) hsub) horb).trans
+    exact (kOrb_dvd hGwf (l05nPA_sub_inv (kT_inv hQ) hsub) horb).trans
       (ggDepEL_card_dvd (kT_inv hQ) hsub)
   · intro hc
     rw [Bool.and_eq_true] at hc

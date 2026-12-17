@@ -2,12 +2,14 @@ module
 
 public import CFSG.LargeExtraspecial.S8KC
 public import CFSG.LargeExtraspecial.S8KB
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
-attribute [-instance] CFSG.BenderSuzuki.PFAppendixIII.instFactNatPrimeTwo
 
 namespace CFSG.LargeExtraspecial.S8
 
@@ -105,7 +107,7 @@ theorem comm_Nbar_mem_and_sq_and_commute (D : Std H C ht ht1 hVQ) (hm3 : 3 ≤ D
     calc c * τ * c⁻¹ * τ⁻¹ = c * (τ * c * τ⁻¹)⁻¹ := by group
       _ = c * c := by rw [hcτ, inv_inv]
   have hsq : c * c = 1 := by
-    rcases eq_one_or_eq_of_mem_zpowers htt (D.hNsq c hcN) with h | h
+    rcases mem_zpowers_involution htt (D.hNsq c hcN) with h | h
     · exact h
     · exfalso
       apply conj_ne_mul_of_not_mem_Nbar D hm3 hfus hsub hxM hxτ hτV hτN c
@@ -145,7 +147,7 @@ theorem comm_Nbar_commute (D : Std H C ht ht1 hVQ) (hm3 : 3 ≤ D.m)
             rw [e2]; group
         _ = z * (n₂ * τ * n₂⁻¹) * z⁻¹ := by rw [hzdef]; group
     have key2 : z * (n₂ * τ * n₂⁻¹) * z⁻¹ = n₂ * τ * n₂⁻¹ := by
-      rcases eq_one_or_eq_of_mem_zpowers htt hz with h | h
+      rcases mem_zpowers_involution htt hz with h | h
       · rw [h]; group
       · rw [h]
         calc t * (n₂ * τ * n₂⁻¹) * t⁻¹ = (t * n₂) * τ * (t * n₂)⁻¹ := by group
@@ -173,7 +175,7 @@ theorem N1bar_elemAbelian (D : Std H C ht ht1 hVQ) (hm3 : 3 ≤ D.m)
       ∀ a ∈ N1bar S g t τ, a * τ = τ * a := by
   have haQ := H.conj_mem
   have htt : t * t = 1 := mul_self_of_mem_Lbar S haQ ht
-  have htN := self_mem_Nbar H ht
+  have htN := S5.mem_Nbar_self H ht
   have hgen := fun {n} (hn : n ∈ Nbar S g t) =>
     comm_Nbar_mem_and_sq_and_commute D hm3 hfus hsub hxM hxτ hτt hτV hτN hn
   have hsN : insert t {c | ∃ n ∈ Nbar S g t, c = n * τ * n⁻¹ * τ⁻¹} ⊆ Nbar S g t := by
@@ -235,7 +237,7 @@ theorem sup_le_inf_fixSpace (H : Hyp4 S g) (ht1 : t ≠ 1) {τ : S.O}
   obtain ⟨u, rfl⟩ := mem_commSpace.mp hv
   rw [mem_fixSpace, map_sub, ← coe_mul_apply, hττ]
   change u - (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) u = (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) u - u
-  rw [← neg_sub, neg_eq_iff_add_eq_zero, add_self_zmod2]
+  rw [← neg_sub, neg_eq_iff_add_eq_zero, f2_add_self]
 
 theorem apply_sub_mem_of_mem_N1bar (D : Std H C ht ht1 hVQ) {τ : S.O}
     (hτV : ∀ v ∈ Vt S g t, (τ : S.Qt ≃ₗ[ZMod 2] S.Qt) v = v) {ν : S.O}

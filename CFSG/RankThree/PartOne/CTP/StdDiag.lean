@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.RankThree.PartOne.CTP.StdSub
 public import CFSG.RankThree.PartOne.KF.U4Model
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -315,7 +317,7 @@ theorem Bst_inf_Jst_eq (h5 : 5 ∣ 2 ^ e + 1) (hab : a ≠ b) {ζ : Fˣ} (hζ : 
     Bst K₀ ⊓ Jst K₀ h₀ hab = Subgroup.zpowers (dg3 a b ζ : GL (Fin 3) F) := by
   have hζ5 : ζ ^ 5 = 1 := hζ ▸ pow_orderOf_eq_one ζ
   obtain ⟨ζ₀, hζ₀, hζ₀5⟩ := exists_mem_K₀ K₀ h₀ h5 hζ5
-  obtain ⟨e', hea, heb⟩ := CFSG.RankThree.Classical.exists_fin_ne_ne (by norm_num : 3 ≤ 3) a b
+  obtain ⟨e', hea, heb⟩ := exists_ne_ne (by norm_num : 3 ≤ 3) a b
   apply le_antisymm
   · rintro y ⟨hyB, hyJ⟩
     obtain ⟨d₀, hd5, hprod, rfl⟩ := (mem_Bst_iff K₀).mp hyB
@@ -348,7 +350,7 @@ theorem Bst_inf_Jst_eq (h5 : 5 ∣ 2 ^ e + 1) (hab : a ≠ b) {ζ : Fˣ} (hζ : 
       unfold dg3
       congr 1
       funext j
-      rcases fin_three_cases a b e' j hab hea.symm heb.symm with h | h | h
+      rcases eq_or_eq_or_eq_of_distinct a b e' j hab hea.symm heb.symm with h | h | h
       · subst h
         simp [dgVec, hdai, ← hζ₀]
       · subst h

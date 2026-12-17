@@ -44,7 +44,7 @@ theorem Sec8Pts.naturalRep (h : Sec8Pts hc t r m K φ u u') :
 
 theorem Sec8Pts.card_V (h : Sec8Pts hc t r m K φ u u') :
     Nat.card ↥(Vt M (LB M Q B) B Z t) = Nat.card Z ^ (2 * m + 1) := by
-  have := card_of_naturalRep h.naturalRep sec39_Z_le_Vt h.card
+  have := card_of_naturalRep h.naturalRep aux_Z_le_Vt h.card
   rw [this]
   simp only [Fintype.card_sum, Fintype.card_fin]
   ring
@@ -102,7 +102,7 @@ theorem sec83_count_A (h53 : Stroth53Statement) (hInv : Sec8InvStatement)
   obtain ⟨-, hN, -⟩ := hpts.act
   have := hN
   have hchi := card_mul_card_of_isChiIso he (inf_le_left : Wt Q (Vt M (LB M Q B) B Z t) ≤ Q)
-    (sec39_Z_le_Vt : Z ≤ Vt M (LB M Q B) B Z t)
+    (aux_Z_le_Vt : Z ≤ Vt M (LB M Q B) B Z t)
   have hLeR : LB M Q B ≤ Rt M (LB M Q B) t := le_Rt (M := M) (LB M Q B) hs.mem
   have hL'eR : LB M Q (conjSubgroup r B) ≤ Rt M (LB M Q B) t :=
     hc.LB_conj_le_Rt_of_mem hs.mem hrR
@@ -150,11 +150,11 @@ theorem sec83_count_B (h34 : Stroth34Statement) (h51 : Stroth51Statement)
   have hNnorm : r ∈ Subgroup.normalizer ((hc.CN t : Subgroup G) : Set G) :=
     Subgroup.mem_normalizer_fintype fun x hx => hc.CN_conj_mem hs.mem hrR hx
   have hconj : LB M Q (conjSubgroup r B) ⊓ hc.CN t = conjSubgroup r (LB M Q B ⊓ hc.CN t) := by
-    rw [conjSubgroup_inf, ← hc.LB_conj hrM, conjSubgroup_eq_self_iff.mpr hNnorm]
+    rw [conjSubgroup_inf, ← hc.LB_conj hrM, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hNnorm]
   have hcard2 : Nat.card ↥(LB M Q (conjSubgroup r B) ⊓ hc.CN t) =
       Nat.card ↥(LB M Q B ⊓ hc.CN t) := by
     rw [hconj]
-    exact card_conjSubgroup r _
+    exact natCard_conjSubgroup r _
   have hLR : LB M Q B ≤ Rt M (LB M Q B) t := le_Rt (M := M) (LB M Q B) hs.mem
   have hcard3 := card_inf_mul_card_map hLR φ hpts.ker
   rw [hpts.hL, card_LspGL hpts.u_ne_zero, hpts.card] at hcard3

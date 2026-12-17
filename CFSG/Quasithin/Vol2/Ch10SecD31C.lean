@@ -8,52 +8,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecD
 
 open CFSG.Quasithin
 
-theorem L3.eq_of_basis {f g : L3.Vec → L3.Vec} (hf : ∀ a b, f (a + b) = f a + f b)
-    (hg : ∀ a b, g (a + b) = g a + g b) (h : ∀ j : Fin 3, f (Pi.single j 1) = g (Pi.single j 1))
-    (v : L3.Vec) : f v = g v := by
-  have hf0 : f 0 = 0 := by
-    have := hf 0 0
-    rw [add_zero] at this
-    exact (add_eq_left.mp this.symm)
-  have hg0 : g 0 = 0 := by
-    have := hg 0 0
-    rw [add_zero] at this
-    exact (add_eq_left.mp this.symm)
-  have hs : ∀ j : Fin 3, ∀ a : ZMod 2, f (Pi.single j a) = g (Pi.single j a) := by
-    intro j a
-    have ha : a = 0 ∨ a = 1 := by revert a; decide
-    rcases ha with rfl | rfl
-    · rw [Pi.single_zero, hf0, hg0]
-    · exact h j
-  have hv : v = (Pi.single (0 : Fin 3) (v 0) : L3.Vec) + (Pi.single (1 : Fin 3) (v 1) : L3.Vec) +
-      (Pi.single (2 : Fin 3) (v 2) : L3.Vec) := by
-    funext i
-    fin_cases i <;> simp
-  rw [hv, hf, hf, hg, hg, hs, hs, hs]
-
-theorem L3.exists_act_eq {f : L3.Vec → L3.Vec} (hf : ∀ a b, f (a + b) = f a + f b)
-    (hinj : Function.Injective f) : ∃ δ : L3.Γ, ∀ v, L3.act δ v = f v := by
-  have hf0 : f 0 = 0 := by
-    have := hf 0 0
-    rw [add_zero] at this
-    exact (add_eq_left.mp this.symm)
-  set M : Matrix (Fin 3) (Fin 3) (ZMod 2) := Matrix.of fun i j => f (Pi.single j 1) i with hM
-  have hMv : ∀ v, M.mulVec v = f v := by
-    refine L3.eq_of_basis (fun a b => Matrix.mulVec_add M a b) hf fun j => ?_
-    funext i
-    simp [hM, Matrix.mulVec, dotProduct, Pi.single_apply]
-  have hdet : M.det = 1 := by
-    have hne : M.det ≠ 0 := by
-      intro h0
-      obtain ⟨v, hv0, hv⟩ := Matrix.exists_mulVec_eq_zero_iff.mpr h0
-      apply hv0
-      apply hinj
-      rw [← hMv, hv, hf0]
-    generalize M.det = d at hne ⊢
-    revert d
-    decide
-  exact ⟨⟨M, hdet⟩, fun v => hMv v⟩
-
 theorem L3.fixS_card_le_two : ∀ γ : L3.Γ, γ ≠ 1 → ¬ L3.IsInvol γ → (L3.fixS γ).card ≤ 2 := by
   decide +kernel
 

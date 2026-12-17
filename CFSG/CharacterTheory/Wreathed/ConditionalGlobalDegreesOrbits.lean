@@ -137,7 +137,7 @@ theorem card_filter_evenEven {n : ℕ} (hn : 2 ≤ n) (V : Finset (ZMod (2 ^ n) 
     rintro K ⟨hKV, hKI⟩
     exact double₂_injective hm (huniq _ ⟨(Finset.mem_filter.mp hKV).2,
       (mem_orbit_double₂_iff hm I _).mpr ⟨K, hKI, rfl⟩⟩)
-  have hcard := card_orbit_representatives_two_pow V' hV'6 hV'rep
+  have hcard := FlatComplete.card_reps V' hV'6 hV'rep
   have hbij : V'.card = (V.filter fun I => Even I.1.val ∧ Even I.2.val).card := by
     apply Finset.card_bij (fun I _ => double₂ (2 ^ (n - 1)) (2 ^ n) I)
     · intro I hI
@@ -167,7 +167,7 @@ theorem card_filter_not_evenEven {n : ℕ} (hn : 2 ≤ n) (V : Finset (ZMod (2 ^
       _ ≤ 2 ^ (n - 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
   have hsum := Finset.card_filter_add_card_filter_not (s := V)
     (fun I : ZMod (2 ^ n) × ZMod (2 ^ n) => Even I.1.val ∧ Even I.2.val)
-  rw [card_filter_evenEven hn V hV6 hVrep, card_orbit_representatives_two_pow V hV6 hVrep,
+  rw [card_filter_evenEven hn V hV6 hVrep, FlatComplete.card_reps V hV6 hVrep,
     hM] at hsum
   have h6m := six_dvd_two_pow_sub_one_mul_sub_two n
   have h6M := six_dvd_two_pow_sub_one_mul_sub_two (n - 1)

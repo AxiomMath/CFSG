@@ -137,7 +137,7 @@ theorem cover_cases_of_chief (hI59 : AGL81I59) (hJ3 : ThreePrimeJCentral) (hJ : 
         ((∀ a ∈ A, ∃ k : ℕ, a ^ 3 ^ k ∈ B) ∧ ∃ x ∈ A, x ∉ B ∧ (∃ k : ℕ, orderOf x = 3 ^ k) ∧
           (x ∈ Subgroup.centralizer (T₁ : Set X) ∨ x ∈ Subgroup.normalizer (T₂ : Set X)))) := by
     rintro (h2 | hc)
-    · exact Or.inl (cover_of_two_group hX.sylow h1Z hA hB hBA h2)
+    · exact Or.inl (le_sup_inf_centralizer_of_two_group hX.sylow h1Z hA hB hBA h2)
     · rcases cover_of_chief_of_commutator_le hX.sylow h1Z h2B h2c hA hB hBA hchief hc with h | h
       · exact Or.inl h
       · exact Or.inr (Or.inl h)

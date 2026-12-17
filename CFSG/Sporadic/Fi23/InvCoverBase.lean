@@ -4,6 +4,10 @@ module
 public import CFSG.Sporadic.Fi23.Classes
 public import CFSG.Sporadic.Fi23.Centralizer
 public import CFSG.Sporadic.Fi23.InvCertInputs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Conj
+import Certificates.Kernel.Fi23C.Final
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 @[expose] public section
 
@@ -13,39 +17,6 @@ open CFSG.F3.Native Native CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Perm CF
 open CFSG.Blueprint.Fischer
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-theorem isConj_of_pow_odd {G : Type*} [Group G] {s r : G} (hs : s ^ 2 = 1) (hr : r ^ 2 = 1)
-    {m : ℕ} (hm : m % 2 = 1) (h : (s * r) ^ m = 1) : IsConj r s := by
-  have hr2 : r * r = 1 := by rw [← pow_two, hr]
-  have hri : r⁻¹ = r := inv_eq_of_mul_eq_one_right hr2
-  have hsi : s⁻¹ = s := inv_eq_of_mul_eq_one_right (by rw [← pow_two, hs])
-  have h1 : r * (s * r)⁻¹ = s * r * r := by
-    rw [mul_inv_rev, hri, hsi, ← mul_assoc, hr2, one_mul, mul_assoc, hr2, mul_one]
-  have h2 : ∀ j : ℕ, r * ((s * r)⁻¹) ^ j = (s * r) ^ j * r := by
-    intro j
-    induction j with
-    | zero => rw [pow_zero, pow_zero, mul_one, one_mul]
-    | succ j ih =>
-      calc r * ((s * r)⁻¹) ^ (j + 1) = r * (s * r)⁻¹ * ((s * r)⁻¹) ^ j := by
-            rw [pow_succ', mul_assoc]
-        _ = s * r * (r * ((s * r)⁻¹) ^ j) := by rw [h1, mul_assoc]
-        _ = (s * r) ^ (j + 1) * r := by rw [ih, ← mul_assoc, ← pow_succ']
-  obtain ⟨k, rfl⟩ : ∃ k, m = 2 * k + 1 := ⟨m / 2, by omega⟩
-  refine isConj_iff.2 ⟨(s * r) ^ (k + 1), ?_⟩
-  rw [mul_assoc, ← inv_pow, h2, ← mul_assoc, ← pow_add,
-    show k + 1 + (k + 1) = 2 * k + 1 + 1 by ring, pow_succ, h, one_mul, mul_assoc, hr2, mul_one]
-
-theorem mul_sq_eq_one {G : Type*} [Group G] {x y : G} (hx : x ^ 2 = 1) (hy : y ^ 2 = 1)
-    (h : x * y = y * x) : (x * y) ^ 2 = 1 := by
-  have hc : Commute x y := h
-  rw [hc.mul_pow, hx, hy, one_mul]
-
-theorem mul_comm_of_sq {G : Type*} [Group G] {x y : G} (hx : x ^ 2 = 1) (hy : y ^ 2 = 1)
-    (h : (x * y) ^ 2 = 1) : x * y = y * x := by
-  have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right (by rw [← pow_two, hx])
-  have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right (by rw [← pow_two, hy])
-  have e : (x * y)⁻¹ = x * y := inv_eq_of_mul_eq_one_right (by rw [← pow_two, h])
-  rw [← e, mul_inv_rev, hxi, hyi]
 
 theorem iterPR_eq
     {P R : Table} {s r : J} (hP : Rep 31671 P s) (hR : Rep 31671 R r) (m : ℕ)
@@ -104,7 +75,7 @@ theorem rep_genTables_neg_two :
 noncomputable abbrev ptT (k : ℕ) : Table := treeActTab orb (dTab orb) (genTables orb (-2)) k
 
 theorem rep_ptT (k : ℕ) : Rep 31671 (ptT k) (conjPt k) := by
-  have hspec := treeAct_spec rep_alpha rep_beta rep_genTables_neg_two rep_dTab a_inv conjPt
+  have hspec := CertificateChecks.KernelFi23C.treeAct_rep rep_alpha rep_beta rep_genTables_neg_two rep_dTab a_inv conjPt
     conjPt_eq
   intro m hm
   have h := hspec k m hm
@@ -273,5 +244,31 @@ theorem ap_eq_of_commute
     {X : Table} {x : J} (hX : Rep 31671 X x) {k : ℕ} (hk : k < 31671)
     (h : conjPt k * x = x * conjPt k) : ap X k = k := by
   rw [hX k hk, idx_eq_iff hk hk, ← h, mul_inv_cancel_right]
+
+end CFSG.Sporadic.Fi23
+
+namespace CFSG.Sporadic.Fi23
+
+public theorem c39_mem_D23 :
+    c39 ∈ D23 := (isConj_d_iff _).2 ⟨⟨39, by norm_num⟩, rfl⟩
+
+end CFSG.Sporadic.Fi23
+
+namespace CFSG.Sporadic.Fi23
+
+public theorem c39_ne_d : c39 ≠ d := by
+  intro h
+  have h' : conjPt 39 = conjPt 0 := by rw [conjPt_zero]; exact h
+  exact absurd (conjPt_inj (by rw [orb_size]; norm_num) (by rw [orb_size]; norm_num) h')
+    (by norm_num)
+
+end CFSG.Sporadic.Fi23
+
+namespace CFSG.Sporadic.Fi23
+
+public theorem c39_ne_d1 : c39 ≠ d1 := by
+  intro h
+  exact absurd (conjPt_inj (by rw [orb_size]; norm_num) (by rw [orb_size]; norm_num) h)
+    (by norm_num)
 
 end CFSG.Sporadic.Fi23

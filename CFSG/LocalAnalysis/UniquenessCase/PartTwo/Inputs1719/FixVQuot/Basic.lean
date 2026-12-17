@@ -23,7 +23,7 @@ theorem iSup_conjSet_eq_self_of_normal {Y L : Subgroup (MulAut W)} (hLY : L ≤ 
 omit [Finite W] in
 theorem le_stabSub_fixV_of_subgroupOf_normal {Y L : Subgroup (MulAut W)} (hLY : L ≤ Y)
     (hLn : (L.subgroupOf Y).Normal) : Y ≤ stabSub (fixV L) := by
-  refine le_stabSub_fixV fun y hy l hl => ?_
+  refine H13.NQRigid.le_stabSub_fixV fun y hy l hl => ?_
   have h := hLn.conj_mem (⟨l, hLY hl⟩ : ↥Y) hl ⟨y, hy⟩
   simpa using (Subgroup.mem_subgroupOf.mp h)
 

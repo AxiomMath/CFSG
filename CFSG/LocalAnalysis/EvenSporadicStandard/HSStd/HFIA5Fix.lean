@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.HFIPerm
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.HOvCent
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -12,23 +15,10 @@ namespace CFSG.EvenSporadicStandard.HSStd.HFI
 open Equiv Equiv.Perm Subgroup CFSG.EvenSporadicStandard.HSStd.HOv
   CFSG.EvenSporadicStandard.HSStd.HL34
 
-theorem card_eq_mul_card_map' {Γ Q : Type*} [Group Γ] [Group Q] [Finite Γ] (π : Γ →* Q)
-    (A : Subgroup Γ) : Nat.card A = Nat.card ↥(A ⊓ π.ker) * Nat.card ↥(A.map π) := by
-  let f : ↥A →* Q := π.comp A.subtype
-  have hker : Nat.card f.ker = Nat.card ↥(A ⊓ π.ker) :=
-    Nat.card_congr
-      { toFun := fun a => ⟨a.1.1, a.1.2, a.2⟩
-        invFun := fun b => ⟨⟨b.1, b.2.1⟩, b.2.2⟩
-        left_inv := fun _ => rfl
-        right_inv := fun _ => rfl }
-  have hrange : Nat.card f.range = Nat.card ↥(A.map π) := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  rw [← hker, ← hrange, ← Subgroup.index_ker, Subgroup.card_mul_index]
-
 theorem card_centralizer_le_two_mul (σ : Perm (Fin 5)) :
     Nat.card ↥(centralizer ({σ} : Set (Perm (Fin 5)))) ≤
       2 * Nat.card ↥(centralizer ({σ} : Set (Perm (Fin 5))) ⊓ alternatingGroup (Fin 5)) := by
-  have h := card_eq_mul_card_map' (Perm.sign : Perm (Fin 5) →* ℤˣ)
+  have h := card_eq_mul_card_map (Perm.sign : Perm (Fin 5) →* ℤˣ)
     (centralizer ({σ} : Set (Perm (Fin 5))))
   have hle : Nat.card ↥((centralizer ({σ} : Set (Perm (Fin 5)))).map Perm.sign) ≤ 2 := by
     refine (Subgroup.card_le_card_group _).trans ?_
@@ -58,7 +48,7 @@ theorem fixed_card_of_involution (α : MulAut (alternatingGroup (Fin 5))) (h2 : 
       map_one _
     refine ⟨hα, ?_⟩
     rw [Nat.card_congr (Equiv.subtypeUnivEquiv fun a => by rw [hα]; rfl)]
-    exact card_alternatingGroup_five
+    exact card_alternatingGroup_fin_five
   · right
     obtain ⟨m, hm1, hm2, hcard, -⟩ := exists_card_centralizer_involution hσ2 hσ1
     have hFC : Nat.card {a : alternatingGroup (Fin 5) // MulAut.conjNormal σ a = a} =
@@ -128,7 +118,7 @@ theorem not_injective_perm_five_to_A5A5
     · exfalso
       have hinj : Function.Injective f := (MonoidHom.ker_eq_bot_iff f).1 hker
       have := Nat.card_le_card_of_injective f hinj
-      rw [card_perm_five, card_alternatingGroup_five] at this
+      rw [card_perm_five, card_alternatingGroup_fin_five] at this
       omega
     · have hnt : Nontrivial f.ker := by
         rw [Subgroup.nontrivial_iff_ne_bot]
@@ -138,7 +128,7 @@ theorem not_injective_perm_five_to_A5A5
   have h2 := key ((MonoidHom.snd _ _).comp ι)
   have hA : alternatingGroup (Fin 5) ≠ ⊥ := by
     intro h
-    have := card_alternatingGroup_five
+    have := card_alternatingGroup_fin_five
     rw [h, Subgroup.card_bot] at this
     omega
   obtain ⟨⟨g, hg⟩, hg1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hA

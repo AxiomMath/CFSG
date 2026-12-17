@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415FusA
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit415Z2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -10,12 +12,6 @@ namespace CFSG.ComponentClassification.HarrisLit
 open CFSG Subgroup CFSG.ABGLocalTools HarrisEnd
 
 namespace L415
-
-theorem conj_mem_of_map_conj {G : Type*} [Group G] {A B : Subgroup G} {g : G}
-    (h : A.map (MulAut.conj g).toMonoidHom = B) {y : G} (hy : y ∈ B) : g⁻¹ * y * g ∈ A := by
-  rw [← h] at hy
-  obtain ⟨x, hx, rfl⟩ := hy
-  simpa [MulAut.conj_apply, mul_assoc] using hx
 
 end L415
 
@@ -126,11 +122,11 @@ theorem not_conj_z_of (hKF : AutPSL2FusionInput) (hKC : AutPSL2CentralizerInput)
   have hz₁' : h⁻¹ * z * h = z₁ := by rw [← h1]; group
   have h2 : g₀⁻¹ * z * g₀⁻¹⁻¹ = z := hc.eq_z_of_conj_X hKF hKC h𝒱 hW𝒱 hcen hz𝒱 hτβ (by
     rw [inv_inv]
-    exact L415.conj_mem_of_map_conj hX hzY)
+    exact conj_mem_of_map_conj hX hzY)
   have h3 : (g₀⁻¹ * h⁻¹) * z * (g₀⁻¹ * h⁻¹)⁻¹ = z :=
     hc.eq_z_of_conj_X hKF hKC h𝒱 hW𝒱 hcen hz𝒱 hτβ (by
       rw [show (g₀⁻¹ * h⁻¹) * z * (g₀⁻¹ * h⁻¹)⁻¹ = g₀⁻¹ * (h⁻¹ * z * h) * g₀ by group, hz₁']
-      exact L415.conj_mem_of_map_conj hX hz₁Y)
+      exact conj_mem_of_map_conj hX hz₁Y)
   have h4 : z₁ = z := by
     have h5 : g₀⁻¹ * z₁ * g₀ = g₀⁻¹ * z * g₀ := by
       rw [← hz₁']
@@ -158,7 +154,7 @@ theorem isSylowOf_V₀ (hKF : AutPSL2FusionInput) (hKC : AutPSL2CentralizerInput
     (hstar : ∀ v ∈ 𝒱, v * z₁ * v⁻¹ = z₁ ∨ v * z₁ * v⁻¹ = t * z₁ * t⁻¹) :
     IsSylowOf 2 (𝒱 ⊓ centralizer {z₁}) (centralizer {z₁}) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, hP, hV₀P⟩ := exists_isSylowOf_ge (h𝒱.isPGroup.to_le inf_le_left)
+  obtain ⟨P, hP, hV₀P⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge (h𝒱.isPGroup.to_le inf_le_left)
     (inf_le_right : 𝒱 ⊓ centralizer ({z₁} : Set X) ≤ centralizer {z₁})
   by_cases hEq : P = 𝒱 ⊓ centralizer {z₁}
   · rwa [hEq] at hP

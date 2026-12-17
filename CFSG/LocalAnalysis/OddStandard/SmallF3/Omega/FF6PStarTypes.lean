@@ -32,11 +32,6 @@ private theorem ffOutFF6PStarTypes_exists_perm_act :
     ∀ J K : Finset (Fin 5), J.card = K.card → ∃ σ : Equiv.Perm (Fin 5), ffAct σ J = K := by
   decide +kernel
 
-private theorem ffOutFF6PStarTypes_isEvenVec_permVec :
-    ∀ (σ : Equiv.Perm (Fin 5)) (v : Fin 5 → ZMod 2),
-      IsEvenVec v → IsEvenVec (permVec σ v) := by
-  decide +kernel
-
 private theorem ffOutFF6PStarTypes_vecWeight_permVec :
     ∀ (σ : Equiv.Perm (Fin 5)) (v : Fin 5 → ZMod 2),
       vecWeight (permVec σ v) = vecWeight v := by
@@ -89,7 +84,7 @@ private theorem ffOutFF6PStarTypes_conjClassIn_eq (hQ : Q.Nondegenerate)
   constructor
   · rintro ⟨n, hn, rfl⟩
     obtain ⟨σ, -, hσv⟩ := hψ.2.2.2.1 n hn
-    exact ⟨permVec σ v, ffOutFF6PStarTypes_isEvenVec_permVec σ v hv,
+    exact ⟨permVec σ v, isEvenVec_permVec_five σ v hv,
       ffOutFF6PStarTypes_vecWeight_permVec σ v, (hσv v hv).symm⟩
   · rintro ⟨u, hu, hwt, rfl⟩
     obtain ⟨σ, hσ⟩ := ffOutFF6PStarTypes_exists_perm_permVec v u hwt.symm

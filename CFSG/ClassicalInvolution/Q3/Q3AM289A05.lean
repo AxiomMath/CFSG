@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3AM289A02
 public import CFSG.ClassicalInvolution.Q3.Q3NMClass
 public import CFSG.ClassicalInvolution.Asc77.AscT7JSq
 public import CFSG.ClassicalInvolution.Asc77.AscT8V11
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -29,13 +31,6 @@ theorem inducedAutCongr_apply {L₁ L₂ : Subgroup H} (h : L₁ = L₂) (a : H)
     inducedAutCongr h (toInducedAutOn L₁ ⟨a, ha₁⟩) = toInducedAutOn L₂ ⟨a, ha₂⟩ := by
   subst h
   rfl
-
-theorem mk'_mem_center (N : Subgroup H) [N.Normal] {e : H} (he : e ∈ Subgroup.center H) :
-    QuotientGroup.mk' N e ∈ Subgroup.center (H ⧸ N) := by
-  rw [Subgroup.mem_center_iff]
-  intro g
-  obtain ⟨g₀, rfl⟩ := QuotientGroup.mk'_surjective N g
-  rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp he g₀]
 
 variable {L N : Subgroup H} [N.Normal]
 
@@ -105,7 +100,7 @@ theorem alphaOf_inducedImage_eq_bot_of_twin (hTW : TwinSqAlphaOn t M)
     have h1 : ψ s ∈ N := by
       have : π (ψ s) = 1 := hs
       exact (QuotientGroup.eq_one_iff _).mp this
-    exact T8V.mem_center_of_map_mem_center hperf ψ hker (hNc h1)
+    exact uni_mem_center_of_map hperf ψ hker (hNc h1)
   have hsame : ψ' y' = ψ' y := by
     have hinv : (ψ y')⁻¹ = ψ y' := inv_eq_of_mul_eq_one_right (by rw [← map_mul, hy'2, map_one])
     have h : (((ψ y' : H) : H ⧸ N)) = (((ψ y : H) : H ⧸ N)) := by

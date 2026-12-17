@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.IVK.L2.Torus
 public import CFSG.GH74.GLS.LU.Local.SL2Pure
 public import CFSG.GH74.Generic.S3.Rank5
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -24,7 +26,7 @@ theorem sl2s_center {c : SL2 F} (hc : ∀ g : SL2 F, g * c = c * g) :
     apply ε.injective
     rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
     exact hc (ε g)
-  rcases CFSG.GH74.Generic.S3.sl2_center_eq hcen with h | h
+  rcases Proofs2.Ivk47ab.eq_one_or_neg_one_of_mem_center hcen with h | h
   · left
     have := congrArg ε h
     simpa using this
@@ -211,7 +213,7 @@ theorem sl2s_centralizer_le (hF : L2Field F) (D : Subgroup (SL2 F)) (hDc : IsCyc
   have hg : ε.symm y ∉ Subgroup.center SL(2, F) := by
     intro hc
     apply hy2
-    rcases CFSG.GH74.Generic.S3.sl2_center_eq hc with h | h
+    rcases Proofs2.Ivk47ab.eq_one_or_neg_one_of_mem_center hc with h | h
     · have : y = 1 := by simpa using congrArg ε h
       rw [this]; group
     · have h' : y = ε (-1) := by simpa using congrArg ε h

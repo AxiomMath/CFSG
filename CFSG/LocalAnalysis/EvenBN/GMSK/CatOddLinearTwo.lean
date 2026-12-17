@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.EvenBN.GMSK.SL2Facts
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearTwoInvolutionStructure
 import CFSG.LocalAnalysis.SteinbergBTOddClassicalScalarQuotientSL2
 import CFSG.LinearAlgebra.LinearGroups.Perfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -80,7 +81,7 @@ theorem odd_linear_two_involution_fixed_normal_even_SL2_square_five {D : Type} [
   have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 2) K) :=
     CFSG.LinearGroups.special_linear_dimension_two_perfect h4
   have : Nontrivial (Matrix.SpecialLinearGroup (Fin 2) K) := by
-    obtain ⟨x, y, hxy⟩ := sl2_exists_mul_ne (K := K)
+    obtain ⟨x, y, hxy⟩ := exists_mul_ne_SL_two (k := K)
     refine nontrivial_of_ne x 1 fun hx => hxy ?_
     rw [hx, one_mul, mul_one]
   have : Group.IsPerfect S₁ := Group.IsPerfect.ofSurjective (f := eS₁.symm.toMonoidHom)

@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Co2SmithS.Orb
 public import CFSG.Certificates.Kernel.Spor.PK.BFS
 import CFSG.Certificates.Kernel.Co2SmithS.BfsSound
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -45,11 +46,6 @@ private theorem stR_succ (T PA LB : Nat → Nat) (c : Nat) :
       ⟨(stR T PA LB c).pts ++ [T c], (stR T PA LB c).par ++ [PA c], (stR T PA LB c).lab ++ [LB c]⟩ := by
   simp [stR, List.range_succ]
 
-private theorem take_succ_getD {l : List Nat} {j : Nat} (hj : j < l.length) :
-    l.take (j + 1) = l.take j ++ [l.getD j 0] := by
-  rw [List.take_add_one, List.getElem?_eq_getElem hj, Option.toList_some, List.getD_eq_getElem?_getD,
-    List.getElem?_eq_getElem hj, Option.getD_some]
-
 private theorem row_run {F : Nat → Nat → Nat} {lv : List Nat} {N h c0 : Nat}
     {T PA LA LB : Nat → Nat} {TB : Nat → Nat → Nat}
     (hinj : ∀ a < N, ∀ b < N, T a = T b → a = b)
@@ -62,7 +58,7 @@ private theorem row_run {F : Nat → Nat → Nat} {lv : List Nat} {N h c0 : Nat}
   | j + 1, hj => by
     have hre : rowC PA LA TB lv.length h c0 = pcC PA LA TB h c0 lv.length := rfl
     rw [hre] at hr hrN
-    rw [take_succ_getD (by omega), List.foldl_append, List.foldl_cons, List.foldl_nil,
+    rw [LQT.FU.take_succ' (by omega), List.foldl_append, List.foldl_cons, List.foldl_nil,
       row_run hinj hpt hlb (by rw [hre]; exact hr) (by rw [hre]; exact hrN) j (by omega),
       pcC_succ]
     have hle1 := pcC_le (PA := PA) (LA := LA) (TB := TB) (h := h) (c := c0)

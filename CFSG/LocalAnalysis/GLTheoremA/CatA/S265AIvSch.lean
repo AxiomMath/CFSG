@@ -13,7 +13,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.S265A
 open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA CFSG.Blueprint
   CFSG.Blueprint.Chevalley
 open CFSG.Open (GLAPPrimeCore)
-open CFSG.LocalAnalysis.GLTheoremB.MovingAround.SchurFacts (isPGroup_center_of_glaPPrimeCore_eq_bot)
 
 @[expose] def SchurF4Three : Prop :=
   ∀ (J : Type) [Group J], CFSG.Open.IsQuasisimple J → IsPGroup 3 (Subgroup.center J) →
@@ -64,7 +63,7 @@ theorem center_eq_bot_of_schurF4 (hS : SchurF4Three) {Ω : Type} [Group Ω] [Fin
     obtain ⟨i, hi, ⟨f⟩⟩ := hcat
     exact ⟨i, hi, ⟨e2.symm.trans f⟩⟩
   have hZ : Subgroup.center ↥S = ⊥ :=
-    hS ↥S hq (isPGroup_center_of_glaPPrimeCore_eq_bot Nat.prime_three hcore) hcat'
+    hS ↥S hq (HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup Nat.prime_three hcore) hcat'
   refine ⟨hZ, ?_⟩
   let eS : ↥S ≃* (↥S ⧸ Subgroup.center ↥S) :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm

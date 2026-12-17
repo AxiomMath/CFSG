@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtEnd1222Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -54,11 +55,6 @@ theorem dpair_not_mem_kerSub (hn : 5 ≤ n) : dpair n ∉ kerSub n := by
   rw [← h0] at h2
   exact absurd h2 (by decide)
 
-theorem toAdd_permAct_mul_inv (σ : Equiv.Perm (Fin n)) (m : PermMod n) (i : Fin n) :
-    Multiplicative.toAdd (permAct n σ m * m⁻¹) i =
-      Multiplicative.toAdd m (σ⁻¹ i) - Multiplicative.toAdd m i := by
-  rw [toAdd_mul, toAdd_inv, Pi.add_apply, Pi.neg_apply, permAct_apply, sub_eq_add_neg]
-
 @[expose] def Pres (σ : Equiv.Perm (Fin n)) : Prop := ∀ i : Fin n, (σ i).val < 2 ↔ i.val < 2
 
 theorem Pres.mul {σ τ : Equiv.Perm (Fin n)} (hσ : Pres σ) (hτ : Pres τ) : Pres (σ * τ) :=
@@ -81,12 +77,6 @@ theorem permAct_dpair_of_pres {σ : Equiv.Perm (Fin n)} (hσ : Pres σ) :
   have h' : i = σ (σ⁻¹ i) := by simp
   rw [← h'] at h
   exact if_congr h.symm rfl rfl
-
-theorem swap_mul_swap_mem {a b c d : Fin n} (hab : a ≠ b) (hcd : c ≠ d) :
-    Equiv.swap a b * Equiv.swap c d ∈ alternatingGroup (Fin n) := by
-  rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hab,
-    Equiv.Perm.sign_swap hcd]
-  decide
 
 theorem coord_fixed (hn : 5 ≤ n) (x : Fin n → ZMod 2)
     (h : ∀ σ : Equiv.Perm (Fin n), σ ∈ alternatingGroup (Fin n) → Pres σ →
@@ -175,7 +165,7 @@ theorem fixed_dn (hn : 5 ≤ n) (m : PermMod n) (hm : m ∈ coreMod n)
     have h1 := hS ⟨σ, hσ⟩ (permAct_dpair_of_pres hp)
     rw [mem_kerSub_iff] at h1
     obtain ⟨-, b, hb⟩ := h1
-    exact ⟨b, fun i => by rw [← toAdd_permAct_mul_inv]; exact hb i⟩)
+    exact ⟨b, fun i => by rw [← EmptyFaithfulMultiple.FFL.toAdd_permAct_mul_inv]; exact hb i⟩)
   have hcases : ∀ a b : ZMod 2, a = b ∨ a - 1 = b := by decide
   rcases hcases a b with h | h
   · left

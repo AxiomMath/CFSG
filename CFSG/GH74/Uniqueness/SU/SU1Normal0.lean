@@ -79,7 +79,7 @@ theorem exists_normal_Ep2 (hp : p.Prime) (hP : IsPGroup p P) {W : Subgroup P} [W
     (hW : Open.IsElemAbelian p W) (hcard : p ^ 2 ≤ Nat.card W) :
     ∃ E : Subgroup P, E.Normal ∧ E ≤ W ∧ Open.IsElemAbelian p E ∧ Nat.card E = p ^ 2 := by
   have := Fact.mk hp
-  have hWel := isElemAbelian_iff.mp hW
+  have hWel := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hW
   have hnil : Group.IsNilpotent P := hP.isNilpotent
   have hWne : W ≠ ⊥ := by
     intro h
@@ -253,7 +253,7 @@ theorem torsionSub_normal {A : Subgroup P} [hAn : A.Normal]
 omit [Finite P] in
 theorem isElemAbelian_torsionSub {A : Subgroup P} (hA : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x) :
     Open.IsElemAbelian p (torsionSub p A hA) := by
-  rw [isElemAbelian_iff]
+  rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
   exact ⟨fun x hx y hy => hA x hx.1 y hy.1, fun x hx => hx.2⟩
 
 theorem isCyclic_of_no_normal_Ep2 (hp : p.Prime) (hP : IsPGroup p P) {A : Subgroup P} [A.Normal]
@@ -266,7 +266,7 @@ theorem isCyclic_of_no_normal_Ep2 (hp : p.Prime) (hP : IsPGroup p P) {A : Subgro
   have hWA : torsionSub p A hA ≤ A := fun x hx => hx.1
   have hW : Nat.card (torsionSub p A hA) ≤ p := by
     by_contra hcon
-    obtain ⟨s, hs⟩ := IsElemAbelian.exists_card hp hWel
+    obtain ⟨s, hs⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hWel
     rw [hs] at hcon
     have hs2 : 2 ≤ s := by
       by_contra h1

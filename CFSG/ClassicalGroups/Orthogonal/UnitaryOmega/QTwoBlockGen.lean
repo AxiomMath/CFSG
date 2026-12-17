@@ -328,22 +328,6 @@ section RootCoefficients
 
 variable {ω : K} (hω : IsTraceNormOne E ω)
 
-private theorem coe_qTwoLambda_symm_rootD (k : Fin 5) (c : F) :
-    (((qTwoLambda E hω).symm (rootD F (by norm_num : 3 ≤ 5) k (.ofAdd c)) :
-      normOmega E 4) : ((F × F) × (Fin 4 → K)) ≃ₗ[F] ((F × F) × (Fin 4 → K))) =
-      eichler (normHypForm E 4) (qTwoVec F ω (rootIdxD' 5 k) (rootSignD 5 k))
-        (c • qTwoVec F ω (rootIdxD 5 k) true) :=
-  coe_qTwoLambda_symm_longRoot E hω (rootIdxD_ne 5 (by norm_num) k) true
-    (rootSignD 5 k) c
-
-private theorem coe_qTwoLambda_symm_negRootD (k : Fin 5) (c : F) :
-    (((qTwoLambda E hω).symm (negRootD F (by norm_num : 3 ≤ 5) k (.ofAdd c)) :
-      normOmega E 4) : ((F × F) × (Fin 4 → K)) ≃ₗ[F] ((F × F) × (Fin 4 → K))) =
-      eichler (normHypForm E 4) (qTwoVec F ω (rootIdxD 5 k) false)
-        (c • qTwoVec F ω (rootIdxD' 5 k) (!rootSignD 5 k)) :=
-  coe_qTwoLambda_symm_longRoot E hω (rootIdxD_ne 5 (by norm_num) k).symm
-    (!rootSignD 5 k) false c
-
 private theorem coe_qTwoLambdaTwo_symm_rootD (k : Fin 3) (c : F) :
     (((qTwoLambdaTwo E hω).symm (rootD F (by norm_num : 3 ≤ 3) k (.ofAdd c)) :
       normOmega E 2) : ((F × F) × (Fin 2 → K)) ≃ₗ[F] ((F × F) × (Fin 2 → K))) =
@@ -402,7 +386,7 @@ private theorem cast_qTwoLambdaTwo_symm_rootD_zero_one {k : Fin 3} (hk : (k : �
       (qTwoLambda E hω).symm
         (rootD F (by norm_num : 3 ≤ 5) ⟨k, by omega⟩ (.ofAdd c)) := by
   apply Subtype.ext
-  rw [normOmegaCast_apply, coe_qTwoLambdaTwo_symm_rootD, coe_qTwoLambda_symm_rootD]
+  rw [normOmegaCast_apply, coe_qTwoLambdaTwo_symm_rootD, coe_symm_rootD]
   fin_cases k
   · norm_num [rootIdxD, rootIdxD', rootSignD]
     rw [castEquiv_eichler]
@@ -418,7 +402,7 @@ private theorem cast_qTwoLambdaTwo_symm_negRootD_zero_one {k : Fin 3} (hk : (k :
       (qTwoLambda E hω).symm
         (negRootD F (by norm_num : 3 ≤ 5) ⟨k, by omega⟩ (.ofAdd c)) := by
   apply Subtype.ext
-  rw [normOmegaCast_apply, coe_qTwoLambdaTwo_symm_negRootD, coe_qTwoLambda_symm_negRootD]
+  rw [normOmegaCast_apply, coe_qTwoLambdaTwo_symm_negRootD, coe_symm_negRootD]
   fin_cases k
   · norm_num [rootIdxD, rootIdxD', rootSignD]
     rw [castEquiv_eichler]
@@ -441,7 +425,7 @@ private theorem cast_qTwoLambdaTwo_symm_rootD_two (c : F) :
       (((qTwoLambda E hω).symm (rootD F (by norm_num : 3 ≤ 5) 1 (.ofAdd c)) :
         normOmega E 4) : ((F × F) × (Fin 4 → K)) ≃ₗ[F] ((F × F) × (Fin 4 → K))) *
       (qTwoW0 E hω : ((F × F) × (Fin 4 → K)) ≃ₗ[F] ((F × F) × (Fin 4 → K)))⁻¹
-  rw [normOmegaCast_apply, coe_qTwoLambdaTwo_symm_rootD, coe_qTwoLambda_symm_rootD]
+  rw [normOmegaCast_apply, coe_qTwoLambdaTwo_symm_rootD, coe_symm_rootD]
   norm_num [rootIdxD, rootIdxD', rootSignD]
   rw [castEquiv_eichler]
   simp [qTwoFill_qTwoVecTwo, qTwoFill_smul]
@@ -466,7 +450,7 @@ private theorem cast_qTwoLambdaTwo_symm_negRootD_two (c : F) :
       (((qTwoLambda E hω).symm (negRootD F (by norm_num : 3 ≤ 5) 1 (.ofAdd c)) :
         normOmega E 4) : ((F × F) × (Fin 4 → K)) ≃ₗ[F] ((F × F) × (Fin 4 → K))) *
       (qTwoW0 E hω : ((F × F) × (Fin 4 → K)) ≃ₗ[F] ((F × F) × (Fin 4 → K)))⁻¹
-  rw [normOmegaCast_apply, coe_qTwoLambdaTwo_symm_negRootD, coe_qTwoLambda_symm_negRootD]
+  rw [normOmegaCast_apply, coe_qTwoLambdaTwo_symm_negRootD, coe_symm_negRootD]
   norm_num [rootIdxD, rootIdxD', rootSignD]
   rw [castEquiv_eichler]
   simp [qTwoFill_qTwoVecTwo, qTwoFill_smul]
@@ -501,7 +485,7 @@ private theorem conj_qTwoPermOmega_cast_qTwoLambdaTwoW_symm_rootD (k : Fin 3) (c
       (rootD F (by norm_num : 3 ≤ 5) ⟨(k : ℕ) + 2, by omega⟩ (.ofAdd c)) :
         normOmega E 4) : ((F × F) × (Fin 4 → K)) ≃ₗ[F]
           ((F × F) × (Fin 4 → K)))
-  rw [normOmegaCast_apply, coe_qTwoLambdaTwoW_symm_rootD, coe_qTwoLambda_symm_rootD]
+  rw [normOmegaCast_apply, coe_qTwoLambdaTwoW_symm_rootD, coe_symm_rootD]
   fin_cases k
   · norm_num [rootIdxD, rootIdxD', rootSignD]
     rw [castEquiv_eichler]
@@ -538,7 +522,7 @@ private theorem conj_qTwoPermOmega_cast_qTwoLambdaTwoW_symm_negRootD (k : Fin 3)
       (negRootD F (by norm_num : 3 ≤ 5) ⟨(k : ℕ) + 2, by omega⟩ (.ofAdd c)) :
         normOmega E 4) : ((F × F) × (Fin 4 → K)) ≃ₗ[F]
           ((F × F) × (Fin 4 → K)))
-  rw [normOmegaCast_apply, coe_qTwoLambdaTwoW_symm_negRootD, coe_qTwoLambda_symm_negRootD]
+  rw [normOmegaCast_apply, coe_qTwoLambdaTwoW_symm_negRootD, coe_symm_negRootD]
   fin_cases k
   · norm_num [rootIdxD, rootIdxD', rootSignD]
     rw [castEquiv_eichler]

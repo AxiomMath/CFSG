@@ -19,7 +19,7 @@ variable {Y : Subgroup (SU3F p F)} {W : Submodule F (Fin 3 → F)}
 theorem single_mem [Finite F] (hp2 : p ≠ 2) (hF : Nat.card F = p ^ 2) (hB : leviU hF ≤ Y)
     (hW : ∀ g ∈ Y, ∀ w ∈ W, matU g *ᵥ w ∈ W) {w : Fin 3 → F} (hw : w ∈ W) (i : Fin 3) :
     (Pi.single i (w i) : Fin 3 → F) ∈ W := by
-  have h2 := two_ne_zero_u hp2 hF
+  have h2 := A312U3.two_ne_zero_of_card_sq hp2 hF
   have hd := hW _ (hB (dsU_mem_leviU hp2 hF i)) w hw
   have hmem := W.smul_mem (2 : F)⁻¹ (W.add_mem hw hd)
   convert hmem using 1

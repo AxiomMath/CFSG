@@ -4,45 +4,14 @@ public import CFSG.Quasithin.Background.C2Defs
 public import CFSG.Quasithin.Background.A4V
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
 namespace CFSG.Quasithin
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
-
-private theorem exists_odd_orderOf_pow_two_pow {K : Type*} [Group K] [Finite K] (y : K) :
-    ∃ k : ℕ, Odd (orderOf (y ^ 2 ^ k)) := by
-  obtain ⟨k, m, hm, hkm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos y).ne'
-  refine ⟨k, ?_⟩
-  have h2k : (2 ^ k : ℕ) ≠ 0 := by positivity
-  rw [orderOf_pow' _ h2k, hkm, Nat.gcd_mul_right_left, Nat.mul_div_cancel_left _ (by positivity)]
-  exact hm
-
-private theorem pCore_two_quotient_pCore_two_eq_bot {H : Type*} [Group H] :
-    CFSG.pCore 2 (H ⧸ CFSG.pCore 2 H) = ⊥ := by
-  set N : Subgroup H := CFSG.pCore 2 H with hN
-  set M : Subgroup H := (CFSG.pCore 2 (H ⧸ N)).comap (QuotientGroup.mk' N) with hM
-  have hMp : IsPGroup 2 M := by
-    rintro ⟨k, hk⟩
-    obtain ⟨a, ha⟩ := (CFSG.pCore_isPGroup (G := H ⧸ N) (p := 2)) ⟨_, hk⟩
-    have h1 : k ^ 2 ^ a ∈ N := by
-      have := congrArg Subtype.val ha
-      simp only [Subgroup.coe_pow, Subgroup.coe_one] at this
-      rwa [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this
-    obtain ⟨b, hb⟩ := (CFSG.pCore_isPGroup (G := H) (p := 2)) ⟨_, h1⟩
-    refine ⟨a + b, Subtype.ext ?_⟩
-    have := congrArg Subtype.val hb
-    simp only [Subgroup.coe_pow, Subgroup.coe_one] at this ⊢
-    rw [pow_add, pow_mul]
-    exact this
-  have hMn : M.Normal := Subgroup.Normal.comap CFSG.pCore_normal _
-  have hMN : M ≤ N := le_sSup ⟨hMn, hMp⟩
-  rw [eq_bot_iff]
-  intro y hy
-  obtain ⟨k, rfl⟩ := QuotientGroup.mk'_surjective N y
-  rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  exact hMN hy
 
 private theorem exists_odd_mem_inf_generalizedFitting {K : Type*} [Group K] [Finite K]
     (h2 : CFSG.pCore 2 K = ⊥) {N : Subgroup K} [N.Normal] (hN : N ≠ ⊥) :
@@ -54,7 +23,7 @@ private theorem exists_odd_mem_inf_generalizedFitting {K : Type*} [Group K] [Fin
     (CFSG.LocalCores.generalized_fitting_characteristic (G := K)).2
   have hD2 : IsPGroup 2 (N ⊓ CFSG.generalizedFitting K : Subgroup K) := by
     intro x
-    obtain ⟨k, hk⟩ := exists_odd_orderOf_pow_two_pow (x : K)
+    obtain ⟨k, hk⟩ := AGLEmbeddingD2.GN.exists_pow_two_odd (x : K)
     refine ⟨k, ?_⟩
     by_contra hne
     exact hcon' _ ((N ⊓ CFSG.generalizedFitting K).pow_mem x.2 _)
@@ -159,7 +128,7 @@ private theorem mem_pCoreOf_of_odd_commutator_mem {G : Type*} [Group G] {H Z : S
   exact hH ⟨hgH, hg⟩
 
 private theorem coe_mem_pCoreOf_iff_mem_pCore {G : Type*} [Group G] {H : Subgroup G} (x : ↥H) :
-    (x : G) ∈ pCoreOf 2 H ↔ x ∈ CFSG.pCore 2 ↥H := CFSG.mem_openPCoreOf_iff x
+    (x : G) ∈ pCoreOf 2 H ↔ x ∈ CFSG.pCore 2 ↥H := RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff x
 
 theorem centralizerMod_le_pCoreOf {G : Type} [Group G] [Finite G] {H Z : Subgroup G}
     (hH : CharTwo H) (hZn : H ≤ Subgroup.normalizer (Z : Set G))
@@ -181,10 +150,10 @@ theorem centralizerMod_le_pCoreOf {G : Type} [Group G] [Finite G] {H Z : Subgrou
     rw [hbot, Subgroup.mem_bot, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
     exact hgQ ((coe_mem_pCoreOf_iff_mem_pCore ⟨g, hgH⟩).mpr h1)
   obtain ⟨x, hx, hx1, hxodd⟩ :=
-    exists_odd_mem_inf_generalizedFitting (pCore_two_quotient_pCore_two_eq_bot (H := ↥H)) hne
+    exists_odd_mem_inf_generalizedFitting (RankThree.PartTwo.Sec15.SimsBaumann.sbl2cyc_pCore_quotient (Y := ↥H)) hne
   obtain ⟨hxN, hxF⟩ := Subgroup.mem_inf.mp hx
   obtain ⟨n, hnN, rfl⟩ := Subgroup.mem_map.mp hxN
-  obtain ⟨k, hk⟩ := exists_odd_orderOf_pow_two_pow n
+  obtain ⟨k, hk⟩ := AGLEmbeddingD2.GN.exists_pow_two_odd n
   have hn'N : n ^ 2 ^ k ∈ N := N.pow_mem hnN _
   have hn'F : π (n ^ 2 ^ k) ∈ CFSG.generalizedFitting (↥H ⧸ P) := by
     rw [map_pow]
@@ -213,6 +182,6 @@ theorem centralizerMod_le_pCoreOf_omegaOneCenter {G : Type} [Group G] [Finite G]
       g ∈ pCoreOf 2 H :=
   centralizerMod_le_pCoreOf hH
     ((le_normalizer_pCoreOf 2 H).trans (A4.normalizer_le_normalizer_omegaOneCenterOf _))
-    (A4.omegaOneCenterOf_le_centerOf _) (fun _ hz => A4.sq_eq_one_of_mem_omegaOneCenterOf hz) hY
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _) (fun _ hz => A4.sq_eq_one_of_mem_omegaOneCenterOf hz) hY
 
 end CFSG.Quasithin

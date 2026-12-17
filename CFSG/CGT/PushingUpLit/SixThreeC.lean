@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.SixThreeShort
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CoprimeDoubleCommutator
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -14,18 +16,6 @@ open scoped commutatorElement Pointwise
 namespace SixThree
 
 variable {G : Type} [Group G]
-
-theorem isPGroup_two_of_no_odd_prime_orderOf [Finite G] {A : Subgroup G}
-    (h : ∀ x ∈ A, ∀ p : ℕ, p.Prime → p ≠ 2 → orderOf x ≠ p) : IsPGroup 2 A := by
-  have hne : Nat.card A ≠ 0 := Nat.card_pos.ne'
-  obtain ⟨k, hk⟩ : ∃ k, Nat.card A = 2 ^ k := by
-    refine ⟨_, Nat.eq_prime_pow_of_unique_prime_dvd hne ?_⟩
-    intro p hp hpd
-    by_contra hp2
-    have : Fact p.Prime := ⟨hp⟩
-    obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := A) p hpd
-    exact h x x.2 p hp hp2 (by rw [← hx, Subgroup.orderOf_coe])
-  exact IsPGroup.of_card hk
 
 @[expose] def stabSeries (V Q : Subgroup G) [V.Normal] : Subgroup G where
   carrier := {x | x ∈ Subgroup.centralizer (V : Set G) ∧ ∀ q ∈ Q, ⁅x, q⁆ ∈ V}
@@ -61,7 +51,7 @@ theorem stabSeries_le [Finite G] {V Q : Subgroup G} [V.Normal] [Q.Normal] (hQ2 :
     (hchar : Subgroup.centralizer (Q : Set G) ≤ Q)
     (hmax : ∀ N : Subgroup G, N.Normal → IsPGroup 2 N → N ≤ Q) : stabSeries V Q ≤ Q := by
   refine hmax _ inferInstance ?_
-  refine isPGroup_two_of_no_odd_prime_orderOf fun x hx p hp hp2 hord => ?_
+  refine R_isPGroup_of_no_odd fun x hx p hp hp2 hord => ?_
   set R := Subgroup.zpowers x with hR
   have hRS : R ≤ stabSeries V Q := Subgroup.zpowers_le.mpr hx
   have hRQ : R ≤ Subgroup.normalizer (Q : Set G) := by

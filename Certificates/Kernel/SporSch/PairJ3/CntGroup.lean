@@ -52,27 +52,14 @@ theorem card_class_mul (x : K) :
     Nat.card_congr (MulAction.orbitProdStabilizerEquivGroup (ConjAct K) x)]
   rfl
 
-theorem exists_conj_mem {p : ℕ} [Fact p.Prime] (P : Subgroup K)
-    (hP : Nat.card P = p ^ (Nat.card K).factorization p) {x : K} {k : ℕ} (hx : orderOf x = p ^ k) :
-    ∃ g : K, g * x * g⁻¹ ∈ P := by
-  have hX : IsPGroup p (Subgroup.zpowers x) := IsPGroup.of_card (by rw [Nat.card_zpowers, hx])
-  obtain ⟨Q, hQ⟩ := hX.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq K Q (Sylow.ofCard P hP)
-  refine ⟨g, ?_⟩
-  have hxQ : x ∈ (Q : Subgroup K) := hQ (Subgroup.mem_zpowers x)
-  have h1 : MulAut.conj g • x ∈ MulAut.conj g • (Q : Subgroup K) :=
-    Subgroup.smul_mem_pointwise_smul x (MulAut.conj g) _ hxQ
-  rw [← Sylow.coe_subgroup_smul, hg, Sylow.coe_ofCard] at h1
-  exact h1
-
 theorem factorization_eq {p a m k : ℕ} (hp : p.Prime) (hm : ¬p ∣ m) (h : a = p ^ k * m) :
     a.factorization p = k := by
   subst h
   have hm0 : m ≠ 0 := by
     rintro rfl
     exact hm (dvd_zero p)
-  rw [Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hm0, Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, hp.factorization_self,
+  rw [Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) hm0, add_apply,
+    Nat.factorization_pow, smul_apply, hp.factorization_self,
     Nat.factorization_eq_zero_of_not_dvd hm]
   simp
 

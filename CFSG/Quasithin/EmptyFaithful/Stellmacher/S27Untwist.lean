@@ -5,6 +5,9 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S41Module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.Statements
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.Index
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.Steps
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Quasithin.Background.A4Four
 
 public section
 
@@ -76,7 +79,7 @@ theorem inf_centralizer_eq (hA : F53Amalgam H M S) (P : Sit27 α β) :
 theorem normalizer_inf (hA : F53Amalgam H M S) (P : Sit27 α β) :
     stab α ≤ Subgroup.normalizer ((Qv α ⊓ Qv β : Subgroup G) : Set G) := by
   rw [← P.inf_centralizer_eq hA]
-  exact SitSigma.normalizer_inf_centralizer P.norm
+  exact normalizer_inf_centralizer P.norm
 
 omit [Finite G] in
 theorem Zv_right_le_Qv (P : Sit27 α β) : Zv β ≤ Qv α := by
@@ -89,7 +92,7 @@ theorem relIndex_inf_left (hA : F53Amalgam H M S) (h28 : Hss28At H M) (P : Sit27
   have hq := h28 (by have := P.b2; omega) α β P.adj P.bα
   have hn : Qv α ≤ Subgroup.normalizer (Qv β : Set G) :=
     (Qv_le_stab_of_mem_nbrs hA P.nbr).trans (le_normalizer_pCoreOf 2 (stab β))
-  rw [relIndex_inf_eq_relIndex_sup hn, hq, inf_comm]
+  rw [relIndex_inf_eq_of_le_normalizer hn, hq, inf_comm]
   exact relIndex_Qv_inf_true hA P.nbr' P.vβ
 
 theorem relIndex_inf_right (hA : F53Amalgam H M S) (h28 : Hss28At H M) (P : Sit27 α β) :
@@ -97,7 +100,7 @@ theorem relIndex_inf_right (hA : F53Amalgam H M S) (h28 : Hss28At H M) (P : Sit2
   have hq := h28 (by have := P.b2; omega) α β P.adj P.bα
   have hn : Qv β ≤ Subgroup.normalizer (Qv α : Set G) :=
     (Qv_le_stab_of_mem_nbrs hA P.nbr').trans (le_normalizer_pCoreOf 2 (stab α))
-  rw [relIndex_inf_eq_relIndex_sup hn, sup_comm, hq]
+  rw [relIndex_inf_eq_of_le_normalizer hn, sup_comm, hq]
   exact relIndex_Qv_inf_false hA P.nbr P.vα
 
 theorem card_map_eq_eight (hA : F53Amalgam H M S) (h28 : Hss28At H M) (P : Sit27 α β)
@@ -109,7 +112,7 @@ theorem card_map_eq_eight (hA : F53Amalgam H M S) (h28 : Hss28At H M) (P : Sit27
 theorem normalClosure_sup_eq_top (hA : F53Amalgam H M S) (h28 : Hss28At H M) (P : Sit27 α β) :
     Subgroup.normalClosure (((Qv β).subgroupOf (stab α) : Subgroup ↥(stab α)) : Set ↥(stab α)) ⊔
       (Qv α).subgroupOf (stab α) = ⊤ := by
-  obtain ⟨ψ, hψ, hψk⟩ := exists_quotHom_five (quot_stab_five hA P.vα)
+  obtain ⟨ψ, hψ, hψk⟩ := EmptyFaithful.Stellmacher.OrdinaryProofs.epi_of_otwo (quot_stab_five hA P.vα)
   replace hψk : ψ.ker = (Qv α).subgroupOf (stab α) := hψk
   have htop := normalClosure_map_eq_top_five ψ hψ _ (P.card_map_eq_eight hA h28 hψk)
   rw [eq_top_iff]
@@ -160,7 +163,7 @@ theorem false_of_inf_le (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (h28 : Hss2
     (P : Sit27 α β)
     (hle : Subgroup.normalClosure (((Qv β).subgroupOf (stab α) : Subgroup ↥(stab α)) :
       Set ↥(stab α)) ⊓ (Qv α).subgroupOf (stab α) ≤ (Qv β).subgroupOf (stab α)) : False := by
-  obtain ⟨ψ, hψ, hψk⟩ := exists_quotHom_five (quot_stab_five hA P.vα)
+  obtain ⟨ψ, hψ, hψk⟩ := EmptyFaithful.Stellmacher.OrdinaryProofs.epi_of_otwo (quot_stab_five hA P.vα)
   replace hψk : ψ.ker = (Qv α).subgroupOf (stab α) := hψk
   set B : Subgroup ↥(stab α) := (Qv β).subgroupOf (stab α) with hBdef
   set L := Subgroup.normalClosure (B : Set ↥(stab α)) with hL

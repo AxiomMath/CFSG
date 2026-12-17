@@ -126,7 +126,7 @@ theorem commute_of_partner (hS : SchreierFor InCatalog) (hRe : Sec13Reinst) (hLi
   have hE : IsElementaryAbelian p ↥E := h.E_elem
   have heE : e ∈ E := Subgroup.map_subtype_le _ het
   have hEel : ∀ u : MulAut E, IsElementaryAbelian p ↥(autFixedInG E u) := fun u =>
-    isElementaryAbelian_of_le' hE (Subgroup.map_subtype_le _)
+    AlphaTheory.isElementaryAbelian_of_le_alpha hE (Subgroup.map_subtype_le _)
   obtain ⟨hqt, -, -, -, kt, hkt, hktK, hkt_eq⟩ := hLt
   obtain ⟨hqd, -, -, -, kd, hkd, hkdK, hkd_eq⟩ := hLd
   obtain ⟨hqs, -, -, -, ks, hks, hksK, hks_eq⟩ := hLs
@@ -188,7 +188,7 @@ theorem kf134Comm_of_members (hS : SchreierFor InCatalog) (hRe : Sec13Reinst) (h
     rw [hclosure, Subgroup.card_bot] at h24
     omega
   obtain ⟨x, hx, hxs⟩ := hTr t₀ ht₀ s hs
-  obtain ⟨w, hw, hwx⟩ := WeylIso.exists_lift (WeylIso.closure_le_weyl hx)
+  obtain ⟨w, hw, hwx⟩ := Sec1322.exists_lift (WeylIso.closure_le_weyl hx)
   have hw' : w⁻¹ ∈ Subgroup.normalizer (E : Set G) := inv_mem hw
   set a := conjAut E w hw with ha
   have hsa : s = a * t₀ * a⁻¹ := by rw [← hxs, ← hwx]

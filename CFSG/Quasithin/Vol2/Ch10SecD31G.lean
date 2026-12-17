@@ -44,7 +44,7 @@ theorem not_isMaxSubgroupIn_of_le_T (h : Hyp10 G T L I) (h3 : Case10_1_1Three T 
     have h1 : D.π (lam l) = f l := e.apply_symm_apply (f l)
     exact congrArg Subtype.val h1
   have hS : IsSylowTwoOf (T ⊓ L) L := SecA.isSylowTwoOf_inf h.fsu.maximal.1
-  have hP8 : Nat.card (autOn (T ⊓ L) (fsuUL T L I)) = 8 := D.card_sylow (isSylowTwoOf_autOn hS hLN)
+  have hP8 : Nat.card (autOn (T ⊓ L) (fsuUL T L I)) = 8 := D.card_sylow (EmptyFaithfulMultiple.L15420.isSylowTwoOf_autOn hS hLN)
   set P := (autOn (T ⊓ L) (fsuUL T L I)).comap D.rho with hP
   have hrange : autOn (T ⊓ L) (fsuUL T L I) ≤ D.rho.range := fun σ hσ => by
     obtain ⟨γ, hγ⟩ := D.exists_rho (A4.autOn_mono hS.1 hσ)

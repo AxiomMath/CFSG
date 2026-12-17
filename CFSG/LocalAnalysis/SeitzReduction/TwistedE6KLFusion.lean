@@ -181,7 +181,7 @@ private theorem twistedE6PairX_ne_one_of_pos_of_ne_fixed [CharP K 2] (σ : K →
   have hρδ : IsRoot TwistTag.E6.tag (permLattice TwistTag.E6.perm δ) :=
     hδ.permLattice TwistTag.E6.cartan_perm
   have hρpos : 0 < height (permLattice TwistTag.E6.perm δ) := by
-    rwa [height_permLattice]
+    rwa [ToralSign.height_permLattice]
   have hL : ∀ γ ∈ [δ, permLattice TwistTag.E6.perm δ],
       IsRoot TwistTag.E6.tag γ ∧ 0 < height γ := by
     intro γ hγ
@@ -240,11 +240,6 @@ private theorem classV_pair_order [CharP K 2] (σ : K →+* K)
   exact orderOf_twistedE6PairX_of_pos_of_ne_fixed σ
     isRoot_twistedE6ClassRoots.2.2.1 (by decide) (by decide)
 
-private theorem classV_pair_sq {C0 : Subgroup (ModGL TwistTag.E6.tag K)} {s' : C0}
-    (h : orderOf s' = 2) : s' * s' = 1 := by
-  rw [← sq, ← h]
-  exact pow_orderOf_eq_one s'
-
 private theorem classV_c_sq [CharP K 2] {C0 : Subgroup (ModGL TwistTag.E6.tag K)} {c : C0}
     {eps : Fin TwistTag.E6.tag.rank → ℤ}
     (hc : (c : ModGL TwistTag.E6.tag K) = pinnedX TwistTag.E6.tag K eps 1 *
@@ -274,11 +269,11 @@ private theorem classV_x_order [CharP K 2] (σ : K →+* K)
       pinnedX TwistTag.E6.tag K (twistedE6ClassRootA' +
         permLattice TwistTag.E6.perm eps) 1 =
       twistedE6PairX σ (twistedE6ClassRootA + eps) 1 from by
-    rw [twistedE6PairX, map_one, permLattice_add_twistedE6Classes,
+    rw [twistedE6PairX, map_one, LieType.SeitzGeneration.ExcWideThree.permLattice_add_E6,
       permLattice_twistedE6ClassRootA]]
   exact orderOf_twistedE6PairX_of_pos_of_ne_fixed σ hα hpos hρ
 
-private theorem classV_x_sq {C0 : Subgroup (ModGL TwistTag.E6.tag K)} {x : C0}
+public theorem classV_x_sq {C0 : Subgroup (ModGL TwistTag.E6.tag K)} {x : C0}
     (h : orderOf x = 2) : x * x = 1 := by
   rw [← sq, ← h]
   exact pow_orderOf_eq_one x
@@ -380,7 +375,7 @@ private theorem classV_pairX_eq_products [CharP K 2] (σ : K →+* K)
   refine ⟨?_, ?_, ?_⟩
   · rw [twistedE6PairX, map_one, permLattice_twistedE6ClassRootA]
   · rw [twistedE6PairX, map_one]
-  · rw [twistedE6PairX, map_one, permLattice_add_twistedE6Classes,
+  · rw [twistedE6PairX, map_one, LieType.SeitzGeneration.ExcWideThree.permLattice_add_E6,
       permLattice_twistedE6ClassRootA]
 
 section SectionClassVConjPairModProducts
@@ -519,7 +514,7 @@ private theorem classV_exists_pair [CharP K 2] {σ : K →+* K} (hσσ : ∀ c, 
   refine ⟨⟨pinnedX TwistTag.E6.tag K twistedE6ClassRootA 1 *
       pinnedX TwistTag.E6.tag K twistedE6ClassRootA' 1, hmem⟩, rfl, ?_, ?_⟩
   · exact classV_pair_order σ rfl
-  · exact classV_pair_sq (classV_pair_order σ rfl)
+  · exact classV_x_sq (classV_pair_order σ rfl)
 
 private theorem classV_exists_c [CharP K 2] {σ : K →+* K} (hσσ : ∀ c, σ (σ c) = c)
     {eps : Fin TwistTag.E6.tag.rank → ℤ} (hε : IsRoot TwistTag.E6.tag eps) :
@@ -552,7 +547,7 @@ private theorem classV_exists_x [CharP K 2] {σ : K →+* K} (hσσ : ∀ c, σ 
       pinnedX TwistTag.E6.tag K (twistedE6ClassRootA' +
         permLattice TwistTag.E6.perm eps) 1 ∈ graphFixedRootGroup TwistTag.E6 K σ := by
     have h := twistedE6PairX_mem_graphFixedRootGroup hσσ hα 1
-    rwa [twistedE6PairX, map_one, permLattice_add_twistedE6Classes,
+    rwa [twistedE6PairX, map_one, LieType.SeitzGeneration.ExcWideThree.permLattice_add_E6,
       permLattice_twistedE6ClassRootA] at h
   refine ⟨⟨pinnedX TwistTag.E6.tag K (twistedE6ClassRootA + eps) 1 *
       pinnedX TwistTag.E6.tag K (twistedE6ClassRootA' +

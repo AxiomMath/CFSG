@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.GH71.S55Gen
 public import CFSG.RankThree.Chevalley.SteinbergCFTrialityNoninnerDescent
 public import CFSG.LieType.Chevalley.OddExceptionalOuterTwoRank
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End_2
 
 public section
 
@@ -11,26 +14,10 @@ namespace CFSG.OddStandard.GH71.S55
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.Chevalley
   CFSG.LocalAnalysis.ComponentInitial
 
-theorem twistedChevalleyModel_of_lieModel {Y : Type} [Group Y] {ℓ f : ℕ}
-    (hm : LieModel Y .trialityD4 0 ℓ f) : TwistedChevalleyModel Y .D4 (ℓ ^ f) := by
-  rcases hm with ⟨ht, -⟩ | ⟨-, -, h⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩
-  · exact absurd ht (by decide)
-  · exact h.2
-  · exact absurd ht (by decide)
-  · exact absurd ht (by decide)
-
 
 section C0
 
 variable {K : Type} [Field K] [Finite K] (σ : K ≃+* K)
-
-theorem d4_fieldActor_map_U (δ : K ≃+* K) :
-    ((graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom).subgroupOf
-        (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)).map (fieldActor σ δ).toMonoidHom =
-      (graphFixedPosUnipotent TwistTag.D4 K σ.toRingHom).subgroupOf
-        (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) := by
-  have h := (normalActor_mem (t := TwistTag.D4) σ 1 δ).1
-  rwa [normalActor_one_left] at h
 
 omit [Finite K] in
 theorem d4_U_ne_bot :
@@ -90,7 +77,7 @@ theorem d4_fieldActor_fixesInvolution_odd {q : ℕ} (hq : Odd q) (hK : Nat.card 
     apply h21
     linear_combination e3
   · apply hinj
-    have h1 := mulAut_mul_conj (fieldActor (t := TwistTag.D4) σ δ) t
+    have h1 := aut_mul_conj (fieldActor (t := TwistTag.D4) σ δ) t
     have h2 := fieldActor_mul_compatDiagAutHom (t := TwistTag.D4) σ δ u
     have hu' : orbitUnitsMap σ.toRingHom (ringEquiv_comm_of_finite σ δ) u = u := by
       funext a
@@ -151,13 +138,13 @@ theorem d4_ordP_noninner_of_twisted {Y : Type} [Group Y] {ℓ f : ℕ} (hℓ : �
     NormalizesPSub ℓ α ∧ FixesInvolution α := by
   obtain ⟨K, _, _, σ, hK, hσ, ⟨e⟩⟩ := exists_mulEquiv_graphFixedRootGroup_card .D4 hℓ hf hm
   obtain ⟨h1, h2⟩ := d4_core hℓ hf K hK σ hσ hp hp3 (MulAut.congr e α)
-    (by rw [orderOf_congr, hα]) (congr_not_mem_range_conj e hout)
+    (by rw [gdf_orderOf_congr, hα]) (congr_not_mem_range_conj e hout)
   exact ⟨normalizesPSub_of_congr e h1, fixesInvolution_of_congr e h2⟩
 
 theorem d4_ordP_noninner {Y : Type} [Group Y] {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f)
     (hm : LieModel Y .trialityD4 0 ℓ f) {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) (α : MulAut Y)
     (hα : orderOf α = p) (hout : α ∉ (MulAut.conj : Y →* MulAut Y).range) :
     NormalizesPSub ℓ α ∧ FixesInvolution α :=
-  d4_ordP_noninner_of_twisted hℓ hf (twistedChevalleyModel_of_lieModel hm) hp hp3 α hα hout
+  d4_ordP_noninner_of_twisted hℓ hf (GH74.GLS.IVK.Proofs2.Ivk47.twisted_of_lieModel_D4 hm) hp hp3 α hα hout
 
 end CFSG.OddStandard.GH71.S55

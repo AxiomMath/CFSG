@@ -14,13 +14,9 @@ namespace MuTab
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
   {W : Subgroup G}
 
-theorem exists_sylow2In (J : Subgroup G) : ∃ R, IsSylow2In R J := by
-  obtain ⟨R, hR, -⟩ := IsSylow2In.exists_ge (P := J) (T := ⊥) IsPGroup.of_bot bot_le
-  exact ⟨R, hR⟩
-
 theorem exists_rep (hP : PartIHyp p f Ω) (hW : W ∈ WSet Ω) {K : Subgroup G} (hK : K ∈ Ω) :
     ∃ g : G, ∃ ρ : Rep Ω W, ρ.K = conjSub g K := by
-  obtain ⟨R, hR⟩ := exists_sylow2In K
+  obtain ⟨R, hR⟩ := Disconnected.AschTight.Sec7.exists_isSylow2In K
   obtain ⟨g, hg⟩ := exists_rep_of_member_sylow (ι := Unit) hP hW (fun _ => K) (fun _ => R)
     (fun _ => hK) (fun _ => hR) R hR.2.1 (fun _ => le_rfl)
   obtain ⟨ρ, hρ⟩ := hg ()

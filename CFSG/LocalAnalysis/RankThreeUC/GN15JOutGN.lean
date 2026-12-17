@@ -53,7 +53,7 @@ theorem jOutCentralAt_of_offender (hS : FFOffenderInvertsOdd) {X : Type} [Group 
         rw [hb, Subgroup.mem_bot] at this
         exact commutatorElement_eq_one_iff_mul_comm.1 this
       exact JOut.sup_centralizer_le_commutesModInner hw (Subgroup.mem_sup_right hjc)
-    · have hLA := commutator_eq_of_ne_bot hQ (hnorm A hA) hb
+    · have hLA := Setup.Layer.comm_eq_of_quasisimple hQ (hnorm A hA) hb
       intro j hj'
       exact ⟨hnorm A hA hj', commutator_mem_of_offender hS hinj (isKGroup_gnQuot hX)
         (pCore_two_gnQuot hX) (isElementaryAbelian_map_mk hA) (isBestOffender_gnRep hV hX hA) hL

@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.SmallCases.Exclusion
 public import CFSG.Open.BenderStronglyEmbeddedMilestoneDefs
 import CFSG.LocalAnalysis.ComponentInitial.ParabolicLocalCharacteristicTransfer
 public import CFSG.Foundations.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Open.BenderStronglyEmbeddedMilestoneDefs
 
 public section
 
@@ -36,27 +39,6 @@ theorem NoNonsolvableClassical.of_isCharacteristicP {F : Type*} [Group F] [Finit
     NoNonsolvableClassical F :=
   fun z hz => NoNonsolvableClassicalAt.of_isCharacteristicP (h z hz) hz
 
-theorem centralizer_zpowers_eq {F : Type*} [Group F] (z : F) :
-    Subgroup.centralizer ((Subgroup.zpowers z : Subgroup F) : Set F) =
-      Subgroup.centralizer ({z} : Set F) := by
-  ext g
-  simp only [Subgroup.mem_centralizer_iff, Set.mem_singleton_iff, forall_eq]
-  constructor
-  · intro hg
-    exact hg z (Subgroup.mem_zpowers z)
-  · intro hg y hy
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    exact Commute.zpow_left (show Commute z g from hg) n
-
-theorem isPGroup_zpowers_of_orderOf_eq_two {F : Type*} [Group F] {z : F} (hz : orderOf z = 2) :
-    IsPGroup 2 (Subgroup.zpowers z) ∧ Subgroup.zpowers z ≠ ⊥ := by
-  refine ⟨IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hz, pow_one]), ?_⟩
-  intro h
-  have hz1 : z ∈ Subgroup.zpowers z := Subgroup.mem_zpowers z
-  rw [h, Subgroup.mem_bot] at hz1
-  rw [hz1, orderOf_one] at hz
-  exact absurd hz (by norm_num)
-
 @[expose] def HasParabolicOvergroup {F : Type*} [Group F] (z : F) : Prop :=
   ∃ P U : Subgroup F, Subgroup.centralizer {z} ≤ P ∧ U ≤ P ∧ (U.subgroupOf P).Normal ∧
     IsPGroup 2 U ∧ Subgroup.centralizer (U : Set F) ⊓ P ≤ U
@@ -66,7 +48,7 @@ theorem isCharacteristicP_centralizer_of_hasParabolicOvergroup {F : Type*} [Grou
     CFSG.IsCharacteristicP 2 (Subgroup.centralizer {z}) := by
   obtain ⟨P, U, hCP, hUP, hUn, hUp, hCU⟩ := h
   have hzp := (isPGroup_zpowers_of_orderOf_eq_two hz).1
-  have heq := centralizer_zpowers_eq z
+  have heq := centralizer_zpowers_om z
   have hzP : Subgroup.zpowers z ≤ P := by
     rw [Subgroup.zpowers_le]
     exact hCP (Subgroup.mem_centralizer_iff.mpr fun h hh => by
@@ -82,71 +64,10 @@ theorem NoNonsolvableClassicalAt.of_hasParabolicOvergroup {F : Type*} [Group F] 
   fun hz => NoNonsolvableClassicalAt.of_isCharacteristicP
     (isCharacteristicP_centralizer_of_hasParabolicOvergroup hz h) hz
 
-theorem isSolvable_sup_of_cyclic {G : Type*} [Group G] [Finite G] {Q D : Subgroup G}
-    (hQ : IsPGroup 2 Q) (hD : IsCyclic D) (hsup : Q ⊔ D = Subgroup.normalizer (Q : Set G)) :
-    Group.IsSolvable ↥(Q ⊔ D) := by
-  set M : Subgroup G := Q ⊔ D with hM
-  have hQM : Q ≤ M := le_sup_left
-  have hDM : D ≤ M := le_sup_right
-  have hnorm : (Q.subgroupOf M).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hQM).2 hsup.le
-  have hQp : IsPGroup 2 (Q.subgroupOf M) := hQ.comap_of_injective M.subtype M.subtype_injective
-  have : Group.IsSolvable ↥(Q.subgroupOf M) := by
-    have := hQp.isNilpotent
-    infer_instance
-  have hcyc : IsCyclic (↥M ⧸ Q.subgroupOf M) := by
-    let f : D →* ↥M ⧸ Q.subgroupOf M :=
-      (QuotientGroup.mk' (Q.subgroupOf M)).comp (Subgroup.inclusion hDM)
-    have hf : Function.Surjective f := by
-      have htop : Q.subgroupOf M ⊔ D.subgroupOf M = ⊤ := by
-        rw [← Subgroup.subgroupOf_sup hQM hDM, ← hM, Subgroup.subgroupOf_self]
-      intro x
-      obtain ⟨m, rfl⟩ := QuotientGroup.mk_surjective x
-      have hm : m ∈ Q.subgroupOf M ⊔ D.subgroupOf M := by rw [htop]; exact Subgroup.mem_top m
-      obtain ⟨y, hy, d, hd, hyd⟩ := Subgroup.mem_sup_of_normal_left.1 hm
-      refine ⟨⟨(d : G), hd⟩, ?_⟩
-      rw [← hyd]
-      change QuotientGroup.mk (Subgroup.inclusion hDM ⟨(d : G), hd⟩) = QuotientGroup.mk (y * d)
-      rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff y).2 hy, one_mul]
-      rfl
-    exact isCyclic_of_surjective f hf
-  have : Group.IsSolvable (↥M ⧸ Q.subgroupOf M) := inferInstance
-  exact Group.isSolvable_of_ker_le_range (Q.subgroupOf M).subtype
-    (QuotientGroup.mk' (Q.subgroupOf M)) (by simp)
-
-theorem isSolvable_centralizer_of_fusionBenderBorel {G : Type*} [Group G] [Finite G] {q k : ℕ}
-    (h : fusionBenderBorel G q k) {z : G} (hz : orderOf z = 2) :
-    Group.IsSolvable ↥(Subgroup.centralizer ({z} : Set G)) := by
-  have hzp : IsPGroup 2 (Subgroup.zpowers z) := by
-    refine IsPGroup.of_card (n := 1) ?_
-    rw [Nat.card_zpowers, hz, pow_one]
-  obtain ⟨Q, hQ⟩ := IsPGroup.exists_le_sylow hzp
-  have hzQ : z ∈ (Q : Subgroup G) := hQ (Subgroup.mem_zpowers z)
-  obtain ⟨⟨-, -, hodd⟩, ⟨D, hDc, -, -, hsup⟩, -, -, -⟩ := h Q
-  have hzM : z ∈ Subgroup.normalizer ((Q : Subgroup G) : Set G) := Subgroup.le_normalizer hzQ
-  have hCM : Subgroup.centralizer ({z} : Set G) ≤
-      Subgroup.normalizer ((Q : Subgroup G) : Set G) := by
-    intro g hg
-    by_contra hgM
-    have h1 := hodd g hgM
-    have hg' : z * g = g * z := Subgroup.mem_centralizer_iff.mp hg z (Set.mem_singleton z)
-    have hzi : z ∈ Subgroup.normalizer ((Q : Subgroup G) : Set G) ⊓
-        (Subgroup.normalizer ((Q : Subgroup G) : Set G)).map (MulAut.conj g⁻¹).toMonoidHom := by
-      refine ⟨hzM, z, hzM, ?_⟩
-      change g⁻¹ * z * g⁻¹⁻¹ = z
-      rw [inv_inv, mul_assoc, hg', ← mul_assoc, inv_mul_cancel, one_mul]
-    have h2 := Subgroup.orderOf_dvd_natCard _ hzi
-    rw [hz] at h2
-    exact (Nat.not_even_iff_odd.mpr h1) (even_iff_two_dvd.mpr h2)
-  have hsolv : Group.IsSolvable ↥(Subgroup.normalizer ((Q : Subgroup G) : Set G)) := by
-    rw [← hsup]
-    exact isSolvable_sup_of_cyclic Q.isPGroup hDc hsup
-  exact Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hCM)
-
 theorem NoNonsolvableClassical.of_fusionBenderBorel {G : Type*} [Group G] [Finite G] {q k : ℕ}
     (h : fusionBenderBorel G q k) : NoNonsolvableClassical G :=
   fun _ hz => NoNonsolvableClassicalAt.of_isSolvable_centralizer
-    (isSolvable_centralizer_of_fusionBenderBorel h hz) hz
+    (CGT.PushingUpLit.STT.isSolvable_centralizer_of_borel h hz) hz
 
 theorem NoNonsolvableClassicalAt.of_normal_pGroup_le {F : Type*} [Group F] [Finite F] {z : F}
     {Q : Subgroup F} (hQC : Q ≤ Subgroup.centralizer {z}) (hQp : IsPGroup 2 Q)

@@ -13,8 +13,8 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiSLOn
 public import CFSG.RankThree.PartTwo.Sec7.ThreeTranspositions
 public import CFSG.RankThree.PartTwo.Sec8.Pairs
 public import Certificates.Certificate3084
-public import Certificates.Certificate3168
-public import Certificates.Certificate3169
+import CFSG.Mathlib.GroupTheory.PGroup
+public import Certificates.Data.CFSGNative.J3.Data
 
 public section
 
@@ -22,43 +22,6 @@ namespace CFSG.RankThree.PartTwo.KFacts
 
 open CFSG.SectionRank CFSG.SectionRank.Native CFSG.RankThree.Asc83Table
   CFSG.RankThree.Asc83Table.Native
-
-theorem isPGroup_two_closure_pair {Q : Type*} [Group Q] {a b : Q} (ha : a * a = 1)
-    (hb : b * b = 1) (hab : a * b = b * a) :
-    IsPGroup 2 (Subgroup.closure ({a, b} : Set Q)) := by
-  have hSc : ∀ u ∈ ({a, b} : Set Q), ∀ v ∈ ({a, b} : Set Q), u * v = v * u := by
-    intro u hu v hv
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hu hv
-    rcases hu with rfl | rfl <;> rcases hv with rfl | rfl
-    · rfl
-    · exact hab
-    · exact hab.symm
-    · rfl
-  have hpair : ({a, b} : Set Q).Pairwise Commute := fun u hu v hv _ => hSc u hu v hv
-  have hcomm : ∀ u ∈ Subgroup.closure ({a, b} : Set Q), ∀ v ∈ Subgroup.closure ({a, b} : Set Q),
-      u * v = v * u := by
-    intro u hu v hv
-    exact congrArg Subtype.val
-      ((Subgroup.isMulCommutative_closure hpair).is_comm.comm ⟨u, hu⟩ ⟨v, hv⟩)
-  have hsq : ∀ w ∈ Subgroup.closure ({a, b} : Set Q), w * w = 1 := by
-    intro w hw
-    induction hw using Subgroup.closure_induction with
-    | mem x hx =>
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-      rcases hx with rfl | rfl
-      · exact ha
-      · exact hb
-    | one => exact one_mul 1
-    | mul x y hx hy hxe hye =>
-      calc x * y * (x * y) = x * (y * x) * y := by group
-        _ = x * (x * y) * y := by rw [hcomm y hy x hx]
-        _ = (x * x) * (y * y) := by group
-        _ = 1 := by rw [hxe, hye, one_mul]
-    | inv x _ hxe =>
-      calc x⁻¹ * x⁻¹ = (x * x)⁻¹ := by group
-        _ = 1 := by rw [hxe, inv_one]
-  intro w
-  exact ⟨1, Subtype.ext (by simpa [pow_two] using hsq w w.2)⟩
 
 theorem hasOrd_pair' {C : MCert} {r s : ℕ} (hr : ∃ e, MFact.ord r e ∈ C.facts)
     (hs : ∃ e, MFact.ord s e ∈ C.facts) (a b : ℕ) : HasOrd C [(r, a), (s, b)] := by

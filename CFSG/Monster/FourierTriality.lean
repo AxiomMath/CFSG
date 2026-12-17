@@ -88,14 +88,14 @@ theorem fourierMatrix_mul_self (hb : (QuadraticMap.polarBilin Q).Nondegenerate) 
   rw [Finset.sum_congr rfl (fun v _ => h v), ← Finset.mul_sum, sum_sgn_bilin hb]
   by_cases huw : u = w
   · subst huw
-    have : u + u = 0 := by rw [← sub_eq_add_zmod_two, sub_self]
+    have : u + u = 0 := by rw [← ZModModule.sub_eq_add, sub_self]
     simp only [this, ite_true, Matrix.one_apply_eq, hE]
     have h2 : ((2 ^ (2 * m) : ℕ) : ℚ) = (2 : ℚ) ^ m * (2 : ℚ) ^ m := by
       push_cast
       rw [two_mul, pow_add]
     rw [h2]
     field_simp
-  · have : u + w ≠ 0 := fun h => huw (by rw [← sub_eq_zero, sub_eq_add_zmod_two]; exact h)
+  · have : u + w ≠ 0 := fun h => huw (by rw [← sub_eq_zero, ZModModule.sub_eq_add]; exact h)
     simp only [this, ite_false, Matrix.one_apply_ne huw, mul_zero]
 
 theorem fourier_sign_braid {m : ℕ} (hgauss : ∑ u, sgn (Q u) = 2 ^ m) :
@@ -149,8 +149,10 @@ omit [AddCommGroup E] [Module (ZMod 2) E] in
 theorem toLin'_pow_eq (M : Matrix E E ℚ) (n : ℕ) :
     Matrix.toLin' (M ^ n) = (Matrix.toLin' M) ^ n := by
   induction n with
-  | zero => rw [pow_zero, pow_zero, Matrix.toLin'_one]; rfl
-  | succ n ih => rw [pow_succ, Matrix.toLin'_mul, ih, pow_succ]; rfl
+  | zero => rw [pow_zero, pow_zero, Matrix.toLin'_apply', Matrix.mulVecLin_one]; rfl
+  | succ n ih =>
+    rw [pow_succ, Matrix.toLin'_apply', Matrix.mulVecLin_mul, ← Matrix.toLin'_apply', ih, pow_succ]
+    rfl
 
 theorem fourier_sign_sq (hb : (QuadraticMap.polarBilin Q).Nondegenerate) {m : ℕ}
     (hE : Fintype.card E = 2 ^ (2 * m)) (hgauss : ∑ u, sgn (Q u) = 2 ^ m) :
@@ -176,7 +178,7 @@ theorem finrank_ker_fourier_sign_sub_one (hb : (QuadraticMap.polarBilin Q).Nonde
     rw [fourier_sign_sq Q hb hE hgauss, Matrix.trace_mul_comm, ← hτdef, htr]
   set T : (E → ℚ) →ₗ[ℚ] (E → ℚ) := Matrix.toLin' τ with hT
   have hT3 : T ^ 3 = 1 := by
-    rw [hT, ← toLin'_pow_eq, h3, Matrix.toLin'_one]
+    rw [hT, ← toLin'_pow_eq, h3, Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   set P : (E → ℚ) →ₗ[ℚ] (E → ℚ) := (3 : ℚ)⁻¹ • (1 + T + T ^ 2) with hP
   have hPidem : IsIdempotentElem P := by
@@ -212,7 +214,7 @@ theorem finrank_ker_fourier_sign_sub_one (hb : (QuadraticMap.polarBilin Q).Nonde
         hx, hx2]
       module
   have hker : LinearMap.ker (Matrix.toLin' (τ - 1)) = LinearMap.ker (T - 1) := by
-    rw [map_sub, Matrix.toLin'_one]
+    rw [map_sub, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   have htrace : LinearMap.trace ℚ (E → ℚ) P = finrank ℚ (LinearMap.range P) :=
     LinearMap.IsProj.trace (LinearMap.IsIdempotentElem.isProj_range P hPidem)
@@ -220,8 +222,8 @@ theorem finrank_ker_fourier_sign_sub_one (hb : (QuadraticMap.polarBilin Q).Nonde
     rw [hP, map_smul, map_add, map_add, LinearMap.trace_one, hT, ← toLin'_pow_eq τ 2]
     rw [LinearMap.trace_eq_matrix_trace ℚ (Pi.basisFun ℚ E), LinearMap.trace_eq_matrix_trace ℚ
       (Pi.basisFun ℚ E)]
-    rw [LinearMap.toMatrix_eq_toMatrix', LinearMap.toMatrix'_toLin', LinearMap.toMatrix'_toLin',
-      htr, htr2]
+    rw [LinearMap.toMatrix_eq_toMatrix', Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin,
+      Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin, htr, htr2]
     rw [Module.finrank_fintype_fun_eq_card, hE]
     push_cast
     ring

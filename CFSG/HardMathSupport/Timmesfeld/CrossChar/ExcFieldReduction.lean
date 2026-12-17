@@ -3,25 +3,15 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeDefs
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.Tables112Families
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.HardMathSupport.Timmesfeld.CrossChar
 
 open CFSG.Open CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Timmesfeld.Coordinator
-
-theorem isSubnormal_subgroupOf_of_chain₂ {M : Type*} [Group M] {A B C : Subgroup M}
-    (hAB : A ≤ B) (_hBC : B ≤ C) (h1 : ∀ y ∈ B, ∀ a ∈ A, y * a * y⁻¹ ∈ A)
-    (h2 : ∀ y ∈ C, ∀ b ∈ B, y * b * y⁻¹ ∈ B) : (A.subgroupOf C).IsSubnormal := by
-  have hB : (B.subgroupOf C).IsSubnormal := by
-    refine Subgroup.Normal.isSubnormal ⟨fun n hn g => ?_⟩
-    rw [Subgroup.mem_subgroupOf] at hn ⊢
-    simpa [Subgroup.mem_subgroupOf] using h2 g.1 g.2 n.1 hn
-  refine Subgroup.IsSubnormal.step _ _ (fun z hz => hAB hz) hB ?_
-  refine ⟨fun n hn g => ?_⟩
-  rw [Subgroup.mem_subgroupOf] at hn ⊢
-  have hn' : (n : ↥C).1 ∈ A := hn
-  simpa [Subgroup.mem_subgroupOf] using h1 g.1.1 g.2 (n : ↥C).1 hn'
 
 @[expose] def FieldCoreAt (p : ℕ) {K : Type*} [Group K] (x : MulAut K) : Prop :=
   ∃ T : Subgroup K, T ≤ fixSub x ∧ (∀ f ∈ fixSub x, ∀ t ∈ T, f * t * f⁻¹ ∈ T) ∧
@@ -34,7 +24,7 @@ variable {K : Type*} [Group K]
 
 theorem conj_commute_of_mem_fixSub {x : MulAut K} {t : K} (ht : t ∈ fixSub x) :
     x * MulAut.conj t = MulAut.conj t * x := by
-  have h := mul_conj_mul_inv x t
+  have h := Fischer.mul_conj_mul_inv x t
   rw [mem_fixSub.1 ht] at h
   calc x * MulAut.conj t = (x * MulAut.conj t * x⁻¹) * x := by group
     _ = MulAut.conj t * x := by rw [h]
@@ -45,8 +35,8 @@ theorem isSubnormal_conj_of_normal_in_fixSub {x : MulAut K} {H : Subgroup (MulAu
     (_hinj : Function.Injective (MulAut.conj : K →* MulAut K)) :
     ((T.map (MulAut.conj : K →* MulAut K)).subgroupOf
       (H ⊓ Subgroup.centralizer ({x} : Set (MulAut K)))).IsSubnormal := by
-  refine isSubnormal_subgroupOf_of_chain₂
-    (B := (fixSub x).map (MulAut.conj : K →* MulAut K)) ?_ ?_ ?_ ?_
+  refine subnormal_of_chain
+    (M := (fixSub x).map (MulAut.conj : K →* MulAut K)) ?_ ?_ ?_ ?_
   · exact Subgroup.map_mono hTF
   · rintro _ ⟨f, hf, rfl⟩
     refine Subgroup.mem_inf.2 ⟨hH ⟨f, rfl⟩, ?_⟩
@@ -57,7 +47,7 @@ theorem isSubnormal_conj_of_normal_in_fixSub {x : MulAut K} {H : Subgroup (MulAu
   · rintro y hy _ ⟨f, hf, rfl⟩
     have hyx : y * x = x * y :=
       Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 hy).2
-    refine ⟨y f, ?_, (mul_conj_mul_inv y f).symm⟩
+    refine ⟨y f, ?_, (Fischer.mul_conj_mul_inv y f).symm⟩
     change x (y f) = y f
     calc x (y f) = (x * y) f := rfl
       _ = (y * x) f := by rw [hyx]
@@ -114,7 +104,7 @@ theorem isLocallyBalancedAbs_of_fieldCore (hp : p.Prime)
   intro D hD hcard H hH _
   by_cases hDin : D ≤ innerAut K
   · exact (hin D hD hcard hDin).elim
-  · obtain ⟨x, hxD, hxin⟩ := IsConcreteLE.not_le_iff_exists.1 hDin
+  · obtain ⟨x, hxD, hxin⟩ := not_le_iff_exists_mem_notMem.1 hDin
     have hx1 : x ≠ 1 := fun h => hxin (by rw [h]; exact one_mem _)
     exact localDeltaIn_eq_bot_of_fieldCore hp hinj hH hxD hx1 (hfc x (hD.2 x hxD) hxin)
 

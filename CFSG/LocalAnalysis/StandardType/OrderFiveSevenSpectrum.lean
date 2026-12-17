@@ -11,6 +11,7 @@ public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Data.Set.Card
 public import Mathlib.Algebra.Polynomial.Splits
 public import Mathlib.Tactic.NoncommRing
+import Mathlib.LinearAlgebra.Matrix.Dual
 
 public section
 

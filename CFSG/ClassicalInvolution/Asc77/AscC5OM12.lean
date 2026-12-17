@@ -108,14 +108,6 @@ theorem map_scalar_eq {σ : F ≃+* F} (hσ2 : ∀ x, σ (σ x) = x) {X : Matrix
   simp [Matrix.map_apply] at e
   exact e.symm
 
-theorem fieldSp_of_forall_eq {σ : F ≃+* F} (hσ : ∀ x, σ x = x) (g : StatedSp 2 F) :
-    fieldSp 2 F σ g = g := by
-  apply Subtype.ext
-  apply Units.ext
-  rw [coe_fieldSp]
-  ext i j
-  simp [Matrix.map_apply, hσ]
-
 namespace Frame
 
 variable {Y : Type} [Group Y] {Φ : Set (Subgroup Y)} {A A' : Subgroup Y} {z' : Y}

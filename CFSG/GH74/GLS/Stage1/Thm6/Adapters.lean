@@ -11,10 +11,6 @@ namespace CFSG.GH74.GLS.Stage1.Thm6.Sec12
 
 open Subgroup CFSG.Quasithin
 
-theorem not_two_dvd_index_of_isSylow2In {X : Type*} [Group X] {P : Subgroup X}
-    (hP : IsSylow2In P ⊤) : ¬ 2 ∣ P.index := by
-  simpa [Subgroup.relIndex_top_right] using hP.2.2
-
 theorem ig_15_3 : IG_15_3 := by
   intro X _ _ hsimple hnonab P hP z hzP hz hz1 hzc
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

@@ -21,7 +21,7 @@ theorem pelt_mem_of_normal {C F : Subgroup X} {m : ℕ} (hFC : F ≤ C) (hFcard 
   have hp' := hp.out
   have hfac : (Nat.card C).factorization p = 3 := by
     rw [hC, Nat.factorization_mul (pow_ne_zero 3 hp'.ne_zero) (by
-      rintro rfl; exact hm (dvd_zero p)), Finsupp.add_apply, hp'.factorization_pow,
+      rintro rfl; exact hm (dvd_zero p)), add_apply, hp'.factorization_pow,
       Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
   set S : Subgroup C := F.subgroupOf C with hS
   have hScard : Nat.card S = p ^ (Nat.card C).factorization p := by
@@ -63,7 +63,7 @@ theorem normal_of_card_lt {C F : Subgroup X} {m : ℕ} (hFC : F ≤ C) (hFcard :
     · exact h
   have hm : ¬ p ∣ m := fun h => absurd (Nat.le_of_dvd hm0 h) (not_le.2 hmp)
   have hfac : (Nat.card C).factorization p = 3 := by
-    rw [hC, Nat.factorization_mul (pow_ne_zero 3 hp'.ne_zero) hm0.ne', Finsupp.add_apply,
+    rw [hC, Nat.factorization_mul (pow_ne_zero 3 hp'.ne_zero) hm0.ne', add_apply,
       hp'.factorization_pow, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hm,
       add_zero]
   set S : Subgroup C := F.subgroupOf C with hS

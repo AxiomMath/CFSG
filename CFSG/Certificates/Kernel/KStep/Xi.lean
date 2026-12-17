@@ -10,8 +10,16 @@ public import Certificates.Data.Kernel.KDense.LetterOK
 public import Certificates.Data.Kernel.KDense.Plan
 public import Certificates.Data.Kernel.KDenseP.Chunk
 public import Certificates.Data.Kernel.KDenseP.MonoBind
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_13
 
 public section
+
+set_option maxRecDepth 100000
+set_option shiftLeft.threshold 100000000
 
 namespace CFSG.KC.KStep
 
@@ -20,24 +28,9 @@ open CFSG.Monster.AxisCount CFSG.Monster.B.Rep4371.Native CFSG.KC.MonsterConv.Pe
 
 namespace XiAux
 
-theorem testBit_ones (W q : ℕ) : (ones W).testBit q = decide (q < W) := by
-  rw [Benes.ones_eq, Nat.testBit_two_pow_sub_one]
-
-theorem SX_eq : SX = 2 ^ 17 := rfl
-
-theorem SA_eq : SA = 2 ^ 10 := rfl
-
 theorem SA_1024 : SA = 1024 := rfl
 
 theorem SX_131072 : SX = 131072 := rfl
-
-theorem idPlane_SX {b : ℕ} (hb : b < 17) (p : ℕ) :
-    (idPlane SX b).testBit p = (decide (p < SX) && p.testBit b) :=
-  Benes.idPlane_testBit (k := 17) hb p
-
-theorem idPlane_SA {b : ℕ} (hb : b < 10) (p : ℕ) :
-    (idPlane SA b).testBit p = (decide (p < SA) && p.testBit b) :=
-  Benes.idPlane_testBit (k := 10) hb p
 
 theorem tbd (x b : ℕ) : x.testBit b = decide (x / 2 ^ b % 2 = 1) := Nat.testBit_eq_decide_div_mod_eq
 
@@ -57,7 +50,7 @@ theorem testBit_valA (p : ℕ) : valA.testBit p = decide (p < 1024 ∧ p % 32 < 
 
 theorem testBit_valW (p : ℕ) : valW.testBit p = decide (p < 131072 ∧ p % 32 < 24) := by
   change (ones SX ^^^ (idPlane SX 3 &&& idPlane SX 4)).testBit p = _
-  rw [Nat.testBit_xor, Nat.testBit_and, testBit_ones, idPlane_SX (by decide), idPlane_SX (by decide)]
+  rw [Nat.testBit_xor, Nat.testBit_and, InitAux.testBit_ones', MonoAux.idPlane_SX (by decide), MonoAux.idPlane_SX (by decide)]
   have h3 : p.testBit 3 = (p % 32).testBit 3 := by
     rw [(by rfl : (32 : ℕ) = 2 ^ 5), Nat.testBit_mod_two_pow]; rfl
   have h4 : p.testBit 4 = (p % 32).testBit 4 := by
@@ -76,18 +69,12 @@ theorem testBit_valW (p : ℕ) : valW.testBit p = decide (p < 131072 ∧ p % 32 
   · have : ¬ p < 131072 := hp
     simp [hp, this]
 
-theorem lt_of_tb {x S : ℕ} (h : ∀ i, x.testBit i = true → i < S) : x < 2 ^ S :=
-  Nat.lt_pow_two_of_testBit _ fun i hi => by
-    cases e : x.testBit i
-    · rfl
-    · exact absurd (h i e) (by omega)
-
-theorem valA_lt : valA < 2 ^ SA := lt_of_tb fun i hi => by
+theorem valA_lt : valA < 2 ^ SA := lt_of_bits fun i hi => by
   rw [testBit_valA] at hi
   simp only [decide_eq_true_eq] at hi
   exact hi.1
 
-theorem valW_lt : valW < 2 ^ SX := lt_of_tb fun i hi => by
+theorem valW_lt : valW < 2 ^ SX := lt_of_bits fun i hi => by
   rw [testBit_valW] at hi
   simp only [decide_eq_true_eq] at hi
   exact hi.1
@@ -98,14 +85,14 @@ theorem dmod (x : ℕ) : decide (x % 2 = 1) = !decide (x % 2 = 0) := by
 theorem testBit_clr_SA {b : ℕ} (hb : b < 10) (p : ℕ) :
     (clr SA b).testBit p = decide (p < 1024 ∧ p / 2 ^ b % 2 = 0) := by
   change (ones SA ^^^ idPlane SA b).testBit p = _
-  rw [Nat.testBit_xor, testBit_ones, idPlane_SA hb, tbd, dmod, (rfl : SA = 1024)]
+  rw [Nat.testBit_xor, InitAux.testBit_ones', MonoAux.idPlane_SA hb, tbd, dmod, (rfl : SA = 1024)]
   generalize p / 2 ^ b % 2 = z
   by_cases h0 : p < 1024 <;> by_cases h1 : z = 0 <;> simp [h0, h1] <;>
     first | exact h0 | exact Nat.le_of_not_lt h0
 
 theorem testBit_idPlane_SA {b : ℕ} (hb : b < 10) (p : ℕ) :
     (idPlane SA b).testBit p = decide (p < 1024 ∧ p / 2 ^ b % 2 = 1) := by
-  rw [idPlane_SA hb, tbd, (rfl : SA = 1024)]
+  rw [MonoAux.idPlane_SA hb, tbd, (rfl : SA = 1024)]
   generalize p / 2 ^ b % 2 = z
   by_cases h0 : p < 1024 <;> by_cases h1 : z = 1 <;> simp [h0, h1] <;>
     first | exact h0 | exact Nat.le_of_not_lt h0
@@ -113,30 +100,19 @@ theorem testBit_idPlane_SA {b : ℕ} (hb : b < 10) (p : ℕ) :
 theorem testBit_clr_SX {b : ℕ} (hb : b < 17) (p : ℕ) :
     (clr SX b).testBit p = decide (p < 131072 ∧ p / 2 ^ b % 2 = 0) := by
   change (ones SX ^^^ idPlane SX b).testBit p = _
-  rw [Nat.testBit_xor, testBit_ones, idPlane_SX hb, tbd, dmod, (rfl : SX = 131072)]
+  rw [Nat.testBit_xor, InitAux.testBit_ones', MonoAux.idPlane_SX hb, tbd, dmod, (rfl : SX = 131072)]
   generalize p / 2 ^ b % 2 = z
   by_cases h0 : p < 131072 <;> by_cases h1 : z = 0 <;> simp [h0, h1] <;>
     first | exact h0 | exact Nat.le_of_not_lt h0
 
 theorem testBit_idPlane_SX {b : ℕ} (hb : b < 17) (p : ℕ) :
     (idPlane SX b).testBit p = decide (p < 131072 ∧ p / 2 ^ b % 2 = 1) := by
-  rw [idPlane_SX hb, tbd, (rfl : SX = 131072)]
+  rw [MonoAux.idPlane_SX hb, tbd, (rfl : SX = 131072)]
   generalize p / 2 ^ b % 2 = z
   by_cases h0 : p < 131072 <;> by_cases h1 : z = 1 <;> simp [h0, h1] <;>
     first | exact h0 | exact Nat.le_of_not_lt h0
 
 variable {M : ℕ} {h : ZMod M}
-
-theorem two_hN {np : ℕ} (hnp : 1 ≤ np) : 2 * hN np = 1 := by
-  unfold hN
-  rw [← pow_succ', Nat.sub_add_cancel hnp]
-  have h0 : ((2 ^ np - 1 : ℕ) : ZMod (2 ^ np - 1)) = 0 := ZMod.natCast_self _
-  rw [Nat.cast_sub Nat.one_le_two_pow] at h0
-  push_cast at h0
-  exact sub_eq_zero.mp h0
-
-theorem sgnI_mul (b : Bool) (x : ZMod M) : ((sgnI b : ℤ) : ZMod M) * x = if b then -x else x := by
-  cases b <;> simp [sgnI]
 
 @[expose] def c4z (w u : ℕ) : ℤ := c4N w u / 32
 
@@ -274,7 +250,7 @@ theorem tb_m1W {b0 b1 : ℕ} (h0 : b0 < 17) (h1 : b1 < 17) (p : ℕ) : (m1 SX b0
   rw [Nat.testBit_and, Nat.testBit_and, testBit_valW, testBit_idPlane_SX h0, testBit_clr_SX h1]
   simp only [Bool.decide_and]
 
-theorem m_lt_of {S x : ℕ} (h : ∀ p, x.testBit p = true → p < S) : x < 2 ^ S := lt_of_tb h
+theorem m_lt_of {S x : ℕ} (h : ∀ p, x.testBit p = true → p < S) : x < 2 ^ S := lt_of_bits h
 
 macro "barith" : tactic => `(tactic| ((try simp only [testBit_valA, testBit_valW,
   tb_m0A (by decide : (0 : ℕ) < 10) (by decide : (1 : ℕ) < 10),
@@ -356,7 +332,7 @@ theorem colA01 (hO : PLaw np O) {x : ℕ} (hx : Bd np SA x) {i J u : ℕ} (hi : 
       ∑ w ∈ Finset.range 4, ((c4z w u : ℤ) : ZMod (2 ^ np - 1)) *
         resPN np SA x (32 * i + 4 * J + w) := by
   rw [colxiG_eq]
-  exact blk4 hO (k := 10) SA_eq (by decide) (by decide) valA_lt clA0 clA1 m0A01_lt vA01
+  exact blk4 hO (k := 10) MonoAux.SA_eq (by decide) (by decide) valA_lt clA0 clA1 m0A01_lt vA01
     hx (fun u => 32 * i + 4 * J + u) (by simp) (by simp) (by simp) (by barith)
     (by barith) (by barith) (by barith) (by barith) (by barith) (by barith) (by barith) (by barith)
     (by barith) (by barith) (by barith) (by barith)
@@ -372,7 +348,7 @@ theorem colA56 (hO : PLaw np O) {x : ℕ} (hx : Bd np SA x) {I j u : ℕ} (hI : 
       ∑ w ∈ Finset.range 4, ((c4z w u : ℤ) : ZMod (2 ^ np - 1)) *
         resPN np SA x (32 * (4 * I + w) + j) := by
   rw [colxiG_eq]
-  exact blk4 hO (k := 10) SA_eq (by decide) (by decide) valA_lt clA5 clA6 m0A56_lt vA56
+  exact blk4 hO (k := 10) MonoAux.SA_eq (by decide) (by decide) valA_lt clA5 clA6 m0A56_lt vA56
     hx (fun u => 32 * (4 * I + u) + j) (by simp; omega) (by simp; omega)
     (by simp; omega) (by barith)
     (by barith) (by barith) (by barith) (by barith) (by barith) (by barith) (by barith) (by barith)
@@ -389,7 +365,7 @@ theorem colW01 (hO : PLaw np O) {x : ℕ} (hx : Bd np SX x) {r J u : ℕ} (hr : 
       ∑ w ∈ Finset.range 4, ((c4z w u : ℤ) : ZMod (2 ^ np - 1)) *
         resPN np SX x (32 * r + 4 * J + w) := by
   rw [colxiG_eq]
-  exact blk4 hO (k := 17) SX_eq (by decide) (by decide) valW_lt clW0 clW1 m0W01_lt vW01
+  exact blk4 hO (k := 17) PermAux.SX_eq (by decide) (by decide) valW_lt clW0 clW1 m0W01_lt vW01
     hx (fun u => 32 * r + 4 * J + u) (by simp) (by simp) (by simp) (by barith)
     (by barith) (by barith) (by barith) (by barith) (by barith) (by barith) (by barith) (by barith)
     (by barith) (by barith) (by barith) (by barith)
@@ -402,30 +378,30 @@ theorem colW01 (hO : PLaw np O) {x : ℕ} (hx : Bd np SX x) {r J u : ℕ} (hr : 
 theorem outA01 (hO : PLaw np O) {x p : ℕ} (hx : Bd np SA x) (hp : p < SA)
     (hr : valA.testBit p = false) : resPN np SA (colxiG O SA 0 1 valA x) p = resPN np SA x p := by
   rw [colxiG_eq]
-  exact blk_out hO (k := 10) SA_eq (by decide) (by decide) valA_lt clA0 clA1 m0A01_lt vA01 hx hp hr
+  exact blk_out hO (k := 10) MonoAux.SA_eq (by decide) (by decide) valA_lt clA0 clA1 m0A01_lt vA01 hx hp hr
     (swp_eq (fun h1 => by barith) (fun h1 h2 => by barith) (fun h1 h2 => by barith)) (by barith)
 
 theorem outA56 (hO : PLaw np O) {x p : ℕ} (hx : Bd np SA x) (hp : p < SA)
     (hr : valA.testBit p = false) : resPN np SA (colxiG O SA 5 6 valA x) p = resPN np SA x p := by
   rw [colxiG_eq]
-  exact blk_out hO (k := 10) SA_eq (by decide) (by decide) valA_lt clA5 clA6 m0A56_lt vA56 hx hp hr
+  exact blk_out hO (k := 10) MonoAux.SA_eq (by decide) (by decide) valA_lt clA5 clA6 m0A56_lt vA56 hx hp hr
     (swp_eq (fun h1 => by barith) (fun h1 h2 => by barith) (fun h1 h2 => by barith)) (by barith)
 
 theorem outW01 (hO : PLaw np O) {x p : ℕ} (hx : Bd np SX x) (hp : p < SX)
     (hr : valW.testBit p = false) : resPN np SX (colxiG O SX 0 1 valW x) p = resPN np SX x p := by
   rw [colxiG_eq]
-  exact blk_out hO (k := 17) SX_eq (by decide) (by decide) valW_lt clW0 clW1 m0W01_lt vW01 hx hp hr
+  exact blk_out hO (k := 17) PermAux.SX_eq (by decide) (by decide) valW_lt clW0 clW1 m0W01_lt vW01 hx hp hr
     (swp_eq (fun h1 => by barith) (fun h1 h2 => by barith) (fun h1 h2 => by barith)) (by barith)
 
 theorem colA_bd (hO : PLaw np O) {b0 b1 x : ℕ} (hb0 : b0 < 10) (hb1 : b1 < 10)
     (hv : Benes.ValidIn SA (2 ^ b1 - 2 ^ b0) (m1 SA b0 b1 valA)) (hm : m0 SA b0 b1 valA < 2 ^ SA)
     (hx : Bd np SA x) : Bd np SA (colxiG O SA b0 b1 valA x) := by
   rw [colxiG_eq]
-  exact colxi_bd hO SA_eq hb0 hb1 valA_lt hm hv hx
+  exact colxi_bd hO MonoAux.SA_eq hb0 hb1 valA_lt hm hv hx
 
 theorem colW_bd (hO : PLaw np O) {x : ℕ} (hx : Bd np SX x) : Bd np SX (colxiG O SX 0 1 valW x) := by
   rw [colxiG_eq]
-  exact colxi_bd hO SX_eq (by decide) (by decide) valW_lt m0W01_lt vW01 hx
+  exact colxi_bd hO PermAux.SX_eq (by decide) (by decide) valW_lt m0W01_lt vW01 hx
 
 theorem xiG_get {k i : ℕ} (hk : k < 24) (hi : i < 24) :
     (Native.xiG ())[k * 24 + i]! = if k / 4 = i / 4 then c4z (k % 4) (i % 4) else 0 := by
@@ -541,29 +517,6 @@ theorem xiG_bdA (hO : PLaw np O) {A : ℕ} (hA : Bd np SA A) :
   hO.half_bd (by decide) (by decide)
     (colA_bd hO (by decide) (by decide) vA56 m0A56_lt (colA_bd hO (by decide) (by decide) vA01 m0A01_lt hA))
 
-theorem andB_and (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
-theorem xorSum_congr {f g : ℕ → Bool} : ∀ {n}, (∀ i < n, f i = g i) → xorSum f n = xorSum g n
-  | 0, _ => rfl
-  | n + 1, h => by
-    simp only [xorSum]
-    rw [xorSum_congr (fun i hi => h i (by omega)), h n (by omega)]
-
-theorem xorSum_succ (f : ℕ → Bool) : ∀ k, xorSum f (k + 1) = (f 0 ^^ xorSum (fun i => f (i + 1)) k)
-  | 0 => by simp [xorSum]
-  | k + 1 => by rw [xorSum, xorSum_succ f k, xorSum, Bool.xor_assoc]
-
-theorem parN_xorSum : ∀ k a, parN k a = xorSum a.testBit k
-  | 0, _ => rfl
-  | k + 1, a => by
-    have ih := parN_xorSum k (a / 2)
-    have hf : (fun i => a.testBit (i + 1)) = (a / 2).testBit := funext fun i => Nat.testBit_succ a i
-    unfold parN at ih ⊢
-    rw [xorSum_succ, hf, ← ih, popcN, Nat.testBit_zero]
-    rcases Nat.mod_two_eq_zero_or_one a with h | h <;>
-      rcases Nat.mod_two_eq_zero_or_one (popcN k (a / 2)) with h' | h' <;>
-      simp [Nat.add_mod, h, h']
-
 theorem testBit_xorLoop (g : ℕ → ℕ) (p : ℕ) : ∀ n,
     (Nat.rec (motive := fun _ => ℕ) 0 (fun i acc => Nat.xor acc (g i)) n).testBit p =
       xorSum (fun i => (g i).testBit p) n
@@ -575,54 +528,14 @@ theorem testBit_xorLoop (g : ℕ → ℕ) (p : ℕ) : ∀ n,
     rw [Nat.testBit_xor, testBit_xorLoop g p n]
     rfl
 
-theorem xorLoop_lt (g : ℕ → ℕ) {S : ℕ} (hg : ∀ i, g i < 2 ^ S) : ∀ n,
-    Nat.rec (motive := fun _ => ℕ) 0 (fun i acc => Nat.xor acc (g i)) n < 2 ^ S
-  | 0 => Nat.two_pow_pos S
-  | n + 1 => Nat.xor_lt_two_pow (xorLoop_lt g hg n) (hg n)
-
-theorem testBit_plane' {S b x p : ℕ} (hp : p < S) :
-    (plane S b x).testBit p = x.testBit (b * S + p) := by
-  change ((x >>> (b * S)) &&& ones S).testBit p = _
-  rw [Nat.testBit_and, Nat.testBit_shiftRight, testBit_ones, decide_eq_true hp, Bool.and_true]
-
-theorem plane_lt' (S b x : ℕ) : plane S b x < 2 ^ S := by
-  change (x >>> (b * S)) &&& ones S < 2 ^ S
-  rw [Benes.ones_eq]
-  exact Benes.land_ones_lt _ _
-
-theorem testBit_packN' (f : ℕ → Bool) :
-    ∀ n j, (packN f n).testBit j = (decide (j < n) && f j)
-  | 0, j => by simp [packN]
-  | n + 1, j => by
-    rw [packN, Nat.testBit_or, testBit_packN' f n]
-    by_cases hj : j = n
-    · subst hj
-      cases f j <;> simp
-    · have hj' : (decide (j < n + 1)) = decide (j < n) := by
-        rcases Nat.lt_or_ge j n with h | h
-        · simp [h, Nat.lt_succ_of_lt h]
-        · have : n < j := lt_of_le_of_ne h (Ne.symm hj)
-          simp [Nat.not_lt.2 h, Nat.not_lt.2 (Nat.succ_le_of_lt this)]
-      rw [hj']
-      split_ifs <;> simp [Ne.symm hj]
-
-theorem packN_lt' (f : ℕ → Bool) (n : ℕ) : packN f n < 2 ^ n :=
-  lt_of_tb fun i hi => by
-    rw [testBit_packN'] at hi
-    simp only [Bool.and_eq_true, decide_eq_true_eq] at hi
-    exact hi.1
-
-theorem idx_mod' {S b p : ℕ} (hp : p < S) : (b * S + p) % S = p := by
-  rw [Nat.add_comm, Nat.add_mul_mod_self_right, Nat.mod_eq_of_lt hp]
-
 @[expose] noncomputable def kv (K P : ℕ) : ℕ := packN (fun b => K.testBit (b * SX + P)) 12
 
 @[expose] def At (Y P y : ℕ) : Prop := ∀ b < 12, Y.testBit (b * SX + P) = y.testBit b
 
-theorem kv_lt (K P : ℕ) : kv K P < 4096 := packN_lt' _ 12
+theorem kv_lt (K P : ℕ) : kv K P < 4096 := CFSG.KC.KStep.kn_packN_lt _ 12
 
 theorem at_kv (K P : ℕ) : At K P (kv K P) := fun b hb => by
-  rw [kv, testBit_packN', decide_eq_true hb, Bool.true_and]
+  rw [kv, CFSG.KC.KStep.kn_testBit_packN, decide_eq_true hb, Bool.true_and]
 
 theorem kv_eq {K P y : ℕ} (h : At K P y) (hy : y < 4096) : kv K P = y := by
   apply Nat.eq_of_testBit_eq
@@ -666,10 +579,7 @@ theorem t4032 : ∀ b < 12, (4032 : ℕ).testBit b = (decide (b < 12) ^^ decide 
 
 theorem at_hi {P : ℕ} (hP : P < SX) : At (Nat.xor (onesP SX 12) (onesP SX 6)) P 4032 := fun b hb => by
   change (ones (SX * 12) ^^^ ones (SX * 6)).testBit _ = _
-  rw [Nat.testBit_xor, testBit_ones, testBit_ones, lt_planes hP, lt_planes hP, t4032 b hb]
-
-theorem testBit_63 (b : ℕ) : (63 : ℕ).testBit b = decide (b < 6) := by
-  rw [(by rfl : (63 : ℕ) = 2 ^ 6 - 1), Nat.testBit_two_pow_sub_one]
+  rw [Nat.testBit_xor, InitAux.testBit_ones', InitAux.testBit_ones', lt_planes hP, lt_planes hP, t4032 b hb]
 
 theorem gammaLowN_testBit (y b : ℕ) :
     (gammaLowN y).testBit b = (decide (b < 6) && (y.testBit b ^^ parN 6 y)) := by
@@ -681,8 +591,8 @@ theorem gammaLowN_testBit (y b : ℕ) :
     cases decide (b < 6) <;> simp
 
 theorem parN6_mod (y : ℕ) : parN 6 (y % 64) = parN 6 y := by
-  rw [parN_xorSum, parN_xorSum]
-  exact xorSum_congr fun i hi => by
+  rw [CFSG.KC.KStep.kn_parN_eq, CFSG.KC.KStep.kn_parN_eq]
+  exact CFSG.KC.KStep.kn_xorSum_congr fun i hi => by
     rw [(by rfl : (64 : ℕ) = 2 ^ 6), Nat.testBit_mod_two_pow, decide_eq_true hi, Bool.true_and]
 
 theorem gammaLowN_mod (y : ℕ) : gammaLowN (y % 64) = gammaLowN y := by
@@ -706,13 +616,13 @@ theorem testBit_repP {S m : ℕ} (hm : m < 2 ^ S) (n q : ℕ) :
 theorem at_gam6 {K P y : ℕ} (hP : P < SX) (h : At K P y) : At (gam6 SX K) P (gammaLowN y) := by
   intro b hb
   have hm : Nat.rec (motive := fun _ => ℕ) 0 (fun i acc => Nat.xor acc (plane SX i K)) 6 < 2 ^ SX :=
-    xorLoop_lt _ (fun i => plane_lt' SX i K) 6
+    xorLoop_lt _ (fun i => MonoAux.plane_lt' SX i K) 6
   change ((K &&& ones (6 * SX)) ^^^ repP SX 6 (Nat.rec (motive := fun _ => ℕ) 0
     (fun i acc => Nat.xor acc (plane SX i K)) 6)).testBit (b * SX + P) = _
-  rw [Nat.testBit_xor, Nat.testBit_and, testBit_ones, testBit_repP hm, idx_mod' hP,
-    testBit_xorLoop, Nat.mul_comm 6 SX, lt_planes hP, gammaLowN_testBit, h b hb, parN_xorSum]
+  rw [Nat.testBit_xor, Nat.testBit_and, InitAux.testBit_ones', testBit_repP hm, idx_mod hP,
+    testBit_xorLoop, Nat.mul_comm 6 SX, lt_planes hP, gammaLowN_testBit, h b hb, CFSG.KC.KStep.kn_parN_eq]
   have e : xorSum (fun i => (plane SX i K).testBit P) 6 = xorSum y.testBit 6 :=
-    xorSum_congr fun i hi => by rw [testBit_plane' hP, h i (by omega)]
+    CFSG.KC.KStep.kn_xorSum_congr fun i hi => by rw [MonoAux.testBit_plane' hP, h i (by omega)]
   rw [e]
   cases decide (b < 6) <;> cases y.testBit b <;> cases xorSum y.testBit 6 <;> rfl
 
@@ -796,20 +706,20 @@ theorem testBit_e2six {X P : ℕ} (hP : P < SX) : (e2six SX X).testBit P =
   refine (testBit_xorLoop (fun i => Nat.land (plane SX i X) (Nat.rec (motive := fun _ => ℕ) 0
     (fun j acc2 => Nat.xor acc2 (selB (Bool.rec (motive := fun _ => ℕ) 0 1 (Nat.blt i j))
       (plane SX j X))) 6)) P 6).trans ?_
-  refine xorSum_congr fun i _ => ?_
+  refine CFSG.KC.KStep.kn_xorSum_congr fun i _ => ?_
   change (plane SX i X &&& _).testBit P = _
-  rw [Nat.testBit_and, testBit_plane' hP, testBit_xorLoop]
+  rw [Nat.testBit_and, MonoAux.testBit_plane' hP, testBit_xorLoop]
   congr 1
-  exact xorSum_congr fun j _ => by rw [testBit_selB_blt, testBit_plane' hP]
+  exact CFSG.KC.KStep.kn_xorSum_congr fun j _ => by rw [testBit_selB_blt, MonoAux.testBit_plane' hP]
 
 theorem testBit_pairLoop {X Y P : ℕ} (hP : P < SX) :
     (Nat.rec (motive := fun _ => ℕ) 0 (fun i acc => Nat.xor acc (Nat.land (plane SX i X)
       (plane SX i Y))) 6).testBit P =
       xorSum (fun i => X.testBit (i * SX + P) && Y.testBit (i * SX + P)) 6 := by
   rw [testBit_xorLoop]
-  refine xorSum_congr fun i _ => ?_
+  refine CFSG.KC.KStep.kn_xorSum_congr fun i _ => ?_
   change (plane SX i X &&& plane SX i Y).testBit P = _
-  rw [Nat.testBit_and, testBit_plane' hP, testBit_plane' hP]
+  rw [Nat.testBit_and, MonoAux.testBit_plane' hP, MonoAux.testBit_plane' hP]
 
 theorem tb_split {A D : ℕ} (hA : A < 2 ^ (12 * SX)) (q : ℕ) :
     (Nat.lor A (Nat.shiftLeft D (Nat.mul 12 SX))).testBit q =
@@ -823,19 +733,15 @@ theorem tb_split {A D : ℕ} (hA : A < 2 ^ (12 * SX)) (q : ℕ) :
       (by omega))), decide_eq_true (by omega)]
     simp
 
-theorem ones_lt (n : ℕ) : ones n < 2 ^ n := by
-  rw [Benes.ones_eq]
-  exact Nat.sub_lt (Nat.two_pow_pos n) (by decide)
-
 theorem gam6_lt (K : ℕ) : gam6 SX K < 2 ^ (12 * SX) := by
   have hm : Nat.rec (motive := fun _ => ℕ) 0 (fun i acc => Nat.xor acc (plane SX i K)) 6 < 2 ^ SX :=
-    xorLoop_lt _ (fun i => plane_lt' SX i K) 6
+    xorLoop_lt _ (fun i => MonoAux.plane_lt' SX i K) 6
   change (K &&& ones (6 * SX)) ^^^ repP SX 6 (Nat.rec (motive := fun _ => ℕ) 0
     (fun i acc => Nat.xor acc (plane SX i K)) 6) < _
   refine Nat.xor_lt_two_pow ?_ ?_
-  · exact Nat.lt_of_le_of_lt Nat.and_le_right (Nat.lt_of_lt_of_le (ones_lt _)
+  · exact Nat.lt_of_le_of_lt Nat.and_le_right (Nat.lt_of_lt_of_le (MonoAux.ones_lt _)
       (Nat.pow_le_pow_right (by decide) (by omega)))
-  · refine lt_of_tb fun i hi => ?_
+  · refine lt_of_bits fun i hi => ?_
     rw [testBit_repP hm] at hi
     simp only [Bool.and_eq_true, decide_eq_true_eq] at hi
     omega
@@ -844,8 +750,8 @@ theorem hi_lt : Nat.xor (onesP SX 12) (onesP SX 6) < 2 ^ (12 * SX) := by
   change ones (SX * 12) ^^^ ones (SX * 6) < _
   refine Nat.xor_lt_two_pow ?_ ?_
   · rw [Nat.mul_comm]
-    exact ones_lt _
-  · exact Nat.lt_of_lt_of_le (ones_lt _) (Nat.pow_le_pow_right (by decide) (by omega))
+    exact MonoAux.ones_lt _
+  · exact Nat.lt_of_lt_of_le (MonoAux.ones_lt _) (Nat.pow_le_pow_right (by decide) (by omega))
 
 theorem xiOK_split {F : Fix} (hx : xiOK F = true) : netOK 17 F.xiNet = true ∧
     netP SX 17 24 F.xiNet
@@ -865,7 +771,7 @@ theorem xiOK_split {F : Fix} (hx : xiOK F = true) : netOK 17 F.xiNet = true ∧
       (Nat.beq F.xiSgn (Nat.xor (e2six SX (gam6 SX F.keyD))
         (Nat.rec (motive := fun _ => ℕ) 0 (fun i acc => Nat.xor acc (Nat.land (plane SX i (gam6 SX F.keyD))
           (plane SX i (gam6 SX F.keyA)))) 6)))) = true := hx
-  simp only [andB_and, Bool.and_eq_true, Nat.beq_eq] at hx'
+  simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true, Nat.beq_eq] at hx'
   exact hx'
 
 theorem xiSgn_lt {F : Fix} (hx : xiOK F = true) : F.xiSgn < 2 ^ SX := by
@@ -874,9 +780,9 @@ theorem xiSgn_lt {F : Fix} (hx : xiOK F = true) : F.xiSgn < 2 ^ SX := by
   · exact xorLoop_lt (fun i => Nat.land (plane SX i (gam6 SX F.keyD)) (Nat.rec (motive := fun _ => ℕ) 0
       (fun j acc2 => Nat.xor acc2 (selB (Bool.rec (motive := fun _ => ℕ) 0 1 (Nat.blt i j))
         (plane SX j (gam6 SX F.keyD)))) 6))
-      (fun i => Nat.lt_of_le_of_lt Nat.and_le_left (plane_lt' _ _ _)) 6
+      (fun i => Nat.lt_of_le_of_lt Nat.and_le_left (MonoAux.plane_lt' _ _ _)) 6
   · exact xorLoop_lt (fun i => Nat.land (plane SX i (gam6 SX F.keyD)) (plane SX i (gam6 SX F.keyA)))
-      (fun i => Nat.lt_of_le_of_lt Nat.and_le_left (plane_lt' _ _ _)) 6
+      (fun i => Nat.lt_of_le_of_lt Nat.and_le_left (MonoAux.plane_lt' _ _ _)) 6
 
 theorem xi_lab {F : Fix} (hx : xiOK F = true) (hla : F.keyA < 2 ^ (12 * SX)) {r : ℕ} (hr : r < SX) :
     Benes.benesPerm 17 F.xiNet r < SX ∧
@@ -892,14 +798,14 @@ theorem xi_lab {F : Fix} (hx : xiOK F = true) (hla : F.keyA < 2 ^ (12 * SX)) {r 
       (Nat.beq F.xiSgn (Nat.xor (e2six SX (gam6 SX F.keyD))
         (Nat.rec (motive := fun _ => ℕ) 0 (fun i acc => Nat.xor acc (Nat.land (plane SX i (gam6 SX F.keyD))
           (plane SX i (gam6 SX F.keyA)))) 6)))) = true := hx
-  simp only [andB_and, Bool.and_eq_true, Nat.beq_eq] at hx'
+  simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true, Nat.beq_eq] at hx'
   obtain ⟨hn, hl, hs⟩ := hx'
   have hv := Benes.stagesValid_of_netOK hn
   have hπ : Benes.benesPerm 17 F.xiNet r < SX := Benes.benesPerm_lt hv hr
   set π := Benes.benesPerm 17 F.xiNet r with hπdef
   have hAl : Nat.lor (gam6 SX F.keyD) (Nat.land F.keyA (Nat.xor (onesP SX 12) (onesP SX 6))) <
       2 ^ (12 * SX) := Nat.or_lt_two_pow (gam6_lt _) (Nat.lt_of_le_of_lt Nat.and_le_right hi_lt)
-  have hN := (Benes.testBit_netP (n := 24) SX_eq hn (Nat.lor (Nat.lor (gam6 SX F.keyD)
+  have hN := (Benes.testBit_netP (n := 24) PermAux.SX_eq hn (Nat.lor (Nat.lor (gam6 SX F.keyD)
     (Nat.land F.keyA (Nat.xor (onesP SX 12) (onesP SX 6)))) (Nat.shiftLeft (Nat.lor
       (Nat.xor (gam6 SX F.keyA) (gam6 SX (gam6 SX F.keyD))) (Nat.land F.keyD
         (Nat.xor (onesP SX 12) (onesP SX 6)))) (Nat.mul 12 SX)))).1
@@ -938,11 +844,11 @@ theorem xi_lab {F : Fix} (hx : xiOK F = true) (hla : F.keyA < 2 ^ (12 * SX)) {r 
     rw [gammaLowN_mod, gammaLowN_mod, qGN_e2 _ (gammaLowN_lt _),
       pairN_low _ (gammaLowN_lt _) _ (gammaLowN_lt _)]
     congr 1
-    · refine xorSum_congr fun i hi => ?_
+    · refine CFSG.KC.KStep.kn_xorSum_congr fun i hi => ?_
       rw [g1 i (by omega)]
       congr 1
-      exact xorSum_congr fun j hj => by rw [g1 j (by omega)]
-    · exact xorSum_congr fun i hi => by rw [g1 i (by omega), g2 i (by omega)]
+      exact CFSG.KC.KStep.kn_xorSum_congr fun j hj => by rw [g1 j (by omega)]
+    · exact CFSG.KC.KStep.kn_xorSum_congr fun i hi => by rw [g1 i (by omega), g2 i (by omega)]
 
 theorem xi_X (hO : PLaw np O) (hnp : 2 ≤ np) {F : Fix} (hK : KeyBind F) (hG : KeysGood)
     (hx : xiOK F = true) {v : Native.DVec} {X : ℕ}
@@ -1038,18 +944,18 @@ theorem xi_X (hO : PLaw np O) (hnp : 2 ≤ np) {F : Fix} (hK : KeyBind F) (hG : 
     intro q hq
     change resM (hN np) (Native.applyGD (Native.mkCtx ()) (Native.GD.ofGen (Native.mkCtx ()) .xi) v)
       (300 + q) = _
-    rw [applyGD_resX (two_hN (by omega)) _ _ _ hq, sum_scat_single hxT post_inj]
+    rw [applyGD_resX (PermAux.two_hN (by omega)) _ _ _ hq, sum_scat_single hxT post_inj]
     have hex : ∃ p < 98280, post p = q := ⟨pre q, (hpre q hq).1, post_pre q hq⟩
     rw [dite_eq_left hex]
     have hc : hex.choose = pre q :=
       post_inj _ hex.choose_spec.1 _ (hpre q hq).1 (by rw [hex.choose_spec.2, post_pre q hq])
     rw [hc]
     rfl
-  refine ⟨fun q hq => ?_, fun P hP hq => ?_, hO.net_bd SX_eq hn hNb⟩
+  refine ⟨fun q hq => ?_, fun P hP hq => ?_, hO.net_bd PermAux.SX_eq hn hNb⟩
   · have hP := InitAux.xposK_lt' hq
     obtain ⟨hp, e⟩ := hpre q hq
-    rw [hO.net_res SX_eq hn hNb hP, ← e, hO.neg_res hsl hX3 (InitAux.xposK_lt' hp),
-      (lab (InitAux.xposK_lt' hp)).2.2.2, (key _ hp).1, (key _ hp).2, hX1 _ hp, hnat q hq, sgnI_mul]
+    rw [hO.net_res PermAux.SX_eq hn hNb hP, ← e, hO.neg_res hsl hX3 (InitAux.xposK_lt' hp),
+      (lab (InitAux.xposK_lt' hp)).2.2.2, (key _ hp).1, (key _ hp).2, hX1 _ hp, hnat q hq, MonoAux.sgnI_mul]
   · obtain ⟨hπ, e1, e2, -⟩ := lab hP
     have hno : ∀ p < 98280, xposK p ≠ Benes.benesPerm 17 F.xiNet P := by
       intro p hp e
@@ -1057,7 +963,7 @@ theorem xi_X (hO : PLaw np O) (hnp : 2 ≤ np) {F : Fix} (hK : KeyBind F) (hG : 
       rw [← e, (key _ hp).1, (key _ hp).2, (img_post p hp).1, z1] at e1
       rw [← e, (key _ hp).1, (key _ hp).2, (img_post p hp).2, z2] at e2
       exact keyQ_ne_zero (hpost p hp).1 (Prod.ext e1.symm e2.symm)
-    rw [hO.net_res SX_eq hn hNb hP, hO.neg_res hsl hX3 hπ, hX2 _ hπ hno]
+    rw [hO.net_res PermAux.SX_eq hn hNb hP, hO.neg_res hsl hX3 hπ, hX2 _ hπ hno]
     simp
 
 @[expose] def pos (H j k : ℕ) : ℕ := 32 * (2048 * (k / 32) + 32 * H + k % 32) + j
@@ -1218,7 +1124,7 @@ theorem rel_bfly (hO : PLaw np O) {x H j : ℕ} (hx : Bd np SX x) (hH : H < 64) 
   have hp := pos_lt hH (by omega : j < 32) hk
   have e5 : (pos H j k).testBit (5 + i) = k.testBit i := by
     rw [tb_pos hH (by omega) hk, ite_eq_right (by omega), ite_eq_left (by omega), show 5 + i - 5 = i by omega]
-  rw [hO.bfly_res SX_eq (by omega) valW_lt hc hx hp, pos_valW hH hj hk, e5]
+  rw [hO.bfly_res PermAux.SX_eq (by omega) valW_lt hc hx hp, pos_valW hH hj hk, e5]
   unfold LB
   cases hb : k.testBit i
   · simp only [Bool.false_eq_true, ite_false, reduceIte, Bool.true_eq_false]
@@ -1258,8 +1164,8 @@ theorem tb_pos16 {H j k : ℕ} (hH : H < 64) (hj : j < 24) (hk : k < 64) :
 theorem testBit_dinM (p : ℕ) :
     dinM.testBit p = (decide (p < 131072 ∧ p % 32 < 24) && !(p.testBit 16 && p.testBit 9)) := by
   change (valW &&& (ones SX ^^^ (idPlane SX 16 &&& idPlane SX 9))).testBit p = _
-  rw [Nat.testBit_and, Nat.testBit_xor, Nat.testBit_and, testBit_valW, testBit_ones,
-    idPlane_SX (by decide), idPlane_SX (by decide)]
+  rw [Nat.testBit_and, Nat.testBit_xor, Nat.testBit_and, testBit_valW, InitAux.testBit_ones',
+    MonoAux.idPlane_SX (by decide), MonoAux.idPlane_SX (by decide)]
   by_cases hp : p < 131072
   · have : p < SX := hp
     simp [hp, this]
@@ -1281,9 +1187,9 @@ theorem testBit_doutM {p : ℕ} (hp : p < SX) :
     ((idPlane SX 6 &&& idPlane SX 8) ^^^ (idPlane SX 7 &&& idPlane SX 8))) ^^^
     (idPlane SX 16 &&& idPlane SX 9))).testBit p = _
   have hp' : p < 131072 := hp
-  simp only [Nat.testBit_and, Nat.testBit_xor, testBit_valW, idPlane_SX (by decide : 5 < 17),
-    idPlane_SX (by decide : 6 < 17), idPlane_SX (by decide : 7 < 17), idPlane_SX (by decide : 8 < 17),
-    idPlane_SX (by decide : 16 < 17), idPlane_SX (by decide : 9 < 17), decide_eq_true hp,
+  simp only [Nat.testBit_and, Nat.testBit_xor, testBit_valW, MonoAux.idPlane_SX (by decide : 5 < 17),
+    MonoAux.idPlane_SX (by decide : 6 < 17), MonoAux.idPlane_SX (by decide : 7 < 17), MonoAux.idPlane_SX (by decide : 8 < 17),
+    MonoAux.idPlane_SX (by decide : 16 < 17), MonoAux.idPlane_SX (by decide : 9 < 17), decide_eq_true hp,
     Bool.true_and, hp', true_and]
   unfold e2B
   generalize p.testBit 5 = a
@@ -1311,8 +1217,8 @@ theorem doutM_pos {H j k : ℕ} (hH : H < 64) (hj : j < 24) (hk : k < 64) :
 
 theorem testBit_par58 (q : ℕ) : par58.testBit q = (decide (q < SX) && par58b q) := by
   change ((idPlane SX 5 ^^^ idPlane SX 6) ^^^ (idPlane SX 7 ^^^ idPlane SX 8)).testBit q = _
-  simp only [Nat.testBit_xor, idPlane_SX (by decide : 5 < 17), idPlane_SX (by decide : 6 < 17),
-    idPlane_SX (by decide : 7 < 17), idPlane_SX (by decide : 8 < 17), par58b]
+  simp only [Nat.testBit_xor, MonoAux.idPlane_SX (by decide : 5 < 17), MonoAux.idPlane_SX (by decide : 6 < 17),
+    MonoAux.idPlane_SX (by decide : 7 < 17), MonoAux.idPlane_SX (by decide : 8 < 17), par58b]
   cases decide (q < SX) <;> simp
 
 @[expose] noncomputable def mpin : ℕ := Nat.land par58 (clr SX 9)
@@ -1328,7 +1234,7 @@ theorem testBit_mpin (q : ℕ) : mpin.testBit q = (decide (q < SX) && par58b q &
   · have hq' : ¬ q < 131072 := hq
     simp [hq, hq']
 
-theorem mpin_lt : mpin < 2 ^ SX := lt_of_tb fun i hi => by
+theorem mpin_lt : mpin < 2 ^ SX := lt_of_bits fun i hi => by
   rw [testBit_mpin] at hi
   simp only [Bool.and_eq_true, decide_eq_true_eq] at hi
   exact hi.1.1
@@ -1470,19 +1376,19 @@ theorem idP17_eq : idP 17 = Nat.rec (motive := fun _ => ℕ) 0 (fun b acc => Nat
 
 theorem tb_idP17 {u p : ℕ} (hp : p < SX) :
     (idP 17).testBit (u * SX + p) = (decide (u < 17) && p.testBit u) := by
-  rw [idP17_eq, tb_planeLoop (fun b => idPlane SX b) hp 17 (fun b hb => lt_of_tb fun i hi => by
-    rw [idPlane_SX hb, Bool.and_eq_true, decide_eq_true_eq] at hi
+  rw [idP17_eq, tb_planeLoop (fun b => idPlane SX b) hp 17 (fun b hb => lt_of_bits fun i hi => by
+    rw [MonoAux.idPlane_SX hb, Bool.and_eq_true, decide_eq_true_eq] at hi
     exact hi.1)]
   by_cases hu : u < 17
-  · rw [decide_eq_true hu, idPlane_SX hu, decide_eq_true hp]
+  · rw [decide_eq_true hu, MonoAux.idPlane_SX hu, decide_eq_true hp]
     simp
   · simp [hu]
 
 theorem testBit_setPl {S b y X u p : ℕ} (hy : y < 2 ^ S) (hp : p < S) :
     (setPl S b y X).testBit (u * S + p) = if u = b then y.testBit p else X.testBit (u * S + p) := by
   change ((X ^^^ (plane S b X <<< (b * S))) ||| (y <<< (b * S))).testBit (u * S + p) = _
-  rw [Nat.testBit_or, Nat.testBit_xor, tb_shl_plane (plane_lt' S b X) hp, tb_shl_plane hy hp,
-    testBit_plane' hp]
+  rw [Nat.testBit_or, Nat.testBit_xor, tb_shl_plane (MonoAux.plane_lt' S b X) hp, tb_shl_plane hy hp,
+    MonoAux.testBit_plane' hp]
   by_cases h : u = b
   · subst h
     simp
@@ -1498,15 +1404,15 @@ theorem testBit_lab {u y : ℕ} (hu : u < 17) (hy : y < SX) :
       if u = 16 then !(y.testBit 16 ^^ y.testBit 9) else if u = 9 then (y.testBit 16 ^^ par58b y)
       else (y.testBit u ^^ (decide (5 ≤ u ∧ u < 9) && par58b y)) := by
   have l16 : Nat.xor (ones SX) (Nat.xor (idPlane SX 16) (idPlane SX 9)) < 2 ^ SX :=
-    Nat.xor_lt_two_pow (ones_lt _) (Nat.xor_lt_two_pow (lt_of_tb fun i hi => by
-      rw [idPlane_SX (by decide), Bool.and_eq_true, decide_eq_true_eq] at hi
-      exact hi.1) (lt_of_tb fun i hi => by
-      rw [idPlane_SX (by decide), Bool.and_eq_true, decide_eq_true_eq] at hi
+    Nat.xor_lt_two_pow (MonoAux.ones_lt _) (Nat.xor_lt_two_pow (lt_of_bits fun i hi => by
+      rw [MonoAux.idPlane_SX (by decide), Bool.and_eq_true, decide_eq_true_eq] at hi
+      exact hi.1) (lt_of_bits fun i hi => by
+      rw [MonoAux.idPlane_SX (by decide), Bool.and_eq_true, decide_eq_true_eq] at hi
       exact hi.1))
   have l9 : Nat.xor (idPlane SX 16) par58 < 2 ^ SX :=
-    Nat.xor_lt_two_pow (lt_of_tb fun i hi => by
-      rw [idPlane_SX (by decide), Bool.and_eq_true, decide_eq_true_eq] at hi
-      exact hi.1) (lt_of_tb fun i hi => by
+    Nat.xor_lt_two_pow (lt_of_bits fun i hi => by
+      rw [MonoAux.idPlane_SX (by decide), Bool.and_eq_true, decide_eq_true_eq] at hi
+      exact hi.1) (lt_of_bits fun i hi => by
       rw [testBit_par58, Bool.and_eq_true, decide_eq_true_eq] at hi
       exact hi.1)
   have hy' : y < 131072 := hy
@@ -1514,24 +1420,24 @@ theorem testBit_lab {u y : ℕ} (hu : u < 17) (hy : y < SX) :
   by_cases h16 : u = 16
   · rw [ite_eq_left h16, ite_eq_left h16]
     change (ones SX ^^^ (idPlane SX 16 ^^^ idPlane SX 9)).testBit y = _
-    rw [Nat.testBit_xor, Nat.testBit_xor, testBit_ones, idPlane_SX (by decide),
-      idPlane_SX (by decide), decide_eq_true hy]
+    rw [Nat.testBit_xor, Nat.testBit_xor, InitAux.testBit_ones', MonoAux.idPlane_SX (by decide),
+      MonoAux.idPlane_SX (by decide), decide_eq_true hy]
     simp
   · rw [ite_eq_right h16, ite_eq_right h16, testBit_setPl l9 hy]
     by_cases h9 : u = 9
     · rw [ite_eq_left h9, ite_eq_left h9]
       change (idPlane SX 16 ^^^ par58).testBit y = _
-      rw [Nat.testBit_xor, idPlane_SX (by decide), decide_eq_true hy, par58b_lt hy, Bool.true_and]
+      rw [Nat.testBit_xor, MonoAux.idPlane_SX (by decide), decide_eq_true hy, par58b_lt hy, Bool.true_and]
     · rw [ite_eq_right h9, ite_eq_right h9]
       change (idP 17 ^^^ (repP SX 4 par58 <<< (5 * SX))).testBit (u * SX + y) = _
-      have hm : par58 < 2 ^ SX := lt_of_tb fun i hi => by
+      have hm : par58 < 2 ^ SX := lt_of_bits fun i hi => by
         rw [testBit_par58, Bool.and_eq_true, decide_eq_true_eq] at hi
         exact hi.1
       rw [Nat.testBit_xor, tb_idP17 hy, decide_eq_true hu, Bool.true_and, Nat.testBit_shiftLeft]
       congr 1
       by_cases h5 : 5 ≤ u
       · rw [decide_eq_true (by rw [SX_131072]; omega), Bool.true_and, testBit_repP hm,
-          show u * SX + y - 5 * SX = (u - 5) * SX + y by rw [SX_131072]; omega, idx_mod' hy,
+          show u * SX + y - 5 * SX = (u - 5) * SX + y by rw [SX_131072]; omega, idx_mod hy,
           par58b_lt hy]
         by_cases h8 : u < 9
         · rw [decide_eq_true (by rw [SX_131072]; omega), decide_eq_true ⟨h5, h8⟩]
@@ -1566,12 +1472,12 @@ theorem pout_lab {F : Fix} (hp : poutOK F = true) : netOK 17 F.pout = true ∧
       (setPl SX 16 (Nat.xor (ones SX) (Nat.xor (idPlane SX 16) (idPlane SX 9)))
         (setPl SX 9 (Nat.xor (idPlane SX 16) par58)
           (Nat.xor (idP 17) (Nat.shiftLeft (repP SX 4 par58) (Nat.mul 5 SX)))))) (idP 17)) = true := hp
-  simp only [andB_and, Bool.and_eq_true, Nat.beq_eq] at hp'
+  simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true, Nat.beq_eq] at hp'
   obtain ⟨hn, he⟩ := hp'
   refine ⟨hn, fun u hu r hr => ?_⟩
   have hv := Benes.stagesValid_of_netOK hn
   have hπ := Benes.benesPerm_lt hv hr
-  have := (Benes.testBit_netP (n := 17) SX_eq hn (setPl SX 16 (Nat.xor (ones SX) (Nat.xor
+  have := (Benes.testBit_netP (n := 17) PermAux.SX_eq hn (setPl SX 16 (Nat.xor (ones SX) (Nat.xor
     (idPlane SX 16) (idPlane SX 9))) (setPl SX 9 (Nat.xor (idPlane SX 16) par58)
       (Nat.xor (idP 17) (Nat.shiftLeft (repP SX 4 par58) (Nat.mul 5 SX)))))).1 u hu r hr
   rw [he, Nat.mul_comm SX u, tb_idP17 hr, decide_eq_true hu, Bool.true_and,
@@ -1670,12 +1576,12 @@ theorem rel_twin (hO : PLaw np O) {F : Fix} (hp : poutOK F = true) {W H j : ℕ}
   have b1 := hO.neg_bd dinM_lt b0
   have b2 : Bd np SX (pinWG O (O.neg SX dinM (colxiG O SX 0 1 valW W))) :=
     bd_dsw_rep hO mpin_valid b1
-  have c5 := hO.bfly_bd (k := 17) (b := 5 + 0) SX_eq (by decide) valW_lt b2
-  have c6 := hO.bfly_bd (k := 17) (b := 5 + 1) SX_eq (by decide) valW_lt c5
-  have c7 := hO.bfly_bd (k := 17) (b := 5 + 2) SX_eq (by decide) valW_lt c6
-  have c8 := hO.bfly_bd (k := 17) (b := 5 + 3) SX_eq (by decide) valW_lt c7
+  have c5 := hO.bfly_bd (k := 17) (b := 5 + 0) PermAux.SX_eq (by decide) valW_lt b2
+  have c6 := hO.bfly_bd (k := 17) (b := 5 + 1) PermAux.SX_eq (by decide) valW_lt c5
+  have c7 := hO.bfly_bd (k := 17) (b := 5 + 2) PermAux.SX_eq (by decide) valW_lt c6
+  have c8 := hO.bfly_bd (k := 17) (b := 5 + 3) PermAux.SX_eq (by decide) valW_lt c7
   have c8' : Bd np SX (wht4G O (pinWG O (O.neg SX dinM (colxiG O SX 0 1 valW W)))) := c8
-  have b4 := hO.net_bd SX_eq hn c8'
+  have b4 := hO.net_bd PermAux.SX_eq hn c8'
   have r8 := rel_neg hO dinM_lt b0 hH hj (fun k hk => dinM_pos hH hj hk)
   have r7 : Rel np (fun k => resPN np SX (pinWG O (O.neg SX dinM (colxiG O SX 0 1 valW W))) (pos H j k))
       (fun k => resPN np SX (O.neg SX dinM (colxiG O SX 0 1 valW W)) (pos H j k))
@@ -1690,33 +1596,14 @@ theorem rel_twin (hO : PLaw np O) {F : Fix} (hp : poutOK F = true) {W H j : ℕ}
       (colxiG O SX 0 1 valW W))))) (pos H j k))
       (fun k => resPN np SX (wht4G O (pinWG O (O.neg SX dinM (colxiG O SX 0 1 valW W)))) (pos H j k))
       (fun k => [(linv k, 1)]) := rel_one linv_lt fun k hk => by
-    rw [hO.net_res SX_eq hn c8' (pos_lt hH (by omega) hk), pout_pos hp hH hj hk]
+    rw [hO.net_res PermAux.SX_eq hn c8' (pos_lt hH (by omega) hk), pout_pos hp hH hj hk]
     simp
   have r1 := rel_neg hO doutM_lt b4 hH hj (fun k hk => doutM_pos hH hj hk)
   exact rel_comp r1 (rel_comp r2 (rel_comp q3 (rel_comp q2 (rel_comp q1 (rel_comp q0
     (rel_comp r7 r8))))))
 
-theorem pi0N_bit0' (x : ℕ) : (pi0N x).testBit 0 = false := by
-  unfold pi0N
-  cases h : x.testBit 0
-  · rw [ite_eq_right (by simp), Nat.xor_zero, h]
-  · rw [ite_eq_left rfl, Nat.testBit_xor, h]
-    rfl
-
-theorem pi0N_of_even' {x : ℕ} (h : x.testBit 0 = false) : pi0N x = x := by
-  unfold pi0N
-  rw [ite_eq_right (by simp [h]), Nat.xor_zero]
-
-theorem xor_split' (i a b a' b' : ℕ) (hb : b < 2 ^ i) (hb' : b' < 2 ^ i) :
-    (2 ^ i * a + b) ^^^ (2 ^ i * a' + b') = 2 ^ i * (a ^^^ a') + (b ^^^ b') := by
-  apply Nat.eq_of_testBit_eq
-  intro j
-  rw [Nat.testBit_xor, Nat.testBit_two_pow_mul_add _ hb, Nat.testBit_two_pow_mul_add _ hb',
-    Nat.testBit_two_pow_mul_add _ (Nat.xor_lt_two_pow hb hb'), Nat.testBit_xor, Nat.testBit_xor]
-  split_ifs <;> rfl
-
 theorem xor64 {H y m : ℕ} (hy : y < 64) (hm : m < 64) : (64 * H + y) ^^^ m = 64 * H + (y ^^^ m) := by
-  have := xor_split' 6 H y 0 m (by simpa using hy) (by simpa using hm)
+  have := xor_split 6 H y 0 m (by simpa using hy) (by simpa using hm)
   simpa using this
 
 theorem tb0_64 {H y : ℕ} (hy : y < 64) : (64 * H + y).testBit 0 = y.testBit 0 := by
@@ -1750,8 +1637,8 @@ theorem pairN_64 {H c g : ℕ} (hc : c < 64) (hg : g < 64) : pairN (64 * H + c) 
 theorem xiGammaN_64 {H c0 : ℕ} (hc : c0 < 64) (he : c0.testBit 0 = false) (f : Bool) :
     xiGammaN (64 * H + c0) f = xiGammaN c0 f := by
   unfold xiGammaN
-  have e : pi0N (64 * H + c0) = 64 * H + c0 := pi0N_of_even' (by rw [tb0_64 hc, he])
-  rw [e, pi0N_of_even' he]
+  have e : pi0N (64 * H + c0) = 64 * H + c0 := PermAux.pi0N_of_even (by rw [tb0_64 hc, he])
+  rw [e, PermAux.pi0N_of_even he]
   congr 1
   funext μ
   rw [pairN_64 hc (gammaLowN_lt μ)]
@@ -1760,11 +1647,11 @@ theorem rowIdx_64 {H c0 ν : ℕ} (hH : H < 64) (hc : c0 < 64) (he : c0.testBit 
     (hν : ν < 64) (η : Bool) :
     Native.rowIdx η (shiftN ν (pi0N (64 * H + c0))) =
       (if η then 2048 else 0) + (32 * H + pi0N (c0 ^^^ ν) / 2) := by
-  have e : pi0N (64 * H + c0) = 64 * H + c0 := pi0N_of_even' (by rw [tb0_64 hc, he])
+  have e : pi0N (64 * H + c0) = 64 * H + c0 := PermAux.pi0N_of_even (by rw [tb0_64 hc, he])
   have hx : c0 ^^^ ν < 64 := Nat.xor_lt_two_pow (n := 6) (by simpa using hc) (by simpa using hν)
   have hw := pi0N_lt64 hx
   unfold shiftN Native.rowIdx
-  rw [e, xor64 hc hν, pi0N_64 hx, pi0N_of_even' (by rw [tb0_64 hw, pi0N_bit0'])]
+  rw [e, xor64 hc hν, pi0N_64 hx, PermAux.pi0N_of_even (by rw [tb0_64 hw, RhoAux.pi0N_bit0])]
   congr 1
   omega
 
@@ -2031,18 +1918,18 @@ theorem xi_W (hO : PLaw np O) (hnp : 2 ≤ np) {F : Fix} (hp : poutOK F = true) 
       (wht4G O (pinWG O (O.neg SX dinM (colxiG O SX 0 1 valW W))))))) p = 0) ∧
     O.half SX 3 (O.neg SX doutM (O.net SX 17 F.pout
       (wht4G O (pinWG O (O.neg SX dinM (colxiG O SX 0 1 valW W)))))) < 2 ^ (np * SX) := by
-  have h2 := two_hN (np := np) (by omega)
+  have h2 := PermAux.two_hN (np := np) (by omega)
   have hn := (pout_lab hp).1
   have b0 := colW_bd hO hW3
   have b1 := hO.neg_bd dinM_lt b0
   have b2 : Bd np SX (pinWG O (O.neg SX dinM (colxiG O SX 0 1 valW W))) :=
     bd_dsw_rep hO mpin_valid b1
-  have c5 := hO.bfly_bd (k := 17) (b := 5 + 0) SX_eq (by decide) valW_lt b2
-  have c6 := hO.bfly_bd (k := 17) (b := 5 + 1) SX_eq (by decide) valW_lt c5
-  have c7 := hO.bfly_bd (k := 17) (b := 5 + 2) SX_eq (by decide) valW_lt c6
-  have c8 := hO.bfly_bd (k := 17) (b := 5 + 3) SX_eq (by decide) valW_lt c7
+  have c5 := hO.bfly_bd (k := 17) (b := 5 + 0) PermAux.SX_eq (by decide) valW_lt b2
+  have c6 := hO.bfly_bd (k := 17) (b := 5 + 1) PermAux.SX_eq (by decide) valW_lt c5
+  have c7 := hO.bfly_bd (k := 17) (b := 5 + 2) PermAux.SX_eq (by decide) valW_lt c6
+  have c8 := hO.bfly_bd (k := 17) (b := 5 + 3) PermAux.SX_eq (by decide) valW_lt c7
   have c8' : Bd np SX (wht4G O (pinWG O (O.neg SX dinM (colxiG O SX 0 1 valW W)))) := c8
-  have b4 := hO.net_bd SX_eq hn c8'
+  have b4 := hO.net_bd PermAux.SX_eq hn c8'
   have b5 := hO.neg_bd doutM_lt b4
   let Y : ℕ → ℕ → ZMod (2 ^ np - 1) := fun r j => ∑ w ∈ Finset.range 4,
     ((c4z w (j % 4) : ℤ) : ZMod (2 ^ np - 1)) * resN np v (98580 + 24 * r + 4 * (j / 4) + w)
@@ -2116,14 +2003,14 @@ theorem xi_W (hO : PLaw np O) (hnp : 2 ≤ np) {F : Fix} (hp : poutOK F = true) 
     have z0 : resPN np SX (colxiG O SX 0 1 valW W) (Benes.swp 512 mpin q) = 0 := by
       rw [outW01 hO hW3 hs.1 hvs, hW2 _ hs.1 (by omega)]
     have z3 : resPN np SX (wht4G O (pinWG O (O.neg SX dinM (colxiG O SX 0 1 valW W)))) q = 0 := by
-      rw [wht4G_eq, hO.bfly_res SX_eq (by decide) valW_lt clW8 c7 hπ, hvq, ite_eq_left rfl,
-        hO.bfly_res SX_eq (by decide) valW_lt clW7 c6 hπ, hvq, ite_eq_left rfl,
-        hO.bfly_res SX_eq (by decide) valW_lt clW6 c5 hπ, hvq, ite_eq_left rfl,
-        hO.bfly_res SX_eq (by decide) valW_lt clW5 b2 hπ, hvq, ite_eq_left rfl, pinWG_eq,
+      rw [wht4G_eq, hO.bfly_res PermAux.SX_eq (by decide) valW_lt clW8 c7 hπ, hvq, ite_eq_left rfl,
+        hO.bfly_res PermAux.SX_eq (by decide) valW_lt clW7 c6 hπ, hvq, ite_eq_left rfl,
+        hO.bfly_res PermAux.SX_eq (by decide) valW_lt clW6 c5 hπ, hvq, ite_eq_left rfl,
+        hO.bfly_res PermAux.SX_eq (by decide) valW_lt clW5 b2 hπ, hvq, ite_eq_left rfl, pinWG_eq,
         res_dsw_rep hO mpin_valid b1 hπ, hO.neg_res dinM_lt b0 hs.1, z0]
       simp
     rw [hO.half_res (by decide) (by decide) b5 hpS, hO.neg_res doutM_lt b4 hpS,
-      hO.net_res SX_eq hn c8' hpS, ← hq, z3]
+      hO.net_res PermAux.SX_eq hn c8' hpS, ← hq, z3]
     simp
 
 end XiAux
@@ -2140,7 +2027,7 @@ theorem xi_sound {np : ℕ} {O : POps} (hO : PLaw np O) (hnp : 2 ≤ np) {F : Fi
   refine ⟨x1, x2, x3, fun i hi j hj => ?_, fun p hp hv => ?_, xiG_bdA hO hA3, w1, w2, w3⟩
   · change resPN np SA (O.half SA 2 (colxiG O SA 5 6 valA (colxiG O SA 0 1 valA t.2.2.1)))
       (32 * i + j) = resM (hN np) _ _
-    rw [xiG_resA hO hA3 hi hj, xi_resA (two_hN (by omega)) v hi hj]
+    rw [xiG_resA hO hA3 hi hj, xi_resA (PermAux.two_hN (by omega)) v hi hj]
     congr 1
     refine Finset.sum_congr rfl fun w' hw' => ?_
     congr 1

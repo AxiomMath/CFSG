@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19TabCases
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19TabA2Core
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19TabA2Model
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Adapters.StatedClassicalSmallOrders
 
 public section
 
@@ -60,7 +62,7 @@ theorem tabConjA2
   have hX : Group.IsPerfect ↥X := hXq.1
   have hKXt : K ≤ X ⊓ Subgroup.centralizer ({t} : Set G) := by
     rw [hK]
-    exact perfectResidualOf_le _
+    exact OddStandard.Seitz77.prOf_le _
   have hKX : K ≤ X := hKXt.trans inf_le_left
   have hα2 := quotAct_mul_self (quotProj e0) hπ hker ht ht2
   have hα1 := quotAct_ne_one (quotProj e0) hπ hker ht hXq hcomm
@@ -88,7 +90,7 @@ theorem tabConjA2
   let ρ : ↥K →* ↥S := (quotProj e0).comp (Subgroup.inclusion hKX)
   have hKcenter : Subgroup.center ↥K = ⊥ := by
     have hf := l2pFacts ↥K (Or.inr hL32)
-    exact center_eq_bot_of_simple_nonabelian hf.simple hf.nonabelian
+    exact sd_center_eq_bot_of_simple hf.simple hf.nonabelian
   have hρinj : Function.Injective ρ := by
     rw [injective_iff_map_eq_one]
     intro k hk
@@ -105,7 +107,7 @@ theorem tabConjA2
   have hKbcard0 : Nat.card ρ.range = 168 := by
     have h := Nat.card_congr (MonoidHom.ofInjective hρinj).toEquiv
     rw [← h]
-    exact card_of_psl_three_two hL32
+    exact StatedAPI.card_of_statedClassicalModel_psl_three_two hL32
   have hρfix : ∀ k : ↥K, quotAct (quotProj e0) hπ hker ht (ρ k) = ρ k := by
     intro k
     have hkt : (k : G) * t = t * k := Subgroup.mem_centralizer_singleton_iff.mp (hKXt k.2).2

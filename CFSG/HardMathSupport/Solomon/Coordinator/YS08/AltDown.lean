@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltCent
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltFin
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltSn
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma25
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -80,7 +81,7 @@ theorem alt_down_core {Y : Type} [Group Y] [Finite Y] (_hY : CFSG.Open.IsQuasisi
     omega
   · right
     let ᾱ : MulAut (Y ⧸ Subgroup.center Y) :=
-      QuotientGroup.congr (Subgroup.center Y) (Subgroup.center Y) α (map_center_mulEquiv α)
+      QuotientGroup.congr (Subgroup.center Y) (Subgroup.center Y) α (center_map_mulEquiv α)
     have hᾱ : ∀ y : Y, ᾱ (QuotientGroup.mk y) = QuotientGroup.mk (α y) := fun y => rfl
     have hᾱk : ∀ (k : ℕ) (y : Y), (ᾱ ^ k) (QuotientGroup.mk y) = QuotientGroup.mk ((α ^ k) y) := by
       intro k

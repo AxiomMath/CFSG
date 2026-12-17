@@ -8,6 +8,8 @@ public import CFSG.RankThree.PartTwo.Sec13.Item13Models
 public import CFSG.RankThree.PartTwo.Sec14.Notation
 public import CFSG.RankThree.PartTwo.Sec15.Item153ClaimsTools
 public import CFSG.RankThree.PartTwo.Sec4.Notation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -39,11 +41,6 @@ theorem card_sup_mul_card_inf_of_le_normalizer {G : Type*} [Group G] {A C : Subg
   rw [h2, h3, h1, h4, Nat.card_congr e.toEquiv]
   ring
 
-theorem card_eq_card_range_mul_card_ker {H M : Type*} [Group H] [Group M] (f : H →* M) :
-    Nat.card H = Nat.card f.range * Nat.card f.ker := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv]
-
 theorem card_comap_of_le_range {H M : Type*} [Group H] [Group M] (f : H →* M) {K : Subgroup M}
     (hK : K ≤ f.range) : Nat.card (K.comap f) = Nat.card K * Nat.card f.ker := by
   set g : K.comap f →* M := f.comp (K.comap f).subtype with hg
@@ -64,7 +61,7 @@ theorem card_comap_of_le_range {H M : Type*} [Group H] [Group M] (f : H →* M) 
       simp [hg, MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
     rw [this]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv
-  rw [card_eq_card_range_mul_card_ker g, hrange, hker]
+  rw [card_eq_range_mul_ker g, hrange, hker]
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -73,7 +70,7 @@ theorem thetaQuotMulAut_eq_one_iff {L : Subgroup G} {y : G}
     Sec4.thetaQuotMulAut ↥L (L.normalizerMonoidHom ⟨y, hy⟩) = 1 ↔
       ∀ l ∈ L, y * l * y⁻¹ * l⁻¹ ∈ (aschbacherSolvableCore 3 ↥L).map L.subtype := by
   have : (aschbacherSolvableCore 3 ↥L).Normal := by
-    have := Sec4.aschbacherSolvableCore_characteristic ↥L
+    have := Ronan148B.PS.theta_characteristic ↥L
     infer_instance
   constructor
   · intro h1 l hl
@@ -82,7 +79,7 @@ theorem thetaQuotMulAut_eq_one_iff {L : Subgroup G} {y : G}
     simp only [Sec4.thetaQuotMulAut_mk, MulAut.one_apply] at h2
     rw [QuotientGroup.eq] at h2
     set m := L.normalizerMonoidHom ⟨y, hy⟩ ⟨l, hl⟩ with hm
-    have hm' : (m : G) = y * l * y⁻¹ := Sec4.normalizerMonoidHom_apply_coe hy _
+    have hm' : (m : G) = y * l * y⁻¹ := StandardType.GGRootNorm.coe_normalizerMonoidHom hy _
     have h3 : m * (⟨l, hl⟩ : ↥L)⁻¹ ∈ aschbacherSolvableCore 3 ↥L := by
       have h4 := this.conj_mem (m⁻¹ * ⟨l, hl⟩) h2 (⟨l, hl⟩ : ↥L)
       have h5 := (aschbacherSolvableCore 3 ↥L).inv_mem h4
@@ -98,7 +95,7 @@ theorem thetaQuotMulAut_eq_one_iff {L : Subgroup G} {y : G}
       rw [Sec4.thetaQuotMulAut_mk, MulAut.one_apply, QuotientGroup.eq]
       obtain ⟨t, ht, hte⟩ := h1 l l.2
       set m := L.normalizerMonoidHom ⟨y, hy⟩ l with hm
-      have hm' : (m : G) = y * l * y⁻¹ := Sec4.normalizerMonoidHom_apply_coe hy _
+      have hm' : (m : G) = y * l * y⁻¹ := StandardType.GGRootNorm.coe_normalizerMonoidHom hy _
       have htm : t = m * l⁻¹ := Subtype.ext (by simpa [hm'] using hte)
       rw [htm] at ht
       have h4 := this.conj_mem ((m * l⁻¹)⁻¹) ((aschbacherSolvableCore 3 ↥L).inv_mem ht) l⁻¹

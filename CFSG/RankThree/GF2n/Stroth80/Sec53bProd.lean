@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec53aNe
 public import CFSG.RankThree.GF2n.Stroth80.Sec53HcentC
 public import CFSG.Quasithin.H13.GoldschmidtM22EndMul
 public import CFSG.RankThree.GF2n.Stroth80.Sec53bProof
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -18,7 +19,7 @@ theorem exists_mul_of_card_eq_pow {A B D : Subgroup G} {q n k : ℕ}
     (hA : A ≤ D) (hB : B ≤ D) (hAc : Nat.card A = q ^ n) (hBc : Nat.card B = q ^ n)
     (hI : Nat.card ↥(A ⊓ B) ≤ q ^ k) (hD : Nat.card D * q ^ k = q ^ (2 * n)) :
     ∀ d ∈ D, ∃ a ∈ A, ∃ b ∈ B, d = a * b := by
-  have h1 := CFSG.Quasithin.H13.GM22.card_mul_set_mul_card_inf A B
+  have h1 := card_setMul_mul_card_inf A B
   have hsub : (A : Set G) * (B : Set G) ⊆ (D : Set G) := by
     rintro _ ⟨a, ha, b, hb, rfl⟩
     exact D.mul_mem (hA ha) (hB hb)
@@ -111,7 +112,7 @@ theorem sec53b_prod_of_model_count (h34 : Stroth34Statement) (hRoot : Stroth310R
     have h : conjSubgroup r (QB B ⊓ Wt Q (Vt M (LB M Q B) B Z t)) =
         QB (conjSubgroup r B) ⊓ Wt Q (Vt M (LB M Q B) B Z t) := by
       rw [QB_conj, conjSubgroup_inf, hWr]
-    rw [← h, card_conjSubgroup]
+    rw [← h, natCard_conjSubgroup]
     exact hAc
   have hWQ : Wt Q (Vt M (LB M Q B) B Z t) ≤ Q := inf_le_left
   have hI := hc.card_le_of_le_inf_QB_inf_QB hs hcC hnoC hD

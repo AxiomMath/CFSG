@@ -83,6 +83,7 @@ theorem exists_isHypFam_of_sim_involution (h2 : (2 : F) ≠ 0) (hQ : (polarBilin
         exact hw' i
     have hPw : ∀ u ∈ P, polar Q u (w : V) = 0 := fun u hu => by
       have := LinearMap.congr_fun hfun ⟨u, hu⟩
+      rw [polar_comm]
       simpa [polarBilin_apply_apply] using this
     have hall : ∀ x : V, polar Q (w : V) x = 0 := by
       intro x

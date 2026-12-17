@@ -13,6 +13,9 @@ public import CFSG.Quasithin.Background.SmithD321Sym
 public import CFSG.Quasithin.Background.SmithD321Three
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderGlauberman.Lemma19
 public import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -270,7 +273,6 @@ section L32
 
 open CFSG.QuasithinUnique.DoubleA3 (IsInner isInner_iff_conj out_mul32)
 open CFSG.QuasithinUnique.Setup.Family (GL32 slEquivGL)
-open CFSG.LieType.SteinbergBR.AltFiveGL3 (congr_conj)
 
 variable {Γ : Type} [Group Γ]
 
@@ -288,10 +290,10 @@ theorem out_two_of_isPSL32 {G L : Subgroup Γ} (hL : IsPSL 3 2 1 ↥L)
     rw [induces_inner_iff_eq_conj hφ, isInner_iff_conj]
     constructor
     · rintro ⟨k, hk⟩
-      exact ⟨e k, by rw [hk, congr_conj]⟩
+      exact ⟨e k, by rw [hk, congr_conj_eq]⟩
     · rintro ⟨k', hk'⟩
       refine ⟨e.symm k', (MulAut.congr e).injective ?_⟩
-      rw [hk', congr_conj, MulEquiv.apply_symm_apply]
+      rw [hk', congr_conj_eq, MulEquiv.apply_symm_apply]
   intro g₁ hg₁ g₂ hg₂ h₁ h₂
   refine (key (⟨g₁, hg₁⟩ * ⟨g₂, hg₂⟩)).2 ?_
   rw [map_mul φ, map_mul (MulAut.congr e)]
@@ -561,9 +563,6 @@ section TranslateV
 variable {W : Type} [CommGroup W] [Finite W]
 
 omit [Finite W] in
-theorem smul_eq_map (t : MulAut W) (V : Subgroup W) : t • V = V.map t.toMonoidHom := rfl
-
-omit [Finite W] in
 theorem orbSup_map_of_mem {T : Subgroup (MulAut W)} {V : Subgroup W} {t : MulAut W}
     (ht : t ∈ T) : orbSup T (V.map t.toMonoidHom) = orbSup T V := by
   refine le_antisymm (orbSup_le fun s hs => ?_) (orbSup_le fun s hs => ?_)
@@ -661,7 +660,7 @@ theorem D321Base.conjAutSub_inv (hB : D321Base M Mp T L V t) :
     rw [← conjAutSub_mul, mul_inv_cancel] at h1
     have h2 : conjAutSub 1 L = L := by
       ext x
-      simp [mem_conjAutSub]
+      simp [mem_conjAutSub_iff]
     rw [h2] at h1
     exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr h1.symm
   · exact h
@@ -672,7 +671,7 @@ theorem D321Base.swapV_fix (hB : D321Base M Mp T L V t)
   rintro _ ⟨v, hv, rfl⟩ g hg
   rw [conjAutSub_inv_conjAutSub] at hg
   have h1 : t⁻¹ * g * t ∈ conjAutSub t L := by
-    rw [← hB.conjAutSub_inv, mem_conjAutSub]
+    rw [← hB.conjAutSub_inv, mem_conjAutSub_iff]
     have e : t⁻¹⁻¹ * (t⁻¹ * g * t) * t⁻¹ = g := by group
     rw [e]
     exact hg
@@ -859,12 +858,6 @@ theorem fl_side (hA21 : AsA21SQTKSection) (hB42 : AsB42) (h9 : A38B42)
   exact nB_ge_of_a38 hA21 hB42 h9 hS.hD.hyp.qsqtk hS.quot_sq hF.simple hF.a38 hPc hP2 hPX hYP
     hF.inv hcub hF.ss hF.rk_eq hF.moved hq₀
 
-theorem le_normalizer_Lt (hS : D321Sit M Mp T L V t A r)
-    (hAL : A ≤ Subgroup.normalizer (L : Set (MulAut W))) :
-    A ≤ Subgroup.normalizer ((conjAutSub t L : Subgroup (MulAut W)) : Set (MulAut W)) :=
-  fun _ ha => mem_normalizer_iff_conjAutSub.2
-    (hS.conj_Lt_of_mem_normalizer (hS.A_le ha) (hAL ha))
-
 theorem rk_le_mRel_add (hS : D321Sit M Mp T L V t A r)
     (hAC : A ⊓ Subgroup.centralizer (Mp : Set (MulAut W)) = ⊥) :
     rk ↥A ≤ mRel (A.subgroupOf M) (L.subgroupOf M) +
@@ -936,11 +929,11 @@ theorem nonswap_bound (hA21 : AsA21SQTKSection) (hB42 : AsB42) (h9 : A38B42)
     · exact Or.inl h
     · exact Or.inr ⟨h1, fun h => h2 ((isPSL_iff_subgroupOf hS).2.1 h)⟩
   have h₁ := fl_side hA21 hB42 h9 hS hF le_rfl hAL hq₁
-  have h₂ := fl_side hA21 hB42 h9 hS hF' le_rfl (le_normalizer_Lt hS hAL) hq₂
+  have h₂ := fl_side hA21 hB42 h9 hS hF' le_rfl (D321Sit.le_normalizer_Lt hS hAL) hq₂
   have hm : rk ↥(tilde Mp ⊤ (commV (conjAutSub t L))) = rk ↥(tilde Mp ⊤ (commV L)) := by
     rw [← hS.smul_tildeU, rk_smul]
   have hd : rk ↥(tilde Mp ⊤ (V.map t.toMonoidHom)) = rk ↥(tilde Mp ⊤ V) := by
-    rw [← smul_eq_map, ← smul_tildeQ hS.hD.hyp.Mp_normal ⟨t, hS.t_mem⟩, rk_smul]
+    rw [← s1611e3_smul_eq_map, ← smul_tildeQ hS.hD.hyp.Mp_normal ⟨t, hS.t_mem⟩, rk_smul]
   rw [hm, hd] at h₂
   have hsum : nB (A.subgroupOf M) (tilde Mp ⊤ (commV L)) +
       nB (A.subgroupOf M) (tilde Mp ⊤ (commV (conjAutSub t L))) ≤ 2 * rk ↥A := by
@@ -949,7 +942,7 @@ theorem nonswap_bound (hA21 : AsA21SQTKSection) (hB42 : AsB42) (h9 : A38B42)
       exact ⟨_, B15P4.map_commV_mem (hAL (Subgroup.mem_subgroupOf.1 ha)) u hu, rfl⟩
     have hinv₂ : XMod.IsInv ↥(A.subgroupOf M) (tilde Mp ⊤ (commV (conjAutSub t L))) := by
       rintro ⟨a, ha⟩ _ ⟨u, hu, rfl⟩
-      exact ⟨_, B15P4.map_commV_mem (le_normalizer_Lt hS hAL (Subgroup.mem_subgroupOf.1 ha)) u
+      exact ⟨_, B15P4.map_commV_mem (D321Sit.le_normalizer_Lt hS hAL (Subgroup.mem_subgroupOf.1 ha)) u
         hu, rfl⟩
     have hd' : tilde Mp ⊤ (commV L) ⊓ tilde Mp ⊤ (commV (conjAutSub t L)) = ⊥ := by
       rw [← hS.smul_tildeU]
@@ -1023,7 +1016,7 @@ theorem le_normalizer_of_count (hA21 : AsA21SQTKSection) (hB42 : AsB42) (h9 : A3
     (fun g hg j hj => hF.irr.1 ⟨g, hg⟩ j hj) (hF.moved _ hF.le_Y hF.irr)
   set a₀' : ↥M := ⟨a₀, hAM ha₀⟩ with ha₀'
   have hswap : a₀' • Y = tilde Mp ⊤ (commV (conjAutSub t L)) := by
-    rw [hY, smul_tildeQ, smul_eq_map, map_commV_conjAutSub, (hS.conj_swap (hAM ha₀) ha₀L).1]
+    rw [hY, smul_tildeQ, s1611e3_smul_eq_map, map_commV_conj, (hS.conj_swap (hAM ha₀) ha₀L).1]
   have hAc : ∀ x ∈ A.subgroupOf M, ∀ y ∈ A.subgroupOf M, x * y = y * x := fun x hx y hy =>
     Subtype.ext (hS.elemAb.1 _ (Subgroup.mem_subgroupOf.1 hx) _ (Subgroup.mem_subgroupOf.1 hy))
   have ha2 : a₀' ^ 2 = 1 := Subtype.ext (by rw [Subgroup.coe_pow]; exact hS.elemAb.2 a₀ ha₀)
@@ -1056,7 +1049,7 @@ theorem le_normalizer_of_count (hA21 : AsA21SQTKSection) (hB42 : AsB42) (h9 : A3
     have hca : a * a₀ = a₀ * a := hS.elemAb.1 _ haA _ ha₀
     have hcLt : ∀ y ∈ conjAutSub t L, a * y = y * a := by
       intro y hy
-      rw [← (hS.conj_swap (hAM ha₀) ha₀L).1, mem_conjAutSub] at hy
+      rw [← (hS.conj_swap (hAM ha₀) ha₀L).1, mem_conjAutSub_iff] at hy
       have h1 : Commute a (a₀⁻¹ * y * a₀) := hcL _ hy
       have hca' : Commute a a₀ := hca
       have h2 : Commute a (a₀ * (a₀⁻¹ * y * a₀) * a₀⁻¹) :=
@@ -1151,7 +1144,7 @@ theorem smul_tildeV_of_mem_T0 (hB : D321Base M Mp T L V t) (hU : commSub (orbSup
     p • tilde Mp ⊤ V = tilde Mp ⊤ V := by
   let _i := qAct hB.hD.hyp.Mp_normal
   have hp' := Subgroup.mem_subgroupOf.1 hp
-  rw [smul_tildeQ, smul_eq_map, map_V_of_mem_T0 hU hp'.1 hp'.2]
+  rw [smul_tildeQ, s1611e3_smul_eq_map, map_V_of_mem_T0 hU hp'.1 hp'.2]
 
 theorem odd_index_T0 (hB : D321Base M Mp T L V t) :
     Odd (((T ⊓ Subgroup.normalizer (L : Set (MulAut W))).subgroupOf M).subgroupOf
@@ -1334,12 +1327,6 @@ variable {W : Type} [CommGroup W] [Finite W] {M Mp T L : Subgroup (MulAut W)} {V
 theorem card_eq_168_of_isPSL32 {X : Type} [Group X] (h : IsPSL 3 2 1 X) : Nat.card X = 168 :=
   CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_two h
 
-theorem card_eq_60_of_alt5 {X : Type} [Group X] (h : Nonempty (X ≃* alternatingGroup (Fin 5))) :
-    Nat.card X = 60 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  rfl
-
 theorem perfect_Λ (hB : D321Base M Mp T L V t) :
     ⁅L.subgroupOf M, L.subgroupOf M⁆ = L.subgroupOf M := by
   apply Subgroup.map_injective M.subtype_injective
@@ -1465,7 +1452,7 @@ theorem ffSide_or (hA21 : AsA21SQTKSection) (hB42 : AsB42) (h9 : A38B42)
   have hm : rk ↥(tilde Mp ⊤ (commV (conjAutSub t L))) = rk ↥(tilde Mp ⊤ (commV L)) := by
     rw [← hS.smul_tildeU, rk_smul]
   have hd : rk ↥(tilde Mp ⊤ (V.map t.toMonoidHom)) = rk ↥(tilde Mp ⊤ V) := by
-    rw [← smul_eq_map, ← smul_tildeQ hS.hD.hyp.Mp_normal ⟨t, hS.t_mem⟩, rk_smul]
+    rw [← s1611e3_smul_eq_map, ← smul_tildeQ hS.hD.hyp.Mp_normal ⟨t, hS.t_mem⟩, rk_smul]
   have hsum : nB (A.subgroupOf M) (tilde Mp ⊤ (commV L)) +
       nB (A.subgroupOf M) (tilde Mp ⊤ (commV (conjAutSub t L))) ≤ 2 * rk ↥A := by
     have hinv₁ : XMod.IsInv ↥(A.subgroupOf M) (tilde Mp ⊤ (commV L)) := by
@@ -1473,7 +1460,7 @@ theorem ffSide_or (hA21 : AsA21SQTKSection) (hB42 : AsB42) (h9 : A38B42)
       exact ⟨_, B15P4.map_commV_mem (hAL (Subgroup.mem_subgroupOf.1 ha)) u hu, rfl⟩
     have hinv₂ : XMod.IsInv ↥(A.subgroupOf M) (tilde Mp ⊤ (commV (conjAutSub t L))) := by
       rintro ⟨a, ha⟩ _ ⟨u, hu, rfl⟩
-      exact ⟨_, B15P4.map_commV_mem (le_normalizer_Lt hS hAL (Subgroup.mem_subgroupOf.1 ha)) u
+      exact ⟨_, B15P4.map_commV_mem (D321Sit.le_normalizer_Lt hS hAL (Subgroup.mem_subgroupOf.1 ha)) u
         hu, rfl⟩
     have hd' : tilde Mp ⊤ (commV L) ⊓ tilde Mp ⊤ (commV (conjAutSub t L)) = ⊥ := by
       rw [← hS.smul_tildeU]
@@ -1502,7 +1489,7 @@ theorem ffSide_or (hA21 : AsA21SQTKSection) (hB42 : AsB42) (h9 : A38B42)
     · exact ((strict_or_ffSide hA21 hB42 h9 hS hF hAL ha).resolve_right h1).le
   have hs2 : (a' : ℚ) * m ≤ d * n₂ ∧ (0 < a' → (a' : ℚ) * m < d * n₂) := by
     have key : 0 < a' → (a' : ℚ) * m < d * n₂ := fun ha => by
-      have h := (strict_or_ffSide hA21 hB42 h9 hS hF' (le_normalizer_Lt hS hAL) ha).resolve_right
+      have h := (strict_or_ffSide hA21 hB42 h9 hS hF' (D321Sit.le_normalizer_Lt hS hAL) ha).resolve_right
         h2
       rw [hm, hd] at h
       exact h
@@ -1582,7 +1569,7 @@ theorem type_of_ffSide (hS : D321Sit M Mp T L V t A r)
       hS.Mp_inv_map hgM x (hS.L_le_Mp hx) u hu
     have hiso : XMod.Iso ↥(L.subgroupOf M) (tilde Mp ⊤ gV)
         (tilde Mp ⊤ (commV L ⊓ J.comap (QuotientGroup.mk' (modFix Mp (⊤ : Subgroup W))))) := by
-      rw [tilde_inf_comap hJY, hgV, ← smul_eq_map, ← smul_tildeQ hMp]
+      rw [tilde_inf_comap hJY, hgV, ← s1611e3_smul_eq_map, ← smul_tildeQ hMp]
       exact XMod.Iso.symm hJ.1 hgJ
     have h2 := realizesVia_of_iso_tilde hMp hLM hπ hIL hiso
     have h3 := realizesVia_conjAutSub h2 ((g : ↥M) : MulAut W)⁻¹
@@ -1594,7 +1581,7 @@ theorem type_of_ffSide (hS : D321Sit M Mp T L V t A r)
       ext v
       simp
     have e3 : (gV ⊓ fixV Mp).map ((g : ↥M) : MulAut W)⁻¹.toMonoidHom = V ⊓ fixV Mp := by
-      rw [Subgroup.map_inf_eq _ _ _ (MulEquiv.injective _), e2, map_fixV_conjAutSub,
+      rw [Subgroup.map_inf_eq _ _ _ (MulEquiv.injective _), e2, map_fixV_conj,
         mem_normalizer_iff_conjAutSub.1 (hMp (M.inv_mem hgM))]
     rw [e2, e3] at h3
     have h4 : D.Realizes (conjAutSub ((g : ↥M) : MulAut W)⁻¹ L) V (V ⊓ fixV Mp) := ⟨_, h3⟩
@@ -1606,7 +1593,7 @@ theorem type_of_ffSide (hS : D321Sit M Mp T L V t A r)
   · refine Or.inr (Or.inr ⟨?_, ?_⟩)
     · obtain ⟨π, hπ⟩ := hR
       have hπi : Function.Injective π :=
-        FFC.injective_of_faithful_sec (FFC.altDn_faithful (by norm_num)) hπ
+        FFModel.RealizesVia.injective_of_faithful_on (FFC.altDn_faithful (by norm_num)) hπ
       exact ⟨eR.symm.trans (MulEquiv.ofBijective π ⟨hπi, hπ.1⟩).symm⟩
     · have h1 := card_eq_of_iso hgJ
       rw [hc, card_eq_two_pow hS.quot_sq, rk_smul, ← card_eq_two_pow hS.quot_sq] at h1
@@ -1639,8 +1626,8 @@ theorem not_isPSL_two_of_isPSL32 {X : Type} [Group X] {n : ℕ} (h3 : IsPSL 3 2 
 
 theorem inf_fixV_L (hB : D321Base M Mp T L V t)
     (hVt : ∀ v ∈ V, ∀ g ∈ conjAutSub t L, g v = v) : V ⊓ fixV L = V ⊓ fixV Mp := by
-  refine le_antisymm (fun v hv => ⟨hv.1, ?_⟩) (inf_le_inf_left _ (fixV_anti hB.L_le_Mp))
-  rw [hB.hMp, fixV_sup]
+  refine le_antisymm (fun v hv => ⟨hv.1, ?_⟩) (inf_le_inf_left _ (LocalAnalysis.UniquenessCase.PartTwo.s16t_blk_fixV_anti hB.L_le_Mp))
+  rw [hB.hMp, RankThree.S4Free.Stell.fixV_sup_eq_inf]
   exact ⟨hv.2, mem_fixV.2 fun g hg => hVt v hv.1 g hg⟩
 
 theorem binaryNaturalSL_conj (hB : D321Base M Mp T L V t) {d n : ℕ}
@@ -1648,7 +1635,7 @@ theorem binaryNaturalSL_conj (hB : D321Base M Mp T L V t) {d n : ℕ}
     BinaryNaturalSL (conjAutSub t L) (V.map t.toMonoidHom) (V.map t.toMonoidHom ⊓ fixV Mp) d n := by
   obtain ⟨K, hKf, hKfin, hK, π, hR⟩ := h
   have h2 := realizesVia_conjAutSub hR t
-  rw [Subgroup.map_inf_eq _ _ _ (MulEquiv.injective _), map_fixV_conjAutSub,
+  rw [Subgroup.map_inf_eq _ _ _ (MulEquiv.injective _), map_fixV_conj,
     mem_normalizer_iff_conjAutSub.1 (hB.hD.hyp.Mp_normal hB.t_mem)] at h2
   exact ⟨K, hKf, hKfin, hK, _, h2⟩
 

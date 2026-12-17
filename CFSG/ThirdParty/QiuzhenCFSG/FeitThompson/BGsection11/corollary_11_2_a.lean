@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection11.lemma_11_1_b
 import Mathlib.GroupTheory.Schreier
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 namespace CFSG
 end CFSG
@@ -18,36 +19,11 @@ section Section11
 variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
 
 omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section11_map_subtype_le_normalizer_of_normal
-    (K : Subgroup G) (H : Subgroup K) [H.Normal] :
-    K ≤ Subgroup.normalizer (H.map K.subtype) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rcases hx with ⟨h, hhH, rfl⟩
-    exact Subgroup.mem_map_of_mem K.subtype
-      (Subgroup.Normal.conj_mem h hhH ⟨k, hk⟩)
-  · intro hx
-    rcases hx with ⟨h, hhH, hhx⟩
-    refine ⟨(⟨k, hk⟩ : K)⁻¹ * h * ⟨k, hk⟩, ?_, ?_⟩
-    · simpa using
-        Subgroup.Normal.conj_mem h hhH ((⟨k, hk⟩ : K)⁻¹)
-    · calc
-        (((⟨k, hk⟩ : K)⁻¹ * h * ⟨k, hk⟩ : K) : G) =
-            k⁻¹ * ((h : K) : G) * k := by rfl
-        _ = k⁻¹ * (k * x * k⁻¹) * k := by
-          have hhx' : (h : G) = k * x * k⁻¹ := hhx
-          rw [hhx']
-        _ = x := by simp [mul_assoc]
-
-omit [Finite G] [IsMinCE G] in
 public theorem CFSG.section11_msigma_le_normalizer (M : Subgroup G) :
     M ≤ Subgroup.normalizer (section10Msigma M : Set G) := by
   simpa [section10Msigma] using
-    (section11_map_subtype_le_normalizer_of_normal
-      (K := M) (H := section10MsigmaSubgroup M))
+    (CFSG.le_normalizer_map_subtype'
+      (K := M) (N := section10MsigmaSubgroup M))
 
 omit [Finite G] [IsMinCE G] in
 public theorem CFSG.section11_conjBy_le_normalizer_conjBy_of_le_normalizer
@@ -183,7 +159,7 @@ section Section11
 variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
 
 
-private theorem CFSG.section11_msigma_inf_conjBy_eq
+public theorem CFSG.section11_msigma_inf_conjBy_eq
     {M : Subgroup G} (hM : M ∈ section9MaximalSubgroups G) (g : G) :
     section10Msigma M ⊓ M.conjBy g =
       section10Msigma M ⊓ (section10Msigma M).conjBy g := by
@@ -206,30 +182,6 @@ private theorem CFSG.section11_msigma_inf_conjBy_eq
   · intro x hx
     exact ⟨hx.1, (Subgroup.map_mono (section11_msigma_le M)) hx.2⟩
 
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section11_isPiSubgroup_subgroupOf
-    {π : Set Nat.Primes} {H K : Subgroup G}
-    (hKπ : IsPiSubgroup (G := G) π K) (hKH : K ≤ H) :
-    IsPiSubgroup (G := H) π (K.subgroupOf H) := by
-  intro p hp
-  have hcard : Nat.card (K.subgroupOf H) = Nat.card K :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKH).toEquiv
-  exact hKπ p (by rwa [hcard] at hp)
-
-omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section11_isInvariant_subgroupOf_of_le_normalizer
-    {A H K : Subgroup G}
-    (hAH : A ≤ Subgroup.normalizer (H : Set G))
-    (hAK : A ≤ Subgroup.normalizer (K : Set G))
-    (_hKH : K ≤ H) :
-    haveI : Subgroup.Normalizes A H := ⟨hAH⟩
-    IsInvariant (↥A) (↥H) (K.subgroupOf H) := by
-  have : Subgroup.Normalizes A H := ⟨hAH⟩
-  refine ⟨?_⟩
-  intro a x
-  change ((x : H) : G) ∈ K ↔ ((a : G) * ((x : H) : G) * (a : G)⁻¹) ∈ K
-  exact Subgroup.mem_normalizer_iff.mp (hAK a.property) ((x : H) : G)
-
 private theorem CFSG.section11_sylow_of_hall_singleton
     {H : Type*} [Group H] [Finite H] {q : Nat.Primes} (R : Subgroup H)
     (hRHall : IsHallSubgroup ({q} : Set Nat.Primes) R) :
@@ -238,7 +190,7 @@ private theorem CFSG.section11_sylow_of_hall_singleton
   have hRπ : IsPiSubgroup (G := H) ({q} : Set Nat.Primes) R :=
     hRHall.p_in_pi_of_p_dvd_card
   have hRp : IsPGroup q.val R :=
-    section8_isPGroup_of_isPiSubgroup_singleton hRπ
+    CFSG.isPGroup_of_isPiSubgroup_singleton hRπ
   have hnot : ¬ q.val ∣ R.index := by
     intro hidx
     exact (hRHall.p_in_pi_of_p_dvd_index q hidx) (by simp)
@@ -334,7 +286,7 @@ public theorem CFSG.corollary_11_2_a
   have hbotInv : IsInvariant (↥A) (↥J) (⊥ : Subgroup J) := by
     exact isInvariant_of_characteristic (A := ↥A) (G := ↥J) (⊥ : Subgroup J)
   obtain ⟨R0sub, hR0Hall, hR0inv, _hbot_le_R0⟩ :=
-    proposition_1_5_b (G := ↥J) (A := ↥A) hsolvJ hcopJ
+    CFSG.exists_isHallSubgroup_isInvariant_of_isPiSubgroup (G := ↥J) (A := ↥A) hsolvJ hcopJ
       ({q} : Set Nat.Primes) (⊥ : Subgroup J) hbotπ hbotInv
   let R0G : Subgroup G := R0sub.map J.subtype
   have hR0G_card : Nat.card R0G = Nat.card R0sub := by
@@ -367,13 +319,13 @@ public theorem CFSG.corollary_11_2_a
     section11_coprime_A_of_isPiSubgroup_sigma h11 hKσ
   have hR0Kπ :
       IsPiSubgroup (G := K) ({q} : Set Nat.Primes) (R0G.subgroupOf K) :=
-    section11_isPiSubgroup_subgroupOf hR0Gπ hR0G_le_K
+    IsPiSubgroup.subgroupOf hR0Gπ hR0G_le_K
   have hR0Kinv : IsInvariant (↥A) (↥K) (R0G.subgroupOf K) := by
     simpa using
-      section11_isInvariant_subgroupOf_of_le_normalizer
+      CFSG.isInvariant_subgroupOf_of_le_normalizer
         (A := A) (H := K) (K := R0G) hA_norm_K hA_norm_R0G hR0G_le_K
   obtain ⟨R1sub, hR1Hall, hR1inv, hR0K_le_R1⟩ :=
-    proposition_1_5_b (G := ↥K) (A := ↥A) hsolvK hcopK
+    CFSG.exists_isHallSubgroup_isInvariant_of_isPiSubgroup (G := ↥K) (A := ↥A) hsolvK hcopK
       ({q} : Set Nat.Primes) (R0G.subgroupOf K) hR0Kπ hR0Kinv
   rcases section11_sylow_of_hall_singleton (q := q) R1sub hR1Hall with
     ⟨Q1, hQ1eq⟩
@@ -397,18 +349,18 @@ public theorem CFSG.corollary_11_2_a
       simpa [hQ1eq] using hxR1
     exact Subgroup.mem_map.mpr ⟨⟨x, hR0G_le_K hx⟩, hxQ1, rfl⟩
   have hsolvKg : Group.IsSolvable Kg :=
-    section11_solvable_of_le_maximal (section11_maximal_conjBy h11.maximal g) hKg_le_Mg
+    section11_solvable_of_le_maximal (CFSG.section10_maximal_conjBy h11.maximal g) hKg_le_Mg
   have hcopKg : Nat.Coprime (Nat.card A) (Nat.card Kg) :=
     section11_coprime_A_of_isPiSubgroup_sigma h11 hKgσ
   have hR0Kgπ :
       IsPiSubgroup (G := Kg) ({q} : Set Nat.Primes) (R0G.subgroupOf Kg) :=
-    section11_isPiSubgroup_subgroupOf hR0Gπ hR0G_le_Kg
+    IsPiSubgroup.subgroupOf hR0Gπ hR0G_le_Kg
   have hR0Kginv : IsInvariant (↥A) (↥Kg) (R0G.subgroupOf Kg) := by
     simpa using
-      section11_isInvariant_subgroupOf_of_le_normalizer
+      CFSG.isInvariant_subgroupOf_of_le_normalizer
         (A := A) (H := Kg) (K := R0G) hA_norm_Kg hA_norm_R0G hR0G_le_Kg
   obtain ⟨R2sub, hR2Hall, hR2inv, hR0Kg_le_R2⟩ :=
-    proposition_1_5_b (G := ↥Kg) (A := ↥A) hsolvKg hcopKg
+    CFSG.exists_isHallSubgroup_isInvariant_of_isPiSubgroup (G := ↥Kg) (A := ↥A) hsolvKg hcopKg
       ({q} : Set Nat.Primes) (R0G.subgroupOf Kg) hR0Kgπ hR0Kginv
   rcases section11_sylow_of_hall_singleton (q := q) R2sub hR2Hall with
     ⟨Q2, hQ2eq⟩

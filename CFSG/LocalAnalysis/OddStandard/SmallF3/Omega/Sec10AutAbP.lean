@@ -20,7 +20,7 @@ theorem card_abelian_two_le_16_A0
     congrArg Subtype.val (hc.1.1 ⟨x, hx⟩ ⟨y, hy⟩)
   set X0 := X ⊓ QP45.originalSubgroup with hX0
   have hX0p : IsPGroup 2 X0 := hp.to_le (by rw [hX0]; exact inf_le_left)
-  obtain ⟨Q, hQ, hX0Q⟩ := exists_isSylow2Of_ge hX0p (inf_le_right : X0 ≤ QP45.originalSubgroup)
+  obtain ⟨Q, hQ, hX0Q⟩ := sec68_exists_sylow_ge hX0p (inf_le_right : X0 ≤ QP45.originalSubgroup)
   obtain ⟨a, ha, hmem⟩ := IsSylow2Of.exists_conj_mem hQ isSylow2Of_QT0
   have haA : a ∈ QA45.originalSubgroup := QP45_le_QA45 ha
   have hconj : ∀ x ∈ X0, a * x * a⁻¹ ∈ QT0.originalSubgroup := by
@@ -47,7 +47,7 @@ theorem card_abelian_two_le_16_A0
     exact h.symm.trans (by rw [mul_comm])
   have hPA : QP45.originalSubgroup.relIndex QA45.originalSubgroup = 2 := by
     have h := Subgroup.relIndex_mul_card (H := QP45.originalSubgroup) (K := QA45.originalSubgroup)
-    rw [inf_eq_left.2 QP45_le_QA45, card_QP45, card_QA45] at h
+    rw [inf_eq_left.2 QP45_le_QA45, card_QP45, RankThree.GF2n.Parrott.card_QA45] at h
     generalize QP45.originalSubgroup.relIndex QA45.originalSubgroup = r at h ⊢
     omega
   have hidx2 : QP45.originalSubgroup.relIndex X ≤ 2 := by

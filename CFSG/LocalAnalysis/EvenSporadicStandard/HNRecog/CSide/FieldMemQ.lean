@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.CSide.GrpS5
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.CSide.GrpInvol
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Extraspecial.Quotient
+import CFSG.Mathlib.GroupTheory.PGroup
 
 @[expose] public section
 
@@ -70,7 +71,7 @@ theorem cSideFacts_mem_Q_of_cent : ∀ (C : Type) [Group C] (Q : Subgroup C) [Q.
     exact hQp.comap_subtype
   obtain ⟨φ, hφ⟩ := CSide.cSide_cent_invol_hom (u := e (a : C ⧸ Q)) hu2 hu1
   have hcomp : IsPGroup 2 (φ.comp (fieldmemq_psi e a)).ker :=
-    CSide.cSide_isPGroup_ker_comp (fieldmemq_psi e a) φ hψp hφ
+    cSide_isPGroup_ker_comp (fieldmemq_psi e a) φ hψp hφ
   obtain ⟨N, hN, hNp, ⟨e'⟩⟩ := CSide.cSide_isShapeTwoTwoSixS5_exists ha
   have : N.Normal := hN
   exact CSide.cSide_noS5 N hNp e' (φ.comp (fieldmemq_psi e a)) hcomp

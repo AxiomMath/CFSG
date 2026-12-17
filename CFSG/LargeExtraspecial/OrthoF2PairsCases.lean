@@ -3,6 +3,10 @@ module
 public import CFSG.LargeExtraspecial.OrthoF2Pairs
 public import CFSG.LargeExtraspecial.OrthoF2Alt
 public import CFSG.LargeExtraspecial.OrthoF2Radical
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -154,7 +158,7 @@ theorem commSpace_inf_fixSpace_eq_bot_of_pow_three {g : V ≃ₗ[ZMod 2] V} (h3 
   have hfix : g (g v - v) = g v - v := mem_fixSpace.mp hxf
   rw [map_sub] at hfix
   have hgg : g (g v) = v := by
-    rw [sub_eq_iff_eq_add, sub_add_eq_add_sub, vec_add_self, zero_sub, vec_neg] at hfix
+    rw [sub_eq_iff_eq_add, sub_add_eq_add_sub, f2_add_self, zero_sub, neg_eq_self'] at hfix
     exact hfix
   have hv : g v = v := by
     have h := LinearEquiv.congr_fun h3 v
@@ -241,7 +245,7 @@ theorem orderOf_mul_eq_three_iff_of_isTypeA [FiniteDimensional (ZMod 2) V]
       commSpace α ⊓ LinearMap.BilinForm.orthogonal q.polarBilin (commSpace β) = ⊥ := by
   have hβO := mem_orthogonalGroup_of_isTypeA hβ
   obtain ⟨d, h1, h2⟩ := exists_pair_scalar hq hα hβ
-  rcases zmod2_eq_zero_or_eq_one d with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one d with rfl | rfl
   · rw [zero_smul] at h1 h2
     have h4 := mul_pow_four_eq_one_of_scalar_zero hα.2.2.1 hβ.2.2.1 h1 h2
     constructor

@@ -75,10 +75,6 @@ section Claim4
 
 variable {p f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData p f K}
 
-theorem glAut_eq_map (σ : K ≃+* K) (g : GL (Fin 3) K) :
-    glAut σ g = GeneralLinearGroup.map (σ : K →+* K) g :=
-  Units.ext rfl
-
 theorem exists_rational_rep_psu [Finite K] (_hq : 2 < p ^ f) {σ : K ≃+* K}
     (hσ : orderOf σ = 3) {k : Subfield K} (hk : ∀ x, x ∈ k ↔ σ x = x) {M : unitaryIsom3 h}
     (hcomm : psuConj h M * psuField h σ = psuField h σ * psuConj h M) :
@@ -92,7 +88,7 @@ theorem exists_rational_rep_psu [Finite K] (_hq : 2 < p ^ f) {σ : K ≃+* K}
   obtain ⟨c, hc⟩ := Sec19.Item19Res6Proof.exists_scalar_of_psuConj_eq_one h2
   have h4 : (M : GL (Fin 3) K)⁻¹ * glAut σ M = GeneralLinearGroup.scalar (Fin 3) c := hc
   refine exists_rational_rep_of_map hσ hk (g₁ := (M : GL (Fin 3) K)) (c := c) ?_
-  rw [← glAut_eq_map]
+  rw [← Sec21.Item211Res6Proof.glAut_eq_map]
   calc glAut σ M = (M : GL (Fin 3) K) * ((M : GL (Fin 3) K)⁻¹ * glAut σ M) := by group
     _ = (M : GL (Fin 3) K) * GeneralLinearGroup.scalar (Fin 3) c := by rw [h4]
 

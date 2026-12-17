@@ -18,6 +18,9 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.F6Faithful
 public import CFSG.Quasithin.EmptyFaithful.S1421L2Two
 public import CFSG.Quasithin.EmptyFaithful.SzF53BasFin
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -55,20 +58,7 @@ theorem E_eq_Q_inf_normGi (U : Subgroup G) (i : ℤ) :
 
 private theorem conjSub_Q_zero_of_mem {m : G} (hm : m ∈ X.Gi 0) :
     conjSub m (X.Q 0) = X.Q 0 := by
-  rw [Setup.Q, ← pCoreOf_conjSub, conjSub_eq_of_mem hm]
-
-private theorem pow_not_mem_of_sq_mem {H : Subgroup G} {y : G} (hy : y ∉ H)
-    (hy2 : y ^ 2 ∈ H) : ∀ m : ℕ, Odd m → y ^ m ∉ H := by
-  intro m hm
-  obtain ⟨k, rfl⟩ := hm
-  have hpow : y ^ (2 * k + 1) = (y ^ 2) ^ k * y := by
-    rw [pow_succ, pow_mul]
-  rw [hpow]
-  intro hmem
-  apply hy
-  have hk : (y ^ 2) ^ k ∈ H := H.pow_mem hy2 k
-  convert H.mul_mem (H.inv_mem hk) hmem using 1
-  group
+  rw [Setup.Q, ← pCoreOf_conjSub, F7.conjSub_eq_of_mem hm]
 
 private theorem relIndex_normGi_zero_inf_one {U : Subgroup G} (hU : X.IsSK U) :
     (X.normGi U 0 ⊓ X.Gi 1).relIndex (X.normGi U 1) = 2 := by
@@ -97,7 +87,7 @@ private theorem relIndex_normGi_zero_inf_one {U : Subgroup G} (hU : X.IsSK U) :
       · exact ⟨⟨g, hgM1⟩, hg02⟩
   change A.relIndex (X.normGi U 1) = 2
   rw [hA', Subgroup.inf_relIndex_left,
-    FanTree.relIndex_stabilizer_eq_ncard_orbit (H := X.normGi U 1) (b := X.vert 0),
+    relIndex_stab_eq_ncard (M := X.normGi U 1) (w := X.vert 0),
     horbit, Set.ncard_pair h02]
 
 private theorem exists_mem_normGi_one_normalizer_K {U : Subgroup G} (hU : X.IsSK U) :
@@ -230,7 +220,7 @@ theorem IsSK.exists_t {U : Subgroup G} (hU : X.IsSK U) :
 theorem conjSub_normGi_of_mem_normalizer {U : Subgroup G} {t : G}
     (ht : t ∈ Subgroup.normalizer (U : Set G)) {i j : ℤ} (h : t • X.vert i = X.vert j) :
     conjSub t (X.normGi U i) = X.normGi U j := by
-  rw [Setup.normGi, Setup.normGi, conjSub_inf, conjSub_eq_of_mem ht,
+  rw [Setup.normGi, Setup.normGi, conjSub_inf, F7.conjSub_eq_of_mem ht,
     ← stabilizer_smul_eq_conjSub, h]
 
 theorem conjSub_E_of_mem_normalizer {U : Subgroup G} {t : G}
@@ -238,7 +228,7 @@ theorem conjSub_E_of_mem_normalizer {U : Subgroup G} {t : G}
     conjSub t (X.E U i) = X.E U j := by
   show conjSub t (X.Q i ⊓ Subgroup.normalizer (U : Set G)) =
     X.Q j ⊓ Subgroup.normalizer (U : Set G)
-  rw [conjSub_inf, conjSub_eq_of_mem ht, Setup.Q, Setup.Q, ← pCoreOf_conjSub,
+  rw [conjSub_inf, F7.conjSub_eq_of_mem ht, Setup.Q, Setup.Q, ← pCoreOf_conjSub,
     ← stabilizer_smul_eq_conjSub, h]
 
 theorem IsSK.conjSub_normGi_zero {U : Subgroup G} {t : G} (ht : t ∈ X.normGi U 1)
@@ -283,8 +273,8 @@ theorem not_skP_le_Q_zero_of_isSKMax {U : Subgroup G} (hU : X.IsSKMax U)
       conjSub m (X.Q 0 ⊓ X.normGi U 0) = X.Q 0 ⊓ X.normGi U 0 := by
     intro m hm
     obtain ⟨hmM, hmG⟩ := Subgroup.mem_inf.mp hm
-    rw [conjSub_inf, X.conjSub_Q_zero_of_mem hmG, conjSub_eq_of_mem hm]
-  have hQ2 : IsPGroup 2 (X.Q 0) := pCoreOf_isPGroup' (X.Gi 0)
+    rw [conjSub_inf, X.conjSub_Q_zero_of_mem hmG, F7.conjSub_eq_of_mem hm]
+  have hQ2 : IsPGroup 2 (X.Q 0) := ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)
   have hE2 : IsPGroup 2 ↥(X.Q 0 ⊓ X.normGi U 0) := hQ2.to_le inf_le_left
   have hEnorm : X.normGi U 0 ≤
       Subgroup.normalizer (X.Q 0 ⊓ X.normGi U 0 : Set G) := by
@@ -348,10 +338,10 @@ private theorem two_dvd_card_map_normGi {U : Subgroup G} (hn0 : X.n 0 = 1)
   let M0 : Subgroup ↥(X.Gi 0) := (X.normGi U 0).subgroupOf (X.Gi 0)
   let H : Subgroup (Equiv.Perm ↥(X.nbrAction 0)) := M0.map ρ
   have hΔcard := card_nbrAction_of_n_eq_one X hn0
-  obtain ⟨x, hxP, hxQ⟩ := IsConcreteLE.not_le_iff_exists.mp hP
+  obtain ⟨x, hxP, hxQ⟩ := not_le_iff_exists_mem_notMem.mp hP
   have hxM0 : x ∈ X.normGi U 0 := (Subgroup.mem_inf.mp hxP).2
   have hxG0 : x ∈ X.Gi 0 := (Subgroup.mem_inf.mp hxM0).2
-  have hP2 : IsPGroup 2 (X.skP U) := (pCoreOf_isPGroup' (X.Gi 1)).to_le inf_le_left
+  have hP2 : IsPGroup 2 (X.skP U) := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le inf_le_left
   obtain ⟨c, hc⟩ := hP2 ⟨x, hxP⟩
   have hx2 : x ^ 2 ^ c = 1 := by simpa using congrArg Subtype.val hc
   have hxL : x ∈ X.L 0 := Subgroup.subset_closure ⟨hxG0, ⟨c, hx2⟩⟩
@@ -583,7 +573,7 @@ private theorem normGi_pCoreOf_le_Q {U : Subgroup G} (hU : X.IsSK U) :
     intro h
     have := X.vert_injective h
     norm_num at this
-  refine le_pCoreOf_of_isPGroup_fixes_two X.hyp (pCoreOf_isPGroup' M₀)
+  refine le_pCoreOf_of_isPGroup_fixes_two X.hyp (ASVolI.burnsideI23x_pCoreOf_isPGroup M₀)
     ((CFSG.LieType.BorelTits.pCoreOf_le 2 M₀).trans (X.normGi_le_Gi U 0))
     (a := X.vert (-1)) (b := X.vert 1) (by simpa using (X.adj (-1)).symm) (X.adj 0) hT0 ?_ ?_
   · intro y hy
@@ -601,8 +591,8 @@ theorem E_eq_pCoreOf {U : Subgroup G} (hU : X.IsSK U) :
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     show conjSub m (pCoreOf 2 (X.Gi 0) ⊓ Subgroup.normalizer (U : Set G)) =
       pCoreOf 2 (X.Gi 0) ⊓ Subgroup.normalizer (U : Set G)
-    rw [conjSub_inf, ← pCoreOf_conjSub, conjSub_eq_of_mem hmG, conjSub_eq_of_mem hmM]
-  have hEp : IsPGroup 2 (X.E U 0) := (pCoreOf_isPGroup' (X.Gi 0)).to_le inf_le_left
+    rw [conjSub_inf, ← pCoreOf_conjSub, F7.conjSub_eq_of_mem hmG, F7.conjSub_eq_of_mem hmM]
+  have hEp : IsPGroup 2 (X.E U 0) := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le inf_le_left
   refine le_antisymm ?_ ?_
   · exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hE_le hEnorm hEp
   · exact le_inf (normGi_pCoreOf_le_Q X hU)
@@ -613,7 +603,7 @@ theorem E_eq_inf_skP {U : Subgroup G} (hU : X.IsSK U) :
   have : Finite ↥(X.normGi U 0) :=
     finite_of_le_stabilizer X.hyp (X.normGi_le_Gi U 0)
   have hEeq : X.E U 0 = pCoreOf 2 (X.normGi U 0) := E_eq_pCoreOf X hU
-  have hQ2 : IsPGroup 2 (X.Q 0) := pCoreOf_isPGroup' (X.Gi 0)
+  have hQ2 : IsPGroup 2 (X.Q 0) := ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)
   have hE_le_Q : X.E U 0 ≤ X.Q 0 := hEeq ▸ normGi_pCoreOf_le_Q X hU
   have hEnormQ : X.normGi U 0 ≤
       Subgroup.normalizer ((X.Q 0 ⊓ X.normGi U 0 : Subgroup G) : Set G) := by
@@ -621,7 +611,7 @@ theorem E_eq_inf_skP {U : Subgroup G} (hU : X.IsSK U) :
     obtain ⟨hmM, hmG⟩ := Subgroup.mem_inf.mp hm
     exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr (by
       show conjSub m (X.Q 0 ⊓ X.normGi U 0) = X.Q 0 ⊓ X.normGi U 0
-      rw [conjSub_inf, X.conjSub_Q_zero_of_mem hmG, conjSub_eq_of_mem hm])
+      rw [conjSub_inf, X.conjSub_Q_zero_of_mem hmG, F7.conjSub_eq_of_mem hm])
   have hE2 : IsPGroup 2 ↥(X.Q 0 ⊓ X.normGi U 0) := hQ2.to_le inf_le_left
   have hME : X.Q 0 ⊓ X.normGi U 0 ≤ pCoreOf 2 (X.normGi U 0) :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right hEnormQ hE2
@@ -648,12 +638,12 @@ theorem pCoreOf_Lst_eq_E {U : Subgroup G} (hU : X.IsSK U) :
   rw [E_eq_pCoreOf X hU]
   have hLM : X.Lst U 0 ≤ X.normGi U 0 := oTwoPrime_le _
   refine le_antisymm ?_ ?_
-  · refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 ?_ ?_ (pCoreOf_isPGroup' _)
+  · refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 ?_ ?_ (ASVolI.burnsideI23x_pCoreOf_isPGroup _)
     · exact (CFSG.LieType.BorelTits.pCoreOf_le 2 (X.Lst U 0)).trans hLM
     · exact (le_normalizer_oTwoPrime (X.normGi U 0)).trans
         (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 (X.Lst U 0))
-  · refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 ?_ ?_ (pCoreOf_isPGroup' _)
-    · exact le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' _)
+  · refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 ?_ ?_ (ASVolI.burnsideI23x_pCoreOf_isPGroup _)
+    · exact le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup _)
         (CFSG.LieType.BorelTits.pCoreOf_le 2 (X.normGi U 0))
     · exact hLM.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (X.normGi U 0))
 
@@ -666,7 +656,7 @@ theorem Lst_inf_kernel {U : Subgroup G} :
   have hEeq := X.E_eq_Q_inf_normGi U 0
   have hE_le_Lst : X.E U 0 ≤ X.Lst U 0 := by
     rw [hEeq]
-    exact le_oTwoPrime_of_isPGroup ((pCoreOf_isPGroup' (X.Gi 0)).to_le inf_le_left) inf_le_right
+    exact le_oTwoPrime_of_isPGroup ((ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0)).to_le inf_le_left) inf_le_right
   have hE_le_Q : X.E U 0 ≤ X.Q 0 := by
     rw [hEeq]
     exact inf_le_left
@@ -797,7 +787,7 @@ theorem normGi_eq_Lst_sup_K {U : Subgroup G} (hU : X.IsSK U)
     (oTwoPrime_le (X.normGi U 0)).trans (X.normGi_le_Gi U 0)
   have hMS_le_L : X.normGi U 0 ⊓ X.edgeSylow 0 ≤ X.Lst U 0 := by
     have hP2 : IsPGroup 2 ↥(X.normGi U 0 ⊓ X.edgeSylow 0) :=
-      (pCoreOf_isPGroup' (X.Gi 0 ⊓ X.Gi 1)).to_le
+      (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0 ⊓ X.Gi 1)).to_le
         (fun x hx => (Subgroup.mem_inf.mp hx).2)
     exact le_oTwoPrime_of_isPGroup (X := X.normGi U 0) hP2 (fun x hx => (Subgroup.mem_inf.mp hx).1)
   have hdecomp : X.normGi U 0 ⊓ X.Gi 1 = (X.normGi U 0 ⊓ X.edgeSylow 0) ⊔ X.K := by
@@ -837,7 +827,7 @@ theorem normGi_eq_Lst_sup_K {U : Subgroup G} (hU : X.IsSK U)
 theorem isSylowTwoOf_skP_Lst {U : Subgroup G} (hU : X.IsSK U) :
     IsSylowTwoOf (X.skP U) (X.Lst U 0) := by
   have hP_M : IsSylowTwoOf (X.skP U) (X.normGi U 0) := isSylowTwoOf_skP_zero X hU
-  have hP2 : IsPGroup 2 (X.skP U) := (pCoreOf_isPGroup' (X.Gi 1)).to_le inf_le_left
+  have hP2 : IsPGroup 2 (X.skP U) := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le inf_le_left
   have hPL : X.skP U ≤ X.Lst U 0 :=
     le_oTwoPrime_of_isPGroup hP2 (inf_le_right : X.skP U ≤ X.normGi U 0)
   refine ⟨hPL, hP2, ?_⟩
@@ -867,33 +857,10 @@ theorem normGi_eq_Yst_sup_K_sup_skP {U : Subgroup G} (hU : X.IsSK U)
   rw [normGi_eq_Lst_sup_K X hU hP, Lst_eq_Yst_sup_skP X hU]
   ac_rfl
 
-private theorem sylow_two_psl_sq_eq_one {f : ℕ} (hf : 1 ≤ f)
-    (S : Sylow 2 (Matrix.ProjectiveSpecialLinearGroup (Fin 2)
-      (GaloisField 2 f)))
-    {u : Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 f)}
-    (hu : u ∈ (S : Subgroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2)
-      (GaloisField 2 f)))) : u ^ 2 = 1 := by
-  have hK : Nat.card (GaloisField 2 f) = 2 ^ f := GaloisField.card 2 f (by omega)
-  obtain ⟨eadd⟩ :=
-    CFSG.BenderSuzuki.External.huppert_II_8_2_a_sylow_equiv_additive
-      (F := GaloisField 2 f) (p := 2) hK S
-  have h1 : (eadd.symm ⟨u, hu⟩) ^ 2 = 1 := by
-    obtain ⟨x, hx⟩ : ∃ x : GaloisField 2 f, Multiplicative.ofAdd x = eadd.symm ⟨u, hu⟩ :=
-      Multiplicative.ofAdd.surjective (eadd.symm ⟨u, hu⟩)
-    rw [← hx]
-    have h2 : (Multiplicative.ofAdd x) ^ 2 = Multiplicative.ofAdd (x + x) := by
-      rw [pow_two]; rfl
-    rw [h2]
-    have : CharP (GaloisField 2 f) 2 := inferInstance
-    rw [CharTwo.add_self_eq_zero, ofAdd_zero]
-  have h3 : eadd ((eadd.symm ⟨u, hu⟩) ^ 2) = 1 := by rw [h1, map_one]
-  rw [map_pow, MulEquiv.apply_symm_apply] at h3
-  exact Subtype.ext_iff.mp h3
-
 theorem sqClosure_skP_le_E {U : Subgroup G} (hU : X.IsSK U)
     (hP : ¬ X.skP U ≤ X.Q 0 ∨ 2 ≤ X.n 0) :
     sqClosure (X.skP U) ≤ X.E U 0 := by
-  have hP2 : IsPGroup 2 ↥(X.skP U) := (pCoreOf_isPGroup' (X.Gi 1)).to_le inf_le_left
+  have hP2 : IsPGroup 2 ↥(X.skP U) := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le inf_le_left
   have hP_le_Lst : X.skP U ≤ X.Lst U 0 :=
     le_oTwoPrime_of_isPGroup hP2 inf_le_right
   have hpCore := pCore_Lst_eq_E X hU
@@ -1075,7 +1042,7 @@ private theorem sq_mem_inf_centralizer_sup_E {U : Subgroup G} (hU : X.IsSK U)
     show conjSub l (L ⊓ Subgroup.centralizer (E : Set G)) =
       L ⊓ Subgroup.centralizer (E : Set G)
     have hEl : conjSub l E = E := Subgroup.mem_normalizer_iff_map_conj_eq.mp (hE_normal hl)
-    rw [conjSub_inf, conjSub_eq_of_mem hl, ← conjSub_centralizer, hEl]
+    rw [conjSub_inf, F7.conjSub_eq_of_mem hl, ← conjSub_centralizer, hEl]
   let Q := oTwoQuot ↥L
   let π : ↥L →* Q := QuotientGroup.mk' (CFSG.pCore 2 ↥L)
   let K : Subgroup Q := (C.subgroupOf L).map π
@@ -1204,7 +1171,7 @@ theorem charTwo_Lst {U : Subgroup G} (hU : X.IsSK U)
   have hLfin : Finite ↥L := finite_of_le_stabilizer X.hyp (H := L)
     ((oTwoPrime_le (X.normGi U 0)).trans (X.normGi_le_Gi U 0))
   have hEeq : pCoreOf 2 L = E := pCoreOf_Lst_eq_E X hU
-  have hE2 : IsPGroup 2 E := hEeq ▸ pCoreOf_isPGroup' L
+  have hE2 : IsPGroup 2 E := hEeq ▸ ASVolI.burnsideI23x_pCoreOf_isPGroup L
   have hE_normal : L ≤ Subgroup.normalizer (E : Set G) :=
     hEeq ▸ CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L
   change L ⊓ Subgroup.centralizer (pCoreOf 2 L : Set G) ≤ pCoreOf 2 L
@@ -1238,7 +1205,7 @@ theorem skP_ne_Q_one {U : Subgroup G} (hU : X.IsSKMax U)
   have hquot : IsL2Quot (X.n 0) (oTwoQuot ↥(X.Lst U 0)) := isL2Quot_Lst X hU.1 hP'
   have hLst_le_M0 : X.Lst U 0 ≤ X.normGi U 0 := oTwoPrime_le _
   have hPL : X.skP U ≤ X.Lst U 0 :=
-    le_oTwoPrime_of_isPGroup ((pCoreOf_isPGroup' (X.Gi 1)).to_le inf_le_left) inf_le_right
+    le_oTwoPrime_of_isPGroup ((ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le inf_le_left) inf_le_right
   have hnc : NoCharNormal (X.Q 1) (X.Lst U 0) := by
     rw [← hPeq]
     exact IsSKMax.noCharNormal_of_le X hU hPL hLst_le_M0
@@ -1314,8 +1281,8 @@ theorem exists_t' {U : Subgroup G} (hU : X.IsSK U)
       t' ∈ Subgroup.normalizer (X.skP U : Set G) ∧ t' ^ 2 ∈ X.skP U ∧ ⁅t, t'⁆ ∈ X.skP U := by
   let P := X.skP U
   let N : Subgroup G := Subgroup.normalizer (P : Set G) ⊓ X.Q 1
-  have hP2 : IsPGroup 2 P := (pCoreOf_isPGroup' (X.Gi 1)).to_le inf_le_left
-  have hQ1_2 : IsPGroup 2 (X.Q 1) := pCoreOf_isPGroup' (X.Gi 1)
+  have hP2 : IsPGroup 2 P := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le inf_le_left
+  have hQ1_2 : IsPGroup 2 (X.Q 1) := ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)
   have hPleQ1 : P ≤ X.Q 1 := inf_le_left
   have hPleN : P ≤ N := le_inf Subgroup.le_normalizer hPleQ1
   have hPN : P < N := by
@@ -1342,7 +1309,7 @@ theorem exists_t' {U : Subgroup G} (hU : X.IsSK U)
     rw [pow_succ', pow_mul]
     exact hk'
   let A : Subgroup G := Subgroup.zpowers t
-  have hA2 : IsPGroup 2 A := isPGroup_zpowers_of_pow_two htpow
+  have hA2 : IsPGroup 2 A := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two htpow
   have hAN : A ≤ Subgroup.normalizer (N : Set G) := Subgroup.zpowers_le.mpr htN
   let α : A →* MulAut ↥N :=
     (Subgroup.normalizerMonoidHom (H := N)).comp (Subgroup.inclusion hAN)
@@ -1370,7 +1337,7 @@ theorem exists_t' {U : Subgroup G} (hU : X.IsSK U)
   have hQfin : Finite Q :=
     Finite.of_surjective (QuotientGroup.mk' (P.subgroupOf N)) (QuotientGroup.mk'_surjective _)
   have hQne : Nontrivial Q := by
-    obtain ⟨x, hxN, hxP⟩ := _root_.IsConcreteLE.exists_of_lt hPN
+    obtain ⟨x, hxN, hxP⟩ := _root_.exists_mem_notMem_of_lt hPN
     refine ⟨⟨QuotientGroup.mk (s := P.subgroupOf N) ⟨x, hxN⟩, 1, ?_⟩⟩
     intro h
     apply hxP

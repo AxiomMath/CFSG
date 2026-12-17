@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.L32AC37a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A74
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ASk1
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NSet14Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,9 +28,9 @@ theorem relIndex_T_L2T_F4 (h4 : Lemma14_7_4_two_three_F4) (S : Setting147 G T L 
     hV2.2.2.1.trans (h4 G T L V V₂ S.hyp hV2).1.2
   have hsyl : IsSylowTwoOf (T ⊓ i2 T V V₂) (i2 T V V₂) :=
     A4.isSylowTwoOf_inf_normal
-      (isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow (le_sup_right : T ≤ i2 T V V₂ ⊔ T))
+      (isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow (le_sup_right : T ≤ i2 T V V₂ ⊔ T))
       le_sup_left (sup_le Subgroup.le_normalizer hTN)
-  rw [← hIT, U3.relIndex_sup_eq hTN, inf_comm]
+  rw [← hIT, burnsideF429_relIndex_sup hTN, inf_comm]
   exact U3.relIndex_eq_three_of_quot
     ((quasithinO2QuotientIso_iff _ _).2 (h4 G T L V V₂ S.hyp hV2).2.2.1) hsyl
 
@@ -44,7 +46,7 @@ theorem inf_centralizer_le_T_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) 
   set C' := (L₁Of L V₂ ⊔ T) ⊓ Subgroup.centralizer (V₂ : Set G) with hC'
   have hTC : T ≤ Subgroup.normalizer (C' : Set G) := fun t ht =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer (Subgroup.mem_sup_right ht),
-      mem_normalizer_centralizer' (hV2.2.2.1 ht)⟩
+      mem_normalizer_centralizer_of_mem_normalizer (hV2.2.2.1 ht)⟩
   have hle : C' ⊔ T ≤ L₁Of L V₂ ⊔ T := sup_le inf_le_left le_sup_right
   have hm := Subgroup.relIndex_mul_relIndex T (C' ⊔ T) (L₁Of L V₂ ⊔ T) le_sup_right hle
   rw [relIndex_T_L2T_F4 h4 S hV2] at hm
@@ -77,7 +79,7 @@ theorem sq_mem_centralizer_F4 (S : Setting147 G T L V H) (h1332 : Stmt13_3_2_F4)
     by_cases hd1 : d = 1
     · rw [hd1, mul_one, mul_inv_cancel]
     · have hxd := (Subgroup.mem_normalizer_iff.mp hxN d).mp hd
-      refine eq_of_card_two hV12 hxd hd ?_ hd1
+      refine eq_of_card_two_subgroup hV12 hxd hd ?_ hd1
       intro h
       apply hd1
       have h2 : x⁻¹ * (x * d * x⁻¹) * x = x⁻¹ * 1 * x := by rw [h]

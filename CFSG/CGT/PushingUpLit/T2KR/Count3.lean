@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.T2KR.Count2
 public import CFSG.CGT.PushingUpLit.T2KR.MMPair
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -106,7 +107,7 @@ theorem step69 (hP : PairFacts H P B D) (hBLQ : ¬ B ≤ L ⊔ QM L M) :
   have hCQ : Nat.card ↥(QM L M ⊓ Subgroup.centralizer (E : Set G)) = Nat.card (Fq n) := by
     rw [hcE]
     exact hcard
-  obtain ⟨t, htQ, htP⟩ := IsConcreteLE.not_le_iff_exists.1
+  obtain ⟨t, htQ, htP⟩ := not_le_iff_exists_mem_notMem.1
     (fun h : QM L M ≤ P => hP.P_ne_Q (le_antisymm hP.P_le_Q h))
   have hEC := hP.card_le_card_centralizer hEB hDE hEL htQ htP
   have hBE : E.relIndex B = 2 := hP.relIndex_E hBLQ
@@ -128,7 +129,7 @@ theorem step69 (hP : PairFacts H P B D) (hBLQ : ¬ B ≤ L ⊔ QM L M) :
           have := hEC.trans hCQ.le
           omega
     nlinarith
-  obtain ⟨b, hbB, hbn⟩ := IsConcreteLE.not_le_iff_exists.1 hBLQ
+  obtain ⟨b, hbB, hbn⟩ := not_le_iff_exists_mem_notMem.1 hBLQ
   have hbM : b ∈ M := hP.B_le_M hbB
   have hb2 : (⟨b, hbM⟩ : ↥M) * ⟨b, hbM⟩ = 1 := Subtype.ext (hP.B_sq b hbB)
   have hsq := H.relIndex_sq_le_card_of_commute E hEL hE2 hb2 (hP.chi_ne_one hbB hbn)

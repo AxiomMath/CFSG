@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQMinusWeights
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQMinusWeightsTorus
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQLabelPow
 import CFSG.LieType.Steinberg.CurtisDatum.TorusSums
+import CFSG.Mathlib.Data.Fin.Parity
 
 public section
 
@@ -13,17 +14,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.Quasithin.SmithCurtis CFSG.LieType.Universal.Spin CFSG.LieType.Universal.Spin.Twisted
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5
-
-private theorem c2slomqmw10_two_mul_inv {M : ℕ} (hM : Odd M) :
-    (2 : ZMod M) * (((M + 1) / 2 : ℕ) : ZMod M) = 1 := by
-  obtain ⟨j, rfl⟩ := hM
-  have h1 : (2 * j + 1 + 1) / 2 = j + 1 := by omega
-  rw [h1]
-  have h2 : (2 : ZMod (2 * j + 1)) * ((j + 1 : ℕ) : ZMod (2 * j + 1)) =
-      (((2 * j + 1 : ℕ) : ZMod (2 * j + 1)) + 1) := by
-    push_cast
-    ring
-  rw [h2, ZMod.natCast_self, zero_add]
 
 theorem omq_omMinus_chi_of_long_trivial {n : ℕ} (hn : 4 ≤ n) {K : Type} [Field K] [Finite K]
     [CharP K 2] {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) {k : Type} [Field k]
@@ -99,10 +89,10 @@ theorem omq_omMinus_chi_of_long_trivial {n : ℕ} (hn : 4 ≤ n) {K : Type} [Fie
     ((((Nat.card K + 1 + 1) / 2 : ℕ)) : ZMod (Nat.card K + 1))
   have ha2 : 2 * a = (C : ZMod (Nat.card Kˣ)) := by
     show 2 * ((C : ZMod (Nat.card Kˣ)) * _) = _
-    rw [mul_left_comm, c2slomqmw10_two_mul_inv hmodd, mul_one]
+    rw [mul_left_comm, two_mul_half_zmod hmodd, mul_one]
   have hd2 : 2 * d = (C : ZMod (Nat.card K + 1)) := by
     show 2 * ((C : ZMod (Nat.card K + 1)) * _) = _
-    rw [mul_left_comm, c2slomqmw10_two_mul_inv hhodd, mul_one]
+    rw [mul_left_comm, two_mul_half_zmod hhodd, mul_one]
   obtain ⟨C', -, -, hC'm, hC'h, hC'⟩ := omq_omMinus_exists_short_exponent (n := n) hirr rfl rfl
     ι ι' hι' a d
   have hcop : Nat.Coprime (Nat.card Kˣ) (Nat.card K + 1) := by

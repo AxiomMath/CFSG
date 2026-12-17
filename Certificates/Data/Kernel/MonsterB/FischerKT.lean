@@ -46,17 +46,12 @@ theorem vecMulL_modC (a : List Nat) (v n : Nat) (h : a.length ≤ n) :
         Nat.mod_mul_right_div_self]
     rw [vecMulL_consC, vecMulL_consC, h1, h2, ← ih (v >>> 1) m (by simp at h; omega)]
 
-theorem andB_trueC {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
-
 theorem allN_trueC {f : Nat → Bool} {n : Nat} (h : allN n f = true) : ∀ i < n, f i = true := by
   induction n with
   | zero => intro i hi; omega
   | succ n ih =>
     intro i hi
-    obtain ⟨h1, h2⟩ := andB_trueC h
+    obtain ⟨h1, h2⟩ := Co1LeafP.lp_andB h
     rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
     · exact ih h2 i hi
     · exact h1
@@ -66,7 +61,7 @@ theorem vecMulCT_eq : ∀ (T A : List Nat), chTabOK T A = true → ∀ v, vecMul
     rw [List.eq_nil_of_length_eq_zero (Nat.eq_of_beq_eq_true h)]
     rfl
   | t :: T, A, h, v => by
-    obtain ⟨h1, h2⟩ := andB_trueC h
+    obtain ⟨h1, h2⟩ := Co1LeafP.lp_andB h
     have hk := allN_trueC h1
     have ih := vecMulCT_eq T (A.drop 6) h2
     have hv : v &&& 63 = v % 2 ^ 6 := Nat.and_two_pow_sub_one_eq_mod v 6

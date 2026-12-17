@@ -69,7 +69,7 @@ theorem YF_le_Y (c : Ctx153 G T Mc M V₁ V₂ t) (gl : GoldLine153 T V₁ E s) 
     YF153 Mc M E s ≤ Y153 Mc M := by
   have h1 : YE153 Mc M E ≤ Y153 Mc M := (oTwoUpper_le _).trans inf_le_left
   have h2 : conjSubgroup (Y153 Mc M) s = Y153 Mc M :=
-    conjSubgroup_eq_of_mem_normalizer (le_normalizer_Y153 Mc M (c.hyp.T_le gl.s_mem.1))
+    LocalAnalysis.WeakClosure81.nineThree_conjSubgroup_eq_self (le_normalizer_Y153 Mc M (c.hyp.T_le gl.s_mem.1))
   calc YF153 Mc M E s ≤ conjSubgroup (Y153 Mc M) s := E3.conjSubgroup_mono_left s h1
     _ = Y153 Mc M := h2
 
@@ -106,7 +106,7 @@ theorem V_le_pCoreOf_G0 (c : Ctx153 G T Mc M V₁ V₂ t) (r49 : Res15349 T Mc M
     exact hcomm
   have hVP : VZ T M ≤ pCoreOf 2 (YE153 Mc M E) :=
     le_pCoreOf_of_le_normalizer 2 hVYE (hYEM.trans c.hyp.le_normalizer)
-      (B2F.isPGroup_of_isElemAbelian c.hyp.elemAbelian)
+      (G92.isPGroup_two_of_elem c.hyp.elemAbelian)
   have hP : pCoreOf 2 (YE153 Mc M E) ≤ YE153 Mc M E := pCoreOf_le 2 _
   have hGP : G0_153 T Mc M E s ≤ Subgroup.normalizer (pCoreOf 2 (YE153 Mc M E) : Set G) :=
     hG0.trans (normalizer_le_normalizer_pCoreOf 2 _)

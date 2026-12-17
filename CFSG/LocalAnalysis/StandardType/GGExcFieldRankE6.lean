@@ -30,16 +30,17 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.Monster.B.Geometry.CoxeterWords
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
 public import CFSG.Quasithin.Background.A3Structure36BPrime
 public import CFSG.Sporadic.Mathieu.M24
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -200,7 +201,7 @@ private theorem rankLE_E6_two_three {K : Type} [Field K] [Finite K] [CharP K 2]
     exact hE₁le
   set E₃ : Subgroup (adjointGroup .F4 K) := E₁.comap (e6F4EmbedFixed K) with hE₃def
   have hE₃ : IsElemAbelian 3 E₃ :=
-    isElemAbelian_comap_of_injective (e6F4EmbedFixed K) (e6F4EmbedFixed_injective K) hE₁
+    ExcFrames.isElemAbelian_comap_frame (e6F4EmbedFixed K) (e6F4EmbedFixed_injective K) hE₁
   have hmap : E₃.map (e6F4EmbedFixed K) = E₁ := Subgroup.map_comap_eq_self hE₁le_range
   have hcardE₃ : Nat.card E₃ = Nat.card E₁ := by
     rw [← Subgroup.card_map_of_injective (f := e6F4EmbedFixed K)
@@ -466,7 +467,7 @@ theorem exists_E6 {K : Type} [Field K] [Finite K] [CharP K 2] {p e : ℕ}
       have h3le : 3 ≤ p - 1 := he3le.trans (Nat.le_of_dvd (by omega) hedvd)
       omega
     by_cases h0 : degCount .E6 e = 0
-    · refine ⟨⊥, CFSG.Open.isElemAbelian_bot p, ?_⟩
+    · refine ⟨⊥, LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux p, ?_⟩
       rw [h0]
       simp
     · have hpos : 0 < degCount .E6 e := Nat.pos_of_ne_zero h0
@@ -489,7 +490,7 @@ theorem exists_E6 {K : Type} [Field K] [Finite K] [CharP K 2] {p e : ℕ}
         rw [hdeg, hcard]
         exact Nat.pow_le_pow_right hp.pos (by norm_num)
       ·
-        refine ⟨⊥, CFSG.Open.isElemAbelian_bot p, ?_⟩
+        refine ⟨⊥, LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux p, ?_⟩
         have hdeg : degCount .E6 5 - 1 = 0 := by decide
         rw [hdeg]
         simp
@@ -500,17 +501,17 @@ theorem exists_E6 {K : Type} [Field K] [Finite K] [CharP K 2] {p e : ℕ}
         rw [hdeg, hcard]
         exact Nat.pow_le_pow_right hp.pos (by norm_num)
       ·
-        refine ⟨⊥, CFSG.Open.isElemAbelian_bot p, ?_⟩
+        refine ⟨⊥, LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux p, ?_⟩
         have hdeg : degCount .E6 8 - 1 = 0 := by decide
         rw [hdeg]
         simp
       ·
-        refine ⟨⊥, CFSG.Open.isElemAbelian_bot p, ?_⟩
+        refine ⟨⊥, LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux p, ?_⟩
         have hdeg : degCount .E6 9 - 1 = 0 := by decide
         rw [hdeg]
         simp
       ·
-        refine ⟨⊥, CFSG.Open.isElemAbelian_bot p, ?_⟩
+        refine ⟨⊥, LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux p, ?_⟩
         have hdeg : degCount .E6 12 - 1 = 0 := by decide
         rw [hdeg]
         simp

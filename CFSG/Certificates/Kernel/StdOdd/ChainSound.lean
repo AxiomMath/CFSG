@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.StdOdd.Chain
 public import CFSG.Certificates.Kernel.StdOdd.RootOrbitSound
 public import Mathlib.Algebra.Group.Submonoid.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -29,11 +30,6 @@ theorem forceB_eq (y : ℕ) (k : ℕ → Bool) : forceB y k = k y := by
 
 theorem notB_eq (b : Bool) : notB b = !b := by
   cases b <;> rfl
-
-theorem beq_false_of_ne' {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
 
 theorem nthN_nil (i : ℕ) : nthN [] i = 0 := rfl
 
@@ -143,7 +139,7 @@ theorem pairLoop_succ (U V : List ℕ) (n pk a0 a1 : ℕ) :
     rw [this]
     rfl
   · rw [ite_eq_right hc]
-    have : Nat.beq (pk &&& 16383) 0 = false := beq_false_of_ne' hc
+    have : Nat.beq (pk &&& 16383) 0 = false := nbeqF hc
     change Bool.rec (motive := fun _ => Nat) _ _ (Nat.beq (pk &&& 16383) 0) = _
     rw [this]
     simp only [forceN_eq]
@@ -278,7 +274,7 @@ theorem profMask_eq (M : ℕ) (U : List ℕ) (w t FP : ℕ) (BL : List ℕ) :
   rw [ite_eq_right h0, ite_eq_right h4, ite_eq_right h3]
   change Bool.rec (motive := fun _ => ℕ) (Bool.rec (motive := fun _ => ℕ)
     (Bool.rec (motive := fun _ => ℕ) _ _ (Nat.beq t 3)) _ (Nat.beq t 4)) _ (Nat.beq t 0) = _
-  rw [beq_false_of_ne' h0, beq_false_of_ne' h4, beq_false_of_ne' h3]
+  rw [nbeqF h0, nbeqF h4, nbeqF h3]
   rfl
 
 theorem profileMask_sound {U : List ℕ} (hl : lenN U = 156) (M w t FP : ℕ) (BL : List ℕ)

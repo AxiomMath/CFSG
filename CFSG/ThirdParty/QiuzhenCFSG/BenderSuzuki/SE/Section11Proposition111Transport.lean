@@ -68,7 +68,7 @@ public theorem proposition111_exists_rightConjugate_le_twoPointStabilizer
     have hmap : Y.conjBy x ≤ M.conjBy x := by
       exact Subgroup.map_mono hYM
     have hMconj : M.conjBy x = M :=
-      section11_conjBy_eq_of_mem_normalizer (Subgroup.le_normalizer hxM)
+      conjBy_eq_of_mem_normalizer_local (Subgroup.le_normalizer hxM)
     simpa [hMconj] using hmap
   have hYconjDelta : Y.conjBy x ≤ MulAction.stabilizer X delta := by
     intro z hz

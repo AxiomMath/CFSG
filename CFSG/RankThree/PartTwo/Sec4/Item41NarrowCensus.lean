@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item41Narrow
 public import CFSG.RankThree.PartTwo.Sec4.Census.TripleCoverResidual
 import CFSG.RankThree.PartTwo.Sec4.Census.Simple46
 import CFSG.RankThree.PartTwo.Sec4.Census.Cover46
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -82,7 +83,7 @@ theorem rank3II_4_3_of_narrow41 (h1 : Item4_1LargePrime) (h2 : Item4_1ThreeCover
               obtain ⟨rfl, -, -⟩ := h62
               exact htc))).elim
           · exact (hex (excludedIndex_twistedA_of_five_le r q hv hr5 h62) e).elim
-      · obtain ⟨hp3, hf1⟩ := eq_three_of_card_eq_three hq3
+      · obtain ⟨hp3, hf1⟩ := primePower_eq_three hq3
         obtain ⟨p, f, hp, hf⟩ := q
         obtain rfl : p = 3 := hp3
         obtain rfl : f = 1 := hf1
@@ -90,11 +91,11 @@ theorem rank3II_4_3_of_narrow41 (h1 : Item4_1LargePrime) (h2 : Item4_1ThreeCover
           ⟨e.trans (CFSG.RankThree.PartTwo.Census.typeTwistedAGroupEquivProjSU 3 _ hv)⟩))))
     | B r q =>
       obtain ⟨rfl, hq3⟩ := hd
-      obtain ⟨hp3, -⟩ := eq_three_of_card_eq_three hq3
+      obtain ⟨hp3, -⟩ := primePower_eq_three hq3
       exact (hex (excludedIndex_of_four_le (hspin.typeB 3 q hv le_rfl (fun h => by omega)
         (fun h => by omega))) e).elim
     | G2 q =>
-      obtain ⟨hp3, hf1⟩ := eq_three_of_card_eq_three hd
+      obtain ⟨hp3, hf1⟩ := primePower_eq_three hd
       exact Or.inr (Or.inr (Or.inr (Or.inl
         (CFSG.SectionRank.chevalleyExceptionalModel_of_mulEquiv e
           (chevalleyExceptionalModel_G2_three q hv hp3 hf1)))))
@@ -131,11 +132,11 @@ theorem rank3II_4_6_of_items_narrow41 (h1 : Item4_1LargePrime) (h2 : Item4_1Thre
   have hS := Item41Narrow.sectionFourHyp_thetaQuotient h1 hG hL
   have hZ3 := isPGroup_center_thetaQuotient L
   by_cases hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥
-  · have : IsSimpleGroup (L ⧸ aschbacherSolvableCore 3 L) := isSimpleGroup_of_center_eq_bot hq hZ
+  · have : IsSimpleGroup (L ⧸ aschbacherSolvableCore 3 L) := Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center hq hZ
     obtain ⟨z, hz, hz3⟩ := exists_orderOf_eq_three_of_dvd h3
     exact isList46_of_list42 hZ
       (localRank_thetaQuotient_le_two hG hz hz3 (not_mem_of_center_eq_bot hz hz3 hZ)) hin.rank
-      hin.bridge (h42 _ hS inferInstance (exists_ne_of_isQuasisimple hq))
+      hin.bridge (h42 _ hS inferInstance (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq))
   · have h3Z : 3 ∣ Nat.card (Subgroup.center (L ⧸ aschbacherSolvableCore 3 L)) := by
       obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hZ3
       have hk0 : k ≠ 0 := by

@@ -4,6 +4,7 @@ public import CFSG.OddTranspositions.PartThree.Eleven.Five.Refl
 import CFSG.OddTranspositions.PartThree.Eleven.FiveMinus.Spinor
 import CFSG.OddTranspositions.PartThree.Eleven.FiveMinus.Thirteen
 import Mathlib.Data.Fin.SuccPred
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -24,18 +25,6 @@ private theorem fiveFormVec_neg (n : ℕ) (ε : Bool) (y : Fin (n + 1) → ZMod 
   simp only [fiveFormVec, Pi.neg_apply]
   split_ifs <;> ring_nf
 
-private theorem fiveForm_add_left' (n : ℕ) (ε : Bool) (x y z : Fin (n + 1) → ZMod 5) :
-    fiveForm n ε (x + y) z = fiveForm n ε x z + fiveForm n ε y z := by
-  simp only [fiveForm_eq_dotProduct', add_dotProduct]
-
-private theorem fiveForm_neg_right' (n : ℕ) (ε : Bool) (x y : Fin (n + 1) → ZMod 5) :
-    fiveForm n ε x (-y) = -fiveForm n ε x y := by
-  calc fiveForm n ε x (-y) = x ⬝ᵥ fiveFormVec n ε (-y) :=
-        fiveForm_eq_dotProduct' n ε x (-y)
-    _ = x ⬝ᵥ -fiveFormVec n ε y := by rw [fiveFormVec_neg]
-    _ = -(x ⬝ᵥ fiveFormVec n ε y) := dotProduct_neg x (fiveFormVec n ε y)
-    _ = -fiveForm n ε x y := by rw [fiveForm_eq_dotProduct' n ε x y]
-
 private theorem fiveForm_sub_left' (n : ℕ) (ε : Bool) (x y z : Fin (n + 1) → ZMod 5) :
     fiveForm n ε (x - y) z = fiveForm n ε x z - fiveForm n ε y z := by
   simp only [fiveForm_eq_dotProduct', sub_dotProduct]
@@ -52,11 +41,6 @@ private theorem fiveForm_neg_neg' (n : ℕ) (ε : Bool) (x y : Fin (n + 1) → Z
     _ = (-x) ⬝ᵥ -fiveFormVec n ε y := by rw [fiveFormVec_neg]
     _ = x ⬝ᵥ fiveFormVec n ε y := neg_dotProduct_neg x (fiveFormVec n ε y)
     _ = fiveForm n ε x y := (fiveForm_eq_dotProduct' n ε x y).symm
-
-private theorem two_ne_zero_zmodFive : (2 : ZMod 5) ≠ 0 := by
-  intro h
-  have hdvd := (ZMod.natCast_eq_zero_iff 2 5).mp h
-  omega
 
 private theorem neg_one_ne_zero_zmodFive : (-(1 : ZMod 5)) ≠ 0 := by
   intro h
@@ -99,7 +83,7 @@ theorem eq_fiveReflOf_of_neg_eigenline {t : GL (Fin 5) (ZMod 5)}
       rw [two_mul]
       exact (neg_eq_iff_add_eq_zero).mp h
     rcases mul_eq_zero.mp h2 with h3 | h3
-    · exact absurd h3 two_ne_zero_zmodFive
+    · exact absurd h3 zmod5_two_ne
     · exact h3
   have htw_eq : ∀ x, fiveForm 4 true
       ((t : Matrix (Fin 5) (Fin 5) (ZMod 5)) *ᵥ x) w = -fiveForm 4 true x w := by
@@ -135,7 +119,7 @@ theorem eq_fiveReflOf_of_neg_eigenline {t : GL (Fin 5) (ZMod 5)}
       rw [hQ0, mul_zero] at hbQ
       have h2 : (2 : ZMod 5) * fiveForm 4 true x w = 0 := hbQ.symm
       rcases mul_eq_zero.mp h2 with h3 | h3
-      · exact absurd h3 two_ne_zero_zmodFive
+      · exact absurd h3 zmod5_two_ne
       · exact h3
     have hvec : ∀ i, fiveFormVec 4 true w i = 0 := by
       intro i

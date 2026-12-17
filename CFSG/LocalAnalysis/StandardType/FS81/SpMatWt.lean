@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.N6MainMat
 public import CFSG.LocalAnalysis.StandardType.FS81.WtTwo
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -89,7 +92,7 @@ theorem exists_spMat_mulVec_eq {v w : Fin k → ZMod 3} (h : wt v = wt w) :
     have hwj : w (σ j) ≠ 0 := by
       have := hσS j hmem
       simpa [T] using this
-    rw [ite_eq_right h0, hσj, mul_assoc, mul_self_of_ne_zero h0, mul_one]
+    rw [ite_eq_right h0, hσj, mul_assoc, sign_sq h0, mul_one]
 
 theorem exists_spMat_mulVec_eq_fix {v w : Fin k → ZMod 3} (h : wt v = wt w) {p : Fin k}
     (hv : v p = 0) (hw : w p = 0) : ∃ σ s, IsSign s ∧ σ p = p ∧ spMat σ s *ᵥ v = w := by

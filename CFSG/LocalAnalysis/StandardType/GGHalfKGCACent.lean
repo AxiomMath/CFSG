@@ -9,11 +9,6 @@ public section
 
 namespace CFSG.StandardType
 
-private lemma ggKGCACent_add_self {M : Type} [AddCommGroup M] [Module GGKGCF M] (x : M) :
-    x + x = 0 := by
-  have h : (2 : GGKGCF) = 0 := CharP.cast_eq_zero GGKGCF 2
-  rw [← two_smul GGKGCF x, h, zero_smul]
-
 private lemma ggKGCACent_mem_sup {V : Type} [AddCommGroup V] [Module GGKGCF V]
     {W T : Submodule GGKGCF V} (hc : IsCompl W T) (v : V) :
     ∃ w ∈ W, ∃ t ∈ T, w + t = v :=

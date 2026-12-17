@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.GMS78RuP.Basic
 public import Certificates.Data.GMS78RuSPrimeCheck
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -14,21 +16,7 @@ open CFSG.GMS78Ru CFSG.GMS78RuS CFSG.GMS78RuSP
 @[expose] def pDec (x : Nat) : Pt :=
   (Nat.land x 255, fin8Of (Nat.shiftRight x 8), fin8Of (Nat.shiftRight x 11))
 
-theorem fin8_xor_val (a b : Fin 8) : (a ^^^ b).val = a.val ^^^ b.val := by
-  change (a.val ^^^ b.val) % 8 = _
-  exact Nat.mod_eq_of_lt (Nat.xor_lt_two_pow (n := 3) a.isLt b.isLt)
-
-theorem land255 (x : Nat) : Nat.land x 255 = x % 256 := Nat.and_two_pow_sub_one_eq_mod x 8
-
-theorem land7 (x : Nat) : Nat.land x 7 = x % 8 := Nat.and_two_pow_sub_one_eq_mod x 3
-
 theorem shr3 (x : Nat) : Nat.shiftRight x 3 = x / 8 := Nat.shiftRight_eq_div_pow x 3
-
-theorem shr6 (x : Nat) : Nat.shiftRight x 6 = x / 64 := Nat.shiftRight_eq_div_pow x 6
-
-theorem shr8 (x : Nat) : Nat.shiftRight x 8 = x / 256 := Nat.shiftRight_eq_div_pow x 8
-
-theorem shr11 (x : Nat) : Nat.shiftRight x 11 = x / 2048 := Nat.shiftRight_eq_div_pow x 11
 
 theorem pCode_eq {p : Pt} (hp : p.1 < 256) :
     pCode p = p.1 + 256 * p.2.1.val + 2048 * p.2.2.val := by
@@ -48,7 +36,7 @@ theorem pCode_eq {p : Pt} (hp : p.1 < 256) :
 theorem pCode_c {c : Nat} (hc : c < 256) (t d : Fin 8) : Nat.land (pCode (c, t, d)) 255 = c := by
   have ht := t.isLt
   have hd := d.isLt
-  rw [land255, pCode_eq hc]
+  rw [land_255, pCode_eq hc]
   dsimp only
   omega
 
@@ -56,7 +44,7 @@ theorem pCode_t {c : Nat} (hc : c < 256) (t d : Fin 8) :
     Nat.land (Nat.shiftRight (pCode (c, t, d)) 8) 7 = t.val := by
   have ht := t.isLt
   have hd := d.isLt
-  rw [land7, shr8, pCode_eq hc]
+  rw [ru16_land7, shr8_eq, pCode_eq hc]
   dsimp only
   omega
 
@@ -64,7 +52,7 @@ theorem pCode_d {c : Nat} (hc : c < 256) (t d : Fin 8) :
     Nat.land (Nat.shiftRight (pCode (c, t, d)) 11) 7 = d.val := by
   have ht := t.isLt
   have hd := d.isLt
-  rw [land7, shr11, pCode_eq hc]
+  rw [ru16_land7, shiftRight_eleven_demp, pCode_eq hc]
   dsimp only
   omega
 
@@ -72,20 +60,20 @@ theorem pDec_code {p : Pt} (hp : p.1 < 256) : pDec (pCode p) = p := by
   obtain ⟨c, t, d⟩ := p
   refine Prod.ext (pCode_c hp t d) (Prod.ext (Fin.ext ?_) (Fin.ext ?_))
   · change (Nat.shiftRight (pCode (c, t, d)) 8) % 8 = t.val
-    rw [← land7]
+    rw [← ru16_land7]
     exact pCode_t hp t d
   · change (Nat.shiftRight (pCode (c, t, d)) 11) % 8 = d.val
-    rw [← land7]
+    rw [← ru16_land7]
     exact pCode_d hp t d
 
 theorem pCode_pDec {x : Nat} (hx : x < 16384) : pCode (pDec x) = x ∧ (pDec x).1 < 256 := by
   have h1 : (pDec x).1 < 256 := by
     change Nat.land x 255 < 256
-    rw [land255]; omega
+    rw [land_255]; omega
   refine ⟨?_, h1⟩
   rw [pCode_eq h1]
   change Nat.land x 255 + 256 * (Nat.shiftRight x 8 % 8) + 2048 * (Nat.shiftRight x 11 % 8) = x
-  rw [land255, shr8, shr11]
+  rw [land_255, shr8_eq, shiftRight_eleven_demp]
   omega
 
 theorem pCode_inj {p q : Pt} (hp : p.1 < 256) (hq : q.1 < 256) (h : pCode p = pCode q) :
@@ -113,11 +101,11 @@ theorem pCodeOf_encPt {p : Pt} (hp : p.1 < 256) : pCodeOf (encPt p) = pCode p :=
   have ht := t.isLt
   have hd := d.isLt
   have e1 : Nat.shiftRight (encPt (c, t, d)) 6 = c := by
-    rw [shr6]; change (64 * c + 8 * t.val + d.val) / 64 = c; omega
+    rw [shiftRight_one_eq_six]; change (64 * c + 8 * t.val + d.val) / 64 = c; omega
   have e2 : Nat.land (Nat.shiftRight (encPt (c, t, d)) 3) 7 = t.val := by
-    rw [land7, shr3]; change ((64 * c + 8 * t.val + d.val) / 8) % 8 = t.val; omega
+    rw [ru16_land7, shr3]; change ((64 * c + 8 * t.val + d.val) / 8) % 8 = t.val; omega
   have e3 : Nat.land (encPt (c, t, d)) 7 = d.val := by
-    rw [land7]; change (64 * c + 8 * t.val + d.val) % 8 = d.val; omega
+    rw [ru16_land7]; change (64 * c + 8 * t.val + d.val) % 8 = d.val; omega
   change Nat.lor (Nat.shiftRight (encPt (c, t, d)) 6) (Nat.lor
     (Nat.shiftLeft (Nat.land (Nat.shiftRight (encPt (c, t, d)) 3) 7) 8)
     (Nat.shiftLeft (Nat.land (encPt (c, t, d)) 7) 11)) = c ||| t.val <<< 8 ||| d.val <<< 11
@@ -143,7 +131,7 @@ theorem pCode_decPt (i : Nat) : pCode (decPt i) = pCodeOf i := by
   change i / 64 ||| (i / 8 % 8) <<< 8 ||| (i % 8) <<< 11 =
     Nat.lor (Nat.shiftRight i 6) (Nat.lor (Nat.shiftLeft (Nat.land (Nat.shiftRight i 3) 7) 8)
       (Nat.shiftLeft (Nat.land i 7) 11))
-  rw [land7, land7, shr6, shr3, Nat.or_assoc]
+  rw [ru16_land7, ru16_land7, shiftRight_one_eq_six, shr3, Nat.or_assoc]
   rfl
 
 theorem range_mul_map {α : Type} (f : Nat → α) (b : Nat) : ∀ a : Nat,
@@ -191,7 +179,7 @@ theorem pBit_evenD : ∀ d : Fin 8, pBit 51 d.val = evenD d := by decide +kernel
 theorem pEvenD_code {p : Pt} (hp : p.1 < 256) : pEvenD (pCode p) = evenD p.2.2 := by
   obtain ⟨c, t, d⟩ := p
   have e : Nat.shiftRight (pCode (c, t, d)) 11 = d.val := by
-    rw [shr11, pCode_eq hp]
+    rw [shiftRight_eleven_demp, pCode_eq hp]
     have ht := t.isLt
     have hd := d.isLt
     dsimp only

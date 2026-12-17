@@ -74,7 +74,7 @@ theorem AhatModel.exists_lift_cent₂ (M : AhatModel X n A) {s x : X}
   have hO₁odd : Odd (Nat.card O₁) := Odd.of_dvd_nat hOodd (Subgroup.card_dvd_of_le inf_le_left)
   have hsC : s ∈ normalizer (centralizer ({x} : Set X) : Set X) :=
     Subgroup.le_normalizer (mem_centralizer_singleton_iff.2 hsx)
-  have hsO₁ : s ∈ normalizer (O₁ : Set X) := mem_normalizer_inf hsO hsC
+  have hsO₁ : s ∈ normalizer (O₁ : Set X) := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hsO hsC
   have hw : a₁⁻¹ * (s * a₁ * s⁻¹) ∈ O₁ := by
     refine ⟨h2', mem_centralizer_singleton_iff.2 ?_⟩
     exact ((hxa₁.inv_right.mul_right ((hxs.mul_right hxa₁).mul_right hxs.inv_right))).symm.eq

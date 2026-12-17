@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4OmegaAOFFin
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -14,28 +15,6 @@ open scoped MatrixGroups
 section Plane
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
-
-theorem exists_ts_two {P P' : HypPair Q} (h : P.Orth P') :
-    ∃ S : Submodule K V, Module.finrank K S = 2 ∧ ∀ x ∈ S, Q x = 0 := by
-  have hli : LinearIndependent K ![P.e, P'.e] := by
-    rw [LinearIndependent.pair_iff]
-    intro s t hst
-    have h1 := congrArg (fun z => polar Q z P.f) hst
-    have h2 := congrArg (fun z => polar Q z P'.f) hst
-    have hfe : polar Q P'.e P.f = 0 := by rw [polar_comm]; exact h.fe
-    simp only [polar_add_left, polar_smul_left_eq, polar_zero_left, P.polar_ef, P'.polar_ef,
-      h.ef, hfe, mul_one, mul_zero, add_zero, zero_add] at h1 h2
-    exact ⟨h1, h2⟩
-  refine ⟨Submodule.span K (Set.range ![P.e, P'.e]), ?_, ?_⟩
-  · rw [finrank_span_eq_card hli]
-    simp
-  · intro x hx
-    obtain ⟨c, rfl⟩ := Submodule.mem_span_range_iff_exists_fun K |>.mp hx
-    rw [Fin.sum_univ_two]
-    simp only [Matrix.cons_val_zero, Matrix.cons_val_one]
-    rw [QuadraticMap.map_add Q, QuadraticMap.map_smul, QuadraticMap.map_smul, P.Q_e, P'.Q_e,
-      polar_smul_left_eq, polar_smul_right_eq, h.ee]
-    simp
 
 end Plane
 
@@ -56,11 +35,11 @@ theorem oddCoreIn_fixed_conjES_of_split (hF : Nat.card F = 3)
       (Q3MFOD.conjES Q hE (neg_ne_zero.mpr one_ne_zero) hg))) = ⊥ := by
   classical
   have := finiteDimensional_gauss F V
-  have h2 : (2 : F) ≠ 0 := Q3MFOD.two_ne_zero_of_card_three hF
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_three hF
   have hμ : (-1 : F) ≠ 0 := neg_ne_zero.mpr one_ne_zero
   have hZ2 := isPGroup_center_elementaryGroup hF hQ hdim
   have hQq := nondegenerate_gaussQuad h2 hω hg hQ
-  obtain ⟨S, hS2, hS0⟩ := exists_ts_two hPP
+  obtain ⟨S, hS2, hS0⟩ := LocalAnalysis.ComponentInitial.OrthogonalTail.exists_singular_plane_of_orth hPP
   obtain ⟨ψ, e, -, he, heS⟩ :=
     split_four_determinant_form_isometry (gaussQuad Q hω hg) hQq h4 S hS2 hS0
   set θ : DeterminantIsometries (GaussField F) →* (V ≃ₗ[GaussField F] V) :=
@@ -203,7 +182,7 @@ theorem oddCoreIn_fixed_conjES_of_sq_neg_one_eight (hF : Nat.card F = 3)
     show (QuadraticAlgebra.omega : GaussField F).re • v +
       (QuadraticAlgebra.omega : GaussField F).im • a v = a v
     rw [QuadraticAlgebra.re_omega, QuadraticAlgebra.im_omega, zero_smul, one_smul, zero_add]
-  have h2 : (2 : F) ≠ 0 := Q3MFOD.two_ne_zero_of_card_three hF
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_three hF
   have hfr := finrank_gauss (F := F) (V := V)
   have h4 : Module.finrank (GaussField F) V = 4 := by omega
   by_cases hW : ∃ P P' : HypPair (gaussQuad Q hω hg), P.Orth P'
@@ -229,7 +208,7 @@ open CFSG.ClassicalGroups.Orthogonal CFSG.LieType.Universal.Spin
 theorem d4CplxR_proved : D4CplxR := by
   intro hE a hg ha
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hF3 : Nat.card (GaloisField 3 1) = 3 := ModelFacts.TG3.natCard_galoisField_three
+  have hF3 : Nat.card (GaloisField 3 1) = 3 := Q3Z.natCard_galoisField_three
   exact Gauss.oddCoreIn_fixed_conjES_of_sq_neg_one_eight hF3
     (nondegenerate_polarBilin_quadPlus 4 (GaloisField 3 1)) hE ha hg finrank_d4
 

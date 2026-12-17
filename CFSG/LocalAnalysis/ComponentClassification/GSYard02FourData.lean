@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSYard02Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -59,52 +61,6 @@ theorem commFourAdj_closure_pair {Q : Type} [Group Q] {a b c d : Q}
   · exact had.symm
   · exact hbc.symm
   · exact hbd.symm
-
-theorem mem_normalizer_closure_pair {Q : Type} [Group Q] [Finite Q] {a b c : Q}
-    (ha : c * a * c⁻¹ ∈ closure ({a, b} : Set Q)) (hb : c * b * c⁻¹ ∈ closure ({a, b} : Set Q)) :
-    c ∈ normalizer (closure ({a, b} : Set Q) : Set Q) := by
-  have hle : (closure ({a, b} : Set Q)).map (MulAut.conj c).toMonoidHom ≤
-      closure ({a, b} : Set Q) := by
-    rw [MonoidHom.map_closure, closure_le]
-    rintro _ ⟨w, hw, rfl⟩
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hw
-    rcases hw with rfl | rfl
-    · simpa using ha
-    · simpa using hb
-  have hcard : Nat.card (closure ({a, b} : Set Q)) ≤
-      Nat.card ((closure ({a, b} : Set Q)).map (MulAut.conj c).toMonoidHom) := by
-    rw [Subgroup.card_map_of_injective (MulAut.conj c).injective]
-  have heq : (closure ({a, b} : Set Q)).map (MulAut.conj c).toMonoidHom =
-      closure ({a, b} : Set Q) := Subgroup.eq_of_le_of_card_ge hle hcard
-  rw [mem_normalizer_iff]
-  intro u
-  constructor
-  · intro hu
-    have : c * u * c⁻¹ ∈ (closure ({a, b} : Set Q)).map (MulAut.conj c).toMonoidHom :=
-      ⟨u, hu, by simp⟩
-    rwa [heq] at this
-  · intro hu
-    rw [← heq] at hu
-    obtain ⟨u', hu', hu'u⟩ := hu
-    have : u' = u := (MulAut.conj c).injective (by simpa using hu'u)
-    rwa [← this]
-
-theorem exists_mem_ne_ne {Q : Type} [Group Q] [Finite Q] {H : Subgroup Q} (h : 2 < Nat.card H)
-    (x y : Q) : ∃ z ∈ H, z ≠ x ∧ z ≠ y := by
-  by_contra hc
-  have hsub : (H : Set Q) ⊆ {x, y} := fun z hz => by
-    by_cases hzx : z = x
-    · exact Or.inl hzx
-    · by_cases hzy : z = y
-      · exact Or.inr hzy
-      · exact (hc ⟨z, hz, hzx, hzy⟩).elim
-  have hle : Nat.card H ≤ 2 := by
-    have e : Nat.card H = (H : Set Q).ncard := Nat.card_coe_set_eq (H : Set Q)
-    rw [e]
-    calc (H : Set Q).ncard ≤ ({x, y} : Set Q).ncard := Set.ncard_le_ncard hsub (Set.toFinite _)
-      _ ≤ ({y} : Set Q).ncard + 1 := Set.ncard_insert_le x {y}
-      _ = 2 := by rw [Set.ncard_singleton]
-  omega
 
 structure FourJoinedData {A : Type} [Group A] (P K : Subgroup A) where
   m : ℕ
@@ -256,7 +212,7 @@ theorem FourJoinedData.sylowFourJoined {A : Type} [Group A] {P K : Subgroup A} [
     refine ⟨V j, htree j hj, ?_⟩
     rw [hlc, hV j]
     rw [hV j] at hcx hcy
-    exact mem_normalizer_closure_pair hcx hcy
+    exact OddStandard.SmallF3.HarrisU33.S4A.mem_normalizer_closure_pair_of_conj_mem hcx hcy
   have hall : ∀ i < d.m, Relation.ReflTransGen (CommFourAdj ↥P) (V 0) (V i) := by
     intro i hi
     by_cases hib : i < d.nBig
@@ -286,9 +242,9 @@ theorem FourJoinedData.sylowFourJoined {A : Type} [Group A] {P K : Subgroup A} [
       ∃ i < d.m, E = V i := by
     intro E hE hES
     have h4 : Nat.card E = 4 := hE.card_four
-    obtain ⟨u, huE, hu1, -⟩ := exists_mem_ne_ne (H := E) (by omega) 1 1
-    obtain ⟨v, hvE, hv1, hvu⟩ := exists_mem_ne_ne (H := E) (by omega) 1 u
-    have hsq : ∀ w ∈ E, w ^ 2 = 1 := fun w hw => FooteLit.sq_eq_one_of_isKleinFour hE hw
+    obtain ⟨u, huE, hu1, -⟩ := exists_mem_ne_ne_of_two_lt (A := E) (by omega) 1 1
+    obtain ⟨v, hvE, hv1, hvu⟩ := exists_mem_ne_ne_of_two_lt (A := E) (by omega) 1 u
+    have hsq : ∀ w ∈ E, w ^ 2 = 1 := fun w hw => kleinFour_sq hE hw
     have huu : u * u = 1 := by rw [← sq]; exact hsq u huE
     have hvv : v * v = 1 := by rw [← sq]; exact hsq v hvE
     have huv : u * v = v * u := FooteLit.commute_of_sq_eq_one hsq huE hvE

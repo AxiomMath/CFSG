@@ -17,6 +17,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLift
 public import CFSG.LocalAnalysis.StronglyEmbedded.Normalizer
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Proving.J4Cards
 public import CFSG.RankThree.PartOne.S12K.Rigidity
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UCFront07_2
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
+import CFSG.Shared.Quasithin.Vol2.Ch5Sec1L34QDiag
 
 public section
 
@@ -29,75 +34,6 @@ open CFSG.Blueprint (LieModel)
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem not_dvd_card_quotient_pElementSubgroup {X : Type} [Group X] [Finite X] {p : ℕ}
-    (hp : p.Prime) :
-    ¬ p ∣ Nat.card (X ⧸ CFSG.RankThree.PartOne.pElementSubgroup p (⊤ : Subgroup X)) := by
-  classical
-  have : Fact p.Prime := ⟨hp⟩
-  let L : Subgroup X := CFSG.RankThree.PartOne.pElementSubgroup p (⊤ : Subgroup X)
-  have hLn : L.Normal := CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p22r_pElementSubgroup_normal
-  intro hdvd
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' p hdvd
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective L x
-  obtain ⟨e, m, hpm, hm⟩ := Nat.exists_eq_pow_mul_and_not_dvd (orderOf_pos g).ne' p hp.ne_one
-  set n := m ^ Nat.totient (p ^ e) with hn
-  have hφpos : 0 < Nat.totient (p ^ e) := Nat.totient_pos.mpr (pow_pos hp.pos e)
-  have hmn : m ∣ n := dvd_pow_self m hφpos.ne'
-  have hpn : ¬ p ∣ n := fun h => hpm (hp.dvd_of_dvd_pow h)
-  have hgn : (QuotientGroup.mk' L g) ^ n = 1 := by
-    rw [← map_pow]
-    refine (QuotientGroup.eq_one_iff (N := L) (x := g ^ n)).mpr ?_
-    refine Subgroup.subset_closure ⟨Subgroup.mem_top _, ?_⟩
-    have hpow : (g ^ n) ^ p ^ e = 1 := by
-      obtain ⟨j, hj⟩ := hmn
-      rw [hj, ← pow_mul, show m * j * p ^ e = (p ^ e * m) * j by ring, ← hm,
-        pow_mul, pow_orderOf_eq_one, one_pow]
-    obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow hp).1 (orderOf_dvd_of_pow_eq_one hpow)
-    exact ⟨k, hk⟩
-  have hpdvdn : p ∣ n := by
-    rw [← hx]
-    exact orderOf_dvd_of_pow_eq_one hgn
-  exact hpn hpdvdn
-
-private theorem imageModK_opp_eq_pElementSubgroup {p : ℕ} (hp : p.Prime) (H : Subgroup G) :
-    ImageModK p H (Opp p H) =
-      CFSG.RankThree.PartOne.pElementSubgroup p (⊤ : Subgroup (QuotK7 p H)) := by
-  have htop : (⊤ : Subgroup ↥H).map H.subtype = H := by
-    ext x
-    exact ⟨fun hx => (Subgroup.mem_map.mp hx).elim fun y hy => hy.2 ▸ y.2,
-      fun hx => Subgroup.mem_map.mpr ⟨⟨x, hx⟩, Subgroup.mem_top _, rfl⟩⟩
-  have hmap : CFSG.RankThree.PartOne.pElementSubgroup p H =
-      (CFSG.RankThree.PartOne.pElementSubgroup p (⊤ : Subgroup ↥H)).map H.subtype := by
-    rw [CFSG.LocalAnalysis.UniquenessCase.PartTwo.s13_pElementSubgroup_map hp H.subtype ⊤, htop]
-  have hsub : (CFSG.RankThree.PartOne.pElementSubgroup p H).subgroupOf H =
-      CFSG.RankThree.PartOne.pElementSubgroup p (⊤ : Subgroup ↥H) := by
-    rw [hmap, Subgroup.subgroupOf,
-      Subgroup.comap_map_eq_self_of_injective H.subtype_injective]
-  unfold ImageModK Opp
-  rw [hsub]
-  refine (CFSG.LocalAnalysis.UniquenessCase.PartTwo.s13_pElementSubgroup_map hp
-    (QuotientGroup.mk' (CFSG.pPrimeCore p ↥H)) ⊤).trans ?_
-  rw [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)]
-
-private theorem pow_three_dvd_ordTwistedA_two {q : ℕ} (hq1 : 1 ≤ q) :
-    q ^ 3 ∣ CFSG.Open.ordTwistedA 2 q := by
-  have h1 : q + 1 ∣ q ^ 2 - 1 := by
-    obtain ⟨r, rfl⟩ : ∃ r, q = r + 1 := ⟨q - 1, by omega⟩
-    refine ⟨r, ?_⟩
-    have : (r + 1) ^ 2 = (r + 1 + 1) * r + 1 := by ring
-    omega
-  have hg : Nat.gcd 3 (q + 1) ∣ (q ^ 2 - 1) * (q ^ 3 + 1) :=
-    (Nat.gcd_dvd_right 3 (q + 1)).trans
-      (h1.trans (dvd_mul_right (q ^ 2 - 1) (q ^ 3 + 1)))
-  rw [CFSG.Quasithin.H13.ordTwistedA_two_eq q hq1, Nat.mul_div_assoc _ hg]
-  exact dvd_mul_right _ _
-
-private theorem pow_three_dvd_card_of_lieModel_PSU {p m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {L : Type} [Group L] (h : LieModel L .PSU 3 p m) : p ^ 3 ∣ Nat.card L := by
-  rw [CFSG.GH74.card_of_lieModel_PSU (n := 3) (by norm_num) hp2 h]
-  exact (pow_dvd_pow_of_dvd (dvd_pow_self p (by have := h.admissible.2.1; omega)) 3).trans
-    (pow_three_dvd_ordTwistedA_two (Nat.one_le_pow _ _ hp.pos))
 
 private theorem false_of_r72_alt_two_mul {p : ℕ} [hp : Fact p.Prime]
     (hp7 : 7 ≤ p)
@@ -127,14 +63,14 @@ private theorem false_of_r72_alt_two_mul {p : ℕ} [hp : Fact p.Prime]
     have hdvd : p ^ m ∣ Nat.factorial (2 * p) := by
       rw [← heq]
       exact ⟨(p ^ m) ^ 2 - 1,
-        CFSG.LocalAnalysis.UniquenessCase.UC6.N588.two_mul_ordA_one hodd⟩
+        ComponentClassification.CatFactsL4U4.two_mul_ordA_one hodd⟩
     have hmle : m ≤ 2 :=
       CFSG.LocalAnalysis.RankFourTheoremC.PPointP.pow_dvd_two_mul_factorial hp3 hdvd
     interval_cases m
     ·
       rw [pow_one] at heq
       have hlt : 2 * CFSG.Open.ordA 1 p < Nat.factorial (2 * p) := by
-        rw [CFSG.LocalAnalysis.UniquenessCase.UC6.N588.two_mul_ordA_one
+        rw [ComponentClassification.CatFactsL4U4.two_mul_ordA_one
           (hp.out.odd_of_ne_two hp2)]
         have h1 : p * (p ^ 2 - 1) < p ^ 3 := by
           have h2 : p ^ 2 - 1 < p ^ 2 := Nat.sub_lt (by positivity) (by norm_num)
@@ -152,7 +88,7 @@ private theorem false_of_r72_alt_two_mul {p : ℕ} [hp : Fact p.Prime]
       omega
     ·
       have hlt : 2 * CFSG.Open.ordA 1 (p ^ 2) < Nat.factorial (2 * p) := by
-        rw [CFSG.LocalAnalysis.UniquenessCase.UC6.N588.two_mul_ordA_one
+        rw [ComponentClassification.CatFactsL4U4.two_mul_ordA_one
           (hp.out.odd_of_ne_two hp2 |>.pow)]
         have h1 : p ^ 2 * ((p ^ 2) ^ 2 - 1) < p ^ 6 := by
           have h2 : (p ^ 2) ^ 2 - 1 < (p ^ 2) ^ 2 := Nat.sub_lt (by positivity) (by norm_num)
@@ -243,16 +179,16 @@ theorem not_isL2_section_of_sec7Hyp_of_dvd
   have hbridge : LKQuot7 p H ≃* ↥(Opp p (⊤ : Subgroup (QuotK7 p H))) :=
     MulEquiv.subgroupCongr (imageModK_opp_eq_pElementSubgroup hp H)
   have hSsimple : IsSimpleGroup (↥Y ⧸ N) :=
-    CFSG.ComponentClassification.HarrisLit.isSimpleGroup_of_lieModel_psl2 hS
+    Blueprint.LieModel.isSimpleGroup_psl_two hS
   have hSnonab : ¬ IsMulCommutative (↥Y ⧸ N) := by
     obtain ⟨a, b, hab⟩ := CFSG.ComponentClassification.HarrisLit.nonabelian_of_lieModel_psl2 hS
     exact fun hc => hab (hc.is_comm.comm a b)
   have hScard : Nat.card (↥Y ⧸ N) = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
     have hcard := CFSG.GH74.card_of_lieModel_PSL (G := ↥Y ⧸ N) (n := 2) (p := 2) (f := n)
       (by norm_num) hS
-    rw [hcard, CFSG.LocalAnalysis.UniquenessCase.UC6.N588.ordA_one_eq]
+    rw [hcard, ComponentClassification.GSThmB.Cov.ordA_one_formula]
     have hodd : Odd (2 ^ n - 1) := by
-      have h := CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one (f := n) (n := 1)
+      have h := odd_pow_sub_one_two_pow (n := n) (j := 1)
         (by omega) le_rfl
       rwa [pow_one] at h
     rw [(Nat.coprime_two_left).mpr hodd, Nat.div_one]
@@ -381,7 +317,7 @@ theorem not_isL2_section_of_sec7Hyp_of_dvd
       have h5dvd : 5 ^ m ∣ 64561751654400 := by
         have hodd : Odd (5 ^ m) := (by norm_num : Odd 5).pow
         have hdvd : 5 ^ m ∣ 2 * CFSG.Open.ordA 1 (5 ^ m) := by
-          rw [CFSG.LocalAnalysis.UniquenessCase.UC6.N588.two_mul_ordA_one hodd]
+          rw [ComponentClassification.CatFactsL4U4.two_mul_ordA_one hodd]
           exact dvd_mul_right _ _
         rw [← hcard] at hdvd
         rw [hcardFi] at hdvd
@@ -393,13 +329,13 @@ theorem not_isL2_section_of_sec7Hyp_of_dvd
         norm_num at this
       interval_cases m
       · have h60 : CFSG.Open.ordA 1 5 = 60 := by
-          rw [CFSG.LocalAnalysis.UniquenessCase.UC6.N588.ordA_one_eq]; norm_num
+          rw [ComponentClassification.GSThmB.Cov.ordA_one_formula]; norm_num
         have : Nat.card (LKQuot7 5 H) = 60 := by
           rw [hcard]; simpa using h60
         rw [this] at hcardFi
         norm_num at hcardFi
       · have h7800 : CFSG.Open.ordA 1 25 = 7800 := by
-          rw [CFSG.LocalAnalysis.UniquenessCase.UC6.N588.ordA_one_eq]; norm_num
+          rw [ComponentClassification.GSThmB.Cov.ordA_one_formula]; norm_num
         have : Nat.card (LKQuot7 5 H) = 7800 := by
           rw [hcard]; simpa using h7800
         rw [this] at hcardFi
@@ -430,7 +366,7 @@ theorem not_isL2_section_of_sec7Hyp_of_dvd
           norm_num at hpS
         have hdvdS : Nat.card S ∣ Nat.card (MulAut S) :=
           Subgroup.card_dvd_of_injective (MulAut.conj : S →* MulAut S)
-            (CFSG.Quasithin.conj_injective_of_simple hSsimple hSnonab)
+            (conj_injective_of_isSimpleGroup hSsimple hSnonab)
         have hcardAut : Nat.card (MulAut S) = Nat.card (LKQuot7 5 H) := by
           rw [Nat.card_congr eAut.symm.toEquiv]
         have h41S : 41 ∣ Nat.card S := by
@@ -474,7 +410,7 @@ theorem not_isL2_section_of_sec7Hyp
     (N : Subgroup ↥Y) [N.Normal] :
     ¬ IsL2 (↥Y ⧸ N) n :=
   not_isL2_section_of_sec7Hyp_of_dvd hK35 h72 hH hn (by
-    rw [CFSG.Timmesfeld.IsPrimitivePrimeDivisor.two_pow_two_mul_sub_one]
+    rw [two_pow_double_sub_one]
     exact dvd_mul_of_dvd_right hpn _) Y hY N
 
 theorem le_M_of_no_isL2_section

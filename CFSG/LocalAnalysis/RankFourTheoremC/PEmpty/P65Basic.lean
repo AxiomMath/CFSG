@@ -7,6 +7,8 @@ import CFSG.FeitThompson.OddOrderTheorem
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank65Plane
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.Fusion
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.Plane
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LieType.BorelTits.Basic
 
 public section
 
@@ -33,34 +35,6 @@ theorem p65_exists_max {C : Subgroup G → Prop} (hne : ∃ F, C F) :
   have h3 := Subgroup.card_le_card_group F'
   omega
 
-private theorem p65_exists_commutative {M B F : Subgroup G} [Group.IsSolvable F]
-    (hF1 : F ≠ ⊥) (hBF : B ≤ normalizer (F : Set G)) (hFnot : ¬ normalizer (F : Set G) ≤ M) :
-    ∃ K : Subgroup G, K ≤ F ∧ K ≠ ⊥ ∧ B ≤ normalizer (K : Set G) ∧
-      ¬ normalizer (K : Set G) ≤ M ∧ IsMulCommutative K := by
-  obtain ⟨K, ⟨hKF, hK1, hBK, hKnot⟩, hmin⟩ :=
-    (measure (fun K : Subgroup G => Nat.card K)).wf.has_min
-      {K : Subgroup G | K ≤ F ∧ K ≠ ⊥ ∧ B ≤ normalizer (K : Set G) ∧
-        ¬ normalizer (K : Set G) ≤ M} ⟨F, le_rfl, hF1, hBF, hFnot⟩
-  refine ⟨K, hKF, hK1, hBK, hKnot, ?_⟩
-  have : Group.IsSolvable ↥K :=
-    Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hKF)
-  have : Nontrivial ↥K := (Subgroup.nontrivial_iff_ne_bot K).2 hK1
-  refine (commutator_eq_bot_iff ↥K).1 ?_
-  by_contra hne
-  have hlt : _root_.commutator ↥K < ⊤ := Group.IsSolvable.commutator_lt_top_of_nontrivial ↥K
-  have hN : normalizer (K : Set G) ≤
-      normalizer (((_root_.commutator ↥K).map K.subtype : Subgroup G) : Set G) :=
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (_root_.commutator ↥K)
-  have hne' : (_root_.commutator ↥K).map K.subtype ≠ ⊥ := by
-    rwa [Ne, Subgroup.map_eq_bot_iff_of_injective _ K.subtype_injective]
-  refine hmin _ ⟨(Subgroup.map_subtype_le _).trans hKF, hne', hBK.trans hN,
-    fun hle => hKnot (hN.trans hle)⟩ ?_
-  show Nat.card ((_root_.commutator ↥K).map K.subtype) < Nat.card K
-  rw [Subgroup.card_subtype]
-  calc Nat.card (_root_.commutator ↥K) < Nat.card (⊤ : Subgroup ↥K) :=
-        Subgroup.card_lt_of_lt hlt
-    _ = Nat.card K := Subgroup.card_top
-
 theorem p65_exists_f_counterexample {p : ℕ} {M B F : Subgroup G}
     (hF1 : F ≠ ⊥) (hodd : Odd (Nat.card F)) (hcop : Nat.Coprime p (Nat.card F))
     (hBF : B ≤ normalizer (F : Set G)) (hFnot : ¬ normalizer (F : Set G) ≤ M) :
@@ -81,7 +55,7 @@ theorem p65_exists_f_counterexample {p : ℕ} {M B F : Subgroup G}
   obtain ⟨S⟩ : Nonempty (Sylow f ↥K) := inferInstance
   have : IsMulCommutative ↥K := hcomm
   have hSc : (S : Subgroup ↥K).Characteristic := Sylow.characteristic_of_normal S inferInstance
-  have hN := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+  have hN := Holt.General.NoRelevant.normalizer_le_normalizer_map
     (S : Subgroup ↥K)
   have hS1 : (S : Subgroup ↥K) ≠ ⊥ := by
     intro hbot
@@ -94,57 +68,6 @@ theorem p65_exists_f_counterexample {p : ℕ} {M B F : Subgroup G}
     (Subgroup.map_subtype_le _).trans hKF, ?_, hBK.trans hN, fun hle => hKnot (hN.trans hle)⟩
   rwa [Ne, Subgroup.map_eq_bot_iff_of_injective _ K.subtype_injective]
 
-omit [Finite G] in
-theorem p65_fusionIsSylowIn_conj {f : ℕ} {S O : Subgroup G}
-    (hS : fusionIsSylowIn f S O) {h : G} (hh : h ∈ normalizer (O : Set G)) :
-    fusionIsSylowIn f (S.map (MulAut.conj h).toMonoidHom) O := by
-  obtain ⟨hSO, hSp, hmax⟩ := hS
-  refine ⟨?_, hSp.map _, fun P hPO hPp hTP => ?_⟩
-  · rintro _ ⟨s, hs, rfl⟩
-    exact (mem_normalizer_iff.mp hh s).mp (hSO hs)
-  · have hh' : h⁻¹ ∈ normalizer (O : Set G) := inv_mem hh
-    have h1 : S ≤ P.map (MulAut.conj h⁻¹).toMonoidHom := fun s hs =>
-      ⟨h * s * h⁻¹, hTP ⟨s, hs, rfl⟩, by simp [mul_assoc]⟩
-    have h2 : P.map (MulAut.conj h⁻¹).toMonoidHom ≤ O := by
-      rintro _ ⟨p, hp, rfl⟩
-      exact (mem_normalizer_iff.mp hh' p).mp (hPO hp)
-    have h3 := hmax _ h2 (hPp.map _) h1
-    refine le_antisymm (fun x hx => ?_) hTP
-    have hx' : h⁻¹ * x * h ∈ S := by
-      rw [← h3]
-      exact ⟨x, hx, by simp⟩
-    exact ⟨h⁻¹ * x * h, hx', by simp [MulAut.conj_apply, mul_assoc]⟩
-
-omit [Finite G] in
-theorem p65_mem_normalizer_of_map_eq {S : Subgroup G} {c h : G}
-    (hTc : S.map (MulAut.conj h).toMonoidHom = S.map (MulAut.conj c).toMonoidHom) :
-    c⁻¹ * h ∈ normalizer (S : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have hx1 : h * x * h⁻¹ ∈ S.map (MulAut.conj c).toMonoidHom := by
-      rw [← hTc]
-      exact ⟨x, hx, rfl⟩
-    obtain ⟨s, hs, hsx⟩ := hx1
-    have hsx' : c * s * c⁻¹ = h * x * h⁻¹ := hsx
-    have : c⁻¹ * h * x * (c⁻¹ * h)⁻¹ = s := by
-      calc c⁻¹ * h * x * (c⁻¹ * h)⁻¹ = c⁻¹ * (h * x * h⁻¹) * c := by group
-        _ = c⁻¹ * (c * s * c⁻¹) * c := by rw [hsx']
-        _ = s := by group
-    rw [this]
-    exact hs
-  · intro hx
-    have hx1 : h * x * h⁻¹ ∈ S.map (MulAut.conj c).toMonoidHom :=
-      ⟨c⁻¹ * h * x * (c⁻¹ * h)⁻¹, hx, by
-        show c * (c⁻¹ * h * x * (c⁻¹ * h)⁻¹) * c⁻¹ = h * x * h⁻¹
-        group⟩
-    rw [← hTc] at hx1
-    obtain ⟨s, hs, hsx⟩ := hx1
-    have hsx' : h * s * h⁻¹ = h * x * h⁻¹ := hsx
-    have : s = x := mul_left_cancel (mul_right_cancel hsx')
-    rwa [← this]
-
 theorem p65_le_of_normalizer_le {M H O S : Subgroup G} {p f : ℕ} (hp : p.Prime)
     (hf : f.Prime) (hOp : ¬ p ∣ Nat.card O) (hHO : H ≤ normalizer (O : Set G)) (hOM : O ≤ M)
     (hS : fusionIsSylowIn f S O) (hSM : normalizer (S : Set G) ≤ M) : H ≤ M := by
@@ -153,7 +76,7 @@ theorem p65_le_of_normalizer_le {M H O S : Subgroup G} {p f : ℕ} (hp : p.Prime
   have hbot : IsPGroup p (⊥ : Subgroup G) := IsPGroup.of_card (n := 0) (by simp)
   obtain ⟨c, hc, hTc⟩ := CFSG.Goldschmidt.G310.exists_conj_of_invariant_sylows
     hp hf hbot hOp bot_le hS hT bot_le bot_le
-  have hn := p65_mem_normalizer_of_map_eq hTc
+  have hn := AGLEmbedding.inv_mul_mem_normalizer_of_map_conj_eq hTc
   have := M.mul_mem (hOM (mem_inf.mp hc).1) (hSM hn)
   simpa using this
 
@@ -196,7 +119,7 @@ theorem p65_primeCore_le_of_rank_three {p : ℕ} {P : Sylow p G} {M : Subgroup G
   obtain ⟨E, hEQ, hEa, hEc⟩ :=
     CFSG.LocalAnalysis.RankThreeTheoremC.exists_isElemAbelian_of_le_pRank hprime hQrk
   have hE3 : 3 ≤ Open.pRank p E :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.le_pRank_of_isElemAbelian hprime le_rfl hEa hEc
+    GLTheoremA.S11.y10xE_le_pRank hprime le_rfl hEa hEc
   obtain ⟨U, hUE, hUa, hUc⟩ := CFSG.LocalAnalysis.RankThreeTheoremC.exists_isElemAbelian_of_le_pRank
     hprime (k := 2) (by omega : 2 ≤ Open.pRank p E)
   refine p65_le_of_plane_centralizers_le hprime hUa hUc ?_
@@ -232,7 +155,7 @@ theorem p65_d1Local_of_le {p : ℕ} {P : Sylow p G} {M : Subgroup G} (hS : Situa
   obtain ⟨E, hEFh, hEa, hEc⟩ :=
     CFSG.LocalAnalysis.RankThreeTheoremC.exists_isElemAbelian_of_le_pRank hf h3
   have hE3 : 3 ≤ Open.pRank f E :=
-    CFSG.LocalAnalysis.RankThreeTheoremC.le_pRank_of_isElemAbelian hf le_rfl hEa hEc
+    GLTheoremA.S11.y10xE_le_pRank hf le_rfl hEa hEc
   have hEM' : E ≤ M' :=
     le_normalizer.trans ((CFSG.AGLEmbeddingD2.normalizer_le_glbCore f 2 (hEFh.trans hle)
       (by omega)).trans hcore')

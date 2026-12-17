@@ -74,7 +74,7 @@ theorem isCoatom_stabilizer_of_cover {G X : Type*} [Group G] [MulAction G X] (x�
     apply hg
     have : g ∈ MulAction.stabilizer G x₀ := by rw [h]; exact Subgroup.mem_top g
     exact this
-  · obtain ⟨m, hmM, hmS⟩ := IsConcreteLE.exists_of_lt hM
+  · obtain ⟨m, hmM, hmS⟩ := exists_mem_notMem_of_lt hM
     have hm : m • x₀ ≠ x₀ := fun h => hmS h
     obtain ⟨r, hr, h, hh, hmr⟩ := hcov m hm
     have hs : (h * r)⁻¹ * m ∈ MulAction.stabilizer G x₀ := by

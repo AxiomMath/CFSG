@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.K37HBQuot
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.ChevStrongD4
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds
 public import CFSG.LocalAnalysis.RankThreeUC.K37HDefs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -12,20 +13,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC.S15.K37H
 open CFSG.Open CFSG.LocalAnalysis.RankThreeUC.S15.K37 CFSG.LocalAnalysis.GLTheoremB
   CFSG.HardMathSupport.Solomon.LocalBalance CFSG.HardMathSupport.Dickson.I271
   CFSG.Yardstones.Md0ec50421ce4
-
-private theorem card_of_isLTwoTwentySeven' {X : Type} [Group X]
-    (h : CFSG.HardMathSupport.Solomon.Coordinator.IsLTwoTwentySeven X) : Nat.card X = 9828 := by
-  obtain ⟨F, _, _, hF, ⟨e⟩⟩ := h
-  rw [Nat.card_congr e.toEquiv,
-    CFSG.Open.StatedAPI.card_statedProj_statedSL_two_of_odd (by rw [hF]; decide), hF]
-  norm_num
-
-private theorem primePower_card_three {q : TauCeti.PrimePower} (h : q.card = 3) : q.p = 3 := by
-  rw [TauCeti.PrimePower.card_def] at h
-  have hpe : q.p ∣ 3 := by
-    rw [← h]
-    exact dvd_pow_self _ q.exponent_pos.ne'
-  exact (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_three).1 hpe
 
 theorem k37b_rest_of_chevStrong (hC : ChevStrong 3) {X : Type} [Group X] [Finite X]
     {K E S : Subgroup X} (h : K37Setting X K E S) (h3 : 3 ∣ Nat.card K)
@@ -36,9 +23,9 @@ theorem k37b_rest_of_chevStrong (hC : ChevStrong 3) {X : Type} [Group X] [Finite
   have eZ : (↥K ⧸ Subgroup.center ↥K) ≃* (↥K' ⧸ Subgroup.center ↥K') :=
     QuotientGroup.congr _ _ φ (Subgroup.map_center_eq φ)
   refine hback (hC Y K' B' ⟨Nat.prime_three, by norm_num, hcore, hcomp, hB, hBN,
-    CFSG.HardMathSupport.Dickson.I271.isChevSimple_of_mulEquiv eZ hchev⟩ ?_)
+    GLTheoremA.I141F.isChevSimple_congr' eZ hchev⟩ ?_)
   rintro ⟨-, ⟨hL27, -⟩ | ⟨-, h3'⟩⟩
-  · exact hord ((Nat.card_congr eZ.toEquiv).trans (card_of_isLTwoTwentySeven' hL27))
+  · exact hord ((Nat.card_congr eZ.toEquiv).trans (HardMathSupport.Dickson.DefCharOuter.Export.Sporth.card_of_isLTwoTwentySeven hL27))
   · omega
 
 section Holds
@@ -53,7 +40,7 @@ theorem k37Rest₅_holds : K37Rest₅ := by
   refine k37b_rest_of_chevStrong (chevStrong_holds 3) h h3 (Or.inl ⟨.lie d, ?_, ⟨e⟩⟩) ?_
   · show d.1.characteristic = 3
     rw [hd, TauCeti.LieTypeIndex.characteristic_twistedA]
-    exact primePower_card_three hqc
+    exact p_eq_three_of_card hqc
   · rw [CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds d _ ⟨e⟩, hd]
     simp only [CFSG.HardMathSupport.Solomon.Coordinator.I1420.lieOrderFormula, hqc]
     decide +kernel
@@ -65,7 +52,7 @@ theorem k37Rest₇_holds : K37Rest₇ := by
   refine k37b_rest_of_chevStrong (chevStrong_holds 3) h h3 (Or.inl ⟨.lie d, ?_, ⟨e⟩⟩) ?_
   · show d.1.characteristic = 3
     rw [hd, TauCeti.LieTypeIndex.characteristic_G2]
-    exact primePower_card_three hqc
+    exact p_eq_three_of_card hqc
   · rw [CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds d _ ⟨e⟩, hd]
     simp only [CFSG.HardMathSupport.Solomon.Coordinator.I1420.lieOrderFormula, hqc]
     decide +kernel

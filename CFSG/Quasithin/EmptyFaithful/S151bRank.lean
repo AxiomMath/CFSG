@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.B2FactorizationBridge
 public import CFSG.Quasithin.Background.D2Tools
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Quasithin.Background.B1Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -16,9 +17,6 @@ open scoped Pointwise
 section Elementary
 
 variable {G : Type} [Group G]
-
-theorem isElemAbelian_zpowers151b {x : G} (hx : x ^ 2 = 1) :
-    IsElemAbelian 2 (Subgroup.zpowers x) := CFSG.Open.isElemAbelian_zpowers hx
 
 theorem card_sup_mul_card_inf_of_commute151b [Finite G] (L R : Subgroup G)
     (hc : ∀ x ∈ L, ∀ y ∈ R, x * y = y * x) :
@@ -71,14 +69,6 @@ section Counting
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem card_le_two_pow_pRank151b {E H : Subgroup G} (hEH : E ≤ H) (hE : IsElemAbelian 2 E) :
-    Nat.card E ≤ 2 ^ CFSG.Open.pRank 2 H := by
-  have hp : IsPGroup 2 E := fun x => ⟨1, Subtype.ext (by simpa using hE.2 x x.2)⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hp
-  have := le_pRank Nat.prime_two hEH hE hk
-  rw [hk]
-  exact Nat.pow_le_pow_right (by norm_num) this
-
 theorem inf_centralizer_le_of_corank_one151b {T V A : Subgroup G} (hV : IsElemAbelian 2 V)
     (hVT : V ≤ T) (hJ : thompsonJ T ≤ Subgroup.centralizer (V : Set G))
     (hA : IsElemAbelianCorank T 1 A) (hA1 : ¬ A ≤ Subgroup.centralizer (V : Set G)) :
@@ -105,7 +95,7 @@ theorem inf_centralizer_le_of_corank_one151b {T V A : Subgroup G} (hV : IsElemAb
   obtain ⟨c, hc⟩ := Subgroup.card_dvd_of_le hAB
   have hApos : 0 < Nat.card A := Nat.card_pos
   have hcard := hA.2.2
-  have hle := card_le_two_pow_pRank151b hBT hBE
+  have hle := VolI.E54.card_le_two_pow_pRank_of_le hBT hBE
   have hc2 : c = 2 := by
     have h1 : Nat.card A * c ≤ Nat.card A * 2 := by
       rw [← hc]
@@ -132,10 +122,10 @@ theorem card_mul_le_of_corank_one151b {T V A : Subgroup G} (hV : IsElemAbelian 2
   set C : Subgroup G := A ⊓ Subgroup.centralizer (V : Set G) with hC
   have hcomm : ∀ c ∈ C, ∀ v ∈ V, c * v = v * c := fun c hc v hv =>
     (Subgroup.mem_centralizer_iff.mp hc.2 v hv).symm
-  have hCE : IsElemAbelian 2 C := isElemAbelian_mono151 inf_le_left hA.2.1
+  have hCE : IsElemAbelian 2 C := HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le inf_le_left hA.2.1
   have hBE : IsElemAbelian 2 (C ⊔ V) := isElemAbelian_sup_of_commute151b hCE hV hcomm
   have hBT : C ⊔ V ≤ T := sup_le (inf_le_left.trans hA.1) hVT
-  have hle := card_le_two_pow_pRank151b hBT hBE
+  have hle := VolI.E54.card_le_two_pow_pRank_of_le hBT hBE
   have hcard := hA.2.2
   have hprod := (card_sup_mul_card_inf_of_commute151b C V hcomm).1
   have hinf : C ⊓ V = V ⊓ A := by
@@ -245,7 +235,7 @@ theorem commSeries_three_eq_bot_of_card_le_four151b {W : Type*} [CommGroup W] [F
     have hbot : E = ⊥ := Subgroup.card_eq_one.mp hE1
     subst hbot
     have h1 : commSub (⊤ : Subgroup W) (⊥ : Subgroup (MulAut W)) = ⊥ :=
-      commSub_eq_bot_iff.mpr (by simp [B1.fixV_bot])
+      commSub_eq_bot_iff.mpr (by simp [S146zU.UF0.fixV_bot])
     show commSub (commSub (commSub ⊤ ⊥) ⊥) ⊥ = ⊥
     rw [h1, commSub_bot_left, commSub_bot_left]
   ·

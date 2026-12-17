@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.Bal207.LocalBalU62Base
+import CFSG.Init.Core
 
 public section
 
@@ -41,10 +42,6 @@ theorem planeVec_other {i j n l : Fin 6} (hi : l ≠ i) (hj : l ≠ j) (hn : l �
     planeVec i j n α β l = 1 := by
   simp [planeVec, Pi.mulSingle_eq_of_ne hi, Pi.mulSingle_eq_of_ne hj, Pi.mulSingle_eq_of_ne hn]
 
-theorem exists_fourth (i j n : Fin 6) : ∃ l : Fin 6, l ≠ i ∧ l ≠ j ∧ l ≠ n := by
-  revert i j n
-  decide
-
 section Plane
 
 variable (h : UnitaryFieldData 2 1 K)
@@ -76,7 +73,7 @@ theorem planeHom_injective {i j n : Fin 6} (hij : i ≠ j) (hin : i ≠ n) (hjn 
   rintro ⟨α, β⟩ hp
   rw [MonoidHom.mem_ker, planeHom_apply, diagP_eq_one_iff] at hp
   obtain ⟨c, hc⟩ := hp
-  obtain ⟨l, hli, hlj, hln⟩ := exists_fourth i j n
+  obtain ⟨l, hli, hlj, hln⟩ := exists_ne_ne_ne i j n
   have hc1 : c = 1 := by
     have := hc l
     rw [planeVec_other hli hlj hln] at this
@@ -103,8 +100,8 @@ theorem plane_pow_three (i j n : Fin 6) (m : plane h i j n) : m ^ 3 = 1 := by
   change (planeHom h i j n p) ^ 3 = 1
   rw [← map_pow]
   have : p ^ 3 = 1 :=
-    Prod.ext (by simpa using u62lb_units_pow_three h p.1)
-      (by simpa using u62lb_units_pow_three h p.2)
+    Prod.ext (by simpa using Foote.E27.Uni.unit_cube h p.1)
+      (by simpa using Foote.E27.Uni.unit_cube h p.2)
   rw [this, map_one]
 
 theorem mem_plane_iff (i j n : Fin 6) (m : primeFormP h (idGram K 6)) :
@@ -121,13 +118,6 @@ theorem diagP_comm (μ ν : Fin 6 → Kˣ) (hμ : ∏ i, μ i = 1) (hν : ∏ i,
   rw [diagP_mul, diagP_mul]
   congr 1
   exact mul_comm μ ν
-
-theorem u62lb_finite : Finite (primeFormP h (idGram K 6)) := by
-  have := h.finite
-  have : Finite (GL (Fin 6) K) :=
-    Finite.of_injective (fun g : GL (Fin 6) K => (g : Matrix (Fin 6) (Fin 6) K))
-      Units.val_injective
-  infer_instance
 
 @[expose] def TorusInv (N : Subgroup (primeFormP h (idGram K 6))) : Prop :=
   ∀ (μ : Fin 6 → Kˣ) (hμ : ∏ i, μ i = 1), ∀ x ∈ N, diagP h μ hμ * x * (diagP h μ hμ)⁻¹ ∈ N

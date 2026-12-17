@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotStep3Normalize
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotStep3Lift
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotMainRows
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueRowsGeneration
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -54,7 +55,7 @@ theorem perfectCore_centralizer_map_fixedFieldInclusion_leviTorus_E6 {K₂ : Typ
     F4Pilot.perfectCore_inf_centralizer_eq_map (map_subtype_le T₂), hT] at h
   rw [levi_adjDatumE6_eq]
   apply Subgroup.map_injective (adjointGroup .E6 K₂).subtype_injective
-  rw [h, subgroupOf_map_subtype, inf_of_le_left (rootSpan_le_adjointGroup_E6 _)]
+  rw [h, subgroupOf_map_subtype, inf_of_le_left (RankThree.Lattice.e6RootSpan_le_adjointGroup _)]
 
 end Model
 
@@ -73,7 +74,7 @@ theorem le_iSup_perfectCore_of_mem_normalizer_E6_cover (hset : StandardSetting G
     (eM : M ⧸ center M ≃* adjointGroup .E6 K₂) (htM : t ∈ normalizer (M : Set G)) :
     M ≤ ⨆ J : {J : Finset (Fin (Tag.rank .E6)) // J.card ≤ 2},
       perfectCore (M ⊓ centralizer (modelToG e (leviTorus (fixSubfield σ) J.1) : Set G)) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hk
+  have := finite_of_card_eq_two_pow hk
   have : Finite (adjointGroup .E6 K₂) := by
     have : Finite (ModGL Tag.E6 K₂) := finite_modGL
     infer_instance
@@ -108,7 +109,7 @@ theorem le_iSup_perfectCore_of_mem_normalizer_E6_cover (hset : StandardSetting G
           (QuotientGroup.mk' (center M)) : Subgroup (M ⧸ center M)) : Set (M ⧸ center M))) =
         (CFSG.LieType.CurtisTits.levi (adjDatumE6 K₂).rootGroup J.1).map Φ.toMonoidHom := by
       intro J
-      rw [hTπ, ← F4Pilot.map_centralizer_mulEquiv, ← CFSG.Quasithin.map_perfectCore,
+      rw [hTπ, ← map_centralizer_tri, ← CFSG.Quasithin.map_perfectCore,
         perfectCore_centralizer_map_fixedFieldInclusion_leviTorus_E6 σ hq J.2]
     simp_rw [h1]
     rw [← Subgroup.map_iSup, iSup_levi_adjDatumE6_eq_top, ← MonoidHom.range_eq_map,

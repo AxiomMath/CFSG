@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.FixVLattice
 public import CFSG.Quasithin.Background.FixVZPowersMem
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -37,23 +38,6 @@ theorem fixV_sup_le_cF {A : Subgroup (MulAut Y)} {E : Subgroup Y}
   · intro y hy a ha
     exact E.mul_mem (hEA a ha y hy) (E.inv_mem hy)
 
-theorem mem_fixV_iff_le_stabilizer {B : Subgroup (MulAut Y)} {y : Y} :
-    y ∈ fixV B ↔ B ≤ MulAction.stabilizer (MulAut Y) y :=
-  ⟨fun h _ hx => MulAction.mem_stabilizer_iff.mpr (h _ hx),
-    fun h _ hx => MulAction.mem_stabilizer_iff.mp (h hx)⟩
-
-theorem fixV_sup (B₁ B₂ : Subgroup (MulAut Y)) : fixV (B₁ ⊔ B₂) = fixV B₁ ⊓ fixV B₂ :=
-  CFSG.Quasithin.FixVLat.fixV_sup_eq B₁ B₂
-
-theorem fixV_bot : fixV (⊥ : Subgroup (MulAut Y)) = ⊤ := by
-  ext y
-  rw [mem_fixV_iff_le_stabilizer]
-  simp
-
-theorem mem_fixV_zpowers {b : MulAut Y} {y : Y} :
-    y ∈ fixV (Subgroup.zpowers b) ↔ b y = y :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
 theorem card_sup_mul_card_inf [Finite Y] (H K : Subgroup Y) :
     Nat.card ↥(H ⊔ K) * Nat.card ↥(H ⊓ K) = Nat.card H * Nat.card K := by
   have h1 : K.relIndex (K ⊔ H) * Nat.card ↥(K ⊓ (K ⊔ H)) = Nat.card ↥(K ⊔ H) :=
@@ -63,19 +47,6 @@ theorem card_sup_mul_card_inf [Finite Y] (H K : Subgroup Y) :
   rw [sup_comm, inf_comm, ← h1, ← h2]
   ring
 
-theorem two_mul_card_le_of_lt {G : Type*} [Group G] [Finite G] {H K : Subgroup G} (h : H < K) :
-    2 * Nat.card H ≤ Nat.card K := by
-  have h1 : H.relIndex K * Nat.card ↥(H ⊓ K) = Nat.card K := Subgroup.relIndex_mul_card H K
-  rw [inf_eq_left.mpr h.le] at h1
-  have h2 : H.relIndex K ≠ 1 := fun h3 => h.not_ge (Subgroup.relIndex_eq_one.mp h3)
-  have h3 : H.relIndex K ≠ 0 := by
-    intro h0
-    rw [h0, zero_mul] at h1
-    exact (Nat.card_pos (α := K)).ne h1
-  have h4 : 2 ≤ H.relIndex K := by omega
-  calc 2 * Nat.card H ≤ H.relIndex K * Nat.card H := Nat.mul_le_mul_right _ h4
-    _ = Nat.card K := h1
-
 theorem card_le_two_mul_card_inf [Finite Y] (K : Subgroup Y) (b : MulAut Y) (c : Y)
     (h : ∀ k ∈ K, b k * k⁻¹ = 1 ∨ b k * k⁻¹ = c) :
     Nat.card K ≤ 2 * Nat.card ↥(K ⊓ fixV (Subgroup.zpowers b)) := by
@@ -83,7 +54,7 @@ theorem card_le_two_mul_card_inf [Finite Y] (K : Subgroup Y) (b : MulAut Y) (c :
     rw [map_mul, mul_inv, mul_mul_mul_comm]
   have hker : δ.ker ⊓ K = K ⊓ fixV (Subgroup.zpowers b) := by
     ext y
-    rw [Subgroup.mem_inf, Subgroup.mem_inf, mem_fixV_zpowers, MonoidHom.mem_ker, and_comm]
+    rw [Subgroup.mem_inf, Subgroup.mem_inf, mem_fixV_zpowers_iff_apply, MonoidHom.mem_ker, and_comm]
     refine and_congr_right fun _ => ?_
     simp [δ, mul_inv_eq_one]
   have h1 : δ.ker.relIndex K * Nat.card ↥(δ.ker ⊓ K) = Nat.card K :=
@@ -117,7 +88,7 @@ theorem card_le_mul_card_inf_fixV [Finite Y] (D : Subgroup Y) (c : Y) :
       obtain ⟨B', hB'mem, hB'max⟩ :=
         (Set.toFinite {C : Subgroup (MulAut Y) | C < B}).exists_maximal hne
       have hlt : B' < B := hB'mem
-      obtain ⟨b, hbB, hbB'⟩ := IsConcreteLE.exists_of_lt hlt
+      obtain ⟨b, hbB, hbB'⟩ := exists_mem_notMem_of_lt hlt
       have hsup : B' ⊔ Subgroup.zpowers b = B := by
         by_contra hne2
         have hle : B' ⊔ Subgroup.zpowers b ≤ B :=
@@ -131,7 +102,7 @@ theorem card_le_mul_card_inf_fixV [Finite Y] (D : Subgroup Y) (c : Y) :
       have hstep := card_le_two_mul_card_inf (D ⊓ fixV B') b c
         (fun k hk => hB b hbB k hk.1)
       have hKeq : D ⊓ fixV B' ⊓ fixV (Subgroup.zpowers b) = D ⊓ fixV B := by
-        rw [inf_assoc, ← fixV_sup, hsup]
+        rw [inf_assoc, ← RankThree.S4Free.Stell.fixV_sup_eq_inf, hsup]
       rw [hKeq] at hstep
       calc Nat.card D ≤ Nat.card B' * Nat.card ↥(D ⊓ fixV B') := ih'
         _ ≤ Nat.card B' * (2 * Nat.card ↥(D ⊓ fixV B)) := Nat.mul_le_mul_left _ hstep

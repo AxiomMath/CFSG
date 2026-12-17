@@ -41,7 +41,7 @@ theorem le_centralizer_of_eq_bot {S B : Subgroup Q} {z : Q}
   have hYn : ∀ g ∈ B ⊔ S, ∀ y ∈ B, g * y * g⁻¹ ∈ B := fun g hg y hy =>
     (Subgroup.mem_normalizer_iff.mp (hΓN hg) y).mp hy
   obtain ⟨π, hπB, hπk⟩ :=
-    CFSG.RankThree.PartOne.TerminalPerm.exists_pi_of_equiv eB le_sup_left hYn
+    OddStandard.Seitz77.exists_perm_hom_of_equiv_alt eB le_sup_left hYn
   have hΓ := card_sup_eq hS hS16 hQ hB
   have hr120 : Nat.card π.range ∣ 120 := by
     have h := Subgroup.card_subgroup_dvd_card π.range

@@ -17,22 +17,13 @@ structure HForm (h : W → W → F4) : Prop where
   swap : ∀ x y, h y x = (h x y) ^ 2
   nondeg : ∀ x, (∀ y, h x y = 0) → x = 0
 
-private theorem sq_sq' : ∀ c : F4, (c ^ 2) ^ 2 = c := by decide
-
-private theorem sq_add' : ∀ a b : F4, (a + b) ^ 2 = a ^ 2 + b ^ 2 := by decide
-
-private theorem norm_eq : ∀ c : F4, c ^ 2 = c → c ≠ 1 → c = 0 := by decide
-
-private theorem polar_key : ∀ a : F4, a + a ^ 2 = 0 → F4.ω ^ 2 * a + F4.ω * a ^ 2 = 0 → a = 0 := by
-  decide
-
 namespace HForm
 
 variable {h : W → W → F4} (hh : HForm h)
 include hh
 
 theorem add_right (x y y' : W) : h x (y + y') = h x y + h x y' := by
-  rw [hh.swap (y + y') x, hh.add_left, sq_add', ← hh.swap y x, ← hh.swap y' x]
+  rw [hh.swap (y + y') x, hh.add_left, Monster.B.Classical.ThreePlane.sq_add_F4, ← hh.swap y x, ← hh.swap y' x]
 
 theorem smul_right (c : F4) (x y : W) : h x (c • y) = c ^ 2 * h x y := by
   rw [hh.swap (c • y) x, hh.smul_left, mul_pow, ← hh.swap y x]
@@ -104,7 +95,7 @@ theorem exists_unit_perp {k : ℕ} (hk : k < 6) (b : Fin k → W)
   by_contra hne
   simp only [not_exists, not_and] at hne
   have hiso : ∀ x, (∀ i, h x (b i) = 0) → h x x = 0 :=
-    fun x hx => norm_eq _ (hh.self_sq x) (hne x hx)
+    fun x hx => SeitzReduction.LinearPilot.f4_eq_zero_of_sq_eq _ (hh.self_sq x) (hne x hx)
   obtain ⟨x0, hx00, hx0⟩ := hh.exists_perp_ne_zero hk b
   apply hx00
   apply hh.nondeg

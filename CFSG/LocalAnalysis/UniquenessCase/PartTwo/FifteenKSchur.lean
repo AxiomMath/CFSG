@@ -7,6 +7,7 @@ import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Mult
 import CFSG.LieType.Steinberg.CentralExt.MultiplierCongr
 import CFSG.LieType.Steinberg.CentralExt.PSLMultiplier
 public import CFSG.Open.GriessSchurMultipliersMilestoneDefs
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -16,19 +17,9 @@ open CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open CFSG.GH74.GLS.Stage2.Signalizer
 open CFSG.Alternating.Multipliers CFSG.RankThree.PerfectCover
 
-private theorem s15k_schur_quasisimple {X : Type} [Group X] (hq : CFSG.Open.IsQuasisimple X) :
-    CFSG.IsQuasisimple X :=
-  ((CFSG.Foundations.SteinbergCA.quasisimple_iff X).2.2.1).mpr hq
-
 private theorem s15k_schur_odd_dvd_six {m : ℕ} (hd : m ∣ 6) (ho : Odd m) : m = 1 ∨ m = 3 := by
   have hle : m ≤ 6 := Nat.le_of_dvd (by norm_num) hd
   interval_cases m <;> first | omega | (exfalso; revert hd ho; decide)
-
-private theorem s15k_schur_isAlt_of_center_bot {X : Type} [Group X] {n : ℕ} (hc : center X = ⊥)
-    (h : UC22.IsAlt (X ⧸ center X) n) : UC22.IsAlt X n := by
-  obtain ⟨e⟩ := h
-  exact ⟨(QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hc.symm)).trans
-    e⟩
 
 private theorem s15k_schur_isLn_of_center_bot {X : Type} [Group X] {n a : ℕ} (hc : center X = ⊥)
     (h : IsLn (X ⧸ center X) n a) : IsLn X n a :=
@@ -38,7 +29,7 @@ private theorem s15k_schur_isLn_of_center_bot {X : Type} [Group X] {n a : ℕ} (
 theorem s15k_schur_alt_six {X : Type} [Group X] [Finite X]
     (hq : CFSG.Open.IsQuasisimple X) (hodd : Odd (Nat.card (center X)))
     (h : UC22.IsAlt (X ⧸ center X) 6) : UC22.IsAlt X 6 ∨ F08.IsA6Z3 X := by
-  have hq' := s15k_schur_quasisimple hq
+  have hq' := Quasithin.E2.isQuasisimple_of_open hq
   obtain ⟨e⟩ := h
   have hd := Ivk8.card_center_dvd_of_alt hq' (n := 6) (by norm_num) e
   rw [(hopfMultiplier_alternatingGroup_six).2] at hd
@@ -49,7 +40,7 @@ theorem s15k_schur_alt_six {X : Type} [Group X] [Finite X]
 theorem s15k_schur_alt_seven {X : Type} [Group X] [Finite X]
     (hq : CFSG.Open.IsQuasisimple X) (hodd : Odd (Nat.card (center X)))
     (h : UC22.IsAlt (X ⧸ center X) 7) : UC22.IsAlt X 7 ∨ F08.IsA7Z3 X := by
-  have hq' := s15k_schur_quasisimple hq
+  have hq' := Quasithin.E2.isQuasisimple_of_open hq
   obtain ⟨e⟩ := h
   have hd := Ivk8.card_center_dvd_of_alt hq' (n := 7) (by norm_num) e
   rw [(hopfMultiplier_alternatingGroup_seven).2] at hd
@@ -59,7 +50,7 @@ theorem s15k_schur_alt_seven {X : Type} [Group X] [Finite X]
 
 theorem s15k_schur_alt_eight {X : Type} [Group X] [Finite X] (hq : CFSG.Open.IsQuasisimple X)
     (hodd : Odd (Nat.card (center X))) (h : UC22.IsAlt (X ⧸ center X) 8) : UC22.IsAlt X 8 := by
-  have hq' := s15k_schur_quasisimple hq
+  have hq' := Quasithin.E2.isQuasisimple_of_open hq
   obtain ⟨e⟩ := h
   have hd := Ivk8.card_center_dvd_of_alt hq' (n := 8) (by norm_num) e
   rw [card_hopfMultiplier_alternatingGroup (le_refl 8)] at hd
@@ -87,7 +78,7 @@ theorem s15k_schur_hopf_l5 {Y : Type} [Group Y] (hY : IsLn Y 5 1) :
 
 theorem s15k_schur_l5 {X : Type} [Group X] [Finite X] (hq : CFSG.Open.IsQuasisimple X)
     (h : IsLn (X ⧸ center X) 5 1) : IsLn X 5 1 := by
-  have hq' := s15k_schur_quasisimple hq
+  have hq' := Quasithin.E2.isQuasisimple_of_open hq
   have hc : center X = ⊥ :=
     Odd87.center_eq_bot_of_hopf_subsingleton hq' (MulEquiv.refl _) (s15k_schur_hopf_l5 h)
   exact s15k_schur_isLn_of_center_bot hc h

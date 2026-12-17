@@ -8,30 +8,15 @@ import Mathlib.Algebra.Order.BigOperators.Group.Finset
 import Mathlib.Data.List.Nodup
 import Mathlib.Tactic.Positivity
 import Mathlib.Tactic.Ring
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Core
 
 public section
 
 namespace CFSG.Certificates.DceLoop
 
 open CFSG.KC.Loop
-
-theorem strictN_eq (v : ℕ) (k : ℕ → ℕ) : strictN v k = k v := by
-  cases v <;> rfl
-
-theorem band_iff (a b : Bool) :
-    Bool.rec (motive := fun _ => Bool) false b a = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> decide
-
-theorem bor_iff (a b : Bool) :
-    Bool.rec (motive := fun _ => Bool) b true a = true ↔ a = true ∨ b = true := by
-  cases a <;> cases b <;> decide
-
-theorem bnot_iff (b : Bool) : Bool.rec (motive := fun _ => Bool) true false b = true ↔ b = false := by
-  cases b <;> decide
-
-theorem brec_true {α : Sort*} (a b : α) : Bool.rec (motive := fun _ => α) a b true = b := rfl
-
-theorem brec_false {α : Sort*} (a b : α) : Bool.rec (motive := fun _ => α) a b false = a := rfl
 
 @[expose] noncomputable def bitsG (J o x : ℕ) : ℕ :=
   Nat.land (Nat.shiftRight J o) (Nat.sub (Nat.shiftLeft (nat_lit 1) x) (nat_lit 1))
@@ -47,27 +32,6 @@ theorem bitsG_lt (J o x : ℕ) : bitsG J o x < 2 ^ x := by
 
 @[expose] noncomputable def byteG (x i : ℕ) : ℕ :=
   Nat.land (Nat.shiftRight x (Nat.mul (nat_lit 8) i)) (nat_lit 255)
-
-theorem land_low (x k : ℕ) : x &&& (2 ^ k - 1) = x % 2 ^ k := Nat.and_two_pow_sub_one_eq_mod x k
-
-theorem lor_shl_mod (a b k : ℕ) : (a ||| b <<< k) % 2 ^ k = a % 2 ^ k := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.testBit_mod_two_pow, Nat.testBit_mod_two_pow, Nat.testBit_or, Nat.testBit_shiftLeft]
-  by_cases hi : i < k
-  · simp [hi]
-  · simp [hi]
-
-theorem lor_shl_shr (a b k : ℕ) : (a ||| b <<< k) >>> k = (a >>> k) ||| b := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  rw [Nat.testBit_shiftRight, Nat.testBit_or, Nat.testBit_or, Nat.testBit_shiftLeft,
-    Nat.testBit_shiftRight]
-  simp
-
-theorem le_lor_right (a b : ℕ) : b ≤ a ||| b := by
-  rw [Nat.lor_comm]
-  exact Nat.left_le_or
 
 @[expose] noncomputable def cntStep (ok : ℕ → ℕ → Bool) (adv : ℕ → ℕ) (ih : ℕ → ℕ → ℕ) (J S : ℕ) :
     ℕ :=
@@ -93,13 +57,13 @@ theorem cntInner_ok (ok : ℕ → ℕ → Bool) (adv : ℕ → ℕ) (a : ℕ) : 
   | n + 1, J, S, h => by
     change CntOK ok a (cntStep ok adv (cntInner ok adv n) J S)
     unfold cntStep
-    rw [strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     apply cntInner_ok ok adv a n
     cases hc : Bool.rec (motive := fun _ => Bool) false (ok (Nat.sub S (nat_lit 1)) J)
         (Nat.blt (nat_lit 0) S)
     · intro k _ hk
       exact absurd hk (Nat.not_lt_zero _)
-    · rw [band_iff, Nat.blt_eq] at hc
+    · rw [bAnd_eq_true, Nat.blt_eq] at hc
       intro k hak hk
       change k + 1 < S + 1 at hk
       rcases Nat.lt_succ_iff_lt_or_eq.mp hk with hk | hk
@@ -117,7 +81,7 @@ theorem cntRun_ok (ok : ℕ → ℕ → Bool) (adv : ℕ → ℕ) (cm cs a : ℕ
   | C :: Cs, S, h => by
     change CntOK ok a (strictN (cntInner ok adv (Nat.land C cm) (Nat.shiftRight C cs) S)
       (cntRun ok adv cm cs Cs))
-    rw [strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     exact cntRun_ok ok adv cm cs a Cs _ (cntInner_ok ok adv a _ _ _ h)
 
 theorem cntRun_spec {ok : ℕ → ℕ → Bool} {adv : ℕ → ℕ} {cm cs a n : ℕ} {Cs : List ℕ}
@@ -145,8 +109,6 @@ theorem cntRun_spec {ok : ℕ → ℕ → Bool} {adv : ℕ → ℕ} {cm cs a n :
   S = 0 ∨ ∃ L : List ℕ, (∀ q ∈ L, q < m ∧ 0 < get q ∧ get q ≤ S >>> 20) ∧
     L.Pairwise (fun a b => get b < get a) ∧ S % 2 ^ 20 ≤ L.length + 1
 
-theorem m20_eq : (1048575 : ℕ) = 2 ^ 20 - 1 := rfl
-
 theorem sortOne_inv (get : ℕ → ℕ) (m q S : ℕ) (h : SortInv get m S) :
     SortInv get m (Bool.rec (motive := fun _ => ℕ) (nat_lit 0)
       (Nat.lor (Nat.succ (Nat.land S (nat_lit 1048575))) (Nat.shiftLeft (get q) (nat_lit 20)))
@@ -158,7 +120,7 @@ theorem sortOne_inv (get : ℕ → ℕ) (m q S : ℕ) (h : SortInv get m S) :
       (Bool.rec (motive := fun _ => Bool) false
         (Nat.blt (Nat.shiftRight S (nat_lit 20)) (get q)) (Nat.blt q m)) (Nat.blt (nat_lit 0) S)
   · exact Or.inl rfl
-  rw [band_iff, band_iff, Nat.blt_eq, Nat.blt_eq, Nat.blt_eq] at hc
+  rw [bAnd_eq_true, bAnd_eq_true, Nat.blt_eq, Nat.blt_eq, Nat.blt_eq] at hc
   obtain ⟨hS, hq, hv⟩ := hc
   change S >>> 20 < get q at hv
   rcases h with h | ⟨L, hL, hP, hc⟩
@@ -189,7 +151,7 @@ theorem sortInner_inv (get : ℕ → ℕ) (qb m : ℕ) : ∀ (n J S : ℕ), Sort
       (fun _ ih2 J S => sortStep get qb m ih2 J S) n) J S)
     unfold sortStep
     dsimp only
-    rw [strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     exact sortInner_inv get qb m n _ _ (sortOne_inv get m _ S h)
 
 theorem sortRun_inv (get : ℕ → ℕ) (qb m : ℕ) : ∀ (Cs : List ℕ) (S : ℕ), SortInv get m S →
@@ -199,7 +161,7 @@ theorem sortRun_inv (get : ℕ → ℕ) (qb m : ℕ) : ∀ (Cs : List ℕ) (S : 
     change SortInv get m (strictN (Nat.rec (motive := fun _ => ℕ → ℕ → ℕ) (fun _ S => S)
         (fun _ ih2 J S => sortStep get qb m ih2 J S)
         (Nat.land C (nat_lit 65535)) (Nat.shiftRight C (nat_lit 16)) S) (sortRun get qb m Cs))
-    rw [strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     exact sortRun_inv get qb m Cs _ (sortInner_inv get qb m _ _ _ h)
 
 theorem sortRun_spec {get : ℕ → ℕ} {qb m S1 : ℕ} {Cs : List ℕ} (h : sortRun get qb m Cs 1 = S1)
@@ -370,11 +332,11 @@ theorem covInner_inv {slot : ℕ → ℕ → ℕ → ℕ → Bool} {NO AL : ℕ}
     cases ha : aliveG AL D
     · rw [ha] at hnext
       dsimp only at hnext ⊢
-      rw [strictN_eq]
+      rw [KS.Ord.strictN_eqO]
       exact ih _ _ (hnext (fun hal => absurd ((aliveG_iff AL D).2 hal) (by rw [ha]; decide)))
     · rw [ha] at hnext
       dsimp only at hnext ⊢
-      rw [strictN_eq]
+      rw [KS.Ord.strictN_eqO]
       apply ih
       cases hs : slot D w (bitsG J (nat_lit 0) (nat_lit 21)) (bitsG J (nat_lit 21)
           (Bool.rec (motive := fun _ => ℕ) (nat_lit 0) (nat_lit 30)
@@ -391,7 +353,7 @@ theorem coverRun_inv {slot : ℕ → ℕ → ℕ → ℕ → Bool} {NO AL : ℕ}
     change CovInv slot NO AL (strictN (Nat.rec (motive := fun _ => ℕ → ℕ → ℕ) (fun _ S => S)
         (fun _ ih2 J S => covStep slot NO AL ih2 J S)
         (Nat.land C (nat_lit 65535)) (Nat.shiftRight C (nat_lit 16)) S) (coverRun slot NO AL Cs))
-    rw [strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     exact coverRun_inv hNO hNO0 Cs _ (covInner_inv hNO hNO0 _ _ _ h)
 
 theorem coverRun_spec {slot : ℕ → ℕ → ℕ → ℕ → Bool} {NO AL ND : ℕ} {Cs : List ℕ}
@@ -474,7 +436,7 @@ theorem sumAcc_spec (AL MD NORD : ℕ) : ∀ k, sumAcc AL MD NORD k = 0 ∨
       have hval : Bool.rec (motive := fun _ => Bool) false
           (Bool.rec (motive := fun _ => Bool) true false (Nat.beq k (nat_lit 0))) (aliveG AL k) =
             true ↔ AL.testBit k = true ∧ k ≠ 0 := by
-        rw [band_iff, bnot_iff, aliveG_iff]
+        rw [bAnd_eq_true, bNot_eq_true, aliveG_iff]
         refine and_congr_right fun _ => ⟨fun e2 e3 => ?_, fun e2 => ?_⟩
         · rw [e3] at e2
           exact absurd e2 (by decide)
@@ -489,7 +451,7 @@ theorem sumAcc_spec (AL MD NORD : ℕ) : ∀ k, sumAcc AL MD NORD k = 0 ∨
               (Nat.beq (Nat.mod NORD (mDG MD k)) (nat_lit 0)) (Nat.blt (nat_lit 0) (mDG MD k)))
             (Nat.blt (nat_lit 0) (2 + ∑ D ∈ aliveSet AL k, NORD / mDG MD D)) = true ↔
               0 < mDG MD k ∧ NORD % mDG MD k = 0 := by
-          rw [band_iff, band_iff, Nat.blt_eq, Nat.blt_eq, Nat.beq_eq]
+          rw [bAnd_eq_true, bAnd_eq_true, Nat.blt_eq, Nat.blt_eq, Nat.beq_eq]
           exact ⟨fun h => h.2, fun h => ⟨Nat.lt_of_lt_of_le Nat.zero_lt_two (Nat.le_add_right _ _), h⟩⟩
         by_cases hm : 0 < mDG MD k ∧ NORD % mDG MD k = 0
         · rw [hm2.2 hm]
@@ -527,7 +489,7 @@ theorem sumG_spec {AL MD ND NORD SUM : ℕ} (h : sumG AL MD ND NORD SUM = true) 
       (∀ D < ND, AL.testBit D = true → D ≠ 0 → 0 < mDG MD D ∧ mDG MD D ∣ NORD) ∧
       SUM = 1 + ∑ D ∈ aliveSet AL ND, NORD / mDG MD D := by
   unfold sumG at h
-  rw [band_iff, band_iff, aliveG_iff, Nat.blt_eq] at h
+  rw [bAnd_eq_true, bAnd_eq_true, aliveG_iff, Nat.blt_eq] at h
   obtain ⟨h0, hA, hr⟩ := h
   refine ⟨h0, by change AL < 1 <<< ND at hA; rw [Nat.shiftLeft_eq, Nat.one_mul] at hA; exact hA, ?_⟩
   rcases sumAcc_spec AL MD NORD ND with hz | ⟨hd, he⟩
@@ -535,7 +497,7 @@ theorem sumG_spec {AL MD ND NORD SUM : ℕ} (h : sumG AL MD ND NORD SUM = true) 
     rw [hz] at hr
     exact absurd hr Bool.false_ne_true
   · simp only [] at hr
-    rw [he, band_iff, Nat.beq_eq] at hr
+    rw [he, bAnd_eq_true, Nat.beq_eq] at hr
     refine ⟨hd, ?_⟩
     have := hr.2
     change 2 + _ - 1 = SUM at this
@@ -617,7 +579,7 @@ theorem factG_inv {Jf S : ℕ} (h : FInvG rk tk ak wk fr S) :
     rw [eI, eN]
     cases h1 : Bool.rec (motive := fun _ => Bool) false (rk (fr i)) (Nat.blt (nat_lit 0) (mkSG i nx))
     · exact Or.inl rfl
-    rw [band_iff] at h1
+    rw [bAnd_eq_true] at h1
     dsimp only
     cases h2 : Nat.beq (Nat.land Jf (nat_lit 3)) (nat_lit 0)
     · dsimp only
@@ -626,7 +588,7 @@ theorem factG_inv {Jf S : ℕ} (h : FInvG rk tk ak wk fr S) :
         cases h4 : Bool.rec (motive := fun _ => Bool) false (wk i Jf (fr i))
             (Nat.beq (Nat.land Jf (nat_lit 3)) (nat_lit 2))
         · exact Or.inl rfl
-        · rw [band_iff] at h4
+        · rw [bAnd_eq_true] at h4
           exact Or.inr ⟨_, rfl, h1.2, Or.inr (Or.inr ⟨rfl, Jf, h4.2⟩)⟩
       · dsimp only
         cases h4 : ak Jf (fr i)
@@ -670,7 +632,7 @@ theorem chunkG_inv : ∀ (n J S : ℕ), FInvG rk tk ak wk fr S →
           (ih (Nat.shiftRight J (Nat.add (nat_lit 12) L))))
         (Nat.land J (nat_lit 4095))) n (Nat.shiftRight J (Nat.add (nat_lit 12)
           (Nat.land J (nat_lit 4095))))))
-    rw [strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     exact chunkG_inv n _ _ (factG_inv h)
 
 theorem factsG_inv : ∀ (Cs : List ℕ) (S : ℕ), FInvG rk tk ak wk fr S →
@@ -679,7 +641,7 @@ theorem factsG_inv : ∀ (Cs : List ℕ) (S : ℕ), FInvG rk tk ak wk fr S →
   | C :: Cs, S, h => by
     change FInvG rk tk ak wk fr (strictN (chunkG (factG rk tk ak wk fr) C S)
       (factsG (factG rk tk ak wk fr) Cs))
-    rw [strictN_eq]
+    rw [KS.Ord.strictN_eqO]
     exact factsG_inv Cs _ (chunkG_inv _ _ _ h)
 
 theorem factsG_spec {Cs : List ℕ} {S1 NF : ℕ}
@@ -810,7 +772,7 @@ theorem walkG_spec (isN isUL : ℕ → Bool) (nst : ℕ → ℕ → ℕ) (stp : 
           true (Nat.beq (n - (k + 1)) ft)
       · exact Or.inl rfl
       · dsimp only
-        rw [strictN_eq]
+        rw [KS.Ord.strictN_eqO]
         apply ext _ _ _ (ih _ _)
         refine Or.inr ⟨hN, _, _, _, rfl, ?_⟩
         cases ho : Nat.beq (n - (k + 1)) ft

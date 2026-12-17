@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.SteinbergCBFTCores
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 

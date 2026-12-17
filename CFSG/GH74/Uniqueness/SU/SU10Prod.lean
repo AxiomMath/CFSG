@@ -3,6 +3,8 @@ module
 public import CFSG.Walter.W67.W1Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem5_1
 public import CFSG.GH74.Uniqueness.SU.SU4Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -32,11 +34,6 @@ theorem isSylowIn_inf_normal (T : Sylow 2 X) (N : Subgroup X) [N.Normal] :
       exact Q.not_dvd_index
     exact Nat.not_even_iff_odd.mp (fun hev => h1 (even_iff_two_dvd.mp hev))
 
-omit [Finite X] in
-theorem subgroupOf_inf_eq (P K N : Subgroup X) :
-    (P ⊓ K).subgroupOf N = P.subgroupOf N ⊓ K.subgroupOf N :=
-  Subgroup.comap_inf _ _ _
-
 theorem card_inf_of_sylowIn {N P K : Subgroup X} (hP : IsSylowIn N P) (hKN : K ≤ N)
     (hK : N ≤ normalizer (K : Set X)) :
     Nat.card (P ⊓ K : Subgroup X) = 2 ^ (Nat.card K).factorization 2 := by
@@ -49,7 +46,7 @@ theorem card_inf_of_sylowIn {N P K : Subgroup X} (hP : IsSylowIn N P) (hKN : K �
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKN).toEquiv
   have hPK : (P ⊓ K : Subgroup X) ≤ N := inf_le_right.trans hKN
   have hAB : (sylowIn hP : Subgroup ↥N) ⊓ K.subgroupOf N = (P ⊓ K).subgroupOf N := by
-    rw [coe_sylowIn, subgroupOf_inf_eq]
+    rw [coe_sylowIn, inf_subgroupOf']
   have h2 : Nat.card ↥Q = Nat.card (P ⊓ K : Subgroup X) := by
     rw [show Nat.card ↥Q = Nat.card ↥(Q : Subgroup ↥(K.subgroupOf N)) from rfl, hQ]
     calc Nat.card ↥(((sylowIn hP : Subgroup ↥N) ⊓ K.subgroupOf N).subgroupOf (K.subgroupOf N))
@@ -60,32 +57,11 @@ theorem card_inf_of_sylowIn {N P K : Subgroup X} (hP : IsSylowIn N P) (hKN : K �
           Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPK).toEquiv
   rw [← h2, h1, hcK]
 
-omit [Finite X] in
-theorem sup_le_normalizer_of_commute {K C : Subgroup X} (hKC : ∀ a ∈ K, ∀ b ∈ C, a * b = b * a) :
-    K ⊔ C ≤ normalizer (K : Set X) := by
-  refine sup_le Subgroup.le_normalizer fun c hc => ?_
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  have hcomm : ∀ k ∈ K, c * k * c⁻¹ = k := fun k hk => by
-    rw [← hKC k hk c hc, mul_inv_cancel_right]
-  constructor
-  · intro hh
-    rw [hcomm h hh]
-    exact hh
-  · intro hh
-    have e := hcomm _ hh
-    have h5 : c * h * c⁻¹ = h := by
-      calc c * h * c⁻¹ = c⁻¹ * (c * (c * h * c⁻¹) * c⁻¹) * c := by group
-        _ = c⁻¹ * (c * h * c⁻¹) * c := by rw [e]
-        _ = h := by group
-    rw [h5] at hh
-    exact hh
-
 theorem inf_sup_eq_of_isSylowIn {K C P : Subgroup X} (hKC : ∀ a ∈ K, ∀ b ∈ C, a * b = b * a)
     (hP : IsSylowIn (K ⊔ C) P) : (P ⊓ K) ⊔ (P ⊓ C) = P := by
-  have hNK := sup_le_normalizer_of_commute hKC
+  have hNK := le_normalizer_sup_of_commuting hKC
   have hNC : K ⊔ C ≤ normalizer (C : Set X) := by
-    have := sup_le_normalizer_of_commute (K := C) (C := K) (fun a ha b hb => (hKC b hb a ha).symm)
+    have := le_normalizer_sup_of_commuting (A := C) (B := K) (fun a ha b hb => (hKC b hb a ha).symm)
     rwa [sup_comm] at this
   have hKN : K ≤ K ⊔ C := le_sup_left
   have hCN : C ≤ K ⊔ C := le_sup_right
@@ -133,6 +109,6 @@ theorem mem_sup_of_isSylowIn_commute {K C P : Subgroup X}
   have hmem : t ∈ (P ⊓ K) ⊔ (P ⊓ C) := by
     rw [inf_sup_eq_of_isSylowIn hKC hP]
     exact ht
-  exact SU1.mem_sup_of_commute hRQ hmem
+  exact mem_sup_of_comm hRQ hmem
 
 end CFSG.GH74.Uniqueness.SU.SU10

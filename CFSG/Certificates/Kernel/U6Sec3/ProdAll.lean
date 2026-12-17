@@ -39,14 +39,8 @@ private noncomputable def H (n : ℕ) (S : Array (Array ℕ)) (base : Array ℕ)
     Subgroup (Equiv.Perm (Fin n)) :=
   Subgroup.closure (gens n S base l)
 
-private theorem fixesFirst_mono {t : Array ℕ} {i j : ℕ} (hij : i ≤ j)
-    (h : fixesFirst base t j = true) : fixesFirst base t i = true := by
-  unfold fixesFirst at h ⊢
-  rw [allLt_iff] at h ⊢
-  exact fun k hk => h k (by omega)
-
 private theorem H_anti {i j : ℕ} (hij : i ≤ j) : H n S base j ≤ H n S base i :=
-  Subgroup.closure_mono fun _ ⟨k, hk, hf, e⟩ => ⟨k, hk, fixesFirst_mono hij hf, e⟩
+  Subgroup.closure_mono fun _ ⟨k, hk, hf, e⟩ => ⟨k, hk, CFSG.KC.U6Sec3.ProdPf.fixesFirst_mono hij hf, e⟩
 
 private theorem mem_levelIdx {j l : ℕ} :
     j ∈ levelIdx S base l ↔ j < S.size ∧ fixesFirst base S[j]! l = true := by
@@ -361,12 +355,6 @@ private theorem ptL_reverse {n w : ℕ} :
     rw [List.reverse_cons, e, ptL_reverse h z, List.prod_cons, Equiv.Perm.mul_apply]
     exact ht _
 
-private theorem canonK_of_permOK {n w p q : ℕ} (hs : szOK n w = true)
-    (h : permOK n w (mask w) (n * w) p q = true) : canonK n w (mask w) (n * w) p = true := by
-  refine (bAnd_iff _ _).2 ⟨hs, (bAnd_iff _ _).2 ⟨?_, range_of_permOK h⟩⟩
-  unfold permOK at h
-  exact ((bAnd_iff _ _).1 h).1
-
 private theorem canonK_pidn {n w : ℕ} (hn : n < 16777216) (hw : n + 1 < 2 ^ w) :
     canonK n w (mask w) (n * w) (pidn n w) = true := by
   refine (bAnd_iff _ _).2 ⟨(bAnd_iff _ _).2 ⟨Nat.blt_eq.mpr hn, Nat.blt_eq.mpr ?_⟩,
@@ -423,7 +411,7 @@ theorem forall_of_prodAllK' {n w kS kO nb BP : ℕ} {PS PSI LR TR TRI : ℕ → 
   · refine canonK_foldl _ _ (canonK_pidn hn24 hw') fun t ht => ?_
     obtain ⟨j, hj, rfl⟩ := List.mem_map.1 ht
     exact (hTj j (List.mem_range.1 hj)).2.1
-  · rw [Raw.Orb.unpack_get z.2, pg_foldl_pcomp hn32 (Gs := (List.range nb).map fun j =>
+  · rw [SporSch.unpack_getT z.2, pg_foldl_pcomp hn32 (Gs := (List.range nb).map fun j =>
       CFSG.Certificates.ChainArrays.levT n SA base j (κ j)) ?_ (pidn n w) 1
       (fun y => by rw [CFSG.KS.PF.pg_pidn hn24 hw' y.2]; rfl) z, one_mul, hx']
     rw [List.forall₂_map_left_iff, List.forall₂_map_right_iff]
@@ -455,7 +443,7 @@ theorem forall_of_prodLazyK' {n w kS kO nb BP : ℕ} {PS PSI LR TR TRI : ℕ →
   refine ⟨((List.range nb).map T).reverse, fun t ht => ?_, fun z => ?_, ?_⟩
   · obtain ⟨j, hj, rfl⟩ := List.mem_map.1 (List.mem_reverse.1 ht)
     exact (hTj j (List.mem_range.1 hj)).2.1
-  · rw [Raw.Orb.unpack_get z.2, prodL, pg_foldl hn32 _ _ _ z.2, CFSG.KS.PF.pg_pidn hn24 hw' z.2,
+  · rw [SporSch.unpack_getT z.2, prodL, pg_foldl hn32 _ _ _ z.2, CFSG.KS.PF.pg_pidn hn24 hw' z.2,
       hx']
     refine ptL_reverse ?_ z
     rw [List.forall₂_map_left_iff, List.forall₂_map_right_iff]

@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8D4Cent
 public import CFSG.LieType.Chevalley.RootLocalComponentFree
 public import CFSG.LieType.Chevalley.TrialityExactFiniteOrder
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -14,12 +18,6 @@ open scoped commutatorElement Matrix
 section Field
 
 variable {K : Type} [Field K] [Finite K] (σ : K ≃+* K) {m : ℕ}
-
-theorem charP_two_of_card_d4 (hK : Nat.card K = (2 ^ m) ^ 3) : CharP K 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (f := m * 3)
-    (by rw [← Nat.card_eq_fintype_card, hK, ← pow_mul])
 
 theorem sigma_cube_of_card_d4 (hK : Nat.card K = (2 ^ m) ^ 3) (hσq : ∀ c, σ c = c ^ 2 ^ m) :
     ∀ c, σ (σ (σ c)) = c := fun c => by
@@ -217,7 +215,7 @@ theorem residualMem_z
   have hcz : ∀ {y : ↥(d4C K σ)}, (y : ModGL TwistTag.D4.tag K) * d4z K = d4z K * y →
       y ∈ Exc.cent (⟨d4z K, hzC⟩ : ↥(d4C K σ)) := fun hy => Exc.mem_cent_iff.2 hy
   have hhz : h ∈ Exc.cent (⟨d4z K, hzC⟩ : ↥(d4C K σ)) :=
-    hcz (commute_of_conj_eq_d4 (ho_conj_d4x₆ σ A 1))
+    hcz (commute_of_conj_eq (ho_conj_d4x₆ σ A 1))
   have hX₃ : X₃ = ⁅h, Y₃⁆ := by
     refine Subtype.ext ?_
     rw [coe_commutatorElement_d4C, commutatorElement_def]
@@ -267,11 +265,6 @@ theorem residualMem_z
   exact hmem
 
 end ResZ
-
-theorem map_commutatorElement_conj_d4 {G : Type*} [Group G] (n a b : G) :
-    ⁅n * a * n⁻¹, n * b * n⁻¹⁆ = n * ⁅a, b⁆ * n⁻¹ := by
-  simp only [commutatorElement_def]
-  group
 
 section ResT
 
@@ -361,13 +354,7 @@ theorem comm_d4y₂_d4x₃_one
     ⁅d4y₂ K 1, d4x₃ K σ s⁆ =
       d4x₁ K σ s * d4v K σ 0 0 (σ s * σ (σ s)) (s * σ s * σ (σ s)) (s * σ s * σ (σ s)) := by
   rw [← trialityMiddleRep_conj_d4x₂ (1 : K), ← trialityMiddleRep_conj_d4x₁ σ s,
-    map_commutatorElement_conj_d4, comm_d4x₂_d4x₁_one σ hσ, trialityMiddleRep_conj_d4v0 σ hσ]
-
-theorem commutatorElement_mul_left_d4 {G : Type*} [Group G] {g a h : G}
-    (hc : g * ⁅a, h⁆ = ⁅a, h⁆ * g) : ⁅g * a, h⁆ = ⁅a, h⁆ * ⁅g, h⁆ := by
-  calc ⁅g * a, h⁆ = g * ⁅a, h⁆ * h * g⁻¹ * h⁻¹ := by simp only [commutatorElement_def]; group
-    _ = ⁅a, h⁆ * g * h * g⁻¹ * h⁻¹ := by rw [hc]
-    _ = ⁅a, h⁆ * ⁅g, h⁆ := by simp only [commutatorElement_def]; group
+    commutatorElement_conj, comm_d4x₂_d4x₁_one σ hσ, trialityMiddleRep_conj_d4v0 σ hσ]
 
 include hσ in
 theorem comm_g_h_d4
@@ -381,7 +368,7 @@ theorem comm_g_h_d4
           (s * (σ s' * σ (σ s')) + σ (s * (σ s' * σ (σ s'))) + σ (σ (s * (σ s' * σ (σ s')))))) := by
   have hah := comm_d4v_d4v σ hσ 0 0 (σ s * σ (σ s)) (s * σ s * σ (σ s)) (s * σ s * σ (σ s)) 0 s'
     (σ s' * σ (σ s')) (s' * σ s' * σ (σ s')) (s' * σ s' * σ (σ s'))
-  rw [commutatorElement_mul_left_d4 (by rw [hah]; exact (commute_d4x₁_d4x₆ σ s _).eq), hah,
+  rw [commutatorElement_mul_left_of_comm (by rw [hah]; exact (commute_d4x₁_d4x₆ σ s _).eq), hah,
     comm_d4x₁_d4v0 σ hσ, d4x₆_eq_d4v σ, d4v_mul σ hσ]
   refine d4v_congr σ (by ring) (by ring) (by ring) (by ring) ?_
   simp only [mul_zero, map_zero, add_zero, zero_add]
@@ -442,7 +429,7 @@ theorem residualMem_t
       trialityMiddleRep K * (H u : ModGL TwistTag.D4.tag K) * (trialityMiddleRep K)⁻¹ :=
     fun u => by
       rw [hGd, hHd, coe_commutatorElement_d4C, coe_commutatorElement_d4C,
-        ← map_commutatorElement_conj_d4, trialityMiddleRep_conj_d4x₂, trialityMiddleRep_conj_d4x₁]
+        ← commutatorElement_conj, trialityMiddleRep_conj_d4x₂, trialityMiddleRep_conj_d4x₁]
   set P : Subgroup ↥(d4C K σ) := closure {G s, G s', H s, H s'}
   have hPX : P ≤ CFSG.ComponentClassification.AS76b.oUpperTwo (Exc.cent T₀) ⊔
       ⁅Exc.cent T₀, Exc.cent T₀⁆ := by
@@ -465,7 +452,7 @@ theorem residualMem_t
   have hteq : T₀ = ⁅G s, H s'⁆ * ⁅G s, G s'⁆ * ⁅H s, H s'⁆ := by
     refine Subtype.ext ?_
     rw [Subgroup.coe_mul, Subgroup.coe_mul, coe_commutatorElement_d4C, coe_commutatorElement_d4C,
-      coe_commutatorElement_d4C, hGH s', hGH s, map_commutatorElement_conj_d4, ← hGH s, hG, hH,
+      coe_commutatorElement_d4C, hGH s', hGH s, commutatorElement_conj, ← hGH s, hG, hH,
       hH, comm_g_h_d4 σ hσ, comm_d4v_d4v σ hσ, trialityMiddleRep_conj_d4x₆, d4x₅_eq_d4v σ,
       d4x₆_eq_d4v σ, d4v_mul σ hσ, d4v_mul σ hσ]
     change d4x₄ K σ 1 = _

@@ -142,7 +142,7 @@ private theorem isPGroup_of_forall_inverted_aux {p : ℕ} (hp : p.Prime) (n : �
         · rw [← h2, pow_orderOf_eq_one]
       have h : c * x * c⁻¹ = c * x * c⁻¹ * x⁻¹ * x := by group
       rw [SetLike.mem_coe, h]
-      exact mul_mem (mem_sup_left hmem) (mem_sup_right (mem_zpowers x))
+      exact mul_mem (Subgroup.mem_sup_left hmem) (Subgroup.mem_sup_right (mem_zpowers x))
     intro o ho
     have hmem : o ∈ ((K ⊔ zpowers x : Subgroup X) : Set X) := hD (mem_top o)
     rw [normal_mul] at hmem

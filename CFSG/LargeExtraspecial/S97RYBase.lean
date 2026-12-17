@@ -117,7 +117,7 @@ theorem eq_one_or_eq_zG (hF : BaseFacts D) (hinv : ∀ l, genG (-l) = (genG l)�
       Subgroup.subset_closure (List.mem_map.2 ⟨w, hw, rfl⟩)
     have he := hc _ hmem
     exact beq_of_eq (he ▸ Rep.compT (rep_el hn hgen m) (rep_wT hn hgen w))
-      (Rep.compT (rep_wT hn hgen w) (rep_el hn hgen m)) (size_compT' _ _) (size_compT' _ _)
+      (Rep.compT (rep_wT hn hgen w) (rep_el hn hgen m)) (RankThree.Asc83Table.size_compT _ _) (RankThree.Asc83Table.size_compT _ _)
   rcases hF.center _ (el_mem_elts hm) hcomm with h | h
   · exact Or.inl (eq_of_rep (h ▸ rep_el hn hgen m) (Rep.idT (G := M) hn))
   · exact Or.inr (eq_of_rep (h ▸ rep_el hn hgen m) (rep_el hn hgen D.zIdx))
@@ -179,8 +179,8 @@ theorem mem_allowed_base {T : Subgroup M} (hT : IsWC T) (hz : zG D genG ∈ T)
     unfold excl at h
     simp only [Bool.or_eq_true, Bool.not_eq_true', List.any_eq_true] at h
     rcases h with (h | ⟨y, hy, hyc⟩) | ⟨g, hg, hwc⟩
-    · have hxx := elemAbelian_mul_self hT.1 hx
-      have := beq_of_eq (hxx ▸ Rep.compT hrm hrm) (Rep.idT (G := M) hn) (size_compT' _ _)
+    · have hxx := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT.1 hx
+      have := beq_of_eq (hxx ▸ Rep.compT hrm hrm) (Rep.idT (G := M) hn) (RankThree.Asc83Table.size_compT _ _)
         size_idT'
       rw [this] at h
       exact absurd h (by decide)
@@ -192,8 +192,8 @@ theorem mem_allowed_base {T : Subgroup M} (hT : IsWC T) (hz : zG D genG ∈ T)
       have hcT := conj_mem (hSN hymem) hx
       have hcomm := elemAbelian_mul_comm hT.1 hx hcT
       have hrc := Rep.compT (Rep.compT hry hrm) hryi
-      have := beq_of_eq (hcomm ▸ Rep.compT hrm hrc) (Rep.compT hrc hrm) (size_compT' _ _)
-        (size_compT' _ _)
+      have := beq_of_eq (hcomm ▸ Rep.compT hrm hrc) (Rep.compT hrc hrm) (RankThree.Asc83Table.size_compT _ _)
+        (RankThree.Asc83Table.size_compT _ _)
       unfold commT conjT at hyc
       rw [this] at hyc
       exact absurd hyc (by decide)
@@ -206,14 +206,14 @@ theorem mem_allowed_base {T : Subgroup M} (hT : IsWC T) (hz : zG D genG ∈ T)
       have hrc := Rep.compT (Rep.compT hrw hrm) hrwi
       rcases hwc with hwc | hwc
       · obtain ⟨m'', hm'', he⟩ := (mem_S0_iff_base hn hgen hF hinv).1 (hTS hcT)
-        have := beq_of_eq (he ▸ rep_el hn hgen m'') hrc (size_el _) (size_compT' _ _)
+        have := beq_of_eq (he ▸ rep_el hn hgen m'') hrc (size_el _) (RankThree.Asc83Table.size_compT _ _)
         have hmem : memL (elts D) (conjT D.n (wT D w) (wT D (invWord w)) (el D m)) = true :=
           memS_iff.2 (mem_elts.2 ⟨m'', hm'', beq_iff_eq.1 this⟩)
         rw [hmem] at hwc
         exact absurd hwc (by decide)
       · have hcomm := elemAbelian_mul_comm hT.1 hx hcT
-        have := beq_of_eq (hcomm ▸ Rep.compT hrm hrc) (Rep.compT hrc hrm) (size_compT' _ _)
-          (size_compT' _ _)
+        have := beq_of_eq (hcomm ▸ Rep.compT hrm hrc) (Rep.compT hrc hrm) (RankThree.Asc83Table.size_compT _ _)
+          (RankThree.Asc83Table.size_compT _ _)
         unfold commT conjT at hwc
         rw [this] at hwc
         exact absurd hwc (by decide)

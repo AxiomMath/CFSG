@@ -15,21 +15,6 @@ open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.LieType.Universa
 
 open scoped MatrixGroups
 
-theorem ggNSPosPE_isUnitaryMat_mul {K : Type} [Field K] [Finite K] [CharP K 2] {f n : ℕ}
-    {g₁ g₂ : GL (Fin n) K}
-    (h₁ : ggIsUnitaryMat (p := 2) (f := f) g₁) (h₂ : ggIsUnitaryMat (p := 2) (f := f) g₂) :
-    ggIsUnitaryMat (p := 2) (f := f) (g₁ * g₂) := by
-  unfold ggIsUnitaryMat at h₁ h₂ ⊢
-  rw [Units.val_mul, conjTr_mul]
-  calc conjTr (unitaryInvolution K 2 f) (g₂ : Matrix (Fin n) (Fin n) K) *
-        conjTr (unitaryInvolution K 2 f) (g₁ : Matrix (Fin n) (Fin n) K) *
-        ((g₁ : Matrix (Fin n) (Fin n) K) * (g₂ : Matrix (Fin n) (Fin n) K))
-      = conjTr (unitaryInvolution K 2 f) (g₂ : Matrix (Fin n) (Fin n) K) *
-        (conjTr (unitaryInvolution K 2 f) (g₁ : Matrix (Fin n) (Fin n) K) *
-          (g₁ : Matrix (Fin n) (Fin n) K)) * (g₂ : Matrix (Fin n) (Fin n) K) := by
-        simp only [Matrix.mul_assoc]
-    _ = 1 := by rw [h₁, Matrix.mul_one, h₂]
-
 theorem ggNSPosPE_conj_induces {G : Type} [Group G] {K : Type} [Field K] [Finite K] [CharP K 2]
     {f n : ℕ} {ψ : Su K 2 f n →* G} {c : Su K 2 f n} {b : G} {g : GL (Fin n) K}
     (hg : GGInducesUnitary (p := 2) (f := f) ψ b g) :

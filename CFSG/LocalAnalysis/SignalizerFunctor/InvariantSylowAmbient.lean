@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.TwoStageSylowNormalizers
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -17,7 +18,7 @@ theorem characteristic_subgroup_map_normalized (actor parent : Subgroup GroupTyp
     (normalized : actor ≤ Subgroup.normalizer (parent : Set GroupType))
     (internal : Subgroup parent) [internal.Characteristic] :
     actor ≤ Subgroup.normalizer (internal.map parent.subtype : Set GroupType) :=
-  normalized.trans (normalizer_le_normalizer_characteristic parent internal)
+  normalized.trans (normalizer_le_normalizer_map_characteristic parent internal)
 
 theorem normalized_subgroup_invariant_sylow
     (prime groupPrime : ℕ) (prime_prime : prime.Prime) (groupPrime_prime : groupPrime.Prime)

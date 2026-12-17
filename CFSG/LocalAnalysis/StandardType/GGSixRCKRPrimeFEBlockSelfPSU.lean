@@ -148,7 +148,7 @@ theorem exists_blockAction_selfDual_PSU {F : Type} [Field F] [Finite F] [CharP F
       (((g : ↥(Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution F 2 f) n)) :
         GL (Fin n) F) : Matrix (Fin n) (Fin n) F) *ᵥ (eW w : Fin n → F) := by
     intro g w
-    simpa [φ, eW] using hactm g w
+    exact hactm g w
   exact ⟨K, hKfield, hKalg, hKfin, LinearMap.range (Matrix.mulVecLin e), inferInstance,
     inferInstance, hmod, htower, hfin, CFSG.LieType.BorelTits.unitaryInvolution K 2 (f * d), B,
     eW, φ, hKcard'', hσ2, hσne, hBs, hBl, hinj, hisom, hdet, hactfinal⟩

@@ -6,6 +6,8 @@ import CFSG.FeitThompson.Local.CommonFixedFrobeniusComplementPrimeOrder
 import CFSG.FeitThompson.Local.CyclicCommonFixedFrobeniusKernelDerived
 import CFSG.FeitThompson.Local.FixedOrderMultiplicativityNormal
 import CFSG.FeitThompson.Local.InvariantRankTwoFactorsFixedFreeCycle
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -160,7 +162,7 @@ theorem prime_natCard_K_and_natCard_map_mk'_Q_and_commutator_le :
   have hmapK : (K.subgroupOf A).map f = K.map (mk' Q0) := map_subgroupOf_comp_subtype _ hKA
   obtain ⟨hp, hcard, hact⟩ := prime_natCard_and_natCard_eq_pow_and_forall_conj_eq f h.prime
     (map_mk'_ne_bot h hQ0) hcopV h.normal_D h.isComplement'_subgroupOf
-    (subgroupOf_ne_bot hDA h.D_ne_bot) (subgroupOf_ne_bot hKA h.K_ne_bot)
+    (subgroupOf_ne_bot_of_ne_bot hDA h.D_ne_bot) (subgroupOf_ne_bot_of_ne_bot hKA h.K_ne_bot)
     h.inf_centralizer_subgroupOf
     (by rw [hmapD]; exact inf_centralizer_map_mk'_D_eq_bot h hQ0)
     (by

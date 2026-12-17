@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Item43Narrow
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.FiveCover
 public import CFSG.LieType.SeitzGeneration.ExcPlaneFamilies
 public import CFSG.HardMathSupport.Foote.FamilyReduction.ClassicalFive
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -20,7 +21,7 @@ private theorem false_of_dvd_tableOrder_of_ne {p : ℕ} (hp : p.Prime) (hp2 : p 
     {t : StatedLieTag} {n p' f : ℕ} (hchar : p ≠ p')
     (ht : t ≠ .PSL) (hu : t ≠ .PSU) (h6 : t ≠ .E6) (ht6 : t ≠ .twistedE6)
     (h : p ∣ tableOrder t n p' f) : False := by
-  rcases CFSG.LieType.SeitzGeneration.eq_three_or_five_le hp hp2 with rfl | h5
+  rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with rfl | h5
   · rcases three_dvd_tableOrder_cases h with
       ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, -, hp3, -⟩ | ⟨-, -, hp3, -⟩ |
         ⟨-, -, hp3, -⟩ | ⟨-, -, hp3, -⟩
@@ -55,7 +56,7 @@ private theorem multIdx_A (hGA : CFSG.Open.GriessAllModelsStatement) (p : ℕ) (
     hpc.trans (card_center_dvd_tableOrder hGA hK' (MulEquiv.refl _) hm)
   have hchar' : p ≠ q.p := by
     rwa [TauCeti.LieTypeIndex.characteristic_A] at hchar
-  rcases CFSG.LieType.SeitzGeneration.eq_three_or_five_le hp hp2 with rfl | h5
+  rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with rfl | h5
   · rcases three_dvd_tableOrder_cases hdvd with
       ⟨-, h1, h2⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, -, hp3, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩
     · exact ⟨h1, by simpa only [TauCeti.PrimePower.card_def] using h2⟩
@@ -84,12 +85,12 @@ private theorem multIdx_twistedA (hGA : CFSG.Open.GriessAllModelsStatement) (p :
   have hK' : CFSG.IsQuasisimple K :=
     (CFSG.Foundations.SteinbergCA.quasisimple_iff K).2.2.1.2 hK
   have hm : CFSG.Models.LieModel (K ⧸ Subgroup.center K) .PSU (r + 1) q.p q.exponent :=
-    lieModel_twistedA' r q hv e
+    lieModel_twistedA_pp r q hv e
   have hdvd : p ∣ tableOrder .PSU (r + 1) q.p q.exponent :=
     hpc.trans (card_center_dvd_tableOrder hGA hK' (MulEquiv.refl _) hm)
   have hchar' : p ≠ q.p := by
     rwa [TauCeti.LieTypeIndex.characteristic_twistedA] at hchar
-  rcases CFSG.LieType.SeitzGeneration.eq_three_or_five_le hp hp2 with rfl | h5
+  rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with rfl | h5
   · rcases three_dvd_tableOrder_cases hdvd with
       ⟨h, -⟩ | ⟨-, h1, h2⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, -, hp3, -⟩
     · exact absurd h (by decide)
@@ -122,7 +123,7 @@ private theorem multIdx_E6 (hGA : CFSG.Open.GriessAllModelsStatement) (p : ℕ)
       ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.E6 q, hv⟩ ⟨rfl, rfl⟩ e
   have hdvd : p ∣ tableOrder .E6 0 q.p q.exponent :=
     hpc.trans (card_center_dvd_tableOrder hGA hK' (MulEquiv.refl _) hm)
-  rcases CFSG.LieType.SeitzGeneration.eq_three_or_five_le hp hp2 with rfl | h5
+  rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with rfl | h5
   · rcases three_dvd_tableOrder_cases hdvd with
       ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, h1⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩
     · exact absurd h (by decide)
@@ -151,7 +152,7 @@ private theorem multIdx_twistedE6 (hGA : CFSG.Open.GriessAllModelsStatement) (p 
       ⟨q.prime_p, q.exponent_pos, rfl⟩ ⟨.twistedE6 q, hv⟩ ⟨rfl, rfl⟩ e
   have hdvd : p ∣ tableOrder .twistedE6 0 q.p q.exponent :=
     hpc.trans (card_center_dvd_tableOrder hGA hK' (MulEquiv.refl _) hm)
-  rcases CFSG.LieType.SeitzGeneration.eq_three_or_five_le hp hp2 with rfl | h5
+  rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with rfl | h5
   · rcases three_dvd_tableOrder_cases hdvd with
       ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨-, h1⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩
     · exact absurd h (by decide)
@@ -273,7 +274,7 @@ theorem kd264MultLie_of_table (hGA : CFSG.Open.GriessAllModelsStatement) (p : �
       (by decide) (by decide) (by decide) (by decide)).elim
 
 theorem kd264MultLie_holds (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) : KD264MultLie p :=
-  kd264MultLie_of_table CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement p hp
+  kd264MultLie_of_table CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement p hp
     hp2
 
 end CFSG.LocalAnalysis.GLTheoremA.KD264Lie

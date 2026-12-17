@@ -10,6 +10,7 @@ public import CFSG.Certificates.Kernel.Common.ForallTree
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.Kernel.LocalQT.RunF3Sound
 import Certificates.Kernel.LocalComp.LayF3Cuts
+import CFSG.Shared.Certificates.Kernel.TcGen.Fi23
 
 set_option maxRecDepth 400000
 set_option Elab.async false
@@ -36,8 +37,6 @@ theorem init : eqL (S.SL.getD 0 []) (initR lay A B 25) = true := by quickRfl
 #kc_each chU 0 2
 #kc_each chU 4 5
 
-theorem f3good : Good lay 16 := ⟨lay_ok, rfl, by decide, by decide⟩
-
 theorem f3pu2_0 :
     runV (ctxOf lay 16) ((((prog.drop (2 * 50)).take 50).drop 0).take (45 - 0))
       (gL lay 16 (S.SL.getD 2 []))
@@ -52,7 +51,7 @@ theorem f3vu2 : (allValid lay (S.SL.getD 2 []) && allValid lay (S.SL.getD (2 + 1
   quickRfl
 
 theorem chU2 : chU (nat_lit 2) = true :=
-  chunkL_of_F3 f3good (chunkL3_intro f3vu2
+  chunkL_of_F3 KernelAM.Fi23.f3good (chunkL3_intro f3vu2
     (runV_split (by decide) f3pu2_0
       f3pu2_1))
 
@@ -70,7 +69,7 @@ theorem f3vu3 : (allValid lay (S.SL.getD 3 []) && allValid lay (S.SL.getD (3 + 1
   quickRfl
 
 theorem chU3 : chU (nat_lit 3) = true :=
-  chunkL_of_F3 f3good (chunkL3_intro f3vu3
+  chunkL_of_F3 KernelAM.Fi23.f3good (chunkL3_intro f3vu3
     (runV_split (by decide) f3pu3_0
       f3pu3_1))
 

@@ -94,13 +94,6 @@ theorem not_pow_det {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {y : GL (Fin p) K} 
     _ = b ^ p * (b⁻¹ ^ p * ω) := by rw [← h]
     _ = ω := by rw [← mul_assoc, ← mul_pow, mul_inv_cancel₀ hb0, one_pow, one_mul]
 
-theorem det_scalar_eq {n : ℕ} (c : Kˣ) :
-    ((GeneralLinearGroup.scalar (Fin n) c : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).det =
-      (c : K) ^ n := by
-  have e := congrArg Units.val (GeneralLinearGroup.det_scalar (n := Fin n) c)
-  rw [Units.val_pow_eq_pow_val, Fintype.card_fin] at e
-  exact e
-
 theorem det_conj_eq {n : ℕ} (y g : GL (Fin n) K) :
     ((g⁻¹ * y * g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).det =
       ((y : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).det := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverAutCentralizers
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverLiftClasses
+import Certificates.Kernel.LocalComp.M12Cent.Facts
+import Certificates.Kernel.SporSch.Mathieu.M12MFacts
 
 public section
 
@@ -15,7 +17,7 @@ theorem exists_order_four_centralizerIn_m12Rep2 :
     ∃ g ∈ centralizerIn NativeSporadic.M12 m12Rep2, orderOf g = 4 := by
   have hn : (12 : ℕ) < 2 ^ 32 := by norm_num
   rw [centralizerIn_m12Rep2]
-  have h := checkK3_eq
+  have h := CertificateChecks.KernelLC.M12Cent.checkK3_eq
   simp only [checkK3, Bool.and_eq_true] at h
   obtain ⟨⟨hok, hsz⟩, hord⟩ := h
   have hgs : ∀ g ∈ k3Gens, g ∈ m12CentQ2.originalSubgroup := fun g hg => by
@@ -70,7 +72,7 @@ theorem autModel_conj_blockGroup {c r : Equiv.Perm (Fin 24)}
   rcases hc with hD | hσ
   · exact blockGroup.mul_mem (blockGroup.mul_mem hD hr) (blockGroup.inv_mem hD)
   · have h1 : c = m12Sigma * (m12Sigma * c) := by
-      rw [← mul_assoc, sigma_mul_self, one_mul]
+      rw [← mul_assoc, CertificateChecks.KernelSporSch.M12MOC.ssq, one_mul]
     set d := m12Sigma * c with hd
     have hcd : c * r * c⁻¹ = m12Sigma * (d * r * d⁻¹) * m12Sigma := by
       rw [h1]

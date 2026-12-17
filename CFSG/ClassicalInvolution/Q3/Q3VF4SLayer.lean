@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3WAPow
 public import CFSG.ClassicalInvolution.RouteD.TypeF4PatternLayer
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -42,7 +43,7 @@ theorem exists_visible_equiv_f4_3 {c : CCoreR 3 Ω K z} (l : LayerR c) {w₀ : G
     l.commutes_K_map (planeGroup (stdPlane F₃ 3 2))
   have hKvis : K ∈ centralizingMembers Ω {z * w₀, z} := by
     rw [centralizingMembers_mul_iff, mem_centralizingMembers_pair]
-    exact ⟨hKz, le_centralizer_of_commutes hKj₀ hw₀.mem⟩
+    exact ⟨hKz, Q3W.le_centralizer_of_commutes3 hKj₀ hw₀.mem⟩
   have hpow : ∀ R ∈ planeGroupSet F₃ 3, Pow3 R := by
     rintro _ ⟨P, hP, rfl⟩
     exact pow3_planeGroupR (by norm_num) hP
@@ -102,7 +103,7 @@ theorem exists_visible_equiv_f4_3 {c : CCoreR 3 Ω K z} (l : LayerR c) {w₀ : G
       obtain ⟨P', hP', hρ'⟩ := ρ'.2.1
       rw [hρ, hρ']
       rw [Frame.commutes_map_planeGroup_iff (by norm_num) l.ker_le hP hP']
-      exact (Q3Z.commute_planeGroup_iff Q3Z.gf3_two_ne_zero (by norm_num) hP hP').symm
+      exact (Q3Z.commute_planeGroup_iff two_ne_zero_gf3 (by norm_num) hP hP').symm
   refine ⟨(Equiv.ofBijective ι ⟨hinj, hsurj⟩).symm, fun N N' => ?_, fun h => ?_⟩
   · have h1 : ι ((Equiv.ofBijective ι ⟨hinj, hsurj⟩).symm N) = N :=
       (Equiv.ofBijective ι ⟨hinj, hsurj⟩).apply_symm_apply N

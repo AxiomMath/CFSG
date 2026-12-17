@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5ZSylow
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5FBDefs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5C3qP510R
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5Statements
 
 public section
 
@@ -36,7 +38,7 @@ theorem sec5z_claimZ (hy : Sec5B59Hyp) (h55 : Asc82Lemma55) (h58d : Asc82Lemma58
     · have h5' := h5 g₀ (by rw [hg₀]; exact hxC) (by rw [hg₀]; exact hne)
       rwa [hg₀] at h5'
   have hx2 : orderOf x = 2 := by
-    rw [← hg₀, orderOf_conjugate_eq]
+    rw [← hg₀, GF2Type.CenterFour.orderOf_conj_eq']
     exact h.involution
   have hxx : x * x = 1 := by
     have h1 := pow_orderOf_eq_one x

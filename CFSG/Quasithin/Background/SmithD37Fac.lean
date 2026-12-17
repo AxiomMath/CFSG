@@ -27,7 +27,7 @@ theorem exists_facStep {Y' Y : Submodule F (Fin d → F)} (h : Y' ≤ Y)
   have hne : Y' ≠ Y := by
     rintro rfl
     omega
-  obtain ⟨y, hyY, hyY'⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne h hne)
+  obtain ⟨y, hyY, hyY'⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne h hne)
   obtain ⟨f, hfy, hf⟩ := Submodule.exists_dual_map_eq_bot_of_notMem hyY' inferInstance
   have hf0 : ∀ z ∈ Y', f z = 0 := by
     intro z hz
@@ -85,10 +85,6 @@ section Transport
 
 variable {V W : Type*} [CommGroup V] [CommGroup W]
 
-theorem fixV_map_congr (ψ : V ≃* W) (X : Subgroup (MulAut V)) :
-    fixV (X.map (MulAut.congr ψ).toMonoidHom) = (fixV X).map ψ.toMonoidHom :=
-  fixV_map_congr_equiv ψ X
-
 theorem card_map_congr (ψ : V ≃* W) (X : Subgroup (MulAut V)) :
     Nat.card (X.map (MulAut.congr ψ).toMonoidHom) = Nat.card X :=
   Subgroup.card_map_of_injective (MulAut.congr ψ).injective
@@ -97,10 +93,6 @@ theorem commSub_map_congr (ψ : V ≃* W) (X : Subgroup (MulAut V)) (S : Subgrou
     commSub (S.map ψ.toMonoidHom) (X.map (MulAut.congr ψ).toMonoidHom) =
       (commSub S X).map ψ.toMonoidHom :=
   CFSG.Quasithin.commSub_map_mulAutCongr ψ S X
-
-theorem commSeries_map_congr (ψ : V ≃* W) (X : Subgroup (MulAut V)) (k : ℕ) :
-    commSeries (X.map (MulAut.congr ψ).toMonoidHom) k = (commSeries X k).map ψ.toMonoidHom :=
-  CFSG.Quasithin.commSeries_map_mulAutCongr ψ X k
 
 end Transport
 
@@ -302,16 +294,8 @@ theorem range_facAct_le_normalizer (D : FacStep Y' Y) {P : Subgroup (MulAut U)}
   rw [map_inv, hl]
   group
 
-private theorem fac_glAut_injective :
-    Function.Injective (glAut : Matrix.GeneralLinearGroup (Fin d) F →* MulAut (natMod F d)) := by
-  intro g h hgh
-  refine Units.ext (Matrix.toLin'.injective (LinearMap.ext fun v => ?_))
-  have := congrArg
-    (fun f : MulAut (natMod F d) => Multiplicative.toAdd (f (Multiplicative.ofAdd v))) hgh
-  simpa [glAut_apply, Matrix.toLin'_apply] using this
-
 private theorem fac_natAut_injective : Function.Injective (natAut Mm) :=
-  fac_glAut_injective.comp Mm.inj₁
+  glAut_injective.comp Mm.inj₁
 
 theorem facAct_eq_one_of_commute [CharP F 2] (D : FacStep Y' Y) {P : Subgroup (MulAut U)}
     (hP : P ≤ stabSub (rowSub Mm Y)) (hP' : P ≤ stabSub (rowSub Mm Y')) (h2 : IsPGroup 2 ↥P)
@@ -444,7 +428,7 @@ theorem card_fixV_range_facAct_line {y : Fin d → F} (hy : y ≠ 0) {P : Subgro
     (hP' : P ≤ stabSub (rowSub Mm ⊥)) :
     Nat.card ↥(fixV (facAct Mm (facStepLine hy) hP hP').range) =
       Nat.card ↥(fixV (autSub P (rowSub Mm (Submodule.span F {y})))) := by
-  rw [range_facAct_line, fixV_map_congr,
+  rw [range_facAct_line, fixV_map_congr_equiv,
     Subgroup.card_map_of_injective (lineEquiv Mm hy).symm.injective]
 
 theorem card_range_facAct_line {y : Fin d → F} (hy : y ≠ 0) {P : Subgroup (MulAut U)}
@@ -459,7 +443,7 @@ theorem commSeries_range_facAct_line {y : Fin d → F} (hy : y ≠ 0) {P : Subgr
     (hP' : P ≤ stabSub (rowSub Mm ⊥)) {k : ℕ}
     (hk : commSeries (autSub P (rowSub Mm (Submodule.span F {y}))) k = ⊥) :
     commSeries (facAct Mm (facStepLine hy) hP hP').range k = ⊥ := by
-  rw [range_facAct_line, commSeries_map_congr, hk, Subgroup.map_bot]
+  rw [range_facAct_line, commSeries_map_mulAutCongr, hk, Subgroup.map_bot]
 
 end Fac
 

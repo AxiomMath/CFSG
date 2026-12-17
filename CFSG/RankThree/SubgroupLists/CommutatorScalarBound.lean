@@ -51,6 +51,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -60,17 +61,10 @@ open Matrix
 
 variable {K : Type*} [Field K]
 
-theorem commute_of_coe_eq_scalar {s : GL (Fin 3) K} {c : K}
-    (hs : (s : Matrix (Fin 3) (Fin 3) K) = Matrix.scalar (Fin 3) c) (g : GL (Fin 3) K) :
-    g * s = s * g := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_mul, hs]
-  exact (Matrix.scalar_commute c (fun _ => Commute.all _ _) _).symm
-
 theorem mem_center_of_coe_eq_scalar {s : GL (Fin 3) K} {c : K}
     (hs : (s : Matrix (Fin 3) (Fin 3) K) = Matrix.scalar (Fin 3) c) :
     s ∈ Subgroup.center (GL (Fin 3) K) :=
-  Subgroup.mem_center_iff.mpr fun g => commute_of_coe_eq_scalar hs g
+  Subgroup.mem_center_iff.mpr fun g => central_of_scalar hs g
 
 theorem card_le_three_of_forall_scalar (S : Subgroup (GL (Fin 3) K))
     (hS : ∀ g ∈ S, ∃ c : K, (g : Matrix (Fin 3) (Fin 3) K) = Matrix.scalar (Fin 3) c)
@@ -205,7 +199,7 @@ theorem scalar_of_commute_of_conj_eq_smul {M P : GL (Fin 3) K} {ω : K} (hω1 : 
     rintro rfl
     rw [zero_smul] at hμ
     apply hv0
-    rw [← gl_inv_mulVec_mulVec M v, hμ, Matrix.mulVec_zero]
+    rw [← inv_mulVec_mulVec M v, hμ, Matrix.mulVec_zero]
   let u : Fin 3 → Fin 3 → K := fun j =>
     (((P⁻¹ : GL (Fin 3) K) ^ (j : ℕ) : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ v
   have hu : ∀ j : ℕ, (M : Matrix (Fin 3) (Fin 3) K) *ᵥ
@@ -240,7 +234,7 @@ theorem scalar_of_commute_of_conj_eq_smul {M P : GL (Fin 3) K} {ω : K} (hω1 : 
   have hind : LinearIndependent K u :=
     Module.End.eigenvectors_linearIndependent' (Matrix.toLin' (M : Matrix (Fin 3) (Fin 3) K))
       (fun j : Fin 3 => ω ^ (j : ℕ) * μ) he u fun j =>
-      ⟨Module.End.mem_eigenspace_iff.mpr (by rw [Matrix.toLin'_apply]; exact hu j), hu0 j⟩
+      ⟨Module.End.mem_eigenspace_iff.mpr (by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hu j), hu0 j⟩
   have hspan : Submodule.span K (Set.range u) = ⊤ :=
     hind.span_eq_top_of_card_eq_finrank (by simp)
   obtain ⟨c, hc⟩ : ∃ c : K, A *ᵥ v = c • v := by
@@ -283,10 +277,10 @@ theorem scalar_of_commute_of_conj_eq_smul {M P : GL (Fin 3) K} {ω : K} (hω1 : 
     change A *ᵥ (_ *ᵥ v) = c • (_ *ᵥ v)
     rw [Matrix.mulVec_mulVec, hj.eq, ← Matrix.mulVec_mulVec, hc, Matrix.mulVec_smul]
   refine ⟨c, ?_⟩
-  apply Matrix.toLin'.injective
+  apply Matrix.mulVecLin_injective
   apply LinearMap.ext_on_range hspan
   intro j
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hAu j, Matrix.scalar_apply]
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hAu j, Matrix.scalar_apply]
   ext i
   rw [Matrix.mulVec_diagonal, Pi.smul_apply, smul_eq_mul]
 
@@ -362,7 +356,7 @@ theorem card_le_twentyseven_of_scalar_commutators [Finite K] (h3 : (3 : K) ≠ 0
         g * (x * y * x⁻¹ * y⁻¹) = (x * y * x⁻¹ * y⁻¹) * g := by
       intro x hx y hy g
       obtain ⟨c, hc⟩ := hcomm x hx y hy
-      exact commute_of_coe_eq_scalar hc g
+      exact central_of_scalar hc g
     have hcommap : ∀ z ∈ R, ∀ x ∈ R, ∀ y ∈ R,
         x * y * z * (x * y)⁻¹ * z⁻¹ = (x * z * x⁻¹ * z⁻¹) * (y * z * y⁻¹ * z⁻¹) := by
       intro z hz x hx y hy

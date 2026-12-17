@@ -68,11 +68,6 @@ theorem planeOK_foldl : ∀ (w : List ℕ) (_x _y _z : Fin Tag.E6.rank → ZMod 
   | [], _, _, _, h => h
   | i :: w, _x, _y, _z, h => planeOK_charAct i (planeOK_foldl w _ _ _ h)
 
-theorem triPairing_single' (b : Fin Tag.E6.rank → ZMod 3) (j : Fin Tag.E6.rank) :
-    triPairing b (Pi.single j 1) = b j := by
-  have h := triPairing_zsmul_single b 1 j
-  rwa [one_smul, Int.cast_one, mul_one] at h
-
 theorem triPairing_zero_left (v : Fin Tag.E6.rank → ℤ) :
     triPairing (0 : Fin Tag.E6.rank → ZMod 3) v = 0 := by
   simp [triPairing]
@@ -84,7 +79,7 @@ theorem charAct_ne_zero {x : Fin Tag.E6.rank → ZMod 3} (hx : x ≠ 0) (i : ℕ
     apply hx
     funext j
     have h := triPairing_triReflect ⟨i, hi⟩ x (reflect .E6 ⟨i, hi⟩ (Pi.single j 1))
-    rw [h0, reflect_reflect, triPairing_zero_left, triPairing_single'] at h
+    rw [h0, reflect_reflect, triPairing_zero_left, CFSG.KC.E6O2.tp_smul_single] at h
     exact h.symm
   · exact hx
 
@@ -118,7 +113,7 @@ theorem fld_RP {k : ℕ} (hk : k < 72) : fld RP 24 k = e6Certificate.roots.getD 
 
 theorem isRoot_fld {k : ℕ} (hk : k < 72) : IsRoot Tag.E6 (decodeVec (fld RP 24 k)) := by
   rw [fld_RP hk]
-  exact RootCertificate.isRoot_root e6Certificate_check k
+  exact RootCertificate.isRoot_root Batch113.e6Certificate_check k
     ((rootsOK_sound ch214102_rootsE).1 ▸ hk)
 
 theorem lt_729 {n : ℕ} (hn : n < 3 ^ Tag.E6.rank) : n < 729 := hn

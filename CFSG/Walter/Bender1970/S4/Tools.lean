@@ -6,6 +6,10 @@ import CFSG.Adapters.GeneralizedFitting
 public import CFSG.Walter.Bender1970.S1.QdNotInvolved
 public import CFSG.Walter.Bender1970.S3.CoreExchange
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.AmbientSylowZJNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -50,7 +54,7 @@ theorem rank_map_conj (g : G) (X : Subgroup G) :
         (pRank_le_rank hp _)
   refine le_antisymm ?_ (key g X)
   have := key g⁻¹ (X.map (MulAut.conj g).toMonoidHom)
-  rwa [map_conj_map_conj_inv] at this
+  rwa [wj_map_conj_map_conj_inv] at this
 
 theorem isCyclic_of_rank_le_one {P : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hPp : IsPGroup p P) (h : rank P ≤ 1) : IsCyclic P := by
@@ -76,11 +80,6 @@ theorem isCyclic_of_rank_le_one {P : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 :
   have := le_rank hp hS'P hS'el hS'card
   omega
 
-omit [Finite G] in
-theorem natCard_subgroupOf_of_le {U X : Subgroup G} (h : U ≤ X) :
-    Nat.card (U.subgroupOf X) = Nat.card U :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-
 theorem exists_le_normalizer_card_eq_mul {U X : Subgroup G} {p : ℕ} (hp : p.Prime)
     (hUX : U ≤ X) (hU : IsPGroup p U) (hdvd : p * Nat.card U ∣ Nat.card X) :
     ∃ U₁ : Subgroup G, U ≤ U₁ ∧ U₁ ≤ X ∧ U₁ ≤ Subgroup.normalizer (U : Set G) ∧
@@ -93,7 +92,7 @@ theorem exists_le_normalizer_card_eq_mul {U X : Subgroup G} {p : ℕ} (hp : p.Pr
   have hKp : IsPGroup p K := IsPGroup.of_card hKcard
   have hidx : (U.subgroupOf K).index = p := by
     have h := (U.subgroupOf K).card_mul_index
-    rw [natCard_subgroupOf_of_le hUK, hn, hKcard, pow_succ] at h
+    rw [LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hUK, hn, hKcard, pow_succ] at h
     exact Nat.eq_of_mul_eq_mul_left (pow_pos hp.pos n) h
   have hmin : (Nat.card K).minFac = p := by
     rw [hKcard, Nat.Prime.pow_minFac hp (Nat.succ_ne_zero n)]
@@ -130,7 +129,7 @@ theorem exists_sylow_map_subtype_eq {U X : Subgroup G} {p : ℕ} [Fact p.Prime] 
     rw [hn, hm] at hcardlt
     exact (Nat.pow_lt_pow_iff_right (Fact.out : p.Prime).one_lt).mp hcardlt
   apply hmax
-  rw [← natCard_subgroupOf_of_le hUX, hn, ← pow_succ']
+  rw [← LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hUX, hn, ← pow_succ']
   exact (pow_dvd_pow p hnm).trans (hm ▸ P.card_subgroup_dvd_card)
 
 theorem BenderCounterexample.normalizer_zj_eq
@@ -254,13 +253,13 @@ theorem BenderCounterexample.exists_hyperplane_mem_benderABar
     intro r hr
     exact hcommT r (hRT hr) t htT
   have htD : t ∈ Subgroup.normalizer (D : Set G) :=
-    mem_normalizer_inf (hPbarC htC) (Subgroup.le_normalizer htR)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hPbarC htC) (Subgroup.le_normalizer htR)
   have hVD : V ≤ D := commutator_zpowers_le_of_mem_normalizer htD
   have hV1 : V ≠ ⊥ := by
     rw [hVdef, Subgroup.commutator_comm]
     exact hRt
   have hVt : t ∈ Subgroup.normalizer (V : Set G) :=
-    mem_normalizer_commutator htD (Subgroup.le_normalizer (Subgroup.mem_zpowers t))
+    mem_normalizer_commutator' htD (Subgroup.le_normalizer (Subgroup.mem_zpowers t))
   have hVA : V ∈ benderABar H := hPbarA V (hVD.trans inf_le_left) hV1 hVt
   have hcop : Nat.Coprime (Nat.card (Subgroup.zpowers t)) (Nat.card D) := by
     obtain ⟨k, hk⟩ := ((qCoreOf_isPGroup H p).to_le (inf_le_left.trans hPbarP)).exists_card_eq

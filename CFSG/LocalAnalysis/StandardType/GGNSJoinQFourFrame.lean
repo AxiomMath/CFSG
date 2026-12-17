@@ -7,14 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNSJoinQFourTop
 public import CFSG.LocalAnalysis.StandardType.GGNSJoinLinGlue
 public import CFSG.LocalAnalysis.StandardType.GGNSJoinOutWeakPosDefs
 public import Certificates.Certificate13604
-public import Certificates.Certificate13605
 public import Certificates.Certificate13691
-public import Certificates.Certificate13720
-public import Certificates.Certificate13721
-public import Certificates.Certificate13722
-public import Certificates.Certificate13723
-public import Certificates.Certificate13724
-public import Certificates.Certificate709545
 public import Certificates.Certificate709548
 public import Certificates.Certificate709549
 public import Certificates.Certificate709590
@@ -25,6 +18,8 @@ import CFSG.LocalAnalysis.StandardType.GGSecFivePhanUnitaryAnyA
 import CFSG.LocalAnalysis.StandardType.GGNbrMarkingLabel
 import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
 import CFSG.LocalAnalysis.StandardType.GGSecFiveRankOneCard
+public import Certificates.Certificate709545Base
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -70,7 +65,7 @@ theorem nsQFourInputOf_of_frame {T T' T'' : ∀ {ι : Type}, CoxeterMatrix ι �
     let : Field F := hFfield
     let : Finite F := hFfin
     have hcard : Nat.card ↥(ggRankOneIn L Bs r₀) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-      rw [← hrange, ← ggSL2_card F]
+      rw [← hrange, ← LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two F]
       exact Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm
     have hguard := hbig r₀ hA hC
     rw [hcard, hFcard] at hguard

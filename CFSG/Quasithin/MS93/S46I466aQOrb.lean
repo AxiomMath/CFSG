@@ -17,8 +17,8 @@ variable {F : Type} [Field F]
 theorem rootElt01_mul_rootElt02_mulVec (a b : F) (w : Fin 3 → F) :
     ((rootElt 0 1 a * rootElt 0 2 b : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ w =
       ![w 0 + a * w 1 + b * w 2, w 1, w 2] := by
-  rw [coe_mul_SL3, ← Matrix.mulVec_mulVec, rootElt_mulVec_add_single (by decide),
-    rootElt_mulVec_add_single (by decide)]
+  rw [coe_mul_SL3, ← Matrix.mulVec_mulVec, rootElt_mulVec (by decide),
+    rootElt_mulVec (by decide)]
   ext i
   simp only [Pi.add_apply, Pi.single_apply]
   fin_cases i
@@ -209,7 +209,7 @@ theorem natSpan_ne_bot (hφ : IsSumOfNaturalModulesVia K V ⊥ φ false 1) (y : 
     Submodule.subset_span ⟨u, hu, rfl⟩
   rw [hb, Submodule.mem_bot] at hmem
   have h0 : natVec hφ u = 0 := by
-    rw [← inv_mulVec_mulVec_SL3 y (natVec hφ u), hmem, Matrix.mulVec_zero]
+    rw [← mulVec_inv_mulVec y (natVec hφ u), hmem, Matrix.mulVec_zero]
   exact hu1 (natVec_injective hφ (h0.trans (natVec_one hφ).symm))
 
 theorem natSpan_le_map (hφ : IsSumOfNaturalModulesVia K V ⊥ φ false 1) (y : SL3 F)

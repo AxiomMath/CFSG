@@ -6,6 +6,10 @@ import all CFSG.Timmesfeld.RootInvolutions.RootInvolutionSetting
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.ThirdParty.BrauerInduction.Background.Group.Basic
 public import CFSG.Timmesfeld.Bridge.OddTranspDefs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
 
 public section
 
@@ -138,29 +142,6 @@ theorem sec32d_zStar_le_center (hperf : _root_.commutator H = ⊤)
 
 end Abstract
 
-theorem sec32d_comm_of_isElemAbelian {G : Type} [Group G] {K : Subgroup G}
-    (hK : IsElemAbelian 2 K) {x y : G} (hx : x ∈ K) (hy : y ∈ K) : x * y = y * x :=
-  congrArg Subtype.val (hK.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-
-theorem sec32d_commute_of_invol {H : Type} [Group H] {x y : H} (hx : x * x = 1) (hy : y * y = 1)
-    (hxy : (x * y) ^ 2 = 1) : Commute x y := by
-  have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  have hy' : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-  have h1 : x * y = (x * y)⁻¹ := eq_inv_of_mul_eq_one_left (by rw [← pow_two]; exact hxy)
-  rw [mul_inv_rev, hx', hy'] at h1
-  exact h1
-
-theorem sec32d_mem_of_sq_mem_of_odd {H : Type} [Group H] {K : Subgroup H} {x : H}
-    (hx : x ^ 2 ∈ K) (hodd : Odd (orderOf x)) : x ∈ K := by
-  obtain ⟨k, hk⟩ := hodd
-  have hpow : x ^ (2 * k + 1) = 1 := by
-    rw [← hk]
-    exact pow_orderOf_eq_one x
-  have e : x = (x ^ 2) ^ (k + 1) := by
-    rw [← pow_mul, show 2 * (k + 1) = (2 * k + 1) + 1 by ring, pow_succ, hpow, one_mul]
-  rw [e]
-  exact K.pow_mem hx _
-
 theorem sec32d_beta_of_bender {X : Type} [Group X]
     (h : CFSG.BenderSuzuki.IsBenderGroup X) : Tim77Cor2BetaList X := by
   unfold Tim77Cor2BetaList
@@ -174,32 +155,12 @@ section Config
 variable {G : Type} [Group G] [Finite G] {A Abar S₀ B : Subgroup G} {s : G}
 
 omit [Finite G] in
-theorem sec32d_mem_D_iff {t : G} :
-    t ∈ Section4.D A Abar s ↔
-      ∃ z ∈ Section3.Y A Abar s, ∃ a ∈ A, a ∉ Section3.A0 A Abar ∧ t = z * a * z⁻¹ :=
-  Iff.rfl
-
-omit [Finite G] in
 theorem sec32d_mem_centralizer (hC : Sec3Ctx A Abar S₀ B)
     (hs : Section3.IsSChoice A Abar S₀ B s) : s ∈ centralizer (A : Set G) := by
   obtain ⟨b, hb, -, hcase⟩ := hs
   rcases hcase with ⟨-, rfl⟩ | ⟨-, x, -, -, -, -, hsC, -⟩
   · exact hC.b_le_centralizer hb
   · exact hsC
-
-omit [Finite G] in
-theorem sec32d_mem_normalizer_of_centralizer {T : Subgroup G} {x : G}
-    (h : x ∈ centralizer (T : Set G)) : x ∈ normalizer (T : Set G) :=
-  Subgroup.centralizer_le_normalizer _ h
-
-omit [Finite G] in
-theorem sec32d_A_le_Y : A ≤ Section3.Y A Abar s := le_sup_left.trans le_sup_left
-
-omit [Finite G] in
-theorem sec32d_Abar_le_Y : Abar ≤ Section3.Y A Abar s := le_sup_right.trans le_sup_left
-
-omit [Finite G] in
-theorem sec32d_conj_le_Y : conjSubgroup s Abar ≤ Section3.Y A Abar s := le_sup_right
 
 omit [Finite G] in
 theorem sec32d_N_le_normalizer (hC : Sec3Ctx A Abar S₀ B) (hsC : s ∈ centralizer (A : Set G)) :
@@ -223,18 +184,18 @@ theorem sec32d_inf_N_le (hC : Sec3Ctx A Abar S₀ B)
     (hNab : IsElemAbelian 2 (Section3.N A Abar s)) :
     A ⊓ Section3.N A Abar s ≤ Section3.A0 A Abar := by
   intro c hc
-  obtain ⟨a, haL, ha1⟩ := Subgroup.exists_mem_ne_one_of_ne_bot hC.setup.Lb_ne_bot
+  obtain ⟨a, haL, ha1⟩ := exists_ne_one_of_ne_bot hC.setup.Lb_ne_bot
   have haN : a ∈ Section3.N A Abar s := by
     have h : Section3.Abar0 A Abar ≤ Section3.N A Abar s := le_sup_right.trans le_sup_left
     exact h haL
-  have hca : c * a = a * c := sec32d_comm_of_isElemAbelian hNab hc.2 haN
+  have hca : c * a = a * c := ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hNab hc.2 haN
   exact hC.setup.mem_L_of_commute hc.1 (hC.setup.Lb_le haL) ha1 hca
 
 theorem sec32d_D_not_mem_N (hC : Sec3Ctx A Abar S₀ B)
     (hNab : IsElemAbelian 2 (Section3.N A Abar s))
     (hNnorm : ∀ y ∈ Section3.Y A Abar s, y ∈ normalizer (Section3.N A Abar s : Set G))
     {t : G} (ht : t ∈ Section4.D A Abar s) : t ∉ Section3.N A Abar s := by
-  obtain ⟨y, hy, a, ha, ha0, rfl⟩ := sec32d_mem_D_iff.mp ht
+  obtain ⟨y, hy, a, ha, ha0, rfl⟩ := sec41_mem_D.mp ht
   intro hN
   have haN : a ∈ Section3.N A Abar s :=
     (Subgroup.mem_normalizer_iff.mp (hNnorm y hy) a).mpr hN
@@ -247,7 +208,7 @@ theorem sec32d_inf_normalizer_conj (hsC : s ∈ centralizer (A : Set G)) :
   rw [Subgroup.mem_inf, Subgroup.mem_inf]
   refine and_congr_right fun hxA => ?_
   have hxs : x * s = s * x := Subgroup.mem_centralizer_iff.mp hsC x hxA
-  rw [← conjSubgroup_eq_self_iff, ← conjSubgroup_eq_self_iff, ← conjSubgroup_mul, hxs,
+  rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, ← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, ← conjSubgroup_mul, hxs,
     conjSubgroup_mul]
   constructor
   · intro h
@@ -276,14 +237,14 @@ theorem sec32d_exists_conj_s (hC : Sec3Ctx A Abar S₀ B) (hsC : s ∈ centraliz
 omit [Finite G] in
 theorem sec32d_D_conj {y t : G} (hy : y ∈ Section3.Y A Abar s)
     (ht : t ∈ Section4.D A Abar s) : y * t * y⁻¹ ∈ Section4.D A Abar s := by
-  obtain ⟨z, hz, a, ha, ha0, rfl⟩ := sec32d_mem_D_iff.mp ht
-  exact sec32d_mem_D_iff.mpr ⟨y * z, mul_mem hy hz, a, ha, ha0, by group⟩
+  obtain ⟨z, hz, a, ha, ha0, rfl⟩ := sec41_mem_D.mp ht
+  exact sec41_mem_D.mpr ⟨y * z, mul_mem hy hz, a, ha, ha0, by group⟩
 
 omit [Finite G] in
 theorem sec32d_D_subset_Y : Section4.D A Abar s ⊆ Section3.Y A Abar s := by
   intro t ht
-  obtain ⟨z, hz, a, ha, -, rfl⟩ := sec32d_mem_D_iff.mp ht
-  exact mul_mem (mul_mem hz (sec32d_A_le_Y ha)) (inv_mem hz)
+  obtain ⟨z, hz, a, ha, -, rfl⟩ := sec41_mem_D.mp ht
+  exact mul_mem (mul_mem hz (sa_A_le_Y ha)) (inv_mem hz)
 
 theorem sec32d_gen (hC : Sec3Ctx A Abar S₀ B) (hs : Section3.IsSChoice A Abar S₀ B s)
     (hNnorm : ∀ y ∈ Section3.Y A Abar s, y ∈ normalizer (Section3.N A Abar s : Set G)) :
@@ -317,7 +278,7 @@ theorem sec32d_gen (hC : Sec3Ctx A Abar S₀ B) (hs : Section3.IsSChoice A Abar 
     by_cases ha0 : a ∈ Section3.A0 A Abar
     · exact Subgroup.subset_closure (Or.inr (hA0N ha0))
     · exact Subgroup.subset_closure
-        (Or.inl (sec32d_mem_D_iff.mpr ⟨1, one_mem _, a, ha, ha0, by simp⟩))
+        (Or.inl (sec41_mem_D.mpr ⟨1, one_mem _, a, ha, ha0, by simp⟩))
   have hYK : Section3.Y A Abar s ≤
       Subgroup.closure (Section4.D A Abar s ∪ (Section3.N A Abar s : Set G)) := by
     refine sup_le (sup_le hAK ?_) ?_
@@ -325,7 +286,7 @@ theorem sec32d_gen (hC : Sec3Ctx A Abar S₀ B) (hs : Section3.IsSChoice A Abar 
       intro b hb
       rw [hxeq] at hb
       have hbA : x⁻¹ * b * x ∈ A := mem_conjSubgroup.mp hb
-      have hxY : x ∈ Section3.Y A Abar s := (sup_le sec32d_A_le_Y sec32d_Abar_le_Y) hx
+      have hxY : x ∈ Section3.Y A Abar s := (sup_le sa_A_le_Y sa_Abar_le_Y) hx
       have h := hKconj x hxY _ (hAK hbA)
       have e : x * (x⁻¹ * b * x) * x⁻¹ = b := by group
       rwa [e] at h
@@ -333,7 +294,7 @@ theorem sec32d_gen (hC : Sec3Ctx A Abar S₀ B) (hs : Section3.IsSChoice A Abar 
       intro b hb
       rw [hxeq] at hb
       have hbA : x⁻¹ * b * x ∈ A := mem_conjSubgroup.mp hb
-      have hxY : x ∈ Section3.Y A Abar s := (sup_le sec32d_A_le_Y sec32d_conj_le_Y) hx
+      have hxY : x ∈ Section3.Y A Abar s := (sup_le sa_A_le_Y sa_conj_Abar_le_Y) hx
       have h := hKconj x hxY _ (hAK hbA)
       have e : x * (x⁻¹ * b * x) * x⁻¹ = b := by group
       rwa [e] at h
@@ -352,7 +313,7 @@ theorem sec32d_exists_outside (hC : Sec3Ctx A Abar S₀ B) (hs : Section3.IsSCho
     · exact hcon g hg
     · exact sec32d_N_le_normalizer hC hsC hg
   have hAbar : Abar ≤ normalizer (A : Set G) := fun b hb =>
-    hK (sec32d_gen hC hs hNnorm b (sec32d_Abar_le_Y hb))
+    hK (sec32d_gen hC hs hNnorm b (sa_Abar_le_Y hb))
   obtain ⟨-, ⟨-, hne⟩, -⟩ := hC.nota.choice
   apply hne
   unfold normalizerIn
@@ -372,7 +333,7 @@ theorem sec32d_exists_noncomm (hC : Sec3Ctx A Abar S₀ B) {b : G}
   have hcA : ∀ x ∈ A, x * b = b * x := by
     intro x hx
     by_cases hx0 : x ∈ Section3.A0 A Abar
-    · obtain ⟨a₀, ha₀A, ha₀⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hA0le hC.a0_ne)
+    · obtain ⟨a₀, ha₀A, ha₀⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hA0le hC.a0_ne)
       have hxa : x * a₀ ∉ Section3.A0 A Abar := fun h =>
         ha₀ (by simpa using mul_mem (inv_mem hx0) h)
       have h1 : Commute (x * a₀) b := hcon (x * a₀) (mul_mem hx ha₀A) hxa
@@ -410,7 +371,7 @@ theorem sec32d_exists_third (_hC : Sec3Ctx A Abar S₀ B) (hA : IsElemAbelian 2 
         have h := hcon b hb hb0
         have hc : b * a = a⁻¹ * b := by
           rw [hainv]
-          exact sec32d_comm_of_isElemAbelian hA hb ha
+          exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA hb ha
         rw [hc]
         exact h
       unfold Xor
@@ -498,9 +459,9 @@ theorem sec32d_q_commute_lift [N₀.Normal] (h : Sec32dData Y₀ N₀ D₀) {t t
   have ht2 : t * t = 1 := by rw [← pow_two]; exact h.invol t ht
   have ht2' : t' * t' = 1 := by rw [← pow_two]; exact h.invol t' ht'
   rcases h.ord t ht t' ht' with h2 | hodd
-  · exact sec32d_commute_of_invol ht2 ht2' (orderOf_dvd_iff_pow_eq_one.mp h2)
+  · exact qp_commute_of_invol ht2 ht2' (orderOf_dvd_iff_pow_eq_one.mp h2)
   · exfalso
-    have hmem : t * t' ∈ N₀ := sec32d_mem_of_sq_mem_of_odd (sec32d_q_sq_mem h ht ht' hc) hodd
+    have hmem : t * t' ∈ N₀ := qp_mem_of_sq_mem_of_odd (sec32d_q_sq_mem h ht ht' hc) hodd
     have h1 : QuotientGroup.mk' N₀ t * QuotientGroup.mk' N₀ t' = 1 := by
       rw [← map_mul]
       exact (QuotientGroup.eq_one_iff _).mpr hmem
@@ -536,8 +497,8 @@ theorem sec32d_q_noncomm [N₀.Normal] (h : Sec32dData Y₀ N₀ D₀) :
     rw [← pow_two]
     exact h.invol b hb
   rcases h.ord a ha b hb with h2 | hodd
-  · exact hab (sec32d_commute_of_invol ha2 hb2 (orderOf_dvd_iff_pow_eq_one.mp h2))
-  · exact habN (sec32d_mem_of_sq_mem_of_odd (sec32d_q_sq_mem h ha hb hc) hodd)
+  · exact hab (qp_commute_of_invol ha2 hb2 (orderOf_dvd_iff_pow_eq_one.mp h2))
+  · exact habN (qp_mem_of_sq_mem_of_odd (sec32d_q_sq_mem h ha hb hc) hodd)
 
 theorem sec32d_q_disc [N₀.Normal] (h : Sec32dData Y₀ N₀ D₀) :
     CFSG.Timmesfeld.Connectivity.Disconnected (QuotientGroup.mk' N₀ '' D₀) := by

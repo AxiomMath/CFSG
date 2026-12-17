@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section3.CyclicTwoCoreMaximal
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section3.CyclicTwoCorePPg
 import Mathlib.Tactic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 namespace CFSG
 end CFSG
@@ -23,24 +24,13 @@ namespace CFSG.GorensteinWalter
 
 universe u
 
-private theorem zpow_inverted_of_generator_inverted
-    {G : Type u} [Group G] {s z : G} (h : s * z * s⁻¹ = z⁻¹) (k : ℤ) :
-    s * z ^ k * s⁻¹ = (z ^ k)⁻¹ := by
-  calc
-    s * z ^ k * s⁻¹ = (MulAut.conj s) (z ^ k) := (MulAut.conj_apply s (z ^ k)).symm
-    _ = ((MulAut.conj s) z) ^ k := by rw [map_zpow]
-    _ = (z⁻¹) ^ k := by rw [MulAut.conj_apply, h]
-    _ = (z ^ k)⁻¹ := by
-      rw [← zpow_neg]
-      simp
-
 public theorem inverted_zpowers_of_generator_inverted
     {G : Type u} [Group G] {s z : G} (h : s * z * s⁻¹ = z⁻¹) :
     BenderGlauberman.IsInvertedBy s (Subgroup.zpowers z) := by
   intro x hx
   rcases Subgroup.mem_zpowers_iff.mp hx with ⟨k, hk⟩
   subst x
-  exact zpow_inverted_of_generator_inverted h k
+  exact inverts_zpow h k
 
 public theorem firstCase_cyclic_inverted_component_odd
     {G : Type u} [Group G] [Finite G]
@@ -181,7 +171,7 @@ public theorem firstCase_cyclic_inverted_component_odd
     intro x hx
     rcases Subgroup.mem_zpowers_iff.mp hx with ⟨k, hk⟩
     subst x
-    exact zpow_inverted_of_generator_inverted hzInvGen k
+    exact inverts_zpow hzInvGen k
   have hXleC : X ≤ Subgroup.centralizer (fd.V1 : Set G) := by
     have hPleC : P ≤ Subgroup.centralizer (fd.V1 : Set G) :=
       firstCase_P_le_centralizer_V1 c od fd

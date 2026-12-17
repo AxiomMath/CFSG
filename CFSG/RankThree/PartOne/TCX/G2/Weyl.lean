@@ -1,7 +1,6 @@
 module
 
 public import CFSG.RankThree.PartOne.KE.EvenE7E8QPlusWeyl
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KLCE.A2Sector
 public import CFSG.RankThree.Chevalley.SteinbergBTTrialitySplitPrimePlane
 public import CFSG.LieType.Chevalley.GraphFixedHighestRoot
@@ -43,7 +42,7 @@ theorem g2_foldr : ∀ k : Fin Tag.G2.rank,
 
 theorem g2W_smul_single (k : Fin Tag.G2.rank) :
     g2W • (Pi.single k 1 : Fin Tag.G2.rank → ℤ) = -Pi.single k 1 := by
-  rw [g2W, wordProd_smul]
+  rw [g2W, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   exact g2_foldr k
 
 theorem g2W_smul (v : Fin Tag.G2.rank → ℤ) : g2W • v = -v := by
@@ -90,12 +89,12 @@ theorem weylQuotientHom_g2Rep_smul (u : Fin Tag.G2.rank → ℤ) :
 variable [CharP M 2]
 
 theorem g2Rep_mul_self : g2Rep M * g2Rep M = 1 := by
-  rw [g2Rep, ← qplus_canonicalRep_mul, g2W_mul_self, canonicalRep_one]
+  rw [g2Rep, ← StandardType.KG87B.canonicalRep_mul_two, g2W_mul_self, canonicalRep_one]
 
 theorem g2Rep_conj_pinnedX {α : Fin Tag.G2.rank → ℤ} (hα : IsRoot Tag.G2 α) (c : M) :
     g2Rep M * pinnedX Tag.G2 M α c * (g2Rep M)⁻¹ = pinnedX Tag.G2 M (-α) c := by
   have h2 : (2 : M) = 0 := CharP.cast_eq_zero M 2
-  rw [g2Rep, canonicalRep_mul_pinnedX_mul_inv_of_two h2 g2W hα c, g2W_smul]
+  rw [g2Rep, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 g2W hα c, g2W_smul]
 
 end Rep
 

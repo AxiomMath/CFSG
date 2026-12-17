@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.Stage4.T2FourInv
 public import CFSG.GH74.GLS.Stage4.T2Bad3
 public import CFSG.GH74.GLS.Stage4.T2Leaves
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -166,7 +169,7 @@ theorem t2S_fixed_split (hF : T2Four z u K₁ K₂ H w₁ w₂) (hQ₁H : Q₁ �
     have := hnormQ a⁻¹ (fun x hx => (Subgroup.mem_normalizer_iff.1 haiN x).1 hx) q hq
     rwa [inv_inv] at this
   have hw₁Q : ∀ q ∈ Q₁ ⊔ Q₂, w₁ * q * w₁⁻¹ ∈ Q₁ ⊔ Q₂ := hnormQ w₁ hF.w₁_normH
-  obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := (mem_sup_iff_of_comm hcommQ b).1 hb
+  obtain ⟨b₁, hb₁, b₂, hb₂, rfl⟩ := (mem_sup_iff_of_comm' hcommQ b).1 hb
   by_cases hQ : ∀ q ∈ Q₁ ⊔ Q₂, q = 1
   · have h1 : b₁ = 1 := hQ b₁ (Subgroup.mem_sup_left hb₁)
     have h2 : b₂ = 1 := hQ b₂ (Subgroup.mem_sup_right hb₂)
@@ -356,7 +359,7 @@ theorem t2S_singular_exists (hF : T2Four z u K₁ K₂ H w₁ w₂) (hQ₁H : Q�
       · exact Or.inl (hQi (Subgroup.pow_mem _ hg m)).2
       · exact Or.inr (hQi (Subgroup.pow_mem _ hg m)).2
     · intro hmem
-      rcases t2C_zpowers_cases hF.zz hmem with h1 | h1
+      rcases zpowers_cases hF.zz hmem with h1 | h1
       · rw [h1, orderOf_one] at hmp; exact Nat.not_prime_one hmp
       · have hzo : orderOf z = 2 := orderOf_eq_prime (by rw [pow_two]; exact hF.zz) hF.z_ne
         rw [h1, hzo] at hmodd
@@ -527,8 +530,8 @@ theorem t2S_val3 {n : ℕ} (hn : n ≠ 0) (hSet : Ch6Setup G Gs (3 ^ n) (3 ^ n) 
     have h1 : 1 ≤ (3 ^ n) ^ 2 := Nat.one_le_pow _ _ (by positivity)
     generalize (3 ^ n) ^ 2 = X at h3 h1 ⊢
     omega
-  rw [hCsq, Nat.factorization_pow, Finsupp.smul_apply,
-    Nat.factorization_mul (by positivity) hm, Finsupp.add_apply,
+  rw [hCsq, Nat.factorization_pow, smul_apply,
+    Nat.factorization_mul (by positivity) hm, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hnd, Nat.Prime.factorization_pow Nat.prime_three]
   simp
 

@@ -3,6 +3,9 @@ module
 public import CFSG.Holt.H78.Sec4Toolkit
 public import CFSG.Holt.H78.Conjugacy
 public import CFSG.Holt.H78.Sec4SEAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -113,12 +116,6 @@ theorem exists_mem_conj_eq_of_mul_mem_of_odd {K : Subgroup G} (hK : Odd (Nat.car
   have hodd : Odd (orderOf (t * u)) := hK.of_dvd_nat (K.orderOf_dvd_natCard htu)
   obtain ⟨k, hk, hkt⟩ := exists_mem_zpowers_conj_eq_of_odd ht hu hodd
   exact ⟨k, (Subgroup.zpowers_le.mpr htu) hk, hkt⟩
-
-theorem eq_one_of_mul_self_eq_one_of_odd {K : Subgroup G} (hK : Odd (Nat.card K)) {g : G}
-    (hg : g ∈ K) (hg2 : g * g = 1) : g = 1 := by
-  have hodd : Odd (orderOf g) := hK.of_dvd_nat (K.orderOf_dvd_natCard hg)
-  have hdvd : orderOf g ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq, hg2])
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd (Nat.coprime_two_right.mpr hodd) hdvd)
 
 theorem mem_centralizer_zpowers_iff_commute {g v : G} :
     g ∈ Subgroup.centralizer (Subgroup.zpowers v : Set G) ↔ Commute g v := by
@@ -238,7 +235,7 @@ omit [Finite G] [Fintype Ω] [DecidableEq Ω] in
 theorem eq_one_of_twoPointHom_eq_one {y : G} (hy : y ∈ stabilizer G ({α, β} : Set Ω))
     (hyα : y • α = α) (hyβ : y • β = β) (hy2 : y * y = 1)
     (h1 : twoPointHom G Ω α β ⟨y, hy⟩ = 1) : y = 1 :=
-  eq_one_of_mul_self_eq_one_of_odd hC.odd_card
+  QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd hC.odd_card
     (mem_twoPointKernel_of_twoPointHom_eq_one hy hyα hyβ h1) hy2
 
 theorem isConj_of_mem_caseBRad (hS : Sec4Setting G Ω) {y : G}
@@ -499,8 +496,8 @@ theorem exists_x_commute (hS : Sec4Setting G Ω) {y : G} (hyv : Commute y v) (hy
   have hyγ : y • γ = γ := congrArg Subtype.val (apply_eq_of_mem_seRadical hyZ.1)
   set V := Subgroup.zpowers v ⊔ Subgroup.zpowers y with hV
   have hV2 : IsPGroup 2 V :=
-    (isPGroup_zpowers_of_orderOf_eq_two hC.orderOf_v).to_sup_of_normal_right'
-    (isPGroup_zpowers_of_pow_eq_one (k := 1) (by rw [pow_one, sq, hy2]))
+    (isPGroup_zpowers_of_orderOf_two hC.orderOf_v).to_sup_of_normal_right'
+    (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, sq, hy2]))
     (Subgroup.zpowers_le.mpr (Subgroup.centralizer_le_normalizer _
       (mem_centralizer_zpowers_iff_commute.mpr hyv.symm)))
   have hVαβ : V ≤ stabilizer G α ⊓ stabilizer G β := sup_le

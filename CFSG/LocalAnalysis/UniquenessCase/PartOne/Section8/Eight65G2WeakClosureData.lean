@@ -27,7 +27,7 @@ theorem g2_exists_sylow_weakClosure_data
   have hb1 : 1 ≤ b := one_le_padicValNat_three_sq_sub_one (q := q) h3 hq2
   have hb0 : 3 ^ b ≠ 0 := pow_ne_zero b (by norm_num)
   have hbpos : 0 < b := by omega
-  have h3b1 : 1 < 3 ^ b := one_lt_pow' (by norm_num) (by omega)
+  have h3b1 : 1 < 3 ^ b := one_lt_pow (by norm_num) (by omega)
   have h3bdvd : 3 ∣ 3 ^ b := by
     obtain ⟨c, hc⟩ : ∃ c, 3 ^ b = 3 * c := by
       refine ⟨3 ^ (b - 1), ?_⟩

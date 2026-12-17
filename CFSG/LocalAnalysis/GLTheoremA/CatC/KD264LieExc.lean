@@ -24,7 +24,7 @@ private theorem kd264ExcNoGood_of_outer (hOutCyc : KD264OutCyc) (hOuterIdx : KD2
       ∃ a ∈ D, a ∉ innAutDerived (TauCeti.CFSGIndex.lie e).Group) ∨
     (p = 5 ∧ (e.1 = .suzuki 2 ∨ e.1 = .tits)) ∨
     (lpEpsIdx p e.1 ∧ Nat.card D = p ^ 2) := by
-  obtain ⟨a, haD, haout⟩ := IsConcreteLE.not_le_iff_exists.mp hDout
+  obtain ⟨a, haD, haout⟩ := not_le_iff_exists_mem_notMem.mp hDout
   have hane : a ≠ 1 := by
     rintro rfl
     exact haout (Subgroup.one_mem _)
@@ -102,9 +102,9 @@ private theorem kd264ExcNoGood_of_inner (hInnGood : KD264InnGood) {p : ℕ} (hp 
       D' ≤ D ∧ Nat.card D' = p ^ 2 := by
     obtain ⟨H, hHcard⟩ :=
       Sylow.exists_subgroup_card_pow_prime_of_le_card (G := ↥D) hp
-        (CFSG.LocalAnalysis.GLTheoremA.isPGroup_of_isElemAbelian hD) hDcard
+        (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hD) hDcard
     exact ⟨H.map D.subtype, Subgroup.map_subtype_le H, by rw [Subgroup.card_subtype, hHcard]⟩
-  have hD' : IsElemAbelian p D' := CFSG.LocalAnalysis.GLTheoremA.isElemAbelian_mono hD hD'le
+  have hD' : IsElemAbelian p D' := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hD hD'le
   rcases hInnGood e p hp hp2 hpchar hx1 hx3 D' hD' hD'card (hD'le.trans hDin) with
     ⟨β, hβD', hβne, P, hPle, hPperf, hPdvd⟩ | ⟨hlp, hcen⟩
   ·
@@ -124,7 +124,7 @@ private theorem kd264ExcNoGood_of_inner (hInnGood : KD264InnGood) {p : ℕ} (hp 
       intro d hd
       rw [Subgroup.mem_centralizer_iff]
       intro d' hd'
-      exact (CFSG.LocalAnalysis.GLTheoremA.isElemAbelian_commute hD hd (hD'le hd')).symm
+      exact (RankThreeUC.S15.tiPair_comm hD hd (hD'le hd')).symm
     rw [hcen] at hDle
     have hDeq : D = D' := le_antisymm hDle hD'le
     rw [hDeq, hD'card]

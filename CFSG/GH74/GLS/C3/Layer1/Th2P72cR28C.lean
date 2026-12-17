@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR28B
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -22,15 +23,15 @@ theorem klein_facts {a b : G} (ha2 : a * a = 1) (hb2 : b * b = 1) (hab : a * b =
       obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hq
       exact ((Commute.zpow_zpow (show Commute a b from hab) m n)).eq
     · refine eq_bot_iff.2 fun z hz => ?_
-      rcases mem_zpowers_two ha2' hz.1 with h0 | h0
+      rcases eq_one_or_eq_of_mem_zpowers_two ha2' hz.1 with h0 | h0
       · simp [h0]
-      · rcases mem_zpowers_two hb2' hz.2 with h1 | h1
+      · rcases eq_one_or_eq_of_mem_zpowers_two hb2' hz.2 with h1 | h1
         · simp [h1]
         · exact absurd (h0.symm.trans h1) hab'
   refine ⟨?_, fun v hv => ?_⟩
   · rw [hcd.card_sup le_rfl le_rfl, Nat.card_zpowers, Nat.card_zpowers, ha2', hb2']
-  · obtain ⟨p, hp, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_commute hcd.comm hv
-    rcases mem_zpowers_two ha2' hp with h0 | h0 <;> rcases mem_zpowers_two hb2' hq with h1 | h1
+  · obtain ⟨p, hp, q, hq, rfl⟩ := exists_mul_of_mem_sup_of_comm hcd.comm hv
+    rcases eq_one_or_eq_of_mem_zpowers_two ha2' hp with h0 | h0 <;> rcases eq_one_or_eq_of_mem_zpowers_two hb2' hq with h1 | h1
     · left; rw [h0, h1]; simp
     · right; right; left; rw [h0, h1]; simp
     · right; left; rw [h0, h1]; simp
@@ -50,8 +51,8 @@ theorem case_c (hQ8 : Nat.card Q = 8) : False := by
   obtain ⟨hVcard, hVel⟩ := klein_facts S.x2 hu2 hxu S.x1 hu1 (fun h => hux h.symm)
   set V : Subgroup G := zpowers x ⊔ zpowers u with hV
   have hVQ : V ≤ Q := sup_le (zpowers_le.2 S.xQ) (zpowers_le.2 huQ)
-  have hxV : x ∈ V := mem_sup_left (mem_zpowers x)
-  have huV : u ∈ V := mem_sup_right (mem_zpowers u)
+  have hxV : x ∈ V := Subgroup.mem_sup_left (mem_zpowers x)
+  have huV : u ∈ V := Subgroup.mem_sup_right (mem_zpowers u)
   have hVidx : V.relIndex Q ≤ 2 := by
     have h1 := Subgroup.relIndex_mul_card V Q
     rw [inf_eq_left.2 hVQ, hVcard, hQ8] at h1
@@ -184,7 +185,7 @@ theorem case_c (hQ8 : Nat.card Q = 8) : False := by
     have hyuR : y * u ∉ P ⊔ Q := by
       intro hR
       apply S.yR
-      have hu' : u ∈ P ⊔ Q := mem_sup_right huQ
+      have hu' : u ∈ P ⊔ Q := Subgroup.mem_sup_right huQ
       have := (P ⊔ Q).mul_mem hR ((P ⊔ Q).inv_mem hu')
       have e : y * u * u⁻¹ = y := by group
       rwa [e] at this

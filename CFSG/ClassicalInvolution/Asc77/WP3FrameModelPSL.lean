@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.WP3FrameModel
 public import CFSG.ClassicalInvolution.ModelFacts.CommutingFundamentalLinear
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -66,7 +68,7 @@ theorem monoSL_conj_zElt (hn : 0 < m + 1) (σ : Equiv.Perm (Fin (m + 1))) (T T' 
       Matrix (Fin (m + 1)) (Fin (m + 1)) F) σ := isMonomialFor_monoMat σ
   apply Subtype.ext
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul, coe_zElt, coe_zElt,
-    hg.mul_zMat_mul_inv (coe_mul_coe_inv (monoSL (F := F) hn σ)), hT]
+    hg.mul_zMat_mul_inv (sl_coe_mul_inv (monoSL (F := F) hn σ)), hT]
 
 theorem chainPair_slModel (h2 : (2 : F) ≠ 0) (hm : 2 ≤ m) :
     ∃ (R₁ R₂ : Subgroup SL(m + 1, F)) (τ₁ τ₂ ν₁ ν₂ : SL(m + 1, F)),

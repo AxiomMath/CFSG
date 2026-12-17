@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.NonsplitOrthogonalTorusMaps
 public import CFSG.RankThree.CentralLiftSO.SplitWeyl
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailRootGen
+import CFSG.Mathlib.Tactic.Matrix.Swaps
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -101,7 +103,7 @@ theorem rhoO_upperSL (i : Fin r) (t : L) :
   · rw [hermO_rhoO, coe_upperSL, hermO_eq, hermO_eq, act_fin_two, eichler_hypVec_tail_fst,
       eichler_hypVec_tail_fst, eichler_hypVec_tail_snd]
     simp only [Sum.swap_inl, ↓reduceIte, reduceCtorEq, sub_zero]
-    refine fin_two_matrix_eq ?_ ?_ ?_ ?_
+    refine PartTwo.Sec11.Item1118Res3Proof.fin_two_eq_of ?_ ?_ ?_ ?_
     · rw [map_sub, map_add, RingHom.map_mul, algebraMap_polar_normForm, algebraMap_normForm,
         map_one]
       simp only [map_neg]
@@ -121,7 +123,7 @@ theorem rhoO_lowerSL (i : Fin r) (t : L) :
   · rw [hermO_rhoO, coe_lowerSL, hermO_eq, hermO_eq, act_fin_two, eichler_hypVec_tail_fst,
       eichler_hypVec_tail_fst, eichler_hypVec_tail_snd]
     simp only [Sum.swap_inr, ↓reduceIte, reduceCtorEq, sub_zero]
-    refine fin_two_matrix_eq ?_ ?_ ?_ ?_
+    refine PartTwo.Sec11.Item1118Res3Proof.fin_two_eq_of ?_ ?_ ?_ ?_
     · rw [map_zero, map_one]
       ring
     · rw [map_one, Algebra.smul_def]
@@ -149,7 +151,7 @@ theorem rhoO_sl2W_apply (i : Fin r) (v : (Fin r ⊕ Fin r → K) × L) :
   refine eq_of_hermO_eq T i ?_ fun c h1 h2 => ?_
   · rw [hermO_rhoO, coe_sl2W, hermO_eq, hermO_eq, act_fin_two]
     simp only [↓reduceIte, reduceCtorEq, map_neg, T.bar_bar]
-    refine fin_two_matrix_eq ?_ ?_ ?_ ?_ <;>
+    refine PartTwo.Sec11.Item1118Res3Proof.fin_two_eq_of ?_ ?_ ?_ ?_ <;>
       simp only [map_zero, map_one] <;> ring
   · rw [rhoO_apply_of_ne T i _ v h1 h2]
     simp [h1, h2]

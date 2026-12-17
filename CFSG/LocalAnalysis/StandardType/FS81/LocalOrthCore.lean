@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.FS81.LocalOrthMono
 public import CFSG.LocalAnalysis.StandardType.FS81.OrthParity
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyOrthTorusCore
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -74,12 +75,6 @@ private theorem card_orthImage {Q : QuadraticForm (ZMod 2) V} {K E : Subgroup G}
   exact (Subgroup.card_map_of_injective
     (f := (orthDerived Q).subtype.comp φ.toMonoidHom)
     ((Subgroup.subtype_injective (orthDerived Q)).comp φ.injective)).trans h2
-
-private theorem card_coords (m : ℕ) :
-    Nat.card (Fin m → Multiplicative (ZMod 3)) = 3 ^ m := by
-  rw [Nat.card_fun, Nat.card_fin]
-  congr 1
-  rw [← Nat.card_congr (Multiplicative.ofAdd (α := ZMod 3)), Nat.card_zmod]
 
 private theorem exists_ne_one_of_card_eq_pow {G : Type} [Group G] {E : Subgroup G} {n : ℕ}
     (hcard : Nat.card ↥E = 3 ^ n) (hn : 1 ≤ n) : ∃ b ∈ E, b ≠ 1 := by
@@ -212,7 +207,7 @@ private theorem exists_torus_orthImage [FiniteDimensional (ZMod 2) V]
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   obtain ⟨r, τ, hτinj, hτrange, hperm, hdinv, hnorm, -⟩ :=
     CFSG.StandardType.OrthTorus.exists_torus (p := 3) (K := ZMod 2) (V := V) (Q := Q) (A := A)
-      (by norm_num) (CFSG.StandardType.OrthTorus.three_dvd_card_sub_or_add (K := ZMod 2))
+      (by norm_num) (three_dvd_card_sub_or_add (K := ZMod 2))
       hQ hT hAΩ hAab.2 (fun a ha b hb => IsElemAbelian.comm hAab ha hb)
       (fun g hg hg3 hgc => mem_orthImage_of_commute φ hmax hA hg hg3 hgc) hne
   have h1 : Nat.card (Fin r → Multiplicative (ZMod 3)) = Nat.card A := by
@@ -220,7 +215,7 @@ private theorem exists_torus_orthImage [FiniteDimensional (ZMod 2) V]
     exact Nat.card_congr (MonoidHom.ofInjective hτinj).toEquiv
   have hr : r = n := by
     have h : 3 ^ r = 3 ^ n := by
-      rw [← card_coords r, h1, hcardA, hcard]
+      rw [← okEq_card_coords r, h1, hcardA, hcard]
     exact Nat.pow_right_injective (a := 3) (by norm_num) h
   subst r
   exact ⟨τ, hτinj, hτrange, hperm, hdinv, hnorm⟩
@@ -334,8 +329,8 @@ private theorem exists_torus_frame_orthImage [FiniteDimensional (ZMod 2) V]
   classical
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   obtain ⟨r, τ, F, hτF, hU, -, hτinj, hτrange, hperm, hdinv, -, -⟩ :=
-    CFSG.StandardType.OrthTorus.exists_torus_frame_full (p := 3) (K := ZMod 2) (V := V) (Q := Q)
-      (A := A) (by norm_num) (CFSG.StandardType.OrthTorus.three_dvd_card_sub_or_add (K := ZMod 2))
+    OrthTorus.exists_torus_frame_aux (p := 3) (K := ZMod 2) (V := V) (Q := Q)
+      (A := A) (by norm_num) (three_dvd_card_sub_or_add (K := ZMod 2))
       hQ hT hAΩ hAab.2 (fun a ha b hb => IsElemAbelian.comm hAab ha hb)
       (fun g hg hg3 hgc => mem_orthImage_of_commute φ hmax hA hg hg3 hgc) hne
   have h1 : Nat.card (Fin r → Multiplicative (ZMod 3)) = Nat.card A := by
@@ -343,7 +338,7 @@ private theorem exists_torus_frame_orthImage [FiniteDimensional (ZMod 2) V]
     exact Nat.card_congr (MonoidHom.ofInjective hτinj).toEquiv
   have hr : r = n := by
     have h : 3 ^ r = 3 ^ n := by
-      rw [← card_coords r, h1, hcardA, hcard]
+      rw [← okEq_card_coords r, h1, hcardA, hcard]
     exact Nat.pow_right_injective (a := 3) (by norm_num) h
   subst r
   exact ⟨F, τ, hτF, hU, hτinj, hτrange, hperm, hdinv⟩
@@ -385,23 +380,6 @@ theorem exists_basis_frame_of_model [Finite G] [FiniteDimensional (ZMod 2) V]
   rw [hb, MulEquiv.apply_symm_apply, hτ'coe, hτF]
   rfl
 
-private theorem isSign_ne_zero' {k : ℕ} {s : Fin k → ZMod 3} (hs : IsSign s) (i : Fin k) :
-    s i ≠ 0 := by
-  rcases hs i with h | h <;> rw [h] <;> decide
-
-private theorem spMat_inj_of_isSign {k : ℕ} {σ τ : Equiv.Perm (Fin k)} {s t : Fin k → ZMod 3}
-    (hs : IsSign s) (_ht : IsSign t) (h : spMat σ s = spMat τ t) : σ = τ ∧ s = t := by
-  have hval : ∀ j, σ j = τ j ∧ t j = s j := by
-    intro j
-    have hentry := congrFun (congrFun h (σ j)) j
-    rw [spMat_apply, spMat_apply] at hentry
-    by_cases hστ : σ j = τ j
-    · simp [hστ] at hentry
-      exact ⟨hστ, hentry.symm⟩
-    · simp [hστ] at hentry
-      exact absurd hentry (isSign_ne_zero' hs j)
-  exact ⟨Equiv.ext fun j => (hval j).1, funext fun j => (hval j).2.symm⟩
-
 private theorem prod_succ_ite_eq_neg {n : ℕ} (i : Fin n) :
     (∏ j : Fin n, (if j.succ = i.succ then (-1 : ZMod 3) else 1)) = -1 := by
   have h1 : (∏ j : Fin n, (if j = i then (-1 : ZMod 3) else 1)) = -1 :=
@@ -430,7 +408,7 @@ private theorem spMat_one_ite_neg_not_mem_evenFix0 {n : ℕ} (i : Fin n) :
     · rw [ite_eq_left h]; exact Or.inr rfl
     · rw [ite_eq_right h]; exact Or.inl rfl
   have hst : (fun j : Fin (n + 1) => if j = i.succ then (-1 : ZMod 3) else 1) = t :=
-    (spMat_inj_of_isSign hexp ht hEq).2
+    (nm_spMat_inj hexp ht hEq).2
   have hprod : (∏ j : Fin n, t j.succ) = -1 := by
     rw [← hst]
     exact prod_succ_ite_eq_neg i
@@ -622,5 +600,38 @@ theorem exists_basis_not_mem_evenFix0_of_not_le [Finite G] [FiniteDimensional (Z
   exact ⟨B, hadapted, (fun M hM => realized_mono B hKC (heven hM)),
     spMat (1 : Equiv.Perm (Fin (n + 1))) s, ⟨c', hc'C, hActs⟩,
     spMat_one_ite_neg_not_mem_evenFix0 i⟩
+
+end CFSG.StandardType.FrameRoute.FS81
+
+end
+
+namespace CFSG.StandardType.FrameRoute.FS81
+
+public theorem Basis3.b_ne_b_ne_inv {G : Type} [Group G] {k : ℕ} (B : Basis3 G k)
+    {a b : Fin k} (hab : a ≠ b) : B.b a ≠ B.b b ∧ B.b a ≠ (B.b b)⁻¹ := by
+  constructor
+  · intro h
+    have h1 : B.vec (Pi.single a 1 - Pi.single b 1) = 1 := by
+      have h2 : B.vec (Pi.single a 1 - Pi.single b 1) = B.b a * (B.b b)⁻¹ := by
+        calc B.vec (Pi.single a 1 - Pi.single b 1)
+            = B.vec (Pi.single a 1) * B.vec (-(Pi.single b 1 : Coords k)) := by
+              rw [sub_eq_add_neg, B.vec_add]
+          _ = B.b a * (B.b b)⁻¹ := by
+              rw [B.vec_single, show B.vec (-(Pi.single b 1 : Coords k)) =
+                (B.vec (Pi.single b 1 : Coords k))⁻¹ from Basis3.vec_neg B _, B.vec_single]
+      rw [h2, h, mul_inv_cancel]
+    have h0 : (Pi.single a 1 - Pi.single b 1 : Coords k) = 0 := B.indep _ h1
+    have h2 : (Pi.single a 1 - Pi.single b 1 : Coords k) a = 0 := by rw [h0]; rfl
+    simp only [Pi.sub_apply, Pi.single_eq_same, Pi.single_eq_of_ne hab, sub_zero] at h2
+    exact one_ne_zero h2
+  · intro h
+    have h1 : B.vec (Pi.single a 1 + Pi.single b 1) = 1 := by
+      have h2 : B.vec (Pi.single a 1 + Pi.single b 1) = B.b a * B.b b := by
+        rw [B.vec_add, B.vec_single, B.vec_single]
+      rw [h2, h, inv_mul_cancel]
+    have h0 : (Pi.single a 1 + Pi.single b 1 : Coords k) = 0 := B.indep _ h1
+    have h2 : (Pi.single a 1 + Pi.single b 1 : Coords k) a = 0 := by rw [h0]; rfl
+    simp only [Pi.add_apply, Pi.single_eq_same, Pi.single_eq_of_ne hab, add_zero] at h2
+    exact one_ne_zero h2
 
 end CFSG.StandardType.FrameRoute.FS81

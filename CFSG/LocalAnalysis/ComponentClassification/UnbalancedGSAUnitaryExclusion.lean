@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSASymplectic
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalDihedralLinearModel
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSCLinearDegree
 public import CFSG.ClassicalGroups.UnitaryFlag.OrderSylow
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -80,7 +81,7 @@ theorem exists_neg_pair [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p] (hp2 :
     rw [← pow_mul, mul_comm, pow_mul, hδ, neg_sq]
   have hc : -(δ ^ 2)⁻¹ ∈ S := by
     rw [hmemS, neg_pow, inv_pow, hδ2, hodd.neg_one_pow, neg_one_mul]
-  obtain ⟨a', b', hab'⟩ := LocalAnalysis.ComponentInitial.finite_odd_field_two_squares hS2 ⟨_, hc⟩
+  obtain ⟨a', b', hab'⟩ := finite_odd_field_two_squares hS2 ⟨_, hc⟩
   have hab'' : (a' : K) ^ 2 + (b' : K) ^ 2 = -(δ ^ 2)⁻¹ := by
     have := congrArg (fun x : S => (x : K)) hab'
     simpa using this
@@ -190,7 +191,7 @@ theorem dihedral_sylow_unitary_model_exclusion {T : Type} [Group T] {d p f : ℕ
         rw [OutcomeLocal.slTwoToStatedProj, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
           QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
         exact h
-      exact LocalAnalysis.ComponentInitial.sl2_neg_one_ne_one hkchar
+      exact Quasithin.H13.KGInspOdd.neg_one_ne_one hkchar
         (OutcomeLocal.slTwoToStatedProj_injective (by omega : 3 ≤ d)
           (h'.trans (map_one _).symm))
     obtain ⟨H, ⟨eH⟩⟩ := SymplecticExclusion.exists_quaternion_of_hom _

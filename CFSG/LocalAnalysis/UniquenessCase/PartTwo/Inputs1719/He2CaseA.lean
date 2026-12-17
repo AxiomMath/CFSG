@@ -27,7 +27,7 @@ theorem he2_map_S_of_mem {Y J : Type} [Group Y] [Group J] {K S : Subgroup Y} [K.
     ∀ t ∈ S, hl.S.map (autK e t).toMonoidHom = hl.S := by
   intro t ht
   rw [← he]
-  exact map_autK_of_mem_normalizer' e inf_le_right (le_normalizer_inf ‹K.Normal› ht)
+  exact map_autK_of_mem_normalizer' e inf_le_right (Chev2Orbit.le_normalizer_inf_of_normal ‹K.Normal› ht)
 
 theorem he_map_Y7_of_normalizes {J : Type} [Group J] [Finite J] (hl : HeLat J)
     {α : MulAut J} (hα : hl.S.map α.toMonoidHom = hl.S) :

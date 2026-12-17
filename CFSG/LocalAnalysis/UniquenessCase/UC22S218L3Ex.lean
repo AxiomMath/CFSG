@@ -15,31 +15,6 @@ section Cartan
 
 variable {K : Type} [Field K]
 
-private theorem dg3_scalar_aux {t : Kˣ × Kˣ} (h : dg3 t ∈ scalars 3 K) :
-    ∃ c : Kˣ, c ^ 3 = 1 ∧ t = (c, c) := by
-  obtain ⟨c, hc, hA⟩ := h
-  refine ⟨c, hc, Prod.ext (Units.ext ?_) (Units.ext ?_)⟩
-  · simpa [coe_dg3, Matrix.scalar_apply] using congrFun (congrFun hA 0) 0
-  · simpa [coe_dg3, Matrix.scalar_apply] using congrFun (congrFun hA 1) 1
-
-private theorem dt_mem_aux (x : Kˣ) : uc22s218_l3_dt K x ∈ dL3 K :=
-  ⟨dg3 (x, 1), ⟨(x, 1), rfl⟩, rfl⟩
-
-private theorem dt_injective_aux : Function.Injective (uc22s218_l3_dt K) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hx' : proj 3 K (dg3 (x, 1)) = 1 := hx
-  obtain ⟨c, -, hc⟩ := dg3_scalar_aux (proj_eq_one_iff.1 hx')
-  exact (congrArg Prod.fst hc).trans (congrArg Prod.snd hc).symm
-
-private theorem dL3_comm_aux {a b : projectiveSL 3 K} (ha : a ∈ dL3 K) (hb : b ∈ dL3 K) :
-    a * b = b * a := by
-  obtain ⟨_, ⟨s, rfl⟩, rfl⟩ := ha
-  obtain ⟨_, ⟨t, rfl⟩, rfl⟩ := hb
-  have e : ∀ s t : Kˣ × Kˣ, proj 3 K (dg3 s) * proj 3 K (dg3 t) = proj 3 K (dg3 (s * t)) :=
-    fun s t => by rw [map_mul, map_mul]
-  rw [e, e, mul_comm]
-
 end Cartan
 
 section Model
@@ -53,7 +28,7 @@ theorem uc22s218_l3_torus_order_three {Y : Type} [Group Y] {n : ℕ} (hY : IsL3 
   obtain ⟨K, _, _, _, hK, ⟨e⟩⟩ := uc22s218_l3_exists_model hY
   refine ⟨(dL3 K).map e.symm.toMonoidHom, ?_, fun ℓ hℓ hℓn hℓ3 => ?_, ?_⟩
   · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
-    rw [← map_mul, ← map_mul, dL3_comm_aux hx hy]
+    rw [← map_mul, ← map_mul, dL3_comm hx hy]
   · obtain ⟨A, hAT, hAe, hAc⟩ := uc22s218_l3_exists_elemAbelian hℓ hℓ3 (by rw [hK]; exact hℓn)
     refine ⟨A.map e.symm.toMonoidHom, Subgroup.map_mono hAT,
       CFSG.SectionRank.isElemAbelian_map hAe _, ?_⟩
@@ -61,8 +36,8 @@ theorem uc22s218_l3_torus_order_three {Y : Type} [Group Y] {n : ℕ} (hY : IsL3 
   · have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     obtain ⟨w, hw⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3
       (by rw [Nat.card_units, hK]; exact h3)
-    refine ⟨e.symm (uc22s218_l3_dt K w), ⟨uc22s218_l3_dt K w, dt_mem_aux w, rfl⟩, ?_⟩
-    rw [MulEquiv.orderOf_eq, orderOf_injective _ dt_injective_aux, hw]
+    refine ⟨e.symm (uc22s218_l3_dt K w), ⟨uc22s218_l3_dt K w, dt_mem w, rfl⟩, ?_⟩
+    rw [MulEquiv.orderOf_eq, orderOf_injective _ dt_injective, hw]
 
 private theorem two_pow_mod_nine {n : ℕ} (h2n : 2 ∣ n) (h3n : ¬ 3 ∣ n) :
     2 ^ n % 9 = 4 ∨ 2 ^ n % 9 = 7 := by

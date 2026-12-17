@@ -1,6 +1,11 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148WL3CentMat
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.RankThree.PartTwo.Sec12.ONanKS128Diag
+import CFSG.RankThree.PartTwo.Sec13.Item138ProofExists
+import CFSG.RankThree.PartTwo.Sec4.LThreePiProjFieldTwo
 
 public section
 
@@ -10,21 +15,6 @@ open Matrix CFSG.RankThree.PartTwo.Sec4
 open CFSG.Assembly.LowTwoRank (StatedScalars)
 
 variable {F : Type} [Field F]
-
-theorem t148_diagUnits_comm (a b c a' b' c' : Fˣ) :
-    diagUnits a b c * diagUnits a' b' c' = diagUnits a' b' c' * diagUnits a b c := by
-  rw [diagUnits_mul, diagUnits_mul, mul_comm a, mul_comm b, mul_comm c]
-
-theorem t148_diagUnits_one : diagUnits (1 : Fˣ) 1 1 = 1 := by
-  apply Units.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_diagUnits]
-
-theorem t148_diagUnits_pow (u v w : Fˣ) (n : ℕ) :
-    diagUnits u v w ^ n = diagUnits (u ^ n) (v ^ n) (w ^ n) := by
-  induction n with
-  | zero => simp [t148_diagUnits_one]
-  | succ n ih => simp only [pow_succ, ih, diagUnits_mul]
 
 theorem t148_diagUnits_eq_one {u v w : Fˣ} (h : diagUnits u v w = 1) :
     u = 1 ∧ v = 1 ∧ w = 1 := by
@@ -43,21 +33,6 @@ theorem t148_units_eq_one_of_pow_char {p : ℕ} [Fact p.Prime] [CharP F p] {u : 
   apply Units.ext
   exact sub_eq_zero.mp ((pow_eq_zero_iff hp0).mp h1)
 
-theorem t148_conj_pow (g a : GL (Fin 3) F) (n : ℕ) :
-    (g⁻¹ * a * g) ^ n = g⁻¹ * a ^ n * g := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    simp only [pow_succ, ih]
-    group
-
-theorem t148_eq_zero_of_mulVec {N : Matrix (Fin 3) (Fin 3) F}
-    (h : ∀ w : Fin 3 → F, N *ᵥ w = 0) : N = 0 := by
-  ext i j
-  have hij := congrFun (h (Pi.single j 1)) i
-  rw [Matrix.mulVec_single_one] at hij
-  simpa using hij
-
 theorem t148_kill {X T : Matrix (Fin 3) (Fin 3) F} {v : Fin 3 → F}
     (hspan : ∀ w : Fin 3 → F, ∃ c0 c1 c2 : F,
       w = c0 • v + c1 • (X *ᵥ v) + c2 • (X *ᵥ (X *ᵥ v)))
@@ -70,7 +45,7 @@ theorem t148_kill {X T : Matrix (Fin 3) (Fin 3) F} {v : Fin 3 → F}
     intro w
     obtain ⟨c0, c1, c2, rfl⟩ := hspan w
     simp only [Matrix.mulVec_add, Matrix.mulVec_smul, hv, h1, h2, smul_zero, add_zero]
-  exact t148_eq_zero_of_mulVec hall
+  exact eq_zero_of_forall_mulVec hall
 
 theorem t148_commute_poly_X (X : Matrix (Fin 3) (Fin 3) F) (c0 c1 c2 : F) :
     Commute (c0 • (1 : Matrix (Fin 3) (Fin 3) F) + c1 • X + c2 • (X * X)) X := by
@@ -180,7 +155,7 @@ theorem comm_of_commute_conj_diagTau {τ : F} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 
   calc g * diagUnits u₁ v₁ w₁ * g⁻¹ * (g * diagUnits u₂ v₂ w₂ * g⁻¹)
       = g * (diagUnits u₁ v₁ w₁ * diagUnits u₂ v₂ w₂) * g⁻¹ := by group
     _ = g * (diagUnits u₂ v₂ w₂ * diagUnits u₁ v₁ w₁) * g⁻¹ := by
-        rw [t148_diagUnits_comm]
+        rw [Sec12.KS128Move.diagUnits_comm]
     _ = g * diagUnits u₂ v₂ w₂ * g⁻¹ * (g * diagUnits u₁ v₁ w₁ * g⁻¹) := by group
 
 theorem eq_one_of_commute_conj_diagTau {p : ℕ} [Fact p.Prime] [CharP F p] {τ : F}
@@ -195,13 +170,13 @@ theorem eq_one_of_commute_conj_diagTau {p : ℕ} [Fact p.Prime] [CharP F p] {τ 
     CFSG.RankThree.PartTwo.Sec14.Ronan148W.exists_eq_diagUnits_of_commute hτ hτ1 ha'
   have hpow : (g⁻¹ * a * g) ^ p = 1 := by
     rw [t148_conj_pow, hap, mul_one, inv_mul_cancel]
-  rw [hA, t148_diagUnits_pow] at hpow
+  rw [hA, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow] at hpow
   obtain ⟨hu, hv, hw⟩ := t148_diagUnits_eq_one hpow
   have hu1 := t148_units_eq_one_of_pow_char hu
   have hv1 := t148_units_eq_one_of_pow_char hv
   have hw1 := t148_units_eq_one_of_pow_char hw
   subst hu1 hv1 hw1
-  rw [t148_diagUnits_one] at hA
+  rw [Sec12.KS128Move.diagUnits_one] at hA
   calc a = g * (g⁻¹ * a * g) * g⁻¹ := by group
     _ = 1 := by rw [hA, mul_one, mul_inv_cancel]
 
@@ -265,7 +240,7 @@ theorem eq_one_of_commute_irred {p : ℕ} [Fact p.Prime] [CharP F p] {y : GL (Fi
     rw [hNp] at hu
     exact not_isUnit_zero hu
   · have hN0 : (a : Matrix (Fin 3) (Fin 3) F) - 1 = 0 := by
-      apply t148_eq_zero_of_mulVec
+      apply eq_zero_of_forall_mulVec
       intro w
       have hw : w ∈ LinearMap.ker (Matrix.mulVecLin ((a : Matrix (Fin 3) (Fin 3) F) - 1)) := by
         rw [htop]

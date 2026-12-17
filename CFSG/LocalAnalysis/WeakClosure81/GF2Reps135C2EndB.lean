@@ -52,7 +52,7 @@ theorem w135c2_rk_eq_mul (hW : ∀ w : W, w ^ 2 = 1) (hirr : IsIrrOn L ⊤ ⊥) 
   have hcardW : Nat.card (Additive W) = Nat.card W := Nat.card_congr Additive.toMul
   have hpow : 2 ^ rk W = 2 ^ (k * d) := by
     calc
-      2 ^ rk W = Nat.card W := (w135_card_eq_two_pow_rk hW).symm
+      2 ^ rk W = Nat.card W := (SmithD37.natCard_eq_two_pow_rk hW).symm
       _ = Nat.card (Additive W) := hcardW.symm
       _ = Nat.card ↥(LEnd L) ^ d := hcard
       _ = (2 ^ k) ^ d := by rw [hk]

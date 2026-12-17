@@ -82,11 +82,11 @@ theorem betaDataSqBO_j3P :
     a5_of_check hn (X := j3P) (pg := piA5J3) piA5J3_even hchk haX hbX
   have hrep9 := ctuc_j3_involution_centralizer_data.1 9 (by norm_num)
   have ht08 : tp 6156 (j3BetaTbl 0) = tp 6156 (j3BetaTbl 8) :=
-    (tblEq_iff_eq (rep_tp htp) (rep_tp h8p)).1 h08
+    (KS.Tbl.tblEq_iff_eq (rep_tp htp) (rep_tp h8p)).1 h08
   have ht89 : tp 6156 (j3BetaTbl 8) = tp 6156 (j3CentTbl 9) :=
-    (tblEq_iff_eq (rep_tp h8p) hrep9).1 h8c
+    (KS.Tbl.tblEq_iff_eq (rep_tp h8p) hrep9).1 h8c
   have hb67 : tp 6156 (j3BetaTbl 6) = tp 6156 (j3BetaTbl 7) :=
-    (tblEq_iff_eq (rep_tp hbp) (rep_tp h7p)).1 h67
+    (KS.Tbl.tblEq_iff_eq (rep_tp hbp) (rep_tp h7p)).1 h67
   refine BetaDataSqBO.of_class ⟨tp 6156 (j3CentTbl 9), ht0⟩ ⟨tp 6156 (j3BetaTbl 7), hb7⟩
     (B₀.subgroupOf j3P) (fun t ht2 _ => exists_conj_t0 ht0 t ht2) ?_
     ⟨(subgroupOfEquivOfLe hBX).trans eB⟩ ?_ hβ (outerBetaFor_j3P hb7)
@@ -109,8 +109,8 @@ theorem outerInvData_j3P :
     exact ⟨p, hp, rfl⟩
   obtain ⟨e, he, -⟩ := ctuc_j3_full_automorphism_permutation_model
   have hu : Rep 6156 j3OuterTbl j3u := ctuc_j3_involution_centralizer_data.1 0 (by norm_num)
-  have hsqrt := Certificates.certificate26103
-  refine OuterInvData.of_model le_sup_left he (mem_sup_right (mem_zpowers j3u)) hUP
+  have hsqrt := CertificateChecks.Batch26103.j3
+  refine OuterInvData.of_model le_sup_left he (Subgroup.mem_sup_right (mem_zpowers j3u)) hUP
     (by rw [← pow_two]; exact hU2) [⟨tp 6156 (j3CentTbl 9), hP0⟩] (fun a ha ha1 => ?_)
     (fun a₀ ha₀ => ?_)
   · have ha2 : orderOf a = 2 := orderOf_eq_prime (by rw [pow_two]; exact ha) ha1

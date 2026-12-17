@@ -35,7 +35,7 @@ theorem frontData0_statedSU4 {F : Type} [Field F] [Finite F] {q : ℕ} (hF : Nat
   have hodd : Odd (Nat.card F) := by
     rw [hF]
     exact (Nat.odd_iff.2 (by omega : p ^ f % 2 = 1)).pow
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := Models.two_ne_zero_of_odd_natCard hodd
   have hp2 : p ≠ 2 := prime_ne_two_of_odd_card (F := F) (p := p) hodd
   have hK2 : ringChar F ≠ 2 := by
     rw [ringChar.eq F p]

@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.StandardType.ChevTwoLieModel
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofLieOrder
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char
 public import CFSG.Adapters.TauCetiLieModels
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -38,7 +41,7 @@ theorem not_chev2_of_card {T : Type} [Group T] {a m : ℕ} (hm : Odd m) (ha : 1 
   have hc360 : Nat.card T ≠ 360 := by rw [hT]; exact hamb.2.2.1
   have hc6048 : Nat.card T ≠ 6048 := by rw [hT]; exact hamb.2.2.2.1
   have hc20160 : Nat.card T ≠ 20160 := by rw [hT]; exact hamb.2.2.2.2
-  have hfact : (Nat.card T).factorization 2 = a := by rw [hT]; exact fact2_two_pow_mul hm
+  have hfact : (Nat.card T).factorization 2 = a := by rw [hT]; exact factorization_two_pow_mul_odd hm
   intro h
   rcases h with ⟨i, hi, ⟨e⟩⟩ | ⟨i, hi, ⟨e⟩⟩
   · cases i with
@@ -59,15 +62,15 @@ theorem not_chev2_of_card {T : Type} [Group T] {a m : ℕ} (hm : Odd m) (ha : 1 
       rcases hi with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩
       · have h5 : Nat.card T = Nat.factorial 5 / 2 :=
           (Nat.card_congr e.toEquiv).trans
-            (CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char.card_alt 5 (by norm_num))
+            (Quasithin.Vol2.Ch10.SecA.card_alt 5 (by norm_num))
         exact hc60 (by rw [h5]; norm_num [Nat.factorial])
       · have h6 : Nat.card T = Nat.factorial 6 / 2 :=
           (Nat.card_congr e.toEquiv).trans
-            (CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char.card_alt 6 (by norm_num))
+            (Quasithin.Vol2.Ch10.SecA.card_alt 6 (by norm_num))
         exact hc360 (by rw [h6]; norm_num [Nat.factorial])
       · have h8 : Nat.card T = Nat.factorial 8 / 2 :=
           (Nat.card_congr e.toEquiv).trans
-            (CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char.card_alt 8 (by norm_num))
+            (Quasithin.Vol2.Ch10.SecA.card_alt 8 (by norm_num))
         exact hc20160 (by rw [h8]; norm_num [Nat.factorial])
     | lie d =>
       obtain ⟨d1, hv⟩ := d
@@ -161,11 +164,11 @@ theorem notChev2_holds : ∀ (S : Type) [Group S] (j : TauCeti.CFSGIndex), NotCh
         (by decide) (by norm_num) (by decide +kernel) e
     all_goals simp [CFSG.Yardstones.Md0ec50421ce4.k2Spor] at hp
   · have h := (Nat.card_congr e.toEquiv).trans
-      (CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char.card_alt 7 (by norm_num))
+      (Quasithin.Vol2.Ch10.SecA.card_alt 7 (by norm_num))
     exact not_chev2_of_card (a := 3) (m := 3 ^ 2 * 5 * 7) (by decide) (by norm_num)
       (by rw [h]; norm_num [Nat.factorial]) (by norm_num) (by decide +kernel)
   · have h := (Nat.card_congr e.toEquiv).trans
-      (CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char.card_alt 9 (by norm_num))
+      (Quasithin.Vol2.Ch10.SecA.card_alt 9 (by norm_num))
     exact not_chev2_of_card (a := 6) (m := 3 ^ 4 * 5 * 7) (by decide) (by norm_num)
       (by rw [h]; norm_num [Nat.factorial]) (by norm_num) (by decide +kernel)
   · cases j with

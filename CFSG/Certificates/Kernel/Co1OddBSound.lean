@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.Co1BSound
 public import CFSG.Certificates.Kernel.Co1BInvSound
 public import CFSG.Sporadic.Schreier.Co1OddBCheckInputs
 import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
+import Certificates.Kernel.Co1B.C2046
 
 public section
 
@@ -14,8 +15,6 @@ namespace CFSG.KC.Co1OddB
 open CFSG.KC.Co1F2 CFSG.KC.Co1B CFSG.KC.M1F2 CFSG.KC.F2W CFSG.KLie.CT
   CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.Co1.OddNative CFSG.Sporadic.Co1Schreier.Native
 open CFSG.KS.SporSch.PF2 (mulF_row)
-
-theorem idRows_eq : idRows 24 = unpackR 24 oneK := unpackR_idF.symm
 
 theorem line_sound {A B V : Nat} {w : List (Nat × Nat)} (h : progK 24 [A, B, V] [w] 2 = true) :
     lineRows #[unpackR 24 A, unpackR 24 B] w = unpackR 24 V := by
@@ -53,14 +52,6 @@ theorem us_eq {HP : List Nat} (hl : HP.length = 24) (u0 u1 : Nat) :
   unfold rowU
   split <;> rfl
 
-theorem get_unpackR (M : Nat) {i : Nat} (hi : i < 24) :
-    (unpackR 24 M)[i]! = M / 2 ^ (24 * i) % 2 ^ 24 := by
-  rw [getElem!_pos (unpackR 24 M) i (by simp [unpackR, hi])]
-  simp [unpackR]
-
-theorem ne_iff (A B : Nat) : (unpackR 24 A != unpackR 24 B) = !eqK A B := by
-  rw [bne, beq_unpack]
-
 theorem rows_eq (B M U : Nat) : ((List.range 24).all fun i =>
     vecMulN 24 (unpackR 24 M) (unpackR 24 B)[i]! == (unpackR 24 U)[i]!) = eqK (mulF 24 B M) U := by
   rw [← beq_unpack]
@@ -86,11 +77,11 @@ theorem cand_eq {HP : List Nat} (hl : HP.length = 24) (X Y S BT BTI u0 u1 : Nat)
   simp only [oddCandOK, candK]
   rw [us_eq hl, mulRows_unpackW, transposeRows_unpackR, transposeRows_unpackR, rows_eq,
     ← mulW_eq, mulRows_unpackW, mulRows_unpackW, mulRows_unpackW, mulRows_unpackW,
-    mulRows_unpackW, mulRows_unpackW, beq_unpack, beq_unpack, beq_unpack, idRows_eq, ne_iff]
+    mulRows_unpackW, mulRows_unpackW, beq_unpack, beq_unpack, beq_unpack, Co1BSpin.idRows_eq', CertificateChecks.KernelCo1B.bne_unpack]
   have hp : ∀ p, (powRows 24 (unpackR 24 (trK 24 (mulW 24 BTI (usK HP u0 u1)))) p !=
       unpackR 24 oneK) = !eqK (powWK (trK 24 (mulW 24 BTI (usK HP u0 u1))) p) oneK := by
     intro p
-    rw [powRows_eq _ idRows_eq, ne_iff]
+    rw [powRows_eq _ Co1BSpin.idRows_eq', CertificateChecks.KernelCo1B.bne_unpack]
   simp only [hp]
 
 section Mat
@@ -126,10 +117,10 @@ theorem mat_trK (A : Nat) : mat (trK 24 A) = (mat A)ᵀ := by
   rfl
 
 theorem mat_one : mat oneK = 1 := by
-  rw [mat, ← idRows_eq, rowsMatrix_idRows]
+  rw [mat, ← Co1BSpin.idRows_eq', rowsMatrix_idRows]
 
 theorem mat_pow (A p : Nat) : mat (powWK A p) = mat A ^ p := by
-  rw [mat, ← powRows_eq A idRows_eq, rowsMatrix_powRows]
+  rw [mat, ← powRows_eq A Co1BSpin.idRows_eq', rowsMatrix_powRows]
   rfl
 
 theorem comm_tr (P Q : Matrix (Fin 24) (Fin 24) (ZMod 2)) :

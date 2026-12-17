@@ -27,23 +27,17 @@ theorem factSL2TwoSylow_holds : Ch11.SecH.FactSL2TwoSylow := by
   have hb : g₁⁻¹ * g₂ ∉ borel F := by
     intro hb
     apply hne
-    rw [show g₂ = g₁ * (g₁⁻¹ * g₂) by group, ← conjSubgroup_conjSubgroup,
-      conjSubgroup_eq_of_mem_normalizer (borel_le_normalizer_utri hb)]
-  rw [show g₂ = g₁ * (g₁⁻¹ * g₂) by group, ← conjSubgroup_conjSubgroup,
+    rw [show g₂ = g₁ * (g₁⁻¹ * g₂) by group, ← CGT.Timmesfeld75.conjSubgroup_conjSubgroup,
+      CGT.PushingUpLit.T2KSW.conjSubgroup_eq_of_mem_normalizer_self (E1.RootLift.borel_le_normalizer_utri hb)]
+  rw [show g₂ = g₁ * (g₁⁻¹ * g₂) by group, ← CGT.Timmesfeld75.conjSubgroup_conjSubgroup,
     ← conjSubgroup_sup_eq_sup, utri_sup_conj_eq_top hb, conjSubgroup_top]
-
-omit [Finite F] [CharP F 2] in
-theorem borel_conj_utriElt {b : SL(2, F)} (hb : b ∈ borel F) (t : F) :
-    b * utriElt t * b⁻¹ = utriElt (b 0 0 ^ 2 * t) := by
-  have h := conj_mem_utri_of_mem_borel hb (utriElt_mem_utri t)
-  rw [eq_utriElt_of_mem_utri h, conj_utriElt_apply_01]
 
 theorem factSL2BorelFPF_holds : Ch11.SecH.FactSL2BorelFPF := by
   intro F _ _ n hn hF S hS y hy hodd hy1 s hs hys
   have : CharP F 2 := charP_two_of_card (by omega) hF
   obtain ⟨g, rfl⟩ := exists_conj_utri_of_isSylowTwoOf hS
   have hb : g⁻¹ * y * g ∈ borel F := by
-    rw [← normalizer_utri_eq_borel, ← mem_normalizer_conjSubgroup]
+    rw [← CGT.Timmesfeld75.normalizer_utri, ← CGT.T75JM.mem_normalizer_conj]
     exact hy
   have hu : g⁻¹ * s * g ∈ utri F := CFSG.CGT.Timmesfeld75.mem_conjSubgroup.mp hs
   obtain ⟨t, ht⟩ := mem_utri_iff.mp hu

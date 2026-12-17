@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S146zXGIdent
 public import CFSG.Quasithin.EmptyFaithful.S146zXGOrder
 public import CFSG.Quasithin.Background.F918P2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -13,7 +14,7 @@ open CFSG.Quasithin CFSG.Assembly.LowTwoRank
 theorem eq_two_of_psl_orders {q n : ℕ} (hqp : q.Prime) (hq2 : q ≠ 2) (hn : 2 ≤ n)
     (h : q * (q ^ 2 - 1) = 2 * (2 ^ n * ((2 ^ n) ^ 2 - 1))) : n = 2 := by
   have hq3 : 3 ≤ q := by have := hqp.two_le; omega
-  have ht4 : 4 ≤ 2 ^ n := CFSG.Quasithin.GoldS146R.four_le_two_pow hn
+  have ht4 : 4 ≤ 2 ^ n := four_le_two_pow hn
   generalize ht : 2 ^ n = t at h ht4
   have hcop2 : Nat.Coprime q 2 := (Nat.coprime_primes hqp Nat.prime_two).mpr hq2
   have hcopt : Nat.Coprime q t := by
@@ -72,7 +73,7 @@ theorem listI_of_psl2_prime {p : ℕ} (hp : p = 3 ∨ p = 5) {X : Type} [Group X
     · obtain ⟨e⟩ := hA5
       obtain ⟨e5⟩ := nonempty_mulEquiv_sl_two_four_of_alt_five
       exact Or.inl (Or.inl ⟨2, le_rfl, by norm_num, ⟨e.trans e5.symm⟩⟩)
-    · exact Or.inr ⟨rfl, card_isAlt_five hA5⟩
+    · exact Or.inr ⟨rfl, H13.L32A.C.card_of_isAlt_five hA5⟩
   · rcases hp with rfl | rfl
     · exact Or.inl (Or.inr ⟨rfl, nonempty_mulEquiv_sl_three_zmod_two hL3⟩)
     · rw [card_isPSL_three_two hL3] at hdvd

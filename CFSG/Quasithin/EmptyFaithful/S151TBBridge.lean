@@ -11,11 +11,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem conjAct_eq_one_iff (V : Subgroup G) (n : ↥(Subgroup.normalizer (V : Set G))) :
-    conjAct V n = 1 ↔ (n : G) ∈ Subgroup.centralizer (V : Set G) :=
-  CFSG.Quasithin.AutOn.conjAct_eq_one_iff n
-
 theorem pCore_le_centralizer {L R V : Subgroup G} (hRL : R ≤ Subgroup.normalizer (L : Set G))
     (h1 : pCoreOf 2 (L ⊔ R) ≤ (L ⊔ R) ⊓ Subgroup.centralizer (V : Set G)) :
     pCoreOf 2 L ≤ Subgroup.centralizer (V : Set G) := by
@@ -89,7 +84,7 @@ theorem exists_epi_autOn {L R V : Subgroup G} (hRL : R ≤ Subgroup.normalizer (
   let ψ : ↥L →* ↥(autOn L V) := ψ0.codRestrict (autOn L V) hmem
   have hψ0 : ∀ x : ↥L, ψ x = 1 ↔ (x : G) ∈ Subgroup.centralizer (V : Set G) := by
     intro x
-    have h := conjAct_eq_one_iff V (Subgroup.inclusion hLN x)
+    have h := H13.U3.GC137.conjAct_eq_one_iff_gc V (Subgroup.inclusion hLN x)
     exact ⟨fun h' => h.1 (congrArg Subtype.val h'), fun h' => Subtype.ext (h.2 h')⟩
   refine ⟨ψ, ?_, ?_, ?_⟩
   · rintro ⟨y, n, hn, rfl⟩

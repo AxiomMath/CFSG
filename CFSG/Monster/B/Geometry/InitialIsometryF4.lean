@@ -8,6 +8,7 @@ public import Certificates.Certificate114
 public import CFSG.LieType.Chevalley.C2E6MinusSixStabilizer
 public import CFSG.Monster.B.Geometry.InitialIsometryGlue
 public import TauCeti.GroupTheory.Coxeter.Matsumoto
+import CFSG.Mathlib.Data.Set.Card
 
 public noncomputable section
 
@@ -77,24 +78,12 @@ theorem f4_M (i j : Fin Tag.F4.rank) :
         RootWalk.coxeterOrder_eq_braidLength]
       decide
 
-theorem f4_M32 :
-    CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan .F4) 3 2 = 3 := by
-  rw [f4_M]; rfl
-
 theorem f4_M21 :
     CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan .F4) 2 1 = 4 := by
   rw [f4_M]; rfl
 
 theorem f4_M31 :
     CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan .F4) 3 1 = 2 := by
-  rw [f4_M]; rfl
-
-theorem f4_M01 :
-    CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan .F4) 0 1 = 3 := by
-  rw [f4_M]; rfl
-
-theorem f4_M12 :
-    CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan .F4) 1 2 = 4 := by
   rw [f4_M]; rfl
 
 theorem f4_M02 :
@@ -136,7 +125,7 @@ theorem foundationExtension_unitTypes {c : C} {c' : C'}
       (fun x y : residue cs4 δ' unitTypes c' => parDist cs4 δ' unitTypes x y) :=
   foundationExtension_unitary hδ hδ' (u := ⟨3, by decide⟩) (t := ⟨2, by decide⟩)
     (s := ⟨1, by decide⟩) (by decide) (by decide) (by decide) unitTypes_cases
-    f4_M32 f4_M21 f4_M31 hf hf'
+    CFSG.Monster.B.Geometry.f4M32 f4_M21 f4_M31 hf hf'
 
 theorem foundationExtension_orthTypes {c : C} {c' : C'}
     {f : residue cs4 δ orthTypes c → PFlag OData} {f' : residue cs4 δ' orthTypes c' → PFlag OData}
@@ -147,7 +136,7 @@ theorem foundationExtension_orthTypes {c : C} {c' : C'}
       (fun x y : residue cs4 δ' orthTypes c' => parDist cs4 δ' orthTypes x y) :=
   foundationExtension_orth hδ hδ' (u := ⟨0, by decide⟩) (t := ⟨1, by decide⟩)
     (s := ⟨2, by decide⟩) (by decide) (by decide) (by decide) orthTypes_cases
-    f4_M01 f4_M12 f4_M02 hf hf'
+    CFSG.Monster.B.Geometry.f4M01 CFSG.Monster.B.Geometry.f4M12 f4_M02 hf hf'
 
 theorem exists_unit_iso (hM : HasClassicalEnds δ) (hM' : HasClassicalEnds δ') {c d : C}
     {c' d' : C'} (hcd : δ c d = longest cs4 Set.univ) (hcd' : δ' c' d' = longest cs4 Set.univ) :
@@ -157,7 +146,7 @@ theorem exists_unit_iso (hM : HasClassicalEnds δ) (hM' : HasClassicalEnds δ') 
   obtain ⟨f', hf'⟩ := hM'.unit c'
   exact exists_typeIso_unitary hδ hδ' (u := ⟨3, by decide⟩) (t := ⟨2, by decide⟩)
     (s := ⟨1, by decide⟩) (by decide) (by decide) (by decide) unitTypes_cases
-    f4_M32 f4_M21 f4_M31 hf hf' (resProj_mem hδ _ c d) (resProj_mem hδ' _ c' d')
+    CFSG.Monster.B.Geometry.f4M32 f4_M21 f4_M31 hf hf' (resProj_mem hδ _ c d) (resProj_mem hδ' _ c' d')
     (dist_resProj_of_opposite hδ hcd _).1 (dist_resProj_of_opposite hδ' hcd' _).1
 
 theorem exists_orth_iso (hM : HasClassicalEnds δ) (hM' : HasClassicalEnds δ') {c d : C}
@@ -168,7 +157,7 @@ theorem exists_orth_iso (hM : HasClassicalEnds δ) (hM' : HasClassicalEnds δ') 
   obtain ⟨f', hf'⟩ := hM'.orth c'
   exact exists_typeIso_orth hδ hδ' (u := ⟨0, by decide⟩) (t := ⟨1, by decide⟩)
     (s := ⟨2, by decide⟩) (by decide) (by decide) (by decide) orthTypes_cases
-    f4_M01 f4_M12 f4_M02 hf hf' (resProj_mem hδ _ c d) (resProj_mem hδ' _ c' d')
+    CFSG.Monster.B.Geometry.f4M01 CFSG.Monster.B.Geometry.f4M12 f4_M02 hf hf' (resProj_mem hδ _ c d) (resProj_mem hδ' _ c' d')
     (dist_resProj_of_opposite hδ hcd _).1 (dist_resProj_of_opposite hδ' hcd' _).1
 
 theorem ext₃At_unitTypes (hM : HasClassicalEnds δ) (hM' : HasClassicalEnds δ') :
@@ -230,7 +219,7 @@ theorem ext₃_of_hasClassicalEnds (hδ : IsWeylDistanceBuilding cs4 δ)
     simp only [Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff]
     rcases fin_f4_cases j with rfl | rfl | rfl | rfl <;> decide
   have hpair : ∀ a b : Fin Tag.F4.rank, ({a, b} : Set (Fin Tag.F4.rank)).encard ≤ 2 :=
-    fun a b => encard_pair_le_two a b
+    fun a b => pair_encard_le_two a b
   rcases fin_f4_cases i with rfl | rfl | rfl | rfl
   · exact ext₃At_unitTypes hδ hδ' hM hM'
   · rw [h1]

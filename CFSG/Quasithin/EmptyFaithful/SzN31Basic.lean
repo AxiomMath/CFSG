@@ -52,7 +52,7 @@ theorem exists_ne_zero_fixed_of_isPGroup [Nontrivial V] {N : Subgroup (GLV V)} (
 theorem eq_bot_of_isPGroup_normal {Γ : Subgroup (GLV V)} (hirr : IsIrr Γ ⊤)
     {N : Subgroup (GLV V)} (hNn : ∀ γ ∈ Γ, ∀ n ∈ N, γ * n * γ⁻¹ ∈ N) (hN2 : IsPGroup 2 N) :
     N = ⊥ := by
-  obtain ⟨w, -, hw⟩ := IsConcreteLE.exists_of_lt hirr.2.1
+  obtain ⟨w, -, hw⟩ := exists_mem_notMem_of_lt hirr.2.1
   have hw0 : w ≠ 0 := fun h => hw (by rw [h]; exact Submodule.zero_mem _)
   have : Nontrivial V := nontrivial_of_ne w 0 hw0
   obtain ⟨v, hv0, hvfix⟩ := exists_ne_zero_fixed_of_isPGroup hN2

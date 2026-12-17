@@ -55,7 +55,7 @@ theorem isExtraspecialPGroup_generalizedFitting_A1 (h : Tim79a.ParrottHypA1 z) :
 theorem card_generalizedFitting_A1 (h : Tim79a.ParrottHypA1 z) :
     Nat.card (inSubgroup generalizedFitting (Subgroup.centralizer ({z} : Set G))) =
       2 ^ (1 + 2 * 4) := by
-  rw [← H_eq_centralizer, generalizedFitting_H_eq_J_A1 h, card_J_A1 h]
+  rw [← H_eq_centralizer, generalizedFitting_H_eq_J_A1 h, Tim79a.ParrottHypA1.card_J h]
 
 theorem isSimpleGroup_quotient_A1 (h : Tim79a.ParrottHypA1 z) :
     IsSimpleGroup (↥(H z) ⧸ (J z).subgroupOf (H z)) := by
@@ -197,7 +197,7 @@ theorem normalizer_le_H_of_isSylowOf_A1 (h : Tim79a.ParrottHypA1 z) (T : Subgrou
     apply z_ne_one_A1 h
     calc z = n⁻¹ * (n * z * n⁻¹) * n := by group
       _ = 1 := by rw [h1]; group
-  rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two (orderOf_z_A1 h) hnz with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_two (orderOf_z_A1 h) hnz with h1 | h1
   · exact absurd h1 hne
   · rw [H_eq_centralizer, Subgroup.mem_centralizer_singleton_iff]
     calc n * z = (n * z * n⁻¹) * n := by group
@@ -225,7 +225,7 @@ theorem z_mem_of_normal_of_two_dvd_A1 (h : Tim79a.ParrottHypA1 z) {N : Subgroup 
       hNTsylow.card_eq
     have hgt : 1 < Nat.card (N ⊓ T : Subgroup G) := by
       rw [hcard]
-      exact one_lt_pow' (by norm_num) (Nat.pos_iff_ne_zero.mp hfacpos)
+      exact one_lt_pow (by norm_num) (Nat.pos_iff_ne_zero.mp hfacpos)
     exact (Subgroup.nontrivial_iff_ne_bot (N ⊓ T)).mp (Finite.one_lt_card_iff_nontrivial.mp hgt)
   have hTN : T ≤ Subgroup.normalizer ((N ⊓ T : Subgroup G) : Set G) := by
     have : ((N ⊓ T).subgroupOf T).Normal := by
@@ -243,7 +243,7 @@ theorem z_mem_of_normal_of_two_dvd_A1 (h : Tim79a.ParrottHypA1 z) {N : Subgroup 
   have hyN : (y : G) ∈ N := (Subgroup.mem_inf.mp (Subgroup.mem_inf.mp y.2).1).1
   have hyz : (y : G) ∈ Subgroup.zpowers z := (Subgroup.mem_inf.mp y.2).2
   have hyne : (y : G) ≠ 1 := fun h1 => hy1 (Subtype.ext h1)
-  rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two (orderOf_z_A1 h) hyz with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_two (orderOf_z_A1 h) hyz with h1 | h1
   · exact absurd h1 hyne
   · rwa [h1] at hyN
 
@@ -258,7 +258,7 @@ theorem card_H_A1 (h : Tim79a.ParrottHypA1 z) : Nat.card (H z) = 2 ^ 9 * 25920 :
   have hQ : Nat.card (↥(H z) ⧸ (J z).subgroupOf (H z)) = 25920 := by
     rw [Nat.card_congr D.iso.toEquiv, hX]
   have hJ' : Nat.card ((J z).subgroupOf (H z)) = 2 ^ 9 := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe J_le_H).toEquiv, card_J_A1 h]
+    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe J_le_H).toEquiv, Tim79a.ParrottHypA1.card_J h]
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup ((J z).subgroupOf (H z)), hQ, hJ',
     mul_comm]
 
@@ -267,7 +267,7 @@ theorem factorization_two_card_A1 (h : Tim79a.ParrottHypA1 z) :
   obtain ⟨T, hT⟩ := exists_isSylowOf 2 (H z)
   have h1 : Nat.card T = 2 ^ 15 := by
     rw [hT.card_eq, card_H_A1 h, show (2 ^ 9 * 25920 : ℕ) = 2 ^ 15 * 405 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   have h2 := (isSylowOf_top_of_isSylowOf_H_A1 h T hT).card_eq
@@ -419,7 +419,7 @@ theorem not_isSporadic_co2_A1 (h : Tim79a.ParrottHypA1 z) :
     exact CFSG.Sporadic.Co2.card_Co2
   have h2 := factorization_two_card_A1 h
   rw [hc, show (42305421312000 : ℕ) = 2 ^ 18 * 161382375 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)] at h2
   omega

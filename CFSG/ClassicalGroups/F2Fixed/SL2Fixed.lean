@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.F2Fixed
 public import CFSG.LocalAnalysis.ComponentInitial.CentralSL2Semilinear
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -39,12 +40,6 @@ variable {E}
 theorem sl2Upper_mem_sub (s : E) : sl2Upper E s ∈ sl2UpperSub E := ⟨s, rfl⟩
 
 theorem sl2Lower_mem_sub (t : E) : sl2Lower E t ∈ sl2LowerSub E := ⟨t, rfl⟩
-
-theorem sl2Upper_mul_self [CharP E 2] (s : E) : sl2Upper E s * sl2Upper E s = 1 := by
-  rw [← sl2Upper_add, CharTwo.add_self_eq_zero, sl2Upper_zero]
-
-theorem sl2Lower_mul_self [CharP E 2] (t : E) : sl2Lower E t * sl2Lower E t = 1 := by
-  rw [← sl2Lower_add, CharTwo.add_self_eq_zero, sl2Lower_zero]
 
 theorem sl2Weyl_mul_lower (t : Eˣ) (d : E) :
     sl2Weyl E t * sl2Lower E d = sl2Upper E (-(t : E) ^ 2 * d) * sl2Weyl E t := by
@@ -211,15 +206,6 @@ section Main
 variable {E : Type*} [Field E] [Finite E] [CharP E 2]
   {M : Type*} [AddCommGroup M] [Finite M] [DistribMulAction SL(2, E) M]
 
-omit [CharP E 2] in
-theorem card_sl2 : Nat.card SL(2, E) = Nat.card E * (Nat.card E ^ 2 - 1) := by
-  let := Fintype.ofFinite E
-  have hq : 1 < Fintype.card E := Fintype.one_lt_card
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
-    Nat.card_eq_fintype_card, show Fintype.card E ^ 2 - Fintype.card E =
-      Fintype.card E * (Fintype.card E - 1) by rw [Nat.mul_sub_one, sq], ← mul_assoc,
-    Nat.mul_div_cancel _ (by omega), mul_comm]
-
 omit [Finite E] [Finite M] in
 theorem fixedSub_lower_mul_upper_eq_bot (h2 : ∀ m : M, m + m = 0)
     (hdec : IsCompl (fixedSub M (sl2UpperSub E : Set SL(2, E)))
@@ -241,7 +227,7 @@ theorem dvd_card_sub_one_of_prime_dvd (h2 : ∀ m : M, m + m = 0)
     r ∣ Nat.card M - 1 := by
   have : Fact r.Prime := ⟨hr⟩
   have hdvd : r ∣ Nat.card SL(2, E) := by
-    rw [card_sl2]; exact Dvd.dvd.mul_left hrE _
+    rw [card_specialLinear_two]; exact Dvd.dvd.mul_left hrE _
   obtain ⟨w₀, hw₀⟩ := exists_prime_orderOf_dvd_card' r hdvd
   have hw₀r : w₀ ^ r = 1 := by rw [← hw₀]; exact pow_orderOf_eq_one w₀
   have hw₀1 : w₀ ≠ 1 := by

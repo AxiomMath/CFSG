@@ -37,11 +37,11 @@ public import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
 public import CFSG.Quasithin.Background.B15P4LayerDict
 public import CFSG.Quasithin.Background.B1MoreNineG
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -156,10 +156,6 @@ section Comm
 
 variable {K : Type} [Field K]
 
-theorem sign_mul {a b : K} (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) :
-    a * b = 1 ∨ a * b = -1 := by
-  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> simp
-
 theorem xp_comm_unit {γ δ : Fin d4.rank → ℤ} (hγ : IsRoot d4 γ) (hδ : IsRoot d4 δ) (hne : γ ≠ δ)
     (hne' : γ ≠ -δ) (hs : IsRoot d4 (γ + δ)) :
     ∃ η : K, (η = 1 ∨ η = -1) ∧ ∀ c d : K,
@@ -180,7 +176,7 @@ theorem xp_comm_unit {γ δ : Fin d4.rank → ℤ} (hγ : IsRoot d4 γ) (hδ : I
       ((commConst d4 γ δ (1, 1) : ℤ) : K) *
       (((rootOperatorFamily d4).pinnedFamilySign γ : ℤ) : K) *
       (((rootOperatorFamily d4).pinnedFamilySign δ : ℤ) : K),
-    sign_mul (sign_mul (sign_mul (hsg _) hε) (hsg _)) (hsg _), fun c d => ?_⟩
+    pm_mul (pm_mul (pm_mul (hsg _) hε) (hsg _)) (hsg _), fun c d => ?_⟩
   apply Subtype.ext
   have h : ((⁅xPar (rootOperatorFamily d4) γ c, xPar (rootOperatorFamily d4) δ d⁆ :
       adjointGroup d4 K) : ModGL d4 K) =
@@ -246,7 +242,7 @@ theorem exists_fixedField {q : ℕ} (hq : 2 ≤ q) (hK : Nat.card K = q ^ 3) {σ
     have hP : (X ^ q - X : K[X]) ≠ 0 := by
       intro h
       have := congrArg (fun P : K[X] => P.coeff q) h
-      simp [coeff_X, show (1 : ℕ) ≠ q by omega] at this
+      simp [coeff_X, show q ≠ 1 by omega] at this
     have hroots : ∀ x : K, x ∈ (X ^ q - X : K[X]).roots := fun x => by
       rw [mem_roots hP]
       simp [hall x]
@@ -405,8 +401,8 @@ theorem conj_Belt_Aelt : ∃ l₀ l₁ l₂ l₃ : K, (l₀ = 1 ∨ l₀ = -1) �
     exact conj_mul_right (z := xPar (rootOperatorFamily d4) topR) hz h0 c123
       (commute_z_Av 0 _ _).symm.eq
   refine ⟨eta 0, eta 1, eta 2 * f1 * e1, eta 3 * f1 * f2 * e1 * e2, heta 0, heta 1,
-    sign_mul (sign_mul (heta 2) (twistSign_eq_one_or σ _)) (twistSign_eq_one_or σ _),
-    sign_mul (sign_mul (sign_mul (sign_mul (heta 3) (twistSign_eq_one_or σ _))
+    pm_mul (pm_mul (heta 2) (twistSign_eq_one_or σ _)) (twistSign_eq_one_or σ _),
+    pm_mul (pm_mul (pm_mul (pm_mul (heta 3) (twistSign_eq_one_or σ _))
       (twistSign_eq_one_or σ _)) (twistSign_eq_one_or σ _)) (twistSign_eq_one_or σ _),
     fun b s e t => ?_⟩
   rw [Belt, xOrbit_Bv]

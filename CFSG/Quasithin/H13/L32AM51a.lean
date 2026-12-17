@@ -41,12 +41,10 @@ public import CFSG.Quasithin.Vol2.Ch10SecA1012Three
 public import CFSG.Quasithin.Vol2.Ch10SecA1012Two
 public import CFSG.Quasithin.Vol2.Ch11SecA02NatFix
 public import CFSG.Quasithin.Vol2.Ch11SecA11Exists
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.Statements
 public import Certificates.Kernel.J4Count.Cent11Base
 public import Certificates.Kernel.J4Count.Fix11
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -55,14 +53,6 @@ namespace CFSG.Quasithin.H13.L32A.C
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin
 open Equiv Equiv.Perm
 open scoped IsMulCommutative commutatorElement
-
-theorem Alt8.card_alt8 : Nat.card ↥(alternatingGroup (Fin 8)) = 20160 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
-theorem Alt8.card_perm8 : Nat.card (Equiv.Perm (Fin 8)) = 40320 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
 
 theorem Alt8.isSimpleGroup : IsSimpleGroup ↥(alternatingGroup (Fin 8)) :=
   alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num)
@@ -110,36 +100,6 @@ theorem Alt8.eq_bot_or_le {X : Subgroup (Perm (Fin 8))}
       exact Subgroup.mem_top _
     exact (Subgroup.mem_subgroupOf.mp this).1
 
-theorem isQuasisimple_of_alt8 {X : Type*} [Group X] (ε : X ≃* alternatingGroup (Fin 8)) :
-    CFSG.Open.IsQuasisimple X := by
-  have : IsSimpleGroup (alternatingGroup (Fin 8)) := Alt8.isSimpleGroup
-  have : IsSimpleGroup X := ε.isSimpleGroup
-  have hnab : ∃ a b : X, a * b ≠ b * a := by
-    refine ⟨ε.symm ⟨swap 0 1 * swap 1 2, mem_alternatingGroup.mpr (by decide)⟩,
-      ε.symm ⟨swap 1 2 * swap 2 3, mem_alternatingGroup.mpr (by decide)⟩, fun h => ?_⟩
-    have h1 := congrArg (fun x => ((ε x : alternatingGroup (Fin 8)) : Perm (Fin 8))) h
-    simp only [map_mul, MulEquiv.apply_symm_apply, Subgroup.coe_mul] at h1
-    revert h1
-    decide
-  have hc : Subgroup.center X = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      have : b ∈ Subgroup.center X := by rw [h]; exact Subgroup.mem_top b
-      exact hab (Subgroup.mem_center_iff.mp this a)
-  refine ⟨?_, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator X) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      have h1 : ⁅a, b⁆ ∈ commutator X := by
-        rw [commutator_def]
-        exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
-      exact hab h1
-    · exact h
-  · exact ((QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot).isSimpleGroup
-
 variable {G : Type} [Group G] [Finite G] {T L V H : Subgroup G}
 
 structure Top51 (T L V H W K : Subgroup G) (π : ↥H →* Perm (Fin 8)) : Prop
@@ -159,19 +119,19 @@ include C
 theorem hKH : K ≤ H := le_of_mem_cComp C.hK
 
 theorem pi_eq_one_iff (h : ↥H) : π h = 1 ↔ (h : G) ∈ pCoreOf 2 H := by
-  rw [← MonoidHom.mem_ker, C.hker, ← pCoreOf_subgroupOf',
+  rw [← MonoidHom.mem_ker, C.hker, ← subgroupOf_pCoreOf_eq,
     Subgroup.mem_subgroupOf]
 
 theorem card_cStar : Nat.card (L32A.cStar K) = 20160 := by
   obtain ⟨ε⟩ := Lin.nonempty_mulEquiv_sl_of_isPSL C.hP
-  rw [Nat.card_congr (ε.trans Lin.slFourEquivAlt8).toEquiv, Alt8.card_alt8]
+  rw [Nat.card_congr (ε.trans Lin.slFourEquivAlt8).toEquiv, card_alt8]
 
 theorem range_piK : (π.comp (Subgroup.inclusion C.hKH)).range = alternatingGroup (Fin 8) := by
   classical
   set φ := π.comp (Subgroup.inclusion C.hKH) with hφ
   have hker : φ.ker = CFSG.pCore 2 ↥K := by
     ext k
-    rw [MonoidHom.mem_ker, hφ, MonoidHom.comp_apply, C.pi_eq_one_iff, ← pCoreOf_subgroupOf' K,
+    rw [MonoidHom.mem_ker, hφ, MonoidHom.comp_apply, C.pi_eq_one_iff, ← subgroupOf_pCoreOf_eq K,
       Subgroup.mem_subgroupOf]
     exact mem_pCoreOf_iff_of_mem_cComp C.hK k.2
   have hcard : Nat.card φ.range = 20160 := by
@@ -190,7 +150,7 @@ theorem range_piK : (π.comp (Subgroup.inclusion C.hKH)).range = alternatingGrou
   rcases Alt8.eq_bot_or_le hnorm with h | h
   · rw [h, Subgroup.card_bot] at hcard
     omega
-  · exact (Subgroup.eq_of_le_of_card_ge h (by rw [hcard, Alt8.card_alt8])).symm
+  · exact (Subgroup.eq_of_le_of_card_ge h (by rw [hcard, card_alt8])).symm
 
 theorem pi_mem_alt {k : G} (hk : k ∈ K) : π ⟨k, C.hKH hk⟩ ∈ alternatingGroup (Fin 8) := by
   rw [← C.range_piK]
@@ -367,7 +327,7 @@ theorem pCoreOf_range : pCoreOf 2 C.act.range = ⊥ := by
 
 theorem genFitting_eq : quasithinGenFitting C.act.range = C.autK :=
   B1Red.quasithinGenFitting_eq_of_two_quot C.autK_le C.autK_normal
-    (isQuasisimple_of_alt8 C.iota) C.sq_mem C.pCoreOf_range
+    (EvenSporadicStandard.HSStd.Zassenhaus.Outer.isQuasisimple_of_equiv_alt8 C.iota) C.sq_mem C.pCoreOf_range
 
 end Top51
 

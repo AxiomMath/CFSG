@@ -6,10 +6,15 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs255r
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1314
 public import CFSG.HardMathSupport.Dickson.BMRows.M13L33
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.SporTables3b
-public import Certificates.Certificate10136
 public import Certificates.Certificate17632Base
 public import Certificates.Certificate17700
-public import Certificates.Certificate17701
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+public import CFSG.HardMathSupport.Dickson.BMRows.M11SylowInputs
+import CFSG.Shared.LocalAnalysis.GLTheoremB.BarXTools
+import CFSG.Shared.RankThree.PartTwo.Sec4.Census.Item44TwoCoverList
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -38,10 +43,10 @@ theorem input14_15_of_sporK (hnl : Prop1116Design.InputAltNotLie)
     Input14_15K := by
   intro p hp hp5 K _ _ hKH hKK hO hpump
   obtain ⟨x, hx, J₁, hJ₁, ⟨e⟩⟩ := hpump
-  rw [Inputs1415.lemma1314_fixSub_eq] at hJ₁
+  rw [PumpDefChar.fixSub_eq_fixSubgroup] at hJ₁
   have hp2 : p ≠ 2 := by omega
   have hJt : Nonempty (PSimple p J₁ ≃* alternatingGroup (Fin (p + 2))) :=
-    Inputs1415.nonempty_center_quot_of_alt (by omega) e
+    nonempty_center_quot_of_alt (by omega) e
   have hp8 : p + 2 ≠ 8 := fun h => by
     have h6 : p = 6 := by omega
     rw [h6] at hp
@@ -200,7 +205,7 @@ theorem lemma1314_iv_of_inputsK {G : Type} [Group G] [Finite G] {m p : ℕ}
     rw [hg]
     have hc : d * a = a * d := congrArg Subtype.val (hAel.1.is_comm.comm ⟨d, hdA⟩ ⟨a, ha⟩)
     exact hc
-  have hFel : IsElemAbelian p (E ⊓ A) := isElemAbelian_of_le' hAel inf_le_right
+  have hFel : IsElemAbelian p (E ⊓ A) := l1110_isElemAbelian_of_le hAel inf_le_right
   have hFp : IsPGroup p ↥(E ⊓ A) := fun g =>
     ⟨1, by rw [pow_one]; exact Subtype.ext (by simpa using hFel.2 g.1 g.2)⟩
   have hFC : E ⊓ A ≤ Subgroup.centralizer ({d} : Set G) := inf_le_right.trans hAC
@@ -232,7 +237,7 @@ theorem lemma1314_iv_of_inputsK {G : Type} [Group G] [Finite G] {m p : ℕ}
     obtain ⟨K₃, hK₃⟩ := Sylow.exists_subgroup_card_pow_prime p hdvd3
     set F₃ : Subgroup G := K₃.map (E ⊓ A).subtype with hF₃def
     have hF₃F : F₃ ≤ E ⊓ A := Subgroup.map_subtype_le K₃
-    have hF₃el : IsElemAbelian p F₃ := isElemAbelian_of_le' hFel hF₃F
+    have hF₃el : IsElemAbelian p F₃ := l1110_isElemAbelian_of_le hFel hF₃F
     have hF₃card : Nat.card F₃ = p ^ 3 := by
       rw [hF₃def, Subgroup.card_map_of_injective (E ⊓ A).subtype_injective, hK₃]
     have hk₃ : 3 ≤ CFSG.Open.pRank p F₃ := CFSG.SectionRank.le_pRank hp.one_lt le_rfl hF₃el hF₃card
@@ -242,7 +247,7 @@ theorem lemma1314_iv_of_inputsK {G : Type} [Group G] [Finite G] {m p : ℕ}
     have hF₃bar : IsElemAbelian p (barX p (Subgroup.centralizer ({d} : Set G)) F₃) :=
       isElemAbelian_barX (C := Subgroup.centralizer ({d} : Set G)) hF₃el
     have hF₃barc : Nat.card (barX p (Subgroup.centralizer ({d} : Set G)) F₃) ≤ p ^ 3 := by
-      rw [Claims1116.card_barX_of_isPGroup hp hF₃p hF₃C, hF₃card]
+      rw [Lemma1315b.card_barX_eq hp hF₃p hF₃C, hF₃card]
     have hnorm₃ : ∀ E' : Subgroup G, E' ≤ F₃ → 2 ≤ CFSG.Open.pRank p E' →
         Subgroup.normalizer (E' : Set G) ≤ M := fun E' hE' hr => hnorm E' (hE'.trans hF₃F) hr
     obtain ⟨eI⟩ := hisoL LI (by rw [← hIst]; exact hLIc)
@@ -403,7 +408,7 @@ theorem chev3Block_of_inputsK (hL1313 : Lemma1313Statement) (hI1415 : Input14_15
     · obtain ⟨idx, ⟨g⟩, -⟩ := hC3
       have hn : 5 ≤ k * p + 2 := by nlinarith
       have hZ : Subgroup.center (barOf p (Lemma1314.LOf p L0 d b)) = ⊥ :=
-        center_eq_bot_of_mulEquiv f.symm (AltFacts3.center_alt (by omega))
+        center_eq_bot_congr f.symm (center_alt_bot (by omega))
       have eZ : (barOf p (Lemma1314.LOf p L0 d b) ⧸
           Subgroup.center (barOf p (Lemma1314.LOf p L0 d b))) ≃* barOf p (Lemma1314.LOf p L0 d b) :=
         (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
@@ -580,7 +585,7 @@ theorem single_caseK {m p : ℕ} {B M R : Subgroup G} {d z : G} (hb : Basic m p 
   have hKhat := isKHat_barX hp hKX hHc
   have hKK : CFSG.Open.IsKGroup ↥(barX p (Cg z) H) := hY.subgroup _
   have hcoreK := core_barX_eq_bot hp hHc
-  have hdK := mk_mem_normalizer_barX (p := p) hdX hdH
+  have hdK := barX_mk_mem_normalizer (p := p) hdX hdH
   have hdord := orderOf_mk_eq (p := p) hdX hb.dord
   have hdp : (QuotientGroup.mk' (GLAPPrimeCore p ↥(Cg z)) ⟨d, hdX⟩) ^ p = 1 := by
     have := pow_orderOf_eq_one (QuotientGroup.mk' (GLAPPrimeCore p ↥(Cg z)) ⟨d, hdX⟩)
@@ -592,7 +597,7 @@ theorem single_caseK {m p : ℕ} {B M R : Subgroup G} {d z : G} (hb : Basic m p 
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hb.dord, pow_one])
   have hJ := glaPComponent_barX_inf_centralizer hp hdX hHX hdH hdz hH0'
   have eH : barOf p H ≃* ↥(barX p (Cg z) H) := quotEquivBarX hp hHX hHc.2.1
-  have hH0q : CFSG.Open.IsQuasisimple (barOf p H0) := isQuasisimple_barOf_of_comp hp hH0
+  have hH0q : CFSG.Open.IsQuasisimple (barOf p H0) := HardMathSupport.Timmesfeld.Coordinator.isQuasisimple_barOf hp hH0
   have hH0core : GLAPPrimeCore p (barOf p H0) = ⊥ := glaPPrimeCore_quotient_eq_bot hp
   have hp2 : 2 ≠ p := by have := hb.five_le; omega
   have hH0type : (∃ n : ℕ, IsAltType n (barOf p H0 ⧸ Subgroup.center (barOf p H0))) ∨
@@ -615,7 +620,7 @@ theorem single_caseK {m p : ℕ} {B M R : Subgroup G} {d z : G} (hb : Basic m p 
       rw [hinf] at hJ
       exact hJ
     have hper : ⁅barX p (Cg z) H0, barX p (Cg z) H0⁆ = barX p (Cg z) H0 := glaPComponent_perfect hJ'
-    have hJbot : barX p (Cg z) H0 ≠ ⊥ := ne_bot_of_quasisimple_quot (isQuasisimple_barOf_of_comp hp hJ')
+    have hJbot : barX p (Cg z) H0 ≠ ⊥ := ne_bot_of_quasisimple_quot (HardMathSupport.Timmesfeld.Coordinator.isQuasisimple_barOf hp hJ')
     have hJK : barX p (Cg z) H0 = barX p (Cg z) H :=
       eq_of_perfect_subnormal_quasisimple hcomp.2.2 hJbot hper hJ'.2.1
     have e0 : barOf p H0 ≃* ↥(barX p (Cg z) H) :=
@@ -630,7 +635,7 @@ theorem single_caseK {m p : ℕ} {B M R : Subgroup G} {d z : G} (hb : Basic m p 
     rcases hH0t with hchev | ⟨hp5, hA7⟩
     · have hch2 : IsChevSimple 2 (barOf p H0 ⧸ Subgroup.center (barOf p H0)) :=
         isChevSimple_two_of_isChevTwo hchev.2
-      have hnab := exists_noncomm_quot hKhat.1
+      have hnab := HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux.exists_noncomm_quot hKhat.1
       rcases catalog_cases hnab hKhat.2 with ⟨n, hn⟩ | ⟨idx, ⟨e⟩⟩ | ⟨name, hname⟩
       · exact absurd (Or.inl ⟨n, isAltType_center_of_equiv eH hn⟩) hclaim
       · have hr : idx.1.characteristic.Prime := idx.1.characteristic_prime
@@ -716,7 +721,7 @@ theorem exists_sitK {m p : ℕ} {B M E A D T R L0 : Subgroup G} {d : G}
   have hb := basic_of_cex h h139a hU hUR hz
   have hstd := h.standing
   have : IsSimpleGroup G := hstd.simple
-  have hX : Cg z ≠ ⊤ := centralizer_ne_top_of_simple hstd.nonabelian hz.2
+  have hX : Cg z ≠ ⊤ := centralizer_ne_top hstd.nonabelian hz.2
   obtain ⟨hAsc, hdA, hzA⟩ := A_data h hb
   have h14 := h1314 h h139a
   have hAr : CFSG.Open.pRank p A = 3 := h14.2.2.2
@@ -846,7 +851,7 @@ theorem input14_15_holdsK
     (Inputs1415b.fi23_center_eq_bot
       CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.sporadicMultipliers_holds)
     (sporResidual1314_of_openK CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds
-      AltFacts4.inputAltNotLie_holds CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+      AltFacts4.inputAltNotLie_holds RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
       CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds Inputs1415b.rows1314_holds h)
 
 theorem open1314K_holds
@@ -854,11 +859,11 @@ theorem open1314K_holds
   fi22_5 := SporTables.sporNoAltDown_Fi22_five_seven
   fi24_5 := SporTables.sporNoAltDown_Fi24_five_seven
     CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group SporTables3.fi24FiveA9_holds
-  b_5 := SporTables.sporNoAltDown_B_five CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group SporTables3.fi24FiveA9_holds
+  b_5 := SporTables.sporNoAltDown_B_five RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds 7 le_rfl
   m_5 := fun hK => SporTables.sporNoAltDown_M_five_of_kGroup
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds 7 (by norm_num) hK
   m_11 := SporTables.sporNoAltDown_M_eleven_of hm11 13 (by norm_num)
 
@@ -921,7 +926,7 @@ theorem sporOmegaTableOpenK_holds
   have hb := CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds
   have hOrd := CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds
   have hOut := CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-  have hBr := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  have hBr := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   intro name ε n p hmem hK
   simp only [Inputs1419b.sporOmegaCasesOpen, List.mem_cons, List.not_mem_nil, or_false,
     Prod.mk.injEq] at hmem
@@ -954,7 +959,7 @@ theorem input14_19_3K_holds
     (hm11 : SporTables.MElevenNoSeven) : Input14_19_3K :=
   input14_19_3_of_openK CFSG.HardMathSupport.Solomon.Coordinator.sporadicOrdersTable_holds
     CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group (sporOmegaTableOpenK_holds hm11)
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group (sporOmegaTableOpenK_holds hm11)
 
 open Inputs256 CFSG.HardMathSupport.Timmesfeld.Tables.Census CFSG.HardMathSupport.Dickson.I271 in
 theorem input25_5Core_of_factsK
@@ -980,7 +985,7 @@ theorem input25_5Core_of_factsK
   have hp2 : p ≠ 2 := by omega
   have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hq.2
   have hnab := CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian ↥K hq
-  have hcen := CFSG.HardMathSupport.Timmesfeld.Coordinator.center_eq_bot_of_isSimpleGroup hnab
+  have hcen := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hout := hOut _ hq.2 hnab name ⟨e⟩
   have hZ : ¬ p ∣ Nat.card (Subgroup.center K) := by
     intro h
@@ -995,7 +1000,7 @@ theorem input25_5Core_of_factsK
   have hdp : d ^ p = 1 := hd ▸ pow_orderOf_eq_one d
   obtain ⟨J, hJc, hJchev⟩ := hJ
   obtain ⟨s, hsp, hsk, I, hI, ⟨eI⟩⟩ := transfer_comp hp hp2 hcen hout hdN hdp hJc
-  have hIchev : IsChevSimple 2 (PSimple p I) := isChevSimple_of_mulEquiv eI hJchev
+  have hIchev : IsChevSimple 2 (PSimple p I) := GLTheoremA.I141F.isChevSimple_congr' eI hJchev
   have hname : name ∈ ({.Co1, .HN, .Ly, .B, .M} : Finset TauCeti.SporadicName) := by
     unfold SporadicOnePair at hpair
     rcases hpair with ⟨h, -⟩ | ⟨-, h⟩ | ⟨-, h⟩
@@ -1011,7 +1016,7 @@ theorem input25_5Core_of_factsK
     have hIt := CFSG.LocalAnalysis.GLTheoremA.KDSpor.eq_top_of_glaPComponent_top hI
     subst hIt
     obtain ⟨eS⟩ := CFSG.LocalAnalysis.GLTheoremA.KDSpor.nonempty_pSimple_top_equiv hp hnab hI
-    exact hNC name hname _ ⟨e⟩ (isChevSimple_of_mulEquiv eS hIchev)
+    exact hNC name hname _ ⟨e⟩ (GLTheoremA.I141F.isChevSimple_congr' eS hIchev)
   have hso : orderOf s = p := orderOf_eq_prime hsp hs1
   have hrow : name = .Co1 ∨ SporNoChevTwoDown p name := by
     unfold SporadicOnePair at hpair
@@ -1060,7 +1065,7 @@ theorem input25_5Core_of_rowsK
     (hM5 : CFSG.Open.IsKGroup (TauCeti.CFSGIndex.sporadic .M).Group → Inputs256.SporNoChevTwoDown 5 .M)
     (hM7 : Inputs256.SporNoChevTwoDown 7 .M) : InputsSeitz.Input25_5Core :=
   input25_5Core_of_factsK CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds
     (CFSG.HardMathSupport.Timmesfeld.Tables.Census.offPair_carrier
       CFSG.HardMathSupport.Timmesfeld.Coordinator.sporadicBMData_holds)
@@ -1070,7 +1075,7 @@ theorem input25_5Core_of_rowsK
 
 theorem input25_5RowsK_holds
     : Input25_5RowsK := by
-  have hbr := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+  have hbr := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
   have hT : ∀ (q : ℕ) (name : TauCeti.SporadicName), k2Spor q name → ∀ (T : Type) [Group T],
       catalogIs T (· = .sporadic name) → ¬ IsChevSimple 2 T := by
     rintro q name hk T _ ⟨i, rfl, he⟩

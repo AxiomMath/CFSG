@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.WeakClosure81.W183Br1ShapeAux1
 public import CFSG.Adapters.LieModelSimple
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -247,7 +248,7 @@ theorem br1_false_of_L34 (h65f : Asch6_5Four) (hfin : FinG1) (h : Assumption131 
     exact le_top
   have hodd : Odd (Nat.card ↥(Subgroup.center ↥(L.subgroupOf Y))) := by
     have hcenter : Subgroup.center ↥(L.subgroupOf Y) = ⊥ :=
-      w183_center_eq_bot_of_simple hLsimple' hLnab'
+      center_eq_bot_of_simple' hLsimple' hLnab'
     rw [hcenter, Subgroup.card_bot]
     norm_num
   have hinner := h65f ↥Y (Multiplicative V) (multiplicative_sq_eq_one (W := V)) (repOf Y)

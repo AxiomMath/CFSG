@@ -8,6 +8,20 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.AltFacts3
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.AltInputs2
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims126
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Input236gt
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Pointwise.Set.Card
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.CGT.PushingUpLit.BHS.TwoSixteen
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
+import CFSG.Shared.LocalAnalysis.GLTheoremB.UniqDefs_2
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -116,26 +130,13 @@ section L34Facts
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.RankThree.PartTwo.KFacts.L34
 
-theorem card_of_isLThreeFour {X : Type} [Group X] (hX : IsLThreeFour X) : Nat.card X = 20160 :=
-  CFSG.HardMathSupport.Solomon.UniquenessMaximal.card_eq_of_isLThreeFour hX
-
-theorem finite_of_isLThreeFour {X : Type} [Group X] (hX : IsLThreeFour X) : Finite X :=
-  Nat.finite_of_card_ne_zero (by rw [card_of_isLThreeFour hX]; norm_num)
-
 theorem card_sylow_of_isLThreeFour {X : Type} [Group X] [Finite X] (hX : IsLThreeFour X)
     (S : Sylow 3 X) : Nat.card S = 9 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [Sylow.card_eq_multiplicity, card_of_isLThreeFour hX,
+  rw [Sylow.card_eq_multiplicity, HardMathSupport.Solomon.UniquenessMaximal.card_eq_of_isLThreeFour hX,
     CFSG.RankThree.Asc83Table.factorization_eq_of_eq Nat.prime_three
       (show 20160 = 3 ^ 2 * 2240 by norm_num) (by norm_num)]
   norm_num
-
-theorem commute_of_card_nine {X : Type} [Group X] {E : Subgroup X} (hE : Nat.card E = 9) {x y : X}
-    (hx : x ∈ E) (hy : y ∈ E) : x * y = y * x := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h := (IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3) (G := ↥E)
-    (by rw [hE]; norm_num)).is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩
-  exact congrArg Subtype.val h
 
 theorem pow_three_of_card_nine {X : Type} [Group X] (hX : IsLThreeFour X) {E : Subgroup X}
     (hE : Nat.card E = 9) {x : X} (hx : x ∈ E) : x ^ 3 = 1 := by
@@ -153,7 +154,7 @@ theorem pow_three_of_card_nine {X : Type} [Group X] (hX : IsLThreeFour X) {E : S
 theorem pow_three_of_isPGroup {X : Type} [Group X] (hX : IsLThreeFour X) {x : X}
     (hx : IsPGroup 3 (Subgroup.zpowers x)) : x ^ 3 = 1 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have := finite_of_isLThreeFour hX
+  have := AltFacts.finite_of_isLThreeFour hX
   obtain ⟨S, hS⟩ := hx.exists_le_sylow
   exact pow_three_of_card_nine hX (card_sylow_of_isLThreeFour hX S) (hS (Subgroup.mem_zpowers x))
 
@@ -179,7 +180,7 @@ theorem exists_eq_conj_of_fixes_proj {k : Type} [Field k] (hk : Nat.card k = 4)
     rw [hαeq, h, hc, MulAut.conj_apply, map_mul, map_mul, map_inv]
   · exfalso
     have hcomm : Commute (MulAut.conj e) (betaAut (frobeniusEquiv k 2)) := by
-      have hb := CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv
+      have hb := Fischer.mul_conj_mul_inv
         (betaAut (frobeniusEquiv k 2)) e
       rw [betaAut_fixed hk hσ he] at hb
       calc MulAut.conj e * betaAut (frobeniusEquiv k 2) =
@@ -221,14 +222,6 @@ open CFSG.LocalAnalysis.GLTheoremB (quotientCenterAut' quotientCenterAut'_inject
 theorem quotientCenterAut'_mk {Y : Type*} [Group Y] (φ : MulAut Y) (y : Y) :
     quotientCenterAut' Y φ (QuotientGroup.mk y) = QuotientGroup.mk (φ y) := rfl
 
-theorem quotientCenterAut'_conj {Y : Type*} [Group Y] (y : Y) :
-    quotientCenterAut' Y (MulAut.conj y) = MulAut.conj (QuotientGroup.mk y) := by
-  ext x
-  induction x using QuotientGroup.induction_on with
-  | H x =>
-    rw [quotientCenterAut'_mk, MulAut.conj_apply, MulAut.conj_apply]
-    rfl
-
 theorem inputSL34SylowCent_holds : Claims1245.InputSL34SylowCent := by
   intro Y _ _ hq hO hL hZ φ hφ P hfix
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -250,7 +243,7 @@ theorem inputSL34SylowCent_holds : Claims1245.InputSL34SylowCent := by
   obtain ⟨y, hyP, rfl⟩ := hebar'
   have hφy : φ = MulAut.conj y := by
     apply quotientCenterAut'_injective hperf
-    rw [hφe, quotientCenterAut'_conj, hπ, QuotientGroup.mk'_apply]
+    rw [hφe, Inputs123b.quotientCenterAut'_conj, hπ, QuotientGroup.mk'_apply]
   have hyc : ∀ x ∈ (P : Subgroup Y), y * x = x * y := by
     intro x hx
     have h1 := hfix x hx
@@ -314,7 +307,7 @@ theorem inputSL34SylowCent_holds : Claims1245.InputSL34SylowCent := by
     have hPab : ∀ a b : ↥(P : Subgroup Y), a * b = b * a :=
       (f.isMulCommutative_of_isCyclic_of_ker_le_center hker).is_comm.comm
     have hZ3 : IsPGroup 3 ↥(Subgroup.center Y) :=
-      AltFacts2.isPGroup_center_of_core_eq_bot Nat.prime_three hO
+      HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup Nat.prime_three hO
     have hZP : Subgroup.center Y ≤ (P : Subgroup Y) := hZ3.le_sylow_of_normal P
     have hbot := sylow_inf_center_eq_bot P hPab hperf
     rw [inf_eq_right.2 hZP] at hbot
@@ -332,7 +325,7 @@ theorem twoFixed_of_card_nine {X : Type} [Group X] (hX : IsLThreeFour X) {E : Su
     (hE : Nat.card E = 9) {φ : MulAut X} (hfix : ∀ x ∈ E, φ x = x) :
     ∃ w₁ w₂ : X, orderOf w₁ = 3 ∧ orderOf w₂ = 3 ∧ φ w₁ = w₁ ∧ φ w₂ = w₂ ∧
       w₂ ∉ Subgroup.zpowers w₁ := by
-  have := finite_of_isLThreeFour hX
+  have := AltFacts.finite_of_isLThreeFour hX
   have hEne : E ≠ ⊥ := by
     intro h
     rw [h, Subgroup.card_bot] at hE
@@ -356,7 +349,7 @@ theorem twoFixed_of_inner {X : Type} [Group X] (hX : IsLThreeFour X) {t : X} (ht
     ∃ w₁ w₂ : X, orderOf w₁ = 3 ∧ orderOf w₂ = 3 ∧ MulAut.conj t w₁ = w₁ ∧
       MulAut.conj t w₂ = w₂ ∧ w₂ ∉ Subgroup.zpowers w₁ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have := finite_of_isLThreeFour hX
+  have := AltFacts.finite_of_isLThreeFour hX
   have ht3 : IsPGroup 3 (Subgroup.zpowers t) := by
     rcases (Nat.dvd_prime Nat.prime_three).1 (orderOf_dvd_of_pow_eq_one ht) with h | h
     · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h, pow_zero])
@@ -373,7 +366,7 @@ theorem twoFixed_of_conj {X : Type} [Group X] (hX : IsLThreeFour X) {φ : MulAut
     ∃ w₁ w₂ : X, orderOf w₁ = 3 ∧ orderOf w₂ = 3 ∧ φ w₁ = w₁ ∧ φ w₂ = w₂ ∧
       w₂ ∉ Subgroup.zpowers w₁ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have := finite_of_isLThreeFour hX
+  have := AltFacts.finite_of_isLThreeFour hX
   refine ⟨w, c * w * c⁻¹, hw, ?_, hwφ, ?_, ?_⟩
   · rw [← MulAut.conj_apply, MulEquiv.orderOf_eq, hw]
   · rw [map_mul, map_mul, map_inv, hwφ, hcφ]
@@ -447,7 +440,7 @@ theorem conjAut_fix_of_mem_centMod {k : Type} [Field k] (hk : Nat.card k = 4) {A
       _ = Zc'⁻¹ * (l * A * l⁻¹) * l * A⁻¹ := by rw [key0]
       _ = Zc'⁻¹ * l := by group
       _ = l * Zc'⁻¹ := ((CFSG.ClassicalGroups.UnitaryFlag.commute_scalar c' l).inv_right).eq.symm
-  have hc3 : (c'⁻¹) ^ 3 = 1 := Inputs1114.units_pow_three_of_card_four hk _
+  have hc3 : (c'⁻¹) ^ 3 = 1 := unit_pow_three hk _
   have ha : CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation 3 k A s =
       s * scalarElement c'⁻¹ hc3 := by
     apply Subtype.ext
@@ -580,7 +573,7 @@ theorem twoFixed_proj {k : Type} [Field k] (hk : Nat.card k = 4) {φ : MulAut (p
     exact ⟨c, hc⟩
   obtain ⟨u, hu⟩ := exists_units_ne_one hk
   have hu3 : (u : k) ^ 3 = 1 := by
-    rw [← Units.val_pow_eq_pow_val, Inputs1114.units_pow_three_of_card_four hk u, Units.val_one]
+    rw [← Units.val_pow_eq_pow_val, unit_pow_three hk u, Units.val_one]
   have hτ1 : (u : k) ≠ 1 := val_ne_one hu
   have hK : PiField true 2 2 k := ⟨Nat.prime_two, by norm_num, by rw [hk]; rfl⟩
   have hq : ModThree true (2 ^ 2) := by change 2 ^ 2 % 3 = 1; norm_num
@@ -688,7 +681,7 @@ open CFSG.RankThree.PartTwo.KFacts.L34
 theorem card_le_nine_of_isPGroup {X : Type} [Group X] (hX : IsLThreeFour X) {H : Subgroup X}
     (hH : IsPGroup 3 H) : Nat.card H ≤ 9 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have := finite_of_isLThreeFour hX
+  have := AltFacts.finite_of_isLThreeFour hX
   obtain ⟨S, hS⟩ := hH.exists_le_sylow
   exact (Subgroup.card_le_of_le hS).trans (card_sylow_of_isLThreeFour hX S).le
 
@@ -705,7 +698,7 @@ theorem mem_of_mem_normalizer {X : Type} [Group X] (hX : IsLThreeFour X) {E : Su
     (hE : Nat.card E = 9) {y : X} (hy : y ∈ Subgroup.normalizer (E : Set X))
     (hy3 : IsPGroup 3 (Subgroup.zpowers y)) : y ∈ E := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have := finite_of_isLThreeFour hX
+  have := AltFacts.finite_of_isLThreeFour hX
   have hE3 : IsPGroup 3 E := IsPGroup.of_card (n := 2) (by rw [hE]; norm_num)
   have hsup : IsPGroup 3 ↥(Subgroup.zpowers y ⊔ E) :=
     IsPGroup.to_sup_of_normal_right' hy3 hE3 (Subgroup.zpowers_le.2 hy)
@@ -713,16 +706,6 @@ theorem mem_of_mem_normalizer {X : Type} [Group X] (hX : IsLThreeFour X) {E : Su
     Subgroup.eq_of_le_of_card_ge le_sup_right (by rw [hE]; exact card_le_nine_of_isPGroup hX hsup)
   rw [heq]
   exact Subgroup.mem_sup_left (Subgroup.mem_zpowers y)
-
-theorem pow_three_eq_zero_of_isNilpotent' {K : Type} [Field K] {N : Matrix (Fin 3) (Fin 3) K}
-    (hN : IsNilpotent N) : N ^ 3 = 0 := by
-  have hcp := Matrix.isNilpotent_charpoly_sub_pow_of_isNilpotent hN
-  have hcp' : N.charpoly = Polynomial.X ^ 3 := by
-    have := hcp.eq_zero
-    rwa [sub_eq_zero, Fintype.card_fin] at this
-  have h := Matrix.aeval_self_charpoly N
-  rw [hcp'] at h
-  simpa using h
 
 theorem pow_four_of_pow_eight_proj {k : Type} [Field k] (hk : Nat.card k = 4)
     {x : projectiveSL 3 k} (hx : x ^ 8 = 1) : x ^ 4 = 1 := by
@@ -774,27 +757,6 @@ end Max
 
 section Ten
 
-theorem card_dvd_of_free' {K Y : Type*} [Group K] [Finite K] [MulAction K Y] [Finite Y]
-    (hfree : ∀ (k : K) (y : Y), k • y = y → k = 1) : Nat.card K ∣ Nat.card Y := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have : Fintype Y := Fintype.ofFinite Y
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card,
-    MulAction.card_eq_sum_card_group_div_card_stabilizer K Y]
-  refine Finset.dvd_sum fun ω _ => ?_
-  have hstab : Fintype.card (MulAction.stabilizer K ω.out) = 1 := by
-    rw [Fintype.card_eq_one_iff]
-    refine ⟨1, fun k => Subtype.ext ?_⟩
-    exact hfree k ω.out (MulAction.mem_stabilizer_iff.mp k.2)
-  rw [hstab, Nat.div_one]
-
-theorem card_ne_point {Ω : Type*} [Finite Ω] (ω₀ : Ω) :
-    Nat.card {ω : Ω // ω ≠ ω₀} = Nat.card Ω - 1 := by
-  classical
-  have : Fintype Ω := Fintype.ofFinite Ω
-  rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, Fintype.card_subtype_compl,
-    Fintype.card_subtype_eq]
-
 theorem card_ne_two_points {Ω : Type*} [Finite Ω] {ω₁ ω₂ : Ω} (h : ω₂ ≠ ω₁) :
     Nat.card {ω : Ω // ω ≠ ω₁ ∧ ω ≠ ω₂} = Nat.card Ω - 2 := by
   classical
@@ -815,8 +777,8 @@ theorem card_dvd_card_sub_one {G Ω : Type*} [Group G] [Finite G] [MulAction G �
           rw [h2, hfix])⟩
       one_smul := fun ω => Subtype.ext (one_smul G ω.1)
       mul_smul := fun g h ω => Subtype.ext (mul_smul g h ω.1) }
-  rw [← card_ne_point ω₀]
-  exact card_dvd_of_free' fun g ω h => hfree g ω.1 ω.2 (congrArg Subtype.val h)
+  rw [← natCard_ne ω₀]
+  exact free_action_card_dvd fun g ω h => hfree g ω.1 ω.2 (congrArg Subtype.val h)
 
 theorem false_of_ten {M Ω : Type*} [Group M] [Finite M] [MulAction M Ω] [Finite Ω]
     (hΩ : Nat.card Ω = 10) (ω₁ : Ω) (E : Subgroup M) (hE9 : Nat.card E = 9)
@@ -840,7 +802,7 @@ theorem false_of_ten {M Ω : Type*} [Group M] [Finite M] [MulAction M Ω] [Finit
       have h2 : ((b : M)⁻¹ * a) • ω = ω := by rw [mul_smul, h1, inv_smul_smul]
       have h3 := hEfree _ (E.mul_mem (E.inv_mem b.2) a.2) ω hω h2
       exact Subtype.ext (inv_mul_eq_one.1 h3).symm
-    have hcard : Nat.card {x : Ω // x ≠ ω₁} ≤ Nat.card E := by rw [card_ne_point, hΩ, hE9]
+    have hcard : Nat.card {x : Ω // x ≠ ω₁} ≤ Nat.card E := by rw [natCard_ne, hΩ, hE9]
     obtain ⟨e, he⟩ := (hFinj.bijective_of_nat_card_le hcard).2 ⟨ω', hω'⟩
     exact ⟨e, e.2, congrArg Subtype.val he⟩
   obtain ⟨ω₂, hω₂⟩ : ∃ ω₂ : Ω, ω₂ ≠ ω₁ := by
@@ -1137,15 +1099,15 @@ open CFSG.RankThree.PartTwo.KFacts.L34
 theorem not_mulEquiv_alt {X : Type} [Group X] (hX : IsLThreeFour X) (Ω : Type) [Fintype Ω]
     [DecidableEq Ω] (h5 : 5 ≤ Fintype.card Ω) : IsEmpty (X ≃* alternatingGroup Ω) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have := finite_of_isLThreeFour hX
+  have := AltFacts.finite_of_isLThreeFour hX
   refine ⟨fun e => ?_⟩
   have hcard : Nat.card (alternatingGroup Ω) = 20160 := by
-    rw [← Nat.card_congr e.toEquiv, card_of_isLThreeFour hX]
+    rw [← Nat.card_congr e.toEquiv, HardMathSupport.Solomon.UniquenessMaximal.card_eq_of_isLThreeFour hX]
   have : Nontrivial Ω := Fintype.one_lt_card_iff_nontrivial.1 (by omega)
   have h8 : Fintype.card Ω = 8 := by
     have h2 := two_mul_nat_card_alternatingGroup (α := Ω)
     rw [hcard, Nat.card_perm, Nat.card_eq_fintype_card] at h2
-    exact CFSG.ComponentClassification.PSL3Four.eq_eight_of_factorial h5 (by omega)
+    exact eq_eight_of_factorial h5 (by omega)
   let f : Fin 8 ≃ Ω := (Fintype.equivFinOfCardEq h8).symm
   let e' : X ≃* alternatingGroup (Fin 8) := e.trans (Equiv.altCongrHom f).symm
   have hcmem : (Equiv.swap (0 : Fin 8) 1 * Equiv.swap 1 2) ∈ alternatingGroup (Fin 8) := by
@@ -1190,16 +1152,16 @@ theorem not_mulEquiv_alt {X : Type} [Group X] (hX : IsLThreeFour X) (Ω : Type) 
 
 theorem index_gt_eleven {X : Type} [Group X] (hX : IsLThreeFour X) {M : Subgroup X} (hM : M ≠ ⊤) :
     11 < M.index := by
-  have := finite_of_isLThreeFour hX
+  have := AltFacts.finite_of_isLThreeFour hX
   have := (CFSG.HardMathSupport.Solomon.UniquenessMaximal.isSimpleGroup_of_isLThreeFour hX).1
-  exact CFSG.GH74.GLS.Stage2.Signalizer.Odd87.no_small_index_of_card_20160 (card_of_isLThreeFour hX)
+  exact CFSG.GH74.GLS.Stage2.Signalizer.Odd87.no_small_index_of_card_20160 (HardMathSupport.Solomon.UniquenessMaximal.card_eq_of_isLThreeFour hX)
     (fun Ω _ _ h5 => not_mulEquiv_alt hX Ω h5) M hM
 
 theorem normalizer_maximal {X : Type} [Group X] (hX : IsLThreeFour X) {E : Subgroup X}
     (hE : Nat.card E = 9) {M : Subgroup X} (hNM : Subgroup.normalizer (E : Set X) ≤ M) :
     M = Subgroup.normalizer (E : Set X) ∨ M = ⊤ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have := finite_of_isLThreeFour hX
+  have := AltFacts.finite_of_isLThreeFour hX
   set N := Subgroup.normalizer (E : Set X) with hN
   have hN72 : Nat.card N = 72 := card_normalizer_nine hX hE
   have hEN : E ≤ N := Subgroup.le_normalizer
@@ -1263,7 +1225,7 @@ theorem normalizer_maximal {X : Type} [Group X] (hX : IsLThreeFour X) {E : Subgr
   have hcardM : Nat.card M = 72 * N'.index := by rw [← hN'card]; exact (Subgroup.card_mul_index N').symm
   have hm280 : N'.index ∣ 280 := by
     have h := Subgroup.card_subgroup_dvd_card M
-    rw [hcardM, card_of_isLThreeFour hX, show 20160 = 72 * 280 by norm_num] at h
+    rw [hcardM, HardMathSupport.Solomon.UniquenessMaximal.card_eq_of_isLThreeFour hX, show 20160 = 72 * 280 by norm_num] at h
     exact Nat.dvd_of_mul_dvd_mul_left (by norm_num) h
   have hdiv : N'.index ∈ Nat.divisors 280 := Nat.mem_divisors.2 ⟨hm280, by norm_num⟩
   have hdivs : Nat.divisors 280 = {1, 2, 4, 5, 7, 8, 10, 14, 20, 28, 35, 40, 56, 70, 140, 280} := by
@@ -1301,17 +1263,17 @@ theorem normalizer_maximal {X : Type} [Group X] (hX : IsLThreeFour X) {E : Subgr
   · exfalso
     have hMtop : M ≠ ⊤ := by
       rintro rfl
-      rw [Subgroup.card_top, card_of_isLThreeFour hX, h28] at hcardM
+      rw [Subgroup.card_top, HardMathSupport.Solomon.UniquenessMaximal.card_eq_of_isLThreeFour hX, h28] at hcardM
       norm_num at hcardM
     have hidx : M.index = 10 := by
       have h := Subgroup.card_mul_index M
-      rw [hcardM, h28, card_of_isLThreeFour hX] at h
+      rw [hcardM, h28, HardMathSupport.Solomon.UniquenessMaximal.card_eq_of_isLThreeFour hX] at h
       omega
     have := index_gt_eleven hX hMtop
     omega
   · right
     apply Subgroup.eq_top_of_card_eq
-    rw [hcardM, h280, card_of_isLThreeFour hX]
+    rw [hcardM, h280, HardMathSupport.Solomon.UniquenessMaximal.card_eq_of_isLThreeFour hX]
 
 end Maximal
 
@@ -1351,7 +1313,7 @@ theorem mem_sup_of_mem_normalizer_bar {K S : Subgroup G} (hL : IsLThreeFour (bar
     exact Inputs1114.card_le_nine_of_isPGroup hL hR
   obtain ⟨w, hw, hnN⟩ := Inputs1114.exists_mul_mem_normalizer hP3 hPmax hn₁
   have h1 : ((n₁ * w : ↥K) : G) ∈ Subgroup.normalizer (S : Set G) ⊓ K :=
-    ⟨Inputs1114.mem_normalizer_of_subgroupOf hSK hnN, (n₁ * w).2⟩
+    ⟨OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hSK hnN, (n₁ * w).2⟩
   have h2 : ((w⁻¹ : ↥K) : G) ∈ GLAPPrimeCoreOf 3 K ⊔ (Subgroup.normalizer (S : Set G) ⊓ K) := by
     have hw' : (w : G) ∈ (P ⊔ N).map K.subtype := ⟨w, hw, rfl⟩
     rw [Subgroup.map_sup, hP, Subgroup.subgroupOf_map_subtype, inf_of_le_left hSK] at hw'
@@ -1420,8 +1382,8 @@ theorem inputL34SylowNormalizer_holds : Claims11x.InputL34SylowNormalizer := by
     have hcop : Nat.Coprime 3 (Nat.card (↥NS ⧸ S')) := by
       refine Nat.Coprime.coprime_dvd_right hq (Nat.Coprime.mul_right ?_ (by norm_num))
       exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 hN
-    exact isPSolvable_of_normal S' (Claims11x.isPSolvable_of_isPGroup_three' hS'3)
-      (Claims11x.isPSolvable_of_coprime_three' hcop)
+    exact isPSolvable_of_normal S' (RankThree.PartTwo.Sec21.FF84.S4.pSolv3_of_pGroup hS'3)
+      (RankThreeTheoremC.GL83P3A6Layer.isPSolvable_of_coprime_three hcop)
 
 end SylowNormalizer
 
@@ -1440,7 +1402,7 @@ theorem lift_alt' {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K : Subgroup G} {e :
     {m : ℕ} (h5 : 5 ≤ m) (hpm : p ≤ m) (g : ↥A₀ ≃* alternatingGroup (Fin m)) :
     A₀ ≤ barX p K (Lemma123.Ke' p K e) := by
   have : Fact p.Prime := ⟨hp⟩
-  have hsimpAlt := AltFacts3.isSimple_alt h5
+  have hsimpAlt := CFSG.QuasithinUnique.Bridge.alt_isSimple h5
   have hsimpA : IsSimpleGroup ↥A₀ := g.isSimpleGroup
   have hntA : Nontrivial ↥A₀ := hsimpA.toNontrivial
   set C : Subgroup G := K ⊓ Subgroup.centralizer ({e} : Set G) with hC
@@ -1556,8 +1518,8 @@ theorem lift_alt' {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K : Subgroup G} {e :
       exact hy (h1 x)
   let e₂ : ↥A₀ ≃* ↥K' := MulEquiv.ofBijective f1 ⟨hf1i, hf1s⟩
   have hKq : CFSG.Open.IsQuasisimple ↥K' :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv (g.symm.trans e₂)
-      (AltFacts3.isQuasisimple_alt h5)
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (g.symm.trans e₂)
+      (UniquenessCase.PartTwo.TwelveThirteen.isQuasisimple_alternatingGroup h5)
   have hcomp : IsComponentOf K' (⊤ : Subgroup (↥C ⧸ NC)) := by
     refine ⟨le_top, ?_, hKq⟩
     have : K'.Normal := hPnorm.map _ (QuotientGroup.mk'_surjective NC)
@@ -1632,7 +1594,7 @@ theorem lift_core' {p : ℕ} (hp : p.Prime) {K : Subgroup G} {e : G}
         Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective π₁ hπ₁).toEquiv]
     rw [h1]
     exact Nat.Coprime.mul_right hVp hkercop
-  have hPO : P ≤ GLAPPrimeCore p ↥C := CFSG.le_pPrimeCore_of_normal_coprime hPnorm hPcop
+  have hPO : P ≤ GLAPPrimeCore p ↥C := ComponentInitial.le_pPrimeCore hPnorm hPcop
   intro v hv
   obtain ⟨c, hc⟩ := hρsurj v (hVF hv)
   have hcP : c ∈ P := by
@@ -1683,7 +1645,7 @@ theorem kleinOn_le_of_fix {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K : Subgroup
     intro g hg i hi
     by_contra hgi
     have h1 := (Claims126.mem_altOn.1 ((Claims126.mem_kleinOn h4).1 hg).1).2
-      (Equiv.Perm.mem_support.2 hgi)
+      (Equiv.Perm.mem_supportFinset_iff.2 hgi)
     rw [hs, Finset.mem_filter] at h1
     exact hi h1.2
   have hcomm : ∀ g ∈ Claims126.kleinOn s, g * τ = τ * g := fun g hg =>
@@ -1701,7 +1663,7 @@ theorem kleinOn_le_of_fix {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {K : Subgroup
     obtain ⟨hgA, hgs⟩ := Claims126.mem_altOn.1 hga
     rw [Claims126.mem_kleinOn h4]
     refine ⟨Claims126.mem_altOn.2 ⟨alternatingGroup.normal.conj_mem g hgA c, ?_⟩, ?_⟩
-    · rw [Equiv.Perm.support_conj]
+    · rw [Equiv.Perm.supportFinset_conj]
       intro i hi
       obtain ⟨j, hj, rfl⟩ := Finset.mem_map.1 hi
       have hjs := hgs hj
@@ -1773,35 +1735,6 @@ open Equiv
 
 variable {α : Type*} [DecidableEq α]
 
-theorem sq_swaps {a s s₁ s₂ t t₁ t₂ : α} (h1 : a ≠ s) (h2 : a ≠ s₁) (h3 : a ≠ s₂) (h4 : a ≠ t)
-    (h5 : a ≠ t₁) (h6 : a ≠ t₂) (h7 : s ≠ s₁) (h8 : s ≠ s₂) (h9 : s ≠ t) (h10 : s ≠ t₁) (h11 : s ≠ t₂)
-    (h12 : s₁ ≠ s₂) (h13 : s₁ ≠ t) (h14 : s₁ ≠ t₁) (h15 : s₁ ≠ t₂) (h16 : s₂ ≠ t) (h17 : s₂ ≠ t₁)
-    (h18 : s₂ ≠ t₂) (h19 : t ≠ t₁) (h20 : t ≠ t₂) (h21 : t₁ ≠ t₂) :
-    ((swap a s * swap s₁ s₂) * (swap a t * swap t₁ t₂)) ^ 2 = swap a t * swap a s := by
-  have h1' := h1.symm; have h2' := h2.symm; have h3' := h3.symm; have h4' := h4.symm
-  have h5' := h5.symm; have h6' := h6.symm; have h7' := h7.symm; have h8' := h8.symm
-  have h9' := h9.symm; have h10' := h10.symm; have h11' := h11.symm; have h12' := h12.symm
-  have h13' := h13.symm; have h14' := h14.symm; have h15' := h15.symm; have h16' := h16.symm
-  have h17' := h17.symm; have h18' := h18.symm; have h19' := h19.symm; have h20' := h20.symm
-  have h21' := h21.symm
-  ext z
-  simp only [sq, Perm.coe_mul, Function.comp_apply]
-  by_cases za : z = a
-  · rw [za]; simp [swap_apply_def, *]
-  by_cases zs : z = s
-  · rw [zs]; simp [swap_apply_def, *]
-  by_cases zs₁ : z = s₁
-  · rw [zs₁]; simp [swap_apply_def, *]
-  by_cases zs₂ : z = s₂
-  · rw [zs₂]; simp [swap_apply_def, *]
-  by_cases zt : z = t
-  · rw [zt]; simp [swap_apply_def, *]
-  by_cases zt₁ : z = t₁
-  · rw [zt₁]; simp [swap_apply_def, *]
-  by_cases zt₂ : z = t₂
-  · rw [zt₂]; simp [swap_apply_def, *]
-  simp [swap_apply_of_ne_of_ne, za, zs, zs₁, zs₂, zt, zt₁, zt₂]
-
 theorem inv_swaps {a s t : α} (h1 : a ≠ s) (h2 : a ≠ t) (h3 : s ≠ t) :
     (swap t s * swap t a)⁻¹ = swap a s * swap a t := by
   rw [mul_inv_rev, swap_inv, swap_inv]
@@ -1844,12 +1777,12 @@ theorem alt_le_of_blocks {p n : ℕ} [hp : Fact p.Prime] (hp3 : 3 ≤ p) (hpn : 
     (Subgroup.eq_of_le_of_card_ge hle (by rw [hclcard, hAbcard, hk, Fintype.card_fin])).symm
   have hcomm : ∀ a ∈ Ab, ∀ b ∈ Ab, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hAb.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  have hdisj : ∀ i j, i ≠ j → ∀ t, t ∈ (x i).support → t ∉ (x j).support := fun i j hij t hi hj =>
-    Finset.disjoint_left.1 (hxd i j hij).disjoint_support hi hj
-  have hinv : ∀ g ∈ Ab, ∀ j t, t ∈ (x j).support ↔ g t ∈ (x j).support := by
+  have hdisj : ∀ i j, i ≠ j → ∀ t, t ∈ (x i).supportFinset → t ∉ (x j).supportFinset := fun i j hij t hi hj =>
+    Finset.disjoint_left.1 (hxd i j hij).disjoint_supportFinset hi hj
+  have hinv : ∀ g ∈ Ab, ∀ j t, t ∈ (x j).supportFinset ↔ g t ∈ (x j).supportFinset := by
     intro g hg j
     rw [hcl] at hg
-    refine Subgroup.closure_induction (p := fun g _ => ∀ t, t ∈ (x j).support ↔ g t ∈ (x j).support)
+    refine Subgroup.closure_induction (p := fun g _ => ∀ t, t ∈ (x j).supportFinset ↔ g t ∈ (x j).supportFinset)
       ?_ (fun t => by simp) (fun a b _ _ ha hb t => by rw [Perm.mul_apply, hb t, ha (b t)])
       (fun a _ ha t => by
         have h1 := ha (a⁻¹ t)
@@ -1858,16 +1791,16 @@ theorem alt_le_of_blocks {p n : ℕ} [hp : Fact p.Prime] (hp3 : 3 ≤ p) (hpn : 
     rintro _ ⟨i, rfl⟩ t
     by_cases hij : i = j
     · subst hij
-      exact Perm.apply_mem_support.symm
+      exact Perm.apply_mem_supportFinset.symm
     · constructor
       · intro ht
-        have h1 : x i t = t := ((hxd i j hij) t).resolve_right (Perm.mem_support.1 ht)
+        have h1 : x i t = t := ((hxd i j hij) t).resolve_right (Perm.mem_supportFinset_iff.1 ht)
         rw [h1]
         exact ht
       · intro ht
         by_contra hnt
         have h1 : x i t ≠ t := fun h => hnt (h ▸ ht)
-        exact hdisj i j hij _ (Perm.apply_mem_support.2 (Perm.mem_support.2 h1)) ht
+        exact hdisj i j hij _ (Perm.apply_mem_supportFinset.2 (Perm.mem_supportFinset_iff.2 h1)) ht
   have hfixall : ∀ g ∈ Ab, ∀ t, (∀ j, x j t = t) → g t = t := by
     intro g hg t ht
     rw [hcl] at hg
@@ -1884,12 +1817,12 @@ theorem alt_le_of_blocks {p n : ℕ} [hp : Fact p.Prime] (hp3 : 3 ≤ p) (hpn : 
     rw [Nat.card_of_isEmpty] at hmod
     exact hpdvd (Nat.modEq_zero_iff_dvd.1 hmod.symm)
   have hx₀' : ∀ g ∈ Ab, g x₀ = x₀ := fun g hg => hx₀ ⟨g, hg⟩
-  have hx₀j : ∀ j, x₀ ∉ (x j).support := fun j h => (Perm.mem_support.1 h) (hx₀' _ (hxA j))
-  have hblock : ∀ j, ∃ β ∈ Bb, β ≠ 1 ∧ ∀ t ∈ (x j).support, β t = t := by
+  have hx₀j : ∀ j, x₀ ∉ (x j).supportFinset := fun j h => (Perm.mem_supportFinset_iff.1 h) (hx₀' _ (hxA j))
+  have hblock : ∀ j, ∃ β ∈ Bb, β ≠ 1 ∧ ∀ t ∈ (x j).supportFinset, β t = t := by
     intro j
-    obtain ⟨s, hs⟩ : (x j).support.Nonempty :=
+    obtain ⟨s, hs⟩ : (x j).supportFinset.Nonempty :=
       Finset.card_pos.1 (by rw [(hxc j).2]; exact hp.out.pos)
-    let φ : ↥Bb → ↥(x j).support := fun b => ⟨(b : Perm (Fin n)) s, (hinv b (hBbAb b.2) j s).1 hs⟩
+    let φ : ↥Bb → ↥(x j).supportFinset := fun b => ⟨(b : Perm (Fin n)) s, (hinv b (hBbAb b.2) j s).1 hs⟩
     obtain ⟨b₁, b₂, hne, heq⟩ := Fintype.exists_ne_map_eq_of_card_lt φ (by
       rw [Fintype.card_coe, (hxc j).2, ← Nat.card_eq_fintype_card]
       exact hBbcard)
@@ -1900,7 +1833,7 @@ theorem alt_le_of_blocks {p n : ℕ} [hp : Fact p.Prime] (hp3 : 3 ≤ p) (hpn : 
       rw [Perm.mul_apply, h1]
       simp [Perm.inv_def]
     refine ⟨_, hβB, hβ1, fun t ht => ?_⟩
-    obtain ⟨m, hm⟩ := (hxc j).1.exists_pow_eq (Perm.mem_support.1 hs) (Perm.mem_support.1 ht)
+    obtain ⟨m, hm⟩ := (hxc j).1.exists_pow_eq (Perm.mem_supportFinset_iff.1 hs) (Perm.mem_supportFinset_iff.1 ht)
     have hcβ : Commute ((b₂ : Perm (Fin n))⁻¹ * b₁) (x j) := hcomm _ (hBbAb hβB) _ (hxA j)
     rw [← hm, ← Perm.mul_apply, (hcβ.pow_right m).eq, Perm.mul_apply, hβs]
   have hfix5 : ∀ β ∈ Bb, β ≠ 1 → ∀ F : Finset (Fin n), (∀ i ∈ F, β i = i) → 5 ≤ F.card →
@@ -1943,13 +1876,13 @@ theorem alt_le_of_blocks {p n : ℕ} [hp : Fact p.Prime] (hp3 : 3 ≤ p) (hpn : 
   by_cases hI : ∃ y₀, y₀ ≠ x₀ ∧ ∀ g ∈ Ab, g y₀ = y₀
   ·
     obtain ⟨y₀, hy₀x, hy₀⟩ := hI
-    have hy₀j : ∀ j, y₀ ∉ (x j).support := fun j h => (Perm.mem_support.1 h) (hy₀ _ (hxA j))
+    have hy₀j : ∀ j, y₀ ∉ (x j).supportFinset := fun j h => (Perm.mem_supportFinset_iff.1 h) (hy₀ _ (hxA j))
     have hk1 : 0 < k := by
       rw [hk, Fintype.card_fin]
       exact Nat.div_pos hpn.le hp.out.pos
     refine AltFacts3.alternatingGroup_le_of_swap_mul_swap (x := x₀) (y := y₀) hy₀x.symm
       fun i hix hiy => ?_
-    obtain ⟨j, hij⟩ : ∃ j : Fin k, (∀ g ∈ Ab, g i = i) ∨ i ∈ (x j).support := by
+    obtain ⟨j, hij⟩ : ∃ j : Fin k, (∀ g ∈ Ab, g i = i) ∨ i ∈ (x j).supportFinset := by
       by_cases hig : ∀ g ∈ Ab, g i = i
       · exact ⟨⟨0, hk1⟩, Or.inl hig⟩
       · push Not at hig
@@ -1958,9 +1891,9 @@ theorem alt_le_of_blocks {p n : ℕ} [hp : Fact p.Prime] (hp3 : 3 ≤ p) (hpn : 
         push Not at hcon
         exact hgi (hfixall g hg i fun j => by
           by_contra h
-          exact (hcon j).2 (Perm.mem_support.2 h))
+          exact (hcon j).2 (Perm.mem_supportFinset_iff.2 h))
     obtain ⟨β, hβ, hβ1, hβj⟩ := hblock j
-    set F : Finset (Fin n) := insert x₀ (insert y₀ (insert i (x j).support)) with hFdef
+    set F : Finset (Fin n) := insert x₀ (insert y₀ (insert i (x j).supportFinset)) with hFdef
     refine hfix5 β hβ hβ1 F ?_ ?_ _ (isThreeCycle_swap_mul_swap_same hy₀x.symm hix.symm hiy.symm).mem_alternatingGroup
       ?_
     · intro t ht
@@ -1972,10 +1905,10 @@ theorem alt_le_of_blocks {p n : ℕ} [hp : Fact p.Prime] (hp3 : 3 ≤ p) (hpn : 
         · exact h β (hBbAb hβ)
         · exact hβj _ h
       · exact hβj t ht
-    · have h1 : (insert x₀ (insert y₀ (x j).support)).card = p + 2 := by
+    · have h1 : (insert x₀ (insert y₀ (x j).supportFinset)).card = p + 2 := by
         rw [Finset.card_insert_of_notMem (by simp [hy₀x.symm, hx₀j j]),
           Finset.card_insert_of_notMem (hy₀j j), (hxc j).2]
-      have h2 : insert x₀ (insert y₀ (x j).support) ⊆ F := by
+      have h2 : insert x₀ (insert y₀ (x j).supportFinset) ⊆ F := by
         intro t ht
         simp only [hFdef, Finset.mem_insert] at ht ⊢
         tauto
@@ -1986,34 +1919,34 @@ theorem alt_le_of_blocks {p n : ℕ} [hp : Fact p.Prime] (hp3 : 3 ≤ p) (hpn : 
       rw [Perm.mul_apply, swap_apply_of_ne_of_ne ht.1 ht.2.2.1, swap_apply_of_ne_of_ne ht.1 ht.2.1]
   ·
     push Not at hI
-    have hblk : ∀ y, y ≠ x₀ → ∃ j, y ∈ (x j).support := by
+    have hblk : ∀ y, y ≠ x₀ → ∃ j, y ∈ (x j).supportFinset := by
       intro y hy
       obtain ⟨g, hg, hgy⟩ := hI y hy
       by_contra hcon
       push Not at hcon
       exact hgy (hfixall g hg y fun j => by
         by_contra h
-        exact hcon j (Perm.mem_support.2 h))
-    have hthree : ∀ j, ∀ s ∈ (x j).support, ∃ s₁ s₂, s₁ ∈ (x j).support ∧ s₂ ∈ (x j).support ∧
+        exact hcon j (Perm.mem_supportFinset_iff.2 h))
+    have hthree : ∀ j, ∀ s ∈ (x j).supportFinset, ∃ s₁ s₂, s₁ ∈ (x j).supportFinset ∧ s₂ ∈ (x j).supportFinset ∧
         s₁ ≠ s ∧ s₂ ≠ s ∧ s₁ ≠ s₂ := by
       intro j s hs
-      have h1 : 2 ≤ ((x j).support.erase s).card := by
+      have h1 : 2 ≤ ((x j).supportFinset.erase s).card := by
         rw [Finset.card_erase_of_mem hs, (hxc j).2]
         omega
-      obtain ⟨s₁, hs₁, s₂, hs₂, h12⟩ := (Finset.one_lt_card (s := (x j).support.erase s)).1 (by omega)
+      obtain ⟨s₁, hs₁, s₂, hs₂, h12⟩ := (Finset.one_lt_card (s := (x j).supportFinset.erase s)).1 (by omega)
       exact ⟨s₁, s₂, Finset.mem_of_mem_erase hs₁, Finset.mem_of_mem_erase hs₂,
         Finset.ne_of_mem_erase hs₁, Finset.ne_of_mem_erase hs₂, h12⟩
     have hβfix : ∀ β ∈ Bb, β x₀ = x₀ := fun β hβ => hx₀' β (hBbAb hβ)
-    have hcross : ∀ i j, i ≠ j → ∀ s ∈ (x i).support, ∀ t ∈ (x j).support,
+    have hcross : ∀ i j, i ≠ j → ∀ s ∈ (x i).supportFinset, ∀ t ∈ (x j).supportFinset,
         swap x₀ t * swap x₀ s ∈ Γ := by
       intro i j hij s hs t ht
       obtain ⟨s₁, s₂, hs₁, hs₂, h1s, h2s, h12⟩ := hthree i s hs
       obtain ⟨t₁, t₂, ht₁, ht₂, h1t, h2t, h12t⟩ := hthree j t ht
       obtain ⟨βi, hβi, hβi1, hβiF⟩ := hblock i
       obtain ⟨βj, hβj, hβj1, hβjF⟩ := hblock j
-      have hxs : ∀ u ∈ (x i).support, x₀ ≠ u := fun u hu h => hx₀j i (h ▸ hu)
-      have hxt : ∀ u ∈ (x j).support, x₀ ≠ u := fun u hu h => hx₀j j (h ▸ hu)
-      have hst : ∀ u ∈ (x i).support, ∀ v ∈ (x j).support, u ≠ v := fun u hu v hv h =>
+      have hxs : ∀ u ∈ (x i).supportFinset, x₀ ≠ u := fun u hu h => hx₀j i (h ▸ hu)
+      have hxt : ∀ u ∈ (x j).supportFinset, x₀ ≠ u := fun u hu h => hx₀j j (h ▸ hu)
+      have hst : ∀ u ∈ (x i).supportFinset, ∀ v ∈ (x j).supportFinset, u ≠ v := fun u hu v hv h =>
         hdisj i j hij u hu (h ▸ hv)
       have hu := hdt βi hβi hβi1 x₀ s s₁ s₂ (hxs s hs) (hxs s₁ hs₁) (hxs s₂ hs₂) h1s.symm h2s.symm h12
         (hβfix βi hβi) (hβiF s hs) (hβiF s₁ hs₁) (hβiF s₂ hs₂)
@@ -2076,7 +2009,7 @@ theorem input23_3_1_holds : Claims11x.Input23_3_1 := by
   rw [hBrk] at hB₀card
   set H : Subgroup G := ⨆ (e : G) (_ : e ∈ B) (_ : e ≠ 1), Lemma123.Ke' p K e with hH
   have hHK : H ≤ K := iSup_le fun e => iSup_le fun _ => iSup_le fun _ =>
-    sup_le ((gLAPPrimeCoreOf_le p _).trans inf_le_left) ((Sec12b.layer_le p _).trans inf_le_left)
+    sup_le ((ComponentInitial.ProjectivePlane.GLAPPrimeCoreOf_le p _).trans inf_le_left) ((Sec12b.layer_le p _).trans inf_le_left)
   have hKe_le : ∀ e ∈ B₀, e ≠ 1 → barX p K (Lemma123.Ke' p K e) ≤ barX p K H := fun e he he1 =>
     barX_mono_of_le p (le_iSup_of_le e (le_iSup_of_le (hB₀B he) (le_iSup_of_le he1 le_rfl)))
   suffices htop : barX p K H = ⊤ by
@@ -2126,11 +2059,11 @@ theorem input23_3_1_holds : Claims11x.Input23_3_1 := by
       by_contra hy1
       apply hker (y : G) y.2 (fun h => hy1 (Subtype.ext h))
       exact (MulEquiv.map_eq_one_iff (MulAut.congr f)).1 hy
-    have := Input236gt.finite_mulAut (alternatingGroup (Fin 6))
+    have := finite_mulAut_of_finite (alternatingGroup (Fin 6))
     have hdvd : 5 ^ 2 ∣ Nat.card (MulAut (alternatingGroup (Fin 6))) := by
       rw [← hB₀card, Nat.card_congr (MonoidHom.ofInjective hτinj).toEquiv]
       exact Subgroup.card_subgroup_dvd_card _
-    obtain ⟨k, hk⟩ := Input236gt.dvd_card_mulAut_six
+    obtain ⟨k, hk⟩ := HardMathSupport.Timmesfeld.Balance.Alt.autSix_dvd
     have hle := CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.automorphism_card_le
     have hpos : 0 < Nat.card (MulAut (alternatingGroup (Fin 6))) := Nat.card_pos
     rw [hk] at hdvd hle hpos

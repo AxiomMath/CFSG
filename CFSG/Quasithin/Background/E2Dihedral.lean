@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Background.E2Thirteen
 public import CFSG.Quasithin.Background.E2SolvBaumann
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -110,12 +115,12 @@ theorem IUQ (d : DihedralPair H T V U x z) :
     intro v hv
     refine mem_normalizer_sup_of_comm (d.HQ (d.VH hv)) (fun u hu => ?_) (fun u hu => ?_)
     · have : v * u * v⁻¹ * u⁻¹ = 1 := by
-        rw [isElemAbelian_comm d.elem hv (d.UV hu)]
+        rw [LocalAnalysis.RankThreeTheoremC.parity_comm d.elem hv (d.UV hu)]
         group
       rw [this]
       exact (pCoreOf 2 H).one_mem
     · have : v⁻¹ * u * v * u⁻¹ = 1 := by
-        rw [isElemAbelian_comm d.elem (V.inv_mem hv) (d.UV hu)]
+        rw [LocalAnalysis.RankThreeTheoremC.parity_comm d.elem (V.inv_mem hv) (d.UV hu)]
         group
       rw [this]
       exact (pCoreOf 2 H).one_mem
@@ -127,7 +132,7 @@ theorem IUQ (d : DihedralPair H T V U x z) :
 
 theorem IR (d : DihedralPair H T V U x z) :
     dpI V z ≤ Subgroup.normalizer (dpR H V U z : Set G) :=
-  B2F.le_normalizer_inf Subgroup.le_normalizer d.IUQ
+  LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer d.IUQ
 
 theorem RT (d : DihedralPair H T V U x z) : dpR H V U z ≤ T :=
   inf_le_right.trans (sup_le (d.UV.trans d.VT) d.QT)
@@ -173,7 +178,7 @@ theorem AT (d : DihedralPair H T V U x z) : dpA H V U z ≤ T := inf_le_right.tr
 theorem AVz (_d : DihedralPair H T V U x z) : dpA H V U z ≤ cjSub z V := inf_le_left
 
 theorem Ael (d : DihedralPair H T V U x z) : IsElemAbelian 2 (dpA H V U z) :=
-  isElemAbelian_mono inf_le_left d.Vzel
+  Fan86.Sigma3.elem_mono inf_le_left d.Vzel
 
 theorem ZU [Finite G] (d : DihedralPair H T V U x z) : dpZ V z ≤ U := by
   rintro w ⟨hwV, hwVz⟩
@@ -195,7 +200,7 @@ theorem ZU [Finite G] (d : DihedralPair H T V U x z) : dpZ V z ≤ U := by
   have e2 : z⁻¹ * z⁻¹ = (z ^ 2)⁻¹ := by rw [pow_two, mul_inv_rev]
   rw [e2, inv_pow, inv_eq_one] at hk
   have hk' : z ^ 2 ^ (k + 1) = 1 := by rw [pow_succ', pow_mul, hk]
-  exact d.z1 (eq_one_of_odd_orderOf_of_pow_two_pow d.zodd hk')
+  exact d.z1 (eq_one_of_odd_of_pow d.zodd hk')
 
 theorem ZA [Finite G] (d : DihedralPair H T V U x z) : dpZ V z ≤ dpA H V U z := fun _ hw =>
   ⟨hw.2, (d.UV.trans le_sup_left : U ≤ dpI V z) (d.ZU hw), Subgroup.mem_sup_left (d.ZU hw)⟩
@@ -204,8 +209,8 @@ theorem ZC (d : DihedralPair H T V U x z) :
     ∀ ζ ∈ dpZ V z, ∀ y ∈ dpI V z, y * ζ = ζ * y := by
   intro ζ hζ y hy
   have h1 : ζ ∈ Subgroup.centralizer (dpI V z : Set G) := mem_centralizer_sup
-    (Subgroup.mem_centralizer_iff.2 fun v hv => isElemAbelian_comm d.elem hv hζ.1)
-    (Subgroup.mem_centralizer_iff.2 fun v hv => isElemAbelian_comm d.Vzel hv hζ.2)
+    (Subgroup.mem_centralizer_iff.2 fun v hv => LocalAnalysis.RankThreeTheoremC.parity_comm d.elem hv hζ.1)
+    (Subgroup.mem_centralizer_iff.2 fun v hv => LocalAnalysis.RankThreeTheoremC.parity_comm d.Vzel hv hζ.2)
   exact Subgroup.mem_centralizer_iff.1 h1 y hy
 
 theorem comm1 (d : DihedralPair H T V U x z) : ⁅V, dpA H V U z⁆ ≤ U := by
@@ -235,7 +240,7 @@ theorem comm2 [Finite G] (d : DihedralPair H T V U x z) : ⁅U, dpA H V U z⁆ �
 theorem comm3 (d : DihedralPair H T V U x z) : ⁅dpZ V z, dpA H V U z⁆ = ⊥ := by
   rw [eq_bot_iff, Subgroup.commutator_le]
   intro w hw a ha
-  rw [commutatorElement_def, Subgroup.mem_bot, isElemAbelian_comm d.Vzel hw.2 (d.AVz ha)]
+  rw [commutatorElement_def, Subgroup.mem_bot, LocalAnalysis.RankThreeTheoremC.parity_comm d.Vzel hw.2 (d.AVz ha)]
   group
 
 theorem cubic [Finite G] (d : DihedralPair H T V U x z) :
@@ -251,15 +256,15 @@ theorem ACV [Finite G] (d : DihedralPair H T V U x z) :
   have hCV : ∀ v ∈ V, ∀ c ∈ C, v * c * v⁻¹ ∈ C := by
     intro v hv c hc
     have hvZ : v ∈ Subgroup.normalizer (Z : Set G) := Subgroup.centralizer_le_normalizer _
-      (Subgroup.mem_centralizer_iff.2 fun w hw => isElemAbelian_comm d.elem hw.1 hv)
+      (Subgroup.mem_centralizer_iff.2 fun w hw => LocalAnalysis.RankThreeTheoremC.parity_comm d.elem hw.1 hv)
     refine ⟨?_, conj_mem_commCentralizer (Subgroup.le_normalizer hv) hvZ hc.2⟩
     have e : v * c * v⁻¹ = (v * c * v⁻¹ * c⁻¹) * c := by group
     rw [e]
     exact A.mul_mem (d.ZA (hc.2.2 v hv)) hc.1
   have hIC : dpI V z ≤ Subgroup.normalizer (C : Set G) := by
-    refine sup_le (fun v hv => B6.mem_normalizer_of_forall_mem (hCV v hv) fun c hc => ?_)
+    refine sup_le (fun v hv => r5e_mem_normalizer_of_conj (hCV v hv) fun c hc => ?_)
       fun w hw => Subgroup.centralizer_le_normalizer _
-        (Subgroup.mem_centralizer_iff.2 fun c hc => isElemAbelian_comm d.Vzel (d.AVz hc.1) hw)
+        (Subgroup.mem_centralizer_iff.2 fun c hc => LocalAnalysis.RankThreeTheoremC.parity_comm d.Vzel (d.AVz hc.1) hw)
     simpa using hCV v⁻¹ (V.inv_mem hv) c hc
   have hCZ : C ≤ Z := by
     intro c hc
@@ -271,14 +276,14 @@ theorem ACV [Finite G] (d : DihedralPair H T V U x z) :
   apply le_antisymm
   · intro a ha
     refine hCZ ⟨ha.1, Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2
-      fun w hw => isElemAbelian_comm d.Vzel hw.2 (d.AVz ha.1)), fun v hv => ?_⟩
+      fun w hw => LocalAnalysis.RankThreeTheoremC.parity_comm d.Vzel hw.2 (d.AVz ha.1)), fun v hv => ?_⟩
     have : v * a * v⁻¹ * a⁻¹ = 1 := by
       rw [Subgroup.mem_centralizer_iff.1 ha.2 v hv]
       group
     rw [this]
     exact Z.one_mem
   · exact fun w hw => ⟨d.ZA hw, Subgroup.mem_centralizer_iff.2 fun v hv =>
-      isElemAbelian_comm d.elem hv hw.1⟩
+      LocalAnalysis.RankThreeTheoremC.parity_comm d.elem hv hw.1⟩
 
 theorem wu [Finite G] (d : DihedralPair H T V U x z) :
     ∀ w ∈ cjSub z V, ∀ u ∈ U, w * u * w⁻¹ * u⁻¹ ∈ dpA H V U z := by
@@ -298,7 +303,7 @@ theorem IP [Finite G] (d : DihedralPair H T V U x z) :
   have hVzP : ∀ w ∈ cjSub z V, cjSub w (dpP H V U z) ≤ dpP H V U z := by
     intro w hw
     have hwA : w ∈ Subgroup.normalizer (dpA H V U z : Set G) := Subgroup.centralizer_le_normalizer _
-      (Subgroup.mem_centralizer_iff.2 fun a ha => isElemAbelian_comm d.Vzel (d.AVz ha) hw)
+      (Subgroup.mem_centralizer_iff.2 fun a ha => LocalAnalysis.RankThreeTheoremC.parity_comm d.Vzel (d.AVz ha) hw)
     rw [dpP, cjSub_sup, cjSub_eq_of_mem_normalizer hwA]
     refine sup_le (fun y hy => ?_) le_sup_right
     rw [mem_cjSub] at hy
@@ -309,7 +314,7 @@ theorem IP [Finite G] (d : DihedralPair H T V U x z) :
   have hVP' : ∀ v ∈ V, cjSub v (dpP H V U z) ≤ dpP H V U z := by
     intro v hv
     have hvU : v ∈ Subgroup.normalizer (U : Set G) := Subgroup.centralizer_le_normalizer _
-      (Subgroup.mem_centralizer_iff.2 fun u hu => isElemAbelian_comm d.elem (d.UV hu) hv)
+      (Subgroup.mem_centralizer_iff.2 fun u hu => LocalAnalysis.RankThreeTheoremC.parity_comm d.elem (d.UV hu) hv)
     rw [dpP, cjSub_sup, cjSub_eq_of_mem_normalizer hvU]
     refine sup_le le_sup_left (fun y hy => ?_)
     rw [mem_cjSub] at hy
@@ -339,7 +344,7 @@ theorem QU (d : DihedralPair H T V U x z) :
     have e : q * u * q⁻¹ = (q * u * q⁻¹ * u⁻¹) * u := by group
     rw [e]
     exact U.mul_mem (d.VQU h1) hu
-  exact fun q hq => B6.mem_normalizer_of_forall_mem (key q hq)
+  exact fun q hq => r5e_mem_normalizer_of_conj (key q hq)
     (fun u hu => by simpa using key q⁻¹ ((pCoreOf 2 H).inv_mem hq) u hu)
 
 theorem QA [Finite G] (d : DihedralPair H T V U x z) :
@@ -351,13 +356,13 @@ theorem QA [Finite G] (d : DihedralPair H T V U x z) :
 
 theorem QI (d : DihedralPair H T V U x z) :
     pCoreOf 2 H ≤ Subgroup.normalizer (dpI V z : Set G) := by
-  refine B2F.le_normalizer_sup (d.QT.trans d.TV) fun q hq => ?_
+  refine A1a.le_normalizer_sup (d.QT.trans d.TV) fun q hq => ?_
   have := conj_mem_normalizer_cjSub z (d.TV (d.QT (d.zQ' q hq)))
   simpa [mul_assoc] using this
 
 theorem QR (d : DihedralPair H T V U x z) :
     pCoreOf 2 H ≤ Subgroup.normalizer (dpR H V U z : Set G) :=
-  B2F.le_normalizer_inf d.QI
+  LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf d.QI
     ((le_sup_right : pCoreOf 2 H ≤ U ⊔ pCoreOf 2 H).trans Subgroup.le_normalizer)
 
 theorem AV [Finite G] (d : DihedralPair H T V U x z) :
@@ -369,10 +374,10 @@ theorem AV [Finite G] (d : DihedralPair H T V U x z) :
   set Q := pCoreOf 2 H with hQ
   have hVP : V ≤ Subgroup.centralizer (P : Set G) := fun v hv =>
     mem_centralizer_sup
-      (Subgroup.mem_centralizer_iff.2 fun u hu => isElemAbelian_comm d.elem (d.UV hu) hv)
+      (Subgroup.mem_centralizer_iff.2 fun u hu => LocalAnalysis.RankThreeTheoremC.parity_comm d.elem (d.UV hu) hv)
       (Subgroup.mem_centralizer_iff.2 fun a ha =>
         (Subgroup.mem_centralizer_iff.1 (hAC ha) v hv).symm)
-  have hQP : Q ≤ Subgroup.normalizer (P : Set G) := B2F.le_normalizer_sup d.QU d.QA
+  have hQP : Q ≤ Subgroup.normalizer (P : Set G) := A1a.le_normalizer_sup d.QU d.QA
   set Y := I ⊓ Subgroup.centralizer (P : Set G) ⊓ commCentralizer R P with hY
   have hYconj : ∀ g : G, g ∈ Subgroup.normalizer (I : Set G) →
       g ∈ Subgroup.normalizer (P : Set G) → g ∈ Subgroup.normalizer (R : Set G) →
@@ -427,10 +432,10 @@ theorem AV [Finite G] (d : DihedralPair H T V U x z) :
         (exists_pow_two_pow_eq_one d.T2 (d.QT hcQ))).symm
     have hbQ' : b ∈ Q := d.char ⟨hbH, hbQ⟩
     obtain ⟨k', hk'⟩ := exists_pow_two_pow_eq_one d.T2 (d.QT hbQ')
-    have hb1 : b = 1 := eq_one_of_odd_orderOf_of_pow_two_pow hbo hk'
+    have hb1 : b = 1 := eq_one_of_odd_of_pow hbo hk'
     exact ⟨k, by rw [hb1, one_mul]; exact hk⟩
   obtain ⟨k, hk⟩ := hY2 z (hIY d.zI)
-  exact d.z1 (eq_one_of_odd_orderOf_of_pow_two_pow d.zodd hk)
+  exact d.z1 (eq_one_of_odd_of_pow d.zodd hk)
 
 theorem cardV [Finite G] (d : DihedralPair H T V U x z) : Nat.card V = 2 * Nat.card U := by
   have hidx : (U.subgroupOf V).index = 2 := by
@@ -442,7 +447,7 @@ theorem cardV [Finite G] (d : DihedralPair H T V U x z) : Nat.card V = 2 * Nat.c
       have := U.mul_mem (U.inv_mem hb) hbx
       simpa using this
     · refine Or.inl ⟨?_, hb⟩
-      rw [isElemAbelian_comm d.elem b.2 d.xV]
+      rw [LocalAnalysis.RankThreeTheoremC.parity_comm d.elem b.2 d.xV]
       exact (d.U2 b b.2).resolve_left hb
   have h1 := Subgroup.relIndex_mul_card U V
   rw [inf_eq_left.2 d.UV] at h1
@@ -481,7 +486,7 @@ theorem relIndex_ne_one [Finite G] (d : DihedralPair H T V U x z) :
   apply d.AV
   have hZeqA : dpZ V z = dpA H V U z := Subgroup.eq_of_le_of_card_ge d.ZA h.symm.le
   rw [← hZeqA]
-  exact fun w hw => Subgroup.mem_centralizer_iff.2 fun v hv => isElemAbelian_comm d.elem hv hw.1
+  exact fun w hw => Subgroup.mem_centralizer_iff.2 fun v hv => LocalAnalysis.RankThreeTheoremC.parity_comm d.elem hv hw.1
 
 theorem relIndex_ne_zero [Finite G] (d : DihedralPair H T V U x z) :
     (dpZ V z).relIndex (dpA H V U z) ≠ 0 := by
@@ -496,7 +501,7 @@ theorem relIndex_le_two_mul [Finite G] (d : DihedralPair H T V U x z) :
   have hmV := Subgroup.relIndex_mul_card (V ⊓ Subgroup.centralizer (dpA H V U z : Set G)) V
   rw [inf_eq_left.2 inf_le_left] at hmV
   have hZVA : dpZ V z ≤ V ⊓ Subgroup.centralizer (dpA H V U z : Set G) := fun w hw =>
-    ⟨hw.1, Subgroup.mem_centralizer_iff.2 fun a ha => isElemAbelian_comm d.Vzel (d.AVz ha) hw.2⟩
+    ⟨hw.1, Subgroup.mem_centralizer_iff.2 fun a ha => LocalAnalysis.RankThreeTheoremC.parity_comm d.Vzel (d.AVz ha) hw.2⟩
   have hcardZ := Subgroup.card_le_of_le hZVA
   have hZpos : 0 < Nat.card (dpZ V z) := Nat.card_pos
   refine Nat.le_of_mul_le_mul_right ?_ hZpos
@@ -535,7 +540,7 @@ theorem le_centralizer_of_relIndex_eq_two [Finite G] (d : DihedralPair H T V U x
   have hZlt : Z < A := lt_of_le_of_ne d.ZA fun h => by
     rw [h, Subgroup.relIndex_self] at hn2
     exact absurd hn2 (by norm_num)
-  obtain ⟨a, ha, haZ⟩ := IsConcreteLE.exists_of_lt hZlt
+  obtain ⟨a, ha, haZ⟩ := exists_mem_notMem_of_lt hZlt
   have haVz : a ∈ cjSub z V := d.AVz ha
   have hw : z * a * z⁻¹ ∈ dpP H V U z := (Subgroup.mem_normalizer_iff.mp (d.IP d.zI) a).mp
     (Subgroup.mem_sup_right ha)
@@ -549,7 +554,7 @@ theorem le_centralizer_of_relIndex_eq_two [Finite G] (d : DihedralPair H T V U x
       have e : u * b * u⁻¹ = (u * b * u⁻¹ * b⁻¹) * b := by group
       rw [e]
       exact A.mul_mem (d.ZA h1) hb
-    exact fun u hu => B6.mem_normalizer_of_forall_mem (key u hu)
+    exact fun u hu => r5e_mem_normalizer_of_conj (key u hu)
       (fun b hb => by simpa using key u⁻¹ (U.inv_mem hu) b hb)
   have hw' : z * a * z⁻¹ ∈ ((U ⊔ A : Subgroup G) : Set G) := hw
   rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hUA] at hw'
@@ -700,7 +705,7 @@ theorem DihedralPair.exists_of_isSolvable [Finite G] {H T M V : Subgroup G}
   have hT := h.isSylow
   obtain ⟨U, hUV, hVQU, x, hxV, hxU, hU2, z, hzH, hzo, hz1, hxz, hzU⟩ :=
     exists_dihedral_pair h hsolv hVT hTV hV hVQ
-  exact ⟨U, x, z, ⟨hT.2.1, hT.1, B6.pCoreOf_two_le_of_isSylowTwoOf hT, hchar, hVT, hTV, hV, hUV,
+  exact ⟨U, x, z, ⟨hT.2.1, hT.1, pCoreOf_le_of_isSylowTwoOf hT, hchar, hVT, hTV, hV, hUV,
     hVQU, hxV, hxU, hU2, hzH, hzo, hz1, hxz, hzU⟩⟩
 
 end E2
@@ -720,7 +725,7 @@ theorem E2_13_two_of_isSolvable {G : Type*} [Group G] [Finite G] {H T M V : Subg
   obtain ⟨U, hUV, hVQU, x, hxV, hxU, hU2, z, hzH, hzo, hz1, hxz, hzU⟩ :=
     exists_dihedral_pair h hsolv hVT hTV hV hVQ
   obtain ⟨A, hAT, hAVz, hAel, hcubic, hAV, hACV, hlt, -⟩ := exists_cubic_of_dihedral_pair
-    hT.2.1 hT.1 (B6.pCoreOf_two_le_of_isSylowTwoOf hT) hchar hVT hTV hV hUV hVQU hxV hxU hU2 hzH
+    hT.2.1 hT.1 (pCoreOf_le_of_isSylowTwoOf hT) hchar hVT hTV hV hUV hVQU hxV hxU hU2 hzH
     hzo hz1 hxz hzU
   exact ⟨z, hzH, A, hAT, hAVz, hAel, hcubic, hAV, hACV, hlt.le⟩
 

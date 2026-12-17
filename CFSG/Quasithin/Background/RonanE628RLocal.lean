@@ -6,6 +6,11 @@ public import CFSG.Quasithin.Background.C126NatDProd
 public import CFSG.Quasithin.Background.F6Basic
 public import CFSG.Quasithin.Background.E6Hyp
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -15,27 +20,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.E6
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {T M V : Subgroup G}
-
-theorem exists_central_of_normalized {T V : Subgroup G} (hT : IsPGroup 2 ↥T) (hVT : V ≤ T)
-    (hV : V ≠ ⊥) (hTV : T ≤ Subgroup.normalizer (V : Set G)) :
-    ∃ v ∈ V, v ≠ 1 ∧ ∀ t ∈ T, t * v = v * t := by
-  classical
-  have hnil : Group.IsNilpotent ↥T := hT.isNilpotent
-  have hVn : (V.subgroupOf T).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hVT).mpr hTV
-  have hV1 : V.subgroupOf T ≠ ⊥ := by
-    intro hb
-    apply hV
-    rw [eq_bot_iff]
-    intro x hx
-    have : (⟨x, hVT hx⟩ : ↥T) ∈ V.subgroupOf T := hx
-    rw [hb, Subgroup.mem_bot] at this
-    exact Subgroup.mem_bot.mpr (congrArg Subtype.val this)
-  have hcen := Group.IsNilpotent.inf_center_ne_bot_of_normal hV1
-  obtain ⟨⟨⟨v, hvT⟩, hvmem⟩, hv1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).mp hcen
-  refine ⟨v, Subgroup.mem_subgroupOf.mp hvmem.1, fun h => hv1 (Subtype.ext (Subtype.ext h)),
-    fun t ht => ?_⟩
-  have := Subgroup.mem_center_iff.mp hvmem.2 ⟨t, ht⟩
-  exact congrArg Subtype.val this
 
 theorem mem_M_of_commute (h : HypE61 T M V)
     (hC : ∀ U : Subgroup G, U ≤ V → U ≠ ⊥ →
@@ -53,7 +37,7 @@ theorem mem_M_of_commute (h : HypE61 T M V)
 
 theorem exists_central_mem_V (h : HypE61 T M V) :
     ∃ v ∈ V, v ≠ 1 ∧ v ∈ quasithinOmegaOneCenter T := by
-  obtain ⟨v, hv, hv1, hvc⟩ := exists_central_of_normalized (T := T) (V := V)
+  obtain ⟨v, hv, hv1, hvc⟩ := exists_ne_one_mem_center (T := T) (Z := V)
     (h.sylow.1) h.le h.ne_bot h.normal
   refine ⟨v, hv, hv1, Subgroup.subset_closure ⟨⟨h.le hv, ?_⟩, ?_⟩⟩
   · refine Subgroup.mem_centralizer_iff.2 fun t ht => hvc t ht
@@ -76,13 +60,6 @@ theorem exists_isHStar_of_inM (h : HypE61 T M V) {M' : Subgroup G} (hM' : InM T 
     {H : Subgroup G | InH T H ∧ ¬ H ≤ M} ⟨M', inH_of_inM hM', hM'M⟩
   exact ⟨H, hH1, hH2, fun Y hY hYH hYM => by_contra fun hne' =>
     hmin Y ⟨hY, hYM⟩ (lt_of_le_of_ne hYH hne')⟩
-
-omit [Finite G] in
-theorem normalizer_le_of_char {Q C : Subgroup G} (hCQ : C ≤ Q)
-    (hchar : (C.subgroupOf Q).Characteristic) :
-    Subgroup.normalizer (Q : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-  have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (C.subgroupOf Q)
-  rwa [Subgroup.map_subgroupOf_eq_of_le hCQ] at h
 
 theorem le_of_isMaxElemAbelian (h : HypE61 T M V)
     (hJ : thompsonJ T ≤ T ⊓ Subgroup.centralizer (V : Set G)) {A : Subgroup G}
@@ -115,7 +92,7 @@ theorem baum_le_Q (h : HypE61 T M V)
 
 theorem thompsonJ_Q (hJ : thompsonJ T ≤ T ⊓ Subgroup.centralizer (V : Set G)) :
     thompsonJ (T ⊓ Subgroup.centralizer (V : Set G)) = thompsonJ T :=
-  B6.thompsonJ_eq_of_le hJ inf_le_left
+  GammaExtra.thompsonJ_eq_of_le hJ inf_le_left
 
 theorem baum_Q (h : HypE61 T M V)
     (hJ : thompsonJ T ≤ T ⊓ Subgroup.centralizer (V : Set G)) :
@@ -145,7 +122,7 @@ theorem normalizer_baum_le_M (h : HypE61 T M V)
     (hJ : thompsonJ T ≤ T ⊓ Subgroup.centralizer (V : Set G)) :
     Subgroup.normalizer (baum T : Set G) ≤ M := by
   have hB1 : baum T ≠ ⊥ := fun hb =>
-    h.ne_bot (le_bot_iff.1 (hb ▸ (le_thompsonJ_of_le h hJ).trans (B2F.thompsonJ_le_baum T)))
+    h.ne_bot (le_bot_iff.1 (hb ▸ (le_thompsonJ_of_le h hJ).trans (C5.thompsonJ_le_baum' T)))
   refine normalizer_le_M_of_le h hB1 (h.sylow.1.to_le inf_le_left) ?_
   exact (normalizer_le_normalizer_baum _).trans (by rw [baum_Q h hJ])
 
@@ -156,7 +133,7 @@ theorem normalizer_char_le_M (h : HypE61 T M V)
   refine normalizer_le_M_of_le h hC0 (h.sylow.1.to_le (hCS.trans inf_le_left)) ?_
   exact (normalizer_le_normalizer_baum _).trans
     ((by rw [baum_Q h hJ]) : Subgroup.normalizer (baum (T ⊓ Subgroup.centralizer (V : Set G)) : Set G) ≤
-      Subgroup.normalizer (baum T : Set G)) |>.trans (normalizer_le_of_char hCS hchar)
+      Subgroup.normalizer (baum T : Set G)) |>.trans (normalizer_le_normalizer_of_characteristic hCS hchar)
 
 section HStar
 
@@ -182,26 +159,6 @@ theorem isHStar_minParabolic (h : HypE61 T M V)
     MinParabolic H T (H ⊓ M) :=
   ⟨isHStar_sylow h hH, hH.not_le_normalizer (normalizer_T_le_M h hJ), isHStar_uniqueMax h hH⟩
 
-omit [Finite G] in
-theorem normalizer_le_normalizer_centralizer' (U : Subgroup G) :
-    Subgroup.normalizer (U : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (U : Set G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  have key : ∀ g ∈ Subgroup.normalizer (U : Set G), ∀ c ∈ Subgroup.centralizer (U : Set G),
-      g * c * g⁻¹ ∈ Subgroup.centralizer (U : Set G) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro s hs
-    have hs' : g⁻¹ * s * g ∈ U := (Subgroup.mem_normalizer_iff''.mp hg s).mp hs
-    have h := hc _ hs'
-    calc s * (g * c * g⁻¹) = g * ((g⁻¹ * s * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * s * g)) * g⁻¹ := by rw [h]
-      _ = g * c * g⁻¹ * s := by group
-  intro c
-  refine ⟨fun hc => key g hg c hc, fun hc => ?_⟩
-  simpa [mul_assoc] using key g⁻¹ (inv_mem hg) _ hc
-
 theorem not_thompsonJ_le_centralizer_VZ (h : HypE61 T M V)
     (hJ : thompsonJ T ≤ T ⊓ Subgroup.centralizer (V : Set G))
     (hC : ∀ U : Subgroup G, U ≤ V → U ≠ ⊥ →
@@ -213,7 +170,7 @@ theorem not_thompsonJ_le_centralizer_VZ (h : HypE61 T M V)
   have hred : IsTwoReducedIn H (VZ T H) := C1GN.isTwoReducedIn_VZ hF hsyl
   have hUel : IsElemAbelian 2 (VZ T H) := hred.2.2.1
   have hUT : VZ T H ≤ T :=
-    (MinParabolic.le_pCoreOf_of_isTwoReduced hred).trans (B6.pCoreOf_two_le_of_isSylowTwoOf hsyl)
+    (A4.le_pCoreOf_of_isTwoReducedIn hred).trans (pCoreOf_le_of_isSylowTwoOf hsyl)
   have hJ' : thompsonJ T ≤ T ⊓ Subgroup.centralizer (VZ T H : Set G) :=
     le_inf (B6.thompsonJ_le T) hJU
   have hbaum : baum T = baum (T ⊓ Subgroup.centralizer (VZ T H : Set G)) :=
@@ -222,7 +179,7 @@ theorem not_thompsonJ_le_centralizer_VZ (h : HypE61 T M V)
       Set G) := by
     intro g hg
     refine Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hg, ?_⟩
-    exact normalizer_le_normalizer_centralizer' _ (hred.2.1 hg)
+    exact normalizer_le_normalizer_CE _ (hred.2.1 hg)
   have hSyl : IsSylowTwoOf (T ⊓ Subgroup.centralizer (VZ T H : Set G))
       (H ⊓ Subgroup.centralizer (VZ T H : Set G)) := by
     have := A4.isSylowTwoOf_inf_normal hsyl (inf_le_left : H ⊓ Subgroup.centralizer (VZ T H : Set G) ≤ H) hHX
@@ -245,7 +202,7 @@ theorem T_le_normalizer_Q (h : HypE61 T M V) :
     T ≤ Subgroup.normalizer ((T ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) := by
   intro g hg
   exact Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hg,
-    normalizer_le_normalizer_centralizer' _ (h.normal hg)⟩
+    normalizer_le_normalizer_CE _ (h.normal hg)⟩
 
 theorem isSylowTwoOf_sup_of_le {N S Q : Subgroup G} (hQ2 : IsPGroup 2 Q) (hSQ : S ≤ Q)
     (hQN : Q ≤ Subgroup.normalizer (N : Set G)) (hS : IsSylowTwoOf S (N ⊔ S)) :
@@ -276,7 +233,7 @@ theorem false_of_sylow_baum (hC58 : TheoremC58) (h : HypE61 T M V)
   have hQN : Q ≤ Subgroup.normalizer (twoResidual H : Set G) :=
     hQT.trans ((hH.1.1).trans (le_normalizer_twoResidual H))
   have hQsyl : IsSylowTwoOf Q (oTwoUpper H ⊔ Q) := by
-    rw [← F6.twoResidual_eq_oTwoUpper]
+    rw [← H13.twoResidual_eq_oTwoUpper_bridge]
     exact isSylowTwoOf_sup_of_le hQ2 hSQ hQN hS
   have hTM0 : T ≤ Subgroup.normalizer (Q : Set G) := T_le_normalizer_Q h
   have hM₀ : InH T (Subgroup.normalizer (Q : Set G)) := by

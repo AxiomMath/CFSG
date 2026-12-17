@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.GapsR2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -13,15 +15,6 @@ open CFSG.Open (classicalInvolutionOddCore)
 section Normalizer
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_of_forall_conj_mem {S X : Subgroup G}
-    (h : ∀ c ∈ S, ∀ y ∈ X, c * y * c⁻¹ ∈ X) : S ≤ Subgroup.normalizer (X : Set G) := by
-  intro c hc
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨h c hc y, fun hy => ?_⟩
-  have := h c⁻¹ (S.inv_mem hc) _ hy
-  simpa [mul_assoc] using this
 
 theorem conjSub_le_centralizingLayer {Ω : Set (Subgroup G)} (hΩ : ConjInvariant Ω) {x c : G}
     (hc : c * x = x * c) :
@@ -42,14 +35,14 @@ theorem centralizer_le_normalizer_centralizingLayer {Ω : Set (Subgroup G)}
     (hΩ : ConjInvariant Ω) (x : G) :
     Subgroup.centralizer ({x} : Set G) ≤
       Subgroup.normalizer (centralizingLayer Ω {x} : Set G) := by
-  refine le_normalizer_of_forall_conj_mem fun c hc y hy => ?_
+  refine le_normalizer_of_conj fun c hc y hy => ?_
   have hc' : c * x = x * c := Subgroup.mem_centralizer_singleton_iff.mp hc
   exact conjSub_le_centralizingLayer hΩ hc' (conj_mem_conjSub hy)
 
 theorem le_normalizer_centralizingLayer_of_forall {Ω : Set (Subgroup G)} {x : G} {S : Subgroup G}
     (h : ∀ c ∈ S, ∀ N ∈ centralizingMembers Ω {x}, conjSub c N ∈ centralizingMembers Ω {x}) :
     S ≤ Subgroup.normalizer (centralizingLayer Ω {x} : Set G) := by
-  refine le_normalizer_of_forall_conj_mem fun c hc y hy => ?_
+  refine le_normalizer_of_conj fun c hc y hy => ?_
   have hle : conjSub c (centralizingLayer Ω {x}) ≤ centralizingLayer Ω {x} := by
     unfold conjSub
     rw [Subgroup.map_le_iff_le_comap]

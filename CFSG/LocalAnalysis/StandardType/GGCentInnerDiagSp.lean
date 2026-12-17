@@ -97,7 +97,7 @@ private theorem eq_commutator_of_isComponentOf_statedSp_two_two (hK : Nat.card K
     calc C = ⁅C, C⁆ := hperf.symm
       _ ≤ ⁅T, T⁆ := Subgroup.commutator_mono hC.1 hC.1
   have hCcompJ : IsComponentOf C J :=
-    CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hC hCJ hJle
+    IsComponentOf.of_le_of_le hC hCJ hJle
   exact GGHalf.eq_of_isComponentOf_isQuasisimple hmark.1 hCcompJ
 
 theorem ggE0Concl_statedSp_two_two (hK : Nat.card K = 2) (C : Subgroup (GL (Fin 2 ⊕ Fin 2) K))

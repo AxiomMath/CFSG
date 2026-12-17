@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1Crd
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1Syl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -30,7 +33,7 @@ theorem isSylowTwoOf_of_inf_normalizer_le {G : Type} [Group G] [Finite G] {K S M
     exact Subgroup.mem_subgroupOf.mp this
   have : Group.IsNilpotent P := hP.isNilpotent
   have hnc : NormalizerCondition P := Group.normalizerCondition_of_isNilpotent (G := P)
-  obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt (hnc _ hlt)
+  obtain ⟨x, hxN, hxnot⟩ := exists_mem_notMem_of_lt (hnc _ hlt)
   have hxNorm : (x : G) ∈ Subgroup.normalizer (S : Set G) := by
     have hxsub : x ∈ (Subgroup.normalizer (S : Set G)).subgroupOf P := by
       rw [Subgroup.subgroupOf_normalizer_eq hSP]
@@ -67,7 +70,7 @@ theorem psi_eq_one_iff_gen {Y : Subgroup G} (hY : Y ≤ Xv L V₁ (a₀ * c₀))
     exact Subgroup.mem_centralizer_iff.mpr fun w hw =>
       Subgroup.mem_centralizer_singleton_iff.mp (hle hw)
   · intro h
-    refine PairStab.eq_of_mulVec_eq fun ξ => ?_
+    refine Vol2.Ch10.SecC.C10P4F.ext_mulVec fun ξ => ?_
     rw [Matrix.SpecialLinearGroup.coe_one, one_mulVec]
     have hx : S.C₁.inv ((F.s : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ PairStab.emb F.h ξ) ∈ S.W₁ :=
       ⟨S.C₁.inv_mem _, by
@@ -80,7 +83,7 @@ theorem psi_eq_one_iff_gen {Y : Subgroup G} (hY : Y ≤ Xv L V₁ (a₀ * c₀))
     rw [S.C₁.E_inv, frameMat_mulVec_emb] at h2
     have h3 := congrArg (fun z => ((F.s⁻¹ : Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) :
       Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ z) h2
-    simp only [VecStab.inv_mulVec_mulVec] at h3
+    simp only [sl_mulVec_inv_self] at h3
     exact PairStab.emb_injective F.h h3
 
 theorem mem_ker_psi_of_mem_pCoreOf (hm : 3 ≤ m) {u : G}
@@ -222,7 +225,7 @@ theorem mem_pCoreOf_of_mem_centralizer_W (F : Frame S m) {u : G}
   have hKle : K ≤ Sec1216Lv.lv L (a₀ * c₀) := Subgroup.map_subtype_le _
   have hKn : Sec1216Lv.lv L (a₀ * c₀) ≤ Subgroup.normalizer (K : Set G) := by
     intro l hl
-    refine Sec121Swap.mem_normalizer_of_conj_mem fun k hk => ?_
+    refine mem_normalizer_of_forall_conj_mem fun k hk => ?_
     obtain ⟨k', hk', rfl⟩ := hk
     refine ⟨⟨l, hl⟩ * k' * ⟨l, hl⟩⁻¹, ?_, rfl⟩
     have hk1 : psi F S.lv_le_Xv k' = 1 := hk'
@@ -271,14 +274,14 @@ theorem exists_sylow_of_normal (h331 : Stmt3_3_1) (F : Frame S m) (hm : 3 ≤ m)
     (Set.singleton_subset_iff.mpr S.v_mem)
   have hQ2 : IsPGroup 2 Q := S.hyp.sylow.1.to_le inf_le_left
   have hQMv : Q ≤ Mv := le_inf (inf_le_left.trans S.hTL) (inf_le_right.trans hCV)
-  obtain ⟨R, hR, hQR⟩ := A4.exists_isSylowTwoOf_ge hQMv hQ2
+  obtain ⟨R, hR, hQR⟩ := Loc442Q.exists_sylowTwo_ge hQMv hQ2
   have hRM : R ≤ M := hR.1.trans inf_le_left
   have hRH : R ≤ H := hR.1.trans inf_le_right
-  have hTM : IsSylowTwoOf T M := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.sylow S.hTL
+  have hTM : IsSylowTwoOf T M := isSylowTwoOf_of_isSylowTwo S.hyp.sylow S.hTL
   have hQsyl : IsSylowTwoOf (T ⊓ (M ⊓ Subgroup.centralizer (V : Set G)))
       (M ⊓ Subgroup.centralizer (V : Set G)) :=
     A4.isSylowTwoOf_inf_normal hTM inf_le_left fun m hm =>
-      Sec1216Gen.mem_normalizer_inf (Subgroup.le_normalizer hm)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hm)
         (normalizer_le_normalizer_centralizer V (S.le_normalizer hm))
   have hQeq : T ⊓ (M ⊓ Subgroup.centralizer (V : Set G)) = Q := by
     rw [hQ, ← inf_assoc, inf_eq_left.mpr S.hTL]
@@ -318,7 +321,7 @@ theorem exists_sylow_of_normal (h331 : Stmt3_3_1) (F : Frame S m) (hm : 3 ≤ m)
     have hgYs := mem_normalizer_centralizerSection (H := H) hgH hgN
     have hgQ : g ∈ Subgroup.normalizer (Q : Set G) := by
       rw [← hRYs]
-      exact Sec1216Gen.mem_normalizer_inf hgR hgYs
+      exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hgR hgYs
     exact huniq.1.2 hgQ
   refine ⟨R, isSylowTwoOf_of_inf_normalizer_le hRH hNR (by rw [inf_comm]; exact hR), hRM, hQR,
     hRYs⟩

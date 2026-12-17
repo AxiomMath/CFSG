@@ -179,7 +179,7 @@ theorem ae6E3_elemAb_le (hE : V3AE6E n) (hC : V3AE6EComm n) {h : Y}
       Subgroup.closure ({t, y * t * y⁻¹, h * (y * t * y⁻¹) * h⁻¹} : Set Y) ≤ ae6P Ω[R] t := by
   have hStd := H.ex.1
   have hd := hStd.datum
-  have hinv := conjInvariant_conjClass (tightCore R)
+  have hinv := Asc77.conjInvariant_conjClass (tightCore R)
   obtain ⟨hhC, hxD, hcomm⟩ := hx
   have hEab := (hE Y R S t K K' K₃ u₁ u₂ u₃ K₄ W a₁ a₂ a₃ a₄ y H fr)
   have hDsq := A6DN.ae6D_sq_eq_one hE hC H fr

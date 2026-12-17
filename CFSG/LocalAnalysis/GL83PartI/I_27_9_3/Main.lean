@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GL83PartI.I_27_9_3.Rep
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -157,7 +158,7 @@ theorem exists_subAlt_family (hp3 : 3 ≤ p) {k : ℕ} (hk : 1 ≤ k) (hnk : n =
     intro c d hc hd
     rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (elem_comm hB hd hc)
+    exact Subtype.ext (IsElemAbelian.comm hB hd hc)
   obtain ⟨S, hS⟩ : ∃ S : X → Finset (Fin n),
       ∀ {d : X} (hd : d ∈ D), S d = fixFinset (π ⟨d, hBN (hDB hd)⟩) :=
     ⟨fun g => if h : g ∈ D then fixFinset (π ⟨g, hBN (hDB h)⟩) else ∅, fun hd => by simp [hd]⟩

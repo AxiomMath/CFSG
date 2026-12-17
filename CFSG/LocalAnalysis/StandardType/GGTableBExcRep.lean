@@ -23,21 +23,6 @@ private noncomputable def modelRepresentativeAt (τ : Tag) (K : Type) [Field K]
       GGTableBFieldRepresentativeAt p
         (RecipeExcLang.markIDImage S K (MarkChev.chevH τ.cartan S K false)) f
 
-private theorem mulAut_mul_conj {R : Type} [Group R] (f : MulAut R) (y : R) :
-    f * MulAut.conj y = MulAut.conj (f y) * f := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-
-private theorem dvd_two_pow_sub_one_ne_two {n p : ℕ} (hn : 1 ≤ n) (hp : p ∣ 2 ^ n - 1) :
-    p ≠ 2 := by
-  rintro rfl
-  have h1 : 2 ^ n = 2 * 2 ^ (n - 1) := by
-    rw [← pow_succ']
-    congr 1
-    omega
-  have h2 : 0 < 2 ^ (n - 1) := by positivity
-  omega
-
 private theorem modelRepresentativeAt_isRoot
     {τ : Tag} {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ Nat.card K - 1)
@@ -88,7 +73,7 @@ private theorem modelRepresentativeAt_isRoot
         rw [← map_inv, ← map_mul, ← map_mul]
         congr 1
         group
-      rw [hcs, mulAut_mul_conj, entrywiseAdjointAut_apply_of_mem_torusPow hp hσpow hv]
+      rw [hcs, mulAut_mul_conj_eq, entrywiseAdjointAut_apply_of_mem_torusPow hp hσpow hv]
     obtain ⟨u, hu, hcomm⟩ := ggTableB_representative_of_conj_fixed (R := adjointGroup τ K)
       (I := Set.range (inndiagConj τ K))
       (fun ρ : adjointGroup τ K => ⟨⟨ρ, adjointGroup_le_inndiagGroup ρ.2⟩,
@@ -120,7 +105,7 @@ private theorem fieldRepresentative_chev
         GGTableBFieldRepresentativeAt p
           (LargeEvenChevIDImage τ.cartan K (LargeEvenChevH τ.cartan K false)) f := by
   have : CharP K 2 := CFSG.StandardType.charP_two_of_card hK
-  have hp2 : p ≠ 2 := dvd_two_pow_sub_one_ne_two hn hpq
+  have hp2 : p ≠ 2 := uc22p218c_ne_two_of_dvd hn hpq
   have hpq' : p ∣ Nat.card K - 1 := by rw [hK]; exact hpq
   have hroot := modelRepresentativeAt_isRoot (τ := τ) (K := K) hp hp2 hpq' hcase
   have h : modelRepresentativeAt τ K (LargeEvenIsRoot τ.cartan) p :=

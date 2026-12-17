@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res3ProofAsc93
 import CFSG.LocalAnalysis.AGLEmbedding.AltSix
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -16,10 +18,6 @@ section A6
 theorem perm_six_exists_inv_of_pow_three : ∀ σ : Perm (Fin 6), σ ^ 3 = 1 →
     ∃ τ : Perm (Fin 6), Perm.sign τ = 1 ∧ τ * σ * τ⁻¹ = σ⁻¹ := by
   decide +kernel
-
-theorem card_alternatingGroup_six' : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
 
 @[expose] def threeCycleSix : alternatingGroup (Fin 6) :=
   ⟨swap 0 1 * swap 0 2, by
@@ -43,11 +41,6 @@ end A6
 section Basic
 
 variable {X : Type} [Group X]
-
-theorem card_eq_of_isTripleA6 (h : IsTripleA6 X) : Nat.card X = 1080 := by
-  obtain ⟨hZ, ⟨φ⟩⟩ := h
-  rw [(Subgroup.center X).card_eq_card_quotient_mul_card_subgroup, hZ,
-    Nat.card_congr φ.toEquiv, card_alternatingGroup_six']
 
 theorem pow_three_eq_one_of_mem_center (h : IsTripleA6 X) {z : X}
     (hz : z ∈ Subgroup.center X) : z ^ 3 = 1 := by
@@ -139,27 +132,6 @@ theorem card_ne_twentySeven_of_isTripleA6 [Finite X] [Group.IsPerfect X] (h : Is
   simp only [MonoidHom.id_apply, OneMemClass.coe_one] at h2
   exact hz1 (by rw [← h40, ← h2])
 
-theorem eq_one_of_forall_mul_inv_mem_center [Group.IsPerfect X] (σ : MulAut X)
-    (hσ : ∀ x : X, σ x * x⁻¹ ∈ Subgroup.center X) : σ = 1 := by
-  let f : X →* Subgroup.center X :=
-    { toFun := fun x => ⟨σ x * x⁻¹, hσ x⟩
-      map_one' := by ext; simp
-      map_mul' := fun x y => by
-        apply Subtype.ext
-        change σ (x * y) * (x * y)⁻¹ = (σ x * x⁻¹) * (σ y * y⁻¹)
-        have hc := Subgroup.mem_center_iff.mp (hσ y) x⁻¹
-        calc σ (x * y) * (x * y)⁻¹ = σ x * ((σ y * y⁻¹) * x⁻¹) := by rw [map_mul]; group
-          _ = σ x * (x⁻¹ * (σ y * y⁻¹)) := by rw [hc]
-          _ = (σ x * x⁻¹) * (σ y * y⁻¹) := by group }
-  have hker := Group.Abelianization.commutator_le_ker f
-  rw [Group.IsPerfect.commutator_eq_top] at hker
-  ext x
-  have h1 := hker (Subgroup.mem_top x)
-  rw [MonoidHom.mem_ker] at h1
-  have h2 : σ x * x⁻¹ = 1 := congrArg Subtype.val h1
-  rw [MulAut.one_apply]
-  exact mul_inv_eq_one.mp h2
-
 @[expose] noncomputable def centerQuotMulAut (X : Type*) [Group X] :
     MulAut X →* MulAut (X ⧸ Subgroup.center X) where
   toFun σ := QuotientGroup.congr _ _ σ (Subgroup.map_center_eq σ)
@@ -194,7 +166,7 @@ theorem exists_eq_conj_of_isTripleA6 [Group.IsPerfect X] (h : IsTripleA6 X) (σ 
       MulEquiv.symm_apply_apply] at h1
     apply φ.injective
     rw [← h1, map_mul, map_mul, map_inv, hy, MulEquiv.apply_symm_apply]
-  have hτ := eq_one_of_forall_mul_inv_mem_center ((MulAut.conj y)⁻¹ * σ) (fun x => by
+  have hτ := k32_eq_one_of_trivial_mod_center ((MulAut.conj y)⁻¹ * σ) (fun x => by
     have h1 := hbar (x : X ⧸ Subgroup.center X)
     rw [hσb, centerQuotMulAut_mk, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul,
       ← QuotientGroup.mk_mul] at h1
@@ -351,7 +323,7 @@ theorem exists_fixed_of_isTripleA6 [Finite X] [Group.IsPerfect X] (h : IsTripleA
         alternatingGroup.isSimpleGroup (by norm_num : 5 ≤ Nat.card (Fin 6))
       exact φ.isSimpleGroup
     have hcardq : Nat.card (X ⧸ Z) = 360 := by
-      rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_six']
+      rw [Nat.card_congr φ.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     have hkerQ : (QuotientGroup.mk' Z).ker ≤ Q := by rw [QuotientGroup.ker_mk']; exact hZQ
     have hQtop : Q = ⊤ := by
       rcases hQi with h1 | h1

@@ -55,8 +55,8 @@ variable {V : Type} [CommGroup V] [Finite V]
 omit [Finite V] in
 theorem isComponentOf_subgroupOf {X L : Subgroup (MulAut V)}
     (hL : CFSG.Open.IsComponentOf L X) : CFSG.Open.IsComponentOf (L.subgroupOf X) ⊤ :=
-  ⟨le_top, (CFSG.Adapters.isSubnormal_top_iff _).2 (isSubnormal_subgroupOf_of_chain hL.2.1),
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  ⟨le_top, (CFSG.Adapters.isSubnormal_top_iff _).2 (Open.IsSubnormal.subgroupOf hL.2.1),
+    Open.IsQuasisimple.of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe hL.1) hL.2.2⟩
 
 end B69

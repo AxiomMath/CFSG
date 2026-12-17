@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22p
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -152,7 +153,7 @@ theorem le_centralizer_of_forall_odd {M L V : Subgroup G} (hL : F12.IsComponentM
   have := hN
   have : Group.IsPerfect (↥L ⧸ (pCoreOf 2 M).subgroupOf L) := hq.1
   have hLN : L ≤ normalizer ((centralizer (V : Set G) : Subgroup G) : Set G) :=
-    A1a.le_normalizer_centralizer (hLM.trans hMV)
+    le_normalizer_centralizer_of (hLM.trans hMV)
   set N : Subgroup ↥L := (centralizer (V : Set G)).subgroupOf L with hNdef
   have hNn : N.Normal := ⟨fun n hn g => (Subgroup.mem_normalizer_iff.1 (hLN g.2) n).1 hn⟩
   have hker' : (pCoreOf 2 M).subgroupOf L ≤ (QuotientGroup.mk' N).ker := by
@@ -194,7 +195,7 @@ theorem mem_centralizer_of_odd (D : Data G) {V : Subgroup G} (hV : InCalV D.M V)
     (hcE : c ∈ centralizer (proofE D : Set G)) : c ∈ centralizer (V : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hMV : D.M ≤ normalizer (V : Set G) := hV.2.2.1
-  have hV2 : IsPGroup 2 ↥V := uc22p22e_isPGroup_of_elem hV.2.2.2
+  have hV2 : IsPGroup 2 ↥V := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hV.2.2.2
   let φ := uc22br4_conjAut D.M V hMV
   let B : Subgroup ↥D.M := (F12.jOf D.T).subgroupOf D.M
   have hB : IsPGroup 2 ↥B :=
@@ -207,7 +208,7 @@ theorem mem_centralizer_of_odd (D : Data G) {V : Subgroup G} (hV : InCalV D.M V)
     ext v
     show c * ((b : G) * v * (b : G)⁻¹) * c⁻¹ = (b : G) * (c * v * c⁻¹) * (b : G)⁻¹
     have hw : (b : G) * (c * (v : G) * c⁻¹) * (b : G)⁻¹ ∈ V :=
-      uc22br_gt_conj_mem hMV b.2 (uc22br_gt_conj_mem hMV hcM v.2)
+      conj_mem_of_normalizes hMV b.2 (conj_mem_of_normalizes hMV hcM v.2)
     have hcen := Subgroup.mem_centralizer_iff.1 hd _ hw
     calc c * ((b : G) * v * (b : G)⁻¹) * c⁻¹
         = ⁅c, (b : G)⁆ * ((b : G) * (c * v * c⁻¹) * (b : G)⁻¹) * ⁅c, (b : G)⁆⁻¹ := by
@@ -216,7 +217,7 @@ theorem mem_centralizer_of_odd (D : Data G) {V : Subgroup G} (hV : InCalV D.M V)
           rw [← hcen]; group
   have hfix : ∀ r : ↥V, (∀ b ∈ B, φ b r = r) → φ cM r = r := by
     intro r hr
-    have hrT : (r : G) ∈ D.T := uc22p22p_le_T_of_inCalV D hV r.2
+    have hrT : (r : G) ∈ D.T := UC22.uc22p22na_le_T_of_inCalV D hV r.2
     have hrc : ∀ j ∈ F12.jOf D.T, j * (r : G) = (r : G) * j := by
       intro j hj
       have h1 := congrArg Subtype.val
@@ -247,7 +248,7 @@ theorem conj_mem_jOf (D : Data G) {L : Subgroup G} (hL : F12.IsComponentModO2 D.
   rw [pCoreOf_eq hL] at h1
   have h2 : ⁅y, x⁆ ∈ D.T := by
     rw [← commutatorElement_inv]
-    exact D.T.inv_mem (uc22p22e_pCoreOf_le_T D h1)
+    exact D.T.inv_mem (UC22.uc22p22c_pCoreOf_le_T D h1)
   have h3 : y * x * y⁻¹ = ⁅y, x⁆ * x := by simp only [commutatorElement_def]; group
   rw [h3]
   exact D.T.mul_mem h2 (uc22p22e_jOf_le_self D.T hx)
@@ -258,20 +259,6 @@ theorem le_normalizer_proofE (D : Data G) {L : Subgroup G} (hL : F12.IsComponent
   have h1 := conj_mem_jOf D hL hJL hy
   have h2 : ∀ x ∈ F12.jOf D.T, y⁻¹ * x * y ∈ F12.jOf D.T := fun x hx => by
     simpa using conj_mem_jOf D hL hJL (L.inv_mem hy) x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  constructor
-  · exact fun hz => uc22p22e_conj_omegaZJ h1 h2 z hz
-  · intro hz
-    have := uc22p22e_conj_omegaZJ (y := y⁻¹) (by simpa using h2) (by simpa using h1) _ hz
-    show z ∈ omegaZJ22 D.T
-    simpa [mul_assoc] using this
-
-theorem T_le_normalizer_proofE (D : Data G) : D.T ≤ normalizer (proofE D : Set G) := by
-  intro y hy
-  have h1 := uc22p22e_normalizes_jOf_T D y hy
-  have h2 : ∀ x ∈ F12.jOf D.T, y⁻¹ * x * y ∈ F12.jOf D.T := fun x hx => by
-    simpa using uc22p22e_normalizes_jOf_T D y⁻¹ (D.T.inv_mem hy) x hx
   rw [Subgroup.mem_normalizer_iff]
   intro z
   constructor

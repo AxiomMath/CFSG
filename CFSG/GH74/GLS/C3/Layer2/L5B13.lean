@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer2.L5B11
 public import CFSG.GH74.GLS.C3.Layer2.L5B12
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -76,7 +77,7 @@ theorem Mg1
       exact hψnT a haS haT m hm hme.symm
     · obtain ⟨m, hm, hme⟩ := mem_R5.1 hA
       refine ⟨m, hm, ?_⟩
-      calc ψ ⟨a, haS⟩ = ψ ⟨a, haS⟩ * a0perm 5 * a0perm 5 := by rw [mul_assoc, a0_sq, mul_one]
+      calc ψ ⟨a, haS⟩ = ψ ⟨a, haS⟩ * a0perm 5 * a0perm 5 := by rw [mul_assoc, CertificateChecks.Batch5092.a0_sq_0, mul_one]
         _ = emb 5 m * a0perm 5 := by rw [← hme]
   obtain ⟨mY, hmY, mE, hmE, hY2, hYR, hEmix, hYA, hEA, hYE⟩ :=
     exists_yE ht₀ (by rw [← hAeq]; exact hAsq)
@@ -210,7 +211,7 @@ theorem Mg1
   rcases mg1_cert (hS0 _) (hS0 _) hY2' hE2' h4 h2 hv with hX | hX | hX | hX
   ·
     have := psi_X0b hc hψT hψnT hy'S hX
-    exact x_not_conj_v hc (this.symm.trans ((isConj_conj g y).symm.trans hyv))
+    exact x_not_conj_v hc (this.symm.trans ((isConj_self_conj g y).symm.trans hyv))
   ·
     have hX' : X0b (ψ ⟨L4.vElt x a * (g * y * g⁻¹), hvyS⟩) = true := by
       rw [show (⟨L4.vElt x a * (g * y * g⁻¹), hvyS⟩ : ↥S) =
@@ -218,10 +219,10 @@ theorem Mg1
       exact hX
     have := psi_X0b hc hψT hψnT hvyS hX'
     rw [hvy] at this
-    exact x_not_conj_v hc (this.symm.trans ((isConj_conj g (a * y)).symm.trans hayv))
+    exact x_not_conj_v hc (this.symm.trans ((isConj_self_conj g (a * y)).symm.trans hayv))
   ·
     have := psi_X0b hc hψT hψnT he'S hX
-    exact x_not_conj_v hc (this.symm.trans ((isConj_conj g e).symm.trans hev))
+    exact x_not_conj_v hc (this.symm.trans ((isConj_self_conj g e).symm.trans hev))
   ·
     have hX' : X0b (ψ ⟨L4.vElt x a * (g * e * g⁻¹), hveS⟩) = true := by
       rw [show (⟨L4.vElt x a * (g * e * g⁻¹), hveS⟩ : ↥S) =
@@ -229,7 +230,7 @@ theorem Mg1
       exact hX
     have := psi_X0b hc hψT hψnT hveS hX'
     rw [hve] at this
-    exact x_not_conj_v hc (this.symm.trans ((isConj_conj g (a * e)).symm.trans haev))
+    exact x_not_conj_v hc (this.symm.trans ((isConj_self_conj g (a * e)).symm.trans haev))
 
 end Mg1
 

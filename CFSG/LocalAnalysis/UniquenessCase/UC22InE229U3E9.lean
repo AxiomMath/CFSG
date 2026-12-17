@@ -18,7 +18,7 @@ open CFSG.Open Subgroup
 theorem uc22ine229u3e9_two_le_pRank {W : Type} [Group W] [Finite W] {n : ℕ} (hW : IsU3 W n)
     (h3 : 3 ∣ 2 ^ n + 1) : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup W) := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ :=
-    CFSG.SeitzReduction.RankOne.statedClassicalModel_of_lieModel_psu3 hW
+    EvenBN.GMSK.statedClassicalModel_of_lieModel_PSU3 hW
   obtain ⟨A, hA, hAc⟩ := CFSG.QuasithinUnique.Id2519.HasElemAb.of_mulEquiv e.symm
     (CFSG.Quasithin.SBd19F.hasElemAb_nine_psu_three (K := K) Nat.one_le_two_pow hK h3)
   exact CFSG.SectionRank.le_pRank (by norm_num) le_top hA (by rw [hAc]; norm_num)
@@ -83,7 +83,7 @@ theorem uc22ine229u3e9_exists_E {Y : Subgroup G} {n : ℕ} (hX : IsSU3 (Bar2 Y) 
       rintro _ ⟨x, hx, rfl⟩
       exact h x hx
     have h9 := (Subgroup.card_dvd_of_le hle).trans hZ
-    rw [UC6S846.card_map_of_disjoint_ker π E₁ hdisj, hE₁c] at h9
+    rw [RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π E₁ hdisj, hE₁c] at h9
     norm_num at h9
   have hx₀1 : x₀ ≠ 1 := fun h => hx₀Z (by rw [h, map_one]; exact Subgroup.one_mem _)
   have hx₀3 : x₀ ^ 3 = 1 := hE₁.2 x₀ hx₀

@@ -2,6 +2,20 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrTwoLocalQuotient
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrTwoLocalTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.ComponentClassification.UGSChainOrbitTools
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -65,9 +79,9 @@ theorem two_local_layer_facts (hS : LocalAnalysis.ComponentInitial.SchreierFor B
     rw [mem_centralizer_iff]
     intro b hb
     exact mem_centralizer_singleton_iff.mp (hBa hb)
-  have haN : a ∈ normalizer (B : Set G) := centralizer_le_normalizer' B haC
-  have hH : normalizer (B : Set G) ≠ ⊤ := normalizer_ne_top_of_isSimpleGroup hnonab hB1 hB2
-  have hKH := isKGroupCat_of_ne_top hK hH
+  have haN : a ∈ normalizer (B : Set G) := centralizer_le_normalizer_set B haC
+  have hH : normalizer (B : Set G) ≠ ⊤ := normalizer_ne_top_of_simple hnonab hB1 hB2
+  have hKH := EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hK hH
   have hJsub : (J.subgroupOf (centralizer ({a} : Set G))).IsSubnormal := by
     obtain ⟨-, -, hs, -, -⟩ := id hJ
     exact hs
@@ -81,7 +95,7 @@ theorem two_local_layer_facts (hS : LocalAnalysis.ComponentInitial.SchreierFor B
     ⟨hJa (hTJC ht).1, (hTJC ht).2⟩
   have hYZ : centralizer ({a} : Set G) ⊓ centralizer (B : Set G) ≤
       centralizer ({a} : Set G) ⊓ normalizer (B : Set G) :=
-    inf_le_inf_left _ (centralizer_le_normalizer' B)
+    inf_le_inf_left _ (centralizer_le_normalizer_set B)
   have hTaN : T ≤ centralizer ({a} : Set G) ⊓ normalizer (B : Set G) := hTaB.trans hYZ
   have hnorm : ((centralizer ({a} : Set G) ⊓ centralizer (B : Set G)).subgroupOf
       (centralizer ({a} : Set G) ⊓ normalizer (B : Set G))).Normal := by
@@ -91,7 +105,7 @@ theorem two_local_layer_facts (hS : LocalAnalysis.ComponentInitial.SchreierFor B
     isPComponent_subgroupOf_of_isSubnormal hTaB hYZ hnorm.isSubnormal hpc
   have hTN : T ≤ centralizer ({a} : Set G) ⊓ normalizer (B : Set G) := hTaN
   exact ⟨hB2, haN, hH, hKH, pPrimeCore_normalizer_eq_centralizer hB2, hsup, hcore, hTaB, hpc,
-    hTaN, hpcN, le_pLayer_of_isPComponent_centralizer hS hKH haN ha hTN hpcN⟩
+    hTaN, hpcN, TBLit.le_pLayer_of_isPComponent_inf hS hKH haN ha hTN hpcN⟩
 
 theorem map_pPrimeCore_eq_inf_of_subgroupOf {X H : Subgroup G} (hXH : X ≤ H)
     (hX : (X.subgroupOf H).IsSubnormal) :
@@ -101,46 +115,9 @@ theorem map_pPrimeCore_eq_inf_of_subgroupOf {X H : Subgroup G} (hXH : X ≤ H)
     map_subgroupOf_eq_of_le hXH] at h
 
 omit [Finite G] in
-theorem normalizer_subgroupOf_eq {A H : Subgroup G} (hAH : A ≤ H) :
-    normalizer ((A.subgroupOf H : Subgroup H) : Set H) = (normalizer (A : Set G)).subgroupOf H := by
-  ext x
-  rw [mem_normalizer_iff, mem_subgroupOf, mem_normalizer_iff]
-  constructor
-  · intro h y
-    by_cases hy : y ∈ H
-    · exact h ⟨y, hy⟩
-    · have h1 : y ∉ A := fun h' => hy (hAH h')
-      have h2 : (x : G) * y * (x : G)⁻¹ ∉ A := fun h' => by
-        apply hy
-        have := mul_mem (mul_mem (inv_mem x.2) (hAH h')) x.2
-        rwa [show (x : G)⁻¹ * ((x : G) * y * (x : G)⁻¹) * x = y by group] at this
-      exact ⟨fun h' => absurd h' h1, fun h' => absurd h' h2⟩
-  · intro h y
-    exact h y
-
-omit [Finite G] in
-theorem centralizer_sup_zpowers (B : Subgroup G) (a : G) :
-    centralizer ((B ⊔ zpowers a : Subgroup G) : Set G) =
-      centralizer (B : Set G) ⊓ centralizer ({a} : Set G) := by
-  apply le_antisymm
-  · exact le_inf (centralizer_le (fun x hx => mem_sup_left hx))
-      (centralizer_le (Set.singleton_subset_iff.mpr (mem_sup_right (mem_zpowers a))))
-  · intro g hg
-    obtain ⟨hgB, hga⟩ := mem_inf.mp hg
-    have hle : B ⊔ zpowers a ≤ centralizer ({g} : Set G) := by
-      refine sup_le (fun b hb => ?_) (zpowers_le.mpr ?_)
-      · rw [mem_centralizer_singleton_iff]
-        exact mem_centralizer_iff.mp hgB b hb
-      · rw [mem_centralizer_singleton_iff]
-        exact (mem_centralizer_singleton_iff.mp hga).symm
-    rw [mem_centralizer_iff]
-    intro h hh
-    exact mem_centralizer_singleton_iff.mp (hle hh)
-
-omit [Finite G] in
 theorem mem_normalizer_orbit {M : Subgroup G} {t : G} (ht : t * t = 1) :
     t ∈ normalizer ((M ⊔ conjugate M t : Subgroup G) : Set G) := by
-  apply UnbalancedLayer.mem_normalizer_of_conjugate_eq
+  apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
   have h : conjugate (M ⊔ conjugate M t) t = conjugate M t ⊔ conjugate (conjugate M t) t := by
     unfold conjugate
     rw [Subgroup.map_sup]
@@ -249,7 +226,7 @@ theorem two_local_orbit_facts
   obtain ⟨Kc, hKc, -, hmapM, -⟩ := id hM
   have hAq : IsQuasisimple ↥Ab := by rw [hAbdef, hmapM]; exact hKc.1
   have hconjAb : ((conjugate M a).subgroupOf H).map π = conjugate Ab (π a') := by
-    rw [← UnbalancedLayer.conjugate_subgroupOf_eq M H a', map_conjugate]
+    rw [← UnbalancedLayer.conjugate_subgroupOf_eq M H a', GH74.GLS.Stage1.Thm2.Recip.IG327B.map_conjugate']
   have hUbsup : Ub = Ab ⊔ conjugate Ab (π a') := by
     rw [hUbdef, hKdef, subgroupOf_sup hMH hMaH, Subgroup.map_sup, hconjAb]
   have hMperf : ⁅M, M⁆ = M := by
@@ -294,7 +271,7 @@ theorem two_local_orbit_facts
     have hA2 : IsPGroup 2 A := hBa2.comap_of_injective H.subtype H.subtype_injective
     have hA1 : A ≠ ⊥ := by
       obtain ⟨b, hb⟩ := ne_bot_iff_exists_ne_one.mp hB1
-      refine ne_bot_iff_exists_ne_one.mpr ⟨⟨⟨b, le_normalizer b.2⟩, mem_sup_left b.2⟩, ?_⟩
+      refine ne_bot_iff_exists_ne_one.mpr ⟨⟨⟨b, le_normalizer b.2⟩, Subgroup.mem_sup_left b.2⟩, ?_⟩
       intro h
       apply hb
       exact Subtype.ext (congrArg (fun z : A => ((z : H) : G)) h)
@@ -304,15 +281,15 @@ theorem two_local_orbit_facts
     have hTCA : T ≤ centralizer ((B ⊔ zpowers a : Subgroup G) : Set G) := hCA ▸ hTaB
     have hNA : normalizer ((A : Subgroup H) : Set H) =
         (normalizer ((B ⊔ zpowers a : Subgroup G) : Set G) ⊓ H).subgroupOf H := by
-      rw [hAdef, normalizer_subgroupOf_eq hBaH, inf_subgroupOf_right]
+      rw [hAdef, Asc76.Sec5.normalizer_subgroupOf hBaH, inf_subgroupOf_right]
     have hTA : T.subgroupOf H ≤ normalizer ((A : Subgroup H) : Set H) := by
       rw [hNA]
       intro t ht
-      exact ⟨centralizer_le_normalizer' _ (hTCA ht), t.2⟩
+      exact ⟨centralizer_le_normalizer_set _ (hTCA ht), t.2⟩
     have hYZ : centralizer ((B ⊔ zpowers a : Subgroup G) : Set G) ≤
         normalizer ((B ⊔ zpowers a : Subgroup G) : Set G) ⊓ H :=
-      le_inf (centralizer_le_normalizer' _) (hCA.le.trans (inf_le_right.trans
-        (centralizer_le_normalizer' B)))
+      le_inf (centralizer_le_normalizer_set _) (hCA.le.trans (inf_le_right.trans
+        (centralizer_le_normalizer_set B)))
     have hYZn : ((centralizer ((B ⊔ zpowers a : Subgroup G) : Set G)).subgroupOf
         (normalizer ((B ⊔ zpowers a : Subgroup G) : Set G) ⊓ H)).Normal := by
       refine ⟨fun y hy z => ?_⟩
@@ -352,7 +329,7 @@ theorem two_local_orbit_facts
   have hLπ : (⁅K.subgroupOf H, zpowers a'⁆).map π = ⁅Ub, zpowers (π a')⁆ := by
     rw [map_commutator, MonoidHom.map_zpowers]
   have hLK : ⁅K, zpowers a⁆ ≤ K :=
-    UnbalancedLayer.commutator_le_left_of_le_normalizer (zpowers_le.mpr haK)
+    comm_le_of_le_normalizer (zpowers_le.mpr haK)
   have hcent_iff : (∀ u ∈ Ub, u * π a' = π a' * u) ↔ ⁅Ub, zpowers (π a')⁆ = ⊥ := by
     rw [commutator_eq_bot_iff_le_centralizer, UnbalancedLayer.centralizer_zpowers_eq]
     constructor
@@ -376,18 +353,18 @@ theorem two_local_orbit_facts
         T = UnbalancedGS.gsFixedLayer M a ∧ Tb = Ub := by
     intro hcent
     have hAbc : Ab ≤ centralizer ({π a'} : Set (↥H ⧸ pPrimeCore 2 ↥H)) := fun u hu =>
-      mem_centralizer_singleton_iff.mpr (hcent u (by rw [hUbsup]; exact mem_sup_left hu))
-    have hAbconj : conjugate Ab (π a') = Ab := conjugate_eq_self_of_le_centralizer hAbc
+      mem_centralizer_singleton_iff.mpr (hcent u (by rw [hUbsup]; exact Subgroup.mem_sup_left hu))
+    have hAbconj : conjugate Ab (π a') = Ab := StandardType.GGPumpup.conjugate_eq_of_le_centralizer hAbc
     have hMaM₁ : (conjugate M a).subgroupOf H = M.subgroupOf H := by
       have hbij := (CatalogueBPrimeJoin.canonical_prime_component_lift (X := ↥H) 2).2
       exact hbij.injOn hMa hM (by rw [hconjAb, hAbconj])
-    have hMaM : conjugate M a = M := UGSChain.eq_of_subgroupOf_eq hMaH hMH hMaM₁
+    have hMaM : conjugate M a = M := subgroupOf_injective_of_le hMaH hMH hMaM₁
     have hKM : K = M := by rw [hKdef, hMaM, sup_idem]
-    have haM : a ∈ normalizer (M : Set G) := UnbalancedLayer.mem_normalizer_of_conjugate_eq hMaM
+    have haM : a ∈ normalizer (M : Set G) := LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hMaM
     have hcommM : ∀ b ∈ zpowers a, ∀ m ∈ M,
         m⁻¹ * b⁻¹ * m * b ∈ (pPrimeCore 2 ↥M).map M.subtype := by
       intro b hb m hm
-      rcases UnbalancedGS.OrbitFixedComponent.eq_one_or_eq_of_mem_zpowers haa hb with hb1 | hba
+      rcases mem_zpowers_involution haa hb with hb1 | hba
       · rw [hb1, inv_one, mul_one, mul_one, inv_mul_cancel]
         exact one_mem _
       · rw [hba, hOM]
@@ -399,7 +376,7 @@ theorem two_local_orbit_facts
           exact mul_mem (inv_mem hm) h1
         · set m' : H := ⟨m, hMH hm⟩
           have hπm : π m' ∈ Ub :=
-            mem_map_of_mem π (show m' ∈ K.subgroupOf H from mem_sup_left hm)
+            mem_map_of_mem π (show m' ∈ K.subgroupOf H from Subgroup.mem_sup_left hm)
           have hc := hcent _ hπm
           have h2 : π (m'⁻¹ * a'⁻¹ * m' * a') = 1 := by
             rw [map_mul, map_mul, map_mul, map_inv, map_inv]
@@ -437,10 +414,10 @@ theorem two_local_orbit_facts
       UnbalancedGS.gsFixedLayer_le_inf M a
     have hpcF' : IsPComponent 2 ((UnbalancedGS.gsFixedLayer M a).subgroupOf
         (M ⊓ centralizer ({a} : Set G))) :=
-      isPComponent_subgroupOf_of_le hFle (inf_le_inf_right _ hMH) hpcF
+      GSThmB.B5a.isPComponent_subgroupOf_of_le hFle (inf_le_inf_right _ hMH) hpcF
     have hTFeq : T = UnbalancedGS.gsFixedLayer M a := by
       have h1 := CatalogueBPrimeJoin.eq_of_le 2 _ _ hpcK' hpcF' (fun x hx => hTF hx)
-      exact UGSChain.eq_of_subgroupOf_eq hTCMa hFle h1
+      exact subgroupOf_injective_of_le hTCMa hFle h1
     have hsupTM : T ⊔ (pPrimeCore 2 ↥M).map M.subtype = M := by rw [hTFeq]; exact hsupF
     have hOMR : (pPrimeCore 2 ↥M).map M.subtype ≤ R := hOM ▸ inf_le_right
     have hOMH : (pPrimeCore 2 ↥M).map M.subtype ≤ H := hOMR.trans (map_subtype_le _)
@@ -601,7 +578,7 @@ theorem two_local_core_facts (hS : LocalAnalysis.ComponentInitial.SchreierFor Bl
   have hTH : T ≤ H := hTaN.trans inf_le_right
   have hRH : R ≤ H := map_subtype_le _
   have hHR : H ≤ normalizer (R : Set G) := fun h hh =>
-    UnbalancedGS.normalizer_le_normalizer_map_of_characteristic H (pPrimeCore 2 ↥H)
+    normalizer_le_normalizer_map_characteristic H (pPrimeCore 2 ↥H)
       (le_normalizer hh)
   have hXset : (X : Set G) = (T : Set G) * (R : Set G) := by
     rw [hX]
@@ -690,7 +667,7 @@ theorem two_local_core_facts (hS : LocalAnalysis.ComponentInitial.SchreierFor Bl
         have := mul_mem hy (inv_mem (hROX hr))
         rwa [mul_inv_cancel_right] at this
       have htOT : t ∈ OT := ⟨⟨t, ht⟩, hTOX ⟨t, ht⟩ htO, rfl⟩
-      exact mul_mem (mem_sup_right htOT) (mem_sup_left hr)
+      exact mul_mem (Subgroup.mem_sup_right htOT) (Subgroup.mem_sup_left hr)
     · exact sup_le hROX hOTOX
   obtain ⟨eTJ, heTJ⟩ := exists_quotient_equiv_of_sup hTJ hsupT hcoreT
   let eTX : ↥T ⧸ pPrimeCore 2 ↥T ≃* ↥X ⧸ pPrimeCore 2 ↥X :=
@@ -729,18 +706,18 @@ theorem two_local_core_facts (hS : LocalAnalysis.ComponentInitial.SchreierFor Bl
           _ = q⁻¹ * ((q * y * q⁻¹) * (q * b * q⁻¹)) * q := by rw [this]
           _ = y * b := by group
     have hqC : q ∈ normalizer ((J ⊓ centralizer (B : Set G) : Subgroup G) : Set G) :=
-      UnbalancedLayer.normalizer_inf_mem hqJ hqCB
+      mem_normalizer_inf_of_mem hqJ hqCB
     have hqT : q ∈ normalizer (T : Set G) := by
       rw [hT]
       have : (pLayer ↥(J ⊓ centralizer (B : Set G)) 2).Characteristic :=
         CatalogueBPrimeJoin.pLayer_characteristic
-      exact UnbalancedGS.normalizer_le_normalizer_map_of_characteristic _ _ hqC
+      exact normalizer_le_normalizer_map_characteristic _ _ hqC
     have hqR : q ∈ normalizer (R : Set G) := hHR hqH
-    have hqX : q ∈ normalizer (X : Set G) := by rw [hX]; exact mem_normalizer_sup hqT hqR
+    have hqX : q ∈ normalizer (X : Set G) := by rw [hX]; exact mem_normalizer_sup' hqT hqR
     have hqO : q ∈ normalizer (O : Set G) :=
-      UnbalancedGS.normalizer_le_normalizer_map_of_characteristic J (pPrimeCore 2 ↥J) hqJ
+      normalizer_le_normalizer_map_characteristic J (pPrimeCore 2 ↥J) hqJ
     have hqOX : q ∈ normalizer (OX : Set G) :=
-      UnbalancedGS.normalizer_le_normalizer_map_of_characteristic X (pPrimeCore 2 ↥X) hqX
+      normalizer_le_normalizer_map_characteristic X (pPrimeCore 2 ↥X) hqX
     exact ⟨hqJ, hqH, hqT, hqR, hqX, hqO, hqOX⟩
   have hOTO : OT ≤ O := by
     intro y hy
@@ -795,7 +772,7 @@ theorem two_local_core_facts (hS : LocalAnalysis.ComponentInitial.SchreierFor Bl
       refine mem_inf.mpr ⟨mem_inf.mpr ⟨(mem_inf.mp hq).1, hqJ, fun j hj => ?_⟩, (mem_inf.mp hq).2⟩
       have hj' : j ∈ ((T ⊔ O : Subgroup G) : Set G) := by rw [hsupT]; exact hj
       rw [coe_mul_of_left_le_normalizer_right T O (hTJ.trans (fun y hy =>
-        UnbalancedGS.normalizer_le_normalizer_map_of_characteristic J (pPrimeCore 2 ↥J)
+        normalizer_le_normalizer_map_characteristic J (pPrimeCore 2 ↥J)
           (le_normalizer hy)))] at hj'
       obtain ⟨t, ht, o, ho, rfl⟩ := Set.mem_mul.mp hj'
       have hqt : t⁻¹ * q⁻¹ * t * q ∈ T := by
@@ -833,27 +810,6 @@ theorem two_local_core_facts (hS : LocalAnalysis.ComponentInitial.SchreierFor Bl
       rw [show (t * r)⁻¹ * q⁻¹ * (t * r) * q = r⁻¹ * (t⁻¹ * q⁻¹ * t * q) * (q⁻¹ * r * q) by group]
       exact mul_mem (mul_mem (hROX (inv_mem hr)) (hOTOX hqtOT)) (hROX hqr)
 
-omit [Finite G] in
-theorem normalizer_zpowers_eq_centralizer {b : G} (hb : orderOf b = 2) :
-    normalizer ((zpowers b : Subgroup G) : Set G) = centralizer ({b} : Set G) := by
-  have hbb : b * b = 1 := by rw [← pow_two, ← hb, pow_orderOf_eq_one]
-  apply le_antisymm
-  · intro g hg
-    rw [mem_centralizer_singleton_iff]
-    have h1 : g * b * g⁻¹ ∈ zpowers b := (mem_normalizer_iff.mp hg b).mp (mem_zpowers b)
-    rcases UnbalancedGS.OrbitFixedComponent.eq_one_or_eq_of_mem_zpowers hbb h1 with h | h
-    · exfalso
-      have hb1 : b = 1 := by
-        have h2 : g⁻¹ * (g * b * g⁻¹) * g = g⁻¹ * 1 * g := by rw [h]
-        simpa [mul_assoc] using h2
-      rw [hb1, orderOf_one] at hb
-      exact absurd hb (by norm_num)
-    · calc g * b = (g * b * g⁻¹) * g := by group
-        _ = b * g := by rw [h]
-  · intro g hg
-    rw [← UnbalancedLayer.centralizer_zpowers_eq] at hg
-    exact centralizer_le_normalizer' (zpowers b) hg
-
 theorem pPrimeCore_le_normalizer_of_isPComponent {H M : Subgroup G} (hMH : M ≤ H)
     (hM : IsPComponent 2 (M.subgroupOf H)) :
     (pPrimeCore 2 ↥H).map H.subtype ≤ normalizer (M : Set G) := by
@@ -864,11 +820,11 @@ theorem pPrimeCore_le_normalizer_of_isPComponent {H M : Subgroup G} (hMH : M ≤
   have hr1 : (QuotientGroup.mk' (pPrimeCore 2 ↥H)) r = 1 := (QuotientGroup.eq_one_iff r).mpr hr
   have himg : (conjugate (M.subgroupOf H) r).map (QuotientGroup.mk' (pPrimeCore 2 ↥H)) =
       (M.subgroupOf H).map (QuotientGroup.mk' (pPrimeCore 2 ↥H)) := by
-    rw [map_conjugate, hr1, UnbalancedLayer.conjugate_one]
+    rw [GH74.GLS.Stage1.Thm2.Recip.IG327B.map_conjugate', hr1, LiteratureLocal.conjugate_one']
   have hbij := (CatalogueBPrimeJoin.canonical_prime_component_lift (X := ↥H) 2).2
   have heq := hbij.injOn hc hM himg
-  exact UnbalancedLayer.mem_normalizer_of_subgroupOf hMH
-    (UnbalancedLayer.mem_normalizer_of_conjugate_eq heq)
+  exact AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hMH
+    (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq heq)
 
 theorem le_of_primeResidual_eq_top {Y V R : Subgroup G} (hYW : Y ≤ V ⊔ R)
     (hY : CatalogueBPrimeJoin.primeResidual 2 ↥Y = ⊤) (hRV : R ≤ normalizer (V : Set G))
@@ -886,11 +842,11 @@ theorem le_of_primeResidual_eq_top {Y V R : Subgroup G} (hYW : Y ≤ V ⊔ R)
     obtain ⟨w, rfl⟩ := QuotientGroup.mk'_surjective _ q
     have hw : (w : G) ∈ (V : Set G) * (R : Set G) := hWset ▸ w.2
     obtain ⟨v, hv, r, hr, hvr⟩ := Set.mem_mul.mp hw
-    refine ⟨⟨⟨r, mem_sup_right hr⟩, hr⟩, ?_⟩
-    show (QuotientGroup.mk' N) ⟨r, mem_sup_right hr⟩ = (QuotientGroup.mk' N) w
+    refine ⟨⟨⟨r, Subgroup.mem_sup_right hr⟩, hr⟩, ?_⟩
+    show (QuotientGroup.mk' N) ⟨r, Subgroup.mem_sup_right hr⟩ = (QuotientGroup.mk' N) w
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
-    show (((⟨r, mem_sup_right hr⟩ : W)⁻¹ * w : W) : G) ∈ V
-    have h1 : (((⟨r, mem_sup_right hr⟩ : W)⁻¹ * w : W) : G) = r⁻¹ * v * r := by
+    show (((⟨r, Subgroup.mem_sup_right hr⟩ : W)⁻¹ * w : W) : G) ∈ V
+    have h1 : (((⟨r, Subgroup.mem_sup_right hr⟩ : W)⁻¹ * w : W) : G) = r⁻¹ * v * r := by
       simp only [coe_mul, coe_inv]
       rw [← hvr]
       group
@@ -942,10 +898,10 @@ theorem conjugate_orbit_le {g : G} {T X E V T' R' X' E' V' : Subgroup G}
   rw [← map_le_iff_le_comap]
   show conjugate (conjugate T e) g ≤ V'
   have he' : g⁻¹ * e * g ∈ E' := by
-    rw [← hE, UnbalancedLayer.mem_conjugate_iff]
+    rw [← hE, SolAltLit.mem_conjugate_iff_conj]
     rwa [show g * (g⁻¹ * e * g) * g⁻¹ = e by group]
   have h1 : conjugate (conjugate T e) g = conjugate (conjugate T g) (g⁻¹ * e * g) := by
-    rw [UnbalancedLayer.conjugate_conjugate, UnbalancedLayer.conjugate_conjugate,
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul,
       show g * (g⁻¹ * e * g) = e * g by group]
   rw [h1, ← UnbalancedLayer.conjugate_eq_of_mem_normalizer (hE'V' he')]
   exact map_mono hTg
@@ -978,10 +934,10 @@ theorem two_local_conj_facts
   · rw [hV]
     have h1 : conjugate T 1 ≤ ⨆ e ∈ E, conjugate T e :=
       le_iSup₂_of_le (1 : G) (one_mem E) le_rfl
-    rwa [UnbalancedLayer.conjugate_one] at h1
+    rwa [LiteratureLocal.conjugate_one'] at h1
   · rw [hR, hVK]
     intro r hr
-    exact mem_normalizer_sup (pPrimeCore_le_normalizer_of_isPComponent hMH hM hr)
+    exact mem_normalizer_sup' (pPrimeCore_le_normalizer_of_isPComponent hMH hM hr)
       (pPrimeCore_le_normalizer_of_isPComponent hMaH hMa hr)
   · rw [hR, card_map_of_injective (Subgroup.subtype_injective _)]
     exact pPrimeCore_coprime_card
@@ -1054,7 +1010,7 @@ theorem two_local_fixed_layer_facts
     obtain ⟨hMaM, -⟩ := hdeq.mp hdeqJ
     have hNb : normalizer (B : Set G) = centralizer ({b} : Set G) := by
       rw [hBb]
-      exact normalizer_zpowers_eq_centralizer hb2
+      exact normalizer_zpowers_eq hb2
     have hbB : b ∈ B := hBb ▸ mem_zpowers b
     have hbS : b ∈ S := (hBP hbB).1
     have hab : a * b = b * a := (mem_centralizer_singleton_iff.mp (hSX hbS).1).symm
@@ -1085,17 +1041,17 @@ theorem two_local_fixed_layer_facts
       rw [hE]
       have : (pLayer ↥(normalizer (B : Set G)) 2).Characteristic :=
         CatalogueBPrimeJoin.pLayer_characteristic
-      exact UnbalancedGS.normalizer_le_normalizer_map_of_characteristic _ _ (le_normalizer hg')
+      exact normalizer_le_normalizer_map_characteristic _ _ (le_normalizer hg')
     have key : ∀ g' : G, g' ∈ normalizer (B : Set G) → g' ∈ normalizer (X : Set G) →
         conjugate V g' ≤ V := fun g' hgB hgX' =>
       conjugate_orbit_le (UnbalancedLayer.conjugate_eq_of_mem_normalizer (hcharE g' hgB))
         (UnbalancedLayer.conjugate_eq_of_mem_normalizer hgX') hX hV hTX hTres hTV hRV hRodd hEV'
     have h1 := key g hgH hgX
     have h2 := key g⁻¹ (inv_mem hgH) (inv_mem hgX)
-    apply UnbalancedLayer.mem_normalizer_of_conjugate_eq
+    apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
     apply le_antisymm h1
     calc V = conjugate (conjugate V g⁻¹) g := by
-          rw [UnbalancedLayer.conjugate_conjugate, inv_mul_cancel, UnbalancedLayer.conjugate_one]
+          rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, LiteratureLocal.conjugate_one']
       _ ≤ conjugate V g := map_mono h2
 
 theorem actual_two_local_fixed_layer_orbits_of_inputs
@@ -1186,15 +1142,15 @@ theorem actual_two_local_fixed_layer_orbits_of_inputs
       (MulAut.conj g⁻¹).toMonoidHom = _
     rw [map_pLayer_subgroup, hNN']
   have hEE : conjugate (E B') g⁻¹ = E B := by
-    rw [← hEE', UnbalancedLayer.conjugate_conjugate, mul_inv_cancel, UnbalancedLayer.conjugate_one]
+    rw [← hEE', Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, LiteratureLocal.conjugate_one']
   have hXX : conjugate (X B') g⁻¹ = X B := by
-    rw [← hXX', UnbalancedLayer.conjugate_conjugate, mul_inv_cancel, UnbalancedLayer.conjugate_one]
+    rw [← hXX', Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, LiteratureLocal.conjugate_one']
   have h1 := conjugate_orbit_le hEE' hXX' (hX B') (hV B) hTX hTres hTV' hRV' hRodd' hEV'
   have h2 := conjugate_orbit_le hEE hXX (hX B) (hV B') hTX' hTres' hTV hRV hRodd hEV
   have heq : conjugate (V B) g = V B' := by
     apply le_antisymm h1
     calc V B' = conjugate (conjugate (V B') g⁻¹) g := by
-          rw [UnbalancedLayer.conjugate_conjugate, inv_mul_cancel, UnbalancedLayer.conjugate_one]
+          rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, LiteratureLocal.conjugate_one']
       _ ≤ conjugate (V B) g := map_mono h2
   refine ⟨heq, ?_⟩
   rw [← heq, hd, hd]

@@ -27,15 +27,6 @@ def subOrderIso : Subgroup C ≃o Subgroup C' where
     simp
   map_rel_iff' := Subgroup.map_le_map_iff_of_injective e.injective
 
-theorem isCoatom_map {M : Subgroup C} (hM : IsCoatom M) : IsCoatom (M.map e.toMonoidHom) :=
-  (OrderIso.isCoatom_iff (subOrderIso e) M).2 hM
-
-theorem isTwoLocal_map {M : Subgroup C} (hM : IsTwoLocal M) : IsTwoLocal (M.map e.toMonoidHom) := by
-  obtain ⟨R, hR1, hR2, rfl⟩ := hM
-  refine ⟨R.map e.toMonoidHom, fun h => hR1 ?_, ?_, (Subgroup.map_equiv_normalizer_eq R e)⟩
-  · exact Subgroup.map_injective e.injective (by rw [h, Subgroup.map_bot])
-  · exact hR2.of_equiv (R.equivMapOfInjective e.toMonoidHom e.injective)
-
 theorem yamStd_map {U P₀ P₁ : Subgroup C} (S : YamStd C U P₀ P₁) :
     YamStd C' (U.map e.toMonoidHom) (P₀.map e.toMonoidHom) (P₁.map e.toMonoidHom) where
   sylow := by

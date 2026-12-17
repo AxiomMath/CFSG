@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL59Fus
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL59R6
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL59Base
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.FritzII.FzY4Defs
 
 public section
 
@@ -61,10 +62,6 @@ theorem fz59_card_ker_le {H K : Type*} [Group H] [Group K] (θ : H →* K) {a b 
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem fz59_card_Z2xSigma4 : Nat.card FzZ2xSigma4 = 48 := by
-  rw [Nat.card_prod]
-  norm_num [Nat.card_eq_fintype_card, Fintype.card_perm, Nat.factorial, ZMod.card]
-
 theorem fz59_card_N2
     [IsSimpleGroup G] {t : G} {L S : Subgroup G}
     {x₁ x₂ lam rho tau : G} (hr4 : FzAssumptionII G) (hctx : Ctx t L S x₁ x₂ lam rho tau)
@@ -75,7 +72,7 @@ theorem fz59_card_N2
     rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hW_le_N2).toEquiv]
     exact fzl_card_W hctx hK
   have h1 := Subgroup.card_ker_mul_card_of_surjective hf
-  rw [hWker, fz59_card_Z2xSigma4] at h1
+  rw [hWker, card_FzZ2xSigma4] at h1
   omega
 
 private theorem fz59_N2_le_normalizer_Z {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}

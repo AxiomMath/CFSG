@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineBMFive
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineBMSeven
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -11,29 +12,6 @@ open CFSG.QuasithinUnique.A6Facts Subgroup CFSG.Quasithin CFSG.Open CFSG.LocalAn
 open scoped commutatorElement Pointwise
 
 set_option maxRecDepth 100000
-
-theorem commutator_mem_of_abelian {G : Type*} [Group G] {N H : Subgroup G}
-    (hH : H ≤ normalizer (N : Set G)) (hab : ∀ x ∈ H, ∀ y ∈ H, x * y = y * x) {x y : G}
-    (hx : x ∈ N ⊔ H) (hy : y ∈ N ⊔ H) : ⁅x, y⁆ ∈ N := by
-  have hmem : ∀ {z : G}, z ∈ N ⊔ H → z ∈ (N : Set G) * (H : Set G) := fun hz => by
-    rw [← coe_mul_of_right_le_normalizer_left N H hH]
-    exact hz
-  obtain ⟨n₁, hn₁, h₁, hh₁, rfl⟩ := hmem hx
-  obtain ⟨n₂, hn₂, h₂, hh₂, rfl⟩ := hmem hy
-  have hc : h₂ * h₁⁻¹ = h₁⁻¹ * h₂ :=
-    calc h₂ * h₁⁻¹ = h₁⁻¹ * (h₁ * h₂) * h₁⁻¹ := by group
-      _ = h₁⁻¹ * (h₂ * h₁) * h₁⁻¹ := by rw [hab h₁ hh₁ h₂ hh₂]
-      _ = h₁⁻¹ * h₂ := by group
-  have e : ⁅n₁ * h₁, n₂ * h₂⁆ =
-      n₁ * (h₁ * n₂ * h₁⁻¹) * (h₂ * n₁⁻¹ * h₂⁻¹) * n₂⁻¹ := by
-    rw [commutatorElement_def]
-    calc n₁ * h₁ * (n₂ * h₂) * (n₁ * h₁)⁻¹ * (n₂ * h₂)⁻¹
-        = n₁ * h₁ * n₂ * (h₂ * h₁⁻¹) * n₁⁻¹ * h₂⁻¹ * n₂⁻¹ := by group
-      _ = n₁ * h₁ * n₂ * (h₁⁻¹ * h₂) * n₁⁻¹ * h₂⁻¹ * n₂⁻¹ := by rw [hc]
-      _ = n₁ * (h₁ * n₂ * h₁⁻¹) * (h₂ * n₁⁻¹ * h₂⁻¹) * n₂⁻¹ := by group
-  rw [e]
-  exact mul_mem (mul_mem (mul_mem hn₁ ((mem_normalizer_iff.1 (hH hh₁) n₂).1 hn₂))
-    ((mem_normalizer_iff.1 (hH hh₂) _).1 (inv_mem hn₁))) (inv_mem hn₂)
 
 section Main
 
@@ -146,7 +124,7 @@ theorem kill763_of_chk {U : Subgroup ↥(GB i)} {UL : List (List ℕ)} (hU : XDe
             (code σ) := by
         obtain ⟨τ, hτ, hτc⟩ := hE.q.surj _ hq
         exact ⟨⟨τ, kQ_le_GB hT hE hC hτ⟩, hτ, hτc⟩
-      have hyM : yX ∈ Mx i D := mem_sup_right (subset_closureC hσ)
+      have hyM : yX ∈ Mx i D := Subgroup.mem_sup_right (subset_closureC hσ)
       have hcm : ⁅yX * yX, uX⁆ ∈ ⁅Mx i D, U⁆ := commutator_mem_commutator (mul_mem hyM hyM) huU
       have hq' : (qX : P16) = (⁅σ * σ, (uX : P16)⁆)⁻¹ * σ := by
         apply code_injective
@@ -158,7 +136,7 @@ theorem kill763_of_chk {U : Subgroup ↥(GB i)} {UL : List (List ℕ)} (hU : XDe
         group
       refine ⟨yX, ?_, rfl⟩
       rw [he]
-      exact mul_mem (mem_sup_left hcm) (mem_sup_right hqQ)
+      exact mul_mem (Subgroup.mem_sup_left hcm) (Subgroup.mem_sup_right hqQ)
     obtain ⟨w, hw, hwy⟩ := key hy
     have : w = y := Subtype.ext hwy
     rw [← this]

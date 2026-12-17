@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BlockNormalizerControl
 public import CFSG.LocalAnalysis.ComponentInitial.ThreeFactorFactor
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -52,7 +54,7 @@ theorem inner_le_range_centerQuotient_comp (J : Subgroup G) :
   rintro _ ⟨τ, rfl⟩
   obtain ⟨j, rfl⟩ := QuotientGroup.mk'_surjective (center J) τ
   refine ⟨⟨j, le_normalizer j.2⟩, ?_⟩
-  rw [MonoidHom.comp_apply, ← centerQuotient_conj]
+  rw [MonoidHom.comp_apply, ← PerfectAutomorphisms.centerQuotientHom_conj]
   congr 1
 
 theorem card_dvd_card_mul_card_outer {T : Type*} [Group T] [Finite T] (hT : center T = ⊥)
@@ -235,7 +237,7 @@ theorem ordProj_card_centralizer_ge {J : Subgroup G} (heven : Even (Nat.card J))
         exact hKF hK'F
       have hcommPK : ∀ x ∈ P, ∀ y ∈ K, x * y = y * x := fun x hx y hy =>
         (mem_centralizer_iff.1 (hPK hx) y hy).symm
-      have hcard := card_sup_mul_card_inf_of_commute hcommPK
+      have hcard := card_sup_mul_card_inf_of_forall_commute hcommPK
       have hcard2 : ordProj[2] (Nat.card ↥(P ⊔ K) * Nat.card ↥(P ⊓ K)) =
           ordProj[2] (Nat.card P * Nat.card K) := by rw [hcard]
       rw [Nat.ordProj_mul 2 Nat.card_pos.ne' Nat.card_pos.ne',
@@ -374,7 +376,7 @@ theorem sylowControlled_of_sq_gt {J : Subgroup G} (hq : CFSG.Assembly.IsQuasisim
       have : (⟨x, hx⟩ : P) ∈ S₀G.subgroupOf P := h ▸ Subgroup.mem_top _
       exact Subgroup.mem_subgroupOf.1 this
     have : Group.IsNilpotent P := P.isPGroup.isNilpotent
-    obtain ⟨p, hpN, hpS⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    obtain ⟨p, hpN, hpS⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
     have hpG : (p : G) ∈ normalizer (S₀G : Set G) := by
       rw [mem_normalizer_iff]
       intro x

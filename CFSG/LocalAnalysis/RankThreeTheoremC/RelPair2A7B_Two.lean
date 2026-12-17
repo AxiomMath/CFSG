@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.RelPair2A7B_Data
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,40 +14,18 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem mul_comm_of_mem_isElemAbelian {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E) {a b : G}
-    (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a := CFSG.Open.IsElemAbelian.comm hE ha hb
-
-omit [Finite G] in
-theorem card_sup_mul_card_inf_of_normalizes {X N : Subgroup G}
-    (hXN : X ≤ normalizer (N : Set G)) :
-    Nat.card (X ⊔ N : Subgroup G) * Nat.card (X ⊓ N : Subgroup G) =
-      Nat.card X * Nat.card N := by
-  have : (N.subgroupOf (X ⊔ N)).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer hXN
-  have : (N.subgroupOf X).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hXN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient X N hXN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf X)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (X ⊔ N))
-  have h3 : Nat.card (N.subgroupOf X) = Nat.card (X ⊓ N : Subgroup G) := by
-    rw [← Subgroup.card_map_of_injective X.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (N.subgroupOf (X ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
-
-omit [Finite G] in
 theorem le_normalizer_of_le_of_isElemAbelian {p : ℕ} {E A B : Subgroup G}
     (hE : IsElemAbelian p E) (hA : A ≤ E) (hB : B ≤ E) : A ≤ normalizer (B : Set G) := by
   rw [le_normalizer_iff]
   intro a ha b hb
-  rw [mul_inv_eq_iff_eq_mul.mpr (mul_comm_of_mem_isElemAbelian hE (hA ha) (hB hb))]
+  rw [mul_inv_eq_iff_eq_mul.mpr (RankThreeUC.S15.tiPair_comm hE (hA ha) (hB hb))]
   exact hb
 
 omit [Finite G] in
 theorem card_sup_eq_mul_of_inf_eq_bot_of_isElemAbelian {p : ℕ} {E A B : Subgroup G}
     (hE : IsElemAbelian p E) (hA : A ≤ E) (hB : B ≤ E) (hAB : A ⊓ B = ⊥) :
     Nat.card (A ⊔ B : Subgroup G) = Nat.card A * Nat.card B := by
-  have h := card_sup_mul_card_inf_of_normalizes (le_normalizer_of_le_of_isElemAbelian hE hA hB)
+  have h := nfCard_sup_mul_card_inf (le_normalizer_of_le_of_isElemAbelian hE hA hB)
   rwa [hAB, Subgroup.card_bot, mul_one] at h
 
 theorem inf_eq_sup_eq_of_isElemAbelian_card_eq {V S B : Subgroup G}
@@ -63,9 +42,9 @@ theorem inf_eq_sup_eq_of_isElemAbelian_card_eq {V S B : Subgroup G}
   have hinfC : B ⊓ S ≤ S ⊓ centralizer (V : Set G) := by
     intro y hy
     have hyc : y ∈ S ⊓ centralizer ({b₀} : Set G) :=
-      ⟨hy.2, mem_centralizer_singleton_iff.mpr (mul_comm_of_mem_isElemAbelian hB hy.1 hb₀B)⟩
+      ⟨hy.2, mem_centralizer_singleton_iff.mpr (RankThreeUC.S15.tiPair_comm hB hy.1 hb₀B)⟩
     rwa [hquad b₀ (hBV hb₀B) hb₀S] at hyc
-  have hprod := card_sup_mul_card_inf_of_normalizes (hBV.trans hSn)
+  have hprod := nfCard_sup_mul_card_inf (hBV.trans hSn)
   rw [hBc] at hprod
   have hTV : B ⊔ S ≤ V := sup_le hBV hSV
   have hle1 := Subgroup.card_le_of_le hinfC
@@ -149,7 +128,7 @@ theorem a7_inf_centralizer_le {D H V J₁ U : Subgroup G} (hdata : A7ModuleData 
   have hle : J₁ ⊔ pCoreOf 2 H ≤ centralizer ({w} : Set G) := by
     refine sup_le (fun j hj => ?_) (fun s hs => ?_)
     · exact mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp hw.2 j hj)
-    · exact mem_centralizer_singleton_iff.mpr (mul_comm_of_mem_isElemAbelian hel hs hw.1)
+    · exact mem_centralizer_singleton_iff.mpr (RankThreeUC.S15.tiPair_comm hel hs hw.1)
   exact mem_centralizer_singleton_iff.mp (hle (hdata.V_le hv))
 
 omit [Finite G] in
@@ -157,7 +136,7 @@ theorem a7_exists_mul_eq {D H V J₁ U : Subgroup G} (hdata : A7ModuleData D H V
     (hel : IsElemAbelian 2 (pCoreOf 2 H)) {w : G} (hw : w ∈ pCoreOf 2 H) :
     ∃ u ∈ U, ∃ w₀ ∈ pCoreOf 2 H ⊓ centralizer (J₁ : Set G), u * w₀ = w := by
   have hcent : w ∈ centralizer (pCoreOf 2 H : Set G) :=
-    mem_centralizer_iff.mpr fun h hh => mul_comm_of_mem_isElemAbelian hel hh hw
+    mem_centralizer_iff.mpr fun h hh => RankThreeUC.S15.tiPair_comm hel hh hw
   have hmem := hdata.split w hw hcent (hel.2 w hw)
   have hnorm : U ≤ normalizer ((pCoreOf 2 H ⊓ centralizer (J₁ : Set G) : Subgroup G) : Set G) :=
     le_normalizer_of_le_of_isElemAbelian hel hdata.U_le inf_le_left
@@ -196,7 +175,7 @@ theorem a7_card_mul_le {D H V J₁ U : Subgroup G} (hdata : A7ModuleData D H V J
     exact hx'
   have hSsup : U ⊔ (pCoreOf 2 H ⊓ centralizer (J₁ : Set G)) = pCoreOf 2 H :=
     le_antisymm (sup_le hdata.U_le inf_le_left) fun w hw =>
-      hdata.split w hw (mem_centralizer_iff.mpr fun h hh => mul_comm_of_mem_isElemAbelian hel hh hw)
+      hdata.split w hw (mem_centralizer_iff.mpr fun h hh => RankThreeUC.S15.tiPair_comm hel hh hw)
         (hel.2 w hw)
   have hSC : pCoreOf 2 H ⊓ centralizer (V : Set G) =
       (U ⊓ centralizer (V : Set G)) ⊔ (pCoreOf 2 H ⊓ centralizer (J₁ : Set G)) := by

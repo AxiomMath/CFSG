@@ -102,7 +102,7 @@ noncomputable def centerQuotientEquiv (F : NSLFrameData G R) (hZ : Subgroup.cent
 theorem lieModel_of_centerQuotient (F : NSLFrameData G R) (hZ : Subgroup.center G = ⊥)
     {t : StatedLieTag} {n p f : ℕ} (h : LieModel (F.K ⧸ Subgroup.center F.K) t n p f) :
     LieModel G t n p f :=
-  CurtisTits.lieModel_of_mulEquiv (centerQuotientEquiv F hZ) h
+  LieModel.of_mulEquiv (centerQuotientEquiv F hZ) h
 
 theorem card_rootGroup_g2 (K : Type) [Field K] (i : Fin (Tag.rank .G2)) :
     Nat.card ((Steinberg.Adjoint.g2Datum K).rootGroup (Pi.single i 1)) = Nat.card K := by
@@ -119,7 +119,7 @@ theorem lieModel_trialityD4_of_twistedGroup {K : Type} [Field K] [Finite K] {f :
     (e : Steinberg.TwistedD4.twistedGroup σ ⧸
       Subgroup.center (Steinberg.TwistedD4.twistedGroup σ) ≃* G) :
     LieModel G .trialityD4 0 2 f :=
-  CurtisTits.lieModel_of_mulEquiv e
+  LieModel.of_mulEquiv e
     (CFSG.Timmesfeld.lieModel_twistedD4_quotient Nat.prime_two hf hK σ hσ)
 
 end Frames

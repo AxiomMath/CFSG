@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.FiveThreeAlt.A7Gen
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -69,10 +70,6 @@ theorem card_ker_of_order_seven [Finite Q] (ρ : Representation (ZMod 2) Γ Q) {
   rw [hker]
   generalize finrank (ZMod 2) (LinearMap.ker (ρ g - 1)) = k at hle hne4 hmod ⊢
   interval_cases k <;> simp_all [Nat.ModEq]
-
-theorem card_alt7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  norm_num [Nat.factorial]
 
 theorem exists_nonzero_of_card_two {M : Type*} [Zero M] (h : Nat.card M = 2) :
     ∃ v : M, v ≠ 0 ∧ ∀ w : M, w = 0 ∨ w = v := by

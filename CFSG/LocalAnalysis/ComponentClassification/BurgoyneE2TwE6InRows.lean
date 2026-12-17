@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE6InInner
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE6InOuter
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE6T1Def
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE6C4
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -39,7 +40,7 @@ theorem burgoyneE2TwistedE6NonGraphInput_of_t1
   rw [not_not] at hin
   obtain ⟨t, rfl⟩ := hin
   have hZ := exceptional_fixed_center_trivial TwistTag.E6 K σ
-  have ht2 : t ^ 2 = 1 := conj_injective hZ (by rw [map_pow, hα2, map_one])
+  have ht2 : t ^ 2 = 1 := conj_inj_of_center_bot hZ (by rw [map_pow, hα2, map_one])
   have ht1 : t ≠ 1 := by
     rintro rfl
     rw [map_one, orderOf_one] at hα

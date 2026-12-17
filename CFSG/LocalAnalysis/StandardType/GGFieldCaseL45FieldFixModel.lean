@@ -24,13 +24,6 @@ open CFSG CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Che
 
 section Model
 
-theorem gff_isSimpleGroup_adjoint {τ : Tag} (hτ : τ = .F4 ∨ τ = .E8) (k : Type) [Field k]
-    [Finite k] : IsSimpleGroup ↥(adjointGroup τ k) := by
-  have h : IsSimpleGroup (↥(adjointGroup τ k) ⧸ Subgroup.center ↥(adjointGroup τ k)) :=
-    (gff_isQuasisimple_adjoint hτ k).2.1
-  exact ((QuotientGroup.quotientMulEquivOfEq center_adjointGroup_eq_bot).trans
-    QuotientGroup.quotientBot).symm.isSimpleGroup
-
 theorem gff_center_eq_bot {τ : Tag} (hτ : τ = .F4 ∨ τ = .E8) {K : Type} [Field K] [Finite K]
     (hK : 5 ≤ Nat.card K) {X : Type} [Group X] [Finite X] (hX : commutator X = ⊤)
     (θ : X ⧸ Subgroup.center X ≃* AdjointQuotient τ K) : Subgroup.center X = ⊥ := by
@@ -82,7 +75,7 @@ theorem gff_torsion_model {τ : Tag} (hτ : τ = .F4 ∨ τ = .E8) {K : Type} [F
     simp only [m, MulEquiv.trans_apply, MulEquiv.symm_apply_apply, gffIsoOfCenterBot_apply]
     rw [hind _ _ rfl]
   obtain ⟨E'⟩ := gff_nonempty_equiv_fixed m ψ g (entrywiseAdjointAut τ σ) key E
-  have : IsSimpleGroup ↥(adjointGroup τ k) := gff_isSimpleGroup_adjoint hτ k
+  have : IsSimpleGroup ↥(adjointGroup τ k) := LocalAnalysis.WeakClosure81.isSimpleGroup_adjointGroup_f4_e8 hτ k
   have : IsSimpleGroup ↥(ggAutFixedSubgroup ψ) := E'.isSimpleGroup
   have hQeq : Q = ggAutFixedSubgroup ψ :=
     CFSG.ComponentClassification.ExcSelector.eq_of_isComponentOf_of_isSimpleGroup hQ

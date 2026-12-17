@@ -5,6 +5,9 @@ import CFSG.LocalAnalysis.AGLEmbedding.LinTwoDataAux
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieReduced
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieMSideDefsAux
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoTorusFacts
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -319,7 +322,7 @@ theorem le_centralizer_of_perfect_of_borel {n e : ℕ} [K.Normal] (T₁ : Sylow 
   have hsolv := hTF.borel_solvable (W.map f) hA
   have hperf' : ⁅W.map f, W.map f⁆ = W.map f := by rw [← Subgroup.map_commutator, hperf]
   have hbot := eq_bot_of_commutator_eq_self_of_le le_rfl hsolv hperf'
-  rw [Subgroup.map_eq_bot_iff, hf, ker_conjNormal_eq_centralizer] at hbot
+  rw [Subgroup.map_eq_bot_iff, hf, ker_conjNormal] at hbot
   exact hbot
 
 theorem pRank_top_le_of_aut {K : Subgroup Y} [K.Normal] {m : ℕ}
@@ -335,7 +338,7 @@ theorem pRank_top_le_of_aut {K : Subgroup Y} [K.Normal] {m : ℕ}
       rintro _ ⟨x, hx, rfl⟩
       have h1 : (MulAut.conjNormal (H := K)) (x : Y) = 1 := hx
       have h2 : (x : Y) ∈ (MulAut.conjNormal (H := K)).ker := h1
-      rwa [ker_conjNormal_eq_centralizer] at h2
+      rwa [ker_conjNormal] at h2
     have hAp : ∀ a ∈ A, a ^ p = 1 := by
       rintro _ ⟨x, -, rfl⟩
       exact hE.2 x x.2

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153ZN
 public import CFSG.Quasithin.EmptyFaithful.SmithD391Count
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -43,23 +45,6 @@ theorem exists_isIrr_le [Finite Q] {Λ : Subgroup Γ} {B : Subgroup Q} (hB : XMo
   · right
     by_contra hne'
     exact hmin J ⟨hJS.trans hSB, hJ, hJ0⟩ (lt_of_le_of_ne hJS hne')
-
-theorem exists_iso_of_le_iSup {A : Type*} [Group A] [MulDistribMulAction A Q] {ι : Type*}
-    {S : ι → Subgroup Q} (hS : ∀ i, XMod.IsIrr A (S i)) {V : Subgroup Q} (hV : XMod.IsIrr A V)
-    (hle : V ≤ ⨆ i, S i) : ∃ i, XMod.Iso A V (S i) := by
-  have hinv : ∀ i, XMod.IsInv A (S i) := fun i => (hS i).1
-  have hP : XMod.IsInv A (⨆ i, S i) := XMod.isInv_iSup hinv
-  have h1 : XMod.toSubmod hV.1 ≤ ⨆ i, XMod.toSubmod (hinv i) := by
-    rw [← XMod.toSubmod_iSup hinv]
-    exact (XMod.toSubmod_le_iff (hL := hV.1) (hL' := hP)).2 hle
-  rw [← sSup_range] at h1
-  have hsimple : ∀ m : ↥(Set.range fun i => XMod.toSubmod (hinv i)),
-      IsSimpleModule ↥(XMod.opRing A Q) ↥(m : Submodule ↥(XMod.opRing A Q) (Additive Q)) := by
-    rintro ⟨_, i, rfl⟩
-    exact (XMod.isIrr_iff (hinv i)).1 (hS i)
-  have hVs : IsSimpleModule ↥(XMod.opRing A Q) ↥(XMod.toSubmod hV.1) := (XMod.isIrr_iff hV.1).1 hV
-  obtain ⟨S', ⟨i, rfl⟩, ⟨e⟩⟩ := Submodule.linearEquiv_of_le_sSup (XMod.toSubmod hV.1) _ h1
-  exact ⟨i, (XMod.iso_iff hV.1 (hinv i)).2 ⟨e⟩⟩
 
 @[expose] def isoSum (Λ : Subgroup Γ) (V : Subgroup Q) : Subgroup Q :=
   ⨆ (g : Γ) (_ : XMod.Iso ↥Λ (g • V) V), g • V
@@ -298,7 +283,7 @@ theorem count_nonswap [Finite Q] (hQ : ∀ q : Q, q ^ 2 = 1) {Λ : Subgroup Γ}
   have hA'p : IsPGroup 2 A' := hA.map _
   have hA'V : ∀ a ∈ A', a • V = V := by
     intro a ha
-    rw [mem_conjMap, inv_inv] at ha
+    rw [mem_map_conj_iff', inv_inv] at ha
     have h1 := hAtV _ ha
     rw [smul_smul, show t * a * t⁻¹ * t = t * a by group, mul_smul] at h1
     have h2 := congrArg (fun S : Subgroup Q => t⁻¹ • S) h1
@@ -313,7 +298,7 @@ theorem count_nonswap [Finite Q] (hQ : ∀ q : Q, q ^ 2 = 1) {Λ : Subgroup Γ}
   rw [hkk] at hk2'
   have hAA : A'.map (MulAut.conj t).toMonoidHom = A := by
     rw [hA'def]
-    have := map_conj_inv_conj A t
+    have := conj_inv_conj A t
     exact this
   have e1 : nB A (t • isoSum Λ V) = nB A' (isoSum Λ V) := by
     rw [← nB_smul A' t (isoSum Λ V), hAA]

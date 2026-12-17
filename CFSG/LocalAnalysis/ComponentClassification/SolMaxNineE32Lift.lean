@@ -79,7 +79,7 @@ theorem exists_normalizing [Finite X] (hφ : Function.Surjective φ)
 
 omit F in
 theorem cycleType_of_involution {σ : Perm (Fin 9)} (h2 : σ * σ = 1) :
-    σ.cycleType = Multiset.replicate (σ.support.card / 2) 2 := by
+    σ.cycleType = Multiset.replicate (σ.supportFinset.card / 2) 2 := by
   have hall : ∀ x ∈ σ.cycleType, x = 2 := by
     intro x hx
     have hord : orderOf σ ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq, h2])
@@ -95,10 +95,10 @@ theorem cycleType_of_involution {σ : Perm (Fin 9)} (h2 : σ * σ = 1) :
   omega
 
 omit F in
-theorem exists_conj_mW {σ : Perm (Fin 9)} (h2 : σ * σ = 1) (h8 : σ.support.card = 8) :
+theorem exists_conj_mW {σ : Perm (Fin 9)} (h2 : σ * σ = 1) (h8 : σ.supportFinset.card = 8) :
     ∃ c : Perm (Fin 9), c ∈ alternatingGroup (Fin 9) ∧ c * σ * c⁻¹ = encPerm mW := by
   have hm2 : encPerm mW * encPerm mW = 1 := by decide
-  have hm8 : (encPerm mW).support.card = 8 := by decide
+  have hm8 : (encPerm mW).supportFinset.card = 8 := by decide
   have hconj : IsConj σ (encPerm mW) := by
     rw [Perm.isConj_iff_cycleType_eq, cycleType_of_involution h2, cycleType_of_involution hm2,
       h8, hm8]
@@ -117,7 +117,7 @@ theorem exists_conj_mW {σ : Perm (Fin 9)} (h2 : σ * σ = 1) (h8 : σ.support.c
         swap 0 1 * (c * σ * c⁻¹) * (swap 0 1)⁻¹ by group, hc, hcomm]
 
 theorem exists_conj_coord [Finite X] (hφ : Function.Surjective φ) {s : X} (hs : s ∈ H)
-    (hs2 : s * s = 1) (h8 : ((φ ⟨s, hs⟩).1 : Perm (Fin 9)).support.card = 8) :
+    (hs2 : s * s = 1) (h8 : ((φ ⟨s, hs⟩).1 : Perm (Fin 9)).supportFinset.card = 8) :
     ∃ c ∈ H, c * s * c⁻¹ = F.κ (Multiplicative.ofAdd mW) ∨
       c * s * c⁻¹ = F.κ (Multiplicative.ofAdd sW) := by
   set σ : Perm (Fin 9) := ((φ ⟨s, hs⟩).1 : Perm (Fin 9)) with hσ

@@ -12,6 +12,8 @@ import CFSG.LocalAnalysis.RankThreeUC.TheoremDResidual
 import CFSG.LocalAnalysis.RankThreeUC.TheoremDSolvableQuotient
 public import CFSG.LocalAnalysis.RankThreeUC.CoreWitness
 import CFSG.Quasithin.Background.C118NoOuter
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -83,7 +85,7 @@ theorem ffGroupStepGen {M T : Subgroup G} (hF : CharTwo M) (hT : IsSylowTwoOf T 
   have hVM : conjClosure (quasithinOmegaOneCenter T) M ≤ M :=
     hle.trans (inf_le_left.trans (CFSG.LieType.BorelTits.pCoreOf_le 2 M))
   have hVT : conjClosure (quasithinOmegaOneCenter T) M ≤ T :=
-    hle.trans (inf_le_left.trans (B6.pCoreOf_two_le_of_isSylowTwoOf hT))
+    hle.trans (inf_le_left.trans (Quasithin.pCoreOf_le_of_isSylowTwoOf hT))
   have hBJ : autI hU (baum T) ≤ autI hU (thompsonJ M) :=
     autI_baum_le_autI_thompsonJ hMN hT hVT hfam hJM (thompsonJ_le_thompsonJ_of_isSylowTwoOf hT)
       hperm
@@ -110,23 +112,23 @@ theorem exists_ffPairData_gen (hN : NoXBlockFor G) {M T : Subgroup G} (hM : GLBI
     intro h
     apply twoLocal_pCoreOf_ne_bot hM.1
     rw [eq_bot_iff, ← h]
-    exact B6.pCoreOf_two_le_of_isSylowTwoOf hT
+    exact Quasithin.pCoreOf_le_of_isSylowTwoOf hT
   obtain ⟨C₁, C₂, h1, h1Z, h1char, h2, h2B, h2char, hall⟩ := theoremC118 G T hT.2.1 hT1
   have hZV : quasithinOmegaOneCenter T ≤ conjClosure (quasithinOmegaOneCenter T) M :=
     le_conjClosure _ M
-  have hC₁T : C₁ ≤ T := h1Z.trans (C1GN.omegaOneCenterOf_le_self T)
+  have hC₁T : C₁ ≤ T := h1Z.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le T)
   have hC₂T : C₂ ≤ baum T := h2B
   have hC₁B : C₁ ≤ baum T := h1Z.trans (C1GN.omegaOneCenterOf_le_baum T)
   refine ⟨C₁, C₂, h1, hT.2.1.to_le hC₁T, h2, hT.2.1.to_le (h2B.trans (C1GN.baum_le T)), ?_, ?_,
     ?_, ?_, ?_⟩
-  · exact (normalizer_le_normalizer_of_characteristic_subgroupOf hC₁T h1char)
+  · exact (CFSG.Quasithin.normalizer_le_normalizer_of_characteristic_subgroupOf hC₁T h1char)
   · exact (normalizer_le_normalizer_baum T).trans
-      (normalizer_le_normalizer_of_characteristic_subgroupOf hC₂T h2char)
+      (CFSG.Quasithin.normalizer_le_normalizer_of_characteristic_subgroupOf hC₂T h2char)
   · intro x hx
     have hxc : ∀ c ∈ C₁, c * x = x * c := fun c hc =>
       Subgroup.mem_centralizer_iff.1 hx.1 c (hZV (h1Z hc))
     exact Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 hxc)
-  · exact fun x hx => normalizer_le_normalizer_of_characteristic_subgroupOf hC₂T h2char hx.2
+  · exact fun x hx => CFSG.Quasithin.normalizer_le_normalizer_of_characteristic_subgroupOf hC₂T h2char hx.2
   · intro L hL
     obtain ⟨H₀, hHM, hHL, hH3, hGcl, hblock⟩ :=
       ffGroupStepGen hF hT hU I hMN hcard hJM hSyl hperm hfam L hL
@@ -250,12 +252,12 @@ theorem IsWitnessGen.normalizer_le_of_threeConstrained_three (hHup : KFactHupper
   obtain ⟨C₁, C₂, hdat⟩ :=
     exists_ffPairData_gen hX hw.maxLocal hF hT' hU' I hMN' hcard hJM hSyl hperm hfam
   obtain ⟨hle, -, -⟩ := conjClosure_isTwoReducedIn_of_charTwo hT' hF (le_refl _)
-  have hVT : V ≤ T := hle.trans (inf_le_left.trans (B6.pCoreOf_two_le_of_isSylowTwoOf hT'))
+  have hVT : V ≤ T := hle.trans (inf_le_left.trans (Quasithin.pCoreOf_le_of_isSylowTwoOf hT'))
   have hBS : autI hU' (baum T) ≤ autI hU' (thompsonJ M) :=
     autI_baum_le_autI_thompsonJ hMN' hT' hVT hfam hJM (thompsonJ_le_thompsonJ_of_isSylowTwoOf hT')
       hperm
   have hSylB : IsSylowTwoOf (autI hU' (baum T)) (autI hU' (thompsonJ M)) :=
-    isSylowTwoOf_of_le_of_le hSyl (autI_mono hU' (thompsonJ_le_baum T)) hBS
+    H13.F431.D4q.StdLoc.syl_of_le hSyl (autI_mono hU' (C1GN.thompsonJ_le_baum T)) hBS
       (isPGroup_autI hU' (hT'.2.1.to_le (C1GN.baum_le T)))
   have hcyc : ∀ C : Subgroup G, C ≠ ⊥ → IsPGroup 2 C →
       Subgroup.normalizer (T : Set G) ≤ Subgroup.normalizer (C : Set G) →
@@ -285,47 +287,6 @@ theorem normalizer_le_of_threeConstrained_three (hHup : KFactHuppertProductThree
     (hX (setting_of_rankThreeUC hS hUC)) hS.toGen (IsWitnessPrime.of_mem_sigmaA hS hp P) hw.toGen
     hT hJe hcon
 
-private theorem pow_eq_one_of_mem_iSup_comm {Ω : Type*} [Group Ω] (n : ℕ)
-    (𝓕 : Finset (Subgroup Ω)) (hn : ∀ H ∈ 𝓕, ∀ x ∈ H, x ^ n = 1)
-    (hc : ∀ H ∈ 𝓕, ∀ H' ∈ 𝓕, H ≠ H' → ∀ a ∈ H, ∀ b ∈ H', a * b = b * a) :
-    ∀ x ∈ ⨆ H ∈ 𝓕, H, x ^ n = 1 := by
-  classical
-  induction 𝓕 using Finset.induction_on with
-  | empty =>
-    intro x hx
-    have : (⨆ H ∈ (∅ : Finset (Subgroup Ω)), H) = ⊥ := by simp
-    rw [this, Subgroup.mem_bot] at hx
-    rw [hx, one_pow]
-  | insert H₀ 𝓕 hH₀ ih =>
-    intro x hx
-    rw [Finset.iSup_insert] at hx
-    have hn' : ∀ H ∈ 𝓕, ∀ x ∈ H, x ^ n = 1 := fun H hH => hn H (Finset.mem_insert_of_mem hH)
-    have hc' : ∀ H ∈ 𝓕, ∀ H' ∈ 𝓕, H ≠ H' → ∀ a ∈ H, ∀ b ∈ H', a * b = b * a :=
-      fun H hH H' hH' => hc H (Finset.mem_insert_of_mem hH) H' (Finset.mem_insert_of_mem hH')
-    have hK : (⨆ H ∈ 𝓕, H) ≤ Subgroup.centralizer (H₀ : Set Ω) := by
-      refine iSup₂_le fun H hH b hb => ?_
-      rw [Subgroup.mem_centralizer_iff]
-      intro a ha
-      have hne : H₀ ≠ H := fun h => hH₀ (h ▸ hH)
-      exact hc H₀ (Finset.mem_insert_self _ _) H (Finset.mem_insert_of_mem hH) hne a ha b hb
-    have hnorm : (⨆ H ∈ 𝓕, H) ≤ Subgroup.normalizer (H₀ : Set Ω) :=
-      hK.trans (Subgroup.centralizer_le_normalizer _)
-    have hx' : x ∈ ((H₀ ⊔ ⨆ H ∈ 𝓕, H : Subgroup Ω) : Set Ω) := hx
-    rw [Subgroup.coe_mul_of_right_le_normalizer_left H₀ _ hnorm] at hx'
-    obtain ⟨h, hh, k, hk, rfl⟩ := hx'
-    have hcomm : Commute h k := Subgroup.mem_centralizer_iff.1 (hK hk) h hh
-    rw [hcomm.mul_pow, hn H₀ (Finset.mem_insert_self _ _) h hh, ih hn' hc' k hk, one_mul]
-
-private theorem pow_six_of_actsAsNaturalL2_aux {W : Type*} [CommGroup W]
-    {L : Subgroup (MulAut W)} {U : Subgroup W} (hN : CFSG.Quasithin.ActsAsNaturalL2 L U) :
-    ∀ x ∈ L, x ^ 6 = 1 := by
-  obtain ⟨e, -, -⟩ := hN
-  have h6 : ∀ g : Matrix.SpecialLinearGroup (Fin 2) (ZMod 2), g ^ 6 = 1 := by decide
-  intro x hx
-  have h1 : e (⟨x, hx⟩ ^ 6) = 1 := by rw [map_pow]; exact h6 _
-  have h2 : (⟨x, hx⟩ : ↥L) ^ 6 = 1 := e.injective (by rw [h1, map_one])
-  exact congrArg Subtype.val h2
-
 omit [Finite G] in
 theorem pow_six_mem_centralizer_of_thompsonJ_ff {H T V : Subgroup G}
     (hFF : FFConclusion H T V) :
@@ -336,8 +297,8 @@ theorem pow_six_mem_centralizer_of_thompsonJ_ff {H T V : Subgroup G}
   have hxN : x ∈ Subgroup.normalizer (V : Set G) := hHN (CFSG.Quasithin.thompsonJ_le_self H hx)
   have hconv := CFSG.Quasithin.convI_mem_autI hU hx hxN
   rw [hN] at hconv
-  have h6 := pow_eq_one_of_mem_iSup_comm 6 I
-    (fun L hL => pow_six_of_actsAsNaturalL2_aux (hnat L hL)) hcomm _ hconv
+  have h6 := pow_eq_one_of_mem_iSup 6 I
+    (fun L hL => pow_six_of_actsAsNaturalL2 (hnat L hL)) hcomm _ hconv
   have h7 : CFSG.Quasithin.convI hU ((⟨x, hxN⟩ : Subgroup.normalizer (V : Set G)) ^ 6) = 1 := by
     rw [map_pow]
     exact h6
@@ -411,3 +372,19 @@ theorem normalizer_le_of_threeConstrained (hHup : KFactHuppertProductThree) (hI5
 end Generic
 
 end CFSG.LocalAnalysis.RankThreeUC
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15.false_of_A8_L5_aux
+
+public theorem pCore_two_quotient_eq_bot {G : Type} [Group G] [Finite G] :
+    CFSG.pCore 2 (G ⧸ CFSG.pCore 2 G) = ⊥ := by
+  have key : ∀ (K : Subgroup G) [K.Normal], K = CFSG.primeSetCore {2} G →
+      CFSG.pCore 2 (G ⧸ K) = ⊥ := by
+    intro K _ hK
+    subst hK
+    rw [← CFSG.primeSetCore_singleton_eq_pCore Nat.prime_two]
+    exact CFSG.primeSetCore_quotient_primeSetCore_eq_bot _
+  exact key _ (CFSG.primeSetCore_singleton_eq_pCore Nat.prime_two).symm
+
+end CFSG.LocalAnalysis.RankThreeUC.S15.false_of_A8_L5_aux

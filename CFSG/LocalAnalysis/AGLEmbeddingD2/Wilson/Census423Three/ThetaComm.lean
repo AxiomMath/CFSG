@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res2ProofTools
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -16,14 +18,14 @@ theorem fixes_of_mem_theta (hZ : Subgroup.center X = ⊥) {Y : Subgroup (MulAut 
     {b₀ : X} {b : Y} (hb : (b : MulAut X) = MulAut.conj b₀) {q : Y}
     (hq : q ∈ inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer ({b} : Set Y))) :
     (q : MulAut X) b₀ = b₀ := by
-  have hinj := conj_injective_of_center hZ
-  have hqC : q ∈ Subgroup.centralizer ({b} : Set Y) := inSubgroup_theta_le _ hq
+  have hinj := conj_inj_of_center_bot hZ
+  have hqC : q ∈ Subgroup.centralizer ({b} : Set Y) := Sec6.theta_le _ hq
   have h1 := Subgroup.mem_centralizer_singleton_iff.mp hqC
   have h2 : (q : MulAut X) * (b : MulAut X) = (b : MulAut X) * (q : MulAut X) :=
     congrArg Subtype.val h1
   rw [hb] at h2
   have h3 : MulAut.conj ((q : MulAut X) b₀) = MulAut.conj b₀ := by
-    rw [← mulAut_mul_conj_mul_inv, h2, mul_inv_cancel_right]
+    rw [← mul_conj_mul_inv, h2, mul_inv_cancel_right]
   exact hinj h3
 
 theorem mem_theta_of_mem_theta (hZ : Subgroup.center X = ⊥) {Y : Subgroup (MulAut X)}
@@ -33,7 +35,7 @@ theorem mem_theta_of_mem_theta (hZ : Subgroup.center X = ⊥) {Y : Subgroup (Mul
     {c : X} (hc : c ∈ Subgroup.centralizer ({b₀} : Set X)) :
     (q : MulAut X) c * c⁻¹ ∈
       inSubgroup (aschbacherSolvableCore 3) (Subgroup.centralizer ({b₀} : Set X)) := by
-  have hinj := conj_injective_of_center hZ
+  have hinj := conj_inj_of_center_bot hZ
   set C := Subgroup.centralizer ({b} : Set Y) with hC
   set Q := inSubgroup (aschbacherSolvableCore 3) C with hQ
   have hγ : ∀ x ∈ Subgroup.centralizer ({b₀} : Set X),
@@ -102,7 +104,7 @@ theorem mem_theta_of_mem_theta (hZ : Subgroup.center X = ⊥) {Y : Subgroup (Mul
       simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv]
       change (q : MulAut X) * (MulAut.conj c * (q : MulAut X)⁻¹ * (MulAut.conj c)⁻¹) =
         MulAut.conj w
-      rw [hw, map_mul, map_inv, ← mulAut_mul_conj_mul_inv]
+      rw [hw, map_mul, map_inv, ← mul_conj_mul_inv]
       group
     · rw [Subgroup.mem_centralizer_singleton_iff] at hc
       show w ∈ Subgroup.centralizer ({b₀} : Set X)

@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.OrthCubeM2
 public import CFSG.LieType.SeitzGeneration.OrthEx
 public import CFSG.LieType.SeitzGeneration.OrthLow
+import CFSG.Mathlib.Algebra.Ring.Defs
 
 public noncomputable section
 
@@ -340,15 +341,6 @@ end Sandwich
 section Elliptic
 
 variable {K : Type} [Field K]
-
-theorem one_add_pow_of_mul_self {R : Type*} [Ring R] {N : R} (hN : N * N = 0) (n : ℕ) :
-    (1 + N) ^ n = 1 + n • N := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ, ih, add_mul, one_mul, mul_add, mul_one, smul_mul_assoc, hN, smul_zero, add_zero,
-      succ_nsmul]
-    abel
 
 theorem trace_sq_ne_zero [Finite K] {p : ℕ} (hp : p.Prime) (hpK : (p : K) ≠ 0)
     (hpq : ¬ p ∣ Nat.card K - 1) {x : Matrix (Fin 2) (Fin 2) K} (hdet : x.det = 1)

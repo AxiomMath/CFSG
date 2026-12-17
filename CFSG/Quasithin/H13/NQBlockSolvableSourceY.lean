@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.NQBlockStrictCore
 public import CFSG.Quasithin.H13.NQTermContainedCritical
 public import CFSG.RankThree.PartTwo.Sec18.Tools
 public import CFSG.LocalAnalysis.SteinbergCEFaithfulPerfectInclusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -40,7 +43,7 @@ theorem normalizer_le_normalizer_nqOddPart (E : Subgroup G) :
       exact hxo
     exact hle hy
   intro g hg
-  exact mem_normalizer_of_conj_mem (key g hg) fun y hy => by
+  exact mem_normalizer_of_both (key g hg) fun y hy => by
     have := key g⁻¹ (inv_mem hg) y hy
     rwa [inv_inv] at this
 
@@ -277,7 +280,7 @@ theorem allComponentsContainedSolvableSourceY_of (hsc : DifferentMaxTwoLocalStri
     have := hDc
     have : D'.Characteristic := characteristic_of_characteristic_of_characteristic
     infer_instance
-  have hHE : H ≤ normalizer (E : Set G) := le_normalizer_map_of_normal (hD'n.comap π)
+  have hHE : H ≤ normalizer (E : Set G) := le_normalizer_map_subtype_of_normal (hD'n.comap π)
   have hHY : H ≤ normalizer (Y : Set G) := hHE.trans (normalizer_le_normalizer_nqOddPart E)
   have hYn : (Y.subgroupOf H).Normal := (normal_subgroupOf_iff_le_normalizer hYH).mpr hHY
   have hPT : pCoreOf 2 H ≤ T := QuasithinUnique.EscapingLocal.pCoreOf_le_of_isSylowTwoOf
@@ -319,7 +322,7 @@ theorem allComponentsContainedSolvableSourceY_of (hsc : DifferentMaxTwoLocalStri
         ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H).to_le inf_le_right)
       rw [normal_subgroupOf_iff_le_normalizer inf_le_left]
       intro y hy
-      exact mem_normalizer_inf (le_normalizer hy)
+      exact mem_normalizer_inf_of_mem (le_normalizer hy)
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H (hYH hy))
   have hZY : ⁅quasithinOmegaOneCenter T, Y⁆ ≠ ⊥ := by
     intro h0
@@ -338,18 +341,18 @@ theorem allComponentsContainedSolvableSourceY_of (hsc : DifferentMaxTwoLocalStri
     exact ⟨⟨y, mem_subgroupOf.mp hy⟩, Subtype.ext rfl⟩
   have hker : ψ.ker = CFSG.pCore 2 ↥Y := by
     ext y
-    rw [MonoidHom.mem_ker, mem_pCore_iff_mem_pCoreOf, hqYeq]
+    rw [MonoidHom.mem_ker, szN4_mem_pCore_iff, hqYeq]
     constructor
     · intro hy
       have h1 : ψ₀ y = 1 := congrArg Subtype.val hy
       rw [hψ₀def, MonoidHom.comp_apply, hπdef, ← MonoidHom.mem_ker, QuotientGroup.ker_mk',
-        mem_pCore_iff_mem_pCoreOf] at h1
+        szN4_mem_pCore_iff] at h1
       exact mem_inf.mpr ⟨y.2, h1⟩
     · intro hy
       apply Subtype.ext
       change ψ₀ y = 1
       rw [hψ₀def, MonoidHom.comp_apply, hπdef, ← MonoidHom.mem_ker, QuotientGroup.ker_mk',
-        mem_pCore_iff_mem_pCoreOf]
+        szN4_mem_pCore_iff]
       exact (mem_inf.mp hy).2
   have eD : ↥D ≃* ↥D' := D.equivMapOfInjective _ (CFSG.pCore r Γ).subtype_injective
   have e : ↥Y ⧸ CFSG.pCore 2 ↥Y ≃* ↥D :=

@@ -4,6 +4,8 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84F3E1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84F4Cl
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84F8G
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,22 +14,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem sec8t84g_isPGroup_of_sq {g : G} (hg : g * g = 1) : IsPGroup 2 ↥(zpowers g) := by
-  have h2 : g ^ 2 = 1 := by rw [pow_two]; exact hg
-  rcases (Nat.dvd_prime Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one h2) with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h]; rfl)
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h]; rfl)
-
-omit [Finite G] in
-theorem sec8t84g_map_conj_mul (g h : G) (X : Subgroup G) :
-    X.map (MulAut.conj (g * h)).toMonoidHom =
-      (X.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
 
 omit [Finite G] in
 theorem sec8t84g_map_E8 {T A : Subgroup G} {δ : G} (hδ : δ ∈ normalizer (T : Set G))
@@ -97,7 +83,7 @@ theorem sec8t84g_gamma_sq_eq_one (D : Sec8T84TData G t E T T1 T2 V1 V2 F1 F2)
   have hsqmap : ∀ X : Subgroup G, (X.map (MulAut.conj γ).toMonoidHom).map
       (MulAut.conj γ).toMonoidHom = X.map (MulAut.conj t).toMonoidHom := by
     intro X
-    rw [← sec8t84g_map_conj_mul, hγγ]
+    rw [← swap_map_conj_mul, hγγ]
   have h1 := sec8t84_VF2_conj D
   have hAB := (sec8t84_four_distinct D).2.2.2.2
   rcases sec8t84g_perm_E12 D hE8 hT hγ hγ2 hγT with ⟨hA, hB⟩ | ⟨hA, hB⟩
@@ -129,11 +115,11 @@ theorem sec8t84g_gamma_fp (D : Sec8T84TData G t E T T1 T2 V1 V2 F1 F2) (hE8 : Is
         _ = γ * (γ * t) * t := by rw [hcomm]
         _ = (γ * γ) * (t * t) := by simp only [mul_assoc]
         _ = 1 := by rw [hsq1, D.t_sq, mul_one]
-    obtain ⟨h1, h2⟩ := sec8t84_gamma_swaps D hE8 hT hγt (sec8t84g_isPGroup_of_sq hγt2) hγtT
+    obtain ⟨h1, h2⟩ := sec8t84_gamma_swaps D hE8 hT hγt (isPGroup_zpowers_of_mul_self hγt2) hγtT
     refine ⟨γ * t, Or.inr rfl, hγt, hγtT, hγt2, ?_, h1, h2, ?_, ?_⟩
     · rw [← mul_assoc, ← hcomm]
-    · rw [sec8t84g_map_conj_mul, sec8t84_VF2_conj D, hB]
-    · rw [sec8t84g_map_conj_mul, sec8t84_FV2_conj D, hA]
+    · rw [swap_map_conj_mul, sec8t84_VF2_conj D, hB]
+    · rw [swap_map_conj_mul, sec8t84_FV2_conj D, hA]
   ·
     obtain ⟨h1, h2⟩ := sec8t84_gamma_swaps D hE8 hT hγ hγ2 hγT
     exact ⟨γ, Or.inl rfl, hγ, hγT, hsq1, hcomm, h1, h2, hA, hB⟩

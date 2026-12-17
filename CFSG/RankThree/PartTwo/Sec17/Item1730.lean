@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec17.Item1729
 public import CFSG.RankThree.PartTwo.KFacts.KS17HJ
 public import CFSG.RankThree.PartTwo.Late.Transitivity
 public import CFSG.RankThree.PartTwo.Sec13.Naturality
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -35,12 +36,12 @@ theorem exists_conj_of_mem_reachE {A : Subgroup G}
     {B : Subgroup G} (hB : B ∈ reachE A) : ∃ g : G, B = A.map (MulAut.conj g).toMonoidHom := by
   obtain ⟨-, hpath⟩ := hB
   induction hpath with
-  | refl => exact ⟨1, (map_conj_one A).symm⟩
+  | refl => exact ⟨1, (LieType.Steinberg.map_conj_one A).symm⟩
   | @tail V B _ hVB ih =>
     obtain ⟨g, rfl⟩ := ih
     obtain ⟨-, hBE, F, hF, hFB⟩ := hVB
     have hAg : (A.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = A := by
-      rw [map_conj_map_conj, inv_mul_cancel, map_conj_one]
+      rw [map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one]
     have hF' : F.map (MulAut.conj g⁻¹).toMonoidHom ∈ omegaA A := by
       have := (mem_omegaA_map_conj_iff g⁻¹ (A := A.map (MulAut.conj g).toMonoidHom)).mpr hF
       rwa [hAg] at this
@@ -60,7 +61,7 @@ theorem exists_conj_of_mem_reachE {A : Subgroup G}
       rwa [hAg] at this)) _ hB'E hB'C
     refine ⟨g * x, ?_⟩
     have : B = (B.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
-      rw [map_conj_map_conj, mul_inv_cancel, map_conj_one]
+      rw [map_conj_map_conj, mul_inv_cancel, LieType.Steinberg.map_conj_one]
     rw [this, hx, map_conj_map_conj]
 
 theorem hypR_of_conj {A : Subgroup G} (hAT : A ∉ partTwoT G) (hch : Chosen136 A)

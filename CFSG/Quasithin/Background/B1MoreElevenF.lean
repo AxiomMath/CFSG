@@ -15,19 +15,6 @@ section FFTransport
 
 variable {W W' : Type*} [CommGroup W] [CommGroup W']
 
-theorem fixV_map_congr' (φ : W ≃* W') (X : Subgroup (MulAut W)) :
-    fixV (X.map (MulAut.congr φ).toMonoidHom) = (fixV X).map φ.toMonoidHom :=
-  fixV_map_congr_equiv φ X
-
-theorem isFFModule_map_congr' (φ : W ≃* W') {X : Subgroup (MulAut W)} (h : IsFFModule X) :
-    IsFFModule (X.map (MulAut.congr φ).toMonoidHom) :=
-  CFSG.Quasithin.E3.isFFModule_map_congr φ h
-
-theorem isFFModule_mono {X Y : Subgroup (MulAut W)} (hXY : X ≤ Y) (h : IsFFModule X) :
-    IsFFModule Y := by
-  obtain ⟨A, hAX, hrest⟩ := h
-  exact ⟨A, hAX.trans hXY, hrest⟩
-
 end FFTransport
 
 section Sec
@@ -135,7 +122,7 @@ theorem autSec_map_le {X : Subgroup (MulAut V)} {U : Subgroup V} {Ib Cb : Subgro
 theorem isFFModule_autSec_of_autSub {X : Subgroup (MulAut V)} {U : Subgroup V}
     {Ib Cb : Subgroup ↥U} (hCI : Cb ≤ Ib) (hFF : IsFFModule (autSec (autSub X U) Ib Cb)) :
     IsFFModule (autSec X (Ib.map U.subtype) (Cb.map U.subtype)) :=
-  isFFModule_mono (autSec_map_le hCI) (isFFModule_map_congr' (secEquiv U Ib Cb) hFF)
+  isFFModule_mono (autSec_map_le hCI) (SimsD1.TransMod.isFFModule_map_congr (secEquiv U Ib Cb) hFF)
 
 end Sec
 

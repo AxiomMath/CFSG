@@ -31,7 +31,7 @@ theorem k_L34OddCover_holds :
     · change CFSG.pCore 2 K ≤ CFSG.Open.pCoreOf 2 (Subgroup.center K)
       have hp : CFSG.pCore 2 K ≤ Subgroup.center K :=
         GL83.I243.Cover.pCore_le_center (p := 2) hq
-      refine CFSG.ClassicalGroups.PCoreSection.le_pCoreOf hp ?_
+      refine ASVolI.ChH.le_pCoreOf_of_isPGroup_normal hp ?_
         (CFSG.pCore_isPGroup (p := 2) (G := K))
       intro x hx y hy
       have hc : x * y * x⁻¹ = y := by
@@ -74,7 +74,7 @@ theorem k_L34OddCover_holds :
       exact h
     exact Odd.of_dvd_nat (by norm_num : Odd 3) hdvd
   exact ⟨F, hField, hFin,
-    @CFSG.LocalAnalysis.UniquenessCase.UC22.uc22pwlie_charP_two F hField hFin 2 hF2,
+    @HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' F hField hFin 2 hF2,
     α, hF4, hαsurj, hαker, hαodd⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719

@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.SteinbergCATrialityFixedNoSL2
 public import CFSG.LocalAnalysis.SteinbergSFReeTitsNoNormalSL2
 import CFSG.LocalAnalysis.EvenBN.GMSK.SL2Facts
 import CFSG.Blueprint.LieModelAPI
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -32,24 +34,13 @@ theorem fixedRoot_subgroupOf {D : Type*} [Group D] {n : ℕ} (hn : 2 ≤ n) {K :
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
   have := sl2_isSimpleGroup (two_eq_zero_of_card (by omega) hK) h4
-  obtain ⟨a, b, hab⟩ := sl2_exists_mul_ne (K := K)
+  obtain ⟨a, b, hab⟩ := exists_mul_ne_SL_two (k := K)
   exact ⟨e.isSimpleGroup, ⟨e.symm a, e.symm b, fun h => hab (e.symm.injective (by
     rw [map_mul, map_mul, h]))⟩, ⟨e⟩⟩
 
 theorem ne_one_and_sq_eq_one_of_orderOf_eq_two {G : Type*} [Monoid G] {α : G}
     (hα : orderOf α = 2) : α ≠ 1 ∧ α ^ 2 = 1 :=
   ⟨fun h => by rw [h, orderOf_one] at hα; omega, hα ▸ pow_orderOf_eq_one α⟩
-
-theorem congr_ne_one_and_sq_eq_one {G H : Type*} [Group G] [Group H] (ψ : G ≃* H)
-    {α : MulAut G} (hα : orderOf α = 2) :
-    MulAut.congr ψ α ≠ 1 ∧ MulAut.congr ψ α ^ 2 = 1 := by
-  rw [← MulEquiv.orderOf_eq (MulAut.congr ψ) α] at hα
-  exact ne_one_and_sq_eq_one_of_orderOf_eq_two hα
-
-theorem chevalleyExceptionalModel_of_lieModel {D : Type} [Group D] {t : StatedLieTag}
-    {m p f : ℕ} (ht : t ∈ chevalleyExceptionalTags) (h : LieModel D t m p f) :
-    m = 0 ∧ ChevalleyExceptionalModel D t p f :=
-  (CFSG.Blueprint.LieModel.chevalleyExceptional_iff ht).1 h
 
 theorem reeTitsModel_of_lieModel {D : Type} [Group D] {t : StatedLieTag} {m p f : ℕ}
     (ht : t ∈ reeTitsTags) (h : LieModel D t m p f) : m = 0 ∧ ReeTitsModel D t p f :=
@@ -68,7 +59,7 @@ theorem odd_G2_fixed_root_survivor
     (hSK : Nonempty (S ≃* Matrix.SpecialLinearGroup (Fin 2) K)) :
     n = 3 ∧ LieModel D .G2 0 3 1 := by
   obtain ⟨rfl, ⟨hp, hf, -⟩, F, _, _, hF, ⟨e⟩⟩ :=
-    chevalleyExceptionalModel_of_lieModel (by decide) hD
+    ComponentClassification.HarrisLit.T1.P58b.exc_model_of_lieModel (by decide) hD
   let ψ : D ≃* adjointGroup .G2 F :=
     e.trans ((QuotientGroup.quotientMulEquivOfEq
       CFSG.LieType.Chevalley.center_adjointGroup_eq_bot).trans QuotientGroup.quotientBot)
@@ -94,7 +85,7 @@ theorem odd_residual_exceptional_fixed_root_exclusion
     (hSK : Nonempty (S ≃* Matrix.SpecialLinearGroup (Fin 2) K)) : False := by
   have htE : t ∈ chevalleyExceptionalTags := by
     rcases ht with rfl | rfl | rfl | rfl | rfl <;> decide
-  obtain ⟨-, hCE⟩ := chevalleyExceptionalModel_of_lieModel htE hD
+  obtain ⟨-, hCE⟩ := ComponentClassification.HarrisLit.T1.P58b.exc_model_of_lieModel htE hD
   obtain ⟨hα1, hα2⟩ := ne_one_and_sq_eq_one_of_orderOf_eq_two hα
   obtain ⟨hSs, hSnab, ⟨eS⟩⟩ := fixedRoot_subgroupOf hn hK hSα hSK
   have : CharP K 2 := CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero
@@ -109,7 +100,7 @@ theorem triality_fixed_root_exclusion
     (hSn : (S.subgroupOf (α.toMonoidHom.eqLocus (MonoidHom.id D))).Normal)
     (hSK : Nonempty (S ≃* Matrix.SpecialLinearGroup (Fin 2) K)) : False := by
   obtain ⟨-, ⟨hp, hf, -⟩, F, _, _, hF, σ₀, hσ₀, ⟨e⟩⟩ :=
-    chevalleyExceptionalModel_of_lieModel (by decide) hD
+    ComponentClassification.HarrisLit.T1.P58b.exc_model_of_lieModel (by decide) hD
   let σ : F ≃+* F := RingEquiv.ofBijective σ₀
     ⟨σ₀.injective, Finite.surjective_of_injective σ₀.injective⟩
   have hσσ₀ : σ.toRingHom = σ₀ := RingHom.ext fun _ => rfl
@@ -138,7 +129,7 @@ theorem ree_tits_fixed_root_exclusion
   obtain ⟨hSs, hSnab, ⟨eS⟩⟩ := fixedRoot_subgroupOf hn hK hSα hSK
   have hDnab : ∃ a b : D, a * b ≠ b * a := by
     obtain ⟨φ⟩ := hSK
-    obtain ⟨a, b, hab⟩ := sl2_exists_mul_ne (K := K)
+    obtain ⟨a, b, hab⟩ := exists_mul_ne_SL_two (k := K)
     refine ⟨φ.symm a, φ.symm b, fun h => hab (φ.symm.injective (Subtype.ext ?_))⟩
     rw [map_mul, map_mul, Subgroup.coe_mul, Subgroup.coe_mul, h]
   exact (SymplecticFourStandard.Ree_Tits_involution_fixed_groups_have_no_normal_even_SL2

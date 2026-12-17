@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4D22
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -38,7 +41,7 @@ theorem conj_rightConjugate_eq_of_normalizes {K R' : Subgroup G} (hR' : IsSylowO
       rw [hcdef]; group
     rwa [e] at h3
   have hbot : R' ⊓ oddCoreIn K = ⊥ :=
-    eq_bot_of_isPGroup_of_odd (hR'.isPGroup.to_le inf_le_left)
+    eq_bot_of_two_group_odd (hR'.isPGroup.to_le inf_le_left)
       ((odd_card_oddCoreIn K).of_dvd_nat (card_dvd_of_le inf_le_right))
   have hcy : ∀ y ∈ R', c * y = y * c := by
     intro y hy
@@ -69,7 +72,7 @@ theorem rot_eq_of_le_isPGroup {K R₁ R₂ U₁ U₂ X : Subgroup G} (hR₁ : Is
   have hU₂eq : AschbacherTightEmbedding.rightConjugate U₁ o = U₂ :=
     hU₂.eq_of_isCyclic h1.le h1.isCyclic h1.relIndex_eq
   have hbot : X ⊓ oddCoreIn K = ⊥ :=
-    eq_bot_of_isPGroup_of_odd (hX.to_le inf_le_left)
+    eq_bot_of_two_group_odd (hX.to_le inf_le_left)
       ((odd_card_oddCoreIn K).of_dvd_nat (card_dvd_of_le inf_le_right))
   have hle : U₂ ≤ U₁ := by
     intro y hy
@@ -104,8 +107,8 @@ theorem mem_sec4W_of_mem_centralizer (hΩ : Assumption41 Ω) {S : Subgroup G}
     (htC : t ∈ centralizer (sec4W Ω S : Set G)) : t ∈ sec4W Ω S := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set W := sec4W Ω S with hWdef
-  obtain ⟨S', hS', hT₀S'⟩ := exists_isSylowOf_le hT₀.isPGroup (le_top : T₀ ≤ ⊤)
-  obtain ⟨k, -, hk⟩ := L26.IsSylowOf.exists_conj_mem hS hS'
+  obtain ⟨S', hS', hT₀S'⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hT₀.isPGroup (le_top : T₀ ≤ ⊤)
+  obtain ⟨k, -, hk⟩ := ABGTheoremB.V56.exists_mem_conj_of_isSylowOf hS hS'
   have hS'eq : S' = AschbacherTightEmbedding.rightConjugate S k⁻¹ := by
     ext x
     rw [mem_rightConjugate_iff, inv_inv, hk]
@@ -138,7 +141,7 @@ theorem commute_dBar_of_normalizes (H : Sec4Hyp Ω) {S : Subgroup G} (hS : IsSyl
   have hLt := hH L ⟨hL, T, hTL, hTW⟩
   have hd' := hTd.rightConjugate t
   have hT' : IsSylowOf 2 (AschbacherTightEmbedding.rightConjugate T t) L := by
-    have := isSylowOf_rightConjugate hTL (t : G)
+    have := FourEight.isSylowOf_rightConjugate' hTL (t : G)
     rwa [hLt] at this
   have e := bar_eq_of_same H hS hL hTL hT' hTW (rightConjugate_le_normalizer hTW t.2) hTd hd'
   calc (t : NBar (sec4W Ω S)) * d = t * ((t : NBar (sec4W Ω S))⁻¹ * d * t) := by rw [← e]
@@ -187,10 +190,10 @@ theorem MinCounter.exists_transfer (h22 : Asc76Lemma22) {S : Subgroup G} (hM : M
   have hR₁'W : AschbacherTightEmbedding.rightConjugate R₁ n ≤ normalizer (W : Set G) :=
     rightConjugate_le_normalizer hR₁W n.2
   have hKeq : AschbacherTightEmbedding.rightConjugate K₁ n = K₂ :=
-    eq_of_isBarOf H hS (hΩ.conj_mem K₁ hK₁ n) hK₂ (isSylowOf_rightConjugate hR₁ n) hR₂ hR₁'W
+    eq_of_isBarOf H hS (hΩ.conj_mem K₁ hK₁ n) hK₂ (FourEight.isSylowOf_rightConjugate' hR₁ n) hR₂ hR₁'W
       hR₂W hd' hd₂
   have hR₁' : IsSylowOf 2 (AschbacherTightEmbedding.rightConjugate R₁ n) K₂ := by
-    have := isSylowOf_rightConjugate hR₁ (n : G)
+    have := FourEight.isSylowOf_rightConjugate' hR₁ (n : G)
     rwa [hKeq] at this
   have hU₁W : U₁ ≤ W := rot_le_sec4W hΩ hS hK₁ hR₁ hU₁ hR₁W
   have hU₂W : U₂ ≤ W := rot_le_sec4W hΩ hS hK₂ hR₂ hU₂ hR₂W
@@ -262,8 +265,8 @@ theorem MinCounter.card_le_two_of_inv (h22 : Asc76Lemma22) {S : Subgroup G}
   have hΩ := hM.assumption
   have hMΩ := hMD.1
   have htP : IsPGroup 2 (zpowers t) :=
-    isPGroup_zpowers_of_pow_eq_one (n := 1) (by rw [pow_one, pow_two]; exact htt)
-  obtain ⟨V₁, hV₁, htV₁⟩ := exists_isSylowOf_le htP
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, pow_two]; exact htt)
+  obtain ⟨V₁, hV₁, htV₁⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le htP
     ((zpowers_le).mpr (mem_inf.mpr ⟨htJ, htM⟩) : zpowers t ≤ J ⊓ normalizer (M : Set G))
   have htV : t ∈ V₁ := htV₁ (mem_zpowers t)
   have hV₁1 : V₁ ≠ ⊥ := fun h => ht1 (mem_bot.mp (h ▸ htV))
@@ -290,7 +293,7 @@ theorem MinCounter.card_le_two_of_inv (h22 : Asc76Lemma22) {S : Subgroup G}
         exact hV₁R₁ htV
       obtain ⟨ρ, hρ, hρo⟩ := hU.exists_gen
       have hρU : ρ ∈ U := hρ ▸ mem_zpowers ρ
-      have hmem : o⁻¹ * ρ * o ∈ U₁ := hU₁eq ▸ conj_mem_rightConjugate hρU o
+      have hmem : o⁻¹ * ρ * o ∈ U₁ := hU₁eq ▸ AschbacherTheorem3.conj_mem_rightConjugate hρU o
       have h2 := conj_rightConjugate_eq_of_normalizes hR ho htM htR htR₁ (hU.le hρU)
       rw [hinv ρ hρU, htc _ hmem] at h2
       have h3 : ρ = ρ⁻¹ := mul_left_cancel (mul_right_cancel h2)
@@ -298,7 +301,7 @@ theorem MinCounter.card_le_two_of_inv (h22 : Asc76Lemma22) {S : Subgroup G}
       calc ρ * ρ = ρ * ρ⁻¹ := by rw [← h3]
         _ = 1 := mul_inv_cancel ρ
     · exact h2
-  obtain ⟨V', hV', hQV'⟩ := exists_isSylowOf_le hQ (le_inf hQJ hQM)
+  obtain ⟨V', hV', hQV'⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hQ (le_inf hQJ hQM)
   have hV'card : Nat.card V' = Nat.card V₁ := by rw [hV'.card_eq, hV₁.card_eq]
   calc Nat.card Q ≤ Nat.card V' := card_le_of_le hQV'
     _ = 2 := by rw [hV'card, hcard]
@@ -352,7 +355,7 @@ theorem MinCounter.false_of_situationH (h22 : Asc76Lemma22) {S : Subgroup G}
   have hJD : J ∉ omegaD Ω W := fun hJD =>
     htW' (mem_sec4W_of_mem_omegaD hΩ hM.twoNil hS hJD hT₀ hV₀ htV htW)
   have htP : IsPGroup 2 (zpowers t) :=
-    isPGroup_zpowers_of_pow_eq_one (n := 1) (by rw [pow_one, pow_two]; exact htt)
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, pow_two]; exact htt)
   have htWz : zpowers t ≤ normalizer (W : Set G) := (zpowers_le).mpr htW
   have htN : ∀ K ∈ omegaD Ω W, t ∈ normalizer (K : Set G) := fun K hK =>
     (rightConjugate_eq_self_iff K t).mp (hH K hK)
@@ -411,10 +414,10 @@ theorem MinCounter.false_of_situationH (h22 : Asc76Lemma22) {S : Subgroup G}
     ⟨U₂, hU₂, hz₂U, hz₂1, hz₂z₂⟩ he₁ he₂ hnc hxR hxU
   have hxW : x ∈ normalizer (W : Set G) := hR₁W hxR
   have hK₃D : AschbacherTightEmbedding.rightConjugate K₂ x ∈ omegaD Ω W :=
-    ⟨hΩ.conj_mem K₂ hK₂ x, _, isSylowOf_rightConjugate hR₂ x,
+    ⟨hΩ.conj_mem K₂ hK₂ x, _, FourEight.isSylowOf_rightConjugate' hR₂ x,
       rightConjugate_le_normalizer hR₂W hxW⟩
   have hz₃K : z₂ * z₁ ∈ AschbacherTightEmbedding.rightConjugate K₂ x :=
-    hx ▸ conj_mem_rightConjugate (hR₂.le (hU₂.le hz₂U)) x
+    hx ▸ AschbacherTheorem3.conj_mem_rightConjugate (hR₂.le (hU₂.le hz₂U)) x
   obtain ⟨R₃, hR₃, hR₃W, htR₃⟩ := hSyl _ hK₃D
   obtain ⟨U₃, hU₃⟩ := Assumption41.exists_rot hΩ hK₃D.1 hR₃
   have hW₁ : z₁ ∈ W := rot_le_sec4W hΩ hS hK₁ hR₁ hU₁ hR₁W hz₁U

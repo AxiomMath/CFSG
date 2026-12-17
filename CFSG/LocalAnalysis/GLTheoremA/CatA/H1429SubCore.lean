@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ZBase
 public import CFSG.LocalAnalysis.GLTheoremA.S3.ChevTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -9,18 +12,7 @@ namespace CFSG.LocalAnalysis.GLTheoremA.H1429Sub
 
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup mem_fixSubgroup)
-open CFSG.HardMathSupport.Dickson.I271 (fixSubgroup_congr coprime_ker_mulEquiv pSimpleEquiv)
-
-theorem congr_mem_range_conj_iff {S T : Type} [Group S] [Group T] (e : S ≃* T) (β : MulAut S) :
-    MulAut.congr e β ∈ (MulAut.conj : T →* MulAut T).range ↔
-      β ∈ (MulAut.conj : S →* MulAut S).range := by
-  constructor
-  · rintro ⟨t, ht⟩
-    refine ⟨e.symm t, (MulAut.congr e).injective ?_⟩
-    rw [CFSG.ComponentClassification.OuterAutomorphisms.congr_conj, MulEquiv.apply_symm_apply]
-    exact ht
-  · rintro ⟨s, rfl⟩
-    exact ⟨e s, (CFSG.ComponentClassification.OuterAutomorphisms.congr_conj e s).symm⟩
+open CFSG.HardMathSupport.Dickson.I271 (pSimpleEquiv)
 
 theorem orderOf_three_of_not_inner {S : Type} [Group S] {β : MulAut S} (hβ : β ^ 3 = 1)
     (hout : β ∉ (MulAut.conj : S →* MulAut S).range) : orderOf β = 3 := by
@@ -32,7 +24,7 @@ theorem component_transport {S T : Type} [Group S] [Finite S] [Group T] (ψ : S 
     (hI : GLAPComponent 3 (fixSubgroup β) I) :
     GLAPComponent 3 (fixSubgroup a) (I.map ψ.toMonoidHom) ∧
       Nonempty (PSimple 3 I ≃* PSimple 3 (I.map ψ.toMonoidHom)) := by
-  have hfix := fixSubgroup_congr ψ β
+  have hfix := kdc_fixSubgroup_congr ψ β
   rw [h] at hfix
   refine ⟨?_, ⟨pSimpleEquiv 3 (ψ.subgroupMap I)⟩⟩
   rw [hfix]
@@ -45,7 +37,7 @@ theorem eq_of_component {T : Type} [Group T] [Finite T] {C J I : Subgroup T} (hJ
   have hperf : ⁅I, I⁆ = I := glaPComponent_perfect hI
   have hIJ : I ≤ J :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.perfect_le_of_solvable_quotient hJC hsolv hIC hperf
-  have hsn : IsSubnormal I J := isSubnormal_of_le_of_le hI.2.1 hIJ hJC
+  have hsn : IsSubnormal I J := Quasithin.A3.subnormal_of_le_of_le hI.2.1 hIJ hJC
   rcases IsSubnormal.eq_bot_or_eq_of_isSimpleGroup hsn hJs with h0 | h0
   · exact absurd h0 (glaPComponent_ne_bot' hI)
   · exact h0
@@ -67,7 +59,7 @@ noncomputable def pSimple_equiv_self {T : Type} [Group T] [Finite T] {J : Subgro
   let e : PQuot 3 J ≃* ↥J := (QuotientGroup.quotientMulEquivOfEq h1).trans QuotientGroup.quotientBot
   haveI : IsSimpleGroup (PQuot 3 J) := e.isSimpleGroup
   have hZ : Subgroup.center (PQuot 3 J) = ⊥ := by
-    refine CFSG.LocalAnalysis.GLTheoremA.chev_center_eq_bot_of_simple_nonabelian ?_
+    refine GorensteinWalter.Helpers.center_eq_bot_of_noncommutative ?_
     obtain ⟨x, y, hxy⟩ := hnc
     exact ⟨e.symm x, e.symm y, fun h' => hxy (by simpa using congrArg e h')⟩
   exact (QuotientGroup.quotientMulEquivOfEq hZ).trans (QuotientGroup.quotientBot.trans e)
@@ -143,7 +135,7 @@ theorem finish_classical_card {T : Type} [Group T] {t : StatedLieTag} {n a : ℕ
 theorem finish_classical {T : Type} [Group T] {t : StatedLieTag} {n a : ℕ}
     (hm : StatedClassicalModel T t n 3 a) (hU : catalogIs T S9.isU4two) :
     t = .PSp ∧ n = 2 ∧ a = 1 :=
-  finish_classical_card hm (I1431Z.card_eq_of_u4two hU)
+  finish_classical_card hm (CatB.U48.card_of_isU4two hU)
 
 end CFSG.LocalAnalysis.GLTheoremA.H1429Sub
 

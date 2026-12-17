@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.F112WLocal
 public import CFSG.Quasithin.Background.F6Basic
 public import CFSG.Quasithin.Recognition.F112WSetup
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -115,7 +116,7 @@ theorem commutator_conjClosure_self (hyp : AmalgamHypV G₀ G₁ G₂ T V) (hS :
 
 theorem sup_oTwoUpper_eq_of_isSylowTwoOf {H T : Subgroup G} (hT : IsSylowTwoOf T H) :
     T ⊔ oTwoUpper H = H := by
-  rw [← F6.twoResidual_eq_oTwoUpper]
+  rw [← H13.twoResidual_eq_oTwoUpper_bridge]
   exact sup_twoResidual_eq hT
 
 theorem commutator_V_oTwoUpper_ne_bot (hyp : AmalgamHypV G₀ G₁ G₂ T V) (hV : V ≠ ⊥) :

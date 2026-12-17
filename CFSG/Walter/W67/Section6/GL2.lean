@@ -3,6 +3,9 @@ module
 public import CFSG.Adapters.FrobeniusKernel
 public import CFSG.Walter.W67.Section5.Sylow52
 public import CFSG.Walter.JRFacts
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -30,9 +33,9 @@ theorem four_dvd_of_involutions {A : Subgroup Γ} {a b : Γ} (ha : a ∈ A) (hb 
     intro x hx
     obtain ⟨hxa, hxb⟩ := Subgroup.mem_inf.mp hx
     rw [Subgroup.mem_bot]
-    rcases CFSG.Walter.eq_one_or_eq_of_mem_zpowers ha2 hxa with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements ha2 hxa with h | h
     · exact h
-    rcases CFSG.Walter.eq_one_or_eq_of_mem_zpowers hb2 hxb with h' | h'
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hb2 hxb with h' | h'
     · exact h'
     exact absurd (h.symm.trans h') hne
   have h := Sec52.card_sup_mul_card_inf hN
@@ -238,14 +241,6 @@ theorem eq_one_of_pow_r {A : Subgroup (GL (Fin 2) (ZMod r))} (hA : Nat.Coprime r
   have h2 : orderOf a ∣ Nat.card A := Subgroup.orderOf_dvd_natCard A ha
   exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hA) h2)
 
-theorem two_ne_zero' (hr2 : r ≠ 2) : (2 : ZMod r) ≠ 0 := by
-  intro h
-  have h2 : ((2 : ℕ) : ZMod r) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h2
-  rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h | h
-  · exact (Fact.out : r.Prime).one_lt.ne' h
-  · exact hr2 h
-
 theorem diag_of_coprime (hr2 : r ≠ 2) {A : Subgroup (GL (Fin 2) (ZMod r))}
     (hA : Nat.Coprime r (Nat.card A)) (hA2 : (Nat.card A).factorization 2 ≤ 1)
     {t δ : GL (Fin 2) (ZMod r)} (htA : t ∈ A) (hδA : δ ∈ A)
@@ -254,7 +249,7 @@ theorem diag_of_coprime (hr2 : r ≠ 2) {A : Subgroup (GL (Fin 2) (ZMod r))}
     {k : ZMod r} (hδ00 : ent δ 0 0 = 1) (hδ01 : ent δ 0 1 = 0) (hδ10 : ent δ 1 0 = 0)
     (hδ11 : ent δ 1 1 = k) (hk : k ≠ 1) (hδo : Odd (orderOf δ)) :
     ∀ a ∈ A, ent a 0 1 = 0 ∧ ent a 1 0 = 0 := by
-  have h2ne := two_ne_zero' hr2
+  have h2ne := two_ne_zero_of_ne_two hr2
   set e := ent t 1 1 with he
   have he2 : e * e = 1 := by linear_combination (e - 1) * ht11
   have he1 : e ≠ 1 := by

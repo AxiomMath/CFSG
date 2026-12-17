@@ -2,6 +2,9 @@ module
 
 public import CFSG.Sporadic.SuzOddCore.ThreeLocalD
 public import CFSG.Sporadic.SuzOddCore.OddCoreLines
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -28,7 +31,7 @@ theorem orderOf_cbar :
 
 theorem orderOf_conj3 {G : Type*} [Group G] (u x : G) (hx : orderOf x = 3) :
     orderOf (u * x * u⁻¹) = 3 := by
-  rw [orderOf_conj_eq, hx]
+  rw [Monster.GMS.orderOf_conj_aux, hx]
 
 @[expose] def normConjPerm
     (k : ℕ) : Equiv.Perm (Fin 280) :=
@@ -40,20 +43,6 @@ theorem rep_normConj
   have h := rep_compA (rep_normWordPerm k) (rep_compA tabRep_rho_c.2 hinv)
   rwa [← mul_assoc] at h
 
-theorem mem_zpowers_three {G : Type*} [Group G] {x y : G} (hx : orderOf x = 3)
-    (hy : y ∈ Subgroup.zpowers x) : y = 1 ∨ y = x ∨ y = x * x := by
-  classical
-  have hfin : IsOfFinOrder x := by
-    rw [← orderOf_pos_iff, hx]
-    norm_num
-  rw [hfin.mem_zpowers_iff_mem_range_orderOf, hx] at hy
-  simp only [Finset.mem_image, Finset.mem_range] at hy
-  obtain ⟨k, hk, rfl⟩ := hy
-  interval_cases k
-  · exact Or.inl (pow_zero _)
-  · exact Or.inr (Or.inl (pow_one _))
-  · exact Or.inr (Or.inr (pow_two _))
-
 theorem normConjPerm_order
     {k : ℕ} : orderOf (normConjPerm k) = 3 :=
   orderOf_conj3 _ _ orderOf_cbar
@@ -62,7 +51,7 @@ theorem normConjPerm_not_mem
     {k k' : ℕ} (hk : k < 39) (hk' : k' < 39) (hne : k ≠ k') :
     normConjPerm k' ∉ Subgroup.zpowers (normConjPerm k) := by
   intro h
-  rcases mem_zpowers_three normConjPerm_order h with h1 | h1 | h1
+  rcases eq_of_mem_zpowers_of_orderOf_eq_three normConjPerm_order h with h1 | h1 | h1
   · have := normConjPerm_order (k := k')
     rw [h1, orderOf_one] at this
     norm_num at this
@@ -154,7 +143,7 @@ theorem card_normalizer_H0
   have hmap : K.map suzRho ≤ cbarNorm := by
     rintro _ ⟨k, hk, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_subgroupOf] at hk
-    refine ⟨range_suzRho ▸ ⟨k, rfl⟩, mem_normalizer_of_conj_mem fun y hy => ?_⟩
+    refine ⟨range_suzRho ▸ ⟨k, rfl⟩, mem_normalizer_of_forall fun y hy => ?_⟩
     have hke : (k : Equiv.Perm (Fin 22880)) * e * (k : Equiv.Perm (Fin 22880))⁻¹ ∈
         Subgroup.zpowers e := (Subgroup.mem_normalizer_iff.1 hk.2 e).1 (Subgroup.mem_zpowers e)
     obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.1 hke

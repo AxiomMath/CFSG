@@ -1,11 +1,13 @@
 module
 
 public import CFSG.Sporadic.ONOddCore.NonextPayload
-public import CFSG.Sporadic.ONOddCore.LiftHomCheck
-public import CFSG.Sporadic.Schreier.ONCheckR3E
 public meta import CFSG.Sporadic.ONOddCore.NonextPayload
-public meta import CFSG.Sporadic.ONOddCore.LiftHomCheck
-public meta import CFSG.Sporadic.Schreier.ONCheckR3E
+public import CFSG.Sporadic.ONOddCore.LiftGraphInputs
+public meta import CFSG.Sporadic.ONOddCore.LiftGraphInputs
+public import CFSG.Sporadic.ONOddCore.LiftHomCheckInputs
+public meta import CFSG.Sporadic.ONOddCore.LiftHomCheckInputs
+public import CFSG.Sporadic.Schreier.ONCheckR3EInputs
+public meta import CFSG.Sporadic.Schreier.ONCheckR3EInputs
 
 public section
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTwoNodeRowDimQuotient
 public import CFSG.LocalAnalysis.StandardType.GGRemTableBLLine63Q2ProofOne
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Transport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -31,7 +32,7 @@ theorem card_range_ggGamma_eq_redMk
       exact ⟨⟨b, hBX b.2⟩, b.2, rfl⟩
   have hbar : Bbar ≤ Subgroup.normalizer (Jbar : Set (RedGrp X)) := by
     rw [← hBmap]
-    exact CFSG.LocalAnalysis.GLTheoremA.CatB.map_le_normalizer_map (redMk X) hBJ
+    exact map_subgroupOf_le_normalizer (redMk X) hBJ
   refine ⟨hbar, ?_⟩
   let q₀ : J →* RedGrp X := (redMk X).comp (Subgroup.inclusion hJN)
   have hqrange : q₀.range = Jbar := by

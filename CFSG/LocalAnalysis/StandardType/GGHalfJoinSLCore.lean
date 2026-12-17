@@ -24,18 +24,6 @@ private theorem sigmaPerm_mul_self (m : ℕ) (hm : 1 ≤ m) : sigmaPerm m * sigm
   · rw [h3, sigmaPerm_apply_three m hm, sigmaPerm_apply_one m hm]
   · rw [sigmaPerm_apply_of_fixed m h0 h1 h2 h3, sigmaPerm_apply_of_fixed m h0 h1 h2 h3]
 
-private theorem commutator_map_conj {G : Type*} [Group G] {J : Subgroup G}
-    (hJ : commutator ↥J = ⊤) (g : G) :
-    commutator ↥(J.map (MulAut.conj g).toMonoidHom) = ⊤ := by
-  let e : ↥J ≃* ↥(J.map (MulAut.conj g).toMonoidHom) :=
-    Subgroup.equivMapOfInjective J (MulAut.conj g).toMonoidHom (MulEquiv.injective _)
-  have hmap : Subgroup.map e.toMonoidHom (commutator ↥J) =
-      commutator ↥(J.map (MulAut.conj g).toMonoidHom) := by
-    simp only [commutator]
-    rw [Subgroup.map_commutator, Subgroup.map_top_of_surjective e.toMonoidHom e.surjective]
-  rw [hJ, Subgroup.map_top_of_surjective e.toMonoidHom e.surjective] at hmap
-  exact hmap.symm
-
 theorem GGHalfJoin.fusion_core {m : ℕ} (hm : 1 ≤ m)
     {a : SpecialLinearGroup (Fin (m + 1 + 1 + 1)) F2} (ha : orderOf a = 3) (hs : GGHalf.supp a = 2)
     {J T : Subgroup (SpecialLinearGroup (Fin (m + 1 + 1 + 1)) F2)} (hJ : commutator ↥J = ⊤)
@@ -79,7 +67,7 @@ theorem GGHalfJoin.fusion_core {m : ℕ} (hm : 1 ≤ m)
   have hT₁le : T₁ ≤ (slLower2Hom m).range := le_trans hT₁J₁ hJ₁le
   have hT₁elem : IsElemAbelian 3 T₁ := by
     rw [hT₁]
-    exact isElemAbelian_map_conj hT A₁⁻¹
+    exact LocalAnalysis.GLTheoremA.S9.basic_isElemAbelian_map_conj hT A₁⁻¹
   have hT₁card : Nat.card ↥T₁ = 3 ^ ((m + 1) / 2) := by
     rw [hT₁, Subgroup.card_map_of_injective (MulEquiv.injective _), hTcard]
   set T'' : Subgroup (SpecialLinearGroup (Fin (m + 1)) F2) := T₁.comap (slLower2Hom m) with hT''

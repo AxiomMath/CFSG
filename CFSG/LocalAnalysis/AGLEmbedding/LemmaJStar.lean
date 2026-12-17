@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.TheoremZ
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -27,7 +29,7 @@ theorem D1Extremal.of_le {G : Type*} [Group G] [Finite G] {p : ℕ} {P : Sylow p
   have hTR : (T : Subgroup H').map H'.subtype = R := by
     by_contra hne
     obtain ⟨x, hxT, hxR, hxN⟩ :=
-      exists_mem_normalizer_not_mem_of_lt_of_isPGroup hT2 (lt_of_le_of_ne hRT (Ne.symm hne))
+      RankThree.PartTwo.Late.exists_mem_normalizer_not_mem_of_lt hT2 (lt_of_le_of_ne hRT (Ne.symm hne))
     exact hxR (hNR ⟨hxT, hxN⟩)
   exact
     { h.toD1Escape with

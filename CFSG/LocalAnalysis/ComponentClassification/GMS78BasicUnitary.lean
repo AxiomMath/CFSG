@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76BenderFactsBasic
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderInvUnitary
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -34,7 +36,7 @@ theorem exists_coordHom (J : HermitianForm 3 K) (f : ℕ) (hf : 2 ≤ f)
   have : Finite (ProjectiveSpecialUnitaryMatrixGroup J) :=
     Finite.of_injective Subtype.val Subtype.coe_injective
   set U := hermitianUnipotentPSU J hJ with hUdef
-  have hU : Function.Injective U := CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ
+  have hU : Function.Injective U := Converse.hUPSU_injective J hJ
   have hconjU : ∀ (k : Kˣ) (z : hermitianUnipotentCoord J),
       hermitianTorusPSU J hJ k * U z * (hermitianTorusPSU J hJ k)⁻¹ =
         U (hermitianTorusAction J k z) := unitaryCoverTorus_conj_root J hJ
@@ -107,10 +109,6 @@ theorem exists_coordHom (J : HermitianForm 3 K) (f : ℕ) (hf : 2 ≤ f)
         rw [hk', hψU]
     _ = U (hermitianTorusAction J k' (ψ z)) := hconjU k' (ψ z)
 
-theorem four_le_two_pow {f : ℕ} (hf : 2 ≤ f) : 4 ≤ 2 ^ f :=
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-
 theorem unitary_inv_fix (J : HermitianForm 3 K) (f : ℕ) (hf : 2 ≤ f)
     (hKcard : Nat.card K = (2 ^ f) ^ 2) (hfixed : Nat.card {x : K // J.conj x = x} = 2 ^ f)
     (hJ : J.form = !![0, 0, 1; 0, 1, 0; 1, 0, 0])
@@ -131,7 +129,7 @@ theorem unitary_inv_fix (J : HermitianForm 3 K) (f : ℕ) (hf : 2 ≤ f)
     huppert_II_10_13 J (2 ^ f) (by omega) hKcard hfixed
   obtain ⟨ψ, hψinj, hψU, hψtor⟩ := exists_coordHom J f hf hKcard hfixed hJ S hS γ hγS hγS₁
   set U := hermitianUnipotentPSU J hJ with hUdef
-  have hU : Function.Injective U := CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ
+  have hU : Function.Injective U := Converse.hUPSU_injective J hJ
   have hψψ : ∀ z, ψ (ψ z) = z := fun z => hU (by
     rw [hψU, hψU]
     change (γ * γ) (U z) = U z
@@ -206,7 +204,7 @@ theorem eq_one_of_untwisted (J : HermitianForm 3 K) (f : ℕ) (hf : 2 ≤ f)
   have : IsSimpleGroup (ProjectiveSpecialUnitaryMatrixGroup J) :=
     huppert_II_10_13 J (2 ^ f) (by omega) hKcard hfixed
   set U := hermitianUnipotentPSU J hJ with hUdef
-  have hU : Function.Injective U := CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ
+  have hU : Function.Injective U := Converse.hUPSU_injective J hJ
   have hiter : ∀ (m : ℕ) (z : hermitianUnipotentCoord J), ∃ z',
       (β ^ m) (U z) = U z' ∧ z'.1.1 = lam ^ m * z.1.1 ∧ z'.1.2 = z.1.2 := by
     intro m
@@ -299,7 +297,7 @@ theorem exists_twisted_of_outer (J : HermitianForm 3 K) (f : ℕ) (hf : 2 ≤ f)
     rw [← hS]
     exact (Sylow.smul_eq_iff_mem_normalizer).mp h
   set U := hermitianUnipotentPSU J hJ with hUdef
-  have hU : Function.Injective U := CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ
+  have hU : Function.Injective U := Converse.hUPSU_injective J hJ
   have hmemZ : ∀ z, U z ∈ sylowCenter (unitaryCoverRoot J hJ) ↔ z.1.1 = 0 :=
     mem_sylowCenter_root J (2 ^ f) hKcard hfixed (by omega) hJ
   obtain ⟨r, hr, hrS₁⟩ := Omega.exists_conj_adjust hSE hcard hS₁ α (hPS α hα)
@@ -339,7 +337,7 @@ theorem unitary_outer_pair (J : HermitianForm 3 K) (f : ℕ) (hf : 2 ≤ f)
   classical
   have hq4 := four_le_two_pow hf
   set U := hermitianUnipotentPSU J hJ with hUdef
-  have hU : Function.Injective U := CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ
+  have hU : Function.Injective U := Converse.hUPSU_injective J hJ
   have hmemZ : ∀ z, U z ∈ sylowCenter (unitaryCoverRoot J hJ) ↔ z.1.1 = 0 :=
     mem_sylowCenter_root J (2 ^ f) hKcard hfixed (by omega) hJ
   obtain ⟨r₁, hr₁, l₁, hα₁P, hα₁S₁, hα₁⟩ :=
@@ -445,7 +443,7 @@ theorem unitary_inv_fix_root (J : HermitianForm 3 K) (f : ℕ) (hf : 2 ≤ f)
     apply Omega.smul_eq_of_mapsTo
     intro y hy
     show γ y ∈ ((x • S : Sylow 2 _) : Subgroup (ProjectiveSpecialUnitaryMatrixGroup J))
-    rw [Omega.mem_conj_smul_iff] at hy ⊢
+    rw [CGT.T75B.mem_smul_sylow] at hy ⊢
     have h1 := hxS _ hy
     have h2 : x * (x⁻¹ * y * x) * x⁻¹ = y := by group
     rw [h2] at h1
@@ -528,7 +526,7 @@ theorem exists_mulEquiv_root (hf : 2 ≤ f) (e : X ≃* PSU3 2 f) (R : Sylow 2 X
   refine ⟨K, inferInstance, inferInstance, inferInstance, J, hJ, hKcard, hfixed,
     e'.trans (MulAut.conj g), S, hS, ?_⟩
   ext x
-  rw [← hg, Omega.mem_conj_smul_iff]
+  rw [← hg, CGT.T75B.mem_smul_sylow]
   change x ∈ (R : Subgroup X).map (e'.trans (MulAut.conj g)).toMonoidHom ↔
     g⁻¹ * x * g ∈ (R : Subgroup X).map e'.toMonoidHom
   rw [AschbacherToolkit.Bender.AutTransport.mem_map_iff',
@@ -548,7 +546,7 @@ theorem inv_fix_of_not_inner_psu3 (hf : 2 ≤ f) (e : X ≃* PSU3 2 f) (α : Mul
     rintro ⟨y, hy⟩
     apply hα
     refine ⟨φ.symm y, (MulAut.congr φ).injective ?_⟩
-    rw [AutTransport.congr_conj, MulEquiv.apply_symm_apply]
+    rw [congr_mulAutConj, MulEquiv.apply_symm_apply]
     exact hy
   have hmemS : ∀ x, φ x ∈ (S : Subgroup (ProjectiveSpecialUnitaryMatrixGroup J)) ↔
       x ∈ (R : Subgroup X) := fun x => by
@@ -610,28 +608,21 @@ theorem outer_pair_psu3 (hf : 2 ≤ f) (e : X ≃* PSU3 2 f) (R : Sylow 2 X)
       MulAut.conj s ∈ P' := by
     intro s hs
     obtain ⟨x, rfl⟩ := φ.surjective s
-    exact ⟨MulAut.conj x, hinn x ((hmemS x).mp hs), AutTransport.congr_conj φ x⟩
+    exact ⟨MulAut.conj x, hinn x ((hmemS x).mp hs), congr_mulAutConj φ x⟩
   have hout' : ∀ {α : MulAut X}, (∀ r ∈ (R : Subgroup X), α ≠ MulAut.conj r) →
       ∀ s ∈ (S : Subgroup (ProjectiveSpecialUnitaryMatrixGroup J)), Φ α ≠ MulAut.conj s := by
     intro α hα s hs h
     obtain ⟨x, rfl⟩ := φ.surjective s
     apply hα x ((hmemS x).mp hs)
     apply Φ.injective
-    rw [h, AutTransport.congr_conj]
+    rw [h, congr_mulAutConj]
   obtain ⟨s, hs, hs'⟩ := unitary_outer_pair J f hf hKcard hfixed hJ S hS P' hP'2 hP'S hP'Z hinn'
     ⟨α₁, h₁, rfl⟩ ⟨α₂, h₂, rfl⟩ (hout' hout₁) (hout' hout₂)
   obtain ⟨x, rfl⟩ := φ.surjective s
   refine ⟨x, (hmemS x).mp hs, Φ.injective ?_⟩
   show MulAut.congr φ (α₁ * α₂) = MulAut.congr φ (MulAut.conj x)
-  rw [map_mul, AutTransport.congr_conj]
+  rw [map_mul, congr_mulAutConj]
   exact hs'
-
-theorem card_commutator_congr {A B : Type*} [Group A] [Group B] (ψ : A ≃* B) :
-    Nat.card (commutator A) = Nat.card (commutator B) := by
-  rw [← card_map_of_injective (K := commutator A) (f := ψ.toMonoidHom) ψ.injective]
-  congr 1
-  rw [_root_.commutator_def, _root_.commutator_def, Subgroup.map_commutator,
-    Subgroup.map_top_of_surjective ψ.toMonoidHom ψ.surjective]
 
 theorem sylow_psu3 (hf : 2 ≤ f) (e : X ≃* PSU3 2 f) (R : Sylow 2 X) :
     Nat.card (R : Subgroup X) = (2 ^ f) ^ 3 ∧

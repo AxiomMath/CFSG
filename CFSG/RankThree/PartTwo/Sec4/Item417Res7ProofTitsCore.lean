@@ -102,8 +102,8 @@ theorem exists_central_involution [Finite H] {N : Subgroup H} (hNn : N.Normal)
     _ = u * g := by rw [h1]
 
 theorem factorization_three_two_pow_mul (a b : ℕ) : (2 ^ a * 3 ^ b).factorization 3 = b := by
-  rw [Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
-    Nat.factorization_pow, Nat.factorization_pow, Finsupp.smul_apply, Finsupp.smul_apply,
+  rw [Nat.factorization_mul (by positivity) (by positivity), add_apply,
+    Nat.factorization_pow, Nat.factorization_pow, smul_apply, smul_apply,
     Nat.Prime.factorization_self Nat.prime_three,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2)]
   simp
@@ -145,7 +145,7 @@ theorem exists_normal_of_central_three [Finite H] {x : H} (hxc : ∀ g : H, g * 
     le_sSup (α := Subgroup H) ⟨hzx, IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx3,
       pow_one])⟩
   obtain ⟨P⟩ : Nonempty (Sylow 3 H) := inferInstance
-  have hRP : R ≤ P := fitting_pCore_le_sylow P
+  have hRP : R ≤ P := BenderSuzuki.External.hkt_pCore_le_sylow P
   have hPcard : Nat.card P = 3 ^ b := by
     rw [Sylow.card_eq_multiplicity, hcard, factorization_three_two_pow_mul]
   have hPn : (P : Subgroup H).Normal := by

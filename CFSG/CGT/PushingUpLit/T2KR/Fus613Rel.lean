@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.T2KR.Fus613Delta
 public import CFSG.CGT.PushingUpLit.T2KR.Fus613Pres
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -12,7 +14,7 @@ open CFSG.CGT.PushingUpLit.T2K
 variable {G : Type} [Group G] [Finite G] {L M : Subgroup G} {n : ℕ} (H : MData G L M n)
 
 theorem vec_mul_self (w : Fin 2 → Fq n) : H.vec w * H.vec w = 1 := by
-  have h2 : (2 : Fq n) = 0 := CFSG.CGT.PushingUpLit.T2KR.P613.two_eq_zero
+  have h2 : (2 : Fq n) = 0 := RankThree.GF2n.Smith81.seg_two
   rw [← H.vec_add, ← H.vec_zero]
   congr 1
   have : (2 : Fq n) • w = 0 := by rw [h2, zero_smul]

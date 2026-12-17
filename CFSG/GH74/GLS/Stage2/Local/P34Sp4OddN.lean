@@ -68,7 +68,7 @@ theorem oddNormal_u1_trivial (hodd : Odd (Nat.card F)) (h4 : 4 ≤ Nat.card F)
     {R : Subgroup (StatedProj (StatedSp 2 F))} (hRD : R ≤ centralizer {u1 F})
     (hnorm : ∀ d ∈ centralizer {u1 F}, ∀ r ∈ R, d * r * d⁻¹ ∈ R)
     (hodd' : ∀ r ∈ R, Odd (orderOf r)) : R = ⊥ := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hE1 : R ⊓ E1 F = ⊥ :=
     inf_eq_bot_of_pPrimeCore hnorm hodd' ((E1_le_X0 h2).trans X0_le_centralizer) (pPrimeCore_E1 h2 h4)
   have hE2 : R ⊓ E2 F = ⊥ :=

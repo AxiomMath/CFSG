@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YD8
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -22,17 +23,6 @@ private theorem isE_index {D : Type} [Group D] [Finite D] {K : Subgroup D} (hK :
   have h := K.card_mul_index
   rw [isE_card hK, hD] at h
   omega
-
-private theorem zpowers_of_order_two {D : Type} [Group D] {x y : D} (hx : orderOf x = 2)
-    (hy : y ∈ Subgroup.zpowers x) : y = 1 ∨ y = x := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hy
-  rw [← hk]
-  have h : x ^ k = x ^ (k % (2 : ℤ)) := by
-    have := (zpow_mod_orderOf x k).symm
-    rwa [hx] at this
-  rcases Int.emod_two_eq_zero_or_one k with hk0 | hk1
-  · left; rw [h, hk0]; simp
-  · right; rw [h, hk1]; simp
 
 private theorem d8_data {D : Type} [Group D] [Finite D] (hD : Nat.card D = 8)
     (hnc : ∃ x y : D, x * y ≠ y * x) {K₁ K₂ : Subgroup D} (h₁ : IsE 2 ↥K₁)
@@ -101,13 +91,13 @@ private theorem d8_data {D : Type} [Group D] [Finite D] (hD : Nat.card D = 8)
   have hnotle1 : ¬ K₁ ≤ K₂ := by
     intro hle
     exact hne (Subgroup.eq_of_le_of_card_ge hle (by rw [h2card, h1card]))
-  obtain ⟨a, haK1, ha_notK2⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle1
+  obtain ⟨a, haK1, ha_notK2⟩ := not_le_iff_exists_mem_notMem.mp hnotle1
   have ha2 : a ^ 2 = 1 := isE_sq_eq_one h₁ haK1
   have ha_ne : a ≠ 1 := fun h => ha_notK2 (h ▸ K₂.one_mem)
   have hnotle2 : ¬ K₂ ≤ K₁ := by
     intro hle
     exact hne (Subgroup.eq_of_le_of_card_ge hle (by rw [h1card, h2card])).symm
-  obtain ⟨b, hbK2, hb_notK1⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle2
+  obtain ⟨b, hbK2, hb_notK1⟩ := not_le_iff_exists_mem_notMem.mp hnotle2
   have hb2 : b ^ 2 = 1 := isE_sq_eq_one h₂ hbK2
   have hb_ne : b ≠ 1 := fun h => hb_notK1 (h ▸ K₁.one_mem)
   have hcomm1 : ∀ y ∈ K₁, c * y = y * c := by
@@ -245,7 +235,7 @@ private theorem d8_data {D : Type} [Group D] [Finite D] (hD : Nat.card D = 8)
   have hab_sq : (a * b) ^ 2 = c := by
     have hmem : (a * b) ^ 2 ∈ K₁ ⊓ K₂ := ⟨hmem1, hmem2⟩
     rw [hinf_eq] at hmem
-    rcases zpowers_of_order_two hc_order hmem with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_two hc_order hmem with h | h
     · exfalso
       have hmul : (a * b) * (a * b) = 1 := by simpa [pow_two] using h
       have hab : a * b = b * a := by

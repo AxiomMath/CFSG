@@ -6,6 +6,8 @@ public import CFSG.Quasithin.H13.A6S1372L19b
 public import CFSG.Quasithin.H13.A6S13821d
 public import CFSG.Quasithin.H13.A6S13825p
 public import CFSG.Quasithin.H13.L32AStRec
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -98,7 +100,7 @@ theorem exists_theta_l32 (hS : S.Hyp138) {H : Subgroup G}
       ← (S1549C.starHom_eq_one_iff hF h)]
     exact ⟨fun h1 => congrArg Subtype.val h1, fun h1 => Subtype.ext h1⟩
   have hTH : T ≤ H := le_sup_right.trans hH.1.1
-  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow hTH
+  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.h13.sylow hTH
   have hS2 : IsPGroup 2 (T.subgroupOf H) :=
     hTsylH.2.1.comap_of_injective H.subtype H.subtype_injective
   have hSi : ¬ 2 ∣ (T.subgroupOf H).index := hTsylH.2.2
@@ -165,7 +167,7 @@ theorem map_eq_top_of_cComp {H : Subgroup G} {θ : ↥H →* H6.Γ} (hθs : Func
     (hker : ∀ h : ↥H, θ h = 1 ↔ (h : G) ∈ pCoreOf 2 H) {K : Subgroup G} (hK : K ∈ cComp H)
     (hKn : H ≤ Subgroup.normalizer (K : Set G)) : (K.subgroupOf H).map θ = ⊤ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hsimp := CFSG.QuasithinUnique.Vol2Native.A312L.Seven.slThree_isSimple
+  have hsimp := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   have hKH : K ≤ H := le_of_mem_cComp hK
   have hKnorm : ((K.subgroupOf H).map θ).Normal :=
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hKH).mpr hKn).map θ hθs
@@ -187,7 +189,7 @@ theorem exists_cComp_l32 (h16 : Lem13816) (hS : S.Hyp138)
     ∃ K ∈ cComp H, H ≤ Subgroup.normalizer (K : Set G) ∧ H = K ⊔ (S.L1 ⊔ T) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨θ, hθs, hker, -, -⟩ := S.exists_theta_l32 hS hH hhat hP
-  have hsimp := CFSG.QuasithinUnique.Vol2Native.A312L.Seven.slThree_isSimple
+  have hsimp := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
   have hnsΓ : ¬ Group.IsSolvable H6.Γ := fun hs =>
     CFSG.QuasithinUnique.Vol2Native.A312L.Seven.slThree_nonabelian.elim fun a ha =>
       ha.elim fun b hab => hab ((IsSimpleGroup.comm_iff_isSolvable.mpr hs) a b)

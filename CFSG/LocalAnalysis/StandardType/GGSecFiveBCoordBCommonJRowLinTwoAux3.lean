@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelSL
 import CFSG.Mathlib.GroupTheory.ConjCentralizer
 import Mathlib.NumberTheory.Padics.PadicVal.Basic
 import Mathlib.Algebra.Group.TypeTags.Basic
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -16,23 +18,6 @@ namespace CFSG.StandardType.CommonJRowLinTwo
 open CFSG.Assembly
 open CFSG.StandardType.CoordSL
 open CFSG.StandardType.GGHalf
-
-private lemma natCard_f2 : Nat.card F2 = 2 := by
-  simpa using GaloisField.card 2 1 (by omega : (1 : ℕ) ≠ 0)
-
-private lemma natCard_gf4 : Nat.card (GaloisField 2 2) = 4 := by
-  rw [GaloisField.card 2 2 (by omega)]
-  norm_num
-
-private lemma padicValNat_three_mul {a b : ℕ} (ha : a ≠ 0) (hb : b ≠ 0) :
-    padicValNat 3 (a * b) = padicValNat 3 a + padicValNat 3 b := by
-  simp only [Nat.padicValNat_def]
-  exact Nat.multiplicity_mul ha hb
-
-private lemma padicValNat_three_eq_zero_of_not_dvd {n : ℕ} (h : ¬ 3 ∣ n) :
-    padicValNat 3 n = 0 := by
-  simp only [Nat.padicValNat_def]
-  exact multiplicity_eq_zero_of_not_dvd h
 
 private lemma padicValNat_three_factorial_succ (n : ℕ) :
     padicValNat 3 (n + 1).factorial = padicValNat 3 (n + 1) + padicValNat 3 n.factorial := by
@@ -142,7 +127,7 @@ private lemma padicValNat_three_card_sl_two {n : ℕ} (hn : 1 ≤ n) :
           Nat.card (Matrix.SpecialLinearGroup (Fin (t + 1)) F2) *
             (2 ^ (t + 1) * (2 ^ (t + 1 + 1) - 1)) := by
         have h := card_sl_succ_mul (K := F2) (t + 1) (by omega)
-        rwa [natCard_f2] at h
+        rwa [FF81.CentE6.card_F2] at h
       have hc1 : Nat.card (Matrix.SpecialLinearGroup (Fin (t + 1)) F2) ≠ 0 :=
         Nat.card_pos.ne'
       have hc2 : (2 : ℕ) ^ (t + 1) * (2 ^ (t + 1 + 1) - 1) ≠ 0 := by
@@ -179,7 +164,7 @@ private lemma padicValNat_three_card_sl_four {n : ℕ} (hn : 1 ≤ n) :
           Nat.card (Matrix.SpecialLinearGroup (Fin (t + 1)) (GaloisField 2 2)) *
             (4 ^ (t + 1) * (4 ^ (t + 1 + 1) - 1)) := by
         have h := card_sl_succ_mul (K := GaloisField 2 2) (t + 1) (by omega)
-        rwa [natCard_gf4] at h
+        rwa [card_galoisField_two_two] at h
       have hq : (4 : ℕ) ^ (t + 1) ≠ 0 := by positivity
       have hq4 : (4 : ℕ) ^ (t + 1 + 1) - 1 ≠ 0 := by
         have h2 : 1 ≤ (4 : ℕ) ^ (t + 1 + 1) := Nat.one_le_pow _ _ (by norm_num)
@@ -358,7 +343,7 @@ private lemma torus_injective {n s r : ℕ}
     norm_num
   · intro j hj c
     exact CoordSL.isUnit_rootMat_pow_sub (K := F2) (g := phi3) (ℓ := 3) Nat.prime_three
-      (by rw [natCard_f2]; norm_num) natCast_three_ne_zero phi3_dvd_cyclotomic j hj c
+      (by rw [FF81.CentE6.card_F2]; norm_num) natCast_three_ne_zero phi3_dvd_cyclotomic j hj c
 
 private lemma torus_card {n s r : ℕ}
     (ε : Fin (n + 1) ≃ (Fin (rootPB phi3).dim × Fin s) ⊕ Fin r) :
@@ -499,12 +484,12 @@ private theorem card_inter_centralizer_zeroBlk {n s r : ℕ}
       ⊥ := by
     rw [show (⊤ : Set (Matrix.SpecialLinearGroup (Fin (n + 1)) F2)) = Set.univ from rfl,
       Subgroup.centralizer_univ]
-    exact CFSG.LieType.SteinbergBR.center_SL_eq_bot_of_charTwo (by omega) (Or.inr natCard_f2)
+    exact CFSG.LieType.SteinbergBR.center_SL_eq_bot_of_charTwo (by omega) (Or.inr FF81.CentE6.card_F2)
   have hnsp : ∀ c : F2, c ^ 3 = 1 → c = 1 := by
     intro c hc
     have : Fintype F2 := Fintype.ofFinite F2
     have hcard : Fintype.card F2 = 2 := by
-      rw [← Nat.card_eq_fintype_card, natCard_f2]
+      rw [← Nat.card_eq_fintype_card, FF81.CentE6.card_F2]
     have hsq : c ^ 2 = c := by
       have h := FiniteField.pow_card (K := F2) c
       rwa [hcard] at h
@@ -536,7 +521,7 @@ private theorem card_inter_centralizer_zeroBlk {n s r : ℕ}
       nsplit := hnsp
       cp := rootMat_phi3_pow_three
       cunit := fun j hj c => CoordSL.isUnit_rootMat_pow_sub (K := F2) (g := phi3) (ℓ := 3)
-        Nat.prime_three (by rw [natCard_f2]; norm_num) natCast_three_ne_zero
+        Nat.prime_three (by rw [FF81.CentE6.card_F2]; norm_num) natCast_three_ne_zero
         phi3_dvd_cyclotomic j hj c
       frame := hframe }
   have hblock : Subgroup.map (SLRep.ggFrame (MonoidHom.id
@@ -750,28 +735,16 @@ private lemma natCard_sl_le_one {K : Type*} [Field K] [Finite K] {m : ℕ} (hm :
       (by norm_num), Finset.Icc_eq_empty (by norm_num : ¬ (2 : ℕ) ≤ 1)]
     simp
 
-private lemma natCard_sl_two_four :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 2)) = 60 := by
-  rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (n := 2) (by norm_num),
-    natCard_gf4]
-  norm_num
-
-private lemma natCard_sl_three_four :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 2)) = 60480 := by
-  rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (n := 3) (by norm_num),
-    natCard_gf4]
-  decide
-
 private lemma natCard_sl_two_two :
     Nat.card (Matrix.SpecialLinearGroup (Fin 2) F2) = 6 := by
   rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (n := 2) (by norm_num),
-    natCard_f2]
+    FF81.CentE6.card_F2]
   norm_num
 
 private lemma natCard_sl_three_two :
     Nat.card (Matrix.SpecialLinearGroup (Fin 3) F2) = 168 := by
   rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (n := 3) (by norm_num),
-    natCard_f2]
+    FF81.CentE6.card_F2]
   decide
 
 private lemma card_sl_four_mono {s r : ℕ} (hs : 2 ≤ s) (hsr : s ≤ r) :
@@ -784,10 +757,10 @@ private lemma card_sl_four_mono {s r : ℕ} (hs : 2 ≤ s) (hsr : s ≤ r) :
   refine ih.trans ?_
   rw [card_sl_succ_mul (K := GaloisField 2 2) t (by omega)]
   refine Nat.le_mul_of_pos_right _ ?_
-  have h2 : 2 ≤ Nat.card (GaloisField 2 2) := by rw [natCard_gf4]; norm_num
+  have h2 : 2 ≤ Nat.card (GaloisField 2 2) := by rw [card_galoisField_two_two]; norm_num
   have h1 : 1 ≤ Nat.card (GaloisField 2 2) ^ t := Nat.one_le_pow _ _ (by omega)
   have hq : 2 ≤ Nat.card (GaloisField 2 2) ^ (t + 1) := by
-    calc 2 ≤ Nat.card (GaloisField 2 2) ^ 1 := by rw [pow_one, natCard_gf4]; norm_num
+    calc 2 ≤ Nat.card (GaloisField 2 2) ^ 1 := by rw [pow_one, card_galoisField_two_two]; norm_num
       _ ≤ Nat.card (GaloisField 2 2) ^ (t + 1) :=
           Nat.pow_le_pow_right (by omega) (by omega)
   have h3 : 1 ≤ Nat.card (GaloisField 2 2) ^ (t + 1) - 1 := by omega
@@ -798,12 +771,12 @@ private lemma card_sl_four_mono {s r : ℕ} (hs : 2 ≤ s) (hsr : s ≤ r) :
 private lemma card_sl_four_ge_sixty {r : ℕ} (hr : 2 ≤ r) :
     60 ≤ Nat.card (Matrix.SpecialLinearGroup (Fin r) (GaloisField 2 2)) := by
   have h := card_sl_four_mono (s := 2) (r := r) le_rfl hr
-  rwa [natCard_sl_two_four] at h
+  rwa [card_sl2_gf4] at h
 
 private lemma card_sl_four_ge_60480 {r : ℕ} (hr : 3 ≤ r) :
     60480 ≤ Nat.card (Matrix.SpecialLinearGroup (Fin r) (GaloisField 2 2)) := by
   have h := card_sl_four_mono (s := 3) (r := r) (by norm_num) hr
-  rwa [natCard_sl_three_four] at h
+  rwa [RankThree.PartTwo.Sec4.RonanK429F.card_SL3_gf4] at h
 
 private theorem natCard_sl_four_ne_sl_two {n m r s : ℕ}
     (hd : n + 1 = 2 * m ∨ n + 1 = 2 * m + 1) (hm : 3 ≤ m) (hs : s = n + 1 - 2 * r) :
@@ -840,7 +813,7 @@ private theorem natCard_sl_four_ne_sl_two {n m r s : ℕ}
         omega
       · rw [natCard_sl_three_two] at heq
         rcases eq_or_lt_of_le hr2 with h2 | h3
-        · rw [← h2, natCard_sl_two_four] at heq
+        · rw [← h2, card_sl2_gf4] at heq
           omega
         · have hge := card_sl_four_ge_60480 h3
           omega
@@ -1020,7 +993,7 @@ theorem ggCommonJRowLinTwo_hcompCount {d m : ℕ} (hd : d = 2 * m ∨ d = 2 * m 
           (MulAut.conj M⁻¹).toMonoidHom =
         Subgroup.centralizer ({SLNS.nsSL ε det_rootMat_phi3 k'} : Set
           (Matrix.SpecialLinearGroup (Fin (n + 1)) F2)) := by
-      rw [Subgroup.map_conj_centralizer_singleton, inv_inv, hkey]
+      rw [LocalAnalysis.ComponentInitial.map_conj_centralizer_singleton, inv_inv, hkey]
     refine ⟨?_, ?_, ?_⟩
     · intro x hx
       rw [Subgroup.mem_map] at hx

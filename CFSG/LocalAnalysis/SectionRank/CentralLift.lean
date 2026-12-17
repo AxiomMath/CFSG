@@ -298,3 +298,71 @@ theorem pRank_quotient_le_three {G : Type*} [Group G] [Finite G] {p : ℕ} [hp :
   omega
 
 end CFSG.SectionRank
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongNoncyc
+open CFSG.Open
+open CFSG.SectionRank
+
+public theorem four_le_pRank_of_gens {G : Type*} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime]
+    {x y z w : G} (hx : x ^ p = 1) (hy : y ^ p = 1) (hz : z ^ p = 1) (hw : w ^ p = 1)
+    (hxy : Commute x y) (hxz : Commute x z) (hxw : Commute x w)
+    (hyz : Commute y z) (hyw : Commute y w) (hzw : Commute z w)
+    (hx1 : x ≠ 1) (hy1 : ∀ n : ℕ, x ^ n ≠ y) (hz1 : ∀ n m : ℕ, x ^ n * y ^ m ≠ z)
+    (hw1 : ∀ n m l : ℕ, x ^ n * y ^ m * z ^ l ≠ w) :
+    4 ≤ pRank p (⊤ : Subgroup G) := by
+  set B₀ : Subgroup G := ⊥
+  have h₀ : ∀ b : B₀, B₀.subtype b = 1 := fun b => Subgroup.mem_bot.1 b.2
+  have hc₀ : ∀ a b : B₀, a * b = b * a := fun a b => Subtype.ext (by
+    rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.mem_bot.1 a.2, Subgroup.mem_bot.1 b.2])
+  have hp₀ : ∀ a : B₀, a ^ p = 1 := fun a => Subtype.ext (by
+    rw [SubgroupClass.coe_pow, OneMemClass.coe_one]
+    rw [Subgroup.mem_bot.1 a.2, one_pow])
+  have hcard₀ : Nat.card B₀ = p ^ 0 := by rw [pow_zero]; exact Subgroup.card_bot
+  obtain ⟨F₁, hF₁, hc₁, hp₁, hcard₁, hr₁⟩ := exists_extend hc₀ hp₀ hcard₀ B₀.subtype
+    Subtype.val_injective (y := x) hx (by
+      rintro ⟨b, hb⟩
+      exact hx1 (hb ▸ h₀ b))
+    (fun b => by rw [h₀ b]; exact Commute.one_left x)
+  have hr₁' : ∀ a, ∃ n : ℕ, F₁ a = x ^ n := fun a => by
+    obtain ⟨b, n, hb⟩ := hr₁ a
+    exact ⟨n, by rw [hb, h₀ b, one_mul]⟩
+  obtain ⟨F₂, hF₂, hc₂, hp₂, hcard₂, hr₂⟩ := exists_extend hc₁ hp₁ hcard₁ F₁ hF₁ (y := y) hy
+    (by
+      rintro ⟨a, ha⟩
+      obtain ⟨n, hn⟩ := hr₁' a
+      exact hy1 n (hn ▸ ha))
+    (fun a => by
+      obtain ⟨n, hn⟩ := hr₁' a
+      rw [hn]
+      exact hxy.pow_left n)
+  have hr₂' : ∀ a, ∃ n m : ℕ, F₂ a = x ^ n * y ^ m := fun a => by
+    obtain ⟨b, m, hb⟩ := hr₂ a
+    obtain ⟨n, hn⟩ := hr₁' b
+    exact ⟨n, m, by rw [hb, hn]⟩
+  obtain ⟨F₃, hF₃, hc₃, hp₃, hcard₃, hr₃⟩ := exists_extend hc₂ hp₂ hcard₂ F₂ hF₂ (y := z) hz
+    (by
+      rintro ⟨a, ha⟩
+      obtain ⟨n, m, hnm⟩ := hr₂' a
+      exact hz1 n m (hnm ▸ ha))
+    (fun a => by
+      obtain ⟨n, m, hnm⟩ := hr₂' a
+      rw [hnm]
+      exact (hxz.pow_left n).mul_left (hyz.pow_left m))
+  have hr₃' : ∀ a, ∃ n m l : ℕ, F₃ a = x ^ n * y ^ m * z ^ l := fun a => by
+    obtain ⟨b, l, hb⟩ := hr₃ a
+    obtain ⟨n, m, hnm⟩ := hr₂' b
+    exact ⟨n, m, l, by rw [hb, hnm]⟩
+  obtain ⟨F₄, hF₄, hc₄, hp₄, hcard₄, -⟩ := exists_extend hc₃ hp₃ hcard₃ F₃ hF₃ (y := w) hw
+    (by
+      rintro ⟨a, ha⟩
+      obtain ⟨n, m, l, hnml⟩ := hr₃' a
+      exact hw1 n m l (hnml ▸ ha))
+    (fun a => by
+      obtain ⟨n, m, l, hnml⟩ := hr₃' a
+      rw [hnml]
+      exact ((hxw.pow_left n).mul_left (hyw.pow_left m)).mul_left (hzw.pow_left l))
+  exact le_pRank_of_injective hp.out.one_lt hc₄ hp₄ hcard₄ F₄ hF₄ le_top
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongNoncyc

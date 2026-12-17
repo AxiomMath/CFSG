@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoE6HeartWeyl
 public import CFSG.LocalAnalysis.StandardType.GGTPNPCompQuasi
 public import CFSG.LocalAnalysis.StandardType.GGQTwoVACExc
 public import CFSG.LocalAnalysis.StandardType.GGQTwoCavHeartReduction
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -52,9 +53,9 @@ theorem mem_zpowers_of_centralizer_orderThree {G : Type} [Group G] [Finite G] {x
   have hsupP : IsPGroup 3 ↥(Subgroup.zpowers x ⊔ Subgroup.zpowers c) :=
     isPGroup_sup_zpowers hx1 hx3 hc3 hcx
   have hxEA : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers x) :=
-    CFSG.Open.isElemAbelian_zpowers hx3
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3
   have hcEA : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers c) :=
-    CFSG.Open.isElemAbelian_zpowers hc3
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one hc3
   have hcomm_xc : ∀ a ∈ Subgroup.zpowers x, ∀ d ∈ Subgroup.zpowers c, a * d = d * a := by
     intro a ha d hd
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
@@ -79,31 +80,6 @@ theorem mem_zpowers_of_centralizer_orderThree {G : Type} [Group G] [Finite G] {x
     rw [hsup_eq]
     exact (le_sup_right : Subgroup.zpowers c ≤ _) (Subgroup.mem_zpowers c)
   exact hc_mem
-
-theorem apply_eq_of_commute_conj {H : Type*} [Group H] (hZ : Subgroup.center H = ⊥)
-    {s : MulAut H} {t : H} (h : s * MulAut.conj t = MulAut.conj t * s) : s t = t := by
-  have hconj : MulAut.conj (s t) = MulAut.conj t := by
-    have h1 : s * MulAut.conj t * s⁻¹ = MulAut.conj (s t) := by
-      ext y
-      change s (t * (MulEquiv.symm s) y * t⁻¹) = s t * y * (s t)⁻¹
-      rw [map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-    rw [← h1, h, mul_assoc, mul_inv_cancel, mul_one]
-  have hmem : (s t)⁻¹ * t ∈ Subgroup.center H := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have h1 : MulAut.conj ((s t)⁻¹ * t) = 1 := by
-      rw [map_mul, map_inv, hconj, inv_mul_cancel]
-    have h2' := congrArg (fun f : MulAut H => f y) h1
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h2'
-    have h2 : ((s t)⁻¹ * t) * y * ((s t)⁻¹ * t)⁻¹ = y := h2'
-    have h3 : ((s t)⁻¹ * t) * y = y * ((s t)⁻¹ * t) := by
-      calc ((s t)⁻¹ * t) * y =
-          (((s t)⁻¹ * t) * y * ((s t)⁻¹ * t)⁻¹) * ((s t)⁻¹ * t) := by group
-        _ = y * ((s t)⁻¹ * t) := by rw [h2]
-    exact h3.symm
-  have h1 : (s t)⁻¹ * t = 1 := by simpa [hZ] using hmem
-  calc s t = (s t) * ((s t)⁻¹ * t) := by rw [h1, mul_one]
-    _ = t := by group
 
 theorem mem_zpowers_of_central_center {G : Type} [Group G] [Finite G] {B Bs : Subgroup G}
     {x : G} {L D J : Subgroup G} (hS : GGQTwoSetting 3 B Bs x L D J) {w : G}
@@ -215,7 +191,7 @@ theorem beta_fixes_of_commute
   have hZ : Subgroup.center ↥(twistedE6RootGroup K σ) = ⊥ :=
     exceptional_fixed_center_trivial TwistTag.E6 K σ
   have hst : s t = t := by
-    apply apply_eq_of_commute_conj hZ
+    apply fix_of_commute_conj hZ
     simpa [ht] using hcomm
   have h1 : eR (ggBeta L θ hN (⟨b, hb⟩ : Bs) (eR.symm t)) = s t := by
     dsimp [s]
@@ -288,22 +264,11 @@ theorem heart_lift_centralizes
   have hz'1 : z' = 1 := center_eq_one_of_pow_three (L := L) hcp hz'Z hz'3
   have hconj : (b : G) * (ℓ : G) * (b : G)⁻¹ = (ℓ : G) := by
     have h1 : ((L.normalizerMonoidHom ⟨b, hN hb⟩ ℓ : ↥L) : G) = (b : G) * (ℓ : G) * (b : G)⁻¹ :=
-      normalizerMonoidHom_coe (L := L)
+      nmh_coe (K := L)
         (⟨b, hN hb⟩ : Subgroup.normalizer (L : Set G)) ℓ
     rw [← h1, hℓ', hz'1, mul_one]
   have := congrArg (fun x : G => x * b) hconj
   simpa only [mul_assoc, inv_mul_cancel, mul_one] using this
-
-theorem eq_one_of_conj_eq_one {H : Type*} [Group H] (hZ : Subgroup.center H = ⊥) {x : H}
-    (h : MulAut.conj x = 1) : x = 1 := by
-  have hmem : x ∈ Subgroup.center H := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have h2 : x * y * x⁻¹ = y := by
-      simpa [MulAut.conj_apply] using congrArg (fun f : MulAut H => f y) h
-    calc y * x = (x * y * x⁻¹) * x := by rw [h2]
-      _ = x * y := by group
-  simpa [hZ] using hmem
 
 theorem heart_lift_mem_bstar {G : Type} [Group G] {Bs L : Subgroup G}
     (hSC : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ 3 = 1 → g ∈ Bs)
@@ -335,7 +300,7 @@ theorem beta_heart_lift_eq
       ext y
       rfl
     rw [hg]
-    exact tpq_ggInducedAut_conj θ ℓ
+    exact ggL45Nt_inducedAut_conj θ ℓ
   rw [hβ, hℓ, CFSG.ComponentClassification.OuterAutomorphisms.congr_conj,
     eR.apply_symm_apply, ← ht]
 

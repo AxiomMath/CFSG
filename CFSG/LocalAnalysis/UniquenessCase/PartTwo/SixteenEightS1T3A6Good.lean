@@ -15,27 +15,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 variable {G : Type} [Group G] [Finite G] {D : Data G} {V₀ V L : Subgroup G}
   {hV : IsElemAbelian 2 V}
 
-private theorem s16t3_fixV_map_iff {W : Type} [CommGroup W] {H : Subgroup (MulAut W)}
-    {g : MulAut W} (hg : g ∈ Subgroup.normalizer (H : Set (MulAut W))) (w : W) :
-    g w ∈ fixV H ↔ w ∈ fixV H := by
-  have hconj : ∀ x : MulAut W, x ∈ H ↔ g * x * g⁻¹ ∈ H :=
-    Subgroup.mem_normalizer_iff.mp hg
-  have hinv : ∀ x : MulAut W, x ∈ H ↔ g⁻¹ * x * g ∈ H :=
-    Subgroup.mem_normalizer_iff''.mp hg
-  constructor
-  · intro hw x hx
-    have h1 : g * x * g⁻¹ ∈ H := (hconj x).mp hx
-    have h2 := hw (g * x * g⁻¹) h1
-    have h3 : g (x w) = g w := by
-      calc g (x w) = (g * x * g⁻¹) (g w) := by simp [MulAut.mul_apply]
-        _ = g w := h2
-    exact g.injective h3
-  · intro hw x hx
-    have h1 : g⁻¹ * x * g ∈ H := (hinv x).mp hx
-    have h2 := hw (g⁻¹ * x * g) h1
-    calc x (g w) = g ((g⁻¹ * x * g) w) := by simp [MulAut.mul_apply]
-      _ = g w := by rw [h2]
-
 theorem ThreeNat.exists_fixed_vector_alt_six
     {W : Type} [CommGroup W] [Finite W]
     {A H T : Subgroup (MulAut W)}
@@ -210,7 +189,7 @@ theorem ThreeNat.exists_fixed_vector_alt_six
       · rw [hφapply, hφapply, hstep, mul_inv_cancel]
         exact Subgroup.one_mem _
     have hκw : κ w = w := by
-      have heq := SumOfNatShape.eq_of_equivariant h.quasi hI₀nat φ hZ hφE
+      have heq := s16t3_eq_of_equivariant h.quasi hI₀nat φ hZ hφE
         (⟨w, hwI⟩ : ↥I₀)
       rw [hI₀fix, Subgroup.mem_bot] at heq
       have h2 : ((φ ⟨w, hwI⟩ : ↥I₀) : W) = w := mul_inv_eq_one.mp heq
@@ -285,7 +264,7 @@ theorem ThreeNat.exists_fixed_vector_alt_six
     have hstab : ∀ x ∈ T, ∀ u ∈ fixV (H),
         x u ∈ fixV (H) := by
       intro x hx u hu
-      exact (s16t3_fixV_map_iff (h.normal (hTbM hx)) u).2 hu
+      exact (CGT.PushingUpLit.BHS.mem_fixV_normalizer_iff (h.normal (hTbM hx)) u).2 hu
     obtain ⟨w, hwfixL, hw1, hwfixT⟩ :=
       s15_Lin_exists_ne_one_mem_fixV hTp (fun w => by rw [pow_two]; exact h.elem w) hfix hstab
     obtain ⟨P, hPp, hPnc⟩ :=

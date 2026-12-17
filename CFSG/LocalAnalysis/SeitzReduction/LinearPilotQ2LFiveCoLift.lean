@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Index
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -17,14 +18,6 @@ variable {G : Type*} [Group G]
 @[expose] def HOneTrivial (u : G) (Q : Subgroup G) : Prop :=
   ∀ q ∈ Q, q * (u * q * u⁻¹) = 1 → ∃ p ∈ Q, q = p⁻¹ * (u * p * u⁻¹)
 
-theorem mul_comm_of_mul_self_eq_one {Z : Subgroup G} (hZ2 : ∀ z ∈ Z, z * z = 1) {a b : G}
-    (ha : a ∈ Z) (hb : b ∈ Z) : a * b = b * a := by
-  have h1 := hZ2 (a * b) (mul_mem ha hb)
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right (hZ2 a ha)
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right (hZ2 b hb)
-  calc a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right h1).symm
-    _ = b * a := by rw [mul_inv_rev, ha', hb']
-
 theorem hOneTrivial_of_card_sq_le {Z : Subgroup G} [Finite Z] {u : G} (hu2 : u * u = 1)
     (hZ2 : ∀ z ∈ Z, z * z = 1) (huZ : ∀ z ∈ Z, u * z * u⁻¹ ∈ Z)
     (hcard : Nat.card (Z ⊓ centralizer ({u} : Set G) : Subgroup G) ^ 2 ≤ Nat.card Z) :
@@ -36,7 +29,7 @@ theorem hOneTrivial_of_card_sq_le {Z : Subgroup G} [Finite Z] {u : G} (hu2 : u *
       map_mul' := fun r s => by
         ext
         simp only [Subgroup.coe_mul]
-        have h1 := mul_comm_of_mul_self_eq_one hZ2 s.2 (huZ r r.2)
+        have h1 := comm_of_sq hZ2 s.2 (huZ r r.2)
         calc (r : G) * s * (u * (r * s) * u⁻¹) =
               r * (s * (u * r * u⁻¹)) * (u * s * u⁻¹) := by group
           _ = r * ((u * r * u⁻¹) * s) * (u * s * u⁻¹) := by rw [h1]
@@ -62,7 +55,7 @@ theorem hOneTrivial_of_card_sq_le {Z : Subgroup G} [Finite Z] {u : G} (hu2 : u *
       rw [hu']
       calc u * (u * r * u) * u = (u * u) * r * (u * u) := by group
         _ = r := by rw [hu2]; group
-    have h3 := mul_comm_of_mul_self_eq_one hZ2 (huZ r r.2) r.2
+    have h3 := comm_of_sq hZ2 (huZ r r.2) r.2
     calc (r : G) * (u * r * u⁻¹) * (u * (r * (u * r * u⁻¹)) * u⁻¹) =
         r * (u * r * u⁻¹) * ((u * r * u⁻¹) * (u * (u * r * u⁻¹) * u⁻¹)) := by group
       _ = r * (u * r * u⁻¹) * ((u * r * u⁻¹) * r) := by rw [hr]
@@ -126,7 +119,7 @@ theorem hOneTrivial_sup_of_swap {W₁ W₂ : Subgroup G} {u : G} (hu2 : u * u = 
   have hr1 : r ∈ W₁ := (mem_inf.1 hrZ).1
   have hr2 : r ∈ W₂ := (mem_inf.1 hrZ).2
   have hur : u * r * u⁻¹ ∈ W₂ := h12 r hr1
-  refine ⟨w₁⁻¹ * r, mem_sup_left (mul_mem (inv_mem hw₁) hr1), ?_⟩
+  refine ⟨w₁⁻¹ * r, Subgroup.mem_sup_left (mul_mem (inv_mem hw₁) hr1), ?_⟩
   have hw₂eq : w₂ = (w₂ * a) * a⁻¹ := by group
   have hrw : r * w₁ = w₁ * r := hW₁c r hr1 w₁ hw₁
   have hra : (u * r * u⁻¹) * a⁻¹ = a⁻¹ * (u * r * u⁻¹) := hW₂c _ hur _ (inv_mem haW)

@@ -106,7 +106,7 @@ theorem false_of_cover_two {L S₀ A₁ A₂ : Subgroup W} (hL : IsComponentOf L
           ¬ CFSG.HallHigman.IsPSolvable 3 ↥((rankOne D.rootGroup i ⊔ rankOne D.rootGroup j).map π'))) :
     False := by
   classical
-  obtain ⟨π', hπ', hT⟩ := exists_borelQuotient_conj hS h
+  obtain ⟨π', hπ', hT⟩ := McLaughlin.TightPairAndPureRank.exists_conj_borelQuotient hS h
   have hnode := cover_of_borelQuotient hS hcov hπ' hT
   set q := QuotientGroup.mk' (Subgroup.center ↥L) with hq
   let c : Fin D.rank → Bool := fun i => decide ((rankOne D.rootGroup i).map π' ≤ (A₁.subgroupOf L).map q)

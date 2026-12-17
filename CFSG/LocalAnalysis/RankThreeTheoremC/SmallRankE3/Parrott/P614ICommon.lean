@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614Defs
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank614L615
 import CFSG.Goldschmidt.Steps.G310Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -53,27 +54,15 @@ theorem orderOf_z (hyp : Hyp P M x z H S) : orderOf z = 3 :=
   orderOf_eq_prime (z_pow_three hyp) (z_ne_one hyp)
 
 theorem z_mem_H (hyp : Hyp P M x z H S) : z ∈ H :=
-  B_le_H hyp (mem_sup_right (mem_zpowers z))
+  B_le_H hyp (Subgroup.mem_sup_right (mem_zpowers z))
 
 theorem z_mem_K (h618 : Stage618 M H K z) : z ∈ K := h618.comp.mem (mem_zpowers z)
 
 theorem z_mem_normalizer_S (hyp : Hyp P M x z H S) : z ∈ normalizer (S : Set G) :=
-  B_le_normalizer_S hyp (mem_sup_right (mem_zpowers z))
-
-omit [Finite G] in
-theorem not_mem_of_isPGroup_two {Q : Subgroup G} (hQ : IsPGroup 2 Q) {w : G} (hw3 : w ^ 3 = 1)
-    (hw1 : w ≠ 1) : w ∉ Q := by
-  intro hw
-  obtain ⟨n, hn⟩ := hQ ⟨w, hw⟩
-  have h1 : w ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have h2 : orderOf w ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one h1
-  rw [orderOf_eq_prime hw3 hw1] at h2
-  have h3 : 3 ∣ 2 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h2
-  omega
+  B_le_normalizer_S hyp (Subgroup.mem_sup_right (mem_zpowers z))
 
 theorem z_not_mem_core (hyp : Hyp P M x z H S) : z ∉ pCoreOf 2 H :=
-  not_mem_of_isPGroup_two (isPGroup_core hyp) (z_pow_three hyp) (z_ne_one hyp)
+  not_mem_of_cube (isPGroup_core hyp) (z_pow_three hyp) (z_ne_one hyp)
 
 theorem exists_core_not_comm (hyp : Hyp P M x z H S) :
     ∃ o ∈ pCoreOf 2 H, o * z ≠ z * o := by
@@ -81,24 +70,6 @@ theorem exists_core_not_comm (hyp : Hyp P M x z H S) :
   push Not at hcon
   refine z_not_mem_core hyp (charTwo_H hyp ⟨z_mem_H hyp, mem_centralizer_iff.2 fun o ho => ?_⟩)
   exact (hcon o ho)
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_of_char {S₀ : Subgroup G} (h1 : S₀ ≤ S)
-    (h3 : (S₀.subgroupOf S).Characteristic) :
-    normalizer (S : Set G) ≤ normalizer (S₀ : Set G) := by
-  have key : ∀ g ∈ normalizer (S : Set G), ∀ c ∈ S₀, g * c * g⁻¹ ∈ S₀ := by
-    intro g hg c hc
-    let φ : S ≃* S :=
-      { toFun := fun s => ⟨g * s * g⁻¹, (mem_normalizer_iff.mp hg s).mp s.2⟩
-        invFun := fun s => ⟨g⁻¹ * s * g, (mem_normalizer_iff''.mp hg s).mp s.2⟩
-        left_inv := fun s => Subtype.ext (by simp [mul_assoc])
-        right_inv := fun s => Subtype.ext (by simp [mul_assoc])
-        map_mul' := fun s t => Subtype.ext (by simp [mul_assoc]) }
-    have hc' : (⟨c, h1 hc⟩ : S) ∈ S₀.subgroupOf S := hc
-    exact characteristic_iff_map_le.mp h3 φ (mem_map_of_mem φ.toMonoidHom hc')
-  intro g hg
-  refine mem_normalizer_iff.mpr fun c => ⟨key g hg c, fun hc => ?_⟩
-  simpa [mul_assoc] using key g⁻¹ (inv_mem hg) _ hc
 
 theorem normalizer_S_le_M (hyp : Hyp P M x z H S) : normalizer (S : Set G) ≤ M := by
   refine hyp.optimal.char_le S le_rfl (S_ne_bot hyp) ?_

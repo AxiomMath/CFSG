@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbFourSevenAbel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -71,7 +72,7 @@ theorem resRange_le_normalizer {W : Subgroup V} {H₁ H₂ : Subgroup (MulAut V)
   have key' : ∀ k : MulAut V, k ∈ H₂ → g⁻¹ * k * g ∈ H₂ := fun k hk => by
     have := (Subgroup.mem_normalizer_iff.mp (inv_mem hgn) k).mp hk
     simpa using this
-  refine normalizer_mem_of_conj (fun z hz => ?_) (fun z hz => ?_)
+  refine mem_normalizer_of_conj' (fun z hz => ?_) (fun z hz => ?_)
   · obtain ⟨k, hk, rfl⟩ := mem_resRange.mp hz
     refine mem_resRange.mpr ⟨g * k * g⁻¹, key k hk, ?_⟩
     ext w

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestBstarOddBase
 public import CFSG.LocalAnalysis.StandardType.GGTableBOrthRestOddAdm
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -197,7 +198,7 @@ theorem exists_lev2 (hQ : (polarBilin Q).Nondegenerate) {S : Subgroup (V ≃ₗ[
   have hy0 : y ≠ 0 := by
     rintro rfl
     exact hy (QuadraticMap.map_zero Q)
-  have hyF : y ∈ F₂ := ⟨OrthRestOdd.polar_self_eq_zero Q y, fun s hs => by
+  have hyF : y ∈ F₂ := ⟨rckFlagOm_polar_self Q y, fun s hs => by
     rw [hSy s hs, sub_self]; exact zero_mem _⟩
   have hperp_y : ∀ w ∈ perp Q F₂, polar Q y w = 0 := fun w hw => (mem_perp.mp hw) y hyF
   have hSF : ∀ s ∈ S, ∀ v ∈ F₂, s v ∈ F₂ := fun s hs v hv =>
@@ -293,7 +294,7 @@ theorem exists_singular_of_two (hQ : (polarBilin Q).Nondegenerate) {p : ℕ}
         map_mem_perp (hNQ n hn) (fun w hw => hF₂inv n⁻¹ (inv_mem hn) w hw) hv.2⟩
     have hR₂iso : ∀ u ∈ R₂, ∀ v ∈ R₂, polar Q u v = 0 := fun u hu v hv =>
       (mem_perp.mp hv.2) u hu.1
-    have hyF₂ : y ∈ F₂ := ⟨OrthRestOdd.polar_self_eq_zero Q y, fun s hs => by
+    have hyF₂ : y ∈ F₂ := ⟨rckFlagOm_polar_self Q y, fun s hs => by
       rw [hSy s hs, sub_self]; exact zero_mem _⟩
     have hyR₂ : y ∈ R₂ := ⟨hyF₂, mem_perp.mpr fun w hw => by rw [polar_comm]; exact hw.1⟩
     obtain ⟨R₂₀, -, hR₂₀⟩ := exists_singularPart (Q := Q) R₂ hR₂iso

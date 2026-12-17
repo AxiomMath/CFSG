@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.A5Quad6
 public import CFSG.Quasithin.Background.B5FinS8Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -103,7 +104,7 @@ theorem permAct_pv8 (σ : Equiv.Perm (Fin 8)) (i j : Fin 8) :
 theorem mk_pv8_ne_one {i j : Fin 8} (hij : i ≠ j) : (QuotientGroup.mk (pv8 i j) : Q8) ≠ 1 := by
   intro h
   rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at h
-  have hz := (mem_zpowers_of_mul_self (allOnes_mul_self 8)).mp (Subgroup.mem_inf.mp h).1
+  have hz := (mem_zpowers_iff_of_mul_self (Ch3z.allOnes_sq 8)).mp (Subgroup.mem_inf.mp h).1
   obtain ⟨h1, h2⟩ := d8_pair_ne i j hij
   rcases hz with hz | hz
   · apply h1
@@ -258,7 +259,7 @@ theorem quad_row_A8 (hV : ∀ w : V, w ^ 2 = 1) (q : V → ZMod 2)
     exact hmem
   obtain ⟨σ, hσ⟩ : ∃ σ : ↥(alternatingGroup (Fin 8)), π σ = ⟨c, hc⟩ := hπ.1 ⟨c, hc⟩
   have hinj : Function.Injective π :=
-    G64.RealizesVia.injective_of_faithful' (G64.altDn_faithful (by norm_num)) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (altDn_faithful_of_five_le (by norm_num)) hπ
   have hσ3 : σ ^ 3 = 1 := hinj (by
     rw [map_pow, hσ, map_one]
     exact Subtype.ext hc3)
@@ -267,17 +268,17 @@ theorem quad_row_A8 (hV : ∀ w : V, w ^ 2 = 1) (q : V → ZMod 2)
     have := congrArg Subtype.val hσ3
     simpa using this
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hmod := Equiv.Perm.card_compl_support_modEq hσ3'
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq hσ3'
   rw [Fintype.card_fin] at hmod
-  have hcard : 1 < (Equiv.Perm.support (σ : Equiv.Perm (Fin 8)))ᶜ.card := by
+  have hcard : 1 < (Equiv.Perm.supportFinset (σ : Equiv.Perm (Fin 8)))ᶜ.card := by
     have h' := hmod
     unfold Nat.ModEq at h'
-    have hle : (Equiv.Perm.support (σ : Equiv.Perm (Fin 8)))ᶜ.card ≤ 8 := by
+    have hle : (Equiv.Perm.supportFinset (σ : Equiv.Perm (Fin 8)))ᶜ.card ≤ 8 := by
       calc _ ≤ (Finset.univ : Finset (Fin 8)).card := Finset.card_le_univ _
         _ = 8 := Finset.card_fin 8
     omega
   obtain ⟨i, hi, j, hj, hij⟩ := Finset.one_lt_card.mp hcard
-  rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at hi hj
+  rw [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not] at hi hj
   refine ⟨w i j, ?_, ?_⟩
   · have := hwact σ i j
     rw [hσ, hi, hj] at this

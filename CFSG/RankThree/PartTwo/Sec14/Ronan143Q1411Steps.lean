@@ -11,6 +11,11 @@ import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.RankThree.PartTwo.Sec14.Item1413Res3Proof1419
 public import CFSG.RankThree.PartTwo.Sec14.Item1413Res3Proof1420
 public import CFSG.RankThree.PartTwo.Sec14.Item1413Res6ProofTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -110,7 +115,7 @@ theorem step1420NotA7R_ofQ (h131 : Item131) (h133 : Item133) (h1416 : Item1416R)
   have hS := Proof1413.sec14Std_at hR.toSec14Std hc'.1 hL'
   have hD := hS.toSec13Data
   have hZ : Subgroup.center (↥L' ⧸ aschbacherSolvableCore 3 ↥L') = ⊥ :=
-    Sec13.center_eq_bot_of_mulEquiv φ Sec13.isPerfect_center_alt7.2
+    GorensteinWalter.center_eq_bot_of_mulEquiv φ Sec13.isPerfect_center_alt7.2
   have hcL : c' ∉ L' := Sec13.not_mem_of_center_eq_bot hD hZ
   have hA7c : Nat.card (alternatingGroup (Fin 7)) = 2520 :=
     KFacts.KS14.card_alternatingGroup_five_seven_ten.2.1
@@ -245,7 +250,7 @@ theorem step1420A7SneR_of_cQ
       (Sec13.facts_of_isZ3PGLThreePi hD hP).1
   have hcL : c ∉ L := not_mem_of_type hD (type_four_of_three htype)
   obtain ⟨h9, hAa⟩ := facts_of_type h131 hD hcL hnPGL
-  have h3 : 3 ∣ Nat.card L := three_dvd_card_of_card_inf h9
+  have h3 : 3 ∣ Nat.card L := three_dvd_card_L h9
   obtain ⟨-, -, -, horb, -⟩ := h2
   obtain ⟨hB, hset⟩ := h1419 G A c₀ L₀ hR hfail c hcΓ L hL htype R hR'
   set B := A ⊓ Subgroup.centralizer (R : Set G) with hBdef
@@ -292,7 +297,7 @@ theorem step1420A7SneR_of_cQ
     have h2 : Subgroup.zpowers (w * c * w⁻¹) = Subgroup.zpowers b := by
       rw [hbw, MonoidHom.map_zpowers]
       rfl
-    rw [lA_eq_of_zpowers_eq h2] at h1
+    rw [Sec13.lA_congr h2] at h1
     have h3w : 3 ∣ Nat.card (L.map (MulAut.conj w).toMonoidHom) := by
       rwa [Subgroup.card_map_of_injective (MulAut.conj w).injective]
     have heq : L.map (MulAut.conj w).toMonoidHom = Lb :=
@@ -315,7 +320,7 @@ theorem step1420A7SneR_of_cQ
   have hOc : O ⊓ Subgroup.centralizer ({c} : Set G) ≤ R := by
     have hAQ : A ≤ Subgroup.normalizer
         ((O ⊓ Subgroup.centralizer ({c} : Set G) : Subgroup G) : Set G) :=
-      le_normalizer_inf hAO (hD.A_le_centralizer.trans Subgroup.le_normalizer)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAO (hD.A_le_centralizer.trans Subgroup.le_normalizer)
     have hQ2 : IsPGroup 2 (O ⊓ Subgroup.centralizer ({c} : Set G) : Subgroup G) :=
       hO2.to_le inf_le_left
     have hQL := le_of_le_centralizer_gammaC h1413 h142 hbot hR hfail hcΓ hL h3 hAa inf_le_right
@@ -328,16 +333,16 @@ theorem step1420A7SneR_of_cQ
   rw [pow_one, pow_one] at hne1 hne2
   rw [pow_one] at hne3 hne4
   have hOe : O ≤ Subgroup.centralizer ({e} : Set G) := by
-    refine Proof1413Res2.le_of_forall_centralizer hA hB hAO (not_three_dvd_of_isPGroup_two hO2)
+    refine Proof1413Res2.le_of_forall_centralizer hA hB hAO (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two hO2)
       fun b hb hb1 _ => ?_
     have hbΩ : Subgroup.zpowers b ≠ Subgroup.zpowers c → Subgroup.zpowers b ≠ Subgroup.zpowers e →
         Subgroup.zpowers b ∉ omegaA A := fun hc he hΩ =>
       (hΩB _ hΩ (Subgroup.zpowers_le.mpr hb)).elim hc he
     obtain ⟨i, j, rfl⟩ := hBel b hb
     rcases hF.zpowers_cases hb1 with h | h | h | h
-    · rw [centralizer_singleton_eq_of_zpowers_eq h]
+    · rw [centralizer_eq_of_zpowers_eq h]
       exact hOc.trans hRe
-    · rw [centralizer_singleton_eq_of_zpowers_eq h]
+    · rw [centralizer_eq_of_zpowers_eq h]
       exact inf_le_right
     · exact (hfr _ hb hb1 (hbΩ (h ▸ hne1) (h ▸ hne2))).trans hRe
     · exact (hfr _ hb hb1 (hbΩ (h ▸ hne3) (h ▸ hne4))).trans hRe

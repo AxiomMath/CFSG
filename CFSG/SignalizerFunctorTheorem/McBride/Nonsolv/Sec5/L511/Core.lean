@@ -3,6 +3,9 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.L511.Diagonal
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.FixedPoint
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.HypA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -64,7 +67,7 @@ variable [Finite Γ] {p : ℕ} {A G J : Subgroup Γ}
 
 theorem le_Lgen_of_centralizes (hJ : J ∈ lcal G) {a : Γ} (haA : a ∈ A) (ha1 : a ≠ 1)
     (hc : J ≤ Subgroup.centralizer ({a} : Set Γ)) : J ≤ Lgen A G :=
-  (le_kOf_of_mem_lcal (mem_lcal_of_le hJ (le_inf (lcal_le hJ) hc) inf_le_left)).trans
+  (Near.Thm52Aux.le_kOf_of_mem_lcal (T515ab.mem_lcal_mono hJ (le_inf (lcal_le hJ) hc) inf_le_left)).trans
     (kOf_le_Lgen haA ha1)
 
 theorem le_Lgen_of_free (hp : p.Prime) (hA : IsElemAbelian p A)
@@ -104,7 +107,7 @@ theorem le_Lgen_of_free (hp : p.Prime) (hA : IsElemAbelian p A)
       have hwA : w ∈ A := (Subgroup.zpowers_le.mpr hbA) hw
       have h1 : u⁻¹ * w = 1 := by
         by_contra h
-        exact hmove _ (mul_mem (inv_mem huA) hwA) h (map_conj_eq_iff.mp heq)
+        exact hmove _ (mul_mem (inv_mem huA) hwA) h (ASVolI.burnsideJ4NP_map_conj_eq_map_conj_iff.mp heq)
       have huw : u = w := inv_mul_eq_one.mp h1
       have hu1 : u = 1 := by
         have : u ∈ Subgroup.zpowers a ⊓ Subgroup.zpowers b := Subgroup.mem_inf.mpr ⟨hu, huw ▸ hw⟩
@@ -193,7 +196,7 @@ theorem le_Lgen_of_fixed (hp : p.Prime) (hA : IsElemAbelian p A)
   have hle : kOf (J ⊓ Subgroup.centralizer ({a₁} : Set Γ)) ≤ Lgen A G :=
     (kOf_le_kOf_of_isSubnormal (inf_le_inf_right _ (lcal_le hJ)) hsub).trans
       (kOf_le_Lgen ha₁A ha₁1)
-  obtain ⟨y, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp (kOf_ne_bot hfix)
+  obtain ⟨y, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp (Near.Thm52Aux.kOf_ne_bot hfix)
   have hyJ : (y : Γ) ∈ J :=
     (inf_le_left : J ⊓ Subgroup.centralizer ({a₁} : Set Γ) ≤ J) (kOf_le _ y.2)
   refine le_of_normal_step hJs (fun j' hj' => ?_)

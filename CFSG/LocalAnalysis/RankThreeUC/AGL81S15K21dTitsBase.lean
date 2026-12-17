@@ -12,11 +12,6 @@ namespace K21dTitsProof
 
 open CFSG.Quasithin.H13 CFSG.QuasithinUnique
 
-theorem isSylowTwoOf_of_isSylowOf_two {S : Type} [Group S] [Finite S] {U : Subgroup S}
-    (h : CFSG.ABGLocalTools.IsSylowOf 2 U ⊤) : IsSylowTwoOf U ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact CFSG.ABGLocalTools.isSylowOf_iff.1 h
-
 theorem eq_one_of_cube_of_inv_sq_mem {S : Type} [Group S] {U : Subgroup S} (hU : IsPGroup 2 U)
     {e : S} (h3 : e ^ 3 = 1) (hmem : e⁻¹ * e⁻¹ ∈ U) : e = 1 := by
   have hee : e⁻¹ * e⁻¹ = e := by

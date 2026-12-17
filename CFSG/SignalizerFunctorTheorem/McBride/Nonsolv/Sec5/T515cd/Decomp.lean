@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.L514.Setup
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.KGroup
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.SolQuot.Components
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -52,13 +53,8 @@ theorem mem_secCentralizer_iff {X X₁ : Subgroup Γ}
 theorem mem_normalizer_secCentralizer {X X₁ : Subgroup Γ} {d : Γ}
     (hX : d ∈ Subgroup.normalizer (X : Set Γ)) (hX₁ : d ∈ Subgroup.normalizer (X₁ : Set Γ)) :
     d ∈ Subgroup.normalizer (secCentralizer X X₁ : Set Γ) :=
-  L514.mem_normalizer_inf hX
+  mem_normalizer_inf_of_mem hX
     (mem_normalizer_sectionCentralizer (SolQuot.normalizer_le_nrm_sol X hX) hX₁)
-
-theorem commutator_mem_sol_iff {X : Subgroup Γ} (a b : ↥X) :
-    ⁅(a : Γ), (b : Γ)⁆ ∈ sol X ↔ ⁅a, b⁆ ∈ CFSG.solvableRadical ↥X := by
-  rw [← subgroupOf_sol, Subgroup.mem_subgroupOf]
-  rfl
 
 section Finite
 

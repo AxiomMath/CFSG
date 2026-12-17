@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.FrameDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -46,30 +47,6 @@ private lemma conj_mem_closure_pair {H : Type*} [Group H] (x : H) {g t : H}
   · intro a _ ha
     rw [show x * a⁻¹ * x⁻¹ = (x * a * x⁻¹)⁻¹ by group]
     exact Subgroup.inv_mem _ ha
-
-theorem y6f4a_closure_pair_cases {g t : G} (hg2 : g ^ 2 = 1) (ht2 : t ^ 2 = 1)
-    (hgt : g * t = t * g) {x : G} (hx : x ∈ closure ({g, t} : Set G)) :
-    x = 1 ∨ x = g ∨ x = t ∨ x = g * t := by
-  have hgg : g * g = 1 := by rw [← pow_two]; exact hg2
-  have htt : t * t = 1 := by rw [← pow_two]; exact ht2
-  refine Subgroup.closure_induction (p := fun x _ => x = 1 ∨ x = g ∨ x = t ∨ x = g * t)
-    ?_ ?_ ?_ ?_ hx
-  · intro y hy
-    rcases Set.mem_insert_iff.mp hy with rfl | hy
-    · exact Or.inr (Or.inl rfl)
-    · rw [Set.mem_singleton_iff] at hy
-      subst hy
-      exact Or.inr (Or.inr (Or.inl rfl))
-  · exact Or.inl rfl
-  · intro a b _ _ ha hb; exact mul_four hg2 ht2 hgt ha hb
-  · intro a _ ha
-    rcases ha with rfl | rfl | rfl | rfl
-    · exact Or.inl inv_one
-    · exact Or.inr (Or.inl (inv_eq_of_mul_eq_one_right hgg))
-    · exact Or.inr (Or.inr (Or.inl (inv_eq_of_mul_eq_one_right htt)))
-    · refine Or.inr (Or.inr (Or.inr ?_))
-      rw [mul_inv_rev, inv_eq_of_mul_eq_one_right hgg, inv_eq_of_mul_eq_one_right htt]
-      exact hgt.symm
 
 theorem y6f4a_no_conj_of_normalizer {g t : G} (hg2 : g ^ 2 = 1) (hg1 : g ≠ 1)
     (_hgt : g * t = t * g)
@@ -125,7 +102,7 @@ theorem y6f4a_P_inf_of_not_mem {g t : G} {P L : Subgroup G} (hP : P ≤ L) (hg2 
   apply le_antisymm _ bot_le
   intro x hx
   obtain ⟨hxP, hxV⟩ := Subgroup.mem_inf.mp hx
-  rcases y6f4a_closure_pair_cases hg2 ht2 hgt hxV with rfl | rfl | rfl | rfl
+  rcases eq_of_mem_closure_two hg2 ht2 hgt hxV with rfl | rfl | rfl | rfl
   · exact Subgroup.mem_bot.mpr rfl
   · exact absurd (hP hxP) hg
   · exact absurd (hP hxP) ht

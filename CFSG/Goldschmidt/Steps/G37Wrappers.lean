@@ -4,6 +4,10 @@ public import CFSG.Goldschmidt.StatementsG4
 public import CFSG.Goldschmidt.StatementsG
 public import CFSG.Goldschmidt.Steps.G37Transport
 public import CFSG.Walter.Bender1970.S2.Cyclic
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,10 +19,6 @@ open CFSG.Goldschmidt.SStarTransport
 section Transport
 
 variable {G : Type*} [Group G]
-
-theorem open_isQuasisimple_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.Open.IsQuasisimple A) : CFSG.Open.IsQuasisimple B :=
-  h.of_mulEquiv e.symm
 
 theorem open_isQuasisimple_iff {Q : Type*} [Group Q] :
     CFSG.Open.IsQuasisimple Q ↔ GorensteinWalter.IsQuasisimple Q := by
@@ -33,26 +33,6 @@ theorem open_isQuasisimple_iff {Q : Type*} [Group Q] :
   · rintro ⟨-, h1, h2⟩
     exact ⟨h1, h2⟩
 
-theorem normalClosureIn_subgroupOf {H A X : Subgroup G} (hHX : H ≤ X) :
-    normalClosureIn (H.subgroupOf X) (A.subgroupOf X) = (normalClosureIn H A).subgroupOf X := by
-  apply Subgroup.map_injective X.subtype_injective
-  have hle : normalClosureIn H A ≤ X := (Subgroup.map_subtype_le _).trans hHX
-  rw [Subgroup.map_subgroupOf_eq_of_le hle]
-  let e : ↥(H.subgroupOf X) ≃* ↥H := Subgroup.subgroupOfEquivOfLe hHX
-  have hcomp : X.subtype.comp (H.subgroupOf X).subtype = H.subtype.comp e.toMonoidHom := by
-    ext x
-    rfl
-  rw [normalClosureIn, Subgroup.map_map, hcomp, ← Subgroup.map_map,
-    Subgroup.map_normalClosure _ _ e.surjective]
-  congr 2
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact hy
-  · intro hx
-    refine ⟨e.symm x, ?_, e.apply_symm_apply x⟩
-    exact hx
-
 theorem isSylowIn_subgroupOf {p : ℕ} {T L X : Subgroup G} (hLX : L ≤ X)
     (h : CFSG.Open.fusionIsSylowIn p T L) :
     CFSG.Open.fusionIsSylowIn p (T.subgroupOf X) (L.subgroupOf X) := by
@@ -66,30 +46,11 @@ theorem isSylowIn_subgroupOf {p : ℕ} {T L X : Subgroup G} (hLX : L ≤ X)
   rw [← h1]
   exact (Subgroup.comap_map_eq_self_of_injective X.subtype_injective P).symm
 
-theorem mem_centralizer_subgroupOf_iff {B X : Subgroup G} (hBX : B ≤ X) (x : X) :
-    x ∈ Subgroup.centralizer ((B.subgroupOf X : Subgroup X) : Set X) ↔
-      (x : G) ∈ Subgroup.centralizer (B : Set G) := by
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h b hb
-    exact congrArg Subtype.val (h ⟨b, hBX hb⟩ hb)
-  · intro h b hb
-    exact Subtype.ext (h b hb)
-
 theorem map_centralizer_subgroupOf_le {B X : Subgroup G} (hBX : B ≤ X) :
     (Subgroup.centralizer ((B.subgroupOf X : Subgroup X) : Set X)).map X.subtype ≤
       Subgroup.centralizer (B : Set G) := by
   rintro _ ⟨x, hx, rfl⟩
   exact (mem_centralizer_subgroupOf_iff hBX x).mp hx
-
-theorem mem_center_iff_mem_centralizer {L : Subgroup G} (x : L) :
-    x ∈ Subgroup.center L ↔ (x : G) ∈ Subgroup.centralizer (L : Set G) := by
-  rw [Subgroup.mem_center_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h y hy
-    exact congrArg Subtype.val (h ⟨y, hy⟩)
-  · intro h y
-    exact Subtype.ext (h y y.2)
 
 end Transport
 
@@ -108,7 +69,7 @@ theorem g32Q_subgroup (h32Q : S_G32Q) {G : Type} [Group G] [Finite G] {L A T : S
   have hS' : IsSStarIn (⊤ : Subgroup L) (A.subgroupOf L) := by
     have h1 := isSStarIn_subgroupOf hS (le_refl L)
     rwa [Subgroup.subgroupOf_self] at h1
-  obtain ⟨T', hT'⟩ := exists_sylow_of_isSylowIn hT
+  obtain ⟨T', hT'⟩ := Holt.exists_sylow_eq_subgroupOf_of_fusionIsSylowIn hT
   have hAT' : A.subgroupOf L ≤ (T' : Subgroup L) := by
     rw [hT']
     exact fun x hx => hAT hx
@@ -168,9 +129,9 @@ theorem g33_subgroup (h33 : S_G33) {G : Type} [Group G] [Finite G] {L A T : Subg
   have hTN : T ≤ N := hT.1.trans hLN
   have hAN : A ≤ N := hAT.trans hTN
   have h1 := h33 N (L.subgroupOf N) (A.subgroupOf N) (T.subgroupOf N) Subgroup.normal_in_normalizer
-    (open_isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLN).symm hLq)
+    (RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLN).symm hLq)
     (isGoldTypeI_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLN).symm hI)
-    (isSStarIn_subgroupOf hS hLN) (by rw [normalClosureIn_subgroupOf hLN, hcl])
+    (isSStarIn_subgroupOf hS hLN) (by rw [G310.normalClosureIn_subgroupOf hLN, hcl])
     (isSylowIn_subgroupOf hLN hT) (fun x hx => hAT hx) ⟨α, hαL⟩
     ((mem_centralizer_subgroupOf_iff hAN _).mpr hαA)
     (by rw [← Subgroup.subgroupOf_normalizer_eq hTN]; exact hαT)
@@ -199,7 +160,7 @@ theorem g35_subgroup (h35 : S_G35) {G : Type} [Group G] [Finite G] {L A Y : Subg
     rwa [Subgroup.map_subgroupOf_eq_of_le hAN, Subgroup.map_bot] at h1
   obtain ⟨h1, h2⟩ := h35 N (L.subgroupOf N) (A.subgroupOf N) (Y.subgroupOf N)
     Subgroup.normal_in_normalizer
-    (open_isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLN).symm hLq)
+    (RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLN).symm hLq)
     (isGoldTypeII_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLN).symm hII)
     (isSStarIn_subgroupOf hS hLN) hA'
   have hmapLC : (L.subgroupOf N ⊔ Subgroup.centralizer ((L.subgroupOf N : Subgroup N) : Set N)).map
@@ -242,14 +203,6 @@ theorem g35_subgroup (h35 : S_G35) {G : Type} [Group G] [Finite G] {L A Y : Subg
 
 section G34
 
-theorem factorization_twelve_two : (12 : ℕ).factorization 2 = 2 := by
-  rw [show (12 : ℕ) = 2 ^ 2 * 3 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Nat.Prime.factorization_pow Nat.prime_two]
-  simp [Nat.factorization_eq_zero_of_not_dvd]
-
-theorem card_alternatingGroup_four : Nat.card (alternatingGroup (Fin 4)) = 12 := by
-  rw [nat_card_alternatingGroup]; simp; decide
-
 theorem eq_four_of_dvd_twelve {c : ℕ} (h1 : 4 ∣ c) (h2 : c ∣ 12) (h3 : c ≠ 12) : c = 4 := by
   obtain ⟨k, rfl⟩ := h1
   have : k ∣ 3 := Nat.dvd_of_mul_dvd_mul_left (by norm_num : 0 < 4) (by simpa using h2)
@@ -274,10 +227,10 @@ theorem centralizer_le_of_normalizer_alternatingFour {L : Type*} [Group L] [Fini
     exact congrArg Subtype.val (hAc.is_comm.comm ⟨y, hy⟩ ⟨x, hx⟩)
   have hsylN : CFSG.Open.fusionIsSylowIn 2 A N :=
     ⟨hAN, hsyl.2.1, fun P _ hP hAP => hsyl.2.2 P le_top hP hAP⟩
-  obtain ⟨PS, hPS⟩ := exists_sylow_of_isSylowIn hsylN
+  obtain ⟨PS, hPS⟩ := Holt.exists_sylow_eq_subgroupOf_of_fusionIsSylowIn hsylN
   have hA4 : Nat.card A = 4 := by
     have h1 := Sylow.card_eq_multiplicity PS
-    rw [hN12, factorization_twelve_two, hPS,
+    rw [hN12, factorization_two_twelve, hPS,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAN).toEquiv] at h1
     rw [h1]
     norm_num
@@ -313,7 +266,7 @@ theorem isCyclic_of_le_centralizer_dihedral {L : Type*} [Group L] {a : L} {n : �
   let W' : Subgroup C := W.subgroupOf C
   have hW' : Nat.card W' = Nat.card W := Nat.card_congr (Subgroup.subgroupOfEquivOfLe hW).toEquiv
   have h1 : IsCyclic (W'.map e.toMonoidHom) := by
-    apply CFSG.Walter.isCyclic_of_odd_card_dihedralGroup
+    apply isCyclic_of_odd_card_dihedralGroup
     rw [Subgroup.card_map_of_injective e.injective, hW']
     exact hodd
   exact (MulEquiv.isCyclic ((Subgroup.subgroupOfEquivOfLe hW).symm.trans
@@ -443,7 +396,7 @@ theorem g34_subgroup (h34 : S_G34) {G : Type} [Group G] [Finite G] {L A : Subgro
           have h1 := e.injective hxy
           apply Subtype.ext
           exact congrArg (fun z : Subgroup.centralizer ({a'} : Set L) => ((z : L) : G)) h1
-        have hsolv : Group.IsSolvable (DihedralGroup n) := CFSG.Walter.isSolvable_dihedralGroup' n
+        have hsolv : Group.IsSolvable (DihedralGroup n) := isSolvable_dihedralGroup n
         have hEs : Group.IsSolvable E := Group.isSolvable_of_isSolvable_injective hι
         by_contra hne
         have : Nontrivial E := (Subgroup.nontrivial_iff_ne_bot E).mpr hne

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4Classify
 public import CFSG.GH74.GLS.Bg.Local.Transfer1515
 public import Certificates.Certificate23100
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4OneComp
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -105,7 +106,7 @@ theorem sp43_eq_of_comm_inv
   have hconj : ∀ y : ↥P, y ∈ (TP : Subgroup ↥P) ↔ g⁻¹ * y * g ∈ (S0 : Subgroup ↥P) := by
     intro y
     rw [← hg]
-    exact CFSG.GH74.GLS.Bg.Thompson.mem_smul_sylow S0 g y
+    exact mem_sylow_smul_iff S0 g y
   have hσT : ∀ y ∈ (T : Subgroup Y),
       ((g⁻¹ * e y * g : ↥P) : Equiv.Perm (Fin 45)) ∈ QT0.originalSubgroup := fun y hy =>
     (hS0 _).mp ((hconj _).mp ((hTP _).mpr (by simpa using hy)))

@@ -133,7 +133,7 @@ theorem exists_elemAbelian_two_indices (hx : OddOrderIsometry Q p x) {Rep : Fins
       · by_cases hi2 : i = r₂
         · subst hi2
           exact ⟨A₂, h₂.1, h₂.2.1, by simpa [Pi.single_apply, hne.symm] using h₂.2.2⟩
-        · exact ⟨⊥, bot_le, CFSG.SectionRank.isElemAbelian_bot 5,
+        · exact ⟨⊥, bot_le, UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux 5,
             by simp [hi1, hi2]⟩)
   refine ⟨E, hE, hel, ?_⟩
   rw [hcard]
@@ -161,7 +161,7 @@ theorem exists_elemAbelian_three_indices (hx : OddOrderIsometry Q p x) {Rep : Fi
         · by_cases hi3 : i = r₃
           · subst hi3
             exact ⟨A₃, h₃.1, h₃.2.1, by simpa [Pi.single_apply, h13.symm, h23.symm] using h₃.2.2⟩
-          · exact ⟨⊥, bot_le, CFSG.SectionRank.isElemAbelian_bot 5,
+          · exact ⟨⊥, bot_le, UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux 5,
               by simp [hi1, hi2, hi3]⟩)
   refine ⟨E, hE, hel, ?_⟩
   rw [hcard]

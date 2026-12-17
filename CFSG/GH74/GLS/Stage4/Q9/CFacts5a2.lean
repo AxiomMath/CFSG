@@ -1,6 +1,11 @@
 module
 
 public import CFSG.GH74.GLS.Stage4.Q9.CFacts5a1
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -11,46 +16,10 @@ open Subgroup
 theorem fac7200_two : (7200 : ℕ).factorization 2 = 5 := by
   have : (7200 : ℕ) = 2 ^ 5 * (3 ^ 2 * 5 ^ 2) := by norm_num
   rw [this, Nat.factorization_mul (by norm_num) (by norm_num),
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply, Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply, add_apply,
     Nat.factorization_pow, Nat.factorization_pow, Nat.factorization_pow,
     Nat.prime_two.factorization, Nat.prime_three.factorization, Nat.prime_five.factorization]
   simp
-
-theorem card_inf_centralizer_of_mulEquiv {G H : Type*} [Group G] [Group H] {K : Subgroup G}
-    (ψ : K ≃* H) {x : G} (hx : x ∈ K) :
-    Nat.card ↥(K ⊓ centralizer ({x} : Set G)) = Nat.card ↥(centralizer ({ψ ⟨x, hx⟩} : Set H)) := by
-  refine Nat.card_congr ?_
-  refine
-    { toFun := fun g => ⟨ψ ⟨g.1, (Subgroup.mem_inf.mp g.2).1⟩, ?_⟩
-      invFun := fun h => ⟨((ψ.symm h : K) : G), (ψ.symm h).2, ?_⟩
-      left_inv := fun g => ?_
-      right_inv := fun h => ?_ }
-  · have hg := (mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp g.2).2).eq
-    rw [mem_centralizer_singleton_iff]
-    unfold Commute SemiconjBy
-    rw [← map_mul, ← map_mul]
-    congr 1
-    exact Subtype.ext hg
-  · have hh := mem_centralizer_singleton_iff.mp h.2
-    refine mem_centralizer_singleton_iff.mpr ?_
-    have : ψ.symm h * ⟨x, hx⟩ = ⟨x, hx⟩ * ψ.symm h := by
-      apply ψ.injective
-      rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-      exact hh
-    exact congrArg Subtype.val this
-  · apply Subtype.ext
-    simp
-  · apply Subtype.ext
-    simp
-
-theorem card_sup_mul_card_inf_of_commute {G : Type*} [Group G] {H₁ H₂ : Subgroup G}
-    (h : ∀ a ∈ H₁, ∀ b ∈ H₂, a * b = b * a) :
-    Nat.card ↥(H₁ ⊔ H₂) * Nat.card ↥(H₁ ⊓ H₂) = Nat.card H₁ * Nat.card H₂ := by
-  have hle' : H₁ ≤ centralizer (H₂ : Set G) := fun x hx =>
-    Subgroup.mem_centralizer_iff.mpr fun y hy => (h x hx y hy).symm
-  have hle : H₁ ≤ normalizer (H₂ : Set G) :=
-    hle'.trans (Subgroup.centralizer_le_normalizer (H₂ : Set G))
-  exact CFSG.ShultStronglyClosedTI.LinearChain.RootQuotientClasses.card_sup_mul_card_inf hle
 
 namespace Q9Setting
 
@@ -95,13 +64,13 @@ theorem card_C_inf_centralizer_five :
       · exact le_inf le_sup_right hK₂x
     · intro g hg
       obtain ⟨hgK, hgx⟩ := hg
-      obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := Lemma82.mem_sup_of_commute S.comm hgK
+      obtain ⟨k₁, hk₁, k₂, hk₂, rfl⟩ := mem_sup_of_comm S.comm hgK
       have hk₂x : k₂ ∈ centralizer ({x} : Set G) := hK₂x hk₂
       have hk₁x : k₁ ∈ centralizer ({x} : Set G) := by
         have : k₁ = k₁ * k₂ * k₂⁻¹ := by group
         rw [this]
         exact mul_mem hgx (inv_mem hk₂x)
-      exact mul_mem (mem_sup_left ⟨hk₁, hk₁x⟩) (mem_sup_right hk₂)
+      exact mul_mem (Subgroup.mem_sup_left ⟨hk₁, hk₁x⟩) (Subgroup.mem_sup_right hk₂)
   have hinf : H₁ ⊓ K₂ = zpowers z := by
     apply le_antisymm
     · intro g hg
@@ -115,7 +84,7 @@ theorem card_C_inf_centralizer_five :
       have hxz : z * x = x * z := S.z_comm₁ hx
       exact ((Commute.zpow_left (show Commute z x from hxz) n).eq)
   have hcard3600 : Nat.card ↥Kx = 3600 := by
-    have h := card_sup_mul_card_inf_of_commute (H₁ := H₁) (H₂ := K₂)
+    have h := card_sup_mul_card_inf_of_comm (A := H₁) (B := K₂)
       (fun a ha b hb => S.comm a ha.1 b hb)
     rw [hsup, hinf, Nat.card_zpowers, S.z_ord, hH₁, S.card_K₂] at h
     omega

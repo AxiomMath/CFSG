@@ -16,6 +16,8 @@ import CFSG.FeitThompson.Local.SigmaOvergroupConjugacy
 import CFSG.FeitThompson.Definitions.TheWitnessedPConfiguration
 import CFSG.FeitThompson.Definitions.LocalTypesIIThroughV
 public import CFSG.FeitThompson.Definitions.KernelFilteredIrreducibleCharacters
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -73,7 +75,7 @@ theorem mem_sigmaCore_of_isConj [IsSimpleGroup G] (hna : ¬ IsMulCommutative G)
     (hodd : Odd (Nat.card G)) (hsolv : ∀ Y : Subgroup G, Y ≠ ⊤ → Group.IsSolvable ↥Y)
     (hM : IsCoatom M) {a y : G} (ha : a ∈ sigmaCore M) (hy : y ∈ M) (hconj : IsConj a y) :
     y ∈ sigmaCore M := by
-  rw [mem_sigmaCore_iff_primeFactors_orderOf hna hodd hsolv hM hy, ← orderOf_eq_of_isConj hconj]
+  rw [mem_sigmaCore_iff_primeFactors_orderOf hna hodd hsolv hM hy, ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hconj]
   exact primeFactors_orderOf_subset_sigmaPrimes ha
 
 theorem mem_of_conj_mem_hallCoreSharp (hTI : IsTIWithNormalizer (fittingRawSharp M) M)

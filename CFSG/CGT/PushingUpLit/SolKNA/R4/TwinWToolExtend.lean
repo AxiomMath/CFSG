@@ -32,7 +32,7 @@ theorem centralizersSylowPairsW_conj (hΩ : ConjInvariant Ω) {K W H : Subgroup 
     · exact Or.inr (by rw [h1])
   have haR' : c⁻¹ * a * c ∈ conjSub c⁻¹ R₁ ⊔ conjSub c⁻¹ R₂ := by
     have := conj_mem_conjSub (n := c⁻¹) haR
-    rwa [conjSub_sup, inv_inv] at this
+    rwa [Sec7.conjSub_sup_eq, inv_inv] at this
   have haW' : c⁻¹ * a * c ∈ W := mem_conjSub_iff.mp haW
   have ha1' : c⁻¹ * a * c ≠ 1 := by
     intro h1

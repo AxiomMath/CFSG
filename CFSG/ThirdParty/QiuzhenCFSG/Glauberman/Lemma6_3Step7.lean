@@ -5,6 +5,10 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theor
 public import Mathlib.GroupTheory.Complement
 
 import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.Theorem4_1
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 namespace CFSG
 end CFSG
@@ -35,17 +39,6 @@ open scoped Pointwise commutatorElement IsMulCommutative
 private def sl2NegOne (p : ℕ) [Fact p.Prime] : qdSL p :=
   -(1 : qdSL p)
 
-private theorem zmod_neg_one_ne_one {p : ℕ} [Fact p.Prime]
-    (hpodd : p ≠ 2) : (-1 : ZMod p) ≠ 1 := by
-  have htwo : (2 : ZMod p) ≠ 0 :=
-    CharP.cast_ne_zero_of_ne_of_prime (ZMod p) Nat.prime_two hpodd
-  intro h
-  apply htwo
-  calc
-    (2 : ZMod p) = 1 + 1 := by norm_num
-    _ = 1 + -1 := by rw [h]
-    _ = 0 := add_neg_cancel 1
-
 private theorem sl2NegOne_mem_center {p : ℕ} [Fact p.Prime] :
     sl2NegOne p ∈ Subgroup.center (qdSL p) := by
   rw [Matrix.SpecialLinearGroup.mem_center_iff]
@@ -71,7 +64,7 @@ private theorem sl2NegOne_toLin_apply {p : ℕ} [Fact p.Prime]
     Matrix.SpecialLinearGroup.toLin' (sl2NegOne p) v = -v := by
   ext i
   fin_cases i <;>
-    simp [sl2NegOne, Matrix.SpecialLinearGroup.toLin']
+    simp [sl2NegOne, Matrix.SpecialLinearGroup.toLin', Matrix.neg_mulVec]
 
 /-! Front half of step 7: pull the central `-I` subgroup back from the
 natural `SL₂(p)` quotient, choose a Sylow `2`-subgroup in its preimage, and
@@ -399,64 +392,6 @@ private theorem quotient_centralizer_comap_eq_of_disjoint
     have hcomm := Subgroup.mem_centralizer_iff.mp hg h hh
     simpa using congrArg q hcomm
 
-private theorem normal_ambient_quotient_core_membership
-    {p : ℕ} [Fact p.Prime]
-    {Q : Type u} [Group Q] [Finite Q]
-    (H : Subgroup Q) (hHnormal : H.Normal)
-    (x : Q) (hx : x ∈ Subgroup.normalizer (H : Set Q)) :
-    QuotientGroup.mk'
-          ((Subgroup.centralizer (H : Set Q)).subgroupOf
-            (Subgroup.normalizer (H : Set Q))) ⟨x, hx⟩ ∈
-        pCore p ((Subgroup.normalizer (H : Set Q)) ⧸
-          (Subgroup.centralizer (H : Set Q)).subgroupOf
-            (Subgroup.normalizer (H : Set Q))) ↔
-      QuotientGroup.mk' (Subgroup.centralizer (H : Set Q)) x ∈
-        pCore p (Q ⧸ Subgroup.centralizer (H : Set Q)) := by
-  classical
-  let N : Subgroup Q := Subgroup.normalizer (H : Set Q)
-  let C : Subgroup Q := Subgroup.centralizer (H : Set Q)
-  have hNtop : N = ⊤ := Subgroup.normalizer_eq_top_iff.mpr hHnormal
-  let eN : N ≃* Q :=
-    (MulEquiv.subgroupCongr hNtop).trans
-      (Subgroup.topEquiv : (⊤ : Subgroup Q) ≃* Q)
-  have hCmap : (C.subgroupOf N).map eN.toMonoidHom = C := by
-    ext z
-    constructor
-    · rintro ⟨n, hn, rfl⟩
-      have hnC : ((n : N) : Q) ∈ C := Subgroup.mem_subgroupOf.mp hn
-      simpa [eN, MulEquiv.subgroupCongr_apply] using hnC
-    · intro hz
-      have hzN : z ∈ N := by rw [hNtop]; simp
-      let n : N := ⟨z, hzN⟩
-      refine ⟨n, Subgroup.mem_subgroupOf.mpr hz, ?_⟩
-      simp [eN, n, MulEquiv.subgroupCongr_apply]
-  let e : N ⧸ C.subgroupOf N ≃* Q ⧸ C :=
-    QuotientGroup.congr
-      (G := N) (H := Q) (G' := C.subgroupOf N) (H' := C) eN hCmap
-  have he_mk :
-      e (QuotientGroup.mk' (C.subgroupOf N) ⟨x, hx⟩) =
-        QuotientGroup.mk' C x := by
-    rfl
-  have hcoreMap : (pCore p (N ⧸ C.subgroupOf N)).map e.toMonoidHom =
-      pCore p (Q ⧸ C) :=
-    pCore_map_iso (G := N ⧸ C.subgroupOf N) (G' := Q ⧸ C) (p := p) e
-  constructor
-  · intro hlocal
-    have hmap : e (QuotientGroup.mk' (C.subgroupOf N) ⟨x, hx⟩) ∈
-        (pCore p (N ⧸ C.subgroupOf N)).map e.toMonoidHom :=
-      Subgroup.mem_map_of_mem e.toMonoidHom hlocal
-    rw [hcoreMap, he_mk] at hmap
-    simpa [N, C] using hmap
-  · intro hambient
-    have hambient' : QuotientGroup.mk' C x ∈ pCore p (Q ⧸ C) := by
-      simpa [C] using hambient
-    rw [← hcoreMap] at hambient'
-    rcases Subgroup.mem_map.mp hambient' with ⟨z, hz, hzeq⟩
-    have hzorig : z = QuotientGroup.mk' (C.subgroupOf N) ⟨x, hx⟩ := by
-      apply e.injective
-      exact hzeq.trans he_mk.symm
-    simpa [N, C, hzorig] using hz
-
 private theorem quotient_core_ne_and_not_pStableLocal_of_disjoint_central_factor
     {p : ℕ} [Fact p.Prime]
     {Q : Type u} [Group Q] [Finite Q]
@@ -555,79 +490,7 @@ private theorem quotient_core_ne_and_not_pStableLocal_of_disjoint_central_factor
   apply hxout
   simpa [C, hzorig] using hz
 
-private theorem double_commutator_zpowers_of_central_factor
-    {Q : Type u} [Group Q]
-    (H : Subgroup Q) (hHnormal : H.Normal)
-    {c x y : Q}
-    (hc : c ∈ Subgroup.centralizer (H : Set Q))
-    (hcy : c * y = x)
-    (hcommX :
-      ⁅⁅H, Subgroup.zpowers x⁆, Subgroup.zpowers x⁆ = ⊥) :
-    ⁅⁅H, Subgroup.zpowers y⁆, Subgroup.zpowers y⁆ = ⊥ := by
-  let : H.Normal := hHnormal
-  have hphi :
-      MulAut.conjNormal (H := H) x = MulAut.conjNormal (H := H) y := by
-    ext h
-    have hyh : y * (h : Q) * y⁻¹ ∈ H :=
-      hHnormal.conj_mem (h : Q) h.2 y
-    have hccomm : (y * (h : Q) * y⁻¹) * c =
-        c * (y * (h : Q) * y⁻¹) :=
-      Subgroup.mem_centralizer_iff.mp hc _ hyh
-    simp only [MulAut.conjNormal_apply]
-    calc
-      x * (h : Q) * x⁻¹ =
-          c * (y * (h : Q) * y⁻¹) * c⁻¹ := by rw [← hcy]; group
-      _ = y * (h : Q) * y⁻¹ := by rw [← hccomm]; group
-  have hphiZpow (n : ℤ) :
-      MulAut.conjNormal (H := H) (x ^ n) =
-        MulAut.conjNormal (H := H) (y ^ n) := by
-    simpa using congrArg (fun a : MulAut H => a ^ n) hphi
-  have hconj (n : ℤ) (h : Q) (hh : h ∈ H) :
-      x ^ n * h * (x ^ n)⁻¹ = y ^ n * h * (y ^ n)⁻¹ := by
-    have heval := congrArg
-      (fun a : MulAut H => a ⟨h, hh⟩) (hphiZpow n)
-    exact congrArg Subtype.val heval
-  rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
-  rw [Subgroup.commutator_le]
-  intro h hh ym hym
-  rw [Subgroup.mem_centralizer_iff]
-  intro yn hyn
-  rcases Subgroup.mem_zpowers_iff.mp hym with ⟨m, rfl⟩
-  rcases Subgroup.mem_zpowers_iff.mp hyn with ⟨n, rfl⟩
-  have hcommEq : ⁅h, y ^ m⁆ = ⁅h, x ^ m⁆ := by
-    have hcj := hconj m h⁻¹ (H.inv_mem hh)
-    calc
-      ⁅h, y ^ m⁆ = h * (y ^ m * h⁻¹ * (y ^ m)⁻¹) := by
-        simp [commutatorElement_def, mul_assoc]
-      _ = h * (x ^ m * h⁻¹ * (x ^ m)⁻¹) := by rw [← hcj]
-      _ = ⁅h, x ^ m⁆ := by
-        simp [commutatorElement_def, mul_assoc]
-  let z : Q := ⁅h, x ^ m⁆
-  have hzH : z ∈ H := by
-    apply (Subgroup.commutator_le_left H (Subgroup.zpowers x))
-    exact Subgroup.commutator_mem_commutator hh
-      (Subgroup.mem_zpowers_iff.mpr ⟨m, rfl⟩)
-  have hzcent : z ∈ Subgroup.centralizer (Subgroup.zpowers x : Set Q) := by
-    apply (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcommX)
-    exact Subgroup.commutator_mem_commutator hh
-      (Subgroup.mem_zpowers_iff.mpr ⟨m, rfl⟩)
-  have hxmul : x ^ n * z = z * x ^ n :=
-    Subgroup.mem_centralizer_iff.mp hzcent (x ^ n)
-      (Subgroup.mem_zpowers_iff.mpr ⟨n, rfl⟩)
-  have hxconj : x ^ n * z * (x ^ n)⁻¹ = z := by
-    rw [hxmul]
-    group
-  have hyconj : y ^ n * z * (y ^ n)⁻¹ = z := by
-    rw [← hconj n z hzH]
-    exact hxconj
-  have hymul : y ^ n * z = z * y ^ n := by
-    calc
-      y ^ n * z = (y ^ n * z * (y ^ n)⁻¹) * y ^ n := by group
-      _ = z * y ^ n := by rw [hyconj]
-  rw [hcommEq]
-  exact hymul
-
-private theorem subgroup_local_instability_of_ambient_failure
+public theorem subgroup_local_instability_of_ambient_failure
     {p : ℕ} [Fact p.Prime]
     {Q : Type u} [Group Q] [Finite Q]
     (H : Subgroup Q) (hHp : IsPGroup p H) (hHnormal : H.Normal)
@@ -688,7 +551,7 @@ private theorem subgroup_local_instability_of_ambient_failure
     qC.comp (K.subtype.comp Nloc.subtype)
   have hthetaSurj : Function.Surjective theta := by
     intro z
-    refine Quotient.inductionOn' z ?_
+    refine Quotient.inductionOn z ?_
     intro g
     have hg : g ∈ C ⊔ K := by
       rw [show C ⊔ K = ⊤ by simpa [C] using hCK]
@@ -772,7 +635,7 @@ private theorem normal_eq_bot_of_minimal_quotient_bad
   let : E.Normal := hEnormal
   by_contra hEne
   have hlt : Nat.card (Q ⧸ E) < Nat.card Q :=
-    natCard_quotient_lt_natCard_of_ne_bot E hEne
+    normal_quotient_card_strict E hEne
   have htoplt :
       Nat.card ((⊤ : Subgroup Q) ⧸ E.subgroupOf (⊤ : Subgroup Q)) < Nat.card Q := by
     calc

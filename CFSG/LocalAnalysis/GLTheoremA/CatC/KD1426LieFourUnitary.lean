@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD1426LieFourGroup
 public import CFSG.RankThree.PartTwo.KFacts.AutPSUScalar
 public import CFSG.LieType.SeitzGeneration.UnitaryCubeClasses
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -187,7 +188,7 @@ theorem exists_fourGroup_unitaryPSU (h : UnitaryFieldData p f F) (hq6 : p ^ f % 
   have hTle' : T ≤ unitarySU p f F 3 := hTle
   have hTcomm : ∀ x ∈ T, ∀ y ∈ T, x * y = y * x := by
     intro x hx y hy
-    exact CFSG.commute_of_sq_eq_one (hTsq x hx) (hTsq y hy) (hTsq (x * y) (T.mul_mem hx hy))
+    exact mul_comm_of_sq (hTsq x hx) (hTsq y hy) (hTsq (x * y) (T.mul_mem hx hy))
   have hb3 : b ^ 3 ∈ Subgroup.centralizer (T : Set (GL (Fin 3) F)) := by
     rw [Subgroup.mem_centralizer_iff]
     intro z hz

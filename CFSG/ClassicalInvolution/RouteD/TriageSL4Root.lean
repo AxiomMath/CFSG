@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.TriageSL4Main
 public import CFSG.ClassicalInvolution.RouteD.TriageSL4Sq
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -23,7 +24,7 @@ theorem twinSL4Action_of_sqrt (hsq : ∃ i : (GaloisField p f)ˣ, i * i = -1) :
   have hΩ : InClass p f (conjClass K) := S.inClass
   have hex := S.exact
   have hKΩ : K ∈ conjClass K := mem_conjClass_self K
-  have hcen := center_eq_bot hnab
+  have hcen := center_eq_bot_of_nonabelian hnab
   have h2 : (2 : GaloisField p f) ≠ 0 :=
     CFSG.ClassicalInvolution.ModelFacts.two_ne_zero_galoisField f S.odd
   have hf : f ≠ 0 := by
@@ -93,9 +94,9 @@ theorem twinSL4Action_of_sqrt (hsq : ∃ i : (GaloisField p f)ˣ, i * i = -1) :
     exact ht1
   have hj1s : conjSub s (j 1) = j 1 := conjSub_eq_of_mem_of_commutes hsβ (hjβ 1 (by decide))
   have hle1 : j 1 ≤ Subgroup.centralizer ({s} : Set G) :=
-    NonClassical.le_centralizer_of_commutes (hjβ 1 (by decide)).symm hsβ
+    Q3.Q3W.le_centralizer_of_commutes3 (hjβ 1 (by decide)).symm hsβ
   have hle2 : j 2 ≤ Subgroup.centralizer ({s} : Set G) :=
-    NonClassical.le_centralizer_of_commutes (hjβ 2 (by decide)).symm hsβ
+    Q3.Q3W.le_centralizer_of_commutes3 (hjβ 2 (by decide)).symm hsβ
   set τ := locAut hΩ.conjInvariant hs1 with hτdef
   have hfixτ1 := (locAut_fixed_iff hΩ c.hP1 hs1 (hjz 1)).mp hle1
   have hfixτ2 := (locAut_fixed_iff hΩ c.hP1 hs1 (hjz 2)).mp hle2

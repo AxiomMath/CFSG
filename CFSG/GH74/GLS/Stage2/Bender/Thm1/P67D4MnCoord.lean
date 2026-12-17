@@ -129,7 +129,7 @@ theorem d4Minus_coord {p f : ℕ} [Fact p.Prime] (hp : p.Prime) (hf : 1 ≤ f) (
         Q⁻¹ * rootDiagUnit TwistTag.D4.tag a * Q =
           rootDiagUnit TwistTag.D4.tag (fun i => a (τ i)) := by
     rcases hQ with rfl | rfl
-    · exact ⟨TwistTag.D4.perm, Or.inl rfl, d4Minus_h90_conj a⟩
+    · exact ⟨TwistTag.D4.perm, Or.inl rfl, LocalAnalysis.UniquenessCase.PartOne.Section8.TrialityL7.diagramMap_conj_rootDiagUnit_l7t a⟩
     · refine ⟨TwistTag.D4.perm.symm, Or.inr rfl, ?_⟩
       rw [inv_inv, diagramMap_mul_rootDiagUnit, mul_inv_cancel_right]
   have hfixψ : ψ n * (Q⁻¹ * rootDiagUnit TwistTag.D4.tag a * Q) * (ψ n)⁻¹ =

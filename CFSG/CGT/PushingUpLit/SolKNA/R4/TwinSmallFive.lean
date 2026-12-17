@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinSmallM2
+import CFSG.Quasithin.Background.B1MoreElevenD
 
 public section
 
@@ -25,10 +26,10 @@ theorem not_twinPair_of_twoBlockShape {F : Type} [Group F] [Finite F] (hsh : Two
   obtain ⟨F₁, F₂, _, _, _, _, B₁, B₂, I₁, I₂, hF₁, hF₂, h4₁, h4₂, hB₁, hB₂, hI₁, hI₂, hcomm,
     ⟨e₁⟩, ⟨e₂⟩⟩ := hsh z hz
   have hc₁ : ∀ a ∈ I₁, a * u₁ = u₁ * a := fun a ha =>
-    commute_of_solvable_subnormal hB₁.2.1 (isQuasisimple_of_open hB₁.2.2) hs₁ hX₁ a (hI₁ ha) u₁
+    commute_of_solvable_subnormal hB₁.2.1 (Quasithin.B1Red.isQuasisimple_of_open hB₁.2.2) hs₁ hX₁ a (hI₁ ha) u₁
       hu₁
   have hc₂ : ∀ b ∈ I₂, b * u₁ = u₁ * b := fun b hb =>
-    commute_of_solvable_subnormal hB₂.2.1 (isQuasisimple_of_open hB₂.2.2) hs₁ hX₁ b (hI₂ hb) u₁
+    commute_of_solvable_subnormal hB₂.2.1 (Quasithin.B1Red.isQuasisimple_of_open hB₂.2.2) hs₁ hX₁ b (hI₂ hb) u₁
       hu₁
   obtain ⟨φ₁, hi₁, hr₁, -⟩ := exists_q8_of_mulEquiv_sl2 hF₁ I₁ e₁
   obtain ⟨φ₂, hi₂, hr₂, -⟩ := exists_q8_of_mulEquiv_sl2 hF₂ I₂ e₂

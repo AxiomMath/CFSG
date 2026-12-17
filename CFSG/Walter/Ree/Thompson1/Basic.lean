@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.Ree.Thompson1.Hyp
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -259,13 +260,6 @@ variable {q : ℕ} {P R : Subgroup N} (h : ThompsonIConditions q P R) {J : N} (h
   (hJ2 : orderOf J = 2)
 include h hJ hJ2
 
-omit h hJ in
-theorem invol_mul_self : J * J = 1 := by
-  rw [← pow_two, ← hJ2, pow_orderOf_eq_one]
-
-omit h hJ in
-theorem invol_inv : J⁻¹ = J := inv_eq_of_mul_eq_one_right (invol_mul_self hJ2)
-
 theorem commutator_eq_sup : ⁅P, P⁆ = (P ⊓ Subgroup.centralizer {J}) ⊔ zc P :=
   (h.commutator_eq_prod J hJ hJ2).1
 
@@ -286,7 +280,7 @@ theorem mem_P0 {c : N} : c ∈ P ⊓ Subgroup.centralizer {J} ↔ c ∈ P ∧ J�
 theorem invol_inv_zc {z : N} (hz : z ∈ zc P) : J⁻¹ * z * J = z⁻¹ := by
   have hz' : J⁻¹ * z * J ∈ zc P := conj_mem_zc h hz
   have hw : z * (J⁻¹ * z * J) ∈ zc P := (zc P).mul_mem hz hz'
-  have hJJ := invol_mul_self hJ2
+  have hJJ := mul_self_of_orderOf_eq_two hJ2
   have hfix : J⁻¹ * (z * (J⁻¹ * z * J)) * J = z * (J⁻¹ * z * J) := by
     calc J⁻¹ * (z * (J⁻¹ * z * J)) * J = (J⁻¹ * z * J) * ((J * J)⁻¹ * z * (J * J)) := by group
       _ = (J⁻¹ * z * J) * z := by rw [hJJ]; group
@@ -358,8 +352,8 @@ theorem card_P0 [Finite N] : Nat.card (P ⊓ Subgroup.centralizer {J} : Subgroup
 omit h hJ in
 theorem invol_conj_inverted (p : N) :
     J⁻¹ * (p⁻¹ * (J⁻¹ * p * J)) * J = (p⁻¹ * (J⁻¹ * p * J))⁻¹ := by
-  have hJ' := invol_inv hJ2
-  have hJJ := invol_mul_self hJ2
+  have hJ' := inv_eq_self_of_orderOf_eq_two hJ2
+  have hJJ := mul_self_of_orderOf_eq_two hJ2
   calc J⁻¹ * (p⁻¹ * (J⁻¹ * p * J)) * J = J⁻¹ * p⁻¹ * J⁻¹ * p * (J * J) := by group
     _ = J⁻¹ * p⁻¹ * J⁻¹ * p := by rw [hJJ, mul_one]
     _ = J⁻¹ * p⁻¹ * J * p := by rw [hJ']

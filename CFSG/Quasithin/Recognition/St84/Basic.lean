@@ -431,18 +431,6 @@ theorem exists_isSylowTwoOf_ge_of_finite {G : Type*} [Group G] {J X : Subgroup G
   · intro x hx
     exact ⟨⟨x, hXJ hx⟩, hP (by simpa [Subgroup.mem_subgroupOf] using hx), rfl⟩
 
-theorem conjSub_eq_of_mem {G : Type*} [Group G] {g : G} {H : Subgroup G} (hg : g ∈ H) :
-    conjSub g H = H := by
-  ext x
-  rw [mem_conjSub]
-  constructor
-  · intro h
-    have := H.mul_mem (H.mul_mem hg h) (H.inv_mem hg)
-    simpa [mul_assoc] using this
-  · intro hx
-    have h' : g⁻¹ * x * g ∈ H := H.mul_mem (H.mul_mem (H.inv_mem hg) hx) hg
-    simpa using h'
-
 namespace Setup
 
 variable (X : Setup Γ G)
@@ -621,7 +609,7 @@ theorem L_le_Gi (i : ℤ) : X.L i ≤ X.Gi i := oTwoPrime_le (X.Gi i)
 theorem Z_normal (i : ℤ) : ∀ g ∈ X.Gi i, conjSub g (X.Z i) = X.Z i := by
   intro g hg
   have h := iSup_sylow_center_conj g (X.Gi i)
-  rw [conjSub_eq_of_mem hg] at h
+  rw [F7.conjSub_eq_of_mem hg] at h
   change X.Z i = conjSub g (X.Z i) at h
   exact h.symm
 
@@ -751,3 +739,32 @@ theorem le_Gi_of_sub_le {i : ℤ} {m : ℕ} (h : X.Z i ≤ X.Gi (i - (m : ℤ)))
 end Setup
 
 end CFSG.Quasithin.St84
+
+end
+
+namespace CFSG.Quasithin.St84.Setup
+open SimpleGraph
+open CFSG.Quasithin
+open CFSG.Quasithin.Fan86
+open scoped Pointwise commutatorElement
+variable {V : Type} {G : Type} [Group G] [MulAction G V] {Γ : SimpleGraph V} (X : Setup Γ G)
+
+public theorem Z_two_eq : X.Z 2 = conjSub (X.τ ^ (1 : ℤ)) (X.Z 0) := by
+  have h := X.Z_add 1 0
+  rw [show (0 + 2 * 1 : ℤ) = 2 by norm_num] at h
+  exact h
+
+end CFSG.Quasithin.St84.Setup
+
+namespace CFSG.Quasithin.St84.Setup
+open SimpleGraph
+open scoped Pointwise commutatorElement MatrixGroups
+variable {V : Type} {G : Type} [Group G] [MulAction G V] {Γ : SimpleGraph V}
+
+public theorem Gi_le_normalizer_Z (Y : Setup Γ G) (i : ℤ) :
+    Y.Gi i ≤ Subgroup.normalizer (Y.Z i : Set G) := by
+  intro g hg
+  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
+  exact Y.Z_normal i g hg
+
+end CFSG.Quasithin.St84.Setup

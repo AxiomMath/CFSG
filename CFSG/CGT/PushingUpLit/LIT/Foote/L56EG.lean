@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L56EGAux
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L56Diag
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L56Mirror
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -172,7 +174,7 @@ theorem false_of_mem_conj (hA : FooteTheoremA) {z₀ : G} (hz : ZData J z₀) (h
     intro a
     rw [hCdef, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, commute_iff_eq]
   have hKC' : ∀ k ∈ δ.range, k ∈ Subgroup.normalizer (C : Set G) := by
-    have key := le_normalizer_of_forall (H := C) (K := δ.range) (fun k hk a ha => ?_)
+    have key := W_le_normalizer_of (X := C) (K := δ.range) (fun k hk a ha => ?_)
     · exact fun k hk => key hk
     rw [hCmem] at ha ⊢
     refine ⟨hKX k hk a ha.1, ?_⟩
@@ -191,7 +193,7 @@ theorem false_of_mem_conj (hA : FooteTheoremA) {z₀ : G} (hz : ZData J z₀) (h
   obtain ⟨J'', hJ''ne, hJ''⟩ := hTwo₁
   have hBu : rightConjugate (rightConjugate J g) u = J'' := (hJ'' u huM).resolve_left hne
   have hCK' : ∀ c' ∈ C, c' ∈ Subgroup.normalizer ((δ.range : Subgroup G) : Set G) := by
-    have key := le_normalizer_of_forall (H := δ.range) (K := C) (fun c' hc' k hk => ?_)
+    have key := W_le_normalizer_of (X := δ.range) (K := C) (fun c' hc' k hk => ?_)
     · exact fun c' hc' => key hc'
     obtain ⟨hc'X, hc'z⟩ := (hCmem c').1 hc'
     have hcu : c' * u = u * c' := hXu c' hc'X
@@ -248,7 +250,7 @@ theorem false_of_mem_conj (hA : FooteTheoremA) {z₀ : G} (hz : ZData J z₀) (h
     have huTJ : u ∈ T ⊔ J := by
       rw [sup_comm]
       exact hS.sylow.le huS
-    obtain ⟨t₁, ht₁, d, hd, htd⟩ := exists_mul_of_mem_sup hTN huTJ
+    obtain ⟨t₁, ht₁, d, hd, htd⟩ := mem_sup_prod hTN huTJ
     have hc1 : t₁⁻¹ * t₀ * t₁ = t₀ := by
       have := hTc t₀ ht₀ t₁ ht₁
       calc t₁⁻¹ * t₀ * t₁ = t₁⁻¹ * (t₀ * t₁) := by group

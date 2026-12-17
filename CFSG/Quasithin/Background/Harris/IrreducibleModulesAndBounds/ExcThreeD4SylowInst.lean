@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.Harris.IrreducibleModulesAndBounds.ExcTh
 public import CFSG.Quasithin.Background.SmithB42D4Rel
 public import CFSG.LieType.Chevalley.EvenTrialityOrbitParametrization
 public import CFSG.LieType.Chevalley.EvenTrialityTraceCommutators
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,10 +18,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Quasith
 theorem commute_of_coe {G : Type*} [Group G] {H : Subgroup G} {a b : H}
     (h : (a : G) * b = b * a) : Commute a b :=
   Subtype.ext (by rw [Subgroup.coe_mul, Subgroup.coe_mul]; exact h)
-
-theorem subgroup_coe_comm {G : Type*} [Group G] {H : Subgroup G} (a b : H) :
-    ((⁅a, b⁆ : H) : G) = ⁅(a : G), (b : G)⁆ := by
-  simp [commutatorElement_def]
 
 
 theorem exists_d4Syl (K : Type) [Field K] [Finite K] [CharP K 2] (σ : K ≃+* K)
@@ -100,23 +97,23 @@ theorem exists_d4Syl (K : Type) [Field K] [Finite K] [CharP K 2] (σ : K ≃+* K
   · exact commute_of_coe (by rw [hf4, hf6]; exact hcomm (c46 a b).eq)
   · exact commute_of_coe (by rw [hf5, hf6]; exact hcomm (c56 a b).eq)
   · refine Subtype.ext ?_
-    rw [subgroup_coe_comm, hf1, hf4, hf5]
+    rw [coe_commutatorElement', hf1, hf4, hf5]
     have := congrArg Subtype.val (t14 s t)
-    rwa [subgroup_coe_comm] at this
+    rwa [coe_commutatorElement'] at this
   · refine Subtype.ext ?_
-    rw [subgroup_coe_comm, hf3, hf4, hf6]
+    rw [coe_commutatorElement', hf3, hf4, hf6]
     have := congrArg Subtype.val (t34 s t)
-    rwa [subgroup_coe_comm] at this
+    rwa [coe_commutatorElement'] at this
   · refine Subtype.ext ?_
-    rw [subgroup_coe_comm, hf2, hf5, hf6]
+    rw [coe_commutatorElement', hf2, hf5, hf6]
     have := congrArg Subtype.val (t25 b e)
-    rwa [subgroup_coe_comm] at this
+    rwa [coe_commutatorElement'] at this
   · refine Subtype.ext ?_
-    rw [subgroup_coe_comm, hf2, hf1]
+    rw [coe_commutatorElement', hf2, hf1]
     simp only [Subgroup.coe_mul, hf3, hf4, hf5, hf6]
     exact ox₂_comm_ox₁_gen σ hσ3 β s
   · refine Subtype.ext ?_
-    rw [subgroup_coe_comm, hf1, hf3]
+    rw [coe_commutatorElement', hf1, hf3]
     simp only [Subgroup.coe_mul, hf4, hf5, hf6]
     exact ox₁_comm_ox₃ σ hσ3 s t
 

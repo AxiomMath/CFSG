@@ -43,7 +43,7 @@ theorem rightConjugate_subgroupOf_normal (H L : Subgroup G) [L.Normal] (g : G) :
 theorem minimalLocalFailure_ambient_right_conjugate [Finite G] {H : Subgroup G} {z : G}
     (h : MinimalInvolutionPointLocalFailure H z) (g : G) :
     MinimalInvolutionPointLocalFailure (rightConjugate H g) (rightConjugateElem z g) := by
-  refine ⟨local_point_datum_right_conjugate h.local_datum g,
+  refine ⟨ProperTwoGeneratedCore.LocalCriterionTripleSylow.local_embedding_right_conjugate h.local_datum g,
     minimalLocalFailure_central_sylow_right_conjugate h.central_sylow g, ?_, h.smaller⟩
   rw [minimalLocalFailure_conjugate_hull]
   intro hstrong

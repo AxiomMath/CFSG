@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Steinberg.Adjoint.Datum
 public import CFSG.LocalAnalysis.StandardType.PhanEChevModel
+import CFSG.Shared.Blueprint.Chevalley_2
 
 public section
 
@@ -37,7 +38,7 @@ theorem adj_nm_conj (i : Fin τ.rank) {γ : Fin τ.rank → ℤ} (hγ : IsRoot �
     (weylElement_eq_xPar (F := F) (K := k) i).symm
   have h := hconj 1 c
   rw [h1] at h
-  rw [h, hrefl, ← weylAction_simple_eq_reflect (adjDatum F k).isFiniteType i γ, heps]
+  rw [h, hrefl, ← LieType.Steinberg.Minuscule.weylAction_simple_apply (adjDatum F k).isFiniteType i γ, heps]
   simp
 
 omit [CharP k 2] in

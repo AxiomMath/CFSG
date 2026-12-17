@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL410FusKZ
 public import CFSG.GroupTheory.InvolutionPair
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.CtxData
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -55,28 +59,28 @@ theorem fz410x_fz410_fusk_normalizes_Z (D : Fz410Set t L S T x₁ x₂ lam rho t
   have haZkay : a ∈ Zkay := by
     refine Subgroup.mem_map.mpr ⟨x ^ 2, hx2Z, ?_⟩
     change (MulAut.conj k⁻¹).toMonoidHom (x ^ 2) = k⁻¹ * x ^ 2 * k
-    rw [fz410x_fz410_fusk_conj_apply]
+    rw [conj_inv_toMonoidHom_apply]
   have hbZkay : b ∈ Zkay := by
     refine Subgroup.mem_map.mpr ⟨y ^ 2, hy2Z, ?_⟩
     change (MulAut.conj k⁻¹).toMonoidHom (y ^ 2) = k⁻¹ * y ^ 2 * k
-    rw [fz410x_fz410_fusk_conj_apply]
+    rw [conj_inv_toMonoidHom_apply]
   have haCkay : a ∈ Ckay := by
     refine Subgroup.mem_map.mpr ⟨x ^ 2, hx2C, ?_⟩
     change (MulAut.conj k⁻¹).toMonoidHom (x ^ 2) = k⁻¹ * x ^ 2 * k
-    rw [fz410x_fz410_fusk_conj_apply]
+    rw [conj_inv_toMonoidHom_apply]
   have hbCkay : b ∈ Ckay := by
     refine Subgroup.mem_map.mpr ⟨y ^ 2, hy2C, ?_⟩
     change (MulAut.conj k⁻¹).toMonoidHom (y ^ 2) = k⁻¹ * y ^ 2 * k
-    rw [fz410x_fz410_fusk_conj_apply]
+    rw [conj_inv_toMonoidHom_apply]
   have haS : a ∈ S := hCkayS haCkay
   have hbS : b ∈ S := hCkayS hbCkay
   have ha2 : a ^ 2 = 1 := by
     show (k⁻¹ * x ^ 2 * k) ^ 2 = 1
-    rw [fz410x_fz410_fusk_conj_pow, hx2sq]
+    rw [conj_pow_inv, hx2sq]
     group
   have hb2 : b ^ 2 = 1 := by
     show (k⁻¹ * y ^ 2 * k) ^ 2 = 1
-    rw [fz410x_fz410_fusk_conj_pow, hy2sq]
+    rw [conj_pow_inv, hy2sq]
     group
   have ha2' : a * a = 1 := by rw [← pow_two]; exact ha2
   have hb2' : b * b = 1 := by rw [← pow_two]; exact hb2
@@ -205,9 +209,9 @@ theorem fz410x_fz410_fusk_normalizes_Z (D : Fz410Set t L S T x₁ x₂ lam rho t
     have hb_cl : b ∈ closure ({t, (x₁ * x₂) ^ 2} : Set G) :=
       D.ctx.center_omega b ⟨hbS', hbCS⟩ hb2
     have hcard_ab : Nat.card (closure ({a, b} : Set G)) = 4 :=
-      CFSG.GroupTheory.card_closure_pair_eq_four ha2' hb2' habcomm ha1 hb1 hab
+      w183k3_card_closure_pair ha2' hb2' habcomm ha1 hb1 hab
     have hcard_tz : Nat.card (closure ({t, (x₁ * x₂) ^ 2} : Set G)) = 4 :=
-      CFSG.GroupTheory.card_closure_pair_eq_four ht2' hz2' htz' ht1 hz1 ht_ne_z
+      w183k3_card_closure_pair ht2' hz2' htz' ht1 hz1 ht_ne_z
     have hle_ab : closure ({a, b} : Set G) ≤ closure ({t, (x₁ * x₂) ^ 2} : Set G) := by
       rw [Subgroup.closure_le]
       intro u hu
@@ -227,7 +231,7 @@ theorem fz410x_fz410_fusk_normalizes_Z (D : Fz410Set t L S T x₁ x₂ lam rho t
         rw [← hwz]
         have hφ : φ.toMonoidHom w = k⁻¹ * w * k := by
           change (MulAut.conj k⁻¹).toMonoidHom w = k⁻¹ * w * k
-          rw [fz410x_fz410_fusk_conj_apply]
+          rw [conj_inv_toMonoidHom_apply]
         rw [hφ]
         group
       rw [← hkt, hzt]
@@ -278,7 +282,7 @@ theorem fz410x_fz410_fusk_normalizes_Z (D : Fz410Set t L S T x₁ x₂ lam rho t
     have hw4 : w ^ 4 = 1 := by
       have h := D.str.Z_sq (w ^ 2) hw2Z
       rwa [show (w ^ 2) ^ 2 = w ^ 4 by rw [show (4 : ℕ) = 2 * 2 by norm_num, pow_mul]] at h
-    rw [fz410x_fz410_fusk_conj_pow, hw4]
+    rw [conj_pow_inv, hw4]
     group
   have hZCS_eq : fz410ZCS T t a b = (fz410ZCR R i).map φ.toMonoidHom := by
     have hC_eq : fz410CR R i = C := rfl
@@ -299,29 +303,29 @@ theorem fz410x_fz410_fusk_normalizes_Z (D : Fz410Set t L S T x₁ x₂ lam rho t
     have hxk : k⁻¹ * x * k ∈ Ckay := by
       refine Subgroup.mem_map.mpr ⟨x, hxC, ?_⟩
       change (MulAut.conj k⁻¹).toMonoidHom x = k⁻¹ * x * k
-      rw [fz410x_fz410_fusk_conj_apply]
+      rw [conj_inv_toMonoidHom_apply]
     have hxkR : k⁻¹ * x * k ∈ R := hCS_le_R (hCS_eq_Ckay.symm ▸ hxk)
     have h := D.facts.sqZ (k⁻¹ * x * k) hxkR
     have hsq : (k⁻¹ * x * k) ^ 2 = a := by
-      have h' := fz410x_fz410_fusk_conj_pow k x 2
+      have h' := conj_pow_inv k x 2
       rw [h']
     rwa [hsq] at h
   have hb_Z : b ∈ Z := by
     have hyk : k⁻¹ * y * k ∈ Ckay := by
       refine Subgroup.mem_map.mpr ⟨y, hyC, ?_⟩
       change (MulAut.conj k⁻¹).toMonoidHom y = k⁻¹ * y * k
-      rw [fz410x_fz410_fusk_conj_apply]
+      rw [conj_inv_toMonoidHom_apply]
     have hykR : k⁻¹ * y * k ∈ R := hCS_le_R (hCS_eq_Ckay.symm ▸ hyk)
     have h := D.facts.sqZ (k⁻¹ * y * k) hykR
     have hsq : (k⁻¹ * y * k) ^ 2 = b := by
-      have h' := fz410x_fz410_fusk_conj_pow k y 2
+      have h' := conj_pow_inv k y 2
       rw [h']
     rwa [hsq] at h
   have hZ_eq : Z = closure ({x ^ 2, y ^ 2} : Set G) := by
     have hle : closure ({x ^ 2, y ^ 2} : Set G) ≤ Z :=
       (Subgroup.closure_le (K := Z)).mpr (by rintro u (rfl | rfl); exact hx2Z; exact hy2Z)
     have hcard_cl : Nat.card (closure ({x ^ 2, y ^ 2} : Set G)) = 4 :=
-      CFSG.GroupTheory.card_closure_pair_eq_four hx2sq' hy2sq' hcommZ hx2ne hy2ne hxy2
+      w183k3_card_closure_pair hx2sq' hy2sq' hcommZ hx2ne hy2ne hxy2
     exact (Subgroup.eq_of_le_of_card_ge hle (by rw [D.str.card_Z, hcard_cl])).symm
   have hZkay_le_Z : Zkay ≤ Z := by
     rw [hZ_eq]

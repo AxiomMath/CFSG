@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsAutPSL2FieldCent
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification_2
 
 public noncomputable section
 
@@ -104,7 +106,7 @@ theorem exists_lang_iff {σ : F ≃+* F} (hσσ : ∀ x, σ (σ x) = x) {K₀ : 
     (h3 : 3 < Nat.card K₀) {y₀ : PSL2 F} (hy₀ : y₀ ∈ fieldCent σ) (hy₀2 : y₀ ^ 2 = 1) :
     (∃ x : PSL2 F, x * (psl2FieldAut F σ x)⁻¹ = y₀) ↔ (y₀ = 1 ∨ y₀ ∉ (psl2Sub K₀).range) := by
   classical
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_isOddPrimePower hodd
+  have h2 : (2 : F) ≠ 0 := GorensteinWalter.two_ne_zero_of_isOddPrimePower_card hodd
   constructor
   ·
     rintro ⟨x, hx⟩
@@ -116,7 +118,7 @@ theorem exists_lang_iff {σ : F ≃+* F} (hσσ : ∀ x, σ (σ x) = x) {K₀ : 
       have h1 := congrArg Matrix.ProjectiveSpecialLinearGroup.toPGL hx
       rw [map_mul, map_inv, psl2FieldAut_toPGL, toPGL_psl2Sub,
         Matrix.ProjectiveSpecialLinearGroup.toPGL_mk, Matrix.ProjectiveSpecialLinearGroup.toPGL_mk,
-        h826_pglMap_mk, pgl2FieldAut_mk, mul_inv_eq_iff_eq_mul, ← map_mul] at h1
+        h826_pglMap_mk, Quasithin.H13.pgl2FieldAut_mk614, mul_inv_eq_iff_eq_mul, ← map_mul] at h1
       have hB := pgl_eq_one_of_lang hσσ h2 (Matrix.SpecialLinearGroup.toGL X)
         (Matrix.GeneralLinearGroup.map K₀.subtype (Matrix.SpecialLinearGroup.toGL W))
         (by rw [Matrix.SpecialLinearGroup.coe_GL_coe_matrix]; exact X.2)
@@ -152,7 +154,7 @@ theorem exists_lang_iff {σ : F ≃+* F} (hσσ : ∀ x, σ (σ x) = x) {K₀ : 
     have : Fintype K₀ := Fintype.ofFinite K₀
     have hchar : ringChar K₀ ≠ 2 := by
       intro h
-      apply two_ne_zero_of_isOddPrimePower hK₀odd
+      apply GorensteinWalter.two_ne_zero_of_isOddPrimePower_card hK₀odd
       have := ringChar.Nat.cast_ringChar (R := K₀)
       rw [h] at this
       exact_mod_cast this
@@ -217,7 +219,7 @@ theorem exists_lang_iff {σ : F ≃+* F} (hσσ : ∀ x, σ (σ x) = x) {K₀ : 
     have hlang₁ : Matrix.ProjectiveSpecialLinearGroup.toPGL x₁ *
         (pgl2FieldAut F σ (Matrix.ProjectiveSpecialLinearGroup.toPGL x₁))⁻¹ =
           h826_pglMap K₀.subtype z₁ := by
-      rw [hx₁, pgl2FieldAut_mk, hz₁, h826_pglMap_mk, mul_inv_eq_iff_eq_mul, ← map_mul,
+      rw [hx₁, Quasithin.H13.pgl2FieldAut_mk614, hz₁, h826_pglMap_mk, mul_inv_eq_iff_eq_mul, ← map_mul,
         Matrix.ProjGenLinGroup.mk_eq_mk_iff]
       refine ⟨Units.mk0 θ hθ0, Matrix.GeneralLinearGroup.ext fun i j => ?_⟩
       have hδF : ((δ : K₀) : F) = θ * θ := hθ
@@ -270,7 +272,7 @@ theorem autPSL2FieldClass :
   have hK₀odd' : Odd (Nat.card K₀) := by
     rw [hcard] at hFodd
     exact Nat.Odd.of_mul_left (by rwa [← pow_two])
-  have hK₀odd : IsOddPrimePower (Nat.card K₀) := isOddPrimePower_of_odd_card _ hK₀odd'
+  have hK₀odd : IsOddPrimePower (Nat.card K₀) := GH74.GLS.C3.Layer1.Thm1.isOddPrimePower_of_odd _ hK₀odd'
   have hr3 : Nat.card K₀ ≠ 3 := by
     intro h3
     have h9 : p ^ f = 9 := by rw [← hF, hcard, h3]; norm_num

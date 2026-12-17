@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74A3
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S73C
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -97,7 +98,7 @@ theorem eq_top_of_upperSL2_one_mem {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   · have hchar : (3 : K) = 0 := by
       classical
       have : Fintype K := Fintype.ofFinite K
-      have h0 := FiniteField.cast_card_eq_zero K
+      have h0 := Nat.cast_card_eq_zero K
       rw [← Nat.card_eq_fintype_card, h3] at h0
       exact_mod_cast h0
     refine normal_eq_top_of_mem_sl23 (slEquivSL23 h3) inferInstance h ?_ ?_
@@ -113,7 +114,7 @@ theorem eq_top_of_upperSL2_one_mem {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       exact ⟨K, inferInstance, inferInstance, by rw [Fintype.card_eq_nat_card, hK],
         ⟨MulEquiv.refl _⟩⟩
     obtain ⟨hq, -, -⟩ := sl2_facts_spin hp hp2 h5' hSL
-    rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hq N with hc | ht
+    rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hq N with hc | ht
     · exact absurd (hc h) upperSL2_one_not_mem_center
     · exact ht
 
@@ -172,7 +173,7 @@ include hp hp2 hK
 theorem eq_top_of_normal_of_odd_index
     {N : Subgroup ↥(centralizer ({tSeven K} : Set (spinGroup (quadOdd 3 K))))} [N.Normal]
     (hN : ¬ 2 ∣ N.index) : N = ⊤ := by
-  have h2 := two_ne_zero_spin hp hp2 hK
+  have h2 := two_ne_zero_of_card_eq hp hp2 hK
   have : Invertible (2 : K) := invertibleOfNonzero h2
   have := finite_spinSeven h2
   obtain ⟨l1, l2, l3⟩ := spinJ_le_centralizer (K := K) hp hp2 hK

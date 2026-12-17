@@ -16,14 +16,14 @@ open CFSG.QuasithinUnique.Vol2Native.A312L
 
 theorem Q2.of_mulEquiv {X Y : Type} [Group X] [Group Y] [Finite X] [Finite Y] (e : X ≃* Y)
     {B : Subgroup X} (h : Q2 (B.map e.toMonoidHom)) : Q2 B :=
-  IsAlt.of_mulEquiv (mapEquiv e B) h
+  Quasithin.isAlt_congr (mapEquiv e B) h
 
 theorem over_l2p_psl2 {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) :
     Over (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod p)) Q2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P₀⟩ := (Sylow.nonempty : Nonempty (Sylow 2
     (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod p))))
-  have hTsyl := CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P₀
+  have hTsyl := H13.L32A.C.SkPf.isSylowTwoOf_sylow P₀
   generalize (P₀ : Subgroup (Matrix.ProjectiveSpecialLinearGroup (Fin 2) (ZMod p))) = T at hTsyl
   refine Over.of_sylow (fun e B h => Q2.of_mulEquiv e h) T hTsyl fun B hB hBtop => ?_
   have hB' : B ∈ cComp (B ⊔ T) := hB

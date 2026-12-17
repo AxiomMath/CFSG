@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S12Swap
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -56,36 +57,6 @@ theorem conj_mem_of_perfect {K O : Subgroup G} (hperf : commutator ↥K = ⊤)
   rw [heq k hk, h1, one_mul]
   exact hk' k hk
 
-theorem comm_sup_zpowers {x y : G} (h : x * y = y * x) :
-    ∀ a ∈ zpowers x ⊔ zpowers y, ∀ b ∈ zpowers x ⊔ zpowers y, a * b = b * a := by
-  have hxy : Commute x y := h
-  have hx : zpowers x ⊔ zpowers y ≤ centralizer ((zpowers x : Subgroup G) : Set G) := by
-    refine sup_le ?_ ?_
-    · rw [zpowers_le, mem_centralizer_iff]
-      intro g hg
-      obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hg
-      exact ((Commute.refl x).zpow_left n).eq
-    · rw [zpowers_le, mem_centralizer_iff]
-      intro g hg
-      obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hg
-      exact (hxy.zpow_left n).symm.eq.symm
-  have hy : zpowers x ⊔ zpowers y ≤ centralizer ((zpowers y : Subgroup G) : Set G) := by
-    refine sup_le ?_ ?_
-    · rw [zpowers_le, mem_centralizer_iff]
-      intro g hg
-      obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hg
-      exact (hxy.symm.zpow_left n).symm.eq.symm
-    · rw [zpowers_le, mem_centralizer_iff]
-      intro g hg
-      obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hg
-      exact ((Commute.refl y).zpow_left n).eq
-  have h1 : zpowers x ≤ centralizer ((zpowers x ⊔ zpowers y : Subgroup G) : Set G) :=
-    le_centralizer_iff.1 hx
-  have h2 : zpowers y ≤ centralizer ((zpowers x ⊔ zpowers y : Subgroup G) : Set G) :=
-    le_centralizer_iff.1 hy
-  intro a ha b hb
-  exact ((mem_centralizer_iff.1 (sup_le h1 h2 ha)) b hb).symm
-
 end Abstract
 
 
@@ -110,7 +81,7 @@ theorem PA11.phi_eq_one_iff {g : G} (hg : g ∈ Cen a.y) :
 
 theorem PA11.K₁_eq_one_of_mem_O {g : G} (hg : g ∈ a.K₁) (hO : g ∈ fusionOddCoreOf (Cen a.y)) :
     g = 1 := by
-  have hm : g ∈ fusionOddCoreOf (Cen a.y) ⊓ (a.K₁ ⊔ conjSub t a.K₁) := ⟨hO, mem_sup_left hg⟩
+  have hm : g ∈ fusionOddCoreOf (Cen a.y) ⊓ (a.K₁ ⊔ conjSub t a.K₁) := ⟨hO, Subgroup.mem_sup_left hg⟩
   rw [a.O_inf] at hm
   exact Subgroup.mem_bot.1 hm
 
@@ -142,7 +113,7 @@ theorem PA11.K₁_comm_O {k o : G} (hk : k ∈ a.K₁) (ho : o ∈ fusionOddCore
 
 theorem PA11.xt_mem_O : t * a.x * t⁻¹ ∈ fusionOddCoreOf (Cen a.y) := by
   rw [a.O_eq]
-  exact mem_sup_right (mem_zpowers _)
+  exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem PA11.conj_mem_K₁ {g : G} (hg : g ∈ Cen a.y) {s s' : Equiv.Perm (Fin 5)}
     (hs : a.phi ⟨g, hg⟩ = base s s') {k : G} (hk : k ∈ a.K₁) : g * k * g⁻¹ ∈ a.K₁ := by

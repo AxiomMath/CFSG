@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.KF.ClsOmega
 public import CFSG.HardMathSupport.Dickson.Bal207.LocalBalClassicalNoNormal
 public import CFSG.ClassicalGroups.Orthogonal.StatedOmegaElementary
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotResidualTypeAOmega
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -15,22 +16,6 @@ open scoped commutatorElement
 open CFSG.LieType.Universal.Spin (quadMinus)
 
 section OmegaPlus
-
-private theorem endgJ_card_plus {K : Type} [Field K] [Finite K] [CharP K 2] {m : ℕ}
-    (hm : 3 ≤ m) :
-    (Nat.card ↥(CFSG.Open.StatedOmega (CFSG.Open.StatedQuadPlus m K)) : ℤ) =
-      (Nat.card K : ℤ) ^ (m * (m - 1)) * ((Nat.card K : ℤ) ^ m - 1) *
-        ∏ i ∈ Finset.Icc 1 (m - 1), ((Nat.card K : ℤ) ^ (2 * i) - 1) := by
-  rw [CFSG.ClassicalGroups.Orthogonal.statedOmega_quadPlus_eq_map hm,
-    Subgroup.card_map_of_injective (MulEquiv.injective _)]
-  exact CFSG.SeitzReduction.OmegaPilot.card_elementaryGroup_quadPlus_of_three_le hm
-
-private theorem endgJ_two_dvd_card (K : Type) [Field K] [Finite K] [CharP K 2] :
-    2 ∣ Nat.card K := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  rw [Nat.card_eq_fintype_card, hn]
-  exact dvd_pow_self 2 (PNat.ne_zero n)
 
 theorem endg_omegaPlus_facts {K : Type} [Field K] [Finite K] [CharP K 2] (_hK : 4 ≤ Nat.card K)
     {m : ℕ} (hm : 3 ≤ m) :
@@ -84,15 +69,6 @@ end OmegaPlus
 
 section OmegaMinus
 
-private theorem endgK_card_ge_four {K : Type} [Field K] [Finite K] [CharP K 2] {m : ℕ}
-    (hm : 4 ≤ m) {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
-    (Nat.card ↥(CFSG.Open.StatedOmega (CFSG.Open.StatedQuadMinus m K b c)) : ℤ) =
-      (Nat.card K : ℤ) ^ (m * (m - 1)) * ((Nat.card K : ℤ) ^ m + 1) *
-        ∏ i ∈ Finset.Icc 1 (m - 1), ((Nat.card K : ℤ) ^ (2 * i) - 1) := by
-  rw [CFSG.ClassicalGroups.Orthogonal.statedOmega_quadMinus_eq_map hm hirr,
-    Subgroup.card_map_of_injective (MulEquiv.injective _)]
-  exact CFSG.Timmesfeld.ClassicalOrders.card_elementaryGroup_quadMinus hm hirr
-
 private theorem endgK_card_orth {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
     (hd : 2 * n = 4 ∨ 2 * n = 6) {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     Nat.card (TauCeti.QuadraticMap.orthogonalGroup (quadMinus n K b c)) =
@@ -136,40 +112,15 @@ private theorem endgK_card_two {K : Type} [Field K] [Finite K] [CharP K 2] {b c 
     (CFSG.Timmesfeld.ClassicalOrders.card_quadMinus 1 hirr).2
   linarith
 
-private theorem endgK_card_three {K : Type} [Field K] [Finite K] [CharP K 2] {b c : K}
-    (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
-    (Nat.card ↥(CFSG.Open.StatedOmega (CFSG.Open.StatedQuadMinus 3 K b c)) : ℤ) =
-      (Nat.card K : ℤ) ^ (3 * (3 - 1)) * ((Nat.card K : ℤ) ^ 3 + 1) *
-        ∏ i ∈ Finset.Icc 1 (3 - 1), ((Nat.card K : ℤ) ^ (2 * i) - 1) := by
-  rw [CFSG.ClassicalGroups.Orthogonal.statedOmega_quadMinus_eq_map_of_two_le (n := 3)
-      (by norm_num) hirr, Subgroup.card_map_of_injective (MulEquiv.injective _),
-    ← CFSG.ClassicalGroups.Orthogonal.commutator_orthogonalGroup_quadMinus_of_two_le
-      (n := 3) (by norm_num) hirr]
-  have h2 : (Nat.card (TauCeti.QuadraticMap.orthogonalGroup (quadMinus 3 K b c)) : ℤ) =
-      2 * (Nat.card ↥⁅TauCeti.QuadraticMap.orthogonalGroup (quadMinus 3 K b c),
-        TauCeti.QuadraticMap.orthogonalGroup (quadMinus 3 K b c)⁆ : ℤ) := by
-    exact_mod_cast endgK_card_orth (n := 3) (Or.inr (by norm_num)) hirr
-  have hO : (Nat.card (TauCeti.QuadraticMap.orthogonalGroup (quadMinus 3 K b c)) : ℤ) =
-      2 * (Nat.card K : ℤ) ^ (3 * (3 - 1)) * ((Nat.card K : ℤ) ^ 3 + 1) *
-        ∏ i ∈ Finset.Icc 1 (3 - 1), ((Nat.card K : ℤ) ^ (2 * i) - 1) :=
-    (CFSG.Timmesfeld.ClassicalOrders.card_quadMinus 2 hirr).2
-  linarith
-
-private theorem endgK_card {K : Type} [Field K] [Finite K] [CharP K 2] {m : ℕ}
+public theorem endgK_card {K : Type} [Field K] [Finite K] [CharP K 2] {m : ℕ}
     (hm : 2 ≤ m) {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     (Nat.card ↥(CFSG.Open.StatedOmega (CFSG.Open.StatedQuadMinus m K b c)) : ℤ) =
       (Nat.card K : ℤ) ^ (m * (m - 1)) * ((Nat.card K : ℤ) ^ m + 1) *
         ∏ i ∈ Finset.Icc 1 (m - 1), ((Nat.card K : ℤ) ^ (2 * i) - 1) := by
   rcases (show m = 2 ∨ m = 3 ∨ 4 ≤ m by omega) with rfl | rfl | h4
   · exact endgK_card_two hirr
-  · exact endgK_card_three hirr
+  · exact omegaSign_card_minus_three hirr
   · exact endgK_card_ge_four h4 hirr
-
-private theorem endgK_card_eq_two_pow (K : Type) [Field K] [Finite K] [CharP K 2] :
-    ∃ f : ℕ, Nat.card K = 2 ^ f := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  exact ⟨(n : ℕ), by rw [Nat.card_eq_fintype_card, hn]⟩
 
 private theorem endgK_four_dvd (K : Type) [Field K] [Finite K] [CharP K 2]
     (hK : 4 ≤ Nat.card K) : 4 ∣ Nat.card K := by
@@ -188,18 +139,13 @@ private theorem endgK_sixteen_dvd_pow (K : Type) [Field K] [Finite K] [CharP K 2
   have h2 : (16 : ℤ) ∣ (Nat.card K : ℤ) ^ 2 := ⟨(t : ℤ) ^ 2, by rw [h4]; ring⟩
   exact dvd_trans h2 (pow_dvd_pow _ he)
 
-private theorem endgK_two_le_mul {m : ℕ} (hm : 2 ≤ m) : 2 ≤ m * (m - 1) := by
-  have h1 : 1 ≤ m - 1 := by omega
-  calc (2 : ℕ) = 2 * 1 := rfl
-    _ ≤ m * (m - 1) := Nat.mul_le_mul hm h1
-
 private theorem endgK_sixteen_dvd_order {K : Type} [Field K] [Finite K] [CharP K 2]
     (hK : 4 ≤ Nat.card K) {m : ℕ} (hm : 2 ≤ m) {b c : K}
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     (16 : ℤ) ∣ (Nat.card ↥(CFSG.Open.StatedOmega (CFSG.Open.StatedQuadMinus m K b c)) : ℤ) := by
   rw [endgK_card hm hirr]
   exact dvd_mul_of_dvd_left (dvd_mul_of_dvd_left
-    (endgK_sixteen_dvd_pow K hK (endgK_two_le_mul hm)) _) _
+    (endgK_sixteen_dvd_pow K hK (e16_tags_mul_pred_two hm)) _) _
 
 private theorem endgK_sq_add_one_dvd {K : Type} [Field K] [Finite K] [CharP K 2] {m : ℕ}
     (hm : 2 ≤ m) {b c : K} (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
@@ -238,19 +184,12 @@ end OmegaMinus
 
 section SymplecticEndgame
 
-private theorem endgQ_two_dvd_card (K : Type) [Field K] [Finite K] [CharP K 2] :
-    2 ∣ Nat.card K := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  rw [Nat.card_eq_fintype_card, hn]
-  exact dvd_pow_self 2 (PNat.ne_zero n)
-
 theorem endg_sp_facts {K : Type} [Field K] [Finite K] [CharP K 2] (hK : 4 ≤ Nat.card K)
     {m : ℕ} (hm : 2 ≤ m) :
     IsSimpleGroup ↥(StatedSp m K) ∧ 16 ∣ Nat.card ↥(StatedSp m K) ∧
       ∀ p : ℕ, p.Prime → p ∣ Nat.card K ^ 2 + 1 → p ∣ Nat.card ↥(StatedSp m K) := by
   have hcenter : Subgroup.center ↥(StatedSp m K) = ⊥ :=
-    CFSG.HardMathSupport.Dickson.Bal207.center_statedSp_eq_bot_of_charP_two (K := K) m
+    LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot (K := K) m
   have hq := statedSp_quasisimple_of_card m K (by omega) hK
   have hS : IsSimpleGroup ↥(StatedSp m K) := by
     obtain ⟨-, hSQ, -⟩ := hq
@@ -258,7 +197,7 @@ theorem endg_sp_facts {K : Type} [Field K] [Finite K] [CharP K 2] (hK : 4 ≤ Na
       (QuotientGroup.quotientMulEquivOfEq hcenter.symm)).isSimpleGroup
   have hord := CFSG.GroupTheory.WeirSylow.natCard_statedSp_cast K m
   have h2Z : (2 : ℤ) ∣ (Nat.card K : ℤ) := by
-    exact_mod_cast endgQ_two_dvd_card K
+    exact_mod_cast endgJ_two_dvd_card K
   have h4 : 4 ≤ m ^ 2 := by nlinarith
   have h16 : (16 : ℤ) ∣ (Nat.card K : ℤ) ^ (m ^ 2) := by
     have h1 : (2 : ℤ) ^ 4 ∣ (Nat.card K : ℤ) ^ 4 := pow_dvd_pow_of_dvd h2Z 4

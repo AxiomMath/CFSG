@@ -48,20 +48,20 @@ theorem twistedProd_frame (σ : K ≃+* K) (P T : GL (Fin n) K) (k : ℕ) :
     group
 
 theorem twistedProd_diagGL (σ : K ≃+* K) (t : Fin n → Kˣ) (k : ℕ) :
-    twistedProd σ (TauCeti.diagGL t) k =
-      TauCeti.diagGL (fun i => ∏ j ∈ Finset.range k,
+    twistedProd σ (Matrix.GeneralLinearGroup.diagonal t) k =
+      Matrix.GeneralLinearGroup.diagonal (fun i => ∏ j ∈ Finset.range k,
         Units.map ((σ ^ j : K ≃+* K) : K →* K) (t i)) := by
   induction k with
   | zero =>
     rw [twistedProd_zero]
-    refine (map_one TauCeti.diagGL).symm.trans ?_
+    refine (map_one Matrix.GeneralLinearGroup.diagonal).symm.trans ?_
     congr 1
   | succ k ih =>
-    have hmap : GeneralLinearGroup.map ((σ ^ k : K ≃+* K) : K →+* K) (TauCeti.diagGL t) =
-        TauCeti.diagGL (fun i => Units.map ((σ ^ k : K ≃+* K) : K →* K) (t i)) := by
+    have hmap : GeneralLinearGroup.map ((σ ^ k : K ≃+* K) : K →+* K) (Matrix.GeneralLinearGroup.diagonal t) =
+        Matrix.GeneralLinearGroup.diagonal (fun i => Units.map ((σ ^ k : K ≃+* K) : K →* K) (t i)) := by
       apply Units.ext
       ext a b
-      rw [GeneralLinearGroup.map_apply, TauCeti.diagGL_coe, TauCeti.diagGL_coe]
+      rw [GeneralLinearGroup.map_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply]
       by_cases hab : a = b
       · subst hab
         rw [diagonal_apply_eq, diagonal_apply_eq, Units.coe_map]
@@ -75,7 +75,7 @@ theorem twistedProd_diagGL (σ : K ≃+* K) (t : Fin n → Kˣ) (k : ℕ) :
 
 theorem exists_diagGL_of_commute {d : Fin n → K} (hd : Function.Injective d) (X : GL (Fin n) K)
     (h : (X : Matrix (Fin n) (Fin n) K) * diagonal d = diagonal d * X) :
-    ∃ x : Fin n → Kˣ, X = TauCeti.diagGL x := by
+    ∃ x : Fin n → Kˣ, X = Matrix.GeneralLinearGroup.diagonal x := by
   have hoff : ∀ i j, i ≠ j → (X : Matrix (Fin n) (Fin n) K) i j = 0 := by
     intro i j hij
     have hij' := congrFun (congrFun h i) j
@@ -99,7 +99,7 @@ theorem exists_diagGL_of_commute {d : Fin n → K} (hd : Function.Injective d) (
     rw [Matrix.coe_detMonoidHom, hX, det_diagonal] at hdet
     exact hdet.ne_zero (Finset.prod_eq_zero (Finset.mem_univ i) h0)
   refine ⟨fun i => Units.mk0 _ (hne i), Units.ext ?_⟩
-  rw [TauCeti.diagGL_coe]
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply]
   conv_lhs => rw [hX]
   simp only [Units.val_mk0]
 

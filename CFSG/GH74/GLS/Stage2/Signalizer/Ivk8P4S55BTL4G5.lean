@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTL4G4
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTL4G2
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTL4L
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -41,7 +42,7 @@ theorem caseG2 {H : Subgroup (GL (Fin 4) F)}
       (G : Matrix (Fin 4) (Fin 4) F)) * (((G⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) *
         (B : Matrix (Fin 4) (Fin 4) F) * (G : Matrix (Fin 4) (Fin 4) F)) = (c : F) • 1 := by
     rw [conj_mul_conj, ← Units.val_mul, hc, GeneralLinearGroup.coe_scalar, scalar_apply,
-      ← smul_one_eq_diagonal, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, inv_mul_self]
+      ← smul_one_eq_diagonal, Matrix.mul_smul, Matrix.mul_one, Matrix.smul_mul, coe_inv_mul]
   have hd0 : finrank F N ≠ 0 := fun h => hN0 (Submodule.finrank_eq_zero.mp h)
   have hd4 : finrank F N ≠ 4 := fun h => hNt (Submodule.eq_top_of_finrank_eq (by
     rw [h, finrank_fin_fun]))
@@ -82,7 +83,7 @@ theorem caseG2 {H : Subgroup (GL (Fin 4) F)}
       rw [coe_cbv, ← map_mul, ← map_mul, conj_mul_conj, conj_mul_conj, hBx x hx]
     · rintro _ ⟨x, hx, rfl⟩
       rw [coe_cbv, ← bv_transpose, ← map_mul, ← map_mul]
-      exact congrArg bv (transpose_conj_mul (mul_inv_self G) (hHβ x hx))
+      exact congrArg bv (transpose_conj_mul (coe_mul_inv G) (hHβ x hx))
   · rw [h3] at hst
     exact absurd (isSquare_of_roweig hcB ee3_ne_zero (vecMul_e3_of_stabF3 (hst _ hBN))) hns
 

@@ -34,7 +34,7 @@ theorem sift_complete {trees : Array Tree} {letters : Array Table} {lG : ℕ →
       exact Subgroup.mem_bot.1 this
     rw [sift.eq_def, dite_eq_right (by omega)]
     simp only [tupleEq, Bool.and_eq_true, beq_iff_eq]
-    refine ⟨hsz, allIn_eq_true.2 fun t _ ht => ?_⟩
+    refine ⟨hsz, KS.PK.mth_allIn_iff.2 fun t _ ht => ?_⟩
     rw [himg t ht, hg1, idx_one]
     simp
   | succ d ih =>

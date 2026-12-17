@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtFamJ4M2Lift
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4OvMain
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.Row17Comp
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.L3YC.Row17Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Sporadic.J4_2
 
 public section
 
@@ -30,7 +32,7 @@ theorem row17_overgroups (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
   have hs : IsSimpleGroup (ModO2 B) := (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 3 2 1 hPSL).2
   have hBc : B ∈ cComp (B ⊔ P0) :=
     mem_cComp_of_modO2_simple le_sup_left
-      (Stellmacher.PU.L3YC.M24.normal_subgroupOf_sup hN) hperf hs
+      (normal_subgroupOf_sup_of_le_normalizer_left hN) hperf hs
   have hB : B ∈ lFamily P0 := hBc
   obtain ⟨a, ha⟩ := card_eq_of_modO2_psl32 hPSL
   obtain ⟨t, ht⟩ := Stellmacher.PU.L3YC.M24.card_sup_eq_two_pow (isSylowTwoOf_P0).2.1 hN
@@ -38,13 +40,13 @@ theorem row17_overgroups (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
     rw [ht, ha, pow_add]; ring
   have hsupne : B ⊔ P0 ≠ ⊤ := by
     intro h
-    rw [h, Subgroup.card_top, card_J hF] at hY
+    rw [h, Subgroup.card_top, J4Facts.cardJ hF] at hY
     have h5 : (5 : ℕ) ∣ 2 ^ (a + t) * 168 := by
       rw [← hY]; norm_num
     have h5' : (5 : ℕ) ∣ 2 ^ (a + t) := (Nat.Coprime.dvd_of_dvd_mul_right (by norm_num) h5)
     have := (Nat.Prime.dvd_of_dvd_pow (by norm_num) h5')
     omega
-  have hns := A312S.not_isSolvable_sup hB
+  have hns := A312Ru.not_isSolvable_join hB
   rcases CFSG.Quasithin.J4Ov.j4OvergroupLocal_holds hM24Lat (B ⊔ P0) le_sup_right hsupne hns with h | h | h
   · exact Or.inl h
   · rcases J4M2.J4M2Lattice hF (le_sup_right : P0 ≤ B ⊔ P0) h with h' | h' | h'
@@ -60,13 +62,6 @@ theorem row17_overgroups (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat)
   · exact Or.inr h
 
 end Overgroups
-
-theorem card_isHat_alt6 {S : Type} [Group S] (h : IsHat S (alternatingGroup (Fin 6))) :
-    Nat.card S = 1080 := by
-  obtain ⟨-, h3, ⟨e⟩⟩ := h
-  rw [(Subgroup.center S).card_eq_card_quotient_mul_card_subgroup, h3, Nat.card_congr e.toEquiv,
-    nat_card_alternatingGroup, Nat.card_fin]
-  norm_num [Nat.factorial]
 
 section HjPart
 
@@ -145,7 +140,7 @@ theorem row17_hj (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) {B : Su
   have hs : IsSimpleGroup (ModO2 B) := (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 3 2 1 hPSL).2
   have hBc : B ∈ cComp (B ⊔ P0) :=
     mem_cComp_of_modO2_simple le_sup_left
-      (Stellmacher.PU.L3YC.M24.normal_subgroupOf_sup hN) hperf hs
+      (normal_subgroupOf_sup_of_le_normalizer_left hN) hperf hs
   have hB : B ∈ lFamily P0 := hBc
   obtain ⟨a, ha⟩ := card_eq_of_modO2_psl32 hPSL
   have hBle : B ≤ Hj := le_sup_left.trans hBH
@@ -188,7 +183,7 @@ theorem row17_hj (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) {B : Su
   rcases h14' with h | h | h | h
   ·
     exfalso
-    obtain ⟨S, _, hS, ⟨e⟩⟩ := exists_modO2_equiv_of_ext g hgker (fun _ _ => isPGroup_of_isE2)
+    obtain ⟨S, _, hS, ⟨e⟩⟩ := exists_modO2_equiv_of_ext g hgker (fun _ _ => C48Spor.isPGroup_of_isE2)
       (fun S _ _ hS => pCore_eq_bot_of_isPSL42 hS) h
     have h1 := Nat.card_congr e.toEquiv
     rw [CFSG.Quasithin.card_of_isPSL_two1522 4 hS,
@@ -256,10 +251,10 @@ theorem row17_hj (hM24Lat : CFSG.QuasithinUnique.Ch1.SporLat.M24.M24Lat) {B : Su
     exact ⟨hBle, h⟩
   ·
     exfalso
-    obtain ⟨S, _, hS, ⟨e⟩⟩ := exists_modO2_equiv_of_ext g hgker (fun _ _ => isPGroup_of_isE2)
+    obtain ⟨S, _, hS, ⟨e⟩⟩ := exists_modO2_equiv_of_ext g hgker (fun _ _ => C48Spor.isPGroup_of_isE2)
       (fun S _ _ hS => pCore_eq_bot_of_isHat hS.1 hS.2.1) h
     have h1 := Nat.card_congr e.toEquiv
-    rw [card_isHat_alt6 hS, CFSG.Quasithin.SBc11.card_of_isPSL_three_two hPSL] at h1
+    rw [H13.card_hat_six hS, CFSG.Quasithin.SBc11.card_of_isPSL_three_two hPSL] at h1
     revert h1
     decide
 
@@ -275,7 +270,7 @@ theorem pCore_of_isExt_extraspecial {X : Type} [Group X] [Finite X]
   have hVle : V ≤ CFSG.pCore 2 X := Stellmacher.PU.L3YC.le_pCore_two' hVn hVp
   have hle : CFSG.pCore 2 X ≤ V := by
     have h1 : (CFSG.pCore 2 X).map (QuotientGroup.mk' V) ≤ CFSG.pCore 2 (X ⧸ V) :=
-      Stellmacher.PU.L3YC.map_le_pCore (QuotientGroup.mk' V) (QuotientGroup.mk'_surjective V) _
+      H13.map_normal_two_le_pCore_cov (QuotientGroup.mk' V) (QuotientGroup.mk'_surjective V) _
         CFSG.pCore_isPGroup
     rw [pCore_eq_bot_of_isPSL32 hVq, le_bot_iff, Subgroup.map_eq_bot_iff,
       QuotientGroup.ker_mk'] at h1

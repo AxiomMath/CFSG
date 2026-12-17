@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.FrattiniQuotient
 public import CFSG.GroupTheory.SteinbergBSFixedPointFree
 public import CFSG.LocalAnalysis.RankThreeTheoremC.FPFSFitting
 public import CFSG.LocalAnalysis.RankThreeTheoremC.FPFSModuleAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -128,13 +129,6 @@ theorem frattiniAction_alpha_eq {N : Type u} [Group N] [Finite N] {V : Type u} [
   have h3 : β * ρ n = ρ n * β := hcent (ρ n) ⟨n, rfl⟩
   exact mul_right_cancel ((hcompat n).symm.trans h3)
 
-theorem map_eq_self_of_forall_mem {N : Type u} [Group N] [Finite N] (T : Subgroup N)
-    (α : MulAut N) (hαT : ∀ t ∈ T, α t ∈ T) : T.map α.toMonoidHom = T := by
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · rintro _ ⟨t, ht, rfl⟩
-    exact hαT t ht
-  · rw [Subgroup.card_map_of_injective α.injective]
-
 theorem fpfs_abstract {N : Type u} [Group N] [Finite N] (T : Subgroup N) [T.Normal]
     (hT : IsPGroup 2 T) (hsolv : Group.IsSolvable N)
     (hC : Subgroup.centralizer (T : Set N) ≤ T)
@@ -163,7 +157,7 @@ theorem fpfs_abstract {N : Type u} [Group N] [Finite N] (T : Subgroup N) [T.Norm
     exact mul_mem (inv_mem hn) (hαT n hn)
   · obtain ⟨hcomm, hexp⟩ := frattini_quot_comm T hT
     have hker := frattiniAction_ker T hT hC hO2
-    have hTα := map_eq_self_of_forall_mem T α hαT
+    have hTα := d3z_map_eq_of_forall_mem T α hαT
     set αT : MulAut ↥T := CFSG.GroupTheory.SteinbergBS.invariantRestrict α T hTα
     have hαTapply : ∀ t : ↥T, ((αT t : ↥T) : N) = α t := fun t => rfl
     have hαTfpf : MonoidHom.FixedPointFree ⇑αT := by

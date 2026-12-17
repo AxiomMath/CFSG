@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Kind
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -46,11 +49,6 @@ section Reductions
 
 variable {A : Type} [Group A] [Finite A]
 
-omit [Finite A] in
-theorem layer_normal : (layer A).Normal := by
-  have hc : (layer A).Characteristic := LocalCores.layer_characteristic
-  infer_instance
-
 theorem CellData.exists_not_commute {zb : A} {p : ℕ} {X : Subgroup A} (h : CellData zb p X) :
     ∃ k ∈ layer A, zb * k ≠ k * zb := by
   classical
@@ -58,7 +56,7 @@ theorem CellData.exists_not_commute {zb : A} {p : ℕ} {X : Subgroup A} (h : Cel
   have hcon : ∀ k ∈ layer A, zb * k = k * zb := fun k hk =>
     by_contra fun hne => hcon0 ⟨k, hk, hne⟩
   apply h.nc
-  have hKn : (layer A).Normal := layer_normal
+  have hKn : (layer A).Normal := ClassicalInvolution.Asc77.AscThmA.normal_layer
   have hKN : ∀ k ∈ layer A, k ∈ normalizer (X : Set A) := fun k hk =>
     h.A4.inv k (Subgroup.mem_top k)
       (Subgroup.mem_centralizer_singleton_iff.mpr (hcon k hk).symm)
@@ -100,12 +98,12 @@ theorem CellData.exists_not_commute {zb : A} {p : ℕ} {X : Subgroup A} (h : Cel
   exact ⟨_, hRc hmem, rfl⟩
 
 noncomputable def layerAut (zb : A) : MulAut ↥(layer A) :=
-  haveI : (layer A).Normal := layer_normal
+  haveI : (layer A).Normal := ClassicalInvolution.Asc77.AscThmA.normal_layer
   MulAut.conjNormal zb
 
 omit [Finite A] in
 theorem coe_layerAut (zb : A) (x : ↥(layer A)) : ((layerAut zb x : ↥(layer A)) : A) = zb * x * zb⁻¹ := by
-  have : (layer A).Normal := layer_normal
+  have : (layer A).Normal := ClassicalInvolution.Asc77.AscThmA.normal_layer
   exact MulAut.conjNormal_apply zb x
 
 omit [Finite A] in
@@ -180,33 +178,6 @@ theorem centSection_of_fixed_perfect {zb : A} {P : Type} [Group P] {π : ↥(lay
     exact ⟨⟨x, hx⟩, Subtype.ext hxy⟩
   exact ⟨U, (c.comp g).comp e.symm.toMonoidHom, hUc, (hc.comp hg).comp e.symm.surjective⟩
 
-theorem exists_mul_of_mem_sup_of_comm' {G : Type*} [Group G] {H K : Subgroup G}
-    (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {x : G} (hx : x ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, x = h * k := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ h ∈ H, ∃ k ∈ K, x = h * k}
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨h₁, hh₁, k₁, hk₁, rfl⟩ ⟨h₂, hh₂, k₂, hk₂, rfl⟩
-        refine ⟨h₁ * h₂, H.mul_mem hh₁ hh₂, k₁ * k₂, K.mul_mem hk₁ hk₂, ?_⟩
-        have e := hc h₂ hh₂ k₁ hk₁
-        calc h₁ * k₁ * (h₂ * k₂) = h₁ * (k₁ * h₂) * k₂ := by group
-          _ = h₁ * (h₂ * k₁) * k₂ := by rw [← e]
-          _ = h₁ * h₂ * (k₁ * k₂) := by group
-      inv_mem' := by
-        rintro _ ⟨h, hh, k, hk, rfl⟩
-        refine ⟨h⁻¹, H.inv_mem hh, k⁻¹, K.inv_mem hk, ?_⟩
-        have e := hc h hh k hk
-        calc (h * k)⁻¹ = k⁻¹ * h⁻¹ := by group
-          _ = h⁻¹ * k⁻¹ := by
-            have : k * h = h * k := e.symm
-            calc k⁻¹ * h⁻¹ = (h * k)⁻¹ := by group
-              _ = (k * h)⁻¹ := by rw [this]
-              _ = h⁻¹ * k⁻¹ := by group }
-  have hle : H ⊔ K ≤ S := sup_le (fun h hh => ⟨h, hh, 1, K.one_mem, by simp⟩)
-    (fun k hk => ⟨1, H.one_mem, k, hk, by simp⟩)
-  exact hle hx
-
 open scoped IsMulCommutative in
 theorem gen4_kill (hA : Gen4 A) {zb : A} (hz2 : zb * zb = 1) (hzK : zb ∉ layer A)
     {P : Type} [Group P] {π : ↥(layer A) →* P} (hπ : Function.Surjective π)
@@ -215,7 +186,7 @@ theorem gen4_kill (hA : Gen4 A) {zb : A} (hz2 : zb * zb = 1) (hzK : zb ∉ layer
     (hEc : ∀ e ∈ E, ∀ e' ∈ E, e * e' = e' * e) (hE2 : ∀ e ∈ E, e * e = 1)
     (hEcard : 2 ^ 4 ≤ Nat.card ↥E) (hEfix : ∀ e ∈ E, α e = e) : False := by
   classical
-  have hKn : (layer A).Normal := layer_normal
+  have hKn : (layer A).Normal := ClassicalInvolution.Asc77.AscThmA.normal_layer
   set N : Subgroup A := (center ↥(layer A)).map (layer A).subtype with hN
   have hNK : N ≤ layer A := Subgroup.map_subtype_le _
   have hNn : N.Normal := by
@@ -317,7 +288,7 @@ theorem gen4_kill (hA : Gen4 A) {zb : A} (hz2 : zb * zb = 1) (hzK : zb ∉ layer
     exact ((Commute.zpow_right (Commute.symm (hzH a ha)) n)).eq
   have hVel : CFSG.Open.IsElemAbelian 2 V := by
     have hmem : ∀ v ∈ V, ∃ a ∈ H₁, ∃ b ∈ zpowers (q zb), v = a * b := fun v hv =>
-      exists_mul_of_mem_sup_of_comm' hcommV hv
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcommV hv
     have hz : ∀ b ∈ zpowers (q zb), ∀ n ∈ H₁, b * n = n * b := fun b hb n hn =>
       (hcommV n hn b hb).symm
     have hbb : ∀ b ∈ zpowers (q zb), b * b = 1 := by
@@ -419,5 +390,26 @@ theorem not_kindFactor {k : Kind} {T : Type} [Group T] [Finite T] {p0 : ℕ} [Fa
   | ly => exact hord ((KindFactor.all h).card_dvd (Or.inr rfl))
 
 end Bad
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open scoped commutatorElement
+
+public theorem normalizer_of_layerAut_fixed {A : Type} [Group A] [Finite A] {zb : A} {p : ℕ} {X : Subgroup A}
+    (hd : CellData zb p X) {j : ↥(layer A)} (hj : layerAut zb j = j) : (j : A) ∈ normalizer (X : Set A) := by
+  have h1 := congrArg Subtype.val hj
+  rw [coe_layerAut] at h1
+  have hzi : zb⁻¹ = zb := inv_eq_of_mul_eq_one_right hd.z2
+  rw [hzi] at h1
+  refine hd.A4.inv (j : A) (Subgroup.mem_top _) (Subgroup.mem_centralizer_singleton_iff.mpr ?_)
+  calc (j : A) * zb = (zb * (j : A) * zb) * zb := by rw [h1]
+    _ = zb * j := by rw [mul_assoc (zb * (j : A)) _ _, hd.z2, mul_one]
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Odd87

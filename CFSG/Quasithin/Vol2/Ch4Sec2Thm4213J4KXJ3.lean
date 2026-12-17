@@ -12,6 +12,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Item1512
 public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.PartTwo.Toolkit.M12Local
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -74,7 +75,7 @@ theorem alt2_impossible {Γ : Type} [Group Γ] [Finite Γ] {KX J J' : Subgroup �
   have hcentK : ∀ x : Γ, (∀ j ∈ J, x * j = j * x) → (∀ j' ∈ J', x * j' = j' * x) →
       ∀ k ∈ KX, x * k = k * x := by
     intro x hxJ hxJ' k hk
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_decomp hJcomm (hKXJ hk)
+    obtain ⟨a, ha, b, hb, rfl⟩ := CFSG.exists_mul_of_mem_sup_of_comm hJcomm (hKXJ hk)
     calc x * (a * b) = (x * a) * b := by group
       _ = (a * x) * b := by rw [hxJ a ha]
       _ = a * (x * b) := by group

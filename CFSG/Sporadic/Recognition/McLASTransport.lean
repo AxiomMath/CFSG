@@ -10,52 +10,6 @@ open Subgroup
 
 variable {G M : Type*} [Group G] [Group M]
 
-theorem map_centralizer_eq_inf_of_injective {ι : G →* M} (hι : Function.Injective ι) (S : Set G) :
-    (centralizer S).map ι = ι.range ⊓ centralizer (ι '' S) := by
-  ext y
-  simp only [mem_map, mem_inf, MonoidHom.mem_range, mem_centralizer_iff, Set.mem_image]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    refine ⟨⟨x, rfl⟩, ?_⟩
-    rintro _ ⟨s, hs, rfl⟩
-    rw [← map_mul, ← map_mul, hx s hs]
-  · rintro ⟨⟨x, rfl⟩, hy⟩
-    refine ⟨x, fun s hs => hι ?_, rfl⟩
-    rw [map_mul, map_mul]
-    exact hy _ ⟨s, hs, rfl⟩
-
-theorem map_normalizer_eq_inf_of_injective {ι : G →* M} (hι : Function.Injective ι)
-    (K : Subgroup G) :
-    (normalizer (K : Set G)).map ι = ι.range ⊓ normalizer ((K.map ι : Subgroup M) : Set M) := by
-  ext y
-  simp only [mem_map, mem_inf, MonoidHom.mem_range, mem_normalizer_iff]
-  constructor
-  · rintro ⟨g, hg, rfl⟩
-    refine ⟨⟨g, rfl⟩, fun m => ?_⟩
-    constructor
-    · rintro ⟨k, hk, rfl⟩
-      exact ⟨g * k * g⁻¹, (hg k).1 hk, by simp⟩
-    · rintro ⟨k, hk, hkm⟩
-      refine ⟨g⁻¹ * k * g, ?_, ?_⟩
-      · have := (hg (g⁻¹ * k * g)).2
-        rw [show g * (g⁻¹ * k * g) * g⁻¹ = k by group] at this
-        exact this hk
-      · apply_fun fun z => (ι g)⁻¹ * z * ι g at hkm
-        simp only [map_mul, map_inv] at hkm ⊢
-        rw [hkm]
-        group
-  · rintro ⟨⟨g, rfl⟩, hn⟩
-    refine ⟨g, fun k => ?_, rfl⟩
-    have h1 := hn (ι k)
-    rw [show ι g * ι k * (ι g)⁻¹ = ι (g * k * g⁻¹) by simp] at h1
-    constructor
-    · intro hk
-      obtain ⟨k', hk', hkk⟩ := h1.1 ⟨k, hk, rfl⟩
-      rwa [← hι hkk]
-    · intro hk
-      obtain ⟨k', hk', hkk⟩ := h1.2 ⟨_, hk, rfl⟩
-      rwa [← hι hkk]
-
 theorem map_inSubgroup_pCore {ι : G →* M} (hι : Function.Injective ι) (p : ℕ) (N : Subgroup G) :
     (CFSG.inSubgroup (CFSG.pCore p) N).map ι = CFSG.inSubgroup (CFSG.pCore p) (N.map ι) := by
   have h := CFSG.pCore_map_iso p (N.equivMapOfInjective ι hι)

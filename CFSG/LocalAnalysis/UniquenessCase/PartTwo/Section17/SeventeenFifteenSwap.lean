@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GF3Lie
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.StatementsA
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartTwo.Sec3.TwoThreeStructure
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

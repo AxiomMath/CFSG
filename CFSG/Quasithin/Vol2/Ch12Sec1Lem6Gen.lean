@@ -8,6 +8,15 @@ public import CFSG.Quasithin.Background.I4Basic
 public import CFSG.GroupTheory.BaerSuzuki
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.LocalAnalysis.QuasithinUnique.CharTwoOfNoComponent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoOfNoComponent
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.LocalVocabulary_3
 
 public section
 
@@ -123,10 +132,10 @@ theorem oddCoreIn_eq_bot [Finite G]
   set H := Subgroup.centralizer ({v} : Set G) with hHdef
   have hcomm : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hV.1.1.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  obtain ⟨z, hzV, hz1, hzc⟩ := Sec1215.exists_ne_one_mem_centralizer hT.2.1 hVT hTV hV1
+  obtain ⟨z, hzV, hz1, hzc⟩ := exists_ne_one_mem_centralizer hT.2.1 hVT hTV hV1
   have hz2 : z ^ 2 = 1 := hV.2 z hzV
   have hzo : orderOf z = 2 := orderOf_eq_prime hz2 hz1
-  obtain ⟨M', hM', hCM'⟩ := exists_maxTwoLocal_ge (I4.isTwoLocal_centralizer hzo)
+  obtain ⟨M', hM', hCM'⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (I4.isTwoLocal_centralizer hzo)
   have hvo : orderOf v = 2 := orderOf_eq_prime (hV.2 v hv) hv1
   have hB : IsPGroup 2 (Subgroup.zpowers v) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hvo, pow_one])
@@ -135,7 +144,7 @@ theorem oddCoreIn_eq_bot [Finite G]
     have : v ∈ (⊥ : Subgroup G) := h ▸ Subgroup.mem_zpowers v
     exact hv1 (Subgroup.mem_bot.mp this)
   have hNv : Subgroup.normalizer (Subgroup.zpowers v : Set G) = H :=
-    I4.normalizer_zpowers_eq_centralizer hvo
+    CFSG.normalizer_zpowers_eq_centralizer hvo
   have hBH : Subgroup.zpowers v ⊔ Subgroup.centralizer (Subgroup.zpowers v : Set G) ≤ H := by
     refine sup_le ?_ ?_
     · rw [Subgroup.zpowers_le]
@@ -152,7 +161,7 @@ theorem oddCoreIn_eq_bot [Finite G]
     rw [hHdef, Subgroup.mem_centralizer_singleton_iff]
     exact hcomm a ha v hv
   have hVY : V ≤ Subgroup.normalizer (oddCoreIn H : Set G) :=
-    hVH.trans (QuasithinUnique.le_normalizer_oddCoreIn H)
+    hVH.trans (E3.le_normalizer_oddCoreIn H)
   have hYodd : ¬ 2 ∣ Nat.card (oddCoreIn H) := by
     rw [← even_iff_two_dvd, Nat.not_even_iff_odd]
     exact QuasithinUnique.odd_card_oddCoreIn H
@@ -315,41 +324,6 @@ theorem exists_sl_fix {x₀ x y : Fin n → ZMod 2} (h0 : x₀ ≠ 0) (hx0 : x �
 
 end Coord
 
-theorem oTwoUpper_sup_eq [Finite G] {S H : Subgroup G} (hS : IsSylowTwoOf S H) :
-    oTwoUpper H ⊔ S = H := by
-  classical
-  have hKH : oTwoUpper H ≤ H := oTwoUpper_le H
-  have hNH : oTwoUpper H ⊔ S ≤ H := sup_le hKH hS.1
-  refine le_antisymm hNH ?_
-  have h1 : (oTwoUpper H ⊔ S).relIndex H ∣ S.relIndex H :=
-    Subgroup.relIndex_dvd_of_le_left H le_sup_right
-  have h2 : (oTwoUpper H ⊔ S).relIndex H ∣ (oTwoUpper H).relIndex H :=
-    Subgroup.relIndex_dvd_of_le_left H le_sup_left
-  have h3 : ∃ m : ℕ, (oTwoUpper H).relIndex H = 2 ^ m := by
-    have hn : ((oTwoUpper H).subgroupOf H).Normal :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer hKH).mpr (le_normalizer_oTwoUpper H)
-    have hp : IsPGroup 2 (↥H ⧸ (oTwoUpper H).subgroupOf H) := by
-      intro q
-      obtain ⟨h, rfl⟩ := QuotientGroup.mk_surjective q
-      obtain ⟨k, hk⟩ := exists_pow_mem_oTwoUpper H h.2
-      refine ⟨k, ?_⟩
-      rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
-      exact Subgroup.mem_subgroupOf.mpr hk
-    obtain ⟨m, hm⟩ := hp.exists_card_eq
-    exact ⟨m, by rw [Subgroup.relIndex, Subgroup.index_eq_card, hm]⟩
-  obtain ⟨m, hm⟩ := h3
-  rw [hm] at h2
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h2
-  have hj0 : j = 0 := by
-    by_contra hne
-    apply hS.2.2
-    have h2d : 2 ∣ (oTwoUpper H ⊔ S).relIndex H := by
-      rw [hj]
-      exact dvd_pow_self 2 hne
-    exact h2d.trans h1
-  rw [hj0, pow_zero] at hj
-  exact Subgroup.relIndex_eq_one.mp hj
-
 theorem exists_conj_V₁ [Finite G] {T L V V₁ V₂ : Subgroup G} {n : ℕ}
     (hyp : Hyp121 G T L V V₁ V₂ n) (hTL : T ≤ Subgroup.normalizer (L : Set G))
     (hV : IsElemAbelian 2 V) {v a b : G} (hv : v ∈ V₁) (hv1 : v ≠ 1) (ha : a ∈ V₁) (ha1 : a ≠ 1)
@@ -398,15 +372,11 @@ theorem exists_conj_V₁ [Finite G] {T L V V₁ V₂ : Subgroup G} {n : ℕ}
     exact h2
   exact ⟨g, hgL, hmapsto v hv v hv hAv, hmapsto a ha b hb hAa⟩
 
-theorem charTwo_of_no_component [Finite G] {X : Subgroup G}
-    (hE : ∀ K : Subgroup G, ¬ IsComponentIn K X) (hodd : oddCoreIn X = ⊥) : CharTwo X :=
-  CFSG.QuasithinUnique.charTwo_of_forall_not_isComponentIn hE hodd
-
 theorem le_oTwoUpper_sup [Finite G] {X C T₁ : Subgroup G} (hXC : X ≤ C)
     (hCX : C ≤ Subgroup.normalizer (X : Set G)) (hT₁ : IsSylowTwoOf T₁ C) :
     X ≤ oTwoUpper X ⊔ T₁ := by
   have h1 := A4.isSylowTwoOf_inf_normal hT₁ hXC hCX
-  have h2 := oTwoUpper_sup_eq h1
+  have h2 := C1Pack12.oTwoUpper_sup_eq_of_sylow h1
   calc X = oTwoUpper X ⊔ (T₁ ⊓ X) := h2.symm
     _ ≤ oTwoUpper X ⊔ T₁ := sup_le_sup_left inf_le_left _
 
@@ -417,7 +387,7 @@ theorem of_tildeOf_le {V₁ X Q : Subgroup G} (hX : X ≤ Subgroup.normalizer (V
   have hmem : ∀ x (hx : x ∈ X), tmk V₁ ⟨x, hX hx⟩ ∈ omegaOneCenterOf (tildeOf V₁ Q) :=
     fun x hx => (secImg_le_iff.1 h) ⟨x, hX hx⟩ hx
   refine ⟨fun x hx => ?_, fun x hx q hq => ?_⟩
-  · have h1 := omegaOneCenterOf_le _ (hmem x hx)
+  · have h1 := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _ (hmem x hx)
     obtain ⟨q, hq, hqx⟩ := mem_secImg.1 h1
     have h2 := secMk_eq_secMk_iff.1 hqx
     have e : x = (q : G) * ((q : G)⁻¹ * x) := by group
@@ -426,17 +396,6 @@ theorem of_tildeOf_le {V₁ X Q : Subgroup G} (hX : X ≤ Subgroup.normalizer (V
   · have hqQ : tmk V₁ ⟨q, hQ hq⟩ ∈ tildeOf V₁ Q := secMk_mem_secImg hq
     have h1 := mem_centralizer_of_mem_omegaOneCenterOf (hmem x hx) hqQ
     exact commutator_mem_of_secMk_commute h1.symm
-
-theorem isElemAbelian_of_le {V X : Subgroup G} (hV : IsElemAbelian 2 V) (hXV : X ≤ V) :
-    IsElemAbelian 2 X := CFSG.Open.IsElemAbelian.mono hV hXV
-
-theorem mem_normalizer_inf {A B : Subgroup G} {x : G} (hA : x ∈ Subgroup.normalizer (A : Set G))
-    (hB : x ∈ Subgroup.normalizer (B : Set G)) : x ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) :
-      Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro g
-  simp only [Subgroup.mem_inf]
-  rw [hA g, hB g]
 
 theorem irred_V₁ [Finite G] {T L V V₁ V₂ : Subgroup G} {n : ℕ}
     (hyp : Hyp121 G T L V V₁ V₂ n) (hTL : T ≤ Subgroup.normalizer (L : Set G))
@@ -447,8 +406,8 @@ theorem irred_V₁ [Finite G] {T L V V₁ V₂ : Subgroup G} {n : ℕ}
   by_contra hcon
   push Not at hcon
   obtain ⟨hne1, hne2⟩ := hcon
-  obtain ⟨a, haW, havz⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hW1 (Ne.symm hne1))
-  obtain ⟨b, hbV, hbW⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hW2 hne2)
+  obtain ⟨a, haW, havz⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hW1 (Ne.symm hne1))
+  obtain ⟨b, hbV, hbW⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hW2 hne2)
   have hvW : v ∈ W := hW1 (Subgroup.mem_zpowers v)
   have ha1 : a ≠ 1 := fun h => havz (h ▸ Subgroup.one_mem _)
   have hav : a ≠ v := fun h => havz (h ▸ Subgroup.mem_zpowers v)
@@ -489,7 +448,7 @@ variable [Finite G] {T L V V₁ V₂ : Subgroup G} {n : ℕ} {β : G → G → Z
 include c
 
 theorem hVe : IsElemAbelian 2 V :=
-  Sec121Thm.isElemAbelian_of_isPrimeReduced c.hyp.le c.hyp.reduced
+  S126L1b.isElemAbelian_of_reduced c.hyp.le c.hyp.reduced
 
 theorem V₁_le : V₁ ≤ V := c.hyp.sup ▸ le_sup_left
 
@@ -523,7 +482,7 @@ theorem orderOf_v : orderOf v = 2 :=
 
 theorem mem_zpowers_iff {x : G} : x ∈ Subgroup.zpowers v ↔ x = 1 ∨ x = v := by
   constructor
-  · exact I4.eq_one_or_eq_of_mem_zpowers c.orderOf_v
+  · exact ProperTwoGeneratedCore.involution_zpowers_elements c.orderOf_v
   · rintro (h | h)
     · rw [h]
       exact Subgroup.one_mem _
@@ -538,7 +497,7 @@ theorem T₁_le : T ⊓ Subgroup.normalizer (V₁ : Set G) ≤ Subgroup.centrali
 theorem V_le_T : V ≤ T := Sec1215.le_of_hyp121 c.hyp c.hTL
 
 theorem V_le_T₁ : V ≤ T ⊓ Subgroup.normalizer (V₁ : Set G) :=
-  le_inf c.V_le_T fun x hx => Sec121Swap.mem_normalizer_of_conj_mem fun a ha => by
+  le_inf c.V_le_T fun x hx => mem_normalizer_of_forall_conj_mem fun a ha => by
     rw [c.comm hx (c.V₁_le ha), mul_inv_cancel_right]
     exact ha
 
@@ -549,20 +508,13 @@ omit c in
 theorem Qv_le (hSyl : IsSylowTwoOf (T ⊓ Subgroup.normalizer (V₁ : Set G))
       (Subgroup.centralizer ({v} : Set G))) :
     pCoreOf 2 (Subgroup.centralizer ({v} : Set G)) ≤ T ⊓ Subgroup.normalizer (V₁ : Set G) :=
-  pCoreOf_two_le_of_isSylowTwoOf hSyl
-
-omit [Finite G] c in
-theorem Qv_normal {g q : G} (hg : g ∈ Subgroup.centralizer ({v} : Set G))
-    (hq : q ∈ pCoreOf 2 (Subgroup.centralizer ({v} : Set G))) :
-    g * q * g⁻¹ ∈ pCoreOf 2 (Subgroup.centralizer ({v} : Set G)) :=
-  (Subgroup.mem_normalizer_iff.mp
-    (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _ hg) q).mp hq
+  F53Push.pCoreOf_le_of_sylow hSyl
 
 theorem zpowers_le_Qv : Subgroup.zpowers v ≤ pCoreOf 2 (Subgroup.centralizer ({v} : Set G)) := by
   refine le_pCoreOf_of_le_normalizer ?_ ?_ ?_
   · rw [Subgroup.zpowers_le]
     exact Subgroup.mem_centralizer_singleton_iff.mpr rfl
-  · rw [← I4.normalizer_zpowers_eq_centralizer c.orderOf_v]
+  · rw [← CFSG.normalizer_zpowers_eq_centralizer c.orderOf_v]
   · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, c.orderOf_v, pow_one])
 
 theorem ne_bot_V₁ : V₁ ≠ ⊥ := by
@@ -788,7 +740,7 @@ theorem oTwo_eq_L : L = oTwoUpper L :=
 
 theorem centralizer_eq_normalizer :
     Subgroup.normalizer (Subgroup.zpowers v : Set G) = Subgroup.centralizer ({v} : Set G) :=
-  I4.normalizer_zpowers_eq_centralizer c.orderOf_v
+  CFSG.normalizer_zpowers_eq_centralizer c.orderOf_v
 
 theorem CL_le : L ⊓ Subgroup.centralizer ({v} : Set G) ≤
     lOne L (Subgroup.zpowers v) ⊔ (T ⊓ Subgroup.normalizer (V₁ : Set G)) := by
@@ -798,11 +750,11 @@ theorem CL_le : L ⊓ Subgroup.centralizer ({v} : Set G) ≤
   have := c.hVe.1
   have hSyl : IsSylowTwoOf (T ⊓ Subgroup.normalizer (V₁ : Set G))
       (Subgroup.normalizer (L : Set G) ⊓ Subgroup.centralizer ({v} : Set G)) :=
-    Sec1215.isSylowTwoOf_of_le_of_le (Sec1215.isSylowTwoOf_inf_normalizer c.hyp c.hTL).2 hT₁C
+    ya7_isSylowTwoOf_restrict (Sec1215.isSylowTwoOf_inf_normalizer c.hyp c.hTL).2 hT₁C
       fun m hm => ⟨hm.1, Sec1215.mem_normalizer_of_mem_centralizer c.hyp c.v_mem_V₁ c.v_ne_one
         hm.1 hm.2⟩
   have hle := le_oTwoUpper_sup (inf_le_inf_right _ Subgroup.le_normalizer)
-    (fun x hx => mem_normalizer_inf hx.1 (Subgroup.le_normalizer hx.2)) hSyl
+    (fun x hx => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hx.1 (Subgroup.le_normalizer hx.2)) hSyl
   refine hle.trans (sup_le_sup_right ?_ _)
   refine oTwoUpper_mono (inf_le_inf_left _ ?_)
   rw [c.centralizer_eq_normalizer]
@@ -848,7 +800,7 @@ theorem Qv_le : pCoreOf 2 (Subgroup.centralizer ({v} : Set G)) ≤
 
 theorem almostSpecial : AlmostSpecialHyp V₁ (Subgroup.zpowers v) L
     (T ⊓ Subgroup.normalizer (V₁ : Set G)) (Subgroup.centralizer ({v} : Set G)) where
-  elemAbelian := isElemAbelian_of_le c.hVe c.V₁_le
+  elemAbelian := OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le c.hVe c.V₁_le
   ne_bot := by
     intro h
     have : v ∈ (⊥ : Subgroup G) := h ▸ Subgroup.mem_zpowers v
@@ -865,7 +817,7 @@ theorem almostSpecial : AlmostSpecialHyp V₁ (Subgroup.zpowers v) L
   T_le_normL := c.T₁_le_NL
   sylow_LT := by
     have := c.hVe.1
-    exact Sec1215.isSylowTwoOf_of_le_of_le
+    exact ya7_isSylowTwoOf_restrict
       (Sec1215.isSylowTwoOf_inf_normalizer c.hyp c.hTL).2 le_sup_right
       (sup_le (le_inf Subgroup.le_normalizer c.hyp.norm₁) (le_inf c.T₁_le_NL inf_le_right))
   H_le := c.centralizer_eq_normalizer.ge
@@ -921,7 +873,7 @@ theorem centralizer_le : Subgroup.centralizer ((V₁ ⊔ c.U₂ : Subgroup G) : 
   have hsing := c.hone _ (sup_le c.V₁_le c.U₂_le_V) hC (a * x)
     (Subgroup.mul_mem_sup ha hx)
   obtain ⟨a', ha', x', hx', he, h0⟩ := hsing
-  obtain ⟨rfl, rfl⟩ := Sec1212.decomp_unique c.hyp.inf ha hx.1 ha' hx' he
+  obtain ⟨rfl, rfl⟩ := tcpr_unique c.hyp.inf ha hx.1 ha' hx' he
   rw [hax] at h0
   exact one_ne_zero h0
 
@@ -1020,7 +972,7 @@ theorem comm_conj_V₁ {g : G} (hg : g ∈ Subgroup.centralizer ({v} : Set G)) {
       _ = y := by group
   have hcomm₁₂ : ∀ p ∈ V₁, ∀ q ∈ V₂, p * q = q * p := fun p hp q hq =>
     c.comm (c.V₁_le hp) (c.V₂_le hq)
-  obtain ⟨a', ha', d, hd, rfl⟩ := Sec121Thm.exists_mul_of_mem_sup hcomm₁₂
+  obtain ⟨a', ha', d, hd, rfl⟩ := exists_mul_of_mem_sup' hcomm₁₂
     (show w ∈ V₁ ⊔ V₂ from c.hyp.sup.symm ▸ hw)
   refine ⟨x * a' * x⁻¹ * a'⁻¹, c.comm_V₁_of_centralizes hxN hxT.2 hU ha',
     x * d * x⁻¹ * d⁻¹, c.comm_V₂_of_centralizes hxN hxT.2 hxv hd, ?_⟩
@@ -1105,7 +1057,7 @@ theorem closure_zSet_sq {g : G} (hg : g ∈ Subgroup.centralizer ({v} : Set G)) 
       rw [conj_pow, this, mul_one, mul_inv_cancel]
     · rw [hav]
       exact c.hVe.2 v c.v_mem_V
-  have := (B2F.isElemAbelian_closure hS h2).2 z hz
+  have := (Sporadic.Th.Max3.Rank.isElemAbelian_closure hS h2).2 z hz
   rwa [pow_two] at this
 
 theorem stab {g : G} (hg : g ∈ Subgroup.centralizer ({v} : Set G)) {y : G}
@@ -1130,7 +1082,7 @@ theorem stab {g : G} (hg : g ∈ Subgroup.centralizer ({v} : Set G)) {y : G}
     · have hu' : u ∈ V := sup_le c.V₁_le c.U₂_le_V hu
       rw [c.comm hx hu', mul_inv_cancel_right, mul_inv_cancel]
       exact Subgroup.one_mem _
-    · obtain ⟨a, ha, d, hd, rfl⟩ := Sec121Thm.exists_mul_of_mem_sup hcomm hu
+    · obtain ⟨a, ha, d, hd, rfl⟩ := exists_mul_of_mem_sup' hcomm hu
       have hdw := c.U₂_comm_conj hg hd hw
       obtain ⟨z, hz, u', hu', he⟩ := c.comm_conj_V₁ hginv ha hw
       rw [inv_inv] at he
@@ -1392,7 +1344,7 @@ theorem lem1216Gen_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (h1211 : Lem1211) 
   have hSyl := (h1215 G T L V V₁ V₂ n hyp).1 v hv
   have h1212 := (lem1212_of h1001 h331 h1211) G T L V V₁ V₂ n β hyp hβ
   obtain ⟨-, hNV⟩ := Sec121Thm.normalizer_eq_of_hyp121 h1001 h331 hyp
-  have hVe := Sec121Thm.isElemAbelian_of_isPrimeReduced hyp.le hyp.reduced
+  have hVe := S126L1b.isElemAbelian_of_reduced hyp.le hyp.reduced
   have hn4 : 4 ≤ n := by rcases hyp.rank with h | h <;> omega
   have hhyp : ∀ B : Subgroup G, B ≤ V → B.relIndex V = 2 →
       Subgroup.centralizer (B : Set G) ≤ Subgroup.normalizer (V : Set G) := by

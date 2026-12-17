@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2GraphLevi
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2SwapGen
 public import CFSG.GroupTheory.GL52.InvolutionsTransvection
 public import CFSG.GroupTheory.GL52.InvolutionsTwo
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -24,23 +26,6 @@ open CFSG.Quasithin (perfectCore)
 section Sub
 
 variable {G : Type*} [Group G]
-
-theorem map_subtype_centralizer_eq_inf (H : Subgroup G) (A : Subgroup H) :
-    (centralizer (A : Set H)).map H.subtype = H ⊓ centralizer ((A.map H.subtype : Subgroup G) :
-      Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨y.2, mem_centralizer_iff.2 ?_⟩
-    rintro _ ⟨a, ha, rfl⟩
-    exact congrArg Subtype.val (mem_centralizer_iff.1 hy a ha)
-  · rintro ⟨hxH, hx⟩
-    refine ⟨⟨x, hxH⟩, mem_centralizer_iff.2 fun a ha => Subtype.ext ?_, rfl⟩
-    exact mem_centralizer_iff.1 hx a ⟨a, ha, rfl⟩
-
-theorem centralizer_zpowers_twoLin (c : G) :
-    centralizer ((zpowers c : Subgroup G) : Set G) = centralizer ({c} : Set G) := by
-  rw [zpowers_eq_closure, centralizer_closure]
 
 end Sub
 
@@ -109,7 +94,7 @@ theorem centralizer_map_rootGroup_eq {n : ℕ} (hF : Nat.card F = 2) {M : Type*}
     rw [mem_centralizer_iff]
     rintro _ ⟨y, hy, rfl⟩
     obtain ⟨c, rfl⟩ := (mem_rootGroup_iff hr).1 hy
-    rcases CFSG.SeitzReduction.SymplecticPilot.eq_zero_or_eq_one_of_natCard_two hF c with
+    rcases eq_zero_or_eq_one_of_card hF c with
       rfl | rfl
     · rw [elt_zero, map_one, one_mul, mul_one]
     · exact (mem_centralizer_singleton_iff.1 hx).symm
@@ -155,7 +140,7 @@ theorem map_centralizerPerfectCore_twoLinIota (ε : ℕ) (hK : Nat.card K = 2) :
   rw [centralizerPerfectCore, CFSG.Quasithin.map_perfectCore, map_subtype_centralizer_eq_inf,
     Subgroup.map_map, CFSG.SeitzReduction.SymplecticPilot.nsTorusSp, MonoidHom.map_zpowers,
     MonoidHom.comp_apply, coe_subtype, coe_twoLinIota_nsElt,
-    centralizer_zpowers_twoLin]
+    centralizer_zpowers_om]
   exact perfectCore_q2Block_inf_centralizer hK (by decide)
     (commutator_q2Block_eq (by rw [card_compl_planeCoordsQ2_three_zero]; omega))
 

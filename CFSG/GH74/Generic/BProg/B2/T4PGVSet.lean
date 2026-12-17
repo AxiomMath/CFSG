@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.Generic.BProg.B2.T4PGVDefs
 public import CFSG.GH74.Generic.BProg.B2.T4P151V
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Models.Blueprint
 
 public section
 
@@ -13,8 +16,8 @@ open CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.Generic CFSG.GH74.Generic.BProg CFSG
 theorem card_hopfMultiplier_of_q3
     (hGA : CFSG.ComponentClassification.TBLit.GriessMultipliersAllModels) {Y : Type} [Group Y]
     (h : LieModel Y .PSL 3 3 1) : Nat.card (hopfMultiplier Y) = 1 := by
-  have hm' : CFSG.Models.LieModel Y .PSL 3 3 1 := models_of_blueprint_of_ne_zero (by norm_num) h
-  rw [S3.card_hopfMultiplier_psl_three hGA (by norm_num) hm']
+  have hm' : CFSG.Models.LieModel Y .PSL 3 3 1 := Models.LieModel.of_blueprint_of_ne_zero (by norm_num) h
+  rw [LU.Local.card_hopfMultiplier_psl_three hGA (by norm_num) hm']
   norm_num
 
 theorem center_eq_bot_of_q3
@@ -54,7 +57,7 @@ theorem exists_q3Cent_of_vert
       have : b ∈ center H₀ := ht ▸ Subgroup.mem_top b
       exact (Subgroup.mem_center_iff.1 this a)
   have hinj : Function.Injective (MulAut.conj : H₀ →* MulAut H₀) :=
-    GenLocBasic.conj_injective_of_center_trivial hZ
+    conj_injective_of_center_trivial hZ
   have : Finite (MulAut H₀) :=
     Finite.of_injective (fun φ : MulAut H₀ => (φ : H₀ → H₀))
       (fun a b h => MulEquiv.ext (congrFun h))
@@ -90,7 +93,7 @@ theorem exists_q3Cent_of_vert
   have eJ : ↥J ⧸ center ↥J ≃* ↥J :=
     (QuotientGroup.quotientMulEquivOfEq hJZ).trans QuotientGroup.quotientBot
   refine ⟨MulAut H₀, inferInstance, inferInstance, H, P151V.tau hLσ, K, ?_, ⟨eH⟩⟩
-  refine ⟨P151V.inn_normal, (MulEquiv.isSimpleGroup_congr eH).1 hsimple,
+  refine ⟨conj_range_normal, (MulEquiv.isSimpleGroup_congr eH).1 hsimple,
     P151V.eq_one_of_comm_inn hinj, P151V.orderOf_tau hLσ hσσ hperf hnt, ?_, ?_, ?_⟩
   · rw [← P151V.map_conj_fixTau hLσ hinj]
     exact B3aG.isCompIn_map_of_injective hinj hJc
@@ -103,7 +106,7 @@ theorem exists_q3Cent_of_vert
       hi _ (Subtype.ext h₁), hi _ (Subtype.ext h₂), hn _ (fun h => h₁1 (congrArg Subtype.val h)),
       hn _ (fun h => h₂1 (congrArg Subtype.val h)), fun h => hne ?_⟩
     exact congrArg Subtype.val (ψ.injective (Subtype.ext h))
-  · exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (eJ.trans ψ) hQ
+  · exact LieModel.of_mulEquiv (eJ.trans ψ) hQ
 
 end Vert
 

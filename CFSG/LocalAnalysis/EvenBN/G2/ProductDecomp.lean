@@ -5,6 +5,12 @@ public import CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductDecomp
 public import CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductN1Sylow
 public import CFSG.LocalAnalysis.EvenBN.G2.LocalN60
 public import CFSG.GH74.Generic.S45.LEvSporGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -18,11 +24,9 @@ open CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialCases (FieldAlternative ProductAlt
 open CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductCase (centerMod centralizerMod IsQuotientIso zc)
 open CFSG.LocalAnalysis.EvenBN.Common (diagonalHom)
 open CFSG.ABGLocalTools (IsSylowOf)
-open CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1SylowAux
-  (sylow_prod mem_sup_iff_of_le_normalizer mem_sup_iff_of_le_normalizer'
-    le_normalizer_of_commutator_mem le_normalizer_pCoreOf le_pCoreOf_of_normal Sl2Pair
-    mem_normalizer_of_pow_mem pow_relIndex_mem conj_eq_of_mem_normalizer
-    mem_normalizer_of_conj_eq)
+open CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1SylowAux (sylow_prod
+  mem_sup_iff_of_le_normalizer' le_normalizer_of_commutator_mem le_normalizer_pCoreOf Sl2Pair
+  mem_normalizer_of_pow_mem pow_relIndex_mem)
 open scoped CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductCase
 open scoped commutatorElement Pointwise MatrixGroups
 
@@ -38,11 +42,11 @@ theorem inf_sup_eq_of_le_of_le_normalizer {A B P : Subgroup G} (hBP : B ≤ P)
   refine le_antisymm ?_ (sup_le (inf_le_inf_left P le_sup_left) (le_inf hBP le_sup_right))
   intro x hx
   obtain ⟨hxP, hxAB⟩ := mem_inf.1 hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_le_normalizer hAB).1 hxAB
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_mul' hAB).1 hxAB
   have haP : a ∈ P := by
     have := mul_mem hxP (inv_mem (hBP hb))
     simpa using this
-  exact mul_mem (mem_sup_left (mem_inf.2 ⟨haP, ha⟩)) (mem_sup_right hb)
+  exact mul_mem (Subgroup.mem_sup_left (mem_inf.2 ⟨haP, ha⟩)) (Subgroup.mem_sup_right hb)
 
 omit [Finite G] in
 theorem inf_sup_eq_of_le_of_le_normalizer' {A B P : Subgroup G} (hAP : A ≤ P)
@@ -50,28 +54,16 @@ theorem inf_sup_eq_of_le_of_le_normalizer' {A B P : Subgroup G} (hAP : A ≤ P)
   refine le_antisymm ?_ (sup_le (le_inf hAP le_sup_left) (inf_le_inf_left P le_sup_right))
   intro x hx
   obtain ⟨hxP, hxAB⟩ := mem_inf.1 hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_le_normalizer hAB).1 hxAB
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_mul' hAB).1 hxAB
   have hbP : b ∈ P := by
     have := mul_mem (inv_mem (hAP ha)) hxP
     simpa using this
-  exact mul_mem (mem_sup_left ha) (mem_sup_right (mem_inf.2 ⟨hbP, hb⟩))
-
-omit [Finite G] in
-theorem le_of_isSylowOf_of_le_normalizer {P K O : Subgroup G} (hP : IsSylowOf 2 P K)
-    (hOK : O ≤ K) (hKO : K ≤ normalizer (O : Set G)) (hO : IsPGroup 2 O) : O ≤ P := by
-  obtain ⟨Q, hQ⟩ := hP.exists_sylow_eq_subgroupOf
-  have : (O.subgroupOf K).Normal := (normal_subgroupOf_iff_le_normalizer hOK).2 hKO
-  have h1 : O.subgroupOf K ≤ (Q : Subgroup K) :=
-    IsPGroup.le_sylow_of_normal (N := O.subgroupOf K) hO.comap_subtype Q
-  rw [hQ] at h1
-  intro x hx
-  have hx' : (⟨x, hOK hx⟩ : K) ∈ O.subgroupOf K := hx
-  exact h1 hx'
+  exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right (mem_inf.2 ⟨hbP, hb⟩))
 
 omit [Finite G] in
 theorem zc_conj (A : Subgroup G) (g : G) : zc (Aᵍ[g]) = (zc A)ᵍ[g] := by
   have key : ∀ (B : Subgroup G) (x : G), x ∈ Bᵍ[g] ↔ g * x * g⁻¹ ∈ B := fun B x =>
-    TrialityD4.ProductCase.ProductN1SylowAux.mem_conj_iff
+    mem_conjMap
   ext x
   simp only [zc, mem_inf, key, mem_centralizer_iff, SetLike.mem_coe]
   constructor
@@ -94,33 +86,15 @@ theorem card_sup_of_commute {A B : Subgroup G} (hc : ⁅A, B⁆ = ⊥) (hi : A �
   have hB : B ≤ normalizer (A : Set G) := by
     rw [commutator_comm] at hc
     exact (commutator_eq_bot_iff_le_centralizer.1 hc).trans (Subgroup.centralizer_le_normalizer _)
-  have := Common.card_sup_mul_card_inf_eq hB
+  have := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hB
   rw [hi] at this
   simpa using this
-
-omit [Finite G] in
-theorem commutator_sup_central {A Z : Subgroup G}
-    (hZ : Z ≤ centralizer ((A ⊔ Z : Subgroup G) : Set G)) : ⁅A ⊔ Z, A ⊔ Z⁆ = ⁅A, A⁆ := by
-  refine le_antisymm ?_ (Subgroup.commutator_mono le_sup_left le_sup_left)
-  have hcomm : ∀ a ∈ A, ∀ z ∈ Z, a * z = z * a := fun a ha z hz =>
-    mem_centralizer_iff.1 (hZ hz) a (mem_sup_left ha)
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  obtain ⟨a, ha, z, hz, rfl⟩ :=
-    (TrialityD4.ProductCase.ProductDecompAux.mem_sup_of_forall_commute hcomm).1 hx
-  obtain ⟨a', ha', z', hz', rfl⟩ :=
-    (TrialityD4.ProductCase.ProductDecompAux.mem_sup_of_forall_commute hcomm).1 hy
-  have hzz' : z * z' = z' * z := mem_centralizer_iff.1 (hZ hz') z (mem_sup_right hz)
-  have := TrialityD4.commutatorElement_mul_mul_of_commute' (a := a) (b := a') (c := z) (d := z')
-    (hcomm a' ha' z hz).symm hzz' (hcomm a ha z' hz').symm
-  rw [this]
-  exact Subgroup.commutator_mem_commutator ha ha'
 
 theorem mem_pCoreOf_of_mul_mem {A B : Subgroup G} (hc : ⁅A, B⁆ = ⊥) (hi : A ⊓ B = ⊥) {a b : G}
     (ha : a ∈ A) (hb : b ∈ B) (hab : a * b ∈ pCoreOf 2 (A ⊔ B)) : a ∈ pCoreOf 2 A := by
   set O := pCoreOf 2 (A ⊔ B) with hO
   have hcomm : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x :=
-    TrialityD4.ProductCase.ProductDecompAux.commutator_eq_bot_iff.1 hc
+    commutator_eq_bot_iff_commute.1 hc
   have hAB : A ≤ normalizer (B : Set G) :=
     (commutator_eq_bot_iff_le_centralizer.1 hc).trans (Subgroup.centralizer_le_normalizer _)
   have hBA : B ≤ normalizer (A : Set G) := by
@@ -133,11 +107,11 @@ theorem mem_pCoreOf_of_mul_mem {A B : Subgroup G} (hc : ⁅A, B⁆ = ⊥) (hi : 
     refine ⟨ha, ?_⟩
     have : a = (a * b) * b⁻¹ := by group
     rw [this]
-    exact mul_mem (mem_sup_left hab) (mem_sup_right (inv_mem hb))
+    exact mul_mem (Subgroup.mem_sup_left hab) (Subgroup.mem_sup_right (inv_mem hb))
   have hWA : Wa ≤ A := inf_le_left
   have hAW : A ≤ normalizer (Wa : Set G) :=
-    fun x hx => Common.mem_normalizer_inf (Subgroup.le_normalizer hx)
-      (Common.mem_normalizer_sup (hON (mem_sup_left hx)) (hAB hx))
+    fun x hx => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hx)
+      (BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes (hON (Subgroup.mem_sup_left hx)) (hAB hx))
   have hWp : IsPGroup 2 Wa := by
     intro w
     obtain ⟨hwA, hwOB⟩ := w.2
@@ -157,30 +131,22 @@ theorem mem_pCoreOf_of_mul_mem {A B : Subgroup G} (hc : ⁅A, B⁆ = ⊥) (hi : 
       exact B.inv_mem (B.pow_mem (B.inv_mem hb') _)
     rw [hi, Subgroup.mem_bot] at h2
     exact ⟨n, Subtype.ext (by simpa using h2)⟩
-  exact le_pCoreOf_of_normal hWA hAW hWp haW
+  exact RankThreeUC.S15.exists_k21dData_aux_le_pCoreOf hWA hAW hWp haW
 
 theorem pCoreOf_sup_le_of_commute {A B : Subgroup G} (hc : ⁅A, B⁆ = ⊥) (hi : A ⊓ B = ⊥) :
     pCoreOf 2 (A ⊔ B) ≤ pCoreOf 2 A ⊔ pCoreOf 2 B := by
   intro x hx
   have hxAB : x ∈ A ⊔ B := LieType.BorelTits.pCoreOf_le 2 _ hx
   have hcomm : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x :=
-    TrialityD4.ProductCase.ProductDecompAux.commutator_eq_bot_iff.1 hc
+    commutator_eq_bot_iff_commute.1 hc
   obtain ⟨a, ha, b, hb, rfl⟩ :=
-    (TrialityD4.ProductCase.ProductDecompAux.mem_sup_of_forall_commute hcomm).1 hxAB
+    (mem_sup_of_forall_commute hcomm).1 hxAB
   have hc' : ⁅B, A⁆ = ⊥ := by rw [commutator_comm]; exact hc
   have hi' : B ⊓ A = ⊥ := by rw [inf_comm]; exact hi
-  refine mul_mem (mem_sup_left (mem_pCoreOf_of_mul_mem hc hi ha hb hx))
-    (mem_sup_right (mem_pCoreOf_of_mul_mem hc' hi' hb ha ?_))
+  refine mul_mem (Subgroup.mem_sup_left (mem_pCoreOf_of_mul_mem hc hi ha hb hx))
+    (Subgroup.mem_sup_right (mem_pCoreOf_of_mul_mem hc' hi' hb ha ?_))
   rw [sup_comm, ← hcomm a ha b hb]
   exact hx
-
-omit [Finite G] in
-theorem mem_normalizer_commutator_of_mem {T R : Subgroup G} {g : G}
-    (hT : g ∈ normalizer (T : Set G)) (hR : g ∈ normalizer (R : Set G)) :
-    g ∈ normalizer ((⁅T, R⁆ : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_conj_eq
-  rw [TrialityD4.ProductCase.ProductN1SylowAux.conj_commutator, conj_eq_of_mem_normalizer hT,
-    conj_eq_of_mem_normalizer hR]
 
 theorem sylow_decomp {P N A : Subgroup G} {t : G} {n : ℕ} (hP : IsSylowOf 2 P N)
     (hN : A ⊔ Aᵍ[t] = N) (hi : A ⊓ Aᵍ[t] = ⊥) (hc : ⁅A, Aᵍ[t]⁆ = ⊥) (hPt : Pᵍ[t] = P)
@@ -203,24 +169,6 @@ theorem sylow_decomp {P N A : Subgroup G} {t : G} {n : ℕ} (hP : IsSylowOf 2 P 
 
 
 omit [Finite G] in
-theorem eq_of_mul_eq_mul_of_inf_eq_bot {A B : Subgroup G} (hAB : A ⊓ B = ⊥) {a₁ a₂ b₁ b₂ : G}
-    (ha₁ : a₁ ∈ A) (ha₂ : a₂ ∈ A) (hb₁ : b₁ ∈ B) (hb₂ : b₂ ∈ B) (h : a₁ * b₁ = a₂ * b₂) :
-    a₁ = a₂ ∧ b₁ = b₂ := by
-  have h1 : a₂⁻¹ * a₁ = b₂ * b₁⁻¹ := by
-    calc a₂⁻¹ * a₁ = a₂⁻¹ * (a₁ * b₁) * b₁⁻¹ := by group
-      _ = a₂⁻¹ * (a₂ * b₂) * b₁⁻¹ := by rw [h]
-      _ = b₂ * b₁⁻¹ := by group
-  have h2 : a₂⁻¹ * a₁ ∈ A ⊓ B :=
-    mem_inf.2 ⟨mul_mem (inv_mem ha₂) ha₁, by rw [h1]; exact mul_mem hb₂ (inv_mem hb₁)⟩
-  rw [hAB, Subgroup.mem_bot] at h2
-  have e1 : a₁ = a₂ := by
-    have := mul_eq_one_iff_eq_inv.1 h2
-    simpa using this.symm
-  refine ⟨e1, ?_⟩
-  rw [e1] at h
-  exact mul_left_cancel h
-
-omit [Finite G] in
 theorem decomp_center {P A O Z : Subgroup G} {t : G} (_ht : t * t = 1)
     (hAB : A ⊓ Aᵍ[t] = ⊥) (hc : ⁅A, Aᵍ[t]⁆ = ⊥) (hPA : P ≤ A ⊔ Aᵍ[t])
     (hOA : O ≤ A) (hAO : A ≤ normalizer (O : Set G)) (hOP : O ≤ P) (_hOtP : Oᵍ[t] ≤ P)
@@ -228,19 +176,19 @@ theorem decomp_center {P A O Z : Subgroup G} {t : G} (_ht : t * t = 1)
     (hZcen : ∀ x ∈ P, (∀ y ∈ P, y * x = x * y) → x ∈ Z) :
     Z ≤ (O ⊓ Z) ⊔ (Oᵍ[t] ⊓ Z) := by
   have hcomm : ∀ a ∈ A, ∀ b ∈ Aᵍ[t], a * b = b * a :=
-    TrialityD4.ProductCase.ProductDecompAux.commutator_eq_bot_iff.1 hc
+    commutator_eq_bot_iff_commute.1 hc
   have hOtA : Oᵍ[t] ≤ Aᵍ[t] := Subgroup.map_mono hOA
   have hAtO : Aᵍ[t] ≤ normalizer ((Oᵍ[t] : Subgroup G) : Set G) := fun y hy => by
     refine TrialityD4.ProductCase.ProductDecompAux.mem_normalizer_map_conj_of ?_
-    exact hAO ((TrialityD4.ProductCase.ProductN1SylowAux.mem_conj_iff).1 hy)
+    exact hAO ((mem_conjMap).1 hy)
   have hOOt : O ⊓ Oᵍ[t] = ⊥ := le_bot_iff.1 (hAB ▸ inf_le_inf hOA hOtA)
   intro u hu
-  obtain ⟨o, ho, o', ho', rfl⟩ := (TrialityD4.ProductCase.ProductDecompAux.mem_sup_of_forall_commute
+  obtain ⟨o, ho, o', ho', rfl⟩ := (mem_sup_of_forall_commute
     (fun a ha b hb => hcomm a (hOA ha) b (hOtA hb))).1 (hZO hu)
   have hoc : ∀ x ∈ P, x * o = o * x := by
     intro x hx
     obtain ⟨a, ha, b, hb, rfl⟩ :=
-      (TrialityD4.ProductCase.ProductDecompAux.mem_sup_of_forall_commute hcomm).1 (hPA hx)
+      (mem_sup_of_forall_commute hcomm).1 (hPA hx)
     have hu' := hZP (o * o') hu (a * b) hx
     have h1 : (a * o * a⁻¹) * (b * o' * b⁻¹) = o * o' := by
       have e1 : (a * b) * (o * o') = (o * o') * (a * b) := hu'
@@ -261,7 +209,7 @@ theorem decomp_center {P A O Z : Subgroup G} {t : G} (_ht : t * t = 1)
         _ = o * o' := by rw [e1]; group
     have hao : a * o * a⁻¹ ∈ O := (mem_normalizer_iff.1 (hAO ha) o).1 ho
     have hbo' : b * o' * b⁻¹ ∈ Oᵍ[t] := (mem_normalizer_iff.1 (hAtO hb) o').1 ho'
-    obtain ⟨e1, -⟩ := eq_of_mul_eq_mul_of_inf_eq_bot hOOt hao ho hbo' ho' h1
+    obtain ⟨e1, -⟩ := eq_of_mul_eq_of_inf_eq_bot hOOt hao ho hbo' ho' h1
     calc (a * b) * o = a * (o * b) * 1 := by
           have hbo : b * o = o * b := (hcomm o (hOA ho) b hb).symm
           rw [mul_one, ← hbo]; group
@@ -277,7 +225,7 @@ theorem decomp_center {P A O Z : Subgroup G} {t : G} (_ht : t * t = 1)
   have ho'Z : o' ∈ Z := by
     have := mul_mem (inv_mem hoZ) hu
     simpa using this
-  exact mul_mem (mem_sup_left ⟨ho, hoZ⟩) (mem_sup_right ⟨ho', ho'Z⟩)
+  exact mul_mem (Subgroup.mem_sup_left ⟨ho, hoZ⟩) (Subgroup.mem_sup_right ⟨ho', ho'Z⟩)
 
 omit [Finite G] in
 theorem le_commutator_of_complement {X Λ A : Subgroup G} {T : Type*} [Group T]
@@ -291,7 +239,7 @@ theorem le_commutator_of_complement {X Λ A : Subgroup G} {T : Type*} [Group T]
   have hψ : Function.Surjective ψ := by
     intro s
     obtain ⟨x, rfl⟩ := hφ s
-    obtain ⟨a, ha, δ, hδ, hx⟩ := (mem_sup_iff_of_le_normalizer hAN).1 (hΛA x.2)
+    obtain ⟨a, ha, δ, hδ, hx⟩ := (mem_sup_iff_mul' hAN).1 (hΛA x.2)
     refine ⟨⟨a, ha⟩, ?_⟩
     have hxe : x = ⟨a, hAΛ ha⟩ * ⟨δ, hXΛ hδ⟩ := Subtype.ext hx
     change φ ⟨a, hAΛ ha⟩ = φ x
@@ -396,14 +344,14 @@ theorem le_commutator_borel (hS : Sl2Pair F N D K K') {P A : Subgroup G}
   have hdec : ∀ k : G, k ∈ K → k ∈ normalizer ((P ⊓ K : Subgroup G) : Set G) →
       ∃ α ∈ R, ∃ δ ∈ D, k = α * δ := by
     intro k hk hkN
-    obtain ⟨α, hα, δ, hδ, hkαδ⟩ := (mem_sup_iff_of_le_normalizer hAD').1 (hKA hk)
+    obtain ⟨α, hα, δ, hδ, hkαδ⟩ := (mem_sup_iff_mul' hAD').1 (hKA hk)
     have hδN : δ ∈ normalizer ((P ⊓ K : Subgroup G) : Set G) :=
       Subgroup.le_normalizer ⟨hDP hδ, hDK hδ⟩
     have hαN : α ∈ normalizer ((P ⊓ K : Subgroup G) : Set G) := by
       have := mul_mem hkN (inv_mem hδN)
       rwa [hkαδ, mul_inv_cancel_right] at this
     have hαT : α ∈ normalizer (T : Set G) := by
-      have := Common.mem_normalizer_inf hαN (Subgroup.le_normalizer hα)
+      have := mem_normalizer_inf_of_mem hαN (Subgroup.le_normalizer hα)
       have e : (P ⊓ K) ⊓ A = T := by
         rw [hT, inf_assoc, inf_eq_right.2 hAK]
       rwa [e] at this
@@ -413,7 +361,7 @@ theorem le_commutator_borel (hS : Sl2Pair F N D K K') {P A : Subgroup G}
     have hkN := (hψ.mem_normalizer_iff_mem_Bor k).2 hk
     obtain ⟨α, hαR, δ, hδ, hkαδ⟩ := hdec k k.2 hkN
     have hαW : α ∈ normalizer (W : Set G) :=
-      Common.mem_normalizer_sup
+      BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes
         (mem_normalizer_commutator_of_mem hαR.2 (Subgroup.le_normalizer hαR))
         (hAD' hαR.1)
     rw [hkαδ]
@@ -437,13 +385,13 @@ theorem le_commutator_borel (hS : Sl2Pair F N D K K') {P A : Subgroup G}
         (α * (δ * a * δ⁻¹ * a⁻¹) * α⁻¹) * (α * a * α⁻¹ * a⁻¹) := by
       rw [hkαδ]; group
     rw [e]
-    exact mul_mem (mem_sup_right hd₂) (mem_sup_left hαa)
+    exact mul_mem (Subgroup.mem_sup_right hd₂) (Subgroup.mem_sup_left hαa)
   have hle := hψ.le_of_comm hS.four_le haPK haD (le_sup_right : D ≤ W) hWnorm hWcomm
   intro x hx
   have hxW : x ∈ W := hle ⟨hx.1, hAK hx.2⟩
   have hcT : ⁅T, R⁆ ≤ T := Subgroup.le_normalizer_iff_commutator_le_left.1 inf_le_right
   have hcN : ⁅T, R⁆ ≤ normalizer (D : Set G) := hcT.trans (hTA.trans hAD')
-  obtain ⟨c, hc, δ, hδ, rfl⟩ := (mem_sup_iff_of_le_normalizer hcN).1 hxW
+  obtain ⟨c, hc, δ, hδ, rfl⟩ := (mem_sup_iff_mul' hcN).1 hxW
   have hδT : δ ∈ T := by
     have := mul_mem (inv_mem (hcT hc)) hx
     simpa using this
@@ -468,11 +416,11 @@ theorem inf_normalizer_le_normalizer_sylow (hS : Sl2Pair F N D K K') {P A : Subg
       rw [hKeq]
       exact ProductDecompAux.inf_sup_eq_of_le_of_le_normalizer hDP (hAK.trans hKN)
     rw [hPK]
-    exact Common.mem_normalizer_sup hα.2 (hKN hαK)
+    exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes hα.2 (hKN hαK)
   have h2 : α ∈ normalizer ((P ⊓ K' : Subgroup G) : Set G) :=
     TrialityD4.ProductCase.ProductN1SylowAux.SL2Aux.right_mem_normalizer_inf hS.symm hDP hαK
   rw [hPeq]
-  exact Common.mem_normalizer_sup h1 h2
+  exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes h1 h2
 
 omit [Finite G] in
 theorem sl2Pair_of_isFactor {X N Λ : Subgroup G} {t : G} [CharP F 2]
@@ -502,7 +450,7 @@ theorem card_inf_complement (hS : Sl2Pair F N D K K') {P A : Subgroup G} {q : �
   have h1 := Subgroup.relIndex_mul_card D (P ⊓ K)
   rw [inf_eq_left.2 (le_inf hDP hDK), hrel, hqF, hP₂eq] at h1
   have hTN : P ⊓ A ≤ normalizer (D : Set G) := (inf_le_right.trans hAK).trans hKN
-  have h2 := Common.card_sup_mul_card_inf_eq hTN
+  have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hTN
   have hinf : D ⊓ (P ⊓ A) = ⊥ :=
     le_bot_iff.1 (le_trans (le_inf (inf_le_right.trans inf_le_right) inf_le_left) hAD.le)
   rw [hinf] at h2
@@ -615,7 +563,7 @@ theorem stage_Q {F : Type} [Field F] [Finite F] {N₂ M6 Λ₂ P A₂ K2 O Q U H
   have hT₂N : P ⊓ A₂ ≤ normalizer (O : Set G) := (inf_le_right.trans hA₂K).trans hKO
   have hI₂K : (P ⊓ A₂) ⊔ O ≤ K2 := sup_le (inf_le_right.trans hA₂K) hOK
   have hI₂card : Nat.card ((P ⊓ A₂) ⊔ O : Subgroup G) = q ^ 6 := by
-    have h2 := Common.card_sup_mul_card_inf_eq hT₂N
+    have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hT₂N
     have hinf : O ⊓ (P ⊓ A₂) = ⊥ :=
       le_bot_iff.1 (le_trans (le_inf (inf_le_right.trans hT₂A₂) (inf_le_left.trans hOM6))
         hA₂M.le)
@@ -671,12 +619,12 @@ theorem stage_inter {N₁ K1p U H Ht P : Subgroup G} {t : G} {q : ℕ} (_ht : t 
   have hUsup : U ≤ A ⊔ Aᵍ[t] := by
     intro u hu
     have hcm : ∀ a ∈ ⁅K1p, K1p⁆, ∀ b ∈ (⁅K1p, K1p⁆)ᵍ[t], a * b = b * a :=
-      TrialityD4.ProductCase.ProductDecompAux.commutator_eq_bot_iff.1 hcomm
+      commutator_eq_bot_iff_commute.1 hcomm
     have huN : u ∈ ⁅K1p, K1p⁆ ⊔ (⁅K1p, K1p⁆)ᵍ[t] := by
       rw [← hN₁]
       exact hK1N₁ (hUK1 hu)
     obtain ⟨k, hk, k', hk', hkk⟩ :=
-      (TrialityD4.ProductCase.ProductDecompAux.mem_sup_of_forall_commute hcm).1 huN
+      (mem_sup_of_forall_commute hcm).1 huN
     have hkK1t : k ∈ K1pᵍ[t] := by
       have : k = u * k'⁻¹ := by rw [← hkk]; group
       rw [this]
@@ -689,10 +637,10 @@ theorem stage_inter {N₁ K1p U H Ht P : Subgroup G} {t : G} {q : ℕ} (_ht : t 
       rw [this]
       exact mul_mem (inv_mem hkU) hu
     rw [← hkk]
-    exact mul_mem (mem_sup_left ⟨hk, hkU⟩) (mem_sup_right (hAt ▸ ⟨hk', hk'U⟩))
+    exact mul_mem (Subgroup.mem_sup_left ⟨hk, hkU⟩) (Subgroup.mem_sup_right (hAt ▸ ⟨hk', hk'U⟩))
   have hq : 0 < q := hHtcard ▸ Nat.card_pos
   have hHtcom : ⁅A, Ht⁆ = ⊥ :=
-    TrialityD4.ProductCase.ProductDecompAux.commutator_eq_bot_iff.2 fun a ha b hb =>
+    commutator_eq_bot_iff_commute.2 fun a ha b hb =>
       (hZPc a (hAU ha) b (hUP (hHtU hb))).symm
   have hAHt : A ⊓ Ht = ⊥ := le_bot_iff.1 (hK1ppHt ▸ inf_le_inf inf_le_left le_rfl)
   have hAcard : Nat.card A ≤ q := by
@@ -704,7 +652,7 @@ theorem stage_inter {N₁ K1p U H Ht P : Subgroup G} {t : G} {q : ℕ} (_ht : t 
   have hAtcard : Nat.card Aᵍ[t] = Nat.card A :=
     TrialityD4.ProductCase.ProductDecompAux.card_conjT t A
   have hAAt : ⁅A, Aᵍ[t]⁆ = ⊥ :=
-    TrialityD4.ProductCase.ProductDecompAux.commutator_eq_bot_iff.2 fun a ha b hb =>
+    commutator_eq_bot_iff_commute.2 fun a ha b hb =>
       (hZPc a (hAU ha) b (hUP (hAtU hb))).symm
   have hsupU : A ⊔ Aᵍ[t] = U := le_antisymm (sup_le hAU hAtU) hUsup
   have hAtN : Aᵍ[t] ≤ normalizer (A : Set G) := by
@@ -712,7 +660,7 @@ theorem stage_inter {N₁ K1p U H Ht P : Subgroup G} {t : G} {q : ℕ} (_ht : t 
     rw [Subgroup.commutator_comm] at this
     exact (commutator_eq_bot_iff_le_centralizer.1 this).trans
       (Subgroup.centralizer_le_normalizer _)
-  have hprod := Common.card_sup_mul_card_inf_eq hAtN
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hAtN
   rw [hsupU, hUcard, hAtcard] at hprod
   obtain ⟨hAA, hAcard'⟩ := nat_aux hq hAcard Nat.card_pos hprod
   have hinfA : A ⊓ Aᵍ[t] = ⊥ := Subgroup.eq_bot_of_card_eq _ hAA
@@ -741,14 +689,14 @@ theorem stage_count {I₁ I₂ T₁ T₂ E D M : Subgroup G} {q : ℕ}
     I₁ = I₂ := by
   have hEN : I₁ ≤ normalizer (E : Set G) := fun g hg => by
     rw [hE₁]
-    exact TrialityD4.ProductCase.ProductN1SylowAux.mem_normalizer_commutator
+    exact mem_normalizer_commutator_self
       (Subgroup.le_normalizer hg)
   have hEI₁ : E ≤ I₁ := hE₁ ▸ TrialityD4.ProductCase.ProductDecompAux.commutator_self_le _
   have hEI₂ : E ≤ I₂ := hE₂ ▸ TrialityD4.ProductCase.ProductDecompAux.commutator_self_le _
   set C : Subgroup G := T₂ ⊔ E with hC
   have hCN : T₂ ≤ normalizer (E : Set G) := hT₂I₁.trans hEN
   have hCcard : Nat.card C = q ^ 5 := by
-    have h2 := Common.card_sup_mul_card_inf_eq hCN
+    have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hCN
     have hinf : E ⊓ T₂ = ⊥ :=
       le_bot_iff.1 (le_trans (le_inf inf_le_right (inf_le_left.trans hEM)) hT₂M.le)
     rw [hinf, ← sup_comm] at h2
@@ -765,7 +713,7 @@ theorem stage_count {I₁ I₂ T₁ T₂ E D M : Subgroup G} {q : ℕ}
     rw [← hE₁] at h1
     exact (le_sup_right : E ≤ C) h1
   have hsupcard : Nat.card (C ⊔ T₁ : Subgroup G) = q ^ 6 := by
-    have h2 := Common.card_sup_mul_card_inf_eq hT₁N
+    have h2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hT₁N
     have hinf : C ⊓ T₁ = ⊥ :=
       le_bot_iff.1 (le_trans (inf_le_inf hCD le_rfl) (by rw [inf_comm]; exact hT₁D.le))
     rw [hinf] at h2
@@ -792,9 +740,9 @@ theorem stage_one {K1p A₁ D7 N₁ : Subgroup G} {t : G}
   have hA₁K1 : A₁ ≤ K1p := hK1A ▸ le_sup_left
   have hA₁pp : A₁ ≤ ⁅K1p, K1p⁆ := hA₁K.trans (Subgroup.commutator_mono hA₁K1 hA₁K1)
   have hK1N : K1p ≤ normalizer ((⁅K1p, K1p⁆ : Subgroup G) : Set G) := fun g hg =>
-    TrialityD4.ProductCase.ProductN1SylowAux.mem_normalizer_commutator (Subgroup.le_normalizer hg)
+    mem_normalizer_commutator_self (Subgroup.le_normalizer hg)
   have hpc : pCoreOf 2 ⁅K1p, K1p⁆ = ⁅K1p, K1p⁆ ⊓ pCoreOf 2 K1p :=
-    TrialityD4.ProductCase.ProductDecompAux.pCoreOf_eq_inf_of_normal hpp hK1N
+    Quasithin.S152Y.pCoreOf_eq_inf_of_normalizer hpp hK1N
   have hOpp : pCoreOf 2 ⁅K1p, K1p⁆ ≤ ⁅K1p, K1p⁆ := LieType.BorelTits.pCoreOf_le 2 _
   have hOD : pCoreOf 2 ⁅K1p, K1p⁆ ≤ D7 := hpc ▸ (inf_le_right.trans hB₁D7)
   refine ⟨?_, ?_, ?_⟩
@@ -805,7 +753,7 @@ theorem stage_one {K1p A₁ D7 N₁ : Subgroup G} {t : G}
             (hA₁K1.trans (le_normalizer_pCoreOf K1p))
       _ = A₁ ⊔ pCoreOf 2 ⁅K1p, K1p⁆ := by rw [hpc]
   · refine le_antisymm (sup_le hOD (by rw [← hD7t]; exact Subgroup.map_mono hOD)) ?_
-    have h1 : D7 ≤ pCoreOf 2 N₁ := le_pCoreOf_of_normal hD7N₁ hN₁D7 hD7p
+    have h1 : D7 ≤ pCoreOf 2 N₁ := RankThreeUC.S15.exists_k21dData_aux_le_pCoreOf hD7N₁ hN₁D7 hD7p
     rw [hN₁] at h1
     refine h1.trans ((ProductDecompAux.pCoreOf_sup_le_of_commute hcomm hinf).trans ?_)
     rw [TrialityD4.ProductCase.ProductN1SylowAux.pCoreOf_conj]
@@ -833,7 +781,7 @@ theorem stage_T₁I₂ {Q I₂ Ht T₁ K2 J₃ : Subgroup G} {t : G}
       rw [hT₁c c hc _ hx]; group
     have h2 : (c * y * c⁻¹) * (c * h' * c⁻¹) = y * h' := by
       rw [← h1]; group
-    obtain ⟨-, h3⟩ := eq_of_mul_eq_mul_of_inf_eq_bot hinf
+    obtain ⟨-, h3⟩ := eq_of_mul_eq_of_inf_eq_bot hinf
       ((mem_normalizer_iff.1 (hJK c hc) y).1 (hI₂K hy)) (hI₂K hy)
       ((mem_normalizer_iff.1 (hJKt c hc) h').1 (hHtK hh')) (hHtK hh') (h2.trans rfl)
     calc c * h' = (c * h' * c⁻¹) * c := by group
@@ -854,7 +802,7 @@ theorem stage_E_eq {Q I₁ I₂ Ht : Subgroup G}
     rw [mem_centralizer_iff]
     intro z hz
     obtain ⟨a, ha, b, hb, rfl⟩ :=
-      (TrialityD4.ProductCase.ProductDecompAux.mem_sup_of_forall_commute
+      (mem_sup_of_forall_commute
         (fun a ha b hb => (hc b hb a ha).symm)).1 hz
     calc a * b * h = a * (b * h) := by group
       _ = a * (h * b) := by rw [hHt b hb h hh]
@@ -959,7 +907,7 @@ theorem master {F : Type} [Field F] [Finite F] {t : G}
         Subgroup.commutator_mem_commutator hx hy
       rw [Subgroup.commutator_comm] at h1
       exact le_inf hUP hUK1 (hPK1comm h1)
-    have h1 := Common.card_sup_mul_card_inf_eq hQN
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hQN
     rw [← hPK1eq, hPK1inf, TrialityD4.ProductCase.ProductDecompAux.card_conjT, hPcard,
       hUcard] at h1
     have h2 : Nat.card (P ⊓ K1p : Subgroup G) ^ 2 = (q ^ 7) ^ 2 := by
@@ -995,14 +943,14 @@ theorem master {F : Type} [Field F] [Finite F] {t : G}
   have hRK1 : ∀ g ∈ A₂ ⊓ normalizer ((P ⊓ A₂ : Subgroup G) : Set G),
       g ∈ normalizer (K1p : Set G) := fun g hg => by
     rw [hK1p]
-    exact TrialityD4.ProductCase.ProductN1SylowAux.mem_normalizer_commutator (hRΛ₁ g hg)
+    exact mem_normalizer_commutator_self (hRΛ₁ g hg)
   have hRQ : ∀ g ∈ A₂ ⊓ normalizer ((P ⊓ A₂ : Subgroup G) : Set G),
       g ∈ normalizer (((P ⊓ A₁) ⊔ B₁ : Subgroup G) : Set G) := fun g hg => by
     rw [hQeq]
-    exact Common.mem_normalizer_inf (hRP hg) (hRK1 g hg)
+    exact mem_normalizer_inf_of_mem (hRP hg) (hRK1 g hg)
   have hPQ : P ≤ normalizer (((P ⊓ A₁) ⊔ B₁ : Subgroup G) : Set G) := fun x hx => by
     rw [hQeq]
-    exact Common.mem_normalizer_inf (Subgroup.le_normalizer hx) (hPK1N hx)
+    exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hx) (hPK1N hx)
   have hZ₃Y : Z₃ ≤ Y := le_sup_left.trans hY.ge
   have hZ₃N : Z₃ ≤ normalizer (((P ⊓ A₁) ⊔ B₁ : Subgroup G) : Set G) :=
     (hZ₃Y.trans hYP).trans hPQ
@@ -1058,15 +1006,15 @@ theorem master {F : Type} [Field F] [Finite F] {t : G}
           inf_sup_eq_of_le_of_le_normalizer (hHtU.trans hUP) hHtN
   have hRK1pp : ∀ g ∈ A₂ ⊓ normalizer ((P ⊓ A₂ : Subgroup G) : Set G),
       g ∈ normalizer ((⁅K1p, K1p⁆ : Subgroup G) : Set G) := fun g hg =>
-    TrialityD4.ProductCase.ProductN1SylowAux.mem_normalizer_commutator (hRK1 g hg)
+    mem_normalizer_commutator_self (hRK1 g hg)
   have hHtK2 : (O₂ ⊓ U)ᵍ[t] ≤ K2ppᵍ[t] := hHtO.trans (Subgroup.map_mono hO₂K)
   have hcc₂ : ∀ a ∈ K2pp, ∀ b ∈ K2ppᵍ[t], a * b = b * a :=
-    TrialityD4.ProductCase.ProductDecompAux.commutator_eq_bot_iff.1 hc₂
+    commutator_eq_bot_iff_commute.1 hc₂
   have hT₂I₁ : P ⊓ A₂ ≤ P ⊓ ⁅K1p, K1p⁆ := by
     refine stage_T₂Q hS₂ hP₂ hM6P hA₂Λ hA₂M hΛA₂ (fun g hg => ?_) (fun h hh => ?_)
       (fun h hh => ?_) (hT₂Q.trans hQ₁eq.le)
-    · exact Common.mem_normalizer_inf (hRP hg) (hRK1pp g hg)
-    · refine Common.mem_normalizer_inf (Subgroup.le_normalizer (hHtU.trans hUP hh))
+    · exact mem_normalizer_inf_of_mem (hRP hg) (hRK1pp g hg)
+    · refine mem_normalizer_inf_of_mem (Subgroup.le_normalizer (hHtU.trans hUP hh))
         (Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.2 fun x hx => ?_))
       exact (hHtcom h hh x (hK1pp_le hx)).symm
     · exact mem_centralizer_iff.2 fun a ha => hcc₂ a (hA₂K' ha) h (hHtK2 hh)
@@ -1198,8 +1146,8 @@ private theorem glue_J (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t)
     ProductDecompAux.le_normalizer_of_odd_card hS₂ hJN hJM
       ((odd_card_J d).of_dvd_nat (Subgroup.card_dvd_of_le hJ₃J))
   have hJK : ∀ c ∈ d.J₃, c ∈ normalizer (derived₂ Λ₂ : Set G) := fun c hc =>
-    TrialityD4.ProductCase.ProductN1SylowAux.mem_normalizer_commutator
-      (TrialityD4.ProductCase.ProductN1SylowAux.mem_normalizer_commutator (hJΛ hc))
+    mem_normalizer_commutator_self
+      (mem_normalizer_commutator_self (hJΛ hc))
   refine ⟨hJK, fun c hc => ?_⟩
   have hct : c * t = t * c := N60.J_comm_t h d (hJ₃J hc)
   refine TrialityD4.ProductCase.ProductDecompAux.mem_normalizer_map_conj_of ?_
@@ -1379,10 +1327,10 @@ theorem yamada_7_18 (hW : CFSG.Walter.WalterOrderForm) (h : Setup G L f t) (d : 
   obtain ⟨hS₂, -⟩ := ProductDecompAux.sylow_decomp hp.sylow₂ hN₂.symm hI₂ hc₂ hPt' hcard
   refine ⟨?_, hPeq, hPinf, hcard₁⟩
   have hO₁ : pCoreOf 2 (derived₂ Λ₁) ≤ yamadaP d t ⊓ derived₂ Λ₁ :=
-    ProductDecompAux.le_of_isSylowOf_of_le_normalizer hS₁ (LieType.BorelTits.pCoreOf_le 2 _)
+    CGT.PushingUpLit.SolKNA.le_sylow_of_le_normalizer_aux hS₁ (LieType.BorelTits.pCoreOf_le 2 _)
       (le_normalizer_pCoreOf _) (LieType.BorelTits.pCoreOf_isPGroup 2 _)
   have hO₂ : pCoreOf 2 (derived₂ Λ₂) ≤ yamadaP d t ⊓ derived₂ Λ₂ :=
-    ProductDecompAux.le_of_isSylowOf_of_le_normalizer hS₂ (LieType.BorelTits.pCoreOf_le 2 _)
+    CGT.PushingUpLit.SolKNA.le_sylow_of_le_normalizer_aux hS₂ (LieType.BorelTits.pCoreOf_le 2 _)
       (le_normalizer_pCoreOf _) (LieType.BorelTits.pCoreOf_isPGroup 2 _)
   have e₁ : yamadaP d t ⊓ derived₂ Λ₁ =
       (yamadaP d t ⊓ leviFactor₁ d Λ₁) ⊔ pCoreOf 2 (derived₂ Λ₁) := by

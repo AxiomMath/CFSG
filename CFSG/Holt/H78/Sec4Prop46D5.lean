@@ -10,9 +10,21 @@ public import CFSG.Holt.H78.Sec4AltSylow
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderInvUnitary
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderUnitary
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBPrimeJoinInteraction
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.StronglyEmbedded.BenderNormalSeries
 public import CFSG.Walter.AStar.Subnormal
+public import CFSG.LocalAnalysis.SignalizerFunctor.AxiomaticZJCharacteristic
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerNormalizerFactorizationComplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -262,7 +274,7 @@ theorem exists_sep_line (DK : HoltData (centralizerImage Ω H.VΔ) (fixSet Ω H.
   obtain ⟨z, hz, hc₀z⟩ := hS.exists_coord_smul_of_mem_longInvSwap H.X.α_ne H.X.A.D hc₀
   have hzγ : ∀ j, z j (H.X.A.D.coord H.X.γ j) = H.X.A.D.coord H.X.γ j := fun j =>
     (congrFun (hc₀z H.X.γ H.X.γ hc₀γ.symm) j).symm
-  have hzz : ∀ j p, z j (z j p) = p := fun j p => CCL.apply_apply_of_mem_longInv (hz j) p
+  have hzz : ∀ j p, z j (z j p) = p := fun j p => apply_apply_of_mem_longInv_perm (hz j) p
   set Y := H.lineSet i
   choose! cf hcf hcfU hcfa using fun y hy => H.exists_realize_line hQ hc₀ hc₀U hz hc₀z y hy
   have hγY : H.X.A.D.coord H.X.γ i ∈ Y := ⟨H.X.γ, H.γ_fixVΔ, rfl⟩

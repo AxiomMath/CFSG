@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.FactsA
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.FactsB1
 public import CFSG.LocalAnalysis.EvenSporadicStandard.RuStd.FactsB2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoRu.Assemble
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
 
 public section
 
@@ -14,7 +15,7 @@ open CFSG.Blueprint CFSG.Blueprint.NativeSporadic CFSG.Sporadic.RuSchreier
 
 theorem ruFacts_ruP :
     RuFacts ruP where
-  card_eq := ruP_card_eq
+  card_eq := CFSG.Sporadic.RuSchreier.card_ruP
   card_centralizer := ruP_card_centralizer
   isConj_A := ruP_isConj_A
   isConj_B := ruP_isConj_B

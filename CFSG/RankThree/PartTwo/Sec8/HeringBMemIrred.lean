@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec8.HeringBMemDefs
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res12ProofIrred
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -165,7 +166,7 @@ theorem irred_model {E S H₀ U : Subgroup H6} {u g : H6}
   have hcxy : ∀ y, c y = x⁻¹ * y * x := fun y => by simp [hc]
   have hEW : E.map c ≤ wreathW zH CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH := (Subgroup.map_mono le_sup_left).trans hx
   have hEA : E.map c = baseA zH :=
-    eq_baseA_of_le_wreathW hf h81 hEW (Item812Res5.isElemAbelian_map_hom c hE)
+    eq_baseA_of_le_wreathW hf h81 hEW (HardMathSupport.Solomon.Coordinator.c25_isElemAbelian_map c hE)
       (by rw [Subgroup.card_map_of_injective hcinj, hE27])
   have hgW : c g ∈ wreathW zH CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.tH := hx ⟨g, Subgroup.mem_sup_right (mem_zpowers g), rfl⟩
   obtain ⟨v, j, hvj⟩ := mem_wreathW hf hgW
@@ -338,7 +339,7 @@ theorem kF812U3Irred_holds : KF812U3Irred := by
       (Subgroup.normalizer (K : Set M)).map f := fun K =>
     (Subgroup.map_equiv_normalizer_eq K e').symm
   have hEa : CFSG.Assembly.IsElemAbelian 3 (E.map f) :=
-    Item812Res5.isElemAbelian_map_hom f hE
+    HardMathSupport.Solomon.Coordinator.c25_isElemAbelian_map f hE
   have hHu' : H.map f ≤ Subgroup.centralizer ({f u} : Set H6) := by
     rintro _ ⟨h₁, hh₁, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]

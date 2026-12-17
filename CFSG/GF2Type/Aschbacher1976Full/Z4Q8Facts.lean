@@ -2,6 +2,9 @@ module
 
 public import CFSG.GF2Type.Aschbacher1976Full.Z4Q8Basic
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public section
 
@@ -11,20 +14,6 @@ open CFSG CFSG.Blueprint
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_zpowers_two {z x : G} (hz : orderOf z = 2) (hx : x ∈ Subgroup.zpowers z) :
-    x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have hk : z ^ k = z ^ (k % 2) := by
-    have h := zpow_mod_orderOf z k
-    rw [hz] at h
-    exact_mod_cast h.symm
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [hk, h, zpow_zero]
-  · right
-    rw [hk, h, zpow_one]
 
 theorem card_Fz {z : G} (hZ : IsZ4Star z 1) (hz : orderOf z = 2) : Nat.card (Fz z) = 16 := by
   obtain ⟨Z, A, -, -, hZ4, -, -, hA8, -, hAc, hsup, hinf⟩ := unpack hZ hz
@@ -36,7 +25,7 @@ theorem sq_mem_zpowers_Fz {z : G} (hZ : IsZ4Star z 1) (hz : orderOf z = 2) {x : 
     (hx : x ∈ Fz z) : x ^ 2 ∈ Subgroup.zpowers z := by
   obtain ⟨Z, A, -, hZc, hZ4, hzZ, hA, hA8, hzA, hAc, hsup, -⟩ := unpack hZ hz
   have hxF : x ∈ Z ⊔ A := by rw [hsup]; exact hx
-  obtain ⟨c, hc, a, ha, rfl⟩ := (mem_sup_iff' hAc).mp hxF
+  obtain ⟨c, hc, a, ha, rfl⟩ := (mem_sup_iff_mul_of_commute hAc).mp hxF
   have hc4 : c ^ 4 = 1 := by
     have h := congrArg Subtype.val (pow_card_eq_one' (x := (⟨c, hc⟩ : ↥Z)))
     rw [hZ4] at h
@@ -64,8 +53,8 @@ theorem comm_mem_zpowers_Fz {z : G} (hZ : IsZ4Star z 1) (hz : orderOf z = 2) {x 
   obtain ⟨Z, A, -, hZc, -, hzZ, hA, hA8, hzA, hAc, hsup, -⟩ := unpack hZ hz
   have hxF : x ∈ Z ⊔ A := by rw [hsup]; exact hx
   have hyF : y ∈ Z ⊔ A := by rw [hsup]; exact hy
-  obtain ⟨c, hc, a, ha, rfl⟩ := (mem_sup_iff' hAc).mp hxF
-  obtain ⟨c', hc', a', ha', rfl⟩ := (mem_sup_iff' hAc).mp hyF
+  obtain ⟨c, hc, a, ha, rfl⟩ := (mem_sup_iff_mul_of_commute hAc).mp hxF
+  obtain ⟨c', hc', a', ha', rfl⟩ := (mem_sup_iff_mul_of_commute hAc).mp hyF
   have e1 : c * a * (c' * a') = (c * c') * (a * a') := by
     calc c * a * (c' * a') = c * (a * c') * a' := by group
       _ = c * (c' * a) * a' := by rw [hAc c' hc' a ha]
@@ -74,7 +63,7 @@ theorem comm_mem_zpowers_Fz {z : G} (hZ : IsZ4Star z 1) (hz : orderOf z = 2) {x 
     calc c' * a' * (c * a) = c' * (a' * c) * a := by group
       _ = c' * (c * a') * a := by rw [← hAc c hc a' ha']
       _ = (c' * c) * (a' * a) := by group
-      _ = (c * c') * (a' * a) := by rw [comm_of_mem_cyclic hZc hc' hc]
+      _ = (c * c') * (a' * a) := by rw [mul_comm_of_isCyclic hZc hc' hc]
   have hd : a * a' * a⁻¹ * a'⁻¹ ∈ A :=
     A.mul_mem (A.mul_mem (A.mul_mem ha ha') (A.inv_mem ha)) (A.inv_mem ha')
   have hcc : (c * c') * (a * a' * a⁻¹ * a'⁻¹) = (a * a' * a⁻¹ * a'⁻¹) * (c * c') :=
@@ -104,7 +93,7 @@ theorem commutator_Fz {z : G} (hZ : IsZ4Star z 1) (hz : orderOf z = 2) :
         rw [commutatorElement_def]
         exact comm_mem_zpowers_of_extraspecial hA hA8 hzA hz (fun c hc => hAc z hzZ c hc) ha hb
       have h2 : ⁅a, b⁆ ≠ 1 := fun h => hab (commutatorElement_eq_one_iff_mul_comm.mp h)
-      have h3 : ⁅a, b⁆ = z := (mem_zpowers_two hz h1).resolve_left h2
+      have h3 : ⁅a, b⁆ = z := (eq_one_or_eq_of_mem_zpowers_two hz h1).resolve_left h2
       have haF : a ∈ Fz z := by rw [← hsup]; exact Subgroup.mem_sup_right ha
       have hbF : b ∈ Fz z := by rw [← hsup]; exact Subgroup.mem_sup_right hb
       have hmem := Subgroup.commutator_mem_commutator haF hbF

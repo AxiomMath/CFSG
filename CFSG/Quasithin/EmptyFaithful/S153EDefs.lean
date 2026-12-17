@@ -139,3 +139,75 @@ structure Concl15353Two (cx : Ctx15350 T Mc M V₁ V₂ t) : Prop where
 end Concl53
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.S153E57
+open CFSG.Open
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {Mc : Subgroup G} {M : Subgroup G} {V₁ : Subgroup G} {V₂ : Subgroup G} {t : G}
+
+public theorem Z_card (cx : Ctx15350 T Mc M V₁ V₂ t) : Nat.card (quasithinOmegaOneCenter T) = 2 :=
+  cx.hF.card_V₁
+
+end CFSG.Quasithin.S153E57
+
+namespace CFSG.Quasithin.S153E55
+open CFSG.Open
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {Mc : Subgroup G} {M : Subgroup G} {V₁ : Subgroup G} {V₂ : Subgroup G} {t : G}
+
+public theorem card_conj_Z (cx : Ctx15350 T Mc M V₁ V₂ t) (g : G) :
+    Nat.card ↥(conjSubgroup (quasithinOmegaOneCenter T) g) = 2 := by
+  have h : Nat.card ↥(conjSubgroup (quasithinOmegaOneCenter T) g) =
+      Nat.card ↥(quasithinOmegaOneCenter T) :=
+    Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
+  rw [h]
+  exact cx.c.hyp.lemma_15_3_2_two.2
+
+end CFSG.Quasithin.S153E55
+
+namespace CFSG.Quasithin.S153E59
+open CFSG.Open
+open CFSG.LieType.BorelTits
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {Mc : Subgroup G} {M : Subgroup G} {V₁ : Subgroup G} {V₂ : Subgroup G} {t : G}
+
+public theorem pCoreOf_Y_le_T (cx : Ctx15350 T Mc M V₁ V₂ t) : pCoreOf 2 (Y153 Mc M) ≤ T := by
+  have h1 : pCoreOf 2 (Y153 Mc M) ≤ pCoreOf 2 M :=
+    le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 _).trans (Y153_le Mc M))
+      ((le_normalizer_Y153 Mc M).trans (normalizer_le_normalizer_pCoreOf 2 _))
+      (pCoreOf_isPGroup 2 _)
+  exact h1.trans (F53Push.pCoreOf_le_of_sylow cx.c.hyp.isSylowTwoOf)
+
+end CFSG.Quasithin.S153E59
+
+namespace CFSG.Quasithin.S153E54
+open CFSG.Open
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {Mc : Subgroup G} {M : Subgroup G} {V₁ : Subgroup G} {V₂ : Subgroup G} {t : G}
+
+public theorem exists_Z_gen (cx : Ctx15350 T Mc M V₁ V₂ t) :
+    ∃ z ∈ quasithinOmegaOneCenter T, z ≠ 1 ∧ ∀ w ∈ quasithinOmegaOneCenter T, w = 1 ∨ w = z := by
+  have h := cx.hF.card_V₁
+  rw [Nat.card_eq_two_iff' (1 : ↥(quasithinOmegaOneCenter T))] at h
+  obtain ⟨y, hy, huniq⟩ := h
+  refine ⟨y, y.2, fun h1 => hy (Subtype.ext h1), fun w hw => ?_⟩
+  by_cases h1 : w = 1
+  · exact Or.inl h1
+  · right
+    have := huniq ⟨w, hw⟩ (fun h => h1 (congrArg Subtype.val h))
+    exact congrArg Subtype.val this
+
+end CFSG.Quasithin.S153E54
+
+namespace CFSG.Quasithin.S153E56a
+open CFSG.Open
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {Mc : Subgroup G} {M : Subgroup G} {V₁ : Subgroup G} {V₂ : Subgroup G} {t : G}
+
+public theorem _root_.CFSG.Quasithin.S153EH60.sq_eq_one_of_mem_Z (cx : Ctx15350 T Mc M V₁ V₂ t) {z : G} (hz : z ∈ quasithinOmegaOneCenter T) :
+    z * z = 1 :=
+  sq_of_card_two cx.c.hyp.lemma_15_3_2_two.2 hz
+
+end CFSG.Quasithin.S153E56a

@@ -8,6 +8,7 @@ import CFSG.Quasithin.Vol2.Ch4Sec3L436Sp4A318
 import CFSG.GroupTheory.Commutator.SubgroupOf
 import CFSG.LocalAnalysis.StronglyEmbedded.Normalizer
 import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -145,7 +146,7 @@ theorem false_of_kComp8106 (hKC : KComp8106) {Y K V M : Subgroup G} {n p : ℕ} 
     rw [← CFSG.SectionRank.pRank_eq_open_pRank_top 3 ↥Y]
     exact hY3
   have hterm : ⁅K.subgroupOf Y, K.subgroupOf Y⁆ = K.subgroupOf Y := by
-    rw [CFSG.GroupTheory.commutator_subgroupOf_eq hKY hKY, hK]
+    rw [qd46_commutator_subgroupOf hKY hKY, hK]
   have hbot : CFSG.Quasithin.autOn V Y = ⊥ :=
     hKC ↥Y hYk hYq hZ hprank n p hn2 hne (Fact.out : p.Prime) hpn (K.subgroupOf Y)
       hterm (isL2_bar2_subgroupOf hKY hL2)

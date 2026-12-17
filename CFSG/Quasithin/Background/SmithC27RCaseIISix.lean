@@ -28,7 +28,7 @@ theorem three_of_caseII_six (hC132 : ASInputs.AS_C_1_32) (h : Hyp27 H R M K)
   have hr : IsRankTwoLie2Derived
       ((↥K ⧸ CFSG.pCore 2 ↥K) ⧸ Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K)) :=
     Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      (IsAlt.of_mulEquiv (e₀.trans (quotCenterCongr e)).symm isAlt_alternatingGroup_six)))))
+      (isAlt_congr (e₀.trans (quotCenterCongr e)).symm isAlt_alternatingGroup_six)))))
   have hMS := isMSPair_of h hr (exists_sylow_le_normalizer_of_star hs hT' hT'R)
   have hb := blocks_of_alt6 h hs e (hC132 G (K ⊔ R) R K hMS h.mem_cComp_sup h.coe_sup)
   have hP := isParabolic2_MK_of_sylow h hs hT' hT'R (C.self_normalizing_K (Or.inl rfl))

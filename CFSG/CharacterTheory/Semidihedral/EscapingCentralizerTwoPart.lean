@@ -2,6 +2,7 @@ module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
 public import CFSG.LinearAlgebra.LinearGroups.CyclicSylowIndexTwo
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,17 +11,6 @@ namespace CFSG.Semidihedral.EscapingCentralizer
 universe u
 
 variable {K : Type u} [Group K]
-
-theorem eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two {g x : K} (hg : orderOf g = 2)
-    (hx : x ∈ Subgroup.zpowers g) : x = 1 ∨ x = g := by
-  obtain ⟨m, rfl⟩ := hx
-  change g ^ m = 1 ∨ g ^ m = g
-  rw [← zpow_mod_orderOf, hg]
-  rcases Int.emod_two_eq_zero_or_one m with h | h
-  · left
-    rw [Nat.cast_ofNat, h, zpow_zero]
-  · right
-    rw [Nat.cast_ofNat, h, zpow_one]
 
 variable [Finite K]
 
@@ -70,7 +60,7 @@ theorem sylow_two_card_eq_two_of_no_centralizing_four (i : K) (hi : orderOf i = 
     exact (congrArg Subtype.val h).symm
   rw [← hCSeq] at hcCS
   have hci : ((c : (S : Subgroup K)) : K) = i := by
-    rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hi hcCS with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hi hcCS with h | h
     · exact absurd (Subtype.ext (Subtype.ext h)) hc
     · exact h
   have hSC : (S : Subgroup K) ≤ CS := by

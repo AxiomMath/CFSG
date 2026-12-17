@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Uniqueness.SU.KI1r3FamDefs
 public import CFSG.GH74.Uniqueness.SU.KI1r3Main
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -19,24 +21,6 @@ theorem generalizedFitting_normal' (H : Type) [Group H] [Finite H] :
 
 attribute [local instance] generalizedFitting_normal'
 
-omit [Finite H] in
-theorem conjNormal_injective_of_centralizer_eq_bot (N : Subgroup H) [N.Normal]
-    (hcen : centralizer (N : Set H) = ⊥) :
-    Function.Injective (MulAut.conjNormal : H →* MulAut N) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro h hh
-  rw [MonoidHom.mem_ker] at hh
-  have hcent : h ∈ centralizer (N : Set H) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro l hl
-    have h1 : h * l * h⁻¹ = l := by
-      have := congrArg (fun a : MulAut N => ((a ⟨l, hl⟩ : N) : H)) hh
-      simpa [MulAut.conjNormal_apply] using this
-    calc l * h = (h * l * h⁻¹) * h := by rw [h1]
-      _ = h * l := by group
-  rw [hcen] at hcent
-  exact hcent
-
 theorem no_fixed_four_group {x : H}
     (hrk : Open.pRank 2 (centralizer ({x} : Set H) ⊓ generalizedFitting H) = 1) :
     ¬ ∃ V : Subgroup ↥(generalizedFitting H),
@@ -44,7 +28,7 @@ theorem no_fixed_four_group {x : H}
         Open.IsElemAbelian 2 V ∧ Nat.card V = 4 := by
   rintro ⟨V, hV, hVel, hVc⟩
   set W : Subgroup H := V.map (generalizedFitting H).subtype with hW
-  have hWel : Open.IsElemAbelian 2 W := SU4.isElemAbelian_map _ hVel
+  have hWel : Open.IsElemAbelian 2 W := Timmesfeld.Bridge.Asc72.otg2_isElemAbelian_map _ hVel
   have hWc : Nat.card W = 4 := by
     rw [hW, Subgroup.card_map_of_injective (generalizedFitting H).subtype_injective]; exact hVc
   have hWle : W ≤ centralizer ({x} : Set H) ⊓ generalizedFitting H := by

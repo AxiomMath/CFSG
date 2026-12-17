@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieUniqueJDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -50,23 +51,6 @@ theorem exists_mem_not_mem_zpowers (hE : Open.IsElemAbelian 3 E) (hcard : Nat.ca
     exact Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one (hE.2 a ha))
   omega
 
-theorem mul_ne_one_of_not_mem_zpowers {a b : G} (hb3 : b ^ 3 = 1)
-    (hb : b ∉ Subgroup.zpowers a) : a * b ≠ 1 ∧ a * b ^ 2 ≠ 1 := by
-  refine ⟨fun h => hb ?_, fun h => hb ?_⟩
-  · have : b = a⁻¹ := by
-      calc b = a⁻¹ * (a * b) := by group
-        _ = a⁻¹ := by rw [h, mul_one]
-    rw [this]
-    exact inv_mem (Subgroup.mem_zpowers a)
-  · have h1 : b ^ 2 = a⁻¹ := by
-      calc b ^ 2 = a⁻¹ * (a * b ^ 2) := by group
-        _ = a⁻¹ := by rw [h, mul_one]
-    have h2 : b = (b ^ 2) ^ 2 := by
-      calc b = b ^ 3 * b := by rw [hb3, one_mul]
-        _ = (b ^ 2) ^ 2 := by group
-    rw [h2, h1]
-    exact pow_mem (inv_mem (Subgroup.mem_zpowers a)) 2
-
 end Gens
 
 section Transport
@@ -75,21 +59,6 @@ variable {S S' : Type*} [Group S] [Group S']
 
 @[expose] def mapAut (ψ : S ≃* S') (E : Subgroup (MulAut S)) : Subgroup (MulAut S') :=
   E.map (MulAut.congr ψ).toMonoidHom
-
-theorem congr_apply' (ψ : S ≃* S') (e : MulAut S) (x : S') :
-    MulAut.congr ψ e x = ψ (e (ψ.symm x)) := rfl
-
-theorem congr_symm_congr (ψ : S ≃* S') (e : MulAut S) :
-    MulAut.congr ψ.symm (MulAut.congr ψ e) = e := by
-  ext x
-  rw [congr_apply', congr_apply']
-  simp
-
-theorem congr_congr_symm (ψ : S ≃* S') (e' : MulAut S') :
-    MulAut.congr ψ (MulAut.congr ψ.symm e') = e' := by
-  ext x
-  rw [congr_apply', congr_apply']
-  simp
 
 theorem mem_mapAut {ψ : S ≃* S'} {E : Subgroup (MulAut S)} {e' : MulAut S'} :
     e' ∈ mapAut ψ E ↔ MulAut.congr ψ.symm e' ∈ E := by
@@ -100,12 +69,6 @@ theorem mem_mapAut {ψ : S ≃* S'} {E : Subgroup (MulAut S)} {e' : MulAut S'} :
     exact he
   · intro h
     exact ⟨_, h, congr_congr_symm ψ e'⟩
-
-theorem congr_conj (ψ : S ≃* S') (s : S) :
-    MulAut.congr ψ (MulAut.conj s) = MulAut.conj (ψ s) := by
-  ext x
-  rw [congr_apply']
-  simp [MulAut.conj_apply]
 
 theorem fixSet_mapAut (ψ : S ≃* S') (E : Subgroup (MulAut S)) :
     fixSet (mapAut ψ E) = ψ '' fixSet E := by
@@ -142,7 +105,7 @@ theorem FixCube.mapAut {E : Subgroup (MulAut S)} (h : FixCube E) (ψ : S ≃* S'
   have he : MulAut.congr ψ.symm e' ∈ E := mem_mapAut.1 he'
   have hcj : MulAut.conj (ψ.symm s') ∈ E := by
     have := mem_mapAut.1 hs'
-    rwa [congr_conj] at this
+    rwa [congr_conj_eq] at this
   have hs3 : (ψ.symm s') ^ 3 = 1 := by rw [← map_pow, hs'3, map_one]
   have h1 := h _ he _ hs3 hcj
   have h2 : ψ.symm (e' (ψ.symm.symm (ψ.symm s'))) = ψ.symm s' := h1

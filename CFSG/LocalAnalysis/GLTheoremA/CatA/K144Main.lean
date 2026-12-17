@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.K144PSimple
 public import CFSG.LocalAnalysis.GLTheoremA.S10.InputsGamma
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Basic
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FFix
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,20 +33,13 @@ open CFSG.LocalAnalysis.GLTheoremA.Y10F
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem centralizer_inv_eq (a : G) :
-    Subgroup.centralizer ({a⁻¹} : Set G) = Subgroup.centralizer ({a} : Set G) := by
-  ext g
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  exact Commute.inv_right_iff
-
 theorem i144One_of_facts (hIn : I144InnFact) (hOut : I144OutFact) : I144oneAt G := by
   intro b' a Kstar K hab ha3 hKc hqK hchev hNa hKa hcat _
   have hp3 : Nat.Prime 3 := by norm_num
   have : Fact (Nat.Prime 3) := ⟨hp3⟩
   obtain ⟨eP⟩ := S9.nonempty_pSimple_equiv hp3 hKc hqK
   have hchevZ : IsChevSimple 2 (↥Kstar ⧸ Subgroup.center ↥Kstar) :=
-    isChevSimple_two_of_equiv' eP.symm hchev
+    FR.Res.chevSimple_of_equiv eP.symm hchev
   have hyN : a⁻¹ ∈ Subgroup.normalizer (Kstar : Set G) := Subgroup.inv_mem _ hNa
   have hKc' : GLAPComponent 3 (Kstar ⊓ Subgroup.centralizer ({a⁻¹} : Set G)) K := by
     rw [centralizer_inv_eq]

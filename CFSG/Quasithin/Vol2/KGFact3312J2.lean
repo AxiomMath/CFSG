@@ -14,7 +14,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theor
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CPrime
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralAut
-public import Certificates.Certificate8026Base
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -68,7 +69,7 @@ theorem mem_stabilizer_of_unique_overgroup {Q Γ : Type} [Group Q] [Finite Q] [G
     (hB : Nat.card B = n) (hSB : S ≤ MulAction.stabilizer (MulAut Q) B) {d : MulAut Q}
     (hd : d ∈ Subgroup.normalizer (S : Set (MulAut Q))) :
     d ∈ MulAction.stabilizer (MulAut Q) B := by
-  have hT := isSylowTwoOf_comap_conj (conj_injective hZ) hA hS
+  have hT := isSylowTwoOf_comap_conj (conj_inj_of_center_bot hZ) hA hS
   have hdB : Nat.card ↥(d • B) = n := by
     rw [← Nat.card_congr (Subgroup.equivSMul d B).toEquiv, hB]
   have hTB := le_of_le_normalizer_of_odd_index hT.2.1 (comap_conj_le_normalizer hSB) (hidx B hB)
@@ -84,7 +85,7 @@ theorem j2_facts
   have : IsSimpleGroup Q :=
     @MulEquiv.isSimpleGroup Q _ ↥CFSG.Sporadic.J2.J (Subgroup.toGroup _)
       CFSG.Sporadic.J2.isSimpleGroup_J e
-  exact ⟨hcardQ, center_eq_bot_of_isSimpleGroup (by rw [hcardQ]; norm_num)⟩
+  exact ⟨hcardQ, ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime (by rw [hcardQ]; norm_num)⟩
 
 theorem factJ2Norm3312_holds :
     FactJ2Norm3312 := by

@@ -609,18 +609,8 @@ section CommW11
   {x : W11 | ∃ (w : W11) (σ : ↥AutPerm), (σ : S24) ∈ fixOct l ∧
     x = w * (rho11 AutPerm le_rfl σ w)⁻¹}
 
-theorem W11_inv_eq_self (x : W11) : x⁻¹ = x := by
-  apply inv_eq_of_mul_eq_one_right
-  apply Multiplicative.toAdd.injective
-  funext i
-  simp only [toAdd_mul, toAdd_one, Pi.add_apply, Pi.zero_apply]
-  exact CharTwo.add_self_eq_zero _
-
 theorem toW_mul_self (n z : ℕ) : toW n z * toW n z = 1 := by
   rw [← toW_xor, Nat.xor_self, toW_zero]
-
-theorem toW_inv (n z : ℕ) : (toW n z)⁻¹ = toW n z :=
-  inv_eq_of_mul_eq_one_right (toW_mul_self n z)
 
 theorem lTabs_one_bricks :
     Native.img (Native.lTabs.getD ((1 : Fin 4) : ℕ) #[]) 255 = 255 ∧
@@ -666,7 +656,7 @@ theorem comm_mask_mem (j : Fin 9) : toW 11 (commMask j) ∈ commSet (trioFin 0) 
   have hx : toW 11 (commMask j) =
       toW 11 (commPre j) * (rho11 AutPerm le_rfl (⟨lPerm 1, lPerm_mem 1⟩ : ↥AutPerm)
         (toW 11 (commPre j)))⁻¹ := by
-    rw [hrho, toW_inv, ← toW_xor, comm_act]
+    rw [hrho, H.Coc.toW_inv_self, ← toW_xor, comm_act]
   have hmem : toW 11 (commMask j) ∈ commSet (trioFin 0) :=
     ⟨toW 11 (commPre j), (⟨lPerm 1, lPerm_mem 1⟩ : ↥AutPerm), lPerm_one_mem_fixOct, hx⟩
   exact hmem

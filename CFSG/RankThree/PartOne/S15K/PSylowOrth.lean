@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.S15K.CommonEigen
 public import CFSG.RankThree.PartOne.S15K.PSylowSub
 public import CFSG.RankThree.PartOne.KC.OrthogonalSupportedScalarElementary
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogQuadraticRankTwoCounts
+import CFSG.Mathlib.Algebra.Field.Opposite
 
 public section
 
@@ -15,12 +16,6 @@ open CFSG.RankThree.Classical2 (orthDerived)
 open scoped commutatorElement
 
 variable {K : Type} [Field K] {W : Type*} [AddCommGroup W] [Module K W]
-
-theorem eq_one_of_sq_eq_one_of_pow_odd {p : ℕ} (hp : Odd p) {c : K} (h2 : c ^ 2 = 1)
-    (hc : c ^ p = 1) : c = 1 := by
-  obtain ⟨k, rfl⟩ := hp
-  have : c ^ (2 * k + 1) = c := by rw [pow_succ, pow_mul, h2, one_pow, one_mul]
-  rw [← this, hc]
 
 theorem map_eigen_eq_zero {R : QuadraticForm K W} {y : W ≃ₗ[K] W}
     (hy : y ∈ TauCeti.QuadraticMap.orthogonalGroup R) {x : W} {a : K} (hx : y x = a • x) :

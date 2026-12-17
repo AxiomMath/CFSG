@@ -6,6 +6,11 @@ public import CFSG.RankThree.PartTwo.Sec18.Item181b
 import CFSG.RankThree.PartTwo.Sec18.Item182
 import CFSG.GroupTheory.PerfectResidualNodes
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
 
 public section
 
@@ -17,37 +22,6 @@ open CFSG.Assembly.RankThreeEven (projSL)
 open scoped commutatorElement
 
 namespace Item181ThreeProof
-
-theorem closure_odd_eq_top {P : Type*} [Group P] [Finite P] [Group.IsPerfect P] :
-    Subgroup.closure {x : P | Odd (orderOf x)} = ⊤ := by
-  set K := Subgroup.closure {x : P | Odd (orderOf x)} with hK
-  have hKn : K.Normal := by
-    constructor
-    intro x hx g
-    have hle : K.map (MulAut.conj g).toMonoidHom ≤ K := by
-      rw [hK, MonoidHom.map_closure]
-      apply Subgroup.closure_mono
-      rintro _ ⟨y, hy, rfl⟩
-      change Odd (orderOf ((MulAut.conj g) y))
-      rw [MulEquiv.orderOf_eq]
-      exact hy
-    exact hle ⟨x, hx, rfl⟩
-  have h2 : IsPGroup 2 (P ⧸ K) := by
-    intro y
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective y
-    obtain ⟨a, m, hm, hord⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos x).ne'
-    refine ⟨a, ?_⟩
-    rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
-    apply Subgroup.subset_closure
-    change Odd (orderOf (x ^ 2 ^ a))
-    rw [orderOf_pow' x (by positivity), hord, Nat.gcd_mul_right_left,
-      Nat.mul_div_cancel_left _ (by positivity)]
-    exact hm
-  by_contra hne
-  have : Nontrivial (P ⧸ K) := QuotientGroup.nontrivial_iff.mpr hne
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent (P ⧸ K) := h2.isNilpotent
-  exact Group.IsPerfect.not_isSolvable (P ⧸ K) inferInstance
 
 theorem exists_odd_of_not_centralizes {Ĝ : Type*} [Group Ĝ] [Finite Ĝ] {W : Subgroup Ĝ}
     (h : ∃ l ∈ perfectResidual Ĝ, ∃ w ∈ W, l * w * l⁻¹ ≠ w) :
@@ -173,31 +147,9 @@ theorem le_relIndex_of_quotient_bound {Ĝ : Type} [Group Ĝ] [Finite Ĝ] {Q : Su
   have := ih _ hcard ⁅W, Q⁆ (Subgroup.commutator_normal W Q) (hW'W.trans hWQ)
     (fun a ha b hb => hWc a (hW'W ha) b (hW'W hb)) (fun w hw => hW2 w (hW'W hw))
     ⟨l, hlL, hlodd, hBW'⟩ rfl
-  exact this.trans (Subgroup.relIndex_le_of_le_right hW'W (Sec3.relIndex_ne_zero_of_finite _ _))
+  exact this.trans (Subgroup.relIndex_le_of_le_right hW'W (relIndex_ne_zero_of_finite' _ _))
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem map_perfectResidual_eq' {X Y : Type*} [Group X] [Group Y] [Finite X] [Finite Y]
-    {f : X →* Y} (hf : Function.Surjective f) :
-    (perfectResidual X).map f = perfectResidual Y := by
-  refine le_antisymm (map_perfectResidual_le f) ?_
-  have hXc := CFSG.perfect_residual_characterization (G := X)
-  have : (perfectResidual X).Characteristic := hXc.2.1
-  have hn : ((perfectResidual X).map f).Normal :=
-    (inferInstance : (perfectResidual X).Normal).map f hf
-  have hs : Group.IsSolvable (Y ⧸ (perfectResidual X).map f) := by
-    have := hXc.2.2.2.1
-    refine Group.isSolvable_of_surjective
-      (f := QuotientGroup.map _ _ f (Subgroup.le_comap_map f (perfectResidual X))) ?_
-    intro q
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
-    obtain ⟨x, rfl⟩ := hf y
-    exact ⟨x, rfl⟩
-  exact ((CFSG.perfect_residual_characterization (G := Y)).2.2.2.2.1 _).mp hs
-
-omit [Finite G] in
-theorem mem_pCore_iff_mem_pCoreOf' {p : ℕ} {X : Subgroup G} (x : X) :
-    x ∈ CFSG.pCore p X ↔ (x : G) ∈ CFSG.Open.pCoreOf p X := (CFSG.mem_openPCoreOf_iff x).symm
 
 theorem nonempty_quotient_mulEquiv_perfectResidual (H : Subgroup G) :
     Nonempty (inSubgroup perfectResidual H ⧸ CFSG.pCore 2 (inSubgroup perfectResidual H) ≃*
@@ -208,7 +160,7 @@ theorem nonempty_quotient_mulEquiv_perfectResidual (H : Subgroup G) :
   have hO : CFSG.Open.pCoreOf 2 L ≤ CFSG.Open.pCoreOf 2 H :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 L).trans hLH)
-      ((le_normalizer_inSubgroup_perfectResidual H).trans
+      ((Sec6.le_normalizer_residual H).trans
         (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L))
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
   set π : H →* H ⧸ CFSG.pCore 2 H := QuotientGroup.mk' (CFSG.pCore 2 H) with hπ
@@ -216,12 +168,12 @@ theorem nonempty_quotient_mulEquiv_perfectResidual (H : Subgroup G) :
   have hmem : ∀ x : L, φ x = 1 ↔ (x : G) ∈ CFSG.Open.pCoreOf 2 H := by
     intro x
     rw [hφ, MonoidHom.comp_apply, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-      mem_pCore_iff_mem_pCoreOf']
+      Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
     rfl
   have hLsub : L.subgroupOf H = perfectResidual H :=
     Subgroup.comap_map_eq_self_of_injective H.subtype_injective _
   have hrange : φ.range = perfectResidual (H ⧸ CFSG.pCore 2 H) := by
-    rw [← map_perfectResidual_eq' (QuotientGroup.mk'_surjective (CFSG.pCore 2 H)), ← hLsub]
+    rw [← map_perfectResidual_eq (QuotientGroup.mk'_surjective (CFSG.pCore 2 H)), ← hLsub]
     ext y
     constructor
     · rintro ⟨x, rfl⟩
@@ -238,7 +190,7 @@ theorem nonempty_quotient_mulEquiv_perfectResidual (H : Subgroup G) :
         (φ.ker.equivMapOfInjective _ L.subtype_injective).symm
     · intro x hx
       rw [MonoidHom.mem_ker, hmem]
-      exact hO ((mem_pCore_iff_mem_pCoreOf' x).mp hx)
+      exact hO ((Sec15.Push153.mem_pCore_iff_mem_pCoreOf x).mp hx)
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hker.symm).trans
     ((QuotientGroup.quotientKerEquivRange φ).trans (MulEquiv.subgroupCongr hrange))⟩
 
@@ -394,7 +346,7 @@ theorem moduleBound_of_kfact
     intro hsQ'
     apply htX
     have : QuotientGroup.mk' (CFSG.pCore 2 H) (⟨s, hsH⟩ : H) = 1 := by
-      rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff_mem_pCoreOf']
+      rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
       exact hsQ'
     rw [this]
     exact X.one_mem
@@ -405,18 +357,18 @@ theorem moduleBound_of_kfact
       ModuleBound H Q S (inSubgroup perfectResidual H) k := by
     intro k hk W hWQ hHW hW hLW a haS haQ
     have haH : a ∈ H := hSH haS
-    have hsa : a⁻¹ * s ∈ Q := inv_mul_mem_of_relIndex_eq_two hrel haS hsS haQ hsQ
+    have hsa : a⁻¹ * s ∈ Q := index_two_inv_mul_mem hrel haS hsS haQ hsQ
     have himg : ((⟨a, haH⟩ : H) : H ⧸ CFSG.pCore 2 H) =
         QuotientGroup.mk' (CFSG.pCore 2 H) ⟨s, hsH⟩ := by
-      rw [QuotientGroup.mk'_apply, QuotientGroup.eq, mem_pCore_iff_mem_pCoreOf']
+      rw [QuotientGroup.mk'_apply, QuotientGroup.eq, Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
       exact hsa
     set Ŵ := W.subgroupOf H with hŴ
     have hWH : W ≤ H := hWQ.trans hQH
     have hŴn : Ŵ.Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hWH).mpr fun x hx =>
-        Sec3.mem_normalizer_of_conj_mem fun w hw => hHW x hx w hw
+        mem_normalizer_of_forall fun w hw => hHW x hx w hw
     have hŴQ : Ŵ ≤ CFSG.pCore 2 H := fun x hx =>
-      (mem_pCore_iff_mem_pCoreOf' x).mpr (hWQ (Subgroup.mem_subgroupOf.mp hx))
+      (Sec15.Push153.mem_pCore_iff_mem_pCoreOf x).mpr (hWQ (Subgroup.mem_subgroupOf.mp hx))
     have hŴc : ∀ x ∈ Ŵ, ∀ y ∈ Ŵ, x * y = y * x := fun x hx y hy =>
       Subtype.ext (hW.1 _ (Subgroup.mem_subgroupOf.mp hx) _ (Subgroup.mem_subgroupOf.mp hy))
     have hŴ2 : ∀ x ∈ Ŵ, x * x = 1 := fun x hx =>

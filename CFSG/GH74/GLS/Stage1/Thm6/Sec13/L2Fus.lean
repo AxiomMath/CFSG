@@ -36,7 +36,7 @@ theorem exists_Hs_not_H [Finite G] (hT16 : Nat.card T = 16) : ∃ g : G, g ∈ H
     have := Subgroup.card_le_of_le this
     rw [c.c2.c3.out.card_EV] at this
     omega
-  obtain ⟨t, htT, htH⟩ := IsConcreteLE.not_le_iff_exists.1 hTH
+  obtain ⟨t, htT, htH⟩ := not_le_iff_exists_mem_notMem.1 hTH
   exact ⟨t, Subgroup.mem_sup_right htT, htH⟩
 
 end Ctx2S

@@ -76,7 +76,7 @@ theorem swPass_s2 {s2 s3 : List Nat}
     (hsq : n7 (a7W a ++ tw7 k) * n7 (a7W a ++ tw7 k) = 1) : 16 * a + k ∈ s2 := by
   unfold swPassK at hpass
   rw [withL_eq] at hpass
-  simp only [sB_eq] at hpass
+  simp only [CFSG.KS.PK.strictB_eq] at hpass
   unfold swPass7 at hpass
   have rB0 := rp_pw hL h1 h2 (bGen7 0)
   have rB1 := rp_pw hL h1 h2 (bGen7 1)
@@ -91,7 +91,7 @@ theorem swPass_s2 {s2 s3 : List Nat}
       inSAt_iff hL h1 h2 hok hk rB1 r1' rB0 rB1 rB01]
     exact ⟨hD.1, hD.2.1⟩
   have hp := allAT_spec hpass ha hk
-  rw [hd, Bool.not_true, Bool.false_or, sB_eq, sB_eq, Bool.and_eq_true] at hp
+  rw [hd, Bool.not_true, Bool.false_or, CFSG.KS.PK.strictB_eq, CFSG.KS.PK.strictB_eq, Bool.and_eq_true] at hp
   have rE := rp_elem hL h1 h2 a hk
   have hq := hp.1
   rw [(eqP_iff hL h1 h2 hok (rp_mul h1 h2 rE rE) r1').2 hsq] at hq
@@ -104,7 +104,7 @@ theorem swConjB_of {s2 reps cw : List Nat}
       n7 (bGen7 0) * n7 (bGen7 1) = n7 (bGen7 1) * n7 (bGen7 0) := by
   unfold swConjK at hcw
   rw [Bool.and_eq_true, withL_eq] at hcw
-  simp only [sB_eq, Bool.and_eq_true] at hcw
+  simp only [CFSG.KS.PK.strictB_eq, Bool.and_eq_true] at hcw
   obtain ⟨-, ⟨⟨⟨e0, e1⟩, e01⟩, -⟩⟩ := hcw
   have rB0 := rp_pw hL h1 h2 (bGen7 0)
   have rB1 := rp_pw hL h1 h2 (bGen7 1)
@@ -125,15 +125,15 @@ theorem swConj_of {s2 reps cw : List Nat}
   unfold swConjK at hcw
   rw [Bool.and_eq_true, withL_eq] at hcw
   obtain ⟨hlt, hcw⟩ := hcw
-  simp only [sB_eq, Bool.and_eq_true] at hcw
+  simp only [CFSG.KS.PK.strictB_eq, Bool.and_eq_true] at hcw
   obtain ⟨-, hcw⟩ := hcw
   rw [forceL_eq, forceL_eq] at hcw
   obtain ⟨j, hj⟩ := zipAll_spec hcw c hc
   unfold swCj7 inDS at hj
   simp only [Bool.and_eq_true] at hj
   obtain ⟨⟨⟨⟨⟨hf0, hf1⟩, hi0⟩, hi1⟩, hcj⟩, hT⟩ := hj
-  rw [sB_eq, forceL_eq] at hT
-  simp only [List.any_eq_true, List.all_eq_true, sB_eq] at hcj hT
+  rw [CFSG.KS.PK.strictB_eq, forceL_eq] at hT
+  simp only [List.any_eq_true, List.all_eq_true, CFSG.KS.PK.strictB_eq] at hcj hT
   obtain ⟨Y, hY, hcj⟩ := hcj
   have rB0 := rp_pw hL h1 h2 (bGen7 0)
   have rB1 := rp_pw hL h1 h2 (bGen7 1)

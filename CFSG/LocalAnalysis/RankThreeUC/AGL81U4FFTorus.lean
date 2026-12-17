@@ -277,15 +277,15 @@ theorem torus_main (hT : IsTorusData L c Θ Θi w θ₀ π) (hc : 3 ≤ c) (i₀
         have hCL : ∀ l ∈ L, ∀ x ∈ commV L ⊓ fixV (Subgroup.zpowers d),
             l x ∈ commV L ⊓ fixV (Subgroup.zpowers d) := by
           intro l hl x hx
-          refine ⟨hUL l hl x hx.1, mem_fixV_zpowers_iff.mpr ?_⟩
-          rw [hgd d hdD l hl x, mem_fixV_zpowers_iff.mp hx.2]
+          refine ⟨hUL l hl x hx.1, Quasithin.mem_fixV_zpowers_iff_apply.mpr ?_⟩
+          rw [hgd d hdD l hl x, Quasithin.mem_fixV_zpowers_iff_apply.mp hx.2]
         have hCΘ : commSub (commV L) Θ ≤ commV L ⊓ fixV (Subgroup.zpowers d) := by
           rw [hS]
           exact iSup_le fun i => le_inf (Rsub_le hUΘ) fun x hx =>
-            mem_fixV_zpowers_iff.mpr (hcz i x hx)
+            Quasithin.mem_fixV_zpowers_iff_apply.mpr (hcz i x hx)
         have hUC := commV_le_of_commSub_le hs hna hΘL hT.ne_bot hCL hCΘ
         intro u hu
-        exact mem_fixV_zpowers_iff.mp (hUC hu).2
+        exact Quasithin.mem_fixV_zpowers_iff_apply.mp (hUC hu).2
       have h3 : Nat.card ↥(D ⊓ centSub R₀) ≤ Nat.card ↥(D ⊓ centSub (commV L)) :=
         Subgroup.card_le_of_le hle
       have hpos : 0 < Nat.card ↥(D ⊓ centSub (commV L)) := Nat.card_pos

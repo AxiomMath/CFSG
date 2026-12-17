@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.SzEightDecomp
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -67,7 +68,7 @@ theorem exists_conj_mem_inCenterOf :
     hs.square.core.nonabelian hs.central.2.1
   have hv2' : orderOf v = 2 := by rwa [← Subgroup.orderOf_coe]
   have hvb2 : orderOf (escapingMk z v) = 2 := escaping_orderOf_mk z hv2'
-  obtain ⟨m, hm⟩ := exists_conj_mem_sylow_of_pow (sylowBarSylow hs.central) (n := 1)
+  obtain ⟨m, hm⟩ := exists_conj_mem_of_pow (sylowBarSylow hs.central) (n := 1)
     (x := escapingMk z v) (by
       rw [pow_one]
       have h := pow_orderOf_eq_one (escapingMk z v)

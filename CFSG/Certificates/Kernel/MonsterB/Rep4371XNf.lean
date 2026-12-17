@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.MonsterB.Rep4371XNf
 public import CFSG.Certificates.Kernel.MonsterB.Rep4371XRaw
 public import CFSG.Certificates.Kernel.BabyMonster.PktDecode
+import CFSG.Mathlib.Data.Array
 
 public section
 
@@ -225,7 +226,7 @@ theorem scInv_step {f : Nat → Terms} {TH : Nat} {rr : Array (Array (Nat × Int
     obtain ⟨hok1, hok2⟩ := hok
     rw [Array.size_push] at hj
     change rowP f TH j ((rr.1.push _)[j]!).toList
-    rw [CFSG.KC.BM.Pkt.getElem!_push]
+    rw [push_get]
     by_cases h1 : j < rr.1.size
     · rw [ite_eq_left h1]
       exact e3 hok1 j h1

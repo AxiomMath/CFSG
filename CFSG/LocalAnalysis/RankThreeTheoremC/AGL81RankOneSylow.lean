@@ -8,6 +8,10 @@ import CFSG.Adapters.Certificate43Check
 import CFSG.RankThree.PartOne.S11d.OutCentral
 public import CFSG.GH74.Uniqueness.SU.SU1Basic
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenElevenOtherCfgOf
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.CaseTwoLocalL28
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -58,7 +62,7 @@ theorem isCyclic_sylow_of_isCaseTwoGroup {p : ℕ} {K : Type} [Group K] [Finite 
   rcases eq_three_or_five_of_isCaseTwoGroup h with rfl | rfl
   · exact CFSG.LocalAnalysis.RankFourTheoremC.isCyclic_sylow_three_of_l28 h T
   · obtain ⟨F, hFf, hFfin, hF, ⟨eF⟩⟩ := suzuki_model_of_isCaseTwoGroup_five h
-    have := CFSG.Adapters.certificate43_holds
+    have := certificate43_holds
     have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
     exact CFSG.ProperTwoGeneratedCore.LocalCriterionDenominator.suzuki_model_oddSylow_cyclic
       2 (by norm_num) hF eF 5 (by norm_num) T
@@ -96,17 +100,6 @@ theorem card_le_of_isPGroup {K : Type} [Group K] [Finite K] {p : ℕ} [Fact p.Pr
   obtain ⟨T, hBT⟩ := hB.exists_le_sylow
   exact (Subgroup.card_le_of_le hBT).trans (hT T).le
 
-theorem conj_injective {K : Type} [Group K]
-    (hZ : ∀ k : K, (∀ k' : K, k * k' = k' * k) → k = 1) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  rw [injective_iff_map_eq_one]
-  intro k hk
-  refine hZ k fun k' => ?_
-  have := congrArg (fun f : MulAut K => f k') hk
-  simp only [MulAut.conj_apply, MulAut.one_apply] at this
-  calc k * k' = (k * k' * k⁻¹) * k := by group
-    _ = k' * k := by rw [this]
-
 theorem card_le_of_isCyclic_of_pow_eq_one {K : Type} [Group K] [Finite K] {p : ℕ} (hp : 0 < p)
     {A : Subgroup K} (hA : IsCyclic A) (hAp : ∀ a ∈ A, a ^ p = 1) : Nat.card A ≤ p := by
   have hC : ∀ c : A, c ^ p = 1 := fun c => Subtype.ext (by simpa using hAp c c.2)
@@ -140,7 +133,7 @@ theorem exists_central_orderOf {X : Type*} [Group X] [Finite X] {p : ℕ} [Fact 
   have hAp : IsPGroup p (Subgroup.zpowers z) := hR.to_le (hzle.trans inf_le_left)
   have hA1 : Subgroup.zpowers z ≠ ⊥ := fun h => hz1 (by simpa [h] using Subgroup.mem_zpowers z)
   obtain ⟨a, ha, hao⟩ :=
-    CFSG.LocalAnalysis.RankFourTheoremC.exists_mem_orderOf_eq_of_isPGroup_ne_bot hAp hA1
+    rcn_exists_orderOf_eq hAp hA1
   refine ⟨a, hzle ha, hao, fun g hg => ?_⟩
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
   exact (Commute.zpow_right (show Commute g z from hzc g hg) j).eq
@@ -186,7 +179,7 @@ theorem exists_outer {p : ℕ} [hp : Fact p.Prime] {Hh : Type} [Group Hh] [Finit
     ∃ a ∈ F, φ a ∉ (MulAut.conj : K →* MulAut K).range := by
   by_contra hcon
   push Not at hcon
-  have hcinj : Function.Injective (MulAut.conj : K →* MulAut K) := conj_injective hZ
+  have hcinj : Function.Injective (MulAut.conj : K →* MulAut K) := conj_injective_of hZ
   set E₁ : Subgroup (MulAut K) := F.map φ with hE₁
   have hE₁le : E₁ ≤ (MulAut.conj : K →* MulAut K).range := by
     rintro _ ⟨a, ha, rfl⟩
@@ -227,7 +220,7 @@ theorem inf_ker_ne_bot {p : ℕ} [hp : Fact p.Prime] {Hh : Type} [Group Hh] [Fin
     (φ : Hh →* MulAut K) {F : Subgroup Hh} (hF : IsElemAbelian p F) (hF3 : Nat.card F = p ^ 3) :
     φ.ker ⊓ F ≠ ⊥ := by
   intro hcon
-  have hcinj := conj_injective hZ
+  have hcinj := conj_injective_of hZ
   have hE₁card : Nat.card (F.map φ) = p ^ 3 := by
     have := card_map_mul_card_inf φ F
     rw [hcon, Subgroup.card_bot, mul_one, hF3] at this
@@ -454,7 +447,7 @@ theorem exists_rankOneSylowData (_hS : Setting G) {p : ℕ} {P : Sylow p G} {M H
   set φ : H →* MulAut ↥K := RankOneSylow.act (primeComplementCore (G := H) p) K
   have hker1 : Nat.card (φ.ker ⊓ F : Subgroup H) ≤ p := by
     have hE : IsElemAbelian p (φ.ker ⊓ F : Subgroup H) := hF.mono inf_le_right
-    obtain ⟨k, hk⟩ := CFSG.GH74.Uniqueness.SU.SU1.IsElemAbelian.exists_card hp hE
+    obtain ⟨k, hk⟩ := KFactProofs.Campbell.sqtkRank_card_pow hp hE
     have hk1 : k ≤ Open.pRank p φ.ker :=
       CFSG.SectionRank.le_pRank hp.one_lt inf_le_left hE hk
     have hk2 : Open.pRank p φ.ker ≤ 1 := by

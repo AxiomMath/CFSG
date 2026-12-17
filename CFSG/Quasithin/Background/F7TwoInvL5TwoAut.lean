@@ -17,7 +17,7 @@ open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
 theorem psiL5_toGL (s : Matrix.SpecialLinearGroup (Fin 5) (ZMod 2)) :
     psiL5 (Matrix.SpecialLinearGroup.toGL s) = proj 5 (ZMod 2) s := by
-  have h1 : (MulEquiv.ofBijective _ bijective_toGL_G52).symm
+  have h1 : (MulEquiv.ofBijective _ Literature.GL52.bijective_toGL).symm
       (Matrix.SpecialLinearGroup.toGL s) = s := by
     rw [MulEquiv.symm_apply_eq]; rfl
   simp only [psiL5, G52EquivPSL, MulEquiv.trans_apply, h1]
@@ -25,7 +25,7 @@ theorem psiL5_toGL (s : Matrix.SpecialLinearGroup (Fin 5) (ZMod 2)) :
 
 theorem conjAut_psiL5 (A g : G52) :
     conjAut 5 (ZMod 2) A (psiL5 g) = psiL5 (A * g * A⁻¹) := by
-  obtain ⟨s, rfl⟩ := bijective_toGL_G52.2 g
+  obtain ⟨s, rfl⟩ := Literature.GL52.bijective_toGL.2 g
   rw [psiL5_toGL, conjAut_proj]
   have : A * Matrix.SpecialLinearGroup.toGL s * A⁻¹ = Matrix.SpecialLinearGroup.toGL
       (CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation 5 (ZMod 2) A s) :=
@@ -34,7 +34,7 @@ theorem conjAut_psiL5 (A g : G52) :
   rw [this, psiL5_toGL]
 
 theorem dualAut_psiL5 (g : G52) : dualAut 5 (ZMod 2) (psiL5 g) = psiL5 (dualG g) := by
-  obtain ⟨s, rfl⟩ := bijective_toGL_G52.2 g
+  obtain ⟨s, rfl⟩ := Literature.GL52.bijective_toGL.2 g
   rw [psiL5_toGL, dualAut_proj]
   have : dualG (Matrix.SpecialLinearGroup.toGL s) =
       Matrix.SpecialLinearGroup.toGL ((s⁻¹).transpose) :=

@@ -91,3 +91,17 @@ variable (D : RootData G)
 end RootData
 
 end CFSG.OddTranspositions.PartThree.Wong
+
+end
+
+namespace CFSG.OddTranspositions.PartThree.Wong.RootData
+open scoped Pointwise
+variable {G : Type} [Group G] (D : RootData G)
+
+public theorem t_ne_one : D.t ≠ 1 := by
+  intro h
+  have h1 : orderOf D.t = 1 := by rw [h, orderOf_one]
+  rw [D.orderOf_t] at h1
+  norm_num at h1
+
+end CFSG.OddTranspositions.PartThree.Wong.RootData

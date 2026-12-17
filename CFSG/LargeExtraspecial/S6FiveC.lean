@@ -31,7 +31,7 @@ theorem radDecomp_bot_of_isCompl {q : QuadraticForm (ZMod 2) V}
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem spRadDecomp_bot_of_isCompl {f : LinearMap.BilinForm (ZMod 2) V}
-    {ρ : LinearMap.BilinForm.isometryGroup f →* (M ≃ₗ[ZMod 2] M)} {p p₁ : V}
+    {ρ : LinearMap.isometryGroup f →* (M ≃ₗ[ZMod 2] M)} {p p₁ : V}
     (h : IsCompl (S2.fixOf ρ (spPointRadical f p : Set (V ≃ₗ[ZMod 2] V)))
       (S2.fixOf ρ (spPointRadical f p₁ : Set (V ≃ₗ[ZMod 2] V)))) :
     S2.SpRadDecomp ρ ⊥ ⊤ p p₁ := by
@@ -85,8 +85,8 @@ theorem timmesfeld_6_5_one :
   obtain ⟨y, hy, w, hw, hyw⟩ := exists_mul_of_pair H ht h1.1 hh
     (hgen 1 h h1.1 hh h1.2) hN0 hxN
   simp only [OneMemClass.coe_one, one_mul] at hy
-  obtain ⟨y₀, hy₀L, rfl⟩ := (mem_Lbar S).mp hy.1
-  obtain ⟨w₀, hw₀L, rfl⟩ := (mem_Lbar S).mp hw.1
+  obtain ⟨y₀, hy₀L, rfl⟩ := (Setting.mem_Lbar_iff S).mp hy.1
+  obtain ⟨w₀, hw₀L, rfl⟩ := (Setting.mem_Lbar_iff S).mp hw.1
   have hQN : S.QG ≤ N S g t := fun q hq => (mem_N_iff ht).mpr ⟨S.QG_le_M hq, by
     rw [(S.ρ_eq_one_iff ⟨q, S.QG_le_M hq⟩).mpr hq]; exact one_mem _⟩
   have hy₀N : (y₀ : G) ∈ N S g t := (mem_N_iff ht).mpr ⟨y₀.2, hy.2⟩
@@ -97,7 +97,7 @@ theorem timmesfeld_6_5_one :
     exact (S.ρ_eq_one_iff _).mp e
   have e : x = (y₀ : G) * ((w₀ : G) * (((y₀ : G) * w₀)⁻¹ * x)) := by group
   rw [e]
-  refine mul_mem (mem_sup_left ⟨L0_le_La S g hy₀L, hy₀N⟩) (mem_sup_right ⟨?_, ?_⟩)
+  refine mul_mem (Subgroup.mem_sup_left ⟨L0_le_La S g hy₀L, hy₀N⟩) (Subgroup.mem_sup_right ⟨?_, ?_⟩)
   · exact mul_mem (L0_le_La S _ hw₀L) (QG_le_La S _ hq)
   · exact mul_mem hw₀N (hQN hq)
 
@@ -123,7 +123,7 @@ theorem fixOf_nqRep_eq {Y : Subgroup (Vt S g t ≃ₗ[ZMod 2] Vt S g t)} (hY : R
   · constructor
     · exact mem_Lbar_of_comm_mem H C ht ht1 hVQ hgen hN0 h3 hh hb hk n.2
     · intro hn l hl
-      rw [Lbar_comm S (H.mul k).conj_mem hl hn, mul_inv_cancel_right, mul_inv_cancel]
+      rw [Setting.Lbar_comm S (H.mul k).conj_mem hl hn, mul_inv_cancel_right, mul_inv_cancel]
       exact one_mem _
   · rw [hT, SetLike.mem_coe, ← map_subgroupOf_resV_mul H.conj_mem htk]
     constructor
@@ -181,7 +181,7 @@ theorem timmesfeld_6_5_sp (H : Hyp4 S g) (hNo : NoA2 S g) (C : Cons311 S g) {t :
     set e := resV H.conj_mem t ⟨S.ρ h, hh⟩ with he
     have heR : e ∈ RmodN S g t := by rw [← range_resV H.conj_mem t]; exact ⟨_, rfl⟩
     have hea := resV_aV H.conj_mem ht hh hth
-    have heI : e ∈ LinearMap.BilinForm.isometryGroup β := hSp.eq_sp ▸ heR
+    have heI : e ∈ LinearMap.isometryGroup β := hSp.eq_sp ▸ heR
     rw [LhmodN_eq_map_conj H ht hth heR hea, hSp.LmodN_eq]
     apply le_antisymm
     · rintro _ ⟨w, hw, rfl⟩

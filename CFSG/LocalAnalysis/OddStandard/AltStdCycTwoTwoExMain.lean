@@ -35,7 +35,7 @@ theorem dichotomy_of_cent_large (htri : ExactShapeTrichotomy) (hR2 : RankTwoAlte
     t_mem_centralizer_corr (X := G) θ hex (altSub S₀)
   have hsec := exactShape_section_three hex θ hS₀ (by omega) ht
   have hKcat : CFSG.SectionRank.IsKGroupCat (Sec G (corr (X := G) θ (altSub S₀))) :=
-    isKGroupCat_sec (isKGroupCat_of_kProper T.std.kProper)
+    isKGroupCat_sec (EvenSporadicStandard.HNRecog.Harada.isKGroupCat_of_kProper T.std.kProper)
       (centralizer_ne_top_of_exists_ne_one T.std (exists_ne_one_of_card_ge_three θ (by omega)))
   have hO := oddCore_sec_eq_bot (corr (X := G) θ (altSub S₀))
   rcases htri _ _ _ (n - S₀.card) (by omega) hKcat hO hsec with h1 | h1 | h1 | h1
@@ -62,7 +62,7 @@ theorem dichotomy_of_cent_thirteen (htri : ExactShapeTrichotomy)
       S₀.card = 3 ∧ S₁.card = 4 ∧ S₀ ⊆ S₁ :=
     ⟨{0, 1, 2}, {0, 1, 2, 3}, by decide, by decide, by decide⟩
   have hex : ExactShape z L 13 := exactShape_of_cent T.toBase hC
-  have hK := isKGroupCat_of_kProper T.std.kProper
+  have hK := EvenSporadicStandard.HNRecog.Harada.isKGroupCat_of_kProper T.std.kProper
   have ht₁ : z ∈ centralizer (corr (X := G) θ (altSub S₁) : Set G) :=
     t_mem_centralizer_corr (X := G) θ hex (altSub S₁)
   have hsec₁ := exactShape_section_root hex θ (by omega) (by omega) ht₁

@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.TwistDce.Defs
 public import CFSG.Certificates.CosetEnumeration
 import CFSG.Certificates.Kernel.TwistDce.Walk
 public import Mathlib.Tactic.ENatToNat
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Prelude
 
 public section
 
@@ -26,20 +28,15 @@ private theorem foldStep_eq (r S : ℕ) : foldStep F THM E BS NB RD RW RA RJ r S
     if andB (Nat.blt 0 S) (andB (nodesOK S (RD r)) (recOK F THM E BS NB RD RW RA r (RJ r))) = true
     then (if Nat.beq (dKind (RD r)) 0 = true then S + 1 else S) else 0 := by
   unfold foldStep
-  rw [sN_eq, brec_eq, brec_eq]
-
-private theorem foldRange_succ (a n S : ℕ) : foldRange F THM E BS NB RD RW RA RJ a (n + 1) S =
-    foldRange F THM E BS NB RD RW RA RJ (a + 1) n (foldStep F THM E BS NB RD RW RA RJ a S) := by
-  unfold foldRange
-  exact sN_eq _ _
+  rw [sN_eq, bool_rec_eq, bool_rec_eq]
 
 private theorem foldRange_snoc (n : ℕ) : ∀ a S, foldRange F THM E BS NB RD RW RA RJ a (n + 1) S =
     foldStep F THM E BS NB RD RW RA RJ (a + n) (foldRange F THM E BS NB RD RW RA RJ a n S) := by
   induction n with
-  | zero => intro a S; rw [foldRange_succ]; rfl
+  | zero => intro a S; rw [CertificateChecks.KernelY442.foldRange_succ]; rfl
   | succ n ih =>
     intro a S
-    rw [foldRange_succ, ih, foldRange_succ, show a + 1 + n = a + (n + 1) by omega]
+    rw [CertificateChecks.KernelY442.foldRange_succ, ih, CertificateChecks.KernelY442.foldRange_succ, show a + 1 + n = a + (n + 1) by omega]
 
 end Fold
 
@@ -53,14 +50,6 @@ private theorem recHolds_congr {RD RW RA : ℕ → ℕ} {H : Subgroup G} {x : �
   refine ⟨h.rw, h.ra, fun hk => ?_, fun hk3 hk5 => ?_⟩
   · rw [(h1 hk).1, (h1 hk).2]; exact h.fact hk
   · rw [h2 hk5]; exact h.stab hk3 hk5
-
-private theorem beq_t {a b : ℕ} (h : a = b) : Nat.beq a b = true := by
-  subst h; exact Nat.beq_refl a
-
-private theorem beq_f {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false := by
-  cases hb : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true hb) h
 
 private def Bnd (RD : ℕ → ℕ) (j S : ℕ) : Prop :=
   ∀ r < j, (dKind (RD r) < 3 → dN1 (RD r) < S ∧ dN2 (RD r) < S) ∧
@@ -77,26 +66,26 @@ private theorem rec_spec {F RD RW RA : ℕ → ℕ} {THM E BS NB : ℕ}
     {X : ℕ → G} (hX0 : X 0 = 1) {j J : ℕ} (hH : Hist RD RW RA H x u X j)
     (hRW : GW (2 ^ 20) (RW j)) (hRA : GW (2 ^ 20) (RA j)) (hk0 : dKind (RD j) ≠ 0)
     (h : recOK F THM E BS NB RD RW RA j J = true) : RecHolds RD RW RA H x u X j := by
-  simp only [recOK, sB_eq, brec_eq, andB_iff] at h
+  simp only [recOK, sB_eq, bool_rec_eq, andB_iff] at h
   obtain ⟨-, -, h⟩ := h
-  have hk0' : Nat.beq (dKind (RD j)) 0 = false := beq_f hk0
+  have hk0' : Nat.beq (dKind (RD j)) 0 = false := nbeqF hk0
   rw [hk0'] at h
   simp only [Bool.false_eq_true, ↓reduceIte] at h
   refine ⟨hRW, hRA, fun hk => ?_, fun hk3 hk5 => ?_⟩
   · obtain hk1 | hk2 : dKind (RD j) = 1 ∨ dKind (RD j) = 2 := by omega
     · rw [beq_t hk1] at h
       exact walkOK_spec F RD RW RA THM E BS NB H x u hx hu hθ hE hone hH hRW hRA (by simpa using h)
-    · rw [beq_f (a := dKind (RD j)) (b := 1) (by omega),
+    · rw [nbeqF (a := dKind (RD j)) (b := 1) (by omega),
         beq_t hk2] at h
       exact factStepOK_spec F RD RW RA THM BS NB H x u hx hu hθ hone hH hRW hRA
         (by simpa using h)
-  · rw [beq_f (a := dKind (RD j)) (b := 1) (by omega),
-      beq_f (a := dKind (RD j)) (b := 2) (by omega)] at h
+  · rw [nbeqF (a := dKind (RD j)) (b := 1) (by omega),
+      nbeqF (a := dKind (RD j)) (b := 2) (by omega)] at h
     simp only [Bool.false_eq_true, ↓reduceIte] at h
     obtain hk3' | hk4 : dKind (RD j) = 3 ∨ dKind (RD j) = 4 := by omega
     · rw [show Nat.beq (dKind (RD j)) 3 = true by simp [hk3']] at h
       exact diffOK_spec F RD RW RA THM BS NB H x u hx hu hθ hone hH hRW (by simpa using h)
-    · rw [beq_f (a := dKind (RD j)) (b := 3) (by omega)] at h
+    · rw [nbeqF (a := dKind (RD j)) (b := 3) (by omega)] at h
       simp only [Bool.false_eq_true, ↓reduceIte, andB_iff] at h
       rw [Nat.eq_of_beq_eq_true h.2, hX0, one_mul, inv_one, mul_one]
       exact evalWord_mem hxH hRW.lt
@@ -134,7 +123,7 @@ theorem dce_sound {F RD RW RA RJ : ℕ → ℕ} {THM E BS NB N C : ℕ}
         obtain ⟨hS0, hn, hrec⟩ := hc
         obtain ⟨X, hX0, hH, hB⟩ := ih (by omega) (Nat.blt_eq.mp hS0)
         have hk' : dKind (RD j) = 0 := Nat.eq_of_beq_eq_true hk
-        simp only [nodesOK, sB_eq, brec_eq, hk, ↓reduceIte, andB_iff] at hn
+        simp only [nodesOK, sB_eq, bool_rec_eq, hk, ↓reduceIte, andB_iff] at hn
         obtain ⟨hn1, hn2, -⟩ := hn
         have hn1' : dN1 (RD j) < S := Nat.blt_eq.mp hn1
         have hn2' : dN2 (RD j) = S := Nat.eq_of_beq_eq_true hn2
@@ -182,8 +171,8 @@ theorem dce_sound {F RD RW RA RJ : ℕ → ℕ} {THM E BS NB N C : ℕ}
           · exact hR
         · rcases Nat.lt_succ_iff_lt_or_eq.mp hr with hr | rfl
           · exact hB r hr
-          · have hk0 : Nat.beq (dKind (RD r)) 0 = false := beq_f hk'
-            simp only [nodesOK, sB_eq, brec_eq, hk0, Bool.false_eq_true, ↓reduceIte] at hn
+          · have hk0 : Nat.beq (dKind (RD r)) 0 = false := nbeqF hk'
+            simp only [nodesOK, sB_eq, bool_rec_eq, hk0, Bool.false_eq_true, ↓reduceIte] at hn
             refine ⟨fun hk3 => ?_, fun hk3 hk5 => ?_⟩
             · have hf : isFact (dKind (RD r)) = true := Nat.blt_eq.mpr hk3
               rw [hf, ite_eq_left rfl, andB_iff] at hn

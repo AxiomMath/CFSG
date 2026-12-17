@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.SmallCases.ConnectedA2FactsMain
 public import CFSG.ClassicalInvolution.WeakCT.TwistedTransport
 public import CFSG.ClassicalInvolution.Generic.CoreAssemblyRows
 public import CFSG.ClassicalInvolution.SmallCases.ConnectedA2
+import CFSG.Shared.ClassicalInvolution.ModelFacts.OddCover.Standard
 
 public section
 
@@ -293,7 +294,7 @@ theorem linearPair_of_locImg_standardPair {K : Subgroup G} {z : G} (hb : Branch 
   have hq := hb.five
   have hf : f ≠ 0 := by rintro rfl; simp at hq
   obtain ⟨W', hW'⟩ := RouteD.linearBlockStandardPair_of_locImg (by omega : 4 ≤ p ^ f)
-    (CoreAssembly.oddCoverSL3_of_five_le hq) (inClass_conjugates hb.member) hP1
+    (RouteD.NonClassical.oddCoverSL3 hq) (inClass_conjugates hb.member) hP1
     (mem_centralizingMembers_of_axisSub (Fr.subset hK') hxK)
     (mem_centralizingMembers_of_axisSub (Fr.subset hL') hxL) h
   have := Fintype.ofFinite F

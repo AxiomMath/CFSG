@@ -14,14 +14,6 @@ section Quot
 
 variable {J : Type} [Group J] {A : Type} [Group A]
 
-theorem comm_central_mul (h₁ h₂ z₁ z₂ : J) (hz₁ : z₁ ∈ center J) (hz₂ : z₂ ∈ center J) :
-    (h₁ * z₁) * (h₂ * z₂) * (h₁ * z₁)⁻¹ * (h₂ * z₂)⁻¹ = h₁ * h₂ * h₁⁻¹ * h₂⁻¹ := by
-  have cm : ∀ z : J, z ∈ center J → ∀ g X : J, z * (g * X) = g * (z * X) := by
-    intro z hz g X
-    rw [← mul_assoc, ← mem_center_iff.1 hz g, mul_assoc]
-  simp only [mul_inv_rev, mul_assoc]
-  rw [cm z₁ hz₁ h₂, cm z₁ hz₁ z₂, mul_inv_cancel_left, cm z₂ hz₂ h₁⁻¹, mul_inv_cancel_left]
-
 theorem exists_fixed_lift [Finite J] (Z : Subgroup J) [Z.Normal] (hodd : Odd (Nat.card ↥Z))
     (α : A →* MulAut J) (α' : A →* MulAut (J ⧸ Z))
     (hcompat : ∀ (a : A) (x : J), α' a (QuotientGroup.mk x) = QuotientGroup.mk (α a x))

@@ -10,6 +10,7 @@ public import CFSG.Quasithin.EmptyFaithful.R3c3Rank
 public import CFSG.Quasithin.H13.KGFactLieOutAbL
 public import CFSG.RankThree.PartOne.LIT.RankProjective
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -23,7 +24,7 @@ theorem pRank_three_projSp_two_eq_two {K : Type} [Field K] [Finite K]
     (h3 : ¬ 3 ∣ Nat.card K) :
     CFSG.Open.pRank 3 (⊤ : Subgroup (CFSG.PGLModel.projSp 2 K)) = 2 := by
   have h3K : (3 : K) ≠ 0 :=
-    CFSG.HardMathSupport.Solomon.Coordinator.three_ne_zero_of_card h3
+    three_ne_zero_of_not_dvd_card h3
   refine le_antisymm ?_ ?_
   · exact CFSG.RankThree.PartOne.LIT.pRank_projSp_two_le (r := 3) Nat.prime_three
       (by norm_num) h3K
@@ -41,7 +42,7 @@ theorem pRank_three_statedSL_three_eq_two {K : Type} [Field K] [Finite K]
     CFSG.HardMathSupport.Lang.Proving.exists_ne_one_pow_three_of_three_dvd K h3
   refine le_antisymm ?_ ?_
   · exact CFSG.RankThree.PartOne.LIT.pRank_le_two_of_det_gl (r := 3) Nat.prime_three
-      (CFSG.HardMathSupport.Malle.Coordinator.SeitzA2Three.three_ne_zero_of_dvd h3)
+      (RankThree.PartTwo.Sec21.Item223CensusProof.three_ne_zero_of_dvd_card_sub_one h3)
       (by norm_num) (StatedSL 3 K)
       (fun g hg => CFSG.Open.StatedAPI.det_of_mem_statedSL hg)
   · exact CFSG.Quasithin.FFC.ThreeRank2.pRank_two_le

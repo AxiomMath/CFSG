@@ -5,21 +5,15 @@ public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
 namespace CFSG.HardMathSupport.Malle.Coordinator
 
 variable {G : Type*} [Group G]
-
-theorem mem_of_pow_mem_of_coprime {H : Subgroup G} {g : G} {a b : ℕ} (hab : Nat.Coprime a b)
-    (ha : g ^ a ∈ H) (hb : g ^ b ∈ H) : g ∈ H := by
-  have h := Nat.gcd_eq_gcd_ab a b
-  rw [hab.gcd_eq_one, Nat.cast_one] at h
-  have : g = (g ^ a) ^ (Nat.gcdA a b) * (g ^ b) ^ (Nat.gcdB a b) := by
-    rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add, ← h, zpow_one]
-  rw [this]
-  exact H.mul_mem (H.zpow_mem ha _) (H.zpow_mem hb _)
 
 namespace OuterFiveData
 
@@ -103,7 +97,7 @@ theorem exists_mul_commute_of_conj_mem_normalizer [Finite G] {K M : Subgroup G}
       (fun x hx => D.normalizer_le_normalizer hx.2) hCZ hφK hn₁N
   have h5 : (n₁ * φ) ^ 5 = 1 := by
     have : n₁ * φ = m⁻¹ * φ * m := by rw [hn₁]; group
-    rw [this, inv_conj_pow, D.order]
+    rw [this, Wreathed.BrauerWong.inv_conj_pow, D.order]
     group
   have hn₁5 : n₁ ^ 5 ∈ P := D.pow_five_mem_of_mul_pow_five hn₁P htw h5
   have hPNM : P ≤ NM := le_inf hPM Subgroup.le_normalizer
@@ -119,7 +113,7 @@ theorem exists_mul_commute_of_conj_mem_normalizer [Finite G] {K M : Subgroup G}
     apply hidx
     rw [← Subgroup.relIndex_mul_relIndex P NM M hPNM inf_le_left]
     exact Dvd.dvd.mul_right h _
-  have hn₁mem : n₁ ∈ P := mem_of_pow_mem_of_coprime hcop hn₁5 hn₁r
+  have hn₁mem : n₁ ∈ P := mem_of_pow_mem_of_pow_mem hcop hn₁5 hn₁r
   set y := φ⁻¹ * n₁ * φ with hy
   have hyP : y ∈ P := D.conj_mem _ hn₁mem
   have hny : n₁ * φ = φ * y := by rw [hy]; group

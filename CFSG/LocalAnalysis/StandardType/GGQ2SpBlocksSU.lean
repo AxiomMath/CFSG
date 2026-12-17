@@ -44,6 +44,7 @@ import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Shared.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieGUDet
 
 public section
 
@@ -55,13 +56,6 @@ open CFSG.StandardType.ClassicalBlocks (GUFull)
 open scoped commutatorElement
 
 variable {G : Type} [Group G] {E : Type} [Field E] [Finite E] [CharP E 2]
-
-private theorem mem_statedSU_of_mem_unitaryFull {m Q p f : ℕ} {E : Type} [Field E]
-    (h : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData p f E) (hQ : Q = p ^ f)
-    {A : GL (Fin m) E} (hA : A ∈ GUFull m Q E)
-    (hdet : (A : Matrix (Fin m) (Fin m) E).det = 1) : A ∈ StatedSU m Q E :=
-  CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure.mem_statedSU_of_mem_statedGU
-    h hQ hA hdet
 
 private theorem statedSU_eq_unitaryFull_inf_ker_det {m Q p f : ℕ} {E : Type} [Field E]
     (h : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData p f E) (hQ : Q = p ^ f) :
@@ -191,39 +185,6 @@ theorem largeEvenMarking_commutator_of_mulEquiv_guFull (hE : Nat.card E = 2 ^ 2)
     rw [CFSG.Assembly.largeEvenSUGroup_eq_statedSU k (2 ^ 1)]
     simpa [LargeEvenScalars] using hqs.2
   exact rawDatum_unitaryLabel_commutator (by simpa using hE) (by omega) hqsSU hcenter φ
-
-private theorem isSolvable_statedSU_of_le_one {m Q : ℕ} {E : Type} [Field E] (hm : m ≤ 1) :
-    Group.IsSolvable ↥(StatedSU m Q E) := by
-  have : Subsingleton ↥(StatedSU m Q E) := by
-    have := CFSG.LieType.SemisimpleCentralizers.Held.hct_subsingleton_statedSL_of_le_one
-      (K := E) (d := m) hm
-    refine ⟨fun x y => ?_⟩
-    have h := Subsingleton.elim (α := ↥(CFSG.Open.StatedSL m E))
-      ⟨x.1, CFSG.Open.StatedAPI.statedSU_le_statedSL m Q E x.2⟩
-      ⟨y.1, CFSG.Open.StatedAPI.statedSU_le_statedSL m Q E y.2⟩
-    exact Subtype.ext (congrArg (fun z : ↥(CFSG.Open.StatedSL m E) => (z : GL (Fin m) E)) h)
-  infer_instance
-
-private theorem isSolvable_statedSU_two_two {E : Type} [Field E] [Finite E] [CharP E 2]
-    (hE : Nat.card E = 2 ^ 2) : Group.IsSolvable ↥(StatedSU 2 2 E) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcard : Nat.card (StatedSU 2 2 E) = 2 * (2 ^ 2 - 1) :=
-    CFSG.RankThree.SubgroupLists.card_statedSU_two (K := E) (r := 2) (f := 1) (by
-      rw [hE]; norm_num)
-  exact CFSG.LieType.SemisimpleCentralizers.Held.hct_isSolvable_of_natCard_eq
-    (p := 2) (q := 3) (a := 1) (b := 1) Nat.prime_two Nat.prime_three (by norm_num)
-    (by rw [hcard]; norm_num)
-
-private theorem isSolvable_statedSU_three_two {E : Type} [Field E] [Finite E] [CharP E 2]
-    (hE : Nat.card E = 2 ^ 2) : Group.IsSolvable ↥(StatedSU 3 2 E) := by
-  have hcard' : Nat.card (StatedSU 3 (2 ^ 1) E) = 216 := by
-    rw [CFSG.RankThree.PartTwo.Sec8.Item87Proof.card_statedSU_three_two (F := E) (f := 1)
-      (by rw [hE]; norm_num)]
-    norm_num
-  have hcard : Nat.card (StatedSU 3 2 E) = 216 := by simpa using hcard'
-  exact CFSG.LieType.SemisimpleCentralizers.Held.hct_isSolvable_of_natCard_eq
-    (p := 2) (q := 3) (a := 3) (b := 3) Nat.prime_two Nat.prime_three (by norm_num)
-    (by rw [hcard]; norm_num)
 
 theorem isSolvable_of_mulEquiv_guFull (hE : Nat.card E = 2 ^ 2)
     {B : Subgroup G} {k : ℕ} (hk : k ≤ 3) (e : ↥B ≃* ↥(GUFull k 2 E)) :

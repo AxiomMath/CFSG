@@ -12,15 +12,12 @@ open CFSG.Open
 
 variable {G : Type} [Group G]
 
-theorem pCoreOf_two_eq_map (K : Subgroup G) : pCoreOf 2 K = (CFSG.pCore 2 ↥K).map K.subtype :=
-  CFSG.openPCoreOf_eq_map_pCore 2 K
-
 theorem map_comap_modO2Image {K A : Subgroup G} (hA : A ≤ K) :
     ((modO2Image K A).comap (QuotientGroup.mk' (CFSG.pCore 2 ↥K))).map K.subtype =
       A ⊔ pCoreOf 2 K := by
   unfold modO2Image
   rw [Subgroup.comap_map_eq, QuotientGroup.ker_mk', Subgroup.map_sup,
-    Subgroup.map_subgroupOf_eq_of_le hA, ← pCoreOf_two_eq_map]
+    Subgroup.map_subgroupOf_eq_of_le hA, ← C2A3Orbits.pCoreOf_eq_map_pCore]
 
 theorem sup_eq_of_modO2Image_eq {K A B : Subgroup G} (hA : A ≤ K) (hB : B ≤ K)
     (h : modO2Image K A = modO2Image K B) : A ⊔ pCoreOf 2 K = B ⊔ pCoreOf 2 K := by
@@ -44,19 +41,6 @@ theorem perfectCore_sup_eq [Finite G] {A Q : Subgroup G} (hA : ⁅A, A⁆ = A)
       (sup_le Subgroup.le_normalizer hQA)
   exact le_antisymm (perfectCore_le_of_sup_solvable le_sup_left hAn rfl hQ)
     (le_perfectCore_of_perfect le_sup_left hA)
-
-theorem isSolvable_pCoreOf_two [Finite G] (K : Subgroup G) : Group.IsSolvable ↥(pCoreOf 2 K) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K).isNilpotent
-  infer_instance
-
-theorem modO2Image_perfect {K A : Subgroup G} (hA : A ≤ K) (hp : ⁅A, A⁆ = A) :
-    ⁅modO2Image K A, modO2Image K A⁆ = modO2Image K A := by
-  have hA' : ⁅A.subgroupOf K, A.subgroupOf K⁆ = A.subgroupOf K := by
-    apply Subgroup.map_injective K.subtype_injective
-    rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA, hp]
-  unfold modO2Image
-  rw [← Subgroup.map_commutator, hA']
 
 theorem modO2Image_ne_bot [Finite G] {K A : Subgroup G} (hA : A ≤ K) (hp : ⁅A, A⁆ = A)
     (hne : A ≠ ⊥) : modO2Image K A ≠ ⊥ := by
@@ -94,3 +78,18 @@ theorem isSylowTwoOf_modO2Image [Finite G] {K S : Subgroup G}
     (QuotientGroup.mk'_surjective _)
 
 end CFSG.Quasithin.Vol2.Ch11.SecS
+
+end
+
+namespace CFSG.Quasithin.H13
+open CFSG.Open
+variable {Γ : Type} [Group Γ] [Finite Γ] {K : Subgroup Γ}
+
+omit [Finite Γ] in
+public theorem le_sup_of_modO2Image_le {A B : Subgroup Γ} (hAK : A ≤ K) (hBK : B ≤ K)
+    (h : modO2Image K A ≤ modO2Image K B) : A ≤ B ⊔ pCoreOf 2 K := by
+  rw [← Vol2.Ch11.SecS.map_comap_modO2Image hBK]
+  exact le_sup_left.trans ((Vol2.Ch11.SecS.map_comap_modO2Image hAK).symm.le.trans
+    (Subgroup.map_mono (Subgroup.comap_mono h)))
+
+end CFSG.Quasithin.H13

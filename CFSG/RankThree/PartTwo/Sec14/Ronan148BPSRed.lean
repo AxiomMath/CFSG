@@ -6,6 +6,10 @@ import CFSG.RankThree.PartTwo.Sec14.Item147
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148BPSDefs
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148BPoint
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -20,14 +24,6 @@ open CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointS
 namespace PS
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
-
-theorem card_map_mul_card_ker_of_le {G G' : Type*} [Group G] [Group G'] [Finite G] (f : G →* G')
-    {H : Subgroup G} (h : f.ker ≤ H) : Nat.card (H.map f) * Nat.card f.ker = Nat.card H := by
-  have h1 := Subgroup.card_ker_mul_card_range (f.domRestrict H)
-  rw [MonoidHom.domRestrict_range, MonoidHom.ker_domRestrict,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv] at h1
-  rw [mul_comm]
-  exact h1
 
 section ImageA
 
@@ -94,7 +90,7 @@ theorem card_bar_mul_three {U : Subgroup Γ} (hU : U ≤ A) (hbU : b ∈ U) :
     rw [ker_phiA hAL hsec]
     exact fun x hx => Subgroup.mem_subgroupOf.mpr
       ((Subgroup.zpowers_le).mpr hbU (Subgroup.mem_subgroupOf.mp hx))
-  have h := card_map_mul_card_ker_of_le (phiA L hAL) hker
+  have h := card_map_mul_card_ker (phiA L hAL) hker
   rw [card_ker_phiA hA hbA hb1 hAL hsec, ← bar_eq_map_phiA hAL hU,
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hU).toEquiv] at h
   exact h
@@ -146,28 +142,6 @@ theorem exists_hyperplane_of_bar {D : Subgroup (MulAut (↥L ⧸ aschbacherSolva
 
 end ImageA
 
-omit [Finite Γ] in
-theorem exists_mul_of_le_normalizer {L R : Subgroup Γ} (hRL : R ≤ Subgroup.normalizer (L : Set Γ))
-    {g : Γ} (hg : g ∈ L ⊔ R) : ∃ l ∈ L, ∃ r ∈ R, g = l * r := by
-  have hconj : ∀ r ∈ R, ∀ l ∈ L, r * l * r⁻¹ ∈ L := fun r hr l hl =>
-    (Subgroup.mem_normalizer_iff.mp (hRL hr) l).mp hl
-  let S : Subgroup Γ :=
-    { carrier := {g | ∃ l ∈ L, ∃ r ∈ R, g = l * r}
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨l₁, hl₁, r₁, hr₁, rfl⟩ ⟨l₂, hl₂, r₂, hr₂, rfl⟩
-        refine ⟨l₁ * (r₁ * l₂ * r₁⁻¹), L.mul_mem hl₁ (hconj r₁ hr₁ l₂ hl₂), r₁ * r₂,
-          R.mul_mem hr₁ hr₂, ?_⟩
-        group
-      inv_mem' := by
-        rintro _ ⟨l, hl, r, hr, rfl⟩
-        refine ⟨r⁻¹ * l⁻¹ * r⁻¹⁻¹, ?_, r⁻¹, R.inv_mem hr, ?_⟩
-        · exact hconj r⁻¹ (R.inv_mem hr) l⁻¹ (L.inv_mem hl)
-        · group }
-  have hle : L ⊔ R ≤ S := sup_le (fun l hl => ⟨l, hl, 1, one_mem _, by simp⟩)
-    (fun r hr => ⟨1, one_mem _, r, hr, by simp⟩)
-  exact hle hg
-
 namespace LRData
 
 variable {L R : Subgroup Γ} (d : LRData L R)
@@ -217,7 +191,7 @@ theorem isSimpleGroup_of_types148 {X : Type} [Group X] [Finite X]
   · have := CFSG.Sporadic.J2.isSimpleGroup_J2
     exact φ.isSimpleGroup
   · exact Ronan148K.isSimpleGroup_of_isLThreePi_not_solvable hL hns
-  · have := Ronan148K.isSimpleGroup_alt_seven
+  · have := alt7_simple
     exact φ.isSimpleGroup
   · have := CFSG.Sporadic.Mathieu.fam_m22_simplicity.2.2
     exact φ.isSimpleGroup
@@ -282,7 +256,7 @@ theorem kf148PointSigF_of_img (h : KF148PointSigImg) : KF148PointSigF := by
     set N₀ : Subgroup Γ := thL L ⊔ R with hN₀
     have hRθ : R ≤ Subgroup.normalizer (thL L : Set Γ) := hRL.trans (normalizer_le_normalizer_thL L)
     have hLRN : L ⊔ R ≤ Subgroup.normalizer (N₀ : Set Γ) :=
-      Sec14.le_normalizer_sup
+      Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5
         (sup_le ((Subgroup.le_normalizer).trans (normalizer_le_normalizer_thL L)) hRθ)
         (sup_le hLR Subgroup.le_normalizer)
     have hN₀LR : N₀ ≤ L ⊔ R :=
@@ -305,7 +279,7 @@ theorem kf148PointSigF_of_img (h : KF148PointSigImg) : KF148PointSigF := by
           (Subgroup.inclusion (le_sup_left : L ≤ L ⊔ R))) ?_
       intro y
       obtain ⟨⟨g, hg⟩, rfl⟩ := QuotientGroup.mk'_surjective _ y
-      obtain ⟨l, hl, r, hr, rfl⟩ := PS.exists_mul_of_le_normalizer hRL hg
+      obtain ⟨l, hl, r, hr, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hRL hg
       refine ⟨⟨l, hl⟩, ?_⟩
       change ((⟨l, le_sup_left (a := L) hl⟩ : ↥(L ⊔ R)) : ↥(L ⊔ R) ⧸ N₀.subgroupOf (L ⊔ R)) =
         ((⟨l * r, hg⟩ : ↥(L ⊔ R)) : ↥(L ⊔ R) ⧸ N₀.subgroupOf (L ⊔ R))

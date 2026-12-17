@@ -43,7 +43,7 @@ open CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 variable {τ : Tag} {K : Type} [Field K] {p : ℕ}
 
-private theorem rootChar_zetaVec_eq_one_iff [NeZero p] {ζ : Kˣ} (hζo : orderOf ζ = p)
+public theorem rootChar_zetaVec_eq_one_iff [NeZero p] {ζ : Kˣ} (hζo : orderOf ζ = p)
     (hζ : ζ ^ p = 1) (t : Fin τ.rank → ZMod p) (β : Fin τ.rank → ℤ) :
     rootChar (CFSG.StandardType.TableBExc.E6Three.zetaVec ζ hζ t) β = 1 ↔
       ∑ j, (β j : ZMod p) * t j = 0 := by
@@ -84,37 +84,6 @@ private theorem familyKernel_zetaVec [NeZero p] {ζ : Kˣ} (hζo : orderOf ζ = 
       refine ⟨IsRoot.neg hα, fun t => (rootChar_zetaVec_eq_one_iff hζo hζ t.1 (-α)).2 ?_⟩
       have ht := t.2
       simp only [Pi.neg_apply, Int.cast_neg, neg_mul, Finset.sum_neg_distrib, ht, neg_zero]
-
-private theorem componentRoots_eq_pair
-    {M : Type*} [CommGroup M] {χ : Multiplicative (Fin τ.rank → ℤ) →* M}
-    {α : Fin τ.rank → ℤ} (hker : kernelRoots χ = {α, -α}) (hαk : α ∈ kernelRoots χ) :
-    componentRoots χ (⟦⟨α, hαk⟩⟧ : KernelComponent χ) = {α, -α} := by
-  have hα : IsRoot τ α := hαk.1
-  have hnegk : -α ∈ kernelRoots χ := by rw [hker]; exact Or.inr rfl
-  have hne : CFSG.LieType.Steinberg.Adjoint.iform (-α) α ≠ 0 := by
-    have hpos : 0 < CFSG.LieType.Steinberg.Adjoint.iform α α := iform_self_pos_of_isRoot hα
-    have hneg : CFSG.LieType.Steinberg.Adjoint.iform (-α) α =
-        -CFSG.LieType.Steinberg.Adjoint.iform α α := by
-      simp only [CFSG.LieType.Steinberg.Adjoint.iform, Pi.neg_apply, neg_mul,
-        Finset.sum_neg_distrib]
-    rw [hneg]
-    omega
-  ext β
-  change (∃ h : β ∈ kernelRoots χ, (⟦⟨β, h⟩⟧ : KernelComponent χ) = ⟦⟨α, hαk⟩⟧) ↔
-    β ∈ ({α, -α} : Set (Fin τ.rank → ℤ))
-  constructor
-  · rintro ⟨hβ, -⟩
-    rw [hker] at hβ
-    exact hβ
-  · intro hβ
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hβ
-    rcases hβ with h | h
-    · rw [h]
-      exact ⟨hαk, rfl⟩
-    · rw [h]
-      exact ⟨hnegk,
-        mk_eq_of_iform_ne_zero (α := (⟨-α, hnegk⟩ : kernelRoots χ))
-          (β := (⟨α, hαk⟩ : kernelRoots χ)) hne⟩
 
 section Dvd
 

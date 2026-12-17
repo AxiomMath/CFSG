@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Balance.Defs
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.BalanceSolv
 import CFSG.ClassicalInvolution.SolvableCase.SL2Three
 import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,8 +13,6 @@ namespace CFSG.GH74.GLS.Balance
 open Subgroup CFSG CFSG.GH74.GLS CFSG.LocalAnalysis.ComponentInitial CFSG.GH74.GLS.Stage1.Thm2.Recip
   CFSG.GH74.GLS.Stage1.Thm2.Recip.BalanceSolv
 open scoped MatrixGroups commutatorElement
-
-private theorem sl2Three_exp : ∀ n : SL(2, ZMod 3), n ^ 12 = 1 := by decide +kernel
 
 private theorem sl2Three_comm_aux :
     ∀ n : SL(2, ZMod 3), n ≠ 1 → n ^ 3 = 1 → ∃ g : SL(2, ZMod 3), ⁅g, n⁆ ≠ 1 ∧ ⁅g, n⁆ ^ 4 = 1 := by
@@ -29,7 +28,7 @@ theorem sl2Three_odd_normal_eq_bot (N : Subgroup SL(2, ZMod 3)) [N.Normal]
     have : orderOf (⟨m, hm⟩ : N) ∣ Nat.card N := orderOf_dvd_natCard _
     rw [Subgroup.orderOf_mk] at this
     exact Odd.of_dvd_nat hN this
-  have h12 : orderOf n ∣ 12 := orderOf_dvd_of_pow_eq_one (sl2Three_exp n)
+  have h12 : orderOf n ∣ 12 := orderOf_dvd_of_pow_eq_one (sl2_three_pow_twelve n)
   have h3 : n ^ 3 = 1 := by
     have h13 : orderOf n ∣ 3 := by
       have hmem : orderOf n ∈ Nat.divisors 12 := Nat.mem_divisors.2 ⟨h12, by norm_num⟩
@@ -110,7 +109,7 @@ theorem isSolvTwoCompSL23_of_subnormal {C : Type*} [Group C] [Finite C] (Vt : Su
             have h4 : Nat.card (ρ.ker.map Vt.subtype) ∣ Nat.card (pPrimeCore 2 C) :=
               Subgroup.card_dvd_of_le hM
             rw [← h3]
-            exact Odd.of_dvd_nat (TwoThin.odd_card_pPrimeCore C) h4
+            exact Odd.of_dvd_nat (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore C) h4
           exact Odd.of_dvd_nat h2 h1
         have := sl2Three_odd_normal_eq_bot (ρ.ker.map χ) hOdd
         have hm : χ n ∈ ρ.ker.map χ := ⟨n, hn, rfl⟩
@@ -182,7 +181,7 @@ theorem exists_solvTwoComp_of_fixed {G : Type} [Group G] [Finite G] {x y : G}
   have hrjodd : Odd (Nat.card (r.comp j).ker) := odd_card_ker_comp j r hjsurj hjker hrodd
   have hqker : Odd (Nat.card q.ker) := by
     rw [hq, QuotientGroup.ker_mk']
-    exact TwoThin.odd_card_pPrimeCore _
+    exact EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore _
   have hψodd : Odd (Nat.card ψ.ker) :=
     odd_card_ker_comp (r.comp j) q (hrsurj.comp hjsurj) hrjodd hqker
   have hψker : ∀ u : ↥U, ψ u = 1 → ((u : ↥C') : ↥C') ∈ pPrimeCore 2 ↥C' := by
@@ -219,7 +218,7 @@ theorem exists_solvTwoComp_of_fixed {G : Type} [Group G] [Finite G] {x y : G}
       have h1 : orderOf (⟨h ^ 2, hh2⟩ : pPrimeCore 2 ↥Hg) ∣ Nat.card (pPrimeCore 2 ↥Hg) :=
         orderOf_dvd_natCard _
       rw [Subgroup.orderOf_mk] at h1
-      exact Odd.of_dvd_nat (TwoThin.odd_card_pPrimeCore _) h1
+      exact Odd.of_dvd_nat (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore _) h1
     set m := orderOf (h ^ 2) with hm
     have hh'2 : (h ^ m) ^ 2 = 1 := by
       rw [← pow_mul, mul_comm, pow_mul, hm, pow_orderOf_eq_one]

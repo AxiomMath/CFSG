@@ -95,10 +95,6 @@ theorem uc45_center (h : Hyp45 p G V ρ D) : IsCyclic (Subgroup.center G) := by
 
 end Pieces
 
-theorem three_dvd_two_pow_sub_one {n : ℕ} (hn : Even n) : 3 ∣ 2 ^ n - 1 := by
-  have := Nat.pow_sub_one_dvd_pow_sub_one 2 (even_iff_two_dvd.1 hn)
-  simpa using this
-
 theorem sl2_involution_eq_neg_one {F : Type} [Field F] [Finite F] (hF : Odd (Nat.card F))
     {u : SL(2, F)} (hu : u ^ 2 = 1) (hu1 : u ≠ 1) :
     (u : Matrix (Fin 2) (Fin 2) F) = -1 := by

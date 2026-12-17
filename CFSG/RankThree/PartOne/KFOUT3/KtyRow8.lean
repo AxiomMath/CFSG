@@ -8,6 +8,8 @@ public import CFSG.RankThree.PartOne.KF.R8Model
 public import CFSG.RankThree.PartOne.KF.ToralQuot
 public import CFSG.RankThree.PartOne.KFOUT3.KtyD8
 public import CFSG.RankThree.PartOne.KFOUT3.KtyWCtx
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -29,7 +31,7 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ}
     rw [Subgroup.mem_subgroupOf] at hx
     rw [Subgroup.mem_bot]
     apply Subtype.ext
-    exact scalar_eq_one_of_det hx (mem_statedSL_iff.mp x.2)
+    exact scalar_eq_one_of_det hx (Open.StatedAPI.mem_statedSL_iff.mp x.2)
   refine MulEquiv.ofBijective
     ((QuotientGroup.mk' ((StatedScalars (Fin 4) K).subgroupOf (StatedSL 4 K))).comp
       (m8Equiv (K := K)).toMonoidHom) ⟨fun x y hxy => ?_, ?_⟩
@@ -79,7 +81,7 @@ theorem exists_d8ctx_r8' (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ Nat.card K 
     set gM : ↥(M8 K) := ⟨g, (mem_M8_iff _).mpr hdet⟩ with hgMdef
     have hg : gM ∈ Subgroup.normalizer
         ((T.subgroupOf (M8 K) : Subgroup ↥(M8 K)) : Set ↥(M8 K)) := by
-      rw [mem_normalizer_subgroupOf_iff' hTM]
+      rw [mem_normalizer_subgroupOf_iff10 hTM]
       refine ⟨fun x hx => ?_, fun x hx => ?_⟩
       · obtain ⟨v, rfl⟩ := hx
         show g * d8Emb v * g⁻¹ ∈ T
@@ -92,12 +94,12 @@ theorem exists_d8ctx_r8' (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ Nat.card K 
     refine ⟨gM, hg, Subgroup.mem_top _, ?_⟩
     refine MulEquiv.ext fun t => ?_
     obtain ⟨v, rfl⟩ := tor.surjective t
-    rw [SymCtx.congr_apply_tor]
+    rw [congr_apply_mk]
     apply Subtype.ext
     apply Subtype.ext
     exact hr v
   · intro m hm _
-    obtain ⟨h1, -⟩ := (mem_normalizer_subgroupOf_iff' hTM m).mp hm
+    obtain ⟨h1, -⟩ := (mem_normalizer_subgroupOf_iff10 hTM m).mp hm
     have hg : ∀ v : D8Mod p (Qext K), ∃ v' : D8Mod p (Qext K),
         (m : QV K (Fin 2) ≃ₗ[K] QV K (Fin 2)) * d8Emb v * (m : QV K (Fin 2) ≃ₗ[K] _)⁻¹ =
           d8Emb v' := fun v => by
@@ -107,7 +109,7 @@ theorem exists_d8ctx_r8' (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ Nat.card K 
       (m : QV K (Fin 2) ≃ₗ[K] QV K (Fin 2)) hg
     refine ⟨w, MulEquiv.ext fun t => ?_⟩
     obtain ⟨v, rfl⟩ := tor.surjective t
-    rw [SymCtx.congr_apply_tor]
+    rw [congr_apply_mk]
     apply Subtype.ext
     apply Subtype.ext
     exact hw v

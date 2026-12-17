@@ -117,7 +117,7 @@ private theorem eq_bot_of_card_eq_four (h : Conf684 A c L Y) {T K P : Subgroup G
       rw [hcardJ, hPcard] at hle
       norm_num at hle
   have hcardJP : Nat.card (J ⊔ P : Subgroup G) = 10080 := by
-    have h := Sec6.card_sup_mul_card_inf (X := J) (N := P) hJNP
+    have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (X := J) (N := P) hJNP
     rw [hinfJP, Subgroup.card_bot, mul_one, hcardJ, hPcard] at h
     norm_num at h
     exact h
@@ -227,7 +227,7 @@ theorem eq_of_isZeta (h : Conf684 A c L Y) (hK1 : KFacts.KS163U35InvTwo)
   obtain ⟨-, -, hJ₂iso, -, -, -, -, -⟩ :=
     Res163U35Facts.facts h.sec15R h₂.1 (h.case3_of_mem h₂.1 h₂.2.1)
   have hJ₁N : K₁ ⊓ L ≤ Subgroup.normalizer ((K₂ ⊓ L : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf (X := K₂) (Y := L)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (H := K₂) (K := L)
       (inf_le_left.trans hK₁N₂) (inf_le_right.trans Subgroup.le_normalizer)
   have hJeq : K₁ ⊓ L = K₂ ⊓ L :=
     eq_of_le_normalizer h inf_le_right inf_le_right hJ₁iso hJ₂iso hJ₁N

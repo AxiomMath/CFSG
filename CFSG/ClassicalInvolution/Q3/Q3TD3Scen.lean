@@ -74,8 +74,8 @@ theorem scenario_A3
   have hppne : ∀ a, DNodes3.Adj pp a → a ≠ pp := fun a h => (DNodes3.Adj.ne h).symm
   have hfix0 : Commutes β (nd.J a₀) := hfix a₀ (hppne a₀ h0)
   have hfix1 : Commutes β (nd.J a₁) := hfix a₁ (hppne a₁ h1)
-  have hcomm0β : Commutes (nd.J a₀) β := commutes_symm hfix0
-  have hcomm1β : Commutes (nd.J a₁) β := commutes_symm hfix1
+  have hcomm0β : Commutes (nd.J a₀) β := Commutes.symm hfix0
+  have hcomm1β : Commutes (nd.J a₁) β := Commutes.symm hfix1
   refine star_config3 cx hF (c := nd.J pp) (wc := nd.w pp)
     (l := ![nd.J a₀, nd.J a₁, β]) (w := ![nd.w a₀, nd.w a₁, t]) ?_ (nd.cl pp) ?_ ?_ ?_ ?_ ?_
   · exact mxJ pp hbpp.symm (fun h => hbpp' h.symm)
@@ -95,7 +95,7 @@ theorem scenario_A3
         nd.conjSub_w h0⟩
     · exact ⟨nd.ne_J (DNodes3.Adj.ne h1), nd.not_commutes_of_adj h1, nd.commute_w _ _,
         nd.conjSub_w h1⟩
-    · exact ⟨(hβJ pp).symm, fun h => hmov (commutes_symm h),
+    · exact ⟨(hβJ pp).symm, fun h => hmov (Commutes.symm h),
         (commute_of_conjSub_eq3 (nd.cl pp) hnorm).symm, hnorm⟩
   · intro i j hij
     fin_cases i <;> fin_cases j

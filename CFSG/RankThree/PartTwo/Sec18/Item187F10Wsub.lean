@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec18.Item181ThreeProofThompson
 import CFSG.RankThree.PartTwo.Sec18.Item187Syl
 import CFSG.RankThree.PartTwo.Sec18.SylowPlane
 import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Lemma85Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Quasithin.Background.B6Basic
 
 public section
 
@@ -112,29 +114,15 @@ private theorem wsub_mem_of_gen (X S : Subgroup G) {x z : G} (hx : x ∈ X)
   exact Subgroup.subset_closure ⟨x, hx, z, hz, rfl⟩
 
 omit [Finite G] in
-private theorem wsub_centerOf_le (X S : Subgroup G) : centerOf S ≤ Wsub X S := by
+public theorem wsub_centerOf_le (X S : Subgroup G) : centerOf S ≤ Wsub X S := by
   intro z hz
   simpa using wsub_mem_of_gen X S (Subgroup.one_mem X) hz
-
-omit [Finite G] in
-private theorem conj_mem_closure_gen {K : Set G} {g : G}
-    (hK : ∀ y ∈ K, g * y * g⁻¹ ∈ Subgroup.closure K) {y : G} (hy : y ∈ Subgroup.closure K) :
-    g * y * g⁻¹ ∈ Subgroup.closure K := by
-  induction hy using Subgroup.closure_induction with
-  | mem x hx => exact hK x hx
-  | one => simp
-  | mul x y _ _ hx hy =>
-    rw [show g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) by group]
-    exact mul_mem hx hy
-  | inv x _ hx =>
-    rw [show g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ by group]
-    exact inv_mem hx
 
 omit [Finite G] in
 private theorem wsub_conj_mem (X S : Subgroup G) {g : G} (hg : g ∈ X) {y : G}
     (hy : y ∈ Wsub X S) : g * y * g⁻¹ ∈ Wsub X S := by
   unfold Wsub at hy ⊢
-  refine conj_mem_closure_gen ?_ hy
+  refine fiveInv_conj_closure ?_ hy
   intro y' hy'
   obtain ⟨a, ha, z, hz, rfl⟩ := hy'
   exact Subgroup.subset_closure ⟨g * a, mul_mem hg ha, z, hz, by group⟩
@@ -160,7 +148,7 @@ private theorem wsub_conj_mem_of_normalizes {X S : Subgroup G} {g : G}
     (hgX : g ∈ Subgroup.normalizer (X : Set G)) (hgS : g ∈ Subgroup.normalizer (S : Set G))
     {y : G} (hy : y ∈ Wsub X S) : g * y * g⁻¹ ∈ Wsub X S := by
   unfold Wsub at hy ⊢
-  refine conj_mem_closure_gen ?_ hy
+  refine fiveInv_conj_closure ?_ hy
   intro y' hy'
   obtain ⟨a, ha, z, hz, rfl⟩ := hy'
   have hga : g * a * g⁻¹ ∈ X := (Subgroup.mem_normalizer_iff.mp hgX a).mp ha
@@ -210,24 +198,6 @@ private theorem cent_conj_iff {T : Subgroup G} {g : G}
       _ = h * t := by group
 
 omit [Finite G] in
-private theorem cent_inf_normalizer {K X T : Subgroup G}
-    (hKX : K ≤ Subgroup.normalizer (X : Set G)) (hKT : K ≤ Subgroup.normalizer (T : Set G)) :
-    K ≤ Subgroup.normalizer ((X ⊓ Subgroup.centralizer (T : Set G) : Subgroup G) : Set G) := by
-  intro g hg
-  refine Subgroup.mem_normalizer_iff.mpr fun h => ?_
-  have hX' := Subgroup.mem_normalizer_iff.mp (hKX hg) h
-  have hC' := cent_conj_iff (hKT hg) (h := h)
-  constructor
-  · intro hh
-    have hh' : h ∈ X ⊓ Subgroup.centralizer (T : Set G) := hh
-    have h1 := Subgroup.mem_inf.mp hh'
-    exact Subgroup.mem_inf.mpr ⟨hX'.mp h1.1, hC'.mp h1.2⟩
-  · intro hh
-    have hh' : g * h * g⁻¹ ∈ X ⊓ Subgroup.centralizer (T : Set G) := hh
-    have h1 := Subgroup.mem_inf.mp hh'
-    exact Subgroup.mem_inf.mpr ⟨hX'.mpr h1.1, hC'.mpr h1.2⟩
-
-omit [Finite G] in
 private theorem cent_le_normalizer {K T W : Subgroup G} (hTW : T ≤ W)
     (hKW : K ≤ Subgroup.centralizer (W : Set G)) : K ≤ Subgroup.normalizer (T : Set G) := by
   intro v hv
@@ -248,7 +218,7 @@ private theorem cent_conj_eq_of_hom_eq_one {W : Subgroup G}
   exact key
 
 omit [Finite G] in
-private theorem omegaG_le_centerOf' (S : Subgroup G) : Sec3.omegaG S ≤ centerOf S := by
+public theorem omegaG_le_centerOf' (S : Subgroup G) : Sec3.omegaG S ≤ centerOf S := by
   intro t ht
   exact mem_centerOf_iff.mpr ⟨(Sec3.mem_omegaG.mp ht).1, (Sec3.mem_omegaG.mp ht).2.1⟩
 
@@ -257,13 +227,13 @@ private theorem omegaG_le_Wsub' (X S : Subgroup G) : Sec3.omegaG S ≤ Wsub X S 
   (omegaG_le_centerOf' S).trans (wsub_centerOf_le X S)
 
 omit [Finite G] in
-private theorem le_centralizer_centerOf (S : Subgroup G) :
+public theorem le_centralizer_centerOf (S : Subgroup G) :
     S ≤ Subgroup.centralizer (centerOf S : Set G) := by
   intro s hs
   refine Subgroup.mem_centralizer_iff.mpr fun z hz => ?_
   exact (mem_centerOf_iff.mp hz).2 s hs
 
-private theorem tripleOf_two_eq_omegaG' (S : Subgroup G) : tripleOf S 2 = Sec3.omegaG S :=
+public theorem tripleOf_two_eq_omegaG' (S : Subgroup G) : tripleOf S 2 = Sec3.omegaG S :=
   (tripleOf_two_eq S).trans (Item181ThreeProof.fourChar_zero S)
 
 private theorem eq_of_isSylowOf_of_le {T C U : Subgroup G}
@@ -376,7 +346,7 @@ theorem MinCex.sup_zpowers_le_normalizer_W1 (hX : MinCex A M H c X) :
   exact (sup_le hW.1 (Subgroup.zpowers_le.mpr hcW)).trans
     (Item181ThreeProof.normalizer_le_normalizer_omegaG _)
 
-private theorem MinCex.omegaG_le_W1 (h186 : Item186H) (hX : MinCex A M H c X) :
+public theorem MinCex.omegaG_le_W1 (h186 : Item186H) (hX : MinCex A M H c X) :
     Sec3.omegaG (CFSG.Open.pCoreOf 2 (H ⊓ M)) ≤ W1 X (CFSG.Open.pCoreOf 2 (H ⊓ M)) := by
   intro t ht
   have htW : t ∈ Wsub X (CFSG.Open.pCoreOf 2 (H ⊓ M)) := omegaG_le_Wsub' X _ ht
@@ -437,8 +407,8 @@ theorem MinCex.inf_centralizer_Wsub_inf_S (h186 : Item186H) (hX : MinCex A M H c
   have hAA : A ≤ A ⊔ CFSG.Open.pCoreOf 2 (H ⊓ M) := le_sup_left
   have hVX : X ⊓ Subgroup.centralizer (Wsub X (CFSG.Open.pCoreOf 2 (H ⊓ M)) : Set G) ≤ X :=
     inf_le_left
-  have hXV := cent_inf_normalizer (K := X) Subgroup.le_normalizer hXW
-  have hAV := cent_inf_normalizer (K := A) (hAA.trans hX.le_normalizer) (hAA.trans hAW)
+  have hXV := Quasithin.le_normalizer_inf_centralizer_of_le (H := X) Subgroup.le_normalizer hXW
+  have hAV := Quasithin.le_normalizer_inf_centralizer_of_le (H := A) (hAA.trans hX.le_normalizer) (hAA.trans hAW)
   rcases hX.sup_eq_or_inf_le hS hVX hXV hAV with hsup | hinf
   · exfalso
     apply hbad2
@@ -475,8 +445,8 @@ theorem MinCex.centralizer_W1 (h186 : Item186H) (hX : MinCex A M H c X)
     (hAA.trans hAW).trans (Item181ThreeProof.normalizer_le_normalizer_omegaG _)
   have hUX : X ⊓ Subgroup.centralizer (W1 X (CFSG.Open.pCoreOf 2 (H ⊓ M)) : Set G) ≤ X :=
     inf_le_left
-  have hXU := cent_inf_normalizer (K := X) Subgroup.le_normalizer hXW1
-  have hAU := cent_inf_normalizer (K := A) (hAA.trans hX.le_normalizer) hAW1
+  have hXU := Quasithin.le_normalizer_inf_centralizer_of_le (H := X) Subgroup.le_normalizer hXW1
+  have hAU := Quasithin.le_normalizer_inf_centralizer_of_le (H := A) (hAA.trans hX.le_normalizer) hAW1
   have hCU : X ⊓ Subgroup.centralizer (Wsub X (CFSG.Open.pCoreOf 2 (H ⊓ M)) : Set G) ≤
       X ⊓ Subgroup.centralizer (W1 X (CFSG.Open.pCoreOf 2 (H ⊓ M)) : Set G) :=
     inf_le_inf_left X (Subgroup.centralizer_le fun w hw => Sec3.omegaG_le _ hw)
@@ -493,7 +463,7 @@ theorem MinCex.centralizer_W1 (h186 : Item186H) (hX : MinCex A M H c X)
           (le_centralizer_centerOf _))
     rw [hsup] at hle
     exact hle
-  · have hUN := cent_inf_normalizer (hUX.trans Subgroup.le_normalizer) (hUX.trans hXW)
+  · have hUN := Quasithin.le_normalizer_inf_centralizer_of_le (hUX.trans Subgroup.le_normalizer) (hUX.trans hXW)
     have hTC : CFSG.Open.pCoreOf 2 (H ⊓ M) ⊓
         (X ⊓ Subgroup.centralizer (W1 X (CFSG.Open.pCoreOf 2 (H ⊓ M)) : Set G)) ≤
           X ⊓ Subgroup.centralizer (Wsub X (CFSG.Open.pCoreOf 2 (H ⊓ M)) : Set G) :=

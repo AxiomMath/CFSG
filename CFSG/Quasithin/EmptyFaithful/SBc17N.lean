@@ -24,7 +24,7 @@ theorem not_le_pCoreOf_of_quasisimple {J : Subgroup G}
   obtain ⟨u, hu⟩ := exists_ne (1 : ↥J ⧸ CFSG.pCore 2 ↥J)
   induction u using QuotientGroup.induction_on with | H x => ?_
   apply hu
-  rw [QuotientGroup.eq_one_iff, ← SBc13.pCoreOf_subgroupOf_eq_pCore_J1 J]
+  rw [QuotientGroup.eq_one_iff, ← KGC31.Hex.pCoreOf_subgroupOf' J]
   exact h x.2
 
 @[expose] def Input14615ContraOuterN : Prop :=

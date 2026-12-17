@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcTwoTBHalfKey
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcTwoFusionE8
+import CFSG.LieType.Chevalley.SignKernelComponentPerfect
 
 public section
 
@@ -47,13 +48,13 @@ theorem wordE8G3_eq : wordE8G3 = (uE8G3 ++ [7] ++ uE8G3.reverse) ++ ([] ++ [7] +
 
 theorem uE8G2_smul : (coxeterSystem .E8).wordProd uE8G2 • (Pi.single 5 1 : Fin Tag.E8.rank → ℤ) =
     (![1, 1, 2, 3, 2, 1, 0, 0] : Fin Tag.E8.rank → ℤ) := by
-  rw [wordProd_smul_foldr]
+  rw [pnx_wordProd_smul]
   funext j
   fin_cases j <;> decide +kernel
 
 theorem uE8G3_smul : (coxeterSystem .E8).wordProd uE8G3 • (Pi.single 7 1 : Fin Tag.E8.rank → ℤ) =
     (![2, 3, 4, 6, 5, 4, 3, 1] : Fin Tag.E8.rank → ℤ) := by
-  rw [wordProd_smul_foldr]
+  rw [pnx_wordProd_smul]
   funext j
   fin_cases j <;> decide +kernel
 

@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesTags
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesTwE6NonsplitThree
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesTwistedCentralize
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesTwistedTorus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -66,7 +67,7 @@ theorem ggSixBstarExcFrameOn_TwE6NonsplitGeFive :
     rw [hσ, frobQ_apply]
   have hAel : IsElemAbelian p (Bs.comap χ) := isElemAbelian_comap_frame χ hχinj hBs
   have hAc : p ^ 4 ≤ Nat.card (Bs.comap χ) := by
-    rw [card_comap_of_le_range χ hχinj hBsR]
+    rw [ktw_card_comap χ hχinj hBsR]
     exact h4
   have he1 : orderOf (((2 ^ f : ℕ)) : ZMod p) = 1 :=
     orderOf_eq_one_of_four_le_card_graphFixed Nat.prime_two hf (GaloisField 2 (2 * f)) hK σ hσ
@@ -103,7 +104,7 @@ theorem ggSixBstarExcFrameOn_TwE6NonsplitThree (hU : TwistedE6ThreeSCUnique)
   obtain ⟨-, -, -, -, h4⟩ := hcfg.tableB_facts
   have hAel : IsElemAbelian 3 (Bs.comap χ) := isElemAbelian_comap_frame χ hχinj hBs
   have hAc : 3 ^ 4 ≤ Nat.card (Bs.comap χ) := by
-    rw [card_comap_of_le_range χ hχinj hBsR]
+    rw [ktw_card_comap χ hχinj hBsR]
     exact h4
   have hSC : ∀ c ∈ Subgroup.centralizer ((Bs.comap χ : Subgroup
       ↥(graphFixedRootGroup TwistTag.E6 (GaloisField 2 (2 * f)) (frobQ 2 f))) : Set

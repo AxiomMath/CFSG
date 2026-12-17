@@ -26,13 +26,6 @@ theorem zpowers_eq_of_orderOf_two (hz : orderOf z = 2) : ∀ x ∈ zpowers z, x 
     rw [this, zpow_add, zpow_mul]
     simp [hz2]
 
-theorem mem_zpowers_iff_of_orderOf_two (hz : orderOf z = 2) {x : X} :
-    x ∈ zpowers z ↔ x = 1 ∨ x = z :=
-  ⟨zpowers_eq_of_orderOf_two hz x, by
-    rintro (h | h)
-    · rw [h]; exact one_mem _
-    · rw [h]; exact Subgroup.mem_zpowers z⟩
-
 theorem normalizer_zpowers_eq_centralizer (hz : orderOf z = 2) :
     normalizer ((zpowers z : Subgroup X) : Set X) = centralizer ({z} : Set X) := by
   ext x
@@ -113,7 +106,7 @@ theorem exists_comp (h : Sec5Data X n z Z S) :
 
 theorem le_normalizer_K0 (X : Type) [Group X] (n : ℕ) (N : Subgroup X) :
     N ≤ normalizer (K0 X n N : Set X) := fun _ hc =>
-  mem_normalizer_of_map_conj_eq (map_conj_K0 n (Subgroup.le_normalizer hc))
+  Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq (map_conj_K0 n (Subgroup.le_normalizer hc))
 
 end Sec5Data
 

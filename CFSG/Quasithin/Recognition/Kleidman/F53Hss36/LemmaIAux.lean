@@ -15,56 +15,6 @@ omit [Group G] in
 theorem perm3_conj_cube : ∀ a σ : Equiv.Perm (Fin 3), a ≠ 1 → a ^ 3 = 1 →
     σ * a * σ⁻¹ = a ∨ σ * a * σ⁻¹ = a⁻¹ := by decide +kernel
 
-theorem isElemAbelian_mono' {p : ℕ} {A B : Subgroup G} (hAB : A ≤ B) (hB : IsElemAbelian p B) :
-    IsElemAbelian p A := CFSG.Open.IsElemAbelian.mono hB hAB
-
-theorem mem_normalizer_inf' {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  exact ⟨fun hx => Subgroup.mem_inf.mpr ⟨(hA x).mp (Subgroup.mem_inf.mp hx).1,
-      (hB x).mp (Subgroup.mem_inf.mp hx).2⟩,
-    fun hx => Subgroup.mem_inf.mpr ⟨(hA x).mpr (Subgroup.mem_inf.mp hx).1,
-      (hB x).mpr (Subgroup.mem_inf.mp hx).2⟩⟩
-
-theorem mem_normalizer_centralizer' {E : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (E : Set G)) :
-    g ∈ Subgroup.normalizer ((Subgroup.centralizer (E : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (E : Set G), ∀ x ∈ Subgroup.centralizer (E : Set G),
-      g * x * g⁻¹ ∈ Subgroup.centralizer (E : Set G) := by
-    intro g hg x hx
-    rw [Subgroup.mem_centralizer_iff] at hx ⊢
-    intro e he
-    have he' : g⁻¹ * e * g ∈ E := by
-      simpa using (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) e).mp he
-    have h1 := hx _ he'
-    calc e * (g * x * g⁻¹) = g * ((g⁻¹ * e * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * e * g)) * g⁻¹ := by rw [h1]
-      _ = g * x * g⁻¹ * e := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key g hg x, fun hx => ?_⟩
-  have := key g⁻¹ (Subgroup.inv_mem _ hg) _ hx
-  simpa [mul_assoc] using this
-
-theorem inv_mul_mem_of_relIndex_two {A B : Subgroup G} (h2 : A.relIndex B = 2) {x w : G}
-    (hx : x ∈ B) (hw : w ∈ B) (hxA : x ∉ A) (hwA : w ∉ A) : x⁻¹ * w ∈ A := by
-  have h2' : (A.subgroupOf B).index = 2 := h2
-  obtain ⟨a, ha⟩ := Subgroup.index_eq_two_iff.mp h2'
-  have key : ∀ b : G, ∀ hb : b ∈ B, b ∉ A → b⁻¹ * (a : G) ∈ A := by
-    intro b hb hbA
-    have hb' : (⟨b⁻¹, B.inv_mem hb⟩ : B) ∉ A.subgroupOf B := fun h =>
-      hbA (by simpa using A.inv_mem (Subgroup.mem_subgroupOf.mp h))
-    rcases ha ⟨b⁻¹, B.inv_mem hb⟩ with ⟨h1, _⟩ | ⟨h1, _⟩
-    · exact Subgroup.mem_subgroupOf.mp h1
-    · exact absurd h1 hb'
-  have h1 := key x hx hxA
-  have h2 := key w hw hwA
-  have e : x⁻¹ * w = (x⁻¹ * (a : G)) * (w⁻¹ * (a : G))⁻¹ := by group
-  rw [e]
-  exact A.mul_mem h1 (A.inv_mem h2)
-
 theorem exists_unique_fixed_of_card_eight {K Z : Subgroup G} (hK : IsElemAbelian 2 K)
     (hK8 : Nat.card K = 8) (hZK : Z ≤ K) (hZ4 : Nat.card Z = 4) {d : G}
     (hdK : d ∈ Subgroup.normalizer (K : Set G)) (hd3 : d ^ 3 = 1)

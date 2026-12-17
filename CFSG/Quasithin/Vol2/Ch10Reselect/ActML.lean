@@ -29,28 +29,6 @@ private lemma normU_of_mem_fsuML {s : G} (hs : s ∈ fsuML T L) :
   rw [← conjugate_eq_self_iff, conjugate_commutator_fsuVM hsM, conjugate_eq_self_iff.mpr hsL]
 
 omit [Finite G] in
-private lemma conj_mem_centralizer' {X : Subgroup G} {t : G}
-    (ht : t ∈ Subgroup.normalizer (X : Set G)) (x : G) :
-    t * x * t⁻¹ ∈ Subgroup.centralizer (X : Set G) ↔ x ∈ Subgroup.centralizer (X : Set G) := by
-  have hX : ∀ a : G, a ∈ X ↔ t * a * t⁻¹ ∈ X := fun a => Subgroup.mem_normalizer_iff.mp ht a
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hy b hb
-    have h := hy _ ((hX b).mp hb)
-    have h2 : t * (b * x) * t⁻¹ = t * (x * b) * t⁻¹ := by
-      calc t * (b * x) * t⁻¹ = t * b * t⁻¹ * (t * x * t⁻¹) := by group
-        _ = t * x * t⁻¹ * (t * b * t⁻¹) := h
-        _ = t * (x * b) * t⁻¹ := by group
-    have h3 := congrArg (fun y => t⁻¹ * y * t) h2
-    simpa [mul_assoc] using h3
-  · intro hx b hb
-    have hb' : t⁻¹ * b * t ∈ X := (hX _).mpr (by simpa [mul_assoc] using hb)
-    have h1 := hx _ hb'
-    calc b * (t * x * t⁻¹) = t * (t⁻¹ * b * t * x) * t⁻¹ := by group
-      _ = t * (x * (t⁻¹ * b * t)) * t⁻¹ := by rw [h1]
-      _ = t * x * t⁻¹ * b := by group
-
-omit [Finite G] in
 private lemma normZ_of_mem_fsuML {s : G} (hs : s ∈ fsuML T L) :
     s ∈ Subgroup.normalizer ((fsuUL T L I ⊓ Subgroup.centralizer (fsuL0 T L : Set G) :
       Subgroup G) : Set G) := by
@@ -59,7 +37,7 @@ private lemma normZ_of_mem_fsuML {s : G} (hs : s ∈ fsuML T L) :
   intro h
   rw [Subgroup.mem_inf, Subgroup.mem_inf]
   exact and_congr (Subgroup.mem_normalizer_iff.mp (normU_of_mem_fsuML hs) h)
-    (conj_mem_centralizer' (X := fsuL0 T L) hsM h).symm
+    (RankThree.PartTwo.Sec14.Ronan148A.conj_mem_centralizer_iff (J := fsuL0 T L) hsM h).symm
 
 omit [Finite G] in
 private lemma conj_mem_L (s : ↥(fsuML T L)) (l : ↥L) : (s : G) * (l : G) * (s : G)⁻¹ ∈ L :=

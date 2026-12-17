@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Cat.Harada.A
 import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Util.Perfect
 import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Perm5
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -41,7 +42,7 @@ theorem le_fourGroup_of_commute (htop : centralizer ({t} : Set G) ≠ ⊤) {c : 
   obtain ⟨e⟩ := h.hJ
   have hc' := hc
   rw [h.hC] at hc'
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_commute h.hcomm).1 hc'
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm h.hcomm).1 hc'
   have hPJ : ∀ b₀ : Equiv.Perm (Fin 5), b₀ ∈ alternatingGroup (Fin 5) →
       embJ J e b₀ ∈ centralizerDerived t := by
     intro b₀ hb₀

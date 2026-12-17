@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.B2FactorizationOffender
 public import CFSG.Quasithin.Background.B2FactorizationR2
 public import CFSG.Quasithin.Background.B2FactorizationResidual
 public import CFSG.Quasithin.Background.B2FactorizationSum
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -190,7 +191,7 @@ theorem commutator_alpha_le (hVN : V.Normal) {M I : Subgroup G} (hVR : V ≤ R)
     rw [Subgroup.mem_comap, Subgroup.mem_centralizer_iff]
     intro h hh
     rw [Set.mem_singleton_iff] at hh
-    rw [hh, hπx, ← map_mul, ← map_mul, isElemAbelian_comm hA.2.1 hc'.1 ha]
+    rw [hh, hπx, ← map_mul, ← map_mul, LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 hc'.1 ha]
   let P : Subgroup G := ⨅ x ∈ α', (Subgroup.centralizer ({π x} : Set (G ⧸ V))).comap π
   have hJP : ∀ g ∈ M, cjSub g (thompsonJ R) ≤ P := by
     intro g hg y hy
@@ -267,7 +268,7 @@ theorem W_decomp (hW : IsElemAbelian 2 W) (hVN : V.Normal) (hVW : V ≤ W) {ι :
     exact Subgroup.mem_top g
   have hXI : ∀ i, X i ≤ I := fun i => hI ▸ le_iSup X i
   have hXN : ∀ i, X i ≤ Subgroup.normalizer (W : Set G) := fun i => (hXI i).trans hIW
-  have hcommW : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a := fun a ha b hb => isElemAbelian_comm hW ha hb
+  have hcommW : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a := fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hW ha hb
   have hXV : ∀ i, rkIdx (fixV (autI hW (X i))) = rkIdx (fixV (autI hV (X i))) := by
     intro i
     obtain ⟨g, hg, hgX⟩ := hX i
@@ -325,7 +326,7 @@ theorem W_decomp (hW : IsElemAbelian 2 W) (hVN : V.Normal) (hVW : V ≤ W) {ι :
       exact (mem_fixV_autI hW hLNW (IntMod.mk hW ⟨x, hxW⟩)).1 h1
   · have hEq : rkIdx (fixV (autI hV L)) = rkIdx (fixV (autI hW L)) := by omega
     symm
-    refine eq_of_le_of_rk_le_of_isPGroup (isPGroup_of_isElemAbelian hW)
+    refine eq_of_le_of_rk_le_of_isPGroup (G92.isPGroup_two_of_elem hW)
       (sup_le hVW inf_le_left) ?_
     omega
 
@@ -443,7 +444,7 @@ theorem B2_18 [Finite G] {V L R : Subgroup G} (hV : IsElemAbelian 2 V) (hVN : V.
     rwa [cjSub_inv_cjSub] at this
   have hQM : L ⊔ R ≤ Subgroup.normalizer
       ((R ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
-    sup_le ha₂ (le_normalizer_inf Subgroup.le_normalizer (le_normalizer_centralizer hRN))
+    sup_le ha₂ (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (B6.le_normalizer_centralizer hRN))
   have hcomm := commutator_alpha_le hV hVN hVR hRN hc hQM hIeq
   have hfacts := alpha_facts hV hVR hRN hc
   have hIW : I ≤ Subgroup.normalizer ((omegaOneCenterOf (thompsonJ R) ⊔ V : Subgroup G) : Set G) :=
@@ -452,11 +453,11 @@ theorem B2_18 [Finite G] {V L R : Subgroup G} (hV : IsElemAbelian 2 V) (hVN : V.
       omegaOneCenterOf (thompsonJ (R ⊓ Subgroup.centralizer (V : Set G))) :=
     sup_le hfacts.2.2.1 hfacts.2.1
   have hWel : IsElemAbelian 2 (omegaOneCenterOf (thompsonJ R) ⊔ V) :=
-    isElemAbelian_mono hWQ (isElemAbelian_omegaOneCenterOf _)
+    Fan86.Sigma3.elem_mono hWQ (RankThree.PartTwo.Sec15.SimsBaumann.sbred_isElemAbelian _)
   have hαZ : omegaOneCenterOf (thompsonJ R) ≤ Subgroup.centralizer (thompsonJ R : Set G) :=
-    fun x hx => (omegaOneCenterOf_le_centerOf _ hx).2
+    fun x hx => (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hx).2
   have hαJ : omegaOneCenterOf (thompsonJ R) ≤ thompsonJ R :=
-    fun x hx => (omegaOneCenterOf_le_centerOf _ hx).1
+    fun x hx => (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hx).1
   have hWJ : omegaOneCenterOf (thompsonJ R) ⊔ V ≤
       ((omegaOneCenterOf (thompsonJ R) ⊔ V) ⊓ Subgroup.centralizer (thompsonJ R : Set G)) ⊔ V :=
     sup_le_sup_right (le_inf le_sup_left hαZ) V
@@ -533,8 +534,8 @@ theorem B2_18 [Finite G] {V L R : Subgroup G} (hV : IsElemAbelian 2 V) (hVN : V.
     · exact fun x hx => ⟨⟨hS_le hx.1, hx.2⟩, ⟨Subgroup.mem_sup_right hx.1, hx.2⟩⟩
   have hSN : R ⊓ Subgroup.centralizer (V : Set G) ≤ Subgroup.normalizer
       (((L ⊔ baum R) ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
-    inf_le_left.trans (le_normalizer_inf (le_normalizer_sup hRL hRS)
-      (le_normalizer_centralizer hRN))
+    inf_le_left.trans (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (A1a.le_normalizer_sup hRL hRS)
+      (B6.le_normalizer_centralizer hRN))
   have hN_le : (L ⊔ baum R) ⊓ Subgroup.centralizer (V : Set G) ≤
       (L ⊔ R) ⊓ Subgroup.centralizer (V : Set G) :=
     inf_le_inf_right _ (sup_le_sup_left hS_le L)

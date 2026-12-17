@@ -16,30 +16,6 @@ section RankOne
 
 variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
 
-theorem rankOneTorusOne_le_reeFixedTorus
-    (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    rankOneTorusOne K a ≤ F4.reeFixedTorus K a := by
-  rintro _ ⟨u, rfl⟩
-  have e : pairedTorusHom a (f4i 0) (f4i 3) u = torusPair a (u, 1) := by
-    simp [pairedTorusHom_apply, torusPair_apply, torusElt_one]
-  refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
-  · rw [pairedTorusHom_apply]
-    exact mul_mem (torusElt_mem_torusGroup _ _) (torusElt_mem_torusGroup _ _)
-  · rw [e]
-    exact torusPair_mem_reeGamma a hK _
-
-theorem rankOneTorusTwo_le_reeFixedTorus
-    (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    rankOneTorusTwo K a ≤ F4.reeFixedTorus K a := by
-  rintro _ ⟨u, rfl⟩
-  have e : pairedTorusHom a (f4i 1) (f4i 2) u = torusPair a (1, u) := by
-    simp [pairedTorusHom_apply, torusPair_apply, torusElt_one]
-  refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
-  · rw [pairedTorusHom_apply]
-    exact mul_mem (torusElt_mem_torusGroup _ _) (torusElt_mem_torusGroup _ _)
-  · rw [e]
-    exact torusPair_mem_reeGamma a hK _
-
 theorem reeLocalBlock_eq_of_isSimpleGroup
     {j : Fin F4.fixedOrbitCount}
     {T R : Subgroup (ModGL F4.tag K)} (hT : T ≤ F4.reeFixedTorus K a)
@@ -135,7 +111,7 @@ theorem large_Ree_opposite_simple_blocks_generate_rank_one_model
       rankOneTorusTwo K a ≤ F4.reeLocalBlock K a ⟨1, by decide⟩) :=
   ⟨reeLocalBlock_eq_of_isSimpleGroup (rankOneTorusOne_le_reeFixedTorus hK) rfl
       (isSimpleGroup_rankOneGroupOne ha hK).1,
-    reeLocalBlock_eq_of_isSimpleGroup (rankOneTorusTwo_le_reeFixedTorus hK) rfl
+    reeLocalBlock_eq_of_isSimpleGroup (LargeReeInvolution.rankOneTorusTwo_le hK) rfl
       (isSimpleGroup_rankOneGroupTwo ha hK).1⟩
 
 end RankOne

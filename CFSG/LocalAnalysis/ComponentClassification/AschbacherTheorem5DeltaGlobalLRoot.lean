@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Delta
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalRoot
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalSwap
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalSwapTen
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -44,19 +46,19 @@ theorem exists_swap_datum (hloc : SectionSixLocalResults) (hC : Counterexample G
   obtain ⟨-, -, hne', U'', hU''⟩ := inv_mem_deltaConjugates hloc hC (datum_mem_delta d)
   have hT'' : IsSylowOf 2 (rightConjugate W d.g⁻¹) (rightConjugate A d.g⁻¹ ⊓
       Subgroup.normalizer (A : Set G)) := by
-    have h1 := AschbacherTheorem3.isSylowOf_rightConjugate hW d.g⁻¹
+    have h1 := RankTwoSporadic.J2End.isSylowOf_conj hW d.g⁻¹
     rwa [rightConjugate_inf_normalizer'] at h1
   have hS'' : IsSylowOf 2 (rightConjugate P d.g⁻¹) A := by
-    have h1 := AschbacherTheorem3.isSylowOf_rightConjugate hP d.g⁻¹
-    rwa [rightConjugate_rightConjugate_inv] at h1
+    have h1 := RankTwoSporadic.J2End.isSylowOf_conj hP d.g⁻¹
+    rwa [Asc76.L26.rightConjugate_inv] at h1
   have hinv'' : rightConjugate W d.g⁻¹ ≤
       Subgroup.normalizer (rightConjugate P d.g⁻¹ : Set G) :=
     AschbacherTheorem3.rightConjugate_le_normalizer hWP d.g⁻¹
   have hI'' : IsSylowOf 2 (rightConjugate P d.g⁻¹ ⊓ rightConjugate H d.g⁻¹)
       (A ⊓ rightConjugate H d.g⁻¹) := by
-    have h1 := AschbacherTheorem3.isSylowOf_rightConjugate hPH d.g⁻¹
+    have h1 := RankTwoSporadic.J2End.isSylowOf_conj hPH d.g⁻¹
     rwa [AschbacherTheorem3.rightConjugate_inf, AschbacherTheorem3.rightConjugate_inf,
-      rightConjugate_rightConjugate_inv] at h1
+      Asc76.L26.rightConjugate_inv] at h1
   exact ⟨⟨d.g⁻¹, hne', U'', hU'', rightConjugate W d.g⁻¹, hT'',
     rightConjugate P d.g⁻¹, hS'', hinv'', hI''⟩, rfl, rfl, rfl⟩
 
@@ -67,11 +69,6 @@ theorem rightConjugate_conj_inv (X : Subgroup G) (g z : G) :
   rw [rightConjugate_mul, rightConjugate_mul]
   congr 1
   group
-
-omit [Finite G] in
-theorem rightConjugate_inv_rightConjugate (X : Subgroup G) (g : G) :
-    rightConjugate (rightConjugate X g⁻¹) g = X := by
-  rw [rightConjugate_mul, inv_mul_cancel, rightConjugate_one]
 
 omit [Finite G] in
 theorem swap_datum_facts {a : Fin r} (d d'' : DeltaDatum D Abar a) {P : Subgroup G}
@@ -87,7 +84,7 @@ theorem swap_datum_facts {a : Fin r} (d d'' : DeltaDatum D Abar a) {P : Subgroup
         (rightConjugate (aschbacherThm5Preimage D (Abar a)) d''.g : Set G) =
       rightConjugate d.T d.g⁻¹ := by
   refine ⟨by rw [hT'', omegaOne_rightConjugate], ?_⟩
-  rw [hS'', hg'', ← AschbacherTheorem3.rightConjugate_normalizer,
+  rw [hS'', hg'', ← AS81.rightConjugate_normalizer,
     ← AschbacherTheorem3.rightConjugate_inf, hPT]
 
 theorem exists_swap_root (hloc : SectionSixLocalResults) (hC : Counterexample G D r Abar)
@@ -166,20 +163,20 @@ theorem exists_swap_root (hloc : SectionSixLocalResults) (hC : Counterexample G 
     intro h
     apply hPnot
     have h1 := AschbacherTheorem3.rightConjugate_le_rightConjugate h d.g
-    rwa [rightConjugate_inv_rightConjugate, rightConjugate_inv_rightConjugate] at h1
+    rwa [Asc76.L28.rightConjugate_inv_cancel', Asc76.L28.rightConjugate_inv_cancel'] at h1
   have hnot'' : ∃ c ∈ A, rightConjugate (AschbacherTheorem3.omegaOne d''.T) c ≤
         d''.S ⊔ AschbacherTheorem3.omegaOne d''.T ∧
       ¬ rightConjugate (AschbacherTheorem3.omegaOne d''.T) c ≤
         AschbacherTheorem3.omegaOne d''.T ⊔ AschbacherTheorem3.omegaOne (d''.S ⊓
           Subgroup.normalizer (rightConjugate A d''.g : Set G)) := by
     refine ⟨d.g * z * d.g⁻¹, (mem_rightConjugate_iff A d.g z).mp hzL, ?_, ?_⟩
-    · rw [hU'', hS'', rightConjugate_conj_inv, ← rightConjugate_sup]
+    · rw [hU'', hS'', rightConjugate_conj_inv, ← AS81.rightConjugate_sup]
       exact AschbacherTheorem3.rightConjugate_le_rightConjugate hzP _
-    · rw [hU'', hV'', rightConjugate_conj_inv, ← rightConjugate_sup]
+    · rw [hU'', hV'', rightConjugate_conj_inv, ← AS81.rightConjugate_sup]
       intro h
       apply hzK
       have h1 := AschbacherTheorem3.rightConjugate_le_rightConjugate h d.g
-      rwa [rightConjugate_inv_rightConjugate, rightConjugate_inv_rightConjugate, sup_comm] at h1
+      rwa [Asc76.L28.rightConjugate_inv_cancel', Asc76.L28.rightConjugate_inv_cancel', sup_comm] at h1
   obtain ⟨c, hc, hcS, hcN, -, hcH, -⟩ :=
     exists_root_conj hloc hC d'' hT''ab hW''ab hcard'' hUZ'' hSH'' hnot''
   exact ⟨d'', hg'', hT'', hS'', c, hc, hcS, hcN, hcH⟩
@@ -245,7 +242,7 @@ theorem le_zStar_conj_of_root (hloc : SectionSixLocalResults) (hC : Counterexamp
     exact (inf_le_inf_left U ((AschbacherTheorem3.omegaOne_le _).trans
       (inf_le_left.trans d.sylowS.le))).trans (EndHyp.U_inf_A hC).le)
   have hKeq : Y ⊔ X = rightConjugate (V ⊔ U) d.g⁻¹ := by
-    rw [rightConjugate_sup, ← hX, hU'']
+    rw [AS81.rightConjugate_sup, ← hX, hU'']
   have hK2 : IsPGroup 2 (Y ⊔ X : Subgroup G) := by
     rw [hKeq]
     exact AschbacherTheorem3.isPGroup_rightConjugate
@@ -316,12 +313,12 @@ theorem le_zStar_conj_of_root (hloc : SectionSixLocalResults) (hC : Counterexamp
   have hty := hasType_conj (hasType_of_mem_conj_factor hC (d''.sylowT.le
     (EndHyp.U_le_T hzY)).1) y₁
   rw [show y₁⁻¹ * (y₁ * z * y₁⁻¹) * y₁ = z by group] at hty
-  have hK2z : ∃ k : ℕ, z ^ (2 ^ k) = 1 := twoElt_of_mem hK2 (hZK hz)
+  have hK2z : ∃ k : ℕ, z ^ (2 ^ k) = 1 := Quasithin.St84.Setup.exists_pow_two_of_mem hK2 (hZK hz)
   have hm := hasType_unique hC hK2z hz1' hty (hasType_of_mem_conj_factor hC (hZA hz))
   rw [hg''] at hm
   have hUle : U ≤ rightConjugate V (d.g⁻¹ * y₁ * d.g * b⁻¹) := by
     have h1 := AschbacherTheorem3.rightConjugate_le_rightConjugate hZle d.g
-    rw [rightConjugate_inv_rightConjugate, hU'', rightConjugate_conj_conj] at h1
+    rw [Asc76.L28.rightConjugate_inv_cancel', hU'', rightConjugate_conj_conj] at h1
     have h2 := AschbacherTheorem3.rightConjugate_le_rightConjugate h1 b⁻¹
     rwa [rightConjugate_mul U b b⁻¹, mul_inv_cancel, rightConjugate_one,
       rightConjugate_mul] at h2

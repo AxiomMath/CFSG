@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtI51Local
 public import CFSG.Quasithin.H13.GoldschmidtI51Act
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -16,7 +17,7 @@ theorem Q0_core12 (hD : IsDSystem D Gs) :
   intro n hn g hg
   obtain ⟨a, ha, b, hb, rfl⟩ := loc1_prod2 hD g hg
   have h1 : a⁻¹ * n * a ∈ QQ Gs 0 := by
-    have := normalizes_pCoreOf (Gs 0) (Gs 0 |>.inv_mem ha.1) hn
+    have := HardMathSupport.Cooperstein.Proving.pCoreOf_two_conj_mem (Gs 0) (Gs 0 |>.inv_mem ha.1) hn
     simpa using this
   have h2 : a⁻¹ * n * a ∈ Gs 1 ⊓ Gs 2 := TT_le_inf 1 2 (QQ_le_TT hD 0 h1)
   have : (a * b)⁻¹ * n * (a * b) = b⁻¹ * (a⁻¹ * n * a) * b := by group
@@ -28,7 +29,7 @@ theorem Q2_core10 (hD : IsDSystem D Gs) :
   intro n hn g hg
   obtain ⟨b, hb, a, ha, rfl⟩ := loc1_prod2' hD g hg
   have h1 : b⁻¹ * n * b ∈ QQ Gs 2 := by
-    have := normalizes_pCoreOf (Gs 2) (Gs 2 |>.inv_mem hb.2) hn
+    have := HardMathSupport.Cooperstein.Proving.pCoreOf_two_conj_mem (Gs 2) (Gs 2 |>.inv_mem hb.2) hn
     simpa using this
   have h2 : b⁻¹ * n * b ∈ Gs 0 ⊓ Gs 1 := TT_le_inf 0 1 (QQ_le_TT hD 2 h1)
   have : (b * a)⁻¹ * n * (b * a) = a⁻¹ * (b⁻¹ * n * b) * a := by group
@@ -104,7 +105,7 @@ theorem Q2_not_le_Q1 (hD : IsDSystem D Gs) : ¬ QQ Gs 2 ≤ QQ Gs 1 := by
     rw [loc1_relIndex hD, loc2_relIndex hD] at this
     omega
   have hle : QQ Gs 1 ≤ QQ Gs 2 := loc2_noNormal_21 hD (Q1_le_P12 hD)
-    (fun a ha m hm => normalizes_pCoreOf (Gs 1) ha.1 hm)
+    (fun a ha m hm => HardMathSupport.Cooperstein.Proving.pCoreOf_two_conj_mem (Gs 1) ha.1 hm)
     (hord_of_relIndex_le_two (le_of_eq hrel))
   have h1 := Subgroup.relIndex_eq_one.2 hle
   omega
@@ -136,9 +137,9 @@ theorem not_Q0_le_Q1_C3 (hD : IsDSystem .C3 Gs) : ¬ QQ Gs 0 ≤ QQ Gs 1 := by
     intro n hn g hg
     obtain ⟨a, ha, b, hb, c, hc, rfl⟩ := loc2_fano hD g hg
     have h1 : a⁻¹ * n * a ∈ QQ Gs 0 := by
-      simpa using normalizes_pCoreOf (Gs 0) ((Gs 0).inv_mem ha.1) hn
+      simpa using HardMathSupport.Cooperstein.Proving.pCoreOf_two_conj_mem (Gs 0) ((Gs 0).inv_mem ha.1) hn
     have h2 : b⁻¹ * (a⁻¹ * n * a) * b ∈ QQ Gs 1 := by
-      simpa using normalizes_pCoreOf (Gs 1) ((Gs 1).inv_mem hb.1) (h01 h1)
+      simpa using HardMathSupport.Cooperstein.Proving.pCoreOf_two_conj_mem (Gs 1) ((Gs 1).inv_mem hb.1) (h01 h1)
     have h3 : b⁻¹ * (a⁻¹ * n * a) * b ∈ Gs 0 ⊓ Gs 2 := TT_le_inf 0 2 (QQ_le_TT hD 1 h2)
     have e : (a * b * c)⁻¹ * n * (a * b * c) = c⁻¹ * (b⁻¹ * (a⁻¹ * n * a) * b) * c := by group
     rw [e]
@@ -156,8 +157,8 @@ theorem not_Q0_le_Q1_C3 (hD : IsDSystem .C3 Gs) : ¬ QQ Gs 0 ≤ QQ Gs 1 := by
       exact le_antisymm hle (Subgroup.relIndex_eq_one.1 h1)
   have hnorm12 : ∀ a ∈ Gs 1 ⊓ Gs 2, ∀ n ∈ QQ Gs 0, a * n * a⁻¹ ∈ QQ Gs 0 := fun a ha n hn => by
     rw [hQ0] at hn ⊢
-    exact ⟨normalizes_pCoreOf (Gs 1) ha.1 hn.1, normalizes_pCoreOf (Gs 2) ha.2 hn.2⟩
-  have hN : (QQ Gs 0).Normal := normal_of_gen hD (fun a ha n hn => normalizes_pCoreOf (Gs 0) ha hn)
+    exact ⟨HardMathSupport.Cooperstein.Proving.pCoreOf_two_conj_mem (Gs 1) ha.1 hn.1, HardMathSupport.Cooperstein.Proving.pCoreOf_two_conj_mem (Gs 2) ha.2 hn.2⟩
+  have hN : (QQ Gs 0).Normal := normal_of_gen hD (fun a ha n hn => HardMathSupport.Cooperstein.Proving.pCoreOf_two_conj_mem (Gs 0) ha hn)
     hnorm12
   have hbot : QQ Gs 0 = ⊥ := hD.d4core _ hN (QQ_le_TT hD 0)
   rcases hD.d5 rfl with hz | hbig
@@ -180,9 +181,9 @@ theorem not_Q0_le_Q1_A3 (hD : IsDSystem .A3 Gs) : ¬ QQ Gs 0 ≤ QQ Gs 1 := by
     intro n hn g hg
     obtain ⟨a, ha, b, hb, c, hc, rfl⟩ := loc2_fano hD g hg
     have h1 : a⁻¹ * n * a ∈ QQ Gs 0 := by
-      simpa using normalizes_pCoreOf (Gs 0) ((Gs 0).inv_mem ha.1) hn
+      simpa using HardMathSupport.Cooperstein.Proving.pCoreOf_two_conj_mem (Gs 0) ((Gs 0).inv_mem ha.1) hn
     have h2 : b⁻¹ * (a⁻¹ * n * a) * b ∈ QQ Gs 1 := by
-      simpa using normalizes_pCoreOf (Gs 1) ((Gs 1).inv_mem hb.1) (h01 h1)
+      simpa using HardMathSupport.Cooperstein.Proving.pCoreOf_two_conj_mem (Gs 1) ((Gs 1).inv_mem hb.1) (h01 h1)
     have h3 : b⁻¹ * (a⁻¹ * n * a) * b ∈ Gs 0 ⊓ Gs 2 := TT_le_inf 0 2 (QQ_le_TT hD 1 h2)
     have e : (a * b * c)⁻¹ * n * (a * b * c) = c⁻¹ * (b⁻¹ * (a⁻¹ * n * a) * b) * c := by group
     rw [e]

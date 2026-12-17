@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.OddSelectorSL
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTILinearSocleField
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -28,16 +30,6 @@ theorem finite_mulAut_projectiveSL {k : Type*} [Field k] [Finite k] (m : ℕ) :
     Finite (MulAut (projectiveSL m k)) :=
   Finite.of_injective (fun χ : MulAut (projectiveSL m k) => (χ : projectiveSL m k → _))
     (fun _ _ h => MulEquiv.ext (congrFun h))
-
-theorem map_conj_inv_map_conj {G : Type*} [Group G] (χ : G) (X : Subgroup G) :
-    (X.map (MulAut.conj χ⁻¹).toMonoidHom).map (MulAut.conj χ).toMonoidHom = X := by
-  rw [Subgroup.map_map]
-  have hid : (MulAut.conj χ).toMonoidHom.comp (MulAut.conj χ⁻¹).toMonoidHom = MonoidHom.id _ :=
-    MonoidHom.ext fun x => by
-      simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
-        MonoidHom.id_apply]
-      group
-  rw [hid, Subgroup.map_id]
 
 variable {A : Type} [Group A] {a : A} {L : Subgroup A}
 
@@ -86,7 +78,7 @@ theorem field_case_false (ha : orderOf a = 2) {m ℓ e : ℕ} (hm : 3 ≤ m) (h�
   have hNsimple : IsSimpleGroup N := e₁.symm.isSimpleGroup
   have hL₀eq : L₀ = N := eq_of_isComponentOf_simple hNsimple hL₀N
   have hLimg : L.map ρ = N.map (MulAut.conj χ).toMonoidHom := by
-    rw [← hL₀eq, hL₀def, map_conj_inv_map_conj]
+    rw [← hL₀eq, hL₀def, map_conj_map_conj_inv_self]
   have eL : L ≃* projectiveSL m (fixedField k σ) :=
     ((L.equivMapOfInjective ρ hinj).trans ((MulEquiv.subgroupCongr hLimg).trans
       ((N.equivMapOfInjective _ (MulAut.conj χ).injective).symm))).trans e₁.symm

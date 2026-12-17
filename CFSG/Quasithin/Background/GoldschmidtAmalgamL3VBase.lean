@@ -79,7 +79,7 @@ theorem stab_le_normalizer_Vn (n : ℕ) (x : CosetGeom (A ⊔ B) A B) :
     stab x ≤ Subgroup.normalizer (Vn V n x : Set D) := by
   intro y hy
   obtain ⟨hyG, hyx⟩ := mem_stab.mp hy
-  apply mem_normalizer_of_conjSub_eq
+  apply SBc13.mem_normalizer_of_conjSub_eq_self
   have := h.conjSub_Vn (⟨y, hyG⟩ : ↥(A ⊔ B)) n x
   rw [hyx] at this
   exact this

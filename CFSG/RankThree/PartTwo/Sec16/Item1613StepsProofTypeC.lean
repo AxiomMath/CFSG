@@ -120,7 +120,7 @@ theorem kS1613TypeC :
       · exact absurd ho hev
     obtain ⟨T, hWT, hT1⟩ :=
       CFSG.SignalizerFunctor.Helpers.normalized_subgroup_invariant_sylow_nontrivial
-        3 2 Nat.prime_three Nat.prime_two W X (isPGroup_three_of_isElemAbelian hWab) hWX hX3 h2X
+        3 2 Nat.prime_three Nat.prime_two W X (LocalAnalysis.GLTheoremA.H1017.isPGroup_of_elemAbelian3' hWab) hWX hX3 h2X
     have h4 := CFSG.RankThree.Theta.le_localRank_of_le_normalizer (q := 3) (k := 4)
       (by norm_num) hT1 (T.isPGroup.map _) hWab.1 hWab.2 (by rw [hW81]; norm_num) hWT
     have h3 := h.toTheoremFourHyp.localRank_three

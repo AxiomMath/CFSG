@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SimsG4OrthUPrim
 public import Mathlib.LinearAlgebra.Semisimple
 import Mathlib.Algebra.Group.Pi.Units
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -137,7 +138,7 @@ theorem isImprimitiveOnV_or_injective [FiniteDimensional K W] (G₀ : Subgroup (
         ext x
         simp
       have := m.isMaximal
-      refine ⟨⟨m.asIdeal.comap ψ, Ideal.comap_isMaximal_of_surjective ψ hψsurj⟩, ?_⟩
+      refine ⟨⟨m.asIdeal.comap ψ, Ideal.comap_isMaximal_of_surjective (ψ : E →+* E) hψsurj⟩, ?_⟩
       ext w
       rw [Submodule.mem_map_equiv, hA, hA]
       constructor
@@ -156,10 +157,6 @@ theorem isImprimitiveOnV_or_injective [FiniteDimensional K W] (G₀ : Subgroup (
 end Decomp
 
 section Abel
-
-theorem coe_pow_end (c : W ≃ₗ[K] W) (n : ℕ) :
-    ((c ^ n : W ≃ₗ[K] W) : Module.End K W) = (c : Module.End K W) ^ n :=
-  map_pow (LinearEquiv.automorphismGroup.toLinearMapMonoidHom (R := K) (M := W)) c n
 
 theorem isSemisimple_of_natCast_orderOf_ne_zero {c : W ≃ₗ[K] W}
     (hc : ((orderOf c : ℕ) : K) ≠ 0) :
@@ -253,7 +250,7 @@ theorem false_of_abelian_odd_normal (hdim : 2 < Module.finrank K W)
       refine ⟨c y, ?_⟩
       rw [← hy]
       have hdcy : d (c y) = c (d y) := LinearEquiv.congr_fun hdc y
-      simp only [LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, map_sub, hdcy]
+      simp only [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, map_sub, hdcy]
     obtain ⟨μ, hμ⟩ := hv ⟨_, hcv⟩
     have hμ' : c v = μ • (v : W) := by
       have := congrArg Subtype.val hμ

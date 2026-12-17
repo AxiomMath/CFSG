@@ -5,6 +5,7 @@ public import CFSG.LieType.Universal.Spin.Forms
 public import CFSG.ClassicalGroups.Orthogonal.Derived
 public import CFSG.ClassicalGroups.Orthogonal.Matrix
 import CFSG.ClassicalGroups.Orthogonal.StatedOmegaOddOrder
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -115,16 +116,16 @@ theorem exists_mem_orthogonalGroup_apply_eq_of_map_eq {V : Type*} [AddCommGroup 
     have h1 : reflect Q (u + w) u = -w := by
       rw [reflect_apply hs]
       have : polar Q (u + w) u = Q (u + w) := by
-        rw [polar_add_left, polar_self_eq_two_mul, polar_comm Q w u, hQs]
+        rw [polar_add_left, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, polar_comm Q w u, hQs]
       rw [this, div_self hs, one_smul]
       abel
-    rw [mul_apply_eq_comp, h1, map_neg, reflect_apply hw, polar_self_eq_two_mul,
+    rw [mul_apply_eq_comp, h1, map_neg, reflect_apply hw, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq,
       mul_div_assoc, div_self hw, mul_one]
     module
   · refine ⟨reflect Q (u - w), reflect_mem_orthogonalGroup Q _, ?_⟩
     rw [reflect_apply hd]
     have : polar Q (u - w) u = Q (u - w) := by
-      rw [polar_sub_left, polar_self_eq_two_mul, polar_comm Q w u, hQd]
+      rw [polar_sub_left, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, polar_comm Q w u, hQd]
     rw [this, div_self hd, one_smul]
     abel
 

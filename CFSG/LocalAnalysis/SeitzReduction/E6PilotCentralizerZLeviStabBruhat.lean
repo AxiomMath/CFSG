@@ -152,7 +152,7 @@ theorem exists_zBruhat_factors [CharP K 2] {g : ModGL .E6 K} (hg : g ∈ adjoint
       _ = _ := key
   obtain ⟨⟨cL, eL, hcL⟩, -⟩ :=
     rootSpan_zNegLeviRoots_le_zInvSubgroup (K := K) hv' zCoeff zInvNeg_zCoeff
-  have hbB : h * u ∈ borelGroup .E6 K := mul_mem (mem_sup_left hh) (mem_sup_right hu)
+  have hbB : h * u ∈ borelGroup .E6 K := mul_mem (Subgroup.mem_sup_left hh) (Subgroup.mem_sup_right hu)
   obtain ⟨-, ⟨cR, eR, hcR⟩⟩ := borelGroup_le_zInvSubgroup_zInvB (K := K) hbB zCoeff zInvB_zCoeff
   rw [rootProd_zPsi_zCoeff] at eL eR
   have hE : rootProd .E6 K zPsi cL = rootProd .E6 K zPsi cR := by rw [← eL, ← eR, hv'eq]

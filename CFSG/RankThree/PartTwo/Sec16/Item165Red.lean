@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Y4CoreProofDefs
 public import CFSG.RankThree.PartTwo.Sec15.Item153PushProofTools
 public import CFSG.RankThree.PartTwo.Sec16.Item165StepsProofThree
 public import CFSG.RankThree.PartTwo.Sec16.Item165StepsProofU
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -264,7 +265,7 @@ theorem pCoreOf_two_deltaZero_le_delta (h : Sec17Std G A c L Y₀)
     le_pPrimeCoreOf hVX hXV hVcop
   have hRN : Subgroup.zpowers c ≤ Subgroup.normalizer (N : Set G) := by
     intro a ha
-    exact CFSG.GH74.GLS.Balance.SolvComp.mem_normalizer_commutator
+    exact mem_normalizer_commutator_of_mem
       (hRV ha) (Subgroup.le_normalizer ha)
   have hR3 : IsPGroup 3 (Subgroup.zpowers c) := by
     have hcard : Nat.card (Subgroup.zpowers c) = 3 :=

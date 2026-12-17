@@ -37,7 +37,7 @@ theorem exists_rootTorusSL2_eq_rootDiagUnit
     Int.mul_ediv_cancel _ (iform_self_pos_of_isRoot hβ).ne'
   rw [hexp] at h1
   have hne : rootVec τ K β ≠ 0 := by
-    rw [rootVec_eq_single_of_isRoot hβ]
+    rw [Chevalley.rootVec_eq_basisVec_of_isRoot hβ]
     exact Finsupp.single_ne_zero.2 one_ne_zero
   have h2 := smul_left_injective K hne h1
   refine Units.ext ?_

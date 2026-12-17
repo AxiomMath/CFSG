@@ -9,6 +9,7 @@ import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.GroupTheory.ABGLocalTools.OddOrderLocal
 public import CFSG.Quasithin.Background.F1Models
 public import CFSG.RankThree.PartTwo.Sec21.Item211ProofTransport
+import CFSG.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -25,36 +26,6 @@ theorem pCore_two_le_theta : CFSG.pCore 2 K ≤ aschbacherSolvableCore 3 K :=
   (solvable_prime_complement_core_characterization (H := K) Nat.prime_three).2.2.2.2.2.2 2
     Nat.prime_two (by norm_num)
 
-theorem nontrivial_of_isQuasisimple {Q : Type*} [Group Q] (hq : IsQuasisimple Q) :
-    Nontrivial Q := by
-  have : Nontrivial (Q ⧸ Subgroup.center Q) := hq.2.1.toNontrivial
-  exact (QuotientGroup.mk'_surjective (Subgroup.center Q)).nontrivial
-
-theorem exists_ne_comm_of_isQuasisimple {Q : Type*} [Group Q] (hq : IsQuasisimple Q) :
-    ∃ a b : Q, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := hq.2.2
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center Q) a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center Q) b
-  exact ⟨a, b, fun h => hab (by rw [← map_mul, ← map_mul, h])⟩
-
-theorem center_eq_bot_of_mulEquiv {P Q : Type*} [Group P] [Group Q] (e : P ≃* Q)
-    (h : Subgroup.center Q = ⊥) : Subgroup.center P = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hex : e x ∈ Subgroup.center Q := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    obtain ⟨y, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hx y]
-  rw [h, Subgroup.mem_bot] at hex
-  exact Subgroup.mem_bot.mpr ((map_eq_one_iff e e.injective).mp hex)
-
-theorem not_isSolvable_of_isQuasisimple {Q : Type*} [Group Q] (hq : IsQuasisimple Q) :
-    ¬ Group.IsSolvable Q := by
-  have := nontrivial_of_isQuasisimple hq
-  have := hq.1
-  exact Group.IsPerfect.not_isSolvable Q
-
 theorem theta_map_le_center (hq : IsQuasisimple (K ⧸ CFSG.pCore 2 K)) :
     (aschbacherSolvableCore 3 K).map (QuotientGroup.mk' (CFSG.pCore 2 K)) ≤
       Subgroup.center (K ⧸ CFSG.pCore 2 K) := by
@@ -69,7 +40,7 @@ theorem theta_map_le_center (hq : IsQuasisimple (K ⧸ CFSG.pCore 2 K)) :
       Group.isSolvable_of_surjective
         ((QuotientGroup.mk' (CFSG.pCore 2 K)).subgroupMap_surjective _)
     rw [htop] at hZs
-    exact not_isSolvable_of_isQuasisimple hq (Group.isSolvable_of_surjective
+    exact Sec11.fieldCent_not_isSolvable hq (Group.isSolvable_of_surjective
       (f := (Subgroup.topEquiv (G := K ⧸ CFSG.pCore 2 K)).toMonoidHom)
       (Subgroup.topEquiv (G := K ⧸ CFSG.pCore 2 K)).surjective)
   · exact hcen
@@ -136,7 +107,7 @@ theorem theta_eq_pCore_of_isLThreePi
   refine KFacts.KS14.ks18Mult_lThreePi (K ⧸ CFSG.pCore 2 K) _ hq.1 (theta_map_le_center hq)
     (coprime_six_card_theta_map hq) ?_
   obtain ⟨p, e, hp, he, hiso⟩ := hS
-  exact ⟨p, e, hp, he, Sec21.Item211Proof.isoLThreePi_of_mulEquiv
+  exact ⟨p, e, hp, he, Sec15.isoLThreePi_of_mulEquiv'
     (QuotientGroup.quotientQuotientEquivQuotient (CFSG.pCore 2 K) (aschbacherSolvableCore 3 K)
       pCore_two_le_theta).symm hiso⟩
 
@@ -237,7 +208,7 @@ theorem mem_pCoreOf_of_mem_theta {K : Subgroup G} {c : G}
     exact hker (hKp.commutator_eq_top ▸ Subgroup.mem_top _)
   change QuotientGroup.mk' (CFSG.pCore 2 K) ⟨c * k * c⁻¹ * k⁻¹, hmem ⟨k, hk⟩⟩ = 1 at hk1
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hk1
-  exact (Sec18.mem_pCore_iff_mem_pCoreOf _).mp hk1
+  exact (Sec15.Push153.mem_pCore_iff_mem_pCoreOf _).mp hk1
 
 end Central
 
@@ -307,12 +278,6 @@ section Surj
 
 variable {L J : Type} [Group L] [Group J] [Finite L] [Finite J]
 
-theorem isSolvable_of_isPGroup_two {P : Type*} [Group P] [Finite P] (hP : IsPGroup 2 P) :
-    Group.IsSolvable P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have := hP.isNilpotent
-  infer_instance
-
 omit [Finite L] in
 theorem comap_pCore_eq_of_surjective (ψ : L →* J) (hψ : Function.Surjective ψ)
     (hJ : IsQuasisimple J) (hL : IsSimpleGroup (L ⧸ CFSG.pCore 2 L)) :
@@ -348,7 +313,7 @@ theorem comap_pCore_eq_of_surjective (ψ : L →* J) (hψ : Function.Surjective 
       intro y
       obtain ⟨n, hn⟩ := (CFSG.pCore_isPGroup (p := 2) (G := J)) ⟨y, hJtop ▸ Subgroup.mem_top y⟩
       exact ⟨n, by simpa using congrArg Subtype.val hn⟩
-    exact not_isSolvable_of_isQuasisimple hJ (isSolvable_of_isPGroup_two hJ2)
+    exact Sec11.fieldCent_not_isSolvable hJ (s12_isSolvable_of_isPGroup_two hJ2)
 
 noncomputable def quotientPCoreEquiv (ψ : L →* J) (hψ : Function.Surjective ψ)
     (hJ : IsQuasisimple J) (hL : IsSimpleGroup (L ⧸ CFSG.pCore 2 L)) :
@@ -358,18 +323,6 @@ noncomputable def quotientPCoreEquiv (ψ : L →* J) (hψ : Function.Surjective 
         QuotientGroup.ker_mk'])).trans
     (QuotientGroup.quotientKerEquivOfSurjective ((QuotientGroup.mk' (CFSG.pCore 2 J)).comp ψ)
       ((QuotientGroup.mk'_surjective _).comp hψ))
-
-theorem pCore_eq_bot_of_isSimpleGroup {Y : Type*} [Group Y] [Finite Y] [IsSimpleGroup Y]
-    (hY : ∃ a b : Y, a * b ≠ b * a) : CFSG.pCore 2 Y = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (CFSG.pCore 2 Y) with h | h
-  · exact h
-  · exfalso
-    have hY2 : IsPGroup 2 Y := by
-      intro y
-      obtain ⟨n, hn⟩ := (CFSG.pCore_isPGroup (p := 2) (G := Y)) ⟨y, h ▸ Subgroup.mem_top y⟩
-      exact ⟨n, by simpa using congrArg Subtype.val hn⟩
-    exact not_isSolvable_of_isQuasisimple (LocalCores.isQuasisimple_of_isSimpleGroup hY).1
-      (isSolvable_of_isPGroup_two hY2)
 
 end Surj
 

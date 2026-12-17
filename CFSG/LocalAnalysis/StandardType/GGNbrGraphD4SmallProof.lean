@@ -203,7 +203,7 @@ theorem ggNbrGraphD4SmallInput_of_odd (hKG : GGD4FieldFixLocalOddInput)
     obtain ⟨E, W, hE, hE81, hEφ, hW2, hW1, hWφ, hWE⟩ := hFT hs hna _ hφ3 hnI hIF
     have h6 := NbrGraphD4Small.le_twoLocalRank_of_fix (k := 4) hperf hZ2
       (L45RankX.conj_injective_of_simple hs hna) (hN hb₁) hb₁3 hnI inf_le_right hDc hj
-      (fun d hd => mul_comm_of_isElemAbelian hBs hb₁ hd.1) hE (by rw [hE81]; norm_num) hEφ hW2
+      (fun d hd => Open.IsElemAbelian.comm hBs hb₁ hd.1) hE (by rw [hE81]; norm_num) hEφ hW2
       hW1 hWφ hWE
     omega
   ·
@@ -218,7 +218,7 @@ theorem ggNbrGraphD4SmallInput_of_odd (hKG : GGD4FieldFixLocalOddInput)
     obtain ⟨E, w, hE, hE27, hEφ, hw2, hw1, hwφ, hwE⟩ := hFix hs hna _ hφ3 hnI hIF
     have h5' := L45KG.five_le_twoLocalRank_of_fix hperf hZ2
       (L45RankX.conj_injective_of_simple hs hna) (hN hb₁) hb₁3 hnI hyK hy3 hy1
-      (mul_comm_of_isElemAbelian hBs hb₁ hyBs) hE hE27 hEφ hw2 hw1 hwφ hwE
+      (Open.IsElemAbelian.comm hBs hb₁ hyBs) hE hE27 hEφ hw2 hw1 hwφ hwE
     omega
 
 theorem ggNbrGraphD4OddInput_of_cent (hKG : GGD4FieldFixLocalOddInput)
@@ -258,7 +258,7 @@ theorem ggNbrGraphD4OddInput_of_cent (hKG : GGD4FieldFixLocalOddInput)
     obtain ⟨E, w, hE, hE27, hEφ, hw2, hw1, hwφ, hwE⟩ := hFix hs hna _ hφ3 hnI hIF
     obtain ⟨hW2, hW1, hWφ, hWE⟩ := zpowers_facts hw2 hw1 hwφ hwE
     have h6 := NbrGraphD4Small.le_twoLocalRank_of_fix (k := 3) hperf hZ2 hinj (hN hb₁) hb₁3 hnI
-      inf_le_right hDc hj (fun d hd => mul_comm_of_isElemAbelian hBs hb₁ hd.1) hE
+      inf_le_right hDc hj (fun d hd => Open.IsElemAbelian.comm hBs hb₁ hd.1) hE
       (by rw [hE27]; norm_num) hEφ hW2 hW1 hWφ hWE
     omega
   ·

@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BridgeParts
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55Lift55Aux
 import CFSG.GH74.GLS.Stage2.Local.P34Perf
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_5
 
 public section
 
@@ -27,11 +31,6 @@ theorem card_components_le_four_of_no_three
     (Fintype.two_lt_card_iff (α := {K : Subgroup M // IsComponent K})).1 (by omega)
   exact h3 a.1 b.1 c.1 a.2 b.2 c.2 (fun h => hab (Subtype.ext h)) (fun h => hac (Subtype.ext h))
     (fun h => hbc (Subtype.ext h))
-
-theorem fittingSubgroup_le_pCore_two (hO : pPrimeCore 2 M = ⊥) :
-    fittingSubgroup M ≤ pCore 2 M :=
-  le_sSup ⟨fittingSubgroup_normal,
-    isPGroup_of_nilpotent_normal _ fittingSubgroup_normal inferInstance hO⟩
 
 end Lift55Aux
 
@@ -78,7 +77,7 @@ theorem exists_component_moved {M : Type} [Group M] [Finite M] (hSch : P34.GHSch
       exact absurd (hbot _ hUL h (commutator_mem_commutator hl (mem_zpowers g))) hlg
     · exact h
   have hFg : fittingSubgroup M ≤ centralizer ({g} : Set M) :=
-    (Lift55Aux.fittingSubgroup_le_pCore_two hO).trans hgO
+    (L53.fitting_le_pCore_two hO).trans hgO
   have hUF : ⁅⁅L, zpowers g⁆, fittingSubgroup M⁆ = ⊥ :=
     Lift55Aux.commutator_commutator_zpowers_eq_bot le_normalizer_of_normal hFg
   obtain ⟨L₁, ⟨hL₁U, hLL₁, hgL₁, hL₁top⟩, hL₁⟩ :=
@@ -86,11 +85,11 @@ theorem exists_component_moved {M : Type} [Group M] [Finite M] (hSch : P34.GHSch
       (fun X => X ≤ ⁅L, zpowers g⁆ ∧ L ≤ normalizer (X : Set M) ∧ g ∈ normalizer (X : Set M) ∧
         (X.subgroupOf L).map φ = ⊤)
       (fun X ⟨hXU, hLX, hgX, hXtop⟩ => ⟨(commutator_le_self X).trans hXU,
-        fun x hx => Lift55Aux.mem_normalizer_commutator (hLX hx) (hLX hx),
-        Lift55Aux.mem_normalizer_commutator hgX hgX, by
+        fun x hx => mem_normalizer_commutator' (hLX hx) (hLX hx),
+        mem_normalizer_commutator' hgX hgX, by
           rw [Lift55Aux.commutator_subgroupOf_of_le (hXU.trans hUL) (hXU.trans hUL),
             map_commutator, hXtop]
-          exact Lift55Aux.commutator_top_eq_top hnab⟩)
+          exact SignalizerFunctorTheorem.IsSectionOf.commutator_eq_top_of_simple hnab⟩)
       ⟨le_rfl, hLU, hgU, hUtop⟩
   have hL₁L : L₁ ≤ L := hL₁U.trans hUL
   have hL₁perf : Group.IsPerfect ↥L₁ := isPerfect_iff.mpr hL₁

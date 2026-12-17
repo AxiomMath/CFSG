@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.Misc.PermFuseSound
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourActionData
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourCertificate
+import CFSG.Certificates.Kernel.LocalQTPermSound
 
 public section
 
@@ -17,13 +18,10 @@ open CFSG.KC.Enum (pcomp pidn)
 open CFSG.ComponentClassification.PSL3Four
 open CertificateChecks.KernelMisc.SylCent (GC hGC hw hn enc S_eq)
 
-theorem hGS : ∀ j < [g₁, g₂, g₃].length, GC j = wcode 6 ([g₁, g₂, g₃].getD j 1) :=
-  CertificateChecks.KernelMisc.SylCent.hGS
-
 theorem s_elt {W : ℕ → List ℕ} {C : ℕ → ℕ} {j : ℕ} (h : wWordAt 42 6 GC 3 W C j = true) :
     ∃ s ∈ S, wcode 6 s = C j := by
-  obtain ⟨h1, h2⟩ := andB_eq_true h
-  obtain ⟨p, hp, hpc⟩ := wword_mem hw hn [g₁, g₂, g₃] hGS h1
+  obtain ⟨h1, h2⟩ := Mat3.andB_true3 h
+  obtain ⟨p, hp, hpc⟩ := wword_mem hw hn [g₁, g₂, g₃] CertificateChecks.KernelMisc.SylCent.hGS h1
   exact ⟨p, S_eq ▸ hp, hpc.trans (Nat.eq_of_beq_eq_true h2)⟩
 
 theorem fuse_of (hS : Nat.card S = 20160) (r : Perm (Fin 42)) {R0 M N : ℕ} (hR : wcode 6 r = R0)
@@ -62,7 +60,7 @@ theorem fuse_of (hS : Nat.card S = 20160) (r : Perm (Fin 42)) {R0 M N : ℕ} (hR
     rcases hg with rfl | rfl
     · exact ⟨hkS 0 (by norm_num), Subgroup.mem_centralizer_singleton_iff.2 (hkr 0 (by norm_num))⟩
     · exact ⟨hkS 1 (by norm_num), Subgroup.mem_centralizer_singleton_iff.2 (hkr 1 (by norm_num))⟩
-  have hot' := orb_tree CertificateChecks.KernelMisc.SylCent.hw' (by norm_num) [g₁, g₂, g₃] r hGS (hR ▸ (allN_iff _ _).1 hot)
+  have hot' := orb_tree CertificateChecks.KernelMisc.SylCent.hw' (by norm_num) [g₁, g₂, g₃] r CertificateChecks.KernelMisc.SylCent.hGS (hR ▸ (allN_iff _ _).1 hot)
   choose! tE htS htC using hot'
   have hdist := sort_distinct ((allN_iff _ _).1 hos)
   have hle := card_mul_cent_le S r N tE (fun k hk => S_eq ▸ htS k hk) fun i hi j hj h => by
@@ -81,7 +79,7 @@ theorem fuse_of (hS : Nat.card S = 20160) (r : Perm (Fin 42)) {R0 M N : ℕ} (hR
     exact ⟨hcS, Subgroup.mem_centralizer_singleton_iff.2 hcr⟩
   obtain ⟨k, hkM, hck⟩ := hcomplete c hcK
   have hfk := (allN_iff _ _).1 hf k hkM
-  rw [fuseAt, letB_eq] at hfk
+  rw [fuseAt, CFSG.KC.Misc.E6Std.letB_eq'] at hfk
   have hinv : CFSG.KC.Ord.andB (Nat.beq (pcomp 42 6 (mask 6) (E k) (E k)) (pidn 42 6))
       (notB (Nat.beq (E k) (pidn 42 6))) = true := by
     rw [← hck, ← enc.enc_mul, hc2, enc.enc_one, Nat.beq_refl]
@@ -91,7 +89,7 @@ theorem fuse_of (hS : Nat.card S = 20160) (r : Perm (Fin 42)) {R0 M N : ℕ} (hR
       exact hc1 (enc.inj ((Nat.eq_of_beq_eq_true h).trans enc.enc_one.symm))
     rw [this]
     rfl
-  obtain ⟨hw', he⟩ := andB_eq_true (impB_eq_true hfk hinv)
+  obtain ⟨hw', he⟩ := Mat3.andB_true3 (CFSG.KC.LQT.PH.impB_true hfk hinv)
   obtain ⟨s, hsS, hsc⟩ := s_elt hw'
   refine ⟨s, hsS, enc.inj ?_⟩
   rw [enc.enc_mul, enc.enc_mul, enc.enc_mul, hsc, hR, hck]
@@ -103,7 +101,6 @@ theorem hr₄ : wcode 6 r₄ = pcomp 42 6 (mask 6) (GC 4) (GC 5) := by
   rw [r₄, enc.enc_mul, ← hr₂, ← hr₃]
   rfl
 
-open Certificates in
 open CFSG.ComponentClassification.PSL3Four in
 theorem facts : Nat.card S = 20160 → ∀ r ∈ [r₂, r₃, r₄], ∀ c ∈ S, c * r = r * c → c * c = 1 →
     ∃ s ∈ S, s * r = r * c * s := by

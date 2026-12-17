@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.NonLocalExc.ChevalleyG2F4
 public import CFSG.LieType.Ree.ShortRepresentation
+import CFSG.Shared.LieType.Simplicity.Exceptional
 
 public section
 

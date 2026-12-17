@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.KGroups.Generic3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -61,7 +64,7 @@ theorem exists_kappa {K G : Type*} [Group K] [Group G] (ε : K →* G) (Z : Subg
       (∀ x ∈ S, κ x (x ^ 2) = 0) ∧
       (∀ y ∈ E, y ≠ 1 → ∃ x ∈ S, κ x y ≠ 0) := by
   classical
-  obtain ⟨z0, hz0Z, hz01, hZe⟩ := exists_unique_ne_one_of_card_two Z hZcard
+  obtain ⟨z0, hz0Z, hz01, hZe⟩ := exists_pair_of_card_two Z hZcard
   have hZsq : ∀ z ∈ Z, z * z = 1 := fun z hz => by
     rw [← pow_two]; exact sq_eq_one_of_card_two Z hZcard z hz
   let ζ : K → ZMod 2 := fun z => if z = 1 then 0 else 1
@@ -176,9 +179,6 @@ variable {G : Type*} [Group G]
 @[expose, reducible] def CycMat (q : (Fin 3 → ZMod 2) → (Fin 3 → ZMod 2))
     (u : Fin 3 → Fin 3 → ZMod 2) : Prop :=
   ∀ a : Fin 3 → ZMod 2, ∑ i, ∑ j, a i * q a j * u i j = 0
-
-theorem zmod2_self (a : ZMod 2) (h : a = a + a) : a = 0 := by
-  revert a; decide
 
 variable {S E : Subgroup G} {κ : G → G → ZMod 2}
 

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneD4Blk
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOPcCore
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneD4Tri
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOPairNorm
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public noncomputable section
 
@@ -15,8 +16,7 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalPointAction (Points pointM
   exists_eq_pointMk)
 open CFSG.ComponentClassification.Burgoyne.Proj
 open CFSG.ComponentClassification.Burgoyne.O
-open CFSG.ComponentClassification.Burgoyne.PSL (signMat signMat_mul_self reflGL rotGL
-  mul_conj_mul_inv)
+open CFSG.ComponentClassification.Burgoyne.PSL (signMat signMat_mul_self reflGL rotGL)
 open scoped commutatorElement
 
 variable {K : Type} [Field K]
@@ -177,7 +177,7 @@ theorem pc_ns_false [Finite K] (hK : ringChar K ≠ 2) {c : K} (hc : ¬ IsSquare
   have hW := pc_ns_ts hR hαβ
   have hA2 : (g.val.left : Matrix (Fin (2 * 4)) (Fin (2 * 4)) K) * g.val.left = c • 1 := by
     rw [hgA, blkDiag_eq, blkDiagF_mul, jMat_mul_self, ← blkDiag_eq (c • 1), blkDiag_smul,
-      blkDiag_one']
+      O.blkDiag_one]
   refine tri_false_of_ts h hg1 rfl hW ?_ (fun v hv l => no_eigen_of_sq hA2 hc hv l)
   have hle : subPerm g.val.left (LinearMap.range (pcMap c α β)) ≤
       LinearMap.range (pcMap c α β) := by

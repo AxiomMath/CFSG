@@ -6,6 +6,9 @@ public import CFSG.RankThree.GF2n.Tim81.Sec4.NAbZPK
 public import CFSG.RankThree.GF2n.Tim81.Sec4.OrthExt
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.CentralizerLiftOfOddCenter
 public import CFSG.LocalAnalysis.EvenBN.Common.ProductSplit
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -67,7 +70,7 @@ private theorem commutator_zpowers_le_subgroupOfSubW {V H : Subgroup G}
   have hpi : piK V H ⟨b ^ k, hbkH⟩ = t ^ k := by
     have hz : (⟨b ^ k, hbkH⟩ : ↥H) = ⟨b, hb⟩ ^ k := Subtype.ext (by simp)
     rw [hz, map_zpow]
-  have hcases := CFSG.GorensteinWalter.zpow_eq_one_or_self_of_sq_eq_one_local ht2 k
+  have hcases := ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq ht2 k
   have hrep := repW_apply_piK_sub (hW := hW) ψ (⟨b ^ k, hbkH⟩ : ↥H) eW
   rw [hpi] at hrep
   have hg : ⁅e, b ^ k⁆ ∈ Tim79a.xOf V H := by
@@ -258,12 +261,12 @@ theorem conj_Pc_inf_M (h : RootHyp M V) (hS : Sec45Shape M V H h₀) :
       rw [hS.hH]
       exact Subgroup.mem_sup_right hxP
     have hxN : x ∈ Subgroup.normalizer (Pc M V : Set G) := h.toHyp.le_normalizer_Pc hxM
-    have hconjP : conjSubgroup x (Pc M V) = Pc M V := conjSubgroup_eq_self_iff.mpr hxN
+    have hconjP : conjSubgroup x (Pc M V) = Pc M V := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hxN
     have hxbarP : piK V H ⟨x, hxH⟩ ∈ imgK V H (conjSubgroup h₀ (Pc M V)) :=
       Subgroup.mem_map.mpr ⟨⟨x, hxH⟩, Subgroup.mem_subgroupOf.mpr hxP, rfl⟩
     have hxbarN : piK V H ⟨x, hxH⟩ ∈
         Subgroup.normalizer (imgK V H (Pc M V) : Set (HBar V H)) := by
-      rw [← conjSubgroup_eq_self_iff, ← imgK_conjSubgroup hxH hS.Pc_le, hconjP]
+      rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, ← imgK_conjSubgroup hxH hS.Pc_le, hconjP]
     have hbot := RootHyp.imgK_conj_inf_normalizer_eq_bot_of_sl2 h hS.Pc_le
       hS.hH hS.not_le ψ
     have hmem : piK V H ⟨x, hxH⟩ ∈ (⊥ : Subgroup (HBar V H)) := by
@@ -389,7 +392,7 @@ theorem exists_mem_eq_of_conj_le_xOf (h : RootHyp M V) (hS : Sec45Shape M V H h�
     (hk : conjSubgroup k V ≤ Tim79a.xOf V H) :
     ∃ y ∈ H, conjSubgroup k V = conjSubgroup y V := by
   classical
-  have hcard : Nat.card (conjSubgroup k V) = Nat.card V := card_conjSubgroup k V
+  have hcard : Nat.card (conjSubgroup k V) = Nat.card V := Stroth80.natCard_conjSubgroup k V
   have hne : conjSubgroup k V ≠ ⊥ := by
     intro hbot
     have h1 : Nat.card (conjSubgroup k V) = 1 := by rw [hbot]; simp
@@ -549,7 +552,7 @@ theorem exists_mem_xOf_inv_mul_mem_centralizer (h : RootHyp M V) (hS : Sec45Shap
     have hxKL : (x : G) ∈ kOf V H ⊔ L := by
       rw [hKL]
       exact x.2
-    obtain ⟨k, hk, l, hlL, hkl⟩ := exists_mul_of_mem_sup (V := kOf V H) (U := L)
+    obtain ⟨k, hk, l, hlL, hkl⟩ := exists_mul_of_sup (N := kOf V H) (H := L)
       (hL.trans (le_normalizer_kOf V H)) hxKL
     refine ⟨⟨l, hlL⟩, ?_⟩
     have hxe : (⟨x, x.2⟩ : ↥H) = ⟨k, kOf_le V H hk⟩ * ⟨l, hL hlL⟩ :=

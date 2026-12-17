@@ -21,27 +21,6 @@ variable {n w : Nat}
 @[expose] def wordP (g : Nat → Equiv.Perm (Fin n)) (L : List Nat) : Equiv.Perm (Fin n) :=
   (L.map (letP g)).prod
 
-theorem strictB_app' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem strictN_app' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem suzPrep_eq {w P : Nat} {g h : Equiv.Perm (Fin n)} (hg : PRep n w P g)
-    (hh : PRep n w P h) : g = h :=
-  Equiv.ext fun x => Fin.ext ((hg x).symm.trans (hh x))
-
-theorem suzPrep_permOK {w P Q : Nat} (h : permOK n w (mask w) (n * w) P Q = true) :
-    PRep n w P (CFSG.Monster.B.Co2.permOfArr n (unpack n w P)) ∧
-      PRep n w Q (CFSG.Monster.B.Co2.permOfArr n (unpack n w P))⁻¹ := by
-  have hr := CFSG.Monster.B.Co2.rep_permOfArr (isInvA_unpack h)
-  exact ⟨prep_of_rep hr.1, prep_of_rep hr.2⟩
-
-theorem suzPrep_inv {w P Q : Nat} {g : Equiv.Perm (Fin n)}
-    (h : permOK n w (mask w) (n * w) P Q = true) (hg : PRep n w P g) : PRep n w Q g⁻¹ := by
-  rw [suzPrep_eq hg (suzPrep_permOK h).1]
-  exact (suzPrep_permOK h).2
-
 theorem suzNotK_eq (b : Bool) : notK b = !b := by
   cases b <;> rfl
 
@@ -121,7 +100,7 @@ theorem chainK_parts {LR TR : Nat → Nat} (h : chainK n w LR TR = true) :
       pg w (mask w) (trK n (n * w) LR TR 2 c) 1 = 1 ∧
       rpos w (mask w) (n * w) (LR 2) (pg w (mask w) (trK n (n * w) LR TR 2 c) 2) = c) := by
   unfold chainK at h
-  rw [strictB_app'] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨h0, h1, h2, h3⟩ := (by simpa only [bAnd_iff] using h :
     allN 3 (fun i => Nat.beq (trK n (Nat.mul n w) LR TR i 0) (pidn n w)) = true ∧
     allN (rcnt (LR 0)) (fun a => Nat.beq (rpos w (mask w) (Nat.mul n w) (LR 0)
@@ -135,10 +114,10 @@ theorem chainK_parts {LR TR : Nat → Nat} (h : chainK n w LR TR = true) :
   refine ⟨fun i hi => Nat.eq_of_beq_eq_true (allN_spec h0 i hi),
     fun a ha => Nat.eq_of_beq_eq_true (allN_spec h1 a ha), fun b hb => ?_, fun c hc => ?_⟩
   · have e := allN_spec h2 b hb
-    rw [strictB_app', bAnd_iff] at e
+    rw [CFSG.KS.PF.strictB_eqP, bAnd_iff] at e
     exact ⟨Nat.eq_of_beq_eq_true e.1, Nat.eq_of_beq_eq_true e.2⟩
   · have e := allN_spec h3 c hc
-    rw [strictB_app', bAnd_iff, bAnd_iff] at e
+    rw [CFSG.KS.PF.strictB_eqP, bAnd_iff, bAnd_iff] at e
     exact ⟨Nat.eq_of_beq_eq_true e.1, Nat.eq_of_beq_eq_true e.2.1, Nat.eq_of_beq_eq_true e.2.2⟩
 
 theorem fixOK_sound {k : Nat} {G : Nat → Nat} {g : Nat → Equiv.Perm (Fin n)}
@@ -226,14 +205,14 @@ theorem centK_sound {LR TR TRI G : Nat → Nat} {k : Nat} {g : Nat → Equiv.Per
     rw [← hC ⟨2, by omega⟩]
     exact hc2'
   unfold centK at h
-  simp only [strictB_app', Nat.mul_eq, Nat.add_eq] at h
+  simp only [CFSG.KS.PF.strictB_eqP, Nat.mul_eq, Nat.add_eq] at h
   have hd := allN_spec h (a - lo) (by omega)
   have hla : lo + (a - lo) = a := by omega
   rw [hla, Nat.blt_eq.mpr ha] at hd
   have hc1K : cent1 n w LR TR TRI G k SV F1 F2 (trK n (n * w) LR TR 0 a)
       (triK n (n * w) LR TRI 0 a) = true := hd
   unfold cent1 at hc1K
-  simp only [strictB_app', Nat.mul_eq] at hc1K
+  simp only [CFSG.KS.PF.strictB_eqP, Nat.mul_eq] at hc1K
   have k1 := suzRecMem F1 hc1K (fun p r hr => by
     simp only [bAnd_iff] at hr
     exact hr.2.2) _ h1
@@ -244,7 +223,7 @@ theorem centK_sound {LR TR TRI G : Nat → Nat} {k : Nat} {g : Nat → Equiv.Per
       (triK n (n * w) LR TRI 0 a) (trK n (n * w) LR TR 1 b) (triK n (n * w) LR TRI 1 b)
       (pg w (mask w) (trK n (n * w) LR TR 0 a) 0) (τ ⟨1, by omega⟩ : Nat) = true := k1'
   unfold cent2 at hc2K
-  simp only [strictB_app', Nat.mul_eq] at hc2K
+  simp only [CFSG.KS.PF.strictB_eqP, Nat.mul_eq] at hc2K
   have k2 := suzRecMem F2 hc2K (fun p r hr => by
     simp only [bAnd_iff] at hr
     exact hr.2.2.2) _ h2
@@ -270,7 +249,7 @@ theorem centK_sound {LR TR TRI G : Nat → Nat} {k : Nat} {g : Nat → Equiv.Per
         (trK n (n * w) LR TR 1 b) (trK n (n * w) LR TR 2 c) (pg w (mask w) g 0))
         (pg w (mask w) g (pt3 w (trK n (n * w) LR TR 0 a) (trK n (n * w) LR TR 1 b)
           (trK n (n * w) LR TR 2 c) 0)))) = true := allN_iff.2 fun j hj => by
-      rw [strictB_app']
+      rw [CFSG.KS.PF.strictB_eqP]
       have eg : pg w (mask w) (G j) 0 = (g j ⟨0, h0⟩ : Nat) := hG j hj ⟨0, h0⟩
       have et : pt3 w (trK n (n * w) LR TR 0 a) (trK n (n * w) LR TR 1 b)
           (trK n (n * w) LR TR 2 c) 0 = (τ ⟨0, h0⟩ : Nat) := hpt ⟨0, h0⟩
@@ -283,11 +262,6 @@ theorem centK_sound {LR TR TRI G : Nat → Nat} {k : Nat} {g : Nat → Equiv.Per
   · have hmem := suzMemL_mem _ _ hm
     rwa [hp0] at hmem
 
-theorem suzNget_eq : ∀ (L : List Nat) (i : Nat), CFSG.KS.Mathieu.nget L i = L.getD i 0
-  | [], _ => rfl
-  | _ :: _, 0 => rfl
-  | _ :: L, i + 1 => suzNget_eq L i
-
 theorem suzLenL_eq : ∀ L : List Nat, lenL L = L.length
   | [] => rfl
   | _ :: L => congrArg Nat.succ (suzLenL_eq L)
@@ -296,7 +270,7 @@ theorem suzMkL (f : Nat → Nat) : ∀ (L : List Nat) (k : List Nat → Bool), m
   | [], _ => rfl
   | v :: L, k => by
     have e : mkL f (v :: L) k = strictB (f v) (fun s => mkL f L (fun R => k (s :: R))) := rfl
-    rw [e, strictB_app']
+    rw [e, CFSG.KS.PF.strictB_eqP]
     exact suzMkL f L (fun R => k (f v :: R))
 
 theorem suzEvW_cons {w P : Nat} {Ws : List Nat} {g h : Equiv.Perm (Fin n)} (hP : PRep n w P g)
@@ -380,7 +354,7 @@ theorem survK_sound {msift : Nat → Bool} {LR TR TRI : Nat → Nat} {T1 : Nat} 
     obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 hv
     obtain ⟨_, hP, -, -, -, hcode, -⟩ := hS1 i (by omega)
     refine ⟨_, ⟨i, by omega, hP⟩, ?_⟩
-    rw [suzNget_eq SV i, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi,
+    rw [PK.nget_eq SV i, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi,
       Option.getD_some] at hcode
     rw [← hcode, hP ⟨0, by omega⟩, hP ⟨1, by omega⟩, hP ⟨2, by omega⟩]
   · rintro s ⟨i, hi, hs⟩
@@ -439,7 +413,7 @@ theorem survK_sound {msift : Nat → Bool} {LR TR TRI : Nat → Nat} {T1 : Nat} 
           (by rw [mul_one, ← suzPrep_eq hs hP]; exact hss)
       rw [Finset.mem_coe, List.mem_toFinset, List.mem_map]
       refine ⟨CFSG.KS.Mathieu.nget LS i, List.mem_filter.2 ⟨?_, hsq⟩, (suzPrep_eq hs hP).symm⟩
-      rw [suzNget_eq, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega),
+      rw [PK.nget_eq, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega),
         Option.getD_some]
       exact List.getElem_mem _
     calc _ ≤ (↑(((LS.filter (sqB w)).map ρ).toFinset) : Set (Equiv.Perm (Fin n))).ncard :=
@@ -464,7 +438,7 @@ theorem suzPrep_ppow {w P : Nat} {g : Equiv.Perm (Fin n)} (hn : n < 16777216)
     have he : ppow n w (mask w) (pidn n w) P (e + 1) =
         pcomp n w (mask w) P (ppow n w (mask w) (pidn n w) P e) := by
       change strictN _ _ = _
-      rw [strictN_app']
+      rw [CFSG.KS.PF.strictN_eqP]
       rfl
     rw [he, pow_succ']
     exact prep_pcomp (by omega) hP (suzPrep_ppow hn hw hP e)
@@ -498,7 +472,7 @@ theorem suzPrep_wordK {Gi GiI : Nat → Nat} {g : Nat → Equiv.Perm (Fin n)} (h
     have e : wordK n w Gi GiI (c :: L) =
         pcomp n w (mask w) (letK n w Gi GiI c) (wordK n w Gi GiI L) := by
       change strictN _ _ = _
-      rw [strictN_app']
+      rw [CFSG.KS.PF.strictN_eqP]
       rfl
     rw [e]
     unfold wordP
@@ -525,7 +499,7 @@ theorem wordsK_sound {Gi GiI OW : Nat → Nat} {g : Nat → Equiv.Perm (Fin n)}
   have hzc : ∀ c ∈ zCode, c < 10 := by decide
   refine ⟨fun k hk => ?_, ?_⟩
   · have e := allN_spec hodd k hk
-    rw [strictB_app', bAnd_iff, bAnd_iff] at e
+    rw [CFSG.KS.PF.strictB_eqP, bAnd_iff, bAnd_iff] at e
     obtain ⟨e1, e2, e3⟩ := e
     rw [suzNgetL_eq] at e2
     have hP : PRep n w (OW k) (wordP g (oddCodes.getD k [])) := by
@@ -533,7 +507,7 @@ theorem wordsK_sound {Gi GiI OW : Nat → Nat} {g : Nat → Equiv.Perm (Fin n)}
       exact suzPrep_wordK hn hw hG hGI _ (hc k hk)
     refine ⟨e1, hP, ?_⟩
     have hpow := suzPrep_ppow hn hw hP (CFSG.KS.Mathieu.nget oddExps k)
-    rw [Nat.eq_of_beq_eq_true e3, suzNget_eq] at hpow
+    rw [Nat.eq_of_beq_eq_true e3, PK.nget_eq] at hpow
     exact (suzPrep_eq hpow (prep_pidn hn hw))
   · rw [Nat.eq_of_beq_eq_true hz]
     exact suzPrep_wordK hn hw hG hGI _ hzc
@@ -545,7 +519,7 @@ theorem rK_sound {OW G T : Nat → Nat} {cnt : Nat} (hn : n < 2 ^ 32)
       (∃ q < cnt, T q = OW 9) ∧
       ∀ j < 4, ∃ q < cnt, PRep n w (T q) (o 8 * (o (2 * j) * o (2 * j + 1)) * (o 8)⁻¹) := by
   unfold rK at h
-  rw [strictB_app'] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   simp only [bAnd_iff] at h
   obtain ⟨hp, hG, hz, hc⟩ := h
   have hwI := suzPrep_inv hp (hO 8 (by omega))
@@ -566,7 +540,7 @@ theorem hK_sound {msift : Nat → Bool} {HP T1 : Nat} {OW G GN : Nat → Nat} (h
       msift HP = true ∧ hp * t1 * hp⁻¹ = z ∧
       ∀ j < 5, PRep n w (GN j) (hp⁻¹ * (if j < 4 then r j else wg) * hp) := by
   unfold hK at h
-  rw [strictB_app'] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   simp only [bAnd_iff] at h
   obtain ⟨hc, hp, hm, hz', hG⟩ := h
   have hP := (suzPrep_permOK hp).1

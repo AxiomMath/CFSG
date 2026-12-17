@@ -15,9 +15,6 @@ section Abstract
 
 variable {G : Type*} [Group G]
 
-theorem conjSub_inv_conjSub (g : G) (A : Subgroup G) : conjSub g⁻¹ (conjSub g A) = A := by
-  simpa using conjSub_conjSub_inv g⁻¹ A
-
 theorem map_conjSub_hom (F : G →* G) (g : G) (B : Subgroup G) :
     (conjSub g B).map F = conjSub (F g) (B.map F) := by
   unfold conjSub
@@ -57,10 +54,10 @@ theorem exists_fixed_conj_pair_of_lang (F F₁ : G →* G) {A : Subgroup G} (hFA
     exact mul_mem (mul_mem (inv_mem hu₀) (hFA _ (mul_mem (mul_mem hu₀ hx) (inv_mem hu₀)))) hu₀
   have hUst : U.map F₁ = U := by
     have h := hstab V hFV
-    rwa [← hV, conjSub_inv_conjSub] at h
+    rwa [← hV, HardMathSupport.Foote.Coordinator.SplitFrame.Heis.conjSub_inv_conjSub] at h
   have hU'st : U'.map F₁ = U' := by
     have h := hstab V' hFV'
-    rwa [← hV', conjSub_inv_conjSub] at h
+    rwa [← hV', HardMathSupport.Foote.Coordinator.SplitFrame.Heis.conjSub_inv_conjSub] at h
   have hnorm : ∀ (T : Subgroup G), T.map F₁ = T → ∀ x ∈ Subgroup.normalizer (T : Set G),
       F₁ x ∈ Subgroup.normalizer (T : Set G) := by
     intro T hT x hx
@@ -88,7 +85,7 @@ theorem exists_fixed_conj_pair_of_lang (F F₁ : G →* G) {A : Subgroup G} (hFA
       _ = conjSub g⁻¹ (conjSub (F₁ g) (T.map F₁)) := by rw [hTst]
       _ = conjSub g⁻¹ ((conjSub g T).map F₁) := by rw [← map_conjSub_hom]
       _ = conjSub g⁻¹ (conjSub g T) := by rw [hgT, hgst]
-      _ = T := conjSub_inv_conjSub _ _
+      _ = T := HardMathSupport.Foote.Coordinator.SplitFrame.Heis.conjSub_inv_conjSub _ _
   have hc₁S : g⁻¹ * F₁ g ∈ A ⊓ Subgroup.normalizer (U : Set G) ⊓
       Subgroup.normalizer (U' : Set G) :=
     Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨mul_mem (inv_mem hg) hFgA,
@@ -114,13 +111,13 @@ theorem exists_fixed_conj_pair_of_lang (F F₁ : G →* G) {A : Subgroup G} (hFA
         = conjSub u₀ (conjSub g (conjSub z⁻¹ (conjSub u₀⁻¹ V))) := by
           rw [conjSub_mul, conjSub_mul, conjSub_mul]
       _ = conjSub u₀ (conjSub g U) := by
-          rw [← hV, conjSub_inv_conjSub, conjSub_eq_of_mem_normalizer (inv_mem hzU)]
+          rw [← hV, HardMathSupport.Foote.Coordinator.SplitFrame.Heis.conjSub_inv_conjSub, conjSub_eq_of_mem_normalizer (inv_mem hzU)]
       _ = V₁ := by rw [hgdef, conjSub_mul, hW, conjSub_conjSub_inv]
   · calc conjSub (u₀ * (g * z⁻¹) * u₀⁻¹) V'
         = conjSub u₀ (conjSub g (conjSub z⁻¹ (conjSub u₀⁻¹ V'))) := by
           rw [conjSub_mul, conjSub_mul, conjSub_mul]
       _ = conjSub u₀ (conjSub g U') := by
-          rw [← hV', conjSub_inv_conjSub, conjSub_eq_of_mem_normalizer (inv_mem hzU')]
+          rw [← hV', HardMathSupport.Foote.Coordinator.SplitFrame.Heis.conjSub_inv_conjSub, conjSub_eq_of_mem_normalizer (inv_mem hzU')]
       _ = V₁' := by rw [hgdef, conjSub_mul, hW', conjSub_conjSub_inv]
 
 end Abstract

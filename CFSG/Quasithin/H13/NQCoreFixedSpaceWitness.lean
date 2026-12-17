@@ -8,6 +8,8 @@ public import CFSG.Quasithin.Background.D15Chief
 public import CFSG.Quasithin.H13.NQBlockTwoPrimeCapture
 public import CFSG.Quasithin.H13.NQCoreFixedSpaceStmt
 public import CFSG.Quasithin.H13.NQCoreFixedSpaceThreeFree
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -51,7 +53,7 @@ theorem stmtSolvableFixedSpaceWitness_of (hle1 : StmtCoreContainedAtMostOneNonce
   have hfinV : Finite (Additive ↥V) := inferInstanceAs (Finite ↥V)
   have : FiniteDimensional (ZMod 2) (Additive ↥V) := Module.Finite.of_finite
   have : Finite (LinearMap.GeneralLinearGroup (ZMod 2) (Additive ↥V)) :=
-    SteinbergBQ.finite_generalLinearGroup
+    ComponentClassification.BMCase.finite_generalLinearGroup
   have hΓT : (T.subgroupOf F).map (conjGL V) ≤ (conjGL V).range := map_le_range _ _
   have hG1 : ∀ A ≤ (T.subgroupOf F).map (conjGL V), A ≠ ⊥ → IsElementaryAbelian 2 ↥A →
       Nat.card A ^ 1 * Nat.card (glFixedSpace A) < Nat.card (Additive ↥V) :=
@@ -126,7 +128,7 @@ theorem stmtSolvableFixedSpaceWitness_of (hle1 : StmtCoreContainedAtMostOneNonce
   have hTnt : Nontrivial ↥T :=
     (nontrivial_iff_ne_bot T).mpr fun h => hVg1 (le_bot_iff.mp (h ▸ hVT))
   have hJne : elemThompsonIn 2 T ≠ ⊥ := fun h =>
-    NQBlock.elemThompson_two_ne_bot hT.1
+    CGT.PushingUp.elemThompson_ne_bot_two hT.1
       ((map_eq_bot_iff_of_injective _ T.subtype_injective).mp h)
   have hFR : F ≤ normalizer (R : Set G) :=
     (normal_subgroupOf_iff_le_normalizer (hRT.trans hTF)).mp hRn
@@ -271,7 +273,7 @@ theorem stmtSolvableFixedSpaceWitness_of (hle1 : StmtCoreContainedAtMostOneNonce
       exact map_mono h)
     obtain ⟨g, -, -, -, -, hAT, hAN, -, hA1, hAe, -, d, r, hd, hr, hdr⟩ :=
       SteinbergCF.solvable_minimal_parabolic_outside_core_seed_cubic_witness hHsolv
-        (EscapingLocal.isCharacteristicP_of_charTwo hHchar) Ts hTn hM' hTsM' huniq (V := VH)
+        (Ch3E213M.isCharacteristicP_of_charTwo hHchar) Ts hTn hM' hTsM' huniq (V := VH)
         hVHT hTsVH hVHQ
     exact exists_witness_of_autOn V hTF hVHmap hAT hAN hA1 hAe hd hr hdr
 

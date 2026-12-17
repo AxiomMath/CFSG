@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowL62
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherL72
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 

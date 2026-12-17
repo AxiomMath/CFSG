@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E6FieldU3Spec
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E6FieldU3Std
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.E6Cent
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -82,7 +84,7 @@ theorem fieldAutU_of_threeCentral_component {Q : Type} [Group Q] [Finite Q] {a :
   have hT' : GLAPComponent 3 (Subgroup.centralizer ({D.z0 hω'} : Set ↥D.S.Γ))
       (p.range.map Θ.toMonoidHom) := by
     have h1 := CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv Nat.prime_three Θ hT
-    rw [CFSG.HardMathSupport.Dickson.I271.map_centralizer_singleton, hΘz] at h1
+    rw [lmap_centralizer, hΘz] at h1
     exact h1
   obtain ⟨k, hk⟩ := D.exists_Rc_eq_of_glaPComponent hω' hT'
   let q : G →* ModGL Tag.E6 L := D.S.Γ.subtype.comp (Θ.toMonoidHom.comp p)
@@ -111,7 +113,7 @@ theorem fieldAutU_of_threeCentral_component {Q : Type} [Group Q] [Finite Q] {a :
     rw [MonoidHom.mem_ker] at hg ⊢
     exact congrArg Subtype.val hg)
   have hG : CFSG.Open.IsQuasisimple G :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple
+    LocalAnalysis.GLTheoremA.T263.DX.open_of_native
       (CFSG.HardMathSupport.Solomon.Coordinator.isQuasisimple_of_central_cover qR hqRsurj hGp
         hqRker (D.rationalComponent_quasisimple_lie hω' k).1)
   exact Std8.fieldAutU_of_hom D hω' k η' hζ hζη h' hG q hrange hqker α hα3 hqα
@@ -139,7 +141,7 @@ theorem e6_fieldAut_on_u3_component {X : Type} [Group X] [Finite X] {K B J : Sub
         Subgroup.center ↥(J.subgroupOf (Subgroup.centralizer ({y} : Set X)))) φ := by
   classical
   set C : Subgroup X := Subgroup.centralizer ({y} : Set X) with hC
-  have hBC : B ≤ C := le_centralizer_of_elemAbelian hBel hy
+  have hBC : B ≤ C := RankThree.PartTwo.Sec21.Item211Res2Proof.le_centralizer_of_mem hBel hy
   have hxC : x ∈ C := hBC hx
   have hJK : J ≤ K := hJ.1.trans inf_le_left
   have hJC : J ≤ C := hJ.1.trans inf_le_right
@@ -166,7 +168,7 @@ theorem e6_fieldAut_on_u3_component {X : Type} [Group X] [Finite X] {K B J : Sub
         simp [MulAut.conj_apply, MulAut.mul_apply]
       rw [h1, hcomm]
       group
-    exact conj_inj_of_center_bot (center_quot_eq_bot hKq) hconj
+    exact conj_inj_of_center_bot (LocalAnalysis.GLTheoremA.Y10F.center_centerQuot_eq_bot hKq) hconj
   set J' : Subgroup ↥C := J.subgroupOf C with hJ'
   let x' : ↥C := ⟨x, hxC⟩
   have hx'N : x' ∈ Subgroup.normalizer (J' : Set ↥C) := by
@@ -219,7 +221,7 @@ theorem e6_fieldAut_on_u3_component {X : Type} [Group X] [Finite X] {K B J : Sub
     have hJ₁ := glaPComponent_fixSubgroup Nat.prime_three hyN hJ
     have hJ₂ := glaPComponent_map_fixSubgroup π hker (K.normalizerMonoidHom ⟨y, hyN⟩)
       (actHom K ⟨y, hyN⟩) (fun k => (actHom_mk K ⟨y, hyN⟩ k).symm) hπs Nat.prime_three hJ₁
-    rw [hyz, fixSubgroup_conj_eq_centralizer_e6] at hJ₂
+    rw [hyz, b3Lie_fixSubgroup_conj] at hJ₂
     rw [hrange]
     exact hJ₂
   have hJperf : Group.IsPerfect ↥J := Subgroup.isPerfect_iff.2 (glaPComponent_perfect hJ)

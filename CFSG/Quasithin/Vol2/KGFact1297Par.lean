@@ -31,10 +31,6 @@ theorem flagStabilizer_inf (I J : Set ℕ) :
   · intro h
     exact ⟨fun i hi => h i (Or.inl hi), fun i hi => h i (Or.inr hi)⟩
 
-theorem flagStabilizer_anti {I J : Set ℕ} (h : I ⊆ J) :
-    flagStabilizer n K J ≤ flagStabilizer n K I :=
-  fun _ hg => mem_flagStabilizer.2 fun i hi => mem_flagStabilizer.1 hg i (h hi)
-
 theorem subset_of_flagStabilizer_le {I J : Set ℕ} (hI : ∀ i ∈ I, 1 ≤ i ∧ i < n)
     (h : flagStabilizer n K J ≤ flagStabilizer n K I) : I ⊆ J := by
   intro i hi
@@ -45,8 +41,8 @@ theorem subset_of_flagStabilizer_le {I J : Set ℕ} (hI : ∀ i ∈ I, 1 ≤ i �
 
 theorem flagStabilizer_sup (I J : Set ℕ) :
     flagStabilizer n K I ⊔ flagStabilizer n K J = flagStabilizer n K (I ∩ J) := by
-  refine le_antisymm (sup_le (flagStabilizer_anti Set.inter_subset_left)
-    (flagStabilizer_anti Set.inter_subset_right)) ?_
+  refine le_antisymm (sup_le (BinaryParabolic.flagStabilizer_anti Set.inter_subset_left)
+    (BinaryParabolic.flagStabilizer_anti Set.inter_subset_right)) ?_
   rw [(subflag_stabilizer_generation (K := K) (n := n) (I ∩ J)).1, Subgroup.closure_le]
   rintro g (hg | ⟨j, hj, hjn, hjIJ, rfl⟩)
   · exact Subgroup.mem_sup_left (upperTriangular_le_flagStabilizer I hg)
@@ -190,7 +186,7 @@ theorem modO2_flag {J : Set ℕ} {a m : ℕ} (h : a + m ≤ n) (ha : a = 0 ∨ a
       have hmem : β x ∈ N := ⟨x, hx, rfl⟩
       rw [hbot, Subgroup.mem_bot] at hmem
       exact hmem
-    · exact KG1296.le_pCore_of_normal (MonoidHom.normal_ker β) hker2
+    · exact ASVolI.burnsideC4h_le_pCore_two (MonoidHom.normal_ker β) hker2
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hpc).trans
     (QuotientGroup.quotientKerEquivOfSurjective β hβs)⟩
 

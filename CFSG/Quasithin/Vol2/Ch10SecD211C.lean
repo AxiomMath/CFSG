@@ -16,13 +16,6 @@ theorem mem_oPrimeResidualOf_of_pow {p : ℕ} (hp : p.Prime) {X : Subgroup G} {x
   obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hp).1 (orderOf_dvd_of_pow_eq_one hk)
   exact Subgroup.subset_closure ⟨hx, j, hj⟩
 
-theorem oPrimeResidualOf_le' (p : ℕ) (X : Subgroup G) : oPrimeResidualOf p X ≤ X :=
-  (Subgroup.closure_le X).mpr fun _ hx => hx.1
-
-theorem oPrimeResidualOf_mono' (p : ℕ) {X Y : Subgroup G} (h : X ≤ Y) :
-    oPrimeResidualOf p X ≤ oPrimeResidualOf p Y :=
-  Subgroup.closure_mono fun _ hx => ⟨h hx.1, hx.2⟩
-
 theorem oPrimeResidualOf_le_of {p : ℕ} {X Y : Subgroup G}
     (h : ∀ x ∈ X, ∀ k : ℕ, orderOf x = p ^ k → x ∈ Y) : oPrimeResidualOf p X ≤ Y :=
   (Subgroup.closure_le Y).mpr fun x hx => h x hx.1 _ hx.2.choose_spec
@@ -50,7 +43,7 @@ theorem not_exists_pow_commutator (h37 : Vol2Native.A37ForSQTKCat)
       rwa [inv_inv] at this
     have hconj := SecA.conjugate_eq_of_not_mem h37 h38 h ht htn (T.inv_mem hsT) hsn'
     refine conjugate_le_centralizer_V1 h ht htn ?_
-    rw [← hconj, SecA.mem_conjugate_iff]
+    rw [← hconj, ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     simpa [mul_assoc] using L.inv_mem hxL
   have hxN : x ∈ Subgroup.normalizer (fsuUL T L I : Set G) := L_le_normalizer_V1 hxL
   have hslN : s * x⁻¹ * s⁻¹ ∈ Subgroup.normalizer (fsuUL T L I : Set G) :=
@@ -63,7 +56,7 @@ theorem not_exists_pow_commutator (h37 : Vol2Native.A37ForSQTKCat)
       conjAct (fsuUL T L I) ⟨x * s * x⁻¹ * s⁻¹, hyN⟩ := by
     have e : (⟨x * s * x⁻¹ * s⁻¹, hyN⟩ : Subgroup.normalizer (fsuUL T L I : Set G)) =
         ⟨x, hxN⟩ * ⟨s * x⁻¹ * s⁻¹, hslN⟩ := Subtype.ext (by simp only [Subgroup.coe_mul]; group)
-    rw [e, map_mul, (conjAct_eq_one_iff ⟨_, hslN⟩).mpr hsl, mul_one]
+    rw [e, map_mul, (a6br_conjAct_eq_one_iff ⟨_, hslN⟩).mpr hsl, mul_one]
   exact hxC (mem_centralizer_of_orderOf hxN hyN hact hxo hy2)
 
 theorem T_le_normalizer_Xz {z : G} (hTz : T ≤ Subgroup.centralizer ({z} : Set G)) :

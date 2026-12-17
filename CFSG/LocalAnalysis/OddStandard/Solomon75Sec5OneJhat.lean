@@ -43,9 +43,9 @@ theorem sign_lift8 (hn : 8 ≤ n) (σ : Perm (Fin 8)) : Perm.sign (lift8 hn σ) 
   congr
 
 theorem card_support_lift8 (hn : 8 ≤ n) (σ : Perm (Fin 8)) :
-    (lift8 hn σ).support.card = σ.support.card := by
+    (lift8 hn σ).supportFinset.card = σ.supportFinset.card := by
   classical
-  have h := Equiv.Perm.card_support_extend_domain
+  have h := Equiv.Perm.card_supportFinset_extend_domain
     (Equiv.ofInjective (Fin.castLEEmb hn).1 (Fin.castLEEmb hn).2) (g := σ)
   rw [← h]
   simp only [lift8, Perm.viaEmbeddingHom_apply, Perm.viaEmbedding]
@@ -105,7 +105,7 @@ theorem exists_lift_dbl (hn : 8 ≤ n) (hkn : 2 * k ≤ n) (hk4 : 4 ≤ k) (C : 
   have had' : Fin.castLE hn a ≠ Fin.castLE hn d := fun e => had (hinj e)
   have hbc' : Fin.castLE hn b ≠ Fin.castLE hn c := fun e => hbc (hinj e)
   have hbd' : Fin.castLE hn b ≠ Fin.castLE hn d := fun e => hbd (hinj e)
-  obtain ⟨x, hx⟩ := C.exists_ρ_eq (sign_swap_mul_swap hab' hcd')
+  obtain ⟨x, hx⟩ := C.exists_ρ_eq (AltStdSmall4.sign_swap_mul_swap hab' hcd')
   refine ⟨x, ?_, hx⟩
   exact h.apply_eq_of_dbl_swapped hab' hac' had' hbc' hbd' hcd'
     (stdInv_castLE hn hkn hk4 hab hne1) (stdInv_castLE hn hkn hk4 hab.symm hne1.symm)
@@ -224,11 +224,11 @@ open AhatData
 variable {n : ℕ} {K : Type} [Group K] [Finite K]
 
 theorem exists_jhat (hn : 8 ≤ n) (C : CoverSetup n K) {α : MulAut K} {σ : Perm (Fin n)}
-    (h : C.Induces α σ) (hσ : σ * σ = 1) {k : ℕ} (hk : σ.support.card = 2 * k) (hk4 : 4 ≤ k) :
+    (h : C.Induces α σ) (hσ : σ * σ = 1) {k : ℕ} (hk : σ.supportFinset.card = 2 * k) (hk4 : 4 ≤ k) :
     ∃ J : Subgroup K, J ≤ fixSub α ∧ Nat.card J = 64 ∧ Nat.card (Subgroup.center J) ≤ 4 ∧
       J ≤ Subgroup.closure {x | x ∈ J ∧ x * x = 1} := by
   have hkn : 2 * k ≤ n := by
-    have := Finset.card_le_univ σ.support
+    have := Finset.card_le_univ σ.supportFinset
     simpa [hk] using this
   obtain ⟨g, hg⟩ := exists_conj_stdInv (h := hkn) hσ hk
   set C' : CoverSetup n K := C.conjPerm g with hC'
@@ -319,7 +319,7 @@ theorem exists_jhat (hn : 8 ≤ n) (C : CoverSetup n K) {α : MulAut K} {σ : Pe
   set J₀ : Subgroup K := Subgroup.closure {x | x ∈ J ∧ x * x = 1} with hJ₀
   have hTle : T ≤ J₀.map C'.ρ := by
     have hTeq : T = Subgroup.closure (lift8 hn ''
-        {t : Perm (Fin 8) | t ∈ T8 ∧ t * t = 1 ∧ t.support.card = 8}) := by
+        {t : Perm (Fin 8) | t ∈ T8 ∧ t * t = 1 ∧ t.supportFinset.card = 8}) := by
       rw [hT, ← MonoidHom.map_closure, ← T8_eq_closure_involutions]
     rw [hTeq, Subgroup.closure_le]
     rintro _ ⟨t₈, ⟨ht8, ht2, ht8c⟩, rfl⟩

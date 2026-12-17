@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Spor.Prim
 public import Certificates.Data.Kernel.LocalQT.PermW
 public import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Init.Core
 
 public section
 
@@ -10,22 +11,8 @@ namespace CFSG.KS.PF
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim
 
-theorem shl_eq (a b : Nat) : Nat.shiftLeft a b = a * 2 ^ b := Nat.shiftLeft_eq a b
-
-theorem shr_eq (a b : Nat) : Nat.shiftRight a b = a / 2 ^ b := Nat.shiftRight_eq_div_pow a b
-
-theorem mask_eq (w : Nat) : mask w = 2 ^ w - 1 := by
-  unfold mask
-  rw [shl_eq, Nat.one_mul]
-  rfl
-
-theorem testBit_pgM (w p j k : Nat) :
-    (pg w (mask w) p j).testBit k = (decide (k < w) && p.testBit (w * j + k)) := by
-  have e : pg w (mask w) p j = (p >>> (w * j)) &&& (2 ^ w - 1) := by rw [← mask_eq]; rfl
-  rw [e, Nat.testBit_and, Nat.testBit_shiftRight, Nat.testBit_two_pow_sub_one, Bool.and_comm]
-
 theorem pg_lt (w p j : Nat) : pg w (mask w) p j < 2 ^ w := by
-  have e : pg w (mask w) p j = (p >>> (w * j)) &&& (2 ^ w - 1) := by rw [← mask_eq]; rfl
+  have e : pg w (mask w) p j = (p >>> (w * j)) &&& (2 ^ w - 1) := by rw [← Orb.mask_eq']; rfl
   rw [e]
   exact Nat.and_lt_two_pow _ (by have := Nat.one_le_two_pow (n := w); omega)
 
@@ -182,20 +169,6 @@ theorem strictN_eqP (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
 theorem strictB_eqP (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
   cases y <;> rfl
 
-theorem iteT {α : Type} {c : Prop} [Decidable c] {a b : α} (h : c) :
-    (if c then a else b) = a := by
-  simp [h]
-
-theorem iteF {α : Type} {c : Prop} [Decidable c] {a b : α} (h : ¬ c) :
-    (if c then a else b) = b := by
-  simp [h]
-
-theorem false_of_beq {a b : Nat} (h : Nat.beq a b = false) : a ≠ b := by
-  intro e
-  subst e
-  rw [Nat.beq_refl] at h
-  exact Bool.noConfusion h
-
 @[expose] noncomputable def pcR (n w m p q : Nat) : Nat → Nat → Nat → Nat :=
   Nat.rec (motive := fun _ => Nat → Nat → Nat) (fun _ _ => nat_lit 0)
     (fun _ ih b rem => nIf(Nat.beq rem (nat_lit 0), nat_lit 0,
@@ -233,11 +206,6 @@ theorem fld_blk (w p q b lo : Nat) :
     exact h8
   · exact fld_pmkH w p q b lo
 
-theorem mod_two_pow_mono (n a k : Nat) : n % 2 ^ a ≤ n % 2 ^ (a + k) := by
-  have h := Nat.mod_mod_of_dvd n (Nat.pow_dvd_pow 2 (Nat.le_add_right a k))
-  rw [← h]
-  exact Nat.mod_le _ _
-
 theorem fld_pcR (n w p q : Nat) : ∀ k b rem, rem = n / 2 ^ b →
     Fld w (pcR n w (mask w) p q k b rem) (fun i => if n % 2 ^ b ≤ i ∧ i < n % 2 ^ (b + k) then
       pg w (mask w) p (pg w (mask w) q i) else 0)
@@ -262,7 +230,7 @@ theorem fld_pcR (n w p q : Nat) : ∀ k b rem, rem = n / 2 ^ b →
     · cases h1 : Nat.beq (Nat.land rem (nat_lit 1)) (nat_lit 0)
       · rw [strictN_eqP]
         have hodd : n / 2 ^ b % 2 = 1 := by
-          have h1' : rem &&& 1 ≠ 0 := false_of_beq h1
+          have h1' : rem &&& 1 ≠ 0 := nbeq_ne h1
           rw [Nat.and_one_is_mod] at h1'
           rw [← hr]
           omega

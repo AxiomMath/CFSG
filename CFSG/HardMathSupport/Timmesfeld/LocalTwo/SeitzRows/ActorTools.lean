@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.F4FourAux.Layer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -8,12 +10,6 @@ namespace CFSG.HardMathSupport.Timmesfeld.LocalTwo.SeitzRows
 
 open Subgroup CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2
 open scoped commutatorElement
-
-theorem eq_one_of_sq_eq_one_of_odd_card {G : Type*} [Group G] (hG : Odd (Nat.card G)) {x : G}
-    (hx : x ^ 2 = 1) : x = 1 := by
-  have hcop : Nat.Coprime (orderOf x) (Nat.card G) :=
-    (Nat.coprime_two_left.2 hG).coprime_dvd_left (orderOf_dvd_of_pow_eq_one hx)
-  exact orderOf_eq_one_iff.1 (Nat.Coprime.eq_one_of_dvd hcop (orderOf_dvd_natCard x))
 
 section Layer
 

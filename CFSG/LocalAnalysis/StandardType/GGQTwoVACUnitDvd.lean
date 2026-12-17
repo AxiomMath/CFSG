@@ -205,7 +205,7 @@ theorem ggQ2UnitDvd_frame_heart
   refine ⟨ggInducedAut θ (MulAut.conj e), ?_, ?_⟩
   · rw [range_ggBeta_eq_map_ggGamma]
     exact ⟨MulAut.conj e, heA, rfl⟩
-  · rw [tpq_ggInducedAut_conj]
+  · rw [ggL45Nt_inducedAut_conj]
     rw [show θ (QuotientGroup.mk e : ↥L ⧸ Subgroup.center L) = InndiagSU.frameMk hU Q hQ s from hψe]
     exact TableBUDL.frameAct_conj_frameMk (s := s) (τ := τ) rfl
 
@@ -508,7 +508,7 @@ theorem ggQ2UnitDvd_actor_lift
     (by omega : 3 ≤ d) hdq Nat.prime_three (by norm_num) (ggQuotHom_surjective θ)
     (by rw [ker_ggQuotHom]) hperf Q hQ s hsp
   refine ⟨l, hl3, ?_⟩
-  rw [tpq_ggInducedAut_conj]
+  rw [ggL45Nt_inducedAut_conj]
   rw [show θ (QuotientGroup.mk l : ↥L ⧸ Subgroup.center L) = InndiagSU.frameMk
     (TableBU.unitaryFieldData_of_card hK (by norm_num)) Q hQ s from hψl]
   exact TableBUD.FrameAct.unique hσn hfrσ
@@ -582,9 +582,9 @@ theorem ggQ2UnitDvd_sup_zpowers_data {G : Type} [Group G] [Finite G] {L : Subgro
     Nat.card ↥(Subgroup.zpowers x ⊔ Subgroup.zpowers c) ≤ 3 ∧
       Subgroup.zpowers x ⊔ Subgroup.zpowers c = Subgroup.zpowers x := by
   have hxEA : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers x) :=
-    CFSG.Open.isElemAbelian_zpowers hx3
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx3
   have hcEA : CFSG.Open.IsElemAbelian 3 (Subgroup.zpowers c) :=
-    CFSG.Open.isElemAbelian_zpowers hc3
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one hc3
   have hcomm_xc : ∀ a ∈ Subgroup.zpowers x, ∀ d' ∈ Subgroup.zpowers c, a * d' = d' * a := by
     intro a ha d' hd'
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha

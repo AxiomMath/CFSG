@@ -21,7 +21,7 @@ theorem sLOB_of_bal207_component {X : Type} [Group X] [Finite X]
     (hL : IsLieQuot ↥J P) :
     IsStronglyLocallyOneBalanced 3 B a J := by
   have hBel : CFSG.Open.IsElemAbelian 3 B := hBSC.2.1
-  have hBC : B ≤ Subgroup.centralizer ({a} : Set X) := le_centralizer_of_elemAbelian hBel ha
+  have hBC : B ≤ Subgroup.centralizer ({a} : Set X) := RankThree.PartTwo.Sec21.Item211Res2Proof.le_centralizer_of_mem hBel ha
   set C := Subgroup.centralizer ({a} : Set X) with hCdef
   obtain ⟨hJC, hsubJ, hJq⟩ := hJ
   have hsub' : CFSG.Open.IsSubnormal (J.subgroupOf C) ⊤ :=
@@ -39,7 +39,7 @@ theorem sLOB_of_bal207_component {X : Type} [Group X] [Finite X]
     intro k
     simpa [Subgroup.mem_subgroupOf] using hN (k : X)
   have hLie : IsLieQuot ↥(J.subgroupOf C) P :=
-    isLieQuot_mulEquiv (Subgroup.subgroupOfEquivOfLe hJC).symm hL
+    Dickson.Bal207.Glue.isLieQuot_congr (Subgroup.subgroupOfEquivOfLe hJC).symm hL
   have hbal := CFSG.HardMathSupport.Dickson.Bal207.Bal207Corr.of_index h207 (hKG.subgroup C)
     Nat.prime_three (by decide) hcomp hSC' hBN' hP hLie
   intro S hS hcop hBS

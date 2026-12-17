@@ -12,7 +12,6 @@ public import CFSG.CharacterTheory.Semidihedral.ElementStructure
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
-public import CFSG.ClassicalGroups
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoProjectiveFormulas
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
@@ -28,7 +27,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.A6FactsNormal
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -41,7 +39,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -50,7 +47,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -61,12 +57,11 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.Defs
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -74,12 +69,6 @@ namespace CFSG.QuasithinUnique.Fin253
 
 open CFSG.Open CFSG.QuasithinUnique.A6Facts CFSG.QuasithinUnique.Unc25A6
   CFSG.QuasithinUnique.Unc25K1.A6Model
-
-theorem a6_odd_check :
-    Core.pslLit.all (fun x => x == Core.cid || Core.cpow x 45 != Core.cid ||
-    Core.pslLit.all fun u => Core.cmul u x != Core.cmul x u || Core.cpow u 45 == Core.cid) =
-      true :=
-  Certificates.certificate4153
 
 theorem x0_odd_field : ∀ x : X0, x ≠ 1 → Odd (orderOf x) → ∀ u : X0, u * x = x * u →
     Odd (orderOf u) := by
@@ -102,7 +91,7 @@ theorem x0_odd_field : ∀ x : X0, x ≠ 1 → Odd (orderOf x) → ∀ u : X0, u
   have hcomm : Core.cmul (code (u : P10)) (code (x : P10)) =
       Core.cmul (code (x : P10)) (code (u : P10)) := by
     rw [← code_mul_X0, ← code_mul_X0, hux]
-  have h := List.all_eq_true.mp a6_odd_check (code (x : P10)) (code_X0_mem x)
+  have h := List.all_eq_true.mp Certificates.certificate4153 (code (x : P10)) (code_X0_mem x)
   have h1 : (Core.pslLit.all fun u => Core.cmul u (code (x : P10)) != Core.cmul (code (x : P10)) u ||
       Core.cpow u 45 == Core.cid) = true := by
     rcases Bool.or_eq_true_iff.mp h with ha | hc

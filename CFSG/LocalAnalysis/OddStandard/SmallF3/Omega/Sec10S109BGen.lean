@@ -6,7 +6,6 @@ public import CFSG.Blueprint.OddStandardExact
 public import CFSG.Blueprint.RecognitionDefs
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.QuaternionStructure
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.BorelTits.CompleteFlag
@@ -35,12 +34,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -52,6 +48,9 @@ public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
 public import TauCeti.LinearAlgebra.QuadraticForm.Witt.Decomposition
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -86,17 +85,6 @@ theorem sec10B_mem_zpowers_of_conj {z c w : G} (hc : c * z = z * c)
       _ = z ^ n * c := by rw [← hn]
       _ = c * z ^ n := ((Commute.zpow_right hc n).eq).symm
   exact (mul_left_cancel e1).symm
-
-theorem sec10B_card_conjugate (H : Subgroup G) (c : G) :
-    Nat.card ↥(CFSG.conjugate H c) = Nat.card ↥H := by
-  rw [CFSG.conjugate]
-  exact Subgroup.card_map_of_injective (MulAut.conj c⁻¹).injective
-
-theorem sec10B_conjugate_eq {W : Subgroup G} {c : G} (hc : c ∈ normalizer (W : Set G)) :
-    CFSG.conjugate W c = W := by
-  ext x
-  rw [mem_conjugate_iff']
-  exact ((Subgroup.mem_normalizer_iff.mp hc) x).symm
 
 theorem sec10B_card_range_ge {U A : Type} [Group U] [Group A] (φ : U →* A)
     (hker : Nat.card ↥φ.ker ≤ 2) (hU : 64 ≤ Nat.card U) : 32 ≤ Nat.card ↥φ.range := by

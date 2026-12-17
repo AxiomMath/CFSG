@@ -6,6 +6,7 @@ public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwConjIndex
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwConjCore
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwConjFin
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwConjClass
+import CFSG.Shared.LieType.SeitzGeneration.ExcWideThree.DiagLift
 
 public noncomputable section
 

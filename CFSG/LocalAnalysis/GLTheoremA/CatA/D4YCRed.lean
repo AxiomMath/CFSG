@@ -173,7 +173,7 @@ theorem noTrialityBigAt_of_core (hcore : D4BigCoreAt) (h112 : D4BigNormalizes G)
             rw [commutatorElement_def]
           rw [e3]
           exact Subgroup.mul_mem _ h1 (inv_mem (hBL hb'))
-        exact ⟨barX 3 C ⁅T₀, B⁆, l94t_isPGroup_barX hT'X hT'2,
+        exact ⟨barX 3 C ⁅T₀, B⁆, HardMathSupport.Solomon.LocalBalance.Lemma43Rest.b4_isPGroup_barX hT'X hT'2,
           l94t_barX_ne_bot hT'X hT'2 hne hodd, l94t_barX_le_normalizer (p := 3) hT'X hT'B,
           l94t_barX_le_normalizer (p := 3) hLC hTN⟩
     · left

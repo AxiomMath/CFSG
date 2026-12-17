@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Asc94.HeJ10
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -9,16 +10,6 @@ namespace CFSG.Quasithin.A94.HeJ
 open Matrix Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem perm5_eq_alternating {H : Subgroup (Equiv.Perm (Fin 5))} (h : Nat.card H = 60) :
-    H = alternatingGroup (Fin 5) := by
-  apply Equiv.Perm.eq_alternatingGroup_of_index_eq_two
-  have h1 := Subgroup.index_mul_card H
-  rw [Nat.card_perm, h] at h1
-  simp only [Nat.card_eq_fintype_card, Fintype.card_fin] at h1
-  have h5 : (5 : ℕ).factorial = 120 := by decide
-  rw [h5] at h1
-  omega
 
 theorem exists_perm_index {L K : Subgroup G} (_hKL : K ≤ L) {n : ℕ} [NeZero n]
     (hidx : K.relIndex L = n) :
@@ -180,7 +171,7 @@ theorem Data40.alt5 (hN : N = normalizer ((A ⊔ A' : Subgroup G) : Set G))
       rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAL).toEquiv, hD.card_A]
     rw [hL, h2, h3] at h1
     omega
-  exact ⟨hb1, hba, hL, hK, φ, hker, perm5_eq_alternating hrange, hφ2⟩
+  exact ⟨hb1, hba, hL, hK, φ, hker, eq_alternatingGroup_of_card_sixty hrange, hφ2⟩
 
 theorem Data40.exists_alt5 (hN : N = normalizer ((A ⊔ A' : Subgroup G) : Set G))
     {x : G} (hxN : x ∈ N) (hxa : x ∈ centralizer ({a} : Set G)) (hx3 : orderOf x = 3) :

@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Certificate9415
+import CFSG.Certificates.Kernel.D4SylSound
 
 public section
 
@@ -32,25 +33,8 @@ theorem bfsElems_forall {P : Array GF8 → Prop} {A B : Array GF8} (hone : P one
       · simpa using hB _ h1
       · simpa using hA _ h1
 
-theorem oneArr_mem_bfsElems (A B : Array GF8) (par : List (ℕ × Bool)) :
-    oneArr ∈ bfsElems A B par := by
-  unfold bfsElems
-  suffices h : ∀ (par : List (ℕ × Bool)) (acc : List (Array GF8)), oneArr ∈ acc →
-      oneArr ∈ par.foldl (bfsStep A B) acc from h par [oneArr] (by simp)
-  intro par
-  induction par with
-  | nil => intro acc h; simpa using h
-  | cons p par ih =>
-    intro acc h
-    exact ih _ (by simp [bfsStep, h])
-
-theorem size_of_mem_bfsElems (A B : Array GF8) (par : List (ℕ × Bool)) :
-    ∀ x ∈ bfsElems A B par, x.size = 64 :=
-  bfsElems_forall (P := fun x => x.size = 64) size_oneArr (fun _ _ => size_mulArr _ _)
-    (fun _ _ => size_mulArr _ _) par
-
 theorem size_sylowElems : ∀ x ∈ sylowElems, x.size = 64 :=
-  size_of_mem_bfsElems genA genB bfsPar
+  KC.D4SylK.size_of_mem_bfsElems' genA genB bfsPar
 
 theorem sylowGroup_le : sylowGroup ≤ trialityGroup8 := by
   refine (Subgroup.closure_le _).mpr ?_

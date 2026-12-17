@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Frame
 import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin410RS
+import CFSG.Mathlib.Data.Matrix.Mul
+public import Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -9,15 +11,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.UCTenSeven
 
 open Subgroup QuadraticMap CFSG.ClassicalInvolution.Models.OrthogonalPairs
 open scoped MatrixGroups
-
-private theorem frame_neg_one_mem_sylow {K : Type} [Field K] [Finite K]
-    (hodd : Odd (Nat.card K)) (Q : Sylow 2 SL(2, K)) :
-    (-1 : SL(2, K)) ∈ (Q : Subgroup SL(2, K)) := by
-  obtain ⟨x, hx, y, hy, hxx, -, -⟩ :=
-    (CFSG.ComponentClassification.HarrisLit.T1.sylow_sl2_facts hodd Q).1 1
-      (Q : Subgroup SL(2, K)).one_mem
-  have hmem : x * x ∈ (Q : Subgroup SL(2, K)) := (Q : Subgroup SL(2, K)).mul_mem hx hx
-  rwa [hxx] at hmem
 
 private theorem frame_exists_quat_pair {K : Type} [Field K] [Finite K]
     (hodd : Odd (Nat.card K)) (P : Sylow 2 SL(2, K)) :
@@ -167,7 +160,7 @@ private theorem frame_eq_mulRight_of_commute_pair {K : Type} [Field K]
       abel
     rw [hL, hR, neg_sub]
   obtain ⟨a, b, hab⟩ :=
-    CFSG.ComponentClassification.HarrisLit.T1.exists_eq_smul_one_add_smul_of_commute hi_ne hPcomm
+    exists_eq_smul_add_smul hi_ne hPcomm
   obtain ⟨Z, hZdef⟩ : ∃ Z : Matrix (Fin 2) (Fin 2) K, Z = -j * N := ⟨_, rfl⟩
   have hZcomm : Z * i = i * Z := by
     rw [hZdef]
@@ -179,7 +172,7 @@ private theorem frame_eq_mulRight_of_commute_pair {K : Type} [Field K]
         ← Matrix.mul_assoc, hanti', Matrix.neg_mul, Matrix.mul_assoc]
     rw [hL, hR]
   obtain ⟨c, d, hcd⟩ :=
-    CFSG.ComponentClassification.HarrisLit.T1.exists_eq_smul_one_add_smul_of_commute hi_ne hZcomm
+    exists_eq_smul_add_smul hi_ne hZcomm
   have hNZ : j * Z = N := by
     rw [hZdef, ← Matrix.mul_assoc, Matrix.mul_neg, hjj, neg_neg, Matrix.one_mul]
   have hTi : T i = i * T 1 := by
@@ -212,7 +205,7 @@ theorem frame_apply_eq_self_of_commute_sylow {K V : Type} [Field K] [Finite K]
   classical
   have h2 : (2 : K) ≠ 0 := CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card K hodd
   have hneg1 : (-1 : SL(2, K)) ∈ (Q₁ : Subgroup SL(2, K)) :=
-    frame_neg_one_mem_sylow hodd Q₁
+    neg_one_mem_sylow hodd Q₁
   have hLa_comm : ∀ y : V, F.La (-1) (h y) = h (F.La (-1) y) := by
     intro y
     rw [← mul_apply_eq_comp, ← h₁ (-1) hneg1, mul_apply_eq_comp]

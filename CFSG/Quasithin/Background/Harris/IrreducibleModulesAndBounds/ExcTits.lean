@@ -59,8 +59,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Engine
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_20
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.AlternatingAutomorphism
-public import CFSG.Quasithin.Background.B1
 public import CFSG.Quasithin.Background.B3Facts
 public import CFSG.Quasithin.Background.B3Q
 public import CFSG.Quasithin.Background.C129NativeLight
@@ -134,13 +132,16 @@ public import CFSG.Quasithin.Vol2.Ch1Sec3E9Native
 public import CFSG.Quasithin.Vol2.Ch3Sec3StatementsB
 public import CFSG.Quasithin.Vol2.Ch4Sec2Lem424N
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversFinite
-public import CFSG.StronglyEmbedded.MatrixGroups.PSL2
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ASevenInvolutionCount
-public import CFSG.Walter.J1Props
-public import CFSG.Walter.J1Recog
 public import CFSG.Walter.W67.W2Lemma26A
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -159,7 +160,7 @@ theorem tits_dim_bound (W : Type) [CommGroup W] [Finite W] (hW : ∀ w : W, w * 
     (σ : titsD →* MulAut W) (hσ : Function.Injective σ) : 2 ^ 24 ≤ Nat.card W := by
   let L : Subgroup (MulAut W) := σ.range
   let e0 : titsD ≃* L := MonoidHom.ofInjective hσ
-  have hZL : Subgroup.center L = ⊥ := center_eq_bot_of_mulEquiv_generic e0.symm titsD_center
+  have hZL : Subgroup.center L = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv e0.symm titsD_center
   let e : (↥L ⧸ Subgroup.center ↥L) ≃* titsD :=
     ((QuotientGroup.quotientMulEquivOfEq hZL).trans (QuotientGroup.quotientBot (G := ↥L))).trans
       e0.symm

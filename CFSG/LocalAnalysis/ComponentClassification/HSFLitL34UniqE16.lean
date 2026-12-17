@@ -30,7 +30,7 @@ theorem card_four {C S K₁ K₂ K₃ K₄ : Subgroup G} (hS : IsPGroup 2 S)
     commute_of_ne hK hK' pK pK' hne hS hxS hxK hyS hyK'
   have ck : ∀ {K K' : Subgroup G}, K ≤ C → K' ≤ C → IsPComponent 2 (K.subgroupOf C) →
       IsPComponent 2 (K'.subgroupOf C) → K ≠ K' → K' ≤ coreActionKernel K :=
-    fun hK hK' pK pK' hne => le_coreActionKernel_of_ne hK hK' pK pK' hne
+    fun hK hK' pK pK' hne => HeSN.le_coreActionKernel_of_ne hK hK' pK pK' hne
   have hz : ∀ {e : G}, e * e = 1 → IsElemTwo (zpowers e) := fun he => isElemTwo_zpowers he
   have c₃₂ : ∀ y ∈ zpowers e₂, e₃ * y = y * e₃ := by
     intro y hy

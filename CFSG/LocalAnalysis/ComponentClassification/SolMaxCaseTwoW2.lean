@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxCaseTwoW1
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36F
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -34,7 +35,7 @@ structure Setup (H M : Subgroup X) {m : ℕ} (θ : ↥M ⧸ pPrimeCore 2 ↥M �
   ker : ∀ g ∈ H, g ∈ UnbalancedLayer.coreActionKernel M → Odd (orderOf g)
   tH : t ∈ H
   t2 : t * t = 1
-  t4 : (ρ ⟨t, HN tH⟩).support.card = 4
+  t4 : (ρ ⟨t, HN tH⟩).supportFinset.card = 4
   fus : ∀ g : X, g * t * g⁻¹ ∈ H → g ∈ H
   syl : ∃ P : Sylow 2 X, (P : Subgroup X) ≤ H
   wH : w ∈ H
@@ -64,7 +65,7 @@ theorem ρ_pow {a : X} (ha : a ∈ H) (k : ℕ) :
   rfl
 
 theorem mem_of_conj_mem_of_four [Finite X] {x : X} (hxH : x ∈ H) (hx2 : x * x = 1)
-    (hx4 : (ρ ⟨x, S.HN hxH⟩).support.card = 4) {g : X} (hg : g⁻¹ * x * g ∈ H) : g ∈ H := by
+    (hx4 : (ρ ⟨x, S.HN hxH⟩).supportFinset.card = 4) {g : X} (hg : g⁻¹ * x * g ∈ H) : g ∈ H := by
   obtain ⟨c, hcH, hc⟩ := S.perm.exists_conj_of_four (by have := S.m13; omega) S.MH S.ker
     (S.HN S.tH) (S.HN hxH) S.tH hxH S.t2 hx2 S.t4 hx4
   have h1 : (g⁻¹ * c) * t * (g⁻¹ * c)⁻¹ ∈ H := by
@@ -81,7 +82,7 @@ theorem odd_index [Finite X] : ¬ 2 ∣ H.index := by
   exact P.not_dvd_index (h.trans (Subgroup.index_dvd_of_le hP))
 
 theorem le_of_isPGroup [Finite X] {Y : Subgroup X} (hY : IsPGroup 2 Y) {x : X} (hxY : x ∈ Y)
-    (hxH : x ∈ H) (hx2 : x * x = 1) (hx4 : (ρ ⟨x, S.HN hxH⟩).support.card = 4) : Y ≤ H := by
+    (hxH : x ∈ H) (hx2 : x * x = 1) (hx4 : (ρ ⟨x, S.HN hxH⟩).supportFinset.card = 4) : Y ≤ H := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have key : ∀ (g y : X), g • (QuotientGroup.mk y : X ⧸ H) = QuotientGroup.mk y ↔
       y⁻¹ * g * y ∈ H := fun g y => by
@@ -175,7 +176,7 @@ theorem exists_conj_lift [Finite X] {u v : X} (huH : u ∈ H) (hvH : v ∈ H) (h
     rw [S.ρ_mul hu'H hvH, hρu', ← map_mul, show (⟨v, S.HN hvH⟩ : ↥(normalizer (M : Set X))) *
       ⟨v, S.HN hvH⟩ = 1 from Subtype.ext hv2, map_one]
   have hodd := S.ker _ hprodH (S.perm.mem_coreActionKernel _ hprod1)
-  obtain ⟨k, hk⟩ := exists_conj_of_odd_mul hu'2 hv2 hodd
+  obtain ⟨k, hk⟩ := conj_of_odd hu'2 hv2 hodd
   have hc₀w' : Commute c₀ w := hc₀w
   have hu'w : Commute (c₀ * u * c₀⁻¹) w :=
     ((hc₀w'.mul_left (huw : Commute u w)).mul_left hc₀w'.inv_left).symm.symm
@@ -248,7 +249,7 @@ theorem mem_wGroup {u : X} (huT : u ∈ T) (hu : ρ ⟨u, S.HN (hTH huT)⟩ ∈ 
 include hT2 in
 theorem wGroup_four [Finite X] (hwT : w ∈ T) {u : X} (hu : u ∈ wGroup S.m13 ρ T (hTH.trans S.HN))
     (hu1 : u ≠ 1) (huw : u ≠ w) :
-    u * u = 1 ∧ (ρ ⟨u, S.HN (hTH hu.1)⟩).support.card = 4 := by
+    u * u = 1 ∧ (ρ ⟨u, S.HN (hTH hu.1)⟩).supportFinset.card = 4 := by
   obtain ⟨huT, hub⟩ := hu
   have hb := (mem_baseSubgroup.mp hub)
   have huH := hTH huT
@@ -337,7 +338,7 @@ variable (S : Setup H M θ ρ t w)
 include S
 
 theorem not_mem_coreSubgroup_of_four [Finite X] (hc₀ : ∃ c₀ : X, c₀ * w = w * c₀ ∧ c₀ ∉ H)
-    {x : X} (hxH : x ∈ H) (hx2 : x * x = 1) (hx4 : (ρ ⟨x, S.HN hxH⟩).support.card = 4) :
+    {x : X} (hxH : x ∈ H) (hx2 : x * x = 1) (hx4 : (ρ ⟨x, S.HN hxH⟩).supportFinset.card = 4) :
     x ∉ coreSubgroup H w := by
   intro hx
   obtain ⟨c₀, hc₀w, hc₀H⟩ := hc₀

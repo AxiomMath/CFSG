@@ -39,7 +39,7 @@ theorem diag_mem_of_card [Finite Fo] (w : Foˣ) (hw3 : w ^ 3 = 1)
       exact ⟨⟨d, by rw [hUt, Subgroup.mem_comap, ← hd]; exact u.2⟩, Subtype.ext hd.symm⟩
   set ψ : Ut →* Foˣ × Foˣ := (ratioHom Fo).comp Ut.subtype with hψ
   have hconst : ∀ x : Foˣ, T (fun _ => x) = Matrix.GeneralLinearGroup.scalar (Fin 3) x := fun x =>
-    diagHom_const x
+    StandardType.ggQ2s08rN_diagHom_const x
   have hker : Nat.card ψ.ker = Nat.card Z := by
     have hkerc : ∀ d : ψ.ker, ∃ x : Foˣ, ∀ i, (d : Ut).1 i = x := by
       intro d

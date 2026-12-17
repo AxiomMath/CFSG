@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1521Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -9,19 +10,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC.S15
 open CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData CFSG.AGLEmbedding CFSG.Open Subgroup KFactsPair
 open KFactsSmall
 open scoped Pointwise
-
-theorem L34Config.toAConfig_aux_elemAbelian {G : Type} [Group G] {p : ℕ} {M A : Subgroup G}
-    (h : IsElemAbelian p A) : IsElemAbelian p (A.subgroupOf M) := by
-  obtain ⟨hc, hp⟩ := h
-  have := hc
-  refine ⟨inferInstance, fun x hx => ?_⟩
-  have hx' : (x : G) ∈ A := hx
-  apply Subtype.ext
-  simpa using hp (x : G) hx'
-
-theorem L34Config.toAConfig_aux_card {G : Type} [Group G] {M A : Subgroup G} (hA : A ≤ M) :
-    Nat.card (A.subgroupOf M) = Nat.card A :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hA).toEquiv
 
 theorem L34Config.toAConfig_aux_mul_subset {G : Type} [Group G] {M A T : Subgroup G} (hA : A ≤ M)
     (hT : T ≤ M) (h : (A : Set G) * (T : Set G) ⊆ (T : Set G) * (A : Set G)) :
@@ -147,7 +135,7 @@ theorem L34Config.toAConfig {G : Type} [Group G] [Finite G] {M A T R H' : Subgro
   have hR : R ≤ M := hRAT.trans (sup_le hA hT)
   exact
     { elemAbelian := L34Config.toAConfig_aux_elemAbelian h.elemAbelian
-      card_eq := (L34Config.toAConfig_aux_card hA).trans h.card_eq
+      card_eq := (toAConfig_aux_card hA).trans h.card_eq
       perm := L34Config.toAConfig_aux_perm hA hT h.perm
       core := L34Config.toAConfig_aux_core hA hT h.core
       maximal := L34Config.toAConfig_aux_maximal hA hR h.maximal

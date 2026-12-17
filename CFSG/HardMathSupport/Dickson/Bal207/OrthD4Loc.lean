@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.Bal207.OrthSU38Comp
 import all CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.OrthInner
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Glue
+import CFSG.Mathlib.Algebra.Polynomial.Basic
 
 public section
 
@@ -18,7 +19,7 @@ theorem ordD_four_eight_eq : CFSG.Open.ordD 4 8 = 2 ^ 36 * 276940598796225 := by
   decide
 
 theorem factorization_two_ordD_four_eight : (CFSG.Open.ordD 4 8).factorization 2 = 36 :=
-  factorization_two_of_eq ordD_four_eight_eq (by decide)
+  RankThree.GF2n.Smith81.factorization_two_eq_of_odd ordD_four_eight_eq (by decide)
 
 theorem seventy_three_dvd_card_d4Eight : 73 ∣ CFSG.Open.ordD 4 8 := by
   rw [ordD_four_eight_eq]

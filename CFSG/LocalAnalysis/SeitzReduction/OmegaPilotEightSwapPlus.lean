@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotPlusFourHR7iii
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2OddSplitSmall
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapFamily
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapParam
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -33,7 +35,7 @@ theorem exists_swapParam_pairTorus_four_of_row (hset : SeitzSetting G L) {f : �
       .swap) :
     ∃ P : SwapParam t (modelToG e (pairPerp (K := K) k)), Function.Injective P.Ψ ∧
       P.Ψ.range = centralizerPerfectCore (modelToG e (pairTorus (K := K) k)) := by
-  have := LinearPilot.finite_of_card_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
   have := LinearPilot.charP_two_of_card_eq_two_pow hKc
   obtain ⟨-, htX, -, -, -, hD, hDXt, hDq, hZD, ⟨φ⟩, hOutD⟩ := neighbour_data_pairTorus_four hKc hq k
     e htC (X := modelToG e (pairTorus (K := K) k)) rfl (D := modelToG e (pairPerp (K := K) k)) rfl
@@ -79,7 +81,7 @@ theorem false_of_swapParam_family_of_dichotomy (hset : SeitzSetting G L)
       x ∈ perfectCore (D o ⊓ centralizer (X l : Set G)) ∧
       x ∈ perfectCore (D k ⊓ centralizer (X l : Set G))) : False := by
   have ht2 : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
-  have htC := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC := mem_centralizer_of_inf_eq_zpowers hKt
   have hL := SeitzQ2.isSimpleGroup_of_seitzSetting hset
   set O : ι → ι → Subgroup G := fun a b => perfectCore (D a ⊓ centralizer (X b : Set G)) with hOdef
   have hOD : ∀ a b, O a b ≤ D a := fun a b => (perfectCore_le _).trans inf_le_left

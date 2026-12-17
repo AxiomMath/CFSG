@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.B1MoreSevenA
 public import CFSG.Quasithin.Background.D2Fitting
 public import CFSG.Quasithin.Background.B1Solvable
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -50,19 +51,6 @@ theorem commutator_le_commutator_commutator {X A : Subgroup Γ}
     Nat.coprime_two_left.2 (hodd _ hyX)
   exact (Subgroup.zpowers_le.2 hy2) (A4.mem_zpowers_pow_of_coprime hcop)
 
-theorem odd_card_of_forall_odd_orderOf [Finite Γ] {K : Subgroup Γ}
-    (h : ∀ x ∈ K, Odd (orderOf x)) : Odd (Nat.card K) := by
-  by_contra hev
-  have h2 : 2 ∣ Nat.card K := by
-    rcases Nat.even_or_odd (Nat.card K) with h' | h'
-    · exact even_iff_two_dvd.1 h'
-    · exact absurd h' hev
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  have := h y y.2
-  rw [Subgroup.orderOf_coe, hy] at this
-  exact absurd this (by decide)
-
 end Involution
 
 section Fitting
@@ -93,9 +81,9 @@ theorem odd_orderOf_of_mem_fittingOf [Finite V] {G : Subgroup (MulAut V)}
   let N : Subgroup (MulAut V) := (P : Subgroup ↥(fittingOf G)).map (fittingOf G).subtype
   have hNG : N ≤ G := (Subgroup.map_subtype_le _).trans (fittingOf_le G)
   have hGnorm : G ≤ Subgroup.normalizer (fittingOf G : Set (MulAut V)) :=
-    le_normalizer_of_conj fun g hg f hf => conj_mem_fittingOf hg hf
+    LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun g hg f hf => conj_mem_fittingOf hg hf
   have hnormN : G ≤ Subgroup.normalizer (N : Set (MulAut V)) := fun g hg =>
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (H := fittingOf G) _
+    Holt.General.NoRelevant.normalizer_le_normalizer_map (M := fittingOf G) _
       (hGnorm hg)
   have hpN : IsPGroup 2 ↥N := P.isPGroup.map (fittingOf G).subtype
   have hle := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hNG hnormN hpN
@@ -104,10 +92,6 @@ theorem odd_orderOf_of_mem_fittingOf [Finite V] {G : Subgroup (MulAut V)}
   have hy0 : y = 1 := Subtype.ext (Subgroup.mem_bot.1 (hle hy1))
   rw [hy0, orderOf_one] at hy
   exact absurd hy (by norm_num)
-
-theorem fittingOf_conj {G : Subgroup (MulAut V)} {g f : MulAut V} (hg : g ∈ G)
-    (hf : f ∈ fittingOf G) : g * f * g⁻¹ ∈ fittingOf G :=
-  conj_mem_fittingOf hg hf
 
 end Fitting
 

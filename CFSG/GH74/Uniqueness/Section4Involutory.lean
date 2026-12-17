@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.Uniqueness.Section4Aut
 public import CFSG.GH74.Uniqueness.Section4Struct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_3
 
 public section
 
@@ -14,47 +17,6 @@ namespace XDataInv
 section Elementary
 
 variable {X : Type*} [Group X]
-
-theorem orderOf_inv_mul_mul_eq (b y : X) : orderOf (b⁻¹ * y * b) = orderOf y := by
-  have h : SemiconjBy b⁻¹ y (b⁻¹ * y * b) := by
-    unfold SemiconjBy
-    group
-  exact (SemiconjBy.orderOf_eq _ h).symm
-
-theorem mem_normalizer_inf_centralizer {O : Subgroup X} {a g : X}
-    (hg : g ∈ normalizer (O : Set X)) (hga : g * a = a * g) :
-    g ∈ normalizer ((O ⊓ centralizer ({a} : Set X) : Subgroup X) : Set X) := by
-  have hga' : g⁻¹ * a = a * g⁻¹ := by
-    calc g⁻¹ * a = g⁻¹ * (a * g) * g⁻¹ := by group
-      _ = g⁻¹ * (g * a) * g⁻¹ := by rw [hga]
-      _ = a * g⁻¹ := by group
-  have hc : ∀ n : X, n * a = a * n → g * n * g⁻¹ * a = a * (g * n * g⁻¹) := by
-    intro n h
-    calc g * n * g⁻¹ * a = g * n * (g⁻¹ * a) := by group
-      _ = g * n * (a * g⁻¹) := by rw [hga']
-      _ = g * (n * a) * g⁻¹ := by group
-      _ = g * (a * n) * g⁻¹ := by rw [h]
-      _ = (g * a) * n * g⁻¹ := by group
-      _ = (a * g) * n * g⁻¹ := by rw [hga]
-      _ = a * (g * n * g⁻¹) := by group
-  have hc' : ∀ n : X, g * n * g⁻¹ * a = a * (g * n * g⁻¹) → n * a = a * n := by
-    intro n h
-    calc n * a = g⁻¹ * (g * n * g⁻¹) * (g * a) := by group
-      _ = g⁻¹ * (g * n * g⁻¹) * (a * g) := by rw [hga]
-      _ = g⁻¹ * (g * n * g⁻¹ * a) * g := by group
-      _ = g⁻¹ * (a * (g * n * g⁻¹)) * g := by rw [h]
-      _ = (g⁻¹ * a) * (g * n * g⁻¹) * g := by group
-      _ = (a * g⁻¹) * (g * n * g⁻¹) * g := by rw [hga']
-      _ = a * n := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  have hO := Subgroup.mem_normalizer_iff.mp hg n
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨hn, hna⟩
-    exact ⟨hO.mp hn, hc n hna⟩
-  · rintro ⟨hn, hna⟩
-    exact ⟨hO.mpr hn, hc' n hna⟩
 
 end Elementary
 
@@ -81,8 +43,8 @@ theorem exists_involution_coset_commuting {O D : Subgroup X} (hO : Odd (Nat.card
       (O.inv_mem hy₀d)
   have hN'odd : Odd (Nat.card (O ⊓ centralizer ({a} : Set X) : Subgroup X)) :=
     Odd.of_dvd_nat hO (Subgroup.card_dvd_of_le inf_le_left)
-  have hvN' := mem_normalizer_inf_centralizer hvO hav
-  have hyN' := mem_normalizer_inf_centralizer hy₀O hy₀a
+  have hvN' := Extraspecial.mem_normalizer_inf_centralizer hvO hav
+  have hyN' := Extraspecial.mem_normalizer_inf_centralizer hy₀O hy₀a
   have hvyN' : v * y₀ * v⁻¹ * y₀⁻¹ ∈ (O ⊓ centralizer ({a} : Set X) : Subgroup X) := by
     refine Subgroup.mem_inf.mpr ⟨hvy₀, ?_⟩
     rw [Subgroup.mem_centralizer_singleton_iff]
@@ -94,7 +56,7 @@ theorem exists_involution_coset_commuting {O D : Subgroup X} (hO : Odd (Nat.card
   rw [Subgroup.mem_centralizer_singleton_iff] at hba
   refine ⟨b⁻¹ * y₀ * b, ?_, ?_, ?_, ?_, hb⟩
   · exact D.mul_mem (D.mul_mem (D.inv_mem (hOD hbO)) hy₀D) (hOD hbO)
-  · rw [orderOf_inv_mul_mul_eq]
+  · rw [orderOf_conj_inv]
     exact hy₀2
   · have e : b⁻¹ * y₀ * b * d⁻¹ = b⁻¹ * (y₀ * d⁻¹) * (d * b * d⁻¹) := by group
     rw [e]
@@ -120,9 +82,9 @@ theorem exists_two_involutions_centralizing
   by_cases hg1 : g = 1
   · exact ⟨a₀, b₀, ha₀, hb₀, hne, hab, by rw [hg1, one_mul, mul_one], by rw [hg1, one_mul, mul_one]⟩
   · have hg2 : orderOf g = 2 := orderOf_eq_prime (by rwa [pow_two]) hg1
-    obtain ⟨x, hx⟩ := isConj_iff.mp (isConj_of_involutions_of_isBenderGroup hK ha₀ hg2)
+    obtain ⟨x, hx⟩ := isConj_iff.mp (Asc75.isConj_of_involutions_bender hK ha₀ hg2)
     have hb' : orderOf (x * b₀ * x⁻¹) = 2 := by
-      have := orderOf_inv_mul_mul_eq x⁻¹ b₀
+      have := orderOf_conj_inv x⁻¹ b₀
       rw [inv_inv] at this
       rw [this]
       exact hb₀

@@ -2,6 +2,13 @@ module
 
 public import Certificates.Data.Kernel.Misc.YamakiLbar
 public import CFSG.Certificates.Kernel.Misc.YamakiA0Sound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Certificates.Kernel.G2Three.Tables
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Mathlib.Data.Nat.Basic
 
 public section
 
@@ -23,45 +30,24 @@ theorem one_mulF {x : ℕ} (hx : x < 2 ^ 36) : MULF ONE x = x :=
 theorem mulF_one {x : ℕ} (hx : x < 2 ^ 36) : MULF x ONE = x :=
   pkMat_inj (MULF_lt _ _) hx (by rw [pkMat_MULF, pkMat_ONE, mul_one])
 
-theorem pkMat_zero : pkMat 6 0 = 0 := by
-  ext i j
-  simp [pkMat]
-
-theorem pkMat_xor (a b : ℕ) : pkMat 6 (a ^^^ b) = pkMat 6 a + pkMat 6 b := by
-  ext i j
-  simp only [pkMat, Matrix.of_apply, Matrix.add_apply, Nat.testBit_xor]
-  cases a.testBit (6 * i.val + j.val) <;> cases b.testBit (6 * i.val + j.val) <;> decide
-
 theorem xor_lt36 {a b : ℕ} (ha : a < 2 ^ 36) (hb : b < 2 ^ 36) : a ^^^ b < 2 ^ 36 :=
   Nat.xor_lt_two_pow ha hb
 
-theorem xor_lt64 {a b : ℕ} (ha : a < 64) (hb : b < 64) : a ^^^ b < 64 :=
-  Nat.xor_lt_two_pow (n := 6) ha hb
-
 theorem xor_mulF (a b N : ℕ) : MULF (a ^^^ b) N = MULF a N ^^^ MULF b N :=
   pkMat_inj (MULF_lt _ _) (xor_lt36 (MULF_lt _ _) (MULF_lt _ _)) (by
-    rw [pkMat_MULF, pkMat_xor, pkMat_xor, add_mul, pkMat_MULF, pkMat_MULF])
+    rw [pkMat_MULF, YamakiBicom.bcPk_xor, YamakiBicom.bcPk_xor, add_mul, pkMat_MULF, pkMat_MULF])
 
 theorem mulF_xor (N a b : ℕ) : MULF N (a ^^^ b) = MULF N a ^^^ MULF N b :=
   pkMat_inj (MULF_lt _ _) (xor_lt36 (MULF_lt _ _) (MULF_lt _ _)) (by
-    rw [pkMat_MULF, pkMat_xor, pkMat_xor, mul_add, pkMat_MULF, pkMat_MULF])
+    rw [pkMat_MULF, YamakiBicom.bcPk_xor, YamakiBicom.bcPk_xor, mul_add, pkMat_MULF, pkMat_MULF])
 
 theorem zero_mulF (N : ℕ) : MULF 0 N = 0 :=
-  pkMat_inj (MULF_lt _ _) (by norm_num) (by rw [pkMat_MULF, pkMat_zero, zero_mul])
-
-theorem testBit_vec {c : ℕ} (hc : c < 64) {p : ℕ} (hp : 6 ≤ p) : c.testBit p = false :=
-  Nat.testBit_lt_two_pow (lt_of_lt_of_le hc (by
-    calc 64 = 2 ^ 6 := rfl
-      _ ≤ 2 ^ p := Nat.pow_le_pow_right (by norm_num) hp))
+  pkMat_inj (MULF_lt _ _) (by norm_num) (by rw [pkMat_MULF, YamakiBicom.bcPk_zero, zero_mul])
 
 theorem pkMat_vec {c : ℕ} (hc : c < 64) (i j : Fin 6) (hi : i.val ≠ 0) : pkMat 6 c i j = 0 := by
   simp only [pkMat, Matrix.of_apply]
-  rw [testBit_vec hc (by omega)]
+  rw [BM.B64.testBit_lt64 hc (by omega)]
   rfl
-
-theorem testBit_ite (a b : Bool)
-    (h : ((if a then 1 else 0 : ZMod 2) = if b then 1 else 0)) : a = b :=
-  CFSG.KC.Sp62.ite_inj a b h
 
 theorem testBit_eq_entry (x : ℕ) {p : ℕ} (hp : p < 36) :
     ((if x.testBit p then 1 else 0 : ZMod 2)) = pkMat 6 x ⟨p / 6, by omega⟩ ⟨p % 6, by omega⟩ := by
@@ -91,7 +77,7 @@ theorem vec_ext {x y : ℕ} (hx : x < 64) (hy : y < 64) (h : ∀ k < 6, x.testBi
   intro p
   by_cases hp : p < 6
   · exact h p hp
-  · rw [testBit_vec hx (by omega), testBit_vec hy (by omega)]
+  · rw [BM.B64.testBit_lt64 hx (by omega), BM.B64.testBit_lt64 hy (by omega)]
 
 theorem pkMat_pow_row {j : ℕ} (_hj : j < 6) {i : Fin 6} (hi : i.val = 0) (l : Fin 6) :
     pkMat 6 (2 ^ j) i l = if l.val = j then 1 else 0 := by
@@ -103,7 +89,7 @@ theorem pkMat_pow_row {j : ℕ} (_hj : j < 6) {i : Fin 6} (hi : i.val = 0) (l : 
 
 theorem testBit_row (N : ℕ) {j k : ℕ} (hj : j < 6) (hk : k < 6) :
     (MULF (2 ^ j) N).testBit k = N.testBit (6 * j + k) := by
-  apply testBit_ite
+  apply ite_inj
   have e := testBit_eq_entry (MULF (2 ^ j) N) (p := k) (by omega)
   rw [e, pkMat_MULF, Matrix.mul_apply, Finset.sum_eq_single ⟨j, hj⟩]
   · rw [pkMat_pow_row hj (Nat.div_eq_of_lt hk), ite_eq_left rfl, one_mul]
@@ -112,9 +98,6 @@ theorem testBit_row (N : ℕ) {j k : ℕ} (hj : j < 6) (hk : k < 6) :
     rw [pkMat_pow_row hj (Nat.div_eq_of_lt hk), ite_eq_right (fun e => hl (Fin.ext e)), zero_mul]
   · intro h
     exact absurd (Finset.mem_univ _) h
-
-theorem pow_lt64 {j : ℕ} (hj : j < 6) : 2 ^ j < 64 :=
-  lt_of_lt_of_le (Nat.pow_lt_pow_right (by norm_num) hj) (by norm_num)
 
 theorem rows_ext {N N' : ℕ} (hN : N < 2 ^ 36) (hN' : N' < 2 ^ 36)
     (h : ∀ j < 6, MULF (2 ^ j) N = MULF (2 ^ j) N') : N = N' := by
@@ -132,7 +115,7 @@ theorem rowS_eq (S : ℕ) {i : ℕ} (hi : i < 6) : rowS S i = MULF (2 ^ i) S := 
   have hr : rowS S i < 64 := by
     unfold rowS
     exact lt_of_le_of_lt Nat.and_le_right (by norm_num)
-  refine vec_ext hr (vec_lt (pow_lt64 hi) _) fun k hk => ?_
+  refine vec_ext hr (vec_lt (Misc.Oq.two_pow_lt hi) _) fun k hk => ?_
   rw [testBit_row S hi hk]
   unfold rowS
   change ((S >>> (6 * i)) &&& 63).testBit k = _
@@ -204,7 +187,7 @@ theorem row_packL {rs : List ℕ} (h : ∀ r ∈ rs, r < 64) {j : ℕ} (hj : j <
     cases hx : rs[j]? with
     | none => simp
     | some x => simpa using h x (List.mem_of_getElem? hx)
-  refine vec_ext (vec_lt (pow_lt64 hj) _) hl fun k hk => ?_
+  refine vec_ext (vec_lt (Misc.Oq.two_pow_lt hj) _) hl fun k hk => ?_
   rw [testBit_row _ hj hk, testBit_packL rs h j k hk]
 
 theorem vmul_lt {r : ℕ} (hr : r < 64) (S : ℕ) : vmul r S < 64 := by
@@ -320,7 +303,7 @@ theorem mulX : ∀ b < 64, ∀ a < 64, MX R a * MX R b = MX R (psc Q (crd Q a ^^
     | succ t =>
       obtain ⟨p1, p2, p3⟩ := hB t (by omega)
       have hm : crd Q a ^^^ crd Q (recF R 12 0 t) < 64 :=
-        xor_lt64 (crd_lt hc ha) (crd_lt hc (by omega))
+        Certificates.Kernel.RouteCK.xor_lt64 (crd_lt hc ha) (crd_lt hc (by omega))
       have hi : 6 * psc Q (crd Q a ^^^ crd Q (recF R 12 0 t)) + recF R 12 1 t < 384 := by
         have := psc_lt hc hm
         omega
@@ -376,7 +359,7 @@ theorem conjX (hg : glK R Q = true) {i : ℕ} (hi : i < 11) :
       obtain ⟨p1, p2, p3⟩ := hB t (by omega)
       have hp := crd_lt hc (show recF R 12 0 t < 64 by omega)
       have hx1 := vec_lt hp (Q i)
-      have hx2 := vec_lt (pow_lt64 p2) (Q i)
+      have hx2 := vec_lt (Misc.Oq.two_pow_lt p2) (Q i)
       have e : pkMat 6 (R i) * MX R (t + 1) * pkMat 6 (R i) =
           (pkMat 6 (R i) * MX R (recF R 12 0 t) * pkMat 6 (R i)) *
             (pkMat 6 (R i) * pkMat 6 (R (recF R 12 1 t + 3)) * pkMat 6 (R i)) := by

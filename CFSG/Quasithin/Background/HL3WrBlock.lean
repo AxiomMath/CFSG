@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.HL3WrA3
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -56,10 +57,6 @@ theorem uMat_E11 (x y w x' y' w' : ZMod 2) :
   revert x y w x' y' w'
   decide
 
-theorem zmod_two_cases (t : ZMod 2) : t = 0 ∨ t = 1 := by
-  revert t
-  decide
-
 theorem uMat_eq_of_fix_eSym {u v : ↥SL32} {a b c a' b' c' : ZMod 2} (ha : mat u = uMat a b c)
     (hb : mat v = uMat a' b' c') (hs : rho (u, v) eSym = eSym) : a' = a := by
   have e2 : Matrix.single 1 0 1 + Matrix.single 0 1 1 + Matrix.single 0 0 (a + a') =
@@ -71,7 +68,7 @@ theorem uMat_eq_of_fix_eSym {u v : ↥SL32} {a b c a' b' c' : ZMod 2} (ha : mat 
   have ha0 : a + a' = 0 := by
     have h := congrFun (congrFun e2 0) 0
     simpa using h
-  rcases zmod_two_cases a with rfl | rfl <;> rcases zmod_two_cases a' with rfl | rfl <;>
+  rcases zmod2_cases a with rfl | rfl <;> rcases zmod2_cases a' with rfl | rfl <;>
     first | rfl | exact absurd ha0 (by decide)
 
 theorem rho_E11 {u v : ↥SL32} (hu : u ∈ U3) (hv : v ∈ U3) (hs : rho (u, v) eSym = eSym) :
@@ -85,7 +82,7 @@ theorem rho_E11 {u v : ↥SL32} (hu : u ∈ U3) (hv : v ∈ U3) (hs : rho (u, v)
     change mat u * Matrix.single 1 1 1 * (mat v)ᵀ = _
     rw [ha, hb, uMat_E11]
   rw [ea] at e
-  rcases zmod_two_cases a with rfl | rfl
+  rcases zmod2_cases a with rfl | rfl
   · left
     apply Multiplicative.toAdd.injective
     rw [e]
@@ -365,11 +362,6 @@ theorem isElemAbelian_PB : IsElemAbelian 3 PB := by
       rw [← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast, cB_pow_three,
         _root_.one_zpow]
   rw [e, map_one]
-
-theorem apply_mem_fixV_of_mem_normalizer {W : Type*} [CommGroup W] {X : Subgroup (MulAut W)}
-    {y : MulAut W} (hy : y ∈ Subgroup.normalizer (X : Set (MulAut W))) {w : W}
-    (hw : w ∈ fixV X) : y w ∈ fixV X :=
-  CFSG.Quasithin.fixV_apply_mem_of_mem_normalizer hy hw
 
 end L3Wr
 

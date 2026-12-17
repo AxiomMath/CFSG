@@ -5,6 +5,9 @@ public import CFSG.Sporadic.Schreier.M11Pinned
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingImagePairs
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSmallOrders
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -32,10 +35,6 @@ theorem fam_m11_order :
   refine ⟨m11Record, mathieuCertificate_M11, hrec.1, m11_generators, Q, hrec, hQ, hcert, ?_, ?_⟩
   · rw [hsub, m11_eq]
   · rw [m11_eq, hcard]
-
-theorem m11_card : Nat.card NativeSporadic.M11 = 7920 := by
-  obtain ⟨-, -, -, -, -, -, -, -, -, h⟩ := fam_m11_order
-  exact h
 
 theorem m11Elements_eq : m11Elements = enumeration m11Certificate := by
   have h : (tab : Equiv.Perm (Fin 11) → Equiv.Perm (Fin 11)) = id := funext tab_eq
@@ -103,18 +102,7 @@ theorem at_m11_image_pair_count :
 
 theorem m11_closure_eq_top :
     Subgroup.closure ({m11a, m11b} : Set NativeSporadic.M11) = ⊤ :=
-  closure_pair_eq_top m11_eq _ _
-
-theorem m11_center_eq_bot :
-    Subgroup.center NativeSporadic.M11 = ⊥ := by
-  rcases fam_m11_simplicity.2.2.eq_bot_or_eq_top_of_normal (Subgroup.center _) with h | h
-  · exact h
-  · exfalso
-    have hcomm : m11a * m11b = m11b * m11a :=
-      Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top m11b) m11a
-    have h6 := at_m11_image_pair_count.2.2.2.1
-    rw [hcomm, mul_inv_cancel_right, mul_inv_cancel, orderOf_one] at h6
-    omega
+  closure_pair_top m11_eq _ _
 
 theorem m11_inner_card :
     Nat.card (inner NativeSporadic.M11) = 7920 := by
@@ -130,10 +118,10 @@ theorem m11_inner_card :
       change x * y * x⁻¹ = y at hconj
       have heq := congrArg (fun z : NativeSporadic.M11 => z * x) hconj
       simpa only [mul_assoc, inv_mul_cancel, mul_one] using heq.symm
-    rwa [m11_center_eq_bot] at hcentral
+    rwa [ComponentClassification.RankTwoSporadic.M11.m11_center_eq_bot] at hcentral
   change Nat.card (MulAut.conj : NativeSporadic.M11 →* MulAut NativeSporadic.M11).range = 7920
   rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv]
-  exact m11_card
+  exact CFSG.Sporadic.Mathieu.card_M11
 
 theorem m11_imagePairOrders_card :
     Nat.card (ImagePairOrders m11a m11b) = 15840 := by

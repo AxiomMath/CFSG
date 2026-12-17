@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec7L98F
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -157,7 +159,7 @@ theorem part2 [Finite G] {u v : G} {T : Subgroup G}
     have hbN' : b⁻¹ ∈ Subgroup.normalizer
         ((Subgroup.centralizer ((Subgroup.closure ({z, j} : Set G) : Subgroup G) : Set G) :
           Subgroup G) : Set G) :=
-      normalizer_le_normalizer_centralizer _ (Subgroup.inv_mem _ (t.hYZ hbY))
+      normalizer_le_normalizer_CE _ (Subgroup.inv_mem _ (t.hYZ hbY))
     have h1 : b⁻¹ * x * b⁻¹⁻¹ ∈
         Subgroup.centralizer ((Subgroup.closure ({z, j} : Set G) : Subgroup G) : Set G) :=
       (Subgroup.mem_normalizer_iff.mp hbN' x).mp hxZ
@@ -219,8 +221,8 @@ theorem part2 [Finite G] {u v : G} {T : Subgroup G}
     (Subgroup.centralizer_le_normalizer (Subgroup.zpowers u : Set G))
       (Subgroup.mem_centralizer_iff.mpr fun a ha =>
         t.UV_comm a (Subgroup.mem_sup_left ha) y (hUb hy))
-  have e1 := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer hcomm
-  have e2 := Sec6Gen.card_sup_mul_card_inf_of_le_normalizer t.v_le_N_u
+  have e1 := nfCard_sup_mul_card_inf hcomm
+  have e2 := nfCard_sup_mul_card_inf t.v_le_N_u
   rw [sup_comm, inf_comm, hinf] at e1
   rw [sup_comm, inf_comm, t.U_inf_V] at e2
   have hcb : Nat.card ↥(conjSub b (Subgroup.zpowers u)) = Nat.card (Subgroup.zpowers u) :=

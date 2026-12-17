@@ -5,6 +5,7 @@ public import CFSG.LieType.Chevalley.RankOneCentralImage
 public import CFSG.LieType.Chevalley.GraphFixedSimpleComplement
 public import CFSG.LieType.Chevalley.ParabolicWeylStabilizer
 public import CFSG.LieType.Chevalley.RootCharacterConjugation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -15,19 +16,12 @@ open scoped Pointwise
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem mem_normalizer_of_map_eq {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (h : H.map (MulAut.conj g).toMonoidHom = H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_conj_image_eq]
-  have h' := congrArg SetLike.coe h
-  rw [Subgroup.coe_map] at h'
-  exact h'
-
 theorem torusGroup_le_normalizer_rootSpan
     {S : Set (Fin τ.rank → ℤ)} (hS : ∀ α ∈ S, IsRoot τ α) :
     torusGroup τ K ≤ Subgroup.normalizer (rootSpan τ K S : Set (ModGL τ K)) := by
   refine (Subgroup.closure_le _).2 ?_
   rintro _ ⟨⟨i, t⟩, rfl⟩
-  exact mem_normalizer_of_map_eq (map_rootSpan_of_forall fun α hα =>
+  exact mem_normalizer_of_map_conj_eq' (map_rootSpan_of_forall fun α hα =>
     map_conj_torusElt_rootSubgroup i t (hS α hα))
 
 theorem posUnipotent_le_normalizer_of_absorbs
@@ -59,7 +53,7 @@ theorem weylElt_mem_normalizer_parabolicRadical
     {J : Set (Fin τ.rank)} {j : Fin τ.rank}
     (hj : j ∈ J) :
     weylElt τ K j 1 ∈ Subgroup.normalizer (parabolicRadical τ K J : Set (ModGL τ K)) := by
-  refine mem_normalizer_of_map_eq ?_
+  refine mem_normalizer_of_map_conj_eq' ?_
   rw [parabolicRadical,
     map_conj_weylElt_rootSpan K j 1 (S := parabolicRadicalRoots τ J) fun _ hα => hα.1.1,
     image_reflect_parabolicRadicalRoots hj]
@@ -306,3 +300,73 @@ theorem parabolic_root_radical_Levi_factors
     rw [card_parabolicRadical, Nat.card_eq_fintype_card, hcard, ← pow_mul]
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.RankThree.PartOne.KE6
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped Matrix Pointwise
+variable {Ω : Type} [Field Ω]
+
+public theorem torusGroup_sup_rootSpan_le_normalizer' {S : Set (Fin Tag.E6.rank → ℤ)}
+    (hS : ∀ α ∈ S, IsRoot Tag.E6 α) :
+    torusGroup Tag.E6 Ω ⊔ rootSpan Tag.E6 Ω S ≤
+      Subgroup.normalizer (rootSpan Tag.E6 Ω S : Set (ModGL Tag.E6 Ω)) :=
+  sup_le (torusGroup_le_normalizer_rootSpan hS) Subgroup.le_normalizer
+
+end CFSG.RankThree.PartOne.KE6
+
+namespace CFSG.LieType.SeitzGeneration
+open CFSG.LieType.Chevalley
+open CFSG.Blueprint.Chevalley
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem _root_.CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.parabolicRadical_le_adjointGroup' (J : Set (Fin τ.rank)) :
+    parabolicRadical τ K J ≤ adjointGroup τ K :=
+  (parabolicRadical_le_posUnipotent J).trans
+    ((posUnipotent_le_parabolicSubgroup J).trans (parabolicSubgroup_le_adjointGroup τ K J))
+
+end CFSG.LieType.SeitzGeneration
+
+namespace CFSG.SeitzReduction.F4Pilot
+open Subgroup
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem parabolicLevi_le_torusGroup_sup (J : Set (Fin τ.rank)) :
+    parabolicLevi τ K J ≤ torusGroup τ K ⊔ rootSpan τ K (parabolicRoots τ J) := by
+  refine sup_le le_sup_left (le_sup_of_le_right ((Subgroup.closure_le _).2 ?_))
+  rintro _ ⟨j, hj, c, rfl | rfl⟩
+  · have hmem : (Pi.single j 1 : Fin τ.rank → ℤ) ∈ parabolicRoots τ J :=
+      ⟨isRoot_single τ j, fun i hi =>
+        Pi.single_eq_of_ne (show i ≠ j from fun h => hi (h ▸ hj)) _⟩
+    exact le_iSup₂_of_le (f := fun δ (_ : δ ∈ parabolicRoots τ J) => rootSubgroup τ K δ) _ hmem
+      le_rfl (xUnit_mem_rootSubgroup j c)
+  · have hmem : (-Pi.single j 1 : Fin τ.rank → ℤ) ∈ parabolicRoots τ J :=
+      ⟨isRoot_neg_single τ j, fun i hi => by
+        rw [Pi.neg_apply, Pi.single_eq_of_ne (show i ≠ j from fun h => hi (h ▸ hj)), neg_zero]⟩
+    exact le_iSup₂_of_le (f := fun δ (_ : δ ∈ parabolicRoots τ J) => rootSubgroup τ K δ) _ hmem
+      le_rfl (yUnit_mem_rootSubgroup j c)
+
+end CFSG.SeitzReduction.F4Pilot
+
+namespace CFSG.HardMathSupport.C14Idx
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped Pointwise
+
+public theorem exists_mul_of_mem_torus_sup_rootSpan {τ : Tag} {L : Type} [Field L]
+    {S : Set (Fin τ.rank → ℤ)} (hS : ∀ α ∈ S, IsRoot τ α) {y : ModGL τ L}
+    (hy : y ∈ torusGroup τ L ⊔ rootSpan τ L S) :
+    ∃ t ∈ torusGroup τ L, ∃ q ∈ rootSpan τ L S, y = t * q := by
+  have e := Subgroup.coe_mul_of_left_le_normalizer_right (torusGroup τ L) (rootSpan τ L S)
+    (torusGroup_le_normalizer_rootSpan hS)
+  have hy' : y ∈ ((torusGroup τ L ⊔ rootSpan τ L S : Subgroup (ModGL τ L)) :
+    Set (ModGL τ L)) := hy
+  rw [e] at hy'
+  obtain ⟨t, ht, q, hq, rfl⟩ := hy'
+  exact ⟨t, ht, q, hq, rfl⟩
+
+end CFSG.HardMathSupport.C14Idx

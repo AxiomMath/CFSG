@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddTriality
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofSLFormD4
 public import CFSG.LocalAnalysis.ComponentClassification.FiveCatC5ExcBasic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -18,11 +20,11 @@ theorem isEmpty_a5_of_simple_model (hO : LieOrderFormulasInput) {L J : Type} [Gr
     {n p f : ℕ} (hadm : StatedLieAdmissible τ n p f) (hp2 : p ≠ 2)
     (hY : Blueprint.LieModel J τ n p f) (hne : ¬ (τ = .PSL ∧ n = 2)) :
     IsEmpty (L ⧸ center L ≃* alternatingGroup (Fin 5)) := by
-  have hZ : center J = ⊥ := center_eq_bot_of_simple hnab
+  have hZ : center J = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   let eQ : J ⧸ center J ≃* J :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
   have hlie : Blueprint.LieModel (J ⧸ center J) τ n p f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv eQ.symm hY
+    LieModel.of_mulEquiv eQ.symm hY
   exact isEmpty_a5_of_lieModel hO E hadm hp2 hlie hne
 
 theorem noLitA5_trialityOuter
@@ -46,7 +48,7 @@ theorem noLitA5_trialityOuter
     rw [hβdef, ← map_pow, ← hα, pow_orderOf_eq_one, map_one]
   have hβo : β ∉ (MulAut.conj : C →* MulAut C).range := by
     change MulAut.congr e α ∉ OuterAutomorphisms.inner C
-    rw [LocalAnalysis.ComponentInitial.FixedFourGroup.congr_mem_inner_iff]
+    rw [HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv]
     exact hαo
   obtain ⟨-, hex, ⟨Θ, hΘ, -, hker, hinv⟩, -⟩ :=
     odd_triality_exact_automorphism_normal_form hp hp2 hf M hM σ hσ
@@ -102,7 +104,7 @@ theorem noLitA5_trialityOuter
       (fixSubfieldRestrict σ δ).toRingHom) ≃* ↥(trialityFieldImage σ δ) :=
     (graphFixedRootGroup TwistTag.D4 (fixSubfield δ)
       (fixSubfieldRestrict σ δ).toRingHom).equivMapOfInjective _ (baseChangeGL_injective _)
-  have hY := LieType.CurtisTits.lieModel_of_mulEquiv e₁
+  have hY := LieModel.of_mulEquiv e₁
     (lieModel_graphFixedRootGroup_trialityD4_odd hp hp2 he1 hk' (fixSubfieldRestrict σ δ)
       (Or.inr hσ₀))
   have hnab' : ∃ a b : trialityFieldImage σ δ, a * b ≠ b * a := by

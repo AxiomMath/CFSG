@@ -21,21 +21,11 @@ namespace CFSG.StandardType
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Open
   CFSG.RankThree.PartTwo.KFacts
 open CFSG.RankThree.Chevalley (torusTorsion)
-open CFSG.RankThree.Chevalley (units_map_entrywiseHom_eq_baseChangeGL_self
-  fin_G2_cases torusTorsion_le_torusGroup rootDiagUnit_mem_torusTorsion_iff)
+open CFSG.RankThree.Chevalley (fin_G2_cases torusTorsion_le_torusGroup
+  rootDiagUnit_mem_torusTorsion_iff)
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open CFSG.ComponentClassification.UnbalancedCatalog
 open CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof
-
-private lemma torusTorsion_three_diag
-    {K : Type} [Field K]
-    {z : ModGL Tag.G2 K} (hz : z ∈ torusTorsion K 3) :
-    ∃ c : Fin Tag.G2.rank → Kˣ, z = rootDiagUnit Tag.G2 c ∧ c ^ 3 = 1 := by
-  have hH : z ∈ torusGroup Tag.G2 K := torusTorsion_le_torusGroup 3 hz
-  obtain ⟨c, hc⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hH
-  refine ⟨c, hc, ?_⟩
-  rw [hc] at hz
-  exact (rootDiagUnit_mem_torusTorsion_iff 3 c).1 hz
 
 private lemma not_diag_ia_eq_one
     {K : Type} [Field K] [Finite K]
@@ -78,7 +68,7 @@ private lemma weylElt_fixed_g2FieldHom
   rw [coe_g2FieldHom]
   change Units.map (entrywiseHom σ.toRingHom) (weylElt Tag.G2 K i 1) =
     weylElt Tag.G2 K i 1
-  rw [units_map_entrywiseHom_eq_baseChangeGL_self,
+  rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
     CFSG.RankThree.Chevalley.baseChangeGL_weylElt_one]
 
 private lemma zpow_cube_eq_one {G : Type} [CommGroup G] {x : G} (hx : x ^ 3 = 1) (k : ℤ) :
@@ -94,7 +84,7 @@ private lemma weylElt_conj_mem_torusTorsion
     (((⟨weylElt Tag.G2 K i 1, weylElt_mem_adjointGroup i 1⟩ : adjointGroup Tag.G2 K) * y *
         (⟨weylElt Tag.G2 K i 1, weylElt_mem_adjointGroup i 1⟩ : adjointGroup Tag.G2 K)⁻¹ :
         adjointGroup Tag.G2 K) : ModGL Tag.G2 K) ∈ torusTorsion K 3 := by
-  obtain ⟨a, hya, ha3⟩ := torusTorsion_three_diag hy
+  obtain ⟨a, hya, ha3⟩ := G2KAuxField.torusTorsion_three_diag hy
   have hcoe : (((⟨weylElt Tag.G2 K i 1, weylElt_mem_adjointGroup i 1⟩ :
       adjointGroup Tag.G2 K) * y *
       (⟨weylElt Tag.G2 K i 1, weylElt_mem_adjointGroup i 1⟩ : adjointGroup Tag.G2 K)⁻¹ :
@@ -218,7 +208,7 @@ theorem ggNbrG2Off_torsion_moved
       (∀ y : adjointGroup Tag.G2 K, (y : ModGL Tag.G2 K) ∈ torusTorsion K 3 →
         ((w * y * w⁻¹ : adjointGroup Tag.G2 K) : ModGL Tag.G2 K) ∈ torusTorsion K 3) ∧
       w * z * w⁻¹ ∉ Subgroup.zpowers z := by
-  obtain ⟨c, hzc, hc3⟩ := torusTorsion_three_diag hz
+  obtain ⟨c, hzc, hc3⟩ := G2KAuxField.torusTorsion_three_diag hz
   have hia : c g2ia ≠ 1 := not_diag_ia_eq_one h31 hzc hc3 hz1 hC
   let w0 : adjointGroup Tag.G2 K :=
     ⟨weylElt Tag.G2 K g2ia 1, weylElt_mem_adjointGroup g2ia 1⟩

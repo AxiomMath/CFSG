@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGenCore
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGenOdd
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -89,36 +90,11 @@ theorem YData.map (e : S ≃* S') {T : Subgroup S} (h : YData S T) :
 end Iso
 
 
-theorem exists_conj_of_sylowTwo {X : Type} [Group X] [Finite X] {S₁ S₂ : Subgroup X}
-    (h₁ : IsSylowTwoOf S₁ ⊤) (h₂ : IsSylowTwoOf S₂ ⊤) :
-    ∃ g : X, S₁.map (MulAut.conj g).toMonoidHom = S₂ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hidx : ∀ S : Subgroup X, IsSylowTwoOf S ⊤ → ¬ 2 ∣ S.index := by
-    intro S hS
-    have := hS.2.2
-    rwa [show (S.subgroupOf ⊤).index = S.index from Subgroup.relIndex_top_right S] at this
-  let P₁ : Sylow 2 X := h₁.2.1.toSylow (hidx S₁ h₁)
-  let P₂ : Sylow 2 X := h₂.2.1.toSylow (hidx S₂ h₂)
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X P₁ P₂
-  refine ⟨g, ?_⟩
-  have h := congrArg (fun T : Sylow 2 X => (T : Subgroup X)) hg
-  rw [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def] at h
-  exact h
-
 theorem YData.of_sylow {S : Type} [Group S] [Finite S] {T₀ T : Subgroup S}
     (h0 : IsSylowTwoOf T₀ ⊤) (hT : IsSylowTwoOf T ⊤) (h : YData S T₀) : YData S T := by
-  obtain ⟨g, hg⟩ := exists_conj_of_sylowTwo h0 hT
+  obtain ⟨g, hg⟩ := Quasithin.H13.L32A.C.SkPf.exists_map_conj_eq h0 hT
   rw [← hg]
   exact h.map (MulAut.conj g)
-
-theorem isSylowTwoOf_top_map_equiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {T : Subgroup X}
-    (hT : IsSylowTwoOf T ⊤) : IsSylowTwoOf (T.map e.toMonoidHom) ⊤ := by
-  refine ⟨le_top, hT.2.1.map _, ?_⟩
-  have h2 : (T.map e.toMonoidHom).index = T.index := Subgroup.index_map_equiv _ e
-  rw [show ((T.map e.toMonoidHom).subgroupOf ⊤).index = (T.map e.toMonoidHom).index from
-    Subgroup.relIndex_top_right _, h2]
-  have := hT.2.2
-  rwa [show (T.subgroupOf ⊤).index = T.index from Subgroup.relIndex_top_right _] at this
 
 theorem YData.of_mulEquiv_sylow {S S' : Type} [Group S] [Group S'] [Finite S] [Finite S']
     (e : S' ≃* S) {T₀ : Subgroup S} (h0 : IsSylowTwoOf T₀ ⊤) (h : YData S T₀)
@@ -246,16 +222,6 @@ theorem pElementSubgroup_le_map_pElementSubgroup_comap {L : Subgroup W}
     rw [h0]; exact hxP
   · rw [hfe]; exact hxt
 
-omit [Finite W] in
-theorem map_pElementSubgroup_le {L : Subgroup W} (P : Subgroup ↥L) :
-    (pElementSubgroup 2 P).map L.subtype ≤ pElementSubgroup 2 (P.map L.subtype) := by
-  unfold pElementSubgroup
-  rw [MonoidHom.map_closure, Subgroup.closure_le]
-  rintro _ ⟨x, ⟨hxP, k, hk⟩, rfl⟩
-  exact Subgroup.subset_closure ⟨⟨x, hxP, rfl⟩, k, by
-    show orderOf ((x : ↥L) : W) = 2 ^ k
-    rw [Subgroup.orderOf_coe]; exact hk⟩
-
 theorem pElementSubgroup_le_map_subgroupOf {L : Subgroup W} (G' : Subgroup W)
     (P : Subgroup (↥L ⧸ Subgroup.center ↥L))
     (h : pElementSubgroup 2 ((P.comap (QuotientGroup.mk' (Subgroup.center ↥L))).map L.subtype) ≤ G') :
@@ -264,7 +230,7 @@ theorem pElementSubgroup_le_map_subgroupOf {L : Subgroup W} (G' : Subgroup W)
     (Subgroup.map_mono ?_)
   intro y hy
   refine (Subgroup.mem_subgroupOf).2 ?_
-  exact h (map_pElementSubgroup_le (P.comap (QuotientGroup.mk' (Subgroup.center ↥L))) ⟨y, hy, rfl⟩)
+  exact h (LocalAnalysis.RankThreeUC.S15.K1525d_of_core_aux_pElement_map (P.comap (QuotientGroup.mk' (Subgroup.center ↥L))) ⟨y, hy, rfl⟩)
 
 theorem chevGen_of_yData {L S₀ : Subgroup W} (hL : Open.IsQuasisimple ↥L)
     (hS : IsSylowTwoOf S₀ L)
@@ -318,7 +284,7 @@ theorem chevGen_of_yData {L S₀ : Subgroup W} (hL : Open.IsQuasisimple ↥L)
         have h1 : g₁ = g₁' * (g₁'⁻¹ * g₁) := by group
         have h2 : g₂ = g₂' * (g₂'⁻¹ * g₂) := by group
         conv_lhs => rw [h1, h2]
-        exact commutator_mul_central hz₁ hz₂
+        exact commutatorElement_mul_center hz₁ hz₂
       rw [e, commutatorElement_def]
       exact Gs.mul_mem (Gs.mul_mem (Gs.mul_mem hg₁' hg₂') (Gs.inv_mem hg₁')) (Gs.inv_mem hg₂')
     exact le_antisymm (fun g hg => (Subgroup.mem_subgroupOf).1 (hLG (Subgroup.mem_top ⟨g, hg⟩)))
@@ -337,7 +303,7 @@ theorem chevGen_of_yData {L S₀ : Subgroup W} (hL : Open.IsQuasisimple ↥L)
       (by rw [map_mul, map_mul, map_inv, hgtq, hataq, hinv])
     have hy1 : y ≠ 1 := fun h => ha1 (by rw [← hataq, ← hyq, h, map_one])
     refine ⟨(y : W), ?_, ?_, ?_⟩
-    · exact map_pElementSubgroup_le (P.comap q) ⟨y, hyA, rfl⟩
+    · exact LocalAnalysis.RankThreeUC.S15.K1525d_of_core_aux_pElement_map (P.comap q) ⟨y, hyA, rfl⟩
     · rw [Subgroup.orderOf_coe]
       exact orderOf_eq_prime hy3 hy1
     · rintro ⟨z, hz, hzy⟩

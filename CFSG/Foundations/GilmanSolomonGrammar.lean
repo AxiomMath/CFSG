@@ -3,6 +3,7 @@ module
 public import CFSG.Foundations.Basic
 public meta import Lean.Elab.Term
 public meta import Lean.Meta.Tactic.Delta
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -134,17 +135,6 @@ theorem forall_mem_commutator_mem_iff {b : G} (hb : orderOf b = 2) {J K : Subgro
   · intro h j hj
     have hc := h (Subgroup.commutator_mem_commutator (inv_mem hj) (inv_mem (mem_zpowers b)))
     simpa only [commutatorElement_def, inv_inv] using hc
-
-theorem closure_conj_commutator_eq_commutator (J D : Subgroup G) :
-    closure {y | ∃ j ∈ J, ∃ d ∈ D, y = j⁻¹ * d⁻¹ * j * d} = ⁅J, D⁆ := by
-  rw [Subgroup.commutator_def]
-  congr 1
-  ext y
-  constructor
-  · rintro ⟨j, hj, d, hd, rfl⟩
-    exact ⟨j⁻¹, inv_mem hj, d⁻¹, inv_mem hd, by rw [commutatorElement_def, inv_inv, inv_inv]⟩
-  · rintro ⟨j, hj, d, hd, rfl⟩
-    exact ⟨j⁻¹, inv_mem hj, d⁻¹, inv_mem hd, by rw [commutatorElement_def, inv_inv, inv_inv]⟩
 
 theorem closure_elem_commutator_eq_commutator_zpowers (J : Subgroup G) {x : G}
     (hx : orderOf x = 2) :

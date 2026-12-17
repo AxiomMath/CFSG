@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Item222ProofKZero
 public import CFSG.RankThree.PartTwo.KFacts.AutTrialityOrderThree
 public import CFSG.RankThree.PartTwo.Sec4.Item413Cases
 public import CFSG.RankThree.PartTwo.Sec13.Item131Transport
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -46,7 +47,7 @@ theorem isChevTwoRankTwoModel_of_mulEquiv (e : X ≃* Y) (h : Sec4.IsChevTwoRank
     rcases h with h | h | h | h | h
     · exact Or.inl (CFSG.SectionRank.chevalleyExceptionalModel_of_mulEquiv e.symm h)
     · exact Or.inr (Or.inl (CFSG.SectionRank.chevalleyExceptionalModel_of_mulEquiv e.symm h))
-    · exact Or.inr (Or.inr (Or.inl (CFSG.SectionRank.suzukiModel_of_mulEquiv e.symm h)))
+    · exact Or.inr (Or.inr (Or.inl (EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e.symm h)))
     · exact Or.inr (Or.inr (Or.inr (Or.inl (CFSG.SectionRank.reeTitsModel_of_mulEquiv e.symm h))))
     · exact Or.inr (Or.inr (Or.inr (Or.inr (CFSG.SectionRank.reeTitsModel_of_mulEquiv e.symm h))))
 
@@ -91,9 +92,9 @@ theorem isList46_of_mulEquiv (e : X ≃* Y) (h : Sec4.IsList46 X) : Sec4.IsList4
       · exact Or.inr (nonempty_mulEquiv_of_mulEquiv e h)
     · exact Or.inr (Or.inl (nonempty_mulEquiv_of_mulEquiv e h))
     · have hZY : Nat.card (Subgroup.center Y) = Nat.card (Subgroup.center X) := by
-        rw [← Sec13.map_center_mulEquiv e, Subgroup.card_map_of_injective e.injective]
+        rw [← center_map_mulEquiv e, Subgroup.card_map_of_injective e.injective]
       let eq : X ⧸ Subgroup.center X ≃* Y ⧸ Subgroup.center Y :=
-        QuotientGroup.congr _ _ e (Sec13.map_center_mulEquiv e)
+        QuotientGroup.congr _ _ e (center_map_mulEquiv e)
       refine Or.inr (Or.inr ⟨hZY ▸ hZ, ?_⟩)
       rcases h with h | h
       · exact Or.inl (CFSG.SectionRank.chevalleyExceptionalModel_of_mulEquiv eq.symm h)
@@ -182,7 +183,7 @@ theorem invTwoBarNontrivial_of [Finite G] {E X Q : Subgroup G} (hQX : Q ≤ X)
     rw [QuotientGroup.mk'_apply, Sec4.thetaQuotMulAut_mk]
     congr 1
     apply Subtype.ext
-    rw [Sec4.normalizerMonoidHom_apply_coe]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
     exact (hEQ h hE q (Subgroup.mem_subgroupOf.mp hq)).symm
 
 theorem inf_inSubgroup_theta_eq_bot [Finite G] {K X : Subgroup G} (hKX : K ≤ X)
@@ -197,19 +198,6 @@ theorem inf_inSubgroup_theta_eq_bot [Finite G] {K X : Subgroup G} (hKX : K ≤ X
   have h2 := congrArg (Subgroup.map X.subtype) h
   rwa [Subgroup.map_inf_eq _ _ _ X.subtype_injective, Subgroup.map_subgroupOf_eq_of_le hKX,
     Subgroup.map_bot] at h2
-
-theorem eq_one_of_forall_conj_eq {X : Subgroup G} (hZ : Subgroup.center X = ⊥) {w : G}
-    (hw : w ∈ X) (h : ∀ l ∈ X, w * l * w⁻¹ = l) : w = 1 := by
-  have hc : (⟨w, hw⟩ : X) ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    apply Subtype.ext
-    change (g : G) * w = w * g
-    have := h g g.2
-    calc (g : G) * w = w * g * w⁻¹ * w := by rw [this]
-      _ = w * g := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact congrArg Subtype.val hc
 
 theorem exists_conj_eq_of_not_inducesOuterTheta [Finite G] {X : Subgroup G}
     (hθ : aschbacherSolvableCore 3 X = ⊥) {x : G} (hx : x ∈ Subgroup.normalizer (X : Set G))
@@ -228,7 +216,7 @@ theorem exists_conj_eq_of_not_inducesOuterTheta [Finite G] {X : Subgroup G}
     ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq,
     hθ, Subgroup.mem_bot, inv_mul_eq_one] at h1
   have h2 := congrArg Subtype.val h1
-  rw [Sec4.compAction, Sec4.normalizerMonoidHom_apply_coe] at h2
+  rw [Sec4.compAction, StandardType.GGRootNorm.coe_normalizerMonoidHom] at h2
   simpa using h2.symm
 
 theorem mem_of_conj_eq [Finite G] {A X : Subgroup G}

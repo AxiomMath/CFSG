@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16ORad
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -12,11 +13,6 @@ open CFSG.LieType.Universal.Spin (quadMinus)
 namespace OutLin
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {b c : F}
-
-omit [Finite F] in
-theorem eq_of_add_eq_zero_char_two {x y : F} (h : x + y = 0) : x = y := by
-  have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  linear_combination h - y * h2
 
 omit [Finite F] in
 theorem RadHyp.e_coords {h : GL (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2) F} (hh : RadHyp b c h) :
@@ -72,8 +68,8 @@ theorem RadHyp.e_coords {h : GL (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2) F} (hh :
     rw [polar_gv hh.iso, polar_coords]; simp
   have hU1V1 : polar (quadMinus 3 F b c) (gv h (nVec F 1)) (gv h (fV F idx1)) = 0 := by
     rw [polar_gv hh.iso, polar_coords]; simp
-  simp only [Q_coords, f00, f01] at hQ0
-  simp only [Q_coords, f10, f11] at hQ1
+  simp only [quadMinus_three_apply, f00, f01] at hQ0
+  simp only [quadMinus_three_apply, f10, f11] at hQ1
   simp only [polar_coords, f00, f01, f10, f11] at hP01
   simp only [polar_coords, f00, f01, f10, f11, m00, m01, m10, m11, n00, n01, n10, n11]
     at hU0V0 hU1V0 hU0V1 hU1V1

@@ -52,16 +52,16 @@ theorem le_centralizer_of_forall_fix (hY : Y ≤ Subgroup.normalizer (VM : Set G
   rw [Subgroup.mem_centralizer_iff]
   intro y hy
   have h1 := h ⟨x, hX hx⟩ (Subgroup.mem_subgroupOf.mpr hx) _
-    (Setup.mem_autOn_iff.mpr ⟨⟨y, hY hy⟩, hy, rfl⟩)
+    (CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨y, hY hy⟩, hy, rfl⟩)
   have h2 : y * x * y⁻¹ = x := by
     have h3 := congrArg Subtype.val h1
-    rwa [Setup.coe_conjAct_apply] at h3
+    rwa [F95gens_conjAct_apply] at h3
   calc y * x = y * x * y⁻¹ * y := by group
     _ = x * y := by rw [h2]
 
 theorem commSub_top_autOn (hYV : Y ≤ Subgroup.normalizer (VM : Set G)) :
     commSub ⊤ (autOn Y VM) = (⁅VM, Y⁆).subgroupOf VM := by
-  rw [← commV_eq_commSub, Vol2.Ch11.SecC.B51.commV_autOn hYV]
+  rw [← commV_eq_commSub, commV_autOn_eq1527d hYV]
 
 end Translate
 
@@ -90,7 +90,7 @@ theorem orbSup_conjugate [IsMulCommutative ↥(conjClosure (conjClosure V₀ T)
       (conjClosure V₀ T).subgroupOf
         (conjClosure (conjClosure V₀ T) (Subgroup.normalizer (conjClosure L T : Set G))) := by
   rw [c.subgroupOf_conjugate hx, SmithD321.orbSup_map_of_mem
-    (Setup.mem_autOn_iff.mpr ⟨⟨x⁻¹, c.T_le_NVM (T.inv_mem hx)⟩, T.inv_mem hx, rfl⟩), c.orbSup_eq]
+    (CGT.PushingUpLit.BHS.mem_autOn_iff.mpr ⟨⟨x⁻¹, c.T_le_NVM (T.inv_mem hx)⟩, T.inv_mem hx, rfl⟩), c.orbSup_eq]
 
 theorem card_subgroupOf_conjugate {x : G} (hx : x ∈ T) :
     Nat.card ↥((CFSG.conjugate V₀ x).subgroupOf

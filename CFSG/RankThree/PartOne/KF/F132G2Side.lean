@@ -45,7 +45,7 @@ theorem g2_SL2TorusI {ζ : Kˣ} (hζ : IsPrimitiveRoot ζ p) (h1 : 1 < p)
     refine ⟨tpM p K (fun j => if j = i then z else 1), ⟨_, rfl⟩,
       fun j => ((if j = i then z else 1 : rootsOfUnity p K) : Kˣ), ζ, rfl, ?_,
       hζ.ne_one h1⟩
-    rw [rootChar_single]
+    rw [KE.CTTorus.rootChar_single]
     simp [z]
 
 section Layer
@@ -79,7 +79,7 @@ theorem g2_layerD_I {f : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) (hK : Nat.card K = 2
     have := congrFun h j₀
     simpa [a₀, b₀, hj₀] using this)
   have hθa : rootChar a₀ (Pi.single i 1) = 1 := by
-    rw [rootChar_single]
+    rw [KE.CTTorus.rootChar_single]
     simp [a₀, b₀]
   set bM : ↥(adjointGroup .G2 K) := tpM p K b₀ with hbM
   have hbMd : ((bM : ↥(adjointGroup .G2 K)) : ModGL .G2 K) = rootDiagUnit .G2 a₀ := rfl

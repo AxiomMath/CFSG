@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.BrauerLinearThree.CentralizerSylowBasic
 public import CFSG.CharacterTheory.BrauerLinearThree.CentralizerStructure
 public import CFSG.CharacterTheory.Wreathed.CentralSL2.NonsplitField
 public import CFSG.CharacterTheory.Semidihedral.Subgroups
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -42,7 +43,7 @@ theorem exists_nonsplit_element (hq : Nat.card F % 4 = 3) {m : ℕ}
   have : Finite K := CFSG.Wreathed.CentralSL2.finite_of_basis F K b
   have hcard : Nat.card Kˣ = Nat.card F ^ 2 - 1 := by
     rw [Nat.card_units, CFSG.Wreathed.CentralSL2.card_extension F K b]
-  obtain ⟨ζ, hζ⟩ := exists_orderOf_eq_of_dvd_natCard (α := Kˣ) (hcard ▸ hdvd)
+  obtain ⟨ζ, hζ⟩ := exists_orderOf_eq_of_dvd_natCard (H := Kˣ) (hcard ▸ hdvd)
   set i := AdjoinRoot.root f with hi
   have hi2 : i ^ 2 = -1 := by
     have h : AdjoinRoot.mk f (X ^ 2 - C (-1)) = 0 := by rw [← hfdef]; exact AdjoinRoot.mk_self

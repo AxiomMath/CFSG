@@ -47,7 +47,7 @@ theorem ggXDatumE6_indep_frame_K {p : ℕ} [Fact p.Prime] (hp3 : p = 3) {Λ : Ty
   subst hp3
   have hpair' : ∀ i j, α (e i) (h (e j)) = (CartanMatrix.E 6 i j : ZMod 3) := by
     intro i j
-    rw [hpair (e i) (e j), ggIndep_cartan_of_reindexE6 e hCK hMK i j]
+    rw [hpair (e i) (e j), e6Cartan_reindex e hCK hMK i j]
   have hind' : LinearIndependent (ZMod 3) (fun i => h (e i)) :=
     (linearIndependent_equiv (R := ZMod 3) e).mpr hind
   exact ggIndepE6Frame_radical hpair' hind'

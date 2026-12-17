@@ -20,34 +20,15 @@ omit [Group X] in
 theorem odd_pow_of_ne_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (n : ℕ) : Odd (p ^ n) :=
   (hp.odd_of_ne_two hp2).pow
 
-theorem odd_card_of_isPGroup [Finite X] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {P : Subgroup X}
-    (hP : IsPGroup p P) : Odd (Nat.card P) := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hP
-  rw [hn]
-  exact odd_pow_of_ne_two hp hp2 n
-
-theorem isPGroup_conjugate {p : ℕ} {P : Subgroup X} (hP : IsPGroup p P) (g : X) :
-    IsPGroup p (conjugate P g) :=
-  hP.map _
-
-theorem conjugate_mono {A B : Subgroup X} (h : A ≤ B) (g : X) : conjugate A g ≤ conjugate B g := by
-  intro x hx
-  rw [mem_conjugate_iff] at hx ⊢
-  exact h hx
-
-theorem conjugate_conjugate_inv (A : Subgroup X) (g : X) : conjugate (conjugate A g) g⁻¹ = A := by
-  rw [conjugate_conjugate, mul_inv_cancel, conjugate_one]
-
 theorem conjugate_inv_conjugate (A : Subgroup X) (g : X) : conjugate (conjugate A g⁻¹) g = A := by
-  rw [conjugate_conjugate, inv_mul_cancel, conjugate_one]
+  rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
 
 theorem Prop52Cond.map_conjugate [Finite X] (hZ : IsInvariantInvolutionSet Z) {p : ℕ} {P : Subgroup X}
     (hP : Prop52Cond Z M p P) (g : X) : Prop52Cond Z M p (conjugate P g) := by
-  refine ⟨isPGroup_conjugate hP.pgroup g, by rw [ncard_omegaFix_conjugate]; exact hP.three_le, ?_⟩
+  refine ⟨GLS.C3.Layer1.Back.isPGroup_conjugate' hP.pgroup g, by rw [ncard_omegaFix_conjugate]; exact hP.three_le, ?_⟩
   obtain ⟨u, hu, huN, hcard⟩ := hP.exists_u
   refine ⟨g⁻¹ * u * g, hZ.2 u hu g, ?_, by rw [zCosetNum_conjugate hZ]; exact hcard⟩
-  rw [normalizer_conjugate, mem_conjugate_iff]
+  rw [normalizer_conjugate, Bender.mem_conjugate_iff_mul_inv]
   have e : g * (g⁻¹ * u * g) * g⁻¹ = u := by group
   rw [e]
   exact huN
@@ -58,16 +39,16 @@ theorem Prop52Cond.maximal_map_conjugate [Finite X] (hZ : IsInvariantInvolutionS
   refine ⟨hP.1.map_conjugate hZ g, fun Q hQ hle => ?_⟩
   have hQ' := hQ.map_conjugate hZ g⁻¹
   have hle' : P ≤ conjugate Q g⁻¹ := by
-    have := conjugate_mono hle g⁻¹
-    rwa [conjugate_conjugate_inv] at this
-  have := conjugate_mono (hP.2 hQ' hle') g
+    have := GLS.C3.Layer1.Back.conjugate_le_conjugate' hle g⁻¹
+    rwa [Quasithin.H13.conjugate_conjugate_inv'] at this
+  have := GLS.C3.Layer1.Back.conjugate_le_conjugate' (hP.2 hQ' hle') g
   rwa [conjugate_inv_conjugate] at this
 
 theorem zCosetNum_conj_of_mem_normalizer (hZ : IsInvariantInvolutionSet Z) {P : Subgroup X}
     {c u : X} (hc : c ∈ normalizer (P : Set X)) :
     zCosetNum Z P (c⁻¹ * u * c) = zCosetNum Z P u := by
   have := zCosetNum_conjugate hZ P u c
-  rwa [conjugate_eq_iff_mem_normalizer.mpr hc] at this
+  rwa [OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hc] at this
 
 
 theorem zCosetNum_eq_ncard (Z : Set X) (P : Subgroup X) (u : X) :
@@ -99,9 +80,9 @@ theorem IsProductDisconnected.lemma54 (hZ : IsInvariantInvolutionSet Z)
     obtain ⟨a, haN, has⟩ := (hKcl s hs hsN).1
     have hβ' := conjugate_mem_omegaFix_of_mem_normalizer (N.inv_mem haN) hβ
     have hzβ' : conjugate (conjugate β a⁻¹) z = conjugate β a⁻¹ := by
-      rw [conjugate_conjugate]
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
       have e : a⁻¹ * z = s * a⁻¹ := by rw [← has]; group
-      rw [e, ← conjugate_conjugate, hfix]
+      rw [e, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hfix]
     obtain ⟨γ, -, huniq⟩ := h.existsUnique_fixed_point hZ hz
     have h1 := huniq _ ⟨hβ'.1, hzβ'⟩
     have h2 := huniq M ⟨self_mem_omega M, (h.conjugate_eq_iff_mem (self_mem_omega M)).mpr hzM⟩
@@ -121,7 +102,7 @@ theorem IsProductDisconnected.lemma54 (hZ : IsInvariantInvolutionSet Z)
     obtain ⟨s, hs, hsN, hsβ⟩ := hno β hβ _ hβk (fun heq => hne heq.symm)
     set w := s * k⁻¹ with hw
     have hwβ : conjugate β w = β := by
-      rw [hw, ← conjugate_conjugate, hsβ, conjugate_conjugate, mul_inv_cancel, conjugate_one]
+      rw [hw, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hsβ, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
     have hsK : s * z⁻¹ ∈ K := (hKcl s hs hsN).2
     have hz' : z * k⁻¹ * z⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp (hKnorm hzN) k⁻¹).mp (K.inv_mem hk)
     have hwK : w * z⁻¹ ∈ K := by
@@ -167,8 +148,8 @@ theorem IsProductDisconnected.lemma54 (hZ : IsInvariantInvolutionSet Z)
     have hpow : ∀ n : ℕ, conjugate β (w ^ n) = β := by
       intro n
       induction n with
-      | zero => simp [conjugate_one]
-      | succ n ih => rw [pow_succ, ← conjugate_conjugate, ih, hwβ]
+      | zero => simp [ComponentClassification.LiteratureLocal.conjugate_one']
+      | succ n ih => rw [pow_succ, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ih, hwβ]
     exact hF1 y hyZ hyN β hβ (hpow o)
   obtain ⟨β₀, hβ₀⟩ : (omegaFix M (P : Set X)).Nonempty :=
     Set.nonempty_of_ncard_ne_zero (by omega)
@@ -180,7 +161,7 @@ theorem IsProductDisconnected.lemma54 (hZ : IsInvariantInvolutionSet Z)
       right
       have hk : s * z⁻¹ ∈ K := (hKcl s hs hsN).2
       have e : conjugate β₀ s = conjugate (conjugate β₀ (s * z⁻¹)) z := by
-        rw [conjugate_conjugate]
+        rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
         congr 1
         group
       rw [← hsβ, e, hclaim _ hk β₀ hβ₀]
@@ -251,7 +232,7 @@ theorem IsProductDisconnected.prop52_key (hZ : IsInvariantInvolutionSet Z)
   have : Fact p.Prime := ⟨hp⟩
   by_contra hPM
   have hPp := hP.1.pgroup
-  have hPodd := odd_card_of_isPGroup hp hp2 hPp
+  have hPodd := odd_card_of_pgroup_ne_two hp hp2 hPp
   set N := normalizer (P : Set X) with hN
   have hz2 : z * z = 1 := hZ.mul_self_eq_one hz
   have hrank : Open.pRank 2 (zHull Z N) ≤ 1 := by
@@ -295,7 +276,7 @@ theorem IsProductDisconnected.prop52_key (hZ : IsInvariantInvolutionSet Z)
   have hAB : A ≤ B := fun x hx =>
     ⟨⟨x, hAN hx⟩, hQ' (show (⟨x, hAN hx⟩ : ↥N) ∈ A.subgroupOf N from hx), rfl⟩
   have hBp := hBsyl.isPGroup
-  have hBodd := odd_card_of_isPGroup hp hp2 hBp
+  have hBodd := odd_card_of_pgroup_ne_two hp hp2 hBp
   have hbot : z ∈ normalizer ((⊥ : Subgroup X) : Set X) := by
     rw [Subgroup.normalizer_eq_top]
     exact Subgroup.mem_top z
@@ -307,9 +288,9 @@ theorem IsProductDisconnected.prop52_key (hZ : IsInvariantInvolutionSet Z)
   have hvN : v ∈ N := N.mul_mem (N.mul_mem (N.inv_mem hwN) hzN) hwN
   have hv2 : v * v = 1 := hZ.mul_self_eq_one hvZ
   have hvB : v ∈ normalizer (B : Set X) := by
-    rw [← conjugate_eq_iff_mem_normalizer, ← hwB, conjugate_conjugate]
+    rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff, ← hwB, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     have e : w * v = z * w := by rw [hv]; group
-    rw [e, ← conjugate_conjugate, conjugate_eq_iff_mem_normalizer.mpr hzQ₀]
+    rw [e, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hzQ₀]
   have hmodB : (omega M).ncard ≡ (omegaFix M (B : Set X)).ncard [MOD p] :=
     ncard_omega_modEq_ncard_omegaFix hp hBp
   have hB2 : 2 ≤ (omegaFix M (B : Set X)).ncard :=
@@ -346,7 +327,7 @@ theorem IsProductDisconnected.prop52_key (hZ : IsInvariantInvolutionSet Z)
     · exact hlv hμ
     · exact hno v hvZ hvN hμ
     · have : conjugate β v = l := by
-        rw [← hμ, conjugate_conjugate, hv2, conjugate_one]
+        rw [← hμ, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hv2, ComponentClassification.LiteratureLocal.conjugate_one']
       exact hno v hvZ hvN this
     · exact hlv hμ
   have hPB : P ≤ B := hPA.le.trans hAB
@@ -415,26 +396,26 @@ theorem IsProductDisconnected.prop52a (hZ : IsInvariantInvolutionSet Z)
   have hsβ : s ∈ β := (h.conjugate_eq_iff_mem hβ).mp hβs
   have hzM : g⁻¹ * s * g ∈ M := by
     have : g⁻¹ * s * g ∈ conjugate β g := by
-      rw [mem_conjugate_iff]
+      rw [Bender.mem_conjugate_iff_mul_inv]
       have e : g * (g⁻¹ * s * g) * g⁻¹ = s := by group
       rw [e]
       exact hsβ
     rwa [hg] at this
   have hzN : g⁻¹ * s * g ∈ normalizer (conjugate P g : Set X) := by
-    rw [normalizer_conjugate, mem_conjugate_iff]
+    rw [normalizer_conjugate, Bender.mem_conjugate_iff_mul_inv]
     have e : g * (g⁻¹ * s * g) * g⁻¹ = s := by group
     rw [e]
     exact hsN
   have hle := h.prop52_key hZ hp hp2 hmax' (hZ.2 s hs g) hzM hzN
   intro x hx
   have hx' : g⁻¹ * x * g ∈ conjugate P g := by
-    rw [mem_conjugate_iff]
+    rw [Bender.mem_conjugate_iff_mul_inv]
     have e : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
     rw [e]
     exact hx
   have hβeq : β = conjugate M g⁻¹ := by
-    rw [← hg, conjugate_conjugate, mul_inv_cancel, conjugate_one]
-  rw [hβeq, mem_conjugate_iff]
+    rw [← hg, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
+  rw [hβeq, Bender.mem_conjugate_iff_mul_inv]
   have e : g⁻¹ * x * g⁻¹⁻¹ = g⁻¹ * x * g := by rw [inv_inv]
   rw [e]
   exact hle hx'
@@ -445,7 +426,7 @@ theorem ZDSetup.prop52 (S : ZDSetup X Z M) : Prop52Stmt Z M := by
   have h := S.prodDisc
   have : Fact p.Prime := ⟨hp⟩
   have hPp := hP.1.pgroup
-  have hPodd := odd_card_of_isPGroup hp hp2 hPp
+  have hPodd := odd_card_of_pgroup_ne_two hp hp2 hPp
   obtain ⟨u, hu, huN, hcard⟩ := hP.1.exists_u
   have ha : ∀ s ∈ Z, s ∈ normalizer (P : Set X) → ∀ β ∈ omega M, conjugate β s = β → P ≤ β :=
     fun s hs hsN β hβ hβs => h.prop52a hZ hp hp2 hP hs hsN hβ hβs
@@ -477,7 +458,7 @@ theorem ZDSetup.prop52 (S : ZDSetup X Z M) : Prop52Stmt Z M := by
     intro heq
     apply hβδ
     have : conjugate δ u = β := by
-      rw [heq, conjugate_conjugate, hu2, conjugate_one]
+      rw [heq, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hu2, ComponentClassification.LiteratureLocal.conjugate_one']
     rw [← this, huδ]
   have hQδ : δ ∈ omegaFix M (Q : Set X) :=
     h.mem_omegaFix_iff.mpr ⟨hδΩ, (hQle.trans (inf_le_left.trans inf_le_left))⟩
@@ -490,7 +471,7 @@ theorem ZDSetup.prop52 (S : ZDSetup X Z M) : Prop52Stmt Z M := by
       (Set.two_lt_ncard_iff (Set.toFinite _)).mpr ⟨δ, β, conjugate β u, hQδ, hQβ, hQβu,
         hβδ.symm, hδβu, hβu.symm⟩
     omega
-  have hQodd := odd_card_of_isPGroup hp hp2 hQ.isPGroup
+  have hQodd := odd_card_of_pgroup_ne_two hp hp2 hQ.isPGroup
   have hQcnt := (h.prop38b_omega hZ hu hδΩ huδ hβΩ hβδ hp hp2 hQ.le hQ.isPGroup huQ).2 hQ
   have hQcond : Prop52Cond Z M p Q :=
     ⟨hQ.isPGroup, hQ3, u, hu, huQ, by
@@ -520,18 +501,18 @@ theorem ZDSetup.prop52 (S : ZDSetup X Z M) : Prop52Stmt Z M := by
       omega
     obtain ⟨g, hg1, hg2⟩ := hD δ hδΩ β hβΩ hβδ.symm γ hγ.1 γ₂ hγ₂.1 hγγ₂.symm
     have hPg : P ≤ conjugate (δ ⊓ β) g := by
-      rw [conjugate_inf, hg1, hg2]
+      rw [LocalAnalysis.GorensteinLyons.conjugate_inf_wc, hg1, hg2]
       exact le_inf hγP (h.mem_omegaFix_iff.mp hγ₂).2
     obtain ⟨e, he, hen⟩ := exists_mul_mem_normalizer_of_isSylowOf hp hPsyl hPg
     refine ⟨e * g, hen, ?_⟩
-    rw [← conjugate_conjugate, (h.conjugate_eq_iff_mem hδΩ).mpr (Subgroup.mem_inf.mp he).1, hg1]
+    rw [← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, (h.conjugate_eq_iff_mem hδΩ).mpr (Subgroup.mem_inf.mp he).1, hg1]
   obtain ⟨n, hnN, hnδ⟩ := htrans
   refine ⟨n⁻¹ * u * n, hZ.2 u hu n, ?_, ?_⟩
   · exact (normalizer (P : Set X)).mul_mem
       ((normalizer (P : Set X)).mul_mem ((normalizer (P : Set X)).inv_mem hnN) huN) hnN
-  · rw [← hnδ, conjugate_conjugate]
+  · rw [← hnδ, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
     have e : n * (n⁻¹ * u * n) = u * n := by group
-    rw [e, ← conjugate_conjugate, huδ]
+    rw [e, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, huδ]
 
 end Prop52
 

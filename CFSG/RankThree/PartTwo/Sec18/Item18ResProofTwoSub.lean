@@ -7,6 +7,8 @@ public import CFSG.RankThree.PartTwo.KFacts.KS18OuterHeis
 public import CFSG.RankThree.PartTwo.KFacts.KS18OuterZ3
 public import CFSG.RankThree.PartTwo.Sec18.Item181b
 public import CFSG.RankThree.PartTwo.Sec18.Item184a
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
 
 public section
 
@@ -25,7 +27,7 @@ theorem exists_psi {Y : Type} [Group Y] {X : Subgroup Y} (hX : Sec4.IsZ3L34OrHei
       commutator L = ⊤ ∧
       (∀ x ∈ X, ∃ l ∈ L, ∃ c ∈ Subgroup.centralizer (L : Set Y), x = l * c) ∧
       ¬ 2 ∣ Nat.card (Subgroup.center L) := by
-  have hk : Nat.card (GaloisField 2 2) = 4 := KFacts.L34.card_galoisField_two_two
+  have hk : Nat.card (GaloisField 2 2) = 4 := card_galoisField_two_two
   rcases hX with he | ⟨U, V, hsup, hUV, hU, ⟨eV⟩, h3⟩
   ·
     obtain ⟨e⟩ := he
@@ -41,7 +43,7 @@ theorem exists_psi {Y : Type} [Group Y] {X : Subgroup Y} (hX : Sec4.IsZ3L34OrHei
       exact (Subgroup.map_eq_bot_iff_of_injective _ φ.injective).mp h
     refine ⟨(QuotientGroup.quotientMulEquivOfEq hZ).trans (QuotientGroup.quotientBot.trans φ),
       ?_, ?_, ?_⟩
-    · have := KFacts.KS18.isPerfect_projectiveSL (GaloisField 2 2)
+    · have := GH74.GLS.Stage2.Signalizer.Odd87.isPerfect_projectiveSL3 (GaloisField 2 2)
       have : Group.IsPerfect L :=
         Group.IsPerfect.ofSurjective (f := φ.symm.toMonoidHom) φ.symm.surjective
       exact Group.IsPerfect.commutator_eq_top
@@ -88,7 +90,7 @@ theorem le_pCoreOf_of_le_normalizer
     Q ≤ CFSG.Open.pCoreOf 2 (inSubgroup perfectResidual H) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hk : Nat.card (GaloisField 2 2) = 4 := KFacts.L34.card_galoisField_two_two
+  have hk : Nat.card (GaloisField 2 2) = 4 := card_galoisField_two_two
   have hH₀ := (mem_scriptH_iff_mem_scriptH₀.mp hH).1
   have hAH := le_of_mem_scriptH₀ hH₀
   have hA := isE27_of_mem_partTwoE h.mem_partTwoE
@@ -101,7 +103,7 @@ theorem le_pCoreOf_of_le_normalizer
   have hR2 : IsPGroup 2 R := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H
   have hmemR : ∀ x : H, π x = 1 ↔ (x : G) ∈ R := by
     intro x
-    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, hQc, mem_pCore_iff_mem_pCoreOf]
+    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, hQc, Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
   have hLbn : Lb.Normal := by
     have hc := CFSG.perfect_residual_characterization (G := H)
     have : (perfectResidual H).Characteristic := hc.2.1
@@ -137,7 +139,7 @@ theorem le_pCoreOf_of_le_normalizer
         set e' := e.trans (MulEquiv.prodCongr (MulEquiv.refl _)
           (KFacts.L34.projSLEquivProjectiveSL 3 (GaloisField 2 2))) with he'
         rw [KFacts.KS18.commutator_eq_range e']
-        have := KFacts.KS18.isPerfect_projectiveSL (GaloisField 2 2)
+        have := GH74.GLS.Stage2.Signalizer.Odd87.isPerfect_projectiveSL3 (GaloisField 2 2)
         rw [MonoidHom.range_eq_map, ← Subgroup.map_commutator, ← _root_.commutator_def,
           Group.IsPerfect.commutator_eq_top]
       · have hcomm := KFacts.KS18.commutator_eq_of_isHeisSL hsup hUV hU ⟨eV⟩ h3
@@ -219,18 +221,18 @@ theorem le_pCoreOf_of_le_normalizer
         group
       have h2 := (hmemR _).mp h1
       have hlN : (a : H).1 ∈ Subgroup.normalizer (L : Set G) :=
-        le_normalizer_inSubgroup_perfectResidual H (a : H).2
+        Sec6.le_normalizer_residual H (a : H).2
       have h3 : l * ((a : H) : G) * l⁻¹ * ((a : H) : G)⁻¹ ∈ L := by
         have h4 : ((a : H) : G) * l⁻¹ * ((a : H) : G)⁻¹ ∈ L :=
           (Subgroup.mem_normalizer_iff.mp hlN _).mp (L.inv_mem hl)
         have := L.mul_mem hl h4
         simpa only [mul_assoc] using this
       exact hRL ⟨by simpa using h2, h3⟩
-    have hBe : CFSG.Assembly.IsElemAbelian 3 B := isElemAbelian_of_le hA.1 hBA
+    have hBe : CFSG.Assembly.IsElemAbelian 3 B := Sec5.isElemAbelian_of_le hA.1 hBA
     have hLM : L ≤ M :=
       le_of_commutator_le_of_gamma_le hA (fun x hx => h.mem_scriptM.2 hx) hBA
         (two_le_pRank_of_elemAbelian hBe hB9.ge) (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
-        (hAH.trans ((le_normalizer_inSubgroup_perfectResidual H).trans
+        (hAH.trans ((Sec6.le_normalizer_residual H).trans
           (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L)))
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L) hBcomm
     exact perfectResidual_not_le_of_mem_scriptH h hH hLM

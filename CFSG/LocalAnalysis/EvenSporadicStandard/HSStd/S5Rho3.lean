@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5Cent
 public import Mathlib.Data.Rat.Floor
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -41,7 +43,7 @@ theorem commute_of_pow_odd (ht2 : t * t = 1) (ht1 : t ≠ 1)
   have h2 : u * x * u⁻¹ * x⁻¹ ∈ zpowers t := (rhoC_eq_one_iff D hC hker _).1 h1
   obtain ⟨j, hj⟩ := mem_zpowers_iff.1 h2
   have hut : u * t = t * u := mem_centralizer_singleton_iff.1 hu
-  rcases zpow_eq_one_or_self ht2 j with h3 | h3
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq ht2 j with h3 | h3
   · rw [h3] at hj
     calc u * x = (u * x * u⁻¹ * x⁻¹) * (x * u) := by group
       _ = x * u := by rw [← hj, one_mul]
@@ -90,7 +92,7 @@ theorem exists_lift_pow_five (ht2 : t * t = 1)
     obtain ⟨j, hj⟩ := mem_zpowers_iff.1 h2
     have h3 : ((c : G) ^ 5) * ((c : G) ^ 5) = 1 := by
       have hj' : (c : G) ^ 5 = t ^ j := hj.symm
-      rcases zpow_eq_one_or_self ht2 j with h | h
+      rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq ht2 j with h | h
       · rw [hj', h, one_mul]
       · rw [hj', h, ht2]
     calc (((c ^ 6 : centralizer ({t} : Set G)) : G)) ^ 5 = ((c : G) ^ 5 * (c : G) ^ 5) ^ 3 := by

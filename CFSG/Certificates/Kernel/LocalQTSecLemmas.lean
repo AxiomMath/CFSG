@@ -6,6 +6,11 @@ public import CFSG.Certificates.Kernel.Spor.OrdSound
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.Elem3
 import all CFSG.Certificates.Kernel.Spor.OrdSound
 import all CFSG.Certificates.Kernel.LocalQT.Steps
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Blueprint.NativeSporadic
+import CFSG.Shared.Certificates.Kernel.Spor.OrdSound
 
 public section
 
@@ -19,17 +24,11 @@ open scoped Matrix
 @[expose] noncomputable def toVec (p d w v : Nat) : Fin d → ZMod p :=
   fun j => ((lane w v j.val : Nat) : ZMod p)
 
-theorem andT {a b : Bool} (h : CFSG.KC.Ord.andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all [CFSG.KC.Ord.andB]
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem allLt_spec {m : Nat} {f : Nat → Bool} (h : allLt m f = true) : ∀ i < m, f i = true := by
   induction m with
   | zero => intro i hi; omega
   | succ m ih =>
-    obtain ⟨h1, h2⟩ := andT h
+    obtain ⟨h1, h2⟩ := KS.Mat3.andB_true3 h
     intro i hi
     rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
     · exact ih h2 i hi
@@ -39,17 +38,17 @@ private theorem consts_v {p w S d T L H CM RM ONE LV HV : Nat}
     (hc : CFSG.KC.Ord.constsOK p w S d T L H CM RM ONE LV HV = true) (hw : 0 < w) :
     LV = pk w d (fun _ => 1) ∧ HV = pk w d (fun _ => 2 ^ (w - 1)) := by
   unfold CFSG.KC.Ord.constsOK at hc
-  obtain ⟨-, hc⟩ := andT hc
-  obtain ⟨-, hc⟩ := andT hc
-  obtain ⟨-, hc⟩ := andT hc
-  obtain ⟨-, hc⟩ := andT hc
-  obtain ⟨-, hc⟩ := andT hc
-  obtain ⟨-, hc⟩ := andT hc
-  obtain ⟨-, hc⟩ := andT hc
-  obtain ⟨-, hc⟩ := andT hc
-  obtain ⟨-, hc⟩ := andT hc
-  obtain ⟨-, hc⟩ := andT hc
-  obtain ⟨hLV, hHV⟩ := andT hc
+  obtain ⟨-, hc⟩ := KS.Mat3.andB_true3 hc
+  obtain ⟨-, hc⟩ := KS.Mat3.andB_true3 hc
+  obtain ⟨-, hc⟩ := KS.Mat3.andB_true3 hc
+  obtain ⟨-, hc⟩ := KS.Mat3.andB_true3 hc
+  obtain ⟨-, hc⟩ := KS.Mat3.andB_true3 hc
+  obtain ⟨-, hc⟩ := KS.Mat3.andB_true3 hc
+  obtain ⟨-, hc⟩ := KS.Mat3.andB_true3 hc
+  obtain ⟨-, hc⟩ := KS.Mat3.andB_true3 hc
+  obtain ⟨-, hc⟩ := KS.Mat3.andB_true3 hc
+  obtain ⟨-, hc⟩ := KS.Mat3.andB_true3 hc
+  obtain ⟨hLV, hHV⟩ := KS.Mat3.andB_true3 hc
   have hLV' : LV = pk w d (fun _ => 1) := by
     have h : LV = CFSG.KC.Ord.rep1 w d := Nat.eq_of_beq_eq_true hLV
     rw [h, rep1_eq (Or.inl hw)]
@@ -65,20 +64,6 @@ private theorem vcanon_pk {p d w : Nat} {g : Nat → Nat} (hg : ∀ t < d, g t <
   refine ⟨pk_lt hg', fun t ht => ?_⟩
   rw [lane_pk hg' ht]
   exact hg t ht
-
-theorem vecU_eq (w S d RM v M : Nat) : CFSG.KC.Ord.vecU w S d RM v M =
-    ∑ k ∈ Finset.range d, CFSG.KC.Ord.bitsN v (w * k) w * ((M >>> (S * k)) &&& RM) := by
-  unfold CFSG.KC.Ord.vecU
-  induction d with
-  | zero => rfl
-  | succ d ih =>
-    rw [Finset.sum_range_succ, ← ih]
-    rfl
-
-theorem bitsN_lane (v w k : Nat) : CFSG.KC.Ord.bitsN v (w * k) w = lane w v k := by
-  unfold CFSG.KC.Ord.bitsN lane
-  change (v >>> (w * k)) &&& ((1 <<< w) - 1) = _
-  rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.and_two_pow_sub_one_eq_mod, Nat.shiftRight_eq_div_pow]
 
 private theorem sum_pk (w n d : Nat) (a : Nat → Nat) (g : Nat → Nat → Nat) :
     ∑ k ∈ Finset.range d, a k * pk w n (g k) =
@@ -113,7 +98,7 @@ theorem vecR_sound {p w S d T L H CM RM ONE LV HV v M : Nat}
           Finset.sum_le_sum fun k hk => by
             have hk' := Finset.mem_range.1 hk
             have x1 := ha k hk'
-            have x2 := hb _ (idx_lt hk' hj)
+            have x2 := hb _ (lt_mul_of_lt hk' hj)
             exact Nat.mul_le_mul (by omega) (by omega)
       _ = d * ((p - 1) * (p - 1)) := by simp
   have hU : CFSG.KC.Ord.vecU w (d * w) d (2 ^ (w * d) - 1) (pk w d a) (pk w (d * d) b) =
@@ -170,25 +155,11 @@ theorem unit_canon (c : Lay) (hc : c.ok = true) {t : Nat} (ht : t < c.d) :
 theorem lay_w_pos (c : Lay) (hc : c.ok = true) : 0 < c.w :=
   (consts_facts hc).2.2.1
 
-theorem ne_of_notB {x y : Nat} (h : CFSG.KC.Ord.notB (Nat.beq x y) = true) : x ≠ y := by
-  intro hxy
-  rw [hxy] at h
-  cases hb : Nat.beq y y
-  · exact Nat.ne_of_beq_eq_false hb rfl
-  · rw [hb] at h
-    exact absurd h (by decide)
-
 theorem vec_sound (c : Lay) (hc : c.ok = true) {v M : Nat} (hv : VCanon c.p c.d c.w v)
     (hM : Canon c.p c.d c.w M) :
     VCanon c.p c.d c.w (c.vec v M) ∧
       toVec c.p c.d c.w (c.vec v M) = toVec c.p c.d c.w v ᵥ* ordMat c.p c.d c.w c.S M :=
   vecR_sound hc hv hM
-
-theorem mul_sound (c : Lay) (hc : c.ok = true) {A B : Nat} (hA : Canon c.p c.d c.w A)
-    (hB : Canon c.p c.d c.w B) :
-    Canon c.p c.d c.w (c.mul A B) ∧
-      ordMat c.p c.d c.w c.S (c.mul A B) = ordMat c.p c.d c.w c.S A * ordMat c.p c.d c.w c.S B :=
-  mulR_sound hc hA hB
 
 theorem vpow_spec (c : Lay) (hc : c.ok = true) {X : Nat} (hX : Canon c.p c.d c.w X) :
     ∀ (e : Nat) {v : Nat}, VCanon c.p c.d c.w v →
@@ -247,7 +218,7 @@ theorem digApp_spec (c : Lay) (hc : c.ok = true) (X : Nat → Nat) :
 
 theorem isWs_eq (c : Char) :
     isWs c.toNat = CFSG.Blueprint.NativeSporadic.asciiWhitespace c := by
-  rw [← ws_eq]
+  rw [← KS.Ord.ws_eq]
   unfold isWs CFSG.KC.Ord.ws CFSG.KC.Ord.orB
   cases CFSG.KC.Ord.andB (Nat.ble 9 c.toNat) (Nat.ble c.toNat 13) <;>
     cases Nat.beq c.toNat 32 <;> rfl
@@ -424,7 +395,7 @@ private theorem bodyRun {c : Lay} {M : Nat} (hS : c.S = c.d * c.w) :
           exact bodyRun hS B i (pre.length + 1) _ (pre ++ [dgv ch])
             (Or.inl ⟨hid, by simp, hj1⟩) hacc' h
         · rw [decRun_row hws hdi hjd, digit_eq] at h
-          obtain ⟨hrow, hrest⟩ := andT h
+          obtain ⟨hrow, hrest⟩ := KS.Mat3.andB_true3 h
           have hj1 : pre.length + 1 = c.d := Nat.eq_of_beq_eq_true hjd
           have ih := bodyRun hS B (i + 1) 0 0 []
             (by
@@ -535,8 +506,8 @@ theorem vals_sound (c : Lay) (hc : c.ok = true) {LA LB : List Char} {V P : Nat �
     · have hst := hs n h3 hn
       unfold stepOK at hst
       simp only [strictB_eq] at hst
-      obtain ⟨ha, hst⟩ := andT hst
-      obtain ⟨hb, hst⟩ := andT hst
+      obtain ⟨ha, hst⟩ := KS.Mat3.andB_true3 hst
+      obtain ⟨hb, hst⟩ := KS.Mat3.andB_true3 hst
       have ha' := Nat.blt_eq.mp ha
       have hb' := Nat.blt_eq.mp hb
       have hV := Nat.eq_of_beq_eq_true hst
@@ -564,8 +535,8 @@ theorem vals_canon (c : Lay) (hc : c.ok = true) {V P : Nat → Nat} {N : Nat}
     · have hst := hs n h3 (by omega)
       unfold stepOK at hst
       simp only [strictB_eq] at hst
-      obtain ⟨ha, hst⟩ := andT hst
-      obtain ⟨hb, hst⟩ := andT hst
+      obtain ⟨ha, hst⟩ := KS.Mat3.andB_true3 hst
+      obtain ⟨hb, hst⟩ := KS.Mat3.andB_true3 hst
       have ha' := Nat.blt_eq.mp ha
       have hb' := Nat.blt_eq.mp hb
       rw [Nat.eq_of_beq_eq_true hst]
@@ -622,13 +593,13 @@ theorem mat_ne_one (c : Lay) (hc : c.ok = true) {t Z : Nat} (ht : t < c.d)
   intro h1
   have hu := unit_canon c hc ht
   obtain ⟨w1, f1⟩ := vec_sound c hc hu hZ
-  exact ne_of_notB h (vec_inj (lay_w_pos c hc) w1 hu (by rw [f1, h1, Matrix.vecMul_one]))
+  exact KS.HNLocal.ksZC_ne h (vec_inj (lay_w_pos c hc) w1 hu (by rw [f1, h1, Matrix.vecMul_one]))
 
 theorem notMem_spec (c : Lay) {V E : Nat → Nat} {n t X : Nat} (h : notMemOK c V E n t X = true) :
     ∀ i < n, c.vec (c.unit t) X ≠ c.vec (c.unit t) (V (E i)) := by
   unfold notMemOK at h
   rw [strictB_eq] at h
-  exact fun i hi => ne_of_notB (allLt_spec h i hi)
+  exact fun i hi => KS.HNLocal.ksZC_ne (allLt_spec h i hi)
 
 theorem sortRun_cons (N : Nat) (f : Nat → Nat) (k : Nat) (σ : List Nat) (lo mask : Nat) :
     sortRun N f (k :: σ) lo mask = CFSG.KC.Ord.andB (Nat.blt k N)
@@ -653,9 +624,9 @@ theorem sortRun_spec (N : Nat) (f : Nat → Nat) : ∀ (σ : List Nat) (lo mask 
     exact decide_eq_true hn
   | k :: σ, lo, mask, h => by
     rw [sortRun_cons] at h
-    obtain ⟨-, h⟩ := andT h
-    obtain ⟨-, h⟩ := andT h
-    obtain ⟨hlo, h⟩ := andT h
+    obtain ⟨-, h⟩ := KS.Mat3.andB_true3 h
+    obtain ⟨-, h⟩ := KS.Mat3.andB_true3 h
+    obtain ⟨hlo, h⟩ := KS.Mat3.andB_true3 h
     obtain ⟨h1, h2, h3⟩ := sortRun_spec N f σ _ _ h
     have hlo' := Nat.le_of_ble_eq_true hlo
     refine ⟨fun n hn => ?_, fun m hm => ?_, List.Pairwise.cons (fun m hm => ?_) h3⟩
@@ -692,11 +663,6 @@ theorem sortRun_inj {N : Nat} {f : Nat → Nat} {σ : List Nat} (h : sortRun N f
   have mj := (h1 j hj).resolve_left (by simp)
   exact pairwise_inj h3 mi mj hij
 
-theorem addMul_lt {r i m n : Nat} (hi : i < r) (hm : m < n) : i + r * m < r * n :=
-  calc i + r * m < r + r * m := by omega
-    _ = r * (m + 1) := by ring
-    _ ≤ r * n := Nat.mul_le_mul_left _ hm
-
 theorem digApp_two (c : Lay) (b X Y Z n v : Nat) :
     digApp c b (sel3 X Y Z) 2 0 n v = c.vpow Y (c.vpow X v (n % b)) (n / b % b) := rfl
 
@@ -731,7 +697,7 @@ theorem normal2_inj (c : Lay) (hc : c.ok = true) {X Y r t : Nat} {σ : List Nat}
     (hi' : i' < r) (hj' : j' < r)
     (he : ordMat c.p c.d c.w c.S X ^ i * ordMat c.p c.d c.w c.S Y ^ j =
       ordMat c.p c.d c.w c.S X ^ i' * ordMat c.p c.d c.w c.S Y ^ j') : i = i' ∧ j = j' := by
-  obtain ⟨ht, hs⟩ := andT h
+  obtain ⟨ht, hs⟩ := KS.Mat3.andB_true3 h
   have hu := unit_canon c hc (Nat.blt_eq.mp ht)
   have e1 : ∀ {i j : Nat}, i < r → (i + r * j) % r = i := fun hi => by
     rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hi]
@@ -763,7 +729,7 @@ theorem normal3_inj (c : Lay) (hc : c.ok = true) {X Y Z r t : Nat} {σ : List Na
         ordMat c.p c.d c.w c.S Z ^ k =
       ordMat c.p c.d c.w c.S X ^ i' * ordMat c.p c.d c.w c.S Y ^ j' *
         ordMat c.p c.d c.w c.S Z ^ k') : i = i' ∧ j = j' ∧ k = k' := by
-  obtain ⟨ht, hs⟩ := andT h
+  obtain ⟨ht, hs⟩ := KS.Mat3.andB_true3 h
   have hu := unit_canon c hc (Nat.blt_eq.mp ht)
   have e1 : ∀ {i j k : Nat}, i < r → (i + r * (j + r * k)) % r = i := fun hi => by
     rw [Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hi]

@@ -6,6 +6,7 @@ public import CFSG.LieType.SeitzGeneration.ExcHigh.TwE6FiveDiag
 public import CFSG.LocalAnalysis.SectionRank.OddCover.DegreeThree
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.KGen147.Monomial
 import CFSG.HardMathSupport.RichardWeiss.Proving.ThreeCycleTransport
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -533,10 +534,10 @@ theorem conj_eq_zpowers_perm_of_conj {p f : ℕ} {F : Type} [Field F]
       GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).IsDiag
     exact CFSG.LieType.SeitzGeneration.ExcHigh.TwFive.isDiag_mul'
       (CFSG.LieType.SeitzGeneration.ExcHigh.TwFive.isDiag_mul' htdiag hrdiag)
-      (CFSG.LieType.SeitzGeneration.ExcHigh.TwFive.isDiag_units_inv_val htdiag)
+      (isDiag_units_inv_val htdiag)
   apply Subtype.ext
   apply Units.ext
-  simpa using (CFSG.LieType.SeitzGeneration.ExcHigh.TwFive.commute_of_isDiag hdiag hx)
+  simpa using (cq1_isDiag_mul_comm hdiag hx)
 
 end U3Normal
 

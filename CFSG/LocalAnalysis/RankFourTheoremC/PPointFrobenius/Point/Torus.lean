@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.Point.LayerPt
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2ProjectiveLine
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -13,22 +15,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius
 open CFSG.ABGLocalTools
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M : Subgroup G} {x : G}
-
-theorem movesLines_map {H G' : Type*} [Group H] [Group G'] {p : ℕ} (f : H →* G')
-    (hf : Function.Injective f) {V : Subgroup H} {σ : H} (hσ : σ ∈ normalizer (V : Set H))
-    (hmove : ∀ D : Subgroup H, D ≤ V → Nat.card D = p → ∃ d ∈ D, σ * d * σ⁻¹ ∉ D) :
-    f σ ∈ normalizer ((V.map f : Subgroup G') : Set G') ∧
-      ∀ D : Subgroup G', D ≤ V.map f → Nat.card D = p → ∃ d ∈ D, f σ * d * (f σ)⁻¹ ∉ D := by
-  refine ⟨le_normalizer_map f ⟨σ, hσ, rfl⟩, fun D hD hDc => ?_⟩
-  have hDr : D ≤ f.range := hD.trans (map_le_range f V)
-  obtain ⟨d, hd, hdσ⟩ := hmove (D.comap f)
-    (fun v hv => by
-      obtain ⟨w, hw, hwv⟩ := hD hv
-      exact hf hwv ▸ hw)
-    (by rw [← card_map_of_injective hf, map_comap_eq_self hDr, hDc])
-  refine ⟨f d, hd, fun h => hdσ ?_⟩
-  rw [mem_comap, map_mul, map_mul, map_inv]
-  exact h
 
 section TorusLinesAux
 
@@ -55,49 +41,6 @@ private theorem tlDiag_conj_psl2 (a : Kˣ) (x : K) :
       psl2QuotientMap K (sl2UpperUnipotent ((a : K) ^ 2 * x)) := by
   rw [← map_inv, ← map_mul, ← map_mul, tlDiag_conj]
 
-private theorem tlConjMemUnip {A : SL(2, K)} (hA : A ∈ sl2Borel K) {h : PSL2 K}
-    (hh : h ∈ psl2UpperUnipotentSubgroup K) :
-    psl2QuotientMap K A * h * (psl2QuotientMap K A)⁻¹ ∈ psl2UpperUnipotentSubgroup K := by
-  obtain ⟨x, rfl⟩ := (mem_psl2UpperUnipotentSubgroup_iff h).1 hh
-  rw [← map_inv, ← map_mul, ← map_mul, sl2Borel_conj_upperUnipotent hA]
-  exact (mem_psl2UpperUnipotentSubgroup_iff _).2 ⟨_, rfl⟩
-
-private theorem tlMemNormalizer {A : SL(2, K)} (hA : A ∈ sl2Borel K) :
-    psl2QuotientMap K A ∈
-      Subgroup.normalizer (psl2UpperUnipotentSubgroup K : Set (PSL2 K)) := by
-  rw [Subgroup.mem_set_normalizer_iff]
-  intro h
-  refine ⟨fun hh => tlConjMemUnip hA hh, fun hh => ?_⟩
-  have := tlConjMemUnip (inv_mem hA) hh
-  simpa [mul_assoc] using this
-
-private theorem tlUnipPow (x : K) (n : ℕ) :
-    psl2QuotientMap K (sl2UpperUnipotent x) ^ n =
-      psl2QuotientMap K (sl2UpperUnipotent ((n : K) * x)) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [pow_succ, ih, ← map_mul, sl2UpperUnipotent_mul, Nat.cast_succ, add_mul, one_mul]
-
-private theorem tlUnipInj {x y : K}
-    (h : psl2QuotientMap K (sl2UpperUnipotent x) = psl2QuotientMap K (sl2UpperUnipotent y)) :
-    x = y := by
-  have hcenter : sl2UpperUnipotent (x - y) ∈ Subgroup.center (SL(2, K)) := by
-    have hq : psl2QuotientMap K (sl2UpperUnipotent (x - y)) = 1 := by
-      rw [sub_eq_add_neg, ← sl2UpperUnipotent_mul, map_mul, ← sl2UpperUnipotent_inv, map_inv, h,
-        mul_inv_cancel]
-    exact (QuotientGroup.eq_one_iff _).mp hq
-  have hscalar :=
-    Matrix.SpecialLinearGroup.scalar_eq_self_of_mem_center hcenter (0 : Fin 2)
-  have h01 := congrFun (congrFun hscalar (0 : Fin 2)) (1 : Fin 2)
-  apply sub_eq_zero.mp
-  simpa [sl2UpperUnipotent] using h01.symm
-
-private theorem tl_intCast_pow_prime (p : ℕ) [Fact p.Prime] [CharP K p] (b : ℤ) :
-    (b : K) ^ p = b := by
-  have h := congrArg (ZMod.castHom (dvd_refl p) K) (ZMod.pow_card (b : ZMod p))
-  rwa [map_pow, map_intCast] at h
-
 private theorem tlUnitSqNotInt (p : ℕ) [Fact p.Prime] [CharP K p] [Finite K] (n : ℕ)
     (hn : 2 ≤ n) (hp5 : 5 ≤ p) (hcard : Nat.card K = p ^ n) {g : Kˣ}
     (hg : ∀ x : Kˣ, x ∈ Subgroup.zpowers g) (b : ℤ) :
@@ -106,7 +49,7 @@ private theorem tlUnitSqNotInt (p : ℕ) [Fact p.Prime] [CharP K p] [Finite K] (
   have hg0 : (g : K) ≠ 0 := g.ne_zero
   have hpow : (g : K) ^ (2 * p) = (g : K) ^ 2 := by
     rw [pow_mul, hb]
-    exact tl_intCast_pow_prime p b
+    exact td_intCast_pow_prime p b
   have e : 2 * p = 2 * (p - 1) + 2 := by omega
   have h1 : (g : K) ^ (2 * (p - 1)) = 1 := by
     have h2 : (g : K) ^ (2 * (p - 1)) * (g : K) ^ 2 = 1 * (g : K) ^ 2 := by
@@ -122,31 +65,6 @@ private theorem tlUnitSqNotInt (p : ℕ) [Fact p.Prime] [CharP K p] [Finite K] (
   have h7 : 5 * p ≤ p ^ 2 := by nlinarith
   have h8 : p ^ 2 ≤ p ^ n := Nat.pow_le_pow_right (by omega) hn
   omega
-
-private theorem tlExistsNotMemConj (p : ℕ) [Fact p.Prime]
-    (σ : PSL2 K) (s : K) (hs : ∀ k : ℕ, s ≠ k)
-    (hσ : ∀ x : K, σ * psl2QuotientMap K (sl2UpperUnipotent x) * σ⁻¹ =
-      psl2QuotientMap K (sl2UpperUnipotent (s * x)))
-    (H : Subgroup (PSL2 K)) (hHU : H ≤ psl2UpperUnipotentSubgroup K)
-    (hH : Nat.card H = p) :
-    ∃ h ∈ H, σ * h * σ⁻¹ ∉ H := by
-  by_contra hcon
-  push Not at hcon
-  have hp : p ≠ 0 := (Fact.out : p.Prime).ne_zero
-  have hfin : Finite H := Nat.finite_of_card_ne_zero (by rw [hH]; exact hp)
-  have hnt : Nontrivial H :=
-    Finite.one_lt_card_iff_nontrivial.mp (by rw [hH]; exact (Fact.out : p.Prime).one_lt)
-  obtain ⟨⟨h, hh⟩, hne⟩ := exists_ne (1 : H)
-  obtain ⟨x0, rfl⟩ := (mem_psl2UpperUnipotentSubgroup_iff h).1 (hHU hh)
-  have hx0 : x0 ≠ 0 := by
-    rintro rfl
-    exact hne (Subtype.ext (by simp))
-  obtain ⟨k, hk⟩ := (Submonoid.mem_powers_iff _ _).1
-    (mem_powers_of_prime_card hH hne (g' := ⟨σ * _ * σ⁻¹, hcon _ hh⟩))
-  have hk' := congrArg Subtype.val hk
-  simp only [Subgroup.coe_pow] at hk'
-  rw [tlUnipPow, hσ] at hk'
-  exact hs k (mul_right_cancel₀ hx0 (tlUnipInj hk')).symm
 
 end TorusLinesAux
 

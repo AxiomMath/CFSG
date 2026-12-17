@@ -9,30 +9,14 @@ import CFSG.LocalAnalysis.SectionRank.SuzukiCover
 import CFSG.Quasithin.Background.G8Core
 import CFSG.Quasithin.Background.KnownMultOdd
 import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Arith
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec15.Sylow155R1
 
 open CFSG
-
-private theorem res1340_mul_comm_of_ne {S : Type*} [Group S] [Finite S] {A B : Subgroup S}
-    (hA : IsComponent A) (hB : IsComponent B) (hne : A ≠ B) :
-    ∀ x ∈ A, ∀ y ∈ B, x * y = y * x := by
-  rcases CFSG.LocalCores.distinct_components_commute hA hB with h | h
-  · exact absurd h hne
-  · intro x hx y hy
-    exact (Subgroup.mem_centralizer_iff.mp
-      (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h hx) y hy).symm
-
-private theorem res1340_inf_eq_bot_of_center_eq_bot {S : Type*} [Group S] {A B : Subgroup S}
-    (hAB : ∀ x ∈ A, ∀ y ∈ B, x * y = y * x) (hA : Subgroup.center ↥A = ⊥) : A ⊓ B = ⊥ := by
-  rw [eq_bot_iff]
-  rintro x ⟨hxA, hxB⟩
-  have hx : (⟨x, hxA⟩ : ↥A) ∈ Subgroup.center ↥A :=
-    Subgroup.mem_center_iff.mpr fun g => Subtype.ext (hAB g g.2 x hxB)
-  rw [hA, Subgroup.mem_bot] at hx
-  exact Subgroup.mem_bot.mpr (congrArg Subtype.val hx)
 
 theorem res1340_center_eq_bot_of_isComponent {S : Type} [Group S] [Finite S]
     (hS2 : CFSG.pCore 2 S = ⊥) (hSz : CFSG.RankThree.S4Free.SzSections S) {J : Subgroup S}
@@ -60,7 +44,7 @@ theorem res1340_five_dvd_card_of_isComponent {S : Type}
   have h5 : 5 ∣ Nat.card (↥J ⧸ Subgroup.center ↥J) := by
     rw [Nat.card_congr e.toEquiv, CFSG.LieType.Ree.suzuki_order hK]
     exact (CFSG.SignalizerFunctorTheorem.McBride.NearSolvable.five_dvd_sq_add_one
-      (CFSG.SignalizerFunctorTheorem.McBride.NearSolvable.two_pow_mod_five
+      (two_pow_odd_mod_five
         (odd_two_mul_add_one a))).mul_left _
   exact h5.trans (Subgroup.card_quotient_dvd_card _)
 
@@ -81,9 +65,9 @@ theorem res1340_eq_or_eq_of_pRank_five {S : Type} [Group S] [Finite S]
   obtain ⟨x₁, hx₁J, hx₁⟩ := hex J₁ h1
   obtain ⟨x₂, hx₂J, hx₂⟩ := hex J₂ h2
   obtain ⟨x₃, hx₃J, hx₃⟩ := hex J₃ h3
-  have c12 := res1340_mul_comm_of_ne h1 h2 h12
-  have c13 := res1340_mul_comm_of_ne h1 h3 h13
-  have c23 := res1340_mul_comm_of_ne h2 h3 h23
+  have c12 := ClassicalInvolution.Balance.LocalBalance.commute_of_isComponent_of_ne h1 h2 h12
+  have c13 := ClassicalInvolution.Balance.LocalBalance.commute_of_isComponent_of_ne h1 h3 h13
+  have c23 := ClassicalInvolution.Balance.LocalBalance.commute_of_isComponent_of_ne h2 h3 h23
   have c1_23 : ∀ x ∈ J₁, ∀ y ∈ J₂ ⊔ J₃, x * y = y * x := by
     intro x hx y hy
     have hle : J₂ ⊔ J₃ ≤ Subgroup.centralizer ({x} : Set S) :=
@@ -95,9 +79,9 @@ theorem res1340_eq_or_eq_of_pRank_five {S : Type} [Group S] [Finite S]
   have hpow : ∀ {x : S}, orderOf x = 5 → x ^ 5 = 1 := fun {x} hx => by
     rw [← hx]
     exact pow_orderOf_eq_one x
-  have hE₁ := CFSG.Open.isElemAbelian_zpowers (hpow hx₁)
-  have hE₂ := CFSG.Open.isElemAbelian_zpowers (hpow hx₂)
-  have hE₃ := CFSG.Open.isElemAbelian_zpowers (hpow hx₃)
+  have hE₁ := Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hpow hx₁)
+  have hE₂ := Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hpow hx₂)
+  have hE₃ := Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hpow hx₃)
   have hE₁J : Subgroup.zpowers x₁ ≤ J₁ := Subgroup.zpowers_le.mpr hx₁J
   have hE₂J : Subgroup.zpowers x₂ ≤ J₂ := Subgroup.zpowers_le.mpr hx₂J
   have hE₃J : Subgroup.zpowers x₃ ≤ J₃ := Subgroup.zpowers_le.mpr hx₃J

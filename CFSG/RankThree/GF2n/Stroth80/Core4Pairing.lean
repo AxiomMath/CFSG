@@ -131,9 +131,9 @@ theorem Sec7A.inv (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : ℕ} {t r : 
         have := mul_mem (mul_mem (inv_mem hg) hh) hg
         simpa [mul_assoc] using this
     have hRn' : conjSubgroup r⁻¹ (Rt M (LB M Q B) t) = Rt M (LB M Q B) t :=
-      conjSubgroup_eq_self_iff.mpr (hRn _ ((Rt M (LB M Q B) t).inv_mem hrR))
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hRn _ ((Rt M (LB M Q B) t).inv_mem hrR))
     have h1 := congrArg (conjSubgroup r⁻¹) hr.gen
-    rw [hRn', conjSubgroup_sup, hc.LB_conj hrM, ← conjSubgroup_mul, inv_mul_cancel,
+    rw [hRn', CGT.Timmesfeld75.conjSubgroup_sup_eq_sup, hc.LB_conj hrM, ← conjSubgroup_mul, inv_mul_cancel,
       conjSubgroup_one, ← hc.LB_conj hinvM] at h1
     exact h1.trans (sup_comm _ _)
 
@@ -188,7 +188,7 @@ theorem mem_Z0_of_fix_perp (Pk : GlobalModelAction M Q Z K γ M₀) (h91 : Step9
     have hVcardImg : Nat.card ↥Vsub = Nat.card (M₀.img V) :=
       Nat.card_congr (Equiv.subtypeEquivRight fun e => (hVsub_mem e).symm)
     have hQcard : Nat.card ↥V = Nat.card Z * Nat.card (M₀.img V) :=
-      M₀.card_eq hVQ (sec39_Z_le_Vt : Z ≤ V)
+      M₀.card_eq hVQ (aux_Z_le_Vt : Z ≤ V)
     have hVcard : Nat.card ↥Vsub = Nat.card Z ^ 4 := by
       rw [hVcardImg]
       refine Nat.eq_of_mul_eq_mul_left (Nat.card_pos (α := Z)) ?_

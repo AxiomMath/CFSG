@@ -4,8 +4,10 @@ module
 public import Certificates.Kernel.SporSch.J4S.NoCK
 public import Certificates.Kernel.SporSch.J4S.Form
 import CFSG.Certificates.Kernel.Common.Harness
-import CFSG.Certificates.Kernel.SporSch.J4SBfsProved
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
 
 @[expose] public section
 
@@ -30,9 +32,9 @@ theorem memL_iff {x : Nat} : ∀ {l : List Nat}, memL x l = true ↔ x ∈ l
   | y :: l => by
     change Bool.rec (motive := fun _ => Bool) (memL x l) true (Nat.beq x y) = true ↔ _
     by_cases h : x = y
-    · rw [beq_iff.2 h]
+    · rw [CFSG.beq_eq_true.2 h]
       simp [h]
-    · rw [beqF h, memL_iff]
+    · rw [CFSG.KC.SlpM.chk_beq_false h, memL_iff]
       simp [h]
 
 theorem allL_iff {f : Nat → Bool} : ∀ {l : List Nat}, allL l f = true ↔ ∀ x ∈ l, f x = true
@@ -86,12 +88,12 @@ theorem etaN_eq (s a : Nat) : ∀ n ≤ 11, (List.range n).foldl
       etaN_eq s a n (by omega)]
     change _ = CFSG.KC.Loop.strictN (etaN n s a) fun x =>
       Bool.rec (motive := fun _ => Nat) x (vecJ rm x (E (Nat.add 13 n))) (Nat.testBit a n)
-    rw [strictN_eq']
+    rw [Ord.strictN_eqO]
     have hv : O.vmul (etaN n s a) unMats[n]! = vecJ rm (etaN n s a) (E (Nat.add 13 n)) := by
       rw [unMats_get (by omega)]
       have p := pU ⟨n, by omega⟩
       change vecMulN 112 _ _ = _
-      rw [vec_enc J4Real.hK p.1.1, p.1.2]
+      rw [SporSch.J4B.vec_enc' J4Real.hK p.1.1, p.1.2]
       rfl
     cases h : a.testBit n
     · rfl
@@ -116,8 +118,8 @@ theorem pRep {l : Nat} (hl : l < 7) :
     rw [← J4InvP.getW_eq, getElem!_def, Array.getElem?_toList]
     cases repWords[l]? <;> rfl
   refine ofEq pw ?_ ?_
-  · rw [← beq_iff.1 h1, RF, e]
-  · have h2' : RS l = getN one J4RP (7 + l) := beq_iff.1 h2
+  · rw [← CFSG.beq_eq_true.1 h1, RF, e]
+  · have h2' : RS l = getN one J4RP (7 + l) := CFSG.beq_eq_true.1 h2
     rw [← h2', RS, e]
 
 theorem rv_get {l : Nat} (hl : l < 7) : repVecs[l]! = J4RV l := by
@@ -126,8 +128,8 @@ theorem rv_get {l : Nat} (hl : l < 7) : repVecs[l]! = J4RV l := by
   have ev : O.vmul rootBits (repPair l).1 = vecMulN 112 (repPair l).1 rootBits := rfl
   rw [ev]
   have p := pRep hl
-  rw [vec_enc J4Real.hK p.1.1, p.1.2]
-  exact beq_iff.1 (allN_spec rv l hl)
+  rw [SporSch.J4B.vec_enc' J4Real.hK p.1.1, p.1.2]
+  exact CFSG.beq_eq_true.1 (allN_spec rv l hl)
 
 theorem cj_ok {l j : Nat} (hl : l < 7) (hj : j < 11) :
     WfN (NoComp.conjTab[l]!)[j]! ∧ encN (NoComp.conjTab[l]!)[j]! = getN one J4CJ (11 * l + j) := by
@@ -137,7 +139,7 @@ theorem cj_ok {l j : Nat} (hl : l < 7) (hj : j < 11) :
   have p := mulP_ok J4Real.hK (mulP_ok J4Real.hK (invP_ok (pRep hl)) (pU ⟨j, hj⟩)) (pRep hl)
   rw [e]
   refine ⟨p.1.1, p.1.2.trans ?_⟩
-  have h := beq_iff.1 (allN_spec cj (11 * l + j) (by omega))
+  have h := CFSG.beq_eq_true.1 (allN_spec cj (11 * l + j) (by omega))
   have d1 : Nat.div (11 * l + j) 11 = l := by
     change (11 * l + j) / 11 = l
     omega
@@ -156,35 +158,35 @@ theorem letter_eq (l : Int) (b : Nat) : letterApp l b = letK J4X J4XI J4Y J4YI l
   unfold letterApp
   split_ifs with h1 h2 h3 h4
   · subst h1
-    rw [hx, app_eq]
+    rw [hx, SporSch.C11.app_eq']
     rfl
   · subst h2
-    rw [hxi, app_eq]
+    rw [hxi, SporSch.C11.app_eq']
     rfl
   · subst h3
-    rw [hy, app_eq]
+    rw [hy, SporSch.C11.app_eq']
     rfl
   · subst h4
-    rw [hyi, app_eq]
+    rw [hyi, SporSch.C11.app_eq']
     rfl
   · rcases l with k | k
     · have k1 : k ≠ 1 := fun e => h1 (by rw [e]; rfl)
       have k2 : k ≠ 2 := fun e => h3 (by rw [e]; rfl)
       change b = Bool.rec (motive := fun _ => Nat)
         (Bool.rec (motive := fun _ => Nat) b (appK J4Y b) (Nat.beq k 2)) (appK J4X b) (Nat.beq k 1)
-      rw [beqF k1, beqF k2]
+      rw [CFSG.KC.SlpM.chk_beq_false k1, CFSG.KC.SlpM.chk_beq_false k2]
     · have k0 : k ≠ 0 := fun e => h2 (by rw [e]; rfl)
       have k1 : k ≠ 1 := fun e => h4 (by rw [e]; rfl)
       change b = Bool.rec (motive := fun _ => Nat)
         (Bool.rec (motive := fun _ => Nat) b (appK J4YI b) (Nat.beq k 1)) (appK J4XI b)
         (Nat.beq k 0)
-      rw [beqF k0, beqF k1]
+      rw [CFSG.KC.SlpM.chk_beq_false k0, CFSG.KC.SlpM.chk_beq_false k1]
 
 theorem app11W_eq : ∀ (w : List Int) (a : Nat), app11W w a = wordAppK J4X J4XI J4Y J4YI w a
   | [], _ => rfl
   | l :: w, a => by
     rw [app11W, app11W_eq w a, letter_eq]
-    exact (strictN_eq' _ _).symm
+    exact (Ord.strictN_eqO _ _).symm
 
 theorem sTab_get {i : Nat} (hi : i < 8) : sTab[i]! = unpack11 (J4G1 i) := by
   rw [← J4Orbits.g1_bind.2 i hi]
@@ -195,7 +197,7 @@ theorem swApp_eq : ∀ (w : List Nat), w.all (· < 8) = true → ∀ a, swApp sT
   | i :: w, h, a => by
     rw [List.all_cons, Bool.and_eq_true, decide_eq_true_eq] at h
     change app11 sTab[i]! (swApp sTab w a) = CFSG.KC.Loop.strictN (swK w a) fun b => appK (J4G1 i) b
-    rw [swApp_eq w h.2 a, strictN_eq', sTab_get h.1, app_eq]
+    rw [swApp_eq w h.2 a, Ord.strictN_eqO, sTab_get h.1, SporSch.C11.app_eq']
 
 def chainP (F : List Nat → Nat → Nat) : Prop :=
   ∀ j ∈ [1, 2, 3, 4, 5, 6], (chainWords[j - 1]!).size = chainCnt[j]! ∧
@@ -233,21 +235,21 @@ theorem fix_ok {l : Nat} (hl : l < 7) :
         (Finset.range 2048).filter fun a => Nat.beq (J4NoCK.etaK (J4RV l) a) (J4RV l) = true := by
       apply Finset.filter_congr
       intro a _
-      rw [etaV_eq, beq_iff]
+      rw [etaV_eq, CFSG.beq_eq_true]
     rw [e, ← cntK_eq]
     interval_cases l
-    · exact beq_iff.1 cnt0
-    · exact beq_iff.1 cnt1
-    · exact beq_iff.1 cnt2
-    · exact beq_iff.1 cnt3
-    · exact beq_iff.1 cnt4
-    · exact beq_iff.1 cnt5
-    · exact beq_iff.1 cnt6
+    · exact CFSG.beq_eq_true.1 cnt0
+    · exact CFSG.beq_eq_true.1 cnt1
+    · exact CFSG.beq_eq_true.1 cnt2
+    · exact CFSG.beq_eq_true.1 cnt3
+    · exact CFSG.beq_eq_true.1 cnt4
+    · exact CFSG.beq_eq_true.1 cnt5
+    · exact CFSG.beq_eq_true.1 cnt6
   · have h := allN_spec (allN_spec nes l hl) a ha
     rw [etaV_eq, vne_eq]
     by_cases e : J4NoCK.etaK (J4RV l) a = J4RV l
     · exact Or.inl e
-    · rw [bIf_f (beqF e)] at h
+    · rw [CFSG.q125bIfF (CFSG.KC.SlpM.chk_beq_false e)] at h
       exact Or.inr h
 
 theorem bil_ok {w : Nat} {b : Bool} (h : bilK w b = true) : bilB rootBits w = b := by
@@ -256,13 +258,13 @@ theorem bil_ok {w : Nat} {b : Bool} (h : bilK w b = true) : bilB rootBits w = b 
   obtain ⟨h2, h3⟩ := (bAnd_iff _ _).1 h
   have hc := ofFn_enc J4Real.hK (f := fun i : Fin 112 => if w.testBit i then 1 else 0)
     (fun i => by split_ifs <;> norm_num) h1 (fun i => by
-      rw [beq_iff.1 (allN_spec h2 i i.isLt)]
+      rw [CFSG.beq_eq_true.1 (allN_spec h2 i i.isLt)]
       cases w.testBit i <;> rfl)
   unfold bilB
   change (vecMulN 112 (colRows w) (vecMulN 112 formRows rootBits)).testBit 0 = b
-  rw [vec_enc J4Real.hK J4Form.hR.1, J4Form.hR.2]
+  rw [SporSch.J4B.vec_enc' J4Real.hK J4Form.hR.1, J4Form.hR.2]
   unfold colRows
-  rw [vec_enc J4Real.hK hc.1, hc.2]
+  rw [SporSch.J4B.vec_enc' J4Real.hK hc.1, hc.2]
   cases ht : Nat.testBit (vecJ rm (vecJ rm rootBits J4FR) (CP w)) 0 <;> cases b <;>
     simp_all [notB]
 
@@ -274,9 +276,9 @@ theorem outside_ok : outsideOK unMats NoComp.conjTab = true := by
   rw [List.all_eq_true]
   intro a ha
   rw [List.mem_range'_1] at ha
-  have hk := slice_spec (k := 256) (S := 48) (by omega) J4NO.all (2048 * (l - 1) + a) (by omega)
+  have hk := CFSG.KC.D4K.forall_of_slices (k := 256) (S := 48) (by omega) J4NO.all (2048 * (l - 1) + a) (by omega)
   unfold outI at hk
-  rw [bIf_t (blt_iff.2 (by omega))] at hk
+  rw [CFSG.q125bIfT (CFSG.blt_eq_true.2 (by omega))] at hk
   have d1 : Nat.succ (Nat.div (2048 * (l - 1) + a) 2048) = l := by
     change (2048 * (l - 1) + a) / 2048 + 1 = l
     omega
@@ -285,7 +287,7 @@ theorem outside_ok : outsideOK unMats NoComp.conjTab = true := by
     omega
   rw [d1, d2] at hk
   unfold outK at hk
-  rw [bIf_f (beqF (by omega : a ≠ 0))] at hk
+  rw [CFSG.q125bIfF (CFSG.KC.SlpM.chk_beq_false (by omega : a ≠ 0))] at hk
   rw [Bool.or_eq_true]
   by_cases hm : memL a (getL dSets.toList l) = true
   · left
@@ -294,10 +296,10 @@ theorem outside_ok : outsideOK unMats NoComp.conjTab = true := by
   · right
     rw [Bool.not_eq_true] at hm
     rw [hm] at hk
-    simp only [J4InvP.strictB_eq] at hk
+    simp only [CFSG.KC.J4NPV.vj_strictB_eq] at hk
     obtain ⟨w1, hk⟩ := (bAnd_iff _ _).1 hk
     obtain ⟨w2, hk⟩ := (bAnd_iff _ _).1 hk
-    have hj := blt_iff.1 w2
+    have hj := CFSG.blt_eq_true.1 w2
     set w := ent 11 (J4OW l) a
     have hc := cj_ok (by omega : l < 7) hj
     rw [List.any_eq_true]
@@ -308,7 +310,7 @@ theorem outside_ok : outsideOK unMats NoComp.conjTab = true := by
     rw [vne_eq]
     change vneK (vecMulN 112 _ (NoComp.etaV unMats (1 <<< _) a))
       (NoComp.etaV unMats (vecMulN 112 _ (1 <<< _)) a) = true
-    rw [vec_enc J4Real.hK hc.1, vec_enc J4Real.hK hc.1, hc.2, etaV_eq, etaV_eq]
+    rw [SporSch.J4B.vec_enc' J4Real.hK hc.1, SporSch.J4B.vec_enc' J4Real.hK hc.1, hc.2, etaV_eq, etaV_eq]
     exact hk
 
 end CertificateChecks.KernelSporSch.J4NoCP

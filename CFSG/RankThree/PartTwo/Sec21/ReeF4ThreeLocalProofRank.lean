@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.KE8F.FamBruhat
 public import CFSG.RankThree.PartOne.BRANCH.RankArith
 public import CFSG.RankThree.PartOne.BRANCH.RankSylow
 public import CFSG.RankThree.PartOne.N143X.ReeRank
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -27,7 +28,7 @@ theorem sOf_mem (a : ℕ) : sOf a = 1 ∨ sOf a = 2 := by
   split_ifs <;> simp
 
 theorem three_dvd_two_pow_sub_sOf (a : ℕ) : (3 : ℤ) ∣ 2 ^ a - sOf a := by
-  have h := CFSG.RankThree.PartOne.BRANCH.two_pow_mod_three a
+  have h := l3u3_inn_two_pow_mod_three a
   unfold sOf
   rcases h with ⟨h1, he⟩ | ⟨h2, ho⟩
   · simp only [he, ↓reduceIte]
@@ -140,7 +141,7 @@ theorem mul_wPhi2_eq_of_mem_twistedFixed (hF : IsReeFrob a F) {h : ModGL ReeTag.
     w * wPhi2 = wPhi2 * ReeTag.F4.weylPerm w := by
   set n := canonicalRep (coxeterSystem ReeTag.F4.tag) L wPhi2 with hn
   set nw := canonicalRep (coxeterSystem ReeTag.F4.tag) L w with hnw
-  have hhadj : h ∈ adjointGroup ReeTag.F4.tag L := torusGroup_le_adjointGroup' hh
+  have hhadj : h ∈ adjointGroup ReeTag.F4.tag L := LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hh
   have hnwadj : nw ∈ adjointGroup ReeTag.F4.tag L := canonicalRep_mem_adjointGroup _ L w
   obtain ⟨hadj', hFh⟩ := hF.map_torusGroup hh
   have hFh' : Fext F h ∈ torusGroup ReeTag.F4.tag L := by
@@ -249,7 +250,7 @@ theorem card_le_nine_of_reeGamma (a : ℕ) (K : Type) [Field K] [Finite K]
     rw [hTcard, card_range_of_odd (odd_mPhi2' a) Φ hΦinj]
   have horder := (large_Ree_exact_native_order_and_prime_factor_exhaustion a K hK).1
   have hmod3 : (2 ^ (2 * a + 1)) % 3 = 2 := by
-    rcases CFSG.RankThree.PartOne.BRANCH.two_pow_mod_three (2 * a + 1) with ⟨-, h⟩ | ⟨h, -⟩
+    rcases l3u3_inn_two_pow_mod_three (2 * a + 1) with ⟨-, h⟩ | ⟨h, -⟩
     · exact absurd h (by simp)
     · exact h
   have hQ2 : 2 ≤ 2 ^ (2 * a + 1) := by
@@ -423,7 +424,7 @@ theorem reeF4NativeThreeRankTwo_holds :
       (fun i => if i ∈ reeF4Long then 2 ^ a else 2 ^ (a + 1))) ≃* ↥(ReeTag.F4.reeGamma K a) :=
     MulEquiv.subgroupCongr hH.symm
   have h9 := card_le_nine_of_reeGamma a K hK (F.map ι.toMonoidHom)
-    (Sec4.isElemAbelian_map ι.toMonoidHom hF)
+    (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map ι.toMonoidHom hF)
   rwa [Subgroup.card_map_of_injective ι.injective] at h9
 
 theorem twistedF4EvenThreeRankTwo_holds :

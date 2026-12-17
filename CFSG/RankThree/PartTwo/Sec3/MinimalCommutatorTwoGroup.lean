@@ -4,6 +4,8 @@ public import Mathlib
 public import CFSG.Foundations.Basic
 import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 import CFSG.RankThree.Coprime.ThompsonElementaryComplement
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -39,23 +41,9 @@ theorem conj_mem_squares {U : Subgroup G} {g : G} (hg : g ∈ normalizer (U : Se
     rw [show g * a⁻¹ * g⁻¹ = (g * a * g⁻¹)⁻¹ by group]
     exact inv_mem ha
 
-theorem mem_normalizer_of_forall_conj_mem [Finite G] {K : Subgroup G} {g : G}
-    (h : ∀ k ∈ K, g * k * g⁻¹ ∈ K) : g ∈ normalizer (K : Set G) := by
-  rw [mem_normalizer_iff]
-  intro k
-  refine ⟨fun hk => h k hk, fun hk => ?_⟩
-  let f : K → K := fun a => ⟨g * a * g⁻¹, h a a.2⟩
-  have hf : Function.Injective f := fun a b hab => by
-    have h1 : g * (a : G) * g⁻¹ = g * b * g⁻¹ := congrArg Subtype.val hab
-    exact Subtype.ext (mul_left_cancel (mul_right_cancel h1))
-  obtain ⟨a, ha⟩ := (Finite.injective_iff_surjective.mp hf) ⟨g * k * g⁻¹, hk⟩
-  have h1 : g * (a : G) * g⁻¹ = g * k * g⁻¹ := congrArg Subtype.val ha
-  rw [← mul_left_cancel (mul_right_cancel h1)]
-  exact a.2
-
 theorem le_normalizer_squares [Finite G] {U V : Subgroup G} (hV : V ≤ normalizer (U : Set G)) :
     V ≤ normalizer (squares U : Set G) := fun _ hg =>
-  mem_normalizer_of_forall_conj_mem fun _ hf => conj_mem_squares (hV hg) hf
+  mem_normalizer_of_forall fun _ hf => conj_mem_squares (hV hg) hf
 
 theorem commutator_le_squares (U : Subgroup G) : ⁅U, U⁆ ≤ squares U := by
   rw [commutator_le]
@@ -134,14 +122,6 @@ theorem conj_eq_of_mem_squares (hq : q.Prime) (hq2 : q ≠ 2) (hX : IsPGroup q X
   rw [commutatorElement_eq_one_iff_mul_comm] at hc
   rw [← hc, mul_inv_cancel_right]
 
-omit [Finite G] in
-theorem commutator_subgroupOf {A B H : Subgroup G} (hA : A ≤ H) (hB : B ≤ H) :
-    ⁅A.subgroupOf H, B.subgroupOf H⁆ = (⁅A, B⁆).subgroupOf H := by
-  apply map_injective H.subtype_injective
-  rw [map_commutator, subgroupOf_map_subtype, subgroupOf_map_subtype, subgroupOf_map_subtype,
-    inf_of_le_left hA, inf_of_le_left hB, inf_of_le_left]
-  exact (commutator_mono hA hB).trans (le_normalizer_iff_commutator_le_left.mp le_normalizer)
-
 theorem mem_squares_of_conj_mul_inv_mem (hq : q.Prime) (hq2 : q ≠ 2) {x : G}
     (hXx : X = zpowers x) (hXq : Nat.card X = q) (hU : IsPGroup 2 U)
     (hXU : X ≤ normalizer (U : Set G)) (hUX : ⁅U, X⁆ = U) {u : G} (hu : u ∈ U)
@@ -153,7 +133,7 @@ theorem mem_squares_of_conj_mul_inv_mem (hq : q.Prime) (hq2 : q ≠ 2) {x : G}
   have hXH : X ≤ H := le_sup_right
   have hFH : F ≤ H := (squares_le U).trans hUH
   have hHF : H ≤ normalizer (F : Set G) :=
-    sup_le (le_normalizer_squares (fun _ hg => mem_normalizer_of_forall_conj_mem fun _ hk =>
+    sup_le (le_normalizer_squares (fun _ hg => mem_normalizer_of_forall fun _ hk =>
       mul_mem (mul_mem hg hk) (inv_mem hg))) (le_normalizer_squares hXU)
   have hN : (F.subgroupOf H).Normal := (normal_subgroupOf_iff_le_normalizer hFH).mpr hHF
   let π := QuotientGroup.mk' (F.subgroupOf H)
@@ -210,7 +190,7 @@ theorem mem_squares_of_conj_mul_inv_mem (hq : q.Prime) (hq2 : q ≠ 2) {x : G}
     exact (hq2'.coprime_dvd_left h1).coprime_dvd_right h2
   have hinf := CFSG.RankThree.Coprime.commutator_inf_centralizer_eq_bot hKc hBK hcop
   have hKB : ⁅K, B⁆ = K := by
-    rw [hK, hB, ← map_commutator, commutator_subgroupOf hUH hXH, hUX]
+    rw [hK, hB, ← map_commutator, qd46_commutator_subgroupOf hUH hXH, hUX]
   set ū := π ⟨u, hUH hu⟩ with hū
   have hūK : ū ∈ K := ⟨⟨u, hUH hu⟩, hu, rfl⟩
   have hūC : ū ∈ centralizer (B : Set (H ⧸ F.subgroupOf H)) := by
@@ -292,25 +272,6 @@ theorem sq_eq_one_of_commute (hq : q.Prime) (hq2 : q ≠ 2) (hX : IsPGroup q X)
     (fun y hy f hf => conj_eq_of_mem_squares hq hq2 hX hU hXU hU1 hmin hy hf) hu
   rwa [mem_bot] at h
 
-omit [Finite G] in
-theorem conj_mem_commutator {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) {c : G} (hc : c ∈ ⁅A, B⁆) : g * c * g⁻¹ ∈ ⁅A, B⁆ := by
-  rw [Subgroup.commutator_def] at hc ⊢
-  induction hc using closure_induction with
-  | mem c hc =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hc
-    refine subset_closure ⟨g * a * g⁻¹, (mem_normalizer_iff.mp hA a).mp ha, g * b * g⁻¹,
-      (mem_normalizer_iff.mp hB b).mp hb, ?_⟩
-    simp only [commutatorElement_def]
-    group
-  | one => rw [mul_one, mul_inv_cancel]; exact one_mem _
-  | mul a b _ _ ha hb =>
-    rw [show g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) by group]
-    exact mul_mem ha hb
-  | inv a _ ha =>
-    rw [show g * a⁻¹ * g⁻¹ = (g * a * g⁻¹)⁻¹ by group]
-    exact inv_mem ha
-
 theorem squares_commute (hq : q.Prime) (hq2 : q ≠ 2) (hX : IsPGroup q X)
     (hU : IsPGroup 2 U) (hXU : X ≤ normalizer (U : Set G)) (hUX : ⁅U, X⁆ = U) (hU1 : U ≠ ⊥)
     (hmin : ∀ V ≤ U, ⁅V, X⁆ = V → V ≠ ⊥ → V = U) {f : G} (hf : f ∈ squares U) {v : G}
@@ -325,8 +286,8 @@ theorem squares_commute (hq : q.Prime) (hq2 : q ≠ 2) (hX : IsPGroup q X)
   have hFUne : ⁅squares U, U⁆ ≠ U := fun h => squares_ne hU hU1 (le_antisymm (squares_le U)
     (h.symm.le.trans ((commutator_mono (squares_le U) le_rfl).trans (commutator_le_squares U))))
   have hXFU : X ≤ normalizer ((⁅squares U, U⁆ : Subgroup G) : Set G) := fun _ hy =>
-    mem_normalizer_of_forall_conj_mem fun _ hc =>
-      conj_mem_commutator (le_normalizer_squares hXU hy) (hXU hy) hc
+    mem_normalizer_of_forall fun _ hc =>
+      conj_mem_commutator_of_mem_normalizer_D4 (le_normalizer_squares hXU hy) (hXU hy) hc
   have h2 : ⁅⁅squares U, U⁆, X⁆ = ⊥ :=
     commutator_eq_bot_of_ne hq hq2 hX hU hmin hFU hXFU hFUne
   have h3 := commutator_commutator_eq_bot_of_rotate h1 h2
@@ -345,7 +306,7 @@ theorem mem_squares_of_forall_commute (hq : q.Prime) (hq2 : q ≠ 2) {x : G}
     exact (mem_centralizer_iff.mp ha'.2 b hb).symm
   have hXZ : X ≤ normalizer (Z : Set G) := by
     intro y hy
-    apply mem_normalizer_of_forall_conj_mem
+    apply mem_normalizer_of_forall
     rintro c ⟨hcU, hcC⟩
     refine ⟨(mem_normalizer_iff.mp (hXU hy) c).mp hcU, mem_centralizer_iff.mpr fun v hv => ?_⟩
     have hv' : y⁻¹ * v * y ∈ U := by
@@ -460,7 +421,7 @@ theorem mem_squares_of_commutator_mem (hq : q.Prime) (hq2 : q ≠ 2) {x : G}
       (fun y hy f hf => conj_eq_of_mem_squares hq hq2 hX hU hXU hU1 hmin hy hf) hw
   have hXR : X ≤ normalizer (R : Set G) := by
     intro y hy
-    apply mem_normalizer_of_forall_conj_mem
+    apply mem_normalizer_of_forall
     rintro g ⟨hg, hg'⟩
     refine ⟨(mem_normalizer_iff.mp (hXU hy) g).mp hg, fun v hv => ?_⟩
     have hv' : y⁻¹ * v * y ∈ U := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ34LI
 public import CFSG.Quasithin.Vol2.Ch10SecB5EvPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -119,7 +121,7 @@ theorem pCoreOf_sup_le_map_fst {φ : ↥Kc →* Q₁ × Q₂} (hφ : Function.Su
     · exact ⟨⟨x, hS.1 hx⟩, Subgroup.mem_sup_right ⟨⟨x, hS.1 hx⟩, hx, rfl⟩, rfl⟩
   have hNV : X ⊔ S ≤ Subgroup.normalizer (V : Set G) := by
     intro g hg
-    refine mem_normalizer_of_forall_conj_mem fun v hv => ?_
+    refine mem_normalizer_of_forall fun v hv => ?_
     obtain ⟨hvXS, ⟨k, hk, rfl⟩⟩ := hv
     obtain ⟨g', hg', rfl⟩ := hM hg
     refine ⟨(X ⊔ S).mul_mem ((X ⊔ S).mul_mem hg hvXS) ((X ⊔ S).inv_mem hg),

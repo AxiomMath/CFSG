@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Item44Three
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.Quasithin.Background.B6Sections
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44Groups
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -72,7 +73,7 @@ theorem br4_false_case_one {Y S : Type} [Group Y] [Finite Y]
   rcases hcases with hcase | hcase
   · obtain ⟨e⟩ := hcase
     have hcard' : Nat.card (Y ⧸ pCore 3 Y) = 5616 := by
-      rw [Nat.card_congr e.toEquiv, CFSG.RankThree.PartTwo.Sec4.Census.card_SL3_three]
+      rw [Nat.card_congr e.toEquiv, card_specialLinearGroup_fin_three_zmod_three]
     rw [hcardS, hcard'] at hdvd
     norm_num at hdvd
   · obtain ⟨e⟩ := hcase

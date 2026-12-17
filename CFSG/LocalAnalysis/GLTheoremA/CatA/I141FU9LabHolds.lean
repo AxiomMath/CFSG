@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.MIAut
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FSeitzB2
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Bridges
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -23,7 +25,7 @@ theorem u9_exists_quotEquiv_apply_of_perfect_central {J K : Type} [Group J] [Gro
       have hxK : φ x ∈ Subgroup.center K := by
         have h1 : QuotientGroup.mk' (Subgroup.center K) (φ x) = 1 := hx
         exact (QuotientGroup.eq_one_iff _).mp h1
-      apply CFSG.LocalAnalysis.GLTheoremA.Y10F.mem_center_of_commutators_central' hperf
+      apply mem_center_of_commutators_central' hperf
       intro y
       apply hker
       simp only [MonoidHom.mem_ker, map_mul, map_inv]
@@ -83,30 +85,6 @@ private theorem unitary_label_of_markTag {lab : GLALabel}
   all_goals simp [CFSG.StandardType.markTag, CFSG.StandardType.markRank,
     CFSG.StandardType.markChar] at h1 h2 h3 ⊢
 
-private theorem primePower_p_eq_two_of_card_eight {q : TauCeti.PrimePower} (h : q.card = 8) :
-    q.p = 2 := by
-  rw [TauCeti.PrimePower.card_def] at h
-  have h1 : q.p ∣ 2 ^ 3 := by
-    rw [show (2 : ℕ) ^ 3 = 8 by norm_num, ← h]
-    exact dvd_pow_self q.p (Nat.pos_iff_ne_zero.mp q.exponent_pos)
-  exact (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 (q.prime_p.dvd_of_dvd_pow h1)
-
-private theorem mem_of_mem_ggInndiag {R : Type} [Group R] {I : Set (MulAut R)}
-    (hmul : ∀ φ ∈ I, ∀ ψ ∈ I, φ * ψ ∈ I) (hinv : ∀ φ ∈ I, φ⁻¹ ∈ I)
-    (hinn : ∀ r : R, MulAut.conj r ∈ I) {φ : MulAut R}
-    (h : φ ∈ CFSG.StandardType.ggInndiag R I) : φ ∈ I := by
-  let Isub : Subgroup (MulAut R) :=
-    { carrier := I
-      mul_mem' := fun {φ ψ} hφ hψ => hmul φ hφ ψ hψ
-      one_mem' := by simpa using hinn 1
-      inv_mem' := fun {φ} hφ => hinv φ hφ }
-  have : CFSG.StandardType.ggInndiag R I ≤ Isub := by
-    refine sup_le ?_ ?_
-    · rintro _ ⟨r, rfl⟩
-      exact hinn r
-    · exact (Subgroup.closure_le Isub).2 fun φ hφ => hφ
-  exact this h
-
 section Final
 
 
@@ -118,7 +96,7 @@ theorem u9_innDiagOn_of_indAut_mem_innAutDerived
     S10.InnDiagOn 3 (Subgroup.zpowers a) J := by
   refine ⟨Subgroup.zpowers_le.2 haJ, ?_⟩
   obtain ⟨q, hv, hq8, ⟨e⟩⟩ := CatB.lieIndex_isU3eight hJU
-  have hp2 := primePower_p_eq_two_of_card_eight hq8
+  have hp2 := t2021Layer_p_eq_two_of_card_eq_eight hq8
   have hLM : CFSG.Blueprint.LieModel (PSimple 3 J) CFSG.Open.StatedLieTag.PSU 3 2 q.exponent := by
     have h1 := CFSG.Models.lieModel_twistedA 2 q hv e
     have hc : TauCeti.ValidLieTypeIndex.characteristic ⟨TauCeti.LieTypeIndex.twistedA 2 q, hv⟩ = 2 :=
@@ -161,3 +139,50 @@ theorem u9_innDiagOn_of_indAut_mem_innAutDerived
 end Final
 
 end CFSG.LocalAnalysis.GLTheoremA.I141F
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.F151
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+open CFSG.ComponentClassification.PerfectAutomorphisms (centerQuotientHom onCenterQuotient onCenterQuotient_apply_mk)
+open scoped commutatorElement
+
+public theorem exists_congr_indAut_eq_centerQuotientHom {G : Type} [Group G] [Finite G]
+    {p : ℕ} (hp : p.Prime) {J : Subgroup G}
+    (hqP : CFSG.Open.IsQuasisimple (PQuot p J)) (hqJ : CFSG.Open.IsQuasisimple ↥J)
+    {y : G} (hy : y ∈ Subgroup.normalizer (J : Set G)) :
+    ∃ (ι : PSimple p J ≃* (↥J ⧸ Subgroup.center ↥J))
+      (hstab : MulAut.conj y⁻¹ ∈ CFSG.GroupActions.subgroupStabAut J),
+      MulAut.congr ι (CFSG.LocalAnalysis.GLTheoremA.MI.indAut p J y hy) =
+        centerQuotientHom ↥J (CFSG.GroupActions.subgroupStabRestrict J
+          ⟨MulAut.conj y⁻¹, hstab⟩) := by
+  classical
+  have hN' : y⁻¹ ∈ Subgroup.normalizer (J : Set G) := Subgroup.inv_mem _ hy
+  have hstab : MulAut.conj y⁻¹ ∈ CFSG.GroupActions.subgroupStabAut J := by
+    show J.map (MulAut.conj y⁻¹).toMonoidHom = J
+    exact (Subgroup.mem_normalizer_iff_map_conj_eq).1 hN'
+  obtain ⟨ι, hι⟩ := CFSG.LocalAnalysis.GLTheoremA.I141F.u9_exists_pSimple_equiv_centerQuot
+    hp hqP hqJ (ComponentClassification.Quasisimple.nontrivial hqP)
+    (MonoidHom.id ↥J) Function.surjective_id
+  have hι' : ∀ a : ↥J, ι (chevQuotHom p J a) = QuotientGroup.mk a := fun a => hι a
+  refine ⟨ι, hstab, ?_⟩
+  ext z
+  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective z
+  rw [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.trans_apply]
+  have hsymm : ι.symm (QuotientGroup.mk a) = chevQuotHom p J a := by
+    rw [← hι' a, MulEquiv.symm_apply_apply]
+  rw [hsymm]
+  rw [show CFSG.LocalAnalysis.GLTheoremA.MI.indAut p J y hy =
+      chevAut p J ⟨y⁻¹, Subgroup.inv_mem _ hy⟩ from rfl]
+  rw [chevAut_chevQuotHom]
+  rw [hι' (J.normalizerMonoidHom ⟨y⁻¹, Subgroup.inv_mem _ hy⟩ a)]
+  rw [show centerQuotientHom ↥J (CFSG.GroupActions.subgroupStabRestrict J
+      ⟨MulAut.conj y⁻¹, hstab⟩) =
+      onCenterQuotient (CFSG.GroupActions.subgroupStabRestrict J
+        ⟨MulAut.conj y⁻¹, hstab⟩) from rfl]
+  rw [show (QuotientGroup.mk a : ↥J ⧸ Subgroup.center ↥J) =
+      QuotientGroup.mk' (Subgroup.center ↥J) a from rfl, onCenterQuotient_apply_mk]
+  congr 1
+
+end CFSG.LocalAnalysis.GLTheoremA.F151

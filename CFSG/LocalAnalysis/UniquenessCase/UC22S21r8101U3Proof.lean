@@ -16,6 +16,8 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Facts13
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Fourteen3b
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section8.P812Fusion
 import CFSG.LocalAnalysis.StronglyEmbedded.Normalizer
+import CFSG.Mathlib.Data.Nat.Prime.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -46,8 +48,8 @@ theorem u81_dvd_of_inf_eq_bot (u : U4P D L K n p) {r : ℕ} (hr : r.Prime)
   obtain ⟨x₀, hx₀, x₁, hx₁, c', hc', rfl⟩ := u.u81_omega_decomp hr hrp hR hBR hBel hΩ hβ
   rw [hB0, Subgroup.mem_bot] at hc'
   rw [hc', mul_one]
-  exact Commute.mul_left (mem_centralizer_iff.1 hcC x₀ (mem_sup_left hx₀.2))
-    (mem_centralizer_iff.1 hcC x₁ (mem_sup_right hx₁.2))
+  exact Commute.mul_left (mem_centralizer_iff.1 hcC x₀ (Subgroup.mem_sup_left hx₀.2))
+    (mem_centralizer_iff.1 hcC x₁ (Subgroup.mem_sup_right hx₁.2))
 
 theorem u81_mem_uniqueSet_of_residual (u : U4P D L K n p) {r : ℕ} (hr : r.Prime)
     (hrp : r ∣ 2 ^ p - 1) (hSg : UC6S846.SigmaStd D)
@@ -120,7 +122,7 @@ theorem u81_normalizer_le (u : U4P D L K n p) {r : ℕ}
     Subgroup.centralizer_le_normalizer _
   have hCM : centralizer (B : Set G) ≤ D.M :=
     (Subgroup.centralizer_le (Set.singleton_subset_iff.2 (hb.frame.mem 0))).trans
-      ((CFSG.RankThree.PartOne.StrongP.centralizer_singleton_le_normalizer_zpowers _).trans
+      ((ggSix_centralizer_le_normalizer_zpowers _).trans
         (hb.normalizer_zpowers_le u hr hrp hBM h847 he h869 0))
   obtain ⟨y, hyNM, hyo⟩ := u.u81_exists_mem_normalizer hr hrp hsp hfour hR hBR hBel hΩ hC1
   have hY : IsStronglyPEmbedded p
@@ -205,7 +207,7 @@ theorem u81_normalizer_le (u : U4P D L K n p) {r : ℕ}
         (Subgroup.map_le_range _ _) hemb hrH hstab _ (hmemY ht₁) hd₁ _ (hmemY ht₂) hd₂ _
         (hmemY hyNM) hyp α hα hns
     ·
-      exact hGLR r p hn hp11 (PartTwo.s13_seven_le_of_dvd (hn.odd_of_ne_two hn2) hr hrp)
+      exact hGLR r p hn hp11 (seven_le_of_prime_dvd_two_pow_sub_one (hn.odd_of_ne_two hn2) hr hrp)
         hb.frame.rho.range
         (((normalizer (B : Set G) ⊓ D.M).subgroupOf (normalizer (B : Set G))).map hb.frame.rho) hW
         (Subgroup.map_le_range _ _) hemb hrH hstab _ (hmemY ht₁) hd₁ _ (hmemY ht₂) hd₂ _

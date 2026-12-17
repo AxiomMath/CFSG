@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GF2n.Smith81.OrthE1KFacts2
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -249,21 +251,6 @@ theorem exists_sq_eq [Finite K] [CharP K 2] (ν t : K) (hν : ν ≠ 0) :
   rw [hw]
   field_simp
 
-theorem exists_ne_zero_one [Finite K] (hK : 4 ≤ Nat.card K) :
-    ∃ α : K, α ≠ 0 ∧ α ≠ 1 := by
-  by_contra hcon
-  have hcon' : ∀ α : K, α ≠ 0 → α = 1 := fun α h0 => by
-    by_contra h1
-    exact hcon ⟨α, h0, h1⟩
-  have hsurj : Function.Surjective (fun b : Bool => if b then (1 : K) else 0) := by
-    intro a
-    by_cases ha : a = 0
-    · exact ⟨false, by simp [ha]⟩
-    · exact ⟨true, by simp [hcon' a ha]⟩
-  have := Nat.card_le_card_of_surjective _ hsurj
-  simp at this
-  omega
-
 theorem block_prod {α β : K} (h : α * β = 1) (s T : Matrix (Fin 2) (Fin 2) K) :
     Matrix.fromBlocks (α • (1 : Matrix (Fin 2) (Fin 2) K)) ((β - α) • s) 0 (β • 1) *
         Matrix.fromBlocks (β • (1 : Matrix (Fin 2) (Fin 2) K)) ((α - β) • T) 0 (α • 1) =
@@ -321,7 +308,7 @@ theorem sp4TwistedLevi_holds :
     rw [MulAut.conj_apply, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv,
       Units.val_mul, Units.val_mul, hxi, hx]
     rfl
-  obtain ⟨α, hα0, hα1⟩ := exists_ne_zero_one hK
+  obtain ⟨α, hα0, hα1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hK
   obtain ⟨β, hαβ⟩ : ∃ β : K, α * β = 1 := ⟨α⁻¹, mul_inv_cancel₀ hα0⟩
   have h1α : α ^ 2 - 1 ≠ 0 := by
     intro h

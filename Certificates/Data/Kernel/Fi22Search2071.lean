@@ -140,3 +140,20 @@ open CFSG.KC.Enum CFSG.KC.N3153 CFSG.Sporadic.FischerOddCore.Native
 end CFSG.KC.S2071
 
 end
+
+namespace CFSG.KC.S2071
+
+public theorem memL_iffC (E : List Nat) (a : Nat) : memL E a = true ↔ a ∈ E := by
+  induction E with
+  | nil => exact ⟨fun h => Bool.noConfusion h, fun h => absurd h List.not_mem_nil⟩
+  | cons b E ih =>
+    change bIf(Nat.beq b a, true, memL E a) = true ↔ _
+    rw [List.mem_cons]
+    cases h : Nat.beq b a
+    · change memL E a = true ↔ _
+      have hb : a ≠ b := fun e => Nat.ne_of_beq_eq_false h e.symm
+      rw [ih]
+      exact ⟨Or.inr, fun h' => h'.resolve_left hb⟩
+    · exact ⟨fun _ => Or.inl (Nat.eq_of_beq_eq_true h).symm, fun _ => rfl⟩
+
+end CFSG.KC.S2071

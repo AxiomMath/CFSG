@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoS5Defs
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyExcDiagramAutomorphisms
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -48,11 +50,6 @@ private lemma ggQ2se_mul_eq_zero {a b : ZMod 3} (ha : a ≠ 0) (h : a * b = 0) :
 
 private lemma ggQ2se_mul_two_ne_zero {a : ZMod 3} (ha : a ≠ 0) : a * 2 ≠ 0 := by
   revert a
-  decide
-
-private lemma ggQ2se_one_or_neg_one {x : ZMod 3} (h : x ≠ 0) :
-    x = 1 ∨ x = -1 := by
-  revert x
   decide
 
 private lemma ggQ2se_E7_mod3_pres (σ : Equiv.Perm (Fin 7)) (ν : Fin 7 → ZMod 3)
@@ -156,7 +153,7 @@ private lemma ggQ2se_E8_perm_eq_one (σ : Equiv.Perm (Fin 8))
 private lemma ggQ2se_scalarModW_of_const {D : GGQ2Lin 3} {π : {k // k ≠ D.a} ≃ {k // k ≠ D.a}}
     {μ : {k // k ≠ D.a} → ZMod 3} (ε : ZMod 3) (hπ : π = 1) (hμ : ∀ i, μ i = ε)
     (hne : ε ≠ 0) : D.ScalarModW D.a π μ := by
-  obtain h1 | h1 := ggQ2se_one_or_neg_one hne
+  obtain h1 | h1 := eq_one_or_of_ne_zero hne
   · refine ⟨ε, Or.inl h1, 1, Subgroup.one_mem _, ?_⟩
     intro i
     have hi : π i = i := by rw [hπ]; rfl

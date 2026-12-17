@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.A8S.Balance3
 public import CFSG.CGT.A8S.HoltA9
 public import CFSG.CGT.Timmesfeld75.Sec215Local
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -11,19 +12,6 @@ namespace CFSG.CGT.A8S
 open CFSG.CGT.Timmesfeld75 CFSG.Holt.General
 
 variable {G : Type} [Group G]
-
-private theorem sq_eq_one_of_mem_conjSubgroup {T : Subgroup G} (hT : IsWC T) {x g : G}
-    (hxg : x ∈ conjSubgroup g T) : x ^ 2 = 1 := by
-  have h2 := hT.1.2 _ (mem_conjSubgroup.1 hxg)
-  have h3 : (g⁻¹ * x * g) ^ 2 = g⁻¹ * x ^ 2 * g := by rw [sq, sq]; group
-  rw [h3] at h2
-  calc x ^ 2 = g * (g⁻¹ * x ^ 2 * g) * g⁻¹ := by group
-    _ = 1 := by rw [h2]; group
-
-private theorem card_alternatingGroup_fin_nine :
-    Nat.card (alternatingGroup (Fin 9)) = 181440 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
 
 theorem exists_mem_conjSubgroup_of_a8Hyp [Finite G] [IsSimpleGroup G]
     (hHolt : CFSG.Holt.H78.HoltTheorem1) {T H : Subgroup G} (h : A8Hyp T H)
@@ -72,7 +60,7 @@ theorem exists_mem_conjSubgroup_of_a8Hyp [Finite G] [IsSimpleGroup G]
   obtain ⟨h9, ⟨e⟩⟩ := holtA9Statement_of_holt hHolt G H hHtop S z (hL.card_sylow S) hZ hTrip
   have hG : Nat.card G = 12096 := by
     rw [← H.card_mul_index, hL.card_H, h9]
-  rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_nine] at hG
+  rw [Nat.card_congr e.toEquiv, card_alt9] at hG
   omega
 
 theorem card_inf_centralizer_eq_four_of_a8Hyp [Finite G] {T H : Subgroup G} (h : A8Hyp T H)

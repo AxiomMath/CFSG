@@ -7,6 +7,8 @@ import CFSG.FeitThompson.Local.SigmaHallInDerivedSubgroup
 import CFSG.FeitThompson.Local.NilpotentDerivedQuotientSylowEnvelope
 import CFSG.FeitThompson.OddOrder.SigmaSylowIsAmbientSylow
 import CFSG.FeitThompson.OddOrder.SharedSylowNormalizedByIntersection
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Exponent
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -27,20 +29,13 @@ theorem not_dvd_index_of_isHallSubgroup [Finite X] {π : Set ℕ} {H : Subgroup 
   isPiNumber_iff.1 hH.index p
     (Nat.mem_primeFactors.2 ⟨hp, hdvd, H.index_ne_zero_of_finite⟩) hpπ
 
-theorem factorization_natCard_eq_of_not_dvd_index [Finite X] {p : ℕ}
-    {H : Subgroup X} (h : ¬ p ∣ H.index) :
-    (Nat.card ↥H).factorization p = (Nat.card X).factorization p := by
-  have hcard : Nat.card ↥H * H.index = Nat.card X := Subgroup.card_mul_index H
-  rw [← hcard, Nat.factorization_mul Nat.card_pos.ne' H.index_ne_zero_of_finite]
-  simp [Nat.factorization_eq_zero_of_not_dvd h]
-
 theorem isNilpotent_commutator_quotient_alphaCore [Finite X] [Group.IsSolvable X]
     (hodd : Odd (Nat.card X)) (hA : alphaCore X ≤ _root_.commutator X) :
     haveI := alphaCore_normal X
     Group.IsNilpotent (↥(_root_.commutator X) ⧸ (alphaCore X).subgroupOf
       (_root_.commutator X)) := by
   have := alphaCore_normal X
-  rw [isNilpotent_commutator_quotient_iff _ hA, ← map_mk'_commutator]
+  rw [isNilpotent_commutator_quotient_iff _ hA, ← map_commutator_mk]
   exact isNilpotent_of_le_fittingRaw
     (map_mk'_commutator_le_fittingRaw_quotient_alphaCore hodd)
 
@@ -74,7 +69,7 @@ theorem FTS_sigma_sylow_alpha_product_normal :
     isHallSubgroup_sigmaCore hG.not_isMulCommutative hG.odd_natCard
       hG.isSolvable_of_ne_top hM
   have hfacS : (Nat.card ↥(sigmaCore M)).factorization p = (Nat.card G).factorization p :=
-    factorization_natCard_eq_of_not_dvd_index
+    factorization_natCard_of_not_dvd_index
       (not_dvd_index_of_isHallSubgroup hHallS hpp hp)
   have hfacM : (Nat.card ↥M).factorization p = (Nat.card G).factorization p :=
     factorization_eq_of_mem_sigmaPrimes hp

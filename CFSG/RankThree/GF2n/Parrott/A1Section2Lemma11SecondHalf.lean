@@ -122,25 +122,6 @@ private theorem mem_J_of_isPGroup_of_commute_five
   exact orderOf_eq_one_iff.mp hy1
 
 omit [Finite G] in
-private theorem exists_mem_normalizer_not_mem_of_lt' {p : ℕ} [Fact p.Prime] {T Q : Subgroup G}
-    [Finite Q] (hQ : IsPGroup p Q) (hTQ : T < Q) :
-    ∃ x ∈ Q, x ∉ T ∧ x ∈ Subgroup.normalizer (T : Set G) := by
-  have : Group.IsNilpotent Q := hQ.isNilpotent
-  have hlt : T.subgroupOf Q < ⊤ := by
-    refine lt_of_le_of_ne le_top fun htop => hTQ.not_ge fun x hx => ?_
-    have hx' : (⟨x, hx⟩ : Q) ∈ T.subgroupOf Q := by
-      rw [htop]
-      trivial
-    exact Subgroup.mem_subgroupOf.mp hx'
-  obtain ⟨y, hyN, hyT⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (G := Q) _ hlt)
-  refine ⟨y, y.2, fun h => hyT (Subgroup.mem_subgroupOf.mpr h), ?_⟩
-  have hy : y ∈ (Subgroup.normalizer (T : Set G)).subgroupOf Q := by
-    rw [Subgroup.subgroupOf_normalizer_eq hTQ.le]
-    exact hyN
-  exact Subgroup.mem_subgroupOf.mp hy
-
-omit [Finite G] in
 private theorem isPGroup_zpowers_conj {p : ℕ} {x : G} (hx : IsPGroup p (Subgroup.zpowers x))
     (c : G) : IsPGroup p (Subgroup.zpowers (c * x * c⁻¹)) := by
   have h := hx.map (MulAut.conj c).toMonoidHom
@@ -258,7 +239,7 @@ private theorem no_conj_z_eq_of_mem₁
     ∀ g : G, g * z * g⁻¹ ≠ j := by
   have hF5 : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have hF2 : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hJ2 : IsPGroup 2 (J z) := IsPGroup.of_card (n := 9) (card_J_A1 d.hyp)
+  have hJ2 : IsPGroup 2 (J z) := IsPGroup.of_card (n := 9) (Tim79a.ParrottHypA1.card_J d.hyp)
   have hjJ : j ∈ J z := d.J₁_le hj1
   have hjzp : j ∉ Subgroup.zpowers z := by
     rw [Subgroup.mem_zpowers_iff_of_orderOf_eq_two d.orderOf_z]
@@ -304,7 +285,7 @@ private theorem no_conj_z_eq_of_mem₁
     rw [card_H_A1 d.hyp, show (2 : ℕ) ^ 15 * 405 = 2 ^ 15 * 3 ^ 4 * 5 by norm_num,
       Nat.factorization_mul (by norm_num) (by norm_num),
       Nat.factorization_mul (by norm_num) (by norm_num)]
-    simp only [Finsupp.coe_add, Pi.add_apply]
+    simp only [FunLike.coe_add, Pi.add_apply]
     rw [Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 5 ∣ 2 ^ 15),
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 5 ∣ 3 ^ 4),
       Nat.Prime.factorization_self (by norm_num : Nat.Prime 5)]
@@ -431,7 +412,7 @@ private theorem no_conj_z_eq_of_mem₁
     have h1 := Subgroup.card_lt_of_lt hTP
     rw [heq, hcardQ] at h1
     exact lt_irrefl _ h1
-  obtain ⟨x, hxQ, hxT, hxN⟩ := exists_mem_normalizer_not_mem_of_lt' hQ2 hTQlt
+  obtain ⟨x, hxQ, hxT, hxN⟩ := Quasithin.Vol2.Ch10.SecF.exists_mem_normalizer_not_mem_of_lt hQ2 hTQlt
   have hxz : x * z ≠ z * x := fun h => hxT (hCQz x hxQ h)
   have hJ₀T : J₀ ≤ T := by
     intro a ha

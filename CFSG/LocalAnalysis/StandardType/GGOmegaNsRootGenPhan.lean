@@ -113,7 +113,7 @@ private theorem exists_adapted_basis {k : ℕ} {U : Fin k → Submodule F V}
     intro j c v hv
     obtain ⟨g, rfl⟩ := AdjoinRoot.mk_surjective c
     rw [coe_mk_smul_primaryComponent]
-    exact aeval_mem_of_stable (hmaps j) g hv
+    exact aeval_apply_mem (hmaps j) g hv
   have hex : ∀ j : Fin k, ∃ v : V, v ∈ U j ∧ v ≠ 0 := fun j =>
     exists_ne_zero_mem_of_finrank_eq_two (U j) (hU.finrank_eq j)
   choose v₀ hv₀U hv₀0 using hex
@@ -252,7 +252,7 @@ private theorem plane_smul_mem {k : ℕ} {U : Fin k → Submodule F V}
     (hv : (v : V) ∈ U j) : ((c • v : primaryComponent x.toLinearMap h) : V) ∈ U j := by
   obtain ⟨g, rfl⟩ := AdjoinRoot.mk_surjective c
   rw [coe_mk_smul_primaryComponent]
-  exact aeval_mem_of_stable (hmaps j) g hv
+  exact aeval_apply_mem (hmaps j) g hv
 
 omit [Finite F] [CharP F 2] in
 private theorem plane_eq_span_basis {k : ℕ} {U : Fin k → Submodule F V}
@@ -411,8 +411,8 @@ private theorem primaryComponent_pair_eq {d y : V ≃ₗ[F] V} {h : F[X]} [Fact 
     rw [map_add] at hv0
     have hαA : aeval y.toLinearMap h α ∈ A := by
       rw [aeval_apply_eq_of_agree hA_stable hyA h hα]
-      exact aeval_mem_of_stable hA_d h hα
-    have hβP : aeval y.toLinearMap h β ∈ P := aeval_mem_of_stable hP_stable h hβ
+      exact aeval_apply_mem hA_d h hα
+    have hβP : aeval y.toLinearMap h β ∈ P := aeval_apply_mem hP_stable h hβ
     have hα0 : aeval y.toLinearMap h α = 0 := by
       have hmem : aeval y.toLinearMap h α ∈ A ⊓ P := by
         refine ⟨hαA, ?_⟩
@@ -480,7 +480,7 @@ private theorem othersSpace_pair_eq {d y : V ≃ₗ[F] V} {h : F[X]} [Fact (Irre
     have hqβ : aeval y.toLinearMap q β = q.eval 1 • β := by
       rw [Module.End.aeval_apply_of_mem_apply_eq_smul (f := y.toLinearMap) (p := q) (μ := 1)
         (x := β) (by simpa using hyP β hβP)]
-    have hqαA : aeval y.toLinearMap q α ∈ A := aeval_mem_of_stable hA_stable q hαA
+    have hqαA : aeval y.toLinearMap q α ∈ A := aeval_apply_mem hA_stable q hαA
     have hqβP : aeval y.toLinearMap q β ∈ P := by
       rw [hqβ]; exact P.smul_mem _ hβP
     have hqα0 : aeval y.toLinearMap q α = 0 := by
@@ -575,7 +575,7 @@ private theorem blockDet_pair_eq {d y z : V ≃ₗ[F] V} {h : F[X]} [Fact (Irred
         obtain ⟨g, rfl⟩ := AdjoinRoot.mk_surjective c
         change (((AdjoinRoot.mk h) g • x : W) : V) ∈ A
         rw [coe_mk_smul_primaryComponent]
-        exact aeval_mem_of_stable hdA g hx }
+        exact aeval_apply_mem hdA g hx }
   let PE : Submodule K W :=
     { carrier := {x | (x : V) ∈ P}
       zero_mem' := P.zero_mem
@@ -586,7 +586,7 @@ private theorem blockDet_pair_eq {d y z : V ≃ₗ[F] V} {h : F[X]} [Fact (Irred
         obtain ⟨g, rfl⟩ := AdjoinRoot.mk_surjective c
         change (((AdjoinRoot.mk h) g • x : W) : V) ∈ P
         rw [coe_mk_smul_primaryComponent]
-        exact aeval_mem_of_stable hdP g hx }
+        exact aeval_apply_mem hdP g hx }
   have hAP_E : IsCompl AE PE := by
     constructor
     · rw [disjoint_iff_inf_le]
@@ -1115,7 +1115,7 @@ theorem specialBlock_le_iSup_specialBlock_pair (hQ : (QuadraticMap.polarBilin Q)
       have hPperp : polarPerp Q P = A := by
         dsimp [P]
         rw [polarPerp, polarPerp,
-          LinearMap.BilinForm.orthogonal_orthogonal hQ (isRefl_polarBilin Q) A]
+          LinearMap.BilinForm.orthogonal_orthogonal hQ (QuadraticMap.isRefl_polarBilin Q) A]
       rw [← hPperp]
       refine mem_polarPerp_iff.mpr fun w hw => ?_
       have hzIso : (z : V ≃ₗ[F] V) ∈ isometryCentralizer Q d :=

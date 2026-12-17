@@ -67,10 +67,10 @@ theorem u42AutSylow :
           calc b * z * b⁻¹ = z * b * b⁻¹ := by rw [this]
             _ = z := by group
   have hB2 : twoPart (M₁ ⊓ M₂) = 128 := by
-    rw [twoPart_eq_of_card_eq (k := 7) (m := 3) (by norm_num) (by rw [c.iso.card_B]; norm_num)]
+    rw [Un.OL.tfc_twoPart_eq_of_card (n := 7) (m := 3) (by norm_num) (by rw [c.iso.card_B]; norm_num)]
     norm_num
   have hM2 : twoPart M₁ = 128 := by
-    rw [twoPart_eq_of_card_eq (k := 7) (m := 9) (by norm_num) (by rw [c.iso.card_M₁]; norm_num)]
+    rw [Un.OL.tfc_twoPart_eq_of_card (n := 7) (m := 9) (by norm_num) (by rw [c.iso.card_M₁]; norm_num)]
     norm_num
   have hTM : IsSylowTwoOf T M₁ :=
     isSylowTwoOf_of_card_eq (hT.1.trans inf_le_left) hT.2.1 (by rw [hT.card_eq, hB2, hM2])

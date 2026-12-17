@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.MS93.Sec2Two
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -18,18 +20,18 @@ theorem stab_le_normalizer_map_iff (g : X.Universal) (δ : Vtx X) (K : Subgroup 
     stab X (g • δ) ≤ Subgroup.normalizer
         ((K.map (MulAut.conj g).toMonoidHom : Subgroup X.Universal) : Set X.Universal) ↔
       stab X δ ≤ Subgroup.normalizer (K : Set X.Universal) := by
-  rw [stab_smul, normalizer_map_conj, map_conj_le_map_conj_iff]
+  rw [PU.stab_smul, burnsideJ4NP_normalizer_map_conj, map_conj_le_map_conj_iff]
 
 theorem qv_le_normalizer_map_iff (g : X.Universal) (δ : Vtx X) (K : Subgroup X.Universal) :
     Qv X (g • δ) ≤ Subgroup.normalizer
         ((K.map (MulAut.conj g).toMonoidHom : Subgroup X.Universal) : Set X.Universal) ↔
       Qv X δ ≤ Subgroup.normalizer (K : Set X.Universal) := by
-  rw [qv_smul, normalizer_map_conj, map_conj_le_map_conj_iff]
+  rw [qv_smul, burnsideJ4NP_normalizer_map_conj, map_conj_le_map_conj_iff]
 
 theorem dist_smul_of_smul_eq {g : X.Universal} {u w : Vtx X} (hw : g • w = w) :
     X.treeGraph.dist (g • u) w = X.treeGraph.dist u w := by
   calc X.treeGraph.dist (g • u) w = X.treeGraph.dist (g • u) (g • w) := by rw [hw]
-    _ = X.treeGraph.dist u w := dist_smul X g u w
+    _ = X.treeGraph.dist u w := PU.dist_smul X g u w
 
 theorem geo_one_eq_of_adj {x y z : Vtx X} {n : ℕ} (hxy : X.treeGraph.Adj x y)
     (hxz : X.treeGraph.dist x z = n + 1) (hyz : X.treeGraph.dist y z ≤ n) : geo X x z 1 = y := by
@@ -57,20 +59,6 @@ theorem commutator_xm_le_right (h : Hyp20 X) (hb : 0 < critDist X) (hC : CentHyp
     {γ γ' : Vtx X} (hc : IsCritical X γ γ') : ⁅XM X γ, XM X γ'⁆ ≤ XM X γ' :=
   Subgroup.le_normalizer_iff_commutator_le_right.mp
     ((xm_le_stab_of_isCritical X h hb hC hc).trans (stab_le_normalizer_xm X γ'))
-
-theorem le_normalizer_sup_of_commutator_le {G : Type*} [Group G] {Z Y W : Subgroup G}
-    (hW : Z ≤ Subgroup.normalizer (W : Set G)) (hY : ⁅Y, Z⁆ ≤ Y ⊔ W) :
-    Z ≤ Subgroup.normalizer ((Y ⊔ W : Subgroup G) : Set G) := by
-  refine le_normalizer_of_map_conj_le fun z hz => ?_
-  rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer (hW hz)]
-  refine sup_le ?_ le_sup_right
-  rintro _ ⟨y, hy, rfl⟩
-  have e : (MulAut.conj z).toMonoidHom y = ⁅z, y⁆ * y := by
-    simp [commutatorElement_def]
-  rw [e]
-  refine Subgroup.mul_mem _ (hY ?_) (Subgroup.mem_sup_left hy)
-  rw [Subgroup.commutator_comm]
-  exact Subgroup.commutator_mem_commutator hz hy
 
 @[expose] def Gen23At (γ ρ : Vtx X) : Prop :=
   ∀ x ∈ Qv X ρ, x ∉ Qv X γ →
@@ -100,9 +88,9 @@ private theorem closure_conj_map (g x : X.Universal) (δ : Vtx X) :
 theorem gen23At_smul {γ ρ : Vtx X} (hG : Gen23At X γ ρ) (g : X.Universal) :
     Gen23At X (g • γ) (g • ρ) := by
   intro x hx hxγ
-  rw [qv_smul, mem_map_conj] at hx hxγ
+  rw [qv_smul, mem_map_conj_iff'] at hx hxγ
   have := congrArg (Subgroup.map (MulAut.conj g).toMonoidHom) (hG _ hx hxγ)
-  rw [Subgroup.map_sup, closure_conj_map, ← stab_smul, ← qv_smul,
+  rw [Subgroup.map_sup, closure_conj_map, ← PU.stab_smul, ← qv_smul,
     show g * (g⁻¹ * x * g) * g⁻¹ = x by group] at this
   exact this
 
@@ -114,14 +102,14 @@ theorem zc23At_smul {γ γ' : Vtx X} {Z : Subgroup X.Universal} (hZ : Zc23At X �
     exact Subgroup.map_mono h1
   · rwa [qv_smul, map_conj_le_map_conj_iff]
   · set Y' := Y.map (MulAut.conj g⁻¹).toMonoidHom with hY'def
-    have hYY : Y = Y'.map (MulAut.conj g).toMonoidHom := (map_conj_map_conj_inv Y g).symm
+    have hYY : Y = Y'.map (MulAut.conj g).toMonoidHom := (conj_inv_conj Y g).symm
     have hY' : Y' ≤ Qv X (geo X γ' γ 1) := by
       rw [geo_smul, qv_smul] at hY
       rw [hY'def, map_conj_le_iff, inv_inv]
       exact hY
     have hY'e : CFSG.Open.IsElemAbelian 2 (Y' ⊔ XM X γ) := by
       have e : Y' ⊔ XM X γ = (Y ⊔ XM X (g • γ)).map (MulAut.conj g⁻¹).toMonoidHom := by
-        rw [Subgroup.map_sup, xm_smul, map_conj_map_conj, inv_mul_cancel, map_conj_one]
+        rw [Subgroup.map_sup, xm_smul, Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one]
       rw [e]
       exact (isElemAbelian_map_mulEquiv _).mpr hYe
     have key := Subgroup.map_mono (f := (MulAut.conj g).toMonoidHom) (h3 Y' hY' hY'e)
@@ -184,13 +172,13 @@ theorem ms23_step2 (h : Hyp20 X) (hb : 0 < critDist X) (ha : 2 < critDist X) (hC
           refine sup_le_sup_right ((Subgroup.closure_le _).mpr ?_) _
           rintro _ ⟨k, hk, rfl⟩
           exact (le_iSup₂_of_le k hk le_rfl : Z.map (MulAut.conj k).toMonoidHom ≤ _)
-            (conj_mem_map_conj hxZ)
+            (conj_mem_map hxZ)
     · calc Z.map (MulAut.conj k).toMonoidHom ≤ (stab X γ).map (MulAut.conj k).toMonoidHom :=
             Subgroup.map_mono hZγ
-        _ = stab X γ := map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hk)
+        _ = stab X γ := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hk)
   have hX₁T : Qv X ρ ≤ Subgroup.normalizer
       ((ZM X δ ⊔ XM X γ : Subgroup X.Universal) : Set X.Universal) :=
-    le_normalizer_sup ((qv_le_stab_of_adj X hδ).trans (stab_le_normalizer_zm X δ))
+    A1a.le_normalizer_sup ((qv_le_stab_of_adj X hδ).trans (stab_le_normalizer_zm X δ))
       (hργ.trans (stab_le_normalizer_xm X γ))
   obtain ⟨g, hg, hg1, hg2⟩ := exists_conj_not_le_normalizer hgen hX₁T hδN hNT hNG
   refine ⟨g, hg, ?_, hg2⟩
@@ -199,7 +187,7 @@ theorem ms23_step2 (h : Hyp20 X) (hb : 0 < critDist X) (ha : 2 < critDist X) (hC
   set ε := geo X γ' γ 2
   set ν := geo X γ' γ 1
   have hcr' := ms22_iii X h hb hC hcr
-  have hgδM : IsMVtx X (g • δ) := (isMVtx_smul X g δ).mpr hδM
+  have hgδM : IsMVtx X (g • δ) := (PU.isMVtx_smul X g δ).mpr hδM
   have hgδγ : X.treeGraph.dist (g • δ) γ ≤ 2 := by
     rw [dist_smul_of_smul_eq X hgγ]
     have := dist_triangle X δ ρ γ
@@ -347,7 +335,7 @@ theorem ms23 (h : Hyp20 X) {α β : Vtx X} (hα : IsMVtx X α) (hαβ : X.treeGr
       exact hAT
     obtain ⟨Z, hZ⟩ := hZall α α' hcr
     obtain ⟨g, hg, hgc, hgZ⟩ := ms23_step2 X h hb0 ha hC hG hcr hZ hNT hN' (hβ ▸ hδ) hδN
-    rw [map_conj_map_conj] at hgZ
+    rw [Subgroup.map_conj_map_conj] at hgZ
     apply hgZ
     set ε := geo X α' α 2
     have hgα : g • α = α := (mem_stab X).mp hg
@@ -482,7 +470,7 @@ theorem ms23 (h : Hyp20 X) {α β : Vtx X} (hα : IsMVtx X α) (hαβ : X.treeGr
       rw [← geo_smul, smul_inv_smul, hgeoT2]
     rwa [e] at key
   have heq : Aαβ.map (MulAut.conj (t * g)).toMonoidHom = Aαβ.map (MulAut.conj g).toMonoidHom := by
-    rw [← map_conj_eq_of_mem_normalizer (h4 (Subgroup.inv_mem _ ht)), map_conj_map_conj,
+    rw [← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (h4 (Subgroup.inv_mem _ ht)), Subgroup.map_conj_map_conj,
       ← mul_assoc, inv_mul_cancel, one_mul]
   rw [heq] at hAφ
   exact (hZ.1.trans ((xm_le_centralizer X α').trans (Subgroup.centralizer_le hAφ))).trans

@@ -110,7 +110,7 @@ theorem eq_pow_z_of_trivial_action {ζ : L} (hζ : IsPrimitiveRoot ζ 5) {b : Fi
       rwa [sigmaRootE8A4_eq_smul, e8VB_smul] at this
   obtain ⟨j, hj⟩ := exists_pow_of_rootChar_eq_one hζ hroots
   refine ⟨j, ?_⟩
-  rw [hj, griessZ, SeitzExcOpenRest4Griess.rootDiagUnit_pow]
+  rw [hj, griessZ, Dickson.LocalTwoBalance.Cross.W2.E8TorusAux.diagHom_pow]
   congr 1
   funext k
   simp [pow_mul']
@@ -187,7 +187,7 @@ theorem z_mem_range_rhoA {ζ : L} (hζ : IsPrimitiveRoot ζ 5) :
     rhoSigmaE8A4_diagonal e8VA (zetaSL hζ) fun i j hij => by
       simp [zetaSL, Matrix.smul_apply, Matrix.one_apply_ne hij]
   obtain ⟨b, hb⟩ :=
-    CFSG.LieType.SeitzGeneration.ExcHighThree.exists_rootDiagUnit_of_mem_torusGroup hT
+    StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup hT
   have hcentral : ∀ X : SL(5, L), zetaSL hζ * X = X * zetaSL hζ := fun X => by
     apply Subtype.ext
     simp only [Matrix.SpecialLinearGroup.coe_mul]
@@ -265,7 +265,7 @@ theorem torus_le_mulSub [IsAlgClosed L] {ζ : L} (hζ : IsPrimitiveRoot ζ 5) :
     torusGroup Tag.E8 L ≤ mulSub L := by
   intro t ht
   obtain ⟨b, rfl⟩ :=
-    CFSG.LieType.SeitzGeneration.ExcHighThree.exists_rootDiagUnit_of_mem_torusGroup ht
+    StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup ht
   obtain ⟨YA, μA, hμA, hYA⟩ :=
     exists_sl_of_gl (diagGLn (fun i => rootChar b (wbE8A4 e8VA i)) : GL (Fin 5) L)
   obtain ⟨YB, μB, hμB, hYB⟩ :=
@@ -288,7 +288,7 @@ theorem torus_le_mulSub [IsAlgClosed L] {ζ : L} (hζ : IsPrimitiveRoot ζ 5) :
       (rhoSigmaE8A4 L e8VA YA * rhoSigmaE8A4 L e8VB YB)⁻¹ ∈ torusGroup Tag.E8 L :=
     mul_mem (SeitzExcOpenRest4Griess.rootDiagUnit_mem_torus_E8 b) (inv_mem hhT)
   obtain ⟨b', hb'⟩ :=
-    CFSG.LieType.SeitzGeneration.ExcHighThree.exists_rootDiagUnit_of_mem_torusGroup hqT
+    StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup hqT
   have hactA := (actsBy_rootDiagUnit (L := L) e8VA b).apply_of_smul hμA hYA
   have hactB := (actsBy_rootDiagUnit (L := L) e8VB b).apply_of_smul hμB hYB
   have hcAB : ∀ W, rhoSigmaE8A4 L e8VB YB * rhoSigmaE8A4 L e8VA W =
@@ -378,7 +378,7 @@ theorem centralizer_le_mulSub [IsAlgClosed L] {ζ : L} (hζ : IsPrimitiveRoot ζ
     refine sup_le_sup_left ?_ _
     rw [(rhoSigmaE8A4_range e8VA).trans (congrArg _ QuasiE8Ten.sigmaSet_A),
       (rhoSigmaE8A4_range e8VB).trans (congrArg _ QuasiE8Ten.sigmaSet_B),
-      ← CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.rootSpan_union_eq]
+      ← RankThree.PartOne.KE.rootSpan_union_eq]
     exact rootSpan_mono hker
   exact (sup_le (torus_le_mulSub hζ) (sup_le rhoA_le_mulSub rhoB_le_mulSub)) (hle hgc)
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Monster.B.TwoA.Fischer.SplitAffine
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -41,7 +43,7 @@ theorem eq_indicWord (f : C →₀ ZMod 2) : f = indicWord f.support := by
   rw [indicWord, Finsupp.onFinset_apply]
   by_cases h : z ∈ f.support
   · rw [ite_eq_left h]
-    exact zmod_two_eq_one _ (Finsupp.mem_support_iff.1 h)
+    exact zmod2_eq_one _ (Finsupp.mem_support_iff.1 h)
   · rw [ite_eq_right h]
     exact Finsupp.notMem_support_iff.1 h
 
@@ -135,7 +137,7 @@ theorem eq_of_labProd_eq {T T' : Finset C} (h5 : T.card + T'.card ≤ 5)
   have hfg' : indicWord T = indicWord T' := by
     ext z
     have := congrArg (fun φ : C →₀ ZMod 2 => φ z) h0
-    simp only [Finsupp.add_apply, Finsupp.coe_zero, Pi.zero_apply] at this
+    simp only [add_apply, FunLike.coe_zero, Pi.zero_apply] at this
     revert this
     generalize indicWord T z = a
     generalize indicWord T' z = b

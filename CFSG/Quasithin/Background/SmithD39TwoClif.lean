@@ -8,7 +8,6 @@ public import CFSG.LieType.CurtisTits.Recognition
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
-public import CFSG.ClassicalGroups
 public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
 public import CFSG.LocalAnalysis.ComponentClassification.NormalizedProductSylow
 public import CFSG.LocalAnalysis.ComponentClassification.TwoActionFixedInvolution
@@ -23,15 +22,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerQuad
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerSect1
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBorel
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieAlt
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.C2Inputs
@@ -45,11 +41,20 @@ public import CFSG.Quasithin.EmptyFaithful.SmithD391XW
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.Quasithin.Vol2.Ch3Sec2Inputs
-public import CFSG.Walter.J1
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.GroupTheory.Fitting.LayerTopBot
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -228,14 +233,6 @@ theorem normalizes_normalizer (K : Subgroup Γ) :
   congr 1
   group
 
-theorem mem_normalizer_of_conj {A : Subgroup Γ} (hAK : ∀ a ∈ A, ∀ k ∈ K, a * k * a⁻¹ ∈ K)
-    {a : Γ} (ha : a ∈ A) : a ∈ Subgroup.normalizer (K : Set Γ) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  refine ⟨fun hk => hAK a ha k hk, fun hk => ?_⟩
-  have := hAK a⁻¹ (A.inv_mem ha) _ hk
-  simpa [mul_assoc] using this
-
 theorem isInv_orbSum {B : Subgroup Γ} (hBK : B ≤ Subgroup.normalizer (K : Set Γ))
     {J : Subgroup Q} (hJ : XMod.IsInv ↥K J) : XMod.IsInv ↥K (orbSum B J) :=
   XMod.isInv_iSup fun t => isModInv_smul (hBK t.2) hJ
@@ -246,7 +243,7 @@ theorem orbSum_inf_smul_eq_bot (hAK : ∀ a ∈ A, ∀ k ∈ K, a * k * a⁻¹ �
     (hJ : XMod.IsIrr ↥K J) (hhom : ∀ t ∈ A, XMod.Iso ↥K (t • J) J → t • J = J)
     {B : Subgroup Γ} (hBA : B ≤ A) (hstab : stabIn A J ≤ B) {a : Γ} (ha : a ∈ A) (haB : a ∉ B) :
     orbSum B J ⊓ a • orbSum B J = ⊥ := by
-  have hAN : A ≤ Subgroup.normalizer (K : Set Γ) := fun x hx => mem_normalizer_of_conj hAK hx
+  have hAN : A ≤ Subgroup.normalizer (K : Set Γ) := fun x hx => altMod_mem_normalizer_of_conj_mem hAK hx
   have hN := normalizes_normalizer (Q := Q) K
   have hirr : ∀ t ∈ A, XMod.IsIrr ↥K (t • J) := fun t ht => isIrr_smul hN ⟨t, hAN ht⟩ hJ
   have hinv1 : XMod.IsInv ↥K (orbSum B J) := isInv_orbSum (hBA.trans hAN) hJ.1
@@ -295,7 +292,7 @@ theorem nB_orbit [Finite Γ] (hAK : ∀ a ∈ A, ∀ k ∈ K, a * k * a⁻¹ ∈
         refine lt_of_le_of_ne hBA fun h => ?_
         rw [h] at hrkB
         omega
-      obtain ⟨a, ha, haB⟩ := IsConcreteLE.exists_of_lt hlt
+      obtain ⟨a, ha, haB⟩ := exists_mem_notMem_of_lt hlt
       set B' := extendBy hAc hA2 hBA ha with hB'
       have hBB' : B ≤ B' := fun x hx => mem_extendBy.2 (Or.inl hx)
       have hB'A : B' ≤ A := by
@@ -351,7 +348,7 @@ theorem exists_irr_small [Finite Γ] (hQ : ∀ q : Q, q ^ 2 = 1)
       rk ↥(stabIn A J ⊓ fixingSubgroup Γ (J : Set Q)) < rk ↥(stabIn A J) ∧
       3 * nB (stabIn A J) J ≤
         rk ↥(stabIn A J) - rk ↥(stabIn A J ⊓ fixingSubgroup Γ (J : Set Q)) := by
-  have hAN : A ≤ Subgroup.normalizer (K : Set Γ) := fun x hx => mem_normalizer_of_conj hAK hx
+  have hAN : A ≤ Subgroup.normalizer (K : Set Γ) := fun x hx => altMod_mem_normalizer_of_conj_mem hAK hx
   have hNA := normalizes_of_conj (Q := Q) hAK
   have hAp : IsPGroup 2 ↥A := fun x => ⟨1, Subtype.ext (by simpa using hA2 x x.2)⟩
   have hYK : XMod.IsInv ↥K Y := fun k y hy => hY.1 ⟨k, le_sup_left (α := Subgroup Γ) k.2⟩ y hy
@@ -754,35 +751,16 @@ section B4
 
 variable {Γ : Type} [Group Γ] {K A₀ : Subgroup Γ}
 
-theorem exists_mul_of_mem_sup (hAK : ∀ a ∈ A₀, ∀ k ∈ K, a * k * a⁻¹ ∈ K) {g : Γ}
-    (hg : g ∈ K ⊔ A₀) : ∃ k ∈ K, ∃ a ∈ A₀, g = k * a := by
-  rw [Subgroup.sup_eq_closure] at hg
-  induction hg using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, A₀.one_mem, (mul_one x).symm⟩
-    · exact ⟨1, K.one_mem, x, hx, (one_mul x).symm⟩
-  | one => exact ⟨1, K.one_mem, 1, A₀.one_mem, (one_mul 1).symm⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨k, hk, a, ha, rfl⟩ := hx
-    obtain ⟨k', hk', a', ha', rfl⟩ := hy
-    exact ⟨k * (a * k' * a⁻¹), K.mul_mem hk (hAK a ha k' hk'), a * a', A₀.mul_mem ha ha',
-      by group⟩
-  | inv x _ hx =>
-    obtain ⟨k, hk, a, ha, rfl⟩ := hx
-    have h1 := hAK a⁻¹ (A₀.inv_mem ha) k⁻¹ (K.inv_mem hk)
-    exact ⟨a⁻¹ * k⁻¹ * a⁻¹⁻¹, h1, a⁻¹, A₀.inv_mem ha, by group⟩
-
 theorem sq_mem_of_mem_sup (hAK : ∀ a ∈ A₀, ∀ k ∈ K, a * k * a⁻¹ ∈ K)
     (hA2 : ∀ a ∈ A₀, a ^ 2 = 1) {g : Γ} (hg : g ∈ K ⊔ A₀) : g ^ 2 ∈ K := by
-  obtain ⟨k, hk, a, ha, rfl⟩ := exists_mul_of_mem_sup hAK hg
+  obtain ⟨k, hk, a, ha, rfl⟩ := mem_sup_of_normalizes hAK hg
   have h1 : (k * a) ^ 2 = k * (a * k * a⁻¹) * a ^ 2 := by rw [pow_two, pow_two]; group
   rw [h1, hA2 a ha, mul_one]
   exact K.mul_mem hk (hAK a ha k hk)
 
 theorem sup_le_normalizer (hAK : ∀ a ∈ A₀, ∀ k ∈ K, a * k * a⁻¹ ∈ K) :
     K ⊔ A₀ ≤ Subgroup.normalizer (K : Set Γ) :=
-  sup_le Subgroup.le_normalizer fun _ ha => mem_normalizer_of_conj hAK ha
+  sup_le Subgroup.le_normalizer fun _ ha => altMod_mem_normalizer_of_conj_mem hAK ha
 
 variable [Finite Γ] {Q : Type} [CommGroup Q] [Finite Q] [MulDistribMulAction Γ Q]
   {J : Subgroup Q}
@@ -849,7 +827,7 @@ theorem b4Hyp_resJ (hA21 : AsA21SQTKSection) (hΓ : IsQuotientOfSQTKTC Γ)
         have : (j : Q) ∈ S.map J.subtype := by rw [h]; exact j.2
         obtain ⟨s, hs, he⟩ := this
         rwa [show s = j from Subtype.ext he] at hs
-  have hq := B1Red.isQuasisimple_to_open hKbq
+  have hq := LocalAnalysis.GLTheoremA.T263.DX.open_of_native hKbq
   have hO2 : CFSG.Open.pCoreOf 2 X = ⊥ := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hQ2 : IsPGroup 2 ↥(CFSG.Open.pCoreOf 2 X) :=
@@ -866,7 +844,7 @@ theorem b4Hyp_resJ (hA21 : AsA21SQTKSection) (hΓ : IsQuotientOfSQTKTC Γ)
       (fun l hl n hn' => B1Red.conj_mem_pCoreOf (hKbX hl) hn') hnot
     have hodd : Odd (Nat.card ↥(XMod.eqvAut ↥Kb ↥J)) :=
       InternalSec.odd_card_eqvAut_of_irr hJ2 hirr
-        (InternalSec.exists_noncomm_of_isQuasisimple hKbq)
+        (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hKbq)
     rw [eq_bot_iff]
     intro q hq'
     have hqe : q ∈ XMod.eqvAut ↥Kb ↥J := by
@@ -903,7 +881,7 @@ theorem b4Hyp_resJ (hA21 : AsA21SQTKSection) (hΓ : IsQuotientOfSQTKTC Γ)
       exact hn g g.2 x hx⟩
     have hLq : CFSG.IsQuasisimple ↥Lb :=
       CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKbX).symm hKbq
-    have hlayer : CFSG.layer ↥Lb = ⊤ := B5.layer_eq_top_of_quasisimple hLq
+    have hlayer : CFSG.layer ↥Lb = ⊤ := WholeGroup.layer_eq_top_of_isQuasisimple hLq
     have h2' : IsPGroup 2 (↥X ⧸ Lb) := by
       intro q
       obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
@@ -925,13 +903,6 @@ theorem isQuotientOfSQTKTC_subgroup {X : Type*} [Group X] (hX : IsQuotientOfSQTK
       (H.comap φ).subtype_injective).trans (hSQT q hq hq2)
   · obtain ⟨s, hs⟩ := hφ h
     exact ⟨⟨s, show φ s ∈ H by rw [hs]; exact h.2⟩, Subtype.ext hs⟩
-
-theorem isQuotientOfSQTKTC_of_le {G : Type*} [Group G] {M H : Subgroup G}
-    (hM : IsQuotientOfSQTKTC ↥M) (hHM : H ≤ M) : IsQuotientOfSQTKTC ↥H := by
-  obtain ⟨S, _, _, hSQT, hK, φ, hφ⟩ := isQuotientOfSQTKTC_subgroup hM (H.subgroupOf M)
-  exact ⟨S, inferInstance, inferInstance, hSQT, hK,
-    (Subgroup.subgroupOfEquivOfLe hHM).toMonoidHom.comp φ,
-    (Subgroup.subgroupOfEquivOfLe hHM).surjective.comp hφ⟩
 
 theorem exists_noncyclic_three_of_clif (hA21 : AsA21SQTKSection) (hB42 : AsB42)
     {Γ : Type} [Group Γ] [Finite Γ] (hΓ : IsQuotientOfSQTKTC Γ)

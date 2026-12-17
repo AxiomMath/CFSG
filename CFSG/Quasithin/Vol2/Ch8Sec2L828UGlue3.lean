@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec2L828UGlue2
 public import CFSG.Quasithin.Vol2.Ch8Sec2L828UGlue1
 public import CFSG.Quasithin.Vol2.Ch8Sec2L828UKNorm
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -162,7 +164,7 @@ theorem ob5_K_normalizes_P {T L I H : Subgroup G} {h : G} {k : ℕ}
     calc h * a * h⁻¹ * (h * b * h⁻¹) = h * (a * b) * h⁻¹ := by group
       _ = h * (b * a) * h⁻¹ := by rw [S.hVcomm a ha b hb]
       _ = h * b * h⁻¹ * (h * a * h⁻¹) := by group
-  have hcoverh := ob5_Vh_cover f hfP S.hAdef hVhI S.hV2h hVhc hw0Vh hw0P
+  have hcoverh := ob5_V_cover f hfP S.hAdef hVhI S.hV2h hVhc hw0Vh hw0P
   have hfix : ∀ p ∈ pCoreOf 2 (ch82I (fsuV T I) h),
       y * p * y⁻¹ * p⁻¹ ∈ ch82U (fsuV T I) h → p ∈ ch82U (fsuV T I) h :=
     fun p hp hyp => S.lemma15 y hyI v hv j q hqP hg hcover hcoverh p hp hyp
@@ -216,7 +218,7 @@ theorem ob5_K_normalizes_P {T L I H : Subgroup G} {h : G} {k : ℕ}
         exact (ch82I (fsuV T I) h ⊔ pCoreOf 2 K).mul_mem
           ((le_sup_right : pCoreOf 2 K ≤ ch82I (fsuV T I) h ⊔ pCoreOf 2 K) hc')
           ((le_sup_left : ch82I (fsuV T I) h ≤ ch82I (fsuV T I) h ⊔ pCoreOf 2 K) hyI)
-      exact X.odd_mem_I _ hJ (by rw [Ob5KN.orderOf_conj']; exact hyodd)
+      exact X.odd_mem_I _ hJ (by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hyodd)
     have hc'' : κ * y * κ⁻¹ * y⁻¹ ∈ ch82I (fsuV T I) h :=
       (ch82I (fsuV T I) h).mul_mem hconj ((ch82I (fsuV T I) h).inv_mem hyI)
     exact (ob5_O2K_inter_le hIn) (Subgroup.mem_inf.mpr ⟨hc', hc''⟩)

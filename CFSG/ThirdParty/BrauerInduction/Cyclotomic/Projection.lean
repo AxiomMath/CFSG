@@ -78,7 +78,7 @@ lemma exists_projection_of_primitive {M : Type*} [AddCommGroup M] [Module ℤ M]
   have h_W_repr_i : ∀ i, W_repr i = w i := by
     intro i
     have h_eval : W_repr i = ∑ j, (Finsupp.single j (w j)) i := by
-      exact Finsupp.finsetSum_apply Finset.univ (fun j => Finsupp.single j (w j)) i
+      exact sum_apply Finset.univ (fun j => Finsupp.single j (w j)) i
     rw [h_eval]
     rw [Finset.sum_eq_single i]
     · exact Finsupp.single_eq_same
@@ -90,7 +90,7 @@ lemma exists_projection_of_primitive {M : Type*} [AddCommGroup M] [Module ℤ M]
     apply b.repr.injective
     ext i
     have h_lhs : b.repr (d • W) i = d * w i := by
-      simp only [map_zsmul, Finsupp.coe_smul, Pi.smul_apply,
+      simp only [map_zsmul, FunLike.coe_smul, Pi.smul_apply,
         Int.zsmul_eq_mul, mul_eq_mul_left_iff]
       rw [LinearEquiv.apply_symm_apply]
       rw [h_W_repr_i i]
@@ -339,7 +339,7 @@ lemma nuStar_smul_char [Finite G]
   rw [hmul]
   rw [nu_ext_int_mul (k := k) (G := G) ha m]
   rw [LinearEquiv.map_smul]
-  simp only [Finsupp.coe_smul, Pi.smul_apply, hm, smul_eq_mul]
+  simp only [FunLike.coe_smul, Pi.smul_apply, hm, smul_eq_mul]
   ring
 
 /--

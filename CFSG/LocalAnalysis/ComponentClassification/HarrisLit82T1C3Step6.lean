@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Step4
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Sylow
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74Reduce
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -17,14 +23,14 @@ theorem C3Config.conj {z : G} {L : Subgroup G} {p f : ℕ} (h : C3Config G z L p
     C3Config G (g * z * g⁻¹) (L.map (MulAut.conj g).toMonoidHom) p f := by
   have hmap : (centralizer ({z} : Set G)).map (MulAut.conj g).toMonoidHom =
       centralizer {g * z * g⁻¹} := by
-    rw [map_centralizer_singleton_mulEquiv, MulAut.conj_apply]
+    rw [lmap_centralizer, MulAut.conj_apply]
   let eg : ↥L ≃* ↥(L.map (MulAut.conj g).toMonoidHom) :=
     L.equivMapOfInjective _ (MulAut.conj g).injective
   exact ⟨h.simple, h.nonab, h.kProper, h.notCat,
     by rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]; exact h.hz,
     hmap ▸ L35.isTwoComponentIn_map_of_injective _ (MulAut.conj g).injective h.hL,
     ⟨z, h.hzL, rfl⟩, h.hp, h.hp2, h.h5,
-    isCoverOf_of_mulEquiv (QuotientGroup.congr _ _ eg (pPrimeCore_map_iso 2 eg)) h.hcov,
+    S74.isCoverOf_congr (QuotientGroup.congr _ _ eg (pPrimeCore_map_iso 2 eg)) h.hcov,
     T23.isMTypeSchur_of_mulEquiv eg h.hM⟩
 
 omit [Finite G] in
@@ -56,11 +62,11 @@ theorem eq_of_mk_mem_center_of_le {X : Subgroup G} {z : G} (hXz : X ≤ centrali
     (hzX : z ∈ X) (hz : orderOf z = 2) (hZ2 : Nat.card ↥(center (Bar X)) = 2) {u : G}
     (huX : u ∈ X) (hu : orderOf u = 2)
     (huZ : (QuotientGroup.mk (⟨u, huX⟩ : ↥X) : Bar X) ∈ center (Bar X)) : u = z := by
-  have hOodd := odd_card_pPrimeCore_two ↥X
+  have hOodd := OddStandard.ThmC.O2.A8.oc_odd_card ↥X
   have hzc := mem_center_of_le_centralizer hXz hzX
   have hz' : orderOf (⟨z, hzX⟩ : ↥X) = 2 := by rw [Subgroup.orderOf_mk]; exact hz
   have hu' : orderOf (⟨u, huX⟩ : ↥X) = 2 := by rw [Subgroup.orderOf_mk]; exact hu
-  have heq := T23.eq_of_ne_one_of_card_two hZ2 (a := ⟨_, huZ⟩)
+  have heq := eq_of_ne_one_of_card_two hZ2 (a := ⟨_, huZ⟩)
     (b := ⟨_, mk_mem_center_of_mem_center hzc⟩)
     (fun h1 => mk_ne_one_of_orderOf_two hu' (congrArg Subtype.val h1))
     (fun h1 => mk_ne_one_of_orderOf_two hz' (congrArg Subtype.val h1))
@@ -82,7 +88,7 @@ theorem mem_pPrimeCore_of_le {X K : Subgroup G} (hXK : X ≤ K) {x : G} (hxX : x
   have hN : (OK.subgroupOf X).Normal := by
     refine ⟨fun n hn g => ?_⟩
     have hgN : (g : G) ∈ normalizer (OK : Set G) :=
-      UnbalancedGS.normalizer_le_normalizer_map_of_characteristic K (pPrimeCore 2 ↥K)
+      normalizer_le_normalizer_map_characteristic K (pPrimeCore 2 ↥K)
         (le_normalizer (hXK g.2))
     exact (mem_normalizer_iff.mp hgN n).mp hn
   have hdvd : Nat.card ↥(OK.subgroupOf X) ∣ Nat.card ↥(pPrimeCore 2 ↥K) := by
@@ -120,7 +126,7 @@ theorem eq_of_map_bar_eq {Y : Type} [Group Y] [Finite Y] {t : Y} (ht : orderOf t
   set π := QuotientGroup.mk' (pPrimeCore 2 Y)
   set C := centralizer ({t} : Set Y)
   have htt : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
-  have hodd := odd_card_pPrimeCore_two Y
+  have hodd := OddStandard.ThmC.O2.A8.oc_odd_card Y
   have hCmap : C.map π = centralizer {(QuotientGroup.mk t : Y ⧸ pPrimeCore 2 Y)} :=
     map_centralizer_eq hodd htt
   let φ : ↥C →* ↥(centralizer ({(QuotientGroup.mk t : Y ⧸ pPrimeCore 2 Y)} :
@@ -179,7 +185,7 @@ theorem C3Config.eq_of_mem_twoComponent (hI : C3Inputs) (h : C3Config G z L p f)
   have hsub : ∀ {K : Subgroup G}, IsTwoComponentIn K (centralizer {z} ⊓ centralizer {u}) →
       K ≤ L → IsTwoComponentIn K (L ⊓ centralizer {u}) := fun hK hKL =>
     ⟨le_inf hKL (hK.1.trans inf_le_right),
-      L219.isSubnormal_subgroupOf_of_le (inf_le_inf_right _ h.hL.1) hK.2.1, hK.2.2⟩
+      subgroupOf_isSubnormal_of_le (inf_le_inf_right _ h.hL.1) hK.2.1, hK.2.2⟩
   have hu' : orderOf (⟨u, huL⟩ : ↥L) = 2 := by rw [Subgroup.orderOf_mk]; exact hu
   have hKb := isTwoComponentIn_subgroupOf_inf huL (hsub hK hKL)
   have hK'b := isTwoComponentIn_subgroupOf_inf huL (hsub hK' hK'L)
@@ -189,7 +195,7 @@ theorem C3Config.eq_of_mem_twoComponent (hI : C3Inputs) (h : C3Config G z L p f)
   have hz' : orderOf (⟨z, h.hzL⟩ : ↥L) = 2 := by rw [Subgroup.orderOf_mk]; exact h.hz
   obtain ⟨-, h410t⟩ := hI.l410 (Bar L) p f h.hp h.hp2 h.h5 h.hcov _
     (mk_mem_center_of_mem_center hzc) (mk_ne_one_of_orderOf_two hz')
-  obtain ⟨-, huniq, -⟩ := h410t _ (orderOf_mk_eq_two (odd_card_pPrimeCore_two ↥L) hu') huZ
+  obtain ⟨-, huniq, -⟩ := h410t _ (orderOf_mk_eq_two (OddStandard.ThmC.O2.A8.oc_odd_card ↥L) hu') huZ
   have hbar := huniq _ _ hJ hJ' _ (Set.mem_insert_of_mem _ (Set.mem_insert _ _))
     ⟨⟨u, huL⟩, huK, rfl⟩ ⟨⟨u, huL⟩, huK', rfl⟩
   have heq := eq_of_map_bar_eq hu' hKb hK'b hbar
@@ -240,10 +246,10 @@ theorem C3Config.exists_z₁ (hI : C3Inputs) (h : C3Config G z L p f) {S : Subgr
   have htz : t ∈ centralizer ({z} : Set G) := h.hL.1 htL
   have htt : t ∈ centralizer ({t} : Set G) := mem_centralizer_singleton_iff.mpr rfl
   have httsq : t ^ 2 ^ 1 = 1 := by rw [pow_one, ← hto, pow_orderOf_eq_one]
-  obtain ⟨T₀, hT₀, htT₀⟩ := exists_isSylowOf_le
+  obtain ⟨T₀, hT₀, htT₀⟩ := EvenSporTransfer.exists_isSylowOf_ge
     (zpowers_le.mpr (mem_inf.mpr ⟨htz, htt⟩) : zpowers t ≤ centralizer {z} ⊓ centralizer {t})
-    (isPGroup_zpowers_of_pow httsq)
-  obtain ⟨S₀, hS₀, hT₀S₀⟩ := exists_isSylowOf_le (hT₀.le.trans inf_le_left) hT₀.isPGroup
+    (Quasithin.B2F.isPGroup_zpowers httsq)
+  obtain ⟨S₀, hS₀, hT₀S₀⟩ := EvenSporTransfer.exists_isSylowOf_ge (hT₀.le.trans inf_le_left) hT₀.isPGroup
   obtain ⟨k₀, hk₀, hk₀S⟩ := hS.exists_mem_conj hS₀
   set z₁ := k₀⁻¹ * t * k₀ with hz₁
   have hLn := h.normal hI
@@ -275,8 +281,8 @@ theorem C3Config.exists_z₁ (hI : C3Inputs) (h : C3Config G z L p f) {S : Subgr
   set P₁ := T₀.map (MulAut.conj k₀⁻¹).toMonoidHom with hP₁
   have hCmap : (centralizer ({z} : Set G) ⊓ centralizer {t}).map (MulAut.conj k₀⁻¹).toMonoidHom =
       centralizer {z} ⊓ centralizer {z₁} := by
-    rw [Subgroup.map_inf _ _ _ (MulAut.conj k₀⁻¹).injective, map_centralizer_singleton_mulEquiv,
-      map_centralizer_singleton_mulEquiv, MulAut.conj_apply, MulAut.conj_apply, inv_inv, hk₀z]
+    rw [Subgroup.map_inf _ _ _ (MulAut.conj k₀⁻¹).injective, lmap_centralizer,
+      lmap_centralizer, MulAut.conj_apply, MulAut.conj_apply, inv_inv, hk₀z]
   have hP₁le : P₁ ≤ S ⊓ centralizer {z₁} := by
     rintro _ ⟨x, hx, rfl⟩
     refine mem_inf.mpr ⟨?_, ?_⟩

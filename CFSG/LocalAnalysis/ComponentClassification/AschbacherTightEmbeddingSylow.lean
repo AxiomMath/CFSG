@@ -25,10 +25,6 @@ theorem rightConjugate_tightlyEmbedded {G : Type*} [Group G]
     TightlyEmbedded (rightConjugate Q g) :=
   CFSG.StandardSubgroupAPI.tightlyEmbedded_rightConjugate htight g
 
-theorem rightConjugate_inv_cancel {G : Type*} [Group G] (Q : Subgroup G) (g : G) :
-    rightConjugate (rightConjugate Q g) g⁻¹ = Q := by
-  rw [rightConjugate_mul, mul_inv_cancel, rightConjugate_one]
-
 theorem two_subgroup_card_le_sylowImage {G : Type*} [Group G] [Finite G]
     (M R : Subgroup G) (htwo : IsPGroup 2 R) (hR : R ≤ M) (P : Sylow 2 M) :
     Nat.card R ≤ Nat.card (sylowImage M P) := by

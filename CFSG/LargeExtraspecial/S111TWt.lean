@@ -64,7 +64,7 @@ theorem Wt_inf_clSub_eq_bot {X : Subgroup G} {k : G}
     · rw [e]; exact (mem_inf.mp hx).2
     · rw [e]; exact mul_mem (mem_inf.mp hx).2 hzk
   have hy' := hXk (mem_inf.mpr ⟨hy, hyk⟩)
-  rw [Setting.mem_zpowers_iff_of_mul_self S.z_mul_z] at hy'
+  rw [SectionRank.mem_zpowers_iff_eq_or_of_sq S.z_mul_z] at hy'
   rw [Submodule.mem_bot, ← hyx]
   rcases hy' with rfl | rfl
   · exact S.cl_one

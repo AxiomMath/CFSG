@@ -36,12 +36,12 @@ theorem isCyclic_of_commutative_irreducible [NeZero n]
     have hK : ∀ x ∈ H, ∀ w ∈ LinearMap.ker (Matrix.toLin' a),
         (x : Matrix (Fin n) (Fin n) F).mulVec w ∈ LinearMap.ker (Matrix.toLin' a) := by
       intro x hx w hw
-      rw [LinearMap.mem_ker, Matrix.toLin'_apply] at hw ⊢
+      rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hw ⊢
       rw [Matrix.mulVec_mulVec, ← hRs a ha x ⟨x, hx, rfl⟩, ← Matrix.mulVec_mulVec, hw,
         Matrix.mulVec_zero]
     rcases hirr _ hK with h | h
     · have : v ∈ LinearMap.ker (Matrix.toLin' a) := by
-        rw [LinearMap.mem_ker, Matrix.toLin'_apply]
+        rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
         exact hv
       rw [h] at this
       exact (Submodule.mem_bot F).1 this
@@ -50,7 +50,7 @@ theorem isCyclic_of_commutative_irreducible [NeZero n]
       rw [Matrix.ext_iff_mulVec]
       intro w
       have hw : w ∈ LinearMap.ker (Matrix.toLin' a) := h ▸ Submodule.mem_top
-      rw [LinearMap.mem_ker, Matrix.toLin'_apply] at hw
+      rw [LinearMap.mem_ker, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hw
       rw [hw, Matrix.zero_mulVec]
   let _ : CommRing R := { (inferInstance : Ring R) with
     mul_comm := fun a b => hRc.is_comm.comm a b }

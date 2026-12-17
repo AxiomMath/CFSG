@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalCaseD
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.ComponentClassification.RankTwoClassicalSetup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -27,7 +31,7 @@ theorem le_sup_of_aParts (h32 : Lemma32) (h4 : Asc75Theorem4) (h34 : Asc08Lemma3
   obtain ⟨p', hp', hρ'⟩ := h'.exists_aPart h32 h4 h34 hs
   have h1 : s = p' * (s⁻¹ * p')⁻¹ := by group
   rw [h1]
-  exact mul_mem (mem_sup_right (hX s hs hs1 p' hp' hρ')) (mem_sup_left (inv_mem hρ'))
+  exact mul_mem (Subgroup.mem_sup_right (hX s hs hs1 p' hp' hρ')) (Subgroup.mem_sup_left (inv_mem hρ'))
 
 theorem inf_sup_eq_bot_of_aParts (h32 : Lemma32) (h4 : Asc75Theorem4) (h34 : Asc08Lemma34)
     (hZ : Odd (Nat.card (center ↥A))) {V X : Subgroup G} (htwo : ∀ v ∈ V, v * v = 1)
@@ -98,7 +102,7 @@ theorem normalizer_le_V (h32 : Lemma32) (h4 : Asc75Theorem4) (h34 : Asc08Lemma34
     A ⊓ normalizer (jGroup A p : Set G) ≤ normalizer (sec3V R T : Set G) := by
   intro a ha
   rw [hS.sec3V_eq_sup hc h32 h4 h34]
-  refine mem_normalizer_sup (centralizer_le_normalizer _ ?_) (mem_inf.mp ha).2
+  refine mem_normalizer_sup_of_mem (centralizer_le_normalizer _ ?_) (mem_inf.mp ha).2
   rw [mem_centralizer_iff]
   intro r hr
   exact (hc.commute_of_mem (mem_inf.mp ha).1 hr).eq.symm

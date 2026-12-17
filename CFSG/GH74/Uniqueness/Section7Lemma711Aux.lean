@@ -56,63 +56,6 @@ theorem isPGroup_quotient_sup_of_le_normalizer {p : ℕ} (B R : Subgroup G)
     rw [← hbr, map_mul, hqb, one_mul]
   exact IsPGroup.of_surjective hRp f hf
 
-theorem pPrimeCore_map_sup_eq_of_le_normalizer {p : ℕ} [Fact p.Prime] (B R : Subgroup G)
-    (hRnorm : R ≤ normalizer (B : Set G)) (hRp : IsPGroup p R) :
-    (pPrimeCore p (↥(B ⊔ R))).map (B ⊔ R).subtype = (pPrimeCore p B).map B.subtype := by
-  classical
-  let H : Subgroup G := B ⊔ R
-  have hBH : B ≤ H := le_sup_left
-  have hHnormB : H ≤ normalizer (B : Set G) := sup_le Subgroup.le_normalizer hRnorm
-  have hBnorm : (B.subgroupOf H).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hBH).2 hHnormB
-  let : (B.subgroupOf H).Normal := hBnorm
-  have hquotP : IsPGroup p (↥H ⧸ B.subgroupOf H) := isPGroup_quotient_sup_of_le_normalizer B R hRp
-  let qH : H →* H ⧸ B.subgroupOf H := QuotientGroup.mk' (B.subgroupOf H)
-  let OH : Subgroup H := pPrimeCore p H
-  have hmapP : IsPGroup p (OH.map qH) := hquotP.to_subgroup (OH.map qH)
-  have hmapCop : Nat.Coprime p (Nat.card (OH.map qH)) :=
-    Nat.Coprime.of_dvd_right (Subgroup.card_map_dvd (H := OH) qH)
-      (pPrimeCore_coprime_card (p := p) (G := H))
-  have hmapCard : Nat.card (OH.map qH) = 1 := by
-    rcases hmapP.card_eq_or_dvd with hcard | hpDvd
-    · exact hcard
-    · exact False.elim (((Fact.out : Nat.Prime p).coprime_iff_not_dvd.mp hmapCop) hpDvd)
-  have hmapBot : OH.map qH = ⊥ := (Subgroup.card_eq_one (H := OH.map qH)).1 hmapCard
-  have hOHleB : OH ≤ B.subgroupOf H := by
-    have hker : OH ≤ qH.ker := (Subgroup.map_eq_bot_iff (f := qH) (H := OH)).1 hmapBot
-    simpa [qH, QuotientGroup.ker_mk'] using hker
-  let OHX : Subgroup G := OH.map H.subtype
-  let OBX : Subgroup G := (pPrimeCore p B).map B.subtype
-  have hOHXleB : OHX ≤ B := by
-    intro x hx
-    rcases Subgroup.mem_map.mp hx with ⟨y, hy, rfl⟩
-    exact hOHleB hy
-  have hHnormOHX : H ≤ normalizer (OHX : Set G) :=
-    Subgroup.le_normalizer.trans
-      (section8_normalizer_map_subtype_le_of_characteristic (H := H) (K := OH))
-  have : (OHX.subgroupOf B).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hOHXleB).2 (hBH.trans hHnormOHX)
-  have hOHXcop : Nat.Coprime p (Nat.card OHX) := by
-    rw [show Nat.card OHX = Nat.card OH from
-      Subgroup.card_map_of_injective (K := OH) (f := H.subtype) H.subtype_injective]
-    exact pPrimeCore_coprime_card (p := p) (G := H)
-  have hfirst : OHX ≤ OBX := CFSG.subgroupOf_le_pPrimeCore_map (p := p) hOHXleB hOHXcop
-  have hOBXleH : OBX ≤ H := by
-    intro x hx
-    rcases Subgroup.mem_map.mp hx with ⟨y, _hy, rfl⟩
-    exact hBH y.property
-  have hHnormOBX : H ≤ normalizer (OBX : Set G) :=
-    hHnormB.trans
-      (section8_normalizer_map_subtype_le_of_characteristic (H := B) (K := pPrimeCore p B))
-  have : (OBX.subgroupOf H).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hOBXleH).2 hHnormOBX
-  have hOBXcop : Nat.Coprime p (Nat.card OBX) := by
-    rw [show Nat.card OBX = Nat.card (pPrimeCore p B) from
-      Subgroup.card_map_of_injective (K := pPrimeCore p B) (f := B.subtype) B.subtype_injective]
-    exact pPrimeCore_coprime_card (p := p) (G := B)
-  have hsecond : OBX ≤ OHX := CFSG.subgroupOf_le_pPrimeCore_map (p := p) hOBXleH hOBXcop
-  exact le_antisymm hfirst hsecond
-
 end ProductCore
 
 section ZJ

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Chevalley.EvenRootCommutatorF4
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public noncomputable section
 
@@ -567,7 +568,7 @@ theorem f4_row_n
     (E.map fun m => c m.1 ^ m.2.1 * v m.2.2.1 ^ m.2.2.2).sum = 0 := by
   rw [Bool.and_eq_true, beq_iff_eq] at hok
   rw [← hok.2]
-  rw [← list_prod_map_filter_of_eq_one f4PosList (fun i => decide (i ∉ f4KillOrder.take n)) _
+  rw [← classDescent_prod_map_filter f4PosList (fun i => decide (i ∉ f4KillOrder.take n)) _
     (fun i _ hi => by
       simp only [decide_eq_false_iff_not, not_not] at hi
       rw [hD i hi, f4x_zero])] at hcomm
@@ -589,7 +590,7 @@ theorem eq_zero_of_forall_mul_add_mul_pow [Finite K] {θ : ℕ} (hθ : 1 < θ)
       _ < Fintype.card K := by rwa [← Nat.card_eq_fintype_card]
   have h1 := congrArg (fun p => p.coeff 1) hP0
   have h2 := congrArg (fun p => p.coeff θ) hP0
-  simp [P, Polynomial.coeff_X, Polynomial.coeff_X_pow, hθ.ne] at h1 h2
+  simp [P, Polynomial.coeff_X, Polynomial.coeff_X_pow, hθ.ne, hθ.ne'] at h1 h2
   exact ⟨h1, h2⟩
 
 theorem f4_coords_eq_zero
@@ -742,7 +743,7 @@ theorem f4_mem_of_commute
   have hcover : ∀ i ∈ f4PosList, decide (i = 44 ∨ i = 47) = false → i ∈ f4KillOrder := by
     decide
   refine ⟨c 44, c 47, ?_⟩
-  rw [← list_prod_map_filter_of_eq_one f4PosList (fun i => decide (i = 44 ∨ i = 47)) _
+  rw [← classDescent_prod_map_filter f4PosList (fun i => decide (i = 44 ∨ i = 47)) _
     (fun i hi hne => by rw [h0 i (hcover i hi hne), f4x_zero]),
     show f4PosList.filter (fun i => decide (i = 44 ∨ i = 47)) = [44, 47] by decide]
   simp

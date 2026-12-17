@@ -9,29 +9,6 @@ namespace CFSG.GH74.Generic.S45
 open CFSG CFSG.ABGLocalTools Subgroup
 open scoped Pointwise
 
-theorem exists_sylow_map_eq {A B : Type*} [Group A] [Group B] [Finite A] (f : A →* B)
-    (hf : Function.Surjective f) (S : Sylow 2 B) :
-    ∃ T : Sylow 2 A, (T : Subgroup A).map f = (S : Subgroup B) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Finite B := Finite.of_surjective f hf
-  obtain ⟨T₁⟩ : Nonempty (Sylow 2 A) := inferInstance
-  obtain ⟨b, hb⟩ := MulAction.exists_smul_eq B (T₁.mapSurjective hf) S
-  obtain ⟨a, rfl⟩ := hf b
-  refine ⟨a • T₁, ?_⟩
-  have h1 : ((a • T₁ : Sylow 2 A) : Subgroup A) = MulAut.conj a • (T₁ : Subgroup A) :=
-    Sylow.coe_subgroup_smul
-  have h3 : ((f a • T₁.mapSurjective hf : Sylow 2 B) : Subgroup B) =
-      MulAut.conj (f a) • ((T₁.mapSurjective hf : Sylow 2 B) : Subgroup B) :=
-    Sylow.coe_subgroup_smul
-  rw [← hb, h3, h1, Sylow.coe_mapSurjective]
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_smul_pointwise_iff_exists]
-  constructor
-  · rintro ⟨_, ⟨t, ht, rfl⟩, rfl⟩
-    exact ⟨f t, ⟨t, ht, rfl⟩, by simp [MulAut.smul_def, MulAut.conj_apply]⟩
-  · rintro ⟨_, ⟨t, ht, rfl⟩, rfl⟩
-    exact ⟨MulAut.conj a • t, ⟨t, ht, rfl⟩, by simp [MulAut.smul_def, MulAut.conj_apply]⟩
-
 theorem frattini_lift {C X : Type*} [Group C] [Group X] [Finite C] (π : C →* X)
     (hπ : Function.Surjective π) {T : Subgroup C} (hT : IsSylowOf 2 T ⊤) {nb : X}
     (hn : ∀ s : X, s ∈ T.map π ↔ nb * s * nb⁻¹ ∈ T.map π) :

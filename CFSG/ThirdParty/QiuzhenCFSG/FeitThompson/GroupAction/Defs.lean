@@ -109,3 +109,17 @@ public def CFSG.StabilizesNormalSeries {G A : Type*} [Group G] [Group A] [MulDis
     (∀ i, (Gi i).Normal) ∧
     (∀ i, IsInvariant A G (Gi i)) ∧
       ∀ i (a : A) (g : G), g ∈ Gi i → (a • g) * g⁻¹ ∈ Gi (next i)
+
+namespace CFSG
+
+public theorem mem_normalizer_zpowers_of_mem {H : Type*} [Group H] [Finite H] {t n : H}
+    (h : n * t * n⁻¹ ∈ Subgroup.zpowers t) :
+    n ∈ Subgroup.normalizer (Subgroup.zpowers t : Set H) := by
+  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
+  have hle : (Subgroup.zpowers t).map (MulAut.conj n).toMonoidHom ≤ Subgroup.zpowers t := by
+    rw [MonoidHom.map_zpowers]
+    exact Subgroup.zpowers_le.mpr h
+  exact Subgroup.eq_of_le_of_card_ge hle
+    (Subgroup.card_map_of_injective (MulAut.conj n).injective).ge
+
+end CFSG

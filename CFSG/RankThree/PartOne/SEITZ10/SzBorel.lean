@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -115,7 +116,7 @@ theorem mem_suzukiU_of_pow_two {g : suzukiGroup a K} (hg : g ∈ suzukiB a K) {m
     (hm : g ^ 2 ^ m = 1) : g ∈ suzukiU a K := by
   have hodd : Odd (Nat.card Kˣ) := by
     rw [Nat.card_units, hK]
-    exact CFSG.ShultStronglyClosedTI.SuzukiModel.odd_two_pow_sub_one _ (by omega)
+    exact binary_parameter_predecessor_odd _ (by omega)
   have h1 : (torusHom hK ⟨g, hg⟩) ^ 2 ^ m = 1 := by
     rw [← map_pow]
     have : (⟨g, hg⟩ : suzukiB a K) ^ 2 ^ m = 1 := Subtype.ext hm

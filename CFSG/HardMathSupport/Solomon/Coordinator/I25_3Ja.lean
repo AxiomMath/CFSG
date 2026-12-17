@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.I25_3Quasi
 public import CFSG.HardMathSupport.Solomon.Coordinator.LayerCentralFix
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3ALayer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,15 +15,6 @@ open scoped commutatorElement
 section Basic
 
 variable {Q : Type*} [Group Q]
-
-theorem i253_primeCore_le_center [Finite Q] (hQ : CFSG.Open.IsQuasisimple Q) (h3 : 3 ∣ Nat.card Q) :
-    GLAPPrimeCore 3 Q ≤ Subgroup.center Q := by
-  rcases i253_normal_le_center_or_top hQ (GLAPPrimeCore 3 Q) with h | h
-  · exact h
-  · exfalso
-    have hcop := coprime_card_gLAPPrimeCore_aux 3 Q
-    rw [h, Subgroup.card_top] at hcop
-    exact absurd (Nat.eq_one_of_dvd_coprimes hcop (dvd_refl 3) h3) (by norm_num)
 
 theorem i253_isQuasisimple_of_perfect_cover {N T : Type*} [Group N] [Group T]
     (hN : commutator N = ⊤) (hT : CFSG.Open.IsQuasisimple T) (f : N →* T)
@@ -82,7 +74,7 @@ theorem i253_comm_eq_one_of_perfect {T : Subgroup Q} (hT : ⁅T, T⁆ = T) {b : 
     have hc : b * ⁅t₁, t₂⁆ * b⁻¹ = ⁅t₁, t₂⁆ := by
       have : b * ⁅t₁, t₂⁆ * b⁻¹ = ⁅b * t₁ * b⁻¹, b * t₂ * b⁻¹⁆ := by
         simp only [commutatorElement_def]; group
-      rw [this, e1, e2, i253_comm_mul_central z1 z2]
+      rw [this, e1, e2, commutatorElement_mul_center z1 z2]
     calc ⁅t₁, t₂⁆ * b = b * ⁅t₁, t₂⁆ * b⁻¹ * b := by rw [hc]
       _ = b * ⁅t₁, t₂⁆ := by group
   intro t ht

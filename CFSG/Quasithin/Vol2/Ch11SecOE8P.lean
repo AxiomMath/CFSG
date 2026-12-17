@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecOE8O
 public import CFSG.Quasithin.Vol2.Ch11SecOE8N
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -27,7 +28,7 @@ theorem twisted_case [Finite F] {n : ℕ} (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ 
       ∃ a ∈ E, a ∉ semilinearAutGroup 3 F ∧
         ∀ g ∈ (Wg : Subgroup (projectiveSL 3 F)), a g = g := by
   set c : projectiveSL 3 F →* MulAut (projectiveSL 3 F) := MulAut.conj with hcdef
-  have hinj : Function.Injective c := conj_injective_of_center center_trivial_M
+  have hinj : Function.Injective c := conj_injective_of center_trivial_M
   set B := E.comap c with hB
   obtain ⟨hB2, hBU⟩ := comap_conj_le_U (modelData_L3 hn hF) E h2 hU
   have hBV : B ≤ V1 ∨ B ≤ V2 := elem_le_V1_or_V2 hBU hB2
@@ -95,7 +96,7 @@ theorem twisted_case [Finite F] {n : ℕ} (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ 
     have hBW' : B = Wg := by
       refine Subgroup.eq_of_le_of_card_ge hBW ?_
       obtain ⟨k, hk⟩ := Subgroup.card_dvd_of_le hBW
-      rw [card_Wg] at hk ⊢
+      rw [H13.F431.L3.P3.card_Wg] at hk ⊢
       have hBpos : 0 < Nat.card B := Nat.card_pos
       have hk1 : k < 2 := by nlinarith
       interval_cases k <;> omega
@@ -111,14 +112,14 @@ theorem twisted_case [Finite F] {n : ℕ} (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ 
       have : θ₁ ∈ E ⊓ linearAutGroup 3 F := ⟨hθ₁E, hD'⟩
       rw [inf_linear_eq_inf_inner E h2] at this
       exact hθ₁I this.2
-    have hsq := card_sq_le_center hBW hθ₁s hθ₁D (hfixE θ₁ hθ₁E)
+    have hsq := H13.F431.L3.P3.card_sq_le_center hBW hθ₁s hθ₁D (hfixE θ₁ hθ₁E)
     have hEle : Nat.card E ≤ 4 * Nat.card B := by
       rw [hc1, hc2, hcardB]
       calc E₁.relIndex E * (E₀.relIndex E₁ * Nat.card B) ≤ 2 * (2 * Nat.card B) :=
             Nat.mul_le_mul hi₁ (Nat.mul_le_mul_right _ hi₂)
         _ = 4 * Nat.card B := by ring
     obtain ⟨k, hk⟩ := Subgroup.card_dvd_of_le hBW
-    rw [card_Wg, hF] at hk
+    rw [H13.F431.L3.P3.card_Wg, hF] at hk
     obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp ⟨k, hk⟩
     have hm0 : m ≠ 0 := fun h => hB1 (Subgroup.eq_bot_of_card_eq B (by rw [hm, h, pow_zero]))
     rw [hm, hF, ← pow_mul] at hsq
@@ -134,8 +135,8 @@ theorem twisted_case [Finite F] {n : ℕ} (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ 
     have hB2' : Nat.card B = 2 := by rw [hm, hm1, pow_one]
     have h₁ : ¬ ∀ g ∈ (Wg : Subgroup (projectiveSL 3 F)), θ₁ g = g := by
       intro h
-      have := card_sq_le_center le_rfl hθ₁s hθ₁D h
-      rw [card_Wg, hF4] at this
+      have := H13.F431.L3.P3.card_sq_le_center le_rfl hθ₁s hθ₁D h
+      rw [H13.F431.L3.P3.card_Wg, hF4] at this
       norm_num at this
     rcases fix_Wg_of_card_four hF4 hBW hB2' (hU θ₁ hθ₁E) (hU θ₂ hθ₂E) (hfixE θ₁ hθ₁E)
         (hfixE θ₂ hθ₂E) h₁ with h | h

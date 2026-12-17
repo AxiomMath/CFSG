@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.KE6.Tw6D4Case
 public import CFSG.RankThree.PartOne.KE6.Tw6Frame
 public import CFSG.RankThree.PartOne.KE6.Tw6Torsion
 public import CFSG.RankThree.PartOne.KE6.Phi3Solvable
+import CFSG.Mathlib.FieldTheory.KummerExtension
 
 public noncomputable section
 
@@ -130,7 +131,7 @@ theorem tw6_perx {ℓ f : ℕ} [Fact ℓ.Prime] (K : Type) [Field K] [Finite K] 
   have hrootneg : ∀ α ∈ torusRootKernel h, -α ∈ torusRootKernel h := fun α hα => by
     rw [hb, torusRootKernel_rootDiagUnit] at hα ⊢
     exact ⟨CFSG.LieType.Chevalley.IsRoot.neg hα.1,
-      by rw [CFSG.RankThree.Classical2.rootChar_neg', hα.2, inv_one]⟩
+      by rw [ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, hα.2, inv_one]⟩
   have finish : ∀ {ι' : Type} (KL : KernelLayer (tw6N L) (twistE6 L Fr)
       (torusRootKernel h) (fixSubfield σ) ι'), ∃ (ι'' : Type) (KL' : KernelLayer (tw6N L)
         (twistE6 L Fr) (torusRootKernel h) (fixSubfield σ) ι'')

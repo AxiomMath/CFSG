@@ -6,6 +6,10 @@ public import CFSG.Certificates.Kernel.SporSch.McLSylowProof
 public import CFSG.Certificates.Kernel.Spor.MulHSound
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67SporAbs
 public import CFSG.Sporadic.Schreier.PairJ2CertBase
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,41 +22,6 @@ open Finset
 section Abstract
 
 variable {G : Type*} [Group G]
-
-theorem mem_cent_conj (c x u : G) :
-    u ∈ Subgroup.centralizer ({c * x * c⁻¹} : Set G) ↔
-      c⁻¹ * u * c ∈ Subgroup.centralizer ({x} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc c⁻¹ * u * c * x = c⁻¹ * (u * (c * x * c⁻¹)) * c := by group
-      _ = c⁻¹ * (c * x * c⁻¹ * u) * c := by rw [h]
-      _ = x * (c⁻¹ * u * c) := by group
-  · intro h
-    calc u * (c * x * c⁻¹) = c * (c⁻¹ * u * c * x) * c⁻¹ := by group
-      _ = c * (x * (c⁻¹ * u * c)) * c⁻¹ := by rw [h]
-      _ = c * x * c⁻¹ * u := by group
-
-theorem card_cent_conj (c x : G) :
-    Nat.card (Subgroup.centralizer ({c * x * c⁻¹} : Set G)) =
-      Nat.card (Subgroup.centralizer ({x} : Set G)) := by
-  refine Nat.card_congr
-    { toFun := fun u => ⟨c⁻¹ * u * c, (mem_cent_conj c x u).1 u.2⟩
-      invFun := fun v => ⟨c * v * c⁻¹, (mem_cent_conj c x _).2 ?_⟩
-      left_inv := fun u => Subtype.ext ?_
-      right_inv := fun v => Subtype.ext ?_ }
-  · have e : c⁻¹ * (c * (v : G) * c⁻¹) * c = v := by group
-    rw [e]
-    exact v.2
-  · change c * (c⁻¹ * (u : G) * c) * c⁻¹ = u
-    group
-  · change c⁻¹ * (c * (v : G) * c⁻¹) * c = v
-    group
-
-theorem card_cent_eq {_ : Fintype G} (x : G) {_ : DecidablePred fun g : G => g * x = x * g} :
-    Nat.card (Subgroup.centralizer ({x} : Set G)) = #(univ.filter fun g : G => g * x = x * g) := by
-  rw [← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
-  exact Nat.card_congr (Equiv.subtypeEquivRight fun g => Subgroup.mem_centralizer_singleton_iff)
 
 theorem sq_dvd_cent [Finite G] {p : ℕ} (hp : p.Prime) {a b y : G} (ha : a ^ p = 1)
     (hb : b ^ p = 1) (hab : a * b = b * a) (ha1 : a ≠ 1) (hb1 : b ∉ Subgroup.zpowers a)
@@ -67,27 +36,6 @@ theorem sq_dvd_cent [Finite G] {p : ℕ} (hp : p.Prime) {a b y : G} (ha : a ^ p 
   · exact Subgroup.mem_centralizer_singleton_iff.2 hay
   · exact Subgroup.mem_centralizer_singleton_iff.2 hby
 
-theorem sylow_eq_zpowers [Finite G] {p : ℕ} [Fact p.Prime] (hN : ¬p ^ 2 ∣ Nat.card G) {x : G}
-    (hx : orderOf x = p) (P : Sylow p G) (hP : Subgroup.zpowers x ≤ P) :
-    (P : Subgroup G) = Subgroup.zpowers x := by
-  have hzc : Nat.card (Subgroup.zpowers x) = p := by rw [Nat.card_zpowers, hx]
-  have hPc := Sylow.card_eq_multiplicity P
-  have hdvd : p ∣ Nat.card P := by
-    have h := Subgroup.card_dvd_of_le hP
-    rwa [hzc] at h
-  have hk : Nat.factorization (Nat.card G) p ≤ 1 := by
-    by_contra h
-    apply hN
-    have h2 : p ^ 2 ∣ Nat.card P := by
-      rw [hPc]
-      exact pow_dvd_pow p (by omega)
-    exact h2.trans (Subgroup.card_subgroup_dvd_card _)
-  have hPp : Nat.card P ∣ p := by
-    rw [hPc]
-    exact (pow_dvd_pow p hk).trans (by rw [pow_one])
-  have hPeq : Nat.card P = p := Nat.dvd_antisymm hPp hdvd
-  exact (Subgroup.eq_of_le_of_card_ge hP (by rw [hPeq, hzc])).symm
-
 theorem exists_conj_comm [Finite G] {p : ℕ} (hp : p.Prime) (hN : ¬p ^ 2 ∣ Nat.card G) {x y : G}
     (hx : orderOf x = p) (hy : orderOf y = p) :
     ∃ g : G, ∀ u : G, u * (g * x * g⁻¹) = g * x * g⁻¹ * u → u * y = y * u := by
@@ -98,7 +46,7 @@ theorem exists_conj_comm [Finite G] {p : ℕ} (hp : p.Prime) (hN : ¬p ^ 2 ∣ N
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hy, pow_one])
   obtain ⟨P, hP⟩ := hxp.exists_le_sylow
   obtain ⟨Q, hQ⟩ := hyp.exists_le_sylow
-  have eP := sylow_eq_zpowers hN hx P hP
+  have eP := CFSG.sylow_eq_zpowers hN hx P hP
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G P Q
   have hmem : ∀ z : G, z ∈ (Q : Subgroup G) ↔ g⁻¹ * z * g ∈ (P : Subgroup G) := by
     intro z
@@ -121,7 +69,7 @@ theorem cent_dvd [Finite G] {p : ℕ} (hp : p.Prime) (hN : ¬p ^ 2 ∣ Nat.card 
     Nat.card (Subgroup.centralizer ({y} : Set G)) ∣
       Nat.card (Subgroup.centralizer ({z} : Set G)) := by
   obtain ⟨g, hg⟩ := exists_conj_comm hp hN hy hz
-  rw [← card_cent_conj g y]
+  rw [← CFSG.natCard_centralizer_conj g y]
   exact Subgroup.card_dvd_of_le fun u hu =>
     Subgroup.mem_centralizer_singleton_iff.2 (hg u (Subgroup.mem_centralizer_singleton_iff.1 hu))
 
@@ -185,9 +133,6 @@ theorem exists_conj_comm_pair [Finite G] {r : ℕ} (hr : r.Prime) {a0 b0 : G} (h
     _ = g⁻¹ * ((g * a0 * g⁻¹) * y) * g := by rw [h2]
     _ = a0 * (g⁻¹ * y * g) := by group
 
-theorem orderOf_conj_eq (c x : G) : orderOf (c * x * c⁻¹) = orderOf x :=
-  orderOf_injective (MulAut.conj c).toMonoidHom (MulAut.conj c).injective x
-
 theorem triples_of_facts [Finite G] (hG : Nat.card G = 604800) {r₁ r₂ r₃ r₄ z₇ v : G}
     (hcov : ∀ y : G, orderOf y = 5 → IsConj r₁ y ∨ IsConj r₂ y ∨ IsConj r₃ y ∨ IsConj r₄ y)
     (h₁ : Nat.card (Subgroup.centralizer ({r₁} : Set G)) = 50)
@@ -241,23 +186,23 @@ theorem triples_of_facts [Finite G] (hG : Nat.card G = 604800) {r₁ r₂ r₃ r
       Subgroup.mem_centralizer_singleton_iff.2 hg
     have hd := Subgroup.orderOf_dvd_natCard _ hm
     have ho : orderOf (g⁻¹ * y * g) = 3 := by
-      have h := orderOf_conj_eq g⁻¹ y
+      have h := CFSG.Monster.GMS.orderOf_conj_aux g⁻¹ y
       rwa [inv_inv, hys] at h
     rw [ho, h₁] at hd
     norm_num at hd
   · obtain rfl : r = 3 := hr35.resolve_right hrs
     rcases hcov y hys with hc | hc | hc | hc
     · obtain ⟨c, rfl⟩ := isConj_iff.1 hc
-      rw [card_cent_conj, h₁] at hsq
+      rw [CFSG.natCard_centralizer_conj, h₁] at hsq
       norm_num at hsq
     · obtain ⟨c, rfl⟩ := isConj_iff.1 hc
-      rw [card_cent_conj, h₂] at hsq
+      rw [CFSG.natCard_centralizer_conj, h₂] at hsq
       norm_num at hsq
     · obtain ⟨c, rfl⟩ := isConj_iff.1 hc
-      rw [card_cent_conj, h₃] at hsq
+      rw [CFSG.natCard_centralizer_conj, h₃] at hsq
       norm_num at hsq
     · obtain ⟨c, rfl⟩ := isConj_iff.1 hc
-      rw [card_cent_conj, h₄] at hsq
+      rw [CFSG.natCard_centralizer_conj, h₄] at hsq
       norm_num at hsq
   · have hd := hsq.trans (cent_dvd (by norm_num) (by rw [hG]; norm_num) hys ho₇)
     rw [h₇] at hd
@@ -298,13 +243,13 @@ theorem not_mem_zpowers {u v : Equiv.Perm (Fin 315)} (hu : imageList u = (unpack
   intro hm
   rw [mem_zpowers_iff_mem_range_orderOf, hu5] at hm
   obtain ⟨k, hk, rfl⟩ := Finset.mem_image.1 hm
-  have h2 := mulK_rep sz hu hu
-  have h3 := mulK_rep sz hu h2
-  have h4 := mulK_rep sz hu h3
+  have h2 := MOC.mulK_rep' sz hu hu
+  have h3 := MOC.mulK_rep' sz hu h2
+  have h4 := MOC.mulK_rep' sz hu h3
   have key : ∀ P, canonK 315 9 (mask 9) (315 * 9) P = true →
       imageList (u ^ k) = (unpack 315 9 P).toList → (!Nat.beq V P) = true → False :=
     fun P hP h hne => by
-      have e : V = P := CFSG.KS.MulH.unpack_injH cV hP (Array.toList_inj.1 (hv.symm.trans h))
+      have e : V = P := CFSG.KC.L34KSnd.unpack_inj' cV hP (Array.toList_inj.1 (hv.symm.trans h))
       cases hb : Nat.beq V P with
       | false => exact Nat.ne_of_beq_eq_false hb e
       | true =>
@@ -365,10 +310,10 @@ theorem j2_facts : ∃ r₁ r₂ r₃ r₄ z₇ v : gen2 (j2Gen 0) (j2Gen 1),
   have ho₁ : orderOf r₁ = 5 := ho r₁ _ 4 hr₁ c1 o1
   have hov : orderOf v = 5 := ho v _ 4 hv cV oV
   have hrv : r₁ * v = v * r₁ := by
-    have e1 := mulK_rep sz hr₁ hv
-    have e2 := mulK_rep sz hv hr₁
+    have e1 := MOC.mulK_rep' sz hr₁ hv
+    have e2 := MOC.mulK_rep' sz hv hr₁
     rw [comm] at e1
-    exact Subtype.ext (imageList_inj (e1.trans e2.symm))
+    exact Subtype.ext (CFSG.KC.LocalComp.ExcDeriv.imgInj (e1.trans e2.symm))
   have hvn : v ∉ Subgroup.zpowers r₁ := by
     intro hm
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hm

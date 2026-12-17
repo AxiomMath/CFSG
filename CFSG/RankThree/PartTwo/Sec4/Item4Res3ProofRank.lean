@@ -6,6 +6,9 @@ import CFSG.LieType.Chevalley.OddExceptionalOuterTwoRank
 import CFSG.ClassicalInvolution.Orders.Twisted
 import CFSG.Sporadic.Recognition.McLMultiplierCert
 import CFSG.Models.PGLOrders
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -17,18 +20,6 @@ open CFSG.Assembly.RankThreeEven (projSL projSU)
 
 namespace Res4Three
 
-theorem conj_injective_of_center_eq_bot {X : Type*} [Group X] (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff, ← hZ]
-  intro g hg
-  rw [MonoidHom.mem_ker] at hg
-  rw [Subgroup.mem_center_iff]
-  intro h
-  have h1 := congrArg (fun φ : MulAut X => φ h) hg
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-  calc h * g = g * h * g⁻¹ * g := by rw [h1]
-    _ = g * h := by group
-
 theorem card_le_twentySeven_of_normalForm {X : Type*} [Group X] [Finite X]
     (hZ : Subgroup.center X = ⊥)
     (h9 : ∀ F : Subgroup X, CFSG.Assembly.IsElemAbelian 3 F → Nat.card F ≤ 9)
@@ -38,7 +29,7 @@ theorem card_le_twentySeven_of_normalForm {X : Type*} [Group X] [Finite X]
   set N := (MulAut.conj : X →* MulAut X).range with hNdef
   have hNn : N.Normal := ⟨fun d hd β => by
     obtain ⟨y, rfl⟩ := hd
-    exact ⟨β y, (KFacts.mul_mulAutConj_mul_inv β y).symm⟩⟩
+    exact ⟨β y, (Fischer.mul_conj_mul_inv β y).symm⟩⟩
   have hCN : C ≤ Subgroup.normalizer (N : Set (MulAut X)) := by
     rw [Subgroup.normalizer_eq_top]
     exact le_top
@@ -47,7 +38,7 @@ theorem card_le_twentySeven_of_normalForm {X : Type*} [Group X] [Finite X]
     obtain ⟨g, c, hc, rfl⟩ := hNC b
     exact ⟨MulAut.conj g, ⟨g, rfl⟩, c, hc, rfl⟩
   have h1 := Sec4.card_le_three_mul_card_inf hB hC hCN hBNC
-  have hconj := conj_injective_of_center_eq_bot hZ
+  have hconj := conj_injective_of_center_bot hZ
   set E := (B ⊓ N).comap (MulAut.conj : X →* MulAut X)
   have hle : B ⊓ N ≤ (MulAut.conj : X →* MulAut X).range := inf_le_right
   have hcardE : Nat.card E = Nat.card (B ⊓ N : Subgroup _) := by
@@ -209,9 +200,6 @@ theorem card_center_eq_one_of {X : Type*} [Group X] [Finite X] (hX : commutator 
     exact absurd hc (by decide)
   exact not_dvd_card_center_of_not_sq_dvd hX hp (hsq _ hp h2 h3) hpd
 
-theorem card_U43 : Nat.card (projSU 4 3 1) = 3265920 :=
-  CFSG.PGLModel.card_projSU_four_three
-
 theorem card_L43_dvd : Nat.card (projSL 4 (GaloisField 3 1)) ∣ 12130560 := by
   refine (card_projSL_dvd 4 (GaloisField 3 1)).trans ?_
   have : Fintype (GaloisField 3 1) := Fintype.ofFinite _
@@ -262,7 +250,7 @@ theorem rankAutF4_of_twistedF4
   obtain ⟨E⟩ := hiso a K hfa hK ⟨e⟩
   have : Finite (ReeTag.F4.reeGamma K a) := Finite.of_equiv _ E.toEquiv
   have hZ := ReeTag.large_Ree_fixed_group_center_trivial a K hK'
-  have hZX := Sec21.Item223RankResProof.center_eq_bot_of_mulEquiv E hZ
+  have hZX := GorensteinWalter.center_eq_bot_of_mulEquiv E hZ
   let φ : X ⧸ Subgroup.center X ≃* ReeTag.F4.reeGamma K a :=
     ((QuotientGroup.quotientMulEquivOfEq hZX).trans QuotientGroup.quotientBot).trans E
   have : IsCyclic (K ≃+* K) := ringAut_isCyclic
@@ -272,7 +260,7 @@ theorem rankAutF4_of_twistedF4
     (isCyclic_of_surjective _ (ReeTag.F4.reeGammaFieldAutHom K a).rangeRestrict_surjective)
     (fun α => ?_) B hB
   · have h9 := card_le_nine_of_pRank_le_two hr (F.map φ.symm.toMonoidHom)
-      (Sec4.isElemAbelian_map _ hF)
+      (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hF)
     rwa [Subgroup.card_map_of_injective φ.symm.injective] at h9
   · obtain ⟨x, β, rfl⟩ := (KFacts.largeRee_automorphism_normal_form ha hK').1 α
     exact ⟨x, _, ⟨β, rfl⟩, rfl⟩
@@ -308,7 +296,7 @@ theorem multiplier_holds :
       h3 (no_sq_of_le (by norm_num) (by norm_num) (by decide)) (hd.trans card_L43_dvd)
   · obtain ⟨e⟩ := he
     refine card_center_eq_one_of hperf hcop fun p hp h2 h3 => ?_
-    rw [Nat.card_congr e.toEquiv, card_U43]
+    rw [Nat.card_congr e.toEquiv, PGLModel.card_projSU_four_three]
     exact not_sq_dvd_of_eq_mul (i := 7) (j := 6) (m := 35) (by norm_num) hp h2 h3
       (no_sq_of_le (by norm_num) (by norm_num) (by decide))
 

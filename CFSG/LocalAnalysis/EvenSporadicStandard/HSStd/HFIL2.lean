@@ -3,24 +3,14 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.HFIBasic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.HFIL2P
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.HOvLie
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_6
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HSStd.HFI
 
 open Equiv Equiv.Perm Subgroup CFSG.GorensteinWalter CFSG.EvenSporadicStandard.HSStd.HOv
-
-theorem mul_eq_one_of_card_two {G : Type*} [Group G] (h : Nat.card G = 2) {g k : G} (hg : g ≠ 1)
-    (hk : k ≠ 1) : g * k = 1 := by
-  have : Finite G := Nat.finite_of_card_ne_zero (by omega)
-  obtain ⟨y, -, huniq⟩ := (Nat.card_eq_two_iff' (1 : G)).1 h
-  have hgy := huniq g hg
-  have hky := huniq k hk
-  have hy2 : y ^ 2 = 1 := by
-    have := pow_card_eq_one' (G := G) (x := y)
-    rwa [h] at this
-  rw [hgy, hky, ← sq]
-  exact hy2
 
 theorem false_of_good_triple_psl_two_twentyfive {D : Type} [Group D] [Finite D]
     (hZ : ∀ N : Subgroup D, N.Normal → Odd (Nat.card N) → N = ⊥) {a b : D}
@@ -29,7 +19,7 @@ theorem false_of_good_triple_psl_two_twentyfive {D : Type} [Group D] [Finite D]
     (eb : Nonempty (↥(centralizer ({b} : Set D)) ≃* Multiplicative (ZMod 2) × Perm (Fin 5)))
     (eab : Nonempty (↥(centralizer ({a * b} : Set D)) ≃* Multiplicative (ZMod 2) × Perm (Fin 5)))
     (hL : CFSG.Blueprint.LieModel ↥(commutator D) .PSL 2 5 2) : False := by
-  have hM := statedClassicalModel_of_lieModel (by norm_num) hL
+  have hM := Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
   have hordS := (CFSG.LocalAnalysis.ComponentInitial.linear_model_outer_two_part_bound
     ↥(commutator D) 2 5 2 hM).1
   have hcardS : Nat.card ↥(commutator D) = 7800 := by rw [hordS]; decide
@@ -106,7 +96,7 @@ theorem false_of_good_triple_psl_two_twentyfive {D : Type} [Group D] [Finite D]
       rw [map_mul, map_mul, hX₀, hY₀, ← map_mul, ← map_mul, hxy]
   have h1 := key ha ea
   have h2 := key hb eb
-  have h3' := key (orderOf_mul_eq_two ha hb hab hcomm) eab
+  have h3' := key (GroupTheory.InvolutionHexagon.orderOf_mul_eq_two ha hb hab hcomm) eab
   exact h3' (by rw [map_mul]; exact mul_eq_one_of_card_two hAut h1 h2)
 
 end CFSG.EvenSporadicStandard.HSStd.HFI

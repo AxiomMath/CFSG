@@ -2,28 +2,23 @@ module
 
 public import CFSG.Sporadic.HN
 public import CFSG.Sporadic.Bridge.TableSurj
-public import CFSG.Sporadic.Presentation.HN
 public import Certificates.Data.CFSGNative.Bridge.HNGPL
 public meta import Certificates.Data.CFSGNative.Bridge.HNGPL
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
-public import Certificates.Certificate9114
-public import Certificates.Certificate9208
 public import Certificates.Certificate3166
 public import CFSG.Sporadic.Bridge.HomSurj
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import CFSG.Blueprint.NativeSporadic
+import Certificates.Kernel.HN.Bridge
+import Certificates.Kernel.Sporadic.HNBr.Rels
+public import CFSG.Sporadic.Presentation.Common
+public import CFSG.Sporadic.Presentation.HNInputs
 
 public section
 
 namespace CFSG.Sporadic.Bridge.HN
 
 open CFSG.Sporadic.F5 CFSG.Sporadic.Bridge.SurjD.Native TauCeti
-
-theorem bridge_hom :
-    ∃ φ : Sporadic.hnPresentation.Group →*
-      GL (Fin (CFSG.Sporadic.HN.Native.hnData ()).d) (ZMod 5),
-    J CFSG.Sporadic.HN.Native.hnData ≤ φ.range :=
-  Certificates.certificate9208
 
 private theorem presentation_eq : SporadicName.HN.presentation = Sporadic.hnPresentation := rfl
 
@@ -55,12 +50,12 @@ theorem nonempty_mulEquiv_of_card_le
     Nonempty (Blueprint.NativeSporadic.HN ≃* SporadicName.HN.presentation.Group)
   rw [presentation_eq]
   intro hfin hcard
-  obtain ⟨φ, hφ⟩ := bridge_hom
+  obtain ⟨φ, hφ⟩ := CertificateChecks.KernelSpor.HNRels.le_range
   obtain ⟨e⟩ := nonempty_mulEquiv_of_le_range φ hφ hcard (le_of_eq card_J.symm)
   exact ⟨nativeEquiv.trans e⟩
 
 theorem nonempty_mulEquiv :
     Nonempty (Blueprint.NativeSporadic.HN ≃* SporadicName.HN.Group) :=
-  nonempty_mulEquiv_of_card_le Presentation.HN.finite_card_le.1 Presentation.HN.finite_card_le.2
+  nonempty_mulEquiv_of_card_le CertificateChecks.KernelBounds.hn.1 CertificateChecks.KernelBounds.hn.2
 
 end CFSG.Sporadic.Bridge.HN

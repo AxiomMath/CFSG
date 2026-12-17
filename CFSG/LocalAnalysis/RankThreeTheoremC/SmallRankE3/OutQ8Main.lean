@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.OutQ8Quat
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.OutQ8Central
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Iii630Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -147,7 +148,7 @@ theorem centralizes_of_inv (hA : Q8Like A ζ) (hB : QuatLike B Y ζ) (hBp : IsPG
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hAp : IsPGroup 2 A := IsPGroup.of_card (n := 3) (by rw [hA.card]; norm_num)
-  have hS2 : IsPGroup 2 ↥(A ⊔ B) := isPGroup_sup hAp hBp hcomm
+  have hS2 : IsPGroup 2 ↥(A ⊔ B) := ClassicalInvolution.NDB.Lift.isPGroup_sup_of_commute hAp hBp hcomm
   have hQ2 : IsPGroup 2 ↥Q := hS2.to_le hQS
   have hxQ' := conj_mem_inv_of_finite Q x hxQ
   have hinv' := conj_mem_inv_of_finite (Q ⊓ B) x hinv

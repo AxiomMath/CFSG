@@ -32,7 +32,7 @@ theorem clause4_normal (m : ℕ) (hm : 3 ≤ m) :
     H91Clause4 (m + 1) (T0 (m + 1)) (pairVec (ez m) 0) (pairVec 0 (ez m)) := by
   have hnonempty := nonempty_mulEquiv_aut_pairStab m hm
   unfold H91Clause4
-  rw [PairStab.pairVec_ez_mul_pairVec_ez] at hnonempty ⊢
+  rw [AutPair.pairVec_ez_mul_pairVec_ez] at hnonempty ⊢
   rw [PairStab.Mg_inf_centSub_sup_eq_range, PairStab.Lg_inf_centSub_eq_range,
     PairStab.twoResidual_range hm, PairStab.T0_inf_centSub_eq_Pv (by omega)]
   refine ⟨pairVec_ez_mem_Oorb_two m, ⟨PairStab.Sv m, PairStab.isSylowIn_Sv_Mv,

@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.T1428CensusLinear
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T1428CensusLinearTransport
 import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompAlgCore
 import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxLinear
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -16,21 +18,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 open CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple (glA)
 open CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived)
 open CFSG.RankThree.PartOne.KCPrimary
-
-private theorem eq_one_of_ne_zero_of_card_two {k : Type} [Field k] [Finite k]
-    (hk : Nat.card k = 2) {r : k} (hr : r ≠ 0) : r = 1 := by
-  have := Fintype.ofFinite k
-  have h := FiniteField.pow_card_sub_one_eq_one r hr
-  rw [Fintype.card_eq_nat_card, hk] at h
-  simpa using h
-
-private theorem two_eq_zero_of_card_two {k : Type} [Field k] [Finite k] (hk : Nat.card k = 2) :
-    (2 : k) = 0 := by
-  by_contra h
-  have h1 : (1 : k) + 1 = 1 + 0 := by
-    rw [one_add_one_eq_two, add_zero]
-    exact eq_one_of_ne_zero_of_card_two hk h
-  exact one_ne_zero (add_left_cancel h1)
 
 private theorem X_pow_three_sub_one_eq (k : Type) [Field k] :
     (X ^ 3 - C 1 : k[X]) = (X - C 1) * (X ^ 2 + X + 1) := by
@@ -72,27 +59,9 @@ private theorem eq_X_sub_one_of_dvd {k : Type} [Field k] [Finite k] (hk : Nat.ca
   calc a = X - C (-a.coeff 0) := ha
     _ = X - C 1 := by rw [eq_one_of_ne_zero_of_card_two hk hr0]
 
-private theorem card_alt_eight' : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 8)
-  rw [Nat.card_perm, Nat.card_fin] at h
-  have h8 : (8 : ℕ).factorial = 40320 := by decide
-  omega
-
-private theorem le_six_of_pow_two_dvd {t : ℕ} (h : 2 ^ t ∣ 20160) : t ≤ 6 := by
-  rw [show (20160 : ℕ) = 2 ^ 6 * 315 by norm_num] at h
-  have h64 : 2 ^ t ∣ 2 ^ 6 :=
-    Nat.Coprime.dvd_of_dvd_mul_right
-      (Nat.Coprime.pow_left t (Nat.coprime_two_left.mpr (by norm_num : Odd 315))) h
-  exact (Nat.pow_dvd_pow_iff_le_right (by norm_num : 1 < 2)).mp h64
-
 private theorem card_SL_three_two {E : Type} [Field E] [Fintype E] (hE : Fintype.card E = 2) :
     Nat.card (Matrix.SpecialLinearGroup (Fin 3) E) = 168 := by
   rw [Matrix.card_SL_field 3, hE, Fin.prod_univ_three]
-  norm_num
-
-private theorem card_SL_two_four {E : Type} [Field E] [Fintype E] (hE : Fintype.card E = 4) :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) E) = 60 := by
-  rw [Matrix.card_SL_field 2, hE, Fin.prod_univ_two]
   norm_num
 
 private theorem even_of_component_alt_eight {k : Type} [Field k] [Finite k] (hk : Nat.card k = 2)
@@ -103,7 +72,7 @@ private theorem even_of_component_alt_eight {k : Type} [Field k] [Finite k] (hk 
     (eK : ↥K ⧸ Subgroup.center ↥K ≃* ↥(alternatingGroup (Fin 8))) : Even N := by
   classical
   have hpk : (3 : k) ≠ 0 := by
-    rw [show (3 : k) = 2 + 1 by norm_num, two_eq_zero_of_card_two hk, zero_add]
+    rw [show (3 : k) = 2 + 1 by norm_num, HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two hk, zero_add]
     exact one_ne_zero
   have hc1 : (c : k) = 1 := eq_one_of_ne_zero_of_card_two hk c.ne_zero
   have hsq := CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.squarefree_minpoly_glA hpk hA
@@ -135,7 +104,7 @@ private theorem even_of_component_alt_eight {k : Type} [Field k] [Finite k] (hk 
   obtain ⟨f, hfs, hker⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieComp.exists_surjective_ker_le_center_map_proj e
   have hcardQ := Nat.card_congr eK.toEquiv
-  rw [card_alt_eight'] at hcardQ
+  rw [card_alt8] at hcardQ
   have hcardSL := Nat.card_congr
     (CFSG.ComponentClassification.PerfectCentralQuotient.equivalence f hfs hker).toEquiv
   rw [hcardQ] at hcardSL
@@ -147,7 +116,7 @@ private theorem even_of_component_alt_eight {k : Type} [Field k] [Finite k] (hk 
     CFSG.LocalAnalysis.GLTheoremA.KD264Lie.pow_dvd_card_centerQuotient_of_surjective_specialLinear
       hm1 (by omega) hcardE f hfs hker hperf
   rw [hcardQ] at hdvd2
-  have hbound := le_six_of_pow_two_dvd hdvd2
+  have hbound := two_pow_dvd_20160 hdvd2
   rcases (show h.natDegree = 1 ∨ h.natDegree = 2 by omega) with hd1 | hd2
   ·
     have hE2 : Fintype.card (AdjoinRoot h) = 2 := by
@@ -201,7 +170,7 @@ private theorem even_of_component_alt_eight {k : Type} [Field k] [Finite k] (hk 
     rcases (show m = 2 ∨ m = 3 by omega) with rfl | rfl
     · have hE4' : Fintype.card (AdjoinRoot h) = 4 := by
         rw [Fintype.card_eq_nat_card, hE4]
-      rw [card_SL_two_four hE4'] at hle
+      rw [card_sl2_of_card_four hE4'] at hle
       norm_num at hle
     · exact CFSG.HardMathSupport.Solomon.Coordinator.false_of_projectiveSL_alt_eight hE4
         (((QuotientGroup.quotientMulEquivOfEq

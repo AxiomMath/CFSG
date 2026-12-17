@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.ElevenElevenJoin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -34,12 +37,6 @@ theorem card_le_sixteen_mul_card_inf {D E E' : Subgroup G} (hE : E ≤ D) (hE' :
   exact Nat.mul_le_mul_right _ hle
 
 omit [Finite G] in
-private theorem mem_conj_smul_iff_aux {g z : G} {Y : Subgroup G} :
-    z ∈ MulAut.conj g • Y ↔ g⁻¹ * z * g ∈ Y := by
-  rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv, MulAut.smul_def,
-    MulAut.conj_apply, inv_inv]
-
-omit [Finite G] in
 theorem card_inf_centralizer_conj_smul {D A : Subgroup G} {k : G}
     (hk : ∀ d ∈ D, k * d * k⁻¹ ∈ D) (hk' : ∀ d ∈ D, k⁻¹ * d * k ∈ D) :
     Nat.card ↥(D ⊓ Subgroup.centralizer ((MulAut.conj k • A : Subgroup G) : Set G)) =
@@ -48,7 +45,7 @@ theorem card_inf_centralizer_conj_smul {D A : Subgroup G} {k : G}
       MulAut.conj k • (D ⊓ Subgroup.centralizer (A : Set G)) := by
     ext z
     simp only [Subgroup.mem_inf, SetLike.mem_coe, Subgroup.mem_centralizer_iff,
-      mem_conj_smul_iff_aux]
+      H13.AS91.mem_conj_smul]
     constructor
     · rintro ⟨hz, hc⟩
       refine ⟨hk' z hz, fun a ha => ?_⟩
@@ -65,28 +62,6 @@ theorem card_inf_centralizer_conj_smul {D A : Subgroup G} {k : G}
           _ = z * h := by group
   rw [key]
   exact (Nat.card_congr (Subgroup.equivSMul (MulAut.conj k) _).toEquiv).symm
-
-omit [Finite G] in
-private theorem card_sup_mul_card_inf_aux {A B : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (B : Set G)) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B := by
-  have h1 := B2F.relIndex_sup_eq_of_le_normalizer' hA
-  have h2 := Subgroup.relIndex_mul_card B (A ⊔ B)
-  have h3 := Subgroup.relIndex_mul_card B A
-  have h4 : B ⊓ (A ⊔ B) = B := inf_of_le_left le_sup_right
-  rw [h4, h1] at h2
-  rw [← h2, ← h3, inf_comm]
-  ring
-
-omit [Finite G] in
-private theorem le_normalizer_of_forall_mem {Q W : Subgroup G}
-    (h : ∀ q ∈ Q, ∀ w ∈ W, q * w * q⁻¹ ∈ W) : Q ≤ Subgroup.normalizer (W : Set G) := by
-  intro q hq
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h q hq x, fun hx => ?_⟩
-  have := h q⁻¹ (Q.inv_mem hq) _ hx
-  simpa [mul_assoc] using this
 
 theorem eleven11_D_eq_mul {M V Q U L X : Subgroup G}
     (hd : Eleven11Data M V Q U L X) (h8 : Nat.card V = 8) :
@@ -158,8 +133,8 @@ theorem eleven11_D_eq_mul {M V Q U L X : Subgroup G}
     · rintro ⟨hw, hc⟩
       exact ⟨⟨eleven11_blockU_le_Q hd hw, hc⟩, hw⟩
   have hPN : Q ⊓ Subgroup.centralizer (L : Set G) ≤ Subgroup.normalizer (blockU L : Set G) :=
-    inf_le_left.trans (le_normalizer_of_forall_mem h.normal)
-  have hprod := card_sup_mul_card_inf_aux hPN
+    inf_le_left.trans (le_normalizer_of_conj h.normal)
+  have hprod := nfCard_sup_mul_card_inf hPN
   rw [hZeq, eleven11_card_blockU hd h8] at hprod
   have hZpos : 0 < Nat.card (blockZ L : Subgroup G) := Nat.card_pos
   have hPW : Nat.card ↥(Q ⊓ Subgroup.centralizer (L : Set G) ⊔ blockU L) =
@@ -179,7 +154,7 @@ theorem eleven11_exists_mul_of_mem_D {M V Q U L X : Subgroup G}
     rw [← eleven11_D_eq_mul hd h8]
     exact hdD
   have hPN : Q ⊓ Subgroup.centralizer (L : Set G) ≤ Subgroup.normalizer (blockU L : Set G) :=
-    inf_le_left.trans (le_normalizer_of_forall_mem (eleven11_transvPair hd h8).normal)
+    inf_le_left.trans (le_normalizer_of_conj (eleven11_transvPair hd h8).normal)
   rw [Subgroup.coe_mul_of_right_le_normalizer_left _ _ hPN] at hd'
   obtain ⟨w, hw, p, hp, hwp⟩ := hd'
   exact ⟨w, hw, p, hp, hwp.symm⟩
@@ -194,7 +169,7 @@ theorem eleven11_noExotic {M V Q : Subgroup G} :
   obtain ⟨t, ht, d, hdD, rfl⟩ := eleven_nine_two hd.setting hUΓ hLb hLM h78 q hq
   obtain ⟨w, hw, p, hp, rfl⟩ := eleven11_exists_mul_of_mem_D hd h8 hdD
   refine ⟨t * w, Subgroup.mem_inf.2 ⟨mul_mem (Subgroup.mem_inf.1 ht).1
-    (oTwoIn_le L (blockU_le_oTwoIn L hw)), mul_mem (Subgroup.mem_inf.1 ht).2
+    (SixThree.oTwoIn_le L (blockU_le_oTwoIn L hw)), mul_mem (Subgroup.mem_inf.1 ht).2
     (eleven11_blockU_le_Q hd hw)⟩, p, hp, by group⟩
 
 end CFSG.LocalAnalysis.WeakClosure81

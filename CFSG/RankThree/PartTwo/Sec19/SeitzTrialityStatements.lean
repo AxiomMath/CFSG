@@ -37,7 +37,7 @@ theorem seitzExcAnisotropicTrialityThreeTwo_of_inner (h : TrialityThreeInner) :
   have hfs := finite_isSimpleGroup_cat_trialityD4 hv
   have : Finite (Cat ⟨.trialityD4 q, hv⟩) := hfs.1
   have : IsSimpleGroup (Cat ⟨.trialityD4 q, hv⟩) := hfs.2
-  have hel := isElementaryAbelian_of_isElemAbelian hE
+  have hel := Open.IsElemAbelian.isElementaryAbelian hE
   rw [planeGen_iff_closure_fixUnion]
   exact h q hqp _ ⟨hv, ⟨MulEquiv.refl _⟩⟩ E hel hc
     (fun φ hφ => (hin hφ).imp fun g hg => hg.symm)
@@ -52,7 +52,7 @@ theorem seitzThreeTrialityWideTwo_of_outer (h : TrialityThreeOuter) :
   have hfs := finite_isSimpleGroup_cat_trialityD4 hv
   have : Finite (Cat ⟨.trialityD4 q, hv⟩) := hfs.1
   have : IsSimpleGroup (Cat ⟨.trialityD4 q, hv⟩) := hfs.2
-  have hel := isElementaryAbelian_of_isElemAbelian hE
+  have hel := Open.IsElemAbelian.isElementaryAbelian hE
   have hr2 : RankLE2 3 (Cat ⟨.trialityD4 q, hv⟩) :=
     CFSG.HardMathSupport.Timmesfeld.CrossChar.rankLE2_three_cat_trialityD4 q hv (by omega)
   rcases hcase with ⟨hout, -⟩ | ⟨-, hnr⟩

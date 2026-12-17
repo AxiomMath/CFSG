@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporMcL9Local
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporNineKit
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporJ3_9CoverGroup
 public import CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRestMcL
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -29,9 +31,9 @@ theorem item434Spor_McL_9Cover :
   have : IsSimpleGroup (layer G ⧸ Subgroup.center (layer G)) := hc.isQuasisimple.2.1
   have : IsSimpleGroup mclP := e.symm.isSimpleGroup
   have hcen : Subgroup.center mclP = ⊥ :=
-    Item434Spor.center_eq_bot_of_simple (by rw [CFSG.Sporadic.Schreier.card_mclP]; norm_num)
+    EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by rw [CFSG.Sporadic.Schreier.card_mclP]; norm_num)
   have hout : ¬ 3 ∣ Nat.card (Outer mclP) :=
-    Item434Spor.not_three_dvd_card_outer_of_le_two CFSG.Sporadic.SmallOddCore.mcl_outer_card_le
+    not_three_dvd_card_outer_of_le_two CFSG.Sporadic.SmallOddCore.mcl_outer_card_le
   have hZ3 : Nat.card (Subgroup.center (layer G)) = 3 := by
     have hdvd : Nat.card (Subgroup.center (layer G)) ∣ 3 :=
       CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRest.card_center_dvd_three_of_McL
@@ -46,16 +48,16 @@ theorem item434Spor_McL_9Cover :
     rw [h9'] at h1
     omega
   have h9' : Nat.card (A.map (quotConj e)) = 9 := by
-    rw [Item434Spor.card_map_quotConj hc e]
+    rw [Item434Cover.card_map_quotConj_eq hc e]
     exact h9
   set P := (A.map (quotConj e)).comap (MulAut.conj : mclP →* MulAut mclP) with hP
   have hPmap : P.map MulAut.conj = A.map (quotConj e) :=
     Item434Kit.map_comap_conj_eq hc e hout
-  have hinj := Item434Kit.conj_injective_of_center_eq_bot hcen
+  have hinj := conj_injective_of_center_bot hcen
   have hP9 : Nat.card P = 9 := by
     rw [← Subgroup.card_map_of_injective hinj, hPmap, h9']
   have hPe : CFSG.Assembly.IsElemAbelian 3 P :=
-    Item434Kit.isElemAbelian_of_map_injective hinj
+    HardMathSupport.Dickson.I271.isElemAbelian_of_map_injective' hinj
       (hPmap ▸ Item434Kit.isElemAbelian_map_quotConj hc e)
   have hZexp : ∀ z ∈ (layerQuot e).ker, z ^ 3 = 1 := by
     intro z hz

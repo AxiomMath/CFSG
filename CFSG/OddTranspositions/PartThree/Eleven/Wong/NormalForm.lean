@@ -5,15 +5,14 @@ public import Mathlib.GroupTheory.Commutator.Basic
 import CFSG.OddTranspositions.PartThree.Eleven.Wong.Basic
 import CFSG.OddTranspositions.PartThree.Eleven.Wong.CentralProduct
 import CFSG.ClassicalInvolution.SL2Facts
-import CFSG.HardMathSupport.Foote.Proving.SLFiveCard
 import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
 namespace CFSG.OddTranspositions.PartThree.Wong
 
 open Subgroup
-open CFSG.HardMathSupport.Foote.Proving (card_SL_two_five)
 
 variable {G : Type} [Group G] {t : G} {L₁ L₂ : Subgroup G}
 
@@ -40,7 +39,7 @@ theorem WongHyp.exists_embedding_left (h : WongHyp t L₁ L₂) :
 
 theorem WongHyp.exists_mem_centralizer_notMem (h : WongHyp t L₁ L₂) :
     ∃ n ∈ centralizer ({t} : Set G), n ∉ L₁ ⊔ L₂ := by
-  refine IsConcreteLE.not_le_iff_exists.mp fun hle => ?_
+  refine not_le_iff_exists_mem_notMem.mp fun hle => ?_
   have h1 := relIndex_eq_one.mpr hle
   rw [h.relIndex_eq] at h1
   exact absurd h1 (by norm_num)
@@ -122,19 +121,19 @@ theorem WongHyp.eq_or_eq_of_normal [Finite G] (h : WongHyp t L₁ L₂) {M : Sub
   obtain ⟨j₂, hj₂, hr₂⟩ := h.symm.exists_embedding_left
   have hc₁ : Nat.card L₁ = 120 := by
     obtain ⟨e⟩ := h.equiv₁
-    rw [Nat.card_congr e.toEquiv, card_SL_two_five]
+    rw [Nat.card_congr e.toEquiv, card_sl2_five]
   have hc₂ : Nat.card L₂ = 120 := by
     obtain ⟨e⟩ := h.equiv₂
-    rw [Nat.card_congr e.toEquiv, card_SL_two_five]
+    rw [Nat.card_congr e.toEquiv, card_sl2_five]
   have htt : t ∈ L₁ ⊓ L₂ := by rw [h.inf_eq]; exact mem_zpowers t
   have ht₁ : t ∈ j₁.range := by rw [hr₁]; exact htt.1
   have ht₂ : t ∈ j₂.range := by rw [hr₂]; exact htt.2
   rcases le_or_inf_le_of_conj_mem (i := j₁) (R := M) fun x m hm =>
-      hM _ (mem_sup_left (by rw [← hr₁]; exact ⟨x, rfl⟩)) m hm with h₁ | h₁
+      hM _ (Subgroup.mem_sup_left (by rw [← hr₁]; exact ⟨x, rfl⟩)) m hm with h₁ | h₁
   · rw [hr₁] at h₁
     exact Or.inl (eq_of_le_of_card_ge h₁ (hcard.trans hc₁.symm).le).symm
   rcases le_or_inf_le_of_conj_mem (i := j₂) (R := M) fun x m hm =>
-      hM _ (mem_sup_right (by rw [← hr₂]; exact ⟨x, rfl⟩)) m hm with h₂ | h₂
+      hM _ (Subgroup.mem_sup_right (by rw [← hr₂]; exact ⟨x, rfl⟩)) m hm with h₂ | h₂
   · rw [hr₂] at h₂
     exact Or.inr (eq_of_le_of_card_ge h₂ (hcard.trans hc₂.symm).le).symm
   rw [hr₁, ← eq_apply_neg_one hj₁ h.orderOf_t ht₁] at h₁
@@ -159,7 +158,7 @@ theorem WongHyp.map_conj_eq_or_eq [Finite G] (h : WongHyp t L₁ L₂) {n : G}
   refine h.eq_or_eq_of_normal ?_ ?_ (by rw [← map_commutator, commutator_eq_self]) ?_
   · rintro _ ⟨a, ha, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    exact (hK a).mp (mem_sup_left ha)
+    exact (hK a).mp (Subgroup.mem_sup_left ha)
   · rintro k hk _ ⟨a, ha, rfl⟩
     have hk' : n⁻¹ * k * n ∈ L₁ ⊔ L₂ := by
       rw [hK, show n * (n⁻¹ * k * n) * n⁻¹ = k by group]
@@ -168,7 +167,7 @@ theorem WongHyp.map_conj_eq_or_eq [Finite G] (h : WongHyp t L₁ L₂) {n : G}
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     group
   · rw [card_map_of_injective (f := (MulAut.conj n).toMonoidHom) (MulAut.conj n).injective,
-      Nat.card_congr e₁.toEquiv, card_SL_two_five]
+      Nat.card_congr e₁.toEquiv, card_sl2_five]
 
 theorem WongHyp.map_conj_inv_eq [Finite G] (h : WongHyp t L₁ L₂) {n : G}
     (hn : n ∈ centralizer ({t} : Set G)) :
@@ -180,7 +179,7 @@ theorem WongHyp.map_conj_inv_eq [Finite G] (h : WongHyp t L₁ L₂) {n : G}
     have h2 := congrArg (fun H : Subgroup G => Nat.card H) h.inf_eq
     obtain ⟨e⟩ := h.equiv₂
     simp only [he, inf_idem, Nat.card_zpowers, h.orderOf_t] at h2
-    rw [Nat.card_congr e.toEquiv, card_SL_two_five] at h2
+    rw [Nat.card_congr e.toEquiv, card_sl2_five] at h2
     omega
   have hinj := map_injective (f := (MulAut.conj n⁻¹).toMonoidHom) (MulAut.conj n⁻¹).injective
   rcases h.map_conj_eq_or_eq (inv_mem hn) with h₁ | h₁ <;>
@@ -243,7 +242,7 @@ theorem WongHyp.sq_eq_one_or_eq_of_conj [Finite G] (h : WongHyp t L₁ L₂) {i�
   have hmem : n ^ 2 ∈ (L₁ ⊔ L₂) ⊓ centralizer ((L₁ ⊔ L₂ : Subgroup G) : Set G) :=
     ⟨h.sq_mem_sup hn, mem_centralizer_iff.mpr fun k hk => mem_centralizer_singleton_iff.mp (hle hk)⟩
   rw [h.sup_inf_centralizer] at hmem
-  exact (mem_zpowers_of_orderOf_eq_two h.orderOf_t).mp hmem
+  exact (ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two h.orderOf_t).mp hmem
 
 theorem WongHyp.sq_mul_inv_eq (h : WongHyp t L₁ L₂) {n₀ a b : G} (ha : a ∈ L₁) (hb : b ∈ L₂)
     (hab : a * b = n₀ ^ 2) (hc₁ : ∀ x ∈ L₁, n₀⁻¹ * x * n₀ ∈ L₂)
@@ -264,7 +263,7 @@ theorem WongHyp.sq_mul_inv_eq (h : WongHyp t L₁ L₂) {n₀ a b : G} (ha : a �
     exact mul_mem (mul_mem ha (hc₂ _ h₂)) (inv_mem ha)
   have hmem : (n₀ * a⁻¹) ^ 2 ∈ L₁ ⊓ L₂ := ⟨h₁, h₂⟩
   rw [h.inf_eq] at hmem
-  exact (mem_zpowers_of_orderOf_eq_two h.orderOf_t).mp hmem
+  exact (ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two h.orderOf_t).mp hmem
 
 private abbrev NormalFormConcl (s : G) (M₁ M₂ : Subgroup G) : Prop :=
   ∃ (i₁ i₂ : SL5 →* G) (n : G), Function.Injective i₁ ∧ Function.Injective i₂ ∧
@@ -290,7 +289,7 @@ private theorem WongHyp.exists_normalForm_of_map_eq [Finite G] (h : WongHyp t L�
   obtain ⟨g₂, hg₂⟩ := exists_conj_eq_or hj₂ fun x => by
     rw [hr₂]; exact conj_inv_mem_of_map_eq hm₂ (hmem₂ x)
   have hgK : j₁ g₁ * j₂ g₂ ∈ L₁ ⊔ L₂ :=
-    mul_mem (mem_sup_left (hmem₁ g₁)) (mem_sup_right (hmem₂ g₂))
+    mul_mem (Subgroup.mem_sup_left (hmem₁ g₁)) (Subgroup.mem_sup_right (hmem₂ g₂))
   have hn : n₀ * j₁ g₁ * j₂ g₂ ∈ centralizer ({t} : Set G) := by
     rw [mul_assoc]
     exact mul_mem hn₀ (h.sup_le_centralizer hgK)
@@ -328,9 +327,9 @@ private theorem WongHyp.exists_normalForm_of_swap [Finite G] (h : WongHyp t L₁
   have hmem : ∀ x, j₁ x ∈ L₁ := fun x => by rw [← hr₁]; exact ⟨x, rfl⟩
   obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_eq_of_commute h.commute (h.sq_mem_sup hn₀)
   have hn : n₀ * a⁻¹ ∈ centralizer ({t} : Set G) :=
-    mul_mem hn₀ (inv_mem (h.sup_le_centralizer (mem_sup_left ha)))
+    mul_mem hn₀ (inv_mem (h.sup_le_centralizer (Subgroup.mem_sup_left ha)))
   have hnK : n₀ * a⁻¹ ∉ L₁ ⊔ L₂ := fun hK => hn₀K (by
-    have := mul_mem hK (mem_sup_left ha : a ∈ L₁ ⊔ L₂)
+    have := mul_mem hK (Subgroup.mem_sup_left ha : a ∈ L₁ ⊔ L₂)
     rwa [inv_mul_cancel_right] at this)
   have hsq := h.sq_mul_inv_eq ha hb hab (fun _ => conj_inv_mem_of_map_eq hm₁)
     (fun _ => conj_inv_mem_of_map_eq hm₂)

@@ -6,21 +6,14 @@ import CFSG.LocalAnalysis.SectionRank.QTK.EvenBlocks3
 import CFSG.RankThree.PartTwo.Census.Classical.EvenPrimes
 import CFSG.Adapters.ProjectiveSpecialLinear
 import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.SectionRank.QTK
 
 open CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial
-
-theorem three_dvd_two_pow_add_one {f : ℕ} (hf : Odd f) : 3 ∣ 2 ^ f + 1 := by
-  obtain ⟨k, rfl⟩ := hf
-  have h4 : 4 ^ k % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  rw [Nat.dvd_iff_mod_eq_zero, pow_succ, pow_mul]
-  norm_num
-  omega
 
 theorem exists_prime_ne_five_dvd_two_pow_add_one {f : ℕ} (hf : 1 ≤ f) (hf2 : f ≠ 2) :
     ∃ r, r.Prime ∧ r ≠ 2 ∧ r ≠ 5 ∧ r ∣ 2 ^ f + 1 := by
@@ -47,7 +40,7 @@ theorem qtkSimpleList_of_psl_even {S : Type} [Group S] [Finite S] {n f : ℕ}
     · subst hf1
       exact Or.inr (Or.inr (Or.inr (Or.inl (Or.inl ⟨n, h45, hm⟩))))
     · obtain ⟨r, hr, hr2, -, hrd⟩ :=
-        CFSG.RankThree.PartTwo.Census.exists_prime_ne_five_dvd_two_pow_sub_one (f := f) (by omega)
+        exists_prime_ne_five_dvd_two_pow_sub_one (f := f) (by omega)
       refine absurd hQT (not_evenRank_le_two_of_localRank e' hr hr2
         (CFSG.RankThree.PartTwo.Census.le_localRank_PSL_torus (m := 3) hr
           (by rw [Nat.card_units, hK]; exact hrd) (by omega) (by omega) ?_))
@@ -80,7 +73,7 @@ theorem qtkSimpleList_of_psu_even {S : Type} [Group S] [Finite S] {n f : ℕ}
         (CFSG.RankThree.PartTwo.Census.le_localRank_statedSU_torus hU (k := 2) hr hrd
           (by norm_num) (Or.inr fun h => hr5 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_five).1 h))))
   · obtain ⟨r, hr, hr2, hrd⟩ :=
-      CFSG.RankThree.PartTwo.Census.exists_odd_prime_dvd_two_pow_add_one hf
+      StandardType.ggK1Dl_odd_prime_dvd hf
     exact absurd hQT (not_evenRank_le_two_of_localRank e hr hr2
       (CFSG.RankThree.PartTwo.Census.le_localRank_statedSU_torus hU (k := 2) hr hrd (by omega)
         (Or.inl (by omega))))

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Chev2SporFive
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 
 public section
 
@@ -30,7 +32,7 @@ theorem crow_Fi22_five (hOut : SporadicOuterLeTwo) (hbr : SporadicBridges) :
     (Nat.card_congr e.toEquiv).symm.trans CFSG.Sporadic.Fi22.card_Fi22
   have hpr : ¬ (Nat.card ↥fi22P).Prime := by rw [hc]; norm_num
   have hnc : ∃ a c : ↥fi22P, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥fi22P _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥fi22P _ hfin hs hpr
   have b : ↥fi22P ≃* (TauCeti.CFSGIndex.sporadic .Fi22).Group := e.symm.trans (hbr .Fi22).some
   have hlines := lines_of_eq hlinesSet
   have hlineQ : ∀ i, Subgroup.zpowers (fi22FiveLine i) ≤ fi22FiveQ ∧
@@ -58,7 +60,7 @@ theorem crow_Fi22_five (hOut : SporadicOuterLeTwo) (hbr : SporadicBridges) :
     exact ccompOK_of_normal_record Nat.prime_five le_rfl (hmem i) hCP hDC hDn hDs hDnab hDP
       hcentP (orderOf_fi22FiveLine i) (gLAPPrimeCoreOf_fi22FiveLine_eq_bot i)
       (by rw [hDcard]; norm_num) (ctypeOK_A5 (Or.inr rfl)
-        (@CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty _ _
+        (@QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty _ _
           hDfin hDs hDcard).some)
   exact @crow_of_model .Fi22 5 ↥fi22P _ hfin hs hOut b hnc
     (@ccompOK_of_lines 3510 5 Nat.prime_five fi22P fi22FiveQ hQP
@@ -90,7 +92,7 @@ theorem crow_Suz_five (hOut : SporadicOuterLeTwo) (hbr : SporadicBridges)
     (Nat.card_congr e.toEquiv).symm.trans CFSG.Sporadic.Suz.card_Suz
   have hpr : ¬ (Nat.card ↥suzM).Prime := by rw [hc]; norm_num
   have hnc : ∃ a c : ↥suzM, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥suzM _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥suzM _ hfin hs hpr
   have b : ↥suzM ≃* (TauCeti.CFSGIndex.sporadic .Suz).Group := e.symm.trans (hbr .Suz).some
   have hlines := lines_of_eq hlinesSet
   have hlineQ : ∀ i, Subgroup.zpowers (suzFiveLine i) ≤ suzFiveQ ∧

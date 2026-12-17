@@ -49,9 +49,9 @@ theorem exists_conj_seven {s : G} (hs : s ∈ M.S0) (hs1 : s ≠ 1) {Y : Subgrou
     rw [Subgroup.zpowers_le]
     exact ⟨M.cel.2, mem_Cen.mpr (M.mem_S0.mp hs).2⟩
   have hc1 : Nat.card (Y.subgroupOf CL) = 7 ^ (Nat.card CL).factorization 7 := by
-    rw [card_subgroupOf_of_le hY, hY7, hfac, pow_one]
+    rw [GH74.GLS.TwoThin.card_subgroupOf_eq hY, hY7, hfac, pow_one]
   have hc2 : Nat.card (M.B7.subgroupOf CL) = 7 ^ (Nat.card CL).factorization 7 := by
-    rw [card_subgroupOf_of_le hB7, M.card_B7, hfac, pow_one]
+    rw [GH74.GLS.TwoThin.card_subgroupOf_eq hB7, M.card_B7, hfac, pow_one]
   let P1 : Sylow 7 CL := Sylow.ofCard _ hc1
   let P2 : Sylow 7 CL := Sylow.ofCard _ hc2
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq CL P2 P1
@@ -212,7 +212,7 @@ theorem Ls_eq_L0G_and_sz
       have hxN : x ∈ Subgroup.normalizer ((Q : Subgroup L0) : Set L0) :=
         (Subgroup.mem_inf.mp hx).1
       rw [M.one.eq_normalizer]
-      refine mem_normalizer_of_conj_mem fun v hv => ?_
+      refine A4.mem_normalizer_of_conj_mem fun v hv => ?_
       by_cases hv1 : v = 1
       · subst hv1; simp
       have hvQ : (⟨⟨v, hVLs v hv⟩, hVL0 v hv⟩ : L0) ∈ (Q : Subgroup L0) :=
@@ -287,7 +287,7 @@ theorem Ls_eq_L0G_and_sz
     obtain ⟨a, ha, l, hl, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp hy
     have haL : ((a : X) : G) ∈ M.L := by
       rw [M.one.eq_normalizer]
-      refine mem_normalizer_of_conj_mem fun v hv => ?_
+      refine A4.mem_normalizer_of_conj_mem fun v hv => ?_
       by_cases hv1 : v = 1
       · subst hv1; simp
       have hvQ : (⟨⟨v, hVLs v hv⟩, hVL0 v hv⟩ : L0) ∈ (Q : Subgroup L0) :=

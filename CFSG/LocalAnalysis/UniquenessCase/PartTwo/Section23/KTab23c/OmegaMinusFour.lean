@@ -3,6 +3,7 @@ module
 public import CFSG.Open.StatedDefs
 import CFSG.GroupTheory.CoprimeActionSupport.SemiregularFiniteSetCardDivisibility
 import CFSG.Quasithin.Background.Harris.L2.OmegaMinusCoord
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -196,28 +197,11 @@ private noncomputable def conicEquiv [CharP K 2] (b c : K) (hb : b ≠ 0)
     (fun p => Subtype.ext (conicInvK_toK b c hb hirr p.2))
     (fun o => conicToK_invK b c hb hirr o)
 
-theorem ne_zero_of_irreducible_quadratic [Finite K] [CharP K 2] {b c : K}
-    (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) : b ≠ 0 := by
-  intro hb
-  subst hb
-  have hsurj : Function.Surjective fun s : K => s ^ 2 := by
-    rw [← Finite.injective_iff_surjective]
-    intro a b hab
-    change a ^ 2 = b ^ 2 at hab
-    have h : (a + b) ^ 2 = 0 := by
-      rw [add_sq, hab]
-      ring_nf
-      simp [CharTwo.two_eq_zero]
-    exact CharTwo.add_eq_zero.mp (sq_eq_zero_iff.mp h)
-  obtain ⟨s, hs⟩ := hsurj c
-  change s ^ 2 = c at hs
-  exact hirr s (by rw [zero_mul, add_zero, hs, CharTwo.add_self_eq_zero])
-
 theorem card_perp_quad_eq_one [Finite K] [CharP K 2] {b c : K}
     (hirr : ∀ s : K, s ^ 2 + b * s + c ≠ 0) :
     Nat.card {w : ιM → K // w (Sum.inr (Sum.inl 0)) = 0 ∧ StatedQuadMinus 2 K b c w = 1} =
       Nat.card K * (Nat.card K + 1) := by
-  have hb : b ≠ 0 := ne_zero_of_irreducible_quadratic hirr
+  have hb : b ≠ 0 := ne_zero_of_irr hirr
   have hconic : Nat.card {p : K × K // conicN b c p = 1} = Nat.card (Option K) :=
     Nat.card_congr (conicEquiv b c hb hirr)
   have hperp : Nat.card {w : ιM → K // w (Sum.inr (Sum.inl 0)) = 0 ∧
@@ -330,7 +314,7 @@ theorem card_dvd_of_odd_of_fix [Finite K] [CharP K 2] {b c : K}
     (hodd : Odd (Nat.card ↥E)) (hfix : ∀ g ∈ E, (g : Matrix ιM ιM K) *ᵥ e1M K = e1M K) :
     Nat.card ↥E ∣ Nat.card K + 1 := by
   classical
-  have hb : b ≠ 0 := ne_zero_of_irreducible_quadratic hirr
+  have hb : b ≠ 0 := ne_zero_of_irr hirr
   let X := {w : ιM → K // w (Sum.inr (Sum.inl 0)) = 0 ∧ StatedQuadMinus 2 K b c w = 1}
   have hcardX : Nat.card X = Nat.card K * (Nat.card K + 1) := card_perp_quad_eq_one hirr
   have hy0 : ∀ (g : ↥E) (w : X),

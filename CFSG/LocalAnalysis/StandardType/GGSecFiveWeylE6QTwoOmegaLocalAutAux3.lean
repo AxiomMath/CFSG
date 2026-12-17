@@ -117,7 +117,7 @@ theorem Ebar_selfCent {Bs L : Subgroup G} {x : G}
         exact hg3
       exact (show Commute ((l : ↥L) ^ 3) e from
         (Subgroup.mem_center_iff.mp hc e).symm).commutator_eq
-    have h2 := CFSG.LocalAnalysis.ComponentInitial.commutatorElement_pow_left_of_mem_center
+    have h2 := commutatorElement_pow_left_of_mem_center
       (x := l) (y := e) (hZL e he) 3
     have h3 : ⁅l, e⁆ ^ 3 = 1 := by rw [← h2]; exact h1
     have hz := hZL e he

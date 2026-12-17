@@ -72,35 +72,4 @@ theorem false_of_orderOf_nine_of_card_nine {Q : Type*} [Group Q] [Finite Q] {m :
   rw [hg] at h6
   omega
 
-theorem centralizer_singleton_le_normalizer_zpowers {X : Type} [Group X] (l : X) :
-    Subgroup.centralizer ({l} : Set X) ≤ Subgroup.normalizer (Subgroup.zpowers l : Set X) := by
-  have h : Subgroup.centralizer ({l} : Set X) =
-      Subgroup.centralizer (Subgroup.zpowers l : Set X) := by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  rw [h]
-  exact Subgroup.centralizer_le_normalizer _
-
-theorem card_centralizer_singleton_eq_of_isConj {G : Type*} [Group G] {a b : G} (h : IsConj a b) :
-    Nat.card (Subgroup.centralizer ({a} : Set G)) =
-      Nat.card (Subgroup.centralizer ({b} : Set G)) := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  refine Nat.card_congr (Equiv.subtypeEquiv (MulAut.conj c).toEquiv fun x => ?_)
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
-  simp only [MulEquiv.toEquiv_eq_coe, MulEquiv.coe_toEquiv, MulAut.conj_apply]
-  rw [← hc]
-  constructor
-  · intro hx
-    calc c * x * c⁻¹ * (c * a * c⁻¹) = c * (x * a) * c⁻¹ := by group
-      _ = c * (a * x) * c⁻¹ := by rw [hx]
-      _ = c * a * c⁻¹ * (c * x * c⁻¹) := by group
-  · intro hx
-    have : c * (x * a) * c⁻¹ = c * (a * x) * c⁻¹ := by
-      calc c * (x * a) * c⁻¹ = c * x * c⁻¹ * (c * a * c⁻¹) := by group
-        _ = c * a * c⁻¹ * (c * x * c⁻¹) := hx
-        _ = c * (a * x) * c⁻¹ := by group
-    have h3 : x * a = c⁻¹ * (c * (x * a) * c⁻¹) * c := by group
-    have h4 : a * x = c⁻¹ * (c * (a * x) * c⁻¹) * c := by group
-    show x * a = a * x
-    rw [h3, h4, this]
-
 end CFSG.Quasithin

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec3Defs
 public import CFSG.RankThree.GF2n.Stroth80.Sec33
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -266,7 +267,7 @@ theorem Ctx.card_sup_Z (hc : Ctx M Q Z B) :
     refine Subgroup.mem_normalizer_fintype fun h hh => ?_
     have := hc.hyp.toHyp79.V_central hz (hc.le hh)
     rwa [this, mul_inv_cancel_right]
-  have h := card_sup_mul_card_inf_of_le_normalizer hEN
+  have h := GroupTheory.card_sup_mul_card_inf_of_normalizes hEN
   rw [inf_comm, hc.inf_eq_bot, Subgroup.card_bot, mul_one] at h
   exact h
 
@@ -317,7 +318,7 @@ theorem Ctx.weaklyClosed_of_3_4 (hc : Ctx M Q Z B) {n : ℕ} (hw : Width Q Z n) 
   have hZB : (conjSubgroup m B ⊔ Z : Subgroup G) = B ⊔ Z := by
     have hle1 : (B ⊔ Z : Subgroup G) ≤ conjSubgroup m B ⊔ Z := sup_le hBle' le_sup_right
     exact (Subgroup.eq_of_le_of_card_ge hle1 (by
-      rw [hc'.card_sup_Z, hc.card_sup_Z, card_conjSubgroup])).symm
+      rw [hc'.card_sup_Z, hc.card_sup_Z, natCard_conjSubgroup])).symm
   have hB'le : conjSubgroup m B ≤ Z ⊔ B := by
     rw [sup_comm, ← hZB]
     exact le_sup_left
@@ -325,7 +326,7 @@ theorem Ctx.weaklyClosed_of_3_4 (hc : Ctx M Q Z B) {n : ℕ} (hw : Width Q Z n) 
   have hpL : p ∈ LB M Q B := Subgroup.mem_sup_left hp
   have hpM : p ∈ M := hc.hyp.Q_normal.1 hp
   have hLp : conjSubgroup p (LB M Q B) = LB M Q B :=
-    conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hpL)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hpL)
   rw [← hc.LB_conj hm, ← hpB, hc.LB_conj hpM, hLp]
 
 theorem stroth_3_5_of_3_3_3_4 (hc : Ctx M Q Z B) {n : ℕ} (hw : Width Q Z n) (hn : 2 < n)
@@ -365,7 +366,7 @@ theorem Ctx.mem_normalizer_LB_iff (hc : Ctx M Q Z B)
     exact this
   · intro haV
     have hc' := hc.conj_of_mem haM
-    have hVa : conjSubgroup a (B ⊔ Z : Subgroup G) = B ⊔ Z := conjSubgroup_eq_self_iff.mpr haV
+    have hVa : conjSubgroup a (B ⊔ Z : Subgroup G) = B ⊔ Z := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr haV
     have hle : conjSubgroup a B ≤ Z ⊔ B := by
       have h1 : conjSubgroup a B ≤ conjSubgroup a (B ⊔ Z : Subgroup G) :=
         Subgroup.map_mono le_sup_left
@@ -375,8 +376,8 @@ theorem Ctx.mem_normalizer_LB_iff (hc : Ctx M Q Z B)
     have hpL : p ∈ LB M Q B := Subgroup.mem_sup_left hp
     have hpM : p ∈ M := hc.hyp.Q_normal.1 hp
     have hLp : conjSubgroup p (LB M Q B) = LB M Q B :=
-      conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hpL)
-    refine conjSubgroup_eq_self_iff.mp ?_
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hpL)
+    refine LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp ?_
     rw [← hc.LB_conj haM, ← hpB, hc.LB_conj hpM, hLp]
 
 @[expose] def Conc34' (M Q Z B : Subgroup G) : Prop :=
@@ -410,7 +411,7 @@ theorem Ctx.conc34_of_star (hc : Ctx M Q Z B) (h : Conc34' M Q Z B) : Conc34 M Q
     have h7 : n * ⁅n⁻¹ * y' * n, x⁆ * n⁻¹ ∈ (Z ⊔ B : Subgroup G) := by
       have : n * ⁅n⁻¹ * y' * n, x⁆ * n⁻¹ ∈ conjSubgroup n (B ⊔ Z : Subgroup G) :=
         ⟨_, h5, by show (MulAut.conj n) _ = _; rw [MulAut.conj_apply]⟩
-      rwa [conjSubgroup_sup', h3, h4] at this
+      rwa [Tim77.conjSubgroup_sup_t77, h3, h4] at this
     have h8 : ⁅n * x * n⁻¹, y'⁆ = ⁅y', n * x * n⁻¹⁆⁻¹ := (commutatorElement_inv _ _).symm
     rw [h8, h6]
     exact (B ⊔ Z : Subgroup G).inv_mem (by rwa [sup_comm] at h7))
@@ -418,5 +419,41 @@ theorem Ctx.conc34_of_star (hc : Ctx M Q Z B) (h : Conc34' M Q Z B) : Conc34 M Q
     rw [mem_conjSubgroup]
     simpa [mul_assoc] using hstar
   rwa [hQ'] at hxQB
+
+end CFSG.RankThree.GF2n.Stroth80
+
+end
+
+namespace CFSG.RankThree.GF2n.Smith81.Sec117
+open CFSG
+open CFSG.RankThree.GF2n
+open CFSG.RankThree.GF2n.Stroth80
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {M : Subgroup G} {Q : Subgroup G} {Z : Subgroup G}
+
+public theorem _root_.CFSG.RankThree.GF2n.Stroth80.isPGroup_LB_two {A : Subgroup G} (hc : Ctx M Q Z A) : IsPGroup 2 (LB M Q A) := by
+  intro l
+  have h2 : (l : G) ^ 2 ∈ Q := hc.sq_mem_Q_of_mem_LB l.2
+  obtain ⟨k, hk⟩ := Stroth80.isPGroup_Q hc.hyp ⟨_, h2⟩
+  refine ⟨k + 1, Subtype.ext ?_⟩
+  have := congrArg Subtype.val hk
+  simp only [Subgroup.coe_pow, Subgroup.coe_one] at this ⊢
+  rw [pow_succ', pow_mul]
+  exact this
+
+end CFSG.RankThree.GF2n.Smith81.Sec117
+
+namespace CFSG.RankThree.GF2n.Stroth80
+open CFSG
+open CFSG.CGT.Timmesfeld75
+open scoped commutatorElement Matrix
+variable {G : Type} [Group G] {M : Subgroup G} {Q : Subgroup G} {Z : Subgroup G} {B : Subgroup G} [(Q.subgroupOf M).Normal] [Finite G]
+
+omit [(Q.subgroupOf M).Normal] in
+omit [Finite G] in
+public theorem _root_.CFSG.RankThree.GF2n.Stroth80.Ctx.Lgen_le_M (hc : Ctx M Q Z B) : Lgen M (LB M Q B) ≤ M := by
+  refine iSup₂_le fun m hm => ?_
+  calc conjSubgroup m (LB M Q B) ≤ conjSubgroup m M := Subgroup.map_mono hc.LB_le_M
+    _ = M := hc.conj_M_eq hm
 
 end CFSG.RankThree.GF2n.Stroth80

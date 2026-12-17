@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.K159G.Transfer
 public import CFSG.RankThree.PartOne.K159.CompGenFive
 public import CFSG.RankThree.PartOne.U5E.Refl
 public import CFSG.RankThree.PartOne.K159G.FrameLayer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -43,7 +44,7 @@ theorem map_subgroupOf_eq_planeP (Z : ZetaData (u5FieldData f hf) p)
       Z.par P (genVec p k l) = MulAut.congr (u5Equiv f hf) (U5Act I e ⟨b, hb⟩)) :
     (K.subgroupOf I).map (twistMap I hf e P) = planeP (u5FieldData f hf) k l hkl := by
   obtain ⟨hqs, hcen⟩ := S13K.isQuasisimple_and_center_of_model_psl_two hmod
-  refine map_eq_planeP Z hkl (commutator_subgroupOf_eq hKI (Subgroup.isPerfect_iff.1 hqs.1)) ?_ ?_ ?_
+  refine map_eq_planeP Z hkl (commutator_subgroupOf_self hKI (Subgroup.isPerfect_iff.1 hqs.1)) ?_ ?_ ?_
   · obtain ⟨b, hb, hbc, hpar⟩ := hB
     intro y hy
     exact fix_modelTwist I hf e Z P _ hb hpar (hbc (y : G) hy)
@@ -156,7 +157,7 @@ theorem kfCompGenFive_of (hAt : KFU5At) (hEin : U5EInndiag) : KFCompGenFive := b
   have hQC : Q ≤ lieGenerated p E ⊓ Subgroup.centralizer ({e₀} : Set G) := hQle
   have hQI : Q ≤ lieGenerated p E := hQle.trans inf_le_left
   have hQp : ⁅Q, Q⁆ = Q := commutator_eq_of_subgroupOf hQC (Subgroup.isPerfect_iff.1 hQc.1.1)
-  have hQip := commutator_subgroupOf_eq hQI hQp
+  have hQip := commutator_subgroupOf_self hQI hQp
   have hfixQ : ∀ y ∈ Q.subgroupOf (lieGenerated p E),
       primeFormConjHom (u5FieldData f hf) (idGram (GaloisField 2 (2 * f)) 5) (fd.Z.dgU a)
           (twistMap (lieGenerated p E) hf e fd.P y) =

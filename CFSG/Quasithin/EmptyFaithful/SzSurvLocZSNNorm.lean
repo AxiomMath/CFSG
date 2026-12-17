@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Recognition.SzR1MNUNorm
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -29,7 +33,7 @@ theorem mem_of_central_involution_of_commutator
     hPgen.ge.trans (sup_le hSH (Subgroup.zpowers_le.mpr haH))
   have hconj : ∀ s ∈ S, s * a * s⁻¹ ∈ Q ⊔ Subgroup.zpowers a := fun s hs =>
     Norm.conj_mem_sup_zpowers hSP hQS hS3 hQ2 hS2 hQn haP ha3 hs
-  have ha2 : a * a = a⁻¹ := eq_inv_of_mul_eq_one_left (Norm.cube_eq_one ha3)
+  have ha2 : a * a = a⁻¹ := eq_inv_of_mul_eq_one_left (mul_self_mul_self_eq_one ha3)
   obtain ⟨v, hv⟩ : ∃ v : G, v = a * u * a⁻¹ := ⟨_, rfl⟩
   obtain ⟨w, hw⟩ : ∃ w : G, w = a⁻¹ * u * a := ⟨_, rfl⟩
   have hvA : v ∈ A := by
@@ -64,14 +68,14 @@ theorem mem_of_central_involution_of_commutator
     Norm.conj_prod_swap hvw (hsu s hs) (hswap s hs)
   have hnA : u * v * w ∈ A := A.mul_mem (A.mul_mem huA hvA) hwA
   have hnS : u * v * w ∈ S := hAS hnA
-  have hnn : u * v * w * (u * v * w) = 1 := Norm.prod_mul_self hu2 hv2 hw2 hyv hyw hvw
+  have hnn : u * v * w * (u * v * w) = 1 := prod_mul_self hu2 hv2 hw2 hyv hyw hvw
   have hPn : P ≤ Subgroup.normalizer ((Subgroup.zpowers (u * v * w) : Subgroup G) : Set G) :=
-    hgen _ (fun s hs => Norm.mem_normalizer_zpowers (Norm.comm_of_conj_eq (hn_s s hs)))
-      (Norm.mem_normalizer_zpowers (Norm.comm_of_conj_eq hn_a))
+    hgen _ (fun s hs => kdc_mem_normalizer_zpowers (LocalAnalysis.AGL81TheoremCD.Section8.commute_of_conj_eq_self (hn_s s hs)))
+      (kdc_mem_normalizer_zpowers (LocalAnalysis.AGL81TheoremCD.Section8.commute_of_conj_eq_self hn_a))
   have hKn : ∀ k ∈ K1, k * (u * v * w) = (u * v * w) * k :=
-    hKZ _ hnS hnn (fun s hs => Norm.comm_of_conj_eq (hn_s s hs))
+    hKZ _ hnS hnn (fun s hs => LocalAnalysis.AGL81TheoremCD.Section8.commute_of_conj_eq_self (hn_s s hs))
   have hKPn : K1 ⊔ P ≤ Subgroup.normalizer ((Subgroup.zpowers (u * v * w) : Subgroup G) : Set G) :=
-    sup_le (fun k hk => Norm.mem_normalizer_zpowers (hKn k hk).symm) hPn
+    sup_le (fun k hk => kdc_mem_normalizer_zpowers (hKn k hk).symm) hPn
   have hzle : Subgroup.zpowers (u * v * w) ≤ A := Subgroup.zpowers_le.mpr hnA
   have hn1 : u * v * w = 1 := by
     have hbot := hO2 _ (hApG.to_le hzle) (hzle.trans hAS) hKPn
@@ -102,14 +106,14 @@ theorem mem_of_central_involution_of_commutator
     have hSN : S ≤ Subgroup.normalizer
         ((Subgroup.closure ({u, v} : Set G) : Subgroup G) : Set G) := by
       intro s hs
-      refine Norm.mem_normalizer_closure_pair ?_ ?_
+      refine mem_normalizer_closure_pair ?_ ?_
       · rw [hsu s hs]
         exact huN
       · rw [hfix s hs]
         exact hvN
     have haN : a ∈ Subgroup.normalizer
         ((Subgroup.closure ({u, v} : Set G) : Subgroup G) : Set G) := by
-      refine Norm.mem_normalizer_closure_pair ?_ ?_
+      refine mem_normalizer_closure_pair ?_ ?_
       · rw [hav]
         exact hvN
       · rw [hawv]
@@ -118,7 +122,7 @@ theorem mem_of_central_involution_of_commutator
         ((Subgroup.closure ({u, v} : Set G) : Subgroup G) : Set G) := hgen _ hSN haN
     have hvS : v ∈ S := hAS hvA
     have hKv : ∀ k ∈ K1, k * v = v * k :=
-      hKZ v hvS hv2 (fun s hs => Norm.comm_of_conj_eq (hfix s hs))
+      hKZ v hvS hv2 (fun s hs => LocalAnalysis.AGL81TheoremCD.Section8.commute_of_conj_eq_self (hfix s hs))
     have hKuS : ∀ k ∈ K1, k * u * k⁻¹ = u := fun k hk => by
       rw [hKZ u (hAS huA) hu2 huc k hk, mul_inv_cancel_right]
     have hKvS : ∀ k ∈ K1, k * v * k⁻¹ = v := fun k hk => by
@@ -126,7 +130,7 @@ theorem mem_of_central_involution_of_commutator
     have hKN : K1 ≤ Subgroup.normalizer
         ((Subgroup.closure ({u, v} : Set G) : Subgroup G) : Set G) := by
       intro k hk
-      refine Norm.mem_normalizer_closure_pair ?_ ?_
+      refine mem_normalizer_closure_pair ?_ ?_
       · rw [hKuS k hk]
         exact huN
       · rw [hKvS k hk]

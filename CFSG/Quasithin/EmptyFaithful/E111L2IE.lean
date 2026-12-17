@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.E111L2ID
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

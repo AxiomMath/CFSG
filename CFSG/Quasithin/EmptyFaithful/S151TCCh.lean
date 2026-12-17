@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S151TBDef
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2Basic
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -28,9 +31,6 @@ theorem CentreFreeModTwoCore.map {A : Subgroup G} (h : CentreFreeModTwoCore A) (
   have := Subgroup.mem_map_equiv.mp (hc (f l) hfl)
   simpa using this
 
-private theorem mem_pCoreOf_iff {L : Subgroup G} (x : ↥L) :
-    (x : G) ∈ pCoreOf 2 L ↔ x ∈ CFSG.pCore 2 ↥L := CFSG.mem_openPCoreOf_iff x
-
 theorem centreFreeModTwoCore_of_center_eq_bot {L : Subgroup G}
     (hLZ : Subgroup.center (LStar L) = ⊥) : CentreFreeModTwoCore L := by
   intro a ha h
@@ -43,18 +43,9 @@ theorem centreFreeModTwoCore_of_center_eq_bot {L : Subgroup G}
     have e : (⟨a, ha⟩ : ↥L) * l / (l * ⟨a, ha⟩) = ⟨a, ha⟩ * l * ⟨a, ha⟩⁻¹ * l⁻¹ := by
       simp [div_eq_mul_inv, mul_assoc]
     rw [e]
-    exact (mem_pCoreOf_iff (⟨a, ha⟩ * l * ⟨a, ha⟩⁻¹ * l⁻¹ : ↥L)).mp (h l l.2)
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 (⟨a, ha⟩ * l * ⟨a, ha⟩⁻¹ * l⁻¹ : ↥L)).mp (h l l.2)
   rw [hLZ, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hmem
-  exact (mem_pCoreOf_iff ⟨a, ha⟩).mpr hmem
-
-private theorem le_normalizer_of_conj_mem {S K : Subgroup G}
-    (h : ∀ s ∈ S, ∀ k ∈ K, s * k * s⁻¹ ∈ K) : S ≤ Subgroup.normalizer (K : Set G) := by
-  intro s hs
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  refine ⟨h s hs k, fun hk => ?_⟩
-  have := h s⁻¹ (S.inv_mem hs) _ hk
-  simpa [mul_assoc] using this
+  exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 ⟨a, ha⟩).mpr hmem
 
 theorem charTwo_sup_of_commutator_le {A B : Subgroup G} (hA : CharTwo A) (hB : CharTwo B)
     (hAZ : CentreFreeModTwoCore A) (hBZ : CentreFreeModTwoCore B)
@@ -77,11 +68,11 @@ theorem charTwo_sup_of_commutator_le {A B : Subgroup G} (hA : CharTwo A) (hB : C
       exact Subgroup.commutator_mem_commutator hb ha
     exact hcomm this
   have hAnB : A ≤ Subgroup.normalizer (B : Set G) :=
-    le_normalizer_of_conj_mem fun a ha b hb => by
+    CFSG.le_normalizer_of_conj fun a ha b hb => by
       have h1 : a * b * a⁻¹ * b⁻¹ ∈ B := hPBB (hAB a ha b hb).2
       simpa [mul_assoc] using B.mul_mem h1 hb
   have hBnA : B ≤ Subgroup.normalizer (A : Set G) :=
-    le_normalizer_of_conj_mem fun b hb a ha => by
+    CFSG.le_normalizer_of_conj fun b hb a ha => by
       have h1 : b * a * b⁻¹ * a⁻¹ ∈ A := hPAA (hBA b hb a ha).1
       simpa [mul_assoc] using A.mul_mem h1 ha
   set X : Subgroup G := A ⊔ B with hX
@@ -104,7 +95,7 @@ theorem charTwo_sup_of_commutator_le {A B : Subgroup G} (hA : CharTwo A) (hB : C
     CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 X
   set C : Subgroup G := X ⊓ Subgroup.centralizer (P : Set G) with hC
   have hXC : X ≤ Subgroup.normalizer (C : Set G) :=
-    CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf X X _
+    SignalizerFunctor.Helpers.normalizer_inf_of_le X X _
       Subgroup.le_normalizer
       (hXP.trans (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_centralizer P))
   have hCcomm : ∀ d ∈ C, ∀ l ∈ X, d * l * d⁻¹ * l⁻¹ ∈ C := fun d hd l hl => by
@@ -176,6 +167,6 @@ theorem charTwo_conjClosure_sup_of_two {G : Type} [Group G] [Finite G] {L R : Su
       rintro _ ⟨z, hz, rfl⟩
       simpa [MulAut.conj_apply] using mem_conjClosure hρ hz
   rw [hcc]
-  exact Unc25G2.charTwo_sup_of_isPGroup_le_normalizer hX hR2 (hcc ▸ le_normalizer_conjClosure L R)
+  exact Vol2Native.L239.charTwo_sup_of_le_normalizer hX hR2 (hcc ▸ le_normalizer_conjClosure L R)
 
 end CFSG.Quasithin.S151TC

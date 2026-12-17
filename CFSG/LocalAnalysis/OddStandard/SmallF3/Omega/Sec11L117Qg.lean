@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L117M
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10K0Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -10,11 +12,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-private theorem sec11_comm_of_mem_zpowers {z q u : G} (hqz : q * z = z * q)
-    (hu : u ∈ zpowers z) : q * u = u * q := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
-  exact (show Commute q z from hqz).zpow_right k
 
 @[expose] def sec11Qg (z g : G) (Q : Subgroup G) : Subgroup G where
   carrier := {q | q ∈ Q ∧ q * z = z * q ∧ g * q * g⁻¹ * q⁻¹ ∈ zpowers z}
@@ -30,7 +27,7 @@ private theorem sec11_comm_of_mem_zpowers {z q u : G} (hqz : q * z = z * q)
         _ = (z * q) * q' := by rw [hqz]
         _ = z * (q * q') := by rw [mul_assoc]
     · have hc : q * (g * q' * g⁻¹ * q'⁻¹) * q⁻¹ = g * q' * g⁻¹ * q'⁻¹ := by
-        have h := sec11_comm_of_mem_zpowers hqz hw'
+        have h := threeComm_cent hqz hw'
         calc q * (g * q' * g⁻¹ * q'⁻¹) * q⁻¹
             = (q * (g * q' * g⁻¹ * q'⁻¹)) * q⁻¹ := rfl
           _ = ((g * q' * g⁻¹ * q'⁻¹) * q) * q⁻¹ := by rw [h]
@@ -44,7 +41,7 @@ private theorem sec11_comm_of_mem_zpowers {z q u : G} (hqz : q * z = z * q)
     refine ⟨Q.inv_mem hq, ?_, ?_⟩
     · exact (show Commute q z from hqz).inv_left
     · have hc : q⁻¹ * (g * q * g⁻¹ * q⁻¹)⁻¹ * q = (g * q * g⁻¹ * q⁻¹)⁻¹ := by
-        have h := sec11_comm_of_mem_zpowers hqz ((zpowers z).inv_mem hw)
+        have h := threeComm_cent hqz ((zpowers z).inv_mem hw)
         calc q⁻¹ * (g * q * g⁻¹ * q⁻¹)⁻¹ * q
             = q⁻¹ * ((g * q * g⁻¹ * q⁻¹)⁻¹ * q) := by rw [mul_assoc]
           _ = q⁻¹ * (q * (g * q * g⁻¹ * q⁻¹)⁻¹) := by rw [← h]
@@ -80,11 +77,6 @@ theorem sec11_mem_Qg_of_mul {z g : G} {C Q : Subgroup G}
   rw [hid, hcv] at h
   have h2 := (zpowers z).mul_mem ((zpowers z).inv_mem (hg c hc)) h
   rwa [inv_mul_cancel_left] at h2
-
-private theorem sec11_card_zpowers {z : G} (hz2 : z * z = 1) (hz1 : z ≠ 1) :
-    Nat.card ↥(zpowers z) = 2 := by
-  rw [Nat.card_zpowers]
-  exact orderOf_eq_prime (by rw [pow_two]; exact hz2) hz1
 
 private theorem sec11_card_le_four_of_ne [Finite G] {Q P : Subgroup G}
     (hPQ : P ≤ Q) (hcard : Nat.card Q = 8) (hne : P ≠ Q) : Nat.card P ≤ 4 := by
@@ -145,7 +137,7 @@ private theorem sec11_Qg_le_sup {z g : G} {Q1 Q2 : Subgroup G}
   intro q hq
   rw [mem_sec11Qg_iff] at hq
   obtain ⟨hq_sup, _, hw⟩ := hq
-  obtain ⟨q1, hq1, q2, hq2, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hq_sup
+  obtain ⟨q1, hq1, q2, hq2, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp hcomm hq_sup
   set a1 : G := g * q1 * g⁻¹ * q1⁻¹ with ha1
   set a2 : G := g * q2 * g⁻¹ * q2⁻¹ with ha2
   have ha1Q1 : a1 ∈ Q1 := by
@@ -195,7 +187,7 @@ theorem sec11_card_Qg_swap [Finite G] {z g : G} {Q1 Q2 : Subgroup G} (hz2 : z * 
   have hcard_inf : Nat.card ↥(sec11Qg z g (Q1 ⊔ Q2) ⊓ Q2) ≤ 2 := by
     calc Nat.card ↥(sec11Qg z g (Q1 ⊔ Q2) ⊓ Q2)
         ≤ Nat.card ↥(zpowers z) := Subgroup.card_le_of_le hzle
-      _ = 2 := sec11_card_zpowers hz2 hz1
+      _ = 2 := card_zpowers_of_involution hz2 hz1
   have hbound : 2 * Nat.card ↥(sec11Qg z g (Q1 ⊔ Q2)) ≤ 2 * 8 := by
     calc 2 * Nat.card ↥(sec11Qg z g (Q1 ⊔ Q2))
         ≤ Nat.card ↥(sec11Qg z g (Q1 ⊔ Q2) ⊓ Q2) * Nat.card Q1 := hcount
@@ -302,7 +294,7 @@ theorem sec11_card_Qg_pair [Finite G] {z g1 g2 : G} {Q1 Q2 : Subgroup G} (hz2 : 
     calc Nat.card ↥((sec11Qg z g1 (Q1 ⊔ Q2) ⊓ sec11Qg z g2 (Q1 ⊔ Q2))
           ⊓ sec11Qg z g2 Q2)
         ≤ Nat.card ↥(zpowers z) := Subgroup.card_le_of_le hzle
-      _ = 2 := sec11_card_zpowers hz2 hz1
+      _ = 2 := card_zpowers_of_involution hz2 hz1
   have hbound : 2 * Nat.card ↥(sec11Qg z g1 (Q1 ⊔ Q2) ⊓ sec11Qg z g2 (Q1 ⊔ Q2))
       ≤ 2 * 4 := by
     calc 2 * Nat.card ↥(sec11Qg z g1 (Q1 ⊔ Q2) ⊓ sec11Qg z g2 (Q1 ⊔ Q2))

@@ -3,8 +3,6 @@ module
 public import CFSG.ClassicalInvolution.SmallCases.NDBG3Final
 import CFSG.ClassicalInvolution.SmallCases.NDBG3Exists
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoFoundation
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -120,7 +118,6 @@ import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma26
 import CFSG.LocalAnalysis.ComponentClassification.Asc76XTheorem4
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionFitting
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherComponentInvolutionMoved
-import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Statement
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaGlobalLSide
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitGlaubermanCore
 import CFSG.LocalAnalysis.ComponentClassification.BlockCentralSylowEquality

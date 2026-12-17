@@ -7,6 +7,8 @@ import Mathlib.GroupTheory.QuotientGroup.Defs
 import Mathlib.GroupTheory.Coset.Card
 import Mathlib.GroupTheory.Index
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLWeyl
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -525,14 +527,7 @@ private theorem glue0rAux_isRoot_ofVec (M : GGFrameModelData Bs n) {v : FEVec n}
   · rw [glue0rAux_psi_ofVec M v]
     exact htv
 
-private theorem glue0rAux_zmod3_eq_one_or_two {c : ZMod 3} (hc : c ≠ 0) :
-    c = 1 ∨ c = 2 := by
-  fin_cases c
-  · exact (hc rfl).elim
-  · exact Or.inl rfl
-  · exact Or.inr rfl
-
-private theorem glue0rAux_two_smul_neg {n : ℕ} (v : FEVec n) :
+public theorem glue0rAux_two_smul_neg {n : ℕ} (v : FEVec n) :
     (2 : ZMod 3) • v = -v := by
   ext i
   show (2 : ZMod 3) • v i = -v i
@@ -634,10 +629,10 @@ private theorem glue0rAux_exists_conj_of_word {n : ℕ} {theta : FEVec n} {z z' 
       g * z * g⁻¹ = z' ∨ g * z * g⁻¹ = z'⁻¹ := by
   obtain ⟨l, ε, hε0, hψz_eq⟩ := hψz
   obtain ⟨l', ε', hε'0, hψz'_eq⟩ := hψz'
-  have hεcases := glue0rAux_zmod3_eq_one_or_two hε0
+  have hεcases := zmod_three_eq_one_or_two hε0
   have htarget : ∃ t : List (Fin n),
       (glue0rAux_w n t).mulVec theta = M.ψ (Additive.ofMul ⟨z', hz'Bs⟩) := by
-    rcases glue0rAux_zmod3_eq_one_or_two hε'0 with hε' | hε'
+    rcases zmod_three_eq_one_or_two hε'0 with hε' | hε'
     · refine ⟨l', ?_⟩
       rw [hε'] at hψz'_eq
       simpa using hψz'_eq.symm
@@ -1386,22 +1381,6 @@ private theorem glue0rAux_mem_conjBy {H : Subgroup G} {g x : G} :
     rw [MulAut.conj_apply]
     group
 
-private theorem glue0rAux_conj_mem_normalizer {H : Subgroup G} {g h : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G))
-    (hh : h ∈ Subgroup.normalizer (H : Set G)) :
-    g * h * g⁻¹ ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hg hh ⊢
-  intro x
-  have hx1 : x ∈ H ↔ g⁻¹ * x * g ∈ H := by
-    have := (hg (g⁻¹ * x * g)).symm
-    simpa [mul_assoc] using this
-  calc x ∈ H ↔ g⁻¹ * x * g ∈ H := hx1
-    _ ↔ h * (g⁻¹ * x * g) * h⁻¹ ∈ H := hh _
-    _ ↔ g * (h * (g⁻¹ * x * g) * h⁻¹) * g⁻¹ ∈ H := hg _
-    _ ↔ (g * h * g⁻¹) * x * (g * h * g⁻¹)⁻¹ ∈ H := by
-        rw [show g * (h * (g⁻¹ * x * g) * h⁻¹) * g⁻¹ =
-          (g * h * g⁻¹) * x * (g * h * g⁻¹)⁻¹ by group]
-
 theorem irreducible_of_isRoot (M : GGFrameModelData Bs n) (hn : n = 7 ∨ n = 8)
     (hBs : IsElemAbelian 3 Bs) {z : G} (hz : M.IsRoot z) :
     ∀ V : Subgroup G, V ≤ Bs → z ∈ V →
@@ -1444,7 +1423,7 @@ theorem irreducible_of_isRoot (M : GGFrameModelData Bs n) (hn : n = 7 ∨ n = 8)
           Subgroup.normalizer (Bs : Set G) ⊓ Subgroup.centralizer ({z} : Set G) := by
         rw [Subgroup.mem_inf]
         refine ⟨?_, ?_⟩
-        · simpa using glue0rAux_conj_mem_normalizer (Subgroup.inv_mem _ hg0N) hhN
+        · simpa using normalizer_normalizer_fwd (Subgroup.inv_mem _ hg0N) hhN
         · rw [Subgroup.mem_centralizer_singleton_iff]
           have hhC' := (Subgroup.mem_centralizer_singleton_iff.mp hhC)
           rcases hconj with hz | hz
@@ -1533,7 +1512,7 @@ theorem irreducible_of_isRoot (M : GGFrameModelData Bs n) (hn : n = 7 ∨ n = 8)
           Subgroup.normalizer (Bs : Set G) ⊓ Subgroup.centralizer ({z} : Set G) := by
         rw [Subgroup.mem_inf]
         refine ⟨?_, ?_⟩
-        · simpa using glue0rAux_conj_mem_normalizer (Subgroup.inv_mem _ hg0N) hhN
+        · simpa using normalizer_normalizer_fwd (Subgroup.inv_mem _ hg0N) hhN
         · rw [Subgroup.mem_centralizer_singleton_iff]
           have hhC' := (Subgroup.mem_centralizer_singleton_iff.mp hhC)
           rcases hconj with hz | hz

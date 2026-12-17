@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Filter.ElemAbelian
 public import CFSG.GroupTheory.FrattiniQuotient
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GeneratorRank
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -306,18 +307,14 @@ theorem rankCertified_of_central_section {G : Type} [Group G] [Finite G] {r : �
     · exact (hker a ha).1 h
     · exact (hker a ha).2 h
 
-theorem card_eq_two_pow_of_exponent_two {A : Type*} [Group A] [Finite A] (hsq : ∀ a : A, a ^ 2 = 1) :
-    ∃ k : ℕ, Nat.card A = 2 ^ k :=
-  (show IsPGroup 2 A from fun a => ⟨1, by simpa using hsq a⟩).exists_card_eq
-
 theorem RankCertified.prod {X Y : Type*} [Group X] [Group Y] {a b : ℕ} (hX : RankCertified X a)
     (hY : RankCertified Y b) : RankCertified (X × Y) (a + b + 1) := by
   obtain ⟨K₁, A₁, _, _, _, α₁, β₁, hβ₁, hc₁, hs₁, hcard₁, hker₁⟩ := hX
   obtain ⟨K₂, A₂, _, _, _, α₂, β₂, hβ₂, hc₂, hs₂, hcard₂, hker₂⟩ := hY
   have : Finite A₁ := Finite.of_surjective β₁ hβ₁
   have : Finite A₂ := Finite.of_surjective β₂ hβ₂
-  obtain ⟨k₁, hk₁⟩ := card_eq_two_pow_of_exponent_two hs₁
-  obtain ⟨k₂, hk₂⟩ := card_eq_two_pow_of_exponent_two hs₂
+  obtain ⟨k₁, hk₁⟩ := exists_card_eq_two_pow_of_sq hs₁
+  obtain ⟨k₂, hk₂⟩ := exists_card_eq_two_pow_of_sq hs₂
   rw [hk₁] at hcard₁
   rw [hk₂] at hcard₂
   have h1 : a + 1 ≤ k₁ := (Nat.pow_lt_pow_iff_right Nat.one_lt_two).1 hcard₁

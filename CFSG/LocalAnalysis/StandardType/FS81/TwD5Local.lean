@@ -19,12 +19,6 @@ private theorem nondegenerate_quadMinus_five :
   CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_quadMinus_of_finite 5 (ZMod 2)
     (by decide : ∀ s : ZMod 2, s ^ 2 + 1 * s + 1 ≠ 0)
 
-private theorem isPlusType_quadMinus_five_iff :
-    IsPlusType (quadMinus 5 (ZMod 2) 1 1) ↔ Even 5 :=
-  ⟨fun h => absurd h (not_isPlusType_quadMinus (by norm_num)
-      (by decide : ∀ s : ZMod 2, s ^ 2 + 1 * s + 1 ≠ 0)),
-    fun h => absurd h (by decide : ¬ Even 5)⟩
-
 theorem not_three_dvd_card_outer_of_isTwD5 {G : Type} [Group G] {K : Subgroup G}
     (hmark : IsTwD5 K) (hcenter : Subgroup.center K = ⊥) : ¬ 3 ∣ Nat.card (Outer K) := by
   obtain ⟨e⟩ := nonempty_mulEquiv_omegaMinus_of_marking (r := 5) (by norm_num) hmark hcenter
@@ -37,7 +31,7 @@ theorem not_three_dvd_card_outer_of_isTwD5 {G : Type} [Group G] {K : Subgroup G}
     exact ⟨((QuotientGroup.quotientMulEquivOfEq
       (by rw [hbot, Subgroup.bot_subgroupOf])).trans QuotientGroup.quotientBot).symm⟩
   have hcl : StatedClassicalModel K .POmegaMinus 5 2 1 :=
-    CFSG.StandardType.statedClassicalModel_of_mulEquiv' e.symm hΩ
+    StatedAPI.statedClassicalModel_of_mulEquiv e.symm hΩ
   have hle := CFSG.AGLEmbedding.card_outer_le_two_of_omegaMinus_two hcl
   intro h3
   have h3le : 3 ≤ Nat.card (Outer K) := Nat.le_of_dvd hle.1 h3

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecA1012Four
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -20,10 +23,10 @@ theorem not_cases13_of_suzuki {n : ℕ}
   have hc := (Nat.card_congr e.toEquiv).trans (CFSG.LieType.Ree.suzuki_order hK)
   rintro (⟨m, -, ⟨K', _, _, hK', ⟨e'⟩⟩, -⟩ | ⟨⟨e'⟩, -⟩)
   · rw [Nat.card_congr e'.toEquiv, card_SL_two_pow hK'] at hc
-    refine three_not_dvd_card_suzuki a (hc ▸ Dvd.dvd.mul_left ?_ _)
+    refine not_three_dvd_suzuki_order a (hc ▸ Dvd.dvd.mul_left ?_ _)
     simpa [pow_mul] using three_dvd_two_pow_two_mul_sub_one m
-  · rw [Nat.card_congr e'.toEquiv, card_SL_three_zmod_two] at hc
-    exact three_not_dvd_card_suzuki a (hc ▸ (by norm_num : 3 ∣ 168))
+  · rw [Nat.card_congr e'.toEquiv, E9P2.FinL3.card_sl3] at hc
+    exact not_three_dvd_suzuki_order a (hc ▸ (by norm_num : 3 ∣ 168))
 
 theorem case_seven_of_weak
     (hF : Facts10_1) (h37 : Vol2Native.A37ForSQTKCat)

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Balance.WeakFrame.TwoBalanced
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -18,7 +20,7 @@ variable {E K : Subgroup G}
 
 theorem inSigma_oddCore_eq_bot (hK : InSigma F E K) (hodd : Odd (Nat.card F))
     (h5 : 5 ≤ Nat.card F) : componentClassificationOddCore ↥K = ⊥ := by
-  have hfin := finite_of_odd_card hodd
+  have hfin := card_odd_finite hodd
   obtain ⟨φ, rfl, hD⟩ := hK
   let ε : SL(2, F) ≃* ↥φ.range := MonoidHom.ofInjective hD.inj
   refine le_bot_iff.mp (sSup_le fun N hN => ?_)
@@ -62,7 +64,7 @@ theorem inSigma_exists_chart (hK : InSigma F E K) (hodd : Odd (Nat.card F))
 theorem weakInSigma_of_inSigma (hK : InSigma F E K) (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
     (hsub : ∀ z, IsUniqueInvolution K z → IsSubnormal K (Subgroup.centralizer ({z} : Set G))) :
     WeakInSigma F E K := by
-  have hfin := finite_of_odd_card hodd
+  have hfin := card_odd_finite hodd
   have hO := inSigma_oddCore_eq_bot hK hodd h5
   obtain ⟨φ, hφ, hdiag, hker⟩ := inSigma_exists_chart hK hodd h5
   obtain ⟨ψ, hψK, hD⟩ := hK
@@ -108,7 +110,7 @@ theorem inSigma_of_weakInSigma [Finite G] {E K : Subgroup G} (hK : WeakInSigma F
     · intro hx
       exact ⟨ε ⟨x, hx⟩, by rw [hψ]; simp⟩
   have hnorm : ∀ e ∈ E, ∀ k : ↥K, e * (k : G) * e⁻¹ ∈ K := fun e he k => hK.normalizes e he k k.2
-  refine ⟨ψ, hrange, ⟨hψinj, fun x hx y hy => comm_of_sq_eq_one hE hx hy, hE, ?_, ?_, ?_⟩⟩
+  refine ⟨ψ, hrange, ⟨hψinj, fun x hx y hy => comm_of_sq hE hx hy, hE, ?_, ?_, ?_⟩⟩
   · have hz1 := hφ.map_central hodd hz.isCentralInvolution
     have : ε.symm (-1) = ⟨z, hz.mem⟩ := by
       rw [MulEquiv.symm_apply_eq]

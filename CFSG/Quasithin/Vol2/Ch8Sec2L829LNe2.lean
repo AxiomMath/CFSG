@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829LNe
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829LNd
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829LN3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -140,17 +141,6 @@ theorem exists_kappa_LNe2 (SM : SectionModule Lu ⊥ V M) (SW : SectionModule Λ
     show toW2_LNe2 (SW.π ⟨(pickLNe2 SM v : G), hKW (pickLNe2 SM v).2⟩) = 0
     exact (congrArg toW2_LNe2 h1).trans toW2_one_LNe2
 
-private lemma normalizer_inf_LNe2 {Lu V W₁ : Subgroup G}
-    (h1 : Lu ≤ Subgroup.normalizer (V : Set G)) (h2 : Lu ≤ Subgroup.normalizer (W₁ : Set G)) :
-    Lu ≤ Subgroup.normalizer ((V ⊓ W₁ : Subgroup G) : Set G) := by
-  intro s hs
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  have e1 := Subgroup.mem_normalizer_iff.mp (h1 hs) h
-  have e2 := Subgroup.mem_normalizer_iff.mp (h2 hs) h
-  simp only [Subgroup.mem_inf]
-  exact and_congr e1 e2
-
 end Kappa
 
 theorem hb_group {G : Type} [Group G] [Finite G] {Λ Lu V U B₁ B W₀ W₁ : Subgroup G}
@@ -187,7 +177,7 @@ theorem hb_group {G : Type} [Group G] [Finite G] {Λ Lu V U B₁ B W₀ W₁ : S
   have hB₁V : B₁ ≤ V := hB₁B.trans hBV
   have hLuW₁ : Lu ≤ Subgroup.normalizer (W₁ : Set G) := fun s hs => SW.norm₁ (hLuΛ hs)
   have hLuKV : Lu ≤ Subgroup.normalizer ((V ⊓ W₁ : Subgroup G) : Set G) :=
-    normalizer_inf_LNe2 hLuV hLuW₁
+    le_normalizer_inf' hLuV hLuW₁
   have hKinv : ∀ s : ↥Lu, ∀ c ∈ V ⊓ W₁, (s : G) * c * (s : G)⁻¹ ∈ V ⊓ W₁ :=
     fun s c hc => (Subgroup.mem_normalizer_iff.mp (hLuKV s.2) c).mp hc
   obtain ⟨κ, hκrange, hκeq, hκU⟩ :=

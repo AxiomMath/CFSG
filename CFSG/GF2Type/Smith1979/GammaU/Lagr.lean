@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Smith1979.GammaU.SpanList
 public import CFSG.GF2Type.Smith1979.GammaU.Group
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -67,7 +68,7 @@ theorem lagr_step : ∀ (k : ℕ) (vs cands : List ℕ), (∀ v ∈ vs, v < 4096
   | k + 1, vs, cands, hlt, hD, hk, hc => by
     have hle := spanOf_le hD
     have hne : spanOf vs ≠ D := fun h => by rw [h, hdim] at hk; omega
-    obtain ⟨x, hxD, hxS⟩ := _root_.IsConcreteLE.exists_of_lt (lt_of_le_of_ne hle hne)
+    obtain ⟨x, hxD, hxS⟩ := _root_.exists_mem_notMem_of_lt (lt_of_le_of_ne hle hne)
     have hex : ∃ n, n < 4096 ∧ vecOf n ∈ D ∧ vecOf n ∉ spanOf vs :=
       ⟨codeOf x, codeOf_lt x, by rwa [vecOf_codeOf], by rwa [vecOf_codeOf]⟩
     classical
@@ -79,7 +80,7 @@ theorem lagr_step : ∀ (k : ℕ) (vs cands : List ℕ), (∀ v ∈ vs, v < 4096
       refine ⟨fun h => hvS ((mem_spanList_iff hlt hv4).1 h), fun s hs => ?_⟩
       have hs4 := spanList_lt hlt s hs
       have hsS := (mem_spanList_iff hlt hs4).1 hs
-      refine hmin _ (xor_lt hv4 hs4) (by rw [vecOf_xor]; exact D.add_mem hvD (hle hsS))
+      refine hmin _ (xor_lt_4096 hv4 hs4) (by rw [vecOf_xor]; exact D.add_mem hvD (hle hsS))
         fun h => hvS ?_
       rw [vecOf_xor] at h
       simpa using (spanOf vs).sub_mem h hsS

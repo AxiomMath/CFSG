@@ -25,8 +25,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakC
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderInvUnitary
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoBenderAutE4Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoBenderONan
-public import CFSG.OddTranspositions.AlmostSimple
-public import CFSG.OddTranspositions.Disconnected
 public import CFSG.OddTranspositions.O4PairTenWidth
 public import CFSG.OddTranspositions.WreathQuotient
 public import CFSG.Sporadic.FischerOddCore.Fi24AlmostSimple

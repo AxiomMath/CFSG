@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Lemma24E
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Basic
 
 public section
 
@@ -15,27 +16,13 @@ private theorem mem_F24_iff {x : G} :
     x ∈ F24 ι a ↔ x ∈ indSub ι A5g ∧ x ∈ centralizer ({a} : Set G) :=
   Subgroup.mem_inf
 
-private theorem coordElt_injective (hι : Function.Injective ι) :
-    Function.Injective (coordElt ι) := by
-  intro v w hvw
-  exact (Multiplicative.ofAdd).injective (hι hvw)
-
-private theorem coordElt_inv (ι : Elem2 6 →* G) (v : V6) :
+public theorem coordElt_inv (ι : Elem2 6 →* G) (v : V6) :
     (coordElt ι v)⁻¹ = coordElt ι v := by
   rw [inv_eq_iff_mul_eq_one, ← coordElt_add]
   have hvv : v + v = 0 := by
     ext i
     exact CharTwo.add_self_eq_zero (v i)
   rw [hvv, coordElt_zero]
-
-private theorem gA_mem_A5g : gA ∈ A5g :=
-  Subgroup.subset_closure (show gA ∈ ({gA, gB, gC} : Set (Equiv.Perm V6)) by simp)
-
-private theorem gB_mem_A5g : gB ∈ A5g :=
-  Subgroup.subset_closure (show gB ∈ ({gA, gB, gC} : Set (Equiv.Perm V6)) by simp)
-
-private theorem gC_mem_A5g : gC ∈ A5g :=
-  Subgroup.subset_closure (show gC ∈ ({gA, gB, gC} : Set (Equiv.Perm V6)) by simp)
 
 private theorem induces_pow {x : G} {g : Equiv.Perm V6} (hx : Induces ι x g) (m : ℕ) :
     Induces ι (x ^ m) (g ^ m) := by
@@ -100,10 +87,10 @@ private theorem E24_le_commutator_F24 (h : Setting24 ι a) :
   rw [hy_eq]
   simp only [coordElt_add]
   refine mul_mem (mul_mem (mul_mem ?_ ?_) ?_) ?_
-  · exact coordElt_smul_mem (coordElt_add_mem_commutator h commV_mem.1 gA_mem_A5g) c0
-  · exact coordElt_smul_mem (coordElt_add_mem_commutator h commV_mem.2.1 gA_mem_A5g) c1
-  · exact coordElt_smul_mem (coordElt_add_mem_commutator h commV_mem.2.1 gB_mem_A5g) c2
-  · exact coordElt_smul_mem (coordElt_add_mem_commutator h commV_mem.2.2 gC_mem_A5g) c3
+  · exact coordElt_smul_mem (coordElt_add_mem_commutator h commV_mem.1 HaradaLA.gA_mem) c0
+  · exact coordElt_smul_mem (coordElt_add_mem_commutator h commV_mem.2.1 HaradaLA.gA_mem) c1
+  · exact coordElt_smul_mem (coordElt_add_mem_commutator h commV_mem.2.1 HaradaLA.gB_mem) c2
+  · exact coordElt_smul_mem (coordElt_add_mem_commutator h commV_mem.2.2 HaradaLA.gC_mem) c3
 
 private theorem A5g_le_indGroup_commutator_F (h : Setting24 ι a) :
     A5g ≤ indGroup ι ⁅F24 ι a, F24 ι a⁆ := by

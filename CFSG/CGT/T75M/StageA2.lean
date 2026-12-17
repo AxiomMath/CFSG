@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.T75M.StageA1
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -23,9 +24,6 @@ open scoped commutatorElement Pointwise
 section Basic
 
 variable {G : Type} [Group G]
-
-theorem isElemAbelian_of_le' {p : ℕ} {A B : Subgroup G} (hA : IsElemAbelian p A) (hBA : B ≤ A) :
-    IsElemAbelian p B := CFSG.Open.IsElemAbelian.mono hA hBA
 
 end Basic
 
@@ -49,7 +47,7 @@ theorem p2_of_normalizes (hD : SzData T T₁ a) {c : G}
   intro x hx
   have hxN := hN x hx
   have hxT : x ∈ Subgroup.normalizer (T : Set G) := (mem_normIn.1 hx).2
-  have hx2 : x * x = 1 := elemAbelian_mul_self hD.sec3.cfg.wc₁.1 (normIn_le _ _ hx)
+  have hx2 : x * x = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hD.sec3.cfg.wc₁.1 (normIn_le _ _ hx)
   by_cases hx1 : x = 1
   · subst hx1
     exact ⟨fun z _ => by simp [commutatorElement_def], fun m _ => by simp⟩
@@ -78,7 +76,7 @@ theorem conj_normIn_eq_of_p2 (hD : SzData T T₁ a) {c : G}
     have hcomm := hP2 x₀ hx₀ l hlM₂
     rw [← inf_centralizer_eq_normIn hcfg hx₀ hx₀1']
     exact ⟨hlT, Subgroup.mem_centralizer_singleton_iff.2 hcomm⟩
-  exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])
+  exact Subgroup.eq_of_le_of_card_ge hle (by rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup])
 
 theorem p1_of_p2 (hD : SzData T T₁ a) {c : G}
     (hc : c ∈ Subgroup.normalizer (T : Set G))
@@ -209,13 +207,13 @@ theorem conj_le_of_p1 (hKL : SzTriangleInput)
         rwa [heq] at h1
       have huT₂ : u ∈ T₂ := normIn_le _ _ (hL₁₂ ▸ hu)
       have hu2 : u * u = 1 :=
-        elemAbelian_mul_self (isElemAbelian_conjSubgroup hcfg.wc₁.1 c) huT₂
+        Sporadic.Co2Heavy.mul_self_of_isElemAbelian (isElemAbelian_conjSubgroup hcfg.wc₁.1 c) huT₂
       have hidx : Nat.card T ≤
           2 ^ (2 * a + 1) * Nat.card ↥(T ⊓ Subgroup.centralizer ({u} : Set G)) := by
         rw [← heq, card_inf_centralizer_conj hcfg hx hx1 hc, hD.card_eq_mul, mul_comm]
       exact (hD.centralizes_of_normalizes huT (hP1 u hu).1 hu2 hidx).1 z hz
   have hL₁'el : IsElemAbelian 2 (conjSubgroup c (normIn T₁ T)) :=
-    isElemAbelian_conjSubgroup (isElemAbelian_of_le' hcfg.wc₁.1 (normIn_le T₁ T)) c
+    isElemAbelian_conjSubgroup (LocalAnalysis.GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hcfg.wc₁.1 (normIn_le T₁ T)) c
   have hNel : IsElemAbelian 2
       (normIn T T₁ ⊔ normIn T₁ T ⊔ conjSubgroup c (normIn T₁ T)) :=
     isElemAbelian_sup_of_commute hcfg.isElemAbelian_cfgM hL₁'el
@@ -224,7 +222,7 @@ theorem conj_le_of_p1 (hKL : SzTriangleInput)
   have hMN : ∀ m ∈ cfgM T T₁, m ∈ N := fun m hm => Subgroup.mem_sup_left hm
   have hL₁'N : ∀ u ∈ conjSubgroup c (normIn T₁ T), u ∈ N := fun u hu => Subgroup.mem_sup_right hu
   have hsplit : ∀ n ∈ N, ∃ m ∈ cfgM T T₁, ∃ u ∈ conjSubgroup c (normIn T₁ T), n = m * u :=
-    fun n hn => exists_mul_of_mem_sup_of_commute (A := cfgM T T₁)
+    fun n hn => exists_mul_of_mem_sup_of_comm (A := cfgM T T₁)
       (fun m hm u hu => (hP1 u hu).2 m hm) hn
   have hnorm_of : ∀ y : G, (∀ m ∈ cfgM T T₁, y * m * y⁻¹ ∈ N) →
       (∀ u ∈ conjSubgroup c (normIn T₁ T), y * u * y⁻¹ ∈ N) →

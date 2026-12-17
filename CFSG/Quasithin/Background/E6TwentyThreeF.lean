@@ -17,17 +17,6 @@ open scoped commutatorElement MatrixGroups
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isSubnormal_trans {A B C : Subgroup G} (h₁ : IsSubnormal A B) (h₂ : IsSubnormal B C) :
-    IsSubnormal A C :=
-  h₁.trans h₂
-
-theorem mem_normalizer_of_mem_pCoreOf {H B : Subgroup G} (hB : IsBlock2 H B) {y : G}
-    (hy : y ∈ pCoreOf 2 H) : y ∈ Subgroup.normalizer (B : Set G) := by
-  have hn := (C1Pack.isBlock2_normal_sup_pCore hB).2
-  exact ((Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).1 hn)
-    (le_sup_right (a := B) hy)
-
 theorem commutator_mem_blockQ_of_mem_pCoreOf {H B : Subgroup G} (hB : IsBlock2 H B) {y b : G}
     (hy : y ∈ pCoreOf 2 H) (hb : b ∈ B) : b * y * b⁻¹ * y⁻¹ ∈ blockQ B := by
   rw [C1Pack.blockQ_eq_inf_pCoreOf hB]
@@ -40,20 +29,6 @@ theorem commutator_mem_blockQ_of_mem_pCoreOf {H B : Subgroup G} (hB : IsBlock2 H
   · have hON : b ∈ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
       le_normalizer_pCoreOf 2 H hbH
     exact mul_mem ((Subgroup.mem_normalizer_iff.mp hON y).mp hy) (inv_mem hy)
-
-omit [Finite G] in
-theorem charTwo_of_pCoreOf_le {K X : Subgroup G} (hK : CharTwo K) (hOX : pCoreOf 2 K ≤ X)
-    (hXK : X ≤ K) : CharTwo X := CFSG.QuasithinUnique.CharTwo.of_pCoreOf_le hK hXK hOX
-
-omit [Finite G] in
-theorem isChi0Block_map_conj {K B : Subgroup G} (hB : IsChi0Block K B) {k : G} (hk : k ∈ K) :
-    IsChi0Block K (B.map (MulAut.conj k).toMonoidHom) := by
-  obtain ⟨hb, htype⟩ := hB
-  refine ⟨IsBlock2.conjByElt_of_mem hb hk, ?_⟩
-  rcases htype with ⟨n, hn, hlin⟩ | h3 | h5
-  · exact Or.inl ⟨n, hn, Lin2.IsLin2Type.map_equiv hlin (MulAut.conj k)⟩
-  · exact Or.inr (Or.inl (L238.IsAltType.map_equiv h3 (MulAut.conj k)))
-  · exact Or.inr (Or.inr (L238.IsAltType.map_equiv h5 (MulAut.conj k)))
 
 @[expose] def chi0BlocksOutside (K Q M : Subgroup G) : Set (Subgroup G) :=
   {B | B ∈ C1GN.chiBlocksOutside K Q M ∧ IsChi0Block K B}
@@ -70,7 +45,7 @@ theorem le_normalizer_sSup_chi0Blocks {K Q M : Subgroup G} (hK : CharTwo K) (hSQ
     refine sSup_le fun B hB => ?_
     rw [← Subgroup.map_le_iff_le_comap]
     refine le_sSup ⟨C1Pack.conj_mem_chiBlocksOutside hK hSQ hQ hQM hB.1 hg, ?_⟩
-    exact isChi0Block_map_conj hB.2 hg
+    exact A5.G3.isChi0Block_conj hB.2 hg
   refine le_antisymm (hle k hk) ?_
   intro y hy
   have h := hle k⁻¹ (inv_mem hk) ⟨y, hy, rfl⟩
@@ -111,11 +86,11 @@ theorem inf_centralizer_le_of_chi0Blocks (hC129 : ASC129Statement G) {K Q M : Su
   set X : Subgroup G := N ⊔ Q with hX
   have hXK : X ≤ K := sup_le hNK hQK
   have hOQ : pCoreOf 2 K ≤ Q := IsSylowTwoOf.pCoreOf_le hQ
-  have hXc : CharTwo X := charTwo_of_pCoreOf_le hK (hOQ.trans le_sup_right) hXK
+  have hXc : CharTwo X := E217R4.charTwo_of_le hK (hOQ.trans le_sup_right) hXK
   have hXs : IsSQTKIn X := IsSQTKIn.mono hSQ hXK
-  have hQX : IsSylowTwoOf Q X := Lin2.isSylowTwoOf_of_le_of_le hQ le_sup_right hXK
+  have hQX : IsSylowTwoOf Q X := SmithC27.isSylowTwoOf_of_le_of_le'' hQ le_sup_right hXK
   have hcgsX : cgsIn X Q ≤ X ⊓ M :=
-    le_inf (cgsIn_le X Q) ((E6.cgsIn_mono hXK).trans hcgs)
+    le_inf (cgsIn_le X Q) ((AGLEmbedding.AscEightFour.cgsIn_mono hXK).trans hcgs)
   obtain ⟨r, Lb, -, hLb, hprod⟩ := hC129 X Q (X ⊓ M) hXs hXc hQX hcgsX inf_le_left
   have hLbM : ∀ i, Lb i ≤ M := by
     intro i
@@ -124,12 +99,12 @@ theorem inf_centralizer_le_of_chi0Blocks (hC129 : ASC129Statement G) {K Q M : Su
     have hLN : Lb i ≤ N :=
       Vol2Native.L239.le_of_isShort2_of_le_sup hQ.isPGroup (hQK.trans hKN) hch.1.1 hch.1.2.1
     have hsubX : IsSubnormal (Lb i) X := IsBlock2.isSubnormal hch.1
-    have hsubN : IsSubnormal (Lb i) N := A4.subnormal_of_le_of_le hsubX hLN le_sup_left
+    have hsubN : IsSubnormal (Lb i) N := A3.subnormal_of_le_of_le hsubX hLN le_sup_left
     have hNn : IsSubnormal N K := IsSubnormal.step hNK
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hNK).mpr hKN) (IsSubnormal.refl K)
-    have hsubK : IsSubnormal (Lb i) K := isSubnormal_trans hsubN hNn
+    have hsubK : IsSubnormal (Lb i) K := LocalAnalysis.RankThreeUC.S15.perfect_le_layer_sup_centralizer_aux1 hsubN hNn
     have hblK : IsBlock2 K (Lb i) :=
-      ⟨hch.1.1, hLN.trans hNK, (isSubnormal_iff_subgroupOf (hLN.trans hNK)).mp hsubK⟩
+      ⟨hch.1.1, hLN.trans hNK, (IsSubnormal.iff_subgroupOf (hLN.trans hNK)).mp hsubK⟩
     have hmem : Lb i ∈ chi0BlocksOutside K Q M :=
       ⟨⟨C1GN.isChiBlock_of_isChi0Block hblK hch, hJ, hiM⟩, ⟨hblK, hch.2⟩⟩
     have hLB0 : Lb i ≤ B0 := le_sSup hmem
@@ -140,7 +115,7 @@ theorem inf_centralizer_le_of_chi0Blocks (hC129 : ASC129Statement G) {K Q M : Su
     calc blockU (Lb i) ≤ blockZ (Lb i) := by
           intro u hu
           refine Subgroup.mem_inf.mpr ⟨hu, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
-          exact hab y hy u ((C1.blockU_le_blockQ hch.1.1).trans (C1.blockQ_le _) hu)
+          exact hab y hy u ((H13.Ch4.G2Ru.blockU_le_blockQ hch.1.1).trans (Setup.Campbell.blockQ_le_self _) hu)
       _ < blockU (Lb i) := hlt
   intro g hg
   have hgX : g ∈ X := (le_sup_left : N ≤ N ⊔ Q) hg

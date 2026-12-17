@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TwoF4OctConj
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TwoF4OctSpec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -29,7 +30,7 @@ theorem octRoot_neg (K : Type) [Field K] [Finite K] [CharP K F4.prime] (a : ℕ)
 
 theorem octRoot_neg_le {k : ℤ} (h1 : 1 ≤ k) (h8 : k ≤ 8) :
     octRoot K a (-k) ≤ (F4.reeFixedNegUnipotent K a).subgroupOf (F4.reeGamma K a) := by
-  refine subgroupOf_mono' (inf_le_inf_right _ (rootSpan_le_negUnipotent fun α hα => ?_))
+  refine subgroupOf_le_subgroupOf (inf_le_inf_right _ (rootSpan_le_negUnipotent fun α hα => ?_))
   refine ⟨isRoot_of_mem_octBlock (octKeys_of_neg h1 h8) hα, ?_⟩
   rw [octBlock_neg (by omega), octPos_eq] at hα
   obtain ⟨β, hβ, rfl⟩ := hα
@@ -43,8 +44,8 @@ theorem octRoot_neg_le {k : ℤ} (h1 : 1 ≤ k) (h8 : k ≤ 8) :
 theorem octMeet : OctMeet K a := by
   intro x hx hneg
   have hB : octH K a ⊔ Ug K a ≤ (F4.reeFixedBorel K a).subgroupOf (F4.reeGamma K a) :=
-    sup_le (subgroupOf_mono' reeFixedTorus_le_reeFixedBorel)
-      (subgroupOf_mono' reeFixedPosUnipotent_le_reeFixedBorel)
+    sup_le (subgroupOf_le_subgroupOf reeFixedTorus_le_reeFixedBorel)
+      (subgroupOf_le_subgroupOf reeFixedPosUnipotent_le_reeFixedBorel)
   have hU : negGen 8 (octRoot K a) ≤
       (F4.reeFixedNegUnipotent K a).subgroupOf (F4.reeGamma K a) :=
     iSup₂_le fun k hk => octRoot_neg_le hk.1 (by exact_mod_cast hk.2)

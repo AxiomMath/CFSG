@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.J1Props.Facts
 public import CFSG.Walter.W67.CentralExt
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -148,7 +149,7 @@ theorem card_S₀ : Nat.card S₀ = 8 := by
   rw [sup_comm, GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ ?_ ?_, hV,
     Nat.card_zpowers, orderOf_tJ]
   · rw [Subgroup.zpowers_le]
-    refine J1.mem_normalizer_of_conj_mem fun y hy => ?_
+    refine mem_normalizer_of_forall fun y hy => ?_
     rw [← Subgroup.mem_centralizer_singleton_iff.mp (F_le_centralizer (hVF hy)),
       mul_inv_cancel_right]
     exact hy

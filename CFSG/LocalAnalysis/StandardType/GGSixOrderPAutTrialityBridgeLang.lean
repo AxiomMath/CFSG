@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutTrialityBridgeFix
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExcLangTriD4
 public import CFSG.RankThree.PartOne.KE.LangDescent
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.LocalAnalysis.StandardType.GGTableBOrthRestOddLayer
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,11 +21,6 @@ set_option linter.unusedSectionVars false
 section Lang
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-theorem center_Om8_eq_bot : Subgroup.center (Om8 K) = ⊥ :=
-  OrthRestOdd.center_matrixDerived_eq_bot
-    (CFSG.ComponentClassification.CatalogueBOrthogonalPointData.regular_coordinateQuadPlus 4 K
-      (by norm_num)).1 (by norm_num)
 
 theorem mem_range_of_frobenius_fixed_D4 (L : Type) [Field L] [Algebra K L]
     [Algebra.IsAlgebraic K L] (Fr : L →+* L) (hFr : ∀ c, Fr c = c ^ Nat.card K)
@@ -75,8 +73,8 @@ theorem exists_conj_eq_of_lang_D4 {d : ℕ} (hd : 1 ≤ d) (hK : Nat.card K = (2
     have h1 := hSk 1 (bridgeEmb L w)
     rw [pow_one, pow_one, mul_one] at h1
     rw [h1, coe_bridgeEmb, coe_bridgeEmb, hF₁, map_mul, map_mul, map_inv,
-      map_pow, baseChangeGL_diagramMap, units_map_entrywiseHom_eq_baseChangeGL,
-      units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL,
+      map_pow, baseChangeGL_diagramMap, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
+      HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL,
       baseChangeGL_baseChangeGL, hFrc]
   have hP3 : diagramMap TwistTag.D4 L ^ (j * 3) = 1 := by
     rw [pow_mul', show diagramMap TwistTag.D4 L ^ 3 = 1 from diagramMap_pow_order TwistTag.D4 L,
@@ -99,7 +97,7 @@ theorem exists_conj_eq_of_lang_D4 {d : ℕ} (hd : 1 ≤ d) (hK : Nat.card K = (2
     refine ⟨bridge.symm ⟨g, hg⟩, Subtype.ext ?_⟩
     rw [coe_bridgeEmb, MulEquiv.apply_symm_apply]
     exact hgh
-  exact CFSG.RankThree.PartOne.KE.exists_inner_conj_eq_of_lang center_Om8_eq_bot F₁
+  exact CFSG.RankThree.PartOne.KE.exists_inner_conj_eq_of_lang OPlusEight.center_om8_eq_bot F₁
     (by norm_num) hF₁3 S hLang (bridgeEmb L) (bridgeEmb_injective L) heF hmem x hx
 
 theorem theta_fieldAutP_cube (σ : K ≃+* K) (hσ : σ ^ 3 = 1) :
@@ -170,7 +168,7 @@ theorem ggD4GraphFieldLangInput_holds : GGD4GraphFieldLangInput := by
         Nat.card_eq_fintype_card, FiniteField.pow_card]
     have hF₁3 : F₀⁻¹ ^ 3 = 1 := by rw [inv_pow, hF₀3, inv_one]
     have key : (MulAut.conj γ * F₀)⁻¹ = MulAut.conj (F₀⁻¹ γ⁻¹) * F₀⁻¹ := by
-      rw [← OrthRestOdd.conj_map_mulAut F₀⁻¹ γ⁻¹, map_inv]
+      rw [← Fischer.mul_conj_mul_inv F₀⁻¹ γ⁻¹, map_inv]
       group
     have hx : (MulAut.conj (F₀⁻¹ γ⁻¹) * F₀⁻¹) ^ 3 = 1 := by
       rw [← key, inv_pow, hβ, inv_one]

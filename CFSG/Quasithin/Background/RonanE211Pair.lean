@@ -84,7 +84,7 @@ theorem center_six_of_pair (h : Pair X T M V g) [((PP M V X g).subgroupOf X).Nor
     rfl
   have hSyl' : IsSylowTwoOf (T₀.map ρ) ⊤ := by
     rw [hmap]
-    exact isSylowTwoOf_map_mulEquiv e hSyl
+    exact AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e hSyl
   have hVc : ∀ v ∈ Vbar M V X g, ∀ t ∈ T₀, ρ v * ρ t = ρ t * ρ v := by
     intro v hv t ht
     obtain ⟨⟨v₀, hv₀X⟩, hv₀V, rfl⟩ := hv

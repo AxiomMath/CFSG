@@ -24,6 +24,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.StatementsEightK
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2214c
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2214e2
 import CFSG.LocalAnalysis.UniquenessCase.UC22P2214f
+import CFSG.Shared.Adapters.LieModelOrders_2
 
 public section
 

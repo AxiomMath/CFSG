@@ -16,8 +16,6 @@ open CFSG.KC.J3C CFSG.KD.J3C CFSG.KS MulAction CFSG.AGLEmbedding.KFactProofs.J3S
 @[expose] def codeL (l : ℕ × Bool) : ℕ :=
   if l.1 = 0 then (if l.2 then 0 else 1) else (if l.2 then 2 else 3)
 
-private theorem presentation_eq : SporadicName.J3.presentation = Sporadic.j3Presentation := rfl
-
 theorem rel_eq : Sporadic.j3Presentation.relatorLetters.map (List.map codeL) = rels := by
   simp [GroupPresentation.relatorLetters_def, GroupPresentation.relators_def,
     Sporadic.j3Presentation_transcribed, FreeGroup.invRev]
@@ -64,7 +62,7 @@ theorem wordProd_eq_ev (v : List (ℕ × Bool)) :
 theorem relators : ∀ v ∈ (SporadicName.J3.presentation).relatorLetters,
     CFSG.Sporadic.Bridge.wordProd (img2 permA permB) v = 1 := by
   intro v hv
-  rw [presentation_eq] at hv
+  rw [SporadicName.presentation_J3] at hv
   have hmem : v.map codeL ∈ rels := by
     rw [← rel_eq]
     exact List.mem_map_of_mem hv
@@ -85,12 +83,12 @@ theorem relators : ∀ v ∈ (SporadicName.J3.presentation).relatorLetters,
 
 theorem psi_gen0 : psi (presGen SporadicName.J3.presentation 0) = permA := by
   unfold psi
-  rw [presHom_presGen _ _ relators (by rw [presentation_eq, CFSG.Sporadic.Bridge.J3.generatorCount_eq]; omega)]
+  rw [presHom_presGen _ _ relators (by rw [SporadicName.presentation_J3, TauCeti.Sporadic.j3Presentation_generatorCount]; omega)]
   rfl
 
 theorem psi_gen1 : psi (presGen SporadicName.J3.presentation 1) = permB := by
   unfold psi
-  rw [presHom_presGen _ _ relators (by rw [presentation_eq, CFSG.Sporadic.Bridge.J3.generatorCount_eq]; omega)]
+  rw [presHom_presGen _ _ relators (by rw [SporadicName.presentation_J3, TauCeti.Sporadic.j3Presentation_generatorCount]; omega)]
   rfl
 
 section Iso
@@ -187,7 +185,7 @@ theorem acts (e : J ≃* (TauCeti.CFSGIndex.sporadic .J3).Group) :
 theorem gen_top (e : J ≃* (TauCeti.CFSGIndex.sporadic .J3).Group) :
     Subgroup.closure ({gE e 0, gE e 2} : Set J) = ⊤ := by
   set P := SporadicName.J3.presentation
-  have hP : P.generatorCount = 2 := CFSG.Sporadic.Bridge.J3.generatorCount_eq
+  have hP : P.generatorCount = 2 := TauCeti.Sporadic.j3Presentation_generatorCount
   have hX : Subgroup.closure ({presGen P 0, presGen P 1} : Set P.Group) = ⊤ := by
     rw [eq_top_iff, ← PresentedGroup.closure_range_of P.relatorSet, Subgroup.closure_le]
     rintro _ ⟨i, rfl⟩

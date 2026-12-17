@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.KnownMultTypes
 public import CFSG.Quasithin.Background.A3Structure312Iso
 public import CFSG.Quasithin.Vol2.E2TenSevenMult
 public import CFSG.LocalAnalysis.ComponentClassification.AssemblyBPredicates
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -45,7 +47,7 @@ theorem schurMultiplierInput_of_mult2Fact (h : CFSG.Quasithin.Mult2Fact) :
       ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_open D).mpr hDq)
   have hDsupK : D ⊔ K = ⊤ := by
     have hmap : D.map (QuotientGroup.mk' K) = ⊤ :=
-      CFSG.ComponentClassification.CentralExtensions.derived_map_eq_top
+      derived_map_eq_top
         (QuotientGroup.mk' K) (QuotientGroup.mk'_surjective K)
     have hcomap := Subgroup.comap_map_eq (f := QuotientGroup.mk' K) D
     rw [hmap, Subgroup.comap_top, QuotientGroup.ker_mk'] at hcomap

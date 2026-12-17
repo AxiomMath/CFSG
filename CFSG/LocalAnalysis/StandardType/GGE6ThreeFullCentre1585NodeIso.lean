@@ -187,3 +187,17 @@ theorem coker_equiv_nodeCoker
 end CFSG.StandardType.E6Centralizer1585
 
 end
+
+namespace CFSG.StandardType.E6Centralizer1585
+open CFSG
+open CFSG.Assembly
+open CFSG.StandardType
+open CFSG.StandardType.GGK0MarkedKacIface1587
+
+public lemma ltrv4c1_marks_mem_nodeSub {lab : LargeEvenLabel} {p : ℕ}
+    (row : KacRow lab p) (ε q : ℤ) :
+    nodeMarks row ∈ nodeSub row ε q := by
+  rw [nodeSub]
+  exact Submodule.mem_sup_left (Submodule.mem_sup_left (Submodule.subset_span (Set.mem_singleton _)))
+
+end CFSG.StandardType.E6Centralizer1585

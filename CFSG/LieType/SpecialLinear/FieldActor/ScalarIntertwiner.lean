@@ -76,7 +76,7 @@ theorem exists_smul_eq_of_intertwines_mulAut (hρ : IsSimpleRep ρ)
         (ρ g).comp (Y.symm.toLinearMap.comp X.toLinearMap) := by
     intro g
     ext w
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [hX g w, hYinv]
   obtain ⟨c, hc⟩ := eq_smul_id_of_intertwines hρ hfix
     (Y.symm.toLinearMap.comp X.toLinearMap) hcomm

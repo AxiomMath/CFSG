@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8Aux
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma68
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC2Weak
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -51,7 +55,7 @@ theorem outerLemma112 (h : OuterE G L z t T E) (hW : WFacts L t E) {S : Subgroup
       _ = 1 := by rw [← hz₀, h1]; group
   have hz₀t : z₀ ≠ t := fun h1 => hcfg.conj_z_ne_t g (hz₀ ▸ h1)
   have hz₀nt : z₀ ∉ zpowers t := fun hm => by
-    rcases mem_zpowers_sq_eq_one hcfg.t_sq hm with h1 | h1
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hcfg.t_sq hm with h1 | h1
     exacts [hz₀1 h1, hz₀t h1]
   obtain ⟨X, hXU, ⟨eEX⟩, hz₀X, hXc⟩ := hX z₀ hgU hz₀2 hz₀nt
   have hX32 : Nat.card X = 32 := (Nat.card_congr eEX.toEquiv).symm.trans hE32
@@ -68,7 +72,7 @@ theorem outerLemma112 (h : OuterE G L z t T E) (hW : WFacts L t E) {S : Subgroup
   have hY2 : IsPGroup 2 (X₁.map (MulAut.conj g⁻¹).toMonoidHom) := (hU2.to_le hX₁U).map _
   have hYz : X₁.map (MulAut.conj g⁻¹).toMonoidHom ≤ centralizer ({z} : Set G) := by
     rintro _ ⟨y, hy, rfl⟩
-    rw [mem_centralizer_singleton_iff, conj_toMonoidHom_apply]
+    rw [mem_centralizer_singleton_iff, wsup_conj_apply]
     have hyc := mem_centralizer_singleton_iff.1 (hX₁c hy)
     calc g⁻¹ * y * g⁻¹⁻¹ * z = g⁻¹ * (y * (g * z * g⁻¹)) * g := by group
       _ = g⁻¹ * (y * z₀) * g := by rw [hz₀]
@@ -85,7 +89,7 @@ theorem outerLemma112 (h : OuterE G L z t T E) (hW : WFacts L t E) {S : Subgroup
   have hg'T : ∀ y ∈ X₁, g'⁻¹ * y * g' ∈ T := by
     intro y hy
     have h1 := hcT _ ⟨y, hy, rfl⟩
-    rw [conj_toMonoidHom_apply] at h1
+    rw [wsup_conj_apply] at h1
     have e : g'⁻¹ * y * g' = c⁻¹ * (g⁻¹ * y * g⁻¹⁻¹) * c := by rw [hg']; group
     rw [e]
     exact h1
@@ -93,8 +97,8 @@ theorem outerLemma112 (h : OuterE G L z t T E) (hW : WFacts L t E) {S : Subgroup
   have hPT : P ≤ T := by
     rw [hP]
     rintro _ ⟨y, hy, rfl⟩
-    rw [conj_toMonoidHom_apply]
-    have := hg'T y (hX₁ ▸ mem_sup_left hy)
+    rw [wsup_conj_apply]
+    have := hg'T y (hX₁ ▸ Subgroup.mem_sup_left hy)
     simpa using this
   have hPiso : Nonempty (E ≃* P) := by
     rw [hP]
@@ -103,18 +107,18 @@ theorem outerLemma112 (h : OuterE G L z t T E) (hW : WFacts L t E) {S : Subgroup
   have hPle : P ≤ E ⊔ zpowers z := h.le_sup_of_equiv hPT hPiso
   obtain ⟨E₀, hE₀⟩ : ∃ E₀ : Subgroup G, E₀ = E.map (MulAut.conj g').toMonoidHom := ⟨_, rfl⟩
   have hKeq : (E ⊔ zpowers z).map (MulAut.conj g').toMonoidHom = E₀ ⊔ zpowers z₀ := by
-    rw [Subgroup.map_sup, MonoidHom.map_zpowers, conj_toMonoidHom_apply, hg'z, hE₀]
+    rw [Subgroup.map_sup, MonoidHom.map_zpowers, wsup_conj_apply, hg'z, hE₀]
   have hKcard : Nat.card (E₀ ⊔ zpowers z₀ : Subgroup G) = 64 := by
     rw [← hKeq, Subgroup.card_map_of_injective (MulAut.conj g').injective,
       card_sup_zpowers_of_comm hcfg.z_sq hzE' (fun e he => (hzE e he).symm), hE32]
   have hXK : X ≤ E₀ ⊔ zpowers z₀ := by
     intro y hy
-    rw [← hKeq, mem_map_conj_iff]
+    rw [← hKeq, mem_map_conj_iff']
     have hyP : (MulAut.conj g'⁻¹).toMonoidHom y ∈ P := by
       rw [hP]
       exact ⟨y, hy, rfl⟩
     have := hPle hyP
-    rw [conj_toMonoidHom_apply] at this
+    rw [wsup_conj_apply] at this
     simpa using this
   have hX₁K : X₁ = E₀ ⊔ zpowers z₀ := by
     refine Subgroup.eq_of_le_of_card_ge (hX₁ ▸ sup_le hXK le_sup_right) ?_
@@ -130,7 +134,7 @@ theorem outerLemma112 (h : OuterE G L z t T E) (hW : WFacts L t E) {S : Subgroup
   obtain ⟨P₀, hP₀⟩ : ∃ P₀ : Subgroup G, P₀ = S₀.map (MulAut.conj g'⁻¹).toMonoidHom := ⟨_, rfl⟩
   have hP₀mem : ∀ y, y ∈ P₀ ↔ g' * y * g'⁻¹ ∈ S₀ := by
     intro y
-    rw [hP₀, mem_map_conj_iff, inv_inv]
+    rw [hP₀, mem_map_conj_iff', inv_inv]
   have hP₀2 : IsPGroup 2 P₀ := hP₀ ▸ hS₀2.map _
   have hP₀C : P₀ ≤ centralizer (E : Set G) := by
     intro s hs
@@ -150,19 +154,19 @@ theorem outerLemma112 (h : OuterE G L z t T E) (hW : WFacts L t E) {S : Subgroup
     intro s hs
     have : h' * s * h'⁻¹ ∈ P₀ := by
       rw [hh']
-      exact ⟨s, hs, by rw [conj_toMonoidHom_apply]⟩
+      exact ⟨s, hs, by rw [wsup_conj_apply]⟩
     exact (hP₀mem _).1 this
   obtain ⟨m, hm⟩ : ∃ m, m = g' * h' := ⟨_, rfl⟩
   have hmle : (S ⊔ E).map (MulAut.conj m).toMonoidHom ≤ S ⊔ E := by
     rw [Subgroup.map_sup]
     refine sup_le ?_ ?_
     · rintro _ ⟨s, hs, rfl⟩
-      rw [conj_toMonoidHom_apply]
+      rw [wsup_conj_apply]
       have e : m * s * m⁻¹ = g' * (h' * s * h'⁻¹) * g'⁻¹ := by rw [hm]; group
       rw [e]
       exact (hS₀ ▸ hSmem s hs : _ ∈ (S ⊔ E) ⊓ centralizer (E₀ : Set G)).1
     · rintro _ ⟨e, he, rfl⟩
-      rw [conj_toMonoidHom_apply]
+      rw [wsup_conj_apply]
       have e' : m * e * m⁻¹ = g' * e * g'⁻¹ := by
         rw [hm]
         calc g' * h' * e * (g' * h')⁻¹ = g' * (h' * e) * h'⁻¹ * g'⁻¹ := by group
@@ -190,14 +194,14 @@ theorem outerLemma112 (h : OuterE G L z t T E) (hW : WFacts L t E) {S : Subgroup
     rw [hS₀]
     refine ⟨hgU, mem_centralizer_iff.2 fun y hy => ?_⟩
     obtain ⟨e, he, rfl⟩ := (hE₀ ▸ hy : y ∈ E.map (MulAut.conj g').toMonoidHom)
-    rw [conj_toMonoidHom_apply, ← hg'z]
+    rw [wsup_conj_apply, ← hg'z]
     calc g' * e * g'⁻¹ * (g' * z * g'⁻¹) = g' * (e * z) * g'⁻¹ := by group
       _ = g' * (z * e) * g'⁻¹ := by rw [hzE e he]
       _ = g' * z * g'⁻¹ * (g' * e * g'⁻¹) := by group
   have hzP₀ : z ∈ P₀ := (hP₀mem z).2 (by rw [hg'z]; exact hz₀S₀)
   rw [hh'] at hzP₀
   obtain ⟨s₁, hs₁S, hs₁⟩ := hzP₀
-  rw [conj_toMonoidHom_apply] at hs₁
+  rw [wsup_conj_apply] at hs₁
   have hconjS : h'⁻¹ * z * h'⁻¹⁻¹ ∈ S := by
     have : h'⁻¹ * z * h'⁻¹⁻¹ = s₁ := by rw [← hs₁]; group
     rw [this]
@@ -216,7 +220,7 @@ theorem outerLemma112 (h : OuterE G L z t T E) (hW : WFacts L t E) {S : Subgroup
     have hz' : h' * (z * t) * h'⁻¹ = z := by
       calc h' * (z * t) * h'⁻¹ = h' * (h'⁻¹ * z * h') * h'⁻¹ := by rw [hzt']
         _ = z := by group
-    refine ⟨m * s, mul_mem hmN (le_normalizer (mem_sup_left hsS)), ?_⟩
+    refine ⟨m * s, mul_mem hmN (le_normalizer (Subgroup.mem_sup_left hsS)), ?_⟩
     calc m * s * z * (m * s)⁻¹ = m * (s * z * s⁻¹) * m⁻¹ := by group
       _ = m * (z * t) * m⁻¹ := by rw [hs]
       _ = g' * (h' * (z * t) * h'⁻¹) * g'⁻¹ := by rw [hm]; group

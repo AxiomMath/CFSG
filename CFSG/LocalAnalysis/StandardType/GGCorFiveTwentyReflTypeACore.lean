@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseTableBTypeAIrred
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -64,24 +65,6 @@ theorem pseudoRefl_rank_one (hp : p.Prime) {A : Subgroup M} [Finite A]
 
 end RankOne
 
-theorem exists_fin_avoid_four (hd : 5 ≤ d) (a b c e : Fin d) :
-    ∃ w : Fin d, w ≠ a ∧ w ≠ b ∧ w ≠ c ∧ w ≠ e := by
-  classical
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset (Fin d)) ⊆ {a, b, c, e} := fun w _ => by
-    by_cases h1 : w = a
-    · simp [h1]
-    by_cases h2 : w = b
-    · simp [h2]
-    by_cases h3 : w = c
-    · simp [h3]
-    simp [h w h1 h2 h3]
-  have h1 := Finset.card_le_card hsub
-  rw [Finset.card_univ, Fintype.card_fin] at h1
-  have h2 : ({a, b, c, e} : Finset (Fin d)).card ≤ 4 := Finset.card_le_four
-  omega
-
 theorem exists_three_fixed_of_supports (hd : 5 ≤ d) (π : Equiv.Perm (Fin d))
     (h : ∀ i j k : Fin d, i ≠ j → i ≠ k → j ≠ k → ∃ S : Fin d → Prop,
       (∀ l, S l → l = i ∨ l = j ∨ l = k) ∧ (∀ l, S l → S (π l)) ∧ ∃ x y, x ≠ y ∧ S x ∧ S y) :
@@ -91,7 +74,7 @@ theorem exists_three_fixed_of_supports (hd : 5 ≤ d) (π : Equiv.Perm (Fin d))
     by_contra hne
     push Not at hne
     obtain ⟨hyx, hyπx⟩ := hne
-    obtain ⟨w, hwx, hwπx, hwy, hwπy⟩ := exists_fin_avoid_four hd x (π x) y (π y)
+    obtain ⟨w, hwx, hwπx, hwy, hwπy⟩ := exists_ne_four hd x (π x) y (π y)
     obtain ⟨S, hS3, hSπ, u, v, huv, hu, hv⟩ := h x y w (Ne.symm hyx) (Ne.symm hwx) (Ne.symm hwy)
     have hxy : S x ∨ S y := by
       by_contra hne
@@ -127,9 +110,9 @@ theorem exists_three_fixed_of_supports (hd : 5 ≤ d) (π : Equiv.Perm (Fin d))
       rcases hmoved x hx l hl with h1 | h1
       · exact hlx h1
       · exact hlπx h1
-    obtain ⟨i, hix, hiπx, -, -⟩ := exists_fin_avoid_four hd x (π x) x x
-    obtain ⟨j, hjx, hjπx, hji, -⟩ := exists_fin_avoid_four hd x (π x) i i
-    obtain ⟨k, hkx, hkπx, hki, hkj⟩ := exists_fin_avoid_four hd x (π x) i j
+    obtain ⟨i, hix, hiπx, -, -⟩ := exists_ne_four hd x (π x) x x
+    obtain ⟨j, hjx, hjπx, hji, -⟩ := exists_ne_four hd x (π x) i i
+    obtain ⟨k, hkx, hkπx, hki, hkj⟩ := exists_ne_four hd x (π x) i j
     exact ⟨i, j, k, Ne.symm hji, Ne.symm hki, Ne.symm hkj, hfix i hix hiπx, hfix j hjx hjπx,
       hfix k hkx hkπx⟩
   · push Not at hπ

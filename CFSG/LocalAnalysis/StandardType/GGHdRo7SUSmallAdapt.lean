@@ -5,21 +5,13 @@ import CFSG.LocalAnalysis.StandardType.GGWAutCommon
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7SUDefs
 public import CFSG.LocalAnalysis.StandardType.GGQTwoReflLin
 public import Certificates.Data.SUSmallBase
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
 namespace CFSG.StandardType.HdRo7SU.Small
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma hdRo7SmAdaptAux_equivFun_basis {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V) (i : Fin m) :
-    b.equivFun (b i) = (Pi.single i (1 : ZMod 3) : Fin m → ZMod 3) := by
-  ext j
-  rw [Module.Basis.equivFun_self, Pi.single_apply]
-  by_cases h : i = j
-  · subst h; simp
-  · rw [ite_eq_right h, ite_eq_right (fun hj => h hj.symm)]
 
 private lemma hdRo7SmAdaptAux_equivFun_ones {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
     {m : ℕ} (b : Module.Basis (Fin m) (ZMod 3) V) :
@@ -28,9 +20,9 @@ private lemma hdRo7SmAdaptAux_equivFun_ones {V : Type} [AddCommGroup V] [Module 
   ext j
   rw [Finset.sum_apply]
   rw [Finset.sum_eq_single j]
-  · rw [hdRo7SmAdaptAux_equivFun_basis, Pi.single_eq_same]; rfl
+  · rw [ggWAutN_equivFun_basis, Pi.single_eq_same]; rfl
   · intro i _ hij
-    rw [hdRo7SmAdaptAux_equivFun_basis, Pi.single_eq_of_ne (Ne.symm hij)]
+    rw [ggWAutN_equivFun_basis, Pi.single_eq_of_ne (Ne.symm hij)]
   · intro hj; exact absurd (Finset.mem_univ j) hj
 
 private lemma hdRo7SmAdaptAux_symm_apply {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
@@ -52,7 +44,7 @@ private lemma hdRo7SmAdaptAux_superm_symm {V : Type} [AddCommGroup V] [Module (Z
     · have hj : j ≠ σ i := by
         intro hji; exact h (by rw [hji, Equiv.symm_apply_apply])
       rw [ite_eq_right h, ite_eq_right hj]
-  rw [hdRo7SmAdaptAux_equivFun_basis b i, hgi, ← hdRo7SmAdaptAux_equivFun_basis b (σ i),
+  rw [ggWAutN_equivFun_basis b i, hgi, ← ggWAutN_equivFun_basis b (σ i),
     LinearEquiv.symm_apply_apply]
 
 private lemma hdRo7SmAdaptAux_smisperm_of_superm {V : Type} [AddCommGroup V]
@@ -61,14 +53,14 @@ private lemma hdRo7SmAdaptAux_smisperm_of_superm {V : Type} [AddCommGroup V]
     SMIsPerm (ggLinConj b.equivFun u) := by
   obtain ⟨σ, hσ⟩ := hu
   refine ⟨σ, fun v i => ?_⟩
-  rw [ggLinConj_apply, Module.Basis.equivFun_symm_apply]
+  rw [ggQ2xT_apply, Module.Basis.equivFun_symm_apply]
   have hu_sum : u (∑ j, v j • b j) = ∑ j, v j • b (σ j) := by
     rw [map_sum]
     apply Finset.sum_congr rfl
     intro j _
     rw [map_smul, hσ j]
   rw [hu_sum, map_sum]
-  simp only [Finset.sum_apply, map_smul, Pi.smul_apply, hdRo7SmAdaptAux_equivFun_basis,
+  simp only [Finset.sum_apply, map_smul, Pi.smul_apply, ggWAutN_equivFun_basis,
     Pi.single_apply, smul_eq_mul]
   rw [Finset.sum_eq_single (σ.symm i)]
   · rw [Equiv.apply_symm_apply, ite_eq_left rfl, mul_one]
@@ -91,7 +83,7 @@ private lemma hdRo7SmAdaptAux_fix_ones {V : Type} [AddCommGroup V] [Module (ZMod
     g₀ (SUOnes 3 b) = SUOnes 3 b := by
   have h1 : ggLinConj b.equivFun g₀ (smOnes m) = smOnes m := by rw [hg]; exact hfix
   have hh := h1
-  rw [ggLinConj_apply, ← hdRo7SmAdaptAux_equivFun_ones b, LinearEquiv.symm_apply_apply] at hh
+  rw [ggQ2xT_apply, ← hdRo7SmAdaptAux_equivFun_ones b, LinearEquiv.symm_apply_apply] at hh
   have h2 : b.equivFun (g₀ (SUOnes 3 b)) = b.equivFun (SUOnes 3 b) := by
     rw [hh, hdRo7SmAdaptAux_equivFun_ones b]
   exact b.equivFun.injective h2

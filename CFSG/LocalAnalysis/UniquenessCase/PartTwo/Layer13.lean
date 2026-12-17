@@ -26,14 +26,6 @@ theorem s13_mem_compsP {p : ℕ} {J : Subgroup Q} :
     J ∈ s13_compsP Q p ↔ CFSG.IsComponent J ∧ p ∣ Nat.card J := by
   simp [s13_compsP]
 
-omit [Finite Q] in
-theorem s13_Layer13_component_not_commutative {J : Subgroup Q} (hJ : CFSG.IsComponent J) :
-    ∃ x y : J, x * y ≠ y * x := by
-  obtain ⟨-, -, a, b, hab⟩ := hJ.1
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center J) a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center J) b
-  exact ⟨x, y, fun h => hab (by rw [← map_mul, ← map_mul, h])⟩
-
 noncomputable def s13_Layer13_comps (Q : Type) [Group Q] [Finite Q] : Finset (Subgroup Q) :=
   (Set.toFinite {J : Subgroup Q | CFSG.IsComponent J}).toFinset
 

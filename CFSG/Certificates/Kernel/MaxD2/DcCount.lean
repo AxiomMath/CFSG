@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.MaxD2.Count
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourEnumSpec
 public import Certificates.Data.Kernel.MaxD2.Heis
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -25,7 +26,7 @@ theorem tabRep_of_perm {w p q : Nat} (h : permOK n w (mask w) (n * w) p q = true
       invFun := fun j => ⟨pg w (mask w) q j, (hs.2 j j.2).1⟩
       left_inv := fun i => Fin.ext (hs.1 i i.2).2
       right_inv := fun j => Fin.ext (hs.2 j j.2).2 }
-  exact ⟨σ, ⟨size_u _, fun i => get_u i.2⟩, ⟨size_u _, fun j => get_u j.2⟩⟩
+  exact ⟨σ, ⟨size_u _, fun i => SporSch.unpack_getT i.2⟩, ⟨size_u _, fun j => SporSch.unpack_getT j.2⟩⟩
 
 theorem mem_tabs_iff {H : Subgroup (Equiv.Perm (Fin n))} {T : Array Tab}
     (hH : Enumerates H T.toList) {t : Tab} {g : Equiv.Perm (Fin n)} (ht : TabRep t g) :
@@ -37,18 +38,6 @@ theorem mem_tabs_iff {H : Subgroup (Equiv.Perm (Fin n))} {T : Array Tab}
   · intro hg
     obtain ⟨k, hk, hr⟩ := hH.exists_pos hg
     exact ⟨k, hk, hr.tab_eq ht⟩
-
-theorem countBelow_tabs (T : Array Tab) (p : Tab → Bool) :
-    countBelow T.size (fun k => p T[k]!) = (T.toList.filter p).length := by
-  have h : (List.range T.size).map (fun k => T[k]!) = T.toList := by
-    apply List.ext_getElem
-    · simp
-    · intro i h1 h2
-      simp only [List.getElem_map, List.getElem_range]
-      rw [getElem!_pos T i (by simpa using h1)]
-      simp
-  rw [← h, List.filter_map, List.length_map]
-  rfl
 
 theorem conjCount_card {H : Subgroup (Equiv.Perm (Fin n))} {pts : List Nat} {T : Array Tab}
     (hH : Enumerates H T.toList)
@@ -188,15 +177,15 @@ theorem cc_dcDisjoint_of (H : HypsBC D K) :
       ((nEnum D).tabs.map (fpTab D.fpPts)) (nEnum D).tabs (repT D) (repI D) = true := by
   have HC := H.toHypsC
   unfold dcDisjoint
-  rw [allBelow_iff']
+  rw [BfsReplay.allBelow_iff]
   intro i hi
-  rw [allBelow_iff']
+  rw [BfsReplay.allBelow_iff]
   intro j hj
   rw [c_rep_size HC] at hi hj
   rw [Bool.or_eq_true]
   by_cases hij : i < j
   · right
-    rw [allBelow_iff']
+    rw [BfsReplay.allBelow_iff]
     intro k hk
     rw [c_nT_size HC] at hk
     have hri := c_rep_perm HC hi
@@ -219,9 +208,9 @@ theorem md_of_sel {nr np2 : Nat} {MK CN PQ PI PJ : Nat → Nat} {P : Nat → Nat
   unfold selK at hs
   have h := (PK.allN_iff.1 ((PK.allN_iff.1 hs) j hj)) i hij
   by_cases h1 : Nat.beq (MK i) (MK j) = true
-  · have h' := bif_t h1 h
+  · have h' := Raw.bIf_of_true h1 h
     by_cases h2 : Nat.beq (CN i) (CN j) = true
-    · have h'' := bif_t h2 h'
+    · have h'' := Raw.bIf_of_true h2 h'
       rw [PK.strictB_eq] at h''
       obtain ⟨hq, h3⟩ := band_e h''
       obtain ⟨hi', hj'⟩ := band_e h3

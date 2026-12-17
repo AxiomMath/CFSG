@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1J4Wrap
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1J4Inv
 public import CFSG.Sporadic.J4.QTRankWitProof
+import CFSG.Sporadic.Schreier.J4SNative
 
 public section
 
@@ -20,7 +21,7 @@ theorem index_conj_J (σ : J →* MulAut W) {s t : J} (h : IsConj s t) :
     (fixV (Subgroup.zpowers (σ t))).index = (fixV (Subgroup.zpowers (σ s))).index := by
   obtain ⟨k, hk⟩ := isConj_iff.1 h
   rw [← hk, map_mul, map_mul, map_inv]
-  exact index_fixV_conj (σ k) (σ s)
+  exact HatM22.index_fixV_conj (σ k) (σ s)
 
 theorem moved_rank_J
     (hW : ∀ w : W, w * w = 1) (σ : J →* MulAut W) (hσ : Function.Injective σ)
@@ -39,7 +40,7 @@ theorem moved_rank_J
     have hconj : IsConj a t := (isConj_eta_three_a hF).symm.trans h
     rw [index_conj_J σ hconj]
     obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := witness11 hF
-    have hsq := a_mul_a hF.mat
+    have hsq := Sporadic.J4Schreier.a_mul_self' hF.mat
     have hE := two_pow_hundred_le_index_sq hW (X := σ xE) (Y := σ yE) (Zm := σ zE) (T := σ a)
       (by rw [← map_pow, h1, map_one]) (by rw [← map_pow, h2, map_one])
       (fun h => h3 (hσ (by rw [h, map_one])))

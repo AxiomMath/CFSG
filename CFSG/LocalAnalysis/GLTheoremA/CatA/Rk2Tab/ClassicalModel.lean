@@ -44,6 +44,8 @@ public import CFSG.Quasithin.EmptyFaithful.S146zYFacts
 public import CFSG.Quasithin.EmptyFaithful.S146zYRes
 public import CFSG.Quasithin.H13.NQCoreP134Main
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Inputs
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -84,13 +86,6 @@ theorem rk2_markedModel_of_isLabel {K : Type} [Group K] {lab : GLALabel}
   exact ⟨hlab', R, hgroup, hsimple, ⟨θ⟩, hM⟩
 
 
-private theorem prime_not_dvd_four {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) : ¬ r ∣ 4 := by
-  intro h
-  have h2 : r ∣ 2 := by
-    have h' : r ∣ 2 ^ 2 := by simpa using h
-    exact hr.dvd_of_dvd_pow h'
-  exact hr2 ((Nat.prime_dvd_prime_iff_eq hr Nat.prime_two).mp h2)
-
 theorem rkLin_four_true_eq_rkOmPlus_three (n r z : ℕ) (hr : r.Prime) (hr2 : r ≠ 2) :
     rkLin 4 true (2 ^ n) r z = rkOmPlus 3 (2 ^ n) r := by
   unfold rkLin rkOmPlus eP eS
@@ -108,7 +103,7 @@ theorem rkLin_four_true_eq_rkOmPlus_three (n r z : ℕ) (hr : r.Prime) (hr2 : r 
   have hes : orderOf (((2 : ZMod r) ^ n) ^ 2) = ep / ep.gcd 2 := by
     rw [hep, orderOf_pow' _ (by norm_num : 2 ≠ 0)]
   rw [hes] at *
-  have hr4 : ¬ r ∣ 4 := prime_not_dvd_four hr hr2
+  have hr4 : ¬ r ∣ 4 := SectionRank.QTK.not_dvd_four_of_odd_prime hr hr2
   by_cases h6 : ep ≤ 6
   · interval_cases ep <;> norm_num [hr4]
   · have hgt : 6 < ep := by omega
@@ -203,12 +198,6 @@ private theorem two_pow_ne_five {n : ℕ} (hn : 1 ≤ n) : 2 ^ n ≠ 5 := by
   obtain ⟨k, hk⟩ := he
   omega
 
-private theorem two_pow_ne_nine {n : ℕ} (hn : 1 ≤ n) : 2 ^ n ≠ 9 := by
-  intro h
-  have he : Even (2 ^ n) := Even.pow_of_ne_zero even_two (by omega : n ≠ 0)
-  obtain ⟨k, hk⟩ := he
-  omega
-
 private theorem nonempty_lie_equiv_of_fixedField_model
     {ι : Type} [Fintype ι] [DecidableEq ι]
     {H : (K : Type) → [Field K] → Subgroup (GL ι K)}
@@ -263,7 +252,7 @@ theorem rk2_index_A {K : Type} [Group K] [Finite K] {lab : GLALabel}
         omega
       exact absurd hn2 (by omega)
     · exact (two_pow_ne_five (by omega)) h5
-    · exact (two_pow_ne_nine (by omega)) h9
+    · exact (l2c_two_pow_ne_nine (by omega)) h9
     · have hn1' : lab.n = 1 := two_pow_eq_two_iff.mp h2
       omega
     · have hn1' : lab.n = 1 := two_pow_eq_two_iff.mp h2'
@@ -314,7 +303,7 @@ theorem rk2_index_BC {K : Type} [Group K] [Finite K] {lab : GLALabel}
     · rintro ⟨hrk, hq⟩
       exact hadm.2.2.2 (Prod.ext hrk (by simpa [q, TauCeti.PrimePower.card_def] using hq))
     · rintro ⟨-, hq⟩
-      exact CFSG.StandardType.two_pow_ne_three lab.n hq
+      exact two_pow_ne_three lab.n hq
   let d : TauCeti.ValidLieTypeIndex := ⟨.B lab.rank q, hv⟩
   have hcardd : Nat.card F = d.fieldOrder := by
     rw [show d.fieldOrder = 2 ^ lab.n by
@@ -544,7 +533,7 @@ theorem rk2_index_twD {K : Type} [Group K] [Finite K] {lab : GLALabel}
       · have h2n : 2 * lab.n = 2 := two_pow_eq_four_iff.mp h4
         omega
       · exact (two_pow_ne_five (by omega)) h5
-      · exact (two_pow_ne_nine (by omega)) h9
+      · exact (l2c_two_pow_ne_nine (by omega)) h9
       · omega
       · omega
     have e1 := CFSG.ClassicalModels.statedLinearModelEquivGaloisPSL F 2 2 (2 * lab.n)
@@ -644,7 +633,7 @@ theorem rk2_index_twD {K : Type} [Group K] [Finite K] {lab : GLALabel}
         CFSG.RankThree.PartTwo.Census.Carrier.SpinD.exists_typeTwistedDGroupEquivStatedProj_of_valid
           lab.rank q hv
       obtain ⟨φ⟩ := CFSG.ClassicalModels.nonempty_ringEquiv_validIndex_fixedField d F hcardd
-      have _ : Finite ↥d.fixedField := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
+      have _ : Finite ↥d.fixedField := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
       obtain ⟨e2⟩ := CFSG.Blueprint.EvenSource.nonempty_statedOmegaMinus_equiv
         (n := lab.rank) (by omega) (CFSG.ClassicalInvolution.Upgrade.irreducible_map φ hirr) hirr₀
       let e1 := statedProjCongr (glCongr φ)
@@ -678,7 +667,7 @@ theorem rkLin_four_false_le_rk2Mult_twD_three {r n z : ℕ} (hr : r.Prime) (hr2 
         4 - 1 - (if ¬ r ∣ z ∧ r ∣ 4 ∧ 4 ≤ 4 ∧
           padicValNat r (2 ^ n + 1) ≤ padicValNat r 4 then 1 else 0)
         else 4 / eM (2 ^ n) r) by simp [rkLin]]
-    have hr4 : ¬ r ∣ 4 := prime_not_dvd_four hr hr2
+    have hr4 : ¬ r ∣ 4 := SectionRank.QTK.not_dvd_four_of_odd_prime hr hr2
     simp [hr4]
   rw [hRHS, hLHS]
   by_cases hm1 : rk2Ord r n = 1
@@ -686,7 +675,7 @@ theorem rkLin_four_false_le_rk2Mult_twD_three {r n z : ℕ} (hr : r.Prime) (hr2 
     have heM : eM (2 ^ n) r = 2 := by
       rw [eM_two_pow_eq_orderOf]
       simpa using CFSG.LieType.SeitzGeneration.orderOf_neg_of_odd
-        (CFSG.LieType.SeitzGeneration.neg_one_ne_one_zmod hr hr2) hx (by norm_num) (by norm_num)
+        (linAlg_neg_one_ne hr hr2) hx (by norm_num) (by norm_num)
     rw [hm1, heM]; norm_num
   by_cases hm2 : rk2Ord r n = 2
   · have hx : orderOf ((2 : ZMod r) ^ n) = 2 := hm2
@@ -700,7 +689,7 @@ theorem rkLin_four_false_le_rk2Mult_twD_three {r n z : ℕ} (hr : r.Prime) (hr2 
     have heM : eM (2 ^ n) r = 6 := by
       rw [eM_two_pow_eq_orderOf]
       simpa using CFSG.LieType.SeitzGeneration.orderOf_neg_of_odd
-        (CFSG.LieType.SeitzGeneration.neg_one_ne_one_zmod hr hr2) hx (by norm_num) (by norm_num)
+        (linAlg_neg_one_ne hr hr2) hx (by norm_num) (by norm_num)
     rw [hm3, heM]; norm_num
   by_cases hm4 : rk2Ord r n = 4
   · have hx : orderOf ((2 : ZMod r) ^ n) = 4 := hm4
@@ -725,7 +714,7 @@ theorem rkLin_four_false_le_rk2Mult_twD_three {r n z : ℕ} (hr : r.Prime) (hr2 
       have heM : eM (2 ^ n) r = 2 * rk2Ord r n := by
         rw [eM_two_pow_eq_orderOf]
         exact CFSG.LieType.SeitzGeneration.orderOf_neg_of_odd
-          (CFSG.LieType.SeitzGeneration.neg_one_ne_one_zmod hr hr2) rfl hodd' hmpos.ne'
+          (linAlg_neg_one_ne hr hr2) rfl hodd' hmpos.ne'
       have hgt : 4 < eM (2 ^ n) r := by rw [heM]; omega
       rw [ite_eq_right (by omega : ¬ eM (2 ^ n) r = 1),
         Nat.div_eq_of_lt hgt, ite_eq_right (by omega : ¬ rk2Ord r n % 2 = 0), ite_eq_right hnotdiv3]

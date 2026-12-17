@@ -114,17 +114,6 @@ structure CompData (a : Fin Tag.E6.rank → Lˣ) (w : WeylGroup Tag.E6) where
   π_two : π (π 0) ≠ 0
   wC : ∀ j, ∀ β ∈ C j, w • β ∈ C (π j)
 
-theorem rootSpan_le_of_subset {S T : Set (Fin Tag.E6.rank → ℤ)} (h : S ⊆ T) :
-    rootSpan Tag.E6 L S ≤ rootSpan Tag.E6 L T := by
-  unfold rootSpan
-  exact iSup₂_le fun α hα =>
-    le_iSup₂_of_le (f := fun β (_ : β ∈ T) => rootSubgroup Tag.E6 L β) α (h hα) le_rfl
-
-theorem familyKernel_unit (a : Fin Tag.E6.rank → Lˣ) :
-    familyKernel (fun _ : Unit => a) = rootCharKernel a := by
-  ext β
-  simp [familyKernel, rootCharKernel]
-
 theorem rootSpan_le_familyGroup (a : Fin Tag.E6.rank → Lˣ) :
     rootSpan Tag.E6 L (rootCharKernel a) ≤ familyGroup (K := L) (fun _ : Unit => a) := by
   rw [familyGroup, familyKernel_unit]
@@ -133,7 +122,7 @@ theorem rootSpan_le_familyGroup (a : Fin Tag.E6.rank → Lˣ) :
 theorem rootSpan_comp_le_familyGroup {a : Fin Tag.E6.rank → Lˣ} {w : WeylGroup Tag.E6}
     (D : CompData a w) (j : Fin 3) :
     rootSpan Tag.E6 L (D.C j) ≤ familyGroup (K := L) (fun _ : Unit => a) :=
-  (rootSpan_le_of_subset fun β hβ => (D.sig β).2 ⟨j, hβ⟩).trans (rootSpan_le_familyGroup a)
+  (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.twLine_rootSpan_mono fun β hβ => (D.sig β).2 ⟨j, hβ⟩).trans (rootSpan_le_familyGroup a)
 
 theorem conj_mem_comp {a : Fin Tag.E6.rank → Lˣ} {w : WeylGroup Tag.E6} (D : CompData a w)
     {g : ModGL Tag.E6 L} (hg : g ∈ familyGroup (K := L) (fun _ : Unit => a)) (j : Fin 3)
@@ -276,7 +265,7 @@ theorem exists_fixed_norm [IsAlgClosed L] {ℓ : ℕ} [Fact ℓ.Prime] [CharP L 
   rw [← hX] at hfix
   have hXY : X ∈ rootSpan Tag.E6 L (D.C 0) := by
     have h := conj_mem_comp D (inv_mem hzM) 0
-      (rootSubgroup_le_rootSpan hβ₁ (mem_rootSubgroup.2 ⟨c₀, rfl⟩))
+      (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hβ₁ (mem_rootSubgroup.2 ⟨c₀, rfl⟩))
     rw [inv_inv] at h
     rw [hX]
     exact h
@@ -326,7 +315,7 @@ theorem exists_fixed_norm [IsAlgClosed L] {ℓ : ℕ} [Fact ℓ.Prime] [CharP L 
       exact (hAs.mul_right hBs).inv_right.symm
     have hs : z⁻¹ * pinnedX Tag.E6 L (-β₁) 1 * z ∈ rootSpan Tag.E6 L (D.C 0) := by
       have h := conj_mem_comp D (inv_mem hzM) 0
-        (rootSubgroup_le_rootSpan (D.neg 0 β₁ hβ₁) (mem_rootSubgroup.2 ⟨1, rfl⟩))
+        (HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem (D.neg 0 β₁ hβ₁) (mem_rootSubgroup.2 ⟨1, rfl⟩))
       rw [inv_inv] at h
       exact h
     have hcomm := hXcomm _ hs

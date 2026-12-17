@@ -2,6 +2,7 @@ module
 
 public import CFSG.Fischer.Classification.Orthogonal3.Model
 public import CFSG.Fischer.Pairs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -126,7 +127,7 @@ theorem finrank_perpOne {v : Fin m → ZMod 3} (hv : f v v = 1) :
     perpOne f v →ₗ[ZMod 3] perpOne f v :=
   (Matrix.toLin' ((g : GL (Fin m) (ZMod 3)) : Matrix (Fin m) (Fin m) (ZMod 3))).restrict
     fun x hx => by
-      rw [mem_perpOne, Matrix.toLin'_apply, ← act_def, g.2 x]
+      rw [mem_perpOne, Matrix.toLin'_apply', Matrix.mulVecLin_apply, ← act_def, g.2 x]
       exact mem_perpOne.1 hx
 
 theorem coe_restrPerp {v : Fin m → ZMod 3} (g : stabSub f v) (x : perpOne f v) :

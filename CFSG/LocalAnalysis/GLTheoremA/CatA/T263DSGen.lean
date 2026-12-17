@@ -6,6 +6,9 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.LieType.SeitzGeneration.SubfieldPairSUPhan
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.MIAut
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -40,7 +43,7 @@ theorem t263_inner_elt_pow {p : ℕ} (hp : p.Prime) {Ω : Type} [Group Ω] [Fini
     have := congrArg (pSimpleEquiv hSp) h
     simpa using this
   have hZ : Subgroup.center (PSimple p S) = ⊥ :=
-    CFSG.StandardType.center_eq_bot_of_isSimpleGroup_of_nonabelian hnab
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have hind1 : MI.indAut p S x hxN ^ p = 1 := by
     show chevAut p S ⟨x⁻¹, hxN'⟩ ^ p = 1
     rw [← map_pow]
@@ -119,7 +122,7 @@ theorem t263_exists_invol_of_comm {Ω : Type} [Group Ω] [Finite Ω] {B₀ T' : 
     rw [h]
     exact Subgroup.commutator_bot_right B₀
   have hU2 : IsPGroup 2 ↥(T' ⊓ Subgroup.centralizer ({x} : Set Ω)) := hT'2.to_le inf_le_left
-  obtain ⟨w, hwU, hw2⟩ := exists_orderOf_two_of_isPGroup hU2 hne
+  obtain ⟨w, hwU, hw2⟩ := exists_orderOf_eq_two_of_isPGroup hU2 hne
   exact ⟨w, hwU.1, hw2, (Subgroup.mem_centralizer_singleton_iff.1 hwU.2).symm⟩
 
 end CFSG.LocalAnalysis.GLTheoremA.T263

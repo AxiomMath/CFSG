@@ -2,17 +2,14 @@ module
 
 public import Mathlib.GroupTheory.Nilpotent
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Compat.CpKleinQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Section4
-
-private lemma conj_mul_conj_inv {X : Type} [Group X] {ρ x : X} (hρ : ρ * ρ = 1) :
-    ρ * (ρ * x * ρ⁻¹) * ρ⁻¹ = x := by
-  have hconj2 : MulAut.conj ρ * MulAut.conj ρ = 1 := by
-    rw [← map_mul, hρ, map_one]
-  rw [← MulAut.conj_apply, ← MulAut.conj_apply, ← MulAut.mul_apply, hconj2,
-    MulAut.one_apply]
 
 private lemma conj_inv_of_sq_eq_one {X : Type} [Group X] {ρ p : X} (hρ : ρ * ρ = 1) :
     ρ * (p⁻¹ * (ρ * p * ρ⁻¹)) * ρ⁻¹ = (p⁻¹ * (ρ * p * ρ⁻¹))⁻¹ := by
@@ -25,25 +22,6 @@ private lemma conj_inv_of_sq_eq_one {X : Type} [Group X] {ρ p : X} (hρ : ρ * 
 private lemma commute_conj {X : Type} [Group X] {g v n : X} (hgv : Commute g v)
     (hvn : Commute v n) : Commute v (g * n * g⁻¹) :=
   (hgv.symm.mul_right hvn).mul_right hgv.symm.inv_right
-
-private lemma commute_of_conj_eq {X : Type} [Group X] {g x : X}
-    (h : g * x * g⁻¹ = x) : Commute g x := by
-  rw [commute_iff_eq]
-  have := congrArg (· * g) h
-  simpa [mul_assoc] using this
-
-private lemma conj_mem_closure {X : Type} [Group X] {S : Set X} {g : X}
-    (hS : ∀ n ∈ S, g * n * g⁻¹ ∈ S) {d : X} (hd : d ∈ Subgroup.closure S) :
-    g * d * g⁻¹ ∈ Subgroup.closure S := by
-  induction hd using Subgroup.closure_induction with
-  | mem x hx => exact Subgroup.subset_closure (hS x hx)
-  | one => simp
-  | mul x y _ _ ihx ihy =>
-      rw [show g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) by group]
-      exact (Subgroup.closure S).mul_mem ihx ihy
-  | inv x _ ihx =>
-      rw [show g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ by group]
-      exact (Subgroup.closure S).inv_mem ihx
 
 private lemma exists_fixed_conj_of_odd {X : Type} [Group X] {D : Subgroup X} [Fintype D]
     (hDodd : Odd (Nat.card D)) {ρ : X} (hρ : ρ * ρ = 1)
@@ -123,10 +101,10 @@ theorem cp_klein_gen {X : Type} [Group X] {N : Subgroup X} [Finite N] (hN : N.No
         Or.inr (Or.inl (commute_conj (hcommC.mul_left (Commute.refl t')) hnt).eq)⟩
     · exact ⟨hN.conj_mem n hnN (t * t'),
         Or.inr (Or.inr (commute_conj (Commute.refl (t * t')) hnt).eq)⟩
-  have hDt : ∀ d ∈ D, t * d * t⁻¹ ∈ D := fun d hd => conj_mem_closure hSt hd
-  have hDt' : ∀ d ∈ D, t' * d * t'⁻¹ ∈ D := fun d hd => conj_mem_closure hSt' hd
+  have hDt : ∀ d ∈ D, t * d * t⁻¹ ∈ D := fun d hd => conj_mem_closure_of_invariant hSt hd
+  have hDt' : ∀ d ∈ D, t' * d * t'⁻¹ ∈ D := fun d hd => conj_mem_closure_of_invariant hSt' hd
   have hDtt' : ∀ d ∈ D, (t * t') * d * (t * t')⁻¹ ∈ D := fun d hd =>
-    conj_mem_closure hStt' hd
+    conj_mem_closure_of_invariant hStt' hd
   have hDleN : D ≤ N := (Subgroup.closure_le N).mpr (fun n hn => hn.1)
   have : Fintype N := Fintype.ofFinite N
   have : Fintype D := Fintype.ofInjective (Subgroup.inclusion hDleN)
@@ -150,7 +128,7 @@ theorem cp_klein_gen {X : Type} [Group X] {N : Subgroup X} [Finite N] (hN : N.No
   have hNil : Group.IsNilpotent ↥N := IsPGroup.isNilpotent hNp
   have hHnorm : H < Subgroup.normalizer H :=
     Group.normalizerCondition_of_isNilpotent H hHlt
-  obtain ⟨n₀, hn₀mem, hn₀not⟩ := IsConcreteLE.exists_of_lt hHnorm
+  obtain ⟨n₀, hn₀mem, hn₀not⟩ := exists_mem_notMem_of_lt hHnorm
   let P : Subgroup X := N ⊓ Subgroup.normalizer (D : Set X)
   have hPN : P ≤ N := inf_le_left
   have : Fintype P := Fintype.ofInjective (Subgroup.inclusion hPN)
@@ -194,7 +172,7 @@ theorem cp_klein_gen {X : Type} [Group X] {N : Subgroup X} [Finite N] (hN : N.No
     intro q hq hfix
     obtain ⟨d, hdD, hdfix⟩ := exists_fixed_conj_of_odd (D := D) hDodd ht2 hDt hfix
     have hmN : q * d ∈ N := N.mul_mem hq.1 (hDleN hdD)
-    have hmS : q * d ∈ S := ⟨hmN, Or.inl (commute_of_conj_eq hdfix)⟩
+    have hmS : q * d ∈ S := ⟨hmN, Or.inl (commute_of_sg hdfix)⟩
     have hmD : q * d ∈ D := Subgroup.subset_closure hmS
     have hqeq : q = (q * d) * d⁻¹ := by group
     rw [hqeq]
@@ -203,7 +181,7 @@ theorem cp_klein_gen {X : Type} [Group X] {N : Subgroup X} [Finite N] (hN : N.No
     intro q hq hfix
     obtain ⟨d, hdD, hdfix⟩ := exists_fixed_conj_of_odd (D := D) hDodd ht'2 hDt' hfix
     have hmN : q * d ∈ N := N.mul_mem hq.1 (hDleN hdD)
-    have hmS : q * d ∈ S := ⟨hmN, Or.inr (Or.inl (commute_of_conj_eq hdfix))⟩
+    have hmS : q * d ∈ S := ⟨hmN, Or.inr (Or.inl (commute_of_sg hdfix))⟩
     have hmD : q * d ∈ D := Subgroup.subset_closure hmS
     have hqeq : q = (q * d) * d⁻¹ := by group
     rw [hqeq]
@@ -216,7 +194,7 @@ theorem cp_klein_gen {X : Type} [Group X] {N : Subgroup X} [Finite N] (hN : N.No
       exact hfix
     obtain ⟨d, hdD, hdfix⟩ := exists_fixed_conj_of_odd (D := D) hDodd htt'2 hDtt' hfix'
     have hmN : q * d ∈ N := N.mul_mem hq.1 (hDleN hdD)
-    have hmS : q * d ∈ S := ⟨hmN, Or.inr (Or.inr (commute_of_conj_eq hdfix))⟩
+    have hmS : q * d ∈ S := ⟨hmN, Or.inr (Or.inr (commute_of_sg hdfix))⟩
     have hmD : q * d ∈ D := Subgroup.subset_closure hmS
     have hqeq : q = (q * d) * d⁻¹ := by group
     rw [hqeq]

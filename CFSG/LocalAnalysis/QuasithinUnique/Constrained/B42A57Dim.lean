@@ -13,23 +13,6 @@ open CFSG.Quasithin Equiv Equiv.Perm
 
 variable {S : Type} [CommGroup S] [Finite S] {G L A : Subgroup (MulAut S)} {m : ℕ}
 
-theorem index_fixV_le (hA : IsFFStarOffender G A) :
-    (fixV A).index ≤ Nat.card A := by
-  have h1 := hA.card_le (bot_le : (⊥ : Subgroup (MulAut S)) ≤ A)
-  rw [B1.card_bot_mul_card_fixV] at h1
-  have h2 := Subgroup.index_mul_card (fixV A)
-  have hpos : 0 < Nat.card (fixV A) := Nat.card_pos
-  by_contra hlt
-  push Not at hlt
-  have : Nat.card A * Nat.card (fixV A) < (fixV A).index * Nat.card (fixV A) :=
-    Nat.mul_lt_mul_of_pos_right hlt hpos
-  omega
-
-omit [Finite S] in
-theorem index_fixV_conj (A : Subgroup (MulAut S)) (g : MulAut S) :
-    (fixV (A.map (MulAut.conj g).toMonoidHom)).index = (fixV A).index :=
-  CFSG.Quasithin.ConjTransport.index_fixV_map_conj A g
-
 omit [Finite S] in
 theorem fixV_eq_bot_of_irr (hirr : XMod.IsIrrSec ↥L (⊥ : Subgroup S) ⊤)
     (hnc : ∃ a b : ↥L, a * b ≠ b * a) : fixV L = ⊥ := by
@@ -165,7 +148,7 @@ theorem card_le_of_cert (C : Bridge.Alt57.Ctx G L m) (hirr : XMod.IsIrrSec ↥L 
     exact hvL
   have h1 := Subgroup.index_iInf_le K
   rw [hK, Subgroup.index_bot] at h1
-  have h2 : ∀ i, (K i).index = (fixV A).index := fun i => index_fixV_conj A _
+  have h2 : ∀ i, (K i).index = (fixV A).index := fun i => B45Exc.HSRu.index_fixV_map_conj A _
   simp only [h2, Finset.prod_const, Finset.card_univ, Fintype.card_fin] at h1
   calc Nat.card S ≤ (fixV A).index ^ r := h1
     _ ≤ Nat.card A ^ r := Nat.pow_le_pow_left (index_fixV_le hA) r

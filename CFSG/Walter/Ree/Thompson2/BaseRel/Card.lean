@@ -17,7 +17,7 @@ theorem card_pres1512_le : Finite Pres1512 ∧ Nat.card Pres1512 ≤ 1512 := by
     (refs := P1512Data.refs) (pl := P1512Data.pl) (ffi := P1512Data.ffi)
     (live := P1512Data.live) rels1512 P1512Data.words (fun _ hw => mk_mem_relSet hw)
     (by decide +kernel) P1512Data.live_zero (by norm_num) P1512Data.facts_all
-    P1512Data.cover_all
+    CFSG.Walter.Ree.T2.BaseRel.P1512Data.cover_0
   rw [P1512Data.liveCount_eq] at h
   exact h
 

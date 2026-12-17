@@ -61,7 +61,7 @@ theorem a6PRu_holds :
     have hQ : Nat.card ↥(pCoreOf 2 Y) = Nat.card ↥(pCore 2 ↥Y) := by
       rw [pCoreOf]
       exact Subgroup.card_map_of_injective Y.subtype_injective
-    obtain ⟨j, hj⟩ := (CFSG.LargeExtraspecial.AS62.isPGroup_pCoreOf 2 Y).exists_card_eq
+    obtain ⟨j, hj⟩ := (LocalAnalysis.GLTheoremA.TD4Le.isPGroup_pCoreOf 2 Y).exists_card_eq
     exact ⟨j, by rw [hY, ← hQ, hj, mul_comm]⟩
   obtain ⟨k, hk⟩ := hP.exists_card_eq
   have hk13 : 13 ≤ k := by

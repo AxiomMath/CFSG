@@ -90,7 +90,7 @@ theorem rk_commSub_zpowers_eq_rank {W : Type} [CommGroup W] [Finite W] (hV : ∀
           rfl
       _ = 2 ^ (A - 1).rank := by
           rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
-          rfl
+          rw [Matrix.finrank_range_mulVecLin]
   unfold rk
   rw [hcard, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
@@ -149,7 +149,7 @@ theorem w115_exists_invol_aut
     have hcard : Nat.card (Subgroup.center ↥L) =
         Nat.card (Subgroup.center ↥NativeSporadic.M22) :=
       Nat.card_congr (Subgroup.centerCongr ψ).toEquiv
-    rw [CFSG.Sporadic.Schreier.m22_center_eq_bot', Subgroup.card_bot] at hcard
+    rw [H13.J4.center_M22, Subgroup.card_bot] at hcard
     exact Subgroup.eq_bot_of_card_eq _ hcard
   have hΦinj : Function.Injective Φ := by
     rw [injective_iff_map_eq_one]

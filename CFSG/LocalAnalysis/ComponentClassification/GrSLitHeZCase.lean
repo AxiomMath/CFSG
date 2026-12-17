@@ -2,7 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeZProj
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeZL34
-public import Certificates.Certificate2022
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.LieType.Universal.SpinOmega.Range
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
@@ -21,8 +20,19 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFourPresentation
 public import CFSG.LocalAnalysis.SeitzReduction.PerfectCentralizer
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Sporadic.HeldB.AllFixed
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -46,7 +56,7 @@ theorem normal_inf_centralizer {L Q : Subgroup X} (hQN : Q ≤ normalizer (L : S
   rw [mem_subgroupOf] at hn ⊢
   obtain ⟨hnQ, hnC⟩ := mem_inf.mp hn
   refine mem_inf.mpr ⟨mul_mem (mul_mem g.2 hnQ) (inv_mem g.2), ?_⟩
-  exact (mem_normalizer_iff.mp (HeEnd.normalizer_le_normalizer_centralizer L (hQN g.2)) n).mp hnC
+  exact (mem_normalizer_iff.mp (normalizer_le_centralizer_normalizer L (hQN g.2)) n).mp hnC
 
 omit [Finite X] in
 theorem exists_proj {L Q K : Subgroup X} (hZ : center ↥L = ⊥)
@@ -86,7 +96,7 @@ theorem comm_of_case_twoA {L Q K : Subgroup X}
   have hsimp : IsSimpleGroup (↥Q ⧸ center ↥Q) := HeInner.isSimpleGroup_of_l34 hQt
   have hQperf : Group.IsPerfect ↥Q := isPerfect_iff.mpr hQp
   have hn := normal_inf_centralizer (L := L) hQN
-  rcases Quasisimple.normal_le_center_or_eq_top ⟨hQperf.commutator_eq_top, hsimp⟩
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple ⟨hQperf.commutator_eq_top, hsimp⟩
       ((Q ⊓ centralizer (L : Set X)).subgroupOf Q) with h | h
   · have hle : Nat.card ↥(Q ⊓ centralizer (L : Set X)) ≤ 4 := by
       rw [← hQZ, ← Nat.card_congr (subgroupOfEquivOfLe (inf_le_left :
@@ -149,7 +159,7 @@ theorem false_of_case_twoB {L Q K : Subgroup X} (hZ : center ↥L = ⊥)
     rw [Sylow.card_eq_multiplicity, hQc]
     have : Nat.factorization 21504 2 = 10 := by
       rw [show (21504 : ℕ) = 2 ^ 10 * 21 by norm_num, Nat.factorization_mul (by norm_num)
-        (by norm_num), Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
+        (by norm_num), add_apply, Nat.Prime.factorization_pow Nat.prime_two,
         Nat.factorization_eq_zero_of_not_dvd (show ¬ 2 ∣ 21 by norm_num)]
       simp
     rw [this]
@@ -193,7 +203,7 @@ theorem false_of_case_outer {L Q K : Subgroup X}
     ext x
     rw [hker x, mem_subgroupOf, mem_inf]
     exact ⟨fun h => ⟨x.2, h⟩, fun h => h.2⟩
-  rcases Quasisimple.normal_le_center_or_eq_top ⟨hQperf.commutator_eq_top, hQs⟩
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple ⟨hQperf.commutator_eq_top, hQs⟩
       ((Q ⊓ centralizer (L : Set X)).subgroupOf Q) with h | h
   ·
     have hNc : Nat.card ↥((Q ⊓ centralizer (L : Set X)).subgroupOf Q) =

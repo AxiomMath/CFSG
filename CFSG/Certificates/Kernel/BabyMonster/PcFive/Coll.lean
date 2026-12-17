@@ -39,6 +39,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -59,9 +60,6 @@ structure QRel (m : CM) (q : Fin 4 → G) (z : G) : Prop where
 
 @[expose] def nfQ (q : Fin 4 → G) (z : G) (a : QV) : G :=
   q 0 ^ a.a0 * q 1 ^ a.a1 * q 2 ^ a.a2 * q 3 ^ a.a3 * z ^ a.c
-
-theorem pow_mod_five {g : G} (h : g ^ 5 = 1) (n : ℕ) : g ^ n = g ^ (n % 5) := by
-  conv_lhs => rw [← Nat.div_add_mod n 5, pow_add, pow_mul, h, one_pow, one_mul]
 
 theorem swap_pow {a b z : G} {m : ℕ} (ha : z * a = a * z) (hb : z * b = b * z)
     (h : b * a = a * b * z ^ m) (k l : ℕ) : b ^ k * a ^ l = a ^ l * b ^ k * z ^ (l * k * m) := by

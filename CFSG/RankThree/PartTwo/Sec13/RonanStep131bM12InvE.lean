@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec13.RonanStep131bM12InvPlan
 import CFSG.Sporadic.Schreier.RuElemAut
 public import CFSG.RankThree.Asc83Table.GL23
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.Transport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -38,7 +40,7 @@ theorem exists_inverting_of_card_autIn {X : Type} [Group X] (B : Subgroup X)
   obtain ⟨h, hN, -, hh⟩ := Sec4.mem_autIn_iff.mp hι
   refine ⟨h, hN, fun x hx => ?_⟩
   have := congrArg (fun σ : MulAut B => ((σ ⟨x, hx⟩ : B) : X)) hh
-  simpa [Sec4.normalizerMonoidHom_apply_coe, invAut] using this
+  simpa [CFSG.StandardType.GGRootNorm.coe_normalizerMonoidHom, invAut] using this
 
 theorem exists_two_normalized_of_perm_alt {X : Type} [Group X] {N : Subgroup X}
     (e : N ≃* Equiv.Perm (Fin 3) × alternatingGroup (Fin 4)) :
@@ -149,7 +151,7 @@ theorem invPartE_of (h414 : Sec4.Item4_14_local) : InvPartE := by
   obtain ⟨hAP, hA9⟩ := hAmem
   have hZP : Nat.card ((P : Subgroup X) ⊓
       Subgroup.centralizer ((P : Subgroup X) : Set X) : Subgroup X) = 3 := by
-    rw [Sec4.Sporadic.inf_centralizer_eq_map_center,
+    rw [inf_centralizer_self_eq,
       Subgroup.card_map_of_injective (P : Subgroup X).subtype_injective]
     exact hHeis.1.2.2.2
   obtain ⟨a, haA, haZ⟩ : ∃ a ∈ A, a ∉ (P : Subgroup X) ⊓

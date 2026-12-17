@@ -76,7 +76,7 @@ theorem s16h_sl4_zz_normalizer
   obtain ⟨P, hPN, hP3, hPnc⟩ :=
     s16h_e3_normalizer_lift D hV hMs (imgTil ⊥ V hV (v1Sub D.M ⊥ V hV L)) (p := 3) hEM hE3 hEnc
       (by rw [hcase]; exact hEn)
-  rw [s16h_e3_preTil_imgTil_eq hV (s15_Infra_v1Sub_le h125 hV)] at hPN
+  rw [s16h_e3_preTil_imgTil_eq hV (s15_LP_v1Sub_le h125 hV)] at hPN
   exact ⟨P, hPN, hP3, hPnc⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

@@ -16,18 +16,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjo
   CFSG.LieType.Steinberg.Exceptional CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
-private theorem irgT6_neg_mem_roots {K : Type*} [Group K] (D : UniversalRootDatum K)
-    {γ : Fin D.rank → ℤ} (hγ : γ ∈ D.roots) : -γ ∈ D.roots := by
-  simp only [UniversalRootDatum.roots, CFSG.LieType.RootSystem.roots, Set.mem_union,
-    Set.mem_ofPred_eq] at hγ ⊢
-  rcases hγ with ⟨w, i, rfl⟩ | ⟨w, i, hi, rfl⟩
-  · left
-    refine ⟨w * (coxeterMatrix D.isFiniteType).toCoxeterSystem.simple i, i, ?_⟩
-    rw [weylAction_mul_apply, weylAction_simple_single, map_neg]
-  · right
-    refine ⟨w * (coxeterMatrix D.isFiniteType).toCoxeterSystem.simple i, i, hi, ?_⟩
-    rw [weylAction_mul_apply, weylAction_simple_single, map_neg, smul_neg]
-
 private theorem irgT6_ggRootSub_eq {U G : Type*} [Group U] [Group G]
     (Δ : UniversalRootDatum U) (φ : U →* G) (γ : Fin Δ.rank → ℤ) (u : U) :
     ggRootSub Δ φ γ u = (Δ.rootGroup γ |>.map φ).map (MulAut.conj (φ u)).toMonoidHom := by
@@ -40,29 +28,6 @@ private theorem irgT6_ggRootSub_eq {U G : Type*} [Group U] [Group G]
   conv_lhs => rw [Subgroup.map_map]
   conv_rhs => rw [Subgroup.map_map]
   rw [hcomp]
-
-private theorem irgT6_map_mul {G : Type*} [Group G] (S : Subgroup G) (f g : MulAut G) :
-    S.map (f * g).toMonoidHom = (S.map g.toMonoidHom).map f.toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
-
-private theorem irgT6_map_conj_conj {G : Type*} [Group G] (S : Subgroup G) (a w : G) :
-    (S.map (MulAut.conj w).toMonoidHom).map (MulAut.conj a).toMonoidHom =
-      S.map (MulAut.conj (a * w)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext z
-  show a * (w * z * w⁻¹) * a⁻¹ = a * w * z * (a * w)⁻¹
-  group
-
-private theorem irgT6_map_conj_map {G : Type*} [Group G] (S : Subgroup G) (w : G) (α : MulAut G) :
-    (S.map (MulAut.conj w).toMonoidHom).map α.toMonoidHom =
-      (S.map α.toMonoidHom).map (MulAut.conj (α w)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext z
-  show α (w * z * w⁻¹) = α w * α z * (α w)⁻¹
-  rw [map_mul, map_mul, map_inv]
 
 private theorem irgT6_map_map_eq_of {G H : Type*} [Group G] [Group H] (e : G ≃* H)
     (θ : MulAut G) (α : MulAut H) (h : ∀ x, α (e x) = e (θ x)) {R : Subgroup G} :
@@ -105,12 +70,12 @@ private theorem irgT6_one_root {U Q H : Type*} [Group U] [Group Q] [Group H]
           congrArg (Subgroup.map α.toMonoidHom) (irgT6_ggRootSub_eq D π γ u')
     _ = Subgroup.map (MulAut.conj (α (π u'))).toMonoidHom
           (Subgroup.map α.toMonoidHom ((D.rootGroup γ).map π)) :=
-          irgT6_map_conj_map ((D.rootGroup γ).map π) (π u') α
+          map_mulAut_map_conj ((D.rootGroup γ).map π) (π u') α
     _ = Subgroup.map (MulAut.conj (α (π u'))).toMonoidHom
           (Subgroup.map (MulAut.conj ginner).toMonoidHom ((D.rootGroup γ).map π)) :=
           congrArg (Subgroup.map (MulAut.conj (α (π u'))).toMonoidHom) hpres
     _ = Subgroup.map (MulAut.conj (α (π u') * ginner)).toMonoidHom ((D.rootGroup γ).map π) :=
-          irgT6_map_conj_conj ((D.rootGroup γ).map π) (α (π u')) ginner
+          szz_map_conj_mul ((D.rootGroup γ).map π) (α (π u')) ginner
     _ = ggRootSub D π γ u := by
           rw [irgT6_ggRootSub_eq D π γ u, hu]
 
@@ -274,10 +239,10 @@ theorem irgRootPairAut_twistedE6
     calc S.map α.toMonoidHom
         = S.map ((MulAut.conj ginner * Δv * δ0).toMonoidHom) := by rw [hα_eq']
       _ = (S.map (Δv * δ0).toMonoidHom).map (MulAut.conj ginner).toMonoidHom :=
-            irgT6_map_mul S (MulAut.conj ginner) (Δv * δ0)
+            map_mul_toMonoidHom S (MulAut.conj ginner) (Δv * δ0)
       _ = ((S.map δ0.toMonoidHom).map Δv.toMonoidHom).map
             (MulAut.conj ginner).toMonoidHom := by
-            rw [irgT6_map_mul S Δv δ0]
+            rw [map_mul_toMonoidHom S Δv δ0]
       _ = (S.map Δv.toMonoidHom).map (MulAut.conj ginner).toMonoidHom :=
             congrArg (fun T : Subgroup C0 =>
               (T.map Δv.toMonoidHom).map (MulAut.conj ginner).toMonoidHom) hδfix

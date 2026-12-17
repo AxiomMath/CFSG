@@ -92,7 +92,7 @@ theorem exists_involution_lifts_a4 {v : G} (hvS : v ∈ S) (hvQ : ∀ q ∈ Q, q
       ⟨u₁, hu₁L⟩ ^ i * ⟨_, hk₂L⟩ * (⟨u₁, hu₁L⟩ ^ i)⁻¹ from rfl, map_mul, map_mul, map_inv,
       map_zpow, hψu₁, hψk₂, (Commute.zpow_left hcm i).eq, mul_inv_cancel_right]
   obtain ⟨k₂', hk₂'N, hk₂'c⟩ := exists_commute_of_coprime (P := zpowers u₁)
-    (isPGroup_zpowers_of_pow_two (k := 1) (by rw [pow_one, sq]; exact hu₁2)) hNodd hPN hy
+    (HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1) (by rw [pow_one, sq]; exact hu₁2)) hNodd hPN hy
   have hk₂'M : k₂' ∈ ⁅K, K⁆ := by
     rw [show k₂' = (c₀ * d' * c₀⁻¹ * d'⁻¹) * ((c₀ * d' * c₀⁻¹ * d'⁻¹)⁻¹ * k₂') by group]
     exact mul_mem hk₂ (mem_inf.mp hk₂'N).1

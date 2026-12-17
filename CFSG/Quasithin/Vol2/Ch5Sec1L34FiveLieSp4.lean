@@ -43,8 +43,8 @@ theorem fiveInner_noFiveOver_projSp [CharP K 2] (hk : Nat.card K = 4) :
   have hcard : Fintype.card K = 2 ^ 2 := by rw [← Nat.card_eq_fintype_card, hk]; norm_num
   obtain ⟨-, hO⟩ := Lin2.sp4OutCyclic K 2 hcard (by norm_num)
   obtain ⟨Q, hQ⟩ := exists_sylow_projUnipotent (K := K) 2 (r := 2) (by norm_num)
-  have hU : IsSylowTwoOf (projUnipotent 2 K) ⊤ := hQ ▸ isSylowTwoOf_top_of_sylow Q
-  have hK4 := NQCat.exists_finset_card_four_of_card (k := 2) le_rfl (by rw [hk]; norm_num)
+  have hU : IsSylowTwoOf (projUnipotent 2 K) ⊤ := hQ ▸ L32A.C.SkPf.isSylowTwoOf_sylow Q
+  have hK4 := NQCat.exists_finset_card_four_of_card (n := 2) le_rfl (by rw [hk]; norm_num)
   exact ⟨fiveInner_of_card_outer_coprime (by rw [hO]; norm_num),
     noFiveOver_of_powOver hU (by rw [hk]; norm_num) (powOver_projSp hK4)⟩
 

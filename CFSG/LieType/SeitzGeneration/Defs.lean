@@ -118,3 +118,28 @@ theorem InnerPlane.map_congr_conj {d : TauCeti.ValidLieTypeIndex} {K : Type*} [G
   exact ⟨e x, (mulAut_congr_conj e x).symm⟩
 
 end CFSG.LieType.SeitzGeneration
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433
+
+public theorem open_pRank_top_le_two_of_rankLE2 {S : Type} [Group S] [Finite S]
+    (h : CFSG.LieType.SeitzGeneration.RankLE2 3 S) :
+    CFSG.Open.pRank 3 (⊤ : Subgroup S) ≤ 2 := by
+  apply csSup_le'
+  rintro k ⟨E, -, hE, hk⟩
+  have h1 : 3 ^ k ≤ 3 ^ 2 := hk ▸ h E hE
+  exact (Nat.pow_le_pow_iff_right (by norm_num)).1 h1
+
+end CFSG.HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433
+
+namespace CFSG.LieType.SeitzGeneration
+open CFSG.Open
+open CFSG.PreuniquenessRankFour.Helpers
+
+public theorem _root_.CFSG.HardMathSupport.Curtis.Coordinator.SeitzOuter.rankLE2_of_injective {K L : Type*} [Group K] [Group L] {p : ℕ} (f : K →* L)
+    (hf : Function.Injective f) (h : RankLE2 p L) : RankLE2 p K := fun F hF => by
+  have := h (F.map f) (elementary_abelian_map p hF f)
+  rwa [Subgroup.card_map_of_injective hf] at this
+
+end CFSG.LieType.SeitzGeneration

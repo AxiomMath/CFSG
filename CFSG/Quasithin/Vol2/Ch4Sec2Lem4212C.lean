@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec2Lem4212B
 public import CFSG.Quasithin.Vol2.Ch4Sec4L446Mod
 public import CFSG.Quasithin.Background.C4Statement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.H13.StatementsFSU
 
 public section
 
@@ -81,7 +83,7 @@ theorem I_le_normalizer (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
     _ ≤ ⁅L, L.map (MulAut.conj i).toMonoidHom⁆ := Subgroup.commutator_mono hLHL hLHi
     _ ≤ pCoreOf 2 L := hc.trans inf_le_left
   exact ne_bot_of_mem_cComp (h.mem_cComp_LH h37 h38 h39 hIH)
-    (eq_bot_of_commutator_eq_self_of_isPGroup_two (perfectCore_perfect _)
+    (eq_bot_of_perfect_two (perfectCore_perfect _)
       ((pCoreOf_isPGroup 2 L).to_le hLHO))
 
 theorem T_le_normalizer (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
@@ -142,3 +144,66 @@ theorem lemma_4_2_12_two (h36 : A36ForSQTK) (h37 : A37ForSQTK) (h38 : A38ForSQTK
 end Hyp4_2_3
 
 end CFSG.Quasithin.H13.Ch4
+
+end
+
+namespace CFSG.Quasithin.H13.Ch4.NoJ4
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G]
+
+public theorem conjClosure_LH {T M L I H K : Subgroup G} (c : Conf4212 G T M L I H K) :
+    conjClosure (perfectCore (L ⊓ H)) (H ⊓ M) = perfectCore (L ⊓ H) := by
+  refine le_antisymm (conjClosure_le fun h hh z hz => ?_) (le_conjClosure _ _)
+  exact (Subgroup.mem_normalizer_iff.mp (c.LH_normal hh) z).mp hz
+
+end CFSG.Quasithin.H13.Ch4.NoJ4
+
+namespace CFSG.Quasithin.H13.Ch4.CentK
+open CFSG.QuasithinUnique
+open CFSG.LieType.BorelTits
+open CFSG.Quasithin
+open CFSG.Quasithin.A4
+open CFSG.Open hiding StatedSL
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {M : Subgroup G} {L : Subgroup G} {I : Subgroup G} {H : Subgroup G} {K : Subgroup G}
+
+public theorem pCoreOf_LH_le_R (c : Conf4212 G T M L I H K) :
+    pCoreOf 2 (perfectCore (L ⊓ H)) ≤ pCoreOf 2 I := by
+  set LH := perfectCore (L ⊓ H) with hLH
+  have hcc : conjClosure LH (H ⊓ M) = LH :=
+    le_antisymm (conjClosure_le fun _ hk z hz =>
+      (Subgroup.mem_normalizer_iff.mp (c.LH_normal hk) z).mp hz) (le_conjClosure LH (H ⊓ M))
+  have hsyl := c.hypC28.sylow
+  rw [hcc] at hsyl
+  set C := centralizerSection (H ⊓ M) LH (pCoreOf 2 LH) with hC
+  have hLHM : LH ≤ H ⊓ M := le_of_mem_cComp c.LH_mem
+  have hOC : pCoreOf 2 LH ≤ C := by
+    intro o ho
+    have hoLH : o ∈ LH := pCoreOf_le 2 LH ho
+    refine ⟨hLHM hoLH, Subgroup.le_normalizer hoLH,
+      normalizer_le_normalizer_pCoreOf 2 LH (Subgroup.le_normalizer hoLH), fun x hx => ?_⟩
+    have h1 : x * o * x⁻¹ ∈ pCoreOf 2 LH :=
+      (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 LH hx) o).mp ho
+    exact (pCoreOf 2 LH).mul_mem h1 ((pCoreOf 2 LH).inv_mem ho)
+  have hON : ((pCoreOf 2 LH).subgroupOf C).Normal := by
+    refine Subgroup.normal_subgroupOf_of_le_normalizer ?_
+    intro y hy
+    exact hy.2.2.1
+  exact le_of_normal_of_isSylowTwoOf hsyl hOC hON (pCoreOf_isPGroup 2 LH)
+
+end CFSG.Quasithin.H13.Ch4.CentK
+
+namespace CFSG.Quasithin.H13.Ch4.NSB
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.Quasithin.H13
+open CFSG.Quasithin.H13.Ch4
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {M : Subgroup G} {L : Subgroup G} {I : Subgroup G} {H : Subgroup G} {K : Subgroup G}
+
+public theorem _root_.CFSG.Quasithin.H13.Ch4.Conf4212.V_le_LH (c : Conf4212 G T M L I H K) :
+    ⁅reducedAggregate (L ⊔ T), L⁆ ≤ perfectCore (L ⊓ H) := by
+  have h := c.hypC28.V_le
+  rwa [NoJ4.conjClosure_LH c] at h
+
+end CFSG.Quasithin.H13.Ch4.NSB

@@ -17,13 +17,10 @@ namespace P2
 
 variable {V : Type} [CommGroup V]
 
-theorem commV_inv (L : Subgroup (MulAut V)) : ∀ g ∈ L, ∀ w ∈ commV L, g w ∈ commV L :=
-  FFC.commV_invariant_self L
-
 theorem isIntDirect_of_h1 [Finite V] {L : Subgroup (MulAut V)}
-    (hH1 : ∀ f ∈ Z1A (FFC.muW (commV_inv L)), f ∈ B1A (FFC.muW (commV_inv L)))
+    (hH1 : ∀ f ∈ Z1A (FFC.muW (FFC.commV_invariant_self L)), f ∈ B1A (FFC.muW (FFC.commV_invariant_self L)))
     (hfix : fixV L ⊓ commV L = ⊥) : IsIntDirect (commV L) (fixV L) ⊤ :=
-  ⟨FFC.sup_fixV_eq_top_of_h1 (commV_inv L)
+  ⟨FFC.sup_fixV_eq_top_of_h1 (FFC.commV_invariant_self L)
     (fun g hg v => Subgroup.subset_closure ⟨g, hg, v, rfl⟩) hH1, by rw [inf_comm]; exact hfix⟩
 
 theorem alternatingNatural_eight {H : Subgroup (MulAut V)} {U Z : Subgroup V}
@@ -42,7 +39,7 @@ theorem case_i [Finite V]
     (hnd : ¬ IsIntDirect (commV L) (fixV L) ⊤) :
     B51NaturalList2 L (commV L) (fixV L ⊓ commV L) := by
   have hcov := (H13.VolI.asI16Cover328_holds V hV L hirr).1
-  have hLU := commV_inv L
+  have hLU := FFC.commV_invariant_self L
   rcases hB42 with h2 | ⟨n, h3⟩ | hSp | hG2 | hG2' | h5 | h6 | h7 | hA7 | h36 | h4 | h5' |
     hE4 | hE5
   · exact Or.inl h2
@@ -133,7 +130,7 @@ theorem case_ii [Finite V] (hV : ∀ v : V, v ^ 2 = 1)
     exact card_ne_one_of_field hK
   · exact ⟨sup_fixV_eq_top_L3 hV h hGL hK h01 hsup01 (hreal 0) (hreal 1),
       by rw [inf_comm]; exact hfix⟩
-  · exact isIntDirect_of_h1 (h1_sup h01 hsup01 (hLI 0) (hLI 1) (commV_inv L)
+  · exact isIntDirect_of_h1 (h1_sup h01 hsup01 (hLI 0) (hLI 1) (FFC.commV_invariant_self L)
       (FFC.natural_h1_vanish hK hn (hLI 0) ⟨π, hreal 0⟩)
       (FFC.natural_h1_vanish hK hn (hLI 1) ⟨π, hreal 1⟩)) hfix
 
@@ -146,7 +143,7 @@ theorem case_iii [Finite V] {G L : Subgroup (MulAut V)} {n : ℕ}
   have hfix : fixV L ⊓ commV L = ⊥ := by
     rw [← hsup]
     exact fixV_inf_sup h12 hL₁ hL₂ (fixV_inf_nat hn2 h₁) (fixV_inf_dualNat hn2 h₂)
-  exact isIntDirect_of_h1 (h1_sup h12 hsup hL₁ hL₂ (commV_inv L) (h1_nat hn hL₁ h₁)
+  exact isIntDirect_of_h1 (h1_sup h12 hsup hL₁ hL₂ (FFC.commV_invariant_self L) (h1_nat hn hL₁ h₁)
     (h1_dualNat hn hL₂ h₂)) hfix
 
 theorem case_iv [Finite V] {G L : Subgroup (MulAut V)}
@@ -162,7 +159,7 @@ theorem case_iv [Finite V] {G L : Subgroup (MulAut V)}
     rw [← hsup]
     simp
   rw [hW] at hfix
-  exact isIntDirect_of_h1 (h1_congr hW hLW (commV_inv L) hH1) hfix
+  exact isIntDirect_of_h1 (h1_congr hW hLW (FFC.commV_invariant_self L) hH1) hfix
 
 end P2
 

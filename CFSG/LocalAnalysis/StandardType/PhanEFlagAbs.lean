@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.PhanEFlagDist
 public import CFSG.LocalAnalysis.StandardType.PhanEGateMax
+import CFSG.TauCeti.GroupTheory.Coxeter.Parabolic
 
 public section
 
@@ -12,11 +13,6 @@ open CFSG.Monster.B.Geometry CFSG.LieType.Chevalley.CosetBuilding
 
 variable {ι : Type} {M : CoxeterMatrix ι} {W : Type} [Group W] {cs : CoxeterSystem M W}
   {C : Type} {δ : C → C → W} {w₀ : W} {t : C → C} {J I : Set ι} {a x₁ : C}
-
-private lemma p9uFA_finite_parabolic_of_subset {I J : Set ι} (hIJ : I ⊆ J)
-    [Finite (cs.parabolic J)] : Finite (cs.parabolic I) :=
-  Finite.of_injective (Subgroup.inclusion (cs.parabolic_mono hIJ))
-    (Subgroup.inclusion_injective (cs.parabolic_mono hIJ))
 
 private lemma p9uFA_cdist_restrict_eq (hB : IsWeylDistanceBuilding cs δ) (J : Set ι) (a : C)
     (y z : ↥(residue cs δ J a)) :

@@ -39,7 +39,7 @@ theorem s16c34_rk_wTil_eq_gamma_of_odd (D : Data G) {V₀ V L : Subgroup G}
     change imgTil V₀ V hV (V₁ ⊓ W) ≤ imgTil V₀ V hV V₁ at h0
     exact h0.trans h1
   have hbot : fixV (barSub V₀ V hV L) ⊓ commSub ⊤ (barSub V₀ V hV L) = ⊥ :=
-    CFSG.Quasithin.Asc81c.fixV_inf_commSub_eq_bot' (s15_Infra_vtil_sq_eq_one V₀ V hV) hodd
+    EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot (s15_LP_vtil_sq_eq_one V₀ V hV) hodd
   have hU0 : U = ⊥ := by
     rw [eq_bot_iff, ← hbot]
     exact le_inf hfixU hUW

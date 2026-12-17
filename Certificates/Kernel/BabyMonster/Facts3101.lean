@@ -3,6 +3,10 @@ module
 public import Certificates.Kernel.BabyMonster.Fix.Bind
 public import Certificates.Kernel.BabyMonster.Fix.Lin
 public import Certificates.Kernel.BabyMonster.Facts3103
+import CFSG.Mathlib.Data.Fintype.Card
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.LinearAlgebra.Matrix.Rank
 
 public section
 
@@ -11,44 +15,6 @@ namespace CertificateChecks.KernelBM.Fix
 open CFSG.KC.BM CFSG.KC.BM.Fix CFSG.KC.BSeed CFSG.KC.BM.Lat CFSG.KC.YModel CFSG.Monster.B.Dyadic
   CFSG.Monster.B.Dyadic.Native Module
 open scoped Matrix
-
-theorem testBit_projRow (p f r t : Nat) : (projRow p f r).testBit t =
-    (r.testBit (if t < p then t else t + 1) ^^
-      (r.testBit p && f.testBit (if t < p then t else t + 1))) := by
-  have hb : Nat.land (Nat.shiftRight r p) 1 = if r.testBit p then 1 else 0 := by
-    change (r >>> p) &&& 1 = _
-    rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-    rcases Nat.mod_two_eq_zero_or_one (r / 2 ^ p) with h | h
-    · have tb : r.testBit p = false := by
-        rw [Nat.testBit_eq_decide_div_mod_eq, h]
-        rfl
-      rw [h, tb]
-      rfl
-    · have tb : r.testBit p = true := by
-        rw [Nat.testBit_eq_decide_div_mod_eq, h]
-        rfl
-      rw [h, tb]
-      rfl
-  have hy : ∀ m, (Nat.xor r (Nat.mul (Nat.land (Nat.shiftRight r p) 1) f)).testBit m =
-      (r.testBit m ^^ (r.testBit p && f.testBit m)) := by
-    intro m
-    rw [hb]
-    change (r ^^^ _).testBit m = _
-    rw [Nat.testBit_xor]
-    cases r.testBit p
-    · simp
-    · simp
-  unfold projRow
-  generalize Nat.xor r (Nat.mul (Nat.land (Nat.shiftRight r p) 1) f) = y at hy ⊢
-  change ((y &&& (1 <<< p - 1)) ||| ((y >>> (p + 1)) <<< p)).testBit t = _
-  rw [Nat.one_shiftLeft, Nat.testBit_lor, Nat.testBit_land, Nat.testBit_two_pow_sub_one,
-    Nat.testBit_shiftLeft, Nat.testBit_shiftRight]
-  by_cases h : t < p
-  · rw [ite_eq_left h, ← hy t]
-    simp [h]
-  · rw [ite_eq_right h, ← hy (t + 1)]
-    have e : p + 1 + (t - p) = t + 1 := by omega
-    simp [h, e, Nat.le_of_not_lt h]
 
 theorem val_succAbove (k : Fin 4370) :
     ((pIdx.succAbove k : Fin 4371) : ℕ) = if (k : ℕ) < 1197 then (k : ℕ) else (k : ℕ) + 1 := by
@@ -130,9 +96,9 @@ theorem Mfix_col {x : Fin 4371 → ZMod 2}
 
 theorem rank_M : 4370 ≤ (rowsMat 4371 (recOf FixedLine.M.rows)).rank := by
   rw [rows_M]
-  have h1 := card_le_rank (A := stripMatn FixedLine.QM)
+  have h1 := CFSG.card_le_rank (A := stripMatn FixedLine.QM)
     (fun i : {i : Fin 4371 // i.val < 4370} => i.1) shapeM
-  rw [card_lt 4371 4370 (by norm_num), ← rkM] at h1
+  rw [CFSG.card_lt 4371 4370 (by norm_num), ← rkM] at h1
   exact h1.trans (Matrix.rank_mul_le_right _ _)
 
 theorem fixed_vectors (y : Fin 4371 → ZMod 2) (hy : ∀ g : Fin 26, y ᵥ* Cmat g = y) :
@@ -183,10 +149,6 @@ theorem fixed_covectors (x : Fin 4371 → ZMod 2) (hx : ∀ g : Fin 26, Cmat g *
         rw [Matrix.nonsing_inv_mul (A := stripMatn FixedLine.Mp) hdet, Matrix.one_mulVec]
     _ = 0 := by rw [← Matrix.mulVec_mulVec, hMp, Matrix.mulVec_zero]
 
-theorem zmod2_xor (a b c : Bool) : ((if (a ^^ (b && c)) then 1 else 0) : ZMod 2) =
-    (if a then 1 else 0) + (if b then 1 else 0) * (if c then 1 else 0) := by
-  cases a <;> cases b <;> cases c <;> decide
-
 theorem qmat_rows (g : Fin 26)
     {Q : List (List Nat)} (hq : ∀ k < 4370, recOf Q k =
       projRow 1197 FixedLine.f (recOf (Dy.Ck.getD g []) (if k < 1197 then k else k + 1))) :
@@ -197,7 +159,7 @@ theorem qmat_rows (g : Fin 26)
       then 1 else 0) + (if (recOf (Dy.Ck.getD g []) (pIdx.succAbove k : ℕ)).testBit 1197
       then 1 else 0) * (if FixedLine.f.testBit (pIdx.succAbove t : ℕ) then 1 else 0) =
     (if (recOf Q k).testBit t then 1 else 0)
-  rw [hq k k.2, testBit_projRow, val_succAbove k, val_succAbove t, zmod2_xor]
+  rw [hq k k.2, CFSG.KC.BM.Dy.projRow_testBit, val_succAbove k, val_succAbove t, CFSG.castBool_xor_and]
 
 theorem rank_sub_one {Q P R : List Nat} {k : ℕ} (hk : k ≤ 4370)
     (hrk : stripMat P * (stripMat Q + 1) = stripMat R)
@@ -213,12 +175,12 @@ theorem rank_sub_one {Q P R : List Nat} {k : ℕ} (hk : k ≤ 4370)
   apply le_antisymm
   · have hK := card_le_kerL (A := stripMat Q + 1)
       (fun i : {i : Fin 4370 // k ≤ i.val} => stripMat P i)
-      (fun i => by rw [← rowMul, hrk]; exact hs.2 i i.2) he
-    rw [card_ge 4370 k hk] at hK
+      (fun i => by rw [← CFSG.rowMul, hrk]; exact hs.2 i i.2) he
+    rw [FiveA.card_ge 4370 k hk] at hK
     have := finrank_kerL (stripMat Q + 1)
     omega
-  · have h1 := card_le_rank (A := stripMat R) (fun i : {i : Fin 4370 // i.val < k} => i.1) hs.1
-    rw [card_lt 4370 k hk, ← hrk] at h1
+  · have h1 := CFSG.card_le_rank (A := stripMat R) (fun i : {i : Fin 4370 // i.val < k} => i.1) hs.1
+    rw [CFSG.card_lt 4370 k hk, ← hrk] at h1
     exact h1.trans (Matrix.rank_mul_le_right _ _)
 
 theorem fact3101_of : Fact3101 := by

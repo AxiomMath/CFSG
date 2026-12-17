@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscC25Y4
 public import CFSG.ClassicalInvolution.Asc77.AscT7U6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -66,36 +67,9 @@ section ZStar
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem mem_zStarOf_iff' (H : Subgroup G) {x : G} :
-    x ∈ zStarOf H ↔ x ∈ H ∧ ∀ y ∈ H, x⁻¹ * y⁻¹ * x * y ∈ oddCoreOf H := by
-  unfold zStarOf
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    refine ⟨h.2, fun y hy => ?_⟩
-    rw [SetLike.mem_coe, Subgroup.mem_comap, Subgroup.mem_center_iff] at hh
-    have h1 := hh (QuotientGroup.mk (⟨y, hy⟩ : ↥H))
-    rw [← QuotientGroup.mk'_apply (classicalInvolutionOddCore ↥H) (⟨y, hy⟩ : ↥H), ← map_mul,
-      ← map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at h1
-    exact Subgroup.mem_map.mpr ⟨_, h1, by simp [mul_assoc]⟩
-  · rintro ⟨hx, hc⟩
-    refine ⟨⟨x, hx⟩, ?_, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_comap, Subgroup.mem_center_iff]
-    intro q
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
-    rw [← QuotientGroup.mk'_apply (classicalInvolutionOddCore ↥H) y, ← map_mul, ← map_mul,
-      QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq]
-    obtain ⟨w, hw, hwv⟩ := Subgroup.mem_map.mp (hc (y : G) y.2)
-    have hwv' : (w : G) = x⁻¹ * (y : G)⁻¹ * x * y := hwv
-    have : (y * (⟨x, hx⟩ : ↥H))⁻¹ * ((⟨x, hx⟩ : ↥H) * y) = w := by
-      apply Subtype.ext
-      rw [hwv']
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_rev, mul_assoc]
-    rw [this]
-    exact hw
-
 theorem conj_mem_zStarOf_conjSub' (H : Subgroup G) (c : G) {x : G} (hx : x ∈ zStarOf H) :
     c * x * c⁻¹ ∈ zStarOf (conjSub c H) := by
-  rw [mem_zStarOf_iff'] at hx ⊢
+  rw [C25W.mem_zStarOf_iff] at hx ⊢
   obtain ⟨hxH, hxc⟩ := hx
   refine ⟨mem_conjSub_iff.mpr (by simpa [mul_assoc] using hxH), fun y hy => ?_⟩
   have hy' : c⁻¹ * y * c ∈ H := mem_conjSub_iff.mp hy
@@ -153,7 +127,7 @@ theorem fourGroup {a z : G} (ha2 : a * a = 1) (hz2 : z * z = 1) (haz : a * z = z
       ∀ b ∈ Subgroup.closure ({a, z} : Set G), b = 1 ∨ b = a ∨ b = z ∨ b = a * z := by
   classical
   have hmem : ∀ b ∈ Subgroup.closure ({a, z} : Set G), b = 1 ∨ b = a ∨ b = z ∨ b = a * z :=
-    fun b hb => C25Y.mem_closure_pair ha2 hz2 haz hb
+    fun b hb => mem_closure_pair_of_comm ha2 hz2 haz hb
   refine ⟨⟨?_, ?_⟩, hmem⟩
   · have hset : ((Subgroup.closure ({a, z} : Set G) : Subgroup G) : Set G) =
         (({1, a, z, a * z} : Finset G) : Set G) := by

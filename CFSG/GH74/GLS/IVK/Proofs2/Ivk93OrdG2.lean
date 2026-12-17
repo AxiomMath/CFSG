@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93OrdG
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93ModelJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -16,7 +17,7 @@ theorem two_mul_card_LBar2 {G : Type} [Group G] {z : G} {r₁ r₂ : ℕ}
     Nat.card ↥(LBar z) * 2 = (r₁ * (r₁ ^ 2 - 1)) * (r₂ * (r₂ ^ 2 - 1)) := by
   obtain ⟨hsup, hcomm, hinf⟩ := hprod
   have h := jm_card_sup_mul_card_inf L₁ L₂ hcomm
-  rw [hsup, hinf, card_of_hasSL2Model h₁, card_of_hasSL2Model h₂] at h
+  rw [hsup, hinf, card_eq_of_hasSL2Model h₁, card_eq_of_hasSL2Model h₂] at h
   rw [h]
 
 theorem card_S_g2 {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G} {r₁ r₂ : ℕ}
@@ -29,7 +30,7 @@ theorem card_S_g2 {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G} {r₁
   have hpos : Nat.card ↥(LBar z) ≠ 0 := Nat.card_pos.ne'
   have hfac : (r₁ * (r₁ ^ 2 - 1) * (r₂ * (r₂ ^ 2 - 1))).factorization 2 =
       (Nat.card ↥(LBar z)).factorization 2 + 1 := by
-    rw [← h2, Nat.factorization_mul hpos (by norm_num), Finsupp.add_apply,
+    rw [← h2, Nat.factorization_mul hpos (by norm_num), add_apply,
       Nat.Prime.factorization_self Nat.prime_two]
   rw [hfac, pow_succ]
   ring

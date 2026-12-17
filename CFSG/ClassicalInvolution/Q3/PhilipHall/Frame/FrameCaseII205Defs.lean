@@ -31,7 +31,7 @@ theorem std20Frame_typeRHyp {G : Type} [Group G] [Finite G] {K K' J : Subgroup G
       K.equivMapOfInjective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective
     exact d.twoGroup.of_equiv (QuotientGroup.congr _ _ e
       (CFSG.ComponentClassification.OddCore.equiv_invariant e))
-  sylow := fun L hL P hP => Out.nonempty_equiv_q8'
+  sylow := fun L hL P hP => Sec13.perpB_q8_iso
     (Sec6Gen.isQuatSub_of_mem_RSet d.hyp (mem_RSet_of_isSylow2In hL hP))
     (by rw [d.hyp.omega3 L hL K (CoreAssembly.mem_conjClass_self K) P R hP d.hR, d.card8])
 

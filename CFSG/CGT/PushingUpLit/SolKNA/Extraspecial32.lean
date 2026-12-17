@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -11,19 +13,6 @@ open scoped commutatorElement
 section Extraspecial32
 
 variable {G : Type} [Group G]
-
-private theorem comm_mem_of_sq_mem {R N : Subgroup G} (hN : ∀ r ∈ R, ∀ e ∈ N, r * e = e * r)
-    (hsq : ∀ r ∈ R, r * r ∈ N) {r s : G} (hr : r ∈ R) (hs : s ∈ R) :
-    r * s * r⁻¹ * s⁻¹ ∈ N := by
-  have hu : (r * r)⁻¹ ∈ N := N.inv_mem (hsq r hr)
-  have hv : (s * s)⁻¹ ∈ N := N.inv_mem (hsq s hs)
-  have h1 : s * (r * r)⁻¹ = (r * r)⁻¹ * s := hN s hs _ hu
-  have e : r * s * r⁻¹ * s⁻¹ = r * s * (r * s) * ((r * r)⁻¹ * (s * s)⁻¹) :=
-    calc r * s * r⁻¹ * s⁻¹ = r * s * r * ((r * r)⁻¹ * s) * (s * s)⁻¹ := by group
-      _ = r * s * r * (s * (r * r)⁻¹) * (s * s)⁻¹ := by rw [h1]
-      _ = r * s * (r * s) * ((r * r)⁻¹ * (s * s)⁻¹) := by group
-  rw [e]
-  exact N.mul_mem (hsq (r * s) (R.mul_mem hr hs)) (N.mul_mem hu hv)
 
 private theorem conj_commutator_eq_inv {t x : G} (hc : x * x * t = t * (x * x)) :
     x * (t * x * t⁻¹ * x⁻¹) * x⁻¹ = (t * x * t⁻¹ * x⁻¹)⁻¹ := by
@@ -48,11 +37,6 @@ private theorem comm_of_inv {x : G} {H : Subgroup G} (hinv : ∀ h ∈ H, x * h 
   have e3 := congrArg (fun y => y⁻¹) e1
   simp only [mul_inv_rev, inv_inv] at e3
   exact e3.symm
-
-private theorem mul_mem_iff_of_relIndex_two {R H : Subgroup G} (hidx : H.relIndex R = 2) {a b : G}
-    (ha : a ∈ R) (hb : b ∈ R) : a * b ∈ H ↔ (a ∈ H ↔ b ∈ H) :=
-  Subgroup.mul_mem_iff_of_index_two (H := H.subgroupOf R) hidx (a := (⟨a, ha⟩ : R))
-    (b := (⟨b, hb⟩ : R))
 
 private theorem card_le_of_cover [Finite G] {K Z : Subgroup G} (A : Finset G)
     (hcov : ∀ h ∈ K, ∃ a ∈ A, ∃ z ∈ Z, h = a * z) :
@@ -110,7 +94,7 @@ private theorem hcard' (S : Setup R H Z T) : Nat.card H = Nat.card Z * Nat.card 
 
 private theorem comm_mem (S : Setup R H Z T) {h h' : G} (hh : h ∈ H) (hh' : h' ∈ H) :
     h * h' * h⁻¹ * h'⁻¹ ∈ Z :=
-  comm_mem_of_sq_mem (R := H) (N := Z) (fun r hr e he => (S.hZc e he r hr).symm) S.hsq hh hh'
+  commutator_mem_of_sq_mem (W := H) (A := Z) (fun r hr e he => (S.hZc e he r hr).symm) S.hsq hh hh'
 
 private theorem inv_mul_mem_of_mul_mem (S : Setup R H Z T) {h h' : G} (hh : h ∈ H)
     (hmul : h * h' ∈ Z) : h⁻¹ * h' ∈ Z := by
@@ -365,7 +349,7 @@ private theorem caseB [Finite G] (S : Setup R H Z T) {H' : Subgroup G} {x₀ : G
       apply hpnH t ht ht1
       have h2 := H'.mul_mem (H'.inv_mem (hcon z hz)) hh'
       rwa [inv_mul_cancel_left] at h2
-    obtain ⟨a, haH, haH'⟩ := IsConcreteLE.not_le_iff_exists.mp hHH'
+    obtain ⟨a, haH, haH'⟩ := not_le_iff_exists_mem_notMem.mp hHH'
     have haR : a ∈ R := S.hHR haH
     have hcov : ∀ h ∈ H, ∃ b ∈ ({1, a} : Finset G), ∃ k ∈ H ⊓ H', h = b * k := by
       intro h hh
@@ -465,7 +449,7 @@ private theorem caseB [Finite G] (S : Setup R H Z T) {H' : Subgroup G} {x₀ : G
   have hle : ⁅R, R⁆ ≤ Subgroup.zpowers c := by
     refine Subgroup.commutator_le.mpr fun r hr s hs => ?_
     rw [commutatorElement_def]
-    exact comm_mem_of_sq_mem (R := R) (N := Subgroup.zpowers c) hzcen hsqR hr hs
+    exact commutator_mem_of_sq_mem (W := R) (A := Subgroup.zpowers c) hzcen hsqR hr hs
   have hcR : c ∈ ⁅R, R⁆ := by
     have h := Subgroup.commutator_mem_commutator hr₁R hx₀R
     rwa [commutatorElement_def, ← hc] at h
@@ -515,7 +499,7 @@ theorem caseII5_dichotomy' {G : Type} [Group G] [Finite G] {R H Z T : Subgroup G
       exact (mem_map_aut α).mp hy
     have hnle : ¬ H.map α.toMonoidHom ≤ H := fun hle =>
       hne (Subgroup.eq_of_le_of_card_ge hle (by rw [card_map_aut]))
-    obtain ⟨x, hxH', hxH⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+    obtain ⟨x, hxH', hxH⟩ := not_le_iff_exists_mem_notMem.mp hnle
     obtain ⟨a, haH, rfl⟩ := (mem_map_aut α).mp hxH'
     have hxR : α a ∈ R := hα1 a (hHR haH)
     have hx2 : α a * α a ∈ Z := by
@@ -534,7 +518,7 @@ theorem caseII5_dichotomy' {G : Type} [Group G] [Finite G] {R H Z T : Subgroup G
       obtain ⟨k, hk, rfl⟩ := (mem_map_aut α).mp hy
       obtain ⟨k', hk', rfl⟩ := (mem_map_aut α).mp hy'
       rw [← map_mul α, ← map_mul α, hHab k hk k' hk']
-  · obtain ⟨x₀, hx₀Z', hx₀H⟩ := IsConcreteLE.not_le_iff_exists.mp hZ'
+  · obtain ⟨x₀, hx₀Z', hx₀H⟩ := not_le_iff_exists_mem_notMem.mp hZ'
     obtain ⟨z₀, hz₀, rfl⟩ := (mem_map_aut α).mp hx₀Z'
     have hHH' : ¬ H ≤ H.map α.toMonoidHom := fun hle =>
       hne (Subgroup.eq_of_le_of_card_ge hle (by rw [card_map_aut])).symm

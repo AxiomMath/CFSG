@@ -68,15 +68,12 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Unitary
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -96,7 +93,6 @@ public import CFSG.Quasithin.EmptyFaithful.S152Y19
 public import CFSG.Quasithin.EmptyFaithful.S153E59A
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch10SecB4
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -132,6 +128,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+public import Certificates.Certificate7014
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -173,7 +171,7 @@ theorem kgfniSpFix_avg_mul_eq_of_mul_eq {K V : Type} [Field K] [AddCommGroup V] 
   rw [Finset.sum_mul]
   simp_rw [hpow]
   rw [Finset.sum_const, Finset.card_range, ← Nat.cast_smul_eq_nsmul K,
-    CFSG.RankThree.PartOne.OddIso.natCast_odd_eq_one hp, one_smul]
+    cast_odd_eq_one hp, one_smul]
 
 theorem kgfniSpFix_range_toLin'_eq_ker {K : Type} [Field K] [Fintype K] [CharP K 2] {n : ℕ}
     (u : GL (Fin n ⊕ Fin n) K) (hu : u ∈ StatedSp n K) (hodd : Odd (orderOf u))
@@ -204,13 +202,15 @@ theorem kgfniSpFix_range_toLin'_eq_ker {K : Type} [Field K] [Fintype K] [CharP K
   have hφp : φ ε = p := by
     apply LinearMap.ext
     intro v
-    rw [Matrix.toLinAlgEquiv'_apply, Matrix.toLin'_apply]
+    rw [Matrix.toLinAlgEquiv'_apply]
+    rfl
   have hAε : A * p = p := by
     rw [show A = Matrix.toLin' (u : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) from by
       apply LinearMap.ext
       intro v
-      rw [CFSG.RankThree.Classical.spEnd_apply, Matrix.toLin'_apply]]
-    rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, h1]
+      rw [CFSG.RankThree.Classical.spEnd_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]]
+    rw [Module.End.mul_eq_comp, Matrix.toLin'_apply',
+      show p = Matrix.mulVecLin ε from Matrix.toLin'_apply' ε, ← Matrix.mulVecLin_mul, h1]
   have hφb : φ ((u : GL (Fin n ⊕ Fin n) K) :
       Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) = A := by
     apply LinearMap.ext
@@ -238,7 +238,7 @@ theorem kgfniSpFix_range_toLin'_eq_ker {K : Type} [Field K] [Fintype K] [CharP K
   have hε_eq : φ ε = c • g := by
     rw [← hεg, ← hcomm.eq, hc]
   have hp_idem : p * p = p := by
-    rw [show p = Matrix.toLin' ε from rfl, Module.End.mul_eq_comp, ← Matrix.toLin'_mul,
+    rw [show p = Matrix.toLin' ε from rfl, Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul,
       hε.2.1.eq]
   have hp_cg : p = c • g := by rw [← hφp, hε_eq]
   have hgne : g ≠ 0 := by

@@ -7,6 +7,8 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec5SpConsumers
 public import CFSG.RankThree.GF2n.Stroth80.Sec5NatReindex
 public import CFSG.RankThree.GF2n.Stroth80.Sec310ClOmegaPlusFour
 public import CFSG.RankThree.GF2n.Stroth80.Sec310Assembly
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -33,18 +35,6 @@ variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
             (φ s : Matrix ι ι K) *ᵥ Multiplicative.toAdd (ψ (QuotientGroup.mk v))) ∧
         ∃ r ∈ Rt M (LB M Q B) t,
           Rt M (LB M Q B) t ≤ hc.CN t ⊔ (LB M Q B ⊔ LB M Q (conjSubgroup r B))
-
-theorem exists_ne_zero_ne_one_of_nat_card_ge_four {K : Type} [Field K] [Finite K]
-    (h4 : 4 ≤ Nat.card K) : ∃ c : K, c ≠ 0 ∧ c ≠ 1 := by
-  by_contra h
-  simp only [not_exists, not_and, not_not] at h
-  have hsub : (Set.univ : Set K) ⊆ {0, 1} := fun c _ => by
-    by_cases hc : c = 0
-    · exact Or.inl hc
-    · exact Or.inr (h c hc)
-  have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
-  rw [Set.ncard_univ, Set.ncard_pair zero_ne_one] at h1
-  omega
 
 theorem Ctx.natDataSO_of_orth (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ} {t : G}
     (hs : Sec5Hyp hc n t) (hnotQB : ¬ Vt M (LB M Q B) B Z t ≤ QB B) {K : Type} [Field K]
@@ -102,7 +92,7 @@ theorem Ctx.exists_nat_data (h34 : Stroth34Statement) (h310 : Stroth310Statement
       rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]; omega
     by_cases hm2 : m = 2
     · subst hm2
-      obtain ⟨c0, hc0, hc1⟩ := exists_ne_zero_ne_one_of_nat_card_ge_four hq4
+      obtain ⟨c0, hc0, hc1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hq4
       exact hc.natDataSO_of_orth h34 hs hnotQB hK
         (ElemMatrixIso.ofStated (coe_quadPlus 2 K)
           (Classify.commutator_orthogonalGroup_quadPlus_two K hc0 hc1))

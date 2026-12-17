@@ -114,7 +114,7 @@ theorem planeCentralizes_psp {H : Type} [Group H] [Finite H] {X : Subgroup H}
   have hp3 := hplane.three_lt
   have : Fact p.Prime := ⟨hp⟩
   have : IsElementaryAbelian p E := hplane.elementary
-  have hZ := center_eq_bot_of_isQuasisimple hXqs
+  have hZ := LieType.CurtisTits.center_quotient_center_eq_bot_of_isQuasisimple hXqs
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hmod
   have hEinner : E ≤ inner (↥X ⧸ Subgroup.center ↥X) := by
     intro β hβ

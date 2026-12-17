@@ -13,9 +13,6 @@ section Group
 
 variable {G : Type*} [Group G]
 
-theorem isElemAbelian_zpowers_of_pow {x : G} {r : ℕ} (hx : x ^ r = 1) :
-    CFSG.Open.IsElemAbelian r (zpowers x) := CFSG.Open.isElemAbelian_zpowers hx
-
 theorem eq_zero_of_pow_mem {r : ℕ} (hr : r.Prime) {x : G} (hx : x ^ r = 1) {K : Subgroup G}
     (hxK : x ∉ K) {a : ℕ} (ha : a < r) (h : x ^ a ∈ K) : a = 0 := by
   by_contra h0
@@ -101,7 +98,7 @@ theorem exists_lift_pow_eq_one {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2) {x : Y �
           hd, mul_inv_cancel]))
     refine ⟨x₀ * v, hxv, ?_⟩
     rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff v).mpr hv, mul_one]
-  · obtain ⟨P, hP, -, hPE⟩ := exists_lift hr hrZ (isElemAbelian_zpowers_of_pow hx)
+  · obtain ⟨P, hP, -, hPE⟩ := exists_lift hr hrZ (isElemAbelian_zpowers hx)
     have hxm : x ∈ P.map (QuotientGroup.mk' (center Y)) := by
       rw [hPE]
       exact mem_zpowers x
@@ -119,7 +116,7 @@ theorem exists_elemAbelian_sq_of_lift [Finite Y] {r : ℕ} (hr : r.Prime) {y : Y
     have hzr : (z : Y) ^ r = 1 := by
       rw [← orderOf_dvd_iff_pow_eq_one, Subgroup.orderOf_coe, hz]
     have hzE : CFSG.Open.IsElemAbelian r (zpowers (z : Y)) :=
-      isElemAbelian_zpowers_of_pow hzr
+      isElemAbelian_zpowers hzr
     have hzc : Nat.card (zpowers (z : Y)) = r ^ 1 := by
       rw [Nat.card_zpowers, Subgroup.orderOf_coe, hz, pow_one]
     have hyz : y ∉ zpowers (z : Y) := fun h => hyZ
@@ -183,7 +180,7 @@ theorem false_of_components [Finite H] (he : CFSG.Open.evenRank H ≤ 2) {L₁ L
   obtain ⟨E₁, hE₁, hE₁c⟩ := exists_elemAbelian_sq_of_lift hr hyr hyZ hE
   set f : ↥L₁ →* H := L₂.subtype.comp φ.toMonoidHom with hf
   have hfinj : Function.Injective f := L₂.subtype_injective.comp φ.injective
-  have hE₂ : CFSG.Open.IsElemAbelian r (E₁.map f) := isElemAbelian_map f hE₁
+  have hE₂ : CFSG.Open.IsElemAbelian r (E₁.map f) := HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map f hE₁
   have hE₂c : Nat.card (E₁.map f) = r ^ 2 := by rw [card_map_of_injective hfinj, hE₁c]
   have hE₂L : E₁.map f ≤ L₂ := by
     rintro _ ⟨e, -, rfl⟩

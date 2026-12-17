@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Defs
 public import CFSG.Quasithin.Vol2.Ch10SecABasicV
 public import CFSG.Quasithin.Vol2.Ch10SecAShape
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -82,7 +83,7 @@ theorem commutator_sup_le_of_le_centralizer {W D S : Subgroup G}
         exact (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ ha) _).mp
           (K.inv_mem (ha' w hw)) }
   have hD : D ≤ H' := fun d hd =>
-    ⟨le_normalizer_commutator hDW Subgroup.le_normalizer hd,
+    ⟨A5.le_normalizer_commutator hDW Subgroup.le_normalizer hd,
       fun w hw => Subgroup.commutator_mem_commutator hw hd⟩
   have hS : S ≤ H' := by
     intro s hs

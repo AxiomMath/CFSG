@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HallQ8Close
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -104,7 +107,7 @@ theorem U_closed {i : ℤ} {s : G} (hsdef : s = y' * (c ^ i * u)) {a : G}
     rw [← hs'sq]
     exact mul_mem hsa hsa
   have hκaD := claim3 h hs.hS hs.hDS m hm3 hκK hκord hκaS
-  have hκaord : orderOf (a⁻¹ * (s * s) * a) = 2 ^ m := by rw [orderOf_conj', hκord]
+  have hκaord : orderOf (a⁻¹ * (s * s) * a) = 2 ^ m := by rw [GF2Type.CenterFour.orderOf_conj_eq', hκord]
   have hκaK : a⁻¹ * (s * s) * a ∈ zpowers c := by
     rcases h.dih _ hκaD with h1 | ⟨h1, -⟩
     · exact h1
@@ -126,7 +129,7 @@ theorem U_closed {i : ℤ} {s : G} (hsdef : s = y' * (c ^ i * u)) {a : G}
   have hsQ : s ∈ hs.Q := hs.mem_Q.mpr (Or.inr ⟨c ^ i * u, mul_mem (zpow_mem h.mem i) hs.hu, hsdef⟩)
   have hUQ : zpowers s ≤ hs.Q := zpowers_le.mpr hsQ
   have hSU : S ≤ normalizer ((zpowers s : Subgroup G) : Set G) := by
-    refine le_normalizer_of_forall fun t ht v hv => ?_
+    refine le_normalizer_of_conj fun t ht v hv => ?_
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hv
     rw [← conj_zpow]
     refine zpow_mem ?_ j
@@ -200,7 +203,7 @@ theorem U_closed {i : ℤ} {s : G} (hsdef : s = y' * (c ^ i * u)) {a : G}
     rw [e3]
     exact mul_mem (hKs' (zpow_mem (mem_zpowers c) σ)) (mem_zpowers s')
   have hQN : (hs.Q : Subgroup G) ≤ normalizer ((zpowers s' : Subgroup G) : Set G) := by
-    refine le_normalizer_of_forall fun q hq v hv => ?_
+    refine le_normalizer_of_conj fun q hq v hv => ?_
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hv
     rw [← conj_zpow]
     refine zpow_mem ?_ j

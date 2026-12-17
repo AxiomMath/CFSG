@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec14.Item148PointProofHJ
 import CFSG.RankThree.PartTwo.Sec14.Item148PtResProofA6Aut
 import CFSG.RankThree.PartTwo.Sec14.Item148PtResProofTools
 import CFSG.RankThree.PartTwo.Sec14.Concl143Std
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -42,7 +45,7 @@ theorem false_of_tripleCover_A6 {A L : Subgroup G} {c : G} (h : Sec14Std G A c L
   have hXN : X ≤ Subgroup.normalizer (N : Set G) := hXCb.trans hCbN
   have hθXN : θX ≤ N := by
     rw [hθX, Sec6.theta_eq_inf_of_mem_thetaComponentsAt hX]
-    exact inf_le_right.trans (inSubgroup_theta_le_pPrimeCoreOf _)
+    exact inf_le_right.trans (Ronan148B.PS.inSubgroup_theta_le _)
   have hq := Sec6.isQuasisimple_of_mem_thetaComponentsAt hX
   obtain ⟨hZ, ⟨e⟩⟩ := hT
   have hNX : N ⊓ X ≤ θX := inf_le_theta_of_quasisimple hXN hN3 hq hZ
@@ -145,7 +148,7 @@ theorem false_of_tripleCover_A6 {A L : Subgroup G} {c : G} (h : Sec14Std G A c L
     have : Group.IsPerfect (↥X ⧸ aschbacherSolvableCore 3 ↥X) := hq.1
     have hQ3 : ¬ 3 ∣ Nat.card Q := (isPiSubgroup_piCompl_iff Nat.prime_three Q).mp hQ.1.1.2.1
     intro q hq'
-    obtain ⟨n, hn, y, hy, rfl⟩ := exists_mul_of_mem_sup hXN (hQX hq')
+    obtain ⟨n, hn, y, hy, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hXN (hQX hq')
     have hqu : u * (n * y) * u⁻¹ = n * y := by
       have h1 := Subgroup.mem_centralizer_iff.mp ((hQY hq').2) u huB
       calc u * (n * y) * u⁻¹ = n * y * u * u⁻¹ := by rw [h1]
@@ -172,7 +175,7 @@ theorem false_of_tripleCover_A6 {A L : Subgroup G} {c : G} (h : Sec14Std G A c L
         exact orderOf_dvd_natCard _
       exact Nat.Coprime.symm ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr
         fun h3 => hQ3 (h3.trans h1))
-    obtain ⟨n', hn', hpow⟩ := exists_pow_eq_mul hXN hn hy k
+    obtain ⟨n', hn', hpow⟩ := mul_pow_mem_of_normalizing hXN hn hy k
     have hyk : QuotientGroup.mk' (aschbacherSolvableCore 3 ↥X) (⟨y, hy⟩ : ↥X) ^ k = 1 := by
       rw [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
       have h1 : y ^ k = n'⁻¹ := by

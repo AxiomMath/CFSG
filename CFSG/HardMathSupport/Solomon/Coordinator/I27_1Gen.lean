@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma31Proof
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeReduction
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_3
 
 public section
 
@@ -52,24 +53,10 @@ variable {X : Type*} [Group X] [Finite X]
 theorem i271_isElemAbelian_of_le {p : ℕ} {A B : Subgroup X} (hB : IsElemAbelian p B) (h : A ≤ B) :
     IsElemAbelian p A := CFSG.Open.IsElemAbelian.mono hB h
 
-theorem i271_exists_card_eq {p : ℕ} (hp : p.Prime) {B : Subgroup X} (hB : IsElemAbelian p B) :
-    ∃ k, Nat.card B = p ^ k := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hpg : IsPGroup p B := fun g => ⟨1, by
-    rw [pow_one]
-    exact Subtype.ext (by simpa using hB.2 g g.2)⟩
-  exact IsPGroup.iff_card.1 hpg
-
-theorem i271_pRank_eq {p k : ℕ} (hp : p.Prime) {E : Subgroup X} (hE : IsElemAbelian p E)
-    (hcard : Nat.card E = p ^ k) : CFSG.Open.pRank p E = k :=
-  le_antisymm (CFSG.SectionRank.pRank_le hp.one_lt fun _ hE' _ =>
-      hcard ▸ Subgroup.card_le_of_le hE')
-    (CFSG.SectionRank.le_pRank hp.one_lt le_rfl hE hcard)
-
 theorem exists_pow_autOrderIn {p : ℕ} (hp : p.Prime) {B K : Subgroup X}
     (hB : IsElemAbelian p B) (hBN : B ≤ Subgroup.normalizer (K : Set X)) :
     ∃ r, autOrderIn B K = p ^ r := by
-  obtain ⟨m, hm⟩ := i271_exists_card_eq hp hB
+  obtain ⟨m, hm⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hB
   have hd : autOrderIn B K ∣ p ^ m := by
     unfold autOrderIn
     rw [inf_of_le_left hBN, ← hm]
@@ -84,14 +71,14 @@ theorem pRank_le_centralizer_add {p r : ℕ} (hp : p.Prime) {B K : Subgroup X}
       CFSG.Open.pRank p (B ⊓ Subgroup.centralizer (K : Set X)) + r := by
   have hE : IsElemAbelian p (B ⊓ Subgroup.centralizer (K : Set X)) :=
     i271_isElemAbelian_of_le hB inf_le_left
-  obtain ⟨m, hm⟩ := i271_exists_card_eq hp hB
-  obtain ⟨j, hj⟩ := i271_exists_card_eq hp hE
+  obtain ⟨m, hm⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hB
+  obtain ⟨j, hj⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hE
   have hmul := Subgroup.relIndex_mul_card (H := Subgroup.centralizer (K : Set X)) (K := B)
   have hrel : autOrderIn B K = (Subgroup.centralizer (K : Set X)).relIndex B := by
     unfold autOrderIn
     rw [inf_of_le_left hBN]
   rw [inf_comm, hj, hm, ← hrel] at hmul
-  rw [i271_pRank_eq hp hB hm, i271_pRank_eq hp hE hj]
+  rw [LocalBalance.pRank_eq_of_card hp hB hm, LocalBalance.pRank_eq_of_card hp hE hj]
   have h1 : p ^ m ≤ p ^ (r + j) := by
     rw [← hmul, pow_add]
     exact Nat.mul_le_mul_right _ h
@@ -175,8 +162,8 @@ theorem autOrderIn_le_pow_of_pRank {p r : ℕ} (hp : p.Prime) {B K : Subgroup X}
       rw [← map_pow]
       have : x ^ p = 1 := Subtype.ext (hB.2 x x.2)
       rw [this, map_one]
-  obtain ⟨j, hj⟩ := i271_exists_card_eq hp hR
-  have hj' := i271_pRank_eq hp hR hj
+  obtain ⟨j, hj⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow hp hR
+  have hj' := LocalBalance.pRank_eq_of_card hp hR hj
   have hle : CFSG.Open.pRank p f.range ≤ r :=
     (CFSG.SectionRank.pRank_mono hp.one_lt le_top).trans hr
   rw [hcard, hj]
@@ -212,10 +199,6 @@ theorem ker_i271Act {K : Subgroup X} (hperf : commutator ↥K = ⊤) {S : Type*}
       (K.normalizerMonoidHom x)) = 1
     rw [h, map_one, map_one]
 
-theorem i271_isElemAbelian_subgroupOf {p : ℕ} {B : Subgroup X} (N : Subgroup X)
-    (hB : IsElemAbelian p B) : IsElemAbelian p (B.subgroupOf N) :=
-  CFSG.Open.IsElemAbelian.subgroupOf hB N
-
 theorem isStronglyBalancedIn_of_autBalanced [Finite X] {p n₀ : ℕ} {B K : Subgroup X}
     (hB : IsElemAbelian p B) (hperf : commutator ↥K = ⊤) {S : Type*} [Group S]
     (e : (↥K ⧸ Subgroup.center ↥K) ≃* S) (hn : n₀ ≤ autOrderIn B K)
@@ -230,7 +213,7 @@ theorem isStronglyBalancedIn_of_autBalanced [Finite X] {p n₀ : ℕ} {B K : Sub
   have hNbel : IsElemAbelian p (B ⊓ N) := i271_isElemAbelian_of_le hB hNbB
   set A : Subgroup (MulAut S) := ((B ⊓ N).subgroupOf N).map θ with hA
   have hAel : IsElemAbelian p A :=
-    CFSG.SectionRank.isElemAbelian_map (i271_isElemAbelian_subgroupOf N hNbel) θ
+    CFSG.SectionRank.isElemAbelian_map (RankThree.PartTwo.Sec4.Item434SporE81.isElemAbelian_subgroupOf N hNbel) θ
   have hAcard : Nat.card A = autOrderIn B K := by
     rw [hA, ← Subgroup.relIndex_ker, hθ, ker_i271Act hperf e,
       Subgroup.relIndex_subgroupOf (inf_le_right : B ⊓ N ≤ N)]
@@ -260,31 +243,6 @@ theorem isStronglyBalancedIn_of_autBalanced [Finite X] {p n₀ : ℕ} {B K : Sub
   exact h2
 
 end Bridge
-
-theorem exists_noncomm_of_isQuasisimple {K : Type*} [Group K] (hq : CFSG.Open.IsQuasisimple K) :
-    ∃ a b : K ⧸ Subgroup.center K, a * b ≠ b * a := by
-  obtain ⟨hperf, hsimple⟩ := hq
-  by_contra hab
-  push Not at hab
-  have hcomm : ∀ a b : K, a * b * a⁻¹ * b⁻¹ ∈ Subgroup.center K := by
-    intro a b
-    rw [← QuotientGroup.eq_one_iff]
-    simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
-    rw [hab (a : K ⧸ Subgroup.center K) b]
-    group
-  have hle : commutator K ≤ Subgroup.center K := by
-    rw [commutator, Subgroup.commutator_le]
-    intro a _ b _
-    rw [commutatorElement_def]
-    exact hcomm a b
-  rw [hperf, top_le_iff] at hle
-  have hall : ∀ q : K ⧸ Subgroup.center K, q = 1 := by
-    intro q
-    induction q using QuotientGroup.induction_on with
-    | H x => exact (QuotientGroup.eq_one_iff x).2 (hle ▸ Subgroup.mem_top x)
-  have := hsimple
-  obtain ⟨a, b, hab⟩ := exists_pair_ne (K ⧸ Subgroup.center K)
-  exact hab ((hall a).trans (hall b).symm)
 
 @[expose] def IsLTwoTwentySeven (S : Type*) [Group S] : Prop :=
   ∃ (F : Type) (_ : Field F) (_ : Finite F), Nat.card F = 27 ∧

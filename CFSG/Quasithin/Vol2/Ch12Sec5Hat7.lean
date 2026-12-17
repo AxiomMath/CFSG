@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec5O2P
 public import CFSG.Quasithin.H13.A6S13821g
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -14,27 +19,19 @@ namespace S125Hat7
 open Equiv
 
 theorem isCycle_of_orderOf_seven {g : Perm (Fin 7)} (hg : orderOf g = 7) :
-    g.IsCycle ∧ g.support = Finset.univ := by
-  have hsupp : g.support.card ≤ 7 := by
-    simpa using Finset.card_le_univ g.support
+    g.IsCycle ∧ g.supportFinset = Finset.univ := by
+  have hsupp : g.supportFinset.card ≤ 7 := by
+    simpa using Finset.card_le_univ g.supportFinset
   have h1 : g.IsCycle :=
     Equiv.Perm.isCycle_of_prime_order (by rw [hg]; norm_num) (by rw [hg]; omega)
   refine ⟨h1, ?_⟩
-  have h2 : g.support.card = 7 := by rw [← h1.orderOf, hg]
+  have h2 : g.supportFinset.card = 7 := by rw [← h1.orderOf, hg]
   exact Finset.eq_univ_of_card _ (by simp [h2])
-
-theorem mem_zpowers_of_commute {g σ : Perm (Fin 7)} (hg : orderOf g = 7) (hc : Commute σ g) :
-    σ ∈ Subgroup.zpowers g := by
-  obtain ⟨h1, h2⟩ := isCycle_of_orderOf_seven hg
-  obtain ⟨hc', hmem⟩ := (h1.commute_iff).1 hc
-  have he : Perm.ofSubtype (σ.subtypePerm hc') = σ :=
-    Perm.ofSubtype_subtypePerm _ fun x _ => by rw [h2]; exact Finset.mem_univ x
-  rwa [he] at hmem
 
 theorem eq_one_of_commute {σ g h : Perm (Fin 7)} (hg : orderOf g = 7) (hh : orderOf h = 3)
     (hσg : Commute σ g) (hσh : Commute σ h) : σ = 1 := by
   by_contra hσ
-  have hmem := mem_zpowers_of_commute hg hσg
+  have hmem := CFSG.mem_zpowers_of_commute hg hσg
   have hσ7 : orderOf σ = 7 := by
     have hd : orderOf σ ∣ 7 := by
       have := orderOf_dvd_of_mem_zpowers hmem
@@ -42,7 +39,7 @@ theorem eq_one_of_commute {σ g h : Perm (Fin 7)} (hg : orderOf g = 7) (hh : ord
     rcases (Nat.dvd_prime (by norm_num)).1 hd with h1 | h7
     · exact absurd (orderOf_eq_one_iff.1 h1) hσ
     · exact h7
-  have hh' := orderOf_dvd_of_mem_zpowers (mem_zpowers_of_commute hσ7 hσh.symm)
+  have hh' := orderOf_dvd_of_mem_zpowers (CFSG.mem_zpowers_of_commute hσ7 hσh.symm)
   rw [hh, hσ7] at hh'
   norm_num at hh'
 
@@ -178,7 +175,7 @@ theorem cent_of_inner {K L₁ : Subgroup G} (hHat : IsHatA7 (↥K ⧸ CFSG.pCore
   have hker : ρ.ker = CFSG.pCore 2 ↥L₁ := by
     ext x
     rw [MonoidHom.mem_ker, hρ, MonoidHom.comp_apply, hπ, QuotientGroup.mk'_apply,
-      QuotientGroup.eq_one_iff, ← A6.A6L74.mem_pCoreOf_iff, ← A6.A6L74.mem_pCoreOf_iff]
+      QuotientGroup.eq_one_iff, ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523, ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523]
     constructor
     · intro hx
       have hW : L₁ ⊓ pCoreOf 2 K ≤ pCoreOf 2 L₁ :=
@@ -195,12 +192,12 @@ theorem cent_of_inner {K L₁ : Subgroup G} (hHat : IsHatA7 (↥K ⧸ CFSG.pCore
   have hs : IsSimpleGroup ↥L₀ :=
     @MulEquiv.isSimpleGroup _ _ _ _ (isSimpleGroup_sl_zmod_two (m := 3) (by norm_num)).1 eL₀
   have hc168 : Nat.card ↥L₀ = 168 := by
-    rw [Nat.card_congr eL₀.toEquiv, card_sl_three_zmod_two]
+    rw [Nat.card_congr eL₀.toEquiv, E9P2.FinL3.card_sl3]
   have hfix := eq_of_fix hHat hs hc168 (autQ K hc) (by
     rintro _ ⟨l, rfl⟩
     rw [hρ, MonoidHom.comp_apply, hπ, QuotientGroup.mk'_apply]
     show QuotientGroup.mk (conjK K hc (Subgroup.inclusion hLK l)) = _
-    rw [QuotientGroup.eq, ← A6.A6L74.mem_pCoreOf_iff]
+    rw [QuotientGroup.eq, ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523]
     have h1 := hcL l l.2
     have h2 := Subgroup.inv_mem _ (hO h1)
     have hlN : (l : G)⁻¹ ∈ Subgroup.normalizer (pCoreOf 2 K : Set G) :=
@@ -217,7 +214,7 @@ theorem cent_of_inner {K L₁ : Subgroup G} (hHat : IsHatA7 (↥K ⧸ CFSG.pCore
   have h1 := hfix (π ⟨k, hk⟩)
   rw [hπ, QuotientGroup.mk'_apply] at h1
   change QuotientGroup.mk (conjK K hc ⟨k, hk⟩) = _ at h1
-  rw [eq_comm, QuotientGroup.eq, ← A6.A6L74.mem_pCoreOf_iff] at h1
+  rw [eq_comm, QuotientGroup.eq, ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523] at h1
   have hkN : (k : G) ∈ Subgroup.normalizer (pCoreOf 2 K : Set G) :=
     LieType.BorelTits.le_normalizer_pCoreOf 2 K hk
   have h2 := (Subgroup.mem_normalizer_iff.mp hkN _).mp h1
@@ -229,7 +226,7 @@ theorem cent_of_inner {K L₁ : Subgroup G} (hHat : IsHatA7 (↥K ⧸ CFSG.pCore
 theorem card_of_isHatA7 {Q : Type} [Group Q] [Finite Q] (h : IsHatA7 Q) : Nat.card Q = 7560 := by
   obtain ⟨-, hZ, ⟨e⟩⟩ := h
   rw [(Subgroup.center Q).card_eq_card_quotient_mul_card_subgroup, Nat.card_congr e.toEquiv, hZ,
-    S152V.card_alternatingGroup_seven']
+    card_alt7]
 
 theorem pCoreOf_le_of_hat7 {K L₁ : Subgroup G} (hHat : IsHatA7 (↥K ⧸ CFSG.pCore 2 ↥K))
     (hLK : L₁ ≤ K)
@@ -242,8 +239,8 @@ theorem pCoreOf_le_of_hat7 {K L₁ : Subgroup G} (hHat : IsHatA7 (↥K ⧸ CFSG.
   have hkerle : ρ.ker ≤ CFSG.pCore 2 ↥L₁ := by
     intro x hx
     rw [MonoidHom.mem_ker, hρ, MonoidHom.comp_apply, hπ, QuotientGroup.mk'_apply,
-      QuotientGroup.eq_one_iff, ← A6.A6L74.mem_pCoreOf_iff] at hx
-    rw [← A6.A6L74.mem_pCoreOf_iff]
+      QuotientGroup.eq_one_iff, ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523] at hx
+    rw [← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523]
     have hW : L₁ ⊓ pCoreOf 2 K ≤ pCoreOf 2 L₁ :=
       LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
         (fun l hl => Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hl,
@@ -255,7 +252,7 @@ theorem pCoreOf_le_of_hat7 {K L₁ : Subgroup G} (hHat : IsHatA7 (↥K ⧸ CFSG.
       Nat.card_congr (QuotientGroup.quotientKerEquivRange ρ).toEquiv]
   have h2 : Nat.card ↥L₁ = 168 * Nat.card (CFSG.pCore 2 ↥L₁) := by
     rw [(CFSG.pCore 2 ↥L₁).card_eq_card_quotient_mul_card_subgroup, Nat.card_congr eL.toEquiv,
-      card_sl_three_zmod_two]
+      E9P2.FinL3.card_sl3]
   have h3 : Nat.card ρ.range ∣ 7560 := hQ ▸ Subgroup.card_subgroup_dvd_card _
   obtain ⟨m, hm⟩ := IsPGroup.iff_card.1 (CFSG.pCore_isPGroup (p := 2) (G := ↥L₁))
   have hkd : Nat.card ρ.ker ∣ 2 ^ m := hm ▸ Subgroup.card_dvd_of_le hkerle
@@ -276,9 +273,9 @@ theorem pCoreOf_le_of_hat7 {K L₁ : Subgroup G} (hHat : IsHatA7 (↥K ⧸ CFSG.
     Subgroup.eq_of_le_of_card_ge hkerle (by rw [hm, hwe, hmw])
   intro x hx
   have hxL : x ∈ L₁ := LieType.BorelTits.pCoreOf_le 2 L₁ hx
-  have hy : (⟨x, hxL⟩ : ↥L₁) ∈ ρ.ker := hkeq ▸ (A6.A6L74.mem_pCoreOf_iff _).1 hx
+  have hy : (⟨x, hxL⟩ : ↥L₁) ∈ ρ.ker := hkeq ▸ (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).1 hx
   rw [MonoidHom.mem_ker, hρ, MonoidHom.comp_apply, hπ, QuotientGroup.mk'_apply,
-    QuotientGroup.eq_one_iff, ← A6.A6L74.mem_pCoreOf_iff] at hy
+    QuotientGroup.eq_one_iff, ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523] at hy
   exact hy
 
 theorem inf_le_pCoreOf (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T L V) :
@@ -304,11 +301,11 @@ theorem inf_le_pCoreOf (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G 
   · intro x hx
     have h1 : π ⟨x, hx.2⟩ ∈ N₀.map π := ⟨⟨x, hx.2⟩, hx, rfl⟩
     rw [hb, Subgroup.mem_bot, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-      ← A6.A6L74.mem_pCoreOf_iff] at h1
+      ← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523] at h1
     exact h1
   · exfalso
     have h168 : Nat.card (↥L₁ ⧸ CFSG.pCore 2 ↥L₁) = 168 := by
-      rw [Nat.card_congr eL.toEquiv, card_sl_three_zmod_two]
+      rw [Nat.card_congr eL.toEquiv, E9P2.FinL3.card_sl3]
     have h1 : 7 ∣ Nat.card N₀ := by
       have := N₀.card_map_dvd π
       rw [ht, Subgroup.card_top, h168] at this
@@ -360,7 +357,7 @@ theorem not_P_le_normalizer (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp1
     Matrix.SpecialLinearGroup.transvection (show (0 : Fin 5) ≠ 1 by decide) (1 : ZMod 2)
     with hudef
   have hu : u ∈ CFSG.LocalAnalysis.ComponentInitial.LinearFlag.unitriangular 5 (ZMod 2) :=
-    CFSG.LocalAnalysis.ComponentInitial.LinearFlag.transvection_mem_unitriangular
+    QuasithinUnique.K1.transvection_mem_unitriangular
       (show (0 : Fin 5) < 1 by decide) 1
   obtain ⟨x, hx⟩ := S125Pm.phi_surjective F hf.normalizes hf.T_le r
   obtain ⟨y, hy⟩ := S125Pm.phi_surjective F hf.normalizes hf.T_le u
@@ -415,7 +412,7 @@ theorem orderThree_mem_of_hat7 (hF : A318Facts) (h36 : A36ForSQTK) (h38 : A38For
     intro x hx
     rw [MonoidHom.mem_ker, hρ, MonoidHom.comp_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq_one_iff]
-    have hxO : (x : G) ∈ pCoreOf 2 K := (A6.A6L74.mem_pCoreOf_iff (H := K) x).2 hx
+    have hxO : (x : G) ∈ pCoreOf 2 K := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 (L := K) x).2 hx
     set O : Subgroup ↥H := (pCoreOf 2 K).subgroupOf H with hOdef
     have hOn : O.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer
       ((LieType.BorelTits.pCoreOf_le 2 K).trans hKH)).mpr
@@ -465,7 +462,7 @@ theorem orderThree_mem_of_hat7 (hF : A318Facts) (h36 : A36ForSQTK) (h38 : A38For
       rw [← CFSG.Quasithin.Vol2.Ch11.SecA.map_oPrimeResidualOf_top, ← h1, hLmap]
     intro x hx h3x
     rw [h1']
-    exact S125O2P.mem_oPrimeResidualOf_of_orderOf hx h3x
+    exact U3.NLine.mem_oPrimeResidualOf_of_orderOf_three hx h3x
   · exfalso
     obtain ⟨s, q, hmod, hPSL, -⟩ := h2
     exact A6.A6Hat7.not_case2_of_card_hat7 hcard s q hmod hPSL
@@ -513,9 +510,9 @@ theorem false_of_hat7 (hF : A318Facts) (h36 : A36ForSQTK) (h38 : A38ForSQTK)
     exact Subgroup.mul_mem _ h1 (Subgroup.inv_mem _ hby)
   apply not_P_le_normalizer h1222 F hH
   have hSP : QuasithinUnique.IsSylowTwoOf T F.P :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow (S125Cfg.T_le_P h1222 F hH)
+    isSylowTwoOf_of_isSylowTwo hyp.sylow (S125Cfg.T_le_P h1222 F hH)
   rw [CFSG.Quasithin.eq_oTwoUpper_sup_of_isSylowTwoOf hSP]
-  refine sup_le (fun y hy => S125St.mem_normalizer_of_conj_le fun t ht => ?_)
+  refine sup_le (fun y hy => mem_normalizer_of_forall_conj_mem fun t ht => ?_)
     Subgroup.le_normalizer
   have h1 := hOT (hkey t⁻¹ (Subgroup.inv_mem _ ht) y hy)
   have e : y * t * y⁻¹ = t * (t⁻¹ * y * t⁻¹⁻¹ * y⁻¹) := by group

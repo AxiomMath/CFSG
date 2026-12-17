@@ -22,7 +22,7 @@ open scoped Matrix
 @[expose] def qpNeg : WeylGroup Tag.F4 := qpCox ^ 6
 
 theorem weylMatrix_qpCox : weylMatrix qpCox = qpCoxMat :=
-  weylMatrix_wordProd_of' (ω := [f4Index 0, f4Index 1, f4Index 2, f4Index 3])
+  Lattice.weylMatrix_wordProd_of (ω := [f4Index 0, f4Index 1, f4Index 2, f4Index 3])
     (by decide +kernel)
 
 theorem weylMatrix_qpNeg : weylMatrix qpNeg = -1 := by
@@ -64,12 +64,12 @@ variable [CharP M 2]
 theorem qpRep_comm (w : WeylGroup Tag.F4) :
     canonicalRep (coxeterSystem Tag.F4) M w * qpRep M =
       qpRep M * canonicalRep (coxeterSystem Tag.F4) M w := by
-  rw [qpRep, ← qplus_canonicalRep_mul, ← qplus_canonicalRep_mul, qpNeg_comm]
+  rw [qpRep, ← StandardType.KG87B.canonicalRep_mul_two, ← StandardType.KG87B.canonicalRep_mul_two, qpNeg_comm]
 
 theorem qpRep_conj_pinnedX {α : Fin Tag.F4.rank → ℤ} (hα : IsRoot Tag.F4 α) (c : M) :
     qpRep M * pinnedX Tag.F4 M α c * (qpRep M)⁻¹ = pinnedX Tag.F4 M (-α) c := by
   have h2 : (2 : M) = 0 := CharP.cast_eq_zero M 2
-  rw [qpRep, canonicalRep_mul_pinnedX_mul_inv_of_two h2 qpNeg hα c, qpNeg_smul]
+  rw [qpRep, StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two h2 qpNeg hα c, qpNeg_smul]
 
 omit [CharP M 2] in
 theorem qpRep_conj_rootDiagUnit (a : Fin Tag.F4.rank → Mˣ) :

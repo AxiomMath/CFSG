@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitSingleRank
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -64,18 +67,18 @@ theorem diagonal_false_of_involution (hMax : MaximalTwoComponentInput) {a : X}
   set D : Subgroup X := (R ⊓ M) ⊔ oddIn M with hD
   set N₀ : Subgroup X := D ⊔ oddIn J with hN₀
   have hRModd : Odd (Nat.card ↥(R ⊓ M)) :=
-    (UnbalancedCorr.odd_card_map_pPrimeCore Cs).of_dvd_nat (card_dvd_of_le inf_le_left)
-  have hDodd : Odd (Nat.card D) := odd_card_sup hRModd (UnbalancedCorr.odd_card_map_pPrimeCore M)
+    (UnbalancedGS.odd_card_map_pPrimeCore_two Cs).of_dvd_nat (card_dvd_of_le inf_le_left)
+  have hDodd : Odd (Nat.card D) := odd_card_sup hRModd (UnbalancedGS.odd_card_map_pPrimeCore_two M)
     (inf_le_right.trans (GrS4.self_le_normalizer_oddIn M))
   have hJD : J ≤ normalizer (D : Set X) := fun j hj =>
-    mem_normalizer_sup (mem_normalizer_inf (hJR hj) (le_normalizer (hJM hj)))
+    mem_normalizer_sup_of_mem (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hJR hj) (le_normalizer (hJM hj)))
       (GrS4.self_le_normalizer_oddIn M (hJM hj))
   have hN₀odd : Odd (Nat.card N₀) := by
     rw [hN₀, sup_comm]
-    exact odd_card_sup (UnbalancedCorr.odd_card_map_pPrimeCore J) hDodd
+    exact odd_card_sup (UnbalancedGS.odd_card_map_pPrimeCore_two J) hDodd
       ((map_subtype_le _).trans hJD)
   have hJN₀ : J ≤ normalizer (N₀ : Set X) := fun j hj =>
-    mem_normalizer_sup (hJD hj) (GrS4.self_le_normalizer_oddIn J hj)
+    mem_normalizer_sup_of_mem (hJD hj) (GrS4.self_le_normalizer_oddIn J hj)
   set Y : Subgroup X := J ⊔ N₀ with hY
   have hYN : Y ≤ normalizer (N₀ : Set X) := sup_le hJN₀ le_normalizer
   have hOJN : oddIn J ≤ N₀ := le_sup_right
@@ -88,17 +91,17 @@ theorem diagonal_false_of_involution (hMax : MaximalTwoComponentInput) {a : X}
     have hgs : g ∈ Cs := mem_centralizer_singleton_iff.mpr
       ((mem_centralizer_iff.mp hg'.2 s (mem_zpowers s)).symm)
     have h1 : g⁻¹ * j * g * j⁻¹ ∈ R ⊔ J :=
-      mul_mem (hconj g hgs (UnbalancedLayer.conj_mem_conjugate hj g))
-        (mem_sup_right (inv_mem hj))
+      mul_mem (hconj g hgs (LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc hj g))
+        (Subgroup.mem_sup_right (inv_mem hj))
     have h2 : g⁻¹ * j * g * j⁻¹ ∈ M :=
       mul_mem (mul_mem (mul_mem (inv_mem hg'.1) (hJM hj)) hg'.1) (inv_mem (hJM hj))
     rw [sup_comm] at h1
-    obtain ⟨j', hj', r, hr, hjr⟩ := exists_mul_of_mem_sup hJR h1
+    obtain ⟨j', hj', r, hr, hjr⟩ := mem_sup_decomp hJR h1
     have hrM : r ∈ M := by
       have := mul_mem (inv_mem (hJM hj')) h2
       rwa [hjr, inv_mul_cancel_left] at this
     rw [hjr]
-    exact mul_mem (mem_sup_left hj') (mem_sup_right (mem_sup_left (mem_sup_left ⟨hr, hrM⟩)))
+    exact mul_mem (Subgroup.mem_sup_left hj') (Subgroup.mem_sup_right (Subgroup.mem_sup_left (Subgroup.mem_sup_left ⟨hr, hrM⟩)))
   have hOY : ∀ L : Subgroup X, oddIn L ≤ oddIn M → oddIn L ≤ Y := fun L hL =>
     hL.trans (hOMN.trans le_sup_right)
   have hKY : K ≤ Y := le_of_commutator_mem hKM hKc hsP hsK hJNK hJnot
@@ -107,12 +110,12 @@ theorem diagonal_false_of_involution (hMax : MaximalTwoComponentInput) {a : X}
     (fun g hg' j hj => hcomm g ⟨hK'M hg'.1, hg'.2⟩ j hj) (hOY K' hOK')
   have hnot : ∀ {L H : Subgroup X}, L ≤ H → IsPComponent 2 (L.subgroupOf H) → ¬ L ≤ N₀ :=
     fun hLH hL hLN =>
-      GrS4.not_odd_card_of_isPComponent hLH hL (hN₀odd.of_dvd_nat (card_dvd_of_le hLN))
+      HeDB.not_odd_card hLH hL (hN₀odd.of_dvd_nat (card_dvd_of_le hLN))
   have hcase : ∀ L : Subgroup X, L ≤ Y → J ≤ normalizer (L : Set X) → ⁅L, L⁆ = L →
       ¬ L ≤ N₀ → J ≤ L ⊔ N₀ := by
     intro L hLY hJL hLp hLN
     have hJP : J ≤ normalizer ((J ⊓ (L ⊔ N₀) : Subgroup X) : Set X) := fun j hj =>
-      mem_normalizer_inf (le_normalizer hj) (mem_normalizer_sup (hJL hj) (hJN₀ hj))
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer hj) (mem_normalizer_sup_of_mem (hJL hj) (hJN₀ hj))
     have hOP : oddIn J ≤ J ⊓ (L ⊔ N₀) := le_inf (map_subtype_le _) (hOJN.trans le_sup_right)
     rcases eq_or_commutator_le_oddIn hJa hJc inf_le_left hJP hOP with h | h
     · rw [← h]
@@ -121,11 +124,11 @@ theorem diagonal_false_of_involution (hMax : MaximalTwoComponentInput) {a : X}
       apply hLN
       rw [← hLp, commutator_le]
       intro l₁ hl₁ l₂ hl₂
-      obtain ⟨j₁, hj₁, n₁, hn₁, rfl⟩ := exists_mul_of_mem_sup hJN₀ (hLY hl₁)
-      obtain ⟨j₂, hj₂, n₂, hn₂, rfl⟩ := exists_mul_of_mem_sup hJN₀ (hLY hl₂)
+      obtain ⟨j₁, hj₁, n₁, hn₁, rfl⟩ := mem_sup_decomp hJN₀ (hLY hl₁)
+      obtain ⟨j₂, hj₂, n₂, hn₂, rfl⟩ := mem_sup_decomp hJN₀ (hLY hl₂)
       rw [commutatorElement_mul_mem_iff (hJN₀ hj₁) (hJN₀ hj₂) hn₁ hn₂]
       have hj₂P : j₂ ∈ J ⊓ (L ⊔ N₀) := ⟨hj₂, by
-        have := mul_mem (mem_sup_left hl₂ : j₂ * n₂ ∈ L ⊔ N₀) (mem_sup_right (inv_mem hn₂))
+        have := mul_mem (Subgroup.mem_sup_left hl₂ : j₂ * n₂ ∈ L ⊔ N₀) (Subgroup.mem_sup_right (inv_mem hn₂))
         rwa [mul_inv_cancel_right] at this⟩
       exact hOJN (h (commutator_mem_commutator hj₁ hj₂P))
   have hJK₁ := hcase K hKY hJNK (GSThmB.commutator_eq_self_of_isPComponent hKM hKc)
@@ -135,8 +138,8 @@ theorem diagonal_false_of_involution (hMax : MaximalTwoComponentInput) {a : X}
   apply hnot hJa hJc
   rw [← GSThmB.commutator_eq_self_of_isPComponent hJa hJc, commutator_le]
   intro j₁ hj₁ j₂ hj₂
-  obtain ⟨k, hk, n, hn, rfl⟩ := exists_mul_of_mem_sup (hKY.trans hYN) (hJK₁ hj₁)
-  obtain ⟨k', hk', n', hn', rfl⟩ := exists_mul_of_mem_sup (hK'Y.trans hYN) (hJK₂ hj₂)
+  obtain ⟨k, hk, n, hn, rfl⟩ := mem_sup_decomp (hKY.trans hYN) (hJK₁ hj₁)
+  obtain ⟨k', hk', n', hn', rfl⟩ := mem_sup_decomp (hK'Y.trans hYN) (hJK₂ hj₂)
   rw [commutatorElement_mul_mem_iff (hYN (hKY hk)) (hYN (hK'Y hk')) hn hn']
   exact hOMN (hOK (hKK' (commutator_mem_commutator hk hk')).1)
 
@@ -175,7 +178,7 @@ theorem exists_involution_of_two_subgroup (hMax : MaximalTwoComponentInput) {a :
       (Or.inr h)
   have hJKK' : J ≤ conjugate K a ⊔ K ⊔ oddIn M := by rw [sup_comm (conjugate K a) K]; exact hJKK
   have hCJM : ∀ t : X, J ≤ centralizer ({t} : Set X) → t ∈ M := fun t ht =>
-    hNJ (mem_normalizer_of_conjugate_eq (conjugate_eq_self_of_le_centralizer ht))
+    hNJ (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq (conjugate_eq_self_of_le_centralizer ht))
   have hTJ : ∀ t ∈ T, J ≤ centralizer ({t} : Set X) := fun t ht j hj =>
     mem_centralizer_singleton_iff.mpr (mem_centralizer_iff.mp (hTC ht) j hj)
   have horb : ∀ t ∈ T, conjugate K t = K ∨ conjugate K t = conjugate K a := fun t ht =>
@@ -186,15 +189,15 @@ theorem exists_involution_of_two_subgroup (hMax : MaximalTwoComponentInput) {a :
   have hsK' : s ∈ normalizer ((conjugate K a : Subgroup X) : Set X) := by
     rcases conjugate_eq_or_eq_of_le_centralizer hK'M hKM hK'c hKc hne.symm hJKK' hJnot' hJnot
       (hCJM s hJs) hJs with h | h
-    · exact mem_normalizer_of_conjugate_eq h
+    · exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h
     · exfalso
       apply hne
-      have h2 : conjugate K s = K := conjugate_eq_of_mem_normalizer hsK
+      have h2 : conjugate K s = K := CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer hsK
       have h3 := congrArg (fun H => conjugate H s⁻¹) (h.trans h2.symm)
       simp only [conjugate_conjugate_inv] at h3
       exact h3.symm
   have hK'a : conjugate (conjugate K a) a = K := by
-    rw [conjugate_conjugate, haa, conjugate_one]
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, haa, LiteratureLocal.conjugate_one']
   exact ⟨s, hs2, hJs, mem_coreActionKernel_of_diagonal hMax hg hNJ hKM hKc rfl hne hJKK hJs hsK
     hsK', mem_coreActionKernel_of_diagonal hMax hg hNJ hK'M hK'c hK'a hne.symm hJKK' hJs hsK'
     hsK⟩

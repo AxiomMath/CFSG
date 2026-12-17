@@ -2,6 +2,7 @@ module
 
 public import CFSG.Blueprint.Catalog
 import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
 
 public section
 
@@ -20,7 +21,7 @@ private theorem card_eq_of_lieModel_omegaPlus {Y : Type} [Group Y] {m x : ℕ}
     (Nat.card Y : ℤ) = ((2 : ℤ) ^ x) ^ (m * (m - 1)) * (((2 : ℤ) ^ x) ^ m - 1) *
       ∏ i ∈ Finset.Icc 1 (m - 1), (((2 : ℤ) ^ x) ^ (2 * i) - 1) := by
   obtain ⟨⟨-, -, hm⟩, K, _, _, hK, ⟨e⟩⟩ := h.statedClassicalModel (by decide)
-  have := charP_two_of_card_eq hK
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   rw [Nat.card_congr e.toEquiv, card_statedProj_statedOmega_quadPlus hm, hK]
   push_cast
   rfl
@@ -30,7 +31,7 @@ private theorem card_eq_of_lieModel_omegaMinus {Y : Type} [Group Y] {m x : ℕ}
     (Nat.card Y : ℤ) = ((2 : ℤ) ^ x) ^ (m * (m - 1)) * (((2 : ℤ) ^ x) ^ m + 1) *
       ∏ i ∈ Finset.Icc 1 (m - 1), (((2 : ℤ) ^ x) ^ (2 * i) - 1) := by
   obtain ⟨⟨-, -, hm⟩, K, _, _, hK, b, c, hirr, ⟨e⟩⟩ := h.statedClassicalModel (by decide)
-  have := charP_two_of_card_eq hK
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   rw [Nat.card_congr e.toEquiv, card_statedProj_statedOmega_quadMinus hm hirr, hK]
   push_cast
   rfl
@@ -47,7 +48,7 @@ private theorem card_eq_of_lieModel_psu4 {Y : Type} [Group Y] {x : ℕ}
       ((((2 : ℤ) ^ x) ^ 2 - 1) * ((((2 : ℤ) ^ x) ^ 3 + 1) * (((2 : ℤ) ^ x) ^ 4 - 1))) := by
   have hx : 1 ≤ x := h.admissible.2.1
   have hg : Nat.gcd (3 + 1) (2 ^ x + 1) = 1 := by
-    simpa using gcd_four_eq_one (odd_two_pow_pow_add_one hx (n := 1) le_rfl)
+    simpa using gcd_four_eq_one (LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_add_one hx (j := 1) le_rfl)
   have hr : 1 ≤ 2 ^ x := Nat.one_le_two_pow
   rw [(card_statedClassicalModel_two (h.statedClassicalModel (by decide))).2.1 rfl,
     show (4 - 1 : ℕ) = 3 from rfl, ordTwistedA, hg, Nat.div_one,

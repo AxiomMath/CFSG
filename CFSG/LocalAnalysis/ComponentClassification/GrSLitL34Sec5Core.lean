@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Setup
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Balance
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Four
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.FeitThompson.Representations.TypeIMaximalDadeData
 
 public section
 
@@ -15,25 +18,11 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_normalizer_of_commute {x : G} {H : Subgroup G} (h : ∀ y ∈ H, x * y = y * x) :
-    x ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [h y hy, mul_inv_cancel_right]
-    exact hy
-  · intro hy
-    have h1 : y = x⁻¹ * (x * y * x⁻¹) * x := by group
-    rw [h1, mul_assoc, ← h _ hy, inv_mul_cancel_left]
-    exact hy
-
 theorem elemTwo_zpowers_sup {x : G} {H : Subgroup G} (hx : x * x = 1) (hH : IsElemTwo H)
     (hxH : ∀ y ∈ H, x * y = y * x) (hxn : x ∉ H) :
     IsElemTwo (zpowers x ⊔ H) ∧ Nat.card ↥(zpowers x ⊔ H) = 2 * Nat.card H := by
-  refine ⟨IsElemTwo.sup (isElemTwo_zpowers hx) hH ?_, card_zpowers_sup_eq hx
-    (mem_normalizer_of_commute hxH) hxn⟩
+  refine ⟨IsElemTwo.sup (isElemTwo_zpowers hx) hH ?_, L34Facts.card_zpowers_sup_eq hx
+    (sec35_mem_normalizer_of_comm hxH) hxn⟩
   intro a ha b hb
   obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp ha
   exact (Commute.zpow_left (hxH b hb) i).eq
@@ -41,7 +30,7 @@ theorem elemTwo_zpowers_sup {x : G} {H : Subgroup G} (hx : x * x = 1) (hH : IsEl
 omit [Finite G] in
 theorem mem_zpowers_sup {z : G} {H : Subgroup G} (hzH : ∀ y ∈ H, z * y = y * z) {x : G}
     (hx : x ∈ zpowers z ⊔ H) : ∃ i : ℤ, ∃ h ∈ H, x = z ^ i * h := by
-  have hle : zpowers z ≤ normalizer (H : Set G) := zpowers_le.mpr (mem_normalizer_of_commute hzH)
+  have hle : zpowers z ≤ normalizer (H : Set G) := zpowers_le.mpr (sec35_mem_normalizer_of_comm hzH)
   have hset := Subgroup.coe_mul_of_left_le_normalizer_right (zpowers z) H hle
   have hx' : x ∈ ((zpowers z : Set G) * (H : Set G)) := by
     rw [← hset]
@@ -112,13 +101,13 @@ theorem wGroup_four_eq_bot (hGWb : GWTwoBalanced G) (hGW : GorensteinWalterConne
     refine ⟨rank3 hE₁ hE₁8, ?_⟩
     have s1 : Relation.ReflTransGen (fun A' B' : Subgroup G => IsAbelianTwoOfRank 3 B' ∧
         ∀ x ∈ A', ∀ y ∈ B', x * y = y * x) (zpowers t ⊔ W) (zpowers z ⊔ (zpowers t ⊔ W)) :=
-      Relation.ReflTransGen.single ⟨rank3 hB hB8, fun a ha b hb => hB.1 a (mem_sup_right ha) b hb⟩
+      Relation.ReflTransGen.single ⟨rank3 hB hB8, fun a ha b hb => hB.1 a (Subgroup.mem_sup_right ha) b hb⟩
     have hCB : zpowers z ⊔ W ≤ zpowers z ⊔ (zpowers t ⊔ W) :=
       sup_le le_sup_left (le_sup_right.trans le_sup_right)
     refine Relation.ReflTransGen.tail (b := zpowers z ⊔ W)
       (Relation.ReflTransGen.tail (b := zpowers z ⊔ (zpowers t ⊔ W)) s1 ?_) ?_
     · exact ⟨rank3 hC hC8, fun a ha b hb => hB.1 a ha b (hCB hb)⟩
-    · exact ⟨rank3 hA (by omega), fun a ha b hb => hA.1 a (mem_sup_right ha) b hb⟩
+    · exact ⟨rank3 hA (by omega), fun a ha b hb => hA.1 a (Subgroup.mem_sup_right ha) b hb⟩
   have hself : AbelianConnected 3 (zpowers y ⊔ (zpowers z ⊔ W)) (zpowers y ⊔ (zpowers z ⊔ W)) :=
     ⟨rank3 hA (by omega), Relation.ReflTransGen.refl⟩
   obtain ⟨hGW1, -⟩ := hGW G hGWb _ hA.1 hA.2 hA16
@@ -127,7 +116,7 @@ theorem wGroup_four_eq_bot (hGWb : GWTwoBalanced G) (hGW : GorensteinWalterConne
   apply le_bot_iff.mp
   rw [hWeq]
   exact wGroup_mono (sup_le le_sup_left (zpowers_le.mpr
-    (mem_sup_right (mem_sup_left (mem_zpowers z)))))
+    (Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers z)))))
 
 theorem oddIn_le_center_of_four (hS : SchreierFor Blueprint.Catalog)
     (hU : CatalogueU.CatalogAlmostSimpleUnbalancedOutcome) (hheld : KProperRelativeB.HeldInput)
@@ -150,7 +139,7 @@ theorem oddIn_le_center_of_four (hS : SchreierFor Blueprint.Catalog)
     (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr rfl))
   have hE4 : 4 ≤ Nat.card E := by rw [hEc, Nat.card_zpowers, hb]
   have hEN : E ≤ normalizer (L : Set G) := fun c hc =>
-    mem_normalizer_of_commute fun l hl => ((mem_centralizer_iff.mp (hEL hc)) l hl).symm
+    sec35_mem_normalizer_of_comm fun l hl => ((mem_centralizer_iff.mp (hEL hc)) l hl).symm
   have hEcen : ∀ e ∈ E, ∀ l ∈ L, e * l * e⁻¹ * l⁻¹ ∈ (pPrimeCore 2 L).map L.subtype := by
     intro e he l hl
     rw [show e * l = l * e from ((mem_centralizer_iff.mp (hEL he)) l hl).symm,
@@ -188,15 +177,6 @@ theorem not_mem_center_of_ne_one [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b 
     exact hab ((mem_center_iff.mp ha b).symm)
 
 omit [Finite G] in
-theorem centralizer_ne_top_of_not_mem_center {g : G} (hg : g ∉ center G) :
-    centralizer ({g} : Set G) ≠ ⊤ := by
-  intro h
-  apply hg
-  rw [mem_center_iff]
-  intro x
-  exact mem_centralizer_singleton_iff.mp (h ▸ mem_top x)
-
-omit [Finite G] in
 theorem conj_mem_oddIn_of_mem_coreActionKernel {L : Subgroup G} {e : G}
     (he : e ∈ coreActionKernel L) :
     ∀ l ∈ L, e * l * e⁻¹ * l⁻¹ ∈ (pPrimeCore 2 L).map L.subtype := by
@@ -215,18 +195,6 @@ theorem IsSylowTwoIn.isPGroup {S H : Subgroup G} (hS : IsSylowTwoIn S H) : IsPGr
   obtain ⟨hSH, P, hP⟩ := hS
   have h := P.isPGroup.map H.subtype
   rwa [hP, map_subgroupOf_eq_of_le hSH] at h
-
-omit [Finite G] in
-theorem conj_mem_centralizer {L : Subgroup G} {n c : G} (hn : n ∈ normalizer (L : Set G))
-    (hc : c ∈ centralizer (L : Set G)) : n * c * n⁻¹ ∈ centralizer (L : Set G) := by
-  rw [mem_centralizer_iff]
-  intro l hl
-  have hl' : n⁻¹ * l * n⁻¹⁻¹ ∈ L := (mem_normalizer_iff.mp (inv_mem hn) l).mp hl
-  have h := (mem_centralizer_iff.mp hc) _ hl'
-  rw [inv_inv] at h
-  calc l * (n * c * n⁻¹) = n * ((n⁻¹ * l * n) * c) * n⁻¹ := by group
-    _ = n * (c * (n⁻¹ * l * n)) * n⁻¹ := by rw [h]
-    _ = n * c * n⁻¹ * l := by group
 
 theorem eq_of_mem_inf_centralizer (hS : SchreierFor Blueprint.Catalog)
     (hU : CatalogueU.CatalogAlmostSimpleUnbalancedOutcome) (hheld : KProperRelativeB.HeldInput)
@@ -253,14 +221,14 @@ theorem eq_of_mem_inf_centralizer (hS : SchreierFor Blueprint.Catalog)
   have ha'L : a' ∈ centralizer (L : Set G) := mem_centralizer_iff.mpr fun l hl =>
     mem_centralizer_singleton_iff.mp (hLa' hl)
   have ha'N : a' ∈ normalizer (L : Set G) :=
-    mem_normalizer_of_commute fun l hl => ((mem_centralizer_iff.mp ha'L) l hl).symm
+    sec35_mem_normalizer_of_comm fun l hl => ((mem_centralizer_iff.mp ha'L) l hl).symm
   have ha'2 : IsPGroup 2 (zpowers a') := by
     apply IsPGroup.of_card (n := 1)
     rw [Nat.card_zpowers, ha', pow_one]
   obtain ⟨n, hn, hbS⟩ := exists_conj_mem_of_isSylowTwoIn hSyl ha'N ha'2
   set b := n⁻¹ * a' * n with hbdef
   obtain ⟨hLb, hLpb⟩ := isPComponent_centralizer_conj hLa' hLpa' hn
-  have hb : orderOf b = 2 := by rw [hbdef, GSLit.orderOf_conj_inv, ha']
+  have hb : orderOf b = 2 := by rw [hbdef, FeitThompson.Proofs.orderOf_conj_eq, ha']
   have hbL : b ∈ centralizer (L : Set G) := mem_centralizer_iff.mpr fun l hl =>
     mem_centralizer_singleton_iff.mp (hLb hl)
   have hb2 : b * b = 1 := by rw [← pow_two, ← hb, pow_orderOf_eq_one]
@@ -336,9 +304,9 @@ theorem mem_center_of_setting (hS : SchreierFor Blueprint.Catalog)
     mem_centralizer_singleton_iff.mp (hLt hl)
   intro s hs
   have h1 : s * t * s⁻¹ ∈ S ⊓ centralizer (L : Set G) :=
-    mem_inf.mpr ⟨mul_mem (mul_mem hs htS) (inv_mem hs), conj_mem_centralizer (hSN hs) htL⟩
+    mem_inf.mpr ⟨mul_mem (mul_mem hs htS) (inv_mem hs), EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hSN hs) htL⟩
   have h2 : orderOf (s * t * s⁻¹) = 2 := by
-    rw [show s * t * s⁻¹ = s⁻¹⁻¹ * t * s⁻¹ by rw [inv_inv], GSLit.orderOf_conj_inv, hto]
+    rw [show s * t * s⁻¹ = s⁻¹⁻¹ * t * s⁻¹ by rw [inv_inv], FeitThompson.Proofs.orderOf_conj_eq, hto]
   have h3 := huniq _ h1 h2
   calc s * t = s * t * s⁻¹ * s := by group
     _ = t * s := by rw [h3]
@@ -351,7 +319,7 @@ theorem exists_eightGroup_of_three_le_pRank {Q : Subgroup G} (h : 3 ≤ pRank 2 
     by_contra hn
     rw [Set.not_nonempty_iff_eq_empty] at hn
     have h3 : 3 ≤ sSup s := h
-    rw [hn, csSup_empty] at h3
+    rw [hn, sSup_empty] at h3
     exact absurd h3 (by decide)
   have hbdd : BddAbove s := by
     refine ⟨Nat.card Q, ?_⟩

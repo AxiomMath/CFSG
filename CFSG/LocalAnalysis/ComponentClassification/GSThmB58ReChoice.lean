@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB6Prop
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aSecHyp
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bSection
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -103,7 +104,7 @@ theorem exists_reChoice58 [IsSimpleGroup X] (hS : SchreierFor Blueprint.Catalog)
   set c := g⁻¹ with hcdef
   set S' := conjugate h.S c with hS'
   have hconjS' : conjugate S' g = h.S := by
-    rw [hS', conjugate_conjugate, hcdef, inv_mul_cancel, conjugate_one]
+    rw [hS', Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hcdef, inv_mul_cancel, LiteratureLocal.conjugate_one']
   have hconjInf : ∀ A A' : Subgroup X, conjugate (A ⊓ A') g = conjugate A g ⊓ conjugate A' g :=
     fun A A' => Subgroup.map_inf _ _ _ (MulAut.conj g⁻¹).injective
   have hconjN : ∀ F : Subgroup X,
@@ -114,9 +115,9 @@ theorem exists_reChoice58 [IsSimpleGroup X] (hS : SchreierFor Blueprint.Catalog)
   have hTS' : T ≤ S' := by
     intro t ht
     have h1 : g⁻¹ * t * g ∈ h.S := (mem_inf.mp (hgT (by
-      rw [mem_conjugate_iff, show g * (g⁻¹ * t * g) * g⁻¹ = t by group]
+      rw [SolAltLit.mem_conjugate_iff_conj, show g * (g⁻¹ * t * g) * g⁻¹ = t by group]
       exact ht))).1
-    rw [hS', mem_conjugate_iff, hcdef, inv_inv]
+    rw [hS', SolAltLit.mem_conjugate_iff_conj, hcdef, inv_inv]
     exact h1
   have hQT : h.Q ≤ T := hQS0.trans hS0T
   have hBT : h.B ≤ T := hBQ.trans hQT
@@ -132,17 +133,17 @@ theorem exists_reChoice58 [IsSimpleGroup X] (hS : SchreierFor Blueprint.Catalog)
       have hE'C : E' ≤ coreActionKernel h.J := by
         rw [← hconjC]
         exact map_mono hBC
-      have hE'card : Nat.card E' = Nat.card h.B := GSLit.card_conjugate h.B g
+      have hE'card : Nat.card E' = Nat.card h.B := LocalAnalysis.GorensteinLyons.card_conjugate_wc h.B g
       have hNE' : conjugate (S' ⊓ normalizer (h.B : Set X)) g =
           h.S ⊓ normalizer (E' : Set X) := by
         rw [hconjInf, hconjS', hconjN]
       have hlt' : Nat.card ↥(h.S ⊓ normalizer (h.B : Set X)) <
           Nat.card ↥(h.S ⊓ normalizer (E' : Set X)) := by
-        rw [← hNE', GSLit.card_conjugate]
+        rw [← hNE', LocalAnalysis.GorensteinLyons.card_conjugate_wc]
         exact hlt
       obtain ⟨L, hL⟩ := h.isoCorr_of_lt E' (le_inf hE'S hE'C) (Or.inr ⟨hE'card, hlt'⟩)
       have hL' := Six.isoCorrSub_conjugate hca hcJ hL
-      rw [hE', conjugate_conjugate, mul_inv_cancel, conjugate_one] at hL'
+      rw [hE', Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, LiteratureLocal.conjugate_one'] at hL'
       exact h.not_isoCorrSub_B _ hL'
     exact (eq_of_le_of_card_ge (le_inf hQS' inf_le_right) hcard).symm
   have hsyl' := Six.sylow_conjugate_of_mem h.S_le h.S_sylow (mem_inf.mpr ⟨hca, hcJ⟩)
@@ -156,7 +157,7 @@ theorem exists_reChoice58 [IsSimpleGroup X] (hS : SchreierFor Blueprint.Catalog)
   have hinfx : h.B ⊓ conjugate h.B (c⁻¹ * h.x * c) = ⊥ :=
     inf_conjugate_eq_bot hS hnonab hK hmax' hiso hB2 hBa hBC h.conjClosure_eq h.commutator_eq
   have hx'S : c⁻¹ * h.x * c ∈ S' := by
-    rw [hS', mem_conjugate_iff, show c * (c⁻¹ * h.x * c) * c⁻¹ = h.x by group]
+    rw [hS', SolAltLit.mem_conjugate_iff_conj, show c * (c⁻¹ * h.x * c) * c⁻¹ = h.x by group]
     exact h.x_mem
   have hx'sq : (c⁻¹ * h.x * c) ^ 2 = 1 := by
     rw [pow_two, show c⁻¹ * h.x * c * (c⁻¹ * h.x * c) = c⁻¹ * (h.x * h.x) * c by group, hxx]
@@ -176,16 +177,16 @@ theorem exists_reChoice58 [IsSimpleGroup X] (hS : SchreierFor Blueprint.Catalog)
         have hF'S : F' ≤ h.S ⊓ coreActionKernel h.J := by
           rw [← hconjS', ← hconjC, ← hconjInf]
           exact map_mono hF
-        have hF'card : Nat.card F' = Nat.card F := GSLit.card_conjugate F g
+        have hF'card : Nat.card F' = Nat.card F := LocalAnalysis.GorensteinLyons.card_conjugate_wc F g
         have hNF' : Nat.card ↥(h.S ⊓ normalizer (F' : Set X)) =
             Nat.card ↥(S' ⊓ normalizer (F : Set X)) := by
-          rw [← GSLit.card_conjugate (S' ⊓ normalizer (F : Set X)) g, hconjInf, hconjS', hconjN]
+          rw [← LocalAnalysis.GorensteinLyons.card_conjugate_wc (S' ⊓ normalizer (F : Set X)) g, hconjInf, hconjS', hconjN]
         obtain ⟨L, hL⟩ := h.isoCorr_of_lt F' hF'S (by
           rw [hF'card, hNF', ← hcardQ]
           exact hFcard)
         refine ⟨conjugate L c, ?_⟩
         have := Six.isoCorrSub_conjugate hca hcJ hL
-        rwa [hF', conjugate_conjugate, hcdef, mul_inv_cancel, conjugate_one] at this
+        rwa [hF', Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hcdef, mul_inv_cancel, LiteratureLocal.conjugate_one'] at this
       x_mem := hx'S
       inf_conjugate_x := hinfx
       x_sq_mem := by
@@ -232,7 +233,7 @@ theorem exists_reChoice58 [IsSimpleGroup X] (hS : SchreierFor Blueprint.Catalog)
     obtain ⟨R', hR'⟩ := h2.exists_le_sylow
     calc Nat.card ↥(S' ⊓ normalizer (B₀ : Set X))
         = Nat.card ((S' ⊓ normalizer (B₀ : Set X)).subgroupOf M) := by
-          rw [Six.card_subgroupOf_eq, inf_eq_left.mpr hS'M]
+          rw [natCard_subgroupOf_eq_inf, inf_eq_left.mpr hS'M]
       _ ≤ Nat.card R' := card_le_of_le hR'
       _ = Nat.card RT := by rw [Sylow.card_eq_multiplicity, Sylow.card_eq_multiplicity]
       _ = Nat.card T := (card_map_of_injective M.subtype_injective).symm

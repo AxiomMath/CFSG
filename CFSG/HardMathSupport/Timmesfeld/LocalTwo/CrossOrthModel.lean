@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossOrthBase
 public import CFSG.RankThree.PartOne.FOC.OrthOuter
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -37,10 +38,10 @@ theorem fieldCoreAt_of_descent {P P' : Type*} [Group P] [Finite P] [Group P'] {p
     (hF : FixedData p δ) {y : MulAut P} (hy : y ∈ innerAut P) (hy1 : y ≠ 1) (hyp : y ^ p = 1)
     (hcomm : y * a = a * y) : FieldCoreAt p a := by
   have : Finite P' := Finite.of_equiv P Θ.toEquiv
-  have hinj' := conj_injective_of_mulEquiv Θ hinj
+  have hinj' := ComponentClassification.Burgoyne.D4.conj_injective_of_equiv Θ hinj
   have h1 : FieldCoreAt p δ := by
     refine fieldCoreAt_of_fixedData hp hp2 hinj' hF (y := MulAut.congr Θ y)
-      (congr_mem_innerAut Θ hy) ?_ ?_ ?_
+      (LocalAnalysis.GLTheoremB.MovingAround.Inputs196.congr_mem_innerAut Θ hy) ?_ ?_ ?_
     · intro h
       exact hy1 ((MulAut.congr Θ).injective (by rw [h, map_one]))
     · rw [← map_pow, hyp, map_one]
@@ -58,7 +59,7 @@ theorem outerFields_of_descent {P : Type*} [Group P] {p : ℕ} (hp : p.Prime)
   have : Fact p.Prime := ⟨hp⟩
   intro A hA hAc hAin
   obtain ⟨y, hyA, hyin, hy1⟩ := hcap A hA hAc hAin
-  obtain ⟨x, hxA, hxin⟩ := IsConcreteLE.not_le_iff_exists.1 hAin
+  obtain ⟨x, hxA, hxin⟩ := not_le_iff_exists_mem_notMem.1 hAin
   have hxp : x ^ p = 1 := hA.2 x hxA
   have hx1 : x ≠ 1 := fun h => hxin (h ▸ one_mem _)
   have hord : orderOf x = p := orderOf_eq_prime hxp hx1

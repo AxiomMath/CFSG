@@ -52,7 +52,7 @@ theorem r77Eq_dataOfSetup (hSE : StronglyEmbeddedFive) (hSE3 : StronglyEmbeddedT
         | exact absurd hpP h4
         | exact absurd hpP h6
     obtain ⟨rfl, rfl⟩ := hp35
-    have := CFSG.LocalAnalysis.RankThreeTheoremC.rankThreeLocalRank_lt_three_of_sigmaA_three
+    have := s16c1_rankThreeLocalRank_lt_three
       hS.rank hp.1 Nat.prime_five (by norm_num)
     omega
   exact UC6R77.rankThreeGamma_le_of_rank_bound hp2 hr2 hpr hsp

@@ -82,7 +82,7 @@ theorem exists_secondBlockInput
       ne_M := hc.not_normalizer_le_M_of_gomiD hD₂ hne.symm
       D_dec := fun d hd => by
         rw [← hDVE] at hd
-        obtain ⟨v, hv, e, he, rfl⟩ := (mem_sup_iff_mul hVn).1 hd
+        obtain ⟨v, hv, e, he, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hVn).1 hd
         exact ⟨v, hv, e, he, rfl⟩
       card_D := hcardD
       D₂_le := hD₂.1.2

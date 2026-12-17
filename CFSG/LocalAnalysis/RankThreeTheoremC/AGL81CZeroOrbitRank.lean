@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81CZeroProductSolv
 import CFSG.LocalAnalysis.RankThreeTheoremC.ZLayer3Comp
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenSevenFourL34Of
 import CFSG.RankThree.PartOne.S12.PerfectOddPrime
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
 
 public section
 

@@ -1,6 +1,15 @@
 module
 
 public import CFSG.Walter.W67.Section5.Prop56GL
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -88,7 +97,7 @@ theorem mem_P₁_of_odd
   have hcKE := s.fr.mem_KE_of_odd hcH hodd
   have hBN := f5.B_le_normalizer_P₁
   have hEN : s.fr.E ≤ Subgroup.normalizer ((f5.P₁ ⊔ f5.B : Subgroup G) : Set G) :=
-    fun e he => Sec52.mem_normalizer_sup (f5.E_le_normalizer_P₁ he) (f5.E_le_normalizer_B he)
+    fun e he => mem_normalizer_sup_of (f5.E_le_normalizer_P₁ he) (f5.E_le_normalizer_B he)
   have hk : c ∈ Subgroup.normalizer (f5.P₁ : Set G) ⊓ (s.K ⊔ s.fr.E) :=
     Subgroup.mem_inf.mpr ⟨Subgroup.centralizer_le_normalizer _ hcC, hcKE⟩
   rw [f5.normalizer_eq] at hk
@@ -107,7 +116,7 @@ theorem mem_P₁_of_odd
       f5.B.mul_mem ((Subgroup.mem_normalizer_iff.mp hbeN b').mp hb') (f5.B.inv_mem hb')
     have h2 : b * e * b' * (b * e)⁻¹ * b'⁻¹ ∈ Subgroup.centralizer (f5.P₁ : Set G) := by
       have h3 : b' * (b * e)⁻¹ * b'⁻¹ ∈ Subgroup.centralizer (f5.P₁ : Set G) :=
-        (Subgroup.mem_normalizer_iff.mp (Sec54.mem_normalizer_centralizer (hBN hb'))
+        (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of (hBN hb'))
           (b * e)⁻¹).mp (Subgroup.inv_mem _ hbeC)
       rw [show b * e * b' * (b * e)⁻¹ * b'⁻¹ = (b * e) * (b' * (b * e)⁻¹ * b'⁻¹) by group]
       exact Subgroup.mul_mem _ hbeC h3
@@ -148,7 +157,7 @@ theorem card_two_le :
   obtain ⟨j, hj, m, hm, rfl⟩ := s.fr.exists_decomp_H_JM hwH
   have hjc : ∀ y ∈ s.K ⊔ s.fr.E, j * y = y * j := fun y hy => s.fr.commute_of_mem_KE hj hy
   have hjj : j * j = 1 := by
-    rcases eq_one_or_eq_of_mem_zpowers s.orderOf_J hj with rfl | rfl
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements s.orderOf_J hj with rfl | rfl
     · exact mul_one 1
     · exact s.J_mul_J
   have hmm : m * m = 1 := by
@@ -189,10 +198,10 @@ theorem exists_R
   obtain ⟨D, hDC, hDodd, -, hDodd'⟩ := Sec53.exists_index_two hJC s.orderOf_J f5.card_two_le
   have hDN : ∀ g ∈ Subgroup.normalizer (C : Set G), g ∈ Subgroup.normalizer (D : Set G) := by
     intro g hg
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     intro d hd
     apply hDodd' _ ((Subgroup.mem_normalizer_iff.mp hg d).mp (hDC hd))
-    rw [orderOf_conj_mul]
+    rw [Monster.GMS.orderOf_conj_aux]
     exact Odd.of_dvd_nat hDodd (Subgroup.orderOf_dvd_natCard D hd)
   have hodd3 : ∀ Q₀ : Subgroup G, IsPGroup 3 Q₀ → ∀ y ∈ Q₀, Odd (orderOf y) := by
     intro Q₀ hQ₀ y hy
@@ -215,7 +224,7 @@ theorem exists_R
   have hRcard : Nat.card R = 3 ^ (Nat.card D).factorization 3 := by
     rw [hRdef, Subgroup.card_map_of_injective D.subtype_injective, Sylow.card_eq_multiplicity]
   have hJR : s.J ∈ Subgroup.normalizer (R : Set G) := by
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     rintro _ ⟨y, hy, rfl⟩
     exact ⟨_, hQinv ⟨s.J, Subgroup.mem_zpowers _⟩ y hy, rfl⟩
   have huniq : ∀ R' : Subgroup G, R' ≤ D → Nat.card R' = Nat.card R →
@@ -272,7 +281,7 @@ theorem exists_R
   ·
     intro g hg
     obtain ⟨hgH, hgN⟩ := Subgroup.mem_inf.mp hg
-    have hgD := hDN g (Sec54.mem_normalizer_centralizer hgN)
+    have hgD := hDN g (mem_normalizer_centralizer_of hgN)
     set R' := R.map (MulAut.conj g).toMonoidHom with hR'def
     have hR'D : R' ≤ D := by
       rintro _ ⟨r, hr, rfl⟩
@@ -281,7 +290,7 @@ theorem exists_R
       Subgroup.card_map_of_injective (MulAut.conj g).injective
     have hgJ : g * s.J = s.J * g := s.commute_J hgH
     have hJR' : s.J ∈ Subgroup.normalizer (R' : Set G) := by
-      apply Sec53.mem_normalizer_of_conj_le
+      apply mem_normalizer_of_forall_conj_mem
       rintro _ ⟨r, hr, rfl⟩
       refine ⟨s.J * r * s.J⁻¹, (Subgroup.mem_normalizer_iff.mp hJR r).mp hr, ?_⟩
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -295,7 +304,7 @@ theorem exists_R
             show (s.J * g)⁻¹ = g⁻¹ * s.J⁻¹ by group]
         _ = s.J * (g * r * g⁻¹) * s.J⁻¹ := by group
     have hR'R := huniq R' hR'D hR'card hJR'
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     intro r hr
     have : g * r * g⁻¹ ∈ R' := ⟨r, hr, rfl⟩
     rwa [hR'R] at this
@@ -309,14 +318,6 @@ theorem exists_R
           (Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQ₀D).toEquiv).symm
       _ ≤ Nat.card S := Subgroup.card_le_of_le hS
       _ = Nat.card R := by rw [Sylow.card_eq_multiplicity, hRcard]
-
-theorem three_mul_le_three_pow : ∀ a : ℕ, 3 * a ≤ 3 ^ a
-  | 0 => by norm_num
-  | a + 1 => by
-    have h := three_mul_le_three_pow a
-    have h1 : 1 ≤ 3 ^ a := Nat.one_le_pow _ _ (by norm_num)
-    rw [pow_succ]
-    omega
 
 theorem card_P₁_inf_centralizer_le (h26i : S_lemma_2_6_i) (hp : s.p = 3) {Y : Subgroup G}
     (hYE : Y ≤ s.fr.E) (hY : Y ≠ ⊥) :
@@ -343,7 +344,7 @@ theorem card_P₁_inf_centralizer_le (h26i : S_lemma_2_6_i) (hp : s.p = 3) {Y : 
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp ((f5.isPGroup_P₁ hp).to_le
     (inf_le_left : f5.P₁ ⊓ Subgroup.centralizer (Y : Set G) ≤ f5.P₁))
   rw [hk] at hdvd ⊢
-  have hev := Borel5.even_mul_sq_sub_one (Odd.pow (by decide : Odd 3) : Odd (3 ^ m))
+  have hev := even_mul_sq_sub_one (Odd.pow (by decide : Odd 3) : Odd (3 ^ m))
   have h1 : 3 ^ k ∣ 3 ^ m * ((3 ^ m) ^ 2 - 1) :=
     hdvd.trans (Nat.div_dvd_of_dvd (even_iff_two_dvd.mp hev))
   have hcop : Nat.Coprime (3 ^ k) ((3 ^ m) ^ 2 - 1) := by
@@ -398,7 +399,7 @@ theorem le_P₁_of_comm (h26i : S_lemma_2_6_i) (hp : s.p = 3) {P₀ : Subgroup G
     intro w hw
     obtain ⟨hwA, hwP⟩ := Subgroup.mem_inf.mp hw
     refine Subgroup.mem_inf.mpr ⟨hwP, ?_⟩
-    rw [hYdef, Sec52.centralizer_zpowers_eq, Subgroup.mem_centralizer_singleton_iff]
+    rw [hYdef, centralizer_zpowers', Subgroup.mem_centralizer_singleton_iff]
     have h1 : (u * y) * w = w * (u * y) := hAc _ ha₀A w hwA
     have h2 : u * w = w * u := f5.P₁_comm u hu w hwP
     calc w * y = u⁻¹ * (u * w) * y := by group
@@ -458,7 +459,7 @@ theorem three_not_dvd_JB (hp : s.p = 3) :
     norm_num at this
   have hzJ : f5.B ≤ Subgroup.normalizer ((Subgroup.zpowers s.J : Subgroup G) : Set G) := by
     intro b hb
-    apply Sec53.mem_normalizer_of_conj_le
+    apply mem_normalizer_of_forall_conj_mem
     intro z hz
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
     have hbJ : Commute b s.J := s.commute_J (s.K_le_H (f5.B_le hb))
@@ -479,14 +480,14 @@ theorem card_JBE_dvd :
       ((Subgroup.zpowers s.J ⊔ f5.B : Subgroup G) : Set G) := by
     intro e he
     have hzJ : e ∈ Subgroup.normalizer ((Subgroup.zpowers s.J : Subgroup G) : Set G) := by
-      apply Sec53.mem_normalizer_of_conj_le
+      apply mem_normalizer_of_forall_conj_mem
       intro z hz
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
       have heJ : Commute e s.J := s.commute_J (s.fr.E_le_H he)
       rw [show e * s.J ^ k * e⁻¹ = s.J ^ k by
         rw [(Commute.zpow_right heJ k).eq, mul_inv_cancel_right]]
       exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers _) _
-    exact Sec52.mem_normalizer_sup hzJ (f5.E_le_normalizer_B he)
+    exact mem_normalizer_sup_of hzJ (f5.E_le_normalizer_B he)
   have h1 := Sec52.card_sup_mul_card_inf hEN
   rw [sup_comm] at h1
   exact Dvd.intro _ h1
@@ -498,7 +499,7 @@ theorem card_le_of_le_normalizer (hp : s.p = 3) {P : Subgroup G}
       Nat.card (Q ⊓ Subgroup.centralizer (P : Set G) : Subgroup G) := by
   set C := Subgroup.centralizer (P : Set G) with hCdef
   have hCN' : ∀ g ∈ Subgroup.normalizer (P : Set G), g ∈ Subgroup.normalizer (C : Set G) :=
-    fun g hg => Sec54.mem_normalizer_centralizer hg
+    fun g hg => mem_normalizer_centralizer_of hg
   have h1 := Sec52.card_sup_mul_card_inf (A := C) (C := Q) (fun g hg => hCN' g (hQN hg))
   have hJBEN : f5.JBE ≤ Subgroup.normalizer (P : Set G) := by rw [hN]; exact le_sup_left
   have h2 := Sec52.card_sup_mul_card_inf (A := C) (C := f5.JBE)
@@ -576,7 +577,7 @@ theorem false_of_card_centralizer
       ⟨f5.P₁_le (Subgroup.mem_inf.mp hy).1, hP₀E (Subgroup.mem_inf.mp hy).2⟩
     rwa [s.fr.K_inf_E] at this
   have hQcard : Nat.card Q = Nat.card f5.P₁ * 3 ^ a := by
-    rw [hQdef, Sec54.card_sup_eq_mul hP₀N hinf, hP₀card]
+    rw [hQdef, ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot hP₀N hinf, hP₀card]
   have hQ3 : IsPGroup 3 Q := IsPGroup.of_card (n := s.f + a)
     (by rw [hQcard, f5.card_P₁, Hyp.q, hp, pow_add])
   have hQN : Q ≤ Subgroup.normalizer (f5.P₁ : Set G) := sup_le Subgroup.le_normalizer hP₀N

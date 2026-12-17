@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.PumpTC7Word
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.PumpTC7Class
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.PumpTC7Skel
 public import CFSG.RankThree.PartOne.KS.OrbitCert
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -89,7 +90,7 @@ theorem rep_gs40 : ∀ k < 2, Rep 40 gs40[k]! (pi40 (if k = 0 then xElt else yEl
   split_ifs at h80 ⊢ <;> exact h80
 
 theorem validA_gs40 : ∀ k < gs40.size, validA 40 gs40[k]! = true := fun k hk =>
-  validA_of_rep (rep_gs40 k (gs40_size ▸ hk))
+  CFSG.RankThree.Native.F2.validA_of_rep (rep_gs40 k (gs40_size ▸ hk))
 
 theorem closure_gs40 : Subgroup.closure (permsA 40 gs40) = pi40.range := by
   have hset : permsA 40 gs40 = {pi40 xElt, pi40 yElt} := by
@@ -106,24 +107,6 @@ theorem closure_gs40 : Subgroup.closure (permsA 40 gs40) = pi40.range := by
       · exact ⟨1, by norm_num, permOfArr_eq_of_rep (rep_gs40 1 (by norm_num))⟩
   rw [hset, MonoidHom.range_eq_map, ← closure_xy, MonoidHom.map_closure, Set.image_pair]
 
-theorem card_range_inf_cent_inj {G H : Type*} [Group G] [Group H] {f : G →* H}
-    (hf : Function.Injective f) (g : G) :
-    Nat.card ↥(f.range ⊓ centralizer ({f g} : Set H)) =
-      Nat.card ↥(centralizer ({g} : Set G)) := by
-  have e : (centralizer ({g} : Set G)).map f = f.range ⊓ centralizer ({f g} : Set H) := by
-    ext y
-    simp only [mem_map, mem_inf, MonoidHom.mem_range, mem_centralizer_singleton_iff]
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      exact ⟨⟨x, rfl⟩, hx.map f⟩
-    · rintro ⟨⟨x, rfl⟩, hx⟩
-      refine ⟨x, hf ?_, rfl⟩
-      rw [map_mul, map_mul]
-      exact hx
-  rw [← e, Subgroup.card_map_of_injective hf]
-
-theorem keys43_lt40 : ∀ p ∈ keys43, p < 40 := by decide
-
 theorem card_cent_of_class40 {x : Array ℕ} {cc : ArrCert}
     (hcc : arrCertOK (fun k a => conjA 40 gs40[k]! a) gs40.size (validA 40) (keyA 40 keys43) x
       cc = true)
@@ -132,14 +115,14 @@ theorem card_cent_of_class40 {x : Array ℕ} {cc : ArrCert}
     Nat.card ↥(pi.range ⊓ centralizer ({pi h} : Set (Equiv.Perm (Fin 80)))) = 81 := by
   obtain ⟨g, hg, hzg⟩ := (mem_class_iff validA_gs40 hcc (pi40 h)).2 ⟨m, hm, hzm⟩
   rw [closure_gs40] at hg
-  have hos := (CFSG.RankThree.PartOne.card_closure_eq_card_mul_card_centralizer keys43_lt40
+  have hos := (CFSG.RankThree.PartOne.card_closure_eq_card_mul_card_centralizer CertificateChecks.KernelHSStd.PumpH43.hps40
     validA_gs40 hcc).2
   rw [closure_gs40, card_range_pi40, hsize] at hos
   have hC : Nat.card ↥(pi40.range ⊓
       centralizer ({permOfArr 40 x} : Set (Equiv.Perm (Fin 40)))) = 81 := by
     omega
-  rw [card_range_inf_cent_inj pi_injective h, ← card_range_inf_cent_inj pi40_injective h,
-    hzg, card_inf_centralizer_conj hg, hC]
+  rw [card_cent_map pi_injective h, ← card_cent_map pi40_injective h,
+    hzg, ru_card_inf_centralizer_conj hg, hC]
 
 end CFSG.EvenSporadicStandard.HSStd.PumpTC7
 

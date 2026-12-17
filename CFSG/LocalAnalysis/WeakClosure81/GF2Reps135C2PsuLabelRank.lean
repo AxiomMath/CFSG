@@ -4,6 +4,7 @@ public import CFSG.LieType.SpecialLinear.ExteriorModel.Binary
 public import CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.CaseAnalysis
 public import CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar.FieldDegree
 import CFSG.LieType.SpecialLinear.ExteriorModel.WeightDim
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -32,20 +33,11 @@ private theorem w135c2_two_mul_of_selfDual_singleton {n : ℕ} (j : Fin n) (hj0 
   have := j.isLt
   omega
 
-private theorem w135c2_labelStar_ne_of_natural {n : ℕ} (hn : 3 ≤ n) (j : Fin n)
-    (hj : (j : ℕ) = 1 ∨ (j : ℕ) + 1 = n) : labelStar j ≠ j := by
-  have hj0 : (j : ℕ) ≠ 0 := by omega
-  intro h
-  have h1 := congrArg Fin.val h
-  rw [labelStar_eq_of_ne_zero hj0] at h1
-  simp only at h1
-  omega
-
 private theorem w135c2_two_le_card_of_selfDual_three (S : Finset (Fin 3))
     (h0 : (⟨0, by omega⟩ : Fin 3) ∉ S) (hne : S ≠ ∅)
     (hsd : S.image labelStar = S) : 2 ≤ S.card := by
   by_contra hlt
-  have hpos : 0 < S.card := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hne)
+  have hpos : 0 < S.card := Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hne)
   have hcard1 : S.card = 1 := by omega
   obtain ⟨j, rfl⟩ := Finset.card_eq_one.mp hcard1
   have hsdj : ({j} : Finset (Fin 3)).image labelStar = {j} := hsd
@@ -178,10 +170,10 @@ theorem w135c2_psu_label_gt_six {n f s : ℕ} (hn : 3 ≤ n) (hn4 : n ≠ 4)
             rintro (h | h)
             · have hsd0 := hsdall r₀
               rw [h, Finset.image_singleton, Finset.singleton_inj] at hsd0
-              exact w135c2_labelStar_ne_of_natural (by omega) _ (Or.inl rfl) hsd0
+              exact c2suar_labelStar_ne_of_natural (by omega) _ (Or.inl rfl) hsd0
             · have hsd0 := hsdall r₀
               rw [h, Finset.image_singleton, Finset.singleton_inj] at hsd0
-              exact w135c2_labelStar_ne_of_natural (by omega) _
+              exact c2suar_labelStar_ne_of_natural (by omega) _
                 (Or.inr (by simp only; omega)) hsd0
           have hbig : n.choose 2 ≤ orbitSize (ε r₀) :=
             choose_two_le_orbitSize_of_nonnatural hn5 (h0 r₀) hr₀ hnon

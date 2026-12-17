@@ -13,6 +13,8 @@ import CFSG.Certificates.Kernel.BfsPinUnpack
 import CFSG.Certificates.Kernel.BfsPinSetSound
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import Certificates.Kernel.Sporadic.ON.Gen
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -31,23 +33,9 @@ attribute [local irreducible] matEnum idTab
 
 abbrev Cn (p : Nat) : Prop := canonK 64 7 (mask 7) (64 * 7) p = true
 
-theorem strictB_app (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
 theorem hsz : szOK 64 7 = true := by decide
 
 theorem cn {j : Nat} (hj : j < 25920) : Cn (SuzB0M.T j) := CFSG.KS.Raw.Orb.allN_iff.1 kCan j hj
-
-theorem beq_nat (a b : Nat) : (a == b) = Nat.beq a b := by
-  by_cases h : a = b
-  · subst h
-    rw [Nat.beq_refl]
-    exact beq_self_eq_true a
-  · have h' : Nat.beq a b = false := by
-      cases h2 : Nat.beq a b
-      · rfl
-      · exact absurd (Nat.eq_of_beq_eq_true h2) h
-    rw [h']
-    exact beq_false_of_ne h
 
 @[expose] noncomputable def TT : Array Tab := Array.ofFn (n := 25920) fun j => unpack 64 7 (SuzB0M.T j.val)
 
@@ -63,25 +51,18 @@ theorem TT_toList : TT.toList = (List.range 25920).map fun j => unpack 64 7 (Suz
   unfold TT
   exact CFSG.KC.BfsPin.pts_toList (fun j => unpack 64 7 (SuzB0M.T j))
 
-theorem filter_map' {α β : Type} (p : β → Bool) (f : α → β) : ∀ l : List α,
-    (l.map f).filter p = (l.filter fun x => p (f x)).map f
-  | [] => rfl
-  | x :: l => by
-    rw [List.map_cons, List.filter_cons, List.filter_cons, filter_map' p f l]
-    cases p (f x) <;> rfl
-
 theorem count_eq {p : Tab → Bool} {q : Nat → Bool}
     (h : ∀ j < 25920, p (unpack 64 7 (SuzB0M.T j)) = q j) :
     (TT.toList.filter p).length = CFSG.KC.HeAutK.cntR q 0 25920 := by
-  rw [TT_toList, filter_map', List.length_map, CFSG.KC.HeAutK.cntR_eq]
+  rw [TT_toList, CFSG.filter_map', List.length_map, CFSG.KC.HeAutK.cntR_eq]
   congr 1
   exact List.filter_congr fun j hj => h j (List.mem_range.1 hj)
 
 theorem nine : lmNineOK () = true := by
   have h := kNine
-  rw [strictB_app, strictB_app] at h
-  obtain ⟨h1, h⟩ := andB_iff.1 h
-  obtain ⟨h2, h3⟩ := andB_iff.1 h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
+  obtain ⟨h1, h⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨h2, h3⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
   unfold pc e at h2 h3
   have hk : LmW 0 < 25920 := Nat.blt_eq.mp h1
   have c := cn hk
@@ -90,11 +71,11 @@ theorem nine : lmNineOK () = true := by
   have c32 := CFSG.KC.BfsPin.canonK_pcomp c3 c3
   unfold lmNineOK
   simp only []
-  rw [tabs_eq, CFSG.KC.L34KSnd.anyBelow_iff]
+  rw [tabs_eq, MaxD2.anyBelow_iff]
   refine ⟨LmW 0, by rw [TT_size]; exact hk, ?_⟩
-  rw [TT_get hk, comp_unpack' c c, comp_unpack' c c2, comp_unpack' c3 c3, comp_unpack' c3 c32,
-    idTab_unpack' hsz, beq_unpack c3 (canon_pidn hsz),
-    beq_unpack (CFSG.KC.BfsPin.canonK_pcomp c3 c32) (canon_pidn hsz), notB_iff.1 h2]
+  rw [TT_get hk, CFSG.KD.LQT.HO.comp_unp c c, CFSG.KD.LQT.HO.comp_unp c c2, CFSG.KD.LQT.HO.comp_unp c3 c3, CFSG.KD.LQT.HO.comp_unp c3 c32,
+    PEnum.idTab_unpack hsz, beq_unpack c3 (canon_pidn hsz),
+    beq_unpack (CFSG.KC.BfsPin.canonK_pcomp c3 c32) (canon_pidn hsz), CFSG.KC.U45.notB45.1 h2]
   exact h3
 
 theorem stab : lmStabOK () = true := by
@@ -111,10 +92,10 @@ theorem stab : lmStabOK () = true := by
   have hc : (TT.toList.filter fun t => t[x + 1]! == x + 1).length = fixCnt (x + 1) := by
     unfold fixCnt
     refine count_eq fun j hj => ?_
-    rw [CFSG.KC.BfsPin.unpack_get' (by omega), beq_nat]
-  have h' := notB_iff.1 h
+    rw [SporSch.unpack_getT (by omega), CFSG.KC.HexaK.beq_nat]
+  have h' := CFSG.KC.U45.notB45.1 h
   change Nat.beq (fixCnt (x + 1) % 27) 0 = false at h'
-  rw [hc, bne, beq_nat, h']
+  rw [hc, bne, CFSG.KC.HexaK.beq_nat, h']
   rfl
 
 theorem cent : lmCentOK () = true := by
@@ -127,14 +108,14 @@ theorem cent : lmCentOK () = true := by
   have ek : Nat.add (Nat.mul 270 (k / 270)) (k % 270) = k := by
     change 270 * (k / 270) + k % 270 = k
     omega
-  rw [ek, strictB_app] at h
+  rw [ek, CFSG.KS.PF.strictB_eqP] at h
   have c := cn hk
   rw [TT_get hk]
   have e1 : (comp 64 (unpack 64 7 (SuzB0M.T k)) (unpack 64 7 (SuzB0M.T k)) == idTab 64) =
       invPt 64 7 (SuzB0M.T k) := by
     rw [Bool.eq_iff_iff, beq_iff_eq, invPt_iff c]
   have e2 : (unpack 64 7 (SuzB0M.T k) == idTab 64) = Nat.beq (SuzB0M.T k) e := by
-    rw [idTab_unpack' hsz, beq_unpack c (canon_pidn hsz)]
+    rw [PEnum.idTab_unpack hsz, beq_unpack c (canon_pidn hsz)]
     rfl
   have hc : (TT.toList.filter fun t => comp 64 t (unpack 64 7 (SuzB0M.T k)) ==
       comp 64 (unpack 64 7 (SuzB0M.T k)) t).length = centCnt (SuzB0M.T k) := by
@@ -143,15 +124,15 @@ theorem cent : lmCentOK () = true := by
     rw [Bool.eq_iff_iff, beq_iff_eq, commPt_iff (cn hj) c]
   rw [e1, e2, hc]
   unfold centPt at h
-  rcases orB_iff.1 h with h1 | h1
-  · rw [notB_iff.1 h1]
+  rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h with h1 | h1
+  · rw [CFSG.KC.U45.notB45.1 h1]
     rfl
-  rcases orB_iff.1 h1 with h2 | h2
+  rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h1 with h2 | h2
   · rw [h2]
     cases invPt 64 7 (SuzB0M.T k) <;> rfl
-  · have h' := notB_iff.1 h2
+  · have h' := CFSG.KC.U45.notB45.1 h2
     change Nat.beq (centCnt (SuzB0M.T k) % 27) 0 = false at h'
-    rw [bne, beq_nat, h']
+    rw [bne, CFSG.KC.HexaK.beq_nat, h']
     cases invPt 64 7 (SuzB0M.T k) <;> cases Nat.beq (SuzB0M.T k) e <;> rfl
 
 theorem rank_true : lmRankOK () = true := by

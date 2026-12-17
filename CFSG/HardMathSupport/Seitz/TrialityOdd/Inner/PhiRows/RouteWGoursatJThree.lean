@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.PhiRows.RouteWGoursatJ
 public import CFSG.HardMathSupport.Seitz.TrialityOdd.Proving.SubfieldMaximalThree
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 set_option linter.unusedSectionVars false
 
@@ -36,61 +38,6 @@ theorem slMapEquiv_neg_one {F L : Type} [Field F] [Field L] (e : F ≃+* L) :
     Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one, Matrix.neg_apply]
   fin_cases i <;> fin_cases j <;> simp
 
-
-theorem sl2_eq_one_or_neg_one_of_mul_self_three {F : Type} [Field F] (h2 : (2 : F) ≠ 0) {A : SL(2, F)} (hA : A * A = 1) :
-    A = 1 ∨ A = -1 := by
-  have hdet := A.2
-  rw [Matrix.det_fin_two] at hdet
-  have hA' := congrArg (fun X : SL(2, F) => (X : Matrix (Fin 2) (Fin 2) F)) hA
-  simp only [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one] at hA'
-  have e00 : (A : Matrix (Fin 2) (Fin 2) F) 0 0 * (A : Matrix (Fin 2) (Fin 2) F) 0 0 +
-      (A : Matrix (Fin 2) (Fin 2) F) 0 1 * (A : Matrix (Fin 2) (Fin 2) F) 1 0 = 1 := by
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using congrFun (congrFun hA' 0) 0
-  have e01 : (A : Matrix (Fin 2) (Fin 2) F) 0 0 * (A : Matrix (Fin 2) (Fin 2) F) 0 1 +
-      (A : Matrix (Fin 2) (Fin 2) F) 0 1 * (A : Matrix (Fin 2) (Fin 2) F) 1 1 = 0 := by
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using congrFun (congrFun hA' 0) 1
-  have e10 : (A : Matrix (Fin 2) (Fin 2) F) 1 0 * (A : Matrix (Fin 2) (Fin 2) F) 0 0 +
-      (A : Matrix (Fin 2) (Fin 2) F) 1 1 * (A : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 := by
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using congrFun (congrFun hA' 1) 0
-  have e11 : (A : Matrix (Fin 2) (Fin 2) F) 1 0 * (A : Matrix (Fin 2) (Fin 2) F) 0 1 +
-      (A : Matrix (Fin 2) (Fin 2) F) 1 1 * (A : Matrix (Fin 2) (Fin 2) F) 1 1 = 1 := by
-    simpa [Matrix.mul_apply, Fin.sum_univ_two] using congrFun (congrFun hA' 1) 1
-  set a := (A : Matrix (Fin 2) (Fin 2) F) 0 0
-  set b := (A : Matrix (Fin 2) (Fin 2) F) 0 1
-  set c := (A : Matrix (Fin 2) (Fin 2) F) 1 0
-  set d := (A : Matrix (Fin 2) (Fin 2) F) 1 1
-  by_cases hs : a + d = 0
-  · exfalso
-    have hd : d = -a := by linear_combination hs
-    rw [hd] at e11 hdet
-    apply h2
-    linear_combination (-1 : F) * e00 - hdet
-  · have hb : b = 0 := by
-      have : b * (a + d) = 0 := by linear_combination e01
-      exact (mul_eq_zero.1 this).resolve_right hs
-    have hc : c = 0 := by
-      have : c * (a + d) = 0 := by linear_combination e10
-      exact (mul_eq_zero.1 this).resolve_right hs
-    rw [hb, hc] at e00 e11 hdet
-    have ha : a * a = 1 := by linear_combination e00
-    have hd2 : d * d = 1 := by linear_combination e11
-    rcases mul_self_eq_one_iff.1 ha with h | h
-    · have hd1 : d = 1 := by
-        rcases mul_self_eq_one_iff.1 hd2 with h' | h'
-        · exact h'
-        · exfalso; rw [h, h'] at hdet; apply h2; linear_combination -hdet
-      left
-      apply Subtype.ext
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [a, b, c, d, h, hd1, hb, hc]
-    · have hd1 : d = -1 := by
-        rcases mul_self_eq_one_iff.1 hd2 with h' | h'
-        · exfalso; rw [h, h'] at hdet; apply h2; linear_combination -hdet
-        · exact h'
-      right
-      apply Subtype.ext
-      ext i j
-      fin_cases i <;> fin_cases j <;> simp [a, b, c, d, h, hd1, hb, hc, Matrix.SpecialLinearGroup.coe_neg]
 
 theorem slMapEquiv_neg {F L : Type} [Field F] [Field L] (e : F ≃+* L) (a : SL(2, F)) :
     slMapEquiv e (-a) = -slMapEquiv e a := by
@@ -171,7 +118,7 @@ theorem psl2_three_vanish {G : Type*} [Group G] (hF : Nat.card F = 3) (h2 : ring
     exact hn1 hh.symm
   have hc2 : c ≠ -1 := fun h' => by
     rw [h', ] at hh
-    have : (-1 : SL(2, F)) * -1 = 1 := neg_one_mul_neg_one'
+    have : (-1 : SL(2, F)) * -1 = 1 := neg_one_mul_neg_one_sl2
     rw [this] at hh
     exact hn1 hh.symm
   have hψc : ψ c = ψ c := rfl
@@ -194,7 +141,7 @@ theorem psl2_three_vanish {G : Type*} [Group G] (hF : Nat.card F = 3) (h2 : ring
     exact hn1 hjj.symm
   have hjne2 : j ≠ -1 := fun h'' => by
     rw [h''] at hjj
-    have : (-1 : SL(2, F)) * -1 = 1 := neg_one_mul_neg_one'
+    have : (-1 : SL(2, F)) * -1 = 1 := neg_one_mul_neg_one_sl2
     rw [this] at hjj
     exact hn1 hjj.symm
   have hzj : ψ j = z0 := by
@@ -243,7 +190,7 @@ theorem goursatJThree
     exact hc a b
   let Φ : SL(2, F) × SL(2, K) →* G := ιA.noncommCoprod ιB (fun a b => hc a b)
   have hΦ : ∀ a b, Φ (a, b) = ιA a * ιB b := fun a b => rfl
-  have hzz : ιA (-1) * ιA (-1) = 1 := by rw [← map_mul, neg_one_mul_neg_one', map_one]
+  have hzz : ιA (-1) * ιA (-1) = 1 := by rw [← map_mul, neg_one_mul_neg_one_sl2, map_one]
   set Dt : Subgroup (SL(2, F) × SL(2, K)) := D.comap Φ with hDt
   have hDtJ : ∀ p ∈ Dt, p.2 ∈ sl2Range F K := by
     rintro ⟨a, b⟩ hp
@@ -283,7 +230,7 @@ theorem goursatJThree
     have hinv : ∀ a ∈ ιB.range, a * a = 1 → a = 1 ∨ a = ιB (-1) := by
       rintro _ ⟨b, rfl⟩ h
       have : b * b = 1 := hB (by rw [map_mul, h, map_one])
-      rcases sl2_eq_one_or_neg_one_of_mul_self_three (Ring.two_ne_zero hK) this with rfl | rfl
+      rcases eq_one_or_neg_of_mul_self (Ring.two_ne_zero hK) this with rfl | rfl
       · left; exact map_one _
       · right; rfl
     exact Subgroup.mem_bot.2 (psl2_three_vanish hF hF2 ψ hψ ιB.range
@@ -296,7 +243,7 @@ theorem goursatJThree
     have hinv : ∀ a ∈ ιA.range, a * a = 1 → a = 1 ∨ a = ιA (-1) := by
       rintro _ ⟨b, rfl⟩ h
       have : b * b = 1 := hA (by rw [map_mul, h, map_one])
-      rcases sl2_eq_one_or_neg_one_of_mul_self_three (Ring.two_ne_zero hF2) this with rfl | rfl
+      rcases eq_one_or_neg_of_mul_self (Ring.two_ne_zero hF2) this with rfl | rfl
       · left; exact map_one _
       · right; rfl
     exact Subgroup.mem_bot.2 (psl2_three_vanish hF hF2 ψ hψ ιA.range

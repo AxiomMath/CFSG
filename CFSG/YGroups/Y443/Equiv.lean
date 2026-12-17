@@ -14,16 +14,6 @@ open CFSG.Certificates.CosetEnumeration (evalWord evalWord_nil evalWord_cons eva
 
 namespace Y443
 
-theorem evalWord_replicate_flatten {G : Type*} [Group G] (g : ℕ → G) (w : List ℕ) (n : ℕ) :
-    evalWord g (List.replicate n w).flatten = (evalWord g w) ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih => rw [List.replicate_succ, List.flatten_cons, evalWord_append, ih, pow_succ']
-
-theorem evalWord_pair {G : Type*} [Group G] (g : ℕ → G) (s t m : ℕ) :
-    evalWord g (List.replicate m [s, t]).flatten = (g s * g t) ^ m := by
-  rw [evalWord_replicate_flatten, evalWord_cons, evalWord_cons, evalWord_nil, mul_one]
-
 theorem pairWord_mem_yRels {p q r s t : ℕ} (hst : s < t) (ht : t < ngen p q r) :
     pairWord p q r s t ∈ yRels p q r := by
   simp only [yRels, List.mem_append, List.mem_map, List.mem_range, List.mem_flatMap,
@@ -83,7 +73,7 @@ theorem rels_letterImage : ∀ w ∈ yRels 4 4 3, evalWord letterImage w = 1 := 
 noncomputable def toOpen : YGroup 4 4 3 →* MonsterY443 :=
   PresentedGroup.toGroup (f := fun c : Fin (ngen 4 4 3) => letterImage c) (by
     rintro x ⟨w, hw, rfl⟩
-    rw [lift_wordFG, evalWord_congr (g' := letterImage)]
+    rw [lift_wordFG, KC.B433Alt.omS_evalWord_congr (gen' := letterImage)]
     · exact rels_letterImage w hw
     · intro c hc
       simp [lt_ngen_of_mem_yRels hw c hc])

@@ -7,6 +7,7 @@ public import CFSG.Blueprint.RecognitionDefs
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Basic
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L310Layer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -23,7 +24,7 @@ theorem l34g_exists_order_three_of_sl23Mod {Y : Type} [Group Y] [Finite Y] {K : 
   obtain ⟨e⟩ := hK
   have h24 : Nat.card (↥K ⧸ oddCore ↥K) = 24 := by
     rw [Nat.card_congr e.toEquiv]
-    exact card_sl23
+    exact CFSG.sl23_card
   have hdvd : Nat.card (↥K ⧸ oddCore ↥K) ∣ Nat.card ↥K := Subgroup.card_quotient_dvd_card _
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h3 : 3 ∣ Nat.card ↥K := (show 3 ∣ 24 by norm_num).trans (h24 ▸ hdvd)

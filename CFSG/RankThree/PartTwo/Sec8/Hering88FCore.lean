@@ -89,7 +89,7 @@ theorem classB_core_c (h45 : Sec4.Item4_5) (hF : KF84Field)
   have hIdef : sec8I L a = inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({a} : Set G)) := by
     simp only [sec8I, hUn, ↓reduceIte]
   set K := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G)) with hK
-  have hKL : K ≤ L := (Item87Proof.residual_le _).trans inf_le_left
+  have hKL : K ≤ L := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hKc : K ≤ Subgroup.centralizer ({c} : Set G) := hKL.trans hLc
   have hT0 : inSubgroup perfectResidual (K ⊓ Subgroup.centralizer ({a} : Set G)) ≠ ⊥ := by
     refine Item87Res2Proof.residual_centralizer_ne_bot_of_field hn2 ?_ ha3 (hF G A c L a b X n h)
@@ -97,8 +97,8 @@ theorem classB_core_c (h45 : Sec4.Item4_5) (hF : KF84Field)
   have hT0I : inSubgroup perfectResidual (K ⊓ Subgroup.centralizer ({a} : Set G)) ≤ sec8I L a := by
     rw [hIdef]
     refine KFacts.le_inSubgroup_perfectResidual (Item87Proof.isPerfect_residual _)
-      (le_inf ((Item87Proof.residual_le _).trans (inf_le_left.trans hKL))
-        ((Item87Proof.residual_le _).trans inf_le_right))
+      (le_inf ((PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans (inf_le_left.trans hKL))
+        ((PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_right))
   have hI : sec8I L a ≠ ⊥ := fun hbot => hT0 (le_bot_iff.mp (hbot ▸ hT0I))
   have hIY : sec8I L a ≤ Y := le_sup_left.trans hIJ
   have hM1 := Hering88E.imageModTheta_sec8I_eq_perfectResidual_of_isoGTwoEven kF87Cent_holds h hUn
@@ -112,7 +112,7 @@ theorem classB_core_c (h45 : Sec4.Item4_5) (hF : KF84Field)
     exact CFSG.RankThree.GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_perfectResidual
       _ (Subgroup.inf_normalizer_le_normalizer_inf ⟨hdL, Subgroup.le_normalizer hda⟩)
   set T := inSubgroup perfectResidual (sec8I L a ⊓ Subgroup.centralizer ({d} : Set G)) with hT
-  have hTI : T ≤ sec8I L a ⊓ Subgroup.centralizer ({d} : Set G) := Item87Proof.residual_le _
+  have hTI : T ≤ sec8I L a ⊓ Subgroup.centralizer ({d} : Set G) := PartOne.FieldFix.inSubgroup_perfectResidual_le_self _
   have hTY : T ≤ Y := hTI.trans (inf_le_left.trans hIY)
   have hTeq : imageModTheta Y T = inSubgroup perfectResidual
       (barCentralizer (Subgroup.zpowers c) Y ⊓ barCentralizer (Subgroup.zpowers d) Y) := by
@@ -122,7 +122,7 @@ theorem classB_core_c (h45 : Sec4.Item4_5) (hF : KF84Field)
     Item87Proof.inf_centralizer_le_of_mem_closure hAel h.mem_A hbA hdcl h.ne_one hdc
   have hIL : sec8I L a ≤ L := by
     rw [hIdef]
-    exact (Item87Proof.residual_le _).trans inf_le_left
+    exact (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hIcd : sec8I L a ⊓ Subgroup.centralizer ({d} : Set G) ≤
       L ⊓ Subgroup.centralizer ({b} : Set G) := by
     intro w hw

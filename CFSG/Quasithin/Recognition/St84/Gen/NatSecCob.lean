@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Recognition.St84.Gen.CobCore
 public import CFSG.Quasithin.Recognition.St84.Gen.NatSecDefs
 public import CFSG.Timmesfeld.RankOne.SL2
 public import Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.RingTheory.Ideal.Defs
 
 public section
 
@@ -354,16 +356,6 @@ private lemma commQ_coe {L Q : Subgroup G} {F : Type} [Field F]
     (a : ↥L) (x : ↥Q) :
     (commQ (L := L) (Q := Q) hQL hker a x : G) = ⁅(x : G), (a : G)⁆ := rfl
 
-private lemma b2_eq_zero_iff {Q V : Subgroup G} {F : Type} [Field F]
-    {β₂ : ↥Q →* Multiplicative (Fin 2 → F)} (hker : β₂.ker = V.subgroupOf Q)
-    (x : ↥Q) : toAdd (β₂ x) = 0 ↔ (x : G) ∈ V := by
-  rw [toAdd_eq_zero, ← MonoidHom.mem_ker, hker, Subgroup.mem_subgroupOf]
-
-private lemma b1_eq_zero_iff {V Z : Subgroup G} {F : Type} [Field F]
-    {β₁ : ↥V →* Multiplicative (Fin 2 → F)} (hker : β₁.ker = Z.subgroupOf V)
-    (x : ↥V) : toAdd (β₁ x) = 0 ↔ (x : G) ∈ Z := by
-  rw [toAdd_eq_zero, ← MonoidHom.mem_ker, hker, Subgroup.mem_subgroupOf]
-
 private lemma b2_conj {L Q : Subgroup G} {F : Type} [Field F]
     {α : ↥L →* SL(2, F)} {β₂ : ↥Q →* Multiplicative (Fin 2 → F)}
     (hQL : Q ≤ L) (hker : α.ker = Q.subgroupOf L)
@@ -562,7 +554,7 @@ private lemma mem_P_of_b2_coord_zero {Q P V : Subgroup G} {F : Type} [Field F]
   have hzero : toAdd (β₂ (y⁻¹ * x)) = 0 := by
     rw [map_mul, map_inv, toAdd_mul, toAdd_inv, hyx, neg_add_cancel]
   have hV : ((y⁻¹ * x : ↥Q) : G) ∈ V :=
-    (b2_eq_zero_iff hβ₂ker (y⁻¹ * x)).mp hzero
+    (toAdd_eq_zero_iff_ker hβ₂ker (y⁻¹ * x)).mp hzero
   have hP : ((y⁻¹ * x : ↥Q) : G) ∈ P := hVP hV
   have hxeq : (x : G) = (y : G) * ((y⁻¹ * x : ↥Q) : G) := by
     simp
@@ -670,11 +662,11 @@ private lemma mem_V_conj {L Q V : Subgroup G} {F : Type} [Field F]
       toAdd (β₂ v) = (α ℓ : Matrix (Fin 2) (Fin 2) F) *ᵥ toAdd (β₂ u))
     (a : ↥L) (v : ↥V) : (a : G) * (v : G) * (a : G)⁻¹ ∈ V := by
   let vQ : ↥Q := ⟨(v : G), hVQ v.2⟩
-  have hvQ : toAdd (β₂ vQ) = 0 := (b2_eq_zero_iff hβ₂ker vQ).mpr v.2
+  have hvQ : toAdd (β₂ vQ) = 0 := (toAdd_eq_zero_iff_ker hβ₂ker vQ).mpr v.2
   have hconjQ : (a : G) * (v : G) * (a : G)⁻¹ ∈ Q := (conjQ hQL hker a vQ).2
   have hzero : toAdd (β₂ (conjQ hQL hker a vQ)) = 0 := by
     rw [b2_conj hQL hker hβ₂eq a vQ, hvQ, Matrix.mulVec_zero]
-  exact (b2_eq_zero_iff hβ₂ker (conjQ hQL hker a vQ)).mp hzero
+  exact (toAdd_eq_zero_iff_ker hβ₂ker (conjQ hQL hker a vQ)).mp hzero
 
 private lemma add_neg_mulVec_eq_one_add {F : Type} [Field F] [CharP F 2]
     (A : Matrix (Fin 2) (Fin 2) F) (v : Fin 2 → F) :
@@ -706,7 +698,7 @@ private lemma commPV_mem_V {L Q V P _A : Subgroup G} {F : Type}
       conjQ (L := L) (Q := Q) hQL hker a x := by
     apply Subtype.ext
     rfl
-  have hmem : (c : G) ∈ V := (b2_eq_zero_iff (Q := Q) (V := V) hβ₂ker c).mp (by
+  have hmem : (c : G) ∈ V := (toAdd_eq_zero_iff_ker (V := Q) (Z := V) hβ₂ker c).mp (by
     rw [hcomm_eq, map_mul, map_inv, toAdd_mul, toAdd_inv, hconj_val,
       b2_conj (L := L) (Q := Q) hQL hker hβ₂eq a x, ha,
       add_neg_mulVec_eq_one_add, one_add_upperElt_mulVec,
@@ -957,17 +949,6 @@ private lemma fCocycle_mul {L Q V P A : Subgroup G} {F : Type} [Field F] [CharP 
   simp only [Pi.add_apply, Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
   abel
 
-private lemma b1_commOf {L V : Subgroup G} {F : Type} [Field F] [CharP F 2]
-    {α : ↥L →* SL(2, F)} {β₁ : ↥V →* Multiplicative (Fin 2 → F)}
-    (hβ₁eq : ∀ (ℓ : ↥L) (u v : ↥V), (v : G) = ℓ * u * ℓ⁻¹ →
-      toAdd (β₁ v) = (α ℓ : Matrix (Fin 2) (Fin 2) F) *ᵥ toAdd (β₁ u))
-    (hVconj : ∀ a : ↥L, ∀ x : ↥V, (a : G) * (x : G) * (a : G)⁻¹ ∈ V)
-    (a : ↥L) (x : ↥V) :
-    toAdd (β₁ (commOf (L := L) (E := V) hVconj a x)) =
-      ((1 : Matrix (Fin 2) (Fin 2) F) + (α a : Matrix (Fin 2) (Fin 2) F)) *ᵥ
-        toAdd (β₁ x) :=
-  b1_comm hβ₁eq hVconj a x
-
 private noncomputable def cocycleGV {L V A : Subgroup G} {F : Type}
     [Field F] [CharP F 2]
     {α : ↥L →* SL(2, F)} {β₁ : ↥V →* Multiplicative (Fin 2 → F)}
@@ -991,7 +972,7 @@ private lemma cocycleGV_eq {L V A : Subgroup G} {F : Type} [Field F] [CharP F 2]
   unfold cocycleGV
   rw [show commOf hVconj ((zeta hsurj t : A.subgroupOf L) : ↥L) v =
     commOf (L := L) (E := V) hVconj ((zeta hsurj t : A.subgroupOf L) : ↥L) v from rfl]
-  rw [b1_commOf (L := L) (V := V) hβ₁eq hVconj
+  rw [b1_comm (L := L) (V := V) hβ₁eq hVconj
     ((zeta hsurj t : A.subgroupOf L) : ↥L) v, zeta_spec,
     one_add_upperElt_mulVec]
 
@@ -1051,7 +1032,7 @@ private lemma fCocycle_eq_zero_iff {L Q V Z P A : Subgroup G} {F : Type}
       rw [cocycleG] at hzero
       exact hzero
     have hV : (commPV hQL hker hβ₂ker hβ₂eq hW hsurj x hxP t : G) ∈ Z :=
-      (b1_eq_zero_iff hβ₁ker (commPV hQL hker hβ₂ker hβ₂eq hW hsurj x hxP t)).mp hβ0
+      (toAdd_eq_zero_iff_ker hβ₁ker (commPV hQL hker hβ₂ker hβ₂eq hW hsurj x hxP t)).mp hβ0
     simpa [commPV_coe] using hV
   · intro hZ t
     have hmem : ⁅(x : G), ((zeta hsurj t : A.subgroupOf L) : G)⁆ ∈ Z :=
@@ -1059,7 +1040,7 @@ private lemma fCocycle_eq_zero_iff {L Q V Z P A : Subgroup G} {F : Type}
     have hV : (commPV hQL hker hβ₂ker hβ₂eq hW hsurj x hxP t : G) ∈ Z := by
       simpa [commPV_coe] using hmem
     have hβ0 : toAdd (β₁ (commPV hQL hker hβ₂ker hβ₂eq hW hsurj x hxP t)) = 0 :=
-      (b1_eq_zero_iff hβ₁ker (commPV hQL hker hβ₂ker hβ₂eq hW hsurj x hxP t)).mpr hV
+      (toAdd_eq_zero_iff_ker hβ₁ker (commPV hQL hker hβ₂ker hβ₂eq hW hsurj x hxP t)).mpr hV
     rw [fCocycle, cocycleG, hβ0]
     rfl
 
@@ -1250,7 +1231,7 @@ private lemma Phi_mod_v {L Q V _P _A : Subgroup G} {F : Type} [Field F] [CharP F
   have hz_coord : toAdd (β₂ (xp (p + p'))) = ![p + p', 0] := hxp_coord (p + p')
   let v : ↥Q := (x * y)⁻¹ * xp (p + p')
   have hvV : (v : G) ∈ V := by
-    apply (b2_eq_zero_iff hβ₂ker v).mp
+    apply (toAdd_eq_zero_iff_ker hβ₂ker v).mp
     have hv_eq : toAdd (β₂ v) = -toAdd (β₂ (x * y)) + toAdd (β₂ (xp (p + p'))) := by
       simp only [v, map_mul, map_inv, toAdd_mul, toAdd_inv]
     rw [hv_eq, hxy_coord, hz_coord]
@@ -1325,7 +1306,7 @@ private lemma Phi_tor_v {L Q V P _A : Subgroup G} {F : Type} [Field F] [CharP F 
         ((α k : Matrix (Fin 2) (Fin 2) F) 0 1) p hk00 rfl hk10]
   let v : ↥Q := z⁻¹ * kx
   have hvV : (v : G) ∈ V := by
-    apply (b2_eq_zero_iff (Q := Q) (V := V) hβ₂ker v).mp
+    apply (toAdd_eq_zero_iff_ker (V := Q) (Z := V) hβ₂ker v).mp
     have hv_eq : toAdd (β₂ v) = -toAdd (β₂ z) + toAdd (β₂ kx) := by
       simp only [v, map_mul, map_inv, toAdd_mul, toAdd_inv]
     rw [hv_eq, hxp_coord (c * p), hβkx]
@@ -1394,11 +1375,6 @@ private lemma Phi_tor {L Q V P A : Subgroup G} {F : Type} [Field F] [Fintype F]
     rw [hkx_eq, add_assoc, CharTwo.add_self_eq_zero, add_zero]
   rw [hz_eq', hconj, hfv]
   ring
-
-private lemma commutatorElement_mul_right_expand (y a b : G) :
-    ⁅y, a * b⁆ = ⁅y, a⁆ * ⁅a, ⁅y, b⁆⁆ * ⁅y, b⁆ := by
-  simp only [commutatorElement_def]
-  group
 
 private lemma comm_comm_mul_inv_mem {Q Z : Subgroup G} (hQQ : ⁅Q, Q⁆ ≤ Z) {y a b : G}
     (hab : a * b = b * a) (hu : ⁅y, a⁆ ∈ Q) (hw : ⁅y, b⁆ ∈ Q) (hc : ⁅⁅y, b⁆, a⁆ ∈ Q) :
@@ -1510,7 +1486,7 @@ private lemma hsym_cocycle {L Q V P A Z : Subgroup G} {F : Type} [Field F] [Char
       y hQQ s t
     simpa [AqV, BqV, H_s, H_t, commPV_coe, commQ_coe] using h
   have h0 : toAdd (β₁ (AqV * BqV⁻¹)) = 0 :=
-    (b1_eq_zero_iff hβ₁ker (AqV * BqV⁻¹)).mpr hZ
+    (toAdd_eq_zero_iff_ker hβ₁ker (AqV * BqV⁻¹)).mpr hZ
   have hβeq : toAdd (β₁ AqV) = toAdd (β₁ BqV) := by
     rw [map_mul, toAdd_mul, map_inv, toAdd_inv] at h0
     exact add_neg_eq_zero.mp h0
@@ -1543,7 +1519,7 @@ private lemma hfun_v {L Q V _P A : Subgroup G} {F : Type} [Field F] [CharP F 2]
     simp
   let v : ↥Q := x⁻¹ * H
   have hvV : (v : G) ∈ V := by
-    apply (b2_eq_zero_iff (Q := Q) (V := V) hβ₂ker v).mp
+    apply (toAdd_eq_zero_iff_ker (V := Q) (Z := V) hβ₂ker v).mp
     have hv_eq : toAdd (β₂ v) = -toAdd (β₂ x) + toAdd (β₂ H) := by
       simp only [v, map_mul, map_inv, toAdd_mul, toAdd_inv]
     rw [hv_eq, hxp_coord s, hH_coord]
@@ -1705,7 +1681,7 @@ private lemma final_step_f {L Q V Z P A : Subgroup G} {F : Type} [Field F] [Char
     · exact b2_coord_zero_of_mem_P (Q := Q) (P := P) (_V := V) hW hxqP
   let v' : ↥Q := (xp p)⁻¹ * xq
   have hv'V : (v' : G) ∈ V := by
-    apply (b2_eq_zero_iff hβ₂ker v').mp
+    apply (toAdd_eq_zero_iff_ker hβ₂ker v').mp
     have hv'_eq : toAdd (β₂ v') = -toAdd (β₂ (xp p)) + toAdd (β₂ xq) := by
       simp only [v', map_mul, map_inv, toAdd_mul, toAdd_inv]
     rw [hv'_eq, hxp_coord p, hxq_coord]

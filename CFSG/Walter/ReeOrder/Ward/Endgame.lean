@@ -6,6 +6,7 @@ public import CFSG.Walter.ReeOrder.Ward.Comb
 public import CFSG.Walter.ReeOrder.Ward.ArithSeven
 public import CFSG.Walter.ReeOrder.Ward.DefectTwo
 public import CFSG.Walter.ReeOrder.Ward.PBlock
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -70,7 +71,7 @@ theorem J_011 {χ : G → ℂ} (h : χ ∈ S.S2) (h1 : S.d1 χ = 0) (h3 : S.d3 �
 
 theorem card_K_mul_C : (Nat.card (ConjClasses.mk S.J).carrier : ℂ) *
     Nat.card (Subgroup.centralizer ({S.J} : Set G)) = Nat.card G := by
-  exact_mod_cast card_conjClass_mul_card_centralizer S.J
+  exact_mod_cast card_conjClass_carrier_mul_card_centralizer S.J
 
 theorem card_K {a : ℤ} (hG : (Nat.card G : ℤ) = q ^ 3 * ((q : ℤ) ^ 2 - 1) * a) :
     (Nat.card (ConjClasses.mk S.J).carrier : ℤ) = q ^ 2 * a := by
@@ -194,7 +195,7 @@ theorem eight_case {a₀ : ℤ} (ha₀ : 0 < a₀)
     have hmem : ∀ {χ : G → ℂ}, χ ∈ BlocksIrr G → S.d1 χ ≠ 0 → S.d2 χ = S.d1 χ →
         S.d3 χ = S.d1 χ → starRingEnd ℂ ∘ χ = b ∨ starRingEnd ℂ ∘ χ = c := by
       intro χ h h0 h2 h3
-      have hI := irr_conj h
+      have hI := DirectProduct.star_comp_mem_blocksIrr h
       have h1' : starRingEnd ℂ ∘ χ ∈ S.S1 := mem_supp.mpr ⟨hI, by rw [hcd1 h]; exact h0⟩
       have h2' : starRingEnd ℂ ∘ χ ∈ S.S2 := mem_supp.mpr ⟨hI, by rw [hcd2 h h2 h3]; exact h0⟩
       rw [hS1] at h1'
@@ -234,7 +235,7 @@ theorem eight_case {a₀ : ℤ} (ha₀ : 0 < a₀)
         exact zero_ne_one h1
       · exact h
   have hreal_a : starRingEnd ℂ ∘ a = a := by
-    have hI := irr_conj haI
+    have hI := DirectProduct.star_comp_mem_blocksIrr haI
     have ha0 : S.d1 a ≠ 0 := (mem_supp.mp ha1).2
     have h1' : starRingEnd ℂ ∘ a ∈ S.S1 := mem_supp.mpr ⟨hI, by rw [hcd1 haI]; exact ha0⟩
     have h2' : starRingEnd ℂ ∘ a ∉ S.S2 := fun h => (mem_supp.mp h).2 (hcd23 haI ⟨ra2, ra3⟩).1
@@ -474,7 +475,7 @@ theorem seven_case {a₀ : ℤ} (ha₀ : 0 < a₀)
   rw [sum_four hS1 n1a n1b n1c nab nac nbc, r1.1, hd1, rd1b, rdb] at R3
   have hreal1 : starRingEnd ℂ ∘ (1 : G → ℂ) = 1 := by funext g; simp
   have hreal_c : starRingEnd ℂ ∘ c = c := by
-    have hI := irr_conj hcI
+    have hI := DirectProduct.star_comp_mem_blocksIrr hcI
     have h1' : starRingEnd ℂ ∘ c ∈ S.S1 := mem_supp.mpr ⟨hI, by rw [S.conj_d1 hcI]; exact hc0⟩
     have h2' : starRingEnd ℂ ∘ c ∈ S.S2 := mem_supp.mpr ⟨hI, by
       rw [S.conj_d2 hcI]; split_ifs <;> simpa only [rc2, rc3] using hc0⟩
@@ -513,7 +514,7 @@ theorem seven_case {a₀ : ℤ} (ha₀ : 0 < a₀)
     rw [nu_eq_zero_iff haI] at h0
     apply h0
     have hne : e ≠ -1 := by rw [he1]; norm_num
-    have hI := irr_conj haI
+    have hI := DirectProduct.star_comp_mem_blocksIrr haI
     have h1' : starRingEnd ℂ ∘ a ∈ S.S1 := mem_supp.mpr ⟨hI, by rw [S.conj_d1 haI]; exact ha0⟩
     have h2' : starRingEnd ℂ ∘ a ∈ S.S2 := mem_supp.mpr ⟨hI, by
       rw [S.conj_d2 haI, ite_eq_right hne, ra2]; exact ha0⟩

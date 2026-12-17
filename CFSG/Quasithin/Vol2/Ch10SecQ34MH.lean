@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecQ34MG
 public import CFSG.Quasithin.Vol2.Ch10SecB3Facts
 public import CFSG.Quasithin.Vol2.Ch10SecQ34MA
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -15,10 +16,10 @@ theorem factCommAlt5_holds : FactCommAlt5 := by
   obtain ⟨π, hπ⟩ := hD
   have : Fact p.Prime := ⟨hp⟩
   have hinj : Function.Injective π :=
-    FFC.injective_of_faithful_sec (FFC.altDn_faithful (by norm_num)) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (FFC.altDn_faithful (by norm_num)) hπ
   have hH60 : Nat.card H = 60 := by
     rw [← Nat.card_congr (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).toEquiv]
-    exact FFC.card_alt_five
+    exact card_alternatingGroup_fin_five
   have hp3 : p ≠ 3 := by
     rintro rfl
     exact hpH (by rw [hH60]; norm_num)
@@ -113,7 +114,7 @@ theorem factCommAlt5_holds : FactCommAlt5 := by
     refine C10P34.false_of_card_two h2 hmF hm1' fun c hc n hn => ?_
     have hcA : c ∈ alternatingGroup (Fin 5) := by
       rcases hc with rfl | rfl
-      exacts [C10P34.mem_alt_c1, C10P34.mem_alt_c2]
+      exacts [mem_alt_c1, mem_alt_c2]
     rw [hmemF] at hn ⊢
     have := hσc ⟨c, hcA⟩ n
     rw [hn] at this

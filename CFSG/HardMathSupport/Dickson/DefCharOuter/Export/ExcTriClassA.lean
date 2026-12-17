@@ -106,9 +106,7 @@ public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -128,7 +126,6 @@ public import CFSG.Quasithin.EmptyFaithful.S152Y19
 public import CFSG.Quasithin.EmptyFaithful.S153E59A
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch10SecB4
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -165,6 +162,9 @@ public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.ThSchreier.AutCore
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 import CFSG.HardMathSupport.Lang.Triality.G2ClassOrder
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+public import Certificates.Certificate7014
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -175,20 +175,11 @@ open CFSG.Open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.Yardstones.Md0ec50421ce4 CFSG.ComponentClassification.CatLeaf
 open CFSG.GH74.GLS.Stage2.Bender.Thm1 (d4_mem_trialityFieldImage_self_iff
   d4_trialityFieldImage_self_le)
-open CFSG.HardMathSupport.Dickson.I271 (isChevSimple_of_mulEquiv isLTwoTwentySeven_of_mulEquiv)
+open CFSG.HardMathSupport.Dickson.I271 (isLTwoTwentySeven_of_mulEquiv)
 open CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3 (fixSubgroupFieldActorEquiv
   isSimpleGroup_fixSubgroup_fieldActor_D4 nonabelian_fixSubgroup_fieldActor_D4)
 
 namespace ExcTriClassA
-
-theorem three_le_pow_of_odd_prime {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hf : 1 ≤ f) :
-    3 ≤ ℓ ^ f := by
-  have h3 : 3 ≤ ℓ := by
-    have := hℓ.two_le
-    omega
-  calc 3 ≤ ℓ := h3
-    _ = ℓ ^ 1 := (pow_one ℓ).symm
-    _ ≤ ℓ ^ f := Nat.pow_le_pow_right hℓ.pos hf
 
 end ExcTriClassA
 
@@ -258,7 +249,7 @@ theorem mem_zpowers_of_comm_of_fixSubgroup_D4 {p f : ℕ} (hp : p.Prime) (hp2 : 
       calc MulAut.conj (fieldActor (t := TwistTag.D4) σ σ g) *
           (fieldActor σ σ * fieldActor σ φ) =
           fieldActor σ σ * (MulAut.conj g * fieldActor σ φ) := by
-            rw [← mul_assoc, ← mulAut_mul_conj, mul_assoc]
+            rw [← mul_assoc, ← aut_mul_conj, mul_assoc]
         _ = MulAut.conj g * fieldActor σ φ * fieldActor σ σ := hβδ
         _ = MulAut.conj g * (fieldActor σ σ * fieldActor σ φ) := by rw [mul_assoc, hcommδ]
     exact (d4_mem_trialityFieldImage_self_iff σ hσ3 g).2 (hinj (mul_right_cancel e1))
@@ -303,7 +294,7 @@ noncomputable def fixSubgroupFieldActorEquivG2 {ℓ f : ℕ} (hℓ : ℓ.Prime) 
   have hk3 : (3 : ℕ∞) ≤ ENat.card (fixSubfield σ) := by
     rw [ENat.card_eq_coe_natCard,
       CFSG.RankThree.PartOne.KGD.card_fixSubfield_cube hℓ hf hK σ hσ]
-    exact_mod_cast three_le_pow_of_odd_prime hℓ hℓ2 hf
+    exact_mod_cast three_le_prime_pow hℓ hℓ2 hf
   (fixSubgroupFieldActorEquiv K σ (ringEquiv_cube_apply_eq hK hσ)).trans
     (CFSG.HardMathSupport.Seitz.TrialityOdd.Inner.trialityFieldImageEquivG2 σ hk3)
 
@@ -311,7 +302,7 @@ theorem chevFacts_adjointGroup_G2 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ 
     (k : Type) [Field k] [Finite k] (hk : Nat.card k = ℓ ^ f) :
     IsChevSimple ℓ ↥(adjointGroup Tag.G2 k) ∧ ℓ ∣ Nat.card ↥(adjointGroup Tag.G2 k) ∧
       (ℓ = 3 → ¬ IsLTwoTwentySeven ↥(adjointGroup Tag.G2 k)) := by
-  have h3f : 3 ≤ ℓ ^ f := three_le_pow_of_odd_prime hℓ hℓ2 hf
+  have h3f : 3 ≤ ℓ ^ f := three_le_prime_pow hℓ hℓ2 hf
   have hZ : Subgroup.center (adjointGroup Tag.G2 k) = ⊥ := center_adjointGroup_eq_bot
   let eQ : ↥(adjointGroup Tag.G2 k) ≃* AdjointQuotient Tag.G2 k :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
@@ -354,7 +345,7 @@ theorem chevFacts_fixSubgroup_fieldActor_D4 {ℓ f : ℕ} (hℓ : ℓ.Prime) (h�
   obtain ⟨hchev, hdvd, h27⟩ := chevFacts_adjointGroup_G2 hℓ hℓ2 hf (fixSubfield σ)
     (CFSG.RankThree.PartOne.KGD.card_fixSubfield_cube hℓ hf hK σ hσ)
   let e := fixSubgroupFieldActorEquivG2 hℓ hℓ2 hf hK σ hσ
-  refine ⟨isChevSimple_of_mulEquiv e.symm hchev, ?_, fun h hL => h27 h
+  refine ⟨LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr' e.symm hchev, ?_, fun h hL => h27 h
     (isLTwoTwentySeven_of_mulEquiv e hL)⟩
   rw [Nat.card_congr e.toEquiv]
   exact hdvd

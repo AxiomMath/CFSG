@@ -6,6 +6,8 @@ public import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.Timmesfeld.Orders.Distinct
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalEvenLinearSource
 public import CFSG.Quasithin.SteinbergCDUnitaryThreeSylowSixteen
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -15,21 +17,9 @@ open CFSG.Assembly.LowTwoRank
 
 namespace Z2D8Facts
 
-theorem pow_four (x : Multiplicative (ZMod 2) × DihedralGroup 4) : x ^ 4 = 1 := by
-  revert x
-  decide
-
-theorem not_comm :
-    ¬ ∀ x y : Multiplicative (ZMod 2) × DihedralGroup 4, x * y = y * x := by
-  decide
-
-theorem card : Nat.card (Multiplicative (ZMod 2) × DihedralGroup 4) = 16 := by
-  rw [Nat.card_prod, DihedralGroup.nat_card]
-  simp
-
 theorem not_dihedral_pow_equiv {m : ℕ} (hm : 2 ^ m = 8)
     (g : DihedralGroup (2 ^ m) ≃* Multiplicative (ZMod 2) × DihedralGroup 4) : False := by
-  have h := pow_four (g (DihedralGroup.r 1))
+  have h := z2_dihedral_pow_four (g (DihedralGroup.r 1))
   rw [← map_pow] at h
   have h1 : (DihedralGroup.r 1 : DihedralGroup (2 ^ m)) ^ 4 = 1 :=
     g.injective (h.trans (map_one g).symm)
@@ -43,14 +33,6 @@ end Z2D8Facts
   ∀ P : Sylow 2 S, ¬ Nonempty (↥(P : Subgroup S) ≃* Multiplicative (ZMod 2) × DihedralGroup 4)
 
 namespace NoSylowZ2D8
-
-theorem exists_sylow_mulEquiv {A B : Type*} [Group A] [Finite A] [Group B] (ψ : A ≃* B)
-    (Q : Sylow 2 A) :
-    ∃ Q' : Sylow 2 B, Nonempty (↥(Q : Subgroup A) ≃* ↥(Q' : Subgroup B)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ⟨Q.mapSurjective (f := ψ.toMonoidHom) ψ.surjective, ⟨?_⟩⟩
-  exact ((Q : Subgroup A).equivMapOfInjective ψ.toMonoidHom ψ.injective).trans
-    (MulEquiv.subgroupCongr (Sylow.coe_mapSurjective _ _).symm)
 
 theorem of_mulEquiv {S T : Type} [Group S] [Finite S] [Group T] (e : S ≃* T)
     (h : NoSylowZ2D8 T) : NoSylowZ2D8 S := by
@@ -70,7 +52,7 @@ theorem noSylowZ2D8_of_orderOf_eq_eight {S : Type} [Group S] [Finite S] {a : S}
   let g : ↥(Q : Subgroup S) ≃* Multiplicative (ZMod 2) × DihedralGroup 4 :=
     (Sylow.equiv Q P).trans e
   let a' : ↥(Q : Subgroup S) := ⟨a, hQ (Subgroup.mem_zpowers a)⟩
-  have h4 : a' ^ 4 = 1 := g.injective (by rw [map_pow, map_one]; exact Z2D8Facts.pow_four _)
+  have h4 : a' ^ 4 = 1 := g.injective (by rw [map_pow, map_one]; exact z2_dihedral_pow_four _)
   have h4' : a ^ 4 = 1 := congrArg Subtype.val h4
   have := orderOf_dvd_of_pow_eq_one h4'
   rw [ha] at this
@@ -85,11 +67,11 @@ theorem noSylowZ2D8_of_card_eq {S : Type} [Group S] [Finite S] {a : ℕ} (ha : a
     Sylow.card_eq_multiplicity P
   have hm0 : m ≠ 0 := hm.pos.ne'
   have h2 : (Nat.card S).factorization 2 = a := by
-    rw [hS, Nat.factorization_mul (by positivity) hm0, Finsupp.add_apply,
+    rw [hS, Nat.factorization_mul (by positivity) hm0, add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by simpa [even_iff_two_dvd] using hm.not_two_dvd_nat)]
     simp
-  rw [h2, Nat.card_congr e.toEquiv, Z2D8Facts.card] at h1
+  rw [h2, Nat.card_congr e.toEquiv, card_z2d8] at h1
   have : (2 : ℕ) ^ 4 = 2 ^ a := by rw [← h1]; norm_num
   exact ha (Nat.pow_right_injective le_rfl this).symm
 
@@ -105,7 +87,7 @@ theorem noSylowZ2D8_of_two_part_sixteen {S : Type} [Group S] [Finite S]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h1 : Nat.card ↥(P : Subgroup S) = 2 ^ (Nat.card S).factorization 2 :=
     Sylow.card_eq_multiplicity P
-  have h2 : Nat.card ↥(P : Subgroup S) = 16 := (Nat.card_congr hP.some.toEquiv).trans Z2D8Facts.card
+  have h2 : Nat.card ↥(P : Subgroup S) = 16 := (Nat.card_congr hP.some.toEquiv).trans card_z2d8
   obtain ⟨a, ha⟩ := h (h1.symm.trans h2)
   exact noSylowZ2D8_of_orderOf_eq_eight ha P hP
 
@@ -133,7 +115,7 @@ theorem noSylowZ2D8_of_psl_two_odd {S : Type} [Group S] [Finite S] {p f : ℕ} (
   obtain ⟨m, -, ⟨d⟩⟩ := CFSG.GorensteinWalter.psl2_odd_hasDihedralSylowTwo_model K hodd Q
   let g : DihedralGroup (2 ^ m) ≃* Multiplicative (ZMod 2) × DihedralGroup 4 := d.symm.trans φ
   have hc := Nat.card_congr g.toEquiv
-  rw [DihedralGroup.nat_card, Z2D8Facts.card] at hc
+  rw [DihedralGroup.nat_card, card_z2d8] at hc
   have h8 : 2 ^ m = 8 := by omega
   exact Z2D8Facts.not_dihedral_pow_equiv h8 g
 
@@ -144,7 +126,7 @@ theorem noSylowZ2D8_of_psl_two_even {S : Type} [Group S] [Finite S] {f : ℕ} (h
   refine NoSylowZ2D8.of_mulEquiv ε ?_
   rintro Q ⟨g⟩
   obtain ⟨hab, -⟩ := CFSG.Walter.psl2_even_sylow_two hf Q
-  refine Z2D8Facts.not_comm fun x y => ?_
+  refine not_comm fun x y => ?_
   have := hab.toIsMulCommutative.is_comm.comm (g.symm x) (g.symm y)
   have h2 := congrArg g this
   simpa using h2

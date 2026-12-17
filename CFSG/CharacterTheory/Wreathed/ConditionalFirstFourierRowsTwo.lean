@@ -12,8 +12,6 @@ namespace CFSG.Wreathed.ConditionalFirstFourierRows
 open CFSG.Wreathed.ConditionalFourier CFSG.Wreathed.ConditionalOddFourier
   CFSG.Wreathed.ConditionalUniformOddFourier
 
-theorem exists_third : ∀ e f : Fin 3, ∃ g : Fin 3, g ≠ e ∧ g ≠ f := by decide
-
 theorem sum_fin_three_of_ne {M : Type*} [AddCommMonoid M] {e f g : Fin 3} (hfe : f ≠ e)
     (hge : g ≠ e) (hgf : g ≠ f) (x : Fin 3 → M) : ∑ i, x i = x e + x f + x g := by
   have huniv : ({e, f, g} : Finset (Fin 3)) = Finset.univ := by

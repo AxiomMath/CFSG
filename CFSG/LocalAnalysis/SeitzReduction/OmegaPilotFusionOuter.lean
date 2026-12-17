@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.AUTSL.OmegaOut
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotTori
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzQ2FusionTwoCentral
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -58,7 +60,7 @@ theorem isCyclic_outer_of_mulEquiv_minus {X : Type*} [Group X] {n : ℕ} (hn : 4
     IsCyclic (Outer X) := by
   obtain ⟨hQ, -⟩ := regular_coordinateQuadMinus n K b c hn hirr
   have hQ' : ∃ v, coordinateQuadMinus n K (by omega) b c v ≠ 0 :=
-    CFSG.RankThree.PartOne.AUTSL.exists_ne_zero_of_polar_nondegenerate (by omega) _ hQ
+    cM1_exists_Q_ne_zero (by omega) _ hQ
   have := isCyclic_outer_matrixDerived_minus hn hirr hK
   exact isCyclic_of_surjective
     (CFSG.ComponentClassification.OuterAutomorphisms.equivalence
@@ -75,10 +77,6 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalPointReindexCovariance
 
 variable {K : Type} [Field K] [Finite K]
 
-theorem ordProj_two_eq_one_of_odd' {f : ℕ} (hf : Odd f) : ordProj[2] f = 1 := by
-  rw [Nat.factorization_eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.mpr hf)
-    (even_iff_two_dvd.mpr h)), pow_zero]
-
 theorem ordProj_two_card_outer_le_two_plus {X : Type} [Group X] {n f : ℕ} (hn : 5 ≤ n)
     (hf : Odd f) (hK : Nat.card K = 2 ^ f)
     (e : X ≃* matrixProjectiveDerived (coordinateQuadPlus n K)) :
@@ -92,7 +90,7 @@ theorem ordProj_two_card_outer_le_two_plus {X : Type} [Group X] {n f : ℕ} (hn 
     CFSG.LocalAnalysis.ComponentInitial.OrthogonalOuter.exists_outer_two_part_le X .POmegaPlus
       (Or.inr (Or.inl rfl)) n 2 f hst
   have h := h2 rfl
-  rw [hk1 (fun h' => absurd h'.2 (by omega)), ordProj_two_eq_one_of_odd' hf] at h
+  rw [hk1 (fun h' => absurd h'.2 (by omega)), ordProj_two_of_odd hf] at h
   simpa using h
 
 theorem isCyclic_map_outer_of_isPGroup_plus {X : Type} [Group X] [Finite X] {n f : ℕ}
@@ -109,7 +107,7 @@ theorem isCyclic_map_outer_of_isPGroup_plus {X : Type} [Group X] [Finite X] {n f
   have hle : 2 ^ k ≤ ordProj[2] (Nat.card (Outer X)) :=
     Nat.le_of_dvd (Nat.ordProj_pos _ _)
       ((Nat.prime_two.pow_dvd_iff_dvd_ordProj Nat.card_pos.ne').mp hdvd)
-  exact SeitzQ2.isCyclic_of_card_le_two (by rw [hk]; omega)
+  exact isCyclic_of_natCard_le_two (by rw [hk]; omega)
 
 end Plus
 

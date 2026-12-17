@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154ExcTD4Exact
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154RealE6
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154NonCfgClass
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -111,7 +112,7 @@ theorem l154td4_e6_of_form (S : LangSetup τ L p) {a : Fin τ.rank → Lˣ}
       exact largeEvenMarking_mono (fun _ _ _ _ _ _ h => Or.inl h)
         (l154td4_e6_marking_inner hf (card_frobeniusFixedField_pow hf) hj hqi)
     · have : Finite (K2 L 2 f) := finite_frobeniusFixedField (by omega)
-      have := certificate123_of_kernel
+      have := Certificates.certificate123
       have hL := hstd.stdLayer_eq_range_of_rho (f := f) h1
       have hpsi : psi2 τ L 2 f = (baseChangeGL (frobeniusFixedField L 2 (2 * f)).subtype).comp
           (e6Iota τ L f) := rfl
@@ -138,9 +139,9 @@ theorem l154td4_exact_e6Class {τ : Tag} (S : LangSetup τ L p₀) {p : ℕ} (hp
     (hqi : CFSG.IsQuasisimple ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i))
     (h6 : L154E6Class a i) : L154ExactClass S i := by
   have hℓp : ringChar L ≠ p := ringChar_ne_of_pow_eq_one hp hap ha1
-  have hpL : ((p : ℕ) : L) ≠ 0 := natCast_ne_zero_of_ringChar_ne hp hℓp
-  have hTp := l154_rootDiagUnit_pow hap
-  have hle := l154_compRank_le (componentRoots (rootCharHom a) i)
+  have hpL : ((p : ℕ) : L) ≠ 0 := famComp_natCast_ne_zero_of_ringChar_ne hp hℓp
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
+  have hle := CFSG.HardMathSupport.Timmesfeld.LangTorus.compRank_le_rank (componentRoots (rootCharHom a) i)
   have h6r := h6.1
   cases τ with
   | G2 =>

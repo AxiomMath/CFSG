@@ -43,11 +43,11 @@ theorem u42_factorization_three_u42GU {f : ℕ} (hf : 1 ≤ f) (k : ℕ) :
     have hi1 : 1 ≤ i := (Finset.mem_Icc.mp hi).1
     have hlt : 1 < (3 ^ f) ^ i := Nat.one_lt_pow (by omega) (Nat.one_lt_pow (by omega) (by norm_num))
     split_ifs <;> omega
-  rw [Nat.factorization_mul (by positivity) (Finset.prod_ne_zero_iff.mpr hne), Finsupp.add_apply,
+  rw [Nat.factorization_mul (by positivity) (Finset.prod_ne_zero_iff.mpr hne), add_apply,
     Nat.factorization_prod hne]
   have hprod : (∑ i ∈ Finset.Icc 1 k,
       (if i % 2 = 1 then (3 ^ f) ^ i + 1 else (3 ^ f) ^ i - 1).factorization) 3 = 0 := by
-    rw [_root_.Finsupp.coe_finsetSum, Finset.sum_apply]
+    rw [FunLike.coe_sum, Finset.sum_apply]
     apply Finset.sum_eq_zero
     intro i hi
     have hi1 : 1 ≤ i := (Finset.mem_Icc.mp hi).1

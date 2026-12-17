@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.A4Coprime
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -10,22 +11,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem le_normalizer_commutator {H A B : Subgroup G} (hA : H ≤ Subgroup.normalizer (A : Set G))
-    (hB : H ≤ Subgroup.normalizer (B : Set G)) :
-    H ≤ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hA hg),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hB hg)]
-
-theorem le_normalizer_sup {H A B : Subgroup G} (hA : H ≤ Subgroup.normalizer (A : Set G))
-    (hB : H ≤ Subgroup.normalizer (B : Set G)) :
-    H ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hA hg),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hB hg)]
 
 theorem commutator_closure_le {S : Set G} {K N : Subgroup G}
     (hSN : Subgroup.closure S ≤ Subgroup.normalizer (N : Set G))
@@ -92,13 +77,6 @@ theorem commutator_sup_le {W V Q : Subgroup G} (hWV : W ≤ Subgroup.normalizer 
     (Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp (hWV hw) _).mp hvq))
     (Subgroup.mem_sup_left (Subgroup.commutator_mem_commutator hw hq))
 
-theorem oTwoUpper_oTwoUpper (H : Subgroup G) : oTwoUpper (oTwoUpper H) = oTwoUpper H := by
-  refine le_antisymm (oTwoUpper_le _) ?_
-  show Subgroup.closure {x | x ∈ H ∧ Odd (orderOf x)} ≤ _
-  rw [Subgroup.closure_le]
-  rintro x ⟨hx, ho⟩
-  exact mem_oTwoUpper_of_odd (mem_oTwoUpper_of_odd hx ho) ho
-
 theorem commutator_le_commutator_commutator {H W : Subgroup G} (hW : IsPGroup 2 W) (hWH : W ≤ H)
     (hHW : H ≤ Subgroup.normalizer (W : Set G)) :
     ⁅W, oTwoUpper H⁆ ≤ ⁅⁅W, oTwoUpper H⁆, oTwoUpper H⁆ := by
@@ -106,7 +84,7 @@ theorem commutator_le_commutator_commutator {H W : Subgroup G} (hW : IsPGroup 2 
   have hPH : P ≤ H := oTwoUpper_le H
   have hHP : H ≤ Subgroup.normalizer (P : Set G) := le_normalizer_oTwoUpper H
   have hHN : H ≤ Subgroup.normalizer ((⁅⁅W, P⁆, P⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator (le_normalizer_commutator hHW hHP) hHP
+    LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator (LocalAnalysis.GLTheoremB.Prop95Iv.I2810.BlocksAux.le_normalizer_commutator hHW hHP) hHP
   have key := A4.commutator_le_of_oTwoUpper (A := P) (N := ⁅⁅W, P⁆, P⁆) (B := ⁅W, P⁆) (D := W)
     (hPH.trans hHN) (hWH.trans hHN)
     (Subgroup.le_normalizer_iff_commutator_le_left.mp (hPH.trans hHW))
@@ -117,7 +95,7 @@ theorem commutator_le_commutator_commutator {H W : Subgroup G} (hW : IsPGroup 2 
       rw [hj']
       exact Subgroup.one_mem _)
     (Subgroup.commutator_comm P W).le (Subgroup.commutator_comm P ⁅W, P⁆).le
-  rw [hP, oTwoUpper_oTwoUpper, ← hP, Subgroup.commutator_comm] at key
+  rw [hP, Vol2.Ch10.SecB.oTwoUpper_oTwoUpper', ← hP, Subgroup.commutator_comm] at key
   exact key
 
 theorem exists_fixed_of_lt [Finite G] {T K L : Subgroup G} (hT : IsPGroup 2 T) (hKT : K ≤ T)
@@ -134,7 +112,7 @@ theorem exists_fixed_of_lt [Finite G] {T K L : Subgroup G} (hT : IsPGroup 2 T) (
   have hnil : Group.IsNilpotent (↥T ⧸ L.subgroupOf T) := (hT.to_quotient _).isNilpotent
   have hKbn : ((K.subgroupOf T).map π).Normal := hKn.map π hπs
   have hne : (K.subgroupOf T).map π ≠ ⊥ := by
-    obtain ⟨k, hkK, hkL⟩ := IsConcreteLE.exists_of_lt hLK
+    obtain ⟨k, hkK, hkL⟩ := exists_mem_notMem_of_lt hLK
     intro hbot
     have hk : π ⟨k, hKT hkK⟩ ∈ (K.subgroupOf T).map π :=
       Subgroup.mem_map_of_mem π (Subgroup.mem_subgroupOf.mpr hkK)

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.C123TwoCore
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.C123TwoFrattini
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C123Four
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.B42A7FourMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -14,15 +15,6 @@ open CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique
 section Auxiliary
 
 variable {G : Type} [Group G]
-
-theorem c123Two_normalizer_le_of_char {S C : Subgroup G} (hCS : C ≤ S)
-    (hC : (C.subgroupOf S).Characteristic) :
-    Subgroup.normalizer (S : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-  refine le_normalizer_of_forall_conj fun a ha d hd => ?_
-  have h := Subgroup.characteristic_iff_le_comap.1 hC (S.normalizerMonoidHom ⟨a, ha⟩)
-  have h2 : S.normalizerMonoidHom ⟨a, ha⟩ ⟨d, hCS hd⟩ ∈ C.subgroupOf S :=
-    h (show (⟨d, hCS hd⟩ : ↥S) ∈ C.subgroupOf S from hd)
-  exact h2
 
 theorem c123Two_omegaOneCenter_le {T R : Subgroup G} (hb : baum T ≤ R) (hRT : R ≤ T) :
     quasithinOmegaOneCenter T ≤ quasithinOmegaOneCenter R := by
@@ -49,7 +41,7 @@ theorem c123Two_of_isGNChoice
   have h1V : C₁ T ≤ VZ R Y := h1Z'.trans (hZR.trans Hyp.Z_le_V)
   have hN : Subgroup.normalizer (baum R : Set G) ≤ Subgroup.normalizer (C₂ T : Set G) := by
     rw [← baum_eq_of_le hbR hRT]
-    exact c123Two_normalizer_le_of_char h2B h2char
+    exact normalizer_le_normalizer_of_characteristic h2B h2char
   set W : Subgroup G :=
     (Y ⊓ Subgroup.centralizer (C₁ T : Set G)) ⊔ (Y ⊓ Subgroup.normalizer (C₂ T : Set G)) with hW
   have hWV : Y ⊓ Subgroup.centralizer (VZ R Y : Set G) ≤ W := fun d hd =>

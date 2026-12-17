@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section21.ProofsFifteen
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S2115N
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21r8100Pair3U
 import CFSG.LocalAnalysis.UniquenessCase.UC22S21rU4Exc
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22S21a
 
 public section
 
@@ -36,7 +37,7 @@ theorem s21_15N_three_of (D : Data G) (Ch : Choice2011 G) (he : evenRank G = 3)
   obtain ⟨K, hKne, hset2, hKC⟩ := uc22s21ru4e_exists_second_member hk2 hL
   obtain ⟨-, hprod⟩ := uc22s21ru4e_conjClosure_eq_sup_mul hset2 hL hKC hKne
   have hKshape : IsL2 (Bar2 K) n ∨ IsSz (Bar2 K) n :=
-    uc22s21ru4e_shape_conj (by rw [hset2]; simp) hshape
+    shape_conj (by rw [hset2]; simp) hshape
   have hHyp : F08.Hyp8100 D ![L, K] ![n, n] r p A (conjClosure D.M L) :=
     uc22s21ru4e_hyp8100 hL hKC hKne hshape hKshape hprod hrPrime hsdvdn hp hAcard hAL
   obtain ⟨hconj, hAu⟩ := hPair he L ![L, K] ![n, n] n r p s A (conjClosure D.M L) hHyp

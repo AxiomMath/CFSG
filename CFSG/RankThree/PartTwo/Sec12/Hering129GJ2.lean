@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.KS14HJSignalizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -82,7 +83,7 @@ theorem j2_two_subgroup_le_pCore (h415 : Sec4.Item4_15) {X : Type} [Group X] [Fi
   set N : Subgroup X := Subgroup.normalizer (Subgroup.zpowers a : Set X) with hNdef
   set C : Subgroup X := Subgroup.centralizer ({a} : Set X) with hCdef
   have hCN : C ≤ N := by
-    rw [hCdef, hNdef, ← KFacts.KS14.centralizer_zpowers_eq]
+    rw [hCdef, hNdef, ← centralizer_zpowers']
     exact Subgroup.centralizer_le_normalizer _
   have ha3 : a ^ 3 = 1 := by
     have h := Monoid.pow_exponent_eq_one (⟨a, hAP haA⟩ : ↥(P : Subgroup X))

@@ -393,7 +393,7 @@ private theorem orthogonal_le_ker_opm_of_mem_Ebar [(Q.subgroupOf M).Normal]
     exact hy z (hWE e he hz)
   have heOrth := Ctx.isOrthA2_liftF_of_mem_Ebar hc h hφπ hφker he
   have hfixeq := fixSpace_eq_orthogonal_commSpace
-    (polarBilin_toQuadraticForm_nondegenerate M₀) heOrth.mem heOrth.mul_self
+    (nondegenerate_polarBilin_of_model M₀) heOrth.mem heOrth.mul_self
   rw [hBeq] at hfixeq
   rw [← hfixeq, mem_fixSpace] at hyW
   exact hyW

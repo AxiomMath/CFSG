@@ -1,7 +1,6 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35WQP45W2Data
-import Certificates.Certificate2012
 import Certificates.Kernel.QP45W.Glue
 import Certificates.Kernel.QP45W.W2Checks
 import CFSG.Certificates.Kernel.PermCent.CVSound
@@ -55,7 +54,7 @@ theorem cube1_iff (Y : Equiv.Perm (Fin 45)) : cube1A45 (toA Y) = true ↔ Y * (Y
   unfold cube1A45
   exact eqA_iff (rep_compA (rep_toA Y) (rep_compA (rep_toA Y) (rep_toA Y))) rep_idA
 
-theorem qp45W2Check_true : qp45W2Check () = true := by
+public theorem qp45W2Check_true : qp45W2Check () = true := by
   unfold qp45W2Check qp45W2CheckL
   dsimp only
   rewrite [enumA_eq]
@@ -109,8 +108,5 @@ end Certificates.Kernel.QP45W
 public section
 
 namespace Certificates
-
-theorem certificate21297 : CFSG.LargeExtraspecial.AS35W.qp45W2Check () = true :=
-  Kernel.QP45W.qp45W2Check_true
 
 end Certificates

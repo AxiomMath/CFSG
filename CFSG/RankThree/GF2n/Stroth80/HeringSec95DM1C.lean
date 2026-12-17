@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec95DM1B
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec95DComm
 public import CFSG.RankThree.GF2n.Stroth80.Sec92SplitN
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -135,16 +136,6 @@ omit [Finite K] in
 theorem actW_one_one (y : (Fin 2 → Y₁) × (Fin 2 → Y₂)) :
     M1.actW (1 : Matrix (Fin 2) (Fin 2) K) (1 : Matrix (Fin 2) (Fin 2) K) y = y :=
   Prod.ext (M1.smulVec_one y.1) (M1.smulVec_one y.2)
-
-omit [Finite K] in
-theorem coe_inv_mul_SL (a : SL(2, K)) :
-    ((a⁻¹ : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) * (a : Matrix (Fin 2) (Fin 2) K) = 1 := by
-  rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one]
-
-omit [Finite K] in
-theorem coe_mul_inv_SL (a : SL(2, K)) :
-    (a : Matrix (Fin 2) (Fin 2) K) * ((a⁻¹ : SL(2, K)) : Matrix (Fin 2) (Fin 2) K) = 1 := by
-  rw [← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one]
 
 @[expose] def EqvAt (D : ModDesc95 hc t M₀ φ Y₁ Y₂)
     (f : (Fin 2 → Y₁) × (Fin 2 → Y₂) →ₗ[K] Matrix (Fin 2) (Fin 2) K) (g : G) : Prop :=

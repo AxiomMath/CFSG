@@ -45,7 +45,7 @@ theorem inL_mem : ∀ {L : List ℕ} {m : ℕ}, inL L m = true → m ∈ L
   | [], _, h => absurd h Bool.false_ne_true
   | x :: L, m, h => by
     change bIf(Nat.beq m x, true, inL L m) = true at h
-    rcases bIf_iff.1 h with ⟨h1, -⟩ | ⟨-, h2⟩
+    rcases CertificateChecks.MonsterExist.ShortKey.bRec_true.1 h with ⟨h1, -⟩ | ⟨-, h2⟩
     · rw [Nat.eq_of_beq_eq_true h1]
       exact List.mem_cons_self
     · exact List.mem_cons_of_mem x (inL_mem h2)
@@ -107,7 +107,7 @@ theorem tabRep_rhoK (hG : GensG G) {lab : ℕ} (hlab : lab < 3) :
   · exact ⟨c5, r5⟩
   · refine ⟨CFSG.KC.BfsPin.canonK_pcomp c4 c5, ?_⟩
     change TabRep (unpack 42 6 (pcomp 42 6 (mask 6) (G 4) (G 5))) (g₅ * g₆)
-    rw [← CFSG.KC.L34KSnd.comp_unpack' c4 c5]
+    rw [← KD.LQT.HO.comp_unp c4 c5]
     exact r4.comp r5
 
 theorem cjE_spec (hG : GensG G) (hy : yOK G Y = true) {t i lab t' j : ℕ}
@@ -115,7 +115,7 @@ theorem cjE_spec (hG : GensG G) (hy : yOK G Y = true) {t i lab t' j : ℕ}
     t < 64 ∧ i < 36 ∧ lab < 3 ∧ t' < 64 ∧ j < 36 ∧
       yPerm t' j * yPerm t i * (yPerm t' j)⁻¹ = rhoPerm lab := by
   unfold cjE at h
-  rw [strictB_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   simp only [bAnd_iff] at h
   obtain ⟨⟨hl, ht', hj⟩, ⟨ht, hi⟩, he⟩ := h
   have ht := Nat.blt_eq.mp ht
@@ -130,7 +130,7 @@ theorem cjE_spec (hG : GensG G) (hy : yOK G Y = true) {t i lab t' j : ℕ}
   have e := congrArg (unpack 42 6) (Nat.eq_of_beq_eq_true he)
   change unpack 42 6 (pcomp 42 6 (mask 6) (Y (64 * j + t')) (Y (64 * i + t))) =
     unpack 42 6 (pcomp 42 6 (mask 6) (rhoK G lab) (Y (64 * j + t'))) at e
-  rw [← CFSG.KC.L34KSnd.comp_unpack' cc cy, ← CFSG.KC.L34KSnd.comp_unpack' cr cc] at e
+  rw [← KD.LQT.HO.comp_unp cc cy, ← KD.LQT.HO.comp_unp cr cc] at e
   rw [(rc.comp ry).eq_iff (rr.comp rc)] at e
   rw [e, mul_inv_cancel_right]
 

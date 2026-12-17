@@ -18,9 +18,6 @@ variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ : Subgroup G} {t : G}
 
 abbrev NZ (T : Subgroup G) : Subgroup G := Subgroup.normalizer (quasithinOmegaOneCenter T : Set G)
 
-theorem Z_card (cx : Ctx15350 T Mc M V₁ V₂ t) : Nat.card (quasithinOmegaOneCenter T) = 2 :=
-  cx.hF.card_V₁
-
 theorem Mc_le_NZ (cx : Ctx15350 T Mc M V₁ V₂ t) : Mc ≤ NZ T := cx.hF.H_normalizes_V₁
 
 theorem NZ_le_Mc (cx : Ctx15350 T Mc M V₁ V₂ t) : NZ T ≤ Mc := by
@@ -50,14 +47,14 @@ theorem rho_apply_coe (cx : Ctx15350 T Mc M V₁ V₂ t) (n : NZ T)
       SecQuot (NZ T) (quasithinOmegaOneCenter T)) =
       secMk (NZ T) (quasithinOmegaOneCenter T) n * x *
         (secMk (NZ T) (quasithinOmegaOneCenter T) n)⁻¹ :=
-  conjAct_apply_coe' _ _ x
+  AutOn.coe_conjAct_apply _ _ x
 
 theorem mem_XStar_iff (cx : Ctx15350 T Mc M V₁ V₂ t) (B : Subgroup G)
     (a : MulAut ↥(tildeOf (quasithinOmegaOneCenter T) (UH153 T M V₁ Mc))) :
     a ∈ XStar153 T M V₁ Mc B ↔ ∃ n : NZ T, (n : G) ∈ B ∧ rho cx n = a := by
   show a ∈ autOn (tildeOf (quasithinOmegaOneCenter T) B)
     (tildeOf (quasithinOmegaOneCenter T) (UH153 T M V₁ Mc)) ↔ _
-  rw [mem_autOn_iff]
+  rw [AutOn.mem_autOn_iff]
   constructor
   · rintro ⟨s, hs, rfl⟩
     obtain ⟨n, hnB, hn⟩ := mem_secImg.1 hs
@@ -230,7 +227,7 @@ theorem sq_mem_UCT (cx : Ctx15350 T Mc M V₁ V₂ t) (h51 : Concl15351 cx) (h52
     · exact ⟨h.1, h.2.1, h.2.2⟩
     · exfalso
       obtain ⟨a, ha, b, hb, hne⟩ := h52
-      exact hne (B2F.isElemAbelian_comm hab ha hb)
+      exact hne (LocalAnalysis.RankThreeTheoremC.parity_comm hab ha hb)
   have hU4 : Nat.card ↥(autI hV (UH153 T M V₁ Mc)) = 4 := hK4.1
   have hle : autI hV (UH153 T M V₁ Mc) ≤ autI hV T := S153E.autI_U_le_T cx
   have hidx : ((autI hV (UH153 T M V₁ Mc)).subgroupOf (autI hV T)).index = 2 := by

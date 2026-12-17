@@ -49,37 +49,6 @@ theorem odd_sup_of_normal {H : Type} [Group H] [Finite H] (N N₀ : Subgroup H) 
   rw [← hmul, hcardN₀]
   exact Odd.mul hN₀ hodd_idx
 
-theorem oddCore_odd (H : Type) [Group H] [Finite H] : Odd (Nat.card (CFSG.oddCore H)) := by
-  set S : Set (Subgroup H) := {N | N.Normal ∧ Odd (Nat.card N)} with hS
-  have hbot : (⊥ : Subgroup H) ∈ S := ⟨inferInstance, by rw [Subgroup.card_bot]; exact odd_one⟩
-  have hbdd : BddAbove ((fun N : Subgroup H => Nat.card N) '' S) := by
-    refine ⟨Nat.card H, ?_⟩
-    rintro _ ⟨N, -, rfl⟩
-    exact Subgroup.card_le_card_group N
-  obtain ⟨N₀, hN₀S, hN₀max⟩ : ∃ N₀ ∈ S, ∀ N ∈ S, Nat.card N ≤ Nat.card N₀ := by
-    have hmem := Nat.sSup_mem (⟨_, ⟨⊥, hbot, rfl⟩⟩ : ((fun N : Subgroup H => Nat.card N) '' S).Nonempty)
-      hbdd
-    obtain ⟨N₀, hN₀S, hN₀c⟩ := hmem
-    refine ⟨N₀, hN₀S, fun N hN => ?_⟩
-    dsimp only at hN₀c
-    rw [hN₀c]
-    exact le_csSup hbdd ⟨N, hN, rfl⟩
-  have hN₀n : N₀.Normal := hN₀S.1
-  have hN₀o : Odd (Nat.card N₀) := hN₀S.2
-  have hall : ∀ N ∈ S, N ≤ N₀ := by
-    intro N hN
-    have hN' : N.Normal := hN.1
-    have hNo : Odd (Nat.card N) := hN.2
-    have hMS : N ⊔ N₀ ∈ S := ⟨inferInstance, odd_sup_of_normal N N₀ hNo hN₀o⟩
-    have hle : Nat.card ↥(N ⊔ N₀) ≤ Nat.card ↥N₀ := hN₀max _ hMS
-    have heq : N₀ = N ⊔ N₀ := Subgroup.eq_of_le_of_card_ge le_sup_right hle
-    rw [heq]
-    exact le_sup_left
-  have hsSup : sSup S = N₀ := le_antisymm (sSup_le hall) (le_sSup hN₀S)
-  show Odd (Nat.card ↥(sSup S))
-  rw [hsSup]
-  exact hN₀o
-
 theorem card_eq_quot_mul_oddCore (H : Type) [Group H] [Finite H] :
     Nat.card H = Nat.card (H ⧸ CFSG.oddCore H) * Nat.card (CFSG.oddCore H) := by
   rw [mul_comm, ← Subgroup.card_mul_index (CFSG.oddCore H)]
@@ -99,7 +68,7 @@ theorem inter_oddCore_eq_one {Q : Type} [Group Q] [Finite Q] {B J : Subgroup Q} 
       have h1 : (Subgroup.inclusion hBJ x.1 : ↥J) = Subgroup.inclusion hBJ y.1 :=
         congrArg Subtype.val hxy
       exact Subtype.ext (Subgroup.inclusion_injective hBJ h1)
-    exact Odd.of_dvd_nat (oddCore_odd ↥J) (card_dvd_of_injective f hinj)
+    exact Odd.of_dvd_nat (OddStandard.SmallF3.Omega.ff_odd_card_oddCore ↥J) (card_dvd_of_injective f hinj)
   have hK : K = ⊥ := odd_normal_eq_bot hS heven K hKodd
   have hbK : b ∈ K := hb
   rw [hK, Subgroup.mem_bot] at hbK

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F918Z4c1Sz
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -13,19 +14,6 @@ theorem odd_and_three_le_of_isSz {X : Type} [Group X] {n : ℕ} (h : CFSG.Quasit
     Odd n ∧ 3 ≤ n := by
   obtain ⟨-, a, ha, -, -, -, rfl, -⟩ := h
   exact ⟨⟨a, rfl⟩, by omega⟩
-
-theorem mem_sylow_of_mem_normalizer_of_mul_self {G : Type*} [Group G] (Q : Sylow 2 G) {x : G}
-    (hx : x ∈ normalizer ((Q : Subgroup G) : Set G)) (hx2 : x * x = 1) :
-    x ∈ (Q : Subgroup G) := by
-  have hx2' : x ^ 2 = 1 := by rw [pow_two]; exact hx2
-  have hP : CFSG.Open.IsElemAbelian 2 (Subgroup.zpowers x) :=
-    CFSG.Open.isElemAbelian_zpowers (p := 2) hx2'
-  have hxmem : x ∈ Subgroup.zpowers x ⊓ normalizer ((Q : Subgroup G) : Set G) :=
-    Subgroup.mem_inf.mpr ⟨Subgroup.mem_zpowers x, hx⟩
-  have key : Subgroup.zpowers x ⊓ normalizer ((Q : Subgroup G) : Set G) =
-      Subgroup.zpowers x ⊓ (Q : Subgroup G) := hP.isPGroup.inf_normalizer_sylow Q
-  rw [key] at hxmem
-  exact (Subgroup.mem_inf.mp hxmem).2
 
 theorem orderOf_mul_ne_two_pow_sub_one_of_mem_normalizer {G : Type*} [Group G] (Q : Sylow 2 G)
     {x y : G} (hx : x ∈ normalizer ((Q : Subgroup G) : Set G))

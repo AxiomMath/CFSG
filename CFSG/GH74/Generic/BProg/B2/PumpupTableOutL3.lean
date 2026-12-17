@@ -15,7 +15,6 @@ open Matrix Subgroup CFSG CFSG.LocalAnalysis.ComponentInitial CFSG.ComponentClas
   CFSG.ComponentClassification.Burgoyne.PSL CFSG.LocalAnalysis.ComponentInitial.LinearFlag
   CFSG.GH74.KGroups.L3Eps
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
-open CFSG.GH74.Generic.BProg.B2.PumpupTableOmega3 (omega3_equiv_psl2)
 open scoped MatrixGroups commutatorElement
 
 variable {F : Type} [Field F]
@@ -77,7 +76,7 @@ theorem lin_graph_centralizer_psl2 [Finite F] (hF : ringChar F ≠ 2) (h3 : Nat.
   set I := CatalogueBGraphForm.isometryGroup 3 F R with hI
   set Ω := ⁅I, I⁆ with hΩ
   have hq : CFSG.IsQuasisimple Ω := by
-    have hodd := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two F hF
+    have hodd := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic F hF
     have hQnd := CatalogueBLinearHigherB.polarBilin_matrixQuadraticForm_nondegenerate hF R hRsymm
     have hdim : Module.finrank F (Fin 3 → F) = 3 := Module.finrank_fin_fun F
     obtain ⟨d, ψ, e, -, -, -, hq0, -⟩ := orthogonal_three_derived hodd h3
@@ -149,7 +148,7 @@ theorem lin_graph_centralizer_psl2 [Finite F] (hF : ringChar F ≠ 2) (h3 : Nat.
       rw [MonoidHom.range_comp, Subgroup.range_subtype]
     have e1 : ↥ΩS ≃* ↥(ΩS.map (LinearFlag.proj 3 F)) :=
       (MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)
-    obtain ⟨e3⟩ := omega3_equiv_psl2 hF h3 R hRsymm
+    obtain ⟨e3⟩ := RankThree.PartTwo.Sec20.L3OddGroup.nonempty_commutator_isometryGroup_equiv_psl2 hF h3 R hRsymm
     exact ⟨e1.symm.trans (((ΩS.equivMapOfInjective _ SpecialLinearGroup.toGL_injective).trans
       (MulEquiv.subgroupCongr hmapΩ)).trans e3)⟩
 
@@ -197,7 +196,7 @@ theorem pumpupOut_l3 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h5 : 5 ≤ p ^ 
     have := hs.inv
     rw [← pow_two]
     exact orderOf_dvd_iff_pow_eq_one.mp (dvd_of_eq this)
-  have hst := stated_of_lieModel (Or.inl rfl) hH
+  have hst := HarrisLit.N36.statedClassicalModel_of_lieModel' (Or.inl rfl) hH
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := exists_projectiveSL_equiv hst
   have hpodd : Odd p := hp.odd_of_ne_two hp2
   have hFodd : Odd (Nat.card F) := by rw [hF]; exact hpodd.pow

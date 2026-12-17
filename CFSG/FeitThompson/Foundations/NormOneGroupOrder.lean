@@ -2,6 +2,8 @@ module
 
 public import CFSG.FeitThompson.Foundations.FrobeniusNormPrimeDegree
 public import CFSG.FeitThompson.Foundations.FiniteFieldUnitsCyclic
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Field.TransferInstance
 
 namespace CFSG.FeitThompson
 
@@ -13,15 +15,6 @@ set_option maxSynthPendingDepth 3
 open Finset
 
 variable {p q : ℕ} {F : Type*} [Field F]
-
-omit [Field F] in
-theorem sub_one_mul_geomSum (hp : 1 ≤ p) (q : ℕ) :
-    (p - 1) * ∑ i ∈ range q, p ^ i = p ^ q - 1 := by
-  have h1 : 1 ≤ p ^ q := Nat.one_le_pow _ _ hp
-  have h2 := mul_geom_sum (p : ℤ) q
-  have : ((p - 1 : ℕ) : ℤ) * ((∑ i ∈ range q, p ^ i : ℕ) : ℤ) = ((p ^ q - 1 : ℕ) : ℤ) := by
-    push_cast [hp, h1]; exact h2
-  exact_mod_cast this
 
 theorem exponent_ne_zero_of_natCard_eq_prime_pow (h : Nat.card F = p ^ q) : q ≠ 0 := by
   rintro rfl
@@ -37,7 +30,7 @@ theorem geomSum_pos_of_natCard_eq_prime_pow (hp : p.Prime) (h : Nat.card F = p ^
 
 theorem natCard_units_eq_sub_one_mul_geomSum (hp : p.Prime) (h : Nat.card F = p ^ q) :
     Nat.card Fˣ = (p - 1) * ∑ i ∈ range q, p ^ i := by
-  rw [Nat.card_units, h, sub_one_mul_geomSum hp.one_lt.le]
+  rw [Nat.card_units, h, sub_one_mul_geom hp.one_lt.le]
 
 noncomputable def normOneUnits (F : Type*) [Field F] : Subgroup Fˣ :=
   (Units.map (Algebra.norm (⊥ : Subfield F) (S := F))).ker
@@ -75,7 +68,7 @@ theorem natCard_normOneUnits_eq_div (hp : p.Prime) (h : Nat.card F = p ^ q) :
   rw [natCard_normOneUnits hp h, Nat.geomSum_eq hp.two_le]
 
 theorem isCyclic_normOneUnits (F : Type*) [Field F] [Finite F] : IsCyclic (normOneUnits F) :=
-  have : IsCyclic Fˣ := isCyclic_units_of_finite_field F
+  have : IsCyclic Fˣ := isCyclic_units_of_finite F
   Subgroup.isCyclic _
 
 theorem exists_generator_normOneUnits (hp : p.Prime) (h : Nat.card F = p ^ q) :

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.SmithC27Frattini
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -34,7 +37,7 @@ theorem inf_centralizer_K_isSylow (hs : StarHyp R K V) :
   have hn : (K ⊔ R) ⊓ Subgroup.centralizer (V : Set G) ≤
       Subgroup.normalizer ((K ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
     fun x hx => Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨hs.le_normalizer hx.1, A4.mem_normalizer_centralizer (hs.le_normalizer_V hx.1)⟩
+      ⟨hs.le_normalizer hx.1, RankThree.GF2n.mem_normalizer_centralizer (hs.le_normalizer_V hx.1)⟩
   have h1 := A4.isSylowTwoOf_inf_normal hs.centralizer_isSylow hN hn
   have e : pCoreOf 2 (K ⊔ R) ⊓ (K ⊓ Subgroup.centralizer (V : Set G)) = pCoreOf 2 K := by
     rw [← pCore_K_eq_inf hs, hs.pCore_eq_inf]
@@ -76,18 +79,18 @@ theorem pCore_autOn_le (hs : StarHyp R K V) {P : Subgroup G} (hPK : P ≤ K)
     intro x hx
     have hxK : x ∈ K := pCoreOf_le 2 K hx
     refine hmem.2 ⟨hO hx, hs.K_le_normalizer_V hxK, ?_⟩
-    rw [(conjAct_eq_one_iff' _).2 (hs.pCore_K_le_centralizer hx)]
+    rw [(a6br_conjAct_eq_one_iff _).2 (hs.pCore_K_le_centralizer hx)]
     exact A.one_mem
-  obtain ⟨T₀, hT₀, -⟩ := A4.exists_isSylowTwoOf_ge (bot_le : (⊥ : Subgroup G) ≤ Phat)
+  obtain ⟨T₀, hT₀, -⟩ := Loc442Q.exists_sylowTwo_ge (bot_le : (⊥ : Subgroup G) ≤ Phat)
     (IsPGroup.of_card (n := 0) (by simp))
   have hOT : pCoreOf 2 K ≤ T₀ := by
     have h1 : pCoreOf 2 K ≤ pCoreOf 2 Phat :=
       le_pCoreOf_of_le_normalizer 2 hOPh ((hPhP.trans hPK).trans (le_normalizer_pCoreOf 2 K))
         (pCoreOf_isPGroup 2 K)
-    exact h1.trans (B6.pCoreOf_two_le_of_isSylowTwoOf hT₀)
+    exact h1.trans (pCoreOf_le_of_isSylowTwoOf hT₀)
   have hT₀C : IsSylowTwoOf (T₀ ⊓ Subgroup.centralizer (V : Set G))
       (Phat ⊓ Subgroup.centralizer (V : Set G)) := by
-    have := A4.isSylowTwoOf_inf_normal hT₀ inf_le_left (le_normalizer_inf_centralizer' hPhN)
+    have := A4.isSylowTwoOf_inf_normal hT₀ inf_le_left (CFSG.le_normalizer_inf_centralizer' hPhN)
     rwa [← inf_assoc, inf_eq_left.2 hT₀.1] at this
   have hsylstar : IsSylowTwoOf (autOn T₀ V) (autOn Phat V) :=
     (isSylowTwoOf_iff_autOn hPhN hT₀.1 hT₀.2.1 hT₀C).1 hT₀
@@ -123,7 +126,7 @@ theorem pCore_autOn_le (hs : StarHyp R K V) {P : Subgroup G} (hPK : P ≤ K)
     have hz : (t : G)⁻¹ * x ∈ oTwoZIn K := by
       refine hs.inf_centralizer_le ⟨K.mul_mem (K.inv_mem (hPK (hPhP (hT₀.1 ht)))) (hPK hxP), ?_⟩
       have h2 : conjAct V (t⁻¹ * ⟨x, hxN⟩) = 1 := by rw [map_mul, map_inv, hte, inv_mul_cancel]
-      exact (conjAct_eq_one_iff' _).1 h2
+      exact (a6br_conjAct_eq_one_iff _).1 h2
     have hzT : (t : G)⁻¹ * x ∈ Subgroup.normalizer (T₀ : Set G) := by
       refine Subgroup.mem_normalizer_fintype fun s hs' => ?_
       have hc := commutator_mem_pCore_of_mem_oTwoZIn hz (hPK (hPhP (hT₀.1 hs')))
@@ -141,17 +144,6 @@ theorem pCore_autOn_le (hs : StarHyp R K V) {P : Subgroup G} (hPK : P ≤ K)
   rw [← hT₀A]
   exact autOn_mono' (hT₀O.trans hOO)
 
-omit [Finite G] in
-theorem mem_normalizer_normalizer {D : Subgroup G} {n : G}
-    (hn : n ∈ Subgroup.normalizer (D : Set G)) :
-    n ∈ Subgroup.normalizer ((Subgroup.normalizer (D : Set G) : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro m
-  refine ⟨fun hm => Subgroup.mul_mem _ (Subgroup.mul_mem _ hn hm) (Subgroup.inv_mem _ hn),
-    fun hm => ?_⟩
-  have := Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hn) hm) hn
-  simpa [mul_assoc] using this
-
 theorem pCore_inf_normalizer_D (h : Hyp27 H R M K) :
     pCoreOf 2 (K ⊓ Subgroup.normalizer ((R ⊓ K : Subgroup G) : Set G)) = R ⊓ K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -165,7 +157,7 @@ theorem pCore_inf_normalizer_D (h : Hyp27 H R M K) :
     have hnD : n ∈ Subgroup.normalizer ((R ⊓ K : Subgroup G) : Set G) :=
       Subgroup.inf_normalizer_le_normalizer_inf ⟨hn.2, hnK⟩
     have hnP : n ∈ Subgroup.normalizer (P : Set G) :=
-      Subgroup.inf_normalizer_le_normalizer_inf ⟨hnK, mem_normalizer_normalizer hnD⟩
+      Subgroup.inf_normalizer_le_normalizer_inf ⟨hnK, mem_normalizer_normalizer_of hnD⟩
     exact normalizer_le_normalizer_pCoreOf 2 P hnP
   · exact le_pCoreOf_of_le_normalizer 2 (le_inf inf_le_right Subgroup.le_normalizer)
       inf_le_right (h.isPGroup.to_le inf_le_left)
@@ -173,7 +165,7 @@ theorem pCore_inf_normalizer_D (h : Hyp27 H R M K) :
 theorem autOn_inf_normalizer_D (hs : StarHyp R K V) :
     autOn (K ⊓ Subgroup.normalizer ((R ⊓ K : Subgroup G) : Set G)) V =
       autOn K V ⊓ Subgroup.normalizer (autOn (R ⊓ K) V : Set (MulAut ↥V)) := by
-  refine le_antisymm (le_inf (autOn_mono' inf_le_left) (autOn_le_normalizer_autOn inf_le_right))
+  refine le_antisymm (le_inf (autOn_mono' inf_le_left) (H13.autOn_le_normalizer_82 inf_le_right))
     ?_
   have hsyl : IsSylowTwoOf ((R ⊓ K) ⊓ Subgroup.centralizer (V : Set G))
       (K ⊓ Subgroup.centralizer (V : Set G)) := by
@@ -194,7 +186,7 @@ theorem pCore_autOn_inf_normalizer_D (h : Hyp27 H R M K) (hs : StarHyp R K V) :
       inf_le_left ((pCore_K_le_D hs).trans hDP)
     rwa [pCore_inf_normalizer_D h] at h1
   · exact le_pCoreOf_of_le_normalizer 2 (autOn_mono' hDP)
-      (autOn_le_normalizer_autOn inf_le_right)
+      (H13.autOn_le_normalizer_82 inf_le_right)
       (isPGroup_autOn (h.isPGroup.to_le inf_le_left))
 
 end CFSG.Quasithin.SmithC27

@@ -48,23 +48,31 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonst
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.ThreeGroupCentralizer
 public import CFSG.RankThree.PartTwo.Sec6.Item612
 public import CFSG.RankThree.S4Free.SuzukiEight
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Recognition.PresentedWords
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.YGroups.DCE.B433Check
-public import Certificates.Certificate2201
-public import Certificates.Certificate2202
 public import Certificates.Certificate2326
 public import Certificates.Certificate43
-public import Certificates.Certificate8026Base
 public import Certificates.Certificate8166
 public import Certificates.Certificate8169
 public import Certificates.Certificate9124
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import Certificates.Kernel.Sporadic.ONL37.Glue
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.Sporadic.Schreier.M22
+public meta import CFSG.Sporadic.Schreier.M22
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+public import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -83,9 +91,6 @@ section Fix
 
 set_option linter.unusedSectionVars false
 
-theorem LSub_zero_fix {k : ℕ} (hk : k < 9) : ∃ w : Fin nPts, ∀ t ∈ LSubK 0 k, phiJ t • w = w :=
-  Certificates.certificate148000 k hk
-
 theorem card_LSub_zero_map {k : ℕ} (hk : k < 9) :
     Nat.card ((LSubK 0 k).map phiJ) = 1876896 := by
   have := isSimpleGroup_LSub (j := 0) (by norm_num) hk
@@ -97,30 +102,10 @@ theorem card_LSub_zero_map {k : ℕ} (hk : k < 9) :
   rw [Nat.card_zpowers, orderOf_zG', card_LSub (by norm_num) hk] at h1
   norm_num at h1
 
-theorem isPerfect_of_isSimpleGroup' {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (h : ∃ a b : Q, a * b ≠ b * a) : Group.IsPerfect Q := by
-  refine ⟨?_⟩
-  rcases (Subgroup.commutator_normal (⊤ : Subgroup Q) ⊤).eq_bot_or_eq_top with hb | ht
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    have hm : ⁅a, b⁆ ∈ commutator Q :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [commutator_def, hb, Subgroup.mem_bot] at hm
-    exact hab (commutatorElement_eq_one_iff_mul_comm.1 hm)
-  · rw [commutator_def]
-    exact ht
-
-theorem exists_noncomm_of_card' {Q : Type*} [Group Q] [Finite Q] [IsSimpleGroup Q]
-    (hc : ¬ (Nat.card Q).Prime) : ∃ a b : Q, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  let _ : CommGroup Q := { ‹Group Q› with mul_comm := fun a b => h a b }
-  exact hc (IsSimpleGroup.prime_card (α := Q))
-
 theorem isPerfect_LSub_zero {k : ℕ} (hk : k < 9) : Group.IsPerfect (LSubK 0 k) := by
   have := isSimpleGroup_LSub (j := 0) (by norm_num) hk
-  apply isPerfect_of_isSimpleGroup'
-  apply exists_noncomm_of_card'
+  apply Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup
+  apply Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card
   rw [card_LSub (by norm_num) hk]
   norm_num
 
@@ -129,7 +114,7 @@ theorem le_normalizer_or_eq_top_LSub_zero {k : ℕ} (hk : k < 9) {Y : Subgroup G
     (hY : LSubK 0 k ≤ Y) :
     Y ≤ Subgroup.normalizer (LSubK 0 k : Set GM) ∨ Y = ⊤ := by
   have := isPerfect_LSub_zero hk
-  obtain ⟨w, hw⟩ := LSub_zero_fix hk
+  obtain ⟨w, hw⟩ := CertificateChecks.KernelSpor.ONL37.l37_fix hk
   exact le_normalizer_or_eq_top_of_vec (T := LSubK 0 k) (w := w) hw (card_LSub_zero_map hk) hY
 
 

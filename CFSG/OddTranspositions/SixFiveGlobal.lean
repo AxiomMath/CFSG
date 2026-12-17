@@ -5,6 +5,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Timmesfeld.Basic
 public import CFSG.Timmesfeld.Bridge.Asc72Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -16,18 +17,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {D : Set G}
 
 omit [Finite G] in
-theorem map_conj_eq_self {Q : Subgroup G} (hQ : Q.Normal) (g : G) :
-    Q.map (MulAut.conj g).toMonoidHom = Q := by
-  apply le_antisymm
-  · rintro x ⟨q, hq, rfl⟩
-    simpa using hQ.conj_mem q hq g
-  · intro x hx
-    refine ⟨g⁻¹ * x * g, ?_, ?_⟩
-    · simpa using hQ.conj_mem x hx g⁻¹
-    · change g * (g⁻¹ * x * g) * g⁻¹ = x
-      group
-
-omit [Finite G] in
 theorem commutator_zpowers_le_of_normal {Q : Subgroup G} (hQ : Q.Normal) (u : G) :
     ⁅Q, Subgroup.zpowers u⁆ ≤ Q :=
   (Subgroup.le_normalizer_iff_commutator_le_left (H := Subgroup.zpowers u) (K := Q)).1
@@ -37,7 +26,7 @@ omit [Finite G] in
 theorem commutator_zpowers_conj {Q : Subgroup G} (hQ : Q.Normal) (u g : G) :
     ⁅Q, Subgroup.zpowers (g * u * g⁻¹)⁆ =
       (⁅Q, Subgroup.zpowers u⁆).map (MulAut.conj g).toMonoidHom := by
-  rw [Subgroup.map_commutator, map_conj_eq_self hQ, MonoidHom.map_zpowers]
+  rw [Subgroup.map_commutator, GroupTheory.ThreeTranspositions.map_conj_eq_of_normal hQ, MonoidHom.map_zpowers]
   rfl
 
 omit [Finite G] in

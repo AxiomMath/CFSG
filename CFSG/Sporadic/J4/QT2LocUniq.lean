@@ -3,8 +3,8 @@ module
 
 public import CFSG.Sporadic.J4.QT2LocUniqBase
 
-public import CFSG.Sporadic.J4.QT2LocUniqCheck
 public import CFSG.Sporadic.J4.QT2LocProof
+import Certificates.Kernel.J4Q.C4010
 
 public section
 
@@ -17,7 +17,7 @@ theorem card_inter_le
     (hF : J4Facts) {g : J} (hg : g ∉ Hj) :
     {x : J | x ∈ Eg uJ 11 ∧ g⁻¹ * x * g ∈ Eg uJ 11}.ncard ≤ 8 := by
   have hM := hF.mat
-  obtain ⟨ℓ, hℓ, h, hh, h', hh', rfl⟩ := exists_rep hF g
+  obtain ⟨ℓ, hℓ, h, hh, h', hh', rfl⟩ := J4Facts.cosets hF g
   have hℓ0 : ℓ ≠ 0 := by
     rintro rfl
     apply hg
@@ -47,7 +47,7 @@ theorem card_inter_le
       have hc0 : c ≠ 0 := by
         rintro rfl
         exact h1 (by rw [hc, eta_zero])
-      rcases mask_cover c hcl with h0 | hT | hZ
+      rcases CertificateChecks.KernelJ4Q.c4010 c hcl with h0 | hT | hZ
       · exact absurd h0 hc0
       · exfalso
         have hxT : h⁻¹ * x * h ∈ tSet := ⟨c, hT, hc⟩

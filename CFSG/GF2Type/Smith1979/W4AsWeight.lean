@@ -5,7 +5,6 @@ public import CFSG.LargeExtraspecial.S5Odd
 public import CFSG.LargeExtraspecial.S12Basic
 public import CFSG.GF2Type.Aschbacher1976Full.HSGL3
 public import CFSG.ClassicalGroups.Orthogonal.ProjectiveSimple
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S2Basic
 public import CFSG.LargeExtraspecial.S5Defs
 public import CFSG.LocalAnalysis.ComponentClassification.BlockTwoProductAction
@@ -52,7 +51,7 @@ theorem card_dvd_three {g : G} (H : S4.Hyp4 S g) (Cn : S4.Cons311 S g) (hw : S.w
     rw [Cn.card_Lbar, hw]
     norm_num
   have hcomm : ∀ a b : S.Lbar g, a * b = b * a := fun a b =>
-    Subtype.ext (S4.Lbar_comm S H.conj_mem a.2 b.2)
+    Subtype.ext (Setting.Lbar_comm S H.conj_mem a.2 b.2)
   have hsq : ∀ a : S.Lbar g, a * a = 1 := fun a =>
     Subtype.ext (S4.mul_self_of_mem_Lbar S H.conj_mem a.2)
   let ψ : X →* MulAut (S.Lbar g) :=

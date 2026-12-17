@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.PlaneStruct
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.CenterCard
 import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.PlaneInT
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -94,17 +95,6 @@ theorem spx_exists_elemAbelian_sq_le_centralizer {p : ℕ} [Fact p.Prime] {G : T
     refine ⟨E, hET, ⟨?_, fun e he => hexp e (hET he)⟩, hcardE, hEC⟩
     exact IsPGroup.isMulCommutative_of_card_eq_prime_sq hcardE
 
-theorem spx_exists_mul_of_sup_eq {G : Type*} [Group G] {T Z S : Subgroup G}
-    (hcomm : ∀ z ∈ Z, ∀ t ∈ T, z * t = t * z) (hsup : T ⊔ Z = S) :
-    ∀ s ∈ S, ∃ t ∈ T, ∃ z ∈ Z, s = t * z := by
-  have hrange := MonoidHom.noncommCoprod_range T.subtype Z.subtype
-    (fun a b => (hcomm b b.2 a a.2).symm)
-  rw [Subgroup.range_subtype, Subgroup.range_subtype] at hrange
-  intro s hs
-  rw [← hsup, ← hrange] at hs
-  obtain ⟨⟨a, b⟩, rfl⟩ := hs
-  exact ⟨a, a.2, b, b.2, rfl⟩
-
 theorem spx_commutator_le_left {G : Type*} [Group G] {T Z P : Subgroup G} [IsMulCommutative Z]
     (hcomm : ∀ z ∈ Z, ∀ t ∈ T, z * t = t * z) (hsup : T ⊔ Z = P) : ⁅P, P⁆ ≤ T := by
   rw [Subgroup.commutator_le]
@@ -182,7 +172,7 @@ theorem spx_three_le_pRank_of_decomp {p : ℕ} [Fact p.Prime] {G : Type*} [Group
     rw [Set.mem_singleton_iff] at hh
     subst hh
     exact (hxP _ hy).symm
-  exact plane_add_le_pRank hp hEel hXel hEcard hXcard hcommEX hdisj hEH hXH
+  exact Generic49U3.add_le_pRank_local hp hEel hXel hEcard hXcard hcommEX hdisj hEH hXH
 
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M : Subgroup G} {x : G}

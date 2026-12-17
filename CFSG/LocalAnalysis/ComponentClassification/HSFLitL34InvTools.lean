@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Lemma551
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -37,13 +39,6 @@ theorem mem_centralizer_of_mem_coreActionKernel {K : Subgroup G} (hperf : ⁅K, 
   have h5 : ⁅k, b⁆ ∈ ⁅K, B⁆ := commutator_mem_commutator hk (mem_zpowers b)
   rw [h4, mem_bot, commutatorElement_eq_one_iff_mul_comm] at h5
   exact h5
-
-theorem eq_pow_mul_self_of_odd {y : G} (hy : Odd (orderOf y)) :
-    ∃ m : ℕ, y = (y * y) ^ m := by
-  obtain ⟨k, hk⟩ := hy
-  refine ⟨k + 1, ?_⟩
-  rw [← pow_two, ← pow_mul, show 2 * (k + 1) = orderOf y + 1 by omega, pow_succ,
-    pow_orderOf_eq_one, one_mul]
 
 theorem exists_decomp [Finite G] {K : Subgroup G} (hperf : ⁅K, K⁆ = K)
     (hO : ∀ x ∈ oddIn K, ∀ k ∈ K, x * k = k * x)
@@ -123,7 +118,7 @@ theorem conj_eq_of_decomp {K : Subgroup G}
       conv_lhs => rw [← hsz]
       group
     rw [e]
-    exact conj_mem_centralizer hs hz₁c
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hs hz₁c
 
 theorem false_of_decomp_mul {K : Subgroup G} {t z₀ z₁ s : G}
     (houter : ∀ j ∈ K, j⁻¹ * t ∉ coreActionKernel K) (hz₁ : z₁ ∈ K)
@@ -134,7 +129,7 @@ theorem false_of_decomp_mul {K : Subgroup G} {t z₀ z₁ s : G}
   have ha : y⁻¹ * (t * z₀) ∈ centralizer (K : Set G) := by
     have e : y⁻¹ * (t * z₀) = s * (z₁⁻¹ * z₀) * s⁻¹ := by rw [hy, ← hsz]; group
     rw [e]
-    exact conj_mem_centralizer hs hz₁c
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hs hz₁c
   set w := (y⁻¹ * (t * z₀)) * (z₁⁻¹ * z₀)⁻¹ with hw
   have hwC : w ∈ centralizer (K : Set G) := mul_mem ha (inv_mem hz₁c)
   apply houter (y * z₁⁻¹) (mul_mem hyK (inv_mem hz₁))

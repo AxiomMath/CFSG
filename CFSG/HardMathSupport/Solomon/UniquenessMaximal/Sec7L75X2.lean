@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7L75Ctx
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7ToolsA
 public import CFSG.LocalAnalysis.GLTheoremB.LayerTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,48 +15,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB
 section Components
 
 variable {Q : Type*} [Group Q]
-
-private theorem isSubnormal_top_of_normal' {F : Subgroup Q} (hF : F.Normal) : IsSubnormal F ⊤ :=
-  IsSubnormal.step le_top (hF.subgroupOf ⊤) (IsSubnormal.refl ⊤)
-
-theorem isSubnormal_sup_three_components [Finite Q] {X₁ X₂ X₃ : Subgroup Q}
-    (h₁ : IsComponentOf X₁ ⊤) (h₂ : IsComponentOf X₂ ⊤) (h₃ : IsComponentOf X₃ ⊤) :
-    IsSubnormal (X₁ ⊔ X₂ ⊔ X₃) ⊤ := by
-  have hAE : X₁ ⊔ X₂ ⊔ X₃ ≤ CFSG.ComponentClassification.Layer.subgroup Q :=
-    sup_le (sup_le (CFSG.ComponentClassification.Layer.component_le h₁)
-      (CFSG.ComponentClassification.Layer.component_le h₂))
-      (CFSG.ComponentClassification.Layer.component_le h₃)
-  have hEN : CFSG.ComponentClassification.Layer.subgroup Q ≤
-      Subgroup.normalizer ((X₁ ⊔ X₂ ⊔ X₃ : Subgroup Q) : Set Q) := by
-    refine sSup_le fun K hK => ?_
-    by_cases hKX : K = X₁ ∨ K = X₂ ∨ K = X₃
-    · have : K ≤ X₁ ⊔ X₂ ⊔ X₃ := by
-        rcases hKX with h | h | h <;> rw [h]
-        · exact le_sup_left.trans le_sup_left
-        · exact le_sup_right.trans le_sup_left
-        · exact le_sup_right
-      exact this.trans Subgroup.le_normalizer
-    · push Not at hKX
-      obtain ⟨n1, n2, n3⟩ := hKX
-      refine le_trans ?_ (Subgroup.centralizer_le_normalizer ((X₁ ⊔ X₂ ⊔ X₃ : Subgroup Q) : Set Q))
-      refine Subgroup.le_centralizer_iff.2 (sup_le (sup_le ?_ ?_) ?_)
-      · exact Subgroup.commutator_eq_bot_iff_le_centralizer.1
-          (CFSG.ComponentClassification.LocalComponents.commute_of_ne X₁ K h₁ hK (Ne.symm n1))
-      · exact Subgroup.commutator_eq_bot_iff_le_centralizer.1
-          (CFSG.ComponentClassification.LocalComponents.commute_of_ne X₂ K h₂ hK (Ne.symm n2))
-      · exact Subgroup.commutator_eq_bot_iff_le_centralizer.1
-          (CFSG.ComponentClassification.LocalComponents.commute_of_ne X₃ K h₃ hK (Ne.symm n3))
-  have hEA : IsSubnormal (X₁ ⊔ X₂ ⊔ X₃) (CFSG.ComponentClassification.Layer.subgroup Q) :=
-    IsSubnormal.step hAE ((Subgroup.normal_subgroupOf_iff_le_normalizer hAE).2 hEN)
-      (IsSubnormal.refl _)
-  exact isSubnormal_trans' hEA
-    (isSubnormal_top_of_normal' (CFSG.ComponentClassification.Layer.normal Q))
-
-theorem centralizer_zpowers_eq_singleton (y : Q) :
-    Subgroup.centralizer ((Subgroup.zpowers y : Subgroup Q) : Set Q) =
-      Subgroup.centralizer ({y} : Set Q) := by
-  rw [Subgroup.zpowers_eq_closure]
-  exact Subgroup.centralizer_closure _
 
 end Components
 
@@ -70,10 +30,6 @@ theorem exists_mem_of_mem_barX {N A : Subgroup G} {b : ↥N ⧸ GLAPPrimeCore 3 
     (hb : b ∈ barX 3 N A) : ∃ (a : G) (ha : a ∈ N), a ∈ A ∧ b = mkN N a ha := by
   obtain ⟨⟨a, ha⟩, hmem, h⟩ := Subgroup.mem_map.1 hb
   exact ⟨a, ha, Subgroup.mem_subgroupOf.1 hmem, h.symm⟩
-
-theorem barX_sup {N A B : Subgroup G} (hA : A ≤ N) (hB : B ≤ N) :
-    barX 3 N (A ⊔ B) = barX 3 N A ⊔ barX 3 N B := by
-  simp only [barX, Subgroup.subgroupOf_sup hA hB, Subgroup.map_sup]
 
 private theorem mkN_mul' {N : Subgroup G} {a b : G} (ha : a ∈ N) (hb : b ∈ N) :
     mkN N (a * b) (N.mul_mem ha hb) = mkN N a ha * mkN N b hb := rfl
@@ -133,23 +89,14 @@ private theorem barX_zpowers {N : Subgroup G} {x : G} (hx : x ∈ N) :
       (Subgroup.zpow_mem_zpowers x k)
     rwa [mkN_zpow'] at this
 
-private theorem isPGroup_zpowers_three {x : G} (hx3 : x ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers x) := by
-  have hdvd : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one hx3
-  rcases (Nat.dvd_prime Nat.prime_three).1 hdvd with h | h
-  · refine IsPGroup.of_card (n := 0) ?_
-    rw [Nat.card_zpowers, h]; rfl
-  · refine IsPGroup.of_card (n := 1) ?_
-    rw [Nat.card_zpowers, h]; rfl
-
 variable [Finite G] in
 theorem centralizer_mkN_singleton {N : Subgroup G} {x : G} (hx : x ∈ N) (hx3 : x ^ 3 = 1) :
     Subgroup.centralizer ({mkN N x hx} : Set (↥N ⧸ GLAPPrimeCore 3 ↥N)) =
       barX 3 N (N ⊓ Subgroup.centralizer ({x} : Set G)) := by
   have hle : Subgroup.zpowers x ≤ N := (Subgroup.zpowers_le).2 hx
-  have h := centralizer_barX_eq Nat.prime_three hle (isPGroup_zpowers_three hx3)
-  rw [barX_zpowers hx, centralizer_zpowers_eq_singleton (mkN N x hx),
-    centralizer_zpowers_eq_singleton x] at h
+  have h := centralizer_barX_eq Nat.prime_three hle (isPGroup_three_zpowers hx3)
+  rw [barX_zpowers hx, centralizer_zpowers_om (mkN N x hx),
+    centralizer_zpowers_om x] at h
   exact h
 
 end Quotient

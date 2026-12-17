@@ -17,13 +17,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner equivalence)
 open CFSG.ComponentClassification.UnbalancedCatalog
   (large_Ree_model_field_outer_group_and_inner_involutions)
 
-theorem outer_isCyclic_of_ker_eq_inner {C F : Type*} [Group C] [Group F] [IsCyclic F]
-    (Θ : MulAut C →* F) (hker : Θ.ker = inner C) : IsCyclic (Outer C) :=
-  isCyclic_of_injective ((QuotientGroup.kerLift Θ).comp
-      (QuotientGroup.quotientMulEquivOfEq hker.symm).toMonoidHom)
-    ((QuotientGroup.kerLift_injective Θ).comp
-      (QuotientGroup.quotientMulEquivOfEq hker.symm).injective)
-
 theorem outer_isCyclic_of_even_G2_model
     {S : Type} [Group S] {f : ℕ} (hf : 2 ≤ f)
     (h : ChevalleyExceptionalModel S .G2 2 f) : IsCyclic (Outer S) := by

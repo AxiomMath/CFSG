@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.O633Defs
 public import CFSG.LocalAnalysis.UniquenessCase.UC6C636a
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -22,7 +23,7 @@ variable (m : Mz614 Dat)
 
 theorem normalizer_Z_le_normalizer_L : normalizer (m.Z : Set G) ≤ normalizer (m.L : Set G) := by
   intro n hn
-  exact mem_normalizer_Opp_uc6 (mem_normalizer_inftyOf_uc6 (mem_normalizer_centralizer_uc6 hn)) m.r
+  exact mem_normalizer_Opp_uc6 (mem_normalizer_inftyOf_uc6 (mem_normalizer_centralizer_of_mem_normalizer hn)) m.r
 
 theorem commutator_L_eq (hq : CFSG.Open.IsQuasisimple ↥m.L) : ⁅m.L, m.L⁆ = m.L := by
   have h := Subgroup.map_commutator (⊤ : Subgroup ↥m.L) ⊤ m.L.subtype
@@ -36,7 +37,7 @@ theorem commutator_L_eq (hq : CFSG.Open.IsQuasisimple ↥m.L) : ⁅m.L, m.L⁆ =
 theorem OL_le_centralizer (hq : CFSG.Open.IsQuasisimple ↥m.L) (hr : m.r ∣ Nat.card ↥m.L) :
     m.OL ≤ centralizer (m.L : Set G) := by
   have : Fact m.r.Prime := ⟨m.hr⟩
-  rcases normal_dichotomy_uc6 hq (CFSG.pPrimeCore m.r ↥m.L) with hc | htop
+  rcases AGLEmbedding.le_center_or_eq_top_of_normal_quasisimple hq (CFSG.pPrimeCore m.r ↥m.L) with hc | htop
   · intro x hx
     obtain ⟨p, hp, rfl⟩ := hx
     rw [mem_centralizer_iff]

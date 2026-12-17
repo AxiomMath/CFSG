@@ -188,7 +188,7 @@ theorem commute_pairClassEnd (hq : ℓ ^ f = 2) {X : Module.End L (RootModule Ta
   have hterm : ∀ x : Kˣ, Commute X (xOp Tag.E6 L 4 ((x : K) : L) *
       xOp Tag.E6 L 2 (((x : K) : L) ^ 2)) := by
     intro x
-    have := hX _ (orbitX_mem_orbitGroup D hO (x : K))
+    have := hX _ (HardMathSupport.Dickson.Sec6.Up34Chev2.orbitX_mem_orbitGroup' D hO (x : K))
     rwa [orbitX_pair (L := L) (ℓ := 2) hf, Units.val_mul, coe_xUnit, coe_xUnit, hq] at this
   exact commute_pairClassEnd_of_terms (Subfield.subtype K) hKc hterm r hr
 
@@ -208,7 +208,7 @@ theorem commute_pairClassEnd_neg (hq : ℓ ^ f = 2)
   have hterm : ∀ x : Kˣ, Commute X (yOp Tag.E6 L 4 ((x : K) : L) *
       yOp Tag.E6 L 2 (((x : K) : L) ^ 2)) := by
     intro x
-    have := hX _ (orbitY_mem_orbitGroup D hO (x : K))
+    have := hX _ (HardMathSupport.Dickson.Sec6.Up34Chev2.orbitY_mem_orbitGroup' D hO (x : K))
     rwa [orbitY_pair (L := L) (ℓ := 2) hf, Units.val_mul, coe_yUnit, coe_yUnit, hq] at this
   exact commute_pairClassEnd_neg_of_terms (Subfield.subtype K) hKc hterm r hr
 
@@ -226,8 +226,8 @@ theorem commute_of_two (hq : ℓ ^ f = 2) {X : Module.End L (RootModule Tag.E6 L
     have h1 : GenFixedRootDatum.orbitCard ({Pi.single i 1} : Set (Fin Tag.E6.rank → ℤ)) = 1 :=
       Set.ncard_singleton _
     have hr := orbitRoot_single hf hO rfl
-    have hx := hX _ (orbitX_mem_orbitGroup D hO 1)
-    have hy := hX _ (orbitY_mem_orbitGroup D hO 1)
+    have hx := hX _ (HardMathSupport.Dickson.Sec6.Up34Chev2.orbitX_mem_orbitGroup' D hO 1)
+    have hy := hX _ (HardMathSupport.Dickson.Sec6.Up34Chev2.orbitY_mem_orbitGroup' D hO 1)
     rw [orbitX_eq_xUnit D h1 hr, coe_xUnit] at hx
     rw [orbitY_eq_yUnit D h1 hr, coe_yUnit] at hy
     exact ⟨by simpa using hx, by simpa using hy⟩

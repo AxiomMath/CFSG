@@ -145,7 +145,7 @@ theorem false_of_moved_sl2_block {K Q B E : Subgroup G} {a x : G}
     exact (Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp this).2).symm
   have hSO : Q ⊓ B ≤ pCoreOf 2 D := le_pCoreOf_of_le_normalizer 2 hSD hDN hS.isPGroup
   have hDsub : IsSubnormal D (K ⊓ Subgroup.centralizer ({a} : Set G)) := by
-    have h := A4.subnormal_inf_right (IsBlock2.isSubnormal hB)
+    have h := A3.subnormal_inf_right (IsBlock2.isSubnormal hB)
       (L := K ⊓ Subgroup.centralizer ({a} : Set G)) inf_le_left
     rwa [show B ⊓ (K ⊓ Subgroup.centralizer ({a} : Set G)) = D by
       rw [hD, ← inf_assoc, inf_eq_left.mpr hBK]] at h
@@ -154,7 +154,7 @@ theorem false_of_moved_sl2_block {K Q B E : Subgroup G} {a x : G}
     conj_mul_inv_mem_pCoreOf_of_sylow hcard hm α hαs hαk hxB hx3 hS
       (fun s hs => hRxB s (hSR hs))
   have hU' := mul_inv_mem_blockZ_of_card hBs hxB hB'
-    (fun u hu => hRxE u (hOB ((C1.blockU_le_blockQ hBs) hu))) hE4
+    (fun u hu => hRxE u (hOB ((H13.Ch4.G2Ru.blockU_le_blockQ hBs) hu))) hE4
     (sixteen_mul_card_blockZ_le hBt)
   exact hxC (centralizes_of_trivial hBs hx3 hB' hU')
 
@@ -178,7 +178,7 @@ theorem false_of_moved_block {K Q L B : Subgroup G} {a x : G}
   set Ka : Subgroup G := K ⊓ Subgroup.centralizer ({a} : Set G) with hKa
   have hKaK : Ka ≤ K := inf_le_left
   have hOKa : pCoreOf 2 K ≤ Ka := le_inf (pCoreOf_le 2 K) (hOQ.trans hQa)
-  have hKac : CharTwo Ka := charTwo_of_pCoreOf_le hK hOKa hKaK
+  have hKac : CharTwo Ka := E217R4.charTwo_of_le hK hOKa hKaK
   have hOO : pCoreOf 2 K ≤ pCoreOf 2 Ka :=
     le_pCoreOf_of_le_normalizer 2 hOKa (hKaK.trans (le_normalizer_pCoreOf 2 K))
       (pCoreOf_isPGroup 2 K)
@@ -228,7 +228,7 @@ theorem exists_fpf_not_centralizing {L B : Subgroup G} (hs : IsShort2 L) (h3 : I
       ¬ ∀ b ∈ B, x * b * x⁻¹ = b := by
   classical
   obtain ⟨hQU, hU4, -, hUcomm, -, -, c, hcL, hc3, hcN, hfpf, hLeq⟩ := hs.alt3_structure h3
-  have hUL : blockU L ≤ L := (C1.blockU_le_blockQ hs).trans (C1.blockQ_le L)
+  have hUL : blockU L ≤ L := (H13.Ch4.G2Ru.blockU_le_blockQ hs).trans (Setup.Campbell.blockQ_le_self L)
   have hc3' : c ^ 3 = 1 := by rw [← hc3]; exact pow_orderOf_eq_one c
   have hcU : ∀ u ∈ blockU L, c * u * c⁻¹ ∈ blockU L := fun u hu =>
     (Subgroup.mem_normalizer_iff.mp hcN u).mp hu
@@ -346,11 +346,11 @@ theorem isBlock2_of_isBlock2_centralizer
     have hQa : Q ≤ Subgroup.centralizer ({a} : Set G) := fun q hq =>
       Subgroup.mem_centralizer_singleton_iff.mpr (haZ q hq).symm
     have hKac : CharTwo Ka :=
-      charTwo_of_pCoreOf_le hK (le_inf (pCoreOf_le 2 K) (hOQ.trans hQa)) inf_le_left
+      E217R4.charTwo_of_le hK (le_inf (pCoreOf_le 2 K) (hOQ.trans hQa)) inf_le_left
     have hBKa : B ≤ Ka := le_inf hBK fun b hb =>
       Subgroup.mem_centralizer_singleton_iff.mpr (haB b hb).symm
-    have hBb : IsBlock2 Ka B := ⟨hB𝔊.2.1.1, hBKa, (isSubnormal_iff_subgroupOf hBKa).mp
-      (A4.subnormal_of_le_of_le (IsBlock2.isSubnormal hB𝔊.2.1) hBKa inf_le_left)⟩
+    have hBb : IsBlock2 Ka B := ⟨hB𝔊.2.1.1, hBKa, (IsSubnormal.iff_subgroupOf hBKa).mp
+      (A3.subnormal_of_le_of_le (IsBlock2.isSubnormal hB𝔊.2.1) hBKa inf_le_left)⟩
     by_cases hLBeq : L = B
     · rw [hLBeq]; exact hB𝔊.2.1
     · exfalso

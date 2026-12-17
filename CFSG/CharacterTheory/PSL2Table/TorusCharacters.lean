@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.PSL2Table.Tori
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -13,7 +14,7 @@ open scoped MatrixGroups
 variable {F : Type} [Field F]
 
 theorem diag_neg (a : Fˣ) : diag (-a) = -diag a := by
-  apply SL_ext
+  apply SL_ext_entries
   · rw [neg_apply_SL]
     simp
   · rw [neg_apply_SL]
@@ -99,29 +100,21 @@ theorem card_sq_eq_one_splitTorus [Fintype F] [DecidableEq F] (hF : ringChar F �
       rw [ha, mk_diag_eq_one_iff, h]
     · exact (hm ⟨a, by rw [← sq, h]⟩).elim
 
-theorem isSquare_mul_of_not_isSquare [Fintype F] [DecidableEq F]
-    {a b : F} (ha : ¬ IsSquare a) (hb : ¬ IsSquare b) : IsSquare (a * b) := by
-  have ha0 : a ≠ 0 := ne_zero_of_not_isSquare ha
-  have hb0 : b ≠ 0 := ne_zero_of_not_isSquare hb
-  rw [← quadraticChar_one_iff_isSquare (mul_ne_zero ha0 hb0), map_mul,
-    quadraticChar_neg_one_iff_not_isSquare.mpr ha, quadraticChar_neg_one_iff_not_isSquare.mpr hb]
-  norm_num
-
 theorem sq_mk_eq_one_iff_of_nonsplit (hF : ringChar F ≠ 2) {ν : F} (hν0 : ν ≠ 0) {C : SL(2, F)}
     (hC : C ∈ nonsplitSL ν) (hy : (C : Matrix (Fin 2) (Fin 2) F) 1 0 ≠ 0) :
     (mk C) ^ 2 = 1 ↔ (C : Matrix (Fin 2) (Fin 2) F) 0 0 = 0 := by
   have h2 := Ring.two_ne_zero hF
   obtain ⟨h1, h2'⟩ := hC
-  have hdet := det_entries C
+  have hdet := det_two C
   rw [h1, h2'] at hdet
   set x := (C : Matrix (Fin 2) (Fin 2) F) 0 0
   set y := (C : Matrix (Fin 2) (Fin 2) F) 1 0
   rw [sq, ← map_mul, mk_eq_one_iff]
   have e00 : ((C * C : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 0 0 = x ^ 2 + ν * y ^ 2 := by
-    rw [mul_apply_SL, h2']
+    rw [sl_mul_apply, h2']
     ring
   have e10 : ((C * C : SL(2, F)) : Matrix (Fin 2) (Fin 2) F) 1 0 = 2 * x * y := by
-    rw [mul_apply_SL, h1]
+    rw [sl_mul_apply, h1]
     ring
   constructor
   · rintro (h | h)
@@ -142,11 +135,11 @@ theorem sq_mk_eq_one_iff_of_nonsplit (hF : ringChar F ≠ 2) {ν : F} (hν0 : ν
   · intro hx
     right
     rw [hx] at hdet
-    apply SL_ext
+    apply SL_ext_entries
     · rw [e00, neg_apply_SL, hx]
       simp only [Matrix.SpecialLinearGroup.coe_one, Matrix.one_apply_eq]
       linear_combination -hdet
-    · rw [mul_apply_SL, neg_apply_SL, h1, h2', hx]
+    · rw [sl_mul_apply, neg_apply_SL, h1, h2', hx]
       simp only [Matrix.SpecialLinearGroup.coe_one,
         Matrix.one_apply_ne (by decide : (0 : Fin 2) ≠ 1), neg_zero]
       have hx' : (C : Matrix (Fin 2) (Fin 2) F) 0 0 = 0 := hx
@@ -154,7 +147,7 @@ theorem sq_mk_eq_one_iff_of_nonsplit (hF : ringChar F ≠ 2) {ν : F} (hν0 : ν
       ring
     · rw [e10, neg_apply_SL, hx]
       simp
-    · rw [mul_apply_SL, neg_apply_SL, h1, h2', hx]
+    · rw [sl_mul_apply, neg_apply_SL, h1, h2', hx]
       simp only [Matrix.SpecialLinearGroup.coe_one, Matrix.one_apply_eq]
       linear_combination -hdet
 
@@ -187,7 +180,7 @@ theorem card_sq_eq_one_nonsplitTorus [Fintype F] [DecidableEq F] (hF : ringChar 
     apply Subtype.ext
     by_contra hs1
     obtain ⟨C, ⟨h1, h2'⟩, hy, -, hx⟩ := (hchar s hs1).mp hs
-    have hdet := det_entries C
+    have hdet := det_two C
     rw [h1, h2', hx] at hdet
     obtain ⟨c, hc⟩ := hm
     apply hν
@@ -196,7 +189,7 @@ theorem card_sq_eq_one_nonsplitTorus [Fintype F] [DecidableEq F] (hF : ringChar 
     linear_combination -hdet + hc
   ·
     have hsq : IsSquare ((-1 : F) * ν⁻¹) :=
-      isSquare_mul_of_not_isSquare hm (fun h => hν (isSquare_inv.mp h))
+      ClassicalInvolution.PhanP.isSquare_mul_of_not_isSquare hm (fun h => hν (isSquare_inv.mp h))
     obtain ⟨y₀, hy₀⟩ := hsq
     have hy₀' : (0 : F) ^ 2 - ν * y₀ ^ 2 = 1 := by
       have : ν * (y₀ * y₀) = -1 := by rw [← hy₀]; field_simp
@@ -233,7 +226,7 @@ theorem card_sq_eq_one_nonsplitTorus [Fintype F] [DecidableEq F] (hF : ringChar 
       apply Subtype.ext
       change (s : PSL(2, F)) = mk C₀
       rw [hsC, mk_eq_mk_iff]
-      have hdet := det_entries C
+      have hdet := det_two C
       rw [h1, h2', hx] at hdet
       have hyy : ((C : Matrix (Fin 2) (Fin 2) F) 1 0 - y₀) *
           ((C : Matrix (Fin 2) (Fin 2) F) 1 0 + y₀) = 0 := by
@@ -244,14 +237,14 @@ theorem card_sq_eq_one_nonsplitTorus [Fintype F] [DecidableEq F] (hF : ringChar 
       rcases mul_eq_zero.mp hyy with h' | h'
       · left
         have hyv : (C : Matrix (Fin 2) (Fin 2) F) 1 0 = y₀ := by linear_combination h'
-        apply SL_ext
+        apply SL_ext_entries
         · simp [C₀, hx]
         · simp [C₀, h2', hyv]
         · simp [C₀, hyv]
         · simp [C₀, h1, hx]
       · right
         have hyv : (C : Matrix (Fin 2) (Fin 2) F) 1 0 = -y₀ := by linear_combination h'
-        apply SL_ext
+        apply SL_ext_entries
         · simp [C₀, hx, neg_apply_SL]
         · simp [C₀, h2', hyv, neg_apply_SL]
         · simp [C₀, hyv, neg_apply_SL]
@@ -277,3 +270,47 @@ theorem nonsplitTorus_comm {ν : F} (a b : nonsplitTorus ν) : a * b = b * a :=
   Subtype.ext (nonsplitTorus_mul_comm a.2 b.2)
 
 end CFSG.PSL2Table
+
+end
+
+namespace CFSG.Glauberman.Dickson.MaxStructure
+open CFSG.PSL2Table
+open scoped MatrixGroups LinearAlgebra.Projectivization
+variable {F : Type} [Field F]
+
+public theorem nonsplitTorus_isCyclic [Finite F] {ν : F} (hν : ¬ IsSquare ν) :
+    IsCyclic (nonsplitTorus ν) := by
+  classical
+  have : Fact (¬ IsSquare ν) := ⟨hν⟩
+  let ψ : nonsplitSL ν →* QuadraticAlgebra F ν 0 :=
+    { toFun := fun A => ⟨(A : Matrix (Fin 2) (Fin 2) F) 0 0, (A : Matrix (Fin 2) (Fin 2) F) 1 0⟩
+      map_one' := by
+        ext <;> simp [QuadraticAlgebra.re_one, QuadraticAlgebra.im_one]
+      map_mul' := by
+        rintro ⟨A, hA1, hA2⟩ ⟨B, hB1, hB2⟩
+        ext
+        · simp only [Subgroup.coe_mul, sl_mul_apply, QuadraticAlgebra.re_mul]
+          rw [hA2]
+        · simp only [Subgroup.coe_mul, sl_mul_apply, QuadraticAlgebra.im_mul]
+          rw [hA1]
+          ring }
+  have hψ : Function.Injective ψ := by
+    rintro ⟨A, hA1, hA2⟩ ⟨B, hB1, hB2⟩ h
+    have h0 := congrArg QuadraticAlgebra.re h
+    have h1 := congrArg QuadraticAlgebra.im h
+    change (A : Matrix (Fin 2) (Fin 2) F) 0 0 = (B : Matrix (Fin 2) (Fin 2) F) 0 0 at h0
+    change (A : Matrix (Fin 2) (Fin 2) F) 1 0 = (B : Matrix (Fin 2) (Fin 2) F) 1 0 at h1
+    apply Subtype.ext
+    exact SL_ext_entries h0 (by rw [hA2, hB2, h1]) h1 (by rw [hA1, hB1, h0])
+  have : IsCyclic (nonsplitSL ν) := isCyclic_of_injective_ringHom ψ hψ
+  exact isCyclic_of_surjective
+    ((mk : SL(2, F) →* PSL(2, F)).comp (nonsplitSL ν).subtype |>.rangeRestrict)
+    (MonoidHom.rangeRestrict_surjective _) |> fun h => by
+      have e : ((mk : SL(2, F) →* PSL(2, F)).comp (nonsplitSL ν).subtype).range =
+          nonsplitTorus ν := by
+        rw [MonoidHom.range_comp, Subgroup.range_subtype]
+        rfl
+      rw [← e]
+      exact h
+
+end CFSG.Glauberman.Dickson.MaxStructure

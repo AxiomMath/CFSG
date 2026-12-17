@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829CS5Br
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829CS5In
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829CS5Lift
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.Background.C2Blocks_2
 
 public section
 
@@ -95,7 +97,7 @@ theorem u3_branch_cs5 (hfam : RankOneU3) (hU34 : U34Facts)
   have hC := eq_one_of_centralizes_normal_cs5 hZX hYX hO2
   have hBsol : Group.IsSolvable ↥(E2.star (H ⊓ M) H K ⊓
       Subgroup.normalizer (S : Set (E2.StarQuot (H ⊓ M) H))) := by
-    have := C41Pf.isSolvable_of_isBorelIn
+    have := Sec1211Nq.isSolvable_of_isBorelIn
       (X := E2.star (H ⊓ M) H K) (B := E2.star (H ⊓ M) H ((H ⊓ M) ⊓ K)) ⟨S, hS, hB⟩
     rwa [hB] at this
   set E := E2.star (H ⊓ M) H V with hEdef
@@ -108,7 +110,7 @@ theorem u3_branch_cs5 (hfam : RankOneU3) (hU34 : U34Facts)
   have hIstar : E2.star (H ⊓ M) H (ch82I V h) = E ⊔ B6.conjSub hs E := by
     unfold ch82I
     obtain ⟨hconjH, hconj⟩ := star_conjSub_cs5 (M := H ⊓ M) hh hVH
-    rw [star_sup_cs5 hVH hconjH, hconj]
+    rw [E2.E22N.plumb_star_sup hVH hconjH, hconj]
   have hNnorm : ∀ i ∈ E2.star (H ⊓ M) H (ch82I V h),
       ∀ n ∈ E2.star (H ⊓ M) H (pCoreOf 2 (ch82I V h)),
         i * n * i⁻¹ ∈ E2.star (H ⊓ M) H (pCoreOf 2 (ch82I V h)) := by
@@ -144,7 +146,7 @@ theorem u3_branch_cs5 (hfam : RankOneU3) (hU34 : U34Facts)
     exact hEB this
   have hES : E ≤ S := by
     have hP2 : IsPGroup 2 (S ⊔ E : Subgroup (E2.StarQuot (H ⊓ M) H)) :=
-      IsPGroup.to_sup_of_normal_right' hR.isPGroup (isPGroup_of_sq_eq_one_cs5 fun x hx => hE.2 x hx)
+      IsPGroup.to_sup_of_normal_right' hR.isPGroup (OddStandard.Solomon75.isPGroup_two_of_sq fun x hx => hE.2 x hx)
         hSnormE
     exact le_sup_right.trans
       (le_of_isPGroup_of_sylow_le_cs5 hR.sylow hP2 le_sup_left (sup_le hSX hEX))

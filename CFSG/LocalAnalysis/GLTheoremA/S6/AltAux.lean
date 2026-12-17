@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.S6.AltDefs
 public import CFSG.LocalAnalysis.GLTheoremA.S6.Setup
 import CFSG.Quasithin.H13.A7SectionRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -15,19 +18,6 @@ open scoped commutatorElement
   I ≤ Subgroup.closure {g : G | g ∈ I ∧ IsPGroup p (Subgroup.zpowers g)}
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ}
-
-omit [Finite G] in
-theorem isPGroup_zpowers_iff_exists_pow {y : G} :
-    IsPGroup p (Subgroup.zpowers y) ↔ ∃ m : ℕ, y ^ p ^ m = 1 := by
-  constructor
-  · intro h
-    obtain ⟨m, hm⟩ := h ⟨y, Subgroup.mem_zpowers y⟩
-    exact ⟨m, by simpa using congrArg Subtype.val hm⟩
-  · rintro ⟨m, hm⟩ ⟨_, hz⟩
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
-    refine ⟨m, Subtype.ext ?_⟩
-    show (y ^ k) ^ p ^ m = 1
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hm, one_zpow]
 
 theorem le_commutator_of_genByPElts (hp : p.Prime) (hp2 : p ≠ 2) {I C : Subgroup G}
     (hC : IsPGroup 2 C) (hIC : I ≤ Subgroup.normalizer (C : Set G)) (hgen : GenByPElts p I) :
@@ -180,30 +170,6 @@ theorem exists_gen_of_index (hp : p.Prime) {D A : Subgroup G} (hD : Nat.card ↥
   rw [Nat.card_zpowers, hao, hAcard]
 
 omit [Finite G] in
-theorem isElemAbelian_sup_of_commute {A B : Subgroup G} (hA : IsElemAbelian p A)
-    (hB : IsElemAbelian p B) (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : IsElemAbelian p (A ⊔ B) :=
-  CFSG.LocalAnalysis.GLTheoremB.isElemAbelian_sup_of_commute hA hB fun a ha =>
-    Subgroup.mem_centralizer_iff.2 fun b hb => (h a ha b hb).symm
-
-omit [Finite G] in
-theorem exists_mul_of_mem_sup_of_le_normalizer {A N : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (N : Set G)) {y : G} (hy : y ∈ A ⊔ N) :
-    ∃ a ∈ A, ∃ n ∈ N, y = a * n := by
-  rw [Subgroup.sup_eq_closure] at hy
-  refine Subgroup.closure_induction (p := fun y _ => ∃ a ∈ A, ∃ n ∈ N, y = a * n) ?_ ?_ ?_ ?_ hy
-  · rintro y (hy | hy)
-    · exact ⟨y, hy, 1, N.one_mem, (mul_one y).symm⟩
-    · exact ⟨1, A.one_mem, y, hy, (one_mul y).symm⟩
-  · exact ⟨1, A.one_mem, 1, N.one_mem, (mul_one 1).symm⟩
-  · rintro y z - - ⟨a, ha, n, hn, rfl⟩ ⟨a', ha', n', hn', rfl⟩
-    refine ⟨a * a', A.mul_mem ha ha', (a'⁻¹ * n * a') * n', N.mul_mem ?_ hn', by group⟩
-    have := (Subgroup.mem_normalizer_iff.1 (hA (A.inv_mem ha')) n).1 hn
-    simpa using this
-  · rintro y - ⟨a, ha, n, hn, rfl⟩
-    refine ⟨a⁻¹, A.inv_mem ha, a * n⁻¹ * a⁻¹, ?_, by group⟩
-    exact (Subgroup.mem_normalizer_iff.1 (hA ha) n⁻¹).1 (N.inv_mem hn)
-
-omit [Finite G] in
 theorem permOfMod_of_mem {L : Subgroup G} {n : ℕ} (e : PQuot p L ≃* ↥(alternatingGroup (Fin n)))
     {y : G} (hy : y ∈ L) :
     permOfMod p L n e y =
@@ -251,7 +217,7 @@ theorem exists_elemAbelian_blocks {M : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpM 
     induction j with
     | zero =>
       intro _
-      refine ⟨⊥, CFSG.SectionRank.isElemAbelian_bot p, by simp, ?_, fun i hi => absurd hi (by omega)⟩
+      refine ⟨⊥, UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux p, by simp, ?_, fun i hi => absurd hi (by omega)⟩
       intro g hg x _
       rw [Subgroup.mem_bot.1 hg]
       rfl
@@ -300,12 +266,12 @@ theorem exists_elemAbelian_blocks {M : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hpM 
             rw [this]
             exact Subgroup.mem_zpowers _
           exact hτE hmem.1
-      have hcard := card_sup_mul_card_inf_of_le_normalizer hnorm
+      have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
       rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, hτo, hEcard] at hcard
-      refine ⟨E ⊔ Subgroup.zpowers (τ j), isElemAbelian_sup_of_commute hEel hzel hcomm,
+      refine ⟨E ⊔ Subgroup.zpowers (τ j), RankThreeTheoremC.SmallRankE3.l62_isElemAbelian_sup hEel hzel hcomm,
         by rw [hcard, pow_succ], ?_, ?_⟩
       · intro g hg x hx
-        obtain ⟨e, he, w, hw, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer
+        obtain ⟨e, he, w, hw, rfl⟩ := mem_sup_decomp
           (A := E) (N := Subgroup.zpowers (τ j))
           (Subgroup.centralizer_le_normalizer _
             |>.trans' (fun g hg => Subgroup.mem_centralizer_iff.2 fun w hw =>
@@ -384,7 +350,7 @@ theorem exists_lift_elemAbelian (hp : p.Prime) {L : Subgroup G} {n : ℕ}
     rw [hEb]; exact Subgroup.card_map_of_injective e.symm.injective
   have hEbel : IsElemAbelian p Eb := by
     rw [hEb]; exact CFSG.SectionRank.isElemAbelian_map hE _
-  obtain ⟨k, hk⟩ := exists_card_eq_pow_of_isElemAbelian hp hEbel
+  obtain ⟨k, hk⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hEbel
   obtain ⟨Mhat, hMhat⟩ : ∃ Mhat : Subgroup ↥L, Mhat = Eb.comap π := ⟨_, rfl⟩
   have hMhatcard : Nat.card Mhat = Nat.card O * p ^ k := by
     rw [hMhat, ← hk, hπ, hO]
@@ -470,7 +436,7 @@ theorem isBmax_of_pRank_le (hp : p.Prime) {B B' : Subgroup G} (hB : GLAIsBmax p 
     (hU : ∃ U : Subgroup G, U ≠ ⊥ ∧ IsPGroup 2 U ∧ B' ≤ Subgroup.normalizer (U : Set G)) :
     GLAIsBmax p B' := by
   obtain ⟨U, hU0, hU2, hB'U⟩ := hU
-  obtain ⟨k', hk'⟩ := exists_card_eq_pow_of_isElemAbelian hp hB'
+  obtain ⟨k', hk'⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hB'
   have hle : Nat.card ↥B' ≤ p ^ GLATwoLocalRank p G :=
     card_le_pow_glaTwoLocalRank hp hB' hU0 hU2 hB'U
   have hm : GLATwoLocalRank p G ≤ CFSG.Open.pRank p B :=

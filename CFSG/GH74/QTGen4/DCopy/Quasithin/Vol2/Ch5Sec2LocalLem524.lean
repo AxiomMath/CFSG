@@ -72,7 +72,7 @@ theorem stmt5_2_4_of_F4 (h331 : Stmt3_3_1_F4) (hR : L2RankOneSylowFact) (h510 : 
       rw [← hSL]
       exact (le_inf Subgroup.le_normalizer hSLn).trans Subgroup.inf_normalizer_le_normalizer_inf
     have hSX : S ≤ Subgroup.normalizer ((borelL T L : Subgroup G) : Set G) := fun s hs =>
-      mem_normalizer_inf_normalizer (hSLn hs) (hSTL hs)
+      RonanE611.mem_normalizer_inf_normalizer (hSLn hs) (hSTL hs)
     have hXeq : D ⊔ (T ⊓ L) = borelL T L := h.borelL_eq_sup hN.2.1
     have hDTL : D ≤ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) :=
       hN.2.1.1.trans inf_le_right

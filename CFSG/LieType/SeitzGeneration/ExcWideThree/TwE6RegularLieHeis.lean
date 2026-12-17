@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6RegularLieFrame
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public noncomputable section
 
@@ -63,10 +66,6 @@ open scoped commutatorElement
 
 variable {G : Type*} [Group G] {L : Type*} [Field L]
 
-theorem family_zero {X : L → G} (h : ∀ c d, X (c + d) = X c * X d) : X 0 = 1 := by
-  have h2 : X 0 * X 0 = X 0 * 1 := by rw [mul_one, ← h, add_zero]
-  exact mul_left_cancel h2
-
 theorem family_inv {X : L → G} (h : ∀ c d, X (c + d) = X c * X d) (c : L) :
     (X c)⁻¹ = X (-c) := by
   rw [inv_eq_iff_mul_eq_one, ← h, add_neg_cancel, family_zero h]
@@ -76,10 +75,6 @@ theorem family_pow {X : L → G} (h : ∀ c d, X (c + d) = X c * X d) (c : L) (n
   induction n with
   | zero => simp [family_zero h]
   | succ n ih => rw [pow_succ, ih, ← h]; congr 1; push_cast; ring
-
-theorem family_comm {X : L → G} (h : ∀ c d, X (c + d) = X c * X d) (c d : L) :
-    X c * X d = X d * X c := by
-  rw [← h, ← h, add_comm]
 
 theorem exists_fixed_heis [IsAlgClosed L] (X₁ X₂ X₃ : L → G)
     (_h₁ : ∀ c d, X₁ (c + d) = X₁ c * X₁ d) (_h₂ : ∀ c d, X₂ (c + d) = X₂ c * X₂ d)
@@ -162,7 +157,7 @@ theorem heis_not_mem_range (X₁ X₂ X₃ : L → G)
     calc y * X₂ 1 = X₁ s * X₂ t * (X₃ u * X₂ 1) := by rw [hy]; group
       _ = X₁ s * X₂ t * (X₂ 1 * X₃ u) := by rw [h3]
       _ = X₁ s * (X₂ t * X₂ 1) * X₃ u := by group
-      _ = X₁ s * (X₂ 1 * X₂ t) * X₃ u := by rw [family_comm h₂ t 1]
+      _ = X₁ s * (X₂ 1 * X₂ t) * X₃ u := by rw [commute_x h₂ t 1]
       _ = (X₁ s * X₂ 1) * X₂ t * X₃ u := by group
       _ = X₃ (N * s * 1) * (X₂ 1 * X₁ s) * X₂ t * X₃ u := by rw [hA]
       _ = X₃ (N * s * 1) * (X₂ 1 * y) := by rw [hy]; group
@@ -196,11 +191,11 @@ theorem heis_root_facts {δ₁ δ₂ : Fin TwistTag.E6.tag.rank → ℤ} (h₁ :
       ¬ IsRoot TwistTag.E6.tag (δ₂ + (δ₁ + δ₂)) := by
   have hsl : TwistTag.E6.tag = Tag.D4 ∨ TwistTag.E6.tag = Tag.E6 ∨ TwistTag.E6.tag = Tag.E7 ∨
       TwistTag.E6.tag = Tag.E8 := Or.inr (Or.inl rfl)
-  have e1 := CFSG.HardMathSupport.Timmesfeld.LangTorus.iform_self_eq_two (τ := TwistTag.E6.tag)
+  have e1 := HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced (τ := TwistTag.E6.tag)
     hsl h₁
-  have e2 := CFSG.HardMathSupport.Timmesfeld.LangTorus.iform_self_eq_two (τ := TwistTag.E6.tag)
+  have e2 := HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced (τ := TwistTag.E6.tag)
     hsl h₂
-  have eθ := CFSG.HardMathSupport.Timmesfeld.LangTorus.iform_self_eq_two (τ := TwistTag.E6.tag)
+  have eθ := HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced (τ := TwistTag.E6.tag)
     hsl h₁₂
   have e12 := iform_eq_neg_one_of_isRoot_add h₁ h₂ h₁₂
   have e21 : iform δ₂ δ₁ = -1 := by rw [iform_comm]; exact e12
@@ -213,29 +208,29 @@ theorem heis_root_facts {δ₁ δ₂ : Fin TwistTag.E6.tag.rank → ℤ} (h₁ :
     rw [h] at e12
     omega
   · intro h
-    rw [h, iform_neg_left] at e12
+    rw [h, HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst] at e12
     omega
   · intro h
     rw [← h] at p1
     omega
   · intro h
     have := congrArg (fun x => iform x (δ₁ + δ₂)) h
-    simp only [iform_neg_left] at this
+    simp only [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst] at this
     omega
   · intro h
     rw [← h] at p2
     omega
   · intro h
     have := congrArg (fun x => iform x (δ₁ + δ₂)) h
-    simp only [iform_neg_left] at this
+    simp only [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst] at this
     omega
   · intro hr
-    have := CFSG.HardMathSupport.Timmesfeld.LangTorus.iform_self_eq_two (τ := TwistTag.E6.tag)
+    have := HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced (τ := TwistTag.E6.tag)
       hsl hr
     simp only [iform_add_left, iform_add_right] at this
     omega
   · intro hr
-    have := CFSG.HardMathSupport.Timmesfeld.LangTorus.iform_self_eq_two (τ := TwistTag.E6.tag)
+    have := HardMathSupport.Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced (τ := TwistTag.E6.tag)
       hsl hr
     simp only [iform_add_left, iform_add_right] at this
     omega

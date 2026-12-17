@@ -10,10 +10,6 @@ section Homs
 
 variable {T : Type*} [Group T]
 
-private theorem pow_val_add_of_pow_eq_one {n : ℕ} [NeZero n] {x : T} (hx : x ^ n = 1)
-    (i j : ZMod n) : x ^ (i + j).val = x ^ i.val * x ^ j.val := by
-  rw [ZMod.val_add, ← pow_eq_pow_mod _ hx, pow_add]
-
 private theorem pow_val_mul_eq_of_conj {n : ℕ} [NeZero n] {x s : T} (hx : x ^ n = 1)
     (hs : s * x * s⁻¹ = x⁻¹) (k : ZMod n) : x ^ k.val * s = s * x ^ (-k).val := by
   have h : s * x ^ (-k).val * s⁻¹ = x ^ k.val := by

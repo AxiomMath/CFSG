@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec5KSeven
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverFour
 import all CFSG.Fischer.F4
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -75,7 +77,7 @@ theorem kLinear_of_lieModel (h : d.Hyp) (hC : d.K ⊓ d.H = d.K₃)
     (hm : CFSG.Blueprint.LieModel d.K .PSL 4 2 2) : d.KLinear := by
   classical
   obtain ⟨ψ⟩ := exists_mulEquiv_SL_F4 hm
-  have hF : Nat.card F4 = 4 := card_F4
+  have hF : Nat.card F4 = 4 := GLTheoremA.CatB.I2016U6.F4_card_four
   have hker := ker_le_center (d := d) ψ
   obtain ⟨A, σ, ε, hε, hA⟩ := exists_actsOn_stdSL ψ h.t_mem_normalizer_K
   have hCt : d.K ⊓ centralizer ({d.t} : Set G) = d.K₃ := hC

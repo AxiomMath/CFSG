@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146B3
 public import CFSG.Quasithin.EmptyFaithful.S1421L2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -179,7 +180,7 @@ theorem le_normalizer_of_commutator_mem_s1461 {X Ly R : Subgroup G} (hX : oTwoUp
     obtain ⟨x, hx, r, hr, rfl⟩ := hw'
     obtain ⟨k, hk⟩ := hR ⟨r, hr⟩
     have hk' : r ^ 2 ^ k = 1 := congrArg Subtype.val hk
-    obtain ⟨x', hx', h⟩ := A4.exists_pow_mul_eq hx (hRn hr) (2 ^ k)
+    obtain ⟨x', hx', h⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hx (hRn hr) (2 ^ k)
     exact ⟨k, by rw [h, hk', mul_one]; exact hx'⟩
   have hconj : ∀ g ∈ Ly, B6.conjSub g (X ⊔ R) ≤ X ⊔ R := by
     intro g hg
@@ -254,7 +255,7 @@ theorem pCoreOf_yOfL22_le (S : Setting146 G T M) : pCoreOf 2 (yOfL22 T M) ≤ T 
   have hTsyl : IsSylowTwoOf T M := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.sylow hTM
   exact (le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 _).trans (yOfL22_le T M))
     (F7.le_normalizer_pCoreOf_of_le_normalizer (le_normalizer_yOfL22 T M))
-    (pCoreOf_isPGroup 2 _)).trans (pCoreOf_two_le_of_isSylowTwoOf hTsyl)
+    (pCoreOf_isPGroup 2 _)).trans (F53Push.pCoreOf_le_of_sylow hTsyl)
 
 theorem normalizer_oTwoUpper_le (S : Setting146 G T M) {A : Subgroup G} (hAM : A ≤ M)
     (hTA : T ≤ Subgroup.normalizer (A : Set G)) (hX : pCoreOf 2 (oTwoUpper A) ≠ ⊥) :
@@ -272,7 +273,7 @@ theorem normalizer_oTwoUpper_le (S : Setting146 G T M) {A : Subgroup G} (hAM : A
     commutator_mem_of_mem_oTwoUpper (pCoreOf_le 2 Ly) (le_normalizer_pCoreOf 2 Ly)
       (S1421.relIndex_pCoreOf_y hyp F) hAM hMLy hMR hx hl
   have hLyX : Ly ≤ Subgroup.normalizer (X : Set G) :=
-    le_normalizer_of_commutator_mem_s1461 (oTwoUpper_oTwoUpper A) (pCoreOf_isPGroup 2 Ly) hRX
+    le_normalizer_of_commutator_mem_s1461 (S15221.oTwoUpper_idem_eq A) (pCoreOf_isPGroup 2 Ly) hRX
       (le_normalizer_pCoreOf 2 Ly) hcomm
   have hK : pCoreOf 2 (Subgroup.normalizer (X : Set G)) ≠ ⊥ := by
     intro h
@@ -362,7 +363,7 @@ theorem stage1461Two : Stage1461Two := by
   have hHM : ¬ H ≤ M := hH.2
   have hHchar : CharTwo H := charTwo_of_inH' hyp.qtke hyp.sylow hH.1
   have hQT : pCoreOf 2 H ≤ T :=
-    pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hTH)
+    F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow hTH)
   obtain ⟨hYH, hQY, hHY, hY2⟩ := oTwoPIn_props H hp
   have hQH : H ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) := le_normalizer_pCoreOf 2 H
   have hQ2 : IsPGroup 2 (pCoreOf 2 H) := pCoreOf_isPGroup 2 H
@@ -388,7 +389,7 @@ theorem stage1461Two : Stage1461Two := by
     exact hyQ (this ▸ Q.one_mem)
   have hX1c : pCoreOf 2 (oTwoUpper P) ≠ ⊥ :=
     pCoreOf_ne_bot_of_eq_oTwoUpper hHchar ((oTwoUpper_le P).trans (inf_le_left.trans hYH))
-      (hQP.trans (le_normalizer_oTwoUpper P)) (oTwoUpper_oTwoUpper P) hX1
+      (hQP.trans (le_normalizer_oTwoUpper P)) (S15221.oTwoUpper_idem_eq P) hX1
   have hN1 : Subgroup.normalizer (oTwoUpper P : Set G) ≤ M :=
     normalizer_oTwoUpper_le S inf_le_right hPT hX1c
   set Y0 := centralizerSection Yp Yp Q with hY0
@@ -456,7 +457,7 @@ theorem stage1461Two : Stage1461Two := by
     hHY0.trans (normalizer_le_normalizer_oTwoUpper Y0)
   have hX2c : pCoreOf 2 (oTwoUpper Y0) ≠ ⊥ :=
     pCoreOf_ne_bot_of_eq_oTwoUpper hHchar ((oTwoUpper_le Y0).trans (hY0Y.trans hYH))
-      (fun q hq => hHX2 (pCoreOf_le 2 H hq)) (oTwoUpper_oTwoUpper Y0) hX2
+      (fun q hq => hHX2 (pCoreOf_le 2 H hq)) (S15221.oTwoUpper_idem_eq Y0) hX2
   have hN2 : Subgroup.normalizer (oTwoUpper Y0 : Set G) ≤ M :=
     normalizer_oTwoUpper_le S hY0M (fun t ht => hHY0 (hTH ht)) hX2c
   exact hHM (hHX2.trans hN2)

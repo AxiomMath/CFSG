@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGD4OddCentKnownInputs
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerCXNonsplitMarking
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -27,7 +28,7 @@ theorem ggD4OddCent_jMarking_of_kMarking {K J S : Subgroup G} (hJK : J ≤ K)
   have hind := ggAutsInduceOn_iff hN hJK θ I
   have hfix := ggAutsFixedInCenter_iff hN hJK
   have hcen : (Subgroup.center ↥(J.subgroupOf K) = ⊥) ↔ (Subgroup.center ↥J = ⊥) :=
-    ⟨center_eq_bot_of_mulEquiv e.symm, center_eq_bot_of_mulEquiv e⟩
+    ⟨GorensteinWalter.center_eq_bot_of_mulEquiv e.symm, GorensteinWalter.center_eq_bot_of_mulEquiv e⟩
   rw [centerQuotCongr_symm]
   rw [propext hind, propext hfix, propext hcen] at hθ
   exact hθ

@@ -22,41 +22,41 @@ theorem reflTransGen_of_meets {ι : Type*} (S : ι → Set Ω) (T : Set Ω)
   exact (Relation.ReflTransGen.single ⟨x, hxi, hxk⟩).tail ⟨y, hyk, hyj⟩
 
 theorem card_support_cycleOf_of_pow_three {s : Perm Ω} (hs : s ^ 3 = 1) {x : Ω} (hx : s x ≠ x) :
-    (s.cycleOf x).support.card = 3 := by
+    (s.cycleOf x).supportFinset.card = 3 := by
   have hc : (s.cycleOf x).IsCycle := isCycle_cycleOf s hx
   have h1 : orderOf (s.cycleOf x) ∣ 3 :=
     (orderOf_cycleOf_dvd_orderOf s x).trans (orderOf_dvd_of_pow_eq_one hs)
   rw [hc.orderOf] at h1
   rcases (Nat.dvd_prime Nat.prime_three).1 h1 with h2 | h2
-  · have := hc.two_le_card_support
+  · have := hc.two_le_card_supportFinset
     omega
   · exact h2
 
-theorem altOn_support_le_zpowers {c : Perm Ω} (hc : c.support.card = 3) :
-    altOn (c.support : Set Ω) ≤ Subgroup.zpowers c := by
-  have h3 : c.IsThreeCycle := card_support_eq_three_iff.mp hc
-  have hmem : c ∈ altOn (c.support : Set Ω) := by
+theorem altOn_support_le_zpowers {c : Perm Ω} (hc : c.supportFinset.card = 3) :
+    altOn (c.supportFinset : Set Ω) ≤ Subgroup.zpowers c := by
+  have h3 : c.IsThreeCycle := card_supportFinset_eq_three_iff.mp hc
+  have hmem : c ∈ altOn (c.supportFinset : Set Ω) := by
     refine mem_altOn.2 ⟨h3.mem_alternatingGroup, fun x hx => ?_⟩
     by_contra hne
-    exact hx (Finset.mem_coe.2 (Perm.mem_support.2 hne))
-  have hle : Subgroup.zpowers c ≤ altOn (c.support : Set Ω) := Subgroup.zpowers_le.2 hmem
-  have : Nontrivial ↥c.support := by
+    exact hx (Finset.mem_coe.2 (Perm.mem_supportFinset_iff.2 hne))
+  have hle : Subgroup.zpowers c ≤ altOn (c.supportFinset : Set Ω) := Subgroup.zpowers_le.2 hmem
+  have : Nontrivial ↥c.supportFinset := by
     rw [← Fintype.one_lt_card_iff_nontrivial, Fintype.card_coe, hc]
     norm_num
-  have hcard : Nat.card (altOn (c.support : Set Ω)) ≤ Nat.card (Subgroup.zpowers c) := by
-    rw [Nat.card_congr (altOnEquiv c.support).toEquiv, Nat.card_zpowers, h3.orderOf,
+  have hcard : Nat.card (altOn (c.supportFinset : Set Ω)) ≤ Nat.card (Subgroup.zpowers c) := by
+    rw [Nat.card_congr (altOnEquiv c.supportFinset).toEquiv, Nat.card_zpowers, h3.orderOf,
       Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_coe, hc]
     decide
   exact (Subgroup.eq_of_le_of_card_ge hle hcard).ge
 
 theorem altOn_cycleOf_le {G : Subgroup (Perm Ω)} {s : Perm Ω} (hs : s ^ 3 = 1) {x : Ω}
     (hx : s x ≠ x) (hG : ∀ τ ∈ alternatingGroup Ω, τ * s = s * τ → τ ∈ G) :
-    altOn ((s.cycleOf x).support : Set Ω) ≤ G := by
+    altOn ((s.cycleOf x).supportFinset : Set Ω) ≤ G := by
   intro τ hτ
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp
     (altOn_support_le_zpowers (card_support_cycleOf_of_pow_three hs hx) hτ)
   have hcomm : Commute (s.cycleOf x) s :=
-    self_mem_cycle_factors_commute (cycleOf_mem_cycleFactorsFinset_iff.2 (Perm.mem_support.2 hx))
+    self_mem_cycle_factors_commute (cycleOf_mem_cycleFactorsFinset_iff.2 (Perm.mem_supportFinset_iff.2 hx))
   exact hG _ (mem_altOn.mp hτ).1 (hcomm.zpow_left k).eq
 
 theorem alternatingGroup_le_of_orbit_of_isCycle {G R : Subgroup (Perm Ω)}
@@ -64,7 +64,7 @@ theorem alternatingGroup_le_of_orbit_of_isCycle {G R : Subgroup (Perm Ω)}
     (hRG : ∀ r ∈ R, r ≠ 1 → ∀ τ ∈ alternatingGroup Ω, τ * r = r * τ → τ ∈ G)
     (x₀ : Ω) (hT2 : 2 ≤ (orbit R x₀).ncard) (hTc : (orbit R x₀)ᶜ.ncard < 3)
     {σ : Perm Ω} (hσc : σ.IsCycle) (hσG : σ ∈ G) (hσfix : altOn {x | σ x = x} ≤ G)
-    (hσs : (orbit R x₀)ᶜ.ncard < σ.support.card)
+    (hσs : (orbit R x₀)ᶜ.ncard < σ.supportFinset.card)
     (hfix : ∀ x, x ∉ orbit R x₀ → σ x = x → 3 ≤ {x | σ x = x}.ncard) :
     alternatingGroup Ω ≤ G := by
   set T := orbit R x₀ with hTdef
@@ -82,7 +82,7 @@ theorem alternatingGroup_le_of_orbit_of_isCycle {G R : Subgroup (Perm Ω)}
     rw [hsq q]
     exact q.2.2.2.symm
   have hs1 : ∀ q : ι, s q ≠ 1 := fun q h1 => hsx q (by rw [h1]; rfl)
-  let L : ι → Set Ω := fun q => ((s q).cycleOf q.1.1).support
+  let L : ι → Set Ω := fun q => ((s q).cycleOf q.1.1).supportFinset
   have hL3 : ∀ q, (L q).ncard = 3 := fun q => by
     simp only [L, Set.ncard_coe_finset]
     exact card_support_cycleOf_of_pow_three (hRexp _ (hsR q)) (hsx q)
@@ -90,10 +90,10 @@ theorem alternatingGroup_le_of_orbit_of_isCycle {G R : Subgroup (Perm Ω)}
     altOn_cycleOf_le (hRexp _ (hsR q)) (hsx q) (hRG _ (hsR q) (hs1 q))
   have hL1 : ∀ q : ι, q.1.1 ∈ L q := fun q => by
     simp only [L, Finset.mem_coe]
-    exact (mem_support_cycleOf_iff' (hsx q)).2 (SameCycle.refl _ _)
+    exact (mem_supportFinset_cycleOf_iff' (hsx q)).2 (SameCycle.refl _ _)
   have hL2 : ∀ q : ι, q.1.2 ∈ L q := fun q => by
     simp only [L, Finset.mem_coe]
-    rw [mem_support_cycleOf_iff' (hsx q), ← hsq q]
+    rw [mem_supportFinset_cycleOf_iff' (hsx q), ← hsq q]
     exact sameCycle_apply_right.2 (SameCycle.refl _ _)
   have hline : ∀ x ∈ T, ∃ q : ι, x ∈ L q := by
     intro x hx
@@ -126,14 +126,14 @@ theorem alternatingGroup_le_of_orbit_of_isCycle {G R : Subgroup (Perm Ω)}
       exact ⟨Sum.inl (q, 0), by simpa [F] using hq⟩
     by_cases hσx : σ x = x
     · exact ⟨Sum.inr ⟨hfix x hxT hσx⟩, hσx⟩
-    obtain ⟨y, hyσ, hyT⟩ : ∃ y ∈ σ.support, y ∈ T := by
+    obtain ⟨y, hyσ, hyT⟩ : ∃ y ∈ σ.supportFinset, y ∈ T := by
       by_contra hcon
       push Not at hcon
-      have hsub : (σ.support : Set Ω) ⊆ Tᶜ := fun y hy => hcon y hy
+      have hsub : (σ.supportFinset : Set Ω) ⊆ Tᶜ := fun y hy => hcon y hy
       have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
       rw [Set.ncard_coe_finset] at h1
       omega
-    obtain ⟨i, -, hi⟩ := (hσc.sameCycle (Perm.mem_support.mp hyσ) hσx).exists_pow_eq'
+    obtain ⟨i, -, hi⟩ := (hσc.sameCycle (Perm.mem_supportFinset_iff.mp hyσ) hσx).exists_pow_eq'
     obtain ⟨q, hq⟩ := hline y hyT
     exact ⟨Sum.inl (q, i), show x ∈ ⇑(σ ^ i) '' L q from ⟨y, hq, hi⟩⟩
   have hpair : ∀ x ∈ T, ∀ y ∈ T, ∃ k, x ∈ F k ∧ y ∈ F k := by
@@ -216,7 +216,7 @@ theorem alternatingGroup_le_nine {d : ℕ} (hd : d.Prime) (hd3 : d ≠ 3) (hΩ :
     {G R : Subgroup (Perm Ω)} (hRp : IsPGroup 3 R) (hRc : Nat.card R = 3 ^ 2)
     (hRcomm : ∀ a ∈ R, ∀ b ∈ R, a * b = b * a) (hRexp : ∀ r ∈ R, r ^ 3 = 1)
     (hRG : ∀ r ∈ R, r ≠ 1 → ∀ τ ∈ alternatingGroup Ω, τ * r = r * τ → τ ∈ G)
-    {σ : Perm Ω} (hσc : σ.IsCycle) (hσd : σ.support.card = d) (hσG : σ ∈ G)
+    {σ : Perm Ω} (hσc : σ.IsCycle) (hσd : σ.supportFinset.card = d) (hσG : σ ∈ G)
     (hσG' : ∀ τ ∈ alternatingGroup Ω, τ * σ = σ * τ → τ ∈ G) :
     alternatingGroup Ω ≤ G := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -246,7 +246,7 @@ theorem alternatingGroup_le_ten_eleven {d : ℕ} (hd : d.Prime) (hd2 : d ≠ 2) 
     {G R : Subgroup (Perm Ω)} (hRp : IsPGroup 3 R) (hRc : Nat.card R = 3 ^ 2)
     (hRcomm : ∀ a ∈ R, ∀ b ∈ R, a * b = b * a) (hRexp : ∀ r ∈ R, r ^ 3 = 1)
     (hRG : ∀ r ∈ R, r ≠ 1 → ∀ τ ∈ alternatingGroup Ω, τ * r = r * τ → τ ∈ G)
-    {σ : Perm Ω} (hσc : σ.IsCycle) (hσd : σ.support.card = d) (hσG : σ ∈ G)
+    {σ : Perm Ω} (hσc : σ.IsCycle) (hσd : σ.supportFinset.card = d) (hσG : σ ∈ G)
     (hσG' : ∀ τ ∈ alternatingGroup Ω, τ * σ = σ * τ → τ ∈ G) :
     alternatingGroup Ω ≤ G := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -267,9 +267,9 @@ theorem alternatingGroup_le_ten_eleven {d : ℕ} (hd : d.Prime) (hd2 : d ≠ 2) 
       · exact hd3 rfl
       · exact absurd hd (by norm_num)
     have hfixσ : {x | σ x = x}.ncard = Fintype.card Ω - d := by
-      have hc : {x | σ x = x} = ((σ.support : Set Ω))ᶜ := by
+      have hc : {x | σ x = x} = ((σ.supportFinset : Set Ω))ᶜ := by
         ext x
-        simp [Perm.mem_support]
+        simp [Perm.mem_supportFinset_iff]
       rw [hc, Set.ncard_compl, Set.ncard_coe_finset, hσd, hcardΩ]
     refine alternatingGroup_le_of_orbit_of_isCycle hRexp hRG x₀ (by omega)
       (by rcases hΩ with h | h <;> omega) hσc hσG (altOn_fixed_le_of_centralizer hσG')

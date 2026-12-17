@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabel
 import CFSG.LocalAnalysis.StandardType.GGRCWeylConnected
 import Mathlib.Tactic.Module
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -238,7 +239,7 @@ theorem exists_weyl_commutant_character {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
       ∀ g i, T g (h i) = (mu g : ZMod p) • h i := by
   classical
   have hp : p.Prime := Fact.out
-  have htwo : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero hp2
+  have htwo : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hdiag : ∀ i, a i (h i) = 2 := by intro i; rw [hpair, hC.1]; norm_num
   have hex (g : H) : ∃ μ : ZMod p, ∀ i v, a i (T g v) = μ * a i v :=
     ggWeylDatum_commutant_scalar hp2 hM hC h a hpair (T g).toLinearMap (hcomm g)

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5zk
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5zj
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5u
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,20 +18,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
 
-omit [Finite G] in
-theorem conj_mem_centralizer {g x : G} (hg : g ∈ Subgroup.normalizer (V : Set G))
-    (hx : x ∈ Subgroup.centralizer (V : Set G)) :
-    g * x * g⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hx ⊢
-  intro v hv
-  have hv' : g⁻¹ * v * g ∈ V := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hg) v).mp hv
-    simpa using this
-  have h1 := hx _ hv'
-  calc v * (g * x * g⁻¹) = g * ((g⁻¹ * v * g) * x) * g⁻¹ := by group
-    _ = g * (x * (g⁻¹ * v * g)) * g⁻¹ := by rw [h1]
-    _ = g * x * g⁻¹ * v := by group
-
 theorem inf_centralizer_le_Q
     (h1222 : Stmt12_2_2) (h : Hyp1271 G T L V) :
     (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 (L ⊔ T) := by
@@ -38,11 +27,11 @@ theorem inf_centralizer_le_Q
   obtain ⟨-, -, hLC, -, -, -⟩ := setup1271_of h1222 G T L V h
   have hTL := hy.normalizes
   have hT2 : IsPGroup 2 T := hy.sylow.1
-  have hLV : L ≤ Subgroup.normalizer (V : Set G) := S127.Mod.L_le_normalizer h
+  have hLV : L ≤ Subgroup.normalizer (V : Set G) := L5.le_normalizer_V h
   have hLTV : L ⊔ T ≤ Subgroup.normalizer (V : Set G) := sup_le hLV hTV
   refine le_pCoreOf_of_le_normalizer 2 inf_le_left (fun g hg => ?_) ?_
   · refine Subgroup.mem_normalizer_fintype fun x hx => ⟨(L ⊔ T).mul_mem
-      ((L ⊔ T).mul_mem hg hx.1) ((L ⊔ T).inv_mem hg), conj_mem_centralizer (hLTV hg) hx.2⟩
+      ((L ⊔ T).mul_mem hg hx.1) ((L ⊔ T).inv_mem hg), EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hLTV hg) hx.2⟩
   · rintro ⟨d, hdLT, hdC⟩
     have hd : d ∈ (↑(L ⊔ T) : Set G) := hdLT
     rw [Subgroup.coe_mul_of_right_le_normalizer_left L T hTL] at hd
@@ -75,7 +64,7 @@ theorem no2_of_hyp (hy : Hyp1223 G T L V) :
     ∀ (N : Subgroup ↥L) [N.Normal], IsPGroup 2 (↥L ⧸ N) → N = ⊤ := by
   intro N hN hp
   have h := hy.faithful.2.1 (N.map L.subtype) (Subgroup.map_subtype_le N)
-    (by rw [map_subtype_subgroupOf']; exact hN) (fun x hx => by
+    (by rw [map_subtype_subgroupOf_eq]; exact hN) (fun x hx => by
       obtain ⟨k, hk⟩ := hp (QuotientGroup.mk ⟨x, hx⟩)
       refine ⟨k, ⟨⟨x, hx⟩ ^ 2 ^ k, ?_, rfl⟩⟩
       rw [← QuotientGroup.mk_pow] at hk
@@ -99,7 +88,7 @@ theorem isHatA6Block_of_comm_le
   have hT2 : IsPGroup 2 T := hy.sylow.1
   have hVT : V ≤ T := S127.L713.V_le_T h1222 h
   have hV2 : IsPGroup 2 V := hT2.to_le hVT
-  have hLV : L ≤ Subgroup.normalizer (V : Set G) := S127.Mod.L_le_normalizer h
+  have hLV : L ≤ Subgroup.normalizer (V : Set G) := L5.le_normalizer_V h
   have hVL : V ≤ L := by
     have hc : ⁅V, L⁆ ≤ L := by
       rw [Subgroup.commutator_le]
@@ -159,7 +148,7 @@ theorem isHatA6Block_of_comm_le
       exact ⟨hy.irrPlus.2.2.2.2.1, fun W hW1 hW2 hW3 => hy.irrPlus.2.2.2.2.2.1 W hW1 hW2 hW3⟩
   obtain ⟨hOn, hq, hcen, hA6⟩ := h.hatA6
   have hOeq : (Subgroup.centralizer (V : Set G)).subgroupOf L = CFSG.pCore 2 ↥L := by
-    rw [← ASInputs.C113.pCoreOf_subgroupOf, ← hLC]
+    rw [← subgroupOf_pCoreOf_eq, ← hLC]
     ext y
     simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf]
     exact ⟨fun hc => ⟨y.2, hc⟩, fun hc => hc.2⟩
@@ -202,7 +191,7 @@ theorem card_U_inf_C
   have := hcomm
   obtain ⟨-, -, h4, -, -, -⟩ := S127.Mod.lemma12_7_2_two h1222 h
   have hUN : U714 T L V z ≤ Subgroup.normalizer (V : Set G) := (s.U_le_T h1222).1.trans hTV
-  have h1 := card_autOn_eq_relIndex hUN
+  have h1 := AutOn.card_autOn_eq_relIndex hUN
   rw [hU, h4] at h1
   have h2 := Subgroup.relIndex_mul_card (U714 T L V z ⊓ Subgroup.centralizer (V : Set G))
     (U714 T L V z)
@@ -246,9 +235,9 @@ theorem exists_l_q
       rfl
     rw [e, hru, inv_mul_cancel]
   have hsylLT : QuasithinUnique.IsSylowTwoOf T (L ⊔ T) :=
-    S127.L713.isSylowTwoOf_of_le hy.sylow le_sup_right
+    isSylowTwoOf_of_isSylowTwo hy.sylow le_sup_right
   have hQL : pCoreOf 2 (L ⊔ T) ≤ Subgroup.normalizer (L : Set G) :=
-    (pCoreOf_two_le_of_isSylowTwoOf hsylLT).trans hy.normalizes
+    (F53Push.pCoreOf_le_of_sylow hsylLT).trans hy.normalizes
   have hrLQ : r ∈ (↑(L ⊔ pCoreOf 2 (L ⊔ T)) : Set G) := (pCoreOf_le 2 _ hrR).1
   rw [Subgroup.coe_mul_of_right_le_normalizer_left L _ hQL] at hrLQ
   obtain ⟨l, hl, q₁, hq₁, rfl⟩ := Set.mem_mul.mp hrLQ
@@ -265,7 +254,7 @@ theorem exists_l_q
       rw [pow_two]
       group
     rw [e]
-    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hr (conj_mem_centralizer
+    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hr (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer
       ((Subgroup.normalizer (V : Set G)).inv_mem hrN) (Subgroup.inv_mem _ hq₁C)))
       (Subgroup.inv_mem _ hq₁C)
   · intro hlC
@@ -321,7 +310,7 @@ theorem comm_le_V
   have hT2 : IsPGroup 2 T := hy.sylow.1
   have hVT : V ≤ T := S127.L713.V_le_T h1222 h
   have hV2 : IsPGroup 2 V := hT2.to_le hVT
-  have hLV : L ≤ Subgroup.normalizer (V : Set G) := S127.Mod.L_le_normalizer h
+  have hLV : L ≤ Subgroup.normalizer (V : Set G) := L5.le_normalizer_V h
   have hO2 : IsPGroup 2 ↥((Subgroup.centralizer (V : Set G)).subgroupOf L) := by
     rintro ⟨x, hx⟩
     have hxP : (x : G) ∈ pCoreOf 2 L := by rw [← hLC]; exact ⟨x.2, hx⟩
@@ -329,9 +318,9 @@ theorem comm_le_V
     refine ⟨k, Subtype.ext (Subtype.ext ?_)⟩
     simpa using congrArg Subtype.val hk
   have hsylLT : QuasithinUnique.IsSylowTwoOf T (L ⊔ T) :=
-    S127.L713.isSylowTwoOf_of_le hy.sylow le_sup_right
+    isSylowTwoOf_of_isSylowTwo hy.sylow le_sup_right
   have hQL : pCoreOf 2 (L ⊔ T) ≤ Subgroup.normalizer (L : Set G) :=
-    (pCoreOf_two_le_of_isSylowTwoOf hsylLT).trans hTL
+    (F53Push.pCoreOf_le_of_sylow hsylLT).trans hTL
   have hVQ : V ≤ pCoreOf 2 (L ⊔ T) :=
     le_pCoreOf_of_le_normalizer 2 (hVT.trans le_sup_right) (sup_le hLV hTV) hV2
   have hLQ : L ≤ Subgroup.normalizer (pCoreOf 2 (L ⊔ T) : Set G) :=
@@ -341,7 +330,7 @@ theorem comm_le_V
   have hcommQ : ∀ p ∈ pCoreOf 2 (L ⊔ T), p⁻¹ * (l * q₀ * p * (l * q₀)⁻¹) ∈
       U714 T L V z ⊓ Subgroup.centralizer (V : Set G) := by
     intro p hp
-    have hpT := pCoreOf_two_le_of_isSylowTwoOf hsylLT hp
+    have hpT := F53Push.pCoreOf_le_of_sylow hsylLT hp
     have hpu : p⁻¹ * (l * q₀) * p ∈ U714 T L V z := by
       have := (Subgroup.mem_normalizer_iff.mp (hUT.2 (T.inv_mem hpT)) _).mp huU
       simpa using this
@@ -398,7 +387,7 @@ theorem inf_V_le_V1
     exact S127.Mod.conjAct_mem_autOn hr (hRN hr)
   obtain ⟨u, huN, huU, hur⟩ := S127.Mod.mem_autOn'.1 hmem
   have h1 := congrArg (fun φ : MulAut ↥V => ((φ ⟨v, hvV⟩ : ↥V) : G)) hur
-  simp only [S127.Mod.conjAct_val] at h1
+  simp only [SimsF5.tr_conjAct_apply] at h1
   have huv := hUab u huU v hvU
   calc r * v = r * v * r⁻¹ * r := by group
     _ = u * v * u⁻¹ * r := by rw [h1]
@@ -414,7 +403,7 @@ theorem dim_ne_four
   obtain ⟨hcomm, -, -⟩ := S127.card_eq_of_1222 h1222 h
   have := hcomm
   have hTL := h.hyp.normalizes
-  have hLV : L ≤ Subgroup.normalizer (V : Set G) := S127.Mod.L_le_normalizer h
+  have hLV : L ≤ Subgroup.normalizer (V : Set G) := L5.le_normalizer_V h
   have hQL := s.comm_le_V h1222 hU hd le_rfl
   have hOQ : pCoreOf 2 L ≤ pCoreOf 2 (L ⊔ T) :=
     le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 L).trans le_sup_left)

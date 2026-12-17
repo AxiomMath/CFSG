@@ -21,7 +21,6 @@ import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 public import CFSG.LocalAnalysis.AGLEmbedding.J3MSideDefs
@@ -84,6 +83,8 @@ import CFSG.RankThree.PartTwo.Sec8.Statements
 import CFSG.StronglyEmbedded.ParityCriterion
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
 import TauCeti.LinearAlgebra.QuadraticForm.Prod
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Adapters.LinearCatalogStated
 
 public section
 
@@ -93,9 +94,6 @@ open CFSG.AGLEmbedding CFSG.Open CFSG.QuasithinUnique
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 
 variable {G : Type} [Group G] [Finite G] {M S L : Subgroup G}
-
-theorem isPGroup_of_isElemAbelian {X : Type*} [Group X] {p : ℕ} {E : Subgroup X}
-    (hE : IsElemAbelian p E) : IsPGroup p E := CFSG.Open.IsElemAbelian.isPGroup hE
 
 omit [Finite G] in
 theorem le_blockPL_of_fix {u : ↥M ⧸ CFSG.pCore 2 ↥M}
@@ -109,7 +107,7 @@ theorem not_three_dvd_card_outer_of_center_alt {X : Type*} [Group X] [Group.IsPe
     [Nontrivial (X ⧸ Subgroup.center X)] {n : ℕ}
     (e : X ⧸ Subgroup.center X ≃* alternatingGroup (Fin n)) : ¬ 3 ∣ Nat.card (Outer X) := by
   intro h3
-  have hn := five_le_of_isPerfect_mulEquiv_alternatingGroup e
+  have hn := five_le_of_perfect_mulEquiv_alternatingGroup e
   apply not_dvd_card_outer_alternatingGroup n hn 3 Nat.prime_three (by norm_num)
   rw [← Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).toEquiv]
   exact h3.trans (card_outer_dvd_card_outer_centerQuotient X)
@@ -117,18 +115,13 @@ theorem not_three_dvd_card_outer_of_center_alt {X : Type*} [Group X] [Group.IsPe
 theorem not_three_dvd_card_outer_of_alt {X : Type*} [Group X] [Group.IsPerfect X] [Nontrivial X]
     {n : ℕ} (e : X ≃* alternatingGroup (Fin n)) : ¬ 3 ∣ Nat.card (Outer X) := by
   rw [Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).toEquiv]
-  exact not_dvd_card_outer_alternatingGroup n (five_le_of_isPerfect_mulEquiv_alternatingGroup e)
+  exact not_dvd_card_outer_alternatingGroup n (five_le_of_perfect_mulEquiv_alternatingGroup e)
     3 Nat.prime_three (by norm_num)
 
 section Block
 
 variable (hK : Open.IsKGroup ↥M) (hA : Asc81bHyp M S) (hL : IsWeakSBlock M S L)
   (hX : ¬ InClassXBlock L) (hS : ¬ IsSylowTwoOf (S ⊓ L) L)
-
-omit [Finite G] in
-include hL in
-theorem barM_isPerfect : Group.IsPerfect ↥(barM M L) :=
-  Group.isPerfect_def.mpr hL.component.2.2.1
 
 omit [Finite G] in
 include hL in
@@ -186,7 +179,7 @@ theorem mem_sup_centralizer_of_rest (hT : CitedBlockTransvectionPLType)
         exact (false_of_surjective_perm_of_three (n := 6) (by norm_num) hperf e6.toMonoidHom
           e6.surjective).elim
   · obtain ⟨-, hZ, he, -⟩ := h4
-    exact (kFactBlockThreeASix_holds G M L hL.toIsTwoPrimeComponent hZ he).1 u hu ⟨1, hu3'⟩
+    exact (CFSG.AGLEmbedding.kFactBlockThreeASix_of_exp G M L hL.toIsTwoPrimeComponent hZ he).1 u hu ⟨1, hu3'⟩
   · exact mem_sup_centralizer_of_not_dvd_card_outer Nat.prime_three
       (not_three_dvd_card_outer_of_alt e) hu hu3'
   · exact mem_sup_centralizer_of_not_dvd_card_outer Nat.prime_three
@@ -210,13 +203,9 @@ theorem statedClassicalModel_psl_two_seven {X : Type} [Group X] {d : TauCeti.Val
   obtain ⟨hp, hf⟩ : q.p = 7 ∧ q.exponent = 1 := by
     rw [TauCeti.PrimePower.card_def] at hq7
     exact (Nat.Prime.pow_eq_iff (by norm_num)).1 hq7
-  have hc := statedClassicalModel_of_typeA hv e
+  have hc := StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv e
   rw [hp, hf] at hc
   exact hc
-
-theorem card_eq_of_psl_two_seven {X : Type} [Group X] (h : StatedClassicalModel X .PSL 2 7 1) :
-    Nat.card X = 168 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_two_seven h
 
 theorem card_ne_of_perfThreeSurvivor (hZ : OddCenterRest) (hL : IsWeakSBlock M S L)
     (hsurv : IsPerfThreeSurvivor (barM M L)) {E : Subgroup (↥M ⧸ CFSG.pCore 2 ↥M)}
@@ -228,7 +217,7 @@ theorem card_ne_of_perfThreeSurvivor (hZ : OddCenterRest) (hL : IsWeakSBlock M S
   rcases hsurv with ⟨d, ⟨q, hq7, hdq⟩, ⟨e⟩⟩ | ⟨hZ3, ⟨e⟩⟩ | he
   ·
     have h168 : Nat.card (↥(barM M L) ⧸ Subgroup.center ↥(barM M L)) = 168 :=
-      card_eq_of_psl_two_seven (statedClassicalModel_psl_two_seven ⟨q, hq7, hdq⟩ e)
+      StatedAPI.card_of_statedClassicalModel_psl_two_seven (statedClassicalModel_psl_two_seven ⟨q, hq7, hdq⟩ e)
     have hS : IsSmallTwoOrG2 (↥(barM M L) ⧸ Subgroup.center ↥(barM M L)) :=
       Or.inr ⟨d, Or.inl ⟨q, hq7, hdq⟩, ⟨e⟩⟩
     rcases hZ _ (barM M L) hL.component hodd (Or.inr (Or.inr (Or.inr (Or.inr hS)))) with
@@ -239,8 +228,8 @@ theorem card_ne_of_perfThreeSurvivor (hZ : OddCenterRest) (hL : IsWeakSBlock M S
       rw [h168, nat_card_alternatingGroup, Nat.card_fin] at h360
       norm_num [Nat.factorial] at h360
   ·
-    have hab := (kFactBlockThreeASix_holds G M L hL.toIsTwoPrimeComponent hZ3 ⟨e⟩).2.2 E hEL
-      (isPGroup_of_isElemAbelian hEel)
+    have hab := (CFSG.AGLEmbedding.kFactBlockThreeASix_of_exp G M L hL.toIsTwoPrimeComponent hZ3 ⟨e⟩).2.2 E hEL
+      (IsElemAbelian.isPGroup hEel)
     have := hab.2 hEel.1
     rw [hEc] at this
     norm_num at this
@@ -275,7 +264,7 @@ theorem citedBlockToralThree_of_census
     intro E hEL hEC hEel hEc
     have h9 := card_le_nine_of_blockPL_rest (citedBlockTransvectionPL_of_type hT)
       citedBlockAltSevenPL_holds hK hA hL hX hS hrest hperfPL (le_blockPL_of_fix hfix hEL hEC)
-      (isPGroup_of_isElemAbelian hEel)
+      (IsElemAbelian.isPGroup hEel)
     rw [hEc] at h9
     norm_num at h9
 

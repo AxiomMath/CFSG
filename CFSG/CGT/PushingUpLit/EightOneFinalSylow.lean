@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.EightOneFinalSetup
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Shared.CGT.PushingUpLit.NineChoiceJ
 
 public section
 
@@ -16,7 +17,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem isSylowOf_of_isSylowOf_inf {S S₀ K N : Subgroup G} (hS : IsSylowOf 2 S K) (hSN : S ≤ N)
     (hS₀ : IsSylowOf 2 S₀ (K ⊓ N)) : IsSylowOf 2 S₀ K := by
   have hS' : IsSylowOf 2 S (K ⊓ N) :=
-    EightOneWindow.isSylowOf_of_le_of_le hS (le_inf hS.1 hSN) inf_le_left
+    CGT6.isSylowOf_mono hS (le_inf hS.1 hSN) inf_le_left
   have hS₀card := (ABGLocalTools.isSylowOf_iff.mpr hS₀).card_eq
   have hS'card := (ABGLocalTools.isSylowOf_iff.mpr hS').card_eq
   have hScard := (ABGLocalTools.isSylowOf_iff.mpr hS).card_eq
@@ -38,13 +39,6 @@ theorem exists_isSylowOf_normalized {C S₀ : Subgroup G} (hS₀ : IsPGroup 2 S�
   intro x
   rw [Subgroup.mem_inf, Subgroup.mem_inf, Subgroup.mem_normalizer_iff.1 htC x,
     Subgroup.mem_normalizer_iff.1 (Subgroup.le_normalizer ht) x]
-
-theorem oTwoIn_le_of_isSylowOf {L P : Subgroup G} (hP : IsSylowOf 2 P (centralizerModCore L)) :
-    oTwoIn L ≤ P :=
-  Nine.le_of_isSylowOf_of_normal hP (ThreeFromEight.isPGroup_oTwoIn L)
-    (EightOneWindow.oTwoIn_le_centralizerModCore L)
-    ((EightOneWindow.centralizerModCore_le_normalizer L).trans
-      (ThreeFromEight.normalizer_le_normalizer_oTwoIn L))
 
 theorem le_normalizer_of_isSylowOf {L P : Subgroup G} (hP : IsSylowOf 2 P (centralizerModCore L)) :
     L ≤ Subgroup.normalizer (P : Set G) := by

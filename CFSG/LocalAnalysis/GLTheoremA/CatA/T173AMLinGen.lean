@@ -90,11 +90,6 @@ private noncomputable def permGL {d : ℕ} {F : Type} [Field F]
 @[simp] private theorem coe_permGL_inv {d : ℕ} {F : Type} [Field F] (σ : Equiv.Perm (Fin d)) :
     (((permGL σ)⁻¹ : GL (Fin d) F) : Matrix (Fin d) (Fin d) F) = (σ⁻¹).permMatrix F := rfl
 
-private theorem permMatrix_apply' {d : ℕ} {F : Type} [Field F] (σ : Equiv.Perm (Fin d))
-    (i j : Fin d) : σ.permMatrix F i j = if σ i = j then 1 else 0 := by
-  rw [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply]
-  simp only [Equiv.toPEquiv_apply, Option.mem_def, Option.some.injEq]
-
 private theorem permGL_mem_SL {d : ℕ} {F : Type} [Field F] [CharP F 2]
     (σ : Equiv.Perm (Fin d)) : permGL σ ∈ LargeEvenSLGroup (Fin d) F := by
   rw [mem_largeEvenSL_iff, coe_permGL, Matrix.det_permutation]
@@ -285,37 +280,6 @@ theorem lin_closure_top {d : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S N K : Su
   rw [Subgroup.mem_comap, Subgroup.mem_comap] at humem
   rwa [hu] at humem
 
-private theorem le_center_of_normal_isPGroup_two {Q : Type*} [Group Q] [Finite Q]
-    (hQ : CFSG.Open.IsQuasisimple Q) {N : Subgroup Q} (hNn : N.Normal) (hN2 : IsPGroup 2 N) :
-    N ≤ Subgroup.center Q := by
-  have : IsSimpleGroup (Q ⧸ Subgroup.center Q) := hQ.2
-  let π : Q →* Q ⧸ Subgroup.center Q := QuotientGroup.mk' _
-  have hMnorm : (N.map π).Normal := hNn.map π (QuotientGroup.mk'_surjective _)
-  have hM2 : IsPGroup 2 (N.map π) := hN2.map π
-  rcases Subgroup.Normal.eq_bot_or_eq_top (N.map π) with hM | hM
-  · rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at hM
-  · exfalso
-    have : Nontrivial (Q ⧸ Subgroup.center Q) := hQ.2.toNontrivial
-    have hM2' : IsPGroup 2 (Q ⧸ Subgroup.center Q) := (hM ▸ hM2).of_equiv Subgroup.topEquiv
-    have hcenter : Subgroup.center (Q ⧸ Subgroup.center Q) = ⊤ := by
-      rcases Subgroup.Normal.eq_bot_or_eq_top
-        (Subgroup.center (Q ⧸ Subgroup.center Q)) with h | h
-      · exact absurd h (IsPGroup.bot_lt_center hM2').ne'
-      · exact h
-    have : IsMulCommutative (Q ⧸ Subgroup.center Q) :=
-      Subgroup.center_eq_top_iff.mp hcenter
-    have hcomm : commutator (Q ⧸ Subgroup.center Q) = ⊥ := by
-      rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-      intro x _
-      exact Subgroup.mem_centralizer_iff.mpr (fun y _ => mul_comm y x)
-    have hcommtop : commutator (Q ⧸ Subgroup.center Q) = ⊤ := by
-      have h := Subgroup.map_commutator (H₁ := (⊤ : Subgroup Q)) (H₂ := ⊤) π
-      rw [show (⁅(⊤ : Subgroup Q), ⊤⁆ : Subgroup Q) = ⊤ from hQ.1, Subgroup.map_top,
-        MonoidHom.range_eq_top.mpr (QuotientGroup.mk'_surjective _)] at h
-      exact h.symm
-    rw [hcomm] at hcommtop
-    exact bot_ne_top hcommtop
-
 theorem cfg_hc_contra {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D K : Subgroup Ω} {x : Ω}
     (hcfg : Cfg173 p S B N D K x) (hS : S ≤ closureIn K N) : False := by
   have hSn : S.Normal := hcfg.normal
@@ -337,7 +301,7 @@ theorem cfg_hc_contra {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B N D K : 
     (Subgroup.normal_subgroupOf_iff_le_normalizer hTS).mpr hST
   have hT2' : IsPGroup 2 (T.subgroupOf S) := hT2.comap_subtype
   have hcenter : T.subgroupOf S ≤ Subgroup.center ↥S :=
-    le_center_of_normal_isPGroup_two hcfg.qs hTnorm hT2'
+    AGLEmbedding.le_center_of_normal_of_isPGroup_two hcfg.qs hTnorm hT2'
   have hcomm : ⁅S, T⁆ = ⊥ := by
     rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
     intro s hs

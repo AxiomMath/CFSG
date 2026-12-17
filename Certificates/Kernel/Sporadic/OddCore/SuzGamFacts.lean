@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.Sporadic.OddCore.SuzGam
 public import CFSG.Sporadic.SuzOddCore.GammaBase
 public import CFSG.Sporadic.SuzOddCore.GammaStab
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -54,7 +55,7 @@ theorem gammaNbr_adj
     obtain ⟨g, hg, hgx⟩ := suzP_exists_smul 0 x
     have hinv := gammaNbr_inv (suzP.inv_mem hg)
     have h1 := (hinv x y).1 h
-    have hx0 : g⁻¹ x = 0 := by rw [← hgx, perm_inv_apply_self]
+    have hx0 : g⁻¹ x = 0 := by rw [← hgx, CFSG.ComponentClassification.SolMax.NFOrb.perm_inv_apply]
     rw [hx0, gammaNbr_zero] at h1
     exact ⟨g, hg, g⁻¹ y, h1, Or.inl ⟨hgx, perm_apply_inv_self g y⟩⟩
   · rintro ⟨g, hg, i, hi, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
@@ -94,14 +95,14 @@ theorem mover_map {s : ℕ}
     rw [gammaBasePt_val (by omega), gammaAll_facts.2.1 s hs] at h
     exact Fin.ext h.symm
   have hUi : U⁻¹ 0 = gammaBasePt s := by
-    rw [← hU0, perm_inv_apply_self]
+    rw [← hU0, CFSG.ComponentClassification.SolMax.NFOrb.perm_inv_apply]
   have hUN : NbrInv gammaNbr U := gammaNbr_inv (gammaWordPerm_mem _)
   have hτ : NbrInv gammaNbr (U * σ * U⁻¹) :=
     AdjFacts.nbrInv_mul (AdjFacts.nbrInv_mul hUN hσ) (AdjFacts.nbrInv_inv hUN)
   have hτ0 : (U * σ * U⁻¹) 0 = 0 := by
     rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, hUi, hfix, hU0]
   have e : U (σ v) = (U * σ * U⁻¹) (U v) := by
-    rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, perm_inv_apply_self]
+    rw [Equiv.Perm.mul_apply, Equiv.Perm.mul_apply, CFSG.ComponentClassification.SolMax.NFOrb.perm_inv_apply]
   rw [hU (σ v), hU v, e]
   exact gammaE0_map hτ hτ0 (U v)
 

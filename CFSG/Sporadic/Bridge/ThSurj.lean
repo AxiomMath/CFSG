@@ -1,10 +1,8 @@
 module
 
-public import CFSG.Sporadic.Th
 public import CFSG.Sporadic.Th.Certificate
 public import CFSG.Sporadic.Bridge.Common
 public import CFSG.Sporadic.Bridge.ThData
-public import CFSG.Sporadic.Presentation.Th
 public meta import CFSG.Sporadic.Bridge.ThData
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 public import Certificates.Certificate9131
@@ -18,22 +16,16 @@ import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 public import CFSG.Certificates.CosetTableCompactColumns
 public import CFSG.Certificates.CosetTableShort
 public import CFSG.Sporadic.Presentation.Common
-public import CFSG.Sporadic.Presentation.ThBase
-public import CFSG.Sporadic.Th.CertificateBase
 public import CFSG.Sporadic.Th.CertificateBase1
 public import CFSG.Sporadic.ThSchreier.KernelAut
-public import CFSG.Sporadic.ThSchreier.KernelAutBase
 public import CFSG.Sporadic.ThSchreier.KernelAutBase1
-public import Certificates.Certificate9131Base
+public import CFSG.Sporadic.Presentation.ThInputs
 
 public section
 
 namespace CFSG.Sporadic.Bridge.Th
 
 open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native TauCeti
-
-theorem bridge_check : thCheck pres.relatorLetters = true := by
-  exact Certificates.certificate9220
 
 private theorem presentation_eq : SporadicName.Th.presentation = pres := rfl
 
@@ -48,7 +40,7 @@ structure BridgeFacts : Prop where
     true
 
 theorem bridgeFacts : BridgeFacts := by
-  have h := bridge_check
+  have h := Certificates.certificate9220
   unfold thCheck inverseChecks imageChecks at h
   simp only [Bool.and_eq_true, beq_iff_eq, List.all_eq_true] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
@@ -165,9 +157,6 @@ theorem card_J_of
     Set.ncard_univ, Nat.card_eq_fintype_card, Fintype.card_fin, hC.count] at h
   omega
 
-theorem card_J :
-    Nat.card J = 90745943887872000 := CFSG.Sporadic.Th.Kernel.card_J_eq th_kernel_facts
-
 theorem nonempty_mulEquiv_of_le_range
     {P : Type*} [Group P] [Finite P]
     (ψ : P →* GL (Fin 248) (ZMod 2)) (hJ : J ≤ ψ.range) (hP : Nat.card P ≤ Nat.card J) :
@@ -193,11 +182,11 @@ theorem nonempty_mulEquiv_of_card_le
     Nonempty (Blueprint.NativeSporadic.Th ≃* SporadicName.Th.presentation.Group)
   rw [presentation_eq]
   intro hfin hcard
-  obtain ⟨e⟩ := nonempty_mulEquiv_of_le_range φ J_le_range (hcard.trans card_J.symm.le)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_le_range φ J_le_range (hcard.trans Max3.natCard_J.symm.le)
   exact ⟨thEquivJ.trans e⟩
 
 theorem nonempty_mulEquiv :
     Nonempty (Blueprint.NativeSporadic.Th ≃* SporadicName.Th.Group) :=
-  nonempty_mulEquiv_of_card_le Presentation.Th.finite_card_le.1 Presentation.Th.finite_card_le.2
+  nonempty_mulEquiv_of_card_le Certificates.certificate9131.1 Certificates.certificate9131.2
 
 end CFSG.Sporadic.Bridge.Th

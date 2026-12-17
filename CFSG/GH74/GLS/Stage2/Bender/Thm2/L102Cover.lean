@@ -14,18 +14,6 @@ section Conj
 
 variable {G : Type*} [Group G]
 
-private theorem mem_map_conj_iff {V : Subgroup G} {g x : G} :
-    x ∈ V.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ V := by
-  rw [Subgroup.mem_map_equiv]
-  simp [MulAut.conj_symm_apply]
-
-private theorem map_conj_le_of_mem_normalizer {O V : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (O : Set G)) (hVO : V ≤ O) :
-    V.map (MulAut.conj g).toMonoidHom ≤ O := by
-  intro x hx
-  rw [mem_map_conj_iff] at hx
-  exact (mem_normalizer_iff''.mp hg x).mpr (hVO hx)
-
 private theorem maximal_map_conj {p : ℕ} {O V : Subgroup G} {g : G}
     (hg : g ∈ normalizer (O : Set G))
     (hVmax : ∀ W : Subgroup G, W ≤ O → IsPGroup p W → V ≤ W → W = V) :
@@ -33,22 +21,22 @@ private theorem maximal_map_conj {p : ℕ} {O V : Subgroup G} {g : G}
       W = V.map (MulAut.conj g).toMonoidHom := by
   intro W hWO hWp hVW
   have hW'O : W.map (MulAut.conj g⁻¹).toMonoidHom ≤ O :=
-    map_conj_le_of_mem_normalizer (inv_mem hg) hWO
+    map_conj_le_of_le_normalizer (inv_mem hg) hWO
   have hW'p : IsPGroup p (W.map (MulAut.conj g⁻¹).toMonoidHom) := hWp.map _
   have hVW' : V ≤ W.map (MulAut.conj g⁻¹).toMonoidHom := by
     intro v hv
-    rw [mem_map_conj_iff]
+    rw [CGT.Foote81L6.TStruct.mem_map_conj]
     have e : g⁻¹ * (g * v * g⁻¹) * g = v := by group
     have : g * v * g⁻¹ ∈ V.map (MulAut.conj g).toMonoidHom := by
-      rw [mem_map_conj_iff, e]
+      rw [CGT.Foote81L6.TStruct.mem_map_conj, e]
       exact hv
     simpa using hVW this
   have h := hVmax _ hW'O hW'p hVW'
   ext x
-  rw [mem_map_conj_iff]
+  rw [CGT.Foote81L6.TStruct.mem_map_conj]
   have h2 : g⁻¹ * x * g ∈ W.map (MulAut.conj g⁻¹).toMonoidHom ↔ g⁻¹ * x * g ∈ V := by
     rw [h]
-  rw [← h2, mem_map_conj_iff]
+  rw [← h2, CGT.Foote81L6.TStruct.mem_map_conj]
   simp [mul_assoc]
 
 end Conj
@@ -73,7 +61,7 @@ theorem frattini_fixed_points {p : ℕ} (hp : p.Prime) {X O V U : Subgroup G}
     have hc : Commute u w := mem_centralizer_iff.mp hwU u hu
     rw [mem_normalizer_iff]
     intro h
-    rw [mem_map_conj_iff, mem_map_conj_iff]
+    rw [CGT.Foote81L6.TStruct.mem_map_conj, CGT.Foote81L6.TStruct.mem_map_conj]
     have e : w⁻¹ * (u * h * u⁻¹) * w = u * (w⁻¹ * h * w) * u⁻¹ := by
       calc w⁻¹ * (u * h * u⁻¹) * w = (w⁻¹ * u) * h * (u⁻¹ * w) := by group
         _ = (u * w⁻¹) * h * (w * u⁻¹) := by
@@ -82,14 +70,14 @@ theorem frattini_fixed_points {p : ℕ} (hp : p.Prime) {X O V U : Subgroup G}
     rw [e]
     exact mem_normalizer_iff.mp (hUV hu) (w⁻¹ * h * w)
   obtain ⟨c, hc, hcV⟩ := exists_centralizer_conj hp hOodd hU2 hUO hVO hVp hVmax hUV
-    (map_conj_le_of_mem_normalizer hwO hVO) (hVp.map _) (maximal_map_conj hwO hVmax) hUV'
+    (map_conj_le_of_le_normalizer hwO hVO) (hVp.map _) (maximal_map_conj hwO hVmax) hUV'
   have hcW : c ∈ X ⊓ centralizer (U : Set G) := ⟨hOX hc.1, hc.2⟩
   have hnW : c⁻¹ * w ∈ X ⊓ centralizer (U : Set G) := mul_mem (inv_mem hcW) hw
   have hnV : c⁻¹ * w ∈ normalizer (V : Set G) := by
     rw [mem_normalizer_iff]
     intro h
     have e : c⁻¹ * w * h * (c⁻¹ * w)⁻¹ = c⁻¹ * (w * h * w⁻¹) * c := by group
-    rw [e, ← hcV, mem_map_conj_iff]
+    rw [e, ← hcV, CGT.Foote81L6.TStruct.mem_map_conj]
     have e2 : w⁻¹ * (w * h * w⁻¹) * w = h := by group
     rw [e2]
   exact ⟨c, hc, c⁻¹ * w, Subgroup.mem_inf.mpr ⟨hnW, hnV⟩, by simp⟩

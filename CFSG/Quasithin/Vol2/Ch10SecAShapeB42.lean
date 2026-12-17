@@ -4,6 +4,11 @@ public import CFSG.Quasithin.Vol2.Ch10SecAShapeCard
 public import CFSG.Quasithin.Vol2.Ch10SecAFacts
 public import CFSG.Quasithin.Background.InternalSecAlt
 public import CFSG.Quasithin.Background.B19Setup
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -21,7 +26,7 @@ theorem le_ffJ_of_two_dvd (hV : ∀ v : V, v ^ 2 = 1) {G L : Subgroup (MulAut V)
     hLF ▸ le_normalizer_quasithinGenFitting G
   have hHG : ffJ G ≤ G := B6.ffJ_le G
   have hGH : G ≤ Subgroup.normalizer ((ffJ G) : Set (MulAut V)) := B6.le_normalizer_ffJ G
-  have hqo := B1Red.isQuasisimple_to_open hq
+  have hqo := LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq
   by_contra hLH
   have hcomm := B1Red.commute_of_normal_not_le hqo
     (fun x hx l hl => (Subgroup.mem_normalizer_iff.mp (hGL (hHG hx)) l).mp hl)
@@ -30,7 +35,7 @@ theorem le_ffJ_of_two_dvd (hV : ∀ v : V, v ^ 2 = 1) {G L : Subgroup (MulAut V)
     intro x hx a p
     exact congrArg (fun f : MulAut V => f p) (hcomm x hx a a.2)
   have hodd := InternalSec.odd_card_eqvAut_of_irr hV hirr
-    (InternalSec.exists_noncomm_of_isQuasisimple hq)
+    (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq)
   exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 (h2.trans (Subgroup.card_dvd_of_le hHe)))
 
 omit [Finite V] in
@@ -41,14 +46,6 @@ theorem two_dvd_card_ffJ {G A : Subgroup (MulAut V)} (hA : IsFFStarOffender G A)
   rcases hp.card_eq_or_dvd with h | h
   · exact absurd ((Subgroup.card_eq_one).mp h) hA.2.1
   · exact h.trans (Subgroup.card_dvd_of_le (B19.le_ffJ hA))
-
-theorem center_eq_bot_of_simple {X : Type} [Group X] [hs : IsSimpleGroup X]
-    (hnc : ∃ a b : X, a * b ≠ b * a) : Subgroup.center X = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    exact hab (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top a) b).symm
 
 omit [Finite V] in
 theorem exists_normal_of_equiv {Γ : Type} [Group Γ] {H L : Subgroup (MulAut V)} (e : Γ ≃* ↥H)
@@ -73,7 +70,7 @@ theorem b42_of_isShapeGroup
     (∃ n, 2 ≤ n ∧ BinaryNaturalSL L ⊤ ⊥ 2 n) ∨ BinaryNaturalSL L ⊤ ⊥ 3 1 ∨
       AlternatingNatural L ⊤ ⊥ 5 := by
   have hcard := shapeCard_of_isShapeGroup hsh
-  have hnc := InternalSec.exists_noncomm_of_isQuasisimple hB.2.2.1
+  have hnc := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hB.2.2.1
   have hLG : L ≤ G := hB.2.1 ▸ quasithinGenFitting_le G
   have hGL : G ≤ Subgroup.normalizer (L : Set (MulAut V)) :=
     hB.2.1 ▸ le_normalizer_quasithinGenFitting G
@@ -98,7 +95,7 @@ theorem b42_of_isShapeGroup
     · have hn1 : n = 1 := by omega
       subst hn1
       refine (card_false ?_ not_shapeCard_six).elim
-      rw [← Nat.card_congr e.toEquiv, card_statedSL, card_SL_two_pow hFc]
+      rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL, card_SL_two_pow hFc]
       norm_num
     · exact Or.inl ⟨n, h2, hnat⟩
   ·
@@ -109,7 +106,7 @@ theorem b42_of_isShapeGroup
       subst hn1
       exact Or.inr (Or.inl hnat)
     · refine (card_false ?_ (not_shapeCard_SL_three h2)).elim
-      rw [← Nat.card_congr e.toEquiv, card_statedSL, card_SL_three_pow hFc]
+      rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL, Ch11.SecC.B51.card_SL3_eq_pow hFc]
   ·
     obtain ⟨F, _, _, hFc, ⟨e⟩⟩ := hsp.exists_equiv
     have h1 := one_le hFc
@@ -154,14 +151,14 @@ theorem b42_of_isShapeGroup
       rw [Nat.card_congr e.toEquiv, card_alt 7 (by norm_num)]
       decide
   ·
-    obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective (isSimpleGroup_alt (n := 6) (by norm_num)) π
+    obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective (QuasithinUnique.Bridge.alt_isSimple (m := 6) (by norm_num)) π
       hR.1
     refine (card_false ?_ not_shapeCard_360).elim
     rw [← Nat.card_congr e.toEquiv]
     rw [card_alt 6 (by norm_num)]
     decide
   ·
-    obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective (isSimpleGroup_alt (n := 7) (by norm_num)) π
+    obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective (QuasithinUnique.Bridge.alt_isSimple (m := 7) (by norm_num)) π
       hR.1
     refine (card_false ?_ not_shapeCard_2520).elim
     rw [← Nat.card_congr e.toEquiv]
@@ -171,7 +168,7 @@ theorem b42_of_isShapeGroup
     have e : ↥Γ₀ ≃* ↥L := MulEquiv.ofBijective π
       ⟨hR.injective_of_faithful (FFModel.nat_faithful _), hR.1⟩
     have hc1 : Nat.card (Subgroup.center ↥L) = 1 := by
-      rw [center_eq_bot_of_simple hnc, Subgroup.card_bot]
+      rw [center_eq_bot_of_nonabelian hnc, Subgroup.card_bot]
     have hc3 := hhat.2.1
     rw [Nat.card_congr (Subgroup.centerCongr e).toEquiv, hc1] at hc3
     norm_num at hc3
@@ -180,20 +177,20 @@ theorem b42_of_isShapeGroup
     have hF2 : Nat.card F = 2 := by rw [hFc]; norm_num
     rcases hn with rfl | rfl
     · refine (card_false ?_ not_shapeCard_20160).elim
-      rw [← Nat.card_congr e.toEquiv, card_statedSL, card_SL_four_of_two hF2]
+      rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL, card_sl_four hF2]
     · refine (card_false ?_ not_shapeCard_9999360).elim
-      rw [← Nat.card_congr e.toEquiv, card_statedSL, card_SL_five_of_two hF2]
+      rw [← Nat.card_congr e.toEquiv, StatedAPI.card_statedSL, card_sl_five hF2]
   ·
     obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective
       (isSimpleGroup_statedSL_two (n := 4) (by norm_num)) π hR.1
     refine (card_false ?_ not_shapeCard_20160).elim
     rw [← Nat.card_congr e.toEquiv]
-    rw [card_statedSL, card_SL_four_two]
+    rw [StatedAPI.card_statedSL, card_SL_four_two]
   ·
     obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective
       (isSimpleGroup_statedSL_two (n := 5) (by norm_num)) π hR.1
     refine (card_false ?_ not_shapeCard_9999360).elim
     rw [← Nat.card_congr e.toEquiv]
-    rw [card_statedSL, card_SL_five_two]
+    rw [StatedAPI.card_statedSL, card_sl_five_zmod_two]
 
 end CFSG.Quasithin.Vol2.Ch10.SecA

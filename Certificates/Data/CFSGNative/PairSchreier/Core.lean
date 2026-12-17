@@ -124,3 +124,25 @@ open CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
     c.toList.map fun nf => imgKey n (baseImgs bs (nfWord L nf))).mergeSort)
 
 end CFSG.Sporadic.Schreier.PairNative
+
+end
+
+namespace CFSG.KS.Raw.Dec
+open CFSG.Sporadic.Schreier.PairNative
+
+public theorem evR_cons (t : Array Nat) (A : List (Array Nat)) (x : Nat) :
+    evR (t :: A) x = evR A t[x]! := by
+  unfold evR
+  rw [List.foldl_cons]
+
+end CFSG.KS.Raw.Dec
+
+namespace CFSG.KS.Raw.Dec
+open CFSG.Sporadic.Schreier.PairNative
+
+public theorem evR_append_one (A : List (Array Nat)) (t : Array Nat) (x : Nat) :
+    evR (A ++ [t]) x = t[evR A x]! := by
+  unfold evR
+  rw [List.foldl_append, List.foldl_cons, List.foldl_nil]
+
+end CFSG.KS.Raw.Dec

@@ -76,11 +76,6 @@ private lemma oddCoreOf_subgroupOf_eq (H X : Subgroup G) (hH : H ≤ X) :
     apply Subtype.ext
     simpa [Subgroup.subgroupOfEquivOfLe, e] using hxeq
 
-/-- `O(H) ≤ H`. -/
-private lemma U_le_H (c : Hyp11 G) : c.U ≤ c.H := by
-  intro x hx
-  simpa [Hyp11.U] using (Subgroup.map_subtype_le (pPrimeCore 2 c.H) hx)
-
 omit [Finite G] in
 /-- The centralizer of `t` inside a subgroup agrees with `H.subgroupOf G1`. -/
 private lemma centralizer_subgroupOf_eq {t : G} {H G1 : Subgroup G}
@@ -786,7 +781,7 @@ private lemma se_ker_odd (c : Hyp11 G) (G1 : Subgroup G) (e : SEContext c G1) :
     Odd (Nat.card (seφ G1).ker) := by
   have hker : (seφ G1).ker = G1.normalCore := by
     simpa [seφ] using (Subgroup.normalCore_eq_ker (H := G1)).symm
-  obtain ⟨g, hgnot⟩ := _root_.IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr e.hproper)
+  obtain ⟨g, hgnot⟩ := _root_.exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr e.hproper)
   have hK_le : G1.normalCore ≤ G1 ⊓ G1.map (MulAut.conj g).toMonoidHom := by
     intro k hk
     rw [Subgroup.mem_inf]
@@ -813,7 +808,7 @@ private lemma se_ker_inter_S_bot (c : Hyp11 G) (G1 : Subgroup G) (e : SEContext 
     (seφ G1).ker ⊓ (c.S : Subgroup G) = ⊥ := by
   have hker : (seφ G1).ker = G1.normalCore := by
     simpa [seφ] using (Subgroup.normalCore_eq_ker (H := G1)).symm
-  obtain ⟨g, hgnot⟩ := _root_.IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr e.hproper)
+  obtain ⟨g, hgnot⟩ := _root_.exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr e.hproper)
   have hK_le : G1.normalCore ≤ G1 ⊓ G1.map (MulAut.conj g).toMonoidHom := by
     intro k hk
     rw [Subgroup.mem_inf]
@@ -1218,7 +1213,7 @@ private lemma fin5_wordB_mem (cl : Subgroup (Equiv.Perm (Fin 5)))
   · have hc : c = Equiv.swap (0 : Fin 5) (1 : Fin 5) * Equiv.swap (1 : Fin 5) (3 : Fin 5) := by
       decide
     rw [hc]
-    exact card_support_eq_three_iff.mp (by decide)
+    exact card_supportFinset_eq_three_iff.mp (by decide)
   · dsimp [c]
     exact Subgroup.mul_mem cl hB
       (Subgroup.mul_mem cl (Subgroup.mul_mem cl hρ hB) (Subgroup.inv_mem cl hρ))
@@ -1297,25 +1292,25 @@ private lemma fin5_threeCycle_of_V4 (V : Subgroup (Equiv.Perm (Fin 5)))
 /-- Conjugation by an equivalence preserves the support size of a permutation. -/
 private lemma permCongr_support_card {α β : Type*} [Fintype α] [Fintype β]
     [DecidableEq α] [DecidableEq β] (e : α ≃ β) (p : Equiv.Perm α) :
-    (e.permCongr p).support.card = p.support.card := by
-  have h : (e.permCongr p).support = p.support.map ⟨e, e.injective⟩ := by
+    (e.permCongr p).supportFinset.card = p.supportFinset.card := by
+  have h : (e.permCongr p).supportFinset = p.supportFinset.map ⟨e, e.injective⟩ := by
     ext x
     rw [Finset.mem_map]
     constructor
     · intro hx
       refine ⟨e.symm x, ?_, ?_⟩
-      · rw [Equiv.Perm.mem_support]
+      · rw [Equiv.Perm.mem_supportFinset_iff]
         intro h
-        apply (Equiv.Perm.mem_support.mp hx)
+        apply (Equiv.Perm.mem_supportFinset_iff.mp hx)
         rw [Equiv.permCongr_apply, h]
         simp
       · simp
     · intro hx
       rcases hx with ⟨y, hy, rfl⟩
-      rw [Equiv.Perm.mem_support]
+      rw [Equiv.Perm.mem_supportFinset_iff]
       rw [Equiv.permCongr_apply]
       intro h
-      apply (Equiv.Perm.mem_support.mp hy)
+      apply (Equiv.Perm.mem_supportFinset_iff.mp hy)
       exact e.injective (by simpa using h)
   rw [h]
   simp
@@ -1324,9 +1319,9 @@ private lemma permCongr_support_card {α β : Type*} [Fintype α] [Fintype β]
 private lemma permCongr_isThreeCycle {α β : Type*} [Fintype α] [Fintype β]
     [DecidableEq α] [DecidableEq β] (e : α ≃ β) {p : Equiv.Perm α}
     (hp : Equiv.Perm.IsThreeCycle p) : Equiv.Perm.IsThreeCycle (e.permCongr p) := by
-  rw [← card_support_eq_three_iff]
+  rw [← card_supportFinset_eq_three_iff]
   rw [permCongr_support_card]
-  exact card_support_eq_three_iff.mpr hp
+  exact card_supportFinset_eq_three_iff.mpr hp
 
 /-- Five divides the order of the permutation image of `G`. -/
 private lemma se_five_dvd_range_card (c : Hyp11 G) (G1 : Subgroup G) (e : SEContext c G1) :
@@ -1365,19 +1360,19 @@ private lemma se_stabilizer_perm_card (c : Hyp11 G) (G1 : Subgroup G) (e : SECon
     · intro h
       rcases h with ⟨τ, rfl⟩
       by_contra hfix
-      have hq : q0 ∈ ((Equiv.Perm.ofSubtype τ : Equiv.Perm Ω).support : Set Ω) := by
-        change q0 ∈ (Equiv.Perm.ofSubtype τ : Equiv.Perm Ω).support
-        rw [Equiv.Perm.mem_support]
+      have hq : q0 ∈ ((Equiv.Perm.ofSubtype τ : Equiv.Perm Ω).supportFinset : Set Ω) := by
+        change q0 ∈ (Equiv.Perm.ofSubtype τ : Equiv.Perm Ω).supportFinset
+        rw [Equiv.Perm.mem_supportFinset_iff]
         exact hfix
-      rcases (Equiv.Perm.mem_support_ofSubtype q0 τ).mp hq with ⟨hq0, _⟩
+      rcases (Equiv.Perm.mem_supportFinset_ofSubtype q0 τ).mp hq with ⟨hq0, _⟩
       exact hq0 rfl
     · intro hfix
-      have hsub : ((σ.support : Set Ω) : Set Ω) ⊆ {x : Ω | x ≠ q0} := by
+      have hsub : ((σ.supportFinset : Set Ω) : Set Ω) ⊆ {x : Ω | x ≠ q0} := by
         intro x hx
         rw [Set.mem_ofPred_eq]
         intro hxq
         rw [hxq] at hx
-        exact ((Equiv.Perm.mem_support.mp hx) hfix)
+        exact ((Equiv.Perm.mem_supportFinset_iff.mp hx) hfix)
       have hmem : σ ∈ (Equiv.Perm.ofSubtype :
           Equiv.Perm {x : Ω // x ≠ q0} →* Equiv.Perm Ω).range :=
         Equiv.Perm.mem_range_ofSubtype_iff.mpr hsub

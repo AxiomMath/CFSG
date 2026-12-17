@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem14333c
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32NLem14333b
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -94,8 +95,8 @@ theorem isZ4Cube_F4 (hyp : AlmostSpecialL3Hyp 1 V (fsuV1 T V) L T (l32nH T V)) :
     rw [e1, ← pow_add, ← pow_add, ← pow_add, ← two_mul, ← two_mul, ← two_mul, hsq2 _ _ hs₁z,
       hsq2 _ _ hs₂a, hsq2 _ _ hs₃b]
   have h1 : z ^ (i % 2) * a ^ (j % 2) * b ^ (k % 2) = 1 := by
-    rw [← pow_eq_pow_mod_two (hv2 z c.z_mem_V_F4), ← pow_eq_pow_mod_two (hv2 a c.a_mem_V_F4),
-      ← pow_eq_pow_mod_two (hv2 b c.b_mem), ← hsq, h, one_mul]
+    rw [← pow_mod_two (hv2 z c.z_mem_V_F4), ← pow_mod_two (hv2 a c.a_mem_V_F4),
+      ← pow_mod_two (hv2 b c.b_mem), ← hsq, h, one_mul]
   obtain ⟨ei, ej, ek⟩ := c.indep_F4 (Nat.mod_lt _ (by norm_num)) (Nat.mod_lt _ (by norm_num))
     (Nat.mod_lt _ (by norm_num)) h1
   obtain ⟨i', rfl⟩ : ∃ i', i = 2 * i' := ⟨i / 2, by omega⟩

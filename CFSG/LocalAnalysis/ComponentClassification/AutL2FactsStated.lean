@@ -40,10 +40,6 @@ theorem statedEquiv_mk_surjective (θ : F₁ ≃+* F) (x : PSL2 F) :
   obtain ⟨M, rfl⟩ := QuotientGroup.mk_surjective y
   exact ⟨M, rfl⟩
 
-theorem mem_statedSL_iff (A : GL (Fin 2) F₁) :
-    A ∈ StatedSL 2 F₁ ↔ (A : Matrix (Fin 2) (Fin 2) F₁).det = 1 :=
-  CFSG.Open.StatedAPI.mem_statedSL_iff
-
 theorem conj_mem_statedSL (A : GL (Fin 2) F₁) (M : StatedSL 2 F₁) :
     A * (M : GL (Fin 2) F₁) * A⁻¹ ∈ StatedSL 2 F₁ := by
   rw [mem_statedSL_iff]

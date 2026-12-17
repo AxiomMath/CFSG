@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SpBranchT2Data
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -169,27 +171,6 @@ theorem mem_iff_chiV {T : Type*} [Group T] {mul : ℕ → ℕ → ℕ} (Φ : Cod
     rw [idxTwoChar_of_not_mem hK h', h] at hξ
     exact absurd (Multiplicative.ofAdd.injective hξ) (by decide)
 
-theorem mem_normalizer_of_maps [Finite G] {K : Subgroup G} {p : G}
-    (h : ∀ y ∈ K, p * y * p⁻¹ ∈ K) : p ∈ normalizer (K : Set G) := by
-  have hinj : Set.InjOn (fun y => p * y * p⁻¹) (K : Set G) := fun a _ b _ hab => by
-    simpa using hab
-  have hsurj : Set.SurjOn (fun y => p * y * p⁻¹) (K : Set G) (K : Set G) := by
-    have hfin : (K : Set G).Finite := Set.toFinite _
-    exact (Set.Finite.injOn_iff_bijOn_of_mapsTo hfin (fun y hy => h y hy)).1 hinj |>.surjOn
-  refine mem_normalizer_iff.2 fun y => ⟨fun hy => h y hy, fun hy => ?_⟩
-  obtain ⟨z, hz, hzy⟩ := hsurj hy
-  simp only at hzy
-  have : z = y := by simpa using hzy
-  rw [← this]
-  exact hz
-
-theorem conj_eq_one_iff' (y g : G) : y⁻¹ * g * y = 1 ↔ g = 1 := by
-  constructor
-  · intro h
-    have := congrArg (fun z => y * z * y⁻¹) h
-    simpa [mul_assoc] using this
-  · intro h; simp [h]
-
 theorem sPrime_iff [Finite G] {T₁ S : Subgroup G} {mul : ℕ → ℕ → ℕ} (Φ : CodeIso T₁ 131072 mul)
     (h0 : mul 0 0 = 0) (hS : ∀ g : T₁, (g : G) ∈ S ↔ Φ.f g < 65536) (hST : S ≤ T₁)
     (hcard : Nat.card S = 65536)
@@ -229,7 +210,7 @@ theorem sPrime_iff [Finite G] {T₁ S : Subgroup G} {mul : ℕ → ℕ → ℕ} 
       have h2 : (⟨s, hsT⟩ : T₁) ∈ K := (hK _).2 h1
       rw [inv_inv]
       exact h2
-    have := mem_normalizer_of_maps hmaps
+    have := mem_normalizer_of_forall hmaps
     simpa using inv_mem this
   ·
     subst h768
@@ -270,7 +251,7 @@ theorem sPrime_iff [Finite G] {T₁ S : Subgroup G} {mul : ℕ → ℕ → ℕ} 
         (g * g = 1 ∧ g ≠ 1) := by
       intro g
       rw [show y⁻¹ * g * y * (y⁻¹ * g * y) = y⁻¹ * (g * g) * y by group, ne_eq, ne_eq,
-        conj_eq_one_iff', conj_eq_one_iff']
+        conj_eq_one_iff_gen, conj_eq_one_iff_gen]
     have hc := card_conj_eq hST hyN (fun g : G => g * g = 1 ∧ g ≠ 1) hP
     rw [← hc]
     refine Nat.card_congr (Equiv.subtypeEquivRight fun h => ?_)
@@ -291,7 +272,7 @@ theorem sPrime_iff [Finite G] {T₁ S : Subgroup G} {mul : ℕ → ℕ → ℕ} 
       intro g
       rw [show y⁻¹ * g * y * (y⁻¹ * g * y) = y⁻¹ * (g * g) * y by group,
         show y⁻¹ * (g * g) * y * (y⁻¹ * (g * g) * y) = y⁻¹ * (g * g * (g * g)) * y by group,
-        ne_eq, ne_eq, conj_eq_one_iff', conj_eq_one_iff']
+        ne_eq, ne_eq, conj_eq_one_iff_gen, conj_eq_one_iff_gen]
     have hc := card_conj_eq hST hyN (fun g : G => g * g ≠ 1 ∧ g * g * (g * g) = 1) hP
     rw [← hc]
     refine Nat.card_congr (Equiv.subtypeEquivRight fun h => ?_)

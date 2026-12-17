@@ -12,6 +12,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeVTr
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.M11P
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeK
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.TableKSpec
+import Certificates.Kernel.HN1408.InvClassK
+import CFSG.Shared.Certificates.Kernel.HN1408.CoverFacts
 
 public section
 
@@ -46,8 +48,8 @@ theorem twoHSFacts_P1408 (hP : Nat.card ↥P1408 = 177408000) {E : Subgroup ↥P
       orderOf_z := orderOf_pZ
       orderOf_b := orderOf_pB
       orderOf_z₁ := orderOf_pZ₁
-      not_isConj := not_isConj_inv hP
-      involution_cover := involution_cover_inv hP
+      not_isConj := KD.HN1408.CzInv.not_isConj_K hP
+      involution_cover := KD.HN1408.CzInv.involution_cover_K hP
       cent_z := cent_z_P hP
       cent_az := cent_az_P hP
       cent_b := cent_b_P hP

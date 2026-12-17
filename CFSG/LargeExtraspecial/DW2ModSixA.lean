@@ -21,7 +21,7 @@ theorem orth_sup (A B : Submodule (ZMod 2) V) :
   simp only [mem_inf, LinearMap.BilinForm.mem_orthogonal_iff]
   constructor
   · intro h
-    exact ⟨fun a ha => h a (mem_sup_left ha), fun b hb => h b (mem_sup_right hb)⟩
+    exact ⟨fun a ha => h a (Submodule.mem_sup_left ha), fun b hb => h b (Submodule.mem_sup_right hb)⟩
   · rintro ⟨hA, hB⟩ w hw
     obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup.mp hw
     rw [map_add, LinearMap.add_apply, hA a ha, hB b hb, add_zero]
@@ -72,7 +72,7 @@ theorem forall_sub_mem_of_secRank_eq_zero {D : Set (V ≃ₗ[ZMod 2] V)}
 
 section Pair
 
-variable (hr : f.IsRefl) (hY : Y ≤ LinearMap.BilinForm.isometryGroup f)
+variable (hr : f.IsRefl) (hY : Y ≤ LinearMap.isometryGroup f)
   {R F U : Submodule (ZMod 2) V}
 include hr hY
 

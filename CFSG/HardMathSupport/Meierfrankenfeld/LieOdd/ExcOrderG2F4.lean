@@ -16,12 +16,6 @@ theorem card_outer_eq_of_surjective_ker {G A : Type} [Group G] [Group A] (Θ : M
   Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hker.symm).trans
     (QuotientGroup.quotientKerEquivOfSurjective Θ hsurj)).toEquiv
 
-theorem ordG2_le' (q : ℕ) : ordG2 q ≤ q ^ 14 := by
-  unfold ordG2
-  calc q ^ 6 * (q ^ 6 - 1) * (q ^ 2 - 1) ≤ q ^ 6 * q ^ 6 * q ^ 2 :=
-        Nat.mul_le_mul (Nat.mul_le_mul le_rfl (Nat.sub_le _ _)) (Nat.sub_le _ _)
-    _ = q ^ 14 := by ring
-
 section Orders
 
 

@@ -62,30 +62,37 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
  (9, 0, .tvk (4, []) (4, [5]) 4 0),
  (10, 6, .tri (0, [4, 5]) 2)]
 
-theorem hsymm : ∀ i j, (CartanMatrix.D 5) i j = (CartanMatrix.D 5) j i := fun i j =>
-  Matrix.IsSymm.apply (CartanMatrix.D_isSymm (n := 5)) j i
+theorem hdet : ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev).det = 4 := by
+  have key : ∀ n, 2 ≤ n → ((CartanMatrix.D n).submatrix Fin.rev Fin.rev).det = 4 := fun n hn => by
+    rw [show (CartanMatrix.D n).submatrix Fin.rev Fin.rev =
+        (CartanMatrix.D n).submatrix Fin.revPerm Fin.revPerm from rfl,
+      Matrix.det_submatrix_equiv_self, CartanMatrix.D_det hn]
+  exact key 5 (by norm_num)
 
-theorem hdet : (CartanMatrix.D 5).det = 4 := CartanMatrix.D_det (by norm_num)
+theorem hadj : adj * (CartanMatrix.D 5).submatrix Fin.rev Fin.rev = (4 : ℤ) •
+    (1 : Matrix (Fin 5) (Fin 5) ℤ) := by decide
 
-theorem hadj : adj * CartanMatrix.D 5 = (4 : ℤ) • (1 : Matrix (Fin 5) (Fin 5) ℤ) := by decide
-
-theorem hchk : checkTree ((exc.map (· ^ 20)).prod) (ggStdTableSym (CartanMatrix.D 5) 4 0) 4
+theorem hchk : checkTree ((exc.map (· ^ 20)).prod)
+    (ggStdTableSym ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) 4 0) 4
     [conicPoly adj 4 4 0] tree = true := by decide +kernel
 
-theorem hcell3 : GGCellCheck 3 (CartanMatrix.D 5) 4 0 adj 4 cell3 := by
+theorem hcell3 : GGCellCheck 3 ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) 4 0 adj 4 cell3 := by
   unfold GGCellCheck; decide +kernel
 
-theorem hcell5 : GGCellCheck 5 (CartanMatrix.D 5) 4 0 adj 4 cell5 := by
+theorem hcell5 : GGCellCheck 5 ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) 4 0 adj 4 cell5 := by
   unfold GGCellCheck; decide +kernel
 
-theorem hcell7 : GGCellCheck 7 (CartanMatrix.D 5) 4 0 adj 4 cell7 := by
+theorem hcell7 : GGCellCheck 7 ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) 4 0 adj 4 cell7 := by
   unfold GGCellCheck; decide +kernel
 
-theorem hcell11 : GGCellCheck 11 (CartanMatrix.D 5) 4 0 adj 4 cell11 := by
+theorem hcell11 : GGCellCheck 11 ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) 4 0 adj 4
+    cell11 := by
   unfold GGCellCheck; decide +kernel
 
-theorem ok : GGResIIShapeOK (CartanMatrix.D 5) 4 0 := by
-  refine ggResII_shape_ok hsymm (by decide) hadj (L := exc) (by decide) hchk ?_ ?_
+theorem ok : GGResIIShapeOK ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) 4 0 := by
+  refine ggResII_shape_ok (C := (CartanMatrix.D 5).submatrix Fin.rev Fin.rev)
+    (fun i j => D5b0c1.hsymm i.rev j.rev) (by decide) hadj (L := exc) (by decide)
+    hchk ?_ ?_
   · intro q hq hq2 _ hd
     simp only [exc, List.mem_cons, List.not_mem_nil, or_false] at hq
     rcases hq with rfl | rfl | rfl | rfl | rfl

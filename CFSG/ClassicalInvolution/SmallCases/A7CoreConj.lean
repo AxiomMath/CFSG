@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.A7CoreBasic
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7RTwin
+import Certificates.Kernel.Hat2A7.Facts
 
 public section
 
@@ -33,7 +34,7 @@ theorem exists_inverting_cover (h : IsDoubleCoverA7 π z) {k : E} (hk : k * k = 
     rw [← Subgroup.coe_mul, hσ2]
     rfl
   have hσ1' : ((π k : A7) : Perm (Fin 7)) ≠ 1 := fun h1 => hσ1 (Subtype.ext h1)
-  obtain ⟨a, ha1, ha2⟩ := exists_commuting_conj _ hσ2' hσ1'
+  obtain ⟨a, ha1, ha2⟩ := Certificates.Kernel.Hat2A7.exists_commuting_conj _ hσ2' hσ1'
   obtain ⟨e, he⟩ := h.surjective a
   set w : E := e⁻¹ * k * e with hw
   have hπw : ((π w : A7) : Perm (Fin 7)) =
@@ -79,8 +80,8 @@ theorem exists_conj_of_sq_eq_cover (h : IsDoubleCoverA7 π z) {k₁ k₂ : E} (h
     (hk₂ : k₂ * k₂ = z) : ∃ e : E, e * k₁ * e⁻¹ = k₂ := by
   obtain ⟨h12, h11⟩ := map_involution_of_sq_eq h hk₁
   obtain ⟨h22, h21⟩ := map_involution_of_sq_eq h hk₂
-  obtain ⟨g₁, hg₁⟩ := a7_involution_conj (π k₁) h11 h12
-  obtain ⟨g₂, hg₂⟩ := a7_involution_conj (π k₂) h21 h22
+  obtain ⟨g₁, hg₁⟩ := Certificates.Kernel.Hat2A7.a7_involution_conj (π k₁) h11 h12
+  obtain ⟨g₂, hg₂⟩ := Certificates.Kernel.Hat2A7.a7_involution_conj (π k₂) h21 h22
   obtain ⟨e₀, he₀⟩ := h.surjective (g₂ * g₁⁻¹)
   have hπ : π (e₀ * k₁ * e₀⁻¹) = π k₂ := by
     rw [map_mul, map_mul, map_inv, he₀, ← hg₁, ← hg₂]
@@ -130,7 +131,7 @@ theorem exists_conj_in_member {K : Subgroup F} {z : F} (hK : IsClassical2A7 ⊤ 
   obtain ⟨h, hh, hhx⟩ := AscFusion.exists_conj_of_odd_coset (oddCoreOf_odd_natCard K)
     (AscFusion.isPGroup_zpowers_of_sq_eq hK.mul_self hxx)
     (AscFusion.isPGroup_zpowers_of_sq_eq hK.mul_self hk₂)
-    (AscFusion.mem_normalizer_oddCoreOf_of_mem_normalizer' (Subgroup.le_normalizer hxK)) hxy
+    (Asc77.mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer hxK)) hxy
   have hle : oddCoreOf K ⊔ Subgroup.zpowers x ≤ K :=
     sup_le (oddCoreOf_le_self K) (Subgroup.zpowers_le.mpr hxK)
   refine ⟨h * g₀, K.mul_mem (hle hh) g₀.2, ?_⟩

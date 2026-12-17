@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3MTModel1
 public import CFSG.ClassicalInvolution.Asc77.AscMuTabTorus
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -10,7 +13,7 @@ namespace CFSG.ClassicalInvolution.Q3.Q3MT
 open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Asc77 CFSG.Assembly.LowTwoRank
 open CFSG.LieType.Steinberg CFSG.LieType.BorelTits
-open CFSG.ClassicalInvolution.Asc77.T3CII (center_sl3_eq_bot center_su3_eq_bot)
+open CFSG.ClassicalInvolution.Asc77.T3CII (center_su3_eq_bot)
 open CFSG.ClassicalInvolution.Models (suMat)
 open scoped MatrixGroups
 
@@ -46,7 +49,7 @@ theorem linear_pow_card_sub_one3 (hF : Nat.card F = 3) {W U V : Subgroup X}
   obtain ⟨h01, h10⟩ := embPair_zero_conj_rot _ _ h3.symm
   obtain ⟨u, rfl⟩ := WeakCT.mem_diagTorus2_iff.mp (WeakCT.mem_diagTorus2_of_offDiag M h01 h10)
   have hu : u ^ (Nat.card F - 1) = 1 := by
-    rw [← MuTab.natCard_units_eq' F]
+    rw [← natCard_units_eq F]
     exact pow_card_eq_one'
   rw [← map_pow, ← map_pow, ← map_pow, hu, map_one, map_one, map_one]
 

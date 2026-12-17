@@ -13,15 +13,6 @@ section Centralizer
 
 variable {S : Type} [Group S]
 
-theorem sq_eq_one_of_isElemAbelian_two {E : Subgroup S} (hE : IsElemAbelian 2 E) {x : S}
-    (hx : x ∈ E) : x * x = 1 := by
-  have h := hE.2 x hx
-  rwa [pow_two] at h
-
-theorem comm_of_isElemAbelian_two {E : Subgroup S} (hE : IsElemAbelian 2 E) {x y : S}
-    (hx : x ∈ E) (hy : y ∈ E) : x * y = y * x :=
-  congrArg Subtype.val (hE.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-
 theorem index_subgroupOf_inf_le_two [Finite S] {A K : Subgroup S} (hA8 : Nat.card A = 8)
     (hAK : Nat.card (A ⊓ K : Subgroup S) = 4) : (K.subgroupOf A).index ≤ 2 := by
   have h := Subgroup.relIndex_mul_card K A
@@ -39,7 +30,7 @@ theorem mem_or_mul_mem_of_subgroupOf_index_le_two [Finite S] {A K : Subgroup S}
     have hv : (⟨a, haA⟩ : A) ∉ K.subgroupOf A := fun h => haK (Subgroup.mem_subgroupOf.mp h)
     have h : x⁻¹ * a ∈ K :=
       Subgroup.mem_subgroupOf.mp (inv_mul_mem_of_not_mem_of_index_le_two hi hu hv)
-    rwa [inv_eq_of_mul_eq_one_right (sq_eq_one_of_isElemAbelian_two hA hx)] at h
+    rwa [inv_eq_of_mul_eq_one_right (ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hA hx)] at h
 
 theorem mem_centralizer_of_comm_inf [Finite S] {A K : Subgroup S} (hA : IsElemAbelian 2 A)
     (hi : (K.subgroupOf A).index ≤ 2) {a : S} (haA : a ∈ A) (haK : a ∉ K) {g : S}
@@ -47,7 +38,7 @@ theorem mem_centralizer_of_comm_inf [Finite S] {A K : Subgroup S} (hA : IsElemAb
     g ∈ Subgroup.centralizer (A : Set S) := by
   rw [Subgroup.mem_centralizer_iff]
   intro h hh
-  have ha2 : a * a = 1 := sq_eq_one_of_isElemAbelian_two hA haA
+  have ha2 : a * a = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hA haA
   rcases mem_or_mul_mem_of_subgroupOf_index_le_two hA hi haA haK hh with hhK | hha
   · exact (hgZ h (Subgroup.mem_inf.mpr ⟨hh, hhK⟩)).symm
   · have hgy : g * (h * a) = h * a * g := hgZ (h * a) (Subgroup.mem_inf.mpr ⟨A.mul_mem hh haA, hha⟩)
@@ -67,12 +58,12 @@ theorem inf_centralizer_singleton_eq [Finite S] {A K : Subgroup S} (hA : IsElemA
   · rintro ⟨hxK, hxa⟩
     have hxa' : x * a = a * x := Subgroup.mem_centralizer_singleton_iff.mp hxa
     have hxA : x ∈ A := hCA (mem_centralizer_of_comm_inf hA hi haA haK hxa'
-      (fun z hz => comm_of_isElemAbelian_two hK hxK (Subgroup.mem_inf.mp hz).2))
+      (fun z hz => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hK hxK (Subgroup.mem_inf.mp hz).2))
     exact Subgroup.mem_inf.mpr ⟨hxA, hxK⟩
   · intro hx
     obtain ⟨hxA, hxK⟩ := Subgroup.mem_inf.mp hx
     exact Subgroup.mem_inf.mpr ⟨hxK,
-      Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_isElemAbelian_two hA hxA haA)⟩
+      Subgroup.mem_centralizer_singleton_iff.mpr (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA hxA haA)⟩
 
 theorem commSub_eq_inf_of_card [Finite S] {K : Subgroup S} (hK : IsElemAbelian 2 K)
     (hK16 : Nat.card K = 16) {a : S} (ha2 : a * a = 1)
@@ -83,7 +74,7 @@ theorem commSub_eq_inf_of_card [Finite S] {K : Subgroup S} (hK : IsElemAbelian 2
   rw [hK16, hcard] at hdecomp
   have hc : Nat.card (commSub K hKab a hKg) = 4 := by omega
   apply Subgroup.eq_of_le_of_card_ge
-  · exact commSub_le_fix K hKab (fun x hx => sq_eq_one_of_isElemAbelian_two hK hx) a hKg
+  · exact commSub_le_fix K hKab (fun x hx => ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hK hx) a hKg
       (fun y _ => by rw [ha2, one_mul, mul_one])
   · omega
 
@@ -94,7 +85,7 @@ theorem mem_sup_zpowers_of_conj_mem [Finite S] {K A : Subgroup S} (hKn : K.Norma
     (hsurj : ∀ k ∈ K, a * k = k * a → ∃ u ∈ K, k = a * u * a⁻¹ * u⁻¹) {t : S}
     (ht : t ∈ Subgroup.centralizer ((A ⊓ K : Subgroup S) : Set S))
     (hcj : t * a * t⁻¹ ∈ K ⊔ Subgroup.zpowers a) : t ∈ K ⊔ Subgroup.zpowers a := by
-  have ha2 : a * a = 1 := sq_eq_one_of_isElemAbelian_two hA haA
+  have ha2 : a * a = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hA haA
   have ha_inv : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha2
   by_contra htW
   obtain ⟨k, hk, w, hw, hkw⟩ := Subgroup.mem_sup_of_normal_left.mp hcj
@@ -125,7 +116,7 @@ theorem mem_sup_zpowers_of_conj_mem [Finite S] {K A : Subgroup S} (hKn : K.Norma
     have hk_sq : k * a * (k * a) = 1 := by
       rw [hkw]
       exact hsq
-    have hk_inv : k⁻¹ = k := inv_eq_of_mul_eq_one_right (sq_eq_one_of_isElemAbelian_two hK hk)
+    have hk_inv : k⁻¹ = k := inv_eq_of_mul_eq_one_right (ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hK hk)
     have hka : a * k = k * a := by
       have h1 := inv_eq_of_mul_eq_one_right hk_sq
       rw [mul_inv_rev, ha_inv, hk_inv] at h1
@@ -146,7 +137,7 @@ theorem mem_sup_zpowers_of_conj_mem [Finite S] {K A : Subgroup S} (hKn : K.Norma
     have hv_a : u⁻¹ * t * a = a * (u⁻¹ * t) := mul_inv_eq_iff_eq_mul.mp hconj_v
     have huX : u ∈ Subgroup.centralizer ((A ⊓ K : Subgroup S) : Set S) :=
       Subgroup.mem_centralizer_iff.mpr fun z hz =>
-        comm_of_isElemAbelian_two hK (Subgroup.mem_inf.mp hz).2 hu
+        ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hK (Subgroup.mem_inf.mp hz).2 hu
     have hvX : u⁻¹ * t ∈ Subgroup.centralizer ((A ⊓ K : Subgroup S) : Set S) :=
       mul_mem (inv_mem huX) ht
     have hvA : u⁻¹ * t ∈ A :=
@@ -173,7 +164,7 @@ theorem centralizer_inf_le_sup [Finite S] (hS : IsPGroup 2 S) {K A : Subgroup S}
     Subgroup.centralizer ((A ⊓ K : Subgroup S) : Set S) ≤ K ⊔ Subgroup.zpowers a := by
   have haX : a ∈ Subgroup.centralizer ((A ⊓ K : Subgroup S) : Set S) :=
     Subgroup.mem_centralizer_iff.mpr fun z hz =>
-      comm_of_isElemAbelian_two hA (Subgroup.mem_inf.mp hz).1 haA
+      ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hA (Subgroup.mem_inf.mp hz).1 haA
   have : Group.IsNilpotent (Subgroup.centralizer ((A ⊓ K : Subgroup S) : Set S)) :=
     (hS.to_subgroup _).isNilpotent
   have hNC : NormalizerCondition (Subgroup.centralizer ((A ⊓ K : Subgroup S) : Set S)) :=
@@ -190,7 +181,7 @@ theorem centralizer_inf_le_sup [Finite S] (hS : IsPGroup 2 S) {K A : Subgroup S}
       rw [htop]
       exact Subgroup.mem_top _
     exact hxW (Subgroup.mem_subgroupOf.mp hxmem)
-  obtain ⟨t', ht'n, ht'W⟩ := _root_.IsConcreteLE.exists_of_lt (hNC _ hWX)
+  obtain ⟨t', ht'n, ht'W⟩ := _root_.exists_mem_notMem_of_lt (hNC _ hWX)
   have haW : (⟨a, haX⟩ : Subgroup.centralizer ((A ⊓ K : Subgroup S) : Set S)) ∈
       (K ⊔ Subgroup.zpowers a).subgroupOf
         (Subgroup.centralizer ((A ⊓ K : Subgroup S) : Set S)) :=
@@ -211,7 +202,7 @@ theorem centralizer_Z_le {S : Type} [Group S] [Finite S] (hS : IsPGroup 2 S) {K�
     Nat.card (K₀ ⊓ Subgroup.centralizer ({a} : Set S) : Subgroup S) = 4 ∧
       Subgroup.centralizer ((K₀ ⊓ Subgroup.centralizer ({a} : Set S) : Subgroup S) : Set S) ≤
         K₀ ⊔ Subgroup.zpowers a := by
-  have ha2 : a * a = 1 := sq_eq_one_of_isElemAbelian_two hA haA
+  have ha2 : a * a = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq hA haA
   have hi : (K₀.subgroupOf A).index ≤ 2 := index_subgroupOf_inf_le_two hA8 hAK
   have hZ : K₀ ⊓ Subgroup.centralizer ({a} : Set S) = A ⊓ K₀ :=
     inf_centralizer_singleton_eq hA hK hCA hi haA haK
@@ -219,7 +210,7 @@ theorem centralizer_Z_le {S : Type} [Group S] [Finite S] (hS : IsPGroup 2 S) {K�
     rw [hZ]
     exact hAK
   have hKab : ∀ x ∈ K₀, ∀ y ∈ K₀, x * y = y * x :=
-    fun x hx y hy => comm_of_isElemAbelian_two hK hx hy
+    fun x hx y hy => ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hK hx hy
   have hKg : ∀ y ∈ K₀, a * y * a⁻¹ ∈ K₀ := fun y hy => hKn.conj_mem y hy a
   have hcomm : commSub K₀ hKab a hKg = K₀ ⊓ Subgroup.centralizer ({a} : Set S) :=
     commSub_eq_inf_of_card hK hK16 ha2 hKab hKg hZcard

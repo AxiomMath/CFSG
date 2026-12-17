@@ -31,7 +31,7 @@ theorem twoLocalPrimeRank_largeEvenProj_unitary_four_le (r : ℕ) (hr : r.Prime)
   have h := CFSG.LocalAnalysis.GLTheoremA.twoLocalPrimeRank_statedSU_quot_le_of_dvd
     r hr hr2 F f 4 hK (by norm_num) hrq
     ((CFSG.Open.StatedScalars (Fin 4) F).subgroupOf (CFSG.Open.StatedSU 4 (2 ^ f) F))
-    (CFSG.RankThree.PartTwo.Census.statedScalars_subgroupOf_le_center _)
+    (LieType.SemisimpleCentralizers.HeldLang.suScalars_le_center _)
   rwa [show (4 : ℕ) - 2 = 2 from rfl] at h
 
 theorem not_ggInnerDiagOnLabel_unitary_four

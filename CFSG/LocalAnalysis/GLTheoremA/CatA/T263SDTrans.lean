@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263SDCore
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I142MThree
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263SDLift
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -32,7 +34,7 @@ theorem sdCore_of_famSel (hChev : CFSG.LocalAnalysis.GLTheoremA.I142M.Three.Chev
   have hBN : B ≤ Subgroup.normalizer (S : Set Ω) := sd_hBN hSn B
   have hperf : Group.IsPerfect ↥S := Group.isPerfect_def.mpr hSq.1
   have hxB : x ∈ B := hB₀B hxB₀
-  have hBab : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := fun a ha b hb => isElemAbelian_commute hBel ha hb
+  have hBab : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := fun a ha b hb => RankThreeUC.S15.tiPair_comm hBel ha hb
   set ρ : ↥B →* MulAut P := kd264Rho hBN θ with hρ
   set σ : ↥S →* P := sdσ θ with hσ
   have hσs : Function.Surjective σ := sdσ_surjective θ
@@ -141,7 +143,7 @@ theorem sdCore_of_famSel (hChev : CFSG.LocalAnalysis.GLTheoremA.I142M.Three.Chev
     exact this.symm
   obtain ⟨JP, hJPc, hJPp, hJPa, hJPi⟩ := hF u huinn hup hu1 𝔹 h𝔹 Y hYfix hY2 hYmap hcomm
   obtain ⟨J₀, hJ₀C, hJ₀map, hJ₀sub, hJ₀q, ⟨hJ₀e⟩, hJ₀cent⟩ :=
-    sd_lift_component σ hσs hσker α u hαβ hJPc
+    DX.lift_component_fix σ hσs hσker α u hαβ hJPc
   let ρS : ↥J₀ ≃* ↥(J₀.map S.subtype) := Subgroup.equivMapOfInjective J₀ S.subtype S.subtype_injective
   have hmapfix : (fixSubgroup α).map S.subtype = S ⊓ Subgroup.centralizer ({x} : Set Ω) := by
     ext y
@@ -191,8 +193,8 @@ theorem sdCore_of_famSel (hChev : CFSG.LocalAnalysis.GLTheoremA.I142M.Three.Chev
     have hmem : σ ⟨s, hsS⟩ ∈ autComm 𝔹 Y :=
       sd_le_autComm hSn θ hB₀B hT'S ⟨⟨s, hsS⟩, Subgroup.mem_subgroupOf.2 hs, rfl⟩
     have hmem2 := hJPi hmem
-    obtain ⟨b, hb, c, hc, hbc⟩ := sd_mem_sup_of_commute (H := JP)
-      (K := fixSubgroup u ⊓ Subgroup.centralizer (JP : Set P))
+    obtain ⟨b, hb, c, hc, hbc⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := JP)
+      (R := fixSubgroup u ⊓ Subgroup.centralizer (JP : Set P))
       (fun a ha c hc => Subgroup.mem_centralizer_iff.1 hc.2 a ha) hmem2
     rw [← hJ₀map] at hb
     obtain ⟨j, hj, rfl⟩ := hb
@@ -222,11 +224,11 @@ theorem sdCore_of_famSel (hChev : CFSG.LocalAnalysis.GLTheoremA.I142M.Three.Chev
       have : IsSimpleGroup (↥S ⧸ Subgroup.center ↥S) := hSq.2
       exact θ.symm.isSimpleGroup
     have hTnc : ∃ a b : P, a * b ≠ b * a := by
-      obtain ⟨a, b, hab⟩ := (native_of_open_dx hSq).2.2
+      obtain ⟨a, b, hab⟩ := (SeitzReduction.isQuasisimple_native_of_open hSq).2.2
       exact ⟨θ a, θ b, fun h => hab (θ.injective (by rwa [map_mul, map_mul]))⟩
     have hcomp : IsComponentOf JP (CFSG.LocalAnalysis.GLTheoremA.I142.centFix
         (Subgroup.zpowers u)) := by
-      rw [sd_centFix_zpowers_eq]
+      rw [I142.centFix_zpowers]
       exact hJPc
     exact t263_isChevSimple_congr ε.symm
       (hChev P hTs hTnc (t263_isChevSimple_congr θ hSc) p hp hp2 u hup hu1 JP hcomp)

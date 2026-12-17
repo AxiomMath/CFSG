@@ -86,13 +86,11 @@ public import CFSG.LocalAnalysis.SeitzReduction.E6PilotLeviPerp
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotFieldNormalizeAutMain
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotQ2PositionWork
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotSwapLift
-public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCTGraphRange
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphParamFinal
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphParamSpinCover
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotGraphRowRange
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphOmegaPlusIota
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSmall
-public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWSylow
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SmallJ
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapFactorNormalGraph
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotTwistedFusion
@@ -131,7 +129,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214a
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214b
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22g
 public import CFSG.Quasithin.Background.A3Structure319
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.E4Solv
 public import CFSG.Quasithin.Background.E6TorusFacts
@@ -143,13 +140,11 @@ public import CFSG.Quasithin.Background.InternalSecAlt
 public import CFSG.Quasithin.Background.InternalSecRealB
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112ListC
 public import CFSG.Quasithin.EmptyFaithful.S14110
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S1421Defs
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Quasithin.EmptyFaithful.S153D44
 public import CFSG.Quasithin.H13.A5S1326
 public import CFSG.Quasithin.H13.A5Top
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Vol2.Ch10SecA1012Three
 public import CFSG.Quasithin.Vol2.Ch10SecA1012Two
 public import CFSG.Quasithin.Vol2.Ch10SecAShapeCard
@@ -175,7 +170,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 public import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.SLnShape
 public import CFSG.RankThree.PartOne.KE.StabGeneral
 public import CFSG.RankThree.PartOne.N143.Weyl613Defs
@@ -192,9 +186,7 @@ public import CFSG.RankThree.PartTwo.Sec20.Item203OneProof
 public import CFSG.RankThree.PartTwo.Sec20.Item20Res5ProofNormal
 public import CFSG.RankThree.PartTwo.Sec20.OneSteps
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
 public import CFSG.Timmesfeld.Transvection.Statement
 public import Certificates.Certificate7000
@@ -209,6 +201,8 @@ public import Certificates.Certificate7008
 public import Certificates.Certificate7009
 public import Certificates.Certificate7010
 public import Certificates.Certificate7011
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import Certificates.Certificate7014
 
 public section
 
@@ -261,7 +255,7 @@ theorem k146U4AdjointAM_holds : K146U4AdjointAM := by
     obtain ⟨u₀, rfl⟩ := ψ.surjective u
     apply Multiplicative.toAdd.injective
     apply Subtype.ext
-    rw [H.congrHom_apply, MulEquiv.symm_apply_apply, adjAct_apply, ← hg]
+    rw [H.congrHom_apply, MulEquiv.symm_apply_apply, adjAct_apply_aux, ← hg]
     exact hψ l u₀
   have hS'Ω : S' =
       ((StatedOmega (StatedQuadMinus 3 F b c)).subgroupOf
@@ -368,7 +362,7 @@ theorem k146U4AdjointAM_holds : K146U4AdjointAM := by
   have hcardC : Nat.card
       (Subgroup.centralizer (S' : Set (MulAut (Multiplicative ↥(adjOmega6 F b))))) =
       Nat.card (Subgroup.centralizer (S : Set (MulAut U))) := by
-    rw [hS'def, CFSG.SignalizerFunctorTheorem.McBride.centralizer_map_equiv
+    rw [hS'def, centralizer_map_mulEquiv_toMonoidHom
       (MulAut.congr ψ) S, Subgroup.card_map_of_injective (MulAut.congr ψ).injective]
   have hCodd : Odd (Nat.card
       (Subgroup.centralizer (S' : Set (MulAut (Multiplicative ↥(adjOmega6 F b)))))) := by
@@ -379,7 +373,7 @@ theorem k146U4AdjointAM_holds : K146U4AdjointAM := by
     have eS : ↥S ≃* ↥S' :=
       (Subgroup.equivMapOfInjective S (H.congrHom ψ) (H.congrHom_injective ψ)).trans
         (MulEquiv.subgroupCongr hS'def.symm)
-    exact CFSG.RankThree.PartTwo.Late.isCyclic_outer_of_mulEquiv eS.symm hcycS
+    exact GLTheoremA.KDRank3SmallF3.isCyclic_outer_of_equiv eS.symm hcycS
   have hF4 : Nat.card F = 4 := by rw [hFcard]; norm_num
   have hY : Even (Nat.card ↥N') := by
     have hS'e : Even (Nat.card ↥S') := by

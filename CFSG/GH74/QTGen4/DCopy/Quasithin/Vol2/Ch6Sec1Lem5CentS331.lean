@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5Cent
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec1Lem5BS331
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 namespace CFSG.Quasithin.H13
@@ -35,9 +37,9 @@ theorem Cx615B.le_commutator_sup_ch615_F4 (h331 : Stmt3_3_1_F4) (hR : RankTwoThr
   have hker' : c.cvH.ker = C' := ker_convHom c.hU H hHN
   have hmemC : ∀ g : ↥H, c.cvH g = 1 → g ∈ C' := fun g hg => hker' ▸ hg
   have hO'C : CFSG.Open.pCore 2 H ≤ C' := by
-    rw [← pCoreOf_subgroupOf_ch615]
+    rw [← subgroupOf_pCoreOf_eq]
     exact Subgroup.subgroupOf_mono H (le_inf (pCoreOf_le 2 H)
-      (MinParabolic.pCoreOf_le_centralizer c.toCx615.UH_red.2))
+      (A4.pCoreOf_le_centralizer_of_isTwoReducedIn c.toCx615.UH_red.2))
   have hKb : Kb = ((oTwoUpper H).subgroupOf H).map φ := by
     rw [hKbdef, ← B6.twoResidual_map_top hsurj, B6.twoResidual_top_eq_subgroupOf,
       twoResidual_eq_oTwoUpper']
@@ -48,7 +50,7 @@ theorem Cx615B.le_commutator_sup_ch615_F4 (h331 : Stmt3_3_1_F4) (hR : RankTwoThr
     have e : ⁅oTwoUpper H, thompsonJ T⁆ = oTwoUpper H := c.JK
     have h1 : ((oTwoUpper H).subgroupOf H).map φ = ⁅((oTwoUpper H).subgroupOf H).map φ, Jb⁆ := by
       conv_lhs => rw [← e]
-      rw [commutator_subgroupOf_ch615 (oTwoUpper_le H) hJTH, Subgroup.map_commutator]
+      rw [commutator_subgroupOf_insp (oTwoUpper_le H) hJTH, Subgroup.map_commutator]
     rw [hKb]
     exact h1.le
   have hJb2 : IsPGroup 2 Jb := by
@@ -72,7 +74,7 @@ theorem Cx615B.le_commutator_sup_ch615_F4 (h331 : Stmt3_3_1_F4) (hR : RankTwoThr
       Subgroup.zpowers_le.mpr (Subgroup.pow_mem _ (hCJ hg) r)
     have hO := hMP.le_pCoreOf_of_isPGroup_of_le_kerIn hzp hle (Subgroup.mem_zpowers _)
     have hO' : g ^ r ∈ CFSG.Open.pCore 2 H := by
-      rw [← pCoreOf_subgroupOf_ch615, Subgroup.mem_subgroupOf]
+      rw [← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf]
       exact hO
     have h1 : φ g ^ r = 1 := by
       rw [← map_pow, hφ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
@@ -154,7 +156,7 @@ theorem Cx615B.le_commutator_sup_ch615_F4 (h331 : Stmt3_3_1_F4) (hR : RankTwoThr
     have hle := c.toCx615.sqtk.1 3 Nat.prime_three (by norm_num)
     have hE3 : IsPGroup 3 E := fun e => ⟨1, Subtype.ext (by simpa using hE.2 e e.2)⟩
     obtain ⟨k, hk⟩ := hE3.exists_card_eq
-    have hkr := le_pRank Nat.prime_three le_top hE hk
+    have hkr := HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_three le_top hE hk
     rw [hrank] at hkr
     have hk2 : k ≤ 2 := hkr.trans hle
     rw [hk]

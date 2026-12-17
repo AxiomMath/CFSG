@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_3
 
 public section
 
@@ -119,15 +120,6 @@ theorem le_of_forall_sylowOf_le [Finite G] (h : ∀ p : ℕ, p.Prime → sylowOf
     trivial
   exact hmem
 
-theorem eq_top_of_forall_sylow_le {X : Type*} [Group X] [Finite X] {K : Subgroup X}
-    (h : ∀ p : ℕ, p.Prime → ∃ P : Sylow p X, (P : Subgroup X) ≤ K) : K = ⊤ := by
-  apply Subgroup.index_eq_one.mp
-  rw [Nat.eq_one_iff_not_exists_prime_dvd]
-  intro q hq hdvd
-  have : Fact q.Prime := ⟨hq⟩
-  obtain ⟨P, hP⟩ := h q hq
-  exact P.not_dvd_index (hdvd.trans (Subgroup.index_dvd_of_le hP))
-
 theorem isNilpotent_of_le (hKA : K ≤ A) [Group.IsNilpotent A] : Group.IsNilpotent K :=
   Group.nilpotent_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKA)
 
@@ -232,12 +224,12 @@ theorem factorized_normalizer_sup [Finite G] (hmul : ∀ g : G, ∃ a ∈ A, ∃
   have hle : A₀ ⊔ B₀ ≤ M := by
     refine sup_le (fun z hz => ?_) (fun z hz => ?_)
     · rw [hM]
-      exact mem_sup_left (((mem_normalizer_iff.mp (hA₀ ha)) z).mp hz)
+      exact Subgroup.mem_sup_left (((mem_normalizer_iff.mp (hA₀ ha)) z).mp hz)
     · rw [hM]
       have hz' : b⁻¹ * z * b ∈ B₀ := by
         have := ((mem_normalizer_iff.mp (hB₀ (B.inv_mem hb))) z).mp hz
         simpa using this
-      have := ((mem_normalizer_iff.mp hab) (b⁻¹ * z * b)).mp (mem_sup_right hz')
+      have := ((mem_normalizer_iff.mp hab) (b⁻¹ * z * b)).mp (Subgroup.mem_sup_right hz')
       simpa [mul_assoc] using this
   exact fun x hx => (hM x).mp (hle hx)
 
@@ -253,7 +245,7 @@ theorem sup_eq_top_of_le_normalizer [IsSimpleGroup G]
     have hbx : b * x * b⁻¹ ∈ X := ((mem_normalizer_iff.mp (hBX hb)) x).mp hx
     have : a * b * x * (a * b)⁻¹ = a * (b * x * b⁻¹) * a⁻¹ := by group
     rw [SetLike.mem_coe, this]
-    exact mul_mem (mul_mem (mem_sup_left ha) (mem_sup_right hbx)) (mem_sup_left (inv_mem ha))
+    exact mul_mem (mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hbx)) (Subgroup.mem_sup_left (inv_mem ha))
   have hne : normalClosure (X : Set G) ≠ ⊥ := by
     intro h
     exact hX (le_bot_iff.mp (h ▸ le_normalClosure))
@@ -362,15 +354,10 @@ open scoped Pointwise
 
 variable {X : Type*} [Group X]
 
-theorem mem_conj_smul_iff {g x : X} {H : Subgroup X} :
-    x ∈ MulAut.conj g • H ↔ g⁻¹ * x * g ∈ H := by
-  rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simp [MulAut.smul_def]
-
 theorem mem_smul_sylow_iff {g x : X} {P : Sylow p X} :
     x ∈ g • P ↔ g⁻¹ * x * g ∈ P := by
   change x ∈ ((g • P : Sylow p X) : Subgroup X) ↔ g⁻¹ * x * g ∈ (P : Subgroup X)
-  rw [Sylow.coe_subgroup_smul, mem_conj_smul_iff]
+  rw [Sylow.coe_subgroup_smul, FeitThompson.mem_conj_smul_iff]
 
 theorem isPGroup_automizer_of_le [Finite X] {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
     (S : Sylow p X) (R : Sylow q X) (H : Subgroup X)
@@ -390,7 +377,7 @@ theorem isPGroup_automizer_of_le [Finite X] {p q : ℕ} [Fact p.Prime] [Fact q.P
     exact (hSR u (hQS hu) r hr).eq
   have hyR : ((y : X) • R : Sylow q X) ≤ centralizer (Q : Set X) := by
     intro r hr
-    rw [Sylow.coe_subgroup_smul, mem_conj_smul_iff] at hr
+    rw [Sylow.coe_subgroup_smul, FeitThompson.mem_conj_smul_iff] at hr
     rw [mem_centralizer_iff]
     intro u hu
     have hyu : (y : X)⁻¹ * u * y ∈ Q := by
@@ -448,10 +435,10 @@ theorem isPGroup_automizer [Finite X] {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
     simpa [MulAut.conj_apply, mul_assoc] using h2
   refine isPGroup_automizer_of_le (g • S) (g • R) (MulAut.conj g • H) ?_ ?_ ?_ Q hQP
   · intro s hs r hr
-    rw [Sylow.coe_subgroup_smul, mem_conj_smul_iff] at hs hr
+    rw [Sylow.coe_subgroup_smul, FeitThompson.mem_conj_smul_iff] at hs hr
     exact hconj s r (hSR _ hs _ hr)
   · intro x hx
-    rw [mem_conj_smul_iff]
+    rw [FeitThompson.mem_conj_smul_iff]
     apply hRH
     rw [mem_set_normalizer_iff] at hx ⊢
     intro r
@@ -463,10 +450,10 @@ theorem isPGroup_automizer [Finite X] {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
     rw [e1, e2] at h1
     exact h1
   · intro h hh
-    rw [mem_conj_smul_iff] at hh
+    rw [FeitThompson.mem_conj_smul_iff] at hh
     obtain ⟨k, hk⟩ := hH _ hh
     refine ⟨k, fun s hs => ?_⟩
-    rw [Sylow.coe_subgroup_smul, mem_conj_smul_iff] at hs
+    rw [Sylow.coe_subgroup_smul, FeitThompson.mem_conj_smul_iff] at hs
     apply hconj
     have e : g⁻¹ * h ^ p ^ k * g = (g⁻¹ * h * g) ^ p ^ k := by
       rw [show g⁻¹ * h * g = g⁻¹ * h * g⁻¹⁻¹ by group, conj_pow]

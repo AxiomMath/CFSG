@@ -7,6 +7,15 @@ public import CFSG.CharacterTheory.Semidihedral.SimpleLayerFrontierLinear
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialDGroup
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialSetup
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialTorusBasic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -16,14 +25,6 @@ open CFSG.Open CFSG.Semidihedral CFSG.Semidihedral.ActualSimpleLayerLocalPackage
 open CFSG.ComponentClassification.CatalogueSchreierLinearTwo
 open CFSG.Semidihedral.StationaryConfinement
   (stationary_all_local_prime_covers_confine_every_nontrivial_odd_core_element)
-
-theorem card_map_mul_card_ker_subgroupOf {X Y : Type*} [Group X] [Group Y] [Finite X]
-    (f : X →* Y) (A : Subgroup X) :
-    Nat.card (A.map f) * Nat.card (f.ker.subgroupOf A) = Nat.card A := by
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (f.domRestrict A).ker
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange _).toEquiv,
-    MonoidHom.domRestrict_range, MonoidHom.ker_domRestrict] at h1
-  exact h1.symm
 
 theorem exists_conj_eq_of_isKleinFour {G : Type} [Group G] [Finite G] {n : ℕ} (hn : 4 ≤ n)
     (S : Sylow 2 G) (fS : SemidihedralGroup n ≃* (S : Subgroup G)) (V : Subgroup G)
@@ -41,7 +42,7 @@ theorem exists_conj_eq_of_isKleinFour {G : Type} [Group G] [Finite G] {n : ℕ} 
   have : IsKleinFour T := hT
   have : IsKleinFour V := hV
   have : IsKleinFour (T.map (MulAut.conj h⁻¹).toMonoidHom) :=
-    isKleinFour_of_mulEquiv (T.equivMapOfInjective _ (MulAut.conj h⁻¹).injective)
+    Local.isKleinFour_of_mulEquiv (T.equivMapOfInjective _ (MulAut.conj h⁻¹).injective)
   obtain ⟨g, -, hg⟩ := CFSG.Semidihedral.Local.kleinFour_conj_in_sylow hn S fS V _ hVS hT'S
   refine ⟨g⁻¹ * h⁻¹, ?_⟩
   have hcomp : (MulAut.conj (g⁻¹ * h⁻¹)).toMonoidHom =
@@ -86,8 +87,8 @@ theorem exists_equalParameterData
   have := Fintype.ofFinite G
   obtain ⟨hzt, ht2, -, hsC, hs2, hst⟩ := Principal.supplied_t_s_facts hn fS ht
   have hG : ∀ U : Subgroup G, U.index ≠ 2 :=
-    PerfectLayerNormalization.nonabelian_simple_has_no_subgroup_index_two hGnonab
-  have : Group.IsPerfect G := Principal.isPerfect_of_isSimpleGroup hGnonab
+    index_ne_two_of_isSimpleGroup hGnonab
+  have : Group.IsPerfect G := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hGnonab
   set s₀ : G := (fS (s n) : G) with hs₀def
   set V : Subgroup G := Subgroup.zpowers t ⊔ Subgroup.zpowers s₀ with hVdef
   set B : Subgroup G := (N t).map (C t).subtype with hBdef
@@ -165,7 +166,7 @@ theorem exists_equalParameterData
       show Odd (orderOf (c : G))
       rw [Subgroup.orderOf_coe]
       exact hc)
-    obtain ⟨j, hj, b, hb, hjb⟩ := exists_mul_of_mem_sup hL.JB_comm hcJB
+    obtain ⟨j, hj, b, hb, hjb⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hL.JB_comm hcJB
     obtain ⟨b', hb', rfl⟩ := hb
     have hjC : j ∈ C t := hL.J_le hj
     have hc' : c = ⟨j, hjC⟩ * b' := Subtype.ext hjb
@@ -269,12 +270,12 @@ theorem exists_equalParameterData
         (Subgroup.centralizer (V : Set G)).subtype) := by
       rw [Subgroup.disjoint_def]
       intro x hxV hxW
-      exact eq_one_of_mem_of_odd hVp hxV (hL.W_odd x hxW)
+      exact eq_one_of_odd_of_mem_pGroup hVp hxV (hL.W_odd x hxW)
     obtain ⟨hDcard, -⟩ := Principal.klein_centralizer_odd_core V _ hV hWodd hWcomm hDV hdisj
     have hDeq : C t ⊓ Subgroup.centralizer ({s₀} : Set G) =
         Subgroup.centralizer (V : Set G) := by
       rw [← StationaryConfinement.centralizer_closure_pair t s₀,
-        StationaryOddLocalization.closure_pair_eq_zpowers_sup t s₀]
+        closure_pair_eq t s₀]
     have hpW : ¬ p ∣ Nat.card ((CFSG.pPrimeCore 2 (Subgroup.centralizer (V : Set G))).map
         (Subgroup.centralizer (V : Set G)).subtype) := by
       intro h

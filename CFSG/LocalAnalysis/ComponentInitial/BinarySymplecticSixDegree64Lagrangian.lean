@@ -61,7 +61,7 @@ theorem coe_θN_symm (x : Multiplicative (𝕍 × ZMod 2)) :
 
 omit hzC hz in
 theorem z_mem_radSub : z ∈ ℛ :=
-  mem_sup_right (mem_zpowers z)
+  Subgroup.mem_sup_right (mem_zpowers z)
 
 theorem radHom_one_eq (B : 𝕍) :
     radHom φ he hzC hz (Multiplicative.ofAdd (B, 1)) =
@@ -78,15 +78,6 @@ theorem mem_smul_radA_iff {x : G} :
   · rintro ⟨B, rfl⟩
     rw [radHom_one_eq]
     exact Set.smul_mem_smul_set ((mem_pullSub_iff φ he).2 ⟨_, rfl⟩)
-
-omit [Group G] in
-theorem mem_map_subtype_iff {G : Type*} [Group G] {N : Subgroup G} {D : Subgroup N} {x : G} :
-    x ∈ D.map N.subtype ↔ ∃ h : x ∈ N, (⟨x, h⟩ : N) ∈ D := by
-  constructor
-  · rintro ⟨d, hd, rfl⟩
-    exact ⟨d.2, hd⟩
-  · rintro ⟨h, hx⟩
-    exact ⟨⟨x, h⟩, hx, rfl⟩
 
 include hinf in
 theorem degree64_lagrangian_two_group
@@ -217,10 +208,10 @@ theorem degree64_lagrangian_two_group
     simp only [hν₂, h, ↓reduceDIte]
   have hmemD : ∀ {x : G}, x ∈ D.map (Subgroup.subtype 𝒩) ↔
       ∃ h : x ∈ 𝒩, (⟨x, h⟩ : 𝒩) ∈ D :=
-    mem_map_subtype_iff
+    mem_map_subtype_iff_exists_mem
   have hmemF : ∀ {x : G}, x ∈ F.map (Subgroup.subtype 𝒩) ↔
       ∃ h : x ∈ 𝒩, (⟨x, h⟩ : 𝒩) ∈ F :=
-    mem_map_subtype_iff
+    mem_map_subtype_iff_exists_mem
   refine ⟨κ, D.map (Subgroup.subtype 𝒩), F.map (Subgroup.subtype 𝒩), ν₂, ?_, map_mono hFD,
     map_subtype_le _,
     fun r hr => hmemF.2 ⟨le_normalizer hr, hRF (by rw [mem_subgroupOf]; exact hr)⟩,

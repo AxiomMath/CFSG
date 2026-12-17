@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSpNonsplitFrameCenter
 public import CFSG.LocalAnalysis.StandardType.GGNbrFieldOtherClassicalSpSC
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticBstar
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinPlaneRank
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -54,7 +56,7 @@ theorem kga_card_le_sp {K : Type} [Field K] [Finite K] [CharP K 2] {N p : ℕ} [
     (E.equivMapOfInjective _ (TableBSymp.spProjEquivSp (K := K) (m := N)).injective).toEquiv
   rw [← hcardE, hcard₁]
   exact SpJoin.card_le_pow_of_isElemAbelian (F := K) (n := N) hp hp2
-    (TableBSymp.natCast_ne_zero_of_charTwo hp hp2) E₁ hE₁ab
+    (natCast_ne_zero_of_odd hp hp2) E₁ hE₁ab
 
 theorem kga_selfCent_split {K : Type} [Field K] [Finite K] [CharP K 2] {m p : ℕ} [NeZero m]
     (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ Nat.card K - 1)
@@ -95,7 +97,7 @@ theorem kga_selfCent_split {K : Type} [Field K] [Finite K] [CharP K 2] {m p : �
   have hE₂Sp : E₂ ≤ LargeEvenSpGroup K m := by
     rw [hE₂]; exact Subgroup.map_subtype_le E₁
   obtain ⟨P, hP, u, hu⟩ := TableBSymp.exists_symplectic_weight_basis_GL (K := K) (m := m)
-    (TableBSymp.natCast_ne_zero_of_charTwo hp hp2) hζo hE₂Sp hE₂ab
+    (natCast_ne_zero_of_odd hp hp2) hζo hE₂Sp hE₂ab
   have hprim : IsPrimitiveRoot ζ p := hζo ▸ IsPrimitiveRoot.orderOf ζ
   have hle : E₂.map (MulAut.conj P⁻¹).toMonoidHom ≤ (spTorusGL (m := m) hζ).range := by
     rintro _ ⟨a, ha, rfl⟩
@@ -112,7 +114,7 @@ theorem kga_selfCent_split {K : Type} [Field K] [Finite K] [CharP K 2] {m p : �
       funext i
       rw [zmodPowHom_natCast, hk]
     rw [h1, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, inv_inv, mul_assoc,
-      show a * P = P * TauCeti.diagGL (pairedUnits fun i => u i ⟨a, ha⟩) from hu ⟨a, ha⟩,
+      show a * P = P * Matrix.GeneralLinearGroup.diagonal (pairedUnits fun i => u i ⟨a, ha⟩) from hu ⟨a, ha⟩,
       inv_mul_cancel_left]
   have hge : (spTorusGL (m := m) hζ).range ≤ E₂.map (MulAut.conj P⁻¹).toMonoidHom := by
     rintro _ ⟨f, rfl⟩
@@ -129,7 +131,7 @@ theorem kga_selfCent_split {K : Type} [Field K] [Finite K] [CharP K 2] {m p : �
       have he₁E₂ : (e₁ : GL (Fin m ⊕ Fin m) K) ∈ E₂ := by
         rw [hE₂]; exact ⟨e₁, he₁E₁, rfl⟩
       let a₂ : E₂ := ⟨(e₁ : GL (Fin m ⊕ Fin m) K), he₁E₂⟩
-      let D : GL (Fin m ⊕ Fin m) K := TauCeti.diagGL (pairedUnits fun i => u i a₂)
+      let D : GL (Fin m ⊕ Fin m) K := Matrix.GeneralLinearGroup.diagonal (pairedUnits fun i => u i a₂)
       have hD : (e₁ : GL (Fin m ⊕ Fin m) K) * P = P * D := hu a₂
       have hPinv : P⁻¹ * (e₁ : GL (Fin m ⊕ Fin m) K) * P = D := by
         calc P⁻¹ * (e₁ : GL (Fin m ⊕ Fin m) K) * P
@@ -142,7 +144,7 @@ theorem kga_selfCent_split {K : Type} [Field K] [Finite K] [CharP K 2] {m p : �
           _ = D * P⁻¹ := by rw [hPinv]
       have hcommD : spTorusGL hζ f * D = D * spTorusGL hζ f := by
         rw [TableBSymp.spTorusGL_apply]
-        rw [show D = TauCeti.diagGL (pairedUnits fun i => u i a₂) from rfl,
+        rw [show D = Matrix.GeneralLinearGroup.diagonal (pairedUnits fun i => u i a₂) from rfl,
           ← map_mul, ← map_mul, mul_comm]
       have hGL : (g : GL (Fin m ⊕ Fin m) K) * (e₁ : GL (Fin m ⊕ Fin m) K) =
           (e₁ : GL (Fin m ⊕ Fin m) K) * (g : GL (Fin m ⊕ Fin m) K) := by
@@ -158,7 +160,7 @@ theorem kga_selfCent_split {K : Type} [Field K] [Finite K] [CharP K 2] {m p : �
       rw [← he₁, ← map_mul, ← map_mul]
       exact congrArg (LargeEvenProjMk _) (Subtype.ext hGL)
     have htp : spTorusGL hζ f ^ p = 1 := by
-      rw [← map_pow, ReflInner.pow_eq_one_of_zmod f, map_one]
+      rw [← map_pow, pow_eq_one_of_fin f, map_one]
     have hgp : g ^ p = 1 := by
       apply Subtype.ext
       rw [Subgroup.coe_pow, Subgroup.coe_one, hgcoe]

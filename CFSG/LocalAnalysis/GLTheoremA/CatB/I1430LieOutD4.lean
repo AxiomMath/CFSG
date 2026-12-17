@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1430LieOutTriD4
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.D4Aux.Normal
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cLieOutEnt
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -30,7 +31,7 @@ theorem typeLayer_entrywiseAdjointAut_D4W (hD : LieSOutTypeW T tm tf tN)
     [Field K] [Finite K] (σ : K ≃+* K) (hk : Nat.card (fixSubfield σ) = 2 ^ d) :
     TypeLayer T (entrywiseAdjointAut Tag.D4 σ) False := by
   have : Finite ↥(fixSubfield σ) := Subtype.finite
-  obtain ⟨hs, hnab⟩ := isSimple_adjointD4 (fixSubfield σ)
+  obtain ⟨hs, hnab⟩ := MovingAround.Inputs141d.isSimpleGroup_adjointGroup_D4' (fixSubfield σ)
   exact typeLayer_entrywise σ hs hnab fun h =>
     absurd (hD.det h (lieModel_adjointD4 Nat.prime_two hd (fixSubfield σ) hk)).1 (by decide)
 
@@ -91,10 +92,10 @@ theorem typeLayer_adjointD4_of_fieldTypeW (hD : LieSOutTypeW T tm tf tN) {f : �
   have : CharP K 2 := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
     Nat.prime_two hf hK
   obtain ⟨d, Tf, hd0, hdf, hT, hT3, hσT⟩ := exists_frobenius_of_cube Nat.prime_two hf K hK σ hσ3 hσ1
-  rw [d4Graph_zero, mul_one] at hαeq
+  rw [HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one] at hαeq
   have hK4 : 4 ≤ Nat.card K := by
     rw [hK]
-    exact four_le_card Nat.prime_two (by omega)
+    exact four_le_pow_of_two_le Nat.prime_two (by omega)
   have hKd : Nat.card K = (2 ^ d) ^ 3 := by rw [hK, ← pow_mul, hdf]
   have hfix : Nat.card (fixSubfield Tf) = 2 ^ d :=
     CFSG.RankThree.PartOne.KGD.card_fixSubfield_cube Nat.prime_two hd0 hKd Tf hT
@@ -135,7 +136,7 @@ theorem typeLayer_adjointD4_of_graphFieldTypeW (hD : LieSOutTypeW T tm tf tN) {f
     hK σ hord
   have hK4 : 4 ≤ Nat.card K := by
     rw [hK]
-    exact four_le_card Nat.prime_two (by omega)
+    exact four_le_pow_of_two_le Nat.prime_two (by omega)
   have hKe : Nat.card K = (2 ^ e) ^ 3 := by rw [hK, ← pow_mul, hef]
   have hε' : ε = 1 ∨ ε = 2 := by omega
   rcases hσT with hσ | hσ
@@ -172,7 +173,7 @@ theorem typeLayer_adjointD4_of_graphTypeW (hD : LieSOutTypeW T tm tf tN)
   obtain ⟨K₃, _, _, Fr, hK₃, hFr, φ, hφ3, hφout, ⟨e⟩⟩ :=
     CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.D4Dual.exists_dual_fixEquiv hf K hK α
       hα3 g a hε hαeq
-  have := finite_graphFixedRootGroup_D4 Fr
+  have := HardMathSupport.Dickson.Bal207.Fam3D42.finite_graphFixedRootGroup Fr
   exact typeLayer_of_fixEquiv e (typeLayer_three_D4_outer_twoW hD hf hK₃ Fr hFr φ hφ3 hφout)
 
 theorem typeLayer_adjointD4_outerW (hD : LieSOutTypeW T tm tf tN)

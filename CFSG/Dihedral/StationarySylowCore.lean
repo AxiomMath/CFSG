@@ -17,13 +17,6 @@ theorem isSylowIn_dvd_card (p : ℕ) (hp : p.Prime) (P R : Subgroup G)
   rw [← hQ, Subgroup.card_map_of_injective R.subtype_injective]
   exact h
 
-theorem isSylowIn_ne_bot (p : ℕ) (hp : p.Prime) (P R : Subgroup G)
-    (hP : IsSylowIn p P R) (hdiv : p ∣ Nat.card R) : P ≠ ⊥ := by
-  intro hbot
-  have h := isSylowIn_dvd_card p hp P R hP hdiv
-  rw [hbot, Subgroup.card_bot] at h
-  exact hp.not_dvd_one h
-
 theorem isSylowIn_eq_of_card_prime (p : ℕ) (hp : p.Prime) (P R : Subgroup G)
     (hP : IsSylowIn p P R) (hRcard : Nat.card R = p) : P = R := by
   have hd := Subgroup.card_dvd_of_le hP.1

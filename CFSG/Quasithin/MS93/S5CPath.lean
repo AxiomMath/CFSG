@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.MS93.S5CCoc
 public import CFSG.Quasithin.MS93.S38Base
 public import CFSG.Quasithin.MS93.S511SVec
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -40,14 +44,7 @@ private theorem card_mul_card_le_card_sup {Γ : Type*} [Group Γ] {A B : Subgrou
       _ = b' := by rw [h2, inv_one, one_mul])
   rw [ha, hb]
 
-omit [Finite G] [Fintype F] in
-private theorem isPoint_map {p : Submodule F (MSP.V4 F)} (hp : MSP.IsPoint p) (g : MSP.Sp4 F) :
-    MSP.IsPoint (p.map (Matrix.mulVecLin (MSP.mat g))) := by
-  have := (Submodule.equivMapOfInjective (Matrix.mulVecLin (MSP.mat g))
-    (MSP.mulVec_mat_injective g) p).finrank_eq
-  exact this.symm.trans hp
-
-private theorem commute_of_vec_fixed (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
+public theorem commute_of_vec_fixed (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
     (nv : S5.NatVec M T L a) {y m : G} (hyU : y ∈ Uq M T L) (hm : m ∈ M)
     (hfix : MSP.mat (a ⟨m, hm⟩) *ᵥ nv.vec ⟨y, hyU⟩ = nv.vec ⟨y, hyU⟩) : m * y = y * m := by
   have hlift := (sp4Lift_holds G M T L h k F _ _ a hd).2.2
@@ -112,7 +109,7 @@ theorem le_card_imSp_of_transv (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
     exact commute_of_vec_fixed h hd nv hyU (h.le ht')
       (hall _ hvy _ ⟨⟨t', h.le ht'⟩, Subgroup.mem_subgroupOf.2 ht', rfl⟩)
   set s' := s.map (Matrix.mulVecLin (MSP.mat (a t))) with hs'
-  have hs'p : MSP.IsPoint s' := isPoint_map hs (a t)
+  have hs'p : MSP.IsPoint s' := S5.isPoint_map hs (a t)
   set A := S5.imSp a E with hA
   set B := A.map (MulAut.conj (a t)).toMonoidHom with hB
   have hBs : B ≤ MSP.xPoint s' := by
@@ -231,31 +228,31 @@ theorem le_relIndex_of_transv_gp (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F 
   have hLn := h.L_subgroupOf_normal
   have hUM : Uq M T L ≤ M := Uq_le h.L_le
   have hEE : E = (E.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom :=
-    (map_conj_map_conj_inv E g).symm
+    (conj_inv_conj E g).symm
   have hQQ : Q = (Q.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom :=
-    (map_conj_map_conj_inv Q g).symm
+    (conj_inv_conj Q g).symm
   rw [hEE, hQQ] at hEQ
   rw [hEE] at hE hrel hEc hRT
   rw [hQQ] at hQ hTQ ⊢
   rw [PU.qv_smul, map_conj_le_map_conj_iff, puAmalgam.qv_baseB] at hE hQ
-  obtain ⟨E₀, hE₀T, hE₀M, hE₀⟩ := S5B.exists_eq_imM h.le hE
-  obtain ⟨Q₀, hQ₀T, hQ₀M, hQ₀⟩ := S5B.exists_eq_imM h.le hQ
+  obtain ⟨E₀, hE₀T, hE₀M, hE₀⟩ := S5.exists_eq_imM h.le hE
+  obtain ⟨Q₀, hQ₀T, hQ₀M, hQ₀⟩ := S5.exists_eq_imM h.le hQ
   rw [hE₀] at hrel hEc hRT hEQ
   rw [hQ₀] at hTQ hEQ ⊢
   rw [map_conj_le_map_conj_iff, imM_le_imM_iff h.le hE₀M] at hEQ
   have hTT : ((imM h.le T).map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom =
       imM h.le T := by
-    have := map_conj_map_conj_inv (imM h.le T) g⁻¹
+    have := conj_inv_conj (imM h.le T) g⁻¹
     rwa [inv_inv] at this
   rw [puAmalgam.qv_smul_baseB, le_normalizer_map_conj_iff, hTT] at hTQ
-  have hTQ₀ := le_normalizer_of_imM h.le h.le hQ₀M hTQ
-  rw [S5B.uSub_smul h.le hLn, S5B.uSub_baseA h, PU.centralizer_map_mulEquiv,
+  have hTQ₀ := S512T.le_normalizer_of_imM h.le h.le hQ₀M hTQ
+  rw [S5B.uSub_smul h.le hLn, S5B.uSub_baseA h, centralizer_map_mulEquiv_toMonoidHom,
     Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective,
-    S5B.relIndex_centralizer_imM h.le hUM hE₀M] at hrel
+    relIndex_centralizer_imM_eq h.le hUM hE₀M] at hrel
   rw [PU.qv_smul, Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective,
-    S5B.qv_baseA_eq h, S5B.relIndex_imM h.le hE₀M, ← hd.card_imSp h hE₀T] at hEc
+    S5.qv_baseA_eq h, S33.relIndex_imM h.le hE₀M, ← hd.card_imSp h hE₀T] at hEc
   rw [S5B.uSub_smul h.le hLn, S5B.uSub_baseA h, ← Subgroup.map_commutator,
-    puAmalgam.qv_smul_baseB, PU.centralizer_map_mulEquiv, map_conj_le_map_conj_iff,
+    puAmalgam.qv_smul_baseB, centralizer_map_mulEquiv_toMonoidHom, map_conj_le_map_conj_iff,
     ← imM_commutator h.le hUM hE₀M] at hRT
   have hRT₀ : ¬ ⁅Uq M T L, E₀⁆ ≤ Subgroup.centralizer (T : Set G) := by
     intro hle
@@ -266,7 +263,7 @@ theorem le_relIndex_of_transv_gp (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F 
     rw [imM_inf_centralizer h.le _ h.le] at h1
     exact h1.trans inf_le_right
   rw [PU.qv_smul, Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective,
-    S5B.qv_baseA_eq h, S5B.relIndex_imM h.le hQ₀M, ← hd.card_imSp h hQ₀T]
+    S5.qv_baseA_eq h, S33.relIndex_imM h.le hQ₀M, ← hd.card_imSp h hQ₀T]
   exact le_card_imSp_of_transv h hd hE₀T hEQ hTQ₀ hrel hEc hRT₀
 
 theorem commutator_le_centralizer_of_not_mem_gp (h : PUHyp M T L)
@@ -285,10 +282,10 @@ theorem commutator_le_centralizer_of_not_mem_gp (h : PUHyp M T L)
   have hLn := h.L_subgroupOf_normal
   have hUM : Uq M T L ≤ M := Uq_le h.L_le
   have hEE : E = (E.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom :=
-    (map_conj_map_conj_inv E g).symm
+    (conj_inv_conj E g).symm
   rw [hEE] at hEl hRt ⊢
   rw [map_conj_le_map_conj_iff, S5B.vPre_eq_imM] at hEl
-  obtain ⟨E₀, -, hE₀M, hE₀⟩ := S5B.exists_eq_imM h.le hEl
+  obtain ⟨E₀, -, hE₀M, hE₀⟩ := S5.exists_eq_imM h.le hEl
   rw [← S5B.vPre_eq_imM, hE₀] at hEl
   rw [hE₀] at hRt ⊢
   have hEl₀ : S5.imSp a E₀ ≤ MSP.qLine l := by
@@ -307,7 +304,7 @@ theorem commutator_le_centralizer_of_not_mem_gp (h : PUHyp M T L)
     exact Subgroup.mem_map_of_mem _ ⟨t₀, hmem, rfl⟩
   have hRt₀ : ⁅Uq M T L, E₀⁆ ≤ Subgroup.centralizer ({(t₀ : G)} : Set G) := by
     intro x hx
-    have hxM : x ∈ M := commutator_le_of_le hUM hE₀M hx
+    have hxM : x ∈ M := commutator_le_M hUM hE₀M hx
     have hmem : (MulAut.conj g).toMonoidHom ((puAmalgam h.le).ofA ⟨x, hxM⟩) ∈
         (⁅imM h.le (Uq M T L), imM h.le E₀⁆).map (MulAut.conj g).toMonoidHom := by
       rw [← imM_commutator h.le hUM hE₀M]
@@ -327,7 +324,7 @@ theorem commutator_le_centralizer_of_not_mem_gp (h : PUHyp M T L)
   have key := commutator_le_centralizer_of_not_mem h hd hl hTl₀ hE₀M hEl₀
     (Subgroup.mem_subgroupOf.1 ht₀T) ht₀l hRt₀
   rw [S5B.uSub_smul h.le hLn, S5B.uSub_baseA h, ← Subgroup.map_commutator,
-    puAmalgam.qv_smul_baseB, PU.centralizer_map_mulEquiv, map_conj_le_map_conj_iff,
+    puAmalgam.qv_smul_baseB, centralizer_map_mulEquiv_toMonoidHom, map_conj_le_map_conj_iff,
     ← imM_commutator h.le hUM hE₀M]
   have h1 : imM h.le ⁅Uq M T L, E₀⁆ ≤
       imM h.le (⁅Uq M T L, E₀⁆ ⊓ Subgroup.centralizer (T : Set G)) :=
@@ -344,18 +341,18 @@ theorem relIndex_centralizer_le_of_le_qLine_gp (h : PUHyp M T L)
   have hLn := h.L_subgroupOf_normal
   have hUM : Uq M T L ≤ M := Uq_le h.L_le
   have hEE : E = (E.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom :=
-    (map_conj_map_conj_inv E g).symm
+    (conj_inv_conj E g).symm
   rw [hEE] at hEl ⊢
   rw [map_conj_le_map_conj_iff, S5B.vPre_eq_imM] at hEl
-  obtain ⟨E₀, -, hE₀M, hE₀⟩ := S5B.exists_eq_imM h.le hEl
+  obtain ⟨E₀, -, hE₀M, hE₀⟩ := S5.exists_eq_imM h.le hEl
   rw [← S5B.vPre_eq_imM, hE₀] at hEl
   have hEl₀ : S5.imSp a E₀ ≤ MSP.qLine l := by
     rw [imM, S5.vPre,
       Subgroup.map_le_map_iff_of_injective (puAmalgam h.le).ofA_injective] at hEl
     exact Subgroup.map_le_iff_le_comap.2 hEl
-  rw [hE₀, S5B.uSub_smul h.le hLn, S5B.uSub_baseA h, PU.centralizer_map_mulEquiv,
+  rw [hE₀, S5B.uSub_smul h.le hLn, S5B.uSub_baseA h, centralizer_map_mulEquiv_toMonoidHom,
     Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective,
-    S5B.relIndex_centralizer_imM h.le hUM hE₀M]
+    relIndex_centralizer_imM_eq h.le hUM hE₀M]
   exact relIndex_centralizer_le_of_le_qLine h hd hl hE₀M hEl₀
 
 theorem xm_inf_centralizer_le_centralizer_vPre_gp (h : PUHyp M T L) (h32 : S32)
@@ -370,19 +367,19 @@ theorem xm_inf_centralizer_le_centralizer_vPre_gp (h : PUHyp M T L) (h32 : S32)
       Subgroup.centralizer (((S5.vPre h.le a (MSP.qLine l)).map (MulAut.conj g).toMonoidHom :
         Subgroup (puAmalgam h.le).Universal) : Set (puAmalgam h.le).Universal) := by
   have hEE : E = (E.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom :=
-    (map_conj_map_conj_inv E g).symm
+    (conj_inv_conj E g).symm
   rw [hEE] at hE hTE hEl hcard ⊢
   rw [PU.qv_smul, map_conj_le_map_conj_iff] at hE
   rw [map_conj_le_map_conj_iff] at hEl
   rw [PU.qv_smul, Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective] at hcard
   have hBB : ((Qv _ (baseB (puAmalgam h.le))).map (MulAut.conj g).toMonoidHom).map
       (MulAut.conj g⁻¹).toMonoidHom = Qv _ (baseB (puAmalgam h.le)) := by
-    have := map_conj_map_conj_inv (Qv _ (baseB (puAmalgam h.le))) g⁻¹
+    have := conj_inv_conj (Qv _ (baseB (puAmalgam h.le))) g⁻¹
     rwa [inv_inv] at this
   rw [PU.qv_smul, le_normalizer_map_conj_iff, hBB] at hTE
   have key := xm_inf_centralizer_le_centralizer_vPre h h32 hd hk hE hTE hl hEl hcard
-  rw [PU.xm_smul, PU.centralizer_map_mulEquiv (MulAut.conj g) (E.map (MulAut.conj g⁻¹).toMonoidHom),
-    PU.centralizer_map_mulEquiv (MulAut.conj g) (S5.vPre h.le a (MSP.qLine l)),
+  rw [PU.xm_smul, centralizer_map_mulEquiv_toMonoidHom (MulAut.conj g) (E.map (MulAut.conj g⁻¹).toMonoidHom),
+    centralizer_map_mulEquiv_toMonoidHom (MulAut.conj g) (S5.vPre h.le a (MSP.qLine l)),
     ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective, map_conj_le_map_conj_iff]
   exact key
 
@@ -425,14 +422,14 @@ theorem not_vIm_le_commutator_gp (h : PUHyp M T L) (hd : S5.IsSp4Data M T L 1 F 
   have hLn := h.L_subgroupOf_normal
   have hUM : Uq M T L ≤ M := Uq_le h.L_le
   have hEE : E = (E.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom :=
-    (map_conj_map_conj_inv E g).symm
+    (conj_inv_conj E g).symm
   rw [hEE] at hEst hrel
   rw [PU.stab_smul, map_conj_le_map_conj_iff, puAmalgam.stab_baseA] at hEst
-  obtain ⟨E₀, -, hE₀M, hE₀⟩ := S5B.exists_eq_imM h.le hEst
+  obtain ⟨E₀, -, hE₀M, hE₀⟩ := S5.exists_eq_imM h.le hEst
   rw [hE₀] at hrel ⊢
-  rw [S5B.uSub_smul h.le hLn, S5B.uSub_baseA h, PU.centralizer_map_mulEquiv,
+  rw [S5B.uSub_smul h.le hLn, S5B.uSub_baseA h, centralizer_map_mulEquiv_toMonoidHom,
     Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective,
-    S5B.relIndex_centralizer_imM h.le hUM hE₀M] at hrel
+    relIndex_centralizer_imM_eq h.le hUM hE₀M] at hrel
   rw [S5B.vIm_imM]
   exact not_imSp_le_commutator h hd hE₀M hrel
 
@@ -454,24 +451,24 @@ theorem uSub_sup_inf_centralizer_le_gp (h : PUHyp M T L) (hd : S5.IsSp4Data M T 
   have hUM : Uq M T L ≤ M := Uq_le h.L_le
   have hZM : Zq M L ≤ M := inf_le_left.trans (Xq_le M)
   have hEE : E = (E.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom :=
-    (map_conj_map_conj_inv E g).symm
+    (conj_inv_conj E g).symm
   rw [hEE] at hE hEl hcard ⊢
   rw [PU.qv_smul, map_conj_le_map_conj_iff, puAmalgam.qv_baseB] at hE
-  obtain ⟨E₀, hE₀T, hE₀M, hE₀⟩ := S5B.exists_eq_imM h.le hE
+  obtain ⟨E₀, hE₀T, hE₀M, hE₀⟩ := S5.exists_eq_imM h.le hE
   rw [map_conj_le_map_conj_iff, hE₀] at hEl
   have hEl₀ : S5.imSp a E₀ ≤ MSP.qLine l := by
     rw [imM, S5.vPre,
       Subgroup.map_le_map_iff_of_injective (puAmalgam h.le).ofA_injective] at hEl
     exact Subgroup.map_le_iff_le_comap.2 hEl
   rw [hE₀, PU.qv_smul, Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective,
-    S5B.qv_baseA_eq h, S5B.relIndex_imM h.le hE₀M, ← hd.card_imSp h hE₀T] at hcard
+    S5.qv_baseA_eq h, S33.relIndex_imM h.le hE₀M, ← hd.card_imSp h hE₀T] at hcard
   rw [hE₀, S5B.vIm_imM] at hodd
-  rw [hE₀, S5B.uSub_smul h.le hLn, S5B.uSub_baseA h, PU.xm_smul, S5B.xm_baseA_eq h,
-    puTrans_smul_baseA hLn, PU.centralizer_map_mulEquiv (MulAut.conj g) (imM h.le L),
+  rw [hE₀, S5B.uSub_smul h.le hLn, S5B.uSub_baseA h, PU.xm_smul, S5.xm_baseA_eq h,
+    puTrans_smul_baseA hLn, centralizer_map_mulEquiv_toMonoidHom (MulAut.conj g) (imM h.le L),
     ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective, ← imM_inf_centralizer h.le _ h.L_le,
-    ← Subgroup.map_sup, ← S5B.imM_sup_of_le h.le hUM hZM,
-    PU.centralizer_map_mulEquiv (MulAut.conj g) (imM h.le E₀),
-    PU.centralizer_map_mulEquiv (MulAut.conj g) (S5.vPre h.le a (MSP.qLine l)),
+    ← Subgroup.map_sup, ← S33.imM_sup h.le hUM hZM,
+    centralizer_map_mulEquiv_toMonoidHom (MulAut.conj g) (imM h.le E₀),
+    centralizer_map_mulEquiv_toMonoidHom (MulAut.conj g) (S5.vPre h.le a (MSP.qLine l)),
     ← Subgroup.map_inf _ _ _ (MulAut.conj g).injective, map_conj_le_map_conj_iff,
     ← imM_inf_centralizer h.le _ hE₀M]
   rintro _ ⟨x, hx, rfl⟩

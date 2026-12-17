@@ -152,10 +152,6 @@ theorem transpose_jTwo_mul [CharP K 2] (g : Matrix (Fin 2) (Fin 2) K) :
   · linear_combination g 0 1 * g 1 0 * h2
   · linear_combination g 1 1 * g 0 1 * h2
 
-theorem det_of_mem_statedSL {n : ℕ} {g : GL (Fin n) K} (hg : g ∈ StatedSL n K) :
-    (g : Matrix (Fin n) (Fin n) K).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL hg
-
 variable [Finite K] [CharP K 2] {W : Type} [CommGroup W] [Finite W]
 
 theorem sl2Cover_card_le (hW2 : ∀ w : W, w ^ 2 = 1) {Gm : Subgroup (MulAut W)} {Z : Subgroup W}
@@ -165,16 +161,13 @@ theorem sl2Cover_card_le (hW2 : ∀ w : W, w ^ 2 = 1) {Gm : Subgroup (MulAut W)}
         (FFModel.nat (StatedSL 2 K)).IsModel ρ → Module.finrank (ZMod 2) (H1 ρ) ≤ d) :
     Nat.card Z ≤ 2 ^ d :=
   natCover_card_le hW2 hZ hcomm hR jTwo_mul_self
-    (fun g hg => by rw [transpose_jTwo_mul, det_of_mem_statedSL hg, one_smul]) hH1
+    (fun g hg => by rw [transpose_jTwo_mul, H13.det_eq_one_of_mem_statedSL_ch615 hg, one_smul]) hH1
 
 end SL2
 
 section Sp4
 
 variable {K : Type} [Field K]
-
-theorem spJ_mul_self : Explicit.spJ K * Explicit.spJ K = 1 := by
-  simp [Explicit.spJ, Matrix.fromBlocks_multiply, Matrix.fromBlocks_one]
 
 variable [Finite K] [CharP K 2] {W : Type} [CommGroup W] [Finite W]
 
@@ -184,7 +177,7 @@ theorem sp4Cover_card_le (hW2 : ∀ w : W, w ^ 2 = 1) {Gm : Subgroup (MulAut W)}
       (ρ : Representation (ZMod 2) (FFModel.nat (StatedSp 2 K)).Gam M),
         (FFModel.nat (StatedSp 2 K)).IsModel ρ → Module.finrank (ZMod 2) (H1 ρ) ≤ d) :
     Nat.card Z ≤ 2 ^ d :=
-  natCover_card_le hW2 hZ hcomm hR spJ_mul_self
+  natCover_card_le hW2 hZ hcomm hR JonesParshall.spJ_mul_spJ
     (fun g hg => by
       rw [← Explicit.sp4_eq_statedSp K] at hg
       exact hg) hH1

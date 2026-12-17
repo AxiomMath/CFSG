@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3S14Gen
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3Gen
 public import CFSG.Open.FusionDefs
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P3Frob
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -14,46 +20,6 @@ open Subgroup CFSG.Open
 section Gen16
 
 variable {Γ : Type*} [Group Γ]
-
-theorem mem_sup_zpowers_of_normalizes {K : Subgroup Γ} {t : Γ} (ht2 : t * t = 1)
-    (htN : ∀ k ∈ K, t * k * t⁻¹ ∈ K) {x : Γ} :
-    x ∈ K ⊔ zpowers t ↔ x ∈ K ∨ ∃ k ∈ K, x = k * t := by
-  have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
-  constructor
-  · intro hx
-    let T : Subgroup Γ :=
-      { carrier := {x | x ∈ K ∨ ∃ k ∈ K, x = k * t}
-        mul_mem' := by
-          rintro a b (ha | ⟨k₁, hk₁, rfl⟩) (hb | ⟨k₂, hk₂, rfl⟩)
-          · exact Or.inl (K.mul_mem ha hb)
-          · exact Or.inr ⟨a * k₂, K.mul_mem ha hk₂, by group⟩
-          · exact Or.inr ⟨k₁ * (t * b * t⁻¹), K.mul_mem hk₁ (htN b hb), by group⟩
-          · refine Or.inl ?_
-            have e : k₁ * t * (k₂ * t) = k₁ * (t * k₂ * t⁻¹) * (t * t) := by group
-            rw [e, ht2, mul_one]
-            exact K.mul_mem hk₁ (htN k₂ hk₂)
-        one_mem' := Or.inl K.one_mem
-        inv_mem' := by
-          rintro a (ha | ⟨k, hk, rfl⟩)
-          · exact Or.inl (K.inv_mem ha)
-          · refine Or.inr ⟨t * k⁻¹ * t⁻¹, htN _ (K.inv_mem hk), ?_⟩
-            calc (k * t)⁻¹ = t⁻¹ * k⁻¹ := mul_inv_rev k t
-              _ = t * k⁻¹ := by rw [hti]
-              _ = t * k⁻¹ * t⁻¹ * t := by group }
-    have : K ⊔ zpowers t ≤ T :=
-      sup_le (fun k hk => Or.inl hk)
-        (zpowers_le.2 (Or.inr ⟨1, K.one_mem, by simp⟩))
-    exact this hx
-  · rintro (h | ⟨k, hk, rfl⟩)
-    · exact mem_sup_left h
-    · exact mul_mem (mem_sup_left hk) (mem_sup_right (mem_zpowers t))
-
-theorem exists_odd_pow_two_power [Finite Γ] (g : Γ) :
-    ∃ m : ℕ, Odd m ∧ ∃ k : ℕ, (g ^ m) ^ (2 ^ k) = 1 := by
-  obtain ⟨k, m, hm, hn⟩ := Nat.exists_eq_two_pow_mul_odd (n := orderOf g)
-    (orderOf_pos g).ne'
-  refine ⟨m, hm, k, ?_⟩
-  rw [← pow_mul, mul_comm, ← hn, pow_orderOf_eq_one]
 
 def sylowOfMaximal {p : ℕ} [Fact p.Prime] (Γ' P : Subgroup Γ) (hPΓ : P ≤ Γ') (hP : IsPGroup p P)
     (hmax : ∀ Q : Subgroup Γ, Q ≤ Γ' → IsPGroup p Q → P ≤ Q → Q = P) : Sylow p ↥Γ' where
@@ -80,9 +46,9 @@ theorem exists_conj_mem_St [Finite Γ] {K S : Subgroup Γ} {t : Γ}
   have htS : t ∉ S := fun h => htK (hSK h)
   have ht1 : t ≠ 1 := fun h => htK (h ▸ K.one_mem)
   have hPmem : ∀ x, x ∈ S ⊔ zpowers t ↔ x ∈ S ∨ ∃ s ∈ S, x = s * t := fun x =>
-    mem_sup_zpowers_of_normalizes ht2 hSt
+    mem_sup_zpowers_of_sq_one ht2 hSt
   have hΓmem : ∀ x, x ∈ K ⊔ zpowers t ↔ x ∈ K ∨ ∃ k ∈ K, x = k * t := fun x =>
-    mem_sup_zpowers_of_normalizes ht2 htN
+    mem_sup_zpowers_of_sq_one ht2 htN
   have htSN : zpowers t ≤ normalizer (S : Set Γ) := by
     rw [zpowers_le]
     refine mem_normalizer_iff.2 fun h => ⟨fun hh => hSt h hh, fun hh => ?_⟩
@@ -94,26 +60,26 @@ theorem exists_conj_mem_St [Finite Γ] {K S : Subgroup Γ} {t : Γ}
   have hbotS : S ⊓ zpowers t = ⊥ := by
     refine eq_bot_iff.2 fun a ha => ?_
     obtain ⟨haS, haT⟩ := ha
-    rcases eq_one_or_of_mem_zpowers ht2 haT with h | h
+    rcases mem_zpowers_involution ht2 haT with h | h
     · rw [h]; exact one_mem _
     · exact absurd (h ▸ haS) htS
   have hz2 : Nat.card (zpowers t) = 2 := by
     rw [Nat.card_zpowers, orderOf_eq_prime (by rw [pow_two]; exact ht2) ht1]
   have hPcard : Nat.card (S ⊔ zpowers t : Subgroup Γ) = Nat.card S * 2 := by
-    rw [card_sup_of_inf_eq_bot' htSN hbotS, hz2]
+    rw [inv_card_sup htSN hbotS, hz2]
   obtain ⟨n, hn⟩ := hS2.exists_card_eq
   have hP2 : IsPGroup 2 (S ⊔ zpowers t : Subgroup Γ) :=
     IsPGroup.of_card (n := n + 1) (by rw [hPcard, hn, pow_succ])
   have hmaxP : ∀ Q : Subgroup Γ, Q ≤ K ⊔ zpowers t → IsPGroup 2 Q → S ⊔ zpowers t ≤ Q →
       Q = S ⊔ zpowers t := by
     intro Q hQΓ hQ2 hPQ
-    have htQ : t ∈ Q := hPQ (mem_sup_right (mem_zpowers t))
+    have htQ : t ∈ Q := hPQ (Subgroup.mem_sup_right (mem_zpowers t))
     have hQK : Q ⊓ K = S :=
       hSmax (Q ⊓ K) inf_le_right (hQ2.to_le inf_le_left)
         (le_inf (le_sup_left.trans hPQ) hSK)
     refine le_antisymm (fun q hq => ?_) hPQ
     rcases (hΓmem q).1 (hQΓ hq) with h | ⟨k, hk, rfl⟩
-    · exact mem_sup_left (hQK ▸ ⟨hq, h⟩)
+    · exact Subgroup.mem_sup_left (hQK ▸ ⟨hq, h⟩)
     · have hkQ : k ∈ Q := by
         have := Q.mul_mem hq (Q.inv_mem htQ)
         rwa [show k * t * t⁻¹ = k by group] at this
@@ -196,7 +162,7 @@ theorem exists_conj_normalizes_sylow [Finite Γ] {p : ℕ} [Fact p.Prime] {Ξ Θ
       group
     have h := hXmax _ hQ' hQp' hXQ
     calc Q = (Q.map (MulAut.conj θ⁻¹).toMonoidHom).map (MulAut.conj θ).toMonoidHom := by
-          rw [map_conj_map_conj', mul_inv_cancel, map_conj_one']
+          rw [Subgroup.map_conj_map_conj, mul_inv_cancel, map_conj_one']
       _ = X.map (MulAut.conj θ).toMonoidHom := by rw [h]
   let P : Sylow p ↥Ξ := sylowOfMaximal Ξ X hXΞ hXp hXmax
   let P' : Sylow p ↥Ξ := sylowOfMaximal Ξ (X.map (MulAut.conj θ).toMonoidHom) hX' hXp' hmax'

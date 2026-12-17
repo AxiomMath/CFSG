@@ -6,6 +6,7 @@ public import CFSG.Quasithin.H13.GoldschmidtC137L32Blk
 public import CFSG.Quasithin.Background.C4Defs
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223Ord3
 public import CFSG.Quasithin.H13.GoldschmidtC137L32Red
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -56,11 +57,11 @@ theorem exists_epi_of_autOn_sl3 {X V : Subgroup G} (hXN : X ≤ Subgroup.normali
 
 theorem genByOrderThree_of_epi {Y : Subgroup G} (hperf : ⁅Y, Y⁆ = Y)
     {α : ↥Y →* ↥(StatedSL 3 (ZMod 2))} (hα : IsModO2Surj Y α) : GenByOrderThree Y := by
-  have hY : Group.IsPerfect ↥Y := isPerfect_of_commutator_eq_gc hperf
+  have hY : Group.IsPerfect ↥Y := isPerfect_of_comm_eq_self hperf
   have hsimple : IsSimpleGroup ↥(StatedSL 3 (ZMod 2)) := HSRuLoc.Lift.isSimpleGroup_statedSL3
   have h3 : 3 ∣ Nat.card Y := by
     have := Subgroup.card_dvd_of_surjective hα.1
-    rw [HSRuLoc.Lift.card_statedSL3] at this
+    rw [Open.StatedAPI.card_statedSL_three_zmod_two] at this
     exact (show 3 ∣ 168 by norm_num).trans this
   refine genByOrderThree_of_epi_simple ?_ hα.1 hα.2 h3
   intro N _ h2
@@ -75,9 +76,9 @@ theorem genByOrderThree_of_epi {Y : Subgroup G} (hperf : ⁅Y, Y⁆ = Y)
 
 theorem not_isSolvable_of_epi {Y : Subgroup G} (hperf : ⁅Y, Y⁆ = Y)
     {α : ↥Y →* ↥(StatedSL 3 (ZMod 2))} (hα : IsModO2Surj Y α) : ¬ Group.IsSolvable ↥Y := by
-  have hY : Group.IsPerfect ↥Y := isPerfect_of_commutator_eq_gc hperf
+  have hY : Group.IsPerfect ↥Y := isPerfect_of_comm_eq_self hperf
   have hnt : Nontrivial ↥Y := by
-    have h168 : Nat.card ↥(StatedSL 3 (ZMod 2)) = 168 := HSRuLoc.Lift.card_statedSL3
+    have h168 : Nat.card ↥(StatedSL 3 (ZMod 2)) = 168 := Open.StatedAPI.card_statedSL_three_zmod_two
     have hle := Nat.le_of_dvd Nat.card_pos (Subgroup.card_dvd_of_surjective hα.1)
     rw [h168] at hle
     have : 1 < Nat.card ↥Y := by omega

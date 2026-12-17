@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.E1Defs
 public import CFSG.Quasithin.H13.A7Coordinates
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -16,31 +19,13 @@ namespace CFSG.Quasithin.H13.A7
 
 open Equiv Equiv.Perm Subgroup CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
-theorem map_center_mulEquiv {R : Type*} [Group R] (α : R ≃* R) :
-    (center R).map α.toMonoidHom = center R := by
-  refine le_antisymm ?_ fun z hz => ?_
-  · rintro _ ⟨z, hz, rfl⟩
-    rw [SetLike.mem_coe, mem_center_iff] at hz
-    rw [mem_center_iff]
-    intro y
-    obtain ⟨x, rfl⟩ := α.surjective y
-    show α x * α z = α z * α x
-    rw [← map_mul, ← map_mul, hz x]
-  · refine ⟨α.symm z, ?_, by simp⟩
-    rw [mem_center_iff] at hz
-    rw [SetLike.mem_coe, mem_center_iff]
-    intro y
-    apply α.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hz (α y)
-
 theorem exists_sq_eq_conj_of_A5 {R : Type*} [Group R] (hperf : Group.IsPerfect R)
     (e : R ⧸ center R ≃* alternatingGroup (Fin 5)) (α : R ≃* R) :
     ∃ r : R, ∀ x, α (α x) = r * x * r⁻¹ := by
   classical
   set q := QuotientGroup.mk' (center R) with hq
   set ᾱ : R ⧸ center R ≃* R ⧸ center R :=
-    QuotientGroup.congr (center R) (center R) α (map_center_mulEquiv α) with hᾱ
+    QuotientGroup.congr (center R) (center R) α (map_center_local α) with hᾱ
   have hᾱq : ∀ x, ᾱ (q x) = q (α x) := fun x => QuotientGroup.congr_mk' _ _ _ _ x
   set β : MulAut (alternatingGroup (Fin 5)) := (e.symm.trans ᾱ).trans e with hβ
   obtain ⟨σ, hσ⟩ := (CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 5
@@ -119,12 +104,6 @@ omit [Finite G] in
 theorem conjOf_coe {K : Subgroup G} {g : G} (hg : g ∈ normalizer (K : Set G)) (x : K) :
     ((conjOf hg x : K) : G) = g * x * g⁻¹ := rfl
 
-omit [Finite G] in
-theorem mem_normalizer_sup {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
-
 theorem le_sup_centralizerSection_sup_of_A5 {H K T : Subgroup G} (hKH : K ≤ H)
     (hHK : H ≤ normalizer (K : Set G)) (hKp : ⁅K, K⁆ = K)
     (hA5 : Nonempty ((↥K ⧸ CFSG.pCore 2 ↥K) ⧸ center (↥K ⧸ CFSG.pCore 2 ↥K) ≃*
@@ -173,11 +152,11 @@ theorem le_sup_centralizerSection_sup_of_A5 {H K T : Subgroup G} (hKH : K ≤ H)
       exact hconj
     have h2 : g * g = (k : G) * ((k : G)⁻¹ * (g * g)) := by group
     rw [h2]
-    exact mul_mem (mem_sup_left k.2) (mem_sup_right hm)
+    exact mul_mem (Subgroup.mem_sup_left k.2) (Subgroup.mem_sup_right hm)
   set N := K ⊔ Y with hNdef
   have hNH : N ≤ H := sup_le hKH (centralizerSection_le_left _ _ _)
   have hHY : H ≤ normalizer (Y : Set G) := centralizerSection_normal hHK
-  have hHN : H ≤ normalizer (N : Set G) := fun g hg => mem_normalizer_sup (hHK hg) (hHY hg)
+  have hHN : H ≤ normalizer (N : Set G) := fun g hg => mem_normalizer_sup_of_mem (hHK hg) (hHY hg)
   have hNn : (N.subgroupOf H).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hNH).2 hHN
   have h2 : IsPGroup 2 (↥H ⧸ N.subgroupOf H) := by

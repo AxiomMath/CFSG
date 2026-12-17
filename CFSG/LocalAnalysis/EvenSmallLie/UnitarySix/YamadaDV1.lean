@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaDD4
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -30,7 +33,7 @@ theorem V₁_le_cent_A₃ [Finite G] : d.V₁ ≤ centralizer (d.A₃ : Set G) :
 theorem V₁_le_cent_A₁ [Finite G] : d.V₁ ≤ centralizer (d.A₁ : Set G) := by
   intro v hv
   have h1 : v ∈ centralizer ((d.X₁ ⊔ d.A₃ : Subgroup G) : Set G) :=
-    mem_centralizer_sup (V₁_le_cent_X₁ hv) (h.V₁_le_cent_A₃ hv)
+    FeitThompson.mem_centralizer_sup (V₁_le_cent_X₁ hv) (h.V₁_le_cent_A₃ hv)
   exact centralizer_le h.A₁_le h1
 
 theorem V₁_comm [Finite G] {v w : G} (hv : v ∈ d.V₁) (hw : w ∈ d.V₁) : v * w = w * v :=
@@ -180,14 +183,14 @@ theorem card_V₁ [Finite G] : Nat.card d.V₁ = 4 := by
 
 theorem V₁_le_normalizer_ZR [Finite G] {v : G} (hv : v ∈ d.V₁) :
     v ∈ normalizer (d.ZR : Set G) := by
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   have hvz : v * d.z = d.z * v := h.V₁_comm hv h.z_mem_V₁
   have hle : d.ZR ≤ d.ZR.comap (MulAut.conj v).toMonoidHom := by
     refine sup_le ?_ ?_
     · rw [zpowers_le]
       change v * d.z * v⁻¹ ∈ d.ZR
       rw [hvz, mul_inv_cancel_right]
-      exact mem_sup_left (mem_zpowers _)
+      exact Subgroup.mem_sup_left (mem_zpowers _)
     · rw [zpowers_le]
       change v * d.t * v⁻¹ ∈ d.ZR
       have hcr := h.crossed_V₁ (inv_mem hv)
@@ -195,7 +198,7 @@ theorem V₁_le_normalizer_ZR [Finite G] {v : G} (hv : v ∈ d.V₁) :
       have e : v * d.t * v⁻¹ = (v * d.t * v⁻¹ * d.t) * d.t := by
         rw [mul_assoc _ d.t d.t, h.t_sq, mul_one]
       rw [e]
-      exact mul_mem (mem_sup_left hcr) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left hcr) (Subgroup.mem_sup_right (mem_zpowers _))
   exact fun y hy => hle hy
 
 end Hyp

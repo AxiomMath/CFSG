@@ -215,7 +215,7 @@ theorem three_le_rank {M : Matrix (Fin 6) (Fin 6) F4} {c : F4}
   have h := LinearMap.finrank_range_add_finrank_ker
     (Matrix.mulVecLin (M - Matrix.scalar (Fin 6) c))
   simp only [Module.finrank_fin_fun] at h
-  show 3 ≤ Module.finrank F4 (LinearMap.range (Matrix.mulVecLin (M - Matrix.scalar (Fin 6) c)))
+  rw [← Matrix.finrank_range_mulVecLin]
   omega
 
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.Basic
 public import CFSG.LieType.ChevTwo.ReductionsTits
+public import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -74,24 +75,18 @@ section Core
 variable {H : Type} [Group H] [Finite H]
 
 omit [Finite H] in
-theorem mem_normalizer_of_normal (S : Subgroup H) [S.Normal] (h : H) :
-    h ∈ Subgroup.normalizer (S : Set H) := by
-  rw [Subgroup.normalizer_eq_top]
-  exact Subgroup.mem_top h
-
-omit [Finite H] in
 theorem map_normalizerMonoidHom_eq (S : Subgroup H) [S.Normal] {Q : Subgroup H} (hQS : Q ≤ S)
     {h : H} (hh : h ∈ Subgroup.normalizer (Q : Set H)) :
     (Q.subgroupOf S).map
-      (S.normalizerMonoidHom ⟨h, mem_normalizer_of_normal S h⟩).toMonoidHom = Q.subgroupOf S := by
-  have hconj : ∀ s : ↥S, ((S.normalizerMonoidHom ⟨h, mem_normalizer_of_normal S h⟩ s : ↥S) : H) =
+      (S.normalizerMonoidHom ⟨h, GH74.GLS.Stage2.Local.P27.mem_normalizer_of_normal S h⟩).toMonoidHom = Q.subgroupOf S := by
+  have hconj : ∀ s : ↥S, ((S.normalizerMonoidHom ⟨h, GH74.GLS.Stage2.Local.P27.mem_normalizer_of_normal S h⟩ s : ↥S) : H) =
       h * s * h⁻¹ := fun s => rfl
   ext x
   constructor
   · rintro ⟨t, ht, rfl⟩
     have ht' : (t : H) ∈ Q := ht
     have := (Subgroup.mem_normalizer_iff.1 hh (t : H)).1 ht'
-    show ((S.normalizerMonoidHom ⟨h, mem_normalizer_of_normal S h⟩ t : ↥S) : H) ∈ Q
+    show ((S.normalizerMonoidHom ⟨h, GH74.GLS.Stage2.Local.P27.mem_normalizer_of_normal S h⟩ t : ↥S) : H) ∈ Q
     rw [hconj]
     exact this
   · intro hx
@@ -144,10 +139,10 @@ theorem lieQ_core (S : Subgroup H) [S.Normal] (hBT : HoldsTits ↥S q)
     obtain ⟨ρ, hρ, rfl⟩ := hr
     have hQe := map_normalizerMonoidHom_eq S hQS hh
     rw [← hQ'] at hQe
-    have hRe := radInf_map_eq (p := q) (S.normalizerMonoidHom ⟨h, mem_normalizer_of_normal S h⟩ :
+    have hRe := radInf_map_eq (p := q) (S.normalizerMonoidHom ⟨h, GH74.GLS.Stage2.Local.P27.mem_normalizer_of_normal S h⟩ :
       MulAut ↥S) hQe
     rw [← hR'] at hRe
-    have h1 : (S.normalizerMonoidHom ⟨h, mem_normalizer_of_normal S h⟩ ρ : ↥S) ∈ R' := by
+    have h1 : (S.normalizerMonoidHom ⟨h, GH74.GLS.Stage2.Local.P27.mem_normalizer_of_normal S h⟩ ρ : ↥S) ∈ R' := by
       rw [← hRe]
       exact ⟨ρ, hρ, rfl⟩
     have h2 := hmemRH _ h1
@@ -181,7 +176,7 @@ theorem lieQ_of_radRigid (S : Subgroup H) [S.Normal] (hBT : HoldsTits ↥S q)
   refine lieQ_core S hBT ?_ hQS hQ hQp
   intro R hR x hx hxo
   obtain ⟨α, hα⟩ : ∃ α : MulAut ↥S,
-      α = S.normalizerMonoidHom ⟨x, mem_normalizer_of_normal S x⟩ := ⟨_, rfl⟩
+      α = S.normalizerMonoidHom ⟨x, GH74.GLS.Stage2.Local.P27.mem_normalizer_of_normal S x⟩ := ⟨_, rfl⟩
   have hαc : ∀ s : ↥S, ((α s : ↥S) : H) = x * s * x⁻¹ := fun s => by rw [hα]; rfl
   have hfix : ∀ r ∈ R, α r = r := by
     intro r hr
@@ -191,8 +186,8 @@ theorem lieQ_of_radRigid (S : Subgroup H) [S.Normal] (hBT : HoldsTits ↥S q)
   have hord : Nat.Coprime (orderOf α) q := by
     refine Nat.Coprime.coprime_dvd_left ?_ hxo
     have h1 := orderOf_map_dvd S.normalizerMonoidHom
-      (⟨x, mem_normalizer_of_normal S x⟩ : ↥(Subgroup.normalizer (S : Set H)))
-    have h2 : orderOf (⟨x, mem_normalizer_of_normal S x⟩ : ↥(Subgroup.normalizer (S : Set H))) =
+      (⟨x, GH74.GLS.Stage2.Local.P27.mem_normalizer_of_normal S x⟩ : ↥(Subgroup.normalizer (S : Set H)))
+    have h2 : orderOf (⟨x, GH74.GLS.Stage2.Local.P27.mem_normalizer_of_normal S x⟩ : ↥(Subgroup.normalizer (S : Set H))) =
         orderOf x := (Subgroup.orderOf_coe _).symm
     rw [h2, ← hα] at h1
     exact h1

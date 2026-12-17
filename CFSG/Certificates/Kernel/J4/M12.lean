@@ -66,3 +66,11 @@ namespace CFSG.KJ4
 end CFSG.KJ4
 
 end
+
+namespace CFSG.Certificates.J4Chain
+open CFSG.KJ4
+
+public theorem andB_iff {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
+  cases a <;> cases b <;> decide
+
+end CFSG.Certificates.J4Chain

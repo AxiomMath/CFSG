@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection13.PFsection13_3
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection8.PFsection8_5_a
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection5.PFsection5_9
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection6.PFsection6_8
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG
 end CFSG
@@ -30,7 +31,7 @@ universe u
 /- Extract a nonzero row/column from the signed alternative in PF `(13.3)(c)`.
 In the exceptional negative branch, the row indexed by `2` is the negative of
 the column indexed by `1`. -/
-private theorem theorem_13_4_signed_eta_line_model_of_signAlternative
+public theorem theorem_13_4_signed_eta_line_model_of_signAlternative
     {G : Type u}
     [Group G]
     [Finite G]
@@ -67,7 +68,7 @@ private theorem theorem_13_4_signed_eta_line_model_of_signAlternative
 
 /- Ordinary induction carries support on a subgroup's punctured preimage to
 support on the ambient conjugate closure of that punctured subgroup. -/
-private theorem theorem_13_4_inducedCFLinear_supportedOn_conjugateClosure
+public theorem theorem_13_4_inducedCFLinear_supportedOn_conjugateClosure
     {G : Type u}
     [Group G]
     [Finite G]
@@ -106,7 +107,7 @@ private theorem theorem_13_4_inducedCFLinear_supportedOn_conjugateClosure
   rw [hsum]
   simp
 
-private theorem theorem_13_4_supportedOn_subgroup_of_inducedFromLinear
+public theorem theorem_13_4_supportedOn_subgroup_of_inducedFromLinear
     {G : Type u}
     [Group G]
     [Finite G]
@@ -121,7 +122,7 @@ private theorem theorem_13_4_supportedOn_subgroup_of_inducedFromLinear
   let : (H.subgroupOf M).Normal := hHnormal
   exact Section10.inducedCF_supportedOn_subgroup (H.subgroupOf M) θ
 
-private theorem theorem_13_4_difference_supportedOn_punctured
+public theorem theorem_13_4_difference_supportedOn_punctured
     {G : Type u}
     [Group G]
     (M H : Subgroup G)
@@ -218,7 +219,7 @@ private theorem theorem_13_4_coherent_difference_supportedOn_conjugateClosure
   exact theorem_13_4_inducedCFLinear_supportedOn_conjugateClosure
     M H (φ - ψ) hlocal
 
-private theorem theorem_13_4_centralizer_le_normalizer_of_ti
+public theorem theorem_13_4_centralizer_le_normalizer_of_ti
     {G : Type u}
     [Group G]
     {X : Set G}
@@ -275,7 +276,7 @@ private theorem theorem_13_4_conjBy_le_centralizer_of_centralizes
     _ = g * (y * r) * g⁻¹ := by rw [hcomm]
     _ = (g * y * g⁻¹) * (g * r * g⁻¹) := by group
 
-private theorem theorem_13_4_prime_dvd_hall_index_of_prime_power_subgroup
+public theorem theorem_13_4_prime_dvd_hall_index_of_prime_power_subgroup
     {G : Type u}
     [Group G]
     [Finite G]
@@ -289,7 +290,7 @@ private theorem theorem_13_4_prime_dvd_hall_index_of_prime_power_subgroup
     (hpPrime : Nat.Prime p) :
     q ∣ (W.subgroupOf S).index := by
   have hRsub_card : Nat.card (R.subgroupOf S) = q ^ p := by
-    rw [natCard_subgroupOf_eq R S hRleS, hRcard]
+    rw [rankThree_card_subgroupOf_eq R S hRleS, hRcard]
   have hRsub_dvd_S : q ^ p ∣ Nat.card S := by
     have hdiv : Nat.card (R.subgroupOf S) ∣ Nat.card S :=
       Subgroup.card_subgroup_dvd_card (R.subgroupOf S)
@@ -298,7 +299,7 @@ private theorem theorem_13_4_prime_dvd_hall_index_of_prime_power_subgroup
     Nat.pow_dvd_pow q hpPrime.two_le
   have hq2_dvd_S : q ^ 2 ∣ Nat.card S := hq2_dvd_qp.trans hRsub_dvd_S
   have hWsub_card : Nat.card (W.subgroupOf S) = q := by
-    rw [natCard_subgroupOf_eq W S hWleS, hWcard]
+    rw [rankThree_card_subgroupOf_eq W S hWleS, hWcard]
   have hS_card : Nat.card S = (W.subgroupOf S).index * q := by
     calc
       Nat.card S = (W.subgroupOf S).index * Nat.card (W.subgroupOf S) :=
@@ -311,7 +312,7 @@ private theorem theorem_13_4_prime_dvd_hall_index_of_prime_power_subgroup
       hq2_dvd_idx_mul
   exact Nat.dvd_of_mul_dvd_mul_left hqPrime.pos hq_mul_dvd
 
-private theorem theorem_13_4_disjoint_conjugateClosures_of_left
+public theorem theorem_13_4_disjoint_conjugateClosures_of_left
     {G : Type u}
     [Group G]
     (X Y : Set G)
@@ -456,7 +457,7 @@ private theorem theorem_13_4_scalarProduct_eq_zero_of_pair_differences
     rw [hab] at hswap
     simpa using hswap.symm
   have hselfA : Section1.scalarProduct G a a = 1 :=
-    Section12.scalarProduct_self_of_isSignedIrreducibleCharacter ha
+    Section5.scalarProduct_self_of_signedIrreducible_pf54 ha
   have hzero_of_eq_neg : ∀ z w : ℂ, z = w → z = -w → z = 0 := by
     intro z w hzw hneg
     subst z
@@ -466,8 +467,8 @@ private theorem theorem_13_4_scalarProduct_eq_zero_of_pair_differences
   · have had : Section1.scalarProduct G a d = 0 := by
       simpa [hcEq] using hcd
     have hexpand := hdiff
-    rw [Section5.scalarProduct_sub_left,
-      Section5.scalarProduct_sub_right, Section5.scalarProduct_sub_right,
+    rw [Section5.scalarProduct_sub_left_pf53,
+      Section5.scalarProduct_sub_right_pf53, Section5.scalarProduct_sub_right_pf53,
       hcEq, hselfA, had, hba] at hexpand
     have hbd : Section1.scalarProduct G b d = -1 := by
       linear_combination hexpand
@@ -476,7 +477,7 @@ private theorem theorem_13_4_scalarProduct_eq_zero_of_pair_differences
     have hopp : a 1 = -(b 1) := by
       simpa [hcEq, hdEq] using hcd1
     have ha1zero : a 1 = 0 := hzero_of_eq_neg (a 1) (b 1) hab1 hopp
-    exact Section12.degree_ne_zero_of_signedIrreducible ha (by
+    exact Section4.degree_ne_zero_of_signed_irreducible_pf41 ha (by
       simpa [Section1.degree_apply] using ha1zero)
   · have had : Section1.scalarProduct G a d = 0 := by
       have h := hcd
@@ -492,8 +493,8 @@ private theorem theorem_13_4_scalarProduct_eq_zero_of_pair_differences
         Section1.scalarProduct_smul_right, hselfA]
       norm_num
     have hexpand := hdiff
-    rw [Section5.scalarProduct_sub_left,
-      Section5.scalarProduct_sub_right, Section5.scalarProduct_sub_right,
+    rw [Section5.scalarProduct_sub_left_pf53,
+      Section5.scalarProduct_sub_right_pf53, Section5.scalarProduct_sub_right_pf53,
       hcEq, hacNeg, had, hbc] at hexpand
     have hbd : Section1.scalarProduct G b d = 1 := by
       linear_combination hexpand
@@ -506,7 +507,7 @@ private theorem theorem_13_4_scalarProduct_eq_zero_of_pair_differences
         a 1 = -(-(a 1)) := by simp
         _ = -(b 1) := by rw [hneg]
     have ha1zero : a 1 = 0 := hzero_of_eq_neg (a 1) (b 1) hab1 hopp
-    exact Section12.degree_ne_zero_of_signedIrreducible ha (by
+    exact Section4.degree_ne_zero_of_signed_irreducible_pf41 ha (by
       simpa [Section1.degree_apply] using ha1zero)
 
 private theorem theorem_13_4_scalarProduct_sum_range_left
@@ -537,7 +538,7 @@ private theorem theorem_13_4_scalarProduct_sum_range_right
   | zero => simp [Section1.scalarProduct]
   | succ n ih =>
       rw [Finset.sum_range_succ, Finset.sum_range_succ,
-        Section5.scalarProduct_add_right, ih]
+        Section3.sp_add_right, ih]
 
 private theorem theorem_13_4_eta_scalarProduct
     {G : Type u}
@@ -637,7 +638,7 @@ private theorem theorem_13_4_eta_column_row_scalarProduct_eq_one
           · simp [hi1]
     _ = 1 := by simp [h1q]
 
-private theorem theorem_13_4_one_not_mem_conjugateClosure_punctured
+public theorem theorem_13_4_one_not_mem_conjugateClosure_punctured
     {G : Type u}
     [Group G]
     (H : Subgroup G) :
@@ -690,7 +691,7 @@ private theorem theorem_13_4_dual_linear_induction_contradiction_source
       hypothesis_13_1_characterNotationDataFor Tmax Smax W W2 W1 q p
         (fun i j => ω j i) (fun i j => η j i) (fun i j => ν j i)
         (fun i j => μ j i) νsum μsum δ' δ σ :=
-    section13_hypothesis_13_1_characterNotationDataFor_swap hnotation
+    hypothesis_13_1_characterNotationDataFor_swap_local hnotation
   rcases (theorem_13_3 Smax Tmax W W1 W2 P Q U V C D
       Sfam Tfam τS τT p q u v c d hsourceOrig).1
       ω η μ ν μsum νsum δ δ' σ hnotation with
@@ -784,11 +785,11 @@ private theorem theorem_13_4_dual_linear_induction_contradiction_source
     theorem_13_4_difference_supportedOn_punctured
       Tmax (Q ⊔ D) hlamTSupport hnuSupport hdegT
   have hbookS : agreesWithInductionOnBookAZero Smax P U W1 W2 τS :=
-    theorem_13_2_agreesWithInductionOnBookAZero
+    section13_theorem_13_2_agreesWithInductionOnBookAZero_of_sourceContext
       Smax Tmax W W1 W2 P Q U V C D Sfam Tfam τS τT
       p q u v c d hsourceOrig
   have hbookT : agreesWithInductionOnBookAZero Tmax Q V W2 W1 τT :=
-    theorem_13_2_agreesWithInductionOnBookAZero
+    section13_theorem_13_2_agreesWithInductionOnBookAZero_of_sourceContext
       Tmax Smax W W2 W1 Q P V U D C Tfam Sfam τT τS
       q p v u d c hsourceT
   have hdiffSupportS : Section1.supportedOn (τ1S (lamS - μsum jS))
@@ -1037,8 +1038,8 @@ private theorem theorem_13_4_dual_linear_induction_contradiction_source
     ring
   have hfinal := hdiffOrth
   rw [map_sub, map_sub, hmuModel, hnuModel,
-    Section5.scalarProduct_sub_left, Section5.scalarProduct_sub_right,
-    Section5.scalarProduct_sub_right, hcross, hmixedSScaled,
+    Section5.scalarProduct_sub_left_pf53, Section5.scalarProduct_sub_right_pf53,
+    Section5.scalarProduct_sub_right_pf53, hcross, hmixedSScaled,
     hmixedTScaled, hetaScaled] at hfinal
   have hsignZero : ((-1 : ℂ) ^ bS) * star ((-1 : ℂ) ^ bT) = 0 := by
     linear_combination hfinal

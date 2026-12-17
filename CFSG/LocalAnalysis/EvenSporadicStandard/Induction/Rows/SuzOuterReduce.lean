@@ -37,7 +37,7 @@ theorem suz_outer_fixedSubgroup_equiv {S : Type} [Group S] (e : S ≃* NativeSpo
   have hσ2 : σ * σ = 1 := by rw [← sq, ← hσ, pow_orderOf_eq_one]
   have hβ2 := Sporadic.FischerOddCore.congr_mul_self θ σ hσ2
   have hβout : MulAut.congr θ σ ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner suzM :=
-    fun h => hout ((Sporadic.FischerOddCore.congr_mem_inner_iff θ σ).1 h)
+    fun h => hout ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ σ).1 h)
   obtain ⟨t, ht⟩ := suzConjT_bijective.2 (MulAut.congr θ σ)
   have ht2 : t * t = 1 := suzConjT_bijective.1 (by rw [map_mul, ht, hβ2, map_one])
   have htM : (t : Equiv.Perm (Fin 1782)) ∉ suzM := by

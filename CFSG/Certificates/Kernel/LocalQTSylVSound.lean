@@ -6,18 +6,14 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeSylArr
 
 import CFSG.Certificates.Kernel.LocalQTSylVProved
 public import CFSG.Certificates.Kernel.Spor.RawDefs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
 
 public section
 
 namespace CFSG.KC.LQT.SV
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.QuasithinUnique.Setup.X1
-
-theorem bIf_true {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true) :
-    (c = true → t = true) ∧ (c = false → e = true) := by
-  cases c <;> simp_all
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
 
 theorem bindSV_aux {T : Nat → Nat} {M : Nat} : ∀ (L : List Nat) (i : Nat),
     List.rec (motive := fun _ => Nat → Bool)
@@ -32,11 +28,11 @@ theorem bindSV_aux {T : Nat → Nat} {M : Nat} : ∀ (L : List Nat) (i : Nat),
     rw [List.getD_nil, Nat.eq_of_beq_eq_true h1]
   | x :: xs, i, h, k, hik, hkM => by
     obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
-    rw [strictB_eq] at h2
+    rw [Orb.strictB_eq] at h2
     rcases Nat.eq_or_lt_of_le hik with e | hlt
     · subst e
       have hb : Nat.blt i M = true := by rw [Nat.blt_eq]; exact hkM
-      have := (bIf_true h1).1 hb
+      have := (Co2R3.Snd.bif_true h1).1 hb
       rw [Nat.sub_self, List.getD_cons_zero, Nat.eq_of_beq_eq_true this]
     · have := bindSV_aux xs (i + 1) h2 k hlt hkM
       have e : k - i = (k - (i + 1)) + 1 := by omega

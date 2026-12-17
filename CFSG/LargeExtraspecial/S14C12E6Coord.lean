@@ -11,10 +11,6 @@ open scoped commutatorElement
 
 variable {K : Type} [Field K]
 
-theorem height_add_e6 (u v : Fin TwistTag.E6.tag.rank → ℤ) :
-    height (u + v) = height u + height v := by
-  simp [height, Finset.sum_add_distrib]
-
 theorem height_sub_e6 (u v : Fin TwistTag.E6.tag.rank → ℤ) :
     height (u - v) = height u - height v := by
   simp [height, Finset.sum_sub_distrib]
@@ -151,14 +147,14 @@ theorem rootCoord_commutator_pinnedX [Finite K] [CharP K 2]
         · rw [Int.cast_neg, Int.cast_one, CharTwo.neg_eq]
       rw [hF K c e, hC', one_mul]
       have hht : height β ≤ height (γ + Pi.single i 1) := by
-        rw [height_add_e6, height_single]
+        rw [SeitzReduction.twKill_height_add, height_single]
         exact hh
       by_cases hb : γ + Pi.single i 1 = β
       · rw [ite_eq_left hb]
         subst hb
         exact rootCoord_self hβ (c * e)
       · rw [ite_eq_right hb]
-        exact rootCoord_pinnedX_of_ne hβ ⟨hr, by rw [height_add_e6, height_single]; omega⟩
+        exact rootCoord_pinnedX_of_ne hβ ⟨hr, by rw [SeitzReduction.twKill_height_add, height_single]; omega⟩
           hht hb (c * e)
     · have hcomm := h2 hr K _ (mem_rootSubgroup.2 ⟨c, rfl⟩) _ (mem_rootSubgroup.2 ⟨e, rfl⟩)
       rw [commutatorElement_eq_one_iff_mul_comm.2 hcomm.eq, rootCoord_one, ite_eq_right]
@@ -220,7 +216,7 @@ theorem rootCoord_commutator_single [Finite K] [CharP K 2]
     rootCoord hβ ⁅z, pinnedX TwistTag.E6.tag K (Pi.single i 1) e⁆ = rootCoord hγ z * e := by
   obtain ⟨m, α, c, -, hα, rfl⟩ := exists_coords h hz
   have hγh : height γ = h := by
-    rw [← hγβ, height_add_e6, height_single] at hβh
+    rw [← hγβ, SeitzReduction.twKill_height_add, height_single] at hβh
     omega
   rw [rootCoord_commutator_prod hα c i e hβ hβh,
     rootCoord_prod hγ (fun j => ⟨(hα j).1, (hα j).2.1, hγh ▸ (hα j).2.2⟩) c, Finset.sum_mul]

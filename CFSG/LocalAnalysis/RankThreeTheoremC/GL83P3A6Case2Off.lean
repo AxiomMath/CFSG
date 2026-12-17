@@ -3,6 +3,10 @@ module
 public import CFSG.Open.LocalVocabulary
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 @[expose] public section
 
@@ -14,12 +18,6 @@ open scoped Pointwise
 section Elementary
 
 variable {G : Type} [Group G]
-
-theorem elemAbelian_mono {p : ℕ} {A B : Subgroup G} (hA : IsElemAbelian p A) (hBA : B ≤ A) :
-    IsElemAbelian p B := by
-  have := hA.1
-  exact ⟨IsMulCommutative.of_setLike_mul_comm fun a ha b hb =>
-    setLike_mul_comm (hBA ha) (hBA hb), fun z hz => hA.2 z (hBA hz)⟩
 
 theorem elemAbelian_sup [Finite G] {p : ℕ} {A B : Subgroup G} (hA : IsElemAbelian p A)
     (hB : IsElemAbelian p B) (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
@@ -53,7 +51,7 @@ theorem offender [Finite G] {Y A W : Subgroup G} (hA : IsElemAbelian 2 A) (hAY :
   set C : Subgroup G := A ⊓ centralizer (W : Set G) with hC
   have hcomm : ∀ c ∈ C, ∀ w ∈ W, c * w = w * c := fun c hc w hw =>
     (mem_centralizer_iff.mp hc.2 w hw).symm
-  have hCel : IsElemAbelian 2 C := elemAbelian_mono hA inf_le_left
+  have hCel : IsElemAbelian 2 C := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hA inf_le_left
   have hel : IsElemAbelian 2 (C ⊔ W) := elemAbelian_sup hCel hW hcomm
   have hle : C ⊔ W ≤ Y := sup_le (inf_le_left.trans hAY) hWY
   have h1 := hmax _ hle hel
@@ -75,18 +73,6 @@ section Lift
 
 variable {X : Type} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem exists_isSylowOf_of_le {p : ℕ} [Fact p.Prime] {S K : Subgroup X} (hS : IsPGroup p S)
-    (hSK : S ≤ K) : ∃ P : Subgroup X, IsSylowOf p P K ∧ S ≤ P := by
-  obtain ⟨Q, hQ⟩ := (hS.comap_subtype (K := K)).exists_le_sylow
-  exact ⟨(Q : Subgroup K).map K.subtype, ⟨Q, rfl⟩, fun s hs => ⟨⟨s, hSK hs⟩, hQ hs, rfl⟩⟩
-
-omit [Finite X] in
-theorem isPGroup_zpowers_three {x : X} (hx3 : x ^ 3 = 1) : IsPGroup 3 (zpowers x) := by
-  rcases (Nat.dvd_prime Nat.prime_three).mp (orderOf_dvd_of_pow_eq_one hx3) with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h]; rfl)
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h]; rfl)
-
 theorem lift_three_abs {K D : Subgroup X} [K.Normal] (hK : ¬ 3 ∣ Nat.card K) {x : X}
     (hx3 : x ^ 3 = 1) (hx : x ∈ D ⊔ K) : ∃ κ ∈ K, ∃ x' ∈ D, x = κ * x' * κ⁻¹ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -106,7 +92,7 @@ theorem lift_three_abs {K D : Subgroup X} [K.Normal] (hK : ¬ 3 ∣ Nat.card K) 
     rcases (Nat.Prime.dvd_mul Nat.prime_three).mp hdvd with h | h
     · exact hSD h
     · exact hDZ h
-  obtain ⟨P', hP', hxP'⟩ := exists_isSylowOf_of_le (p := 3) (isPGroup_zpowers_three hx3)
+  obtain ⟨P', hP', hxP'⟩ := exists_isSylowOf_of_le (p := 3) (isPGroup_three_zpowers hx3)
     (zpowers_le.mpr hx : zpowers x ≤ Z)
   obtain ⟨k, hkZ, hk⟩ := hSZ.exists_mem_conj hP'
   obtain ⟨κ, hκ, d, hd, hkd⟩ : ∃ κ ∈ K, ∃ d ∈ D, k = κ * d := by
@@ -189,43 +175,13 @@ section Conj
 
 variable {G : Type} [Group G]
 
-theorem centralizer_map_conj (A : Subgroup G) (g : G) :
-    centralizer ((A.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) =
-      (centralizer (A : Set G)).map (MulAut.conj g).toMonoidHom := by
-  ext z
-  simp only [mem_centralizer_iff, mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · intro hz
-    refine ⟨g⁻¹ * z * g, fun a ha => ?_, by group⟩
-    have := hz (g * a * g⁻¹) ⟨a, ha, rfl⟩
-    calc a * (g⁻¹ * z * g) = g⁻¹ * ((g * a * g⁻¹) * z) * g := by group
-      _ = g⁻¹ * (z * (g * a * g⁻¹)) * g := by rw [this]
-      _ = (g⁻¹ * z * g) * a := by group
-  · rintro ⟨y, hy, rfl⟩ _ ⟨a, ha, rfl⟩
-    have := hy a ha
-    calc g * a * g⁻¹ * (g * y * g⁻¹) = g * (a * y) * g⁻¹ := by group
-      _ = g * (y * a) * g⁻¹ := by rw [this]
-      _ = g * y * g⁻¹ * (g * a * g⁻¹) := by group
-
-theorem map_conj_eq_of_mem_normalizer {W : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (W : Set G)) : W.map (MulAut.conj g).toMonoidHom = W := by
-  ext z
-  simp only [mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (mem_normalizer_iff.mp hg y).mp hy
-  · intro hz
-    refine ⟨g⁻¹ * z * g, ?_, by group⟩
-    apply (mem_normalizer_iff.mp hg (g⁻¹ * z * g)).mpr
-    rwa [show g * (g⁻¹ * z * g) * g⁻¹ = z by group]
-
 theorem relIndex_centralizer_conj {A W : Subgroup G} {g : G} (hg : g ∈ normalizer (W : Set G)) :
     (centralizer ((A.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G)).relIndex W =
       (centralizer (A : Set G)).relIndex W := by
-  rw [centralizer_map_conj]
+  rw [centralizer_map_conj_eq]
   have := Subgroup.relIndex_map_map_of_injective (f := (MulAut.conj g).toMonoidHom)
     (centralizer (A : Set G)) W (MulAut.conj g).injective
-  rw [map_conj_eq_of_mem_normalizer hg] at this
+  rw [map_conj_eq_self hg] at this
   exact this
 
 theorem relIndex_le_of_offender [Finite G] {Y A W K : Subgroup G} (hA : IsElemAbelian 2 A)

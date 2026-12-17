@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Smith81.TiRootLines
 public import CFSG.RankThree.GF2n.Stroth80.Sec10SevenChi
 public import CFSG.RankThree.GF2n.Stroth80.Sec103Root
 public import CFSG.RankThree.GF2n.Stroth80.Sec10CardU
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -407,7 +408,7 @@ private theorem card_sup_Z_eq (hc : Ctx M Q Z B) {t : G} {Y : Subgroup G}
     exact hx3
   have hnorm : C ≤ Subgroup.normalizer (Z : Set G) := fun c hc' =>
     hc.hyp.Z_normal.2 (hc.hyp.Q_normal.1 (hCY hc').1)
-  have hcard := card_sup_mul_card_inf_of_normalizer (A := Z) (C := C) hnorm
+  have hcard := GroupTheory.card_sup_mul_card_inf_of_normalizes (A := Z) (B := C) hnorm
   rw [inf_comm, hCZ, Subgroup.card_bot, mul_one, sup_comm, mul_comm] at hcard
   exact hcard
 

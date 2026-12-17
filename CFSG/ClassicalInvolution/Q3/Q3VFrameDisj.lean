@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3VFrameLayer
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -28,25 +29,13 @@ theorem commutes_map_pairEmbed_range {K : Type} [Field K] {n : ℕ} {i j k l : F
     · exact coords_subset_compl hjl.symm h h'
   rw [(commute_suppGroup_compl hx (suppGroup_mono hsub hy)).eq]
 
-theorem exists_ne_four (hm : 4 ≤ m) (a b c d : Fin (m + 1)) :
-    ∃ l, l ≠ a ∧ l ≠ b ∧ l ≠ c ∧ l ≠ d := by
-  classical
-  have h : ({a, b, c, d} : Finset (Fin (m + 1))).card <
-      (Finset.univ : Finset (Fin (m + 1))).card := by
-    have : ({a, b, c, d} : Finset (Fin (m + 1))).card ≤ 4 := Finset.card_le_four
-    simp only [Finset.card_univ, Fintype.card_fin]
-    omega
-  obtain ⟨l, -, hl⟩ := Finset.exists_mem_notMem_of_card_lt_card h
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hl
-  exact ⟨l, hl.1, hl.2.1, hl.2.2.1, hl.2.2.2⟩
-
 theorem commutes_layerSub_layerSub (hm : 4 ≤ m) {Ω : Set (Subgroup G)}
     (hnonab : ∀ M ∈ Ω, ¬ Commutes M M) {K : Fin (m + 1) → Subgroup G}
     (hK : IsMemberFrame Ω K) {Θ : Fin (m + 1) → (StatedSp m (GaloisField 3 1) →* G)}
     (hΘ : ∀ l, IsLabLift m Ω K l (Θ l)) {a b c d : Fin (m + 1)} (hab : a ≠ b) (hcd : c ≠ d)
     (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) :
     Commutes (layerSub Ω K a b) (layerSub Ω K c d) := by
-  obtain ⟨l, hla, hlb, hlc, hld⟩ := exists_ne_four hm a b c d
+  obtain ⟨l, hla, hlb, hlc, hld⟩ := exists_fin_ne hm a b c d
   obtain ⟨i, rfl⟩ := Fin.exists_succAbove_eq hla.symm
   obtain ⟨j, rfl⟩ := Fin.exists_succAbove_eq hlb.symm
   obtain ⟨k, rfl⟩ := Fin.exists_succAbove_eq hlc.symm

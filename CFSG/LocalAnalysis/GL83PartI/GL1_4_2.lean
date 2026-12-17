@@ -6,6 +6,8 @@ import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec5.Thm52AuxSmear
 import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515f.Orbit
 import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.SolQuot.Sol
 import CFSG.RankThree.Automorphisms.CoprimeCyclicTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -108,7 +110,7 @@ theorem smear_zpowers_eq_self {J : Subgroup Γ} {e : Γ}
   have hL : orbitClosure J (Subgroup.zpowers e) = J := by
     refine le_antisymm (orbitClosure_le fun a ha => ?_) (le_orbitClosure J _)
     exact (Subgroup.mem_normalizer_iff_map_conj_eq.mp (hAJ ha)).le
-  rw [smear, hL, Thm52Aux.centralizer_zpowers_eq]
+  rw [smear, hL, CFSG.centralizer_zpowers_om]
   exact inf_eq_left.mpr hc
 
 theorem centralizes_of_not_normalizes {p : ℕ} (hp : p.Prime) {Z J : Subgroup Γ} {e x : Γ}
@@ -124,7 +126,7 @@ theorem centralizes_of_not_normalizes {p : ℕ} (hp : p.Prime) {Z J : Subgroup �
   have hxB : ∀ b ∈ B, b * x = x * b := by
     intro b hb
     have : x ∈ Subgroup.centralizer (B : Set Γ) := by
-      rw [hB, Thm52Aux.centralizer_zpowers_eq]
+      rw [hB, CFSG.centralizer_zpowers_om]
       exact hxe
     exact Subgroup.mem_centralizer_iff.1 this b hb
   set J' := J.map (MulAut.conj x).toMonoidHom with hJ'
@@ -168,10 +170,10 @@ theorem centralizes_of_not_normalizes {p : ℕ} (hp : p.Prime) {Z J : Subgroup �
       rw [Subgroup.mem_normalizer_iff_map_conj_eq]
       calc J.map (MulAut.conj (a⁻¹ * x)).toMonoidHom
           = (J.map (MulAut.conj x).toMonoidHom).map (MulAut.conj a⁻¹).toMonoidHom :=
-            (Thm52Aux.map_conj_map_conj J a⁻¹ x).symm
+            (CFSG.szz_map_conj_mul J a⁻¹ x).symm
         _ = (J.map (MulAut.conj a).toMonoidHom).map (MulAut.conj a⁻¹).toMonoidHom := by
             rw [← hJ', haJ]
-        _ = J.map (MulAut.conj (a⁻¹ * a)).toMonoidHom := Thm52Aux.map_conj_map_conj J a⁻¹ a
+        _ = J.map (MulAut.conj (a⁻¹ * a)).toMonoidHom := CFSG.szz_map_conj_mul J a⁻¹ a
         _ = J := by
             rw [inv_mul_cancel]
             ext y
@@ -202,16 +204,16 @@ theorem centralizes_of_not_normalizes {p : ℕ} (hp : p.Prime) {Z J : Subgroup �
   have hJS : J ∈ S := ⟨1, one_mem B, by ext y; simp⟩
   have hAS : ∀ a ∈ B, ∀ K ∈ S, K.map (MulAut.conj a).toMonoidHom ∈ S := by
     rintro a ha _ ⟨a', ha', rfl⟩
-    exact ⟨a * a', mul_mem ha ha', Thm52Aux.map_conj_map_conj J a a'⟩
+    exact ⟨a * a', mul_mem ha ha', CFSG.szz_map_conj_mul J a a'⟩
   have hxS : ∀ K ∈ S, K.map (MulAut.conj x).toMonoidHom ∈ S := by
     rintro _ ⟨a, ha, rfl⟩
     refine ⟨a, ha, ?_⟩
     have hxa : x * a = a * x := (hxB a ha).symm
     calc (J.map (MulAut.conj a).toMonoidHom).map (MulAut.conj x).toMonoidHom
-        = J.map (MulAut.conj (x * a)).toMonoidHom := Thm52Aux.map_conj_map_conj J x a
+        = J.map (MulAut.conj (x * a)).toMonoidHom := CFSG.szz_map_conj_mul J x a
       _ = J.map (MulAut.conj (a * x)).toMonoidHom := by rw [hxa]
       _ = (J.map (MulAut.conj x).toMonoidHom).map (MulAut.conj a).toMonoidHom :=
-          (Thm52Aux.map_conj_map_conj J a x).symm
+          (CFSG.szz_map_conj_mul J a x).symm
       _ = J.map (MulAut.conj a).toMonoidHom := by rw [← hJ', hJ'eq]
   have hN : B ⊓ Subgroup.normalizer (J : Set Γ) = ⊥ :=
     Thm52Aux.zpowers_inf_normalizer_eq_bot hp hep heJ
@@ -261,7 +263,7 @@ theorem iInf_sol_le_bot {p : ℕ} (hp : p.Prime) {Z E : Subgroup Γ} (hE : IsEle
       have hJC : J ∈ lcal (Z ⊓ Subgroup.centralizer ({e} : Set Γ)) :=
         mem_lcal_iff.mpr ⟨le_inf hJZ hJe, hsub, hs, hnc⟩
       exact commute_of_mem_lcal_of_mem_sol hJC (hxe e he he1) hj
-    · obtain ⟨e, he, heJ⟩ := IsConcreteLE.not_le_iff_exists.mp hEJ
+    · obtain ⟨e, he, heJ⟩ := not_le_iff_exists_mem_notMem.mp hEJ
       have he1 : e ≠ 1 := fun h => heJ (h ▸ one_mem _)
       have heZ := hEZ he
       have hep : e ^ p = 1 := hE.2 e he
@@ -353,8 +355,8 @@ theorem GL1_4_2 {p : ℕ} (hp : p.Prime) {K E : Subgroup Γ}
       Subgroup.zpowers_le.mpr (hEK hyE)
     have hzN : Subgroup.zpowers (y : Γ) ≤ AChief.nrm N := Subgroup.zpowers_le.mpr y.2
     have h3 := AChief.qimg_inf_centralizer hp hEz hzK hzN hKN hpK
-    rw [Near.Thm52Aux.centralizer_zpowers_eq, SolQuot.qimg_zpowers y.2,
-      Near.Thm52Aux.centralizer_zpowers_eq] at h3
+    rw [CFSG.centralizer_zpowers_om, SolQuot.qimg_zpowers y.2,
+      CFSG.centralizer_zpowers_om] at h3
     have h4 : (AChief.qmap N ⟨(y : Γ), y.2⟩ : AChief.QG N) = AChief.qmap N y := rfl
     rw [h4] at h3
     calc AChief.qimg N X ≤ AChief.qimg N (sol (K ⊓ Subgroup.centralizer ({(y : Γ)} : Set Γ))) :=

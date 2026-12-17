@@ -103,20 +103,16 @@ theorem offender_to_Sbar {M : Type} [AddCommGroup M] [Finite M] [DistribMulActio
     rw [hA4] at hoff
     exact hoff
 
-theorem mf_τ_τ (g : GL32) : L32Insp.τ (L32Insp.τ g) = g := by
-  have h := congrArg (fun f : MulAut GL32 => f g) L32Insp.τ_mul_τ
-  simp
-
 theorem mf_mem_map_τ (H : Subgroup GL32) (x : GL32) :
     x ∈ H.map L32Insp.τ.toMonoidHom ↔ L32Insp.τ x ∈ H := by
   rw [Subgroup.mem_map]
   constructor
   · rintro ⟨y, hy, rfl⟩
     show L32Insp.τ (L32Insp.τ y) ∈ H
-    rw [mf_τ_τ]
+    rw [L32Insp.τ_τ]
     exact hy
   · intro hx
-    exact ⟨L32Insp.τ x, hx, mf_τ_τ x⟩
+    exact ⟨L32Insp.τ x, hx, L32Insp.τ_τ x⟩
 
 theorem mf_normalizer_τ {p : V3} {d : GL32}
     (hdS : d ∈ normalizer (((Spt p).map L32Insp.τ.toMonoidHom : Subgroup GL32) : Set GL32)) :
@@ -124,7 +120,7 @@ theorem mf_normalizer_τ {p : V3} {d : GL32}
   rw [Subgroup.mem_normalizer_iff] at hdS ⊢
   intro h
   have h1 := hdS (L32Insp.τ h)
-  rw [mf_mem_map_τ, mf_mem_map_τ, mf_τ_τ, map_mul, map_mul, map_inv, mf_τ_τ] at h1
+  rw [mf_mem_map_τ, mf_mem_map_τ, L32Insp.τ_τ, map_mul, map_mul, map_inv, L32Insp.τ_τ] at h1
   exact h1
 
 section Twist
@@ -164,14 +160,14 @@ theorem mf_commSub_tw (H : Subgroup GL32) :
 theorem mf_commSub_tw_zpowers (d : GL32) :
     @commSub M _ (mf_twAct M) (zpowers (L32Insp.τ d)) = commSub M (zpowers d) := by
   rw [mf_commSub_tw, MonoidHom.map_zpowers]
-  have h : L32Insp.τ.toMonoidHom (L32Insp.τ d) = d := mf_τ_τ d
+  have h : L32Insp.τ.toMonoidHom (L32Insp.τ d) = d := L32Insp.τ_τ d
   rw [h]
 
 theorem mf_fixSub_tw_sup (p : V3) (d : GL32) :
     @fixSub M _ (mf_twAct M) (Spt p ⊔ zpowers (L32Insp.τ d)) =
       fixSub M ((Spt p).map L32Insp.τ.toMonoidHom ⊔ zpowers d) := by
   rw [mf_fixSub_tw, Subgroup.map_sup, MonoidHom.map_zpowers]
-  have h : L32Insp.τ.toMonoidHom (L32Insp.τ d) = d := mf_τ_τ d
+  have h : L32Insp.τ.toMonoidHom (L32Insp.τ d) = d := L32Insp.τ_τ d
   rw [h]
 
 end Twist
@@ -201,7 +197,7 @@ theorem ct_final {M : Type} [AddCommGroup M] [Finite M] [DistribMulAction GL32 M
       · intro m hm
         refine hM0 m (fun g => ?_)
         have h1 : L32Insp.τ (L32Insp.τ g) • m = m := hm (L32Insp.τ g)
-        rwa [mf_τ_τ] at h1
+        rwa [L32Insp.τ_τ] at h1
       · rw [mf_fixSub_tw]
         exact hoff
       · exact (MulEquiv.orderOf_eq L32Insp.τ d).trans hd
@@ -218,7 +214,7 @@ theorem ct_final {M : Type} [AddCommGroup M] [Finite M] [DistribMulAction GL32 M
       · intro h
         apply hdm
         have h' : L32Insp.τ (L32Insp.τ d) • m = m := h
-        rwa [mf_τ_τ] at h'
+        rwa [L32Insp.τ_τ] at h'
 
 end A2
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.T75R.Tri1
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -24,8 +25,8 @@ theorem comm_eq_of_prod_eq_one {N : Subgroup G} (hN : IsElemAbelian 2 N) {t a b 
   rw [hprod, h2, h3, one_mul] at h1
   have h4 : ⁅t, (1 : G)⁆ = 1 := by simp [commutatorElement_def]
   rw [h4] at h1
-  have hcN : ⁅t, c⁆ ∈ N := comm_mem_of_mem_normalizer ht hc
-  have hbN : ⁅t, b⁆ ∈ N := comm_mem_of_mem_normalizer ht hb
+  have hcN : ⁅t, c⁆ ∈ N := commutator_mem_of_normalizes ht hc
+  have hbN : ⁅t, b⁆ ∈ N := commutator_mem_of_normalizes ht hb
   have h5 : ⁅t, c⁆ = (⁅t, b⁆)⁻¹ := eq_inv_of_mul_eq_one_right h1.symm
   rw [h5, elemAbelian_inv hN hbN]
 
@@ -76,7 +77,7 @@ theorem exists_fixed_vector {N L₀ L₁ L₂ : Subgroup G} (hN : IsElemAbelian 
       rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h1
       exact h1
     have hhom : ⁅t₀, ⁅t₁, c₀⁆ * c₁⁆ = ⁅t₀, ⁅t₁, c₀⁆⁆ * ⁅t₀, c₁⁆ := comm_mul_comm hN ht₀ hu₁N hc₁N
-    rw [e4, ← hc₀u, elemAbelian_mul_self hN hc₀N] at hhom
+    rw [e4, ← hc₀u, Sporadic.Co2Heavy.mul_self_of_isElemAbelian hN hc₀N] at hhom
     have hu₁c₁ : ⁅t₁, c₀⁆ * c₁ = 1 := by
       refine inj01 _ (L₁.mul_mem hu₁ hc₁) ?_
       simp only [commutatorElement_def] at hhom
@@ -130,7 +131,7 @@ theorem tri_conj_eq {T₀ T₁ T₂ L₀ L₁ L₂ N : Subgroup G} {t₀ t₁ t�
   obtain ⟨d, hd, hd1, hdd⟩ := exists_fixed_vector hN hL₀N hL₁N hL₂N htN₀ htN₁ htN₂ m01 m10 m21
     htc₀ htc₁ htc₂ r01 r10 r20 r12 inj01 hc₀ hc₁ hc₂ hc₁1 hprod
   have hdN : d ∈ N := hL₀N hd
-  have ht₂i : t₂⁻¹ = t₂ := inv_eq_of_mul_eq_one_right (elemAbelian_mul_self hC02.wc₁.1 ht₂)
+  have ht₂i : t₂⁻¹ = t₂ := inv_eq_of_mul_eq_one_right (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hC02.wc₁.1 ht₂)
   have hd''N : t₂ * d * t₂⁻¹ ∈ N := conj_mem_of_mem_normalizer htN₂ hdN
   have he₂ : ⁅t₂, d⁆ ∈ L₂ := m20 d hd
   have hd''eq : t₂ * d * t₂⁻¹ = ⁅t₂, d⁆ * d := by simp only [commutatorElement_def]; group
@@ -143,7 +144,7 @@ theorem tri_conj_eq {T₀ T₁ T₂ L₀ L₁ L₂ N : Subgroup G} {t₀ t₁ t�
     have h1 : t₁ * (t₂ * d * t₂⁻¹) * t₁⁻¹ = t₂ * d * t₂⁻¹ := by
       rw [hd''eq, hconj, ← hdd]
       set g := ⁅t₁, d⁆ with hgdef
-      have hgg : g * g = 1 := elemAbelian_mul_self hN hgd
+      have hgg : g * g = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hN hgd
       calc (g * ⁅t₂, d⁆) * (g * d) = g * (⁅t₂, d⁆ * g) * d := by group
         _ = g * (g * ⁅t₂, d⁆) * d := by rw [elemAbelian_mul_comm hN he₂N hgd]
         _ = (g * g) * ⁅t₂, d⁆ * d := by group

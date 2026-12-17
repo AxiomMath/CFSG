@@ -13,11 +13,6 @@ section L8213D
 
 variable {V : Type*} [CommGroup V] {H : Subgroup (MulAut V)}
 
-theorem card_V_of_cocode24_82 (h : MathieuCocode24 H ⊤ ⊥) : Nat.card V = 2 ^ 11 := by
-  obtain ⟨e, -⟩ := cocode24_std h
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card]
-  simp [W11, Fintype.card_multiplicative]
-
 theorem card_of_rep_82 {W Γ : Type*} [CommGroup W] [Group Γ]
     {ρ : Γ →* MulAut W} (hρ : Function.Injective ρ) {e : V ≃* W}
     (he : H.map (congrHom e) = ρ.range) : Nat.card ↥H = Nat.card Γ := by

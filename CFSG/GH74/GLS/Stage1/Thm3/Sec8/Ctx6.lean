@@ -30,7 +30,7 @@ theorem Q₂_eq_P₁_of_e_one (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K�
 theorem W₂h_inf_Q₂ (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) :
     conjugate W₂ h ⊓ Qof S K₂ = ⊥ := by
   refine Basic.conj_inf_bot (P := Qof S K₂) (Q := Qof S K₂) (V₁ := W₂) ?_ ?_ hs.W₂_le_Q₂ hs.h_move
-    (fun x => mem_conjugate_iff) ?_
+    (fun x => ASVolI.ChIJK.burnsideI2BN_mem_conjugate) ?_
   · exact (hs.gq_Q₂ hII).uniq
   · exact (hs.gq_Q₂ hII).uniq
   · exact (hs.S_pgroup hII).to_le ((inf_le_right : conjugate W₂ h ⊓ Qof S K₂ ≤ Qof S K₂).trans
@@ -39,7 +39,7 @@ theorem W₂h_inf_Q₂ (hII : II4_4_4_center) (hs : Setup8 G z S K₁ K₂ W₁ 
 theorem W₂h_le_W (hII : II4_4_4_center) (hq : II4_4_quat) (hs : Setup8 G z S K₁ K₂ W₁ W₂ U u h) :
     conjugate W₂ h ≤ Wsub S U := by
   intro x hx
-  have hx' : h * x * h⁻¹ ∈ W₂ := mem_conjugate_iff.1 hx
+  have hx' : h * x * h⁻¹ ∈ W₂ := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hx
   exact ((Subgroup.mem_normalizer_iff.1 hs.h_W) x).2 (hs.W₂_le_W hII hq hx')
 
 theorem false_of_W₂h_le_S1 (hII : II4_4_4_center) (hq : II4_4_quat) (hrec : Bg.B_reciprocity)

@@ -14,18 +14,6 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
 
 variable {p f : ℕ} [Fact p.Prime]
 
-theorem two_ne_zero_gf (e : ℕ) (hp : p ≠ 2) : (2 : GaloisField p e) ≠ 0 := by
-  intro h0
-  have hdvd : p ∣ 2 := (CharP.cast_eq_zero_iff (GaloisField p e) p 2).1 (by exact_mod_cast h0)
-  exact hp ((Nat.prime_dvd_prime_iff_eq Fact.out Nat.prime_two).1 hdvd)
-
-theorem five_le_card_gf (hq : 5 ≤ p ^ f) : 5 ≤ Nat.card (GaloisField p f) := by
-  have hf : f ≠ 0 := by
-    rintro rfl
-    simp at hq
-  rw [GaloisField.card p f hf]
-  exact hq
-
 
 theorem frame_of_hom (hp2 : p ≠ 2) {Y : Type} [Group Y] {Φ : Set (Subgroup Y)}
     {A A' : Subgroup Y} {z' : Y} (t : StatedLieTag) (k e : ℕ)
@@ -41,7 +29,7 @@ theorem frame_of_hom (hp2 : p ≠ 2) {Y : Type} [Group Y] {Φ : Set (Subgroup Y)
     (hΦ2 : ∀ R ∈ fundamentalSubgroups t (modelUniv t k p e Fact.out).D, R.map ψ ∈ Φ) :
     Nonempty (Frame (GaloisField p f) Y Φ A A' z') := by
   subst ht hk he
-  have h2 : (2 : GaloisField p e) ≠ 0 := two_ne_zero_gf e hp2
+  have h2 : (2 : GaloisField p e) ≠ 0 := ModelFacts.two_ne_zero_galoisField e hp2
   obtain ⟨P, hP, hRP⟩ := (mem_fundamentalSubgroups_PSp_iff hadm R).mp hR
   obtain ⟨P', hP', hRP'⟩ := (mem_fundamentalSubgroups_PSp_iff hadm R').mp hR'
   obtain ⟨i, hi⟩ := (exists_isLongRootSp2_iff h2 R).mpr ⟨P, hP, hRP⟩

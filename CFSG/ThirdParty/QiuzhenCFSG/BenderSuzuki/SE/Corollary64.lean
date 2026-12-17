@@ -6,6 +6,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection8.theorem_8_1
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Gorenstein.Chapter8_2
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection11.corollary_11_2_a
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG
 end CFSG
@@ -29,29 +31,6 @@ open PFAppendixIII PFchapter1section1
 open scoped Pointwise
 
 universe u
-
-private theorem normalizer_le_normalizer_map_subtype_of_characteristic
-    {G : Type u} [Group G] (H : Subgroup G) (K : Subgroup H)
-    [K.Characteristic] :
-    Subgroup.normalizer (H : Set G) ≤
-      Subgroup.normalizer (K.map H.subtype : Set G) := by
-  classical
-  refine subgroup_le_normalizer_of_conj_mem (K.map H.subtype)
-    (Subgroup.normalizer (H : Set G)) ?_
-  intro g x hx
-  rcases Subgroup.mem_map.mp hx with ⟨xH, hxK, rfl⟩
-  let gH : Subgroup.normalizer (H : Set G) := ⟨g, g.property⟩
-  have hfix :
-      Subgroup.comap (Subgroup.normalizerMonoidHom H gH).toMonoidHom K = K :=
-    (inferInstance : K.Characteristic).fixed
-      (Subgroup.normalizerMonoidHom H gH)
-  have hxComap :
-      xH ∈ Subgroup.comap
-        (Subgroup.normalizerMonoidHom H gH).toMonoidHom K := by
-    rw [hfix]
-    exact hxK
-  exact ⟨(Subgroup.normalizerMonoidHom H gH) xH, hxComap, by
-    simp [gH, mul_assoc, Subgroup.normalizerMonoidHom_apply_apply_coe]⟩
 
 /-- Lemma 3.9 in the form used by Corollary 6.4: an involution of the base
 stabilizer and an involution fixing a distinct point have an odd product, so
@@ -78,7 +57,7 @@ public theorem IsStronglyEmbedded.corollary64_exists_swap
     have hsBase : s • (QuotientGroup.mk 1 : conjugateCosetSpace M) =
         QuotientGroup.mk 1 := by
       apply MulAction.mem_stabilizer_iff.mp
-      simpa [baseCoset_stabilizer] using hsM
+      simpa [MulAction.stabilizer_quotient] using hsM
     exact hbetaNe ((hM.involution_fixed_coset_unique hs).unique hsFix hsBase)
   have hzs : z ≠ s := by
     intro h
@@ -95,7 +74,7 @@ public theorem IsStronglyEmbedded.corollary64_exists_swap
   have hzBase : z • (QuotientGroup.mk 1 : conjugateCosetSpace M) =
       QuotientGroup.mk 1 := by
     apply MulAction.mem_stabilizer_iff.mp
-    simpa [baseCoset_stabilizer] using hzM
+    simpa [MulAction.stabilizer_quotient] using hzM
   have htBase : t • (QuotientGroup.mk 1 : conjugateCosetSpace M) =
       QuotientGroup.mk g := by
     apply (hM.involution_fixed_coset_unique hs).unique
@@ -124,7 +103,7 @@ public theorem IsStronglyEmbedded.corollary64_exists_swap
     have htFix : t • (QuotientGroup.mk 1 : conjugateCosetSpace M) =
         QuotientGroup.mk 1 := by
       apply MulAction.mem_stabilizer_iff.mp
-      simpa [baseCoset_stabilizer] using htM
+      simpa [MulAction.stabilizer_quotient] using htM
     exact hbetaNe (htBase.symm.trans htFix)
   exact ⟨t, ht, htM, htBase, htBeta⟩
 
@@ -162,7 +141,7 @@ public theorem normalizer_le_normalizer_corollary64Z
     have hchar : (omega₁ (G := J) (p := p.val)).Characteristic :=
       omega₁_characteristic (G := J) (p := p.val)
     simpa [J, corollary64Z] using
-      normalizer_le_normalizer_map_subtype_of_characteristic
+      normalizer_le_normalizer_map_characteristic
         J (omega₁ (G := J) (p := p.val))
   exact hRZJ.trans hZJZ
 
@@ -269,12 +248,12 @@ private theorem corollary64_theta_eq_bot
   have hNormDNormO : Subgroup.normalizer (D : Set X) ≤
       Subgroup.normalizer (O : Set X) := by
     simpa [O, corollary64OddCore] using
-      normalizer_le_normalizer_map_subtype_of_characteristic
+      normalizer_le_normalizer_map_characteristic
         D (twoPrimeCore D)
   have hNormONormTheta : Subgroup.normalizer (O : Set X) ≤
       Subgroup.normalizer (Theta : Set X) := by
     simpa [Theta, corollary64Theta] using
-      normalizer_le_normalizer_map_subtype_of_characteristic
+      normalizer_le_normalizer_map_characteristic
         O (pPrimeCore d.p O)
   have hDNormTheta : D ≤ Subgroup.normalizer (Theta : Set X) :=
     Subgroup.le_normalizer.trans (hNormDNormO.trans hNormONormTheta)

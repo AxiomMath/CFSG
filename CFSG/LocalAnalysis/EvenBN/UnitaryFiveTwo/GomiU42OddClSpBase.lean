@@ -19,17 +19,13 @@ section SpCentral
 
 variable {r : ℕ} {K : Type} [Field K]
 
-theorem spScalars_le_center' : spScalars r K ≤ center (StatedSp r K) := by
-  have h := ker_proj_le_center (r := r) (K := K)
-  rwa [ker_proj] at h
-
 variable [Finite K]
 
 theorem card_fixed_conjAut_dvd_spCent (A : gsp r K) :
     Nat.card (fixedSubgroup (conjAut r K A)) ∣ Nat.card (spCent r K A) := by
   have hinv := map_eq_of_forall_mem (conjSp r K) (spScalars r K)
     (fun A _ hz => conjSp_mem_spScalars A hz) A
-  exact card_fixed_onQuotient_dvd (spScalars r K) spScalars_le_center' (conjSp r K A) hinv
+  exact card_fixed_onQuotient_dvd (spScalars r K) SymplecticHigher.spScalars_le_center (conjSp r K A) hinv
 
 end SpCentral
 

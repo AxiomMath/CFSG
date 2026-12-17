@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2ShortSpRad
 public import CFSG.Quasithin.Vol2.GoldschmidtF431Loc442Klein
 public import CFSG.ClassicalGroups.Orthogonal.SiegelRT1Pair
 public import CFSG.HardMathSupport.Kantor79.LongRootGroup
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -109,7 +110,7 @@ theorem exists_isotropic_triple_of_pure_shortRoot_fourGroup
     intro hle
     have hcard : Nat.card V ≤ Nat.card (Subgroup.zpowers r) := Subgroup.card_le_of_le hle
     omega
-  obtain ⟨s, hsV, hsZ⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle
+  obtain ⟨s, hsV, hsZ⟩ := not_le_iff_exists_mem_notMem.mp hnotle
   have hs1 : s ≠ 1 := fun h => hsZ (by rw [h]; exact Subgroup.one_mem _)
   have hcomm : r * s = s * r := by
     have h := hVab.1.is_comm.comm ⟨r, hrV⟩ ⟨s, hsV⟩
@@ -357,7 +358,7 @@ theorem exists_isotropic_triple_of_pure_shortRoot_fourGroup
       have hliwb : LinearIndependent (GaloisField 2 1) ![w, b + c] := by
         rw [LinearIndependent.pair_iff' hw0]
         intro α hα
-        rcases rck1416_gf2_eq_zero_or_one α with hα0 | hα1
+        rcases gf2_eq_zero_or_one α with hα0 | hα1
         · rw [hα0, zero_smul] at hα
           exact hbc0 hα.symm
         · rw [hα1, one_smul] at hα
@@ -564,7 +565,7 @@ theorem normalization_of_pure_shortRoot_fourGroup (_hm : 3 ≤ m)
   have hcomm : r * s = s * r := hVcomm r hrV s hsV
   have hpCore_le : pCoreOf 2 (Subgroup.centralizer ({r} : Set (SpG m))) ≤
       Subgroup.centralizer ({r} : Set (SpG m)) :=
-    CFSG.StandardType.GGRootNorm.pCoreOf_le _
+    rckGL1_pCoreOf_le _
   have hpcore : pCoreOf 2 (Subgroup.centralizer ({r} : Set (SpG m))) ≤ sprad U hW := by
     rw [hcent]
     exact pCoreOf_stabilizer_le_sprad (a₁ := a) (a₂ := b) (b₁ := e) (b₂ := f) hpp (hW := hW)
@@ -601,8 +602,8 @@ theorem normalization_of_pure_shortRoot_fourGroup (_hm : 3 ≤ m)
     have htZ : t ∈ Subgroup.zpowers r := by
       obtain ⟨α, β, hαβ⟩ := Submodule.mem_span_pair.mp huU
       rw [← hαβ] at ht
-      rcases rck1416_gf2_eq_zero_or_one α with hα | hα <;>
-        rcases rck1416_gf2_eq_zero_or_one β with hβ | hβ
+      rcases gf2_eq_zero_or_one α with hα | hα <;>
+        rcases gf2_eq_zero_or_one β with hβ | hβ
       · rw [hα, hβ] at ht
         simp only [zero_smul, add_zero] at ht
         have ht1 : t = 1 := spSiegel_ext ht (spSiegel_zero_right (m := m) (x := a))

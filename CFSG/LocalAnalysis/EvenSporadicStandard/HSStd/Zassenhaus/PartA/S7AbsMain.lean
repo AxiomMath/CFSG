@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S7Abs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S7SwapMain
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S7SwapT
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -47,7 +48,7 @@ theorem s7_abstract
   have hLN : centralizerDerived (κ t) ≤ N := by
     rw [hNdef]; exact Subgroup.subset_normalClosure
   have hNperf : ⁅N, N⁆ = N := by
-    apply le_antisymm (commutator_le_self_of_subgroup N)
+    apply le_antisymm (sd_commutator_self_le N)
     have h1 : normalClosureOf (centralizerDerived (κ t)) ≤ ⁅N, N⁆ := by
       unfold normalClosureOf
       apply Subgroup.normalClosure_le_normal

@@ -15,14 +15,6 @@ open CFSG.RankThree.PartOne.CTP (slSub range_linearSubfieldInclusion_eq_map
   map_conjAut_range_linearSubfieldInclusion)
 open CFSG.ComponentClassification.CatalogueBHigherLinearAction (slConjugation)
 
-private lemma ksl3f_mem_fixedBy_zpowers_iff {J : Type*} [Group J] (f : MulAut J) (x : J) :
-    x ∈ fixedBy (Subgroup.zpowers f) ↔ f x = x := by
-  rw [mem_fixedBy]
-  refine ⟨fun h => h f (Subgroup.mem_zpowers f), fun h w hw => ?_⟩
-  have h1 : w • x = x :=
-    smul_eq_self_of_mem_zpowers hw (by simpa [MulAut.smul_def] using h)
-  simpa [MulAut.smul_def] using h1
-
 theorem fixedBy_zpowers_fieldAut_eq_range {K : Type} [Field K] [Finite K] (σ : K ≃+* K)
     (hσ : orderOf σ = 7) (_h7 : ¬ 7 ∣ Nat.card (projectiveSL 3 K)) :
     fixedBy (Subgroup.zpowers (fieldAut 3 K σ)) =
@@ -36,7 +28,7 @@ theorem fixedBy_zpowers_fieldAut_eq_range {K : Type} [Field K] [Finite K] (σ : 
       (CFSG.RankThree.PartOne.KCLinearSubfield.root_descent_of_coprime (n := 3) hk hσp
         (by norm_num))
   ext x
-  rw [ksl3f_mem_fixedBy_zpowers_iff]
+  rw [ksl2f_mem_fixedBy_zpowers_iff]
   exact Set.ext_iff.mp hset x
 
 theorem mem_zpowers_fieldAut_of_fixes {K : Type} [Field K] [Finite K] (σ : K ≃+* K)
@@ -65,7 +57,7 @@ theorem fixedBy_sup_conj_eq_top {K : Type} [Field K] [Finite K]
   set M : GL (Fin 3) K := Matrix.SpecialLinearGroup.toGL g with hM
   have hconj : MulAut.conj x = conjAut 3 K M := by
     rw [hM, ← hg]
-    exact (CFSG.LieType.SeitzGeneration.conjAut_toGL g).symm
+    exact (RankFourTheoremC.l212in_conjAut_toGL g).symm
   set k : Subfield K := semilinearFixedSubfield σ with hkdef
   have hF : fixedBy (Subgroup.zpowers (fieldAut 3 K σ)) =
       (linearSubfieldInclusion 3 k).range := by

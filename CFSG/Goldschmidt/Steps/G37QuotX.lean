@@ -3,6 +3,9 @@ module
 public import CFSG.Goldschmidt.Steps.G37Quot
 import CFSG.Goldschmidt.Steps.Completion
 public import CFSG.Goldschmidt.Steps.G37Core
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
 
 public section
 
@@ -12,21 +15,12 @@ open CFSG.GorensteinWalter
 open CFSG.Open (goldschmidtOddCore goldschmidtLayer)
 open scoped commutatorElement
 
-theorem isPGroup_zpowers_of_sq {P : Type*} [Group P] {x : P} (hx : x ^ 2 = 1) :
-    IsPGroup 2 (Subgroup.zpowers x) := by
-  rintro ⟨g, hg⟩
-  refine ⟨1, Subtype.ext ?_⟩
-  rw [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
-  rcases eq_one_or_eq_of_mem_zpowers hx hg with rfl | rfl
-  · exact one_pow 2
-  · exact hx
-
 variable {G : Type} [Group G] [Finite G] {H : Subgroup G}
 
 theorem not_le_oddCoreOf {K : Subgroup G} (hK : GorensteinWalter.IsQuasisimple K) :
     ¬ K ≤ oddCoreOf H := by
   intro h
-  have h2 : 2 ∣ Nat.card K := CFSG.Walter.IsQuasisimple.two_dvd_card hK
+  have h2 : 2 ∣ Nat.card K := GorensteinWalter.quasisimple_even_card hK
   have h3 := Subgroup.card_dvd_of_le h
   exact (Nat.not_even_iff_odd.mpr (Completion.odd_card_oddCoreOf H))
     (even_iff_two_dvd.mpr (h2.trans h3))
@@ -40,7 +34,7 @@ theorem isComponentOf_subgroupOf {K X : Subgroup G} (hXH : X ≤ H) (hK : IsComp
     convert hK.2.1.comap ψ using 1
     ext x
     exact Iff.rfl
-  · exact CFSG.Walter.isQuasisimple_of_mulEquiv'
+  · exact Quasithin.Vol2.Ch11.SecS.KF.gwQuasisimple_of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe (hK.1.trans hXH)).symm hK.2.2
 
 theorem isComponentOf_barOf' {K X : Subgroup G} (hXH : X ≤ H) (hK : IsComponentOf K X) :
@@ -122,14 +116,14 @@ theorem centralizer_le_barOf {a : G} (haH : a ∈ H) (ha2 : a ^ 2 = 1) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set T := Subgroup.zpowers (⟨a, haH⟩ : H) with hT
   have : Fact (IsPGroup 2 T) :=
-    ⟨isPGroup_zpowers_of_sq (Subtype.ext (by rw [Subgroup.coe_pow]; exact ha2))⟩
+    ⟨GroupTheory.isPGroup_zpowers_of_sq_eq_one (Subtype.ext (by rw [Subgroup.coe_pow]; exact ha2))⟩
   have hcop : Nat.Coprime 2 (Nat.card (goldschmidtOddCore H)) :=
-    Nat.coprime_two_left.mpr (CFSG.Goldschmidt.SStarTransport.odd_card_goldschmidtOddCore H)
+    Nat.coprime_two_left.mpr (CGT.Timmesfeld75.odd_card_goldschmidtOddCore H)
   have h := CFSG.centralizer_map_quotient_eq_map_centralizer 2 T (goldschmidtOddCore H)
     (CFSG.Open.goldschmidtOddCore_normal H) hcop
   simp only at h
-  rw [hT, MonoidHom.map_zpowers, CFSG.Walter.centralizer_zpowers_eq',
-    CFSG.Walter.centralizer_zpowers_eq'] at h
+  rw [hT, MonoidHom.map_zpowers, centralizer_zpowers_om,
+    centralizer_zpowers_om] at h
   rw [h]
   rintro _ ⟨x, hx, rfl⟩
   refine ⟨x, Subgroup.mem_inf.mpr ⟨x.2, ?_⟩, rfl⟩

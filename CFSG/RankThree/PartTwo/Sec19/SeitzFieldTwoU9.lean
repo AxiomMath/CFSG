@@ -137,7 +137,7 @@ theorem closure_fixSet_eq_top_of_field_gen {p f : ℕ}
     have h1 : (p ^ f) ^ 2 % 3 = 1 := by rw [Nat.pow_mod, hQ]
     have h2 : 1 ≤ (p ^ f) ^ 2 := Nat.one_le_pow _ _ (by omega)
     omega
-  obtain ⟨ω, hω⟩ := Item19Res5Proof.exists_isPrimitiveRoot_three hK3
+  obtain ⟨ω, hω⟩ := LocalAnalysis.UniquenessCase.UC22.InS3.UC326.SL3G.exists_primitiveRoot_three hK3
   have hω3 : ω ^ 3 = 1 := hω.pow_eq_one
   have hωk : ω ∈ fixedField σ := (hk ω).2 (ringEquiv_fix_of_cube hσ3 hω3)
   have hωN : h.norm ω = 1 := by

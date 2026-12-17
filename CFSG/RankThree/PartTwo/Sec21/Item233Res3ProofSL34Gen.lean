@@ -17,11 +17,8 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Permutation.AlternatingAutomorphism
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeSetting
@@ -53,6 +50,13 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherDefs
 public import CFSG.RankThree.PartTwo.Sec6.Item612
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -209,7 +213,7 @@ theorem ι12_injective : Function.Injective ι12 := by
 
 theorem card_range_ι12 : Nat.card ι12.range = 60 := by
   rw [← Nat.card_congr (MonoidHom.ofInjective ι12_injective).toEquiv]
-  exact card_SL_two_F4
+  exact CFSG.RankThree.PartTwo.KFacts.KS21.Sp64.card_SL2
 
 theorem mem_range_ι12 {x : SL34} (h00 : (x : M3) 0 0 = 1) (h01 : (x : M3) 0 1 = 0)
     (h02 : (x : M3) 0 2 = 0) (h10 : (x : M3) 1 0 = 0) (h20 : (x : M3) 2 0 = 0) :
@@ -362,17 +366,6 @@ end SL34Gen
 open SL34Lines SL34Gen
 
 variable {G : Type} [Group G]
-
-theorem mem_of_commute_of_max [Finite G] {A : Subgroup G} (hAe : IsElemAbelian 3 A)
-    (hAmax : ∀ B : Subgroup G, IsElemAbelian 3 B → A ≤ B → B = A) {x : G} (hx : x ^ 3 = 1)
-    (hxA : ∀ a ∈ A, a * x = x * a) : x ∈ A := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  by_contra hxn
-  have h := (Sec5.isElemAbelian_sup_zpowers hAe hxn hx hxA).1
-  have heq := hAmax _ h le_sup_left
-  have hmem : x ∈ A ⊔ Subgroup.zpowers x := Subgroup.mem_sup_right (Subgroup.mem_zpowers x)
-  rw [heq] at hmem
-  exact hxn hmem
 
 theorem exists_diag_model [Finite G] {A Z : Subgroup G} (hAe : IsElemAbelian 3 A)
     (hAN : A ≤ Subgroup.normalizer (Z : Set G)) (eZ : Z ≃* SL34)

@@ -4,6 +4,7 @@ public import CFSG.Blueprint.Catalog
 import CFSG.Blueprint.SourceClassicalTransportOrthogonal
 import CFSG.ClassicalGroups.Orthogonal.MatrixIsometry
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S2112aR34Q35K1OrthT
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
 
 public section
 
@@ -118,7 +119,7 @@ private lemma uc22s2112r34q35_form75fin (K : Type) [Field K] [CharP K 5]
     (∑ i, (uc22s2112r34q35_L75fin K w) i ^ 2) =
       w 0 * w 1 + w 2 * w 3 + w 4 * w 6 + w 5 ^ 2 := by
   rw [uc22s2112r34q35_L75fin, Matrix.toLinOfInv_apply, Matrix.toLin_eq_toLin',
-    Matrix.toLin'_apply]
+    Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   simp [uc22s2112r34q35_M75, Matrix.mulVec, dotProduct, Fin.sum_univ_seven]
   have h5 : (5 : K) = 0 := by reduce_mod_char!
   linear_combination (5 * w 0 ^ 2 - 3 * w 0 * w 1 + 5 * w 1 ^ 2 +
@@ -175,7 +176,7 @@ private lemma uc22s2112r34q35_form73fin (K : Type) [Field K] [CharP K 3]
         (uc22s2112r34q35_L73fin K w) 6 ^ 2 =
       w 0 * w 1 + w 2 * w 3 + w 4 * w 6 + w 5 ^ 2 := by
   rw [uc22s2112r34q35_L73fin, Matrix.toLinOfInv_apply, Matrix.toLin_eq_toLin',
-    Matrix.toLin'_apply]
+    Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   simp [uc22s2112r34q35_M73, Matrix.mulVec, dotProduct, Fin.sum_univ_seven]
   have h3 : (3 : K) = 0 := by reduce_mod_char!
   linear_combination (w 0 ^ 2 - w 0 * w 1 + w 1 ^ 2 + w 2 ^ 2 - w 2 * w 3 + w 3 ^ 2 +
@@ -235,7 +236,7 @@ private lemma uc22s2112r34q35_form85fin (K : Type) [Field K] [CharP K 5] (b c : 
         (c + b ^ 2 - 1) * (uc22s2112r34q35_L85fin K b w) 7 ^ 2 =
       w 0 * w 1 + w 2 * w 3 + w 4 * w 5 + w 6 ^ 2 + b * w 6 * w 7 + c * w 7 ^ 2 := by
   rw [uc22s2112r34q35_L85fin, Matrix.toLinOfInv_apply, Matrix.toLin_eq_toLin',
-    Matrix.toLin'_apply]
+    Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   simp [uc22s2112r34q35_M85, Matrix.mulVec, dotProduct, Fin.sum_univ_eight]
   have h5 : (5 : K) = 0 := by reduce_mod_char!
   linear_combination (5 * w 0 ^ 2 - 3 * w 0 * w 1 + 5 * w 1 ^ 2 +
@@ -297,7 +298,7 @@ private lemma uc22s2112r34q35_form83fin (K : Type) [Field K] [CharP K 3] (b c : 
         (uc22s2112r34q35_L83fin K b w) 7 ^ 2 =
       w 0 * w 1 + w 2 * w 3 + w 4 * w 5 + w 6 ^ 2 + b * w 6 * w 7 + c * w 7 ^ 2 := by
   rw [hc, uc22s2112r34q35_L83fin, Matrix.toLinOfInv_apply, Matrix.toLin_eq_toLin',
-    Matrix.toLin'_apply]
+    Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   simp [uc22s2112r34q35_M83, Matrix.mulVec, dotProduct, Fin.sum_univ_eight]
   have h3 : (3 : K) = 0 := by reduce_mod_char!
   linear_combination (w 0 ^ 2 - w 0 * w 1 + w 1 ^ 2 + w 2 ^ 2 - w 2 * w 3 + w 3 ^ 2 +
@@ -522,7 +523,7 @@ private lemma uc22s2112r34q35_factorization_two {N m k : ℕ} (hN : N = 2 ^ k * 
   have hm0 : m ≠ 0 := by
     rintro rfl
     exact hm (dvd_zero 2)
-  rw [hN, Nat.factorization_mul (by positivity) hm0, Finsupp.add_apply,
+  rw [hN, Nat.factorization_mul (by positivity) hm0, add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
 
@@ -577,47 +578,6 @@ private lemma uc22s2112r34q35_card_quadMinus_four_three [Finite K] {b c : K}
     norm_num [Finset.prod_Icc_succ_top]
   rw [hR] at h
   exact_mod_cast h
-
-private lemma uc22s2112r34q35_three_eq_zero {F : Type*} [Field F] [Fintype F]
-    (hF : Fintype.card F = 3) : (3 : F) = 0 := by
-  have h := FiniteField.cast_card_eq_zero (K := F)
-  rwa [hF] at h
-
-private lemma uc22s2112r34q35_eq_zero_or_eq_one_or_eq_neg_one {F : Type*} [Field F]
-    [Fintype F] (hF : Fintype.card F = 3) (x : F) : x = 0 ∨ x = 1 ∨ x = -1 := by
-  classical
-  have h3 : (3 : F) = 0 := uc22s2112r34q35_three_eq_zero hF
-  have h2 : (2 : F) = -1 := by linear_combination h3
-  have h0 : (0 : F) ≠ 1 := zero_ne_one
-  have h0' : (0 : F) ≠ -1 := fun h => one_ne_zero (neg_eq_zero.mp h.symm)
-  have h1' : (1 : F) ≠ -1 := by
-    intro h
-    have h2z : (2 : F) = 0 := by linear_combination h
-    rw [h2] at h2z
-    exact one_ne_zero (neg_eq_zero.mp h2z)
-  have hset : ({0, 1, -1} : Finset F) = Finset.univ := by
-    apply Finset.eq_univ_of_card
-    rw [Finset.card_triple_eq_three_iff.mpr ⟨h0, h0', h1'⟩, hF]
-  have hx : x ∈ ({0, 1, -1} : Finset F) := by
-    rw [hset]
-    exact Finset.mem_univ x
-  simpa using hx
-
-private lemma uc22s2112r34q35_coeff_eq_one_add_sq {F : Type*} [Field F] [Fintype F]
-    (hF : Fintype.card F = 3) {b c : F} (hbc : ∀ s : F, s ^ 2 + b * s + c ≠ 0) :
-    c = 1 + b ^ 2 := by
-  have h3 : (3 : F) = 0 := uc22s2112r34q35_three_eq_zero hF
-  rcases uc22s2112r34q35_eq_zero_or_eq_one_or_eq_neg_one hF b with rfl | rfl | rfl <;>
-    rcases uc22s2112r34q35_eq_zero_or_eq_one_or_eq_neg_one hF c with rfl | rfl | rfl
-  · exfalso; exact hbc 0 (by norm_num)
-  · norm_num
-  · exfalso; exact hbc 1 (by norm_num)
-  · exfalso; exact hbc 0 (by norm_num)
-  · exfalso; exact hbc 1 (by linear_combination h3)
-  · linear_combination -h3
-  · exfalso; exact hbc 0 (by norm_num)
-  · exfalso; exact hbc (-1) (by linear_combination h3)
-  · linear_combination -h3
 
 theorem uc22s2112r34q35_exists_model_Q7 {X : Type} [Group X] {p : ℕ} (hp : p = 3 ∨ p = 5)
     (hX : LieModel X .POmegaOdd 3 p 1) :
@@ -736,7 +696,7 @@ theorem uc22s2112r34q35_exists_model_Q8 {X : Type} [Group X] {p : ℕ} (hp : p =
     have hF : Fintype.card K = 3 := by
       rw [← Nat.card_eq_fintype_card]
       exact hK3
-    have hc : c = 1 + b ^ 2 := uc22s2112r34q35_coeff_eq_one_add_sq hF hirr
+    have hc : c = 1 + b ^ 2 := WeakClosure81.Orth6Minus.coeff_eq_one_add_sq hF hirr
     have hmodel : Nonempty
         (X ≃* StatedProj (StatedOmega (uc22s2112r34q35_Q8 (2 : K)))) := by
       obtain ⟨e1⟩ := CFSG.Blueprint.EvenSource.nonempty_statedProj_statedOmega_equiv

@@ -3,6 +3,12 @@ module
 public import CFSG.LieType.Chevalley.GraphFixedFinitePerfect
 public import CFSG.LieType.Chevalley.GraphFixedHighestRoot
 public import CFSG.LieType.Chevalley.E6ToralGraphInvolution
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.Basic
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public noncomputable section
 
@@ -16,15 +22,9 @@ section CharTwo
 
 variable {K : Type} [Field K]
 
-theorem sixTorus_neg_eq (h2 : (2 : K) = 0) (c : K) : -c = c := by
-  rw [neg_eq_iff_add_eq_zero, ← two_mul, h2, zero_mul]
-
-theorem sixTorus_units_neg_one (h2 : (2 : K) = 0) : (-1 : Kˣ) = 1 :=
-  Units.ext (by rw [Units.val_neg, Units.val_one, sixTorus_neg_eq h2])
-
 theorem sixTorus_weylElt_inv {τ : Tag} (h2 : (2 : K) = 0) (i : Fin τ.rank) :
     (weylElt τ K i 1)⁻¹ = weylElt τ K i 1 := by
-  rw [weylElt_inv, sixTorus_units_neg_one h2]
+  rw [weylElt_inv, neg_one_units_of_two h2]
 
 theorem sixTorus_list_prod_inv {τ : Tag} (h2 : (2 : K) = 0) (ω : List (Fin τ.rank)) :
     ((ω.map fun i => weylElt τ K i 1).prod)⁻¹ = (ω.reverse.map fun i => weylElt τ K i 1).prod := by
@@ -38,27 +38,13 @@ theorem sixTorus_conj_word {τ : Tag} (h2 : (2 : K) = 0) (ω : List (Fin τ.rank
         ((ω.map fun i => weylElt τ K i 1).prod)⁻¹ =
       pinnedX τ K (ω.foldr (reflect τ) α) c := by
   obtain ⟨ε, hε, h⟩ := exists_prod_weylElt_mul_pinnedX_mul_inv K ω hα
-  rw [h, eq_one_of_mul_self_eq_one_of_two_eq_zero h2 hε, one_mul, wordProd_smul]
-
-theorem sixTorus_isRoot_foldr {τ : Tag} (ω : List (Fin τ.rank)) {α : Fin τ.rank → ℤ}
-    (hα : IsRoot τ α) : IsRoot τ (ω.foldr (reflect τ) α) := by
-  induction ω with
-  | nil => exact hα
-  | cons i ω ih => exact IsRoot.reflect i ih
+  rw [h, eq_one_of_mul_self_eq_one_char_two h2 hε, one_mul, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
 
 end CharTwo
 
 section SL2
 
 variable {K : Type} [Field K]
-
-theorem sixTorus_hom_ext {G : Type*} [Group G] {φ ψ : SL2 K →* G}
-    (hu : ∀ c, φ (uSL c) = ψ (uSL c)) (hv : ∀ c, φ (vSL c) = ψ (vSL c)) : φ = ψ := by
-  apply MonoidHom.eq_of_eqOn_dense
-    (CFSG.LocalAnalysis.ComponentInitial.sl2_closure_upper_lower (K := K))
-  rintro _ (⟨c, rfl⟩ | ⟨c, rfl⟩)
-  · exact hu c
-  · exact hv c
 
 theorem sixTorus_commute_of_gen {G : Type*} [Group G] (φ ψ : SL2 K →* G)
     (h : ∀ x ∈ Set.range (uSL (K := K)) ∪ Set.range (vSL (K := K)),
@@ -82,23 +68,15 @@ theorem sixTorus_commute_of_gen {G : Type*} [Group G] (φ ψ : SL2 K →* G)
   exact (Subgroup.mem_centralizer_singleton_iff.1
     (Subgroup.mem_comap.1 (hle (hS ▸ Subgroup.mem_top B)))).symm
 
-theorem sixTorus_WSL_eq : (WSL : SL2 K) = uSL 1 * vSL (-1) * uSL 1 :=
-  SL2_ext (by simp [coe_WSL, coe_uSL, coe_vSL, Matrix.mul_apply, Fin.sum_univ_two])
-    (by simp [coe_WSL, coe_uSL, coe_vSL, Matrix.mul_apply, Fin.sum_univ_two])
-    (by simp [coe_WSL, coe_uSL, coe_vSL, Matrix.mul_apply, Fin.sum_univ_two])
-    (by simp [coe_WSL, coe_uSL, coe_vSL, Matrix.mul_apply, Fin.sum_univ_two])
-
 variable [CharP K 2]
-
-theorem sixTorus_two : (2 : K) = 0 := CharP.cast_eq_zero K 2
 
 @[expose] def sixTorusS : SL2 K :=
   ⟨!![0, 1; 1, 0], by rw [Matrix.det_fin_two_of, mul_zero, mul_one, zero_sub,
-    sixTorus_neg_eq sixTorus_two]⟩
+    sixTorus_neg_eq GF2n.Smith81.seg_two]⟩
 
 @[expose] def sixTorusP (ω : K) : SL2 K :=
   ⟨!![ω, ω + 1; 1, 1], by rw [Matrix.det_fin_two_of, mul_one, mul_one, sub_add_cancel_left,
-    sixTorus_neg_eq sixTorus_two]⟩
+    sixTorus_neg_eq GF2n.Smith81.seg_two]⟩
 
 theorem coe_sixTorusS : ((sixTorusS : SL2 K) : Matrix (Fin 2) (Fin 2) K) = !![0, 1; 1, 0] := rfl
 
@@ -106,7 +84,7 @@ theorem coe_sixTorusP (ω : K) :
     ((sixTorusP ω : SL2 K) : Matrix (Fin 2) (Fin 2) K) = !![ω, ω + 1; 1, 1] := rfl
 
 theorem sixTorusS_eq_WSL : (sixTorusS : SL2 K) = WSL :=
-  SL2_ext rfl rfl (by rw [coe_sixTorusS, coe_WSL]; simp [sixTorus_neg_eq sixTorus_two]) rfl
+  SL2_ext rfl rfl (by rw [coe_sixTorusS, coe_WSL]; simp [sixTorus_neg_eq GF2n.Smith81.seg_two]) rfl
 
 theorem sixTorusS_mul_self : (sixTorusS : SL2 K) * sixTorusS = 1 :=
   SL2_ext (by simp [coe_sixTorusS, Matrix.mul_apply, Fin.sum_univ_two])
@@ -140,7 +118,7 @@ theorem sixTorusS_conj_HSL (t : Kˣ) : sixTorusS * HSL t * sixTorusS⁻¹ = HSL 
 
 theorem map_sixTorusP (σ : K →+* K) {ω : K} (hω : ω + σ ω = 1) :
     Matrix.SpecialLinearGroup.map σ (sixTorusP ω) = sixTorusP ω * sixTorusS := by
-  have h2 : (2 : K) = 0 := sixTorus_two
+  have h2 : (2 : K) = 0 := GF2n.Smith81.seg_two
   have hσω : σ ω = ω + 1 := by linear_combination hω - ω * h2
   refine SL2_ext ?_ ?_ ?_ ?_
   · simp [coe_sixTorusP, coe_sixTorusS, Matrix.mul_apply, Fin.sum_univ_two, hσω]
@@ -208,10 +186,6 @@ theorem sixTorus_foldr_z : ∀ k : Fin TwistTag.E6.tag.rank,
       sixTorusZWord.foldr (reflect TwistTag.E6.tag) (-Pi.single k 1) =
         Pi.single (TwistTag.E6.perm k) 1 := by
   decide +kernel
-
-theorem sixTorus_perm_perm : ∀ k : Fin TwistTag.E6.tag.rank,
-    TwistTag.E6.perm (TwistTag.E6.perm k) = k := by
-  decide
 
 variable {K}
 
@@ -293,13 +267,13 @@ theorem sixTorusIota_uSL (hρu : ∀ c, ρ (uSL c) = xUnit TwistTag.E6.tag K ⟨
     (j : Fin 4) (c : K) :
     sixTorusIota ρ j (uSL c) = pinnedX TwistTag.E6.tag K (sixTorusRoot j) c := by
   rw [sixTorusIota_apply, hρu, ← pinnedX_single, sixTorusH_eq,
-    sixTorus_conj_word sixTorus_two _ (isRoot_single _ _), (sixTorus_foldr_root j).1]
+    sixTorus_conj_word GF2n.Smith81.seg_two _ (isRoot_single _ _), (sixTorus_foldr_root j).1]
 
 theorem sixTorusIota_vSL (hρv : ∀ c, ρ (vSL c) = yUnit TwistTag.E6.tag K ⟨3, by decide⟩ c)
     (j : Fin 4) (c : K) :
     sixTorusIota ρ j (vSL c) = pinnedX TwistTag.E6.tag K (-sixTorusRoot j) c := by
   rw [sixTorusIota_apply, hρv, ← pinnedX_neg_single, sixTorusH_eq,
-    sixTorus_conj_word sixTorus_two _ (isRoot_neg_single _ _), (sixTorus_foldr_root j).2]
+    sixTorus_conj_word GF2n.Smith81.seg_two _ (isRoot_neg_single _ _), (sixTorus_foldr_root j).2]
 
 variable (hρu : ∀ c, ρ (uSL c) = xUnit TwistTag.E6.tag K ⟨3, by decide⟩ c)
   (hρv : ∀ c, ρ (vSL c) = yUnit TwistTag.E6.tag K ⟨3, by decide⟩ c)
@@ -358,7 +332,7 @@ theorem twistHom_sixTorusProd (σ : K →+* K) (B : SL2 K) :
 omit [CharP K 2] in
 include hρu hρv in
 theorem sixTorus_rho_WSL : ρ WSL = weylElt TwistTag.E6.tag K ⟨3, by decide⟩ 1 := by
-  rw [sixTorus_WSL_eq, map_mul, map_mul, hρu, hρv, CFSG.Blueprint.Chevalley.weylElt_eq_xUnit_mul]
+  rw [LieType.Chevalley.WSL_eq_uSL_mul_vSL_mul_uSL, map_mul, map_mul, hρu, hρv, CFSG.Blueprint.Chevalley.weylElt_eq_xUnit_mul]
   simp only [inv_one, Units.val_one]
 
 include hρu hρv in
@@ -369,7 +343,7 @@ theorem sixTorusZ_eq :
         weylElt TwistTag.E6.tag K ⟨3, by decide⟩ 1 *
           ((sixTorusWord j).reverse.map fun i => weylElt TwistTag.E6.tag K i 1).prod := fun j => by
     rw [sixTorusIota_apply, sixTorusS_eq_WSL, sixTorus_rho_WSL hρu hρv, sixTorusH_eq,
-      sixTorus_list_prod_inv sixTorus_two]
+      sixTorus_list_prod_inv GF2n.Smith81.seg_two]
   rw [sixTorusProd, h, h, h, h, sixTorusZWord]
   simp only [List.map_append, List.prod_append, List.map_cons, List.map_nil, List.prod_cons,
     List.prod_nil, mul_one, mul_assoc]
@@ -379,16 +353,16 @@ theorem sixTorusZ_conj_twistHom_xUnit (σ : K →+* K) (k : Fin TwistTag.E6.tag.
     sixTorusProd ρ sixTorusS * twistHom TwistTag.E6 K σ (xUnit TwistTag.E6.tag K k c) *
         (sixTorusProd ρ sixTorusS)⁻¹ = yUnit TwistTag.E6.tag K k (σ c) := by
   rw [twistHom_xUnit, sixTorusZ_eq hρu hρv, ← pinnedX_single,
-    sixTorus_conj_word sixTorus_two _ (isRoot_single _ _), (sixTorus_foldr_z _).1,
-    sixTorus_perm_perm, pinnedX_neg_single]
+    sixTorus_conj_word GF2n.Smith81.seg_two _ (isRoot_single _ _), (sixTorus_foldr_z _).1,
+    SeitzReduction.twistedE6_perm_perm, pinnedX_neg_single]
 
 include hρu hρv in
 theorem sixTorusZ_conj_twistHom_yUnit (σ : K →+* K) (k : Fin TwistTag.E6.tag.rank) (c : K) :
     sixTorusProd ρ sixTorusS * twistHom TwistTag.E6 K σ (yUnit TwistTag.E6.tag K k c) *
         (sixTorusProd ρ sixTorusS)⁻¹ = xUnit TwistTag.E6.tag K k (σ c) := by
   rw [twistHom_yUnit, sixTorusZ_eq hρu hρv, ← pinnedX_neg_single,
-    sixTorus_conj_word sixTorus_two _ (isRoot_neg_single _ _), (sixTorus_foldr_z _).2,
-    sixTorus_perm_perm, pinnedX_single]
+    sixTorus_conj_word GF2n.Smith81.seg_two _ (isRoot_neg_single _ _), (sixTorus_foldr_z _).2,
+    SeitzReduction.twistedE6_perm_perm, pinnedX_single]
 
 include hρu hρv in
 theorem sixTorusZ_conj_twistHom_rankOneHom (σ : K →+* K) (k : Fin TwistTag.E6.tag.rank)
@@ -643,8 +617,8 @@ theorem sixTorus_weylElt_ne_one {τ : Tag} (k : Fin τ.rank) : weylElt τ K k 1 
   intro h
   have h1 := weylElt_rootVec_single (τ := τ) (R := K) k 1
   rw [h, Units.val_one, one_apply_eq_self, inv_one, Units.val_one, one_pow, one_smul,
-    rootVec_eq_single_of_isRoot (isRoot_single _ k),
-    rootVec_eq_single_of_isRoot (isRoot_neg_single _ k)] at h1
+    Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single _ k),
+    Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_neg_single _ k)] at h1
   have h2 := congrArg Subtype.val (Sum.inr.inj ((Finsupp.single_left_inj one_ne_zero).1 h1))
   have h3 := congrFun h2 k
   simp at h3
@@ -707,17 +681,10 @@ theorem sixTorus_exists_zeta {f p : ℕ} (hK : Nat.card K = (2 ^ f) ^ 2) (hp : p
   rw [e]
   exact Dvd.dvd.mul_right hpq _
 
-theorem sixTorus_sigma_sigma {f : ℕ} (hK : Nat.card K = (2 ^ f) ^ 2) {σ : K →+* K}
-    (hσ : ∀ a, σ a = a ^ 2 ^ f) (c : K) : σ (σ c) = c := by
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; positivity)
-  have : Fintype K := Fintype.ofFinite K
-  rw [hσ, hσ, ← pow_mul, show 2 ^ f * 2 ^ f = Fintype.card K by
-    rw [Fintype.card_eq_nat_card, hK, sq], FiniteField.pow_card]
-
 theorem sixTorus_exists_omega [CharP K 2] {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = (2 ^ f) ^ 2)
     {σ : K →+* K} (hσ : ∀ a, σ a = a ^ 2 ^ f) : ∃ ω : K, ω + σ ω = 1 := by
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; positivity)
-  have h2 : (2 : K) = 0 := sixTorus_two
+  have h2 : (2 : K) = 0 := GF2n.Smith81.seg_two
   obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Kˣ)
   have hord : orderOf g = (2 ^ f) ^ 2 - 1 := by
     rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_units, hK]
@@ -777,7 +744,7 @@ theorem even_twisted_E6_nonsplit_six_torus_and_rational_reflections {f p : ℕ} 
               ModGL TwistTag.E6.tag K) := by
   classical
   have : Fact p.Prime := ⟨hp⟩
-  have h2 : (2 : K) = 0 := sixTorus_two
+  have h2 : (2 : K) = 0 := GF2n.Smith81.seg_two
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; positivity)
   have hsurj : Function.Surjective σ := Finite.surjective_of_injective σ.injective
   refine ⟨sixTorus_exists_zeta hK hp hpq, sixTorus_exists_omega hf hK hσ, fun ζ hζ ω hω => ?_⟩
@@ -845,9 +812,9 @@ theorem even_twisted_E6_nonsplit_six_torus_and_rational_reflections {f p : ℕ} 
   refine ⟨sixTorus_z_eq hρu hρv σ hω, hfix, hder, hDC, θ, fun v => ?_, fun i => ?_⟩
   · rw [hθ, hΘ, sixTorusTheta_eq]
   refine ⟨sixTorus_mem_of_involution hf hK hsurj g (hnΓ i) ?_, ?_, ?_, fun v => ?_⟩
-  · rw [weylElt_one_mul_self, sixTorus_units_neg_one h2, torusElt_one]
+  · rw [weylElt_one_mul_self, neg_one_units_of_two h2, torusElt_one]
   · refine orderOf_eq_prime (p := 2) ?_ (sixTorus_weylElt_ne_one i)
-    rw [sq, weylElt_one_mul_self, sixTorus_units_neg_one h2, torusElt_one]
+    rw [sq, weylElt_one_mul_self, neg_one_units_of_two h2, torusElt_one]
   · intro x hx
     rw [← hΘrange] at hx ⊢
     obtain ⟨v, rfl⟩ := hx

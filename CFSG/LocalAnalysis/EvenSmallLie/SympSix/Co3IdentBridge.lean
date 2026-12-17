@@ -6,10 +6,9 @@ public import CFSG.Sporadic.Co3
 public meta import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Co3IdentDefs
 public meta import Certificates.Data.CFSGNative.Bridge.SurjD
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Co3IdentBridgeInputs
-public import Certificates.Certificate3092
 public import Certificates.Certificate3090
-public import Certificates.Certificate3091
 import all CFSG.Blueprint.NativeSporadic
+import Certificates.Kernel.LocalComp.Co3SurjK
 
 public section
 
@@ -20,12 +19,8 @@ open CFSG.Sporadic.SmallF2 CFSG.Sporadic.Bridge CFSG.Sporadic.Bridge.SurjD.Nativ
 
 local notation "D3" => CFSG.Sporadic.Co3.Native.co3Data
 
-theorem vBridge_check :
-    seedLetterChecks CFSG.Sporadic.Co3.Native.co3Data vSpec = true :=
-  Certificates.certificate3092
-
 theorem vBridgeFacts : BridgeFacts D3 vSpec (seedLetters D3) :=
-    bridge_facts vBridge_check
+    bridge_facts CertificateChecks.KernelLC.Co3Surj.facts3092
 
 noncomputable abbrev vImg (k : ℕ) : J D3 := img vSpec (seedG D3) k
 

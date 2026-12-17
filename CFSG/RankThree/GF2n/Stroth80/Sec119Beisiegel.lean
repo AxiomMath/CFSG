@@ -9,6 +9,8 @@ import CFSG.RankThree.GF2n.Stroth80.Sec118RT1Form
 import CFSG.RankThree.GF2n.Stroth80.Sec119OmegaOrder
 import CFSG.ClassicalGroups.Orthogonal.SiegelRT1Basic
 import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -124,9 +126,9 @@ theorem Ctx.false_of_card_xbarMod_ge (hc : Ctx M Q Z B) (hD : GlobalModelData M 
         Nat.card (XbarMod M Q Z B)) : False := by
   have : Module.Finite K M₀.E := M₀.fin
   obtain ⟨a, -, ha, -⟩ := hc.hyp.cp
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (hD.card.trans ha)
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hD.card.trans ha)
   have hnd : (polarBilin (cmCommQf B φ)).Nondegenerate :=
-    SiegelRT1.nondegenerate_polarBilin (hc.cmCommQf_nondegenerate hD φ hφπ)
+    nondegenerate_polarBilin (hc.cmCommQf_nondegenerate hD φ hφπ)
   have hO : (cmCommAct hc φ).range ≤ TauCeti.QuadraticMap.orthogonalGroup (cmCommQf B φ) := by
     rintro _ ⟨s, rfl⟩
     exact TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mpr (cmCommQf_cmCommAct hc φ hφQ s)

@@ -2,31 +2,14 @@ module
 
 public import CFSG.LieType.Ree.SmallReeThreeDerived
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.SmallReeThreeModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
 namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.ReeL28
 
 open Subgroup
-
-theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] {A : Subgroup G} [Finite A] {g : G}
-    (h : ∀ x ∈ A, g * x * g⁻¹ ∈ A) : g ∈ normalizer (A : Set G) := by
-  have hle : A.map (MulAut.conj g).toMonoidHom ≤ A := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have hcard : Nat.card A ≤ Nat.card (A.map (MulAut.conj g).toMonoidHom) := by
-    rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-  have heq : A.map (MulAut.conj g).toMonoidHom = A := Subgroup.eq_of_le_of_card_ge hle hcard
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  rw [← heq] at hx
-  obtain ⟨a, ha, hax⟩ := hx
-  have : a = x := by
-    have h2 : g * a * g⁻¹ = g * x * g⁻¹ := hax
-    exact mul_left_cancel (mul_right_cancel h2)
-  rw [← this]
-  exact ha
 
 theorem card_eq_eight_of_normalized {G : Type*} [Group G] [Finite G] (hG : Nat.card G = 504)
     {A : Subgroup G} {g : G} (hg7 : orderOf g = 7) (hA2 : ∀ x ∈ A, x ^ 2 = 1)
@@ -35,7 +18,7 @@ theorem card_eq_eight_of_normalized {G : Type*} [Group G] [Finite G] (hG : Nat.c
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-  have hgN : g ∈ normalizer (A : Set G) := mem_normalizer_of_conj_mem hAg
+  have hgN : g ∈ normalizer (A : Set G) := StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem hAg
   have hApg : IsPGroup 2 A := fun x => ⟨1, by
     rw [pow_one]
     exact Subtype.ext (hA2 x x.2)⟩
@@ -98,7 +81,7 @@ theorem reeL28_sub {a : ℕ} {K : Type} [Field K] [Finite K] [CharP K ReeTag.G2.
   have hι : Function.Injective ι := (Subgroup.inclusion_injective hDΓ).comp e.symm.injective
   obtain ⟨g, -, A, hg, -, -, hA2, hAg, hAg'⟩ := srP_data
   have hA8 : Nat.card A = 8 := card_eq_eight_of_normalized card_srP hg hA2 hAg hAg'
-  have hgN : g ∈ normalizer (A : Set srP) := mem_normalizer_of_conj_mem hAg
+  have hgN : g ∈ normalizer (A : Set srP) := StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem hAg
   have hA'8 : Nat.card (A.map ι) = 8 := by
     rw [Subgroup.card_map_of_injective hι, hA8]
   have hA'pg : IsPGroup 2 (A.map ι) := IsPGroup.of_card (n := 3) (by rw [hA'8]; norm_num)

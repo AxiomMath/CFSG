@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.Q1327R.Aut9
 public import CFSG.RankThree.PartOne.Q1327R.Frame9
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.AffineSpace.MidpointZero
 
 public section
 
@@ -51,14 +53,6 @@ theorem fld_Theta_of_fixed (hgcd : Nat.gcd 4 (2 ^ f + 1) = 1) (σ : K ≃+* K)
   exact Subtype.ext ht
 
 end Theta
-
-theorem mem_centralizer_of_conj_eq {G : Type} [Group G] {X : Subgroup G} {g : G}
-    (h : ∀ y ∈ X, g * y * g⁻¹ = y) : g ∈ Subgroup.centralizer (X : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  have h4 := h y hy
-  calc y * g = (g * y * g⁻¹) * g := by rw [h4]
-    _ = g * y := by group
 
 namespace U4Frame
 
@@ -115,7 +109,7 @@ theorem mem_sup_of_Phi_mem_inner (n : ↥(Subgroup.normalizer (X : Set G)))
     rw [map_mul, map_inv, h1, mul_inv_cancel]
   have h3 := (C.Phi_eq_one_iff hgcd _).mp h2
   have hc : (n : G) * (y₀ : G)⁻¹ ∈ Subgroup.centralizer (X : Set G) := by
-    refine mem_centralizer_of_conj_eq fun y hy => ?_
+    refine ggMem_centralizer_of_conj fun y hy => ?_
     have := h3 y hy
     simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using this
   have : (n : G) = ((n : G) * (y₀ : G)⁻¹) * (y₀ : G) := by group

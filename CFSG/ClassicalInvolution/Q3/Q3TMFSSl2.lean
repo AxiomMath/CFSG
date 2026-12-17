@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.SolvableCase.SL2Three
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -8,11 +9,6 @@ namespace CFSG.ClassicalInvolution.Q3.Q3T.MFS
 
 open scoped MatrixGroups
 open CFSG.ClassicalInvolution
-
-private theorem sl2_prod_cube_one :
-    ∀ x : SL(2, ZMod 3), ∃ a b c : SL(2, ZMod 3),
-      a ^ 3 = 1 ∧ b ^ 3 = 1 ∧ c ^ 3 = 1 ∧ x = a * b * c := by
-  decide +kernel
 
 private theorem sl2_conj_three :
     ∀ g h : SL(2, ZMod 3), (g ^ 3 = 1 ∧ g ≠ 1) → (h ^ 3 = 1 ∧ h ≠ 1) →
@@ -55,7 +51,7 @@ theorem normal_sl2Three_index_cases (N : Subgroup SL(2, ZMod 3)) [hN : N.Normal]
     have htop : N = ⊤ := by
       rw [eq_top_iff]
       intro x _
-      obtain ⟨a, b, c, ha, hb, hc, rfl⟩ := sl2_prod_cube_one x
+      obtain ⟨a, b, c, ha, hb, hc, rfl⟩ := sl3_three_factors x
       exact N.mul_mem (N.mul_mem (hall a ha) (hall b hb)) (hall c hc)
     left
     rw [htop, Subgroup.index_top]

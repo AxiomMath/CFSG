@@ -2,6 +2,10 @@ module
 
 public import CFSG.ClassicalInvolution.Balance.FuzzyAdj
 public import CFSG.ClassicalInvolution.Q3.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -282,7 +286,7 @@ theorem isSubnormal_perfectResidual_axis {J A : Subgroup G} {z : G}
   have hnorm : ((perfectResidualOf H).subgroupOf H).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hIH).mpr
       (Subgroup.le_normalizer.trans (perfectResidualOf_normalizer_contains H))
-  exact isSubnormal_trans (isSubnormal_of_normal_subgroupOf hIH hnorm) (isSubnormal_inf hsub Y)
+  exact IsSubnormal.trans (Quasithin.A3.subnormal_of_normal hIH hnorm) (IsSubnormal.inf hsub Y)
 
 @[expose] def IsClassicalMemberIn (p f : ℕ) [Fact p.Prime] {G : Type} [Group G] (Y L : Subgroup G)
     (z : G) : Prop :=
@@ -340,7 +344,7 @@ theorem axisResidual_centralizer {J A : Subgroup G} {z : G} (hzJ : z ∈ J) (hz2
     (fun x hx => by
       obtain ⟨h, hh, n, hn, hxhn⟩ := exists_mem_inf_centralizer_mul hA hAJ hx
       exact ⟨h, hh, n, hn, hxhn⟩)
-    (isSubnormal_inf hsub _)
+    (IsSubnormal.inf hsub _)
 
 theorem axisResidual_perfectResidual {J A : Subgroup G} {z : G} (hJ : Group.IsPerfect J)
     (hzJ : z ∈ J) (hz2 : z * z = 1) (hzc : ∀ x ∈ J, x * z = z * x)
@@ -373,7 +377,7 @@ theorem AxisResidual.isClassicalMemberIn {J A I : Subgroup G} {z : G}
         Set.mem_singleton_iff, forall_eq]
       exact ⟨fun hx => Subtype.ext hx.1, fun hx => ⟨congrArg Subtype.val hx, x.2⟩⟩
     rw [← h2]
-    exact isSubnormal_subgroupOf h.subnormal Y
+    exact ComponentClassification.LBalance.subnormal_subgroupOf h.subnormal Y
   · obtain ⟨e'⟩ := hJ.nonempty_equiv
     obtain ⟨φ⟩ := h.nonempty_equiv
     have hO : (classicalInvolutionOddCore (I.subgroupOf Y)).map e.toMonoidHom =
@@ -390,7 +394,7 @@ theorem isClassicalMemberIn_perfectResidual_axis {J A : Subgroup G} {z : G}
     rw [← pow_two, ← hJ.orderOf_eq_two]
     exact pow_orderOf_eq_one z
   have hzc : ∀ x ∈ J, x * z = z * x := fun x hx =>
-    Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le hJ.subnormal hx)
+    Subgroup.mem_centralizer_singleton_iff.mp (IsSubnormal.le hJ.subnormal hx)
   exact (axisResidual_perfectResidual hJ.perfect hJ.mem hz2 hzc hJ.subnormal hA
     hAJ).isClassicalMemberIn hJ hAz (finite_perfectResidualOf_isPerfect _)
 
@@ -478,40 +482,6 @@ theorem mem_trivialOnQuot_self {J : Subgroup G} {z : G} (hzJ : z ∈ J)
     rw [(commutatorElement_eq_one_iff_mul_comm).mpr (hzc x hx).symm]
     exact one_mem _⟩
 
-omit [Finite G] in
-theorem closure_commute_of_commute {S : Set G} (hSc : ∀ s ∈ S, ∀ t ∈ S, s * t = t * s) :
-    ∀ a ∈ Subgroup.closure S, ∀ b ∈ Subgroup.closure S, a * b = b * a := by
-  have h1 : ∀ s ∈ S, ∀ b ∈ Subgroup.closure S, s * b = b * s := by
-    intro s hs b hb
-    have hle : Subgroup.closure S ≤ Subgroup.centralizer ({s} : Set G) :=
-      (Subgroup.closure_le _).mpr fun t ht => by
-        rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-        exact (hSc s hs t ht).symm
-    exact (Subgroup.mem_centralizer_singleton_iff.mp (hle hb)).symm
-  intro a ha b hb
-  have hle : Subgroup.closure S ≤ Subgroup.centralizer ({b} : Set G) :=
-    (Subgroup.closure_le _).mpr fun s hs => by
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-      exact h1 s hs b hb
-  exact Subgroup.mem_centralizer_singleton_iff.mp (hle ha)
-
-omit [Finite G] in
-theorem mul_self_of_mem_closure {S : Set G} (hS2 : ∀ s ∈ S, s * s = 1)
-    (hSc : ∀ s ∈ S, ∀ t ∈ S, s * t = t * s) : ∀ a ∈ Subgroup.closure S, a * a = 1 := by
-  intro a ha
-  refine Subgroup.closure_induction (p := fun a _ => a * a = 1) ?_ ?_ ?_ ?_ ha
-  · exact fun s hs => hS2 s hs
-  · simp
-  · intro a b ha hb iha ihb
-    have hab := closure_commute_of_commute hSc a ha b hb
-    calc a * b * (a * b) = a * (b * a) * b := by group
-      _ = a * (a * b) * b := by rw [← hab]
-      _ = (a * a) * (b * b) := by group
-      _ = 1 := by rw [iha, ihb, one_mul]
-  · intro a ha iha
-    calc a⁻¹ * a⁻¹ = (a * a)⁻¹ := by group
-      _ = 1 := by rw [iha, inv_one]
-
 @[expose] def triangleAxis (z₁ z₂ z₃ : G) : Subgroup G := Subgroup.closure {z₁, z₂, z₃}
 
 theorem triangleAxis_data {J₁ J₂ J₃ : Subgroup G} {z₁ z₂ z₃ : G}
@@ -541,7 +511,7 @@ theorem triangleAxis_data {J₁ J₂ J₃ : Subgroup G} {z₁ z₂ z₃ : G}
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs
     rcases hs with rfl | rfl | rfl
     exacts [h₁.sq, h₂.sq, h₃.sq]
-  refine ⟨closure_commute_of_commute hSc, mul_self_of_mem_closure hS2 hSc, ?_, ?_, ?_⟩
+  refine ⟨GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hSc, sq_closure hS2 hSc, ?_, ?_, ?_⟩
   · refine (Subgroup.closure_le _).mpr fun s hs => ?_
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs
     rcases hs with rfl | rfl | rfl
@@ -570,21 +540,6 @@ theorem isElemAbelian_triangleAxis {J₁ J₂ J₃ : Subgroup G} {z₁ z₂ z₃
   rw [pow_two]
   exact hsq x hx
 
-omit [Finite G] in
-theorem isCentralInvolution_of_isClassicalMember {J : Subgroup G} {z : G}
-    (h : IsClassicalMember p f J z) : IsCentralInvolution J z where
-  mem := h.mem
-  ne_one := by
-    intro h1
-    have := h.orderOf_eq_two
-    rw [h1, orderOf_one] at this
-    exact absurd this (by norm_num)
-  sq := by
-    rw [← pow_two, ← h.orderOf_eq_two]
-    exact pow_orderOf_eq_one z
-  central := fun k hk =>
-    (Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le h.subnormal hk)).symm
-
 theorem triangle_axisResidual {J₁ J₂ J₃ : Subgroup G} {z₁ z₂ z₃ : G} {A : Subgroup G}
     (h₁ : IsClassicalMember p f J₁ z₁) (h₂ : IsClassicalMember p f J₂ z₂)
     (h₃ : IsClassicalMember p f J₃ z₃) (e₁₂ : FuzzyEdge J₁ J₂) (e₁₃ : FuzzyEdge J₁ J₃)
@@ -592,11 +547,11 @@ theorem triangle_axisResidual {J₁ J₂ J₃ : Subgroup G} {z₁ z₂ z₃ : G}
     AxisResidual J₁ A (perfectResidualOf (J₁ ⊓ Subgroup.centralizer (A : Set G))) z₁ ∧
     AxisResidual J₂ A (perfectResidualOf (J₂ ⊓ Subgroup.centralizer (A : Set G))) z₂ ∧
     AxisResidual J₃ A (perfectResidualOf (J₃ ⊓ Subgroup.centralizer (A : Set G))) z₃ := by
-  have c₁ := isCentralInvolution_of_isClassicalMember h₁
-  have c₂ := isCentralInvolution_of_isClassicalMember h₂
-  have c₃ := isCentralInvolution_of_isClassicalMember h₃
+  have c₁ := IsClassicalMember.isCentralInvolution h₁
+  have c₂ := IsClassicalMember.isCentralInvolution h₂
+  have c₃ := IsClassicalMember.isCentralInvolution h₃
   obtain ⟨hcomm, hsq, hA₁, hA₂, hA₃⟩ := triangleAxis_data c₁ c₂ c₃ e₁₂ e₁₃ e₂₃
-  have hA2 : IsPGroup 2 A := isPGroup_two_of_sq_eq_one fun x hx => hsq x (hA hx)
+  have hA2 : IsPGroup 2 A := isPGroup_two_of_sq fun x hx => hsq x (hA hx)
   exact ⟨axisResidual_perfectResidual h₁.perfect h₁.mem c₁.sq (fun x hx => (c₁.central x hx).symm)
       h₁.subnormal hA2 (hA.trans hA₁),
     axisResidual_perfectResidual h₂.perfect h₂.mem c₂.sq (fun x hx => (c₂.central x hx).symm)
@@ -615,8 +570,8 @@ theorem triangle_isClassicalMemberIn {J₁ J₂ J₃ : Subgroup G} {z₁ z₂ z�
     IsClassicalMemberIn p f (Subgroup.centralizer (A : Set G))
       (perfectResidualOf (J₃ ⊓ Subgroup.centralizer (A : Set G))) z₃ := by
   obtain ⟨r₁, r₂, r₃⟩ := triangle_axisResidual h₁ h₂ h₃ e₁₂ e₁₃ e₂₃ hA
-  obtain ⟨hcomm, -, -⟩ := triangleAxis_data (isCentralInvolution_of_isClassicalMember h₁)
-    (isCentralInvolution_of_isClassicalMember h₂) (isCentralInvolution_of_isClassicalMember h₃)
+  obtain ⟨hcomm, -, -⟩ := triangleAxis_data (IsClassicalMember.isCentralInvolution h₁)
+    (IsClassicalMember.isCentralInvolution h₂) (IsClassicalMember.isCentralInvolution h₃)
     e₁₂ e₁₃ e₂₃
   have hz : ∀ z ∈ ({z₁, z₂, z₃} : Set G), ∀ a ∈ A, a * z = z * a :=
     fun z hz a ha => hcomm a (hA ha) z (Subgroup.subset_closure hz)
@@ -648,7 +603,7 @@ theorem isCentralInvolution_of_isClassicalMember3 {J : Subgroup G} {z : G}
     rw [← pow_two, ← h.orderOf_eq_two]
     exact pow_orderOf_eq_one z
   central := fun k hk =>
-    (Subgroup.mem_centralizer_singleton_iff.mp (isSubnormal_le h.subnormal hk)).symm
+    (Subgroup.mem_centralizer_singleton_iff.mp (IsSubnormal.le h.subnormal hk)).symm
 
 omit [Finite G] in
 theorem AxisResidual.isClassicalMember3In {J A I : Subgroup G} {z : G}
@@ -668,7 +623,7 @@ theorem AxisResidual.isClassicalMember3In {J A I : Subgroup G} {z : G}
         Set.mem_singleton_iff, forall_eq]
       exact ⟨fun hx => Subtype.ext hx.1, fun hx => ⟨congrArg Subtype.val hx, x.2⟩⟩
     rw [← h2]
-    exact isSubnormal_subgroupOf h.subnormal Y
+    exact ComponentClassification.LBalance.subnormal_subgroupOf h.subnormal Y
   · obtain ⟨e'⟩ := hJ.nonempty_equiv
     obtain ⟨φ⟩ := h.nonempty_equiv
     have hO : (classicalInvolutionOddCore (I.subgroupOf Y)).map e.toMonoidHom =
@@ -698,7 +653,7 @@ theorem triangle_isClassicalMember3In {J₁ J₂ J₃ : Subgroup G} {z₁ z₂ z
   obtain ⟨hcomm, hsq, hA₁, hA₂, hA₃⟩ := triangleAxis_data
     (isCentralInvolution_of_isClassicalMember3 h₁) (isCentralInvolution_of_isClassicalMember3 h₂)
     (isCentralInvolution_of_isClassicalMember3 h₃) e₁₂ e₁₃ e₂₃
-  have hA2 : IsPGroup 2 A := isPGroup_two_of_sq_eq_one fun x hx => hsq x (hA hx)
+  have hA2 : IsPGroup 2 A := isPGroup_two_of_sq fun x hx => hsq x (hA hx)
   have hz : ∀ z ∈ ({z₁, z₂, z₃} : Set G), ∀ a ∈ A, a * z = z * a :=
     fun z hz a ha => hcomm a (hA ha) z (Subgroup.subset_closure hz)
   exact ⟨isClassicalMember3In_centralizer_axis h₁ hA2 (hA.trans hA₁) (hz z₁ (by simp)),

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecA1011One
 public import CFSG.Quasithin.Background.InternalSecFF
 public import CFSG.Quasithin.Vol2.Ch10SecA1011ISec
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -43,7 +44,7 @@ theorem oneSec_of
   have hLV : L ≤ Subgroup.normalizer (fsuVM T L I : Set G) :=
     (le_fsuL0 T L).trans (fsuL0_le_normalizer_fsuVM T L I)
   have hLU : L ≤ Subgroup.normalizer (fsuUL T L I : Set G) :=
-    le_normalizer_commutator hLV Subgroup.le_normalizer
+    A5.le_normalizer_commutator hLV Subgroup.le_normalizer
   have hcomm := commutator_fsuUL_eq h37 h38 hyp hUI
   have hne : ⁅fsuUL T L I, L⁆ ≠ ⊥ := by
     rw [hcomm, hUI]
@@ -54,9 +55,9 @@ theorem oneSec_of
   have hcore := qtkeCore_of_cat hyp.fsu.nonabelian hyp.fsu.qtke
   have hS : SQTKGroup ↥(autOn L (fsuUL T L I)) :=
     InternalSec.sqtkGroup_autOn hLU
-      (InternalSec.sqtkGroup_of_localSQTK hcore.1 (pCoreOf_ne_bot_of_faithful hyp.fsu.faithful))
+      (InternalSec.sqtkGroup_of_localSQTK hcore.1 (Ch11.SecE.pCoreOf_ne_bot_of_faithful hyp.fsu.faithful))
       (hCU ▸ CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L)
-  exact ⟨hq.le.trans hq.stab, hq.faithful, hisec.b4Hyp hS, sec_sq_eq_one hisec.elem' ⊤ _,
+  exact ⟨hq.le.trans hq.stab, hq.faithful, hisec.b4Hyp hS, CGT.PushingUpLit.BHS.sec_sq_eq_one' hisec.elem' ⊤ _,
     ⟨autOnEquivQuotOf hLU hCU⟩, isSimpleGroup_of_not_normal h37 h38 hyp.fsu.simple
       hyp.fsu.nonabelian hyp.fsu.qtke hyp.fsu.faithful hyp.not_normal,
     isShapeGroup_of_shape701 (hshape G T L I hyp.fsu hyp.lt hyp.three)⟩

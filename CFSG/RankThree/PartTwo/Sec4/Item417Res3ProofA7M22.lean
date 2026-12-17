@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res3ProofInTools
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res3ProofSpor
 import CFSG.RankThree.PartTwo.Sec17.Item1721StepsProofK
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_4
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -168,7 +171,7 @@ theorem IsInnerInConf417.isHeisCentral_of_inverting (h : IsInnerInConf417 L A E 
   have hLC : L ⊓ Subgroup.centralizer (L : Set G) = Subgroup.zpowers c := by
     symm
     refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr ⟨hcL, hcC⟩) ?_
-    rw [CFSG.GroupTheory.inf_centralizer_eq_map_center,
+    rw [inf_centralizer_self_eq,
       Subgroup.card_map_of_injective L.subtype_injective, hZ, Nat.card_zpowers, hc3]
   obtain ⟨v, hv1, hv2⟩ : ∃ v : A → L, (∀ a : A, ∀ x ∈ L,
       (a : G) * x * (a : G)⁻¹ = (v a : G) * x * (v a : G)⁻¹) ∧
@@ -374,7 +377,7 @@ theorem IsInnerInConf417.isHeisCentral_of_inverting (h : IsInnerInConf417 L A E 
   have hcardAL : Nat.card (A ⊔ L : Subgroup G) * Nat.card (A ⊓ L : Subgroup G) =
       Nat.card A * Nat.card L := by
     have : ((L.subgroupOf (A ⊔ L))).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer hAN
-    have h1 := card_sup_mul_card_inf_of_normal (A.subgroupOf (A ⊔ L)) (L.subgroupOf (A ⊔ L))
+    have h1 := card_sup_mul_card_inf_of_normal' (A.subgroupOf (A ⊔ L)) (L.subgroupOf (A ⊔ L))
     rw [← Subgroup.subgroupOf_sup le_sup_left le_sup_right, Subgroup.subgroupOf_self,
       Subgroup.card_top, ← inf_subgroupOf,
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe (inf_le_left.trans le_sup_left)).toEquiv,
@@ -480,7 +483,7 @@ theorem item417InA7M22_holds
     have ht := CFSG.RankThree.Asc83Table.M22.table (L := NativeSporadic.M22) ⟨eX⟩
     have hm := hconf.eq_three_of_pRank_le_two e ht.2.1.le
     have hS27 : ¬ 27 ∣ Nat.card (L ⧸ Subgroup.center L) := by
-      rw [Nat.card_congr e.toEquiv, Census.card_m22_eq]
+      rw [Nat.card_congr e.toEquiv, CFSG.Sporadic.Mathieu.card_M22]
       decide
     have hH := hconf.isHeisCentral_of_inverting hZ hm hS27 fun P hP9 => by
       obtain ⟨g, -, hg⟩ := Sec17.Proof1721.ks1721Invert_m22 ⟨e⟩ hP9

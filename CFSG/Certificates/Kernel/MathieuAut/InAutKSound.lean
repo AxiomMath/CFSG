@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.Kernel.MathieuAut.InAutK
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -73,20 +74,6 @@ theorem getElem!_set!_self (b : Array ℕ) {i : ℕ} (v : ℕ) (h : i < b.size) 
   rw [Array.set!_eq_setIfInBounds, getElem!_pos _ i (by simpa using h),
     Array.getElem_setIfInBounds h, ite_eq_left rfl]
 
-theorem size_foldl_set (f : ℕ → ℕ) : ∀ (L : List ℕ) (b : Array ℕ),
-    (L.foldl (fun b i => b.set! (f i) i) b).size = b.size
-  | [], _ => rfl
-  | x :: xs, b => by
-    rw [List.foldl_cons, size_foldl_set f xs, Array.size_set!]
-
-theorem foldl_set_of_forall_ne (f : ℕ → ℕ) (k : ℕ) : ∀ (L : List ℕ) (b : Array ℕ),
-    (∀ j ∈ L, f j ≠ k) → (L.foldl (fun b i => b.set! (f i) i) b)[k]! = b[k]!
-  | [], _, _ => rfl
-  | x :: xs, b, h => by
-    rw [List.foldl_cons,
-      foldl_set_of_forall_ne f k xs _ fun j hj => h j (List.mem_cons_of_mem x hj)]
-    exact getElem!_set!_ne b x (h x List.mem_cons_self)
-
 theorem foldl_set_self (f : ℕ → ℕ) : ∀ (L : List ℕ) (b : Array ℕ),
     (∀ i ∈ L, f i < b.size) → (∀ i ∈ L, ∀ j ∈ L, f i = f j → i = j) →
     ∀ i ∈ L, (L.foldl (fun b i => b.set! (f i) i) b)[f i]! = i
@@ -100,7 +87,7 @@ theorem foldl_set_self (f : ℕ → ℕ) : ∀ (L : List ℕ) (b : Array ℕ),
       exact hlt j (List.mem_cons_of_mem x hj)
     · have hix : i = x := by simpa [hxs] using hi
       subst hix
-      rw [foldl_set_of_forall_ne f (f i) xs _ fun j hj e =>
+      rw [fold_other f (f i) xs _ fun j hj e =>
         hxs (by rwa [← hinj j (List.mem_cons_of_mem i hj) i List.mem_cons_self e])]
       exact getElem!_set!_self b i (hlt i List.mem_cons_self)
 

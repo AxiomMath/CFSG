@@ -12,9 +12,6 @@ namespace CertificateChecks.KernelCo2
 
 open CFSG.KC CFSG.KC.Loop CFSG.KC.LceS
 
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem beq_join (f : List Nat → Nat → Nat)
     (hf : ∀ l1 l2 x, f (List.append l1 l2) x = f l2 (f l1 x)) (l1 l2 : List Nat) (x y z : Nat)
     (h1 : Nat.beq (f l1 x) y = true) (h2 : Nat.beq (f l2 y) z = true) :
@@ -29,7 +26,7 @@ theorem runFacts_append (blk WT : Nat → Nat) (INV nC L : Nat) :
   | C :: l1, l2, x => by
     change strictN (runChunk blk WT INV nC L C x) (runFacts blk WT INV nC L (List.append l1 l2)) =
       runFacts blk WT INV nC L l2 (strictN (runChunk blk WT INV nC L C x) (runFacts blk WT INV nC L l1))
-    rw [strictN_eq, strictN_eq, runFacts_append blk WT INV nC L l1 l2]
+    rw [CFSG.KS.Ord.strictN_eqO, CFSG.KS.Ord.strictN_eqO, runFacts_append blk WT INV nC L l1 l2]
 
 theorem runCover_append (blk LVs : Nat → Nat) (nf L : Nat) :
     ∀ l1 l2 x, runCover blk LVs nf L (List.append l1 l2) x =
@@ -38,7 +35,7 @@ theorem runCover_append (blk LVs : Nat → Nat) (nf L : Nat) :
   | C :: l1, l2, x => by
     change strictN (covChunk blk LVs nf L C x) (runCover blk LVs nf L (List.append l1 l2)) =
       runCover blk LVs nf L l2 (strictN (covChunk blk LVs nf L C x) (runCover blk LVs nf L l1))
-    rw [strictN_eq, strictN_eq, runCover_append blk LVs nf L l1 l2]
+    rw [CFSG.KS.Ord.strictN_eqO, CFSG.KS.Ord.strictN_eqO, runCover_append blk LVs nf L l1 l2]
 
 end CertificateChecks.KernelCo2
 

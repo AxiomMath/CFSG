@@ -2,13 +2,14 @@ module
 
 public import CFSG.Certificates.Kernel.MonsterPcFive.Coll
 public import CFSG.Certificates.Kernel.BabyMonster.PcFive.Cover
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.KC.MonPcFive
 
 open CFSG.Monster.B.Pinned Subgroup
-open CFSG.KC.BM.PcFive (bcomm_of_swap bcomm_of_swap' pow_mod_five)
+open CFSG.KC.BM.PcFive (bcomm_of_swap bcomm_of_swap')
 
 @[expose] def Mz : Matrix (Fin 6) (Fin 6) (ZMod 5) :=
   !![0, 3, 0, 0, 0, 0; 2, 0, 4, 0, 2, 2; 0, 1, 0, 0, 1, 2; 0, 0, 0, 0, 0, 3; 0, 3, 4, 0, 0, 0;

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.SL2KDescent
 public import CFSG.RankThree.GF2n.Stroth80.Sec34Inputs
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 

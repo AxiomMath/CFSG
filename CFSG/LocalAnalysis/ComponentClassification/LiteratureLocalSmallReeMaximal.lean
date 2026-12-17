@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalSmallReeCosetPoints
 public import CFSG.Walter.Ree.Model.Fusion
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.StrongEmbeddingOddCore
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -56,7 +59,7 @@ theorem isConj_of_orderOf_eq_two {G : Type*} [Group G] [Finite G] {r : ℕ} (hr 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hfac : (Nat.card G).factorization 2 = 1 := by
     rw [hG, Nat.factorization_mul (by norm_num) (by rintro rfl; exact (Nat.not_odd_zero hr)),
-      Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_two,
+      add_apply, Nat.Prime.factorization_self Nat.prime_two,
       Nat.factorization_eq_zero_of_not_dvd (fun h => (Nat.not_even_iff_odd.mpr hr)
         (even_iff_two_dvd.mpr h))]
   have hx2 : IsPGroup 2 (Subgroup.zpowers x) :=
@@ -111,10 +114,6 @@ theorem eq_of_cube_add_one_mul_sub_one_eq {x y : ℕ} (hx : 1 ≤ x) (hy : 1 ≤
     have h2 : y - 1 < x - 1 := by omega
     have := Nat.mul_lt_mul'' h1 h2
     omega
-
-theorem three_pow_odd_mod_eight (a : ℕ) : 3 ^ (2 * a + 1) % 8 = 3 := by
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
 
 variable {a : ℕ} {K : Type} [Field K] [Finite K] [CharP K ReeTag.G2.prime]
 
@@ -233,16 +232,6 @@ theorem fixed_subset_orbit {M : Subgroup (ReeTag.G2.reeGamma K a)}
     rw [mul_smul, oppPt, basePt, MulAction.Quotient.smul_mk, smul_eq_mul, mul_one]
 
 end Orbit
-
-theorem isMulCommutative_of_sq_eq_one {G : Type*} [Group G] (h : ∀ g : G, g ^ 2 = 1) :
-    IsMulCommutative G := by
-  refine isMulCommutative_iff.mpr fun x y => ?_
-  have hx : x⁻¹ = x := inv_eq_of_mul_eq_one_right (by rw [← sq, h])
-  have hy : y⁻¹ = y := inv_eq_of_mul_eq_one_right (by rw [← sq, h])
-  have hxy : (x * y)⁻¹ = x * y := inv_eq_of_mul_eq_one_right (by rw [← sq, h])
-  calc x * y = (x * y)⁻¹ := hxy.symm
-    _ = y⁻¹ * x⁻¹ := mul_inv_rev x y
-    _ = y * x := by rw [hx, hy]
 
 theorem orbit_size_cases {a q d j k m : ℕ} (ha : 1 ≤ a) (hq : q = 3 ^ (2 * a + 1))
     (hDM : (q - 1) * 3 ^ j * d = m) (hkm : m = q * (q ^ 2 - 1) * k)
@@ -736,7 +725,7 @@ theorem eq_top_of_ncard_orbit (ha : 1 ≤ a) (hK : Nat.card K = 3 ^ (2 * a + 1))
   have hFM : J.F ≤ M := J.le_centralizer.trans hCM
   have habel : CFSG.Walter.HasAbelianSylowTwo M := by
     intro P
-    apply isMulCommutative_of_sq_eq_one
+    apply isMulCommutative_of_forall_sq_one
     intro x
     have hPΓ : IsPGroup 2 ((P : Subgroup M).map M.subtype) := P.isPGroup.map _
     have h1 := sq_eq_one_of_isPGroup_two hK hw₀ hPΓ ⟨(x : M), x.2, rfl⟩

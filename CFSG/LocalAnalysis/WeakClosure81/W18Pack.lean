@@ -14,11 +14,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem mem_normalizer_iff_cj_eq {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
-    {g : LGL 2 W} {A : Subgroup (LGL 2 W)} :
-    g ∈ Subgroup.normalizer (A : Set (LGL 2 W)) ↔ cj g A = A :=
-  Subgroup.mem_normalizer_iff_map_conj_eq
-
 namespace Ctx188
 
 variable {D : Data G} {V₀ V H : Subgroup G} {i j : ℕ}
@@ -178,7 +173,7 @@ theorem assumption131 (x : Ctx188 D V₀ V H i j) (M : ModDataE H (eOmegaZ H D.T
     · rintro ⟨hrG, hrS⟩
       obtain ⟨y, hyH, rfl⟩ := M.mem_img.1 hrG
       refine ⟨M.mem_img.2 ⟨y, y.2, rfl⟩, ?_⟩
-      apply mem_normalizer_iff_cj_eq.mpr
+      apply kpack_mem_normalizer_iff_cj_eq.mpr
       rw [M.img_conj (A := vInH V H g) inf_le_right y, ← vInH_mul g (H.inv_mem y.2)]
       rw [M.conjSub_sp (conjSubgroup V₀ g) y, conjSubgroup_conjSubgroup] at hrS
       have hspg_ne : M.sp (conjSubgroup V₀ g) ≠ ⊥ := by

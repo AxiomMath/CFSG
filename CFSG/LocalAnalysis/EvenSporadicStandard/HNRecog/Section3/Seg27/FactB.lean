@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Seg27.Per
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Seg27.Tools
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Seg27.Six
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -160,7 +161,7 @@ theorem seg27_six_of_A5 {X : Subgroup (Equiv.Perm (Fin 8))}
               rw [hXs_eq_Xr, inf_idem]
             rw [hT_eq, hXr10]
             norm_num
-          · have hprod := seg27_card_mul_card_le (A := Xr) (B := Xs) (C := X)
+          · have hprod := gzNo_card_mul_le (A := Xr) (B := Xs) (Z := X)
               hXr_le hXs_le
             change Nat.card Xr * Nat.card Xs ≤ Nat.card X * Nat.card T at hprod
             rw [hXr10, hXs10, hcardX] at hprod

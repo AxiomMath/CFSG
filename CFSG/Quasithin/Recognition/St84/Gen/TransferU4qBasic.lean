@@ -9,6 +9,8 @@ import CFSG.Quasithin.Recognition.St84.Gen.TransferEdgeHyp
 import CFSG.Quasithin.Recognition.St84.Gen.TreeLLBase
 import CFSG.Quasithin.Recognition.St84.Gen.L2SectionHall
 import CFSG.Quasithin.Recognition.St84.Gen.L2RankOne
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Quasithin.Recognition.St84.Gen.TreeSLB
 
 public section
 
@@ -98,7 +100,7 @@ theorem f112ll_u4q_exists_torus_left (hF : F112HypW L1 L2 S) (hm : 2 ≤ m) (hn 
     U4qLocalData.exists_torus (f := f) hf hH hd hcardT
   have hodd : Odd (Nat.card J) := by
     rw [hJcard, show (4 : ℕ) ^ f = 2 ^ (2 * f) by rw [pow_mul]; norm_num]
-    exact odd_two_pow_sub_one (by omega)
+    exact odd_two_pow_sub_one' (by omega)
   refine ⟨J, hJB, hodd, ?_, ?_⟩
   · intro j hj l hl
     have h := hJconj j hj l hl
@@ -108,23 +110,6 @@ theorem f112ll_u4q_exists_torus_left (hF : F112HypW L1 L2 S) (hm : 2 ≤ m) (hn 
       (L2 := oTwoPrime (f112saP2' L1 L2 S)) (S := S ⊓ f112saK L1 L2 S) (H₀ := J)
       hH hd hcardT ⟨hJB, hJcomm, hJcard, hJconj⟩ hf
     rwa [pCoreOf_oTwoPrime] at h
-
-omit [Finite H] in
-private theorem u4q_conj_mem_centerOf {Q : Subgroup H} {g z : H}
-    (hg : g ∈ Subgroup.normalizer (Q : Set H)) (hz : z ∈ centerOf Q) :
-    g * z * g⁻¹ ∈ centerOf Q := by
-  refine ⟨(Subgroup.mem_normalizer_iff.mp hg z).mp hz.1, ?_⟩
-  change g * z * g⁻¹ ∈ Subgroup.centralizer (Q : Set H)
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  have hy' : g⁻¹ * y * g ∈ Q := by
-    have h : g * (g⁻¹ * y * g) * g⁻¹ = y := by group
-    exact (Subgroup.mem_normalizer_iff.mp hg (g⁻¹ * y * g)).mpr (by rw [h]; exact hy)
-  have h1 : (g⁻¹ * y * g) * z = z * (g⁻¹ * y * g) :=
-    Subgroup.mem_centralizer_iff.mp hz.2 _ hy'
-  calc y * (g * z * g⁻¹) = g * ((g⁻¹ * y * g) * z) * g⁻¹ := by group
-    _ = g * (z * (g⁻¹ * y * g)) * g⁻¹ := by rw [h1]
-    _ = (g * z * g⁻¹) * y := by group
 
 private theorem u4q_torus_le_normalizer {L1 L2 S D : Subgroup H} {n : ℕ}
     (hF : F112HypW L1 L2 S) (hn : 2 ≤ n) (h2 : IsL2Quot n (oTwoQuot ↥L2))
@@ -136,7 +121,7 @@ private theorem u4q_torus_le_normalizer {L1 L2 S D : Subgroup H} {n : ℕ}
   have hDB : D ≤ bigB L1 L2 S := hDX2.trans (f112sa_X2_le_bigB L1 L2 S)
   have hDLβ : D ≤ oTwoPrime (f112saP2' L1 L2 S) :=
     (hDX2.trans (f112sa_X2_le_oTwoRes L1 L2 S)).trans
-      (f112sa_oTwoRes_le_oTwoPrime_P2'_of_isL2Quot hn h2)
+      (f112sl_oTwoRes_le_oTwoPrime_P2' hn h2)
   have hDNP1' : D ≤ Subgroup.normalizer (f112saP1' L1 L2 S : Set H) :=
     hDB.trans ((le_sup_right : bigB L1 L2 S ≤ f112P1 L1 L2 S).trans
       (f112sa_P1_le_normalizer_P1' hF))
@@ -293,7 +278,7 @@ private theorem u4q_unitsHom_eq_one_mem_pCoreOf {L1 L2 S D : Subgroup H} {f : �
     have hv : (d : H) ^ 2 = ((d ^ 2 : ↥D) : H) := by
       rw [pow_two, pow_two, Subgroup.coe_mul]
     exact hv ▸ hmem
-  have hoddD : Odd (2 ^ (2 * f) - 1) := odd_two_pow_sub_one (by omega)
+  have hoddD : Odd (2 ^ (2 * f) - 1) := odd_two_pow_sub_one' (by omega)
   have hoddDcard : Odd (Nat.card ↥D) := by rwa [hDcard]
   have hodd : Odd (orderOf d) := Odd.of_dvd_nat hoddDcard (orderOf_dvd_natCard d)
   obtain ⟨k, hk⟩ := hodd
@@ -323,7 +308,7 @@ private theorem u4q_unitsHom_injective {L1 L2 S D : Subgroup H} {f : ℕ} {K : T
   rw [injective_iff_map_eq_one]
   intro d hd1
   have hdQβ := u4q_unitsHom_eq_one_mem_pCoreOf hDLβ hAf10 hDcard hf hΦval hd1
-  have hoddD : Odd (2 ^ (2 * f) - 1) := odd_two_pow_sub_one (by omega)
+  have hoddD : Odd (2 ^ (2 * f) - 1) := odd_two_pow_sub_one' (by omega)
   have hDQβ : D ⊓ pCoreOf 2 (oTwoPrime (f112saP2' L1 L2 S)) = ⊥ := by
     refine (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard ?_))
     obtain ⟨j, hj⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I114Cent
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -167,7 +168,7 @@ theorem card_ms_eq [Finite Y] {K : Subgroup Y} {x y : Y} (hKK₂ : ElemCommute K
     rw [Subgroup.mem_bot, ← hj]
     rw [← hj] at hcC
     exact zpow_eq_one_of_cent hy₁3 (cj x K) hnc₁ hcC
-  have h1 := card_sup_mul_card_inf_of_le_normalizer (A := Subgroup.zpowers (x * y * x⁻¹))
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := Subgroup.zpowers (x * y * x⁻¹))
     (B := Subgroup.zpowers ((x * x) * y * (x * x)⁻¹)) (commutes_normalizer hzz)
   rw [hinter, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, hy₁3, hy₂3] at h1
   omega
@@ -196,7 +197,7 @@ theorem card_E_eq [Finite Y] {K : Subgroup Y} {x y : Y} (hyK : y ∈ K)
     rw [Subgroup.mem_bot, ← hj]
     rw [← hj] at hcK
     exact zpow_eq_one_of_cent hy3 K hnc hcK
-  have h1 := card_sup_mul_card_inf_of_le_normalizer (A := Subgroup.zpowers y)
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := Subgroup.zpowers y)
     (B := Subgroup.zpowers (x * y * x⁻¹) ⊔ Subgroup.zpowers ((x * x) * y * (x * x)⁻¹))
     (commutes_normalizer hzM)
   rw [hinter, Subgroup.card_bot, mul_one, Nat.card_zpowers, hy3,

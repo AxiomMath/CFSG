@@ -5,6 +5,9 @@ import CFSG.RankThree.PartTwo.Sec14.Wales1411WHJInner
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
 import CFSG.RankThree.PartTwo.Sec17.Item1722ProofHJ
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -270,7 +273,7 @@ theorem exists_commute_three_of_j2 (h415 : Sec4.Item4_15) {G : Type} [Group G] [
       have h := Subgroup.card_le_of_le hle
       rw [h27, hcardZ] at h
       norm_num at h
-    obtain ⟨y, hyP, hyd⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+    obtain ⟨y, hyP, hyd⟩ := not_le_iff_exists_mem_notMem.mp hnle
     have hy1 : y ≠ 1 := fun h => hyd (h ▸ one_mem _)
     exact ⟨y, hord y hyP hy1, hdc y hyP, hyd⟩
   · push Not at hdc
@@ -311,39 +314,6 @@ theorem exists_not_commute_of_j2 (h415 : Sec4.Item4_15) {G : Type} [Group G] [Fi
   norm_num at hZ
 
 end J2
-
-theorem conj_injective_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (hnc : ∃ x y : G, x * y ≠ y * x) : Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [← MonoidHom.ker_eq_bot_iff]
-  rcases Subgroup.Normal.eq_bot_or_eq_top (MulAut.conj : G →* MulAut G).ker with h | h
-  · exact h
-  · exfalso
-    obtain ⟨x, y, hxy⟩ := hnc
-    have hx : x ∈ (MulAut.conj : G →* MulAut G).ker := h ▸ Subgroup.mem_top x
-    have h1 := congrArg (fun α : MulAut G => α y) (MonoidHom.mem_ker.mp hx)
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-    apply hxy
-    calc x * y = x * y * x⁻¹ * x := by group
-      _ = y * x := by rw [h1]
-
-theorem conj_injective_of_mulEquiv {X G : Type*} [Group X] [Group G] (φ : X ≃* G)
-    (h : Function.Injective (MulAut.conj : G →* MulAut G)) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  intro x y hxy
-  apply φ.injective
-  apply h
-  ext g
-  have := congrArg (fun α : MulAut X => φ (α (φ.symm g))) hxy
-  simpa [MulAut.conj_apply] using this
-
-theorem mem_range_conj_of_mulEquiv {X G : Type*} [Group X] [Group G] (φ : X ≃* G)
-    (h : ∀ β : MulAut G, β ^ 3 = 1 → β ∈ (MulAut.conj : G →* MulAut G).range)
-    (α : MulAut X) (hα : α ^ 3 = 1) : α ∈ (MulAut.conj : X →* MulAut X).range := by
-  obtain ⟨g, hg⟩ := h (MulAut.congr φ α) (by rw [← map_pow, hα, map_one])
-  refine ⟨φ.symm g, ?_⟩
-  ext x
-  have := congrArg (fun β : MulAut G => φ.symm (β (φ x))) hg
-  simpa [MulAut.congr_apply, MulAut.conj_apply] using this
 
 theorem a5_facts :
     Function.Injective (MulAut.conj : alternatingGroup (Fin 5) →* MulAut _) ∧

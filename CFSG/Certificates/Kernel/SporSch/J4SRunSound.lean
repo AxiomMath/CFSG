@@ -73,7 +73,7 @@ theorem pow_enc (_hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {X : Array Nat}
       refine ⟨O.mul Q X, (mul_enc _hK hW _hX).1, ?_, ?_⟩
       · rw [(mul_enc _hK hW _hX).2, hE]
         change _ = strictN (powJ c rm one (encN X) e) (fun a => mulJ c rm a (encN X))
-        rw [strictN_eq]
+        rw [Ord.strictN_eqO]
       · rw [Sp.toMat_mul hW.1 _hX.1, hM, pow_succ]
   obtain ⟨Q, hW, hE, hM⟩ := hQ e
   have hP := pow_wf _hK e _hX
@@ -159,3 +159,24 @@ theorem runPK_ok : ∀ (p : List Instr) {R : Array Pair} {regs : List Nat}, RegO
 end CFSG.KS.SporSch.J4B
 
 end
+
+namespace CFSG.KS.SporSch.J4E.PowPf
+open CFSG.KC.J4Q
+open CFSG.KS.SporSch.J4B
+open CFSG.Sporadic.J4Schreier
+open CFSG.SectionRank.Native
+open CFSG.Sporadic.SmallF2.Native
+variable {c : Nat} {rm : Nat} {one : Nat} {pad : Nat} {t0 : Nat} {t1 : Nat} {t2 : Nat} {t3 : Nat} {t4 : Nat} {t5 : Nat} {t6 : Nat}
+
+public theorem pow_one_sound' (hK : Consts c rm one pad t0 t1 t2 t3 t4 t5 t6) {X : Array Nat}
+    (hX : WfN X) {e : Nat} (h : Nat.beq (powJ c rm one (encN X) e) one = true) :
+    O.eq (O.pow X e) O.one = true := by
+  have m := pow_enc hK hX e
+  have i := J4B.id_enc hK
+  have e' : O.pow X e = idRows 112 :=
+    enc_inj m.1 i.1 (by rw [m.2, i.2]; exact Nat.eq_of_beq_eq_true h)
+  change (O.pow X e == idRows 112) = true
+  rw [e']
+  exact beq_self_eq_true _
+
+end CFSG.KS.SporSch.J4E.PowPf

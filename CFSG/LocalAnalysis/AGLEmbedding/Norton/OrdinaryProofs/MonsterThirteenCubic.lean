@@ -66,7 +66,7 @@ theorem monsterBetaData_of_thirteen_cubic :
   have :IsSimpleGroup (CFSG.Blueprint.NativeSporadic.Carrier .M) := carrier_M_simple
   obtain ⟨ε⟩ := CFSG.RankThree.PartOne.SPOR.mulEquiv_Gmat_of_simple
     (T := CFSG.Blueprint.NativeSporadic.Carrier .M) (MulEquiv.refl _)
-  exact monsterBetaData_of_monster13 CFSG.Open.Thm.monster_y443_derived_card
+  exact monsterBetaData_of_monster13 CFSG.Milestones.fam_m_finiteness
       (Or.inl (hasNoncommPair_thirteen_of_mulEquiv_Gmat ε))
 
 end CFSG.AGLEmbedding.Norton.OrdinaryProofs

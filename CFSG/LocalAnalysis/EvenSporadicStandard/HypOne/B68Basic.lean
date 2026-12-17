@@ -2,6 +2,9 @@ module
 
 public import CFSG.Monster.Existence.StdOdd.Cert.Base
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.BRowComponent
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -12,21 +15,6 @@ open Subgroup
 section Odd
 
 variable {G : Type*} [Group G]
-
-theorem mem_of_odd_orderOf_of_index_eq_two {K : Subgroup G} (hK : K.index = 2) {y : G}
-    (hodd : Odd (orderOf y)) : y ∈ K := by
-  have : K.Normal := Subgroup.normal_of_index_eq_two hK
-  have h2 : ((y : G) : G ⧸ K) ^ 2 = 1 := by
-    have := pow_card_eq_one' (G := G ⧸ K) (x := ((y : G) : G ⧸ K))
-    rwa [show Nat.card (G ⧸ K) = 2 by rw [← Subgroup.index_eq_card]; exact hK] at this
-  obtain ⟨k, hk⟩ := hodd
-  have h1 : ((y : G) : G ⧸ K) ^ (2 * k + 1) = 1 := by
-    rw [← QuotientGroup.mk_pow, ← hk, pow_orderOf_eq_one, QuotientGroup.mk_one]
-  have h3 : ((y : G) : G ⧸ K) = 1 := by
-    calc ((y : G) : G ⧸ K) = ((y : G) : G ⧸ K) ^ (2 * k + 1) := by
-          rw [pow_succ, pow_mul, h2, one_pow, one_mul]
-      _ = 1 := h1
-  exact (QuotientGroup.eq_one_iff y).1 h3
 
 theorem mem_of_odd_orderOf_of_card {H K : Subgroup G} [Finite G] (hKH : K ≤ H)
     (hcard : Nat.card H = 2 * Nat.card K) {x : G} (hxH : x ∈ H) (hodd : Odd (orderOf x)) :
@@ -39,7 +27,7 @@ theorem mem_of_odd_orderOf_of_card {H K : Subgroup G} [Finite G] (hKH : K ≤ H)
     exact Nat.eq_of_mul_eq_mul_right hpos h
   have h1 : (K.subgroupOf H).index = 2 := hrel
   have h2 : (⟨x, hxH⟩ : H) ∈ K.subgroupOf H := by
-    refine mem_of_odd_orderOf_of_index_eq_two h1 ?_
+    refine mem_of_odd_of_index_two h1 ?_
     rwa [Subgroup.orderOf_mk]
   exact h2
 
@@ -84,9 +72,6 @@ theorem ncard_le_four_of_pow_four [Finite G] {T : Subgroup G} {x : G} (hxT : x �
     Nat.card_coe_set_eq] at hcard
   omega
 
-theorem orderOf_conj_eq (y g : G) : orderOf (g * y * g⁻¹) = orderOf y := by
-  simpa using CFSG.Monster.Existence.StdOdd.Cert.orderOf_inv_mul_mul y g⁻¹
-
 end Cap
 
 section Orbit
@@ -98,7 +83,7 @@ theorem card_inf_centralizer_mul_ncard_of_orbit {G : Type} [Group G] (H : Subgro
     ext y
     exact ⟨fun ⟨h, hh, hy⟩ => hy ▸ hst h hh, fun hy => htr y hy⟩
   rw [← horb]
-  exact CFSG.EvenSporadicStandard.Solomon78.card_inf_centralizer_mul_ncard_conj H s
+  exact card_inf_centralizer_mul_ncard_conj H s
 
 end Orbit
 
@@ -109,7 +94,7 @@ variable {G : Type*} [Group G]
 theorem exists_conj_commute_of_prime [Finite G] {p : ℕ} [Fact p.Prime]
     (hp2 : ¬ p ^ 2 ∣ Nat.card G) {x y : G} (hx : orderOf x = p) (hy : orderOf y = p) {z : G}
     (hz : Commute y z) : ∃ g : G, Commute x (g⁻¹ * z * g) := by
-  obtain ⟨S, hS⟩ := CFSG.Monster.Existence.StdOdd.Cert.exists_sylow_eq_of_card_eq_prime hp2
+  obtain ⟨S, hS⟩ := exists_sylow_eq hp2
     (zpowers x) (by rw [Nat.card_zpowers, hx])
   have hyp : IsPGroup p (zpowers y) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hy, pow_one])
@@ -117,7 +102,7 @@ theorem exists_conj_commute_of_prime [Finite G] {p : ℕ} [Fact p.Prime]
   rw [hS] at hg
   have hord : orderOf (g⁻¹ * y * g) = orderOf x := by
     rw [CFSG.Monster.Existence.StdOdd.Cert.orderOf_inv_mul_mul, hx, hy]
-  have hcent := CFSG.Monster.Existence.StdOdd.Cert.centralizer_singleton_eq_of_mem_zpowers hg hord
+  have hcent := centralizer_singleton_eq_of_mem_zpowers hg hord
   refine ⟨g, ?_⟩
   have hzz : (g⁻¹ * z * g) ∈ centralizer ({g⁻¹ * y * g} : Set G) := by
     rw [mem_centralizer_singleton_iff]
@@ -137,7 +122,7 @@ theorem card_centralizer_le_of_cover {E T : Type*} [Group E] [Finite E] [Group T
     (e : K ⧸ Z.subgroupOf K ≃* T)
     (hT : ∀ y : T, orderOf y = 17 → Nat.card (centralizer ({y} : Set T)) ≤ 17) {y : E}
     (hy : orderOf y = 17) : Nat.card (centralizer ({y} : Set E)) ≤ 68 := by
-  have hyK : y ∈ K := mem_of_odd_orderOf_of_index_eq_two hK (by rw [hy]; decide)
+  have hyK : y ∈ K := mem_of_odd_of_index_two hK (by rw [hy]; decide)
   let y₀ : K := ⟨y, hyK⟩
   have hy₀ : orderOf y₀ = 17 := by rw [← hy]; exact Subgroup.orderOf_mk _ _
   let π : K →* T := e.toMonoidHom.comp (QuotientGroup.mk' (Z.subgroupOf K))

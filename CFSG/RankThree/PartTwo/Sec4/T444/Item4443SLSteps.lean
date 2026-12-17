@@ -12,6 +12,10 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.L34Shape
 public import CFSG.RankThree.PartTwo.Sec4.T444.Step451
 import CFSG.Fischer.Classification.Recognition.PSU6
 import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
 
 public section
 
@@ -44,7 +48,7 @@ theorem Ctx4443.commutator_A_eq_general {A M H : Subgroup G} {s : G} (h : Ctx444
   have hIp : Group.IsPerfect I :=
     isPerfect_iff.mpr (Sec18.commutator_inSubgroup_perfectResidual H)
   have hAH : A ≤ H := Sec18.le_of_mem_scriptH₀ h.mem_scriptH₀
-  have hHI : H ≤ normalizer (I : Set G) := Sec18.le_normalizer_inSubgroup_perfectResidual H
+  have hHI : H ≤ normalizer (I : Set G) := Sec6.le_normalizer_residual H
   by_contra hne
   have hcen := forall_mem_pCoreOf_of_commutator_ne hIp (Ctx4443.isQuasisimple_quotient h)
     (hAH.trans hHI) hne
@@ -73,7 +77,7 @@ theorem Ctx4443.commutator_A_eq_general {A M H : Subgroup G} {s : G} (h : Ctx444
       Subtype.ext (by simpa using congrArg Subtype.val he)
     have h3 : (q (φ ⟨a, hAH ha⟩)) ^ (3 ^ e) = 1 := by
       rw [← map_pow, ← map_pow, he', map_one, map_one]
-    have h1 := KFacts.KS18.eq_one_of_pow_two_of_pow_three (hq2 _) h3
+    have h1 := Quasithin.He9.WrH.eq_one_of_pow_two_three (hq2 _) h3
     rwa [hq, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
   have hTP : CFSG.Open.pCoreOf 2 I ≤ CFSG.Open.pCoreOf 2 H := by
     have := CFSG.LieType.BorelTits.pCore_characteristic (G := I) 2
@@ -81,14 +85,14 @@ theorem Ctx4443.commutator_A_eq_general {A M H : Subgroup G} {s : G} (h : Ctx444
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 I).trans (map_subtype_le _)) ?_
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 I)
     exact hHI.trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (CFSG.Open.pCore 2 I))
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map (CFSG.Open.pCore 2 I))
   set R := CFSG.perfectResidual H with hR
   have hAc : ∀ (a : G) (ha : a ∈ A), ∀ r ∈ R,
       φ ⟨a, hAH ha⟩ * φ r = φ r * φ ⟨a, hAH ha⟩ := by
     intro a ha r hr
     have h1 := hTP (hcen a ha (r : G) ⟨r, hr, rfl⟩)
     have h2 : (⟨a, hAH ha⟩ * r * (⟨a, hAH ha⟩ : H)⁻¹ * r⁻¹ : H) ∈ P := by
-      rw [Sec18.mem_pCore_iff_mem_pCoreOf]
+      rw [Sec15.Push153.mem_pCore_iff_mem_pCoreOf]
       simpa using h1
     have h3 : φ (⟨a, hAH ha⟩ * r * (⟨a, hAH ha⟩ : H)⁻¹ * r⁻¹) = 1 :=
       (QuotientGroup.eq_one_iff _).mpr h2
@@ -110,9 +114,9 @@ theorem Ctx4443.commutator_A_eq_general {A M H : Subgroup G} {s : G} (h : Ctx444
     have hinf : A.subgroupOf H ⊓ φ.ker = ⊥ := by
       rw [hφ, QuotientGroup.ker_mk']
       exact inf_eq_bot_of_isPGroup_of_not_dvd Nat.prime_three hAp
-        (not_three_dvd_card_of_isPGroup_two CFSG.pCore_isPGroup)
+        (not_three_dvd_of_isPGroup_two CFSG.pCore_isPGroup)
     rw [hAb, Nat.card_congr (subgroupOfEquivOfLe hAbX).toEquiv,
-      card_map_eq_of_inf_ker_eq_bot _ hinf, Nat.card_congr (subgroupOfEquivOfLe hAH).toEquiv,
+      LocalAnalysis.UniquenessCase.PartTwo.card_map_eq_of_inf_ker_eq_bot _ hinf, Nat.card_congr (subgroupOfEquivOfLe hAH).toEquiv,
       h.ctx444.isE27.2]
   have hAbcomm : ∀ x ∈ Ab, ∀ y ∈ Ab, x * y = y * x := by
     intro x hx y hy
@@ -173,7 +177,7 @@ theorem Ctx4443.commutator_A_eq_general {A M H : Subgroup G} {s : G} (h : Ctx444
     exact absurd h1 (by decide)
   ·
     have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) (GaloisField 2 2)) :=
-      CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+      ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
     have hVp : ⁅V, V⁆ = V := isPerfect_iff.mp
       (Group.IsPerfect.ofSurjective (f := eV.symm.toMonoidHom) eV.symm.surjective)
     have hAbU : Ab ≤ U := by

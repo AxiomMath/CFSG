@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA4
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA6UWittNorm
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -67,7 +68,7 @@ theorem KD264Y1KerU6_of_witt
       GaloisField p (2 * f)) 3 := by
     simpa using hζ
   exact kerConcl_unitary6_of_witt hU (bar_eq_of_cube_dvd hU hdiv) hζu hK4 (hW _ p f hU)
-    (isElemAbelian_map e hE) (by rw [Subgroup.card_map_of_injective e.injective, hc])
+    (isElemAbelian_three_map e hE) (by rw [Subgroup.card_map_of_injective e.injective, hc])
 
 theorem KD264Y1KerU6_holds : KD264Y1KerU6 :=
   KD264Y1KerU6_of_witt (fun _ _ _ _ h => WittEigen6_holds h)

@@ -13,10 +13,8 @@ public meta import Certificates.Data.CFSGNative.HS.Data
 public meta import Certificates.Data.CFSGNative.HS.SmallF2
 public meta import Certificates.Data.CFSGNative.PairSchreier.Core
 import all CFSG.Blueprint.NativeSporadic
-public import Certificates.Certificate2218
 public import CFSG.Sporadic.Schreier.PairHSFaithfulInputs
-public import Certificates.Certificate2221
-public import Certificates.Certificate3167
+import Certificates.Kernel.SporSch.Pair.HSFaith
 
 public noncomputable section
 
@@ -25,11 +23,6 @@ namespace CFSG.Sporadic.Schreier
 open CFSG.Certificates CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
   CFSG.Sporadic.Schreier.PairNative CFSG.Sporadic.J1 CFSG.Sporadic.J1.Native Matrix
   CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.Schreier.PairF2
-
-theorem hs_faithful_check :
-    hsFaithfulWith hsVectors hsStrongArrs CFSG.Sporadic.HS.Native.hsData.rowsA
-      CFSG.Sporadic.HS.Native.hsData.rowsB = true :=
-  Certificates.certificate2221
 
 @[expose] def hsBits : Array ℕ := hsVectors.map (bitsOfList 20)
 
@@ -44,7 +37,7 @@ theorem hs_faithful_parts :
     PairNative.strictInc hsBits.toList.mergeSort = true ∧
     mulRows 20 (invRowsF2 20 hsBasisRows) hsBasisRows = idRows 20 ∧
     mulRows 20 hsBasisRows (invRowsF2 20 hsBasisRows) = idRows 20 := by
-  have h := hs_faithful_check
+  have h := CertificateChecks.KernelSporSch.PHSFaith.facts
   unfold hsFaithfulWith at h
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨h1, h2⟩, h3⟩, h4⟩ := h
@@ -121,8 +114,6 @@ private theorem hsData_seedA :
 private theorem hsData_seedB :
     CFSG.Sporadic.HS.Native.hsData.seedB = Blueprint.NativeSporadic.HSSeed2 := rfl
 
-theorem hsBase : BaseFacts CFSG.Sporadic.HS.Native.hsData := CFSG.Sporadic.HS.hsFacts.toBaseFacts
-
 theorem mA_hsData : mA CFSG.Sporadic.HS.Native.hsData = hsA1 := by
   show Blueprint.NativeSporadic.decode 2 20 1 CFSG.Sporadic.HS.Native.hsData.seedA = _
   rw [hsData_seedA]
@@ -165,7 +156,7 @@ theorem hsMat_a : hsMat hsa = hsA1 := rfl
 theorem hsMat_b : hsMat hsb = hsA2 := rfl
 
 theorem hs_closure_ab : Subgroup.closure ({hsa, hsb} : Set hsJ) = ⊤ := by
-  have h := CFSG.Certificates.schreier_subtype_generators_generate
+  have h := Subgroup.closure_preimage_eq_top
     ({hsGA, hsGB} : Set (GL (Fin 20) (ZMod 2)))
   convert h using 2
   ext x
@@ -234,8 +225,8 @@ theorem hsC_mul_Q : hsC * hsQ = 1 := by
 
 @[expose] def hsCEquiv : (Fin 20 → ZMod 2) ≃ₗ[ZMod 2] (Fin 20 → ZMod 2) :=
   LinearEquiv.ofLinearMap (Matrix.toLin' hsC) (Matrix.toLin' hsQ)
-    (by rw [← Matrix.toLin'_mul, hsC_mul_Q, Matrix.toLin'_one])
-    (by rw [← Matrix.toLin'_mul, hsQ_mul_C, Matrix.toLin'_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hsC_mul_Q, Matrix.mulVecLin_one])
+    (by rw [Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hsQ_mul_C, Matrix.mulVecLin_one])
 
 @[expose] def hsBasis : Module.Basis (Fin 20) (ZMod 2) (Fin 20 → ZMod 2) :=
   (Pi.basisFun (ZMod 2) (Fin 20)).map hsCEquiv
@@ -243,7 +234,7 @@ theorem hsC_mul_Q : hsC * hsQ = 1 := by
 theorem hsBasis_apply (k : Fin 20) : hsBasis k = hsVec (hsBasisIdx.getD k 0) := by
   rw [hsBasis, Module.Basis.map_apply, Pi.basisFun_apply, ← hsC_col]
   show Matrix.toLin' hsC (Pi.single k 1) = _
-  rw [Matrix.toLin'_apply, mulVec_single_one]
+  rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, mulVec_single_one]
   rfl
 
 @[expose] def hsFam (i : Fin 3850) : Fin 20 → ZMod 2 := hsVec i

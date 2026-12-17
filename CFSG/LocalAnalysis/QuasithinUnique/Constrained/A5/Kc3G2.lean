@@ -16,7 +16,7 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.Blueprint CFSG.Blueprint
 theorem isoInv_g2ev (X Y : Type) [Group X] [Group Y] (e : X ≃* Y) (h : Kc3G2Ev X) :
     Kc3G2Ev Y :=
   let ⟨f, hf, hev, hm⟩ := h
-  ⟨f, hf, hev, chevalleyExceptionalModel_of_mulEquiv e hm⟩
+  ⟨f, hf, hev, SectionRank.QTK.chevalley_mulEquiv e hm⟩
 
 theorem g2_rt2
     (G : Type) [Group G] [Finite G] (K : Subgroup G) (h : Kc3G2Ev ↥K) :

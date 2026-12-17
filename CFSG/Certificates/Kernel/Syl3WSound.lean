@@ -3,6 +3,9 @@ module
 public import Certificates.Data.Kernel.Syl3W
 public import Certificates.Data.Claims1310uSyl3
 public import CFSG.Certificates.Kernel.Misc.ArrEnumUnpack
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -20,25 +23,6 @@ theorem getL_eq_getD {α : Type} (d : α) (L : List α) (i : ℕ) : getL d L i =
     cases i with
     | zero => rfl
     | succ i => exact ih i
-
-theorem allN_true {m : ℕ} {f : ℕ → Bool} (h : allN m f = true) {i : ℕ} (hi : i < m) :
-    f i = true :=
-  CFSG.KC.Misc.ArrEnum.allNP_iff.1 h i hi
-
-theorem anyN_true {m : ℕ} {f : ℕ → Bool} (h : anyN m f = true) : ∃ i < m, f i = true := by
-  rw [CFSG.KC.Misc.ArrEnum.anyNP_eq, List.any_eq_true] at h
-  obtain ⟨i, hi, h⟩ := h
-  exact ⟨i, List.mem_range.1 hi, h⟩
-
-theorem strictB_eq (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem bAnd_eq (a b : Bool) : bAnd(a, b) = (a && b) := by cases a <;> rfl
-
-theorem bIf_eq_true' (c t : Bool) : bIf(c, t, true) = (!c || t) := by cases c <;> rfl
-
-theorem notB_eq (a : Bool) : CFSG.KC.BalanceSC.notB a = !a := by cases a <;> rfl
-
-theorem nIf_eq (c : Bool) (t e : ℕ) : nIf(c, t, e) = if c then t else e := by cases c <;> rfl
 
 set_option exponentiation.threshold 512 in
 theorem ln_slot {P i e : ℕ} (he : e < 36) : ln (slot P i) e = ln P (36 * i + e) := by
@@ -79,7 +63,7 @@ theorem mulArr_of_prodOK {A B C : ℕ} (h : prodOK A B C = true) :
   intro e he
   have hr : e / 6 < 6 := by omega
   have hc : e % 6 < 6 := Nat.mod_lt _ (by norm_num)
-  have hrc := allN_true (allN_true h hr) hc
+  have hrc := Gen6125.Sound.allN_true (Gen6125.Sound.allN_true h hr) hc
   simp only [dotS, rowS, colS, Nat.add_eq, Nat.mul_eq, Nat.beq_eq] at hrc
   have he' : 6 * (e / 6) + e % 6 = e := Nat.div_add_mod e 6
   rw [he'] at hrc
@@ -112,7 +96,7 @@ theorem decM_of_chainK {LF : List ℕ} {ONE : ℕ} :
   | cons s w ih =>
     intro S h
     change bAnd(prodOK (getL 0 LF s) (getL 0 S 1) (getL 0 S 0), chainK LF ONE w S.tail) = true at h
-    rw [bAnd_eq, Bool.and_eq_true] at h
+    rw [KS.Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
     have h1 := ih S.tail h.2
     have h2 : getL 0 S.tail 0 = getL 0 S 1 := by
       cases S with
@@ -133,7 +117,7 @@ theorem codesW_spec {P len : ℕ} :
   | cons c L ih =>
     intro n h
     change bAnd(Nat.beq c (ln P n), codesW P len L (Nat.succ n)) = true at h
-    rw [bAnd_eq, Bool.and_eq_true] at h
+    rw [KS.Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
     obtain ⟨h1, h2⟩ := ih _ h.2
     refine ⟨by simp only [List.length_cons]; omega, fun m hm => ?_⟩
     cases m with
@@ -144,30 +128,6 @@ theorem codesW_spec {P len : ℕ} :
       congr 1
       omega
 
-theorem beq_land_one (F n : ℕ) : Nat.beq (Nat.land (Nat.shiftRight F n) 1) 1 = F.testBit n := by
-  change ((F >>> n) &&& 1 == 1) = F.testBit n
-  rw [Nat.testBit, Nat.and_comm]
-  cases h : 1 &&& F >>> n with
-  | zero => rfl
-  | succ k =>
-    have : 1 &&& F >>> n ≤ 1 := Nat.and_le_left
-    have hk : k = 0 := by omega
-    subst hk
-    rfl
-
-theorem land_one_eq (x n : ℕ) : Nat.land (Nat.shiftRight x n) 1 = if x.testBit n then 1 else 0 := by
-  have h := beq_land_one x n
-  have hle : Nat.land (Nat.shiftRight x n) 1 ≤ 1 := Nat.and_le_right
-  cases ht : x.testBit n with
-  | true =>
-    rw [ht] at h
-    simpa using Nat.eq_of_beq_eq_true h
-  | false =>
-    rw [ht] at h
-    have := Nat.ne_of_beq_eq_false h
-    simp only [Bool.false_eq_true, ite_false]
-    omega
-
 theorem length_filter_testBit (x m : ℕ) :
     ((List.range m).filter fun n => x.testBit n).length = cntK x m := by
   induction m with
@@ -175,7 +135,7 @@ theorem length_filter_testBit (x m : ℕ) :
   | succ m ih =>
     rw [List.range_succ, List.filter_append, List.length_append, ih]
     change _ = Nat.add (cntK x m) (Nat.land (Nat.shiftRight x m) 1)
-    rw [land_one_eq]
+    rw [ExcExtK.land_one_bit]
     cases h : x.testBit m <;> simp [h]
 
 theorem dg_eq (n : ℕ) : dg n 0 = n % 3 ∧ dg n 1 = n / 3 % 3 ∧ dg n 2 = n / 9 % 3 ∧

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2SpWeylOrbit
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.SmallSp6Curtis
 import CFSG.LieType.Universal.SymplecticExtras.RankOne
 public import Mathlib.LinearAlgebra.Matrix.Permutation
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public section
 
@@ -31,12 +33,6 @@ private theorem E_difference_eq_right {n : ℕ} {k : Fin n} (hk : k.val + 1 < n)
   rw [E, sub_eq_add_neg, single_neg, CharTwo.neg_eq]
 
 omit [Finite K] in
-private theorem single_add_self {ι : Type} [DecidableEq ι] (x : ι) :
-    ((Pi.single x (1 : K) : ι → K)) + (Pi.single x (1 : K) : ι → K) = 0 := by
-  funext a
-  simp [Pi.add_apply, CharTwo.add_self_eq_zero]
-
-omit [Finite K] in
 private theorem mat_weylRep_short_col (n : ℕ) (k : Fin n) (hk : k.val + 1 < n) :
     ∀ x : Fin n ⊕ Fin n,
       (((1 + E K (RootSubgroupIndex.difference k ⟨k.val + 1, hk⟩ (SpExtras.ne_succ' hk))) *
@@ -53,7 +49,7 @@ private theorem mat_weylRep_short_col (n : ℕ) (k : Fin n) (hk : k.val + 1 < n)
       simp [-Matrix.mulVec_mulVec, -Matrix.mulVec_single, hik, hik',
         Matrix.add_mulVec, Matrix.one_mulVec, Matrix.single_mulVec_eq, spMonoPerm, spFlip,
         Equiv.sumCongr_apply, Equiv.swap_apply_def, CharTwo.add_self_eq_zero,
-        SpExtras.ne_succ' hk, (SpExtras.ne_succ' hk).symm, single_add_self,
+        SpExtras.ne_succ' hk, (SpExtras.ne_succ' hk).symm, spRS_single_add_self,
         add_comm, add_left_comm, ← add_assoc])
 
 omit [Finite K] in
@@ -127,7 +123,7 @@ private theorem mat_weylRep_long_col (n : ℕ) (k : Fin n) (_hk : ¬ k.val + 1 <
   rcases x with i | i <;>
     (by_cases hik : i = k <;>
       simp [-Matrix.mulVec_mulVec, -Matrix.mulVec_single, hik, Matrix.add_mulVec,
-        Matrix.one_mulVec, Matrix.single_mulVec_eq, spMonoPerm, spFlip, spSgn, single_add_self,
+        Matrix.one_mulVec, Matrix.single_mulVec_eq, spMonoPerm, spFlip, spSgn, spRS_single_add_self,
         add_comm, add_left_comm, ← add_assoc])
 
 omit [Finite K] in
@@ -181,14 +177,6 @@ private theorem mat_nW_one (n : ℕ) {π : Equiv.Perm (Fin n)} {s : Fin n → �
     show (spMonoPerm (1 : Equiv.Perm (Fin n)) (1 : Fin n → ℤ)).symm =
       (1 : Equiv.Perm (Fin n ⊕ Fin n)) by rw [spMonoPerm_one]; rfl,
     Matrix.permMatrix_one]
-
-omit [Finite K] [CharP K 2] in
-private theorem permMatrix_symm_mul {ι : Type} [Fintype ι] [DecidableEq ι]
-    (τ₁ τ₂ : Equiv.Perm ι) :
-    Equiv.Perm.permMatrix K τ₁.symm * Equiv.Perm.permMatrix K τ₂.symm =
-      Equiv.Perm.permMatrix K (τ₁ * τ₂).symm := by
-  rw [← Matrix.permMatrix_mul (σ := τ₂.symm) (τ := τ₁.symm)]
-  congr 1
 
 private theorem mat_nW_step_short {n : ℕ} {w' : (coxeterMatrix (isFiniteType_cartanC n)).Group}
     {π' : Equiv.Perm (Fin n)} {s' : Fin n → ℤ} (hs' : SpIsSign s')

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Std44UniGen
 public import CFSG.GH74.GLS.IVK.Proofs2.Std44UniConj
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -74,7 +75,7 @@ theorem commutator_mem_coordBlock (h : UnitaryFieldData p f F) (hp2 : p ≠ 2) (
     (hg : g ∈ centralizer ({t} : Set (unitarySU p f F 3)))
     (hg' : g' ∈ centralizer ({t} : Set (unitarySU p f F 3))) :
     ⁅g, g'⁆ ∈ coordBlock p f F c := by
-  have h2 := two_ne_zero_of_data h hp2
+  have h2 := Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   set N := centralizer ({t} : Set (unitarySU p f F 3)) with hN
   let mat : unitarySU p f F 3 → Matrix (Fin 3) (Fin 3) F :=
     fun x => ((x : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F)
@@ -231,7 +232,7 @@ theorem torusEquivFun_surjective (h : UnitaryFieldData p f F) (hp2 : p ≠ 2)
     (t₂ : unitarySU p f F 3)
     (ht₂ : ((t₂ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = dgn F 1) :
     Function.Surjective (torusEquivFun h t₂ ht₂) := by
-  have h2 := two_ne_zero_of_data h hp2
+  have h2 := Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   rintro ⟨b, hb⟩
   obtain ⟨hbB2, hbC2⟩ := Subgroup.mem_inf.mp hb
   set M : Matrix (Fin 3) (Fin 3) F := ((b : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) with hM
@@ -338,28 +339,12 @@ theorem l3InvTorus_std (F : Type) [Field F] [Finite F] {q : ℕ} (hq : Odd q) (h
 
 section Transport
 
-theorem map_centralizer_singleton {K X : Type*} [Group K] [Group X] (φ : K ≃* X) (b : K) :
-    (centralizer ({b} : Set K)).map φ.toMonoidHom = centralizer ({φ b} : Set X) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have hy' : y * b = b * y := Subgroup.mem_centralizer_singleton_iff.mp hy
-    refine Subgroup.mem_centralizer_singleton_iff.mpr ?_
-    show φ y * φ b = φ b * φ y
-    rw [← map_mul, ← map_mul, hy']
-  · intro hx
-    have hx' : x * φ b = φ b * x := Subgroup.mem_centralizer_singleton_iff.mp hx
-    refine ⟨φ.symm x, Subgroup.mem_centralizer_singleton_iff.mpr ?_, φ.apply_symm_apply x⟩
-    apply φ.injective
-    rw [map_mul, map_mul, φ.apply_symm_apply]
-    exact hx'
-
 theorem card_inf_Ez_transport {J X : Type} [Group J] [Group X] (φ : J ≃* X) (a b : J) :
     Nat.card ↥(centralizer ({b} : Set J) ⊓ Ez a) =
       Nat.card ↥(centralizer ({φ b} : Set X) ⊓ Ez (φ a)) := by
   have h1 : (centralizer ({b} : Set J) ⊓ Ez a).map φ.toMonoidHom =
       centralizer ({φ b} : Set X) ⊓ Ez (φ a) := by
-    rw [Subgroup.map_inf _ _ _ φ.injective, map_centralizer_singleton, Ez_map]
+    rw [Subgroup.map_inf _ _ _ φ.injective, map_centralizer_singleton_eq, Ez_map]
   rw [← h1]
   exact (Subgroup.card_map_of_injective φ.injective).symm
 

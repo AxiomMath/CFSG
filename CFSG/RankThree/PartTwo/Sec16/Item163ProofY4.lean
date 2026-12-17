@@ -10,6 +10,7 @@ public import CFSG.RankThree.PartTwo.Sec14.Item1446
 public import CFSG.RankThree.PartTwo.Sec15.HypR
 public import CFSG.RankThree.PartTwo.Sec15.Item15Statements
 public import CFSG.Sporadic.J2
+import CFSG.Shared.RankThree.PartTwo.KFacts.KS14HJBasic
 
 public section
 
@@ -89,7 +90,7 @@ theorem eq_delta_of_j2
   have hAO : A ≤ Subgroup.normalizer (O : Set G) :=
     hY.1.2.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 Y)
   have hLH : L ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    hD.le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers c)
+    hD.le_centralizer.trans (ggCentralizer_le_normalizer_zpowers c)
   have hO3 : ¬ 3 ∣ Nat.card O := by
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hO2
     rw [hn]
@@ -109,7 +110,7 @@ theorem eq_delta_of_j2
     have hR : (Q ⊔ O) ⊓ L ≤ D := hmem _ inf_le_right
       (fun h3 => (isPiSubgroup_piCompl_iff Nat.prime_three _).mp hQO
         (h3.trans (Subgroup.card_dvd_of_le inf_le_left)))
-      ((le_inf (le_normalizer_sup hQ.1.2.2 hAO) hD.le_normalizer).trans
+      ((le_inf (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hQ.1.2.2 hAO) hD.le_normalizer).trans
         Subgroup.inf_normalizer_le_normalizer_inf)
     intro q hq
     have hqY : q ∈ ((L ⊔ O : Subgroup G) : Set G) := hcov (hQY hq)

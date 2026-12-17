@@ -69,10 +69,10 @@ theorem conclusion_of_block {L M : Subgroup G} {n : ℕ} (h : T2Hyp G L M n) (T 
   obtain ⟨N', hN'u, hXsub⟩ := hX3
   have hOne : oTwoIn X ≠ ⊥ := ThreeFromEight.oTwoIn_ne_bot_of_isShortGroup hX1.1
   obtain ⟨N, hNle, hNmax⟩ := exists_isMaximalTwoLocal_ge
-    (isPLocal_normalizer_of_isPGroup (isPGroup_oTwoIn X) hOne)
+    (isPLocal_normalizer_of_isPGroup (SixThree.isPGroup_oTwoIn X) hOne)
   have hXN : X ≤ N :=
-    Subgroup.le_normalizer.trans ((normalizer_le_normalizer_oTwoIn X).trans hNle)
-  have hIN : I ≤ N := hIX.trans ((normalizer_le_normalizer_oTwoIn X).trans hNle)
+    Subgroup.le_normalizer.trans ((ThreeFromEight.normalizer_le_normalizer_oTwoIn X).trans hNle)
+  have hIN : I ≤ N := hIX.trans ((ThreeFromEight.normalizer_le_normalizer_oTwoIn X).trans hNle)
   have hNM : ¬ N ≤ M := fun hle => hXM (hXN.trans hle)
   have hNN' : N = N' := by
     have : N ∈ maximalTwoLocalsContaining (X : Set G) := ⟨hNmax, fun x hx => hXN hx⟩
@@ -102,9 +102,9 @@ theorem conclusion_of_block {L M : Subgroup G} {n : ℕ} (h : T2Hyp G L M n) (T 
   · rw [hTN]
     exact CFSG.ABGLocalTools.isSylowOf_iff.2 hP'
   · have := inClassX_conjugate hX1 m⁻¹
-    rwa [ThreeFromEight.conjugate_inv_eq_map] at this
+    rwa [OddStandard.SmallF3.Omega.conjugate_inv_eq_map_conj] at this
   · have := CFSG.GroupTheory.isSubnormal_subgroupOf_conjugate m⁻¹ hXsub
-    rwa [ThreeFromEight.conjugate_inv_eq_map, ThreeFromEight.conjugate_inv_eq_map] at this
+    rwa [OddStandard.SmallF3.Omega.conjugate_inv_eq_map_conj, OddStandard.SmallF3.Omega.conjugate_inv_eq_map_conj] at this
   · exact maximalTwoLocalsContaining_map_conj hN'u m
 
 end CFSG.CGT.PushingUpLit.T2KR.P53

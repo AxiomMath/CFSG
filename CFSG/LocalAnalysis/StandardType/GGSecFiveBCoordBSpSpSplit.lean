@@ -11,7 +11,6 @@ import CFSG.CharacterTheory.BrauerThirdMainTheorem.NormalizerClassLifting
 import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 import CFSG.ClassicalInvolution.WeakCT.Main
-import CFSG.GH74.GLS.Defs
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -71,20 +70,17 @@ import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 import CFSG.Sporadic.Bridge.LyData
 import CFSG.Sporadic.Fi24.Faithful
 import CFSG.Sporadic.Fi24.SepSpec
-import CFSG.Sporadic.HN.CertificateBase
 import CFSG.Sporadic.Ly.ActionBase
-import CFSG.Sporadic.Ly.CertificateBase
 import CFSG.Sporadic.Ly.FaithSpec
 import CFSG.Sporadic.Ly.OrbitSpec
 import CFSG.Sporadic.Ly.Simple
-import CFSG.Sporadic.LyBase
-import CFSG.Sporadic.ON.SimpleBase
-import CFSG.Sporadic.Presentation.Ly
 import CFSG.Sporadic.Schreier.LyChain11
 import CFSG.Sporadic.Schreier.TitsOther
-import Certificates.Certificate1016Base
 import Certificates.Certificate1021
-import Certificates.Certificate3085Base
+import CFSG.Sporadic.Presentation.LyInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Mathlib.Logic.Equiv.Fin.Rotate
 
 public section
 
@@ -174,59 +170,6 @@ theorem exists_conj_swap_of_bCoordinateBlock {p n : ℕ} {Bs K : Subgroup G}
   rw [h1, SpCoord.permAut_apply]
   simp
 
-private theorem spSplit_commute_of_map {A B C : Subgroup G} {g : G}
-    (hA : A.map (MulAut.conj g).toMonoidHom = A) (hB : B.map (MulAut.conj g).toMonoidHom = C)
-    (hAC : ∀ a ∈ A, ∀ c ∈ C, a * c = c * a) : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a := by
-  intro a ha b hb
-  have ha' : g * a * g⁻¹ ∈ A := by
-    rw [← hA]
-    exact Subgroup.mem_map_of_mem _ ha
-  have hb' : g * b * g⁻¹ ∈ C := by
-    rw [← hB]
-    exact Subgroup.mem_map_of_mem _ hb
-  have h := hAC _ ha' _ hb'
-  have h2 : g * (a * b) * g⁻¹ = g * (b * a) * g⁻¹ := by
-    calc g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by group
-      _ = (g * b * g⁻¹) * (g * a * g⁻¹) := h
-      _ = g * (b * a) * g⁻¹ := by group
-  simpa only [mul_left_inj, mul_right_inj] using h2
-
-private theorem spSplit_commute_range {H S : Type} [Group H] [Group S] (κ : H →* G)
-    {X Y : S →* H} (h : ∀ A B, Commute (X A) (Y B)) :
-    ∀ a ∈ (κ.comp X).range, ∀ b ∈ (κ.comp Y).range, a * b = b * a := by
-  rintro _ ⟨A, rfl⟩ _ ⟨B, rfl⟩
-  simp only [MonoidHom.comp_apply]
-  rw [← map_mul, ← map_mul, (h A B).eq]
-
-private theorem spSplit_exists_order {s : ℕ} {i0 j : Fin (s + 3)} (hij : j ≠ i0) :
-    ∃ β : Fin (s + 3) ≃ Fin (s + 3), β 0 = j ∧ β (Fin.last (s + 2)) = i0 := by
-  set τ₁ : Equiv.Perm (Fin (s + 3)) := Equiv.swap 0 j with hτ₁
-  have h0l : (0 : Fin (s + 3)) ≠ Fin.last (s + 2) := by
-    simp only [ne_eq, Fin.ext_iff, Fin.val_zero, Fin.val_last]
-    omega
-  have hi0' : τ₁ i0 ≠ 0 := by
-    intro h
-    apply hij
-    have h' := congrArg τ₁ h
-    rw [hτ₁, Equiv.swap_apply_self, Equiv.swap_apply_left] at h'
-    exact h'.symm
-  refine ⟨(Equiv.swap (Fin.last (s + 2)) (τ₁ i0)).trans τ₁, ?_, ?_⟩
-  · rw [Equiv.trans_apply, Equiv.swap_apply_of_ne_of_ne h0l hi0'.symm, hτ₁,
-      Equiv.swap_apply_left]
-  · rw [Equiv.trans_apply, Equiv.swap_apply_left, hτ₁, Equiv.swap_apply_self]
-
-private theorem spSplit_rotate {s : ℕ} (β : Fin (s + 3) ≃ Fin (s + 3)) :
-    ((finRotate (s + 3)).symm.trans β) 0 = β (Fin.last (s + 2)) ∧
-      ∀ m : Fin (s + 2), ((finRotate (s + 3)).symm.trans β) m.succ = β m.castSucc := by
-  refine ⟨?_, fun m => ?_⟩
-  · rw [Equiv.trans_apply]
-    congr 1
-  · rw [Equiv.trans_apply]
-    congr 1
-    rw [Equiv.symm_apply_eq]
-    ext
-    rw [coe_finRotate, ite_eq_right (Fin.castSucc_lt_last m).ne, Fin.val_succ, Fin.val_castSucc]
-
 theorem ggSecFiveBCoordBSpSp_charts_of_frames {p s f : ℕ} (hs : 2 ≤ s) {Bs L K : Subgroup G}
     {eta : ↥Bs ≃* (Fin (s + 3) → Multiplicative (ZMod p))} {i0 j : Fin (s + 3)} (hij : j ≠ i0)
     (hKeta : (ggAutomizer K Bs).map (MulAut.congr eta).toMonoidHom =
@@ -273,8 +216,8 @@ theorem ggSecFiveBCoordBSpSp_charts_of_frames {p s f : ℕ} (hs : 2 ≤ s) {Bs L
           (Fin.castSucc_lt_succ (i := (0 : Fin (s + 1)))).ne)).range,
         ∀ b ∈ (κ₂.comp (longBlock (GaloisField 2 f) (s + 2) (Fin.last (s + 1)))).range,
           a * b = b * a := by
-  obtain ⟨β, hβ0, hβl⟩ := spSplit_exists_order hij
-  obtain ⟨hπ₁0, hπ₁s⟩ := spSplit_rotate β
+  obtain ⟨β, hβ0, hβl⟩ := spFour_exists_order hij
+  obtain ⟨hπ₁0, hπ₁s⟩ := spFour_rotate β
   obtain ⟨π, κ, χ, hπ0, hF⟩ := hLF
   obtain ⟨κ₁, hF₁⟩ := hF.exists_reindex ((finRotate (s + 3)).symm.trans β)
     (by rw [hπ₁0, hβl, hπ0])
@@ -343,7 +286,7 @@ theorem ggSecFiveBCoordBSpSp_charts_of_frames {p s f : ℕ} (hs : 2 ≤ s) {Bs L
         show β (Fin.last s).succ.succ = β (Fin.last (s + 2)) from rfl, hi0,
         show c = β (⟨2, by omega⟩ : Fin (s + 2)).castSucc from rfl]
       congr 4
-    refine spSplit_commute_of_map hAfix hB (spSplit_commute_range κ₁ fun A B => ?_)
+    refine spFour_commute_of_map hAfix hB (spFour_commute_range κ₁ fun A B => ?_)
     refine commute_shortBlock_shortBlock _ _ ?_ ?_ ?_ ?_ A B <;>
       simp only [ne_eq, Fin.ext_iff, Fin.val_last, Fin.val_castSucc, Fin.val_succ,
         Fin.val_zero] <;>
@@ -355,7 +298,7 @@ theorem ggSecFiveBCoordBSpSp_charts_of_frames {p s f : ℕ} (hs : 2 ≤ s) {Bs L
       rw [← hL₂, ← hL₁, ggSingletonComm_map_conj hgconj hwcoord,
         show β (Fin.last (s + 1)).succ = β (Fin.last (s + 2)) from rfl, hi0,
         show c = β (⟨2, by omega⟩ : Fin (s + 2)).castSucc from rfl]
-    refine spSplit_commute_of_map hAfix hB (spSplit_commute_range κ₁ fun A B => ?_)
+    refine spFour_commute_of_map hAfix hB (spFour_commute_range κ₁ fun A B => ?_)
     refine commute_shortBlock_longBlock _ ?_ ?_ A B <;>
       simp only [ne_eq, Fin.ext_iff, Fin.val_castSucc, Fin.val_succ, Fin.val_zero] <;>
       omega

@@ -8,6 +8,8 @@ import CFSG.Goldschmidt.Steps.Completion
 import CFSG.Goldschmidt.Steps.Balance
 import CFSG.Timmesfeld.Bridge.SchurNarrow
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.NoLeastLocalFailure
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -25,14 +27,10 @@ theorem classSet_normal (U : Subgroup G) : IsNormalSet (classSet U) := by
   rintro g x ⟨h, u, hu, hu1, rfl⟩
   exact ⟨g * h, u, hu, hu1, by group⟩
 
-theorem orderOf_conj' (h u : G) : orderOf (h * u * h⁻¹) = orderOf u := by
-  have := orderOf_injective (MulAut.conj h).toMonoidHom (MulAut.conj h).injective u
-  simpa [MulAut.conj_apply] using this
-
 theorem classSet_involution {U : Subgroup G} (hU : IsElemAbelian 2 U) :
     IsInvolutionSet (classSet U) := by
   rintro x ⟨h, u, hu, hu1, rfl⟩
-  rw [orderOf_conj']
+  rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]
   exact orderOf_eq_prime (hU.2 u hu) hu1
 
 theorem closure_normal_of_isNormalSet {D : Set G} (hN : IsNormalSet D) :
@@ -206,7 +204,7 @@ theorem g44
     have h2 : ∃ k : ℕ, (g * u * g⁻¹) ^ (2 ^ k) = 1 := by
       refine ⟨1, ?_⟩
       have := hUel.2 u hu
-      rw [pow_one, ← orderOf_dvd_iff_pow_eq_one, orderOf_conj', orderOf_dvd_iff_pow_eq_one]
+      rw [pow_one, ← orderOf_dvd_iff_pow_eq_one, ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, orderOf_dvd_iff_pow_eq_one]
       exact this
     obtain ⟨h, hh, hhx⟩ :=
       N5a G S A H hAS hA hAcl hNAH (g * u * g⁻¹) g hxH (by rw [hgu]; exact huH) h2

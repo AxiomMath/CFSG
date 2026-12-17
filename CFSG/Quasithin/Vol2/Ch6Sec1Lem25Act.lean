@@ -38,7 +38,7 @@ theorem K_le_I : K ≤ Subgroup.centralizer (ch6ZS T L V : Set G) := le_of_mem_c
 
 theorem O2_le_NK : pCoreOf 2 (Subgroup.centralizer (ch6ZS T L V : Set G)) ≤
     Subgroup.normalizer (K : Set G) :=
-  pCoreOf_le_normalizer_of_mem_cComp d.comp
+  P134.pCoreOf_le_normalizer_of_mem_cComp d.comp
 
 include hI in
 theorem DL_le_NK : DL ≤ Subgroup.normalizer (K : Set G) :=

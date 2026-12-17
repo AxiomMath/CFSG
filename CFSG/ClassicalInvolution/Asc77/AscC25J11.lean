@@ -40,7 +40,7 @@ theorem crossIn_swap_ne (d : TwinCtx p f Ω K K' z) {a : G}
       conjSub (c : G) (K ⊓ Subgroup.centralizer ({a} : Set G)) := map_conjSub_crossIn c
   intro h
   obtain ⟨P, hP, hP1, -⟩ := exists_mem_RSet_ge hM₁
-    (isPGroup_two_bot' (G := ↥(Subgroup.centralizer ({a} : Set G)))) bot_le
+    (isPGroup_two_bot (G := ↥(Subgroup.centralizer ({a} : Set G)))) bot_le
   have h8 := Sec6Gen.eight_le_of_mem_RSet hΩg hP
   have hP2 : IsPGroup 2 P := hP1.2.1
   have hA2 : IsPGroup 2 (P.map (Subgroup.centralizer ({a} : Set G)).subtype) := hP2.map _
@@ -70,7 +70,7 @@ theorem crossIn_isUniqueInvolution_secImg (hI : IsUniqueInvolution K z) {a : G}
     IsUniqueInvolution (secImg (conjGen (crossIn K a)) (conjSub c (crossIn K a)))
       (QuotientGroup.mk' _ ⟨c * ⟨z, hzA⟩ * c⁻¹, le_conjGen ⟨c, rfl⟩
         (crossIn_isUniqueInvolution_conjSub hI hzA hzKa c).mem⟩) :=
-  isUniqueInvolution_map_mk (CFSG.ComponentClassification.OddCore.odd_card _)
+  Q3.TL4.isUniqueInvolution_map_mk (CFSG.ComponentClassification.OddCore.odd_card _)
     (S1911.isUniqueInvolution_subgroupOf (crossIn_isUniqueInvolution_conjSub hI hzA hzKa c)
       (le_conjGen ⟨c, rfl⟩))
 

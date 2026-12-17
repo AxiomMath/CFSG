@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4AlphaFrE2D
 public import CFSG.ClassicalInvolution.Q3.TL4Conn26Mu
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -117,6 +118,6 @@ theorem subsingleton_of_wSet (hd : TightDatum R S t) (hc : TightCls Y R S t)
     muDelta_ne_one hW (T8.repElt_mem ρ) (φ.injective (by rw [h, map_one]))
   have h1' : φ (T8.repElt σ) ≠ 1 := fun h =>
     muDelta_ne_one hW (T8.repElt_mem σ) (φ.injective (by rw [h, map_one]))
-  exact (repElt_eq_iff_gen c ρ σ).mp (φ.injective (z2_eq_of_ne_one _ _ h1 h1'))
+  exact (Q3T8.Asc77.T8.repElt_eq_iff c ρ σ).mp (φ.injective (eq_of_ne_one _ _ h1 h1'))
 
 end CFSG.ClassicalInvolution.Q3.TL4.SecIdE2

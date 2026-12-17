@@ -10,6 +10,10 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P21c
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qa
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
 public import CFSG.LocalAnalysis.SignalizerFunctor.Coprime
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -114,7 +118,7 @@ theorem uc611_comm_ne_one {P Q : Subgroup G} (e : ↥P ≃* W₃) (hQ2 : IsPGrou
       obtain ⟨g, hgP, hconj⟩ := CFSG.LocalAnalysis.RankThreeTheoremC.exists_conj_zpowers_of_not_mem_thompsonSubgroup
         e hyP hy1 hy3 hyJ hmP hm1 hm3 hmJ
       have hu : g * y * g⁻¹ ∈ zpowers (m : G) := by
-        rw [hconj, uc22p21c_mem_map_conj]
+        rw [hconj, mem_conj_map]
         simp [mul_assoc]
       obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hu
       have huw : (g * y * g⁻¹) * w = w * (g * y * g⁻¹) := by
@@ -191,7 +195,7 @@ theorem uc611_cen_le_thompson {P S : Subgroup G} (e : ↥P ≃* W₃) (hPS : P �
   rw [← hky]
   have h1 : k * y' * k⁻¹ * y'⁻¹ = k * (y' * k⁻¹ * y'⁻¹) := by group
   rw [h1]
-  exact cen611_mul hk (cen611_conj hPS (cen611_inv hk) (CFSG.Open.thompsonSubgroup_le_self P hy'J))
+  exact cen611_mul hk (cen611_conj hPS (cen611_inv hk) (AGLEmbedding.thompsonSubgroup_le_self P hy'J))
 
 omit [Finite G] in
 theorem uc611_exists_acting {P S : Subgroup G} {x b : G} (hxP : x ∈ P)
@@ -228,7 +232,7 @@ theorem uc611_noncyclic_centralizer {P S : Subgroup G} (e : ↥P ≃* W₃) (hSc
     (hwtriv : ¬ Cen611 S w) (hwcomm : Cen611 S (w * x * w⁻¹ * x⁻¹)) :
     ¬ IsCyclic ↥(S ⊓ centralizer ({x} : Set G)) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hJP : thompsonSubgroup P ≤ P := CFSG.Open.thompsonSubgroup_le_self P
+  have hJP : thompsonSubgroup P ≤ P := AGLEmbedding.thompsonSubgroup_le_self P
   have hwJ : w ∈ thompsonSubgroup P := uc611_ucs_two_le_thompson e hwB
   have hw3 : w ^ 3 = 1 := uc611_thompson_exp3 e w hwJ
   have hwP : w ∈ P := hJP hwJ
@@ -355,7 +359,7 @@ theorem uc611_B_centralizes {P Q S : Subgroup G} (e : ↥P ≃* W₃) (hQ2 : IsP
   apply hnc
   have hXC : centralizer (X : Set G) = centralizer ({x} : Set G) := by
     rw [hXx]
-    exact uc611_centralizer_zpowers_eq x
+    exact centralizer_zpowers' x
   have hTR : S ⊓ centralizer ({x} : Set G) ≤ Q ⊓ centralizer (X : Set G) :=
     le_inf (inf_le_left.trans hSQ) (hXC ▸ inf_le_right)
   have hTc : IsMulCommutative ↥(S ⊓ centralizer ({x} : Set G)) := ⟨⟨fun a b => Subtype.ext (by

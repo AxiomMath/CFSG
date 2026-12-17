@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.W183FinG4L34Chk
 public import CFSG.Quasithin.Background.A1bBasic
 import CFSG.GH74.KGroups.Generic
 import CFSG.CGT.Stroth77.Section42Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -33,7 +34,7 @@ open CFSG.CGT.Stroth77.Stroth42Core
 
 private theorem w183finL34_invCover_eq : w183finL34InvCover = true := by decide +kernel
 
-private theorem w183finL34_c1N_getD {k : ℕ} (hk : k < 64) :
+public theorem w183finL34_c1N_getD {k : ℕ} (hk : k < 64) :
     c1N.getD k 0 = wN (c1W.getD k []) := by
   have hkN : k < (c1W.map wN).length := by rw [List.length_map, c1W_length]; exact hk
   rw [c1N, List.getD_eq_getElem (l := c1W.map wN) (d := 0) (n := k) hkN, List.getElem_map,
@@ -71,16 +72,16 @@ private theorem w183finL34_e16Idx0_lt :
 private theorem w183finL34_e16Idx1_lt :
     (e16Idx.getD 1 []).all (fun i => decide (i < 64)) = true := by decide +kernel
 
-private theorem w183finL34_repN_eq {p : ℕ} {g h : Equiv.Perm (Fin 42)} (hg : RepN p g)
+public theorem w183finL34_repN_eq {p : ℕ} {g h : Equiv.Perm (Fin 42)} (hg : RepN p g)
     (hh : RepN p h) : g = h := by
   ext i
   have : (g i : ℕ) = (h i : ℕ) := by rw [← hg i, hh i]
   exact this
 
-private theorem w183finL34_e16N_getD_zero :
+public theorem w183finL34_e16N_getD_zero :
     e16N.getD 0 [] = (e16Idx.getD 0 []).map (fun i => c1N.getD i 0) := by decide +kernel
 
-private theorem w183finL34_e16N_getD_one :
+public theorem w183finL34_e16N_getD_one :
     e16N.getD 1 [] = (e16Idx.getD 1 []).map (fun i => c1N.getD i 0) := by decide +kernel
 
 private theorem w183finL34_mem_q1N {p : ℕ} (hp : p ∈ q1N) :
@@ -103,7 +104,7 @@ private theorem w183finL34_mem_q2N_of_mem {i : ℕ} (hi : i ∈ e16Idx.getD 1 []
   rw [q2N, w183finL34_e16N_getD_one]
   exact List.mem_map.mpr ⟨i, hi, rfl⟩
 
-private theorem w183finL34_e16Idx_lt {m i : ℕ} (hm : m < 2)
+public theorem w183finL34_e16Idx_lt {m i : ℕ} (hm : m < 2)
     (hi : i ∈ e16Idx.getD m []) : i < 64 := by
   have hm0 : m = 0 ∨ m = 1 := by omega
   rcases hm0 with rfl | rfl
@@ -219,12 +220,12 @@ private theorem w183finL34_ncard_e16Set_le {m : ℕ} (hm : m < 2) : (e16Set m).n
       _ ≤ ((e16Idx.getD 1 []).map (fun i => c1W.getD i [])).length := List.toFinset_card_le _
       _ = 16 := by decide +kernel
 
-private theorem w183finL34_invI_getD_lt {i : ℕ} (hi : i < 27) : invI.getD i 0 < 64 := by
+public theorem w183finL34_invI_getD_lt {i : ℕ} (hi : i < 27) : invI.getD i 0 < 64 := by
   have hlen : i < invI.length := by rw [invI_length]; exact hi
   rw [List.getD_eq_getElem (l := invI) (d := 0) (n := i) hlen]
   exact List.mem_range.1 (List.mem_filter.1 (List.getElem_mem hlen)).1
 
-private theorem w183finL34_repN_invN {i : ℕ} (hi : i < 27) :
+public theorem w183finL34_repN_invN {i : ℕ} (hi : i < 27) :
     RepN (invN.getD i 0) (invP i) := by
   have hlenI : i < invI.length := by rw [invI_length]; exact hi
   have h1 : invN.getD i 0 = wN (c1W.getD (invI.getD i 0) []) := by
@@ -355,7 +356,7 @@ theorem exists_triple {A : Subgroup (Equiv.Perm (Fin 42))}
     congrArg Subtype.val (hel.1.is_comm.comm (⟨x, hx⟩ : A) ⟨y, hy⟩)
   have hsq : ∀ x ∈ A, x * x = 1 := fun x hx => by simpa [pow_two] using hel.2 x hx
   obtain ⟨x, hxA, y, hyA, hx1, hyn⟩ := exists_two_independent A (by omega)
-  obtain ⟨z, hzA, hzn⟩ := exists_mem_notMem_list A [1, x, y, x * y]
+  obtain ⟨z, hzA, hzn⟩ := exists_not_mem_of_length_lt A [1, x, y, x * y]
     (by simp only [List.length_cons, List.length_nil]; omega)
   have hx2 : x * x = 1 := hsq x hxA
   have hy2 : y * y = 1 := hsq y hyA

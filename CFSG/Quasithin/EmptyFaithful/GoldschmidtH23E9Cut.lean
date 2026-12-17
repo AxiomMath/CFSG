@@ -42,7 +42,7 @@ theorem typeCutCompAlt1521 : TypeCutCompAlt1521 := by
     · exact h1 h
     · exact h2 h
   rcases hbad with hA6 | hA7
-  · exact hmain 360 (Or.inl rfl) (card_isAlt_six hA6)
-  · exact hmain 2520 (Or.inr rfl) (card_isAlt_seven hA7)
+  · exact hmain 360 (Or.inl rfl) (SBc11.card_of_isAlt_six hA6)
+  · exact hmain 2520 (Or.inr rfl) (S146zX.card_isAlt_seven hA7)
 
 end CFSG.Quasithin.E9

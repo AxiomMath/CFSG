@@ -32,7 +32,7 @@ theorem U0s_data (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h10 
   obtain ⟨htU, htnU⟩ := t_comm_and_not_mem h49 hd hz h10 h17s hy
   have htt := star_t_mul_self h49 hd
   refine ⟨?_, card_U0 hF htt htU htnU⟩
-  refine IsElemAbelian.sup_of_commute h17s.1 (isElemAbelian_zpowers (by rw [pow_two]; exact htt)) ?_
+  refine IsElemAbelian.sup_of_commute h17s.1 (Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [pow_two]; exact htt)) ?_
   rintro a ha b hb
   obtain ⟨n, rfl⟩ := hb
   exact (Commute.zpow_right (show Commute a (star d d.t) from (htU a ha).symm) n).eq

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.ReeStd.Count
 public import CFSG.LocalAnalysis.EvenSporadicStandard.ReeStd.CosetPow
 import CFSG.LocalAnalysis.EvenSporadicStandard.J1.Step
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -17,7 +20,7 @@ theorem conj_coset_fixed_pow {R Y : Subgroup G} (hidx : Y.relIndex R ≤ 6) {σ 
     {r : G} (hr : r ∈ R) : σ * r * σ⁻¹ * r⁻¹ ∈ Y := by
   have hσ'7 : R.normalizerMonoidHom ⟨σ, hσR⟩ ^ 7 ^ a = 1 := by
     ext b
-    have := J1Std.normalizerMonoidHom_pow_apply hσR (7 ^ a) b
+    have := normalizerMonoidHom_pow_apply hσR (7 ^ a) b
     rw [hσ7] at this
     simpa using this
   have hS' : (Y.subgroupOf R).map (R.normalizerMonoidHom ⟨σ, hσR⟩).toMonoidHom =
@@ -104,7 +107,7 @@ theorem DC_conj_eq {d s : G} (hd : d ∈ H.DC S) (hs : s ∈ S) :
   have hdj : d ^ j ∈ H.DC S := pow_mem hd j
   have hd' : d * (d ^ j)⁻¹ ∈ H.DC S := mul_mem hd (inv_mem hdj)
   have hV : d ^ j ∈ H.V :=
-    H.le_V_of_isPGroup_of_le_centralizer_V (isPGroup_zpowers hk)
+    H.le_V_of_isPGroup_of_le_centralizer_V (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hk)
       ((Subgroup.zpowers_le.2 hdj).trans inf_le_left) (mem_zpowers _)
   have hVS : d ^ j ∈ S := h.V_le hV
   have hE : ∀ e ∈ H.E, (d * (d ^ j)⁻¹) * e * (d * (d ^ j)⁻¹)⁻¹ = e := fun e he => by

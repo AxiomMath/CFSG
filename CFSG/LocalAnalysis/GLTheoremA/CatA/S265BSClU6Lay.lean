@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HDesc2UniResE
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public section
 
@@ -36,7 +37,7 @@ private theorem unitaryPermGL_mem_six {K : Type} [Field K] (h : UnitaryFieldData
     (CFSG.RankThree.Classical.unitaryPermGL π : GL (Fin 6) K) ∈
       primeFormUnitary h (idGram K 6) := by
   have hmap : (π.permMatrix K).map h.bar = π.permMatrix K := Matrix.ext fun a b => by
-    rw [Matrix.map_apply, CFSG.RankThree.Classical.permMatrix_apply']
+    rw [Matrix.map_apply, permMatrix_apply]
     split_ifs <;> simp
   rw [mem_primeFormUnitary]
   simp only [idGram, Units.val_one, Matrix.mul_one]

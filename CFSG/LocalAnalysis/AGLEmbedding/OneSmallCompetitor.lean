@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactsAlphaWeakCentral
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieCompetitor
 import CFSG.LocalAnalysis.AGLEmbedding.OneLieCompetitorReduced
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoCompetitorAux2
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -46,7 +47,7 @@ theorem pRank_mulAut_le_two_of_pRank_eq_three (hAR : KFactSmallAutRank)
   have hcat : IsCatalogGroup K' :=
     IsCatalogGroup.of_mulEquiv e (hcfg'.catalog.isCatalogGroup_center_quotient hK')
   obtain ⟨T, hT⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rbar'
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hK'.2.1
+    (IsSubnormal.mathlib hK'.2.1
       Subgroup.IsSubnormal.top)
   have hTnc : ¬ IsCyclic (T : Subgroup K') := fun hc => hnc' (by
     rw [← hT]

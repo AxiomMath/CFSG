@@ -50,7 +50,7 @@ theorem mapCentralizerEqAut_holds :
       Subgroup.mem_centralizer_iff.mp hhA a a.2
     have hconj : H.normalizerMonoidHom ⟨(a : G), hAN a.2⟩ h = h := by
       apply Subtype.ext
-      rw [normalizerMonoidHom_coe, hacomm]
+      rw [nmh_coe, hacomm]
       group
     rw [← hEq a h, hconj]
   · intro y hy
@@ -63,7 +63,7 @@ theorem mapCentralizerEqAut_holds :
     have hφ_coe : ∀ (a : ↥A) (h : ↥H),
         ((φ a h : ↥H) : G) = (a : G) * (h : G) * (a : G)⁻¹ := by
       intro a h
-      rw [hφ_apply a h, normalizerMonoidHom_coe]
+      rw [hφ_apply a h, nmh_coe]
     have hact_mem : ∀ (a : ↥A) {h : ↥H}, π h = y → π (φ a h) = y := by
       intro a h hh
       rw [hφ_apply a h, hEq a h, hh]
@@ -206,7 +206,7 @@ private theorem gcca_isComponentOf_commutator_comap {G : Type} [Group G] [Finite
     have hfix := gcca_mulAut_fixes_comap_commutator hAN π ρ hker hEq hYle a hz
     have hc : ((H.normalizerMonoidHom ⟨(a : G), hAN a.2⟩ z : ↥H) : G)
         = (a : G) * (z : G) * (a : G)⁻¹ := by
-      rw [normalizerMonoidHom_coe]
+      rw [nmh_coe]
     have hcoe : (a : G) * (z : G) * (a : G)⁻¹ = (z : G) := by rw [← hc, hfix]
     exact mul_inv_eq_iff_eq_mul.mp hcoe
   have hXq : CFSG.Open.IsQuasisimple ↥(Z.map H.subtype) :=
@@ -231,7 +231,7 @@ theorem commuteCoverIffAut_holds : CommuteCoverIffAut := by
     obtain ⟨x, hx, rfl⟩ := hy
     have hconj : H.normalizerMonoidHom ⟨(e : G), hAN e.2⟩ x = x := by
       apply Subtype.ext
-      rw [normalizerMonoidHom_coe, hXe x hx]
+      rw [nmh_coe, hXe x hx]
       group
     rw [← hEq e x, hconj]
   · intro hcomm x hx
@@ -254,7 +254,7 @@ theorem commuteCoverIffAut_holds : CommuteCoverIffAut := by
       hφfix (x : ↥H) (by rw [Subgroup.commutator_eq_self]; exact hx)
     have hc : ((φ (x : ↥H) : ↥H) : G) = (e : G) * (x : G) * (e : G)⁻¹ := by
       rw [show φ (x : ↥H) = H.normalizerMonoidHom ⟨(e : G), hAN e.2⟩ (x : ↥H) from rfl,
-        normalizerMonoidHom_coe]
+        nmh_coe]
     have hcoe : (e : G) * (x : G) * (e : G)⁻¹ = (x : G) := by
       rw [← hc, congrArg Subtype.val hperf]
     exact mul_inv_eq_iff_eq_mul.mp hcoe

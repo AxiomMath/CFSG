@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,18 +13,6 @@ open Subgroup
 section
 
 variable {Y : Type} [Group Y]
-
-theorem eq_one_of_sq_eq_one_of_odd {N : Subgroup Y} (hN : Odd (Nat.card N)) {a : Y} (ha : a ∈ N)
-    (h : a ^ 2 = 1) : a = 1 := by
-  have h1 : orderOf a ∣ 2 := orderOf_dvd_of_pow_eq_one h
-  have h2 : orderOf a ∣ Nat.card N := by
-    have := Subgroup.orderOf_dvd_natCard N ha
-    simpa using this
-  rcases (Nat.dvd_prime Nat.prime_two).1 h1 with h3 | h3
-  · exact orderOf_eq_one_iff.1 h3
-  · exfalso
-    rw [h3] at h2
-    exact (Nat.not_even_iff_odd.2 hN) (even_iff_two_dvd.2 h2)
 
 theorem exists_order_four_inverted {N : Subgroup Y} [N.Normal] (hN : Odd (Nat.card N)) {y x z : Y}
     (hy2 : y * y = 1) (hyc : ∀ g : Y, g * y = y * g) (hx : x * x = 1) (hz : z * z = 1)
@@ -60,7 +49,7 @@ theorem exists_order_four_inverted {N : Subgroup Y} [N.Normal] (hN : Odd (Nat.ca
       calc (u ^ k) ^ 2 = (u ^ 2) ^ k := by rw [← pow_mul, ← pow_mul, mul_comm]
         _ = (r ^ 4) ^ k := by rw [hr4]
         _ = 1 := by rw [hk]; exact pow_orderOf_eq_one _
-    have huk1 : u ^ k = 1 := eq_one_of_sq_eq_one_of_odd hN hukN hu2k
+    have huk1 : u ^ k = 1 := ch214_eq_one_of_sq hN hukN hu2k
     obtain ⟨m, hm⟩ := hkodd
     have hyk : y ^ k = y := by
       rw [hm, pow_succ, pow_mul, pow_two y, hy2, one_pow, one_mul]

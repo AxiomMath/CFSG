@@ -64,7 +64,7 @@ theorem borel_le_normalizer_thompsonJ_of_le {S L : Subgroup G}
   intro b hb
   have h1 := borel_le_normalizer_innerPart S L hb
   have h2 := normalizer_le_normalizer_thompsonJ (innerPart1521 S L) h1
-  rw [B6.thompsonJ_eq_of_le hJ (innerPart1521_le S L)] at h2
+  rw [GammaExtra.thompsonJ_eq_of_le hJ (innerPart1521_le S L)] at h2
   exact h2
 
 theorem nrm1521_of_inner {S L : Subgroup G} (hJ : thompsonJ S ≤ innerPart1521 S L)
@@ -72,8 +72,8 @@ theorem nrm1521_of_inner {S L : Subgroup G} (hJ : thompsonJ S ≤ innerPart1521 
       (∀ b ∈ oTwoUpper (L ⊓ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G)), v * b = b * v) →
       ∀ l ∈ L, v * l = l * v) : Nrm1521 S L :=
   ⟨oTwoUpper (L ⊓ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G)),
-    (oTwoUpper_le _).trans le_conjJoin,
+    (oTwoUpper_le _).trans L246Double.le_conjJoin_self,
     (oTwoUpper_le _).trans (borel_le_normalizer_thompsonJ_of_le hJ),
-    oTwoUpper_oTwoUpper1521 _, hAut⟩
+    S15221.oTwoUpper_idem_eq _, hAut⟩
 
 end CFSG.Quasithin

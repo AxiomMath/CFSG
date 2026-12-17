@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11KBigRSD
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Sylow
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec11L115cA
 import CFSG.Quasithin.Background.A1cTransferVariants
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -43,7 +45,7 @@ theorem s900_conj_mem_sylow [Finite G] {X P : Subgroup G} (hP : IsSylow2Of P X) 
     rw [Nat.card_zpowers, hs2]
     norm_num
   have hPX : Subgroup.zpowers s ≤ X := Subgroup.zpowers_le.2 hsX
-  obtain ⟨Q, hQ, hspQ⟩ := exists_isSylow2Of_ge hP2 hPX
+  obtain ⟨Q, hQ, hspQ⟩ := sec68_exists_sylow_ge hP2 hPX
   obtain ⟨a, haX, ha⟩ := IsSylow2Of.exists_conj_mem hP hQ
   have hsQ : s ∈ Q := hspQ (Subgroup.mem_zpowers s)
   have hconj : a⁻¹ * s * a ∈ P := (ha s).1 hsQ
@@ -75,7 +77,7 @@ theorem s900_oTwoRes_unique_inv [Finite G] {X P : Subgroup G} {n : ℕ} (hn : 4 
   have hQu : ∀ x ∈ X, x⁻¹ * u * x ∉ Q := by
     intro x hx hxQ
     have hord : orderOf (x⁻¹ * u * x) = 2 := by
-      simpa using (sec11c_orderOf_conj x⁻¹ u).trans hu2
+      simpa using (ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq x⁻¹ u).trans hu2
     have hxz : x⁻¹ * u * x = z := hQinv _ hxQ hord
     have huz' : u = x * z * x⁻¹ := by
       have h : x * (x⁻¹ * u * x) * x⁻¹ = u := by group
@@ -91,10 +93,10 @@ theorem s900_oTwoRes_unique_inv [Finite G] {X P : Subgroup G} {n : ℕ} (hn : 4 
   have hEN : oTwoRes X ≤ N := s900_oTwoRes_le_of_squares hNsq
   intro s hsE hs2
   by_contra hsz
-  have hsX : s ∈ X := sec11c_oTwoRes_le X hsE
+  have hsX : s ∈ X := PspFrame.oTwoRes_le X hsE
   obtain ⟨y, hyX, hyP⟩ := s900_conj_mem_sylow hP hsX hs2
   have hword : orderOf (y * s * y⁻¹) = 2 := by
-    rw [sec11c_orderOf_conj y s, hs2]
+    rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq y s, hs2]
   have hwz : y * s * y⁻¹ ≠ z := by
     intro hw
     apply hsz

@@ -1,10 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFieldCent
-public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsHilbert90
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsInvCommute
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsSubfield
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsTransport
+import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.PGammaL2ProjectiveHilbert90
 
 public noncomputable section
 
@@ -20,17 +20,13 @@ variable {F : Type} [Field F] [Finite F]
 @[expose] def subPSL (K₀ : Subfield F) : Subgroup (PGammaL2 F) :=
   ((incl F).comp (psl2Sub K₀)).range
 
-theorem ringAut_mul_comm (σ τ : F ≃+* F) : σ * τ = τ * σ := by
-  have := isCyclic_ringAut F
-  exact IsCyclic.commGroup.mul_comm σ τ
-
 theorem perfect_le_range_inl {T : Subgroup (PGammaL2 F)} (hT : ⁅T, T⁆ = T) :
     T ≤ (SemidirectProduct.inl : PGL2 F →* PGammaL2 F).range := by
   rw [← hT, commutator_le]
   intro x _ y _
   rw [SemidirectProduct.range_inl_eq_ker_rightHom, MonoidHom.mem_ker, map_commutatorElement,
     commutatorElement_def, SemidirectProduct.rightHom_eq_right,
-    ringAut_mul_comm x.right y.right]
+    LocalAnalysis.GLTheoremA.commute_ringEquiv x.right y.right]
   group
 
 omit [Finite F] in
@@ -260,8 +256,8 @@ theorem ringEquiv_eq_one_or_of_fixes {σ τ : F ≃+* F} (hσ1 : σ ≠ 1) {K₀
     exact (Nat.pow_right_injective hK₀2 h1).symm
   have hG : Nat.card (F ≃ₐ[K₀] F) = 2 := by
     rw [IsGalois.card_aut_eq_finrank, hfr]
-  let σA : F ≃ₐ[K₀] F := AlgEquiv.ofRingEquiv (f := σ) (fun x => (hK₀ _).mp x.2)
-  let τA : F ≃ₐ[K₀] F := AlgEquiv.ofRingEquiv (f := τ) (fun x => hτ _ x.2)
+  let σA : F ≃ₐ[K₀] F := AlgEquiv.ofCommutes (e := σ) (fun x => (hK₀ _).mp x.2)
+  let τA : F ≃ₐ[K₀] F := AlgEquiv.ofCommutes (e := τ) (fun x => hτ _ x.2)
   have hσA : σA ≠ 1 := by
     intro h
     apply hσ1
@@ -438,11 +434,11 @@ theorem eq_one_or_inr_of_centralizes (h2 : (2 : F) ≠ 0) {σ : F ≃+* F} (hσ1
   have hτU : ∀ a : F, pgl2FieldAut F y.right
       (Matrix.ProjGenLinGroup.mk (Matrix.SpecialLinearGroup.toGL (unipU a))) =
         Matrix.ProjGenLinGroup.mk (Matrix.SpecialLinearGroup.toGL (unipU (y.right a))) :=
-    fun a => by rw [pgl2FieldAut_mk, map_toGL_unipU]
+    fun a => by rw [Quasithin.H13.pgl2FieldAut_mk614, map_toGL_unipU]
   have hτL : ∀ a : F, pgl2FieldAut F y.right
       (Matrix.ProjGenLinGroup.mk (Matrix.SpecialLinearGroup.toGL (unipL a))) =
         Matrix.ProjGenLinGroup.mk (Matrix.SpecialLinearGroup.toGL (unipL (y.right a))) :=
-    fun a => by rw [pgl2FieldAut_mk, map_toGL_unipL]
+    fun a => by rw [Quasithin.H13.pgl2FieldAut_mk614, map_toGL_unipL]
   have hleft : y.left = 1 := by
     apply pgl_eq_one_of_commute_unip h2
     · have := hfix' (QuotientGroup.mk (unipU 1))
@@ -569,7 +565,7 @@ theorem l2InvConcl_inr (h2 : (2 : F) ≠ 0) {q : ℕ} (hq : 5 ≤ q) (hF : Nat.c
       exact Nat.even_iff.mp (hev.pow_of_ne_zero two_ne_zero))
     have h3 : ((2 : ℕ) : F) = 0 := (ringChar.spec F 2).mpr (by rw [hc2])
     exact_mod_cast h3
-  have hpp : IsOddPrimePower (Nat.card K₀) := isOddPrimePower_of_odd_card K₀ (hK₀q ▸ hqodd)
+  have hpp : IsOddPrimePower (Nat.card K₀) := GH74.GLS.C3.Layer1.Thm1.isOddPrimePower_of_odd K₀ (hK₀q ▸ hqodd)
   have hinj : Function.Injective ((incl F).comp (psl2Sub K₀)) :=
     (incl_injective F).comp (psl2Sub_injective K₀)
   have hLcard : Nat.card (subPSL K₀) = q * (q ^ 2 - 1) / 2 := by
@@ -611,7 +607,7 @@ theorem l2InvConcl_pGammaL2 (h2 : (2 : F) ≠ 0) (hpp : IsOddPrimePower (Nat.car
     rw [hgt]
     exact l2InvConcl_inl h2 hq ht2 ht1
   · have hgo : orderOf g = 2 := orderOf_eq_prime (by rw [pow_two]; exact hg) hg1
-    obtain ⟨C, hC⟩ := exists_conj_inr_of_involution hpp g hgo hr
+    obtain ⟨C, hC⟩ := GorensteinWalter.pGammaL2_involution_conj_inr hpp g hgo hr
     have hσσ : g.right * g.right = 1 := by
       have := congrArg SemidirectProduct.right hg
       simpa using this

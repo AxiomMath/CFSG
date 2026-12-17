@@ -5,6 +5,11 @@ public import CFSG.Open.GLBDefs
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 import CFSG.LocalAnalysis.RankFourTheoremC.PPointMaxPair
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.RelativePairGeometry
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -15,41 +20,6 @@ open CFSG.RankThreeCoreUniqueness.Helpers CFSG.ABGLocalTools CFSG.Open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem l34Esc_coprime {A : Subgroup G} (hA : IsPGroup 2 A) :
-    Nat.Coprime 3 (Nat.card A) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨b, hb⟩ := hA.exists_card_eq
-  rw [hb]
-  exact Nat.Coprime.pow_right _ (by norm_num)
-
-omit [Finite G] in
-private theorem l34Esc_le_normalizer_commutator {A X Y : Subgroup G}
-    (hX : A ≤ normalizer (X : Set G)) (hY : A ≤ normalizer (Y : Set G)) :
-    A ≤ normalizer ((⁅X, Y⁆ : Subgroup G) : Set G) := by
-  intro a ha
-  rw [mem_normalizer_iff_map_conj_eq, Subgroup.map_commutator,
-    mem_normalizer_iff_map_conj_eq.mp (hX ha), mem_normalizer_iff_map_conj_eq.mp (hY ha)]
-
-omit [Finite G] in
-private theorem l34Esc_invariantTwoMaximalWithin_map {A K T : Subgroup G} (φ : MulAut G)
-    (h : invariantTwoMaximalWithin A K T) :
-    invariantTwoMaximalWithin (A.map φ.toMonoidHom) (K.map φ.toMonoidHom)
-      (T.map φ.toMonoidHom) := by
-  refine ⟨map_mono h.1, h.2.1.map φ.toMonoidHom, ?_, ?_⟩
-  · have himage := Subgroup.map_mono (f := φ.toMonoidHom) h.2.2.1
-    rwa [Subgroup.map_equiv_normalizer_eq] at himage
-  · intro L hLK hL hAL hTL
-    have hL' := hL.map φ.symm.toMonoidHom
-    have hAL' := Subgroup.map_mono (f := φ.symm.toMonoidHom) hAL
-    rw [map_automorphism_symm_map, Subgroup.map_equiv_normalizer_eq] at hAL'
-    have hLK' := Subgroup.map_mono (f := φ.symm.toMonoidHom) hLK
-    rw [map_automorphism_symm_map] at hLK'
-    have hTL' := Subgroup.map_mono (f := φ.symm.toMonoidHom) hTL
-    rw [map_automorphism_symm_map] at hTL'
-    have heq := h.2.2.2 (L.map φ.symm.toMonoidHom) hLK' hL' hAL' hTL'
-    apply Subgroup.map_injective (f := φ.symm.toMonoidHom) φ.symm.injective
-    rwa [map_automorphism_symm_map]
-
 omit [Finite G] in
 private theorem l34Esc_le_normalizer {M M₀ S₁ T : Subgroup G} {x : G} (hM₀M : M₀ ≤ M)
     (hM₀n : (M₀.subgroupOf M).Normal) (hSM₀ : S₁ ⊓ M ⊓ M₀ = ⁅S₁ ⊓ M, zpowers x⁆) :
@@ -58,7 +28,7 @@ private theorem l34Esc_le_normalizer {M M₀ S₁ T : Subgroup G} {x : G} (hM₀
   have hMM₀ : M ≤ normalizer (M₀ : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hM₀M).mp hM₀n
   rw [← hSM₀]
-  exact common_normalizer_le_normalizer_inf _ _ _ inf_le_right
+  exact SignalizerFunctor.Helpers.normalizer_inf_of_le _ _ _ inf_le_right
     (((inf_le_left.trans inf_le_right).trans (glbPrimeCore_le 3 M)).trans hMM₀)
 
 private theorem l34Esc_exists_conj {M J U S₁ Sc R₀ : Subgroup G} {x : G}
@@ -84,13 +54,13 @@ private theorem l34Esc_exists_conj {M J U S₁ Sc R₀ : Subgroup G} {x : G}
   have hY₀ : IsSylowOf 2 (S₁ ⊓ O) O := isSylowOf_inf_of_invariantTwoMaximalWithin
     Nat.prime_three (by norm_num) hU hUSc (glbPrimeCore_le 3 H) hHO hOcop hS₁Hm
   have hY₀U : U ≤ normalizer ((S₁ ⊓ O : Subgroup G) : Set G) :=
-    common_normalizer_le_normalizer_inf U S₁ O hS₁.2.1 hUO
-  have hScO : Sc ≤ O := le_glbPrimeCore Subgroup.le_normalizer le_rfl (l34Esc_coprime hSc2)
+    SignalizerFunctor.Helpers.normalizer_inf_of_le U S₁ O hS₁.2.1 hUO
+  have hScO : Sc ≤ O := le_glbPrimeCore Subgroup.le_normalizer le_rfl (coprime_three_of_isPGroup_two hSc2)
   have hA2 : IsPGroup 2 ↥(Sc ⊔ R₀) := isPGroup_sup_of_le_normalizer hSc2 hR₀2 hR₀Sc
   have hAO : Sc ⊔ R₀ ≤ O := sup_le hScO hR₀O
   obtain ⟨Y, hY, hYU, hAY⟩ := exists_invariant_isSylowOf_two_normalized Nat.prime_three
     (by norm_num) hU hUO hOcop (hAO.trans Subgroup.le_normalizer) hA2
-    (le_normalizer_sup hUSc hUR₀)
+    (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hUSc hUR₀)
   have hAleY : Sc ⊔ R₀ ≤ Y := by
     have hpg := isPGroup_sup_of_le_normalizer hY.isPGroup hA2 hAY
     exact le_sup_right.trans (hY.eq_of_le le_sup_left (sup_le hY.le hAO) hpg).le
@@ -107,7 +77,7 @@ private theorem l34Esc_exists_conj {M J U S₁ Sc R₀ : Subgroup G} {x : G}
     rwa [hcU] at h
   · intro hle
     exact hS₁M ((conjugate_subgroup_le_iff_of_conjugator_mem S₁ M c hcM).mp hle)
-  · have h := l34Esc_invariantTwoMaximalWithin_map (MulAut.conj c) hS₁J
+  · have h := invariantTwoMaximalWithin_map (MulAut.conj c) hS₁J
     rwa [hcU, Subgroup.map_inf _ _ _ (MulAut.conj c).injective, hcJ] at h
   · rw [← hcY] at hAleY
     exact hAleY.trans (Subgroup.map_mono inf_le_left)
@@ -174,7 +144,7 @@ private theorem l34Esc_le_of_normalizer_le {S R : Subgroup G} (hS2 : IsPGroup 2 
     have h := isPGroup_sup_of_le_normalizer hR2 hS2 hSR
     rwa [sup_comm] at h
   have hlt : S < S ⊔ R := lt_of_le_of_ne le_sup_left fun h => hRS (le_sup_right.trans h.symm.le)
-  have hgrow := pGroup_proper_subgroup_lt_internal_normalizer 2 Nat.prime_two (S ⊔ R) S hSupg
+  have hgrow := pgroup_normalizer_strict_growth 2 Nat.prime_two (S ⊔ R) S hSupg
     hlt
   obtain ⟨g, hg, hgS⟩ := Set.not_subset.mp hgrow.not_ge
   have hgSR : g ∈ (↑(S ⊔ R) : Set G) := hg.1
@@ -217,12 +187,12 @@ theorem l34_stepI {M J U S₁ T : Subgroup G} {x : G} (hU : IsElemAbelian 3 U)
   have hMN : M ≤ normalizer (GLBPrimeCore 3 M : Set G) := le_normalizer_glbPrimeCore 3 M
   have hUp : IsPGroup 3 U := elementary_isPGroup 3 U hU
   have hUS : U ≤ normalizer ((S₁ ⊓ M : Subgroup G) : Set G) :=
-    common_normalizer_le_normalizer_inf U S₁ M hS₁.2.1 (hUM.trans Subgroup.le_normalizer)
+    SignalizerFunctor.Helpers.normalizer_inf_of_le U S₁ M hS₁.2.1 (hUM.trans Subgroup.le_normalizer)
   have hUx : U ≤ normalizer ((zpowers x : Subgroup G) : Set G) :=
     ((le_centralizer_iff_isMulCommutative.mpr hU.1).trans
       (centralizer_le (zpowers_le.mpr hxU))).trans (centralizer_le_normalizer _)
   have hUSc : U ≤ normalizer ((⁅S₁ ⊓ M, zpowers x⁆ : Subgroup G) : Set G) :=
-    l34Esc_le_normalizer_commutator hUS hUx
+    le_normalizer_commutator_of hUS hUx
   have hScS : ⁅S₁ ⊓ M, zpowers x⁆ ≤ S₁ ⊓ M :=
     le_normalizer_iff_commutator_le_left.mp ((zpowers_le.mpr hxU).trans hUS)
   have hS2 : IsPGroup 2 (S₁ ⊓ M : Subgroup G) := hS₁.1.to_inf_left
@@ -233,8 +203,8 @@ theorem l34_stepI {M J U S₁ T : Subgroup G} {x : G} (hU : IsElemAbelian 3 U)
   have hUR₀ : U ≤ normalizer
       ((T ⊓ GLBPrimeCore 3 M ⊓ normalizer ((S₁ ⊓ M : Subgroup G) : Set G) : Subgroup G) :
         Set G) :=
-    common_normalizer_le_normalizer_inf U _ _
-      (common_normalizer_le_normalizer_inf U T _ hT.2.2.1 (hUM.trans hMN))
+    SignalizerFunctor.Helpers.normalizer_inf_of_le U _ _
+      (SignalizerFunctor.Helpers.normalizer_inf_of_le U T _ hT.2.2.1 (hUM.trans hMN))
       (hUS.trans Subgroup.le_normalizer)
   have hCU : centralizer (U : Set G) ≤ M := by
     obtain ⟨u, huU, hux⟩ : ∃ u ∈ U, u ∉ zpowers x := by
@@ -250,7 +220,7 @@ theorem l34_stepI {M J U S₁ T : Subgroup G} {x : G} (hU : IsElemAbelian 3 U)
   have hR₀Sc := l34Esc_le_commutator hidx hNM₀ hSM₀ (inf_le_left.trans inf_le_right) hA
     (hmax S₁' hS₁' hS₁'M hS₁'J)
   have hSR : S₁ ⊓ M ≤ normalizer ((T ⊓ GLBPrimeCore 3 M : Subgroup G) : Set G) :=
-    common_normalizer_le_normalizer_inf _ T _ (hST.trans Subgroup.le_normalizer)
+    SignalizerFunctor.Helpers.normalizer_inf_of_le _ T _ (hST.trans Subgroup.le_normalizer)
       (inf_le_right.trans hMN)
   have hRS : T ⊓ GLBPrimeCore 3 M ≤ S₁ ⊓ M :=
     l34Esc_le_of_normalizer_le hS2 hT.2.1.to_inf_left hSR (hR₀Sc.trans hScS)

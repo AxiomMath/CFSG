@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecQ9H14
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H12
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H13
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H9
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -32,7 +33,7 @@ theorem exists_fixed_of_card_two {W : AddSubgroup (Fin 4 → ZMod 2)} (hW : Nat.
   have hv0' : v ≠ 0 := fun h => hv0 (Subtype.ext h)
   refine ⟨v, hv0', fun g hg => ?_⟩
   have hgv : g • v ∈ W := (hg v).mp hv
-  have hgv0 : g • v ≠ 0 := mulVec_ne_zero g hv0'
+  have hgv0 : g • v ≠ 0 := B412.mulVec_ne_zero g hv0'
   by_contra hne
   have h3 : 3 ≤ Nat.card W := by
     have hinj : Function.Injective (fun i : Fin 3 => match i with

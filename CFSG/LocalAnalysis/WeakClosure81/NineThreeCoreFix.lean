@@ -12,12 +12,6 @@ open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {V T A K S X : Subgroup G} {p : ℕ} {g x : G}
 
-omit [Finite G] in
-private theorem nine3_conj_iSup {ι : Sort*} (B : ι → Subgroup G) (g : G) :
-    conjSubgroup (⨆ i, B i) g = ⨆ i, conjSubgroup (B i) g := by
-  simp only [CFSG.Quasithin.conjSubgroup]
-  exact Subgroup.map_iSup _ _
-
 theorem nine3_exists_hbar_aut (_hc : Nine3Choice V T A K S X p g x) {k : G} (hk : k ∈ K) :
     ∃ φ : Nine3Hbar V K →* Nine3Hbar V K, Function.Injective φ ∧
       (∀ h h' : ↥(nineH V K), (h' : G) = k * h * k⁻¹ →
@@ -26,9 +20,9 @@ theorem nine3_exists_hbar_aut (_hc : Nine3Choice V T A K S X p g x) {k : G} (hk 
   have hHle : ∀ {y : G}, y ∈ K → conjSubgroup (nineH V K) y ≤ nineH V K := by
     intro y hy
     unfold nineH
-    rw [nine3_conj_iSup]
+    rw [conjSubgroup_iSup]
     refine iSup_le fun U => ?_
-    rw [nine3_conj_iSup]
+    rw [conjSubgroup_iSup]
     refine iSup_le fun hU => ?_
     exact le_iSup₂_of_le (conjSubgroup U y) (conjSubgroup_mem_omegaIn hU hy) le_rfl
   have hHconj : conjSubgroup (nineH V K) k = nineH V K := by

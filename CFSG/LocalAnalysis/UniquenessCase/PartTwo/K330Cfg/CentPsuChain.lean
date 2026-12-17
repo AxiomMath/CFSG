@@ -5,29 +5,11 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.CentEigen
 import Mathlib.FieldTheory.Finiteness
 import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.LinearAlgebra.Dimension.Finite
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg
-
-private lemma k330c_psu_qres {Q : ℕ}
-    (hQ7 : ¬ 7 ∣ Q ∧ ¬ 7 ∣ Q - 1 ∧ ¬ 7 ∣ Q + 1) :
-    Q % 7 = 2 ∨ Q % 7 = 3 ∨ Q % 7 = 4 ∨ Q % 7 = 5 := by
-  have hlt : Q % 7 < 7 := Nat.mod_lt Q (by norm_num)
-  have h0 : Q % 7 ≠ 0 := fun h => hQ7.1 (Nat.dvd_of_mod_eq_zero h)
-  have h1 : Q % 7 ≠ 1 := by
-    intro h
-    apply hQ7.2.1
-    have hQeq : 7 * (Q / 7) + Q % 7 = Q := Nat.div_add_mod Q 7
-    rw [h] at hQeq
-    exact ⟨Q / 7, by omega⟩
-  have h6 : Q % 7 ≠ 6 := by
-    intro h
-    apply hQ7.2.2
-    have hQeq : 7 * (Q / 7) + Q % 7 = Q := Nat.div_add_mod Q 7
-    rw [h] at hQeq
-    exact ⟨Q / 7 + 1, by omega⟩
-  omega
 
 private lemma k330c_psu_pow_defect_one {Q a c : ℕ} (hQ : ¬ 7 ∣ Q) (hca : c ≤ a)
     (h : Q ^ a ≡ Q ^ c [MOD 7]) : (Q % 7) ^ (a - c) % 7 = 1 := by

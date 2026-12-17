@@ -16,14 +16,6 @@ namespace BK4
 
 variable {G : Type} [Group G] {L V : Subgroup G}
 
-omit [Group G] in
-theorem conjV_eq_one_of_mem {G : Type} [Group G] {V : Subgroup G} {x : G}
-    (hxV : x ∈ Subgroup.normalizer (V : Set G)) (hx : x ∈ Subgroup.centralizer (V : Set G)) :
-    SecA.conjV V x hxV = 1 := by
-  ext v
-  rw [SecA.conjV_apply_coe, MulAut.one_apply, ← (Subgroup.mem_centralizer_iff.mp hx v v.2),
-    mul_inv_cancel_right]
-
 variable [IsMulCommutative ↥V]
 
 theorem mParam_eq_of [Finite G] (hV : IsElemAbelian 2 V) {X : Subgroup G} (hLX : L ≤ X)

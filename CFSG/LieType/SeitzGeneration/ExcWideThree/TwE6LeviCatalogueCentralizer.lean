@@ -5,6 +5,7 @@ public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LeviCatalogueParabol
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6LongRootDefs
 public import CFSG.LieType.Chevalley.C2E6StandardFixedData
 public import CFSG.RankThree.Lattice.SteinbergBIListMatrix
+import CFSG.Shared.LieType.Chevalley.E6GraphLeviRealization
 
 public noncomputable section
 
@@ -13,14 +14,6 @@ namespace CFSG.LieType.SeitzGeneration.ExcWideThree
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.Chevalley.E6GraphHighestRoot
 open scoped commutatorElement
-
-theorem C2E6Std_setA_eq_E6GraphLevi_setA :
-    (C2E6Std.setA : Set (Fin TwistTag.E6.tag.rank)) = E6GraphLevi.setA := by
-  ext i
-  show i ∈ ({0, 2, 3, 4, 5} : Set (Fin 6)) ↔ i ∈ {j : Fin 6 | j ≠ 1}
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_ofPred_eq]
-  revert i
-  decide
 
 section Word
 
@@ -31,17 +24,9 @@ section Word
 @[expose] def twE6LeviHighestRootWeyl : WeylGroup TwistTag.E6.tag :=
   (twE6LeviHighestRootWord.map TwistTag.E6.orbitReflection).prod
 
-private theorem prod_orbitReflection_smul (l : List (Fin TwistTag.E6.foldedTag.rank))
-    (v : Fin TwistTag.E6.tag.rank → ℤ) :
-    (l.map TwistTag.E6.orbitReflection).prod • v =
-      l.foldr (fun a w => (TwistTag.E6.orbitWord a).foldr (reflect TwistTag.E6.tag) w) v := by
-  induction l with
-  | nil => simp
-  | cons a l ih => simp [List.prod_cons, mul_smul, ih, TwistTag.E6.orbitReflection_smul]
-
 theorem twE6LeviHighestRootWeyl_smul :
     twE6LeviHighestRootWeyl • (Pi.single 1 1 : Fin TwistTag.E6.tag.rank → ℤ) = e6HighestRoot := by
-  rw [twE6LeviHighestRootWeyl, prod_orbitReflection_smul]
+  rw [twE6LeviHighestRootWeyl, TwE6LongRoot.prod_orbitReflection_smul]
   decide +kernel
 
 theorem twE6LeviHighestRootWeyl_mem : twE6LeviHighestRootWeyl ∈ relWeylTwist TwistTag.E6 :=
@@ -54,7 +39,7 @@ variable {K : Type} [Field K]
 private theorem xUnit_one_mem_graphFixedRootGroup (σ : K →+* K) :
     xUnit TwistTag.E6.tag K 1 1 ∈ graphFixedRootGroup TwistTag.E6 K σ := by
   have hP : xUnit TwistTag.E6.tag K 1 1 ∈ posUnipotent TwistTag.E6.tag K :=
-    xUnit_mem_posUnipotent 1 1
+    SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent 1 1
   have hΓ : xUnit TwistTag.E6.tag K 1 1 ∈ twistedFixedGroup TwistTag.E6 K σ := by
     rw [mem_twistedFixedGroup_iff_twistHom]
     refine ⟨xUnit_mem_adjointGroup _ _, ?_⟩
@@ -219,7 +204,7 @@ theorem twE6LongRootLevi_eq_subsystem {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
           (twE6RootSubgroup K σ (-e6HighestRoot)) =
         (subsystemGroup Tag.E6 K C2E6Std.setA ⊓ twistedFixedGroup TwistTag.E6 K σ.toRingHom).comap
           (graphFixedRootGroup TwistTag.E6 K σ.toRingHom).subtype := by
-  rw [C2E6Std_setA_eq_E6GraphLevi_setA] at hperf ⊢
+  rw [StandardType.TwE6MaxEleven.levi_setA_eq] at hperf ⊢
   have hΓ := (finite_fixed_root_group_perfect TwistTag.E6 hp hf K hK σ.toRingHom hσ).2.2.1
   have hSG : subsystemGroup TwistTag.E6.tag K E6GraphLevi.setA ⊓
       twistedFixedGroup TwistTag.E6 K σ.toRingHom ≤

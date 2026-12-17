@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBExcTwoTBIrred
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6TBIrred
 public import CFSG.LocalAnalysis.StandardType.GGTableBLinUnitLLine
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseTableBIrred
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -459,7 +460,7 @@ theorem ggTableBIrred_of_irredSCrJ {p r : ℕ} {B Bs : Subgroup G} {x : G}
     have hex : ∀ a ∈ γ.range, ∃ h, ∃ hh : h ∈ H, γ ⟨h, hHB hh⟩ = a := by
       rintro _ ⟨b, rfl⟩
       have hxH : ∀ h ∈ H, x * h = h * x := fun h hh =>
-        mul_comm_of_isElemAbelian hBs hxB (hHB hh)
+        Open.IsElemAbelian.comm hBs hxB (hHB hh)
       have hbsup : (b : G) ∈ H ⊔ Subgroup.zpowers x := by
         rw [hHsup]
         exact b.2
@@ -548,7 +549,7 @@ theorem not_normalizer_le_of_noInvariantLineSCrJ {p r : ℕ} {B Bs : Subgroup G}
   set EB : Subgroup Bs := E.subgroupOf Bs with hEB
   set Λ : Subgroup (MulAut L) := EB.map γ with hΛ
   have hΛA : Λ ≤ γ.range := Subgroup.map_le_range _ _
-  have hEA : IsElemAbelian p E := isElemAbelian_mono hBs hEBs
+  have hEA : IsElemAbelian p E := RankThree.PartTwo.Sec5.isElemAbelian_of_le hBs hEBs
   have hEN : E ≤ Subgroup.normalizer (L : Set G) := hEBs.trans hN
   have hcE := card_range_ggGamma_mul_of hp hEA hxE hS.2.2.1 hLx hS.2.2.2.2 hEN
   have hΛE : Λ = ((ggGamma L hEN).range) := by

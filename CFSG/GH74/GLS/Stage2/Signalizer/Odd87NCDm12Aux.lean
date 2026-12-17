@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.Stage2.Local.P34S5Jbar
 public import CFSG.GH74.GLS.Stage2.Signalizer.L52TwoCov
 public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleRankOne
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -138,17 +139,6 @@ section Sylow
 
 variable {G : Type} [Group G]
 
-theorem exists_isSylowOf_ge {C P : Subgroup G} (hPC : P ≤ C) (hP : IsPGroup 2 ↥P) :
-    ∃ T : Subgroup G, IsSylowOf 2 T C ∧ P ≤ T := by
-  have hP' : IsPGroup 2 ↥(P.subgroupOf C) := hP.comap_subtype
-  obtain ⟨Q, hQ⟩ := hP'.exists_le_sylow
-  refine ⟨(Q : Subgroup ↥C).map C.subtype, ⟨Q, rfl⟩, fun p hp => ?_⟩
-  exact ⟨⟨p, hPC hp⟩, hQ (Subgroup.mem_subgroupOf.2 hp), rfl⟩
-
-theorem odd_orderOf_of_mem {N : Subgroup G} (hN : Odd (Nat.card ↥N)) {n : G} (hn : n ∈ N) :
-    Odd (orderOf n) :=
-  Odd.of_dvd_nat hN (Subgroup.orderOf_dvd_natCard _ hn)
-
 theorem inf_sup_le_of_normalizes {N J T C : Subgroup G} (hNC : C ≤ normalizer (N : Set G))
     (hJC : J ≤ C) (hJn : C ≤ normalizer (J : Set G)) (hTC : T ≤ C) (hN : Odd (Nat.card ↥N))
     (hT : IsPGroup 2 ↥T) : T ⊓ (N ⊔ J) ≤ J := by
@@ -163,9 +153,9 @@ theorem inf_sup_le_of_normalizes {N J T C : Subgroup G} (hNC : C ≤ normalizer 
     have h2 : n = m * j⁻¹ := by rw [← hnj]; group
     rw [h2, sup_comm]
     exact h1
-  obtain ⟨k, hk⟩ := exists_pow_mem_of_sup (L := J) (T := zpowers m) hzp
+  obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup (L := J) (T := zpowers m) hzp
     (fun g hg => hJn (hTC (hzpT hg))) hmem
-  have hnJ : n ∈ J := mem_of_odd_orderOf_of_pow_mem (odd_orderOf_of_mem hN hn) hk
+  have hnJ : n ∈ J := mem_of_odd_of_two_pow_mem (odd_orderOf_of_odd_card hN hn) hk
   rw [← hnj]
   exact J.mul_mem hnJ hj
 
@@ -202,7 +192,7 @@ theorem fourSg_inf_le_bot {N K : Subgroup G} {x y : G} (hN : Odd (Nat.card ↥N)
     obtain ⟨n, hn, k, hk, hnk⟩ := hdec hgNK
     have hnx : n = x * k⁻¹ := eq_mul_inv_of_mul_eq hnk
     have hc : x * k⁻¹ = k⁻¹ * x := hxK _ (K.inv_mem hk)
-    have hxz : x ∈ zpowers k⁻¹ := mem_zpowers_of_mul_odd hx2 hc (odd_orderOf_of_mem hN hn) hnx
+    have hxz : x ∈ zpowers k⁻¹ := mem_zpowers_of_mul_odd hx2 hc (odd_orderOf_of_odd_card hN hn) hnx
     exact hxL (Subgroup.mem_sup_left ((Subgroup.zpowers_le).2 (K.inv_mem hk) hxz))
   ·
     exfalso
@@ -216,7 +206,7 @@ theorem fourSg_inf_le_bot {N K : Subgroup G} {x y : G} (hN : Odd (Nat.card ↥N)
         group
       rw [h1]
       exact K.mul_mem (hKy _ (K.inv_mem hk)) (K.inv_mem hk)
-    have hnK : n ∈ K := mem_of_odd_orderOf_of_pow_mem (odd_orderOf_of_mem hN hn) hsq
+    have hnK : n ∈ K := mem_of_odd_of_two_pow_mem (odd_orderOf_of_odd_card hN hn) hsq
     apply hyK
     rw [← hnk]
     exact K.mul_mem hnK hk
@@ -235,7 +225,7 @@ theorem fourSg_inf_le_bot {N K : Subgroup G} {x y : G} (hN : Odd (Nat.card ↥N)
         _ = y * (x * k⁻¹) := mul_assoc _ _ _
         _ = y * (k⁻¹ * x) := by rw [hk']
         _ = (y * k⁻¹) * x := (mul_assoc _ _ _).symm
-    have hxz : x ∈ zpowers (y * k⁻¹) := mem_zpowers_of_mul_odd hx2 hc (odd_orderOf_of_mem hN hn) hnx
+    have hxz : x ∈ zpowers (y * k⁻¹) := mem_zpowers_of_mul_odd hx2 hc (odd_orderOf_of_odd_card hN hn) hnx
     have hu : y * k⁻¹ ∈ K ⊔ zpowers y :=
       Subgroup.mul_mem _ hyL (Subgroup.mem_sup_left (K.inv_mem hk))
     exact hxL ((Subgroup.zpowers_le).2 hu hxz)
@@ -256,7 +246,7 @@ theorem five_le_of_isL2 {X K : Subgroup G} {q : ℕ} (hKc : IsPCompIn 2 X K)
   have hsol' : Group.IsSolvable (↥K ⧸ pPrimeCore 2 ↥K) :=
     Group.isSolvable_of_surjective (f := (e₀.trans (IVK.L2.equivPSL F₀)).symm.toMonoidHom)
       (e₀.trans (IVK.L2.equivPSL F₀)).symm.surjective
-  exact CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple
+  exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable
     (TwoThin.isQuasisimple_hat hKc) hsol'
 
 theorem not_mem_of_pgl {K : Subgroup G} {y : G} {q : ℕ} (hq : Odd q) (h5 : 5 ≤ q)
@@ -268,7 +258,7 @@ theorem not_mem_of_pgl {K : Subgroup G} {y : G} {q : ℕ} (hq : Odd q) (h5 : 5 �
   set A : Subgroup G := K ⊔ zpowers y with hA
   set O' : Subgroup G := pPrimeCoreOf 2 K with hO'
   have hKA : K ≤ A := le_sup_left
-  have hO'K : O' ≤ K := TwoThin.pPrimeCoreOf_le K
+  have hO'K : O' ≤ K := Bender.Thm2.L128.pPrimeCoreOf_le K
   have hO'A : O' ≤ A := hO'K.trans hKA
   have hL0 : IVK.L2Field F₀ := ⟨by rw [hF₀]; exact hq, by rw [hF₀]; omega⟩
   have hL1 : IVK.L2Field F₁ := ⟨by rw [hF₁]; exact hq, by rw [hF₁]; omega⟩
@@ -314,7 +304,7 @@ theorem isDihedral_inf_Jx {x : G} {T : Subgroup G} {q : ℕ}
     obtain ⟨F, iF, fF, hF, e⟩ := hL2J
     exact Or.inl ⟨F, iF, fF, by rw [hF]; exact hq, e⟩
   have hS : IsSylowOf 2 (T ⊓ Jx x) (Jx x) :=
-    hT.inf_of_le_normalizer (P34.Jx_le_centralizer x) (le_normalizer_pLayerOf _)
+    hT.inf_of_le_normalizer (Prop28.Jx_le_cen x) (le_normalizer_pLayerOf _)
   obtain ⟨Q, hQ⟩ := hS.exists_sylow_eq_subgroupOf
   let π : ↥(Jx x) →* HBar (Jx x) := QuotientGroup.mk' (pPrimeCore 2 ↥(Jx x))
   have hπ : Function.Surjective π := QuotientGroup.mk'_surjective _

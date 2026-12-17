@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bDefs
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -64,10 +65,6 @@ theorem SolvAbSylow.of_surjective [Finite Q] (f : Q →* Q') (hf : Function.Surj
 theorem SolvAbSylow.of_mulEquiv [Finite Q'] (e : Q ≃* Q') (h : SolvAbSylow Q') : SolvAbSylow Q :=
   SolvAbSylow.of_injective e.toMonoidHom e.injective h
 
-theorem eq_bot_of_isPGroup_of_le [Finite Q'] {P H : Subgroup Q'} (hP : IsPGroup 2 P)
-    (hH : Odd (Nat.card H)) (hPH : P ≤ H) : P = ⊥ :=
-  AschbacherTightEmbedding.two_subgroup_of_odd_eq_bot P H hP hH hPH
-
 theorem SolvAbSylow.of_ker [Finite Q] [Finite Q'] (f : Q →* Q') (hker : SolvAbSylow f.ker)
     (hodd : Odd (Nat.card f.range)) : SolvAbSylow Q := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -77,7 +74,7 @@ theorem SolvAbSylow.of_ker [Finite Q] [Finite Q'] (f : Q →* Q') (hker : SolvAb
     exact Group.isSolvable_of_ker_le_range f.ker.subtype f.rangeRestrict
       (by rw [MonoidHom.ker_rangeRestrict, range_subtype])
   · have hSk : (S : Subgroup Q) ≤ f.ker := by
-      have hbot := eq_bot_of_isPGroup_of_le (S.isPGroup.map f) hodd (map_le_range f _)
+      have hbot := eq_bot_of_isPGroup_two_of_odd_card_le (S.isPGroup.map f) hodd (map_le_range f _)
       rwa [Subgroup.map_eq_bot_iff] at hbot
     obtain ⟨S', hS'⟩ :=
       (S.isPGroup.comap_subtype : IsPGroup 2 ((S : Subgroup Q).subgroupOf f.ker)).exists_le_sylow

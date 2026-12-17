@@ -14,14 +14,9 @@ open Subgroup CFSG.Open CFSG.Blueprint CFSG.Blueprint.Recognition.Exact
 
 section Sp44
 
-theorem card_eq_lieOrd_of_lieModel {X : Type} [Group X]
-    {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {n p f : ℕ} (hn : n ≠ 0) (h : LieModel X t n p f) :
-    Nat.card X = CFSG.EvenSmallLie.CatalogOrders.lieOrd t n (p ^ f) :=
-  CFSG.Blueprint.LieModel.card_eq_lieOrd hn h
-
 theorem card_of_lieModel_PSp_two_two {X : Type} [Group X] (h : LieModel X .PSp 2 2 2) :
     Nat.card X = 979200 := by
-  rw [card_eq_lieOrd_of_lieModel (by norm_num) h]
+  rw [LieModel.card_eq_lieOrd (by norm_num) h]
   decide
 
 theorem evenStandardType_of_PSp44 {Q : Type} [Group Q] (h : LieModel Q .PSp 2 2 2) :
@@ -33,11 +28,11 @@ theorem not_evenStandardException_of_PSp44 {Q : Type} [Group Q] (h : LieModel Q 
   classical
   have hQ := card_of_lieModel_PSp_two_two h
   rintro (h1 | h1 | h1 | ⟨K, _, _, hK, ⟨e⟩⟩ | ⟨K, _, _, hK, ⟨e⟩⟩ | h1 | h1 | h1)
-  · rw [card_eq_lieOrd_of_lieModel (by norm_num) h1] at hQ
+  · rw [LieModel.card_eq_lieOrd (by norm_num) h1] at hQ
     exact absurd hQ (by decide)
-  · rw [card_eq_lieOrd_of_lieModel (by norm_num) h1] at hQ
+  · rw [LieModel.card_eq_lieOrd (by norm_num) h1] at hQ
     exact absurd hQ (by decide)
-  · rw [card_eq_lieOrd_of_lieModel (by norm_num) h1] at hQ
+  · rw [LieModel.card_eq_lieOrd (by norm_num) h1] at hQ
     exact absurd hQ (by decide)
   ·
     have hle : Nat.card Q ≤ Fintype.card K ^ 16 := by
@@ -66,9 +61,9 @@ theorem not_evenStandardException_of_PSp44 {Q : Type} [Group Q] (h : LieModel Q 
       exact mul_mem (mul_mem (mul_mem ha hc) (inv_mem ha)) (inv_mem hc)
     rw [hQ] at hle
     exact absurd hle (by norm_num)
-  · rw [card_eq_lieOrd_of_lieModel (by norm_num) h1] at hQ
+  · rw [LieModel.card_eq_lieOrd (by norm_num) h1] at hQ
     exact absurd hQ (by decide)
-  · rw [card_eq_lieOrd_of_lieModel (by norm_num) h1] at hQ
+  · rw [LieModel.card_eq_lieOrd (by norm_num) h1] at hQ
     exact absurd hQ (by decide)
   · obtain ⟨e⟩ := h1
     rw [Nat.card_congr e.toEquiv] at hQ
@@ -89,7 +84,7 @@ theorem false_of_standard_PSp44
   let e : L ⧸ center L ≃* L :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
   have hmQ : LieModel (L ⧸ center L) .PSp 2 2 2 :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e.symm hm
+    LieModel.of_mulEquiv e.symm hm
   have heven := hPSp2 G hnonab hK L hL hcore S hS (evenStandardType_of_PSp44 hmQ)
     (not_evenStandardException_of_PSp44 hmQ) ⟨2, le_rfl, hmQ⟩
   rw [hZ, Subgroup.card_bot] at heven

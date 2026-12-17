@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11E3A5Split
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightFix
 public import CFSG.Quasithin.Background.RonanF918A6
 public import CFSG.Monster.B.Fischer.Fi22Order
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.DefsModule_2
 
 public section
 
@@ -14,41 +15,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 section Module
 
 variable {W : Type} [CommGroup W]
-
-private lemma s1611e3_isIrrOn_iff (A : Subgroup (MulAut W)) (J : Subgroup W) :
-    IsIrrOn A J ⊥ ↔ XMod.IsIrr ↥A J := by
-  unfold IsIrrOn XMod.IsIrr XMod.IsIrrSec XMod.IsInv StableUnder
-  constructor
-  · rintro ⟨hlt, hstab, -, hmin⟩
-    exact ⟨fun a j hj => hstab a a.2 j hj, hlt,
-      fun J' hJ' _ hJ'J => hmin J' (fun a ha u hu => hJ' ⟨a, ha⟩ u hu) bot_le hJ'J⟩
-  · rintro ⟨hinv, hlt, hmin⟩
-    exact ⟨hlt, (fun a ha u hu => hinv ⟨a, ha⟩ u hu),
-      (fun a _ u hu => by rw [Subgroup.mem_bot] at hu ⊢; rw [hu, map_one]),
-      fun J' hJ' _ hJ'J => hmin J' (fun a u hu => hJ' (a : MulAut W) a.2 u hu) bot_le hJ'J⟩
-
-private theorem s1611e3_sumOfNat_two
-    {N : Subgroup (MulAut W) → Subgroup W → Subgroup W → Prop} {H : Subgroup (MulAut W)}
-    {U : Subgroup W} (h : SumOfNat N H U ⊥ 2) :
-    ∃ J₀ J₁ : Subgroup W, N H J₀ ⊥ ∧ N H J₁ ⊥ ∧ J₀ ⊓ J₁ = ⊥ ∧ J₀ ⊔ J₁ = U := by
-  obtain ⟨I, -, hind, hsup, hnat⟩ := h
-  have hrest : ∀ i j : Fin 2, i ≠ j → (⨆ (k : Fin 2) (_ : k ≠ i), I k) = I j := by
-    intro i j hij
-    refine le_antisymm (iSup₂_le fun k hk => ?_)
-      (le_iSup₂ (f := fun k (_ : k ≠ i) => I k) j (Ne.symm hij))
-    have : k = j := by omega
-    rw [this]
-  refine ⟨I 0, I 1, hnat 0, hnat 1, ?_, ?_⟩
-  · have h0 := hind 0
-    rw [hrest 0 1 (by decide), bot_sup_eq] at h0
-    exact le_bot_iff.1 h0
-  · have hall : (⨆ i, I i) = I 0 ⊔ I 1 := by
-      refine le_antisymm (iSup_le fun i => ?_) (sup_le (le_iSup I 0) (le_iSup I 1))
-      fin_cases i
-      · exact le_sup_left
-      · exact le_sup_right
-    rw [hall, bot_sup_eq] at hsup
-    exact hsup
 
 private theorem s1611e3_alt_map_of_norm {L : Subgroup (MulAut W)} {J : Subgroup W}
     {x : MulAut W} (hx : ∀ l ∈ L, x * l * x⁻¹ ∈ L) (hx' : ∀ l ∈ L, x⁻¹ * l * x ∈ L)

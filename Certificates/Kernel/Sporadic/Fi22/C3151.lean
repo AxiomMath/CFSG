@@ -4,6 +4,8 @@ module
 public import Certificates.Kernel.Sporadic.Fi22.C3151Base
 
 public import Certificates.Kernel.Sporadic.Fi22.C3151A
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -14,8 +16,7 @@ namespace CertificateChecks.KernelSpor.Fi22C3151
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.BfsPin CFSG.KS.Text
 open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 open CFSG.Monster.B.Fischer CertificateChecks.KernelSpor CertificateChecks.KernelSpor.Fi22F2
-open CertificateChecks.KernelSpor.Fi22LabA (unpack_get' strictB_eq' offs_parts out6_eq rep_facts
-  countP_range_rec)
+open CertificateChecks.KernelSpor.Fi22LabA (offs_parts out6_eq rep_facts countP_range_rec)
 open CertificateChecks.KernelSpor.Fi22LabX (fixK)
 
 theorem agr_iff {g : Array Nat} {x : Nat × Nat × Nat}
@@ -63,7 +64,7 @@ theorem rep_u {j : Nat} (hj : j < 54) :
     Rep 3510 (fi22OuterStrong3510 7)[j]! (fi22TProd (xF (RT j))) := by
   obtain ⟨hl, -, hp⟩ := root_parts hj
   intro p
-  rw [u_eq hj, unpack_get' p.2, hp p p.2, gI_eq hl]
+  rw [u_eq hj, SporSch.unpack_getT p.2, hp p p.2, gI_eq hl]
 
 theorem agr_u {j : Nat} (hj : j < 54) :
     CS3.Agr 3510 fi22TLevels (fi22OuterStrong3510 7)[j]! (xN (RT j)) := by
@@ -100,18 +101,18 @@ theorem hyp : CS3.Hyp 3510 fi22TLevels #[0, 1, 2, 3, 6, 4]
     simp only
     omega
   conj := fun x hx k hk => by
-    have hk' : k < 9 := by simpa [size4] using hk
+    have hk' : k < 9 := by simpa [CertificateChecks.KernelSpor.Fi22C3150.sizeT] using hk
     exact exists_agr (rep_conjA hx hk') (Subgroup.mul_mem _ (Subgroup.mul_mem _ (gT_mem hk')
       (fi22TProd_mem _)) (Subgroup.inv_mem _ (gT_mem hk')))
   mul := fun t ht k hk => by
-    have hk' : k < 9 := by simpa [size4] using hk
+    have hk' : k < 9 := by simpa [CertificateChecks.KernelSpor.Fi22C3150.sizeT] using hk
     exact exists_agr (rep_compA (rep_gT hk') (rep_prod3 ht))
       (Subgroup.mul_mem _ (gT_mem hk') (fi22TProd_mem _))
   invlt := fun k hk p hp => by
-    have hk' : k < 9 := by simpa [size4] using hk
+    have hk' : k < 9 := by simpa [CertificateChecks.KernelSpor.Fi22C3150.sizeT] using hk
     exact (rep_gTi hk').lt hp
   inv := fun k hk p hp => by
-    have hk' : k < 9 := by simpa [size4] using hk
+    have hk' : k < 9 := by simpa [CertificateChecks.KernelSpor.Fi22C3150.sizeT] using hk
     have hlt := (rep_gT hk').lt hp
     have e : (⟨(((fi22OuterStrong3510 4).extract 0 9)[k]!)[p]!, hlt⟩ : Fin 3510) =
         gT k ⟨p, hp⟩ := Fin.ext ((rep_gT hk').apply hp)
@@ -171,26 +172,26 @@ theorem seen
     intro k hk hd
     have hT := tree_parts hk
     unfold treeRow at hT
-    rw [strictB_eq', strictB_eq'] at hT
+    rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at hT
     have hl := (sv_parts hk).1
     by_cases h0 : DE k = 0
     · have hb : Nat.beq (DE k) 0 = true := by rw [h0]; rfl
-      obtain ⟨a, b⟩ := (bAnd_iff _ _).1 (bIf_true hT hb)
-      have hj := blt_t a
+      obtain ⟨a, b⟩ := (bAnd_iff _ _).1 (CFSG.bIf_of hT hb)
+      have hj := CFSG.lt_of_blt a
       have := hroot (PR k) (by rw [size7]; exact hj)
       rwa [coord_u hj, idx_xN (root_parts hj).1, Nat.eq_of_beq_eq_true b] at this
     · have hb : Nat.beq (DE k) 0 = false := by
         cases e : Nat.beq (DE k) 0
         · rfl
         · exact absurd (Nat.eq_of_beq_eq_true e) h0
-      obtain ⟨a, b, c⟩ := by simpa only [bAnd_iff] using bIf_false hT hb
-      rw [strictB_eq'] at c
+      obtain ⟨a, b, c⟩ := by simpa only [bAnd_iff] using CFSG.bIf_f hT hb
+      rw [CFSG.KS.PF.strictB_eqP] at c
       obtain ⟨c1, c2⟩ := (bAnd_iff _ _).1 c
-      have hp := blt_t a
-      have hs := blt_t c1
-      have ihp := ih (DE (PR k)) (by rw [← hd]; exact blt_t b) (PR k) hp rfl
+      have hp := CFSG.lt_of_blt a
+      have hs := CFSG.lt_of_blt c1
+      have ihp := ih (DE (PR k)) (by rw [← hd]; exact CFSG.lt_of_blt b) (PR k) hp rfl
       have hpl := (sv_parts hp).1
-      have := hcl (SV (PR k)) (by rw [sz_eq]; exact hpl) ihp (GN k) (by simp [size4]; omega)
+      have := hcl (SV (PR k)) (by rw [sz_eq]; exact hpl) ihp (GN k) (by simp [CertificateChecks.KernelSpor.Fi22C3150.sizeT]; omega)
       rwa [dec_eq, coord_conj hs hl hpl c2, idx_xN hl] at this
 
 private theorem wit_ok_core (W : Array (ℕ × ℕ × ℕ × ℕ)) (Sn : Array Bool)
@@ -270,7 +271,7 @@ theorem u_facts :
     rw [← h6 i hi]
     exact (hP i hi).1
   refine ⟨(siftA_iff_mem_originalSubgroup fi22OuterChainT_arrays (by norm_num)
-      fi22Local_check.2.2.1 ru).2 (fi22TProd_mem _), ?_, ?_,
+      Fi22C3150.facts3150.2.2.1 ru).2 (fi22TProd_mem _), ?_, ?_,
     Fi22C3150.siftA_of (h_eq hj) cH sH, i, hi, ?_⟩
   · cases e : eqA 3510 (fi22OuterStrong3510 7)[j]! (idA 3510)
     · rfl
@@ -321,48 +322,6 @@ theorem facts :
       eqA 3510 (fi22OuterStrong3510 6)[2]! (fi22OuterStrong3510 1)[0]! = true :=
   ⟨tp_nodup, tp_inv, tp_moves, card_inv scanOK, wit_ok, u_facts, x_facts, fix_counts.1,
     fix_counts.2.1, fix_counts.2.2, x3_eq⟩
-
-open CFSG.Monster.B.Fischer CFSG.Certificates.Native CFSG.Monster.B.Co2.Native in
-theorem certificate3151_of :
- fi22OuterTPointsNat.Nodup ∧
-      (∀ k < 9, ∀ p < 3510, fi22OuterTPointsNat.contains p =
-        fi22OuterTPointsNat.contains ((fi22OuterStrong3510 4)[k]!)[p]!) ∧
-      (∀ x : Fin 1024 × Fin 32 × Fin 4, x ≠ (0, 0, 0) →
-        moves3 fi22TLevels fi22TPointsArr x.1 x.2.1 x.2.2 = true) ∧
-      (Finset.univ.filter fun x : Fin 1024 × Fin 32 × Fin 4 =>
-        isInv3 fi22TLevels 3510 x.1 x.2.1 x.2.2 = true).card = 3263 ∧
-      (∀ x : Fin 1024 × Fin 32 × Fin 4, isInv3 fi22TLevels 3510 x.1 x.2.1 x.2.2 = true →
-        (fi22CoverWit[(x.1.val * 32 + x.2.1.val) * 4 + x.2.2.val]!).1 < 54 ∧
-        (fi22CoverWit[(x.1.val * 32 + x.2.1.val) * 4 + x.2.2.val]!).2.1 < 1024 ∧
-        (fi22CoverWit[(x.1.val * 32 + x.2.1.val) * 4 + x.2.2.val]!).2.2.1 < 32 ∧
-        (fi22CoverWit[(x.1.val * 32 + x.2.1.val) * 4 + x.2.2.val]!).2.2.2 < 4 ∧
-        conjOK3 fi22TLevels 3510
-          (fi22OuterStrong3510 7)[(fi22CoverWit[(x.1.val * 32 + x.2.1.val) * 4 + x.2.2.val]!).1]!
-          x.1 x.2.1 x.2.2
-          (fi22CoverWit[(x.1.val * 32 + x.2.1.val) * 4 + x.2.2.val]!).2.1
-          (fi22CoverWit[(x.1.val * 32 + x.2.1.val) * 4 + x.2.2.val]!).2.2.1
-          (fi22CoverWit[(x.1.val * 32 + x.2.1.val) * 4 + x.2.2.val]!).2.2.2 = true) ∧
-      (∀ j < 54, siftA 3510 fi22TLevels #[0, 1, 2, 3, 6, 4] 0 (fi22OuterStrong3510 7)[j]! = true ∧
-        eqA 3510 (fi22OuterStrong3510 7)[j]! (idA 3510) = false ∧
-        eqA 3510 (compA 3510 (fi22OuterStrong3510 7)[j]! (fi22OuterStrong3510 7)[j]!)
-          (idA 3510) = true ∧
-        siftA 3510 (rawLevels 3510 fi22StrongArrs fi22BaseArr) fi22BaseArr 0
-          (fi22OuterStrong3510 8)[j]! = true ∧
-        ∃ i < 3, eqA 3510 (compA 3510 (fi22OuterStrong3510 8)[j]! (fi22OuterStrong3510 7)[j]!)
-          (compA 3510 (fi22OuterStrong3510 6)[i]! (fi22OuterStrong3510 8)[j]!) = true) ∧
-      (∀ i < 3, siftA 3510 (rawLevels 3510 fi22StrongArrs fi22BaseArr) fi22BaseArr 0
-          (fi22OuterStrong3510 6)[i]! = true ∧
-        eqA 3510 (fi22OuterStrong3510 6)[i]! (idA 3510) = false ∧
-        eqA 3510 (compA 3510 (fi22OuterStrong3510 6)[i]! (fi22OuterStrong3510 6)[i]!)
-          (idA 3510) = true) ∧
-      (Finset.univ.filter fun p : Fin 3510 => ((fi22OuterStrong3510 6)[0]!)[p.val]! = p.val).card =
-        54 ∧
-      (Finset.univ.filter fun p : Fin 3510 => ((fi22OuterStrong3510 6)[1]!)[p.val]! = p.val).card =
-        182 ∧
-      (Finset.univ.filter fun p : Fin 3510 => ((fi22OuterStrong3510 6)[2]!)[p.val]! = p.val).card =
-        694 ∧
-      eqA 3510 (fi22OuterStrong3510 6)[2]! (fi22OuterStrong3510 1)[0]! = true :=
-  facts
 
 end CertificateChecks.KernelSpor.Fi22C3151
 

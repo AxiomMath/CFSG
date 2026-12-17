@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTrMap
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTrVocA
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -12,12 +14,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 open scoped commutatorElement
 
 variable {Γ₁ Γ₂ : Type} [Group Γ₁] [Group Γ₂] [Finite Γ₁] [Finite Γ₂] {f : Γ₁ →* Γ₂}
-
-omit [Finite Γ₁] [Finite Γ₂] in
-private lemma closure_singleton_map (z : Γ₁) : closure {f z} = (closure {z}).map f := by
-  rw [MonoidHom.map_closure]
-  congr 1
-  simp
 
 omit [Finite Γ₁] [Finite Γ₂] in
 private lemma image_eq_image_iff (hf : Function.Injective f) {A B : Set Γ₁} :
@@ -46,7 +42,7 @@ omit [Finite Γ₁] [Finite Γ₂] in
 private lemma map_centEl_sup_eq_iff (hf : Function.Injective f) {V W : Subgroup Γ₁} {y z : Γ₁} :
     centEl (V.map f) (f y) = centEl (W.map f) (f y) ⊔ closure {f z} ↔
       centEl V y = centEl W y ⊔ closure {z} := by
-  rw [centEl_map hf V y, centEl_map hf W y, closure_singleton_map z, ← Subgroup.map_sup]
+  rw [centEl_map hf V y, centEl_map hf W y, CFSG.closure_singleton_map z, ← Subgroup.map_sup]
   exact (Subgroup.map_injective hf).eq_iff
 
 omit [Finite Γ₁] [Finite Γ₂] in

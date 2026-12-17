@@ -54,9 +54,9 @@ theorem k46List_of_inputs (hSz : KSz) (hK32 : K32) (hGA : GriessMultipliersAllMo
   have hL := hK32 (G ⧸ Subgroup.center G) hKq hsimple hnab hrank
   have hZ : Subgroup.center G = ⊥ := center_eq_bot_of_catalog hGA hSp hqs hodd h3Z hL
   rcases hL with ⟨p, f, hm⟩ | ⟨p, f, hq, hm⟩ | ⟨p, f, hq, hm⟩ | hJ
-  · exact Or.inl ⟨p, f, LieModel.of_quotient_center hZ hm⟩
-  · exact Or.inr (Or.inl ⟨p, f, hq, LieModel.of_quotient_center hZ hm⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨p, f, hq, LieModel.of_quotient_center hZ hm⟩))
+  · exact Or.inl ⟨p, f, GH74.E2.lieModel_of_center_bot hZ hm⟩
+  · exact Or.inr (Or.inl ⟨p, f, hq, GH74.E2.lieModel_of_center_bot hZ hm⟩)
+  · exact Or.inr (Or.inr (Or.inl ⟨p, f, hq, GH74.E2.lieModel_of_center_bot hZ hm⟩))
   · refine Or.inr (Or.inr (Or.inr (Or.inl ?_)))
     obtain ⟨e⟩ := hJ
     exact ⟨((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.trans e⟩

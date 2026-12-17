@@ -10,18 +10,9 @@ open CFSG.Quasithin.MS93.MSP Matrix
 
 variable {F : Type} [Field F]
 
-theorem span_map_mat (g : Sp4 F) (x : V4 F) :
-    (F ∙ x).map (mulVecLin (mat g)) = F ∙ (mat g *ᵥ x) := by
-  rw [Submodule.map_span, Set.image_singleton, mulVecLin_apply]
-
 theorem qPoint_span_map_conj (g : Sp4 F) (x : V4 F) :
     (qPoint (F ∙ x)).map (MulAut.conj g).toMonoidHom = qPoint (F ∙ (mat g *ᵥ x)) := by
-  rw [qPoint_map_conj, span_map_mat]
-
-theorem map_conj_le_of_mem {G : Type*} [Group G] {H K : Subgroup G} {g : G} (hHK : H ≤ K)
-    (hg : g ∈ K) : H.map (MulAut.conj g).toMonoidHom ≤ K := by
-  rintro _ ⟨y, hy, rfl⟩
-  exact K.mul_mem (K.mul_mem hg (hHK hy)) (K.inv_mem hg)
+  rw [qPoint_map_conj, S5.map_span_eq]
 
 theorem transv_mem_fixer_span {w x : V4 F} (h : form F x w = 0) (c : F) :
     transv w c ∈ fixer (F ∙ x) := by
@@ -30,12 +21,6 @@ theorem transv_mem_fixer_span {w x : V4 F} (h : form F x w = 0) (c : F) :
   obtain ⟨d, rfl⟩ := Submodule.mem_span_singleton.1 hv
   rw [transv_mulVec, map_smul, smul_eq_mul, form_swap, h, neg_zero, mul_zero, mul_zero,
     zero_smul, add_zero]
-
-theorem mulVec_ne_zero (g : Sp4 F) {x : V4 F} (hx : x ≠ 0) : mat g *ᵥ x ≠ 0 := by
-  intro h
-  refine hx (mulVec_mat_injective g ?_)
-  show mat g *ᵥ x = mat g *ᵥ 0
-  rw [h, mulVec_zero]
 
 variable [CharP F 2]
 

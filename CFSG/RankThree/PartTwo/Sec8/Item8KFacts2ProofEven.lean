@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.LangTwisted2ProofD4Unitary
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 
 public noncomputable section
 
@@ -17,45 +18,11 @@ open CFSG.Assembly.RankThreeEven (projImage)
 
 variable {L : Type} [Field L] [CharP L 2]
 
-theorem permLattice_secVec : ∀ j : Fin 3,
-    permLattice TwistTag.D4.perm (secVec j 0) = secVec j 1 ∧
-      permLattice TwistTag.D4.perm (secVec j 1) = secVec j 2 ∧
-      permLattice TwistTag.D4.perm (secVec j 2) = secVec j 0 := by
-  decide +kernel
-
 theorem permLattice_neg_secVec : ∀ j : Fin 3,
     permLattice TwistTag.D4.perm (-secVec j 0) = -secVec j 1 ∧
       permLattice TwistTag.D4.perm (-secVec j 1) = -secVec j 2 ∧
       permLattice TwistTag.D4.perm (-secVec j 2) = -secVec j 0 := by
   decide +kernel
-
-theorem twistHom_triple (Fr : L →+* L) (j : Fin 3) (a b c : L) :
-    twistHom TwistTag.D4 L Fr (pinnedX TwistTag.D4.tag L (secVec j 0) a *
-        pinnedX TwistTag.D4.tag L (secVec j 1) b * pinnedX TwistTag.D4.tag L (secVec j 2) c) =
-      pinnedX TwistTag.D4.tag L (secVec j 0) (Fr c) *
-        pinnedX TwistTag.D4.tag L (secVec j 1) (Fr a) *
-          pinnedX TwistTag.D4.tag L (secVec j 2) (Fr b) := by
-  obtain ⟨e0, e1, e2⟩ := permLattice_secVec j
-  rw [map_mul, map_mul, twistHom_pinnedX_of_two Fr (isRoot_secVec j 0),
-    twistHom_pinnedX_of_two Fr (isRoot_secVec j 1), twistHom_pinnedX_of_two Fr (isRoot_secVec j 2),
-    e0, e1, e2]
-  have c0 := (commute_secVec_pp (L := L) j (i := 0) (k := 1) (Fr c) (Fr a)).mul_right
-    (commute_secVec_pp (L := L) j (i := 0) (k := 2) (Fr c) (Fr b))
-  rw [← c0.eq, ← mul_assoc]
-
-theorem twistHom_neg_triple (Fr : L →+* L) (j : Fin 3) (a b c : L) :
-    twistHom TwistTag.D4 L Fr (pinnedX TwistTag.D4.tag L (-secVec j 0) a *
-        pinnedX TwistTag.D4.tag L (-secVec j 1) b * pinnedX TwistTag.D4.tag L (-secVec j 2) c) =
-      pinnedX TwistTag.D4.tag L (-secVec j 0) (Fr c) *
-        pinnedX TwistTag.D4.tag L (-secVec j 1) (Fr a) *
-          pinnedX TwistTag.D4.tag L (-secVec j 2) (Fr b) := by
-  obtain ⟨e0, e1, e2⟩ := permLattice_neg_secVec j
-  rw [map_mul, map_mul, twistHom_pinnedX_of_two Fr (IsRoot.neg (isRoot_secVec j 0)),
-    twistHom_pinnedX_of_two Fr (IsRoot.neg (isRoot_secVec j 1)),
-    twistHom_pinnedX_of_two Fr (IsRoot.neg (isRoot_secVec j 2)), e0, e1, e2]
-  have c0 := (commute_secVec_nn (L := L) j (i := 0) (k := 1) (Fr c) (Fr a)).mul_right
-    (commute_secVec_nn (L := L) j (i := 0) (k := 2) (Fr c) (Fr b))
-  rw [← c0.eq, ← mul_assoc]
 
 section Orbits
 
@@ -66,7 +33,7 @@ include hμ hFr
 theorem twistHom_secOrbitX_zero (c : L) :
     twistHom TwistTag.D4 L Fr (secOrbitX μ 0 c) = secOrbitX μ 0 ((μ : L) ^ 2 * Fr c) := by
   have h3 : (μ : L) ^ 3 = 1 := by grind
-  rw [secOrbitX, twistHom_triple, secOrbitX, secKappa_zero]
+  rw [secOrbitX, HardMathSupport.Lang.E6Descent.Tri2Pgl.twistHom_triple, secOrbitX, secKappa_zero]
   have e0 : Fr ((μ : L) ^ 2 * c) = (μ : L) ^ 2 * Fr c := by rw [map_mul, map_pow, hFr]
   have e1 : (μ : L) * ((μ : L) ^ 2 * Fr c) = Fr c := by grind
   have e2 : (μ : L) ^ 2 * ((μ : L) ^ 2 * Fr c) = Fr ((μ : L) * c) := by
@@ -76,7 +43,7 @@ theorem twistHom_secOrbitX_zero (c : L) :
 theorem twistHom_secOrbitX_one (c : L) :
     twistHom TwistTag.D4 L Fr (secOrbitX μ 1 c) = secOrbitX μ 1 ((μ : L) * Fr c) := by
   have h3 : (μ : L) ^ 3 = 1 := by grind
-  rw [secOrbitX, twistHom_triple, secOrbitX, secKappa_one]
+  rw [secOrbitX, HardMathSupport.Lang.E6Descent.Tri2Pgl.twistHom_triple, secOrbitX, secKappa_one]
   have e0 : Fr (((μ : L) ^ 2) ^ 2 * c) = (μ : L) * Fr c := by
     rw [map_mul, map_pow, map_pow, hFr]; grind
   have e1 : (μ : L) ^ 2 * ((μ : L) * Fr c) = Fr c := by grind
@@ -87,13 +54,13 @@ theorem twistHom_secOrbitX_one (c : L) :
 theorem twistHom_secOrbitX_two (c : L) :
     twistHom TwistTag.D4 L Fr (secOrbitX μ 2 c) = secOrbitX μ 2 (Fr c) := by
   have hμ3 : μ ^ 3 = 1 := pow_three_of_sq_add hμ
-  rw [secOrbitX, twistHom_triple, secOrbitX, secKappa_two hμ3]
+  rw [secOrbitX, HardMathSupport.Lang.E6Descent.Tri2Pgl.twistHom_triple, secOrbitX, secKappa_two hμ3]
   simp only [one_pow, one_mul]
 
 theorem twistHom_secOrbitY_zero (c : L) :
     twistHom TwistTag.D4 L Fr (secOrbitY μ 0 c) = secOrbitY μ 0 ((μ : L) * Fr c) := by
   have h3 : (μ : L) ^ 3 = 1 := by grind
-  rw [secOrbitY, twistHom_neg_triple, secOrbitY, secKappa_zero]
+  rw [secOrbitY, HardMathSupport.Lang.E6Descent.Tri2Pgl.twistHom_neg_triple, secOrbitY, secKappa_zero]
   have e0 : Fr ((μ : L) * c) = (μ : L) * Fr c := by rw [map_mul, hFr]
   have e1 : (μ : L) ^ 2 * ((μ : L) * Fr c) = Fr c := by grind
   have e2 : (μ : L) * ((μ : L) * Fr c) = Fr ((μ : L) ^ 2 * c) := by
@@ -103,7 +70,7 @@ theorem twistHom_secOrbitY_zero (c : L) :
 theorem twistHom_secOrbitY_one (c : L) :
     twistHom TwistTag.D4 L Fr (secOrbitY μ 1 c) = secOrbitY μ 1 ((μ : L) ^ 2 * Fr c) := by
   have h3 : (μ : L) ^ 3 = 1 := by grind
-  rw [secOrbitY, twistHom_neg_triple, secOrbitY, secKappa_one]
+  rw [secOrbitY, HardMathSupport.Lang.E6Descent.Tri2Pgl.twistHom_neg_triple, secOrbitY, secKappa_one]
   have e0 : Fr ((μ : L) ^ 2 * c) = (μ : L) ^ 2 * Fr c := by rw [map_mul, map_pow, hFr]
   have e1 : ((μ : L) ^ 2) ^ 2 * ((μ : L) ^ 2 * Fr c) = Fr c := by grind
   have e2 : (μ : L) ^ 2 * ((μ : L) ^ 2 * Fr c) = Fr (((μ : L) ^ 2) ^ 2 * c) := by
@@ -113,7 +80,7 @@ theorem twistHom_secOrbitY_one (c : L) :
 theorem twistHom_secOrbitY_two (c : L) :
     twistHom TwistTag.D4 L Fr (secOrbitY μ 2 c) = secOrbitY μ 2 (Fr c) := by
   have hμ3 : μ ^ 3 = 1 := pow_three_of_sq_add hμ
-  rw [secOrbitY, twistHom_neg_triple, secOrbitY, secKappa_two hμ3]
+  rw [secOrbitY, HardMathSupport.Lang.E6Descent.Tri2Pgl.twistHom_neg_triple, secOrbitY, secKappa_two hμ3]
   simp only [one_pow, one_mul]
 
 end Orbits
@@ -467,56 +434,6 @@ theorem evenFrobGL_conj {μ c : Lˣ} {Fr : L →+* L} (hc : (μ : L) * Fr c = c)
             (evenD μ * Matrix.GeneralLinearGroup.map Fr (evenB c))⁻¹ := by group
     _ = evenB c * Matrix.GeneralLinearGroup.map Fr x * (evenB c)⁻¹ := by rw [h]
 
-theorem exists_map_frob_fixed [IsAlgClosed L] {q : ℕ} (hq : 2 ≤ q) {Fr : L →+* L}
-    (hFr : ∀ c, Fr c = c ^ q) (y : GL (Fin 3) L)
-    (hy : ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.map Fr y) = ProjGenLinGroup.mk y) :
-    ∃ y' : GL (Fin 3) L, ProjGenLinGroup.mk y' = ProjGenLinGroup.mk y ∧
-      Matrix.GeneralLinearGroup.map Fr y' = y' := by
-  obtain ⟨u, hu⟩ := ProjGenLinGroup.mk_eq_mk_iff.1 hy
-  obtain ⟨s, hs⟩ := IsAlgClosed.exists_pow_nat_eq (u : L) (by omega : 0 < q - 1)
-  have hs0 : s ≠ 0 := by
-    rintro rfl
-    rw [zero_pow (by omega)] at hs
-    exact (Units.ne_zero u) hs.symm
-  set su : Lˣ := Units.mk0 s hs0
-  have hcen : ∀ g : GL (Fin 3) L, ∀ d : Lˣ, Matrix.GeneralLinearGroup.scalar (Fin 3) d * g =
-      g * Matrix.GeneralLinearGroup.scalar (Fin 3) d := fun g d => by
-    have := Subgroup.mem_center_iff.1 (show Matrix.GeneralLinearGroup.scalar (Fin 3) d ∈
-      Subgroup.center (GL (Fin 3) L) by
-        rw [Matrix.GeneralLinearGroup.center_eq_range_scalar]; exact ⟨d, rfl⟩) g
-    exact this.symm
-  have hmapS : ∀ d : Lˣ, Matrix.GeneralLinearGroup.map Fr (Matrix.GeneralLinearGroup.scalar
-      (Fin 3) d) = Matrix.GeneralLinearGroup.scalar (Fin 3) (Units.map Fr.toMonoidHom d) := by
-    intro d
-    refine Units.ext ?_
-    rw [Matrix.GeneralLinearGroup.val_map_apply, Matrix.GeneralLinearGroup.coe_scalar,
-      Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.scalar_apply,
-      Matrix.diagonal_map (map_zero Fr)]
-    rfl
-  have hFy : Matrix.GeneralLinearGroup.map Fr y =
-      y * (Matrix.GeneralLinearGroup.scalar (Fin 3) u)⁻¹ := eq_mul_inv_of_mul_eq hu
-  have hunit : Units.map Fr.toMonoidHom su * u⁻¹ = su := by
-    refine Units.ext ?_
-    simp only [Units.val_mul, Units.val_inv_eq_inv_val, Units.coe_map,
-      RingHom.toMonoidHom_eq_coe, MonoidHom.coe_ofClass, su, Units.val_mk0, hFr]
-    have hu0 : (u : L) ≠ 0 := Units.ne_zero u
-    have hsq : s ^ q = s ^ (q - 1) * s := by
-      rw [← pow_succ]
-      congr 1
-      omega
-    rw [hsq, hs]
-    field_simp
-  refine ⟨Matrix.GeneralLinearGroup.scalar (Fin 3) su * y, ?_, ?_⟩
-  · rw [map_mul, ProjGenLinGroup.mk_scalar, one_mul]
-  · set S : Lˣ →* GL (Fin 3) L := Matrix.GeneralLinearGroup.scalar (Fin 3) with hS
-    calc Matrix.GeneralLinearGroup.map Fr (S su * y) =
-          S (Units.map Fr.toMonoidHom su) * (y * (S u)⁻¹) := by
-          rw [map_mul, hmapS, hFy]
-      _ = y * (S (Units.map Fr.toMonoidHom su) * S u⁻¹) := by
-          rw [← mul_assoc, hcen, mul_assoc, map_inv]
-      _ = y * S su := by rw [← map_mul, hunit]
-      _ = S su * y := (hcen y su).symm
-
 variable {K' : Type} [Field K'] [Fintype K'] (ι : K' →+* L) {Fr : L →+* L}
   (hFr : ∀ c, Fr c = c ^ Nat.card K')
 
@@ -553,7 +470,7 @@ theorem exists_pguHom_eq_even [IsAlgClosed L] {Q : PGL(3, L)} (hQ : Q ∈ pglFix
   have hy' : ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.map Fr y) = ProjGenLinGroup.mk y :=
     mul_left_cancel (mul_right_cancel hQ')
   have hq : 2 ≤ Nat.card K' := Finite.one_lt_card
-  obtain ⟨y', hyy', hfix⟩ := exists_map_frob_fixed hq hFr y hy'
+  obtain ⟨y', hyy', hfix⟩ := exists_frobGL_fixed hq hFr y hy'
   have hent : ∀ i j, (y' : Matrix (Fin 3) (Fin 3) L) i j ∈ ι.range := by
     intro i j
     have hx := congrArg (fun x : GL (Fin 3) L => (x : Matrix (Fin 3) (Fin 3) L) i j) hfix

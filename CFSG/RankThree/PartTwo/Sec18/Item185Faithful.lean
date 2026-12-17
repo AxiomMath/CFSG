@@ -74,19 +74,6 @@ private theorem oSub_normal (K : Subgroup G) : (oSub K).Normal := by
   exact (Subgroup.normal_subgroupOf_iff_le_normalizer hOKN).mpr hON
 
 omit [Finite G] in
-private theorem actImage_mono {K D D' : Subgroup G} (h : D ≤ D') :
-    Sec19.SimsC198.actImage K D ≤ Sec19.SimsC198.actImage K D' := by
-  intro φ hφ
-  obtain ⟨d, hd, hdD, rfl⟩ := Sec19.SimsC198.mem_actImage hφ
-  exact Subgroup.mem_map.mpr ⟨⟨d, hd⟩, Subgroup.mem_subgroupOf.mpr (h hdD), rfl⟩
-
-omit [Finite G] in
-private theorem le_of_isSylowOf_sub {p : ℕ} {P K : Subgroup G} (h : IsSylowOf p P K) :
-    P ≤ K := by
-  obtain ⟨Q, rfl⟩ := h
-  exact Subgroup.map_subtype_le _
-
-omit [Finite G] in
 private theorem isPGroup_of_isSylowOf_top {p : ℕ} {P : Subgroup G} (h : IsSylowOf p P ⊤) :
     IsPGroup p P := by
   obtain ⟨Q, rfl⟩ := h
@@ -339,7 +326,7 @@ private theorem oTwoP_three_le_center {X : Type} [Group X] [Finite X]
     obtain ⟨a, b, hab⟩ := hq.2.2
     have : Nontrivial (X ⧸ Subgroup.center X) := ⟨⟨a, b, fun h => hab (by rw [h])⟩⟩
     exact (QuotientGroup.mk'_surjective (Subgroup.center X)).nontrivial
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq'
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq'
       (Sec4.oTwoP 3 X) with h | h
   · exact h
   · exfalso
@@ -398,7 +385,7 @@ private theorem false_of_triv_c {A M H : Subgroup G} {c : G} {P : Subgroup G}
     obtain ⟨e, heS, hek⟩ := hcover k.1 k.2
     refine ⟨⟨e, heS⟩, ?_⟩
     exact QuotientGroup.eq.mpr
-      ((Sec19.SimsC198.Transport.mem_pCore_iff_mem_pCoreOf K _).mpr hek)
+      ((ASVolI.burnsideJ7_mem_pCore_iff K _).mpr hek)
   obtain ⟨s, hs, hsb⟩ := Subgroup.mem_map.mp hb0S
   have hq : CFSG.IsQuasisimple (K ⧸ CFSG.pCore 2 K) :=
     isQuasisimple_of_mem_oTwoComponentsIn hK
@@ -423,7 +410,7 @@ private theorem false_of_triv_c {A M H : Subgroup G} {c : G} {P : Subgroup G}
         CFSG.pCore 2 K :=
       QuotientGroup.eq.mp hcomm
     have hv' : (k⁻¹ * b0)⁻¹ * (b0 * k⁻¹) ∈ CFSG.Open.pCoreOf 2 K :=
-      (Sec19.SimsC198.Transport.mem_pCore_iff_mem_pCoreOf K _).mp hv
+      (ASVolI.burnsideJ7_mem_pCore_iff K _).mp hv
     have hcj : b0 * ((k⁻¹ * b0)⁻¹ * (b0 * k⁻¹)) * b0⁻¹ ∈ CFSG.Open.pCoreOf 2 K :=
       (Subgroup.mem_normalizer_iff.mp (hON (Subgroup.le_normalizer hb0K)) _).mp hv'
     have e : (b0 * ((k⁻¹ * b0)⁻¹ * (b0 * k⁻¹)) * b0⁻¹)⁻¹ = b0 * k * b0⁻¹ * k⁻¹ := by
@@ -452,7 +439,7 @@ private theorem eq_one_of_centralized {A B K' : Subgroup G} {c : G}
       intro y hy
       apply Subtype.ext
       show ((B.normalizerMonoidHom ⟨w, hwN⟩ y : B) : G) = (y : G)
-      rw [Sec4.normalizerMonoidHom_apply_coe]
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
       have hyc : w * (y : G) = (y : G) * w :=
         Subgroup.mem_centralizer_iff.mp (Subgroup.mem_subgroupOf.mp hy) w hwK
       rw [hyc]
@@ -486,7 +473,7 @@ private theorem eq_one_of_centralized {A B K' : Subgroup G} {c : G}
       intro σ hσ
       obtain ⟨w, hwN, hwK, rfl⟩ := Sec4.mem_autIn_iff.mp hσ
       ext a
-      rw [Sec4.normalizerMonoidHom_apply_coe, MulAut.one_apply]
+      rw [StandardType.GGRootNorm.coe_normalizerMonoidHom, MulAut.one_apply]
       have hac : w * (a : G) = (a : G) * w :=
         Subgroup.mem_centralizer_iff.mp (hAK' a.2) w hwK
       rw [hac]
@@ -531,7 +518,7 @@ theorem faithful_P {A M H : Subgroup G} {c : G} {P : Subgroup G}
   obtain ⟨z, hzP, hz1, hzT, hz3, hzc⟩ := exists_central_triv hP3 hPK hxP hx1 hxT
   have hzM : z ∈ M := hPM hzP
   have hzN : z ∈ Subgroup.normalizer (K : Set G) := hPK hzP
-  have hAp3 : IsPGroup 3 A := Sec5.isPGroup_of_isElemAbelian hA.1
+  have hAp3 : IsPGroup 3 A := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hA.1
   have hAP : A ≤ P := by
     have : (A.subgroupOf (Subgroup.normalizer (A : Set G))).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer Subgroup.le_normalizer).mpr le_rfl

@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.BHS6.SixSix
 public import CFSG.CGT.PushingUpLit.BHS6.SymLocalBlock
 public import CFSG.CGT.PushingUpLit.BHS7.BlockV
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -18,7 +19,7 @@ variable {Γ : Type} [Group Γ] [Finite Γ] {G T V : Subgroup Γ} {n : ℕ}
 
 omit [Finite Γ] in
 theorem sym_V_le_pCore (S : SymSetting G T V n φ ψ T') : V ≤ pCoreOf 2 G :=
-  S.vQ.trans (C1GN.omegaOneCenterOf_le_self _)
+  S.vQ.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _)
 
 omit [Finite Γ] in
 theorem sym_ne_comm_block (S : SymSetting G T V n φ ψ T') {F : Subgroup Γ} (hF : IsBTBlock G T F)
@@ -79,7 +80,7 @@ theorem sym_block_comm_pCore_le (S : SymSetting G T V n φ ψ T') {F : Subgroup 
     rw [e]
     exact F.mul_mem hf h2
   have h3 : ⁅f, q⁆ ∈ pCoreOf 2 G := by
-    have hn : f ∈ Subgroup.normalizer (pCoreOf 2 G : Set Γ) := le_normalizer_pCoreOf_self' G hfG
+    have hn : f ∈ Subgroup.normalizer (pCoreOf 2 G : Set Γ) := AGLEmbeddingD2.le_normalizer_twoCore G hfG
     have h4 : f * q * f⁻¹ ∈ pCoreOf 2 G := (Subgroup.mem_normalizer_iff.mp hn q).mp hq
     have e : ⁅f, q⁆ = (f * q * f⁻¹) * q⁻¹ := by simp [commutatorElement_def, mul_assoc]
     rw [e]

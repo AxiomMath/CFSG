@@ -12,7 +12,6 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 import CFSG.Assembly.OrderReductions.InvertedSubgroup
 import CFSG.Assembly.OrderReductions.OddInversion
-import CFSG.Foundations
 import CFSG.GroupTheory.HallHigmanPiCore
 import CFSG.LieType.Chevalley.LangRootArithmetic
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHermitianIsometry
@@ -26,6 +25,9 @@ import CFSG.RankThree.PartTwo.Sec14.Std
 import CFSG.RankThree.PartTwo.Sec8.Statements
 import CFSG.StronglyEmbedded.ParityCriterion
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -116,7 +118,7 @@ variable [Finite K]
 
 theorem permSU_mem_normalizer_diagSU (P : Subgroup Kˣ) :
     permSU h ∈ Subgroup.normalizer (diagSU (p := p) (f := f) P : Set ↥(unitarySU p f K 3)) := by
-  refine mem_normalizer_of_conj_mem ?_
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem ?_
   intro g hg
   obtain ⟨u, hu, hug⟩ := coe_mem_diagSU hg
   change ((permSU h * g * (permSU h)⁻¹ : ↥(unitarySU p f K 3)) : GL (Fin 3) K) ∈
@@ -131,7 +133,7 @@ theorem diagSU_le_normalizer (P Q : Subgroup Kˣ) :
       Subgroup.normalizer (diagSU (p := p) (f := f) Q : Set ↥(unitarySU p f K 3)) := by
   intro x hx
   obtain ⟨u, -, hux⟩ := coe_mem_diagSU hx
-  refine mem_normalizer_of_conj_mem ?_
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem ?_
   intro g hg
   obtain ⟨v, hv, hvg⟩ := coe_mem_diagSU hg
   change ((x * g * x⁻¹ : ↥(unitarySU p f K 3)) : GL (Fin 3) K) ∈ (Q.prod Q).map diagGL
@@ -203,7 +205,7 @@ theorem map_conj_fourPSU {x : ↥(unitarySU p f K 3)}
         (MulAut.conj x : ↥(unitarySU p f K 3) →* ↥(unitarySU p f K 3)) := by
     ext g
     simp [MulAut.conj_apply]
-  rw [fourPSU, Subgroup.map_map, hcomp, ← Subgroup.map_map, map_conj_eq_of_mem_normalizer hx]
+  rw [fourPSU, Subgroup.map_map, hcomp, ← Subgroup.map_map, seven_eight_core_grp_map_conj_eq_self hx]
 
 @[expose] noncomputable def stabSU (P : Subgroup Kˣ) : Subgroup ↥(unitarySU p f K 3) :=
   Subgroup.normalizer (fourSU (p := p) (f := f) (K := K) : Set ↥(unitarySU p f K 3)) ⊓
@@ -357,14 +359,14 @@ theorem map_psuConj_fourPSU (A : unitaryIsom3 h) :
   refine ⟨⟨X, hXSU⟩, ?_⟩
   have hconj : psuConj h ⟨X, hXiso⟩ = MulAut.conj (unitaryProj h 3 ⟨X, hXSU⟩) :=
     (conj_mk_eq_psuConj (h := h) ⟨X, hXSU⟩).symm
-  rw [hA, map_mul, hconj, map_mul_aut, map_psuConj_diagFirst_fourPSU]
+  rw [hA, map_mul, hconj, map_coe_mulAut_mul, map_psuConj_diagFirst_fourPSU]
 
 omit [Finite K] in
 theorem map_aut_fourPSU (hq2 : 2 < p ^ f) (α : MulAut (unitaryPSU h 3)) :
     (fourPSU h).map (α : unitaryPSU h 3 →* unitaryPSU h 3) ∈
       conjOrbit (unitaryProj h 3) (fourPSU h) := by
   obtain ⟨A, σ, rfl⟩ := exists_psuConj_mul_psuField hq2 α
-  rw [map_mul_aut, map_psuField_fourPSU]
+  rw [map_coe_mulAut_mul, map_psuField_fourPSU]
   exact map_psuConj_fourPSU h A
 
 theorem exists_fixed_fourGroup_unitaryPSU (h2 : (2 : K) ≠ 0) (hq2 : 2 < p ^ f)

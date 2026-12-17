@@ -7,6 +7,8 @@ public import CFSG.RankThree.PartTwo.Sec13.Item13Inputs
 import CFSG.RankThree.PartTwo.Sec13.Item136
 public import CFSG.RankThree.PartTwo.Sec13.Naturality
 public import CFSG.RankThree.PartTwo.Sec19.Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -16,17 +18,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open CFSG.RankThree.PartTwo.Late CFSG.RankThree.PartTwo.Sec13 CFSG.RankThree.PartTwo.Sec18
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem map_subtype_map_conj_subgroupOf {C H : Subgroup G} (hHC : H ≤ C) (g : C) :
-    ((H.subgroupOf C).map (MulAut.conj g).toMonoidHom).map C.subtype =
-      H.map (MulAut.conj (g : G)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  have hcomp : C.subtype.comp (MulAut.conj g).toMonoidHom =
-      (MulAut.conj (g : G)).toMonoidHom.comp C.subtype := by
-    ext y
-    simp [MulAut.conj_apply]
-  rw [hcomp, ← Subgroup.map_map, Subgroup.map_subgroupOf_eq_of_le hHC]
 
 theorem exists_omegaA_partTwoT_le_centralizer (h1730 : Sec17.Item1730) (h195 : Item195)
     (h131 : Item131) (hspor : SporadicModels131) (hSLC : SLTwoCenter)
@@ -74,8 +65,8 @@ theorem exists_ctx1912 (h1730 : Sec17.Item1730) (h195 : Item195) (h131 : Item131
   have hE3 : IsPGroup 3 (E₀.subgroupOf C) :=
     (isE27_of_mem_partTwoE hE₀.1).isPGroup.comap_subtype
   obtain ⟨P, hAP⟩ := hA3.exists_le_sylow
-  obtain ⟨g, hg⟩ := exists_map_conj_le_sylow hE3 P
-  have hEeq := map_subtype_map_conj_subgroupOf hE₀C g
+  obtain ⟨g, hg⟩ := exists_conj_le_sylow hE3 P
+  have hEeq := LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SevenFour.map_conj_map_subtype hE₀C g
   have hPG : IsPGroup 3 ((P : Subgroup C).map C.subtype) := P.isPGroup.map _
   have hEP : E₀.map (MulAut.conj (g : G)).toMonoidHom ≤ (P : Subgroup C).map C.subtype := by
     rw [← hEeq]

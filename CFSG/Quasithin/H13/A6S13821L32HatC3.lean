@@ -60,11 +60,6 @@ theorem le_pCoreOf_of_two {Y H : Subgroup G} (hYH : Y ≤ H)
   intro y hy
   exact Subgroup.mem_map.mpr ⟨⟨y, hYH hy⟩, hle (Subgroup.mem_subgroupOf.mpr hy), rfl⟩
 
-theorem two_pow_of_mem_pCoreOf {K : Subgroup G} {x : G} (hx : x ∈ pCoreOf 2 K) :
-    ∃ j : ℕ, x ^ 2 ^ j = 1 := by
-  obtain ⟨j, hj⟩ := pCoreOf_isPGroup 2 K ⟨x, hx⟩
-  exact ⟨j, by simpa using congrArg Subtype.val hj⟩
-
 theorem exists_pi_good {S : Setting4 G T L V}
     (h139 : Stmt13_3_9) (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h1334 : Stmt13_3_4)
     (hS : S.Hyp138) (hhat : IsHatA6 L) {H K : Subgroup G} (hH : H ∈ S.Hz) (hK : K ∈ cComp H)
@@ -77,7 +72,7 @@ theorem exists_pi_good {S : Setting4 G T L V}
   have hKH : K ≤ H := le_of_mem_cComp hK
   have hL1H : S.L1 ⊔ T ≤ H := hH.1.1
   have hTH : T ≤ H := le_sup_right.trans hL1H
-  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow hTH
+  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.h13.sylow hTH
   have hP' : IsPSL 3 2 1 (L32A.cStar K) := IsPSL.of_mulEquiv (L32A.C.cStarEquiv K).symm hP
   obtain ⟨π₀, hπ₀, hker₀, hD₀⟩ := L32HatStep.exists_pi_sl3 hK hKn hTsylH hP'
   have hL0K : l0 L ≤ K := S.l0_le_of_hat h139 h37 h38 hhat hH hK hKn hP

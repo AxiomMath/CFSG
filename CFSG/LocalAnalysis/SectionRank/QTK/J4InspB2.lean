@@ -10,7 +10,7 @@ theorem faithful_not_forall_apply_apply {V : Type} [CommGroup V] {X : Subgroup (
     (hX : CFSG.Quasithin.IsPSL 3 2 2 ↥X) :
     ¬ ∀ x : ↥X, ∀ v : V, (x : MulAut V) ((x : MulAut V) v) = v := by
   intro hall
-  have hcard : Nat.card ↥X = 20160 := CFSG.Quasithin.H13.A5.card_of_isPSL34 hX
+  have hcard : Nat.card ↥X = 20160 := Quasithin.Ch1Four.card_of_isPSL_three_four hX
   have : Finite ↥X := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := ↥X) 3 (by rw [hcard]; norm_num)
@@ -137,7 +137,7 @@ theorem faithfulL34ModDim_aux (n : ℕ) :
             induction q using QuotientGroup.induction_on with
             | H v => rw [← QuotientGroup.mk_pow, hV v, QuotientGroup.mk_one]
           have hPSL : CFSG.Quasithin.IsPSL 3 2 2 ↥(faithful_quotHom X W hW).range :=
-            isPSL_of_mulEquiv (MonoidHom.ofInjective hinj) hX
+            Quasithin.IsPSL.of_mulEquiv (MonoidHom.ofInjective hinj) hX
           have h9 := ih (Nat.card (V ⧸ W)) hQlt (V ⧸ W) rfl hexp _ hPSL
           exact le_trans h9 hQle
         · have h := congrArg (fun g : MulAut (V ⧸ W) => g (QuotientGroup.mk v0))
@@ -149,7 +149,7 @@ theorem faithfulL34ModDim_aux (n : ℕ) :
       rcases faithful_injective_or_eq_one (faithful_restrictHom X W hW) with hinj | htriv
       · have hexp : ∀ w : ↥W, w ^ 2 = 1 := fun w => Subtype.ext (by simpa using hV w)
         have hPSL : CFSG.Quasithin.IsPSL 3 2 2 ↥(faithful_restrictHom X W hW).range :=
-          isPSL_of_mulEquiv (MonoidHom.ofInjective hinj) hX
+          Quasithin.IsPSL.of_mulEquiv (MonoidHom.ofInjective hinj) hX
         have h9 := ih (Nat.card W) hWlt ↥W rfl hexp _ hPSL
         exact le_trans h9 hWle
       · have h := congrArg (fun g : MulAut ↥W => ((g ⟨w0, hw0⟩ : ↥W) : V)) (htriv x0)

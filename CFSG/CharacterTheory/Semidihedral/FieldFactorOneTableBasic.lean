@@ -43,6 +43,9 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Ring.Int.Parity
+import CFSG.Mathlib.Algebra.Group.Even
+import CFSG.Mathlib.Data.Int.Init
 
 public section
 
@@ -54,16 +57,6 @@ namespace TableCoordinates
 
 variable {L : Type*} [DecidableEq L]
 
-theorem sign_mul_self {δ : ℤ} (hδ : δ = 1 ∨ δ = -1) : δ * δ = 1 := by
-  rcases hδ with rfl | rfl <;> norm_num
-
-theorem sign_ne_zero {δ : ℤ} (hδ : δ = 1 ∨ δ = -1) : δ ≠ 0 := by
-  rcases hδ with rfl | rfl <;> norm_num
-
-theorem one_le_mul_self_of_ne_zero {u : ℤ} (h : u ≠ 0) : 1 ≤ u * u := by
-  have := mul_self_pos.mpr h
-  omega
-
 theorem eq_zero_or_one_or_neg_one {u : ℤ} (h : u * u ≤ 1) : u = 0 ∨ u = 1 ∨ u = -1 := by
   have h1 : u ≤ 1 := by nlinarith
   have h2 : -1 ≤ u := by nlinarith
@@ -73,20 +66,6 @@ theorem mul_self_le_one_of_lt_four {u : ℤ} (h : u * u < 4) : u * u ≤ 1 := by
   have h1 : u ≤ 1 := by nlinarith
   have h2 : -1 ≤ u := by nlinarith
   rcases (by omega : u = -1 ∨ u = 0 ∨ u = 1) with rfl | rfl | rfl <;> norm_num
-
-theorem four_le_mul_self_of_even {u : ℤ} (he : Even u) (h : u ≠ 0) : 4 ≤ u * u := by
-  obtain ⟨m, rfl⟩ := he
-  have hm : m ≠ 0 := by
-    rintro rfl
-    simp at h
-  have := one_le_mul_self_of_ne_zero hm
-  nlinarith
-
-theorem eq_one_or_neg_one_of_odd {u : ℤ} (hu : Odd u) (h : u * u < 9) : u = 1 ∨ u = -1 := by
-  obtain ⟨m, rfl⟩ := hu
-  have h1 : -2 < m := by nlinarith
-  have h2 : m < 1 := by nlinarith
-  omega
 
 theorem eq_zero_of_le_mul_self {s : Finset L} {f : L → ℤ} {a : L} (ha : a ∈ s) {c : ℤ}
     (hsum : ∑ x ∈ s, f x * f x = c) (hfa : c ≤ f a * f a) : ∀ x ∈ s, x ≠ a → f x = 0 := by
@@ -531,7 +510,7 @@ variable {B : Finset L} {Θ U : L → ℤ} {c₀ c₁ c₂ c₃ c₄ : L} {δ₀
 
 theorem eq_sign_mul_of_sign_mul_eq {δ e u : ℤ} (hδ : δ = 1 ∨ δ = -1) (h : δ * e = u) :
     e = δ * u := by
-  rw [← h, ← mul_assoc, sign_mul_self hδ, one_mul]
+  rw [← h, ← mul_assoc, mul_self_of_sign hδ, one_mul]
 
 theorem stageB (A : ShapeA B Θ U c₀ c₁ c₂ c₃ c₄ δ₀ δ₁ δ₂ δ₃ δ₄) {deg E : L → ℤ}
     (hdeg : ∀ x ∈ B, 0 < deg x) (hdegΘ : ∑ x ∈ B, deg x * Θ x = 0)
@@ -558,7 +537,7 @@ theorem stageB (A : ShapeA B Θ U c₀ c₁ c₂ c₃ c₄ δ₀ δ₁ δ₂ δ�
     Finset.sum_eq_zero fun x hx => by rw [hR0 h x hx, mul_zero]
   have hsq : ∀ {δ : ℤ}, (δ = 1 ∨ δ = -1) → ∀ e : ℤ, (δ * e) * (δ * e) = e * e := by
     intro δ hδ e
-    rw [show δ * e * (δ * e) = (δ * δ) * (e * e) by ring, sign_mul_self hδ, one_mul]
+    rw [show δ * e * (δ * e) = (δ * δ) * (e * e) by ring, mul_self_of_sign hδ, one_mul]
   have hb : ∀ {δ : ℤ}, (δ = 1 ∨ δ = -1) → ∀ x ∈ B, (δ * E x) * (δ * E x) ≤ 1 :=
     fun hδ x hx => by rw [hsq hδ]; exact hE1 x hx
   have e₀ := eq_sign_mul_of_sign_mul_eq A.s₀ (rfl : δ₀ * E c₀ = _)

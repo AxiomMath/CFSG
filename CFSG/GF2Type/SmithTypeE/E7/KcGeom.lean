@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GF2Type.SmithTypeE.E7.ClsGeom
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -23,10 +25,6 @@ theorem mem_C0_iff (v : V12) : v ∈ C0 ↔ v.1 = 0 ∧ v.2 5 = 0 := Iff.rfl
 @[expose] def Lin01 : Submodule (ZMod 2) V12 :=
   Submodule.span (ZMod 2) {((0 : Fin 6 → ZMod 2), (Pi.single 0 1 : Fin 6 → ZMod 2)),
     ((0 : Fin 6 → ZMod 2), (Pi.single 1 1 : Fin 6 → ZMod 2))}
-
-theorem eq_one_of_ne_zero_zmod2 {a : ZMod 2} (h : a ≠ 0) : a = 1 := by
-  have key : ∀ b : ZMod 2, b ≠ 0 → b = 1 := by decide
-  exact key a h
 
 theorem q12_pair_of_off (a b : Fin 6 → ZMod 2) (h : ∀ i, i ≠ 5 → a i = 0) :
     q12 (a, b) = a 5 * b 5 := by
@@ -64,8 +62,8 @@ theorem mem_Cc_iff_perp (v : V12) :
         exact ha
       · exact h1 i hi
     · right
-      rw [q12_pair_of_off a b h1, ← h2, zmod2_mul_self]
-      exact eq_one_of_ne_zero_zmod2 ha
+      rw [q12_pair_of_off a b h1, ← h2, CFSG.zmod2_mul_self]
+      exact zmod_two_eq_one ha
   · rintro ⟨hperp, hCq⟩
     have hA : ∀ i : Fin 6, i ≠ 5 → a i = 0 := by
       intro i hi
@@ -73,7 +71,7 @@ theorem mem_Cc_iff_perp (v : V12) :
         refine (mem_C0_iff _).2 ⟨rfl, ?_⟩
         simp [Ne.symm hi]
       have h0 := hperp _ hy
-      rwa [B12_zero_single_right] at h0
+      rwa [CFSG.GF2Type.SmithTypeE.E7.B12_F_right] at h0
     refine (mem_Cc_iff (a, b)).2 ⟨hA, ?_⟩
     rcases hCq with hC | hq
     · obtain ⟨h1, h2⟩ := (mem_C0_iff (a, b)).1 hC
@@ -150,7 +148,7 @@ theorem finrank_ker_add_one {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
     by_contra hcon
     push Not at hcon
     exact hf (LinearMap.ext fun x => by simp [hcon x])
-  have hfw : f w = 1 := eq_one_of_ne_zero_zmod2 hw
+  have hfw : f w = 1 := zmod_two_eq_one hw
   have hsurj : Function.Surjective f := fun c =>
     ⟨c • w, by rw [map_smul, hfw, smul_eq_mul, mul_one]⟩
   have hrange : LinearMap.range f = ⊤ := LinearMap.range_eq_top.2 hsurj
@@ -178,7 +176,7 @@ theorem eq_of_ker_eq_zmod2 {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
   by_cases h : f w = 0
   · rw [h, (hiff w).1 h]
   · have hg : g w ≠ 0 := fun h' => h ((hiff w).2 h')
-    rw [eq_one_of_ne_zero_zmod2 h, eq_one_of_ne_zero_zmod2 hg]
+    rw [zmod_two_eq_one h, zmod_two_eq_one hg]
 
 theorem exists_dual_ker_eq {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
     [FiniteDimensional (ZMod 2) W] {H : Submodule (ZMod 2) W}

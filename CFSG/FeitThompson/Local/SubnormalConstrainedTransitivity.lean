@@ -5,6 +5,8 @@ public import Mathlib.GroupTheory.IsPerfect
 public import CFSG.FeitThompson.Local.ConstrainedTransitivityPrimeIndexExtension
 public import CFSG.FeitThompson.Local.ConstrainedCentralizerCoreOvergroups
 import CFSG.FeitThompson.OddOrder.MaximalSubgroupsOfPGroups
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG.FeitThompson
 
@@ -118,12 +120,6 @@ private theorem normal_subgroupOf_of_le_of_le {A B D : Subgroup G} (hAD : A ≤ 
 
 variable [Finite G]
 
-private theorem natCard_lt_natCard_of_lt {H K : Subgroup G} (h : H < K) :
-    Nat.card H < Nat.card K := by
-  rcases lt_or_eq_of_le (Subgroup.card_le_of_le h.le) with h2 | h2
-  · exact h2
-  · exact absurd (Subgroup.eq_of_le_of_card_ge h.le h2.ge) h.ne
-
 theorem exists_normal_index_prime (T : Type*) [Group T] [Finite T] [Nontrivial T]
     [Group.IsSolvable T] : ∃ M : Subgroup T, M.Normal ∧ (M.index).Prime := by
   have hC : commutator T ≠ ⊤ := fun h => by
@@ -193,7 +189,7 @@ private theorem constrainedTransitive_normal_aux [IsSimpleGroup G] (hG : ¬ IsMu
     have hconE : IsConstrained E := hcon.of_le_of_isPiSubgroup hAE hEπ
     have hEbot : ⊥ < E := hAbot.trans_le hAE
     obtain ⟨hsubE, hconjE⟩ := ih E (Nat.lt_succ_iff.1
-      (lt_of_lt_of_le (natCard_lt_natCard_of_lt hEltB) hcard)) hAE hEtop hEπ
+      (lt_of_lt_of_le (SignalizerFunctor.Helpers.subgroup_card_strict_mono hEltB) hcard)) hAE hEtop hEπ
       (normal_subgroupOf_of_le_of_le hAE hEB hn)
     have hrπ : E.relIndex B ∈ subgroupPrimeSupport E := by
       rw [hπE, ← subgroupPrimeSupport_eq_of_isPiSubgroup hAB hB]

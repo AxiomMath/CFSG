@@ -7,6 +7,9 @@ public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.CoverSplit
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S2019Facts
 public import CFSG.LocalAnalysis.GLTheoremA.S9.Basic
 public import CFSG.RankThree.PartOne.S11d.LieFieldTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -48,7 +51,7 @@ private theorem quasisimple_chev_of_comp {Q : TauCeti.LieTypeIndex → Prop}
     refine Subgroup.mem_center_iff.2 fun g => Subtype.ext ?_
     have hgj := congrArg Subtype.val (Subgroup.mem_center_iff.1 hj (Subgroup.inclusion hJS g))
     exact hgj
-  obtain ⟨e₁⟩ := CFSG.RankThree.PartOne.nonempty_centerQuotientEquiv_of_surjective hperfJ
+  obtain ⟨e₁⟩ := Goldschmidt.G37.nonempty_centerQuotientEquiv hperfJ
     f.rangeRestrict f.rangeRestrict_surjective hker
   have : IsSimpleGroup (↥f.range ⧸ Subgroup.center ↥f.range) := hq₀.2
   exact ⟨⟨hperfJ.commutator_eq_top, e₁.isSimpleGroup⟩,
@@ -76,19 +79,19 @@ private theorem card_sup_zpowers {p : ℕ} [Fact p.Prime] {D : Subgroup Ω} {e :
         rw [heq]
         exact Subgroup.mem_zpowers e
       exact heD hmem.1
-  have h := card_sup_mul_card_inf_of_le_normalizer hN
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
   rw [hinf, Subgroup.card_bot, mul_one, hord] at h
   exact h
 
 private theorem exists_orderOf_eq_two_of_one_le {X : Type} [Group X] [Finite X] {p : ℕ}
     (h : 1 ≤ GLATwoLocalRank p X) : ∃ t : X, orderOf t = 2 := by
   have hne : {k | ∃ H : Subgroup X, IsTwoLocal H ∧ CFSG.Open.pRank p H = k}.Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro hem
     have h0 : GLATwoLocalRank p X = 0 := by
       show sSup {k | ∃ H : Subgroup X, IsTwoLocal H ∧ CFSG.Open.pRank p H = k} = 0
       rw [hem]
-      exact csSup_empty
+      exact sSup_empty
     omega
   obtain ⟨_, _, ⟨T, hT, hT2, -⟩, -⟩ := hne
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -116,7 +119,7 @@ private theorem le_pRank_center {p : ℕ} (hp : p.Prime) {J X : Subgroup Ω} (hX
     · apply Subtype.ext
       apply hιinj
       rw [Subgroup.coe_mul, Subgroup.coe_mul, map_mul, map_mul]
-      exact isElemAbelian_commute hX a.2 b.2
+      exact RankThreeUC.S15.tiPair_comm hX a.2 b.2
     · rw [map_pow, map_one]
       exact hX.2 _ hy
   have hXk : Nat.card (X.comap ι) = p ^ k := by
@@ -132,17 +135,17 @@ theorem genStep5On_of_leaves {Q : TauCeti.LieTypeIndex → Prop} (h4 : GenPlaneC
   set D : Subgroup Ω := B' ⊓ centModSubgroup p J
   set B₀ : Subgroup Ω := B' ⊓ centModSubgroup p S
   have hJS : J ≤ S := fun j hj => (hJ.1 hj).1
-  have hB₀D : B₀ ≤ D := fun b hb => ⟨hb.1, centMod_iff.1 (centMod_of_mem_centralizer
+  have hB₀D : B₀ ≤ D := fun b hb => ⟨hb.1, centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer
     (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 hJS)
       (by rw [← H.centModSubgroup_eq]; exact hb.2)))⟩
-  have hdD : d ∈ D := ⟨hdB', centMod_iff.1 (centMod_of_mem_centralizer
+  have hdD : d ∈ D := ⟨hdB', centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer
     (Subgroup.mem_centralizer_iff.2 fun j hj =>
       Subgroup.mem_centralizer_singleton_iff.1 (hJ.1 hj).2))⟩
   have hDel : IsElemAbelian p D := hB'el.mono inf_le_left
-  obtain ⟨k, hk⟩ := exists_card_eq_pow_of_isElemAbelian hp hDel
+  obtain ⟨k, hk⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hDel
   have hlt : B₀ < D := lt_of_le_of_ne hB₀D fun h => hdS (h ▸ hdD).2
   have hk2 : 2 ≤ k := by
-    have h1 := card_lt_of_lt' hlt
+    have h1 := SignalizerFunctor.Helpers.subgroup_card_strict_mono hlt
     rw [hB'c, hk] at h1
     by_contra hk2
     have h2 : p ^ k ≤ p ^ 1 := Nat.pow_le_pow_right hp.pos (by omega)
@@ -192,10 +195,10 @@ theorem genStep6On_of_leaves {Q : TauCeti.LieTypeIndex → Prop} (h1 : GenGood)
   set ψ := normalizerToCenterQuotientAut J B' hN with hψ
   have hker : ∀ b : ↥B', ψ b = 1 ↔ (b : Ω) ∈ D := fun b => by
     rw [hψ, normalizerToCenterQuotientAut_eq_one_iff hperfJ hN b]
-    exact ⟨fun h => ⟨h.1, centMod_iff.1 (centMod_of_mem_centralizer h.2)⟩,
+    exact ⟨fun h => ⟨h.1, centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer h.2)⟩,
       fun h => ⟨h.1, hDC h⟩⟩
   have hBD : B' ⊓ Subgroup.centralizer (J : Set Ω) = D :=
-    le_antisymm (fun b hb => ⟨hb.1, centMod_iff.1 (centMod_of_mem_centralizer hb.2)⟩)
+    le_antisymm (fun b hb => ⟨hb.1, centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer hb.2)⟩)
       (fun b hb => ⟨hb.1, hDC hb⟩)
   have hAcard : Nat.card ψ.range * p ^ 2 = Nat.card B' := by
     rw [hψ, card_range_normalizerToCenterQuotientAut hperfJ hN, hBD, ← hD]
@@ -224,7 +227,7 @@ theorem genStep6On_of_leaves {Q : TauCeti.LieTypeIndex → Prop} (h1 : GenGood)
       ⟨hp, H.pOdd, ⟨eJ⟩, by rw [hchar]; exact H.qOdd, by rw [hchar]; exact fun h => H.qp h.symm⟩
     have hpT : p ∣ Nat.card (↥J ⧸ Subgroup.center ↥J) :=
       CFSG.dvd_card_quotient_center_of_quasisimple
-        (CFSG.HardMathSupport.Timmesfeld.Tables.T1b.isQuasisimple_of_open' hJq) hp hpJ
+        (Quasithin.B1Red.isQuasisimple_of_open hJq) hp hpJ
     rcases h1 p _ e hOdd hpT ψ.range hAel hA2 with ⟨a, haA, ha1, hlay⟩ | ⟨hlp, hAc⟩
     ·
       obtain ⟨⟨e₀, he₀B'⟩, rfl⟩ := MonoidHom.mem_range.1 haA
@@ -234,7 +237,7 @@ theorem genStep6On_of_leaves {Q : TauCeti.LieTypeIndex → Prop} (h1 : GenGood)
       have hEB' : D ⊔ Subgroup.zpowers e₀ ≤ B' := sup_le hDB' (Subgroup.zpowers_le.2 he₀B')
       refine ⟨D ⊔ Subgroup.zpowers e₀, hEB', hB'el.mono hEB', ?_, le_sup_left, ?_⟩
       · rw [card_sup_zpowers (hB'el.2 e₀ he₀B') he₀D
-          (fun x hx => isElemAbelian_commute hB'el (hDB' hx) he₀B'), hD]
+          (fun x hx => RankThreeUC.S15.tiPair_comm hB'el (hDB' hx) he₀B'), hD]
         ring
       · have hEq : J ⊓ Subgroup.centralizer ((D ⊔ Subgroup.zpowers e₀ : Subgroup Ω) : Set Ω) =
             J ⊓ Subgroup.centralizer ({e₀} : Set Ω) := by
@@ -277,9 +280,9 @@ theorem genStep6On_of_leaves {Q : TauCeti.LieTypeIndex → Prop} (h1 : GenGood)
       have hDNF : D ≤ Subgroup.normalizer (F : Set Ω) := fun b hb =>
         Subgroup.centralizer_le_normalizer _
           (Subgroup.mem_centralizer_iff.2 fun a ha => hFD a ha b hb)
-      have hcard := card_sup_mul_card_inf_of_le_normalizer hDNF
-      obtain ⟨n, hn⟩ := exists_card_eq_pow_of_isElemAbelian hp hFDel
-      obtain ⟨k, hk⟩ := exists_card_eq_pow_of_isElemAbelian hp
+      have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hDNF
+      obtain ⟨n, hn⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hFDel
+      obtain ⟨k, hk⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp
         (hFel.mono (inf_le_left : F ⊓ D ≤ F))
       have hkm := le_pRank_center hp (inf_le_left.trans hFJ) (inf_le_right.trans hDC)
         (hFel.mono inf_le_left) hk

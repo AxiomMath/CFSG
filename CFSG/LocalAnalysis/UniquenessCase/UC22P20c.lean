@@ -70,7 +70,7 @@ theorem uc22p20c_isQuasisimple_of_not_centralizer_le {B : Type} [Group B] [Finit
       exact (Subgroup.mem_centralizer_iff.1 hg x hx).symm
     have hZX : center B ≤ X := by
       have : Group.IsSolvable ↥(center B) := inferInstance
-      exact CFSG.Quasithin.A3.le_solvableRadical inferInstance inferInstance
+      exact Timmesfeld.Bridge.le_solvableRadical' inferInstance inferInstance
     have hZeq : center B = X := le_antisymm hZX hXZ
     let e : B ⧸ center B ≃* B ⧸ X := QuotientGroup.quotientMulEquivOfEq hZeq
     have := hsimple
@@ -352,38 +352,13 @@ theorem uc22p20c_oTwoE_eq_top {Q : Type} [Group Q] [Finite Q] (hperf : Group.IsP
       refine sSup_le fun C hC => ?_
       rw [← Subgroup.map_le_iff_le_comap, CFSG.layer.eq_sSup]
       refine le_sSup ⟨h C hC, ?_⟩
-      exact CFSG.Quasithin.A3.subnormal_top_iff.1
+      exact IsSubnormal.top_iff.1
         (CFSG.Quasithin.A3.subnormal_top_map hπ (CFSG.Quasithin.subnormal_of_mem_cComp hC))
     intro y _
     obtain ⟨x, rfl⟩ := hπ y
     exact h1 (Subgroup.mem_top x)
   unfold OTwoE
   rw [hlayer, Subgroup.comap_top]
-
-theorem uc22p20c_pCore_quotient_pCore {H : Type*} [Group H] {p : ℕ} :
-    CFSG.pCore p (H ⧸ CFSG.pCore p H) = ⊥ := by
-  set N : Subgroup H := CFSG.pCore p H with hN
-  set K : Subgroup H := (CFSG.pCore p (H ⧸ N)).comap (QuotientGroup.mk' N) with hK
-  have hKp : IsPGroup p K := by
-    rintro ⟨k, hk⟩
-    obtain ⟨a, ha⟩ := (CFSG.pCore_isPGroup (G := H ⧸ N) (p := p)) ⟨_, hk⟩
-    have h1 : k ^ p ^ a ∈ N := by
-      have := congrArg Subtype.val ha
-      simp only [Subgroup.coe_pow, Subgroup.coe_one] at this
-      rwa [← map_pow, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this
-    obtain ⟨b, hb⟩ := (CFSG.pCore_isPGroup (G := H) (p := p)) ⟨_, h1⟩
-    refine ⟨a + b, Subtype.ext ?_⟩
-    have := congrArg Subtype.val hb
-    simp only [Subgroup.coe_pow, Subgroup.coe_one] at this ⊢
-    rw [pow_add, pow_mul]
-    exact this
-  have hKN : K ≤ N := le_sSup ⟨inferInstance, hKp⟩
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective N x
-  have hy : y ∈ N := hKN hx
-  rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  exact hy
 
 theorem uc22p20c_normal_of_mem_cComp_top {Q : Type} [Group Q] [Finite Q]
     (hperf : Group.IsPerfect Q) (hE : CFSG.Quasithin.oInftyE Q = ⊤) {C : Subgroup Q}
@@ -439,7 +414,7 @@ theorem uc22p20c_rank_bounds (D : Data G) (h1930 : H1930 D) (h20_1 : S20_1_124 D
   obtain ⟨-, h2, h4⟩ := h20_1 h1930 H hH
   have hCH : C ≤ H := CFSG.Quasithin.le_of_mem_cComp hC
   have hsub : CFSG.Open.IsSubnormal (CFSG.Quasithin.solvRad C) H :=
-    CFSG.Quasithin.A3.subnormal_trans
+    GLTheoremA.I142N.isSubnormal_trans'
       (CFSG.Quasithin.A3.subnormal_of_normal (CFSG.Quasithin.solvRad_le C)
         (CFSG.Quasithin.solvRad_normal C)) (CFSG.Quasithin.subnormal_of_mem_cComp hC)
   have hXH : CFSG.Quasithin.solvRad C ≤ OInf H := by
@@ -485,7 +460,7 @@ theorem s20_2_of (D : Data G) (hK318 : UCK.K318) (h20_1 : S20_1_124 D) : S20_2 D
     D.standing.kProper.isKGroup K hKtop
   have hYK : CFSG.Open.IsKGroup (↥K ⧸ CFSG.pCore 2 ↥K) :=
     hKK.quotient _
-  have hY2 : CFSG.pCore 2 (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥ := uc22p20c_pCore_quotient_pCore
+  have hY2 : CFSG.pCore 2 (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥ := ASVolI.a1b4_pCore_quotient_pCore_eq_bot
   set π : ↥K →* ↥K ⧸ CFSG.pCore 2 ↥K := QuotientGroup.mk' (CFSG.pCore 2 ↥K) with hπdef
   have hπ : Function.Surjective π := QuotientGroup.mk'_surjective _
   have hcopπ : ∀ q : ℕ, q.Prime → q ≠ 2 → ¬ q ∣ Nat.card π.ker := by

@@ -4,8 +4,8 @@ public import Certificates.Kernel.Ivk8NormP.J2
 public import Certificates.Kernel.Ivk8J2.Final
 public import CFSG.Certificates.Kernel.Ivk8NormPKSound
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8S12NormP
-public import Certificates.Certificate5246
 public import CFSG.Certificates.Kernel.Spor.PcompFacts
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -101,16 +101,7 @@ theorem wit5_of {c ci : List Nat}
   simp only [PF.strictB_eqP] at h
   have hci' := pr_w ci
   rw [hci] at hci'
-  exact chkPK_sound J2Cn.hn (by norm_num) (prs_rep hs_pr hinv) (pr_w c) hci' h hi hT hτ
-
-theorem prime_dvd_1920' {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h : p ∣ 1920) : p = 3 ∨ p = 5 := by
-  have e : (1920 : ℕ) = 2 ^ 7 * (3 * 5) := by norm_num
-  rw [e] at h
-  rcases (Nat.Prime.dvd_mul hp).1 h with h | h
-  · exact absurd ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h)) hp2
-  · rcases (Nat.Prime.dvd_mul hp).1 h with h | h
-    · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 h)
-    · exact Or.inr ((Nat.prime_dvd_prime_iff_eq hp (by norm_num)).1 h)
+  exact chkPK_sound CertificateChecks.KernelSpor.J2Loc.hn (by norm_num) (prs_rep hs_pr hinv) (pr_w c) hci' h hi hT hτ
 
 theorem j2_noP
     {p : ℕ} (hp : p.Prime)
@@ -119,7 +110,7 @@ theorem j2_noP
       IsPGroup p W → P ≤ normalizer (W : Set (Equiv.Perm (Fin 315))) → W = ⊥ := by
   by_cases hp3 : p = 3
   · subst hp3
-    exact Certificates.certificate5246
+    exact CertificateChecks.KernelIvk8J2.noThree_j2P
   obtain ⟨hA2, hB2, hC2, hAB, hAC, hBC, hC1, hAB1, hCAB⟩ := hfacts
   obtain ⟨⟨e1i, e1⟩, ⟨e2i, e2⟩, ⟨e3i, e3⟩⟩ := efacts
   set A := pw wA
@@ -219,7 +210,7 @@ theorem j2_noP
   have hpK : ∀ d ∈ ds, ¬ p ^ 2 ∣ Nat.card d.2.2 := by
     intro d hd h
     have h1 := h.trans (hdvd d hd)
-    rcases prime_dvd_1920' hp hp2 ((dvd_pow_self p two_ne_zero).trans h1) with rfl | rfl <;>
+    rcases prime_dvd_1920 hp hp2 ((dvd_pow_self p two_ne_zero).trans h1) with rfl | rfl <;>
       norm_num at h1
   have hcs : ∀ d ∈ ds, d.1 ∈ j2P := by
     intro d hd
@@ -241,7 +232,7 @@ theorem j2_noP
       ∃ h ∈ H, h ∉ normalizer (zpowers (d.1 * y * d.1⁻¹) : Set (Equiv.Perm (Fin 315))) := by
     intro d hd y hy hyo
     have hp5 : p = 5 := by
-      rcases prime_dvd_1920' hp hp2 (by
+      rcases prime_dvd_1920 hp hp2 (by
           rw [← hyo, ← Subgroup.orderOf_mk y hy]
           exact (_root_.orderOf_dvd_natCard _).trans (hdvd d hd)) with h | h
       · exact absurd h hp3

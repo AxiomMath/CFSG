@@ -17,6 +17,9 @@ import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 import CFSG.Adapters.ProjectiveSpecialLinear
 import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltFin
 import CFSG.LocalAnalysis.StandardType.GGSixAutKFinerLastChoice
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Open.Defs_3
 
 public section
 
@@ -49,16 +52,10 @@ section Def
 
 end Def
 
-private theorem card_alt_eight_exc : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 8)
-  rw [Nat.card_perm, Nat.card_fin] at h
-  have h8 : (8 : ℕ).factorial = 40320 := by decide
-  omega
-
 private theorem card_eq_of_alt8 {G : Type} [Group G] {H : Subgroup G}
     (e : ↥H ⧸ Subgroup.center ↥H ≃* alternatingGroup (Fin 8)) :
     Nat.card (↥H ⧸ Subgroup.center ↥H) = 20160 :=
-  (Nat.card_congr e.toEquiv).trans card_alt_eight_exc
+  (Nat.card_congr e.toEquiv).trans card_alt8
 
 private theorem false_of_two_pow_dvd_alt8 {k n : ℕ} (hk : 7 ≤ k) (h : 2 ^ k ∣ n)
     (hn : n = 20160) : False := by
@@ -162,29 +159,6 @@ section Kac
 open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6UniqAbs
   CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn
 
-private theorem kc_single24_exc : ∀ m0 m1 m2 m3 m4 m5 : Fin 4,
-    (m0.val + 2 * m1.val + 2 * m2.val + 3 * m3.val + 2 * m4.val + m5.val ≤ 3) →
-    ∀ x ∈ zlC m0 m1 m2 m3 m4 m5, szF (zlC m0 m1 m2 m3 m4 m5) x = 24 →
-      cntB m0.val m1.val m2.val m3.val m4.val m5.val = 24 := by
-  decide +kernel
-
-
-private theorem kernelRoots_subset_of_ncard24_exc {L : Type} [Field L] [IsAlgClosed L]
-    (h3 : ((3 : ℕ) : L) ≠ 0) {a : Fin Tag.E6.rank → Lˣ} (hap : ∀ j, a j ^ 3 = 1)
-    (i : KernelComponent (rootCharHom a)) (hc : (componentRoots (rootCharHom a) i).ncard = 24) :
-    kernelRoots (rootCharHom a) ⊆ componentRoots (rootCharHom a) i := by
-  obtain ⟨ζ, w, m0, m1, m2, m3, m4, m5, hζ, hsum, hchar, hcl⟩ :=
-    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6UniqAbs.kac_class_data h3 hap
-  obtain ⟨x, hx, -, hncard, -, -⟩ := hcl i
-  have hcnt :=
-    CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.ncard_kernelRoots_eq_cntB
-      hζ w hchar
-  have h24 := kc_single24_exc m0 m1 m2 m3 m4 m5 hsum x hx (hncard.symm.trans hc)
-  have hk : (kernelRoots (rootCharHom a)).ncard = 24 := hcnt.trans h24
-  have hle : componentRoots (rootCharHom a) i ⊆ kernelRoots (rootCharHom a) := fun γ hγ => hγ.1
-  have hfin : (kernelRoots (rootCharHom a)).Finite :=
-    (finite_setOf_isRoot Tag.E6).subset fun γ hγ => hγ.1
-  exact (Set.eq_of_subset_of_ncard_le hle (by rw [hk, hc]) hfin).ge
 
 end Kac
 
@@ -250,12 +224,12 @@ private theorem two_pow_twelve_dvd_of_inner_exc {τ : Tag} {L : Type} [Field L] 
   have hΨ := isRootComponent_componentRoots (χ := rootCharHom a) i
   have hfin : (componentRoots (rootCharHom a) i).Finite :=
     (finite_setOf_isRoot τ).subset fun γ hγ => hΨ.isRoot γ hγ
-  have h2N := CFSG.HardMathSupport.Dickson.Sec6.Up34Exc.ncard_eq_two_mul_ncard_posRoots hΨ hfin
+  have h2N := LangRat.ncard_eq_two_mul_posRoots hΨ hfin
   have hN : 12 ≤ (posRoots (componentRoots (rootCharHom a) i)).ncard := by omega
   have hdvd := pow_card_dvd_centerQuotient_of_uniEmbed uniEmbed_holds (rootCharHom a) i
     (fixSubfield D.σ) g hg hgk hperf
   obtain ⟨k, hk1, hkcard⟩ :=
-    CFSG.StandardType.LayerExcThree.exists_card_eq_two_pow (fixSubfield D.σ)
+    spHomTriv_card (fixSubfield D.σ)
   rw [hkcard, ← pow_mul] at hdvd
   have h12 : 12 ≤ k * (posRoots (componentRoots (rootCharHom a) i)).ncard := by nlinarith
   exact (Nat.pow_dvd_pow 2 h12).trans hdvd
@@ -286,7 +260,7 @@ private theorem outerD_not_alt8 {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] 
       Subgroup.center ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i)) := by
     rw [CFSG.EvenSmallLie.CatalogOrders.card_eq_lieOrd_of_classical
       (hlie.statedClassicalModel (by decide)), pow_mul]
-    exact CFSG.EvenSmallLie.CatalogOrders.pow_dvd_ordTwistedD m (2 ^ e)
+    exact AGLEmbedding.pow_dvd_ordTwistedD m (2 ^ e)
   have h12 : 4 * 3 ≤ m * (m - 1) := Nat.mul_le_mul hm4 (by omega)
   exact false_of_two_pow_dvd_alt8 (by nlinarith) hdvd hcq
 
@@ -304,9 +278,9 @@ private theorem outerE_not_alt8 {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] 
       Subgroup.center ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i)) = 20160) : False := by
   have : CharP L 2 := charP_two_of_langSetup_q_eq_two S hq2
   have h3L : ((3 : ℕ) : L) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne Nat.prime_three
+    famComp_natCast_ne_zero_of_ringChar_ne Nat.prime_three
       (ringChar_ne_of_pow_eq_one Nat.prime_three hap h1)
-  have hTp := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   rcases hτ with rfl | rfl
   · obtain ⟨f, -, -, hlie⟩ :=
       lieModel_rationalComponent_of_outer_E7 S Nat.prime_three h3L hT hTp i h6 hn hout
@@ -316,7 +290,7 @@ private theorem outerE_not_alt8 {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] 
         Subgroup.center ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i)) := by
       rw [CFSG.EvenSmallLie.CatalogOrders.card_eq_lieOrd_of_exceptional
         (hlie.chevalleyExceptionalModel (by decide)), pow_mul]
-      exact CFSG.EvenSmallLie.CatalogOrders.pow_dvd_ordTwistedE6 (2 ^ f)
+      exact StandardType.ggoPowDvdOrdTwistedE6 (2 ^ f)
     exact false_of_two_pow_dvd_alt8 (by omega) hdvd hcq
   · obtain ⟨f, -, -, hlie⟩ :=
       lieModel_rationalComponent_of_outer_E8 S Nat.prime_three h3L hT hTp i h6 hn hout
@@ -326,7 +300,7 @@ private theorem outerE_not_alt8 {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] 
         Subgroup.center ↥(rationalComponent S.ρ S.Γ (rootCharHom a) i)) := by
       rw [CFSG.EvenSmallLie.CatalogOrders.card_eq_lieOrd_of_exceptional
         (hlie.chevalleyExceptionalModel (by decide)), pow_mul]
-      exact CFSG.EvenSmallLie.CatalogOrders.pow_dvd_ordTwistedE6 (2 ^ f)
+      exact StandardType.ggoPowDvdOrdTwistedE6 (2 ^ f)
     exact false_of_two_pow_dvd_alt8 (by omega) hdvd hcq
 
 private theorem d4Class_E6_not_alt8 {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
@@ -375,10 +349,10 @@ private theorem d4Class_E6_not_alt8 {L : Type} [Field L] [IsAlgClosed L] {p₀ :
         have h := hy z hz
         rwa [KacData.Adj, extRoot_eq_extRootOf] at h)
       ⟨none, by decide⟩ (lt_of_eq_of_lt kacCount_far_E6 (by decide)) hT
-      (rootDiagUnit_pow_eq_one_of_forall hap) i hrank hcard
+      (HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap) i hrank hcard
     have hs := componentOrbitLength_eq_one hfin hρ'
     rw [hs, Function.iterate_one] at hinner
-    have hsub := kernelRoots_subset_of_ncard24_exc h3L hap i hcard
+    have hsub := HStdExcl.kernelRoots_subset_of_ncard24 h3L hap i hcard
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hq21 : S.D.q = 2 ^ 1 := by rw [hq2, pow_one]
     obtain ⟨⟨e⟩, hZ⟩ := d4t2out_rationalComponent_equiv (ℓ := 2) (f := 1) S
@@ -432,7 +406,7 @@ private theorem bc3Class_F4_not_alt8 {L : Type} [Field L] [IsAlgClosed L] {p₀ 
     have hΨ := isRootComponent_componentRoots (χ := rootCharHom a) i
     have hfinΨ : (componentRoots (rootCharHom a) i).Finite :=
       (finite_setOf_isRoot Tag.F4).subset fun β hβ => hΨ.isRoot β hβ
-    have := CFSG.HardMathSupport.Dickson.Sec6.Up34Exc.ncard_eq_two_mul_ncard_posRoots hΨ hfinΨ
+    have := LangRat.ncard_eq_two_mul_posRoots hΨ hfinΨ
     omega
   obtain ⟨u, hu, hCQ⟩ := exists_odd_ggCQ_componentRootSpan i (Nat.succ_le_of_lt hs0) hcardσ
   have hRf : f.range = rationalComponent S.ρ S.Γ (rootCharHom a) i :=
@@ -441,8 +415,8 @@ private theorem bc3Class_F4_not_alt8 {L : Type} [Field L] [IsAlgClosed L] {p₀ 
   rw [← MonoidHom.range_eq_map, hRf, ggCQ_top_subgroup] at h
   have hcq' : ggCQ (rationalComponent S.ρ S.Γ (rootCharHom a) i) = 20160 := hcq
   rw [h, hCQ, hN] at hcq'
-  have hle := ggAKFG_le_of_two_pow_dvd (k := componentOrbitLength S.ρ
-      (componentRoots (rootCharHom a) i) * 9) (e := 6) (n := 315) ⟨157, by norm_num⟩
+  have hle := ggAKFG_le_of_two_pow_dvd (a := componentOrbitLength S.ρ
+      (componentRoots (rootCharHom a) i) * 9) (b := 6) (c := 315) ⟨157, by norm_num⟩
     (Dvd.intro u (hcq'.trans (by norm_num)))
   omega
 
@@ -453,9 +427,9 @@ theorem excRatNoA8_E8 : ExcRatNoA8 .E8 := by
   have : CharP L 2 := charP_two_of_langSetup_q_eq_two S hq2
   have hcq := card_eq_of_alt8 e
   have h3L : ((3 : ℕ) : L) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne Nat.prime_three
+    famComp_natCast_ne_zero_of_ringChar_ne Nat.prime_three
       (ringChar_ne_of_pow_eq_one Nat.prime_three hap h1)
-  have hTp : rootDiagUnit Tag.E8 a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp : rootDiagUnit Tag.E8 a ^ 3 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   by_cases hA : 1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1)
@@ -515,9 +489,9 @@ theorem excRatNoA8_E7 : ExcRatNoA8 .E7 := by
   have : CharP L 2 := charP_two_of_langSetup_q_eq_two S hq2
   have hcq := card_eq_of_alt8 e
   have h3L : ((3 : ℕ) : L) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne Nat.prime_three
+    famComp_natCast_ne_zero_of_ringChar_ne Nat.prime_three
       (ringChar_ne_of_pow_eq_one Nat.prime_three hap h1)
-  have hTp : rootDiagUnit Tag.E7 a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp : rootDiagUnit Tag.E7 a ^ 3 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   by_cases hA : 1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1)
@@ -574,9 +548,9 @@ theorem excRatNoA8_E6 : ExcRatNoA8 .E6 := by
   have : CharP L 2 := charP_two_of_langSetup_q_eq_two S hq2
   have hcq := card_eq_of_alt8 e
   have h3L : ((3 : ℕ) : L) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne Nat.prime_three
+    famComp_natCast_ne_zero_of_ringChar_ne Nat.prime_three
       (ringChar_ne_of_pow_eq_one Nat.prime_three hap h1)
-  have hTp : rootDiagUnit Tag.E6 a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp : rootDiagUnit Tag.E6 a ^ 3 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   by_cases hA : 1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1)
@@ -614,9 +588,9 @@ theorem excRatNoA8_F4 : ExcRatNoA8 .F4 := by
   refine ⟨fun e => ?_⟩
   have hcq := card_eq_of_alt8 e
   have h3L : ((3 : ℕ) : L) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne Nat.prime_three
+    famComp_natCast_ne_zero_of_ringChar_ne Nat.prime_three
       (ringChar_ne_of_pow_eq_one Nat.prime_three hap h1)
-  have hTp : rootDiagUnit Tag.F4 a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp : rootDiagUnit Tag.F4 a ^ 3 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   by_cases hA : 1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1)

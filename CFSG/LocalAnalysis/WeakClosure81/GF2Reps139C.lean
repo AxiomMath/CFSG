@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139CMov
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139CTrans
 public import CFSG.LocalAnalysis.WeakClosure81.SixFourteenN3MovedContradictionFinal
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.OmegaPlusFourSquare
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -25,73 +27,6 @@ variable {W : Type} [CommGroup W] [Finite W] {G X D : Subgroup (MulAut W)} {s : 
 
 local notation "F₄" => GaloisField 2 2
 local notation "M₄" => Matrix (Fin 2) (Fin 2) F₄
-
-private theorem w1369_nonempty_mulEquiv_sup_prod {Q : Type*} [Group Q] (A B : Subgroup Q)
-    (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hdisj : A ⊓ B = ⊥) :
-    Nonempty (↥(A ⊔ B) ≃* ↥A × ↥B) := by
-  let f : ↥A × ↥B →* Q :=
-    MonoidHom.noncommCoprod A.subtype B.subtype (fun a b => hcomm a a.2 b b.2)
-  have hfapp : ∀ a : ↥A, ∀ b : ↥B, f (a, b) = (a : Q) * b := fun a b => rfl
-  have hinj : Function.Injective f := by
-    rw [injective_iff_map_eq_one]
-    rintro ⟨a, b⟩ h
-    have h' : (a : Q) * b = 1 := by rw [← hfapp]; exact h
-    have ha : (a : Q) = (b : Q)⁻¹ := eq_inv_of_mul_eq_one_left h'
-    have ha1 : (a : Q) ∈ A ⊓ B := ⟨a.2, by rw [ha]; exact B.inv_mem b.2⟩
-    rw [hdisj, Subgroup.mem_bot] at ha1
-    have hb1 : (b : Q) = 1 := by rw [ha1, one_mul] at h'; exact h'
-    exact Prod.ext (Subtype.ext ha1) (Subtype.ext hb1)
-  have hrange : f.range = A ⊔ B := by
-    apply le_antisymm
-    · rintro _ ⟨⟨a, b⟩, rfl⟩
-      rw [hfapp]
-      exact Subgroup.mul_mem _ (Subgroup.mem_sup_left a.2) (Subgroup.mem_sup_right b.2)
-    · refine sup_le (fun a ha => ⟨(⟨a, ha⟩, 1), by simp [hfapp]⟩)
-        (fun b hb => ⟨(1, ⟨b, hb⟩), by simp [hfapp]⟩)
-  exact ⟨((MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)).symm⟩
-
-private theorem w1369_inf_eq_bot_of_commute_of_center {Q : Type*} [Group Q] {A B : Subgroup Q}
-    (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hZ : Subgroup.center ↥A = ⊥) :
-    A ⊓ B = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro z hz
-  obtain ⟨hzA, hzB⟩ := hz
-  have hzc : (⟨z, hzA⟩ : ↥A) ∈ Subgroup.center ↥A := by
-    rw [Subgroup.mem_center_iff]
-    intro a
-    exact Subtype.ext (hcomm a a.2 z hzB)
-  have h1 : (⟨z, hzA⟩ : ↥A) = 1 := by
-    have hmem : (⟨z, hzA⟩ : ↥A) ∈ (⊥ : Subgroup ↥A) := by
-      rw [← hZ]
-      exact hzc
-    exact Subgroup.mem_bot.mp hmem
-  exact Subtype.ext_iff.mp h1
-
-private theorem w1369_commSub_invariant_of_normalizes {V : Type*} [CommGroup V]
-    {R : Subgroup (MulAut V)} {g : MulAut V} (hg : ∀ r ∈ R, g * r * g⁻¹ ∈ R) :
-    ∀ u ∈ commSub ⊤ R, g u ∈ commSub ⊤ R := by
-  intro u hu
-  rw [commSub] at hu ⊢
-  refine Subgroup.closure_induction (p := fun c _ =>
-    g c ∈ Subgroup.closure {c | ∃ x ∈ R, ∃ w ∈ (⊤ : Subgroup V), x w * w⁻¹ = c})
-    ?_ ?_ ?_ ?_ hu
-  · rintro c ⟨r, hr, w, -, rfl⟩
-    refine Subgroup.subset_closure ⟨g * r * g⁻¹, hg r hr, g w, Subgroup.mem_top _, ?_⟩
-    rw [show (g * r * g⁻¹) (g w) = g (r w) from by
-      rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.inv_apply_self]]
-    simp
-  · simp
-  · intro a b _ _ ha hb
-    rw [map_mul]
-    exact (Subgroup.closure _).mul_mem ha hb
-  · intro a _ ha
-    rw [map_inv]
-    exact (Subgroup.closure _).inv_mem ha
-
-private theorem w1369_commSub_invariant_self {V : Type*} [CommGroup V]
-    {R : Subgroup (MulAut V)} : StableUnder R (commSub ⊤ R) :=
-  fun _r hr => w1369_commSub_invariant_of_normalizes
-    (fun _s hs => R.mul_mem (R.mul_mem hr hs) (R.inv_mem hr))
 
 theorem w1369_moved_component_contradiction
     {W : Type} [CommGroup W] [Finite W] (_hw2 : ∀ w : W, w ^ 2 = 1)
@@ -300,7 +235,7 @@ theorem Std139.lemmaC (h134 : W4Lem13_4) (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std13
   obtain ⟨hL2, hNat⟩ := Std139.selection hw2 S hK hd hd1 hKd hC134
   let Kd : Subgroup (MulAut W) := K.map (MulAut.conj d).toMonoidHom
   have hKdcomp : IsComponentOf Kd G :=
-    CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hK (S.DG hd)
+    CGT.Foote82.BranchAAux.isComponentOf_conj hK (S.DG hd)
   have hne : K ≠ Kd := by
     intro h
     exact hKd h.symm
@@ -314,12 +249,12 @@ theorem Std139.lemmaC (h134 : W4Lem13_4) (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std13
     CFSG.RankThree.PartOne.center_eq_bot_of_cover (J := ↥K) inferInstance
       (MonoidHom.id ↥K) Function.surjective_id hStated
   have hdisj : K ⊓ Kd = ⊥ :=
-    w1369_inf_eq_bot_of_commute_of_center (A := K) (B := Kd) hcomm_el hZ
+    res1340_inf_eq_bot_of_center_eq_bot (A := K) (B := Kd) hcomm_el hZ
   have hL2d : IsL2 ↥Kd 2 :=
     LieModel.of_mulEquiv (K.equivMapOfInjective (MulAut.conj d).toMonoidHom
       (MulAut.conj d).injective) hL2
   have hprod : Nonempty (↥(swapPair K d) ≃* ↥K × ↥Kd) :=
-    w1369_nonempty_mulEquiv_sup_prod K Kd hcomm_el hdisj
+    nonempty_mulEquiv_sup_prod K Kd hcomm_el hdisj
   have hL2sq : IsL2Square ↥(swapPair K d) 2 :=
     ⟨↥K, ↥Kd, inferInstance, inferInstance, hprod, hL2, hL2d⟩
   have hOmega : IsOmegaPlus ↥(swapPair K d) 4 2 :=
@@ -347,7 +282,7 @@ theorem Std139.lemmaC (h134 : W4Lem13_4) (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std13
   have hDU : ∀ e ∈ D, ∀ u ∈ commSub ⊤ (swapPair K d),
       e u ∈ commSub ⊤ (swapPair K d) := by
     intro e he
-    exact w1369_commSub_invariant_of_normalizes (R := swapPair K d) (g := e) (by
+    exact Quasithin.commSub_top_stable151b (X := swapPair K d) (g := e) (by
       intro r hr
       have hmem := Subgroup.mem_map_of_mem (MulAut.conj e).toMonoidHom hr
       rw [hDnorm e he] at hmem

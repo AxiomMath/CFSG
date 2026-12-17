@@ -34,14 +34,10 @@ namespace CFSG.LocalAnalysis.GLTheoremA.Y10GCenterQuot
 open CFSG.Open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
 open CFSG.LieType.SemisimpleCentralizers.Held (heldSU)
 
-theorem nonempty_centerQuot_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) :
-    Nonempty (X ⧸ Subgroup.center X ≃* Y ⧸ Subgroup.center Y) :=
-  ⟨QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)⟩
-
 theorem nonempty_centerQuot_sl {X : Type} [Group X] {E : Type} [Field E] (a : ℕ)
     (e : X ≃* Matrix.SpecialLinearGroup (Fin a) E) :
     Nonempty (X ⧸ Subgroup.center X ≃* StatedProj (StatedSL a E)) := by
-  obtain ⟨eZ⟩ := nonempty_centerQuot_of_mulEquiv e
+  obtain ⟨eZ⟩ := psimple_equiv e
   exact ⟨eZ.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj a E)⟩
 
 theorem nonempty_centerQuot_su {X : Type} [Group X] {E : Type} [Field E]
@@ -52,7 +48,7 @@ theorem nonempty_centerQuot_su {X : Type} [Group X] {E : Type} [Field E]
   have hEq : heldSU a E τ hτ = StatedSU a Q E :=
     CFSG.LieType.SemisimpleCentralizers.Held.hct_heldSU_eq_statedSU hτQ
   have hEq' : StatedSU a q' E = heldSU a E τ hτ := by rw [hq']; exact hEq.symm
-  exact nonempty_centerQuot_of_mulEquiv (e.trans (MulEquiv.subgroupCongr hEq'))
+  exact psimple_equiv (e.trans (MulEquiv.subgroupCongr hEq'))
 
 theorem nonempty_centerQuot_sp {X : Type} [Group X] {K : Type} [Field K] [Finite K]
     {s : ℕ} (hs : 2 ≤ s) (hne : ¬(s = 2 ∧ Nat.card K = 2)) (hchar : CharP K 2)

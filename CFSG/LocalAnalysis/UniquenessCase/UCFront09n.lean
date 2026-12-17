@@ -12,6 +12,7 @@ import CFSG.RankThree.PartTwo.KFacts.KS166J2A5Alt5
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront09
 import CFSG.LocalAnalysis.UniquenessCase.UCFront09h
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -27,13 +28,13 @@ theorem mem_pCoreOf_of_rhoL_eq_one {L : Subgroup G} (hA5 : IsAlt (Bar2 L) 5) {c 
     (hcL : c ∈ L) (hc : UC6S846.rhoL L ⟨c, le_normalizer hcL⟩ = 1) : c ∈ pCoreOf 2 L := by
   obtain ⟨φ⟩ := hA5
   have key : ∀ x : Bar2 L, MulAut.conj x = 1 → x = 1 := fun x hx =>
-    CFSG.RankThree.PartTwo.KFacts.KS166.eq_one_of_commute_alt5 φ fun y => by
+    alt5_center_trivial φ fun y => by
       have h := congrArg (fun f : MulAut (Bar2 L) => f y) hx
       simp only [MulAut.conj_apply, MulAut.one_apply] at h
       calc x * y = x * y * x⁻¹ * x := by group
         _ = y * x := by rw [h]
   have h1 := key _ ((UC6S846.rhoL_inner L c hcL).symm.trans hc)
-  exact (CFSG.mem_openPCoreOf_iff ⟨c, hcL⟩).2 ((QuotientGroup.eq_one_iff _).1 h1)
+  exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff ⟨c, hcL⟩).2 ((QuotientGroup.eq_one_iff _).1 h1)
 
 omit [Finite G] in
 theorem rhoL_pow_three_eq_one {L : Subgroup G} (hA5 : IsAlt (Bar2 L) 5)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.NotationBlocks
 import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I56.AltLeaf
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -122,12 +123,12 @@ theorem exists_three_fixing (S : Subgroup (alternatingGroup (Fin 7))) (hS : IsPG
       have hs' : evenWeightPerm (G⁻¹ * p * G) y = y := by
         refine evenWeightPerm_eq_of_fixed_point _ y hs (G⁻¹ 6) ?_
         show G⁻¹ (p (G (G⁻¹ 6))) = G⁻¹ 6
-        rw [papply_inv_self, a7_klein_fix hp]
+        rw [perm_apply_inv_self, a7_klein_fix hp]
       have h1 := congrFun (congrArg Subtype.val hs') (G⁻¹ q)
       rw [hpt] at h1
       have hinv : p⁻¹ = p := inv_eq_of_mul_eq_one_right (a7_klein_sq hp)
       have h2 : (G⁻¹ * p * G)⁻¹ (G⁻¹ q) = G⁻¹ (p q) := by
-        simp only [mul_inv_rev, inv_inv, Perm.mul_apply, papply_inv_self, hinv]
+        simp only [mul_inv_rev, inv_inv, Perm.mul_apply, perm_apply_inv_self, hinv]
       rw [h2] at h1
       exact h1
     have h1 : (y : Fin 7 → ZMod 2) (G⁻¹ 1) = (y : Fin 7 → ZMod 2) (G⁻¹ 0) := by
@@ -160,7 +161,7 @@ theorem exists_three_fixing (S : Subgroup (alternatingGroup (Fin 7))) (hS : IsPG
       simp only [mul_inv_rev, inv_inv, Perm.mul_apply]
     rw [h3]
     have h4 := hthree (a7KleinThree⁻¹ (G r))
-    rw [papply_inv_self] at h4
+    rw [perm_apply_inv_self] at h4
     rw [← h4]
     simp
 

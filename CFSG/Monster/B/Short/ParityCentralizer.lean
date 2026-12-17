@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.B.Short.ParityJ
 public import CFSG.Monster.B.Short.Transitivity
 public import CFSG.Monster.VisQuot.Simple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -27,7 +28,7 @@ theorem range_piJ
     obtain ⟨s, hs⟩ := exists_mem_Pvis g
     obtain ⟨p', hp', hp'2⟩ := exists_conjQ_eq hr ⟨(s, g), hs⟩ hk
     have hc : thetaEquiv p' * rhoEquiv r = rhoEquiv r * thetaEquiv p' := by
-      have h1 := thetaEquiv_conj_rhoEquiv p' r
+      have h1 := Visible.thetaEquiv_conj_rhoEquiv p' r
       rw [hp'] at h1
       exact mul_inv_eq_iff_eq_mul.1 h1
     have hJ : thetaEquiv p' ∈ Jmat r := mem_Jmat_iff.2 ⟨thetaEquiv_mem_Gvis p', hc⟩
@@ -92,15 +93,12 @@ theorem natCard_ker_piJ {r : Q} (hr : IsShortCoord (coordOf r)) :
 theorem natCard_op_eq {G : Type*} [Group G] (H : Subgroup G) : Nat.card H.op = Nat.card H :=
   (Nat.card_congr (Subgroup.equivOp H)).symm
 
-theorem phi0_mem_shortSet' {r : Q} (hr : IsShortCoord (coordOf r)) :
-    phi0 (coordOf r) ∈ shortSet := hr
-
 theorem natCard_Jmat
     {r : Q} (hr : IsShortCoord (coordOf r)) :
     Nat.card (Jmat r) = 709767191322427392000 := by
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup (piJ r).ker
   rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange (piJ r)).toEquiv, range_piJ hr,
-    natCard_op_eq, natCard_Kstab_of_short (phi0_mem_shortSet' hr), natCard_ker_piJ hr] at h
+    natCard_op_eq, natCard_Kstab_of_short (CFSG.Monster.B.Short.phi0_mem_shortSet hr), natCard_ker_piJ hr] at h
   rw [h]
   norm_num
 
@@ -165,7 +163,7 @@ theorem short_parity_common_centralizer
   rw [hv]
   obtain ⟨hE, hcardE, hcen, -, -⟩ := equot_facts hr
   exact ⟨rfl, fun _ => mem_Jmat_iff, rhoCent_le_Jmat r, ker_piJ r, range_piJ hr,
-    natCard_Kstab_of_short (phi0_mem_shortSet' hr), natCard_centralizer_Q hr, natCard_Jmat hr, rfl,
+    natCard_Kstab_of_short (CFSG.Monster.B.Short.phi0_mem_shortSet hr), natCard_centralizer_Q hr, natCard_Jmat hr, rfl,
     rfl, zpowers_tJ_le_center r, inferInstance, hE, hcardE, ⟨quotEquotEquiv hr⟩, hcen⟩
 
 end CFSG.Monster.B.Short

@@ -49,7 +49,7 @@ theorem canonicalRep_twistHom_rootDiagUnit {L : Type} [Field L] {Fr : L →+* L}
   change rootDiagUnit _ _ = rootDiagUnit _ _
   congr 1
   funext i
-  rw [weylTuple, (hv.smul_eq_neg _).2, permLattice_single, rootChar_neg6,
+  rw [weylTuple, (hv.smul_eq_neg _).2, permLattice_single, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.peel_rootChar_neg,
     CFSG.RankThree.PartOne.KE.CTTorus.rootChar_single]
   simp only [Equiv.symm_apply_apply, Pi.inv_apply, Pi.pow_apply]
   congr 1

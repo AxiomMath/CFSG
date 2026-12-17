@@ -85,9 +85,6 @@ theorem three_dvd_card_PSL2 (hp3 : 3 < p) : 3 ∣ Nat.card PSL(2, ZMod p) := by
   rw [← card_PSL2_mul_two (by omega)] at h
   exact (Nat.Coprime.dvd_mul_right (by norm_num)).mp h
 
-theorem isSimpleGroup_PSL2 (hp5 : 5 ≤ p) : IsSimpleGroup PSL(2, ZMod p) :=
-  (Sec4.Census.isQuasisimple_SL2 hp5).2.1
-
 theorem exists_ne_comm_PSL2 (hp5 : 5 ≤ p) : ∃ a b : PSL(2, ZMod p), a * b ≠ b * a :=
   (Sec4.Census.isQuasisimple_SL2 hp5).2.2
 
@@ -264,10 +261,6 @@ end Hyperplane
 
 section HyperplaneG
 
-theorem isElemAbelian_map_hom {M M' : Type*} [Group M] [Group M'] {p : ℕ} {E : Subgroup M}
-    (hE : CFSG.Assembly.IsElemAbelian p E) (φ : M →* M') :
-    CFSG.Assembly.IsElemAbelian p (E.map φ) := CFSG.Open.IsElemAbelian.map hE _
-
 variable {G : Type*} [Group G] [Finite G]
 
 theorem exists_hyperplane_of_kSL2pAutThree (hAut : KSL2pAutThree) {A X : Subgroup G}
@@ -284,7 +277,7 @@ theorem exists_hyperplane_of_kSL2pAutThree (hAut : KSL2pAutThree) {A X : Subgrou
     exact congrArg Subtype.val (hA.1.is_comm.comm (a : A) (b : A))
   have hEab : CFSG.Assembly.IsElemAbelian 3
       (((⊤ : Subgroup A).map ρ).map (MulAut.congr e).toMonoidHom) :=
-    isElemAbelian_map_hom (isElemAbelian_map_hom hAtop ρ) _
+    Quasithin.H.ZTrans.isElemAbelian_map_hom (Quasithin.H.ZTrans.isElemAbelian_map_hom hAtop ρ) _
   have hcardE := hAut p hp5 _ hEab
   rw [Subgroup.card_map_of_injective (MulAut.congr e).injective, ← MonoidHom.range_eq_map]
     at hcardE

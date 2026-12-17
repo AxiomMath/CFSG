@@ -6,6 +6,9 @@ public import CFSG.Quasithin.Vol2.Ch12Sec2Lem24
 public import CFSG.Quasithin.Background.FFC4Zmod
 public import CFSG.Quasithin.Background.InternalSecISec
 public import CFSG.Quasithin.Background.F1Models
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -186,7 +189,7 @@ theorem normalizer_le_of_hyp121 (hyp : Hyp121 G T L V V₁ V₂ n) :
 theorem pCoreOf_le_centralizer_of_hyp121 (hyp : Hyp121 G T L V V₁ V₂ n) :
     pCoreOf 2 L ≤ Subgroup.centralizer (V : Set G) :=
   InternalSec.pCoreOf_le_centralizer_of_isPrimeReduced hyp.le hyp.reduced
-    (A4.subnormal_of_normal Subgroup.le_normalizer
+    (A3.subnormal_of_normal Subgroup.le_normalizer
       ((Subgroup.normal_subgroupOf_iff_le_normalizer Subgroup.le_normalizer).mpr le_rfl))
 
 theorem inf_centralizer_le_pCoreOf_of_hyp121 (hyp : Hyp121 G T L V V₁ V₂ n) {X : Subgroup G}
@@ -226,7 +229,7 @@ theorem inf_centralizer_le_pCoreOf_of_hyp121 (hyp : Hyp121 G T L V V₁ V₂ n) 
     exact ⟨⟨x, hx.1⟩, hx2, rfl⟩
   · exfalso
     apply ne_bot_of_binaryNaturalSL hnat hn2
-    refine Lem12.autOn_eq_bot_of_le_centralizer fun l hl => ?_
+    refine C1Pack5.autOn_eq_bot_of_le_centralizer fun l hl => ?_
     have hmem : QuotientGroup.mk' (CFSG.pCore 2 ↥L) ⟨l, hl⟩ ∈
         N₁.map (QuotientGroup.mk' (CFSG.pCore 2 ↥L)) := h ▸ Subgroup.mem_top _
     obtain ⟨c, hc, hcl⟩ := hmem
@@ -269,7 +272,7 @@ theorem setup121Q_holds : Setup121Q := by
   intro G _ _ T L V V₁ V₂ n hyp hTL
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hc₁, hnat₁⟩ := hyp.nat₁
-  have hVe := isElemAbelian_of_isPrimeReduced hyp.le hyp.reduced
+  have hVe := S126L1b.isElemAbelian_of_reduced hyp.le hyp.reduced
   have := hVe.1
   have hMV := normalizer_le_of_hyp121 hyp
   have hLV : L ≤ Subgroup.normalizer (V : Set G) := Subgroup.le_normalizer.trans hMV
@@ -281,10 +284,10 @@ theorem setup121Q_holds : Setup121Q := by
       ⟨hx.1, Subgroup.centralizer_le (by exact_mod_cast hV₁V) hx.2⟩
   have hC2 : IsPGroup 2 ↥((L ⊔ T) ⊓ Subgroup.centralizer (V : Set G)) := by
     rintro ⟨c, hcLT, hcV⟩
-    obtain ⟨l, hl, t, ht, rfl⟩ := Lem24.exists_mul_of_mem_sup_normal hTL hcLT
+    obtain ⟨l, hl, t, ht, rfl⟩ := sixK_mem_sup_factor hTL hcLT
     obtain ⟨k, hk⟩ := hyp.sylow.1 ⟨t, ht⟩
     have hk' : t ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    obtain ⟨z, hz, hzc⟩ := Lem24.exists_pow_eq_mul_pow hl (hTL ht) (2 ^ k)
+    obtain ⟨z, hz, hzc⟩ := exists_pow_eq_mul hl (hTL ht) (2 ^ k)
     rw [hk', mul_one] at hzc
     have hzC : z ∈ L ⊓ Subgroup.centralizer (V : Set G) :=
       ⟨hz, hzc ▸ Subgroup.pow_mem _ hcV _⟩
@@ -309,8 +312,8 @@ theorem setup121Q_holds : Setup121Q := by
         Subgroup.inf_normalizer_le_normalizer_inf)
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (L ⊔ T)).to_le inf_le_right)
   have hle : pCoreOf 2 (L ⊔ T) ≤ T ⊓ Subgroup.centralizer (V : Set G) := by
-    refine le_inf (B6.pCoreOf_two_le_of_isSylowTwoOf
-      (isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow le_sup_right)) fun q hq => ?_
+    refine le_inf (pCoreOf_le_of_isSylowTwoOf
+      (isSylowTwoOf_of_isSylowTwo hyp.sylow le_sup_right)) fun q hq => ?_
     have hqLT : q ∈ L ⊔ T := CFSG.LieType.BorelTits.pCoreOf_le 2 (L ⊔ T) hq
     have hQn : L ⊔ T ≤ Subgroup.normalizer (pCoreOf 2 (L ⊔ T) : Set G) :=
       CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 (L ⊔ T)

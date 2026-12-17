@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Universal.Spin.OddCT.Basic
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
 
 public section
 
@@ -41,24 +42,6 @@ theorem rankOneB_mem_rankOne (k : Fin n) (M : Matrix.SpecialLinearGroup (Fin 2) 
   · exact Subgroup.mem_sup_left (rootB_mem k c)
   · exact Subgroup.mem_sup_right (negRootB_mem k c)
 
-theorem single_comp_swap (a p q : Fin n) (x : ℤ) :
-    Pi.single a x ∘ Equiv.swap p q = Pi.single (Equiv.swap p q a) x := by
-  rw [Pi.single_comp_equiv, Equiv.symm_swap]
-
-theorem longWeylBool_true_false (i j m : Fin n) (r : Bool) :
-    longWeylBool i j true false m r = r := by
-  cases r <;> simp [longWeylBool]
-
-theorem sign_mul_single (k i : Fin n) (s : Bool) (a : Fin n) :
-    (if a = k then -1 else 1) * (Pi.single i (boolSign s) : Fin n → ℤ) a =
-      (Pi.single i (boolSign (shortWeylBool k i s)) : Fin n → ℤ) a := by
-  by_cases ha : a = i
-  · subst ha
-    by_cases hk : a = k
-    · simp [shortWeylBool, hk]
-    · simp [shortWeylBool, hk]
-  · simp [ha]
-
 theorem weylB_conj_longRoot_mem (k : Fin n) {γ : Fin n → ℤ} {i j : Fin n} (hij : i ≠ j)
     (s t : Bool) (hγ : toStdB n γ = Pi.single i (boolSign s) + Pi.single j (boolSign t)) (c : K) :
     weylB K k * (oddFrame n K).longRoot hij s t (.ofAdd c) * (weylB K k)⁻¹ ∈
@@ -67,12 +50,12 @@ theorem weylB_conj_longRoot_mem (k : Fin n) {γ : Fin n → ℤ} {i j : Fin n} (
   · rw [weylB_conj_longRoot_of_lt K hk hij s t c]
     refine longRoot_mem_oddRootGroup _ ?_ _
     rw [longWeylBool_true_false, longWeylBool_true_false, toStdB_reflection_of_lt n hk, hγ,
-      Pi.add_comp, single_comp_swap, single_comp_swap]
+      Pi.add_comp, CFSG.single_comp_swap, CFSG.single_comp_swap]
   · rw [weylB_conj_longRoot_of_not_lt K hk hij s t c]
     refine longRoot_mem_oddRootGroup _ ?_ _
     rw [toStdB_reflection, stdReflB_of_not_lt n hk, hγ]
     funext a
-    rw [Pi.add_apply, mul_add, Pi.add_apply, sign_mul_single, sign_mul_single]
+    rw [Pi.add_apply, mul_add, Pi.add_apply, Steinberg.SpinOdd.sgn_mul_single, Steinberg.SpinOdd.sgn_mul_single]
 
 theorem weylB_conj_shortRoot_mem (k : Fin n) {γ : Fin n → ℤ} (i : Fin n) (s : Bool)
     (hγ : toStdB n γ = Pi.single i (boolSign s)) (c : K) :
@@ -81,12 +64,12 @@ theorem weylB_conj_shortRoot_mem (k : Fin n) {γ : Fin n → ℤ} (i : Fin n) (s
   by_cases hk : k.val + 1 < n
   · rw [weylB_conj_shortRoot_of_lt K hk i s c]
     refine shortRoot_mem_oddRootGroup ?_ _
-    rw [longWeylBool_true_false, toStdB_reflection_of_lt n hk, hγ, single_comp_swap]
+    rw [longWeylBool_true_false, toStdB_reflection_of_lt n hk, hγ, CFSG.single_comp_swap]
   · rw [weylB_conj_shortRoot_of_not_lt K hk i s c]
     refine shortRoot_mem_oddRootGroup ?_ _
     rw [toStdB_reflection, stdReflB_of_not_lt n hk, hγ]
     funext a
-    rw [sign_mul_single]
+    rw [Steinberg.SpinOdd.sgn_mul_single]
 
 theorem torusB_conj_mem (k : Fin n) (τ : Kˣ) {γ : Fin n → ℤ}
     (hγ : γ ∈ roots (isFiniteType_cartanB n) ∅) {x : spinGroup (quadOdd n K)}

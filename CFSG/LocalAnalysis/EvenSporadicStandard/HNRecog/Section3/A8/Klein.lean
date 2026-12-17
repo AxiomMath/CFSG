@@ -2,26 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Fusion
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.A8.Perm
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
-
-private lemma mem_alt_mul_swap (a b c d : Fin 8) (hab : a ≠ b) (hcd : c ≠ d) :
-    Equiv.swap a b * Equiv.swap c d ∈ alternatingGroup (Fin 8) := by
-  rw [Equiv.Perm.mem_alternatingGroup, map_mul, Equiv.Perm.sign_swap hab,
-    Equiv.Perm.sign_swap hcd]
-  decide
-
-private lemma mem_alt_mul_swap_four (a b c d e f g h : Fin 8) (hab : a ≠ b) (hcd : c ≠ d)
-    (hef : e ≠ f) (hgh : g ≠ h) :
-    Equiv.swap a b * Equiv.swap c d * Equiv.swap e f * Equiv.swap g h ∈
-      alternatingGroup (Fin 8) := by
-  rw [Equiv.Perm.mem_alternatingGroup, map_mul, map_mul, map_mul, Equiv.Perm.sign_swap hab,
-    Equiv.Perm.sign_swap hcd, Equiv.Perm.sign_swap hef, Equiv.Perm.sign_swap hgh]
-  decide
 
 private lemma cycleType_mul_four_swap (a b c d e f g h : Fin 8)
     (habcd : [a, b, c, d].Nodup) (hefgh : [e, f, g, h].Nodup)

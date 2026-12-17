@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.TwE6LeviSharp
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentZ2Alt
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FBaseIso
 public import CFSG.LocalAnalysis.StandardType.GGTwE6RootKillDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -53,7 +54,7 @@ private theorem exists_twoGroup_normalizing_of_not_stdVanishes
       stdLayer d ≤ Subgroup.normalizer (T : Set G₀) := by
   obtain ⟨T, hTne, hT2, hTN⟩ := not_not.mp hV
   refine ⟨T, hTne, hT2, le_sup_right.trans hTN, ?_⟩
-  exact ((le_closureIn_self (stdLayer d) (Subgroup.normalizer (A : Set G₀))).trans
+  exact ((T173S.le_closureIn_self (stdLayer d) (Subgroup.normalizer (A : Set G₀))).trans
     le_sup_left).trans hTN
 
 private theorem exists_conj_levi_of_normalizes_root
@@ -131,7 +132,7 @@ theorem map_stdLayer_le_graphFixedParabolicLevi
       ((Subgroup.centralizer ({d} : Set ↥(twistedE6RootGroup F σ))).map
         (twistedE6RootGroup F σ).subtype) :=
     (Y10F.isComponentOf_map_iff (twistedE6RootGroup F σ).subtype_injective).2 hcomp0
-  rw [CFSG.ComponentClassification.CatFC.map_centralizer_subtype_eq_inf] at hcomp1
+  rw [map_subtype_centralizer] at hcomp1
   have hcomp3 : IsComponentOf ((stdLayer d).map (twistedE6RootGroup F σ).subtype)
       (Subgroup.centralizer ({(twistedE6RootGroup F σ).subtype d} :
         Set (ModGL TwistTag.E6.tag F)) ⊓ graphFixedParabolic TwistTag.E6 F σ.toRingHom J) := by
@@ -145,16 +146,6 @@ theorem map_stdLayer_le_graphFixedParabolicLevi
     have := hQ2.isNilpotent
     infer_instance
   exact le_of_isComponentOf_centralizer_inf hQP hLP hQn huniq hQs hdL hcomp3
-
-private lemma not_dvd_two_pow_sub_one {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (hpq : p ∣ 2 ^ f + 1) : ¬ p ∣ 2 ^ f - 1 := by
-  intro hdiv
-  have hdvd : p ∣ (2 ^ f + 1) - (2 ^ f - 1) := Nat.dvd_sub hpq hdiv
-  have hsub : (2 ^ f + 1) - (2 ^ f - 1) = 2 := by
-    have h1 : 1 ≤ 2 ^ f := Nat.one_le_two_pow
-    omega
-  rw [hsub] at hdvd
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 hdvd)
 
 private theorem map_le_su6Levi_of_isPGroup
     {f : ℕ} (hf : 2 ≤ f) {F : Type} [Field F] [Finite F]
@@ -173,7 +164,7 @@ private theorem map_le_su6Levi_of_isPGroup
       parabolicLevi TwistTag.E6.tag F setA ⊓ graphFixedRootGroup TwistTag.E6 F σ.toRingHom := by
     rw [graphFixedParabolicLevi, twE6MaxA5_eq_foldedSetA, orbitUnion_foldedSetA]
   exact le_su6Levi_of_isPGroup (σ := σ.toRingHom) hf1 hkcard hF hσ hp
-    (not_dvd_two_pow_sub_one hp hp2 hpq)
+    (ggNbrK_not_dvd_sub_one hp hp2 hpq)
     (hE.trans ((graphFixedParabolicLevi_mono hJsub).trans hA5le)) hEp
 
 private theorem map_le_su6Levi_of_isQuasisimple

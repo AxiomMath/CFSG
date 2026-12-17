@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixA6RedSpStatedX
 public import CFSG.LocalAnalysis.StandardType.GGSixA6RedPEqThree
 public import CFSG.LocalAnalysis.ComponentInitial.DerivedFixedLayer
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -12,20 +13,6 @@ namespace CFSG.StandardType.A6Red
 
 open CFSG.Assembly CFSG.Blueprint CFSG.Assembly.LowTwoRank
 open LinearMap (BilinForm)
-
-private theorem ggA6sp_map_centralizer_mulEquiv {G H : Type*} [Group G] [Group H]
-    (e : G ≃* H) (s : Set G) :
-    (Subgroup.centralizer s).map e.toMonoidHom = Subgroup.centralizer (e '' s) := by
-  refine le_antisymm (Subgroup.map_centralizer_le_centralizer_image s e.toMonoidHom) ?_
-  intro h hh
-  rw [Subgroup.mem_map]
-  refine ⟨e.symm h, ?_, by simp⟩
-  rw [Subgroup.mem_centralizer_iff] at hh ⊢
-  intro x hx
-  have h1 : e x * h = h * e x := hh (e x) ⟨x, hx, rfl⟩
-  apply e.injective
-  rw [map_mul, map_mul, e.apply_symm_apply]
-  exact h1
 
 section Genuine
 
@@ -39,8 +26,8 @@ theorem ggA6_PSp_core
   have hxG : x ∈ G₀ := hDG hxD
   have hadm : StatedLieAdmissible .PSp n 2 f := LieModel.admissible hlie
   have hcenterK : Subgroup.center (ggU .PSp n f).K = ⊥ := by
-    exact CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two (m := n)
-      (F := GaloisField 2 f) (by have := hadm.2.2.1; omega)
+    exact Timmesfeld.Transvection.center_statedSp_eq_bot (n := n)
+      (K := GaloisField 2 f) (by have := hadm.2.2.1; omega)
   have hkerbot : ψ.ker = ⊥ := le_bot_iff.mp (hk.trans_eq hcenterK)
   have hinj : Function.Injective ψ := by
     rw [← MonoidHom.ker_eq_bot_iff]
@@ -106,15 +93,15 @@ theorem ggA6_PSp_core
   let xk : StatedSp n (GaloisField 2 f) := e.symm x'
   have hcentD : (Subgroup.centralizer (D' : Set ↥G₀)).map e.symm.toMonoidHom
       = Subgroup.centralizer (P : Set (StatedSp n (GaloisField 2 f))) := by
-    rw [ggA6sp_map_centralizer_mulEquiv]
+    rw [map_centralizer_set]
     rfl
   have hcentX : (Subgroup.centralizer ({x'} : Set ↥G₀)).map e.symm.toMonoidHom
       = Subgroup.centralizer ({xk} : Set (StatedSp n (GaloisField 2 f))) := by
-    rw [ggA6sp_map_centralizer_mulEquiv, Set.image_singleton]
+    rw [map_centralizer_set, Set.image_singleton]
     rfl
   have hcentLk : (Subgroup.centralizer (L' : Set ↥G₀)).map e.symm.toMonoidHom
       = Subgroup.centralizer (Lk : Set (StatedSp n (GaloisField 2 f))) := by
-    rw [ggA6sp_map_centralizer_mulEquiv]
+    rw [map_centralizer_set]
     rfl
   have hJk : IsComponentOf Jk (Subgroup.centralizer (P : Set (StatedSp n (GaloisField 2 f)))) := by
     have h := (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_map_iff

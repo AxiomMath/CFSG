@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -29,7 +31,7 @@ theorem inf_sup_le_of_odd [Finite G] {S K O : Subgroup G} (hS : IsPGroup 2 ↥S)
     have hne3 : Nat.card ↥O ≠ 0 := Nat.card_pos.ne'
     have hne4 : Nat.card ↥K ≠ 0 := Nat.card_pos.ne'
     rw [Nat.factorization_mul hne1 hne2, Nat.factorization_mul hne3 hne4] at h1
-    simp only [Finsupp.add_apply] at h1
+    simp only [add_apply] at h1
     have h2 : (Nat.card ↥(O ⊓ K)).factorization 2 = 0 :=
       Nat.factorization_eq_zero_of_not_dvd (by
         intro h; exact (Nat.not_even_iff_odd.mpr hOK) (even_iff_two_dvd.mpr h))
@@ -223,51 +225,11 @@ theorem relIndex_centralizer_le_two [Finite G] {S : Subgroup G} {x z : G}
         exact Or.inl ⟨h3, h1⟩
     rw [h2]
 
-theorem conj_mem_sup_of {A B : Subgroup G} {c : G} (hA : ∀ w ∈ A, c * w * c⁻¹ ∈ A)
-    (hB : ∀ w ∈ B, c * w * c⁻¹ ∈ B) {w : G} (hw : w ∈ A ⊔ B) : c * w * c⁻¹ ∈ A ⊔ B := by
-  rw [← Subgroup.closure_eq A, ← Subgroup.closure_eq B, ← Subgroup.closure_union] at hw
-  induction hw using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact mem_sup_left (hA x hx)
-    · exact mem_sup_right (hB x hx)
-  | one => simp
-  | mul x y _ _ hx hy =>
-    have : c * (x * y) * c⁻¹ = (c * x * c⁻¹) * (c * y * c⁻¹) := by group
-    rw [this]; exact mul_mem hx hy
-  | inv x _ hx =>
-    have : c * x⁻¹ * c⁻¹ = (c * x * c⁻¹)⁻¹ := by group
-    rw [this]; exact inv_mem hx
-
-theorem conj_mem_commutator_self {C : Subgroup G} {c : G} (hc : c ∈ C) {w : G}
-    (hw : w ∈ ⁅C, C⁆) : c * w * c⁻¹ ∈ ⁅C, C⁆ := by
-  rw [Subgroup.commutator_def] at hw ⊢
-  induction hw using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨g₁, hg₁, g₂, hg₂, rfl⟩ := hx
-    apply Subgroup.subset_closure
-    refine ⟨c * g₁ * c⁻¹, C.mul_mem (C.mul_mem hc hg₁) (C.inv_mem hc), c * g₂ * c⁻¹,
-      C.mul_mem (C.mul_mem hc hg₂) (C.inv_mem hc), ?_⟩
-    simp only [commutatorElement_def]; group
-  | one => simp
-  | mul x y _ _ hx hy =>
-    have : c * (x * y) * c⁻¹ = (c * x * c⁻¹) * (c * y * c⁻¹) := by group
-    rw [this]; exact mul_mem hx hy
-  | inv x _ hx =>
-    have : c * x⁻¹ * c⁻¹ = (c * x * c⁻¹)⁻¹ := by group
-    rw [this]; exact inv_mem hx
-
-theorem isCyclic_of_le' {P Q : Subgroup G} (h : P ≤ Q) (hQ : IsCyclic ↥Q) : IsCyclic ↥P := by
-  have := hQ
-  have : IsCyclic ↥(P.subgroupOf Q) := inferInstance
-  exact isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe h).toMonoidHom
-    (Subgroup.subgroupOfEquivOfLe h).surjective
-
 theorem mem_or_mul_inv_mem {Q : Subgroup G} {b : G} (hb : b ∈ normalizer (Q : Set G))
     (hb2 : b * b ∈ Q) {x : G} (hx : x ∈ Q ⊔ zpowers b) : x ∈ Q ∨ x * b⁻¹ ∈ Q := by
   have hnorm : zpowers b ≤ normalizer (Q : Set G) := zpowers_le.2 hb
   rw [sup_comm] at hx
-  obtain ⟨y, hy, q, hq, rfl⟩ := Sec4.M.mem_sup_of_le_normalizer hnorm hx
+  obtain ⟨y, hy, q, hq, rfl⟩ := mem_sup_of_normalizer hnorm hx
   obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
   have hn : n = 2 * (n / 2) + n % 2 := by omega
   have hb2k : b ^ (2 * (n / 2)) ∈ Q := by
@@ -319,7 +281,7 @@ theorem exists_mem_normalizer_not_mem [Finite G] {T W : Subgroup G} (hT : IsPGro
     have : (⟨t, ht⟩ : ↥T) ∈ W' := by rw [h]; trivial
     exact this
   have hlt := hNC W' hW'top
-  obtain ⟨n, hn, hnW⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨n, hn, hnW⟩ := exists_mem_notMem_of_lt hlt
   have hn' := Subgroup.mem_normalizer_iff.1 hn
   refine ⟨(n : G), n.2, hnW, ?_, ?_⟩
   · intro w hw

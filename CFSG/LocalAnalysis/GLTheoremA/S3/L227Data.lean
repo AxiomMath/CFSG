@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.S3.KData
 public import CFSG.HardMathSupport.Solomon.Coordinator.I19_1Aut
 public import CFSG.HardMathSupport.Solomon.Coordinator.I19_10FiCover
 public import CFSG.LocalAnalysis.GLTheoremA.S3.Inputs
+import CFSG.Shared.LocalAnalysis.GLTheoremA.Basic
 
 public section
 
@@ -16,27 +17,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 section Aux
 
 variable {G : Type} [Group G]
-
-private theorem l227_catalogIs_of_mulEquiv {S T : Type} [Group S] [Group T]
-    {Q : TauCeti.CFSGIndex → Prop} (e : S ≃* T) (h : catalogIs S Q) : catalogIs T Q := by
-  obtain ⟨i, hi, ⟨f⟩⟩ := h
-  exact ⟨i, hi, ⟨e.symm.trans f⟩⟩
-
-private theorem l227_isPGroup_center_pQuot [Finite G] {p : ℕ} (hp : p.Prime) (K : Subgroup G) :
-    IsPGroup p (Subgroup.center (PQuot p K)) :=
-  CFSG.HardMathSupport.Solomon.Coordinator.isPGroup_center_of_pPrimeCore_eq_bot hp
-    (CFSG.LocalAnalysis.GLTheoremB.glaPPrimeCore_quotient_eq_bot hp)
-
-private theorem l227_centralizerQuot_eq_centModSubgroup (p : ℕ) (L : Subgroup G) :
-    CFSG.HardMathSupport.Solomon.LocalBalance.centralizerQuot L (GLAPPrimeCoreOf p L) =
-      centModSubgroup p L := by
-  ext g
-  constructor
-  · rintro ⟨hgL, -, hg⟩
-    exact ⟨hgL, fun l hl => by simpa [commutatorElement_def] using hg l hl⟩
-  · rintro ⟨hgL, hg⟩
-    exact ⟨hgL, normalizer_le_normalizer_glaPPrimeCoreOf p L hgL,
-      fun l hl => by simpa [commutatorElement_def] using hg l hl⟩
 
 private theorem l227_inducesInnerMod_of_barAut_mem_inner {p : ℕ} {K : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (K : Set G))
@@ -76,7 +56,7 @@ theorem l227DataAt_of {G : Type} [Group G] [Finite G] (h : KDL227) : L227DataAt 
   have hc : Subgroup.center (PQuot 3 K) = ⊥ := h.1 (PQuot 3 K) hq hZ hcat
   have e : PSimple 3 K ≃* PQuot 3 K :=
     (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-  have hE : catalogIs (PQuot 3 K) (onLie (isL2 27)) := l227_catalogIs_of_mulEquiv e hcat
+  have hE : catalogIs (PQuot 3 K) (onLie (isL2 27)) := I2018.catalogIs_congr' e hcat
   obtain ⟨⟨P, hP, hPc⟩, hbound⟩ := h.2 (PQuot 3 K) hE
   refine ⟨hc, ⟨P, hP, hPc⟩, ?_⟩
   intro A hA hAN hex
@@ -87,7 +67,7 @@ theorem l227DataAt_of {G : Type} [Group G] [Finite G] (h : KDL227) : L227DataAt 
     (CFSG.HardMathSupport.Solomon.LocalBalance.barAut 3 K).domRestrict A'
   have hker : ∀ b : ↥A', b ∈ φ.ker ↔ (((b : ↥N) : G) ∈ centModSubgroup 3 K) := by
     intro b
-    rw [MonoidHom.mem_ker, ← l227_centralizerQuot_eq_centModSubgroup,
+    rw [MonoidHom.mem_ker, ← L6364.centralizerQuot_eq_centModSubgroup,
       CFSG.HardMathSupport.Solomon.Coordinator.mem_centralizerQuot_iff_barAut_eq_one]
     rfl
   have hkercard : Nat.card φ.ker = Nat.card ↥(A ⊓ centModSubgroup 3 K) := by
@@ -110,7 +90,7 @@ theorem l227DataAt_of {G : Type} [Group G] [Finite G] (h : KDL227) : L227DataAt 
   have hrange : IsElemAbelian 3 φ.range := by
     rw [MonoidHom.domRestrict_range]
     exact CFSG.SectionRank.isElemAbelian_map
-      (CFSG.LocalAnalysis.GLTheoremB.isElemAbelian_subgroupOf hA N)
+      (IsElemAbelian.subgroupOf hA N)
       (CFSG.HardMathSupport.Solomon.LocalBalance.barAut 3 K)
   have haN : a ∈ N := hAN haA
   have hnot : ¬ φ.range ≤ inner (PQuot 3 K) := by

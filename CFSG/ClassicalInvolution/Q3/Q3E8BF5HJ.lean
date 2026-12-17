@@ -30,7 +30,7 @@ theorem conjSub_std_of_torus3 {y : M₇}
       εm (GaloisField 3 1) y = rootDiagUnit .E7 b) {γ : V7} (hγ : IsRoot .E7 γ) :
     conjSub y (stdRankOne D₇ γ) = stdRankOne D₇ γ := by
   have hF : ringChar (GaloisField 3 1) ≠ 2 := ringChar_galoisField_ne_two (by norm_num)
-  have hodd : Odd (Nat.card (GaloisField 3 1)) := odd_gf3
+  have hodd : Odd (Nat.card (GaloisField 3 1)) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have hγF := std_mem_fund3 hγ
   obtain ⟨b, hb⟩ := hy
   have hwd : εm (GaloisField 3 1) y * rootTorusSL2 .E7 (GaloisField 3 1) γ (-1) =

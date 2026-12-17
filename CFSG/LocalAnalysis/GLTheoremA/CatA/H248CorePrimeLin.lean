@@ -16,6 +16,7 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.GenericTargetFacts
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.SectionRank.SubgroupRank
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -30,7 +31,7 @@ private theorem index_linearAutGroup_three_dvd_two {K : Type} [Field K] [Finite 
     (hq : q.Prime) (hK : Nat.card K = q) : (linearAutGroup 3 K).index ∣ 2 := by
   have : Fact q.Prime := ⟨hq⟩
   have hsub : Subsingleton (K ≃+* K) :=
-    CFSG.RankThree.PartOne.CTP.subsingleton_ringEquiv_of_card_eq_prime hK
+    subsingleton_ringEquiv_of_card_eq_prime hK
   have hEeq : semilinearAutGroup 3 K = linearAutGroup 3 K :=
     le_antisymm (CFSG.RankThree.PartTwo.Sec13.F135Last.ot_semilinear_le_linear hsub)
       CFSG.LocalAnalysis.ComponentInitial.LinearFlag.linearAutGroup_le_semilinearAutGroup
@@ -147,7 +148,7 @@ private theorem index_inner_statedProj_statedSp_two_dvd_two {K : Type} [Field K]
   obtain ⟨hgenTop, -⟩ := CFSG.RankThree.PartOne.AUTSL.SpTwo.automorphism_generation_two
     (K := K) h2
   have : Subsingleton (K ≃+* K) :=
-    CFSG.RankThree.PartOne.CTP.subsingleton_ringEquiv_of_card_eq_prime hK
+    subsingleton_ringEquiv_of_card_eq_prime hK
   have hDtop : CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher.spLinearAutGroup 2 K = ⊤ := by
     rw [eq_top_iff]
     intro x hx

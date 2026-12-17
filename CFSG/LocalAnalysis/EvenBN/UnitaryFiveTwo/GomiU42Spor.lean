@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.GMSK.CatSporadicBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

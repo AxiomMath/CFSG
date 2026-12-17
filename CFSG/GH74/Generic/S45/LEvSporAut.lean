@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.S45.LEvSporCorr
 public import CFSG.GH74.Generic.S45.LEvSporGen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Even
 
 public section
 
@@ -90,7 +92,7 @@ theorem conj_setup_N {N H K : Subgroup G} {t g x : G} (hg : g ∈ N)
       Nonempty (↥K₁ ≃* alternatingGroup (Fin 5)) ∧ K₁ ≤ H ∧ K₁ ≤ centralizer ({t} : Set G) := by
   set K₁ : Subgroup G := K.map (MulAut.conj g⁻¹).toMonoidHom with hK₁
   have hmem : ∀ y, y ∈ K₁ ↔ g * y * g⁻¹ ∈ K := fun y => by
-    rw [hK₁, mem_map_conj_iff, inv_inv]
+    rw [hK₁, ffTorus_mem_map_conj_iff, inv_inv]
   have e₁ : ↥K₁ ≃* alternatingGroup (Fin 5) :=
     (Subgroup.equivMapOfInjective K (MulAut.conj g⁻¹).toMonoidHom
       (MulAut.conj g⁻¹).injective).symm.trans e
@@ -156,10 +158,6 @@ theorem Corr.isSylowOf_iff [Finite G] [Finite G'] {Q C : Subgroup G} {Q' C' : Su
     rw [hQ.card_eq, hC.card_eq]
     exact h.card_eq
 
-theorem Corr.exists_elt (ψ : ↥N ≃* ↥W) {a' : G'} (ha' : a' ∈ W) :
-    ∃ (a : G) (ha : a ∈ N), ((ψ ⟨a, ha⟩ : ↥W) : G') = a' :=
-  ⟨((ψ.symm ⟨a', ha'⟩ : ↥N) : G), (ψ.symm ⟨a', ha'⟩).2, by simp⟩
-
 end Transfer
 
 section Cfg
@@ -208,8 +206,8 @@ theorem CfgData.of_corr {N H K Q E : Subgroup G} {x : G} {W D : Subgroup G'} (ψ
   refine ⟨K', Q', E', (ψ ⟨x, hxN⟩ : ↥W), ?_, hK, hQ, hE, hxN, rfl⟩
   refine ⟨hH.le', ?_, ?_, ?_, ⟨f.symm.trans e5⟩, ?_, ?_, ?_, ?_, ?_, hx', ?_, ?_⟩
   · intro n' hn' h' hh'
-    obtain ⟨n, hn, rfl⟩ := Corr.exists_elt ψ hn'
-    obtain ⟨m, hm, rfl⟩ := Corr.exists_elt ψ (hH.le' hh')
+    obtain ⟨n, hn, rfl⟩ := exists_elt ψ hn'
+    obtain ⟨m, hm, rfl⟩ := exists_elt ψ (hH.le' hh')
     have hmH : m ∈ H := (hH.mem_iff ⟨m, hm⟩).2 hh'
     have h1 : (⟨n * m * n⁻¹, N.mul_mem (N.mul_mem hn hm) (N.inv_mem hn)⟩ : ↥N) =
         ⟨n, hn⟩ * ⟨m, hm⟩ * ⟨n, hn⟩⁻¹ := rfl
@@ -220,21 +218,21 @@ theorem CfgData.of_corr {N H K Q E : Subgroup G} {x : G} {W D : Subgroup G'} (ψ
   · rw [← hTop.card_eq, ← hH.card_eq]
     exact h.hcard
   · intro k' hk'
-    obtain ⟨k, hk, rfl⟩ := Corr.exists_elt ψ (hK.le' hk')
+    obtain ⟨k, hk, rfl⟩ := exists_elt ψ (hK.le' hk')
     exact (hH.mem_iff ⟨k, hk⟩).1 (h.hKH ((hK.mem_iff ⟨k, hk⟩).2 hk'))
   · intro q' hq'
-    obtain ⟨q, hq, rfl⟩ := Corr.exists_elt ψ (hQ.le' hq')
+    obtain ⟨q, hq, rfl⟩ := exists_elt ψ (hQ.le' hq')
     exact (hC.mem_iff ⟨q, hq⟩).1 (h.hQC ((hQ.mem_iff ⟨q, hq⟩).2 hq'))
   · exact (hQ.isSylowOf_iff hC h.hQC).1 h.hQs
   · intro e' he'
-    obtain ⟨e, he, rfl⟩ := Corr.exists_elt ψ (hE.le' he')
+    obtain ⟨e, he, rfl⟩ := exists_elt ψ (hE.le' he')
     exact (hQ.mem_iff ⟨e, he⟩).1 (h.hEQ ((hE.mem_iff ⟨e, he⟩).2 he'))
   · exact hE.isElementaryAbelian_iff.1 h.hEa
   · rw [← hE.card_eq]
     exact h.hE4
   · exact (orderOf_corr ψ ⟨x, hxN⟩).trans h.hx2
   · intro k' hk'
-    obtain ⟨k, hk, rfl⟩ := Corr.exists_elt ψ (hK.le' hk')
+    obtain ⟨k, hk, rfl⟩ := exists_elt ψ (hK.le' hk')
     have hkK : k ∈ K := (hK.mem_iff ⟨k, hk⟩).2 hk'
     have := congrArg (fun z : ↥N => ((ψ z : ↥W) : G'))
       (Subtype.ext (h.hKx k hkK) : (⟨k, hk⟩ : ↥N) * ⟨x, hxN⟩ = ⟨x, hxN⟩ * ⟨k, hk⟩)
@@ -250,7 +248,7 @@ theorem Corr.pull_outer (ψ : ↥N ≃* ↥W) (hH : Corr ψ H D) {x : G} (hx : x
     (hu'W : u' ∈ W) (hu'D : u' ∉ D) (hu'2 : orderOf u' = 2)
     (hu'x : u' * ((ψ ⟨x, hx⟩ : ↥W) : G') = ((ψ ⟨x, hx⟩ : ↥W) : G') * u') :
     ∃ u ∈ N, u ∉ H ∧ orderOf u = 2 ∧ u * x = x * u := by
-  obtain ⟨u, hu, rfl⟩ := Corr.exists_elt ψ hu'W
+  obtain ⟨u, hu, rfl⟩ := exists_elt ψ hu'W
   refine ⟨u, hu, fun huH => hu'D ((hH.mem_iff ⟨u, hu⟩).1 huH), ?_, ?_⟩
   · rw [← orderOf_corr ψ ⟨u, hu⟩]
     exact hu'2
@@ -268,7 +266,7 @@ theorem fusion_transport (ψ : ↥N ≃* ↥W) {x y : G} (hx : x ∈ N) (hy : y 
         Nat.card ↥(centralizer ({((ψ ⟨x, hx⟩ : ↥W) : G')} : Set G') ⊓ W) := by
   refine ⟨?_, ?_⟩
   · intro n' hn' h
-    obtain ⟨n, hn, rfl⟩ := Corr.exists_elt ψ hn'
+    obtain ⟨n, hn, rfl⟩ := exists_elt ψ hn'
     apply hynot n hn
     have h1 : ψ (⟨n, hn⟩ * ⟨x, hx⟩ * ⟨n, hn⟩⁻¹) = ψ ⟨y, hy⟩ := by
       rw [map_mul, map_mul, map_inv]
@@ -284,7 +282,7 @@ theorem fusion_transport (ψ : ↥N ≃* ↥W) {x y : G} (hx : x ∈ N) (hy : y 
 theorem Corr.pull_conj {Q : Subgroup G} {Q' : Subgroup G'} (ψ : ↥N ≃* ↥W) (hQ : Corr ψ Q Q')
     {y : G} (hy : y ∈ N) {n' : G'} (hn' : n' ∈ W)
     (h : n' * ((ψ ⟨y, hy⟩ : ↥W) : G') * n'⁻¹ ∈ Q') : ∃ n ∈ N, n * y * n⁻¹ ∈ Q := by
-  obtain ⟨n, hn, rfl⟩ := Corr.exists_elt ψ hn'
+  obtain ⟨n, hn, rfl⟩ := exists_elt ψ hn'
   refine ⟨n, hn, (hQ.mem_iff ⟨n * y * n⁻¹, N.mul_mem (N.mul_mem hn hy) (N.inv_mem hn)⟩).2 ?_⟩
   have h1 : (⟨n * y * n⁻¹, N.mul_mem (N.mul_mem hn hy) (N.inv_mem hn)⟩ : ↥N) =
       ⟨n, hn⟩ * ⟨y, hy⟩ * ⟨n, hn⟩⁻¹ := rfl

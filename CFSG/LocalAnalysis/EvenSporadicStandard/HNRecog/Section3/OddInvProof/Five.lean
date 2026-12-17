@@ -4,33 +4,15 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.OddInvPro
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzClass.ShapeCard
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzNo.Qz
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.StructGz
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Gz9.Shape240
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
-
-private theorem oddInvFive_comm_of_sq_mul {G : Type} [Group G] {x y : G} (hx : x ^ 2 = 1)
-    (hy : y ^ 2 = 1) (hxy : (x * y) ^ 2 = 1) : x * y = y * x := by
-  have h1 : x * y * (x * y) = 1 := by simpa [pow_two] using hxy
-  have hxx : x * x = 1 := by simpa [pow_two] using hx
-  have hyy : y * y = 1 := by simpa [pow_two] using hy
-  calc x * y = (x * y)⁻¹ := eq_inv_of_mul_eq_one_left h1
-    _ = y⁻¹ * x⁻¹ := mul_inv_rev x y
-    _ = y * x := by rw [inv_eq_of_mul_eq_one_right hyy, inv_eq_of_mul_eq_one_right hxx]
-
-private theorem oddInvFive_conj_sq_centralizes {G : Type} [Group G] {c y : G}
-    (h : c * y * c⁻¹ = y⁻¹) : c ^ 2 * y = y * c ^ 2 := by
-  rw [pow_two]
-  have h1 : c * c * y * (c * c)⁻¹ = y := by
-    calc c * c * y * (c * c)⁻¹ = c * (c * y * c⁻¹) * c⁻¹ := by group
-      _ = c * y⁻¹ * c⁻¹ := by rw [h]
-      _ = (c * y * c⁻¹)⁻¹ := by rw [conj_inv]
-      _ = (y⁻¹)⁻¹ := by rw [h]
-      _ = y := inv_inv y
-  calc c * c * y = c * c * y * (c * c)⁻¹ * (c * c) := by group
-    _ = y * (c * c) := by rw [h1]
 
 private theorem oddInvFive_mul_inv_conj {G : Type} [Group G] {a t y : G} (ha : a * a = 1)
     (ht : t * t = 1) (htc : t * y = y * t) (hay : a * y * a = y⁻¹) :
@@ -74,12 +56,12 @@ theorem oddInv_five {G : Type} [Group G] [Finite G] {a z x : G} (h : IsF5Type a 
   have htt : t * t = 1 := by simpa [pow_two] using ht2
   obtain ⟨e⟩ := nonempty_mulEquiv_Gbar h
   have hua : barOf z ⟨a, haz⟩ ∉ _root_.commutator (Gbar z) :=
-    oddInv_barOf_not_mem_commutator h hOrb hNo haz haQ (IsConj.refl a)
+    gamma_barOf_not_mem_commutator h hOrb hNo haz haQ (IsConj.refl a)
   have hux : barOf z ⟨x, hxz⟩ ∉ _root_.commutator (Gbar z) :=
-    oddInv_barOf_not_mem_commutator h hOrb hNo hxz hxQ hx
-  have hua2 : (barOf z ⟨a, haz⟩) ^ 2 = 1 := oddInv_barOf_sq_eq_one haz ha2
-  have hux2 : (barOf z ⟨x, hxz⟩) ^ 2 = 1 := oddInv_barOf_sq_eq_one hxz hx2
-  have hut2 : (barOf z ⟨t, ht⟩) ^ 2 = 1 := oddInv_barOf_sq_eq_one ht ht2
+    gamma_barOf_not_mem_commutator h hOrb hNo hxz hxQ hx
+  have hua2 : (barOf z ⟨a, haz⟩) ^ 2 = 1 := Section4.barOf_sq_eq_one haz ha2
+  have hux2 : (barOf z ⟨x, hxz⟩) ^ 2 = 1 := Section4.barOf_sq_eq_one hxz hx2
+  have hut2 : (barOf z ⟨t, ht⟩) ^ 2 = 1 := Section4.barOf_sq_eq_one ht ht2
   have hσbar : barOf z σ = barOf z ⟨a, haz⟩ * barOf z ⟨x, hxz⟩ := rfl
   have h5bar : orderOf (barOf z ⟨a, haz⟩ * barOf z ⟨x, hxz⟩) = 5 := by
     rw [← hσbar]
@@ -113,13 +95,13 @@ theorem oddInv_five {G : Type} [Group G] [Finite G] {a z x : G} (h : IsF5Type a 
     oddInvFive_mul_inv_conj haa htt htc hay
   have hGx : (a * t) ^ 2 ∈ Gx (a * x) := by
     rw [mem_Gx]
-    exact (oddInvFive_conj_sq_centralizes hcy_inv).symm
+    exact (sq_comm_of_inv hcy_inv).symm
   have hzpow : (a * t) ^ 2 ∈ Subgroup.zpowers z := by
     have hmem : (a * t) ^ 2 ∈ Qz z ⊓ Gx (a * x) := Subgroup.mem_inf.mpr ⟨hQ, hGx⟩
     rwa [hCQ] at hmem
   rcases (gzNo_mem_zpowers_iff h.orderOf_z).mp hzpow with hsq | hsq
   ·
-    have hat : a * t = t * a := oddInvFive_comm_of_sq_mul ha2 ht2 hsq
+    have hat : a * t = t * a := comm_of_sq_mul ha2 ht2 hsq
     refine ⟨t, htA, mem_Gxyz.mpr ⟨?_, ht, ?_⟩⟩
     · rw [mem_Gx]; exact hat
     · rw [mem_Gx]

@@ -9,8 +9,8 @@ import CFSG.RankThree.PartTwo.Sec21.Item223KFactsProofBlocks
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.RankThree.PartTwo.Sec21.Item223ListProof
-public import CFSG.Sporadic.ON.SimpleBase
 public import CFSG.Sporadic.Schreier.TitsOther
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -33,7 +33,7 @@ theorem item233HullStarK_of (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h222 : It
   obtain ⟨b, hbB, hb1, rfl⟩ := Sec5.exists_eq_zpowers_of_card_eq_prime Nat.prime_three hB3
   have hbA : b ∈ A := hBA hbB
   have hX₀b : X₀ ∈ thetaComponentsAt 3 b := by
-    rw [thetaComponentsAt_eq_thetaComponentsIn, ← Sec6.centralizer_zpowers_eq]
+    rw [thetaComponentsAt_eq_thetaComponentsIn, ← centralizer_zpowers']
     exact hX₀
   have hZ₀ : X₀ ∈ thetaComponentFamily 3 A :=
     mem_thetaComponentFamily_iff.mpr ⟨b, hbA, hb1, hX₀b⟩
@@ -101,7 +101,7 @@ theorem commute_or_le_lStar_k [Finite G] (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_
       rw [← inf_centralizer_kOf_eq h222 hpair hK hψ]
       exact ⟨hdD.1, hdJ⟩
     have hCB : Subgroup.centralizer (B : Set G) = Subgroup.centralizer ({d} : Set G) :=
-      Sec6.centralizer_zpowers_eq d
+      centralizer_zpowers' d
     rw [hCB] at hKd hJd
     exact commute33 G A E U c L hpair hK φ hφ ψ hψ hne n n' (by omega) (by omega) eK eJ d
       ⟨hdφ, hdψ⟩ hd1' Kd (by rw [thetaComponentsAt_eq_thetaComponentsIn]; exact hKd) Jd
@@ -163,7 +163,7 @@ theorem commute_or_le_lStar_three_k [Finite G] (h45 : Sec4.Item4_5) (h48 : Sec4.
       rw [← inf_centralizer_kOf_eq h222 hpair hK hψ]
       exact ⟨hdD.1, hdJ⟩
     have hCB : Subgroup.centralizer (B : Set G) = Subgroup.centralizer ({d} : Set G) :=
-      Sec6.centralizer_zpowers_eq d
+      centralizer_zpowers' d
     rw [hCB] at hKd hJd
     exact commute33 G A E U c L hpair hK φ hφ ψ hψ hne n n' hn hn' eK eJ d
       ⟨hdφ, hdψ⟩ hd1' Kd (by rw [thetaComponentsAt_eq_thetaComponentsIn]; exact hKd) Jd

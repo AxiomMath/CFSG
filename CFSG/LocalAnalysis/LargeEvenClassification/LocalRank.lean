@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.LargeEvenClassification.Helpers
 import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.LocalAnalysis.SectionRank.SubgroupRank
 
 public section
 
@@ -20,14 +22,10 @@ universe groupUniverse
   {prime | prime.Prime ∧ prime ≠ 2 ∧ prime ∣ Nat.card Ambient ∧
     threshold ≤ twoLocalPRank prime Ambient}
 
-theorem pRank_mono {Ambient : Type groupUniverse} [Group Ambient] [Finite Ambient]
-    {prime : ℕ} (hprime : 1 < prime) {Small Large : Subgroup Ambient} (hle : Small ≤ Large) :
-    pRank prime Small ≤ pRank prime Large := CFSG.SectionRank.pRank_mono hprime hle
-
 theorem pRank_pos_prime_dvd {Ambient : Type groupUniverse} [Group Ambient] [Finite Ambient]
     {prime : ℕ} (hprime : prime.Prime) (Local : Subgroup Ambient)
     (hrank : 0 < pRank prime Local) : prime ∣ Nat.card Ambient := by
-  obtain ⟨Elementary, _, _, hcard⟩ := pRank_witness hprime.one_lt Local
+  obtain ⟨Elementary, _, _, hcard⟩ := GH74.Uniqueness.SU.SU1.exists_pRank hprime.one_lt Local
   have hpower : prime ∣ prime ^ pRank prime Local := by
     simpa using Nat.pow_dvd_pow prime hrank
   exact dvd_trans (hcard ▸ hpower) Elementary.card_subgroup_dvd_card
@@ -38,7 +36,7 @@ theorem twoLocalPRank_le_pRank {Ambient : Type groupUniverse} [Group Ambient] [F
   apply csSup_le'
   rintro rank ⟨Local, _, hrank⟩
   rw [← hrank]
-  exact pRank_mono hprime le_top
+  exact GH74.Uniqueness.SU.SU1.pRank_mono hprime le_top
 
 theorem twoLocalPRank_le_card {Ambient : Type groupUniverse} [Group Ambient] [Finite Ambient]
     {prime : ℕ} (hprime : 1 < prime) : twoLocalPRank prime Ambient ≤ Nat.card Ambient := by

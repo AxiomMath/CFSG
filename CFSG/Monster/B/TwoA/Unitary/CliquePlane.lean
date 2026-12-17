@@ -329,7 +329,7 @@ theorem exists_smulSub_W0_A0 {W A : Submodule F4 V} (hW : IsMaxIso W) (hAW : A �
   let b := Module.finBasisOfFinrankEq F4 A hA
   have hli := linearIndependent_coe_basis b
   have hlt : A < W := lt_of_le_of_ne hAW (fun h => by rw [h, hW.1] at hA; omega)
-  obtain ⟨v₂, hv₂W, hv₂A⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨v₂, hv₂W, hv₂A⟩ := exists_mem_notMem_of_lt hlt
   have hbA : ∀ i, (b i : V) ∈ A := fun i => (b i).2
   have hli3 : LinearIndependent F4 ![(b 0 : V), (b 1 : V), v₂] := by
     rw [Fintype.linearIndependent_iff]

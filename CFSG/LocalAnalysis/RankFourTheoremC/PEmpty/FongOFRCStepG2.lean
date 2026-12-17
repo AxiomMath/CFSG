@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongOFRCStepGen
 import CFSG.RankThree.PartOne.KLC.G2
 import CFSG.RankThree.Chevalley.SteinbergCEG2EvenCyclotomicTori
 import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.TableGeneric
+import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_3
 
 public section
 
@@ -53,7 +55,7 @@ theorem two_le_pRank_of_orth_roots_odd {τ : Tag} {K : Type} [Field K] [Finite K
   classical
   have : Fact p.Prime := ⟨hp⟩
   have hcard : p ∣ Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) := by
-    rw [CFSG.RankThree.SubgroupLists.card_sl2_field]
+    rw [BenderSuzuki.External.huppert614_card_specialLinearGroup]
     exact Dvd.dvd.mul_left hdvd _
   obtain ⟨a, ha⟩ := exists_prime_orderOf_dvd_card' p hcard
   have hap : a ^ p = 1 := by
@@ -73,7 +75,7 @@ theorem two_le_pRank_of_orth_roots_odd {τ : Tag} {K : Type} [Field K] [Finite K
     rw [Subgroup.coe_pow, hu₂, ← map_pow, hap, map_one]
     rfl)
   have hu₁₂ : Commute u₁ u₂ := Subtype.ext (hcomm a a).eq
-  refine CFSG.RankThree.PartOne.KLC.two_le_pRank_of_two_commuting hp (e₁ := e.symm u₁)
+  refine two_le_pRank_of_commute_independent hp (e₁ := e.symm u₁)
     (e₂ := e.symm u₂) (hu₁₂.map e.symm.toMonoidHom)
     (by rw [← map_pow, hu₁p, map_one]) (by rw [← map_pow, hu₂p, map_one]) ?_
   intro i j hij

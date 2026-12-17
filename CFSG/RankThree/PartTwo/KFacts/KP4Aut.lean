@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.KFacts.KP4AutCheck
 public import CFSG.Sporadic.Schreier.MathieuOddCoreM22Outer
 public import CFSG.RankThree.GroupTheory.SteinbergBYAutCentralizerTheta
 public import CFSG.RankThree.GroupTheory.SteinbergBYAlphaTransport
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,9 +16,8 @@ namespace CFSG.RankThree.PartTwo.KFacts.KP4
 open Equiv Subgroup CFSG CFSG.Blueprint CFSG.ComponentClassification.WittDesign MulAction
 open CFSG.RankThree.Asc83Table.M22 (x y X Y E)
 open CFSG.RankThree.Asc83Table (Automizer)
-open CFSG.Sporadic.Schreier (m22Delta m22_delta_normalizes m22_delta_sq m22_center_eq_bot'
-  m22_delta_outer m22_mulAut_card exists_eq_conj_of_outer conj_injective_of_center)
-open CFSG.RankThree.GroupTheory.SteinbergBY (mulAut_conj_apply_eq mem_normalizer_of_map_conj_eq)
+open CFSG.Sporadic.Schreier (m22Delta m22_delta_normalizes m22_delta_sq m22_delta_outer
+  m22_mulAut_card exists_eq_conj_of_outer conj_injective_of_center)
 
 noncomputable abbrev Inn22 : Subgroup (MulAut G22) := (MulAut.conj : G22 →* MulAut G22).range
 
@@ -23,7 +25,7 @@ instance : Finite (MulAut G22) :=
   Finite.of_injective (fun α : MulAut G22 => (α : G22 → G22)) DFunLike.coe_injective
 
 theorem conj_injective_G22 : Function.Injective (MulAut.conj : G22 →* MulAut G22) :=
-  conj_injective_of_center NativeSporadic.M22 m22_center_eq_bot'
+  conj_injective_of_center NativeSporadic.M22 Quasithin.H13.J4.center_M22
 
 theorem index_inner_le : (Inn22).index ≤ 2 := by
   have h1 := (Inn22).card_mul_index
@@ -68,7 +70,7 @@ theorem aut_pow_eight {α : MulAut G22} (hα : P0.map α.toMonoidHom = P0) {b : 
   obtain ⟨g, hg⟩ := sq_mem_inner α
   have hα2 : P0.map (α ^ 2).toMonoidHom = P0 := by rw [sq, map_mul_aut, hα, hα]
   have hgN : g ∈ normalizer (P0 : Set G22) := by
-    apply mem_normalizer_of_map_conj_eq
+    apply mem_normalizer_of_map_conj_eq'
     rw [hg]
     exact hα2
   have h4 := pow_four_mem_centralizer hgN
@@ -133,12 +135,12 @@ theorem aut_fix_eq_conj {α : MulAut G22} (hα : ∀ b ∈ P0, α b = b) :
       _ = g * h := by group
   · exfalso
     obtain ⟨g, hgM, hgα⟩ := exists_eq_conj_of_outer NativeSporadic.M22 m22Delta
-      m22_delta_normalizes m22_delta_sq m22_center_eq_bot' m22_delta_outer m22_mulAut_card α hin
+      m22_delta_normalizes m22_delta_sq Quasithin.H13.J4.center_M22 m22_delta_outer m22_mulAut_card α hin
     have hX := hgα X
     have hY := hgα Y
     rw [hα X X_mem_P0] at hX
     rw [hα Y Y_mem_P0] at hY
-    have hcount := kp4_outer_count
+    have hcount := Certificates.certificate8164
     rw [← card_m22_subtype] at hcount
     have hmem : (fun f : Fin 22 → Fin 22 => (∀ p, f (ofTab deltaTab (ofTab (lineTab 0) p)) =
         ofTab (lineTab 0) (f (ofTab deltaTab p))) ∧
@@ -222,7 +224,7 @@ theorem aut_threePrime_le_inner (h3 : ¬ 3 ∣ Nat.card Q) : Q ≤ Inn22 := by
     have h'' : MulAut.conj b * ((s : Q) : MulAut G22) * (MulAut.conj b)⁻¹ =
         ((s : Q) : MulAut G22) := congrArg Subtype.val h'
     have hc : MulAut.conj (((s : Q) : MulAut G22) b) = MulAut.conj b := by
-      rw [mulAut_conj_apply_eq]
+      rw [conj_apply_eq]
       calc ((s : Q) : MulAut G22) * MulAut.conj b * ((s : Q) : MulAut G22)⁻¹ =
           (MulAut.conj b * ((s : Q) : MulAut G22) * (MulAut.conj b)⁻¹) * MulAut.conj b *
             ((s : Q) : MulAut G22)⁻¹ := by rw [h'']

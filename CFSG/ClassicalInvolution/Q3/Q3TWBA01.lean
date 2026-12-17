@@ -246,7 +246,7 @@ theorem Hyp21C.conj
       hzW := conj_mem_conjSub h.hzW
       htW := conj_mem_conjSub h.htW }
   · have := conj_mem_conjSub (n := g) h.hu
-    rwa [T7A.conjSub_sup_eq] at this
+    rwa [AschTight.Sec7.conjSub_sup_eq] at this
   · calc (g * u * g⁻¹) * (g * u * g⁻¹) = g * (u * u) * g⁻¹ := by group
       _ = 1 := by rw [h.hu2]; group
   · intro e
@@ -376,7 +376,7 @@ theorem AlphaStepsC.alpha_eq
       _ = z := by group
   have h2 : conjSub g (Subgroup.closure ({z, t'} : Set G)) =
       Subgroup.closure ({z, g * t' * g⁻¹} : Set G) := by
-    rw [T7A.conjSub_closure_pair, hgz]
+    rw [Asc77.conjSub_closure_pair, hgz]
   have h3 : alphaOf (Subgroup.closure ({z, g * t' * g⁻¹} : Set G)) =
       conjSub g (alphaOf (Subgroup.closure ({z, t'} : Set G))) := by
     rw [← h2, alphaOf_conjSub]
@@ -412,7 +412,7 @@ theorem AlphaStepsC.conj_alpha_of_mem_centralizer
   have hD := hs.alpha_eq h hJc (hc'.ht)
   have hA : conjSub c (alphaOf (Subgroup.closure ({u, z} : Set G))) =
       alphaOf (Subgroup.closure ({c * u * c⁻¹, z} : Set G)) := by
-    rw [← hcz, ← T7A.conjSub_closure_pair, ← alphaOf_conjSub]
+    rw [← hcz, ← Asc77.conjSub_closure_pair, ← alphaOf_conjSub]
     rw [hcz]
   exact hA.trans (hB.symm.trans hD)
 
@@ -430,7 +430,7 @@ theorem AlphaStepsC.conj_alpha_of_omegaNbr
   by_cases htw : L ∈ twinSet Ω K
   · have hzL := isUniqueInvolution_of_mem_twinSet h.std.hz htw
     have : y * z * y⁻¹ = z := (htL.eq hzL).symm ▸ rfl
-    exact hs.conj_alpha_of_mem_centralizer h (T7A.mem_centralizer_of_conj_eq this)
+    exact hs.conj_alpha_of_mem_centralizer h (CGT.HaradaParrott80.mem_centralizer_of_conj_eq this)
   · have hLmem : L ∈ omegaOfSet Ω (twinSet Ω K) :=
       Q3T8.Asc77.T7A.mem_omegaOfSet_of_mem_kPerp hΩ hK (Set.mem_insert_of_mem _ hL) htw
     have hD := hs.alpha_eq h hLmem htL
@@ -445,7 +445,7 @@ theorem AlphaStepsC.conj_alpha_of_omegaNbr
     have hC := hs.alpha_eq hy' hKmem h.std.hz
     have hA : conjSub y (alphaOf (Subgroup.closure ({u, z} : Set G))) =
         alphaOf (Subgroup.closure ({y * u * y⁻¹, y * z * y⁻¹} : Set G)) := by
-      rw [← T7A.conjSub_closure_pair, ← alphaOf_conjSub]
+      rw [← Asc77.conjSub_closure_pair, ← alphaOf_conjSub]
     calc conjSub y (alphaOf (Subgroup.closure ({u, z} : Set G)))
         = alphaOf (Subgroup.closure ({y * u * y⁻¹, y * z * y⁻¹} : Set G)) := hA
       _ = alphaOf (Subgroup.closure ({y * z * y⁻¹, z} : Set G)) := hC.symm
@@ -464,7 +464,7 @@ theorem AlphaStepsC.conj_alpha_of_mem_dComp
   have hbase : ∀ n : G, conjSub n K = K →
       conjSub n (alphaOf (Subgroup.closure ({u, z} : Set G))) =
         alphaOf (Subgroup.closure ({u, z} : Set G)) := fun n hn =>
-    hs.conj_alpha_of_mem_centralizer h (T7A.mem_centralizer_of_conj_eq (h.std.hz.conj_eq hn))
+    hs.conj_alpha_of_mem_centralizer h (CGT.HaradaParrott80.mem_centralizer_of_conj_eq (h.std.hz.conj_eq hn))
   intro M hM
   induction hM with
   | refl => exact fun x hx => hbase x hx

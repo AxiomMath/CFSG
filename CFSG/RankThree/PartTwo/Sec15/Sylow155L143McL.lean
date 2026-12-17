@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Sylow155L143RowCrit
 import CFSG.Sporadic.Recognition.McLASThreeLocalCert
 public import CFSG.Sporadic.Schreier.PairMcLCertBase
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
+import CFSG.Shared.Certificates.Kernel.McLAS.ThreeF
 
 public section
 
@@ -29,19 +30,12 @@ private theorem conj_mem_closure_inter {G : Type*} [Group G] {T : Subgroup G} {x
     rw [h]
     exact Subgroup.inv_mem _ iha
 
-private theorem factorization_three_card_mclP :
-    (Nat.card mclP).factorization 3 = 6 := by
-  rw [CFSG.Sporadic.Schreier.card_mclP, show (898128000 : ℕ) = 3 ^ 6 * 1232000 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
 private theorem l143Rows_mclP :
     L143Rows mclP := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨x, R, T, A, -, -, -, -, hL⟩ :=
     CFSG.Sporadic.Recognition.McLAS.threeLocal_of_embedding mclP.subtype mclP.subtype_injective
-      (Subgroup.range_subtype mclP) CFSG.Sporadic.Recognition.McLAS.threeFacts_cert'
+      (Subgroup.range_subtype mclP) CertificateChecks.KernelMcLAS.threeFacts
       CFSG.Sporadic.Recognition.McLAS.threeLocalCheck_eq_true
   have hT : Nat.card T = 3 ^ (Nat.card mclP).factorization 3 :=
     calc Nat.card T = 729 := hL.card_T

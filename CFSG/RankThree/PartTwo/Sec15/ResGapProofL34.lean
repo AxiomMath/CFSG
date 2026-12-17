@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.KSL3TwoProof
 import CFSG.RankThree.PartTwo.KFacts.L34Sections
 import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -34,8 +35,8 @@ theorem card_map_mk_subgroupOf {A Y : Subgroup G} (hA : CFSG.Assembly.IsElemAbel
   have h3 : (((x : ↥Y)⁻¹ * y : ↥Y) : G) ^ 3 = 1 :=
     hA.2 _ (Subgroup.mem_subgroupOf.mp (mul_mem (inv_mem x.2) y.2))
   have h1' : (((x : ↥Y)⁻¹ * y : ↥Y) : G) ∈ CFSG.Open.pCoreOf 2 Y :=
-    Proof1520.mem_pCore_two_iff.mp h1
-  have he : (x : ↥Y)⁻¹ * y = 1 := Subtype.ext (Proof1520.eq_one_of_mem_pCoreOf_two h1' h3)
+    Quasithin.H13.KGFFZ.mem_pCore_iff'.mp h1
+  have he : (x : ↥Y)⁻¹ * y = 1 := Subtype.ext (Quasithin.H13.A6.A6Id.eq_one_of_pow_three h1' h3)
   exact Subtype.ext (eq_of_inv_mul_eq_one he)
 
 theorem le_pCoreOf_of_l34 {A Y Q : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 3 A)
@@ -55,7 +56,7 @@ theorem le_pCoreOf_of_l34 {A Y Q : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian
     exact Subgroup.le_normalizer_comap Y.subtype (show (a : G) ∈ _ from hAQ ha)
   set ψ := φ.trans (Sec4.projSLEquivProjectiveSL 3 (GaloisField 2 2)) with hψ
   have hbot : ((Q.subgroupOf Y).map π).map ψ.toMonoidHom = ⊥ := by
-    refine KFacts.L34.eq_bot_of_le_normalizer KFacts.L34.card_galoisField_two_two
+    refine KFacts.L34.eq_bot_of_le_normalizer card_galoisField_two_two
       (E := ((A.subgroupOf Y).map π).map ψ.toMonoidHom) ?_ ?_ ?_
     · rw [Subgroup.card_map_of_injective ψ.injective, hE9]
     · rwa [Subgroup.card_map_of_injective ψ.injective]
@@ -67,7 +68,7 @@ theorem le_pCoreOf_of_l34 {A Y Q : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian
     have h := (Subgroup.map_eq_bot_iff _).mp hQb
     rwa [hπ, QuotientGroup.ker_mk'] at h
   intro q hq
-  exact Proof1520.mem_pCore_two_iff.mp
+  exact Quasithin.H13.KGFFZ.mem_pCore_iff'.mp
     (hker (Subgroup.mem_subgroupOf.mpr hq : (⟨q, hQY hq⟩ : ↥Y) ∈ Q.subgroupOf Y))
 
 theorem false_of_l34 {A Y : Subgroup G} {LB : Subgroup G → Subgroup G}
@@ -83,7 +84,7 @@ theorem false_of_l34 {A Y : Subgroup G} {LB : Subgroup G → Subgroup G}
     rw [eq_bot_iff]
     intro x hx
     exact (Subgroup.mem_bot).mpr
-      (Proof1520.eq_one_of_mem_pCoreOf_two (hYO hx.2) (hA.2 x hx.1))
+      (Quasithin.H13.A6.A6Id.eq_one_of_pow_three (hYO hx.2) (hA.2 x hx.1))
   rw [hbot, Subgroup.card_bot] at h9
   exact absurd h9 (by norm_num)
 

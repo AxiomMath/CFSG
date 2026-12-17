@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeUSixCore
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeCoverOmegaOrth
 public import CFSG.RankThree.PartOne.CTP.SU4EvenBridge
 public import CFSG.RankThree.PartOne.CTP.SuSpin
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -106,18 +109,18 @@ theorem twistedPair_of_unitary_twisted {f : ℕ} (hKc : Nat.card K = 2 ^ f) (hf 
     Φ.comp (χ.toMonoidHom.comp ψ₀.toMonoidHom) with hθ
   have hψ₀hom : ψ₀.toMonoidHom = D.PhiSUEven hirr := MonoidHom.ext fun _ => rfl
   have hθker : θ.ker ≤ center _ := fun x hx =>
-    mem_center_of_mulEquiv_mem_center (ψ₀.trans χ) (hker hx)
+    mem_center_of_equiv (ψ₀.trans χ) (hker hx)
   have hmap : ∀ H : Subgroup (spinGroup (quadMinus 3 K b c)),
       H.map θ = ((H.map (D.PhiSUEven hirr)).map χ.toMonoidHom).map Φ := by
     intro H
     rw [Subgroup.map_map, Subgroup.map_map, hθ, ← hψ₀hom]
     rfl
   refine ⟨b, c, hirr, θ.range, θ, rfl, hθker,
-    injective_comp_of_ker_le_center minusLongBlock_injective center_SL_two_eq_bot_of_charTwo
+    injective_comp_of_ker_le_center minusLongBlock_injective center_SL2_eq_bot'
       hθker,
     injective_comp_of_ker_le_center
       (CFSG.RankThree.PartOne.CTP.shortBlock_injective_even hirr 3 finOne)
-      center_SL_two_eq_bot_of_charTwo hθker, ?_, ?_⟩
+      center_SL2_eq_bot' hθker, ?_, ?_⟩
   · change (minusLongBlock b c).range.map θ = _
     rw [hmap, map_minusLongBlock_eq_lbEmb D hKc h.card_eq_sq hirr, ← hone,
       pieceCore_one_eq_map_lbEmb_of_twisted hKc hf e h hC₀ ι₀ Φ hrange hker hN1']

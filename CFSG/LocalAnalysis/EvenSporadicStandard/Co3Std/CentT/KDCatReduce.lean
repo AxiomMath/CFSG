@@ -89,33 +89,6 @@ theorem conj_mem_map_fixed (ζ : MulAut K) {q c : K ⧸ center K}
 
 end Bar
 
-theorem isQuasisimple_of_isSimpleGroup_nonab {X : Type} [Group X] [IsSimpleGroup X]
-    (hna : ∃ a b : X, a * b ≠ b * a) : CFSG.IsQuasisimple X := by
-  have hZ : center X = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center X) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hna
-      have : a ∈ center X := by rw [h]; exact Subgroup.mem_top a
-      exact hab ((Subgroup.mem_center_iff.1 this b).symm)
-  have hperf : Group.IsPerfect X := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator X) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hna
-      have hmem : ⁅a, b⁆ ∈ commutator X := commutator_mem_commutator (Subgroup.mem_top a)
-        (Subgroup.mem_top b)
-      rw [h] at hmem
-      have h1 : ⁅a, b⁆ = 1 := Subgroup.mem_bot.1 hmem
-      rw [commutatorElement_eq_one_iff_mul_comm] at h1
-      exact hab h1
-    · exact Group.isPerfect_def.mpr h
-  have e : X ⧸ center X ≃* X :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine ⟨hperf, ?_, ?_⟩
-  · exact MulEquiv.isSimpleGroup e
-  · obtain ⟨a, b, hab⟩ := hna
-    exact ⟨e.symm a, e.symm b, fun h => hab (e.symm.injective (by simpa using h))⟩
-
 theorem exists_noncomm_of_perfect_simple {Q : Type} [Group Q] [IsSimpleGroup Q]
     (hQ : commutator Q = ⊤) : ∃ a b : Q, a * b ≠ b * a := by
   by_contra hcon

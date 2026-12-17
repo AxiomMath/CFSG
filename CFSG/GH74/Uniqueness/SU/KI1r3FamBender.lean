@@ -54,7 +54,7 @@ theorem fourFix_U34 {K : Type} [Group K] [Finite K] (hs : IsSimpleGroup K)
   left
   obtain ⟨V, hV, hVel, hVc⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.even_unitary_all_involution_fixed_four_group
-      K hnab (CFSG.GH74.Generic.stated_of_lieModel_PSU h) α hα
+      K hnab (Generic.BProg.B2.T4.T4OutCore.stated_PSU h) α hα
   exact ⟨V, fun v hv => hV hv,
     (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 2 V).mp hVel, hVc⟩
 

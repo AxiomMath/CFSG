@@ -25,25 +25,6 @@ open scoped Pointwise
 
 
 
-/-- In characteristic two, a nonzero root of `X^2 + alpha X + 1` satisfies
-`alpha = beta + beta⁻¹`. -/
-public theorem alpha_eq_beta_add_inv_of_characteristic_root
-    {E : Type*} [Field E] [CharP E 2] {alpha beta : E}
-    (hbeta : beta ≠ 0)
-    (hroot : beta ^ 2 + alpha * beta + 1 = 0) :
-    alpha = beta + beta⁻¹ := by
-  have hsum : beta ^ 2 + alpha * beta = 1 := by
-    exact CharTwo.add_eq_zero.mp (by simpa [add_assoc] using hroot)
-  have hmul : alpha * beta = beta ^ 2 + 1 := by
-    rw [← hsum]
-    rw [CharTwo.add_cancel_left]
-  calc
-    alpha = (alpha * beta) * beta⁻¹ := by
-      rw [mul_assoc, mul_inv_cancel₀ hbeta, mul_one]
-    _ = (beta ^ 2 + 1) * beta⁻¹ := by rw [hmul]
-    _ = beta + beta⁻¹ := by
-      field_simp [hbeta]
-
 /-- In characteristic two, `a |-> a * theta a` is bijective when the field
 automorphism `theta` has odd order.  This is the norm permutation whose
 inverse is denoted by `tau` in Chapter IV, Section 2. -/
@@ -123,37 +104,6 @@ public theorem norm_bijective_of_odd_order
       have hunit : xu = yu := mul_inv_eq_one.mp hz_one
       exact congrArg Units.val hunit
   exact hinj.bijective_of_nat_card_le le_rfl
-
-/-- In the type-B coordinates, the square of every element of `S` is an
-involution (or the identity), hence belongs to the source subgroup `Q0`. -/
-public theorem IsSuzukiTwoTypeB.square_mem_Q0
-    {G : Type*} [Group G] (H Q Q0 S : Subgroup G)
-    (hB : IsSuzukiTwoTypeB S) (hS_le_Q : S ≤ Q) (hQ_le_H : Q ≤ H)
-    (hQ0_def : ∀ x : G, x ∈ Q0 ↔ x = 1 ∨ (x ∈ H ∧ IsInvolution x)) :
-    ∀ x : G, x ∈ S → x ^ 2 ∈ Q0 := by
-  rcases hB with ⟨n, hn, theta, epsilon, tripleLift, cocycle, hepsilon,
-    hperiod, hnonzero, haddLeft, haddRight, hdiag, hmem, hone,
-    hsurj, hinj, hmul⟩
-  intro x hxS
-  rcases hsurj x hxS with ⟨c, a, b, rfl⟩
-  have hsquare :
-      tripleLift c a b ^ 2 = tripleLift (cocycle a b a b) 0 0 := by
-    rw [pow_two, hmul]
-    simp only [CharTwo.add_self_eq_zero, zero_add]
-  rw [hsquare]
-  by_cases hsq_one : tripleLift (cocycle a b a b) 0 0 = 1
-  · rw [hsq_one]
-    exact Q0.one_mem
-  · apply (hQ0_def _).2
-    refine Or.inr ⟨hQ_le_H (hS_le_Q (hmem _ _ _)), hsq_one, ?_⟩
-    have hcocycle_zero : cocycle 0 0 0 0 = 0 := by
-      simpa using hdiag 0 0
-    calc
-      tripleLift (cocycle a b a b) 0 0 ^ 2 =
-          tripleLift 0 0 0 := by
-        rw [pow_two, hmul, hcocycle_zero]
-        simp only [CharTwo.add_self_eq_zero]
-      _ = 1 := hone
 
 /-- A type-B Suzuki `2`-group has a noncentral coordinate, so its image in
 `Q / Q0` is nontrivial. -/

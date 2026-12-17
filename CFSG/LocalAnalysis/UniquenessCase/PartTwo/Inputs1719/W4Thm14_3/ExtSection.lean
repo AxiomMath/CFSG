@@ -140,7 +140,7 @@ theorem exists_dual_cocycle_section_of_mulEquiv {X : Type} [Group X] {W : Type} 
           θL.symm.toMonoidHom from rfl,
         CFSG.LocalAnalysis.RankThreeUC.S15.GN15.FFO.PSL.repOf_apply, hsymm]
       rw [show β w = θ (QuotientGroup.mk' Z w) from rfl]
-      exact B15P4.binPsi_apply_toAdd θ (B5.secHom L hLW hLC (φ γ)) (QuotientGroup.mk' Z w)
+      exact B42L2.toAdd_binPsi θ (B5.secHom L hLW hLC (φ γ)) (QuotientGroup.mk' Z w)
     show θ (QuotientGroup.mk' Z ((resHom I) (Subgroup.inclusion hLW (φ γ)) w)) =
       Multiplicative.ofAdd (ρQ γ (Multiplicative.toAdd (β w)))
     rw [hR]
@@ -178,7 +178,7 @@ theorem exists_dual_cocycle_section_of_mulEquiv {X : Type} [Group X] {W : Type} 
     LinearMap.exists_rightInverse_of_surjective q (LinearMap.range_eq_top.mpr hqsurj)
   have hsq : ∀ x, q (s x) = x := fun x => LinearMap.congr_fun hs x
   refine ⟨extCocycle ρM ρQ s ψ, ?_, ?_⟩
-  · exact s16sp_extCocycle_mem ρM ρQ q s hqρ hsq hqZ ψ
+  · exact Quasithin.extCocycle_mem ρM ρQ q s hqρ hsq hqZ ψ
   · exact s16sp_extCocycle_not_mem_B1 ρM ρQ q s hqρ hsq hqZ hperf ψ
       ((hqker z).mpr hzZ) hψz
 

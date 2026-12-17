@@ -4,6 +4,8 @@ public import CFSG.LieType.Multipliers.G24Check
 public import CFSG.Quasithin.Background.G2UAdjoint
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
 public import Certificates.Certificate9130
+import Certificates.Kernel.Bounds.Bridge
+import Certificates.Kernel.Misc.G24Checks
 
 public section
 
@@ -22,11 +24,6 @@ theorem finite_card_PG_congr {m k : ℕ} (h : m = k) {ws : List (List (Fin m × 
     rw [Fin.ext e.1, e.2]
   obtain rfl : ws = ws' := List.map_injective_iff.2 (List.map_injective_iff.2 hinj) hw
   exact ⟨hf, rfl⟩
-
-theorem card_PG_R1_le :
-    Finite (PG _ CFSG.Sporadic.Presentation.Suz.R1) ∧
-      Nat.card (PG _ CFSG.Sporadic.Presentation.Suz.R1) ≤ 251596800 :=
-  Certificates.certificate9130.2
 
 @[expose] def genMat (i : Fin 6) : Matrix (Fin 14) (Fin 14) F4 := toMat 14 (genArr i)
 
@@ -125,8 +122,8 @@ end Model
 section Order
 
 theorem card_PG_rels_le : Finite (PG 6 rels) ∧ Nat.card (PG 6 rels) ≤ 251596800 := by
-  obtain ⟨hf, hc⟩ := card_PG_R1_le
-  have hw := suz_check
+  obtain ⟨hf, hc⟩ := CertificateChecks.KernelBounds.suzR1
+  have hw := KD.Misc.G24.suz
   rw [suzCheck, Bool.and_eq_true] at hw
   obtain ⟨hf', hc'⟩ :=
     finite_card_PG_congr (of_decide_eq_true hw.1) (of_decide_eq_true hw.2) hf

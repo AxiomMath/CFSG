@@ -189,7 +189,7 @@ theorem exists_conj_e6ASRep_one_of_mem_borelGroup [CharP K 2] {b : ModGL .E6 K}
   set h₁ := (pinnedX .E6 K yAlphaAS 1)⁻¹ * (u * pinnedX .E6 K yAlphaAS 1 * u⁻¹) with hh₁
   set h₂ := (pinnedX .E6 K yBetaAS 1)⁻¹ * (u * pinnedX .E6 K yBetaAS 1 * u⁻¹) with hh₂
   have hTN : rootDiagUnit .E6 a ∈ normalizer (yHighSpan K : Set (ModGL .E6 K)) :=
-    borelGroup_le_normalizer_yHighSpan (mem_sup_left ht)
+    borelGroup_le_normalizer_yHighSpan (Subgroup.mem_sup_left ht)
   refine ⟨(rootChar a yAlphaAS : K), (rootChar a yBetaAS : K), Units.ne_zero _, Units.ne_zero _,
     rootDiagUnit .E6 a * (h₁ * h₂) * (rootDiagUnit .E6 a)⁻¹,
     (mem_normalizer_iff.1 hTN _).1 (mul_mem h1 h2), ?_⟩

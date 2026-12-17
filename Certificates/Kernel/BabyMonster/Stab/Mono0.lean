@@ -36,6 +36,7 @@ open CFSG.KC.BM CFSG.KC.BM.Dy CFSG.KC.BM.Lat CFSG.KC.BM.Pkt CFSG.KC.BM.Dyadic CF
 
 set_option maxRecDepth 100000
 
+set_option shiftLeft.threshold 70000 in
 theorem rowsNe_failRowZ {C : List (List Nat)} (h : rowsNe C (nat_lit 0) 4371 = true) :
     rowsNe C failRow 4371 = true := by
   have e : failRow = nat_lit 0 := Nat.eq_of_beq_eq_true CFSG.KC.BM.Dy.Stab.failRowZ

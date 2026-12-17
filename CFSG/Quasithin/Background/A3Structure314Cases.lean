@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.A3Structure314Excl
 public import CFSG.Quasithin.Background.A3Structure314Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -14,7 +16,7 @@ theorem p_eq_five_of_div {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) (h : p * (p ^ 2 
   have h1 : p * (p ^ 2 - 1) < 122 := by
     have := (Nat.div_lt_iff_lt_mul (by norm_num : 0 < 2)).mp (by omega : p * (p ^ 2 - 1) / 2 < 61)
     omega
-  have hp5 : 5 ≤ p := A313.five_le_of_prime hp hp3
+  have hp5 : 5 ≤ p := five_le_of_prime hp hp3
   by_contra hne
   have h6 : 6 ≤ p := by omega
   have : p ^ 2 ≥ 36 := by nlinarith
@@ -22,12 +24,12 @@ theorem p_eq_five_of_div {p : ℕ} (hp : p.Prime) (hp3 : 3 < p) (h : p * (p ^ 2 
   omega
 
 theorem p_eq_five_of_mul {p : ℕ} (hp : p.Prime) (h : p * (p ^ 2 - 1) = 120) : p = 5 :=
-  A313.mul_sq_sub_one_injective hp.one_lt.le (by norm_num) (by rw [h]; norm_num)
+  eq_of_mul_sq_sub_one_eq hp.one_lt.le (by norm_num) (by rw [h]; norm_num)
 
 theorem isAlt_of_radical_eq {X : Type} [Group X] {V : Subgroup X} [V.Normal]
     (h : CFSG.solvableRadical X = V) (hA : IsAlt 5 (X ⧸ CFSG.solvableRadical X)) :
     IsAlt 5 (X ⧸ V) :=
-  IsAlt.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq h) hA
+  isAlt_congr (QuotientGroup.quotientMulEquivOfEq h) hA
 
 theorem isAlt_of_simple {X : Type} [Group X] [Finite X] (hs : IsSimpleGroup X)
     (hna : ∃ a b : X, a * b ≠ b * a) (hA : IsAlt 5 (X ⧸ CFSG.solvableRadical X)) :
@@ -39,17 +41,17 @@ theorem isAlt_of_simple {X : Type} [Group X] [Finite X] (hs : IsSimpleGroup X)
     exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
   have h := solvableRadical_eq_of_simple (V := ⊥) (Group.isSolvable_of_comm fun a b =>
     Subsingleton.elim _ _) hs' hna'
-  exact IsAlt.of_mulEquiv e (isAlt_of_radical_eq h hA)
+  exact isAlt_congr e (isAlt_of_radical_eq h hA)
 
 theorem p_eq_five_of_sl2 {X : Type} [Group X] [Finite X] {V : Subgroup X} [V.Normal]
     (hV : Group.IsSolvable ↥V) {p : ℕ} (hp : p.Prime) (hp3 : 3 < p)
     (hY : IsSL2 p (X ⧸ V)) (hA : IsAlt 5 (X ⧸ CFSG.solvableRadical X)) : p = 5 := by
-  have hp5 : 5 ≤ p := A313.five_le_of_prime hp hp3
+  have hp5 : 5 ≤ p := five_le_of_prime hp hp3
   have hq : CFSG.IsQuasisimple (X ⧸ V) := A313.IsSL2.isQuasisimple hp hp5 hY
   obtain ⟨e⟩ := solvableRadical_quotient_equiv hV hq
   have h60 : Nat.card ((X ⧸ V) ⧸ Subgroup.center (X ⧸ V)) = 60 := by
     rw [← Nat.card_congr e.toEquiv]
-    exact card_isAlt_five hA
+    exact H13.L32A.C.card_of_isAlt_five hA
   have hc := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center (X ⧸ V))
   rw [h60, A313.IsSL2.card_center hp (by omega) hY, A313.IsSL2.card_eq hp hY] at hc
   exact p_eq_five_of_mul hp (by omega)
@@ -115,7 +117,7 @@ theorem isBlock2_of_short (hB : B ∈ lFamily T) (hs : IsShort2 B) : IsBlock2 (B
   have h := A4.subnormal_subgroupOf (B ⊔ T)
     (subnormal_of_mem_cComp (show B ∈ cComp (B ⊔ T) from hB))
   rw [Subgroup.subgroupOf_self] at h
-  exact A3.subnormal_top_iff.mp h
+  exact IsSubnormal.top_iff.mp h
 
 structure Ctx (T B L : Subgroup G) : Prop where
   hB : B ∈ lFamily T
@@ -174,7 +176,7 @@ theorem case8 (hF : A314Facts) (c : Ctx T B L) (h : A312C8 B L) : A314Statement 
   rcases h with ⟨p, hp, hp3, hBp, hLp⟩ | ⟨hB5, p, hp, hLp, h5, h8⟩
   · obtain ⟨hs, hna, hcard⟩ := hF.model.2.2 p hp hp3 ↥B hBp
     have hB5 : IsAlt 5 ↥B := isAlt_of_simple hs hna c.hA
-    have hp5 : p = 5 := p_eq_five_of_div hp hp3 (by rw [← hcard]; exact card_isAlt_five hB5)
+    have hp5 : p = 5 := p_eq_five_of_div hp hp3 (by rw [← hcard]; exact H13.L32A.C.card_of_isAlt_five hB5)
     subst hp5
     unfold A314Statement
     exact Or.inr (Or.inr (Or.inl ⟨hB5, Or.inl hLp⟩))

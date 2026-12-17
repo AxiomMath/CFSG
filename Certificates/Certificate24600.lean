@@ -2,10 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.BetaCheck
 import Certificates.Kernel.Sporadic.OddCore.C24600F
-import Certificates.Certificate2233
 import Certificates.Certificate2234
-import Certificates.Certificate2278
-import Certificates.Certificate2280
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3

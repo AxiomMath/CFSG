@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.TauCetiExceptional.EvenBridgeG2
 public import CFSG.Quasithin.Background.SmithB42G2Id
 public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I56.BridgeGN
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -39,7 +40,7 @@ theorem exists_mulEquiv_cayleyGroup_of_component_G2
   let ψ : L →* ↥(adjointGroup .G2 (GaloisField 2 f)) :=
     (e1.trans eC).toMonoidHom.comp (QuotientGroup.mk' (Subgroup.center L))
   have hψker : ψ.ker = Subgroup.center L :=
-    (CFSG.SectionRank.ker_mulEquiv_comp _ _).trans (QuotientGroup.ker_mk' _)
+    (EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv _ _).trans (QuotientGroup.ker_mk' _)
   have hψ : Function.Surjective ψ :=
     (e1.trans eC).surjective.comp (QuotientGroup.mk'_surjective _)
   obtain ⟨σ, hσ, -, -⟩ := CFSG.SectionRank.g2_even_central_odd_extension_splitting hψ

@@ -134,7 +134,7 @@ theorem Ctx23L.false_of_wbn {D : Data G} {Ch : Choice2011 G} (c : Ctx23L D Ch)
       (fun h => isRankOneField_oTwoQuot_of_isSz h)
   have hL2n : IsL2 (Bar2 c.L) (CFSG.Open.pRank 2 D.Z) := (h23 h1930 c).2.1
   have hf₂ : 2 ≤ CFSG.Open.pRank 2 D.Z :=
-    CFSG.LocalAnalysis.UniquenessCase.PartTwo.s13_two_le_of_isL2 hL2n
+    two_le_of_isL2 hL2n
   have hnorm : (D.T.subgroupOf (D.T ⊔ CFSG.Quasithin.borelOf c.L D.T)).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer (sup_le Subgroup.le_normalizer
       ((Ctx23L.normalizer_TL_le_normalizer_T D Ch h4 h23 h1930 c).trans inf_le_left))
@@ -246,7 +246,7 @@ theorem s23_37_of_wbn (D : Data G) (Ch : Choice2011 G) (h4 : S23_4 D Ch) (h23 : 
       · have he : e = 0 ∨ e = 1 := by omega
         rcases he with rfl | rfl
         · have h2 :=
-            CFSG.LocalAnalysis.UniquenessCase.PartTwo.s13_two_le_of_isL2 (by simpa using hL2)
+            two_le_of_isL2 (by simpa using hL2)
           exact absurd h2 (by omega)
         · exact _c.cartan_conclusion_of_isL2_four h2112 h1930 hK (by simpa using hL2)
     ·

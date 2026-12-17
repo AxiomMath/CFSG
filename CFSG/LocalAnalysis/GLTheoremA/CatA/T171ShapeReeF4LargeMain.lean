@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeFamChar2Ambig
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieRF4SLayer
 import CFSG.LieType.ChevTwo.OppositeFixedExcReeModel
 import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcU1
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -39,9 +42,9 @@ theorem innerOnCompNonShapeLarge_of_RF (hRF : LargeReeCentralizerActsInner) :
       hS.prime hS.pcomp
   have hpL : p ∣ Nat.card ↥L := hpJ.trans (Subgroup.card_dvd_of_le hJleL)
   have hdN : d ∈ Subgroup.normalizer (L : Set G) :=
-    CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag hS.d_mem
+    S11.le_normalizer_of_innerDiag hS.idiag hS.d_mem
   have hbN : b ∈ Subgroup.normalizer (L : Set G) :=
-    CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag hS.b_mem
+    S11.le_normalizer_of_innerDiag hS.idiag hS.b_mem
   have hLperf : commutator ↥L = ⊤ := hS.qs.1
   have hLself : GLAPComponent p L L :=
     glaPComponent_self_of_dvd_card hS.prime hS.qs hpL
@@ -99,7 +102,7 @@ theorem innerOnCompNonShapeLarge_of_RF (hRF : LargeReeCentralizerActsInner) :
         exact hφdp
       have h2 : r_d ^ p ∈
           Subgroup.center ↥(CFSG.LieType.Ree.ReeTag.F4.reeGamma K k) :=
-        (CFSG.HardMathSupport.Solomon.LocalBalance.Lemma513Ns.conj_eq_one_iff_mem_center _).1 h1
+        (HardMathSupport.Dickson.ElementCaseBp.conj_eq_one_iff_mem_center _).1 h1
       rwa [hZ, Subgroup.mem_bot] at h2
     have hrd1 : r_d ≠ 1 := by
       intro h1
@@ -131,7 +134,7 @@ theorem innerOnCompNonShapeLarge_of_RF (hRF : LargeReeCentralizerActsInner) :
     have hconj : MulAut.conj (r_b * r_d) = MulAut.conj (r_d * r_b) := by
       simpa only [map_mul] using hφcomm
     have hrcomm : r_b * r_d = r_d * r_b :=
-      CFSG.HardMathSupport.Lang.Triality.conj_injective_of_center_eq_bot hZ hconj
+      conj_injective_of_center_bot hZ hconj
     have hrbC : r_b ∈ Subgroup.centralizer
         ({r_d} : Set ↥(CFSG.LieType.Ree.ReeTag.F4.reeGamma K k)) := by
       rw [Subgroup.mem_centralizer_singleton_iff]
@@ -140,7 +143,7 @@ theorem innerOnCompNonShapeLarge_of_RF (hRF : LargeReeCentralizerActsInner) :
         Subgroup.centralizer ({r_d} : Set ↥(CFSG.LieType.Ree.ReeTag.F4.reeGamma K k)) := by
       change CFSG.ComponentClassification.FixedCommutingProduct.fixedSubgroup
         (MulAut.conj r_d) = Subgroup.centralizer ({r_d} : Set _)
-      exact CFSG.ClassicalInvolution.Generic.fixedSubgroup_conj_eq_centralizer r_d
+      exact ComponentClassification.AschbacherComponentInvolution.fixed_conjugation_eq_centralizer r_d
     have hJmapComp : CFSG.RankThree.PartOne.IsComponentOf
         (Subgroup.centralizer ({r_d} : Set ↥(CFSG.LieType.Ree.ReeTag.F4.reeGamma K k)))
         ((J.subgroupOf L).map (piCenterQuot θ)) := by

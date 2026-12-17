@@ -49,7 +49,7 @@ theorem uc22r8100b_comm_mem_pCoreOf {M : Subgroup G} {x k : ↥M}
     (h : QuotientGroup.mk' (CFSG.pCore 2 ↥M) x * QuotientGroup.mk' (CFSG.pCore 2 ↥M) k =
       QuotientGroup.mk' (CFSG.pCore 2 ↥M) k * QuotientGroup.mk' (CFSG.pCore 2 ↥M) x) :
     (x : G) * (k : G) * (x : G)⁻¹ * (k : G)⁻¹ ∈ pCoreOf 2 M := by
-  refine (CFSG.mem_openPCoreOf_iff (x * k * x⁻¹ * k⁻¹)).2 ((QuotientGroup.eq_one_iff _).1 ?_)
+  refine (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (x * k * x⁻¹ * k⁻¹)).2 ((QuotientGroup.eq_one_iff _).1 ?_)
   change uc22p21cPi M (x * k * x⁻¹ * k⁻¹) = 1
   rw [map_mul, map_mul, map_mul, map_inv, map_inv, h]
   group
@@ -76,7 +76,7 @@ theorem uc22r8100b_exists_comm_lift {M K₁ K₂ A₀ : Subgroup G} {n m p q : �
       hpo hxp
   have hA₀el : IsElemAbelian p (barImage M A₀) := (hA₀.subgroupOf M).map (uc22p21cPi M)
   have hA₀card : Nat.card (barImage M A₀) = p ^ 4 := by
-    have h1 := UC6S846.card_map_of_disjoint_ker (uc22p21cPi M) (A₀.subgroupOf M) hdisj
+    have h1 := RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint (uc22p21cPi M) (A₀.subgroupOf M) hdisj
     rw [← hA₀c, ← Nat.card_congr (Subgroup.subgroupOfEquivOfLe hA₀M).toEquiv]
     exact h1
   have hord : ∀ x : ↥M, orderOf x = q → orderOf (uc22p21cPi M x) = q := by

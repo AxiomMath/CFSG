@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.SingleA3.ZTwo.Case2
 public import CFSG.LocalAnalysis.QuasithinUnique.Setting
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.SingleA3.ZTwo.Fusion
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -11,15 +12,6 @@ namespace CFSG.QuasithinUnique
 open CFSG.Quasithin Subgroup ZTwoAux
 
 variable {G : Type} [Group G] [Finite G] {T S U R : Subgroup G} {y x c : G}
-
-omit [Finite G] in
-theorem commutator_eq_top_of_nonabelian [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a) :
-    commutator G = ⊤ := by
-  rcases (Subgroup.commutator_normal (⊤ : Subgroup G) (⊤ : Subgroup G)).eq_bot_or_eq_top with
-    h | h
-  · obtain ⟨a, b, hab⟩ := hnonab
-    exact (hab ((isMulCommutative_iff.mp ((commutator_eq_bot_iff G).mp h)) a b)).elim
-  · exact h
 
 theorem zTwoConfig_false (h : ZTwoConfig T S U R y x c) : False := by
   classical

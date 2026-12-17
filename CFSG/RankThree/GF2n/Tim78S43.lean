@@ -105,7 +105,7 @@ theorem tim78_4_3 (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput) :
   have hMgQg : ∀ m ∈ conjSubgroup g M, ∀ z ∈ conjSubgroup g Q, m * z * m⁻¹ ∈ conjSubgroup g Q := by
     intro m hm z hz
     have : m ∈ Subgroup.normalizer (conjSubgroup g Q : Set G) := by
-      rw [normalizer_conjSubgroup]
+      rw [Stroth80.normalizer_conj_aux]
       exact Subgroup.map_mono H.M_le_normalizer_Q hm
     exact (Subgroup.mem_normalizer_iff.mp this z).mp hz
   by_cases hα : B ≤ conjSubgroup g Q

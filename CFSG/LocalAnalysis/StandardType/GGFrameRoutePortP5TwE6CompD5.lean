@@ -12,6 +12,7 @@ import CFSG.LocalAnalysis.StandardType.GGTwE6D5CoreCommute
 import CFSG.LocalAnalysis.StandardType.GGTwE6D5CoreComponent
 import CFSG.LocalAnalysis.StandardType.GGTwE6D5CoreFrame
 import CFSG.LocalAnalysis.StandardType.GGTwE6D5CoreHolds
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -52,7 +53,7 @@ private theorem twE6D5_normal (t : ModGL TwistTag.E6.tag K)
     hCeq.symm ▸ hsolM
   refine ⟨hCeq.symm ▸ hDleM, hCeq.symm ▸ hNM, hsolC,
     ⟨hDleM, CFSG.Open.IsSubnormal.step hDleM hNM (CFSG.Open.IsSubnormal.refl _),
-      CFSG.ClassicalInvolution.ModelFacts.open_isQuasisimple hDq⟩, fun x hx => ?_⟩
+      LocalAnalysis.GLTheoremA.T263.DX.open_of_native hDq⟩, fun x hx => ?_⟩
   exact Subgroup.mem_subgroupOf.1 (hDleM hx)
 
 variable [Finite K]
@@ -96,7 +97,7 @@ private theorem twE6D5_setup (hK : Nat.card K = (2 ^ 1) ^ 2)
       (∀ i, a i ^ 3 = 1) ∧ (kernelRoots (rootCharHom a)).ncard = 40 ∧
       g⁻¹ * baseChangeGL (algebraMap K (AlgebraicClosure K)) t * g =
         rootDiagUnit Tag.E6 a ∧ a = (fun i => ζ ^ (v i).val) := by
-  have hCK : CharP K 2 := CFSG.TauCetiBridge.charP_two_of_card_eq_two_pow (f := 2)
+  have hCK : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2)
     (by rw [hK]; norm_num)
   have hK2 : ringChar K = 2 := ringChar.eq K 2
   have hCL : CharP (AlgebraicClosure K) 2 :=
@@ -161,7 +162,7 @@ private theorem twE6D5_core (hK : Nat.card K = (2 ^ 1) ^ 2)
       (show WeylGroup TwistTag.E6.tag from twE6W0) • permLattice TwistTag.E6.perm γ = -γ := by
     intro γ
     exact (twE6W0_smul (permLattice CFSG.RankThree.E6.e6Rho γ)).trans
-      (congrArg Neg.neg (TwistedDiag.permLattice_permLattice' γ))
+      (congrArg Neg.neg (CFSG.RankThree.E6.permLattice_e6Rho_e6Rho γ))
   exact TwE6RootAs.twE6D5Core_holds K σ 2 hK hσ hK2 (by norm_num) Fr hFr
     (show WeylGroup TwistTag.E6.tag from twE6W0) hw0 g hg hlang t ht a hap hk hta
 

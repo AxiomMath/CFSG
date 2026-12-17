@@ -22,7 +22,7 @@ theorem mcl_dvd81_card_sylow_inf_centralizer {K : Type*} [Group K]
     card_mcl_eq
   have hfac : (Nat.card CFSG.Blueprint.NativeSporadic.McL).factorization 3 = 6 := by
     have h : 2 ^ 7 * 3 ^ 6 * 5 ^ 3 * 7 * 11 = 3 ^ 6 * (2 ^ 7 * 5 ^ 3 * 7 * 11) := by ring
-    rw [hcard, h, Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+    rw [hcard, h, Nat.factorization_mul (by positivity) (by positivity), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   have hfin : Finite CFSG.Blueprint.NativeSporadic.McL :=

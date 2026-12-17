@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotHR14SpARadicalComm
 public import CFSG.ClassicalGroups.Symplectic.ProjectivePerfect
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -530,7 +531,7 @@ theorem exists_spALeviOne_mul_spALeviTwo {g : StatedSp n K} (hg : g ∈ (spALevi
     rw [← hL, spALeviPart_apply, ite_eq_right h]
   have hp : ∀ r : Fin n ⊕ Fin n, spABlk j (par r) ≠ 2 ↔ spABlk j r ≠ 2 := fun r => by
     rw [spABlk_par]
-    rcases spABlk_fin_three_cases (spABlk j r) with h | h | h <;> rw [h] <;> decide
+    rcases fin3_cases (spABlk j r) with h | h | h <;> rw [h] <;> decide
   have hblk : ∀ r t, ¬ (spABlk j r ≠ 2 ↔ spABlk j t ≠ 2) → M r t = 0 := fun r t h =>
     hblk0 r t (fun e => h (by rw [e]))
   have hM := mat_transpose_mul_gram_mul g

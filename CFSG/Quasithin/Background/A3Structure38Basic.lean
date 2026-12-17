@@ -2,6 +2,7 @@
 module
 
 public import CFSG.Quasithin.Background.A3Structure38Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -12,33 +13,6 @@ namespace A38
 open CFSG.Open CFSG.SectionRank CFSG.Assembly.LowTwoRank
 
 variable {G : Type} [Group G]
-
-theorem mem_map_conj {t x : G} {K : Subgroup G} :
-    x ∈ K.map (MulAut.conj t).toMonoidHom ↔ t⁻¹ * x * t ∈ K := by
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have h : t⁻¹ * ((MulAut.conj t).toMonoidHom y) * t = y := by
-      simp [MulAut.conj_apply, mul_assoc]
-    rwa [h]
-  · intro h
-    exact ⟨t⁻¹ * x * t, h, by simp [MulAut.conj_apply, mul_assoc]⟩
-
-theorem map_conj_eq_iff {t : G} {K : Subgroup G} :
-    K.map (MulAut.conj t).toMonoidHom = K ↔ t ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h x
-    have h1 : t * x * t⁻¹ ∈ K.map (MulAut.conj t).toMonoidHom ↔ x ∈ K := by
-      rw [mem_map_conj]
-      simp [mul_assoc]
-    rw [h] at h1
-    exact h1.symm
-  · intro h
-    ext x
-    rw [mem_map_conj]
-    have := h (t⁻¹ * x * t)
-    simpa [mul_assoc] using this
 
 theorem exists_not_mem_normalizer {K : Subgroup G} (h : ¬ K.Normal) :
     ∃ t : G, t ∉ Subgroup.normalizer (K : Set G) := by
@@ -63,7 +37,7 @@ theorem A134Types.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     (h : A134Types Y) : A134Types X := by
   rcases h with ⟨n, h⟩ | ⟨n, h⟩ | h | ⟨p, k, hp, hp3, hk1, hk2, h⟩
   · exact Or.inl ⟨n, statedClassicalModel_of_mulEquiv e h⟩
-  · exact Or.inr (Or.inl ⟨n, suzukiModel_of_mulEquiv e h⟩)
+  · exact Or.inr (Or.inl ⟨n, EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e h⟩)
   · obtain ⟨c⟩ := h
     exact Or.inr (Or.inr (Or.inl ⟨e.trans c⟩))
   · exact Or.inr (Or.inr (Or.inr ⟨p, k, hp, hp3, hk1, hk2, statedClassicalModel_of_mulEquiv e h⟩))
@@ -78,7 +52,7 @@ theorem part12_strong (hF : A38Facts) (H : Type) [Group H] [Finite H] (hq : IsQu
         (IsSU3 8 ↥K ∧ 3 ≤ CFSG.Open.pRank 3 (K ⊔ K.map (MulAut.conj t).toMonoidHom))) := by
   obtain ⟨t, ht⟩ := exists_not_mem_normalizer hnorm
   have hK'c : CFSG.IsComponent (K.map (MulAut.conj t).toMonoidHom) := isComponent_conj hKc
-  have hne : K ≠ K.map (MulAut.conj t).toMonoidHom := fun h => ht (map_conj_eq_iff.mp h.symm)
+  have hne : K ≠ K.map (MulAut.conj t).toMonoidHom := fun h => ht (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h.symm)
   obtain ⟨h2, h3⟩ := hF.a134 H hq hK K (K.map (MulAut.conj t).toMonoidHom) hKc hK'c hne
     ⟨conjEquiv t K⟩
   refine ⟨t, ht, fun g => ?_, ?_⟩
@@ -112,7 +86,7 @@ theorem conjClosure_eq_sup {K : Subgroup G} {t : G}
 theorem a38_part12 (hF : A38Facts) (H : Type) [Group H] [Finite H] : A38Part12 H := by
   intro hq hK K hKc hO2 hnorm
   obtain ⟨t, ht, hconj, hlist⟩ := part12_strong hF H hq hK hKc hO2 hnorm
-  have hne : K ≠ K.map (MulAut.conj t).toMonoidHom := fun h => ht (map_conj_eq_iff.mp h.symm)
+  have hne : K ≠ K.map (MulAut.conj t).toMonoidHom := fun h => ht (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h.symm)
   have hset : conjSubgroups K = {K, K.map (MulAut.conj t).toMonoidHom} := by
     ext K'
     constructor
@@ -121,11 +95,11 @@ theorem a38_part12 (hF : A38Facts) (H : Type) [Group H] [Finite H] : A38Part12 H
       exact hconj g
     · intro h
       rcases h with h | h
-      · exact ⟨1, h.trans (map_conj_eq_iff.mpr (Subgroup.one_mem _)).symm⟩
+      · exact ⟨1, h.trans (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (Subgroup.one_mem _)).symm⟩
       · exact ⟨t, h⟩
   have hother : ∀ t' : H, t' ∉ Subgroup.normalizer (K : Set H) →
       K.map (MulAut.conj t').toMonoidHom = K.map (MulAut.conj t).toMonoidHom := fun t' ht' =>
-    (hconj t').resolve_left fun h => ht' (map_conj_eq_iff.mp h)
+    (hconj t').resolve_left fun h => ht' (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h)
   refine ⟨⟨?_, ?_⟩, ?_⟩
   · rw [hset]
     exact Set.ncard_pair hne

@@ -2,17 +2,19 @@ module
 
 public import CFSG.LieType.ReflectionGroups.F4ModThree
 import Mathlib.Algebra.Module.ZMod
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
 namespace CFSG.LieType.ReflectionGroups.F4ModThree
 
-private theorem f4Bil3_smul_left (x : ZMod 3) (u w : Fin 4 → ZMod 3) :
+public theorem f4Bil3_smul_left (x : ZMod 3) (u w : Fin 4 → ZMod 3) :
     f4Bil3 (x • u) w = x * f4Bil3 u w := by
   simp only [f4Bil3, Fin.sum_univ_four, Pi.smul_apply, smul_eq_mul]
   ring
 
-private theorem f4Bil3_smul_right (x : ZMod 3) (u w : Fin 4 → ZMod 3) :
+public theorem f4Bil3_smul_right (x : ZMod 3) (u w : Fin 4 → ZMod 3) :
     f4Bil3 u (x • w) = x * f4Bil3 u w := by
   rw [f4Bil3_comm, f4Bil3_smul_left, f4Bil3_comm]
 
@@ -22,12 +24,6 @@ private theorem f4Bil3_neg_left (u w : Fin 4 → ZMod 3) : f4Bil3 (-u) w = -f4Bi
 
 private theorem f4Bil3_neg_right (u w : Fin 4 → ZMod 3) : f4Bil3 u (-w) = -f4Bil3 u w := by
   rw [f4Bil3_comm, f4Bil3_neg_left, f4Bil3_comm]
-
-private theorem zmod3_eq_zero_of_neg_eq : ∀ x : ZMod 3, -x = x → x = 0 := by
-  decide
-
-private theorem zmod3_eq_zero_of_two_mul : ∀ x : ZMod 3, 2 * x = 0 → x = 0 := by
-  decide
 
 private theorem fin3_eq_sum_smul_single : ∀ u : Fin 3 → ZMod 3,
     u = u 0 • Pi.single 0 1 + u 1 • Pi.single 1 1 + u 2 • Pi.single 2 1 := by
@@ -76,14 +72,14 @@ theorem f4Q3_tau_of_signedPerms (v : Fin 4 → ZMod 3) (τ : (Fin 3 → ZMod 3) 
     obtain ⟨g, hg, hgv, hgτ⟩ := hsign i
     have h := hg v (τ (Pi.single i 1))
     rw [hgv, hgτ, update_single_neg_self, map_neg, f4Bil3_neg_right] at h
-    exact zmod3_eq_zero_of_neg_eq _ h
+    exact ggQ2x_neg_eq_self_zero _ h
   have hij : ∀ i j, i ≠ j → f4Bil3 (τ (Pi.single i 1)) (τ (Pi.single j 1)) = 0 := by
     intro i j hne
     obtain ⟨g, hg, -, hgτ⟩ := hsign i
     have h := hg (τ (Pi.single i 1)) (τ (Pi.single j 1))
     rw [hgτ, hgτ, update_single_neg_self, update_single_neg_of_ne i j hne, map_neg,
       f4Bil3_neg_left] at h
-    exact zmod3_eq_zero_of_neg_eq _ h
+    exact ggQ2x_neg_eq_self_zero _ h
   have hii : ∀ i, f4Bil3 (τ (Pi.single i 1)) (τ (Pi.single i 1)) =
       f4Bil3 (τ (Pi.single 0 1)) (τ (Pi.single 0 1)) := by
     intro i
@@ -116,7 +112,7 @@ theorem f4Q3_tau_of_signedPerms (v : Fin 4 → ZMod 3) (τ : (Fin 3 → ZMod 3) 
     obtain ⟨u, -, hu⟩ := Finset.mem_image.mp hw'
     exact ⟨u, hu⟩
   have hQv : f4Q3 v ≠ 0 := fun h => by
-    obtain ⟨u, hu⟩ := hperp v (zmod3_eq_zero_of_two_mul _ h)
+    obtain ⟨u, hu⟩ := hperp v (quat_two_mul_eq_zero _ h)
     exact hv ⟨u, hu⟩
   have hframe : f4Frame3 v = (Finset.univ.filter fun u : Fin 3 → ZMod 3 =>
       (u 0 ^ 2 + u 1 ^ 2 + u 2 ^ 2) * f4Q3 (τ (Pi.single 0 1)) = f4Q3 v).image τ := by

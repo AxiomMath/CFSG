@@ -43,7 +43,7 @@ theorem gen49q_others [Fact p.Prime] (hG : Gen5Global G) (hl : Gen5Local G p P M
         zpowers (QuotientGroup.mk' (primeComplementCore (G := H) p) ⟨x, hxH⟩) := by
       rw [hrk, map_zpow]
       exact zpow_mem (mem_zpowers _) k
-    exact hrx (eq_zpowers_of_card_eq_prime (by rw [Nat.card_zpowers, hxo']) hmem' hr1).symm
+    exact hrx (zpowers_eq_of_mem_ne_one (by rw [Nat.card_zpowers, hxo']) hmem' hr1).symm
   have hCM : centralizer ({(r : G)} : Set G) ≤ M :=
     centralizer_le_of_not_mem_zpowers hG.setting hl.sigma hl.core hU hPab hrP hr1' hrp hrx'
   have hPC : (P : Subgroup G) ≤ centralizer ({(r : G)} : Set G) := fun g hg =>
@@ -105,7 +105,7 @@ theorem gen49q_hyp [Fact p.Prime] (hG : Gen5Global G) (hl : Gen5Local G p P M x)
         rw [← hQS]
         exact hab Q
       le_sylow := Subgroup.map_mono (Subgroup.subgroupOf_mono H hRR')
-      elemAbelian := gen49q_isElemAbelian_map _ (isElemAbelian_subgroupOf hRe H)
+      elemAbelian := StandardType.ggIE_isElemAbelian_map _ (RankFourTheoremC.crossRank_isElemAbelian_subgroupOf hRe H)
       card_eq := by
         rw [card_map_mk_of_isPGroup hp O (primeComplementCore_coprime p)
           (show IsPGroup p (R.subgroupOf H) from hRp.comap_subtype),

@@ -112,7 +112,7 @@ theorem unitary_pair_hull_torus
   obtain ⟨T₁⟩ : Nonempty (Sylow 2 ↥(H ⊓ Subgroup.centralizer ({w} : Set G))) := inferInstance
   obtain ⟨-, -, -, -, -, U, hU, -, hU4, -, -, hmodel, -⟩ :=
     RankOnePair.rank_one_pair_centralizer_model_and_two_global_involution_classes h
-      (properStrongEmbeddingCommutingImages_holds G) (smallerR1Full G) beta hbeta hrank hwB hw
+      (ShultStronglyClosedTI.properStrongEmbeddingCommutingImages G) (smallerR1Full G) beta hbeta hrank hwB hw
       hwz hesc R T₁
   have hUset : (U : Set G) = {1} ∪ distinguishedRoots H z w := by
     rw [hU]

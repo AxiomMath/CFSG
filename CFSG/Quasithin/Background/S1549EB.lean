@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.S1549DBr
 public import CFSG.Quasithin.Background.S1549DA6Geo
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -30,47 +31,11 @@ open scoped commutatorElement Pointwise
       B51Hyp (ffJ X) L → S ≤ Q → Q ≤ X → IsFFStarOffender X B → B ≤ pCoreOf 2 Q →
       ∀ y ∈ Q ⊓ L, orderOf y = 3 → ∀ u ∈ commV L, y u = u → u ∈ fixV L
 
-theorem exists_finset_card_four_EB {K : Type} [Finite K] (h4 : 4 ≤ Nat.card K) :
-    ∃ s : Finset K, s.card = 4 := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset K)) (n := 4)
-    (by simpa [Finset.card_univ, Nat.card_eq_fintype_card] using h4)
-  exact ⟨s, hs⟩
-
-theorem isQuasisimple_SL2_EB {K : Type} [Field K] [Finite K] (h4 : 4 ≤ Nat.card K) :
-    CFSG.IsQuasisimple (Matrix.SpecialLinearGroup (Fin 2) K) := by
-  classical
-  have h4' := exists_finset_card_four_EB h4
-  have hperf := CFSG.LinearGroups.special_linear_isPerfect (K := K) (n := 2) le_rfl (Or.inr h4')
-  obtain ⟨-, hsimple, -⟩ := CFSG.LinearGroups.linear_projective_simple (K := K) (n := 2) le_rfl
-    (Or.inr h4')
-  refine ⟨hperf, hsimple, ?_⟩
-  by_contra hab
-  simp only [not_exists, not_not] at hab
-  have hle : commutator (Matrix.SpecialLinearGroup (Fin 2) K) ≤
-      Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [← QuotientGroup.eq_one_iff]
-    change (QuotientGroup.mk' (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K))) ⁅x, y⁆ = 1
-    rw [map_commutatorElement, commutatorElement_def, hab (QuotientGroup.mk' _ x),
-      mul_inv_cancel_right, mul_inv_cancel]
-  rw [Group.isPerfect_def.mp hperf] at hle
-  obtain ⟨a, b, hne⟩ := exists_pair_ne
-    (Matrix.SpecialLinearGroup (Fin 2) K ⧸ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K))
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  exact hne (QuotientGroup.eq.mpr (hle (Subgroup.mem_top _)))
-
-theorem isQuasisimple_of_equiv_EB {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    (h : CFSG.IsQuasisimple X) : CFSG.IsQuasisimple Y :=
-  h.of_mulEquiv e.symm
-
 theorem isQuasisimple_of_equiv_statedSL_two_EB {Y : Type} [Group Y] {K : Type} [Field K] [Finite K]
     (h4 : 4 ≤ Nat.card K) (e : Y ≃* ↥(CFSG.Assembly.LowTwoRank.StatedSL 2 K)) :
     CFSG.IsQuasisimple Y :=
-  isQuasisimple_of_equiv_EB e.symm (isQuasisimple_of_equiv_EB
-    (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K) (isQuasisimple_SL2_EB h4))
+  H13.isQuasisimple_of_mulEquiv_kz3 e.symm (H13.isQuasisimple_of_mulEquiv_kz3
+    (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K) (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 h4))
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ : Subgroup G} {t : G}
 

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.KGFact12617c
 public import CFSG.Quasithin.Vol2.KGFact12617Lie
 public import CFSG.Quasithin.Background.B5FinS8Core
 public import CFSG.Quasithin.Vol2.KGFact12617b
+import CFSG.Mathlib.Logic.Equiv.Defs
 
 public section
 
@@ -75,18 +76,6 @@ theorem map_conj_alternatingGroup_eight (g : Perm (Fin 8)) :
     rw [Perm.mem_alternatingGroup] at hσ ⊢
     simp only [Perm.sign_mul, Perm.sign_inv, hσ, mul_one]
     exact Int.units_mul_self _
-
-theorem exists_perm_eq_zero_one {p q : Fin 8} (hpq : p ≠ q) :
-    ∃ g : Perm (Fin 8), g p = 0 ∧ g q = 1 := by
-  set r := swap 0 p q with hr
-  have hr0 : r ≠ 0 := by
-    intro h
-    apply hpq
-    have : swap 0 p q = swap 0 p p := by rw [← hr, h, swap_apply_right]
-    exact ((swap 0 p).injective this).symm
-  refine ⟨swap 1 r * swap 0 p, ?_, ?_⟩
-  · rw [Perm.mul_apply, swap_apply_right, swap_apply_of_ne_of_ne (by decide) (Ne.symm hr0)]
-  · rw [Perm.mul_apply, ← hr, swap_apply_right]
 
 theorem factKv12617A8_holds : FactKv12617A8 := by
   intro Γ _ _ Y K T T₀ B R hC hL4

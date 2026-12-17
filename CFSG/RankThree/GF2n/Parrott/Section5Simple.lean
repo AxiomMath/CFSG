@@ -13,13 +13,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {z : G}
 
-omit [Finite G] in
-private theorem z_ne_one_of_parrottHyp (h : Tim79a.ParrottHyp z) : z ≠ 1 := by
-  intro hz
-  have hordz : orderOf z = 2 := h.1
-  rw [hz, orderOf_one] at hordz
-  exact absurd hordz (by norm_num)
-
 private theorem eq_one_or_eq_of_mem_center {z₁ : G} (hord : orderOf z₁ = 2)
     (h2 : Nat.card (center (centralizer ({z₁} : Set G))) = 2)
     {y : centralizer ({z₁} : Set G)} (hy : y ∈ center (centralizer ({z₁} : Set G))) :
@@ -37,7 +30,7 @@ private theorem eq_one_or_eq_of_mem_center {z₁ : G} (hord : orderOf z₁ = 2)
     Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hz₁_center)
       (by rw [h2, Nat.card_zpowers, hordC])
   rw [← hcenter_eq] at hy
-  rcases CFSG.GF2Type.Aschbacher1976Full.Z4Q8.mem_zpowers_two hordC hy with h1 | h1
+  rcases eq_one_or_eq_of_mem_zpowers_two hordC hy with h1 | h1
   · exact Or.inl (congrArg Subtype.val h1)
   · exact Or.inr (congrArg Subtype.val h1)
 
@@ -53,7 +46,7 @@ private theorem centralizer_le_of_normal (h : Tim79a.ParrottHyp z) {z₁ : G}
     exact Subgroup.mem_centralizer_singleton_iff.mpr
       (Subgroup.mem_centralizer_iff.mp hz₁.2 z (z_mem_J h))
   have : (N.subgroupOf C).Normal := hN.subgroupOf C
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hQ (N.subgroupOf C)
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hQ (N.subgroupOf C)
     with hle | htop
   · exfalso
     have hzNc : (⟨z, hzC⟩ : C) ∈ N.subgroupOf C := Subgroup.mem_subgroupOf.mpr hzN

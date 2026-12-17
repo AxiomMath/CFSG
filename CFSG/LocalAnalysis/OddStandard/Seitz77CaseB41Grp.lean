@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB41Abs
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB41Solv
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.PerfectResiduals_2
 
 public section
 
@@ -11,28 +14,6 @@ open Subgroup
 open CFSG.RankThreeCoreUniqueness
 open CFSG.RankThreeCoreUniqueness.Helpers
 open scoped commutatorElement
-
-theorem exists_noncomm_of_simple_card_sixty {S : Type*} [Group S] [IsSimpleGroup S]
-    (h : Nat.card S = 60) : ∃ a b : S, a * b ≠ b * a := by
-  by_contra hcon
-  push Not at hcon
-  let _ : CommGroup S := { ‹Group S› with mul_comm := fun a b => hcon a b }
-  have := IsSimpleGroup.prime_card (α := S)
-  rw [h] at this
-  norm_num at this
-
-theorem isPerfect_of_simple_card_sixty {S : Type*} [Group S] [IsSimpleGroup S]
-    (h : Nat.card S = 60) : Group.IsPerfect S := by
-  refine Group.isPerfect_def.mpr ?_
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator S) with h0 | h1
-  · exfalso
-    obtain ⟨a, b, hab⟩ := exists_noncomm_of_simple_card_sixty h
-    apply hab
-    have hm : ⁅a, b⁆ ∈ commutator S :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h0, Subgroup.mem_bot] at hm
-    exact commutatorElement_eq_one_iff_mul_comm.mp hm
-  · exact h1
 
 section Fac
 
@@ -116,7 +97,7 @@ theorem map_Lam₁ : (fLam₁ π S₁ S₂).map π = S₁ := by
   · rintro _ ⟨x, hx, rfl⟩
     exact (Subgroup.mem_inf.mp hx).2
   · intro s hs
-    have : s ∈ (fHhat π S₁ S₂).map π := by rw [D.map_Hhat]; exact mem_sup_left hs
+    have : s ∈ (fHhat π S₁ S₂).map π := by rw [D.map_Hhat]; exact Subgroup.mem_sup_left hs
     obtain ⟨x, hx, rfl⟩ := this
     exact ⟨x, Subgroup.mem_inf.mpr ⟨hx, hs⟩, rfl⟩
 
@@ -125,7 +106,7 @@ theorem map_Lam₂ : (fLam₂ π S₁ S₂).map π = S₂ := by
   · rintro _ ⟨x, hx, rfl⟩
     exact (Subgroup.mem_inf.mp hx).2
   · intro s hs
-    have : s ∈ (fHhat π S₁ S₂).map π := by rw [D.map_Hhat]; exact mem_sup_right hs
+    have : s ∈ (fHhat π S₁ S₂).map π := by rw [D.map_Hhat]; exact Subgroup.mem_sup_right hs
     obtain ⟨x, hx, rfl⟩ := this
     exact ⟨x, Subgroup.mem_inf.mpr ⟨hx, hs⟩, rfl⟩
 
@@ -179,7 +160,7 @@ theorem Lam_inf : fLam₁ π S₁ S₂ ⊓ fLam₂ π S₁ S₂ = ⊥ := by
 theorem Lam_sup : fLam₁ π S₁ S₂ ⊔ fLam₂ π S₁ S₂ = fHhat π S₁ S₂ := by
   refine le_antisymm (sup_le inf_le_left inf_le_left) fun x hx => ?_
   have hπx : π x ∈ S₁ ⊔ S₂ := D.pi_mem_sup hx
-  obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_forall_comm D.twoComp.comm hπx
+  obtain ⟨a, ha, b, hb, hab⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp D.twoComp.comm hπx
   have ha' : a ∈ (fLam₁ π S₁ S₂).map π := by rw [D.map_Lam₁]; exact ha
   have hb' : b ∈ (fLam₂ π S₁ S₂).map π := by rw [D.map_Lam₂]; exact hb
   obtain ⟨x₁, hx₁, rfl⟩ := ha'
@@ -226,7 +207,7 @@ theorem le_Hhat_of_perfect [Finite Q] {P : Subgroup HH} (hP : ⁅P, P⁆ = P) : 
       ⟨x, hder 2 hx, rfl⟩
     rw [mem_comap, D.twoComp.sup_eq]
     exact h2 h3
-  exact le_prOf hP hPl
+  exact QuasithinUnique.Id2519.le_perfectResidualOf hP hPl
 
 end FacData
 

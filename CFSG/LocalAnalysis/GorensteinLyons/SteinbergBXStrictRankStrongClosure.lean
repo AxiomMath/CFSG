@@ -73,7 +73,7 @@ theorem elementary_strict_rank_strong_closure_criterion [Finite D] {S E : Subgro
   have hwc : ∀ g : D, CFSG.conjugate E g ≤ S → CFSG.conjugate E g = E := by
     intro g hFS
     by_contra hne
-    have hmemF : ∀ y, y ∈ CFSG.conjugate E g ↔ g * y * g⁻¹ ∈ E := fun y => mem_conjugate_iff_wc
+    have hmemF : ∀ y, y ∈ CFSG.conjugate E g ↔ g * y * g⁻¹ ∈ E := fun y => GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv
     have hFcard : Nat.card (CFSG.conjugate E g) = 2 ^ a := by rw [card_conjugate_wc, ha]
     obtain ⟨x, hxF, hxE⟩ : ∃ x ∈ CFSG.conjugate E g, x ∉ E := by
       by_contra h
@@ -175,16 +175,16 @@ theorem elementary_strict_rank_strong_closure_criterion [Finite D] {S E : Subgro
     have htop : S.subgroupOf Q < ⊤ :=
       lt_top_iff_ne_top.mpr fun h => hlt.ne (le_antisymm hlt.le (subgroupOf_eq_top.mp h))
     obtain ⟨z, hz, hzS⟩ :=
-      IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ htop)
+      exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ htop)
     have hzS' : (z : D) ∉ S := fun h => hzS (mem_subgroupOf.mpr h)
     have hconj : CFSG.conjugate E z ≤ S := by
       intro w hw
-      rw [mem_conjugate_iff_wc] at hw
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hw
       have h1 := (mem_normalizer_iff.mp (inv_mem hz) ⟨_, hSQ (hES hw)⟩).mp
         (mem_subgroupOf.mpr (hES hw))
       rw [mem_subgroupOf] at h1
       simpa [mul_assoc] using h1
-    have hzN : (z : D) ∈ normalizer (E : Set D) := conjugate_eq_self_iff_wc.mp (hwc _ hconj)
+    have hzN : (z : D) ∈ normalizer (E : Set D) := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp (hwc _ hconj)
     have hPQ : S ⊔ zpowers (z : D) ≤ Q := sup_le hSQ (zpowers_le.mpr z.2)
     have hPN : S ⊔ zpowers (z : D) ≤ normalizer (E : Set D) := sup_le hSN (zpowers_le.mpr hzN)
     have hPp : IsPGroup 2 ((S ⊔ zpowers (z : D)).subgroupOf (normalizer (E : Set D))) :=
@@ -193,11 +193,11 @@ theorem elementary_strict_rank_strong_closure_criterion [Finite D] {S E : Subgro
         (S ⊔ zpowers (z : D)).subgroupOf (normalizer (E : Set D)) := by
       rw [hT]
       intro w hw
-      exact mem_subgroupOf.mpr (mem_sup_left (mem_subgroupOf.mp hw))
+      exact mem_subgroupOf.mpr (Subgroup.mem_sup_left (mem_subgroupOf.mp hw))
     have heq := T.maximal_isPGroup.eq_of_ge hPp hle
     have hzP : (⟨z, hzN⟩ : normalizer (E : Set D)) ∈
         (S ⊔ zpowers (z : D)).subgroupOf (normalizer (E : Set D)) :=
-      mem_subgroupOf.mpr (mem_sup_right (mem_zpowers _))
+      mem_subgroupOf.mpr (Subgroup.mem_sup_right (mem_zpowers _))
     rw [heq, hT, mem_subgroupOf] at hzP
     exact hzS' hzP
   refine ⟨hwc, fun h => ?_, hstrong⟩

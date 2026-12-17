@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Th2P815R4aGamma
 public import CFSG.GH74.GLS.C3.Layer1.Th2Tstar
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Equiv
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -17,12 +19,12 @@ theorem r4a_T_fixedK [Finite G] {x y : G} {K T S M B : Subgroup G}
     ∀ g ∈ T, g ∈ normalizer (K : Set G) → g ∈ M := by
   intro g hgT hgK
   have hP : g ∈ normalizer (((T ⊓ K) : Subgroup G) : Set G) :=
-    CFSG.GH74.GLS.Th2SigHalf.mem_normalizer_inf (Subgroup.le_normalizer hgT) hgK
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hgT) hgK
   have hQ : g ∈ normalizer (((T ⊓ CxK x K) : Subgroup G) : Set G) :=
-    CFSG.GH74.GLS.Th2SigHalf.mem_normalizer_inf (Subgroup.le_normalizer hgT)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hgT)
       (NxK_le_normalizer_CxK x K ⟨h2.std.T_le_C hgT, hgK⟩)
   have hR : g ∈ normalizer (((T ⊓ K) ⊔ (T ⊓ CxK x K) : Subgroup G) : Set G) :=
-    Th2.mem_normalizer_sup hP hQ
+    mem_normalizer_sup_of_mem hP hQ
   have hX : g ∈ normalizer ((Th2Row.Tstar .r4a x K T S : Subgroup G) : Set G) :=
     Th2Tstar.mem_normalizer_biSup_isSn (n := 4)
       (T := ((T ⊓ K) ⊔ (T ⊓ CxK x K) : Subgroup G)) hR
@@ -49,7 +51,7 @@ theorem r4a_T_moved [Finite G] {x y : G} {K T S M B : Subgroup G}
   let X : Subgroup G := Th2Row.Tstar .r4a x K T S
   have hstd := h2.std
   have hgC : g ∈ centralizer ({x} : Set G) := hstd.T_le_C hgT
-  have hTeq : cj g T = T := Th2Tstar.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hgT)
+  have hTeq : cj g T = T := map_conj_eq_self (Subgroup.le_normalizer hgT)
   have hgx : g * x * g⁻¹ = x := by
     have hcomm : g * x = x * g := mem_centralizer_singleton_iff.1 hgC
     calc g * x * g⁻¹ = (x * g) * g⁻¹ := by rw [hcomm]

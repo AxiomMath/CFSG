@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.U3S1348R
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6Inputs13_3
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1342
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3S1348I
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -35,9 +37,9 @@ theorem s134_two_three_F4 (h139 : A6.Stmt13_3_9_F4) (S : A6.Setting134 G T L V)
     have hodd : Odd (orderOf x) := by
       have := Nat.Coprime.coprime_dvd_right (show 2 ∣ 6 by norm_num) hx.2
       exact Nat.coprime_two_right.1 this
-    exact mem_oTwoRes_of_odd (subset_closure hx) hodd (pow_orderOf_eq_one x)
+    exact A6.mem_oTwoRes_of_odd (subset_closure hx) hodd (pow_orderOf_eq_one x)
   have hHY : H ≤ normalizer (Y : Set G) := by
-    refine A5.le_normalizer_of_forall_conj_mem fun h hh y hy => ?_
+    refine CFSG.le_normalizer_of_conj fun h hh y hy => ?_
     induction hy using closure_induction with
     | mem x hx =>
       refine subset_closure ⟨mul_mem (mul_mem hh hx.1) (inv_mem hh), ?_⟩
@@ -173,6 +175,6 @@ theorem s134_HM_eq_F4 (h1222 : Stmt12_2_2_F4) (h1332 : Stmt13_3_2_F4) (h1228 : S
   have ht' : (t : G) ∈ T := mem_subgroupOf.1 ht
   have e : x = (t : G) * ((t : G)⁻¹ * x) := by group
   rw [e]
-  exact mul_mem (mem_sup_right ht') (mem_sup_left h1)
+  exact mul_mem (Subgroup.mem_sup_right ht') (Subgroup.mem_sup_left h1)
 
 end CFSG.Quasithin.H13.U3

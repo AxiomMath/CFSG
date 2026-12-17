@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointCover
 import CFSG.LocalAnalysis.PreuniquenessRankFour.RankTwo
 import CFSG.RankThree.PartOne.S9.Planes.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -224,7 +225,7 @@ theorem exists_elemAbelian_normalizing_involClosure_p {p : ℕ} [Fact p.Prime] (
     exact h9.trans (Subgroup.card_range_dvd φD)
   have hxY₁ : x ∈ normalizer (Y₁ : Set G) := mem_normalizer_involClosure hxY
   have hxD : x ∈ normalizer (D : Set G) :=
-    le_normalizer_inf' (A := zpowers x) (zpowers_le.mpr hxRn)
+    le_normalizer_inf' (X := zpowers x) (zpowers_le.mpr hxRn)
       (zpowers_le.mpr (Subgroup.le_normalizer hxY₁)) (mem_zpowers x)
   set Dp : Subgroup G := D ⊔ zpowers x with hDp
   have hDDp : D ≤ Dp := le_sup_left
@@ -289,7 +290,7 @@ theorem exists_elemAbelian_normalizing_involClosure_p {p : ℕ} [Fact p.Prime] (
   refine ⟨D₃ ⊔ zpowers x, sup_le (hD₃D.trans inf_le_right) (zpowers_le.mpr hxY₁),
     sup_le_sup_right (hD₃D.trans hDR) _,
     CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting p hD₃el
-      (isElemAbelian_zpowers' hxp) hcommE, ?_⟩
+      (GLTheoremA.idiag_elemAbelian_zpowers hxp) hcommE, ?_⟩
   rw [CFSG.RankThree.PartOne.Planes.card_sup_zpowers hpr D₃ hxp hxnD₃
     (fun e he => (hxD₃ e he).symm)]
   calc p ^ 3 = p ^ 2 * p := by ring

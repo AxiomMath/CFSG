@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5y
 public import CFSG.Quasithin.Vol2.Ch10SecG31J
 public import CFSG.Quasithin.Vol2.Ch10SecG31K
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -14,11 +15,6 @@ variable {V : Type} [CommGroup V]
 
 @[expose] def orbitOn (A : Subgroup (MulAut V)) (X : Subgroup V) : Set (Subgroup V) :=
   {Y | ∃ g ∈ A, X.map (g : MulAut V).toMonoidHom = Y}
-
-theorem map_map_mulAut (X : Subgroup V) (g h : MulAut V) :
-    (X.map g.toMonoidHom).map h.toMonoidHom = X.map (h * g).toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
 
 theorem mem_orbitOn_self (A : Subgroup (MulAut V)) (X : Subgroup V) : X ∈ orbitOn A X :=
   ⟨1, A.one_mem, by
@@ -46,9 +42,6 @@ theorem orbitOn_eq {A : Subgroup (MulAut V)} {X Y : Subgroup V} (h : Y ∈ orbit
 
 theorem orbitOn_mono {A B : Subgroup (MulAut V)} (hAB : A ≤ B) {X : Subgroup V} :
     orbitOn A X ⊆ orbitOn B X := fun _ ⟨g, hg, he⟩ => ⟨g, hAB hg, he⟩
-
-theorem g31G_le (Gm : Subgroup (MulAut V)) (Δ : Set (Subgroup V)) : g31G Gm Δ ≤ Gm :=
-  iSup₂_le fun _ _ => (Subgroup.closure_le _).mpr fun _ hg => hg.1
 
 theorem exists_orbit_partition [Finite V] (Gm : Subgroup (MulAut V)) (X₀ : Subgroup V) :
     ∃ (s : ℕ) (hs : 0 < s) (Δ : Fin s → Set (Subgroup V)), X₀ ∈ Δ ⟨0, hs⟩ ∧

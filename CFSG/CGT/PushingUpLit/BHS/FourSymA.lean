@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.BHS.FourFourC
 public import CFSG.CGT.PushingUpLit.BHS.FourFourB
 public import CFSG.CGT.PushingUpLit.BHS.FourOne
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -189,17 +191,6 @@ section Link
 
 variable {V : Type} [CommGroup V] [Finite V]
 
-theorem eq_one_or_of_mem_zpowers {G : Type*} [Group G] {u z : G} (hu : u * u = 1)
-    (hz : z ∈ Subgroup.zpowers u) : z = 1 ∨ z = u := by
-  obtain ⟨k, rfl⟩ := hz
-  have h2 : u ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hu
-  show u ^ k = 1 ∨ u ^ k = u
-  have hk : 2 * (k / 2) + k % 2 = k := by omega
-  rw [← hk, zpow_add, zpow_mul, h2, one_zpow, one_mul]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left; rw [h]; simp
-  · right; rw [h]; simp
-
 theorem eq_zpowers_of_card_two {G : Type*} [Group G] [Finite G] {H : Subgroup G}
     (hH : Nat.card H = 2) {a : G} (ha : a ∈ H) (ha1 : a ≠ 1) : H = Subgroup.zpowers a := by
   have hord : orderOf a = 2 := by
@@ -265,7 +256,7 @@ theorem exists_transv_of_card_two (h : Hyp41 P D) (hV : ∀ v : V, v ^ 2 = 1)
   have hmem : a v * v⁻¹ ∈ commV A :=
     Subgroup.subset_closure ⟨a, ha, v, rfl⟩
   rw [hcu] at hmem
-  rcases eq_one_or_of_mem_zpowers hu2 hmem with h1 | h1
+  rcases mem_zpowers_involution hu2 hmem with h1 | h1
   · left
     calc a v = a v * v⁻¹ * v := by simp
       _ = v := by rw [h1, one_mul]
@@ -289,7 +280,7 @@ theorem Hyp41.rel_of_noncomm (h : Hyp41 P D) (hV : ∀ v : V, v ^ 2 = 1) {A B : 
     have haA' : a ∈ Subgroup.zpowers x := by rw [← hAx]; exact haA
     have hx2 : x * x = 1 := hx.sq
     have hax : a = x := by
-      rcases eq_one_or_of_mem_zpowers hx2 haA' with h1 | h1
+      rcases mem_zpowers_involution hx2 haA' with h1 | h1
       · exfalso
         apply hy.ne_one
         rw [← hay, h1]

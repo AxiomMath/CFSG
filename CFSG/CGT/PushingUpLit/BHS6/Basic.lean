@@ -4,6 +4,8 @@ public import CFSG.CGT.PushingUpLit.BHS.BlockStatements
 public import CFSG.CGT.PushingUpLit.BHS.Prelim
 public import CFSG.CGT.PushingUpLit.SubnormalTwoGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,14 +20,6 @@ variable {Γ : Type} [Group Γ]
 theorem isSylowTwoOf_of_isSylowOf {T G : Subgroup Γ} (h : IsSylowOf 2 T G) : IsSylowTwoOf T G :=
   h
 
-theorem isSylowOf_of_isSylowTwoOf {T G : Subgroup Γ} (h : IsSylowTwoOf T G) : IsSylowOf 2 T G :=
-  h
-
-theorem isSylowTwoOf_of_le_of_le {S M J : Subgroup Γ} (hS : IsSylowTwoOf S J) (hSM : S ≤ M)
-    (hMJ : M ≤ J) : IsSylowTwoOf S M :=
-  ⟨hSM, hS.2.1, fun hd => hS.2.2 (hd.trans (Dvd.intro _ (Subgroup.relIndex_mul_relIndex S M J hSM
-    hMJ)))⟩
-
 section Block
 
 variable {G T E : Subgroup Γ}
@@ -34,10 +28,6 @@ theorem baum_le_normalizer_of_isBTBlock (hE : IsBTBlock G T E) :
     baum T ≤ Subgroup.normalizer (E : Set Γ) := by
   have h := Subgroup.normalizer_commutator_ge_right E (baum T)
   rwa [hE.commutator] at h
-
-theorem le_normalizer_pCoreOf_self (E : Subgroup Γ) :
-    E ≤ Subgroup.normalizer (pCoreOf 2 E : Set Γ) :=
-  CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 E
 
 theorem opResidual_eq_of_isBTBlock [Finite Γ] (hE : IsBTBlock G T E) : opResidual 2 E = E := by
   have hY := SubTwo.noTwoQuotient_of_oResidualTwo hE.residual
@@ -50,7 +40,7 @@ theorem opResidual_eq_of_isBTBlock [Finite Γ] (hE : IsBTBlock G T E) : opResidu
 theorem omegaOneCenterOf_eq_self_of_elemAbelian {X : Subgroup Γ}
     (hc : ∀ x ∈ X, ∀ y ∈ X, x * y = y * x) (h2 : ∀ x ∈ X, x ^ 2 = 1) :
     omegaOneCenterOf X = X := by
-  refine le_antisymm (C1GN.omegaOneCenterOf_le_self X) fun x hx => ?_
+  refine le_antisymm (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le X) fun x hx => ?_
   refine Subgroup.subset_closure ⟨⟨hx, ?_⟩, h2 x hx⟩
   exact Subgroup.mem_centralizer_iff.mpr fun y hy => (hc x hx y hy).symm
 
@@ -69,7 +59,7 @@ theorem thompsonJ_eq_of_baum_le {G T S : Subgroup Γ} (hT : IsSylowTwoOf T G) (h
     (hSG : S ≤ G) (hBS : baum T ≤ S) : thompsonJ S = thompsonJ T := by
   obtain ⟨T', hT', hST'⟩ := B6.exists_isSylowTwoOf_ge hS2 hSG
   obtain ⟨g, -, hgT⟩ := B6.isSylowTwoOf_exists_conj hT hT'
-  have hJT : thompsonJ T ≤ T' := (B6.thompsonJ_le_baum T).trans (hBS.trans hST')
+  have hJT : thompsonJ T ≤ T' := (C5.thompsonJ_le_baum' T).trans (hBS.trans hST')
   have hmax : ∀ A, IsMaxElemAbelian T A → IsMaxElemAbelian T' A := by
     intro A hA
     refine ⟨(B6.le_thompsonJ hA).trans hJT, hA.2.1, fun B hB hBe => ?_⟩
@@ -82,14 +72,8 @@ theorem thompsonJ_eq_of_baum_le {G T S : Subgroup Γ} (hT : IsSylowTwoOf T G) (h
   have hJ2 : thompsonJ T' = thompsonJ T := by
     refine (Subgroup.eq_of_le_of_card_ge hJ1 ?_).symm
     rw [hgT, B6.thompsonJ_conjSub, B6.card_conjSub]
-  have hJS : thompsonJ T' ≤ S := hJ2 ▸ ((B6.thompsonJ_le_baum T).trans hBS)
-  rw [B6.thompsonJ_eq_of_le hJS hST', hJ2]
-
-omit [Finite Γ] in
-theorem le_normalizer_omegaOneCenterOf_thompsonJ (T : Subgroup Γ) :
-    T ≤ Subgroup.normalizer (omegaOneCenterOf (thompsonJ T) : Set Γ) :=
-  (B6.le_normalizer_thompsonJ T).trans
-    (normalizer_le_normalizer_of_map_mulEquiv omegaOneCenterOf_map_mulEquiv (thompsonJ T))
+  have hJS : thompsonJ T' ≤ S := hJ2 ▸ ((C5.thompsonJ_le_baum' T).trans hBS)
+  rw [GammaExtra.thompsonJ_eq_of_le hJS hST', hJ2]
 
 theorem baum_eq_of_isPGroup_of_baum_le {G T S : Subgroup Γ} (hT : IsSylowTwoOf T G)
     (hS2 : IsPGroup 2 S) (hSG : S ≤ G) (hBS : baum T ≤ S) : baum S = baum T := by
@@ -101,7 +85,7 @@ theorem baum_eq_of_isPGroup_of_baum_le {G T S : Subgroup Γ} (hT : IsSylowTwoOf 
   have hbT : baum T = T ⊓ Subgroup.centralizer (Z0 : Set Γ) := rfl
   set G' : Subgroup Γ := G ⊓ Subgroup.normalizer (Z0 : Set Γ) with hG'
   have hTG' : T ≤ G' := le_inf hT.1 (le_normalizer_omegaOneCenterOf_thompsonJ T)
-  have hT' : IsSylowTwoOf T G' := isSylowTwoOf_of_le_of_le hT hTG' inf_le_left
+  have hT' : IsSylowTwoOf T G' := Quasithin.ya7_isSylowTwoOf_restrict hT hTG' inf_le_left
   set N : Subgroup Γ := G' ⊓ Subgroup.centralizer (Z0 : Set Γ) with hN
   have hNG' : N ≤ G' := inf_le_left
   have hG'N : G' ≤ Subgroup.normalizer (N : Set Γ) := fun g hg =>
@@ -148,7 +132,7 @@ theorem opResidual_sup_eq {E D : Subgroup Γ} (hE : opResidual 2 E = E) (hD : Is
   have hk' : d ^ 2 ^ k = 1 := congrArg Subtype.val hk
   have he' : d * e * d⁻¹ ∈ E := (Subgroup.mem_normalizer_iff.mp (hDE hd) e).mp he
   have hdec : d * e = (d * e * d⁻¹) * d := by group
-  obtain ⟨y, hy, h⟩ := SubTwo.exists_pow_mul_eq hDE he' hd (2 ^ k)
+  obtain ⟨y, hy, h⟩ := pow_mul_mem_mul_pow hDE he' hd (2 ^ k)
   refine ⟨k, ?_⟩
   show (d * e) ^ 2 ^ k ∈ E
   rw [hdec, h, hk', mul_one]
@@ -171,7 +155,7 @@ theorem le_normalizer_iSup_conj {E B Q : Subgroup Γ} (hEQ : E ≤ Subgroup.norm
     rw [hqe, conjSub_mul, conjSub_eq_of_mem_normalizer (hQB hq')]
     exact le_iSup (fun e : E => conjSub (e : Γ) B) e
   intro q hq
-  exact mem_normalizer_of_conjSub_le (key q hq) (key q⁻¹ (Q.inv_mem hq))
+  exact FourTwoTools.mem_normalizer_of_conjSub_le (key q hq) (key q⁻¹ (Q.inv_mem hq))
 
 theorem iSup_conj_eq_sup_of_commutator_eq {E B : Subgroup Γ} (hEB : ⁅E, B⁆ = E) :
     (⨆ e : E, conjSub (e : Γ) B : Subgroup Γ) = E ⊔ B := by
@@ -202,40 +186,9 @@ theorem iSup_conj_eq_sup_of_commutator_eq {E B : Subgroup Γ} (hEB : ⁅E, B⁆ 
         simpa using hb
       exact (le_iSup (fun e : E => conjSub (e : Γ) B) 1) this
 
-theorem mem_normalizer_commutator {H K : Subgroup Γ} {g : Γ}
-    (hH : g ∈ Subgroup.normalizer (H : Set Γ)) (hK : g ∈ Subgroup.normalizer (K : Set Γ)) :
-    g ∈ Subgroup.normalizer ((⁅H, K⁆ : Subgroup Γ) : Set Γ) := by
-  have h1 : conjSub g H = H := conjSub_eq_of_mem_normalizer hH
-  have h2 : conjSub g K = K := conjSub_eq_of_mem_normalizer hK
-  have h : conjSub g ⁅H, K⁆ = ⁅H, K⁆ := by
-    unfold conjSub at h1 h2 ⊢
-    rw [Subgroup.map_commutator, h1, h2]
-  exact mem_normalizer_of_conjSub_eq h
-
-theorem commutator_self_eq_bot {W : Subgroup Γ} (hW : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x) :
-    ⁅W, W⁆ = ⊥ := by
-  rw [eq_bot_iff, Subgroup.commutator_le]
-  intro x hx y hy
-  rw [Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm]
-  exact hW x hx y hy
-
 section PGroup
 
 variable [Finite Γ]
-
-theorem eq_bot_of_commutator_eq_self {S W : Subgroup Γ} (hS : IsPGroup 2 S) (hWS : W ≤ S)
-    (h : ⁅W, S⁆ = W) : W = ⊥ := by
-  have hnil : Group.IsNilpotent S := hS.isNilpotent
-  obtain ⟨n, hn⟩ := (Subgroup.isNilpotent_iff_lowerCentralSeries S).mp hnil
-  have key : ∀ k, W ≤ S.lowerCentralSeries k := by
-    intro k
-    induction k with
-    | zero => exact hWS
-    | succ k ih =>
-      rw [Subgroup.lowerCentralSeries_succ, ← h]
-      exact Subgroup.commutator_mono ih le_rfl
-  rw [eq_bot_iff, ← hn]
-  exact key n
 
 theorem commutator_lt_of_isPGroup {W Q : Subgroup Γ} (hW : IsPGroup 2 W) (hQ : IsPGroup 2 Q)
     (hQW : Q ≤ Subgroup.normalizer (W : Set Γ)) (hne : W ≠ ⊥) : ⁅W, Q⁆ < W := by

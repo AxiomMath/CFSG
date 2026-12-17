@@ -229,16 +229,6 @@ theorem exists_conj_entrywise_two_f4_e8 {τ : Tag} (hτ : τ = .F4 ∨ τ = .E8)
     exact ⟨σ, δ, hσo, hδ⟩
 
 
-private theorem isSimpleGroup_adjointGroup_f4_e8 {τ : Tag} (hτ : τ = .F4 ∨ τ = .E8) (K : Type)
-    [Field K] [Finite K] : IsSimpleGroup ↥(adjointGroup τ K) := by
-  have hq : CFSG.IsQuasisimple ↥(adjointGroup τ K) := by
-    rcases hτ with rfl | rfl
-    · exact CFSG.LieType.Steinberg.Adjoint.isQuasisimple_f4 K
-    · exact CFSG.LieType.Steinberg.Adjoint.isQuasisimple_e8 K
-  have hZ : Subgroup.center ↥(adjointGroup τ K) = ⊥ := center_adjointGroup_eq_bot
-  exact CFSG.LieType.Simplicity.isSimpleGroup_of_mulEquiv hq
-    ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
-
 
 theorem exists_fixed_rElement_four_f4_e8 {τ : Tag}
     (hτ : τ = .F4 ∨ τ = .E8) {K : Type} [Field K] [Finite K] (hK : ringChar K ≠ 2)
@@ -387,7 +377,7 @@ theorem exists_fixed_rElement_four_f4_e8 {τ : Tag}
     obtain ⟨y₀, hy₀1, ⟨n, hy₀n⟩, hy₀c⟩ := exists_rElement_commute_four hτ3
       (by rw [hchar]; exact hK) (A := zpowers h₀ ⊔ zpowers (g⁻¹ * h₀ * g))
       (fun v hv => by rw [sq]; exact hAsq v hv) (by rw [hAcard]; norm_num)
-    have hy₀h₀ : y₀ * h₀ = h₀ * y₀ := (hy₀c h₀ (mem_sup_left (mem_zpowers h₀))).eq
+    have hy₀h₀ : y₀ * h₀ = h₀ * y₀ := (hy₀c h₀ (Subgroup.mem_sup_left (mem_zpowers h₀))).eq
     obtain ⟨y', hy'def⟩ : ∃ y', φ.symm y₀ = y' := ⟨_, rfl⟩
     have hy'fix : entrywiseAdjointAut τ σ (y' : ↥(adjointGroup τ K)) = y' :=
       mem_fixedSubgroup.1 y'.2

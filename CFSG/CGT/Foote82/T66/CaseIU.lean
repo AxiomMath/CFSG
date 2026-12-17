@@ -261,7 +261,7 @@ theorem Hyp.normalizer_U_le (h : Hyp G L z v H₁ m ψ) {x : GLV V} (hxG : x ∈
       rw [← this]
       exact hy'
   · exfalso
-    have hc := CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne h.H_isComponentOf_CU hcomp
+    have hc := LocalAnalysis.UniquenessCase.PartTwo.s15_semiBot_commute_of_isComponentOf_ne h.H_isComponentOf_CU hcomp
       (Ne.symm heq)
     have hle : (HH G L v).map (MulAut.conj x).toMonoidHom ≤
         G ⊓ Subgroup.centralizer (HH G L v : Set (GLV V)) := by

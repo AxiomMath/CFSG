@@ -50,7 +50,7 @@ theorem claim1411NonsolvXPointOutR_of_item143Q
           fun V hV2 hVL hAV => le_theta_of_two he hiso hEe hE9 htr hV2 hVL hAV
         obtain ⟨hZq, -⟩ := theta_sup_xA_mem_scriptQ h142All h'
         have hZYq : (inSubgroup (aschbacherSolvableCore 3) La ⊔ xA A) ⊓ Y ∈ scriptQ A (lB A) :=
-          mem_scriptQ_of_le hZq inf_le_left (le_normalizer_inf hZq.1.2.2 hY.2)
+          mem_scriptQ_of_le hZq inf_le_left (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hZq.1.2.2 hY.2)
         have hle : ∀ U ∈ scriptQPiStar A (lB A) Y (piOf 2),
             U ≤ (inSubgroup (aschbacherSolvableCore 3) La ⊔ xA A) ⊓ Y := fun U hU =>
           le_inf (le_theta_sup_xA h142All hbot h' hAa' hL2

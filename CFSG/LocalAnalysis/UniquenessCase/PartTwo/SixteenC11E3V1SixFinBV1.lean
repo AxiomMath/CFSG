@@ -8,9 +8,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Quasithin.G6 Equiv
 
-private theorem s1611e3_sixZ_ne_one : sixZ ≠ (1 : SixE6) := by
-  decide +kernel
-
 private theorem s1611e3_sixRho_ne_swap_mul (σ σ' : Perm (Fin 6)) :
     sixRho σ ≠ sixSwap * sixRho σ' := by
   intro h

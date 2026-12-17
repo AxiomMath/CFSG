@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.IVK.L2.Transport
 public import CFSG.GH74.GLS.IVK.L2.BorelMatrices
 public import CFSG.GH74.GLS.IVK.L2.BorelSylow
 public import CFSG.CharacterTheory.PSL2Table.Classes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -18,15 +20,6 @@ namespace L2Borel
 section Normal
 
 variable {F : Type} [Field F] [Finite F] {K : Type} [Group K] (e : K ≃* L2 F)
-
-theorem two_ne_zero_of_odd_card (h : Odd (Nat.card F)) : (2 : F) ≠ 0 := by
-  have := Fintype.ofFinite F
-  apply Ring.two_ne_zero
-  intro hc
-  have h1 := FiniteField.even_card_iff_char_two.1 hc
-  rw [Nat.card_eq_fintype_card] at h
-  have := Nat.odd_iff.1 h
-  omega
 
 noncomputable def psiEquiv (c : PSL(2, F)) : PSL(2, F) ≃* K :=
   (MulAut.conj c).trans (toPSL e).symm
@@ -70,7 +63,7 @@ open L2Borel
 
 theorem ivk_1_5c : IVK_1_5c := by
   intro F _ _ hF K _ _ e p n hp hcard W x hx
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hF.1
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hF.1
   obtain ⟨c, hc⟩ := exists_psiEquiv_eq e hp hcard W
   set ψ := psiEquiv e c with hψ
   have hN : normalizer ((W : Subgroup K) : Set K) = (borel F).map ψ.toMonoidHom := by
@@ -113,7 +106,7 @@ theorem ivk_1_5d : IVK_1_5d := by
 
 theorem ivk_1_4g : IVK_1_4g := by
   intro F _ _ hF K _ _ e p n hp hcard W W₀ hW₀W hW₀
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hF.1
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hF.1
   obtain ⟨c, hc⟩ := exists_psiEquiv_eq e hp hcard W
   set ψ := psiEquiv e c with hψ
   refine ⟨?_, ?_⟩

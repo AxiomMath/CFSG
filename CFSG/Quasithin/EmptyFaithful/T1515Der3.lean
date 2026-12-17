@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch1Comm
 public import CFSG.Quasithin.Background.B2FactorizationResidual
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -12,15 +13,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 open scoped Pointwise commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem conjByElt_mul1516 (x y : G) (K : Subgroup G) :
-    conjByElt (x * y) K = conjByElt x (conjByElt y K) := by
-  ext z
-  simp only [mem_conjByElt, mul_inv_rev, mul_assoc]
-
-theorem conjByElt_one1516 (K : Subgroup G) : conjByElt 1 K = K := by
-  ext z
-  simp [mem_conjByElt]
 
 theorem conjByElt_injective1516 (x : G) {A B : Subgroup G} (h : conjByElt x A = conjByElt x B) :
     A = B := by
@@ -50,32 +42,22 @@ theorem conjByElt_eq_of_odd1516 {x : G} (hx : Odd (orderOf x)) {S : Set (Subgrou
   have hpow : ∀ m : ℕ, conjByElt (x ^ (2 * m)) K = K := by
     intro m
     induction m with
-    | zero => simpa using conjByElt_one1516 K
+    | zero => simpa using C2Eleven.conjByElt_one K
     | succ m ih =>
       have e : x ^ (2 * (m + 1)) = (x * x) * x ^ (2 * m) := by
         rw [show 2 * (m + 1) = 2 + 2 * m by ring, pow_add, pow_two]
-      rw [e, conjByElt_mul1516, ih, conjByElt_mul1516, h2]
+      rw [e, GoldMLA.conjByElt_mul', ih, GoldMLA.conjByElt_mul', h2]
   obtain ⟨m, hm⟩ := hx
   have h1 : conjByElt (x ^ orderOf x) K = K := by
-    rw [pow_orderOf_eq_one, conjByElt_one1516]
-  rw [hm, pow_succ', conjByElt_mul1516, hpow] at h1
+    rw [pow_orderOf_eq_one, C2Eleven.conjByElt_one]
+  rw [hm, pow_succ', GoldMLA.conjByElt_mul', hpow] at h1
   exact hne h1
-
-theorem mem_normalizer_of_conjByElt_eq1516 {x : G} {K : Subgroup G} (h : conjByElt x K = K) :
-    x ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  have := Iff.of_eq (congrArg (fun L : Subgroup G => x * z * x⁻¹ ∈ L) h)
-  simp only [mem_conjByElt] at this
-  have e : x⁻¹ * (x * z * x⁻¹) * x = z := by group
-  rw [e] at this
-  exact this
 
 theorem odd_mem_normalizer_conjSubgroupsBy1516 {H L : Subgroup G} (hLH : L ≤ H)
     (h : (L.subgroupOf H).Normal ∨ (conjSubgroupsBy H L).ncard = 2) {x : G} (hxH : x ∈ H)
     (hx : Odd (orderOf x)) {K : Subgroup G} (hK : K ∈ conjSubgroupsBy H L) :
     x ∈ Subgroup.normalizer (K : Set G) := by
-  refine mem_normalizer_of_conjByElt_eq1516 ?_
+  refine mem_normalizer_of_conjByElt_eq_aux ?_
   rcases h with hn | hc
   · have hN : H ≤ Subgroup.normalizer (L : Set G) :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hLH).mp hn
@@ -90,7 +72,7 @@ theorem odd_mem_normalizer_conjSubgroupsBy1516 {H L : Subgroup G} (hLH : L ≤ H
     rw [hfix t htH, hfix x hxH]
   · refine conjByElt_eq_of_odd1516 hx hc ?_ hK
     rintro K' ⟨t, htH, rfl⟩
-    exact ⟨x * t, H.mul_mem hxH htH, (conjByElt_mul1516 x t L).symm⟩
+    exact ⟨x * t, H.mul_mem hxH htH, (GoldMLA.conjByElt_mul' x t L).symm⟩
 
 theorem mem_normalizer_conj_of_mem_normalizer_conjByElt1516 {x v : G} {L : Subgroup G}
     (h : x ∈ Subgroup.normalizer ((conjByElt v⁻¹ L : Subgroup G) : Set G)) :
@@ -124,7 +106,7 @@ theorem lemma_15_1_19_seven (h37 : A37ForSQTK) (h38 : A38ForSQTK)
     refine (Subgroup.closure_le _).mpr fun x hx => ?_
     exact odd_mem_normalizer_conjSubgroupsBy1516 hLH hc hx.1.2 hx.2 hK
   have hLmem : L ∈ conjSubgroupsBy (g1_1516 Z₁) L :=
-    ⟨1, Subgroup.one_mem _, (conjByElt_one1516 L).symm⟩
+    ⟨1, Subgroup.one_mem _, (C2Eleven.conjByElt_one L).symm⟩
   have hXL : oTwoUpper (M ⊓ Subgroup.centralizer (Z₁ : Set G)) ≤ Subgroup.normalizer (L : Set G) :=
     hXN L hLmem
   have hV2L : V₂ ≤ Subgroup.normalizer (L : Set G) := by
@@ -148,11 +130,11 @@ theorem lemma_15_1_19_seven (h37 : A37ForSQTK) (h38 : A38ForSQTK)
   have hz1 : (a : G) ≠ 1 := fun h => ha (Subtype.ext h)
   have hlez : (a : G) ∈ Z₁ ⊔ V₂ := hS.z_le hzZ
   have hLMc : Subgroup.centralizer ({(a : G)} : Set G) ≤ Mc :=
-    centralizer_singleton_le_mc_of_mem_omegaOneCenter hq hzZ hz1
+    S14110.centralizer_singleton_le_mc hq hzZ hz1
   intro l hl
   refine ⟨hLH hl, hLMc ?_⟩
   have hlC : l ∈ Subgroup.centralizer ((Z₁ ⊔ V₂ : Subgroup G) : Set G) :=
-    mem_centralizer_sup1516 (hLH hl) (hLV hl)
+    mem_centralizer_sup (hLH hl) (hLV hl)
   rw [Subgroup.mem_centralizer_iff]
   intro g hg
   rw [Set.mem_singleton_iff.mp hg]

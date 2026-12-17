@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SixSRoot
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -56,7 +60,7 @@ theorem pointRadOn_le_centralizer_wZero_sixS {a b : Fin 6} (hab : a ≠ b) (hca 
   set W₀ : Subgroup G := W₁ ⊓ centralizer ({rootTorusSixG e hab} : Set G) with hW₀
   have hW₀2 : ∀ w ∈ W₀, w * w = 1 := fun w hw => hW₁2 w hw.1
   have hxt0 : rootTorusSixG e hab * t = t * rootTorusSixG e hab := hLt _ (e.symm _).2
-  have htW₀ : t ∈ normalizer (W₀ : Set G) := mem_normalizer_inf_centralizer htW₁ hxt0.symm
+  have htW₀ : t ∈ normalizer (W₀ : Set G) := h1b_mem_normalizer_inf_centralizer htW₁ hxt0.symm
   have hSc : ∀ j ∈ S, j ≠ c := fun j hj h => by rw [← hS, h] at hj; simp at hj
   have hSa : a ∉ S := fun h => by rw [← hS] at h; simp at h
   have hSb : b ∉ S := fun h => by rw [← hS] at h; simp at h
@@ -80,7 +84,7 @@ theorem pointRadOn_le_centralizer_wZero_sixS {a b : Fin 6} (hab : a ≠ b) (hca 
     have hdS : d ∈ S := by
       by_contra h
       exact hd (hs d h)
-    have hsd : s d = 1 := (eq_zero_or_eq_one_of_natCard_eq_two hK (s d)).resolve_left hd
+    have hsd : s d = 1 := (CFSG.eq_zero_or_eq_one_of_card_eq_two hK (s d)).resolve_left hd
     have had : a ≠ d := fun h => hSa (h ▸ hdS)
     have hcd : c ≠ d := fun h => hSc d hdS h.symm
     set x : G := ((e.symm (LinearFlag.proj 6 K (pointRadElem a s)) : L) : G) with hx
@@ -141,7 +145,7 @@ theorem pointRadOn_le_centralizer_wZero_sixS {a b : Fin 6} (hab : a ≠ b) (hca 
       have h2 : LinearFlag.proj 6 K (pointRadElem a s) * LinearFlag.proj 6 K (pointRadElem c w) *
           (LinearFlag.proj 6 K (pointRadElem a s))⁻¹ * (LinearFlag.proj 6 K (pointRadElem c w))⁻¹ =
           LinearFlag.proj 6 K (pointRadElem c (w a • (-s))) := by
-        rw [h1, ← map_inv, ← map_mul, pointRadElem_inv_sixS, pointRadElem_mul]
+        rw [h1, ← map_inv, ← map_mul, pointRadElem_inv, pointRadElem_mul]
         congr 2
         abel
       have h3 : x * ((e.symm (LinearFlag.proj 6 K (pointRadElem c w)) : L) : G) * x⁻¹ *
@@ -166,15 +170,15 @@ theorem pointRadOn_le_centralizer_wZero_sixS {a b : Fin 6} (hab : a ≠ b) (hca 
   have hstep2 : ∀ s : Fin 6 → K, (∀ j ∉ S, s j = 0) →
       ((e.symm (LinearFlag.proj 6 K (pointRadElem b s)) : L) : G) ∈ centralizer (W₀ : Set G) := by
     intro s hs
-    have h1 := commutator_mem_centralizer hxba (hstep1 s hs)
+    have h1 := i224_comm_mem_centralizer_left hxba (hstep1 s hs)
     rwa [← Subgroup.coe_inv, ← Subgroup.coe_inv, ← Subgroup.coe_mul, ← Subgroup.coe_mul,
       ← Subgroup.coe_mul, ← map_inv, ← map_inv, ← map_mul, ← map_mul, ← map_mul,
       xab_commutator_proj_pointRadElem_sixS hab' (hs b hSb) (hs a hSa)] at h1
   have hstep3 : ∀ s : Fin 6 → K, (∀ j ∉ S, s j = 0) →
       ((e.symm (LinearFlag.proj 6 K (pointRadElem a s)) : L) : G) ∈ centralizer (W₀ : Set G) := by
     intro s hs
-    have h1 := commutator_mem_centralizer hxab
-      (centralizer_le_normalizer_of_le le_rfl (hstep2 s hs))
+    have h1 := i224_comm_mem_centralizer_left hxab
+      (Goldschmidt75.centralizer_le_normalizer_of_le le_rfl (hstep2 s hs))
     rwa [← Subgroup.coe_inv, ← Subgroup.coe_inv, ← Subgroup.coe_mul, ← Subgroup.coe_mul,
       ← Subgroup.coe_mul, ← map_inv, ← map_inv, ← map_mul, ← map_mul, ← map_mul,
       xab_commutator_proj_pointRadElem_sixS hab (hs a hSa) (hs b hSb)] at h1
@@ -198,7 +202,7 @@ theorem pointRadOn_le_centralizer_wZero_sixS {a b : Fin 6} (hab : a ≠ b) (hca 
         exact hr j (by simp [hjb, hj])
     have hfirst : ((e.symm (LinearFlag.proj 6 K (pointRadElem a (r b • Pi.single b (1 : K))))
         : L) : G) ∈ centralizer (W₀ : Set G) := by
-      rcases eq_zero_or_eq_one_of_natCard_eq_two hK (r b) with h0 | h1
+      rcases CFSG.eq_zero_or_eq_one_of_card_eq_two hK (r b) with h0 | h1
       · rw [h0, zero_smul, pointRadElem_zero, map_one, map_one]
         exact one_mem _
       · rw [h1, one_smul, proj_pointRadElem_single_eq_xab_sixS hab]

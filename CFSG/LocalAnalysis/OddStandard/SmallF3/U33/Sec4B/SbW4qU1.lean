@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbW4qU0
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbK18Syl
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ADefs
 
 public section
 
@@ -49,7 +50,7 @@ theorem w4q_tU
   have hS : ctxU t tau x₁ x₂ lam ⊓ centralizer ({t} : Set G) = S := by
     simpa only [invCent] using w4q_S_eq hc
   have hcard : (conjIn (ctxU t tau x₁ x₂ lam) t).ncard = 4 := by
-    have h := card_eq_ncard_conjIn_mul (ctxU t tau x₁ x₂ lam) t
+    have h := L34Z.card_eq_ncard_conjIn_mul (ctxU t tau x₁ x₂ lam) t
     rw [w4q_card_U hc, hS, w4q_card_S hc] at h
     norm_num at h
     omega

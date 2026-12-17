@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGPsiDiagInnerAdj
 public import CFSG.LieType.Chevalley.EvenF4OuterInvolutionsCanonical
 public import CFSG.LieType.Chevalley.AdjointCenter
 public import CFSG.LieType.Ree.LargeReeFixedGroupOddCore
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -54,11 +55,6 @@ theorem ggF4_two_pow_le_two_of_dvd {f k : ℕ} (hf : Odd f) (hk : 2 ^ k ∣ 2 * 
   have h4 : 4 ∣ 2 * f := (pow_dvd_pow 2 hk2).trans hk
   obtain ⟨j, rfl⟩ := hf
   omega
-
-theorem ggF4_card_multiplicative_zmod (n : ℕ) [NeZero n] :
-    Nat.card (Multiplicative (ZMod n)) = n := by
-  rw [Nat.card_congr (Multiplicative.toAdd : Multiplicative (ZMod n) ≃ ZMod n)]
-  exact Nat.card_zmod n
 
 section Aut
 
@@ -123,7 +119,7 @@ theorem ggF4_aut_structure {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.pr
     have hdvd : Nat.card Q ∣ 2 * f := by
       have h1 := Subgroup.card_subgroup_dvd_card (ρ.comp Q.subtype).range
       rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv,
-        ggF4_card_multiplicative_zmod] at h1
+        f2_card_mult_zmod] at h1
       exact h1
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨k, hk⟩ := hQ.exists_card_eq
@@ -200,12 +196,6 @@ section Ree
 variable
     {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime]
 
-theorem ggF4_finiteReeFixedGroup_eq (m : ℕ) :
-    ReeTag.F4.finiteReeFixedGroup K m = reeFixed ReeTag.F4 K m := by
-  apply Subgroup.map_injective (adjointGroup ReeTag.F4.tag K).subtype_injective
-  rw [← reeFixedGroup_eq_map_reeFixed, ← ReeTag.reeGamma_eq_reeFixedGroup]
-  rfl
-
 theorem ggF4_ree_eq_bot_of_normal (m : ℕ) (M : Subgroup (reeFixed ReeTag.F4 K m)) (hM : M.Normal)
     (h2 : IsPGroup 2 M) : M = ⊥ := by
   by_contra hne
@@ -247,7 +237,7 @@ theorem ggF4_exists_ree_conj {m : ℕ} (hK : Nat.card K = 2 ^ (2 * m + 1)) {G : 
     even_F4_all_outer_involutions_canonical (by omega) K hK α hα2 hαo
   have hR : (α.toMonoidHom.eqLocus (MonoidHom.id _)).map ψ'.toMonoidHom =
       reeFixed ReeTag.F4 K m := by
-    rw [hfix, (hodd m rfl).1, ← ggF4_finiteReeFixedGroup_eq m]
+    rw [hfix, (hodd m rfl).1, ← ComponentClassification.RankTwoExcHypII.finiteReeFixedGroup_eq_reeFixed m]
     rfl
   obtain ⟨h₀, hh₀⟩ := (hodd m rfl).2
   refine ⟨h₀⁻¹, ?_⟩

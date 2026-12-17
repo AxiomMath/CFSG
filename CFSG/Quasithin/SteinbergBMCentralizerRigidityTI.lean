@@ -10,11 +10,6 @@ open Subgroup
 
 variable {E : Type*} [Group E]
 
-private theorem mem_conjugate_iff_conj_mem {H : Subgroup E} {g x : E} :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  unfold CFSG.conjugate
-  rw [mem_map_equiv, MulAut.conj_symm_apply, inv_inv]
-
 theorem centralizer_rigidity_implies_TI {M U : Subgroup E}
     (hM : normalizer (M : Set E) = M) (hUM : U ≤ M) (hUn : (U.subgroupOf M).Normal)
     (hC : ∀ u ∈ U, u ≠ 1 → centralizer ({u} : Set E) ≤ M)
@@ -27,7 +22,7 @@ theorem centralizer_rigidity_implies_TI {M U : Subgroup E}
   right
   obtain ⟨⟨u, huU, hug⟩, hu1'⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hI
   have hu1 : u ≠ 1 := fun h => hu1' (Subtype.ext h)
-  replace hug : g * u * g⁻¹ ∈ U := mem_conjugate_iff_conj_mem.mp hug
+  replace hug : g * u * g⁻¹ ∈ U := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hug
   have hv1 : g * u * g⁻¹ ≠ 1 := by
     intro h
     apply hu1
@@ -36,7 +31,7 @@ theorem centralizer_rigidity_implies_TI {M U : Subgroup E}
   have hCu : M ⊓ centralizer ({u} : Set E) ≤ CFSG.conjugate M g := by
     intro c hc'
     have hc : c * u = u * c := mem_centralizer_singleton_iff.mp (mem_inf.mp hc').2
-    rw [mem_conjugate_iff_conj_mem]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
     apply hC _ hug hv1
     rw [mem_centralizer_singleton_iff]
     calc g * c * g⁻¹ * (g * u * g⁻¹) = g * (c * u) * g⁻¹ := by group
@@ -46,9 +41,9 @@ theorem centralizer_rigidity_implies_TI {M U : Subgroup E}
   have hgM : g ∈ M := by
     rw [← hM, mem_normalizer_iff]
     intro x
-    rw [← mem_conjugate_iff_conj_mem, hMg]
+    rw [← GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, hMg]
   ext x
-  rw [mem_conjugate_iff_conj_mem]
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
   constructor
   · intro hx
     have h := hUn.conj_mem ⟨_, hUM hx⟩ hx ⟨g⁻¹, M.inv_mem hgM⟩

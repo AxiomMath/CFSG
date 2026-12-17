@@ -30,14 +30,7 @@ import CFSG.LieType.Chevalley.C2E6FourthResidueMinusEight
 import CFSG.LieType.Chevalley.E6GraphHighestRootNormalizer
 import CFSG.LieType.Chevalley.SimplyLacedFieldTwoCover
 import CFSG.LieType.Chevalley.TwistedE6FieldTwoRelativeData
-import CFSG.LieType.Steinberg.Classical.SpinFrame
 import CFSG.LieType.Steinberg.Families
-import CFSG.LieType.Universal.Spin.Generation
-import CFSG.LieType.Universal.Spin.OddCT
-import CFSG.LieType.Universal.Spin.PlusCT
-import CFSG.LieType.Universal.Spin.Structure
-import CFSG.LieType.Universal.SpinOmega
-import CFSG.LieType.Universal.Unitary
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBDerivedNormalSectionBound
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointActionModels
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataModelWitness
@@ -53,12 +46,14 @@ import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 import CFSG.LocalAnalysis.SectionRank.SporadicCover
 import CFSG.Monster.B.Geometry.CoxeterWords
-import CFSG.Sporadic.M23.M23Group
 import CFSG.Sporadic.Th.F2Spec
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 import Certificates.Certificate1953
 import Certificates.Certificate1954
 import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.LieType.Universal.Spin.Structure.Entries
+import CFSG.LieType.Universal.Spin.Structure.Levels
+import CFSG.LieType.Universal.Spin.Structure.Spinor
 
 public section
 
@@ -75,7 +70,7 @@ theorem single_lab_apply (l k : Fin 78) :
   rw [Finsupp.single_apply]
   by_cases h : l = k
   · subst h; simp
-  · have h1 : lab l ≠ lab k := fun e => h (CFSG.Monster.B.E6.StdF4.lab_bijective.1 e)
+  · have h1 : lab k ≠ lab l := fun e => h (CFSG.Monster.B.E6.StdF4.lab_bijective.1 e).symm
     have h2 : (l : ℕ) ≠ k := fun e => h (Fin.ext e)
     simp [h1, h2]
 
@@ -83,12 +78,8 @@ theorem toMat_ofFn (f : ℕ → Native.Vec) (k l : Fin 78) :
     toMat ((List.range 78).toArray.map f) k l = vecOf (f l) k := by
   simp [toMat, Array.getD_eq_getD_getElem?]
 
-theorem certRoot_neg_simple :
-    ∀ i : Fin Tag.E6.rank, e6Certificate.root (6 + 2 * i) = -Pi.single i 1 := by
-  decide
-
 theorem twelve_add_lt (i : Fin Tag.E6.rank) : 12 + 2 * (i : ℕ) < 78 := by
-  have := CFSG.Monster.B.E6.StdF4.val_lt_six i
+  have := Monster.B.Classical.E6Adjoint.lt_six i
   omega
 
 theorem rootVec_neg_single (i : Fin Tag.E6.rank) :
@@ -96,7 +87,7 @@ theorem rootVec_neg_single (i : Fin Tag.E6.rank) :
   rw [CFSG.Monster.B.Classical.E6Adjoint.rootVec_eq_single (isRoot_neg_single Tag.E6 i),
     lab_of_ge (by simp only [not_lt]; omega)]
   congr 3
-  rw [show (12 + 2 * (i : ℕ)) - 6 = 6 + 2 * i by omega, certRoot_neg_simple]
+  rw [show (12 + 2 * (i : ℕ)) - 6 = 6 + 2 * i by omega, AGLEmbedding.E6Two.certRoot_neg_simple]
 
 section SLP
 
@@ -180,11 +171,6 @@ end SLP
 
 open C2E6Std
 
-theorem mem_orbitField_of_card_two {a : Fin TwistTag.E6.foldedTag.rank}
-    (ha : (TwistTag.E6.orbit a).card = 2) (c : K) : c ∈ orbitField TwistTag.E6 K barHom a := by
-  rw [mem_orbitField, ha, pow_two, RingHom.coe_mul, Function.comp_apply]
-  exact bar_bar c
-
 noncomputable def xL
     (a : Fin TwistTag.E6.foldedTag.rank) (c : orbitField TwistTag.E6 K barHom a) :
     ModGL Tag.E6 K :=
@@ -203,7 +189,7 @@ private theorem card_orbit_one : (TwistTag.E6.orbit (fa 1)).card = 2 := by decid
 
 noncomputable def pc (a : Fin TwistTag.E6.foldedTag.rank) (ha : (TwistTag.E6.orbit a).card = 2)
     (c : K) : orbitField TwistTag.E6 K barHom a :=
-  ⟨c, mem_orbitField_of_card_two ha c⟩
+  ⟨c, EvenSmallLie.TwoE6.mem_orbitField_of_card_two ha c⟩
 
 theorem xL_mem
     (a : Fin TwistTag.E6.foldedTag.rank) (c : orbitField TwistTag.E6 K barHom a) :
@@ -215,14 +201,12 @@ theorem nL_mem
     (a : Fin TwistTag.E6.foldedTag.rank) : nL a ∈ stdGroup :=
   canonicalRep_mem_graphFixedRootGroup (TwistTag.E6.orbitReflection_mem a)
 
-private theorem ofBits_one : ofBits true false = (1 : K) := ofBits_true_false
-
 theorem card_orbit_two : (TwistTag.E6.orbit (fa 2)).card = 1 := by decide
 
 theorem card_orbit_three : (TwistTag.E6.orbit (fa 3)).card = 1 := by decide
 
 private theorem c_one {a : Fin TwistTag.E6.foldedTag.rank} :
-    ((1 : orbitField TwistTag.E6 K barHom a) : K) = ofBits true false := ofBits_one.symm
+    ((1 : orbitField TwistTag.E6 K barHom a) : K) = ofBits true false := ofBits_true_false.symm
 
 private theorem prod_two {M : Type*} [Monoid M] (x y : M) : [x, y].prod = x * y := by
   simp
@@ -242,8 +226,6 @@ private theorem orbitWord_fa2 : TwistTag.E6.orbitWord (fa 2) =
 private theorem orbitWord_fa3 : TwistTag.E6.orbitWord (fa 3) =
     ([⟨1, by decide⟩] : List (Fin TwistTag.E6.tag.rank)) := by decide
 
-theorem barHom_surjective : Function.Surjective barHom := fun c => ⟨bar c, bar_bar c⟩
-
 theorem stdGroup_le_of
     {H : Subgroup (ModGL Tag.E6 K)} (hx : ∀ a c, xL a c ∈ H)
     (hn : ∀ a, nL a ∈ H) : stdGroup ≤ H := by
@@ -253,7 +235,7 @@ theorem stdGroup_le_of
     rintro _ ⟨a, rfl⟩
     exact hn a
   change graphFixedRootGroup TwistTag.E6 K barHom ≤ H
-  rw [graphFixedRootGroup_eq_closure barHom barHom_surjective]
+  rw [graphFixedRootGroup_eq_closure barHom CFSG.LieType.Chevalley.C2E6Std.barHom_surjective]
   refine (Subgroup.closure_le H).2 ?_
   rintro _ ⟨w, hw, a, c, rfl⟩
   have hnw : canonicalRep (coxeterSystem TwistTag.E6.tag) K w ∈ H := hW hw
@@ -282,11 +264,6 @@ theorem exists_fa (a : Fin TwistTag.E6.foldedTag.rank) : ∃ i, fa i = a :=
 @[expose] def matB : Matrix (Fin 78) (Fin 78) K := toMat nativeAB.2
 
 open CFSG.Sporadic.Bridge CFSG.Sporadic.Bridge.TwoGen
-
-private theorem wordProd_cons {G : Type*} [Group G] (x : ℕ → G) (l : ℕ × Bool)
-    (v : List (ℕ × Bool)) :
-    wordProd x (l :: v) = (if l.2 then x l.1 else (x l.1)⁻¹) * wordProd x v := by
-  simp [wordProd]
 
 theorem nonempty_mulEquiv_stdGroup_of_lieModel
     {X : Type} [Group X]

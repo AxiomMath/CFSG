@@ -4,6 +4,10 @@ public import CFSG.Certificates.Kernel.J4.ModelsSound
 public import CFSG.Certificates.Kernel.J4.MLevelBits
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -17,12 +21,6 @@ open scoped Matrix
 
 set_option exponentiation.threshold 300
 
-theorem brec_true {a b c : Bool} (h : Bool.rec (motive := fun _ => Bool) a b c = true) :
-    (c = true ∧ b = true) ∨ (c = false ∧ a = true) := by
-  cases c
-  · exact Or.inr ⟨rfl, h⟩
-  · exact Or.inl ⟨rfl, h⟩
-
 theorem brec4 {X Y : St4} {b : Bool} (h : Y = Bool.rec (motive := fun _ => St4) bad4 X b) :
     Y = bad4 ∨ (b = true ∧ Y = X) := by
   cases b
@@ -35,16 +33,10 @@ theorem brecN {X Y : ℕ} {b : Bool} (h : Y = Bool.rec (motive := fun _ => ℕ) 
   · exact Or.inl h
   · exact Or.inr ⟨rfl, h⟩
 
-theorem strictT_eq {α : Type} (y : ℕ) (k : ℕ → α) : strictT y k = k y := by
-  cases y <;> rfl
-
-theorem letB_eq (v : ℕ) (k : ℕ → Bool) : letB v k = k v := by
-  cases v <;> rfl
-
 theorem refS_spec {K S g c : ℕ} (h : refS K S g c = true) :
     (S ≠ 1 ∧ g < K) ∨ (S = 1 ∧ g = K ∧ Nat.land c 1 = 0) := by
-  rcases brec_true h with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · obtain ⟨h3, h4⟩ := andB_eq_true.1 h2
+  rcases chkR_brec h with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · obtain ⟨h3, h4⟩ := Certificates.J4Chain.andB_iff.1 h2
     exact Or.inr ⟨beq_eq_true.1 h1, beq_eq_true.1 h3, beq_eq_true.1 h4⟩
   · exact Or.inl ⟨Nat.ne_of_beq_eq_false h1, blt_eq_true.1 h2⟩
 
@@ -53,16 +45,14 @@ theorem mul12_zero (X : ℕ) : mul12 0 X = 0 :=
 
 theorem ident12_ne_zero : ident12 ≠ 0 := by decide
 
-theorem lor_zero' (f : ℕ) : Nat.lor f 0 = f := Nat.or_zero f
-
 theorem fD_lt (F : ℕ) : fD F < 65536 := by
   change Nat.land _ 65535 < 65536
-  rw [land65535]
+  rw [land_65535]
   omega
 
 theorem fDp_lt (F : ℕ) : fDp F < 65536 := by
   change Nat.land _ 65535 < 65536
-  rw [land65535]
+  rw [land_65535]
   omega
 
 theorem setD_gen (d : ℕ) {D' : ℕ} (hD' : D' < 65536) : setD d D' / 65536 = d / 65536 := by

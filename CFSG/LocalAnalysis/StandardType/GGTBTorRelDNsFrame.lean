@@ -162,11 +162,6 @@ theorem exists_relFrame (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
     exact ⟨fun j => U (φ j), e', u, c, t, f, f', hcoh, by rw [hsup]; exact hf,
       by rw [hsup]; exact hf', hQf, hQf', hpol⟩
 
-theorem finrank_qPlusForm {K : Type} [Field K] (ℓ : ℕ) :
-    Module.finrank K (Fin ℓ ⊕ Fin ℓ → K) = 2 * ℓ := by
-  rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_fin]
-  ring
-
 theorem finrank_qMinusForm {K : Type} [Field K] (m : ℕ) :
     Module.finrank K (CFSG.Assembly.LargeEvenMinusIdx m → K) = 2 * (m + 1) := by
   rw [Module.finrank_fintype_fun_eq_card]

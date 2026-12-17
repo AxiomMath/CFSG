@@ -152,10 +152,10 @@ theorem chain_twin_five (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
       (R0.map (spinAction (quadPlus 5 (GaloisField p f)))) := (cq.commutes_iff hRM).mpr hM0
   have cM1 : Commutes (R1.map (spinAction (quadPlus 5 (GaloisField p f))))
       (RM.map (spinAction (quadPlus 5 (GaloisField p f)))) :=
-    (cq.commutes_iff hR1).mpr (commutes_symm hM1)
+    (cq.commutes_iff hR1).mpr (Generic.Commutes.symm hM1)
   have cM2 : Commutes (Rtw.map (spinAction (quadPlus 5 (GaloisField p f))))
       (RM.map (spinAction (quadPlus 5 (GaloisField p f)))) :=
-    (cq.commutes_iff hRtw).mpr (commutes_symm hM2)
+    (cq.commutes_iff hRtw).mpr (Generic.Commutes.symm hM2)
   have o12 : ∀ x ∈ negSpace i1, ∀ y ∈ negSpace i2,
       polar (quadPlus 5 (GaloisField p f)) x y = 0 := by
     rcases orth_or_twin hodd hi1 hi2 c12 with h | h
@@ -256,7 +256,7 @@ theorem toralNormalD_of_nodes_five {G : Type} [Group G] [Finite G] {Ω : Set (Su
     exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by fr_idx)) (by fr_idx)
   have hmemz : ∀ a (h : a < 5), 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} :=
     fun a h ha => mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem
-      (commutes_symm (hKJ a h ha))
+      (Generic.Commutes.symm (hKJ a h ha))
   have hnb : ∀ a (h : a < 5), 2 ≤ a →
       ∃ b, ∃ hb : b < 5, 2 ≤ b ∧ DNodes.Adj (⟨a, h⟩ : Fin 5) ⟨b, hb⟩ := by
     intro a h ha
@@ -320,7 +320,7 @@ theorem toralNormalD_of_nodes_five {G : Type} [Group G] [Finite G] {Ω : Set (Su
     exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by fr_idx)) (by fr_idx)
   have hMβ : Commutes β M := by
     rw [← h1]
-    exact commutes_symm (nd.commK _)
+    exact Generic.Commutes.symm (nd.commK _)
   have hstab2 : (locImg Ω z (nd.J ⟨2, by omega⟩)).map (locAut hΩ.conjInvariant htz).toMonoidHom =
       locImg Ω z (nd.J ⟨2, by omega⟩) := by
     rw [locAut_locImg hΩ.conjInvariant htz]

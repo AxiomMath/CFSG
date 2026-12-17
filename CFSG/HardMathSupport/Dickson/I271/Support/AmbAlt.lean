@@ -4,6 +4,9 @@ public import CFSG.HardMathSupport.Dickson.I271.Support.AmbBase
 public import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsAltDiv
 public import CFSG.HardMathSupport.Solomon.Coordinator.I271HoldsAlt
 public import CFSG.HardMathSupport.Solomon.Coordinator.T112MCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.A6PowNine
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -64,12 +67,6 @@ section A6
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem alt6_pow_nine : ∀ g : alternatingGroup (Fin 6), g ^ 9 = 1 → g ^ 3 = 1 := by decide +kernel
-
-theorem card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
 theorem exists_sylow_alt6 :
     ∃ P : Sylow 3 (alternatingGroup (Fin 6)),
       IsElemAbelian 3 (P : Subgroup (alternatingGroup (Fin 6))) ∧
@@ -77,7 +74,7 @@ theorem exists_sylow_alt6 :
   have : Fact (3 : ℕ).Prime := ⟨Nat.prime_three⟩
   obtain ⟨P⟩ : Nonempty (Sylow 3 (alternatingGroup (Fin 6))) := inferInstance
   have hcard : Nat.card (P : Subgroup (alternatingGroup (Fin 6))) = 9 := by
-    rw [Sylow.card_eq_multiplicity, card_alt6, show (360 : ℕ).factorization 3 = 2 by decide +kernel]
+    rw [Sylow.card_eq_multiplicity, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six, show (360 : ℕ).factorization 3 = 2 by decide +kernel]
     norm_num
   refine ⟨P, ⟨?_, ?_⟩, hcard⟩
   · exact IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3) (by rw [hcard]; norm_num)
@@ -87,7 +84,7 @@ theorem exists_sylow_alt6 :
         have := Subgroup.orderOf_dvd_natCard (P : Subgroup (alternatingGroup (Fin 6))) hg
         rwa [hcard] at this
       exact orderOf_dvd_iff_pow_eq_one.1 hd
-    exact alt6_pow_nine g h9
+    exact A6_pow_nine g h9
 
 theorem alt6_center_cases {K : Type} [Group K] [Finite K]
     [Group.IsPerfect K] (hZp : IsPGroup 3 (Subgroup.center K))
@@ -127,7 +124,7 @@ theorem a6Case {K B : Subgroup X}
   have hq : CFSG.Open.IsQuasisimple ↥K := i116e_isQuasisimple hcore hcomp
   have : Group.IsPerfect ↥K := ⟨hq.1⟩
   have hOK : GLAPPrimeCore 3 ↥K = ⊥ := i271h_primeCore_eq_bot hcore hcomp
-  have hZp : IsPGroup 3 (Subgroup.center ↥K) := isPGroup_center hp hOK
+  have hZp : IsPGroup 3 (Subgroup.center ↥K) := Lemma55Ns.t4_isPGroup_center hp hOK
   have h3K : 3 ∣ Nat.card K := i116e_dvd_card hp hcore hcomp
   obtain ⟨r, hr⟩ := exists_pow_autOrderIn hp hBel hBN
   have hdvd : autOrderIn B K ∣ 1440 := by
@@ -153,7 +150,7 @@ theorem a6Case {K B : Subgroup X}
       exfalso
       obtain ⟨x, hxB, hxK, hx1, hxp⟩ := exists_mem_inf_of_isSCp hp hscp hBN h3K
       have hxC : x ∉ Subgroup.centralizer (K : Set X) := fun h =>
-        hx1 (eq_one_of_mem_centralizer hZ hxK h)
+        hx1 (thc_eq_one hZ hxK h)
       have hne1 : autOrderIn B K ≠ 1 := fun h => hxC ((hone.1 h) hxB)
       have hcard : autOrderIn B K = 3 := by
         rcases (by omega : r = 0 ∨ r = 1) with rfl | rfl
@@ -207,7 +204,7 @@ theorem a6Case {K B : Subgroup X}
         obtain ⟨y₀, hy₀R, hy₀Z⟩ := Set.not_subset.1 hnle
         have hyK : (y₀ : X) ∈ K := y₀.2
         have hyp : (y₀ : X) ^ 3 = 1 := by simpa using congrArg Subtype.val (hR3 y₀ hy₀R)
-        have hyB : (y₀ : X) ∈ B := mem_of_comm_of_isSCp hscp hyp fun b hb =>
+        have hyB : (y₀ : X) ∈ B := MovingAround.AltFacts5.mem_of_isSCp hscp hyp fun b hb =>
           (Subgroup.mem_centralizer_iff.1 (hBC hb) (y₀ : X) hyK).symm
         apply hy₀Z
         rw [SetLike.mem_coe, Subgroup.mem_center_iff]

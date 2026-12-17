@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryAutSemilinear
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanRankOneCoreUnitary
 import CFSG.LocalAnalysis.ComponentInitial.ScalarSemilinearNormalizer
 import CFSG.RankThree.PartOne.MB3.OddOutLinear
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -15,22 +18,6 @@ open CFSG.AGLEmbedding.UnitaryModel CFSG.AGLEmbedding.KFactProofs.RankOneCore
 open CFSG.LocalAnalysis.ComponentInitial
   (scalarSemilinearPerm derivedSeries_two_scalarSemilinearPerm)
 open scoped commutatorElement
-
-theorem commutatorElement_central_mul_central {G : Type*} [Group G] {a b z w : G}
-    (hza : Commute z a) (hzb : Commute z b) (hzw : Commute z w) (hwa : Commute w a)
-    (hwb : Commute w b) : ⁅z * a, w * b⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  have e1 : z * a * (w * b) * (z * a)⁻¹ * (w * b)⁻¹ =
-      z * (a * w * b * a⁻¹) * z⁻¹ * (b⁻¹ * w⁻¹) := by group
-  have hz : Commute z (a * w * b * a⁻¹) :=
-    ((hza.mul_right hzw).mul_right hzb).mul_right hza.inv_right
-  have hw : Commute w (a * b * a⁻¹ * b⁻¹) :=
-    ((hwa.mul_right hwb).mul_right hwa.inv_right).mul_right hwb.inv_right
-  have e2 : a * w * b * a⁻¹ * (b⁻¹ * w⁻¹) = w * (a * b * a⁻¹ * b⁻¹) * w⁻¹ := by
-    have : a * w * b * a⁻¹ * (b⁻¹ * w⁻¹) = (a * w) * (b * a⁻¹ * b⁻¹) * w⁻¹ := by group
-    rw [this, ← hwa.eq]
-    group
-  rw [e1, hz.eq, mul_inv_cancel_right, e2, hw.eq, mul_inv_cancel_right]
 
 section Model
 
@@ -144,7 +131,7 @@ theorem eq_conj_of_fstAdd_eq (hq : 2 < p ^ f) (hp2 : p ≠ 2)
 
 theorem borelMetabelianAt_rootGroup (hq : 2 < p ^ f) (hp2 : p ≠ 2) :
     BorelMetabelianAt (ProjectiveSpecialUnitaryMatrixGroup J) (rootGroup J hJ) := by
-  have hinj := mulAutConj_injective_of_center_eq_bot (center_eq_bot J hJ hK hfix hq)
+  have hinj := conj_inj_of_center_bot (center_eq_bot J hJ hK hfix hq)
   set G := ProjectiveSpecialUnitaryMatrixGroup J
   set N : Subgroup (MulAut G) := Subgroup.normalizer
     (((rootGroup J hJ).map (MulAut.conj : G →* MulAut G) : Subgroup (MulAut G)) : Set (MulAut G))
@@ -195,7 +182,7 @@ theorem rankOneLieAutFacts_unitary {L : Type} [Group L] [Finite L] {p : ℕ} (hp
     exact hp.one_lt.ne' (Nat.dvd_one.1 ((Nat.dvd_add_right h2).1 h1))
   · intro U
     obtain ⟨S, hS⟩ := UnitaryModel.exists_sylow_eq_rootGroup J hJ hK hfix hf
-    obtain ⟨e', he'⟩ := UnitaryModel.exists_equiv_map_eq e U S
+    obtain ⟨e', he'⟩ := exists_equiv_map_eq e U S
     exact BorelMetabelianAt.of_equiv e' (he'.trans hS)
       (borelMetabelianAt_rootGroup J hJ hK hfix hq hp2)
 

@@ -3,38 +3,18 @@ module
 public import CFSG.HardMathSupport.Foote.E27.LieTwo.OrthChecks
 public import CFSG.HardMathSupport.Foote.E27.LieTwo.Kill
 public import CFSG.Timmesfeld.Orders.Classical
-public import Certificates.Certificate131004
-public import Certificates.Certificate131005
-public import Certificates.Certificate131006
-public import Certificates.Certificate131007
 public import CFSG.HardMathSupport.Foote.E27.LieTwo.MatChecks
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import Certificates.Kernel.E27Orth.O10mGlue
+import Certificates.Kernel.E27Orth.O10pGlue
+import Certificates.Kernel.E27Orth.O8mGlue
+import Certificates.Kernel.E27Orth.O8pGlue
 
 public section
 
 namespace CFSG.HardMathSupport.Foote.E27
 
 open Matrix Subgroup CFSG.Assembly.LowTwoRank
-
-theorem conj_mem_commutator {G : Type*} [Group G] (N : Subgroup G) {g : G} (hg : g ∈ N) {x : G}
-    (hx : x ∈ ⁅N, N⁆) : g * x * g⁻¹ ∈ ⁅N, N⁆ := by
-  rw [Subgroup.commutator_def] at hx ⊢
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := hx
-    apply Subgroup.subset_closure
-    refine ⟨g * a * g⁻¹, N.mul_mem (N.mul_mem hg ha) (N.inv_mem hg), g * b * g⁻¹,
-      N.mul_mem (N.mul_mem hg hb) (N.inv_mem hg), ?_⟩
-    simp only [commutatorElement_def]
-    group
-  | one => simp
-  | mul x y _ _ hx hy =>
-    have := Subgroup.mul_mem _ hx hy
-    convert this using 1
-    group
-  | inv x _ hx =>
-    have := Subgroup.inv_mem _ hx
-    convert this using 1
-    group
 
 section Orth
 
@@ -44,7 +24,7 @@ theorem statedOmega_normal (g : ↥(OrthN Q)) {x : ↥(OrthN Q)}
     (hx : x ∈ (StatedOmega Q).subgroupOf (OrthN Q)) :
     g * x * g⁻¹ ∈ (StatedOmega Q).subgroupOf (OrthN Q) := by
   rw [Subgroup.mem_subgroupOf] at hx ⊢
-  exact conj_mem_commutator (OrthN Q) g.2 hx
+  exact conj_commutator_mem (OrthN Q) g.2 hx
 
 noncomputable def fixN {H : Subgroup (GL ι (ZMod 2))} (x : H) : ℕ :=
   Nat.card {v : ι → ZMod 2 // ((x : GL ι (ZMod 2)) : Matrix ι ι (ZMod 2)) *ᵥ v = v}
@@ -87,10 +67,10 @@ theorem false_of_omega_cover {X : Type} [Group X] [Finite X] {K R T : Subgroup X
     (hcov : ∀ s ∈ S₀, s ^ 3 = 1 → s ≠ 1 → ∃ x : ↥(OrthN Q), x * s * x⁻¹ ∈ B₀) : False := by
   have : Finite ↥(OrthN Q) := inferInstance
   let J := (StatedOmega Q).subgroupOf (OrthN Q)
-  let φ : ↥K ≃* ↥J := e.trans (Subgroup.subgroupOfEquivOfLe (statedOmega_le_OrthN Q)).symm
+  let φ : ↥K ≃* ↥J := e.trans (Subgroup.subgroupOfEquivOfLe (KD.E27Orth.omega_le_orthN Q)).symm
   have hcardJ : Nat.card ↥J = 3 ^ k * n := by
     rw [← hcard]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (statedOmega_le_OrthN Q)).toEquiv
+    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (KD.E27Orth.omega_le_orthN Q)).toEquiv
   have hfac : (Nat.card ↥J).factorization 3 = k := factorization_three_of_eq hcardJ hn
   exact h.false_of_torus_cover_amb hz J (fun g x hx => statedOmega_normal Q g hx) φ S₀ B₀ hSJ hBJ
     (by rw [hS, hfac]) hBab hB hcov
@@ -103,7 +83,7 @@ section O8m
 theorem E27Config.false_of_omegaMinus_four (h : E27Config X K R T z)
     (hcl : StatedClassicalModel (↥K) .POmegaMinus 4 2 1) : False := by
   obtain ⟨e⟩ := nonempty_mulEquiv_omegaMinus hcl
-  obtain ⟨S, hS, hC, hno⟩ := Certificates.certificate131004
+  obtain ⟨S, hS, hC, hno⟩ := CertificateChecks.KernelE27Orth.O8m.o8m131004_fact
   have hcard : Nat.card ↥(StatedOmega (StatedQuadMinus 4 (ZMod 2) 1 1)) = 3 ^ 4 * 2437120 := by
     rw [← Nat.card_congr e.toEquiv, (CFSG.Timmesfeld.card_statedClassicalModel_two hcl).2.2.2.2 rfl]
     decide
@@ -120,7 +100,7 @@ theorem E27Config.false_of_omegaMinus_five (h : E27Config X K R T z) (hz : z ∈
     (hcl : StatedClassicalModel (↥K) .POmegaMinus 5 2 1) : False := by
   obtain ⟨e⟩ := nonempty_mulEquiv_omegaMinus hcl
   have : Finite ↥(StatedOmega (StatedQuadMinus 5 (ZMod 2) 1 1)) := Finite.of_equiv ↥K e.toEquiv
-  obtain ⟨S, hS, hprop⟩ := Certificates.certificate131005
+  obtain ⟨S, hS, hprop⟩ := CertificateChecks.KernelE27Orth.O10m.o10m131005_fact
   have hcard : Nat.card ↥(StatedOmega (StatedQuadMinus 5 (ZMod 2) 1 1)) =
       3 ^ 6 * 34314649600 := by
     rw [← Nat.card_congr e.toEquiv, (CFSG.Timmesfeld.card_statedClassicalModel_two hcl).2.2.2.2 rfl]
@@ -136,7 +116,7 @@ section O8p
 theorem E27Config.false_of_omegaPlus_four (h : E27Config X K R T z) (hz : z ∈ K)
     (hcl : StatedClassicalModel (↥K) .POmegaPlus 4 2 1) : False := by
   obtain ⟨e⟩ := nonempty_mulEquiv_omegaPlus hcl
-  obtain ⟨S₀, B₀, hS, hB, hSJ, hBJ, hBab, hcov⟩ := Certificates.certificate131006
+  obtain ⟨S₀, B₀, hS, hB, hSJ, hBJ, hBab, hcov⟩ := CertificateChecks.KernelE27Orth.O8p.o8p131006_fact
   have hcard : Nat.card ↥(StatedOmega (StatedQuadPlus 4 (ZMod 2))) = 3 ^ 5 * 716800 := by
     rw [← Nat.card_congr e.toEquiv, (CFSG.Timmesfeld.card_statedClassicalModel_two hcl).2.2.2.1 rfl]
     decide
@@ -151,7 +131,7 @@ section O10p
 theorem E27Config.false_of_omegaPlus_five (h : E27Config X K R T z) (hz : z ∈ K)
     (hcl : StatedClassicalModel (↥K) .POmegaPlus 5 2 1) : False := by
   obtain ⟨e⟩ := nonempty_mulEquiv_omegaPlus hcl
-  obtain ⟨S₀, B₀, hS, hB, hSJ, hBJ, hBab, hcov⟩ := Certificates.certificate131007
+  obtain ⟨S₀, B₀, hS, hB, hSJ, hBJ, hBab, hcov⟩ := CertificateChecks.KernelE27Orth.O10p.o10p131007_fact
   have hcard : Nat.card ↥(StatedOmega (StatedQuadPlus 5 (ZMod 2))) = 3 ^ 5 * 96704921600 := by
     rw [← Nat.card_congr e.toEquiv, (CFSG.Timmesfeld.card_statedClassicalModel_two hcl).2.2.2.1 rfl]
     decide

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5Cfg
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154H5Quot
 public import CFSG.Quasithin.Background.B5Sec
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -12,123 +14,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped commutatorElement
 
 variable {W : Type} [CommGroup W]
-
-private theorem s16h_finite_mulAut [Finite W] : Finite (MulAut W) := by
-  classical
-  exact Finite.of_injective (fun f : MulAut W => (f : W → W))
-    (fun f g h => MulEquiv.ext (congrFun h))
-
-private theorem s16h_hom_eq_one_of_perfect {G M : Type*} [Group G] [Group M]
-    [IsMulCommutative M] (hG : commutator G = ⊤) (f : G →* M) : f = 1 := by
-  have hle : commutator G ≤ f.ker := by
-    rw [_root_.commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact mul_comm' (f a) (f b)
-  rw [hG] at hle
-  ext g
-  exact MonoidHom.mem_ker.mp (hle (Subgroup.mem_top g))
-
-private theorem s16h_H5_commSub_stab {L : Subgroup (MulAut W)} {g : MulAut W}
-    (hg : g ∈ normalizer (L : Set (MulAut W))) : g ∈ stabSub (commSub ⊤ L) := by
-  rw [mem_stabSub]
-  have hnorm : ∀ x ∈ L, g * x * g⁻¹ ∈ L :=
-    fun x hx => (Subgroup.mem_normalizer_iff.mp hg x).mp hx
-  have hgNinv : g⁻¹ ∈ normalizer (L : Set (MulAut W)) :=
-    (normalizer (L : Set (MulAut W))).inv_mem hg
-  have hnorminv : ∀ x ∈ L, g⁻¹ * x * (g⁻¹)⁻¹ ∈ L :=
-    fun x hx => (Subgroup.mem_normalizer_iff.mp hgNinv x).mp hx
-  intro u
-  constructor
-  · intro hu
-    have hmem : g⁻¹ (g u) ∈ commSub (⊤ : Subgroup W) L :=
-      commSub_top_stable151b hnorminv (g u) hu
-    simpa using hmem
-  · intro hu
-    exact commSub_top_stable151b hnorm u hu
-
-private theorem s16h_le_stabSub_commSub_fixV {L : Subgroup (MulAut W)} :
-    normalizer (L : Set (MulAut W)) ≤ stabSub (commSub ⊤ L ⊓ fixV L) := by
-  intro x hx
-  have hxnorm : ∀ l ∈ L, x * l * x⁻¹ ∈ L := fun l hl =>
-    (Subgroup.mem_normalizer_iff.mp hx l).mp hl
-  have hxinvnorm : ∀ l ∈ L, x⁻¹ * l * (x⁻¹)⁻¹ ∈ L := fun l hl =>
-    (Subgroup.mem_normalizer_iff.mp ((normalizer (L : Set (MulAut W))).inv_mem hx) l).mp hl
-  have hxZ : ∀ u ∈ commSub ⊤ L ⊓ fixV L, x u ∈ commSub ⊤ L ⊓ fixV L := by
-    intro u hu
-    rw [Subgroup.mem_inf] at hu ⊢
-    refine ⟨commSub_top_stable151b hxnorm u hu.1, ?_⟩
-    intro l hl
-    calc l (x u) = x ((x⁻¹ * l * x) u) := by simp [MulAut.mul_apply]
-      _ = x u := by rw [mem_fixV.mp hu.2 (x⁻¹ * l * x) (by simpa using hxinvnorm l hl)]
-  have hxinvZ : ∀ u ∈ commSub ⊤ L ⊓ fixV L, x⁻¹ u ∈ commSub ⊤ L ⊓ fixV L := by
-    intro u hu
-    rw [Subgroup.mem_inf] at hu ⊢
-    refine ⟨commSub_top_stable151b hxinvnorm u hu.1, ?_⟩
-    intro l hl
-    calc l (x⁻¹ u) = x⁻¹ ((x * l * x⁻¹) u) := by simp [MulAut.mul_apply]
-      _ = x⁻¹ u := by rw [mem_fixV.mp hu.2 (x * l * x⁻¹) (hxnorm l hl)]
-  rw [mem_stabSub]
-  intro u
-  exact ⟨fun hu => by have := hxinvZ (x u) hu; simpa using this, hxZ u⟩
-
-private theorem s16h_commSub_commSub_eq (L : Subgroup (MulAut W))
-    (hperf : commutator ↥L = ⊤) :
-    commSub (commSub ⊤ L) L = commSub ⊤ L := by
-  set U : Subgroup W := commSub ⊤ L with hU
-  set K4 : Subgroup W := commSub U L with hK4
-  have hLstab : ∀ l ∈ L, ∀ w ∈ U, l w ∈ U := by
-    intro l hl w hw
-    rw [hU] at hw ⊢
-    exact commSub_top_stable151b
-      (fun l' hl' => L.mul_mem (L.mul_mem hl hl') (L.inv_mem hl)) w hw
-  have hle : K4 ≤ U := by
-    rw [hK4]
-    exact commSub_le_of_invariant (fun l hl w hw => hLstab l hl w hw)
-  have key : ∀ w : W, ∀ l ∈ L, l w * w⁻¹ ∈ K4 := by
-    intro w l hl
-    let g : ↥L →* W ⧸ K4 :=
-      { toFun := fun a => QuotientGroup.mk' K4 ((a : MulAut W) w * w⁻¹)
-        map_one' := by simp
-        map_mul' := fun a b => by
-          have hgen : (a : MulAut W) ((b : MulAut W) w * w⁻¹) *
-              ((b : MulAut W) w * w⁻¹)⁻¹ ∈ K4 :=
-            Subgroup.subset_closure ⟨(a : MulAut W), a.2,
-              (b : MulAut W) w * w⁻¹,
-              Subgroup.subset_closure ⟨(b : MulAut W), b.2, w, Subgroup.mem_top w, rfl⟩, rfl⟩
-          have hstep : QuotientGroup.mk' K4 ((a : MulAut W) ((b : MulAut W) w * w⁻¹)) =
-              QuotientGroup.mk' K4 ((b : MulAut W) w * w⁻¹) := by
-            have h1 : QuotientGroup.mk' K4 ((a : MulAut W) ((b : MulAut W) w * w⁻¹)) *
-                (QuotientGroup.mk' K4 ((b : MulAut W) w * w⁻¹))⁻¹ = 1 := by
-              rw [← map_inv, ← map_mul]
-              exact (QuotientGroup.eq_one_iff _).mpr hgen
-            exact mul_inv_eq_one.mp h1
-          have hid : ((a : MulAut W) * (b : MulAut W)) w * w⁻¹ =
-              ((a : MulAut W) w * w⁻¹) *
-                ((a : MulAut W) ((b : MulAut W) w * w⁻¹)) := by
-            have ha : (a : MulAut W) ((b : MulAut W) w * w⁻¹) =
-                (a : MulAut W) ((b : MulAut W) w) * ((a : MulAut W) w)⁻¹ := by
-              rw [map_mul, map_inv]
-            rw [ha]
-            simp only [MulAut.mul_apply]
-            calc (a : MulAut W) ((b : MulAut W) w) * w⁻¹ =
-                (((a : MulAut W) w) * ((a : MulAut W) w)⁻¹) *
-                  ((a : MulAut W) ((b : MulAut W) w) * w⁻¹) := by
-                  rw [mul_inv_cancel, one_mul]
-              _ = ((a : MulAut W) w * w⁻¹) *
-                  ((a : MulAut W) ((b : MulAut W) w) * ((a : MulAut W) w)⁻¹) := by ac_rfl
-          change QuotientGroup.mk' K4 (((a : MulAut W) * (b : MulAut W)) w * w⁻¹) =
-              QuotientGroup.mk' K4 ((a : MulAut W) w * w⁻¹) *
-                QuotientGroup.mk' K4 ((b : MulAut W) w * w⁻¹)
-          rw [hid, map_mul, hstep] }
-    have hg : g = 1 := s16h_hom_eq_one_of_perfect hperf g
-    have happ : g ⟨l, hl⟩ = 1 := by rw [hg]; rfl
-    exact (QuotientGroup.eq_one_iff _).mp happ
-  have hge : U ≤ K4 := by
-    rw [hU, commSub, Subgroup.closure_le]
-    rintro c ⟨l, hl, w, -, rfl⟩
-    exact key w l hl
-  exact le_antisymm hle hge
 
 theorem s16h_realizes_autSec_of_realizes [Finite W] {U Z : Subgroup W} {L : Subgroup (MulAut W)}
     (_hZU : Z ≤ U) (hLU : L ≤ stabSub U) (hLZ : L ≤ stabSub Z)
@@ -205,14 +90,14 @@ theorem s16h_H5_card_autSub_eq_autSec [Finite W] {A L : Subgroup (MulAut W)} {t 
     (hE : E ≤ A ⊓ normalizer (L : Set (MulAut W))) :
     Nat.card ↥(autSub E (commSub ⊤ L)) =
       Nat.card ↥(autSec E (commSub ⊤ L) (commSub ⊤ L ⊓ fixV L)) := by
-  have : Finite (MulAut W) := s16h_finite_mulAut
+  have : Finite (MulAut W) := instFiniteMulAut_cFSG
   set U : Subgroup W := commSub ⊤ L with hU
   set Z : Subgroup W := commSub ⊤ L ⊓ fixV L with hZ
   have hEN : E ≤ normalizer (L : Set (MulAut W)) :=
     fun e he => (Subgroup.mem_inf.mp (hE he)).2
   have hEU : E ≤ stabSub U := by
     rw [hU]
-    exact fun e he => s16h_H5_commSub_stab (L := L) (hEN he)
+    exact fun e he => s16h_zresGroup_commSub_stab (L := L) (hEN he)
   have hEZ : E ≤ stabSub Z := by
     rw [hZ]
     exact fun e he => s16h_le_stabSub_commSub_fixV (L := L) (hEN he)
@@ -242,7 +127,7 @@ theorem s16h_H5_faithful_on_quotient [Finite W] {A L : Subgroup (MulAut W)} {t :
   have hLU : L ≤ stabSub U := by
     rw [hU]
     intro l hl
-    exact s16h_H5_commSub_stab (L := L) (Subgroup.le_normalizer hl)
+    exact s16h_zresGroup_commSub_stab (L := L) (Subgroup.le_normalizer hl)
   let φ : ↥L →* MulAut U := (resHom U).comp (Subgroup.inclusion hLU)
   have hKmem : ∀ l : ↥L, l ∈ φ.ker ↔ ∀ u : U, (l : MulAut W) (u : W) = u := by
     intro l

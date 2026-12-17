@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommNextTwoCoresSecond
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -124,17 +127,17 @@ theorem comm_U_of_two_group (h : FCHyp L K n φ t) (k : Axis) {R : Subgroup G}
   have htrans : ∀ v w : K, v ≠ 0 → w ≠ 0 → ∃ g ∈ H₀, hA.linFun g v = w := by
     intro v w hv hw
     obtain ⟨δ, hδ, hδc⟩ := FCHyp.torus_trans (φ := φ) k hv hw
-    refine ⟨δ, mem_sup_right hδ, ?_⟩
-    rw [← hψx v, hA.linFun_psi (mem_sup_right hδ) (coordG_mem φ k v), hδc, hψx]
+    refine ⟨δ, Subgroup.mem_sup_right hδ, ?_⟩
+    rw [← hψx v, hA.linFun_psi (Subgroup.mem_sup_right hδ) (coordG_mem φ k v), hδc, hψx]
   have hfix := hA.linFun_eq_of_normal le_rfl (le_sup_left : R ≤ H₀)
     (fun g hg r hr => (mem_normalizer_iff.mp (hH₀R hg) r).mp hr) hR2 h2K htrans hx (ψ u)
-  rw [hA.linFun_psi (mem_sup_left hx) hu] at hfix
+  rw [hA.linFun_psi (Subgroup.mem_sup_left hx) hu] at hfix
   rw [← hψc _ ((mem_normalizer_iff.mp (hRU hx) u).mp hu), hfix, hψc u hu]
 
 theorem Dn_le_normalizer_U (h : FCHyp L K n φ t) (k : Axis) :
     𝐃𝐧[k] ≤ normalizer (𝐔[k] : Set G) := by
   intro g hg
-  refine mem_normalizer_of_conj_le fun u hu => ?_
+  refine mem_normalizer_of_forall fun u hu => ?_
   rw [← closure_sq_D h k] at hu ⊢
   have hle : (closure {x : G | ∃ y ∈ 𝐃[k], x = y * y}).map (MulAut.conj g).toMonoidHom ≤
       closure {x : G | ∃ y ∈ 𝐃[k], x = y * y} := by
@@ -200,7 +203,7 @@ theorem comm_R_P₁ (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 �
   have hqC : q ∈ 𝐂 := h.setup.Q_le_C hq
   have hqD : q ∈ 𝐃𝐧[i] := R_le_Dn h i (le_sup_left (a := 𝐐) hq)
   have hqU : ∀ u ∈ 𝐔[i], q * u * q⁻¹ = u := fun u hu => by
-    rw [h.Q_comm_ZP hq (pull_mono φ (rootU_le_center i) hu), mul_inv_cancel_right]
+    rw [h.Q_comm_ZP hq (pull_mono φ (OneAxisRadical.rootU_le_center i) hu), mul_inv_cancel_right]
   have heD : e ∈ 𝐃𝐧[i] := E_le_Dn h i he
   have hx' : e * x * e⁻¹ ∈ 𝐏₁[i] := conj_mem_P₁ i heD hx
   have h1 : x⁻¹ * (e * x * e⁻¹) ∈ 𝐄[i] := by
@@ -214,15 +217,15 @@ theorem comm_R_P₁ (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 �
 theorem P₁_le_normalizer_R (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥)
     (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) : 𝐏₁[i] ≤ normalizer (𝐑[i] : Set G) := by
   intro p hp
-  refine mem_normalizer_of_conj_le fun r hr => ?_
+  refine mem_normalizer_of_forall fun r hr => ?_
   have h1 := comm_R_P₁ h i hne hbot hr (inv_mem hp)
   rw [show p⁻¹⁻¹ * (r * p⁻¹ * r⁻¹) = p * r * p⁻¹ * r⁻¹ by group] at h1
   rw [show p * r * p⁻¹ = (p * r * p⁻¹ * r⁻¹) * r by group]
-  exact mul_mem (mem_sup_right h1) hr
+  exact mul_mem (Subgroup.mem_sup_right h1) hr
 
 theorem R_le_normalizer_P₁ (h : FCHyp L K n φ t) (i : Axis) :
     𝐑[i] ≤ normalizer (𝐏₁[i] : Set G) := fun _ hr =>
-  mem_normalizer_of_conj_le fun _ hx => conj_mem_P₁ i (R_le_Dn h i hr) hx
+  mem_normalizer_of_forall fun _ hx => conj_mem_P₁ i (R_le_Dn h i hr) hx
 
 theorem T₁_mul (h : FCHyp L K n φ t) (i : Axis) :
     (𝐑[i] : Set G) * (𝐏₁[i] : Set G) = (𝐓₁[i] : Set G) :=
@@ -238,7 +241,7 @@ theorem R_inf_P₁ (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓
 
 theorem card_T₁ (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥)
     (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) : Nat.card 𝐓₁[i] = 2 * Nat.card K ^ 8 := by
-  have h1 := card_sup_mul_card_inf 𝐏₁[i] 𝐑[i] (R_le_normalizer_P₁ h i)
+  have h1 := WeakClosure81.nine3_B_card_sup_mul_card_inf_of_le_normalizer 𝐏₁[i] 𝐑[i] (R_le_normalizer_P₁ h i)
   rw [sup_comm, inf_comm, R_inf_P₁ h i hne hbot, card_E h i, card_P₁ h i hne hbot,
     card_R h i] at h1
   have hq : 0 < Nat.card K := Nat.card_pos
@@ -283,7 +286,7 @@ theorem P₁_le_normalizer_H (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i]
     have h4 := h.four_le_card
     have h5 : Nat.card K ^ 5 < Nat.card K ^ 6 := Nat.pow_lt_pow_right (by omega) (by norm_num)
     omega
-  · exact mem_normalizer_of_conj_le fun x hx => hSH ⟨x, hx, rfl⟩
+  · exact mem_normalizer_of_forall fun x hx => hSH ⟨x, hx, rfl⟩
 
 theorem T₁_le_Y (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥)
     (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) : 𝐓₁[i] ≤ 𝐘[i, i] := by
@@ -292,7 +295,7 @@ theorem T₁_le_Y (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ 
   have hpH := P₁_le_normalizer_H h i hne hbot hp
   have hpD : p ∈ 𝐃𝐧[i] := P₁_le i hp
   refine mem_inf.mpr ⟨mem_inf.mpr ⟨hpH, Dn_le_normalizer_U h i hpD⟩, ?_⟩
-  exact mem_normalizer_of_conj_le fun x hx => mem_inf.mpr
+  exact mem_normalizer_of_forall fun x hx => mem_inf.mpr
     ⟨(mem_normalizer_iff.mp hpH x).mp (mem_inf.mp hx).1,
       conj_mem_E_of_normalizer_D h i hpD (mem_inf.mp hx).2⟩
 
@@ -309,7 +312,7 @@ theorem T₁_inf_N (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓
     have hpE : p ∈ 𝐄[i] := by
       rw [← P₁_inf_N h i hne hbot]
       exact mem_inf.mpr ⟨hp, hpN⟩
-    exact mul_mem hr (mem_sup_right hpE)
+    exact mul_mem hr (Subgroup.mem_sup_right hpE)
   · exact le_inf le_sup_left (R_le_N h i)
 
 theorem R_le_NR (h : FCHyp L K n φ t) (k : Axis) : 𝐑[k] ≤ 𝐍𝐑[k] :=
@@ -336,10 +339,10 @@ theorem Y₁_le_normalizer_T₁ (h : FCHyp L K n φ t) (i : Axis)
   have hyR : ∀ r ∈ 𝐑[i], y * r * y⁻¹ ∈ 𝐑[i] := by
     intro r hr
     rw [R_eq_H_sup_E h i] at hr ⊢
-    exact conj_mem_sup (fun x hx => (mem_normalizer_iff.mp hyH x).mp hx)
+    exact conj_mem_sup_of_forall (fun x hx => (mem_normalizer_iff.mp hyH x).mp hx)
       (fun e he => conj_mem_E_of_normalizer_D h i hyD he) hr
-  exact mem_normalizer_of_conj_le fun x hx =>
-    conj_mem_sup hyR (fun p hp => conj_mem_P₁ i hyD hp) hx
+  exact mem_normalizer_of_forall fun x hx =>
+    conj_mem_sup_of_forall hyR (fun p hp => conj_mem_P₁ i hyD hp) hx
 
 theorem card_Y (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥)
     (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) (k : Axis) :
@@ -359,7 +362,7 @@ theorem Y₁_eq (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ �
   symm
   refine Subgroup.eq_of_le_of_card_ge (sup_le (T₁_le_Y h i hne hbot) (NRB_le h i hne hbot i))
     ?_
-  have h1 := card_sup_mul_card_inf 𝐓₁[i] 𝐍𝐑[i] hNT
+  have h1 := WeakClosure81.nine3_B_card_sup_mul_card_inf_of_le_normalizer 𝐓₁[i] 𝐍𝐑[i] hNT
   rw [T₁_inf_NR h i hne hbot, card_T₁ h i hne hbot, card_R h i] at h1
   rw [card_Y h i hne hbot i]
   have h2 : 2 * Nat.card K ^ 8 * Nat.card 𝐍𝐑[i] =
@@ -403,14 +406,14 @@ theorem comm_T₁_mem_E (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], �
     x * y * x⁻¹ * y⁻¹ ∈ 𝐄[i] :=
   comm_mem_of_sq_mem (sq_T₁_mem_E h i hne hbot hx) (sq_T₁_mem_E h i hne hbot hy)
     (sq_T₁_mem_E h i hne hbot (mul_mem hx hy))
-    (mem_normalizer_of_conj_le fun _ he => conj_mem_E_of_normalizer_D h i (T₁_le_Dn h i hy) he)
+    (mem_normalizer_of_forall fun _ he => conj_mem_E_of_normalizer_D h i (T₁_le_Dn h i hy) he)
 
 theorem R_le_En (h : FCHyp L K n φ t) (k : Axis) : 𝐑[k] ≤ 𝐄𝐧[k] :=
   (R_le_N h k).trans (N_le_En h k)
 
 theorem R_le_normalizer_P₂ (h : FCHyp L K n φ t) (k : Axis) :
     𝐑[k] ≤ normalizer (𝐏₂[k] : Set G) := fun _ hr =>
-  mem_normalizer_of_conj_le fun _ hx => conj_mem_P₂ k (R_le_En h k hr) hx
+  mem_normalizer_of_forall fun _ hx => conj_mem_P₂ k (R_le_En h k hr) hx
 
 theorem T₀_mul (h : FCHyp L K n φ t) (k : Axis) :
     (𝐑[k] : Set G) * (𝐏₂[k] : Set G) = (𝐓₀[k] : Set G) :=
@@ -429,7 +432,7 @@ theorem R_inf_P₂ (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓
 
 theorem card_T₀ (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥)
     (hbot : ⁅𝐀[i.swap], 𝐅 ⊓ 𝐃[i]⁆ = ⊥) : Nat.card 𝐓₀[i.swap] = 2 * Nat.card K ^ 9 := by
-  have h1 := card_sup_mul_card_inf 𝐏₂[i.swap] 𝐑[i.swap] (R_le_normalizer_P₂ h _)
+  have h1 := WeakClosure81.nine3_B_card_sup_mul_card_inf_of_le_normalizer 𝐏₂[i.swap] 𝐑[i.swap] (R_le_normalizer_P₂ h _)
   rw [show 𝐏₂[i.swap] ⊔ 𝐑[i.swap] = 𝐓₀[i.swap] from sup_comm _ _,
     show 𝐏₂[i.swap] ⊓ 𝐑[i.swap] = 𝐄[i.swap] from (inf_comm _ _).trans (R_inf_P₂ h i hne hbot),
     card_E h _, card_P₂ h i hne hbot, card_R h _] at h1
@@ -452,7 +455,7 @@ theorem T₀_inf_N (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓
     have hpE : p ∈ 𝐄[i.swap] := by
       rw [← P₂_inf_N h i hne hbot]
       exact mem_inf.mpr ⟨hp, hpN⟩
-    exact mul_mem hr (mem_sup_right hpE)
+    exact mul_mem hr (Subgroup.mem_sup_right hpE)
   · exact le_inf le_sup_left (R_le_N h _)
 
 theorem aff₂_P₂ (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ 𝐃[i.swap]⁆ ≠ ⊥)
@@ -497,7 +500,7 @@ theorem aff₂_T₀ (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 �
   have hdec : (⟨x, T₀_le_En h _ hx⟩ : 𝐄𝐧[i.swap]) =
       ⟨r, R_le_En h _ hr⟩ * ⟨p, P₂_le _ hp⟩ := Subtype.ext hrp.symm
   rw [hdec, map_mul, Equiv.Perm.mul_apply, aff₂_P₂ h i hne hbot hp, hc, ← hb]
-  refine vec_ext ?_ ?_
+  refine vec2_ext ?_ ?_
   · simp
     ring
   · simp
@@ -514,7 +517,7 @@ theorem exists_root_one (h : FCHyp L K n φ t) (i : Axis) (hbot : ⁅𝐀[i.swap
     ∃ r₀, ∃ hr₀ : r₀ ∈ 𝐑[i.swap],
       ∀ v, (actHyp₂ h i hbot).aff ⟨r₀, R_le_En h _ hr₀⟩ v = ![v 0 + v 1, v 1] := by
   obtain ⟨q, hqP, hq⟩ := exists_rootAct_P h i.swap 1
-  have hqQ : q ∈ 𝐐 := mem_sup_left hqP
+  have hqQ : q ∈ 𝐐 := Subgroup.mem_sup_left hqP
   have hqR : q ∈ 𝐑[i.swap] := le_sup_left (a := 𝐐) hqQ
   refine ⟨q, hqR, fun v => ?_⟩
   rw [aff₂_rootAct h i hbot (h.setup.Q_le_C hqQ) (R_le_N h _ hqR) hq v, one_mul]
@@ -573,11 +576,11 @@ theorem mem_normalizer_R_iff (h : FCHyp L K n φ t) (i : Axis)
     have h2 := congrFun h1 0
     simpa using h2
   · intro hw
-    refine mem_normalizer_of_conj_le fun r hr => ?_
+    refine mem_normalizer_of_forall fun r hr => ?_
     refine (conj_mem_R_iff h i hne hbot hx hr).mpr ?_
     obtain ⟨c, hc⟩ := aff₂_R h i hbot hr
     rw [hc]
-    refine vec_ext ?_ ?_
+    refine vec2_ext ?_ ?_
     · simp only [Matrix.cons_val_zero]
       rw [hw, mul_zero, add_zero]
     · simp
@@ -731,8 +734,8 @@ theorem NR_le_normalizer_T₂ (h : FCHyp L K n φ t) (k : Axis) :
   intro m hm
   obtain ⟨hmR, hmB⟩ := mem_inf.mp hm
   have hmE := N_le_En h k hmB
-  refine mem_normalizer_of_conj_le fun x hx => mem_inf.mpr ⟨?_, ?_⟩
-  · exact conj_mem_sup (fun r hr => (mem_normalizer_iff.mp hmR r).mp hr)
+  refine mem_normalizer_of_forall fun x hx => mem_inf.mpr ⟨?_, ?_⟩
+  · exact conj_mem_sup_of_forall (fun r hr => (mem_normalizer_iff.mp hmR r).mp hr)
       (fun p hp => conj_mem_P₂ k hmE hp) (mem_inf.mp hx).1
   · exact mul_mem (mul_mem hmR (mem_inf.mp hx).2) (inv_mem hmR)
 
@@ -742,9 +745,9 @@ theorem Y₂_eq (h : FCHyp L K n φ t) (i : Axis) (hne : ⁅𝐀[i], 𝐅 ⊓ �
     intro y hy
     obtain ⟨p, hp, m, hm, rfl⟩ := exists_T₂_mul_NR h i hne hbot (Y_le_En h i hne hbot hy)
       (Y_le_normalizer_R h i hne hbot hy)
-    exact mul_mem (mem_sup_left hp) (mem_sup_right hm)
+    exact mul_mem (Subgroup.mem_sup_left hp) (Subgroup.mem_sup_right hm)
   refine eq_of_le_of_card_ge hle ?_
-  have h1 := card_sup_mul_card_inf 𝐓₂[i.swap] 𝐍𝐑[i.swap] (NR_le_normalizer_T₂ h _)
+  have h1 := WeakClosure81.nine3_B_card_sup_mul_card_inf_of_le_normalizer 𝐓₂[i.swap] 𝐍𝐑[i.swap] (NR_le_normalizer_T₂ h _)
   rw [T₂_inf_NR h i hne hbot, card_T₂ h i hne hbot, card_R h _] at h1
   rw [card_Y h i hne hbot i.swap]
   have hq : 0 < Nat.card K := Nat.card_pos

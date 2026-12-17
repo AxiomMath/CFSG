@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152XS5
 public import CFSG.Quasithin.Background.F1Basic
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -10,14 +12,6 @@ namespace CFSG.Quasithin.S152X
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G]
-
-theorem eq_one_of_pow_two_pow_of_pow_three {X : Type*} [Group X] {x : X} {a : ℕ} (h2 : x ^ 2 ^ a = 1)
-    (h3 : x ^ 3 = 1) : x = 1 := by
-  have hd : orderOf x ∣ Nat.gcd (2 ^ a) 3 :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h2) (orderOf_dvd_of_pow_eq_one h3)
-  have hg : Nat.gcd (2 ^ a) 3 = 1 := Nat.Coprime.pow_left a (by norm_num : Nat.Coprime 2 3)
-  rw [hg] at hd
-  exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 hd)
 
 section Borel
 
@@ -68,7 +62,7 @@ theorem oTwoUpper_borel {B S : Subgroup G} (hSB : S ≤ B) (hn : B ≤ Subgroup.
   have hZeq : oTwoUpper B ⊔ S = B := le_antisymm hZB hBZ
   have hXN : oTwoUpper B ≤ Subgroup.normalizer (S : Set G) := hXB.trans hn
   have hP3 : (oTwoUpper B ⊓ S).relIndex (oTwoUpper B) = 3 := by
-    rw [Subgroup.inf_relIndex_left, ← F1.relIndex_sup_eq_of_le_normalizer hXN, hZeq]
+    rw [Subgroup.inf_relIndex_left, ← Lin2.relIndex_sup_of_le_normalizer hXN, hZeq]
     exact h3
   have hPN : oTwoUpper B ≤ Subgroup.normalizer ((oTwoUpper B ⊓ S : Subgroup G) : Set G) :=
     fun g hg => Subgroup.inf_normalizer_le_normalizer_inf
@@ -152,7 +146,7 @@ theorem inf_normalizer_eq_of_card {L S : Subgroup G} (hS : IsSylowTwoOf S L)
     rw [hN5, hS5] at h
     exact Subgroup.relIndex_eq_one.1 (by omega)
   have hEq : (L ⊓ Subgroup.normalizer (S : Set G)).subgroupOf L = S.subgroupOf L := by
-    rw [inf_normalizer_subgroupOf' hS.1]
+    rw [inf_normalizer_subgroupOf hS.1]
     exact le_antisymm hNS hSN
   have := Subgroup.subgroupOf_inj.1 hEq
   rw [inf_eq_left.2 (inf_le_left : L ⊓ Subgroup.normalizer (S : Set G) ≤ L),

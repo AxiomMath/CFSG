@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Background.HSp4A6Pair
 public import CFSG.Quasithin.Background.HPairNPrime
 public import CFSG.Quasithin.Background.HA7
 public import CFSG.Quasithin.Background.HSL3NPrime
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -30,12 +34,8 @@ theorem pairHom_injective :
   rw [pairHom_apply, pairHom_apply] at h
   exact natAut_injective Γ₆ (pairAut_injective h).1
 
-theorem card_A6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  rfl
-
 theorem card_Γ₆ : Nat.card ↥Γ₆ = 360 := by
-  rw [← card_A6]
+  rw [← CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   exact (Nat.card_congr psiEquiv.toEquiv).symm
 
 theorem card_pairImg : Nat.card (pairImg Γ₆ tau₆) = 360 := by
@@ -116,22 +116,6 @@ theorem card_fix_of_isConj {σ ρ : alternatingGroup (Fin 6)}
 theorem isThreeCycle_cyc345 : (cyc345 : Perm (Fin 6)).IsThreeCycle := by
   rw [cyc345, Equiv.swap_comm]
   exact Perm.isThreeCycle_swap_mul_swap_same (by decide) (by decide) (by decide)
-
-theorem cycleType_of_orderOf_three {σ : Perm (Fin 6)} (h : orderOf σ = 3) :
-    σ.cycleType = {3} ∨ σ.cycleType = {3, 3} := by
-  obtain ⟨n, hn⟩ := Perm.cycleType_prime_order (h ▸ Nat.prime_three : (orderOf σ).Prime)
-  rw [h] at hn
-  have hsum := Perm.sum_cycleType σ
-  have hle : σ.support.card ≤ 6 := (Finset.card_le_univ _).trans (by simp)
-  rw [hn, Multiset.sum_replicate, smul_eq_mul] at hsum
-  have hn1 : n ≤ 1 := by omega
-  interval_cases n
-  · left
-    rw [hn]
-    rfl
-  · right
-    rw [hn]
-    rfl
 
 theorem card_fix_of_orderOf_three {γ : ↥Γ₆}
     (h3 : orderOf γ = 3) :
@@ -433,7 +417,7 @@ theorem eq_bot_of_permutes
     have h1 := (pairAut_injective hconj).1
     have h2 : Nat.card {v : StdMod (Fin 2 ⊕ Fin 2) (ZMod 2) // natAut Γ₆ (tau₆ β) v = v} =
         Nat.card {v : StdMod (Fin 2 ⊕ Fin 2) (ZMod 2) // natAut Γ₆ β v = v} := by
-      rw [← Sp4.card_fix_conj d (natAut Γ₆ (tau₆ β)), h1, Sp4.card_fix_conj, hfixβ']
+      rw [← card_fixed_conj d (natAut Γ₆ (tau₆ β)), h1, card_fixed_conj, hfixβ']
     rcases card_fix_of_orderOf_three hβ3 with ⟨h3, h4⟩ | ⟨h3, h4⟩
     · rw [h3, h4] at h2
       exact absurd h2 (by norm_num)
@@ -503,7 +487,7 @@ theorem eq_bot_of_permutes
       have := (R.subgroupOf L).card_mul_index
       rw [hcardSub hRL, hRc', hLc] at this
       omega
-    have h1 := A7.index_eq_one_of_simple (R.subgroupOf L) (by rw [hidx, hLc]; decide)
+    have h1 := index_eq_one_of_simple (R.subgroupOf L) (by rw [hidx, hLc]; decide)
     rw [hidx] at h1
     exact absurd h1 (by norm_num)
   · exact h35 ⟨by rw [h]; norm_num, by rw [h]; norm_num⟩

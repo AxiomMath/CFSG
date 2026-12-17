@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.EgawaDefs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J4Std.Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
 
 public section
 
@@ -214,7 +215,7 @@ theorem card_le_eight_mul_of_normalizer {A S : Subgroup G} {r : G}
     rw [this, Set.ncard_image_of_injective _ Subtype.val_injective, ← Nat.card_coe_set_eq, hfix]
   set S0 : Subgroup G := S ⊓ centralizer ({r} : Set G) with hS0
   have h1 : Nat.card S ≤ 4 * Nat.card S0 := by
-    have hc := J4Std.card_inf_centralizer_mul_ncard S r
+    have hc := card_inf_centralizer_mul_ncard S r
     have hsub : {m | ∃ k ∈ S, m = k * r * k⁻¹} ⊆ (zpowers r : Set G) \ {1} := by
       rintro _ ⟨k, hk, rfl⟩
       refine ⟨(mem_normalizer_iff.1 (hSr hk) r).1 (mem_zpowers r), fun h => ?_⟩

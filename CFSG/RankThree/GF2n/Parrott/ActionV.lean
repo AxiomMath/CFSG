@@ -148,3 +148,19 @@ omit [Finite G] in
   QuotientGroup.lift_mk' _ _ g
 
 end CFSG.RankThree.GF2n.Parrott
+
+end
+
+namespace CFSG.RankThree.GF2n.Parrott.A1Section2Local
+open CFSG
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {z : G}
+
+omit [Finite G] in
+public theorem _root_.CFSG.RankThree.GF2n.Parrott.conj_mem_J_of_mem_H {g j : G} (hg : g ∈ H z) (hj : j ∈ J z) : g * j * g⁻¹ ∈ J z := by
+  have hjH : j ∈ H z := J_le_H hj
+  have h := (J_subgroupOf_normal z).conj_mem ⟨j, hjH⟩ (Subgroup.mem_subgroupOf.mpr hj) ⟨g, hg⟩
+  rw [Subgroup.mem_subgroupOf] at h
+  simpa using h
+
+end CFSG.RankThree.GF2n.Parrott.A1Section2Local

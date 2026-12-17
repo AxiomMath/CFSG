@@ -232,7 +232,7 @@ theorem exists_e7Three_a5Layer_J_unitary_data (F : E7ThreeFrame K L ℓ f p (-1)
   set Cx : Subgroup (adjointGroup .E7 K) :=
     Subgroup.centralizer ({x} : Set (adjointGroup .E7 K)) with hCxdef
   have hSn : ∀ α ∈ rootCharKernel b, -α ∈ rootCharKernel b := fun α hα =>
-    ⟨IsRoot.neg hα.1, by rw [CFSG.RankThree.Chevalley.rootChar_neg', hα.2, inv_one]⟩
+    ⟨IsRoot.neg hα.1, by rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, hα.2, inv_one]⟩
   have hFrK : ∀ c : L, Fr c = c ^ Nat.card K := fun c => by rw [hFr, hK]
   obtain ⟨hcS, hkerZ⟩ := e7_perx_hc_hkerZ (K := K) (L := L)
     Fr F.g0 hbh hh (S := rootCharKernel b) rfl

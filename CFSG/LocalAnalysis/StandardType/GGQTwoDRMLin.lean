@@ -36,12 +36,6 @@ theorem dNeg_apply_coord (i : Fin m) (v : DVec m) (k : Fin m) :
   rw [dNeg, dDiag_apply]
   by_cases h : k = i <;> simp [h]
 
-theorem dSign_mem_dEven {a b : Fin m} (hab : a ≠ b) : dSign m a b ∈ dEven m := by
-  have h : dSign m a b = (dPerm m (Equiv.swap a b))⁻¹ * dTau m true a b := by
-    rw [dTau, ite_eq_left rfl, ← mul_assoc, inv_mul_cancel, one_mul]
-  rw [h]
-  exact (dEven m).mul_mem ((dEven m).inv_mem (dPerm_mem_dEven m _)) (dTau_mem_dEven m true hab)
-
 theorem dEven_fix_zero (hm : 2 ≤ m) (v : DVec m) (hv : ∀ g ∈ dEven m, g v = v) : v = 0 := by
   funext k
   obtain ⟨b, hb⟩ : ∃ b : Fin m, b ≠ k := by
@@ -99,7 +93,7 @@ theorem dEven_dDot {g : DVec m ≃ₗ[ZMod 3] DVec m} (hg : g ∈ dEven m) (v w 
   have key : (dDot m).compl₁₂ (g : DVec m →ₗ[ZMod 3] DVec m) (g : DVec m →ₗ[ZMod 3] DVec m) =
       dDot m := by
     refine LinearMap.ext_basis (dBasis m) (dBasis m) fun i j => ?_
-    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe, hact, map_smul, LinearMap.smul_apply,
+    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap, hact, map_smul, LinearMap.smul_apply,
       dDot_basis, smul_eq_mul]
     by_cases h : i = j
     · subst h; simp [hsq]

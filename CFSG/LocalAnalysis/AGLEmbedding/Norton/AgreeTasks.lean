@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.Norton.SLPProd
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -11,14 +12,6 @@ open CFSG.Monster.AxisCount CFSG.YGroups.Y443 CFSG.YGroups.Y443Native
 
 theorem task_get_spawn' {α : Type} (f : Unit → α) (prio : Task.Priority) :
     (Task.spawn f prio).get = f () := rfl
-
-theorem all_and' {α : Type} (l : List α) (p q : α → Bool) :
-    (l.all fun a => p a && q a) = (l.all p && l.all q) := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    simp only [List.all_cons, ih]
-    cases p a <;> cases q a <;> simp
 
 @[expose] def eqvOn (c : Native.Ctx) (v : Native.DVec) (p : List Native.Gen × List Native.Gen) :
     Bool :=
@@ -89,7 +82,7 @@ theorem prodCheck_eq_prodCheckTasks (gens : Array (List Native.Gen))
     funext (prodStepOKC_eq_split _ _ _ _ gens steps)
   unfold prodCheck prodCheckTasks
   dsimp only
-  rw [e, all_and', agreeTasks_eq, List.all_filterMap]
+  rw [e, tmList_all_and, agreeTasks_eq, List.all_filterMap]
   rfl
 
 @[expose] def moveTasks (ws : List (List Native.Gen)) (v : Native.DVec) : Bool :=
@@ -103,6 +96,6 @@ theorem all_moveCheck_eq_moveTasks {α : Type} (l : List α) (f : α → List Na
     (l.all fun a => EdgeNoncomm.moveCheck (f a) v) = moveTasks (l.map f) v := by
   simp only [moveTasks, EdgeNoncomm.moveCheck, Native.evalWord, List.all_map, Function.comp_def,
     task_get_spawn']
-  exact all_and' l _ _
+  exact tmList_all_and l _ _
 
 end CFSG.AGLEmbedding.Norton

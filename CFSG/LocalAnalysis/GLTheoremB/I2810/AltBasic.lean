@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.I2810.Defs
 import CFSG.LocalAnalysis.GLTheoremB.I2810.BlocksChief
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -52,41 +54,6 @@ theorem ker_le_center_of_quasisimple (hG : CFSG.IsQuasisimple G) (f : G →* H) 
       rw [this, map_one]
     rw [hperf'] at hcomm
     exact hg₀ (hcomm (Subgroup.mem_top g₀))
-
-theorem comap_center_eq_center [Group.IsPerfect G] (f : G →* H) (hf : Function.Surjective f)
-    (hker : f.ker ≤ Subgroup.center G) : (Subgroup.center H).comap f = Subgroup.center G := by
-  ext k
-  constructor
-  · intro hk
-    have hk' : f k ∈ Subgroup.center H := hk
-    have : QuotientGroup.mk' (Subgroup.center G) k ∈ Subgroup.center (G ⧸ Subgroup.center G) := by
-      rw [Subgroup.mem_center_iff]
-      intro q
-      obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective _ q
-      rw [← map_mul, ← map_mul]
-      apply (QuotientGroup.eq (s := Subgroup.center G)).2
-      apply hker
-      rw [MonoidHom.mem_ker, map_mul, map_inv, map_mul, map_mul,
-        Subgroup.mem_center_iff.1 hk' (f g), inv_mul_cancel]
-    rw [Group.IsPerfect.center_quotient_center_eq_bot, Subgroup.mem_bot] at this
-    exact (QuotientGroup.eq_one_iff k).1 this
-  · intro hk
-    rw [Subgroup.mem_comap, Subgroup.mem_center_iff]
-    intro h
-    obtain ⟨g, rfl⟩ := hf h
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hk g]
-
-theorem nonempty_quotCenter_equiv [Group.IsPerfect G] (f : G →* H) (hf : Function.Surjective f)
-    (hker : f.ker ≤ Subgroup.center G) :
-    Nonempty ((G ⧸ Subgroup.center G) ≃* (H ⧸ Subgroup.center H)) := by
-  set F : G →* H ⧸ Subgroup.center H := (QuotientGroup.mk' (Subgroup.center H)).comp f with hFdef
-  have hF : Function.Surjective F := (QuotientGroup.mk'_surjective _).comp hf
-  have hFker : F.ker = Subgroup.center G := by
-    rw [← comap_center_eq_center f hf hker]
-    ext x
-    simp [hFdef, MonoidHom.mem_ker, QuotientGroup.eq_one_iff, Subgroup.mem_comap]
-  exact ⟨(QuotientGroup.quotientMulEquivOfEq hFker.symm).trans
-    (QuotientGroup.quotientKerEquivOfSurjective F hF)⟩
 
 end Quasisimple
 
@@ -216,13 +183,10 @@ theorem indOf_mem {b : X} (hN : b ∈ Subgroup.normalizer (K : Set X)) (hbS : b 
   ⟨⟨QuotientGroup.mk b, Subgroup.le_normalizer_map (QuotientGroup.mk' W) ⟨b, hN, rfl⟩⟩,
     Subgroup.mem_subgroupOf.2 ⟨b, hbS, rfl⟩, rfl⟩
 
-theorem conj_mem_K {b : X} (hN : b ∈ Subgroup.normalizer (K : Set X)) {k : X} (hk : k ∈ K) :
-    b * k * b⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.1 hN k).1 hk
-
 theorem comm_mem_of_indOf_eq_one {b : X} (hN : b ∈ Subgroup.normalizer (K : Set X))
     (h1 : indOf (W := W) hN = 1) : ∀ k ∈ K, ⁅b, k⁆ ∈ W := by
   intro k hk
-  have h0 := indOf_toBar (W := W) hN ⟨k, hk⟩ ⟨b * k * b⁻¹, conj_mem_K hN hk⟩ rfl
+  have h0 := indOf_toBar (W := W) hN ⟨k, hk⟩ ⟨b * k * b⁻¹, conj_mem_of_normalizer hN hk⟩ rfl
   rw [h1, MulAut.one_apply] at h0
   have h2 : (QuotientGroup.mk (k : X) : X ⧸ W) = QuotientGroup.mk (b * k * b⁻¹) :=
     congrArg Subtype.val h0
@@ -237,8 +201,8 @@ theorem comm_mem_of_indOf_eq {b c : X} (hb : b ∈ Subgroup.normalizer (K : Set 
     (hc : c ∈ Subgroup.normalizer (K : Set X)) (h1 : indOf (W := W) hb = indOf (W := W) hc) :
     ∀ k ∈ K, ⁅b⁻¹ * c, k⁆ ∈ W := by
   intro k hk
-  have e1 := indOf_toBar (W := W) hb ⟨k, hk⟩ ⟨b * k * b⁻¹, conj_mem_K hb hk⟩ rfl
-  have e2 := indOf_toBar (W := W) hc ⟨k, hk⟩ ⟨c * k * c⁻¹, conj_mem_K hc hk⟩ rfl
+  have e1 := indOf_toBar (W := W) hb ⟨k, hk⟩ ⟨b * k * b⁻¹, conj_mem_of_normalizer hb hk⟩ rfl
+  have e2 := indOf_toBar (W := W) hc ⟨k, hk⟩ ⟨c * k * c⁻¹, conj_mem_of_normalizer hc hk⟩ rfl
   rw [h1, e2] at e1
   have h2 : (QuotientGroup.mk (c * k * c⁻¹) : X ⧸ W) = QuotientGroup.mk (b * k * b⁻¹) :=
     congrArg Subtype.val e1

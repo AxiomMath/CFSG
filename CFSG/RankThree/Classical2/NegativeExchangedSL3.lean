@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.Classical2.SLnRootPermutingFixedGroups
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -622,7 +623,7 @@ theorem commutator_fix (hn : 3 ≤ n) :
     rw [commutatorElement_def]
     exact L.commutator_mem_layerMap_range (by omega) hx hy
   · have : Group.IsPerfect SL(n, frobSqFixedField k Ω) :=
-      CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect hn
+      ClassicalModels.specialLinear_isPerfect_of_three_le hn
     have : Group.IsPerfect L.layerMap.range := Group.IsPerfect.range L.layerMap
     calc L.layerMap.range = ⁅L.layerMap.range, L.layerMap.range⁆ :=
           Subgroup.commutator_eq_self.symm

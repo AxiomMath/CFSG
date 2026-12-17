@@ -15,27 +15,6 @@ open scoped Pointwise IsMulCommutative commutatorElement
 
 namespace A7F
 
-theorem isQuasisimple_of_simple {X : Type*} [Group X] [IsSimpleGroup X]
-    (hX : ∃ a b : X, a * b ≠ b * a) : CFSG.Open.IsQuasisimple X := by
-  have hZ : Subgroup.center X = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hX
-      exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a)
-  refine ⟨?_, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator X) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hX
-      have : ⁅a, b⁆ = 1 := by
-        rw [← Subgroup.mem_bot, ← h]
-        exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      exact hab (commutatorElement_eq_one_iff_mul_comm.mp this)
-    · exact h
-  · have e : X ⧸ Subgroup.center X ≃* X :=
-      (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-    exact e.isSimpleGroup
-
 end A7F
 
 namespace Setting4
@@ -156,7 +135,7 @@ theorem ident7
         exact absurd (Nat.Prime.dvd_of_dvd_pow (by norm_num) h5) (by norm_num)
     have hFL : quasithinGenFitting LX = LX :=
       B1Red.quasithinGenFitting_eq_of_two_quot le_rfl (fun y hy l hl => LX.mul_mem
-        (LX.mul_mem hy hl) (LX.inv_mem hy)) (A7F.isQuasisimple_of_simple hnab)
+        (LX.mul_mem hy hl) (LX.inv_mem hy)) (HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnab)
         (fun y hy => LX.pow_mem hy 2) hO2
     have C : Bridge.Alt57.Ctx LX LX 7 :=
       ⟨Or.inr rfl, ⟨ι⟩, hFL.symm, fun y hy => LX.pow_mem hy 2⟩

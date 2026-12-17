@@ -15,6 +15,7 @@ import CFSG.RankThree.GF2n.Stroth78.Sec4PlusFixedSq
 import CFSG.RankThree.GF2n.Stroth78.Sec4ThreeAct
 public import CFSG.LargeExtraspecial.O62Basic
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 

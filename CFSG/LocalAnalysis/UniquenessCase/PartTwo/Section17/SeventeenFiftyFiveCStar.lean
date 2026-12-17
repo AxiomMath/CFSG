@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFifty
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22g
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22finA
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22yb
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -36,7 +37,7 @@ variable {G : Type} [Group G] [Finite G]
     ((CFSG.LocalAnalysis.UniquenessCase.UC6S846.rhoL L).comp
       (Subgroup.inclusion (D.sylowM.le.trans hNL)))
 
-private theorem cStar1755_le_M (D : Data G) (L : Subgroup G)
+public theorem cStar1755_le_M (D : Data G) (L : Subgroup G)
     (hNL : D.M ≤ normalizer (L : Set G)) : cStar1755 D L hNL ≤ D.M :=
   Subgroup.map_subtype_le _
 
@@ -77,7 +78,7 @@ private theorem pCoreOf_1755_le_T (D : Data G) (L : Subgroup G) (hLM : L ≤ D.M
   have hO2M : pCoreOf 2 L ≤ D.M :=
     (Subgroup.map_subtype_le (K := CFSG.pCore 2 ↥L)).trans hLM
   have hO2n : D.M ≤ normalizer (pCoreOf 2 L : Set G) :=
-    hNL.trans (CFSG.LocalAnalysis.UniquenessCase.UC6S846.normalizer_le_normalizer_pCoreOf L)
+    hNL.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L)
   have hsup : IsPGroup 2 ↥(D.T ⊔ pCoreOf 2 L) :=
     D.sylowM.isPGroup.to_sup_of_normal_right'
       (CFSG.LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf L)
@@ -196,7 +197,7 @@ theorem T0_eq_sup_1755 (D : Data G) {L : Subgroup G} (hLM : L ≤ D.M)
   obtain ⟨hcM, hMc, -⟩ := cStar_T0_Q0_facts_1755 D hLM hNL
   exact inf_sup_eq_sup_inf_of_isSylowOf D.sylowM hLM hcM hNL hMc
 
-private theorem conj_mem_inf_T_cStar (D : Data G) (L : Subgroup G)
+public theorem conj_mem_inf_T_cStar (D : Data G) (L : Subgroup G)
     (hNL : D.M ≤ normalizer (L : Set G)) (hO2C : pCoreOf 2 L ≤ cStar1755 D L hNL)
     (hO2T : pCoreOf 2 L ≤ D.T) {y z : G} (hyL : y ∈ L) (hz : z ∈ D.T ⊓ cStar1755 D L hNL) :
     y * z * y⁻¹ ∈ D.T ⊓ cStar1755 D L hNL := by

@@ -5,6 +5,7 @@ public import CFSG.LieType.Universal.Spin.Twisted.Map
 public import CFSG.LieType.Universal.SpinOmega.CommutatorEquiv
 public import CFSG.RankThree.PartOne.KC.OrthogonalAnchoredSpin
 public import CFSG.ClassicalInvolution.WeakCT.TwistedRankOne
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -443,7 +444,7 @@ theorem deletionSupportedSquare [Finite F] [CharP F 2] (r : ℕ) (b c : F)
               (deletionSupportedMap r b c hirr hr))) x w :=
     fun w hw => hOnPerp w hw
   ext v
-  obtain ⟨a, ha, w, hw, hvw⟩ := suppExists_add_of_isCompl hcompl v
+  obtain ⟨a, ha, w, hw, hvw⟩ := exists_add_eq_of_isCompl hcompl v
   rw [← hvw, map_add, map_add, hOnA' a ha, hOnPerp' w hw]
 
 theorem supportedDerived_anchoredSupport_eq_iSup_rankOne_map_spinAction

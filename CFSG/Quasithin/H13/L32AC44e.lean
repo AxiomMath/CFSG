@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32AC44d
 public import CFSG.Quasithin.Background.G64RealizeSec
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -51,7 +52,7 @@ theorem l34BorelFix {N : Type} [CommGroup N] [Finite N] {X : Subgroup (MulAut N)
     rw [Subgroup.mem_bot] at h3
     exact mul_inv_eq_one.mp (Subtype.ext h3)
   have hUinv : ∀ h : ↥X, ∀ u ∈ U, (h : MulAut N) u ∈ U := hπ.2.2.2.1
-  have hinj := G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπ
+  have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
   let Φ : SL(3, F) ≃* ↥X :=
     (specialLinearGroupEquivStatedSL 3 F).trans (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩)
   have hθΦ : ∀ (g : SL(3, F)) (u : ↥U),
@@ -200,7 +201,7 @@ theorem l34BorelFix {N : Type} [CommGroup N] [Finite N] {X : Subgroup (MulAut N)
     have h4 : ((g⁻¹ : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) *ᵥ w = 0 := by
       rw [hwe, hc, zero_smul]
     calc w = ((g : Matrix (Fin 3) (Fin 3) F) * ((g⁻¹ : SL(3, F)) : Matrix (Fin 3) (Fin 3) F))
-          *ᵥ w := by rw [SL3N.coe_mul_coe_inv, one_mulVec]
+          *ᵥ w := by rw [slCoeMulInv, one_mulVec]
       _ = (g : Matrix (Fin 3) (Fin 3) F) *ᵥ
           (((g⁻¹ : SL(3, F)) : Matrix (Fin 3) (Fin 3) F) *ᵥ w) := by rw [mulVec_mulVec]
       _ = 0 := by rw [h4, mulVec_zero]

@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTOddModel
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTOddAlign
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotKindCTRows
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.ClassicalGroups.Symplectic.Model
 
 public section
 
@@ -38,7 +42,7 @@ theorem exists_normalized_neighbourCore_linearOdd {m f : ℕ}
         ∀ (x : StatedSp m K) (y : centralizerPerfectCore X),
           (y : G) = ((e.symm (complSpEquiv k x : complSp K k) : L) : G) →
             ρ y = ctOddPSL m F (statedSpMap (σ : K →+* F) m x) := by
-  have : Finite K := LinearPilot.finite_of_card_eq_two_pow hKc
+  have : Finite K := finite_of_card_eq_two_pow hKc
   have : CharP K 2 := LinearPilot.charP_two_of_card_eq_two_pow hKc
   have hq : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
   set E := centralizerPerfectCore X with hEdef
@@ -47,7 +51,7 @@ theorem exists_normalized_neighbourCore_linearOdd {m f : ℕ}
     exists_surjective_neighbourCore_linearUnitary hset hKc hf (by omega) e htC ht k hX hD
       (Or.inr (Or.inr (Or.inl rfl))) h hN
   have hS : LieModel S .PSL (2 * m + 1) 2 f := hty
-  have hadm : StatedLieAdmissible .PSL (2 * m + 1) 2 f := F4Pilot.statedLieAdmissible_of_lieModel hS
+  have hadm : StatedLieAdmissible .PSL (2 * m + 1) 2 f := LieModel.admissible hS
   obtain ⟨F, _, _, hF, ⟨eJ⟩⟩ :=
     CFSG.ComponentClassification.CatLeafProof.nonempty_mulEquiv_psl_of_lieModel hadm hS
   have : CharP F 2 := LinearPilot.charP_two_of_card_eq_two_pow hF
@@ -58,9 +62,9 @@ theorem exists_normalized_neighbourCore_linearOdd {m f : ℕ}
   have hαα : α * α = 1 := by rw [hα, ← map_mul, hττ, map_one]
   have hα2 : α ^ 2 = 1 := by rw [_root_.sq]; exact hαα
   have hαo : α ∉ (MulAut.conj : projectiveSL (2 * m + 1) F →* MulAut _).range :=
-    fun h' => hout ((FixedFourGroup.congr_mem_inner_iff εS τ).1 h')
+    fun h' => hout ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv εS τ).1 h')
   have hαfix : LieModel (fixedSubgroup α) .PSp m 2 f :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (fixedSubgroupCongrEquiv εS τ) hfix
+    LieModel.of_mulEquiv (fixedSubgroupCongrEquiv εS τ) hfix
   have hαE : α ∉ semilinearAutGroup (2 * m + 1) F :=
     not_mem_semilinearAutGroup_of_lieModel_PSp (by omega) hadm.2.1 hF hα2 hαo hαfix
   set ρ' : E →* projectiveSL (2 * m + 1) F := εS.toMonoidHom.comp ρ with hρ'def
@@ -103,7 +107,7 @@ theorem exists_normalized_neighbourCore_linearOdd {m f : ℕ}
       apply hιDinj
       rw [map_mul, map_mul]
       exact mem_center_iff.1 hz (ιD g)
-    rw [center_statedSp_eq_bot m] at hxc
+    rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot m] at hxc
     exact Subgroup.mem_bot.1 hxc
   have hcoreG : perfectCore (E ⊓ centralizer ({t} : Set G)) = modelToG e (complSp K k) := by
     rw [hEdef, hX]
@@ -318,7 +322,7 @@ theorem nonempty_ctLinParam_linearOdd {m f : ℕ}
   set ιB : StatedSp m K →* q2Block 1 K ({k} : Finset (Fin (m + 1))) :=
     ((ctEmbed 1).comp (spEmbed k.succAbove Fin.succAbove_right_injective)).codRestrict _
       (ctEmbed_spEmbed_mem_q2Block_odd k) with hιB
-  have : Group.IsPerfect (StatedSp m K) := isPerfect_statedSp_of_four_le hq m
+  have : Group.IsPerfect (StatedSp m K) := SymplecticSixCover.isPerfect_statedSp_of_four_le hq m
   have heq : Φ₀.comp ιB = ιD := by
     refine LinearPilot.eq_of_comp_eq_of_ker_le_center (S := StatedSp m K) hρker fun x => ?_
     rw [MonoidHom.comp_apply, hΦ₀, hρN1 x (ιD x) rfl]
@@ -349,7 +353,7 @@ theorem spLinearOddAlignedParamInput_holds :
   intro G _ _ L hset n f K _ _ _ hn hKc hf e t ht hKt hroot
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   have hq : 4 ≤ Nat.card K := hKc ▸ four_le_two_pow hf
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hP : ∀ k : Fin (m + 1), Nonempty (CtLinParam 1 e k) := fun k =>
     nonempty_ctLinParam_linearOdd hset hKc hf (by omega) e htC ht k (hroot k)
   exact exists_ctLinParamAgree_odd hq (by omega) fun k => (hP k).some

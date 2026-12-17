@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoOrthNsFrame
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -126,7 +127,7 @@ theorem torusEvenSignedEltSC_omega (hp : p.Prime) (hpq : p ∣ Nat.card K + 1)
   have : Fact p.Prime := ⟨hp⟩
   have : NeZero p := ⟨hp.ne_zero⟩
   have : Fintype K := Fintype.ofFinite K
-  have hpK : (p : K) ≠ 0 := TableBSymp.natCast_ne_zero_of_charTwo hp hp2
+  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_odd hp hp2
   have hne : ¬ IsUnit (cyclotomic p K) := by
     rw [Polynomial.isUnit_iff_degree_eq_zero, degree_eq_natDegree (cyclotomic_ne_zero p _),
       natDegree_cyclotomic, Nat.totient_prime hp]
@@ -314,7 +315,7 @@ theorem torusEvenSignedEltSC_omega (hp : p.Prime) (hpq : p ∣ Nat.card K + 1)
     · simp only [hi, ↓reduceIte, Pi.inv_apply, hext_nact f i hi]
       exact inv_one.symm
   have hτp : ∀ f, torGL (ext f) ^ p = 1 := fun f => by
-    rw [← map_pow, ← map_pow, ReflInner.pow_eq_one_of_zmod, map_one, map_one]
+    rw [← map_pow, ← map_pow, pow_eq_one_of_fin, map_one, map_one]
   have hτΩ : ∀ f, torGL (ext f) ∈ LargeEvenOmega ⇑QF := fun f =>
     OrthRestTail.mem_omega_of_conj_inv (by rw [htorGL]; exact frameGL_mem_orth Φ (hτQ f))
       (frameGL_mem_orth Φ hFallQ) (hτinv f) (hp.odd_of_ne_two hp2) (hτp f)
@@ -347,7 +348,7 @@ theorem torusEvenSignedEltSC_omega (hp : p.Prime) (hpq : p ∣ Nat.card K + 1)
       refine hsc _ (fun y hy => ?_) ?_
       · obtain ⟨f', rfl⟩ := hEτ y hy
         rw [← map_mul, ← map_mul, mul_comm]
-      · rw [← map_pow, ReflInner.pow_eq_one_of_zmod, map_one]
+      · rw [← map_pow, pow_eq_one_of_fin, map_one]
     · intro hx
       obtain ⟨f, hf⟩ := hEτ x hx
       exact ⟨f, hf⟩

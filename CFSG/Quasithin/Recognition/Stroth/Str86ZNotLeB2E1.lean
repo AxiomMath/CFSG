@@ -7,6 +7,7 @@ public import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
 public import CFSG.Quasithin.Recognition.Stroth.BenderH7
 public import CFSG.Quasithin.Recognition.Stroth.F112Tree
 public import CFSG.Quasithin.Recognition.Stroth.Str86ZNotLeB2Core
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 public section
 
@@ -22,7 +23,7 @@ theorem conj_smul_inf_centralizer (h : G) (X Y : Subgroup G) :
     MulAut.conj h • (X ⊓ Subgroup.centralizer (Y : Set G)) =
       (MulAut.conj h • X) ⊓ Subgroup.centralizer ((MulAut.conj h • Y : Subgroup G) : Set G) := by
   ext x
-  simp only [mem_conj_smul_iff', Subgroup.mem_inf, Subgroup.mem_centralizer_iff, SetLike.mem_coe]
+  simp only [H13.AS91.mem_conj_smul, Subgroup.mem_inf, Subgroup.mem_centralizer_iff, SetLike.mem_coe]
   refine and_congr_right fun _ => ⟨fun hc y hy => ?_, fun hc y hy => ?_⟩
   · have h' := hc _ hy
     calc y * x = h * ((h⁻¹ * y * h) * (h⁻¹ * x * h)) * h⁻¹ := by group
@@ -37,8 +38,8 @@ omit [Finite G] in
 theorem isElemAbelian_conj_smul {X : Subgroup G} (hX : IsElemAbelian 2 X) (h : G) :
     IsElemAbelian 2 (MulAut.conj h • X) := by
   refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · have hx := mem_conj_smul_iff'.mp x.2
-    have hy := mem_conj_smul_iff'.mp y.2
+  · have hx := H13.AS91.mem_conj_smul.mp x.2
+    have hy := H13.AS91.mem_conj_smul.mp y.2
     have hxy := congrArg Subtype.val
       (hX.1.is_comm.comm ⟨_, hx⟩ ⟨_, hy⟩ : (⟨_, hx⟩ : ↥X) * ⟨_, hy⟩ = ⟨_, hy⟩ * ⟨_, hx⟩)
     simp only [Subgroup.coe_mul] at hxy
@@ -46,7 +47,7 @@ theorem isElemAbelian_conj_smul {X : Subgroup G} (hX : IsElemAbelian 2 X) (h : G
     calc (x : G) * y = h * ((h⁻¹ * x * h) * (h⁻¹ * y * h)) * h⁻¹ := by group
       _ = h * ((h⁻¹ * y * h) * (h⁻¹ * x * h)) * h⁻¹ := by rw [hxy]
       _ = y * x := by group
-  · have h' := hX.2 _ (mem_conj_smul_iff'.mp hx)
+  · have h' := hX.2 _ (H13.AS91.mem_conj_smul.mp hx)
     rw [pow_two] at h' ⊢
     calc x * x = h * ((h⁻¹ * x * h) * (h⁻¹ * x * h)) * h⁻¹ := by group
       _ = 1 := by rw [h']; group
@@ -83,7 +84,7 @@ theorem str86_b2_e1 {L1 L2 S : Subgroup G} {k n : ℕ}
   have hZ2e : IsElemAbelian 2 (Z2 L1 L2 S) := SmithC27.isElemAbelian_omegaOneCenterOf _
   have hconjQ1 : ∀ h ∈ P1 L1 L2 S, MulAut.conj h • Z2 L1 L2 S ≤ Q1 L1 L2 S := by
     intro h hh x hx
-    have h' := (Subgroup.mem_normalizer_iff.mp (hP1Q1 hh) _).mp (hZ (mem_conj_smul_iff'.mp hx))
+    have h' := (Subgroup.mem_normalizer_iff.mp (hP1Q1 hh) _).mp (hZ (H13.AS91.mem_conj_smul.mp hx))
     have e : h * (h⁻¹ * x * h) * h⁻¹ = x := by group
     rwa [e] at h'
   set W : Subgroup G := MulAut.conj g • Z2 L1 L2 S with hWdef
@@ -107,11 +108,11 @@ theorem str86_b2_e1 {L1 L2 S : Subgroup G} {k n : ℕ}
     apply hnc
     intro x hx y hy
     have hx' : g⁻¹ * x * g ∈ W' := by
-      rw [hW'def, mem_conj_smul_iff', inv_inv]
+      rw [hW'def, H13.AS91.mem_conj_smul, inv_inv]
       have e : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
       rw [e]
       exact hx
-    have hy' : g⁻¹ * y * g ∈ Z2 L1 L2 S := mem_conj_smul_iff'.mp hy
+    have hy' : g⁻¹ * y * g ∈ Z2 L1 L2 S := H13.AS91.mem_conj_smul.mp hy
     have h' := Subgroup.mem_centralizer_iff.mp (hQ2CZ (hle hx')) _ hy'
     calc x * y = g * ((g⁻¹ * x * g) * (g⁻¹ * y * g)) * g⁻¹ := by group
       _ = g * ((g⁻¹ * y * g) * (g⁻¹ * x * g)) * g⁻¹ := by rw [← h']
@@ -168,7 +169,7 @@ theorem str86_b2_e1 {L1 L2 S : Subgroup G} {k n : ℕ}
   have hWc : ⁅Q1 L1 L2 S, W⁆ ≤ Z2 L1 L2 S := by
     rw [Subgroup.commutator_le]
     intro q hq w hw
-    have hw' : g⁻¹ * w * g ∈ Z2 L1 L2 S := mem_conj_smul_iff'.mp hw
+    have hw' : g⁻¹ * w * g ∈ Z2 L1 L2 S := H13.AS91.mem_conj_smul.mp hw
     have hq' : g⁻¹ * q * g ∈ S := by
       have h' := (Subgroup.mem_normalizer_iff.mp (hP1Q1 hginv) q).mp hq
       rw [inv_inv] at h'

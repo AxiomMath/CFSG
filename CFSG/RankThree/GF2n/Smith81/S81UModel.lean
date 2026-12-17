@@ -40,3 +40,26 @@ theorem e3uWact_eq_one_iff (hσ : IsUnitaryInvolution σ) (g : SUid σ 6) :
 end Act
 
 end CFSG.RankThree.GF2n.Smith81
+
+end
+
+namespace CFSG.RankThree.GF2n.Smith81
+open CFSG.RankThree.GF2n.Smith81.U6Cube
+open CFSG.RankThree.GF2n.Smith81.A5Cube
+variable {F : Type} [Field F] [Finite F] [CharP F 2] {σ : F ≃+* F} {K : Type} [Field K] {e : K ≃+* Fσ σ}
+
+omit [Finite F] [CharP F 2] in
+public theorem u6ML_val_sub (x y : E3UWspace σ e) : e3uVal (x - y) = e3uVal x - e3uVal y := rfl
+
+end CFSG.RankThree.GF2n.Smith81
+
+namespace CFSG.RankThree.GF2n.Smith81
+open CFSG.RankThree.GF2n.Smith81.U6Cube
+open CFSG.RankThree.GF2n.Smith81.A5Cube
+variable {F : Type} [Field F] [Finite F] [CharP F 2] {σ : F ≃+* F} {K : Type} [Field K] {e : K ≃+* Fσ σ}
+
+omit [Finite F] [CharP F 2] in
+public theorem u6ML_val_mem (x : E3UWspace σ e) : e3uVal x ∈ Wsub σ :=
+  mem_Wform_iff.mp (show Wform σ from x).2
+
+end CFSG.RankThree.GF2n.Smith81

@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Vocabulary
 import CFSG.RankThree.PartTwo.Sec21.Item2110Res3ProofHJ
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -25,7 +28,7 @@ theorem kleinNorm_map {A : Type*} [Group A] (φ : A ≃* A) {s : A} (h : KleinNo
   · rw [← map_inv, ← map_mul, ← map_mul, h8, map_mul]
 
 theorem cycleType_three_of_support {σ : Equiv.Perm (Fin 6)} (h3 : σ ^ 3 = 1) (h1 : σ ≠ 1) {k : ℕ}
-    (hsupp : σ.support.card = 3 * (k + 1)) : σ.cycleType = Multiset.replicate (k + 1) 3 := by
+    (hsupp : σ.supportFinset.card = 3 * (k + 1)) : σ.cycleType = Multiset.replicate (k + 1) 3 := by
   have hord : orderOf σ = 3 := orderOf_eq_prime h3 h1
   obtain ⟨m, hm⟩ := Equiv.Perm.cycleType_prime_order (hord ▸ Nat.prime_three)
   rw [hord] at hm
@@ -204,10 +207,6 @@ theorem kleinZ_conj {G : Type*} [Group G] {a b s : G} (hc : Commute a b)
   have hcc : Commute (b ^ m) (a ^ n) := (hc.zpow_zpow n m).symm
   rw [e1, ha, hb, Commute.mul_zpow hc n, zpow_add, ← mul_assoc, hcc.eq, mul_assoc]
 
-theorem card_A6_local : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
 def kleinPre {Q : Type} [Group Q] [Finite Q] (hZ : Nat.card (Subgroup.center Q) = 3)
     (e : Q ⧸ Subgroup.center Q ≃* alternatingGroup (Fin 6)) {a b : alternatingGroup (Fin 6)}
     (hc : Commute a b) : Subgroup Q where
@@ -270,47 +269,17 @@ theorem kleinPre_pow_conj_mem {Q : Type} [Group Q] [Finite Q]
     rw [pow_succ, MulAut.mul_apply]
     exact ih _ (kleinPre_conj_mem hZ e hc ha hb hv)
 
-theorem ker_conj_eq_center (Q : Type) [Group Q] :
-    ((MulAut.conj : Q →* MulAut Q)).ker = Subgroup.center Q := by
-  ext x
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro hx g
-    have h1 : x * g * x⁻¹ = g := congrArg (fun φ : MulAut Q => φ g) hx
-    exact (mul_inv_eq_iff_eq_mul.mp h1).symm
-  · intro hx
-    ext g
-    show x * g * x⁻¹ = g
-    rw [← hx g]
-    group
-
 theorem card_range_conj {Q : Type} [Group Q] [Finite Q]
     (e : Q ⧸ Subgroup.center Q ≃* alternatingGroup (Fin 6)) :
     Nat.card (MulAut.conj : Q →* MulAut Q).range = 360 := by
   rw [← Nat.card_congr (QuotientGroup.quotientKerEquivRange (MulAut.conj : Q →* MulAut Q)).toEquiv,
-    ker_conj_eq_center, Nat.card_congr e.toEquiv, card_A6_local]
-
-theorem card_Q_eq {Q : Type} [Group Q] [Finite Q] (hZ : Nat.card (Subgroup.center Q) = 3)
-    (e : Q ⧸ Subgroup.center Q ≃* alternatingGroup (Fin 6)) : Nat.card Q = 1080 := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center Q), hZ,
-    Nat.card_congr e.toEquiv, card_A6_local]
+    qtwoDB40_ker_conj, Nat.card_congr e.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
 
 theorem exists_orderOf_prime_of_natCard {G : Type} [Group G] [Finite G] (p : ℕ) [Fact p.Prime]
     (hdvd : p ∣ Nat.card G) : ∃ x : G, orderOf x = p := by
   have := Fintype.ofFinite G
   rw [Nat.card_eq_fintype_card] at hdvd
   exact exists_prime_orderOf_dvd_card p hdvd
-
-theorem exists_nat_pow_eq_zpow {G : Type} [Group G] {f : G} (hf : f ^ 3 = 1) (m : ℤ) :
-    ∃ n : ℕ, f ^ m = f ^ n := by
-  refine ⟨(m % 3).toNat, ?_⟩
-  have hm : (((m % 3).toNat : ℕ) : ℤ) = m % 3 :=
-    Int.toNat_of_nonneg (Int.emod_nonneg m (by norm_num))
-  have h3 : f ^ (3 : ℤ) = 1 := by simpa using hf
-  rw [← zpow_natCast, hm]
-  have hdecomp : m = m % 3 + 3 * (m / 3) := by omega
-  conv_lhs => rw [hdecomp]
-  rw [zpow_add, zpow_mul, h3, one_zpow, mul_one]
 
 theorem exists_V_of_bot (Q : Type) [Group Q] [Finite Q] (hQ : Nat.card Q = 1080) :
     ∃ V : Subgroup Q, V ≠ ⊥ ∧ IsPGroup 2 V ∧
@@ -343,14 +312,14 @@ theorem exists_V_of_order_three {Q : Type} [Group Q] [Finite Q] [Group.IsPerfect
   have ht3 : t ^ 3 ∈ Subgroup.center Q := by
     have h1 : (MulAut.conj : Q →* MulAut Q) (t ^ 3) = 1 := by
       rw [map_pow, ← ht, hf3]
-    rw [← ker_conj_eq_center]
+    rw [← qtwoDB40_ker_conj]
     exact MonoidHom.mem_ker.mpr h1
   have hs3 : (toA6 e t) ^ 3 = 1 := by
     rw [← map_pow, (toA6_eq_one_iff e _).mpr ht3]
   have hs1 : toA6 e t ≠ 1 := by
     intro h1
     have htc : t ∈ Subgroup.center Q := (toA6_eq_one_iff e t).mp h1
-    rw [← ker_conj_eq_center] at htc
+    rw [← qtwoDB40_ker_conj] at htc
     exact hf1 (ht.trans (MonoidHom.mem_ker.mp htc))
   obtain ⟨a, b, ha2, hb2, -, ha1, -, hab, hsa, hsb⟩ := a6_three_klein (toA6 e t) hs3 hs1
   have hc : Commute a b := hab
@@ -368,7 +337,7 @@ theorem exists_V_of_order_three {Q : Type} [Group Q] [Finite Q] [Group.IsPerfect
     simpa using hg2
   · intro g hg v hv
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-    obtain ⟨n, hn⟩ := exists_nat_pow_eq_zpow hf3 m
+    obtain ⟨n, hn⟩ := zpow_eq_pow_nat hf3 m
     rw [hn, ht]
     exact kleinPre_pow_conj_mem hZ e hc hsa hsb n v hv
 
@@ -383,7 +352,7 @@ theorem ks1012AutHyp_tripleCover (Q : Type) [Group Q] [Finite Q] (hq : CFSG.IsQu
     (fun φ ψ hφψ => MulEquiv.ext (fun x => congrArg (fun σ : Q ≃ Q => σ x) hφψ))
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hFexp : ∀ x ∈ F, x ^ 3 = 1 := hF.2
-  have hQ : Nat.card Q = 1080 := card_Q_eq hZ e
+  have hQ : Nat.card Q = 1080 := card_hat6 hZ e
   have hFle : F ≤ (MulAut.conj : Q →* MulAut Q).range := by
     intro f hf
     obtain ⟨t, ht⟩ := CFSG.RankThree.PartTwo.Sec21.Item2110Res3Proof.exists_eq_conj_of_tripleCover

@@ -2,11 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatRows
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatIncl
-public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatRuCertificate
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicRu
 public import CFSG.Blueprint.NativeSporadic
 public import Certificates.Data.CFSGNative.SporLat.Build
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatQuot
+public import Certificates.Certificate4034
+public meta import Certificates.Data.CFSGNative.SporLat.BuildPt
 
 @[expose] public section
 

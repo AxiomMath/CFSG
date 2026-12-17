@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDimToolE2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -120,7 +122,7 @@ theorem e_frame_sec (hc : P23Cfg n Y R S t K' W u e g) :
   have he1' : QuotientGroup.mk' N eH ≠ 1 := by
     intro h1
     have hmem : eH ∈ N := (QuotientGroup.eq_one_iff _).mp h1
-    have := CFSG.ClassicalInvolution.Asc77.T7H.eq_one_of_mem_odd_of_sq
+    have := eq_one_of_mul_self_of_odd
       (CFSG.ComponentClassification.OddCore.odd_card _) hmem he2'
     apply hd.he1
     have := congrArg (fun x : ↥(coreHull (Om R) e) => ((x : ↥(Subgroup.centralizer ({e} : Set Y))) : Y))

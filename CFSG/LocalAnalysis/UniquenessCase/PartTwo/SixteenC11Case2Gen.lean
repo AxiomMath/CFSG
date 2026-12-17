@@ -7,6 +7,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.CategoryTheory.Category.Init
 public import Mathlib.Combinatorics.Matroid.Init
 public import Mathlib.NumberTheory.ArithmeticFunction.Misc
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -69,38 +70,6 @@ private lemma s16c11_case2gen_orbit_conj (L : Subgroup (MulAut W)) {t : MulAut W
     simp [MulAut.mul_apply]
   · rintro ⟨w, ⟨l, hl, rfl⟩, rfl⟩
     exact ⟨MulAut.conj t l, hconj l hl, by simp [MulAut.conj_apply]⟩
-
-private lemma s16c11_case2gen_conj_comp (l : MulAut W) :
-    (MulAut.conj l).toMonoidHom.comp (MulAut.conj l⁻¹).toMonoidHom = MonoidHom.id (MulAut W) := by
-  apply MonoidHom.ext
-  intro x
-  show MulAut.conj l (MulAut.conj l⁻¹ x) = x
-  simp only [MulAut.conj_apply]
-  group
-
-private lemma s16c11_case2gen_conj_comp' (l : MulAut W) :
-    (MulAut.conj l⁻¹).toMonoidHom.comp (MulAut.conj l).toMonoidHom = MonoidHom.id (MulAut W) := by
-  apply MonoidHom.ext
-  intro x
-  show MulAut.conj l⁻¹ (MulAut.conj l x) = x
-  simp only [MulAut.conj_apply]
-  group
-
-private lemma s16c11_case2gen_map_conj_mul (a b : MulAut W) :
-    (MulAut.conj (a * b)).toMonoidHom =
-      (MulAut.conj a).toMonoidHom.comp (MulAut.conj b).toMonoidHom := by
-  rw [map_mul]
-  apply MonoidHom.ext
-  intro x
-  rfl
-
-private lemma s16c11_case2gen_map_conj_one (K : Subgroup (MulAut W)) :
-    K.map (MulAut.conj (1 : MulAut W)).toMonoidHom = K := by
-  have h : (MulAut.conj (1 : MulAut W)).toMonoidHom = MonoidHom.id (MulAut W) := by
-    apply MonoidHom.ext
-    intro x
-    simp
-  rw [h, Subgroup.map_id]
 
 private lemma s16c11_case2gen_mem_pairs_conj {L T₁ : Subgroup (MulAut W)} {J : Subgroup W}
     {N : ℕ} {l : MulAut W} (hl : l ∈ L) (hJ : ∀ x ∈ L, ∀ y ∈ J, x y ∈ J)
@@ -200,7 +169,7 @@ theorem s16c11_exists_fixed_pair [Finite W] {L L₀ T₀ : Subgroup (MulAut W)} 
         apply Prod.ext
         · rfl
         · show p.1.2.map (MulAut.conj (1 : MulAut W)).toMonoidHom = p.1.2
-          rw [s16c11_case2gen_map_conj_one]
+          rw [s16h_sl24_map_conj_one]
       mul_smul := by
         intro t₁ t₂ p
         apply Subtype.ext
@@ -237,7 +206,7 @@ theorem s16c11_odd_pairs_conj [Finite W] {L T₁ : Subgroup (MulAut W)} {J : Sub
       exact Prod.ext (l.injective h1) (Subgroup.map_injective (MulAut.conj l).injective h2)
     · intro q hq
       have hT : (T₁.map (MulAut.conj l).toMonoidHom).map (MulAut.conj l⁻¹).toMonoidHom = T₁ := by
-        rw [Subgroup.map_map, s16c11_case2gen_conj_comp', Subgroup.map_id]
+        rw [Subgroup.map_map, conj_inv_comp_conj_bstar, Subgroup.map_id]
       have hmem : (l⁻¹ q.1, q.2.map (MulAut.conj l⁻¹).toMonoidHom) ∈
           S16C11Pairs L J T₁ N := by
         have h' := s16c11_case2gen_mem_pairs_conj (T₁ := T₁.map (MulAut.conj l).toMonoidHom)
@@ -248,7 +217,7 @@ theorem s16c11_odd_pairs_conj [Finite W] {L T₁ : Subgroup (MulAut W)} {J : Sub
       · show l (l⁻¹ q.1) = q.1
         simp
       · show (q.2.map (MulAut.conj l⁻¹).toMonoidHom).map (MulAut.conj l).toMonoidHom = q.2
-        rw [Subgroup.map_map, s16c11_case2gen_conj_comp, Subgroup.map_id]
+        rw [Subgroup.map_map, conj_comp_conj_inv_bstar, Subgroup.map_id]
   rw [hcard] at h
   exact h
 

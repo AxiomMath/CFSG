@@ -8,6 +8,10 @@ public import CFSG.RankThree.PartTwo.Sec19.Step1914TriSeitz434
 import CFSG.RankThree.PartTwo.Sec19.O2Centralizer
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 import CFSG.RankThree.PartTwo.Sec12.Item123Inputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -62,7 +66,7 @@ theorem step1918_of
     have hBN : B ≤ Subgroup.normalizer (D : Set G) := fun b hb =>
       (Subgroup.centralizer_le_normalizer (D : Set G))
         (Subgroup.mem_centralizer_iff.mpr fun d hd => (hAc b (hBA hb) d (hDA hd)).symm)
-    have h1 := Sec6.card_sup_mul_card_inf hBN
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hBN
     rw [h, Subgroup.card_bot, mul_one, hD9] at h1
     have h2 : Nat.card (B ⊔ D : Subgroup G) ≤ 27 :=
       hA.2 ▸ Subgroup.card_le_of_le (sup_le hBA hDA)
@@ -89,7 +93,7 @@ theorem step1918_of
   have hMK : M ≤ Subgroup.normalizer (K : Set G) := fun m hm =>
     Subgroup.mem_normalizer_iff_map_conj_eq.mpr (hKn m hm)
   have hZL2 : Subgroup.center (L ⧸ CFSG.pCore 2 L) = ⊥ :=
-    Step1916Proof2.center_eq_bot_of_mulEquiv' (QuotientGroup.quotientMulEquivOfEq hθ.symm) hZ
+    GorensteinWalter.center_eq_bot_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hθ.symm) hZ
   have hgen : ∀ y ∈ Subgroup.normalizer (B : Set G), y ∉ M →
       K.map (MulAut.conj y).toMonoidHom ≤ M := by
     intro y hyB hyM
@@ -104,7 +108,7 @@ theorem step1918_of
     have hD'9 : Nat.card D' = 9 := by
       rw [hD'def, Subgroup.card_map_of_injective (MulAut.conj y⁻¹).injective, hD9]
     have hD'ab : CFSG.Assembly.IsElemAbelian 3 D' :=
-      Sec13.isElemAbelian_map (isElemAbelian_of_le hA.1 hDA) _
+      Quasithin.H.ZTrans.isElemAbelian_map_hom (Sec5.isElemAbelian_of_le hA.1 hDA) _
     have hCM' : ∀ d ∈ D', d ≠ 1 → Subgroup.centralizer ({d} : Set G) ≤ M' := by
       rintro _ ⟨d₀, hd₀, rfl⟩ hd1 x hx
       have hd₀1 : d₀ ≠ 1 := by
@@ -112,9 +116,9 @@ theorem step1918_of
         exact hd1 (map_one _)
       have hX : Subgroup.zpowers d₀ ≠ ⊥ := by
         rwa [Ne, Subgroup.zpowers_eq_bot]
-      rw [Step199Proof.mem_map_conj_iff, inv_inv]
+      rw [mem_conj_map, inv_inv]
       apply hND _ ((Subgroup.zpowers_le).mpr hd₀) hX
-      apply Sec12.mem_normalizer_zpowers_of_commute
+      apply LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm
       have hx' : x * (y⁻¹ * d₀ * y) = (y⁻¹ * d₀ * y) * x := by
         have := Subgroup.mem_centralizer_singleton_iff.mp hx
         simpa [MulAut.conj_apply] using this.eq
@@ -124,7 +128,7 @@ theorem step1918_of
     suffices hKM' : K ≤ M' by
       rintro _ ⟨k, hk, rfl⟩
       have h1 := hKM' hk
-      rw [hM'def, Step199Proof.mem_map_conj_iff, inv_inv] at h1
+      rw [hM'def, mem_conj_map, inv_inv] at h1
       exact h1
     have hii : ∀ (_ : K = L ⊔ CFSG.Open.pCoreOf 2 K)
         (_ : Nonempty (K ⧸ CFSG.pCore 2 K ≃* projSL 3 (GaloisField 2 2)) ∨
@@ -133,7 +137,7 @@ theorem step1918_of
       intro hKL htype
       obtain ⟨ι, -⟩ := exists_quotientEquiv hLK hKL
       have hZK : Subgroup.center (K ⧸ CFSG.pCore 2 K) = ⊥ :=
-        Step1916Proof2.center_eq_bot_of_mulEquiv' ι.symm hZL2
+        GorensteinWalter.center_eq_bot_of_mulEquiv ι.symm hZL2
       rcases le_or_inner hD'ab hD'9 hD'K hCM' htype with hle | ⟨hinj, hinn⟩
       · exact hle
       exfalso
@@ -141,16 +145,16 @@ theorem step1918_of
         hF9 hzD.2 hzL hzo htype hA'E hA'M hD'A' hD'9 hD'K hinj hinn
       have hEx : E.map (MulAut.conj x⁻¹).toMonoidHom ≤ M' := by
         have hdE : d ∈ E.map (MulAut.conj x⁻¹).toMonoidHom := by
-          rw [Step199Proof.mem_map_conj_iff, inv_inv]
+          rw [mem_conj_map, inv_inv]
           exact hxd
         have hab : IsMulCommutative (E.map (MulAut.conj x⁻¹).toMonoidHom) :=
-          (Sec13.isElemAbelian_map hE.1 (MulAut.conj x⁻¹).toMonoidHom).1
+          (Quasithin.H.ZTrans.isElemAbelian_map_hom hE.1 (MulAut.conj x⁻¹).toMonoidHom).1
         exact (le_centralizer_of_mem hab hdE).trans (hCM' d hdD' hd1)
       have hyx : (y * x⁻¹) ∈ M := by
         refine mem_of_map_conj_le hctx.hyp191 hE hctx.mem_scriptM ?_
         rintro _ ⟨e, he, rfl⟩
         have h1 := hEx ⟨e, he, rfl⟩
-        rw [hM'def, Step199Proof.mem_map_conj_iff, inv_inv] at h1
+        rw [hM'def, mem_conj_map, inv_inv] at h1
         have e1 : (MulAut.conj (y * x⁻¹)).toMonoidHom e =
             y * ((MulAut.conj x⁻¹).toMonoidHom e) * y⁻¹ := by
           simp [MulAut.conj_apply, mul_assoc]
@@ -197,7 +201,7 @@ theorem step1918_of
     hgen g⁻¹ (inv_mem hgB) fun h => hgM (by simpa using M.inv_mem h)
   have hKg : K ≤ M.map (MulAut.conj g).toMonoidHom := by
     intro k hk
-    rw [Step199Proof.mem_map_conj_iff]
+    rw [mem_conj_map]
     have := h2 ⟨k, hk, rfl⟩
     simpa [MulAut.conj_apply] using this
   have hKeq := map_conj_eq_of_le hctx hZ hK hLK hFL hF hF9 hKg h1

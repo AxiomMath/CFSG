@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Parrott.Section3FusionGroup
 public import CFSG.RankThree.GF2n.Parrott.Section3FusionLocal
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -29,33 +30,9 @@ private theorem eOne_facts : eOne.b = 0 ∧ eOne.a ≠ 0 := by decide +kernel
 private theorem b_eq_zero_or_a_eq_zero {u : UT3 F4c} (h : u * u = 1) : u.b = 0 ∨ u.a = 0 :=
   ((T.sq_eq_one_iff_mem u).1 h).imp T.mem_A.1 T.mem_B.1
 
-private theorem a_eq_zero_of_commute {u v : UT3 F4c} (hua : u.a = 0) (hub : u.b ≠ 0)
-    (h : v * u = u * v) : v.a = 0 := by
-  have hZ : u ∉ Subgroup.center (UT3 F4c) := fun hu => hub ((T.mem_center_iff u).1 hu).2
-  have hv : v ∈ Subgroup.centralizer ({u} : Set (UT3 F4c)) :=
-    Subgroup.mem_centralizer_singleton_iff.2 h
-  rw [T.centralizer_of_mem_B (T.mem_B.2 hua) hZ] at hv
-  exact T.mem_B.1 hv
-
 private theorem commute_of_a_eq_zero {u v : UT3 F4c} (hu : u.a = 0) (hv : v.a = 0) :
     u * v = v * u :=
   (T.commute_iff u v).2 (by rw [hu, hv, zero_mul, zero_mul])
-
-private theorem exists_conj_mem_of_mul_self {X : Type} [Group X] [Finite X] (P : Sylow 2 X)
-    {t : X} (ht : t * t = 1) : ∃ g : X, g * t * g⁻¹ ∈ (P : Subgroup X) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have ht' : t ^ 2 ^ 1 = 1 := by rw [pow_one, pow_two]; exact ht
-  have h2 : IsPGroup 2 (Subgroup.zpowers t) := by
-    rintro ⟨s, hs⟩
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hs
-    refine ⟨1, Subtype.ext ?_⟩
-    simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ht', one_zpow]
-  obtain ⟨R, hR⟩ := h2.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X R P
-  refine ⟨g, ?_⟩
-  rw [← hg]
-  exact ⟨t, hR (Subgroup.mem_zpowers t), by simp [MulAut.conj_apply]⟩
 
 theorem isConj_of_orderOf_eq_two_of_e16_alt5 {K : Type} [Group K] [Finite K] {B D : Subgroup K}
     (hDB : D ≤ B) (hD : IsElemAbelian 2 D) (hD16 : Nat.card D = 16)
@@ -165,7 +142,7 @@ theorem isConj_of_orderOf_eq_two_of_e16_alt5 {K : Type} [Group K] [Finite K] {B 
       have hgS : g ∈ S :=
         mem_sylV_of_commute hk (hιS v) (fun h => hvb ((he v).1 h)) (hNF g hg) hc
       obtain ⟨w, rfl⟩ := hιsurj g hgS
-      refine hιF w (a_eq_zero_of_commute hva hvb ?_)
+      refine hιF w (ComponentClassification.GHarris.ThmC.ut_a_eq_zero_of_comm_F hva hvb ?_)
       apply hιinj
       rw [hιmul, hιmul]
       exact hc
@@ -272,7 +249,7 @@ theorem isConj_of_orderOf_eq_two_of_e16_alt5 {K : Type} [Group K] [Finite K] {B 
     have hc1 : ι eOne * ι u₀ * (ι eOne)⁻¹ * (ι u₀)⁻¹ ≠ 1 := by
       intro h
       apply hea
-      refine a_eq_zero_of_commute hu₀a hu₀b ?_
+      refine ComponentClassification.GHarris.ThmC.ut_a_eq_zero_of_comm_F hu₀a hu₀b ?_
       apply hιinj
       rw [hιmul, hιmul]
       calc ι eOne * ι u₀ = (ι eOne * ι u₀ * (ι eOne)⁻¹ * (ι u₀)⁻¹) * ι u₀ * ι eOne := by group
@@ -302,7 +279,7 @@ theorem isConj_of_orderOf_eq_two_of_e16_alt5 {K : Type} [Group K] [Finite K] {B 
       rintro rfl
       rw [orderOf_one] at hx
       norm_num at hx
-    obtain ⟨g, hg⟩ := exists_conj_mem_of_mul_self (hS2.toSylow hSidx) hx2
+    obtain ⟨g, hg⟩ := GH74.E2.exists_conj_into_sylow (hS2.toSylow hSidx) hx2
     rw [IsPGroup.toSylow_coe hS2 hSidx] at hg
     obtain ⟨u, hu⟩ := hιsurj _ hg
     have hxu : IsConj x (ι u) := by

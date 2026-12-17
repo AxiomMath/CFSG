@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftPieceNatTools
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -55,31 +57,6 @@ theorem commute_of_odd_order_of_commutator_central {Q U : Subgroup G} {c : G}
   have h4 : c * x * c⁻¹ = x := by rw [hcx, h3, one_mul]
   calc c * x = c * x * c⁻¹ * c := by group
     _ = x * c := by rw [h4]
-
-theorem isPGroup_two_of_odd_eq_one [Finite G] {C : Subgroup G}
-    (h : ∀ c ∈ C, Odd (orderOf c) → c = 1) : IsPGroup 2 ↥C := by
-  intro c
-  obtain ⟨k, m, hm, hord⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos (c : G)).ne'
-  refine ⟨k, ?_⟩
-  have hodd : Odd (orderOf ((c : G) ^ (2 ^ k))) := by
-    have : orderOf ((c : G) ^ (2 ^ k)) = m := by
-      rw [orderOf_pow_of_dvd (pow_ne_zero _ two_ne_zero) (hord ▸ dvd_mul_right _ _), hord,
-        Nat.mul_div_cancel_left _ (pow_pos two_pos _)]
-    rwa [this]
-  exact Subtype.ext (h _ (C.pow_mem c.2 _) hodd)
-
-theorem centralizer_normal_of_normal {V : Subgroup G} (hV : V.Normal) :
-    (Subgroup.centralizer (V : Set G)).Normal := by
-  refine ⟨fun c hc g => ?_⟩
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro v hv
-  have hv' : g⁻¹ * v * g ∈ V := by
-    have := hV.conj_mem v hv g⁻¹
-    simpa using this
-  have := hc _ hv'
-  calc v * (g * c * g⁻¹) = g * ((g⁻¹ * v * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * v * g)) * g⁻¹ := by rw [this]
-    _ = g * c * g⁻¹ * v := by group
 
 end Tools
 

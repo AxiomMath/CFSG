@@ -171,7 +171,7 @@ theorem uc22p22h_pres {A : Submodule (ZMod 2) W} {k : ℕ}
         (∀ X ∈ hermA k F, ∃ x ∈ A, β x = X) ∧
         ∀ (l : ↥L) (x : W), x ∈ A → β (ρ l x) = twistActCh6 k (θ l) (β x) := by
   obtain ⟨K, _, _, hKcard, b, c, hbc, hinv, -, -, φ, ψ, -, hψinj, hψsurj, hψact⟩ := h
-  have : CharP K 2 := uc22p22d_charP_two hk hKcard
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two hk hKcard
   let : Fintype K := Fintype.ofFinite K
   obtain ⟨F', _, _, ω, hrank, hω⟩ := CFSG.ASVolI.burnsideI16h_exists_quad_ext hbc
   have : Module.Finite K F' := Module.finite_of_finrank_pos (by rw [hrank]; norm_num)

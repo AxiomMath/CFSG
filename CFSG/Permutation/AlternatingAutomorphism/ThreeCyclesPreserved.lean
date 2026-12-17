@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 import Mathlib.GroupTheory.SpecificGroups.Alternating.Centralizer
 import Mathlib.Tactic.Linarith.Frontend
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -13,11 +14,6 @@ namespace AlternatingAutomorphism
 open Equiv Equiv.Perm Subgroup Nat
 
 variable {α : Type*} [Fintype α] [DecidableEq α]
-
-private theorem nat_card_centralizer_map {G : Type*} [Group G] (f : MulAut G) (g : G) :
-    Nat.card (centralizer {f g}) = Nat.card (centralizer {g}) :=
-  (Nat.card_congr <| f.toEquiv.subtypeEquiv fun x => by
-    simp [mem_centralizer_singleton_iff, commute_map_iff f.injective]).symm
 
 private theorem exists_cycleType_eq_replicate {g : Perm α} (hg : orderOf g = 3) :
     ∃ k, 1 ≤ k ∧ 3 * k ≤ Fintype.card α ∧ g.cycleType = Multiset.replicate k 3 := by
@@ -105,7 +101,7 @@ private theorem isThreeCycle_map (hα : Fintype.card α = 5 ∨ 7 ≤ Fintype.ca
   · exact hfg
   · have h₁ := two_mul_nat_card_centralizer (by omega) hfg h5
     have h₂ := two_mul_nat_card_centralizer le_rfl hg.cycleType h5
-    rw [nat_card_centralizer_map] at h₁
+    rw [card_centralizer_mulAut] at h₁
     have := factorial_mul_pow_mul_factorial_lt (by omega) hk hkn
     simp only [mul_one, pow_one, factorial_one] at h₂
     omega

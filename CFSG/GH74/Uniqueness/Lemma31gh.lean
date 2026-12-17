@@ -13,66 +13,36 @@ section Conjugate
 
 variable {X : Type*} [Group X]
 
-theorem conjugate_conjugate (A : Subgroup X) (g h : X) :
-    conjugate (conjugate A g) h = conjugate A (g * h) := by
-  ext x
-  rw [mem_conjugate_iff, mem_conjugate_iff, mem_conjugate_iff]
-  have : g * (h * x * h⁻¹) * g⁻¹ = (g * h) * x * (g * h)⁻¹ := by group
-  rw [this]
-
-theorem conjugate_one (A : Subgroup X) : conjugate A 1 = A := by
-  ext x
-  rw [mem_conjugate_iff]
-  simp
-
-theorem conjugate_inf (A B : Subgroup X) (g : X) :
-    conjugate (A ⊓ B) g = conjugate A g ⊓ conjugate B g := by
-  ext x
-  simp only [mem_conjugate_iff, Subgroup.mem_inf]
-
-theorem conjugate_eq_iff_mem_normalizer {A : Subgroup X} {g : X} :
-    conjugate A g = A ↔ g ∈ normalizer (A : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h x
-    have := congrArg (fun S : Subgroup X => x ∈ S) h
-    simp only [mem_conjugate_iff] at this
-    exact Iff.of_eq this.symm
-  · intro h
-    ext x
-    rw [mem_conjugate_iff]
-    exact (h x).symm
-
 theorem conjugate_eq_top_iff {A : Subgroup X} {g : X} : conjugate A g = ⊤ ↔ A = ⊤ := by
   constructor
   · intro h
     rw [eq_top_iff]
     intro x _
     have : g⁻¹ * x * g ∈ conjugate A g := by rw [h]; trivial
-    rw [mem_conjugate_iff] at this
+    rw [Bender.mem_conjugate_iff_mul_inv] at this
     have e : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
     rwa [e] at this
   · intro h
     rw [eq_top_iff]
     intro x _
-    rw [mem_conjugate_iff, h]
+    rw [Bender.mem_conjugate_iff_mul_inv, h]
     trivial
 
 theorem normalizer_conjugate (A : Subgroup X) (g : X) :
     normalizer (conjugate A g : Set X) = conjugate (normalizer (A : Set X)) g := by
   ext x
-  rw [Subgroup.mem_normalizer_iff, mem_conjugate_iff, Subgroup.mem_normalizer_iff]
+  rw [Subgroup.mem_normalizer_iff, Bender.mem_conjugate_iff_mul_inv, Subgroup.mem_normalizer_iff]
   constructor
   · intro h w
     have := h (g⁻¹ * w * g)
-    rw [mem_conjugate_iff, mem_conjugate_iff] at this
+    rw [Bender.mem_conjugate_iff_mul_inv, Bender.mem_conjugate_iff_mul_inv] at this
     have e1 : g * (g⁻¹ * w * g) * g⁻¹ = w := by group
     have e2 : g * (x * (g⁻¹ * w * g) * x⁻¹) * g⁻¹ = (g * x * g⁻¹) * w * (g * x * g⁻¹)⁻¹ := by
       group
     rwa [e1, e2] at this
   · intro h y
     have := h (g * y * g⁻¹)
-    rw [mem_conjugate_iff, mem_conjugate_iff]
+    rw [Bender.mem_conjugate_iff_mul_inv, Bender.mem_conjugate_iff_mul_inv]
     have e2 : (g * x * g⁻¹) * (g * y * g⁻¹) * (g * x * g⁻¹)⁻¹ = g * (x * y * x⁻¹) * g⁻¹ := by
       group
     rwa [e2] at this
@@ -88,12 +58,12 @@ variable {X : Type*} [Group X] {Z : Set X} {M : Subgroup X}
 
 theorem mem_omega_iff {β : Subgroup X} : β ∈ omega M ↔ ∃ g : X, conjugate M g = β := Iff.rfl
 
-theorem self_mem_omega (M : Subgroup X) : M ∈ omega M := ⟨1, conjugate_one M⟩
+theorem self_mem_omega (M : Subgroup X) : M ∈ omega M := ⟨1, ComponentClassification.LiteratureLocal.conjugate_one' M⟩
 
 theorem conjugate_mem_omega {β : Subgroup X} (hβ : β ∈ omega M) (g : X) :
     conjugate β g ∈ omega M := by
   obtain ⟨k, rfl⟩ := hβ
-  exact ⟨k * g, (conjugate_conjugate M k g).symm⟩
+  exact ⟨k * g, (Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul M k g).symm⟩
 
 theorem IsProductDisconnected.conjugate_point (hZ : IsInvariantInvolutionSet Z)
     (h : IsProductDisconnected Z M) (g : X) : IsProductDisconnected Z (conjugate M g) := by
@@ -101,23 +71,23 @@ theorem IsProductDisconnected.conjugate_point (hZ : IsInvariantInvolutionSet Z)
   refine ⟨fun htop => hne (conjugate_eq_top_iff.mp htop), ⟨g⁻¹ * z0 * g, hZ.2 z0 hz0Z g, ?_⟩,
     ?_, ?_⟩
   · show g⁻¹ * z0 * g ∈ conjugate M g
-    rw [mem_conjugate_iff]
+    rw [Bender.mem_conjugate_iff_mul_inv]
     have e : g * (g⁻¹ * z0 * g) * g⁻¹ = z0 := by group
     rw [e]
     exact hz0M
   · intro z hz hzM k
-    rw [mem_conjugate_iff] at hzM
+    rw [Bender.mem_conjugate_iff_mul_inv] at hzM
     have hz' : g * z * g⁻¹ ∈ Z := by
       have := hZ.2 z hz g⁻¹
       rwa [inv_inv] at this
     have key := hb (g * z * g⁻¹) hz' hzM (g * k * g⁻¹)
-    rw [mem_conjugate_iff, mem_conjugate_iff]
+    rw [Bender.mem_conjugate_iff_mul_inv, Bender.mem_conjugate_iff_mul_inv]
     have e : g * (k⁻¹ * z * k) * g⁻¹ = (g * k * g⁻¹)⁻¹ * (g * z * g⁻¹) * (g * k * g⁻¹) := by group
     rw [e]
     exact key
   · intro u hu huM c hc'
     obtain ⟨hu2, x, hx, y, hy, hxy, rfl⟩ := hu
-    rw [mem_conjugate_iff] at huM
+    rw [Bender.mem_conjugate_iff_mul_inv] at huM
     have hu' : (g * (x * y) * g⁻¹) ∈ productInvolutions Z := by
       have hx' : g * x * g⁻¹ ∈ Z := by
         have := hZ.2 x hx g⁻¹
@@ -138,7 +108,7 @@ theorem IsProductDisconnected.conjugate_point (hZ : IsInvariantInvolutionSet Z)
       rw [e, e', hc']
     have hcc : g * c * g⁻¹ ∈ M := hc _ hu' huM hmem
     show c ∈ conjugate M g
-    rw [mem_conjugate_iff]
+    rw [Bender.mem_conjugate_iff_mul_inv]
     exact hcc
 
 theorem IsProductDisconnected.normalizer_eq_self (h : IsProductDisconnected Z M) :
@@ -153,7 +123,7 @@ theorem IsProductDisconnected.normalizer_eq_of_mem_omega (h : IsProductDisconnec
 
 theorem IsProductDisconnected.conjugate_eq_iff_mem (h : IsProductDisconnected Z M)
     {β : Subgroup X} (hβ : β ∈ omega M) {u : X} : conjugate β u = β ↔ u ∈ β := by
-  rw [conjugate_eq_iff_mem_normalizer, h.normalizer_eq_of_mem_omega hβ]
+  rw [OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff, h.normalizer_eq_of_mem_omega hβ]
 
 theorem IsProductDisconnected.conjugate_ne_iff (h : IsProductDisconnected Z M)
     {β : Subgroup X} (hβ : β ∈ omega M) {t : X} : conjugate β t ≠ β ↔ t ∉ β :=
@@ -197,7 +167,7 @@ theorem IsProductDisconnected.existsUnique_fixed_point (hZ : IsInvariantInvoluti
     (h : IsProductDisconnected Z M) {u : X} (hu : u ∈ Z) :
     ∃! β : Subgroup X, β ∈ omega M ∧ conjugate β u = β := by
   obtain ⟨g, hg⟩ := h.exists_conj_mem_subgroup hZ hu
-  have hmem : ∀ k : X, u ∈ conjugate M k ↔ k * u * k⁻¹ ∈ M := fun k => mem_conjugate_iff
+  have hmem : ∀ k : X, u ∈ conjugate M k ↔ k * u * k⁻¹ ∈ M := fun k => Bender.mem_conjugate_iff_mul_inv
   refine ⟨conjugate M g⁻¹, ⟨⟨g⁻¹, rfl⟩, ?_⟩, ?_⟩
   · rw [h.conjugate_eq_iff_mem ⟨g⁻¹, rfl⟩, hmem]
     simpa using hg
@@ -210,10 +180,10 @@ theorem IsProductDisconnected.existsUnique_fixed_point (hZ : IsInvariantInvoluti
     have hconj : (k * g)⁻¹ * (k * u * k⁻¹) * (k * g) = g⁻¹ * u * g := by group
     have hinM : k * g ∈ M := h.mem_of_conj_mem hy₁ hfix (by rw [hconj]; exact hg)
     have hnorm : conjugate M (k * g) = M := by
-      rw [conjugate_eq_iff_mem_normalizer, h.normalizer_eq_self]
+      rw [OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff, h.normalizer_eq_self]
       exact hinM
     calc conjugate M k = conjugate (conjugate M (k * g)) g⁻¹ := by
-          rw [conjugate_conjugate]
+          rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
           congr 1
           group
       _ = conjugate M g⁻¹ := by rw [hnorm]
@@ -243,16 +213,16 @@ theorem IsProductDisconnected.exists_swap (hZ : IsInvariantInvolutionSet Z)
   obtain ⟨k, rfl⟩ := hγ
   obtain ⟨s, hs, hsM⟩ := (h.conjugate_point hZ g).exists_mem_rightCoset hZ (g⁻¹ * k)
   refine ⟨s, hs, ?_⟩
-  rw [mem_conjugate_iff] at hsM
+  rw [Bender.mem_conjugate_iff_mul_inv] at hsM
   have hnorm : g * s * k⁻¹ ∈ normalizer (M : Set X) := by
     rw [h.normalizer_eq_self]
     have e : g * (s * (g⁻¹ * k)⁻¹) * g⁻¹ = g * s * k⁻¹ := by group
     rw [← e]
     exact hsM
-  rw [← conjugate_eq_iff_mem_normalizer] at hnorm
-  rw [conjugate_conjugate]
+  rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff] at hnorm
+  rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
   calc conjugate M (g * s) = conjugate (conjugate M (g * s * k⁻¹)) k := by
-        rw [conjugate_conjugate]
+        rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
         congr 1
         group
     _ = conjugate M k := by rw [hnorm]

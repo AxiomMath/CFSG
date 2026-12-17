@@ -48,7 +48,7 @@ theorem fix_counts :
       fixN (pc (WK wordZ₁) (WK wordA)) = 0 := by
   have h := fix_ok
   unfold fixK fixPair at h
-  simp only [strictB_app, bAnd_iff] at h
+  simp only [CFSG.KS.Raw.strictB_eq, bAnd_iff] at h
   obtain ⟨h1, ⟨a2, b2⟩, ⟨a3, b3⟩, ⟨a4, b4⟩, a5, b5⟩ := h
   exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true a2, Nat.eq_of_beq_eq_true b2,
     Nat.eq_of_beq_eq_true a3, Nat.eq_of_beq_eq_true b3, Nat.eq_of_beq_eq_true a4,

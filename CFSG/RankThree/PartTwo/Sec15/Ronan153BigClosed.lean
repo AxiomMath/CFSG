@@ -21,7 +21,7 @@ theorem item153BigR_of_closed
   exact item153BigR_of h316 Ronan149.item149S14_holds Ronan148M.item148R_holds h134 h135
     Ronan137H.item137_holds h142 h48 h415 Ronan148M.concl142S14_holds
     Ronan148M.concl143S14_holds Proof148FourK.item146S14_holds Ronan149.item1444S14_holds
-    Ronan149.item145BotS14_holds (item148HJS14_of_wired Ronan148M.item148S14_holds) h152
+    Ronan149.item145BotS14_holds (item148HJS14_of_wired CFSG.RankThree.PartTwo.Sec14.Ronan148M.item148S14_of_frontier) h152
 
 end Closed
 

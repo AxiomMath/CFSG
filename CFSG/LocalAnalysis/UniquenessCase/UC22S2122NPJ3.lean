@@ -85,7 +85,7 @@ private theorem uc22s2122np_sup_T_mul {D : Data G} {Ē : Subgroup (Bar2 D.M)} {E
           ⟨x, hxM⟩ * (e * t)⁻¹ := by ext; rfl
       rw [h1, map_mul, map_inv, map_mul, hebar, htbar, ← hprod, mul_inv_cancel]
     have hqQ : x * ((e : G) * (t : G))⁻¹ ∈ pCoreOf 2 D.M :=
-      (CFSG.mem_openPCoreOf_iff (p := 2) (H := D.M) ⟨_, hqM⟩).2
+      (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := D.M) ⟨_, hqM⟩).2
         ((QuotientGroup.eq_one_iff _).1 hqker)
     have hconjQ : (e : G)⁻¹ * (x * ((e : G) * (t : G))⁻¹) * (e : G) ∈
         pCoreOf 2 D.M := by
@@ -134,7 +134,7 @@ private theorem uc22s2122np_lift_order_seven {D : Data G} {E : Subgroup G}
       have h1 : (⟨(e : G) ^ 7, hEM hmemE⟩ : ↥D.M) = e ^ 7 := by ext; rfl
       rw [h1, map_pow, hebar, ← hēord, pow_orderOf_eq_one]
     have hQ : (e : G) ^ 7 ∈ pCoreOf 2 D.M :=
-      (CFSG.mem_openPCoreOf_iff (p := 2) (H := D.M) ⟨_, hEM hmemE⟩).2
+      (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := D.M) ⟨_, hEM hmemE⟩).2
         ((QuotientGroup.eq_one_iff _).1 hker)
     have hbot : (e : G) ^ 7 ∈ (⊥ : Subgroup G) := by
       rw [← hEinfQ]
@@ -158,7 +158,7 @@ private theorem uc22s2122np_mem_sup_pCoreOf_of_mem_barImage {D : Data G} {L : Su
     have h1 : (⟨(e : G) * (l : G)⁻¹, hqM⟩ : ↥D.M) = e * l⁻¹ := by ext; rfl
     rw [h1, map_mul, map_inv, hlbar, mul_inv_cancel]
   have hqQ : (e : G) * (l : G)⁻¹ ∈ pCoreOf 2 D.M :=
-    (CFSG.mem_openPCoreOf_iff (p := 2) (H := D.M) ⟨_, hqM⟩).2
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := D.M) ⟨_, hqM⟩).2
       ((QuotientGroup.eq_one_iff _).1 hqker)
   have hEq : (e : G) = ((e : G) * (l : G)⁻¹) * (l : G) := by group
   rw [hEq]
@@ -196,7 +196,7 @@ private theorem uc22s2122np_mem_uniqueSet_of_mem_sup_pCoreOf {D : Data G} {L : S
     simp only [X, Nat.card_zpowers, heord]
   have hXp : IsPGroup 7 X := IsPGroup.of_card (n := 1) (by rw [hXcard, pow_one])
   have hXle : X ≤ L ⊔ pCoreOf 2 D.M := zpowers_le.mpr heLQ
-  obtain ⟨k, hkLQ, hkX⟩ := UC6.exists_conj_le_of_isSylowOf hSsup hXle hXp
+  obtain ⟨k, hkLQ, hkX⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hSsup hXle hXp
   let X' : Subgroup G := X.map (MulAut.conj k⁻¹).toMonoidHom
   have hX'le : X' ≤ L := by
     intro y hy
@@ -226,7 +226,7 @@ private theorem uc22s2122np_card_sylow_preimage {D : Data G} {Ē : Subgroup (Bar
     rw [uc22p22u_card_barPreimage, hĒ]
   have hfac : (Nat.card (barPreimage D.M Ē)).factorization 7 = 2 := by
     rw [hPcard, Nat.factorization_mul (Nat.card_pos.ne') (by norm_num : (49 : ℕ) ≠ 0),
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd
+      add_apply, Nat.factorization_eq_zero_of_not_dvd
         (uc22s2122np_not_dvd_card_pCore (D := D)), zero_add]
     have h49 : (49 : ℕ).factorization 7 = 2 := by
       rw [show (49 : ℕ) = 7 ^ 2 by norm_num, Nat.factorization_pow]
@@ -241,7 +241,7 @@ private theorem uc22s2122np_barImage_sylow_preimage {D : Data G} {Ē : Subgroup 
     barImage D.M E = Ē ∧ E ⊓ pCoreOf 2 D.M = ⊥ := by
   have hQp : IsPGroup 2 (pCoreOf 2 D.M) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 D.M
   have hEP : E ≤ barPreimage D.M Ē := hEsyl.le
-  have hEM : E ≤ D.M := hEP.trans (uc22p21c_barPreimage_le D.M Ē)
+  have hEM : E ≤ D.M := hEP.trans (PartTwo.s13_barPreimage_le D.M Ē)
   have hEinfQ : E ⊓ pCoreOf 2 D.M = ⊥ :=
     CFSG.ABGLocalTools.inf_eq_bot_of_isPGroup_two (p := 7) (by norm_num)
       hEsyl.isPGroup hQp
@@ -252,7 +252,7 @@ private theorem uc22s2122np_barImage_sylow_preimage {D : Data G} {Ē : Subgroup 
     apply Subtype.ext
     have hxE : (x : G) ∈ E := hx.1
     have hxQ : (x : G) ∈ pCoreOf 2 D.M :=
-      (CFSG.mem_openPCoreOf_iff (p := 2) (H := D.M) x).2
+      (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := D.M) x).2
         ((QuotientGroup.eq_one_iff x).1 hx.2)
     have hxbot : (x : G) ∈ (⊥ : Subgroup G) := by
       rw [← hEinfQ]
@@ -260,7 +260,7 @@ private theorem uc22s2122np_barImage_sylow_preimage {D : Data G} {Ē : Subgroup 
     exact Subgroup.mem_bot.1 hxbot
   have hcardImage : Nat.card (barImage D.M E) = Nat.card E := by
     rw [show barImage D.M E = (E.subgroupOf D.M).map (uc22p21cPi D.M) from rfl,
-      UC6S846.card_map_of_disjoint_ker _ _ hdisj]
+      RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint _ _ hdisj]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEM).toEquiv
   have hEbar : barImage D.M E = Ē := by
     refine Subgroup.eq_of_le_of_card_ge ?_ ?_
@@ -289,9 +289,9 @@ theorem uc22s2122np_exists_E_of_barE {D : Data G} {L : Subgroup G} (hL : L ∈ c
     rw [Nat.card_zpowers, pow_one]
     exact orderOf_dvd_of_pow_eq_one hb7
   obtain ⟨E, hEsyl, hbzE⟩ :=
-    UC6.exists_isSylowOf_ge (K := barPreimage D.M Ē) (zpowers_le.mpr hbP) hbzp
+    RankThreeTheoremC.zje_exists_isSylowOf_ge (K := barPreimage D.M Ē) (zpowers_le.mpr hbP) hbzp
   have hEP : E ≤ barPreimage D.M Ē := hEsyl.le
-  have hEM : E ≤ D.M := hEP.trans (uc22p21c_barPreimage_le D.M Ē)
+  have hEM : E ≤ D.M := hEP.trans (PartTwo.s13_barPreimage_le D.M Ē)
   have hEcard : Nat.card E = 49 := uc22s2122np_card_sylow_preimage hĒ hEsyl
   obtain ⟨hEbar, hEinfQ⟩ := uc22s2122np_barImage_sylow_preimage hĒ hEsyl hEcard
   have hET : ((E ⊔ D.T : Subgroup G) : Set G) = (E : Set G) * (D.T : Set G) :=

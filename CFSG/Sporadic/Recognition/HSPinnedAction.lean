@@ -1,7 +1,10 @@
 module
 
 public import CFSG.Sporadic.HS
-public import CFSG.Sporadic.Recognition.HSPinnedCert
+import Certificates.Kernel.HSPinned6101.Glue
+public import Certificates.Kernel.HSPinned6101.Stars
+public import Certificates.Certificate6101
+public meta import Certificates.Data.CFSGNative.Recognition.HSPinnedData
 
 public section
 
@@ -13,9 +16,6 @@ open CFSG.Sporadic.Recognition.HSPinned.Native CFSG.Sporadic.HS.Native
 open scoped Pointwise
 
 abbrev JHS : Type := CFSG.Sporadic.SmallF2.J hsData
-
-theorem hsBaseFacts :
-    CFSG.Sporadic.SmallF2.BaseFacts hsData := CFSG.Sporadic.HS.hsFacts.toBaseFacts
 
 noncomputable abbrev hsGenA : JHS := CFSG.Sporadic.SmallF2.a hsData
 
@@ -30,28 +30,28 @@ theorem mem_star {i : ℕ} {x : Fin hsData.n} : x ∈ vtxStar i ↔ x.val ∈ st
 theorem starsClosed : ∀ i < 100, vtxA[i]! < 100 ∧ vtxB[i]! < 100 ∧
     ∀ x < 1100, (x ∈ stars[i]! ↔ ap (CFSG.Sporadic.SmallF2.O hsData).alpha x ∈ stars[vtxA[i]!]!) ∧
       (x ∈ stars[i]! ↔ ap (CFSG.Sporadic.SmallF2.O hsData).beta x ∈ stars[vtxB[i]!]!) := by
-  have h := starsClosed_check
+  have h := CertificateChecks.KernelHSPinned6101.starsClosed_check
   unfold starsClosedOK at h
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
   obtain ⟨-, h⟩ := h
   intro i hi
-  have h1 := (allIn_eq_true.1 h) i (Nat.zero_le _) hi
+  have h1 := (KS.PK.mth_allIn_iff.1 h) i (Nat.zero_le _) hi
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h1
   obtain ⟨⟨hA, hB1⟩, h2⟩ := h1
   refine ⟨hA, hB1, fun x hx => ?_⟩
-  have h3 := (allIn_eq_true.1 h2) x (Nat.zero_le _) hx
+  have h3 := (KS.PK.mth_allIn_iff.1 h2) x (Nat.zero_le _) hx
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h3
   exact h3
 
 theorem genA_val (z : Fin hsData.n) :
     (hsGenA • z).val = ap (CFSG.Sporadic.SmallF2.O hsData).alpha z.val := by
   rw [← idx_of_lt hsGenA z.isLt]
-  exact (CFSG.Sporadic.SmallF2.rep_a hsBaseFacts z.val z.isLt).symm
+  exact (CFSG.Sporadic.SmallF2.rep_a Schreier.hsBase z.val z.isLt).symm
 
 theorem genB_val (z : Fin hsData.n) :
     (hsGenB • z).val = ap (CFSG.Sporadic.SmallF2.O hsData).beta z.val := by
   rw [← idx_of_lt hsGenB z.isLt]
-  exact (CFSG.Sporadic.SmallF2.rep_b hsBaseFacts z.val z.isLt).symm
+  exact (CFSG.Sporadic.SmallF2.rep_b Schreier.hsBase z.val z.isLt).symm
 
 theorem genA_smul_star
     {i : ℕ} (hi : i < 100) : hsGenA • vtxStar i = vtxStar vtxA[i]! := by
@@ -70,10 +70,10 @@ theorem genB_smul_star
 theorem star_inj :
     ∀ i < 100, ∀ j < 100, vtxStar i = vtxStar j → i = j := by
   intro i hi j hj h
-  rcases stars_inj i hi j hj with rfl | ⟨x, hx, hxj⟩
+  rcases CertificateChecks.KernelHSPinned6101.stars_inj i hi j hj with rfl | ⟨x, hx, hxj⟩
   · rfl
   · exfalso
-    have hx' : x < 1100 := stars_lt i hi x hx
+    have hx' : x < 1100 := CertificateChecks.KernelHSPinned6101.stars_lt i hi x hx
     have : (⟨x, hx'⟩ : Fin hsData.n) ∈ vtxStar i := mem_star.2 hx
     rw [h, mem_star] at this
     exact hxj this
@@ -91,7 +91,7 @@ theorem star_closed_B :
   orbitEquiv (a := hsGenA) (b := hsGenB) (CFSG.Sporadic.SmallF2.closure_ab hsData) (n := 100)
     (by norm_num) vtxStar star_inj (α := fun i => vtxA[i]!) (β := fun i => vtxB[i]!)
     star_closed_A star_closed_B (fun i => vtxPar[i]!) (fun i => vtxLab[i]!)
-    (fun i hi hpos => tree_check i hi hpos)
+    (fun i hi hpos => CertificateChecks.KernelHSPinned6101.tree_ok i hi hpos)
 
 noncomputable instance vtxAction :
     MulAction JHS (Fin 100) := starEquiv.mulAction JHS
@@ -133,13 +133,13 @@ theorem genB_smul_vtx
 
 theorem eq_one_of_fix
     (g : JHS) (hg : ∀ i : Fin 100, g • i = i) : g = 1 := by
-  apply CFSG.Sporadic.SmallF2.eq_one_of_fix_basis hsBaseFacts
+  apply CFSG.Sporadic.SmallF2.eq_one_of_fix_basis Schreier.hsBase
   intro t ht
   have ht20 : t < 20 := by
-    have h20 : hsData.basis.size = 20 := hsBaseFacts.basis_size
+    have h20 : hsData.basis.size = 20 := Schreier.hsBase.basis_size
     omega
-  obtain ⟨hi, hj, hw⟩ := wit_check t ht20
-  have hbt : hsData.basis[t]! < hsData.n := hsBaseFacts.basis_lt t ht
+  obtain ⟨hi, hj, hw⟩ := CertificateChecks.KernelHSPinned6101.wit_check t ht20
+  have hbt : hsData.basis[t]! < hsData.n := Schreier.hsBase.basis_lt t ht
   rw [idx_of_lt g hbt]
   set i : Fin 100 := ⟨wit[t]!.1, hi⟩
   set j : Fin 100 := ⟨wit[t]!.2, hj⟩
@@ -174,10 +174,10 @@ instance pretransitiveVtx :
 
 theorem adj_iff_star {x y : Fin 100} :
     adjB x.val y.val = true ↔ x ≠ y ∧ (vtxStar x.val ∩ vtxStar y.val).Nonempty := by
-  rw [adj_spec x.val x.isLt y.val y.isLt]
+  rw [CertificateChecks.KernelHSPinned6101.adj_spec x.val x.isLt y.val y.isLt]
   constructor
   · rintro ⟨hne, t, ht1, ht2⟩
-    exact ⟨fun h => hne (by rw [h]), ⟨⟨t, stars_lt _ x.isLt t ht1⟩, by
+    exact ⟨fun h => hne (by rw [h]), ⟨⟨t, CertificateChecks.KernelHSPinned6101.stars_lt _ x.isLt t ht1⟩, by
       simp [mem_star, ht1, ht2]⟩⟩
   · rintro ⟨hne, z, hz⟩
     rw [Finset.mem_inter, mem_star, mem_star] at hz

@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.FixedSpace
 public import CFSG.RankThree.OrthogonalInvolutions.OmegaClasses
+import TauCeti.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22e
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs
 
 public section
 
@@ -12,14 +13,10 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem uc22p22p_le_T_of_inCalV (D : Data G) {V : Subgroup G} (hV : InCalV D.M V) : V ≤ D.T :=
-  (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hV.2.1 hV.2.2.1
-    (uc22p22e_isPGroup_of_elem hV.2.2.2)).trans (uc22p22e_pCoreOf_le_T D)
-
 theorem uc22p22p_le_proofE (D : Data G) {V : Subgroup G} (hV : InCalV D.M V)
     (hJ : jOf D.T ≤ centralizer (V : Set G)) : V ≤ proofE D := by
   intro v hv
-  refine uc22p22e_mem_omegaZJ'.2 ⟨uc22p22p_le_T_of_inCalV D hV hv, fun j hj => ?_, hV.2.2.2.2 v hv⟩
+  refine uc22p22e_mem_omegaZJ'.2 ⟨uc22p22na_le_T_of_inCalV D hV hv, fun j hj => ?_, hV.2.2.2.2 v hv⟩
   exact (Subgroup.mem_centralizer_iff.1 (hJ hj) v hv).symm
 
 theorem uc22p22p_conj_jOf (D : Data G) {V : Subgroup G} (hJ : jOf D.T ≤ centralizer (V : Set G))
@@ -55,19 +52,9 @@ theorem uc22p22p_conj_proofS (D : Data G) {V : Subgroup G} (hV : InCalV D.M V)
     _ = y * (s * (y⁻¹ * e * y)) * y⁻¹ := by rw [h2]
     _ = y * s * y⁻¹ * e := by group
 
-theorem uc22p22p_exists_max_ge {H : Subgroup G} (hH : IsTwoLocal H) :
-    ∃ N : Subgroup G, rankThreeIsMaxTwoLocal N ∧ H ≤ N := by
-  classical
-  set S : Set (Subgroup G) := {N | IsTwoLocal N ∧ H ≤ N} with hS
-  obtain ⟨N, ⟨hN, hHN⟩, hmax⟩ :=
-    Set.exists_max_image S (fun N => Nat.card N) (Set.toFinite S) ⟨H, hH, le_rfl⟩
-  refine ⟨N, ⟨hN, fun K hK hNK => ?_⟩, hHN⟩
-  have hKS : K ∈ S := ⟨hK, hHN.trans hNK⟩
-  exact (Subgroup.eq_of_le_of_card_ge hNK (hmax K hKS)).symm
-
 theorem uc22p22p_le_of_uniqueMax {M R H : Subgroup G} (hU : UniqueMax M R) (hH : IsTwoLocal H)
     (hRH : R ≤ H) : H ≤ M := by
-  obtain ⟨N, hN, hHN⟩ := uc22p22p_exists_max_ge hH
+  obtain ⟨N, hN, hHN⟩ := Section12.NonTI.exists_max_above hH
   have hmem : N ∈ calMOf R := ⟨hN, hRH.trans hHN⟩
   have hM : calMOf R = {M} := hU
   rw [hM] at hmem
@@ -83,7 +70,7 @@ theorem uc22p22p_calCGS_le_of_normalizes (D : Data G) {R S : Subgroup G} (hST : 
   have key : ∀ y ∈ normalizer (S : Set G), ∀ c ∈ C, y * c * y⁻¹ ∈ C := by
     intro y hy c hc
     have h1 : c ∈ (C.subgroupOf S).map S.subtype := by rw [hCmap]; exact hc
-    have h2 := uc22br4_conj_mem_map_of_characteristic (D := C.subgroupOf S) hy h1
+    have h2 := conj_mem_map_of_characteristic' (D := C.subgroupOf S) hy h1
     rwa [hCmap] at h2
   have hRC : R ≤ normalizer (C : Set G) := by
     intro x hx

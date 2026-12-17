@@ -1,7 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3B0AutBound
-public import Certificates.Certificate1379103
+import Certificates.Kernel.LocalComp.Tau1379103Proof
+public import Certificates.Data.SuzTwoAExtension
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -21,8 +24,8 @@ theorem tau_parts :
       (∀ i < 6, eqA 1782 (compA 1782 (compA 1782 (tauArr ()) (qArr i)) (invCand 1782 (tauArr ())))
         (compA 1782 qProds[(tauAct i).1]! (tPow (tauAct i).2)) = true) ∧
       notInOK matEnum.tabs (tauMatTab ()) = true := by
-  have h := Certificates.certificate1379103
-  simp only [tauCheck, Bool.and_eq_true, allBelow_eq_true] at h
+  have h := CertificateChecks.KernelLC.Tau1379103.tauCheck_true
+  simp only [tauCheck, Bool.and_eq_true, KS.BfsReplay.allBelow_iff] at h
   obtain ⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩ := h
   exact ⟨h1, h2, h3, h4, h5⟩
 
@@ -57,7 +60,7 @@ theorem tau_facts :
 theorem tauMatTab_get {v : ℕ} (hv : v < 64) :
     (tauMatTab ())[v]! = colFold (fun i => (tauAct i).1) v := by
   unfold tauMatTab
-  exact getElem!_ofFn' _ hv
+  exact GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hv
 
 theorem tauMatTab_size : (tauMatTab ()).size = 64 := by
   unfold tauMatTab

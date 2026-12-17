@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.AGLEmbeddingD2.ComponentsK
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenSevenFourL34Of
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenTenClaimOf
 public import CFSG.LocalAnalysis.ComponentClassification.LocalComponents
+import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeDiag
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -24,17 +26,17 @@ theorem IsTwoPrimeComponent.of_le {M X J : Subgroup G} (hJ : IsTwoPrimeComponent
     · refine normal_pGroup_le_pCoreOf 2 _ J inf_le_left ?_
         ((pCoreOf_isPGroup 2 X).to_le inf_le_right)
       rw [Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left]
-      exact common_normalizer_le_normalizer_inf J J _ Subgroup.le_normalizer
+      exact SignalizerFunctor.Helpers.normalizer_inf_of_le J J _ Subgroup.le_normalizer
         (hJX.trans (localGroup_le_normalizer_pCoreOf 2 X))
     · exact le_inf (pCoreOf_le 2 J) (cfsg_subnormal_pCoreOf_le 2 hsub)
   obtain ⟨e⟩ := CFSG.AGLEmbeddingD2.nonempty_mulEquiv_barM_of_inf_eq hJX hJ.le
     (hX.trans hJ.inf_twoCore.symm)
   refine ⟨hJX, hsub, hJ.perfect, le_top, ?_, ?_⟩
-  · have h1 := cfsg_isSubnormal_comap X.subtype hsub
+  · have h1 := IsSubnormal.comap X.subtype hsub
     rw [show X.comap X.subtype = ⊤ from Subgroup.subgroupOf_self X] at h1
-    have h2 := cfsg_isSubnormal_map (QuotientGroup.mk' (CFSG.pCore 2 ↥X)) h1
+    have h2 := IsSubnormal.map (QuotientGroup.mk' (CFSG.pCore 2 ↥X)) h1
     rwa [Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective _)] at h2
-  · exact CFSG.ComponentClassification.Components.quasisimple_of_equiv e hJ.component.2.2
+  · exact Open.IsQuasisimple.of_mulEquiv e hJ.component.2.2
 
 omit [Finite G] in
 theorem IsTwoPrimeComponent.map_mulAut {M J : Subgroup G} (hJ : IsTwoPrimeComponent M J)
@@ -58,7 +60,7 @@ theorem IsTwoPrimeComponent.map_mulAut {M J : Subgroup G} (hJ : IsTwoPrimeCompon
       barM (M.map φ.toMonoidHom) (J.map φ.toMonoidHom) := by
     rw [barM, barM, Subgroup.map_map, ← hsub, Subgroup.map_map]
     exact congrArg (fun f => Subgroup.map f (J.subgroupOf M)) (MonoidHom.ext fun x => rfl)
-  refine ⟨Subgroup.map_mono hJ.le, cfsg_isSubnormal_map φ.toMonoidHom hJ.subnormal, ?_, ?_⟩
+  refine ⟨Subgroup.map_mono hJ.le, IsSubnormal.map φ.toMonoidHom hJ.subnormal, ?_, ?_⟩
   · rw [← Subgroup.map_commutator, hJ.perfect]
   · rw [← hbar]
     exact (CFSG.ComponentClassification.LocalComponents.equiv_iff θ _).mpr hJ.component
@@ -97,7 +99,7 @@ theorem two_le_pRank_three_of_two_components {X A B : Subgroup G}
       fin_cases i
       exacts [hncA, hncB])
   obtain ⟨E', hE'X, hE', hcard'⟩ := TenTenClaim.exists_elemAbelian_lift le_rfl hE
-    ((TenTenClaim.barM_self X).symm ▸ le_top)
+    ((AGLEmbeddingD2.McLaughlin.barM_self_eq_top X).symm ▸ le_top)
   exact CFSG.SectionRank.le_pRank (p := 3) (by norm_num) hE'X hE' (hcard'.trans hcard)
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.TenEight

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockAFiveDefs
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockL28Small
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockPerfectCoreThreeSmall
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.LeviBlockDefs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -54,15 +56,6 @@ private theorem card_dvd_card_map_centerQuotient {Y : Type} [Group Y] [Finite Y]
     rw [hf, MonoidHom.range_comp, Subgroup.inclusion_range]
   rw [← hr]
   exact Subgroup.card_dvd_of_surjective hψ'
-
-private theorem sixty_mem_of_isFiveComponent (hLB : LeviBlocksOfFiveComponents) {Y : Type}
-    [Group Y] [Finite Y] {L P : Subgroup Y} (hPL : P ≤ L) {K : Type} [Group K] [Finite K]
-    (ρ : K →* ↥L) (hρ : Function.Surjective ρ) (hker : ρ.ker ≤ Subgroup.center K) {𝒯 : Set ℕ}
-    (hQ : HasLeviBlocks ↥((P.subgroupOf L).comap ρ) 𝒯) {C : Subgroup (↥P ⧸ CFSG.pCore 2 ↥P)}
-    (hC : IsFiveComponent P C) : 60 ∈ 𝒯 := by
-  obtain ⟨k, G, _, _, S, β, hkerβ, hpi, hcomm, hS, h𝒯⟩ := hQ
-  obtain ⟨j, hq, h60⟩ := (hLB Y L P hPL K ρ hρ hker (Fin k) G S β hkerβ hpi hcomm hS).1 C hC
-  exact h60 ▸ h𝒯 j hq
 
 private theorem small_card_five_void {Y : Type} [Group Y] [Finite Y] {L P : Subgroup Y}
     (hCP : CompParab L P)

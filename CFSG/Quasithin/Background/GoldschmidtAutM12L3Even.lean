@@ -20,11 +20,14 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasSix
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Quasithin.Background.GoldschmidtAutM12Orders
 public import CFSG.Quasithin.Background.GoldschmidtZ2D8Sylow
 public import CFSG.Quasithin.H13.Statements
 public import CFSG.Sporadic.Schreier.TitsOther
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 
@@ -235,7 +238,7 @@ theorem excl_psl_three_four {S : Type} [Group S] [Finite S]
   have : Finite (projectiveSL 3 K) := Finite.of_equiv S e'.toEquiv
   refine Excl.of_mulEquiv e' (excl_of_hasTwoE16 fun Q => ?_)
   exact Tab.hasTwoE16_of_surjective (proj 3 K) (proj_surjective 3 K)
-    (fun z hz => CFSG.Quasithin.SteinbergCD.pow_three_eq_one_of_mem_scalars (proj_eq_one_iff.mp hz))
+    (fun z hz => LocalAnalysis.SteinbergCD.scalars_pow_three (proj_eq_one_iff.mp hz))
     (hasTwoE16_specialLinear_three hK4) Q
 
 theorem excl_psl_three_two {S : Type} [Group S] [Finite S]

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S1421L2Two
 public import CFSG.Quasithin.Recognition.RuTypeJ44d
 public import CFSG.Quasithin.Recognition.RuTypeSz2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -117,7 +118,7 @@ theorem qel_not_mem_Agrp : M.qel ∉ M.Agrp := by
 
 theorem G2_le_normalizer_Agrp :
     M.G2 ≤ Subgroup.normalizer (M.Agrp : Set G) :=
-  fun _ hg => mem_normalizer_of_conj_mem fun _ hy => M.conj_mem_Agrp hg hy
+  fun _ hg => A4.mem_normalizer_of_conj_mem fun _ hy => M.conj_mem_Agrp hg hy
 
 @[expose] noncomputable def uel : G :=
   M.qel * ((M.xel : G) * M.qel * (M.xel : G)⁻¹)
@@ -215,7 +216,7 @@ theorem zpowers_x2el_inf_Agrp :
   exact (Subgroup.mem_bot).mpr hd
 
 theorem card_XA : Nat.card M.XA = 3 * 2 ^ 11 := by
-  have h := card_sup_mul_inf_of_normalizes M.zpowers_x2el_le_normalizer_Agrp
+  have h := card_sup_mul_card_inf_of_normalizes M.zpowers_x2el_le_normalizer_Agrp
   rw [M.zpowers_x2el_inf_Agrp, Subgroup.card_bot, mul_one, Nat.card_zpowers, M.orderOf_x2el,
     M.card_Agrp] at h
   exact h
@@ -224,7 +225,7 @@ theorem Agrp_le_XA : M.Agrp ≤ M.XA := le_sup_right
 
 theorem conj_mem_XA_of {g : G} (hg : g ∈ M.G2)
     (hx : g * M.x2el * g⁻¹ ∈ M.XA) {y : G} (hy : y ∈ M.XA) : g * y * g⁻¹ ∈ M.XA := by
-  refine conj_mem_sup_of (fun z hz => ?_) (fun a ha => M.Agrp_le_XA (M.conj_mem_Agrp hg ha)) hy
+  refine LocalAnalysis.EvenBN.Sp4.BothTrivialSlice.conj_mem_of_sup (fun z hz => ?_) (fun a ha => M.Agrp_le_XA (M.conj_mem_Agrp hg ha)) hy
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
   rw [← conj_zpow]
   exact zpow_mem hx j
@@ -287,7 +288,7 @@ theorem mem_TF {x : G} (hx : x ∈ M.TF) :
 theorem TF_le_normalizer_XA :
     M.TF ≤ Subgroup.normalizer (M.XA : Set G) := by
   intro t ht
-  refine mem_normalizer_of_conj_mem fun y hy => ?_
+  refine A4.mem_normalizer_of_conj_mem fun y hy => ?_
   have htG := M.T_le_G2 (M.TF_le_T ht)
   refine M.conj_mem_XA_of htG ?_ hy
   rcases M.mem_TF ht with h | h
@@ -341,7 +342,7 @@ theorem TF_inf_XA : M.TF ⊓ M.XA = M.Agrp := by
   exact Nat.pow_le_pow_right (by norm_num) hk11
 
 theorem card_F2 : Nat.card M.F2 = 2 ^ 12 * 3 := by
-  have h := card_sup_mul_inf_of_normalizes M.TF_le_normalizer_XA
+  have h := card_sup_mul_card_inf_of_normalizes M.TF_le_normalizer_XA
   rw [M.TF_inf_XA, M.card_Agrp, M.card_TF, M.card_XA, ← M.F2_eq] at h
   have h' : Nat.card M.F2 * 2 ^ 11 = 2 ^ 12 * 3 * 2 ^ 11 := by
     rw [h]
@@ -413,7 +414,7 @@ instance AF2_normal : M.AF2.Normal :=
 
 theorem card_F2_quot : Nat.card (↥M.F2 ⧸ M.AF2) = 6 := by
   have h := Subgroup.card_eq_card_quotient_mul_card_subgroup M.AF2
-  rw [card_subgroupOf_of_le M.Agrp_le_F2, M.card_Agrp, M.card_F2] at h
+  rw [GH74.GLS.TwoThin.card_subgroupOf_eq M.Agrp_le_F2, M.card_Agrp, M.card_F2] at h
   have h' : Nat.card (↥M.F2 ⧸ M.AF2) * 2 ^ 11 = 6 * 2 ^ 11 := by
     rw [← h]
     norm_num
@@ -541,7 +542,7 @@ theorem mem_zpowers_sup_U {c : G} (hc : c ∈ M.HC) {x : G}
   have hc2 : c ^ 2 ∈ ruU M.L M.T := (M.two.QU_elem _ hcQ _ hcQ).2
   have hle : Subgroup.zpowers c ≤ Subgroup.normalizer (ruU M.L M.T : Set G) := by
     rw [Subgroup.zpowers_le]
-    exact mem_normalizer_of_conj_mem fun u hu => M.conj_mem_U hcH hu
+    exact A4.mem_normalizer_of_conj_mem fun u hu => M.conj_mem_U hcH hu
   have hx' : x ∈ ((Subgroup.zpowers c ⊔ ruU M.L M.T : Subgroup G) : Set G) := hx
   rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hle] at hx'
   obtain ⟨z, hz, u, hu, rfl⟩ := hx'

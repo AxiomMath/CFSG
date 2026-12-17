@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.S44Glue3
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Spine
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -62,7 +63,7 @@ theorem stage44'_core {X : Type} [Group X] {E0 : Subgroup X} {d : X} {O : Fin 5 
     exact sup_eq_left.2 (zpowers_le.2 htL)
   have hle2 := hout
   rw [hLF] at hle2
-  have hne0 : L.relIndex (centralizer ({t} : Set G)) ≠ 0 := relIndex_ne_zero_of_finite _ _
+  have hne0 : L.relIndex (centralizer ({t} : Set G)) ≠ 0 := relIndex_ne_zero_of_finite' _ _
   have hne1 : L.relIndex (centralizer ({t} : Set G)) ≠ 1 := fun h1 =>
     hne (le_antisymm (relIndex_eq_one.1 h1) D.le_centralizer)
   have hLH : L.relIndex (centralizer ({t} : Set G)) = 2 := by omega

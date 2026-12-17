@@ -6,6 +6,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseLi
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CommutatorNormalizer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CommutatorSupLeOfCommutatorLeAndNormalize
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG
 end CFSG
@@ -80,7 +81,7 @@ public theorem secondCase_linear_outer_disjoint
       (Subgroup.mem_map.mpr ⟨r, hrSM, rfl⟩)
   have hRr_norm_E : Rr ≤ Subgroup.normalizer (d.E : Set G) := by
     apply Subgroup.zpowers_le.mpr
-    exact le_normalizer_of_isNormalIn d.E_normal r.2
+    exact le_normalizer_of_isNormalIn_local d.E_normal r.2
   have hRr_norm_A : Rr ≤ Subgroup.normalizer (A : Set G) := by
     rw [show A = ((SM : Subgroup w.M).map w.M.subtype) ⊓ d.E by
       exact hSEamb]
@@ -88,8 +89,8 @@ public theorem secondCase_linear_outer_disjoint
     exact Subgroup.inf_normalizer_le_normalizer_inf
       ⟨hRr_norm_SMamb hz, hRr_norm_E hz⟩
   have hRr_norm_U : Rr ≤ Subgroup.normalizer (c.U : Set G) :=
-    hRrleH.trans (le_normalizer_of_isNormalIn
-      (centralizerSetup_U_isNormalIn_H c))
+    hRrleH.trans (le_normalizer_of_isNormalIn_local
+      (U_isNormalIn_H c))
   have hRr_norm_M : Rr ≤ Subgroup.normalizer (w.M : Set G) :=
     hRrleM.trans w.M.le_normalizer
   have hRr_norm_X : Rr ≤ Subgroup.normalizer (X : Set G) := by
@@ -98,10 +99,10 @@ public theorem secondCase_linear_outer_disjoint
       ⟨hRr_norm_U hz, hRr_norm_M hz⟩
   have hRr_norm_K : Rr ≤ Subgroup.normalizer (od.K : Set G) := by
     rw [hKcomm]
-    exact le_normalizer_commutator_of_le_normalizer Rr A X
+    exact normalizes_commutator_pair Rr A X
       hRr_norm_A hRr_norm_X
   have hRr_norm_FU : Rr ≤ Subgroup.normalizer (c.FU : Set G) :=
-    hRrleH.trans (le_normalizer_of_isNormalIn
+    hRrleH.trans (le_normalizer_of_isNormalIn_local
       (centralizerSetup_FU_isNormalIn_H c))
   have hUodd : Odd (Nat.card c.U) := by
     change Odd (Nat.card (oddCoreOf c.H))
@@ -112,7 +113,7 @@ public theorem secondCase_linear_outer_disjoint
   have hsX : ∀ x : G, x ∈ X →
       (od.s : G) * x * (od.s : G)⁻¹ ∈ X := by
     intro x hx
-    exact ⟨(centralizerSetup_U_isNormalIn_H c).2
+    exact ⟨(U_isNormalIn_H c).2
         (od.s : G) od.s_mem_H x hx.1,
       w.M.mul_mem (w.M.mul_mem hsM hx.2) (w.M.inv_mem hsM)⟩
   have hKnormalX : IsNormalIn od.K X :=
@@ -124,7 +125,7 @@ public theorem secondCase_linear_outer_disjoint
     rw [od.B_fixed]
     exact inf_le_left
   have hB_norm_K : od.B ≤ Subgroup.normalizer (od.K : Set G) :=
-    hBleX.trans (le_normalizer_of_isNormalIn hKnormalX)
+    hBleX.trans (le_normalizer_of_isNormalIn_local hKnormalX)
   have hBleU : od.B ≤ c.U := hBleX.trans inf_le_left
   have hKleU : od.K ≤ c.U := by
     intro x hx
@@ -133,10 +134,10 @@ public theorem secondCase_linear_outer_disjoint
       exact hx
     exact hxI.1.1
   have hB_norm_FU : od.B ≤ Subgroup.normalizer (c.FU : Set G) :=
-    hBleU.trans (le_normalizer_of_isNormalIn
+    hBleU.trans (le_normalizer_of_isNormalIn_local
       (fittingSubgroupOf_isNormalIn c.U))
   have hK_norm_FU : od.K ≤ Subgroup.normalizer (c.FU : Set G) :=
-    hKleU.trans (le_normalizer_of_isNormalIn
+    hKleU.trans (le_normalizer_of_isNormalIn_local
       (fittingSubgroupOf_isNormalIn c.U))
   have hCmt_norm_K : Cmt ≤ Subgroup.normalizer (od.K : Set G) := by
     exact (Subgroup.commutator_le_sup Rr od.B).trans

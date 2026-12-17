@@ -5,13 +5,15 @@ public import CFSG.Certificates.Kernel.Th.Spec.Big
 public import CFSG.Certificates.Kernel.Misc.PermClosSound
 import CFSG.Certificates.Kernel.ThCent.PinSound
 public import Mathlib.GroupTheory.Perm.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.LocalQTPermSound
 
 public section
 
 namespace CFSG.KC.ThCentU
 
 open CFSG.KC.Th CFSG.KC.ThCent CFSG.KC.Th.Spec CFSG.KC.Th.BigS
-open CFSG.KC.Misc.Clos (allN_iff letB_eq andB_eq_true)
+open CFSG.KC.Misc.Clos (allN_iff)
 
 theorem dig3_eq (a p : ℕ) : dig3 a p = a / 3 ^ p % 3 := rfl
 
@@ -39,20 +41,20 @@ theorem dot5_eq (a b i j : ℕ) :
 
 theorem prod5_spec {z a b : ℕ} (h : prod5 z a b = true) :
     z < 3 ^ 25 ∧ ∀ q < 25, dig3 z q = dot5 a b (q / 5) (q % 5) % 3 := by
-  obtain ⟨h1, h2⟩ := andB_eq_true h
+  obtain ⟨h1, h2⟩ := KS.Mat3.andB_true3 h
   refine ⟨by have := Nat.blt_eq.mp h1; norm_num; exact this, fun q hq => ?_⟩
   exact Nat.eq_of_beq_eq_true ((allN_iff _ _).1 h2 q hq)
 
 theorem one5_spec {z : ℕ} (h : one5 z = true) :
     z < 3 ^ 25 ∧ ∀ q < 25, dig3 z q = if q / 5 = q % 5 then 1 else 0 := by
-  obtain ⟨h1, h2⟩ := andB_eq_true h
+  obtain ⟨h1, h2⟩ := KS.Mat3.andB_true3 h
   refine ⟨by have := Nat.blt_eq.mp h1; norm_num; exact this, fun q hq => ?_⟩
   have e : dig3 z q = Bool.rec (motive := fun _ => ℕ) 0 1 (Nat.beq (q / 5) (q % 5)) :=
     Nat.eq_of_beq_eq_true ((allN_iff _ _).1 h2 q hq)
   rw [e]
   by_cases hd : q / 5 = q % 5
   · rw [ite_eq_left hd, show Nat.beq (q / 5) (q % 5) = true from Nat.beq_eq_true_eq _ _ ▸ hd]
-  · rw [ite_eq_right hd, beq_false' hd]
+  · rw [ite_eq_right hd, nbeqF hd]
 
 theorem tree_ind {G E PA : ℕ → ℕ} {nG N : ℕ} (ht : ∀ k < N, node5 G nG E PA k = true)
     (P : ℕ → Prop) (h0 : ∀ z, one5 z = true → P z)
@@ -70,9 +72,9 @@ theorem tree_ind {G E PA : ℕ → ℕ} {nG N : ℕ} (ht : ∀ k < N, node5 G nG
           CFSG.KC.LQT.P.letB (Nat.shiftRight r 24) fun l =>
             CFSG.KC.Ord.andB (Nat.blt p (k + 1)) (CFSG.KC.Ord.andB (Nat.blt l nG)
               (prod5 (E (k + 1)) (E p) (G l)))) = true at h
-      rw [letB_eq, letB_eq, letB_eq] at h
-      obtain ⟨hp, h⟩ := andB_eq_true h
-      obtain ⟨hl, h⟩ := andB_eq_true h
+      rw [Misc.E6Std.letB_eq', Misc.E6Std.letB_eq', Misc.E6Std.letB_eq'] at h
+      obtain ⟨hp, h⟩ := KS.Mat3.andB_true3 h
+      obtain ⟨hl, h⟩ := KS.Mat3.andB_true3 h
       have hp' := Nat.blt_eq.mp hp
       exact hs _ _ _ (Nat.blt_eq.mp hl) (ih _ hp' (by omega)) h
 
@@ -95,12 +97,12 @@ theorem pkMat_wordH (H₁ H₂ : ℕ) (w : List ℕ) :
     intro X
     change pkMat (strictF (mulB c rm X (Bool.rec (motive := fun _ => ℕ) H₂ H₁ (Nat.beq l 0)))
       (wordFromH c rm H₁ H₂ w)) = _
-    rw [strictF_eq, ih, pkMat_mulB hk, List.map_cons, List.prod_cons, mul_assoc]
+    rw [KD.ThCent.L.strictF_eq7, ih, pkMat_mulB hk, List.map_cons, List.prod_cons, mul_assoc]
     congr 2
     by_cases hl : l = 0
     · subst hl
       rfl
-    · rw [beq_false' hl, ite_eq_right hl]
+    · rw [nbeqF hl, ite_eq_right hl]
 
 omit hk in
 theorem pkMat_rpw {M : ℕ → ℕ} (ONE' : ℕ) (h1 : pkMat ONE' = 1) {i : ℕ}
@@ -125,7 +127,7 @@ theorem pkMat_phiK (M : ℕ → ℕ) (hM : ∀ i < 5, pkMat (M (5 + i)) = pkMat 
   | succ n ih =>
     rw [List.range_succ, List.map_append, List.prod_append, ← ih (by omega)]
     change pkMat (strictF (mulB c rm _ _) fun v => v) = _
-    rw [strictF_eq, pkMat_mulB hk, pkMat_rpw ONE (pkMat_one hk) (hM n (by omega)) (dig3_lt _ _)]
+    rw [KD.ThCent.L.strictF_eq7, pkMat_mulB hk, pkMat_rpw ONE (pkMat_one hk) (hM n (by omega)) (dig3_lt _ _)]
     simp
 
 theorem keyK_step (M : ℕ → ℕ) {n : ℕ} (hM : pkMat (M (5 + n)) = pkMat (M n) ^ 2) (acc : ℕ)
@@ -137,9 +139,9 @@ theorem keyK_step (M : ℕ → ℕ) {n : ℕ} (hM : pkMat (M (5 + n)) = pkMat (M
   interval_cases e
   · simp
   · change pkVec (strictF (vecB rm acc (M n)) fun v => v) = _
-    rw [strictF_eq, pkVec_vecB hk, pow_one]
+    rw [KD.ThCent.L.strictF_eq7, pkVec_vecB hk, pow_one]
   · change pkVec (strictF (vecB rm acc (M (5 + n))) fun v => v) = _
-    rw [strictF_eq, pkVec_vecB hk, hM]
+    rw [KD.ThCent.L.strictF_eq7, pkVec_vecB hk, hM]
 
 theorem keyK_lt (M : ℕ → ℕ) (hv : M 12 < 2 ^ 248) (x : ℕ) : keyK rm M x < 2 ^ 248 := by
   suffices H : ∀ n, (Nat.rec (motive := fun _ => ℕ) (M 12)
@@ -150,9 +152,9 @@ theorem keyK_lt (M : ℕ → ℕ) (hv : M 12 < 2 ^ 248) (x : ℕ) : keyK rm M x 
       (strictF (vecB rm acc (Bool.rec (motive := fun _ => ℕ) (M (Nat.add 5 i)) (M i)
         (Nat.beq e 1))) fun v => v) acc (Nat.beq e 0)) < 2 ^ 248 := by
     intro i acc ha
-    rw [strictF_eq]
+    rw [KD.ThCent.L.strictF_eq7]
     cases Nat.beq (dig3 x i) 0
-    · rw [strictF_eq]
+    · rw [KD.ThCent.L.strictF_eq7]
       exact vecB_lt hk _ _
     · exact ha
   intro n
@@ -178,7 +180,7 @@ theorem pkVec_keyK (M : ℕ → ℕ) (hM : ∀ i < 5, pkMat (M (5 + i)) = pkMat 
     change pkVec (strictF (dig3 x n) fun e => Bool.rec (motive := fun _ => ℕ)
       (strictF (vecB rm _ (Bool.rec (motive := fun _ => ℕ) (M (Nat.add 5 n)) (M n)
         (Nat.beq e 1))) fun v => v) _ (Nat.beq e 0)) = _
-    rw [strictF_eq, keyK_step hk M (hM n (by omega)) _ (dig3_lt x n)]
+    rw [KD.ThCent.L.strictF_eq7, keyK_step hk M (hM n (by omega)) _ (dig3_lt x n)]
     simp
 
 end CFSG.KC.ThCentU

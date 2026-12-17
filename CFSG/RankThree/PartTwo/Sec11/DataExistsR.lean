@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec11.Skeleton
 public import CFSG.RankThree.PartTwo.Sec11.RFacts
 public import CFSG.RankThree.PartTwo.Sec11.DataExistsMeta
 public import CFSG.RankThree.PartTwo.Sec11.DataExistsOut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -101,7 +102,7 @@ theorem Sec11Std.eq_one_of_mem_inf (h : Sec11Std G A c L a R Y) {x s : G}
   subst hz'z'
   have hρ : Sec4.thetaQuotMulAut L (Sec4.compAction L ⟨z', Subgroup.le_normalizer hzRL.2⟩) = 1 :=
     MonoidHom.mem_ker.mp hz'1
-  rw [thetaQuotMulAut_compAction_of_mem L hzRL.2] at hρ
+  rw [AGLEmbeddingD2.Wilson.Coordinator.KF418.thetaQuot_eq_conj L hzRL.2] at hρ
   have hcen : ((⟨z', hzRL.2⟩ : L) : L ⧸ aschbacherSolvableCore 3 L) ∈
       Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) := by
     rw [Subgroup.mem_center_iff]
@@ -132,7 +133,7 @@ theorem Sec11Std.inf_innerPreimage_eq (h : Sec11Std G A c L a R Y) {x s : G}
       rw [this] at hs'1
       exact ⟨1, by rw [map_one]; exact (MonoidHom.mem_ker.mp hs'1).symm⟩
     · exact ⟨hx.1, mem_innerPreimage_iff.mpr ⟨Subgroup.le_normalizer hx.2,
-        ⟨_, (thetaQuotMulAut_compAction_of_mem L hx.2).symm⟩⟩⟩
+        ⟨_, (AGLEmbeddingD2.Wilson.Coordinator.KF418.thetaQuot_eq_conj L hx.2).symm⟩⟩⟩
   rintro y ⟨hyR, hyI⟩
   obtain ⟨hyN, ⟨l, hl0⟩⟩ := mem_innerPreimage_iff.mp hyI
   have hl : MulAut.conj l = ρ ⟨y, hyN⟩ := hl0
@@ -201,7 +202,7 @@ theorem Sec11Std.inf_innerPreimage_eq (h : Sec11Std G A c L a R Y) {x s : G}
       MonoidHom.mem_ker.mpr ?_, rfl⟩
     change ρ (⟨y, hyN⟩ * (⟨(q₀ : G), hq₀N⟩ : Subgroup.normalizer (L : Set G))⁻¹) = 1
     have hq : ρ ⟨(q₀ : G), hq₀N⟩ = MulAut.conj ((q₀ : L) : L ⧸ aschbacherSolvableCore 3 L) :=
-      thetaQuotMulAut_compAction_of_mem L q₀.2
+      AGLEmbeddingD2.Wilson.Coordinator.KF418.thetaQuot_eq_conj L q₀.2
     rw [map_mul, map_inv, hq, ← hl, QuotientGroup.mk'_apply, mul_inv_cancel]
   rw [hsC] at hu
   have e : y = (y * (q₀ : G)⁻¹) * (q₀ : G) := by group
@@ -273,7 +274,7 @@ theorem Sec11Std.exists_eq_closure (h45 : Sec4.Item4_5) (h : Sec11Std G A c L a 
   have hVform : ∀ v ∈ V, ∃ i k : ℤ, v = x ^ i * s ^ k := by
     intro v hv
     have hv' : v ∈ Subgroup.closure ({x, s} : Set G) := by rwa [Set.pair_comm]
-    exact Sec12.exists_zpow_mul_zpow_of_mem_closure_pair hsx.symm hv'
+    exact exists_zpow_mul_zpow_of_mem_closure_pair hsx.symm hv'
   have hxV : x ∈ V := Subgroup.subset_closure (by simp)
   have hsV : s ∈ V := Subgroup.subset_closure (by simp)
   have hconjV : ∀ y ∈ R, ∀ v ∈ V, y * v * y⁻¹ ∈ V := by

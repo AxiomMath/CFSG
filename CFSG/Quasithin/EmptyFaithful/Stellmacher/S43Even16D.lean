@@ -74,7 +74,7 @@ theorem false_of_cfg (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α
     omega
   have hcl : Cfg l ρ k3 k4 := ⟨⟨hlQ, hlρ⟩, hk3, hlk3, hk4, hlk4⟩
   have hnol : ¬ Claim17 l := fun h => hno (claim17_of_vtype_eq (hlv.trans hs.vα.symm) h)
-  obtain ⟨w', hw', hw'ρ⟩ := IsConcreteLE.not_le_iff_exists.mp
+  obtain ⟨w', hw', hw'ρ⟩ := not_le_iff_exists_mem_notMem.mp
     (not_Wn_inf_le_stab hA h26 hsl he (by omega) (h14 hsl) (h15 hsl) hnol hcl)
   have hWk4 : Wn l ≤ stab k4 := (h14 hsl hcl.crit hcl.hδ hcl.dδ hcl.hρ hcl.dρ).1
   have hk3v : vtype k3 = true := hcl.vδ hA hsl he
@@ -106,13 +106,13 @@ theorem false_of_cfg (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α
       intro h
       rw [h, CosetGeom.dist_self] at hk4α
       omega
-    have hYβ := hs.inf_Zv_eq_Yv hA h26 hβv (nbrs_symm hβ) hk4β hαk4
+    have hYβ := hs.inf_Zv_eq_Yv hA h26 hβv (S42B1.nbrs_symm hβ) hk4β hαk4
     have hle : Yv k3 ≤ Yv β := by
       rw [← hYβ]
       exact le_inf (hUeq ▸ inf_le_left) (Yv_le_Zv hk4)
     have hYeq : Yv k3 = Yv β :=
       Subgroup.eq_of_le_of_card_ge hle (by rw [hY4, hs.card_Yv hA h26 hβv])
-    have hk3β := eq_of_Yv_eq hA h26 hs hk4v (nbrs_symm hk4) (nbrs_symm hk4β) hYeq
+    have hk3β := eq_of_Yv_eq hA h26 hs hk4v (S42B1.nbrs_symm hk4) (S42B1.nbrs_symm hk4β) hYeq
     have h1 : dist α β = 1 := dist_eq_one_iff_adj.mpr hβ
     rw [← hk3β, hdk3] at h1
     omega

@@ -2,7 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec17.PropUGFree
 public import CFSG.RankThree.PartTwo.KFacts.KS14HJNative
-public import Certificates.Certificate39860
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import Certificates.Kernel.Misc.Perm.J2Gen39860
+public import CFSG.RankThree.PartTwo.Sec17.PropUJ2GenInputs
 
 public section
 
@@ -123,7 +125,7 @@ theorem mem_normalizer_kleinSub {G : Type} [Group G] [Finite G] {a b : G} (ha : 
     (hb : b * b = 1) (hab : a * b = b * a) {ε : G} (h1 : ε * a * ε⁻¹ ∈ kleinSub ha hb hab)
     (h2 : ε * b * ε⁻¹ ∈ kleinSub ha hb hab) :
     ε ∈ Subgroup.normalizer ((kleinSub ha hb hab : Subgroup G) : Set G) := by
-  refine CFSG.RankThree.PartTwo.Sec4.Sporadic.J2.mem_normalizer_of_conj_mem ?_
+  refine mem_normalizer_of_forall ?_
   intro v hv
   rcases CFSG.RankThree.PartTwo.Sec4.Sporadic.J2.mem_kleinSub.1 hv with h | h | h | h
   · rw [h, mul_one, mul_inv_cancel]
@@ -135,12 +137,6 @@ theorem mem_normalizer_kleinSub {G : Type} [Group G] [Finite G] {a b : G} (ha : 
   · have e : ε * (a * b) * ε⁻¹ = ε * a * ε⁻¹ * (ε * b * ε⁻¹) := by group
     rw [h, e]
     exact Subgroup.mul_mem _ h1 h2
-
-theorem ne_of_eqA_false {t u : Array ℕ} {g h : GJ} (ht : Rep 315 t g.1) (hu : Rep 315 u h.1)
-    (he : eqA 315 t u = false) : g ≠ h := fun hgh => by
-  have := (eqA_iff ht hu).2 (congrArg Subtype.val hgh)
-  rw [he] at this
-  exact absurd this (by decide)
 
 theorem klein_of_check (hV : chkV = true) (k : ℕ) (hk : k < 3) :
     ∃ (a b : GJ) (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a),
@@ -211,7 +207,7 @@ theorem exists_model :
       E ≤ Subgroup.normalizer (V₁ : Set GJ) ∧ E ≤ Subgroup.normalizer (V₂ : Set GJ) ∧
       V₀ ⊔ V₁ ⊔ V₂ = ⊤ := by
   classical
-  have h := Certificates.certificate39860
+  have h := CertificateChecks.KernelMisc.J2Fam.j2GenCheck_K
   simp only [j2GenCheck, Bool.and_eq_true] at h
   obtain ⟨⟨hE, hV⟩, hG⟩ := h
   simp only [chkE, Bool.and_eq_true, Bool.not_eq_true', and_assoc] at hE
@@ -224,11 +220,11 @@ theorem exists_model :
     eq_of_rep (rep_mul rz (rep_mul rz rz)) rep_one hz3
   have hc : eltOf xArr hx * eltOf zArr hz = eltOf zArr hz * eltOf xArr hx :=
     (commute_of_commA rx rz hcomm).eq
-  have hne1 : eltOf xArr hx ≠ 1 := ne_of_eqA_false rx rep_one hx1
-  have hne2 : eltOf zArr hz ≠ 1 := ne_of_eqA_false rz rep_one hz1
-  have hne12 : eltOf zArr hz ≠ eltOf xArr hx := ne_of_eqA_false rz rx hzx
+  have hne1 : eltOf xArr hx ≠ 1 := AGLEmbeddingD2.Wilson.Coordinator.KS155.ne_of_eqA_false rx rep_one hx1
+  have hne2 : eltOf zArr hz ≠ 1 := AGLEmbeddingD2.Wilson.Coordinator.KS155.ne_of_eqA_false rz rep_one hz1
+  have hne12 : eltOf zArr hz ≠ eltOf xArr hx := AGLEmbeddingD2.Wilson.Coordinator.KS155.ne_of_eqA_false rz rx hzx
   have hne12' : eltOf zArr hz ≠ eltOf xArr hx * eltOf xArr hx :=
-    ne_of_eqA_false rz (rep_mul rx rx) hzxx
+    AGLEmbeddingD2.Wilson.Coordinator.KS155.ne_of_eqA_false rz (rep_mul rx rx) hzxx
   have hcard := card_zpowers_sup_eq_nine h1 h2 hc hne1 hne2 hne12 hne12'
   obtain ⟨a₀, b₀, ha₀, hb₀, hab₀, ra₀, rb₀, hk₀⟩ := klein_of_check hV 0 (by norm_num)
   obtain ⟨a₁, b₁, ha₁, hb₁, hab₁, ra₁, rb₁, hk₁⟩ := klein_of_check hV 1 (by norm_num)

@@ -23,30 +23,6 @@ namespace CFSG.Quasithin
 
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certificates.Native
 
-theorem titsOuter_check :
-    isInvA 1755 titsPiArr (invCand 1755 titsPiArr) = true ∧
-    titsSift titsA = true ∧ titsSift titsB = true ∧
-    titsSift (compA 1755 (compA 1755 titsPiArr (titsArray CFSG.Open.quasithinTitsData1))
-      (invCand 1755 titsPiArr)) = true ∧
-    titsSift (compA 1755 (compA 1755 titsPiArr (titsArray CFSG.Open.quasithinTitsData2))
-      (invCand 1755 titsPiArr)) = true ∧
-    titsSift titsPiArr = false ∧ titsLabelsNontrivial = true :=
-  Certificates.certificate8075
-
-private theorem titsGens_size'' : titsGens.size = 2 := by simp [titsGens]
-
-private theorem titsGens_zero'' : titsGens[0]! = titsArray CFSG.Open.quasithinTitsData1 := by
-  simp [titsGens]
-
-private theorem titsGens_one'' : titsGens[1]! = titsArray CFSG.Open.quasithinTitsData2 := by
-  simp [titsGens]
-
-private theorem titsPairO_size' : titsPairO.size = 2 := by simp [titsPairO]
-
-private theorem titsPairO_zero' : titsPairO[0]! = titsA := by simp [titsPairO]
-
-private theorem titsPairO_one' : titsPairO[1]! = titsB := by simp [titsPairO]
-
 private theorem titsBase_nodup' : titsBase.Nodup := by decide
 
 @[expose] noncomputable def titsσ : Equiv.Perm (Fin 1755) :=
@@ -62,28 +38,28 @@ theorem titsModelJ_eq : titsModelJ = Subgroup.closure ({titsσ, titsτ} : Set (E
   unfold titsModelJ
   congr 1
   ext g
-  rw [Set.mem_ofPred_eq, titsGens_size'', Set.mem_insert_iff, Set.mem_singleton_iff]
+  rw [Set.mem_ofPred_eq, titsGens_size, Set.mem_insert_iff, Set.mem_singleton_iff]
   constructor
   · rintro ⟨k, hk, rfl⟩
     interval_cases k
-    · exact Or.inl (by rw [titsGens_zero'']; rfl)
-    · exact Or.inr (by rw [titsGens_one'']; rfl)
+    · exact Or.inl (by rw [titsGens_zero]; rfl)
+    · exact Or.inr (by rw [titsGens_one]; rfl)
   · rintro (rfl | rfl)
-    · exact ⟨0, by norm_num, by rw [titsGens_zero'']; rfl⟩
-    · exact ⟨1, by norm_num, by rw [titsGens_one'']; rfl⟩
+    · exact ⟨0, by norm_num, by rw [titsGens_zero]; rfl⟩
+    · exact ⟨1, by norm_num, by rw [titsGens_one]; rfl⟩
 
 theorem titsSift_iff
     {g : Array ℕ} {G : Equiv.Perm (Fin 1755)} (hG : Rep 1755 g G) :
     titsSift g = true ↔ G ∈ titsModelJ := by
-  obtain ⟨-, -, hOS, hSO, hchain, -⟩ := titsChain_check
+  obtain ⟨-, -, hOS, hSO, hchain, -⟩ := Certificates.certificate8071
   exact mem_closure_iff_siftA (n := 1755) (by norm_num) (O := titsGens) (S := titsStrong)
     (W := titsRawWords) titsBase_nodup' (chunks := 4) (by norm_num) hOS hSO hchain hG
 
 theorem exists_outer_titsJ :
     ∃ φ : MulAut ↥titsModelJ, φ ∉ (MulAut.conj : ↥titsModelJ →* MulAut ↥titsModelJ).range := by
-  obtain ⟨hπ, hsa, hsb, hsσ, hsτ, hsπ, hnt⟩ := titsOuter_check
-  obtain ⟨hp1, hp2, -⟩ := titsChain_check
-  obtain ⟨hA, hB, -, -, hOS, hSO, hchain, -, hprim, -⟩ := titsPair_check
+  obtain ⟨hπ, hsa, hsb, hsσ, hsτ, hsπ, hnt⟩ := Certificates.certificate8075
+  obtain ⟨hp1, hp2, -⟩ := Certificates.certificate8071
+  obtain ⟨hA, hB, -, -, hOS, hSO, hchain, -, hprim, -⟩ := CertificateChecks.Batch8077.titsPair_check_0
   have hrπ := rep_permOfArr hπ
   have hrσ := (rep_permOfArr hp1).1
   have hrτ := (rep_permOfArr hp2).1
@@ -107,10 +83,10 @@ theorem exists_outer_titsJ :
       titsModelJ := by
     refine (Subgroup.closure_le _).2 ?_
     rintro g ⟨k, hk, rfl⟩
-    rw [titsPairO_size'] at hk
+    rw [titsPairO_size] at hk
     interval_cases k
-    · rw [titsPairO_zero']; exact hAJ
-    · rw [titsPairO_one']; exact hBJ
+    · rw [titsPairO_zero]; exact hAJ
+    · rw [titsPairO_one]; exact hBJ
   have hSJ : ∀ j < titsPairStrong.size, permOfArr 1755 titsPairStrong[j]! ∈ titsModelJ := fun j hj =>
     hle (strong_mem_closure hOS hSO hchain j hj)
   have hSinv : ∀ j < titsPairStrong.size,
@@ -132,7 +108,7 @@ theorem exists_outer_titsJ :
 theorem not_isSimpleGroup_mulAut_quasithinTits :
     ¬ IsSimpleGroup (MulAut CFSG.Open.quasithinTits) := by
   obtain ⟨φ, hφ⟩ := exists_outer_titsJ
-  obtain ⟨hp1, hp2, -⟩ := titsChain_check
+  obtain ⟨hp1, hp2, -⟩ := Certificates.certificate8071
   have e : CFSG.Open.quasithinTits ≃* ↥titsModelJ :=
     (unitsClosurePairEquiv _ _ _ _ (coe_permOfArr_titsArray CFSG.Open.quasithinTitsData1 hp1)
       (coe_permOfArr_titsArray CFSG.Open.quasithinTitsData2 hp2)).trans

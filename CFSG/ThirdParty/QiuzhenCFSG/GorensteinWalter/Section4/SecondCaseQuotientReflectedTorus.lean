@@ -27,31 +27,6 @@ universe u v
 
 private local instance fact_prime_two : Fact (Nat.Prime 2) := ⟨by decide⟩
 
-/-- The quotient image of an involution is an involution when the kernel has
-odd order. -/
-private theorem quotient_involution_of_involution
-    {Q : Type u} [Group Q] [Finite Q]
-    (N : Subgroup Q) [N.Normal] (hNodd : Odd (Nat.card N))
-    {x : Q} (hx : IsInvolution x) :
-    IsInvolution (QuotientGroup.mk' N x) := by
-  constructor
-  · intro hqx
-    have hxN : x ∈ N :=
-      (QuotientGroup.eq_one_iff (N := N) x).mp hqx
-    let xN : N := ⟨x, hxN⟩
-    have hxNI : IsInvolution xN := by
-      constructor
-      · intro hone
-        exact hx.1 (congrArg Subtype.val hone)
-      · exact Subtype.ext hx.2
-    have hxNOrder : orderOf xN = 2 :=
-      orderOf_eq_prime hxNI.2 hxNI.1
-    have htwo : 2 ∣ Nat.card N := by
-      rw [← hxNOrder]
-      exact orderOf_dvd_natCard xN
-    exact hNodd.not_two_dvd_nat htwo
-  · simpa using congrArg (QuotientGroup.mk' N) hx.2
-
 /-- An involutive element of a quotient, lying in the image of a Sylow
 `2`-subgroup, lifts to an involution in that Sylow subgroup when the quotient
 kernel has odd order. -/
@@ -119,7 +94,7 @@ private theorem lift_involution_in_sylow_of_quotient
 
 /-- A subgroup centralizing `t` maps into the centralizer of its image under
 an equivalence. -/
-private theorem centralizer_map_le
+public theorem centralizer_map_le
     {Q : Type u} {S : Type v} [Group Q] [Group S]
     (e : Q ≃* S) {P : Subgroup Q} {t : Q}
     (hP : P ≤ Subgroup.centralizer ({t} : Set Q)) :
@@ -346,7 +321,7 @@ public theorem secondCase_quotient_reflected_torus_data
         simpa [pow_two] using c.t_involution.2
     change IsInvolution
       (QuotientGroup.mk' (Subgroup.center d.E) ⟨c.t, d.t_mem_E⟩)
-    exact quotient_involution_of_involution (Subgroup.center d.E)
+    exact quotient_involution_of_odd_kernel (Subgroup.center d.E)
       d.center_odd htE
   have hPcentQ : (P : Subgroup Q) ≤
       Subgroup.centralizer ({tQ} : Set Q) := by

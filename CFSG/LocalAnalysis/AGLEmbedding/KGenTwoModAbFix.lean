@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallKCInGen
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -21,19 +23,6 @@ theorem kGenTwoModAbFix_of_kGenTwoModAb {p : ℕ} {K : Type} [Group K] (h : KGen
 namespace ReducedNongeneration
 
 variable {p : ℕ} {X : Type} [Group X] [Finite X] {R : Sylow p X} {X₀ : Subgroup X}
-
-omit [Finite X] in
-theorem inv_mul_mem_centralizer_of_conjNormal_eq_conj {K : Subgroup X} [K.Normal] {x : X}
-    {m : K} (hxm : MulAut.conjNormal (H := K) x = MulAut.conj m) :
-    (m : X)⁻¹ * x ∈ Subgroup.centralizer (K : Set X) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  have h1 : x * y * x⁻¹ = (m : X) * y * (m : X)⁻¹ := by
-    have h2 := congrArg (fun φ : MulAut K => ((φ ⟨y, hy⟩ : K) : X)) hxm
-    simpa [MulAut.conjNormal_apply, MulAut.conj_apply, Subgroup.coe_inv] using h2
-  calc y * ((m : X)⁻¹ * x) = (m : X)⁻¹ * ((m : X) * y * (m : X)⁻¹) * x := by group
-    _ = (m : X)⁻¹ * (x * y * x⁻¹) * x := by rw [h1]
-    _ = (m : X)⁻¹ * x * y := by group
 
 theorem mem_center_of_mem_centralizer_of_pow_eq_one (h : ReducedNongeneration p X R X₀)
     {z : X} (hz : z ∈ Subgroup.center X) (hzp : orderOf z = p) {K : Subgroup X}
@@ -59,7 +48,7 @@ theorem conjNormal_apply_eq_self_of_conjNormal_eq_conj (h : ReducedNongeneration
     {a a' : X} (haA : a ∈ A) (ha'A : a' ∈ A) {k : K} (hkp : k ^ p = 1)
     (hak : MulAut.conjNormal (H := K) a = MulAut.conj k) :
     MulAut.conjNormal (H := K) a' k = k := by
-  have hc := inv_mul_mem_centralizer_of_conjNormal_eq_conj hak
+  have hc := CFSG.inv_mul_mem_centralizer_of_conjNormal_eq hak
   have hka : Commute (k : X) a := by
     have h1 := Subgroup.mem_centralizer_iff.mp hc k k.2
     calc (k : X) * a = k * (k * ((k : X)⁻¹ * a)) := by group

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveFldInput
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveFldAbs
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

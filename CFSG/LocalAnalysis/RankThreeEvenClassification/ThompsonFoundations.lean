@@ -4,6 +4,7 @@ public import CFSG.Mathlib.GroupTheory.Basic
 public import CFSG.Foundations.MaxOrderThompsonDefs
 import CFSG.Foundations.MaxOrderThompson
 public import CFSG.Assembly.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -23,11 +24,11 @@ universe u
 @[expose, reducible] noncomputable def thompsonOrderCenter (G : Type u) [Group G] : Subgroup G :=
   CFSG.orderZJ G
 
-private theorem thompsonOrderSubgroup_eq_canonical (G : Type u) [Group G] :
+public theorem thompsonOrderSubgroup_eq_canonical (G : Type u) [Group G] :
     thompsonOrderSubgroup G = CFSG.orderThompson G :=
   rfl
 
-private theorem thompsonOrderCenter_eq_canonical (G : Type u) [Group G] :
+public theorem thompsonOrderCenter_eq_canonical (G : Type u) [Group G] :
     thompsonOrderCenter G = CFSG.orderZJ G :=
   rfl
 
@@ -42,7 +43,7 @@ theorem exists_maximumOrderAbelian (G : Type u) [Group G] [Finite G] :
 theorem commutative_card_le_maximumAbelianOrder {G : Type u} [Group G] [Finite G]
     (subgroup : Subgroup G) (hcomm : IsMulCommutative subgroup) :
     Nat.card subgroup ≤ maximumAbelianOrder G :=
-  CFSG.card_le_maxAbelianOrder_of_isMulCommutative hcomm
+  RankThree.PGroups.card_le_maxAbelianOrder hcomm
 
 theorem MaximumOrderAbelian.eq_of_le_commutative {G : Type u} [Group G] [Finite G]
     (first second : Subgroup G) (hfirst : MaximumOrderAbelian first)

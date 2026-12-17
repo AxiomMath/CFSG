@@ -41,13 +41,6 @@ theorem exists_equiv_w11
   · obtain ⟨e, he⟩ := cocode24_std hcocode
     exact ⟨e, he.trans (range_rho11_eq_img11 _ le_rfl)⟩
 
-theorem coc24_z0_ne_one : CFSG.Quasithin.H.Coc24.z0 ≠ 1 := by
-  intro h
-  have h' : toW 11 31 = toW 11 0 := by
-    rw [toW_zero]
-    exact h
-  exact absurd (toW_inj (by norm_num) (by norm_num) h') (by norm_num)
-
 theorem mem_normClass_iff_notMem_orbit_z0 (hm : M24Out G E t) (e : ↥E ≃* W11)
     (he : (S44.XE E).map (@CFSG.Quasithin.H.congrHom ↥E W11 (commGroupOfM24Out hm) _ e) =
       img11 AutPerm)

@@ -8,7 +8,6 @@ public import CFSG.Certificates.Kernel.Spor.SiftRSound
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import Mathlib.Tactic.IntervalCases
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1ModelData
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage2Cand
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage2MinusData
@@ -25,8 +24,6 @@ namespace CertificateChecks.KernelItem434
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KC.Misc.ArrEnum CFSG.KC.Item434
 open CFSG.Monster.B.Co2.Native CFSG.Certificates.Native CFSG.RankThree.PartTwo.Sec4.Item434SporGen
 open CFSG.RankThree.PartTwo.Sec4.Sporadic.J2 (xArr zArr)
-
-theorem j2W : szOK 315 9 = true := by quickRfl
 
 theorem j2Perm : allN 8 (fun j => permOK 315 9 (mask 9) (315 * 9) (J2C.S j) (J2C.SI j)) = true := by
   quickRfl
@@ -102,7 +99,7 @@ theorem j2_elt : j2EltCheck = true := by
     ⟨j2Orig.2 i (by rw [j2Orig.1] at hi; exact hi),
       CFSG.KS.Raw.Orb.allN_iff.1 j2SigP i (by rw [j2Orig.1] at hi; exact hi)⟩
   unfold j2EltCheck
-  rw [e9Check_pk j2W p1 p2, sigCheck_pk j2W ps j2Ords j2PExps p1 p2]
+  rw [e9Check_pk KernelJ2Fix280.c111603W p1 p2, sigCheck_pk KernelJ2Fix280.c111603W ps j2Ords j2PExps p1 p2]
   decide +kernel
 
 end CertificateChecks.KernelItem434

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecOE1A
 public import CFSG.Quasithin.H13.NQBlockRadicalR2Max
 public import CFSG.GroupTheory.ABGLocalTools.PStabilitySignalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -109,7 +110,7 @@ theorem mk_mem_pCore_of_mem_iP [Finite G] {Q : Type} [Group Q] [Finite Q] {L : S
       refine (Nat.dvd_prime_pow hp).mp (orderOf_dvd_of_pow_eq_one ?_)
       rw [← map_pow, hrn, map_one]
     obtain ⟨-, hxP, -⟩ := H13.NQBlock.a36_prime_element hA hq hp hp2 hxR hx1 hj
-    rw [← CFSG.LieType.SteinbergBR.pCore_map_equiv p e] at hxP
+    rw [← pCore_map_iso p e] at hxP
     obtain ⟨z, hz, hze⟩ := hxP
     rwa [← e.injective hze]
   obtain ⟨r, hr, hrx⟩ := hle hx
@@ -134,13 +135,13 @@ theorem exists_mem_iP_of_mem_pCore [Finite G] {D : Subgroup G} {p : ℕ} (hp : p
 theorem mk_eq_one_iff [Finite G] {D : Subgroup G} {p : ℕ} {x : G} (hx : x ∈ iP D p) (hxD : x ∈ D) :
     QuotientGroup.mk' (CFSG.pCore 2 ↥D) ⟨x, hxD⟩ = 1 ↔ x ∈ pCoreOf 2 (iP D p) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, H13.NQBlock.mem_pCore_iff_mem_pCoreOf]
+  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, szN4_mem_pCore_iff]
   have hID : iP D p ≤ normalizer (iP D p : Set G) := le_normalizer
   constructor
   · intro hxO
     refine le_pCoreOf_of_le_normalizer 2 (inf_le_left : iP D p ⊓ pCoreOf 2 D ≤ iP D p) ?_
       ((pCoreOf_isPGroup 2 D).to_le inf_le_right) ⟨hx, hxO⟩
-    exact OE1.le_normalizer_inf hID ((iP_le D p).trans (le_normalizer_pCoreOf 2 D))
+    exact le_normalizer_inf' hID ((iP_le D p).trans (le_normalizer_pCoreOf 2 D))
   · intro hxO
     exact CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le_pCoreOf_of_normal 2 _ _ (iP_le D p)
       ((normal_subgroupOf_iff_le_normalizer (iP_le D p)).mpr
@@ -148,7 +149,7 @@ theorem mk_eq_one_iff [Finite G] {D : Subgroup G} {p : ℕ} {x : G} (hx : x ∈ 
 
 theorem pCore_apply_mem {Q : Type*} [Group Q] (p : ℕ) (α : MulAut Q) (x : Q)
     (hx : x ∈ CFSG.pCore p Q) : α x ∈ CFSG.pCore p Q := by
-  rw [← CFSG.LieType.SteinbergBR.pCore_map_equiv p α]
+  rw [← pCore_map_iso p α]
   exact mem_map_of_mem _ hx
 
 @[expose] noncomputable def pCoreAct (D : Subgroup G) (p : ℕ) :

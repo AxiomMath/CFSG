@@ -10,22 +10,22 @@ namespace CertificateChecks.Batch550702
 
 open CFSG.ClassicalInvolution.Solomon73.Yamaki
 
-private theorem spInvolCheck_holds : spInvolCheck () = true := by
+public theorem spInvolCheck_holds : spInvolCheck () = true := by
   decide +kernel
 
-private theorem spSympCheck_holds : spSympCheck () = true := by
+public theorem spSympCheck_holds : spSympCheck () = true := by
   decide +kernel
 
-private theorem spRelCheck_holds : spRelCheck () = true := by
+public theorem spRelCheck_holds : spRelCheck () = true := by
   decide +kernel
 
-private theorem spTransvCheck_holds : spTransvCheck () = true := by
+public theorem spTransvCheck_holds : spTransvCheck () = true := by
   decide +kernel
 
-private theorem spOrbitCheck_holds : spOrbitCheck () = true := by
+public theorem spOrbitCheck_holds : spOrbitCheck () = true := by
   decide +kernel
 
-private theorem spCoverCheck_holds : spCoverCheck () = true := by
+public theorem spCoverCheck_holds : spCoverCheck () = true := by
   decide +kernel
 
 end CertificateChecks.Batch550702

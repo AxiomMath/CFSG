@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecALiftConj
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -83,3 +84,20 @@ theorem eq_one_of_natural [CharP F 2] {g h : Matrix.SpecialLinearGroup (Fin 2) F
   exact orderOf_eq_one_iff.mp h1
 
 end CFSG.Quasithin.Vol2.Ch10.SecA
+
+end
+
+namespace CFSG.Quasithin.H13
+open scoped MatrixGroups
+open CFSG.Quasithin.Vol2.Ch10.SecA (unipSL coe_unipSL lower_left_eq_zero)
+variable {F : Type} [Field F]
+
+public theorem eq_unipSL_of_upper {x : SL(2, F)} (h10 : (x : Matrix (Fin 2) (Fin 2) F) 1 0 = 0)
+    (h00 : (x : Matrix (Fin 2) (Fin 2) F) 0 0 = 1) :
+    x = unipSL ((x : Matrix (Fin 2) (Fin 2) F) 0 1) := by
+  have hdet := Matrix.SpecialLinearGroup.det_coe x
+  rw [Matrix.det_fin_two, h10, h00, mul_zero, sub_zero, one_mul] at hdet
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [coe_unipSL, h00, h10, hdet]
+
+end CFSG.Quasithin.H13

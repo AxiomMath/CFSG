@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGL81I.Section3.Sp43.Closure
 public import CFSG.LocalAnalysis.AGL81I.Section3.Sp43.Gen
+import CFSG.Shared.LocalAnalysis.AGL81I.Section3.Sp43.CodeSound
 
 public section
 
@@ -20,14 +21,6 @@ theorem card_normalizer_sylow_eq {X : Type*} [Group X] [Finite X] {p : ℕ} [Fac
 theorem genProp_map_conj {H : Subgroup G} (g : G) (h : GenProp H) :
     GenProp (H.map (MulAut.conj g).toMonoidHom) :=
   genProp_of_mulEquiv (H.equivMapOfInjective _ (MulAut.conj g).injective) h
-
-private theorem ix_lt' (a : Fin 2 ⊕ Fin 2) : ix a < 4 := by
-  rcases a with i | i <;> simp only [ix] <;> omega
-
-theorem mem_normalizer_of_conj_mem {X : Type*} [Group X] [Finite X] {H : Subgroup X} {n : X}
-    (h : ∀ k ∈ H, n * k * n⁻¹ ∈ H) : n ∈ normalizer (H : Set X) := by
-  have := mem_normalizer_of_conj (s := (H : Set X)) (n := n) (by rw [Subgroup.closure_eq]; exact h)
-  rwa [Subgroup.closure_eq] at this
 
 def act (x : G) (w : Fin 2 ⊕ Fin 2 → ZMod 3) : Fin 2 ⊕ Fin 2 → ZMod 3 :=
   Matrix.mulVec (x : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) (ZMod 3)) w
@@ -60,9 +53,6 @@ theorem act_ofCode {c : ℕ} (hc : Symp c) (v : ℕ) : act (ofCode c) (toV v) = 
 
 def encV (w : Fin 2 ⊕ Fin 2 → ZMod 3) : ℕ := horner ((List.range 4).map fun k => (w (idx k)).val)
 
-private theorem idx_ix' (a : Fin 2 ⊕ Fin 2) : idx (ix a) = a := by
-  rcases a with ⟨i, hi⟩ | ⟨i, hi⟩ <;> interval_cases i <;> rfl
-
 private theorem dig_horner_map4 (f : ℕ → ℕ) {k : ℕ} (hk : k < 4) :
     dig (horner ((List.range 4).map f)) k = f k % 3 := by
   rw [dig_horner, List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hk]
@@ -74,13 +64,13 @@ theorem encV_lt (w : Fin 2 ⊕ Fin 2 → ZMod 3) : encV w < 81 :=
 theorem toV_encV (w : Fin 2 ⊕ Fin 2 → ZMod 3) : toV (encV w) = w := by
   funext a
   simp only [toV, encV]
-  rw [dig_horner_map4 _ (ix_lt' a), idx_ix', Nat.mod_eq_of_lt (ZMod.val_lt _),
+  rw [dig_horner_map4 _ (KC.Sp43K.ix_lt' a), idx_ix, Nat.mod_eq_of_lt (ZMod.val_lt _),
     ZMod.natCast_zmod_val]
 
 theorem toV_negV (v : ℕ) : toV (negV v) = -toV v := by
   funext a
   simp only [toV, negV, Pi.neg_apply]
-  rw [dig_horner_map4 _ (ix_lt' a), ZMod.natCast_mod, Nat.cast_mul,
+  rw [dig_horner_map4 _ (KC.Sp43K.ix_lt' a), ZMod.natCast_mod, Nat.cast_mul,
     show ((2 : ℕ) : ZMod 3) = -1 by decide, neg_one_mul]
 
 theorem negV_lt (v : ℕ) : negV v < 81 := lt_of_lt_of_eq (horner_lt _) (by simp)

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmBHypB2
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB58NFb
 public import CFSG.Goldschmidt.Steps.G37Basic
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7OS1
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -27,7 +29,7 @@ theorem wbarMk_eq_one_of_mem_B (h : Hyp52 H)
     wbarMk h.B ⟨β, le_normalizer hβ⟩ = 1 := by
   have h1 : β ∈ (oddTwoCore ↥h.W).map h.W.subtype := by
     rw [hN]
-    exact mem_sup_right hβ
+    exact Subgroup.mem_sup_right hβ
   obtain ⟨o, ho, hoβ⟩ := h1
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
   have : o = ⟨β, le_normalizer hβ⟩ := Subtype.ext hoβ
@@ -58,14 +60,14 @@ theorem mem_normalizer_wbarJB (h : Hyp52 H) {v : Wbar h.B}
   obtain ⟨hLC, hLcomp⟩ := h.isComponent_bar
   have hL'C : conjugate L v ≤ C := by
     intro y hy
-    rw [mem_conjugate_iff] at hy
+    rw [SolAltLit.mem_conjugate_iff_conj] at hy
     have h1 := mul_mem (mul_mem (inv_mem hv) (hLC hy)) hv
     rwa [show v⁻¹ * (v * y * v⁻¹) * v = y by group] at h1
   have hL'comp : IsComponent ((conjugate L v).subgroupOf C) := by
     rw [← conjugate_subgroupOf_eq L C ⟨v, hv⟩]
     exact isComponent_conjugate hLcomp _
   rcases LocalCores.distinct_components_commute hLcomp hL'comp with heq | hcomm
-  · apply mem_normalizer_of_conjugate_eq
+  · apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
     have h1 := Subgroup.subgroupOf_inj.mp heq
     rw [inf_of_le_left hLC, inf_of_le_left hL'C] at h1
     exact h1.symm
@@ -88,7 +90,7 @@ theorem mem_normalizer_fixedLayerOdd (h : Hyp52 H)
   have hJBW : JB ≤ h.W := hJBC.trans (centralizer_le_normalizer _)
   have hconj : conjugate JB w⁻¹ ≤ h.B ⊔ h.fixedLayerOdd := by
     intro y hy
-    rw [mem_conjugate_iff, inv_inv] at hy
+    rw [SolAltLit.mem_conjugate_iff_conj, inv_inv] at hy
     have hyW : y ∈ h.W := by
       have h1 := mul_mem (mul_mem hwN (hJBW hy)) (inv_mem hwN)
       rwa [show w * (w⁻¹ * y * w) * w⁻¹ = y by group] at h1
@@ -111,7 +113,7 @@ theorem mem_normalizer_fixedLayerOdd (h : Hyp52 H)
     rw [h4]
     have h5 : O ⊔ h.B ≤ h.B ⊔ h.fixedLayerOdd :=
       sup_le (le_sup_right.trans le_sup_right) le_sup_left
-    exact mul_mem (mem_sup_right (mem_sup_left (mem_subgroupOf.mp hj'))) (h5 h3)
+    exact mul_mem (Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_subgroupOf.mp hj'))) (h5 h3)
   have hJBperf : Group.IsPerfect JB :=
     B5a.isPerfect_of_isPComponent_subgroupOf
       ((GSLit.fixedLayer_le_inf h.J h.B).trans (inf_le_inf_right _ h.J_le))
@@ -120,7 +122,7 @@ theorem mem_normalizer_fixedLayerOdd (h : Hyp52 H)
     show Group.IsPerfect (JB.map (MulAut.conj w⁻¹⁻¹).toMonoidHom)
     exact Group.IsPerfect.map _
   have hBN : h.B ≤ normalizer (h.fixedLayerOdd : Set H) := fun b hb =>
-    OS1.mem_normalizer_sup
+    mem_normalizer_sup_of_mem
       (centralizer_le_normalizer _ (Subgroup.le_centralizer_iff.mp hJBC hb))
       (B5a.mem_normalizer_oddCoreIn (le_normalizer (le_normalizer hb)))
   have hBs : Group.IsSolvable ↥h.B := by
@@ -138,7 +140,7 @@ theorem mem_normalizer_fixedLayerOdd (h : Hyp52 H)
     Subgroup.eq_of_le_of_card_ge hle
       (Subgroup.card_map_of_injective (f := (MulAut.conj w⁻¹⁻¹).toMonoidHom)
         (MulAut.conj w⁻¹⁻¹).injective).ge
-  have h1 := inv_mem (mem_normalizer_of_conjugate_eq heq)
+  have h1 := inv_mem (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq heq)
   rwa [inv_inv] at h1
 
 theorem noFusionW_of_qSylow36 (h : Hyp52 H) (hq : h.QSylow36) : h.NoFusionW := by
@@ -210,7 +212,7 @@ theorem Hyp52.qSylow36_of_inputs (hS : SchreierFor Blueprint.Catalog)
       have hv' : v ∈ (V₂ : Set X) := hv
       rw [← hTO] at hv'
       obtain ⟨t, ht, o, ho, rfl⟩ := hv'
-      exact mul_mem (mem_sup_left ht) (mem_sup_right ho)
+      exact mul_mem (Subgroup.mem_sup_left ht) (Subgroup.mem_sup_right ho)
   have hlex : ∀ C : Subgroup X, C ≠ ⊥ → C ≤ h.S ⊓ coreActionKernel h.J →
       d h.J < d (conjClosure (GSLit.fixedLayer h.J C) (layerIn (normalizer (C : Set X)))) →
       Nat.card C < Nat.card h.B ∨ (Nat.card C = Nat.card h.B ∧
@@ -244,12 +246,12 @@ theorem Hyp52.qSylow36_of_inputs (hS : SchreierFor Blueprint.Catalog)
         Assembly.LowTwoRank.StatedClassicalModel (h.J ⧸ Open.fusionZStar h.J) .PSL 3 2 2 := by
       rcases h.smallType with h7 | ⟨p, f, hp, hp2, hf, -, hm⟩ | h34
       · exact Or.inr (Or.inr (Or.inl h7))
-      · exact Or.inr (Or.inl ⟨p, f, hp, hp2, hf, GSLit.statedClassicalModel_of_lieModel_psl_two hm⟩)
+      · exact Or.inr (Or.inl ⟨p, f, hp, hp2, hf, FooteLit.statedClassicalModel_of_lieModel_psl_two hm⟩)
       · exact Or.inr (Or.inr (Or.inr (GSLit.statedClassicalModel_of_lieModel_psl_three h34)))
     rcases htype' with h2 | hsmall
     · exact h2
     let e : h.J ⧸ oddCore h.J ≃* h.J ⧸ pPrimeCore 2 h.J :=
-      QuotientGroup.quotientMulEquivOfEq (GSLit.oddCore_eq_pPrimeCore_two h.J)
+      QuotientGroup.quotientMulEquivOfEq (BMCase.gmat_oddCore_eq_pPrimeCore_two h.J)
     have hq : IsQuasisimple (h.J ⧸ pPrimeCore 2 h.J) :=
       CatalogueBPrimeJoin.quasisimple_primeCore_quotient_of_equiv 2 (subgroupOfEquivOfLe hJa)
         (CatalogueBHeldSmallCore.pComponent_coreQuotient_quasisimple 2 _ hJpc)

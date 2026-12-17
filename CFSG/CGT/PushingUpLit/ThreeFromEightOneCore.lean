@@ -3,13 +3,14 @@ module
 public import CFSG.CGT.PushingUpLit.Transport
 import CFSG.GroupTheory.ConjugatePairSubnormality
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Shared.CGT.PushingUpLit.Defs_2
 
 public section
 
 namespace CFSG.CGT.PushingUpLit
 
 open CFSG CFSG.RankThree.PartOne CFSG.CGT.PushingUp
-open CFSG.GroupTheory (conjugate_conjugate conjugate_le_of_mem isSubnormal_subgroupOf_conjugate)
+open CFSG.GroupTheory (isSubnormal_subgroupOf_conjugate)
 open scoped commutatorElement
 
 namespace ThreeFromEight
@@ -17,32 +18,6 @@ namespace ThreeFromEight
 section Conjugate
 
 variable {G : Type} [Group G]
-
-theorem mem_conjugate_iff {H : Subgroup G} {g x : G} :
-    x ∈ conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    change g * (g⁻¹ * y * g⁻¹⁻¹) * g⁻¹ ∈ H
-    rwa [show g * (g⁻¹ * y * g⁻¹⁻¹) * g⁻¹ = y by group]
-  · intro hx
-    refine ⟨g * x * g⁻¹, hx, ?_⟩
-    change g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x
-    group
-
-theorem conjugate_one (H : Subgroup G) : conjugate H 1 = H := by
-  ext x
-  rw [mem_conjugate_iff, one_mul, inv_one, mul_one]
-
-theorem conjugate_eq_self_of_mem_normalizer {H : Subgroup G} {a : G}
-    (ha : a ∈ Subgroup.normalizer (H : Set G)) : conjugate H a = H := by
-  ext x
-  rw [mem_conjugate_iff]
-  exact (Subgroup.mem_normalizer_iff.1 ha x).symm
-
-theorem conjugate_inv_eq_map (H : Subgroup G) (g : G) :
-    conjugate H g⁻¹ = H.map (MulAut.conj g).toMonoidHom := by
-  unfold conjugate
-  rw [inv_inv]
 
 end Conjugate
 
@@ -54,15 +29,15 @@ variable {G : Type} [Group G]
   carrier := {g | ∀ Z : Subgroup G, Z ∈ Γ ↔ conjugate Z g ∈ Γ}
   one_mem' := by
     intro Z
-    rw [conjugate_one]
+    rw [OddStandard.SmallF3.Omega.sec5b517_conjugate_one]
   mul_mem' := by
     intro a b ha hb Z
     refine (ha Z).trans ((hb (conjugate Z a)).trans ?_)
-    rw [conjugate_conjugate]
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
   inv_mem' := by
     intro a ha Z
     have h := ha (conjugate Z a⁻¹)
-    rw [conjugate_conjugate, inv_mul_cancel, conjugate_one] at h
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, OddStandard.SmallF3.Omega.sec5b517_conjugate_one] at h
     exact h.symm
 
 theorem mem_setNormalizer_iff {Γ : Set (Subgroup G)} {g : G} :
@@ -77,30 +52,16 @@ theorem le_setNormalizer_memberSet {𝔛 : Set (Subgroup G)}
     K ≤ setNormalizer (memberSet 𝔛 K) := by
   intro n hn Z
   have hfwd : ∀ n ∈ K, ∀ Z ∈ memberSet 𝔛 K, conjugate Z n ∈ memberSet 𝔛 K :=
-    fun n hn Z hZ => ⟨hconj Z hZ.1 n, conjugate_le_of_mem hZ.2 hn⟩
+    fun n hn Z hZ => ⟨hconj Z hZ.1 n, ASVolI.burnsideJ4_conjugate_le hZ.2 hn⟩
   refine ⟨fun hZ => hfwd n hn Z hZ, fun hZ => ?_⟩
   have h := hfwd n⁻¹ (inv_mem hn) _ hZ
-  rwa [conjugate_conjugate, mul_inv_cancel, conjugate_one] at h
+  rwa [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, OddStandard.SmallF3.Omega.sec5b517_conjugate_one] at h
 
 end SetNormalizer
 
 section OTwo
 
 variable {G : Type} [Group G]
-
-theorem isPGroup_oTwoIn (X : Subgroup G) : IsPGroup 2 (oTwoIn X) :=
-  IsPGroup.map pCore_isPGroup X.subtype
-
-theorem normalizer_le_normalizer_oTwoIn (X : Subgroup G) :
-    Subgroup.normalizer (X : Set G) ≤ Subgroup.normalizer (oTwoIn X : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨fun hc => conj_mem_oTwoIn hg hc, fun hc => ?_⟩
-  have h := conj_mem_oTwoIn (inv_mem hg) hc
-  simpa [mul_assoc] using h
-
-theorem oTwoIn_eq_map (X : Subgroup G) : oTwoIn X = (pCore 2 ↥X).map X.subtype := rfl
 
 theorem oTwoIn_map_conj (Z : Subgroup G) (a : G) :
     oTwoIn (Z.map (MulAut.conj a).toMonoidHom) = (oTwoIn Z).map (MulAut.conj a).toMonoidHom := by
@@ -121,13 +82,6 @@ theorem oTwoIn_ne_bot_of_isShortGroup {X : Subgroup G} [Finite G] (hX : IsShortG
   have h3 := hX.nonzero
   rw [h2] at h3
   exact not_lt_bot h3
-
-theorem oTwoIn_le_pCore_of_isSubnormal {K : Type} [Group K] [Finite K] {X : Subgroup K}
-    (hX : X.IsSubnormal) : oTwoIn X ≤ pCore 2 K := by
-  have h := CFSG.LocalCores.prime_set_core_subnormal_intersection {q : Nat.Primes | q.val = 2} hX
-  rw [← pCore_eq_piCore ↥X 2, ← pCore_eq_piCore K 2] at h
-  change Subgroup.map X.subtype (pCore 2 ↥X) ≤ pCore 2 K
-  exact h.le.trans inf_le_right
 
 theorem oTwoIn_le_oTwoIn_of_isSubnormal [Finite G] {Z N : Subgroup G} (hZN : Z ≤ N)
     (hs : (Z.subgroupOf N).IsSubnormal) : oTwoIn Z ≤ oTwoIn N := by
@@ -156,7 +110,7 @@ theorem setNormalizer_le_normalizer_oTwoJoin (Δ : Set (Subgroup G)) :
       refine iSup_le fun Z => ?_
       have hZ' : conjugate (Z : Subgroup G) g⁻¹ ∈ Δ :=
         ((mem_setNormalizer_iff.1 (inv_mem hg)) Z).1 Z.2
-      rw [← oTwoIn_map_conj, ← conjugate_inv_eq_map]
+      rw [← oTwoIn_map_conj, ← OddStandard.SmallF3.Omega.conjugate_inv_eq_map_conj]
       exact oTwoIn_le_oTwoJoin hZ'
     exact hle ⟨h, hh, rfl⟩
   intro g hg
@@ -172,7 +126,7 @@ theorem setNormalizer_eq_of_isMaximalTwoLocal [Finite G] {Δ : Set (Subgroup G)}
     setNormalizer Δ = N := by
   obtain ⟨Z₀, hZ₀, hZ₀ne⟩ := hne
   have hW : oTwoJoin Δ ≤ oTwoIn N := oTwoJoin_le hOle
-  have hW2 : IsPGroup 2 (oTwoJoin Δ) := (isPGroup_oTwoIn N).to_le hW
+  have hW2 : IsPGroup 2 (oTwoJoin Δ) := (SixThree.isPGroup_oTwoIn N).to_le hW
   have hWne : oTwoJoin Δ ≠ ⊥ := by
     intro h
     have h' := oTwoIn_le_oTwoJoin hZ₀
@@ -209,7 +163,7 @@ theorem exists_unique_maximalTwoLocal_of_blocksCommute (hcomm : RelativeBlocksCo
       (X.subgroupOf M).IsSubnormal := by
   have hOne : oTwoIn X ≠ ⊥ := oTwoIn_ne_bot_of_isShortGroup (hX X hXm).1
   obtain ⟨N₀, hN₀, hN₀max⟩ := exists_isMaximalTwoLocal_ge
-    (isPLocal_normalizer_of_isPGroup (isPGroup_oTwoIn X) hOne)
+    (isPLocal_normalizer_of_isPGroup (SixThree.isPGroup_oTwoIn X) hOne)
   have hNX₀ : Subgroup.normalizer (X : Set G) ≤ N₀ :=
     (normalizer_le_normalizer_oTwoIn X).trans hN₀
   have hXN₀ : N₀ ∈ maximalTwoLocalsContaining (X : Set G) :=
@@ -253,9 +207,9 @@ theorem exists_unique_maximalTwoLocal_of_blocksCommute (hcomm : RelativeBlocksCo
       have hZs : Z ≤ setNormalizer (memberSet 𝔛 N) := by
         intro z hz Z₂
         refine ⟨fun hZ₂ => ?_, fun hZ₂ => ?_⟩
-        · rwa [conjugate_eq_self_of_mem_normalizer (hnz Z₂ hZ₂ hz)]
-        · have h1 := conjugate_eq_self_of_mem_normalizer (hnz _ hZ₂ (inv_mem hz))
-          rw [conjugate_conjugate, mul_inv_cancel, conjugate_one] at h1
+        · rwa [CGT6.Nine7.conjugate_eq_of_mem_normalizer (hnz Z₂ hZ₂ hz)]
+        · have h1 := CGT6.Nine7.conjugate_eq_of_mem_normalizer (hnz _ hZ₂ (inv_mem hz))
+          rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, OddStandard.SmallF3.Omega.sec5b517_conjugate_one] at h1
           rw [h1]
           exact hZ₂
       rw [hd] at hZs

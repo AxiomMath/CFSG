@@ -85,14 +85,6 @@ theorem oddCoreQuotientAut_normalizerConj_eq_one_iff (n : Subgroup.normalizer (K
       rw [hxy]
       exact hy
 
-theorem finite_pGammaL2 [Finite F] : Finite (PGammaL2 F) := by
-  have : Finite (F ≃+* F) :=
-    Finite.of_injective (fun e : F ≃+* F => (e : F → F)) fun e e' h => by
-      ext x
-      exact congrFun h x
-  exact Finite.of_injective (fun x : PGammaL2 F => (x.left, x.right)) fun x y h =>
-    SemidirectProduct.ext (congrArg Prod.fst h) (congrArg Prod.snd h)
-
 variable [Finite F] {p f : ℕ} [Fact p.Prime]
 
 theorem normalizerToPGammaL2Mod_of_mem (e : K ⧸ classicalInvolutionOddCore K ≃* SL(2, F))

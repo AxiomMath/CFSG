@@ -11,12 +11,6 @@ open CFSG.StandardType.HdRo7C
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma hdRo7SmBridgeAux_symm {p : ℕ} [Fact p.Prime] {V V' : Type} [AddCommGroup V]
-    [Module (ZMod p) V] [AddCommGroup V'] [Module (ZMod p) V']
-    (τ : V ≃ₗ[ZMod p] V') : (ggLinConj τ).symm = ggLinConj τ.symm := by
-  ext g
-  rfl
-
 private lemma hdRo7SmBridgeAux_move {p : ℕ} [Fact p.Prime] {V V' : Type} [AddCommGroup V]
     [Module (ZMod p) V] [AddCommGroup V'] [Module (ZMod p) V']
     (τ : V ≃ₗ[ZMod p] V') (g : V ≃ₗ[ZMod p] V) :
@@ -27,7 +21,7 @@ private lemma hdRo7SmBridgeAux_move {p : ℕ} [Fact p.Prime] {V V' : Type} [AddC
       (τ : V →ₗ[ZMod p] V').comp
         (((g : V →ₗ[ZMod p] V) - LinearMap.id).comp (τ.symm : V' →ₗ[ZMod p] V)) := by
     ext v
-    simp [ggLinConj_apply, map_sub]
+    simp [ggQ2xT_apply, map_sub]
   rw [hcomp, LinearMap.range_comp, LinearMap.range_comp,
     LinearMap.range_eq_top.mpr τ.symm.surjective, Submodule.map_top]
 
@@ -82,7 +76,7 @@ private lemma hdRo7SmBridgeAux_mapEquiv_symm_apply {p : ℕ} [Fact p.Prime] {V V
       ggLinConj τ.symm (x : V' ≃ₗ[ZMod p] V') := by
   change ((ggLinConj τ).symm (x : V' ≃ₗ[ZMod p] V') : V ≃ₗ[ZMod p] V) =
     ggLinConj τ.symm (x : V' ≃ₗ[ZMod p] V')
-  rw [hdRo7SmBridgeAux_symm]
+  rw [ggQ2xT_symm]
 
 theorem linWeyl_of_map_ggLinConj {p : ℕ} [Fact p.Prime] {V V' : Type} [AddCommGroup V]
     [Module (ZMod p) V] [AddCommGroup V'] [Module (ZMod p) V'] (τ : V ≃ₗ[ZMod p] V')

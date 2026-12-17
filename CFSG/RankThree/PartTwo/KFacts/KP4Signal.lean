@@ -104,8 +104,8 @@ theorem three_dvd_card_pair (k : Fin 4) :
     3 ∣ Nat.card (V (pairFst k) ⊔ V (pairSnd k) : Subgroup G22) := by
   set g : G22 := (vAE (pairFst k) * vAE (pairSnd k)) ^ 2
   have hg : g ∈ V (pairFst k) ⊔ V (pairSnd k) :=
-    pow_mem (mul_mem (mem_sup_left FourGroup.left_mem_kleinFourOf)
-      (mem_sup_right FourGroup.left_mem_kleinFourOf)) 2
+    pow_mem (mul_mem (Subgroup.mem_sup_left FourGroup.left_mem_kleinFourOf)
+      (Subgroup.mem_sup_right FourGroup.left_mem_kleinFourOf)) 2
   have ho : orderOf g = 3 := orderOf_eq_prime (Subtype.ext (pair_facts k).1)
     fun h => (pair_facts k).2 (congrArg Subtype.val h)
   rw [← ho, ← Subgroup.orderOf_mk g hg]
@@ -168,7 +168,7 @@ theorem hex_inv : ∀ j : Fin 2, ∀ p ∈ hexad j, x p ∈ hexad j ∧ y p ∈ 
   decide +kernel
 
 theorem hexad_mem (j : Fin 2) : hexad j ∈ hexads := by
-  obtain ⟨-, -, -, -, -, h1, h2⟩ := kp4_counts
+  obtain ⟨-, -, -, -, -, h1, h2⟩ := Certificates.certificate8165
   fin_cases j
   · exact mem_hexads.2 h1
   · exact mem_hexads.2 h2
@@ -214,7 +214,7 @@ theorem V_inf_V (j : Fin 2) : V (hexFst j) ⊓ V (hexSnd j) = ⊥ := by
 
 theorem sixteen_le_card_R (j : Fin 2) : 16 ≤ Nat.card (R j) := by
   let f : V (hexFst j) × V (hexSnd j) → R j := fun p =>
-    ⟨p.1 * p.2, mul_mem (mem_sup_left p.1.2) (mem_sup_right p.2.2)⟩
+    ⟨p.1 * p.2, mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩
   have hf : Function.Injective f := by
     rintro ⟨v, w⟩ ⟨v', w'⟩ h
     have h' : (v : G22) * w = v' * w' := congrArg Subtype.val h
@@ -244,18 +244,6 @@ theorem R_eq_kernelSubgroup
 theorem card_R
     (j : Fin 2) : Nat.card (R j) = 16 := by
   rw [R_eq_kernelSubgroup, card_kernelSubgroup (hexad_mem j)]
-
-theorem isElementaryAbelian_of_sq {G : Type*} [Group G] {H : Subgroup G}
-    (h : ∀ g ∈ H, g * g = 1) : IsElementaryAbelian 2 H := by
-  have hinv : ∀ g ∈ H, g⁻¹ = g := fun g hg => inv_eq_of_mul_eq_one_right (h g hg)
-  have hcomm : ∀ a ∈ H, ∀ b ∈ H, a * b = b * a := by
-    intro a ha b hb
-    calc a * b = (a * b)⁻¹ := (hinv _ (mul_mem ha hb)).symm
-      _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-      _ = b * a := by rw [hinv b hb, hinv a ha]
-  exact { is_comm := ⟨fun a b => Subtype.ext (hcomm a a.2 b b.2)⟩
-          exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun a =>
-            Subtype.ext (by rw [Subgroup.coe_pow, sq, h a a.2, Subgroup.coe_one]) }
 
 theorem R_sq
     (j : Fin 2) {g : G22} (hg : g ∈ R j) : g * g = 1 := by

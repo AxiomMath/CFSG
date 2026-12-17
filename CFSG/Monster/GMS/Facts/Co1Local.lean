@@ -59,3 +59,15 @@ open CFSG.Blueprint.NativeSporadic
       2 ^ 37 * 3 ^ 5 * 5 ^ 2 * 7 → IsConj r r')
 
 end CFSG.Monster.GMS
+
+end
+
+namespace CFSG.Sporadic.Co1.Module.CoTwoAut
+open CFSG.Blueprint
+open CFSG.Sporadic.Co1.Module
+open CFSG.Monster.GMS (co1Orbit co1Stab)
+
+public theorem v₂_mem_orbit0 : v₂ ∈ co1Orbit 0 :=
+  ⟨1, by simp only [map_one, one_apply_eq_self]; rfl⟩
+
+end CFSG.Sporadic.Co1.Module.CoTwoAut

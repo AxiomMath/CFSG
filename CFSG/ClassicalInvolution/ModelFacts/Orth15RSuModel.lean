@@ -17,6 +17,8 @@ public import CFSG.Goldschmidt.Statements
 public import CFSG.Goldschmidt.StatementsH
 public import CFSG.Goldschmidt.StatementsX
 public import CFSG.LocalAnalysis.ComponentClassification.QuasisimpleNormalizerCommutator
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -37,7 +39,7 @@ variable {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p]
 theorem exists_layer_u0 (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq : 5 ≤ p ^ f) :
     ∃ Q : Subgroup (Su K p f 4), SLayer (u0 K p f) Q ∧ t0 K p f ∈ Q ∧
       ∃ m ∈ Q, MixProp (suMat m) := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have : Fintype K := Fintype.ofFinite K
   obtain ⟨ω, hω⟩ : ∃ ω : K, ω * ω = -1 := by
     have hsq : IsSquare (-1 : K) := by
@@ -116,7 +118,7 @@ theorem alphaOf_twin_psu (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq : 5 
     alphaOf (Subgroup.closure ({toInducedAutOn ψ.range ⟨u, hun⟩,
       toInducedAutOn ψ.range ⟨ψ x, mem_normalizer_range ψ x⟩} :
         Set ↥(inducedAutOn ψ.range))) = ⊥ := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   obtain ⟨Q, hQu, ht0Q, m, hmQ, hmix⟩ := exists_layer_u0 hK hp hq
   have hc : x' * x⁻¹ ∈ Subgroup.center (Su K p f 4) :=
     hker (by rw [MonoidHom.mem_ker, map_mul, map_inv, ← hsame, mul_inv_cancel])
@@ -143,7 +145,7 @@ theorem alphaOf_twin_psu (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq : 5 
       hker (by rw [MonoidHom.mem_ker, map_mul, hsu', hu2])
     have e : (g * w * g⁻¹) * (g * w * g⁻¹) = g * (w * w) * g⁻¹ := by group
     rw [e] at h1
-    exact InnerL4.mem_center_of_conj_mem_center h1
+    exact mem_center_of_conj h1
   rcases classify_w hK h2 hw hww with rfl | rfl | rfl | rfl | ⟨h, hh, rfl⟩
   · exact absurd (by simpa using hsu'.symm) hu1
   · exact absurd (by rw [hxg']; exact hsu'.symm) huz
@@ -183,22 +185,11 @@ theorem alphaOf_twin_psu (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq : 5 
 end Twin
 
 
-theorem alphaOf_closure_congr {H : Type} [Group H] {L L' : Subgroup H} (hL : L = L') {a b b' : H}
-    (ha : a ∈ Subgroup.normalizer (L : Set H)) (hb : b ∈ Subgroup.normalizer (L : Set H))
-    (ha' : a ∈ Subgroup.normalizer (L' : Set H)) (hb' : b' ∈ Subgroup.normalizer (L' : Set H))
-    (hbb : b = b') :
-    alphaOf (Subgroup.closure ({toInducedAutOn L ⟨a, ha⟩, toInducedAutOn L ⟨b, hb⟩} :
-      Set ↥(inducedAutOn L))) = ⊥ ↔
-    alphaOf (Subgroup.closure ({toInducedAutOn L' ⟨a, ha'⟩, toInducedAutOn L' ⟨b', hb'⟩} :
-      Set ↥(inducedAutOn L'))) = ⊥ := by
-  subst hL hbb
-  exact Iff.rfl
-
 theorem twinInnerAlpha_psu4 {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {e : ℕ} (hq : 5 ≤ p ^ e)
     (hadm : StatedLieAdmissible .PSU 4 p e) : TwinInnerAlpha p e .PSU 4 := by
   have hf : 1 ≤ e := hadm.2.1
   have : NeZero (2 * e) := ⟨by omega⟩
-  have hK : Nat.card (GaloisField p (2 * e)) = (p ^ e) ^ 2 := card_galoisField_two_mul_eq hq
+  have hK : Nat.card (GaloisField p (2 * e)) = (p ^ e) ^ 2 := card_K hq
   obtain ⟨φ, hφ⟩ := CFSG.ClassicalInvolution.RouteD.psu_model_equiv hp2 hadm
   intro H _ _ ψ R R' x x' hpair u hun hu hu2 hu1 huz
   set ψ' : Su (GaloisField p (2 * e)) p e 4 →* H := ψ.comp φ.symm.toMonoidHom with hψ'
@@ -221,7 +212,7 @@ theorem twinInnerAlpha_psu4 {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {e : ℕ} (
     have h1 : φ.symm s ∈ ψ.ker := by
       rw [MonoidHom.mem_ker]
       exact hs
-    have h2 := (mulEquiv_mem_center_iff φ (φ.symm s)).mpr (hpair.ker h1)
+    have h2 := (mem_center_mulEquiv_iff φ (φ.symm s)).mpr (hpair.ker h1)
     simpa using h2
   have hun' : u ∈ Subgroup.normalizer (ψ'.range : Set H) := hrange ▸ hun
   have key := alphaOf_twin_psu hK hp2 hq ψ' hker' ((hφ R).mp hpair.mem) ((hφ R').mp hpair.mem')
@@ -232,7 +223,7 @@ theorem twinInnerAlpha_psu4 {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {e : ℕ} (
     (fun h => hpair.hx'1 (φ.injective (h.trans (map_one φ).symm)))
     (by rw [hψ'φ, hψ'φ]; exact hpair.same) (u := u) hun'
     (by rw [hmapR, hmapR]; exact hu) hu2 hu1 (by rw [hψ'φ]; exact huz)
-  exact (alphaOf_closure_congr hrange hun (FrameVertex.mem_normalizer_range ψ x) hun'
+  exact (G2D4Models.Twin.alphaOf_closure_congr hrange hun (FrameVertex.mem_normalizer_range ψ x) hun'
     (FrameVertex.mem_normalizer_range ψ' (φ x)) (by rw [hψ'φ])).mpr key
 
 end CFSG.ClassicalInvolution.ModelFacts.Orth15.InnerSu

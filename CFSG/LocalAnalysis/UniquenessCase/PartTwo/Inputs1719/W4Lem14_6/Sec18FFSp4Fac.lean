@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Lem14_6.Sec18FFUnique
 public import CFSG.LocalAnalysis.UniquenessCase.UC22K148Inn
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -30,7 +31,7 @@ theorem sp4_lemmaR [Finite G] [Finite V]
   classical
   have : IsSimpleGroup (antiSp K) := isSimpleGroup_antiSp_of_four_le (four_le_card hn hK)
   have : IsSimpleGroup ↥L := e.isSimpleGroup
-  obtain ⟨hBc, hB2⟩ := elemAb_facts hBe
+  obtain ⟨hBc, hB2⟩ := GH74.GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hBe
   have hLB : L ≤ L ⊔ B := le_sup_left
   have hBLB : B ≤ L ⊔ B := le_sup_right
   have hYL : CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.IsInvariant ρ L Y := fun l hl => hY l (hLB hl)

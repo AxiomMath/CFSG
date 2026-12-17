@@ -7,6 +7,7 @@ public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -14,18 +15,10 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.KInputs
 
 open Subgroup
 
-private theorem k91ciso_symm_mem_center {K M : Type*} [Group K] [Group M] (ι : K ≃* M) {c : M}
-    (hc : c ∈ center M) : ι.symm c ∈ center K := by
-  rw [Subgroup.mem_center_iff] at hc ⊢
-  intro g
-  apply ι.injective
-  rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-  exact hc (ι g)
-
 theorem center_eq_zpowers_of_mulEquiv {K M : Type*} [Group K] [Group M] [Finite K] (ι : K ≃* M)
     {c : M} (hc : c ∈ center M) (hord : orderOf c = Nat.card (center K)) :
     center K = zpowers (ι.symm c) :=
-  (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr (k91ciso_symm_mem_center ι hc))
+  (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr (symm_mem_center_of_mulEquiv ι hc))
     (by rw [Nat.card_zpowers, MulEquiv.orderOf_eq, hord])).symm
 
 theorem mem_zpowers_sq_of_orderOf_eq_three {G : Type*} [Group G] {g x : G} (hg : orderOf g = 6)

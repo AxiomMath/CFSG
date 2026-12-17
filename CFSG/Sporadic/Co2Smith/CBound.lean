@@ -57,7 +57,7 @@ theorem invEInv_pCore
   have e2 := invEInv_mul_pCore h0 1
   rw [mul_one] at e1 e2
   rw [e1, ← e2]
-  exact cz_invE hc 0
+  exact CCFacts.invE hc 0
 
 theorem second_of_invE
     (hc : CCFacts) {m : Cz} (hm : m * m = 1) (h80 : invEInv m = 80) :
@@ -70,7 +70,7 @@ theorem second_of_invE
     exact absurd h80 (by norm_num)
   obtain ⟨i, h, hh⟩ := (((cz_classes hc).1 m hm).resolve_left hm1).resolve_left hmz
   have hi : invEInv (cR i) = 80 := by rw [← hh, invEInv_conj, h80]
-  rw [cz_invE hc i] at hi
+  rw [CCFacts.invE hc i] at hi
   have hk : ∀ i : Fin 9, Native.ccInvE[(i : ℕ)]! = 80 → 3 ≤ (i : ℕ) ∧ (i : ℕ) < 6 := by decide
   obtain ⟨h1, h2⟩ := hk i hi
   exact ⟨i - 3, by omega, h, by rw [hh, show (i : ℕ) - 3 + 3 = i by omega]⟩
@@ -163,7 +163,7 @@ theorem a2_bound
     have hk' : ∀ i : Fin 9, i ∈ ({1, 2, 5} : Finset (Fin 9)) → i ≠ 5 →
         Native.ccInvE[(i : ℕ)]! = 32 := by decide
     have h32 : invEInv m = 32 := by
-      rw [← hφs, ← invEInv_conj h, hh, cz_invE hc i]
+      rw [← hφs, ← invEInv_conj h, hh, CCFacts.invE hc i]
       exact hk' i hi hi5
     refine hZU m hmU (fun u hu => ιM_injective φ ?_) ?_ (fun e => ?_) (fun e => ?_) h32
     · rw [map_mul, map_mul, hm]

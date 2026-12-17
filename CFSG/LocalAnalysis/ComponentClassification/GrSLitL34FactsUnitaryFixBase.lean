@@ -7,6 +7,7 @@ public import CFSG.LieType.Multipliers.L34Data
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsBorel
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Defs
 
 @[expose] public section
 
@@ -26,9 +27,6 @@ def fixT0 (q : E →* Equiv.Perm (Fin 42)) (β : E ≃* E) : Subgroup E where
 
 theorem mem_fixT0 {q : E →* Equiv.Perm (Fin 42)} {β : E ≃* E} {e : E} :
     e ∈ fixT0 q β ↔ q e ∈ T0 ∧ β e = e := Iff.rfl
-
-theorem pow_four_eq (e : E) : e ^ 4 = e * e * (e * e) := by
-  simp only [pow_succ, pow_zero, one_mul, mul_assoc]
 
 theorem sup_eq_of_card {F K Y : Subgroup E} (hK : K ≤ F) (hY : Y ≤ F) (hKY : K ⊓ Y = ⊥)
     (hF : Nat.card F = 8) [Finite F]
@@ -124,23 +122,6 @@ theorem isCyclic_of_card_le_two {Z T : Subgroup E} [Finite Z] (hZc : Z ≤ cente
     · have : Fact (Nat.Prime (Nat.card Z)) := ⟨h ▸ Nat.prime_two⟩
       exact isCyclic_of_prime_card rfl
 
-theorem orderOf_eq_four {X : Type*} [Group X] {g : X} (h4 : g ^ 4 = 1) (h2 : g * g ≠ 1) :
-    orderOf g = 4 := by
-  have hdvd : orderOf g ∣ 2 ^ 2 := orderOf_dvd_of_pow_eq_one h4
-  obtain ⟨m, hm, hmo⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  interval_cases m
-  · rw [pow_zero, orderOf_eq_one_iff] at hmo
-    exact absurd (by rw [hmo, one_mul]) h2
-  · have := pow_orderOf_eq_one g
-    rw [hmo, pow_one, pow_two] at this
-    exact absurd this h2
-  · exact hmo
-
-theorem orderOf_eq_two' {X : Type*} [Group X] {g : X} (h2 : g * g = 1) (h1 : g ≠ 1) :
-    orderOf g = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime (by rw [pow_two, h2]) h1
-
 theorem eq_one_of_mem_zpowers_ker {X : Type*} [Group X] (q : E →* X) {m : E}
     (hm : orderOf (q m) = orderOf m) {y : E} (hy : y ∈ zpowers m) (hk : y ∈ q.ker) : y = 1 := by
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
@@ -152,9 +133,6 @@ theorem inf_ker_eq_bot {X : Type*} [Group X] (q : E →* X) (F : Subgroup E) {m 
   rw [eq_bot_iff]
   intro y hy
   exact (Subgroup.mem_bot).2 (eq_one_of_mem_zpowers_ker q hm hy.2 hy.1.2)
-
-private theorem psi_four : ∀ d : Multiplicative (ZMod 4) × Multiplicative (ZMod 4), d ^ 4 = 1 := by
-  decide
 
 private theorem psi_key : ∀ d : Multiplicative (ZMod 4) × Multiplicative (ZMod 4),
     (1, Multiplicative.ofAdd 2) * (d * d) =

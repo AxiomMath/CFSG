@@ -107,3 +107,111 @@ open scoped MatrixGroups
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+
+public lemma ggPhanNSAPairAux_suPairBlock_congr {K : Type} [Field K] [Finite K] {p f n : ℕ}
+    [Fact p.Prime] [CharP K p] {a b c d : Fin n}
+    (h : ({a, b} : Finset (Fin n)) = {c, d}) :
+    ggSuPairBlock K p f n a b = ggSuPairBlock K p f n c d := by
+  have hiff : ∀ i : Fin n, (i ≠ a ∧ i ≠ b) ↔ (i ≠ c ∧ i ≠ d) := by
+    intro i
+    constructor
+    · rintro ⟨hi1, hi2⟩
+      have h1 : i ∉ ({a, b} : Finset (Fin n)) := by simp [hi1, hi2]
+      rw [h] at h1
+      simpa using h1
+    · rintro ⟨hi1, hi2⟩
+      have h1 : i ∉ ({c, d} : Finset (Fin n)) := by simp [hi1, hi2]
+      rw [← h] at h1
+      simpa using h1
+  apply Subgroup.ext
+  intro M
+  simp only [ggSuPairBlock]
+  refine forall_congr' fun i => forall_congr' fun j => ?_
+  exact imp_congr (or_congr (hiff i) (hiff j)) Iff.rfl
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public theorem ggPhanNSAPairAux_suPairBlock_comm
+    {K : Type} [Field K] [Finite K] {p f n : ℕ} [Fact p.Prime] [CharP K p]
+    {a b c d : Fin n} (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) :
+    ∀ A ∈ ggSuPairBlock K p f n a b, ∀ B ∈ ggSuPairBlock K p f n c d, A * B = B * A := by
+  classical
+  intro A hA B hB
+  let P : Matrix (Fin n) (Fin n) K := ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) - 1
+  let Q : Matrix (Fin n) (Fin n) K := ((B : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) - 1
+  have hP : ∀ i j : Fin n, ¬ ((i = a ∨ i = b) ∧ (j = a ∨ j = b)) → P i j = 0 := by
+    intro i j hij
+    simp only [P, Matrix.sub_apply]
+    rw [hA i j (by tauto), sub_self]
+  have hQ : ∀ i j : Fin n, ¬ ((i = c ∨ i = d) ∧ (j = c ∨ j = d)) → Q i j = 0 := by
+    intro i j hij
+    simp only [Q, Matrix.sub_apply]
+    rw [hB i j (by tauto), sub_self]
+  have hPQ : P * Q = 0 := by
+    ext i j
+    rw [Matrix.mul_apply, Matrix.zero_apply]
+    refine Finset.sum_eq_zero fun k _ => ?_
+    by_cases hk : k = a ∨ k = b
+    · have hkc : k ≠ c := by
+        intro hkc
+        rcases hk with h | h
+        · exact hac (h.symm.trans hkc)
+        · exact hbc (h.symm.trans hkc)
+      have hkd : k ≠ d := by
+        intro hkd
+        rcases hk with h | h
+        · exact had (h.symm.trans hkd)
+        · exact hbd (h.symm.trans hkd)
+      have hk' : ¬ ((k = c ∨ k = d) ∧ (j = c ∨ j = d)) := by
+        rintro ⟨h1, -⟩
+        exact h1.elim hkc hkd
+      rw [hQ k j hk', mul_zero]
+    · have hk' : ¬ ((i = a ∨ i = b) ∧ (k = a ∨ k = b)) := by
+        rintro ⟨-, h2⟩
+        exact hk h2
+      rw [hP i k hk', zero_mul]
+  have hQP : Q * P = 0 := by
+    ext i j
+    rw [Matrix.mul_apply, Matrix.zero_apply]
+    refine Finset.sum_eq_zero fun k _ => ?_
+    by_cases hk : k = c ∨ k = d
+    · have hka : k ≠ a := by
+        intro hka'
+        rcases hk with h | h
+        · exact hac (hka'.symm.trans h)
+        · exact had (hka'.symm.trans h)
+      have hkb : k ≠ b := by
+        intro hkb'
+        rcases hk with h | h
+        · exact hbc (hkb'.symm.trans h)
+        · exact hbd (hkb'.symm.trans h)
+      have hk' : ¬ ((k = a ∨ k = b) ∧ (j = a ∨ j = b)) := by
+        rintro ⟨h1, -⟩
+        exact h1.elim hka hkb
+      rw [hP k j hk', mul_zero]
+    · have hk' : ¬ ((i = c ∨ i = d) ∧ (k = c ∨ k = d)) := by
+        rintro ⟨-, h2⟩
+        exact hk h2
+      rw [hQ i k hk', zero_mul]
+  have hAm : ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = 1 + P := by
+    dsimp only [P]; abel
+  have hBm : ((B : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = 1 + Q := by
+    dsimp only [Q]; abel
+  have hkey : ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *
+      ((B : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
+      ((B : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *
+      ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
+    rw [hAm, hBm]
+    have hdiff : (1 + P) * (1 + Q) - (1 + Q) * (1 + P) = P * Q - Q * P := by
+      noncomm_ring
+    rw [hPQ, hQP, sub_zero] at hdiff
+    exact sub_eq_zero.mp hdiff
+  apply Subtype.ext
+  apply Units.ext
+  exact hkey
+
+end CFSG.StandardType

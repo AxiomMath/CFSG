@@ -133,7 +133,7 @@ theorem W_le_of_sq {Y : Subgroup G} {u : G} (hu : u * u = 1)
     by_cases hXW : X ≤ alpW v1 v2 v3
     · rw [relIndex_eq_one.2 hXW]
       norm_num
-    · obtain ⟨x0, hx0X, hx0W⟩ := IsConcreteLE.not_le_iff_exists.1 hXW
+    · obtain ⟨x0, hx0X, hx0W⟩ := not_le_iff_exists_mem_notMem.1 hXW
       have hx0sq : x0 * x0 = u := by
         rcases hsq x0 hx0X.2 with h | h
         · exact absurd (D.mem_W_iff.2 ⟨hx0X.1, h⟩) hx0W

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.Aut
 public import CFSG.Sporadic.Schreier.Fi24Schreier
 public import CFSG.Sporadic.FischerOddCore.FischerOuterFi24
 public import CFSG.Sporadic.FischerOddCore.Fi24AlmostSimple
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -57,27 +58,24 @@ theorem oddCore_fixSub_of_fi24CJ
     hCJ
 
 
-theorem finite_fi24prime : Finite Blueprint.NativeSporadic.Fi24prime :=
-  Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Fi24.card_Fi24prime]; norm_num)
-
 theorem index_innAut_fi24prime_dvd_two :
     (CFSG.EvenSporadicStandard.Finkelstein77.innAut Blueprint.NativeSporadic.Fi24prime).index
       ∣ 2 :=
   @CFSG.EvenSporadicStandard.HypOne.index_dvd_two_of_card_le
-    Blueprint.NativeSporadic.Fi24prime Units.instGroup finite_fi24prime
-    (@CFSG.EvenSporadicStandard.HypOne.conj_injective_of_center_eq_bot
+    Blueprint.NativeSporadic.Fi24prime Units.instGroup HardMathSupport.Foote.E27.Fi24.finite_Fi24
+    (@conj_injective_of_center_bot
       Blueprint.NativeSporadic.Fi24prime Units.instGroup
-      CFSG.Sporadic.FischerOddCore.center_fi24prime)
+      Sporadic.Schreier.Fi24.center_fi24prime)
     (le_of_eq CFSG.Sporadic.Schreier.Fi24.card_mulAut_fi24prime)
 
 theorem oddCore_centralizer_fi24prime (t : Blueprint.NativeSporadic.Fi24prime)
     (ht : orderOf t = 2) :
     CFSG.oddCore ↥(Subgroup.centralizer ({t} : Set Blueprint.NativeSporadic.Fi24prime)) = ⊥ := by
-  have := finite_fi24prime
+  have := HardMathSupport.Foote.E27.Fi24.finite_Fi24
   have hC : Subgroup.centralizer ((⊤ : Subgroup Blueprint.NativeSporadic.Fi24prime) :
       Set Blueprint.NativeSporadic.Fi24prime) = ⊥ := by
     rw [Subgroup.coe_top, Subgroup.centralizer_univ,
-      CFSG.Sporadic.FischerOddCore.center_fi24prime]
+      Sporadic.Schreier.Fi24.center_fi24prime]
   exact (CFSG.Sporadic.FischerOddCore.CTUC_Fi24prime_almost_simple_involution_centralizer_odd_core_trivial
     (⊤ : Subgroup Blueprint.NativeSporadic.Fi24prime) ⟨Subgroup.topEquiv⟩ hC).2 t ht
 
@@ -128,7 +126,7 @@ theorem hypothesisOne_fi24prime_of_leaves
     CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977.HypothesisOne
       CFSG.Blueprint.NativeSporadic.Fi24prime :=
   @CFSG.EvenSporadicStandard.HypOne.hypothesisOne_of_aut Blueprint.NativeSporadic.Fi24prime
-    Units.instGroup finite_fi24prime CFSG.Sporadic.FischerOddCore.center_fi24prime
+    Units.instGroup HardMathSupport.Foote.E27.Fi24.finite_Fi24 Sporadic.Schreier.Fi24.center_fi24prime
     index_innAut_fi24prime_dvd_two oddCore_centralizer_fi24prime oddCore_fixSub_fi24prime
     (@fourClassesLarge_centralizer_of_mulEquiv Blueprint.NativeSporadic.Fi24prime
       CFSG.Sporadic.Fi24.J Units.instGroup CFSG.Sporadic.Fi24.J.toGroup

@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -30,15 +32,15 @@ theorem kd264I5Aut_triality (e : TauCeti.ValidLieTypeIndex)
     CFSG.HardMathSupport.Timmesfeld.CrossChar.exists_catEquiv_trialityD4 q hd
   have := Finite.of_equiv _ e.toEquiv
   have hinjCat := CFSG.HardMathSupport.Timmesfeld.CrossChar.conj_injective_cat_trialityD4 q hd
-  have hinjC := CFSG.LieType.SeitzGeneration.conj_injective_of_mulEquiv e.symm hinjCat
+  have hinjC := conj_injective_of_mulEquiv e.symm hinjCat
   have hR := CFSG.LieType.SeitzGeneration.RankLE2.of_mulEquiv e
     (CFSG.HardMathSupport.Timmesfeld.CrossChar.rankLE2_three_cat_trialityD4 q hd hq3)
   have : Finite (K ≃+* K) :=
     Finite.of_injective (fun f : K ≃+* K => (f : K → K)) DFunLike.coe_injective
   have : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   have h := CFSG.LocalAnalysis.GLTheoremA.KD264Lie.I5Aut.pRank_mulAut_le_three_of_hom Θ hker hinjC
-    (CFSG.LocalAnalysis.GLTheoremA.KD264Lie.I5Aut.pRank_le_two_of_rankLE2 hR)
+    (HardMathSupport.Solomon.LocalBalance.Lemma27Ns.I1433.open_pRank_top_le_two_of_rankLE2 hR)
   rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv (p := 3) (by norm_num) (MulAut.congr e)]
   exact h
 

@@ -27,7 +27,7 @@ theorem conj_uFieldAut_of_order_three {K : Type} [Field K] (h : UnitaryFieldData
   set a' : MulAut (primeFormP h ((1 : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K)) := E a with ha'
   have ha'3 : orderOf a' = 3 := by rw [ha', MulEquiv.orderOf_eq, ha]
   obtain ⟨-, -, -, -, -, M, hM⟩ :=
-    CFSG.HardMathSupport.Lang.Coordinator.unitary_prime_semilinear_field_descent' h hn hq
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn hq
       Nat.prime_three (by norm_num) a' ha'3 σ hfac hσ
   refine ⟨M, ?_⟩
   have h1 := congrArg E.symm hM

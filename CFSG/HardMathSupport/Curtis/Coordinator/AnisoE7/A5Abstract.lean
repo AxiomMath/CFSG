@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Lang.TwE6Step3.FixedSplit
 public import CFSG.HardMathSupport.Lang.TwE6Step3.Glue
 public import CFSG.HardMathSupport.Curtis.Coordinator.AnisoE7.A5Decomp
 public import CFSG.HardMathSupport.Curtis.Coordinator.AnisoE7.A5LayerBeta
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -22,7 +24,7 @@ theorem exists_hom_sup_of_centralizing {Z P : Subgroup M}
       (∀ (u : M) (hu : u ∈ P), ρ' ⟨u, Subgroup.mem_sup_right hu⟩ = ρ ⟨u, hu⟩) ∧
       ∀ (z : M) (hz : z ∈ Z), ρ' ⟨z, Subgroup.mem_sup_left hz⟩ = 1 := by
   classical
-  have hn : Z ≤ Subgroup.normalizer (P : Set M) := le_normalizer_of_commute hZP
+  have hn : Z ≤ Subgroup.normalizer (P : Set M) := shift_le_normalizer_of_comm hZP
   have hmem : ∀ x : (Z ⊔ P : Subgroup M), ∃ z ∈ Z, ∃ u ∈ P, (x : M) = z * u := by
     intro x
     have hx : (x : M) ∈ ((Z ⊔ P : Subgroup M) : Set M) := x.2

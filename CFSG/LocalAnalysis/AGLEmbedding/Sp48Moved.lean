@@ -26,24 +26,6 @@ theorem pow_mem_of_relIndex_dvd {Y : Type*} [Group Y] {q : Y} {C : Subgroup Y} {
   rw [Subgroup.mem_subgroupOf] at h2
   simpa [hg] using h2
 
-omit [Finite G] in
-theorem mem_of_sq_mem {Y : Type*} [Group Y] {N : Subgroup Y} {g : Y} {a : ℕ}
-    (hg : g ^ 3 ^ a = 1) (hg2 : g ^ 2 ∈ N) : g ∈ N := by
-  obtain ⟨t, ht⟩ : Odd (3 ^ a) := Odd.pow (by decide)
-  have e : g ^ (2 * (t + 1)) = g := by
-    rw [show 2 * (t + 1) = 3 ^ a + 1 by omega, pow_succ, hg, one_mul]
-  rw [← e, pow_mul]
-  exact N.pow_mem hg2 _
-
-omit [Finite G] in
-theorem map_conj_mul (L : Subgroup G) (a b : G) :
-    L.map (MulAut.conj (a * b)).toMonoidHom =
-      (L.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
 theorem D1PhaseThree.relIndex_centralizer_dvd' {p : ℕ} {P : Sylow p G} {M H R L : Subgroup G}
     (h3 : D1PhaseThree p P M H R) (h84 : Asc81bEightFour) (h86 : Asc81bEightSix)
     (hD2 : D1NoXBlock) (hb : StmtBlockInnerNormalizer) (hL : IsWeakSBlock M (pCoreOf 2 H) L)

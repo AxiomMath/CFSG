@@ -5,6 +5,8 @@ import CFSG.Alternating.Multipliers.Main
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockDefs
 public import CFSG.LocalAnalysis.ComponentClassification.Helpers
 import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -27,22 +29,13 @@ theorem block_perfect_nonabelian {M S L : Subgroup G} (hL : IsWeakSBlock M S L) 
   obtain ⟨b', rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center ↥(barM M L)) b
   exact ⟨a', b', fun h' => hab (by rw [← map_mul, ← map_mul, h'])⟩
 
-theorem isQuasisimple_of_open {Y : Type} [Group Y] (hY : CFSG.Open.IsQuasisimple Y) :
-    CFSG.IsQuasisimple Y := by
-  have hnonab : ∃ a b : Y ⧸ Subgroup.center Y, a * b ≠ b * a := by
-    have : Group.IsPerfect Y := ⟨hY.1⟩
-    have : IsSimpleGroup (Y ⧸ Subgroup.center Y) := hY.2
-    have hnoncomm := Group.IsPerfect.not_isMulCommutative (Y ⧸ Subgroup.center Y)
-    simpa only [isMulCommutative_iff, not_forall] using hnoncomm
-  exact ⟨⟨hY.1⟩, hY.2, hnonab⟩
-
 theorem not_three_dvd_card_center_of_alt {M S L : Subgroup G} (hL : IsWeakSBlock M S L) {n : ℕ}
     (hn : 8 ≤ n)
     (e : ↥(barM M L) ⧸ Subgroup.center ↥(barM M L) ≃* alternatingGroup (Fin n)) :
     ¬ 3 ∣ Nat.card (Subgroup.center ↥(barM M L)) := by
   intro h3
   have hd := CFSG.GH74.Generic.card_center_dvd_hopfMultiplier
-    (isQuasisimple_of_open hL.component.2.2) e
+    (Quasithin.E2.isQuasisimple_of_open hL.component.2.2) e
   rw [CFSG.Alternating.Multipliers.card_hopfMultiplier_alternatingGroup hn] at hd
   have := h3.trans hd
   omega
@@ -115,13 +108,6 @@ theorem le_pRank_perm {p : ℕ} (hp : p.Prime) {k n : ℕ} (hkn : k * p ≤ n) :
     ext i
     simp
   · simp [Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card]
-
-theorem card_subgroup_prod {A B : Type*} [Group A] [Group B] (E : Subgroup A) (F : Subgroup B) :
-    Nat.card (E.prod F) = Nat.card E * Nat.card F := by
-  have h : Nat.card ((E : Set A) ×ˢ (F : Set B) : Set (A × B)) =
-      Nat.card (E : Set A) * Nat.card (F : Set B) := by
-    rw [Nat.card_congr (Equiv.Set.prod _ _), Nat.card_prod]
-  exact h
 
 theorem pRank_prod_ge {p : ℕ} (hp : 1 < p) {A B : Type*} [Group A] [Finite A] [Group B]
     [Finite B] :

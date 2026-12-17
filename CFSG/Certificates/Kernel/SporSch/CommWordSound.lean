@@ -50,11 +50,6 @@ theorem prodComm_eq (S : List (Equiv.Perm (Fin n))) :
       evalCodes_append, evalCodes_invW S _ hp.1, evalCodes_invW S _ hp.2, commVal]
     simp only [mul_assoc]
 
-theorem imageList_inj' {g h : Equiv.Perm (Fin n)} (e : imageList g = imageList h) : g = h := by
-  unfold imageList at e
-  rw [List.ofFn_inj] at e
-  exact Equiv.ext fun i => Fin.ext (congrFun e i)
-
 variable {w : ℕ}
 
 theorem commProdOK_of_img (hsz : szOK n w = true) {S : List (Equiv.Perm (Fin n))}
@@ -73,7 +68,7 @@ theorem commProdOK_of_img (hsz : szOK n w = true) {S : List (Equiv.Perm (Fin n))
   have hW : ∀ p ∈ W.getD i [], (∀ z ∈ p.1, z ≠ 0) ∧ ∀ z ∈ p.2, z ≠ 0 := by
     rw [List.getD_eq_getElem _ _ (hlen ▸ hi)]
     exact hnz _ (List.getElem_mem _)
-  apply imageList_inj'
+  apply KC.LocalComp.ExcDeriv.imgInj
   rw [hg i hi, prodComm_eq S _ hW, evalCodes_img hsz hg hp hid (hk i hi).1, (hk i hi).2]
 
 end CFSG.KS.SporSch.CommWord

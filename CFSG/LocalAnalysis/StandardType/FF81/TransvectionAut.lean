@@ -6,6 +6,8 @@ public import Mathlib.GroupTheory.PGroup
 import CFSG.LocalAnalysis.StandardType.FF81.RootFusionLinO2
 import CFSG.Quasithin.Vol2.KGFactSLnTwo
 import CFSG.RankThree.PartOne.TAIL.LSideOutAut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -266,21 +268,13 @@ private theorem slAut_companion_trace_inv (n : ℕ) (hn : 3 ≤ n) :
   rw [slAut_companion_inv_coe, slAut_trace_reindex, slAut_trace_fromBlocks, slAut_c3inv_trace,
     Matrix.trace_one, Fintype.card_fin, add_comm]
 
-private theorem slAut_zmod_two_add_one_ne (x : ZMod 2) : x ≠ x + 1 := by
-  revert x; decide
-
 private theorem slAut_companion_trace_ne (n : ℕ) (hn : 3 ≤ n) :
     Matrix.trace ((slAut_companionGL n hn : GL (Fin n) (ZMod 2)) :
       Matrix (Fin n) (Fin n) (ZMod 2)) ≠
       Matrix.trace (((slAut_companionGL n hn)⁻¹ : GL (Fin n) (ZMod 2)) :
         Matrix (Fin n) (Fin n) (ZMod 2)) := by
   rw [slAut_companion_trace, slAut_companion_trace_inv]
-  exact slAut_zmod_two_add_one_ne _
-
-private theorem slAut_one_add_one : (1 : ZMod 2) + 1 = 0 := by decide
-
-private theorem slAut_one_add (x : ZMod 2) : (1 : ZMod 2) + x + 1 = x := by
-  rw [add_comm (1 : ZMod 2) x, add_assoc, slAut_one_add_one, add_zero]
+  exact zmod2_ne_add_one _
 
 private theorem slAut_trace_levi_one {m : ℕ} (R : GL (Fin m) (ZMod 2)) :
     Matrix.trace ((levi (1 : GL (Fin 1) (ZMod 2)) R : GL (BlkIdx 1 m) (ZMod 2)) :
@@ -443,23 +437,6 @@ private theorem slAut_bb_eq_one (m : ℕ) (hm : 1 ≤ m) (G : GL (BlkIdx 1 m) (Z
   · exact absurd h0 hne
   · exact h1
 
-private theorem slAut_GL_fin_one_eq_one (P : GL (Fin 1) (ZMod 2)) : P = 1 := by
-  apply Units.ext
-  ext i j
-  have hdet : (P : Matrix (Fin 1) (Fin 1) (ZMod 2)).det ≠ 0 :=
-    Matrix.GeneralLinearGroup.det_ne_zero P
-  rw [Matrix.det_fin_one] at hdet
-  have hPij : (P : Matrix (Fin 1) (Fin 1) (ZMod 2)) i j = 1 := by
-    rcases CFSG.Quasithin.SLnTwo.zmod_two_cases ((P : Matrix (Fin 1) (Fin 1) (ZMod 2)) 0 0) with
-      h | h
-    · exact absurd h hdet
-    · have hi : i = 0 := Subsingleton.elim i 0
-      have hj : j = 0 := Subsingleton.elim j 0
-      rw [hi, hj, h]
-  rw [hPij]
-  change (1 : ZMod 2) = (1 : Matrix (Fin 1) (Fin 1) (ZMod 2)) i j
-  rw [Matrix.one_apply, ite_eq_left (Subsingleton.elim i j)]
-
 private theorem slAut_mem_uSub_of_commutator (m : ℕ) (hm : 1 ≤ m) (G : GL (BlkIdx 1 m) (ZMod 2))
     (hG : G ∈ Cent 1 m)
     (hcomm : ∀ K ∈ Cent 1 m, G * K * G⁻¹ * K⁻¹ ∈ uSub 1 m) : G ∈ uSub 1 m := by
@@ -474,7 +451,7 @@ private theorem slAut_mem_uSub_of_commutator (m : ℕ) (hm : 1 ≤ m) (G : GL (B
     apply Units.ext
     rw [Units.val_one]
     exact hbb.symm.trans hone
-  have hP : P = 1 := slAut_GL_fin_one_eq_one P
+  have hP : P = 1 := glOne_eq_one P
   refine (mem_uSub_iff 1 m).mpr ⟨a, b, c, ?_⟩
   rw [hG_eq, hR₀, hP]
   have hlevi1 : levi (1 : GL (Fin 1) (ZMod 2)) (1 : GL (Fin m) (ZMod 2)) = 1 := by

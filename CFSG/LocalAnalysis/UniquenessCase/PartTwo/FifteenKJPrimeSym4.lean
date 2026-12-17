@@ -57,7 +57,7 @@ theorem s15k_jp_sym4_card {W : Type} [CommGroup W] {J : Subgroup (MulAut W)} {R 
     · intro x hx
       exact Subgroup.mem_inf.mpr ⟨hx, hzp_le hx⟩
   have hord : orderOf (G6.allOnes 4) = 2 := by
-    have hsq : G6.allOnes 4 * G6.allOnes 4 = 1 := B5FinPerm.allOnes_mul_self 4
+    have hsq : G6.allOnes 4 * G6.allOnes 4 = 1 := Ch3z.allOnes_sq 4
     have hne : G6.allOnes 4 ≠ 1 := by decide +kernel
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact orderOf_eq_prime (by rw [pow_two]; exact hsq) hne
@@ -105,7 +105,7 @@ theorem s15k_jp_sym4_card {W : Type} [CommGroup W] {J : Subgroup (MulAut W)} {R 
       have hk0 : m⁻¹ * G6.permAct 4 σ m ∈
           Subgroup.zpowers (G6.allOnes 4) ⊓ G6.coreMod 4 :=
         Subgroup.mem_subgroupOf.mp hmem
-      exact B5FinPerm.mem_zpowers_allOnes_iff.mp (Subgroup.mem_inf.mp hk0).1
+      exact H13.A6.L13825.mem_zpowers_allOnes.mp (Subgroup.mem_inf.mp hk0).1
     · intro hgood
       have hfix : ∀ r ∈ R, ((π' σ : ↥J) : MulAut W) r = r := by
         intro r hr
@@ -116,7 +116,7 @@ theorem s15k_jp_sym4_card {W : Type} [CommGroup W] {J : Subgroup (MulAut W)} {R 
           hsec σ (m : G6.PermMod 4) m.2
         have hgoodZ : (m : G6.PermMod 4)⁻¹ * G6.permAct 4 σ (m : G6.PermMod 4) ∈
             Subgroup.zpowers (G6.allOnes 4) :=
-          B5FinPerm.mem_zpowers_allOnes_iff.mpr
+          H13.A6.L13825.mem_zpowers_allOnes.mpr
             (hgood (m : G6.PermMod 4) (show (m : G6.PermMod 4) ∈ G6.coreMod 4 from m.2))
         have hmemker : (m : ↥(G6.coreMod 4))⁻¹ *
             (⟨G6.permAct 4 σ (m : G6.PermMod 4), hm'⟩ : ↥(G6.coreMod 4)) ∈

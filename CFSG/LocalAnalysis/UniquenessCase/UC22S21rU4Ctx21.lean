@@ -120,7 +120,7 @@ theorem uc22p2213a_false_of_odd_dvd_ctx21 (D : Data G) (Ch : Choice2011 G)
       exact CFSG.Blueprint.LieModel.of_mulEquiv e hL2
     have hcb := uc22p2213a_centralizesBar_of_prime hL2' hr hrn (hrL hL2') (hfix K' hK' haB) har
     have h1 : a * k * a⁻¹ * k⁻¹ ∈ pCoreOf 2 D.M :=
-      uc22p22r_pCoreOf_le_of_isSubnormal hK'C.1 (hcb.2 k hk)
+      Quasithin.H13.A5.pCoreOf_two_le_of_subnormal hK'C.1 (hcb.2 k hk)
     have hkX : k ∈ conjClosure D.M K :=
       le_iSup₂_of_le (f := fun A (_ : A ∈ conjSetOf D.M K) => A) K' hK' le_rfl hk
     have h2 : a * k * a⁻¹ * k⁻¹ ∈ conjClosure D.M K :=

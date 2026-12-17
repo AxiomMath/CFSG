@@ -7,6 +7,8 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection9.corollary_9_2
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Burnside.NormalComplement
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.TwoDimensionalOddOrder
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 namespace CFSG
 end CFSG
@@ -72,71 +74,6 @@ public theorem HasAbelianSylow.of_mulEquiv
     (hG : HasAbelianSylow p G) (e : G ≃* H) :
     HasAbelianSylow p H :=
   hG.mapSurjective e.toMonoidHom e.surjective
-
-/-- An involution in a quotient by a normal odd-order subgroup has an
-involution lift. -/
-public theorem exists_involution_lift_of_odd_kernel
-    {H : Type u} [Group H] [Finite H]
-    (N : Subgroup H) [N.Normal] (hNodd : Odd (Nat.card N))
-    {xq : H ⧸ N} (hxq : IsInvolution xq) :
-    ∃ x : H, IsInvolution x ∧ QuotientGroup.mk' N x = xq := by
-  let q : H →* H ⧸ N := QuotientGroup.mk' N
-  let W : Subgroup (H ⧸ N) := Subgroup.zpowers xq
-  let P : Subgroup H := W.comap q
-  obtain ⟨x, hx⟩ := QuotientGroup.mk'_surjective N xq
-  have hxP : x ∈ P := by
-    change q x ∈ W
-    rw [hx]
-    exact Subgroup.mem_zpowers xq
-  let xP : P := ⟨x, hxP⟩
-  have hxqOrder : orderOf xq = 2 :=
-    orderOf_eq_prime hxq.sq_eq_one hxq.ne_one
-  have htwoOrderX : 2 ∣ orderOf x := by
-    rw [← hxqOrder, ← hx]
-    exact orderOf_map_dvd q x
-  have htwoCardP : 2 ∣ Nat.card P := by
-    apply htwoOrderX.trans
-    change orderOf (xP : H) ∣ Nat.card P
-    rw [Subgroup.orderOf_coe]
-    exact orderOf_dvd_natCard xP
-  obtain ⟨t, htOrder⟩ :=
-    exists_prime_orderOf_dvd_card' (G := P) 2 htwoCardP
-  have htOrderH : orderOf (t : H) = 2 := by
-    rw [Subgroup.orderOf_coe]
-    exact htOrder
-  have htData := orderOf_eq_prime_iff.mp htOrderH
-  have htInv : IsInvolution (t : H) := ⟨htData.2, htData.1⟩
-  have hqtNe : q (t : H) ≠ 1 := by
-    intro hqt
-    have htN : (t : H) ∈ N :=
-      (QuotientGroup.eq_one_iff (N := N) (t : H)).mp hqt
-    let tN : N := ⟨(t : H), htN⟩
-    have htNI : IsInvolution tN := IsInvolution.subtype htInv htN
-    have htNOrder : orderOf tN = 2 :=
-      orderOf_eq_prime htNI.sq_eq_one htNI.ne_one
-    have hdvd : 2 ∣ Nat.card N := by
-      rw [← htNOrder]
-      exact orderOf_dvd_natCard tN
-    exact hNodd.not_two_dvd_nat hdvd
-  have hqtW : q (t : H) ∈ W := t.property
-  have hxqW : xq ∈ W := Subgroup.mem_zpowers xq
-  have hcardW : Nat.card W = 2 := by
-    simpa [W, Nat.card_zpowers] using hxqOrder
-  have huniqueW :
-      ∀ a b : W, a ≠ 1 → b ≠ 1 → a = b := by
-    obtain ⟨w, hwne, hwuniq⟩ :=
-      (Nat.card_eq_two_iff' (1 : W)).mp hcardW
-    intro a b ha hb
-    exact (hwuniq a ha).trans (hwuniq b hb).symm
-  have hqtEq : q (t : H) = xq := by
-    have hsub : (⟨q (t : H), hqtW⟩ : W) = ⟨xq, hxqW⟩ := by
-      apply huniqueW
-      · intro h
-        exact hqtNe (congrArg Subtype.val h)
-      · intro h
-        exact hxq.ne_one (congrArg Subtype.val h)
-    exact congrArg Subtype.val hsub
-  exact ⟨(t : H), htInv, hqtEq⟩
 
 /-- In a strongly embedded subgroup, quotienting by a normal odd-order
 subgroup makes the first Omega subgroup of the quotient 2-core abelian. -/
@@ -534,7 +471,7 @@ private theorem isCyclic_of_isPGroup_two_isMulCommutative_unique_order_two
   have hquotCard : Nat.card (G ⧸ frattini G) ≤ 2 := by
     have hcardEq : Nat.card Omega = Nat.card (G ⧸ frattini G) := by
       simpa [Omega] using
-        section9_c92_omega1_card_eq_card_quotient_frattini_of_commutative
+        omega₁_card_eq_card_quotient_frattini_of_commutative_local
           (p := 2) G
     simpa [hcardEq] using hOmegaCard
   have hquotElem : IsElementaryAbelian 2 (G ⧸ frattini G) :=
@@ -769,24 +706,6 @@ private theorem quaternionToSL23_injective :
     Function.Injective quaternionToSL23 := by
   decide
 
-private theorem quaternionGroupTwo_isPGroup :
-    IsPGroup 2 (QuaternionGroup 2) := by
-  rw [IsPGroup.iff_card]
-  refine ⟨3, ?_⟩
-  norm_num [Nat.card_eq_fintype_card, QuaternionGroup.card]
-
-private theorem quaternionGroupTwo_not_isMulCommutative :
-    ¬ IsMulCommutative (QuaternionGroup 2) := by
-  intro h
-  let : IsMulCommutative (QuaternionGroup 2) := h
-  have hcomm := (IsMulCommutative.is_comm
-    (M := QuaternionGroup 2)).comm
-      (QuaternionGroup.a 1 : QuaternionGroup 2)
-      (QuaternionGroup.xa 0 : QuaternionGroup 2)
-  simp only [QuaternionGroup.a_mul_xa, QuaternionGroup.xa_mul_a] at hcomm
-  have hbad := QuaternionGroup.xa.inj hcomm
-  exact (by decide : (-(1 : ZMod 4)) ≠ 1) hbad
-
 private theorem SL23_not_hasAbelianSylowTwo :
     ¬ HasAbelianSylow 2 SL23Concrete := by
   intro hSL
@@ -797,11 +716,11 @@ private theorem SL23_not_hasAbelianSylowTwo :
       ext x
       simp
     rw [← hrange]
-    exact (quaternionGroupTwo_isPGroup.to_subgroup
+    exact (q8_isPGroup.to_subgroup
       (⊤ : Subgroup (QuaternionGroup 2))).map quaternionToSL23
   obtain ⟨P, hRangePLe⟩ := hRangeP.exists_le_sylow
   let : IsMulCommutative (P : Subgroup SL23Concrete) := hSL P
-  apply quaternionGroupTwo_not_isMulCommutative
+  apply quaternionEight_noncommutative
   refine ⟨⟨?_⟩⟩
   intro x y
   apply quaternionToSL23_injective
@@ -825,3 +744,16 @@ public theorem not_exists_SL23_section_of_hasAbelianSylowTwo
     (QuotientGroup.mk' N) (QuotientGroup.mk'_surjective N) |>.of_mulEquiv e
 
 end CFSG.BenderSuzuki
+
+end
+
+namespace CFSG.ABGTheoremB.Setting
+
+public theorem hasAbelianSylowTwo_of_odd {H : Type*} [Group H] [Finite H]
+    (hH : Odd (Nat.card H)) : CFSG.BenderSuzuki.HasAbelianSylow 2 H := by
+  have hodd : Odd (Nat.card (⊤ : Subgroup H)) := by rwa [Subgroup.card_top]
+  have : Subsingleton (H ⧸ (⊤ : Subgroup H)) := QuotientGroup.subsingleton_quotient_top
+  exact CFSG.BenderSuzuki.hasAbelianSylowTwo_of_odd_normal_quotient_isMulCommutative ⊤ hodd
+    ⟨⟨fun _ _ => Subsingleton.elim _ _⟩⟩
+
+end CFSG.ABGTheoremB.Setting

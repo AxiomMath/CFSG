@@ -6,6 +6,7 @@ public import Certificates.Kernel.ON8138.Checks
 public import Certificates.Kernel.ON8138.Leaves0
 public import Certificates.Kernel.ON8138.Leaves1
 public import Certificates.Kernel.ON8138.Leaves2
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -280,7 +281,7 @@ theorem mask_bit {v x d : ℕ} (hv : v < 3) (hx : x < 81) (hd : d < 81) :
   have h := h x hx
   rw [allK_iff] at h
   have h := h d hd
-  rw [nadd, nmul] at h
+  rw [CFSG.r_add, CFSG.r_mul] at h
   cases e : Nat.beq (pairK x d) v
   · rw [e, notK_eq, Bool.not_eq_true'] at h
     exact h

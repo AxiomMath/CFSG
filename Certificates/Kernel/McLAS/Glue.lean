@@ -93,12 +93,6 @@ theorem tabTL {k : Nat} (hk : k < 15) : tlTbl k = tabT (unpack 275 9 (TL.F k)) :
 theorem tabPT : pairTbl = tabT (unpack 275 9 (PT.F 0)) := by
   rw [← pairTbl_eq, tabT_natArr]
 
-theorem mclStrongArrs_get (j : Nat) (hj : j < 13) :
-    mclStrongArrs[j]! = unpack 275 9 (CertificateChecks.KernelCensus.McLS.F j) := by
-  unfold mclStrongArrs
-  rw [getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn, CertificateChecks.KernelCensus.McLS.eq]
-  exact hexTable_sound CertificateChecks.KernelCensus.McLS.all j hj
-
 theorem fs : ∀ j < 13, CertificateChecks.KernelCensus.McLS.F j =
     CertificateChecks.KernelCensus.McLC.S j := by decide +kernel
 
@@ -107,12 +101,7 @@ theorem binds : Binds 275 9 CertificateChecks.KernelCensus.McLC.S 13 5
   refine ⟨by norm_num, by norm_num, by norm_num, by simp [mclStrongArrs], fun j hj => ?_,
     by decide +kernel, by decide +kernel⟩
   rw [← fs j hj]
-  exact mclStrongArrs_get j hj
-
-theorem hperm : allN 13 (fun j => permOK 275 9 (mask 9) (275 * 9)
-    (CertificateChecks.KernelCensus.McLC.S j) (CertificateChecks.KernelCensus.McLC.SI j)) =
-    true := by
-  quickRfl
+  exact KernelThFamC.K19766.strong_eq j hj
 
 @[expose] noncomputable def sK (X : Nat) : Bool :=
   siftK 275 9 (mask 9) (275 * 9) (pidn 275 9) CertificateChecks.KernelCensus.McLC.LR
@@ -122,7 +111,7 @@ theorem sift_eq {X : Nat} (hX : Cn X) : mclSift (tabT (unpack 275 9 X)) = sK X :
   unfold mclSift PairMcL.levels
   rw [natArr_tabT hX]
   obtain ⟨-, -, h2, h3⟩ := CFSG.KS.PF.canon_facts hX
-  exact CFSG.KS.Raw.siftK_eq binds hperm CertificateChecks.KernelCensus.McLC.hl rfl h2
+  exact CFSG.KS.Raw.siftK_eq binds KernelCensus.McLK.hperm CertificateChecks.KernelCensus.McLC.hl rfl h2
     (CFSG.KS.Raw.Orb.allN_iff.2 fun i hi => Nat.blt_eq.mpr (h3 i hi))
 
 theorem fixedPtCount_eq {X : Nat} (hX : Cn X) : fixedPtCount 275 (tabT (unpack 275 9 X)) = fixK X := by
@@ -131,7 +120,7 @@ theorem fixedPtCount_eq {X : Nat} (hX : Cn X) : fixedPtCount 275 (tabT (unpack 2
   apply List.countP_congr
   intro i hi
   have hi' : i < 275 := List.mem_range.1 hi
-  rw [ap_tabT _ (unpack_lt hX), CFSG.KS.Raw.Orb.unpack_get hi']
+  rw [ap_tabT _ (unpack_lt hX), SporSch.unpack_getT hi']
   by_cases e : pg 9 (mask 9) X i = i
   · simp [e, Nat.beq_refl]
   · simp only [e, beq_iff_eq, false_iff]
@@ -140,7 +129,7 @@ theorem fixedPtCount_eq {X : Nat} (hX : Cn X) : fixedPtCount 275 (tabT (unpack 2
 theorem pows (X : Nat) : Pows 275 9 X (fun e => pwK e X) := by
   refine ⟨rfl, fun e => ?_⟩
   change strictN (pwK e X) (fun a => pcK X a) = _
-  rw [strictN_app']
+  rw [QMdlK.strictN_q]
   rfl
 
 theorem ordTest_eq {X : Nat} (hX : Cn X) (m : Nat) :
@@ -165,15 +154,6 @@ theorem pairSel_eq {A X : Nat} (hA : Cn A) (hX : Cn X) :
   simp only [List.all_cons, List.all_nil, Bool.and_true]
   cases Nat.beq (pwK 3 X) idK <;> cases Nat.beq (pwK 1 X) idK <;> cases Nat.beq (fixK X) 5 <;>
     cases Nat.beq X idK <;> cases Nat.beq X A <;> cases Nat.beq X (pcomp 275 9 (mask 9) A A) <;> rfl
-
-theorem all_hRec {cnt : Nat} {T PL : Nat → Nat} {p : Table → Bool}
-    (h : ∀ i < cnt, p (tabT (unpack 275 9 (T i))) = true) :
-    (hRec 275 9 cnt T PL).1.all p = true := by
-  rw [Array.all_eq_true]
-  intro i hi
-  simp only [hRec, Array.size_ofFn] at hi
-  simp only [hRec, Array.getElem_ofFn]
-  exact h i hi
 
 theorem rec_spec {conj : Bool} {k cnt NS : Nat} {G GI T PL POS SRT SRI HS HSI : Nat → Nat}
     (hc : cnt ≤ 200 * NS)

@@ -3,7 +3,6 @@ module
 
 public import Certificates.Kernel.SporSch.PairJ3.CntSmall
 public import Certificates.Kernel.SporSch.PairJ3.CntSrch
-public import CFSG.Certificates.Kernel.SporSch.PairClTSound
 public import CFSG.Certificates.Kernel.SporSch.PairKSound
 public import Certificates.Kernel.SporSch.PairJ3.CntOrb
 public import CFSG.Certificates.Kernel.SporSch.PairHeOrbSound
@@ -13,6 +12,8 @@ public import Certificates.Kernel.SporSch.PairJ3.CntGroup
 public import Certificates.Kernel.SporSch.PairJ3.Check2237
 public import CFSG.Certificates.Kernel.SporSch.Srch4Proof
 public import CFSG.Sporadic.Schreier.PairJ3PairsBase
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -35,12 +36,6 @@ noncomputable abbrev E (F : Nat) : Equiv.Perm (Fin 6156) :=
 theorem E_rep {F : Nat} (hF : nfValidK 4 PJ3.LR F = true) : RepF 6156 (PJ3Cn.nfp F) (E F) :=
   (nfPtT_sound tc hF).2
 
-theorem chunk_sum (m B : Nat) (f V : Nat → Nat)
-    (h : ∀ q < m, sumN B (fun j => f (Nat.add (Nat.mul q B) j)) = V q) :
-    sumN (m * B) f = sumN m V := by
-  rw [sumN_mul, sumN_eq, sumN_eq]
-  exact congrArg List.sum (List.map_congr_left fun q hq => h q (List.mem_range.1 hq))
-
 theorem split66 {q : Nat} : Nat.add (Nat.mul (q / 6) 6) (q % 6) = q := by
   change q / 6 * 6 + q % 6 = q
   omega
@@ -49,25 +44,9 @@ theorem split44 {q : Nat} : Nat.add (Nat.mul (q / 4) 4) (q % 4) = q := by
   change q / 4 * 4 + q % 4 = q
   omega
 
-theorem sumN_finset (m : Nat) (f : Nat → Nat) : sumN m f = ∑ i ∈ Finset.range m, f i := by
-  rw [sumN_eq, Finset.sum_range, ← List.sum_ofFn]
-  congr 1
-  apply List.ext_getElem <;> simp
-
-theorem keyL_congr (n : Nat) {f g : Nat → Nat} :
-    ∀ {bs : List Nat}, (∀ b ∈ bs, f b = g b) → keyL n f bs = keyL n g bs
-  | [], _ => rfl
-  | b :: bs, h => by
-    change strictN (keyL n f bs) (fun r => Nat.add (f b) (Nat.mul n r)) =
-      strictN (keyL n g bs) (fun r => Nat.add (g b) (Nat.mul n r))
-    rw [strictN_val, strictN_val, keyL_congr n fun c hc => h c (List.mem_cons_of_mem b hc),
-      h b List.mem_cons_self]
-
 section J3
 
 theorem hH : BaseFaithful P3 PairJ3.bs := j3_baseFaithful
-
-theorem hbs : ∀ b ∈ PairJ3.bs, b < 6156 := j3_bs_lt
 
 theorem E_mem {F : Nat} (hF : nfValidK 4 PJ3.LR F = true) : E F ∈ P3 :=
   nfElt_mem j3ChainArrays (chainCheckFacts PairJ3.chain_check.1) j3Chain_valid.1
@@ -85,7 +64,7 @@ theorem srch_eq {X Y : Nat → Nat} {x y : Equiv.Perm (Fin 6156)} (hX : RepF 615
   have h := Tab.srch4_proved (b0 := 0) (b1 := 1) (bs := [3, 2]) j3ChainArrays
     PairJ3.chain_check.1 (by norm_num) tc hX hY hx hy h01
   rw [← h, Nat.eq_of_beq_eq_true PJ3Cn.c0]
-  refine chunk_sum 36 171 _ V fun q hq => ?_
+  refine PHSCount.chunk_sum 36 171 _ V fun q hq => ?_
   have := Nat.eq_of_beq_eq_true (hV (q / 6) (by omega) (q % 6) (Nat.mod_lt _ (by norm_num)))
   rw [split66] at this
   exact this
@@ -136,13 +115,13 @@ theorem zMem : zE ∈ P3 := E_mem repsF.2.2.2.1
 theorem nuMem : nuE ∈ P3 := E_mem repsF.2.2.2.2.1
 
 theorem tOrd : orderOf tE = 2 :=
-  (ordPL_iff hH hbs tRep tMem Nat.prime_two).1 repsF.2.2.2.2.2.1
+  (ordPL_iff hH CFSG.Sporadic.Schreier.j3_bs_lt tRep tMem Nat.prime_two).1 repsF.2.2.2.2.2.1
 theorem aOrd : orderOf aE = 3 :=
-  (ordPL_iff hH hbs aRep aMem Nat.prime_three).1 repsF.2.2.2.2.2.2.1
+  (ordPL_iff hH CFSG.Sporadic.Schreier.j3_bs_lt aRep aMem Nat.prime_three).1 repsF.2.2.2.2.2.2.1
 theorem bOrd : orderOf bE = 3 :=
-  (ordPL_iff hH hbs bRep bMem Nat.prime_three).1 repsF.2.2.2.2.2.2.2.1
+  (ordPL_iff hH CFSG.Sporadic.Schreier.j3_bs_lt bRep bMem Nat.prime_three).1 repsF.2.2.2.2.2.2.2.1
 theorem zOrd : orderOf zE = 19 :=
-  (ordPL_iff hH hbs zRep zMem (by norm_num)).1 repsF.2.2.2.2.2.2.2.2.1
+  (ordPL_iff hH CFSG.Sporadic.Schreier.j3_bs_lt zRep zMem (by norm_num)).1 repsF.2.2.2.2.2.2.2.2.1
 
 theorem nuEq : nuE * zE = zE ^ 4 * nuE :=
   eq_of_eqOnL hH ((E_rep repsF.2.2.2.2.1).comp zRep) ((zRep.powF 4).comp (E_rep repsF.2.2.2.2.1))
@@ -175,8 +154,6 @@ theorem cent_zz : Nat.card {g : P3 // (g : Equiv.Perm (Fin 6156)) * zE = (zE * z
 
 abbrev mk (x : Equiv.Perm (Fin 6156)) (hx : x ∈ P3) : P3 := ⟨x, hx⟩
 
-theorem card_K : Nat.card P3 = 50232960 := card_P3
-
 theorem cent_K (x : P3) {N : Nat}
     (h : Nat.card {g : P3 // (g : Equiv.Perm (Fin 6156)) * x = x * g} = N) :
     Nat.card {g : P3 // g * x = x * g} = N := by
@@ -187,7 +164,7 @@ theorem card_class (x : P3) {N : Nat}
     (h : Nat.card {g : P3 // (g : Equiv.Perm (Fin 6156)) * x = x * g} = N) (hN : 0 < N) :
     Nat.card {y : P3 // IsConj x y} = 50232960 / N := by
   have h2 := card_class_mul x
-  rw [cent_K x h, card_K] at h2
+  rw [cent_K x h, CertificateChecks.KernelSporSch.PJ3Count.card_P3] at h2
   rw [← h2, Nat.mul_div_cancel _ hN]
 
 theorem orderOf_conj (c x : P3) : orderOf (c * x * c⁻¹) = orderOf x := by
@@ -228,7 +205,7 @@ theorem s2_parts {i : Nat} (hi : i < 128) :
     rw [bAnd_iff] at this
     exact ⟨by simpa [Nat.blt_eq] using this.1, this.2⟩
   · have := allN_spec h3 j hj
-    rw [blt_true hij] at this
+    rw [CFSG.blt_t hij] at this
     cases e : eqOnL PJ3Cn.bs (PJ3Cn.nfp (PJ3Cn.r2 i)) (PJ3Cn.nfp (PJ3Cn.r2 j))
     · rfl
     · rw [e] at this
@@ -250,11 +227,11 @@ theorem r2_inj {i j : Nat} (hi : i < 128) (hj : j < 128) (h : r2E i = r2E j) : i
   by_contra hne
   rcases Nat.lt_or_gt_of_ne hne with hij | hij
   · have h1 := (s2_parts hi).2.2.1 j hj hij
-    rw [eqOnL_of_eq (bs := PJ3Cn.bs) hbs (E_rep (s2_parts hi).1)
+    rw [eqOnL_of_eq (bs := PJ3Cn.bs) CFSG.Sporadic.Schreier.j3_bs_lt (E_rep (s2_parts hi).1)
       ((E_rep (s2_parts hj).1).congr h.symm)] at h1
     exact absurd h1 (by decide)
   · have h1 := (s2_parts hj).2.2.1 i hi hij
-    rw [eqOnL_of_eq (bs := PJ3Cn.bs) hbs (E_rep (s2_parts hj).1)
+    rw [eqOnL_of_eq (bs := PJ3Cn.bs) CFSG.Sporadic.Schreier.j3_bs_lt (E_rep (s2_parts hj).1)
       ((E_rep (s2_parts hi).1).congr h)] at h1
     exact absurd h1 (by decide)
 
@@ -279,25 +256,25 @@ theorem card_S2 : Nat.card S2 = 128 := by
   rw [← Nat.card_eq_of_bijective _ hb, Nat.card_fin]
 
 theorem fact2 : (Nat.card P3).factorization 2 = 7 :=
-  factorization_eq Nat.prime_two (m := 392445) (by norm_num) (by rw [card_K]; norm_num)
+  factorization_eq Nat.prime_two (m := 392445) (by norm_num) (by rw [CertificateChecks.KernelSporSch.PJ3Count.card_P3]; norm_num)
 
 theorem fact3 : (Nat.card P3).factorization 3 = 5 :=
-  factorization_eq Nat.prime_three (m := 206720) (by norm_num) (by rw [card_K]; norm_num)
+  factorization_eq Nat.prime_three (m := 206720) (by norm_num) (by rw [CertificateChecks.KernelSporSch.PJ3Count.card_P3]; norm_num)
 
 theorem fact19 : (Nat.card P3).factorization 19 = 1 :=
-  factorization_eq (by norm_num) (m := 2643840) (by norm_num) (by rw [card_K]; norm_num)
+  factorization_eq (by norm_num) (m := 2643840) (by norm_num) (by rw [CertificateChecks.KernelSporSch.PJ3Count.card_P3]; norm_num)
 
 noncomputable abbrev tK : P3 := mk tE tMem
 
 theorem invol_conj {x : P3} (hx : orderOf x = 2) : IsConj tK x := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨g, hg⟩ := exists_conj_mem S2 (by rw [card_S2, fact2]; norm_num) (k := 1)
+  obtain ⟨g, hg⟩ := CFSG.exists_conj_mem S2 (by rw [card_S2, fact2]; norm_num) (k := 1)
     (by rw [hx, pow_one])
   obtain ⟨i, hi, he⟩ := mem_mulClosed.1 hg
   have ho : orderOf (r2E i) = 2 := by
     rw [← he, Subgroup.orderOf_coe, orderOf_conj, hx]
   obtain ⟨hd, heq⟩ := (s2_parts hi).2.2.2
-    ((ordPL_iff hH hbs (E_rep (s2_parts hi).1) (r2_mem hi) Nat.prime_two).2 ho)
+    ((ordPL_iff hH CFSG.Sporadic.Schreier.j3_bs_lt (E_rep (s2_parts hi).1) (r2_mem hi) Nat.prime_two).2 ho)
   have hD := E_mem hd
   have h1 : E (PJ3Cn.d2 i) * tE = r2E i * E (PJ3Cn.d2 i) :=
     eq_of_eqOnL hH ((E_rep hd).comp tRep) ((E_rep (s2_parts hi).1).comp (E_rep hd))
@@ -339,7 +316,7 @@ theorem s3_parts {i : Nat} (hi : i < 243) :
   obtain ⟨h1, h2, h3, h4⟩ := h
   refine ⟨h1, h2, fun j hj hij => ?_, fun ho => ?_⟩
   · have := allN_spec h3 j hj
-    rw [blt_true hij] at this
+    rw [CFSG.blt_t hij] at this
     cases e : eqOnL PJ3Cn.bs (PJ3Cn.nfp (PJ3Cn.r3 i)) (PJ3Cn.nfp (PJ3Cn.r3 j))
     · rfl
     · rw [e] at this
@@ -359,11 +336,11 @@ theorem r3_inj {i j : Nat} (hi : i < 243) (hj : j < 243) (h : r3E i = r3E j) : i
   by_contra hne
   rcases Nat.lt_or_gt_of_ne hne with hij | hij
   · have h1 := (s3_parts hi).2.2.1 j hj hij
-    rw [eqOnL_of_eq (bs := PJ3Cn.bs) hbs (E_rep (s3_parts hi).1)
+    rw [eqOnL_of_eq (bs := PJ3Cn.bs) CFSG.Sporadic.Schreier.j3_bs_lt (E_rep (s3_parts hi).1)
       ((E_rep (s3_parts hj).1).congr h.symm)] at h1
     exact absurd h1 (by decide)
   · have h1 := (s3_parts hj).2.2.1 i hi hij
-    rw [eqOnL_of_eq (bs := PJ3Cn.bs) hbs (E_rep (s3_parts hj).1)
+    rw [eqOnL_of_eq (bs := PJ3Cn.bs) CFSG.Sporadic.Schreier.j3_bs_lt (E_rep (s3_parts hj).1)
       ((E_rep (s3_parts hi).1).congr h)] at h1
     exact absurd h1 (by decide)
 
@@ -400,13 +377,13 @@ theorem ySel_rep (c : Nat) : RepF 6156 (PJ3Cn.ySel c) (if c = 0 then aE else bE)
 
 theorem ord3_conj {x : P3} (hx : orderOf x = 3) : IsConj aK x ∨ IsConj bK x := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨g, hg⟩ := exists_conj_mem (Subgroup.centralizer {bK}) (by rw [card_C3, fact3]; norm_num)
+  obtain ⟨g, hg⟩ := CFSG.exists_conj_mem (Subgroup.centralizer {bK}) (by rw [card_C3, fact3]; norm_num)
     (k := 1) (by rw [hx, pow_one])
   obtain ⟨i, hi, he⟩ := r3_cover ⟨_, hg⟩
   have ho : orderOf (r3E i) = 3 := by
     rw [← he, Subgroup.orderOf_coe, orderOf_conj, hx]
   obtain ⟨hd, heq⟩ := (s3_parts hi).2.2.2
-    ((ordPL_iff hH hbs (E_rep (s3_parts hi).1) (r3_mem hi) Nat.prime_three).2 ho)
+    ((ordPL_iff hH CFSG.Sporadic.Schreier.j3_bs_lt (E_rep (s3_parts hi).1) (r3_mem hi) Nat.prime_three).2 ho)
   have hD := E_mem hd
   have hY : (if PJ3Cn.c3 i = 0 then aE else bE) ∈ P3 := by
     split
@@ -508,7 +485,7 @@ theorem pow_conj {k : Nat} (hk : k < 19) (hk0 : k ≠ 0) :
 
 theorem ord19_conj {x : P3} (hx : orderOf x = 19) : IsConj zK x ∨ IsConj (zK ^ 2) x := by
   have : Fact (Nat.Prime 19) := ⟨by norm_num⟩
-  obtain ⟨g, hg⟩ := exists_conj_mem (Subgroup.zpowers zK)
+  obtain ⟨g, hg⟩ := CFSG.exists_conj_mem (Subgroup.zpowers zK)
     (by rw [Nat.card_zpowers, zK_ord, fact19, pow_one]) (k := 1) (by rw [hx, pow_one])
   rw [← mem_powers_iff_mem_zpowers, Submonoid.mem_powers_iff] at hg
   obtain ⟨k, hk⟩ := hg
@@ -586,7 +563,7 @@ theorem inv_rec {i : Nat} (hi : i < 26163) :
     change (i / 2048 * 4 + i / 512 % 4) * 512 + i % 512 = i
     omega
   rw [e] at h
-  exact invAt_spec tc hH hbs h (cSz ▸ hi) fun hok =>
+  exact invAt_spec tc hH CFSG.Sporadic.Schreier.j3_bs_lt h (cSz ▸ hi) fun hok =>
     nfElt_mem j3ChainArrays (chainCheckFacts PairJ3.chain_check.1) j3Chain_valid.1 hok
 
 theorem xE_mem {i : Nat} (hi : i < 26163) : xE i ∈ P3 := E_mem (inv_rec hi).1
@@ -604,9 +581,9 @@ theorem key_rec {i : Nat} (hi : i < 26163) :
     omega
   rw [e] at h
   unfold recOKT at h
-  rw [blt_true (cSz ▸ hi)] at h
+  rw [CFSG.blt_t (cSz ▸ hi)] at h
   change strictB (nfX 4 (PJ3Cl.X i)) _ = true at h
-  rw [strictB_val, bAnd_iff] at h
+  rw [CFSG.KS.PF.strictB_eqP, bAnd_iff] at h
   exact Nat.eq_of_beq_eq_true h.2
 
 theorem K_inj {i j : Nat} (hi : i < 26163) (hj : j < 26163) (h : PJ3Cl.K i = PJ3Cl.K j) :
@@ -620,8 +597,8 @@ theorem xE_inj {i j : Nat} (hi : i < 26163) (hj : j < 26163) (h : xE i = xE j) :
   refine K_inj hi hj ?_
   change E (nfX 4 (PJ3Cl.X i)) = E (nfX 4 (PJ3Cl.X j)) at h
   rw [key_rec hi, key_rec hj]
-  refine keyL_congr 6156 fun b hb => ?_
-  rw [E_rep (inv_rec hi).1 b (hbs b hb), E_rep (inv_rec hj).1 b (hbs b hb), h]
+  refine CFSG.KS.SporSch.keyL_congr' 6156 fun b hb => ?_
+  rw [E_rep (inv_rec hi).1 b (CFSG.Sporadic.Schreier.j3_bs_lt b hb), E_rep (inv_rec hj).1 b (CFSG.Sporadic.Schreier.j3_bs_lt b hb), h]
 
 theorem rec_cover {x : P3} (hx : orderOf x = 2) : ∃ i < 26163, xE i = x := by
   let f : Fin 26163 → {x : P3 // orderOf x = 2} := fun i => ⟨mk (xE i) (xE_mem i.2), by
@@ -685,7 +662,7 @@ theorem keyL_elt {f : Nat → Nat} {g : Equiv.Perm (Fin 6156)} (hf : RepF 6156 f
   | [], _ => rfl
   | b :: bs, h => by
     change strictN (keyL 6156 f bs) (fun r => Nat.add (f b) (Nat.mul 6156 r)) = _
-    rw [strictN_val, keyL_elt hf fun c hc => h c (List.mem_cons_of_mem b hc), keyElt, keyElt,
+    rw [QMdlK.strictN_q, keyL_elt hf fun c hc => h c (List.mem_cons_of_mem b hc), keyElt, keyElt,
       List.map_cons, imgKey, imgKey, List.foldr_cons, dite_eq_left (h b List.mem_cons_self),
       hf b (h b List.mem_cons_self)]
     rfl
@@ -760,7 +737,7 @@ theorem zconj_rep {j k F : Nat}
   have hs := heoAt_spec (lv := 4) (n := 6156) (L := 19) (N := 38) (mw := 6) (MB := 5132352)
     (OP := PJ3O.OP) (bs := PJ3Cn.bs) (X := PJ3Cn.XR) (Z := PJ3Cn.zP) (KS := PJ3Cn.KS) zP_lt hIx
     (fun m hm => Nat.lt_trans (hrR.lt (op_pt hm)) (by norm_num)) hA hk
-  rw [hkey, keyL_elt (E_rep hv) hbs] at hs
+  rw [hkey, keyL_elt (E_rep hv) CFSG.Sporadic.Schreier.j3_bs_lt] at hs
   have hg : RepF 6156 (fun b => powF PJ3Cn.zP k (PJ3Cn.nfp (nfX 4 (PJ3Cn.XR j))
       (powF PJ3Cn.zP (Nat.sub 19 k) b))) (zE ^ k * E (nfX 4 (PJ3Cn.XR j)) * zE ^ (Nat.sub 19 k)) :=
     ((zRep.powF k).comp (hrR.comp (zRep.powF (Nat.sub 19 k)))).congr (by rw [mul_assoc])
@@ -768,14 +745,14 @@ theorem zconj_rep {j k F : Nat}
       (nfX 4 (PJ3Cn.XR j)) fld(PJ3O.OP, Nat.mul 13 (heoIx 19 k fld(5132352, Nat.mul 6 b, mask 6)),
         mask 13))) PJ3Cn.bs =
       keyElt 6156 PairJ3.bs (zE ^ k * E (nfX 4 (PJ3Cn.XR j)) * zE ^ (Nat.sub 19 k)) := by
-    rw [← keyL_elt hg hbs]
+    rw [← keyL_elt hg CFSG.Sporadic.Schreier.j3_bs_lt]
     refine keyL_congr' 6156 fun b hb => ?_
     rw [op2_pt hk (bs_lt hb)]
     rfl
   rw [hk2] at hs
   have hmem : zE ^ k * E (nfX 4 (PJ3Cn.XR j)) * zE ^ (Nat.sub 19 k) ∈ P3 :=
     P3.mul_mem (P3.mul_mem (P3.pow_mem zMem _) (E_mem hvR)) (P3.pow_mem zMem _)
-  rw [keyElt_inj hH hbs (E_mem hv) hmem hs, zpow_sub hk]
+  rw [keyElt_inj hH CFSG.Sporadic.Schreier.j3_bs_lt (E_mem hv) hmem hs, zpow_sub hk]
 
 theorem perm_facts {t : Nat} (ht : t < 26163) : PJ3O.SG t < 26163 ∧ PJ3O.TU (PJ3O.SG t) = t := by
   have h0 : allBlk (Nat.mul (Nat.add (Nat.mul (t / 2048) 4) (t / 512 % 4)) 512)
@@ -788,7 +765,7 @@ theorem perm_facts {t : Nat} (ht : t < 26163) : PJ3O.SG t < 26163 ∧ PJ3O.TU (P
     change (t / 2048 * 4 + t / 512 % 4) * 512 + t % 512 = t
     omega
   have ht' : t < PJ3T.c := by rw [cSz]; exact ht
-  rw [e, blt_true ht'] at h
+  rw [e, CFSG.blt_t ht'] at h
   have h' : bAnd(Nat.blt (PJ3O.SG t) PJ3T.c, Nat.beq (PJ3O.TU (PJ3O.SG t)) t) = true := h
   rw [bAnd_iff, cSz] at h'
   exact ⟨Nat.blt_eq.mp h'.1, Nat.eq_of_beq_eq_true h'.2⟩
@@ -804,7 +781,7 @@ theorem conj_eq {t : Nat} (ht : t < 26163) : E (nfX 4 (PJ3Cl.X (PJ3O.SG t))) =
       (t / 19 % 64) = t / 19 := by
     change (t / 19 / 512 * 8 + t / 19 / 64 % 8) * 64 + t / 19 % 64 = t / 19
     omega
-  rw [e1, blt_true hj] at hA
+  rw [e1, CFSG.blt_t hj] at hA
   have e : Nat.add (Nat.mul (t / 19) 19) (t % 19) = t := Nat.div_add_mod' t 19
   have hkey : PJ3Cn.KS (Nat.add (Nat.mul (t / 19) 19) (t % 19)) =
       keyL 6156 (PJ3Cn.nfp (nfX 4 (PJ3Cl.X (PJ3O.SG t)))) PairJ3.bs := by
@@ -827,16 +804,16 @@ theorem accz_conj (k : Nat) (g : Equiv.Perm (Fin 6156)) :
 theorem cnt_rep : (Finset.filter (fun j => orderOf (E (nfX 4 (PJ3Cn.XR j)) * zE) = 3 ∧
     orderOf (zE ^ 2 * E (nfX 4 (PJ3Cn.XR j)) * zE) = 9) (Finset.range 1377)).card = 3 := by
   classical
-  have hs := chunk_sum 3 512 (scanAt 13 PJ3T.NR PJ3T.NR PJ3T.LT PJ3T.PT PJ3Cn.bs (nat_lit 1377)
+  have hs := PHSCount.chunk_sum 3 512 (scanAt 13 PJ3T.NR PJ3T.NR PJ3T.LT PJ3T.PT PJ3Cn.bs (nat_lit 1377)
     PJ3Cn.XR PJ3Cn.zP) PJ3Cn.scR fun q _ => rfl
   have hR := PJ3Cn.rep_ok
   unfold PJ3Cn.repB at hR
-  rw [Nat.eq_of_beq_eq_true hR, sumN_finset] at hs
+  rw [Nat.eq_of_beq_eq_true hR, PJ2Facts.sumN_eq_sum] at hs
   have hs2 : ∑ i ∈ Finset.range (3 * 512), (if i < 1377 ∧
       orderOf (E (nfX 4 (PJ3Cn.XR i)) * zE) = 3 ∧
       orderOf (zE ^ 2 * E (nfX 4 (PJ3Cn.XR i)) * zE) = 9 then 1 else 0) = 3 := by
     refine (Finset.sum_congr rfl fun i _ => ?_).trans hs
-    rw [scanAt_eq (bs := PJ3Cn.bs) (c := nat_lit 1377) (i := i) (X := PJ3Cn.XR) tc hH hbs zRep zMem
+    rw [scanAt_eq (bs := PJ3Cn.bs) (c := nat_lit 1377) (i := i) (X := PJ3Cn.XR) tc hH CFSG.Sporadic.Schreier.j3_bs_lt zRep zMem
       (fun hi => (inv_rec (op_rep hi)).1) (fun hi => xE_mem (op_rep hi))]
   rw [← Finset.card_filter] at hs2
   refine Eq.trans (congrArg Finset.card (Finset.ext fun i => ?_)) hs2

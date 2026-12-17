@@ -4,6 +4,8 @@ public import CFSG.RankThree.GF2n.Smith81.OrthNoA2
 public import CFSG.RankThree.GF2n.Smith81.InvolCentralizer
 public import CFSG.RankThree.GF2n.Stroth80.Sec12Cases
 public import CFSG.RankThree.GF2n.Smith81.Sec2Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -32,10 +34,10 @@ theorem not_caseVI_of_caseE1 [Finite G] {M Q Z B : Subgroup G}
     omega
   subst hn4
   obtain ⟨K, fK, finK, hKc, φ, hφr, hφk, -⟩ := hn
-  have : CharP K 2 := orthE2_charP_two (hKc.trans hf)
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hKc.trans hf)
   have hker : ∀ s : ↥(Lgen M (LB M Q B)), φ s = 1 ↔ (s : G) ∈ Q := fun s => by
     rw [← MonoidHom.mem_ker, hφk, Subgroup.mem_subgroupOf]
-  have htS : t ∈ Lgen M (LB M Q B) := le_Lgen_self M (LB M Q B) htL
+  have htS : t ∈ Lgen M (LB M Q B) := le_Lgen_aux M (LB M Q B) htL
   obtain ⟨R, hRdef⟩ : ∃ R : Subgroup G, R = Rt M (LB M Q B) t := ⟨_, rfl⟩
   have hRS : R ≤ Lgen M (LB M Q B) := by
     rw [hRdef]
@@ -104,7 +106,7 @@ theorem not_caseVI_of_caseE1 [Finite G] {M Q Z B : Subgroup G}
       rw [map_pow]
       exact hX₀pow _ ((hP₀mem x).mp hx)
     have hq : ((x ^ 4 : ↥R) : G) ∈ Q := (hψker (x ^ 4)).mp h4
-    obtain ⟨k, hk⟩ := isPGroup_Q' hc.ctx.hyp ⟨_, hq⟩
+    obtain ⟨k, hk⟩ := Stroth80.isPGroup_Q hc.ctx.hyp ⟨_, hq⟩
     refine ⟨k + 2, ?_⟩
     have hk' : (x ^ 4) ^ 2 ^ k = 1 := by
       apply Subtype.ext
@@ -135,7 +137,7 @@ theorem not_caseVI_of_caseE1 [Finite G] {M Q Z B : Subgroup G}
     unfold QuotSat IsOmegaPlus IsOmegaMinus at hR
     rcases hR with ⟨hNR, K₂, fK₂, finK₂, ⟨hK₂, hne⟩⟩ | ⟨hNR, K₂, fK₂, finK₂, ⟨hK₂, b, c, hirr, hne⟩⟩
     · have eR := hne.some
-      have : CharP K₂ 2 := orthE2_charP_two (hK₂.trans hf)
+      have : CharP K₂ 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hK₂.trans hf)
       have hΩ := orthE2_card_omega_plus_two (K := K₂) (by rw [hK₂]; exact hq4)
       have hK₂K : Nat.card K₂ = Nat.card K := hK₂.trans hKc.symm
       have hdivZ : ((Nat.card K₂ : ℕ) : ℤ) ^ 2 ∣
@@ -147,7 +149,7 @@ theorem not_caseVI_of_caseE1 [Finite G] {M Q Z B : Subgroup G}
       rw [Nat.card_congr eR.toEquiv, ← hK₂K]
       exact hdivN
     · have eR := hne.some
-      have : CharP K₂ 2 := orthE2_charP_two (hK₂.trans hf)
+      have : CharP K₂ 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hK₂.trans hf)
       have hΩ := orthE2_card_omega_minus_two (K := K₂) hirr
       have hK₂K : Nat.card K₂ = Nat.card K := hK₂.trans hKc.symm
       have hdivZ : ((Nat.card K₂ : ℕ) : ℤ) ^ 2 ∣

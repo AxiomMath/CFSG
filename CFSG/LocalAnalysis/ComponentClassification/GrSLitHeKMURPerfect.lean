@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeDG
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeKPCore
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeGS36
+import CFSG.Shared.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 
 public section
 
@@ -44,7 +45,7 @@ theorem le_centralizer_of_perfect
   have hwC : w ∈ centralizer (N : Set X) :=
     mem_centralizer_iff.mpr fun x hx => mem_centralizer_singleton_iff.mp (hNw hx)
   have hPN : P ≤ normalizer (N : Set X) :=
-    hPw.trans (HeZ.centralizer_le_normalizer hstd hwC hw2)
+    hPw.trans (HeKN.centralizer_le_normalizer hstd hwC hw2)
   have hQ := SeitzReduction.perfect_le_sup_centralizer (heldOuterSolvableFact X N ⟨eN⟩) hPp hPN
   have hKN : gsFixedLayer N n ≤ N := (gsFixedLayer_le_inf N n).trans inf_le_left
   obtain ⟨-, -, hAK⟩ := heldTwoAKFact X N ⟨eN⟩ n hn
@@ -102,17 +103,17 @@ theorem false_of_conj_eq_mul
     HeKP.isComponent_conjugate hMc haCu
   have hMau : conjugate M a ≤ centralizer ({u} : Set X) := by
     intro x hx
-    rw [HeKP.mem_conjugate] at hx
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hx
     have h := mul_mem (mul_mem (inv_mem haCu) (hMu hx)) haCu
     rwa [show a⁻¹ * (a * x * a⁻¹) * a = x by group] at h
-  have hMN := HeKP.commute_of_components hMu hMau hMc hMac (Ne.symm hne)
+  have hMN := HeKN.commute_of_components hMu hMau hMc hMac (Ne.symm hne)
   have hMq : IsQuasisimple ↥M :=
     LocalCores.isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hMu) hMc.1
   have haM : ∀ y ∈ M, a * y * a⁻¹ ∈ conjugate M a := fun y hy => by
-    rw [HeKP.mem_conjugate,
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate,
       show a * (a * y * a⁻¹) * a⁻¹ = (a * a) * y * (a * a)⁻¹ by group, haa]
     simpa using hy
-  have haN : ∀ x ∈ conjugate M a, a * x * a⁻¹ ∈ M := fun x hx => HeKP.mem_conjugate.mp hx
+  have haN : ∀ x ∈ conjugate M a, a * x * a⁻¹ ∈ M := fun x hx => ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hx
   have hKδ : gsFixedLayer L u = (HeDQ.delta hMN haM).range :=
     hfix.symm.trans (HeDG.gsFixedLayer_eq_range haa hMN haM haN hMq (by rw [hfix]; exact hu.2.2))
   have huK := mem_gsFixedLayer_self ⟨eL⟩ hu

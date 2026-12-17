@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma315Sz
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -10,15 +12,6 @@ open Subgroup CFSG.Open CFSG.ABGLocalTools CFSG.ComponentClassification.Aschbach
 open CFSG.ComponentClassification.RankTwoStandard
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_of_conj_mem_of_finite {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have heq : H.map (MulAut.conj g).toMonoidHom = H :=
-    eq_of_le_of_card_ge hle (by rw [card_map_of_injective (MulAut.conj g).injective])
-  exact mem_normalizer_iff_map_conj_eq.mpr heq
 
 omit [Finite G] in
 theorem commutator_mem_of_sq_mem {H N : Subgroup G} (hHN : H ≤ normalizer (N : Set G))
@@ -130,7 +123,7 @@ theorem normalizer_T₀_le :
 
 theorem mem_normalizer_gmsV :
     d ∈ normalizer (gmsV L T : Set G) := by
-  refine mem_normalizer_of_conj_mem_of_finite fun v hv => ?_
+  refine mem_normalizer_of_forall_conj_mem fun v hv => ?_
   rw [hS.conj_eq v (hS.gmsV_le hv)]
   exact (mem_normalizer_iff.mp hS.torus.mem_normalizer v).mp hv
 
@@ -141,13 +134,13 @@ theorem conj_mul_inv_mem_gmsA {v : G}
 
 theorem commute_T₀ {t : G}
     (ht : t ∈ T ⊓ centralizer (L : Set G)) : d * t * d⁻¹ = t := by
-  rw [hS.conj_eq t (mem_sup_right ht), hS.torus.commute ht]
+  rw [hS.conj_eq t (Subgroup.mem_sup_right ht), hS.torus.commute ht]
   group
 
 theorem isSylowOf_normalizer :
     IsSylowOf 2 R (normalizer (gmsV L T : Set G)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S, hS', hRS⟩ := AS76b.exists_isSylowOf_le hS.isR.le_normalizer_gmsV hS.isR.isPGroup
+  obtain ⟨S, hS', hRS⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge hS.isR.le_normalizer_gmsV hS.isR.isPGroup
   have hSR : S ≤ R := by
     intro s hs
     have hsV := hS'.le hs
@@ -168,7 +161,7 @@ theorem isSylowOf_normalizer :
 theorem exists_mul_of_mem_T {t : G} (ht : t ∈ T) :
     ∃ t₁ ∈ T ⊓ L, ∃ s ∈ T ⊓ centralizer (L : Set G), t₁ * s = t := by
   rw [hS.eq_gmsW] at ht
-  exact CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer inf_le_normalizer_T₀ ht
+  exact gmh_exists_mul_of_mem_sup inf_le_normalizer_T₀ ht
 
 theorem sq_mem_gmsA_of_mem_T {t : G}
     (ht : t ∈ T) : t ^ 2 ∈ gmsA L T := by
@@ -235,12 +228,12 @@ theorem exists_central :
 theorem conj_mul_inv_mem_of_mem_T
     {t : G} (ht : t ∈ T) {r : G} (hr : r ∈ R) : r * t * r⁻¹ * t⁻¹ ∈ gmsV L T := by
   by_cases htV : t ∈ gmsV L T
-  · exact mem_sup_left (conj_mul_inv_mem (hS.isR.le_gmsTrans hr) htV)
+  · exact Subgroup.mem_sup_left (conj_mul_inv_mem (hS.isR.le_gmsTrans hr) htV)
   obtain ⟨t₀, ht₀T, ht₀V, ht₀c⟩ := hS.exists_central
   obtain ⟨t₁, ht₁, s, hs, rfl⟩ := hS.exists_mul_of_mem_T ht
   obtain ⟨u₁, hu₁, s₀, hs₀, rfl⟩ := hS.exists_mul_of_mem_T ht₀T
   have hnotA : ∀ x ∈ T ⊓ L, ∀ w ∈ T ⊓ centralizer (L : Set G), x * w ∉ gmsV L T →
-      x ∉ gmsA L T := fun x _ w hw hxw hx => hxw (mul_mem (mem_sup_left hx) (mem_sup_right hw))
+      x ∉ gmsA L T := fun x _ w hw hxw hx => hxw (mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right hw))
   obtain ⟨k, hk⟩ := hS.sec3.exists_pow_conj_mem_of_sz hS.foundation hS.oddCenter hS.one_le
     hS.iso.some hS.torus hS.mem_normalizer_gmsW hS.conj_eq hu₁ (hnotA _ hu₁ _ hs₀ ht₀V) ht₁
     (hnotA _ ht₁ _ hs htV)
@@ -269,8 +262,8 @@ theorem conj_mul_inv_mem_of_mem_T
     have e2 : ((d ^ k)⁻¹ * u₁ * d ^ k * s₀)⁻¹ * (t₁ * s) =
         s₀⁻¹ * (t₁⁻¹ * ((d ^ k)⁻¹ * u₁ * d ^ k))⁻¹ * s := by group
     rw [e2]
-    exact mul_mem (mul_mem (inv_mem (mem_sup_right hs₀)) (inv_mem (mem_sup_left hk)))
-      (mem_sup_right hs)
+    exact mul_mem (mul_mem (inv_mem (Subgroup.mem_sup_right hs₀)) (inv_mem (Subgroup.mem_sup_left hk)))
+      (Subgroup.mem_sup_right hs)
   set v := c⁻¹ * (t₁ * s) with hv
   have hcT : c ∈ T := by
     have h1 : (d ^ k)⁻¹ ∈ normalizer (T : Set G) := by
@@ -283,13 +276,13 @@ theorem conj_mul_inv_mem_of_mem_T
   rw [e]
   refine mul_mem (hcc r hr) ?_
   have hrv : r * v * r⁻¹ * v⁻¹ ∈ gmsV L T :=
-    mem_sup_left (conj_mul_inv_mem (hS.isR.le_gmsTrans hr) hcv)
+    Subgroup.mem_sup_left (conj_mul_inv_mem (hS.isR.le_gmsTrans hr) hcv)
   exact (mem_normalizer_iff.mp ((hS.T_le.trans hS.isR.le_normalizer_gmsV) hcT) _).mp hrv
 
 theorem sq_mem_gmsV
     (h34 : NoStronglyClosedAbelian G) {r : G} (hr : r ∈ R) : r ^ 2 ∈ gmsV L T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hTsq : ∀ t ∈ T, t ^ 2 ∈ gmsV L T := fun t ht => mem_sup_left (hS.sq_mem_gmsA_of_mem_T ht)
+  have hTsq : ∀ t ∈ T, t ^ 2 ∈ gmsV L T := fun t ht => Subgroup.mem_sup_left (hS.sq_mem_gmsA_of_mem_T ht)
   have hnotW : ∀ x, x ∉ T → x ∉ gmsW L T := fun x hx hxW =>
     hx (by rw [hS.eq_gmsW]; exact hxW)
   by_cases hA : ∃ r₀ ∈ R, r₀ ∉ T ∧ r₀ ^ 2 ∈ gmsV L T
@@ -327,7 +320,7 @@ theorem sq_mem_gmsV
       rw [this, hVsq v hv]
       group
     have hNR : normalizer (R : Set G) ≤ normalizer (gmsV L T : Set G) := fun g hg =>
-      mem_normalizer_of_conj_mem_of_finite fun v hv =>
+      mem_normalizer_of_forall_conj_mem fun v hv =>
         hinv _ ((mem_normalizer_iff.mp hg v).mp (hS.gmsV_le_R hv)) (hconj v hv g)
     have hRG : IsSylowOf 2 R ⊤ := by
       by_contra hnot
@@ -337,7 +330,7 @@ theorem sq_mem_gmsV
         S.isPGroup.to_le (sup_le hRS (zpowers_le.mpr hzS))
       have heq := hS.isSylowOf_normalizer.eq_of_le le_sup_left
         (sup_le hS.isR.le_normalizer_gmsV (zpowers_le.mpr (hNR hzN))) hP
-      exact hzR (heq ▸ mem_sup_right (mem_zpowers z))
+      exact hzR (heq ▸ Subgroup.mem_sup_right (mem_zpowers z))
     obtain ⟨-, hR2, hRidx⟩ := isSylowOf_iff.mp hRG
     rw [relIndex_top_right] at hRidx
     let S : Sylow 2 G := hR2.toSylow hRidx

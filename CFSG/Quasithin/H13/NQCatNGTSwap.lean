@@ -114,7 +114,7 @@ theorem no_swap_generic {Γ : Subgroup (Matrix.GeneralLinearGroup ι K)} [Finite
   obtain ⟨hsurj, hinj, hA, hB⟩ := hT
   let ψ : ↥Γ ≃* ↥X := MulEquiv.ofBijective π ⟨hinj, hsurj⟩
   have hψ : ∀ γ, (ψ γ : MulAut V) = (π γ : MulAut V) := fun γ => rfl
-  have hSX : IsSylowTwoOf (S.subgroupOf X) ⊤ := Setup.Layer.isSylowTwoOf_subgroupOf_top' hS
+  have hSX : IsSylowTwoOf (S.subgroupOf X) ⊤ := isSylowTwoOf_subgroupOf_top'' hS
   have hS' : IsSylowTwoOf ((S.subgroupOf X).map ψ.symm.toMonoidHom) ⊤ :=
     B113Lie.isSylowTwoOf_map_top ψ.symm hSX
   obtain ⟨c, -, hc⟩ := B6.isSylowTwoOf_exists_conj hU₀ hS'

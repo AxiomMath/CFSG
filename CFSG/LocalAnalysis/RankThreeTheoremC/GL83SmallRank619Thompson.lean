@@ -5,6 +5,7 @@ import CFSG.RankThree.PartOne.K1214.Basic
 import CFSG.GroupTheory.Gorenstein.MaxOrderThompson
 public import CFSG.Foundations.MaxCardThompson
 public import CFSG.Open.LocalVocabulary
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -117,90 +118,13 @@ theorem omegaCenter_le_omegaCenter {S O : Subgroup G} (hOS : O ≤ S)
     Subgroup.mem_centralizer_iff.2 fun h hh => (hgC h (hOS hh)).symm⟩)
   exact mem_omegaCenter.2 ⟨hgO, fun x hx => hgC x (hOS hx), hg2⟩
 
-theorem thompsonSubgroup_le' (S : Subgroup G) : CFSG.thompsonSubgroup S ≤ S :=
-  CFSG.ambientMaxCardThompson_le S
-
-private theorem map_mem_thompsonAbelianSubgroups_aux {H : Type*} [Group H] (e : G ≃* H)
-    {P A : Subgroup G} (hA : A ∈ CFSG.thompsonAbelianSubgroups P) :
-    A.map e.toMonoidHom ∈ CFSG.thompsonAbelianSubgroups (P.map e.toMonoidHom) := by
-  obtain ⟨hAP, hAc, hAm⟩ := hA
-  refine ⟨Subgroup.map_mono hAP, inferInstance, ?_⟩
-  intro B hB hBc
-  have hBP : B.map e.symm.toMonoidHom ≤ P := by
-    intro x hx
-    obtain ⟨y, hy, rfl⟩ := hx
-    obtain ⟨z, hz, rfl⟩ := hB hy
-    simpa using hz
-  calc
-    Nat.card B = Nat.card (B.map e.symm.toMonoidHom) :=
-      (Subgroup.card_map_of_injective (K := B) e.symm.injective).symm
-    _ ≤ Nat.card A := hAm _ hBP inferInstance
-    _ = Nat.card (A.map e.toMonoidHom) :=
-      (Subgroup.card_map_of_injective (K := A) e.injective).symm
-
 private theorem map_thompsonSubgroup_le_aux {H : Type*} [Group H] (e : G ≃* H) (P : Subgroup G) :
     (CFSG.thompsonSubgroup P).map e.toMonoidHom ≤
       CFSG.thompsonSubgroup (P.map e.toMonoidHom) := by
   rw [Subgroup.map_le_iff_le_comap]
   refine sSup_le fun A hA => ?_
   rw [← Subgroup.map_le_iff_le_comap]
-  exact le_sSup (map_mem_thompsonAbelianSubgroups_aux e hA)
-
-private theorem thompsonSubgroup_top_map_subtype_aux (S : Subgroup G) :
-    (CFSG.thompsonSubgroup (⊤ : Subgroup S)).map S.subtype = CFSG.thompsonSubgroup S := by
-  classical
-  apply le_antisymm
-  · rw [Subgroup.map_le_iff_le_comap]
-    refine sSup_le ?_
-    intro A hA
-    exact (Subgroup.map_le_iff_le_comap).mp <| le_sSup <| by
-      refine ⟨?_, ?_, ?_⟩
-      · simpa using (Subgroup.map_subtype_le (H := S) (K := A))
-      · let : IsMulCommutative A := hA.2.1
-        exact Subgroup.map_isMulCommutative (H := A) S.subtype
-      · intro B hB hBcomm
-        let B' : Subgroup S := B.subgroupOf S
-        have hAmax := hA.2.2 B' (by simp) (by
-          let : IsMulCommutative B := hBcomm
-          infer_instance)
-        calc
-          Nat.card B = Nat.card B' := by
-            simpa [B', Subgroup.map_subgroupOf_eq_of_le hB] using
-              (Subgroup.card_subtype S B')
-          _ ≤ Nat.card A := hAmax
-          _ = Nat.card (A.map S.subtype) := by
-            symm
-            exact Subgroup.card_map_of_injective (K := A) S.subtype_injective
-  · refine sSup_le ?_
-    intro A hA
-    have hAin :
-        A.subgroupOf S ∈ CFSG.thompsonAbelianSubgroups (⊤ : Subgroup S) := by
-      refine ⟨by simp, ?_, ?_⟩
-      · let : IsMulCommutative A := hA.2.1
-        infer_instance
-      · intro B hB hBcomm
-        have hAmax := hA.2.2 (B.map S.subtype) (by
-          simpa using (Subgroup.map_subtype_le (H := S) (K := B))) (by
-            exact Subgroup.map_isMulCommutative (H := B) S.subtype)
-        calc
-          Nat.card B = Nat.card (B.map S.subtype) := by
-            symm
-            exact Subgroup.card_subtype S B
-          _ ≤ Nat.card A := hAmax
-          _ = Nat.card (A.subgroupOf S) := by
-            simpa [Subgroup.map_subgroupOf_eq_of_le hA.1] using
-              (Subgroup.card_subtype S (A.subgroupOf S))
-    calc
-      A = (A.subgroupOf S).map S.subtype := by
-        rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hA.1]
-      _ ≤ (CFSG.thompsonSubgroup (⊤ : Subgroup S)).map S.subtype := by
-        exact Subgroup.map_mono (le_sSup hAin)
-
-private theorem thompsonSubgroup_subgroupOf_eq_aux (S : Subgroup G) :
-    (CFSG.thompsonSubgroup S).subgroupOf S = CFSG.thompsonSubgroup (⊤ : Subgroup S) := by
-  apply Subgroup.map_injective S.subtype_injective
-  rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 (thompsonSubgroup_le' S),
-    thompsonSubgroup_top_map_subtype_aux]
+  exact le_sSup (Adapters.map_mem_thompsonAbelianSubgroups e hA)
 
 theorem thompsonSubgroup_characteristic [Finite G] (S : Subgroup G) :
     ((CFSG.thompsonSubgroup S).subgroupOf S).Characteristic := by
@@ -215,7 +139,7 @@ theorem thompsonSubgroup_ne_bot [Finite G] {S : Subgroup G} (hne : S ≠ ⊥) :
 
 private theorem normalizer_le_normalizer_thompsonSubgroup_aux (O : Subgroup G) :
     normalizer (O : Set G) ≤ normalizer (CFSG.thompsonSubgroup O : Set G) :=
-  Adapters.leanEval_thompsonSubgroup_eq O ▸ CFSG.Open.normalizer_le_normalizer_thompsonSubgroup O
+  Adapters.leanEval_thompsonSubgroup_eq O ▸ AGLEmbedding.normalizer_le_normalizer_thompsonSubgroup O
 
 theorem normalizer_le_normalizer_thompsonSubgroup [Finite G] {S O : Subgroup G} (hOS : O ≤ S)
     (h : ∀ A ∈ CFSG.thompsonAbelianSubgroups S, A ≤ O) :
@@ -285,7 +209,7 @@ private theorem card_mul_card_le_aux [Finite G] {S A V : Subgroup G}
     · exact Subgroup.le_centralizer_iff.2 (sup_le hCC hVC)
     · exact Subgroup.le_centralizer_iff.2 (sup_le hCVc hVV)
   have hXA : Nat.card ↥(C ⊔ V) ≤ Nat.card ↥A := hAmax _ (sup_le (hCA.trans hAS) hVS) hXc
-  have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (A := C) (B := V) (hVC.trans (Subgroup.centralizer_le_normalizer _))
   have hCVle : C ⊓ V ≤ centralizer ({a} : Set G) ⊓ V := fun g hg =>
     Subgroup.mem_inf.2 ⟨Subgroup.mem_centralizer_singleton_iff.2
@@ -355,3 +279,24 @@ theorem exists_small_of_mem_thompsonAbelianSubgroups [Finite G] {S A V O : Subgr
   exact hV2
 
 end CFSG.LocalAnalysis.RankThreeTheoremC
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Lemma2813
+open CFSG.Open
+open Subgroup
+open scoped Pointwise
+variable {A : Type} [Group A] [Finite A] {X : Subgroup A}
+
+omit [Finite A] in
+public theorem pCoreOf_le_of_odd_index {X S : Subgroup A} (hS : IsPGroup 2 S) (hSX : S ≤ X)
+    (hidx : ¬ 2 ∣ (S.subgroupOf X).index) : pCoreOf 2 X ≤ S := by
+  have hSp : IsPGroup 2 (S.subgroupOf X) :=
+    hS.of_equiv (Subgroup.subgroupOfEquivOfLe hSX).symm
+  let Q : Sylow 2 ↥X := hSp.toSylow hidx
+  have h1 : CFSG.pCore 2 ↥X ≤ S.subgroupOf X :=
+    CFSG.pCore_isPGroup.le_sylow_of_normal Q
+  have h2 := Subgroup.map_mono (f := X.subtype) h1
+  rwa [Subgroup.map_subgroupOf_eq_of_le hSX] at h2
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Lemma2813

@@ -54,7 +54,7 @@ theorem adj_of_not_conj (h4 : Thm4RBelow 3 n) (h : TypeRFam 3 Φ)
     (hM : M ∈ Φ) (hN : N ∈ Φ) (hnc : ¬ ∃ g ∈ omegaGen Φ, conjSub g M = N) :
     N ∈ Φ ∧ dAdj Φ M N := by
   have hne : N ≠ M := fun e => hnc ⟨1, (omegaGen Φ).one_mem, by rw [conjSub_one, e]⟩
-  exact ⟨hN, Or.inl (mem_omegaNbr_of_commutes hN hne
+  exact ⟨hN, Or.inl (C25J.mem_omegaNbr_of_commutes' hN hne
     (Vtx.commutes_of_not_conj h4 h hO hn hM hN hnc))⟩
 
 theorem dConnected_of_not_conj (h4 : Thm4RBelow 3 n) (h : TypeRFam 3 Φ)

@@ -11,7 +11,7 @@ namespace CFSG.EvenSmallLie.OmegaEightMinus
 open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 open CFSG.ComponentClassification.J2Cover
 open CFSG.EvenSmallLie.OmegaEight (pushWords wordsOf size_pushWords pushWords_getElem!
-  chain_strong_spec extract_getElem! mem_normalizer_of_conj_mem)
+  chain_strong_spec extract_getElem!)
 
 theorem genArrs_size : genArrs.size = 11 := by simp [genArrs, gPairs]
 

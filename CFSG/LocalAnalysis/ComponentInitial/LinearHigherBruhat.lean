@@ -100,7 +100,7 @@ theorem cornerRank_permMatrix (w : Equiv.Perm (Fin n)) (i j : ℕ) :
   set C := {c : Fin n // (c : ℕ) + 1 ≤ j}
   set S := {r : R // ((w⁻¹ (r : Fin n) : Fin n) : ℕ) + 1 ≤ j}
   unfold cornerRank
-  rw [rank_eq_finrank_span_cols]
+  rw [← finrank_span_range_col]
   have hspan : Submodule.span K (Set.range ((permMatrix n K w).submatrix
       (fun r : R => (r : Fin n)) (fun c : C => (c : Fin n))).col) =
       Submodule.span K (Set.range fun r : S => (Pi.single r.1 (1 : K) : R → K)) := by

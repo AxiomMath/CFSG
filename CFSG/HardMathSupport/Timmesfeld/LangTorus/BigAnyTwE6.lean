@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerFiveSpringer
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwE6Three
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.BigAnyRigid
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
+import CFSG.Shared.Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 
 public section
 

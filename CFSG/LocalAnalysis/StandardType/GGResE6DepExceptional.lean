@@ -10,6 +10,9 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrInnerWeylExcPlusLift
 public import CFSG.LocalAnalysis.StandardType.GGTwE6ThreeNbrKnownLemmas
 public import CFSG.LocalAnalysis.StandardType.GGNbrU63Setup
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveNSEnnolaExcPlusAux2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -179,7 +182,7 @@ theorem GGResHyp.not_E8_of_card_bstar_le_seven
     obtain ⟨E, _, _, hE, hQ⟩ := hQ
     have : CharP E 2 := charP_two_of_card hE
     have hLift : GGTorusLift 3 7 (TableBExc.RecipeGroup .E8 E) := by
-      rcases three_dvd_two_pow_pred_or_succ f with h | h
+      rcases ltqS1_three_dvd f with h | h
       · exact ggTorusLift_mono Nat.prime_three
           (TableBExc.ggTorusLift_E8 Nat.prime_three (by norm_num) (by rw [hE]; exact h))
           (by norm_num)
@@ -231,7 +234,7 @@ theorem GGResHyp.e7plus_marking_of_e7e8_of_card_bstar_le_seven
       (T := fun _ lab' => S lab') (fun _ heq => heq ▸ hS) hMarkEq
   rcases lab with ⟨tag, r, n⟩
   rcases htag with rfl | rfl
-  · rcases three_dvd_two_pow_pred_or_succ n with hminus | hplus
+  · rcases ltqS1_three_dvd n with hminus | hplus
     · exact False.elim (GGResHyp.not_E7_split_of_card_bstar_le_seven hH hX hcardBs
         (marked (fun lab => lab.tag = .E7 ∧ 3 ∣ 2 ^ lab.n - 1) ⟨rfl, hminus⟩))
     · exact marked (fun lab => lab.tag = .E7 ∧ 3 ∣ 2 ^ lab.n + 1) ⟨rfl, hplus⟩
@@ -346,7 +349,7 @@ theorem GGResHyp.not_E7_E8_of_card_bstar
       obtain ⟨E, _, _, hE, hQ⟩ := hQ
       have : CharP E 2 := charP_two_of_card hE
       have hLift : GGTorusLift 3 6 (TableBExc.RecipeGroup .E7 E) := by
-        rcases three_dvd_two_pow_pred_or_succ f with h | h
+        rcases ltqS1_three_dvd f with h | h
         · exact ggTorusLift_mono Nat.prime_three
             (TableBExc.ggTorusLift_E7 Nat.prime_three (by norm_num) (by rw [hE]; exact h)) (by norm_num)
         · exact ggTorusLift_E7Plus Nat.prime_three (by norm_num) (by rw [hE]; exact h)
@@ -355,7 +358,7 @@ theorem GGResHyp.not_E7_E8_of_card_bstar
       obtain ⟨E, _, _, hE, hQ⟩ := hQ
       have : CharP E 2 := charP_two_of_card hE
       have hLift : GGTorusLift 3 6 (TableBExc.RecipeGroup .E8 E) := by
-        rcases three_dvd_two_pow_pred_or_succ f with h | h
+        rcases ltqS1_three_dvd f with h | h
         · exact ggTorusLift_mono Nat.prime_three
             (TableBExc.ggTorusLift_E8 Nat.prime_three (by norm_num) (by rw [hE]; exact h)) (by norm_num)
         · exact ggTorusLift_mono Nat.prime_three
@@ -407,7 +410,7 @@ theorem GGResHyp.not_five_dvd_automizer_of_F4
       hSimple, hNonab, _, hI⟩ := largeEvenRawDatum_exists
     ((largeEvenLabelAll_and (largeEvenLabelAll_and hCenter hOrder) hBasic) _ hraw)
   have hZ : Subgroup.center R = ⊥ :=
-    @center_eq_bot_of_isSimpleGroup_of_nonabelian R _ hSimple hNonab
+    @GorensteinWalter.Helpers.center_eq_bot_of_noncommutative R _ hSimple hNonab
   have hBs : IsElemAbelian 3 Bs := hH.1.2.1.2.1
   have hSC : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ 3 = 1 → g ∈ Bs :=
     hH.1.2.1.2.2.2

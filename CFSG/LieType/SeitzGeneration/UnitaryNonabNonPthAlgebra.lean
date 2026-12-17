@@ -3,6 +3,7 @@ module
 public import Mathlib.FieldTheory.KummerPolynomial
 public import CFSG.LieType.SeitzGeneration.HeisTorusIdent
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
+import CFSG.Mathlib.RingTheory.OreLocalization.Ring
 
 public section
 

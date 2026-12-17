@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.U42.MSplit
 public import CFSG.Quasithin.H13.A5S1517
 public import CFSG.GH74.QTGen4.U42.MSplitB
+import CFSG.Shared.Quasithin.H13.A5Producer
 
 public section
 
@@ -110,7 +111,7 @@ theorem exists_K4_lift_L (hVL : V ≤ L) (hTV : T ⊓ Subgroup.centralizer (V : 
   rw [ha₀] at hsfix
   obtain ⟨u₀, hu₀⟩ := fix_pa_eq _ hsfix
   rw [← ha₀] at hu₀
-  have hs' := eq_mul_conj_of_psi S ⟨a₀, ha₀N⟩ hs hu₀
+  have hs' := Setting.eq_mul_conj_of_psi S ⟨a₀, ha₀N⟩ hs hu₀
   obtain ⟨u, hu⟩ : ∃ u : G, u = (S.frame.ψ.symm u₀ : G) := ⟨_, rfl⟩
   rw [← hu] at hs'
   have huV : u ∈ V := hu ▸ (S.frame.ψ.symm u₀).2
@@ -120,7 +121,7 @@ theorem exists_K4_lift_L (hVL : V ≤ L) (hTV : T ⊓ Subgroup.centralizer (V : 
   have haL : a ∈ L := ha_def ▸ L.mul_mem (hVL huV) ha₀TL.2
   have haρ : S.frame.ρ ⟨a, haN⟩ = pa := by
     subst ha_def
-    rw [hρmul u a₀ (hVN huV) ha₀N, rho_V S huV, one_mul, ha₀]
+    rw [hρmul u a₀ (hVN huV) ha₀N, Setting.rho_V S huV, one_mul, ha₀]
   have ha2 : a * a = 1 := by
     calc a * a = (u * (a₀ * u * a₀⁻¹)) * (a₀ * a₀) := by rw [ha_def]; group
       _ = (a₀ * a₀) * (a₀ * a₀) := by rw [← hs']
@@ -152,7 +153,7 @@ theorem exists_K4_lift_L (hVL : V ≤ L) (hTV : T ⊓ Subgroup.centralizer (V : 
   rw [haρ] at hwfix
   obtain ⟨y₀, hy₀⟩ := fix_pa_eq _ hwfix
   rw [← haρ] at hy₀
-  have hw' := eq_mul_conj_of_psi S ⟨a, haN⟩ hwV hy₀
+  have hw' := Setting.eq_mul_conj_of_psi S ⟨a, haN⟩ hwV hy₀
   obtain ⟨y, hy⟩ : ∃ y : G, y = (S.frame.ψ.symm y₀ : G) := ⟨_, rfl⟩
   rw [← hy] at hw'
   have hyV : y ∈ V := hy ▸ (S.frame.ψ.symm y₀).2
@@ -162,7 +163,7 @@ theorem exists_K4_lift_L (hVL : V ≤ L) (hTV : T ⊓ Subgroup.centralizer (V : 
   have hb₁L : b₁ ∈ L := hb₁_def ▸ L.mul_mem (hVL hyV) hb₀TL.2
   have hb₁ρ : S.frame.ρ ⟨b₁, hb₁N⟩ = pb := by
     subst hb₁_def
-    rw [hρmul y b₀ (hVN hyV) hb₀N, rho_V S hyV, one_mul, hb₀]
+    rw [hρmul y b₀ (hVN hyV) hb₀N, Setting.rho_V S hyV, one_mul, hb₀]
   have hb₁a : b₁ * a = a * b₁ := by
     have hb₀a : b₀ * a = w * a * b₀ := by rw [hw_def]; group
     calc b₁ * a = y * (b₀ * a) := by rw [hb₁_def]; group
@@ -187,7 +188,7 @@ theorem exists_K4_lift_L (hVL : V ≤ L) (hTV : T ⊓ Subgroup.centralizer (V : 
     exact (S.conj_eq_iff ⟨b₁, hb₁N⟩ ⟨t, htV⟩).1 htb
   obtain ⟨x₀, hx₀a, hx₀⟩ := fix_pa_pb_eq _ htfa htfb
   rw [← hb₁ρ] at hx₀
-  have ht' := eq_mul_conj_of_psi S ⟨b₁, hb₁N⟩ htV hx₀
+  have ht' := Setting.eq_mul_conj_of_psi S ⟨b₁, hb₁N⟩ htV hx₀
   obtain ⟨x, hx⟩ : ∃ x : G, x = (S.frame.ψ.symm x₀ : G) := ⟨_, rfl⟩
   rw [← hx] at ht'
   have hxV : x ∈ V := hx ▸ (S.frame.ψ.symm x₀).2
@@ -205,7 +206,7 @@ theorem exists_K4_lift_L (hVL : V ≤ L) (hTV : T ⊓ Subgroup.centralizer (V : 
   have hbL : b ∈ L := hb_def ▸ L.mul_mem (hVL hxV) hb₁L
   have hbρ : S.frame.ρ ⟨b, hbN⟩ = pb := by
     subst hb_def
-    rw [hρmul x b₁ (hVN hxV) hb₁N, rho_V S hxV, one_mul, hb₁ρ]
+    rw [hρmul x b₁ (hVN hxV) hb₁N, Setting.rho_V S hxV, one_mul, hb₁ρ]
   have hb2 : b * b = 1 := by
     calc b * b = (x * (b₁ * x * b₁⁻¹)) * (b₁ * b₁) := by rw [hb_def]; group
       _ = t * t := by rw [← ht', ← ht_def]
@@ -248,15 +249,15 @@ theorem L_splits (hVL : V ≤ L) (hO : pCoreOf 2 (L ⊔ T) = V) :
     · rw [h]; exact Subgroup.mem_bot.mpr rfl
     · exfalso
       rw [h] at hxV
-      have h1 : pa = 1 := by rw [← hρa]; exact rho_V S hxV
+      have h1 : pa = 1 := by rw [← hρa]; exact Setting.rho_V S hxV
       exact absurd h1 (by decide)
     · exfalso
       rw [h] at hxV
-      have h1 : pb = 1 := by rw [← hρb]; exact rho_V S hxV
+      have h1 : pb = 1 := by rw [← hρb]; exact Setting.rho_V S hxV
       exact absurd h1 (by decide)
     · exfalso
       rw [h] at hxV
-      have h1 : pa * pb = 1 := by rw [← hρab]; exact rho_V S hxV
+      have h1 : pa * pb = 1 := by rw [← hρab]; exact Setting.rho_V S hxV
       exact absurd h1 (by decide)
   have hfac : ∀ (t : G) (ht : t ∈ T) (hNt : t ∈ Subgroup.normalizer (V : Set G)) (k : G)
       (hk : k ∈ T) (hkN : k ∈ Subgroup.normalizer (V : Set G)),
@@ -305,7 +306,7 @@ theorem L_splits (hVL : V ≤ L) (hO : pCoreOf 2 (L ⊔ T) = V) :
     (Subgroup.mem_normalizer_iff.mp (S.frame.L_le hh) v).mp hv
   obtain ⟨A, hAL, hAV, hVA⟩ := exists_complement_of_sylow_complement (H := L) (V := V)
     (T := T ⊓ L) (K0 := klein a b ha2 hb2 hab) hVL (le_inf S.V_le_T hVL) inf_le_right
-    hVn S.isPGroup_V (fun x hx y hy => B2F.isElemAbelian_comm S.elemAbelian_V hx hy)
+    hVn S.isPGroup_V (fun x hx y hy => LocalAnalysis.RankThreeTheoremC.parity_comm S.elemAbelian_V hx hy)
     hTL2 hidx hK0TL hK0V hdec
   exact ⟨A, hAL, hAV, hVA⟩
 

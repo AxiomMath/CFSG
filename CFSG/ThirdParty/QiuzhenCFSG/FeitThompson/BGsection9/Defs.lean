@@ -76,10 +76,6 @@ section Section9
 
 variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
 
-public theorem CFSG.section9_solvable_of_proper_subgroup {H : Subgroup G} (hHproper : H ≠ ⊤) :
-    Group.IsSolvable H :=
-  IsMinCE.proper_subgroups_solvable H (lt_top_iff_ne_top.2 hHproper)
-
 omit [IsMinCE G] in
 /-- If `Y <= X < G` and `Y` lies in `U`, then `X` lies in `U`. -/
 public theorem CFSG.section9_unique_of_le
@@ -235,19 +231,13 @@ public theorem CFSG.section9_factorization_le_of_sylowCardInf_le
   rw [Sylow.card_eq_multiplicity, Sylow.card_eq_multiplicity] at hle
   exact (Nat.pow_le_pow_iff_right (Nat.Prime.one_lt (Fact.out : Nat.Prime p))).1 hle
 
-omit [Finite G] [IsMinCE G] in
-public theorem CFSG.section9_card_map_subtype_eq
-    (H : Subgroup G) (K : Subgroup H) :
-    Nat.card (K.map H.subtype) = Nat.card K :=
-  Subgroup.card_map_of_injective (K := K) (f := H.subtype) H.subtype_injective
-
 omit [IsMinCE G] in
 public theorem CFSG.section9SylowCardInf_eq_card_sylow_map
     {p : ℕ} [Fact p.Prime] (H M : Subgroup G) (S : Sylow p ↥(H ⊓ M)) :
     section9SylowCardInf p H M =
       Nat.card ((S : Subgroup ↥(H ⊓ M)).map (H ⊓ M).subtype) := by
   rw [section9SylowCardInf_eq_card_sylow H M S]
-  rw [section9_card_map_subtype_eq]
+  rw [Subgroup.card_subtype]
 
 omit [IsMinCE G] in
 public theorem CFSG.section9_exists_maximal_pSylowCard_inf_overgroup_ne_of_not_unique
@@ -306,3 +296,69 @@ public theorem CFSG.section9_unique_of_section8_unique {H : Subgroup G}
     exact ⟨section9_maximal_of_section8_maximal hM8.1, hM8.2⟩
 
 end Section9
+
+section
+open CFSG
+open scoped Pointwise
+variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
+
+omit [Finite G] [IsMinCE G] in
+public theorem CFSG.section10_maximal_conjBy
+    {M : Subgroup G} (hM : M ∈ section9MaximalSubgroups G) (a : G) :
+    M.conjBy a ∈ section9MaximalSubgroups G := by
+  have h_map : M.conjBy a = Subgroup.map ((MulAut.conj a : G ≃* G) : G →* G) M := rfl
+  rw [h_map]
+  exact ((MulAut.conj a : G ≃* G).mapSubgroup.isCoatom_iff M).mpr hM
+
+end
+
+section
+open CFSG
+open scoped Pointwise
+variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
+
+omit [IsMinCE G] in
+public theorem CFSG.section12_prime_dvd_card_of_primeRank_pos
+    {R : Type*} [Group R] [Finite R] {p : Nat.Primes}
+    (hpos : 0 < primeRank p.val R) :
+    p.val ∣ Nat.card R := by
+  classical
+  let T : Set ℕ :=
+    {n : ℕ | ∃ A : Subgroup R, IsPGroup p.val A ∧ IsMulCommutative A ∧
+      n ≤ generatorRank A}
+  have hTbdd : BddAbove T := by
+    refine ⟨Nat.card R, ?_⟩
+    intro n hn
+    rcases hn with ⟨A, _hAp, _hAcomm, hnA⟩
+    exact hnA.trans <|
+      (CFSG.generatorRank_le_natCard_local A).trans (Subgroup.card_le_card_group A)
+  have hTnonempty : T.Nonempty :=
+    ⟨0, ⊥, IsPGroup.of_bot (p := p.val) (G := R), inferInstance, Nat.zero_le _⟩
+  have hSup_mem : sSup T ∈ T := Nat.sSup_mem hTnonempty hTbdd
+  rcases hSup_mem with ⟨A, hAp, _hAcomm, hAgen⟩
+  have hAgen_pos : 0 < generatorRank A := by
+    have hSup_pos : 0 < sSup T := by
+      simpa [primeRank, T] using hpos
+    exact lt_of_lt_of_le hSup_pos hAgen
+  have hAnontrivial : Nontrivial A := by
+    rw [← not_subsingleton_iff_nontrivial]
+    intro hsub
+    have : Subsingleton A := hsub
+    have hgen0 : generatorRank A = 0 := by
+      rw [generatorRank_eq_group_rank]
+      have : Group.FG A := inferInstance
+      apply le_antisymm ?_ (Nat.zero_le _)
+      refine Group.rank_le (G := A) (S := ∅) ?_
+      rw [Finset.coe_empty, Subgroup.closure_empty]
+      exact (Subsingleton.elim (⊤ : Subgroup A) ⊥).symm
+    omega
+  have : Fact p.val.Prime := ⟨p.property⟩
+  have hpA : p.val ∣ Nat.card A := by
+    rcases (IsPGroup.nontrivial_iff_card (p := p.val) (G := A) (hG := hAp)).1
+        hAnontrivial with
+      ⟨n, hn_pos, hcard⟩
+    rw [hcard]
+    exact dvd_pow_self p.val hn_pos.ne'
+  exact hpA.trans (Subgroup.card_subgroup_dvd_card A)
+
+end

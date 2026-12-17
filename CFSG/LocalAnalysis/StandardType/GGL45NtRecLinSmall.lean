@@ -13,6 +13,9 @@ public import CFSG.LieType.Steinberg.CentralExt.PSL2Multiplier
 public import CFSG.GH74.Exceptional.LinearFourTwo
 public import CFSG.LieType.Multipliers.L34Upper
 public import CFSG.Alternating.Multipliers.Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.RankThree.PerfectCover.HopfFormula
 
 public section
 
@@ -31,35 +34,12 @@ private theorem ggL45NtRecLinSmall_statedClassicalModel (d : ℕ) (K : Type) [Fi
     StatedClassicalModel (LargeEvenProj (LargeEvenSLGroup (Fin d) K)) .PSL d 2 f :=
   ⟨hadm, K, inferInstance, inferInstance, hK, ⟨ggL45NtRecLinSmall_statedProjEquiv d K⟩⟩
 
-private theorem ggL45NtRecLinSmall_lieModel (d : ℕ) (K : Type) [Field K] [Finite K]
+public theorem ggL45NtRecLinSmall_lieModel (d : ℕ) (K : Type) [Field K] [Finite K]
     {f : ℕ} (hK : Nat.card K = 2 ^ f) (hadm : StatedLieAdmissible .PSL d 2 f) :
     CFSG.Blueprint.LieModel (LargeEvenProj (LargeEvenSLGroup (Fin d) K)) .PSL d 2 f :=
   Or.inl ⟨by decide, ggL45NtRecLinSmall_statedClassicalModel d K hK hadm⟩
 
-private theorem ggL45NtRecLinSmall_card_hopfMultiplier_congr {X Y : Type} [Group X] [Group Y]
-    (e : X ≃* Y) :
-    Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier X) =
-      Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier Y) :=
-  ((Nat.card_congr
-      (CFSG.RankThree.PerfectCover.hopfMultiplierEquivGriess X).toEquiv).symm.trans
-    ((Nat.card_congr
-        (CFSG.LieType.Steinberg.CentralExt.griessHopfMultiplierCongr e).toEquiv).trans
-      (Nat.card_congr
-        (CFSG.RankThree.PerfectCover.hopfMultiplierEquivGriess Y).toEquiv)))
-
-private theorem ggL45NtRecLinSmall_center_eq_bot_of_mulEquiv {G H : Type} [Group G] [Group H]
-    (e : G ≃* H) (h : Subgroup.center H = ⊥) : Subgroup.center G = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hz' : e z ∈ Subgroup.center H := by
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro y
-    obtain ⟨x, rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, hz x]
-  rw [h, Subgroup.mem_bot] at hz'
-  exact e.injective (by rw [hz', map_one])
-
-private theorem ggL45NtRecLinSmall_centerPrime_of_hopf {R L' : Type} [Group R] [Group L']
+public theorem ggL45NtRecLinSmall_centerPrime_of_hopf {R L' : Type} [Group R] [Group L']
     (hZR : Subgroup.center R = ⊥) {p : ℕ}
     (hM : ¬ p ∣ Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier R))
     (ψ : L' →* R) (hψ : Function.Surjective ψ)
@@ -81,7 +61,7 @@ private theorem ggL45NtRecLinSmall_centerPrime_of_hopf {R L' : Type} [Group R] [
   have hdvd : Nat.card ψ.ker ∣
       Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier R) :=
     ⟨Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplierToKer ψ hψ hker).ker,
-      CFSG.RankThree.PerfectCover.card_eq_card_mul_card_ker _ hsurj⟩
+      card_eq_mul_card_ker _ hsurj⟩
   rw [heq]
   exact fun hp => hM (hp.trans hdvd)
 
@@ -90,8 +70,8 @@ theorem ggL45NtRecLinSmall_three_two
     (hp : p.Prime) (hp2 : p ≠ 2) (_hpd : ¬ p ∣ 3) :
     GGCenterPrime p (LargeEvenProj (LargeEvenSLGroup (Fin 3) K)) := by
   have hZR : Subgroup.center (LargeEvenProj (LargeEvenSLGroup (Fin 3) K)) = ⊥ :=
-    ggL45NtRecLinSmall_center_eq_bot_of_mulEquiv (TypeA.recipeEquiv 3 K)
-      (CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (n := 3) (k := K) (by norm_num))
+    center_bot_of_mulEquiv (TypeA.recipeEquiv 3 K)
+      (SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (n := 3) (K := K) (by norm_num))
   have hLie3 : CFSG.Blueprint.LieModel (LargeEvenProj (LargeEvenSLGroup (Fin 3) K)) .PSL 3 2 1 :=
     ggL45NtRecLinSmall_lieModel 3 K (by simpa using hK)
       ⟨Nat.prime_two, by norm_num, by norm_num, by decide, by decide⟩
@@ -115,7 +95,7 @@ theorem ggL45NtRecLinSmall_three_two
   have eR2 : LargeEvenProj (LargeEvenSLGroup (Fin 3) K) ≃*
       Matrix.ProjectiveSpecialLinearGroup (Fin 2) K' :=
     eK'.trans (LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 K').symm
-  have hcongr := ggL45NtRecLinSmall_card_hopfMultiplier_congr eR2
+  have hcongr := OddStandard.ONanRec.B2.card_hopfMultiplier_congr eR2
   have hcardH : Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier
       (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K')) = 2 :=
     ((Nat.card_congr
@@ -136,8 +116,8 @@ theorem ggL45NtRecLinSmall_three_four
     (hp : p.Prime) (hp2 : p ≠ 2) (hpd : ¬ p ∣ 3) :
     GGCenterPrime p (LargeEvenProj (LargeEvenSLGroup (Fin 3) K)) := by
   have hZR : Subgroup.center (LargeEvenProj (LargeEvenSLGroup (Fin 3) K)) = ⊥ :=
-    ggL45NtRecLinSmall_center_eq_bot_of_mulEquiv (TypeA.recipeEquiv 3 K)
-      (CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (n := 3) (k := K) (by norm_num))
+    center_bot_of_mulEquiv (TypeA.recipeEquiv 3 K)
+      (SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (n := 3) (K := K) (by norm_num))
   have hLie3 : CFSG.Blueprint.LieModel (LargeEvenProj (LargeEvenSLGroup (Fin 3) K)) .PSL 3 2 2 :=
     ggL45NtRecLinSmall_lieModel 3 K (by rw [hK]; norm_num)
       ⟨Nat.prime_two, by norm_num, by norm_num, by decide, by decide⟩
@@ -169,13 +149,13 @@ theorem ggL45NtRecLinSmall_four_two {K : Type} [Field K] [Finite K] (hK : Nat.ca
     (hp : p.Prime) (hp2 : p ≠ 2) :
     GGCenterPrime p (LargeEvenProj (LargeEvenSLGroup (Fin 4) K)) := by
   have hZR : Subgroup.center (LargeEvenProj (LargeEvenSLGroup (Fin 4) K)) = ⊥ :=
-    ggL45NtRecLinSmall_center_eq_bot_of_mulEquiv (TypeA.recipeEquiv 4 K)
-      (CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (n := 4) (k := K) (by norm_num))
+    center_bot_of_mulEquiv (TypeA.recipeEquiv 4 K)
+      (SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (n := 4) (K := K) (by norm_num))
   have hLie : CFSG.Blueprint.LieModel (LargeEvenProj (LargeEvenSLGroup (Fin 4) K)) .PSL 4 2 1 :=
     ggL45NtRecLinSmall_lieModel 4 K (by simpa using hK)
       ⟨Nat.prime_two, by norm_num, by norm_num, by decide, by decide⟩
   obtain ⟨eA8⟩ := CFSG.GH74.Exceptional.nonempty_mulEquiv_alternating_eight_of_lieModel hLie
-  have hcongr := ggL45NtRecLinSmall_card_hopfMultiplier_congr eA8
+  have hcongr := OddStandard.ONanRec.B2.card_hopfMultiplier_congr eA8
   have hcard8 : Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier
       (alternatingGroup (Fin 8))) = 2 :=
     CFSG.Alternating.Multipliers.card_hopfMultiplier_alternatingGroup le_rfl

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec2InspM22SporMid
+import Certificates.Kernel.SporSch.Mathieu.M23Facts
+import Certificates.Kernel.SporSch.Mathieu.M24Facts
 
 public section
 
@@ -15,7 +17,7 @@ theorem m23InvCent_centralizerIn_card
     Nat.card (centralizerIn NativeSporadic.M23 u) = 2688 := by
   have hn : (23 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m23Certificate := m23Certificate_check
-  obtain ⟨hok, hsz, -⟩ := m23_oddcore_cover
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M23OC.cover
   obtain ⟨hr1, hro1, hK1, hKc1, -⟩ := m23_rep_data1
   have hA : m23PermA ∈ m23Certificate.originalSubgroup := m23_gens_mem _ (by simp)
   have hB : m23PermB ∈ m23Certificate.originalSubgroup := m23_gens_mem _ (by simp)
@@ -77,7 +79,7 @@ theorem m24InvCent_centralizerIn_card
       Nat.card (centralizerIn NativeSporadic.M24 u) = 7680 := by
   have hn : (24 : ℕ) < 2 ^ 32 := by norm_num
   have hQ : ValidSchreier m24Certificate := m24Certificate_check
-  obtain ⟨hok, hsz, -⟩ := m24_oddcore_cover
+  obtain ⟨hok, hsz, -⟩ := CertificateChecks.KernelSporSch.M24OC.cover
   obtain ⟨hr1, hro1, hK1, hKc1, -⟩ := m24_rep_data1
   obtain ⟨hr2, hro2, hK2, hKc2, -⟩ := m24_rep_data2
   have hA : m24gA ∈ m24Certificate.originalSubgroup := m24_gens_mem _ (by simp)
@@ -95,7 +97,7 @@ theorem m24InvCent_centralizerIn_card
   obtain ⟨r, hr, c, hc, rfl⟩ := hcov u (by simpa using hu) ho
   rw [centralizerIn_conj _ hc, Subgroup.card_map_of_injective (MulAut.conj c).injective]
   have hcard : Nat.card m24Certificate.originalSubgroup = 244823040 := by
-    rw [m24Certificate_originalSubgroup, m24_card]
+    rw [m24Certificate_originalSubgroup, CFSG.Sporadic.Mathieu.card_M24]
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hr
   rcases hr with rfl | rfl
   · right

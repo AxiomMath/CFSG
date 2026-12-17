@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.GH72.Sec4Lemma45
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.GroupTheory.PCore.Defs_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -55,11 +59,11 @@ theorem eq_bot_of_card_twelve {X : Type} [Group X] [Finite X] (hO : CFSG.oddCore
     (hVR : V ≤ normalizer (R : Set X)) : R = ⊥ := by
   have : Fact p.Prime := ⟨hp⟩
   have hV2 : IsPGroup 2 V := IsPGroup.of_card (n := 2) (by rw [hV.card_four]; norm_num)
-  have hRodd := odd_card_of_isPGroup hp hp2 hR
+  have hRodd := ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hR
   have hRV : R ⊓ V = ⊥ := eq_bot_iff.2 fun x hx =>
-    (mem_bot).2 (eq_one_of_mem_of_mem hV2 hRodd (mem_inf.1 hx).2 (mem_inf.1 hx).1)
+    (mem_bot).2 (eq_one_of_mem_of_isPGroup_of_odd hV2 hRodd (mem_inf.1 hx).2 (mem_inf.1 hx).1)
   have hcard : Nat.card ↥(R ⊔ V) = Nat.card R * 4 := by
-    rw [CFSG.CGT.Foote81L6.card_sup_of_le_normalizer hVR hRV, hV.card_four]
+    rw [inv_card_sup hVR hRV, hV.card_four]
   have hdvd : Nat.card R * 4 ∣ 12 := hcard ▸ hL12 ▸ card_dvd_of_le (sup_le hRL hVL)
   have h3 : Nat.card R ∣ 3 :=
     Nat.dvd_of_mul_dvd_mul_right (by norm_num : 0 < 4)
@@ -82,11 +86,11 @@ theorem eq_bot_of_card_twelve {X : Type} [Group X] [Finite X] (hO : CFSG.oddCore
       intro g _
       have h1 := isSylowOf_map_hom hsyl (MulAut.conj g).toMonoidHom
       have hLg : L.map (MulAut.conj g).toMonoidHom = L :=
-        mem_normalizer_iff_map_conj_eq'.1 (by rw [normalizer_eq_top_iff.2 hLn]; exact mem_top g)
+        mem_normalizer_iff_map.1 (by rw [normalizer_eq_top_iff.2 hLn]; exact mem_top g)
       rw [hLg] at h1
-      obtain ⟨l, hl, hlR⟩ := exists_map_conj_eq_of_isSylowOf hsyl h1
-      rw [mem_normalizer_iff_map_conj_eq', ← hlR]
-      exact mem_normalizer_iff_map_conj_eq'.1 (hLR hl)
+      obtain ⟨l, hl, hlR⟩ := LocalAnalysis.UniquenessCase.PartTwo.ElevenNine.exists_conj_map_eq_of_isSylowOf hsyl h1
+      rw [mem_normalizer_iff_map, ← hlR]
+      exact mem_normalizer_iff_map.1 (hLR hl)
     have hle : R ≤ CFSG.oddCore X := le_sSup ⟨hRn, hRodd⟩
     rw [hO] at hle
     exact eq_bot_iff.2 hle
@@ -140,7 +144,7 @@ theorem factor_facts {X : Type} [Group X] [Finite X] (hO : CFSG.oddCore X = ⊥)
         rw [normalizer_eq_top_iff.2 (inferInstance : (⊥ : Subgroup X).Normal)]
         exact mem_top g
       · refine ⟨1, mem_inf.2 ⟨one_mem _, one_mem _⟩, ?_⟩
-        rw [map_conj_one, hbot Q hQ, hbot Q' hQ']
+        rw [map_conj_one', hbot Q hQ, hbot Q' hQ']
   · exact good (Or.inr (Or.inl ⟨r, n, ⟨hr⟩, hr2, hq3,
       ⟨e.trans (CFSG.GorensteinWalter.pgl2RingEquiv eK)⟩⟩))
 
@@ -152,7 +156,7 @@ theorem exists_conj_of_hasDihedralSylowTwo {U V : Subgroup Z} (hVU : V ≤ U)
   have : Fact p.Prime := ⟨hp⟩
   have hV2 : IsPGroup 2 V := IsPGroup.of_card (n := 2) (by rw [hV.card_four]; norm_num)
   have hD' := hasDihedralSylowTwo_bar hD
-  have hO : CFSG.oddCore (Bar U) = ⊥ := oddCore_quotient_oddCore_eq_bot U
+  have hO : CFSG.oddCore (Bar U) = ⊥ := ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot U
   set W : Subgroup (Bar U) := bar U V with hWdef
   have hW : IsKleinFour W := isKleinFour_bar hVU hV
   have hbar : ∀ {P : Subgroup Z}, IsMaxInvIn p V U P → IsMaxInvIn p (W ⊔ ⊥) ⊤ (bar U P) := by
@@ -185,7 +189,7 @@ theorem exists_conj_of_hasDihedralSylowTwo {U V : Subgroup Z} (hVU : V ≤ U)
         exact le_top)
       F10
       (fun Q Q' hQ hQ' => ⟨1, mem_inf.2 ⟨one_mem _, one_mem _⟩, by
-        rw [map_conj_one, isMaxInvIn_bot_eq hQ, isMaxInvIn_bot_eq hQ']⟩)
+        rw [map_conj_one', isMaxInvIn_bot_eq hQ, isMaxInvIn_bot_eq hQ']⟩)
       (hbar h₁) (hbar h₂) le_top le_top
     rw [sup_bot_eq] at hy
     exact ⟨y, (mem_inf.1 hy).2, hyP⟩
@@ -196,9 +200,9 @@ theorem exists_conj_of_hasDihedralSylowTwo {U V : Subgroup Z} (hVU : V ≤ U)
       intro P hP
       have hP' := hbar hP
       refine eq_bot_iff.2 fun y hy => (mem_bot).2 ?_
-      exact eq_one_of_mem_of_mem (A := ⊤) (h2.to_subgroup ⊤)
-        (odd_card_of_isPGroup hp hp2 hP'.2.1) (mem_top y) hy
-    exact ⟨1, one_mem _, by rw [map_conj_one, hbot h₁, hbot h₂]⟩
+      exact eq_one_of_mem_of_isPGroup_of_odd (R := ⊤) (h2.to_subgroup ⊤)
+        (ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hP'.2.1) (mem_top y) hy
+    exact ⟨1, one_mem _, by rw [map_conj_one', hbot h₁, hbot h₂]⟩
   ·
     have hL : IsL2PGL2OrA7OrV4 (⊤ : Subgroup (Bar U)) := Or.inl (Or.inl ⟨topEquiv.trans e7⟩)
     exact one inferInstance le_top

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.A4
 public import CFSG.Quasithin.Background.B2FactorizationBridge
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Klein
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -108,9 +109,9 @@ theorem y₁_sq : y₁ * y₁ = 1 := by simpa [pow_two] using K.sq₁ y₁ K.hy�
 
 theorem y₂_sq : y₂ * y₂ = 1 := by simpa [pow_two] using K.sq₂ y₂ K.hy₂
 
-theorem comm₁ : ∀ a ∈ U₁, ∀ b ∈ U₁, a * b = b * a := C5.comm_of_sq_eq_one K.sq₁
+theorem comm₁ : ∀ a ∈ U₁, ∀ b ∈ U₁, a * b = b * a := HardMathSupport.Cooperstein.Coordinator.FFExc.comm_of_exp_two K.sq₁
 
-theorem comm₂ : ∀ a ∈ U₂, ∀ b ∈ U₂, a * b = b * a := C5.comm_of_sq_eq_one K.sq₂
+theorem comm₂ : ∀ a ∈ U₂, ∀ b ∈ U₂, a * b = b * a := HardMathSupport.Cooperstein.Coordinator.FFExc.comm_of_exp_two K.sq₂
 
 theorem lab_mem (i : Fin 5) : klabel y₁ z₁ y₂ z₂ i ∈ U₁ ⊔ U₂ := by
   fin_cases i
@@ -181,7 +182,7 @@ theorem elemAbelian_sup [Finite G] : IsElemAbelian 2 (U₁ ⊔ U₂) :=
   B2F.isElemAbelian_sup_of_commute K.elemAbelian₁ K.elemAbelian₂ K.comm
 
 theorem card_sup [Finite G] : Nat.card ↥(U₁ ⊔ U₂) = 16 := by
-  have := C5.card_sup_mul_card_inf_of_le_normalizer (C5.le_normalizer_of_commute K.comm)
+  have := C5.card_sup_mul_card_inf_of_le_normalizer (shift_le_normalizer_of_comm K.comm)
   rw [K.inf, Subgroup.card_bot, mul_one, K.card₁, K.card₂] at this
   omega
 

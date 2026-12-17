@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -12,42 +13,16 @@ variable {G : Type u} [Group G]
 
 section Conjugation
 
-theorem mem_conj_iff {Q : Subgroup G} {k y : G} :
-    y ∈ Q.map (MulAut.conj k⁻¹).toMonoidHom ↔ k * y * k⁻¹ ∈ Q := by
-  constructor
-  · rintro ⟨q, hq, rfl⟩
-    change k * (k⁻¹ * q * k⁻¹⁻¹) * k⁻¹ ∈ Q
-    have hq' : k * (k⁻¹ * q * k⁻¹⁻¹) * k⁻¹ = q := by group
-    rw [hq']
-    exact hq
-  · intro hy
-    refine ⟨k * y * k⁻¹, hy, ?_⟩
-    change k⁻¹ * (k * y * k⁻¹) * k⁻¹⁻¹ = y
-    simp only [inv_inv, mul_assoc, inv_mul_cancel_left, inv_mul_cancel, mul_one]
-
 theorem conj_mem_conj {Q : Subgroup G} {k q : G} (hq : q ∈ Q) :
     k⁻¹ * q * k ∈ Q.map (MulAut.conj k⁻¹).toMonoidHom := by
-  rw [mem_conj_iff]
+  rw [mem_conjMap]
   have hq' : k * (k⁻¹ * q * k) * k⁻¹ = q := by group
   rw [hq']
   exact hq
 
-theorem map_conj_map_conj (Q : Subgroup G) (h l : G) :
-    (Q.map (MulAut.conj h⁻¹).toMonoidHom).map (MulAut.conj l⁻¹).toMonoidHom =
-      Q.map (MulAut.conj (h * l)⁻¹).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext y
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, mul_inv_rev,
-    inv_inv, mul_assoc]
-
-theorem map_conj_one (Q : Subgroup G) : Q.map (MulAut.conj (1 : G)⁻¹).toMonoidHom = Q := by
-  rw [inv_one, map_one]
-  exact Subgroup.map_id Q
-
 theorem map_conj_inv_map_conj (Q : Subgroup G) (h : G) :
     (Q.map (MulAut.conj h⁻¹).toMonoidHom).map (MulAut.conj h⁻¹⁻¹).toMonoidHom = Q := by
-  rw [map_conj_map_conj, mul_inv_cancel, map_conj_one]
+  rw [conjg_conjg, mul_inv_cancel, conjg_one]
 
 theorem mem_centralizer_conj_iff {Q : Subgroup G} {k g : G} :
     g ∈ Subgroup.centralizer (Q.map (MulAut.conj k⁻¹).toMonoidHom : Set G) ↔
@@ -60,7 +35,7 @@ theorem mem_centralizer_conj_iff {Q : Subgroup G} {k g : G} :
       _ = k * (g * (k⁻¹ * q * k)) * k⁻¹ := by rw [h]
       _ = k * g * k⁻¹ * q := by group
   · intro hg y hy
-    have h := hg (k * y * k⁻¹) (mem_conj_iff.mp hy)
+    have h := hg (k * y * k⁻¹) (mem_conjMap.mp hy)
     calc y * g = k⁻¹ * ((k * y * k⁻¹) * (k * g * k⁻¹)) * k := by group
       _ = k⁻¹ * ((k * g * k⁻¹) * (k * y * k⁻¹)) * k := by rw [h]
       _ = g * y := by group
@@ -77,7 +52,7 @@ theorem mem_center_conj_iff {Q : Subgroup G} {k y : G} :
     y ∈ Q.map (MulAut.conj k⁻¹).toMonoidHom ⊓
         Subgroup.centralizer (Q.map (MulAut.conj k⁻¹).toMonoidHom : Set G) ↔
       k * y * k⁻¹ ∈ Q ⊓ Subgroup.centralizer (Q : Set G) := by
-  rw [Subgroup.mem_inf, Subgroup.mem_inf, mem_conj_iff, mem_centralizer_conj_iff]
+  rw [Subgroup.mem_inf, Subgroup.mem_inf, mem_conjMap, mem_centralizer_conj_iff]
 
 theorem conj_mem_center_conj {Q : Subgroup G} {k y : G}
     (hy : y ∈ Q ⊓ Subgroup.centralizer (Q : Set G)) :
@@ -88,9 +63,6 @@ theorem conj_mem_center_conj {Q : Subgroup G} {k y : G}
   rw [hy']
   exact hy
 
-theorem orderOf_conj (k y : G) : orderOf (k⁻¹ * y * k) = orderOf y := by
-  rw [show k⁻¹ * y * k = (MulAut.conj k⁻¹) y by simp, MulEquiv.orderOf_eq]
-
 theorem conj_isPGroup {p : ℕ} {Q : Subgroup G} (hQ : IsPGroup p Q) (k : G) :
     IsPGroup p (Q.map (MulAut.conj k⁻¹).toMonoidHom) :=
   hQ.map _
@@ -99,10 +71,6 @@ theorem conj_ne_bot {Q : Subgroup G} (hQ : Q ≠ ⊥) (k : G) :
     Q.map (MulAut.conj k⁻¹).toMonoidHom ≠ ⊥ := by
   rw [Ne, Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj k⁻¹).injective]
   exact hQ
-
-theorem conj_le_conj {Q Q₁ : Subgroup G} (h : Q ≤ Q₁) (k : G) :
-    Q.map (MulAut.conj k⁻¹).toMonoidHom ≤ Q₁.map (MulAut.conj k⁻¹).toMonoidHom :=
-  Subgroup.map_mono h
 
 end Conjugation
 
@@ -135,32 +103,6 @@ end Center
 section FourGroup
 
 variable {J J₁ : G}
-
-theorem mem_four_cases (hJ : J * J = 1) (hJ₁ : J₁ * J₁ = 1) (hc : J * J₁ = J₁ * J) {t : G}
-    (ht : t ∈ Subgroup.closure {J, J₁}) : t = 1 ∨ t = J ∨ t = J₁ ∨ t = J * J₁ := by
-  have hJinv : J⁻¹ = J := inv_eq_of_mul_eq_one_right hJ
-  have hJ₁inv : J₁⁻¹ = J₁ := inv_eq_of_mul_eq_one_right hJ₁
-  have hstep : ∀ x ∈ ({J, J₁} : Set G), ∀ y : G,
-      (y = 1 ∨ y = J ∨ y = J₁ ∨ y = J * J₁) →
-        (x * y = 1 ∨ x * y = J ∨ x * y = J₁ ∨ x * y = J * J₁) := by
-    rintro x (rfl | rfl) y (rfl | rfl | rfl | rfl)
-    · exact Or.inr (Or.inl (mul_one _))
-    · exact Or.inl hJ
-    · exact Or.inr (Or.inr (Or.inr rfl))
-    · exact Or.inr (Or.inr (Or.inl (by rw [← mul_assoc, hJ, one_mul])))
-    · exact Or.inr (Or.inr (Or.inl (mul_one _)))
-    · exact Or.inr (Or.inr (Or.inr hc.symm))
-    · exact Or.inl hJ₁
-    · exact Or.inr (Or.inl (by rw [← mul_assoc, ← hc, mul_assoc, hJ₁, mul_one]))
-  induction ht using Subgroup.closure_induction_left with
-  | one => exact Or.inl rfl
-  | mul_left x hx y _ ih => exact hstep x hx y ih
-  | inv_mul_cancel x hx y _ ih =>
-    rcases hx with rfl | rfl
-    · rw [hJinv]
-      exact hstep _ (Set.mem_insert _ _) y ih
-    · rw [hJ₁inv]
-      exact hstep _ (Set.mem_insert_of_mem _ (Set.mem_singleton _)) y ih
 
 end FourGroup
 

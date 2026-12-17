@@ -4,6 +4,10 @@ public import CFSG.Quasithin.H13.NQCatAffineLevi
 public import CFSG.Quasithin.H13.NQCatSubnormalCore
 public import CFSG.Quasithin.H13.NQCatPrimeLinearThreeRankOne
 public import CFSG.Quasithin.H13.LocDblMatrix
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.LinearAlgebra.FiniteDimensional.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_2
 
 public section
 
@@ -212,14 +216,14 @@ theorem prime_linear_three_nonquasisimple_local_actual_affine_production
       prime_linear_three_positive_two_core_actual_rank_one_equality hI hFp hp5 D hD T hB hO2
         htT htZ ht2
     exact hBq ((CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr e).2
-      (isQuasisimple_SL2_of_four h4))
+      (RankThree.Classical.isQuasisimple_SL2 h4))
   let θ₃ : SL3 F →* LinearMap.GeneralLinearGroup F (Fin 3 → F) :=
     (Matrix.GeneralLinearGroup.toLin : GL (Fin 3) F ≃* _).toMonoidHom.comp
       Matrix.SpecialLinearGroup.toGL
   have hθ₃ : Function.Injective θ₃ :=
     Matrix.GeneralLinearGroup.toLin.injective.comp Matrix.SpecialLinearGroup.toGL_injective
   have hV3 : finrank F (Fin 3 → F) = 3 := Module.finrank_fin_fun F
-  have : Finite (LinearMap.GeneralLinearGroup F (Fin 3 → F)) := LocDbl.finite_GL
+  have : Finite (LinearMap.GeneralLinearGroup F (Fin 3 → F)) := finite_GL
   have hOpB : CFSG.pCore p ↥B ≠ ⊥ := by
     intro hbot
     obtain ⟨-, -, -, -, hcomm⟩ := LocDbl.nonquasisimple_Fitting_of_mem_cComp hB hBq
@@ -244,9 +248,9 @@ theorem prime_linear_three_nonquasisimple_local_actual_affine_production
   have hOpM : CFSG.pCore p ↥M ≠ ⊥ := by
     intro hbot
     apply hOpB
-    have h1 := map_pCore_le_pCore_of_isSubnormal' (p := p) hBMs
+    have h1 := LyonsUnitaryFour.map_pCore_le_pCore_of_isSubnormal (p := p) hBMs
     rw [hbot, le_bot_iff, Subgroup.map_eq_bot_iff_of_injective _ (subtype_injective _)] at h1
-    have h2 := CFSG.LieType.SteinbergBR.pCore_map_equiv p
+    have h2 := pCore_map_iso p
       (subgroupOfEquivOfLe (le_sup_left : B ≤ M))
     rw [h1, Subgroup.map_bot] at h2
     exact h2.symm
@@ -263,7 +267,7 @@ theorem prime_linear_three_nonquasisimple_local_actual_affine_production
   set Ut : Subgroup (SL3 F) := (U₀ : Subgroup (Np.comap π)).map (Np.comap π).subtype with hUt
   have hMU : M.comap π ≤ normalizer (Ut : Set (SL3 F)) :=
     ((comap_mono hMN).trans (le_normalizer_comap π)).trans
-      (LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+      (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
   have hUp : IsPGroup p ↥(Ut.map θ₃) := (U₀.isPGroup.map _).map θ₃
   have hUne : Ut.map θ₃ ≠ ⊥ := by
     have hNpne : Np ≠ ⊥ := fun h =>

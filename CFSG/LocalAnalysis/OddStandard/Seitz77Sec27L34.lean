@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Seitz77Sec27L34Core
 public import CFSG.LocalAnalysis.OddStandard.Seitz77Sec27L34Ord3
 public import CFSG.GroupTheory.ABGLocalTools.Constraint
+import Certificates.Kernel.PermCent.KG5124Glue
 
 public section
 
@@ -76,7 +77,7 @@ theorem notL34
   have hinv2 : ∀ x y : ↥(layer N), x * x = 1 → y * y = 1 → x ≠ 1 → y ≠ 1 →
       ∃ g : ↥(layer N), g * x * g⁻¹ = y := by
     have key : ∀ z : ↥(layer N), z * z = 1 → z ≠ 1 →
-        ∃ g : ↥(layer N), e (g * e.symm ⟨L34.x0, L34.x0_mem⟩ * g⁻¹) = e z := by
+        ∃ g : ↥(layer N), e (g * e.symm ⟨L34.x0, Certificates.Kernel.PkCV.KGrp.K5124.x0_mem'⟩ * g⁻¹) = e z := by
       intro z hz hz1
       have hz2 : ((e z : L34.QP.originalSubgroup) : Equiv.Perm (Fin 42)) ^ 2 = 1 := by
         have := congrArg (fun a => ((e a : L34.QP.originalSubgroup) : Equiv.Perm (Fin 42))) hz
@@ -86,7 +87,7 @@ theorem notL34
         apply hz1
         apply e.injective
         exact Subtype.ext (by simpa using h1)
-      obtain ⟨g, hg, hgz⟩ := L34.one_class_P _ (e z).2 hz2 hz1'
+      obtain ⟨g, hg, hgz⟩ := Certificates.Kernel.PkCV.KGrp.K5124.one_class' _ (e z).2 hz2 hz1'
       refine ⟨e.symm ⟨g, hg⟩, ?_⟩
       apply Subtype.ext
       simpa using hgz
@@ -94,8 +95,8 @@ theorem notL34
     obtain ⟨g₁, h₁⟩ := key x hx hx1
     obtain ⟨g₂, h₂⟩ := key y hy hy1
     refine ⟨g₂ * g₁⁻¹, ?_⟩
-    have h1 : g₁ * e.symm ⟨L34.x0, L34.x0_mem⟩ * g₁⁻¹ = x := e.injective h₁
-    have h2 : g₂ * e.symm ⟨L34.x0, L34.x0_mem⟩ * g₂⁻¹ = y := e.injective h₂
+    have h1 : g₁ * e.symm ⟨L34.x0, Certificates.Kernel.PkCV.KGrp.K5124.x0_mem'⟩ * g₁⁻¹ = x := e.injective h₁
+    have h2 : g₂ * e.symm ⟨L34.x0, Certificates.Kernel.PkCV.KGrp.K5124.x0_mem'⟩ * g₂⁻¹ = y := e.injective h₂
     rw [← h2, ← h1]
     group
   have hinv3 : ∀ x y : ↥(layer N), orderOf x = 3 → orderOf y = 3 →
@@ -129,7 +130,7 @@ theorem notL34
       intro a b hab
       have := congrArg (fun y => ((y : ↥(oddCore H)) : H)) hab
       exact Subtype.ext (Subtype.ext this)
-    exact Odd.of_dvd_nat (CFSG.ABGLocalTools.odd_card_oddCore (H := H))
+    exact Odd.of_dvd_nat (GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := H))
       (Subgroup.card_dvd_of_injective f hf)
   have hXK' : ∀ x : K, x ∈ Xh.subgroupOf K ↔ (x : H) ∈ Xh := fun x => Subgroup.mem_subgroupOf
   have eXh1 : ↥(Xh.subgroupOf K) ≃* ↥Xh := Subgroup.subgroupOfEquivOfLe hXK

@@ -2,6 +2,12 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.G2SylDefs
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -69,20 +75,10 @@ theorem mem_zpowers_sup_iff {a b : G} (hab : Commute a b) {x : G} :
   · rintro ⟨i, j, rfl⟩
     exact mul_mem_sup (zpow_mem (mem_zpowers a) i) (zpow_mem (mem_zpowers b) j)
 
-theorem pow_odd_of_mul_self_eq_one {x : G} (hx : x * x = 1) {s : ℕ} (hs : Odd s) :
-    x ^ s = x := by
-  obtain ⟨r, rfl⟩ := hs
-  rw [pow_succ, pow_mul, sq, hx, one_pow, one_mul]
-
 theorem pow_eq_one_of_mul_self_eq_one {x : G} (hx : x * x = 1) {k : ℕ} (hk : Even k) :
     x ^ k = 1 := by
   obtain ⟨j, rfl⟩ := hk
   rw [← two_mul, pow_mul, sq, hx, one_pow]
-
-theorem mul_self_eq_one_of_mem_zpowers {z x : G} (hz : z * z = 1) (hx : x ∈ zpowers z) :
-    x * x = 1 := by
-  obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hx
-  rw [← zpow_add, ← two_mul, zpow_mul, zpow_two, hz, one_zpow]
 
 theorem pow_mul_of_mul_eq {h w e : G} (hhe : Commute h e) (hw : h * w = e * w * h) (k : ℕ) :
     h ^ k * w = e ^ k * w * h ^ k := by
@@ -97,19 +93,6 @@ theorem pow_mul_of_mul_eq {h w e : G} (hhe : Commute h e) (hw : h * w = e * w * 
       _ = e ^ k * (h * w) * h ^ k := by simp only [mul_assoc]
       _ = e ^ k * (e * w * h) * h ^ k := by rw [hw]
       _ = e ^ (k + 1) * w * h ^ (k + 1) := by rw [pow_succ, pow_succ']; simp only [mul_assoc]
-
-theorem inv_conj_of_conj {w c : G} (h : w * c * w⁻¹ = c⁻¹) : w⁻¹ * c * w = c⁻¹ := by
-  have h2 : c = w⁻¹ * c⁻¹ * w := by
-    calc c = w⁻¹ * (w * c * w⁻¹) * w := by group
-      _ = w⁻¹ * c⁻¹ * w := by rw [h]
-  calc w⁻¹ * c * w = (w⁻¹ * c⁻¹ * w)⁻¹ := by group
-    _ = c⁻¹ := by rw [← h2]
-
-theorem inv_conj_pow {w c : G} (h : w⁻¹ * c * w = c⁻¹) (s : ℕ) :
-    w⁻¹ * c ^ s * w = (c ^ s)⁻¹ := by
-  have := conj_pow (a := w⁻¹) (b := c) (i := s)
-  rw [inv_inv] at this
-  rw [← this, h, inv_pow]
 
 theorem not_commute_of_conj {w c : G} (hw : w * c * w⁻¹ = c⁻¹) (hc : c * c ≠ 1) :
     ¬ (c * w = w * c) := by
@@ -145,13 +128,6 @@ theorem ty_aux {w₁ w₂ P z : G} (hz : z * z = 1) (hw₁z : w₁ * z = z * w�
       _ = z * w₂ * P := by rw [hw₁]
       _ = P * w₂ := hP₂.symm
 
-theorem zpow_eq_one_or_self {t : G} (ht : t * t = 1) (i : ℤ) : t ^ i = 1 ∨ t ^ i = t := by
-  rcases Int.even_or_odd' i with ⟨r, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, ht, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, zpow_two, ht, one_zpow, one_mul]
-
 theorem comm_of_comm_mul_right {c a P : G} (hP : c * P = P * c)
     (h : c * (a * P) = (a * P) * c) : c * a = a * c := by
   apply mul_right_cancel (b := P)
@@ -170,12 +146,6 @@ theorem comm_of_comm_mul_left {c P a : G} (hP : c * P = P * c)
     _ = (P * a) * c := h
     _ = P * (a * c) := by rw [mul_assoc]
 
-theorem conj_mul_of_sq {y a b : G} (hy : y * y = 1) :
-    y * (a * b) * y = (y * a * y) * (y * b * y) := by
-  calc y * (a * b) * y = y * a * 1 * b * y := by simp only [mul_one, mul_assoc]
-    _ = y * a * (y * y) * b * y := by rw [hy]
-    _ = (y * a * y) * (y * b * y) := by simp only [mul_assoc]
-
 theorem conj_inv_of_sq {y a : G} (hy : y * y = 1) : y * a⁻¹ * y = (y * a * y)⁻¹ := by
   have hy' : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
   calc y * a⁻¹ * y = y⁻¹ * a⁻¹ * y⁻¹ := by rw [hy']
@@ -187,11 +157,6 @@ theorem conj_zpow_inv {y c : G} (hy : y * y = 1) (hc : y * c * y = c⁻¹) (i : 
   have := conj_zpow (a := y) (b := c) (i := i)
   rw [hy'] at this
   rw [← this, hc, inv_zpow]
-
-theorem conj_pow_inv {y c : G} (hy : y * y = 1) (hc : y * c * y = c⁻¹) (s : ℕ) :
-    y * c ^ s * y = (c ^ s)⁻¹ := by
-  have := conj_zpow_inv hy hc (s : ℤ)
-  simpa using this
 
 theorem h_y_aux {h w₁ w₂ e₁ e₂ : G} (hh : h * h = e₁ * e₂) (h₁ : h * w₁ = e₁ * w₁ * h)
     (h₂ : h * w₂ = e₂ * w₂ * h) (he : w₁ * e₂ = e₂ * w₁) :
@@ -306,7 +271,7 @@ theorem h_pow_k_ne_one (H : QPData n s₁ s₂ c₁ c₂ w₁ w₂ h) : h ^ 2 ^ 
         eq_inv_of_mul_eq_one_left (hh ▸ h1)
       rw [this]
       exact inv_mem (pow_mem (pow_mem (mem_zpowers c₂) _) _)
-  have hsq := mul_self_eq_one_of_mem_zpowers H.z_mul_z hmem
+  have hsq := Semidihedral.AllPrime.qdloc_sq_of_mem_zpowers H.z_mul_z hmem
   rw [← pow_add, ← hkj, H.e₁_pow_k] at hsq
   exact H.z_ne_one hsq
 
@@ -333,7 +298,7 @@ theorem h_w₂' (H : QPData n s₁ s₂ c₁ c₂ w₁ w₂ h) : h * w₂ = c₂
   mul_inv_eq_iff_eq_mul.mp H.h_w₂
 
 theorem w₁_conj' (H : QPData n s₁ s₂ c₁ c₂ w₁ w₂ h) : w₁⁻¹ * c₁ * w₁ = c₁⁻¹ :=
-  inv_conj_of_conj H.w₁_conj
+  conj_inv_of_inv H.w₁_conj
 
 theorem hk_w₁ (H : QPData n s₁ s₂ c₁ c₂ w₁ w₂ h) :
     h ^ 2 ^ (n - 1) * w₁ = c₁ ^ 2 ^ (n - 1) * w₁ * h ^ 2 ^ (n - 1) := by
@@ -430,7 +395,7 @@ theorem zpow_h_eq_one_of_mem (H : QPData n s₁ s₂ c₁ c₂ w₁ w₂ h) {l :
       exact mul_mem (inv_mem (zpow_mem (pow_mem (mem_zpowers c₁) s₁) r))
         (zpow_mem (mem_zpowers c₁) m)
     have hmem2 : (c₂ ^ s₂) ^ r ∈ zpowers c₂ := zpow_mem (pow_mem (mem_zpowers c₂) s₂) r
-    have h4 := mul_self_eq_one_of_mem_zpowers H.z_mul_z (H.inter (mem_inf.mpr ⟨hmem1, hmem2⟩))
+    have h4 := Semidihedral.AllPrime.qdloc_sq_of_mem_zpowers H.z_mul_z (H.inter (mem_inf.mpr ⟨hmem1, hmem2⟩))
     rw [← zpow_add, ← orderOf_dvd_iff_zpow_eq_one, H.orderOf_e₂] at h4
     rw [← orderOf_dvd_iff_zpow_eq_one, H.orderOf_h, two_mul]
     exact h4
@@ -483,7 +448,7 @@ theorem y_inv (H : QPData n s₁ s₂ c₁ c₂ w₁ w₂ h) :
   unfold qpA at hx
   rw [H.at_eq] at hx
   obtain ⟨i, j, rfl⟩ := (mem_zpowers_sup_iff H.commute_h_at).mp hx
-  have hye : qpY w₁ w₂ * c₁ ^ s₁ * qpY w₁ w₂ = (c₁ ^ s₁)⁻¹ := conj_pow_inv H.y_sq H.y_c₁ s₁
+  have hye : qpY w₁ w₂ * c₁ ^ s₁ * qpY w₁ w₂ = (c₁ ^ s₁)⁻¹ := conj_pow_of_inv H.y_sq H.y_c₁ s₁
   have hyei : qpY w₁ w₂ * (c₁ ^ s₁)⁻¹ * qpY w₁ w₂ = c₁ ^ s₁ := by
     rw [conj_inv_of_sq H.y_sq, hye, inv_inv]
   have hyu : qpY w₁ w₂ * ((c₁ ^ s₁)⁻¹ * h) * qpY w₁ w₂ = ((c₁ ^ s₁)⁻¹ * h)⁻¹ := by
@@ -549,8 +514,8 @@ theorem A_inf_bot (H : QPData n s₁ s₂ c₁ c₂ w₁ w₂ h) :
   have hc₂ : c₂ * x = x * c₂ := hcen c₂ (by simp)
   obtain ⟨i, j, rfl⟩ := (mem_zpowers_sup_iff H.commute_t_y).mp hxV
   rw [Subgroup.mem_bot]
-  rcases zpow_eq_one_or_self H.t_sq i with hi | hi <;>
-    rcases zpow_eq_one_or_self H.y_sq j with hj | hj
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq H.t_sq i with hi | hi <;>
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq H.y_sq j with hj | hj
   · rw [hi, hj, one_mul]
   · exfalso
     rw [hi, hj, one_mul] at hc₁

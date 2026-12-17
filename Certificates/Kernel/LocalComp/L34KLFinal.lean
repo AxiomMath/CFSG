@@ -7,10 +7,12 @@ public import CFSG.Certificates.Kernel.L34KLWSound
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourActionData
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourGroupSpec
 public import Certificates.Data.CFSGNative.PSL3Four.Certificate
-public import CFSG.RankThree.PartTwo.Sec21.FF79ThmAKL34SpecBase
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.L34KSnd.Tab
 import CFSG.LocalAnalysis.ComponentClassification.PSL3FourL34Check
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
 
 public section
 
@@ -21,20 +23,7 @@ namespace CertificateChecks.KernelLC.L34KL
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KS.Raw CFSG.KC.BfsPin CFSG.KC.L34K CFSG.KC.L34Norm
 open CFSG.KC.L34KLW CFSG.KC.L34KSnd CertificateChecks.KernelLC.L34Cert CFSG.PSL3Four.Native
 open CFSG.ComponentClassification.PSL3Four CFSG.PSL3Four
-open CFSG.RankThree.PartTwo.Sec21.FF79.KL34 (mem_closure_pair_pow pow_eq_pow_mod_three)
 open CFSG.KLie.CT (andB orB notB)
-
-theorem canonS {j : Nat} (hj : j < 20160) : canonK 42 6 (mask 6) (42 * 6) (L34S.T j) = true :=
-  pinS.canon j hj
-
-theorem S_mem {j : Nat} (hj : j < 20160) : ∃ g ∈ S, TabRep (unpack 42 6 (L34S.T j)) g := by
-  have hE : Enumerates S (pts 42 6 20160 L34S.T).toList := by
-    have h := enumerates_S
-    rwa [enumS, hS.1] at h
-  obtain ⟨g, hg, r⟩ := hE.sound _ (getElem!_mem (by rw [size_pts]; exact hj))
-  have e : (pts 42 6 20160 L34S.T)[j]! = unpack 42 6 (L34S.T j) := pts_get hj
-  rw [e] at r
-  exact ⟨g, hg, r⟩
 
 theorem e9_get {k : Nat} (hk : k < 9) :
     (e9T ())[k]! = comp 42 (powTab 42 a₀T (k / 3)) (powTab 42 b₀T (k % 3)) := by
@@ -44,16 +33,16 @@ theorem e9_get {k : Nat} (hk : k < 9) :
 theorem a₀_facts : ∃ a ∈ S, ∃ b ∈ S, TabRep a₀T a ∧ TabRep b₀T b ∧ a ^ 3 = 1 ∧ b ^ 3 = 1 ∧
     a * b = b * a ∧
     ∀ k < 9, ∀ k' < 9, a ^ (k / 3) * b ^ (k % 3) = a ^ (k' / 3) * b ^ (k' % 3) → k = k' := by
-  obtain ⟨hA1, hA2⟩ := andB_iff.1 kA
-  obtain ⟨hl0, hl1⟩ := andB_iff.1 hA1
-  obtain ⟨he0, he1⟩ := andB_iff.1 hA2
-  obtain ⟨a, haS, ra⟩ := S_mem (Nat.blt_eq.mp hl0)
-  obtain ⟨b, hbS, rb⟩ := S_mem (Nat.blt_eq.mp hl1)
+  obtain ⟨hA1, hA2⟩ := CFSG.KC.SortTree.andB_true_iff.1 kA
+  obtain ⟨hl0, hl1⟩ := CFSG.KC.SortTree.andB_true_iff.1 hA1
+  obtain ⟨he0, he1⟩ := CFSG.KC.SortTree.andB_true_iff.1 hA2
+  obtain ⟨a, haS, ra⟩ := L34Gr.S_rep (Nat.blt_eq.mp hl0)
+  obtain ⟨b, hbS, rb⟩ := L34Gr.S_rep (Nat.blt_eq.mp hl1)
   rw [Nat.eq_of_beq_eq_true he0, L34N.K_tabs.1] at ra
   rw [Nat.eq_of_beq_eq_true he1, L34N.K_tabs.2.1] at rb
-  obtain ⟨h1, h2⟩ := andB_iff.1 kAB
-  obtain ⟨h3a, h3b⟩ := andB_iff.1 h1
-  obtain ⟨hc, hd⟩ := andB_iff.1 h2
+  obtain ⟨h1, h2⟩ := CFSG.KC.SortTree.andB_true_iff.1 kAB
+  obtain ⟨h3a, h3b⟩ := CFSG.KC.SortTree.andB_true_iff.1 h1
+  obtain ⟨hc, hd⟩ := CFSG.KC.SortTree.andB_true_iff.1 h2
   have c0 := L34N.canonK' (j := 0) (by decide)
   have c1 := L34N.canonK' (j := 1) (by decide)
   have ha3 := ((o3Pt_iff c0).1 h3a).2
@@ -74,9 +63,9 @@ theorem a₀_facts : ∃ a ∈ S, ∃ b ∈ S, TabRep a₀T a ∧ TabRep b₀T b
     rw [← L34N.K_tabs.2.2.2 k hk, ← L34N.K_tabs.2.2.2 k' hk'] at e
     have e' := unpack_inj' (L34N.canonAP hk) (L34N.canonAP hk') e
     have hkk := CFSG.KS.Raw.Orb.allN_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 hd k hk) k' hk'
-    rcases orB_iff.1 hkk with h | h
+    rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 hkk with h | h
     · exact Nat.eq_of_beq_eq_true h
-    · rw [notB_iff, e', Nat.beq_refl] at h
+    · rw [CFSG.KC.U45.notB45, e', Nat.beq_refl] at h
       exact Bool.noConfusion h
 
 theorem A₀_spec {a b : Equiv.Perm (Fin 42)} (ha3 : a ^ 3 = 1) (hb3 : b ^ 3 = 1)
@@ -86,11 +75,11 @@ theorem A₀_spec {a b : Equiv.Perm (Fin 42)} (ha3 : a ^ 3 = 1) (hb3 : b ^ 3 = 1
       ∀ x ∈ Subgroup.closure {a, b}, ∃ k < 9, x = a ^ (k / 3) * b ^ (k % 3) := by
   have hform : ∀ x ∈ Subgroup.closure {a, b}, ∃ k < 9, x = a ^ (k / 3) * b ^ (k % 3) := by
     intro x hx
-    obtain ⟨i, j, rfl⟩ := mem_closure_pair_pow hab ha3 hb3 hx
+    obtain ⟨i, j, rfl⟩ := CFSG.mem_closure_pair_pow hab ha3 hb3 hx
     refine ⟨3 * (i % 3) + j % 3, by omega, ?_⟩
     have e1 : (3 * (i % 3) + j % 3) / 3 = i % 3 := by omega
     have e2 : (3 * (i % 3) + j % 3) % 3 = j % 3 := by omega
-    rw [e1, e2, ← pow_eq_pow_mod_three ha3, ← pow_eq_pow_mod_three hb3]
+    rw [e1, e2, ← CFSG.pow_mod_three ha3, ← CFSG.pow_mod_three hb3]
   refine ⟨?_, hform⟩
   have haA : a ∈ Subgroup.closure {a, b} := Subgroup.subset_closure (Or.inl rfl)
   have hbA : b ∈ Subgroup.closure {a, b} := Subgroup.subset_closure (Or.inr rfl)
@@ -134,7 +123,7 @@ theorem kW_at {q : Nat} (hq : q < 7755) :
       (fun j => L34S.T (QS j)) (fun j => L34S.T (TS j)) q (L34N.J q) = true := by
   have h := kW
   unfold wit at h
-  rw [strictB_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   exact CFSG.KS.Raw.Orb.allN_iff.1 h q hq
 
 theorem listed_of {a b x : Equiv.Perm (Fin 42)} (ra : TabRep a₀T a) (rb : TabRep b₀T b)
@@ -205,16 +194,16 @@ theorem q_of {a b x y : Equiv.Perm (Fin 42)} {Xp Yp : Nat} (ra : TabRep a₀T a)
     (∀ c ∈ Subgroup.closure {a, b}, y * c * y⁻¹ ∈ Subgroup.closure {a, b}) ∧ y ^ 4 = 1 ∧
       y ^ 2 ≠ 1 ∧ x * y ^ 2 = y ^ 2 * x := by
   unfold q4Pt at h
-  obtain ⟨h1, h2⟩ := andB_iff.1 h
-  obtain ⟨hia, hib⟩ := andB_iff.1 h1
-  obtain ⟨h3, hc⟩ := andB_iff.1 h2
-  obtain ⟨h4, hn2⟩ := andB_iff.1 h3
+  obtain ⟨h1, h2⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨hia, hib⟩ := CFSG.KC.SortTree.andB_true_iff.1 h1
+  obtain ⟨h3, hc⟩ := CFSG.KC.SortTree.andB_true_iff.1 h2
+  obtain ⟨h4, hn2⟩ := CFSG.KC.SortTree.andB_true_iff.1 h3
   refine ⟨norm_of ra rb hrepE hY ry hia hib, ?_, fun e => ?_, ?_⟩
   · have e := ((ry.comp (ry.comp (ry.comp ry))).eq_iff TabRep.idTab).1 ((o4Pt_iff hY).1 h4)
     rw [← e, pow_succ', pow_succ', pow_two]
   · have e' : invPt 42 6 Yp = true := (invPt_iff hY).2
       (((ry.comp ry).eq_iff TabRep.idTab).2 (by rw [← sq]; exact e))
-    rw [notB_iff, e'] at hn2
+    rw [CFSG.KC.U45.notB45, e'] at hn2
     exact Bool.noConfusion hn2
   · have e := ((rx.comp (ry.comp ry)).eq_iff (ry.comp (ry.comp rx))).1 ((comm2Pt_iff hX hY).1 hc)
     rw [sq, e, ← mul_assoc]
@@ -227,10 +216,10 @@ theorem tau_of {a b x t : Equiv.Perm (Fin 42)} {Xp Tp : Nat} (ra : TabRep a₀T 
     (h : tauPt 42 6 (pidn 42 6) (L34N.K 0) (L34N.K 1) Xp Tp = true) :
     t ^ 2 = 1 ∧ t ≠ 1 ∧ (∀ c ∈ Subgroup.closure {a, b}, t * c * t⁻¹ = c⁻¹) ∧ x * t = t * x := by
   unfold tauPt at h
-  obtain ⟨h1, h2⟩ := andB_iff.1 h
-  obtain ⟨hi2, hne⟩ := andB_iff.1 h1
-  obtain ⟨h3, hc⟩ := andB_iff.1 h2
-  obtain ⟨hta, htb⟩ := andB_iff.1 h3
+  obtain ⟨h1, h2⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+  obtain ⟨hi2, hne⟩ := CFSG.KC.SortTree.andB_true_iff.1 h1
+  obtain ⟨h3, hc⟩ := CFSG.KC.SortTree.andB_true_iff.1 h2
+  obtain ⟨hta, htb⟩ := CFSG.KC.SortTree.andB_true_iff.1 h3
   have inv1 : ∀ {g : Equiv.Perm (Fin 42)} {gT : Tab} {i : Nat}, TabRep gT g → g ^ 3 = 1 →
       unpack 42 6 (L34N.K i) = gT → canonK 42 6 (mask 6) (42 * 6) (L34N.K i) = true →
       invAPt 42 6 Tp (L34N.K i) = true → t * g * t⁻¹ = g⁻¹ := by
@@ -247,7 +236,7 @@ theorem tau_of {a b x t : Equiv.Perm (Fin 42)} {Xp Tp : Nat} (ra : TabRep a₀T 
   · rw [sq]
     exact ((rt.comp rt).eq_iff TabRep.idTab).1 ((invPt_iff hT).1 hi2)
   · have e' := (unpack_eq_idTab_iff hT).1 ((rt.eq_iff TabRep.idTab).2 e)
-    rw [notB_iff, e', Nat.beq_refl] at hne
+    rw [CFSG.KC.U45.notB45, e', Nat.beq_refl] at hne
     exact Bool.noConfusion hne
   · obtain ⟨k, -, rfl⟩ := hform c hc
     have e1 : t * a ^ (k / 3) * t⁻¹ = (a ^ (k / 3))⁻¹ := by rw [← conj_pow, h1a, inv_pow]
@@ -259,10 +248,6 @@ theorem tau_of {a b x t : Equiv.Perm (Fin 42)} {Xp Tp : Nat} (ra : TabRep a₀T 
       _ = (b ^ (k % 3) * a ^ (k / 3))⁻¹ := by rw [mul_inv_rev]
       _ = (a ^ (k / 3) * b ^ (k % 3))⁻¹ := by rw [hcm.eq]
   · exact ((rx.comp rt).eq_iff (rt.comp rx)).1 ((commPt_iff hX hT).1 hc)
-
-theorem rep_one : TabRep (unpack 42 6 (pidn 42 6)) (1 : Equiv.Perm (Fin 42)) := by
-  rw [← idTab_unpack' (canon_sz c0)]
-  exact TabRep.idTab
 
 theorem canon_one : canonK 42 6 (mask 6) (42 * 6) (pidn 42 6) = true := canon_pidn (canon_sz c0)
 
@@ -279,9 +264,9 @@ theorem wit_of {a b x : Equiv.Perm (Fin 42)} (ra : TabRep a₀T a) (rb : TabRep 
   by_cases hx1 : x = 1
   · subst hx1
     have h := kOne
-    rw [strictB_eq] at h
-    obtain ⟨h1, h2⟩ := andB_iff.1 h
-    exact ⟨pidn 42 6, 0, by decide, canon_one, rep_one, h1, h2⟩
+    rw [CFSG.KS.PF.strictB_eqP] at h
+    obtain ⟨h1, h2⟩ := CFSG.KC.SortTree.andB_true_iff.1 h
+    exact ⟨pidn 42 6, 0, by decide, canon_one, C589102.rep_id, h1, h2⟩
   · obtain ⟨q, hq, rx, hqo, hq3⟩ := listed_of ra rb hrepE hform hxR hx3 hx1 hxn hx60
     obtain ⟨-, h⟩ := klEnt_spec (kW_at hq) hqo
     obtain ⟨j, hj, -, h1, h2⟩ := h hq3
@@ -327,16 +312,16 @@ theorem facts799525 :
       rw [o4Pt_iff cT]
       exact ((ht.comp (ht.comp (ht.comp ht))).eq_iff TabRep.idTab).2 (by rw [← hx4, pow_succ', pow_succ', pow_two])
     rw [hca, hcb, h4] at h
-    rcases orB_iff.1 h with h' | h'
+    rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 h with h' | h'
     · exact absurd h' (by decide)
     · rw [sq]
       exact ((ht.comp ht).eq_iff TabRep.idTab).1 ((invPt_iff cT).1 h')
   · intro x hxR hx3 hxn hx60
     obtain ⟨Xp, j, hj, hX, rx, h1, -⟩ := wit_of ra rb hrepE hform hxR hx3 hxn hx60
-    obtain ⟨hb1, -⟩ := andB_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 kWB j hj)
+    obtain ⟨hb1, -⟩ := CFSG.KC.SortTree.andB_true_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 kWB j hj)
     have hjS := Nat.blt_eq.mp hb1
-    obtain ⟨y, hyS, ry⟩ := S_mem hjS
-    exact ⟨y, hyS, q_of ra rb hrepE hX (canonS hjS) rx ry h1⟩
+    obtain ⟨y, hyS, ry⟩ := L34Gr.S_rep hjS
+    exact ⟨y, hyS, q_of ra rb hrepE hX (L34F946.canonS hjS) rx ry h1⟩
 
 theorem facts799526 :
     ∃ A₀ : Subgroup (Equiv.Perm (Fin 42)), A₀ ≤ S ∧ Nat.card A₀ = 9 ∧
@@ -359,10 +344,10 @@ theorem facts799526 :
     exacts [haS, hbS]
   · intro x hxR hx3 hxn hx60
     obtain ⟨Xp, j, hj, hX, rx, -, h2⟩ := wit_of ra rb hrepE hform hxR hx3 hxn hx60
-    obtain ⟨-, hb2⟩ := andB_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 kWB j hj)
+    obtain ⟨-, hb2⟩ := CFSG.KC.SortTree.andB_true_iff.1 (CFSG.KS.Raw.Orb.allN_iff.1 kWB j hj)
     have hjS := Nat.blt_eq.mp hb2
-    obtain ⟨t, htS, rt⟩ := S_mem hjS
-    exact ⟨t, htS, tau_of ra rb ha3 hb3 hab hform hX (canonS hjS) rx rt h2⟩
+    obtain ⟨t, htS, rt⟩ := L34Gr.S_rep hjS
+    exact ⟨t, htS, tau_of ra rb ha3 hb3 hab hform hX (L34F946.canonS hjS) rx rt h2⟩
   · intro x hxR hxS hx3 hx60
     have hx1 : x ≠ 1 := fun e => hxS (e ▸ S.one_mem)
     rcases L34N3.card_centS_of_order3 hxR hx3 hx1 with ⟨-, h⟩ | ⟨-, h⟩ | ⟨-, h⟩

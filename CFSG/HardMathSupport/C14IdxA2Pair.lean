@@ -46,7 +46,6 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessEven
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessOdd
 public import CFSG.RankThree.PartOne.KC.UnitaryHigherCrossPrimeTorus
 public import CFSG.RankThree.PartOne.KC.UnitaryPlaneEndpoints
-public import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.RankThree.PartOne.KE.E7FiveBlock
 public import CFSG.RankThree.PartOne.KE.SLnShape
 public import CFSG.RankThree.PartOne.KE.StabGeneral
@@ -58,11 +57,8 @@ public import CFSG.RankThree.PartOne.S11d.OutLinear
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.JRFacts
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 
 public section
 
@@ -390,8 +386,8 @@ theorem rootDiagUnit_coordTuple_mem_closure_of_a2Pair
     rw [h0, h1,
       CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSGen.map_HSL_units,
       CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSGen.map_HSL_units,
-      map_pow, hbK, CFSG.HardMathSupport.Timmesfeld.CrossChar.rootSL2_HSL_eq hα,
-      CFSG.HardMathSupport.Timmesfeld.CrossChar.rootSL2_HSL_eq hβ]
+      map_pow, hbK, StandardType.LangRat.j4e_rootSL2_HSL_eq_rootDiagUnit hα,
+      StandardType.LangRat.j4e_rootSL2_HSL_eq_rootDiagUnit hβ]
     exact rootDiagUnit_mul_tuples e hαβ c hcβ
   rw [← hdiag]
   exact hD ⟨diagGL K 3 (fun a : Fin 3 =>

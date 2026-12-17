@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -87,14 +88,6 @@ private lemma y6_no_pow_eq_pow_mul_t (hu : orderOf u = 4) (_ht : orderOf t = 2)
   rw [hu] at hdvd
   have hle : 4 ≤ 2 := Nat.le_of_dvd (by omega : 0 < 2) hdvd
   omega
-
-private lemma y6_map_zpowers_le {g w : G} (h : g * w * g⁻¹ ∈ zpowers w) :
-    (zpowers w).map (MulAut.conj g) ≤ zpowers w := by
-  rw [Subgroup.zpowers_eq_closure, MonoidHom.map_closure, Subgroup.closure_le]
-  rintro y ⟨z, hz, rfl⟩
-  rw [Set.mem_singleton_iff] at hz
-  rw [hz]
-  simpa [MulAut.conj_apply, Subgroup.zpowers_eq_closure] using h
 
 theorem y6_d8_elems (hu : orderOf u = 4) (ht : orderOf t = 2) (hinv : t * u * t⁻¹ = u⁻¹) :
     ∀ c ∈ (closure ({u, t} : Set G) : Subgroup G), ∃ i : ℕ, c = u ^ i ∨ c = u ^ i * t := by
@@ -251,9 +244,9 @@ theorem y6_d8_norm (hu : orderOf u = 4) (ht : orderOf t = 2) (hinv : t * u * t�
     rcases y6_d8_ord4 hu ht hinv (x⁻¹ * u * x) hxinv_u hxinv_u4 with h | h
     · rw [h]; exact Subgroup.mem_zpowers u
     · rw [h]; exact Subgroup.inv_mem _ (Subgroup.mem_zpowers u)
-  have hmap : (zpowers u).map (MulAut.conj x) ≤ zpowers u := y6_map_zpowers_le hmem
+  have hmap : (zpowers u).map (MulAut.conj x) ≤ zpowers u := map_conj_zpowers_le hmem
   have hmap_inv : (zpowers u).map (MulAut.conj x⁻¹) ≤ zpowers u := by
-    apply y6_map_zpowers_le
+    apply map_conj_zpowers_le
     simpa using hxinv_mem
   rw [Subgroup.mem_set_normalizer_iff]
   intro y

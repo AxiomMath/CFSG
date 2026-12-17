@@ -243,7 +243,7 @@ theorem fkFrame_exists_of_basis (hR : R.Nondegenerate)
     obtain ⟨K, hK, rfl⟩ := he
     have hKne : K ≠ ∅ := by intro h0; apply he1; rw [h0, PFrame.signChange_empty]
     have hK2 : K.card = 2 := by
-      have hpos : 0 < K.card := Finset.card_pos.mpr (Finset.nonempty_iff_ne_empty.mpr hKne)
+      have hpos : 0 < K.card := Finset.card_pos.mpr (Finset.ne_empty_iff_nonempty.mp hKne)
       have hle : K.card ≤ 3 := by simpa using Finset.card_le_univ (s := K)
       rcases hK with ⟨m, hm⟩; omega
     have hconj : c * fr.signChange K * c⁻¹ = fr.signChange (K.map σe.toEmbedding) :=

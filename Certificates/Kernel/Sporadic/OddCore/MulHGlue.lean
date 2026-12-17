@@ -80,7 +80,7 @@ theorem invOK_unpack {n w p r : Nat} (hp : canonK n w (mask w) (n * w) p = true)
 theorem wfoldK_cons (n w m : Nat) (S : Nat → Nat) (l : Nat) (rest : List Nat) (acc : Nat) :
     wfoldK n w m S (l :: rest) acc = wfoldK n w m S rest (pcomp n w m acc (S l)) := by
   change strictN (pcomp n w m acc (S l)) (wfoldK n w m S rest) = _
-  rw [CFSG.KS.PEnum.strictN_app']
+  rw [QMdlK.strictN_q]
 
 theorem foldl_unpack {n w : Nat} {gs : List Table} {S : Nat → Nat} :
     ∀ (wd : List Nat) (acc : Nat), canonK n w (mask w) (n * w) acc = true →
@@ -215,11 +215,6 @@ theorem countP_hRec {n w cnt hi : Nat} {T PL : Nat → Nat} {p : Table → Bool}
   apply List.countP_congr
   intro i _
   simp only [Function.comp, hq i.val i.isLt]
-
-theorem bothK_lt {k j : Nat} {G GI : Nat → Nat} (h : j < k) : bothK k G GI j = G j := by
-  have hb : Nat.blt j k = true := Eq.mpr Nat.blt_eq h
-  unfold bothK
-  rw [hb]
 
 theorem bothK_ge {k j : Nat} {G GI : Nat → Nat} (h : k ≤ j) : bothK k G GI j = GI (j - k) := by
   have hb : Nat.blt j k = false := by

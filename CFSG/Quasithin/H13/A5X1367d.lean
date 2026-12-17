@@ -57,7 +57,7 @@ theorem Uv_le_Tv (h1222 : Stmt12_2_2)
   have hsyl := S.isSylowTwoOf_Tv h1222 h517
   obtain ⟨hUc, -⟩ :=
     conjClosure_le_centerOf_pCoreOf_of_sylowIn hsyl.1 hsyl.2.1 hsyl.2.2 hF S.V1_le_omega_Tv
-  exact hUc.trans (inf_le_left.trans (pCoreOf_two_le_of_isSylowTwoOf hsyl))
+  exact hUc.trans (inf_le_left.trans (F53Push.pCoreOf_le_of_sylow hsyl))
 
 theorem pCoreOf_Gv_ne_bot (h1222 : Stmt12_2_2)
     (h517 : Stmt5_1_7_one) (hF : CharTwo (Subgroup.centralizer ({S.v12} : Set G))) :
@@ -80,7 +80,7 @@ theorem sqtkGroup_Gv (h1222 : Stmt12_2_2)
 theorem isSylowTwoOf_TvS (h1222 : Stmt12_2_2)
     (h517 : Stmt5_1_7_one) :
     IsSylowTwoOf (autOn S.Tv S.Uv) (autOn (Subgroup.centralizer ({S.v12} : Set G)) S.Uv) :=
-  Setup.isSylowTwoOf_autOn (S.isSylowTwoOf_Tv h1222 h517) S.Gv_le_normalizer_Uv
+  AutOn.isSylowTwoOf_autOn (S.isSylowTwoOf_Tv h1222 h517) S.Gv_le_normalizer_Uv
 
 theorem isFFStarOffender_of_mem (h1222 : Stmt12_2_2)
     (h517 : Stmt5_1_7_one) (hF : CharTwo (Subgroup.centralizer ({S.v12} : Set G)))
@@ -96,7 +96,7 @@ theorem isFFStarOffender_of_mem (h1222 : Stmt12_2_2)
 theorem conjAct_Uv_eq_one {g : G} (hgN : g ∈ Subgroup.normalizer (S.Uv : Set G))
     (hgC : g ∈ Subgroup.centralizer (S.Uv : Set G)) : conjAct S.Uv ⟨g, hgN⟩ = 1 := by
   ext u
-  rw [coe_conjAct_apply', MulAut.one_apply]
+  rw [Ch4.G2Ru.conjAct_apply_coe, MulAut.one_apply]
   have h := Subgroup.mem_centralizer_iff.mp hgC (u : G) u.2
   show g * (u : G) * g⁻¹ = u
   rw [← h, mul_inv_cancel_right]
@@ -145,7 +145,7 @@ theorem autOn_thompsonJ_ne_bot
   rw [Subgroup.mem_centralizer_iff]
   intro u hu
   have h2 := congrArg (fun f : MulAut ↥S.Uv => ((f ⟨u, hu⟩ : ↥S.Uv) : G)) h1
-  simp only [coe_conjAct_apply', MulAut.one_apply] at h2
+  simp only [Ch4.G2Ru.conjAct_apply_coe, MulAut.one_apply] at h2
   calc u * g = g * u * g⁻¹ * g := by rw [h2]
     _ = g * u := by group
 
@@ -215,7 +215,7 @@ theorem GvS_le_normalizer_JGv :
   have key : ∀ k ∈ autOn (Subgroup.centralizer ({S.v12} : Set G)) S.Uv, ∀ x ∈ S.JGv,
       k * x * k⁻¹ ∈ S.JGv := fun k hk x hx =>
     S.conjSub_JGv_le hk ⟨x, hx, by simp [MulAut.conj_apply]⟩
-  refine B6.mem_normalizer_of_forall_mem (key h hh) fun x hx => ?_
+  refine r5e_mem_normalizer_of_conj (key h hh) fun x hx => ?_
   have := key h⁻¹ (Subgroup.inv_mem _ hh) x hx
   simpa using this
 
@@ -295,7 +295,7 @@ theorem b53Hyp_JGv (h1222 : Stmt12_2_2)
       rw [hy]
   refine ⟨S.pCoreOf_JGv h1222 h517 hF, S.JGv_eq_ffJ h1222 h517 hF, ↥H, inferInstance,
     inferInstance, f.ker, inferInstance,
-    InternalSec.sqtkGroup_subgroup (S.sqtkGroup_Gv h1222 h517 hF) H,
+    SBd19F.sqtkGroup_subgroup (S.sqtkGroup_Gv h1222 h517 hF) H,
     ⟨(QuotientGroup.quotientKerEquivOfSurjective f hf).symm⟩⟩
 
 theorem JGv_ne_bot (hJ : ¬ thompsonJ S.Tv ≤ Subgroup.centralizer (S.Uv : Set G)) :

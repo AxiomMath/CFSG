@@ -144,7 +144,7 @@ theorem pinnedX_highRoot_mem {β : Fin TwistTag.E6.tag.rank → ℤ}
     · exact Subgroup.mem_sup_right (Subgroup.subset_closure ⟨c, rfl⟩)
   have hxfix : twistHom TwistTag.E6 K (unitaryInvolution K ℓ f).toRingHom
       (pinnedX TwistTag.E6.tag K β c) = pinnedX TwistTag.E6.tag K β c := by
-    rw [twistHom_apply, units_map_entrywiseHom_eq_baseChangeGL_self, baseChangeGL_pinnedX]
+    rw [twistHom_apply, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_pinnedX]
     have hσc : (unitaryInvolution K ℓ f).toRingHom c = c := hc
     rw [hσc]
     exact diagramMap_fix_theta hβmem
@@ -162,22 +162,6 @@ theorem pinnedX_highRoot_mem {β : Fin TwistTag.E6.tag.rank → ℤ}
 noncomputable abbrev fixQ (K : Type) [Field K] [Finite K] (ℓ f : ℕ) [Fact ℓ.Prime] [CharP K ℓ] : Subfield K :=
   RingHom.eqLocusField (unitaryInvolution K ℓ f).toRingHom (RingHom.id K)
 
-theorem map_sl2Upper_eq_uSL' {R S : Type} [Field R] [Field S] (g : R →+* S) (c : R) :
-    Matrix.SpecialLinearGroup.map g (CFSG.LocalAnalysis.ComponentInitial.sl2Upper R c) =
-      uSL (g c) := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [CFSG.LocalAnalysis.ComponentInitial.sl2Upper, uSL]
-
-theorem map_sl2Lower_eq_vSL' {R S : Type} [Field R] [Field S] (g : R →+* S) (c : R) :
-    Matrix.SpecialLinearGroup.map g (CFSG.LocalAnalysis.ComponentInitial.sl2Lower R c) =
-      vSL (g c) := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [CFSG.LocalAnalysis.ComponentInitial.sl2Lower, vSL]
-
 theorem rootSL2_highRoot_mem (B₀ : SL2 (fixQ K ℓ f)) :
     rootSL2 TwistTag.E6.tag K e6HighestRoot (Matrix.SpecialLinearGroup.map (fixQ K ℓ f).subtype B₀) ∈
       twistedE6RootGroup K (unitaryInvolution K ℓ f) := by
@@ -188,13 +172,13 @@ theorem rootSL2_highRoot_mem (B₀ : SL2 (fixQ K ℓ f)) :
     rw [eq_top_iff, ← CFSG.LocalAnalysis.ComponentInitial.sl2_closure_upper_lower]
     refine (Subgroup.closure_le _).2 ?_
     rintro _ (⟨c, rfl⟩ | ⟨c, rfl⟩)
-    · rw [SetLike.mem_coe, Subgroup.mem_comap, MonoidHom.comp_apply, map_sl2Upper_eq_uSL',
+    · rw [SetLike.mem_coe, Subgroup.mem_comap, MonoidHom.comp_apply, LieType.SeitzGeneration.ExcWideThree.map_sl2Upper_eq_uSL,
         rootSL2_uSL_eq]
       refine pinnedX_highRoot_mem (Or.inl rfl) ?_
       have hcσ : unitaryInvolution K ℓ f (c : K) = c := c.2
       rw [map_zsmul]
       exact congrArg _ hcσ
-    · rw [SetLike.mem_coe, Subgroup.mem_comap, MonoidHom.comp_apply, map_sl2Lower_eq_vSL']
+    · rw [SetLike.mem_coe, Subgroup.mem_comap, MonoidHom.comp_apply, LieType.SeitzGeneration.ExcWideThree.map_sl2Lower_eq_vSL]
       obtain ⟨ε, hε, hv⟩ := exists_rootSL2_vSL_eq (K := K) (τ := TwistTag.E6.tag)
         (β := e6HighestRoot) isRoot_e6HighestRoot
       rw [hv]
@@ -225,7 +209,7 @@ theorem mem_normalizer_groupA_of_commute {A P : SL2 K} {c : Kˣ} (hc1 : c ≠ 1)
     intro x hx
     have hle : (rootSL2 Tag.E6 K (highRoot Tag.E6)).range ≤
         Subgroup.centralizer (rootSpan Tag.E6 K (perpRoots Tag.E6) : Set (ModGL Tag.E6 K)) := by
-      rw [range_rootSL2_of_isRoot (isRoot_highRoot Tag.E6)]
+      rw [ComponentClassification.ExcSelector.range_rootSL2_eq (isRoot_highRoot Tag.E6)]
       refine sup_le ?_ ?_
       · have h := rootSubgroup_highRoot_le_centralizer (K := K) (ε := 1) (Or.inl rfl) hD.abs_le
           hD.eq_highRoot hD.highRoot_highNode
@@ -268,7 +252,7 @@ theorem rootSL2_highRoot_commute_of_mem_groupA (B : SL2 K) {x : ModGL Tag.E6 K}
   have hD := hrRootData_E (Or.inl rfl : Tag.E6 = .E6 ∨ Tag.E6 = .E7 ∨ Tag.E6 = .E8)
   have hle : (rootSL2 Tag.E6 K (highRoot Tag.E6)).range ≤
       Subgroup.centralizer (rootSpan Tag.E6 K (perpRoots Tag.E6) : Set (ModGL Tag.E6 K)) := by
-    rw [range_rootSL2_of_isRoot (isRoot_highRoot Tag.E6)]
+    rw [ComponentClassification.ExcSelector.range_rootSL2_eq (isRoot_highRoot Tag.E6)]
     refine sup_le ?_ ?_
     · have h := rootSubgroup_highRoot_le_centralizer (K := K) (ε := 1) (Or.inl rfl) hD.abs_le
         hD.eq_highRoot hD.highRoot_highNode

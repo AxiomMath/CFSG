@@ -26,15 +26,6 @@ theorem s16c13bc_pCoreOf_le_oddBar (D : Data G) {V₀ V : Subgroup G} (hV : IsEl
   · rw [hn]
     exact (hpp.odd_of_ne_two hp2).pow
 
-theorem s16c13bc_not_quasisimple_of_isPGroup {K : Type} [Group K] [Finite K] {p : ℕ}
-    (hp : p.Prime) (hK : CFSG.Open.IsQuasisimple K) (hpg : IsPGroup p K) : False := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨hperf, hs⟩ := hK
-  have : Group.IsPerfect K := ⟨hperf⟩
-  have := hs.toNontrivial
-  have : Nontrivial K := (QuotientGroup.mk'_surjective (Subgroup.center K)).nontrivial
-  exact Group.IsPerfect.not_isNilpotent K (hpg.isNilpotent)
-
 theorem s16c13bc_prime_eq_of_mem_pCoreOf {Q : Type} [Group Q] [Finite Q] {H : Subgroup Q}
     {p p' : ℕ} (hp : p.Prime) (hp' : p'.Prime) {x : Q} (hx : orderOf x = p)
     (hxH : x ∈ pCoreOf p' H) : p' = p := by
@@ -112,50 +103,16 @@ theorem s16c13bc_oddNcCore_of_case168_3 (D : Data G) {V₀ V L : Subgroup G}
   have hdvd : 3 ^ 3 ∣ 3 := hord ▸ orderOf_dvd_of_pow_eq_one (hexp g)
   omega
 
-theorem s16c13bc_card_elemAbelianOfRank {X : Type} [Group X] {p r : ℕ} (hp : p.Prime)
-    (h : IsElemAbelianOfRank p r X) : Nat.card X = p ^ r := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv]
-  simp [Nat.card_eq_fintype_card]
-
-theorem s16c13bc_isPGroup_of_elemAbelianOfRank {X : Type} [Group X] {p r : ℕ} (hp : p.Prime)
-    (h : IsElemAbelianOfRank p r X) : IsPGroup p X := by
-  have : Fact p.Prime := ⟨hp⟩
-  exact IsPGroup.of_card (s16c13bc_card_elemAbelianOfRank hp h)
-
-theorem s16c13bc_not_isCyclic_of_elemAbelianOfRank {X : Type} [Group X] {p r : ℕ}
-    (hp : p.Prime) (hr : 2 ≤ r) (h : IsElemAbelianOfRank p r X) : ¬ IsCyclic X := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨e⟩ := h
-  intro hc
-  have hc' : IsCyclic (Multiplicative (Fin r → ZMod p)) := e.isCyclic.1 hc
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Multiplicative (Fin r → ZMod p))
-  have hord : orderOf g = p ^ r := by
-    rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_eq_fintype_card]
-    simp
-  have hg1 : g ^ p = 1 := by
-    have h0 : p • (Multiplicative.toAdd g) = 0 := by
-      funext i
-      simp [nsmul_eq_mul]
-    calc g ^ p = Multiplicative.ofAdd (p • Multiplicative.toAdd g) := rfl
-      _ = 1 := by rw [h0]; rfl
-  have hdvd : p ^ r ∣ p := hord ▸ orderOf_dvd_of_pow_eq_one hg1
-  have hle : p ^ r ≤ p := Nat.le_of_dvd hp.pos hdvd
-  have h2 : p ^ 2 ≤ p ^ r := Nat.pow_le_pow_right hp.pos hr
-  have h3 := hp.two_le
-  nlinarith
-
 theorem s16c13bc_oddNcCore_of_case168_4 (D : Data G) {V₀ V L : Subgroup G}
     (hV : IsElemAbelian 2 V) (hc : Counterex16 D V₀ V L hV) (h4 : Case168_4 D V₀ V hV L) :
     OddNcCore D V₀ V hV := by
   obtain ⟨p, r, hp37, hr, hL, -, hpσ⟩ := h4
   have hpp : p.Prime := by
     rcases hp37 with rfl | rfl <;> norm_num
-  have hLp : IsPGroup p ↥(lBar V₀ V hV L) := s16c13bc_isPGroup_of_elemAbelianOfRank hpp hL
+  have hLp : IsPGroup p ↥(lBar V₀ V hV L) := s16k_isPGroup_of_elemAbelianOfRank hpp hL
   have hL1 : lBar V₀ V hV L ≠ ⊥ := by
     intro h
-    have hcard := s16c13bc_card_elemAbelianOfRank hpp hL
+    have hcard := s16k_card_of_elemAbelianOfRank hpp hL
     rw [h, Subgroup.card_bot] at hcard
     have h1 : p ^ 1 < p ^ r := Nat.pow_lt_pow_right hpp.one_lt hr
     rw [← hcard, pow_one] at h1
@@ -163,6 +120,6 @@ theorem s16c13bc_oddNcCore_of_case168_4 (D : Data G) {V₀ V L : Subgroup G}
     omega
   exact s16c13bc_oddNcCore_of_le_pCoreOf D hV hpσ
     (s16c13bc_lBar_le_pCoreOf D hV hc hpp hLp hL1) hLp
-    (s16c13bc_not_isCyclic_of_elemAbelianOfRank hpp hr hL)
+    (s16k_not_isCyclic_of_elemAbelianOfRank hpp hr hL)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

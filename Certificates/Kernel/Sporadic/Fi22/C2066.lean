@@ -7,7 +7,6 @@ public import CFSG.Sporadic.FischerOddCore.Fi22CentOrderCheckInputs
 public import CFSG.Monster.B.Fischer.Fi22Order
 public import CFSG.Sporadic.FischerOddCore.Fi22CentOrderCheckInputs
 public meta import CFSG.Sporadic.FischerOddCore.Fi22Cent
-public meta import CFSG.Sporadic.FischerOddCore.Fi22ExtSylowCheck
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
 

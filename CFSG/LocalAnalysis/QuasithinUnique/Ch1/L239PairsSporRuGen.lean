@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporWit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -13,24 +14,13 @@ section Canonical
 
 variable {Γ : Type*} [Group Γ]
 
-theorem map_conj_eq_of_mem {K : Subgroup Γ} {g : Γ} (hg : g ∈ K) :
-    K.map (MulAut.conj g).toMonoidHom = K := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact K.mul_mem (K.mul_mem hg hy) (K.inv_mem hg)
-  · intro hx
-    refine ⟨g⁻¹ * x * g, K.mul_mem (K.mul_mem (K.inv_mem hg) hx) hg, ?_⟩
-    change g * (g⁻¹ * x * g) * g⁻¹ = x
-    group
-
 theorem invariant_of_selfNormalizing {S K : Subgroup Γ} (hSK : S ≤ K)
     (hinner : ∀ α : MulAut Γ, ∃ g : Γ, α = MulAut.conj g)
     (hself : ∀ g : Γ, S.map (MulAut.conj g).toMonoidHom = S → g ∈ S) :
     ∀ α : MulAut Γ, S.map α.toMonoidHom = S → K.map α.toMonoidHom = K := by
   intro α hα
   obtain ⟨g, rfl⟩ := hinner α
-  exact map_conj_eq_of_mem (hSK (hself g hα))
+  exact map_conj_self_of_mem (hSK (hself g hα))
 
 theorem mem_of_map_conj_eq {S : Subgroup Γ} {g : Γ} (h : S.map (MulAut.conj g).toMonoidHom = S) :
     (∀ s ∈ S, g * s * g⁻¹ ∈ S) ∧ (∀ s ∈ S, g⁻¹ * s * g ∈ S) := by
@@ -78,7 +68,7 @@ theorem goodLocal_subgroupOf {P Y Q : Subgroup Γ} (hYP : Y ≤ P) (hQY : Q ≤ 
     intro x hx
     have hxY' : x ∈ Y' := hQ'Y' hx
     refine ⟨⟨x, hxY'⟩, ?_, rfl⟩
-    exact le_pCore_of_normal hN2 hx
+    exact J4Fam.le_pCore_two hN2 hx
   have hcard' : Nat.card ↥Y' = 2 ^ a * 3 * p := by
     rw [hY', Nat.card_congr (Subgroup.subgroupOfEquivOfLe hYP).toEquiv]
     exact hcard

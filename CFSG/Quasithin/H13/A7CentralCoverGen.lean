@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.SteinbergCBSevenEven
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -11,17 +14,6 @@ open CFSG.LocalAnalysis.ComponentInitial.AlternatingFourGroup (eq_one_of_forall_
 open scoped Pointwise
 
 variable {G : Type*} [Group G]
-
-theorem isSolvable_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    [Group.IsSolvable B] : Group.IsSolvable A :=
-  Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-
-theorem alternatingSeven_eq_one_of_commute {a : alternatingGroup (Fin 7)}
-    (ha : ∀ b : alternatingGroup (Fin 7), a * b = b * a) : a = 1 := by
-  have h : (a : Perm (Fin 7)) = 1 := by
-    refine eq_one_of_forall_commute_alternating (by simp) fun g hg => ?_
-    exact congrArg Subtype.val (ha ⟨g, hg⟩)
-  exact Subtype.ext h
 
 @[expose] def conjSub (L : Subgroup G) (x : G) (hx : x ∈ normalizer (L : Set G)) : L →* L where
   toFun l := ⟨x * l * x⁻¹, (mem_normalizer_iff.1 hx l).1 l.2⟩
@@ -143,28 +135,6 @@ theorem exists_perm_rep (hLX : L ≤ X) (hX : X ≤ normalizer (L : Set G))
 
 end Induced
 
-theorem conj_mem_of_subgroupOf_normal {R X : Subgroup G} (hRX : R ≤ X)
-    (hn : (R.subgroupOf X).Normal) {x r : G} (hx : x ∈ X) (hr : r ∈ R) : x * r * x⁻¹ ∈ R := by
-  have h := hn.conj_mem ⟨r, hRX hr⟩ (by rwa [mem_subgroupOf]) ⟨x, hx⟩
-  rwa [mem_subgroupOf] at h
-
-theorem eq_alternating_or_top_of_le {F : Subgroup (Perm (Fin 7))}
-    (hF : alternatingGroup (Fin 7) ≤ F) : F = alternatingGroup (Fin 7) ∨ F = ⊤ := by
-  have h := Subgroup.index_dvd_of_le hF
-  rw [alternatingGroup.index_eq_two] at h
-  rcases (Nat.dvd_prime Nat.prime_two).1 h with h1 | h2
-  · exact Or.inr (Subgroup.index_eq_one.1 h1)
-  · exact Or.inl (Equiv.Perm.eq_alternatingGroup_of_index_eq_two h2)
-
-theorem nat_card_perm_seven : Nat.card (Perm (Fin 7)) = 5040 := by
-  rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-  decide
-
-theorem nat_card_alternating_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  have h := two_mul_nat_card_alternatingGroup (α := Fin 7)
-  rw [nat_card_perm_seven] at h
-  omega
-
 theorem sevenA_inf_sup_sevenB_inf {F : Subgroup (Perm (Fin 7))}
     (hF : F = alternatingGroup (Fin 7) ∨ F = ⊤) : sevenA ⊓ F ⊔ sevenB ⊓ F = F := by
   rcases hF with rfl | rfl
@@ -192,8 +162,8 @@ theorem sevenP_inf_card {F : Subgroup (Perm (Fin 7))}
     have := Nat.eq_of_mul_eq_mul_left hpos this
     omega
   rcases hF with rfl | rfl
-  · exact key 0 3 (by rw [nat_card_alternating_seven]; norm_num) nat_card_sevenP_even
-  · refine key 0 4 (by rw [Subgroup.card_top, nat_card_perm_seven]; norm_num) ?_
+  · exact key 0 3 (by rw [card_alt7]; norm_num) nat_card_sevenP_even
+  · refine key 0 4 (by rw [Subgroup.card_top, card_perm_seven]; norm_num) ?_
     rw [inf_top_eq, nat_card_sevenP]
     norm_num
 
@@ -263,7 +233,7 @@ theorem A7_every_normalized_central_cover_has_solvable_Sylow_generators [Finite 
     rw [hkerφ] at hk ⊢
     intro l
     have hl' := hk (conjSub L x⁻¹ (hXN (inv_mem hx)) l)
-    have h := conj_mem_of_subgroupOf_normal hRX hRn hx hl'
+    have h := ComponentClassification.UnbalancedLayer.conj_mem_of_normal_subgroupOf hRX hRn hx hl'
     have he : ((conjSub L x (hXN hx) k * l * (conjSub L x (hXN hx) k)⁻¹ * l⁻¹ : L) : G) =
         x * ((k * conjSub L x⁻¹ (hXN (inv_mem hx)) l * k⁻¹ *
           (conjSub L x⁻¹ (hXN (inv_mem hx)) l)⁻¹ : L) : G) * x⁻¹ := by
@@ -277,7 +247,7 @@ theorem A7_every_normalized_central_cover_has_solvable_Sylow_generators [Finite 
     intro a ha
     obtain ⟨l, hl⟩ := hφ ⟨a, ha⟩
     exact ⟨⟨l, hLX l.2⟩, by rw [hρ, hl]⟩
-  have hF := eq_alternating_or_top_of_le hAF
+  have hF := eq_alternating_or_eq_top hAF
   set N : Subgroup X := ρ.ker with hNdef
   have hN : Group.IsSolvable N := by
     have hK : Group.IsSolvable φ.ker := by
@@ -371,14 +341,14 @@ theorem A7_every_normalized_central_cover_has_solvable_Sylow_generators [Finite 
       Group.isSolvable_of_isSolvable_injective
         (f := Subgroup.inclusion (inf_le_left : sevenA ⊓ F ≤ sevenA))
         (Subgroup.inclusion_injective inf_le_left)
-    exact isSolvable_of_mulEquiv (Subgroup.equivMapOfInjective _ c hcinj).symm
+    exact isSolvable_of_mulEquiv' (Subgroup.equivMapOfInjective _ c hcinj).symm
   have hS₂s : Group.IsSolvable S₂ := by
     have := isSolvable_sevenB
     have : Group.IsSolvable (sevenB ⊓ F : Subgroup (Perm (Fin 7))) :=
       Group.isSolvable_of_isSolvable_injective
         (f := Subgroup.inclusion (inf_le_left : sevenB ⊓ F ≤ sevenB))
         (Subgroup.inclusion_injective inf_le_left)
-    exact isSolvable_of_mulEquiv (Subgroup.equivMapOfInjective _ c hcinj).symm
+    exact isSolvable_of_mulEquiv' (Subgroup.equivMapOfInjective _ c hcinj).symm
   have hρT : ∀ t (ht : t ∈ (T : Subgroup G)), ρ ⟨t, hTX ht⟩ ∈ (sevenP ⊓ F).map c := by
     intro t ht
     have h1 : ρ.rangeRestrict ⟨t, hTX ht⟩ ∈ TF :=
@@ -426,7 +396,7 @@ theorem A7_every_normalized_central_cover_has_solvable_Sylow_generators [Finite 
     have hk' : ρ k = 1 := congrArg Subtype.val hk
     exact ⟨⟨k, hk'⟩, rfl⟩
   have hHs : ∀ K : Subgroup X, Group.IsSolvable K → Group.IsSolvable (K.map X.subtype) :=
-    fun K _ => isSolvable_of_mulEquiv
+    fun K _ => isSolvable_of_mulEquiv'
       (Subgroup.equivMapOfInjective K X.subtype X.subtype_injective).symm
   have hgen : K₁ ⊔ K₂ = ⊤ := by
     have h1 : S₁ ⊔ S₂ = F := by

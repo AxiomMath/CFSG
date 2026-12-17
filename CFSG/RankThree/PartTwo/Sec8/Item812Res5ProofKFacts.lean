@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec8.Item812Res5ProofA9
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res5ProofSp62
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIIISp62
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res5ProofWreath
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -42,7 +43,7 @@ theorem WreathSylow.card_inf_centralizer_le (hH : WreathSylow H) {M : Type*} [Gr
     rintro ⟨x, hx, hxy⟩
     exact hyE (hfinj hxy ▸ hx)
   have h3 := card_inf_centralizer_le_three hf hW h81 (hS.map f) (Subgroup.map_mono hES)
-    (isElemAbelian_map_hom f hE) (by rw [Subgroup.card_map_of_injective hfinj, hE27])
+    (HardMathSupport.Solomon.Coordinator.c25_isElemAbelian_map f hE) (by rw [Subgroup.card_map_of_injective hfinj, hE27])
     ⟨y, hyS, rfl⟩ hyE'
   have hle : (E ⊓ Subgroup.centralizer {y} : Subgroup M).map f ≤
       E.map f ⊓ Subgroup.centralizer {f y} := by
@@ -64,7 +65,7 @@ theorem WreathSylow.exists_conj_mem (hH : WreathSylow H) {M : Type*} [Group M] (
   obtain ⟨z, t, hf, hW, h81, k, hk⟩ := hH.out
   set f : M →* H := e.toMonoidHom with hfdef
   have hfinj : Function.Injective f := e.injective
-  obtain ⟨g', hg'⟩ := exists_conj_mem_of_conj_t hf hW h81 hk (isElemAbelian_map_hom f hE)
+  obtain ⟨g', hg'⟩ := exists_conj_mem_of_conj_t hf hW h81 hk (HardMathSupport.Solomon.Coordinator.c25_isElemAbelian_map f hE)
     (by rw [Subgroup.card_map_of_injective hfinj, hE27]) (y := f y)
     (by rw [← map_pow, hy, map_one])
   refine ⟨e.symm g', ?_⟩

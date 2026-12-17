@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.E1ElevenLift
 public import CFSG.Quasithin.EmptyFaithful.E22PGen
 public import CFSG.RankThree.GroupTheory.SteinbergCEMutualSupplementResidual
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -40,7 +42,7 @@ theorem inEFor_top_of_coatom_nParam_conj {T D : Subgroup G} (hT : IsSylowIn 2 T 
   · push Not at h4
     have hW : weakClosure T Ω = ⊥ := by
       refine le_bot_iff.mp (iSup₂_le fun A hA => iSup_le fun hAT => ?_)
-      have hp := isPGroup_of_isElemAbelian (hΩ.isElemAbelian A hA)
+      have hp := IsElemAbelian.isPGroup (hΩ.isElemAbelian A hA)
       obtain ⟨k, hk⟩ := hp.exists_card_eq
       have h4' := h4 A hA hAT
       have h2' := h2 A hA
@@ -65,7 +67,7 @@ theorem nParam_le_one_of_quotient {N : Subgroup G} [N.Normal] (hN : Group.IsSolv
     have := hT2.isNilpotent
     infer_instance
   have hNT : Group.IsSolvable ↥(N ⊔ T) :=
-    CFSG.RankThree.GroupTheory.isSolvable_sup_of_le_normalizer
+    RankThree.PartTwo.Sec6.isSolvable_sup_of_le_normalizer
       (le_top.trans (Subgroup.normalizer_eq_top_iff.mpr inferInstance).ge) hN hTs
   have h := inEFor_of_quotient hIH hT fun Ω hΩ =>
     le_sup_left.trans (le_eGen_sup_normalizer_of_isSolvable hT le_sup_right hNT hΩ)

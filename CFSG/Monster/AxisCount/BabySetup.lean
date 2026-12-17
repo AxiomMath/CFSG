@@ -4,8 +4,11 @@ public import CFSG.Monster.AxisCount.BabyCount
 public import CFSG.Monster.AxisCount.BabyCover
 public import CFSG.Monster.AxisCount.BabyCoverCheck
 public import CFSG.Monster.AxisCount.BabyIdentCheck
-public import CFSG.Monster.AxisCount.BabyInvCheck
 public import Certificates.Certificate16026
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.AxisPlane.Baby.Delta
+import Certificates.Kernel.KDenseP.Axis.C6005
+public import CFSG.Monster.AxisCount.BabyInv
 
 public section
 
@@ -60,20 +63,12 @@ theorem mem_jWords_kappaMinus {j : ℕ} {w : List Native.Gen} (hw : w ∈ (bo j)
   simp only [jWords, List.mem_append]
   exact Or.inr hw
 
-theorem shapeOK_eq_true : shapeOK = true :=
-  Certificates.certificate16026.1
-
 theorem shape_of {j : ℕ} (hj : j < 10) :
     (bo j).kappaPlus.size = (bo j).h.size ∧ (bo j).kappaMinus.size = (bo j).h.size ∧
       (bo j).tPlus.size = (bo j).h.size ∧ (bo j).tMinus.size = (bo j).h.size ∧
       (bo j).size.size = (bo j).h.size ∧ (bo j).lam.size = (bo j).h.size := by
-  have h := List.all_eq_true.1 shapeOK_eq_true j (List.mem_range.2 hj)
+  have h := List.all_eq_true.1 CertificateChecks.Batch16026.shapeOK_eq_true_0 j (List.mem_range.2 hj)
   simpa [Bool.and_eq_true, beq_iff_eq, and_assoc] using h
-
-theorem getElem!_mem_toList {α : Type*} [Inhabited α] (a : Array α) {r : ℕ} (hr : r < a.size) :
-    a[r]! ∈ a.toList := by
-  rw [getElem!_pos a r hr]
-  exact List.getElem_mem (by simpa using hr)
 
 theorem U_mem_Jstar
     {j : ℕ} (hj : j < 10) : ∀ w ∈ (bo j).U, wordLin w ∈ Jstar := fun _ hw =>
@@ -126,7 +121,7 @@ theorem cover_j
       DoubleCoset.doubleCoset (wordLin (hW j r)) ((Jstar ⊓ Nfr : Subgroup _) : Set _)
         (wordGroup (bo j).U : Set _) := by
   refine ((orbitFacts hj).cover_doubleCoset (U_mem_Jstar hj) (hs_mem_all hj)
-    babyDelta_ncard_le).trans ?_
+    CertificateChecks.KernelAP.Baby.babyDelta_ncard_le).trans ?_
   refine Set.iUnion_mono fun r => ?_
   rw [hW, ← Array.getElem!_toList]
 
@@ -150,7 +145,7 @@ theorem natCard_j
 theorem relIndex_Jstar_inf_Nfr_eq :
     (Jstar ⊓ Nfr).relIndex Jstar = 46575 :=
   (orbitFacts (j := 0) (by norm_num)).relIndex_Jstar_inf_Nfr (U_mem_Jstar (by norm_num))
-    (hs_mem_all (by norm_num)) babyDelta_ncard_le
+    (hs_mem_all (by norm_num)) CertificateChecks.KernelAP.Baby.babyDelta_ncard_le
 
 theorem wordLin_segsWord_mem_Cgen (segs : List Seg)
     (h : ∀ w, Seg.blk w ∈ segs → (∀ g ∈ w, g ≠ Native.Gen.tau) ∧ wordLin w aStar = aStar) :
@@ -225,15 +220,10 @@ theorem babySetup_k
     {j : Fin 10} (r : Fin (nrec j)) : babySetup.k j r = sz j r :=
   babySetup.k_eq (natCard_j j.2 r)
 
-theorem babyM_data : ∀ t i : Fin 10,
-    (∑ r : Fin (nrec i), sz i r * ((if tfin i r true = t then 1 else 0) +
-      (if tfin i r false = t then 1 else 0))) = babyM t i :=
-  Certificates.certificate16026.2
-
 theorem babySetup_M :
     babySetup.M = babyM := by
   funext t i
-  rw [← babyM_data t i]
+  rw [← CertificateChecks.Batch16026.babyM_data_1 t i]
   refine Finset.sum_congr rfl fun r _ => ?_
   rw [babySetup_k r]
   rfl
@@ -248,7 +238,7 @@ theorem babySetup_orb_injective :
   · intro c hc x
     show (xStarCoord (c • x), trA2 (c • x)) = (xStarCoord x, trA2 x)
     rw [xStarCoord_smul_of_mem_Jstar hc, trA2_smul_of_mem_Gvis (Jstar_le_Gvis hc)]
-  · exact baby_inv_injective
+  · exact CertificateChecks.KernelKDenseP.Axis.c6005
 
 theorem babySetup_v_mem_orbit :
     ∀ i, babySetup.v i ∈ MulAction.orbit Cgen aStarMinus :=

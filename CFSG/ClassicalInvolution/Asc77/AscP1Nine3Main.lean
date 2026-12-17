@@ -15,17 +15,6 @@ variable {G : Type} [Group G] {p f : ℕ} [Fact p.Prime]
 
 namespace AscP1Nine3
 
-theorem le_centralizer_of_uniqueInvolution {K : Subgroup G} {z : G} (hz : IsUniqueInvolution K z) :
-    K ≤ Subgroup.centralizer ({z} : Set G) := by
-  intro w hw
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  exact (hz.commute_of_mem hw).symm
-
-theorem conjSub_inf_eq (g : G) (A B : Subgroup G) :
-    conjSub g (A ⊓ B) = conjSub g A ⊓ conjSub g B := by
-  ext x
-  simp only [mem_conjSub_iff, Subgroup.mem_inf]
-
 end AscP1Nine3
 
 theorem l9_3 : L9_3 p f := by
@@ -35,7 +24,7 @@ theorem l9_3 : L9_3 p f := by
   by_contra hno
   have hS2 : IsPGroup 2 S := hS.2.1
   set C : Subgroup G := Subgroup.centralizer ({z} : Set G) with hC
-  have hKC : K ≤ C := le_centralizer_of_uniqueInvolution hz
+  have hKC : K ≤ C := Q3.PhilipHall.Frame.le_centralizer_of_unique hz
   obtain ⟨z', hz'⟩ := hΩ.classical K hK
   have hz'z : z' = z := by
     have hsq : z' * z' = 1 := by
@@ -58,7 +47,7 @@ theorem l9_3 : L9_3 p f := by
   have hRset : R ∈ RSet Ω := mem_RSet_of_isSylow2In hK hR
   have h8 : 8 ≤ Nat.card R := hΩ.eight_le_of_mem_RSet hp hRset
   have hR2 : IsPGroup 2 R := hS2.to_le hRS
-  have hzR : z ∈ R := mem_of_uniqueInvolution_of_isPGroup hz hRK hR2 (by omega)
+  have hzR : z ∈ R := T3.mem_of_isPGroup hz hRK hR2 (by omega)
   set X : Subgroup G := S ⊓ ⨆ L ∈ twinSet Ω K, L with hX
   have hKtw : K ∈ twinSet Ω K := ⟨hK, z, hz, hz⟩
   have hRX : R ≤ X := le_inf hRS (hRK.trans (le_iSup₂_of_le K hKtw le_rfl))
@@ -119,7 +108,7 @@ theorem l9_3 : L9_3 p f := by
     exact hno ⟨x, hRK hx, hxo, hΓ' w hw hw1 x (hRX hx) hxw⟩
   have hfixR : ∀ w ∈ S, conjSub w K = K → conjSub w R = R := by
     intro w hw hwK
-    rw [hRdef, conjSub_inf_eq, conjSub_eq_self_of_mem hw, hwK]
+    rw [hRdef, T3CII.late_conjSub_infE, conjSub_eq_self_of_mem hw, hwK]
   by_cases hfd : conjSub d K = K
   · by_cases hfu : conjSub u K = K
     · obtain ⟨x, hx, hxo, hc⟩ := exists_centralizer_orderFour_of_normalizes hz hRK hRS hS2 hzR

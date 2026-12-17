@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1469Inputs
 public import CFSG.Quasithin.EmptyFaithful.S1469CaseA0
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesExtraBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedChar
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -15,11 +16,11 @@ variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
 private theorem tI_le_inf_mcOf (T I : Subgroup G) : T ⊓ I ≤ I ⊓ mcOf T :=
-  le_inf inf_le_right (inf_le_left.trans (le_centralizer_quasithinOmegaOneCenter T))
+  le_inf inf_le_right (inf_le_left.trans (H13.A5.T_le_centralizer_omegaOneCenter T))
 
 private theorem pCoreOf_inf_mcOf_le {T I : Subgroup G} (hsyl : IsSylowTwoOf (T ⊓ I) I) :
     pCoreOf 2 (I ⊓ mcOf T) ≤ T ⊓ I :=
-  B6.pCoreOf_two_le_of_isSylowTwoOf (B6.isSylowTwoOf_mono hsyl (tI_le_inf_mcOf T I) inf_le_left)
+  pCoreOf_le_of_isSylowTwoOf (B6.isSylowTwoOf_mono hsyl (tI_le_inf_mcOf T I) inf_le_left)
 
 private theorem sylow_cases_of_ctx (h1 : Stage1463One) (h2 : Stage1463Two) (h4 : Stage1463Four)
     {T M H : Subgroup G} {u : G} {I K₁ K₂ : Subgroup G} {ρ : G}
@@ -41,7 +42,7 @@ theorem Setting146.facts1469_c (i4 : Input1469A5J) (h1 : Stage1463One) (h2 : Sta
   have hRzT : pCoreOf 2 (I ⊓ mcOf T) ≤ T ⊓ I := pCoreOf_inf_mcOf_le hsyl
   have hOI : pCoreOf 2 I ≤ pCoreOf 2 (I ⊓ mcOf T) :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-      ((B6.pCoreOf_two_le_of_isSylowTwoOf hsyl).trans hTz)
+      ((pCoreOf_le_of_isSylowTwoOf hsyl).trans hTz)
       (inf_le_left.trans (le_normalizer_pCoreOf 2 I)) (pCoreOf_isPGroup 2 I)
   have hO : pCoreOf 2 I ≠ ⊥ := c.ctx.hI.1.1.1.2
   have hRz1 : pCoreOf 2 (I ⊓ mcOf T) ≠ ⊥ := fun h => hO (le_bot_iff.mp (hOI.trans h.le))
@@ -71,7 +72,7 @@ theorem Setting146.facts1469_c (i4 : Input1469A5J) (h1 : Stage1463One) (h2 : Sta
     · exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
         (le_inf hRzG Subgroup.le_normalizer) inf_le_right hRz2
     · have hP : pCoreOf 2 (mcOf T ⊓ Subgroup.normalizer (pCoreOf 2 (I ⊓ mcOf T) : Set G)) ≤ T ⊓ I :=
-        B6.pCoreOf_two_le_of_isSylowTwoOf hsylN
+        pCoreOf_le_of_isSylowTwoOf hsylN
       refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hP.trans hTz) ?_
         (pCoreOf_isPGroup 2 _)
       exact (le_inf inf_le_right (le_normalizer_pCoreOf 2 _)).trans (le_normalizer_pCoreOf 2 _)

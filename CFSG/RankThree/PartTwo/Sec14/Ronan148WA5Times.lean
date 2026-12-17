@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan148WA5Normal
 import CFSG.RankThree.PartTwo.Sec14.Ronan148JHJTypes
 import CFSG.RankThree.PartTwo.Sec14.Ronan148VDelta
 import CFSG.RankThree.PartTwo.Sec14.Ronan148JNA6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -14,28 +18,12 @@ open scoped commutatorElement
 
 variable {Q : Type} [Group Q] [Finite Q]
 
-omit [Finite Q] in
-theorem commute_of_inf_eq_bot {U V : Subgroup Q} (hUV : U ≤ Subgroup.normalizer (V : Set Q))
-    (hVU : V ≤ Subgroup.normalizer (U : Set Q)) (hint : U ⊓ V = ⊥) :
-    ∀ u ∈ U, ∀ v ∈ V, u * v = v * u := by
-  intro u hu v hv
-  have h1 : u * v * u⁻¹ * v⁻¹ ∈ V :=
-    V.mul_mem ((Subgroup.mem_normalizer_iff.mp (hUV hu) v).mp hv) (V.inv_mem hv)
-  have h2 : u * v * u⁻¹ * v⁻¹ ∈ U := by
-    have h3 : v * u⁻¹ * v⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.mp (hVU hv) u⁻¹).mp (U.inv_mem hu)
-    have h4 := U.mul_mem hu h3
-    simpa [mul_assoc] using h4
-  have h5 : u * v * u⁻¹ * v⁻¹ ∈ U ⊓ V := ⟨h2, h1⟩
-  rw [hint, Subgroup.mem_bot] at h5
-  calc u * v = u * v * u⁻¹ * v⁻¹ * (v * u) := by group
-    _ = v * u := by rw [h5, one_mul]
-
 theorem inf_centralizer_eq_of_a5_factor {Z U V : Subgroup Q} (hUZ : U ≤ Z) (hUV : U ⊔ V = Z)
     (hint : U ⊓ V = ⊥) (hZU : Z ≤ Subgroup.normalizer (U : Set Q))
     (hZV : Z ≤ Subgroup.normalizer (V : Set Q)) (hVZ : V ≤ Z)
     (hVc : ∀ v ∈ V, (∀ w ∈ V, v * w = w * v) → v = 1) :
     Z ⊓ Subgroup.centralizer (V : Set Q) = U := by
-  have hcomm := commute_of_inf_eq_bot (hUZ.trans hZV) (hVZ.trans hZU) hint
+  have hcomm := tmOver_commute_of_inf_eq_bot (hUZ.trans hZV) (hVZ.trans hZU) hint
   set H := Z ⊓ Subgroup.centralizer (V : Set Q) with hH
   have hUH : U ≤ H := le_inf hUZ fun u hu =>
     Subgroup.mem_centralizer_iff.mpr fun v hv => (hcomm u hu v hv).symm
@@ -45,9 +33,9 @@ theorem inf_centralizer_eq_of_a5_factor {Z U V : Subgroup Q} (hUZ : U ≤ Z) (hU
     rw [Subgroup.mem_bot]
     refine hVc x hx.2 fun w hw => ?_
     exact (Subgroup.mem_centralizer_iff.mp hx.1.2 w hw).symm
-  have h1 := Ronan148V.card_sup_mul_card_inf (inf_le_left.trans hZV : H ≤ _)
+  have h1 := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf (inf_le_left.trans hZV : H ≤ _)
   rw [hHV, Subgroup.card_bot, mul_one] at h1
-  have h2 := Ronan148V.card_sup_mul_card_inf (hUZ.trans hZV)
+  have h2 := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf (hUZ.trans hZV)
   rw [hint, Subgroup.card_bot, mul_one, hUV] at h2
   have h3 : Nat.card ↥(H ⊔ V) ≤ Nat.card Z := Subgroup.card_le_of_le (sup_le inf_le_left hVZ)
   have hV0 : 0 < Nat.card V := Nat.card_pos
@@ -72,7 +60,7 @@ theorem mem_normalizer_of_a5_factor {Z U V : Subgroup Q} (hUZ : U ≤ Z) (hVZ : 
     exact (Subgroup.mem_normalizer_iff.mp ha v).mp (hVZ hv)
   have hZV' : Z ≤ Subgroup.normalizer (V' : Set Q) := by
     intro z hz
-    refine Item148HJ.mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     obtain ⟨v, hv, rfl⟩ := hx
     have hz' : a⁻¹ * z * a ∈ Z := by
       have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ ha) z).mp hz
@@ -101,7 +89,7 @@ theorem mem_normalizer_of_a5_factor {Z U V : Subgroup Q} (hUZ : U ≤ Z) (hVZ : 
       rw [Subgroup.subgroupOf_eq_bot] at h0
       have h1 := disjoint_iff.mp h0
       rwa [inf_assoc, inf_idem] at h1
-    have hcomm := commute_of_inf_eq_bot (hV'Z.trans hZV) (hVZ.trans hZV')
+    have hcomm := tmOver_commute_of_inf_eq_bot (hV'Z.trans hZV) (hVZ.trans hZV')
       (by rw [inf_comm]; exact hdisj)
     have hV'U : V' ≤ U := by
       have hVc : ∀ v ∈ V, (∀ w ∈ V, v * w = w * v) → v = 1 := by
@@ -112,7 +100,7 @@ theorem mem_normalizer_of_a5_factor {Z U V : Subgroup Q} (hUZ : U ≤ Z) (hVZ : 
           exact Subtype.ext (hvc g g.2).symm
         have hcen : Subgroup.center ↥V = ⊥ := by
           have hmap := Subgroup.map_center_eq ψ
-          rw [Ronan148J.center_alternatingGroup_five_eq_bot] at hmap
+          rw [center_alt_five] at hmap
           exact (Subgroup.map_eq_bot_iff_of_injective _ ψ.injective).mp hmap
         rw [hcen, Subgroup.mem_bot] at hZ
         exact congrArg Subtype.val hZ
@@ -130,7 +118,7 @@ theorem mem_normalizer_of_a5_factor {Z U V : Subgroup Q} (hUZ : U ≤ Z) (hVZ : 
     rcases card_normal_of_isTripleCover hU (V'.subgroupOf U) with h | h
     · rw [hNc] at h
       norm_num at h
-    · rw [hNc, card_alternatingGroup_six] at h
+    · rw [hNc, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h
       norm_num at h
   ·
     have hle : V' ≤ V := by
@@ -148,7 +136,7 @@ theorem exists_subgroups_of_isA6CoverTimesA5 {Z : Subgroup Q} (h : IsA6CoverTime
   have hnorm : ∀ {K : Subgroup ↥Z}, K.Normal →
       Z ≤ Subgroup.normalizer ((K.map Z.subtype : Subgroup Q) : Set Q) := by
     intro K hK z hz
-    refine Item148HJ.mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     obtain ⟨k, hk, rfl⟩ := hx
     refine ⟨⟨z, hz⟩ * k * ⟨z, hz⟩⁻¹, hK.conj_mem k hk ⟨z, hz⟩, ?_⟩
     simp
@@ -169,7 +157,7 @@ theorem false_of_isA6CoverTimesA5_of_le {Aq Bq Z : Subgroup Q} {j : Q}
   obtain ⟨U, V, hUZ, hVZ, hUV, hint, hZU, hZV, hU, ⟨ψ⟩⟩ := exists_subgroups_of_isA6CoverTimesA5 h
   have h60 : Nat.card (alternatingGroup (Fin 5)) = 60 :=
     KFacts.KS14.card_alternatingGroup_five_seven_ten.1
-  have hcomm := commute_of_inf_eq_bot (hUZ.trans hZV) (hVZ.trans hZU) hint
+  have hcomm := tmOver_commute_of_inf_eq_bot (hUZ.trans hZV) (hVZ.trans hZU) hint
   have hAV : Aq ≤ Subgroup.normalizer (V : Set Q) := fun a ha =>
     mem_normalizer_of_a5_factor hUZ hVZ hUV hint hZU hZV hU ψ (hAN ha)
   have h3V : 3 ∣ Nat.card V := by rw [Nat.card_congr ψ.toEquiv, h60]; norm_num
@@ -212,7 +200,7 @@ theorem false_of_isA6CoverTimesA5_of_le {Aq Bq Z : Subgroup Q} {j : Q}
       exact Subtype.ext (hvc g g.2).symm
     have hcen : Subgroup.center ↥V = ⊥ := by
       have hmap := Subgroup.map_center_eq ψ
-      rw [Ronan148J.center_alternatingGroup_five_eq_bot] at hmap
+      rw [center_alt_five] at hmap
       exact (Subgroup.map_eq_bot_iff_of_injective _ ψ.injective).mp hmap
     rw [hcen, Subgroup.mem_bot] at hZ
     exact congrArg Subtype.val hZ
@@ -267,7 +255,7 @@ theorem false_of_isA6CoverTimesA5_of_le {Aq Bq Z : Subgroup Q} {j : Q}
   have hAUN : Aq ≤ Subgroup.normalizer (U : Set Q) := by
     rw [← hAeq']
     refine sup_le ((Subgroup.zpowers_le.mpr hkU).trans Subgroup.le_normalizer) fun x hx =>
-      Item148HJ.mem_normalizer_of_conj_mem fun u hu => ?_
+      mem_normalizer_of_forall fun u hu => ?_
     have h1 := Subgroup.mem_centralizer_iff.mp (hEU hx) u hu
     rw [← h1]
     simpa using hu

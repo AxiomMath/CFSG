@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.Sec6.Item612Core
 import CFSG.RankThree.PartTwo.Sec5.Tools
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepPoint
 import CFSG.RankThree.PartTwo.Sec17.Item17Res12ProofQ8
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -20,13 +22,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem coprime_card_of_isPGroup {p q : ℕ} [Fact p.Prime] (hq : q.Prime) (hpq : p ≠ q)
-    {H : Subgroup G} (hH : IsPGroup p H) : Nat.Coprime q (Nat.card H) := by
-  have hp : p.Prime := Fact.out
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hH
-  rw [hk]
-  exact Nat.Coprime.pow_right k ((Nat.coprime_primes hq hp).mpr (Ne.symm hpq))
 
 theorem commutator_pCoreOf_eq_bot_of_le {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     {D N K Z : Subgroup G} (hKN : K ≤ N) (hND : N ≤ D)
@@ -48,10 +43,10 @@ theorem commutator_pCoreOf_eq_bot_of_le {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     exact (Subgroup.commutator_mono le_rfl hZN).trans hPN
   have h3 : P ⊓ N ≤ CFSG.Open.pCoreOf p N :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer p inf_le_right
-      (Late.le_normalizer_inf hNP Subgroup.le_normalizer) (hP.to_le inf_le_left)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hNP Subgroup.le_normalizer) (hP.to_le inf_le_left)
   have h4 : P ⊓ K ≤ CFSG.Open.pCoreOf p K :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer p inf_le_right
-      (Late.le_normalizer_inf hKP Subgroup.le_normalizer) (hP.to_le inf_le_left)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hKP Subgroup.le_normalizer) (hP.to_le inf_le_left)
   have h5 : ⁅P, Z⁆ ≤ CFSG.Open.pCoreOf p K :=
     (le_inf h1 (((le_inf h1 h2).trans h3).trans hpN)).trans h4
   have hP2 : ¬ 2 ∣ Nat.card P :=
@@ -96,7 +91,7 @@ theorem commutator_pCoreOf_delta_eq_bot {A : Subgroup G} {c : G} {L Y₀ : Subgr
   set K := pPrimeCoreOf 3 C with hKdef
   set O := pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)) with hO
   have hZeq : Z = ⁅Z, A⁆ := by
-    rcases Sec6.mem_fourGroupsPlus_or_mem_fourGroupsMinus (Sec5.isPGroup_of_isElemAbelian hA.1)
+    rcases Sec6.mem_fourGroupsPlus_or_mem_fourGroupsMinus (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hA.1)
       hZ4 with hP | ⟨hM, -⟩
     · exact absurd hP.2 hZA
     · exact hM.2
@@ -218,7 +213,7 @@ theorem exists_cfg (hFaith : Step1712Faith) {A : Subgroup G} {c : G} {L Y₀ : S
   obtain ⟨hVM, hMV, hVab⟩ := hV.prop
   have hA : IsE27 A := HeadProof.isE27_of_std h
   have hcA : c ∈ A := h.toSec13Data.mem_A
-  have hV2 : IsPGroup 2 V := Sec5.isPGroup_of_isElemAbelian hVab
+  have hV2 : IsPGroup 2 V := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hVab
   have hVQ : V ≤ Q := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hVM hMV hV2
   have hQ2 : IsPGroup 2 Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M
   have hVC : V ≤ Subgroup.centralizer ({c} : Set G) := commutator_zpowers_eq_bot_iff.mp hVc
@@ -250,7 +245,7 @@ theorem exists_cfg (hFaith : Step1712Faith) {A : Subgroup G} {c : G} {L Y₀ : S
   have hAZC : A ≤ Subgroup.normalizer (Subgroup.centralizer (Z : Set G) : Set G) := fun x hx =>
     Source.mem_normalizer_centralizer (hAZ hx)
   have hAQ₀ : A ≤ Subgroup.normalizer (Q₀ : Set G) :=
-    Late.le_normalizer_inf (Late.le_normalizer_inf (hAM.trans hMQ) hAa) hAZC
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hAM.trans hMQ) hAa) hAZC
   have hQ₀2 : IsPGroup 2 Q₀ := hQ2.to_le (inf_le_left.trans inf_le_left)
   have hQ₀c' : ¬ Q₀ ≤ Subgroup.centralizer ({c} : Set G) := fun hle =>
     hX (commutator_zpowers_eq_bot_iff.mpr hle)

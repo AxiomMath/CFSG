@@ -67,7 +67,7 @@ theorem exists_coordZ_F4 (hyp : AlmostSpecialL3Hyp 1 V (fsuV1 T V) L T (l32nH T 
   have hψ₀ : ∀ w : Multiplicative (Fin 3 → F),
       Multiplicative.toAdd (ψ₀ w) = e ∘ Multiplicative.toAdd w := fun w => rfl
   have hPO : ∀ l : ↥L, (l : G) ∈ pCoreOf 2 (L ⊔ T) ↔ (l : G) ∈ pCoreOf 2 L := fun l =>
-    ⟨fun h => inf_pCoreOf_LT l.2 h, fun h => pCoreOf_le_pCoreOf_LT c.T_le_normL_F4 h⟩
+    ⟨fun h => inf_pCoreOf_LT l.2 h, fun h => pCoreOf_le_pCoreOf_sup_of_normalizer c.T_le_normL_F4 h⟩
   have hUL := c.U_le_L_F4 hyp
   refine ⟨Φ.comp D'.θ, D'.ψ.trans ψ₀, hΦsurj.comp D'.surj, fun l => ?_, fun l v => ?_,
     fun v => ?_, fun u hu => ?_, fun q hq => ?_⟩
@@ -81,7 +81,7 @@ theorem exists_coordZ_F4 (hyp : AlmostSpecialL3Hyp 1 V (fsuV1 T V) L T (l32nH T 
   · have h1 := D'.equiv l v
     rw [natAct3_apply] at h1
     have he : conjAct V ⟨l, D'.hnorm l.2⟩ v = ⟨(l : G) * v * (l : G)⁻¹, c.conj_mem_V_F4 l.2 v.2⟩ :=
-      Subtype.ext (conjAct_coe_apply V _ _)
+      Subtype.ext (AutOn.coe_conjAct_apply V _ _)
     rw [he] at h1
     rw [MulEquiv.trans_apply, MulEquiv.trans_apply, hψ₀, hψ₀, h1, toAdd_ofAdd, MonoidHom.comp_apply]
     exact (hΦsmul _ _).symm

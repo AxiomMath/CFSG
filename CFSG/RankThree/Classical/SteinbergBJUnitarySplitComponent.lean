@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.Classical.SteinbergBJOrthogonalDefiningComponent
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -19,7 +20,7 @@ theorem unitary_split_prime_actual_component_parameter_restriction {X : Type} [G
   obtain ⟨⟨hℓ, hf, hn, -⟩, K, _, _, hK, ⟨e⟩⟩ := hmod
   have h : UnitaryFieldData ℓ f K := ⟨hℓ, hf, by rw [hK, ← pow_mul, mul_comm]⟩
   obtain ⟨φ, hφ, hker⟩ :=
-    CFSG.RankThree.CentralLift.exists_top_cover (e.trans (unitaryPSUEquiv h (by omega)).symm)
+    exists_top_cover (e.trans (unitaryPSUEquiv h (by omega)).symm)
   obtain ⟨u, -, hu, V, hV, hVab, hVcard⟩ :=
     CFSG.RankThree.Classical2.unitary_split_prime_central_cover_two_local_rank ⊤ h hp hp3 hpq hn
       φ hφ hker

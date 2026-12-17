@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGDRootOrbit
 public import CFSG.LocalAnalysis.StandardType.GGLatticeWitness
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -14,11 +17,6 @@ private theorem lwd_GGDRoot_root0 {m : ℕ} (hm : 5 ≤ m) : GGDRoot m lwd_root0
   intro k
   unfold ggDeps lwd_root0
   split_ifs <;> omega
-
-private theorem lwd_getD_range_map (f : ℕ → ℤ) {m i : ℕ} (hi : i < m) :
-    ((List.range m).map f).getD i 0 = f i := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_map, List.getElem?_range hi]
-  rfl
 
 private theorem lwd_dvd_foldl_gcd {p : ℕ} (init : ℕ) (hp : p ∣ init) (l : List ℕ)
     (h : ∀ x ∈ l, p ∣ x) : p ∣ l.foldl Nat.gcd init := by
@@ -49,18 +47,6 @@ private theorem lwd_dvd_ggLWminors {p : ℕ} {u v : List ℤ}
     exact (Int.natCast_dvd).mp (h i j hi hj)
   · rw [ite_eq_right hij] at hx
     exact absurd hx (by simp)
-
-private theorem lwd_prime_not_dvd_twelve {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) : ¬ p ∣ 12 := by
-  intro h
-  have hp12 : p ∣ 2 * (2 * 3) := by norm_num; exact h
-  rcases hp.dvd_mul.mp hp12 with h2 | h23
-  · have : p ≤ 2 := Nat.le_of_dvd (by norm_num) h2
-    omega
-  · rcases hp.dvd_mul.mp h23 with h2 | h3
-    · have : p ≤ 2 := Nat.le_of_dvd (by norm_num) h2
-      omega
-    · have : p ≤ 3 := Nat.le_of_dvd (by norm_num) h3
-      omega
 
 theorem ggD_nonprop {n b₀ : ℕ} (hb₀ : 5 ≤ b₀) (hn : b₀ ≤ n) {w : ℕ → ℤ}
     (hw : ∀ i < n - b₀, w i = 0)
@@ -136,7 +122,7 @@ theorem ggD_nonprop {n b₀ : ℕ} (hb₀ : 5 ≤ b₀) (hn : b₀ ≤ n) {w : �
         rw [hi2, hj2]
         ring
       exact (ZMod.intCast_zmod_eq_zero_iff_dvd _ p).mp hz
-  exact lwd_prime_not_dvd_twelve hp h5 hp12
+  exact not_dvd_twelve_of_five_le hp h5 hp12
 
 @[expose] def lwd_shift {n b₀ : ℕ} (hn : b₀ ≤ n) : Option (Fin b₀) → Option (Fin n)
   | none => none
@@ -329,17 +315,18 @@ theorem lwd_sWordR_extend {n b₀ : ℕ} (hn : b₀ ≤ n)
     rw [List.map_cons, ggSWordR, ggSWordR, ih, lwd_sReflR_extend hn hX]
 
 private theorem lwd_D_sub {n b₀ : ℕ} (hb : 3 ≤ b₀) (hn : b₀ ≤ n) {i j : Fin b₀} :
-    CartanMatrix.D n ⟨n - b₀ + i, by omega⟩ ⟨n - b₀ + j, by omega⟩ =
-      CartanMatrix.D b₀ i j := by
+    (CartanMatrix.D n).submatrix Fin.rev Fin.rev ⟨n - b₀ + i, by omega⟩ ⟨n - b₀ + j, by omega⟩ =
+      (CartanMatrix.D b₀).submatrix Fin.rev Fin.rev i j := by
   have hi : (i : ℕ) < b₀ := i.isLt
   have hj : (j : ℕ) < b₀ := j.isLt
-  simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+  simp only [D_apply']
   split_ifs <;> omega
 
 theorem lwd_attach_sub {n b₀ : ℕ} (hb : 4 ≤ b₀) (hn : b₀ ≤ n)
     (kb : Fin b₀) {k : Fin n} (hk : k = ⟨n - b₀ + kb, by omega⟩) (i j : Option (Fin b₀)) :
-    ggAttachCartan (CartanMatrix.D n) k (lwd_shift hn i) (lwd_shift hn j) =
-      ggAttachCartan (CartanMatrix.D b₀) kb i j := by
+    ggAttachCartan ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) k (lwd_shift hn i)
+        (lwd_shift hn j) =
+      ggAttachCartan ((CartanMatrix.D b₀).submatrix Fin.rev Fin.rev) kb i j := by
   rcases i with _ | i <;> rcases j with _ | j
   · rfl
   · simp only [lwd_shift, ggAttachCartan_none_some]
@@ -386,22 +373,27 @@ theorem lwd_not_mem_shift {n b₀ : ℕ} (hn : b₀ ≤ n) {i : ℕ} (hi : i < n
 
 private theorem lwd_latticeWitness_of_block {n b₀ : ℕ} (hb : 5 ≤ b₀) (hn : b₀ ≤ n)
     (kb k₀ : Fin b₀) (ψγb : List (Option (Fin b₀))) (gb gRb : Option (Fin b₀) → ℤ)
-    (hgb : ggSWord (ggAttachCartan (CartanMatrix.D b₀) kb) ψγb (Pi.single (some k₀) 1) = gb)
-    (hgRb : ggSWordR (ggAttachCartan (CartanMatrix.D b₀) kb) ψγb
+    (hgb : ggSWord (ggAttachCartan ((CartanMatrix.D b₀).submatrix Fin.rev Fin.rev) kb) ψγb
+        (Pi.single (some k₀) 1) = gb)
+    (hgRb : ggSWordR (ggAttachCartan ((CartanMatrix.D b₀).submatrix Fin.rev Fin.rev) kb) ψγb
       (Pi.single (some k₀) 1) = gRb)
     (hgRb_none : gRb none = 1)
-    (hP1 : (∑ j, ggAttachCartan (CartanMatrix.D b₀) kb none j * gb j) = -2)
-    (hP2 : (∑ j, gRb j * ggAttachCartan (CartanMatrix.D b₀) kb j none) = -2)
+    (hP1 : (∑ j, ggAttachCartan ((CartanMatrix.D b₀).submatrix Fin.rev Fin.rev) kb none j
+        * gb j) = -2)
+    (hP2 : (∑ j, gRb j * ggAttachCartan ((CartanMatrix.D b₀).submatrix Fin.rev Fin.rev) kb
+        j none) = -2)
     (hblock0 : ∀ u ∈ ggDRootList b₀,
       12 % ggLWminors ((List.range b₀).map fun i =>
         if h : i < b₀ then - gb (some ⟨i, h⟩) else 0) u = 0)
     {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
     {k : Fin n} (hk : k = ⟨n - b₀ + kb, by omega⟩) :
-    GGLatticeWitness (ggAttachCartan (CartanMatrix.D n) k) p := by
+    GGLatticeWitness (ggAttachCartan ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) k) p := by
   have : Fact p.Prime := ⟨hp⟩
   have : NeZero p := ⟨by omega⟩
-  let Xb : Matrix (Option (Fin b₀)) (Option (Fin b₀)) ℤ := ggAttachCartan (CartanMatrix.D b₀) kb
-  let Xn : Matrix (Option (Fin n)) (Option (Fin n)) ℤ := ggAttachCartan (CartanMatrix.D n) k
+  let Xb : Matrix (Option (Fin b₀)) (Option (Fin b₀)) ℤ := ggAttachCartan
+      ((CartanMatrix.D b₀).submatrix Fin.rev Fin.rev) kb
+  let Xn : Matrix (Option (Fin n)) (Option (Fin n)) ℤ := ggAttachCartan
+      ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) k
   have hX : ∀ i j : Option (Fin b₀), Xn (lwd_shift hn i) (lwd_shift hn j) = Xb i j := by
     intro i j
     dsimp only [Xn, Xb]
@@ -541,7 +533,7 @@ private theorem lwd_latticeWitness_of_block {n b₀ : ℕ} (hb : 5 ≤ b₀) (hn
   | some i => ![1, 2, 4, 1, 2] i
 
 theorem lwd_gb5_eq :
-    ggSWord (ggAttachCartan (CartanMatrix.D 5) ⟨2, by decide⟩) lwd_psig5
+    ggSWord (ggAttachCartan ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) ⟨2, by decide⟩) lwd_psig5
       (Pi.single (some ⟨0, by decide⟩) 1) = lwd_gb5 := by
   funext i
   rcases i with _ | i
@@ -549,7 +541,8 @@ theorem lwd_gb5_eq :
   · fin_cases i <;> decide +kernel
 
 theorem lwd_gRb5_eq :
-    ggSWordR (ggAttachCartan (CartanMatrix.D 5) ⟨2, by decide⟩) lwd_psig5
+    ggSWordR (ggAttachCartan ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev)
+        ⟨2, by decide⟩) lwd_psig5
       (Pi.single (some ⟨0, by decide⟩) 1) = lwd_gb5 := by
   funext i
   rcases i with _ | i
@@ -559,11 +552,13 @@ theorem lwd_gRb5_eq :
 theorem lwd_gb5_none : lwd_gb5 none = 1 := rfl
 
 theorem lwd_hP1_5 :
-    (∑ j, ggAttachCartan (CartanMatrix.D 5) ⟨2, by decide⟩ none j * lwd_gb5 j) = -2 := by
+    (∑ j, ggAttachCartan ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) ⟨2, by decide⟩ none j *
+        lwd_gb5 j) = -2 := by
   decide +kernel
 
 theorem lwd_hP2_5 :
-    (∑ j, lwd_gb5 j * ggAttachCartan (CartanMatrix.D 5) ⟨2, by decide⟩ j none) = -2 := by
+    (∑ j, lwd_gb5 j * ggAttachCartan ((CartanMatrix.D 5).submatrix Fin.rev Fin.rev) ⟨2, by decide⟩ j
+        none) = -2 := by
   decide +kernel
 
 private theorem lwd_hblock5_bool : (ggDRootList 5).all (fun u =>
@@ -579,10 +574,11 @@ private theorem lwd_hblock5 : ∀ u ∈ ggDRootList 5,
 
 theorem ggLatticeWitness_D_cell {Λ : Type} [Fintype Λ] [DecidableEq Λ] {C : Matrix Λ Λ ℤ}
     {c : Λ} {n : ℕ} (hn : 5 ≤ n) (e : Fin n ≃ Λ)
-    (hC : ∀ i j, C (e i) (e j) = CartanMatrix.D n i j) (hc : c = e ⟨n - 3, by omega⟩)
+    (hC : ∀ i j, C (e i) (e j) = (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j)
+        (hc : c = e ⟨n - 3, by omega⟩)
     {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) : GGLatticeWitness (ggAttachCartan C c) p := by
   refine ggLatticeWitness_of_equiv e
-    (X := ggAttachCartan (CartanMatrix.D n) ⟨n - 3, by omega⟩)
+    (X := ggAttachCartan ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) ⟨n - 3, by omega⟩)
     (ggAttachCartan_map_equiv e hC hc) ?_
   refine lwd_latticeWitness_of_block (n := n) (b₀ := 5) (hb := by norm_num) (hn := hn)
     (kb := ⟨2, by decide⟩) (k₀ := ⟨0, by decide⟩) (ψγb := lwd_psig5)
@@ -605,7 +601,7 @@ theorem ggLatticeWitness_D_cell {Λ : Type} [Fintype Λ] [DecidableEq Λ] {C : M
   | some i => ![1, 2, 3, 4, 5, 6, 3, 4] i
 
 theorem lwd_gb8_eq :
-    ggSWord (ggAttachCartan (CartanMatrix.D 8) ⟨7, by decide⟩) lwd_psig8
+    ggSWord (ggAttachCartan ((CartanMatrix.D 8).submatrix Fin.rev Fin.rev) ⟨7, by decide⟩) lwd_psig8
       (Pi.single (some ⟨0, by decide⟩) 1) = lwd_gb8 := by
   funext i
   rcases i with _ | i
@@ -613,7 +609,8 @@ theorem lwd_gb8_eq :
   · fin_cases i <;> decide +kernel
 
 theorem lwd_gRb8_eq :
-    ggSWordR (ggAttachCartan (CartanMatrix.D 8) ⟨7, by decide⟩) lwd_psig8
+    ggSWordR (ggAttachCartan ((CartanMatrix.D 8).submatrix Fin.rev Fin.rev)
+        ⟨7, by decide⟩) lwd_psig8
       (Pi.single (some ⟨0, by decide⟩) 1) = lwd_gb8 := by
   funext i
   rcases i with _ | i
@@ -623,11 +620,13 @@ theorem lwd_gRb8_eq :
 theorem lwd_gb8_none : lwd_gb8 none = 1 := rfl
 
 theorem lwd_hP1_8 :
-    (∑ j, ggAttachCartan (CartanMatrix.D 8) ⟨7, by decide⟩ none j * lwd_gb8 j) = -2 := by
+    (∑ j, ggAttachCartan ((CartanMatrix.D 8).submatrix Fin.rev Fin.rev) ⟨7, by decide⟩ none j *
+        lwd_gb8 j) = -2 := by
   decide +kernel
 
 theorem lwd_hP2_8 :
-    (∑ j, lwd_gb8 j * ggAttachCartan (CartanMatrix.D 8) ⟨7, by decide⟩ j none) = -2 := by
+    (∑ j, lwd_gb8 j * ggAttachCartan ((CartanMatrix.D 8).submatrix Fin.rev Fin.rev) ⟨7, by decide⟩ j
+        none) = -2 := by
   decide +kernel
 
 private theorem lwd_hblock8_bool : (ggDRootList 8).all (fun u =>
@@ -654,7 +653,8 @@ private theorem lwd_hblock8 : ∀ u ∈ ggDRootList 8,
   | some i => ![1, 2, 3, 4, 5, 6, 4, 3] i
 
 theorem lwd_gb8a_eq :
-    ggSWord (ggAttachCartan (CartanMatrix.D 8) ⟨6, by decide⟩) lwd_psig8a
+    ggSWord (ggAttachCartan ((CartanMatrix.D 8).submatrix Fin.rev Fin.rev)
+        ⟨6, by decide⟩) lwd_psig8a
       (Pi.single (some ⟨0, by decide⟩) 1) = lwd_gb8a := by
   funext i
   rcases i with _ | i
@@ -662,7 +662,8 @@ theorem lwd_gb8a_eq :
   · fin_cases i <;> decide +kernel
 
 theorem lwd_gRb8a_eq :
-    ggSWordR (ggAttachCartan (CartanMatrix.D 8) ⟨6, by decide⟩) lwd_psig8a
+    ggSWordR (ggAttachCartan ((CartanMatrix.D 8).submatrix Fin.rev Fin.rev)
+        ⟨6, by decide⟩) lwd_psig8a
       (Pi.single (some ⟨0, by decide⟩) 1) = lwd_gb8a := by
   funext i
   rcases i with _ | i
@@ -672,11 +673,13 @@ theorem lwd_gRb8a_eq :
 theorem lwd_gb8a_none : lwd_gb8a none = 1 := rfl
 
 theorem lwd_hP1_8a :
-    (∑ j, ggAttachCartan (CartanMatrix.D 8) ⟨6, by decide⟩ none j * lwd_gb8a j) = -2 := by
+    (∑ j, ggAttachCartan ((CartanMatrix.D 8).submatrix Fin.rev Fin.rev) ⟨6, by decide⟩ none j *
+        lwd_gb8a j) = -2 := by
   decide +kernel
 
 theorem lwd_hP2_8a :
-    (∑ j, lwd_gb8a j * ggAttachCartan (CartanMatrix.D 8) ⟨6, by decide⟩ j none) = -2 := by
+    (∑ j, lwd_gb8a j * ggAttachCartan ((CartanMatrix.D 8).submatrix Fin.rev Fin.rev) ⟨6, by decide⟩
+        j none) = -2 := by
   decide +kernel
 
 private theorem lwd_hblock8a_bool : (ggDRootList 8).all (fun u =>
@@ -692,12 +695,12 @@ private theorem lwd_hblock8a : ∀ u ∈ ggDRootList 8,
 
 theorem ggLatticeWitness_D_cell_one {Λ : Type} [Fintype Λ] [DecidableEq Λ] {C : Matrix Λ Λ ℤ}
     {b : Λ} {n : ℕ} (hn : 9 ≤ n) (e : Fin n ≃ Λ)
-    (hC : ∀ i j, C (e i) (e j) = CartanMatrix.D n i j)
+    (hC : ∀ i j, C (e i) (e j) = (CartanMatrix.D n).submatrix Fin.rev Fin.rev i j)
     (hb : b = e ⟨n - 2, by omega⟩ ∨ b = e ⟨n - 1, by omega⟩)
     {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p) : GGLatticeWitness (ggAttachCartan C b) p := by
   rcases hb with hb | hb
   · refine ggLatticeWitness_of_equiv e
-      (X := ggAttachCartan (CartanMatrix.D n) ⟨n - 2, by omega⟩)
+      (X := ggAttachCartan ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) ⟨n - 2, by omega⟩)
       (ggAttachCartan_map_equiv e hC hb) ?_
     refine lwd_latticeWitness_of_block (n := n) (b₀ := 8) (hb := by norm_num)
       (hn := by omega) (kb := ⟨6, by decide⟩) (k₀ := ⟨0, by decide⟩) (ψγb := lwd_psig8a)
@@ -706,7 +709,7 @@ theorem ggLatticeWitness_D_cell_one {Λ : Type} [Fintype Λ] [DecidableEq Λ] {C
       (hblock0 := lwd_hblock8a) (hp := hp) (h5 := h5) (k := ⟨n - 2, by omega⟩)
       (hk := Fin.ext (by simp only; omega))
   · refine ggLatticeWitness_of_equiv e
-      (X := ggAttachCartan (CartanMatrix.D n) ⟨n - 1, by omega⟩)
+      (X := ggAttachCartan ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) ⟨n - 1, by omega⟩)
       (ggAttachCartan_map_equiv e hC hb) ?_
     refine lwd_latticeWitness_of_block (n := n) (b₀ := 8) (hb := by norm_num)
       (hn := by omega) (kb := ⟨7, by decide⟩) (k₀ := ⟨0, by decide⟩) (ψγb := lwd_psig8)

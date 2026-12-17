@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cFacts
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Aux.Rank
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -14,39 +16,9 @@ open CFSG.HardMathSupport.Solomon.Coordinator (c25Pre c25Pre_le mem_c25Pre c25_m
   c25_isElemAbelian_sup_zpowers c25_isPGroup_of_elemAbelian fixSubgroup mem_fixSubgroup)
 open CFSG.HardMathSupport.Dickson.Sec6.I1431 (RkY rank_le_twoLocal_of_normalizes_pre)
 open CFSG.LocalAnalysis.GLTheoremA (pQuotHom ker_pQuotHom chev_barAut_eq_one_iff_centMod
-  chev_coe_normalizerMonoidHom card_sup_mul_card_inf_of_le_normalizer isElemAbelian_commute
-  exists_card_eq_pow_of_isElemAbelian)
+  chev_coe_normalizerMonoidHom)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_sup_zpowers_normal {c e x : G} (hce : Commute c e)
-    (hx : x ∈ Subgroup.zpowers c ⊔ Subgroup.zpowers e) : ∃ i j : ℤ, x = c ^ i * e ^ j := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-      exact ⟨k, 0, by simp⟩
-    · obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-      exact ⟨0, k, by simp⟩
-  | one => exact ⟨0, 0, by simp⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨i, j, rfl⟩ := hx
-    obtain ⟨k, l, rfl⟩ := hy
-    have h1 : e ^ j * c ^ k = c ^ k * e ^ j := (hce.symm.zpow_zpow j k).eq
-    refine ⟨i + k, j + l, ?_⟩
-    rw [zpow_add, zpow_add]
-    calc c ^ i * e ^ j * (c ^ k * e ^ l) = c ^ i * (e ^ j * c ^ k) * e ^ l := by group
-      _ = c ^ i * (c ^ k * e ^ j) * e ^ l := by rw [h1]
-      _ = c ^ i * c ^ k * (e ^ j * e ^ l) := by group
-  | inv x hx hx' =>
-    obtain ⟨i, j, rfl⟩ := hx'
-    refine ⟨-i, -j, ?_⟩
-    have h1 : e ^ (-j) * c ^ (-i) = c ^ (-i) * e ^ (-j) := (hce.symm.zpow_zpow (-j) (-i)).eq
-    calc (c ^ i * e ^ j)⁻¹ = e ^ (-j) * c ^ (-i) := by
-          rw [mul_inv_rev, zpow_neg, zpow_neg]
-      _ = c ^ (-i) * e ^ (-j) := h1
 
 omit [Finite G] in
 theorem barAut_eq_conj_pi {K : Subgroup G} {x : G} (hx : x ∈ K)
@@ -126,18 +98,10 @@ theorem eq_one_of_pi_eq_one {K : Subgroup G} {s : G} (hsK : s ∈ K) (hs3 : ∃ 
   exact hm
 
 omit [Finite G] in
-theorem isElemAbelian_zpowers_of_pow_eq_one {e : G} (he3 : e ^ 3 = 1) :
-    IsElemAbelian 3 (Subgroup.zpowers e) := by
-  refine ⟨inferInstance, fun x hx => ?_⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul]
-  simp [he3]
-
-omit [Finite G] in
 theorem isElemAbelian_zpowers_sup {c e : G} (hc3 : c ^ 3 = 1) (he3 : e ^ 3 = 1) (hce : Commute c e) :
     IsElemAbelian 3 (Subgroup.zpowers c ⊔ Subgroup.zpowers e) := by
   refine c25_isElemAbelian_sup_zpowers ?_ hc3 ?_
-  · exact isElemAbelian_zpowers_of_pow_eq_one he3
+  · exact HardMathSupport.Solomon.LocalBalance.Lemma27Ns.j_isElemAbelian_zpowers he3
   · rw [Subgroup.mem_centralizer_iff]
     intro h hh
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
@@ -175,7 +139,7 @@ theorem factorization_three_pow_mul {k n : ℕ} (hn : Nat.Coprime 3 n) (hn0 : n 
     simp
   have h2 : n.factorization 3 = 0 :=
     Nat.factorization_eq_zero_of_not_dvd ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1 hn)
-  rw [Nat.factorization_mul (pow_ne_zero _ (by norm_num)) hn0, Finsupp.add_apply, h1, h2, add_zero]
+  rw [Nat.factorization_mul (pow_ne_zero _ (by norm_num)) hn0, add_apply, h1, h2, add_zero]
 
 theorem exists_lift_pair {K : Subgroup G} {c e : G}
     (hcN : c ∈ Subgroup.normalizer (K : Set G)) (heN : e ∈ Subgroup.normalizer (K : Set G))
@@ -188,7 +152,7 @@ theorem exists_lift_pair {K : Subgroup G} {c e : G}
     ∃ S : Subgroup G, S ≤ c25Pre K E ∧ IsElemAbelian 3 S ∧ Nat.card ↥S = Nat.card ↥E ∧
       ∀ s ∈ S, c * s = s * c ∧ e * s = s * e := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨k, hk⟩ := exists_card_eq_pow_of_isElemAbelian Nat.prime_three hE
+  obtain ⟨k, hk⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow Nat.prime_three hE
   have hO : Nat.Coprime 3 (Nat.card (GLAPPrimeCore 3 ↥K)) := CFSG.pPrimeCore_coprime_card
   have hO0 : Nat.card (GLAPPrimeCore 3 ↥K) ≠ 0 := Nat.card_pos.ne'
   have hcbar : barAut 3 K ⟨c, hcN⟩ = 1 := (chev_barAut_eq_one_iff_centMod hcN).2 hcK
@@ -205,7 +169,7 @@ theorem exists_lift_pair {K : Subgroup G} {c e : G}
   have hcarde : Nat.card ↥(Subgroup.zpowers e) = 3 := by
     rw [Nat.card_zpowers, orderOf_eq_prime he3 he1]
   have hHcard : Nat.card ↥(Subgroup.zpowers c ⊔ Subgroup.zpowers e) = 9 := by
-    have h := card_sup_mul_card_inf_of_le_normalizer
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := Subgroup.zpowers c) (B := Subgroup.zpowers e)
       (Subgroup.zpowers_le.2 (normalizer_zpowers_of_commute hce))
     rw [hcap, Subgroup.card_bot, hcardc, hcarde] at h
@@ -217,7 +181,7 @@ theorem exists_lift_pair {K : Subgroup G} {c e : G}
     exact hHE
   have hcardM : Nat.card ↥(c25Pre K E ⊔ (Subgroup.zpowers c ⊔ Subgroup.zpowers e)) =
       9 * Nat.card ↥(c25Pre K E) := by
-    have h := card_sup_mul_card_inf_of_le_normalizer (A := c25Pre K E)
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := c25Pre K E)
       (B := Subgroup.zpowers c ⊔ Subgroup.zpowers e) hHN
     rw [hÊH, Subgroup.card_bot, hHcard] at h
     omega
@@ -268,7 +232,7 @@ theorem exists_lift_pair {K : Subgroup G} {c e : G}
     exact inf_le_right
   have hSK : S ≤ K := hSÊ.trans hÊK
   have hScard : Nat.card ↥S = Nat.card ↥E := by
-    have h := card_sup_mul_card_inf_of_le_normalizer (A := c25Pre K E)
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := c25Pre K E)
       (B := Q.toSubgroup.map (c25Pre K E ⊔ (Subgroup.zpowers c ⊔ Subgroup.zpowers e)).subtype)
       (hQ'M.trans hMN)
     have h3 : (3 : ℕ) ^ (k + 2) = 9 * Nat.card ↥E := by
@@ -312,7 +276,7 @@ theorem exists_lift_pair {K : Subgroup G} {c e : G}
     · apply Subtype.ext
       apply hinj (S.mul_mem a.2 b.2) (S.mul_mem b.2 a.2)
       rw [hmul a.2 b.2, hmul b.2 a.2]
-      exact isElemAbelian_commute hE (hπE _ a.2) (hπE _ b.2)
+      exact RankThreeUC.S15.tiPair_comm hE (hπE _ a.2) (hπE _ b.2)
     · have hx3 : pQuotHom 3 K ⟨x ^ 3, hSK (S.pow_mem hx 3)⟩ = 1 := by
         have e2 : (⟨x ^ 3, hSK (S.pow_mem hx 3)⟩ : ↥K) = ⟨x, hSK hx⟩ ^ 3 := Subtype.ext (by simp)
         rw [e2, map_pow]
@@ -407,7 +371,7 @@ theorem zpowers_sup_inf_c25Pre_eq_bot {K : Subgroup G} {c e : G} {E : Subgroup (
   rw [eq_bot_iff]
   rintro x ⟨hxH, hxÊ⟩
   rw [Subgroup.mem_bot]
-  obtain ⟨i, j, rfl⟩ := mem_sup_zpowers_normal hce hxH
+  obtain ⟨i, j, rfl⟩ := s1611e3_exists_zpow_mul_zpow_of_mem_sup hce hxH
   have hyK : c ^ i * e ^ j ∈ K := c25Pre_le E hxÊ
   have hyN : (⟨c ^ i * e ^ j, Subgroup.le_normalizer hyK⟩ : ↥(Subgroup.normalizer (K : Set G))) =
       ⟨c ^ i * e ^ j, Subgroup.le_normalizer hyK⟩ := rfl
@@ -458,7 +422,7 @@ theorem rkTau_barAut {K B : Subgroup G} (hrk : GLATwoLocalRank 3 ↥(K ⊔ B) �
   have hcN : c ∈ Subgroup.normalizer (K : Set G) := hcK.1
   have hc3 : c ^ 3 = 1 := hB.2 c hcB
   have he3 : e ^ 3 = 1 := hB.2 e heB
-  have hce : Commute c e := isElemAbelian_commute hB hcB heB
+  have hce : Commute c e := RankThreeUC.S15.tiPair_comm hB hcB heB
   have hcbar : barAut 3 K ⟨c, hcN⟩ = 1 := (chev_barAut_eq_one_iff_centMod hcN).2 hcK
   have hτ1 : barAut 3 K ⟨e, heN⟩ ≠ 1 := fun h => hpow 1 E.one_mem (by rw [map_one]; exact h)
   have he1 : e ≠ 1 := by
@@ -496,7 +460,7 @@ theorem rkTau_barAut {K B : Subgroup G} (hrk : GLATwoLocalRank 3 ↥(K ⊔ B) �
     exists_lift_pair hcN heN hc3 he3 hce hc1 he1 hcK hE hEfix' hcap hHE
   have hSK : S ≤ K := hSÊ.trans (c25Pre_le E)
   have hHcard : Nat.card ↥(Subgroup.zpowers c ⊔ Subgroup.zpowers e) = 9 := by
-    have h := card_sup_mul_card_inf_of_le_normalizer
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := Subgroup.zpowers c) (B := Subgroup.zpowers e)
       (Subgroup.zpowers_le.2 (normalizer_zpowers_of_commute hce))
     rw [hcap, Subgroup.card_bot, hcardc, hcarde] at h
@@ -512,12 +476,12 @@ theorem rkTau_barAut {K B : Subgroup G} (hrk : GLATwoLocalRank 3 ↥(K ⊔ B) �
     intro s hs
     apply normalizer_of_commute_subgroup
     intro x hx
-    obtain ⟨i, j, rfl⟩ := mem_sup_zpowers_normal hce hx
+    obtain ⟨i, j, rfl⟩ := s1611e3_exists_zpow_mul_zpow_of_mem_sup hce hx
     have hsc : Commute s c := ((hcomm s hs).1).symm
     have hse : Commute s e := ((hcomm s hs).2).symm
     exact (hsc.zpow_right i).mul_right (hse.zpow_right j)
   have hTcard : Nat.card ↥((Subgroup.zpowers c ⊔ Subgroup.zpowers e) ⊔ S) = 9 * Nat.card ↥E := by
-    have h := card_sup_mul_card_inf_of_le_normalizer
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := Subgroup.zpowers c ⊔ Subgroup.zpowers e) (B := S) hSN
     rw [hHS, Subgroup.card_bot, hHcard, hScard, mul_one] at h
     exact h

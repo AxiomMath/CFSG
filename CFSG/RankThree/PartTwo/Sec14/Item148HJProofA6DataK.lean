@@ -1,14 +1,13 @@
 module
 
 public import CFSG.Permutation.FinPackPow
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec14.Item148HJK
 
 open Equiv Equiv.Perm CFSG.Permutation.FinPack
-
-theorem h16 : 6 ≤ 16 := by norm_num
 
 @[expose] noncomputable def cjK (C Ci u : ℕ) : ℕ := mulK 6 (mulK 6 C u) Ci
 
@@ -35,7 +34,7 @@ variable {c : Perm (Fin 6)} {l : List (Perm (Fin 6))} {C Ci E : ℕ} {L : List �
 
 theorem cjK_enc (hC : enc c = C) (hCi : enc c⁻¹ = Ci) (u : Perm (Fin 6)) :
     cjK C Ci (enc u) = enc (c * u * c⁻¹) := by
-  rw [cjK, ← hC, ← hCi, enc_mul h16, enc_mul h16]
+  rw [cjK, ← hC, ← hCi, enc_mul six_le, enc_mul six_le]
 
 theorem ne_of_beq {σ τ : Perm (Fin 6)} (h : Nat.beq (enc σ) (enc τ) = false) : σ ≠ τ :=
   fun e => by
@@ -46,12 +45,12 @@ theorem o3K_sound (hE : enc (1 : Perm (Fin 6)) = E) (w : Perm (Fin 6)) (h : o3K 
     w ≠ 1 ∧ w ^ 3 = 1 := by
   rw [o3K.eq_1, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨h1, h2⟩ := h
-  rw [← enc_pow h16 hE, ← hE] at h2
+  rw [← enc_pow six_le hE, ← hE] at h2
   rw [← hE] at h1
-  exact ⟨ne_of_beq h1, (beq_enc_iff h16).1 h2⟩
+  exact ⟨ne_of_beq h1, (beq_enc_iff six_le).1 h2⟩
 
 theorem memK_enc (hL : l.map enc = L) (u : Perm (Fin 6)) : memK (enc u) L = true ↔ u ∈ l := by
-  rw [memK_iff, ← hL, ← mem_iff_enc h16]
+  rw [memK_iff, ← hL, ← mem_iff_enc six_le]
 
 theorem w3_of (hC : enc c = C) (hCi : enc c⁻¹ = Ci) (hE : enc (1 : Perm (Fin 6)) = E)
     (hL : l.map enc = L) (h : walkK 6 (qW3 C Ci E L) 6 0 0 0 = true) :
@@ -66,12 +65,12 @@ theorem w3_of (hC : enc c = C) (hCi : enc c⁻¹ = Ci) (hE : enc (1 : Perm (Fin 
   have hw := walkK_sound h u
   have e2 : Nat.beq (enc u) E = false := by
     rw [← hE]
-    exact beq_enc_false h16 h2
+    exact beq_enc_false six_le h2
   have e3 : memK (enc u) L = false := Bool.eq_false_iff.2 fun e => h3 ((memK_enc hL u).1 e)
-  rw [qW3.eq_1, (sign_eq_one_iff_evenK h16 u).1 h1, e2, e3] at hw
+  rw [qW3.eq_1, (sign_eq_one_iff_evenK six_le u).1 h1, e2, e3] at hw
   simp only [Bool.not_true, Bool.false_or] at hw
   rw [w3K.eq_1, cjK_enc hC hCi u, cjK_enc hC hCi (c * u * c⁻¹)] at hw
-  simp only [← enc_mul h16, Bool.or_eq_true] at hw
+  simp only [← enc_mul six_le, Bool.or_eq_true] at hw
   rcases hw with (e | e) | e
   · exact Or.inl (o3K_sound hE _ e)
   · exact Or.inr (Or.inl (o3K_sound hE _ e))
@@ -84,9 +83,9 @@ theorem three_of (hE : enc (1 : Perm (Fin 6)) = E) (hL : l.map enc = L)
   have hw := walkK_sound h y
   have e1 : Nat.beq (enc y) E = false := by
     rw [← hE]
-    exact beq_enc_false h16 h1
+    exact beq_enc_false six_le h1
   have e2 : Nat.beq (powK 6 E (enc y) 3) E = true := by
-    rw [← enc_pow h16 hE, ← hE, beq_enc_iff h16]
+    rw [← enc_pow six_le hE, ← hE, beq_enc_iff six_le]
     exact h2
   rw [qThree.eq_1, e1, e2] at hw
   simp only [Bool.not_true, Bool.false_or] at hw
@@ -95,7 +94,7 @@ theorem three_of (hE : enc (1 : Perm (Fin 6)) = E) (hL : l.map enc = L)
     exact List.mem_map_of_mem hu
   have hk := allK_iff.1 hw (enc u) hm
   simp only [Bool.not_eq_true'] at hk
-  rw [← enc_mul h16, ← enc_mul h16] at hk
+  rw [← enc_mul six_le, ← enc_mul six_le] at hk
   exact ne_of_beq hk
 
 theorem five_of (hC : enc c = C) (hCi : enc c⁻¹ = Ci) (hE : enc (1 : Perm (Fin 6)) = E)
@@ -106,13 +105,13 @@ theorem five_of (hC : enc c = C) (hCi : enc c⁻¹ = Ci) (hE : enc (1 : Perm (Fi
   have hw := walkK_sound h y
   have e1 : Nat.beq (enc y) E = false := by
     rw [← hE]
-    exact beq_enc_false h16 h1
+    exact beq_enc_false six_le h1
   have e2 : Nat.beq (powK 6 E (enc y) 5) E = true := by
-    rw [← enc_pow h16 hE, ← hE, beq_enc_iff h16]
+    rw [← enc_pow six_le hE, ← hE, beq_enc_iff six_le]
     exact h2
   rw [qFive.eq_1, e1, e2] at hw
   simp only [Bool.not_true, Bool.false_or, Bool.and_eq_true, Bool.not_eq_true'] at hw
-  rw [cjK_enc hC hCi y, ← enc_pow h16 hE, ← enc_pow h16 hE, ← enc_pow h16 hE] at hw
+  rw [cjK_enc hC hCi y, ← enc_pow six_le hE, ← enc_pow six_le hE, ← enc_pow six_le hE] at hw
   obtain ⟨⟨⟨f1, f2⟩, f3⟩, f4⟩ := hw
   exact ⟨ne_of_beq f1, ne_of_beq f2, ne_of_beq f3, ne_of_beq f4⟩
 
@@ -121,8 +120,8 @@ theorem five_of (hC : enc c = C) (hCi : enc c⁻¹ = Ci) (hE : enc (1 : Perm (Fi
 
 theorem inSK_iff (hC : enc c = C) (hCi : enc c⁻¹ = Ci) (u v : Perm (Fin 6)) :
     inSK C Ci (enc u) (enc v) = true ↔ v = u ∨ v = c * u * c⁻¹ ∨ v = u * (c * u * c⁻¹) := by
-  rw [inSK.eq_1, cjK_enc hC hCi, ← enc_mul h16]
-  simp only [Bool.or_eq_true, beq_enc_iff h16]
+  rw [inSK.eq_1, cjK_enc hC hCi, ← enc_mul six_le]
+  simp only [Bool.or_eq_true, beq_enc_iff six_le]
 
 @[expose] noncomputable def listK (C Ci E : ℕ) (L : List ℕ) : Bool :=
   allK (fun u => (Nat.beq (mulK 6 u u) E && (!Nat.beq u E && (memK (cjK C Ci u) L &&
@@ -154,16 +153,16 @@ theorem list_of (hC : enc c = C) (hCi : enc c⁻¹ = Ci) (hE : enc (1 : Perm (Fi
     have hy := allK_iff.1 hx (enc v) (hm hv)
     simp only [Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true'] at hy
     obtain ⟨h6, h7⟩ := hy
-    rw [← enc_mul h16, ← hE, beq_enc_iff h16] at h1
+    rw [← enc_mul six_le, ← hE, beq_enc_iff six_le] at h1
     rw [← hE] at h2
     rw [cjK_enc hC hCi] at h3
-    rw [cjK_enc hC hCi, cjK_enc hC hCi, ← enc_mul h16, beq_enc_iff h16] at h4
-    rw [cjK_enc hC hCi, ← enc_mul h16, ← enc_mul h16, beq_enc_iff h16] at h5
+    rw [cjK_enc hC hCi, cjK_enc hC hCi, ← enc_mul six_le, beq_enc_iff six_le] at h4
+    rw [cjK_enc hC hCi, ← enc_mul six_le, ← enc_mul six_le, beq_enc_iff six_le] at h5
     refine ⟨⟨h1, ne_of_beq h2, (memK_enc hL _).1 h3, h4, h5⟩, ?_, ?_⟩
     · rcases h6 with e | ⟨e1, e2⟩
       · exact Or.inl ((inSK_iff hC hCi u v).1 e)
-      · rw [← enc_mul h16, ← hE] at e1
-        rw [← enc_mul h16] at e2
+      · rw [← enc_mul six_le, ← hE] at e1
+        rw [← enc_mul six_le] at e2
         refine Or.inr ⟨ne_of_beq e1, fun hm' => ?_⟩
         rw [(memK_enc hL _).2 hm'] at e2
         cases e2

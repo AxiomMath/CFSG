@@ -38,8 +38,8 @@ theorem autOn_Y1_facts (hs : Setting152 T Mc M) (hD : Inputs152 T Mc M H B₀ I)
       isPGroup_autOn (pCoreOf_isPGroup 2 Y₁) ((pCoreOf_le 2 Y₁).trans hY₁V)
     have h3' : conjAct (V154 T Mc M) ⟨x, hxN⟩ ∈ oTwoUpper (autOn M (V154 T Mc M)) :=
       hE (A4.autOn_mono (pCoreOf_le 2 Y₁) hxa)
-    exact A4.conjAct_eq_one_iff.mp (eq_one_of_mem_of_odd_of_isPGroup hodd h2 h3' hxa)
-  have hcard := card_autOn_eq_relIndex (A := Y₁) hY₁V
+    exact A4.conjAct_eq_one_iff.mp (Timmesfeld.Bridge.eq_one_of_mem_odd_of_mem_two hodd h2 h3' hxa)
+  have hcard := AutOn.card_autOn_eq_relIndex (A := Y₁) hY₁V
   have hle1 : pCoreOf 2 Y₁ ≤ Y₁ ⊓ Subgroup.centralizer (V154 T Mc M : Set G) :=
     le_inf (pCoreOf_le 2 Y₁) hO2C
   have hmul := Subgroup.relIndex_mul_relIndex (pCoreOf 2 Y₁)
@@ -74,12 +74,12 @@ theorem autOn_not_le_conjSub_gen {Z₁ : Subgroup G} {t : G} (hs : Setting152 T 
   have hTV : T ≤ Subgroup.normalizer (V154 T Mc M : Set G) := (T_le_M152 hs).trans hMV
   rw [eq_bot_iff]
   intro a ha
-  obtain ⟨y, hyV, hyY, rfl⟩ := mem_autOn_iff_exists.mp ha
+  obtain ⟨y, hyV, hyY, rfl⟩ := FLc.mem_autOn_iff.mp ha
   have hyI : y ∈ M ⊓ I := hY₁N hyY
   have hyC1 : y ∈ Subgroup.centralizer (Z₁ : Set G) := by
     rw [hNI] at hyI
     exact hyI.2
-  obtain ⟨y', hy'V, hy'Y, hyy'⟩ := mem_autOn_iff_exists.mp (hle ha)
+  obtain ⟨y', hy'V, hy'Y, hyy'⟩ := FLc.mem_autOn_iff.mp (hle ha)
   have hy'C1 : t⁻¹ * y' * t ∈ Subgroup.centralizer (Z₁ : Set G) := by
     have h := hY₁N (mem_conjSub.mp hy'Y)
     rw [hNI] at h
@@ -93,9 +93,9 @@ theorem autOn_not_le_conjSub_gen {Z₁ : Subgroup G} {t : G} (hs : Setting152 T 
         _ = t * ((t⁻¹ * z' * t) * (t⁻¹ * y' * t)) * t⁻¹ := by rw [hc]
         _ = z' * y' := by group
     have e1 : ((conjAct (V154 T Mc M) ⟨y, hyV⟩ ⟨z', hz'V⟩ : V154 T Mc M) : G) = y * z' * y⁻¹ :=
-      conj_coe_apply (V154 T Mc M) ⟨y, hyV⟩ ⟨z', hz'V⟩
+      H13.M22F.conjAct_apply_m22f (V154 T Mc M) ⟨y, hyV⟩ ⟨z', hz'V⟩
     have e2 : ((conjAct (V154 T Mc M) ⟨y', hy'V⟩ ⟨z', hz'V⟩ : V154 T Mc M) : G) =
-        y' * z' * y'⁻¹ := conj_coe_apply (V154 T Mc M) ⟨y', hy'V⟩ ⟨z', hz'V⟩
+        y' * z' * y'⁻¹ := H13.M22F.conjAct_apply_m22f (V154 T Mc M) ⟨y', hy'V⟩ ⟨z', hz'V⟩
     rw [hyy'] at e2
     have h3 : y' * z' * y'⁻¹ = z' := by rw [h1]; group
     have h4 : y * z' * y⁻¹ = z' := by rw [← e1, e2, h3]
@@ -114,7 +114,7 @@ theorem autOn_not_le_conjSub_gen {Z₁ : Subgroup G} {t : G} (hs : Setting152 T 
     exact ⟨(hY₁N.trans inf_le_left) hyY, hyZ⟩
   have haT : conjAct (V154 T Mc M) ⟨y, hyV⟩ ∈ autOn T (V154 T Mc M) := by
     have h := mem_autOn_of_mem hyV hyU
-    rw [autOn_sup (inf_le_left.trans hMV) hTV, autOn_inf_centralizer_eq_bot, bot_sup_eq] at h
+    rw [H13.S127.Mod.autOn_sup (inf_le_left.trans hMV) hTV, autOn_inf_centralizer_eq_bot, bot_sup_eq] at h
     exact h
   have hE3 : IsPGroup 3 (oTwoUpper (autOn M (V154 T Mc M))) :=
     IsPGroup.of_card (p := 3) (n := 2) (by rw [hE9]; norm_num)
@@ -140,7 +140,7 @@ theorem autOn_ne_of_normal (hs : Setting152 T Mc M) (hB₀ : IsB0 T Mc M B₀)
     have h1 := Subgroup.relIndex_eq_one.mpr h
     rw [hD.h17.2.2] at h1
     omega
-  obtain ⟨t, htT, htS⟩ := IsConcreteLE.not_le_iff_exists.mp hnTS
+  obtain ⟨t, htT, htS⟩ := not_le_iff_exists_mem_notMem.mp hnTS
   obtain ⟨Z₁, hZ₁sup, hZ₁inf, hNI, -⟩ := hii.2.2.2
   obtain ⟨hZs4, hZse⟩ := card_zS152 hB₀ hD
   have hZc : ∀ a ∈ zSOf T Mc M B₀, ∀ b ∈ zSOf T Mc M B₀, a * b = b * a := by
@@ -153,7 +153,7 @@ theorem autOn_ne_of_normal (hs : Setting152 T Mc M) (hB₀ : IsB0 T Mc M B₀)
   have htZ : t ∈ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro z hz
-    exact (Subgroup.mem_centralizer_iff.mp (quasithinOmegaOneCenter_le_center T hz).2 t htT).symm
+    exact (Subgroup.mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hz).2 t htT).symm
   have htn : t ∉ Subgroup.centralizer (zSOf T Mc M B₀ : Set G) := fun hc => htS ⟨htT, hc⟩
   obtain ⟨hZle, hZtle⟩ := le_sup_conjSub_of_klein hZs4 hZc hD.h17.2.1 hZ₁sup hZ₁inf htZs htZ htn
   have hnle := autOn_not_le_conjSub_gen hs hD hY₁N hNI hZle hZtle hD0 hDE hE9

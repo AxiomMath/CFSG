@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.StandardType.GGE6DepZLRowB
 import CFSG.LocalAnalysis.StandardType.GGE6DepZLRowC
 import CFSG.LocalAnalysis.StandardType.GGE6ThreeModelKernelCore
 import CFSG.LocalAnalysis.StandardType.GGLayerCenterCyclicExcSix
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -16,7 +17,6 @@ open CFSG CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg
   CFSG.LieType.Steinberg.Minuscule CFSG.LieType.Steinberg.CentralExt.MinusculeClosed
   CFSG.HardMathSupport.Timmesfeld.CrossChar CFSG.StandardType.E6ThreeModel
   CFSG.StandardType.TableBExc.E6Three
-open CFSG.LieType.Steinberg (commutatorElement_mul_mul_of_mem_center)
 open scoped commutatorElement
 
 variable {K : Type} [Field K] [Finite K]
@@ -45,7 +45,7 @@ theorem eFrame_zl_row {n : ℕ} (hK : Nat.card K = 2 ^ n) (h3 : 3 ∣ Nat.card K
             1 * α (e6Data_valid.hm K i ζ)⁆ := by
           rw [inv_mul_cancel_right, one_mul]
       _ = ⁅α (e6Data_valid.nm K i), α (e6Data_valid.hm K i ζ)⁆ :=
-          commutatorElement_mul_mul_of_mem_center (hker hz) (Subgroup.one_mem _) _ _
+          commutatorElement_mul_central' (hker hz) (Subgroup.one_mem _) _ _
       _ = α (e6Data_valid.hm K i ζ) := by
           rw [← map_commutatorElement, zl_comm_nm_hm ζ hζ i]
   have hfun : (fun i => ⁅w i, α (e6Data_valid.hm K i ζ)⁆) =

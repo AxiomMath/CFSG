@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatTypeDetOrders
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -10,14 +11,6 @@ namespace CFSG.SeitzReduction.LinearPilot
 open CFSG.Open CFSG.Timmesfeld CFSG.Timmesfeld.Orders
 open CFSG.SeitzReduction.F4Pilot (idxA idxBC idxD idx2D profile_idxA profile_idxBC profile_idxD
   profile_idx2D idxA_le idxBC_le idxD_le idx2D_le profile_top_eq mul_succ_eq_two_mul_div_two)
-
-theorem two_mul_le_of_dvd_ne {k X : ℕ} (hX : 0 < X) (h : k ∣ X) (hne : k ≠ X) : 2 * k ≤ X := by
-  obtain ⟨c, rfl⟩ := h
-  rcases c with _ | _ | c
-  · simp at hX
-  · simp at hne
-  · have : k * 2 ≤ k * (c + 1 + 1) := Nat.mul_le_mul_left _ (by omega)
-    linarith
 
 theorem idxBC_gap {n g k : ℕ} (hn : 2 ≤ n) (hg : 1 ≤ g) (hk : idxBC n g k) :
     k = g * (2 * n) ∨ k ≤ g * (2 * (n - 1)) := by

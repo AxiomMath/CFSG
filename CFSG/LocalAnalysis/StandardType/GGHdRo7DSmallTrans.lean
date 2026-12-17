@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7DSmallDefs
 import CFSG.LocalAnalysis.StandardType.GGHdRo7CTableSmallAux
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Perm.Fin
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -11,31 +14,20 @@ open CFSG.StandardType.HdRo7C CFSG.StandardType.HdRo7SU
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma hdRo7DSmTransAux_mul_sign {a b : ZMod 3} (ha : a = 1 ∨ a = -1)
-    (hb : b = 1 ∨ b = -1) : a * b = 1 ∨ a * b = -1 := by
-  apply CFSG.StandardType.HdRo7C.hdRo7CSmallAux_zmod3_ne_zero
-  exact mul_ne_zero (by rcases ha with h | h <;> simp [h])
-    (by rcases hb with h | h <;> simp [h])
-
 private lemma hdRo7DSmTransAux_inv_sign {a : ZMod 3} (ha : a = 1 ∨ a = -1) :
     a⁻¹ = 1 ∨ a⁻¹ = -1 := by
-  apply CFSG.StandardType.HdRo7C.hdRo7CSmallAux_zmod3_ne_zero
+  apply eq_one_or_of_ne_zero
   exact inv_ne_zero (by rcases ha with h | h <;> simp [h])
 
 private lemma hdRo7DSmTransAux_prod_sign {ι : Type*} [Fintype ι] {f : ι → ZMod 3}
     (hf : ∀ i, f i = 1 ∨ f i = -1) : (∏ i, f i = 1 ∨ ∏ i, f i = -1) := by
-  apply CFSG.StandardType.HdRo7C.hdRo7CSmallAux_zmod3_ne_zero
+  apply eq_one_or_of_ne_zero
   exact Finset.prod_ne_zero_iff.mpr (fun i _ => by
     rcases hf i with h | h <;> simp [h])
 
 private lemma hdRo7DSmTransAux_decompFin_zero {n : ℕ} (τ : Equiv.Perm (Fin n)) :
     (Equiv.Perm.decomposeFin.symm (0, τ) : Equiv.Perm (Fin (n + 1))) 0 = 0 :=
   Equiv.Perm.decomposeFin_symm_apply_zero 0 τ
-
-private lemma hdRo7DSmTransAux_decompFin_succ {n : ℕ} (τ : Equiv.Perm (Fin n)) (i : Fin n) :
-    (Equiv.Perm.decomposeFin.symm (0, τ) : Equiv.Perm (Fin (n + 1))) i.succ = (τ i).succ := by
-  rw [Equiv.Perm.decomposeFin_symm_apply_succ]
-  simp
 
 private lemma hdRo7DSmTransAux_decompFin_symm_zero {n : ℕ} (τ : Equiv.Perm (Fin n)) :
     (Equiv.Perm.decomposeFin.symm (0, τ) : Equiv.Perm (Fin (n + 1))).symm 0 = 0 := by
@@ -45,7 +37,7 @@ private lemma hdRo7DSmTransAux_decompFin_symm_succ {n : ℕ} (τ : Equiv.Perm (F
     (i : Fin n) :
     (Equiv.Perm.decomposeFin.symm (0, τ) : Equiv.Perm (Fin (n + 1))).symm i.succ =
       (τ.symm i).succ := by
-  rw [Equiv.symm_apply_eq, hdRo7DSmTransAux_decompFin_succ, Equiv.apply_symm_apply]
+  rw [Equiv.symm_apply_eq, decomposeFin_symm_zero_succ, Equiv.apply_symm_apply]
 
 private lemma hdRo7DSmTransAux_dspDecompFin {n : ℕ} (τ : Equiv.Perm (Fin n))
     {d : Fin n → ZMod 3} (hd : ∀ i, d i = 1 ∨ d i = -1) (hpd : ∏ i, d i = 1) :
@@ -78,12 +70,12 @@ private lemma hdRo7DSmTransAux_d_full {n : ℕ} {h g' : DV n} (h0 : h 0 ≠ 0)
   let d : Fin n → ZMod 3 := fun i => g' (τ i).succ * h i.succ
   refine ⟨d, ?_, ?_, ?_⟩
   · intro i
-    exact hdRo7DSmTransAux_mul_sign
-      (CFSG.StandardType.HdRo7C.hdRo7CSmallAux_zmod3_ne_zero (hmem i))
-      (CFSG.StandardType.HdRo7C.hdRo7CSmallAux_zmod3_ne_zero (hne i))
+    exact plnf_sign_mul
+      (eq_one_or_of_ne_zero (hmem i))
+      (eq_one_or_of_ne_zero (hne i))
   · intro i
     dsimp [d]
-    rw [mul_assoc, CFSG.StandardType.HdRo7C.hdRo7CSmallAux_zmod3_sq (hne i), mul_one]
+    rw [mul_assoc, sign_sq (hne i), mul_one]
   · have hGeq : (∏ i : Fin n, g' (τ i).succ) = ∏ i : Fin n, g' i.succ :=
       Equiv.prod_comp τ (fun i : Fin n => g' i.succ)
     have hprod : (∏ i : Fin n, d i) = (∏ i : Fin n, g' i.succ) * (∏ i : Fin n, h i.succ) := by
@@ -101,7 +93,7 @@ private lemma hdRo7DSmTransAux_d_full {n : ℕ} {h g' : DV n} (h0 : h 0 ≠ 0)
       _ = 1 := by
             rw [← Finset.prod_mul_distrib]
             exact Finset.prod_eq_one
-              (fun i _ => CFSG.StandardType.HdRo7C.hdRo7CSmallAux_zmod3_sq (hne i))
+              (fun i _ => sign_sq (hne i))
 
 private lemma hdRo7DSmTransAux_d_notfull {n : ℕ} {h g' : DV n}
     (τ : Equiv.Perm (Fin n))
@@ -117,16 +109,16 @@ private lemma hdRo7DSmTransAux_d_notfull {n : ℕ} {h g' : DV n}
     dsimp [A]
     by_cases hi : h i.succ ≠ 0
     · rw [ite_eq_left hi]
-      exact hdRo7DSmTransAux_mul_sign
-        (CFSG.StandardType.HdRo7C.hdRo7CSmallAux_zmod3_ne_zero ((hmem i).mpr hi))
-        (CFSG.StandardType.HdRo7C.hdRo7CSmallAux_zmod3_ne_zero hi)
+      exact plnf_sign_mul
+        (eq_one_or_of_ne_zero ((hmem i).mpr hi))
+        (eq_one_or_of_ne_zero hi)
     · rw [ite_eq_right hi]; exact Or.inl rfl
   have hP_sign : P = 1 ∨ P = -1 := hdRo7DSmTransAux_prod_sign hA_sign
   have hP_ne : P ≠ 0 := by rcases hP_sign with h | h <;> simp [h]
   refine ⟨d, ?_, ?_, ?_⟩
   · intro i
     dsimp [d]
-    refine hdRo7DSmTransAux_mul_sign (hA_sign i) ?_
+    refine plnf_sign_mul (hA_sign i) ?_
     by_cases hit : i = t
     · rw [ite_eq_left hit]; exact hdRo7DSmTransAux_inv_sign hP_sign
     · rw [ite_eq_right hit]; exact Or.inl rfl
@@ -136,7 +128,7 @@ private lemma hdRo7DSmTransAux_d_notfull {n : ℕ} {h g' : DV n}
     · have hit : i ≠ t := by rintro rfl; exact hi ht
       rw [ite_eq_right hit, mul_one]
       dsimp [A]
-      rw [ite_eq_left hi, mul_assoc, CFSG.StandardType.HdRo7C.hdRo7CSmallAux_zmod3_sq hi, mul_one]
+      rw [ite_eq_left hi, mul_assoc, sign_sq hi, mul_one]
     · have hgi : g' (τ i).succ = 0 := by
         have : ¬ (g' (τ i).succ ≠ 0) := by rw [hmem i]; exact hi
         simpa using this
@@ -161,7 +153,7 @@ private lemma hdRo7DSmTransAux_ext {n : ℕ} {h g : DV n} (h0 : h 0 ≠ 0) (g0 :
   have hs_ne : s ≠ 0 := mul_ne_zero h0 g0
   have hg'0 : g' 0 = h 0 := by
     dsimp [g', s]
-    rw [mul_assoc, CFSG.StandardType.HdRo7C.hdRo7CSmallAux_zmod3_sq g0, mul_one]
+    rw [mul_assoc, sign_sq g0, mul_one]
   have hSupp_g' : dSupp g' = dSupp g := by
     dsimp [g', dSupp]
     congr 1
@@ -170,7 +162,7 @@ private lemma hdRo7DSmTransAux_ext {n : ℕ} {h g : DV n} (h0 : h 0 ≠ 0) (g0 :
     exact ⟨fun hh => (mul_ne_zero_iff.mp hh).2, fun hh => mul_ne_zero_iff.mpr ⟨hs_ne, hh⟩⟩
   have hSgn_g' : dSgn g' = dSgn g := by
     have hs' : s = 1 ∨ s = -1 :=
-      CFSG.StandardType.HdRo7C.hdRo7CSmallAux_zmod3_ne_zero hs_ne
+      eq_one_or_of_ne_zero hs_ne
     rcases hs' with hs1 | hs1
     · dsimp [g']; rw [hs1, one_smul]
     · dsimp [g']; rw [hs1]
@@ -193,7 +185,7 @@ private lemma hdRo7DSmTransAux_ext {n : ℕ} {h g : DV n} (h0 : h 0 ≠ 0) (g0 :
     simpa [S, Sg] using hi
   let σ : Equiv.Perm (Fin (n + 1)) := Equiv.Perm.decomposeFin.symm (0, τ)
   have hs_cases : s = 1 ∨ s = -1 :=
-    CFSG.StandardType.HdRo7C.hdRo7CSmallAux_zmod3_ne_zero hs_ne
+    eq_one_or_of_ne_zero hs_ne
   have hstep : ∀ d : Fin n → ZMod 3, (∀ i, d i = 1 ∨ d i = -1) →
       (∀ i, d i * h i.succ = g' (τ i).succ) → (∏ i : Fin n, d i = 1) →
       ∃ σ c, DSPData σ c ∧ (dAct σ c h = g ∨ dAct σ c h = -g) := by
@@ -286,8 +278,8 @@ private lemma hdRo7DSmTransAux_int {n : ℕ} {h g : DV n} (h0 : h 0 = 0) (g0 : g
       by_cases hk : k = b.succ
       · subst hk; simp [dE]
       · simp [dE, hk, gsupp k hk]
-    have hA_sq : h a.succ * h a.succ = 1 := CFSG.StandardType.HdRo7C.hdRo7CSmallAux_zmod3_sq ha
-    have gB_sq : g b.succ * g b.succ = 1 := CFSG.StandardType.HdRo7C.hdRo7CSmallAux_zmod3_sq hb
+    have hA_sq : h a.succ * h a.succ = 1 := sign_sq ha
+    have gB_sq : g b.succ * g b.succ = 1 := sign_sq hb
     have hact : dAct σ c h = h a.succ • dE n b.succ := by
       calc dAct σ c h = dAct σ c (h a.succ • dE n a.succ) := by rw [← h_eq]
         _ = (c a.succ * h a.succ) • dE n (σ a.succ) :=
@@ -300,7 +292,7 @@ private lemma hdRo7DSmTransAux_int {n : ℕ} {h g : DV n} (h0 : h 0 = 0) (g0 : g
         _ = ((h a.succ * g b.succ) * g b.succ) • dE n b.succ := by rw [smul_smul]
         _ = h a.succ • dE n b.succ := by rw [mul_assoc, gB_sq, mul_one]
     have heq : dAct σ c h = (h a.succ * g b.succ) • g := by rw [hact, hsmul]
-    rcases CFSG.StandardType.HdRo7C.hdRo7CSmallAux_zmod3_ne_zero
+    rcases eq_one_or_of_ne_zero
       (mul_ne_zero ha hb) with hs | hs
     · left; rw [heq, hs, one_smul]
     · right; rw [heq, hs, neg_one_smul]

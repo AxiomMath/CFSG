@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7FStar
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDimToolE1
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7Gold
+public import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -249,7 +250,7 @@ section Gold
 @[expose] def GoldOutCyc : Prop :=
   ∀ (X : Type) [Group X] [Finite X], IsSimpleGroup ↥(genFittingFStar X) →
     goldschmidtSimpleType ↥(genFittingFStar X) → ∀ Q : Subgroup X, IsPGroup 2 Q →
-      letI : (genFittingFStar X).Normal := genFittingFStar_normal X
+      letI : (genFittingFStar X).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal X
       IsCyclic ↥(Q.map (QuotientGroup.mk' (genFittingFStar X)))
 
 theorem goldschmidtSimpleType_fstar {Y : Type} [Group Y] [Finite Y]
@@ -260,7 +261,7 @@ theorem goldschmidtSimpleType_fstar {Y : Type} [Group Y] [Finite Y]
     goldschmidtSimpleType ↥(genFittingFStar Y) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set L := genFittingFStar Y
-  have : L.Normal := genFittingFStar_normal Y
+  have : L.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   obtain ⟨TL, hTL⟩ := Glauberman.sylow_inf_normal T (N := L)
   have hAabL : IsMulCommutative ((A ⊓ L).subgroupOf L) := ⟨⟨fun x y => by
     have := congrArg Subtype.val (hAab.is_comm.comm ⟨x.1.1, (Subgroup.mem_inf.1 x.2).1⟩
@@ -294,7 +295,7 @@ theorem p23_178_of_out (hO : GoldOutCyc) {Y : Type} [Group Y] [Finite Y] {R : Su
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have := hc.std.perp.core.simple
   set L := genFittingFStar Y with hL
-  have hLn : L.Normal := genFittingFStar_normal Y
+  have hLn : L.Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have htL : t ∈ L := p23_t_mem_fstar hc
   have hueL : u * e ∈ L := by
     rw [← hc.data.hgt]

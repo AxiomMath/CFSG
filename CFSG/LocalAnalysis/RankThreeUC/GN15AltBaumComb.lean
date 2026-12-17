@@ -1,6 +1,10 @@
 module
 
 public import CFSG.RankThree.PartTwo.NotationBlocks
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -12,9 +16,6 @@ section Vectors
 
 variable {n : ℕ}
 
-private theorem natCast_two_of_odd (hn : Odd n) : ((n : ℕ) : ZMod 2) = 1 :=
-  (ZMod.natCast_eq_one_iff_odd).2 hn
-
 @[expose] def altBaumY (hn : Odd n) (x : Fin n) : evenWeight n :=
   ⟨fun i => if i = x then 0 else 1, by
     simp only [evenWeight, AddMonoidHom.mem_ker, AddMonoidHom.mk'_apply]
@@ -22,7 +23,7 @@ private theorem natCast_two_of_odd (hn : Odd n) : ((n : ℕ) : ZMod 2) = 1 :=
       rw [Finset.sum_ite]
       simp [Finset.filter_ne', Finset.card_erase_of_mem]
       rw [Nat.cast_sub (Fin.pos x), Nat.cast_one]
-    rw [h1, natCast_two_of_odd hn]; simp⟩
+    rw [h1, odd_cast_zmod_two hn]; simp⟩
 
 theorem altBaumY_apply (hn : Odd n) (x i : Fin n) :
     ((altBaumY hn x : evenWeight n) : Fin n → ZMod 2) i = if i = x then 0 else 1 := rfl
@@ -67,7 +68,7 @@ theorem altHeart_mk_injective (hn : Odd n) :
   have hs2 : ∑ i : Fin n, ((-a + b : evenWeight n) : Fin n → ZMod 2) i =
       ((n : ℕ) : ZMod 2) * (k : ZMod 2) := by
     rw [Finset.sum_congr rfl (fun i _ => hc i)]; simp
-  rw [hs2, natCast_two_of_odd hn, one_mul] at hsum
+  rw [hs2, odd_cast_zmod_two hn, one_mul] at hsum
   have h0 : ((-a + b : evenWeight n) : Fin n → ZMod 2) = 0 := by
     funext i; rw [hc, hsum]; rfl
   have : -a + b = 0 := Subtype.ext h0
@@ -97,21 +98,6 @@ theorem sum_val_smul_altBaumY (hn : Odd n) (v : evenWeight n) :
   rw [h3, h2, hsum]
   have : ∀ z : ZMod 2, 0 - z = z := by decide
   exact this _
-
-private theorem exists_ne_three {n : ℕ} (h : 4 ≤ n) (a b c : Fin n) :
-    ∃ d : Fin n, d ≠ a ∧ d ≠ b ∧ d ≠ c := by
-  have hcard : ({a, b, c} : Finset (Fin n)).card < (Finset.univ : Finset (Fin n)).card := by
-    have h2 : ({a, b, c} : Finset (Fin n)).card ≤ 3 := Finset.card_le_three
-    simp only [Finset.card_univ, Fintype.card_fin]
-    omega
-  obtain ⟨d, -, hd⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hd
-  exact ⟨d, hd.1, hd.2.1, hd.2.2⟩
-
-private theorem swap_mul_swap_even {n : ℕ} {a b c : Fin n} (hab : a ≠ b) (hbc : b ≠ c) :
-    swap a b * swap b c ∈ alternatingGroup (Fin n) := by
-  rw [Perm.mem_alternatingGroup, Perm.sign_mul, Perm.sign_swap hab, Perm.sign_swap hbc]
-  decide
 
 theorem eq_zero_or_eq_altBaumY_of_fixed (hn : Odd n) (h4 : 4 ≤ n) {x₀ : Fin n}
     {v : evenWeight n}

@@ -55,7 +55,7 @@ theorem sxi_clifford (hexp : ∀ y : Y, y ^ 2 = 1) {X A : Subgroup (MulAut Y)}
     (isElemAbelian2_autSec I J hAel) hAΛ hτΛ
     (fun T' hX hA ht' => sxc_irr_Q hJI' hXK hAK htK hirrΞ T' hX hA ht')
     (sxc_notX_Q hXK hJI' hnotX)
-  have hΛL : autSec X I J ≤ stabSub L := le_stabSub_of_forall_mem ((isInv_iff _ L).1 hL.1)
+  have hΛL : autSec X I J ≤ stabSub L := RonanD34.leStab_of_inv ((isInv_iff _ L).1 hL.1)
   have hJI₀ : J < d321f_secPre I J L := sxc_lt_secPre hJI' hL.2.1.ne'
   have hI₀I : d321f_secPre I J L ≤ I := d321f_secPre_le L
   refine ⟨d321f_secPre I J L, A ⊓ stabSub (d321f_secPre I J L), hJI₀, hI₀I,

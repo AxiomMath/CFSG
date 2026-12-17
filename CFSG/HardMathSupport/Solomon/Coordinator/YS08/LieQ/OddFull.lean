@@ -37,7 +37,7 @@ theorem radRigid_classical_odd (hq : q.Prime) (hq2 : q ≠ 2) {S : Type} [Group 
     · obtain rfl : n = 2 := by omega
       exact radRigid_of_sylowRigid hBT hLI (sylowRigid_of_PSL_two h)
     · obtain ⟨-, K, _, hfin, hcard, ⟨e⟩⟩ := h
-      have : CharP K q := charP_of_natCard_eq hcard
+      have : CharP K q := SectionRank.charP_of_natCard_eq_pow hcard
       exact radRigid_of_twoParabolics hBT hI
         ((twoParabolics_PSL (q := q) (F := K) hn).of_mulEquiv e.symm)
   ·
@@ -49,7 +49,7 @@ theorem radRigid_classical_odd (hq : q.Prime) (hq2 : q ≠ 2) {S : Type} [Group 
   ·
     obtain ⟨-, -, hn2, -⟩ := hadm
     obtain ⟨-, K, _, hfin, hcard, ⟨e⟩⟩ := h
-    have : CharP K q := charP_of_natCard_eq hcard
+    have : CharP K q := SectionRank.charP_of_natCard_eq_pow hcard
     exact radRigid_of_twoParabolics hBT hI
       ((twoParabolics_PSp (q := q) (F := K) hn2).of_mulEquiv e.symm)
   ·

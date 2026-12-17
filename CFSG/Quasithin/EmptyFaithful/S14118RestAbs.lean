@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Star
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -126,17 +127,6 @@ section Main
 
 variable {Q A : Type} [Group Q] [Finite Q] [Group A] [Finite A]
 
-theorem odd_card_of_forall_odd_orderOf {Y : Type*} [Group Y] [Finite Y]
-    (h : ∀ y : Y, Odd (orderOf y)) : Odd (Nat.card Y) := by
-  by_contra hodd
-  have h2 : 2 ∣ Nat.card Y := by
-    rcases Nat.even_or_odd (Nat.card Y) with he | ho
-    · exact even_iff_two_dvd.mp he
-    · exact absurd ho hodd
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := Y) 2 h2
-  exact absurd (hx ▸ h x) (by decide)
-
 theorem s3_extension (hQ : CFSG.pCore 2 Q = ⊥) (ρ : Q →* A) (hρ : Function.Surjective ρ)
     {P T' : Subgroup A} (hA6 : Nat.card A = 6) (hPn : P.Normal) (hP3 : Nat.card P = 3)
     (hT2 : Nat.card T' = 2) (hPT : P ⊔ T' = ⊤) (hcomm : ¬ T' ≤ Subgroup.centralizer (P : Set A))
@@ -220,7 +210,7 @@ theorem s3_extension (hQ : CFSG.pCore 2 Q = ⊥) (ρ : Q →* A) (hρ : Function
     have hrange : (ρ.comp S.subtype).range = T' := by
       rw [← hSimg]
       ext a
-      simp [MonoidHom.mem_range, Subgroup.mem_map]
+      simp [Subgroup.mem_map]
     calc Nat.card S = Nat.card (ρ.comp S.subtype).range :=
           Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv
       _ = Nat.card T' := by rw [hrange]
@@ -287,7 +277,7 @@ theorem s3_extension (hQ : CFSG.pCore 2 Q = ⊥) (ρ : Q →* A) (hρ : Function
   have hrange : (ρ.comp Yh.subtype).range = P := by
     rw [← hρY]
     ext a
-    simp [MonoidHom.mem_range, Subgroup.mem_map]
+    simp [Subgroup.mem_map]
   calc Nat.card Yh = Nat.card (ρ.comp Yh.subtype).range :=
         Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv
     _ = Nat.card P := by rw [hrange]

@@ -4,6 +4,8 @@ public import CFSG.RankThree.GF2n.Tim81.Sec5.Defs
 public import CFSG.RankThree.GF2n.Tim81.Sec2.SL2Sec5
 public import CFSG.CGT.PushingUpLit.A78.OppSL2
 public import CFSG.CGT.PushingUpLit.A78.BenderTI
+import CFSG.Shared.CGT.Timmesfeld75.L2Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -31,7 +33,7 @@ private theorem map_symm_map_eq_subgroupOf {F : Type} [Field F]
     (hC : (C.subgroupOf (A ⊔ B)).map φ.toMonoidHom = U) :
     U.map φ.symm.toMonoidHom = C.subgroupOf (A ⊔ B) := by
   apply Subgroup.map_injective (f := φ.toMonoidHom) φ.injective
-  rw [map_symm_map_mulEquiv, hC]
+  rw [StandardType.GGRootNorm.map_map_symm, hC]
 
 theorem IsL2Gen.opposite (h : IsL2Gen A B) : Opposite A B := by
   obtain ⟨F, hField, hFin, hCharP, φ, hcard, hA, hB⟩ := h
@@ -107,7 +109,7 @@ private theorem IsL2Gen.commutator_eq_bot_of_commuting (h : IsL2Gen A B)
       (Subgroup.center H).map φ.toMonoidHom := Subgroup.map_mono hcenter
   have hcenter_map : (Subgroup.center H).map φ.toMonoidHom = Subgroup.center (SL(2, F)) :=
     Subgroup.map_center_eq φ
-  rw [hcenter_map, CFSG.Timmesfeld.RankOne.center_SL2_eq_bot] at hmaple
+  rw [hcenter_map, center_sl_eq_bot] at hmaple
   have hsub : (⁅A, B⁆).subgroupOf H = ⊥ := by
     apply Subgroup.map_injective (f := φ.toMonoidHom) φ.injective
     rw [le_bot_iff.mp hmaple, Subgroup.map_bot]

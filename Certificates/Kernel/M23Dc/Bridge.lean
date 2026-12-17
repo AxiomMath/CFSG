@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicMathieu
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatLat
 public import CFSG.Quasithin.Background.HSporLatInputs
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Certificates.Kernel.LocalQTBaseSProved
+import Certificates.Kernel.LocalQT.Base.C4075
 
 set_option maxRecDepth 100000
 
@@ -50,20 +53,12 @@ theorem good_tabF {x : G} {t : List ℕ} (hx : (tab 23 x).toArray = t.toArray)
 
 @[irreducible] noncomputable def E (j : ℕ) : G := (slpElts m23GenA m23GenB m23Prog).getD j 1
 
-theorem slp_size : ∀ (l : List (ℕ × ℕ)) (T : Array (Array ℕ)),
-    (l.foldl slpStepA T).size = T.size + l.length
-  | [], T => rfl
-  | p :: l, T => by
-    rw [List.foldl_cons, slp_size l, List.length_cons]
-    simp only [slpStepA, Array.size_push]
-    omega
-
 theorem m23_ta : (tab 23 m23GenA).toArray = m23ta.toArray := by rw [m23_tab_a]
 
 theorem m23_tb : (tab 23 m23GenB).toArray = m23tb.toArray := by rw [m23_tab_b]
 
 theorem m23_gen : Subgroup.closure ({m23GenA, m23GenB} : Set G) = ⊤ :=
-  CFSG.Sporadic.Mathieu.closure_pair_eq_top m23_eq_closure _ _
+  closure_pair_top m23_eq_closure _ _
 
 
 theorem tab_node {j : ℕ} (hj : j < m23Prog.length + 2) :
@@ -73,10 +68,10 @@ theorem tab_node {j : ℕ} (hj : j < m23Prog.length + 2) :
     (by
       intro i hi
       have hi' : i < 2 := by simpa using hi
-      interval_cases i <;> simp) (by simpa using m23_valid)
+      interval_cases i <;> simp) (by simpa using LQT.C4075.v23)
   have hs : j < (m23Prog.foldl slpStepA
       #[(tab 23 m23GenA).toArray, (tab 23 m23GenB).toArray]).size := by
-    rw [slp_size]
+    rw [KC.LQT.BS.Pf.foldl_slpStepA_size]
     simpa [Nat.add_comm] using hj
   have e := hinv.2 j hs
   have e2 : m23Prog.foldl slpStepA #[(tab 23 m23GenA).toArray, (tab 23 m23GenB).toArray] =
@@ -146,7 +141,7 @@ theorem m23_sGens : genTabs 23 m23Sg = m23STabs ∧
     rw [m23_ta, m23_tb]
     exact m23_cert
   have := sGens_of_baseCertS (n := 23) (List.range 23) (fun b hb => List.mem_range.mp hb)
-    base_of_faithful m23GenA m23GenB m23Prog m23_valid m23Qp 159 199 203 201 205 m23Enum.1
+    base_of_faithful m23GenA m23GenB m23Prog LQT.C4075.v23 m23Qp 159 199 203 201 205 m23Enum.1
     m23Enum.2.1 m23Enum.2.2 7 hc
   refine ⟨?_, this.2⟩
   rw [m23Sg, this.1, m23_ta, m23_tb]

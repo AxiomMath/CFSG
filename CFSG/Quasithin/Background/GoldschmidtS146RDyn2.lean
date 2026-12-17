@@ -171,7 +171,7 @@ theorem dynkin_of_diag (c : Ctx146 T M K)
   have hcard : Nat.card ↥(imgJ (K ⊔ T) Jk K) = 168 ∨ Nat.card ↥(imgJ (K ⊔ T) Jk K) = 360 := by
     rcases hKs with h | h
     · exact Or.inl (card_of_isPSL_three_two h)
-    · exact Or.inr (card_of_isAlt_six h)
+    · exact Or.inr (SBc11.card_of_isAlt_six h)
   have hTKsK : imgJ (K ⊔ T) Jk (T ⊓ K) ≤ imgJ (K ⊔ T) Jk K := imgJ_mono inf_le_right
   have hne : ¬ imgJ (K ⊔ T) Jk K ≤ Subgroup.normalizer ((imgJ (K ⊔ T) Jk (T ⊓ K) :
       Subgroup (↥(K ⊔ T) ⧸ (Jk).subgroupOf (K ⊔ T))) :
@@ -192,7 +192,7 @@ theorem dynkin_of_diag (c : Ctx146 T M K)
       · exact not_two_pow_of_dvd_three (by omega) (hk.symm.trans h4)
   obtain ⟨P, hPmax, hPB, hPK, hPmax'⟩ := exists_isMaxParabolic2 hsyl hne
   have hnot := hdiag P hPmax hPB
-  obtain ⟨x, hxTs, hxN⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨x, hxTs, hxN⟩ := not_le_iff_exists_mem_notMem.mp hnot
   obtain ⟨hx, hxT, rfl⟩ := mem_imgJ.mp hxTs
   have hTH : T ≤ K ⊔ T := le_sup_right
   rcases hKs with hKs | hKs

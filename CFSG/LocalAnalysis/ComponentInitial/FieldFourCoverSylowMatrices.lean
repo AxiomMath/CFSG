@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFourCoverMatrices
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public noncomputable section
 
@@ -10,11 +12,6 @@ open Matrix Subgroup LinearFlag CFSG.LieType.Chevalley
 open scoped commutatorElement
 
 variable {k : Type} [Field k]
-
-theorem commutatorElement_unipU (a b c a' b' c' : k) :
-    ⁅unipU k a b c, unipU k a' b' c'⁆ = unipU k 0 0 (a * b' - a' * b) := by
-  rw [commutatorElement_def, unipU_inv, unipU_inv, unipU_mul, unipU_mul, unipU_mul]
-  congr 1 <;> ring
 
 theorem unipU_sq_of_card [Finite k] (hk : Nat.card k = 4) (a b c : k) :
     unipU k a b c ^ 2 = unipU k 0 0 (a * b) := by
@@ -29,7 +26,7 @@ theorem proj_commutatorElement_mem (x y : projectiveSL 3 k) (hx : x ∈ projUnip
     (hy : y ∈ projUnip k) : ⁅x, y⁆ ∈ projCenterW k := by
   obtain ⟨a, b, c, rfl⟩ := mem_projUnip.1 hx
   obtain ⟨a', b', c', rfl⟩ := mem_projUnip.1 hy
-  rw [← map_commutatorElement, commutatorElement_unipU]
+  rw [← map_commutatorElement, ComponentClassification.RankTwoL3Even.commutatorElement_unipU]
   exact mem_projCenterW.2 ⟨_, rfl⟩
 
 theorem sq_mem_projCenterW [Finite k] (hk : Nat.card k = 4) {x : projectiveSL 3 k}
@@ -51,7 +48,7 @@ theorem commutator_projUnip : ⁅projUnip k, projUnip k⁆ = projCenterW k := by
     proj_commutatorElement_mem x y hx hy) fun x hx => ?_
   obtain ⟨c, rfl⟩ := mem_projCenterW.1 hx
   have h : ⁅proj 3 k (unipU k c 0 0), proj 3 k (unipU k 0 1 0)⁆ = proj 3 k (unipU k 0 0 c) := by
-    rw [← map_commutatorElement, commutatorElement_unipU]
+    rw [← map_commutatorElement, ComponentClassification.RankTwoL3Even.commutatorElement_unipU]
     congr 2
     ring
   rw [← h]
@@ -66,7 +63,7 @@ theorem mem_projRad_of_commute (i : Fin 2) {x : projectiveSL 3 k} (hx : x ∈ pr
   fin_cases i
   · obtain ⟨a, c, rfl⟩ := mem_projRad_zero.1 hx
     have ha : a ≠ 0 := fun h => hxW (mem_projCenterW.2 ⟨c, by rw [h]⟩)
-    rw [← map_commutatorElement, commutatorElement_unipU, proj_unipU_eq_one_iff] at hxy
+    rw [← map_commutatorElement, ComponentClassification.RankTwoL3Even.commutatorElement_unipU, proj_unipU_eq_one_iff] at hxy
     have hb : b' = 0 := by
       have h := hxy.2.2
       rw [mul_zero, sub_zero] at h
@@ -74,7 +71,7 @@ theorem mem_projRad_of_commute (i : Fin 2) {x : projectiveSL 3 k} (hx : x ∈ pr
     exact mem_projRad_zero.2 ⟨a', c', by rw [hb]⟩
   · obtain ⟨b, c, rfl⟩ := mem_projRad_one.1 hx
     have hb : b ≠ 0 := fun h => hxW (mem_projCenterW.2 ⟨c, by rw [h]⟩)
-    rw [← map_commutatorElement, commutatorElement_unipU, proj_unipU_eq_one_iff] at hxy
+    rw [← map_commutatorElement, ComponentClassification.RankTwoL3Even.commutatorElement_unipU, proj_unipU_eq_one_iff] at hxy
     have ha : a' = 0 := by
       have h := hxy.2.2
       rw [zero_mul, zero_sub, neg_eq_zero] at h
@@ -116,15 +113,8 @@ variable (k) in
 theorem mem_sl2Torus {B : SL2 k} : B ∈ sl2Torus k ↔ ∃ l : kˣ, HSL l = B :=
   Iff.rfl
 
-theorem HSL_mul (l l' : kˣ) : HSL l * HSL l' = HSL (l * l') := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;>
-    simp [coe_HSL, SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two, mul_comm]
-
-theorem HSL_one : HSL (1 : kˣ) = (1 : SL2 k) := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;> simp [coe_HSL]
-
 theorem HSL_inv (l : kˣ) : HSL l⁻¹ = (HSL l)⁻¹ := by
-  rw [eq_inv_iff_mul_eq_one, HSL_mul, inv_mul_cancel, HSL_one]
+  rw [eq_inv_iff_mul_eq_one, RankThree.PartOne.HSL_mul_HSL', inv_mul_cancel, LieType.Chevalley.HSL_one]
 
 theorem HSL_injective : Function.Injective (HSL : kˣ → SL2 k) := fun l l' h => by
   have := congrArg (fun B : SL2 k => (B : Matrix (Fin 2) (Fin 2) k) 0 0) h
@@ -140,7 +130,7 @@ theorem commute_of_mem_sl2Torus {B B' : SL2 k} (hB : B ∈ sl2Torus k) (hB' : B'
     B * B' = B' * B := by
   obtain ⟨l, rfl⟩ := hB
   obtain ⟨l', rfl⟩ := hB'
-  rw [HSL_mul, HSL_mul, mul_comm]
+  rw [RankThree.PartOne.HSL_mul_HSL', RankThree.PartOne.HSL_mul_HSL', mul_comm]
 
 theorem leviOne_HSL_mul_unipU (l : kˣ) (a b c : k) :
     leviOne k (HSL l) * unipU k a b c =
@@ -261,7 +251,7 @@ theorem projUnip_inf_projTorus : projUnip k ⊓ projTorus k = ⊥ := by
   simp [coe_unipU] at h00 h11
   rw [← h00] at h11
   have hl : l = 1 := Units.ext h11
-  rw [Subgroup.mem_bot, hl, HSL_one, map_one]
+  rw [Subgroup.mem_bot, hl, LieType.Chevalley.HSL_one, map_one]
 
 theorem projUnip_eq_sup : projUnip k = projRad k 0 ⊔ projRad k 1 := by
   refine le_antisymm (fun x hx => ?_) (sup_le (projRad_le_projUnip 0) (projRad_le_projUnip 1))
@@ -287,7 +277,7 @@ theorem eq_one_of_conj_torus_eq [Finite k] (hk : Nat.card k = 4) {l : kˣ} (hl :
   obtain ⟨ha, hb, hc⟩ := unipU_eq_of_proj_eq h
   have hl1 : (l : k) ≠ 1 := fun h => hl (Units.ext h)
   have hl0 : (l : k) ≠ 0 := l.ne_zero
-  have hl3 : (l : k) ^ 3 = 1 := pow_three_eq_one_of_card hk hl0
+  have hl3 : (l : k) ^ 3 = 1 := StandardType.QTwoFrameTorus.frame_pow_three_eq_one hk hl0
   have hc0 : c = 0 := by
     have : ((l : k) - 1) * c = 0 := by linear_combination hc
     exact (mul_eq_zero.1 this).resolve_left (sub_ne_zero.2 hl1)
@@ -341,11 +331,11 @@ theorem projRad_zero_le_sup [Finite k] (hk : Nat.card k = 4) {t : k} (ht0 : t �
   obtain ⟨a, c, rfl⟩ := mem_projRad_zero.1 hx
   have hw : proj 3 k (unipU k 0 0 c) ∈ projCenterW k ⊔ zpowers (proj 3 k (unipU k 1 0 0)) ⊔
       zpowers (proj 3 k (unipU k t 0 0)) :=
-    mem_sup_left (mem_sup_left (mem_projCenterW.2 ⟨c, rfl⟩))
+    Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_projCenterW.2 ⟨c, rfl⟩))
   have h1 : proj 3 k (unipU k 1 0 0) ∈ projCenterW k ⊔ zpowers (proj 3 k (unipU k 1 0 0)) ⊔
-      zpowers (proj 3 k (unipU k t 0 0)) := mem_sup_left (mem_sup_right (mem_zpowers _))
+      zpowers (proj 3 k (unipU k t 0 0)) := Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
   have h2 : proj 3 k (unipU k t 0 0) ∈ projCenterW k ⊔ zpowers (proj 3 k (unipU k 1 0 0)) ⊔
-      zpowers (proj 3 k (unipU k t 0 0)) := mem_sup_right (mem_zpowers _)
+      zpowers (proj 3 k (unipU k t 0 0)) := Subgroup.mem_sup_right (mem_zpowers _)
   rcases eq_zero_or_one_or_of_card hk ht0 ht1 a with ha | ha | ha | ha <;> rw [ha]
   · exact hw
   · have e : proj 3 k (unipU k 1 0 c) = proj 3 k (unipU k 0 0 c) * proj 3 k (unipU k 1 0 0) := by
@@ -373,11 +363,11 @@ theorem projRad_one_le_sup [Finite k] (hk : Nat.card k = 4) {t : k} (ht0 : t ≠
   obtain ⟨b, c, rfl⟩ := mem_projRad_one.1 hx
   have hw : proj 3 k (unipU k 0 0 c) ∈ projCenterW k ⊔ zpowers (proj 3 k (unipU k 0 1 0)) ⊔
       zpowers (proj 3 k (unipU k 0 t 0)) :=
-    mem_sup_left (mem_sup_left (mem_projCenterW.2 ⟨c, rfl⟩))
+    Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_projCenterW.2 ⟨c, rfl⟩))
   have h1 : proj 3 k (unipU k 0 1 0) ∈ projCenterW k ⊔ zpowers (proj 3 k (unipU k 0 1 0)) ⊔
-      zpowers (proj 3 k (unipU k 0 t 0)) := mem_sup_left (mem_sup_right (mem_zpowers _))
+      zpowers (proj 3 k (unipU k 0 t 0)) := Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
   have h2 : proj 3 k (unipU k 0 t 0) ∈ projCenterW k ⊔ zpowers (proj 3 k (unipU k 0 1 0)) ⊔
-      zpowers (proj 3 k (unipU k 0 t 0)) := mem_sup_right (mem_zpowers _)
+      zpowers (proj 3 k (unipU k 0 t 0)) := Subgroup.mem_sup_right (mem_zpowers _)
   rcases eq_zero_or_one_or_of_card hk ht0 ht1 b with hb | hb | hb | hb <;> rw [hb]
   · exact hw
   · have e : proj 3 k (unipU k 0 1 c) = proj 3 k (unipU k 0 0 c) * proj 3 k (unipU k 0 1 0) := by

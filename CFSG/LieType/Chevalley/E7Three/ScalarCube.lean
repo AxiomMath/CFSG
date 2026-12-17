@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.E7Three.Centralizer
 public import CFSG.LieType.Chevalley.E7Three.HeisenbergPair
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -111,7 +112,7 @@ theorem theta_two_diag_mem_torusGroup [IsAlgClosed K] (w : NativeFrame K) (B : S
     change (w.rho 2) (conjDiag3Hom (w.diag 2) (blockSL K 3 2 0 (by omega) (HSL d₀))) ∈ _
     rw [h0]
     change rootSL2 .E7 K (e7ExtVec none) (HSL d₀) ∈ _
-    rw [rootSL2_HSL_eq isRoot_e7ExtVec_none]
+    rw [StandardType.LangRat.j4e_rootSL2_HSL_eq_rootDiagUnit isRoot_e7ExtVec_none]
     exact rootDiagUnit_mem_torusGroup _
   · change theta w 2 (diagonalWord (d₀ * d₁)) ∈ _
     rw [Images.theta_diagonal_two w]
@@ -346,11 +347,6 @@ theorem exists_scalar6_smul {ζ : Kˣ} (hζ : IsPrimitiveRoot ζ 3) {c : K} (hc 
   refine ⟨a, ?_⟩
   rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_pow,
     coe_scalar6 hζ.pow_eq_one, smul_pow, one_pow, ha, Matrix.smul_mul, Matrix.one_mul]
-
-theorem pow_three_eq_one_of_pow_six {c : K} (hc : c ^ 6 = 1) : c ^ 3 = 1 := by
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have h : (c ^ 3 - 1) ^ 2 = 0 := by linear_combination hc - (c ^ 3) * h2 + h2
-  exact sub_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.1 h)
 
 variable (K) in
 @[expose] def diagSL3 : SL(3, K) →* SL(6, K) where

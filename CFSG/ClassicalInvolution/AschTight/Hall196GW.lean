@@ -3,6 +3,8 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FinalTheorem
 public import CFSG.ClassicalInvolution.QuaternionStructure.Lifting
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -22,15 +24,6 @@ theorem index_sup_eq_two {Q : Type*} [Group Q] [Finite Q] {N O : Subgroup Q} [N.
     have h3 : 2 ∣ Nat.card O := h2 ▸ Subgroup.relIndex_dvd_card N O
     exact (Nat.not_even_iff_odd.mpr hO) (even_iff_two_dvd.mpr h3)
   · exact h
-
-theorem commutator_le_of_index_eq_two {Q : Type*} [Group Q] {N : Subgroup Q} (hN : N.index = 2) :
-    commutator Q ≤ N := by
-  rw [commutator_def, Subgroup.commutator_le]
-  intro g _ h _
-  rw [commutatorElement_def, Subgroup.mul_mem_iff_of_index_two hN,
-    Subgroup.mul_mem_iff_of_index_two hN, Subgroup.mul_mem_iff_of_index_two hN,
-    Subgroup.inv_mem_iff, Subgroup.inv_mem_iff]
-  tauto
 
 theorem eq_top_of_normal_of_odd_index_quotient {Q : Type*} [Group Q]
     (hgen : ∀ M : Subgroup Q, M.Normal → Odd M.index → M = ⊤) (O : Subgroup Q) [O.Normal]
@@ -73,7 +66,7 @@ theorem nonempty_commutator_mulEquiv_psl2 {Q : Type} [Group Q] [Finite Q] {F : T
     obtain ⟨eC⟩ := commutator_mulEquiv_alternatingGroup_of_mulEquiv_perm_four
       (e.trans ((pgl2RingEquiv eK).symm.trans pgl2_three_equiv_perm))
     exact ⟨(eC.trans psl2_three_equiv_alternatingGroup.symm).trans (psl2RingEquiv eK)⟩
-  · have hodd := odd_natCard_of_isOddPrimePower hF
+  · have hodd := GH74.GLS.IVK.odd_of_isOddPrimePower hF
     have hone : 1 < Nat.card F := Finite.one_lt_card
     have hgt : 3 < Nat.card F := by
       obtain ⟨k, hk⟩ := hodd
@@ -128,7 +121,7 @@ theorem gw_index_two {Q : Type} [Group Q] [Finite Q] (hD : HasDihedralSylowTwo Q
       by_cases h3 : Nat.card F = 3
       · rw [Nat.card_congr (eTop.trans eL).toEquiv, natCard_psl2_of_card_eq_three h3] at h8'
         omega
-      · have hodd := odd_natCard_of_isOddPrimePower hFpp
+      · have hodd := GH74.GLS.IVK.odd_of_isOddPrimePower hFpp
         have hone : 1 < Nat.card F := Finite.one_lt_card
         have hgt : 3 < Nat.card F := by
           obtain ⟨k, hk⟩ := hodd
@@ -142,7 +135,7 @@ theorem gw_index_two {Q : Type} [Group Q] [Finite Q] (hD : HasDihedralSylowTwo Q
       right
       refine ⟨F, inferInstance, inferInstance, hFpp, ?_⟩
       obtain ⟨eC⟩ := nonempty_commutator_mulEquiv_psl2 hFpp (eTop.trans eL)
-      have hle := commutator_le_of_index_eq_two hN'
+      have hle := Wreathed.BrauerWong.commutator_le_of_index_two hN'
       have hcard : Nat.card ↥(N.map (QuotientGroup.mk' (pPrimeCore 2 Q))) ≤
           Nat.card ↥(commutator (Q ⧸ pPrimeCore 2 Q)) := by
         have h1 := Subgroup.card_mul_index (N.map (QuotientGroup.mk' (pPrimeCore 2 Q)))

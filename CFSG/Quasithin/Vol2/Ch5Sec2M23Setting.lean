@@ -260,12 +260,12 @@ theorem stmt5_2_11_22_of
       Set.pair_eq_pair_iff] at hgs
     rcases hgs with ⟨h1, -⟩ | ⟨h1, -⟩
     · have : g ∈ m23Gx T M L H B D := by
-        rw [← stabilizer_mk_one (m23Gx T M L H B D)]; exact h1
+        rw [← MulAction.stabilizer_quotient (m23Gx T M L H B D)]; exact h1
       exact Subgroup.mem_sup_left (Subgroup.mem_inf.mpr ⟨hgI, this⟩)
     · have htx : t • ((1 : G) : G ⧸ m23Gx T M L H B D) = ((t : G) : G ⧸ m23Gx T M L H B D) := by
         rw [MulAction.Quotient.smul_mk, smul_eq_mul, mul_one]
       have h2 : t⁻¹ * g ∈ m23Gx T M L H B D := by
-        rw [← stabilizer_mk_one (m23Gx T M L H B D), mem_stabilizer_iff, mul_smul, h1, ← htx,
+        rw [← MulAction.stabilizer_quotient (m23Gx T M L H B D), mem_stabilizer_iff, mul_smul, h1, ← htx,
           inv_smul_smul]
       have h3 : t⁻¹ * g ∈ m23I M2 π ⊓ m23Gx T M L H B D :=
         Subgroup.mem_inf.mpr ⟨(m23I M2 π).mul_mem ((m23I M2 π).inv_mem htI) hgI, h2⟩

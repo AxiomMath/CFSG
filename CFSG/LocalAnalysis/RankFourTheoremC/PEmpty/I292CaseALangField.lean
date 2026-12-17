@@ -1,7 +1,9 @@
 module
 
-public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.I292CaseALangBase
 public import CFSG.RankThree.SteinbergR3ELinearFieldDescent
+import CFSG.Mathlib.Algebra.Field.TransferInstance
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -17,7 +19,7 @@ theorem exists_conj_of_pow_orderOf_eq_one {K : Type} [Field K] [Finite K] {n : �
     ∃ M : GL (Fin n) K, conjAut n K A * fieldAut n K σ =
       conjAut n K M * fieldAut n K σ * (conjAut n K M)⁻¹ := by
   classical
-  obtain ⟨ℓ, f, hℓ, hf, hK⟩ := exists_card_eq_prime_pow K
+  obtain ⟨ℓ, f, hℓ, hf, hK⟩ := GH74.Generic.exists_prime_pow_card K
   have htrans := standard_automorphism_transport (K := K) (n := n)
   have : Finite (K ≃+* K) := finite_ringEquiv K
   obtain ⟨m, hm⟩ : ∃ m, orderOf σ = m := ⟨_, rfl⟩

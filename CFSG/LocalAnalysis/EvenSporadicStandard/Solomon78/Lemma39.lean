@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Hyp
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -74,15 +75,6 @@ theorem componentProduct_conj (K : Subgroup G) (x g : G) :
     exact le_sSup (map_conj_mem_components K x g hN)
 
 omit [Finite G] in
-theorem mem_center_map_iff {K : Subgroup G} {x : G} :
-    x ∈ (center K).map K.subtype ↔ x ∈ K ∧ ∀ k ∈ K, x * k = k * x := by
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact ⟨z.2, fun k hk => congrArg Subtype.val (mem_center_iff.1 hz ⟨k, hk⟩).symm⟩
-  · rintro ⟨hx, hc⟩
-    exact ⟨⟨x, hx⟩, mem_center_iff.2 fun k => Subtype.ext (hc k k.2).symm, rfl⟩
-
-omit [Finite G] in
 theorem conj_inv_mem_of_map_eq {K : Subgroup G} {g : G} (hK : K.map (conjHom g) = K) {k : G}
     (hk : k ∈ K) : g⁻¹ * k * g ∈ K := by
   have : k ∈ K.map (conjHom g) := by rw [hK]; exact hk
@@ -106,7 +98,7 @@ theorem vCandidates_conj {K : Subgroup G} {u g : G} (hK : K.map (conjHom g) = K)
       rw [Subgroup.map_sup, hK, MonoidHom.map_zpowers, conjHom_apply, hu]
     exact this ▸ Subgroup.mem_map_of_mem (conjHom g) hvK
   · intro hz
-    rw [mem_center_map_iff] at hz hvZ
+    rw [mem_map_center_iff_ch615] at hz hvZ
     refine hvZ ⟨?_, fun k hk => ?_⟩
     · have := conj_inv_mem_of_map_eq hK hz.1
       have e : g⁻¹ * (g * v * g⁻¹) * g = v := by group

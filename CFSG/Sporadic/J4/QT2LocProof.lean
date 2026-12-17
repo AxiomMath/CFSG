@@ -5,6 +5,7 @@ public import CFSG.Sporadic.J4.QT2LocProofBase
 
 public import CFSG.Sporadic.J4.QTOutNorm
 public import Certificates.Certificate4008
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,14 +20,10 @@ include hM
 
 end Mat
 
-theorem exists_rep (_hF : J4Facts) (g : J) :
-    ∃ ℓ < 7, ∃ h ∈ Hj, ∃ h' ∈ Hj, g = h * (pathElt (repPaths.getD ℓ []))⁻¹ * h' :=
-  Certificates.certificate4008.1 g
-
 theorem mem_Hj_of_conj_mem (hF : J4Facts) {g x : J} (hx : x ∈ tSet)
     (hg : g⁻¹ * x * g ∈ Eg uJ 11) : g ∈ Hj := by
   have hM := hF.mat
-  obtain ⟨ℓ, hℓ, h, hh, h', hh', rfl⟩ := exists_rep hF g
+  obtain ⟨ℓ, hℓ, h, hh, h', hh', rfl⟩ := J4Facts.cosets hF g
   set u := pathElt (repPaths.getD ℓ []) with hu
   have hx' : h⁻¹ * x * h ∈ tSet := (tSet_conj hM h hh).2 x hx
   have e : (h * u⁻¹ * h')⁻¹ * x * (h * u⁻¹ * h') = h'⁻¹ * (u * (h⁻¹ * x * h) * u⁻¹) * h' := by

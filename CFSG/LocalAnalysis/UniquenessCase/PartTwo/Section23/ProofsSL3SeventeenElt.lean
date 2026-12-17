@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsNineAdj
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.SL3GeomTransfer
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveTwentyThree
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -96,7 +97,7 @@ theorem phiL_odd_cube {D : Data G} {Ch : Choice2011 G} (c : Ctx2311 D Ch)
   have hodd3 : Odd (orderOf (⟨d ^ 3, c.L.pow_mem hdL 3⟩ : ↥c.L)) := by
     rw [Subgroup.orderOf_mk]
     exact Odd.of_dvd_nat hdodd (orderOf_pow_dvd (x := d) 3)
-  have h1 := CFSG.CGT.Timmesfeld75.eq_one_of_odd_orderOf_of_mem
+  have h1 := F53Push.eq_one_of_odd_of_mem
     (CFSG.pCore_isPGroup (p := 2) (G := ↥c.L)) hmem hodd3
   exact hd3 (by simpa using congrArg Subtype.val h1)
 
@@ -209,7 +210,7 @@ private theorem fixed_V_of_centralizes_Kbar {D : Data G} {Ch : Choice2011 G}
     rw [actStab_apply_val]
     exact hvd
   have h1 : mkTil (⊥ : Subgroup G) c.V hV (IntMod.mk hV ⟨v, hv.1⟩) = 1 := hfix _ hgv
-  have h2 : IntMod.mk hV ⟨v, hv.1⟩ = 1 := mkTil_bot_injective hV (by simpa using h1)
+  have h2 : IntMod.mk hV ⟨v, hv.1⟩ = 1 := PartTwo.s16c167_mkTil_bot_injective hV (by simpa using h1)
   exact congrArg (fun w : ↥c.V => (w : G)) h2
 
 theorem le_pCoreOf_parts {D : Data G} {Ch : Choice2011 G}
@@ -222,7 +223,7 @@ theorem le_pCoreOf_parts {D : Data G} {Ch : Choice2011 G}
   have hEK : c.E ≤ c.K := c.E_le_K h1930 h4 h12 hN8
   have hE2 : IsPGroup 2 ↥c.E := c.isPGroup_E h1930 h4 h12 hN8
   have hKNE : c.K ≤ Subgroup.normalizer (c.E : Set G) :=
-    ((uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_left).trans
+    ((uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_left).trans
       (uc22p22v_le_normalizer_conjClosure D.M c.V)
   have hEpK : c.E ≤ CFSG.Open.pCoreOf 2 c.K :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hEK hKNE hE2
@@ -244,7 +245,7 @@ theorem le_pCoreOf_parts {D : Data G} {Ch : Choice2011 G}
       have hsO : (s : G) ∈ CFSG.Open.pCoreOf 2 c.L := hSle (Subgroup.mem_subgroupOf.mp hs)
       have hsKer : c.phiL hV s = 1 := by
         rw [← MonoidHom.mem_ker, hker]
-        exact (CFSG.mem_openPCoreOf_iff (p := 2) (H := c.L) s).mp hsO
+        exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := c.L) s).mp hsO
       rw [hsKer]
       exact (CFSG.Open.pCoreOf 2 ((c.K.subgroupOf c.L).map (c.phiL hV))).one_mem
   exact ⟨hEpK, hSle, hpre⟩
@@ -290,7 +291,7 @@ private theorem le_pCoreOf_of_centralizes_Kbar {D : Data G} {Ch : Choice2011 G}
   have hx1 : c.phiL hV ⟨x, hxL⟩ = 1 := hfix _ hxpre hfixg
   have hxker : (⟨x, hxL⟩ : ↥c.L) ∈ (c.phiL hV).ker := MonoidHom.mem_ker.mpr hx1
   rw [hker] at hxker
-  exact (CFSG.mem_openPCoreOf_iff (p := 2) (H := c.L) ⟨x, hxL⟩).mpr hxker
+  exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := c.L) ⟨x, hxL⟩).mpr hxker
 
 theorem fixed_of_centralizes_Kbar {D : Data G} {Ch : Choice2011 G} (c : Ctx2311 D Ch)
     (h1930 : H1930 D) (h4 : S23_4 D Ch) (h12 : S23_12 D Ch) (hN8 : ⁅c.V, c.K⁆ = c.V)

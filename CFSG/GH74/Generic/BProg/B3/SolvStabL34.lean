@@ -15,7 +15,7 @@ theorem false_of_isL34Quotient [Finite G]
     (hH : IsPCompIn 2 (centralizer ({e} : Set G)) H) (hL : IsL34Quotient (kBar H)) : False := by
   by_cases hZ : center (kBar H) = ⊥
   · exact Bk.false_of_l34_trivial_center hgen he hH hL hZ
-  · have hO : pPrimeCore 2 (kBar H) = ⊥ := pPrimeCore_quotient_eq_bot ↥H
+  · have hO : pPrimeCore 2 (kBar H) = ⊥ := Uniqueness.pPrimeCore_quotient_pPrimeCore ↥H
     have hZ2 : IsPGroup 2 ↥(center (kBar H)) :=
       (isPGroup_two_center_of_subnormal hO (Subgroup.IsSubnormal.top)).of_equiv
         (Subgroup.centerCongr Subgroup.topEquiv)

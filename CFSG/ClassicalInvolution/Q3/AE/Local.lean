@@ -139,3 +139,28 @@ theorem kQHom_surj : ∀ a ∈ kQ, ∃ q : QuaternionGroup 2, kQHom q = a :=
   (by decide +kernel : ∀ a ∈ kList, ∃ q : QuaternionGroup 2, kQHom q = a)
 
 end CFSG.ClassicalInvolution.Q3.AE
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf
+open CFSG.ClassicalInvolution.Q3.AE
+
+public theorem d₁_ne : ∀ i : Fin 4, d₁ i ≠ i := by decide
+
+end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf
+
+namespace CFSG.ClassicalInvolution.Q3.AE
+
+public theorem e16n_kList_perm :
+    ∀ k ∈ kList, k.perm = 1 ∨ k.perm = d₁ ∨ k.perm = d₂ ∨ k.perm = d₃ := by
+  decide +kernel
+
+end CFSG.ClassicalInvolution.Q3.AE
+
+namespace CFSG.ClassicalInvolution.Q3.AE
+
+public theorem e16n_kStarList_perm :
+    ∀ k ∈ kStarList, k.perm = 1 ∨ k.perm = d₁ ∨ k.perm = d₂ ∨ k.perm = d₃ := by
+  decide +kernel
+
+end CFSG.ClassicalInvolution.Q3.AE

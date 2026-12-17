@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotFiveGlobal
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMainFinal
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotMainSwap
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotResidualMain
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -30,7 +31,7 @@ theorem not_normal_neighbour_pairTorus_five (hres : OmegaPlusResidualMatrixInput
         (centralizer (modelToG e (pairTorus (K := K) k) : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (modelToG e (pairTorus (K := K) k) :
           Set G))))).Normal := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   rcases Nat.even_or_odd f with hfe | hfo
   · obtain ⟨hFR, hRC⟩ := hres 5 f K hKc le_rfl hfe
     exact not_normal_neighbour_pairTorus_of_twoSided hset hKc hq le_rfl e htC ht
@@ -53,7 +54,7 @@ theorem false_of_omegaPlus_five_of_inputs (hcat : OmegaCatalogueClausesAt 4)
     (e : L ≃* matrixProjectiveDerived (coordinateQuadPlus 5 K)) {t : G}
     (ht : orderOf t = 2) (hKt : centralizer (L : Set G) ⊓ centralizer ({t} : Set G) = zpowers t) :
     False := by
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hcat' : OmegaCatalogueClausesAt (5 - 1) := hcat
   have hnn := not_normal_neighbour_pairTorus_five hres hset hKc hq e ht hKt
   have h8 : ∀ k : Fin (4 + 1), OmegaHR8FieldAt t 4 f .POmegaPlus

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87CrossL3
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87Sl2Triv
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -10,11 +11,6 @@ open Subgroup CFSG CFSG.GH74.GLS.Stage4.Hex CFSG.OrderReductions.FrattiniAutomor
 open scoped commutatorElement IsMulCommutative
 
 namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87
-
-theorem not_five_dvd_card_GL_three {d : ℕ} (hd : d ≤ 3) :
-    ¬ 5 ∣ Nat.card (Matrix.GeneralLinearGroup (Fin d) (ZMod 3)) := by
-  rw [Matrix.card_GL_field]
-  interval_cases d <;> decide
 
 theorem rep_unip_trivial_of_card_five_le {F : Type} [Field F] [Finite F] (hF : Nat.card F = 5)
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [Module.Finite (ZMod 3) V]

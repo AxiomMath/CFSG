@@ -4,6 +4,8 @@ public import CFSG.LieType.Steinberg.CentralExt.SLCentrallyClosed
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeLayerStep
 public import CFSG.LieType.SeitzGeneration.QuasiHighLift
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2311c
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -58,7 +60,7 @@ theorem range_le_of_comp_range_le_of_perfect {A : Type*} [Group A]
       obtain ⟨h₂, hh₂, z₂, hz₂, rfl⟩ := Subgroup.mem_sup_of_normal_right.1 hy
       have e : ⁅h₁ * z₁, h₂ * z₂⁆ = ⁅h₁, h₂⁆ := by
         rw [Subgroup.mem_center_iff.1 hz₁ h₁, Subgroup.mem_center_iff.1 hz₂ h₂]
-        exact CFSG.LieType.Steinberg.commutatorElement_mul_mul_of_mem_center hz₁ hz₂ h₁ h₂
+        exact commutatorElement_mul_central' hz₁ hz₂ h₁ h₂
       rw [e]
       exact Subgroup.commutator_le_self H (Subgroup.commutator_mem_commutator hh₁ hh₂)
 
@@ -281,7 +283,7 @@ theorem seitzHyperGamma_eq_top_of_layers (hperf : commutator G = ⊤)
     have e : g = h * (h⁻¹ * g) := by group
     rw [e]
     exact Subgroup.mul_mem_sup hh (hker hz)
-  exact CFSG.LieType.SeitzGeneration.QuasiHigh.eq_top_of_sup_center_eq_top hperf hsup
+  exact eq_top_of_sup_center hperf hsup
 
 theorem seitzHyperGamma_eq_top_of_uniPlaneGen_layers (hperf : commutator G = ⊤)
     (hπ : Function.Surjective π) (hker : π.ker ≤ Subgroup.center G)

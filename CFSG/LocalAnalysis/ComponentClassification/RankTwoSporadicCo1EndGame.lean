@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicCo1EndBasic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_6
 
 public section
 
@@ -80,7 +82,7 @@ theorem conj_config (hA : AS76b.Hyp31 A) {g y : G}
     apply hne
     rw [show y = y * g⁻¹ * g by group, ← rightConjugate_mul, h]
   · have hx' := hTN ((mem_rightConjugate_iff _ g⁻¹ x).mp hx)
-    rw [mem_normalizer_conj_iff] at hx'
+    rw [RankTwoOddLie.mem_normalizer_rightConjugate_iff'] at hx'
     simpa [mul_assoc] using hx'
 
 omit [Finite G] in
@@ -197,7 +199,7 @@ theorem false_of_swapFacts [Finite W] (h32 : AS76b.Lemma32) (hA : AS76b.Hyp31 A)
         exact ht₁
       have hx : c * t₁ * c⁻¹ ∈ T := by
         rw [← hsup]
-        exact mem_sup_right hx1
+        exact Subgroup.mem_sup_right hx1
       obtain ⟨y, hy, hye⟩ := hover _ hx
       apply hnot
       have h1 : w * (c₀ * e₁ * c₀⁻¹) * w⁻¹ = w * y * w⁻¹ := by

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftOrigActor
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftOrigRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -72,7 +74,7 @@ theorem family_fields_of_gl_output
   · obtain ⟨t, ht, hconj⟩ := layer.transitive i j
     obtain ⟨t', ht', rfl⟩ := ht
     refine ⟨t', ht', Subgroup.map_injective hinj ?_⟩
-    rw [map_map_conj (binPsi θ) (Lc i) t']
+    rw [map_conj_map_equiv (binPsi θ) (Lc i) t']
     exact hconj
   · apply Subgroup.map_injective hinj
     have h1 : (oddOrderSubgroup H).map (binPsi θ).toMonoidHom =
@@ -80,7 +82,7 @@ theorem family_fields_of_gl_output
     rw [h1, Subgroup.map_iSup]
     exact layer.K_eq
   · have h1 := layer.commute i j hij
-    rw [← map_commutator_mulEquiv (binPsi θ) (Lc i) (Lc j)] at h1
+    rw [← GH74.GLS.Stage2.Signalizer.Odd87.Transport.map_commutator (binPsi θ) (Lc i) (Lc j)] at h1
     exact (Subgroup.map_eq_bot_iff_of_injective _ hinj).1 h1
   · apply Subgroup.map_injective hinj
     have h1 := layer.direct i
@@ -143,14 +145,14 @@ theorem even_SL2_setting_ffcore {X R M V : Subgroup G} {n : ℕ} {F : Type} [Fie
       card_le_relIndex_mul_card hVe hVR hAS⟩
   have hAe := isElemAbelian2_autOn hVe hAS.2.1 hAn
   let _ : CommGroup V := commGroupOfElemAbelian hVe
-  refine ⟨A, hoff, ⟨fun N hNH hNn hN2 => ?_, isSylowTwoOf_autOn hS.sylow hX,
+  refine ⟨A, hoff, ⟨fun N hNH hNn hN2 => ?_, AutOn.isSylowTwoOf_autOn hS.sylow hX,
     not_normal_autOn hS.sylow hX hΛ hCR hnn,
     autOn_max hX hS.max.1 hS.max.2.1 hS.max.2.2 hCM hRX,
-    autOn_le_autOn V (hAS.1.trans hRX), autOn_ne_bot_of_not_le_centralizer hAn hAc, hAe.1, hAe.2,
+    autOn_le_autOn V (hAS.1.trans hRX), AutOn.autOn_ne_bot_of_not_le_centralizer hAn hAc, hAe.1, hAe.2,
     ?_⟩⟩
   · exact le_bot_iff.mp (hΛ ▸
       CFSG.RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 N _ hNH hNn hN2)
-  · rw [card_autOn_eq_relIndex hAn, card_fixV_autOn_eq hVe hAn]
+  · rw [AutOn.card_autOn_eq_relIndex hAn, card_fixV_autOn_eq hVe hAn]
     exact hoff.2.2.2
 
 theorem even_SL2_original_bridge
@@ -170,7 +172,7 @@ theorem even_SL2_original_bridge
   have hF : Fintype.card F = 2 ^ n := by
     rw [← Nat.card_eq_fintype_card]
     exact hS.card_eq
-  have hchar : CharP F 2 := charP_two_of_card_pow hF
+  have hchar : CharP F 2 := charP_two_of_card_pow_nl2 hF
   let _ : Fintype (ℙ F (Fin 2 → F)) := Fintype.ofFinite _
   let _ : DecidableEq (ℙ F (Fin 2 → F)) := Classical.decEq _
   let _ : CommGroup V := commGroupOfElemAbelian hVe
@@ -197,8 +199,8 @@ theorem even_SL2_original_bridge
           (Subgroup.mem_centralizer_iff.1 (hAc ha) v hv).symm
       rw [h1, h2, Subgroup.relIndex_self, one_mul]
     · have hup := hwle (autOn A V) (autOn_le_autOn V (hA.1.trans hRX))
-        (autOn_ne_bot_of_not_le_centralizer hAn hAc) (isElemAbelian2_autOn hVe hA.2.1 hAn)
-      rw [card_autOn_eq_relIndex hAn, card_fixV_autOn_eq hVe hAn] at hup
+        (AutOn.autOn_ne_bot_of_not_le_centralizer hAn hAc) (isElemAbelian2_autOn hVe hA.2.1 hAn)
+      rw [AutOn.card_autOn_eq_relIndex hAn, card_fixV_autOn_eq hVe hAn] at hup
       exact le_antisymm hlow hup
   refine ⟨hCM, hCR, hXLR, hΛ, hFF.sylow, hFF.not_normal, hFF.max, ⟨A₀, hoff⟩,
     autOn_oddOrderSubgroup hX, hr1, hrpow, hiso, hctr, htrans, hKprod, hcomm, hdirect, hrank,

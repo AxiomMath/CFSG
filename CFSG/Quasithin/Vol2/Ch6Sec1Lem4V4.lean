@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34FiveDefs
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4V2
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem4VIn
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -308,7 +310,7 @@ theorem kg614FiveSpor_of_noFiveOver
     exact Group.IsPerfect.commutator_eq_top
   have : IsSimpleGroup (ModO2 K ⧸ Subgroup.center (ModO2 K)) := hKq.2.1
   obtain ⟨a, b, hab⟩ := hKq.2.2
-  have hZL := FiveNorm.center_eq_bot_of_isSimpleGroup hab
+  have hZL := center_eq_bot_of_ne hab
   have : Finite (MulAut (ModO2 K ⧸ Subgroup.center (ModO2 K))) :=
     Finite.of_injective _ DFunLike.coe_injective
   obtain ⟨h5, hQN⟩ := exists_five_overgroup614 (rho614 K) hXK hTK

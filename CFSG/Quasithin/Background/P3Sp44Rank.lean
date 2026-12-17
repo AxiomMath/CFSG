@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.P3Sp44Semi
 public import CFSG.Quasithin.Background.P3Sp44Desc
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -14,59 +16,6 @@ namespace G118
 open Equiv CFSG.ComponentClassification.PresentationLocal Matrix CFSG.Assembly.LowTwoRank
 
 variable {K : Type} [Field K]
-
-theorem sp44_elemAbelian_S6 (R : Subgroup (Perm (Fin 6))) (hR : ∀ r ∈ R, r * r = 1) :
-    Nat.card R ≤ 8 := by
-  have hR2 : IsPGroup 2 R := fun x => ⟨1, by
-    apply Subtype.ext
-    simpa [sq] using hR x x.2⟩
-  obtain ⟨P, hP⟩ := IsPGroup.exists_le_sylow hR2
-  have hcardG : Nat.card (Perm (Fin 6)) = 720 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-    decide
-  have hcardP : Nat.card P = 16 := by
-    rw [Sylow.card_eq_multiplicity, hcardG]
-    have h : (720 : ℕ) = 2 ^ 4 * 45 := by norm_num
-    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-      Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-      Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-    norm_num
-  by_contra hlt
-  push Not at hlt
-  have hdvd : Nat.card R ∣ Nat.card P := Subgroup.card_dvd_of_le hP
-  have hR16 : Nat.card R = 16 := by
-    rw [hcardP] at hdvd
-    have hle : Nat.card R ≤ 16 := Nat.le_of_dvd (by norm_num) hdvd
-    have : Nat.card R ∣ 16 := hdvd
-    interval_cases h : Nat.card R <;> simp_all
-  have hRP : R = (P : Subgroup (Perm (Fin 6))) :=
-    Subgroup.eq_of_le_of_card_ge hP (by rw [hcardP, hR16])
-  let x : Perm (Fin 6) := swap 0 1 * swap 1 2 * swap 2 3
-  have hx4 : x ^ 4 = 1 := by decide
-  have hx2 : x * x ≠ 1 := by decide
-  have hxo : orderOf x = 2 ^ 2 := by
-    apply orderOf_eq_prime_pow (p := 2) (n := 1)
-    · decide
-    · exact hx4
-  have hz : IsPGroup 2 (Subgroup.zpowers x) := by
-    apply IsPGroup.of_card (n := 2)
-    rw [Nat.card_zpowers, hxo]
-  obtain ⟨Q, hQ⟩ := IsPGroup.exists_le_sylow hz
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (Perm (Fin 6)) Q P
-  have hxQ : x ∈ (Q : Subgroup (Perm (Fin 6))) := hQ (Subgroup.mem_zpowers x)
-  have hmem : g * x * g⁻¹ ∈ (P : Subgroup (Perm (Fin 6))) := by
-    have h1 : (g * x * g⁻¹ : Perm (Fin 6)) ∈
-        ((g • Q : Sylow 2 (Perm (Fin 6))) : Set (Perm (Fin 6))) := by
-      rw [Sylow.coe_smul]
-      exact ⟨x, hxQ, by simp [MulAut.smul_def, MulAut.conj_apply]⟩
-    rw [hg] at h1
-    exact h1
-  have h2 := hR _ (hRP ▸ hmem)
-  apply hx2
-  have : (g * x * g⁻¹) * (g * x * g⁻¹) = g * (x * x) * g⁻¹ := by group
-  rw [this] at h2
-  have := mul_inv_eq_one.1 h2
-  simpa using this
 
 
 variable {K : Type} [Field K] [Finite K]
@@ -86,7 +35,7 @@ theorem sp44_card_le_eight (hK : Nat.card K = 4)
   have hcard : Nat.card C = Nat.card (omegaPerm.comp φ).range :=
     Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv
   rw [hcard]
-  apply sp44_elemAbelian_S6
+  apply card_elemAb_perm_six_le
   rintro _ ⟨c, rfl⟩
   have h := (hC c.1 c.2).2.2.1
   have : c * c = 1 := Subtype.ext h
@@ -136,7 +85,7 @@ theorem sp44_core (hK : Nat.card K = 4)
     simpa using this
   obtain ⟨ν, hν0, hν⟩ := sp44_frob_normalize hK { a₀ with map_add' := hadd a₀ ha₀ } hfrob₀
     (hAn a₀ ha₀)
-  have hν3 : ν ^ 3 = 1 := sp44_pow_three hK ν hν0
+  have hν3 : ν ^ 3 = 1 := unit_pow_three_of_card_four hK ν hν0
   let a' : (Fin 2 ⊕ Fin 2 → K) →+ (Fin 2 ⊕ Fin 2 → K) :=
     AddMonoidHom.mk' (fun v => ν • a₀ v) (fun v w => by rw [hadd a₀ ha₀, smul_add])
   have ha'apply : ∀ v, a' v = ν • a₀ v := fun v => rfl

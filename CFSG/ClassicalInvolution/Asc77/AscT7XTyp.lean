@@ -38,7 +38,7 @@ theorem top_notMem_of_trans {Φ : Set (Subgroup G)}
   intro hT
   obtain ⟨g, hg⟩ := htr ⊤ hT A hA
   obtain ⟨g', hg'⟩ := htr ⊤ hT B hB
-  rw [conjSub_top_eq_top] at hg hg'
+  rw [T3CII.conjSub_top] at hg hg'
   exact hAB (hg.symm.trans hg')
 
 end Combinatorics

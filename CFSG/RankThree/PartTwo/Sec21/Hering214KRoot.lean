@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Hering214L3Std
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -13,23 +15,7 @@ section Root
 
 variable {F : Type} [Field F]
 
-theorem cube_root_cases {ω lam : F} (hω : ω ^ 2 + ω + 1 = 0) (h3 : lam ^ 3 = 1) :
-    lam = 1 ∨ lam = ω ∨ lam = ω ^ 2 := by
-  have hω3 : ω ^ 3 = 1 := by linear_combination (ω - 1) * hω
-  have h : (lam - 1) * (lam - ω) * (lam - ω ^ 2) = 0 := by
-    linear_combination h3 + (lam - lam ^ 2) * hω + (lam - 1) * hω3
-  rcases mul_eq_zero.mp h with h | h
-  · rcases mul_eq_zero.mp h with h | h
-    · exact Or.inl (sub_eq_zero.mp h)
-    · exact Or.inr (Or.inl (sub_eq_zero.mp h))
-  · exact Or.inr (Or.inr (sub_eq_zero.mp h))
-
 variable [CharP F 2] {G : Type} [Group G] {g : F → G}
-
-omit [CharP F 2] in
-theorem rootFam_zero (hmul : ∀ s t, g (s + t) = g s * g t) : g 0 = 1 := by
-  have h : g 0 * g 0 = g 0 * 1 := by rw [mul_one, ← hmul, add_zero]
-  exact mul_left_cancel h
 
 theorem rootFam_self (hmul : ∀ s t, g (s + t) = g s * g t) (t : F) : g t * g t = 1 := by
   rw [← hmul, CharTwo.add_self_eq_zero, rootFam_zero hmul]
@@ -55,7 +41,7 @@ theorem rootFourOf_spec (hmul : ∀ s t, g (s + t) = g s * g t)
   have h1 : g 1 ≠ 1 := fun e => one_ne_zero (hinj _ _ (e.trans (rootFam_zero hmul).symm))
   have h2 : g ω ≠ 1 := fun e => hω0 (hinj _ _ (e.trans (rootFam_zero hmul).symm))
   have h3 : g 1 ≠ g ω := fun e => hω1 (hinj _ _ e).symm
-  exact ⟨isElemAbelian_closure_pair (rootFam_self hmul 1) (rootFam_self hmul ω)
+  exact ⟨LocalAnalysis.WeakClosure81.Sp44.w183finSp44_isElemAbelian_closure_pair (rootFam_self hmul 1) (rootFam_self hmul ω)
       (rootFam_comm hmul 1 ω),
     card_closure_pair (rootFam_self hmul 1) (rootFam_self hmul ω) (rootFam_comm hmul 1 ω)
       h1 h2 h3⟩
@@ -87,7 +73,7 @@ theorem rootFourOf_normalized (hmul : ∀ s t, g (s + t) = g s * g t) {ω : F}
     · rw [hx]
       simp only [MulAut.conj_apply, MulEquiv.coe_toMonoidHom]
       rw [hz, mul_one]
-      rcases cube_root_cases hω hl with e | e | e
+      rcases cube_roots_eq hω hl with e | e | e
       · rw [e]; exact hW1
       · rw [e]; exact hWω
       · rw [e, hsq]; exact hW1ω
@@ -95,7 +81,7 @@ theorem rootFourOf_normalized (hmul : ∀ s t, g (s + t) = g s * g t) {ω : F}
       rw [hx]
       simp only [MulAut.conj_apply, MulEquiv.coe_toMonoidHom]
       rw [hz]
-      rcases cube_root_cases hω hl with e | e | e
+      rcases cube_roots_eq hω hl with e | e | e
       · rw [e, one_mul]; exact hWω
       · rw [e]
         have : ω * ω = 1 + ω := by rw [← sq]; exact hsq

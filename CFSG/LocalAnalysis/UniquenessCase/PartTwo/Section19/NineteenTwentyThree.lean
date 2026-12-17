@@ -31,7 +31,7 @@ private theorem ctx22_t_mem_normalizer {D : Data G} {V₀ V : Subgroup G} {p : �
       Subgroup.card_map_of_injective (K := A₀) (f := (MulAut.conj t).toMonoidHom)
         (MulAut.conj t).injective
     exact eq_of_le_of_card_ge hle (le_of_eq hcard.symm)
-  exact (CFSG.GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup A₀) htA₀
+  exact (normalizer_le_centralizer_normalizer A₀) htA₀
 
 private theorem ctx22_B_le_M {D : Data G} {V₀ V : Subgroup G} {p : ℕ} {L A : Subgroup G}
     {t : G} {B : Subgroup G} {r : ℕ} {A₀ : Subgroup G}

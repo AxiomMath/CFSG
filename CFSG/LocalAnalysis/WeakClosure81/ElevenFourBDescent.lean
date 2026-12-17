@@ -48,7 +48,7 @@ theorem eleven_four_descent_B {M V Q U W Y : Subgroup G}
         ⟨1, Subgroup.one_mem _, by rw [A1b.conjSub_one]; exact hYK⟩ hYE
     · have hUN : U ≤ Subgroup.normalizer (E : Set G) :=
         Setting11.le_normalizer_of_isBTBlock hset hUV (h.isBlock E hE)
-      have hU2 : IsPGroup 2 U := (B2F.isPGroup_of_isElemAbelian hset.isElemAbelian).to_le hUV
+      have hU2 : IsPGroup 2 U := (G92.isPGroup_two_of_elem hset.isElemAbelian).to_le hUV
       have hcent : ∀ x ∈ cStarIn (Subgroup.centralizer (W : Set G)) Q ⊓ E,
           (∃ k : ℕ, orderOf x = 2 ^ k) → x ∈ Subgroup.centralizer (U : Set G) :=
         fun x hx hkx => mem_centralizer_of_isTwoPow_of_mem_gammaEleven hUV hW

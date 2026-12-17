@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen67SmallCore
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerPClosure
 public import CFSG.Quasithin.Background.E1Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -21,17 +24,6 @@ theorem relIndex_relPPrimeCore_eq {H V : Subgroup G} (hVH : V ≤ H) :
     Nat.prime_three H]
   conv_lhs => rw [← Subgroup.map_subgroupOf_eq_of_le hVH]
   exact Subgroup.relIndex_map_map_of_injective _ _ H.subtype_injective
-
-omit [Finite G] in
-theorem isElemAbelian_subgroupOf {A H : Subgroup G} (hA : IsElemAbelian 2 A) :
-    IsElemAbelian 2 (A.subgroupOf H) :=
-  ⟨⟨⟨fun x y => Subtype.ext (Subtype.ext (comm_of_isElemAbelian hA x.2 y.2))⟩⟩,
-    fun x hx => Subtype.ext (by simpa using hA.2 (x : G) hx)⟩
-
-omit [Finite G] in
-theorem card_subgroupOf_of_le {A H : Subgroup G} (h : A ≤ H) :
-    Nat.card (A.subgroupOf H) = Nat.card A :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
 
 omit [Finite G] in
 theorem subgroupOf_inf_le_normalizer {H M A : Subgroup G} (h : M ≤ normalizer (A : Set G)) :
@@ -95,41 +87,6 @@ theorem centralizer_ne_top {z : G} (hz2 : orderOf z = 2) (hs : IsSimpleGroup G)
     exact (Subgroup.mem_center_iff.1 ha b).symm
 
 omit [Finite G] in
-theorem centralizer_singleton_eq_normalizer_zpowers {z : G} (hz2 : orderOf z = 2) :
-    centralizer ({z} : Set G) = normalizer ((Subgroup.zpowers z : Subgroup G) : Set G) := by
-  have hz1 : z ≠ 1 := by
-    intro h
-    rw [h, orderOf_one] at hz2
-    omega
-  apply le_antisymm
-  · have h0 : centralizer ((Subgroup.zpowers z : Subgroup G) : Set G) =
-        centralizer ({z} : Set G) := by
-      rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-    intro n hn
-    exact Subgroup.centralizer_le_normalizer _ (by rw [h0]; exact hn)
-  · intro n hn
-    have h1 : n * z * n⁻¹ ∈ Subgroup.zpowers z :=
-      (Subgroup.mem_normalizer_iff.1 hn z).1 (Subgroup.mem_zpowers z)
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 h1
-    have hk2 : z ^ k = z ^ (k % 2) := by
-      have := (zpow_mod_orderOf z k).symm
-      rw [hz2] at this
-      simpa using this
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    rcases Int.emod_two_eq_zero_or_one k with h | h
-    · exfalso
-      rw [h, zpow_zero] at hk2
-      rw [hk2] at hk
-      apply hz1
-      have : n * z * n⁻¹ = 1 := hk.symm
-      simpa using this
-    · rw [h, zpow_one] at hk2
-      rw [hk2] at hk
-      have h3 := hk.symm
-      rw [mul_inv_eq_iff_eq_mul] at h3
-      exact h3
-
-omit [Finite G] in
 theorem centralizer_pCore_le (hC : CFSG.Open.IsCharTwoType G) {z : G} (hz2 : orderOf z = 2) :
     centralizer ((CFSG.pCore 2 ↥(centralizer ({z} : Set G)) :
       Subgroup ↥(centralizer ({z} : Set G))) : Set ↥(centralizer ({z} : Set G))) ≤
@@ -140,7 +97,7 @@ theorem centralizer_pCore_le (hC : CFSG.Open.IsCharTwoType G) {z : G} (hz2 : ord
     rw [h, orderOf_one] at hz2
     omega
   have hloc : IsTwoLocal (centralizer ({z} : Set G)) := by
-    refine ⟨Subgroup.zpowers z, ?_, ?_, centralizer_singleton_eq_normalizer_zpowers hz2⟩
+    refine ⟨Subgroup.zpowers z, ?_, ?_, centralizer_eq_normalizer_zpowers hz2⟩
     · rw [Ne, Subgroup.zpowers_eq_bot]
       exact hz1
     · refine IsPGroup.of_card (n := 1) ?_
@@ -183,16 +140,16 @@ theorem loc67_of_amb (hK : CFSG.Open.IsKProper G) (hC : CFSG.Open.IsCharTwoType 
       (V.subgroupOf (centralizer ({z} : Set G)))
       ((centralizer ({z} : Set G) ⊓ M).subgroupOf (centralizer ({z} : Set G))) := by
   have hVH : V ≤ centralizer ({z} : Set G) := fun v hv =>
-    Subgroup.mem_centralizer_singleton_iff.2 (comm_of_isElemAbelian hV hv hzV)
+    Subgroup.mem_centralizer_singleton_iff.2 (ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hV hv hzV)
   have hV₀H : V₀ ≤ centralizer ({z} : Set G) := hV₀V.trans hVH
   exact
-    { elemAbelian := isElemAbelian_subgroupOf hV
+    { elemAbelian := ComponentInitial.isElemAbelian_two_subgroupOf hV
       le := fun x hx => hV₀V hx
       card_eq := by
-        rw [card_subgroupOf_of_le hVH, card_subgroupOf_of_le hV₀H]
+        rw [s16c4v1_shp_card_subgroupOf hVH, s16c4v1_shp_card_subgroupOf hV₀H]
         exact hcard
       card₀_le := by
-        rw [card_subgroupOf_of_le hV₀H]
+        rw [s16c4v1_shp_card_subgroupOf hV₀H]
         exact hcard₀
       le_normalizer := subgroupOf_inf_le_normalizer hMV.ge
       le_normalizer₀ := subgroupOf_inf_le_normalizer hMV₀

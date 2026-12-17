@@ -62,7 +62,7 @@ theorem finrank_add_two_le_width (H : Hyp4 S g) (C : Cons311 S g) {t : S.O}
   have hto : orderOf t = 2 := orderOf_eq_prime (by rw [pow_two]; exact htt) ht1
   have hle : zpowers t ≤ S.Lbar g ⊓ Nbar S g t := by
     rw [zpowers_le]
-    exact ⟨ht, self_mem_Nbar H ht⟩
+    exact ⟨ht, S5.mem_Nbar_self H ht⟩
   have hlt : Nat.card (zpowers t) < Nat.card (S.Lbar g ⊓ Nbar S g t : Subgroup S.O) :=
     Subgroup.card_lt_of_lt (lt_of_le_of_ne hle (Ne.symm hA))
   rw [Nat.card_zpowers, hto, hcard] at hlt
@@ -86,10 +86,10 @@ theorem timmesfeld_9_4_count (hCE : CentralExtInput.{u}) (H : Hyp4 S g) (hNo : N
   obtain ⟨ρ, hρ, hD⟩ := timmesfeld_6_3_three hCE H hNo C ht ht1 hVQ hSp hh hb
   have hτR : x * t * x⁻¹ ∈ Rbar S g t := Lbar_le_Rbar ht hxL
   obtain ⟨r, hr⟩ : ∃ r : Rbar S g t, (r : S.O) = x * t * x⁻¹ := ⟨⟨_, hτR⟩, rfl⟩
-  have heI : resV haQ t r ∈ LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ) := by
+  have heI : resV haQ t r ∈ LinearMap.isometryGroup (beta H C ht ht1 hVQ) := by
     rw [← hSp.eq_sp, ← range_resV haQ t]
     exact ⟨r, rfl⟩
-  obtain ⟨e, he⟩ : ∃ e : LinearMap.BilinForm.isometryGroup (beta H C ht ht1 hVQ),
+  obtain ⟨e, he⟩ : ∃ e : LinearMap.isometryGroup (beta H C ht ht1 hVQ),
       (e : Vt S g t ≃ₗ[ZMod 2] Vt S g t) = resV haQ t r := ⟨⟨_, heI⟩, rfl⟩
   have heU : (e : Vt S g t ≃ₗ[ZMod 2] Vt S g t) ∈
       spPointRadical (beta H C ht ht1 hVQ) (aV ht) := by

@@ -4,6 +4,7 @@ public import CFSG.CharacterTheory.Semidihedral.FieldFactorOneLocalBlocks
 public import CFSG.CharacterTheory.Semidihedral.FieldFactorOneRegularBasis
 public import CFSG.CharacterTheory.Wreathed.UniqueLocalBlockSectionColumns
 public import CFSG.CharacterTheory.Semidihedral.Principal.ActualSimpleLayerInvolutionColumns
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -72,7 +73,7 @@ theorem typeStar_involution_columns (hn : 4 ≤ n) (ht : t = (fS (r n) : G) ^ 2 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have ht2 : orderOf t = 2 := orderOf_t fS hn ht
   set Ct := Subgroup.centralizer (Subgroup.zpowers t : Set G) with hCtdef
-  have hCt : Ct = C t := Principal.centralizer_zpowers_eq_centralizer_singleton t
+  have hCt : Ct = C t := centralizer_zpowers_om t
   obtain ⟨localBasis⟩ := finiteIrreducibleCharacterBasis_exists (G := Ct)
   obtain ⟨e, φ, he1, he3, he, hφ1, ⟨lφ, hlφB, hlφ⟩, hindep, D, hD, hD00, hD01, hD11⟩ :=
     regular_basis_data n hn S fS hindex t ht2 hnonab hcentral hnc p f hp hpodd hf hmodel ideal

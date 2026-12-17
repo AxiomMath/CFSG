@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1NextLevelOne
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiC1NextCentral
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1StageInd
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -124,7 +125,7 @@ theorem conj_V₁_of_mem_U₁' {U₁' : Subgroup G} (hle : U₁' ≤ U')
       show v ((n * t * n⁻¹ * t⁻¹) ^ 2 ^ (k + 1)) = s
       rw [← H.perm_zero ⟨n, hD.le hnU'⟩, hn]
     have htN : t ∈ normalizer (U₁' : Set G) := hN htU'
-    rcases CFSG.SeitzReduction.mem_or_mul_mem_of_mem_sup_zpowers H.stage.t_mul_self htN
+    rcases diag_mem_sup_zpowers H.stage.t_mul_self htN
       (hsup ▸ hnU') with h1 | h1
     · exact ⟨n, h1, hS'n⟩
     · refine ⟨n * t, h1, ?_⟩

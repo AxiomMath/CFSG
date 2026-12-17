@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.ARS.Sec4Radical
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 

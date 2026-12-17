@@ -10,6 +10,10 @@ import Mathlib.GroupTheory.NoncommPiCoprod
 import CFSG.Dihedral.DisconnectedInvolutionGraph.RankOneQuaternionRecognition
 import CFSG.Holt.H78.Schur
 import CFSG.Holt.H78.Sec4AltSylow
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -77,25 +81,13 @@ section Central
 
 variable {H : Type*} [Group H]
 
-theorem commutatorElement_mul_of_mem_center {u : H} (hu : u ∈ Subgroup.center H) (s t : H) :
-    ⁅u * s, t⁆ = ⁅s, t⁆ := by
-  have hu' : ∀ g : H, u * g = g * u := fun g => (Subgroup.mem_center_iff.1 hu g).symm
-  rw [commutatorElement_mul_left_eq_conj_mul, commutatorElement_eq_one_iff_mul_comm.2 (hu' t),
-    mul_one, hu', mul_inv_cancel_right]
-
-theorem commutatorElement_mul_of_mem_center' {v : H} (hv : v ∈ Subgroup.center H) (s t : H) :
-    ⁅s, v * t⁆ = ⁅s, t⁆ := by
-  have hv' : ∀ g : H, v * g = g * v := fun g => (Subgroup.mem_center_iff.1 hv g).symm
-  rw [commutatorElement_mul_right_eq_mul_conj,
-    commutatorElement_eq_one_iff_mul_comm.2 (hv' s).symm, one_mul, hv', mul_inv_cancel_right]
-
 theorem commutator_le_of_central_decomp {P R : Subgroup H}
     (h : ∀ x ∈ P, ∃ u ∈ Subgroup.center H, ∃ a ∈ R, x = u * a) : ⁅P, P⁆ ≤ ⁅R, R⁆ := by
   rw [Subgroup.commutator_le]
   intro x hx y hy
   obtain ⟨u, hu, a, ha, rfl⟩ := h x hx
   obtain ⟨v, hv, b, hb, rfl⟩ := h y hy
-  rw [commutatorElement_mul_of_mem_center hu, commutatorElement_mul_of_mem_center' hv]
+  rw [commutatorElement_central_mul_left hu, comm_central_mul_right hv]
   exact Subgroup.commutator_mem_commutator ha hb
 
 end Central
@@ -290,19 +282,6 @@ variable {X : Type u} [Group X]
     rintro x ⟨hxK, hx⟩
     exact ⟨K.inv_mem hxK, by rwa [orderOf_inv]⟩
 
-theorem eq_one_of_odd_of_isPGroup {Q : Subgroup X} (hQ : IsPGroup 2 Q) {z : X} (hz : z ∈ Q)
-    (hodd : Odd (orderOf z)) : z = 1 := by
-  obtain ⟨k, hk⟩ := hQ ⟨z, hz⟩
-  have hdvd : orderOf z ∣ 2 ^ k :=
-    orderOf_dvd_of_pow_eq_one (by simpa using congrArg Subtype.val hk)
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  have hj0 : j = 0 := by
-    by_contra h
-    rw [hj] at hodd
-    exact (Nat.not_even_iff_odd.2 hodd) (Nat.even_pow.2 ⟨even_two, h⟩)
-  rw [hj0, pow_zero, orderOf_eq_one_iff] at hj
-  exact hj
-
 theorem card_le_of_multiplier {Y : Type*} [Group Y] [Finite X] [Group.IsPerfect X] (ρ : X →* Y)
     (hρ : Function.Surjective ρ) (hc : ρ.ker ≤ Subgroup.center X) {Q : Subgroup X}
     (hQ : IsPGroup 2 Q) (hQk : Q ≤ ρ.ker) (c : ℕ)
@@ -352,7 +331,7 @@ theorem card_le_of_multiplier {Y : Type*} [Group Y] [Finite X] [Group.IsPerfect 
       congrArg Subtype.val h
     rw [QuotientGroup.eq] at h1
     have hz : (q : X)⁻¹ * q' = 1 :=
-      eq_one_of_odd_of_isPGroup hQ (Q.mul_mem (Q.inv_mem q.2) q'.2) h1.2
+      eq_one_of_odd_of_mem hQ (Q.mul_mem (Q.inv_mem q.2) q'.2) h1.2
     exact Subtype.ext (inv_mul_eq_one.1 hz)
   exact (Nat.card_le_card_of_injective φ hφ).trans hle
 

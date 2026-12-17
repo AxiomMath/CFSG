@@ -3,20 +3,14 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.CrossDefs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.WeakClosureHeis.FamilyTools
 public import CFSG.Open.StatedDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Open.StatedDefs
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis
 
 open CFSG.Open
-
-private theorem diagGL_mem_scalars {L : Type} [Field L] {n : ℕ} {u : Fin n → Lˣ}
-    (h : diagGL n u ∈ StatedScalars (Fin n) L) : ∃ s : Lˣ, ∀ i, u i = s := by
-  obtain ⟨s, hs⟩ := h
-  refine ⟨s, fun i => ?_⟩
-  have := congrArg (fun g : GL (Fin n) L => (g : Matrix (Fin n) (Fin n) L) i i) hs
-  simp [coe_diagGL, Matrix.GeneralLinearGroup.coe_scalar] at this
-  exact Units.ext this.symm
 
 private def expVec {G : Type*} [CommGroup G] (m : ℕ) (c : Fin 4 → G) : Fin (5 + m) → G :=
   Fin.append (![c 0, c 1, c 2, c 3, (c 0 * c 1 * c 2 * c 3)⁻¹] : Fin 5 → G) (fun _ => 1)
@@ -117,13 +111,6 @@ private noncomputable def torus5 {L : Type} [Field L] (ζ : Lˣ) : Subgroup (GL 
 private theorem diagGL_mem_torus5 {L : Type} [Field L] {ζ : Lˣ} {u : Fin 5 → Lˣ}
     (hu : ∀ i, u i ∈ Subgroup.zpowers ζ) : (diagGL 5 u : GL (Fin 5) L) ∈ torus5 ζ :=
   Subgroup.mem_map.2 ⟨u, (Subgroup.mem_pi _).2 (fun i _ => hu i), rfl⟩
-
-private theorem zpowers_pow_five {L : Type} [Field L] {ζ : Lˣ} (hζ : orderOf ζ = 5) {x : Lˣ}
-    (hx : x ∈ Subgroup.zpowers ζ) : x ^ 5 = 1 := by
-  have hcard : Nat.card (Subgroup.zpowers ζ) = 5 := by rw [Nat.card_zpowers, hζ]
-  have h := pow_card_eq_one' (G := Subgroup.zpowers ζ) (x := ⟨x, hx⟩)
-  rw [hcard] at h
-  simpa using congrArg Subtype.val h
 
 private theorem pow_five_of_mem_torus5 {L : Type} [Field L] {ζ : Lˣ} (hζ : orderOf ζ = 5)
     {g : GL (Fin 5) L} (hg : g ∈ torus5 ζ) : g ^ 5 = 1 := by
@@ -298,3 +285,55 @@ theorem exists_not_cyclic_derived_projFive {L : Type} [Field L] [Finite L] {ζ :
     exact hxy k (by simpa [x, y] using congrArg Subtype.val hk)
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureThree.PSUThree
+open CFSG.Open
+open CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis
+open scoped Matrix
+
+public theorem permGL_mem {L : Type} [Field L] {n q : ℕ} (hq : q ≠ 0) (σ : Equiv.Perm (Fin n))
+    (hσ : Equiv.Perm.sign σ = 1) : permGL n σ ∈ StatedSU n q L := by
+  have hdet : ((permGL n σ : GL (Fin n) L) : Matrix (Fin n) (Fin n) L).det = 1 := by
+    rw [det_permGL, hσ]; simp
+  have hmap : ((permGL n σ : GL (Fin n) L) : Matrix (Fin n) (Fin n) L).map (· ^ q) =
+      ((permGL n σ : GL (Fin n) L) : Matrix (Fin n) (Fin n) L) := by
+    rw [coe_permGL]
+    ext i j
+    simp only [Matrix.map_apply, Equiv.Perm.permMatrix, PEquiv.toMatrix_apply,
+      Equiv.toPEquiv_apply]
+    split_ifs <;> simp [hq]
+  have hunit : (((permGL n σ : GL (Fin n) L) : Matrix (Fin n) (Fin n) L).map (· ^ q))ᵀ *
+      ((permGL n σ : GL (Fin n) L) : Matrix (Fin n) (Fin n) L) = 1 := by
+    rw [hmap, coe_permGL, Matrix.transpose_permMatrix, inv_inv, ← Matrix.permMatrix_mul,
+      inv_mul_cancel, Matrix.permMatrix_one]
+  unfold StatedSU
+  exact Subgroup.subset_closure ⟨hdet, hunit⟩
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureThree.PSUThree
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureThree.PSUThree
+open CFSG.Open
+open CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureHeis
+open scoped Matrix
+
+public theorem diagGL_mem {L : Type} [Field L] {n q : ℕ} (hq : q ≠ 0) (u : Fin n → Lˣ)
+    (hu : ∀ i, (u i) ^ (q + 1) = 1) (hprod : ∏ i, u i = 1) :
+    diagGL n u ∈ StatedSU n q L := by
+  have hdet : ((diagGL n u : GL (Fin n) L) : Matrix (Fin n) (Fin n) L).det = 1 := by
+    rw [det_diagGL, ← Units.coe_prod, hprod, Units.val_one]
+  have hunit : (((diagGL n u : GL (Fin n) L) : Matrix (Fin n) (Fin n) L).map (· ^ q))ᵀ *
+      ((diagGL n u : GL (Fin n) L) : Matrix (Fin n) (Fin n) L) = 1 := by
+    rw [coe_diagGL, Matrix.diagonal_map (f := fun x : L => x ^ q) (zero_pow hq),
+      Matrix.diagonal_transpose, Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
+    congr 1
+    funext i
+    have := congrArg Units.val (hu i)
+    rw [Units.val_pow_eq_pow_val, Units.val_one] at this
+    rw [← pow_succ]
+    exact this
+  unfold StatedSU
+  exact Subgroup.subset_closure ⟨hdet, hunit⟩
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.WeakClosureThree.PSUThree

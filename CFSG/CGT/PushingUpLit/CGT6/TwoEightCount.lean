@@ -3,6 +3,7 @@ module
 public import Mathlib.FieldTheory.Finiteness
 public import CFSG.CGT.PushingUpLit.CGT6.TwoEightData
 public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -24,7 +25,7 @@ variable {F L : Type} [Field F] [AddCommGroup L] [Module F L] (D : Data F L)
     exact K.mul_mem hx hy
   neg_mem' := fun {x} hx => by
     show sigPerm D (-x) ∈ K
-    rw [neg_eq_of_add_eq_zero_right (add_self_L F x)]
+    rw [neg_eq_of_add_eq_zero_right (vec_add_self F x)]
     exact hx
 
 variable [CharP F 2]

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Harada75Iota
 public import CFSG.LocalAnalysis.OddStandard.Harada75Extra
 public import CFSG.LocalAnalysis.OddStandard.Harada75Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

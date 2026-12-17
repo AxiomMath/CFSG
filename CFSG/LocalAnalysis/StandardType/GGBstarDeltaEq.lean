@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBTransport
 public import CFSG.LocalAnalysis.LargeEvenClassification.LocalRank
 public import CFSG.LocalAnalysis.LargeEvenClassification.WeakCoreTwoSubgroups
 public import Mathlib.GroupTheory.Transfer
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -285,12 +286,12 @@ theorem bstar_eq_of_twoSub {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgro
     rcases hT₀2.card_eq_or_dvd with h1 | h2
     · exact absurd (Subgroup.eq_bot_of_card_eq T₀ h1) hT₀1
     · exact h2.trans (Subgroup.card_dvd_of_le hT₀K)
-  have hBsP : IsPGroup p Bs := TableB.isPGroup_of_isElemAbelian hBsE
+  have hBsP : IsPGroup p Bs := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hBsE
   obtain ⟨S₂, -, hS₂2, hS₂1, hBsS₂⟩ := exists_sylow_two_normalized hBsK hBsP hKcop
   have hS₂ne := hS₂1 h2K
   obtain ⟨e, he⟩ := hBsP.exists_card_eq
   have h1 := CFSG.LargeEvenClassification.Helpers.elementary_pRank_card hp.one_lt Bs hBsE he
-  have h2 := CFSG.LargeEvenClassification.Helpers.pRank_mono hp.one_lt hBsS₂
+  have h2 := GH74.Uniqueness.SU.SU1.pRank_mono hp.one_lt hBsS₂
   have h3 := CFSG.LargeEvenClassification.Helpers.pRank_le_twoLocalPRank hp.one_lt _
     (⟨S₂, hS₂ne, hS₂2, rfl⟩ : CFSG.Open.IsTwoLocal (normalizer (S₂ : Set G)))
   rw [h1] at h2

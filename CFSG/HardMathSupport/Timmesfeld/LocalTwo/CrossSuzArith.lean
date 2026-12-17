@@ -6,6 +6,8 @@ public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
 public import Mathlib.Tactic.NormNum.Pow
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -60,11 +62,6 @@ theorem gcd_dvd_two (hx : 1 ≤ x) (hm : Odd m) (N : ℕ) :
     Nat.gcd (x ^ m - 1) (x ^ N + 1) ∣ 2 :=
   two_dvd_of_pow_sub_one_of_pow_add_one hx hm (Nat.gcd_dvd_left _ _) (Nat.gcd_dvd_right _ _)
 
-theorem odd_pow_sub_one (hm : 0 < m) : Odd (2 ^ m - 1) := by
-  have h1 : 1 ≤ 2 ^ m := Nat.one_le_pow _ _ (by norm_num)
-  obtain ⟨k, hk⟩ : 2 ∣ 2 ^ m := dvd_pow_self 2 hm.ne'
-  exact Nat.odd_iff.2 (by omega)
-
 theorem not_dvd_pow_sub_one (hx : 2 ≤ x) (_hm : 0 < m) (hns : ¬ m ∣ s)
     (h : x ^ m - 1 ∣ x ^ s - 1) : False := by
   have hg : Nat.gcd (x ^ m - 1) (x ^ s - 1) = x ^ Nat.gcd m s - 1 :=
@@ -82,7 +79,7 @@ theorem not_dvd_suzuki_order {m s : ℕ} (hm : Odd m) (hns : ¬ m ∣ s) :
     ¬ (2 ^ m - 1 ∣ (2 ^ s) ^ 2 * ((2 ^ s) ^ 2 + 1) * (2 ^ s - 1)) := by
   intro h
   have hm0 : 0 < m := hm.pos
-  have hA := odd_pow_sub_one hm0
+  have hA := Timmesfeld.Orders.odd_two_pow_sub_one hm0
   have hc1 : Nat.Coprime (2 ^ m - 1) ((2 ^ s) ^ 2) :=
     Nat.Coprime.pow_right _ (coprime_pow_sub_one (by norm_num) hm0 s)
   rw [mul_assoc] at h

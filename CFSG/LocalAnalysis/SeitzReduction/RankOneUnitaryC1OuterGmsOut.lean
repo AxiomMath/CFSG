@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmsNorm
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -42,14 +46,14 @@ theorem relIndex_SU_S₂ : (U ⊔ T).relIndex (swapS₂ P U T) = 2 := by
   · refine Or.inl ⟨?_, hbS⟩
     have h1 := (hW.mem_or hb).resolve_left hbS
     rw [show b * s = (b * s⁻¹) * s ^ 2 by rw [sq]; group]
-    exact mul_mem h1 (mem_sup_right hs2)
+    exact mul_mem h1 (Subgroup.mem_sup_right hs2)
 
 theorem conj_of_not_mem {g : G} (hg : g ∈ swapS₂ P U T) (hgS : g ∉ U ⊔ T) :
     g * t * g⁻¹ * w⁻¹ ∈ U₁ ∧ g * w * g⁻¹ * t⁻¹ ∈ U₁ := by
   have hσ : g * s⁻¹ ∈ U ⊔ T := (hW.mem_or hg).resolve_left hgS
   have hcomm := hW.level.muOne_comm_mem_U₁ hW.step
-  have hwS : w ∈ U ⊔ T := mem_sup_right hW.w_mem
-  have htS : t ∈ U ⊔ T := mem_sup_right hW.t_mem
+  have hwS : w ∈ U ⊔ T := Subgroup.mem_sup_right hW.w_mem
+  have htS : t ∈ U ⊔ T := Subgroup.mem_sup_right hW.t_mem
   constructor
   · have e : g * t * g⁻¹ * w⁻¹ = (g * s⁻¹) * w * (g * s⁻¹)⁻¹ * w⁻¹ := by
       rw [← hW.conj_t]; group
@@ -85,7 +89,7 @@ theorem relIndex_U₁_mul : U₁.relIndex (U ⊔ T) * (2 ^ f) ^ 3 = Nat.card T :
   have hU₁T : U₁ ⊓ T = szT₁ L T :=
     le_antisymm (fun z hz => hL.muOne_mem_T₁_of_mem_T hS (mem_inf.mp hz).1 (mem_inf.mp hz).2)
       (le_inf hW.T₁_le_U₁ (szT₁_le_left L T))
-  have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (A := U₁) (B := T) hL.T_le
   have hSU : U ⊔ T = U₁ ⊔ T := by rw [hL.muOne_sup_eq hS, sup_comm]
   rw [hU₁T, hT₁card, hL.muOne_card_U₁ hS, ← hSU] at hprod
@@ -115,7 +119,7 @@ theorem card_inf_ge_of_not_mem {c : G} (hcT : ∀ τ ∈ T, c * τ * c⁻¹ ∈ 
     intro h hh
     obtain ⟨hhM, hhK⟩ := mem_inf.mp hh
     have hhx := hW.commute_of_mem_map (mem_inf.mp hhK).2
-    rcases outerStep_mem_or_mul_mem htt htN hhM with h1 | h1
+    rcases mem_or_mul_mem_of_mem_sup htt htN hhM with h1 | h1
     · exact h1
     · exfalso
       set x := c * t * c⁻¹ with hxdef
@@ -135,7 +139,7 @@ theorem card_inf_ge_of_not_mem {c : G} (hcT : ∀ τ ∈ T, c * τ * c⁻¹ ∈ 
       have h3 := hL.muOne_mem_T₁_of_mem_T hW.step h2 (mul_mem (inv_mem hW.t_mem) hW.w_mem)
       apply hW.w_not_mem
       rw [show w = t * (t⁻¹ * w) by group]
-      exact mul_mem (mem_sup_right (mem_zpowers t)) (mem_sup_left h3)
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers t)) (Subgroup.mem_sup_left h3)
   have hHcard : Nat.card H = Nat.card T := card_map_of_injective (MulAut.conj c).injective
   have e1 := relIndex_mul_card (H := U ⊔ T) (K := H)
   have r1 := Subgroup.relIndex_le_of_le_right hHS (by rw [hW.relIndex_SU_S₂]; norm_num)
@@ -151,7 +155,7 @@ theorem card_inf_ge_of_not_mem {c : G} (hcT : ∀ τ ∈ T, c * τ * c⁻¹ ∈ 
     Subgroup.card_le_of_le (le_inf hstep1 (inf_le_right.trans inf_le_right))
   have hU₁M : U₁ ≤ M := le_sup_left
   have hMS : M ≤ U ⊔ T :=
-    sup_le (hL.U₁_le.trans le_sup_left) (zpowers_le.mpr (mem_sup_right hW.t_mem))
+    sup_le (hL.U₁_le.trans le_sup_left) (zpowers_le.mpr (Subgroup.mem_sup_right hW.t_mem))
   have e3 := Subgroup.relIndex_mul_relIndex U₁ M (U ⊔ T) hU₁M hMS
   have hr2 : U₁.relIndex M = 2 := RankOne.Endings.relIndex_sup_zpowers_eq_two hL.t_not_mem htN htt
   rw [hr2] at e3
@@ -188,7 +192,7 @@ theorem false_of_conj_not_mem {c : G} (hcT : ∀ τ ∈ T, c * τ * c⁻¹ ∈ s
     rw [hxdef, show c * t * c⁻¹ * (c * t * c⁻¹) = c * (t * t) * c⁻¹ by group, htt, mul_one,
       mul_inv_cancel]
   have hVU₁ : V ≤ U₁ := le_sup_right.trans hL.sup_le_U₁
-  have hxU₁ : x ∉ U₁ := fun h' => hxS (mem_sup_left (hL.U₁_le h'))
+  have hxU₁ : x ∉ U₁ := fun h' => hxS (Subgroup.mem_sup_left (hL.U₁_le h'))
   have hN := hW.card_inf_ge_of_not_mem hcT hxS
   obtain ⟨c₁, hc₁T, hc₁⟩ := hL.norm_exists_conj hS hW.mu hW.w_mem hW.w_sq hW.w_not_mem
     hW.w_cent hW.isPGroup hW.le (mem_swapS₂.mp hxS₂).2 (mem_swapS₂.mp hxS₂).1 hxS
@@ -373,14 +377,14 @@ theorem false_of_conj_not_mem {c : G} (hcT : ∀ τ ∈ T, c * τ * c⁻¹ ∈ s
       exact he
   set E := szA₁ (szT₁ L T) ⊔ R with hEdef
   have hEcard : (2 ^ f) ^ 2 ≤ Nat.card E := by
-    have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := R) (B := szA₁ (szT₁ L T)) hAN
     rw [hRA, card_bot, mul_one, sup_comm, hA₁card] at h1
     rw [h1, sq]
     exact Nat.mul_le_mul_right _ hRcard
   have hEmem : ∀ e ∈ E, e ∈ U₁ ∧ e ^ 2 = 1 ∧ e * x = x * e := by
     intro e he
-    obtain ⟨a, ha, ρ, hρ, rfl⟩ := ncyc_exists_mul_of_mem_sup hAN he
+    obtain ⟨a, ha, ρ, hρ, rfl⟩ := gmh_exists_mul_of_mem_sup hAN he
     obtain ⟨r, rfl⟩ := hρ
     have haρ : Commute a (φ r) := hAR a ha (φ r) ⟨r, rfl⟩
     refine ⟨mul_mem (hW.T₁_le_U₁ (szA₁_le _ ha)) (hφU r), ?_, ?_⟩
@@ -408,12 +412,12 @@ theorem false_of_conj_not_mem {c : G} (hcT : ∀ τ ∈ T, c * τ * c⁻¹ ∈ s
   have hx2' : x ^ 2 = 1 := by rw [sq]; exact hxx
   have hBsq : ∀ b ∈ B, b ^ 2 = 1 := by
     intro b hb
-    obtain ⟨a, ha, e, he, rfl⟩ := ncyc_exists_mul_of_mem_sup (zpowers_le.mpr hxN) hb
+    obtain ⟨a, ha, e, he, rfl⟩ := gmh_exists_mul_of_mem_sup (zpowers_le.mpr hxN) hb
     have hae : a * e = e * a := by
       obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp ha
       exact (Commute.zpow_left (Commute.symm (hEmem e he).2.2) k).eq
     rw [Commute.mul_pow hae 2, (hEmem e he).2.1, mul_one]
-    rcases mem_zpowers_involution_eq_one_or_eq hx2' ha with h1 | h1
+    rcases mem_zpowers_of_sq hx2' ha with h1 | h1
     · rw [h1]; exact one_pow 2
     · rw [h1]; exact hx2'
   have hBC : B ≤ centralizer ({x} : Set G) := sup_le

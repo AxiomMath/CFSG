@@ -64,7 +64,7 @@ public theorem CFSG.lemma_4_5_c {R : Type*} [Group R] [Finite R] {p : ℕ} [Fact
     simpa [qA, ZA, q, QuotientGroup.ker_mk'] using (Subgroup.ker_subgroupMap (f := q) (H := A))
   have hZA_card : Nat.card ZA = p := by
     calc
-      Nat.card ZA = Nat.card Z := natCard_subgroupOf_eq _ _ hZ_le_A
+      Nat.card ZA = Nat.card Z := CFSG.rankThree_card_subgroupOf_eq _ _ hZ_le_A
       _ = p := hZcard
   have hA_card_expr : Nat.card A = Nat.card (A ⧸ qA.ker) * Nat.card qA.ker := by
     simpa using (Subgroup.card_eq_card_quotient_mul_card_subgroup (s := qA.ker))
@@ -99,7 +99,7 @@ public theorem CFSG.lemma_4_5_c {R : Type*} [Group R] [Finite R] {p : ℕ} [Fact
   let A2 : Subgroup Z2 := A.subgroupOf Z2
   have hA2_card : Nat.card A2 = p ^ 2 := by
     calc
-      Nat.card A2 = Nat.card A := natCard_subgroupOf_eq _ _ hA_le_Z2
+      Nat.card A2 = Nat.card A := CFSG.rankThree_card_subgroupOf_eq _ _ hA_le_Z2
       _ = p ^ 2 := hAcard
   have hA2_le_Ω : A2 ≤ Ω := by
     intro a ha

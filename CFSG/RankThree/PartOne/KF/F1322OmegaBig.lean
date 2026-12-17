@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.KF.F1322OmegaRep
 public import CFSG.RankThree.PartOne.KF.F1322OmegaRefl
 public import CFSG.RankThree.PartOne.KF.F1322OmegaIdx
 public import CFSG.RankThree.PartOne.KF.F1322OmegaInv
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -116,7 +117,7 @@ theorem big_false (hp : 11 ≤ p) {M : Matrix (Fin 3) (Fin 3) (ZMod p)} (hMt : M
     (hnorm : ∀ x ∈ omegaGL M, t * x * t⁻¹ ∈ omegaGL M) : False := by
   have hp5 : 5 ≤ p := by omega
   have hp2 : p ≠ 2 := by omega
-  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp2
+  have h2 : (2 : ZMod p) ≠ 0 := CFSG.two_ne_zero_of_ne_two hp2
   have hiso := refl_isometry hp5 hMt hdet hirr ht hnorm
   have htt : t * t = 1 := ht.sq
   obtain ⟨r, φ, hr, hφ, htm⟩ := ht

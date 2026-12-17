@@ -34,12 +34,6 @@ theorem isSubnormal_subgroupOf_of_le {B L K : Subgroup G} (hLK : L ≤ K)
     (h : (B.subgroupOf K).IsSubnormal) : (B.subgroupOf L).IsSubnormal :=
   (isSubnormal_subgroupOf_subgroupOf_iff (B := B) hLK).mp (h.subgroupOf)
 
-theorem isSubnormal_subgroupOf_trans {B L K : Subgroup G} (hBL : B ≤ L) (hLK : L ≤ K)
-    (hB : (B.subgroupOf L).IsSubnormal) (hL : (L.subgroupOf K).IsSubnormal) :
-    (B.subgroupOf K).IsSubnormal :=
-  Subgroup.IsSubnormal.trans (fun _ hz => hBL hz)
-    ((isSubnormal_subgroupOf_subgroupOf_iff (B := B) hLK).mpr hB) hL
-
 theorem isSubnormal_subgroupOf_conjugate {B K : Subgroup G} (x : G)
     (h : (B.subgroupOf K).IsSubnormal) :
     ((CFSG.conjugate B x).subgroupOf (CFSG.conjugate K x)).IsSubnormal := by
@@ -61,26 +55,6 @@ theorem isSubnormal_subgroupOf_conjugate {B K : Subgroup G} (x : G)
   · intro hg
     refine ⟨x * (g : G) * x⁻¹, hg, ?_⟩
     simp [mul_assoc]
-
-theorem conjugate_conjugate (A : Subgroup G) (x y : G) :
-    CFSG.conjugate (CFSG.conjugate A x) y = CFSG.conjugate A (x * y) := by
-  ext g
-  simp only [CFSG.conjugate, Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨_, ⟨a, ha, rfl⟩, rfl⟩
-    exact ⟨a, ha, by group⟩
-  · rintro ⟨a, ha, rfl⟩
-    exact ⟨x⁻¹ * a * x⁻¹⁻¹, ⟨a, ha, rfl⟩, by group⟩
-
-theorem conjugate_mono {A B : Subgroup G} (x : G) (h : A ≤ B) :
-    CFSG.conjugate A x ≤ CFSG.conjugate B x :=
-  Subgroup.map_mono h
-
-theorem conjugate_le_of_mem {B U : Subgroup G} {g : G} (hB : B ≤ U) (hg : g ∈ U) :
-    CFSG.conjugate B g ≤ U := by
-  rintro _ ⟨b, hb, rfl⟩
-  change g⁻¹ * b * g⁻¹⁻¹ ∈ U
-  exact U.mul_mem (U.mul_mem (U.inv_mem hg) (hB hb)) (U.inv_mem (U.inv_mem hg))
 
 theorem conjugate_subgroupOf {B U : Subgroup G} (u : U) :
     CFSG.conjugate (B.subgroupOf U) u = (CFSG.conjugate B u).subgroupOf U := by
@@ -122,7 +96,7 @@ theorem conjugate_pair_subnormality (A : Subgroup G)
       rw [CFSG.conjugate, Subgroup.map_sup]
       congr 1
       change CFSG.conjugate (CFSG.conjugate A (x * u * x⁻¹)) x = _
-      rw [conjugate_conjugate, conjugate_conjugate]
+      rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul]
       congr 1
       group
     rwa [hsup] at h1
@@ -135,7 +109,7 @@ theorem conjugate_pair_subnormality (A : Subgroup G)
       rwa [Subgroup.card_top] at h'
     refine ih (Nat.card U) hlt ((CFSG.conjugate A x).subgroupOf U) ?_ rfl
     intro u
-    have hBu : CFSG.conjugate (CFSG.conjugate A x) (u : G) ≤ U := conjugate_le_of_mem hle u.2
+    have hBu : CFSG.conjugate (CFSG.conjugate A x) (u : G) ≤ U := ASVolI.burnsideJ4_conjugate_le hle u.2
     have hsupU : (CFSG.conjugate A x).subgroupOf U ⊔
         CFSG.conjugate ((CFSG.conjugate A x).subgroupOf U) u =
         (CFSG.conjugate A x ⊔ CFSG.conjugate (CFSG.conjugate A x) u).subgroupOf U := by
@@ -156,7 +130,7 @@ theorem conjugate_pair_subnormality (A : Subgroup G)
       exact hproper U hU.1 x hle)
     (fun U _ B hB g hg => by
       obtain ⟨⟨x, rfl⟩, hle⟩ := hB
-      exact ⟨⟨x * g, conjugate_conjugate A x g⟩, conjugate_le_of_mem hle hg⟩)
+      exact ⟨⟨x * g, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul A x g⟩, ASVolI.burnsideJ4_conjugate_le hle hg⟩)
     (fun U _ V _ B hB hBU => ⟨hB.1, hBU⟩)
     (by
       intro U hU V hV

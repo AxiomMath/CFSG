@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.GL3TwoFixedModelCases
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTILinear
 public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleOddCenterFourGroup
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -14,14 +19,10 @@ open CFSG.ComponentClassification.CatalogueBHigherLinearAction (slConjugation)
 
 section Binary
 
-theorem zmod_two_eq_zero_or_one (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
 theorem det_eq_one_of_GL_two {m : Type*} [Fintype m] [DecidableEq m] (g : GL m (ZMod 2)) :
     (g : Matrix m m (ZMod 2)).det = 1 := by
   have h := Matrix.isUnits_det_units g
-  rcases zmod_two_eq_zero_or_one (g : Matrix m m (ZMod 2)).det with h0 | h1
+  rcases zmod2_cases (g : Matrix m m (ZMod 2)).det with h0 | h1
   · rw [h0] at h
     exact absurd h not_isUnit_zero
   · exact h1
@@ -32,7 +33,7 @@ abbrev binaryHom : ZMod 2 →+* K :=
   ZMod.castHom (dvd_refl 2) K
 
 theorem binaryHom_apply_of_two (x : ZMod 2) : binaryHom (ZMod 2) x = x := by
-  rcases zmod_two_eq_zero_or_one x with rfl | rfl <;> simp
+  rcases zmod2_cases x with rfl | rfl <;> simp
 
 @[expose] def binarySL (m : ℕ) : GL (Fin m) (ZMod 2) →* SpecialLinearGroup (Fin m) K where
   toFun g := ⟨(g : Matrix (Fin m) (Fin m) (ZMod 2)).map (binaryHom K), by
@@ -71,7 +72,7 @@ theorem binaryEmbed_injective : Function.Injective (binaryEmbed K (rfl : 3 = 3))
   have h00 := congrFun (congrFun hc' 0) 0
   rw [Matrix.map_apply, scalar_apply, diagonal_apply_eq] at h00
   have hc1 : (c : K) = 1 := by
-    rcases zmod_two_eq_zero_or_one ((g : Matrix (Fin 3) (Fin 3) (ZMod 2)) 0 0) with h | h
+    rcases zmod2_cases ((g : Matrix (Fin 3) (Fin 3) (ZMod 2)) 0 0) with h | h
     · rw [h, map_zero] at h00
       exact absurd h00.symm c.ne_zero
     · rw [h, map_one] at h00
@@ -103,7 +104,7 @@ theorem binaryEmbed_mem_autFixed (σ : K ≃+* K) (g : GL (Fin 3) (ZMod 2)) :
     (g : Matrix (Fin 3) (Fin 3) (ZMod 2)).map (binaryHom K)
   ext i j
   rw [Matrix.map_apply, Matrix.map_apply]
-  rcases zmod_two_eq_zero_or_one ((g : Matrix (Fin 3) (Fin 3) (ZMod 2)) i j) with h | h <;>
+  rcases zmod2_cases ((g : Matrix (Fin 3) (Fin 3) (ZMod 2)) i j) with h | h <;>
     rw [h] <;> simp
 
 omit [CharP K 2] in
@@ -240,7 +241,7 @@ theorem exists_binary_form (ω : MulAut (GL (Fin 3) (ZMod 2))) :
   obtain ⟨-, hform⟩ := automorphism_generation (K := ZMod 2) (n := 3) le_rfl
   obtain ⟨U, φ, v, hv, hω'⟩ := hform ((j₂.symm.trans ω).trans j₂)
   have hφ : φ = 1 := RingEquiv.ext fun x => by
-    rcases zmod_two_eq_zero_or_one x with rfl | rfl <;> simp
+    rcases zmod2_cases x with rfl | rfl <;> simp
   rw [hφ, map_one, mul_one] at hω'
   refine ⟨U, v, hv, fun g => ?_⟩
   have h1 : binaryEmbed (ZMod 2) (rfl : 3 = 3) (ω g) =
@@ -264,7 +265,7 @@ theorem commute_binary_form (U : GL (Fin 3) (ZMod 2)) (v : ℕ) (σ : K ≃+* K)
       GeneralLinearGroup.map (binaryHom K) U := by
     ext i j
     rw [GeneralLinearGroup.map_apply, GeneralLinearGroup.map_apply]
-    rcases zmod_two_eq_zero_or_one ((U : Matrix (Fin 3) (Fin 3) (ZMod 2)) i j) with h | h <;>
+    rcases zmod2_cases ((U : Matrix (Fin 3) (Fin 3) (ZMod 2)) i j) with h | h <;>
       rw [h] <;> simp
   have hc : Commute (conjAut 3 K (GeneralLinearGroup.map (binaryHom K) U)) (fieldAut 3 K σ) := by
     have h := hfc σ (GeneralLinearGroup.map (binaryHom K) U)
@@ -321,34 +322,15 @@ theorem card_projectiveSL_three_four {K : Type*} [Field K] (hK : Nat.card K = 4)
 
 theorem ordProj_two_20160 : ordProj[2] 20160 = 64 := by
   rw [show (20160 : ℕ) = 2 ^ 6 * 315 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+    add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   norm_num
 
 variable {P : Type*} [Group P]
 
-theorem conj_comm_aut (α : MulAut P) (p : P) :
-    α * MulAut.conj p = MulAut.conj (α p) * α := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-
-theorem conj_injective_of_center_eq_bot (hZ : center P = ⊥) :
-    Function.Injective (MulAut.conj : P →* MulAut P) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hxZ : x ∈ center P := by
-    rw [mem_center_iff]
-    intro y
-    have h := congrArg (fun φ : MulAut P => φ y) hx
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h
-    calc y * x = x * y * x⁻¹ * x := by rw [h]
-      _ = x * y := by group
-  rw [hZ, mem_bot] at hxZ
-  exact hxZ
-
 theorem conj_mem_centralizer_iff (hconj : Function.Injective (MulAut.conj : P →* MulAut P))
     (α : MulAut P) (p : P) : MulAut.conj p ∈ centralizer {α} ↔ p ∈ autFixed α := by
-  rw [mem_centralizer_singleton_iff, commute_iff_eq, mem_autFixed, conj_comm_aut]
+  rw [mem_centralizer_singleton_iff, commute_iff_eq, mem_autFixed, aut_mul_conj]
   constructor
   · intro h
     exact (hconj (mul_right_cancel h)).symm
@@ -406,7 +388,7 @@ theorem not_mem_inner_of_normal_simple_fixed {n f : ℕ} (hn : 3 ≤ n) (hf : 1 
     (hS : S ≤ autFixed α) (hSn : (S.subgroupOf (autFixed α)).Normal) [IsSimpleGroup S]
     (hSnab : ∃ a b : S, a * b ≠ b * a) : α ∉ inner (projectiveSL n K) := by
   rintro ⟨x, rfl⟩
-  have hconj := conj_injective_of_center_eq_bot hZ
+  have hconj := conj_injective_of_center_bot hZ
   have hx2 : x ^ 2 = 1 := hconj (by rw [map_pow, hα2, map_one])
   have hx1 : x ≠ 1 := by
     rintro rfl
@@ -430,7 +412,7 @@ theorem not_mem_inner_of_normal_simple_fixed {n f : ℕ} (hn : 3 ≤ n) (hf : 1 
     set e := subgroupOfEquivOfLe hS
     exact ⟨e.symm a, e.symm b, fun h => hab (e.symm.injective (by rw [map_mul, map_mul, h]))⟩
   exact CFSG.ComponentClassification.OutcomeLocal.even_linear_involution_centralizers_component_free
-    hf (by omega) hK x hox _ ⟨isQuasisimple_of_isSimpleGroup hBnab, hSn.isSubnormal⟩
+    hf (by omega) hK x hox _ ⟨RankThreeTheoremC.zja_isQuasisimple_of_simple hBnab, hSn.isSubnormal⟩
 
 theorem even_projective_linear_involution_normal_GL3_two_fixed_model_selector {n f : ℕ}
     (hn : 2 ≤ n) (hf : 1 ≤ f) {K : Type} [Field K] (hK : Nat.card K = 2 ^ f) {D : Type}
@@ -498,8 +480,8 @@ theorem even_projective_linear_involution_normal_GL3_two_fixed_model_selector {n
   have hPnab : ∃ x y : projectiveSL n K, x * y ≠ y * x := by
     obtain ⟨a, b, hab⟩ := hS'nab
     exact ⟨a, b, fun h => hab (Subtype.ext h)⟩
-  have hZ : center (projectiveSL n K) = ⊥ := center_eq_bot_of_isSimpleGroup hPnab
-  have hconj := conj_injective_of_center_eq_bot hZ
+  have hZ : center (projectiveSL n K) = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hPnab
+  have hconj := conj_injective_of_center_bot hZ
   have hout : α' ∉ inner (projectiveSL n K) :=
     not_mem_inner_of_normal_simple_fixed hn3 hf hK hα'2 hα'1 hZ hS'fix hS'n hS'nab
   obtain ⟨hTF, hTn⟩ := conj_map_le_and_normal hconj hS'fix hS'n

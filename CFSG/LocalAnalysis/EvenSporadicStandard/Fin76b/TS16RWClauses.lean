@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RWLab2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RL2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RWCls3
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RWDel
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -138,7 +139,7 @@ theorem no_class4 {y m' : M} (hy2 : y * y = 1)
   have hΦy : h.ctx.Phi y = (h.ctx.Phi m') * repPg 4 * (h.ctx.Phi m')⁻¹ := by
     rw [← hΦ, map_mul, map_mul, map_inv]
     group
-  rw [hΦy, card_centralizer_conj, card_cent (4 : Fin 9)] at hdvd2
+  rw [hΦy, natCard_centralizer_conj, card_cent (4 : Fin 9)] at hdvd2
   revert hdvd2
   decide +kernel
 
@@ -261,7 +262,7 @@ theorem clauses : ∃ Q' P : Subgroup M, IsPGroup 2 Q' ∧ ¬ 2 ∣ Q'.index ∧
         exact absurd hδj (by decide)
       obtain ⟨R, hR2, hRc, hRcard⟩ := exists_two_subgroup_cent Φ hsurj h.oddN ht2 ht1 htc hker
         hη2 (k := 10) (by
-          rw [hjc, card_centralizer_conj, card_cent j]
+          rw [hjc, natCard_centralizer_conj, card_cent j]
           exact two_pow_dvd_centTab j hj4.1 hj4.2.1 hj4.2.2)
       exact ⟨R, hR2, hRc, by rw [hRcard]; norm_num⟩
   · intro y hyQ hy2 hyP hcard

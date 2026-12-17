@@ -123,14 +123,9 @@ theorem phiL_injective :
   rw [Subgroup.mem_bot]
   exact eq_one_of_phiL hg
 
-theorem card_J :
-    Nat.card J = 460815505920 := by
-  rw [← Nat.card_congr onEquivJ.toEquiv, Nat.card_congr onEquivPv.toEquiv, ← onM_sup_M1,
-    card_joint]
-
 theorem card_Pl :
     Nat.card Pl = 460815505920 := by
-  rw [← range_phiL, ← card_J]
+  rw [← range_phiL, ← CFSG.Sporadic.ON.card_J]
   exact (Nat.card_congr (MonoidHom.ofInjective phiL_injective).toEquiv).symm
 
 instance pl_pretransitive :

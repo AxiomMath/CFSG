@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.Frob4PNormalCore
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.Borel
 public import CFSG.LocalAnalysis.RankThreeUC.TheoremDClauseCCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,26 +14,6 @@ open CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem frob4P_sylow_conj {p : ℕ} [Fact p.Prime] {P K R : Subgroup G}
-    (hP : IsSylowOf p P K) (hRK : R ≤ K) (hR : IsPGroup p R) :
-    ∃ k ∈ K, ∀ g ∈ R, k * g * k⁻¹ ∈ P := by
-  obtain ⟨S, hRS⟩ := (hR.comap_subtype (K := K)).exists_le_sylow
-  obtain ⟨k, hkK, hconj⟩ := hP.exists_mem_conj
-    (show IsSylowOf p ((S : Subgroup K).map K.subtype) K from ⟨S, rfl⟩)
-  refine ⟨k⁻¹, K.inv_mem hkK, fun g hg => ?_⟩
-  have hgS : (⟨g, hRK hg⟩ : K) ∈ (S : Subgroup K) := hRS (Subgroup.mem_subgroupOf.mpr hg)
-  have hgmap : g ∈ (S : Subgroup K).map K.subtype := ⟨⟨g, hRK hg⟩, hgS, rfl⟩
-  have h := (hconj g).mp hgmap
-  simpa using h
-
-omit [Finite G] in
-private theorem frob4P_exists_isSylowOf_ge_of_le {p : ℕ} [Fact p.Prime] {Q K : Subgroup G}
-    (hQK : Q ≤ K) (hQ : IsPGroup p Q) : ∃ P : Subgroup G, IsSylowOf p P K ∧ Q ≤ P := by
-  have hQ' : IsPGroup p (Q.subgroupOf K) := hQ.comap_subtype
-  obtain ⟨T, hT⟩ := hQ'.exists_le_sylow
-  refine ⟨(T : Subgroup K).map K.subtype, ⟨T, rfl⟩, fun x hx => ?_⟩
-  exact ⟨⟨x, hQK hx⟩, hT (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
 
 theorem frob4P_not_commute_conj {p : ℕ} [Fact p.Prime] {M : Subgroup G} {x d q x₁ : G}
     (hxM : x ∈ M) (hxp : orderOf x = p) (hdM : d ∈ M)
@@ -103,10 +84,10 @@ theorem frob4P_not_commute_conj {p : ℕ} [Fact p.Prime] {M : Subgroup G} {x d q
     refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr hx₁) ?_
     rw [Nat.card_zpowers, Nat.card_zpowers, hx₁ord, hxp]
   have hcent : d ∈ centralizer ((zpowers x₁ : Subgroup G) : Set G) := by
-    rw [centralizer_zpowers_eq]
+    rw [centralizer_zpowers']
     exact Subgroup.mem_centralizer_singleton_iff.mpr hcomm
   rw [hzpx] at hcent
-  rw [centralizer_zpowers_eq] at hcent
+  rw [centralizer_zpowers'] at hcent
   exact hdc hcent
 
 theorem frob4P_exists_mem_conj_le {p : ℕ} [Fact p.Prime] {M P U R : Subgroup G}
@@ -182,7 +163,7 @@ theorem frob4P_isSylowOf_centralizer [Fact p.Prime] (hG : FrobGlobal G) (hl : Fr
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact Subgroup.mem_centralizer_iff.mp hdL u hu.2
   have hUp : IsPGroup p (frU P x) := P.isPGroup.to_inf_left
-  obtain ⟨P', hP'syl, hUP'⟩ := frob4P_exists_isSylowOf_ge_of_le hUleCd hUp
+  obtain ⟨P', hP'syl, hUP'⟩ := GH74.Uniqueness.stage2_exists_isSylowOf_ge hUleCd hUp
   have hP'p : IsPGroup p P' := hP'syl.isPGroup
   have hP'C : P' ≤ centralizer ({d} : Set G) := hP'syl.le
   have hP'abel : IsMulCommutative P' := hpGroup P' hP'p

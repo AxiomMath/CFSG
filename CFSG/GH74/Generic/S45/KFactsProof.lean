@@ -10,16 +10,12 @@ namespace CFSG.GH74.Generic.S45
 
 open CFSG CFSG.Blueprint CFSG.GH74.Generic
 
-theorem reeTitsModel_of_lieModel {K : Type} [Group K] {f : ℕ}
-    (h : LieModel K .twistedG2 0 3 f) : ReeTitsModel K .twistedG2 3 f :=
-  (CFSG.Blueprint.LieModel.reeTitsModel h (by decide)).2
-
 theorem b_S45_KFacts :
     B_S45_KFacts := by
   intro K _ _ h
   rcases h with h | ⟨f, hf⟩
   · exact kBase_of_isSporadic_J1 h
-  · exact kBase_of_reeModel (reeTitsModel_of_lieModel hf)
+  · exact kBase_of_reeModel (BProg.B1.reeTitsModel_of_lieModel_twistedG2 hf)
 
 theorem s_shapeCase_S4_of_pumpup
     (hP : B_S45_pumpup) : S_shapeCaseMaxNT @ShapeS4 :=

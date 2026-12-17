@@ -11,36 +11,6 @@ namespace CFSG.StandardType
 open CFSG.LieType.Universal CFSG.LieType.RootSystem CFSG.LieType.Steinberg
   CFSG.LieType.CurtisTits
 
-private theorem conj_mem_ggTorus_of_actsAs {K : Type*} [Group K] {D : UniversalRootDatum K}
-    {h m : K} {w : (coxeterMatrix D.isFiniteType).Group} (hh : h ∈ ggTorus D)
-    (hm : ActsAs D m w) : m * h * m⁻¹ ∈ ggTorus D := by
-  refine Subgroup.mem_iInf.mpr fun δ => Subgroup.mem_iInf.mpr fun hδ => ?_
-  have hδ' : weylAction D.isFiniteType w⁻¹ δ ∈ D.roots := weylAction_mem_roots _ _ hδ
-  have hN : h ∈ Subgroup.normalizer (D.rootGroup (weylAction D.isFiniteType w⁻¹ δ) : Set K) :=
-    Subgroup.mem_iInf.mp (Subgroup.mem_iInf.mp hh _) hδ'
-  rw [mem_normalizer_iff_map_conj, mul_assoc, map_conj_mul, map_conj_mul, hm.inv δ hδ,
-    mem_normalizer_iff_map_conj.mp hN, hm _ hδ', weylAction_apply_inv_apply]
-
-private theorem torusElt_mem_ggTorus {K : Type*} [Group K] {D : UniversalRootDatum K}
-    {F : Type*} [Field F] {x : (Fin D.rank → ℤ) → F → K}
-    {C : (Fin D.rank → ℤ) → (Fin D.rank → ℤ) → ℕ × ℕ → ℤ}
-    {O : CommOrder (CFSG.LieType.Steinberg.RootSystem.ofCartan D.isFiniteType D.divisible)}
-    (hE : ChevalleyExtras D F x C O) (j : Fin D.rank) (s : Fˣ) :
-    PsiDiag.torusElt x j s ∈ ggTorus D := by
-  refine Subgroup.mem_iInf.mpr fun δ => Subgroup.mem_iInf.mpr fun hδ => ?_
-  have hpar := (hE.param δ hδ).1
-  have hc := PsiDiag.torusElt_conj hE j s hδ
-  refine Subgroup.mem_normalizer_iff.mpr fun g => ⟨fun hg => ?_, fun hg => ?_⟩
-  · obtain ⟨c, rfl⟩ := (hpar g).mp hg
-    rw [hc c]
-    exact (hpar _).mpr ⟨_, rfl⟩
-  · obtain ⟨c, hcg⟩ := (hpar _).mp hg
-    have e : g = (PsiDiag.torusElt x j s)⁻¹ * x δ c * PsiDiag.torusElt x j s := by
-      rw [hcg]
-      group
-    rw [e, PsiDiag.inv_conj_of_conj hc c]
-    exact (hpar _).mpr ⟨_, rfl⟩
-
 theorem ggStdPos_transitive_of_chevalleyExtras {K : Type*} [Group K] {D : UniversalRootDatum K}
     {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K} {F : Type*} [Field F] [Finite F]
     [CharP F 2] {x : (Fin D.rank → ℤ) → F → K}
@@ -56,10 +26,10 @@ theorem ggStdPos_transitive_of_chevalleyExtras {K : Type*} [Group K] {D : Univer
   · rw [hdiv] at hj
     exact absurd hj (Set.notMem_empty j)
   have hγ : weylAction D.isFiniteType w (Pi.single j 1) ∈ D.roots :=
-    weylAction_mem_roots _ w (single_mem_roots j)
+    weylAction_mem_roots _ w (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem j)
   have hm := actsAs_nrep hct w
   set m := nrep hct w
-  have hpar := hE.param (Pi.single j 1) (single_mem_roots j)
+  have hpar := hE.param (Pi.single j 1) (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem j)
   have hx0 : x (Pi.single j 1) 0 = 1 := by
     have h := hpar.2.1 0 0
     rw [add_zero] at h
@@ -84,8 +54,8 @@ theorem ggStdPos_transitive_of_chevalleyExtras {K : Type*} [Group K] {D : Univer
   set s : Fˣ := Units.mk0 r hr0
   have hs : PsiDiag.torusElt x j s * x (Pi.single j 1) a * (PsiDiag.torusElt x j s)⁻¹ =
       x (Pi.single j 1) b := by
-    rw [PsiDiag.torusElt_conj hE j s (single_mem_roots j), coroot_single,
-      D.isFiniteType.apply_self j]
+    rw [PsiDiag.torusElt_conj hE j s (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem j), coroot_single,
+      D.isFiniteType.isGeneralizedCartan.diag j]
     congr 1
     show ((s ^ (2 : ℤ) : Fˣ) : F) * a = b
     rw [zpow_two, Units.val_mul, Units.val_mk0, ← hr, div_mul_cancel₀ b ha0]

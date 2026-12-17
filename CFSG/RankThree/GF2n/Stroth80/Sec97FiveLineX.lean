@@ -171,7 +171,7 @@ theorem ulineX_data (h34 : Stroth34Statement) (h311a : Stroth311aStatement)
   have : CharP K 2 := chK
   obtain ⟨⟨hQX, hXR, hQY, hYR, hXY, hXYQ, hcomm⟩, -, -⟩ := hsplit
   have ht : t ∈ LB M Q B := hs.toSec5.mem
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
   have hmem := uline_mem_iff ψ φ hψ hnorm hXR hZV hBV u hBiff hH hA hw₀ hu
   have hUV : Uline Z B X ≤ Vt M (LB M Q B) B Z t := fun x hx => ((hmem x).mp hx).1
@@ -521,7 +521,7 @@ private theorem mem_ulineX_of_fix_left (h34 : Stroth34Statement) (h311a : Stroth
     v ∈ Uline Z B X := by
   classical
   have ht : t ∈ LB M Q B := hs.toSec5.mem
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
   obtain ⟨A, hAne, hAa, hAM⟩ :=
     left_fixed_A h34 h311a hc hs hsplit h4 hψ hnorm hBiff hker hb hu hYeq hv hfix
@@ -712,7 +712,7 @@ private theorem mem_ulineX_of_fix_right (h34 : Stroth34Statement) (h311a : Strot
     v ∈ Uline Z B X := by
   classical
   have ht : t ∈ LB M Q B := hs.toSec5.mem
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hBV : B ≤ Vt M (LB M Q B) B Z t := hc.B_le_Vt ht
   obtain ⟨A, hAne, hAb, htrans⟩ :=
     right_fixed_A h34 h311a hc hs hsplit h4 hψ hnorm hBiff hker ha hu hYeq hv hfix

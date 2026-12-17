@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBasic
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBPrimeJoinJoins
 public import CFSG.GroupTheory.ConjugatePairSubnormality
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public noncomputable section
 
@@ -10,20 +11,6 @@ namespace CFSG.ComponentClassification.Burgoyne.C
 
 open CFSG Subgroup CFSG.ComponentClassification.TBLit
 open scoped commutatorElement MatrixGroups
-
-theorem le_derivedSeries_of_commutator_eq {G : Type*} [Group G] {L : Subgroup G}
-    (hL : ⁅L, L⁆ = L) (n : ℕ) : L ≤ Subgroup.derivedSeries G n := by
-  induction n with
-  | zero => exact le_top
-  | succ n ih =>
-    rw [Subgroup.derivedSeries_succ]
-    calc L = ⁅L, L⁆ := hL.symm
-      _ ≤ ⁅Subgroup.derivedSeries G n, Subgroup.derivedSeries G n⁆ := commutator_mono ih ih
-
-theorem eq_bot_of_commutator_eq {G : Type*} [Group G] [hG : Group.IsSolvable G]
-    {L : Subgroup G} (hL : ⁅L, L⁆ = L) : L = ⊥ := by
-  obtain ⟨n, hn⟩ := hG.solvable
-  exact eq_bot_iff.2 ((le_derivedSeries_of_commutator_eq hL n).trans hn.le)
 
 section Socle
 
@@ -125,7 +112,7 @@ theorem eq_of_le_of_isQuasisimple [Finite G] {H L N : Subgroup G} (hLN : L ≤ N
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hLN' := isPComponent_subgroupOf_of_le hLN hNH hL
   have hsub := ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 L N hLN).1 hLN').1
-  rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hN hsub with h | h
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hN hsub with h | h
   · refine le_antisymm hLN fun x hx => ?_
     have : (⟨x, hx⟩ : N) ∈ L.subgroupOf N := h ▸ mem_top _
     exact this
@@ -200,14 +187,6 @@ section OddCore
 
 variable {R : Type*} [Group R] [Finite R]
 
-theorem not_mem_pPrimeCore_of_orderOf {a : R} (ha : orderOf a = 2) : a ∉ pPrimeCore 2 R := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro hmem
-  have hdvd : orderOf (⟨a, hmem⟩ : pPrimeCore 2 R) ∣ Nat.card (pPrimeCore 2 R) :=
-    orderOf_dvd_natCard _
-  rw [Subgroup.orderOf_mk, ha] at hdvd
-  exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).1 pPrimeCore_coprime_card hdvd
-
 theorem eq_of_involutions {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
     (e : R ⧸ pPrimeCore 2 R ≃* SL(2, F)) {a b : R} (ha : orderOf a = 2) (hb : orderOf b = 2)
     (hab : a * b = b * a) : a = b := by
@@ -217,7 +196,7 @@ theorem eq_of_involutions {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
     rcases eq_one_or_eq_neg_one h2 (e (QuotientGroup.mk z))
       (by rw [← map_mul, ← QuotientGroup.mk_mul, hz2, QuotientGroup.mk_one, map_one]) with h | h
     · exfalso
-      apply not_mem_pPrimeCore_of_orderOf hz
+      apply FooteLit.not_mem_pPrimeCore_two_of_orderOf hz
       have : (QuotientGroup.mk z : R ⧸ pPrimeCore 2 R) = 1 := e.injective (by rw [h, map_one])
       exact (QuotientGroup.eq_one_iff z).1 this
     · exact h
@@ -239,7 +218,7 @@ theorem eq_of_involutions {F : Type*} [Field F] (h2 : (2 : F) ≠ 0)
       apply hne
       calc a = a * (a * b) := by rw [h1, mul_one]
         _ = b := by rw [← mul_assoc, ha2, one_mul]
-  exact not_mem_pPrimeCore_of_orderOf hord hmem
+  exact FooteLit.not_mem_pPrimeCore_two_of_orderOf hord hmem
 
 end OddCore
 

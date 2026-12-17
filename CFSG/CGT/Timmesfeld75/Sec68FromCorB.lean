@@ -15,16 +15,12 @@ open scoped commutatorElement
   (∃ f : ℕ, LieModel Y .G2 0 2 f) ∨ LieModel Y .PSU 3 3 1 ∨
     (∃ f : ℕ, LieModel Y .trialityD4 0 2 f) ∨ NativeSporadic.IsSporadic Y .J2
 
-theorem statedClassicalModel_of_lieModel_of_ne_zero {Y : Type} [Group Y] {t : StatedLieTag}
-    {n p f : ℕ} (hn : n ≠ 0) (h : LieModel Y t n p f) : StatedClassicalModel Y t n p f :=
-  CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero hn h
-
 theorem listGroup_or_exceptional_of_corBList {Y : Type} [Group Y]
     (h : LargeExtraspecial.S8.CorBList Y) : ListGroup Y ∨ CorBExceptional Y := by
   rcases h with ⟨f, h⟩ | ⟨f, h⟩ | ⟨f, h⟩ | ⟨f, h⟩ | ⟨f, h⟩ | h | ⟨f, h⟩ | h | h
-  · have hm := statedClassicalModel_of_lieModel_of_ne_zero (by norm_num) h
+  · have hm := LieModel.statedClassicalModel_of_ne_zero (by norm_num) h
     exact Or.inl (Or.inl ⟨2, f, le_rfl, hm.1.2.1, hm⟩)
-  · have hm := statedClassicalModel_of_lieModel_of_ne_zero (by norm_num) h
+  · have hm := LieModel.statedClassicalModel_of_ne_zero (by norm_num) h
     refine Or.inl (Or.inr (Or.inl ⟨f, ?_, hm⟩))
     obtain ⟨-, hf1, -, hne⟩ := hm.1
     by_contra hf2
@@ -32,7 +28,7 @@ theorem listGroup_or_exceptional_of_corBList {Y : Type} [Group Y]
     exact hne (by simp [hf])
   · obtain ⟨-, a, ha, K, -, -, hf, -, -⟩ := lieModel_twistedB2_iff.1 h
     refine Or.inl (Or.inr (Or.inr (Or.inl ⟨f, ⟨a, by omega⟩, by omega, h⟩)))
-  · have hm := statedClassicalModel_of_lieModel_of_ne_zero (by norm_num) h
+  · have hm := LieModel.statedClassicalModel_of_ne_zero (by norm_num) h
     exact Or.inl (Or.inl ⟨3, f, by norm_num, hm.1.2.1, hm⟩)
   · exact Or.inr (Or.inl ⟨f, h⟩)
   · exact Or.inr (Or.inr (Or.inl h))
@@ -64,7 +60,7 @@ theorem sec68CorB_of (h57 : Step57) (hCorB : LargeExtraspecial.S8.TimmesfeldCorB
   obtain ⟨⟨d, hdL⟩, hd1'⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hP.nontriv
   have hd1 : d ≠ 1 := fun h => hd1' (Subtype.ext h)
   have hdT : d ∈ T := normIn_le T T₁ hdL
-  have hdd : d * d = 1 := elemAbelian_mul_self hTab hdT
+  have hdd : d * d = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hTab hdT
   have hord : orderOf d = 2 := orderOf_eq_prime (by simpa [pow_two] using hdd) hd1
   have hdD : d ∈ classD T := mem_classD_of_mem hdT hd1
   have hDcl : ∀ g : G, g ∈ classD T ↔ IsConj d g := by
@@ -88,11 +84,11 @@ theorem sec68CorB_of (h57 : Step57) (hCorB : LargeExtraspecial.S8.TimmesfeldCorB
     rw [hS]
     exact hcl d hdL hd1
   have hL₁N : normIn T₁ T ≤ Subgroup.normalizer (T : Set G) := fun x hx => (mem_normIn.1 hx).2
-  have hT2 : IsPGroup 2 T := isPGroup_two_of_isElemAbelian hTab
+  have hT2 : IsPGroup 2 T := Quasithin.G92.isPGroup_two_of_elem hTab
   have hL₁2 : IsPGroup 2 (normIn T₁ T) := by
     obtain ⟨x, hx⟩ := hP.conj
     have hT₁ab : IsElemAbelian 2 T₁ := hx ▸ isElemAbelian_conjSubgroup hTab x
-    exact (isPGroup_two_of_isElemAbelian hT₁ab).to_le (normIn_le T₁ T)
+    exact (Quasithin.G92.isPGroup_two_of_elem hT₁ab).to_le (normIn_le T₁ T)
   have hK2 : IsPGroup 2 ↥(Subgroup.closure (LargeExtraspecial.S8.conjCent d)) := by
     rw [hK]
     exact IsPGroup.to_sup_of_normal_left' hT2 hL₁2 hL₁N
@@ -162,7 +158,7 @@ theorem sec68CorB_of (h57 : Step57) (hCorB : LargeExtraspecial.S8.TimmesfeldCorB
         intro g
         have hg : g ∈ N := hNtop ▸ Subgroup.mem_top g
         exact congrArg Subtype.val (Subgroup.mem_center_iff.1 hz ⟨g, hg⟩)
-      rw [center_eq_bot_of_simple_nonabelian G hnonab] at hzc
+      rw [RankThree.PartTwo.Sec4.Census.Karpilovsky.Proving.center_eq_bot_of_simple_nonabelian G hnonab] at hzc
       exact Subtype.ext (Subgroup.mem_bot.1 hzc)
     let eN : ↥N ≃* G := (MulEquiv.subgroupCongr hNtop).trans Subgroup.topEquiv
     let eQ : ↥N ⧸ Subgroup.center ↥N ≃* ↥N :=

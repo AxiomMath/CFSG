@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.GoldschmidtQ8SqE9Sub
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,24 +13,12 @@ open QuaternionGroup Subgroup
 
 variable {G : Type*} [Group G] {A B : Subgroup G}
 
-theorem exists_pow_two_eq_of_odd {g : G} (h : Odd (orderOf g)) : ∃ k : ℕ, (g ^ 2) ^ k = g := by
-  obtain ⟨r, hr⟩ := h
-  refine ⟨r + 1, ?_⟩
-  have h1 : g ^ orderOf g = 1 := pow_orderOf_eq_one g
-  rw [← pow_mul, show 2 * (r + 1) = orderOf g + 1 by omega, pow_succ, h1, one_mul]
-
-theorem commute_of_sq_commute {g m : G} (h : Odd (orderOf g)) (hc : (g ^ 2) * m = m * g ^ 2) :
-    g * m = m * g := by
-  obtain ⟨k, hk⟩ := exists_pow_two_eq_of_odd h
-  rw [← hk]
-  exact ((Commute.pow_left (show Commute (g ^ 2) m from hc) k).eq)
-
 theorem commute_of_inv_or {g : G} (h : Odd (orderOf g)) {X : Subgroup G}
     (hax : ∀ m ∈ X, g * m * g⁻¹ = m ∨ g * m * g⁻¹ = m⁻¹) : ∀ m ∈ X, g * m = m * g := by
   intro m hm
   rcases hax m hm with h1 | h1
   · rwa [mul_inv_eq_iff_eq_mul] at h1
-  · apply commute_of_sq_commute h
+  · apply GroupTheory.commute_of_sq_commute h
     have h2 : g * m = m⁻¹ * g := by rwa [mul_inv_eq_iff_eq_mul] at h1
     have h3 : g * m⁻¹ = m * g := by
       have : g * m⁻¹ * g⁻¹ = m := by
@@ -39,21 +30,6 @@ theorem commute_of_inv_or {g : G} (h : Odd (orderOf g)) {X : Subgroup G}
       _ = (g * m⁻¹) * g := by group
       _ = (m * g) * g := by rw [h3]
       _ = m * g ^ 2 := by rw [pow_two, mul_assoc]
-
-theorem mem_normalizer_of_map_eq {g : G} {X : Subgroup G}
-    (hX : X.map (MulAut.conj g).toMonoidHom = X) : g ∈ normalizer (X : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have : (MulAut.conj g).toMonoidHom x ∈ X.map (MulAut.conj g).toMonoidHom := ⟨x, hx, rfl⟩
-    rw [hX] at this
-    simpa using this
-  · intro hx
-    rw [← hX] at hx
-    obtain ⟨a, ha, hax⟩ := hx
-    have : a = x := (MulAut.conj g).injective (by simpa using hax)
-    exact this ▸ ha
 
 namespace Cfg
 
@@ -81,7 +57,7 @@ theorem mem_normalizers_of_odd (h : Cfg A B) {g : G}
     (hg : ∀ q ∈ A ⊔ B, g * q * g⁻¹ ∈ A ⊔ B) (hodd : Odd (orderOf g)) :
     g ∈ normalizer (A : Set G) ∧ g ∈ normalizer (B : Set G) := by
   rcases h.map_conj_cases hg with ⟨hA, hB⟩ | ⟨hA, hB⟩
-  · exact ⟨mem_normalizer_of_map_eq hA, mem_normalizer_of_map_eq hB⟩
+  · exact ⟨linodd_mem_normalizer_of_map_eq hA, linodd_mem_normalizer_of_map_eq hB⟩
   · exfalso
     have hg2 : ∀ a ∈ A, g ^ 2 * a * (g ^ 2)⁻¹ ∈ A := by
       intro a ha
@@ -103,7 +79,7 @@ theorem mem_normalizers_of_odd (h : Cfg A B) {g : G}
           rw [pow_succ, mul_inv_rev]; group
         rw [this]
         exact ih _ (hg2 a ha)
-    obtain ⟨k, hk⟩ := exists_pow_two_eq_of_odd hodd
+    obtain ⟨k, hk⟩ := ClassicalInvolution.Q3.Sec13.U34.exists_pow_sq_eq hodd
     have hgA : ∀ a ∈ A, g * a * g⁻¹ ∈ A := by
       intro a ha
       have := hT k a ha

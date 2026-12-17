@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S34FFlat
 import CFSG.Quasithin.MS93.S34EAB
 import CFSG.Quasithin.MS93.S33LamW
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -25,7 +26,7 @@ theorem qv_inf_centralizer_critR_le_flat_base (h : PUHyp M T L) (hU : IsSL3U M T
   have hET := (S34E.pre_zm_le_not_le h hcμ hμβ).1
   obtain ⟨e, heE, g₀, hg₀, hmv⟩ := S34E.exists_crit_mat_sl h hcard ha hβ hβker hβα hcμ hμβ
   have hRM : ⁅Uq M T L, S33.pre h.le (ZM _ μ)⁆ ≤ M :=
-    S33.commutator_le_of_le (Uq_le h.L_le) (S33.pre_le h.le _)
+    commutator_le_M (Uq_le h.L_le) (S33.pre_le h.le _)
   rintro x ⟨hxT, hxC⟩
   rw [puAmalgam.qv_baseB, imM_of_le h.le le_rfl] at hxT
   obtain ⟨t, -, rfl⟩ := hxT

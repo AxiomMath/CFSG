@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.S3.Lemma34
 public import CFSG.LocalAnalysis.GLTheoremA.S4S.Common
 public import CFSG.LocalAnalysis.GLTheoremA.S6.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -32,44 +34,6 @@ theorem le_of_subnormal_comm_eq {K H J S : Subgroup G} (hKH : IsSubnormal K H) (
     have h1 : s * j * s⁻¹ ∈ K := by simpa [Subgroup.mem_subgroupOf] using hn
     rw [commutatorElement_def]
     exact K.mul_mem h1 (K.inv_mem hjK)
-
-omit [Finite G] in
-theorem le_normalizer_closureIn (I H : Subgroup G) :
-    H ≤ Subgroup.normalizer (closureIn I H : Set G) := by
-  intro h hh
-  rw [mem_normalizer_iff_gLBConj_eq, closureIn_eq_iSup_gLBConj I H]
-  have hsup : GLBConj h (⨆ g ∈ H, GLBConj g I) = ⨆ g ∈ H, GLBConj h (GLBConj g I) := by
-    unfold GLBConj
-    simp only [Subgroup.map_iSup]
-  rw [hsup]
-  apply le_antisymm
-  · refine iSup₂_le fun g hg => ?_
-    rw [gLBConj_gLBConj]
-    exact le_biSup (fun g => GLBConj g I) (H.mul_mem hg hh)
-  · refine iSup₂_le fun g hg => ?_
-    have e : GLBConj g I = GLBConj h (GLBConj (g * h⁻¹) I) := by
-      rw [gLBConj_gLBConj, inv_mul_cancel_right]
-    rw [e]
-    exact le_biSup (fun g' => GLBConj h (GLBConj g' I)) (H.mul_mem hg (H.inv_mem hh))
-
-omit [Finite G] in
-theorem le_normalizer_glaPLayer (p : ℕ) (X : Subgroup G) :
-    X ≤ Subgroup.normalizer (GLAPLayer p X : Set G) := by
-  have key : ∀ g ∈ X, GLBConj g (GLAPLayer p X) ≤ GLAPLayer p X := by
-    intro g hg
-    have hX : GLBConj g X = X := mem_normalizer_iff_gLBConj_eq.1 (Subgroup.le_normalizer hg)
-    unfold GLBConj
-    rw [Subgroup.map_le_iff_le_comap]
-    refine sSup_le fun L hL => ?_
-    rw [← Subgroup.map_le_iff_le_comap]
-    have h1 := glaPComponent_gLBConj hL g
-    rw [hX] at h1
-    exact le_sSup h1
-  intro g hg
-  rw [mem_normalizer_iff_gLBConj_eq]
-  refine le_antisymm (key g hg) ?_
-  have h2 := gLBConj_mono (g := g) (key g⁻¹ (X.inv_mem hg))
-  rwa [gLBConj_gLBConj_inv] at h2
 
 theorem exists_family_gen (hp : p.Prime) (hI : Input18_3_4) {X D J : Subgroup G}
     (hX : CFSG.Open.IsKGroup ↥X) (hDX : D ≤ X) (hDel : IsElemAbelian p D)
@@ -104,7 +68,7 @@ theorem exists_family (hp : p.Prime) (hI : Input18_3_4) {A D J : Subgroup G}
   have hDX : D ≤ Subgroup.centralizer (A : Set G) := fun d hd => by
     rw [Subgroup.mem_centralizer_iff]
     intro e he
-    exact isElemAbelian_commute hDel (hAD he) hd
+    exact RankThreeUC.S15.tiPair_comm hDel (hAD he) hd
   have hJ' : GLAPComponent p (Subgroup.centralizer (A : Set G) ⊓
       Subgroup.centralizer (D : Set G)) J := by
     have : Subgroup.centralizer (A : Set G) ⊓ Subgroup.centralizer (D : Set G) =
@@ -123,16 +87,16 @@ theorem layerClosure_isSubnormal (_hp : p.Prime) {A J : Subgroup G} {𝒞 : Set 
   have hKL : layerClosure p A J ≤ GLAPLayer p X := by
     rw [← hsup]
     exact iSup₂_le fun C hC => le_sSup (hcomp C hC)
-  have hLX : GLAPLayer p X ≤ X := i183_glaPLayer_le p X
+  have hLX : GLAPLayer p X ≤ X := HardMathSupport.Solomon.LocalBalance.Lemma210Ns.K1a_layer_le p X
   have hKeq : layerClosure p A J = closureIn J (GLAPLayer p X) :=
     (closureIn_eq_iSup_gLBConj J (GLAPLayer p X)).symm
   have hKn : GLAPLayer p X ≤ Subgroup.normalizer (layerClosure p A J : Set G) := by
     rw [hKeq]
-    exact le_normalizer_closureIn J (GLAPLayer p X)
+    exact le_normalizer_closureIn_S4S J (GLAPLayer p X)
   have h1 : ((layerClosure p A J).subgroupOf (GLAPLayer p X)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hKL).2 hKn
   have h2 : ((GLAPLayer p X).subgroupOf X).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hLX).2 (le_normalizer_glaPLayer p X)
+    (Subgroup.normal_subgroupOf_iff_le_normalizer hLX).2 (Sec7.le_normalizer_glaPLayer p X)
   exact IsSubnormal.step hKL h1 (IsSubnormal.step hLX h2 (IsSubnormal.refl X))
 
 theorem layerClosure_facts (hp : p.Prime) (hI : Input18_3_4) {A D J : Subgroup G}
@@ -155,14 +119,14 @@ theorem x_mem_D {B : Subgroup G} {x : G} {L D J : Subgroup G} (hT : InT p B x L)
     intro j hj
     have := Subgroup.mem_centralizer_iff.1 (hJx hj) x (Set.mem_singleton x)
     exact this.symm
-  exact (hD.2.1.2.2 x hxB).1 (centMod_of_mem_centralizer hxJ)
+  exact (hD.2.1.2.2 x hxB).1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer hxJ)
 
 theorem J_comp_centralizer (hp : p.Prime) {B : Subgroup G} {x : G} {L D J : Subgroup G}
     (hT : InT p B x L) (hD : InD p B x L D J) :
     GLAPComponent p (Subgroup.centralizer (D : Set G)) J := by
   have hxD := x_mem_D hT hD
   have hLx : GLAPComponent p (Subgroup.centralizer ({x} : Set G)) L := hT.2.2.2.1
-  have hsn := isSubnormal_inf hLx.2.1 (Subgroup.centralizer (D : Set G))
+  have hsn := IsSubnormal.inf hLx.2.1 (Subgroup.centralizer (D : Set G))
   have heq : Subgroup.centralizer ({x} : Set G) ⊓ Subgroup.centralizer (D : Set G) =
       Subgroup.centralizer (D : Set G) :=
     inf_eq_right.2 (Subgroup.centralizer_le (Set.singleton_subset_iff.2 hxD))
@@ -179,12 +143,12 @@ theorem cover_layer (hp : p.Prime) {X J N : Subgroup G} (hJ : GLAPComponent p X 
   obtain ⟨hcore, ⟨e⟩⟩ := cover_facts hp hHJ hsup
   have hJq := isQuasisimple_pQuot_of_glaPComponent hp hJ
   have hHq : CFSG.Open.IsQuasisimple (PQuot p H) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e.symm hJq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm hJq
   obtain ⟨-, -, hbar⟩ := glaPLayer_of_isQuasisimple hHq
   have h1 : GLAPLayer p H ⊔ GLAPPrimeCoreOf p H = H :=
-    sup_glaPPrimeCoreOf_eq_of_barX_eq_top (i183_glaPLayer_le p H) hbar
+    sup_glaPPrimeCoreOf_eq_of_barX_eq_top (HardMathSupport.Solomon.LocalBalance.Lemma210Ns.K1a_layer_le p H) hbar
   have hOH : GLAPPrimeCoreOf p H ≤ GLAPPrimeCoreOf p J := hcore ▸ inf_le_right
-  refine le_antisymm (sup_le ((i183_glaPLayer_le p H).trans hHJ) (Subgroup.map_subtype_le _)) ?_
+  refine le_antisymm (sup_le ((HardMathSupport.Solomon.LocalBalance.Lemma210Ns.K1a_layer_le p H).trans hHJ) (Subgroup.map_subtype_le _)) ?_
   calc J = H ⊔ GLAPPrimeCoreOf p J := hsup.symm
     _ = (GLAPLayer p H ⊔ GLAPPrimeCoreOf p H) ⊔ GLAPPrimeCoreOf p J := by rw [h1]
     _ ≤ GLAPLayer p H ⊔ GLAPPrimeCoreOf p J := sup_le (sup_le le_sup_left (hOH.trans le_sup_right)) le_sup_right
@@ -219,7 +183,7 @@ theorem not_isPGroup_two_of_cover (hp : p.Prime) {X J J₀ : Subgroup G} (hJ : G
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hQ2 : IsPGroup 2 (PQuot p J) := IsPGroup.of_surjective h2 f hfs
   have : Group.IsNilpotent (PQuot p J) := hQ2.isNilpotent
-  have : Nontrivial (PQuot p J) := isQuasisimple_nontrivial hq
+  have : Nontrivial (PQuot p J) := ComponentClassification.Quasisimple.nontrivial hq
   exact (Group.IsSolvable.commutator_lt_top_of_nontrivial (PQuot p J)).ne hq.1
 
 theorem partA (hc : S6Ctx G p) {B : Subgroup G} {x : G} {L D J N : Subgroup G}
@@ -232,7 +196,7 @@ theorem partA (hc : S6Ctx G p) {B : Subgroup G} {x : G} {L D J N : Subgroup G}
   have hp := hc.prime
   have hp2 := hc.odd
   have hDB : D ≤ B := hD.1.1
-  have hDel : IsElemAbelian p D := isElemAbelian_mono hT.1.1 hDB
+  have hDel : IsElemAbelian p D := MovingAround.l1110_isElemAbelian_of_le hT.1.1 hDB
   have hJ : GLAPComponent p (L ⊓ Subgroup.centralizer (D : Set G)) J := hD.2.1.1
   have hJL : J ≤ L ⊓ Subgroup.centralizer (D : Set G) := hJ.1
   have hD1 : D ≠ ⊥ := by
@@ -241,7 +205,7 @@ theorem partA (hc : S6Ctx G p) {B : Subgroup G} {x : G} {L D J N : Subgroup G}
     rw [h, Subgroup.card_bot] at h1
     have : 1 < p ^ 2 := Nat.one_lt_pow (by norm_num) hp.one_lt
     omega
-  have hJ₀le : GLAPLayer p (J ⊓ N) ≤ J ⊓ N := i183_glaPLayer_le p _
+  have hJ₀le : GLAPLayer p (J ⊓ N) ≤ J ⊓ N := HardMathSupport.Solomon.LocalBalance.Lemma210Ns.K1a_layer_le p _
   have hJ₀J : GLAPLayer p (J ⊓ N) ≤ J := hJ₀le.trans inf_le_left
   have hJ₀cov := cover_layer hp hJ hcov
   have hnot2 := not_isPGroup_two_of_cover hp hJ hJ₀J hJ₀cov
@@ -268,7 +232,7 @@ theorem partA (hc : S6Ctx G p) {B : Subgroup G} {x : G} {L D J N : Subgroup G}
     IsPGroup.to_le (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 N) inf_le_left
   have hSR : (⁅J₀, R⁆ : Subgroup G) ≤ R := by
     rw [Subgroup.commutator_comm]
-    exact commutator_le_left_of_normalizes hJ₀R
+    exact commutator_le_left_of_le_normalizer hJ₀R
   have hcop : Nat.Coprime p (Nat.card R) := by
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hR2
     rw [hn]
@@ -276,7 +240,7 @@ theorem partA (hc : S6Ctx G p) {B : Subgroup G} {x : G} {L D J N : Subgroup G}
   have hres := layer_isOPrimeResidual hp (J ⊓ N)
   have key : (⁅⁅R, J₀⁆, J₀⁆ : Subgroup G) = ⁅R, J₀⁆ := i321UsedAt_holds p hp R J₀ hcop hJ₀R hres
   refine ⟨A, J₀, ⁅J₀, R⁆, hAD, hAidx, hJ₀J, hJ₀cov, hR2.to_le hSR, hne,
-    hSR.trans inf_le_right, le_normalizer_commutator Subgroup.le_normalizer hJ₀R, ?_⟩
+    hSR.trans inf_le_right, le_normalizer_commutator_of Subgroup.le_normalizer hJ₀R, ?_⟩
   rw [Subgroup.commutator_comm J₀ R]
   exact le_of_eq key.symm
 

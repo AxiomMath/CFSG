@@ -285,7 +285,7 @@ theorem y7n_card_le_sq (h : Wr7 t Q V) {m : ℕ}
     have h1 : conjSub t (E ⊓ conjSub t V) ≤ conjSub t (conjSub t V) :=
       Subgroup.map_mono (f := (MulAut.conj t).toMonoidHom) inf_le_right
     have hconj : conjSub t (E ⊓ conjSub t V) ≤ V := by
-      rwa [conjSub_conjSub_of_sq h.t_sq V] at h1
+      rwa [conjSub_self_conjSub_of_sq_one h.t_sq V] at h1
     have hEA : IsElemAbelian 2 (conjSub t (E ⊓ conjSub t V)) :=
       (hE.mono inf_le_left).map (MulAut.conj t).toMonoidHom
     have := hm _ hconj hEA
@@ -301,7 +301,7 @@ theorem y7n_card_le_sq (h : Wr7 t Q V) {m : ℕ}
         (Subgroup.map_subtype_le (H := conjSub t V) _)
     have hconj : conjSub t (((h.proj2.comp (Subgroup.inclusion hEQ)).range).map
         (conjSub t V).subtype) ≤ V := by
-      rwa [conjSub_conjSub_of_sq h.t_sq V] at h1
+      rwa [conjSub_self_conjSub_of_sq_one h.t_sq V] at h1
     exact hm _ hconj (isElemAbelian_conj_range_proj2 h hEQ hE)
   refine ⟨?_, ?_⟩
   · rw [hE1]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.OddF4CosetDescent
 public import CFSG.RankThree.PartOne.KE.SigmaUntwisted2
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public noncomputable section
 
@@ -22,14 +23,14 @@ theorem exists_frobenius_pow_eq' {K : Type} [Field K] [Finite K] {ℓ f : ℕ} (
     (by rw [hz]; exact Subgroup.mem_top τ))
   have hτ : τ = σ ^ (k % f) := by rw [← hk, ← hord, pow_mod_orderOf]
   exact ⟨k % f, Nat.mod_lt _ (by omega), fun x => by
-    rw [hτ, ringAut_pow_apply_of_frobenius hσ]⟩
+    rw [hτ, pow_apply_eq_pow_of_frobenius hσ]⟩
 
 theorem entrywise_baseChange_comm {τ : Tag} {K L : Type} [Field K] [Field L]
     [Algebra K L] (σ : K →+* K) (ς : L →+* L)
     (hσς : ∀ c, ς (algebraMap K L c) = algebraMap K L (σ c)) (g : ModGL τ K) :
     Units.map (entrywiseHom ς) (baseChangeGL (algebraMap K L) g) =
       baseChangeGL (algebraMap K L) (Units.map (entrywiseHom σ) g) := by
-  rw [units_map_entrywiseHom_eq_baseChangeGL, units_map_entrywiseHom_eq_baseChangeGL,
+  rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
     baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL]
   congr 2
   exact RingHom.ext hσς
@@ -67,7 +68,7 @@ theorem phi6_normal_form_L {K : Type} [Field K] [Finite K] {ℓ f : ℕ} [Fact �
     exact congrArg (· ^ (ε : ℕ)) (baseChangeGL_diagramMap _ TwistTag.E6)
   simp only [adjEmb_apply]
   rw [h1]
-  simp only [map_mul, map_inv, baseChangeGL_rootDiagUnit, hQ, mul_inv_rev,
+  simp only [map_mul, map_inv, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, hQ, mul_inv_rev,
     entrywise_baseChange_comm σ.toRingHom (iterateFrobenius L ℓ j) hς, diagL, mul_assoc]
 
 end CFSG.RankThree.PartOne.KE6

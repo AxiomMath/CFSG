@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.SDCore
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.L33.Fritz.SDData
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.LocalAnalysis.ComponentClassification.HSFLitL2Model
 
 public section
 
@@ -12,37 +13,7 @@ open CFSG Subgroup Equiv CFSG.ComponentClassification.UnbalancedLayer
 open CFSG.ComponentClassification.HSFLit
 open CFSG.OddStandard.SmallF3.L33.KD.SD
 
-theorem mem_R8_of_bits : ∀ u : (ZMod 8)ˣ, ∀ b : ZMod 8, dbit8 b = 0 → fbit8 u = 0 →
-    aff8 u b ∈ R8 := by decide
-
-theorem mul_k8_mem_R8 : ∀ u : (ZMod 8)ˣ, ∀ b : ZMod 8, dbit8 b = 0 → fbit8 u = 1 →
-    aff8 u b * k8 ∈ R8 := by decide
-
-theorem d8_k8 : d8 * k8 * d8⁻¹ = z8 * k8 := by decide
-
-theorem d8_sq : d8 ^ 2 = 1 := by decide
-
-theorem dbit8_eq : ∀ b : ZMod 8, dbit8 b = 0 ∨ dbit8 b = 1 := by decide
-
-theorem fbit8_eq (u : ZMod 8) : fbit8 u = 0 ∨ fbit8 u = 1 := by
-  unfold fbit8
-  split_ifs <;> simp
-
-theorem refl_of_mem_R8 {σ : Perm (ZMod 8)} (hσ : σ ∈ R8) (h2 : σ ^ 2 = 1) (h1 : σ ≠ 1)
-    (hz : σ ≠ z8) : ∃ e : ZMod 8, dbit8 e = 0 ∧ σ = aff8 (-1) e := by
-  obtain ⟨u, c, hu, rfl⟩ := hσ
-  rcases hu with rfl | rfl
-  · exfalso
-    revert h2 h1 hz
-    revert c
-    decide
-  · exact ⟨2 * c, by revert c; decide, rfl⟩
-
 variable {X : Type} [Group X] {t : X} {L : Subgroup X} {A : SDData t L}
-
-theorem ψX_mem_H8 {g : X} (hg : g ∈ A.T) : ψX A g ∈ H8 := by
-  rw [ψX_of_mem hg]
-  exact A.ψ_mem_H8 _
 
 variable (C : A.CaseKD)
 
@@ -81,7 +52,7 @@ theorem commute_k {r : X} (hr : r ∈ A.R) : C.k * r = r * C.k := by
     refine Subgroup.mem_inf.mpr ⟨(ψX_eq_one_iff (mul_mem (mul_mem (mul_mem C.k_mem hr.1)
       (inv_mem C.k_mem)) (inv_mem hr.1))).mp ?_,
       mul_mem (conj_mem_L (A := A) (k_mem_C C) (A.R_le_L hr)) (inv_mem (A.R_le_L hr))⟩
-    rw [ψX_comm C.k_mem hr.1, ψX_k C, k8_comm_of_mem_R8 (ψX_mem_R8 hr)]
+    rw [ψX_comm C.k_mem hr.1, ψX_k C, L2K.k8_comm_of_mem_R8 (ψX_mem_R8 hr)]
     group
   rw [A.K_inf_L, mem_bot] at hc
   calc C.k * r = C.k * r * C.k⁻¹ * r⁻¹ * (r * C.k) := by group
@@ -103,13 +74,13 @@ theorem exists_eq_of_mem_T {h : X} (hh : h ∈ A.T) {u : (ZMod 8)ˣ} {b : ZMod 8
     · refine ⟨r, hr, 1, by norm_num, ?_⟩
       calc g = r * (r⁻¹ * g) := by group
         _ = r * t ^ 1 := by rw [h1, pow_one]
-  rcases fbit8_eq u with hu | hu
-  · obtain ⟨r, hr, a, ha, rfl⟩ := hR hh (hψ ▸ mem_R8_of_bits u b hb hu)
+  rcases L2KD.fbit8_eq u with hu | hu
+  · obtain ⟨r, hr, a, ha, rfl⟩ := hR hh (hψ ▸ L2KD.mem_R8_of_bits u b hb hu)
     exact ⟨r, hr, a, 0, ha, by norm_num, by rw [pow_zero, mul_one], fun h => by
       rw [hu] at h; exact absurd h (by decide)⟩
   · have hψk : ψX A (h * C.k) ∈ R8 := by
       rw [ψX_mul hh C.k_mem, hψ, ψX_k C]
-      exact mul_k8_mem_R8 u b hb hu
+      exact L2KD.mul_k8_mem_R8 u b hb hu
     obtain ⟨r, hr, a, ha, hhk⟩ := hR (mul_mem hh C.k_mem) hψk
     refine ⟨r, hr, a, 1, ha, by norm_num, ?_, fun _ => rfl⟩
     calc h = h * C.k * C.k⁻¹ := by group

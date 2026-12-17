@@ -78,7 +78,7 @@ theorem exists_unitaryLift_of_frame (hS : NegLangTwo S) {ν : ℕ} (hν : 3 ≤ 
         (F' X : Matrix (Fin ν) (Fin ν) L) = Matrix.scalar (Fin ν) (μ ^ 2)⁻¹ := by
   obtain ⟨hq, -, hρ⟩ := hS
   have : CharP L 2 :=
-    CFSG.StandardType.LangRat.charP_two_of_langSetup_q_eq_two_pow S (f := 1) (by rw [hq, pow_one])
+    LangRat.orbitTwo_charP_two S (f := 1) (by rw [hq, pow_one])
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨σQ, hσQ⟩ := exists_ringEquiv_frob (L := L) 2 1
   have hσc : ∀ c, σQ c = c ^ 2 := fun c => by
@@ -108,7 +108,7 @@ theorem exists_unitaryLift_of_frame (hS : NegLangTwo S) {ν : ℕ} (hν : 3 ≤ 
     have hU : (stdUnitary σQ.toRingHom X : Matrix (Fin ν) (Fin ν) L) =
         Matrix.scalar (Fin ν) (μ ^ 2)⁻¹ := by
       rw [coe_stdUnitary, hX, CFSG.RankThree.Classical2.scalar_map, RingEquiv.toRingHom_eq_coe,
-        RingEquiv.coe_toRingHom, hσc, hinv, Matrix.scalar_apply, Matrix.diagonal_transpose]
+        RingHom.coe_coe, hσc, hinv, Matrix.scalar_apply, Matrix.diagonal_transpose]
     exact CFSG.RankThree.Classical2.coe_conj_eq_scalar B⁻¹ _ hU
 
 end Lift

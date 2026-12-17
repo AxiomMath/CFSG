@@ -10,6 +10,8 @@ public import CFSG.GH74.GLS.IVK.Lifted.FAutBasic
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpE4Two
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -137,23 +139,6 @@ theorem barOf_map_conj {K : Subgroup G} {c : G} (hc : c ∈ Cen z) :
     rw [← map_inv, ← map_mul, ← map_mul]
     rfl
 
-omit [Finite G] in
-theorem mem_normalizer_of_map_conj_eq {K : Subgroup G} {c : G}
-    (h : K.map (MulAut.conj c).toMonoidHom = K) : c ∈ normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [← h]
-    exact ⟨y, hy, rfl⟩
-  · intro hy
-    rw [← h] at hy
-    obtain ⟨k, hk, hky⟩ := hy
-    have : k = y := by
-      have := congrArg (fun t => c⁻¹ * t * c) hky
-      simpa [MulAut.conj_apply, mul_assoc] using this
-    rwa [this] at hk
-
 theorem mem_normalizer_of_toBar_mem {K : Subgroup G} (hK : IsPCompIn 2 (Cen z) K) {c : G}
     (hc : c ∈ Cen z)
     (hn : toBar z ⟨c, hc⟩ ∈
@@ -164,7 +149,7 @@ theorem mem_normalizer_of_toBar_mem {K : Subgroup G} (hK : IsPCompIn 2 (Cen z) K
     rwa [map_conj_cen_eq hc] at this
   have himg : barOf z (K.map (MulAut.conj c).toMonoidHom) = barOf z K := by
     rw [barOf_map_conj hc]
-    exact map_conj_eq_of_mem_normalizer hn
+    exact map_conj_eq_self hn
   obtain ⟨hKC, hK2⟩ := TwoThin.isPCompIn_two_iff.mp hK
   obtain ⟨hK₂C, hK₂2⟩ := TwoThin.isPCompIn_two_iff.mp hK₂
   have hEq := OddKernelTwoComponents.lift_unique (TwoThin.barMk ↥(Cen z)) TwoThin.barMk_surjective
@@ -175,13 +160,6 @@ theorem mem_normalizer_of_toBar_mem {K : Subgroup G} (hK : IsPCompIn 2 (Cen z) K
   have h := Subgroup.subgroupOf_inj.mp hEq
   rw [inf_eq_left.mpr hK₂C, inf_eq_left.mpr hKC] at h
   exact mem_normalizer_of_map_conj_eq h
-
-omit [Finite G] in
-theorem inducedQuotAut_mk_aux (K : Subgroup G) (N : Subgroup ↥K) [N.Characteristic]
-    (x : normalizer (K : Set G)) (k : ↥K) :
-    inducedQuotAut K N x (QuotientGroup.mk k) =
-      QuotientGroup.mk ⟨(x : G) * k * (x : G)⁻¹, (mem_normalizer_iff.1 x.2 k).1 k.2⟩ :=
-  rfl
 
 theorem congr_inducedQuotAut {K : Subgroup G} (hK : IsPCompIn 2 (Cen z) K) {u : G}
     (hu : u ∈ Cen z) (hx : u ∈ normalizer (K : Set G))
@@ -194,7 +172,7 @@ theorem congr_inducedQuotAut {K : Subgroup G} (hK : IsPCompIn 2 (Cen z) K) {u : 
   obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective q
   rw [MulAut.congr_apply]
   simp only [MulEquiv.trans_apply, MulEquiv.symm_apply_apply]
-  rw [inducedQuotAut_mk_aux, hatEquivBarOf_mk, hatEquivBarOf_mk]
+  rw [C3.Layer1.Back.inducedQuotAut_mk, hatEquivBarOf_mk, hatEquivBarOf_mk]
   show (phiK' hK.1 _ : CentralizerBar z) = toBar z ⟨u, hu⟩ * (phiK' hK.1 k : CentralizerBar z) *
     (toBar z ⟨u, hu⟩)⁻¹
   rw [phiK'_apply, phiK'_apply, ← map_inv, ← map_mul, ← map_mul]
@@ -210,7 +188,7 @@ theorem isKGroupNative_bar {k : Kind} {S : Subgroup G} (ctx : Stage2Ctx G z k S)
   have hz : orderOf z = 2 := ctx.central.1
   have hC : IsKGroupNative ↥(Cen z) :=
     ctx.std.kps.isKGroupNative_of_ne_top
-      (centralizer_involution_ne_top ctx.std.kps.1 ctx.std.kps.2.1 hz)
+      (barC_proper ctx.std.kps.1 ctx.std.kps.2.1 hz)
   exact SectionRank.IsKGroupCat.quotient hC _
 
 omit [Finite G] in
@@ -252,7 +230,7 @@ theorem not_fixedCond_actOnK {k : Kind} {S : Subgroup G} (ctx : Stage2Ctx G z k 
       (by rw [Subgroup.orderOf_coe]; exact hy2))
   have hrK : CFSG.pRank 2 ↥K = 1 :=
     pRank_two_eq_one_of_odd_cover (phiK' hK.1) (phiK'_surjective hK.1)
-      (by rw [phiK'_ker hK]; exact TwoThin.odd_card_pPrimeCore _) hLeven hinv'
+      (by rw [phiK'_ker hK]; exact EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore _) hLeven hinv'
   have hQr : CFSG.pRank 2 (↥K ⧸ pPrimeCore 2 ↥K) = 1 :=
     pRank_two_eq_one_of_odd_cover Φ.toMonoidHom Φ.surjective
       (by rw [(MonoidHom.ker_eq_bot_iff _).mpr Φ.injective, Subgroup.card_bot]; exact odd_one)

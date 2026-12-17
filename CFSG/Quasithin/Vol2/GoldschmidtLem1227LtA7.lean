@@ -2,6 +2,12 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtLem1227LtA7Norm
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListAlt7
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -49,7 +55,7 @@ theorem classify_B
   have hcardM : Nat.card ↥(B ⊔ T7) =
       [8, 24, 24, 24, 24, 24, 72, 120, 168, 168, 360, 2520].getD i 0 := by
     rw [← card_map_subtype, hMi]
-    exact card_Z hi
+    exact H23P4.card_lat_a7 hi
   interval_cases i
   · exact absurd (isSolvable_of_card_two_three (a := 3) (b := 0) (by rw [hcardM]; decide)) hMns
   · exact absurd (isSolvable_of_card_two_three (a := 3) (b := 1) (by rw [hcardM]; decide)) hMns
@@ -60,13 +66,13 @@ theorem classify_B
   · exact absurd (isSolvable_of_card_two_three (a := 3) (b := 2) (by rw [hcardM]; decide)) hMns
   ·
     left
-    have := alt5_simple
+    have := isSimpleGroup_alt5
     have hle : rng5 ≤ B ⊔ T7 := by
       intro k hk
       obtain ⟨h4, h5⟩ := (mem_rng5 k).mp hk
       exact (mem_of_map_eq hMi k).mpr
         ((mem_Z7 (Equiv.Perm.mem_alternatingGroup.mp k.2)).mpr ⟨Or.inl h4, Or.inr h5⟩)
-    have hperf5 : ⁅rng5, rng5⁆ = rng5 := perfect_of_equiv_simple alt5_nonabelian rng5Equiv
+    have hperf5 : ⁅rng5, rng5⁆ = rng5 := perfect_of_equiv_simple RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian rng5Equiv
     have hBr : B ≤ rng5 :=
       (le_perfectCore_of_perfect hBM hperf).trans
         ((perfectCore_le_commutator (B ⊔ T7)).trans (commutator_le_rng5 hMi))
@@ -78,7 +84,7 @@ theorem classify_B
       ((B ⊔ T7).equivMapOfInjective A7s.subtype A7s.subtype_injective).trans
         ((MulEquiv.subgroupCongr hMi).trans z8Equiv.symm)
     have : IsSimpleGroup ↥(B ⊔ T7) := by
-      have := slThree_isSimple
+      have := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
       exact e.isSimpleGroup
     have hBeq : B = B ⊔ T7 := eq_of_normal_simple hBM hMN hbot
     exact ⟨8, Or.inl rfl, by rw [hBeq]; exact hMi⟩
@@ -88,7 +94,7 @@ theorem classify_B
       ((B ⊔ T7).equivMapOfInjective A7s.subtype A7s.subtype_injective).trans
         ((MulEquiv.subgroupCongr hMi).trans z9Equiv.symm)
     have : IsSimpleGroup ↥(B ⊔ T7) := by
-      have := slThree_isSimple
+      have := ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two
       exact e.isSimpleGroup
     have hBeq : B = B ⊔ T7 := eq_of_normal_simple hBM hMN hbot
     exact ⟨9, Or.inr rfl, by rw [hBeq]; exact hMi⟩
@@ -96,7 +102,7 @@ theorem classify_B
     right; right
     have hM6 : B ⊔ T7 = rng6 := eq_rng6 hMi
     have : IsSimpleGroup ↥(B ⊔ T7) := by
-      have := alt6_simple
+      have := isSimpleGroup_alt6
       exact (MulEquiv.subgroupCongr hM6).trans rng6Equiv |>.isSimpleGroup
     have hBeq : B = B ⊔ T7 := eq_of_normal_simple hBM hMN hbot
     rw [hBeq, hM6]

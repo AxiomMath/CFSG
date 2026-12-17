@@ -50,7 +50,7 @@ theorem Y_sq_core (hS : Setting L z) (hD : LocalData L U T0)
       (fun u hu => (phiVal_eq_one_iff hS).2 (z_comm_U hS hUL hu))
       (fun y hy h1 => mem_U_of_phiVal_eq_one hS hD hY hy h1)
       (fun u hu => exists_phiVal_eq hS hD hY hW hu) hD.U_sq
-      (fun y hy => sq_mem_U hS hD htrans (hY.le_W hy)) hΩU hD.card_U e heU hinj s t
+      (fun y hy => YExists.sq_mem_U hS hD htrans (hY.le_W hy)) hΩU hD.card_U e heU hinj s t
       (fun y hy => hY.H_inv s hsH y hy) (fun y hy => hY.H_inv t htH y hy) hss htt hst
       (fun y hy => (phiVal_conj hS hD hsH (hY.le_W hy)).2)
       (fun y hy => (phiVal_conj hS hD htH (hY.le_W hy)).2) hse hte

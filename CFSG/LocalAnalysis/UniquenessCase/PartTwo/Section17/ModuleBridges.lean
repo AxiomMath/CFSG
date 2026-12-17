@@ -97,7 +97,7 @@ theorem mQuot_le_four_of_J2
     E3.mQuot A (A ⊓ Subgroup.centralizer (V : Set G)) ≤ 4 := by
   classical
   let W := Vtil V₀ V hV.isElemAbelian
-  have hWpow : ∀ w : W, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV.isElemAbelian
+  have hWpow : ∀ w : W, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV.isElemAbelian
   have hW : ∀ w : W, w * w = 1 := fun w => by simpa [pow_two] using hWpow w
   have hcardW : Nat.card W = 2 ^ CFSG.Quasithin.rk (⊤ : Subgroup W) := by
     rw [← Subgroup.card_top (G := W)]
@@ -127,7 +127,7 @@ theorem mQuot_le_four_of_J2
     rw [Nat.card_congr e.toEquiv]
     exact CFSG.RankThree.PartTwo.KFacts.KS14.card_nativeJ2
   have hZ : Subgroup.center ↥(barSub V₀ V hV.isElemAbelian L) = ⊥ :=
-    CFSG.Quasithin.H13.FiveNorm.center_eq_bot_of_card_not_prime (by rw [hcardL]; norm_num)
+    EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by rw [hcardL]; norm_num)
   have hLq : CFSG.Open.IsQuasisimple ↥(barSub V₀ V hV.isElemAbelian L) :=
     TwelveTwentyThree.isQuasisimple_barSub hV.isElemAbelian hLs c.mem_calC.2.2 h2 hL1
   have hperf : Group.IsPerfect ↥(barSub V₀ V hV.isElemAbelian L) := ⟨hLq.1⟩
@@ -153,7 +153,7 @@ theorem mQuot_le_four_of_J2
   have hcardE := J2Row.card_le_sixteen (V := W) (L := barSub V₀ V hV.isElemAbelian L)
     (E := barSub V₀ V hV.isElemAbelian A) hW hperf
     (X1_isIrrOn_of_isIrrOn (h17_25 L c).1) hZ e hE hEel
-  have hA2 : IsPGroup 2 ↥A := CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hAel
+  have hA2 : IsPGroup 2 ↥A := G92.isPGroup_two_of_elem hAel
   have hcardA : Nat.card ↥(barSub V₀ V hV.isElemAbelian A) =
       (A ⊓ F11.CTilde D.M V₀ V).relIndex A :=
     CFSG.LocalAnalysis.WeakClosure81.card_barSub_eq_relIndex hV.isElemAbelian

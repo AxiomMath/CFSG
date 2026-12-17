@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S152UBase
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma116
 public import CFSG.Quasithin.Background.B2FactorizationOffender
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -21,35 +22,6 @@ theorem oPrimeResidualOf_eq_inf152 {p : ℕ} {X Y : Subgroup G} (h : oPrimeResid
   · refine (Subgroup.closure_le _).mpr fun x hx => ?_
     exact Subgroup.subset_closure ⟨⟨hx.1, h (Subgroup.subset_closure hx)⟩, hx.2⟩
   · exact Subgroup.closure_mono fun x hx => ⟨hx.1.1, hx.2⟩
-
-omit [Finite G] in
-theorem conjSub_eq_self152 {g : G} {X : Subgroup G} (hg : g ∈ Subgroup.normalizer (X : Set G)) :
-    conjSub g X = X := by
-  ext x
-  rw [mem_conjSub]
-  have hg' : g⁻¹ ∈ Subgroup.normalizer (X : Set G) := Subgroup.inv_mem _ hg
-  have := Subgroup.mem_normalizer_iff.mp hg' x
-  rw [inv_inv] at this
-  exact this.symm
-
-omit [Finite G] in
-theorem mem_normalizer_of_conjSub_eq152 {g : G} {X : Subgroup G} (h : conjSub g X = X) :
-    g ∈ Subgroup.normalizer (X : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have := mul_mem_conjSub (g := g) hx
-    rwa [h] at this
-  · intro hx
-    rw [← h] at hx
-    have := mem_conjSub.mp hx
-    have e : g⁻¹ * (g * x * g⁻¹) * g = x := by group
-    rwa [e] at this
-
-theorem oTwoUpper_conjSub152 (g : G) (X : Subgroup G) :
-    oTwoUpper (conjSub g X) = conjSub g (oTwoUpper X) :=
-  oTwoUpper_map (MulAut.conj g).toMonoidHom X
 
 omit [Finite G] in
 theorem sq_mem_of_sup_zpowers152 {P : Subgroup G} {t : G}
@@ -166,7 +138,7 @@ theorem conjSub_oTwoUpper_eq152 (hP : IsHPair H V H₁ H₂) {S T : Subgroup G}
   have heq : e * t₀ ^ m = (e * (t₀ ^ 2) ^ j) * t₀ := by rw [hj]; group
   have hPN : e * (t₀ ^ 2) ^ j ∈ Subgroup.normalizer (H₂ : Set G) :=
     (sup_le (hp152_le_normalizer_two hP) Subgroup.le_normalizer) he'
-  rw [heq, conjSub_mul, ← oTwoUpper_conjSub152, hconj]
+  rw [heq, conjSub_mul, ← oTwoUpper_conjSub_P, hconj]
   exact conjSub_eq_self152 (normalizer_le_normalizer_oTwoUpper H₂ hPN)
 
 end HPair
@@ -229,7 +201,7 @@ theorem Q_le_S152 (hs : Setting152 T Mc M) (hH : IsHStar T M H) (hD : Inputs152 
   have hSQ : sOf152 T Mc M B₀ ≤ sOf152 T Mc M B₀ ⊔ pCoreOf 2 H := le_sup_left
   have hSQT : sOf152 T Mc M B₀ ⊔ pCoreOf 2 H ≤ T := sup_le S_le_T152 hQT
   have hTeq : sOf152 T Mc M B₀ ⊔ pCoreOf 2 H = T := by
-    rcases eq_or_eq_of_relIndex_two hSQ hSQT hD.h17.2.2 with h | h
+    rcases CFSG.eq_or_eq_of_relIndex_eq_two hSQ hSQT hD.h17.2.2 with h | h
     · exact absurd (le_sup_right.trans h.le) hQ
     · exact h
   obtain ⟨h1, h2, h3, h4⟩ := hIrr
@@ -241,7 +213,7 @@ theorem Q_le_S152 (hs : Setting152 T Mc M) (hH : IsHStar T M H) (hD : Inputs152 
 theorem J_sup_eq_S152 (hD : Inputs152 T Mc M H B₀ I) (hQS : pCoreOf 2 H ≤ sOf152 T Mc M B₀)
     (hJ : (thompsonJ T ⊔ pCoreOf 2 H).relIndex T = 2) :
     thompsonJ T ⊔ pCoreOf 2 H = sOf152 T Mc M B₀ := by
-  have hJS : thompsonJ T ≤ sOf152 T Mc M B₀ := (B2F.thompsonJ_le_baum T).trans hD.h14.baum_le
+  have hJS : thompsonJ T ≤ sOf152 T Mc M B₀ := (C5.thompsonJ_le_baum' T).trans hD.h14.baum_le
   have hle : thompsonJ T ⊔ pCoreOf 2 H ≤ sOf152 T Mc M B₀ := sup_le hJS hQS
   have h1 := Subgroup.relIndex_mul_relIndex _ _ _ hle S_le_T152
   rw [hJ, hD.h17.2.2] at h1

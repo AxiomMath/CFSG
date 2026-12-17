@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Recognition.HSWalesRank3
 public import CFSG.LocalAnalysis.ComponentClassification.WittDesignM22Actions
+import Certificates.Kernel.LocalComp.M22Hexads
 
 public section
 
@@ -64,7 +65,7 @@ theorem exists_equivariant_equiv {H M X Y : Type*} [Group H] [Group M] [MulActio
 
 instance instMulActionHexads :
     MulAction M22 {B // B ∈ hexads} where
-  smul g B := ⟨g • B.1, smul_mem_hexads g B.2⟩
+  smul g B := ⟨g • B.1, CertificateChecks.KernelLC.smul_mem_hexads' g B.2⟩
   one_smul _ := Subtype.ext (one_smul _ _)
   mul_smul _ _ _ := Subtype.ext (mul_smul _ _ _)
 

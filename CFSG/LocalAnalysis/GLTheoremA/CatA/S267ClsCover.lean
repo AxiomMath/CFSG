@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.SchurFactsCore
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.ThreeCoverBase
 import CFSG.Adapters.TauCetiLieModels
 public import CFSG.Assembly.ComponentTypeDefs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -39,7 +40,7 @@ theorem not_dvd_card_multiplier (hGA : GriessAllModelsStatement) {X : Type} [Gro
     (hU : t = .PSU → ¬ p ∣ Nat.gcd n (ℓ ^ f + 1)) :
     ¬ p ∣ Nat.card (CFSG.Open.griessHopfMultiplier X) := by
   have hℓ : ℓ.Prime := h.1.1
-  obtain ⟨-, ⟨e⟩⟩ := hGA X t n ℓ f (CFSG.Models.lieModel_of_statedClassicalModel h)
+  obtain ⟨-, ⟨e⟩⟩ := hGA X t n ℓ f (Quasithin.B69K.OddCovers.lieModel_of_stated h)
   rw [card_multiplier_eq e]
   have h4 : ∀ m : ℕ, m ∣ 4 → ¬ p ∣ m := fun m hm hpm => by
     have h4' : p ∣ 2 ^ 2 := hpm.trans hm
@@ -123,11 +124,11 @@ theorem exists_cover_of_odd_splitting [Finite K] (hp : p.Prime) (hp2 : p ≠ 2)
     (hsplit : ∀ (E : Type) [Group E] [Finite E] (π : E →* ↥H), Function.Surjective π →
       π.ker ≤ Subgroup.center E → Odd (Nat.card π.ker) → ∃ s : ↥H →* E, ∀ g, π (s g) = g) :
     ∃ φ : ↥H →* Ω, φ.range = S ∧ φ.ker ≤ (StatedScalars ι K).subgroupOf H := by
-  have : Group.IsPerfect ↥S := ⟨S267.perfect_of_commutator_self_eq hperf⟩
+  have : Group.IsPerfect ↥S := ⟨commutator_top_of_perfect hperf⟩
   have hodd : Odd (Nat.card (Subgroup.center ↥S)) := by
     have : Fact p.Prime := ⟨hp⟩
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1
-      (CFSG.LocalAnalysis.GLTheoremB.MovingAround.SchurFacts.isPGroup_center_of_glaPPrimeCore_eq_bot
+      (HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup
         hp hcore)
     rw [hk]
     exact (hp.odd_of_ne_two hp2).pow

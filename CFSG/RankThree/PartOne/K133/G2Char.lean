@@ -4,6 +4,7 @@ public import CFSG.LieType.Chevalley.ParabolicRadicalLevi
 public import CFSG.LieType.Chevalley.SylowOpposition
 public import CFSG.LieType.Chevalley.ChevalleySplitBN
 public import CFSG.RankThree.PartOne.K133.LeviSimple
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -25,9 +26,9 @@ theorem torusElt_neg_one_ne_one_G2 (K : Type) [Field K] (h2 : (2 : K) ≠ 0) (i 
     simp [Pi.single_apply]
   simp only [torusElt_rootVec i (-1) (isRoot_single _ k), hs, Units.val_one,
     one_apply_eq_self] at hv
-  rw [rootVec_eq_single_of_isRoot (isRoot_single _ k)] at hv
+  rw [Chevalley.rootVec_eq_basisVec_of_isRoot (isRoot_single _ k)] at hv
   have hv' := congrArg (fun v : RootModule .G2 K => v (Sum.inr ⟨_, isRoot_single _ k⟩)) hv
-  simp only [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at hv'
+  simp only [smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at hv'
   rw [Odd.neg_one_zpow hk] at hv'
   apply h2
   simp only [Units.val_neg, Units.val_one] at hv'

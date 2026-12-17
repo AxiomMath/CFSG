@@ -5,6 +5,7 @@ public import CFSG.LieType.Steinberg.CentralExt.FieldFourMultiplier
 public import CFSG.RankThree.PartOne.KE6.E6LComm27
 public import CFSG.LieType.Chevalley.OddF4CosetDescent
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.QuasiAuxE6X2
+import CFSG.Shared.LieType.Chevalley.GraphFixedD4TorusWords
 
 public noncomputable section
 
@@ -241,7 +242,7 @@ theorem hm_mem_Qh {J : Set (Fin Tag.E6.rank)} {i : Fin Tag.E6.rank} (hi : i ∈ 
 theorem piGL_hm (i : Fin Tag.E6.rank) (t : kˣ) :
     piGL k (e6Data_valid.hm k i t) = torusElt Tag.E6 k i t := by
   show ((e6Isogeny k (e6Data_valid.hm k i t) : adjointGroup Tag.E6 k) : ModGL Tag.E6 k) = _
-  rw [CFSG.HardMathSupport.Timmesfeld.CrossChar.e6Isogeny_hm_eq, ← torusElt_eq_rootDiagUnit]
+  rw [StandardType.InnerDiagTwE6.e6Isogeny_hm, ← torusElt_eq_rootDiagUnit]
 
 theorem rho₁_scalar {l : k} (hl : l ^ 3 = 1) (A : SL(3, k))
     (hA : (A : Matrix (Fin 3) (Fin 3) k) = Matrix.scalar (Fin 3) l) :
@@ -448,7 +449,7 @@ theorem piGL_tilde (k : Type) [Field k] [Finite k] :
 
 theorem piGL_Fsc (σ : k →+* k) (x : G k) :
     piGL k (Fsc σ x) = Units.map (entrywiseHom σ) (piGL k x) := by
-  rw [CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL]
+  rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
   exact CFSG.HardMathSupport.Timmesfeld.CrossChar.e6Isogeny_minBC σ x
 
 theorem minBC_comp {k k' k'' : Type} [Field k] [Field k'] [Field k''] (ι : k →+* k')

@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockL28G2Torus
 import CFSG.Fischer.Classification.Recognition.PSU6
 import CFSG.LieType.Chevalley.PerfectSimpleRoot
 import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusNodeRoots
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.LeviBlockDefs
 
 public section
 
@@ -22,15 +23,6 @@ open CFSG.Open CFSG.AGLEmbedding.LeviBlock CFSG.AGLEmbedding.ParabHub
 open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs (gtwoTorusHom gtwoTorusHom_apply gtwoNode0
   gtwoNode1 gtwo_sq_eq_one_of_torusHom_eq_one gtwo_exists_cartan_inverse gtwo_exists_cover
   isElemAbelian_range_of_pow)
-
-private theorem sixty_mem_of_isFiveComponent (hLB : LeviBlocksOfFiveComponents) {Y : Type}
-    [Group Y] [Finite Y] {L P : Subgroup Y} (hPL : P ≤ L) {K : Type} [Group K] [Finite K]
-    (ρ : K →* ↥L) (hρ : Function.Surjective ρ) (hker : ρ.ker ≤ Subgroup.center K) {𝒯 : Set ℕ}
-    (hQ : HasLeviBlocks ↥((P.subgroupOf L).comap ρ) 𝒯) {C : Subgroup (↥P ⧸ CFSG.pCore 2 ↥P)}
-    (hC : IsFiveComponent P C) : 60 ∈ 𝒯 := by
-  obtain ⟨k, G, _, _, S, β, hkerβ, hpi, hcomm, hS, h𝒯⟩ := hQ
-  obtain ⟨j, hq, h60⟩ := (hLB Y L P hPL K ρ hρ hker (Fin k) G S β hkerβ hpi hcomm hS).1 C hC
-  exact h60 ▸ h𝒯 j hq
 
 private theorem e9_of_torus {Y : Type} [Group Y] {L : Subgroup Y} {M : Type} [CommGroup M]
     (hM : Nat.card M = 3) (f : (Fin 2 → M) →* Y) (hf : Function.Injective f)
@@ -99,7 +91,7 @@ private theorem gtwo_exists_leviData_central (hGA : GriessAllModelsStatement) {Y
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
   obtain ⟨eL⟩ := nonempty_sl2_mulEquiv_rankOne_g2 (F := GaloisField 2 f) i
   have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) :=
-    sl2_isSimpleGroup h4
+    Quasithin.H.Om4.sl2_isSimple h4
   have : IsSimpleGroup ↥(rankOne (g2Datum (GaloisField 2 f)).rootGroup i) := eL.symm.isSimpleGroup
   have hnc : ∃ a b : ↥(rankOne (g2Datum (GaloisField 2 f)).rootGroup i), a * b ≠ b * a :=
     ⟨eL (sl2Upper 1 * sl2Lower 1), eL (sl2Upper 1), fun h =>

@@ -18,18 +18,6 @@ theorem e3uVal_injective {e : K ≃+* Fσ σ} : Function.Injective (e3uVal : E3U
   intro w w' h
   exact Subtype.ext h
 
-omit [Finite F] [CharP F 2] in
-theorem e3uVal_smul {e : K ≃+* Fσ σ} (c : K) (w : E3UWspace σ e) :
-    e3uVal (c • w) = ((e c : Fσ σ) : F) • e3uVal w :=
-  rfl
-
-omit [Finite F] [CharP F 2] in
-theorem e3uVal_add {e : K ≃+* Fσ σ} (w w' : E3UWspace σ e) : e3uVal (w + w') = e3uVal w + e3uVal w' :=
-  rfl
-
-omit [Finite F] [CharP F 2] in
-theorem e3uVal_P0 {e : K ≃+* Fσ σ} : e3uVal (e3uP0 σ e) = pt0 F := rfl
-
 omit [Finite F] in
 theorem e3u_R1M (hσ : IsUnitaryInvolution σ) (hf : Frame σ e3uT0Vec b) (e₀ e' : K ≃+* Fσ σ) (ψ : K ≃+* K)
     (he' : ∀ t, e' t = e₀ (ψ t)) (t : K) :
@@ -37,7 +25,7 @@ theorem e3u_R1M (hσ : IsUnitaryInvolution σ) (hf : Frame σ e3uT0Vec b) (e₀ 
         (e3uWact σ e' (sU hσ.invol hf) (e3uP0 σ e')) =
       e3uWact σ e' (sU hσ.invol hf) (e3uP0 σ e') + t • e3uP0 σ e' := by
   apply e3uVal_injective
-  simp only [e3uVal_add, e3uVal_smul, e3uWact_val, e3uVal_P0, he']
+  simp only [CFSG.RankThree.GF2n.Smith81.u6ML_val_add, CFSG.RankThree.GF2n.Smith81.u6ML_val_smul, e3uWact_val, CFSG.RankThree.GF2n.Smith81.u6ML_val_p0, he']
   exact rho_uK_sU_pt0 hσ.invol hf e₀ (ψ t)
 
 omit [Finite F] in
@@ -84,10 +72,10 @@ theorem e3u_finrank (hσ : IsUnitaryInvolution σ) (e' : K ≃+* Fσ σ) : 20 �
       exact Submodule.subset_span ⟨i, rfl⟩
     | zero => exact Submodule.zero_mem _
     | add x y _ _ hx hy =>
-      rw [e3uVal_add]
+      rw [u6ML_val_add]
       exact Submodule.add_mem _ hx hy
     | smul c x _ hx =>
-      rw [e3uVal_smul]
+      rw [u6ML_val_smul]
       exact Submodule.smul_mem _ _ hx
   have hsub : (U6Cube.Wsub σ : Set (Cube F)) ⊆
       (Submodule.span F (Set.range fun i => e3uVal (B i)) : Set (Cube F)) := by

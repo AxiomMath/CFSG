@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGKG3Defs
 public import CFSG.LocalAnalysis.StandardType.GGKG3ExData
 public import CFSG.LocalAnalysis.StandardType.GGKG3K3dWeyl
 public import CFSG.HardMathSupport.Malle.E27Lie.ExcCross.WeylE6Sylow
+import CFSG.Shared.RankThree.E6.RootLatticeTools
 
 public section
 
@@ -63,7 +64,7 @@ theorem weylMat6_w3 :
   ext i j
   have h2 : weylMatrix w3 = CFSG.RankThree.Lattice.wordMat Tag.E6
       CFSG.LieType.SeitzGeneration.e6ThreeWord :=
-    CFSG.HardMathSupport.Malle.E27Lie.ExcCross.weylMatrix_wordProd' Tag.E6
+    HardMathSupport.Solomon.Coordinator.ChevQ.I102UniqAux.weylMatrix_wordProd Tag.E6
       CFSG.LieType.SeitzGeneration.e6ThreeWord
   rw [weylMat6_apply, h2, CFSG.LieType.SeitzGeneration.e6Three_wordMat]
   rfl

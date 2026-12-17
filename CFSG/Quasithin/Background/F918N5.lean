@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.D2Conj
 public import CFSG.Quasithin.Background.F7Basic
 public import CFSG.Quasithin.Background.F918M7
 public import CFSG.Quasithin.Background.F918P1
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,30 +19,11 @@ section General
 
 variable {X : Type} [CommGroup X]
 
-private theorem n5_map_one (U : Subgroup X) : U.map (1 : MulAut X).toMonoidHom = U := by
-  ext x
-  simp
-
-private theorem n5_inv_fix {g : MulAut X} {v : X} (h : g v = v) : g⁻¹ v = v := by
-  calc g⁻¹ v = g⁻¹ (g v) := by rw [h]
-    _ = v := MulAut.inv_apply_self _ g v
-
-private theorem n5_le_stab {G : Subgroup (MulAut X)} {U : Subgroup X}
-    (hinv : ∀ g ∈ G, ∀ u ∈ U, g u ∈ U) : G ≤ stabSub U := by
-  intro g hg u
-  refine ⟨fun hu => ?_, hinv g hg u⟩
-  have := hinv g⁻¹ (G.inv_mem hg) (g u) hu
-  rwa [MulAut.inv_apply_self] at this
-
 private theorem n5_mem_conj {t x : MulAut X} {Y : Subgroup (MulAut X)} :
     x ∈ conjAutSub t Y ↔ t⁻¹ * x * t ∈ Y := mem_conjBy_iff
 
 private theorem n5_conj_mem_of_mem {t y : MulAut X} {Y : Subgroup (MulAut X)} (hy : y ∈ Y) :
     t * y * t⁻¹ ∈ conjAutSub t Y := mem_conjBy_of_mem hy
-
-private theorem n5_map_inv_of_map_eq {x : MulAut X} {J J' : Subgroup X}
-    (h : J.map x.toMonoidHom = J') : J'.map x⁻¹.toMonoidHom = J := by
-  rw [← h, ← map_mul_aut', inv_mul_cancel, n5_map_one]
 
 private def n5Perm (U U' : Subgroup X) : Subgroup (MulAut X) where
   carrier := {x | (U.map x.toMonoidHom = U ∧ U'.map x.toMonoidHom = U') ∨
@@ -58,8 +40,8 @@ private def n5Perm (U U' : Subgroup X) : Subgroup (MulAut X) where
     intro x hx
     simp only [Set.mem_ofPred_eq] at hx ⊢
     rcases hx with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · exact Or.inl ⟨n5_map_inv_of_map_eq h1, n5_map_inv_of_map_eq h2⟩
-    · exact Or.inr ⟨n5_map_inv_of_map_eq h2, n5_map_inv_of_map_eq h1⟩
+    · exact Or.inl ⟨map_inv_of_map_eqQ2 h1, map_inv_of_map_eqQ2 h2⟩
+    · exact Or.inr ⟨map_inv_of_map_eqQ2 h2, map_inv_of_map_eqQ2 h1⟩
 
 private theorem mem_n5Perm {U U' : Subgroup X} {x : MulAut X} :
     x ∈ n5Perm U U' ↔ (U.map x.toMonoidHom = U ∧ U'.map x.toMonoidHom = U') ∨
@@ -184,7 +166,7 @@ private theorem n5_central_or_eq {K H : Subgroup Ω} (hK : CFSG.Open.IsQuasisimp
   have hN : (H.subgroupOf K).Normal := ⟨fun x hx g => by
     rw [Subgroup.mem_subgroupOf] at hx ⊢
     simpa using hn g g.2 x hx⟩
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hK (H.subgroupOf K) with
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hK (H.subgroupOf K) with
     hc | ht
   · left
     intro x hx k hk
@@ -202,36 +184,13 @@ section Z35Facts
 
 variable {X : Type} [CommGroup X] [Finite X] {Mb Tb Lb : Subgroup (MulAut X)} {Vb : Subgroup X}
 
-private theorem n5_le_normalizer (h : Z35 Mb Tb Lb Vb) :
-    Tb ≤ Subgroup.normalizer (Mb : Set (MulAut X)) := by
-  rw [h.Mp_eq]
-  exact le_normalizer_conjClosure Lb Tb
-
-private theorem n5_conj_mem (h : Z35 Mb Tb Lb Vb) {t : MulAut X} (ht : t ∈ Tb) {x : MulAut X}
-    (hx : x ∈ Mb) : t * x * t⁻¹ ∈ Mb :=
-  (Subgroup.mem_normalizer_iff.mp (n5_le_normalizer h ht) x).mp hx
-
-private theorem n5_conj_mem' (h : Z35 Mb Tb Lb Vb) {t : MulAut X} (ht : t ∈ Tb) {x : MulAut X}
-    (hx : x ∈ Mb) : t⁻¹ * x * t ∈ Mb :=
-  (Subgroup.mem_normalizer_iff''.mp (n5_le_normalizer h ht) x).mp hx
-
-private theorem n5_V_inv (h : Z35 Mb Tb Lb Vb) {m : MulAut X} (hm : m ∈ Mb) {v : X} (hv : v ∈ Vb) :
-    m v ∈ Vb :=
-  h.irr.1 ⟨m, hm⟩ v hv
-
 private theorem n5_V_ne_bot (h : Z35 Mb Tb Lb Vb) : Vb ≠ ⊥ := h.irr.2.1.ne'
 
 private theorem n5_map_ne_bot (h : Z35 Mb Tb Lb Vb) (t : MulAut X) : Vb.map t.toMonoidHom ≠ ⊥ :=
   fun he => n5_V_ne_bot h ((Subgroup.map_eq_bot_iff_of_injective _ t.injective).mp he)
 
-private theorem n5_map_inv (h : Z35 Mb Tb Lb Vb) {t : MulAut X} (ht : t ∈ Tb) {m : MulAut X}
-    (hm : m ∈ Mb) {w : X} (hw : w ∈ Vb.map t.toMonoidHom) : m w ∈ Vb.map t.toMonoidHom := by
-  obtain ⟨v, hv, rfl⟩ := hw
-  refine ⟨(t⁻¹ * m * t) v, n5_V_inv h (n5_conj_mem' h ht hm) hv, ?_⟩
-  simp [MulAut.mul_apply]
-
 private theorem n5_Mb_le_stab (h : Z35 Mb Tb Lb Vb) : Mb ≤ stabSub Vb :=
-  n5_le_stab fun _ hm _ hv => n5_V_inv h hm hv
+  RonanD34.leStab_of_inv fun _ hm _ hv => n5_V_inv h hm hv
 
 private theorem n5_Lb_le (h : Z35 Mb Tb Lb Vb) : Lb ≤ Mb := by
   rw [h.Mp_eq]
@@ -502,7 +461,7 @@ private theorem n5_ker_central (h : Z35 Mb Tb Lb Vb) {W : Subgroup X}
       · rw [commutatorElement_def]
         show n (l (n⁻¹ (l⁻¹ w))) = w
         have h1 : l⁻¹ w ∈ W := hinvW l (hKM hl) w hw
-        rw [n5_inv_fix (hnW _ h1), MulAut.apply_inv_self, hnW w hw]
+        rw [inv_apply_of_apply_eq (hnW _ h1), MulAut.apply_inv_self, hnW w hw]
     rcases n5_central_or_eq (n5_quasi_conj h s) inf_le_left hHn with hc | htop
     · exact n5_commute_of_central le_rfl (n5_perf_conj h s) (fun l hl => (hmem l hl).1)
         (fun l hl k hk => hc _ (hmem l hl) k hk)
@@ -539,7 +498,7 @@ theorem z35_faithful_orbit (h : Z35 Mb Tb Lb Vb) {A : Subgroup (MulAut X)} (hA :
     rw [commutatorElement_def]
     show a (l (a⁻¹ (l⁻¹ w))) = w
     have h1 : l⁻¹ w ∈ orbSup A (Vb.map t.toMonoidHom) := hWinv l⁻¹ (Mb.inv_mem (hKM hl)) w hw
-    rw [n5_inv_fix (hatriv _ h1), MulAut.apply_inv_self, hatriv w hw]
+    rw [inv_apply_of_apply_eq (hatriv _ h1), MulAut.apply_inv_self, hatriv w hw]
   have hac : ∀ x ∈ Mb, a * x = x * a := by
     have hcen : Mb ≤ Subgroup.centralizer ({a} : Set (MulAut X)) := by
       rw [h.Mp_eq]
@@ -599,7 +558,7 @@ private theorem n5_one_orbit (h : Z35 Mb Tb Lb Vb) {A : Subgroup (MulAut X)}
   have hrank : ∀ i : ↥Cj, 2 ≤ rk ↥(i : Subgroup X) := by
     rintro ⟨S, t, ht, rfl⟩
     show 2 ≤ rk ↥(Vb.map t.toMonoidHom)
-    rw [rk_map_aut]
+    rw [rk_map_aut_eq]
     exact (n5_rank h).le
   have hperm : ∀ g ∈ A, ∀ i : ↥Cj, ∃ j : ↥Cj,
       (i : Subgroup X).map g.toMonoidHom = (j : Subgroup X) := by
@@ -632,19 +591,19 @@ private theorem n5_one_orbit (h : Z35 Mb Tb Lb Vb) {A : Subgroup (MulAut X)}
         · intro hg'
           exact absurd (Subgroup.mem_subgroupOf.mp hg').2 hgs
       exact (Subgroup.mem_subgroupOf.mp hmem).2
-  have hne : Vb ≠ Vb.map a.toMonoidHom := fun he => haS (mem_stabSub_iff_map_eq.mpr he.symm)
+  have hne : Vb ≠ Vb.map a.toMonoidHom := fun he => haS (StabLat.mem_stabSub_iff_map.mpr he.symm)
   have hsup2 : Vb ⊔ Vb.map a.toMonoidHom = ⊤ := by
     refine top_unique ?_
     rw [← hW]
     refine orbSup_le fun g hg => ?_
     rcases hcos g hg with hgs | hgs
-    · rw [mem_stabSub_iff_map_eq.mp hgs]
+    · rw [StabLat.mem_stabSub_iff_map.mp hgs]
       exact le_sup_left
     · have e : Vb.map g.toMonoidHom = Vb.map a.toMonoidHom := by
         calc Vb.map g.toMonoidHom = Vb.map (a * (a⁻¹ * g)).toMonoidHom := by
               rw [mul_inv_cancel_left]
           _ = (Vb.map (a⁻¹ * g).toMonoidHom).map a.toMonoidHom := map_mul_aut' _ _ _
-          _ = Vb.map a.toMonoidHom := by rw [mem_stabSub_iff_map_eq.mp hgs]
+          _ = Vb.map a.toMonoidHom := by rw [StabLat.mem_stabSub_iff_map.mp hgs]
       rw [e]
       exact le_sup_right
   have hdisj : Disjoint Vb (Vb.map a.toMonoidHom) :=
@@ -665,8 +624,8 @@ private theorem n5_one_orbit (h : Z35 Mb Tb Lb Vb) {A : Subgroup (MulAut X)}
     obtain ⟨t, -, rfl⟩ := hS
     exact n5_map_ne_bot h t hd
   have hP : Mb ⊔ Tb ≤ n5Perm Vb (Vb.map a.toMonoidHom) := by
-    refine sup_le (fun m hm => mem_n5Perm.mpr (Or.inl ⟨mem_stabSub_iff_map_eq.mp (n5_Mb_le_stab h hm),
-      mem_stabSub_iff_map_eq.mp (n5_le_stab (fun m' hm' w hw => n5_map_inv h haT hm' hw) hm)⟩)) ?_
+    refine sup_le (fun m hm => mem_n5Perm.mpr (Or.inl ⟨StabLat.mem_stabSub_iff_map.mp (n5_Mb_le_stab h hm),
+      StabLat.mem_stabSub_iff_map.mp (RonanD34.leStab_of_inv (fun m' hm' w hw => n5_map_inv h haT hm' hw) hm)⟩)) ?_
     intro s hs
     have hinj : ∀ J J' : Subgroup X, J.map s.toMonoidHom = J'.map s.toMonoidHom → J = J' :=
       fun J J' e => Subgroup.map_injective (f := s.toMonoidHom) (fun x y hxy => s.injective hxy) e

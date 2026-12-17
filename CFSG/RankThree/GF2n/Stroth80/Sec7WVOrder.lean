@@ -93,7 +93,7 @@ theorem sec7WVOrder_of (hNO : Sec7NOrderStatement) (h52a : Stroth52aStatement)
   have hchi := card_mul_card_of_isChiIso
     (h52c G M Q Z B hc n t hs.toSec5 hs.omegaNat (Rt M (LB M Q B) t)
       (Vt M (LB M Q B) B Z t) (Wt Q (Vt M (LB M Q B) B Z t)) rfl rfl rfl)
-    hWQ sec39_Z_le_Vt
+    hWQ aux_Z_le_Vt
   obtain ⟨K, hKf, hKfin, hchar, hKZ, hcases⟩ :=
     hPts G M Q Z B hc n t hs.toSec5 hs.omegaNat r hr.mem hr.plane
   refine ⟨fun hMinus => ?_, fun hPlus _ => ?_⟩
@@ -104,7 +104,7 @@ theorem sec7WVOrder_of (hNO : Sec7NOrderStatement) (h52a : Stroth52aStatement)
     · exfalso
       have hnat : NaturalRep (ι := Fin m' ⊕ Fin m') K (StatedOmega (StatedQuadPlus m' K))
           (Rt M (LB M Q B) t) (Vt M (LB M Q B) B Z t) Z (hc.CN t) := ⟨φ, hrange, hker, hsec⟩
-      have hcard := card_of_naturalRep hnat sec39_Z_le_Vt hKZ
+      have hcard := card_of_naturalRep hnat aux_Z_le_Vt hKZ
       have hι : Fintype.card (Fin m' ⊕ Fin m') = 2 * m' := by
         simp only [Fintype.card_sum, Fintype.card_fin]
         omega
@@ -117,7 +117,7 @@ theorem sec7WVOrder_of (hNO : Sec7NOrderStatement) (h52a : Stroth52aStatement)
     · have hnat : NaturalRep (ι := Fin (m' - 1) ⊕ Fin (m' - 1) ⊕ Fin 2) K
           (StatedOmega (StatedQuadMinus m' K b c)) (Rt M (LB M Q B) t)
           (Vt M (LB M Q B) B Z t) Z (hc.CN t) := ⟨φ, hrange, hker, hsec⟩
-      have hcard := card_of_naturalRep hnat sec39_Z_le_Vt hKZ
+      have hcard := card_of_naturalRep hnat aux_Z_le_Vt hKZ
       have hι : Fintype.card (Fin (m' - 1) ⊕ Fin (m' - 1) ⊕ Fin 2) = 2 * m' := by
         simp only [Fintype.card_sum, Fintype.card_fin]
         omega
@@ -143,7 +143,7 @@ theorem sec7WVOrder_of (hNO : Sec7NOrderStatement) (h52a : Stroth52aStatement)
       ⟨m', b, c, hm', hirr, φ, u, u', hu, hu', -, -, huu', hrange, hker, hsec, hLu, hLu'⟩
     · have hnat : NaturalRep (ι := Fin m' ⊕ Fin m') K (StatedOmega (StatedQuadPlus m' K))
           (Rt M (LB M Q B) t) (Vt M (LB M Q B) B Z t) Z (hc.CN t) := ⟨φ, hrange, hker, hsec⟩
-      have hcard := card_of_naturalRep hnat sec39_Z_le_Vt hKZ
+      have hcard := card_of_naturalRep hnat aux_Z_le_Vt hKZ
       have hι : Fintype.card (Fin m' ⊕ Fin m') = 2 * m' := by
         simp only [Fintype.card_sum, Fintype.card_fin]
         omega
@@ -167,7 +167,7 @@ theorem sec7WVOrder_of (hNO : Sec7NOrderStatement) (h52a : Stroth52aStatement)
       have hnat : NaturalRep (ι := Fin (m' - 1) ⊕ Fin (m' - 1) ⊕ Fin 2) K
           (StatedOmega (StatedQuadMinus m' K b c)) (Rt M (LB M Q B) t)
           (Vt M (LB M Q B) B Z t) Z (hc.CN t) := ⟨φ, hrange, hker, hsec⟩
-      have hcard := card_of_naturalRep hnat sec39_Z_le_Vt hKZ
+      have hcard := card_of_naturalRep hnat aux_Z_le_Vt hKZ
       have hι : Fintype.card (Fin (m' - 1) ⊕ Fin (m' - 1) ⊕ Fin 2) = 2 * m' := by
         simp only [Fintype.card_sum, Fintype.card_fin]
         omega

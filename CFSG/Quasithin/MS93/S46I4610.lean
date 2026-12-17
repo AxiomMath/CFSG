@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S46T
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -65,10 +66,10 @@ theorem le_z_of_comm {B : Subgroup 𝔾} (hBV : B ≤ centerOf V) (hBL : ∀ b �
           group
       _ = ⁅z * b, v * x⁆ := by rw [hlb l hl, hlx]
       _ = ⁅b, v * x⁆ := by
-          rw [hzb, commutatorElement_mul_left_conj,
+          rw [hzb, commutatorElement_mul_left',
             commutatorElement_eq_one_iff_mul_comm.mpr hzvx, mul_one, mul_inv_cancel, one_mul]
       _ = ⁅b, x⁆ := by
-          rw [commutatorElement_mul_right_conj, commutatorElement_eq_one_iff_mul_comm.mpr hbv,
+          rw [cmE_mul_right, commutatorElement_eq_one_iff_mul_comm.mpr hbv,
             one_mul, ← hcv, mul_inv_cancel_right]
   have hbC : b ∈ Subgroup.centralizer (Q : Set 𝔾) := by
     rw [Subgroup.mem_centralizer_iff]
@@ -114,7 +115,7 @@ private def commSub (K W N : Subgroup 𝔾) (hKN : K ≤ Subgroup.normalizer (N 
   carrier := {g | g ∈ K ∧ ∀ w ∈ W, ⁅g, w⁆ ∈ N}
   one_mem' := ⟨K.one_mem, fun w _ => by rw [commutatorElement_one_left]; exact N.one_mem⟩
   mul_mem' := fun {g g'} hg hg' => ⟨K.mul_mem hg.1 hg'.1, fun w hw => by
-    rw [commutatorElement_mul_left_conj]
+    rw [commutatorElement_mul_left']
     exact N.mul_mem ((Subgroup.mem_normalizer_iff.mp (hKN hg.1) _).mp (hg'.2 w hw)) (hg.2 w hw)⟩
   inv_mem' := fun {g} hg => ⟨K.inv_mem hg.1, fun w hw => by
     have h := (Subgroup.mem_normalizer_iff.mp (hKN (K.inv_mem hg.1)) _).mp

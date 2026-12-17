@@ -18,6 +18,10 @@ public import CFSG.LocalAnalysis.StandardType.GGQTwoThmA
 public import CFSG.LocalAnalysis.StandardType.GGQTwoBridgeHL
 public import CFSG.LocalAnalysis.StandardType.GGQTwoAHL
 public import CFSG.LocalAnalysis.StandardType.GGQTwoAHCoord
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -344,7 +348,7 @@ private lemma ggQ2xFA_root_self (n : ℕ) (i : Fin n) :
 private lemma ggQ2xFA_ggBCRefl_apply {m : ℕ} (c : GGBCV m) (hc : c ⬝ᵥ c ≠ 0) (v : GGBCV m) :
     ggBCRefl c hc v = v - (2 / (c ⬝ᵥ c) * (c ⬝ᵥ v)) • c := by
   erw [ggBCRefl, Module.reflection_apply]
-  erw [LinearMap.smul_apply, ggQ2_AH_dot_apply, smul_eq_mul]
+  erw [LinearMap.smul_apply, ggQ2x_ggBCDot_apply, smul_eq_mul]
 private lemma ggQ2xFA_ggBCRefl_one {m : ℕ} (c : GGBCV m) (hc : c ⬝ᵥ c ≠ 0)
     (hsum : ∑ i, c i = 0) : ggBCRefl c hc (ggQ2_AH_one m) = ggQ2_AH_one m := by
   rw [ggQ2xFA_ggBCRefl_apply]
@@ -426,51 +430,6 @@ private lemma ggQ2xFA_root_wt (n : ℕ) (i : Fin n) : ggBCWt (ggQ2_AH_root n i) 
   intro h
   exact absurd (Fin.ext_iff.mp h) (by simp)
 
-private lemma ggQ2xFA_aroots_classify {m : ℕ} {v : GGBCV m} (hv : v ∈ ggARoots m) :
-    ∃ (i j : Fin m), i ≠ j ∧ ∃ a : ZMod 3, a ≠ 0 ∧
-      v = a • (Pi.single i 1 - Pi.single j 1 : GGBCV m) := by
-  obtain ⟨hw, hsum⟩ := hv
-  obtain ⟨i, j, hij, hfilt⟩ := Finset.card_eq_two.mp hw
-  have hi : v i ≠ 0 := by
-    have : i ∈ Finset.univ.filter (fun k => v k ≠ 0) := by rw [hfilt]; simp
-    simpa using this
-  have hj : v j ≠ 0 := by
-    have : j ∈ Finset.univ.filter (fun k => v k ≠ 0) := by rw [hfilt]; simp
-    simpa using this
-  have hsum2 : v i + v j = 0 := by
-    have h := Finset.sum_filter_ne_zero (Finset.univ : Finset (Fin m)) (f := v)
-    rw [hfilt, Finset.sum_pair hij] at h
-    rw [← h] at hsum
-    exact hsum
-  refine ⟨i, j, hij, v i, hi, ?_⟩
-  ext k
-  show v k = (v i • (Pi.single i 1 - Pi.single j 1 : GGBCV m)) k
-  rw [Pi.smul_apply, Pi.sub_apply, smul_eq_mul]
-  by_cases hki : k = i
-  · subst hki
-    rw [Pi.single_eq_same, Pi.single_eq_of_ne (M := fun _ => ZMod 3) hij]
-    ring
-  · by_cases hkj : k = j
-    · subst hkj
-      rw [Pi.single_eq_of_ne (M := fun _ => ZMod 3) (Ne.symm hij), Pi.single_eq_same]
-      rw [zero_sub, mul_neg, mul_one]
-      rw [eq_neg_iff_add_eq_zero, add_comm]
-      exact hsum2
-    · have hk0 : v k = 0 := by
-        have hk : k ∉ ({i, j} : Finset (Fin m)) := by simp [hki, hkj]
-        have : k ∉ Finset.univ.filter (fun k => v k ≠ 0) := by rwa [hfilt]
-        simpa using this
-      rw [Pi.single_eq_of_ne (M := fun _ => ZMod 3) hki,
-        Pi.single_eq_of_ne (M := fun _ => ZMod 3) hkj]
-      simp [hk0]
-
-private lemma ggQ2xFA_eq_one_or_neg_one (a : ZMod 3) (ha : a ≠ 0) : a = 1 ∨ a = -1 :=
-  (by decide : ∀ a : ZMod 3, a ≠ 0 → a = 1 ∨ a = -1) a ha
-
-private lemma ggQ2xFA_ggBCRefl_proof_irrel {m : ℕ} (c : GGBCV m) (h1 h2 : c ⬝ᵥ c ≠ 0) :
-    ggBCRefl c h1 = ggBCRefl c h2 := by
-  congr 1
-
 private lemma ggQ2xFA_ggBCRefl_neg {m : ℕ} (c : GGBCV m) (hc : c ⬝ᵥ c ≠ 0)
     (hc' : (-c) ⬝ᵥ (-c) ≠ 0) : ggBCRefl (-c) hc' = ggBCRefl c hc := by
   apply LinearEquiv.ext; intro v
@@ -535,10 +494,10 @@ private lemma ggQ2xFA_refl_smul_mem_T (n : ℕ) (p q : Fin (n + 1)) (hpq : p ≠
       Subgroup.closure (Set.range (fun k : Fin n =>
         ggBCRefl (ggQ2_AH_root n k) (ggQ2xFA_root_self n k))) := by
   have hc0 := ggQ2xFA_sub_single_self_ne p q hpq
-  rcases ggQ2xFA_eq_one_or_neg_one a ha with ha1 | ha1
+  rcases omm_sign_eq a ha with ha1 | ha1
   · subst ha1
     simp only [one_smul] at hc ⊢
-    rw [ggQ2xFA_ggBCRefl_proof_irrel (Pi.single p 1 - Pi.single q 1) hc hc0]
+    rw [ggQ2xS_refl_proof_irrel (Pi.single p 1 - Pi.single q 1) hc hc0]
     rw [← ggPermHom_swap p q hpq hc0]
     exact ggQ2xFA_perm_swap_mem n p q
   · subst ha1
@@ -552,7 +511,7 @@ private lemma ggQ2xFA_refl_mem_T (n : ℕ) {z : GGBCV (n + 1)} (hz : z ∈ ggARo
     (hzz : z ⬝ᵥ z ≠ 0) :
     ggBCRefl z hzz ∈ Subgroup.closure (Set.range (fun k : Fin n =>
       ggBCRefl (ggQ2_AH_root n k) (ggQ2xFA_root_self n k))) := by
-  obtain ⟨p, q, hpq, a, ha, hz_eq⟩ := ggQ2xFA_aroots_classify hz
+  obtain ⟨p, q, hpq, a, ha, hz_eq⟩ := ggQ2xP_aroots_classify hz
   subst hz_eq
   exact ggQ2xFA_refl_smul_mem_T n p q hpq a ha hzz
 
@@ -647,10 +606,10 @@ private lemma ggQ2xFA_refl_smul_mem_T0 (n : ℕ) (p q : Fin (n + 1)) (hpq : p �
         (a • (Pi.single p 1 - Pi.single q 1) : GGBCV (n + 1)) ≠ 0) :
     ggBCRefl (a • (Pi.single p 1 - Pi.single q 1)) hc ∈ ggQ2xFA_parabT n := by
   have hc0 := ggQ2xFA_sub_single_self_ne p q hpq
-  rcases ggQ2xFA_eq_one_or_neg_one a ha with ha1 | ha1
+  rcases omm_sign_eq a ha with ha1 | ha1
   · subst ha1
     simp only [one_smul] at hc ⊢
-    rw [ggQ2xFA_ggBCRefl_proof_irrel (Pi.single p 1 - Pi.single q 1) hc hc0]
+    rw [ggQ2xS_refl_proof_irrel (Pi.single p 1 - Pi.single q 1) hc hc0]
     rw [← ggPermHom_swap p q hpq hc0]
     exact ggQ2xFA_perm_swap_mem_lam1 n p q hp hq
   · subst ha1
@@ -664,7 +623,7 @@ private lemma ggQ2xFA_refl_mem_lam1 (n : ℕ) {z : GGBCV (n + 1)}
     (hz : z ∈ ggARootsLam1 (n + 1)) (hzz : z ⬝ᵥ z ≠ 0) :
     ggBCRefl z hzz ∈ ggQ2xFA_parabT n := by
   obtain ⟨hroot, hz0⟩ := hz
-  obtain ⟨p, q, hpq, a, ha, hz_eq⟩ := ggQ2xFA_aroots_classify hroot
+  obtain ⟨p, q, hpq, a, ha, hz_eq⟩ := ggQ2xP_aroots_classify hroot
   subst hz_eq
   have h0 : (Pi.single p (1 : ZMod 3) - Pi.single q 1 : GGBCV (n + 1)) 0 = 0 := by
     have h := hz0
@@ -925,22 +884,6 @@ private noncomputable def ggQ2xFA_Z (D : GGQ2Lin 3) (n : ℕ)
   {z | (∃ hz : z ⬝ᵥ z ≠ 0, ggBCRefl z hz ∈ Subgroup.map (ggQ2xFA_Ext D n hm τ) A) ∧
     ∑ i, z i = 0}
 
-private lemma ggQ2xFA_aroots_norm_ne {m : ℕ} {z : GGBCV m} (hz : z ∈ ggARoots m) :
-    z ⬝ᵥ z ≠ 0 := by
-  obtain ⟨p, q, hpq, a, ha, rfl⟩ := ggQ2xFA_aroots_classify hz
-  have hc : (Pi.single p 1 - Pi.single q 1 : GGBCV m) ⬝ᵥ
-      (Pi.single p 1 - Pi.single q 1) = 2 := by
-    rw [sub_dotProduct, dotProduct_sub, dotProduct_sub, ggQ2_AH_single_dot, ggQ2_AH_single_dot,
-      ggQ2_AH_single_dot, ggQ2_AH_single_dot, ite_eq_left rfl, ite_eq_right hpq, ite_eq_right (Ne.symm hpq),
-      ite_eq_left rfl]
-    decide
-  have ha2 : a * a = 1 := by
-    rcases ggQ2xFA_eq_one_or_neg_one a ha with h | h <;> rw [h] <;> decide
-  rw [smul_dotProduct, dotProduct_smul, hc]
-  simp only [smul_eq_mul]
-  rw [← mul_assoc, ha2, one_mul]
-  decide
-
 private lemma ggQ2xFA_Z_zero (D : GGQ2Lin 3) (n : ℕ)
     (hm : ((n + 1 : ℕ) : ZMod 3) ≠ 0) (τ : D.V ≃ₗ[ZMod 3] ↥(ggQ2_AH_H (n + 1)))
     (A : Subgroup (D.V ≃ₗ[ZMod 3] D.V)) :
@@ -969,20 +912,11 @@ private lemma ggQ2xFA_Z_roots (D : GGQ2Lin 3) (hbas : D.Basis) {n : ℕ} (hn : 5
       ∑ j : Fin (n + 1), ggQ2_AH_root n i j * (τ v : GGBCV (n + 1)) j) :
     ggARoots (n + 1) ⊆ ggQ2xFA_Z D n hm τ A := by
   intro z hz
-  refine ⟨⟨ggQ2xFA_aroots_norm_ne hz, ?_⟩, hz.2⟩
-  have h1 : ggBCRefl z (ggQ2xFA_aroots_norm_ne hz) ∈ ggBCReflGp (ggARoots (n + 1)) :=
-    Subgroup.subset_closure ⟨z, hz, ggQ2xFA_aroots_norm_ne hz, rfl⟩
+  refine ⟨⟨ggQ2xCA_aroots_norm_ne hz, ?_⟩, hz.2⟩
+  have h1 : ggBCRefl z (ggQ2xCA_aroots_norm_ne hz) ∈ ggBCReflGp (ggARoots (n + 1)) :=
+    Subgroup.subset_closure ⟨z, hz, ggQ2xCA_aroots_norm_ne hz, rfl⟩
   rw [← ggQ2xFA_Ext_weyl D hbas (by omega) hm e hA τ hcor hroot] at h1
   exact Subgroup.map_mono hW h1
-
-private lemma ggQ2xFA_ggBCRefl_dot {m : ℕ} (z : GGBCV m) (hz : z ⬝ᵥ z ≠ 0)
-    (u v : GGBCV m) : (ggBCRefl z hz u) ⬝ᵥ (ggBCRefl z hz v) = u ⬝ᵥ v := by
-  rw [ggQ2xFA_ggBCRefl_apply, ggQ2xFA_ggBCRefl_apply, sub_dotProduct, dotProduct_sub,
-    dotProduct_sub, smul_dotProduct, smul_dotProduct, dotProduct_smul, dotProduct_smul]
-  rw [dotProduct_comm u z]
-  simp only [smul_eq_mul]
-  field_simp
-  ring_nf
 
 private lemma ggQ2xFA_conj_reflection {m : ℕ} (P : GGBCV m ≃ₗ[ZMod 3] GGBCV m)
     (c : GGBCV m) (hc : c ⬝ᵥ c ≠ 0)
@@ -1012,11 +946,11 @@ private lemma ggQ2xFA_Z_closed (D : GGQ2Lin 3) (_hbas : D.Basis) {n : ℕ} (hn :
   obtain ⟨⟨hw', hr⟩, hwsum⟩ := hwZ
   rw [show hz' = hz from Subsingleton.elim _ _] at hs
   have hsw : (ggBCRefl z hz w) ⬝ᵥ (ggBCRefl z hz w) ≠ 0 := by
-    rw [ggQ2xFA_ggBCRefl_dot]; exact hw'
+    rw [ggQ2x_refl_orthogonal]; exact hw'
   refine ⟨⟨hsw, ?_⟩, ?_⟩
-  · have hconj := ggQ2xFA_conj_reflection (ggBCRefl z hz) w hw' (ggQ2xFA_ggBCRefl_dot z hz)
+  · have hconj := ggQ2xFA_conj_reflection (ggBCRefl z hz) w hw' (ggQ2x_refl_orthogonal z hz)
     have hmem : ggBCRefl (ggBCRefl z hz w)
-        (by rw [ggQ2xFA_ggBCRefl_dot]; exact hw') ∈
+        (by rw [ggQ2x_refl_orthogonal]; exact hw') ∈
         Subgroup.map (ggQ2xFA_Ext D n hm τ) A := by
       rw [← hconj]
       exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hs hr) (Subgroup.inv_mem _ hs)
@@ -1101,41 +1035,12 @@ private lemma ggQ2xFA_Z_cases (D : GGQ2Lin 3) (hbas : D.Basis) {n : ℕ} (hn : 5
     ggQ2xFA_Z_hyps D hbas hn h3 e hA ha0 x hx A hW hTF hHL hm τ hcor hroot
   exact ggQ2_A_Z (n + 1) (by omega) h3 (ggQ2xFA_Z D n hm τ A) hZ0 hZsum hZroots hZcl hHL'
 
-private lemma ggQ2xFA_sum_single_coord {m : ℕ} (i : Fin m) (c : ZMod 3) :
-    ∑ j, (Pi.single i c : GGBCV m) j = c := by
-  rw [Finset.sum_eq_single i]
-  · simp
-  · intro j _ hj; rw [Pi.single_eq_of_ne (M := fun _ => ZMod 3) hj]
-  · intro hi; exact absurd (Finset.mem_univ i) hi
-
-private lemma ggQ2xFA_sum_sub_single_coord {m : ℕ} (a b : Fin m) :
-    ∑ i, (Pi.single a (1 : ZMod 3) - Pi.single b (1 : ZMod 3) : GGBCV m) i = 0 := by
-  have h : (∑ i, (Pi.single a (1 : ZMod 3) - Pi.single b (1 : ZMod 3) : GGBCV m) i)
-      = (∑ i, (Pi.single a (1 : ZMod 3) : GGBCV m) i)
-        - (∑ i, (Pi.single b (1 : ZMod 3) : GGBCV m) i) :=
-    Finset.sum_sub_distrib _ _
-  rw [h, ggQ2xFA_sum_single_coord a 1, ggQ2xFA_sum_single_coord b 1, sub_self]
-
 private lemma ggQ2xFA_ggBCRefl_self {m : ℕ} (z : GGBCV m) (hz : z ⬝ᵥ z ≠ 0) :
     ggBCRefl z hz z = -z := by
-  rw [ggQ2x_ggBCRefl_apply, ggQ2x_mul_self_eq_one _ hz, one_smul]
+  rw [ggQ2x_ggBCRefl_apply, zmod3_sq_eq_one _ hz, one_smul]
   funext j
   simp only [Pi.add_apply, Pi.neg_apply]
   exact (by decide : ∀ x : ZMod 3, x + x = -x) (z j)
-
-private lemma ggQ2xFA_Z_swap_mem {m : ℕ} (Z : Set (GGBCV m))
-    (hZroots : ggARoots m ⊆ Z)
-    (hZcl : ∀ c ∈ Z, ∀ w ∈ Z, ∀ hc : c ⬝ᵥ c ≠ 0, ggBCRefl c hc w ∈ Z)
-    {z : GGBCV m} (hz : z ∈ Z) {a b : Fin m} (hab : a ≠ b) :
-    (fun i => z (Equiv.swap a b i)) ∈ Z := by
-  have hroot : (Pi.single a (1 : ZMod 3) - Pi.single b (1 : ZMod 3) : GGBCV m)
-      ∈ ggARoots m :=
-    ⟨ggQ2x_wt_sub_single a b hab, ggQ2xFA_sum_sub_single_coord a b⟩
-  have hρ : (Pi.single a (1 : ZMod 3) - Pi.single b (1 : ZMod 3) : GGBCV m) ⬝ᵥ
-      (Pi.single a (1 : ZMod 3) - Pi.single b (1 : ZMod 3) : GGBCV m) ≠ 0 := by
-    rw [ggQ2x_sub_single_norm a b hab]; decide
-  have hmem := hZcl _ (hZroots hroot) z hz hρ
-  rwa [ggQ2x_refl_sub_single a b hab z hρ] at hmem
 
 private lemma ggQ2xFA_Z_neg_mem {m : ℕ} (Z : Set (GGBCV m))
     (hZ0 : ∀ z ∈ Z, z ⬝ᵥ z ≠ 0)
@@ -1154,7 +1059,7 @@ private lemma ggQ2xFA_Z_perm_mem {m : ℕ} (Z : Set (GGBCV m))
   · intro z hz; simpa using hz
   · intro f a b hab hf z hz
     have hswap : (fun i => z (Equiv.swap a b i)) ∈ Z :=
-      ggQ2xFA_Z_swap_mem Z hZroots hZcl hz hab
+      ggQ2xA_swap_mem Z hZroots hZcl hz hab
     have h := hf _ hswap
     simpa only [Equiv.Perm.mul_apply] using h
 
@@ -1360,7 +1265,7 @@ private lemma ggQ2xFA_Z_inner (D : GGQ2Lin 3) (hbas : D.Basis) {n : ℕ} (hn : 5
 private lemma ggQ2xFA_isReflLin_bc {m : ℕ} (c : GGBCV m) (hc : c ⬝ᵥ c ≠ 0) :
     IsReflLin (ggBCRefl c hc) := by
   refine ⟨c, (2 / (c ⬝ᵥ c)) • ggBCDot c, ?_, rfl⟩
-  simp only [LinearMap.smul_apply, smul_eq_mul, ggQ2_AH_dot_apply]
+  simp only [LinearMap.smul_apply, smul_eq_mul, ggQ2x_ggBCDot_apply]
   field_simp
 
 private lemma ggQ2xFA_Ext_refl_root (D : GGQ2Lin 3) (n : ℕ)
@@ -1428,7 +1333,7 @@ private lemma ggQ2xFA_reflSet (D : GGQ2Lin 3) (hbas : D.Basis) {n : ℕ} (hn : 5
     have hsym := ggQ2xFA_cartan_symm D e hA
     have hφ' : (φ.comp (τ.symm : ↥(ggQ2_AH_H (n + 1)) ≃ₗ[ZMod 3] D.V).toLinearMap)
         (τ c) = 2 := by
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
       exact hφ
     have ht' : Module.reflection hφ' ∈ A.map (ggLinConj τ).toMonoidHom := by
       have heq : Module.reflection hφ' = ggLinConj τ t := by
@@ -1436,7 +1341,7 @@ private lemma ggQ2xFA_reflSet (D : GGQ2Lin 3) (hbas : D.Basis) {n : ℕ} (hn : 5
         apply LinearEquiv.ext; intro v
         change (Module.reflection hφ') v = τ ((Module.reflection hφ) (τ.symm v))
         rw [Module.reflection_apply, Module.reflection_apply]
-        simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply, map_sub, map_smul]
+        simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply, map_sub, map_smul]
       rw [heq]
       exact Subgroup.mem_map.mpr ⟨t, htA, rfl⟩
     obtain ⟨ε, hε, horth⟩ := ggQ2_S1_transport D hbas h4 hsym τ (ggQ2xFA_dotBilin (n + 1))
@@ -1449,7 +1354,7 @@ private lemma ggQ2xFA_reflSet (D : GGQ2Lin 3) (hbas : D.Basis) {n : ℕ} (hn : 5
       intro w
       have h1 := horth (τ w)
       rw [ggQ2xFA_dotBilin_apply] at h1
-      simpa only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply] using h1
+      simpa only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply] using h1
     have hcc : (τ c : GGBCV (n + 1)) ⬝ᵥ (τ c : GGBCV (n + 1)) ≠ 0 := by
       intro h0
       have h1 := hφ

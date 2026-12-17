@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneX10F4
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneX10Tri
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneX10Ree
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneX10TwE6
+import CFSG.Shared.LieType.Simplicity.Classical
 
 public section
 
@@ -21,7 +22,7 @@ theorem Pump516.isSimpleGroup_of_l4u4 {X : Type} [Group X] {p f : ℕ}
     (h : (p ^ f % 4 = 3 ∧ LieModel X .PSL 4 p f) ∨ (p ^ f % 4 = 1 ∧ LieModel X .PSU 4 p f)) :
     IsSimpleGroup X := by
   rcases h with ⟨-, h⟩ | ⟨-, h⟩
-  · exact Pump516.isSimpleGroup_of_lieModel_psl (by norm_num) h
+  · exact CatLeafProof.X10Sp.isSimpleGroup_of_lieModel_psl (by norm_num) h
   · rcases h with ⟨-, h⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
     · exact (ClassicalGroups.Unitary.fam_PSU_simplicity X 4 p f h).2
     all_goals exact absurd h0 (by norm_num)

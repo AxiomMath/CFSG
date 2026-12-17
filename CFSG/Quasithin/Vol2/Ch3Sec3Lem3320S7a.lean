@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3320S6c
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -124,30 +129,6 @@ theorem false_of_sl2 {Q : Type} [Group Q] [Finite Q] {r : ℕ} [Fact r.Prime] (h
     omega
   exact hv1 (hS S hSn hSs _ (S.pow_mem huS m) hv)
 
-theorem eq_bot_of_isSolvable {Q : Type*} [Group Q] [IsSimpleGroup Q]
-    (hnab : ∃ a b : Q, a * b ≠ b * a) (N : Subgroup Q) [N.Normal] (hN : Group.IsSolvable ↥N) :
-    N = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    rw [h] at hN
-    have hQ : Group.IsSolvable Q :=
-      Group.isSolvable_of_surjective
-        (f := (Subgroup.topEquiv : ↥(⊤ : Subgroup Q) ≃* Q).toMonoidHom) Subgroup.topEquiv.surjective
-    exact hab ((IsSimpleGroup.comm_iff_isSolvable.mpr hQ) a b)
-
-theorem commutatorElement_mul_central {Q : Type*} [Group Q] {a b z w : Q}
-    (hz : ∀ g : Q, g * z = z * g) (hw : ∀ g : Q, g * w = w * g) : ⁅a * z, b * w⁆ = ⁅a, b⁆ := by
-  have h1 : a * z * (b * w) = a * b * w * z := by
-    rw [mul_assoc a z, ← hz (b * w)]
-    group
-  have h2 : w * a⁻¹ = a⁻¹ * w := (hw a⁻¹).symm
-  simp only [commutatorElement_def]
-  rw [h1]
-  calc a * b * w * z * (a * z)⁻¹ * (b * w)⁻¹ = a * b * (w * a⁻¹) * w⁻¹ * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [h2]; group
-
 namespace Hyp3320
 
 variable {T M L D X : Subgroup G} (H : Hyp3320 G T M L D X)
@@ -216,7 +197,7 @@ theorem mem_pPrimeCore_of_mem (hB : IsB₀ X T D B₀) {I : Subgroup G} (hIB : I
     exact Subtype.ext (Subtype.ext h1)
   have hn' : ((B₀.subgroupOf I).map (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥I))).Normal :=
     hn.map _ (QuotientGroup.mk'_surjective _)
-  have h1 := eq_bot_of_isSolvable hnab _
+  have h1 := eq_bot_of_solvable_normal_of_simple hnab _
     (Group.isSolvable_of_surjective
       ((QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥I)).subgroupMap_surjective (B₀.subgroupOf I)))
   have h2 : QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥I) ⟨x, hx⟩ = 1 := by
@@ -231,7 +212,7 @@ theorem mem_pCoreOf_of_pow (hB : IsB₀ X T D B₀) {n : G} (hn : n ∈ B₀) {k
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hsub : IsSubnormal B₀ (X ⊔ T ⊔ D) :=
     A3.subnormal_of_normal hB.le (Subgroup.normal_subgroupOf_of_le_normalizer hB.nor)
-  have hsyl := A312.isSylowTwoOf_inf_of_subnormal hsub H.isSylowTwoOf_B
+  have hsyl := L246C127.isSylowTwoOf_inf_of_isSubnormal' hsub H.isSylowTwoOf_B
   obtain ⟨-, hT₀, -⟩ := H.T₀_eq hB.le hB.nor hB.inf hB.max
   rw [← hT₀]
   have hTB : X ⊔ T ⊔ D ≤ Subgroup.normalizer ((T ⊓ B₀ : Subgroup G) : Set G) := by
@@ -243,7 +224,7 @@ theorem mem_pCoreOf_of_pow (hB : IsB₀ X T D B₀) {n : G} (hn : n ∈ B₀) {k
   have h1 : n ^ ((T ⊓ B₀).subgroupOf B₀).index ∈ T ⊓ B₀ := by
     have := Subgroup.pow_index_mem ((T ⊓ B₀).subgroupOf B₀) (⟨n, hn⟩ : ↥B₀)
     exact this
-  exact Lem3328.mem_of_pow_odd hmo h1 (by rw [hk]; exact Subgroup.one_mem _)
+  exact mem_of_pow_odd hmo h1 (by rw [hk]; exact Subgroup.one_mem _)
 
 theorem rho_eq_one_of_isSolvable (hA : AS_A_1_31) (hB : IsB₀ X T D B₀)
     [(B₀.subgroupOf (X ⊔ T ⊔ D)).Normal] (hY : conjClosure X D ∈ cComp (X ⊔ T ⊔ D))
@@ -284,7 +265,7 @@ theorem rho_eq_one_of_isSolvable (hA : AS_A_1_31) (hB : IsB₀ X T D B₀)
     exact Group.isSolvable_of_isSolvable_injective
       (f := (Subgroup.subgroupOfEquivOfLe hS'le).toMonoidHom)
       (Subgroup.subgroupOfEquivOfLe hS'le).injective
-  have hbot := eq_bot_of_isSolvable hnab N' hN's
+  have hbot := eq_bot_of_solvable_normal_of_simple hnab N' hN's
   have hmem : ρ (s : ↥(X ⊔ T ⊔ D) ⧸ CFSG.pCore 2 ↥(X ⊔ T ⊔ D)) ∈ S' :=
     Subgroup.mem_map_of_mem _ (Subgroup.mem_map_of_mem _ hs)
   have hmem' : (⟨_, hS'le hmem⟩ : ↥(star (X ⊔ T ⊔ D) B₀ (conjClosure X D))) ∈ N' := hmem
@@ -411,14 +392,14 @@ theorem inf_B₀_le_pCoreOf (h36 : Vol2Native.A36ForSQTKCat) (hA : AS_A_1_31)
       rw [← hau, ← hbv, ← map_mul, ← map_mul]
       exact congrArg (fun w : ↥Yb => ρ (w : ↥(X ⊔ T ⊔ D) ⧸ CFSG.pCore 2 ↥(X ⊔ T ⊔ D)))
         (hc ⟨a, ha⟩ ⟨b, hb⟩)
-    exact hNb (@eq_bot_of_isSolvable _ _ hsY hnabY N' hN'n hN's)
+    exact hNb (@eq_bot_of_solvable_normal_of_simple _ _ hsY hnabY N' hN'n hN's)
   ·
     exfalso
     have hZ : N' ≤ Subgroup.center ↥Yb := by
       have hn' : (N'.map (QuotientGroup.mk' (Subgroup.center ↥Yb))).Normal :=
         hN'n.map _ (QuotientGroup.mk'_surjective _)
       have := hqY.2.1
-      have h1 := eq_bot_of_isSolvable hqY.2.2 _
+      have h1 := eq_bot_of_solvable_normal_of_simple hqY.2.2 _
         (Group.isSolvable_of_surjective ((QuotientGroup.mk' _).subgroupMap_surjective N'))
       rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h1
       exact h1
@@ -452,7 +433,7 @@ theorem inf_B₀_le_pCoreOf (h36 : Vol2Native.A36ForSQTKCat) (hA : AS_A_1_31)
         (Subgroup.mem_center_iff.mp (hZ (show (⟨m₁, hNbY hm₁⟩ : ↥Yb) ∈ N' from hm₁)) g)
       have hz₂ : ∀ g : ↥Yb, g * ⟨m₂, hNbY hm₂⟩ = ⟨m₂, hNbY hm₂⟩ * g := fun g =>
         (Subgroup.mem_center_iff.mp (hZ (show (⟨m₂, hNbY hm₂⟩ : ↥Yb) ∈ N' from hm₂)) g)
-      rw [ha, hb, commutatorElement_mul_central hz₁ hz₂, Subgroup.mem_subgroupOf,
+      rw [ha, hb, commutator_mul_central hz₁ hz₂, Subgroup.mem_subgroupOf,
         commutatorElement_def]
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
       have h1 : π₂ ⟨k₁, hk₁B⟩ ∈ Kb := Subgroup.mem_map_of_mem _ hk₁
@@ -550,17 +531,17 @@ theorem pCoreOf_YT_eq (hA : AS_A_1_31) (hB : IsB₀ X T D B₀)
           (Subgroup.subgroupOfEquivOfLe hPB).symm
       exact h1.map _
     have := hp.isNilpotent
-    exact eq_bot_of_isSolvable hnabB _ inferInstance
+    exact eq_bot_of_solvable_normal_of_simple hnabB _ inferInstance
   ·
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left ?_ ?_
     · intro u hu
-      exact ChiefCount.mem_normalizer_inf (Subgroup.le_normalizer hu) (hB.nor (hYTB hu))
+      exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hu) (hB.nor (hYTB hu))
     · rintro ⟨u, huYT, huB⟩
       have hTY : T ≤ Subgroup.normalizer (conjClosure X D : Set G) := hTB.trans H.hBY
-      obtain ⟨y, hy, t, ht, rfl⟩ := (B19Aux.mem_sup_iff_of_le_normalizer hTY).mp huYT
+      obtain ⟨y, hy, t, ht, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hTY).mp huYT
       obtain ⟨a, ha⟩ := H.h.sylow.1 ⟨t, ht⟩
       have ha' : t ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-      obtain ⟨y', hy', e⟩ := S3320.pow_mul_mem hy (hTY ht) (2 ^ a)
+      obtain ⟨y', hy', e⟩ := exists_pow_eq_mul hy (hTY ht) (2 ^ a)
       rw [ha', mul_one] at e
       have h1 : (y * t) ^ 2 ^ a ∈ conjClosure X D ⊓ B₀ := ⟨e ▸ hy', B₀.pow_mem huB _⟩
       obtain ⟨b, hb⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 (X ⊔ T ⊔ D)) ⟨_, hle h1⟩

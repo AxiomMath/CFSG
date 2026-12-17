@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma69O
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -27,17 +29,17 @@ theorem mem_Zg {α : G} (hα : AlphaSpec S z t α) {u : G} :
   constructor
   · intro hu
     obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_le_centralizer hc hu
-    rcases mem_zpowers_sq_eq_one hα.sq ha with rfl | rfl <;>
-      rcases mem_zpowers_sq_eq_one h.t_sq hb with rfl | rfl
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hα.sq ha with rfl | rfl <;>
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.t_sq hb with rfl | rfl
     · left; simp
     · right; left; simp
     · right; right; left; simp
     · right; right; right; rfl
   · rintro (rfl | rfl | rfl | rfl)
     · exact one_mem _
-    · exact mem_sup_right (mem_zpowers _)
-    · exact mem_sup_left (mem_zpowers _)
-    · exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _))
+    · exact Subgroup.mem_sup_right (mem_zpowers _)
+    · exact Subgroup.mem_sup_left (mem_zpowers _)
+    · exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem Zg_conj {α : G} (hα : AlphaSpec S z t α) {m : G}
     (hm : m ∈ normalizer ((S ⊔ E : Subgroup G) : Set G)) {a : G}
@@ -62,7 +64,7 @@ theorem Theta_inv {α : G} (hα : AlphaSpec S z t α) {m : G}
     (hm : m ∈ normalizer ((S ⊔ E : Subgroup G) : Set G)) {e : G} (he : e ∈ E2 E t) :
     ∃ a ∈ (zpowers α ⊔ zpowers t : Subgroup G), ∃ e' ∈ E2 E t, m * e * m⁻¹ = a * e' := by
   have hXeq := h.X_eq hα
-  have hu : m * e * m⁻¹ ∈ S ⊔ E := (mem_normalizer_iff.1 hm e).1 (mem_sup_right he.1)
+  have hu : m * e * m⁻¹ ∈ S ⊔ E := (mem_normalizer_iff.1 hm e).1 (Subgroup.mem_sup_right he.1)
   have hu2 : m * e * m⁻¹ * (m * e * m⁻¹) = 1 := by
     calc m * e * m⁻¹ * (m * e * m⁻¹) = m * (e * e) * m⁻¹ := by group
       _ = 1 := by rw [he.2.1]; group

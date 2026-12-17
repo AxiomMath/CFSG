@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139B
 public import CFSG.LocalAnalysis.WeakClosure81.SixFourteenOmega4UniqueAbstract
 public import CFSG.LocalAnalysis.WeakClosure81.SixFourteenN3MovedContradiction
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139CTensorAux1
+import CFSG.Shared.Assembly.Subnormal
 
 public section
 
@@ -533,7 +534,7 @@ theorem natTensor_order3_even {Y : Subgroup (MulAut W)} {U : Subgroup W} {d a : 
       exact e.injective (Multiplicative.toAdd.injective h)
     have hle : U ≤ fixV (Subgroup.zpowers x) := by
       intro u hu
-      rw [mem_fixV_zpowers_iff]
+      rw [Quasithin.mem_fixV_zpowers_iff_apply]
       have h := congrArg (fun v : ↥U => (v : W)) (hxfix ⟨u, hu⟩)
       exact h
     have hle' : U ≤ (⊥ : Subgroup W) := by rw [← hfix]; exact le_inf hle le_rfl
@@ -642,7 +643,7 @@ theorem Std139.selection (hw2 : ∀ w : W, w ^ 2 = 1) (S : Std139 G X D s Y n)
   have hfixX : fixV X = ⊥ := hzspec.2.2.2.1
   have hzmem : z ∈ X := hzX ▸ Subgroup.mem_zpowers z
   have hKd' : IsComponentOf (K.map (MulAut.conj d).toMonoidHom) G :=
-    CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hK (S.DG hd)
+    CGT.Foote82.BranchAAux.isComponentOf_conj hK (S.DG hd)
   have hLle : swapPair K d ≤ Subgroup.centralizer ({z} : Set (MulAut W)) := by
     rw [swapPair]
     refine sup_le ?_ ?_

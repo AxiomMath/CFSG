@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEndingNormalizerOdd
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryEndingSylowAut
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -38,7 +40,7 @@ theorem mem_centralizer_of_mul_self_eq_one {E : Type*} [Field E] [CharP E 2] {σ
     (hc₂ : U3RootCoords Y₂ σ u₂ v₂) (hU : Y₁ ⊔ Y₂ = U) (hinf : Y₁ ⊓ Y₂ = ⊥)
     (hcomm : ∀ a ∈ Y₁, ∀ b ∈ Y₂, a * b = b * a) {x : G} (hx : x ∈ U) (hxx : x * x = 1) :
     x ∈ centralizer (U : Set G) := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_eq_of_mem_sup_of_commute hcomm (hU ▸ hx)
+  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_comm hcomm (hU ▸ hx)
   have hab : a * b = b * a := hcomm a ha b hb
   have h1 : a * a = (b * b)⁻¹ := by
     have e : a * b * (a * b) = (a * a) * (b * b) := by

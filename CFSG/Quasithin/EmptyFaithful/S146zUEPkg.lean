@@ -65,7 +65,7 @@ theorem geom_package_of_lt (S : Setting146 G T M)
   have hA₁A := hF98.A₁_le_Uγ (g := k)
   have h5b := hF98.F913_5b sk
   have hcommA : ∀ a ∈ F8.Uγ (VZ T M) (mcOf T) (k : G), ∀ b ∈ F8.Uγ (VZ T M) (mcOf T) (k : G),
-      a * b = b * a := fun a ha b hb => isElemAbelian_comm hAel ha hb
+      a * b = b * a := fun a ha b hb => StandardType.a8nr_comm_of_mem hAel ha hb
   have hHZ : ∀ x ∈ mcOf T, ∀ z ∈ quasithinOmegaOneCenter T, x * z = z * x := fun x hx z hz =>
     (Subgroup.mem_centralizer_iff.mp hx z hz).symm
   set A := F8.Uγ (VZ T M) (mcOf T) (k : G) with hA
@@ -75,7 +75,7 @@ theorem geom_package_of_lt (S : Setting146 G T M)
   set Z := quasithinOmegaOneCenter T with hZ
   set Q := pCoreOf 2 (mcOf T) with hQ
   have hpU : IsPGroup 2 U := hF98.toHypF91.isPGroup_conjClosure
-  have hpA : IsPGroup 2 A := isPGroup_of_isElemAbelian hAel
+  have hpA : IsPGroup 2 A := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hAel
   have hUN : ∀ x ∈ mcOf T, ∀ u ∈ U, x * u * x⁻¹ ∈ U := fun x hx u hu =>
     (Subgroup.mem_normalizer_iff.mp (le_normalizer_conjClosure (VZ T M) (mcOf T) hx) u).mp hu
   have hAN₁ : ∀ a ∈ A, a ∈ Subgroup.normalizer (A₁ : Set G) := fun a ha =>

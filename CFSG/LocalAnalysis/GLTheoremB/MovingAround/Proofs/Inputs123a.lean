@@ -4,6 +4,13 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma123
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.AltFacts3
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims126
 public import CFSG.HardMathSupport.Solomon.Proving.AutSixBalance
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -18,18 +25,11 @@ section Aut
 
 variable {Y : Type*} [Group Y]
 
-theorem mem_center_map (φ : MulAut Y) {z : Y} (hz : z ∈ Subgroup.center Y) :
-    φ z ∈ Subgroup.center Y := by
-  rw [Subgroup.mem_center_iff] at hz ⊢
-  intro g
-  obtain ⟨h, rfl⟩ := φ.surjective g
-  rw [← map_mul, ← map_mul, hz h]
-
 @[expose] noncomputable def centerRes (Y : Type*) [Group Y] :
     MulAut Y →* MulAut ↥(Subgroup.center Y) where
   toFun φ :=
-    { toFun := fun z => ⟨φ z.1, mem_center_map φ z.2⟩
-      invFun := fun z => ⟨φ.symm z.1, mem_center_map φ.symm z.2⟩
+    { toFun := fun z => ⟨φ z.1, mulAut_mem_center φ z.2⟩
+      invFun := fun z => ⟨φ.symm z.1, mulAut_mem_center φ.symm z.2⟩
       left_inv := fun z => Subtype.ext (φ.symm_apply_apply z.1)
       right_inv := fun z => Subtype.ext (φ.apply_symm_apply z.1)
       map_mul' := fun z w => Subtype.ext (map_mul φ z.1 w.1) }
@@ -39,38 +39,12 @@ theorem mem_center_map (φ : MulAut Y) {z : Y} (hz : z ∈ Subgroup.center Y) :
 theorem centerRes_apply (φ : MulAut Y) (z : ↥(Subgroup.center Y)) :
     ((centerRes Y φ z : ↥(Subgroup.center Y)) : Y) = φ z.1 := rfl
 
-theorem mul_conj_mul_inv (φ : MulAut Y) (y : Y) :
-    φ * MulAut.conj y * φ⁻¹ = MulAut.conj (φ y) := by
-  ext z
-  simp [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-
 theorem inv_mul_apply_mem_center {δ : MulAut Y} {y : Y}
     (h : MulAut.conj y * δ = δ * MulAut.conj y) : y⁻¹ * δ y ∈ Subgroup.center Y := by
-  apply Lemma123.mem_center_of_conj_eq_one
+  apply mem_center_of_conj_eq_one
   have h1 : MulAut.conj (δ y) = MulAut.conj y := by
-    rw [← mul_conj_mul_inv, ← h, mul_inv_cancel_right]
+    rw [← Fischer.mul_conj_mul_inv, ← h, mul_inv_cancel_right]
   rw [map_mul, map_inv, h1, inv_mul_cancel]
-
-theorem le_normalizer_of_conj {S Q : Subgroup Y} (h : ∀ g ∈ S, ∀ q ∈ Q, g * q * g⁻¹ ∈ Q) :
-    S ≤ Subgroup.normalizer (Q : Set Y) := fun g hg =>
-  Lemma123.mem_normalizer_of_conj_mem (h g hg) (h g⁻¹ (S.inv_mem hg))
-
-theorem conj_mem_of_sup {P R T : Subgroup Y} {g : Y} (h1 : ∀ x ∈ P, g * x * g⁻¹ ∈ T)
-    (h2 : ∀ x ∈ R, g * x * g⁻¹ ∈ T) : ∀ x ∈ P ⊔ R, g * x * g⁻¹ ∈ T := by
-  intro x hx
-  have hle : P ⊔ R ≤ T.comap (MulAut.conj g).toMonoidHom :=
-    sup_le (fun y hy => Subgroup.mem_comap.2 (by simpa [MulAut.conj_apply] using h1 y hy))
-      (fun y hy => Subgroup.mem_comap.2 (by simpa [MulAut.conj_apply] using h2 y hy))
-  simpa [MulAut.conj_apply] using Subgroup.mem_comap.1 (hle hx)
-
-theorem eq_one_of_isPGroup_of_pow_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {S : Subgroup Y}
-    (hS : IsPGroup p S) {g : Y} (hg : g ∈ S) {m : ℕ} (hgm : g ^ (2 ^ m) = 1) : g = 1 := by
-  obtain ⟨j, hj⟩ := hS ⟨g, hg⟩
-  have hj' : g ^ (p ^ j) = 1 := by simpa using congrArg Subtype.val hj
-  have hcop : Nat.Coprime (p ^ j) (2 ^ m) :=
-    Nat.Coprime.pow _ _ ((Nat.coprime_primes hp Nat.prime_two).2 hp2)
-  exact orderOf_eq_one_iff.1 (Nat.eq_one_of_dvd_coprimes hcop (orderOf_dvd_of_pow_eq_one hj')
-    (orderOf_dvd_of_pow_eq_one hgm))
 
 end Aut
 
@@ -132,7 +106,7 @@ theorem deltaImage_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X D K : Subgroup
   have hAI : A ≤ I := by
     rintro _ ⟨x, hx, rfl⟩
     have hxK : (x : G) ∈ K := (hKC x hx).1
-    rw [show x = ⟨(x : G), x.2⟩ from rfl, Lemma123.barAut_of_mem hxK x.2]
+    rw [show x = ⟨(x : G), x.2⟩ from rfl, barAut_eq_conj_mk hxK x.2]
     exact ⟨_, rfl⟩
   have hAC : A ≤ Subgroup.centralizer ({δ} : Set _) := by
     rintro _ ⟨x, hx, rfl⟩
@@ -147,12 +121,12 @@ theorem deltaImage_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X D K : Subgroup
     · exact (Subgroup.mem_normalizer_iff.1 w.2 x).1 hxK
     · simp only [Subgroup.coe_mul, Subgroup.coe_inv]
       exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hwC.2 hxC.2) (Subgroup.inv_mem _ hwC.2)
-  have hWnA : W ≤ Subgroup.normalizer (A : Set _) := le_normalizer_of_conj hWA
+  have hWnA : W ≤ Subgroup.normalizer (A : Set _) := le_normalizer_of_forall_conj hWA
   set Q₀ : Subgroup G := (K ⊓ Subgroup.centralizer ({d} : Set G)) ⊓ O with hQ₀
   set A₀ : Subgroup (MulAut (barOf p K)) := (Q₀.subgroupOf N).map (barAut p K) with hA₀
   have hA₀A : A₀ ≤ A := Subgroup.map_mono (Subgroup.comap_mono inf_le_left)
   have hA₀n : A ≤ Subgroup.normalizer (A₀ : Set _) := by
-    refine le_normalizer_of_conj ?_
+    refine le_normalizer_of_forall_conj ?_
     rintro _ ⟨x, hx, rfl⟩ _ ⟨q, hq, rfl⟩
     obtain ⟨hxK, hxC⟩ := hKC x hx
     have hq' := Subgroup.mem_subgroupOf.1 hq
@@ -196,8 +170,8 @@ theorem deltaImage_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X D K : Subgroup
   have hAP : A ≤ Subgroup.normalizer (pCoreOf 2 A : Set _) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 A
   have hBQ : B ≤ Subgroup.normalizer (Q : Set _) := by
-    refine sup_le (le_normalizer_of_conj fun a ha => conj_mem_of_sup ?_ ?_)
-      (le_normalizer_of_conj fun ω hω => conj_mem_of_sup ?_ ?_)
+    refine sup_le (le_normalizer_of_forall_conj fun a ha => ComponentClassification.SmallLocal.conj_mem_sup ?_ ?_)
+      (le_normalizer_of_forall_conj fun ω hω => ComponentClassification.SmallLocal.conj_mem_sup ?_ ?_)
     · intro q hq
       exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.1 (hAP ha) q).1 hq)
     · intro ω hω
@@ -212,12 +186,12 @@ theorem deltaImage_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X D K : Subgroup
     le_sup_right.trans (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hQB hBQ hQ2)
   have hZ : ∀ ω ∈ W, ∀ z ∈ Subgroup.center (barOf p K), ω z = z := by
     have hR : IsPGroup p ↥(Subgroup.center (barOf p K)) :=
-      SchurFacts.isPGroup_center_of_glaPPrimeCore_eq_bot hp (glaPPrimeCore_quotient_eq_bot hp)
+      HardMathSupport.Solomon.Coordinator.i271h_center_isPGroup hp (glaPPrimeCore_quotient_eq_bot hp)
     set Z : Subgroup (MulAut (barOf p K)) := Subgroup.zpowers δ with hZdef
     have hdNp : dN ^ p = 1 := Subtype.ext (by simpa using hdp)
     have hδp : δ ^ p = 1 := by rw [hδdef, ← map_pow, hdNp, map_one]
-    have hZp : IsPGroup p ↥Z := l119_isPGroup_zpowers hδp
-    have hWp : ¬ p ∣ Nat.card ↥W := Lemma123.not_dvd_card_of_isPGroup_two hp hp2 hW2
+    have hZp : IsPGroup p ↥Z := ggIsPGroup_zpowers hδp
+    have hWp : ¬ p ∣ Nat.card ↥W := out1517_of_bar_aux_not_dvd_card hp hp2 hW2
     let α : ↥W →* MulAut ↥(Subgroup.center (barOf p K)) := (centerRes (barOf p K)).comp W.subtype
     let β : ↥Z →* MulAut ↥(Subgroup.center (barOf p K)) := (centerRes (barOf p K)).comp Z.subtype
     have hαβ : ∀ a b, α a * β b = β b * α a := by
@@ -257,7 +231,7 @@ theorem deltaImage_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X D K : Subgroup
         rw [← hwa, ← hyr, barAut_mk, QuotientGroup.mk_mul, QuotientGroup.mk_inv]
       have hgZ : (a : MulAut (barOf p K)) (r : barOf p K) * (r : barOf p K)⁻¹ ∈
           Subgroup.center (barOf p K) :=
-        Subgroup.mul_mem _ (mem_center_map _ r.2) (Subgroup.inv_mem _ r.2)
+        Subgroup.mul_mem _ (mulAut_mem_center _ r.2) (Subgroup.inv_mem _ r.2)
       have hgpow : ((a : MulAut (barOf p K)) (r : barOf p K) * (r : barOf p K)⁻¹) ^ (2 ^ m) = 1 := by
         rw [hg, ← QuotientGroup.mk_pow]
         have h1 : (yw * y⁻¹) ^ (2 ^ m) = 1 := Subtype.ext (by rw [Subgroup.coe_pow, hywc, hm']; rfl)
@@ -272,7 +246,7 @@ theorem deltaImage_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X D K : Subgroup
     intro k hk
     obtain ⟨y, hyC, rfl⟩ := AltFacts3.exists_fixed_lift hp dN.2 hdp hk
     refine ⟨⟨(y : G), Subgroup.le_normalizer y.2⟩, Subgroup.mem_subgroupOf.2 ⟨y.2, hyC⟩, ?_⟩
-    exact Lemma123.barAut_of_mem y.2 _
+    exact barAut_eq_conj_mk y.2 _
   have hSI : ∀ ι ∈ I ⊓ Subgroup.centralizer ({δ} : Set _), ∀ b ∈ B, ι * b * ι⁻¹ ∈ B := by
     intro ι hι
     obtain ⟨⟨y, rfl⟩, hιC⟩ := Subgroup.mem_inf.1 hι
@@ -281,7 +255,7 @@ theorem deltaImage_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X D K : Subgroup
     set z : barOf p K := y⁻¹ * δ y with hz
     have hδy : δ y = y * z := by rw [hz]; group
     have hzc : ∀ g : barOf p K, z * g = g * z := fun g => (Subgroup.mem_center_iff.1 hyz g).symm
-    refine conj_mem_of_sup ?_ ?_
+    refine ComponentClassification.SmallLocal.conj_mem_sup ?_ ?_
     · intro a ha
       obtain ⟨x, hx, rfl⟩ := ha
       obtain ⟨hxK, hxC⟩ := hKC x hx
@@ -294,7 +268,7 @@ theorem deltaImage_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X D K : Subgroup
         show d * (x : G) * d⁻¹ = x
         rw [← hc]
         group
-      rw [show x = ⟨(x : G), x.2⟩ from rfl, Lemma123.barAut_of_mem hxK x.2]
+      rw [show x = ⟨(x : G), x.2⟩ from rfl, barAut_eq_conj_mk hxK x.2]
       refine Subgroup.mem_sup_left ?_
       rw [← map_inv, ← map_mul, ← map_mul]
       apply hliftA
@@ -307,7 +281,7 @@ theorem deltaImage_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X D K : Subgroup
       have hωδ : ω * δ = δ * ω := Subgroup.mem_centralizer_singleton_iff.1 (hWC hω)
       have hmem : MulAut.conj y * ω * (MulAut.conj y)⁻¹ * ω⁻¹ ∈ A := by
         have e : MulAut.conj y * ω * (MulAut.conj y)⁻¹ * ω⁻¹ = MulAut.conj (y * (ω y)⁻¹) := by
-          rw [map_mul, map_inv, ← mul_conj_mul_inv ω y]
+          rw [map_mul, map_inv, ← Fischer.mul_conj_mul_inv ω y]
           group
         rw [e]
         apply hliftA
@@ -318,13 +292,13 @@ theorem deltaImage_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X D K : Subgroup
       have h := B.mul_mem (Subgroup.mem_sup_left hmem) (Subgroup.mem_sup_right hω)
       simpa [mul_assoc] using h
   have hSIn : I ⊓ Subgroup.centralizer ({δ} : Set _) ≤ Subgroup.normalizer (B : Set _) :=
-    le_normalizer_of_conj hSI
+    le_normalizer_of_forall_conj hSI
   set Cδ : Subgroup (MulAut (barOf p K)) := (I ⊔ W) ⊓ Subgroup.centralizer ({δ} : Set _) with hCδ
   have hBC : B ≤ Cδ := sup_le (le_inf (hAI.trans le_sup_left) hAC) (le_inf le_sup_right hWC)
   have hCB : Cδ ≤ Subgroup.normalizer (B : Set _) := by
     intro c hc
     obtain ⟨hcH, hcC⟩ := Subgroup.mem_inf.1 hc
-    have : I.Normal := Lemma123.innerAut_normal (barOf p K)
+    have : I.Normal := Inputs27.innerAut_normal_local (barOf p K)
     have hcm : c ∈ ((I : Subgroup (MulAut (barOf p K))) : Set (MulAut (barOf p K))) *
         ((W : Subgroup (MulAut (barOf p K))) : Set (MulAut (barOf p K))) := by
       rw [← Subgroup.normal_mul]
@@ -357,21 +331,8 @@ theorem map_pCoreOf_le [Finite Y] (f : Y →* Y') (S : Subgroup Y) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
     (Subgroup.map_mono (CFSG.LieType.BorelTits.pCoreOf_le 2 S))
-    (Lemma123.map_le_normalizer_map f (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 S))
+    (transfer_normalizer f (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 S))
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 S).map f)
-
-theorem map_inf_centralizer (f : Y →* Y') (hf : Function.Injective f) (H : Subgroup Y) (δ : Y) :
-    (H ⊓ Subgroup.centralizer ({δ} : Set Y)).map f =
-      H.map f ⊓ Subgroup.centralizer ({f δ} : Set Y') := by
-  apply le_antisymm
-  · rintro _ ⟨x, ⟨hxH, hxC⟩, rfl⟩
-    refine ⟨⟨x, hxH, rfl⟩, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
-    show f x * f δ = f δ * f x
-    rw [← map_mul, ← map_mul, (Subgroup.mem_centralizer_singleton_iff.1 hxC).eq]
-  · rintro _ ⟨⟨x, hxH, rfl⟩, hxC⟩
-    refine ⟨x, ⟨hxH, Subgroup.mem_centralizer_singleton_iff.2 (hf ?_)⟩, rfl⟩
-    rw [map_mul, map_mul]
-    exact Subgroup.mem_centralizer_singleton_iff.1 hxC
 
 theorem map_localDeltaTwoIn_le [Finite Y] (f : Y →* Y') (hf : Function.Injective f) (H D : Subgroup Y) :
     (localDeltaTwoIn H D).map f ≤ localDeltaTwoIn (H.map f) (D.map f) := by
@@ -380,7 +341,7 @@ theorem map_localDeltaTwoIn_le [Finite Y] (f : Y →* Y') (hf : Function.Injecti
   obtain ⟨δ, hδ, rfl⟩ := hδ'
   have hδ1 : δ ≠ 1 := fun h => hδ'1 (by rw [h, map_one])
   refine (Subgroup.map_mono ((iInf_le _ δ).trans ((iInf_le _ hδ).trans (iInf_le _ hδ1)))).trans ?_
-  rw [← map_inf_centralizer f hf H δ]
+  rw [← map_inf_centralizer_singleton f hf H δ]
   exact map_pCoreOf_le f _
 
 theorem isLocallyOTwoBalanced_of_map [Finite Y] [Finite Y'] {p k : ℕ} (f : MulAut Y →* MulAut Y')
@@ -391,7 +352,7 @@ theorem isLocallyOTwoBalanced_of_map [Finite Y] [Finite Y'] {p k : ℕ} (f : Mul
   have hD' : IsEkIn p k (A.map f) (D.map f) :=
     ⟨Subgroup.map_mono hDA, CFSG.SectionRank.isElemAbelian_map hDel f,
       by rw [Subgroup.card_map_of_injective hf, hDc]⟩
-  have h0 := h _ hD' _ (hinn.trans (Subgroup.map_mono hH)) (Lemma123.map_le_normalizer_map f hDH)
+  have h0 := h _ hD' _ (hinn.trans (Subgroup.map_mono hH)) (transfer_normalizer f hDH)
   have hle := map_localDeltaTwoIn_le f hf H D
   rw [h0] at hle
   exact (Subgroup.map_eq_bot_iff_of_injective _ hf).1 (le_bot_iff.1 hle)
@@ -404,7 +365,7 @@ theorem isWeaklyLocallyOTwoBalanced_of_map [Finite Y] [Finite Y'] {p k : ℕ} (f
   have hD' : IsEkIn p k (A.map f) (D.map f) :=
     ⟨Subgroup.map_mono hDA, CFSG.SectionRank.isElemAbelian_map hDel f,
       by rw [Subgroup.card_map_of_injective hf, hDc]⟩
-  have h0 := h _ hD' _ (hinn.trans (Subgroup.map_mono hH)) (Lemma123.map_le_normalizer_map f hAH)
+  have h0 := h _ hD' _ (hinn.trans (Subgroup.map_mono hH)) (transfer_normalizer f hAH)
   have hle : (⁅localDeltaTwoIn H D, A⁆).map f ≤ ⁅localDeltaTwoIn (H.map f) (D.map f), A.map f⁆ := by
     rw [Subgroup.map_commutator]
     exact Subgroup.commutator_mono (map_localDeltaTwoIn_le f hf H D) le_rfl
@@ -422,16 +383,12 @@ theorem isWeaklyLocallyOTwoBalancedWrtP_of_map [Finite Y] [Finite Y'] {p k : ℕ
   fun _A hA => isWeaklyLocallyOTwoBalanced_of_map f hf hinn
     (h _ (CFSG.SectionRank.isElemAbelian_map hA f))
 
-theorem congr_conj (e : Y ≃* Y') (y : Y) : MulAut.congr e (MulAut.conj y) = MulAut.conj (e y) := by
-  ext z
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
 theorem innerAut_le_map_congr (e : Y ≃* Y') :
     innerAut Y' ≤ (innerAut Y).map (MulAut.congr e).toMonoidHom := by
   rintro _ ⟨y', rfl⟩
   refine ⟨MulAut.conj (e.symm y'), ⟨_, rfl⟩, ?_⟩
   show MulAut.congr e (MulAut.conj (e.symm y')) = MulAut.conj y'
-  rw [congr_conj, MulEquiv.apply_symm_apply]
+  rw [congr_conj_eq, MulEquiv.apply_symm_apply]
 
 theorem isLocallyOTwoBalancedWrtP_congr [Finite Y] [Finite Y'] {p k : ℕ} (e : Y ≃* Y') :
     IsLocallyOTwoBalancedWrtP p k Y ↔ IsLocallyOTwoBalancedWrtP p k Y' :=
@@ -470,7 +427,7 @@ open Equiv Equiv.Perm
 theorem innerHom_injective (Y : Type*) [Group Y] : Function.Injective (innerHom Y) := by
   refine (injective_iff_map_eq_one _).2 fun q hq => ?_
   obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
-  exact (QuotientGroup.eq_one_iff y).2 (Lemma123.mem_center_of_conj_eq_one hq)
+  exact (QuotientGroup.eq_one_iff y).2 (mem_center_of_conj_eq_one hq)
 
 theorem innerHom_range (Y : Type*) [Group Y] : (innerHom Y).range = innerAut Y := by
   apply le_antisymm
@@ -578,7 +535,7 @@ theorem pCoreOf_ne_bot_of_four {M : Type*} [Group M] [Finite M] (ψ : ↥(altern
       rw [← Perm.mul_apply, ← hgσ, Perm.mul_apply]
       exact (g : Perm α).injective.eq_iff
     have hgL : g ∈ Subgroup.normalizer (L' : Set ↥(alternatingGroup α)) := by
-      refine le_normalizer_of_conj (S := Subgroup.zpowers g) (fun g' hg' l hl => ?_) (Subgroup.mem_zpowers g)
+      refine le_normalizer_of_forall_conj (U := Subgroup.zpowers g) (fun g' hg' l hl => ?_) (Subgroup.mem_zpowers g)
       obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg'
       have hP' : ∀ x, P (((g ^ m : ↥(alternatingGroup α)) : Perm α) x) ↔ P x := by
         intro x
@@ -591,7 +548,7 @@ theorem pCoreOf_ne_bot_of_four {M : Type*} [Group M] [Finite M] (ψ : ↥(altern
       simpa using AltFacts3.conj_mem_altOn P hP' hl
     have hgT₀ : g ∈ Subgroup.normalizer (T₀ : Set ↥(alternatingGroup α)) :=
       CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L' hgL
-    exact Lemma123.map_le_normalizer_map ψ (Subgroup.zpowers_le.2 hgT₀) ⟨g, Subgroup.mem_zpowers g, rfl⟩
+    exact transfer_normalizer ψ (Subgroup.zpowers_le.2 hgT₀) ⟨g, Subgroup.mem_zpowers g, rfl⟩
   have hT2 : IsPGroup 2 ↥T := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L').map ψ
   intro hbot
   apply hTne
@@ -622,9 +579,9 @@ theorem not_balanced_of_four {Y : Type*} [Group Y] [Finite Y] {n p : ℕ} (hp : 
   have hdo : orderOf d = p := by rw [hd, orderOf_injective ψ hψi]; exact hσo
   have hdp : d ^ p = 1 := by rw [← hdo]; exact pow_orderOf_eq_one d
   have hD : IsEkIn p 1 (Subgroup.zpowers d) (Subgroup.zpowers d) :=
-    ⟨le_rfl, CFSG.Open.isElemAbelian_zpowers hdp, by rw [Nat.card_zpowers, hdo, pow_one]⟩
+    ⟨le_rfl, Quasithin.isElemAbelian_zpowers_of_pow_eq_one hdp, by rw [Nat.card_zpowers, hdo, pow_one]⟩
   have hdI : d ∈ innerAut Y := hψr ▸ ⟨_, rfl⟩
-  have h0 := hbal _ (CFSG.Open.isElemAbelian_zpowers hdp) _ hD (innerAut Y) le_rfl
+  have h0 := hbal _ (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hdp) _ hD (innerAut Y) le_rfl
     ((Subgroup.zpowers_le.2 hdI).trans Subgroup.le_normalizer)
   rw [localDeltaTwoIn_zpowers hp hdo, ← hψr] at h0
   exact pCoreOf_ne_bot_of_four ψ hψi hσ h4 h0
@@ -959,7 +916,7 @@ theorem pCoreOf_ne_bot_of_two {M : Type} [Group M] [Finite M] (ψ : Perm α →*
       _ = σ * t := by group
   set V : Subgroup M := Subgroup.zpowers (ψ t) with hV
   have hV2 : IsPGroup 2 ↥V :=
-    l119_isPGroup_zpowers (p := 2) (x := ψ t) (by rw [← map_pow, ht, pow_two, Equiv.swap_mul_self, map_one])
+    ggIsPGroup_zpowers (p := 2) (g := ψ t) (by rw [← map_pow, ht, pow_two, Equiv.swap_mul_self, map_one])
   have hVne : V ≠ ⊥ := by
     intro h
     have h1 : ψ t ∈ V := Subgroup.mem_zpowers _
@@ -982,7 +939,7 @@ theorem pCoreOf_ne_bot_of_two {M : Type} [Group M] [Finite M] (ψ : Perm α →*
       show ψ g * ψ t = ψ t * ψ g
       calc ψ g * ψ t = (ψ g * ψ t * (ψ g)⁻¹) * ψ g := by group
         _ = ψ t * ψ g := by rw [hc]
-    refine le_normalizer_of_conj (S := Subgroup.zpowers (ψ g)) ?_ (Subgroup.mem_zpowers _)
+    refine le_normalizer_of_forall_conj (U := Subgroup.zpowers (ψ g)) ?_ (Subgroup.mem_zpowers _)
     intro g' hg' v hv
     obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg'
     obtain ⟨m', rfl⟩ := Subgroup.mem_zpowers_iff.1 hv
@@ -1001,8 +958,8 @@ theorem not_balanced_of_core {Y : Type*} [Group Y] [Finite Y] {p : ℕ} (hp : p.
   intro hbal
   have hdp : d ^ p = 1 := by rw [← hd]; exact pow_orderOf_eq_one d
   have hD : IsEkIn p 1 (Subgroup.zpowers d) (Subgroup.zpowers d) :=
-    ⟨le_rfl, CFSG.Open.isElemAbelian_zpowers hdp, by rw [Nat.card_zpowers, hd, pow_one]⟩
-  have h0 := hbal _ (CFSG.Open.isElemAbelian_zpowers hdp) _ hD H hH
+    ⟨le_rfl, Quasithin.isElemAbelian_zpowers_of_pow_eq_one hdp, by rw [Nat.card_zpowers, hd, pow_one]⟩
+  have h0 := hbal _ (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hdp) _ hD H hH
     ((Subgroup.zpowers_le.2 hdH).trans Subgroup.le_normalizer)
   rw [localDeltaTwoIn_zpowers hp hd] at h0
   exact hne h0
@@ -1037,7 +994,7 @@ theorem not_balanced_alt_of_mod {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn5 
         rcases Nat.eq_zero_or_pos ((n - 4) / p) with h0 | h0
         · rw [h0, mul_zero] at hdm; omega
         · exact h0) (by rw [mul_comm] at hdm; omega)
-    have hZ := AltFacts3.center_alt (m := n) (by omega)
+    have hZ := center_alt_bot (n := n) (by omega)
     exact not_balanced_of_four hp ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot)
       hσA hσp hσ1 hfix
 
@@ -1095,7 +1052,7 @@ theorem balanced_alt_of_not_mod {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn5 
       exact ⟨Φ.symm x, ⟨x, hx, rfl⟩, by simp⟩
   have hmap : (H' ⊓ Subgroup.centralizer ({σ} : Set (Perm (Fin n)))).map Φ.toMonoidHom =
       H ⊓ Subgroup.centralizer ({d} : Set (MulAut ↥(alternatingGroup (Fin n)))) := by
-    rw [map_inf_centralizer Φ.toMonoidHom Φ.injective, hHH]
+    rw [map_inf_centralizer_singleton Φ.toMonoidHom Φ.injective, hHH]
     simp [hσ]
   rw [← hmap, CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv 2 Φ, h0, Subgroup.map_bot]
 
@@ -1149,7 +1106,7 @@ theorem balanced_alt6_three : IsLocallyOTwoBalancedWrtP 3 1 ↥(alternatingGroup
     rintro _ ⟨f, hf, rfl⟩
     exact ⟨by rw [← map_pow, isElemAbelian_F06.2 f hf, map_one], ⟨f, rfl⟩⟩
   have hdp : IsPGroup 3 ↥(Subgroup.zpowers d) :=
-    l119_isPGroup_zpowers (p := 3) (x := d) (by rw [← hdo]; exact pow_orderOf_eq_one d)
+    ggIsPGroup_zpowers (p := 3) (g := d) (by rw [← hdo]; exact pow_orderOf_eq_one d)
   obtain ⟨Q, hdQ⟩ := hdp.exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (MulAut ↥(alternatingGroup (Fin 6))) S0 Q
   have hQmem : ∀ q ∈ (Q : Subgroup (MulAut ↥(alternatingGroup (Fin 6)))), ∃ h ∈ H0, q = g * h * g⁻¹ := by
@@ -1165,7 +1122,7 @@ theorem balanced_alt6_three : IsLocallyOTwoBalancedWrtP 3 1 ↥(alternatingGroup
   have hQc : Nat.card (Q : Subgroup (MulAut ↥(alternatingGroup (Fin 6)))) = 9 := by
     rw [← hH0c, ← hS0eq]
     exact Nat.card_congr (Sylow.equiv Q S0).toEquiv
-  have hInn : (innerAut ↥(alternatingGroup (Fin 6))).Normal := Lemma123.innerAut_normal _
+  have hInn : (innerAut ↥(alternatingGroup (Fin 6))).Normal := Inputs27.innerAut_normal_local _
   have hQI : (Q : Subgroup (MulAut ↥(alternatingGroup (Fin 6)))) ≤ innerAut ↥(alternatingGroup (Fin 6)) := by
     intro q hq
     obtain ⟨h, hh, rfl⟩ := hQmem q hq
@@ -1227,7 +1184,7 @@ theorem not_balanced_alt6_five : ¬ IsLocallyOTwoBalancedWrtP 5 1 ↥(alternatin
         apply hx1
         have : (⟨x, hxA⟩ : ↥(alternatingGroup (Fin 6))) = 1 := α.injective (h1.trans (map_one α).symm)
         exact congrArg Subtype.val this
-      · exact (mul_conj_mul_inv α _).symm
+      · exact (Fischer.mul_conj_mul_inv α _).symm
     have hX5c : X5.ncard ≤ 144 := by
       have ht : ({g : Perm (Fin 6) | g ^ 5 = 1 ∧ g ≠ 1} : Set (Perm (Fin 6))) =
           ↑(Finset.univ.filter (fun g : Perm (Fin 6) => g ^ 5 = 1 ∧ g ≠ 1)) := by
@@ -1244,7 +1201,7 @@ theorem not_balanced_alt6_five : ¬ IsLocallyOTwoBalancedWrtP 5 1 ↥(alternatin
       _ ≤ X5.ncard := Set.ncard_image_le
       _ ≤ 144 := hX5c
   have hCR : C ⊓ Φ.range = (Subgroup.centralizer ({x} : Set (Perm (Fin 6)))).map Φ := by
-    have h1 := map_inf_centralizer Φ hΦi ⊤ x
+    have h1 := map_inf_centralizer_singleton Φ hΦi ⊤ x
     rw [top_inf_eq, ← MonoidHom.range_eq_map, ← hdΦ] at h1
     rw [h1, inf_comm]
   have hCRc : Nat.card ↥(C ⊓ Φ.range) = 5 := by
@@ -1286,7 +1243,7 @@ theorem not_balanced_alt6_five : ¬ IsLocallyOTwoBalancedWrtP 5 1 ↥(alternatin
   have htz : (t : G6) ∈ Subgroup.zpowers (d * (t : G6)) := hCz ▸ t.2
   set V : Subgroup G6 := Subgroup.zpowers (t : G6) with hV
   have hV2 : IsPGroup 2 ↥V :=
-    l119_isPGroup_zpowers (p := 2) (x := (t : G6)) (by rw [← ht']; exact pow_orderOf_eq_one _)
+    ggIsPGroup_zpowers (p := 2) (g := (t : G6)) (by rw [← ht']; exact pow_orderOf_eq_one _)
   have hVne : V ≠ ⊥ := by
     intro h
     have h1 : (t : G6) ∈ V := Subgroup.mem_zpowers _
@@ -1302,7 +1259,7 @@ theorem not_balanced_alt6_five : ¬ IsLocallyOTwoBalancedWrtP 5 1 ↥(alternatin
     exact zpow_mul_comm _ i j
   have hnorm : ⊤ ⊓ C ≤ Subgroup.normalizer (V : Set G6) := by
     rw [top_inf_eq]
-    refine le_normalizer_of_conj fun c hc v hv => ?_
+    refine le_normalizer_of_forall_conj fun c hc v hv => ?_
     have hvC : v ∈ C := Subgroup.zpowers_le.2 t.2 hv
     rw [hcommC c hc v hvC, mul_inv_cancel_right]
     exact hv
@@ -1359,16 +1316,6 @@ theorem input19_17_1_holds :
 section Chevp
 
 open CFSG.Yardstones.Md0ec50421ce4 (IsChevSimple onLie ambiguousChev)
-
-theorem pCoreOf_two_le_glaPPrimeCoreOf {M : Type} [Group M] [Finite M] {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) (X : Subgroup M) : pCoreOf 2 X ≤ GLAPPrimeCoreOf p X := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fact p.Prime := ⟨hp⟩
-  refine sec11_le_glaPPrimeCoreOf (CFSG.LieType.BorelTits.pCoreOf_le 2 X) ?_ ?_
-  · intro h hh n hn
-    exact (Subgroup.mem_normalizer_iff.1 (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X hh) n).1 hn
-  · exact (Nat.Prime.coprime_iff_not_dvd hp).2
-      (Lemma123.not_dvd_card_of_isPGroup_two hp hp2 (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X))
 
 @[expose] def Input19_6_4Outer : Prop :=
   ∀ (p : ℕ), p.Prime → p ≠ 2 → ∀ (S : Type) [Group S] [Finite S], IsSimpleGroup S → IsChevSimple p S →
@@ -1429,7 +1376,7 @@ theorem input19_6_4_of (hCore : CFSG.HardMathSupport.Timmesfeld.Coordinator.DefC
       by_cases hdI : d ∈ innerAut (Y ⧸ Subgroup.center Y)
       · exfalso
         have h0 := hCore _ inferInstance hnab idx ⟨e⟩ p hp hp2 hi d hdI hdo H hH
-        exact hne (le_bot_iff.1 ((pCoreOf_two_le_glaPPrimeCoreOf hp hp2 _).trans h0.le))
+        exact hne (le_bot_iff.1 ((p131_pCore_le_glaPPrime hp hp2 _).trans h0.le))
       · obtain ⟨hp3, hL⟩ := hOut p hp hp2 _ inferInstance (Or.inl ⟨_, hi, ⟨e⟩⟩) d hdo hdI H hH hdH hne
         exact ⟨hp3, hL, hBI hdI⟩
     | cyclic _ _ => exact absurd hi (by simp [onLie])
@@ -1477,24 +1424,13 @@ theorem input19_17_2_of (h : Input19_17_2S) : Lemma123.Input19_17_2 := by
     ((IsSimpleGroup S ∧ Prop1116Design.IsLieOverField 3 S) ∨ (p = 13 ∧ IsLpType 3 (3 ^ 13) S)) →
       IsWeaklyLocallyOTwoBalancedWrtP p 1 S
 
-theorem center_quot_eq_bot {Y : Type} [Group Y] (hq : CFSG.Open.IsQuasisimple Y) :
-    Subgroup.center (Y ⧸ Subgroup.center Y) = ⊥ := by
-  have : IsSimpleGroup (Y ⧸ Subgroup.center Y) := hq.2
-  rcases (Subgroup.center (Y ⧸ Subgroup.center Y)).normal_of_characteristic.eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := Prop1116Design.not_isCommutative_barQuot Y hq
-    apply hab
-    have ha : a ∈ Subgroup.center (Y ⧸ Subgroup.center Y) := by rw [h]; exact Subgroup.mem_top a
-    exact (Subgroup.mem_center_iff.1 ha b).symm
-
 theorem input19_18_of (h : Input19_18S) : Lemma123.Input19_18 := by
   intro Y _ _ hq _ hform
   have hp : Nat.Prime 13 := by norm_num
   rcases hform with h1 | h1
   · refine isWeaklyLocallyOTwoBalancedWrtP_of_quot hq.1 (h 13 hp (by norm_num) _ (Or.inl ⟨hq.2, ?_⟩))
     obtain ⟨idx, ⟨e⟩, hidx⟩ := h1
-    exact ⟨idx, ⟨(Prop1116Design.mulEquivQuotCenterOfEqBot (center_quot_eq_bot hq)).symm.trans e⟩, hidx⟩
+    exact ⟨idx, ⟨(Prop1116Design.mulEquivQuotCenterOfEqBot (GLTheoremA.Y10F.center_centerQuot_eq_bot hq)).symm.trans e⟩, hidx⟩
   · exact h 13 hp (by norm_num) Y (Or.inr ⟨rfl, h1⟩)
 
 end Simple
@@ -1525,11 +1461,8 @@ theorem input19_17_1c_of (hSchur : Lemma123.InputSchurAlt') :
         exact not_balanced_of_four Nat.prime_three θ (σ := c[(0 : Fin 7), 1, 2])
           (by rw [Equiv.Perm.mem_alternatingGroup]; decide) (by decide) (by decide) (by decide)
 
-theorem input19_17_1c_of_schur (hSchur : Lemma123.InputSchurAlt') : Lemma123.Input19_17_1c :=
-  input19_17_1c_of hSchur
-
 theorem input19_17_1c_holds : Lemma123.Input19_17_1c :=
-  input19_17_1c_of_schur SchurFacts.inputSchurAlt'_holds
+  CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs123a.input19_17_1c_of SchurFacts.inputSchurAlt'_holds
 
 end Alt
 
@@ -1549,7 +1482,7 @@ theorem lemma123_of_inputs_i19
     (hI197 : Lemma123.Input19_7_3) (hI1918 : Input19_18S) (hI272 : Lemma123.Input27_2) :
     Lemma123Statement :=
   lemma123_of_inputs h112 h115 h117 h122 h1116 hI185 hI191 input19_1_O2_img_holds hI22 hDiag
-    (input19_6_4_of hDefCore hOut hAmb) hI2317 (input19_17_1c_of_schur hSchurAlt) hI234 hSchurAlt hL27
+    (input19_6_4_of hDefCore hOut hAmb) hI2317 (CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs123a.input19_17_1c_of hSchurAlt) hI234 hSchurAlt hL27
     (input19_17_2_of hI1917s) hI2324 hSchurFi hCore hKD hI1916 hI7L hI197 (input19_18_of hI1918) hI272
 
 end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs123a

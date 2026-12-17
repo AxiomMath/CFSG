@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3IBound
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 set_option linter.unusedSectionVars false
 
@@ -150,7 +151,7 @@ theorem four_group_borel_c [CharP K 3] {α : MulAut ↥(adjointGroup Tag.D4 K)} 
       have : (1 : K ≃+* K) (Multiplicative.toAdd q δ) = Multiplicative.toAdd q δ := rfl
       rw [this] at h'
       linear_combination -h'
-    exact (mul_eq_zero.1 h2).resolve_left (two_ne_zero_of_charThree (K := K))
+    exact (mul_eq_zero.1 h2).resolve_left (two_ne_zero_of_char3 (K := K))
   have hsupp : ∀ k, ∀ q ∈ layerImage A k, ∀ δ : UnitRoots Tag.D4 k, Multiplicative.toAdd q δ = 0 := by
     intro k q hq δ
     rcases hcover δ.1 (hmemR k δ) with h | h

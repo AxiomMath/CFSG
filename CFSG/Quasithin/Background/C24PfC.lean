@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.C24PfB
 public import CFSG.Quasithin.Background.E6TwentyThreeF
 public import CFSG.Quasithin.Background.B1More13A
 public import CFSG.Quasithin.EmptyFaithful.S146zVA
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -19,7 +20,7 @@ variable {G : Type} [Group G] [Finite G]
 theorem le_normalizer_of_commutator_eq {B J : Subgroup G} (h : ⁅B, J⁆ = B) :
     J ≤ Subgroup.normalizer (B : Set G) := by
   intro j hj
-  refine C22Pf.mem_normalizer_of_conj_mem fun b hb => ?_
+  refine mem_normalizer_of_forall fun b hb => ?_
   have h1 : j * b * j⁻¹ * b⁻¹ ∈ B := by
     rw [← h, Subgroup.commutator_comm]
     exact Subgroup.commutator_mem_commutator hj hb
@@ -65,10 +66,10 @@ theorem asc24One_of (hA37 : ∀ (Y : Type) [Group Y], SQTKHyp Y → A37Statement
   have hxM : x⁻¹ ∈ M := M.inv_mem (hRM hxR)
   have hLB : conjByElt x⁻¹ (Lb i) = L := by rw [hBx, conjByElt_inv_conjByElt]
   have hchi : IsChi0Block Y L := by
-    have h1 := E6.A3Push.isChi0Block_map_conj (hLb i).1 hxY
+    have h1 := A5.G3.isChi0Block_conj (hLb i).1 hxY
     rwa [show (Lb i).map (MulAut.conj x⁻¹).toMonoidHom = L from hLB] at h1
   have hchiH : IsChi0Block H L :=
-    ⟨⟨hchi.1.1, hLH, B113.subgroupOf_isSubnormal (subnormal_of_mem_cComp hL)⟩, hchi.2⟩
+    ⟨⟨hchi.1.1, hLH, IsSubnormal.subgroupOf (subnormal_of_mem_cComp hL)⟩, hchi.2⟩
   have hYx : Y.map (MulAut.conj x⁻¹).toMonoidHom = Y :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hxY)
   have hMx : M.map (MulAut.conj x⁻¹).toMonoidHom = M :=
@@ -85,7 +86,7 @@ theorem asc24One_of (hA37 : ∀ (Y : Type) [Group Y], SQTKHyp Y → A37Statement
   have hRJ : R ≤ Subgroup.normalizer (thompsonJ R : Set G) := B6.le_normalizer_thompsonJ R
   have hJL : thompsonJ R ≤ Subgroup.normalizer (L : Set G) := by
     intro j hj
-    refine C22Pf.mem_normalizer_of_conj_mem fun l hl => ?_
+    refine mem_normalizer_of_forall fun l hl => ?_
     have hj' : x * j * x⁻¹ ∈ thompsonJ R :=
       (Subgroup.mem_normalizer_iff.mp (hRJ hxR) j).mp hj
     have hxl : x * l * x⁻¹ ∈ Lb i := by
@@ -106,7 +107,7 @@ theorem asc24One_of (hA37 : ∀ (Y : Type) [Group Y], SQTKHyp Y → A37Statement
   set RL := R ⊓ Subgroup.normalizer (L : Set G) with hRL
   have hRL2 : IsPGroup 2 ↥RL := hR2.to_le inf_le_left
   have hJRL : thompsonJ R ≤ RL := le_inf (B6.thompsonJ_le R) hJL
-  have hJeq : thompsonJ RL = thompsonJ R := B6.thompsonJ_eq_of_le hJRL inf_le_left
+  have hJeq : thompsonJ RL = thompsonJ R := GammaExtra.thompsonJ_eq_of_le hJRL inf_le_left
   have hsylL : IsSylowTwoOf (RL ⊓ L) L := by
     have e : RL ⊓ L = R ⊓ L := by
       rw [hRL, inf_assoc, inf_eq_right.mpr Subgroup.le_normalizer]

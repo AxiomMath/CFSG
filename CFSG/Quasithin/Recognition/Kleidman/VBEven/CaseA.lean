@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.SzVBA5Loc
 public import CFSG.Quasithin.Recognition.SzVBEvenCtx
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -12,14 +14,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin.SzVB
 section Aux
 
 variable {G : Type*} [Group G]
-
-theorem eq_one_or_eq_of_mem_zpowers {z x : G} (hzz : z * z = 1) (hx : x ∈ Subgroup.zpowers z) :
-    x = 1 ∨ x = z := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have hk : 2 * (k / 2) + k % 2 = k := by omega
-  have h2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hzz
-  rw [← hk, zpow_add, zpow_mul, h2, one_zpow, one_mul]
-  rcases Int.emod_two_eq_zero_or_one k with h | h <;> rw [h] <;> simp
 
 theorem exists_conjHom {W P : Subgroup G} (hP : P ≤ Subgroup.normalizer (W : Set G)) {g : G}
     (hg : g ∈ P) : ∃ ψ : ↥W →* ↥W, ∀ x : ↥W, ((ψ x : ↥W) : G) = g * x * g⁻¹ := by
@@ -197,7 +191,7 @@ theorem caseA_witness (hC : GeoCtx G₀ G₁ G₂ T V z) (F : A5Facts G₂ T V z
   have hVz : Subgroup.zpowers z ≤ V := Subgroup.zpowers_le.mpr F.klein.z_mem
   set W := conjClosure V G₂ with hW
   let : CommGroup ↥W := { (inferInstance : Group ↥W) with
-    mul_comm := fun a b => Subtype.ext (F7.isElemAbelian_comm F.abel a.2 b.2) }
+    mul_comm := fun a b => Subtype.ext (StandardType.a8nr_comm_of_mem F.abel a.2 b.2) }
   let Zs : Subgroup ↥W := (Subgroup.zpowers z).comap W.subtype
   have hZs : ∀ x : ↥W, x ∈ Zs ↔ (x : G) ∈ Subgroup.zpowers z := fun x => Iff.rfl
   let τ : ConjSet G₂ V → ↥W := fun U => ⟨t U, htd.t_mem U⟩
@@ -279,7 +273,7 @@ theorem caseA_witness (hC : GeoCtx G₀ G₁ G₂ T V z) (F : A5Facts G₂ T V z
   refine ⟨((τ U₁ * τ U₃ : ↥W) : G), (τ U₁ * τ U₃ : ↥W).2, ⟨?_, fun q hq => ?_⟩, ?_⟩
   · exact (Subgroup.centralizer_le_normalizer _)
       (Subgroup.mem_centralizer_iff.mpr fun h hh =>
-        F7.isElemAbelian_comm F.abel (le_conjClosure V G₂ hh) (τ U₁ * τ U₃ : ↥W).2)
+        StandardType.a8nr_comm_of_mem F.abel (le_conjClosure V G₂ hh) (τ U₁ * τ U₃ : ↥W).2)
   · have hqT : q ∈ T := hO1T hq
     let qP : ↥G₂ := ⟨q, hTG hqT⟩
     obtain ⟨ψ, hψ⟩ := exists_conjHom (le_normalizer_conjClosure V G₂) qP.2
@@ -304,7 +298,7 @@ theorem caseA_witness (hC : GeoCtx G₀ G₁ G₂ T V z) (F : A5Facts G₂ T V z
     have h2 : τ Ω0 * ε = 1 := Subtype.ext h1
     have h3 : τ Ω0 = ε⁻¹ := eq_inv_of_mul_eq_one_left h2
     have h4 : (t Ω0) ∈ Subgroup.zpowers z := (hZs (τ Ω0)).mp (h3 ▸ Zs.inv_mem hε)
-    rcases eq_one_or_eq_of_mem_zpowers hzz h4 with h5 | h5
+    rcases mem_zpowers_involution hzz h4 with h5 | h5
     · exact (htU Ω0).2.1 h5
     · exact (htU Ω0).2.2 h5
 

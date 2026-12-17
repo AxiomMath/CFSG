@@ -13,10 +13,6 @@ open Subgroup CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
 variable {G : Type} [Group G]
 
-theorem conjAct_eq_one_iff_gc (V : Subgroup G) (g : ↥(normalizer (V : Set G))) :
-    conjAct V g = 1 ↔ (g : G) ∈ centralizer (V : Set G) :=
-  CFSG.Quasithin.AutOn.conjAct_eq_one_iff g
-
 theorem mem_sup_of_autOn_le {X T V L : Subgroup G} (hXN : X ≤ normalizer (V : Set G))
     (hLX : L ≤ X) (hTX : T ≤ X) (hin : autOn T V ≤ autOn L V) {t : G} (ht : t ∈ T) :
     t ∈ L ⊔ (X ⊓ centralizer (V : Set G)) := by

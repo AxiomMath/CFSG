@@ -7,6 +7,11 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection5.PFsection5_7
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection5.PFsection5_8
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.DegreeBounds
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.Basic
+import CFSG.Mathlib.RepresentationTheory.Character
+import CFSG.Mathlib.GroupTheory.Complement
+import CFSG.Mathlib.NumberTheory.MulChar.Duality
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection2.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection4.PFsection4_9
 
 namespace CFSG
 end CFSG
@@ -564,122 +569,6 @@ public theorem derivedSubgroup_index_eq_card_W1_of_hypothesis_10_1_supported_dat
           (H := W1) (K := M) hW1).toEquiv
 
 
-private theorem isComplement'_subgroupOf_of_disjoint_mul_eq_univ_sec10
-    {G : Type u} [Group G]
-    {K H R : Subgroup G}
-    (hHK : H ≤ K)
-    (hRK : R ≤ K)
-    (hdisj : Disjoint H R)
-    (hmul : ((K : Set G) = (H : Set G) * (R : Set G))) :
-    (H.subgroupOf K).IsComplement' (R.subgroupOf K) := by
-  refine Subgroup.isComplement'_of_disjoint_and_mul_eq_univ ?_ ?_
-  · rw [Subgroup.disjoint_def]
-    intro x hxH hxR
-    apply Subtype.ext
-    exact Subgroup.disjoint_def.mp hdisj
-      (by simpa [Subgroup.mem_subgroupOf] using hxH)
-      (by simpa [Subgroup.mem_subgroupOf] using hxR)
-  · rw [Set.eq_univ_iff_forall]
-    intro x
-    have hxprod : (x : G) ∈ (H : Set G) * (R : Set G) := by
-      rw [← hmul]
-      exact x.property
-    rcases hxprod with ⟨h, hhH, r, hrR, hhr⟩
-    refine ⟨⟨h, hHK hhH⟩, ?_, ⟨r, hRK hrR⟩, ?_, ?_⟩
-    · simpa [Subgroup.mem_subgroupOf] using hhH
-    · simpa [Subgroup.mem_subgroupOf] using hrR
-    · apply Subtype.ext
-      exact hhr
-
-private theorem section12ComplementIn_normal_isComplement'_sec10
-    {G : Type u} [Group G]
-    {D K L : Subgroup G}
-    (hcomp : section12ComplementIn D K L)
-    (hLnorm : section10NormalIn L D) :
-    (K.subgroupOf D).IsComplement' (L.subgroupOf D) := by
-  have hK_norm_L : K ≤ Subgroup.normalizer (L : Set G) :=
-    hcomp.1.trans
-      ((Subgroup.normal_subgroupOf_iff_le_normalizer hLnorm.1).1 hLnorm.2)
-  have hmul_sup :
-      (((K ⊔ L : Subgroup G) : Set G)) = (K : Set G) * (L : Set G) :=
-    Subgroup.coe_mul_of_left_le_normalizer_right K L hK_norm_L
-  have hmul :
-      ((D : Set G) = (K : Set G) * (L : Set G)) := by
-    rw [hcomp.2.2.1, hmul_sup]
-  exact isComplement'_subgroupOf_of_disjoint_mul_eq_univ_sec10
-    hcomp.1 hcomp.2.1 hcomp.2.2.2 hmul
-
-private theorem solvable_of_normal_and_quotient_sec10
-    {L : Type u} [Group L]
-    (N : Subgroup L) [N.Normal] :
-    Group.IsSolvable N →
-      Group.IsSolvable (L ⧸ N) →
-        Group.IsSolvable L := by
-  intro hN hQ
-  let _ : Group.IsSolvable N := hN
-  let _ : Group.IsSolvable (L ⧸ N) := hQ
-  exact
-    Group.isSolvable_of_ker_le_range
-      N.subtype
-      (QuotientGroup.mk' N)
-      (by
-        intro x hx
-        refine ⟨⟨x, ?_⟩, rfl⟩
-        exact (QuotientGroup.eq_one_iff (N := N) (x := x)).1 hx)
-
-/-- The Type `P` package makes the ambient derived subgroup solvable:
-`M' = M_F U` with nilpotent normal part `M_F` and nilpotent complement `U`. -/
-public theorem typePDefinitionData_ambientDerived_solvable
-    {G : Type u} [Group G] [Finite G]
-    {M MF U W1 W2 : Subgroup G}
-    (hP : Section8.typePDefinitionData M MF U W1 W2) :
-    Group.IsSolvable (ambientDerivedSubgroup M) := by
-  let D : Subgroup G := ambientDerivedSubgroup M
-  rcases hP with
-    ⟨hMF, _hW1cyc, _hW1ne, _hW1hall, _hcompMW1, _hUleD, hUnil, _hW1normU,
-      hcomp, _hMFnotCyc, _hSecond, _hfit_eq, _hfit_leD, _hW2le, _hW2cyc,
-      _hW2ne, _hcentW1, _hW0norm⟩
-  rcases hMF with ⟨hMFhall, _hMFmax⟩
-  rcases hMFhall with ⟨hMFleM, hMFnormM, hMFnil, _hMFhall⟩
-  have hDleM : D ≤ M := by
-    simpa [D] using (section12_ambientDerivedSubgroup_le (G := G) (E := M))
-  have hM_norm_MF : M ≤ Subgroup.normalizer (MF : Set G) := by
-    have _ : (MF.subgroupOf M).Normal := hMFnormM
-    exact Subgroup.le_normalizer_of_normal_subgroupOf hMFleM
-  have hD_norm_MF : D ≤ Subgroup.normalizer (MF : Set G) :=
-    hDleM.trans hM_norm_MF
-  have hMFnormD : (MF.subgroupOf D).Normal := by
-    simpa [D] using
-      ((Subgroup.normal_subgroupOf_iff_le_normalizer hcomp.1).2 hD_norm_MF)
-  have hMFnormalInD : section10NormalIn MF D :=
-    ⟨by simpa [D] using hcomp.1, hMFnormD⟩
-  have hcomp_symm : section12ComplementIn D U MF := by
-    refine ⟨hcomp.2.1, hcomp.1, ?_, ?_⟩
-    · change ambientDerivedSubgroup M = U ⊔ MF
-      rw [hcomp.2.2.1, sup_comm]
-    · exact hcomp.2.2.2.symm
-  have hcompl : (U.subgroupOf D).IsComplement' (MF.subgroupOf D) :=
-    section12ComplementIn_normal_isComplement'_sec10 hcomp_symm hMFnormalInD
-  have hMFsub_solv : Group.IsSolvable (MF.subgroupOf D) := by
-    have hMFsub_nil : Group.IsNilpotent (MF.subgroupOf D) := by
-      have _ : Group.IsNilpotent MF := hMFnil
-      exact Group.nilpotent_of_mulEquiv
-        (Subgroup.subgroupOfEquivOfLe (by simpa [D] using hcomp.1)).symm
-    have _ : Group.IsNilpotent (MF.subgroupOf D) := hMFsub_nil
-    infer_instance
-  have hquot_solv : Group.IsSolvable (D ⧸ MF.subgroupOf D) := by
-    have hUsub_nil : Group.IsNilpotent (U.subgroupOf D) := by
-      have _ : Group.IsNilpotent U := hUnil
-      exact Group.nilpotent_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hcomp.2.1).symm
-    have _ : Group.IsNilpotent (U.subgroupOf D) := hUsub_nil
-    have _ : Group.IsSolvable (U.subgroupOf D) := by infer_instance
-    exact Group.isSolvable_of_isSolvable_injective
-      (f := hcompl.QuotientMulEquiv.toMonoidHom)
-      hcompl.QuotientMulEquiv.injective
-  have _ : (MF.subgroupOf D).Normal := hMFnormD
-  exact solvable_of_normal_and_quotient_sec10 (MF.subgroupOf D)
-    hMFsub_solv hquot_solv
-
 /-- The Type `P` package makes the internal derived subgroup `M'` solvable. -/
 public theorem typePDefinitionData_derivedSubgroup_solvable
     {G : Type u} [Group G] [Finite G]
@@ -687,50 +576,12 @@ public theorem typePDefinitionData_derivedSubgroup_solvable
     (hP : Section8.typePDefinitionData M MF U W1 W2) :
     Group.IsSolvable (derivedSubgroup M) := by
   have hAmbSolv : Group.IsSolvable (ambientDerivedSubgroup M) :=
-    typePDefinitionData_ambientDerived_solvable hP
+    Section9.typePDefinitionData_ambientDerived_solvable_sec9 hP
   let e : derivedSubgroup M ≃* ambientDerivedSubgroup M :=
     Subgroup.equivMapOfInjective (f := M.subtype) (derivedSubgroup M)
       M.subtype_injective
   let _ : Group.IsSolvable (ambientDerivedSubgroup M) := hAmbSolv
   exact Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective
-
-/-- In Type `P`, the Hall complement `W₁` has order coprime to `M'`. -/
-public theorem typePDefinitionData_W1_card_coprime_ambientDerived
-    {G : Type u} [Group G] [Finite G]
-    {M MF U W1 W2 : Subgroup G}
-    (hP : Section8.typePDefinitionData M MF U W1 W2) :
-    Nat.Coprime (Nat.card W1) (Nat.card (ambientDerivedSubgroup M)) := by
-  classical
-  rcases hP with
-    ⟨_hMF, _hW1cyc, _hW1ne, hW1hall, hcompMW1, _hUleD, _hUnil,
-      _hW1normU, _hcompDU, _hMFnotcyc, _hM2le, _hFitEq, _hFitLeD,
-      _hW2le, _hW2cyc, _hW2ne, _hcentW1, _hnormX⟩
-  let D : Subgroup G := ambientDerivedSubgroup M
-  have hDnorm : (D.subgroupOf M).Normal := by
-    simpa [D] using (section12_normalIn_ambientDerivedSubgroup (G := G) (E := M)).2
-  let _ : (D.subgroupOf M).Normal := hDnorm
-  have hDnormalInM : section10NormalIn D M :=
-    ⟨by simpa [D] using hcompMW1.1, hDnorm⟩
-  have hcompSymm : section12ComplementIn M W1 D := by
-    refine ⟨hcompMW1.2.1, hcompMW1.1, ?_, ?_⟩
-    · rw [sup_comm]
-      exact hcompMW1.2.2.1
-    · exact hcompMW1.2.2.2.symm
-  have hcompLocal : (W1.subgroupOf M).IsComplement' (D.subgroupOf M) :=
-    section12ComplementIn_normal_isComplement'_sec10 hcompSymm hDnormalInM
-  rcases hW1hall with ⟨hW1M, hHallW1⟩
-  have hW1card : Nat.card (W1.subgroupOf M) = Nat.card W1 :=
-    natCard_subgroupOf_eq W1 M hW1M
-  have hDcard : Nat.card (D.subgroupOf M) = Nat.card D :=
-    natCard_subgroupOf_eq D M hcompMW1.1
-  have hindex : (W1.subgroupOf M).index = Nat.card (D.subgroupOf M) :=
-    hcompLocal.symm.index_eq_card
-  have hcopSub :
-      Nat.Coprime (Nat.card (W1.subgroupOf M)) (Nat.card (D.subgroupOf M)) := by
-    rw [← hindex]
-    exact hHallW1.card_coprime_index
-  rw [hW1card, hDcard] at hcopSub
-  simpa [D] using hcopSub
 
 /-- Cyclic subgroups of `W₁`, viewed inside `M`, have order coprime to `M'`. -/
 public theorem typePDefinitionData_coprime_zpowers_W1_derived
@@ -757,7 +608,7 @@ public theorem typePDefinitionData_coprime_zpowers_W1_derived
     rw [← hcardW1Sub]
     exact hdvdSub
   have hcopW1D : Nat.Coprime (Nat.card W1) (Nat.card (ambientDerivedSubgroup M)) :=
-    typePDefinitionData_W1_card_coprime_ambientDerived hPcopy
+    Section8.theorem_8_13_typeP_W1_coprime_ambientDerived hPcopy
   have hcopSubD :
       Nat.Coprime (Nat.card (Subgroup.zpowers (a : M)))
         (Nat.card (ambientDerivedSubgroup M)) :=
@@ -769,72 +620,6 @@ public theorem typePDefinitionData_coprime_zpowers_W1_derived
       Nat.card (derivedSubgroup M) = Nat.card (ambientDerivedSubgroup M) :=
     Nat.card_congr e.toEquiv
   rwa [← hcard] at hcopSubD
-
-/-- If `L = K ⋊ W` and no nonidentity element of the complement fixes a class
-function of `K`, then its inertia subgroup is exactly `K`. -/
-public theorem inertiaSubgroup_eq_of_semidirect_no_nontrivial_complement_fixed
-    {L : Type u} [Group L] [Finite L]
-    (K W : Subgroup L) [K.Normal]
-    (hsemi : Section2.IsInternalSemidirectProduct (⊤ : Subgroup L) K W)
-    {X : Section1.ClassFunction K}
-    (hXclass : Section1.IsClassFunction X)
-    (hnoFix :
-      ∀ g : L, g ∈ W → g ≠ 1 →
-        Section1.conjugateOnNormal K X g ≠ X) :
-    Section1.inertiaSubgroup K X = K := by
-  have hKleI : K ≤ Section1.inertiaSubgroup K X := by
-    intro x hx
-    change Section1.conjugateOnNormal K X x = X
-    funext h
-    have hclass := hXclass ⟨x, hx⟩ h
-    change X ⟨x * (h : L) * x⁻¹, _⟩ = X h at hclass
-    exact hclass
-  apply le_antisymm
-  · intro g hgI
-    rcases hsemi.mul_surjective g (by trivial) with ⟨k, hkK, w, hwW, hkw⟩
-    have hkI : k ∈ Section1.inertiaSubgroup K X := hKleI hkK
-    have hwI : w ∈ Section1.inertiaSubgroup K X := by
-      have :
-          k⁻¹ * g ∈ Section1.inertiaSubgroup K X :=
-        (Section1.inertiaSubgroup K X).mul_mem
-          ((Section1.inertiaSubgroup K X).inv_mem hkI) hgI
-      simpa [hkw, mul_assoc] using this
-    have hw1 : w = 1 := by
-      by_contra hwne
-      have hfixw : Section1.conjugateOnNormal K X w = X := by
-        simpa [Section1.inertiaSubgroup] using hwI
-      exact hnoFix w hwW hwne hfixw
-    have hgk : g = k := by
-      calc
-        g = k * w := hkw
-        _ = k := by simp [hw1]
-    simpa [hgk] using hkK
-  · exact hKleI
-
-/-- Clifford's irreducibility criterion in the semidirect-product form used in
-Section 10: an irreducible character of `K` with inertia subgroup `K` induces
-irreducibly to `L`. -/
-public theorem inducedCF_isIrreducible_of_semidirect_no_nontrivial_complement_fixed
-    {L : Type u} [Group L] [Finite L]
-    (K W : Subgroup L) [K.Normal]
-    (hsemi : Section2.IsInternalSemidirectProduct (⊤ : Subgroup L) K W)
-    {X : Section1.ClassFunction K}
-    (hXirr : Section1.IsIrreducibleCharacterOnGroup X)
-    (hnoFix :
-      ∀ g : L, g ∈ W → g ≠ 1 →
-        Section1.conjugateOnNormal K X g ≠ X) :
-    Section1.IsIrreducibleCharacterOnGroup (Section1.inducedCF K X) := by
-  rcases hXirr with ⟨n, ρ, hρirr, rfl⟩
-  have hXclass : Section1.IsClassFunction ρ.character := by
-    intro x g
-    simpa [mul_assoc] using Representation.char_conj (ρ := ρ) g x
-  have hIeq :
-      Section1.inertiaSubgroup K ρ.character = K :=
-    inertiaSubgroup_eq_of_semidirect_no_nontrivial_complement_fixed
-      K W hsemi hXclass hnoFix
-  exact
-    Section1.proposition_1_5_b_irreducible_rep_orbit_relIndex_canonical
-      K ρ hρirr (by simp [hIeq])
 
 /-- If a finite abelian group automorphism has only the identity fixed point,
 then every linear character fixed by that automorphism is principal. -/
@@ -915,30 +700,6 @@ public theorem characterGroupContragredient_smul_apply
     (a • χ) q = χ (a⁻¹ • q) := by
   rfl
 
-/-- The character of a representation on a one-dimensional `Fin 1` model is
-multiplicative. -/
-public theorem representationCharacter_mul_of_fin_one
-    {G : Type*} [Group G]
-    (ρ : Representation ℂ G (Fin 1 → ℂ)) (g h : G) :
-    ρ.character (g * h) = ρ.character g * ρ.character h := by
-  have hdim : Module.finrank ℂ (Fin 1 → ℂ) = 1 := by simp
-  obtain ⟨c, hc, _⟩ :=
-    LinearMap.existsUnique_eq_smul_id_of_finrank_eq_one hdim (ρ g)
-  obtain ⟨d, hd, _⟩ :=
-    LinearMap.existsUnique_eq_smul_id_of_finrank_eq_one hdim (ρ h)
-  have hρgh : ρ (g * h) = (c * d) • (1 : Module.End ℂ (Fin 1 → ℂ)) := by
-    rw [map_mul, hc, hd]
-    ext v i
-    simp [mul_smul, mul_left_comm]
-  have hρg : ρ.character g = c := by
-    rw [Representation.character, hc]
-    simp [hdim]
-  have hρh : ρ.character h = d := by
-    rw [Representation.character, hd]
-    simp [hdim]
-  rw [Representation.character, hρgh, hρg, hρh]
-  simp [hdim]
-
 /-- The character values of a one-dimensional representation are nonzero. -/
 public theorem representationCharacter_ne_zero_of_fin_one
     {G : Type*} [Group G]
@@ -961,41 +722,6 @@ public noncomputable def linearCharacterOfFinOneRepresentation
   map_mul' g h := by
     apply Units.ext
     simp [representationCharacter_mul_of_fin_one ρ g h]
-
-/-- A degree-one irreducible character with `H` in its kernel factors through
-`T/H` as a quotient linear character. -/
-public theorem exists_quotientLinearCharacter_of_irreducible_degree_one_kernel
-    {G : Type*} [Group G] (H T : Subgroup G) [Finite T]
-    [(H.subgroupOf T).Normal]
-    {θ : Section1.ClassFunction T}
-    (hθirr : Section1.IsIrreducibleCharacterOnGroup θ)
-    (hθker : Section1.subgroupInKernel' θ (H.subgroupOf T))
-    (hθdeg : Section1.degree θ = 1) :
-    ∃ χ : (T ⧸ H.subgroupOf T) →* ℂˣ,
-      θ = Section1.quotientCharacterInflation H T χ := by
-  classical
-  rcases hθirr with ⟨n, ρ, _hρirr, hθeq⟩
-  have hnC : (n : ℂ) = 1 := by
-    simpa [hθeq, Section1.degree_representation_character ρ] using hθdeg
-  have hn : n = 1 := by exact_mod_cast hnC
-  subst n
-  let lam : T →* ℂˣ := linearCharacterOfFinOneRepresentation ρ
-  have hHker : H.subgroupOf T ≤ lam.ker := by
-    intro h hh
-    change lam h = 1
-    apply Units.ext
-    change ρ.character h = 1
-    have hval : θ h = 1 := by
-      rw [hθker ⟨h, hh⟩]
-      exact hθdeg
-    simpa [hθeq] using hval
-  let χ : (T ⧸ H.subgroupOf T) →* ℂˣ :=
-    QuotientGroup.lift (H.subgroupOf T) lam hHker
-  refine ⟨χ, ?_⟩
-  ext t
-  change θ t = (χ (t : T ⧸ H.subgroupOf T) : ℂ)
-  rw [hθeq]
-  simp [χ, lam, linearCharacterOfFinOneRepresentation]
 
 /-- A degree-one irreducible character is trivial on the commutator subgroup. -/
 public theorem subgroupInKernel_derivedSubgroup_of_irreducible_degree_one
@@ -1046,176 +772,6 @@ public theorem eq_principalCharacter_of_isBookIrreducibleCharacter_subgroupInKer
   ext g
   simp [Section1.principalCharacter, hconst, hn]
 
-/-- Convert the standardized Section 10 irreducible-character witness into the
-book-style predicate used by PF Section 1. -/
-public theorem isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup_sec10
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Section1.IsBookIrreducibleCharacter χ := by
-  rcases hχ with ⟨n, ρ, hirr, hchar⟩
-  constructor
-  · refine ⟨ULift.{u} (Fin n → ℂ), inferInstance, inferInstance, inferInstance,
-      Section1.uliftRepresentation (G := G) (V := Fin n → ℂ) ρ, ?_⟩
-    ext g
-    simpa [hchar] using
-      (Section1.uliftRepresentation_character
-        (G := G) (V := Fin n → ℂ) (rho := ρ) g).symm
-  · rw [Section1.IsIrreducibleCharacter]
-    rw [hchar]
-    exact Section1.scalarProduct_representation_char_self (G := G) ρ hirr
-
-/-- Convert the book-style irreducible-character package used by Section 1 into
-the standardized Section 10 witness. This local copy avoids depending on later
-Section 12 infrastructure. -/
-public theorem isIrreducibleCharacterOnGroup_of_isBookIrreducibleCharacter_sec10
-    {G : Type u} [Group G] [Finite G]
-    (χ : Section1.ClassFunction G)
-    (hχ : Section1.IsBookIrreducibleCharacter χ) :
-    Section1.IsIrreducibleCharacterOnGroup χ := by
-  rcases Section1.isBookIrreducibleCharacter_representation_witness_irreducible
-      χ hχ with
-    ⟨V, _hadd, _hmod, _hfd, ρ, hρchar, hρirr⟩
-  rw [hρchar]
-  exact Section1.isIrreducibleCharacterOnGroup_of_representation ρ hρirr
-
-/-- Irreducible characters in the standardized Section 10 package are class
-functions. -/
-public theorem isClassFunction_of_irreducibleCharacterOnGroup_sec10
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Section1.IsClassFunction χ :=
-  Section1.isBookIrreducibleCharacter_isClassFunction χ
-    (isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup_sec10 hχ)
-
-/-- Convert a standardized irreducible character to the representation-facing
-irreducible-character predicate. -/
-public theorem toConjClassFunction_isIrreducibleCharacter_of_onGroup_sec10
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    Theory.Character.IsIrreducibleConjCharacter
-      (Section1.toConjClassFunction χ
-        (isClassFunction_of_irreducibleCharacterOnGroup_sec10 hχ)) := by
-  classical
-  rcases hχ with ⟨n, ρ, hρirr, rfl⟩
-  constructor
-  · refine ⟨n, ρ, ?_⟩
-    ext c
-    rcases ConjClasses.exists_rep c with ⟨g, rfl⟩
-    rfl
-  · rw [Section1.classFunctionInner_toConjClassFunction]
-    exact Section1.scalarProduct_representation_char_self (G := G) ρ hρirr
-
-/-- Convert a representation-facing irreducible character into the
-standardized Section 10 package. -/
-public theorem ofConjClassFunction_isIrreducibleCharacterOnGroup_sec10
-    {G : Type u} [Group G] [Finite G]
-    {χ : Theory.Character.ConjClassFunction G}
-    (hχ : Theory.Character.IsIrreducibleConjCharacter χ) :
-    Section1.IsIrreducibleCharacterOnGroup
-      (Section1.ofConjClassFunction χ) := by
-  classical
-  rcases hχ with ⟨⟨n, ρ, hχeq⟩, hnorm⟩
-  refine ⟨n, ρ, ?_, ?_⟩
-  · exact (Theory.Character.irreducible_iff_character_norm_one (ρ := ρ)).2
-      (by simpa [hχeq] using hnorm)
-  · simpa [hχeq] using
-      (Section1.ofConjClassFunction_characterClassFunction ρ)
-
-/-- Second orthogonality separates every nonidentity group element: some
-irreducible character has different value at that element and at `1`. -/
-public theorem exists_irreducibleCharacterOnGroup_separates_ne_one_sec10
-    {Q : Type u} [Group Q] [Finite Q]
-    {q : Q} (hq : q ≠ 1) :
-    ∃ χ : Section1.ClassFunction Q,
-      Section1.IsIrreducibleCharacterOnGroup χ ∧ χ q ≠ χ 1 := by
-  classical
-  rcases Theory.Character.second_orthogonality (G := Q) with
-    ⟨ι, hι, χ, hχ, horth⟩
-  let : Fintype ι := hι
-  by_contra hnone
-  push Not at hnone
-  have hvalues : ∀ i : ι,
-      χ i (ConjClasses.mk q) = χ i (ConjClasses.mk (1 : Q)) := by
-    intro i
-    have hi := hnone (Section1.ofConjClassFunction (χ i))
-      (ofConjClassFunction_isIrreducibleCharacterOnGroup_sec10 (hχ.1 i))
-    simpa [Section1.ofConjClassFunction] using hi
-  have hqclass : ConjClasses.mk q ≠ ConjClasses.mk (1 : Q) := by
-    intro hclass
-    have hconj : IsConj q (1 : Q) :=
-      (ConjClasses.mk_eq_mk_iff_isConj).mp hclass
-    exact hq (isConj_one_left.mp hconj)
-  have hzero := (horth q 1).2 hqclass
-  have hsum_eq :
-      (∑ i : ι, χ i (ConjClasses.mk q) *
-            star (χ i (ConjClasses.mk (1 : Q)))) =
-        ∑ i : ι, χ i (ConjClasses.mk (1 : Q)) *
-            star (χ i (ConjClasses.mk (1 : Q))) := by
-    refine Finset.sum_congr rfl ?_
-    intro i _hi
-    rw [hvalues i]
-  have hone := (horth (1 : Q) (1 : Q)).1 rfl
-  have hcard :
-      Nat.card {x : Q // x * (1 : Q) = (1 : Q) * x} = Nat.card Q := by
-    exact Nat.card_congr
-      { toFun := fun x => x.1
-        invFun := fun x => ⟨x, by simp⟩
-        left_inv := by intro x; cases x; rfl
-        right_inv := by intro x; rfl }
-  have hcard_ne : (Nat.card Q : ℂ) ≠ 0 := by
-    exact_mod_cast (Nat.card_pos (α := Q)).ne'
-  have hsum_zero :
-      (∑ i : ι, χ i (ConjClasses.mk (1 : Q)) *
-          star (χ i (ConjClasses.mk (1 : Q)))) = 0 := by
-    rw [← hsum_eq]
-    exact hzero
-  have hsum_card :
-      (∑ i : ι, χ i (ConjClasses.mk (1 : Q)) *
-          star (χ i (ConjClasses.mk (1 : Q)))) = (Nat.card Q : ℂ) := by
-    simpa [hcard] using hone
-  exact hcard_ne (hsum_card.symm.trans hsum_zero)
-
-/-- Inflate an irreducible character from the quotient image of a subgroup. -/
-public theorem quotientImageInflated_irreducibleCharacterOnGroup_sec10
-    {L : Type u} [Group L] [Finite L]
-    {H Z : Subgroup L} [Z.Normal]
-    {θbar : Section1.ClassFunction (H.map (QuotientGroup.mk' Z))}
-    (hθbar : Section1.IsIrreducibleCharacterOnGroup θbar) :
-    Section1.IsIrreducibleCharacterOnGroup
-      (fun h : H => θbar (((QuotientGroup.mk' Z).subgroupMap H) h)) := by
-  classical
-  rcases hθbar with ⟨n, ρ, hρirr, hθeq⟩
-  let qH : H →* H.map (QuotientGroup.mk' Z) :=
-    (QuotientGroup.mk' Z).subgroupMap H
-  refine ⟨n, ρ.comp qH, ?_, ?_⟩
-  · exact Section6.representation_isIrreducible_comp_surjective ρ qH
-      (MonoidHom.subgroupMap_surjective (QuotientGroup.mk' Z) H) hρirr
-  · ext h
-    simp [qH, hθeq, Representation.character]
-
-/-- The quotient-image inflation is trivial on the quotient kernel. -/
-public theorem quotientImageInflated_subgroupInKernel_sec10
-    {L : Type u} [Group L] [Finite L]
-    {H Z : Subgroup L} [Z.Normal]
-    (θbar : Section1.ClassFunction (H.map (QuotientGroup.mk' Z))) :
-    Section1.subgroupInKernel'
-      (fun h : H => θbar (((QuotientGroup.mk' Z).subgroupMap H) h))
-      (Z.subgroupOf H) := by
-  classical
-  intro z
-  let qH : H →* H.map (QuotientGroup.mk' Z) :=
-    (QuotientGroup.mk' Z).subgroupMap H
-  have hzq : qH z = 1 := by
-    apply Subtype.ext
-    change QuotientGroup.mk' Z ((z : H) : L) = 1
-    exact (QuotientGroup.eq_one_iff (N := Z) (x := ((z : H) : L))).2 z.2
-  change θbar (qH z) = θbar (qH 1)
-  rw [hzq]
-  rfl
-
 /-- If `Z < A ≤ H`, then some irreducible character of `H` is trivial on `Z`
 but nontrivial on `A`.  The proof separates a nontrivial image of `A` in the
 quotient image `H/Z` and inflates the resulting irreducible character. -/
@@ -1230,7 +786,7 @@ public theorem exists_irreducibleCharacterOnGroup_kernel_not_subgroup_kernel_of_
           Section1.subgroupInKernel' θ (Z.subgroupOf H) := by
   classical
   have hnot : ¬ A ≤ Z := hZA_lt.not_ge
-  rw [_root_.IsConcreteLE.le_iff] at hnot
+  rw [_root_.IsMemLE.le_iff_mem_imp_mem] at hnot
   push Not at hnot
   rcases hnot with ⟨a, haA, haZ⟩
   let q : L →* L ⧸ Z := QuotientGroup.mk' Z
@@ -1242,19 +798,19 @@ public theorem exists_irreducibleCharacterOnGroup_kernel_not_subgroup_kernel_of_
       have hval := congrArg Subtype.val hq
       simpa [qH, q, aH] using hval
     exact haZ ((QuotientGroup.eq_one_iff (N := Z) (x := a)).1 hqL)
-  rcases exists_irreducibleCharacterOnGroup_separates_ne_one_sec10 hq_ne with
+  rcases BenderSuzuki.External.Suzuki.VI.exists_irreducibleCharacter_separates_ne_one_23 hq_ne with
     ⟨θbar, hθbar_irr, hθbar_sep⟩
   let θ : Section1.ClassFunction H := fun h : H => θbar (qH h)
   refine ⟨θ, ?_, ?_, ?_⟩
   · simpa [θ, qH, q] using
-      quotientImageInflated_irreducibleCharacterOnGroup_sec10
+      Section9.quotientInflatedCharacter_irreducible_sec9
         (H := H) (Z := Z) hθbar_irr
   · intro hAker
     have ha_eq := hAker ⟨aH, haA⟩
     apply hθbar_sep
     simpa [θ, qH, aH, Section1.subgroupInKernel', Section1.degree] using ha_eq
   · simpa [θ, qH, q] using
-      quotientImageInflated_subgroupInKernel_sec10
+      Section9.quotientInflatedCharacter_subgroupInKernel_sec9
         (H := H) (Z := Z) θbar
 
 /-- The Section 8 notation package identifying the set `\widetilde A(M)`. -/
@@ -1474,20 +1030,6 @@ public theorem muEntry_irreducible_of_section10FourSixNotationSupportedData
       _hPF39Conjugate⟩
   exact h43b.2.2.1 i j
 
-public theorem exists_pos_nat_degree_of_irreducible_character
-    {L : Type u} [Group L] [Finite L]
-    {χ : Section1.ClassFunction L}
-    (hχ : Section1.IsIrreducibleCharacterOnGroup χ) :
-    ∃ d : ℕ, 0 < d ∧ Section1.degree χ = (d : ℂ) := by
-  rcases hχ with ⟨n, ρ, hρ, rfl⟩
-  refine ⟨n, ?_, ?_⟩
-  · have _ : Representation.IsIrreducible ρ := hρ
-    have _ : Nontrivial (Fin n → ℂ) := Theory.Character.irreducible_nontrivial (ρ := ρ)
-    have hdim_pos : 0 < Module.finrank ℂ (Fin n → ℂ) :=
-      (Module.finrank_pos_iff (R := ℂ) (M := Fin n → ℂ)).2 inferInstance
-    simpa using hdim_pos
-  · simpa using (Section1.degree_representation_character ρ)
-
 
 public theorem baseRowGaloisData_of_section10FourSixNotationSupportedData
     {G : Type u} [Group G] [Finite G]
@@ -1522,9 +1064,9 @@ private theorem baseRow_degree_eq_of_irreducible_galois
     (hGalois : section10BaseRowGaloisData i0 j0 μ δSign)
     {j k : J} (hj : j ≠ j0) (hk : k ≠ j0) :
     Section1.degree (μ i0 j) = Section1.degree (μ i0 k) := by
-  rcases exists_pos_nat_degree_of_irreducible_character (hIrr i0 j) with
+  rcases Section4.positiveNatDegree_of_irreducible_pf43 (hIrr i0 j) with
     ⟨dj, hdjpos, hdegj⟩
-  rcases exists_pos_nat_degree_of_irreducible_character (hIrr i0 k) with
+  rcases Section4.positiveNatDegree_of_irreducible_pf43 (hIrr i0 k) with
     ⟨dk, hdkpos, hdegk⟩
   rcases hGalois j k hj hk with ⟨γ, hγ⟩
   have hdegSigned := congrArg Section1.degree hγ
@@ -1842,7 +1384,7 @@ public theorem inducedFromNonkernelFamily_of_hypothesis_10_1
   refine ⟨θ, hθirr, ?_, rfl⟩
   intro hker
   have hθbook : Section1.IsBookIrreducibleCharacter θ :=
-    isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup_sec10 hθirr
+    Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup hθirr
   have hkerTop : Section1.subgroupInKernel' θ ⊤ := by
     intro x
     exact hker ⟨x, (x : derivedSubgroup M).property⟩
@@ -1868,7 +1410,7 @@ public theorem inducedFromNonkernelFamily_of_hypothesis_10_1_supported_data
   refine ⟨θ, hθirr, ?_, rfl⟩
   intro hker
   have hθbook : Section1.IsBookIrreducibleCharacter θ :=
-    isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup_sec10 hθirr
+    Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup hθirr
   have hkerTop : Section1.subgroupInKernel' θ ⊤ := by
     intro x
     exact hker ⟨x, (x : derivedSubgroup M).property⟩
@@ -2327,124 +1869,6 @@ public theorem extensionInterfaces_of_hypothesis_10_4_supported_data
         Section5.agreesOnIntegerSpanOn S Section5.puncturedSet τ τ₁ := by
   exact coherentExtension_of_hypothesis_10_4_supported_data h
 
-/-- A member of a finite family lies in its integral span. -/
-public theorem integerSpan_of_mem
-    {H : Type*} [Group H] [Finite H]
-    (S : Finset (Section1.ClassFunction H))
-    {χ : Section1.ClassFunction H}
-    (hχ : χ ∈ S) :
-    Section5.integerSpan S χ := by
-  classical
-  refine ⟨Section1.basisVector ⟨χ, hχ⟩, ?_⟩
-  ext g
-  rw [Section1.evalCoeff, Finset.sum_eq_single ⟨χ, hχ⟩]
-  · simp [Section1.basisVector]
-  · intro x _hx hxne
-    simp [Section1.basisVector, hxne]
-  · intro hmem
-    exact (hmem (Finset.mem_univ _)).elim
-
-public theorem integerSpan_add
-    {H : Type*} [Group H]
-    {S : Finset (Section1.ClassFunction H)}
-    {φ ψ : Section1.ClassFunction H} :
-    Section5.integerSpan S φ →
-      Section5.integerSpan S ψ →
-        Section5.integerSpan S (φ + ψ) := by
-  classical
-  rintro ⟨v, rfl⟩ ⟨w, rfl⟩
-  refine ⟨v + w, ?_⟩
-  ext g
-  simp [Section1.evalCoeff, Finset.sum_add_distrib, add_mul]
-
-public theorem integerSpan_neg
-    {H : Type*} [Group H]
-    {S : Finset (Section1.ClassFunction H)}
-    {φ : Section1.ClassFunction H} :
-    Section5.integerSpan S φ → Section5.integerSpan S (-φ) := by
-  classical
-  rintro ⟨v, rfl⟩
-  refine ⟨-v, ?_⟩
-  ext g
-  simp [Section1.evalCoeff]
-
-public theorem integerSpan_sub
-    {H : Type*} [Group H]
-    {S : Finset (Section1.ClassFunction H)}
-    {φ ψ : Section1.ClassFunction H} :
-    Section5.integerSpan S φ →
-      Section5.integerSpan S ψ →
-        Section5.integerSpan S (φ - ψ) := by
-  intro hφ hψ
-  simpa [sub_eq_add_neg] using integerSpan_add hφ (integerSpan_neg hψ)
-
-public theorem integerSpan_int_smul
-    {H : Type*} [Group H]
-    {S : Finset (Section1.ClassFunction H)}
-    {φ : Section1.ClassFunction H} (z : ℤ) :
-    Section5.integerSpan S φ → Section5.integerSpan S ((z : ℂ) • φ) := by
-  classical
-  rintro ⟨v, rfl⟩
-  refine ⟨fun X => z * v X, ?_⟩
-  ext g
-  simp [Section1.evalCoeff, Finset.mul_sum, mul_assoc]
-
-public theorem integerSpan_mono
-    {H : Type*} [Group H]
-    {S1 S2 : Finset (Section1.ClassFunction H)}
-    (hsub : S1 ⊆ S2)
-    {χ : Section1.ClassFunction H} :
-    Section5.integerSpan S1 χ → Section5.integerSpan S2 χ := by
-  classical
-  rintro ⟨v, rfl⟩
-  let w : Section1.CoeffVector S2 := fun y =>
-    if hy : (y : Section1.ClassFunction H) ∈ S1 then v ⟨y, hy⟩ else 0
-  refine ⟨w, ?_⟩
-  ext g
-  have hsum := Finset.sum_subset
-      (s₁ := S1) (s₂ := S2)
-      (f := fun y : Section1.ClassFunction H =>
-        (((if hy : y ∈ S1 then v ⟨y, hy⟩ else 0 : Int) : ℂ) * y g))
-      hsub
-      (by
-        intro y _hyS2 hyS1
-        simp [hyS1])
-  simpa +contextual [Section1.evalCoeff, w, smul_eq_mul, ← S1.sum_attach,
-    ← S2.sum_attach] using hsum
-
-public theorem isCFLinearIsometryOnSpan_mono
-    {L G : Type u} [Group L] [Finite L] [Group G] [Finite G]
-    {S1 S2 : Finset (Section1.ClassFunction L)}
-    (hsub : S1 ⊆ S2)
-    {T : Section1.ClassFunction L →ₗ[ℂ] Section1.ClassFunction G} :
-    Section5.isCFLinearIsometryOnSpan S2 T →
-      Section5.isCFLinearIsometryOnSpan S1 T := by
-  intro hIso φ ψ hφ hψ
-  exact hIso φ ψ (integerSpan_mono hsub hφ) (integerSpan_mono hsub hψ)
-
-public theorem mapsIntegerSpanToVirtualCharacters_mono
-    {L G : Type u} [Group L] [Group G]
-    {S1 S2 : Finset (Section1.ClassFunction L)}
-    (hsub : S1 ⊆ S2)
-    {T : Section1.ClassFunction L →ₗ[ℂ] Section1.ClassFunction G} :
-    Section5.mapsIntegerSpanToVirtualCharacters S2 T →
-      Section5.mapsIntegerSpanToVirtualCharacters S1 T := by
-  intro hvirt χ hχ
-  exact hvirt χ (integerSpan_mono hsub hχ)
-
-public theorem scalarProduct_sum_left
-    {G : Type*} [Group G] [Finite G]
-    (E : Finset (Section1.ClassFunction G))
-    (ψ : Section1.ClassFunction G) :
-    Section1.scalarProduct G (Finset.sum E fun φ => φ) ψ =
-      Finset.sum E (fun φ => Section1.scalarProduct G φ ψ) := by
-  classical
-  unfold Section1.scalarProduct
-  simp only [Finset.sum_apply]
-  simp_rw [Finset.sum_mul]
-  rw [Finset.sum_comm]
-  simp [Finset.mul_sum]
-
 public theorem scalarProduct_subsetSum_left_eq_zero_of_orthogonalFinsets
     {G : Type*} [Group G] [Finite G]
     {R Ω : Finset (Section1.ClassFunction G)}
@@ -2455,30 +1879,10 @@ public theorem scalarProduct_subsetSum_left_eq_zero_of_orthogonalFinsets
     Section1.scalarProduct G φ ψ = 0 := by
   classical
   rcases hsubset with ⟨E, hER, rfl⟩
-  rw [scalarProduct_sum_left]
+  rw [Section5.scalarProduct_sum_left_pf58]
   exact Finset.sum_eq_zero (by
     intro χ hχ
     exact horth (hER hχ) hψ)
-
-/-- A class function is supported on the punctured set exactly when it has
-degree zero. -/
-public theorem supportedOn_puncturedSet_iff_degree_eq_zero
-    {H : Type*} [Group H]
-    (φ : Section1.ClassFunction H) :
-    Section1.supportedOn φ Section5.puncturedSet ↔ Section1.degree φ = 0 := by
-  constructor
-  · intro hSupp
-    rw [Section1.degree_apply]
-    exact (Section1.supportedOn_iff.mp hSupp) 1 (by simp [Section5.puncturedSet])
-  · intro hdeg
-    rw [Section1.supportedOn_iff]
-    intro g hg
-    have hg1 : g = 1 := by
-      by_contra hne
-      exact hg (by simp [Section5.puncturedSet, hne])
-    subst hg1
-    simp [Section1.degree_apply] at hdeg ⊢
-    exact hdeg
 
 /-- A coherent extension agrees with the original map on a degree-zero
 difference of two members of `S`. -/
@@ -2493,9 +1897,9 @@ public theorem coherentExtension_agreesOn_sub_of_mem_of_degree_eq
     (hdeg : Section1.degree χ = Section1.degree ψ) :
     τ₁ (χ - ψ) = τ (χ - ψ) := by
   have hspan : Section5.integerSpan S (χ - ψ) :=
-    integerSpan_sub (integerSpan_of_mem S hχ) (integerSpan_of_mem S hψ)
+    Section5.integerSpan_sub (Section5.integerSpan_of_mem_pf54 S hχ) (Section5.integerSpan_of_mem_pf54 S hψ)
   have hsupp : Section1.supportedOn (χ - ψ) Section5.puncturedSet := by
-    apply (supportedOn_puncturedSet_iff_degree_eq_zero (χ - ψ)).2
+    apply (Section5.supportedOn_puncturedSet_iff_degree_eq_zero (χ - ψ)).2
     exact sub_eq_zero.mpr hdeg
   exact hExt.2.2 (χ - ψ) ⟨hspan, hsupp⟩
 
@@ -2752,7 +2156,7 @@ public theorem derivedSupportedFourSixData_of_section10FourSixNotationSupportedD
     Section8.notation_8_10_source_data_ms_eq_ambientDerived_of_late
       hNotation hLate
   have hCarrier : Ms.subgroupOf M = derivedSubgroup M := by
-    rw [hMs, section12_ambientDerivedSubgroup_subgroupOf_eq]
+    rw [hMs, section15_ambientDerived_subgroupOf_eq]
   cases hPackage with
   | mk sigmaM xChar H_A H_A0 hSupported _hGalois =>
       refine ⟨sigmaM, xChar, H_A, H_A0, ?_⟩
@@ -2916,15 +2320,6 @@ public noncomputable def subrepresentationOrderIso_compMulEquiv
     intro S T
     rfl
 
-public theorem irreducible_compMulEquiv
-    {A : Type u} {B : Type v} {V : Type*}
-    [Group A] [Group B] [AddCommGroup V] [Module ℂ V]
-    (ρ : Representation ℂ A V) (e : B ≃* A)
-    [Representation.IsIrreducible ρ] :
-    Representation.IsIrreducible (ρ.comp e.toMonoidHom) := by
-  exact (OrderIso.isSimpleOrder_iff
-    (subrepresentationOrderIso_compMulEquiv ρ e)).mp inferInstance
-
 public theorem isIrreducibleCharacterOnGroup_classFunctionLinearEquivOfMulEquiv
     {A : Type u} {B : Type v} [Group A] [Group B] [Finite A] [Finite B]
     (e : A ≃* B) {χ : Section1.ClassFunction A}
@@ -2933,7 +2328,7 @@ public theorem isIrreducibleCharacterOnGroup_classFunctionLinearEquivOfMulEquiv
       (classFunctionLinearEquivOfMulEquiv e χ) := by
   rcases hχ with ⟨n, ρ, hρirr, hchar⟩
   have _ : Representation.IsIrreducible ρ := hρirr
-  refine ⟨n, ρ.comp e.symm.toMonoidHom, irreducible_compMulEquiv ρ e.symm, ?_⟩
+  refine ⟨n, ρ.comp e.symm.toMonoidHom, Section1.irreducible_compMulEquivDomain ρ e.symm, ?_⟩
   ext b
   simp [classFunctionLinearEquivOfMulEquiv, hchar, Representation.character]
 
@@ -3241,7 +2636,7 @@ public theorem theorem_4_10_of_section10FourSixNotationData
       hFullRest⟩
   rcases hFullRest with
     ⟨hω, h43b, _h43c, _h43d, _h45a, _h45b, hTauCyc, _hTauA0⟩
-  exact Section4Scratch.theorem_4_10
+  exact Section4Scratch.theorem_4_10_formula_pf45
     (W1 := W1.subgroupOf M)
     (W2 := W2.subgroupOf M)
     (i0 := i0)
@@ -3616,15 +3011,15 @@ public theorem muColumn_sub_smul_xi_integerSpanOn_of_hypothesis_10_4_data
   have h104a := hypothesis_10_4_a_of_hypothesis_10_4_data h
   rcases h104a with ⟨_h10, _hNotation, hξS, _hξIrr, hξDegree, _hUniform⟩
   have hcolS : muColumn μ j ∈ S := muColumn_mem_of_hypothesis_10_4_data h hj
-  have hspan_col : Section5.integerSpan S (muColumn μ j) := integerSpan_of_mem S hcolS
-  have hspan_xi : Section5.integerSpan S ξ := integerSpan_of_mem S hξS
+  have hspan_col : Section5.integerSpan S (muColumn μ j) := Section5.integerSpan_of_mem_pf54 S hcolS
+  have hspan_xi : Section5.integerSpan S ξ := Section5.integerSpan_of_mem_pf54 S hξS
   have hspan_dxi : Section5.integerSpan S ((d : ℂ) • ξ) := by
-    simpa using integerSpan_int_smul (S := S) (φ := ξ) (z := (d : ℤ)) hspan_xi
+    simpa using Section5.integerSpan_zsmul (S := S) (φ := ξ) (z := (d : ℤ)) hspan_xi
   have hspan : Section5.integerSpan S (muColumn μ j - (d : ℂ) • ξ) :=
-    integerSpan_sub hspan_col hspan_dxi
+    Section5.integerSpan_sub hspan_col hspan_dxi
   have hsupp :
       Section1.supportedOn (muColumn μ j - (d : ℂ) • ξ) Section5.puncturedSet := by
-    apply (supportedOn_puncturedSet_iff_degree_eq_zero (muColumn μ j - (d : ℂ) • ξ)).2
+    apply (Section5.supportedOn_puncturedSet_iff_degree_eq_zero (muColumn μ j - (d : ℂ) • ξ)).2
     have hcoldeg := degree_muColumn_of_hypothesis_10_4_data h hj
     have hcol1 : muColumn μ j 1 = (d : ℂ) * (Nat.card W1 : ℂ) := by
       simpa [Section1.degree] using hcoldeg
@@ -3853,19 +3248,6 @@ public theorem scalarProduct_irreducible_self
   rcases hχ with ⟨_n, ρ, hρirr, rfl⟩
   exact Section1.scalarProduct_representation_char_self ρ hρirr
 
-/-- Schur orthogonality for two distinct irreducible characters. -/
-public theorem scalarProduct_irreducible_ne
-    {H : Type*} [Group H] [Finite H]
-    {φ ψ : Section1.ClassFunction H}
-    (hφ : Section1.IsIrreducibleCharacterOnGroup φ)
-    (hψ : Section1.IsIrreducibleCharacterOnGroup ψ)
-    (hne : φ ≠ ψ) :
-    Section1.scalarProduct H φ ψ = 0 := by
-  rcases hφ with ⟨_nφ, ρφ, hρφ, hφchar⟩
-  rcases hψ with ⟨_nψ, ρψ, hρψ, hψchar⟩
-  exact Section1.scalarProduct_irreducible_representationCharacter_eq_zero_of_ne
-    φ ψ ρφ ρψ hφchar hψchar hρφ hρψ hne
-
 
 public theorem scalarProduct_muColumn_self_of_section10FourSixNotationSupportedData
     {G : Type u} [Group G] [Finite G]
@@ -3917,7 +3299,7 @@ public theorem scalarProduct_muColumn_self_of_section10FourSixNotationSupportedD
           · subst p
             simpa using scalarProduct_irreducible_self (hirr i j)
           · simpa [hpi] using
-              scalarProduct_irreducible_ne (hirr i j) (hirr p j)
+              Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr i j) (hirr p j)
                 (hdistinct (i, j) (p, j) (by
                   intro hEq
                   exact hpi (congrArg Prod.fst hEq).symm))
@@ -3970,7 +3352,7 @@ public theorem scalarProduct_muColumn_eq_zero_of_ne_of_section10FourSixNotationS
   rw [hsumk, Section1.scalarProduct_fintype_sum_right]
   apply Finset.sum_eq_zero
   intro p _hp
-  exact scalarProduct_irreducible_ne (hirr i j) (hirr p k)
+  exact Section1.scalarProduct_irreducibleCharacter_eq_zero_of_ne (hirr i j) (hirr p k)
     (hdistinct (i, j) (p, k) (by
       intro hEq
       exact hjk (congrArg Prod.snd hEq)))
@@ -4158,13 +3540,13 @@ public theorem tauOne_xi_orthogonal_omega_of_hypothesis_10_4_data
         ({(X : Section1.ClassFunction M),
           Section1.conjugateCharacter (X : Section1.ClassFunction M)} :
           Finset (Section1.ClassFunction M)) τ₁ :=
-    isCFLinearIsometryOnSpan_mono hpairSubset hinterfaces.1
+    Section5.isCFLinearIsometryOnSpan_mono_pf56 hpairSubset hinterfaces.1
   have hpairVirt :
       Section5.mapsIntegerSpanToVirtualCharacters
         ({(X : Section1.ClassFunction M),
           Section1.conjugateCharacter (X : Section1.ClassFunction M)} :
           Finset (Section1.ClassFunction M)) τ₁ :=
-    mapsIntegerSpanToVirtualCharacters_mono hpairSubset hinterfaces.2.1
+    Section5.mapsIntegerSpanToVirtualCharacters_mono_pf56 hpairSubset hinterfaces.2.1
   have hagree :
       τ₁ (ξ - Section1.conjugateCharacter ξ) =
         τ (ξ - Section1.conjugateCharacter ξ) :=
@@ -4244,8 +3626,8 @@ public theorem tauOne_xi_orthogonal_muColumn_of_hypothesis_10_4_data
   rcases hUniform with
     ⟨_hI, _hJ, _hPrime, hdpos, _hδsign, _hnpos, _hdeg, _hsign, _hdn⟩
   have hcolS : muColumn μ j ∈ S := muColumn_mem_of_hypothesis_10_4_data h hj
-  have hspanξ : Section5.integerSpan S ξ := integerSpan_of_mem S hξS
-  have hspanCol : Section5.integerSpan S (muColumn μ j) := integerSpan_of_mem S hcolS
+  have hspanξ : Section5.integerSpan S ξ := Section5.integerSpan_of_mem_pf54 S hξS
+  have hspanCol : Section5.integerSpan S (muColumn μ j) := Section5.integerSpan_of_mem_pf54 S hcolS
   have hne : ξ ≠ muColumn μ j := by
     intro hEq
     have hdegEq :
@@ -4467,7 +3849,7 @@ public theorem typeVReduction_Hprime_le_M
   intro x hx
   have hxH : x ∈ H := hH'leH hx
   rw [hH] at hxH
-  exact section12_ambientDerivedSubgroup_le hxH
+  exact section15_ambientDerived_le hxH
 
 /-- In the Type V reduction, `H'`, viewed inside `M`, is a subgroup of `M'`.
 This is the subgroup-theoretic input for the `(10.10.2)` kernel-on-`H'`
@@ -4482,7 +3864,7 @@ public theorem typeVReduction_Hprime_subgroupOf_le_derivedSubgroup
       _hW2, _hFrob, _hpprime, _hW2card, _hpOdd, _hW1Odd, _hW1gt,
       _hH'card, _hpgroup, _hnoncomm, _hHcard, _hdiv, _hbound⟩
   intro x hx
-  rw [← section12_ambientDerivedSubgroup_subgroupOf_eq]
+  rw [← section15_ambientDerived_subgroupOf_eq]
   change ((x : M) : G) ∈ ambientDerivedSubgroup M
   have hxH : ((x : M) : G) ∈ H := hH'leH hx
   simpa [hH] using hxH
@@ -4564,12 +3946,12 @@ public theorem secondDerivedSubgroup_subgroupOf_le_derived
     (M : Subgroup G) :
     (section16SecondDerivedSubgroup M).subgroupOf M ≤ derivedSubgroup M := by
   intro x hx
-  rw [← section12_ambientDerivedSubgroup_subgroupOf_eq]
+  rw [← section15_ambientDerived_subgroupOf_eq]
   change ((x : M) : G) ∈ ambientDerivedSubgroup M
   have hxSecond : ((x : M) : G) ∈ section16SecondDerivedSubgroup M := by
     simpa [Subgroup.mem_subgroupOf] using hx
   simpa [section16SecondDerivedSubgroup] using
-    (section12_ambientDerivedSubgroup_le (G := G) (E := ambientDerivedSubgroup M)
+    (section15_ambientDerived_le (G := G) (M := ambientDerivedSubgroup M)
       hxSecond)
 
 /-- Transporting the ambient second derived subgroup into `M'` gives the
@@ -4607,7 +3989,7 @@ public theorem typePDefinitionData_secondDerived_lt_derivedSubgroup
       intro x hx
       have hxSecond : x ∈ section16SecondDerivedSubgroup M := (hW2le hx).2
       simpa [section16SecondDerivedSubgroup] using
-        (section12_ambientDerivedSubgroup_le (G := G) (E := ambientDerivedSubgroup M)
+        (section15_ambientDerived_le (G := G) (M := ambientDerivedSubgroup M)
           hxSecond)
     have hW2bot : W2 = ⊥ := le_bot_iff.mp (by simpa [hDbot] using hW2leD)
     exact hW2ne hW2bot
@@ -4671,7 +4053,7 @@ public theorem section8InducedNonkernelFamily_of_typeP_derivedInducedFamily
       exact Subgroup.mem_map_of_mem M.subtype hxD
     exact hker (x : derivedSubgroup M) hxAmb
   have hθbook : Section1.IsBookIrreducibleCharacter θ :=
-    isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup_sec10 hθirr
+    Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup hθirr
   exact hθne
     (eq_principalCharacter_of_isBookIrreducibleCharacter_subgroupInKernel_top_sec10
       θ hθbook hkerTop)
@@ -4810,7 +4192,7 @@ public theorem typeVReduction_source_degree_eq_prime_of_ne_one
     Section1.degree θ = (p : ℂ) := by
   rcases hθirr with ⟨n, ρ, hρirr, hθeq⟩
   have hbook : Section1.IsBookIrreducibleCharacter θ :=
-    isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup_sec10
+    Section1.isBookIrreducibleCharacter_of_isIrreducibleCharacterOnGroup
       ⟨n, ρ, hρirr, hθeq⟩
   rcases Section1.degree_nat_dvd_card_of_isBookIrreducibleCharacter θ hbook with
     ⟨d, hdeg, hdvd⟩
@@ -4877,7 +4259,7 @@ public theorem typeVReduction_source_degree_nat_cases
   · exact Or.inl hd1
   · right
     have hθirr : Section1.IsIrreducibleCharacterOnGroup θ :=
-      isIrreducibleCharacterOnGroup_of_isBookIrreducibleCharacter_sec10 θ hθbook
+      Section1.isIrreducibleCharacterOnGroup_of_isBookIrreducibleCharacter θ hθbook
     have hdeg_ne : Section1.degree θ ≠ 1 := by
       intro h
       have hdC : (d : ℂ) = 1 := hdeg.symm.trans h
@@ -4932,9 +4314,9 @@ public theorem typeVReduction_Hprime_subgroupOf_derived_card_eq_prime
   have hcard1 :
       Nat.card ((H'.subgroupOf M).subgroupOf (derivedSubgroup M)) =
         Nat.card (H'.subgroupOf M) :=
-    natCard_subgroupOf_eq (H'.subgroupOf M) (derivedSubgroup M) hle
+    rankThree_card_subgroupOf_eq (H'.subgroupOf M) (derivedSubgroup M) hle
   have hcard2 : Nat.card (H'.subgroupOf M) = Nat.card H' :=
-    natCard_subgroupOf_eq H' M (typeVReduction_Hprime_le_M h)
+    rankThree_card_subgroupOf_eq H' M (typeVReduction_Hprime_le_M h)
   rcases h with
     ⟨_hMF, _hTypeV, _hCommon, _hAlt, _hH, _hH', _hCenter, _hH'leH,
       _hW2, _hFrob, _hpprime, _hW2card, _hpOdd, _hW1Odd, _hW1gt,
@@ -4964,8 +4346,8 @@ public theorem typeVReduction_kernelQuotient_card_eq_sq
           H'.relIndex (ambientDerivedSubgroup M) := by
       exact Subgroup.relIndex_subgroupOf
         (H := H') (K := ambientDerivedSubgroup M) (L := M)
-        (section12_ambientDerivedSubgroup_le (E := M))
-    rw [section12_ambientDerivedSubgroup_subgroupOf_eq] at hamb
+        (section15_ambientDerived_le (M := M))
+    rw [section15_ambientDerived_subgroupOf_eq] at hamb
     rw [← hH] at hamb
     exact hamb
   rw [← hrel_sq]
@@ -4992,7 +4374,7 @@ public theorem typeVReduction_kernelQuotient_linearCharacter_card_eq_sq
     (H'.subgroupOf M).subgroupOf (derivedSubgroup M)
   let : CommGroup Q := IsMulCommutative.instCommGroup
   have : HasEnoughRootsOfUnity ℂ (Monoid.exponent Q) :=
-    Section1.complex_hasEnoughRootsOfUnity (Monoid.exponent Q)
+    complex_hasEnoughRootsOfUnity (Monoid.exponent Q)
   have hchars : Nat.card (Q →* ℂˣ) = Nat.card Q := by
     exact CommGroup.card_monoidHom_of_hasEnoughRootsOfUnity Q ℂ
   rw [← hcard]
@@ -5028,7 +4410,7 @@ public theorem typeVReduction_source_degree_one_count_eq_sq_of_complete
       (H'.subgroupOf M).subgroupOf (derivedSubgroup M)) →* ℂˣ
   let toQ : LinIdx → QChar := fun i =>
     Classical.choose
-      (exists_quotientLinearCharacter_of_irreducible_degree_one_kernel
+      (Section1.exists_quotientLinearCharacter_of_irreducible_degree_one_kernel
         (H'.subgroupOf M) (derivedSubgroup M) (hχirr i.1)
         (typeVReduction_source_degree_one_subgroupInKernel_Hprime hred
           (hχirr i.1) i.2) i.2)
@@ -5038,7 +4420,7 @@ public theorem typeVReduction_source_degree_one_count_eq_sq_of_complete
     intro i
     dsimp [toQ]
     exact Classical.choose_spec
-      (exists_quotientLinearCharacter_of_irreducible_degree_one_kernel
+      (Section1.exists_quotientLinearCharacter_of_irreducible_degree_one_kernel
         (H'.subgroupOf M) (derivedSubgroup M) (hχirr i.1)
         (typeVReduction_source_degree_one_subgroupInKernel_Hprime hred
           (hχirr i.1) i.2) i.2)
@@ -5046,7 +4428,7 @@ public theorem typeVReduction_source_degree_one_count_eq_sq_of_complete
     let θ : Section1.ClassFunction (derivedSubgroup M) :=
       Section1.quotientCharacterInflation (H'.subgroupOf M) (derivedSubgroup M) ψ
     let hθirr : Section1.IsIrreducibleCharacterOnGroup θ :=
-      Section6.quotientCharacterInflation_isIrreducibleCharacterOnGroup
+      Section1.quotientCharacterInflation_isIrreducibleCharacterOnGroup
         (H'.subgroupOf M) (derivedSubgroup M) ψ
     let i : ι := Classical.choose (hχcomplete θ hθirr)
     ⟨i, by
@@ -5063,11 +4445,11 @@ public theorem typeVReduction_source_degree_one_count_eq_sq_of_complete
       (hχcomplete
         (Section1.quotientCharacterInflation (H'.subgroupOf M)
           (derivedSubgroup M) ψ)
-        (Section6.quotientCharacterInflation_isIrreducibleCharacterOnGroup
+        (Section1.quotientCharacterInflation_isIrreducibleCharacterOnGroup
           (H'.subgroupOf M) (derivedSubgroup M) ψ))
   have h_toQ_ofQ : ∀ ψ : QChar, toQ (ofQ ψ) = ψ := by
     intro ψ
-    apply Section6.quotientCharacterInflation_injective
+    apply Section1.quotientCharacterInflation_injective
       (H'.subgroupOf M) (derivedSubgroup M)
     exact (htoQ_spec (ofQ ψ)).symm.trans (hofQ_spec ψ)
   have h_ofQ_toQ : ∀ i : LinIdx, ofQ (toQ i) = i := by
@@ -5209,15 +4591,15 @@ public theorem typeVReduction_exists_source_degree_prime_family_count
       (χrep i) (hχrep.1 i)
   have hχirr : ∀ i, Section1.IsIrreducibleCharacterOnGroup (χ i) := by
     intro i
-    exact ofConjClassFunction_isIrreducibleCharacterOnGroup_sec10 (hχrep.1 i)
+    exact Section3.ofConjClassFunction_isIrreducibleCharacterOnGroup (hχrep.1 i)
   have hχcomplete : ∀ θ : Section1.ClassFunction (derivedSubgroup M),
       Section1.IsIrreducibleCharacterOnGroup θ → ∃ i, χ i = θ := by
     intro θ hθirr
     let θrep : Theory.Character.ConjClassFunction (derivedSubgroup M) :=
       Section1.toConjClassFunction θ
-        (isClassFunction_of_irreducibleCharacterOnGroup_sec10 hθirr)
+        (Section3.isClassFunction_of_irreducibleCharacterOnGroup hθirr)
     have hθrepirr : Theory.Character.IsIrreducibleConjCharacter θrep :=
-      toConjClassFunction_isIrreducibleCharacter_of_onGroup_sec10 hθirr
+      Section6.theorem_6_6_toConjClassFunction_irreducible hθirr
     rcases hχrep.2.1 θrep hθrepirr with ⟨i, hi⟩
     refine ⟨i, ?_⟩
     ext g
@@ -5562,7 +4944,7 @@ public theorem typePDefinitionData_inducedCF_secondDerivedQuotient_isIrreducible
         (Section1.quotientCharacterInflation
           ((section16SecondDerivedSubgroup M).subgroupOf M)
           (derivedSubgroup M) χ) := by
-    exact Section6.quotientCharacterInflation_isIrreducibleCharacterOnGroup
+    exact Section1.quotientCharacterInflation_isIrreducibleCharacterOnGroup
       ((section16SecondDerivedSubgroup M).subgroupOf M) (derivedSubgroup M) χ
   have hsemi :
       Section2.IsInternalSemidirectProduct (⊤ : Subgroup M)
@@ -5804,7 +5186,7 @@ public theorem inducedCF_quotientCharacterInflation_smul_eq
   intro r ψ
   have htheta := quotientCharacterInflation_smul_eq_conjugateOnNormal
     (K := K) (A := A) (R := R) hInv r ψ
-  rcases Section6.quotientCharacterInflation_isIrreducibleCharacterOnGroup A K ψ with
+  rcases Section1.quotientCharacterInflation_isIrreducibleCharacterOnGroup A K ψ with
     ⟨n, ρ, _hρirr, hρchar⟩
   have hphi :
       Section1.quotientCharacterInflation A K (r • ψ) =
@@ -5883,9 +5265,9 @@ public theorem orbitRel_of_inducedCF_quotientCharacterInflation_eq
   let : MulAction R {ψ : (K ⧸ A.subgroupOf K) →* ℂˣ // ψ ≠ 1} :=
     nonidentitySubMulAction R ((K ⧸ A.subgroupOf K) →* ℂˣ)
   intro ψ η hInd
-  rcases Section6.quotientCharacterInflation_isIrreducibleCharacterOnGroup A K ψ.1 with
+  rcases Section1.quotientCharacterInflation_isIrreducibleCharacterOnGroup A K ψ.1 with
     ⟨_nψ, ρψ, hρψirr, hρψchar⟩
-  rcases Section6.quotientCharacterInflation_isIrreducibleCharacterOnGroup A K η.1 with
+  rcases Section1.quotientCharacterInflation_isIrreducibleCharacterOnGroup A K η.1 with
     ⟨_nη, ρη, hρηirr, hρηchar⟩
   have hIndRep : Section1.inducedCF K ρψ.character =
       Section1.inducedCF K ρη.character := by
@@ -5925,7 +5307,7 @@ public theorem orbitRel_of_inducedCF_quotientCharacterInflation_eq
   have hsmul := quotientCharacterInflation_smul_eq_conjugateOnNormal
     (K := K) (A := A) (R := R) hInv r⁻¹ η.1
   have hψeq : ψ.1 = (r⁻¹ : R) • η.1 := by
-    apply Section6.quotientCharacterInflation_injective A K
+    apply Section1.quotientCharacterInflation_injective A K
     change Section1.quotientCharacterInflation A K ψ.1 =
       Section1.quotientCharacterInflation A K ((r⁻¹ : R) • η.1)
     calc
@@ -5976,7 +5358,7 @@ public theorem inducedKernelFamily_mem_iff_exists_quotientCharacter_of_quotient_
       exact_mod_cast (Subgroup.index_ne_zero_of_finite (H := K))
     have hθdeg : Section1.degree θ = 1 :=
       mul_left_cancel₀ hindex hmul
-    rcases exists_quotientLinearCharacter_of_irreducible_degree_one_kernel
+    rcases Section1.exists_quotientLinearCharacter_of_irreducible_degree_one_kernel
         A K hθirr hθker hθdeg with ⟨ψ, hθψ⟩
     refine ⟨ψ, ?_, ?_⟩
     · intro hψ
@@ -5988,8 +5370,8 @@ public theorem inducedKernelFamily_mem_iff_exists_quotientCharacter_of_quotient_
   · rintro ⟨ψ, hψne, rfl⟩
     refine (hSA.2 _).mpr ?_
     exact ⟨Section1.quotientCharacterInflation A K ψ,
-      Section6.quotientCharacterInflation_isIrreducibleCharacterOnGroup A K ψ,
-      Section6.subgroupInKernel'_quotientCharacterInflation A K ψ,
+      Section1.quotientCharacterInflation_isIrreducibleCharacterOnGroup A K ψ,
+      Section1.subgroupInKernel'_quotientCharacterInflation A K ψ,
       Section6.quotientCharacterInflation_ne_principal_of_ne_one A K hψne,
       rfl⟩
 
@@ -6324,7 +5706,7 @@ public theorem typeVReduction_inducedCF_quotientCharacterInflation_smul_eq
   have htheta :=
     typeVReduction_quotientCharacterInflation_smul_eq_conjugateOnNormal
       (M := M) (H' := H') (W1 := W1) (hred := hred) a ψ
-  rcases Section6.quotientCharacterInflation_isIrreducibleCharacterOnGroup
+  rcases Section1.quotientCharacterInflation_isIrreducibleCharacterOnGroup
       (H'.subgroupOf M) (derivedSubgroup M) ψ with
     ⟨n, ρ, _hρirr, hρchar⟩
   have hphi :

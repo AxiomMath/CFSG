@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.SeitzOuterCube.Exc.Triali
 public import CFSG.HardMathSupport.Lang.E6Descent.FieldAutTwE6
 public import CFSG.LieType.SeitzGeneration.ExcTorusCatTw
 public import CFSG.RankThree.Chevalley.SteinbergCFTrialityNoninnerDescent
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -54,7 +55,7 @@ theorem twE6_fixedSubgroup_equiv_cat {q q₀ : PrimePower} {p : ℕ} (hqq : q.ca
 theorem conj_injective_cat_twE6 (q : PrimePower) (hv : (LieTypeIndex.twistedE6 q).Valid) :
     Function.Injective (MulAut.conj : Cat ⟨.twistedE6 q, hv⟩ →* MulAut (Cat ⟨.twistedE6 q, hv⟩)) := by
   obtain ⟨K, _, σ, -, -, ⟨e⟩⟩ := exists_catEquiv_twistedE6 q hv
-  exact conj_injective_of_mulEquiv e (CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot
+  exact conj_injective_of_mulEquiv e (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
     (exceptional_fixed_center_trivial TwistTag.E6 K σ))
 
 theorem fixPlaneGen_twE6 (hLow : ExcInnerLowPlanes) {q : PrimePower} {K : Type} [Field K]
@@ -97,7 +98,7 @@ theorem conj_injective_cat_trialityD4 (q : PrimePower)
   have hK3 : Nat.card K = q.card ^ TwistTag.D4.order := by rw [PrimePower.card_def]; exact hK
   obtain ⟨e⟩ := catEquiv_graphFixedRootGroup_of_data TwistTag.D4
     Even.chevalleyBridgesAll.trialityD4 q hv K hK3 σ hσ'
-  exact conj_injective_of_mulEquiv e (CFSG.LieType.SeitzGeneration.conj_injective_of_center_eq_bot
+  exact conj_injective_of_mulEquiv e (LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot
     (center_graphFixedRootGroup_eq_bot σ.surjective))
 
 theorem trialityD4_stdDescent {ℓ f p : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) {K : Type} [Field K]

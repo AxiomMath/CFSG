@@ -5,6 +5,7 @@ public import CFSG.LieType.Steinberg.TwistedE6.Local
 public import CFSG.LieType.Steinberg.Exceptional.Fields
 public import CFSG.LocalAnalysis.StandardType.GGLangRootSym3
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.FrobeniusOnRoots
+import CFSG.Shared.ClassicalInvolution.WeakCT.Sides
 
 public noncomputable section
 
@@ -49,36 +50,6 @@ theorem ggFrobT_ggRatEmb (f : ℕ) :
   rw [RingHom.comp_apply, RingHom.comp_apply, ggFrobT_apply,
     CFSG.LieType.Steinberg.Exceptional.frobQ_apply, map_pow]
 
-theorem sigma_minBC_naturality {k k' : Type} [Field k] [Field k']
-    (ι : k →+* k') (θ : k →+* k) (θ' : k' →+* k')
-    (hθ : θ'.comp ι = ι.comp θ) (g : e6Data_valid.minGroup k) :
-    CFSG.LieType.Steinberg.TwistedE6.sigma k' θ' (minBC e6Data_valid ι g) =
-      minBC e6Data_valid ι (CFSG.LieType.Steinberg.TwistedE6.sigma k θ g) := by
-  have hh : (CFSG.LieType.Steinberg.TwistedE6.sigma k' θ').comp
-        (minBC e6Data_valid ι) =
-      (minBC e6Data_valid ι).comp
-        (CFSG.LieType.Steinberg.TwistedE6.sigma k θ) := by
-    refine MonoidHom.eq_of_eqOn_dense
-      (CFSG.LieType.Steinberg.Isogeny.closure_xm_simple_eq_top e6Data_valid k) ?_
-    rintro _ ⟨i, c, rfl | rfl⟩
-    · simp only [MonoidHom.comp_apply]
-      rw [CFSG.ClassicalInvolution.Phan.PhanE.minBC_xm,
-        CFSG.LieType.Steinberg.TwistedE6.sigma_xm_single,
-        CFSG.LieType.Steinberg.TwistedE6.sigma_xm_single,
-        CFSG.ClassicalInvolution.Phan.PhanE.minBC_xm]
-      exact congrArg (e6Data_valid.xm k' (Pi.single
-        (CFSG.LieType.Steinberg.TwistedE6.rhoPerm i) 1))
-        (RingHom.congr_fun hθ c)
-    · simp only [MonoidHom.comp_apply]
-      rw [CFSG.ClassicalInvolution.Phan.PhanE.minBC_xm,
-        CFSG.LieType.Steinberg.TwistedE6.sigma_xm_neg_single,
-        CFSG.LieType.Steinberg.TwistedE6.sigma_xm_neg_single,
-        CFSG.ClassicalInvolution.Phan.PhanE.minBC_xm]
-      exact congrArg (e6Data_valid.xm k' (-Pi.single
-        (CFSG.LieType.Steinberg.TwistedE6.rhoPerm i) 1))
-        (RingHom.congr_fun hθ c)
-  exact DFunLike.congr_fun hh g
-
 theorem sigma_square_ggFrob {f : ℕ} (g : e6Data_valid.minGroup GGL) :
     CFSG.LieType.Steinberg.TwistedE6.sigma GGL (ggFrobT f)
         (CFSG.LieType.Steinberg.TwistedE6.sigma GGL (ggFrobT f) g) =
@@ -102,7 +73,7 @@ theorem twisted_fixed_mem_minBC_range {f : ℕ} (hf : 1 ≤ f)
     rw [← sigma_square_ggFrob (f := f) g, hfix, hfix]
   have hmem := fixed_mem_minBC_range (f := 2 * f) hf2 hfix2
   obtain ⟨h, hh⟩ := hmem
-  have hnatural := sigma_minBC_naturality (k := GaloisField 2 (2 * f)) (k' := GGL)
+  have hnatural := SmallQ3.sigma_minBC (k := GaloisField 2 (2 * f)) (k' := GGL)
     (ι := ggRatEmb (2 * f)) (θ := CFSG.LieType.Steinberg.Exceptional.frobQ 2 f)
     (θ' := ggFrobT f) (ggFrobT_ggRatEmb f) h
   have hfixFin : CFSG.LieType.Steinberg.TwistedE6.sigma
@@ -516,7 +487,7 @@ theorem e6_donor_comparison_of_reversal
     MonoidHom.ext (hblocks 0)
   have h1 : mu.comp (blk F 1) = nu.comp (blk F 1) :=
     MonoidHom.ext (hblocks 1)
-  have heq : mu = nu := CFSG.ClassicalInvolution.WeakCT.hom_ext_sl3 h0 h1
+  have heq : mu = nu := PhanE.sl3_hom_ext h0 h1
   intro A
   exact DFunLike.congr_fun heq A
 

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.UnitaryOddCoverSylow
 public import CFSG.LocalAnalysis.ComponentInitial.CoprimeSeriesCoverTrivialPrime
 public import CFSG.LieType.Steinberg.CentralExt.SLCentrallyClosed
 public import CFSG.LocalAnalysis.SectionRank.OddCover.PSL2
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public noncomputable section
 
@@ -13,36 +14,6 @@ open Matrix CFSG.ClassicalGroups.UnitaryFlag UnitaryOddCover
 open scoped commutatorElement Pointwise
 
 section LinearCover
-
-theorem mem_center_of_map_mem_center {Y G : Type*} [Group Y] [Group G] [Group.IsPerfect Y]
-    (ρ : Y →* G) (hcen : ρ.ker ≤ Subgroup.center Y) {x : Y} (hx : ρ x ∈ Subgroup.center G) :
-    x ∈ Subgroup.center Y := by
-  set A := Subgroup.zpowers x with hA
-  have hAc : ⁅A, (⊤ : Subgroup Y)⁆ ≤ Subgroup.center Y := by
-    rw [Subgroup.commutator_le]
-    intro a ha y _
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-    apply hcen
-    rw [MonoidHom.mem_ker, map_commutatorElement, map_zpow, commutatorElement_eq_one_iff_mul_comm]
-    exact (Subgroup.mem_center_iff.mp (Subgroup.zpow_mem _ hx n) (ρ y)).symm
-  have h1 : ⁅⁅A, (⊤ : Subgroup Y)⁆, (⊤ : Subgroup Y)⁆ = ⊥ :=
-    Subgroup.commutator_eq_bot_iff_le_centralizer.mpr
-      (hAc.trans (Subgroup.center_le_centralizer _))
-  have h2 : ⁅⁅(⊤ : Subgroup Y), A⁆, (⊤ : Subgroup Y)⁆ = ⊥ := by
-    rw [Subgroup.commutator_comm (⊤ : Subgroup Y) A]
-    exact h1
-  have h3 : ⁅⁅(⊤ : Subgroup Y), (⊤ : Subgroup Y)⁆, A⁆ = ⊥ :=
-    Subgroup.commutator_commutator_eq_bot_of_rotate h2 h1
-  have htop : ⁅(⊤ : Subgroup Y), (⊤ : Subgroup Y)⁆ = ⊤ := by
-    have := Group.IsPerfect.commutator_eq_top (G := Y)
-    rwa [_root_.commutator_def] at this
-  rw [htop] at h3
-  rw [Subgroup.mem_center_iff]
-  intro y
-  have hc : ⁅y, x⁆ ∈ ⁅(⊤ : Subgroup Y), A⁆ :=
-    Subgroup.commutator_mem_commutator (Subgroup.mem_top y) (Subgroup.mem_zpowers x)
-  rw [h3, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-  exact hc
 
 theorem ker_eq_bot_of_sl_cover_of_three_le {k : Type} [Field k] [Finite k] (hk : 5 ≤ Nat.card k)
     {n : ℕ} (hn : 3 ≤ n) {Y : Type*} [Group Y] [Group.IsPerfect Y]

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15F1U3Star
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15F1U3Frame
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15F1U3A
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -35,7 +36,7 @@ omit [Fact p.Prime] [CharP F p] in
 theorem exists_unit_orderOf_of_dvd (hF : Nat.card F = (p ^ f) ^ 2) {d : ℕ}
     (hd : d ∣ (p ^ f) ^ 2 - 1) : ∃ ι : Fˣ, orderOf ι = d := by
   obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Fˣ)
-  have hq2 := two_le_prime_pow_of_card' hF
+  have hq2 := RankThreeTheoremC.WeakClosureHeis.psu_two_le hF
   have hgo : orderOf g = (p ^ f) ^ 2 - 1 := by
     rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_units, hF]
   have hpos : 0 < (p ^ f) ^ 2 - 1 := by
@@ -123,7 +124,7 @@ omit [Fact p.Prime] [CharP F p] in
 theorem exists_iota (hq4 : (p ^ f) % 4 = 3) :
     ∃ ι : Fˣ, orderOf ι = 2 ^ padicValNat 2 (p ^ f + 1) ∧
       ι ^ (2 ^ padicValNat 2 (p ^ f + 1)) = 1 ∧ ι ^ 2 ≠ 1 := by
-  have hq2 := two_le_prime_pow_of_card' hF
+  have hq2 := RankThreeTheoremC.WeakClosureHeis.psu_two_le hF
   have ha := two_le_padic_add_one hq4
   have hdvd : 2 ^ padicValNat 2 (p ^ f + 1) ∣ (p ^ f) ^ 2 - 1 := by
     have h1 : 2 ^ padicValNat 2 (p ^ f + 1) ∣ p ^ f + 1 := by
@@ -144,7 +145,7 @@ theorem exists_iota (hq4 : (p ^ f) % 4 = 3) :
 
 theorem isSylowOf_stdSylG (hq4 : (p ^ f) % 4 = 3) :
     IsSylowOf 2 (stdSylG hF h2 hc (2 ^ padicValNat 2 (p ^ f + 1))) ⊤ := by
-  have hq2 := two_le_prime_pow_of_card' hF
+  have hq2 := RankThreeTheoremC.WeakClosureHeis.psu_two_le hF
   have ha := two_le_padic_add_one hq4
   set a := padicValNat 2 (p ^ f + 1) with hadef
   have hNe : Even (2 ^ a) := (even_iff_two_dvd.2 (dvd_pow_self 2 (by omega)))
@@ -248,7 +249,7 @@ theorem star_G_std (hq4 : (p ^ f) % 4 = 3) {n : SU (unitaryInvolution F p f) 3}
       (stdSylG hF h2 hc (2 ^ padicValNat 2 (p ^ f + 1)) : Set (SU (unitaryInvolution F p f) 3))) :
     ∃ s ∈ stdSylG hF h2 hc (2 ^ padicValNat 2 (p ^ f + 1)), ∃ l : Fˣ,
       unitaryInvolution F p f (l : F) * l = 1 ∧ n = s * tSU hF l := by
-  have hq2 := two_le_prime_pow_of_card' hF
+  have hq2 := RankThreeTheoremC.WeakClosureHeis.psu_two_le hF
   have ha := two_le_padic_add_one hq4
   have hNe : Even (2 ^ padicValNat 2 (p ^ f + 1)) :=
     even_iff_two_dvd.2 (dvd_pow_self 2 (by omega))

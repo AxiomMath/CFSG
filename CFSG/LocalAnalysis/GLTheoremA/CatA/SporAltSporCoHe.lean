@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.SporAltSporGen
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporCo1ThreeRows
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -24,10 +26,10 @@ theorem co1ThreeOrd_of_equiv (T T' : Type) [Group T] [Group T'] (e : T ≃* T')
 theorem grow_Co1_three (hOut : SporadicOuterLeTwo)
     (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges) :
     GRow Co1ThreeOrd .Co1 3 := by
-  obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := co1_model_five hbr
+  obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := Timmesfeld.SporadicBalance.Co1S.co1_model hbr
   have hC := tabCo1_centShapeRk_three_good (Good := Co1ThreeOrd) co1ThreeOrd_of_equiv
     (fun _ _ e => Or.inl ((Nat.card_congr e.toEquiv).trans card_X₀))
-    (Or.inr (Or.inl card_alt_nine)) (fun _ _ hc _ => Or.inr (Or.inr hc)) (hbr .Suz)
+    (Or.inr (Or.inl card_alt9)) (fun _ _ hc _ => Or.inr (Or.inr hc)) (hbr .Suz)
   exact @grow_of_model Co1ThreeOrd co1ThreeOrd_of_equiv .Co1 3 ↥GA _ hfin hs hOut b hnc
     fun _ hk => compGood_of_centShape Nat.prime_three (CentShape.of_centShapeRk hC) hk
 
@@ -49,7 +51,7 @@ theorem grow_He_three
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.He.isSimpleGroup_He e.symm
   refine grow_of_model (fun _ _ _ _ e h => (Nat.card_congr e.toEquiv).symm ▸ h) hOut
     (e.symm.trans (hbr .He).some)
-    (CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple
+    (RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card
       (by rw [CFSG.Sporadic.HeldB.card_heP]; norm_num))
     fun x hx => ?_
   have hx3 : orderOf (x : Equiv.Perm (Fin 8330)) = 3 := by rw [Subgroup.orderOf_coe]; exact hx

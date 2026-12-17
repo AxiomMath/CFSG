@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.LieEmbed.FieldEmbed
 public import CFSG.Timmesfeld.RankTwo.LevisExceptional
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public noncomputable section
 
@@ -13,19 +14,6 @@ open CFSG.LieType.Steinberg.Exceptional CFSG.LieType.CurtisTits Minuscule
 section BaseChange
 
 variable {A B : Type} [Field A] [Field B] (ε : A →+* B) {n : ℕ}
-
-theorem map_tv (i j : Fin n) (c : A) :
-    Matrix.SpecialLinearGroup.map ε (tv i j c) = tv i j (ε c) := by
-  by_cases h : i = j
-  · subst h
-    simp [tv]
-  · rw [tv_of_ne h, tv_of_ne h]
-    apply Subtype.ext
-    rw [Matrix.SpecialLinearGroup.map_apply_coe, Matrix.SpecialLinearGroup.transvection_coe,
-      Matrix.SpecialLinearGroup.transvection_coe]
-    ext a b
-    simp only [Matrix.add_apply, Matrix.one_apply, Matrix.single_apply, Matrix.map_apply]
-    split_ifs <;> simp
 
 theorem map_sl_injective {ε : A →+* B} :
     Function.Injective (Matrix.SpecialLinearGroup.map (n := Fin n) ε) := by
@@ -154,7 +142,7 @@ theorem exists_sl3ToTwistedE6 :
   set ε := (gfEmbed 2 f hf).toRingHom
   set L := l₀.comp (Matrix.SpecialLinearGroup.map (n := Fin 3) ε)
   have hL : ∀ i j c, L (tv i j c) = l₀ (tv i j (ε c)) := fun i j c => by
-    rw [MonoidHom.comp_apply, map_tv]
+    rw [MonoidHom.comp_apply, ARS.CaseOANSL.map_tv_ringHom]
   obtain ⟨f1, f1', f3, f3', f13, f13'⟩ := e6_fixed_check
   obtain ⟨r13, r13'⟩ := e6_root_check
   have hθ : ∀ c, frobQ 2 f (ε c) = ε c := frobQ_gfEmbed 2 f hf
@@ -249,7 +237,7 @@ theorem exists_sl2FixedToTwistedE6 :
   set ε := (gfEmbed 2 f hf).toRingHom
   set L := ψ.comp (Matrix.SpecialLinearGroup.map (n := Fin 2) ε)
   have hL : ∀ i j c, L (tv i j c) = ψ (tv i j (ε c)) := fun i j c => by
-    rw [MonoidHom.comp_apply, map_tv]
+    rw [MonoidHom.comp_apply, ARS.CaseOANSL.map_tv_ringHom]
   obtain ⟨f1, f1', -, -, -, -⟩ := e6_fixed_check
   have hθ : ∀ c, frobQ 2 f (ε c) = ε c := frobQ_gfEmbed 2 f hf
   have hfix : ∀ g, L g ∈ fixedGroup (GaloisField 2 (2 * f)) (frobQ 2 f) := by
@@ -312,7 +300,7 @@ theorem exists_sl2PairToTwistedE6 {a b : Fin (Tag.rank .E6)}
     have hc : g ∈ Subgroup.center _ := Subgroup.mem_center_iff.2 fun y => hψ (by
       rw [map_mul, map_mul, e]
       exact (commute_rankOne_orbit hab (hψr y) (Subgroup.inv_mem _ (hσr g))).eq)
-    exact LevisExtras.eq_one_of_mem_center_sl2 hc
+    exact eq_one_of_mem_center_sl2 hc
   · simp only [MonoidHom.codRestrict_apply, hM]
     rw [(hψv c).1, (hψv c).2, sigma_xm_single, sigma_xm_neg_single, rhoPerm_of_orbit hab]
     exact ⟨rfl, rfl⟩

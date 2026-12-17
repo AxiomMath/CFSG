@@ -5,6 +5,7 @@ import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.Spor.RawOrbHead
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.J2ModelsSound
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -14,8 +15,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.PEnum
 
 variable {n w k K nc cnt : Nat} {T S C CI PL CL NP : Nat → Nat}
 
-theorem strictN_eq' (y : Nat) (f : Nat → Nat) : strictN y f = f y := by
-  cases y <;> rfl
 theorem pc_assoc {p q r : Nat} (hp : canonK n w (mask w) (n * w) p = true)
     (hr : canonK n w (mask w) (n * w) r = true) :
     pcomp n w (mask w) (pcomp n w (mask w) p q) r =
@@ -89,7 +88,7 @@ theorem walk_spec (hT : ∀ i < cnt, canonK n w (mask w) (n * w) (T i) = true)
           rfl
         rw [e0, hbz]
       have IH := ih a (parOf PL b) ha (by omega)
-      rw [e, strictN_eq'] at h ⊢
+      rw [e, QMdlK.strictN_q] at h ⊢
       generalize walkK K cnt PL CL f a (parOf PL b) = a' at h IH ⊢
       cases hab : Nat.blt a' cnt
       · rw [hab] at h

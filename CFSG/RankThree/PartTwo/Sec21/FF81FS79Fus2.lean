@@ -24,7 +24,7 @@ theorem FS79Hyp.card_le_nine_of_cen (h : FS79Hyp b t b₁ b₂ J) {u : H} (hu2 :
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set B : Subgroup H := Subgroup.closure ({b, b₁, b₂} : Set H) with hB
-  obtain ⟨k, -, hk⟩ := L14.exists_conj_le_sylowOf h.isSylowOf_B_top (le_top : X ≤ ⊤) hX
+  obtain ⟨k, -, hk⟩ := FF79.exists_conj_le_sylowOf h.isSylowOf_B_top (le_top : X ≤ ⊤) hX
   set X' : Subgroup H := X.map (MulAut.conj k).toMonoidHom with hX'
   have hX'B : X' ≤ B := by
     rintro _ ⟨x, hx, rfl⟩
@@ -75,10 +75,10 @@ theorem FS79Hyp.isSylowOf_cen (h : FS79Hyp b t b₁ b₂ J) {u : H} (hu2 : u * u
     {E : Subgroup H} (hE3 : IsPGroup 3 E) (hEu : E ≤ Cen u) (hEc : Nat.card E = 9) :
     IsSylowOf 3 E (Cen u) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨S, hS⟩ := L14.exists_sylowOf (G := H) (Cen u)
-  have hScard := L14.isSylowOf_card hS
+  obtain ⟨S, hS⟩ := L13b.exists_sylowOf (G := H) (Cen u)
+  have hScard := TLn.sylowOf_card hS
   have hS9 : Nat.card S ≤ 9 := h.card_le_nine_of_cen hu2 hu1 hS.2.1 hS.1
-  obtain ⟨k, -, hk⟩ := L14.exists_conj_le_sylowOf hS hEu hE3
+  obtain ⟨k, -, hk⟩ := FF79.exists_conj_le_sylowOf hS hEu hE3
   have hEleS : Nat.card E ≤ Nat.card S := by
     have h1 : Nat.card (E.map (MulAut.conj k).toMonoidHom) = Nat.card E :=
       Subgroup.card_map_of_injective (MulAut.conj k).injective
@@ -89,17 +89,6 @@ theorem FS79Hyp.isSylowOf_cen (h : FS79Hyp b t b₁ b₂ J) {u : H} (hu2 : u * u
   have hS9' : Nat.card S = 9 := by omega
   refine L14.isSylowOf_of_card hEu ?_
   rw [hEc, ← hScard, hS9']
-
-omit [Finite H] in
-theorem isPGroup_zpowers_of_pow_three {w : H} (hw : w ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers w) := by
-  intro x
-  refine ⟨1, ?_⟩
-  obtain ⟨x, hx⟩ := x
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  apply Subtype.ext
-  simp only [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hw, one_zpow]
 
 theorem FS79Hyp.conj_into_sylow (h : FS79Hyp b t b₁ b₂ J) {u v g : H} (hv2 : v * v = 1)
     (hv1 : v ≠ 1) (hgu : g * u * g⁻¹ = v) {X : Subgroup H} (hX3 : IsPGroup 3 X)
@@ -118,7 +107,7 @@ theorem FS79Hyp.conj_into_sylow (h : FS79Hyp b t b₁ b₂ J) {u v g : H} (hv2 :
     calc g * x * g⁻¹ * (g * u * g⁻¹) = g * (x * u) * g⁻¹ := by group
       _ = g * (u * x) * g⁻¹ := by rw [hxu]
       _ = g * u * g⁻¹ * (g * x * g⁻¹) := by group
-  obtain ⟨c, hc, hcX⟩ := L14.exists_conj_le_sylowOf hE hX'v hX'3
+  obtain ⟨c, hc, hcX⟩ := FF79.exists_conj_le_sylowOf hE hX'v hX'3
   refine ⟨c * g, ?_, ?_⟩
   · have hcv : c * v = v * c := Subgroup.mem_centralizer_singleton_iff.mp hc
     calc c * g * u * (c * g)⁻¹ = c * (g * u * g⁻¹) * c⁻¹ := by group

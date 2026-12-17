@@ -72,7 +72,7 @@ theorem l3ClosingC134_of_corrOneSq (hMS : MS93.MRes.AS_C_1_34_corrOneSq)
   intro G _ _ T Mc M V₁ V₂ Yp I L t c hq c12 hV hYY hSL t' ht'T ht'S hswap
   have hLI : L ∈ cComp I := S153D.mem_cComp_of_mem_cComp_thompsonJ c.conc.1
   have hMSp : IsMSPair (L ⊔ Sgp153 T V₁) (Sgp153 T V₁) := SBd7.isMSPair_sup_S c hq hV hYY hSL
-  have hcomp : L ∈ cComp (L ⊔ Sgp153 T V₁) := SBd5.mem_cComp_sup' hLI hSL
+  have hcomp : L ∈ cComp (L ⊔ Sgp153 T V₁) := S151TC.mem_cComp_sup_of_normalizer hLI hSL
   have hset : ((L ⊔ Sgp153 T V₁ : Subgroup G) : Set G) =
       (L : Set G) * (Sgp153 T V₁ : Set G) :=
     Subgroup.coe_mul_of_right_le_normalizer_left L _ hSL

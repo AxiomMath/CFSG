@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.KForm.Inputs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.KForm.Mod.Cases
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.KForm.Mod.Cat
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.KForm.Reduction.Quotient
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -16,7 +17,7 @@ theorem harrisSolomonZ2S6IsoK_of_cat (hcat : CatZ2S6) : HarrisSolomonZ2S6IsoK :=
   obtain ⟨ζ⟩ := hζ
   have hR := KForm.Reduction.rhyp_perm6
   have hB := KForm.Reduction.fusionOddCore_prod_eq_bot_of_rhyp hR
-    KForm.Reduction.even_natCard_alt6
+    even_natCard_alternatingGroup_six
   obtain ⟨hO, hK', hz', hζ'⟩ := KForm.Mod.quotient_setting_mod hK hz hB ζ
   obtain ⟨ζ'⟩ := hζ'
   have hMod := KForm.Mod.modData_of_quotient hz' hR ζ'

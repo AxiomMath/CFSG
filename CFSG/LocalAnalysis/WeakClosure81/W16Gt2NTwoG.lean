@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.W16Gt2NTwoC
 public import CFSG.LocalAnalysis.WeakClosure81.W16Gt2NTwoD
 public import CFSG.LocalAnalysis.WeakClosure81.W16Gt2NTwoDA
 public import CFSG.LocalAnalysis.WeakClosure81.W16Gt2NTwoE
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKSymplectic
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKUnitary
 
 public section
 
@@ -101,8 +103,8 @@ theorem commute_lift (hn : 2 ≤ E3.mQuot V (U ⊔ V₀)) (h1 : W16One G) (h5 : 
     Mo.img_sup hVH hWhH
   rw [himg_sup]
   refine IsPGroup.to_sup_of_normal_left' ?_ ?_ ?_
-  · exact Mo.isPGroup_img (B2F.isPGroup_of_isElemAbelian hVab)
-  · exact Mo.isPGroup_img (B2F.isPGroup_of_isElemAbelian hWhab)
+  · exact Mo.isPGroup_img (G92.isPGroup_two_of_elem hVab)
+  · exact Mo.isPGroup_img (G92.isPGroup_two_of_elem hWhab)
   · refine Subgroup.le_normalizer_iff.2 fun a ha l hl => ?_
     have h : a * l = l * a := hcommimg a ha l (Mo.img_mono le_sup_left hl)
     have h' : a * l * a⁻¹ = l := by rw [h]; group
@@ -195,7 +197,7 @@ theorem false_of_hat_fpf (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fifteen G) (
     have hcommH : ⁅v, y⁆ ∈ H ⊓ centralizer (conjClosure (U ⊔ V₀) H : Set G) := by
       refine ⟨hUV₀H hvcomm, ?_⟩
       exact Subgroup.mem_centralizer_iff.2 fun i hi =>
-        B2F.isElemAbelian_comm (c.mem.isElemAbelian c.cex) hi (hUV₀I hvcomm)
+        RankThreeTheoremC.parity_comm (c.mem.isElemAbelian c.cex) hi (hUV₀I hvcomm)
     have hρ1 : Mo.ρ ⟨⁅v, y⁆, hcommH.1⟩ = 1 :=
       (Mo.ρ_eq_one_iff _).2 hcommH.2
     have hρcomm : Mo.ρ ⟨⁅v, y⁆, hcommH.1⟩ =
@@ -360,7 +362,7 @@ theorem false_of_sp_root (hK : KFacts1234) (hn : 2 ≤ E3.mQuot V (U ⊔ V₀)) 
     hnn ▸ c.card_hatBarSub_V hn h1 h5 h15 hS Mo
   obtain ⟨γ₀, hγ₀⟩ := c.exists_conj_hatBarSub_of_mem h15 hS Mo c.g_mem.1
   have hWcard : Nat.card (hatBarSub Mo V (conjSubgroup V g)) = 2 ^ n' := by
-    rw [hγ₀, E3.card_conjSubgroup]
+    rw [hγ₀, S153E.card_conjSubgroup153]
     exact hVcard
   have htV : ∀ x ∈ hatBarSub Mo V V, x ≠ 1 → SevenK.IsSymplecticTransvectionIn k (e x) := by
     intro x hx hx1
@@ -397,7 +399,7 @@ theorem false_of_su_root (hK : KFacts1234) (hn : 2 ≤ E3.mQuot V (U ⊔ V₀)) 
     hnn ▸ c.card_hatBarSub_V hn h1 h5 h15 hS Mo
   obtain ⟨γ₀, hγ₀⟩ := c.exists_conj_hatBarSub_of_mem h15 hS Mo c.g_mem.1
   have hWcard : Nat.card (hatBarSub Mo V (conjSubgroup V g)) = 2 ^ n' := by
-    rw [hγ₀, E3.card_conjSubgroup]
+    rw [hγ₀, S153E.card_conjSubgroup153]
     exact hVcard
   have htV : ∀ x ∈ hatBarSub Mo V V, x ≠ 1 → SevenK.IsUnitaryTransvectionIn m n' (e x) := by
     intro x hx hx1
@@ -411,7 +413,7 @@ theorem false_of_su_root (hK : KFacts1234) (hn : 2 ≤ E3.mQuot V (U ⊔ V₀)) 
     intro x hx hx1
     rw [hγ₀, mem_conjSubgroup_iff] at hx
     have hne : γ₀ * x * γ₀⁻¹ ≠ 1 := fun h => hx1 (by simpa using h)
-    have h := isUnitaryTransvectionIn_conj (htV _ hx hne) (e γ₀)⁻¹
+    have h := nine3_isUnitaryTransvectionIn_conj (htV _ hx hne) (e γ₀)⁻¹
     have e1 : (e γ₀)⁻¹ * e (γ₀ * x * γ₀⁻¹) * ((e γ₀)⁻¹)⁻¹ = e x := by
       simp only [map_mul, map_inv]
       group

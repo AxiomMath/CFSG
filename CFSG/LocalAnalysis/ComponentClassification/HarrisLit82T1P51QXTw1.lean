@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51QX7S
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneE2TwE6T1Row
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 
 public noncomputable section
 
@@ -74,7 +76,7 @@ theorem centModel_twE6_t1
   have : CharP K p := finite_field_prime_power_characteristic hp (show 1 ≤ f * 2 by omega)
     (by rw [hK, ← pow_mul])
   have : IsAlgClosed L := IsAlgClosure.isAlgClosed K
-  have hk := isAlgebraic_zmod_of_isAlgClosure p K L
+  have hk := RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p K L
   set R := fixedPointsIn (adjointGroup TwistTag.E6.tag L)
     (frobTwistGL TwistTag.E6.tag L p f (diagramMap TwistTag.E6 L)) with hR
   set d := rootDiagUnit TwistTag.E6.tag
@@ -135,7 +137,7 @@ theorem centModel_twE6_t1
   have hQ : IsComponent (C'.comap ψ) :=
     ⟨(isQuasisimple_congr eQ).2 hqC', hQn.isSubnormal⟩
   have huG : u ∈ adjointGroup TwistTag.E6.tag L :=
-    sup_le torusGroup_le_adjointGroup (rootSpan_le_adjointGroup L _) hu
+    sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootSpan_le_adjointGroup L _) hu
   have hψG : ∀ y : H, ψ y ∈ adjointGroup TwistTag.E6.tag L := fun y =>
     (mem_fixedPointsIn.1 (Subgroup.mem_inf.1 (hψR y)).1).1
   have hdiag : ∀ y : H, (∀ s ∈ C'.comap ψ, s * y = y * s) →
@@ -172,7 +174,7 @@ theorem centModel_twE6_t1
     rw [← hb]
     group
   refine ⟨Unit, fun _ => C'.comap ψ, fun _ => hQ,
-    fun _ => Burgoyne.even_card_of_isQuasisimple hQ.1, fun y y' hy hy' => ?_,
+    fun _ => GH74.GLS.Prop27.even_card_of_quasisimple hQ.1, fun y y' hy hy' => ?_,
     fun y y' hy hy' hy2 hy2' hy1 hy1' => ?_⟩
   · obtain ⟨b, hb, -⟩ := hdiag y (hy ())
     obtain ⟨b', hb', -⟩ := hdiag y' (hy' ())

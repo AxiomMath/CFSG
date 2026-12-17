@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.ConditionalFlatRelativeRows
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -308,7 +310,7 @@ theorem c_mid (I : ZMod m × ZMod m) :
     intro r hr
     have hr₁ := Finset.mem_Ico.mp hr
     refine ⟨fun h => ?_, fun h => ?_⟩
-    · have := natCast_inj_of_lt (by omega) (by omega) h
+    · have := twNat_eq (by omega) (by omega) h
       omega
     · have h' : (r : ZMod m) = 0 := by linear_combination h
       exact natCast_ne_zero_of_lt (by omega) (by omega) h'

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorOddRational
 public import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorOddGFE
 public import CFSG.LieType.Chevalley.OddE7AllInvolutionComponents
 public import CFSG.LieType.Chevalley.OddDiagramFrobeniusFixedDerived
+import CFSG.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public noncomputable section
 
@@ -49,7 +50,7 @@ theorem odd_E7_inner_not_smallType (hK : Odd (Nat.card K))
   have hxG : x ∈ adjointGroup .E7 Lc :=
     mul_mem hgG (exceptional_Lang_adjoint_diagonal_lift .E7 Lc b).1
   have hdb : baseChangeGL ι (rootDiagUnit .E7 a) = rootDiagUnit .E7 b :=
-    baseChangeGL_rootDiagUnit ι a
+    SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map ι a
   have hxconj : ∀ h : adjointGroup .E7 K,
       x * baseChangeGL ι (h : ModGL .E7 K) * x⁻¹ = baseChangeGL ι (α h : ModGL .E7 K) := by
     intro h
@@ -88,7 +89,7 @@ theorem odd_E7_inner_not_smallType (hK : Odd (Nat.card K))
         (x * (x * baseChangeGL ι h * x⁻¹) * x⁻¹) * (x * x) := by group
       _ = baseChangeGL ι h * (x * x) := by rw [h1, h2]
   obtain ⟨h7, -, -⟩ := e7_twisted_e6_triality_rational_inner_not_smallType p Lc hp2
-    (isAlgebraic_zmod_of_isAlgClosure p K Lc) n n.pos
+    (RankThree.PartOne.KD4L.isAlgebraic_zmod_of_isAlgClosure' p K Lc) n n.pos
   have hF1 : frobTwistGL .E7 Lc p n 1 = Units.map (entrywiseHom Fr) :=
     MonoidHom.ext fun y => by rw [frobTwistGL_apply, one_mul, inv_one, mul_one]
   have hRR : fixedPointsIn (adjointGroup .E7 Lc) (frobTwistGL .E7 Lc p n 1) =
@@ -123,7 +124,7 @@ theorem odd_E7_inner_not_smallType (hK : Odd (Nat.card K))
         group
       rw [h2] at h1
       exact Subtype.ext (hinj h1.symm)
-  have hL' := isComponentOf_map_of_injective φ hφ hL
+  have hL' := LocalAnalysis.UniquenessCase.PartOne.Section8.K328.k328dps2_comp_map φ hφ hL
   rw [hmap, ← hY] at hL'
   have hns := h7 x (hRR ▸ hxR) hx2 _ hL'
   exact fun hs => hns ((smallType_congr (L.equivMapOfInjective φ hφ)).1 hs)
@@ -216,7 +217,7 @@ theorem odd_twisted_inner_not_smallType (t : TwistTag) {p f : ℕ} (hp : p.Prime
         exact hcy
       rw [← hcx]
       group
-  have hL' := isComponentOf_map_of_injective φ hφ hL
+  have hL' := LocalAnalysis.UniquenessCase.PartOne.Section8.K328.k328dps2_comp_map φ hφ hL
   rw [hmap] at hL'
   exact fun hs => hns _ hL' ((smallType_congr (L.equivMapOfInjective φ hφ)).1 hs)
 

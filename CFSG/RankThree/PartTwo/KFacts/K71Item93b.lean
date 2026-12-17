@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.K71Item93
 public import CFSG.RankThree.PartTwo.KFacts.K71SU3Field
 public import CFSG.RankThree.PartTwo.KFacts.K71SU3Torus
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public noncomputable section
 
@@ -20,10 +21,6 @@ theorem mulAut_conj_eq_suConj {p f : ℕ} {K : Type} [Field K] (h : UnitaryField
   refine MulEquiv.ext fun g => Subtype.ext ?_
   rw [MulAut.conj_apply, coe_suConj]
   rfl
-
-theorem mulAut_pow_mod_three {M : Type*} [Monoid M] {φ : M} (hφ : φ ^ 3 = 1) (n : ℕ) :
-    φ ^ n = φ ^ (n % 3) := by
-  conv_lhs => rw [← Nat.div_add_mod n 3, pow_add, pow_mul, hφ, one_pow, one_mul]
 
 theorem eq_one_of_suConj_eq_suConj_mul_suField {p f : ℕ} {K : Type} [Field K]
     (h : UnitaryFieldData p f K) (hq : 2 < p ^ f) {X Y : unitaryIsom3 h} {δ : K ≃+* K}
@@ -55,7 +52,7 @@ theorem exists_conj_eq_suConj_of_hyp92_one {A : Subgroup G} {c a : G} {R : Subgr
       (Y := B ^ i) ?_
     rw [← mulAut_conj_eq_suConj, h1, map_pow, map_pow]
   rw [← map_pow (suField h), hσj, map_one, mul_one] at h1
-  rw [mulAut_pow_mod_three hB3 i] at h1
+  rw [pow_eq_pow_mod_three hB3 i] at h1
   obtain ⟨r, hr⟩ : ∃ r, r = i % 3 := ⟨_, rfl⟩
   rw [← hr] at h1
   have hr3 : r < 3 := hr ▸ Nat.mod_lt _ (by norm_num)
@@ -96,7 +93,7 @@ theorem eq_bot_of_hyp92_one {A : Subgroup G} {c a : G} {R : Subgroup G}
   have hε : MulAut.congr e' (thetaQuotMulAut L (compAction L ⟨e, he⟩)) =
       MulAut.conj (w ^ (i % 3)) * suField h σ ^ (j % 3) := by
     rw [← inducedAutHom_apply, show (⟨e, he⟩ : Subgroup.normalizer (L : Set G)) = ⟨e, hAL heA⟩
-      from rfl, hij, hBw, mulAut_pow_mod_three hw3' i, mulAut_pow_mod_three hσf3 j, map_pow]
+      from rfl, hij, hBw, pow_eq_pow_mod_three hw3' i, pow_eq_pow_mod_three hσf3 j, map_pow]
   have hε1 : MulAut.conj (w ^ (i % 3)) * suField h σ ^ (j % 3) ≠ 1 := by
     intro h1
     apply hec

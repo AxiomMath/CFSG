@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClOGenCases
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClOOddInner
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 

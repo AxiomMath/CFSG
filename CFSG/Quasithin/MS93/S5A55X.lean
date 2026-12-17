@@ -4,6 +4,8 @@ public import CFSG.Quasithin.MS93.S5Q2Even
 public import CFSG.Quasithin.MS93.S5A54
 public import CFSG.Quasithin.MS93.S5BAux
 public import CFSG.Quasithin.MS93.S5Q2V
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -18,27 +20,6 @@ namespace S5
 section GroupTheory
 
 variable {Γ : Type*} [Group Γ]
-
-private theorem card_sup_mul_card_inf' {A B : Subgroup Γ}
-    (hB : B ≤ Subgroup.normalizer (A : Set Γ)) :
-    Nat.card (A ⊔ B : Subgroup Γ) * Nat.card (A ⊓ B : Subgroup Γ) = Nat.card A * Nat.card B := by
-  set N := Subgroup.normalizer (A : Set Γ)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have hc : ∀ X : Subgroup Γ, X ≤ N → Nat.card (X.subgroupOf N) = Nat.card X := fun X hX =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hX).toEquiv
-  have h1 := Subgroup.relIndex_mul_card (H := A.subgroupOf N) (K := B.subgroupOf N ⊔ A.subgroupOf N)
-  have h2 := Subgroup.relIndex_mul_card (H := A.subgroupOf N) (K := B.subgroupOf N)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : A.subgroupOf N ≤ _)] at h1
-  have hsup : B.subgroupOf N ⊔ A.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    rw [sup_comm]
-    exact (Subgroup.subgroupOf_sup hAN hB).symm
-  have hinf : A.subgroupOf N ⊓ B.subgroupOf N = (A ⊓ B).subgroupOf N :=
-    Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hc _ (sup_le hAN hB), hc A hAN] at h1
-  rw [hinf, hc _ (inf_le_left.trans hAN), hc B hB] at h2
-  rw [← h1, ← h2]
-  ring
 
 end GroupTheory
 
@@ -58,7 +39,7 @@ theorem omegaOneCenterOf_eq_xq_inf_centralizer {J : Subgroup G} (hJM : J ≤ M)
     exact ⟨Subgroup.subset_closure ⟨⟨hxQ, Subgroup.centralizer_le hQJ hxC⟩, hx2⟩, hxC⟩
   · rintro x ⟨hxX, hxC⟩
     exact Subgroup.subset_closure ⟨⟨hQJ (Xq_le_pCoreOf M hxX), hxC⟩,
-      S5Q2.sq_eq_one_of_mem_Xq hxX⟩
+      S46.sq_eq_one_of_mem_Xq hxX⟩
 
 include h in
 theorem card_uq_inf_centralizer (hd : IsSp4Data M T L k F a) {E : Subgroup G} (hEM : E ≤ M) :
@@ -72,7 +53,7 @@ theorem card_uq_inf_centralizer (hd : IsSp4Data M T L k F a) {E : Subgroup G} (h
   have h1 := Subgroup.relIndex_mul_card (H := nv.toVec.ker) (K := CE)
   rw [Subgroup.relIndex_ker] at h1
   have hCE : Nat.card CE = Nat.card ↥(Uq M T L ⊓ Subgroup.centralizer (E : Set G)) := by
-    rw [card_subgroupOf, inf_comm]
+    rw [natCard_subgroupOf_eq_inf, inf_comm]
   have hmap : Nat.card (CE.map nv.toVec) = Nat.card (MSP.fixSp (imSp a E)) := by
     let f : ↥(CE.map nv.toVec) → ↥(MSP.fixSp (imSp a E)) := fun x =>
       ⟨Multiplicative.toAdd (x : Multiplicative (MSP.V4 F)), by
@@ -98,7 +79,7 @@ theorem card_uq_inf_centralizer (hd : IsSp4Data M T L k F a) {E : Subgroup G} (h
       ext u
       rw [MonoidHom.mem_ker, nv.ker_iff, Subgroup.mem_subgroupOf, Subgroup.mem_inf]
       exact ⟨fun h' => h'.2, fun h' => ⟨u.2, h'⟩⟩
-    rw [hk, card_subgroupOf, inf_comm]
+    rw [hk, natCard_subgroupOf_eq_inf, inf_comm]
   rw [← hCE, ← h1, hmap, hker, hkc]
 
 include h in
@@ -111,7 +92,7 @@ theorem card_xq_inf_centralizer (hd : IsSp4Data M T L k F a)
   set B := Zq M L ⊓ Subgroup.centralizer (J : Set G)
   have hsplit := S5Q2.xq_inf_centralizer_eq h hd hXU hJM
   have hcomm : ∀ {b y : G}, b ∈ Xq M → y ∈ Xq M → b * y * b⁻¹ = y := fun hb hy => by
-    rw [S5Q2.mul_comm_of_mem_Xq hb hy, mul_inv_cancel_right]
+    rw [S33.xq_comm hb hy, mul_inv_cancel_right]
   have hBA : B ≤ Subgroup.normalizer (A : Set G) := by
     intro b hb
     rw [Subgroup.mem_normalizer_iff]
@@ -134,7 +115,7 @@ theorem card_xq_inf_centralizer (hd : IsSp4Data M T L k F a)
       have hxM : x ∈ Uq M T L ⊓ Subgroup.centralizer (M : Set G) := hUL ▸ hx
       have hxJ : x ∈ Subgroup.centralizer (J : Set G) := Subgroup.centralizer_le hJM hxM.2
       exact ⟨⟨hx.1, hxJ⟩, ⟨⟨h.Uq_le_Xq hx.1, hx.2⟩, hxJ⟩⟩
-  have h1 := card_sup_mul_card_inf' hBA
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hBA
   rw [hinf, card_uq_inf_centralizer h hd hJM] at h1
   have hpos : 0 < Nat.card ↥(Uq M T L ⊓ Subgroup.centralizer (L : Set G)) := Nat.card_pos
   rw [hsplit]
@@ -146,11 +127,11 @@ include h in
 theorem card_omegaOneCenterOf_imM {K : Subgroup G} (hKM : K ≤ M) :
     Nat.card ↥(omegaOneCenterOf (imM h.le K)) = Nat.card ↥(omegaOneCenterOf K) := by
   have hle : omegaOneCenterOf K ≤ M :=
-    (PU.omegaOneCenterOf_le_centerOf K).trans (inf_le_left.trans hKM)
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le K).trans (inf_le_left.trans hKM)
   have e : omegaOneCenterOf (imM h.le K) = imM h.le (omegaOneCenterOf K) := by
-    rw [imM, imM, PU.omegaOneCenterOf_map (puAmalgam h.le).ofA_injective,
+    rw [imM, imM, omegaOneCenterOf_map_of_injective (puAmalgam h.le).ofA_injective,
       PU.omegaOneCenterOf_subgroupOf hKM]
-  rw [e, card_imM h.le hle]
+  rw [e, S33.card_imM h.le hle]
 
 theorem xm_ne_of_finrank_fixSp (hq55 : S5Q2.Q2Cent55) (hmin : PUMin M T L)
     (hb : 2 < critDist (puAmalgam h.le)) (hd : IsSp4Data M T L k F a)
@@ -168,7 +149,7 @@ theorem xm_ne_of_finrank_fixSp (hq55 : S5Q2.Q2Cent55) (hmin : PUMin M T L)
       Subgroup.centralizer (puTrans h.le L (baseA _) : Set (puAmalgam h.le).Universal) := by
   intro hX
   have := hd.charP
-  have hα := isMVtx_baseA (puAmalgam h.le)
+  have hα := PU.isMVtx_baseA (puAmalgam h.le)
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
   have hZM : Zq M L ≤ M := inf_le_left.trans (Xq_le M)
@@ -177,7 +158,7 @@ theorem xm_ne_of_finrank_fixSp (hq55 : S5Q2.Q2Cent55) (hmin : PUMin M T L)
         Subgroup.centralizer (puTrans h.le L (baseA _) : Set (puAmalgam h.le).Universal) := by
       rw [xm_baseA_eq h, puTrans_L_baseA h, ← imM_inf_centralizer h.le _ h.L_le]
     have e : imM h.le (Xq M) = imM h.le (Uq M T L ⊔ Zq M L) := by
-      rw [imM_sup_of_le h (Uq_le h.L_le) hZM, ← uSub_baseA h, hZ, ← xm_baseA_eq h]
+      rw [S4A.imM_sup h (Uq_le h.L_le) hZM, ← uSub_baseA h, hZ, ← xm_baseA_eq h]
       exact hX
     exact le_antisymm ((imM_le_imM_iff h.le (Xq_le M)).1 e.le)
       ((imM_le_imM_iff h.le (sup_le (Uq_le h.L_le) hZM)).1 e.ge)
@@ -193,11 +174,11 @@ theorem xm_ne_of_finrank_fixSp (hq55 : S5Q2.Q2Cent55) (hmin : PUMin M T L)
   have hQJ₀ : pCoreOf 2 M ≤ J₀ := by
     have h1 := S5B.qv_le_jOff (L := L) h (q := 2 ^ k) Nat.one_le_two_pow hα (adj_baseA_baseB _)
     rw [qv_baseA_eq h, hJ₀] at h1
-    exact (imM_le_imM_iff h.le (pCoreOf_le' M)).1 h1
+    exact (imM_le_imM_iff h.le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)).1 h1
   have hQD₀ : pCoreOf 2 M ≤ D₀ := by
     have h1 := hQJ
     rw [qv_baseA_eq h, hD₀] at h1
-    exact (imM_le_imM_iff h.le (pCoreOf_le' M)).1 h1
+    exact (imM_le_imM_iff h.le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M)).1 h1
   obtain ⟨y, hy, hyα⟩ := exists_mem_stab_smul _ (adj_baseA_baseB (puAmalgam h.le)).symm hβδ
   have hyβ : y • baseB (puAmalgam h.le) = baseB _ := (mem_stab _).1 hy
   have hJδ : jOff h.le L (2 ^ k) δ (baseB (puAmalgam h.le)) =
@@ -205,7 +186,7 @@ theorem xm_ne_of_finrank_fixSp (hq55 : S5Q2.Q2Cent55) (hmin : PUMin M T L)
     rw [← jOff_smul h.le hLn, hyα, hyβ]
   have hcard : Nat.card ↥(omegaOneCenterOf D₀) = Nat.card ↥(omegaOneCenterOf J₀) := by
     rw [← card_omegaOneCenterOf_imM h hD₀M, ← card_omegaOneCenterOf_imM h hJ₀M, ← hD₀, ← hJ₀,
-      hJδ, PU.omegaOneCenterOf_map (MulAut.conj y).injective, card_map_conj]
+      hJδ, omegaOneCenterOf_map_of_injective (MulAut.conj y).injective, card_map_conj]
   rw [omegaOneCenterOf_eq_xq_inf_centralizer h hD₀M hQD₀,
     omegaOneCenterOf_eq_xq_inf_centralizer h hJ₀M hQJ₀, card_xq_inf_centralizer h hd hXU hD₀M,
     card_xq_inf_centralizer h hd hXU hJ₀M, MSP.card_fixSp, MSP.card_fixSp, ← vIm_imM h,

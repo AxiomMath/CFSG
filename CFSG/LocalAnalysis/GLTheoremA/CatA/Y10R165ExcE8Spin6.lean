@@ -88,7 +88,7 @@ private theorem rootSubgroup_perpReach_le (l : List (Fin 4))
       (rootSubgroup_perpSimple_pair_le j) hr hle⟩
     change IsRoot .E8 (e8D4PerpReach l δ -
       iform (e8D4Root (Fin.natAdd 4 j)) (e8D4PerpReach l δ) • e8D4Root (Fin.natAdd 4 j))
-    rw [← rootReflection_smul_SL (τ := Tag.E8) (fun ε hε => iform_self_of_isRoot_E8Fr hε)
+    rw [← rootReflection_smul_SL (τ := Tag.E8) (fun ε hε => HardMathSupport.Timmesfeld.CrossChar.iform_self_E8 hε)
       (e8D4Root_isRoot (Fin.natAdd 4 j))]
     exact IsRoot.smul hr _
 
@@ -117,7 +117,7 @@ theorem e8D4Perp_le_rootSpan_e8D4PerpRoots :
           (show IsRoot .E8 (e8D4PerpSimple j) from e8D4Root_isRoot _)]
         exact hz
       exact Subgroup.mem_subgroupOf.1 h2
-    refine rootSubgroup_le_rootSpan ?_ hmem
+    refine HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem ?_ hmem
     rw [e8D4PerpRoots]
     exact ⟨e8D4Root_isRoot _,
       fun i => (e8D4Root_facts i j).2.2.1⟩
@@ -130,12 +130,12 @@ theorem e8D4Perp_le_rootSpan_e8D4PerpRoots :
             IsRoot.neg (e8D4Root_isRoot _))]
         exact hz
       exact Subgroup.mem_subgroupOf.1 h2
-    refine rootSubgroup_le_rootSpan ?_ hmem
+    refine HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem ?_ hmem
     rw [e8D4PerpRoots]
     refine ⟨IsRoot.neg (e8D4Root_isRoot _), fun i => ?_⟩
     have hzero : iform (e8D4LeviSimple i) (e8D4PerpSimple j) = 0 := by
       simpa only [e8D4LeviSimple, e8D4PerpSimple] using (e8D4Root_facts i j).2.2.1
-    rw [iform_neg_right, hzero, neg_zero]
+    rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, hzero, neg_zero]
 
 theorem rootSpan_e8D4PerpRoots_eq :
     rootSpan Tag.E8 K e8D4PerpRoots =

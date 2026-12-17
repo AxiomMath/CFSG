@@ -136,7 +136,7 @@ theorem far6_witness [CharP K 2] {b : Idx0} (hb : Far6 (b : Fin e7Data.d)) :
     exact h5.symm
   · have key := xuWUnit_apply_coord hγ 1 v (shiftW γ b)
     rw [ite_eq_left hb', hbb, one_mul] at key
-    rw [Finsupp.sub_apply, vAut0_apply, key]
+    rw [sub_apply, vAut0_apply, key]
     ring
 
 theorem mu6_W [CharP K 2] {μ : Idx0}

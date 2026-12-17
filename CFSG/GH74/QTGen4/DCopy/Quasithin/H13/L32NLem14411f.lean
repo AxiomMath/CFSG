@@ -15,7 +15,7 @@ variable {G : Type} [Group G] [CFSG.GH74.QTGen4.Finite4 G] {T L V V₂ : Subgrou
 
 theorem Ctx_F4.JH_F4 (C : Ctx_F4 G T L V V₂ g D e) (k : ℕ) :
     lOne L (fsuV1 T V) ⊔ xk D e k ⊔ T ≤ l32nH T V :=
-  sup_le (sup_le L1H (xk_le_H k)) C.TH_F4
+  sup_le (sup_le L14332.lOne_le_l32nH (xk_le_H k)) C.TH_F4
 
 
 namespace Ctx_F4
@@ -28,8 +28,8 @@ theorem img_J_F4 {j k : ℕ} (hj : j = 1 ∨ j = 2) (hjk : (j = 1 ∧ k = 2) ∨
     (hjeq : img8 D e (lOne L (fsuV1 T V) ⊔ T) = M7 j) :
     img8 D e (lOne L (fsuV1 T V) ⊔ xk D e k ⊔ T) = M12 := by
   have hk3 : k < 3 := by omega
-  rw [img8_sup D e (sup_le L1H (xk_le_H k) |>.trans HN) (C.TH_F4.trans HN),
-    img8_sup D e (L1H.trans HN) ((xk_le_H k).trans HN), C.img_L1_F4 hj hjeq, C.img_xk_F4 hk3,
+  rw [img8_sup D e (sup_le L14332.lOne_le_l32nH (xk_le_H k) |>.trans HN) (C.TH_F4.trans HN),
+    img8_sup D e (L14332.lOne_le_l32nH.trans HN) ((xk_le_H k).trans HN), C.img_L1_F4 hj hjeq, C.img_xk_F4 hk3,
     C.imgT, M12_eq]
   rcases hjk with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
   · rfl

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThreeSemiBotSpan
 public import CFSG.Quasithin.EmptyFaithful.S151bModule
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -11,12 +13,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped commutatorElement Pointwise
 
 section Helpers
-
-private theorem s15_semiBot_conj_perfect {W : Type*} [Group W] {K : Subgroup W}
-    (hK : Group.IsPerfect ↥K) (n : W) :
-    Group.IsPerfect ↥(K.map (MulAut.conj n).toMonoidHom) := by
-  have := hK
-  exact Group.IsPerfect.map (H := K) (f := (MulAut.conj n).toMonoidHom)
 
 private theorem s15_semiBot_no_two_quotient_of_perfect {W : Type*} [CommGroup W] [Finite W]
     {Q : Subgroup (MulAut W)} (hQ : Group.IsPerfect ↥Q) :
@@ -145,10 +141,10 @@ theorem s15_semiBot_commSub_wTil_classSum (h1217 : R1217 D) (h : Hyp151 D V₀ V
       commSub ⊤ (K.map (MulAut.conj n).toMonoidHom) :=
     s15_Lin_commSub_commSub_eq_of_no_two_quotient (W := Vtil V₀ V hV)
       (X := K.map (MulAut.conj n).toMonoidHom)
-      (s15_Infra_vtil_sq_eq_one V₀ V hV)
+      (s15_LP_vtil_sq_eq_one V₀ V hV)
       (s15_semiBot_no_two_quotient_of_perfect (W := Vtil V₀ V hV)
         (Q := K.map (MulAut.conj n).toMonoidHom)
-        (s15_semiBot_conj_perfect (W := MulAut (Vtil V₀ V hV)) (K := K) hKperf n))
+        (isPerfect_map_conj (H := MulAut (Vtil V₀ V hV)) (X := K) hKperf n))
   calc commSub ⊤ (K.map (MulAut.conj n).toMonoidHom)
       = commSub (commSub ⊤ (K.map (MulAut.conj n).toMonoidHom))
           (K.map (MulAut.conj n).toMonoidHom) := hperf.symm

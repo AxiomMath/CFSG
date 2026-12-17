@@ -79,8 +79,8 @@ theorem Cfg.card_normIn_eq (c : Cfg T T₁) (hconj : ∃ x : G, T₁ = conjSubgr
   obtain ⟨x, hx⟩ := hconj
   have hconj' : ∃ x' : G, T = conjSubgroup x' T₁ :=
     ⟨x⁻¹, by rw [hx, conjSubgroup_conjSubgroup, inv_mul_cancel, conjSubgroup_one]⟩
-  obtain ⟨u, huT, huL⟩ := IsConcreteLE.exists_of_lt (c.normIn_lt ⟨x, hx⟩)
-  obtain ⟨v, hvT₁, hvL₁⟩ := IsConcreteLE.exists_of_lt (c.symm.normIn_lt hconj')
+  obtain ⟨u, huT, huL⟩ := exists_mem_notMem_of_lt (c.normIn_lt ⟨x, hx⟩)
+  obtain ⟨v, hvT₁, hvL₁⟩ := exists_mem_notMem_of_lt (c.symm.normIn_lt hconj')
   exact le_antisymm (c.symm.card_normIn_right_le hvT₁ hvL₁) (c.card_normIn_right_le huT huL)
 
 private theorem Cfg.normIn_le_commutator (c : Cfg T T₁) {x : G} (hx : x ∈ T)
@@ -98,8 +98,8 @@ theorem Cfg.cfgM_le_commutator (c : Cfg T T₁) (hconj : ∃ x : G, T₁ = conjS
   obtain ⟨x, hx⟩ := hconj
   have hconj' : ∃ x' : G, T = conjSubgroup x' T₁ :=
     ⟨x⁻¹, by rw [hx, conjSubgroup_conjSubgroup, inv_mul_cancel, conjSubgroup_one]⟩
-  obtain ⟨u, huT, huL⟩ := IsConcreteLE.exists_of_lt (c.normIn_lt ⟨x, hx⟩)
-  obtain ⟨v, hvT₁, hvL₁⟩ := IsConcreteLE.exists_of_lt (c.symm.normIn_lt hconj')
+  obtain ⟨u, huT, huL⟩ := exists_mem_notMem_of_lt (c.normIn_lt ⟨x, hx⟩)
+  obtain ⟨v, hvT₁, hvL₁⟩ := exists_mem_notMem_of_lt (c.symm.normIn_lt hconj')
   have hcard := c.card_normIn_eq ⟨x, hx⟩
   refine sup_le (c.normIn_le_commutator huT huL hcard.le) ?_
   have h := c.symm.normIn_le_commutator hvT₁ hvL₁ hcard.ge

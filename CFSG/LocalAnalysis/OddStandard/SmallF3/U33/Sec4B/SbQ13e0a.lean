@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13c0
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQ13a4
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -11,57 +13,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau om : G}
-
-omit [Finite G] in
-private lemma e0a_closure_pair_iff {a b u : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) :
-    u ∈ closure ({a, b} : Set G) ↔ u = 1 ∨ u = a ∨ u = b ∨ u = a * b := by
-  have ha' : ∀ y, a * (a * y) = y := fun y => by rw [← mul_assoc, ha, one_mul]
-  have hba : ∀ y, b * (a * y) = a * (b * y) := fun y => by rw [← mul_assoc, ← hab, mul_assoc]
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  constructor
-  · intro hx
-    induction hx using Subgroup.closure_induction with
-    | mem x hx =>
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-      rcases hx with rfl | rfl
-      · exact Or.inr (Or.inl rfl)
-      · exact Or.inr (Or.inr (Or.inl rfl))
-    | one => exact Or.inl rfl
-    | mul x y _ _ hx hy =>
-      rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
-        simp only [mul_assoc, ha, hb, ha', hba, hab.symm, mul_one, one_mul, true_or, or_true]
-    | inv x _ hx =>
-      rcases hx with rfl | rfl | rfl | rfl <;>
-        simp only [inv_one, hai, hbi, mul_inv_rev, hab.symm, true_or, or_true]
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact one_mem _
-    · exact Subgroup.subset_closure (by simp)
-    · exact Subgroup.subset_closure (by simp)
-    · exact Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
-        (Subgroup.subset_closure (by simp))
-
-private lemma e0a_y_sq (h : Q13Om t L S x₁ x₂ lam rho tau om) : x₁ ^ 2 * x₁ ^ 2 = 1 := by
-  have h4 : x₁ ^ 4 = 1 := by
-    have := pow_orderOf_eq_one x₁
-    rwa [h.c11.wreath.ord_x₁] at this
-  rw [← pow_add, show (2 : ℕ) + 2 = 4 from rfl, h4]
-
-private lemma e0a_y_z_comm (h : Q13Om t L S x₁ x₂ lam rho tau om) :
-    x₁ ^ 2 * (x₁ * x₂) ^ 2 = (x₁ * x₂) ^ 2 * x₁ ^ 2 :=
-  CFSG.Open.IsElemAbelian.comm (WreathRel.fourGrp_eq_omega h.c11.wreath).2.1
-    (Subgroup.subset_closure (by simp)) (Subgroup.subset_closure (by simp))
-
-omit [Finite G] in
-private lemma e0a_conj_tau_eq_sq_mul_tau {a : G} (hinv : tau * a * tau⁻¹ = a⁻¹) :
-    a * tau * a⁻¹ = a ^ 2 * tau := by
-  calc a * tau * a⁻¹
-      = a * (tau * a⁻¹ * tau⁻¹) * tau := by group
-    _ = a * (tau * a * tau⁻¹)⁻¹ * tau := by
-          rw [show tau * a⁻¹ * tau⁻¹ = (tau * a * tau⁻¹)⁻¹ by group]
-    _ = a * (a⁻¹)⁻¹ * tau := by rw [hinv]
-    _ = a ^ 2 * tau := by rw [inv_inv, pow_two]
 
 omit [Finite G] in
 theorem q13e_t_mem_L : t ∈ q13L t tau x₁ x₂ rho om := by
@@ -77,7 +28,7 @@ theorem q13e_f_mem_L (h : Q13Om t L S x₁ x₂ lam rho tau om) (hD : Q13D t x�
   mul_mem q13e_t_mem_L (q13e_lam_mem_L h hD)
 
 theorem q13e_f_inv (h : Q13Om t L S x₁ x₂ lam rho tau om) : (t * lam)⁻¹ = (t * lam) :=
-  inv_eq_of_mul_eq_one_right (q13c_tlam_sq h)
+  inv_eq_of_mul_eq_one_right (q13a_tlam_sq_aux h)
 
 theorem q13e_f_t (h : Q13Om t L S x₁ x₂ lam rho tau om) : (t * lam) * t = t * (t * lam) := by
   rw [mul_assoc, (q13a_t_comm h).1.symm]
@@ -137,12 +88,7 @@ theorem q13e_f_V (h : Q13Om t L S x₁ x₂ lam rho tau om) :
 theorem q13e_mem_V (h : Q13Om t L S x₁ x₂ lam rho tau om) {v : G} :
     v ∈ fourGrp x₁ x₂ ↔ v = 1 ∨ v = x₁ ^ 2 ∨ v = (x₁ * x₂) ^ 2 ∨ v = x₁ ^ 2 * (x₁ * x₂) ^ 2 := by
   rw [fourGrp]
-  exact e0a_closure_pair_iff (e0a_y_sq h) h.c11.wreath.sq_x₁x₂_mul_self (e0a_y_z_comm h)
-
-theorem q13e_x_mem_M (h : Q13Om t L S x₁ x₂ lam rho tau om) :
-    x₁ ∈ ctxM t tau x₁ x₂ ∧ x₂ ∈ ctxM t tau x₁ x₂ := by
-  obtain ⟨-, -, hx₁, hx₂, -, -⟩ := p0_gens_mem_M h.c11.toCtx10.toCtx4
-  exact ⟨hx₁, hx₂⟩
+  exact m11_mem_closure_pair_iff (e0a_y_sq h) h.c11.wreath.sq_x₁x₂_mul_self (e0a_y_z_comm h)
 
 theorem q13e_x_mem_L (h : Q13Om t L S x₁ x₂ lam rho tau om) (hD : Q13D t x₁ x₂ lam rho tau om) :
     x₁ ∈ q13L t tau x₁ x₂ rho om ∧ x₂ ∈ q13L t tau x₁ x₂ rho om := by
@@ -155,8 +101,8 @@ theorem q13e_x₂_sq (h : Q13Om t L S x₁ x₂ lam rho tau om) : x₂ ^ 2 = x�
 theorem q13e_x_tau (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     x₁ * tau * x₁⁻¹ = x₁ ^ 2 * tau ∧ x₂ * tau * x₂⁻¹ = x₂ ^ 2 * tau := by
   obtain ⟨-, -, -, htau₁, -, -⟩ := q13a_x₁_facts h
-  have htau₂ : tau * x₂ * tau⁻¹ = x₂⁻¹ := (Ctx4.m12Rel h.c11.toCtx10.toCtx4).tau_x₂
-  exact ⟨e0a_conj_tau_eq_sq_mul_tau htau₁, e0a_conj_tau_eq_sq_mul_tau htau₂⟩
+  have htau₂ : tau * x₂ * tau⁻¹ = x₂⁻¹ := (p0_m12Rel h.c11.toCtx10.toCtx4).tau_x₂
+  exact ⟨w4_conj_tau_eq_sq_mul_tau htau₁, w4_conj_tau_eq_sq_mul_tau htau₂⟩
 
 theorem q13e_x_cent_V (h : Q13Om t L S x₁ x₂ lam rho tau om) :
     ∀ v ∈ fourGrp x₁ x₂, x₁ * v = v * x₁ ∧ x₂ * v = v * x₂ := by

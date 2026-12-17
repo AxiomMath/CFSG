@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeE8ExclRFrame
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedE6P1x
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.ClassicalInvolution.RouteD.TypeF4TwinP1
 
 public section
 
@@ -23,7 +26,7 @@ theorem mem_center_of_psi_mem_locImg (c : ETCtx p f .E7 0 Ω K z) {r : TypeE8.K7
     (hr : c.d.ψ r ∈ locImg Ω z K) : r ∈ Subgroup.center (TypeE8.K7 p f) := by
   have hQ : c.d.ψ r ∈ c.d.Q₀ := c.locImg_self_le_Q₀ hr
   have := c.hY.perfK
-  refine mem_center_of_comm_mem_center fun s => c.d.ker_le ?_
+  refine CFSG.mem_center_of_forall_commutator_mem_center fun s => c.d.ker_le ?_
   rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
   exact c.d.commutes _ hQ _ ⟨s, rfl⟩
 
@@ -67,8 +70,6 @@ namespace CFSG.ClassicalInvolution.RouteD.TypeE8
 
 open CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.WeakCT CFSG.Assembly.LowTwoRank
 open CFSG.LieType.Steinberg.Adjoint (iform)
-open CFSG.ClassicalInvolution.RouteD.NonClassical (card_closure_insert_eq
-  eq_one_or_eq_of_mem_closure_singleton mem_closure_insert_involution)
 
 variable {p f : ℕ} [Fact p.Prime]
 
@@ -87,9 +88,9 @@ theorem card_closure_triple (c : ETCtx p f .E7 0 Ω K z) (hB9 : E7FrameInvolutio
     (hψ₂ : c.d.ψ r₂ = locElt Ω z w₂ (le_centralizingLayer h₂.1 hw₂.mem))
     (hW₁₂ : Commutes W₁ W₂) :
     Nat.card (Subgroup.closure ({z, w₁, w₂} : Set G)) = 8 := by
-  have hz2 : z * z = 1 := DeltaClosure.sq_eq_one c.hz
-  have hw₁2 : w₁ * w₁ = 1 := DeltaClosure.sq_eq_one hw₁
-  have hw₂2 : w₂ * w₂ = 1 := DeltaClosure.sq_eq_one hw₂
+  have hz2 : z * z = 1 := mul_self_of_isClassicalMember c.hz
+  have hw₁2 : w₁ * w₁ = 1 := mul_self_of_isClassicalMember hw₁
+  have hw₂2 : w₂ * w₂ = 1 := mul_self_of_isClassicalMember hw₂
   have hzw₁ : z * w₁ = w₁ * z := h₁.commutes_K z c.hz.mem w₁ hw₁.mem
   have hzw₂ : z * w₂ = w₂ * z := h₂.commutes_K z c.hz.mem w₂ hw₂.mem
   have hw₁₂ : w₁ * w₂ = w₂ * w₁ := hW₁₂ w₁ hw₁.mem w₂ hw₂.mem
@@ -132,7 +133,7 @@ theorem card_closure_triple (c : ETCtx p f .E7 0 Ω K z) (hB9 : E7FrameInvolutio
     exact c.locElt_mem_locImg_of_eq _ h.symm))
   have hN1 : w₁ ∉ Subgroup.closure ({w₂} : Set G) := by
     intro h
-    rcases eq_one_or_eq_of_mem_closure_singleton hw₂2 h with h1 | h1
+    rcases eq_one_or_eq_of_mem_closure_involution hw₂2 h with h1 | h1
     · exact hw₁1 h1
     · exact hw₁₂ne h1
   have hN2 : z ∉ Subgroup.closure (insert w₁ ({w₂} : Set G)) := by
@@ -141,25 +142,25 @@ theorem card_closure_triple (c : ETCtx p f .E7 0 Ω K z) (hB9 : E7FrameInvolutio
       intro s hs
       rw [Set.mem_singleton_iff.mp hs]
       exact hw₁₂) h with h1 | ⟨g', hg, hzg⟩
-    · rcases eq_one_or_eq_of_mem_closure_singleton hw₂2 h1 with h2 | h2
+    · rcases eq_one_or_eq_of_mem_closure_involution hw₂2 h1 with h2 | h2
       · exact hz1 h2
       · exact hz₂ h2
-    · rcases eq_one_or_eq_of_mem_closure_singleton hw₂2 hg with h2 | h2
+    · rcases eq_one_or_eq_of_mem_closure_involution hw₂2 hg with h2 | h2
       · rw [h2, one_mul] at hzg
         exact hz₁ hzg
       · rw [h2] at hzg
         exact hz₁₂ (hzg.trans hw₁₂.symm)
   have c1 : Nat.card (Subgroup.closure ({w₂} : Set G)) = 2 := by
-    have h := card_closure_insert_eq (S := (∅ : Set G)) hw₂2
+    have h := NonClassical.card_closure_insert_of_involution (S := (∅ : Set G)) hw₂2
       (fun s hs => absurd hs (Set.notMem_empty s))
       (by rw [Subgroup.closure_empty, Subgroup.mem_bot]; exact hw₂1)
     rwa [insert_empty_eq, Subgroup.closure_empty, Subgroup.card_bot, mul_one] at h
   have c2 : Nat.card (Subgroup.closure (insert w₁ ({w₂} : Set G))) = 4 := by
-    rw [card_closure_insert_eq hw₁2 (S := ({w₂} : Set G)) (by
+    rw [NonClassical.card_closure_insert_of_involution hw₁2 (S := ({w₂} : Set G)) (by
       intro s hs
       rw [Set.mem_singleton_iff.mp hs]
       exact hw₁₂) hN1, c1]
-  rw [card_closure_insert_eq hz2 (S := insert w₁ ({w₂} : Set G)) (by
+  rw [NonClassical.card_closure_insert_of_involution hz2 (S := insert w₁ ({w₂} : Set G)) (by
     rintro s (rfl | hs)
     · exact hzw₁
     · rw [Set.mem_singleton_iff.mp hs]

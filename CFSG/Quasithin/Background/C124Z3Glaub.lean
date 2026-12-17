@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.C124Z3Min
 public import CFSG.Quasithin.Background.C1PackSubnormal
 public import CFSG.Quasithin.Background.E2SolvTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 set_option linter.unusedSectionVars false
 
@@ -73,7 +76,7 @@ theorem Y_inf_S (hYS : ¬ Y ≤ Subgroup.normalizer (baum R : Set G)) :
           ⟨s.S_norm hx, le_normalizer_pCoreOf 2 X (s.R_le (s.S_le_R hx))⟩
     have h1 := le_pCoreOf_of_le_normalizer 2 (inf_le_left.trans le_sup_left) hn
       ((pCoreOf_isPGroup 2 X).to_le inf_le_right)
-    exact fun x hx => ⟨hx.1, B6.pCoreOf_two_le_of_isSylowTwoOf (s.sylow_S hYS) (h1 hx)⟩
+    exact fun x hx => ⟨hx.1, pCoreOf_le_of_isSylowTwoOf (s.sylow_S hYS) (h1 hx)⟩
 
 theorem sandwich_P₃ (hYS : ¬ Y ≤ Subgroup.normalizer (baum R : Set G)) {K : Subgroup G}
     (h1 : baum R ≤ K) (h2 : K ≤ Y ⊔ baum R) : K = baum R ∨ K = Y ⊔ baum R := by
@@ -97,7 +100,7 @@ theorem relIndex_S_P₃ (hYS : ¬ Y ≤ Subgroup.normalizer (baum R : Set G)) :
     (baum R).relIndex (Y ⊔ baum R) = 3 := by
   have h1 := Subgroup.relIndex_mul_card (baum R) (Y ⊔ baum R)
   rw [inf_eq_left.2 (le_sup_right : baum R ≤ Y ⊔ baum R)] at h1
-  have h2 := card_sup_mul_card_inf_of_le_normalizer s.S_norm
+  have h2 := GroupTheory.card_sup_mul_card_inf_of_normalizes s.S_norm
   rw [s.Y_inf_S hYS] at h2
   have h3 := s.card_Y
   have hpos : 0 < Nat.card ↥(Y ⊓ pCoreOf 2 X) := Nat.card_pos

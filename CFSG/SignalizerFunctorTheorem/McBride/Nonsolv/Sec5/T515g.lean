@@ -4,6 +4,9 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.KHat
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515e
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515g.Basic
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.T515g.Sol
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -39,7 +42,7 @@ theorem theorem_5_15_g
       refine le_antisymm (khat_le _) fun x hx => ?_
       rw [T515e.mem_khat_iff_of_sol_eq_bot hsolX]
       refine ⟨hx, fun M hM => ?_⟩
-      have hMV : M ∈ lcal V := T515g.mem_lcal_of_isSubnormal hM (khat_le V)
+      have hMV : M ∈ lcal V := T515ab.mem_lcal_of_isSubnormal hM (khat_le V)
         ((Subgroup.normal_subgroupOf_iff_le_normalizer (khat_le V)).mpr hNV).isSubnormal
       exact ((T515e.mem_khat_iff_of_sol_eq_bot hsolV).mp hx).2 M hMV
     exact le_inf (theorem_5_15_e h hX hKA hKX) ((khat_le V).trans inf_le_right)
@@ -53,9 +56,9 @@ theorem theorem_5_15_g
     obtain ⟨J, hJ, rfl⟩ := hM
     have hxL : x ∈ Subgroup.normalizer ((orbitClosure J B : Subgroup Γ) : Set Γ) := by
       rw [orbitClosure_eq_sSup]
-      exact T515g.mem_normalizer_sSup_of_forall fun J' hJ' =>
+      exact mem_normalizer_sSup_of_forall fun J' hJ' =>
         hxJ J' (conjOrbit_subset_lcal hBG hJ hJ')
     exact T515g.mem_normalizer_inSubgroup_generalizedFitting
-      (mem_normalizer_inf hxL (Subgroup.le_normalizer hxC))
+      (mem_normalizer_inf_of_mem hxL (Subgroup.le_normalizer hxC))
 
 end CFSG.SignalizerFunctorTheorem.McBride.Nonsolv

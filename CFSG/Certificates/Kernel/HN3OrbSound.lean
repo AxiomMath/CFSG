@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.HN3Sound
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -9,9 +10,6 @@ namespace CFSG.KS.HN3
 open CFSG.KC.Ord CFSG.KS.Ord CFSG.KC.HN3 CFSG.KC.HNF26720 CFSG.KC.HNF26729 CFSG.KS.HNF26720
   CFSG.KS.HNF26729 CFSG.KS.HNLocal CFSG.KC.LQT.SecS Matrix
 
-private theorem andB_true' {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all [andB]
-
 theorem rowK_spec (vec : Nat → Nat → Nat) (S : List Nat) (x : Nat) :
     ∀ (gens js : List Nat), rowK vec S x gens js = true →
       ∀ j < gens.length, vec x (gens.getD j 0) = S.getD (js.getD j 0) (headN S)
@@ -19,7 +17,7 @@ theorem rowK_spec (vec : Nat → Nat → Nat) (S : List Nat) (x : Nat) :
   | g :: gens, js, h, j, hj => by
     have h' : andB (Nat.beq (vec x g) (getN (headN S) S (headN js)))
         (rowK vec S x gens (tailN js)) = true := h
-    obtain ⟨h1, h2⟩ := andB_true' h'
+    obtain ⟨h1, h2⟩ := Mat3.andB_true3 h'
     cases j with
     | zero =>
       rw [List.getD_cons_zero, Nat.eq_of_beq_eq_true h1, getN_eq, headN_eq js]
@@ -36,7 +34,7 @@ theorem closeK_spec (vec : Nat → Nat → Nat) (S gens : List Nat) :
     have h' : andB (rowK vec S x gens (List.rec (motive := fun _ => List Nat) List.nil
         (fun r _ _ => r) I)) (closeK vec S gens xs (List.rec (motive := fun _ => List (List Nat))
         List.nil (fun _ t _ => t) I)) = true := h
-    obtain ⟨h1, h2⟩ := andB_true' h'
+    obtain ⟨h1, h2⟩ := Mat3.andB_true3 h'
     intro j hj
     cases p with
     | zero =>
@@ -54,9 +52,9 @@ theorem treeK_spec (I : List (List Nat)) (ng : Nat) :
   | e :: T, k, h, m, hm => by
     have h' : andB (Nat.blt e.1 k) (andB (Nat.blt e.2 ng)
         (andB (Nat.beq (getN 0 (getL I e.1) e.2) k) (treeK I ng T (Nat.succ k)))) = true := h
-    obtain ⟨h1, h'⟩ := andB_true' h'
-    obtain ⟨h2, h'⟩ := andB_true' h'
-    obtain ⟨h3, h4⟩ := andB_true' h'
+    obtain ⟨h1, h'⟩ := Mat3.andB_true3 h'
+    obtain ⟨h2, h'⟩ := Mat3.andB_true3 h'
+    obtain ⟨h3, h4⟩ := Mat3.andB_true3 h'
     cases m with
     | zero =>
       rw [List.getD_cons_zero, Nat.add_zero]
@@ -77,12 +75,12 @@ theorem orbK_facts {mul vec : Nat → Nat → Nat} {vldV : Nat → Bool} {G : Li
       incrK (headN S) S O 0 = true := by
   unfold orbK at h
   rw [forceLB_eq] at h
-  obtain ⟨a1, h⟩ := andB_true' h
-  obtain ⟨a2, h⟩ := andB_true' h
-  obtain ⟨a3, h⟩ := andB_true' h
-  obtain ⟨a4, h⟩ := andB_true' h
-  obtain ⟨a5, h⟩ := andB_true' h
-  obtain ⟨a6, a7⟩ := andB_true' h
+  obtain ⟨a1, h⟩ := Mat3.andB_true3 h
+  obtain ⟨a2, h⟩ := Mat3.andB_true3 h
+  obtain ⟨a3, h⟩ := Mat3.andB_true3 h
+  obtain ⟨a4, h⟩ := Mat3.andB_true3 h
+  obtain ⟨a5, h⟩ := Mat3.andB_true3 h
+  obtain ⟨a6, a7⟩ := Mat3.andB_true3 h
   exact ⟨a1, Nat.eq_of_beq_eq_true a2, Nat.eq_of_beq_eq_true a3, Nat.eq_of_beq_eq_true a4, a5,
     a6, a7⟩
 
@@ -95,10 +93,6 @@ theorem orbK_facts {mul vec : Nat → Nat → Nat} {vldV : Nat → Bool} {G : Li
   mul_smul h k x := by
     change x ᵥ* ρ (h * k)⁻¹ = (x ᵥ* ρ k⁻¹) ᵥ* ρ h⁻¹
     rw [_root_.mul_inv_rev, map_mul, vecMul_vecMul]
-
-theorem getD_irrel {l : List Nat} {i : Nat} (hi : i < l.length) (d d' : Nat) :
-    l.getD i d = l.getD i d' := by
-  rw [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hi]
 
 variable {L H CM RM ONE LV HV : Nat} (hc : constsOK 5 13 1729 133 9 L H CM RM ONE LV HV = true)
 include hc

@@ -119,7 +119,7 @@ theorem false_of_p5 (h13314 : Stmt13_3_14)
     rw [this, h1]
     group
   have hDγQ := hF.Dγ_eq_inf_pCoreOf s
-  obtain ⟨u₀, hu₀U, hu₀D⟩ := IsConcreteLE.exists_of_lt hDγ
+  obtain ⟨u₀, hu₀U, hu₀D⟩ := exists_mem_notMem_of_lt hDγ
   have hu₀Q : u₀ ∉ pCoreOf 2 H := fun hq => hu₀D (by rw [hDγQ]; exact ⟨hu₀U, hq⟩)
   have hYfour : ∃ a ∈ Vs, ∃ b ∈ Vs, a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b := by
     by_cases key : ∀ v ∈ F8.Uγ V H (g : G), v ∈ pCoreOf 2 H ∨ u₀⁻¹ * v ∈ pCoreOf 2 H

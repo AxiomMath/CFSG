@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item413AutGen
 public import CFSG.RankThree.PartTwo.Sec4.Item47Bridges
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -24,14 +25,10 @@ theorem ker_conjAut_three :
   · rintro ⟨c, rfl⟩
     exact conjAut_scalar c
 
-omit [Finite K] in
-theorem linearAutGroup_three_eq_range : linearAutGroup 3 K = (conjAut 3 K).range := by
-  rw [linearAutGroup, ← MonoidHom.coe_range, Subgroup.closure_eq]
-
 theorem card_inf_linearAutGroup_three_le (h3 : (3 : K) ≠ 0)
     {B : Subgroup (MulAut (projectiveSL 3 K))} (hB : CFSG.Assembly.IsElemAbelian 3 B) :
     Nat.card (B ⊓ linearAutGroup 3 K : Subgroup _) ≤ 9 := by
-  have hNr := linearAutGroup_three_eq_range (K := K)
+  have hNr := GH74.GLS.Stage2.Signalizer.Ivk8.linearAutGroup_three_eq_range (F := K)
   set e : GL (Fin 3) K ⧸ CFSG.Assembly.LowTwoRank.StatedScalars (Fin 3) K ≃*
       (conjAut 3 K).range :=
     (QuotientGroup.quotientMulEquivOfEq ker_conjAut_three.symm).trans
@@ -70,8 +67,8 @@ theorem card_le_27_of_mulAut_projectiveSL_three (h3 : (3 : K) ≠ 0)
       Subgroup.normalizer
         ((linearAutGroup 3 K : Subgroup _) : Set (MulAut (projectiveSL 3 K))) := by
     rintro _ ⟨σ, rfl⟩
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
-    rw [linearAutGroup_three_eq_range] at hx ⊢
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
+    rw [GH74.GLS.Stage2.Signalizer.Ivk8.linearAutGroup_three_eq_range] at hx ⊢
     obtain ⟨A, rfl⟩ := hx
     refine ⟨Matrix.GeneralLinearGroup.map (σ : K →+* K) A, ?_⟩
     rw [fieldAut_mul_conjAut, mul_inv_cancel_right]
@@ -83,7 +80,7 @@ theorem card_le_27_of_mulAut_projectiveSL_three (h3 : (3 : K) ≠ 0)
         KFacts.linear_order_three_field_descent (by norm_num) b (hB.2 b hb) hbN
       refine ⟨conjAut 3 K H * conjAut 3 K (Matrix.GeneralLinearGroup.map (σ : K →+* K) H⁻¹),
         ?_, fieldAut 3 K σ, ⟨σ, rfl⟩, ?_⟩
-      · rw [linearAutGroup_three_eq_range]
+      · rw [GH74.GLS.Stage2.Signalizer.Ivk8.linearAutGroup_three_eq_range]
         exact ⟨_, map_mul _ _ _⟩
       · rw [hH, ← map_inv, mul_assoc, fieldAut_mul_conjAut, ← mul_assoc]
   have h1 := card_le_three_mul_card_inf hB hcyc hCN hBNC
@@ -97,22 +94,6 @@ theorem rankAutL3_holds : ∀ (p f : ℕ) [Fact p.Prime], p ≠ 3 → 1 ≤ f �
   exact pRank_three_le_of_card_le (card_le_of_mulEquiv_mulAut (projSLEquivProjectiveSL 3 _)
     (card_le_27_of_mulAut_projectiveSL_three h3))
 
-omit [Finite K] in
-theorem descendAut_three_injective :
-    Function.Injective (descendAut 3 K) := by
-  have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by norm_num)
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro e he
-  rw [MonoidHom.mem_ker] at he
-  rw [Subgroup.mem_bot]
-  refine KFacts.eq_one_of_forall_mul_inv_mem_center fun s => ?_
-  have h := congrArg (fun φ : MulAut (projectiveSL 3 K) => φ (proj 3 K s)) he
-  simp only [descendAut_proj, MulAut.one_apply] at h
-  rw [proj_eq_proj_iff, scalars_eq_center] at h
-  have := (Subgroup.center _).inv_mem h
-  simpa using this
-
 theorem rankAutSL3_holds : ∀ (p f : ℕ) [Fact p.Prime] (K : Type) [Field K] [Finite K], p ≠ 3 →
     Nat.card K = p ^ f → CFSG.pRank 3 (MulAut (CFSG.Assembly.LowTwoRank.StatedSL 3 K)) ≤ 3 := by
   intro p f _ K _ _ hp3 hK
@@ -120,7 +101,7 @@ theorem rankAutSL3_holds : ∀ (p f : ℕ) [Fact p.Prime] (K : Type) [Field K] [
   refine pRank_three_le_of_card_le (card_le_of_mulEquiv_mulAut
     (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 3 K).symm fun B hB => ?_)
   have := card_le_27_of_mulAut_projectiveSL_three h3 (B.map (descendAut 3 K))
-    (isElemAbelian_map _ hB)
-  rwa [Subgroup.card_map_of_injective descendAut_three_injective] at this
+    (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hB)
+  rwa [Subgroup.card_map_of_injective Quasithin.F6.G22M12Ident.descendAut_injective_three] at this
 
 end CFSG.RankThree.PartTwo.Sec4

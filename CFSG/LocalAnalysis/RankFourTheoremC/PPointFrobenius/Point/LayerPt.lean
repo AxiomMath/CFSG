@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.Layer
 import CFSG.LocalAnalysis.AGLEmbedding.LinTwoUnipotentCentralizer
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Center
 public import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.Point.Ctx
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -79,7 +80,7 @@ theorem lp_Z0_cyclic (hl : LayerLocal p P M x) :
   have : Fact p.Prime := ⟨lp_prime hl⟩
   refine hl.cyclic _ (le_inf ?_ inf_le_right) ?_
   · refine inf_le_left.trans ?_
-    rw [centralizer_zpowers_eq]
+    rw [centralizer_zpowers']
     exact lp_P_le_centralizer hl
   · exact P.isPGroup.to_inf_left
 

@@ -1,7 +1,7 @@
 module
 
 public import CFSG.Sporadic.HN.Local.Stabilizer
-public import CFSG.Sporadic.HN.Local.TypeCertificate
+import Certificates.Kernel.HNLocal.Facts
 
 public section
 
@@ -9,19 +9,19 @@ namespace CFSG.Sporadic.HN.Local
 
 open CFSG.Sporadic.F5 CFSG.Sporadic.HN.LocalK CFSG.Sporadic.Fi23 CFSG.Sporadic.Th
 
-theorem t2_mem_stabHN : wG 12 ∈ stabHN := type_certificate.1
+theorem t2_mem_stabHN : wG 12 ∈ stabHN := CertificateChecks.KernelHNLocal.facts6099.1
 
-theorem t4_mem_stabHN : wG 13 ∈ stabHN := type_certificate.2.1
+theorem t4_mem_stabHN : wG 13 ∈ stabHN := CertificateChecks.KernelHNLocal.facts6099.2.1
 
 theorem thetaS_t2 :
     thetaS ⟨wG 12, t2_mem_stabHN⟩ = ⟨sig2, sig2_even⟩ :=
-  thetaS_of_action t2_mem_stabHN type_certificate.2.2.1 labP_pit2
+  thetaS_of_action t2_mem_stabHN CertificateChecks.KernelHNLocal.facts6099.2.2.1 labP_pit2
 
 theorem thetaS_t4 :
     thetaS ⟨wG 13, t4_mem_stabHN⟩ = ⟨sig4, sig4_even⟩ :=
-  thetaS_of_action t4_mem_stabHN type_certificate.2.2.2.1 labP_pit4
+  thetaS_of_action t4_mem_stabHN CertificateChecks.KernelHNLocal.facts6099.2.2.2.1 labP_pit4
 
-theorem x2_mem_stabHN : wG 2 ∈ stabHN := alt_certificate.1
+theorem x2_mem_stabHN : wG 2 ∈ stabHN := CertificateChecks.KernelHNLocal.facts6097.1
 
 theorem thetaS_x2 :
     (thetaS ⟨wG 2, x2_mem_stabHN⟩ : Equiv.Perm (Fin 12)) = pOne :=
@@ -99,7 +99,7 @@ theorem wG14_form : wG 14 = wordG (letterEl 14) Native.invFusW * wG 12 *
   congr 2
 
 theorem isConj_t2_x2 : IsConj (wG 12) (wG 2) := by
-  rw [← type_certificate.2.2.2.2.1]
+  rw [← CertificateChecks.KernelHNLocal.facts6099.2.2.2.2.1]
   exact isConj_iff.2 ⟨_, wG14_form.symm⟩
 
 end CFSG.Sporadic.HN.Local

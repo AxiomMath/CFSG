@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseOneLieCross
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseOneLieChar
 import CFSG.GroupTheory.PGroup.CentralizeE27
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -14,38 +16,6 @@ open scoped Pointwise commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 namespace Case811Sylow
-
-private theorem signed_e2_ne_smul_e1 :
-    ∀ t : ZMod 3, (![0, 1, 0] : Fin 3 → ZMod 3) ≠
-      fun i => t * ![1, 0, 0] i := by
-  decide
-
-private theorem signed_perm_e1_ne_e123 :
-    ∀ (σ : Equiv.Perm (Fin 3)) (ε : Fin 3 → ZMod 3), (∀ i, ε i ≠ 0) →
-      ∀ t : ZMod 3,
-        (fun i => ε i * ![1, 0, 0] (σ i)) ≠
-          fun i => t * ![1, 1, 1] i := by
-  decide
-
-private theorem sumZero_z2_swap_not_same :
-    ∀ t d : ZMod 3,
-      (![1, 0, -1, 0] : Fin 4 → ZMod 3) ≠
-        fun i => t * ![1, -1, 0, 0] i + d := by
-  decide
-
-private theorem sumZero_perm_z2_ne_z1 :
-    ∀ (σ : Equiv.Perm (Fin 4)) (t d : ZMod 3),
-      (fun i => ![1, -1, 0, 0] (σ i)) ≠
-        fun i => t * ![1, 1, -1, -1] i + d := by
-  decide
-
-private theorem sumZero_z1_nonconstant :
-    ¬ ∃ d : ZMod 3, (![1, 1, -1, -1] : Fin 4 → ZMod 3) = fun _ => d := by
-  decide
-
-private theorem sumZero_z2_nonconstant :
-    ¬ ∃ d : ZMod 3, (![1, -1, 0, 0] : Fin 4 → ZMod 3) = fun _ => d := by
-  decide
 
 private lemma map_mem_normalizer_lbar {c : Counterexample4 G} (h : Case811Sylow c)
     {k : G} (hkL : k ∈ c.L) (hkN : k ∈ Subgroup.normalizer (h.A : Set G)) :

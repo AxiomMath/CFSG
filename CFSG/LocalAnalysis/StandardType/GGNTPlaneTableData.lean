@@ -139,3 +139,22 @@ theorem card_closure_of_closed {M : Type*} [Monoid M] [DecidableEq M] (S : Set M
 end CFSG.StandardType.NTPlane
 
 end
+
+namespace CFSG.StandardType.NTPlane
+open CFSG.Blueprint.Chevalley
+
+public theorem pairVec_smulZMod (c : ZMod 3) (x : X3) (v : Fin Tag.E6.rank → ℤ) :
+    pairVec (c • x) v = c * pairVec x v := by
+  simp only [pairVec, Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
+  exact Finset.sum_congr rfl fun i _ => by ring
+
+end CFSG.StandardType.NTPlane
+
+namespace CFSG.StandardType.NTPlane
+open CFSG.Blueprint.Chevalley
+
+public theorem d4_pairVec_add_char (x y : X3) (v : Fin Tag.E6.rank → ℤ) :
+    pairVec (x + y) v = pairVec x v + pairVec y v := by
+  simp only [pairVec, Pi.add_apply, add_mul, Finset.sum_add_distrib]
+
+end CFSG.StandardType.NTPlane

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.ChevTwo.OppCl.D4Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 set_option linter.unusedSectionVars false
 
@@ -40,7 +41,7 @@ theorem oppositeFixed_adjointGroup_D4 : OppositeFixed ↥(adjointGroup Tag.D4 K)
     exact Subgroup.mem_normalizer_iff.1 hx' _
   have hN : ∀ x ∈ Subgroup.normalizer (Q : Set ↥(adjointGroup Tag.D4 K)),
       (⟨g, hg⟩ : ↥(adjointGroup Tag.D4 K))⁻¹ * x * ⟨g, hg⟩ ∈ parG Tag.D4 K J :=
-    fun x hx => Subgroup.mem_subgroupOf.2 (hP x x.2 (mem_normalizer_map_subtype hx))
+    fun x hx => Subgroup.mem_subgroupOf.2 (hP x x.2 (coe_mem_normalizer_map hx))
   have hQ : ∀ q ∈ Q, (⟨g, hg⟩ : ↥(adjointGroup Tag.D4 K))⁻¹ * q * ⟨g, hg⟩ ∈
       radG Tag.D4 K J := fun q hq => Subgroup.mem_subgroupOf.2 (hQJ q ⟨q, hq, rfl⟩)
   obtain ⟨hQ', hNQ⟩ := std_position (⟨g, hg⟩ : ↥(adjointGroup Tag.D4 K)) hcore hQJ2 hPJ hN hQ

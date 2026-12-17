@@ -12,7 +12,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 import CFSG.Assembly.OrderReductions.InvertedSubgroup
 import CFSG.Assembly.OrderReductions.OddInversion
 import CFSG.Assembly.QuasithinDefs
-import CFSG.Foundations
 import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
@@ -35,9 +34,9 @@ import CFSG.RankThree.GroupTheory.SteinbergCEQuaternionDihedral
 import CFSG.RankThree.LocalRank.SelectorCases
 import CFSG.RankThree.PartOne.Assembly
 import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
+import CFSG.Mathlib.LinearAlgebra.Matrix.IsDiag
 
 public section
 
@@ -46,14 +45,6 @@ namespace CFSG.StandardType.FF81.CatQ1
 open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KD291Out
-
-private theorem cq1_isDiag_mul_comm {n : ℕ} {F : Type} [Field F]
-    {A B : Matrix (Fin n) (Fin n) F} (hA : A.IsDiag) (hB : B.IsDiag) : A * B = B * A := by
-  rw [← IsDiag.diagonal_diag hA, ← IsDiag.diagonal_diag hB,
-    Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal]
-  congr 1
-  funext i
-  rw [mul_comm]
 
 private theorem cq1_conj_comm {G : Type*} [Group G] (a p t : G)
     (h : (p⁻¹ * a * p) * t = t * (p⁻¹ * a * p)) :

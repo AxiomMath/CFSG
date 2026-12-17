@@ -53,7 +53,7 @@ public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import CFSG.ClassicalInvolution.Generic.InductionMain
-public import CFSG.ClassicalInvolution.Models.SymplecticPairs
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -71,12 +71,12 @@ variable {Y : Type} [Group Y] [Finite Y]
 
 theorem isUniqueInvolution_of_isClassicalMember (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     {L : Subgroup Y} {z : Y} (h : IsClassicalMember p f L z) : IsUniqueInvolution L z := by
-  have hodd := odd_natCard_galoisField hp2 hq
+  have hodd := odd_card_galoisField hp2 hq
   obtain ⟨e⟩ := h.nonempty_equiv
   have hOodd : Odd (Nat.card (classicalInvolutionOddCore L)) :=
     CFSG.ComponentClassification.OddCore.odd_card L
   have hzc : ∀ l ∈ L, z * l = l * z := fun l hl =>
-    Subgroup.mem_centralizer_iff.mp (isSubnormal_le h.subnormal hl) z (Set.mem_singleton z)
+    Subgroup.mem_centralizer_iff.mp (IsSubnormal.le h.subnormal hl) z (Set.mem_singleton z)
   have hz2 : orderOf z = 2 := h.orderOf_eq_two
   refine ⟨h.mem, ?_, ?_, ?_⟩
   · intro h1
@@ -373,7 +373,7 @@ theorem exists_chart_of_exact (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {L : Subgroup G
     (hL : IsClassicalMember p f L t) (hO : classicalInvolutionOddCore L = ⊥) :
     ∃ φ : SL(2, GaloisField p f) →* G, Function.Injective φ ∧ φ.range = L ∧ φ (-1) = t := by
   obtain ⟨e⟩ := hL.nonempty_equiv_sl2 hO
-  have hodd := odd_natCard_galoisField hp2 hq
+  have hodd := odd_card_galoisField hp2 hq
   let φ : SL(2, GaloisField p f) →* G := L.subtype.comp e.symm.toMonoidHom
   have hinj : Function.Injective φ := L.subtype_injective.comp e.symm.injective
   have hrange : φ.range = L := by
@@ -401,7 +401,7 @@ theorem bootData_of_twin_charts {K : Subgroup G} {z : G} (hb : Branch p f K z) {
   have hm := hU.conj g
   obtain ⟨E, hEel, hEcard, hmE, hME⟩ := exists_elemAbelian_eight_of_twin_charts hodd h₁ hcom hw
     (M := conjSub g K) hc₁ hc₂ hm.mem hm.sq hm.ne_one
-    (fun m' hm' => mul_comm_of_isUniqueInvolution hm hm')
+    (fun m' hm' => Q3.Sec13.comm_uniqueInvolution hm hm')
   exact ⟨conjSub g K, g * z * g⁻¹, E, ⟨g, rfl⟩, hb.member.conj g, hEel, hEcard, hmE, hME⟩
 
 omit [Finite G] in
@@ -426,15 +426,15 @@ theorem false_of_twins {K : Subgroup G} {z : G} (hb : Branch p f K z)
     False := by
   have hcl₁ := isClassicalMember_of_isUniqueInvolution hb.member h₁ hw₁
   have hcl₂ := isClassicalMember_of_isUniqueInvolution hb.member h₂ hw₂
-  have hN₁ : K₁ ∈ centralizingMembers (conjClass K) {w} := ⟨h₁, DeltaClosure.le_centralizer hcl₁⟩
-  have hN₂ : K₂ ∈ centralizingMembers (conjClass K) {w} := ⟨h₂, DeltaClosure.le_centralizer hcl₂⟩
+  have hN₁ : K₁ ∈ centralizingMembers (conjClass K) {w} := ⟨h₁, RouteD.le_centralizer_of_isClassicalMember hcl₁⟩
+  have hN₂ : K₂ ∈ centralizingMembers (conjClass K) {w} := ⟨h₂, RouteD.le_centralizer_of_isClassicalMember hcl₂⟩
   have hcom : Commutes K₁ K₂ := by
     rcases commutes_or_eq_of_branch hb hex hw₁.ne_one hP1 hN₁ hN₂ hcl₁ with h | h
     · exact h
     · exact absurd h.symm hne
   obtain ⟨φ₁, hφ₁i, hφ₁, hφ₁w⟩ := exists_chart_of_exact hb.odd hb.five hcl₁ (hex K₁ h₁)
   obtain ⟨φ₂, -, hφ₂, hφ₂w⟩ := exists_chart_of_exact hb.odd hb.five hcl₂ (hex K₂ h₂)
-  have hodd := odd_natCard_galoisField hb.odd hb.five
+  have hodd := odd_card_galoisField hb.odd hb.five
   have hmem₁ : ∀ x, φ₁ x ∈ K₁ := fun x => by rw [← hφ₁]; exact ⟨x, rfl⟩
   have hmem₂ : ∀ y, φ₂ y ∈ K₂ := fun y => by rw [← hφ₂]; exact ⟨y, rfl⟩
   obtain ⟨M₁, M₂, z₁, z₂, hM₁, hM₂, -, -, hM12, -, -, hnc⟩ := exists_a2Pair hb

@@ -86,7 +86,7 @@ theorem exists_core_chiHom_eq (w : Multiplicative (Fin 4 → ZMod 2)) :
 theorem chiHom_eq_one_iff {x : G6.PermMod 6} (hx : x ∈ G6.coreMod 6) :
     chiHom x = 1 ↔ x ∈ Subgroup.zpowers (G6.allOnes 6) ⊓ G6.coreMod 6 := by
   have h := chi_eq_zero_iff (Multiplicative.toAdd x) hx
-  rw [Subgroup.mem_inf, B5FinPerm.mem_zpowers_allOnes_iff]
+  rw [Subgroup.mem_inf, H13.A6.L13825.mem_zpowers_allOnes]
   constructor
   · intro h1
     have h2 : chi (Multiplicative.toAdd x) = 0 := congrArg Multiplicative.toAdd h1

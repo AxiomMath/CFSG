@@ -42,11 +42,6 @@ theorem sectionalTwoRankLE_four_of_QV {L M T : Subgroup G} {n : ℕ} (H : MData 
     group
   rw [this, Subgroup.map_id]
 
-omit [Finite G] in
-theorem le_of_isSylowOf {T K : Subgroup G} (h : CFSG.ABGLocalTools.IsSylowOf 2 T K) : T ≤ K := by
-  obtain ⟨Q, rfl⟩ := h
-  exact Subgroup.map_subtype_le _
-
 theorem print611Gen4 : Print611Gen4 := by
   intro G _ _ L M T n D g hE1 hs hP hD
   have hD0 : D ≠ ⊥ := by
@@ -56,7 +51,7 @@ theorem print611Gen4 : Print611Gen4 := by
   · have hQV := hP.QM_eq_blockU_of_card_two hBLQ hD
     obtain ⟨-, -, hn⟩ := hP.step610 hBLQ
     exact hs.sec6.sec4.noG4 (sectionalTwoRankLE_four_of_QV (MData.ofSec6 hE1 hs.sec6) hn hQV
-      (le_of_isSylowOf hs.sec6.sec4.sylow) hs.sec6.sec4.sylowG)
+      (RankThree.PartTwo.Sec3.Sims321.le_of_isSylowOf' hs.sec6.sec4.sylow) hs.sec6.sec4.sylowG)
   · exact hD0 hD'
 
 end CFSG.CGT.PushingUpLit.T2KR

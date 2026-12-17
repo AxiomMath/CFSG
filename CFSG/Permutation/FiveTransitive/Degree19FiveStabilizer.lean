@@ -18,7 +18,7 @@ theorem card_fixedBy_five_of_mem_double_five_conjugacy_orbit
     (hcard : Fintype.card X = 19)
     (u : P)
     (husupport :
-      (u : Equiv.Perm X).support.card = 10)
+      (u : Equiv.Perm X).supportFinset.card = 10)
     (a : MulAction.orbit (ConjAct P) u) :
     Fintype.card
       (MulAction.fixedBy (Fin 5 ↪ X) (a.1 : P)) =
@@ -35,14 +35,14 @@ theorem card_fixedBy_five_of_mem_double_five_conjugacy_orbit
           g :=
     congrArg Subtype.val hq
   have hasupport :
-      ((a.1 : P) : Equiv.Perm X).support.card = 10 := by
+      ((a.1 : P) : Equiv.Perm X).supportFinset.card = 10 := by
     calc
-      ((a.1 : P) : Equiv.Perm X).support.card =
+      ((a.1 : P) : Equiv.Perm X).supportFinset.card =
           (((q : P) : Equiv.Perm X) *
             ((a.1 : P) : Equiv.Perm X) *
-            ((q : P) : Equiv.Perm X)⁻¹).support.card :=
-        Equiv.Perm.card_support_conj.symm
-      _ = g.support.card := by rw [hconjPerm]
+            ((q : P) : Equiv.Perm X)⁻¹).supportFinset.card :=
+        Equiv.Perm.card_supportFinset_conj.symm
+      _ = g.supportFinset.card := by rw [hconjPerm]
       _ = 10 := husupport
   have hfixedX :
       Fintype.card
@@ -89,17 +89,17 @@ theorem five_not_dvd_five_point_stabilizer_of_not_alternating
       ∀ x ∈ s, uP • x = x :=
     (mem_fixingSubgroup_iff P).mp u.prop
   have hsupportSubset :
-      (g.support : Set X) ⊆ sᶜ := by
+      (g.supportFinset : Set X) ⊆ sᶜ := by
     intro x hx
     rw [Set.mem_compl_iff]
     intro hxs
-    apply Equiv.Perm.mem_support.mp hx
+    apply Equiv.Perm.mem_supportFinset_iff.mp hx
     exact hfix x hxs
   have hcomplement : sᶜ.ncard = 14 := by
     have htotal := Set.ncard_add_ncard_compl s
     rw [Nat.card_eq_fintype_card, hcard, hs] at htotal
     omega
-  have hsupportLe : g.support.card ≤ 14 := by
+  have hsupportLe : g.supportFinset.card ≤ 14 := by
     rw [← Set.ncard_coe_finset]
     exact
       (Set.ncard_le_ncard hsupportSubset).trans_eq
@@ -120,9 +120,9 @@ theorem five_not_dvd_five_point_stabilizer_of_not_alternating
     intro hg
     rw [hg, orderOf_one] at hgorder
     norm_num at hgorder
-  have hsupportTen : g.support.card = 10 := by
+  have hsupportTen : g.supportFinset.card = 10 := by
     rcases hmCases with hmOne | hmTwo
-    · have hsupportFive : g.support.card = 5 := by
+    · have hsupportFive : g.supportFinset.card = 5 := by
         omega
       exact (hnotAlt
         (Helpers.alternatingGroup_le_of_nontrivial_card_support_le_five

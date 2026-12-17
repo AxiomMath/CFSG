@@ -16,13 +16,11 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalFamily
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalLinearStrong
 public import CFSG.LocalAnalysis.SectionRank.QTK.Insp443.Hyp
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SporadicPermutesCover
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Permutation.UnitaryThreeRecognition.Counting
 public import CFSG.Permutation.UnitaryThreeRecognition.Fixed
 public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.B216Quotient
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.E4Solv
@@ -34,7 +32,6 @@ public import CFSG.Quasithin.Background.HPairBridge
 public import CFSG.Quasithin.Background.HSL3Inner
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4OutBase
 public import CFSG.Quasithin.EmptyFaithful.S14110
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S143Pre
 public import CFSG.Quasithin.EmptyFaithful.S153Baum
 public import CFSG.Quasithin.EmptyFaithful.S153Nine
@@ -46,6 +43,12 @@ public import CFSG.Quasithin.Vol2.Ch4Sec1Lem415
 public import CFSG.Quasithin.Vol2.Ch4Sec4Lem445
 public import CFSG.Sporadic.Schreier.J4SCommGenBase1
 public import CFSG.Sporadic.Schreier.J4SLocalNodes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -510,8 +513,8 @@ theorem hnNineE_unique_abelian
     have hcard_inf_le : Nat.card (↥(F ⊓ hnNineE)) ≤ 4 :=
       (Subgroup.card_le_of_le hle).trans
         (hnNineE_centralizer_le_four ⟨u, huU⟩ (by simpa using huE))
-    have h := CFSG.UnitaryThreeRecognition.card_mul_card_le_card_mul_card_inf
-      (G := ↥phiQ.range) (H₁ := F) (H₂ := hnNineE) (L := hnNineUbar) hFle hnNineE_le_Ubar
+    have h := gzNo_card_mul_le
+      (G := ↥phiQ.range) (A := F) (B := hnNineE) (Z := hnNineUbar) hFle hnNineE_le_Ubar
     rw [hFcard, hnNineE_card, hnNineUbar_card] at h
     have h8 : 8 ≤ Nat.card (↥(F ⊓ hnNineE)) := by omega
     omega
@@ -702,8 +705,8 @@ theorem hnNine_fullPackage :
     rw [hnNineUbar_card, hnNineQ_card]
     norm_num
   have h288 : 288 ≤ Nat.card (hnNineUbar ⊔ hnNineQ : Subgroup phiQ.range) := by
-    have h := CFSG.UnitaryThreeRecognition.card_mul_card_le_card_mul_card_inf
-      (G := phiQ.range) (H₁ := hnNineUbar) (H₂ := hnNineQ) (L := hnNineUbar ⊔ hnNineQ)
+    have h := gzNo_card_mul_le
+      (G := phiQ.range) (A := hnNineUbar) (B := hnNineQ) (Z := hnNineUbar ⊔ hnNineQ)
       le_sup_left le_sup_right
     rw [hnNineUbar_card, hnNineQ_card, hdisj, Subgroup.card_bot] at h
     omega
@@ -839,7 +842,7 @@ theorem hn_index_nine_package :
         = Nat.card (hnNineUbar.comap phiQ.rangeRestrict) :=
           Subgroup.card_map_of_injective C.subtype_injective
       _ = Nat.card phiQ.rangeRestrict.ker * Nat.card hnNineUbar :=
-          CFSG.GroupTheory.card_comap_eq_card_ker_mul_card
+          Semidihedral.FixedFieldCentralizer.preimage_card
             phiQ.rangeRestrict phiQ.rangeRestrict_surjective hnNineUbar
       _ = 512 * 32 := by
           rw [MonoidHom.ker_rangeRestrict, ker_phi_eq, card_QJ, hnNineUbar_card]

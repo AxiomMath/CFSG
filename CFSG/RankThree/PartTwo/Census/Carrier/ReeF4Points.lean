@@ -77,12 +77,12 @@ theorem evalMat_normPoly (M : Matrix (Fin 26) (Fin 26) A) (t : Fin 52) (r c : Fi
 theorem adOp_single_apply (g h : Matrix (Fin 26) (Fin 26) A) (b x : Label .F4) :
     adOp g h (Finsupp.single b 1) x =
       coord (labEquiv.symm x) (g * bMatR A (labEquiv.symm b) * h) := by
-  rw [adOp, Finsupp.linearCombination_single, one_smul, Finsupp.finsetSum_apply,
+  rw [adOp, Finsupp.linearCombination_single, one_smul, sum_apply,
     Finset.sum_eq_single (labEquiv.symm x)]
-  · rw [Finsupp.smul_apply, posVec_eq_single_lab, Equiv.apply_symm_apply, Finsupp.single_eq_same,
+  · rw [smul_apply, posVec_eq_single_lab, Equiv.apply_symm_apply, Finsupp.single_eq_same,
       smul_eq_mul, mul_one]
   · intro u _ hu
-    rw [Finsupp.smul_apply, posVec_eq_single_lab, Finsupp.single_eq_of_ne, smul_zero]
+    rw [smul_apply, posVec_eq_single_lab, Finsupp.single_eq_of_ne, smul_zero]
     intro h
     exact hu (by rw [h, Equiv.symm_apply_apply])
   · exact fun h => absurd (Finset.mem_univ _) h

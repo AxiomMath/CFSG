@@ -28,7 +28,7 @@ theorem normalizer_wClos_le_of_bBar_add_lt (D : Data G) {V U : Subgroup G}
   have hT2 : IsPGroup 2 D.T := hTS.isPGroup
   have hXM : X ≤ D.M := TwelveTwentyThree.conjClosure_le hLM.le
   have hKn : D.M ≤ normalizer ((D.M ⊓ centralizer (U : Set G) : Subgroup G) : Set G) :=
-    A1a.le_normalizer_inf Subgroup.le_normalizer (A1a.le_normalizer_centralizer hMU)
+    A1a.le_normalizer_inf Subgroup.le_normalizer (le_normalizer_centralizer_of hMU)
   have hPK : pCoreOf 2 D.M ≤ D.M ⊓ centralizer (U : Set G) :=
     le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 D.M) hPU
   have hLK : ¬ L ≤ D.M ⊓ centralizer (U : Set G) := by

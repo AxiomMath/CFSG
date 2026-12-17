@@ -1,7 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGFactJ4M3KL
-public import Certificates.Certificate725101
+import Certificates.Kernel.J4F2.J4M3Three
+public import Certificates.Data.J4M3.Three
 
 public section
 
@@ -77,7 +78,7 @@ theorem chkY3_facts :
     ∀ i < 12, eqRows (mulRows (a3Rows q3Rows (a3Masks.getD i 0)) (wordRows (locMats ()) (locInvs ()) y3Word))
       (mulRows (mulRows (mulRows (q3Rows[i]?.getD idRows) (eR T₀ (v3Masks.getD i 0)))
         (wordRows (locMats ()) (locInvs ()) y3Word)) (a3Rows q3Rows (a3Masks.getD i 0))) = true := by
-  have h := Certificates.certificate725101
+  have h := CertificateChecks.KernelJ4F2.c725101
   dsimp only [chkY3] at h
   unfold chkY3With at h
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range] at h

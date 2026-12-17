@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A6S13821zc
 public import CFSG.Quasithin.H13.A6S13821zv
 public import CFSG.Quasithin.Vol2.Ch10SecQ6WrS5
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -21,10 +22,6 @@ theorem not_quad_pair : ∀ γ₁ γ₂ : Perm (Fin 5), Perm.sign γ₁ = 1 → 
           Vol2.Ch10.SecD.C10P06.pv γ₁ u + u ∨
         Vol2.Ch10.SecD.C10P06.pv γ₁ (Vol2.Ch10.SecD.C10P06.pv γ₁ u + u) ≠
           Vol2.Ch10.SecD.C10P06.pv γ₁ u + u) := by
-  decide +kernel
-
-theorem exists_three_fix : ∀ p : Fin 5, ∃ σ : Perm (Fin 5), σ p = p ∧ Perm.sign σ = 1 ∧
-    σ ^ 3 = 1 ∧ σ ≠ 1 := by
   decide +kernel
 
 theorem false_of_transv_comm {W : Type*} [CommGroup W] {t α : MulAut W} {w : W}
@@ -108,7 +105,7 @@ theorem exists_V3_not_V1 (hS : S.Hyp138) {H : Subgroup G} (hH : H ∈ S.Hz) :
       rw [← haw] at h1
       exact (secMk_mem_tildeOf_iff hF.V₁_le_Vp).mp h1
     rw [Subgroup.mem_bot, hwa]
-    exact (A6Tv.modMk_eq_one_iff' hIHN haU).mpr (hall _ haV)
+    exact (S153M.modMk_eq_one_iff hIHN haU).mpr (hall _ haV)
   rw [hbot, Subgroup.card_bot] at h4
   norm_num at h4
 
@@ -203,7 +200,7 @@ theorem not_transv_of_comm (hS : S.Hyp138) {H : Subgroup G} (hH : H ∈ S.Hz) {c
   subst hv'
   rw [actH_modMk hV₁ hIHN hIH ⟨c, hcH⟩ haU] at hv
   have h1 := (A6Tv.modMk_conj_eq_iff' hIHN haU _).mp hv
-  exact (A6Tv.modMk_eq_one_iff' hIHN haU).mpr (hfpf _ haU h1)
+  exact (S153M.modMk_eq_one_iff hIHN haU).mpr (hfpf _ haU h1)
 
 theorem mem_QH_of_mem_R (hS : S.Hyp138) {H : Subgroup G} (hH : H ∈ S.Hz) {K : Subgroup G}
     (hK : K ∈ cComp H) (hKn : H ≤ Subgroup.normalizer (K : Set G)) (hHK : H = K ⊔ (S.L1 ⊔ T))
@@ -285,7 +282,7 @@ theorem exists_d_13820a (h1337 : Stmt13_3_7) (hS : S.Hyp138)
       quotPerm hKn e ⟨d, hdH⟩ ≠ 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨σ, hσp, hσs, hσ3, hσ1⟩ := A6S20.exists_three_fix p₀
+  obtain ⟨σ, hσp, hσs, hσ3, hσ1⟩ := exists_three p₀
   obtain ⟨k, hkK, hkσ⟩ := A6L24.exists_lift hKH hKn e (Perm.mem_alternatingGroup.mpr hσs)
   obtain ⟨a, r, hr, hkr⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos (k : G)).ne'
   set d : G := (k : G) ^ 2 ^ a with hd

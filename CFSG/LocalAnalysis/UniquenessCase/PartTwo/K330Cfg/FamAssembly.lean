@@ -14,6 +14,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.FamPSp4Rank
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.FamPSp4Cent
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.FamPSp4Field
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.FamPSp4Torus
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -32,12 +33,9 @@ theorem center_eq_bot_of_sit {J : Type} [Group J] [Finite J] (hs : Sit J) :
     have : a ∈ Subgroup.center J := by rw [h]; trivial
     exact hab ((Subgroup.mem_center_iff.mp this b).symm)
 
-private theorem k330c_two_le_pow {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) : 2 ≤ p ^ f :=
-  le_trans hp.two_le (Nat.le_self_pow (by omega) p)
-
 private theorem k330c_two_le_of_pow {p f k : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (hk : k ^ 7 = p ^ f) :
     2 ≤ k := by
-  have h2 := k330c_two_le_pow hp hf
+  have h2 := triOdd_two_le_pow hp hf
   by_contra hlt
   have : k ≤ 1 := by omega
   have : k ^ 7 ≤ 1 := by simpa using Nat.pow_le_pow_left this 7

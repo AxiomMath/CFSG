@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.NaturalBridgeHeart
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -10,21 +12,6 @@ open CFSG.RankThree.PartTwo CFSG.QuasithinUnique Equiv Equiv.Perm
 open CFSG.HardMathSupport.Cooperstein.AlternatingGeometry
 
 variable {n : ℕ}
-
-private theorem zmod2_add_self (a : ZMod 2) : a + a = 0 := by
-  revert a; decide
-
-private theorem zmod2_eq_add_add (a b : ZMod 2) : a = b + (a + b) := by
-  revert a b; decide
-
-private theorem zmod2_eq_of_add_eq_zero {a b : ZMod 2} (h : a + b = 0) : a = b := by
-  revert a b; decide
-
-private theorem perm_inv_apply_self {α : Type*} (σ : Perm α) (x : α) : σ⁻¹ (σ x) = x :=
-  σ.symm_apply_apply x
-
-private theorem perm_apply_inv_self {α : Type*} (σ : Perm α) (x : α) : σ (σ⁻¹ x) = x :=
-  σ.apply_symm_apply x
 
 @[expose] noncomputable def altHeartCoord (k : Fin n) : altHeart n →+ (Fin n → ZMod 2) :=
   QuotientAddGroup.lift (evenWeightOnes n)
@@ -103,9 +90,9 @@ theorem cocycle_apply_fixed_eq_zero {N : ℕ} (hN : 7 ≤ N) {k j : Fin N}
       simp only [map_mul, Subgroup.coe_mul]
       rw [hd _ (SetLike.coe_mem _) (hfix g k hks) _ (SetLike.coe_mem _) (hfix g' k hks), hfix' g]
       rfl
-  have hsupp : σ.support ⊆ s := by
+  have hsupp : σ.supportFinset ⊆ s := by
     intro i hi
-    rw [Perm.mem_support] at hi
+    rw [Perm.mem_supportFinset_iff] at hi
     simp only [hs, Finset.mem_compl, Finset.mem_insert, Finset.mem_singleton, not_or]
     exact ⟨fun h => hi (by rw [h]; exact hσk), fun h => hi (by rw [h]; exact hσj)⟩
   obtain ⟨g, hg⟩ := (alternatingGroup.mem_range_ofSubtype_iff s ⟨σ, hσ⟩).2 hsupp
@@ -130,9 +117,9 @@ theorem exists_cobound_of_cocycle_stab {N : ℕ} (hN : 7 ≤ N) (k : Fin N)
     have htA : a⁻¹ * b ∈ alternatingGroup (Fin N) := mul_mem (inv_mem ha) hb
     have hak' : a⁻¹ k = k := by rw [Perm.inv_eq_iff_eq, hak]
     have htk : (a⁻¹ * b) k = k := by rw [Perm.mul_apply, hbk, hak']
-    have htj : (a⁻¹ * b) j = j := by rw [Perm.mul_apply, ← hab, perm_inv_apply_self]
+    have htj : (a⁻¹ * b) j = j := by rw [Perm.mul_apply, ← hab, pinv_apply_self]
     have h := hd a ha hak (a⁻¹ * b) htA htk (b j)
-    rw [mul_inv_cancel_left, ← hab, perm_inv_apply_self,
+    rw [mul_inv_cancel_left, ← hab, pinv_apply_self,
       cocycle_apply_fixed_eq_zero hN d hd htA htk htj, add_zero] at h
     rw [← hab]
     exact h
@@ -148,7 +135,7 @@ theorem exists_cobound_of_cocycle_stab {N : ℕ} (hN : 7 ≤ N) (k : Fin N)
   refine ⟨x, fun g hg hgk i => ?_⟩
   have hgk' : g⁻¹ k = k := by rw [Perm.inv_eq_iff_eq, hgk]
   by_cases hik : i = k
-  · rw [hik, hgk', cocycle_apply_fixed_eq_zero hN d hd hg hgk hgk, zmod2_add_self]
+  · rw [hik, hgk', cocycle_apply_fixed_eq_zero hN d hd hg hgk hgk, two_add_self]
   obtain ⟨a, ha, hak, haj⟩ := exists_alt_fix_apply_eq (by omega) hj hik
   have hb : g⁻¹ * a ∈ alternatingGroup (Fin N) := mul_mem (inv_mem hg) ha
   have hbk : (g⁻¹ * a) k = k := by rw [Perm.mul_apply, hak, hgk']
@@ -159,7 +146,7 @@ theorem exists_cobound_of_cocycle_stab {N : ℕ} (hN : 7 ≤ N) (k : Fin N)
   rw [Perm.mul_apply, haj] at h2
   rw [haj] at h1
   rw [h2, h1, h3]
-  exact zmod2_eq_add_add _ _
+  exact zmod2_cancel _ _
 
 theorem altCocycle_eq_zero_of_fix {N : ℕ} (hN : 7 ≤ N) (Δ : Finset (Fin N))
     (hΓ : ∃ k : Fin N, k ∉ Δ) (P : Subgroup (Equiv.Perm (Fin N)))
@@ -182,7 +169,7 @@ theorem altCocycle_eq_zero_of_fix {N : ℕ} (hN : 7 ≤ N) (Δ : Finset (Fin N))
   have hxΔ : ∀ i ∈ Δ, ∀ j ∈ Δ, x i = x j := by
     intro i hi j hj
     obtain ⟨p, hp, rfl⟩ := hPtrans i hi j hj
-    rw [← hxP p hp (p i), perm_inv_apply_self]
+    rw [← hxP p hp (p i), pinv_apply_self]
   apply altHeartCoord_injective k
   rw [map_zero]
   funext i
@@ -193,7 +180,7 @@ theorem altCocycle_eq_zero_of_fix {N : ℕ} (hN : 7 ≤ N) (Δ : Finset (Fin N))
       have h' := hhfix _ hn
       rw [perm_apply_inv_self] at h'
       exact hn (by rw [← h']; exact hiΔ)
-    rw [hxΔ _ hhi i hiΔ, zmod2_add_self]
-  · rw [show h⁻¹ i = i by rw [Perm.inv_eq_iff_eq]; exact (hhfix i hiΔ).symm, zmod2_add_self]
+    rw [hxΔ _ hhi i hiΔ, two_add_self]
+  · rw [show h⁻¹ i = i by rw [Perm.inv_eq_iff_eq]; exact (hhfix i hiΔ).symm, two_add_self]
 
 end CFSG.HardMathSupport.Cooperstein.Coordinator

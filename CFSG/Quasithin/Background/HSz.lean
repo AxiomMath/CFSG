@@ -5,6 +5,8 @@ public import CFSG.LieType.Suzuki.SuzukiOuterCyclic
 public import CFSG.LieType.Ree.SuzukiSplitTorusCentralizers
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySuzukiModule
 public import CFSG.SignalizerFunctorTheorem.NearModels.Suzuki.FieldAut
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Quasithin.Background.HConj
 
 public section
 
@@ -27,9 +29,6 @@ theorem suzukiS_mulVec (u v : K) (x : Fin 4 → K) :
       suzukiN a u v * x 0 + (u ^ (2 ^ (a + 1) + 1) + v) * x 1 + u * x 2 + x 3] := by
   ext i
   fin_cases i <;> simp [suzukiS, mulVec, dotProduct, Fin.sum_univ_four]
-
-theorem suzukiN_one_zero : suzukiN a (1 : K) 0 = 1 := by
-  simp [suzukiN]
 
 theorem hasScalarCommutant
     : HasScalarCommutant (suzukiGroup a K) := by
@@ -123,13 +122,6 @@ theorem hasScalarCommutant
   ext i
   fin_cases i <;> simp [mul_comm]
 
-theorem fieldMap_mul_natAut (σ : K ≃+* K) (γ : suzukiGroup a K) :
-    fieldMap σ * natAut (suzukiGroup a K) γ * (fieldMap σ)⁻¹ =
-      natAut (suzukiGroup a K) (szFieldAut a K σ γ) :=
-  toAddMap_injective fun v => by
-    rw [toAddMap_natAut, coe_szFieldAut]
-    exact toAddMap_fieldMap_conj σ (γ : GL (Fin 4) K) v
-
 theorem fieldMap_mem_natNorm (σ : K ≃+* K) : fieldMap σ ∈ natNorm (suzukiGroup a K) := by
   rw [Subgroup.mem_normalizer_iff]
   intro x
@@ -150,13 +142,6 @@ theorem conjHom_fieldMap (σ : K ≃+* K) :
   rw [natAut_conjHom]
   exact fieldMap_mul_natAut σ γ
 
-theorem isSemilinear_of_smul {g : MulAut (StdMod (Fin 4) K)} {c : K}
-    {A : Matrix (Fin 4) (Fin 4) K} (h : ∀ v, toAddMap g v = c • (A *ᵥ v)) :
-    IsSemilinear g (RingEquiv.refl K) := by
-  intro l v
-  rw [h, h, Matrix.mulVec_smul, smul_comm]
-  rfl
-
 theorem eq_refl_of_szFieldAut_mem_inner {σ : K ≃+* K}
     (h : szFieldAut a K σ ∈ inner (suzukiGroup a K)) : σ = RingEquiv.refl K := by
   obtain ⟨s, hs⟩ := h
@@ -165,7 +150,7 @@ theorem eq_refl_of_szFieldAut_mem_inner {σ : K ≃+* K}
     rw [conjHom_fieldMap]
     exact hs.symm
   obtain ⟨c, hc⟩ := exists_smul_of_conjHom_eq hasScalarCommutant _ s h1
-  exact (isSemilinear_fieldMap σ).unique (isSemilinear_of_smul hc)
+  exact (isSemilinear_fieldMap σ).unique (Vol2.Ch10.SecB.C10KG.isSemilinear_of_smul_sz hc)
 
 variable [Finite K]
 
@@ -213,7 +198,7 @@ theorem exists_smul_of_linear
     group
   have hσsl : IsSemilinear g ((RingEquiv.refl K).trans σ) := by
     rw [hgg]
-    exact (isSemilinear_fieldMap σ).mul (isSemilinear_of_smul hc)
+    exact (isSemilinear_fieldMap σ).mul (Vol2.Ch10.SecB.C10KG.isSemilinear_of_smul_sz hc)
   have hσ1 : (RingEquiv.refl K).trans σ = RingEquiv.refl K := hσsl.unique hlin
   have hσ2 : σ = 1 := by
     ext x
@@ -256,11 +241,11 @@ theorem mem_natImage_of_sq_eq_one
   set S : Matrix (Fin 4) (Fin 4) K :=
     (((s : suzukiGroup a K) : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) with hS
   have hM : (c ^ 2) • (S * S) = 1 := by
-    refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
+    refine Matrix.mulVecLin_injective (LinearMap.ext fun v => ?_)
     have h1 := congrArg (fun y => toAddMap y v) hg2
     simp only [pow_two, toAddMap_mul] at h1
     rw [hc, hc, Matrix.mulVec_smul, smul_smul] at h1
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.smul_mulVec, ← Matrix.mulVec_mulVec,
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.smul_mulVec, ← Matrix.mulVec_mulVec,
       Matrix.one_mulVec, pow_two]
     exact h1
   have hdet : (c ^ 2) ^ 4 = 1 := by
@@ -277,11 +262,11 @@ theorem pRank_le (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
     CFSG.Open.pRank 2 X ≤ 2 * a + 1 := by
   have : Finite (MulAut (StdMod (Fin 4) K)) := MulEquiv.finite_left
   have : Finite (suzukiGroup a K) := finite_suzukiGroup hK
-  obtain ⟨E, hEX, hE, hEc⟩ := exists_isElemAbelian_card_pRank X
+  obtain ⟨E, hEX, hE, hEc⟩ := ComponentClassification.TwoRankTransport.witness X
   have hEI : E ≤ natImage (suzukiGroup a K) := fun x hx =>
     mem_natImage_of_sq_eq_one ha hK (hXN (hEX hx)) (hE.2 x hx)
   have h1 : CFSG.Open.pRank 2 X ≤ CFSG.Open.pRank 2 (natImage (suzukiGroup a K)) :=
-    le_pRank Nat.prime_two hEI hE hEc
+    HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank Nat.prime_two hEI hE hEc
   have h2 : CFSG.Open.pRank 2 (natImage (suzukiGroup a K)) =
       CFSG.Open.twoRank (suzukiGroup a K) := by
     rw [natImage, MonoidHom.range_eq_map, pRank_two_map_of_injective _ (natAut_injective _)]
@@ -295,18 +280,6 @@ theorem rkIdx_fixV_conj {V : Type*} [CommGroup V] [Finite V] (g x : MulAut V) :
     rw [MonoidHom.map_zpowers]
     congr 1
   rw [← h, rkIdx_fixV_map_congrHom]
-
-theorem orderOf_suzukiSElt_zero_one
-    (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    orderOf (suzukiSElt a K 0 1) = 2 := by
-  obtain ⟨hchar, -⟩ := suzuki_frobenius_exponents a K hK
-  apply orderOf_eq_prime
-  · rw [sq, suzukiSElt_mul hK, add_zero, zero_pow (by positivity), zero_mul, add_zero,
-      CharTwo.add_self_eq_zero, suzukiSElt_zero_zero hK]
-  · intro h
-    have := congrArg (fun g : suzukiGroup a K =>
-      ((g : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) 2 0) h
-    simp [coe_suzukiSElt, suzukiS] at this
 
 theorem rkIdx_fixV_suzukiSElt (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     rkIdx (fixV (Subgroup.zpowers (natAut (suzukiGroup a K) (suzukiSElt a K 0 1)))) =
@@ -519,10 +492,10 @@ theorem le_rkIdx_fixV_of_odd
       rw [pow_succ', toAddMap_mul, ih, hc, Matrix.mulVec_smul, smul_smul, Matrix.mulVec_mulVec,
         ← pow_succ', ← pow_succ']
   have hM : c ^ p • S ^ p = 1 := by
-    refine Matrix.toLin'.injective (LinearMap.ext fun v => ?_)
+    refine Matrix.mulVecLin_injective (LinearMap.ext fun v => ?_)
     have h1 := hpow p v
     rw [hyp, toAddMap_one] at h1
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.smul_mulVec, Matrix.one_mulVec]
     exact h1.symm
   have hcp : c ^ p = 1 := by
     have h1 := congrArg Matrix.det hM
@@ -654,7 +627,7 @@ theorem le_rkIdx_fixV_of_odd
     have hmod := card_modEq_fix (V := StdMod (Fin 4) K) hyo
     have hfixeq : Nat.card {v : StdMod (Fin 4) K // y v = v} =
         Nat.card ↥(fixV (Subgroup.zpowers y)) :=
-      Nat.card_congr (Equiv.subtypeEquivRight fun v => mem_fixV_zpowers_iff.symm)
+      Nat.card_congr (Equiv.subtypeEquivRight fun v => mem_fixV_zpowers_iff_apply.symm)
     rw [hfixeq, hWcard, card_stdMod, hK, Fintype.card_fin] at hmod
     have hw0 := eq_zero_of_modEq_of_dvd_sq_add_one hp hp2 hpq2 hW4 hmod
     rw [hw0, pow_zero] at hWcard
@@ -682,7 +655,7 @@ theorem le_betaH (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
     have hxo : orderOf (y : MulAut (StdMod (Fin 4) K)) = p := by
       rw [Subgroup.orderOf_coe, hy]
     have hUx : U ≤ fixV (Subgroup.zpowers (y : MulAut (StdMod (Fin 4) K))) := fun u hu =>
-      mem_fixV_zpowers_iff.mpr (y.2.2 u hu)
+      mem_fixV_zpowers_iff_apply.mpr (y.2.2 u hu)
     have h1 := le_rkIdx_fixV_of_odd ha hK hXN hp2 y.2.1 hxo
     have h2 := rkIdx_anti hUx
     have h3 : (8 * (2 * a + 1) + 2) / 3 ≤ rkIdx U := by omega

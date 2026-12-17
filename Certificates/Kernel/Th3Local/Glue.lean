@@ -27,14 +27,14 @@ theorem ord_reg {r p : ℕ} (hp : p.Prime) (hp64 : p < 64)
     (h : CFSG.KD.Th3Local.ordB r p = true) : orderOf (slpJ a b prog3 r) = p := by
   obtain ⟨-, -, -, hk⟩ := KernelThCent.fwd_mats
   unfold CFSG.KD.Th3Local.ordB at h
-  rw [strictF_eq] at h
+  rw [CFSG.KD.ThCent.L.strictF_eq7] at h
   exact ordPk_spec hk hp hp64 (mat_reg r) h
 
 theorem comm_reg {r q : ℕ} (h : CFSG.KD.Th3Local.commB r q = true) :
     slpJ a b prog3 r * slpJ a b prog3 q = slpJ a b prog3 q * slpJ a b prog3 r := by
   obtain ⟨-, -, -, hk⟩ := KernelThCent.fwd_mats
   unfold CFSG.KD.Th3Local.commB at h
-  rw [strictF_eq, strictF_eq] at h
+  rw [CFSG.KD.ThCent.L.strictF_eq7, CFSG.KD.ThCent.L.strictF_eq7] at h
   exact commPk_spec hk (mat_reg r) (mat_reg q) h
 
 theorem th3_local :

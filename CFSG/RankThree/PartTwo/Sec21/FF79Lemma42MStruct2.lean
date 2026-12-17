@@ -3,6 +3,12 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma42MStruct
 import CFSG.RankThree.PartTwo.Sec21.Item233TablesBasic
 import CFSG.GroupTheory.LocalCores.Layer
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.RankThree.PartTwo.Sec21.FF79Vocab_2
 
 public section
 
@@ -12,45 +18,6 @@ open CFSG CFSG.RankThree.PartTwo.Sec21
 open CFSG.Assembly (InCatalog)
 
 variable {G : Type} [Group G]
-
-theorem m42_closure_conj_mem {S : Set G} {g : G}
-    (hS : ∀ x ∈ S, g * x * g⁻¹ ∈ Subgroup.closure S) :
-    ∀ t ∈ Subgroup.closure S, g * t * g⁻¹ ∈ Subgroup.closure S := by
-  intro t ht
-  induction ht using Subgroup.closure_induction with
-  | mem x hx => exact hS x hx
-  | one => simp
-  | mul x y _ _ hx hy =>
-    have : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-    rw [this]
-    exact Subgroup.mul_mem _ hx hy
-  | inv x _ hx =>
-    have : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-    rw [this]
-    exact Subgroup.inv_mem _ hx
-
-theorem m42_mem_sup_of_comm {A H : Subgroup G} (hc : ∀ a ∈ A, ∀ h ∈ H, a * h = h * a)
-    {g : G} (hg : g ∈ A ⊔ H) : ∃ a ∈ A, ∃ h ∈ H, g = a * h := by
-  let S : Subgroup G :=
-    { carrier := {g | ∃ a ∈ A, ∃ h ∈ H, g = a * h}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, h, hh, rfl⟩ ⟨a', ha', h', hh', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', h * h', H.mul_mem hh hh', ?_⟩
-        have := hc a' ha' h hh
-        calc a * h * (a' * h') = a * (h * a') * h' := by simp only [mul_assoc]
-          _ = a * (a' * h) * h' := by rw [this]
-          _ = a * a' * (h * h') := by simp only [mul_assoc]
-      one_mem' := ⟨1, A.one_mem, 1, H.one_mem, (one_mul 1).symm⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, h, hh, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, h⁻¹, H.inv_mem hh, ?_⟩
-        have : Commute a h := hc a ha h hh
-        rw [mul_inv_rev]
-        exact ((this.inv_inv).symm.eq) }
-  have hle : A ⊔ H ≤ S := by
-    refine sup_le (fun a ha => ⟨a, ha, 1, H.one_mem, (mul_one a).symm⟩)
-      (fun h hh => ⟨1, A.one_mem, h, hh, (one_mul h).symm⟩)
-  exact hle hg
 
 theorem m42_comp_le_Lay {H M : Subgroup G} (hMH : M ≤ H) {C : Subgroup ↥H}
     (hC : CFSG.IsComponent C) (hCM : C.map H.subtype ≤ M) : C.map H.subtype ≤ Lay M := by
@@ -109,8 +76,8 @@ theorem Δ_le_closure3 : Δ ≤ Subgroup.closure {x | x ∈ Δ ∧ orderOf x = 3
   have : IsSimpleGroup ↥Δ := S.Δiso.simple
   set T := Subgroup.closure {x | x ∈ Δ ∧ orderOf x = 3} with hT
   have hconj : ∀ g ∈ Δ, ∀ t ∈ T, g * t * g⁻¹ ∈ T := fun g hg =>
-    m42_closure_conj_mem fun x hx => Subgroup.subset_closure
-      ⟨Δ.mul_mem (Δ.mul_mem hg hx.1) (Δ.inv_mem hg), by rw [m42_orderOf_conj, hx.2]⟩
+    fh7_closure_conj fun x hx => Subgroup.subset_closure
+      ⟨Δ.mul_mem (Δ.mul_mem hg hx.1) (Δ.inv_mem hg), by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hx.2]⟩
   let T' : Subgroup ↥Δ := T.subgroupOf Δ
   have : T'.Normal := ⟨fun n hn g => by
     rw [Subgroup.mem_subgroupOf] at hn ⊢
@@ -150,10 +117,10 @@ theorem Δ_normal (hN : FF79LemmaN) (hQ : FF84.LemmaQ) :
       have := hMn.conj_mem ⟨x, hMH (Subgroup.mem_sup_left hx)⟩
         (Subgroup.mem_subgroupOf.mpr (Subgroup.mem_sup_left hx)) ⟨h, hh⟩
       simpa using Subgroup.mem_subgroupOf.mp this
-    obtain ⟨a, ha, z, hz, hyz⟩ := m42_mem_sup_of_comm (S.comm_Δ_H0 hN) hy
+    obtain ⟨a, ha, z, hz, hyz⟩ := exists_mul_of_mem_sup_of_comm (S.comm_Δ_H0 hN) hy
     have hord : (h * x * h⁻¹) ^ 3 = 1 := by
       have := pow_orderOf_eq_one (h * x * h⁻¹)
-      rwa [m42_orderOf_conj, hox] at this
+      rwa [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hox] at this
     rw [hyz] at hord
     have hcz : Commute a z := S.comm_Δ_H0 hN a ha z hz
     rw [hcz.mul_pow] at hord
@@ -173,25 +140,25 @@ theorem Δ_normal (hN : FF79LemmaN) (hQ : FF84.LemmaQ) :
     rw [hyz]; exact ha
   intro h hh d hd
   have hmem : h * d * h⁻¹ ∈ Subgroup.closure ({x : G | x ∈ Δ ∧ orderOf x = 3} : Set G) :=
-    m42_closure_conj_mem (g := h) (S := {x | x ∈ Δ ∧ orderOf x = 3}) (fun x hx =>
-      Subgroup.subset_closure ⟨key h hh x hx.1 hx.2, by rw [m42_orderOf_conj, hx.2]⟩) d
+    fh7_closure_conj (m := h) (S := {x | x ∈ Δ ∧ orderOf x = 3}) (fun x hx =>
+      Subgroup.subset_closure ⟨key h hh x hx.1 hx.2, by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, hx.2]⟩) d
       (S.Δ_le_closure3 hd)
   exact ((Subgroup.closure_le (k := ({x : G | x ∈ Δ ∧ orderOf x = 3} : Set G)) (K := Δ)).mpr
     (fun x hx => hx.1)) hmem
 
 
 theorem factorization_Δ : (Nat.card Δ).factorization 3 = 1 := by
-  rw [S.Δiso.card]; exact m42_fact_fact60
+  rw [S.Δiso.card]; exact factorization_three_sixty
 
 theorem factorization_Λ : (Nat.card Λ).factorization 3 = 1 := by
-  rw [S.Λiso.card]; exact m42_fact_fact168
+  rw [S.Λiso.card]; exact factorization_168
 
 theorem H_split (hN : FF79LemmaN) (hQ : FF84.LemmaQ) :
     ∀ h ∈ H, ∃ k ∈ Δ, ∃ c ∈ H ⊓ Cen e, h = k * c := by
   intro h hh
   have hx : h * e * h⁻¹ ∈ Δ := S.Δ_normal hN hQ h hh e S.e_Δ
   obtain ⟨k, hk, hke⟩ := m42_conj_exact S.factorization_Δ S.Δiso.inv S.e_Δ hx S.ord_e
-    (by rw [m42_orderOf_conj, S.ord_e])
+    (by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, S.ord_e])
   refine ⟨k, hk, k⁻¹ * h, ⟨H.mul_mem (H.inv_mem (S.Δ_le_H hk)) hh, m42_mem_cen ?_⟩, by group⟩
   have : k⁻¹ * h * e * (k⁻¹ * h)⁻¹ = e := by
     have e1 : k⁻¹ * h * e * (k⁻¹ * h)⁻¹ = k⁻¹ * (h * e * h⁻¹) * k := by group
@@ -292,7 +259,7 @@ theorem Δ_le_cenΛ (hN : FF79LemmaN) (hQ : FF84.LemmaQ) : Δ ≤ CenS Λ :=
 
 theorem H_eq_cen_Lay (hN : FF79LemmaN) (hQ : FF84.LemmaQ) :
     setMul (H ⊓ CenS (Subgroup.closure ({e, f} : Set G))) (Lay H) = H := by
-  have hLayH : Lay H ≤ H := m42_Lay_le H
+  have hLayH : Lay H ≤ H := lay_le H
   ext h
   constructor
   · rintro ⟨c, hc, y, hy, rfl⟩
@@ -301,11 +268,11 @@ theorem H_eq_cen_Lay (hN : FF79LemmaN) (hQ : FF84.LemmaQ) :
     obtain ⟨k₁, hk₁, c₁, hc₁, rfl⟩ := S.H_split hN hQ h hh
     have hfc : c₁ * f * c₁⁻¹ ∈ Λ := S.Λ_normal hN hQ c₁ hc₁.1 f S.f_Λ
     obtain ⟨k₂, hk₂, hk₂f⟩ := m42_conj_exact S.factorization_Λ S.Λiso.inv S.f_Λ hfc S.ord_f
-      (by rw [m42_orderOf_conj, S.ord_f])
-    have hk₂e : k₂ * e = e * k₂ := (m42_cen_comm (S.Λ_le hk₂).2).symm
+      (by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, S.ord_f])
+    have hk₂e : k₂ * e = e * k₂ := (cen_comm (S.Λ_le hk₂).2).symm
     have hc₂H : k₂⁻¹ * c₁ ∈ H := H.mul_mem (H.inv_mem (S.Λ_le_H hk₂)) hc₁.1
     have hc₂e : k₂⁻¹ * c₁ * e = e * (k₂⁻¹ * c₁) := by
-      have hce : c₁ * e = e * c₁ := (m42_cen_comm hc₁.2).symm
+      have hce : c₁ * e = e * c₁ := (cen_comm hc₁.2).symm
       calc k₂⁻¹ * c₁ * e = k₂⁻¹ * (e * c₁) := by rw [mul_assoc, hce]
         _ = (k₂⁻¹ * e) * c₁ := by rw [← mul_assoc]
         _ = (e * k₂⁻¹) * c₁ := by
@@ -329,7 +296,7 @@ theorem H_eq_cen_Lay (hN : FF79LemmaN) (hQ : FF84.LemmaQ) :
     have hLk : k₁ * k₂ ∈ Lay H :=
       (Lay H).mul_mem (S.Δ_le_Lay hN hQ hk₁) (S.Λ_le_Lay hN hQ hk₂)
     refine ⟨c₂, ⟨hc₂H, hc₂P⟩, c₂⁻¹ * (k₁ * k₂) * c₂, ?_, ?_⟩
-    · have := m42_Lay_conj_mem (H.inv_mem hc₂H) hLk
+    · have := lay_conj_mem (H.inv_mem hc₂H) hLk
       simpa using this
     · have : c₂ = k₂⁻¹ * c₁ := hc₂
       calc k₁ * c₁ = k₁ * k₂ * (k₂⁻¹ * c₁) := by group

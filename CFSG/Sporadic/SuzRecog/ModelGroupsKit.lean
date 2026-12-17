@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.SuzRecog.ModelGroupsChecks
 public import CFSG.Certificates.NativeSchreierCard
 public import CFSG.Certificates.NativeSchreierLowerBound
+import CFSG.Certificates.Kernel.Spor.RawTreeDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,58 +16,6 @@ open Subgroup CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem conj_mem_closure {s : Set G} {c : G} (hc : ∀ x ∈ s, c * x * c⁻¹ ∈ closure s) {h : G}
-    (hh : h ∈ closure s) : c * h * c⁻¹ ∈ closure s := by
-  have hle : closure s ≤ (closure s).comap (MulAut.conj c).toMonoidHom :=
-    (closure_le _).2 fun x hx => by simpa [MulAut.conj_apply] using hc x hx
-  simpa [MulAut.conj_apply] using hle hh
-
-theorem mem_normalizer_closure_of_conj {s : Set G} {g : G}
-    (h1 : ∀ x ∈ s, g * x * g⁻¹ ∈ closure s) (h2 : ∀ x ∈ s, g⁻¹ * x * g ∈ closure s) :
-    g ∈ normalizer (closure s : Set G) := by
-  rw [mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => conj_mem_closure h1 hh, fun hh => ?_⟩
-  have := conj_mem_closure (c := g⁻¹) (fun x hx => by simpa using h2 x hx) hh
-  simpa [mul_assoc] using this
-
-theorem eq_of_mem_closure_pair {a b x : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) (hx : x ∈ closure {a, b}) : x = 1 ∨ x = a ∨ x = b ∨ x = a * b := by
-  have haa : ∀ y, a * (a * y) = y := fun y => by rw [← mul_assoc, ha, one_mul]
-  have hba : ∀ y, b * (a * y) = a * (b * y) := fun y => by rw [← mul_assoc, ← hab, mul_assoc]
-  have hba' : b * a = a * b := hab.symm
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  induction hx using closure_induction with
-  | mem x hx =>
-    rcases hx with rfl | rfl
-    · exact Or.inr (Or.inl rfl)
-    · exact Or.inr (Or.inr (Or.inl rfl))
-  | one => exact Or.inl rfl
-  | mul x y _ _ hx hy =>
-    rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl <;>
-      simp [mul_assoc, ha, hb, haa, hba, hba']
-  | inv x _ hx =>
-    rcases hx with rfl | rfl | rfl | rfl <;> simp [hai, hbi, hba']
-
-theorem mul_card_le_of_inv_mul_mem [Finite G] {H K : Subgroup G} (hKH : K ≤ H) {m : ℕ}
-    (a : Fin m → G) (ha : ∀ i, a i ∈ H) (hd : ∀ i j, (a i)⁻¹ * a j ∈ K → i = j) :
-    m * Nat.card K ≤ Nat.card H := by
-  have hK' : Nat.card (K.subgroupOf H) = Nat.card K :=
-    Nat.card_congr (subgroupOfEquivOfLe hKH).toEquiv
-  have hidx := (K.subgroupOf H).card_mul_index
-  let f : Fin m → H ⧸ K.subgroupOf H := fun i => ((⟨a i, ha i⟩ : H) : H ⧸ K.subgroupOf H)
-  have hf : Function.Injective f := by
-    intro i j hij
-    apply hd
-    have := QuotientGroup.eq.1 hij
-    simpa [mem_subgroupOf] using this
-  have hm : m ≤ (K.subgroupOf H).index := by
-    have := Nat.card_le_card_of_injective f hf
-    rwa [Nat.card_eq_fintype_card (α := Fin m), Fintype.card_fin] at this
-  calc m * Nat.card K ≤ (K.subgroupOf H).index * Nat.card K := Nat.mul_le_mul_right _ hm
-    _ = Nat.card H := by rw [← hK', mul_comm, hidx]
 
 theorem card_le_mul_of_cover [Finite G] {H K : Subgroup G} {m : ℕ} (c : Fin m → G)
     (hc : ∀ h ∈ H, ∃ i, (c i)⁻¹ * h ∈ K) : Nat.card H ≤ m * Nat.card K := by
@@ -120,60 +70,12 @@ theorem mem_zpowers_of_orderOf_eq_three {x y : G} (hx : orderOf x = 3) :
     · exact ⟨1, by simp, pow_one _⟩
     · exact ⟨2, by simp, pow_two _⟩
 
-theorem mul_comm_of_conj_eq {c x : G} (h : c * x * c⁻¹ = x) : c * x = x * c := by
-  calc c * x = c * x * c⁻¹ * c := by group
-    _ = x * c := by rw [h]
-
-theorem conj_eq_of_mul_comm {c x : G} (h : c * x = x * c) : c * x * c⁻¹ = x := by
-  rw [h, mul_inv_cancel_right]
-
 end Generic
-
-theorem invCand_eq_foldl (n : ℕ) (t : Array ℕ) :
-    invCand n t = (List.range n).foldl (fun r i => r.set! t[i]! i) (Array.replicate n 0) := by
-  unfold invCand
-  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', List.forIn_pure_yield_eq_foldl,
-    Std.Legacy.Range.size]
-  simp only [Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, bind_pure, List.range_eq_range']
-  rfl
-
-theorem rep_invCand {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : Rep n t g) :
-    Rep n (invCand n t) g⁻¹ := by
-  have key : ∀ k ≤ n, ((List.range k).foldl (fun r i => r.set! t[i]! i)
-      (Array.replicate n 0)).size = n ∧ ∀ i < k, ((List.range k).foldl (fun r i => r.set! t[i]! i)
-      (Array.replicate n 0))[t[i]!]! = i := by
-    intro k
-    induction k with
-    | zero => intro _; simp
-    | succ k ih =>
-      intro hk
-      obtain ⟨hs, hi⟩ := ih (by omega)
-      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-      set r := (List.range k).foldl (fun r i => r.set! t[i]! i) (Array.replicate n 0)
-      have htk : t[k]! < n := ht.lt (by omega)
-      refine ⟨by rw [Array.size_set!, hs], fun i hik => ?_⟩
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hik with hlt | rfl
-      · have hne : t[i]! ≠ t[k]! := by
-          intro e
-          rw [ht.apply (by omega : i < n), ht.apply (by omega : k < n)] at e
-          have := g.injective (Fin.ext e)
-          simp at this
-          omega
-        rw [Array.getElem!_set!_ne _ _ _ _ (Ne.symm hne)]
-        exact hi i hlt
-      · rw [Array.getElem!_set!_self _ _ _ (by rw [hs]; exact htk)]
-  intro x
-  obtain ⟨hs, hi⟩ := key n le_rfl
-  rw [invCand_eq_foldl]
-  have e : t[(g⁻¹ x : Fin n).val]! = x.val := by
-    rw [ht.apply (g⁻¹ x).2]
-    simp
-  rw [← e, hi _ (g⁻¹ x).2]
 
 theorem rep_conjA {g a : Array ℕ} {G A : Equiv.Perm (Fin 1782)} (hg : Rep 1782 g G)
     (ha : Rep 1782 a A) : Rep 1782 (conjA g a) (G * A * G⁻¹) := by
   rw [mul_assoc]
-  exact rep_compA hg (rep_compA ha (rep_invCand hg))
+  exact rep_compA hg (rep_compA ha (KS.Raw.rep_invCand hg))
 
 theorem commA_iff {g h : Array ℕ} {G H : Equiv.Perm (Fin 1782)} (hg : Rep 1782 g G)
     (hh : Rep 1782 h H) : commA g h = true ↔ G * H = H * G :=
@@ -193,15 +95,6 @@ theorem getElem!_ofFn_arr {m : ℕ} (f : Fin m → Array ℕ) {i : ℕ} (hi : i 
     (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
   rw [getElem!_pos (Array.ofFn f) i (by simpa using hi), Array.getElem_ofFn]
 
-theorem range_five {α : Type*} (a b c d e : α) : Set.range ![a, b, c, d, e] = {a, b, c, d, e} := by
-  ext x
-  simp only [Set.mem_range, Set.mem_insert_iff, Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨i, rfl⟩
-    fin_cases i <;> simp
-  · rintro (rfl | rfl | rfl | rfl | rfl)
-    exacts [⟨0, rfl⟩, ⟨1, rfl⟩, ⟨2, rfl⟩, ⟨3, rfl⟩, ⟨4, rfl⟩]
-
 theorem range_four {α : Type*} (a b c d : α) : Set.range ![a, b, c, d] = {a, b, c, d} := by
   ext x
   simp only [Set.mem_range, Set.mem_insert_iff, Set.mem_singleton_iff]
@@ -210,24 +103,6 @@ theorem range_four {α : Type*} (a b c d : α) : Set.range ![a, b, c, d] = {a, b
     fin_cases i <;> simp
   · rintro (rfl | rfl | rfl | rfl)
     exacts [⟨0, rfl⟩, ⟨1, rfl⟩, ⟨2, rfl⟩, ⟨3, rfl⟩]
-
-theorem range_three {α : Type*} (a b c : α) : Set.range ![a, b, c] = {a, b, c} := by
-  ext x
-  simp only [Set.mem_range, Set.mem_insert_iff, Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨i, rfl⟩
-    fin_cases i <;> simp
-  · rintro (rfl | rfl | rfl)
-    exacts [⟨0, rfl⟩, ⟨1, rfl⟩, ⟨2, rfl⟩]
-
-theorem range_two {α : Type*} (a b : α) : Set.range ![a, b] = {a, b} := by
-  ext x
-  simp only [Set.mem_range, Set.mem_insert_iff, Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨i, rfl⟩
-    fin_cases i <;> simp
-  · rintro (rfl | rfl)
-    exacts [⟨0, rfl⟩, ⟨1, rfl⟩]
 
 theorem le_card_closure_of_chainLowOK {S : Array (Array ℕ)} {k : ℕ} {base : List ℕ}
     {W : Array (List ℤ)} {orbits : List ℕ} (hk : k ≤ S.size) (hb : base.Nodup)

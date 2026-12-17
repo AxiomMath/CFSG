@@ -48,7 +48,7 @@ theorem eq_conjAut_mul_fieldAut_of_presPts [Finite K] {α : MulAut (StatedProj (
   carrier := {α | PresPts α}
   one_mem' := presPts_one
   mul_mem' := fun ha hb => presPts_mul ha hb
-  inv_mem' := fun hx => inv_mem_of_mul_closed
+  inv_mem' := fun hx => RankThree.PartTwo.Sec4.Res6L364.inv_mem_of_closed
     (S := {α : MulAut (StatedProj (StatedSp 2 K)) | PresPts α}) presPts_one
     (fun _ _ ha hb => presPts_mul ha hb) hx
 
@@ -126,7 +126,7 @@ theorem card_outer_PSp44_dvd [Finite K] (hK : Nat.card K = 2 ^ 2) :
 theorem card_mulAut_dvd_of_psp44 {Y : Type} [Group Y] [Finite Y] (h : IsPSp4 2 2 Y) :
     Nat.card (MulAut Y) ∣ 12 * Nat.card Y := by
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := h
-  refine card_mulAut_dvd_of_outer ?_
+  refine RankThree.PartTwo.Sec14.Ronan148K.card_mulAut_dvd_of_outer_dvd ?_
   rw [Nat.card_congr (equivalence e).toEquiv]
   exact card_outer_PSp44_dvd hK
 

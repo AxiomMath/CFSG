@@ -60,7 +60,7 @@ theorem pComp_of_simpleSectionAt {A : Type} [Group A] [Finite A] {p : ℕ} (hp :
   ·
     refine le_antisymm ((CFSG.SectionRank.pRank_mono hp.one_lt hKL).trans hrk) ?_
     exact CFSG.SectionRank.le_pRank hp.one_lt (Subgroup.zpowers_le.mpr hzK)
-      (CFSG.Open.isElemAbelian_zpowers hz3) (by rw [Nat.card_zpowers, hz, pow_one])
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hz3) (by rw [Nat.card_zpowers, hz, pow_one])
   ·
     refine lt_of_le_of_ne inf_le_left fun h => hDne ?_
     exact (sup_eq_right.mpr (inf_eq_left.mp h)).symm.trans hKD

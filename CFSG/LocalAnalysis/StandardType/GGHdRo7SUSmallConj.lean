@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7SUSmallDefs
 import CFSG.LocalAnalysis.StandardType.GGHdRo7SUSmallBridge
 import CFSG.LocalAnalysis.StandardType.GGHdRo7SUSmallModelsAPerm
+import CFSG.Shared.Certificates.Data.SUSmallBase
 
 public section
 
@@ -108,7 +109,7 @@ private lemma hdRo7SmConjAux_cx7_perm (g : SMGL 7) (hg : SMIsPerm g) :
   have hτ : ∀ v, hdRo7SmConjAux_cx7.symm v = hdRo7SmConjAux_cx7 v := fun v =>
     hdRo7SmConjAux_cx7.injective (by rw [LinearEquiv.apply_symm_apply, hdRo7SmConjAux_cx7_invol])
   ext v i
-  rw [ggLinConj_apply, hτ]
+  rw [ggQ2xT_apply, hτ]
   have hgcx : g (hdRo7SmConjAux_cx7 v) = g v + (∑ j, v j) • smOnes 7 := by
     rw [hdRo7SmConjAux_cx7_apply, map_add, map_smul, hdRo7SmConjAux_perm_ones hg]
   rw [hgcx, hdRo7SmConjAux_cx7_apply]
@@ -123,7 +124,7 @@ private lemma hdRo7SmConjAux_cx8_perm (g : SMGL 8) (hg : SMIsPerm g) :
   have hτ : ∀ v, hdRo7SmConjAux_cx8.symm v = hdRo7SmConjAux_cx8 v := fun v =>
     hdRo7SmConjAux_cx8.injective (by rw [LinearEquiv.apply_symm_apply, hdRo7SmConjAux_cx8_invol])
   ext v i
-  rw [ggLinConj_apply, hτ]
+  rw [ggQ2xT_apply, hτ]
   have hgcx : g (hdRo7SmConjAux_cx8 v) = g v - (∑ j, v j) • smOnes 8 := by
     rw [hdRo7SmConjAux_cx8_apply, map_sub, map_smul, hdRo7SmConjAux_perm_ones hg]
   rw [hgcx, hdRo7SmConjAux_cx8_apply]
@@ -162,13 +163,13 @@ private lemma hdRo7SmConjAux_transport {m : ℕ} (τ : SMGL m)
     rw [h2, ← hdRo7SmAAux_smDual_apply]
     exact h.1
   · intro v
-    rw [ggLinConj_apply, hτ, h.2 (τ v), map_sub, map_smul, hinv, hdRo7SmAAux_smDual_apply,
+    rw [ggQ2xT_apply, hτ, h.2 (τ v), map_sub, map_smul, hinv, hdRo7SmAAux_smDual_apply,
       hsymm w v, hdRo7SmAAux_smDual_apply]
 private lemma hdRo7SmConjAux_conj_mem {m : ℕ} {H : Subgroup (SMGL m)} {a b : SMGL m}
     (ha : a ∈ H) (hb : b ∈ H) : ggLinConj b a ∈ H := by
   have heq : ggLinConj b a = b * a * b⁻¹ := by
     ext v
-    simp [ggLinConj_apply]
+    simp [ggQ2xT_apply]
   rw [heq]
   exact H.mul_mem (H.mul_mem hb ha) (H.inv_mem hb)
 private lemma hdRo7SmConjAux_conj_permLin {m : ℕ} (π : Equiv.Perm (Fin m))
@@ -181,7 +182,7 @@ private lemma hdRo7SmConjAux_conj_permLin {m : ℕ} (π : Equiv.Perm (Fin m))
     rw [Equiv.sum_comp π (fun j => w j * u j)]
     simpa [smDot, hdRo7SmAAux_smDual_apply] using h.1
   · intro v
-    rw [ggLinConj_apply, h.2 ((hdRo7SmAAux_permLin m π.symm).symm v), map_sub, map_smul,
+    rw [ggQ2xT_apply, h.2 ((hdRo7SmAAux_permLin m π.symm).symm v), map_sub, map_smul,
       LinearEquiv.apply_symm_apply]
     have hgu : hdRo7SmAAux_permLin m π.symm u = fun i => u (π i) := by
       ext i; simp [hdRo7SmAAux_permLin_apply]
@@ -292,7 +293,7 @@ private theorem hdRo7SmConjAux_smGroup_map_eq {m : ℕ} (τ : SMGL m)
     apply LinearEquiv.ext
     intro v
     change ggLinConj τ (ggLinConj τ g) v = g v
-    rw [ggLinConj_apply, ggLinConj_apply]
+    rw [ggQ2xT_apply, ggQ2xT_apply]
     simp only [hτ, hinv]
   calc smGroup m Y = ((smGroup m Y).map (ggLinConj τ).toMonoidHom).map
         (ggLinConj τ).toMonoidHom := by rw [Subgroup.map_map, hcomp, Subgroup.map_id]

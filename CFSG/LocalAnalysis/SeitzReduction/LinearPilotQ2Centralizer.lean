@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotInvolutionCentralizerOTwo
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotFusionNotTransvectionCore
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -199,11 +200,11 @@ theorem le_radicalP_of_isPGroup' [Finite K] [CharP K 2] (hk : k ≠ 2 ∨ 4 ≤ 
     rw [Matrix.SpecialLinearGroup.coe_pow, hd, ← map_pow, scalar_apply, diagonal_apply_eq] at h1
     have h2 : ((x ^ 2 ^ e : P.core K) : SpecialLinearGroup (Fin n) K) (P.u a) (P.u a) = c := by
       rw [Subgroup.coe_pow, hc, scalar_apply, diagonal_apply_eq]
-    refine eq_of_pow_two_pow_eq (e := e) ?_
+    refine eq_of_pow_two_pow_eq_of_charTwo (e := e) ?_
     rw [← hcs, ← h2]
     exact h1.symm
   have hsn : s ^ n = 1 := by
-    refine eq_of_pow_two_pow_eq (e := e) ?_
+    refine eq_of_pow_two_pow_eq_of_charTwo (e := e) ?_
     rw [← pow_mul, mul_comm, pow_mul, ← hcs, one_pow, ← Units.val_pow_eq_pow_val, hcn,
       Units.val_one]
   have hn0 : n ≠ 0 := by
@@ -370,22 +371,6 @@ theorem eq_of_isInvolutionClass [CharP K 2] {k' : ℕ} (h : IsInvolutionClass k'
 
 end InvPlacement
 
-private theorem centralizer_conj_eq_map {X : Type*} [Group X] (c y : X) :
-    Subgroup.centralizer ({c * y * c⁻¹} : Set X) =
-      (Subgroup.centralizer ({y} : Set X)).map (MulAut.conj c).toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff, MulAut.conj_symm_apply]
-  constructor
-  · intro h
-    calc c⁻¹ * x * c * y = c⁻¹ * (x * (c * y * c⁻¹)) * c := by group
-      _ = c⁻¹ * ((c * y * c⁻¹) * x) * c := by rw [h]
-      _ = y * (c⁻¹ * x * c) := by group
-  · intro h
-    calc x * (c * y * c⁻¹) = c * ((c⁻¹ * x * c) * y) * c⁻¹ := by group
-      _ = c * (y * (c⁻¹ * x * c)) * c⁻¹ := by rw [h]
-      _ = c * y * c⁻¹ * x := by group
-
 theorem centralizer_transvection_perfect_two [Finite K] [CharP K 2] {n : ℕ} (hK : Nat.card K = 2)
     (hn : 5 ≤ n) {y : LinearFlag.projectiveSL n K} (hy : IsInvolutionClass 1 y) :
     ⁅Subgroup.centralizer ({y} : Set (LinearFlag.projectiveSL n K)),
@@ -407,7 +392,7 @@ theorem centralizer_transvection_perfect_two [Finite K] [CharP K 2] {n : ℕ} (h
   have hΛ := P.perfectCore_centralizer_elt_two hK hn
   rw [P.leviOneP_eq_bot_of_rank_one, bot_sup_eq] at hdisj hMN
   refine ⟨?_, P, c, hc, by rw [P.card_free], hQ, hC, hdisj, hMN, fun T hT h1 h2 => ?_⟩
-  · have hmap := centralizer_conj_eq_map c y
+  · have hmap := Assembly.Dichotomy.centralizer_conj_eq c y
     rw [hc] at hmap
     apply Subgroup.map_injective (f := (MulAut.conj c).toMonoidHom) (MulAut.conj c).injective
     rw [Subgroup.map_commutator, ← hmap]

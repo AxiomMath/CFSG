@@ -2,16 +2,14 @@ module
 
 public import CFSG.Sporadic.Fi23.Simple
 public import CFSG.Sporadic.Bridge.Common
-public import CFSG.Sporadic.Presentation.Fi23
 public import Certificates.Data.CFSGNative.Bridge.Fi23GPL
 public meta import Certificates.Data.CFSGNative.Bridge.Fi23GPL
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 public import Certificates.Certificate9111
 public import Certificates.Certificate9206
-public import Certificates.Certificate1012
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 public import CFSG.Sporadic.Th.F2Spec
-public import Certificates.Certificate9206Base
+import CFSG.Shared.Mathlib.Algebra.Order.Group.Nat
 
 public section
 
@@ -40,49 +38,6 @@ theorem letters_ok :
     ∀ w ∈ surjWords, ∀ z ∈ w, z ≠ 0 ∧ z.natAbs ≤ 10 :=
   Certificates.certificate9206.2.2.1
 
-private theorem invT_eq_foldl (n : ℕ) (P : Table) :
-    invT n P = (List.range' 0 n).foldl
-      (fun r i => r.setIfInBounds (P[i]!).toNat (UInt32.ofNat i)) (Array.replicate n 0) := by
-  unfold invT
-  simp [Id.run]
-  rfl
-
-private theorem invT_foldl_spec {n : ℕ} (P : Table) (hlt : ∀ i < n, (P[i]!).toNat < n)
-    (hinj : ∀ i < n, ∀ i' < n, (P[i]!).toNat = (P[i']!).toNat → i = i') :
-    ∀ m ≤ n, ((List.range' 0 m).foldl
-        (fun r i => r.setIfInBounds (P[i]!).toNat (UInt32.ofNat i)) (Array.replicate n 0)).size = n ∧
-      ∀ i < m, ((List.range' 0 m).foldl
-        (fun r i => r.setIfInBounds (P[i]!).toNat (UInt32.ofNat i))
-          (Array.replicate n 0))[(P[i]!).toNat]! = UInt32.ofNat i := by
-  intro m
-  induction m with
-  | zero => intro _; simp
-  | succ m ih =>
-    intro hm
-    obtain ⟨hs, hi⟩ := ih (by omega)
-    rw [List.range'_concat, List.foldl_append, List.foldl_cons, List.foldl_nil]
-    simp only [zero_add, one_mul]
-    set r := (List.range' 0 m).foldl (fun r i => r.setIfInBounds (P[i]!).toNat (UInt32.ofNat i))
-      (Array.replicate n 0) with hr
-    refine ⟨by rw [Array.size_setIfInBounds, hs], fun i hi' => ?_⟩
-    have hmn : m < n := by omega
-    have hPm := hlt m hmn
-    have hbound : (P[m]!).toNat < (r.setIfInBounds (P[m]!).toNat (UInt32.ofNat m)).size := by
-      rw [Array.size_setIfInBounds, hs]; exact hPm
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hi' with hlt' | heq
-    · have hne : (P[m]!).toNat ≠ (P[i]!).toNat := fun h' => by
-        have := hinj m hmn i (by omega) h'
-        omega
-      have hbi : (P[i]!).toNat < r.size := by rw [hs]; exact hlt i (by omega)
-      have hbi' : (P[i]!).toNat < (r.setIfInBounds (P[m]!).toNat (UInt32.ofNat m)).size := by
-        rw [Array.size_setIfInBounds]; exact hbi
-      rw [getElem!_pos (r.setIfInBounds (P[m]!).toNat (UInt32.ofNat m)) (P[i]!).toNat hbi',
-        Array.getElem_setIfInBounds_ne hbi hne, ← getElem!_pos r (P[i]!).toNat hbi]
-      exact hi i hlt'
-    · subst heq
-      rw [getElem!_pos (r.setIfInBounds (P[i]!).toNat (UInt32.ofNat i)) (P[i]!).toNat hbound,
-        Array.getElem_setIfInBounds_self]
-
 theorem rep_invT {T : Table} {g : J} (hT : Rep 31671 T g) :
     Rep 31671 (invT 31671 T) g⁻¹ := by
   have hlt : ∀ i < 31671, (T[i]!).toNat < 31671 := by
@@ -100,10 +55,10 @@ theorem rep_invT {T : Table} {g : J} (hT : Rep 31671 T g) :
     have := congrArg (idx 31671 g⁻¹) h
     rwa [idx_inv_idx, idx_inv_idx] at this
   refine Rep.inv_of_invOK hT ?_
-  rw [invOK, allIn_eq_true]
+  rw [invOK, KS.PK.mth_allIn_iff]
   intro i _ hi
   have h := (invT_foldl_spec T hlt hinj 31671 le_rfl).2 i hi
-  rw [← invT_eq_foldl] at h
+  rw [← KC.Misc.RuBase.invT_eq_foldl] at h
   rw [beq_iff_eq]
   unfold ap
   rw [h, UInt32.toNat_ofNat', Nat.mod_eq_of_lt (hi.trans (by norm_num))]
@@ -163,7 +118,7 @@ theorem eq_one_of_tupleEq {g : J} {X : Table} (hX : Rep 31671 X g)
   apply sep
   intro t ht
   simp only [tupleEq, Bool.and_eq_true, beq_iff_eq] at h
-  have := (allIn_eq_true.1 h.2) t (Nat.zero_le _) ht
+  have := (KS.PK.mth_allIn_iff.1 h.2) t (Nat.zero_le _) ht
   simp only [beq_iff_eq] at this
   rw [apT_get _ _ ht, hX _ (chainQ_lt ht)] at this
   exact this
@@ -175,7 +130,7 @@ theorem eq_of_tupleEq
     apply sep
     intro t ht
     simp only [tupleEq, Bool.and_eq_true, beq_iff_eq, apT_size] at e
-    have := (allIn_eq_true.1 e.2) t (Nat.zero_le _) ht
+    have := (KS.PK.mth_allIn_iff.1 e.2) t (Nat.zero_le _) ht
     simp only [beq_iff_eq] at this
     rw [apT_get _ _ ht, apT_get _ _ ht, hX _ (chainQ_lt ht), hY _ (chainQ_lt ht)] at this
     rw [idx_mul, this, idx_inv_idx]
@@ -189,16 +144,13 @@ theorem relatorLetters_eq : Sporadic.fi23Presentation.relatorLetters = rels := b
   rw [Sporadic.fi23Presentation_relatorLetters]
   rfl
 
-theorem generatorCount_eq : Sporadic.fi23Presentation.generatorCount = 10 :=
-  Sporadic.fi23Presentation_generatorCount
-
 theorem letters_lt {v : List (ℕ × Bool)} (hv : v ∈ Sporadic.fi23Presentation.relatorLetters) :
     ∀ l ∈ v, l.1 < 10 := by
   rw [GroupPresentation.relatorLetters_def, List.mem_map] at hv
   obtain ⟨w, -, rfl⟩ := hv
   intro l hl
   obtain ⟨x, -, rfl⟩ := List.mem_map.1 hl
-  exact x.1.isLt.trans_eq generatorCount_eq
+  exact x.1.isLt.trans_eq TauCeti.Sporadic.fi23Presentation_generatorCount
 
 theorem mat_inv (g : J) : mat g⁻¹ = (mat g)⁻¹ := by
   change (((g : GL (Fin 253) (ZMod 3))⁻¹ : GL (Fin 253) (ZMod 3)) : Matrix (Fin 253) (Fin 253) (ZMod 3)) = _
@@ -255,8 +207,8 @@ theorem toJ_presLetter
     toJ (presLetter z) = imgG z := by
   unfold presLetter imgG toJ
   split_ifs with h
-  · exact presHom_presGen _ _ _ (by rw [generatorCount_eq]; omega)
-  · rw [map_inv, presHom_presGen _ _ _ (by rw [generatorCount_eq]; omega)]
+  · exact presHom_presGen _ _ _ (by rw [TauCeti.Sporadic.fi23Presentation_generatorCount]; omega)
+  · rw [map_inv, presHom_presGen _ _ _ (by rw [TauCeti.Sporadic.fi23Presentation_generatorCount]; omega)]
 
 theorem wordG_imgG_mem
     {w : List ℤ} (hw : ∀ z ∈ w, z.natAbs ≤ 10) :
@@ -343,7 +295,7 @@ theorem nonempty_mulEquiv_of_card_le
 
 theorem nonempty_mulEquiv :
     Nonempty (Blueprint.NativeSporadic.Fi23 ≃* SporadicName.Fi23.Group) :=
-  nonempty_mulEquiv_of_card_le Presentation.Fi23.finite_card_le.1
-    Presentation.Fi23.finite_card_le.2
+  nonempty_mulEquiv_of_card_le Certificates.certificate9111.1
+    Certificates.certificate9111.2
 
 end CFSG.Sporadic.Bridge.Fi23

@@ -93,7 +93,7 @@ theorem exists_blockAction_selfDual_POmegaMinus (n : ℕ) {F : Type} [Field F] [
     exact h
   have hdegK : Module.finrank F K = 2 * l := hπdeg.trans hl
   have hτeq : ∀ x : K, τ x = x ^ (2 ^ (l * f)) :=
-    fepome_selfDual_tau_eq_frobenius f hc l hl2 hdegK τ hτF hτ2 hτne
+    ClassicalPosition.fepome_selfDual_tau_eq_frobenius f hc l hl2 hdegK τ hτF hτ2 hτne
   obtain ⟨H, hHsymm, hHnd, hHtr, hHinv⟩ :=
     fepome_selfDual_blockGroup_descentHermitianForm n hirr hn f hc S hSU hS hodd hε hJε he heε
       rfl hdeg l hl hl2 K π' hπsurj hπker hπdeg τ hτcompat hτ2 hτne

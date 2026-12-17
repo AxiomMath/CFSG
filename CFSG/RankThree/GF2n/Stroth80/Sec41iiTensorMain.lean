@@ -10,6 +10,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec43
 public import CFSG.RankThree.GF2n.Stroth80.Sec45Cases
 public import CFSG.RankThree.GF2n.Stroth80.Sec42
 public import CFSG.RankThree.GF2n.Stroth80.ClassicalQuasisimple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -33,7 +34,7 @@ theorem stroth41iiTensor_of_pieces (h34 : Stroth34Statement) (h310 : Stroth310St
   have hX₂c : IsComponent X₂ := isComponent_of_normal_normal hNorm h₂.1 h₂.2.1 h₂.2.2
   have hne : X₁ ≠ X₂ := by
     intro h
-    apply ne_bot_of_isComponent hX₁c
+    apply PartTwo.Sec21.FF79.e34_comp_ne_bot hX₁c
     have := hXY
     rw [← h, inf_idem] at this
     exact this
@@ -52,10 +53,10 @@ theorem stroth41iiTensor_of_pieces (h34 : Stroth34Statement) (h310 : Stroth310St
   have hR₁ : X₁ ≤ bar M Q (Rt M (LB M Q B) (τ : G)) :=
     hc.component_le_bar_Rt h34 hw hn hno hgen hcs hX₁c hτLB fun x hx => hcomm x hx _ hτ₂
   have hn₂ : ∀ r ∈ bar M Q (Rt M (LB M Q B) (t : G)), ∀ x ∈ X₂, r * x * r⁻¹ ∈ X₂ :=
-    fun r hr x hx => conj_mem_of_subgroupOf_normal h₂.1 h₂.2.1
+    fun r hr x hx => conj_mem_of_normal h₂.1 h₂.2.1
       (Ctx.bar_Rt_le_bar_Lgen (t : G) hr) hx
   have hn₁ : ∀ r ∈ bar M Q (Rt M (LB M Q B) (τ : G)), ∀ x ∈ X₁, r * x * r⁻¹ ∈ X₁ :=
-    fun r hr x hx => conj_mem_of_subgroupOf_normal h₁.1 h₁.2.1
+    fun r hr x hx => conj_mem_of_normal h₁.1 h₁.2.1
       (Ctx.bar_Rt_le_bar_Lgen (τ : G) hr) hx
   have hXN₂ : X₂ ⊓ bar M Q (hc.CN (t : G)) = ⊥ :=
     hc.component_inf_CN_eq_bot h34 hw hn hno hgen hcs htLB hX₂c hR₂

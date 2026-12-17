@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.QuasiAut
 public import CFSG.LocalAnalysis.GLTheoremB.A7Centralizer
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma99Tools
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -224,9 +225,9 @@ theorem FL_image_eq_Alt7 {b : H} (hb : b ^ 3 = 1)
       show F ⟨x, hCN hx⟩ = a
       rw [hFx, hz]
   have hsnK : IsSubnormal ((K.subgroupOf C).map g) g.range := by
-    have h1 := isSubnormal_comap' C.subtype hsn
+    have h1 := IsSubnormal.comap C.subtype hsn
     rw [show C.comap C.subtype = ⊤ from Subgroup.subgroupOf_self C] at h1
-    have h2 := isSubnormal_map' g h1
+    have h2 := IsSubnormal.map g h1
     rwa [← MonoidHom.range_eq_map] at h2
   have himg : (K.subgroupOf C).map g = FK := by
     ext z
@@ -237,7 +238,7 @@ theorem FL_image_eq_Alt7 {b : H} (hb : b ^ 3 = 1)
       exact ⟨⟨(k : H), hKC ((Subgroup.mem_subgroupOf).1 hk)⟩,
         (Subgroup.mem_subgroupOf).2 ((Subgroup.mem_subgroupOf).1 hk), rfl⟩
   rw [himg, hrange] at hsnK
-  rcases eq_bot_or_eq_of_isSubnormal_of_simple S7.isSimple_Alt7 hsnK with h | h
+  rcases eq_bot_or_eq_of_isSubnormal_of_simple alt7_simple hsnK with h | h
   · exact absurd h hFKne
   · exact h
 
@@ -284,7 +285,7 @@ theorem exists_equiv_alt7 {b : H} (hb : b ^ 3 = 1)
         exact a.2
       obtain ⟨j, hj⟩ := this
       exact ⟨j, Subtype.ext hj⟩
-    have : IsSimpleGroup ↥S7.Alt7 := S7.isSimple_Alt7
+    have : IsSimpleGroup ↥S7.Alt7 := alt7_simple
     have hOker : O ≤ f'.ker := by
       have hnorm : (O.map f').Normal := Subgroup.Normal.map inferInstance f' hsurj
       have h2 : IsPGroup 2 ↥(O.map f') := hO2.map f'
@@ -292,7 +293,7 @@ theorem exists_equiv_alt7 {b : H} (hb : b ^ 3 = 1)
       · exact (Subgroup.map_eq_bot_iff O).1 h
       · exfalso
         rw [h] at h2
-        exact S7.not_isPGroup_two_Alt7 (h2.of_equiv Subgroup.topEquiv)
+        exact alt7_not_pgroup (h2.of_equiv Subgroup.topEquiv)
     set f'' : J ⧸ O →* ↥S7.Alt7 := QuotientGroup.lift O f' hOker with hf''
     have hsurj' : Function.Surjective f'' := by
       intro a
@@ -306,7 +307,7 @@ theorem exists_equiv_alt7 {b : H} (hb : b ^ 3 = 1)
         rw [alternatingGroup.center_eq_bot
           (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num), Subgroup.mem_bot] at h1
         exact h1
-      · rcases normal_le_center_or_eq_top' hq f''.ker with h | h
+      · rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq f''.ker with h | h
         · exact h
         · exfalso
           have h1 : (1 : ↥S7.Alt7) ≠ (⟨(Equiv.swap 0 1) * Equiv.swap 1 2, by

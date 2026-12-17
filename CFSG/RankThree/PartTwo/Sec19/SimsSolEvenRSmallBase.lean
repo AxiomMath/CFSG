@@ -6,6 +6,8 @@ public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenW
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenPi
 import CFSG.CGT.PushingUpLit.SolKNA.PairLemma
 public import CFSG.CGT.PushingUpLit.SolK.RSmallI
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -52,7 +54,7 @@ theorem comm_R_conj (hR : Rc X ≠ ⊥) {g : G} (hTM : conjSubgroup g (Rc X) ≤
   have hBN : conjSubgroup g (Rc X) ≤ Subgroup.normalizer ((Rc X : Subgroup G) : Set G) := by
     rw [S.normalizer_R hR]
     exact hTM
-  exact CFSG.CGT.PushingUpLit.SolKNA.commute_of_le_normalizer (isPGroup_pCoreOf' _) S.isTI_R
+  exact CFSG.CGT.PushingUpLit.SolKNA.commute_of_le_normalizer (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf _) S.isTI_R
     hne hB1 hBN r hr τ hτ
 
 theorem conj_mem_of_comm {g t c : G} (ht : t ∈ conjSubgroup g (Rc X)) (ht1 : t ≠ 1)
@@ -82,10 +84,10 @@ omit [Finite G] in
 theorem two_pow_of_mem_conj {g τ : G} (hτ : τ ∈ conjSubgroup g (Rc X)) :
     ∃ j : ℕ, τ ^ (2 ^ j) = 1 := by
   have h0 : g⁻¹ * τ * g ∈ Rc X := mem_conjSubgroup.1 hτ
-  obtain ⟨j, hj⟩ := isPGroup_pCoreOf' (Subgroup.centralizer (X : Set G)) ⟨_, h0⟩
+  obtain ⟨j, hj⟩ := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf (Subgroup.centralizer (X : Set G)) ⟨_, h0⟩
   refine ⟨j, ?_⟩
   have h1 : (g⁻¹ * τ * g) ^ (2 ^ j) = 1 := by simpa using congrArg Subtype.val hj
-  rw [inv_conj_pow] at h1
+  rw [Wreathed.BrauerWong.inv_conj_pow] at h1
   have : τ ^ (2 ^ j) = g * (g⁻¹ * τ ^ (2 ^ j) * g) * g⁻¹ := by group
   rw [this, h1]
   group
@@ -233,12 +235,12 @@ theorem mem_Q_of_pi_eq (D : C.PiData)
     refine ⟨fun hy => pCoreOf_normalized M (C.K_le k.2) hy, fun hy => ?_⟩
     have := pCoreOf_normalized M (M.inv_mem (C.K_le k.2)) hy
     simpa [mul_assoc] using this
-  have hP2 := hk2'.to_sup_of_normal_right' (isPGroup_pCoreOf' M) hkN
+  have hP2 := hk2'.to_sup_of_normal_right' (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M) hkN
   have hkq : (k : G) * q⁻¹ ∈ Subgroup.zpowers (k : G) ⊔ CFSG.Open.pCoreOf 2 M :=
     Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.mem_zpowers _))
       (Subgroup.mem_sup_right ((CFSG.Open.pCoreOf 2 M).inv_mem hq))
   have hR := hRsyl ((Subgroup.zpowers (k : G) ⊔ CFSG.Open.pCoreOf 2 M) ⊓
-    Subgroup.centralizer (X : Set G)) (isPGroup_of_le hP2 inf_le_left) inf_le_right ⟨hkq, hC⟩
+    Subgroup.centralizer (X : Set G)) (S36_isPGroup_mono hP2 inf_le_left) inf_le_right ⟨hkq, hC⟩
   rw [C.S.R_eq_inf] at hR
   have : (k : G) = ((k : G) * q⁻¹) * q := by group
   rw [this]

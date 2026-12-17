@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Recognition.LyonsSimsCover
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -168,7 +170,7 @@ theorem commutator_ne_one_of_doubleCover {n : ℕ} (hn : 8 ≤ n) {X : Type} [Gr
       refine ⟨y⁻¹ * uX u, ?_, by group⟩
       rw [← hπk, MonoidHom.mem_ker, map_mul, map_inv, hu, inv_mul_cancel] :
         ∃ c ∈ center X, uX u = y * c)) yU hyX
-    rw [h₁, h₂, CFSG.SectionRank.commutatorElement_mul_mem_center x y hc₁ hc₂, hxy]
+    rw [h₁, h₂, comm_mul_central x y hc₁ hc₂, hxy]
   have h2 : f ⟨⁅xU, yU⁆, hmem⟩ = f 1 := by
     apply Subtype.ext
     simp only [f, map_commutatorElement, h1]
@@ -212,22 +214,6 @@ theorem exists_swap_pairs {n : ℕ} {σ : Perm (Fin n)} (hσ : σ ∈ alternatin
     rw [hs, sign_swap ha₁.symm] at hsign
     exact absurd hsign (by decide)
 
-theorem centralizer_eq_comap_conjAct {E : Type*} [Group E] (y : E) :
-    centralizer ({y} : Set E) =
-      (MulAction.stabilizer (ConjAct E) y).comap
-        (ConjAct.toConjAct : E ≃* ConjAct E).toMonoidHom := by
-  ext g
-  simp only [Subgroup.mem_centralizer_iff, Set.mem_singleton_iff, forall_eq, Subgroup.mem_comap,
-    MulAction.mem_stabilizer_iff, MulEquiv.coe_toMonoidHom, ConjAct.smul_def,
-    ConjAct.ofConjAct_toConjAct]
-  rw [mul_inv_eq_iff_eq_mul]
-  exact ⟨fun h => h.symm, fun h => h.symm⟩
-
-theorem index_centralizer_eq_ncard_orbit {E : Type*} [Group E] (y : E) :
-    (centralizer ({y} : Set E)).index = (MulAction.orbit (ConjAct E) y).ncard := by
-  rw [centralizer_eq_comap_conjAct, Subgroup.index_comap_of_surjective _
-    (ConjAct.toConjAct : E ≃* ConjAct E).surjective, MulAction.index_stabilizer]
-
 theorem even_index_centralizer {X : Type*} [Group X] [Finite X] {z y p : X} (hzc : z ∈ center X)
     (hz1 : z ≠ 1) (hz2 : z * z = 1) (hp : p * y * p⁻¹ = y * z) :
     Even (centralizer ({y} : Set X)).index := by
@@ -266,7 +252,7 @@ theorem even_index_centralizer {X : Type*} [Group X] [Finite X] {z y p : X} (hzc
   have hz0 : Fintype.card ↑(Function.fixedPoints f) = 0 := Fintype.card_eq_zero
   rw [hz0] at hmod
   have h0 : Fintype.card O % 2 = 0 := hmod
-  rw [index_centralizer_eq_ncard_orbit, ← Nat.card_coe_set_eq, Nat.card_eq_fintype_card]
+  rw [Sporadic.Recognition.JankoWong.index_centralizer_eq_ncard, ← Nat.card_coe_set_eq, Nat.card_eq_fintype_card]
   exact Nat.even_iff.mpr h0
 
 theorem mem_center_of_mem_center_sylow {n : ℕ} (hn : 8 ≤ n) {X : Type} [Group X] [Finite X]

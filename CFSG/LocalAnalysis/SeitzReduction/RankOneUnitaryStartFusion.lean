@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryStartOuter
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -77,7 +81,7 @@ theorem exists_cartan_conj_of_card_sylow (h : U3Start G L f t T)
     have := conj_mem_inf_centralizer_of_mem_normalizer (inv_mem hdT₁) hx
     rwa [show (d : G)⁻¹ * (d * x * (d : G)⁻¹) * (d : G)⁻¹⁻¹ = x by group] at this
   have hdz : (d : G) ∈ normalizer ((zpowers t : Subgroup G) : Set G) := by
-    rw [normalizer_zpowers_eq_centralizer_of_involution h.inv]
+    rw [normalizer_zpowers_eq_centralizer h.inv]
     exact mem_centralizer_singleton_iff.mpr hdt
   refine ⟨d, d.2, ?_, hdt, hdT₁, ?_⟩
   · have := congrArg Subtype.val hdd
@@ -129,7 +133,7 @@ theorem exists_normalizer_conj_of_card_sylow
     centralizer_le (szA₁_le _) h.mem_centralizer_szT₁
   obtain ⟨b, hb, z, hz, hbz⟩ := exists_mul_eq_of_mem_sup_zpowers htA₁ hg
   have hzt : z = t := by
-    rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one hz with rfl | rfl
+    rcases mem_zpowers_of_sq h.sq_eq_one hz with rfl | rfl
     · exfalso
       rw [mul_one] at hbz
       exact h.conj_not_mem_szA₁_of_card_sylow hS2 g (hbz ▸ hb)

@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.H13.L32AL2Ia
 public import CFSG.Quasithin.H13.L32A53c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -16,47 +21,6 @@ abbrev l0 (T L V : Subgroup G) (z' : G) : Subgroup G :=
 
 abbrev lY (T L V : Subgroup G) (z' : G) : Subgroup G := oTwoUpper (l0 T L V z')
 
-omit [Finite G] in
-theorem mem_normalizer_centralizer {X : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (X : Set G)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (X : Set G) : Set G) := by
-  have key : ∀ k : G, k ∈ Subgroup.normalizer (X : Set G) →
-      ∀ c ∈ Subgroup.centralizer (X : Set G), k * c * k⁻¹ ∈ Subgroup.centralizer (X : Set G) := by
-    intro k hk c hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro x hx
-    have hx' : k⁻¹ * x * k ∈ X := by
-      have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hk) x).mp hx
-      rwa [inv_inv] at this
-    have h1 := hc _ hx'
-    calc x * (k * c * k⁻¹) = k * ((k⁻¹ * x * k) * c) * k⁻¹ := by group
-      _ = k * (c * (k⁻¹ * x * k)) * k⁻¹ := by rw [h1]
-      _ = k * c * k⁻¹ * x := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨key g hg c, fun hc => ?_⟩
-  have := key g⁻¹ (Subgroup.inv_mem _ hg) _ hc
-  rwa [show g⁻¹ * (g * c * g⁻¹) * g⁻¹⁻¹ = c by group] at this
-
-omit [Finite G] in
-theorem mem_normalizer_inf {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  simp only [Subgroup.mem_inf]
-  rw [hA x, hB x]
-
-omit [Finite G] in
-theorem le_normalizer_of_conj {H K : Subgroup G} (h : ∀ g ∈ H, ∀ k ∈ K, g * k * g⁻¹ ∈ K) :
-    H ≤ Subgroup.normalizer (K : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  refine ⟨h g hg k, fun hk => ?_⟩
-  have := h g⁻¹ (H.inv_mem hg) _ hk
-  rwa [show g⁻¹ * (g * k * g⁻¹) * g⁻¹⁻¹ = k by group] at this
-
 namespace IData
 
 variable {T L V TY : Subgroup G} {z z' : G} (D : IData T L V TY z z')
@@ -64,8 +28,8 @@ include D
 
 theorem TY_le_normalizer_l0 (h1332 : Stmt13_3_2) :
     TY ≤ Subgroup.normalizer (l0 T L V z' : Set G) := fun _ ht =>
-  mem_normalizer_inf (Setting147.T_le_N_l1 D.S h1332 (D.hTY ht))
-    (mem_normalizer_centralizer (D.hTYV ht))
+  LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Setting147.T_le_N_l1 D.S h1332 (D.hTY ht))
+    (mem_normalizer_centralizer_of_mem_normalizer (D.hTYV ht))
 
 theorem pCoreOf_a114Y_le_normalizer_l0 (h1332 : Stmt13_3_2) :
     pCoreOf 2 (a114Y z z') ≤ Subgroup.normalizer (l0 T L V z' : Set G) :=
@@ -76,7 +40,7 @@ theorem a114Y_le_normalizer_l0_sup (h1332 : Stmt13_3_2) :
       Set G) := by
   obtain ⟨-, -, hcomm, -⟩ := a114_three D.hA
   have hQN := D.pCoreOf_a114Y_le_normalizer_l0 h1332
-  refine le_normalizer_of_conj fun y hy k hk => ?_
+  refine CFSG.le_normalizer_of_conj fun y hy k hk => ?_
   obtain ⟨a, ha, b, hb, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hQN).1 hk
   have hya : y * a * y⁻¹ * a⁻¹ ∈ pCoreOf 2 (a114Y z z') :=
     hcomm (Subgroup.commutator_mem_commutator hy (Subgroup.mem_inf.mp ha).2)
@@ -114,7 +78,7 @@ theorem isSylowTwoOf_inf : IsSylowTwoOf (TY ⊓ a114Y z z') (a114Y z z') := by
 
 theorem a114Y_le_sup : a114Y z z' ≤ oTwoUpper (a114Y z z') ⊔ TY := by
   have h := sup_twoResidual_eq D.isSylowTwoOf_inf
-  rw [F6.twoResidual_eq_oTwoUpper] at h
+  rw [twoResidual_eq_oTwoUpper_bridge] at h
   exact h.symm.le.trans (sup_le (inf_le_left.trans le_sup_right) le_sup_left)
 
 end IData

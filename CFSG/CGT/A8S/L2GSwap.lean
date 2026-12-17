@@ -86,7 +86,7 @@ theorem exists_swapperA8 {T T₁ : Subgroup G} (h : TCtx T T₁) (h8 : Nat.card 
     rw [h8, h.norm2] at this
     omega
   have ha₁N₁ : a₁ ∈ Subgroup.normalizer (T₁ : Set G) := (mem_normIn.1 ha₁A).2
-  have ha₁2 : a₁ * a₁ = 1 := elemAbelian_mul_self h.wc.1 ha₁T
+  have ha₁2 : a₁ * a₁ = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian h.wc.1 ha₁T
   have hcent : ∀ y, a₁ * y = y * a₁ → y ∈ Subgroup.normalizer (T : Set G) := fun y hy =>
     h.wc.centralizer_le_normalizer ha₁T ha₁1 (Subgroup.mem_centralizer_singleton_iff.2 hy.symm)
   have hb₂c := comm_commutator h.elemAbelian₁ ht₁T₁ ha₁N₁ ha₁2
@@ -157,8 +157,8 @@ theorem exists_swapperA8 {T T₁ : Subgroup G} (h : TCtx T T₁) (h8 : Nat.card 
   have hT2 : conjSubgroup t T₁ = conjSubgroup t₁ T := by
     rw [hs, conjSubgroup_conjSubgroup]
     exact inter_unique h.wc hmem1 hmem2 hc1
-  have htt : t * t = 1 := elemAbelian_mul_self h.wc.1 htT
-  have ht₁t₁ : t₁ * t₁ = 1 := elemAbelian_mul_self h.elemAbelian₁ ht₁T₁
+  have htt : t * t = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian h.wc.1 htT
+  have ht₁t₁ : t₁ * t₁ = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian h.elemAbelian₁ ht₁T₁
   have htTT : conjSubgroup t T = T :=
     mem_normalizer_iff_conjSubgroup_eq.1 (Subgroup.le_normalizer htT)
   refine ⟨t * t₁ * t, ?_, ?_⟩

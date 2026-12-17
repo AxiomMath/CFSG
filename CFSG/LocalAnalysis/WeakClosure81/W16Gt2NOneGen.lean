@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Background.G118Apply
 public import CFSG.GH74.Uniqueness.Section171Group
 public import CFSG.Quasithin.Background.B2FactorizationBridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -24,22 +28,9 @@ theorem exists_mem_zpowers_conj_eq {X : Type*} [Group X] {t y : X} (ht : t * t =
   exact hn.symm
 
 omit [Finite G] in
-private lemma zpow_eq_one_or_self {w : G} (hw2 : w * w = 1) (k : ℤ) :
-    w ^ k = 1 ∨ w ^ k = w := by
-  obtain ⟨n, hn | hn⟩ := Int.even_or_odd' k
-  · left
-    rw [hn, zpow_mul]
-    have h2 : w ^ (2 : ℤ) = 1 := by simpa [pow_two] using hw2
-    rw [h2, one_zpow]
-  · right
-    rw [hn, zpow_add_one, zpow_mul]
-    have h2 : w ^ (2 : ℤ) = 1 := by simpa [pow_two] using hw2
-    rw [h2, one_zpow, one_mul]
-
-omit [Finite G] in
 private lemma eq_self_of_ne_one_zpow {w : G} (hw2 : w * w = 1) {k : ℤ} (hk : w ^ k ≠ 1) :
     w ^ k = w := by
-  rcases zpow_eq_one_or_self hw2 k with h | h
+  rcases zpow_eq_one_or_eq hw2 k with h | h
   · exact absurd h hk
   · exact h
 
@@ -68,18 +59,6 @@ private lemma zpow_eq_self_of_two {u w : G} (hu2 : u * u = 1) (hw2 : w * w = 1) 
   · rw [hn, zpow_add_one, zpow_mul]
     have h2 : u ^ (2 : ℤ) = 1 := by simpa [pow_two] using hu2
     rw [h2, one_zpow, one_mul]
-
-omit [Finite G] in
-private lemma mem_sup_iff_exists_mul_of_comm {P Q : Subgroup G}
-    (hcomm : ∀ a ∈ P, ∀ b ∈ Q, a * b = b * a) {x : G} :
-    x ∈ P ⊔ Q ↔ ∃ a ∈ P, ∃ b ∈ Q, a * b = x := by
-  have hnorm : P ≤ normalizer (Q : Set G) := by
-    rw [Subgroup.le_normalizer_iff]
-    intro p hp q hq
-    rw [hcomm p hp q hq, mul_assoc, mul_inv_cancel, mul_one]
-    exact hq
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right P Q hnorm]
-  exact Set.mem_mul
 
 omit [Finite G] in
 private lemma eq_of_mul_eq_mul {A₁ A₂ : Subgroup G} (hdisj : A₁ ⊓ A₂ = ⊥) {a a' w w' : G}
@@ -134,8 +113,8 @@ private lemma sup_zpowers_inf_eq_bot {A₁ A₂ : Subgroup G} (hW : IsElemAbelia
     have hbW : b ∈ A₁ ⊔ A₂ :=
       (Subgroup.zpowers_le.mpr (Subgroup.mul_mem _ (Subgroup.mem_sup_left hu)
         (Subgroup.mem_sup_right hw))) hb
-    exact B2F.isElemAbelian_comm hW (Subgroup.mem_sup_left (hC ha)) hbW
-  obtain ⟨c, hc, q, hq, hcq⟩ := (mem_sup_iff_exists_mul_of_comm hcommC).mp hxD
+    exact RankThreeTheoremC.parity_comm hW (Subgroup.mem_sup_left (hC ha)) hbW
+  obtain ⟨c, hc, q, hq, hcq⟩ := (mem_sup_of_forall_commute hcommC).mp hxD
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hq
   have h1x : (1 : G) * x = c * (u * w) ^ k := by rw [one_mul]; exact hcq.symm
   obtain ⟨hb, ha⟩ := snd_eq_zpow_of_mem_sup hdisj hcomm hC hu hw A₁.one_mem hxA₂ hc h1x
@@ -181,13 +160,13 @@ private theorem conj_eq_self_of_mem_A₂ {A₁ A₂ : Subgroup G} {z : G}
     {w : G} (hw : w ∈ A₂) : z * w * z⁻¹ = w := by
   by_cases hw1 : w = 1
   · rw [hw1]; group
-  have hA₁ea : IsElemAbelian 2 A₁ := B2F.isElemAbelian_mono le_sup_left hW
-  have hA₂ea : IsElemAbelian 2 A₂ := B2F.isElemAbelian_mono le_sup_right hW
+  have hA₁ea : IsElemAbelian 2 A₁ := Fan86.Sigma3.elem_mono le_sup_left hW
+  have hA₂ea : IsElemAbelian 2 A₂ := Fan86.Sigma3.elem_mono le_sup_right hW
   have hcomm : ∀ x ∈ A₁, ∀ y ∈ A₂, x * y = y * x :=
-    fun x hx y hy => B2F.isElemAbelian_comm hW (Subgroup.mem_sup_left hx)
+    fun x hx y hy => RankThreeTheoremC.parity_comm hW (Subgroup.mem_sup_left hx)
       (Subgroup.mem_sup_right hy)
   have hcommA₁ : ∀ x ∈ A₁, ∀ y ∈ A₁, x * y = y * x :=
-    fun x hx y hy => B2F.isElemAbelian_comm hA₁ea hx hy
+    fun x hx y hy => RankThreeTheoremC.parity_comm hA₁ea hx hy
   have hsqA₁ : ∀ x ∈ A₁, x * x = 1 := fun x hx => by
     simpa [pow_two] using hA₁ea.2 x hx
   have hw2 : w * w = 1 := by simpa [pow_two] using hA₂ea.2 w hw
@@ -215,8 +194,8 @@ private theorem conj_eq_self_of_mem_A₂ {A₁ A₂ : Subgroup G} {z : G}
     have hbW : b ∈ A₁ ⊔ A₂ :=
       (Subgroup.zpowers_le.mpr (Subgroup.mul_mem _ (Subgroup.mem_sup_left hu₀)
         (Subgroup.mem_sup_right hw))) hb
-    exact B2F.isElemAbelian_comm hW (Subgroup.mem_sup_left (hCA₁ ha)) hbW
-  obtain ⟨c, hc, q, hq, hcq⟩ := (mem_sup_iff_exists_mul_of_comm hcommC).mp hconjmem
+    exact RankThreeTheoremC.parity_comm hW (Subgroup.mem_sup_left (hCA₁ ha)) hbW
+  obtain ⟨c, hc, q, hq, hcq⟩ := (mem_sup_of_forall_commute hcommC).mp hconjmem
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hq
   have hu₁ : z * u₀ * z⁻¹ ∈ A₁ := (Subgroup.mem_normalizer_iff.mp hzA₁ u₀).mp hu₀
   have hw₁ : z * w * z⁻¹ ∈ A₂ := (Subgroup.mem_normalizer_iff.mp hz₂ w).mp hw
@@ -238,13 +217,13 @@ private theorem conj_eq_self_of_mem_A₁ {A₁ A₂ : Subgroup G} {z : G}
     {u : G} (hu : u ∈ A₁) : z * u * z⁻¹ = u := by
   by_cases hu1 : u = 1
   · rw [hu1]; group
-  have hA₁ea : IsElemAbelian 2 A₁ := B2F.isElemAbelian_mono le_sup_left hW
-  have hA₂ea : IsElemAbelian 2 A₂ := B2F.isElemAbelian_mono le_sup_right hW
+  have hA₁ea : IsElemAbelian 2 A₁ := Fan86.Sigma3.elem_mono le_sup_left hW
+  have hA₂ea : IsElemAbelian 2 A₂ := Fan86.Sigma3.elem_mono le_sup_right hW
   have hcomm : ∀ x ∈ A₁, ∀ y ∈ A₂, x * y = y * x :=
-    fun x hx y hy => B2F.isElemAbelian_comm hW (Subgroup.mem_sup_left hx)
+    fun x hx y hy => RankThreeTheoremC.parity_comm hW (Subgroup.mem_sup_left hx)
       (Subgroup.mem_sup_right hy)
   have hcommA₁ : ∀ x ∈ A₁, ∀ y ∈ A₁, x * y = y * x :=
-    fun x hx y hy => B2F.isElemAbelian_comm hA₁ea hx hy
+    fun x hx y hy => RankThreeTheoremC.parity_comm hA₁ea hx hy
   have hsqA₁ : ∀ x ∈ A₁, x * x = 1 := fun x hx => by
     simpa [pow_two] using hA₁ea.2 x hx
   have hu2 : u * u = 1 := hsqA₁ u hu
@@ -277,8 +256,8 @@ private theorem conj_eq_self_of_mem_A₁ {A₁ A₂ : Subgroup G} {z : G}
       have hbW : b ∈ A₁ ⊔ A₂ :=
         (Subgroup.zpowers_le.mpr (Subgroup.mul_mem _ (Subgroup.mem_sup_left hu)
           (Subgroup.mem_sup_right hw))) hb
-      exact B2F.isElemAbelian_comm hW (Subgroup.mem_sup_left (hK ha)) hbW
-    obtain ⟨c, hc, q, hq, hcq⟩ := (mem_sup_iff_exists_mul_of_comm hcommK).mp hconjmem
+      exact RankThreeTheoremC.parity_comm hW (Subgroup.mem_sup_left (hK ha)) hbW
+    obtain ⟨c, hc, q, hq, hcq⟩ := (mem_sup_of_forall_commute hcommK).mp hconjmem
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hq
     obtain ⟨hb, haa⟩ := snd_eq_zpow_of_mem_sup hdisj hcomm hK hu hw hu₁ hw hc hcq.symm
     have huk : u ^ k = u := zpow_eq_self_of_two hu2 hw2 hw1 hb.symm
@@ -298,7 +277,7 @@ private theorem conj_eq_self_of_mem_A₁ {A₁ A₂ : Subgroup G} {z : G}
       intro hmem
       obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hmem
       have hcu : c₀ = u := by
-        rcases zpow_eq_one_or_self hu2 m with h1 | h1
+        rcases zpow_eq_one_or_eq hu2 m with h1 | h1
         · exact absurd (by rw [← hm, h1] : c₀ = 1) hc₀1
         · rw [← hm]; exact h1
       rw [hc₀] at hcu
@@ -332,9 +311,9 @@ private theorem conj_eq_self_of_mem_A₁ {A₁ A₂ : Subgroup G} {z : G}
       obtain ⟨hxK', hxu⟩ := hx
       have hcommC₀ : ∀ a ∈ C₀, ∀ b ∈ Subgroup.zpowers (c₀ * u), a * b = b * a := by
         intro a ha b hb
-        exact B2F.isElemAbelian_comm hA₁ea (hC₀A₁ ha)
+        exact RankThreeTheoremC.parity_comm hA₁ea (hC₀A₁ ha)
           ((Subgroup.zpowers_le.mpr (A₁.mul_mem hc₀A₁ hu)) hb)
-      obtain ⟨d, hd, q, hq, hdq⟩ := (mem_sup_iff_exists_mul_of_comm hcommC₀).mp hxK'
+      obtain ⟨d, hd, q, hq, hdq⟩ := (mem_sup_of_forall_commute hcommC₀).mp hxK'
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hq
       have hcu_mem : (c₀ * u) ^ j ∈ Subgroup.zpowers u ⊔ Subgroup.zpowers c₀ :=
         (Subgroup.zpowers_le.mpr (Subgroup.mul_mem _
@@ -346,7 +325,7 @@ private theorem conj_eq_self_of_mem_A₁ {A₁ A₂ : Subgroup G} {z : G}
         (eq_of_mul_eq_mul hC₀inf hd C₀.one_mem hcu_mem (Subgroup.mem_sup_left hxu) h').1
       have hjx : (c₀ * u) ^ j = x :=
         (eq_of_mul_eq_mul hC₀inf hd C₀.one_mem hcu_mem (Subgroup.mem_sup_left hxu) h').2
-      rcases zpow_eq_one_or_self hc₀u2 j with hj | hj
+      rcases zpow_eq_one_or_eq hc₀u2 j with hj | hj
       · rw [← hjx, hj]
       · exfalso
         have h1 : c₀ * u ∈ Subgroup.zpowers u := by
@@ -379,11 +358,11 @@ private theorem conj_eq_self_of_mem_A₁ {A₁ A₂ : Subgroup G} {z : G}
       intro hmem
       have hcommC₀ : ∀ a ∈ C₀, ∀ b ∈ Subgroup.zpowers (c₀ * u), a * b = b * a := by
         intro a ha b hb
-        exact B2F.isElemAbelian_comm hA₁ea (hC₀A₁ ha)
+        exact RankThreeTheoremC.parity_comm hA₁ea (hC₀A₁ ha)
           ((Subgroup.zpowers_le.mpr (A₁.mul_mem hc₀A₁ hu)) hb)
-      obtain ⟨d, hd, q, hq, hdq⟩ := (mem_sup_iff_exists_mul_of_comm hcommC₀).mp hmem
+      obtain ⟨d, hd, q, hq, hdq⟩ := (mem_sup_of_forall_commute hcommC₀).mp hmem
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hq
-      rcases zpow_eq_one_or_self hc₀u2 j with hj | hj
+      rcases zpow_eq_one_or_eq hc₀u2 j with hj | hj
       · rw [hj, mul_one] at hdq
         have hdc : d = c₀ := hdq
         have hd1 : d = 1 := by
@@ -418,9 +397,9 @@ theorem mem_centralizer_of_conj_eq_complements {A₁ A₂ : Subgroup G} {z : G}
   rw [Subgroup.mem_centralizer_iff]
   intro x hx
   have hcomm : ∀ a ∈ A₁, ∀ b ∈ A₂, a * b = b * a :=
-    fun a ha b hb => B2F.isElemAbelian_comm hW (Subgroup.mem_sup_left ha)
+    fun a ha b hb => RankThreeTheoremC.parity_comm hW (Subgroup.mem_sup_left ha)
       (Subgroup.mem_sup_right hb)
-  obtain ⟨u, hu, w, hw, rfl⟩ := (mem_sup_iff_exists_mul_of_comm hcomm).mp hx
+  obtain ⟨u, hu, w, hw, rfl⟩ := (mem_sup_of_forall_commute hcomm).mp hx
   have hzu : z * u * z⁻¹ = u := conj_eq_self_of_mem_A₁ hW h₂ hdisj hz hz₂ hu
   have hzw : z * w * z⁻¹ = w := conj_eq_self_of_mem_A₂ hW h₁ hdisj hz hz₂ hw
   have hzu' : z * u = u * z := by

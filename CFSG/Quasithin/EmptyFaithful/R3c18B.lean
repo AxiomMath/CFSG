@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartTwo.KFacts.AutG2
 public import CFSG.RankThree.Chevalley.EvenPinnedRootSL2
 public import CFSG.LieType.Chevalley.OrthogonalFixedOrbitMaps
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinAbs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -141,11 +142,11 @@ theorem exists_sq_g2 {K : Type} [Field K] [Finite K] [CharP K 2] (σ : K ≃+* K
     have hγβ : rootSL2 Tag.G2 K g2C (a ^ j) = (rootSL2 Tag.G2 K g2B (a ^ i))⁻¹ :=
       eq_inv_of_mul_eq_one_right h1
     have hai : a ^ i = 1 := by
-      refine eq_one_of_forall_commute_sl2 fun A => hinjβ ?_
+      refine sl2_eq_one_of_commute fun A => hinjβ ?_
       rw [map_mul, map_mul, hβγ]
       exact ((g2_orth_commute A (a ^ j)).inv_right).symm.eq
     have haj : a ^ j = 1 := by
-      refine eq_one_of_forall_commute_sl2 fun B => hinjγ ?_
+      refine sl2_eq_one_of_commute fun B => hinjγ ?_
       rw [map_mul, map_mul, hγβ]
       exact ((g2_orth_commute (a ^ i) B).inv_left).eq
     rw [← ha]

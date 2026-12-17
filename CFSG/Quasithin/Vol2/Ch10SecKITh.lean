@@ -56,7 +56,7 @@ theorem not_abO2_of_parabolicFacts {P Q : Subgroup G} (hF : ParabolicFacts P Q) 
     have hQ2 : IsPGroup 2 (Q.subgroupOf (perfectCore P)) :=
       hF.pGroup.of_equiv (Subgroup.subgroupOfEquivOfLe hQP).symm
     have hle : Q.subgroupOf (perfectCore P) ≤ CFSG.pCore 2 ↥(perfectCore P) :=
-      CFSG.QuasithinUnique.Vol2Native.L239.le_pCore_of_normal hQ2
+      J4Fam.le_pCore_two hQ2
     have hcomm := hab ⟨⟨x, hQP hx⟩, hle (Subgroup.mem_subgroupOf.2 hx)⟩
       ⟨⟨y, hQP hy⟩, hle (Subgroup.mem_subgroupOf.2 hy)⟩
     apply hxy

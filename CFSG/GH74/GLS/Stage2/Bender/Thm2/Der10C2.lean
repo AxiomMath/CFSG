@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der7
 public import CFSG.GH74.GLS.Stage2.Final.L26.Core
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Gen5
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Basic2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -19,52 +20,6 @@ section Covering
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_of_map_conj_eq {H : Subgroup G} {g : G}
-    (h : H.map (MulAut.conj g).toMonoidHom = H) : g ∈ normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have : y = x := (MulAut.conj g).injective hyx
-    rw [← this]
-    exact hy
-
-theorem exists_mul_of_mem_sup_of_le_normalizer {A B : Subgroup G} (h : A ≤ normalizer (B : Set G))
-    {x : G} (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let T : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', (a'⁻¹ * b * a') * b', B.mul_mem ?_ hb', by group⟩
-        have := (Subgroup.mem_normalizer_iff.mp (h (A.inv_mem ha')) b).mp hb
-        simpa using this
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, a * b⁻¹ * a⁻¹, ?_, by group⟩
-        exact (Subgroup.mem_normalizer_iff.mp (h ha) b⁻¹).mp (B.inv_mem hb) }
-  have hA : A ≤ T := fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩
-  have hB : B ≤ T := fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩
-  exact (sup_le hA hB) hx
-
-theorem le_pPrimeCoreOf_of_normal_odd {N X : Subgroup G} (hNX : N ≤ X)
-    (hnorm : ∀ x ∈ X, ∀ n ∈ N, x * n * x⁻¹ ∈ N) (hodd : Odd (Nat.card ↥N)) :
-    N ≤ pPrimeCoreOf 2 X := by
-  have hnormal : (N.subgroupOf X).Normal := ⟨fun a ha h => by
-    rw [Subgroup.mem_subgroupOf] at ha ⊢
-    simpa using hnorm (h : G) h.2 (a : G) ha⟩
-  have hcop : Nat.Coprime 2 (Nat.card ↥(N.subgroupOf X)) := by
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hNX).toEquiv]
-    exact Nat.coprime_two_left.2 hodd
-  have hle : N.subgroupOf X ≤ pPrimeCore 2 ↥X := le_sSup ⟨hnormal, hcop⟩
-  rw [← Subgroup.map_subgroupOf_eq_of_le hNX]
-  exact Subgroup.map_mono hle
-
 variable [Finite G]
 
 theorem covers_iff_covers_sup {A T I : Subgroup G} (hT2 : IsPGroup 2 ↥T)
@@ -75,17 +30,17 @@ theorem covers_iff_covers_sup {A T I : Subgroup G} (hT2 : IsPGroup 2 ↥T)
   have hTsI : I ⊔ T ≤ normalizer (I : Set G) := sup_le Subgroup.le_normalizer hTI
   have hTOi : T ≤ normalizer ((pPrimeCoreOf 2 I : Subgroup G) : Set G) := by
     intro t ht
-    apply mem_normalizer_of_map_conj_eq
+    apply mem_normalizer_of_map_conj_eq_self
     have h1 := pPrimeCoreOf_map 2 (MulAut.conj t) I
-    rw [map_conj_eq_of_mem_normalizer (hTI ht)] at h1
+    rw [map_conj_eq_self (hTI ht)] at h1
     exact h1.symm
   have hTsOi : I ⊔ T ≤ normalizer ((pPrimeCoreOf 2 I : Subgroup G) : Set G) :=
-    sup_le (le_normalizer_pPrimeCoreOf I) hTOi
+    sup_le (Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' I) hTOi
   have hOiOt : pPrimeCoreOf 2 I ≤ pPrimeCoreOf 2 (I ⊔ T) :=
-    le_pPrimeCoreOf_of_normal_odd ((Subgroup.map_subtype_le _).trans hIT)
-      (fun x hx n hn => (Subgroup.mem_normalizer_iff.mp (hTsOi hx) n).mp hn) (odd_card_pPrimeCoreOf I)
+    Stage1.Thm3.Sec4.le_pPrimeCoreOf' ((Subgroup.map_subtype_le _).trans hIT)
+      (fun x hx n hn => (Subgroup.mem_normalizer_iff.mp (hTsOi hx) n).mp hn) (L52Two.odd_card_O I)
   have hTsOt : I ⊔ T ≤ normalizer ((pPrimeCoreOf 2 (I ⊔ T) : Subgroup G) : Set G) :=
-    le_normalizer_pPrimeCoreOf (I ⊔ T)
+    Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' (I ⊔ T)
   have hOtTs : pPrimeCoreOf 2 (I ⊔ T) ≤ I ⊔ T := Subgroup.map_subtype_le _
   constructor
   · intro h
@@ -96,9 +51,9 @@ theorem covers_iff_covers_sup {A T I : Subgroup G} (hT2 : IsPGroup 2 ↥T)
     · exact le_trans (le_inf hTA hTT) le_sup_left
   · intro h g hg
     have hg' : g ∈ (A ⊓ (I ⊔ T)) ⊔ pPrimeCoreOf 2 (I ⊔ T) := h (hIT hg)
-    obtain ⟨n, hn, o, ho, hno⟩ := exists_mul_of_mem_sup_of_le_normalizer
-      (A := A ⊓ (I ⊔ T)) (B := pPrimeCoreOf 2 (I ⊔ T)) (fun x hx => hTsOt hx.2) hg'
-    obtain ⟨τ, hτ, i₀, hi₀, hni⟩ := exists_mul_of_mem_sup_of_le_normalizer (A := T) (B := I) hTI
+    obtain ⟨n, hn, o, ho, hno⟩ := mem_sup_decomp
+      (A := A ⊓ (I ⊔ T)) (N := pPrimeCoreOf 2 (I ⊔ T)) (fun x hx => hTsOt hx.2) hg'
+    obtain ⟨τ, hτ, i₀, hi₀, hni⟩ := mem_sup_decomp (A := T) (N := I) hTI
       (by rw [sup_comm]; exact hn.2)
     have hτIO : τ ∈ I ⊔ pPrimeCoreOf 2 (I ⊔ T) := by
       have : τ = g * (o⁻¹ * i₀⁻¹) := by
@@ -136,10 +91,10 @@ theorem covers_iff_covers_sup {A T I : Subgroup G} (hT2 : IsPGroup 2 ↥T)
       rw [this]
       exact I.mul_mem (I.inv_mem hnI) hg
     have hoO : o ∈ pPrimeCoreOf 2 I := by
-      refine le_pPrimeCoreOf_of_normal_odd (N := pPrimeCoreOf 2 (I ⊔ T) ⊓ I) inf_le_right
+      refine Stage1.Thm3.Sec4.le_pPrimeCoreOf' (N := pPrimeCoreOf 2 (I ⊔ T) ⊓ I) inf_le_right
         (fun x hx m hm => ⟨(Subgroup.mem_normalizer_iff.mp (hTsOt (hIT hx)) m).mp hm.1,
           (Subgroup.mem_normalizer_iff.mp (Subgroup.le_normalizer hx) m).mp hm.2⟩)
-        (Odd.of_dvd_nat (odd_card_pPrimeCoreOf (I ⊔ T)) (Subgroup.card_dvd_of_le inf_le_left)) ⟨ho, hoI⟩
+        (Odd.of_dvd_nat (L52Two.odd_card_O (I ⊔ T)) (Subgroup.card_dvd_of_le inf_le_left)) ⟨ho, hoI⟩
     rw [hno]
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨hn.1, hnI⟩) (Subgroup.mem_sup_right hoO)
 

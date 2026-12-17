@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8SpinIso
 public import CFSG.ClassicalInvolution.Solomon73.YamakiPres
 public import CFSG.LieType.SpinGeom.FrameVec
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic.Gl32ExistsDetOne
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,41 +25,10 @@ private theorem sixteenC8SpinTrans_mat_unfold (h : Om8 (ZMod 2)) :
     sixteenC8SpinTrans_mat h = ((h : GL (Fin (2 * 4)) (ZMod 2)) :
       Matrix (Fin (2 * 4)) (Fin (2 * 4)) (ZMod 2)) := rfl
 
-private theorem sixteenC8SpinTrans_zmod2_eq_one {t : ZMod 2} (h : t ≠ 0) : t = 1 := by
-  have h1 : 0 < t.val := ZMod.val_pos.mpr h
-  have h2 : t.val < 2 := ZMod.val_lt t
-  have h3 : t.val = 1 := by omega
-  exact (ZMod.val_eq_one (by norm_num) t).mp h3
-
-private theorem sixteenC8SpinTrans_frameE_ne_zero (k : Fin 4) : frameE (ZMod 2) k ≠ 0 := by
-  intro h
-  have h1 := polar_frameE_frameF (K := ZMod 2) k k
-  rw [h, polar_zero_left, ite_eq_left rfl] at h1
-  exact zero_ne_one h1
-
-private theorem sixteenC8SpinTrans_frameF_ne_zero (k : Fin 4) : frameF (ZMod 2) k ≠ 0 := by
-  intro h
-  have h1 := polar_frameF_frameE (K := ZMod 2) k k
-  rw [h, polar_zero_left, ite_eq_left rfl] at h1
-  exact zero_ne_one h1
-
-set_option maxRecDepth 100000 in
-private theorem sixteenC8SpinTrans_exists_sl_mulVec_eq (x x' : Fin 3 → ZMod 2)
-    (hx : x ≠ 0) (hx' : x' ≠ 0) :
-    ∃ g : Matrix (Fin 3) (Fin 3) (ZMod 2), g.det = 1 ∧ g *ᵥ x = x' := by
-  classical
-  decide +revert
-
 set_option maxRecDepth 100000 in
 private theorem sixteenC8SpinTrans_altMat_mulVec_surj (x' z : Fin 3 → ZMod 2)
     (hx' : x' ≠ 0) (hz : x' ⬝ᵥ z = 0) :
     ∃ m : Fin 3 → ZMod 2, CFSG.LieType.SpinGeom.altMat (ZMod 2) x' *ᵥ m = z := by
-  classical
-  decide +revert
-
-set_option maxRecDepth 100000 in
-private theorem sixteenC8SpinTrans_dot_surj (x' : Fin 3 → ZMod 2) (hx' : x' ≠ 0)
-    (t : ZMod 2) : ∃ c : Fin 3 → ZMod 2, c ⬝ᵥ x' = t := by
   classical
   decide +revert
 
@@ -126,19 +98,19 @@ private theorem sixteenC8SpinTrans_exists_singular_orthogonal (v : Fin (2 * 4) �
   classical
   by_cases hy : ∃ k : Fin 4, coordY (ZMod 2) v k = 0
   · obtain ⟨k, hk⟩ := hy
-    exact ⟨frameE (ZMod 2) k, sixteenC8SpinTrans_frameE_ne_zero k, quad_frameE k, hk⟩
+    exact ⟨frameE (ZMod 2) k, sixteenC8SpinIrr_frameE_ne_zero k, quad_frameE k, hk⟩
   · have hy' : ∀ k : Fin 4, coordY (ZMod 2) v k ≠ 0 := fun k hk => hy ⟨k, hk⟩
     have hy1 : ∀ k : Fin 4, coordY (ZMod 2) v k = 1 := fun k =>
-      sixteenC8SpinTrans_zmod2_eq_one (hy' k)
+      zmod_two_eq_one (hy' k)
     have hsum : ∑ k : Fin 4, coordX (ZMod 2) v k = 1 := by
-      have h := sixteenC8SpinTrans_zmod2_eq_one hv
+      have h := zmod_two_eq_one hv
       rw [quad_eq_sum] at h
       rw [Finset.sum_congr rfl (fun k _ => by rw [hy1 k, mul_one])] at h
       exact h
     have hx0 : ∃ k : Fin 4, coordX (ZMod 2) v k = 0 := by
       by_contra hcon
       have hx1 : ∀ k : Fin 4, coordX (ZMod 2) v k = 1 := fun k =>
-        sixteenC8SpinTrans_zmod2_eq_one (fun hk => hcon ⟨k, hk⟩)
+        zmod_two_eq_one (fun hk => hcon ⟨k, hk⟩)
       have hzero : ∑ k : Fin 4, coordX (ZMod 2) v k = 0 := by
         rw [Finset.sum_congr rfl (fun k _ => hx1 k)]
         simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin]
@@ -146,7 +118,7 @@ private theorem sixteenC8SpinTrans_exists_singular_orthogonal (v : Fin (2 * 4) �
       rw [hzero] at hsum
       exact zero_ne_one hsum
     obtain ⟨k, hk⟩ := hx0
-    exact ⟨frameF (ZMod 2) k, sixteenC8SpinTrans_frameF_ne_zero k, quad_frameF k, hk⟩
+    exact ⟨frameF (ZMod 2) k, sixteenC8SpinIrr_frameF_ne_zero k, quad_frameF k, hk⟩
 
 private theorem sixteenC8SpinTrans_stab_trans (v v' : Fin (2 * 4) → ZMod 2)
     (hQ : coordinateQuadPlus 4 (ZMod 2) v = 1)
@@ -180,7 +152,7 @@ private theorem sixteenC8SpinTrans_stab_trans (v v' : Fin (2 * 4) → ZMod 2)
     intro hx0
     rw [hx0, zero_dotProduct] at hdot'
     exact zero_ne_one hdot'
-  obtain ⟨g, hgdet, hgx⟩ := sixteenC8SpinTrans_exists_sl_mulVec_eq x x' hx hx'
+  obtain ⟨g, hgdet, hgx⟩ := gl32_exists_det_one x x' hx hx'
   have hcontra : x' ⬝ᵥ ((g.adjugate)ᵀ *ᵥ y) = x ⬝ᵥ y := by
     rw [← hgx, dotProduct_comm (g *ᵥ x) ((g.adjugate)ᵀ *ᵥ y),
       dot_contra_mulVec g hgdet y x]
@@ -193,7 +165,7 @@ private theorem sixteenC8SpinTrans_stab_trans (v v' : Fin (2 * 4) → ZMod 2)
   have hmy : CFSG.LieType.SpinGeom.altMat (ZMod 2) m *ᵥ x' = y' + (g.adjugate)ᵀ *ᵥ y := by
     rw [CFSG.LieType.SpinGeom.altMat_mulVec_comm, hm]
   obtain ⟨c, hc⟩ :=
-    sixteenC8SpinTrans_dot_surj x' hx' (x₀' + x₀ + m ⬝ᵥ ((g.adjugate)ᵀ *ᵥ y))
+    exists_dot x' hx' (x₀' + x₀ + m ⬝ᵥ ((g.adjugate)ᵀ *ᵥ y))
   obtain ⟨h, hh, hact⟩ := exists_mem_spinSeven_spinElt c m g hgdet
   refine ⟨h, hh, ?_⟩
   have hv : frameVec (ZMod 2) x₀ x y 0 = v := by
@@ -224,8 +196,8 @@ private theorem sixteenC8SpinTrans_spinSeven_trans_nonsing (v v' : Fin (2 * 4) �
     (hv : coordinateQuadPlus 4 (ZMod 2) v ≠ 0)
     (hv' : coordinateQuadPlus 4 (ZMod 2) v' ≠ 0) :
     ∃ h ∈ spinSeven (ZMod 2), sixteenC8SpinTrans_mat h *ᵥ v = v' := by
-  have hQv : coordinateQuadPlus 4 (ZMod 2) v = 1 := sixteenC8SpinTrans_zmod2_eq_one hv
-  have hQv' : coordinateQuadPlus 4 (ZMod 2) v' = 1 := sixteenC8SpinTrans_zmod2_eq_one hv'
+  have hQv : coordinateQuadPlus 4 (ZMod 2) v = 1 := zmod_two_eq_one hv
+  have hQv' : coordinateQuadPlus 4 (ZMod 2) v' = 1 := zmod_two_eq_one hv'
   obtain ⟨s, hs0, hsQ, hsv⟩ := sixteenC8SpinTrans_exists_singular_orthogonal v hv
   obtain ⟨s', hs0', hsQ', hs'v'⟩ := sixteenC8SpinTrans_exists_singular_orthogonal v' hv'
   obtain ⟨hv1, hhv1, hsv1⟩ := spinSeven_transitive (ZMod 2) s hs0 hsQ
@@ -357,7 +329,7 @@ theorem spinH_trans_nonsing {w w' : SpinW} (hw : spinQ w ≠ 0) (hw' : spinQ w' 
 theorem card_spinH : Nat.card ↥spinH = 1451520 := by
   obtain ⟨e⟩ := nonempty_spinSeven_mulEquiv (ZMod 2)
   rw [← Nat.card_congr spinHEquiv.toEquiv, Nat.card_congr e.toEquiv]
-  exact CFSG.ClassicalInvolution.Solomon73.Yamaki.card_sp62
+  exact GLTheoremA.CatB.U4Sp8.card_sp_three
 
 theorem card_ptCent_nonsing {w : SpinW} (hw : spinQ w ≠ 0) :
     Nat.card ↥(ptCent spinH w) = 12096 := by

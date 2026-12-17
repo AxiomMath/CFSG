@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23E9LemEProofIrr
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -12,26 +15,6 @@ open CFSG.Open CFSG.Quasithin
 open scoped Pointwise commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem lemE_conj_mem {H : Subgroup G} {g h : G} (hg : g ∈ Subgroup.normalizer (H : Set G))
-    (hh : h ∈ H) : g * h * g⁻¹ ∈ H :=
-  (Subgroup.mem_normalizer_iff.1 hg h).1 hh
-
-theorem lemE_conj_mem_centralizer {L : Subgroup G} {y w : G}
-    (hy : y ∈ Subgroup.normalizer (L : Set G)) (hw : w ∈ Subgroup.centralizer (L : Set G)) :
-    y * w * y⁻¹ ∈ Subgroup.centralizer (L : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro l hl
-  have hl' : y⁻¹ * l * y ∈ L := by
-    have := lemE_conj_mem ((Subgroup.normalizer (L : Set G)).inv_mem hy) hl
-    simpa using this
-  have h := Subgroup.mem_centralizer_iff.1 hw _ hl'
-  calc l * (y * w * y⁻¹) = y * ((y⁻¹ * l * y) * w) * y⁻¹ := by group
-    _ = y * (w * (y⁻¹ * l * y)) * y⁻¹ := by rw [h]
-    _ = y * w * y⁻¹ * l := by group
-
-theorem lemE_isElemAbelian_of_le {p : ℕ} {E X : Subgroup G} (hE : IsElemAbelian p E)
-    (hXE : X ≤ E) : IsElemAbelian p X := CFSG.Open.IsElemAbelian.mono hE hXE
 
 theorem lemE_le_oTwoUpper {Y X : Subgroup G} (hY : IsPGroup 5 Y) (hYX : Y ≤ X) :
     Y ≤ oTwoUpper X := by
@@ -48,18 +31,18 @@ theorem lemE_comm_of_inf_eq_bot {V L S : Subgroup G} (hSV : S ≤ Subgroup.norma
     (hxS : x ∈ S) (hxL : x ∈ L) : v * x = x * v := by
   have h1 : v * x * v⁻¹ * x⁻¹ ∈ V ⊓ L := by
     refine ⟨?_, ?_⟩
-    · have h2 : x * v⁻¹ * x⁻¹ ∈ V := lemE_conj_mem (hSV hxS) (V.inv_mem hv)
+    · have h2 : x * v⁻¹ * x⁻¹ ∈ V := uq_conj_mem (hSV hxS) (V.inv_mem hv)
       have h3 := V.mul_mem hv h2
       simpa [mul_assoc] using h3
-    · exact L.mul_mem (lemE_conj_mem (hVL hv) hxL) (L.inv_mem hxL)
+    · exact L.mul_mem (uq_conj_mem (hVL hv) hxL) (L.inv_mem hxL)
   rw [hbot, Subgroup.mem_bot, mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h1
   exact h1
 
 theorem lemE_inf_eq_bot_or_le [Finite G] {V Y L : Subgroup G} (hV : Nat.card V = 16)
     (hY : IsPGroup 5 Y) (hYV : Y ≤ Subgroup.normalizer (V : Set G)) (hVY : ⁅V, Y⁆ = V)
     (hYL : Y ≤ Subgroup.normalizer (L : Set G)) : V ⊓ L = ⊥ ∨ V ≤ L := by
-  rcases eq_bot_or_eq_of_five (W := V ⊓ L) hV hY (fun y hy v hv => lemE_conj_mem (hYV hy) hv) hVY
-      (fun y hy w hw => ⟨lemE_conj_mem (hYV hy) hw.1, lemE_conj_mem (hYL hy) hw.2⟩)
+  rcases eq_bot_or_eq_of_five (W := V ⊓ L) hV hY (fun y hy v hv => uq_conj_mem (hYV hy) hv) hVY
+      (fun y hy w hw => ⟨uq_conj_mem (hYV hy) hw.1, uq_conj_mem (hYL hy) hw.2⟩)
       inf_le_left with h | h
   · exact Or.inl h
   · exact Or.inr (inf_eq_left.1 h)
@@ -69,9 +52,9 @@ theorem lemE_inf_center_eq_bot [Finite G] {V Y L : Subgroup G} (hV : Nat.card V 
     (hYL : Y ≤ Subgroup.normalizer (L : Set G)) (hcomm : ⁅L, V⁆ ≠ ⊥) :
     V ⊓ (L ⊓ Subgroup.centralizer (L : Set G)) = ⊥ := by
   rcases eq_bot_or_eq_of_five (W := V ⊓ (L ⊓ Subgroup.centralizer (L : Set G))) hV hY
-      (fun y hy v hv => lemE_conj_mem (hYV hy) hv) hVY
-      (fun y hy w hw => ⟨lemE_conj_mem (hYV hy) hw.1, lemE_conj_mem (hYL hy) hw.2.1,
-        lemE_conj_mem_centralizer (hYL hy) hw.2.2⟩) inf_le_left with h | h
+      (fun y hy v hv => uq_conj_mem (hYV hy) hv) hVY
+      (fun y hy w hw => ⟨uq_conj_mem (hYV hy) hw.1, uq_conj_mem (hYL hy) hw.2.1,
+        conj_mem_centralizer_of_mem_normalizer (hYL hy) hw.2.2⟩) inf_le_left with h | h
   · exact h
   · exfalso
     apply hcomm

@@ -22,18 +22,10 @@ theorem uloc_le_vcirc {δ : Vtx (puAmalgam c.hyp.le)} (hδ : IsMVtx _ δ) :
   rw [← c.commutator_uloc_ltil hδ]
   exact Subgroup.commutator_mono ((uloc_le_zm c.hyp c.full hδ).trans (zm_le_vv c.hyp hδ)) le_rfl
 
-theorem stab_le_normalizer_vcirc (δ : Vtx (puAmalgam c.hyp.le)) :
-    stab (puAmalgam c.hyp.le) δ ≤
-      Subgroup.normalizer (Vcirc c.hyp.le L δ : Set (puAmalgam c.hyp.le).Universal) := by
-  refine le_normalizer_of_map_conj_le fun g hg => ?_
-  rw [Vcirc, Subgroup.map_commutator,
-    map_conj_eq_of_mem_normalizer (stab_le_normalizer_vv c.hyp δ hg),
-    map_conj_eq_of_mem_normalizer (stab_le_normalizer_ltil c.hyp δ hg)]
-
 theorem hloc_le_vcirc (δ : Vtx (puAmalgam c.hyp.le)) :
     Hloc c.hyp.le L δ ≤ Vcirc c.hyp.le L δ :=
   Subgroup.le_normalizer_iff_commutator_le_left.mp
-    ((qv_le_stab _ δ).trans (stab_le_normalizer_vcirc c δ))
+    ((qv_le_stab _ δ).trans (Ctx.stab_le_normalizer_vcirc c δ))
 
 theorem hloc_le_zloc {δ : Vtx (puAmalgam c.hyp.le)} (hδ : IsMVtx _ δ) :
     Hloc c.hyp.le L δ ≤ Zloc c.hyp.le L δ :=
@@ -44,19 +36,11 @@ theorem uloc_sup_hloc_le {δ : Vtx (puAmalgam c.hyp.le)} (hδ : IsMVtx _ δ) :
   sup_le (le_inf (uloc_le_vcirc c hδ) (uloc_le_zm c.hyp c.full hδ))
     (le_inf (hloc_le_vcirc c δ) ((hloc_le_zloc c hδ).trans (zloc_le_zm c.hyp c.full hδ)))
 
-theorem stab_le_normalizer_hloc (δ : Vtx (puAmalgam c.hyp.le)) :
-    stab (puAmalgam c.hyp.le) δ ≤
-      Subgroup.normalizer (Hloc c.hyp.le L δ : Set (puAmalgam c.hyp.le).Universal) := by
-  refine le_normalizer_of_map_conj_le fun g hg => ?_
-  rw [Hloc, Subgroup.map_commutator,
-    map_conj_eq_of_mem_normalizer (stab_le_normalizer_vcirc c δ hg),
-    map_conj_eq_of_mem_normalizer (stab_le_normalizer_qv _ δ hg)]
-
 theorem stab_le_normalizer_uloc_sup_hloc {δ : Vtx (puAmalgam c.hyp.le)} (hδ : IsMVtx _ δ) :
     stab (puAmalgam c.hyp.le) δ ≤ Subgroup.normalizer
       ((Uloc c.hyp.le L δ ⊔ Hloc c.hyp.le L δ : Subgroup _) : Set (puAmalgam c.hyp.le).Universal) := by
   obtain ⟨ψ, -, hψ⟩ := exists_natural_Uloc c.hyp c.via hδ
-  exact le_normalizer_sup hψ.1 (stab_le_normalizer_hloc c δ)
+  exact A1a.le_normalizer_sup hψ.1 (Ctx.stab_le_normalizer_hloc c δ)
 
 theorem uloc_le_stab {δ : Vtx (puAmalgam c.hyp.le)} (hδ : IsMVtx _ δ) :
     Uloc c.hyp.le L δ ≤ stab (puAmalgam c.hyp.le) δ :=
@@ -107,7 +91,7 @@ theorem exists_isSum_vcirc {δ : Vtx (puAmalgam c.hyp.le)} (hδ : IsMVtx _ δ)
     ∃ dual : Bool, IsSumOfNaturalModulesVia (stab _ δ) (Vcirc c.hyp.le L δ)
       (Vcirc c.hyp.le L δ ⊓ ZM _ δ) ψ dual 1 := by
   obtain ⟨dual, hd⟩ := c.exists_isSum_vhat hδ hψs hψ
-  refine ⟨dual, isSumOfNaturalModulesVia_restrict hd le_sup_left (stab_le_normalizer_vcirc c δ)
+  refine ⟨dual, isSumOfNaturalModulesVia_restrict hd le_sup_left (Ctx.stab_le_normalizer_vcirc c δ)
     ?_ rfl⟩
   exact ((c.vcirc_le_vv δ).trans ((c.vv_le_qv' hδ).trans (qv_le_stab _ δ))).trans
     (stab_le_normalizer_zm _ δ)
@@ -135,7 +119,7 @@ theorem commutator_inf_zloc_le_hloc {δ : Vtx (puAmalgam c.hyp.le)} (hδ : IsMVt
   have hxUH := ha (Subgroup.mem_inf.mpr ⟨hb (Subgroup.mem_inf.mpr ⟨hxV, hxZM⟩), hxZM⟩)
   have hHZ := hloc_le_zloc c hδ
   have hn : Uloc h.le L δ ≤ Subgroup.normalizer (Hloc h.le L δ : Set _) :=
-    (uloc_le_stab c hδ).trans (stab_le_normalizer_hloc c δ)
+    (uloc_le_stab c hδ).trans (Ctx.stab_le_normalizer_hloc c δ)
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hn] at hxUH
   obtain ⟨u, hu, k, hk, rfl⟩ := Set.mem_mul.mp hxUH
   have huZ : u ∈ Zloc h.le L δ := by

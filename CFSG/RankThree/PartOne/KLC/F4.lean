@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.KLC.Assembly
 public import CFSG.RankThree.PartOne.KLC.G2
 public import CFSG.RankThree.PartOne.KE.CTCasesF4
 public import CFSG.RankThree.PartOne.KE.CTMain
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -48,7 +49,7 @@ theorem lieGoodComponentFixT_F4 :
     exists_adjoint_equiv (show untwistedTag .F4 = some Tag.F4 from rfl) hM
   have hpK : ¬ p ∣ Nat.card K := by
     rw [hKcard]
-    exact not_dvd_two_pow hp hp5
+    exact not_dvd_two_pow_of_five_le hp hp5
   have hK2 : Even (Nat.card K) := by
     rw [hKcard]
     exact Nat.even_pow.2 ⟨even_two, Nat.pos_iff_ne_zero.1 (Nat.mul_pos hp.pos hf₀)⟩

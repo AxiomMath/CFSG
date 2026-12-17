@@ -81,8 +81,6 @@ theorem c26_1_of_outerH : C26_1H := by
   exact T8R.false_of_hX hs hX (T8R.extraTrans hs hX) (T8R.extraTrans (T8R.Std8.symm' hs)
     (T8R.eq_sup_oddCoreOf_swap hs hX)) (h G Ω K J S R T W z t hs hX)
 
-theorem c26_1H_proved : C26_1H := c26_1_of_outerH
-
 theorem c26_2_u_of_actH (h : S26ActH) : C26_2_uH := by
   intro G _ _ _ Ω K J S R T W z t hs hXne hS4 P hPD M hMΩ hPM hMK hMJ u hu
   have hΩ : HypOmegaMod Ω := hs.stand.hyp
@@ -140,7 +138,7 @@ theorem c26_2_of_uH (h : C26_2_uH) : C26_2H := by
   have hΩ : HypOmegaMod Ω := hs.stand.hyp
   have hP : PartIHyp Ω := ⟨hΩ, hs.stand.cls, hs.stand.aEmpty⟩
   have hW : W ∈ WSet Ω := hs.hW.1
-  have c : Q3CL.Thompson.Ctx Ω W := ⟨hΩ, hW, Q3CL.thompsonKey hP W hW, hs.stand.aEmpty⟩
+  have c : Q3CL.Thompson.Ctx Ω W := ⟨hΩ, hW, Q3CL.Sec7.l7_1Key hP W hW, hs.stand.aEmpty⟩
   obtain ⟨P, hPD, M, hMΩ, hPM, hMK, hMJ, hnot⟩ := s26_exists_third hs φ
   obtain ⟨u, hu⟩ := hΩ.exists_uniqueInvolution hMΩ
   have hcent := h G Ω K J S R T W z t hs hXne ⟨φ⟩ P hPD M hMΩ hPM.1 hMK hMJ u hu
@@ -295,7 +293,7 @@ theorem c26_3_S4_of_xH (hE : S26XEdgelessH) (hT : S26XTopH) :
         apply htop
         have hall : omegaGen (oddQuotientFamily (restrictFamily Ω X)) = L₀ := by
           refine le_antisymm (iSup₂_le fun L hL' => ?_) (le_omegaGen hL₀)
-          rw [eq_of_dConnected_of_dEdgeless3 hc3 hDE hL' hL₀]
+          rw [Asc77.eq_of_dConnected_of_dEdgeless hc3 hDE hL' hL₀]
         rw [← hGen.gen, hall]
         exact hL₀
       · exact ht
@@ -433,7 +431,7 @@ theorem c26_2_of_xH (hE : S26XEdgelessH) (hT : S26XTopH) : C26_2H :=
   c26_2_of_uH (c26_2_u_of_secH (c26_3_S4_of_xH hE hT))
 
 theorem c26_2_provedH : C26_2H :=
-  c26_2_of_xH (s26XEdgeless_of_muZ2H l7_5_2_proved) (s26XTop_of_c26_1H c26_1H_proved)
+  c26_2_of_xH (s26XEdgeless_of_muZ2H l7_5_2_proved) (s26XTop_of_c26_1H CFSG.ClassicalInvolution.Q3.Q3T8.Asc77.c26_1_of_outerH)
 
 theorem c26_2B_proved : C26_2B := by
   intro G _ _ _ Ω K J S R T W z t h hX

@@ -7,17 +7,15 @@ public import Certificates.Certificate8139
 public import Certificates.Certificate8143
 public import Certificates.Certificate8144
 public import Certificates.Certificate8142
-public import Certificates.Certificate2212
 public import Certificates.Certificate2217
-public import Certificates.Certificate3171
 public import Certificates.Certificate9127
-public import Certificates.Certificate9217
 public import CFSG.Certificates.NativeSchreierCard
 public meta import CFSG.Certificates.NativeSchreierCard
 public import CFSG.Monster.B.Mathieu.SylowSound
 public meta import CFSG.Monster.B.Mathieu.SylowSound
 public import CFSG.RankThree.Native.ONSevenDefs
 public meta import CFSG.RankThree.Native.ONSevenDefs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public noncomputable section
 
@@ -60,10 +58,6 @@ theorem ker_phiM :
     refine ⟨k, ?_⟩
     rw [← hk, ← modelEquiv_zF, ← map_zpow, MulEquiv.symm_apply_apply]
 
-theorem card_Pv' :
-    Nat.card Pv = 460815505920 := by
-  rw [← Nat.card_congr onEquivPv.toEquiv, CFSG.Sporadic.ON.card_ON_eq]
-
 theorem phiM_zG :
     phiM zG = 1 := by
   rw [← MonoidHom.mem_ker, ker_phiM]
@@ -72,27 +66,18 @@ theorem phiM_zG :
 abbrev tPv :
     Equiv.Perm (Fin N) := evalS [6]
 
-theorem t_letters : plettersOK 7 [6] = true := by decide
-
-theorem t_check :
-    (onSevenArr [6])[0]! = 0 ∧ (onSevenGood (onSevenArr [6]) []).length = 90 ∧
-    onSevenCount (onSevenArr [6]) = 36 ∧
-    peq N (pcomp N (onSevenArr [6]) (pcomp N (onSevenArr [6]) (onSevenArr [6]))) (pid N) = true ∧
-    peq N (onSevenArr [6]) (pid N) = false :=
-  Certificates.certificate8139
-
 theorem prep_t :
-    PRep N (onSevenArr [6]) tPv := prep_onSevenArr t_letters
+    PRep N (onSevenArr [6]) tPv := prep_onSevenArr onThree_t_letters
 
 theorem t_x0 :
     tPv x0 = x0 := by
   apply Fin.ext
   rw [← prep_t x0]
-  exact t_check.1
+  exact Certificates.certificate8139.1
 
 theorem t_cube :
     tPv ^ 3 = 1 := by
-  have h := eq_of_peq (prep_pcomp prep_t (prep_pcomp prep_t prep_t)) prep_pid t_check.2.2.2.1
+  have h := eq_of_peq (prep_pcomp prep_t (prep_pcomp prep_t prep_t)) prep_pid Certificates.certificate8139.2.2.2.1
   rw [pow_succ, pow_succ, pow_one, mul_assoc]
   exact h
 
@@ -100,14 +85,14 @@ theorem t_ne_one :
     tPv ≠ 1 := by
   intro h
   have := (peq_iff prep_t prep_pid).2 h
-  rw [t_check.2.2.2.2] at this
+  rw [Certificates.certificate8139.2.2.2.2] at this
   exact Bool.false_ne_true this
 
 theorem card_centralizer_t_le :
     Nat.card (centralizer {tPv} ⊓ Pv : Subgroup (Equiv.Perm (Fin N))) ≤ 3240 := by
   have h := card_centralizer_le_of_good prep_t (evalS_mem _) t_x0 (bad := [])
     (fun q hq => by simp at hq)
-  rw [t_check.2.1, t_check.2.2.1] at h
+  rw [Certificates.certificate8139.2.1, Certificates.certificate8139.2.2.1] at h
   exact h
 
 theorem P0G_inf_ker :
@@ -136,8 +121,8 @@ theorem card_map_P0G :
 
 theorem factorization_card_Pv :
     (Nat.card Pv).factorization 3 = 4 := by
-  rw [card_Pv', show (460815505920 : ℕ) = 3 ^ 4 * 5689080320 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [CFSG.ONSchreier.card_Pv, show (460815505920 : ℕ) = 3 ^ 4 * 5689080320 by norm_num,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -181,25 +166,6 @@ theorem tP_conj :
   rw [← h1]
   group
 
-theorem card_centralizer_conj {X : Type*} [Group X] (a h : X) :
-    Nat.card (centralizer {h⁻¹ * a * h}) = Nat.card (centralizer {a}) := by
-  have e : (centralizer {h⁻¹ * a * h} : Subgroup X) = (centralizer {a}).map
-      (MulAut.conj h⁻¹).toMonoidHom := by
-    ext g
-    simp only [mem_centralizer_singleton_iff, mem_map, MulEquiv.coe_toMonoidHom,
-      MulAut.conj_apply, inv_inv]
-    constructor
-    · intro hg
-      refine ⟨h * g * h⁻¹, ?_, by group⟩
-      calc h * g * h⁻¹ * a = h * (g * (h⁻¹ * a * h)) * h⁻¹ := by group
-        _ = h * ((h⁻¹ * a * h) * g) * h⁻¹ := by rw [hg]
-        _ = a * (h * g * h⁻¹) := by group
-    · rintro ⟨y, hy, rfl⟩
-      calc h⁻¹ * y * h * (h⁻¹ * a * h) = h⁻¹ * (y * a) * h := by group
-        _ = h⁻¹ * (a * y) * h := by rw [hy]
-        _ = h⁻¹ * a * h * (h⁻¹ * y * h) := by group
-  rw [e, Subgroup.card_map_of_injective (MulAut.conj h⁻¹).injective]
-
 theorem card_centralizer_tP_le :
     Nat.card (centralizer {tP} : Subgroup Pv) ≤ 3240 := by
   have hle : (centralizer {tP} : Subgroup Pv).map Pv.subtype ≤ centralizer {tPv} ⊓ Pv := by
@@ -228,7 +194,7 @@ theorem phiM_x0_x3_comm :
 theorem card_centralizer_phi_x0_le :
     Nat.card (centralizer {phiM (xG 0)} : Subgroup Pv) ≤ 3240 := by
   obtain ⟨h, hh⟩ := tP_conj
-  rw [← hh, card_centralizer_conj]
+  rw [← hh, card_centralizer_inv_mul_mul]
   exact card_centralizer_tP_le
 
 theorem card_centralizer_x0_le :
@@ -240,7 +206,7 @@ theorem card_centralizer_x0_le :
   have h1 := Ch.card_mul_index
   have h2 := D.card_mul_index
   rw [card_GM] at h1
-  rw [card_Pv'] at h2
+  rw [CFSG.ONSchreier.card_Pv] at h2
   have hD : Nat.card D ≤ 3240 := card_centralizer_phi_x0_le
   have hCh : Nat.card Ch = 3 * Nat.card D := by
     have hpos : 0 < D.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
@@ -301,3 +267,14 @@ theorem card_centralizer_x0_le :
   omega
 
 end CFSG.RankThree.Native.ONTriple
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.L37
+open CFSG.RankThree.Native.ONTriple
+open scoped commutatorElement
+
+public theorem orderOf_zG' : orderOf zG = 3 := by
+  rw [← modelEquiv_zF, MulEquiv.orderOf_eq, orderOf_zF]
+
+end CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.L37

@@ -17,9 +17,9 @@ omit [Finite G] in
 theorem conjClosure_eq_bot_iff {N E : Subgroup G} : conjClosure N E = ⊥ ↔ E = ⊥ := by
   constructor
   · intro h
-    exact le_bot_iff.mp (h ▸ uc22p22v_le_conjClosure N E)
+    exact le_bot_iff.mp (h ▸ InS3.Campbell340.le_conjClosure_self N E)
   · rintro rfl
-    refine le_bot_iff.mp (uc22p22v_conjClosure_le (F := ⊥) ?_ le_rfl)
+    refine le_bot_iff.mp (uc22p22v_conjClosure_le (W := ⊥) ?_ le_rfl)
     intro x _
     rw [Subgroup.mem_normalizer_iff]
     intro y
@@ -37,7 +37,7 @@ theorem exists_mem_aSet_le_of_isSylowIn {W : Type*} [CommGroup W] [Finite W]
   have : Finite (MulAut W) := Finite.of_injective (fun f : MulAut W => (f : W → W))
     DFunLike.coe_injective
   obtain ⟨x, hxX, hle⟩ := E3.exists_le_conj_of_isSylowIn hT hA₀.1
-    (E3.isPGroup_of_isElemAbelian2 hA₀.2.2.1)
+    (IsElemAbelian2.isPGroup hA₀.2.2.1)
   refine ⟨A₀.map (CFSG.Quasithin.H.congrHom x), ?_, ?_⟩
   · have hXmap : X.map (CFSG.Quasithin.H.congrHom x) = X := by
       apply le_antisymm
@@ -151,7 +151,7 @@ private theorem sTil_mem_fixV_barSub_iff {W : Subgroup G} (hW : IsElemAbelian 2 
 
 private theorem sTil_mem_fixV_T {S : Subgroup G} (hSZ : S ≤ D.Z)
     (hW : IsElemAbelian 2 (conjClosure c.L0 S)) {s : G} (hs : s ∈ S) :
-    sTil hW (uc22p22v_le_conjClosure c.L0 S hs) ∈
+    sTil hW (InS3.Campbell340.le_conjClosure_self c.L0 S hs) ∈
       fixV (barSub ⊥ (conjClosure c.L0 S) hW D.T) :=
   (sTil_mem_fixV_barSub_iff hW _).2 fun _ hg _ =>
     (Subgroup.mem_centralizer_iff.mp (T_le_centralizer_of_le_Z hSZ hg) s hs).symm
@@ -159,7 +159,7 @@ private theorem sTil_mem_fixV_T {S : Subgroup G} (hSZ : S ≤ D.Z)
 private theorem eq_top_of_stable {S : Subgroup G} (hSZ : S ≤ D.Z)
     (hW : IsElemAbelian 2 (conjClosure c.L0 S))
     {J : Subgroup (Vtil (⊥ : Subgroup G) (conjClosure c.L0 S) hW)}
-    (hS : ∀ s (hs : s ∈ S), sTil hW (uc22p22v_le_conjClosure c.L0 S hs) ∈ J)
+    (hS : ∀ s (hs : s ∈ S), sTil hW (InS3.Campbell340.le_conjClosure_self c.L0 S hs) ∈ J)
     (hJ : StableUnder (barSub ⊥ (conjClosure c.L0 S) hW c.L0) J) : J = ⊤ := by
   have hL0s : c.L0 ≤ stabTil (⊥ : Subgroup G) (conjClosure c.L0 S) :=
     le_sup_left.trans (sup_le_stabTil_conjClosure c hSZ)
@@ -185,7 +185,7 @@ private theorem eq_top_of_stable {S : Subgroup G} (hSZ : S ≤ D.Z)
     simpa [mul_assoc] using this
   have hSP : S ≤ preTil ⊥ (conjClosure c.L0 S) hW J := by
     intro s hs
-    rw [mem_preTil_iff_of_mem ⊥ (conjClosure c.L0 S) hW J (uc22p22v_le_conjClosure c.L0 S hs)]
+    rw [mem_preTil_iff_of_mem ⊥ (conjClosure c.L0 S) hW J (InS3.Campbell340.le_conjClosure_self c.L0 S hs)]
     exact hS s hs
   have hWP := uc22p22v_conjClosure_le hLP hSP
   refine eq_top_iff.2 fun q _ => ?_
@@ -265,10 +265,6 @@ theorem pCore_barSub_sup_eq_bot {S : Subgroup G} (hSZ : S ≤ D.Z)
     eq_bot_of_le_barSub_T_of_stable c hSZ hW hQT hstab
   exact (Subgroup.map_eq_bot_iff_of_injective _ X.subtype_injective).1 hQ
 
-theorem inf_Z_ne_bot_of_eq_conjClosure {V : Subgroup G}
-    (hVN : V = conjClosure c.N (V ⊓ D.Z)) (hV1 : V ≠ ⊥) : V ⊓ D.Z ≠ ⊥ :=
-  fun h => hV1 (by rw [hVN, h, conjClosure_eq_bot_iff.mpr rfl])
-
 theorem fixV_barSub_T_ne_fixV_barSub_sup {S : Subgroup G} (hSZ : S ≤ D.Z) (hS1 : S ≠ ⊥)
     (hW : IsElemAbelian 2 (conjClosure c.L0 S)) :
     fixV (barSub ⊥ (conjClosure c.L0 S) hW D.T) ≠
@@ -276,7 +272,7 @@ theorem fixV_barSub_T_ne_fixV_barSub_sup {S : Subgroup G} (hSZ : S ≤ D.Z) (hS1
   intro h
   obtain ⟨z, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hS1
   have hzS : (z : G) ∈ S := z.2
-  have hmem : sTil hW (uc22p22v_le_conjClosure c.L0 S hzS) ∈
+  have hmem : sTil hW (InS3.Campbell340.le_conjClosure_self c.L0 S hzS) ∈
       fixV (barSub ⊥ (conjClosure c.L0 S) hW (c.L0 ⊔ D.T)) := by
     rw [← h]
     exact sTil_mem_fixV_T c hSZ hW hzS

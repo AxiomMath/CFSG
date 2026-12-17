@@ -30,13 +30,10 @@ theorem hn : (12 : ℕ) < 2 ^ 32 := by norm_num
 
 theorem valid : ValidSchreier m12Certificate := chainK_valid chainQ (by decide) (by decide)
 
-theorem and_of_bAnd {a b : Bool} (h : bAnd(a, b) = true) : a = true ∧ b = true := by
-  cases a <;> simp_all
-
 theorem prep_word {wd : List ℤ} {P : ℕ} (h : bAnd(abOK wd, Nat.beq (abWordK 12 4 (mask 4)
     (pidn 12 4) (M12Q.S 0) (M12Q.SI 0) (M12Q.S 1) (M12Q.SI 1) wd) P) = true) :
     PRep 12 4 P (evalCodes [m12gA, m12gB] wd) :=
-  prep_of_imageList (img_word (and_of_bAnd h).1 (and_of_bAnd h).2)
+  prep_of_imageList (img_word (KC.Benes.andB_true h).1 (KC.Benes.andB_true h).2)
 
 theorem orig_eq : m12Certificate.originalSubgroup =
     Subgroup.closure ({m12gA, m12gB} : Set (Equiv.Perm (Fin 12))) := by
@@ -85,7 +82,7 @@ theorem pE2 (e : ℕ) (he : e < 4) : PRep 12 4 (E2L.getD e 0) (es.getD e (1, 1))
 theorem hE : ∀ e < 4, PRep 12 4 (E1L.getD e 0) (es.getD e (1, 1)).1 ∧ E1L.getD e 0 >>> (12 * 4) = 0 ∧
     PRep 12 4 (E2L.getD e 0) (es.getD e (1, 1)).2 ∧ E2L.getD e 0 >>> (12 * 4) = 0 := by
   intro e he
-  have h := and_of_bAnd (allN_spec shr.2 e he)
+  have h := KC.Benes.andB_true (allN_spec shr.2 e he)
   exact ⟨pE1 e he, Nat.eq_of_beq_eq_true h.1, pE2 e he, Nat.eq_of_beq_eq_true h.2⟩
 
 abbrev hGens0 : List (Equiv.Perm (Fin 12)) := MathieuC3.m12Words0.map (evalCodes [m12gA, m12gB])
@@ -99,7 +96,7 @@ theorem chainH0 : ChainK 12 4 hGens0 MathieuC3.m12ChainWords0 (#v[2, 3] : Vector
   have hj4 : j < 4 := by simpa [hGens0, MathieuC3.m12Words0] using hj
   rw [getD_map_eval]
   have h := allN_spec bH0 j hj4
-  exact img_word (and_of_bAnd h).1 (and_of_bAnd h).2
+  exact img_word (KC.Benes.andB_true h).1 (KC.Benes.andB_true h).2
 
 theorem chainH1 : ChainK 12 4 hGens1 MathieuC3.m12ChainWords1 (#v[2, 3] : Vector (Fin 12) 2)
     M12CH1.S M12CH1.SI M12CH1.LR M12CH1.TR M12CH1.TRI 6 M12CH1.BP 1 16 := by
@@ -108,7 +105,7 @@ theorem chainH1 : ChainK 12 4 hGens1 MathieuC3.m12ChainWords1 (#v[2, 3] : Vector
   have hj4 : j < 4 := by simpa [hGens1, MathieuC3.m12Words1] using hj
   rw [getD_map_eval]
   have h := allN_spec bH1 j hj4
-  exact img_word (and_of_bAnd h).1 (and_of_bAnd h).2
+  exact img_word (KC.Benes.andB_true h).1 (KC.Benes.andB_true h).2
 
 abbrev HQ0 : RawSchreierDatum 12 :=
   certificate (by decide) hGens0 MathieuC3.m12ChainWords0 #v[2, 3] (by decide)

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec7Final
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Helpers
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Orders
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec710Kap
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,33 +16,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-theorem s7f_not_comm_of_quasisimple {X : Subgroup G} (hX : IsQuasisimple ↥X)
-    (h : ∀ a ∈ X, ∀ b ∈ X, a * b = b * a) : False := by
-  obtain ⟨-, -, a, b, hab⟩ := hX
-  induction a using QuotientGroup.induction_on with
-  | H a =>
-    induction b using QuotientGroup.induction_on with
-    | H b =>
-      apply hab
-      rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-      congr 1
-      exact Subtype.ext (h _ a.2 _ b.2)
-
-theorem s7f_conj_mem_centralizer {Y : Subgroup G} {e c : G} (he : e ∈ normalizer (Y : Set G))
-    (hc : c ∈ centralizer (Y : Set G)) : e * c * e⁻¹ ∈ centralizer (Y : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro y hy
-  have hy' : e⁻¹ * y * e ∈ Y := by
-    have h := (Subgroup.mem_normalizer_iff.mp ((normalizer (Y : Set G)).inv_mem he) y).mp hy
-    rwa [inv_inv] at h
-  have h := hc _ hy'
-  calc y * (e * c * e⁻¹) = e * ((e⁻¹ * y * e) * c) * e⁻¹ := by group
-    _ = e * (c * (e⁻¹ * y * e)) * e⁻¹ := by rw [h]
-    _ = e * c * e⁻¹ * y := by group
-
-theorem s7f_layerCent_le (L : Subgroup G) (s : G) : layerCent L s ≤ L :=
-  (Subgroup.map_subtype_le (CFSG.layer ↥(L ⊓ centralizer ({s} : Set G)))).trans inf_le_left
 
 theorem s7f_not_mem_tB [Finite G] (h36 : Asc82Lemma36) (hP : Asc82Tab6P) {t : G}
     {L S : Subgroup G} {z g : G} {B E : Subgroup G} (hE : Sec7E G t L S z g B E) {b : G}
@@ -58,7 +32,7 @@ theorem s7f_not_mem_tB [Finite G] (h36 : Asc82Lemma36) (hP : Asc82Tab6P) {t : G}
     intro b' hb'
     obtain ⟨e, he, het⟩ :=
       hE.trans (t * (b' * b₀⁻¹)) ⟨b' * b₀⁻¹, B.mul_mem hb' (B.inv_mem hb₀), rfl⟩
-    have h1 := s7f_conj_mem_centralizer (hEY he) haY
+    have h1 := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hEY he) haY
     have h2 : e * (t * b₀) * e⁻¹ = t * b' := by
       calc e * (t * b₀) * e⁻¹ = (e * t * e⁻¹) * (e * b₀ * e⁻¹) := by group
         _ = t * (b' * b₀⁻¹) * b₀ := by rw [het, hEB e he b₀ hb₀]
@@ -74,10 +48,10 @@ theorem s7f_not_mem_tB [Finite G] (h36 : Asc82Lemma36) (hP : Asc82Tab6P) {t : G}
     rw [← (hP.aut_B G L hc.ctx.isOm6P (S ⊓ L) (hc.ctx.isSylow2Of_inf h36) B
       hc.normalE16).2.1]
     intro x hx
-    refine ⟨s7f_layerCent_le L b hx, Subgroup.mem_centralizer_iff.mpr fun c hc' => ?_⟩
+    refine ⟨layerCent_le L b hx, Subgroup.mem_centralizer_iff.mpr fun c hc' => ?_⟩
     exact (Subgroup.mem_centralizer_iff.mp (hBY c hc') x (hXY hx)).symm
   have : IsMulCommutative B := hc.normalE16.2.1.1.1
-  exact s7f_not_comm_of_quasisimple hXq fun x hx y hy =>
+  exact Quasithin.not_commute_of_isQuasisimple1527d hXq fun x hx y hy =>
     setLike_mul_comm (hXB hx) (hXB hy)
 
 theorem s7f_not_om6m_of_om6p [Finite G] {L : Subgroup G} (hL : IsOm6P L) (hM : IsOm6M L) :

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbC13Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbQab
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbP12f
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -49,13 +50,6 @@ theorem c13_normal_Y (hc : Ctx13A t L S x₁ x₂ lam rho tau om) :
     simp
   rw [hid, hk2]; group
 
-omit [Finite G] in
-private theorem comm_of_conj_eq {x : G} (h : rho * x * rho⁻¹ = x) : x * rho = rho * x := by
-  have h' : rho * x = x * rho := by
-    have := congrArg (fun u => u * rho) h
-    simpa [mul_assoc] using this
-  exact h'.symm
-
 theorem c13_fpf_YV (hc : Ctx13A t L S x₁ x₂ lam rho tau om) :
     FpfSetting (ctxYq t tau x₁ x₂ rho) (fourGrp x₁ x₂) rho where
   QP := c13_V_le_Y hc
@@ -66,7 +60,7 @@ theorem c13_fpf_YV (hc : Ctx13A t L S x₁ x₂ lam rho tau om) :
     (c13_normal_Y hc).2 rho (l12_rho_lam_mem_M hc.toCtx11).1 x hx
   rhoQ := fun x hx => hc.normal_V.2 rho (l12_rho_lam_mem_M hc.toCtx11).1 x hx
   fix := fun x hx hfix =>
-    l12_cent_Q_rho hc.toCtx11 x (ctxYq_le_ctxQ hx) (comm_of_conj_eq hfix)
+    l12_cent_Q_rho hc.toCtx11 x (ctxYq_le_ctxQ hx) (mul_comm_of_conj_eq hfix)
   cardQ := by rw [(hc.wreath.fourGrp_eq_omega).2.2]
   idx := by
     have hinf : fourGrp x₁ x₂ ⊓ ctxYq t tau x₁ x₂ rho = fourGrp x₁ x₂ :=
@@ -83,7 +77,7 @@ theorem c13_fpf_QY (hc : Ctx13A t L S x₁ x₂ lam rho tau om) :
   rhoP := fun x hx => hc.normal_Q.2 rho (l12_rho_lam_mem_M hc.toCtx11).1 x hx
   rhoQ := fun x hx =>
     (c13_normal_Y hc).2 rho (l12_rho_lam_mem_M hc.toCtx11).1 x hx
-  fix := fun x hx hfix => l12_cent_Q_rho hc.toCtx11 x hx (comm_of_conj_eq hfix)
+  fix := fun x hx hfix => l12_cent_Q_rho hc.toCtx11 x hx (mul_comm_of_conj_eq hfix)
   cardQ := by rw [card_ctxYq hc.q_iso]
   idx := by
     have hinf : ctxYq t tau x₁ x₂ rho ⊓ ctxQ t tau x₁ x₂ rho = ctxYq t tau x₁ x₂ rho :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveIdentDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -9,37 +10,6 @@ namespace CFSG.StandardType
 section
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem ggMap_conj_centralizer (g : G) (H : Subgroup G) :
-    (Subgroup.centralizer (H : Set G)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.centralizer ((H.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-  ext z
-  constructor
-  · intro hz
-    obtain ⟨c, hc, hcz⟩ := Subgroup.mem_map.mp hz
-    rw [← hcz]
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro y hy
-    obtain ⟨h, hh, hhy⟩ := Subgroup.mem_map.mp hy
-    rw [← hhy]
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    calc g * h * g⁻¹ * (g * c * g⁻¹) = g * (h * c) * g⁻¹ := by group
-      _ = g * (c * h) * g⁻¹ := by rw [hc h hh]
-      _ = g * c * g⁻¹ * (g * h * g⁻¹) := by group
-  · intro hz
-    rw [Subgroup.mem_centralizer_iff] at hz
-    refine Subgroup.mem_map.mpr ⟨g⁻¹ * z * g, ?_, ?_⟩
-    · rw [Subgroup.mem_centralizer_iff]
-      intro h hh
-      have h2 : (MulAut.conj g).toMonoidHom h * z = z * (MulAut.conj g).toMonoidHom h :=
-        hz ((MulAut.conj g).toMonoidHom h) (Subgroup.mem_map.mpr ⟨h, hh, rfl⟩)
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at h2
-      calc h * (g⁻¹ * z * g) = g⁻¹ * (g * h * g⁻¹ * z) * g := by group
-        _ = g⁻¹ * (z * (g * h * g⁻¹)) * g := by rw [h2]
-        _ = (g⁻¹ * z * g) * h := by group
-    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
 
 omit [Finite G] in
 theorem ggOTwoPrime_map_conj (g : G) (Y : Subgroup G) :

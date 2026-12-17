@@ -25,9 +25,6 @@ instance (Af : Finset (Perm (Fin 5))) : Decidable (IsQuadF Af) := by
 instance (Af : Finset (Perm (Fin 5))) : Decidable (HasSwapsF Af) := by
   unfold HasSwapsF; infer_instance
 
-private theorem image_S5SylE : (Finset.univ : Finset (Fin 8)).image S5SylE = S5SylF := by
-  unfold S5SylF; decide +kernel
-
 set_option maxRecDepth 100000 in
 private theorem quadratic_finite : ∀ s ∈ (Finset.univ : Finset (Fin 8)).powerset,
     (1 : Perm (Fin 5)) ∈ s.image S5SylE → OfdMul (s.image S5SylE) →

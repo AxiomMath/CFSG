@@ -68,11 +68,11 @@ theorem pgl_of_conj {x : G} (hx : x ∈ centralizer ({z * t} : Set G))
   refine ⟨H.l512 x hxT, ?_⟩
   rcases H.l513 x hxT with h1 | h1 | h1
   · exfalso
-    rcases H.conj_z_eq_of_mem_sup hx (mem_sup_left h1) with h2 | h2
+    rcases H.conj_z_eq_of_mem_sup hx (Subgroup.mem_sup_left h1) with h2 | h2
     · exact hxz h2
     · exact hxt h2
   · exfalso
-    rcases H.conj_z_eq_of_mem_sup hx (mem_sup_right h1) with h2 | h2
+    rcases H.conj_z_eq_of_mem_sup hx (Subgroup.mem_sup_right h1) with h2 | h2
     · exact hxz h2
     · exact hxt h2
   · exact h1
@@ -104,7 +104,7 @@ theorem fix_Rs_of_conj {x : G} (hx : x ∈ centralizer ({z * t} : Set G))
     rw [this, e, H.conj_s_inv_t])
   have hfix := H.fix_R_of_conj hx'C hx'T hx'z hx't
   intro r hr hrc
-  have h1 : s * r * s⁻¹ ∈ S ⊓ L := mem_conjugate_iff.mp hr
+  have h1 : s * r * s⁻¹ ∈ S ⊓ L := SolAltLit.mem_conjugate_iff_conj.mp hr
   have h2 : s * r * s⁻¹ * (x'⁻¹ * z * x') = x'⁻¹ * z * x' * (s * r * s⁻¹) := by
     rw [he]
     calc s * r * s⁻¹ * (s * (x⁻¹ * z * x) * s⁻¹) = s * (r * (x⁻¹ * z * x)) * s⁻¹ := by group

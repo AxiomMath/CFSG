@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434G28Check
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -46,7 +48,7 @@ open scoped Matrix
 
 theorem valid_vecCode {v : Array ℕ} (hv : ∀ i < 6, v[i]! < 8) : Valid (vecCode v) := by
   refine ⟨by simp [vecCode], fun t ht => ?_⟩
-  rw [vecCode, getElem!_ofFn_nat' _ ht]
+  rw [vecCode, getElem!_ofFn_lt _ ht]
   split_ifs
   · exact hv _ (by omega)
   · norm_num
@@ -57,7 +59,7 @@ theorem decode_vecCode {v : Array ℕ} (i j : Fin 6) :
   have e1 : (6 * i.val + j.val) / 6 = i.val := by omega
   have e2 : (6 * i.val + j.val) % 6 = j.val := by omega
   simp only [decode, Matrix.of_apply]
-  rw [vecCode, getElem!_ofFn_nat' _ ht]
+  rw [vecCode, getElem!_ofFn_lt _ ht]
   simp only [e1, e2]
   split_ifs
   · rfl
@@ -65,7 +67,7 @@ theorem decode_vecCode {v : Array ℕ} (i j : Fin 6) :
 
 theorem valid_transCode {A : Array ℕ} (hA : Valid A) : Valid (transCode A) := by
   refine ⟨by simp [transCode], fun t ht => ?_⟩
-  rw [transCode, getElem!_ofFn_nat' _ ht]
+  rw [transCode, getElem!_ofFn_lt _ ht]
   exact hA.2 _ (by omega)
 
 theorem decode_transCode {A : Array ℕ} : decode (transCode A) = (decode A).transpose := by
@@ -74,20 +76,20 @@ theorem decode_transCode {A : Array ℕ} : decode (transCode A) = (decode A).tra
   have e1 : (6 * i.val + j.val) / 6 = i.val := by omega
   have e2 : (6 * i.val + j.val) % 6 = j.val := by omega
   simp only [decode, Matrix.of_apply, Matrix.transpose_apply]
-  rw [transCode, getElem!_ofFn_nat' _ ht]
+  rw [transCode, getElem!_ofFn_lt _ ht]
   simp only [e1, e2]
 
 theorem valid_jCode : Valid jCode := by
   refine ⟨by simp [jCode], fun t ht => ?_⟩
-  rw [jCode, getElem!_ofFn_nat' _ ht]
+  rw [jCode, getElem!_ofFn_lt _ ht]
   split_ifs <;> norm_num
 
 theorem valid_linCode {w : Array ℕ} {Q : Array (Array ℕ)} (hw : ∀ i < 6, w[i]! < 8)
     (hQ : ∀ i < 6, Valid Q[i]!) : Valid (linCode w Q) := by
   refine ⟨by simp [linCode], fun t ht => ?_⟩
-  rw [linCode, getElem!_ofFn_nat' _ ht]
+  rw [linCode, getElem!_ofFn_lt _ ht]
   have l : ∀ i, i < 6 → mt w[i]! (Q[i]!)[t]! < 8 := fun i hi => mt_lt (hw i hi) ((hQ i hi).2 t ht)
-  exact xor_lt8' (xor_lt8' (xor_lt8' (xor_lt8' (xor_lt8' (l 0 (by omega)) (l 1 (by omega)))
+  exact xor_lt8 (xor_lt8 (xor_lt8 (xor_lt8 (xor_lt8 (l 0 (by omega)) (l 1 (by omega)))
     (l 2 (by omega))) (l 3 (by omega))) (l 4 (by omega))) (l 5 (by omega))
 
 theorem decode_linCode_six {w : Array ℕ} {Q : Array (Array ℕ)} (hw : ∀ i < 6, w[i]! < 8)
@@ -101,7 +103,7 @@ theorem decode_linCode_six {w : Array ℕ} {Q : Array (Array ℕ)} (hw : ∀ i <
   have l : ∀ k, k < 6 → mt w[k]! (Q[k]!)[6 * i.val + j.val]! < 8 :=
     fun k hk => mt_lt (hw k hk) ((hQ k hk).2 _ ht)
   simp only [decode, Matrix.of_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul]
-  rw [linCode, getElem!_ofFn_nat' _ ht]
+  rw [linCode, getElem!_ofFn_lt _ ht]
   rw [ofNat'_xor6 (l 0 (by omega)) (l 1 (by omega)) (l 2 (by omega)) (l 3 (by omega))
     (l 4 (by omega)) (l 5 (by omega))]
   rw [ofNat'_mt (hw 0 (by omega)) ((hQ 0 (by omega)).2 _ ht),
@@ -120,7 +122,7 @@ theorem decode_linCode {w : Array ℕ} {Q : Array (Array ℕ)} (hw : ∀ i < 6, 
 theorem valid_cCode {g : Array (Array ℕ)} (hg : ∀ k < 6, Valid g[k]!) {i : ℕ} (hi : i < 6) :
     Valid (cCode g i) := by
   refine ⟨by simp [cCode], fun t ht => ?_⟩
-  rw [cCode, getElem!_ofFn_nat' _ ht]
+  rw [cCode, getElem!_ofFn_lt _ ht]
   exact (hg _ (by omega)).2 _ (by omega)
 
 theorem decode_cCode (g : Array (Array ℕ)) (i : ℕ) (r k : Fin 6) :
@@ -129,18 +131,12 @@ theorem decode_cCode (g : Array (Array ℕ)) (i : ℕ) (r k : Fin 6) :
   have e1 : (6 * r.val + k.val) / 6 = r.val := by omega
   have e2 : (6 * r.val + k.val) % 6 = k.val := by omega
   simp only [decode, Matrix.of_apply]
-  rw [cCode, getElem!_ofFn_nat' _ ht]
+  rw [cCode, getElem!_ofFn_lt _ ht]
   simp only [e1, e2]
 
 theorem qCodes_get (g : Array (Array ℕ)) (binv : Array ℕ) {i : ℕ} (hi : i < 6) :
     (qCodes g binv)[i]! = mulCode (cCode g i) binv := by
-  rw [qCodes, getElem!_ofFn_nat' _ hi]
-
-theorem decode_powCode {A : Array ℕ} (hA : Valid A) (k : ℕ) :
-    decode (powCode A k) = (decode A) ^ k := by
-  induction k with
-  | zero => simp [powCode, decode_idCode]
-  | succ k ih => rw [powCode, decode_mulCode (valid_powCode hA k) hA, ih, pow_succ]
+  rw [qCodes, getElem!_ofFn_lt _ hi]
 
 theorem pow_nine_of_commutes {g : Array (Array ℕ)} {v0 b binv : Array ℕ}
     (h : centOK g v0 b binv = true) {P : Matrix (Fin 6) (Fin 6) GF8}
@@ -218,7 +214,7 @@ theorem pow_nine_of_commutes {g : Array (Array ℕ)} {v0 b binv : Array ℕ}
       hdecM]
     exact hsymp
   · have := congrArg decode hpow
-    rw [decode_powCode hMv, hdecM, decode_idCode] at this
+    rw [KC.G28.decode_powCode hMv, hdecM, decode_idCode] at this
     exact this
 
 end CFSG.RankThree.PartTwo.Sec4.Item434G28

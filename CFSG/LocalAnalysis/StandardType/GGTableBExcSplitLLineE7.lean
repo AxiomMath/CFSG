@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSplitLLine
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSplitLBstar
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

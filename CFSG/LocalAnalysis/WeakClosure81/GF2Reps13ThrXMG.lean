@@ -22,46 +22,6 @@ private def w16g_pos {X : Subgroup (MulAut W)} (u₁ u₂ c d : s13IsoComps X) :
     Fin 4 → s13IsoComps X :=
   ![u₁, u₂, c, d]
 
-omit [Finite W] in
-private theorem w16g_supp_zpow_coord_iff {X : Subgroup (MulAut W)}
-    {lam : s13IsoComps X → Additive ↥X →+ ZMod 3} (hl : IsCoord X 3 lam)
-    (z : ↥X) (U : s13IsoComps X) :
-    (U : Subgroup W) ∈ s13Supp X (Subgroup.zpowers (z : MulAut W)) ↔
-      lam U (Additive.ofMul z) ≠ 0 := by
-  have h1 : (U : Subgroup W) ∈ s13Supp X (Subgroup.zpowers (z : MulAut W)) ↔
-      commSub (U : Subgroup W) (Subgroup.zpowers (z : MulAut W)) ≠ ⊥ := by
-    simp only [s13Supp, Set.mem_ofPred_eq, U.2, true_and]
-  rw [h1]
-  exact (coord_ne_zero_iff hl z U).symm
-
-omit [Finite W] in
-private theorem w16g_finsum_four_distinct {X : Subgroup (MulAut W)}
-    (u₁ u₂ c d : s13IsoComps X)
-    (h12 : u₁ ≠ u₂) (h1c : u₁ ≠ c) (h1d : u₁ ≠ d)
-    (h2c : u₂ ≠ c) (h2d : u₂ ≠ d) (hcd : c ≠ d)
-    (f : ↥(s13IsoComps X) → ZMod 3)
-    (hf : ∀ U, U ≠ u₁ → U ≠ u₂ → U ≠ c → U ≠ d → f U = 0) :
-    ∑ᶠ U, f U = f u₁ + f u₂ + f c + f d := by
-  classical
-  have hsupp : Function.support f ⊆
-      (↑({u₁, u₂, c, d} : Finset ↥(s13IsoComps X)) : Set ↥(s13IsoComps X)) := by
-    intro U hU
-    simp only [Function.mem_support] at hU
-    by_contra hnot
-    simp only [Finset.mem_coe, Finset.mem_insert, Finset.mem_singleton, not_or] at hnot
-    exact hU (hf U hnot.1 hnot.2.1 hnot.2.2.1 hnot.2.2.2)
-  rw [finsum_eq_finsetSum_of_support_subset f hsupp]
-  have h1 : u₁ ∉ ({u₂, c, d} : Finset ↥(s13IsoComps X)) := by
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨h12, h1c, h1d⟩
-  have h2 : u₂ ∉ ({c, d} : Finset ↥(s13IsoComps X)) := by
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨h2c, h2d⟩
-  have h3 : c ∉ ({d} : Finset ↥(s13IsoComps X)) := by
-    simpa using hcd
-  rw [Finset.sum_insert h1, Finset.sum_insert h2, Finset.sum_insert h3, Finset.sum_singleton]
-  ring
-
 private theorem w16g_ncard_Dset {X : Subgroup (MulAut W)}
     {u₁ u₂ c d : s13IsoComps X}
     (h12 : u₁ ≠ u₂) (h1c : u₁ ≠ c) (h1d : u₁ ≠ d)
@@ -82,26 +42,6 @@ private theorem w16g_ncard_Dset {X : Subgroup (MulAut W)}
     exact fun h => hcd (Subtype.ext h)
   rw [Set.ncard_insert_of_notMem h1, Set.ncard_insert_of_notMem h2,
     Set.ncard_insert_of_notMem h3, Set.ncard_singleton]
-
-private theorem w16g_zpowers_card_three {L : Subgroup (MulAut W)}
-    (hL : Nat.card ↥L = 3) : ∃ q : MulAut W, L = Subgroup.zpowers q := by
-  have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
-  have : IsCyclic ↥L := isCyclic_of_prime_card hL
-  obtain ⟨q, hq⟩ := IsCyclic.exists_generator (α := ↥L)
-  have hqtop : Subgroup.zpowers q = ⊤ := (Subgroup.eq_top_iff' _).mpr hq
-  refine ⟨(q : MulAut W), ?_⟩
-  have hcard : Nat.card ↥L ≤ Nat.card ↥(Subgroup.zpowers (q : MulAut W)) := by
-    have hord : orderOf q = Nat.card ↥L := by
-      rw [← Nat.card_zpowers (q : ↥L), hqtop, Subgroup.card_top]
-    simpa only [Nat.card_zpowers, Subgroup.orderOf_coe, hord] using le_rfl
-  exact (Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr q.2) hcard).symm
-
-omit [Finite W] in
-private theorem w16g_double_conj_map (Q : Subgroup (MulAut W)) (g a : MulAut W) :
-    (Q.map (MulAut.conj a).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      Q.map (MulAut.conj (g * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
 
 private theorem w16g_weight_blocks {X : Subgroup (MulAut W)}
     {lam : s13IsoComps X → Additive ↥X →+ ZMod 3} (hl : IsCoord X 3 lam)
@@ -159,7 +99,7 @@ private theorem w16g_weight_blocks {X : Subgroup (MulAut W)}
     intro U hUsupp hUD
     have hUX : U ∈ s13IsoComps X := hUsupp.1
     have hcoord : lam ⟨U, hUX⟩ (Additive.ofMul x) ≠ 0 :=
-      (w16g_supp_zpow_coord_iff hl x ⟨U, hUX⟩).mp hUsupp
+      (w16g_mem_supp_zpow_coord hl x ⟨U, hUX⟩).mp hUsupp
     have hzero_i : ∀ i : Fin 4, lam (w16g_pos u₁ u₂ c d i) (Additive.ofMul x) = 0 := by
       intro i
       have h := congrFun hyv0 i
@@ -196,7 +136,7 @@ private theorem w16g_weight_blocks {X : Subgroup (MulAut W)}
             Set (Subgroup W)) := by
       rintro U ⟨i, hi, rfl⟩
       refine ⟨?_, hposD i⟩
-      rw [w16g_supp_zpow_coord_iff hl x (w16g_pos u₁ u₂ c d i), ← hyvpos i]
+      rw [w16g_mem_supp_zpow_coord hl x (w16g_pos u₁ u₂ c d i), ← hyvpos i]
       exact hi
     have hScard : ((fun i : Fin 4 => (w16g_pos u₁ u₂ c d i : Subgroup W)) ''
         {i : Fin 4 | w16g_yv lam u₁ u₂ c d x i ≠ 0}).ncard = 3 := by
@@ -282,7 +222,7 @@ private theorem w16g_blocks_of_supp_three (h : HAb A X Q t 3)
   have hfour : ∀ (f : ↥(s13IsoComps X) → ZMod 3),
       (∀ U, U ≠ u₁ → U ≠ u₂ → U ≠ c → U ≠ d → f U = 0) →
       ∑ᶠ U, f U = f u₁ + f u₂ + f c + f d := fun f hf =>
-    w16g_finsum_four_distinct u₁ u₂ c d F.h12 F.h1c F.h1d F.h2c F.h2d F.hcd f hf
+    w16g_finsum_eq_four u₁ u₂ c d F.h12 F.h1c F.h1d F.h2c F.h2d F.hcd f hf
   have hqrx : ∑ᶠ U, lam U (Additive.ofMul q) * lam U (Additive.ofMul r) =
       lam u₁ (Additive.ofMul q) * lam u₁ (Additive.ofMul r) +
       lam u₂ (Additive.ofMul q) * lam u₂ (Additive.ofMul r) +
@@ -387,12 +327,12 @@ private theorem w16g_conj_supp_blocks (h : HAb A X Q t 3)
     exact h.hXA b hb q₀ (h.hQX hq₀)
   have hQb3 : Nat.card ↥(Q.map (MulAut.conj b).toMonoidHom) = 3 := by
     rw [Subgroup.card_map_of_injective (MulAut.conj b).injective, hQ3]
-  obtain ⟨qb, hqb⟩ := w16g_zpowers_card_three hQb3
+  obtain ⟨qb, hqb⟩ := w16g_exists_zpowers_of_card_three hQb3
   have hqbX : (qb : MulAut W) ∈ X := hQbX (hqb ▸ Subgroup.mem_zpowers qb)
   have hsupp_eq : s13Supp X (Q.map (MulAut.conj b).toMonoidHom) =
       s13Supp X (Subgroup.zpowers (qb : MulAut W)) := by rw [hqb]
   have hncard : (s13Supp X (Subgroup.zpowers (qb : MulAut W))).ncard = 3 := by
-    rw [← hsupp_eq, s13Supp_conj (X := X) (L := Q) (g := b) (h.hXA b hb)
+    rw [← hsupp_eq, w16g_s13Supp_conj (X := X) (L := Q) (g := b) (h.hXA b hb)
       (by simpa using fun y hy => h.hXA b⁻¹ (A.inv_mem hb) y hy),
       Set.ncard_image_of_injective _ (Subgroup.map_injective b.injective), he]
   have hres := w16g_blocks_of_supp_three h hH0 hQ3 he F ⟨qb, hqbX⟩ hncard
@@ -419,7 +359,7 @@ theorem w16g_tetra_blocks (h : HAb A X Q t 3)
   have hsuppT : s13Supp X
       (Subgroup.zpowers (q : MulAut W) ⊔ Subgroup.zpowers (r : MulAut W)) = Dset := by
     rw [w16g_tetra_supp h hH0 hQ3 he F, hDset]
-  rw [s13Supp_conj (X := X)
+  rw [w16g_s13Supp_conj (X := X)
     (L := Subgroup.zpowers (q : MulAut W) ⊔ Subgroup.zpowers (r : MulAut W)) (g := g)
     (h.hXA g hg) hg', hsuppT]
   let E1 : Set (Subgroup W) := s13Supp X (Q.map (MulAut.conj g).toMonoidHom)
@@ -429,11 +369,11 @@ theorem w16g_tetra_blocks (h : HAb A X Q t 3)
   have hblocks2 : E2 ⊆ Dset ∨ Disjoint E2 Dset :=
     w16g_conj_supp_blocks h hH0 hQ3 he F (A.mul_mem hg F.ha)
   have hImQ : (fun U : Subgroup W => U.map g.toMonoidHom) '' (s13Supp X Q) = E1 :=
-    (s13Supp_conj (X := X) (L := Q) (g := g) (h.hXA g hg) hg').symm
+    (w16g_s13Supp_conj (X := X) (L := Q) (g := g) (h.hXA g hg) hg').symm
   have hImQa : (fun U : Subgroup W => U.map g.toMonoidHom) ''
       (s13Supp X (Q.map (MulAut.conj a).toMonoidHom)) = E2 := by
-    rw [(s13Supp_conj (X := X) (L := Q.map (MulAut.conj a).toMonoidHom) (g := g)
-      (h.hXA g hg) hg').symm, w16g_double_conj_map Q g a]
+    rw [(w16g_s13Supp_conj (X := X) (L := Q.map (MulAut.conj a).toMonoidHom) (g := g)
+      (h.hXA g hg) hg').symm, map_conj_map_conj_z6 Q g a]
   have hDset_split : Dset = s13Supp X Q ∪
       s13Supp X (Q.map (MulAut.conj a).toMonoidHom) := by
     rw [hDset, F.hsq, F.hsr]

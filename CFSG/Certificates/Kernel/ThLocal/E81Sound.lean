@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.ThLocal.E81Defs
 public import CFSG.Certificates.Kernel.ThLocal.Sound
 import CFSG.Certificates.Kernel.Th.Spec.DceMat
+import CFSG.Init.Prelude
 
 public section
 
@@ -106,7 +107,7 @@ theorem e81_closure [Finite G] {x1 x2 x3 x4 : G} (h12 : x1 * x2 = x2 * x1)
     (hne : ∀ u, u ≠ ((0, 0), (0, 0)) → quadP x1 x2 x3 x4 u ≠ 1) :
     CFSG.Open.IsElemAbelian 3 (Subgroup.closure ({x1, x2, x3, x4} : Set G)) ∧
       81 ≤ Nat.card (Subgroup.closure ({x1, x2, x3, x4} : Set G)) := by
-  refine ⟨isElemAbelian_closure_comm ?_ ?_, ?_⟩
+  refine ⟨Open.IsElemAbelian.closure_of_commute ?_ ?_, ?_⟩
   · intro a ha b hb
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha hb
     rcases ha with rfl | rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl | rfl <;>
@@ -158,7 +159,7 @@ variable {TT o0 o1 o2 : ℕ}
 theorem movesOK_dec {r x y m : ℕ} (h : movesOK TT o0 o1 o2 r x y m = true) :
     ∀ i < m, orB (moveAt TT o0 r x y (i + 1))
       (orB (moveAt TT o1 r x y (i + 1)) (moveAt TT o2 r x y (i + 1))) = true :=
-  rec_all (fun i => orB (moveAt TT o0 r x y (Nat.succ i))
+  recAnd (fun i => orB (moveAt TT o0 r x y (Nat.succ i))
     (orB (moveAt TT o1 r x y (Nat.succ i)) (moveAt TT o2 r x y (Nat.succ i)))) m h
 
 theorem e81OK_dec {r x y : ℕ} (h : e81OK TT o0 o1 o2 r x y = true) :
@@ -168,11 +169,11 @@ theorem e81OK_dec {r x y : ℕ} (h : e81OK TT o0 o1 o2 r x y = true) :
   have h' : bAnd(key3 TT o0 o1 o2 x r r, bAnd(key3 TT o0 o1 o2 y r r,
       bAnd(key3 TT o0 o1 o2 x y y, bAnd(cube3 TT o0 o1 o2 x, bAnd(cube3 TT o0 o1 o2 y,
         movesOK TT o0 o1 o2 r x y 80))))) = true := h
-  obtain ⟨u1, t1⟩ := rec_and h'
-  obtain ⟨u2, t2⟩ := rec_and t1
-  obtain ⟨u3, t3⟩ := rec_and t2
-  obtain ⟨u4, t4⟩ := rec_and t3
-  obtain ⟨u5, u6⟩ := rec_and t4
+  obtain ⟨u1, t1⟩ := KS.SporSch.Pf.band_t h'
+  obtain ⟨u2, t2⟩ := KS.SporSch.Pf.band_t t1
+  obtain ⟨u3, t3⟩ := KS.SporSch.Pf.band_t t2
+  obtain ⟨u4, t4⟩ := KS.SporSch.Pf.band_t t3
+  obtain ⟨u5, u6⟩ := KS.SporSch.Pf.band_t t4
   exact ⟨u1, u2, u3, u4, u5, u6⟩
 
 theorem e81RepOK_dec {reps : List (List ℕ)} {m : ℕ} {E : List ℕ}

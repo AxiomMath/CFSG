@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicYCriterion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -20,7 +25,7 @@ theorem false_of_noCentralizerNormalized (h32 : AS76b.Lemma32) (h33 : AS76b.Lemm
   obtain ⟨g, hg, T, hT1, hT2⟩ := h33 G A hA
   have hR := h32 G A hA
   obtain ⟨ψ, hψ⟩ := exists_isActionHom hW hA.standard.1.1 e
-  have hK := tightlyEmbedded_centralizer_of_standard hA.standard
+  have hK := standardComponentIsStandard.tightlyEmbedded_centralizer hA.standard
   have hgK : g ∉ normalizer (centralizer (A : Set G) : Set G) := by
     rw [hA.standard.2.2.2.1]
     exact hg
@@ -40,10 +45,10 @@ theorem false_of_noCentralizerNormalized (h32 : AS76b.Lemma32) (h33 : AS76b.Lemm
   have hQ : ∀ t ∈ T, t ≠ 1 → ∀ c ∈ A, c * t = t * c →
       c ∈ normalizer (rightConjugate (centralizer (A : Set G)) g : Set G) :=
     fun t ht ht1 c _ hct => mem_normalizer_of_commute_of_tightlyEmbedded
-      (tightlyEmbedded_rightConjugate' hK g) (hT2.le ht) ht1 (hTab t ht) hct
+      (StandardSubgroupAPI.tightlyEmbedded_rightConjugate hK g) (hT2.le ht) ht1 (hTab t ht) hct
   have hTN : T ≤ normalizer (A : Set G) := hT1.le.trans inf_le_right
   have hTC : T ⊓ centralizer (A : Set G) = ⊥ := by
-    refine two_subgroup_of_odd_eq_bot _ (centralizer (A : Set G) ⊓
+    refine two_in_odd_eq_bot _ (centralizer (A : Set G) ⊓
       rightConjugate (centralizer (A : Set G)) g) (hT2.isPGroup.to_inf_left) (hK.2 g hgK) ?_
     exact le_inf inf_le_right (inf_le_left.trans hT2.le)
   refine hN (((rightConjugate (centralizer (A : Set G)) g ⊓ normalizer (A : Set G)).subgroupOf
@@ -61,7 +66,7 @@ theorem false_of_noCentralizerNormalized (h32 : AS76b.Lemma32) (h33 : AS76b.Lemm
       rw [← map_mul, ← map_mul]
       congr 1
       apply Subtype.ext
-      exact commute_of_sq_eq_one hTab hx hy
+      exact FooteLit.commute_of_sq_eq_one hTab hx hy
     · rintro _ ⟨x, hx, rfl⟩
       rw [← map_pow]
       have : x ^ 2 = 1 := Subtype.ext (by simpa using hTab _ hx)

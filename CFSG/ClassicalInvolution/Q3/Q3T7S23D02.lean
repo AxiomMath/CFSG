@@ -53,12 +53,12 @@ theorem exists_chart_psu3 {Φ : Set (Subgroup X)} (P : C22G.PSULayer 3 1 Φ)
   have hker : P.ψ.ker ≤ Subgroup.center (modelUniv .PSU 4 3 1 Fact.out).K := P.ker_le
   have hcop : ∀ x ∈ P.ψ.ker, ¬ 3 ∣ orderOf x :=
     Q3.Q3W.ker_not_dvd_three_model (show IsFundTag .PSU from trivial)
-      Q3T8.Asc77.C22G.PsuPair.admissible P.ψ hker
+      C22G.admissible_psu4_three P.ψ hker
   obtain ⟨eJ⟩ := ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups (by norm_num)
-    (t := .PSU) (n := 4) (by trivial) Q3T8.Asc77.C22G.PsuPair.admissible (by decide)
+    (t := .PSU) (n := 4) (by trivial) C22G.admissible_psu4_three (by decide)
     (by decide) hRJ
   obtain ⟨eJ'⟩ := ModelFacts.nonempty_equiv_sl2_of_mem_fundamentalSubgroups (by norm_num)
-    (t := .PSU) (n := 4) (by trivial) Q3T8.Asc77.C22G.PsuPair.admissible (by decide)
+    (t := .PSU) (n := 4) (by trivial) C22G.admissible_psu4_three (by decide)
     (by decide) hRJ'
   obtain ⟨-, -, -, -, -, -, hP3⟩ :=
     Q3.Q3W.exists_lift_central_involution3 P.ψ hker hcop eJ (hJR ▸ htJ)
@@ -73,7 +73,7 @@ theorem exists_chart_psu3 {Φ : Set (Subgroup X)} (P : C22G.PSULayer 3 1 Φ)
     apply hJJ'
     rw [hJR, hJ'R, h]
   obtain ⟨φ₀, hφ₀⟩ := RouteD.psu_model_equiv (p := 3) (f := 1) (by norm_num)
-    Q3T8.Asc77.C22G.PsuPair.admissible
+    C22G.admissible_psu4_three
   obtain ⟨g₁, hg₂, hg₃⟩ := Q3.Q3P21.y1c (RJ.map φ₀.toMonoidHom) ((hφ₀ RJ).mp hRJ)
     (RJ'.map φ₀.toMonoidHom) ((hφ₀ RJ').mp hRJ')
     (fun h => hRne (Subgroup.map_injective φ₀.injective h))

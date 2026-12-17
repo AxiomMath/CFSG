@@ -2,33 +2,15 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8Basic
 public import CFSG.Quasithin.Background.F7Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.Quasithin
 
 open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique
-
-theorem eq_or_eq_or_eq_or_eq_of_card_four {V : Type*} [Finite V] (hV : Nat.card V = 4)
-    {a b c d : V} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d)
-    (hcd : c ≠ d) (w : V) : w = a ∨ w = b ∨ w = c ∨ w = d := by
-  classical
-  by_contra hw
-  push Not at hw
-  have hcard : (({a, b, c, d, w} : Finset V)).card = 5 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_insert_of_notMem,
-      Finset.card_pair]
-    · exact hw.2.2.2.symm
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨hcd, fun h => hw.2.2.1 h.symm⟩
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨hbc, hbd, fun h => hw.2.1 h.symm⟩
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨hab, hac, had, fun h => hw.1 h.symm⟩
-  have : Fintype V := Fintype.ofFinite V
-  have hle := Finset.card_le_univ ({a, b, c, d, w} : Finset V)
-  rw [hcard, ← Nat.card_eq_fintype_card, hV] at hle
-  omega
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -37,12 +19,12 @@ theorem isTwoReducedIn_of_inf_centralizer_eq {X V : Subgroup G} (hVX : V ≤ X)
     (hC : X ⊓ Subgroup.centralizer (V : Set G) = pCoreOf 2 X) : IsTwoReducedIn X V := by
   refine ⟨hVX, hXN, hV, fun D hDX hXD hD => ?_⟩
   have hD2 : IsPGroup 2 D := by
-    refine isPGroup_two_of_forall fun d hd => ?_
+    refine RankThree.PartTwo.Sec19.SolEven.isPGroup_two_of_forall fun d hd => ?_
     obtain ⟨k, hk⟩ := hD d hd
     have hmem : d ^ 2 ^ k ∈ pCoreOf 2 X := by
       rw [← hC]
       exact ⟨X.pow_mem (hDX hd) _, hk⟩
-    obtain ⟨j, hj⟩ := exists_pow_two_pow_eq_one_of_mem (pCoreOf_isPGroup 2 X) hmem
+    obtain ⟨j, hj⟩ := exists_pow_two_pow_eq_one (pCoreOf_isPGroup 2 X) hmem
     exact ⟨k + j, by rw [pow_add, pow_mul, hj]⟩
   have hDO : D ≤ pCoreOf 2 X := le_pCoreOf_of_le_normalizer 2 hDX hXD hD2
   rw [← hC] at hDO
@@ -68,7 +50,7 @@ theorem not_le_centralizer_L (h : Hyp1281Two G T M L) :
     have hLO : L ≤ pCoreOf 2 (L ⊔ T) := by
       rw [← h.centralizer]
       exact le_inf le_sup_left hLC
-    exact hLO.trans (pCoreOf_two_le_of_isSylowTwoOf hsyl)
+    exact hLO.trans (F53Push.pCoreOf_le_of_sylow hsyl)
   have h2 : IsPGroup 2 ↥(L ⊔ T) := h.sylow.1.to_le (sup_le hLT le_rfl)
   obtain ⟨e⟩ := h.sThree
   have hq : IsPGroup 2 (OTwoQuot (L ⊔ T)) := h2.to_quotient _

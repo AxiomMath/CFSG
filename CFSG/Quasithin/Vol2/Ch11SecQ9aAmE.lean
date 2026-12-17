@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecQ9aL3D
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -97,17 +98,6 @@ theorem eq_one_of_mem_radU {ω : K} (hω : ω ^ 3 = 1) (hω1 : ω ≠ 1) {d : �
   have h := congrFun (hcol k) i
   rw [mulVec_single_one] at h
   simpa [Matrix.col_apply, Pi.single_apply, Matrix.one_apply, eq_comm] using h
-
-theorem exists_cubeRoot [Finite K] (hK : Nat.card K = 4) : ∃ ω : K, ω ^ 3 = 1 ∧ ω ≠ 1 := by
-  have hu : Nat.card Kˣ = 3 := by rw [Nat.card_units, hK]
-  have : Nontrivial Kˣ := by
-    rw [← Finite.one_lt_card_iff_nontrivial, hu]
-    norm_num
-  obtain ⟨u, hu1⟩ := exists_ne (1 : Kˣ)
-  refine ⟨u, ?_, fun h => hu1 (Units.ext h)⟩
-  have h3 : u ^ 3 = 1 := by rw [← hu]; exact pow_card_eq_one'
-  have := congrArg Units.val h3
-  rwa [Units.val_pow_eq_pow_val, Units.val_one] at this
 
 theorem exists_fpf_parab34 [Finite K] [CharP K 2] (hK : Nat.card K = 4) (j : Fin 2) :
     ∃ y ∈ C11P9A.parab34 K j, orderOf y = 3 ∧

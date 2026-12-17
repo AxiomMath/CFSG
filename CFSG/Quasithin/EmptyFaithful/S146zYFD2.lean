@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146zYFD1
 public import CFSG.Quasithin.Vol2.F134LieD4Cells
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -11,11 +12,6 @@ namespace D4Five
 
 open CFSG.LieType.Chevalley CFSG.Blueprint CFSG.Blueprint.Chevalley
 open CFSG.Quasithin.F134.LieD4
-
-theorem not_three_dvd_two_pow_of_d4 (m : ℕ) : ¬ 3 ∣ 2 ^ m := fun h => by
-  have := (Nat.prime_dvd_prime_iff_eq Nat.prime_three Nat.prime_two).1
-    (Nat.prime_three.dvd_of_dvd_pow h)
-  omega
 
 section Triality
 
@@ -80,7 +76,7 @@ theorem le_graphFixedRootBorel_of_card_twentyFive [Finite K] (σ : K ≃+* K) {n
       (show 1 + (2 ^ n) ^ (TwistTag.D4.orbit b).card ∣ 5 ^ 2 by norm_num; exact hBdvd)
     rw [← pow_mul] at hie
     have hpos : 0 < 2 ^ (n * (TwistTag.D4.orbit b).card) := by positivity
-    have h3 := not_three_dvd_two_pow_of_d4 (n * (TwistTag.D4.orbit b).card)
+    have h3 := not_three_dvd_two_pow (n * (TwistTag.D4.orbit b).card)
     have hcase : 2 ^ (n * (TwistTag.D4.orbit b).card) = 2 ^ 2 := by
       interval_cases i <;> simp at hie <;> omega
     have hnd := Nat.pow_right_injective (le_refl 2) hcase

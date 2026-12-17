@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.A6CK.Bridge
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -69,9 +70,6 @@ theorem beqLK_eq (L : List Nat) : ∀ M, beqLK L M = true ↔ L = M := by
     | cons y M =>
       change andB (Nat.beq x y) (beqLK L M) = true ↔ _
       rw [andB_eq, Bool.and_eq_true, Nat.beq_eq, ih, List.cons.injEq]
-
-theorem getD_drop (F : List Nat) (p j : Nat) : (F.drop p).getD j 0 = F.getD (p + j) 0 := by
-  rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_drop]
 
 theorem drop_succ_of {F E' : List Nat} {i x : Nat} (h : F.drop i = x :: E') :
     F.drop (i + 1) = E' ∧ F.getD i 0 = x := by

@@ -3,6 +3,7 @@ module
 public import TauCeti.RepresentationTheory.CharacterTable.Solvable
 public import CFSG.Quasithin.Background.RonanE42ClosedA8
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -42,12 +43,12 @@ theorem c8k_sl27_eq_top_of_not_solvable {H : Subgroup ↥(StatedSL 2 (ZMod 7))}
         (by rw [h4]; norm_num)) hns
     · have hci := Subgroup.card_mul_index H
       rw [h4, hcard] at hci
-      exact CFSG.Quasithin.RonanE42.Closed.eq_top_of_index_le_four (by omega)
+      exact eq_top_of_index_le_four (by omega)
     · have hci := Subgroup.card_mul_index H
       rw [h4, hcard] at hci
-      exact CFSG.Quasithin.RonanE42.Closed.eq_top_of_index_le_four (by omega)
+      exact eq_top_of_index_le_four (by omega)
     · have hci := Subgroup.card_mul_index H
       rw [h4, hcard] at hci
-      exact CFSG.Quasithin.RonanE42.Closed.eq_top_of_index_le_four (by omega)
+      exact eq_top_of_index_le_four (by omega)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

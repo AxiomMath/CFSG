@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S5.RowsBasic
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseII205QTransport
 public import CFSG.ClassicalInvolution.Q3.TL4VtxFam
 public import Certificates.Data.S7Q8
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -168,14 +171,9 @@ section Members
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
-theorem card_eq_eight {T : Subgroup G} (hT : Nonempty (↥T ≃* QuaternionGroup 2)) :
-    Nat.card T = 8 := by
-  obtain ⟨e⟩ := hT
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, QuaternionGroup.card]
-
 theorem isPGroup_of_q8 {T : Subgroup G} (hT : Nonempty (↥T ≃* QuaternionGroup 2)) :
     IsPGroup 2 T :=
-  IsPGroup.of_card (n := 3) (by rw [card_eq_eight hT]; norm_num)
+  IsPGroup.of_card (n := 3) (by rw [lc_card_eq_eight hT]; norm_num)
 
 theorem nonempty_conjSub_mulEquiv {T : Subgroup G} (hT : Nonempty (↥T ≃* QuaternionGroup 2))
     (g : G) : Nonempty (↥(conjSub g T) ≃* QuaternionGroup 2) := by
@@ -191,13 +189,13 @@ theorem eq_of_mem_RSet_le (hΩ : ∀ T ∈ Ω, Nonempty (↥T ≃* QuaternionGro
   obtain ⟨J', hJ', hRJ', -, hmax⟩ := mem_RSet_iff.mp hR
   have h1 : J' = R := hmax J' le_rfl (isPGroup_of_q8 (hΩ J' hJ')) hRJ'
   refine Subgroup.eq_of_le_of_card_ge hRJ ?_
-  rw [← h1, card_eq_eight (hΩ J' hJ'), card_eq_eight hJ]
+  rw [← h1, lc_card_eq_eight (hΩ J' hJ'), lc_card_eq_eight hJ]
 
 theorem card_of_mem_RSet (hΩ : ∀ T ∈ Ω, Nonempty (↥T ≃* QuaternionGroup 2)) {R : Subgroup G}
     (hR : R ∈ RSet Ω) : Nat.card R = 8 := by
   obtain ⟨J', hJ', hRJ', -, hmax⟩ := mem_RSet_iff.mp hR
   rw [← hmax J' le_rfl (isPGroup_of_q8 (hΩ J' hJ')) hRJ']
-  exact card_eq_eight (hΩ J' hJ')
+  exact lc_card_eq_eight (hΩ J' hJ')
 
 theorem exists_eq_zpowers_of_mem_USet (hΩ : ∀ T ∈ Ω, Nonempty (↥T ≃* QuaternionGroup 2))
     {U : Subgroup G} (hU : U ∈ USet Ω) : ∃ u ∈ U, U = Subgroup.zpowers u ∧ orderOf u = 4 := by
@@ -224,7 +222,7 @@ theorem zpowers_mem_USet {J : Subgroup G} (hJ : J ∈ Ω) (hJ8 : Nonempty (↥J 
   refine ⟨J, mem_RSet_self hJ hJ8, (Subgroup.zpowers_le).mpr hu, inferInstance, ?_⟩
   have h1 := Subgroup.card_mul_index ((Subgroup.zpowers u).subgroupOf J)
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe ((Subgroup.zpowers_le).mpr hu)).toEquiv,
-    Nat.card_zpowers, hu4, card_eq_eight hJ8] at h1
+    Nat.card_zpowers, hu4, lc_card_eq_eight hJ8] at h1
   rw [Subgroup.relIndex]
   omega
 
@@ -237,23 +235,6 @@ theorem mem_omegaNbr_of_le {K J : Subgroup G} (hJ : J ∈ Ω)
     (hJ8 : Nonempty (↥J ≃* QuaternionGroup 2)) (hne : J ≠ K)
     (hN : J ≤ Subgroup.normalizer (K : Set G)) : J ∈ omegaNbr Ω K :=
   ⟨hJ, hne, J, mem_RSet_self hJ hJ8, le_rfl, hN⟩
-
-theorem orderOf_conj_inv_mul (n u : G) : orderOf (n⁻¹ * u * n) = orderOf u := by
-  have h := MulEquiv.orderOf_eq (MulAut.conj n⁻¹) u
-  rwa [MulAut.conj_apply, inv_inv] at h
-
-theorem mul_self_eq_of_orderOf_four {T : Subgroup G} {z u : G} (hz : IsUniqueInvolution T z)
-    (hu : u ∈ T) (hu4 : orderOf u = 4) : u * u = z := by
-  have h4 : u ^ 4 = 1 := hu4 ▸ pow_orderOf_eq_one u
-  have h1 : u * u ≠ 1 := by
-    intro h
-    have : orderOf u ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq]; exact h)
-    rw [hu4] at this
-    norm_num at this
-  have h2 : u * u * (u * u) = 1 := by
-    calc u * u * (u * u) = u ^ 4 := by simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-      _ = 1 := h4
-  exact (hz.unique _ (T.mul_mem hu hu) h2).resolve_left h1
 
 end Members
 
@@ -317,7 +298,7 @@ theorem aEmpty_conjClass_of_sylow {Q S : Subgroup G} {z : G}
     rw [inv_inv, ← conjSub_mul] at h1
     exact h1
   have hzJ' : IsUniqueInvolution J' ((n⁻¹ * y) * z * (n⁻¹ * y)⁻¹) := hz.conj _
-  have hsq' := mul_self_eq_of_orderOf_four hzJ' hu'J' hu'4
+  have hsq' := ThmB.mul_self_eq_involution_of_orderOf_four hzJ' hu'J' hu'4
   have hxJ' : conjSub x Q = J' := by
     have hc : ((n⁻¹ * y)⁻¹ * x) * z = z * ((n⁻¹ * y)⁻¹ * x) := by
       have e1 : x * z * x⁻¹ = (n⁻¹ * y) * z * (n⁻¹ * y)⁻¹ := hxz.trans hsq'
@@ -345,13 +326,13 @@ theorem aEmpty_conjClass_of_sylow {Q S : Subgroup G} {z : G}
   refine ⟨n * g₀ * n⁻¹, ?_, ?_⟩
   · have h1 : n * g₀ * n⁻¹ ∈ conjSub n (pairNormalizers Q J' z (n⁻¹ * u * n * (n⁻¹ * u * n))) :=
       conj_mem_conjSub hg₀
-    rw [conjSub_pairNormalizers, hnQ, hJJ'] at h1
+    rw [T3.conjSub_pairNormalizers', hnQ, hJJ'] at h1
     have e1 : n * z * n⁻¹ = z := by
       have := hz.conj n
       rw [hnQ] at this
       exact this.eq hz
     have e2 : n * (n⁻¹ * u * n * (n⁻¹ * u * n)) * n⁻¹ = zJ := by
-      rw [← mul_self_eq_of_orderOf_four hzJ huJ hu4]
+      rw [← ThmB.mul_self_eq_involution_of_orderOf_four hzJ huJ hu4]
       group
     rwa [e1, e2] at h1
   · rw [conjSub_mul, conjSub_mul, hn'Q, hg₀Q, hJJ']
@@ -494,11 +475,11 @@ theorem map_mem_q8Fam (ψ : M ≃* Y) {T : Subgroup M} (hT : T ∈ q8Fam M) :
 
 theorem map_symm_map_eq (θ : Y ≃* M) (T : Subgroup M) :
     (T.map θ.symm.toMonoidHom).map θ.toMonoidHom = T :=
-  Frame.QTransport.map_symm_map θ T
+  LocalAnalysis.WeakClosure81.w183finSp44Pair_map_map_symm θ T
 
 theorem map_map_symm_eq (θ : Y ≃* M) (T : Subgroup Y) :
     (T.map θ.toMonoidHom).map θ.symm.toMonoidHom = T :=
-  Frame.QTransport.map_map_symm θ T
+  map_symm_map_equiv θ T
 
 theorem aStar_vStar_of_edges_equiv (θ : Y ≃* M) {Q₁ Q₂ : Subgroup M} {z : M} (h₁ : Q₁ ∈ q8Fam M)
     (h₂ : Q₂ ∈ q8Fam M) (hz₁ : IsUniqueInvolution Q₁ z) (hz₂ : IsUniqueInvolution Q₂ z)
@@ -581,7 +562,7 @@ theorem nonempty_q8_of_typeRHyp {X : Type} [Group X] [Finite X] {K : Subgroup X}
     (hC : classicalInvolutionOddCore ↥(Subgroup.centralizer ({z} : Set X)) = ⊥) :
     Nonempty (↥K ≃* QuaternionGroup 2) := by
   have hKm : K ∈ CoreAssembly.conjClass K := CoreAssembly.mem_conjClass_self K
-  have hsub := QuaternionBridge.CentQ.isSubnormal_centralizer_gen hK.hyp hKm hz
+  have hsub := Frame.isSubnormal_of_hypOmegaGen hK.hyp hKm hz
   have hle := Balance.oddCoreIn_le_of_isSubnormal hsub
   have hCin : Balance.oddCoreIn (Subgroup.centralizer ({z} : Set X)) = ⊥ := by
     show (classicalInvolutionOddCore _).map _ = ⊥
@@ -612,9 +593,9 @@ theorem aEmpty_q8Fam_of_classes {Q₁ Q₂ : Subgroup M}
   intro T hT
   obtain ⟨g, rfl | rfl⟩ := hcls T hT
   · rw [conjClass_conjSub]
-    exact aEmpty_conj (TL4.conjInvariant_conjClass Q₁) h₁ g
+    exact aEmpty_conj (Asc77.conjInvariant_conjClass Q₁) h₁ g
   · rw [conjClass_conjSub]
-    exact aEmpty_conj (TL4.conjInvariant_conjClass Q₂) h₂ g
+    exact aEmpty_conj (Asc77.conjInvariant_conjClass Q₂) h₂ g
 
 theorem aEmpty_of_model {X : Type} [Group X] [Finite X] (θ : X ≃* M) {K : Subgroup X}
     (hK : Frame.FrameAEmptyPf.TypeRHyp (CoreAssembly.conjClass K))
@@ -647,7 +628,7 @@ theorem aEmpty_of_model {X : Type} [Group X] [Finite X] (θ : X ≃* M) {K : Sub
     have : ((fun T : Subgroup X => T.map θ.toMonoidHom) '' CoreAssembly.conjClass K) =
         CoreAssembly.conjClass (K.map θ.toMonoidHom) := himg
     rw [this]
-    exact TL4.conjInvariant_conjClass _
+    exact Asc77.conjInvariant_conjClass _
   have hΔ := TL4.Vtx.hypOmegaGen_map_of_inj θ.toMonoidHom θ.injective hK.hyp h2 hinv
   refine Frame.QTransport.aEmpty_of_mapFam_sub θ hΔ le_rfl ?_
   have : ((fun T : Subgroup X => T.map θ.toMonoidHom) '' CoreAssembly.conjClass K) =

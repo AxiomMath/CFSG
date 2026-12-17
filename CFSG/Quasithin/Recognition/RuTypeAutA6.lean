@@ -123,32 +123,9 @@ theorem dInv_not_mem_psl29 : dInv ∉ A6Models.psl29 :=
 
 theorem dInv_mem_autA6 : dInv ∈ A6Models.autA6 := Out21.A6.pgl29_le_autA6 dInv_mem_pgl29
 
-theorem tFrob_mul_self : A6Models.tFrob * A6Models.tFrob = 1 := by decide +kernel
-
 theorem tFrob_not_mem_m10 : A6Models.tFrob ∉ A6Models.m10 := by
   rw [mem_m10_iff, code_tFrob]
   decide +kernel
-
-theorem tFrob_mem_s6 : A6Models.tFrob ∈ s6 := by
-  rw [mem_s6_iff, code_tFrob]
-  decide +kernel
-
-theorem tFrob_not_mem_psl29 : A6Models.tFrob ∉ A6Models.psl29 :=
-  fun h => tFrob_not_mem_m10 (Out21.A6.psl29_le_m10 h)
-
-theorem exists_of_mem_autL {c : List ℕ} (hc : c ∈ Core.autL) :
-    ∃ x ∈ A6Models.autA6, code x = c := by
-  unfold Core.autL at hc
-  rw [List.mem_flatMap] at hc
-  obtain ⟨y, hy, hc⟩ := hc
-  rw [List.mem_map] at hc
-  obtain ⟨r, hr, rfl⟩ := hc
-  obtain ⟨y', hy', rfl⟩ := exists_psl29_of_code hy
-  rw [← autRepsP_code, List.mem_map] at hr
-  obtain ⟨r', hr', rfl⟩ := hr
-  refine ⟨y' * r', mul_mem (psl29_le_autA6 hy') ?_, code_mul _ _⟩
-  rw [autA6_eq]
-  exact autReps_mem_closure r' hr'
 
 theorem eq_of_code {x y : P10} (h : code x = code y) : x = y := code_injective h
 
@@ -235,7 +212,7 @@ theorem cent_trans {τ : P10} (hτ : τ ∈ A6Models.psl29) (hτ2 : τ * τ = 1)
   obtain ⟨pc, hpc, hp⟩ := hb
   rw [List.mem_filter] at hpc
   obtain ⟨hpA, hpτ⟩ := hpc
-  obtain ⟨p, hp', rfl⟩ := exists_of_mem_autL hpA
+  obtain ⟨p, hp', rfl⟩ := ComponentClassification.RankTwoAlt.Six.exists_autA6_of_code hpA
   refine ⟨p, hp', ?_, ?_⟩
   · rw [beq_iff_eq, ← code_mul, ← code_mul] at hpτ
     exact code_injective hpτ

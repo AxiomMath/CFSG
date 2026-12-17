@@ -60,7 +60,6 @@ import CFSG.GH74.Statements
 import CFSG.LieType.Multipliers.U42Bridge
 import CFSG.LieType.Multipliers.U62Action
 import CFSG.LieType.Multipliers.U62Bridge
-import CFSG.LieType.Multipliers.U62Kernel
 import CFSG.LieType.Ree.LargeReeEightTorus
 import CFSG.LocalAnalysis.AGLEmbedding.D1GlobalU
 import CFSG.LocalAnalysis.AGLEmbedding.Extremal
@@ -69,7 +68,6 @@ import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockInputs
 import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionQuaternion
 import CFSG.LocalAnalysis.ComponentClassification.TBLitCover
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBFixedLayer
-import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2
@@ -109,20 +107,10 @@ import Certificates.Certificate10006
 import Certificates.Certificate10007
 import Certificates.Certificate10008
 import Certificates.Certificate10009
-import Certificates.Certificate10010
-import Certificates.Certificate10016
 import Certificates.Certificate10018
-import Certificates.Certificate12041
 import Certificates.Certificate12042
-import Certificates.Certificate12043
-import Certificates.Certificate12044
-import Certificates.Certificate12045
-import Certificates.Certificate12046
 import Certificates.Certificate16015
 import Certificates.Certificate16040
-import Certificates.Certificate2154
-import Certificates.Certificate2157
-import Certificates.Certificate2267
 import Certificates.Certificate2326
 import Certificates.Certificate3006
 import Certificates.Certificate3007
@@ -134,6 +122,15 @@ import Certificates.Certificate3083
 import Certificates.Certificate8033
 import Certificates.Certificate8171
 import TauCeti.GroupTheory.SpecificGroups.CFSG.TypeC.Agreement
+import CFSG.RankThree.PartTwo.Sec6.Item65Tools
+import CFSG.LieType.Multipliers.F42Data
+import CFSG.LieType.Multipliers.G24Data
+import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+import Certificates.Certificate10017
+import Certificates.Certificate2264
+meta import Certificates.Certificate2264
+meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
 
 public section
 
@@ -252,9 +249,9 @@ theorem a_not_mem_closure (hF : KF84Field) (h : Sec8Pair G A c L a b X n) :
   have hLc : L ≤ Subgroup.centralizer ({c} : Set G) :=
     (PartOne.mem_thetaComponentsAt_iff.mp h.mem_thetaComponentsAt).1
   have hKc : K ≤ Subgroup.centralizer ({c} : Set G) :=
-    (Item87Proof.residual_le _).trans (inf_le_left.trans hLc)
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans (inf_le_left.trans hLc)
   have hKb : K ≤ Subgroup.centralizer ({b} : Set G) :=
-    (Item87Proof.residual_le _).trans inf_le_right
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_right
   have haK : a ∈ Subgroup.centralizer (K : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro k hk

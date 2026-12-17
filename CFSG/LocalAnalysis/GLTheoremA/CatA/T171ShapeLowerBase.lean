@@ -6,6 +6,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -14,7 +15,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.T171Sh
 open CFSG.Open
 
 open CFSG.RankThree.PartTwo.Sec4.Census.TripleCoverLift (powOneSubgroup mem_powOneSubgroup)
-open CFSG.RankThree.CentralCover (card_inf_ker_mul_card_map)
 
 theorem exists_elemAbelian_index_of_lift {Y T : Type*} [Group Y] [Finite Y] [Group T]
     {φ : Y →* T} {p : ℕ} {D : Subgroup T}
@@ -33,7 +33,7 @@ theorem exists_elemAbelian_index_of_lift {Y T : Type*} [Group Y] [Finite Y] [Gro
   refine ⟨powOneSubgroup φ D p hcomm, ?_, hmap, ?_⟩
   · refine ⟨⟨⟨fun a b => Subtype.ext (hcomm _ (mem_powOneSubgroup.mp a.2).1 _
       (mem_powOneSubgroup.mp b.2).1)⟩⟩, fun x hx => (mem_powOneSubgroup.mp hx).2⟩
-  · have h := card_inf_ker_mul_card_map φ (powOneSubgroup φ D p hcomm)
+  · have h := sec12J_card_inf_ker_mul φ (powOneSubgroup φ D p hcomm)
     rw [hmap] at h
     exact (Nat.mul_comm _ _).trans h
 

@@ -12,6 +12,8 @@ import CFSG.Sporadic.McL.Simple
 import CFSG.Sporadic.ON
 public import CFSG.RankThree.PartTwo.Sec4.Item426A6
 public import CFSG.RankThree.PartTwo.Sec4.Item426A6Inner
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Sporadic.Mathieu.M22
 
 public section
 
@@ -22,32 +24,17 @@ open CFSG.RankThree.PartTwo.KFacts
 open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.Assembly.RankThreeEven (projSL projSU projSp)
 
-theorem center_eq_bot_of_isSimpleGroup {Y : Type*} [Group Y] [IsSimpleGroup Y]
-    (hY : ¬ (Nat.card Y).Prime) : Subgroup.center Y = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Y) with h | h
-  · exact h
-  · exfalso
-    have : IsMulCommutative Y :=
-      ⟨⟨fun a b => (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b : b ∈ _) a)⟩⟩
-    exact hY (Group.is_simple_iff_prime_card.mp inferInstance)
-
 theorem center_J3_McL_ON :
     Subgroup.center Blueprint.NativeSporadic.J3 = ⊥ ∧
       Subgroup.center Blueprint.NativeSporadic.McL = ⊥ ∧
       Subgroup.center Blueprint.NativeSporadic.ON = ⊥ := by
   refine ⟨?_, ?_, ?_⟩
   · have := CFSG.Sporadic.J3.fam_j3_simplicity.2.2
-    exact center_eq_bot_of_isSimpleGroup (by rw [CFSG.Sporadic.J3.card_J3]; norm_num)
+    exact EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by rw [CFSG.Sporadic.J3.card_J3]; norm_num)
   · have := CFSG.Sporadic.McL.fam_mcl_simplicity.2.2
-    exact center_eq_bot_of_isSimpleGroup (by rw [CFSG.Sporadic.McL.card_McL]; norm_num)
+    exact EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by rw [CFSG.Sporadic.McL.card_McL]; norm_num)
   · have := CFSG.Sporadic.ON.fam_on_simplicity.2.2
-    exact center_eq_bot_of_isSimpleGroup (by rw [CFSG.Sporadic.ON.card_ON]; norm_num)
-
-theorem card_M22 : Nat.card Blueprint.NativeSporadic.M22 = 443520 := by
-  obtain ⟨hfin, hle⟩ := CFSG.Sporadic.Bridge.M22.finite_card_le
-  exact le_antisymm ((Nat.card_le_card_of_surjective _
-    CFSG.Sporadic.Bridge.M22.toNative_surjective).trans hle)
-    CFSG.Sporadic.Bridge.M22.le_card_native
+    exact EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by rw [CFSG.Sporadic.ON.card_ON_eq]; norm_num)
 
 theorem not_five_dvd_card_of_G2_three
     {S : Type} [Group S]
@@ -131,7 +118,7 @@ theorem isTripleCover_ON_of_inner
     ·
       refine (hnot27 hext ?_).elim
       change ¬ 27 ∣ Nat.card Blueprint.NativeSporadic.M22
-      rw [card_M22]
+      rw [Sporadic.Mathieu.card_M22]
       norm_num
     ·
       exfalso

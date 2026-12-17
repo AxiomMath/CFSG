@@ -127,18 +127,6 @@ private theorem wc813pcomp_not_le_of_component (h : Cfg813 T A B R L₀) {X : Su
       (Subgroup.inclusion_injective hXR)
   exact Group.IsPerfect.not_isSolvable ↥X hsolv
 
-private theorem wc813pcomp_map_conjSubgroup {G H : Type} [Group G] [Group H]
-    (f : G →* H) (A : Subgroup G) (g : G) :
-    (conjSubgroup A g).map f = conjSubgroup (A.map f) (f g) := by
-  rw [show conjSubgroup A g = A.map (MulAut.conj g⁻¹).toMonoidHom from rfl,
-      show conjSubgroup (A.map f) (f g)
-        = (A.map f).map (MulAut.conj (f g)⁻¹).toMonoidHom from rfl]
-  rw [Subgroup.map_map (K := A) (f := (MulAut.conj g⁻¹).toMonoidHom) (g := f),
-      Subgroup.map_map (K := A) (f := f) (g := (MulAut.conj (f g)⁻¹).toMonoidHom)]
-  congr 1
-  ext x
-  simp [map_mul]
-
 theorem Cfg813.component_cover (h : Cfg813 T A B R L₀) :
     ∀ J : Subgroup Q, IsComponentOf J ⊤ → ∃ t ∈ T, J ⊔ R = conjSubgroup L₀ t := by
   intro J hJ
@@ -151,9 +139,9 @@ theorem Cfg813.component_cover (h : Cfg813 T A B R L₀) :
       (by rw [QuotientGroup.ker_mk']; exact hJR)
   have hL0sub : IsSubnormal L₀ ⊤ := h.L₀_comp.2.2.2.1
   have hL0subImage : CFSG.Open.IsSubnormal (L₀.map π) ⊤ :=
-    CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal
+    IsSubnormal.of_mathlib
       (Subgroup.IsSubnormal.map (QuotientGroup.mk'_surjective R)
-        (CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain hL0sub
+        (IsSubnormal.mathlib hL0sub
           Subgroup.IsSubnormal.top))
   have hL0q : CFSG.Open.IsQuasisimple ↥(L₀.map π) := by
     obtain ⟨X, hXgrp, φ, hφsurj, hφker, hXq⟩ := h.L₀_comp.2.2.2.2
@@ -177,7 +165,7 @@ theorem Cfg813.component_cover (h : Cfg813 T A B R L₀) :
         ((QuotientGroup.quotientMulEquivOfEq (M := φ.ker) (N := resπ.ker)
           (by rw [hkerπ, hkerφ])).symm.trans
           (QuotientGroup.quotientKerEquivOfSurjective φ hφsurj))
-    exact CFSG.ComponentClassification.Components.quasisimple_of_equiv
+    exact Open.IsQuasisimple.of_mulEquiv
       ((MulEquiv.subgroupCongr hrange).symm.trans hequiv)
       ⟨hXq.1.commutator_eq_top, hXq.2.1⟩
   have hL0comp : IsComponentOf (L₀.map π) ⊤ := ⟨le_top, hL0subImage, hL0q⟩
@@ -190,7 +178,7 @@ theorem Cfg813.component_cover (h : Cfg813 T A B R L₀) :
   obtain ⟨t, ht, rfl⟩ := Subgroup.mem_map.mp hu
   refine ⟨t, ht, ?_⟩
   have hmapconj : (conjSubgroup L₀ t).map π = conjSubgroup (L₀.map π) (π t) :=
-    wc813pcomp_map_conjSubgroup π L₀ t
+    spUCitedParQuot_conjSubgroup_map π L₀ t
   have heq := congrArg (Subgroup.comap π) hJu
   rw [Subgroup.comap_map_eq, QuotientGroup.ker_mk', ← hmapconj, Subgroup.comap_map_eq,
     QuotientGroup.ker_mk'] at heq
@@ -333,7 +321,7 @@ theorem Cfg813.center_odd (h : Cfg813 T A B R L₀) {J : Subgroup Q} (hJ : IsCom
     group
   have : U.Normal := hUnormal
   have hJsub : J.IsSubnormal :=
-    CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain hJ.2.1
+    IsSubnormal.mathlib hJ.2.1
       Subgroup.IsSubnormal.top
   have hle : U.map J.subtype ≤ CFSG.pCore 2 Q :=
     CFSG.GH74.GLS.Balance.SolvComp.map_le_pCore_of_isSubnormal hJsub hUp
@@ -476,12 +464,6 @@ theorem Cfg813.oddShape5 (hF0 : OddSchurMultiplierFact) (h : Cfg813 T A B R L₀
       exact Or.inr (Or.inr (Or.inr (Or.inl
         (CFSG.Blueprint.LieModel.of_mulEquiv eJ.symm hPX))))
 
-private theorem wc813pcomp_card_isL2 {X : Type} [Group X] (h : IsL2 X 2) : Nat.card X = 60 := by
-  rw [CFSG.Blueprint.LieModel.card_eq_lieOrd (by norm_num) h]; decide
-
-private theorem wc813pcomp_card_isU3 {X : Type} [Group X] (h : IsU3 X 2) : Nat.card X = 62400 := by
-  rw [CFSG.Blueprint.LieModel.card_eq_lieOrd (by norm_num) h]; decide
-
 private theorem wc813pcomp_card_isL3 {X : Type} [Group X] (h : IsL3 X 2) : Nat.card X = 20160 := by
   rw [CFSG.Blueprint.LieModel.card_eq_lieOrd (by norm_num) h]; decide
 
@@ -619,7 +601,7 @@ private theorem wc813pcomp_false_of_isL2 (h : Cfg813 T A B R L₀) {J : Subgroup
   obtain ⟨X, hXgrp, hPX, ⟨e⟩⟩ :=
     wc813pcomp_centerQuotient_equiv h hJ (fun X _ => IsL2 X 2) hshape
   let : Group X := hXgrp
-  have hXcard : Nat.card X = 60 := wc813pcomp_card_isL2 hPX
+  have hXcard : Nat.card X = 60 := wcgapsl_card_of_isL2 hPX
   have hquot : Nat.card (↥J ⧸ Subgroup.center ↥J) = 60 := by
     rw [← hXcard]; exact Nat.card_congr e.toEquiv
   have hcardJ := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥J)
@@ -644,7 +626,7 @@ private theorem wc813pcomp_false_of_isU3 (h : Cfg813 T A B R L₀) {J : Subgroup
   obtain ⟨X, hXgrp, hPX, ⟨e⟩⟩ :=
     wc813pcomp_centerQuotient_equiv h hJ (fun X _ => IsU3 X 2) hshape
   let : Group X := hXgrp
-  have hXcard : Nat.card X = 62400 := wc813pcomp_card_isU3 hPX
+  have hXcard : Nat.card X = 62400 := w183_card_isU3_two hPX
   have hquot : Nat.card (↥J ⧸ Subgroup.center ↥J) = 62400 := by
     rw [← hXcard]; exact Nat.card_congr e.toEquiv
   have hcardJ := Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥J)

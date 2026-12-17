@@ -19,13 +19,10 @@ namespace Q8Omega
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
-theorem conjSub_eq_of_le {A : Subgroup G} {g : G} (h : conjSub g A ≤ A) : conjSub g A = A :=
-  Subgroup.eq_of_le_of_card_ge h (by rw [AscL62.natCard_conjSub])
-
 theorem mem_normalizer_of_perm {η : Set (Subgroup G)} {g : G} (hg : ∀ V ∈ η, conjSub g V ∈ η) :
     g ∈ Subgroup.normalizer ((⨆ V ∈ η, V : Subgroup G) : Set G) := by
   rw [mem_normalizer_iff_conjSub_eq]
-  refine conjSub_eq_of_le ?_
+  refine Sec7.conjSub_eq_of_le_self ?_
   rw [conjSub_iSup₂]
   exact iSup₂_le fun V hV => le_biSup (fun V => V) (hg V hV)
 

@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Wreathed.PrimewisePerfectLift
 public import CFSG.CharacterTheory.Wreathed.ConditionalCompatibleModelData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.PSL2
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -31,21 +33,6 @@ theorem layer_normal_quasisimple_even
   rw [Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq
     (hU.center.trans hU.restriction_kernel.symm)).trans φ).toEquiv]
   exact centralizerSimpleLayer_even hnonab n hn S e hfour
-
-theorem mul_pow_orderOf_eq_of_sq_eq_one {X : Type*} [Group X] {t a : X} (ht : t ^ 2 = 1)
-    (hta : Commute t a) (hd : Odd (orderOf a)) : (t * a) ^ orderOf a = t := by
-  rw [hta.mul_pow, pow_orderOf_eq_one, mul_one]
-  obtain ⟨k, hk⟩ := hd
-  rw [hk, pow_succ, pow_mul, ht, one_pow, one_mul]
-
-omit [IsSimpleGroup G] in
-theorem odd_orderOf_of_mem_oddCore (n : ℕ) (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n))
-    {r : involutionCentralizer n S e} (hr : r ∈ centralizerOddCore n S e) : Odd (orderOf r) := by
-  have h : orderOf r ∣ Nat.card (centralizerOddCore n S e) := by
-    rw [show orderOf r = orderOf (⟨r, hr⟩ : centralizerOddCore n S e) from
-      (Subgroup.orderOf_mk r hr).symm]
-    exact orderOf_dvd_natCard _
-  exact (centralizerOddCore_card_odd n S e).of_dvd_nat h
 
 omit [Finite G] [IsSimpleGroup G] in
 theorem centralInvolution_sq (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n)) :
@@ -319,7 +306,7 @@ theorem sigma_card_eq_one_of_nine [Finite G] (n : ℕ) (hn : 2 ≤ n) (S : Sylow
       hSigma ≃* centralizerOddCoreQuotient n S e)
     (hdata : ConditionalCompatibleModelData n hn S e p f F Sigma b hSigma ρ Ψ) :
     Nat.card Sigma = 1 := by
-  obtain ⟨-, hf2⟩ := CFSG.SectionRank.OddCover.eq_three_of_pow_eq_nine hp h9
+  obtain ⟨-, hf2⟩ := eq_of_pow_eq_nine hp h9
   have hdvd := hdata.sigma_dvd
   rw [hf2] at hdvd
   have hodd := hdata.sigma_odd

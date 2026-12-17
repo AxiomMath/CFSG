@@ -1,17 +1,13 @@
 module
 
 public import CFSG.Quasithin.Recognition.F112J2Setup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
 namespace CFSG.Quasithin.H13.L32A.C
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.LieType.BorelTits
-
-theorem card_sq_eq_one_quaternion :
-    Nat.card {q : QuaternionGroup 2 // q * q = 1} = 2 := by
-  rw [Nat.card_eq_fintype_card]
-  decide
 
 theorem false_of_isQ8D8 {P : Type*} [Group P] [Finite P] (hP : IsQ8D8 P) {E : Subgroup P}
     (hE : ∀ x ∈ E, x * x = 1) (hc : 16 ≤ Nat.card E) : False := by
@@ -48,7 +44,7 @@ theorem false_of_isQ8D8 {P : Type*} [Group P] [Finite P] (hP : IsQ8D8 P) {E : Su
     have h1 := eA.injective (congrArg Subtype.val h)
     exact Subtype.ext (congrArg (fun y : ↥A => (y : P)) h1)
   have := Nat.card_le_card_of_injective f hf
-  rw [card_sq_eq_one_quaternion] at this
+  rw [card_sq_one_quaternion] at this
   omega
 
 variable {G : Type} [Group G] [Finite G]

@@ -3,7 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.FactsCore
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HypOne.SylowRows
 public import CFSG.Sporadic.SmallOddCore.HSLocal
-public import Certificates.Certificate25371
+import Certificates.Kernel.HS3850.Facts25371
 
 public section
 
@@ -16,7 +16,7 @@ open CFSG.Sporadic.SmallOddCore.Native (natArr)
 
 theorem factsData_parts :
     tablesOK = true ∧ u1OK = true ∧ u2bOK = true ∧ t0OK = true ∧ perfOK = true := by
-  have h := Certificates.certificate25371
+  have h := KD.HS3850.factsData_true
   simp only [factsData, Bool.and_eq_true] at h
   exact ⟨h.1.1.1.1, h.1.1.1.2, h.1.1.2, h.1.2, h.2⟩
 
@@ -56,15 +56,6 @@ theorem hsT1_mem_ord :
     hsT1 ∈ hsP ∧ orderOf hsT1 = 2 := by
   obtain ⟨-, -, -, hrows, -⟩ := hs_involution_centralizers
   obtain ⟨-, h2, hout, -⟩ := hrows _ List.mem_cons_self
-  dsimp only at h2 hout
-  refine ⟨?_, h2⟩
-  by_contra h
-  exact Bool.false_ne_true (hout.2 h)
-
-theorem hsT2_mem_ord :
-    hsT2 ∈ hsP ∧ orderOf hsT2 = 2 := by
-  obtain ⟨-, -, -, hrows, -⟩ := hs_involution_centralizers
-  obtain ⟨-, h2, hout, -⟩ := hrows _ (List.mem_cons_of_mem _ List.mem_cons_self)
   dsimp only at h2 hout
   refine ⟨?_, h2⟩
   by_contra h
@@ -330,7 +321,7 @@ noncomputable abbrev hsPerf : Subgroup (Equiv.Perm (Fin 3850)) :=
 theorem hs_perfect_spec :
     hsPerf ≤ hsC1 ∧ ⁅hsPerf, hsPerf⁆ = hsPerf ∧ hsT1 ∈ hsPerf := by
   have h := factsData_parts.2.2.2.2
-  simp only [perfOK, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true] at h
+  simp only [perfOK, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff] at h
   obtain ⟨hcomm, hpow⟩ := h
   obtain ⟨-, -, -, -, -, -, tT, -⟩ := tables_spec
   have hsz : hsPerfGens.size = 2 := by simp [hsPerfGens]

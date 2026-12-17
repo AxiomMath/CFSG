@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3MFODSim
 public import CFSG.ClassicalInvolution.ModelFacts.TG3D4Tri
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15D4Center
 public import CFSG.Sporadic.Ly.Primitive
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -124,14 +125,14 @@ theorem neg_ne_one₃ :
     (LinearEquiv.neg 𝔽₃ : (Fin 4 ⊕ Fin 4 → 𝔽₃) ≃ₗ[𝔽₃] (Fin 4 ⊕ Fin 4 → 𝔽₃)) ≠ 1 := by
   intro h
   have h' := congrFun (LinearEquiv.congr_fun h (Pi.single (Sum.inl 0) 1)) (Sum.inl 0)
-  exact neg_one_ne_one_of_card_three ModelFacts.TG3.natCard_galoisField_three (by simpa using h')
+  exact neg_one_ne_one_of_card_three Q3Z.natCard_galoisField_three (by simpa using h')
 
 theorem exists_triality_data : ∃ ρ : MulAut Spin₈, PreservesFund 3 1 ρ.symm ∧
     ρ (z2 𝔽₃ * z3 𝔽₃) = z3 𝔽₃ * z0 𝔽₃ ∧ ρ (z3 𝔽₃ * z0 𝔽₃) = z0 𝔽₃ * z2 𝔽₃ ∧
     ρ (z0 𝔽₃ * z2 𝔽₃) = z2 𝔽₃ * z3 𝔽₃ := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hadm : StatedLieAdmissible .POmegaPlus 4 3 1 := ⟨Nat.prime_three, le_rfl, le_rfl⟩
-  have h2 : (2 : 𝔽₃) ≠ 0 := ModelFacts.TG3.two_ne_zero_three
+  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   obtain ⟨ρ, hρ⟩ := ModelFacts.TG3.exists_triality3 hadm
   have e0 : ρ (z0 𝔽₃) = z2 𝔽₃ := triality_z0 h2 ρ hρ
   have e2 : ρ (z2 𝔽₃) = z3 𝔽₃ := triality_z2 h2 ρ hρ

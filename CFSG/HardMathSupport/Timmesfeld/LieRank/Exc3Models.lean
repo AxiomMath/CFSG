@@ -61,24 +61,6 @@ theorem nonempty_mulEquiv_openOmega_of_lieModel {X : Type} [Group X]
 section G2
 
 
-theorem map_baseChangeGL_adjointGroup_eq_of_ringEquiv {τ : Tag} {K K' : Type} [Field K]
-    [Field K'] (f : K ≃+* K') :
-    (adjointGroup τ K).map (baseChangeGL (f : K →+* K')) = adjointGroup τ K' := by
-  rw [map_baseChangeGL_adjointGroup, adjointGroup]
-  congr 1
-  ext g
-  constructor
-  · rintro ⟨i, c, rfl | rfl⟩
-    · exact ⟨i, _, Or.inl rfl⟩
-    · exact ⟨i, _, Or.inr rfl⟩
-  · rintro ⟨i, c, hg | hg⟩
-    · refine ⟨i, f.symm c, Or.inl (Units.ext ?_)⟩
-      rw [coe_xUnit, RingEquiv.coe_toRingHom, RingEquiv.apply_symm_apply]
-      exact hg
-    · refine ⟨i, f.symm c, Or.inr (Units.ext ?_)⟩
-      rw [coe_yUnit, RingEquiv.coe_toRingHom, RingEquiv.apply_symm_apply]
-      exact hg
-
 
 theorem nonempty_mulEquiv_adjointGroup_G2_of_lieModel {X : Type} [Group X]
     (h : CFSG.Blueprint.LieModel X .G2 0 3 1) : Nonempty (X ≃* adjointGroup .G2 (ZMod 3)) := by
@@ -89,7 +71,7 @@ theorem nonempty_mulEquiv_adjointGroup_G2_of_lieModel {X : Type} [Group X]
     exact ⟨(e.trans ((QuotientGroup.quotientMulEquivOfEq
       (center_adjointGroup_eq_bot (τ := .G2) (K := K))).trans QuotientGroup.quotientBot)).trans
       (((adjointGroup .G2 K).equivMapOfInjective _ hinj).trans
-        (MulEquiv.subgroupCongr (map_baseChangeGL_adjointGroup_eq_of_ringEquiv f)))⟩
+        (MulEquiv.subgroupCongr (TauCetiBridge.map_baseChangeGL_adjointGroup_eq f)))⟩
   · exact absurd ht (by decide)
   · exact absurd ht (by decide)
 

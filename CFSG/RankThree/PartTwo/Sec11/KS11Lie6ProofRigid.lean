@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofTheta
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_6
 
 public section
 
@@ -93,15 +94,10 @@ theorem trace_vSL_one : Matrix.trace ((vSL 1 : SL2 L) : Matrix (Fin 2) (Fin 2) L
   simp [coe_vSL, Matrix.trace_fin_two]
   norm_num
 
-theorem uSL_mul_vSL_ne : (uSL 1 : SL2 L) * vSL 1 ≠ vSL 1 * uSL 1 := by
-  intro h
-  have h00 := congrArg (fun Y : SL2 L => (Y : Matrix (Fin 2) (Fin 2) L) 0 0) h
-  simp [coe_uSL, coe_vSL, Matrix.mul_apply, Fin.sum_univ_two] at h00
-
 theorem conj_uSL_mul_conj_vSL_ne (P : SL2 L) :
     P⁻¹ * uSL 1 * P * (P⁻¹ * vSL 1 * P) ≠ P⁻¹ * vSL 1 * P * (P⁻¹ * uSL 1 * P) := by
   intro h
-  apply uSL_mul_vSL_ne (L := L)
+  apply HardMathSupport.Timmesfeld.Tables.Census.u_mul_v_ne (K := L)
   have h' : P * (P⁻¹ * uSL 1 * P * (P⁻¹ * vSL 1 * P)) * P⁻¹ =
       P * (P⁻¹ * vSL 1 * P * (P⁻¹ * uSL 1 * P)) * P⁻¹ := by rw [h]
   simpa [mul_assoc] using h'

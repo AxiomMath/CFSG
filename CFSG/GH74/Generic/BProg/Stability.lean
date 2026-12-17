@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2Sig10
+import CFSG.Shared.Foundations.HigherElementaryThompson
 
 public section
 
@@ -23,32 +24,9 @@ theorem oPrimeResidualOf_two_eq_closure (I : Subgroup G) :
   · rintro ⟨hg, k, hk⟩
     exact ⟨⟨g, hg⟩, ⟨k, Subtype.ext (by simpa using hk)⟩, rfl⟩
 
-theorem isPGroup_zpowers_of_pow_two_pow_eq_one {a : G} {k : ℕ} (h : a ^ (2 ^ k) = 1) :
-    IsPGroup 2 (zpowers a) := fun y =>
-  ⟨k, Subtype.ext (by
-    simpa using orderOf_dvd_iff_pow_eq_one.mp
-      ((orderOf_dvd_of_mem_zpowers y.2).trans (orderOf_dvd_of_pow_eq_one h)))⟩
-
 theorem orderOf_eq_two_of_mem {D : Subgroup G} (hD : CFSG.IsElementaryAbelian 2 ↥D) {d : G}
     (hd : d ∈ D) (hd1 : d ≠ 1) : orderOf d = 2 :=
   orderOf_eq_prime (((CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian 2 D).mp hD).2 d hd) hd1
-
-theorem sup_zpowers_eq_of_card [Finite G] {S E : Subgroup G} (hSE : S ≤ E)
-    (hcard : Nat.card ↥E = 2 * Nat.card ↥S) {e : G} (heE : e ∈ E) (heS : e ∉ S) :
-    S ⊔ zpowers e = E := by
-  have hle : S ⊔ zpowers e ≤ E := sup_le hSE (zpowers_le.mpr heE)
-  have hSle : S ≤ S ⊔ zpowers e := le_sup_left
-  have hne : S ≠ S ⊔ zpowers e := fun h => heS (h ▸ mem_sup_right (mem_zpowers e))
-  obtain ⟨m, hm⟩ := Subgroup.card_dvd_of_le hSle
-  have hpos : 0 < Nat.card ↥S := Nat.card_pos
-  have hdvd : Nat.card ↥(S ⊔ zpowers e) ∣ 2 * Nat.card ↥S := hcard ▸ Subgroup.card_dvd_of_le hle
-  rw [hm] at hdvd
-  have hm2 : m ∣ 2 := by
-    have : Nat.card ↥S * m ∣ Nat.card ↥S * 2 := by rwa [mul_comm 2] at hdvd
-    exact Nat.dvd_of_mul_dvd_mul_left hpos this
-  rcases (Nat.dvd_prime Nat.prime_two).mp hm2 with rfl | rfl
-  · exact absurd (Subgroup.eq_of_le_of_card_ge hSle (by rw [hm]; simp)) hne
-  · exact Subgroup.eq_of_le_of_card_ge hle (by rw [hcard, hm]; omega)
 
 theorem commutator_le_commutator_commutator_of_oPrimeResidual [Finite G] {I Y : Subgroup G}
     (hIY : I ≤ normalizer (Y : Set G)) (hY : Nat.Coprime 2 (Nat.card ↥Y))
@@ -63,7 +41,7 @@ theorem commutator_le_commutator_commutator_of_oPrimeResidual [Finite G] {I Y : 
     rw [← oPrimeResidualOf_two_eq_closure, hI]; exact hi
   refine Subgroup.closure_induction (p := fun i _ => ⁅y, i⁆ ∈ W) ?_ ?_ ?_ ?_ hi'
   · rintro a ⟨haI, k, hk⟩
-    have hzp : IsPGroup 2 (zpowers a) := isPGroup_zpowers_of_pow_two_pow_eq_one hk
+    have hzp : IsPGroup 2 (zpowers a) := ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow hk
     have hzY : zpowers a ≤ normalizer (Y : Set G) := zpowers_le.mpr (hIY haI)
     have hid := CFSG.SignalizerFunctor.Helpers.coprime_normalized_commutator_idempotent 2
       Nat.prime_two (zpowers a) Y hzp hzY hY
@@ -134,7 +112,7 @@ theorem commutator_eq_bot_of_stability [Finite G] {E I X : Subgroup G}
     rintro S ⟨hSE, hScard⟩
     have hSe : IsE (pRank 2 ↥E - 1) E S := Th2Sig6.isE_of_card hE hSE hScard
     have hEcard : Nat.card ↥E = 2 * Nat.card ↥S := by
-      rw [Th2Sig6.card_eq_two_pow_pRank hE, hScard, ← pow_succ']
+      rw [C3.Layer1.Back.card_eq_two_pow_pRank hE, hScard, ← pow_succ']
       congr 1; omega
     obtain ⟨e, heE, heS⟩ : ∃ e ∈ E, e ∉ S := by
       by_contra hcon
@@ -158,9 +136,9 @@ theorem commutator_eq_bot_of_stability [Finite G] {E I X : Subgroup G}
       rw [hEI]; exact commutator_bot_left _
     have hYE : ⁅Y, E⁆ ≤ centralizer (I : Set G) := commutator_eq_bot_iff_le_centralizer.mp hthree2
     have heC : e ∈ centralizer (S : Set G) := mem_centralizer_iff.mpr fun s hs =>
-      Th2Sig6.mul_comm_of_isElementaryAbelian hE (hSE hs) heE
+      LocalAnalysis.RankThreeUC.S15.GN15.FFO.elem_mul_comm hE (hSE hs) heE
     have hzp : IsPGroup 2 (zpowers e) :=
-      isPGroup_zpowers_of_pow_two_pow_eq_one (k := 1) (by simpa using hE'.2 e heE)
+      ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1) (by simpa using hE'.2 e heE)
     have hezY : zpowers e ≤ normalizer (Y : Set G) :=
       zpowers_le.mpr (inf_normalizer_le_normalizer_inf ⟨hEX heE, le_normalizer heC⟩)
     have hYodd : Nat.Coprime 2 (Nat.card ↥Y) :=
@@ -197,12 +175,12 @@ theorem stability_special [Finite G] {D E I : Subgroup G}
     have hIE : I ≤ centralizer (E : Set G) :=
       hI.trans (centralizer_le (SetLike.coe_subset_coe.mpr le_sup_right))
     refine commutator_eq_bot_of_stability hE hk hIE hI2 ?_ ?_ ?_ ?_ hθ
-    · exact Nat.coprime_two_left.mpr (TwoThin.card_pPrimeCoreOf_odd _)
+    · exact Nat.coprime_two_left.mpr (Stage2.Signalizer.L52Two.odd_card_O _)
     · exact fun e he => TwoThin.mem_normalizer_pPrimeCoreOf
         (le_normalizer (mem_centralizer_singleton_iff.mpr (hDE d hd e he).symm))
     · exact fun i hi => TwoThin.mem_normalizer_pPrimeCoreOf (le_normalizer
-        (centralizer_le (Set.singleton_subset_iff.mpr (mem_sup_left hd)) (hI hi)))
-    · exact fun e he he1 => h2C d (mem_sup_left hd) e (mem_sup_right he)
+        (centralizer_le (Set.singleton_subset_iff.mpr (Subgroup.mem_sup_left hd)) (hI hi)))
+    · exact fun e he he1 => h2C d (Subgroup.mem_sup_left hd) e (Subgroup.mem_sup_right he)
         (orderOf_eq_two_of_mem hD hd hd1) (orderOf_eq_two_of_mem hE he he1) (hDE d hd e he)
   · exact Or.inr hθ
 
@@ -217,11 +195,11 @@ theorem stability [Finite G] {D E I : Subgroup G}
     (∀ d ∈ D, d ≠ 1 → ⁅I, pPrimeCoreOf 2 (centralizer ({d} : Set G))⁆ = ⊥) ∨
       ⁅I, thetaHalf (pRank 2 ↥E - 1) E⁆ ≠ ⊥ := by
   have hEC : CFSG.IsElementaryAbelian 2 ↥(E ⊓ centralizer (D : Set G)) :=
-    Th2Sig6.isElementaryAbelian_of_le hE inf_le_left
+    RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hE inf_le_left
   obtain ⟨E₀, hE₀le, hE₀card⟩ := Th2Sig6.exists_sub_card hEC hCE
   have hE₀E : E₀ ≤ E := hE₀le.trans inf_le_left
   have hE₀D : E₀ ≤ centralizer (D : Set G) := hE₀le.trans inf_le_right
-  have hE₀ : CFSG.IsElementaryAbelian 2 ↥E₀ := Th2Sig6.isElementaryAbelian_of_le hE hE₀E
+  have hE₀ : CFSG.IsElementaryAbelian 2 ↥E₀ := RankThree.PartTwo.Sec21.FF84.S4.isEA_of_le hE hE₀E
   have hr₀ : pRank 2 ↥E₀ = 2 := CFSG.pRank_eq_of_card_eq_pow one_lt_two hE₀card
   have hsub : D ⊔ E₀ ≤ D ⊔ E := sup_le_sup_left hE₀E D
   have hspec := stability_special hD hE₀ hr₀.ge
@@ -252,7 +230,7 @@ theorem stability [Finite G] {D E I : Subgroup G}
           have hN : E₀ ≤ normalizer
               (pPrimeCoreOf 2 (centralizer ({d'} : Set G)) : Set G) := fun x hx =>
             TwoThin.mem_normalizer_pPrimeCoreOf (le_normalizer (mem_centralizer_singleton_iff.mpr
-              (Th2Sig6.mul_comm_of_isElementaryAbelian hE₀ hx hd'E₀)))
+              (LocalAnalysis.RankThreeUC.S15.GN15.FFO.elem_mul_comm hE₀ hx hd'E₀)))
           exact ((commutator_mono (Th2Sig6.AG_le_pPrimeCoreOf hd'D' hd'1) le_rfl).trans
             (le_normalizer_iff_commutator_le_left.mp hN)).trans (hall d' hd'E₀ hd'1)
         · obtain ⟨s, hs, hs1⟩ := Th2Sig6.exists_ne_one_of_card (k := 2) (by norm_num) hE₀card
@@ -268,11 +246,11 @@ theorem stability [Finite G] {D E I : Subgroup G}
         rwa [hE₀card] at this
       by_contra hlt
       have h2 : Nat.card ↥E ≤ 2 ^ 1 := by
-        rw [Th2Sig6.card_eq_two_pow_pRank hE]
+        rw [C3.Layer1.Back.card_eq_two_pow_pRank hE]
         exact Nat.pow_le_pow_right (by norm_num) (by omega)
       omega
     have hspec2 := stability_special hE₀ hE hrE
-      (fun d hd e he => Th2Sig6.mul_comm_of_isElementaryAbelian hE (hE₀E hd) he)
+      (fun d hd e he => LocalAnalysis.RankThreeUC.S15.GN15.FFO.elem_mul_comm hE (hE₀E hd) he)
       (by rw [hE₀sup]; exact hI.trans (centralizer_le (SetLike.coe_subset_coe.mpr le_sup_right)))
       hI2 (fun d hd e he => h2C d (hsub' hd) e (hsub' he))
     exact hspec2.resolve_left fun h => hIe (h e heE₀ he1)

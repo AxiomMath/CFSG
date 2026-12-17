@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Hering214KSpor
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.RankThree.PartTwo.Sec21.Hering214Lin2
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -54,7 +56,7 @@ theorem eInvNine_of_sylow (hZ : Subgroup.center Y = ⊥)
   intro Ē hE3 hE9
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hconjinj : Function.Injective (MulAut.conj : Y →* MulAut Y) :=
-    Item211LieProof.conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   have hEcube : ∀ α ∈ Ē, α ^ 3 = 1 := fun α hα => hE3.2 α hα
   have hrange : Ē ≤ (MulAut.conj : Y →* MulAut Y).range := by
     intro α hα
@@ -205,7 +207,7 @@ theorem eInvNine_of_explicit_hout (hZ : Subgroup.center Y = ⊥)
         rw [← hv']; group
       rw [this]
       exact v.2
-  have hW₀ab : IsElemAbelian 2 W₀ := isElemAbelian_closure_pair hu₁ hu₂ hu
+  have hW₀ab : IsElemAbelian 2 W₀ := LocalAnalysis.WeakClosure81.Sp44.w183finSp44_isElemAbelian_closure_pair hu₁ hu₂ hu
   have hW₀4 : Nat.card W₀ = 4 := card_closure_pair hu₁ hu₂ hu hu₁1 hu₂1 hu₁₂
   exact eInvNine_of_sylow hZ hout hsyl hE₀card hE₀exp hW₀ab hW₀4 hinv
     ⟨a, Subgroup.subset_closure (Set.mem_insert _ _), u₁,

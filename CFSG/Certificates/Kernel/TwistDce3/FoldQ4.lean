@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.TwistDce3.FoldQ4
 public import CFSG.Certificates.Kernel.TwistDce3.FoldQ
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Data.Rat.Cast.Order
 
 public section
 
@@ -13,7 +15,6 @@ open CFSG.KC.YModel (fieldAt)
 open CFSG.KC.TwDce3 (isOne evP)
 open CFSG.KC.TwDce3Q (ev4Q ev4T isOneQ4)
 open CFSG.Certificates.TwDce.Words (sB_eq)
-open CFSG.Certificates.TwDce3.Words (land15 shr4)
 
 section
 variable (PB : ℕ) (F : ℕ → ℕ)
@@ -33,7 +34,7 @@ theorem ev4T_eq (k : ℕ → ℕ → ℕ → ℕ → Bool) : ∀ n s x y z v,
   | zero => intro s x y z v; rfl
   | succ n ih =>
     intro s x y z v
-    rw [ev4T_succ, ih, land15, shr4, dg_succ, mv_cons, mv_cons, mv_cons, mv_cons]
+    rw [ev4T_succ, ih, TwDce.Words.land15, TwDce.Words.shr4, dg_succ, mv_cons, mv_cons, mv_cons, mv_cons]
 
 theorem ev4Q_succ (k : ℕ → ℕ → ℕ → ℕ → ℕ → Bool) (q s x y z v : ℕ) :
     ev4Q PB F (q + 1) s x y z v k = ev4Q PB F q (Nat.shiftRight s 16)
@@ -56,7 +57,7 @@ theorem ev4Q_eq (k : ℕ → ℕ → ℕ → ℕ → ℕ → Bool) : ∀ q s x y
   | zero => intro s x y z v; simp only [Nat.mul_zero, pow_zero, Nat.div_one]; rfl
   | succ q ih =>
     intro s x y z v
-    rw [ev4Q_succ, ih, land15, land15, land15, land15, shr4, shr8, shr12, shr16, div16_four,
+    rw [ev4Q_succ, ih, TwDce.Words.land15, TwDce.Words.land15, TwDce.Words.land15, TwDce.Words.land15, TwDce.Words.shr4, shr8, shr12, shr16, div16_four,
       show 4 * (q + 1) = 4 * q + 4 by ring, dg_four]
     simp only [mv_cons]
 
@@ -78,7 +79,7 @@ theorem isOneQ4_eq (BS w : ℕ) : isOneQ4 PB F BS w = isOne PB F BS 4 w := by
   rw [isOne4_eq]
   unfold isOneQ4
   simp only [sB_eq]
-  rw [ev4Q_eq, ev4T_eq, shr2, land3, ← mv_split, ← mv_split, ← mv_split, ← mv_split, evP_mv,
+  rw [ev4Q_eq, ev4T_eq, shr2, land_three, ← mv_split, ← mv_split, ← mv_split, ← mv_split, evP_mv,
     evP_mv, evP_mv, evP_mv]
   exact andB4 _ _ _ _
 

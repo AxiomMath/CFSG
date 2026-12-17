@@ -59,22 +59,22 @@ theorem exists_fixed_layer_pair' {M : Subgroup X}
   have hρM : ∀ (x : X) (hx : x ∈ M), ρ ⟨x, le_normalizer hx⟩ = coreImage θ hx :=
     fun x hx => hρ.apply_of_mem (by omega) ⟨x, hx⟩
   have hsuppJ : ∀ (x : X) (hxJ : x ∈ J) (hxM : x ∈ M),
-      (coreImage θ hxM).support = (coreImage e hxJ).support.map ι := fun x hxJ hxM => by
+      (coreImage θ hxM).supportFinset = (coreImage e hxJ).supportFinset.map ι := fun x hxJ hxM => by
     rw [← hρM x hxM]
     exact hι x hxJ
-  have hτ₀s : (coreImage θ he₀M).support = D.map ι := by
+  have hτ₀s : (coreImage θ he₀M).supportFinset = D.map ι := by
     rw [hsuppJ e₀ he₀J he₀M, S.support_coreImage_E he₀E he₀1]
-  have hc₁s : (coreImage θ he₁M).support = D.map ι := by
+  have hc₁s : (coreImage θ he₁M).supportFinset = D.map ι := by
     rw [hsuppJ e₁ he₁J he₁M, S.support_coreImage_E he₁E he₁1]
-  have hτ₀4 : (coreImage θ he₀M).support.card = 4 := by rw [hτ₀s, Finset.card_map, S.card]
-  have hcomm₁ : ∀ p : Perm (Fin (n + 2)), p.support ⊆ (coreImage θ he₀M).supportᶜ →
+  have hτ₀4 : (coreImage θ he₀M).supportFinset.card = 4 := by rw [hτ₀s, Finset.card_map, S.card]
+  have hcomm₁ : ∀ p : Perm (Fin (n + 2)), p.supportFinset ⊆ (coreImage θ he₀M).supportFinsetᶜ →
       coreImage θ he₁M * p = p * coreImage θ he₁M := by
     intro p hp
     have hd : (coreImage θ he₁M).Disjoint p := by
-      rw [Perm.disjoint_iff_disjoint_support, hc₁s, ← hτ₀s]
+      rw [Perm.disjoint_iff_disjoint_supportFinset, hc₁s, ← hτ₀s]
       exact Finset.disjoint_of_subset_right hp disjoint_compl_right
     exact hd.commute.eq
-  have h5 : 5 ≤ (n + 2) - (coreImage θ he₀M).support.card := by rw [hτ₀4]; omega
+  have h5 : 5 ≤ (n + 2) - (coreImage θ he₀M).supportFinset.card := by rw [hτ₀4]; omega
   obtain ⟨L₁, hL₁, hL₁pc, hinv₁, hsub₁, χ₁, hχ₁⟩ :=
     exists_fixed_component_of_acts hMH hMpc θ (le_normalizer he₀M) he₀2 he₀M
       (by rw [mul_inv_cancel]; exact one_mem _) h5
@@ -106,15 +106,15 @@ theorem exists_fixed_layer_pair' {M : Subgroup X}
     change x⁻¹ * (e₁ * x * e₁⁻¹) = x⁻¹ * e₁⁻¹ * x * e₁
     rw [he₁inv]
     group
-  have hβ₁ : Fintype.card ↥((coreImage θ he₀M).supportᶜ : Finset (Fin (n + 2))) = n - 2 := by
+  have hβ₁ : Fintype.card ↥((coreImage θ he₀M).supportFinsetᶜ : Finset (Fin (n + 2))) = n - 2 := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, hτ₀4]
     omega
   set π₁ := Fintype.equivFinOfCardEq hβ₁ with hπ₁def
   set eL₁ : ↥L₁ ⧸ pPrimeCore 2 ↥L₁ ≃* alternatingGroup (Fin (n - 2)) :=
     χ₁.trans π₁.altCongrHom with heL₁def
   have h1L₁ : (1 : X) ∈ L₁ := one_mem _
-  have h5' : 5 ≤ (n - 2) - (coreImage eL₁ h1L₁).support.card := by
-    rw [coreImage_one, Perm.support_one, Finset.card_empty]
+  have h5' : 5 ≤ (n - 2) - (coreImage eL₁ h1L₁).supportFinset.card := by
+    rw [coreImage_one, Perm.supportFinset_one, Finset.card_empty]
     omega
   obtain ⟨L₀, hL₀, hL₀pc, hinv₂, -, χ₂, hχ₂⟩ :=
     exists_fixed_component_of_acts hL₁HC hL₁pc eL₁ he₁L₁ he₁2 h1L₁
@@ -132,20 +132,20 @@ theorem exists_fixed_layer_pair' {M : Subgroup X}
   have hFsupp : ∀ (x : X) (hxF : x ∈ F) (hxM : x ∈ M), ∀ ω ∉ DF.map ι,
       coreImage θ hxM ω = ω := by
     intro x hxF hxM ω hω
-    rw [← Perm.notMem_support, hsuppJ x (hFJ hxF) hxM]
+    rw [← Perm.notMem_supportFinset_iff, hsuppJ x (hFJ hxF) hxM]
     intro hω'
     apply hω
     refine Finset.map_subset_map.mpr (fun z hz => ?_) hω'
     by_contra hzF
-    exact (Perm.mem_support.mp hz) (hFs ⟨x, hFJ hxF⟩ hxF z hzF)
+    exact (Perm.mem_supportFinset_iff.mp hz) (hFs ⟨x, hFJ hxF⟩ hxF z hzF)
   have hDMτ : ∀ (x : X) (hxF : x ∈ F) (hxM : x ∈ M),
-      (coreImage θ hxM).support ⊆ (coreImage θ he₀M).supportᶜ := by
+      (coreImage θ hxM).supportFinset ⊆ (coreImage θ he₀M).supportFinsetᶜ := by
     intro x hxF hxM ω hω
     rw [Finset.mem_compl, hτ₀s]
     intro hωD
     have hωF : ω ∈ DF.map ι := by
       by_contra h
-      exact (Perm.mem_support.mp hω) (hFsupp x hxF hxM ω h)
+      exact (Perm.mem_supportFinset_iff.mp hω) (hFsupp x hxF hxM ω h)
     exact Finset.disjoint_left.mp ((Finset.disjoint_map ι).mpr hdisj) hωD hωF
   have hF2k : ∀ x ∈ F, ∃ k : ℕ, x ^ 2 ^ k = 1 := fun x hx =>
     ⟨1, by rw [pow_one, sq]; exact hFsq x hx⟩
@@ -154,16 +154,16 @@ theorem exists_fixed_layer_pair' {M : Subgroup X}
   have hFL₁ : F ≤ L₁ := fun x hx =>
     hinv₁ x (hJM (hFJ hx)) (hFe x hx e₀ he₀E) (hF2k x hx) (hDMτ x hx _)
   have hFL₀ : F ≤ L₀ := fun x hx => hinv₂ x (hFL₁ hx) (hFe x hx e₁ he₁E) (hF2k x hx) (by
-    rw [coreImage_one, Perm.support_one, Finset.compl_empty]
+    rw [coreImage_one, Perm.supportFinset_one, Finset.compl_empty]
     exact Finset.subset_univ _)
-  have hβ₂ : Fintype.card ↥((coreImage eL₁ h1L₁).supportᶜ : Finset (Fin (n - 2))) = n - 2 := by
-    rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, coreImage_one, Perm.support_one,
+  have hβ₂ : Fintype.card ↥((coreImage eL₁ h1L₁).supportFinsetᶜ : Finset (Fin (n - 2))) = n - 2 := by
+    rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, coreImage_one, Perm.supportFinset_one,
       Finset.card_empty, Nat.sub_zero]
   set π₂ := Fintype.equivFinOfCardEq hβ₂ with hπ₂def
   set χ : ↥L₀ ⧸ pPrimeCore 2 ↥L₀ ≃* alternatingGroup (Fin (n - 2)) :=
     χ₂.trans π₂.altCongrHom with hχdef
   obtain ⟨κ, hκdef⟩ : ∃ κ : Fin (n - 2) → Fin (n + 2), ∀ i, κ i =
-      ((π₁.symm (π₂.symm i : Fin (n - 2)) : ↥((coreImage θ he₀M).supportᶜ :
+      ((π₁.symm (π₂.symm i : Fin (n - 2)) : ↥((coreImage θ he₀M).supportFinsetᶜ :
         Finset (Fin (n + 2)))) : Fin (n + 2)) := ⟨_, fun _ => rfl⟩
   have hκ : Function.Injective κ := by
     intro i j hij
@@ -177,7 +177,7 @@ theorem exists_fixed_layer_pair' {M : Subgroup X}
   obtain ⟨DY, hDY₀Y, -, hDY4⟩ := Finset.exists_subsuperset_card_eq (Finset.subset_univ DY₀) hDY₀
     (by rw [Finset.card_univ, Fintype.card_fin]; omega)
   have hB : ∀ (x : X) (hxL₁ : x ∈ L₁), (∀ ω ∉ DF.map ι, coreImage θ (hL₁M hxL₁) ω = ω) →
-      ∀ i : Fin (n - 2), ((π₁.symm i : ↥((coreImage θ he₀M).supportᶜ :
+      ∀ i : Fin (n - 2), ((π₁.symm i : ↥((coreImage θ he₀M).supportFinsetᶜ :
         Finset (Fin (n + 2)))) : Fin (n + 2)) ∉ DF.map ι → coreImage eL₁ hxL₁ i = i := by
     intro x hxL₁ hA i hi
     have h1 : coreImage eL₁ hxL₁ = π₁.permCongr ((χ₁ ((⟨x, hxL₁⟩ : ↥L₁) :

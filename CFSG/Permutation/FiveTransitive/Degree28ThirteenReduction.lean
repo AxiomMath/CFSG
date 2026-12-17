@@ -46,12 +46,12 @@ private theorem sylow_card
   let _ : Fact (Nat.Prime 13) := ⟨by norm_num⟩
   have hc : (11793600 : ℕ).factorization 13 = 1 := by
     rw [show 11793600 = 13 * 907200 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       (show Nat.Prime 13 by norm_num).factorization, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   rw [S.card_eq_multiplicity,hK,
     Nat.factorization_mul (by norm_num) (pow_ne_zero _ (by norm_num)),
-    Finsupp.add_apply,hc,Nat.factorization_pow,Finsupp.smul_apply,
+    add_apply,hc,Nat.factorization_pow,smul_apply,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 13 ∣ 2)]
   norm_num
 

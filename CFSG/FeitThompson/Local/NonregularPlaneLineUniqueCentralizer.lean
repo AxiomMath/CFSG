@@ -7,6 +7,7 @@ import CFSG.FeitThompson.OddOrder.MaximalSubgroupsSelfNormalizing
 import CFSG.FeitThompson.OddOrder.ExponentComplementCyclicHallAction
 import CFSG.FeitThompson.OddOrder.SigmaCentralizerTransitivity
 import CFSG.FeitThompson.Local.FrattiniArgumentNormalSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 namespace CFSG.FeitThompson.Proofs
 

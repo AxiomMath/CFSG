@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bCovers
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.TopDefs
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpExterior
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -58,12 +59,6 @@ open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.QuasithinUnique.Setup.Fa
         Nat.card W ≤ Nat.card A * Nat.card {w : W // ∀ a ∈ A, a w = w} ∧
         ∀ s ∈ SD, ∃ b : W ≃ₗ[ZMod 2] W, ∀ x, b * π x * b⁻¹ = π (s x)
 
-theorem charP_two_of_card_pow {K : Type} [Field K] [Finite K] {f : ℕ} (hK : Nat.card K = 2 ^ f) :
-    CharP K 2 := by
-  have := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card, hK])
-
 theorem original_minimal_parabolic_FF_actor_excludes_PSp4_components
     (h15 : UniqueSylowOddDiagramCoset) (h27 : DiagramNormalizerExcludesOffenders)
     (hdata : ActualSymplecticFourData) {V : Type} [CommGroup V] [Finite V]
@@ -72,7 +67,7 @@ theorem original_minimal_parabolic_FF_actor_excludes_PSp4_components
     ¬ StatedClassicalModel (CQ L) .PSp 2 2 f := by
   intro hmodel
   obtain ⟨hadm, K, hK, hKfin, hcard, ⟨e⟩⟩ := hmodel
-  have : CharP K 2 := charP_two_of_card_pow hcard
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   have hQ : CFSG.IsQuasisimple ↥L := isQuasisimple_of_isComp hL
   have hbij := (perfect_full_central_covers_trivial hQ
     (Or.inl ⟨f, hf, Or.inl ⟨by decide, ⟨hadm, K, hK, hKfin, hcard, ⟨e⟩⟩⟩⟩)).2

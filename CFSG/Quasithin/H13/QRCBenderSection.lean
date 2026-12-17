@@ -4,6 +4,11 @@ public import CFSG.Quasithin.H13.QRCBenderLift
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagData
 public import CFSG.Quasithin.H13.QRCBenderAmbient
 public import CFSG.Quasithin.H13.QRCBenderPairModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -17,14 +22,6 @@ open Subgroup CFSG.ABGLocalTools CFSG.Quasithin.SteinbergBS CFSG.QuasithinUnique
 open scoped MatrixGroups
 
 section Helpers
-
-theorem map_symm_eq_of_map_eq {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
-    {X : Subgroup G} {Y : Subgroup G'} (h : X.map e.toMonoidHom = Y) :
-    Y.map e.symm.toMonoidHom = X := by
-  rw [← h, map_map]
-  convert map_id X
-  ext g
-  simp
 
 theorem map_mulEquiv_trans {G₁ G₂ G₃ : Type*} [Group G₁] [Group G₂] [Group G₃]
     (X : Subgroup G₁) (e₁ : G₁ ≃* G₂) (e₂ : G₂ ≃* G₃) :
@@ -82,7 +79,7 @@ variable [CharP k 2]
 
 @[expose] noncomputable def projSLEquiv : SL(2, k) ≃* projectiveSL 2 k :=
   MulEquiv.ofBijective (proj 2 k) ⟨by
-    rw [← MonoidHom.ker_eq_bot_iff, ker_proj, scalars_eq_center, sl2_center_eq_bot],
+    rw [← MonoidHom.ker_eq_bot_iff, ker_proj, scalars_eq_center, ShultStronglyClosedTI.linearCover_sl_center_eq_bot],
     proj_surjective 2 k⟩
 
 theorem projSLEquiv_apply (g : SL(2, k)) : projSLEquiv g = proj 2 k g := rfl
@@ -98,7 +95,7 @@ theorem not_linear_and_suzuki
     (e₂ : X ≃* suzukiGroup a k₂) : False := by
   have : Finite k₁ := Nat.finite_of_card_ne_zero (by rw [h₁]; positivity)
   have : Finite k₂ := Nat.finite_of_card_ne_zero (by rw [h₂]; positivity)
-  have : CharP k₁ 2 := LinearModel.charP_two_of_card h₁
+  have : CharP k₁ 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow h₁
   have : Finite (suzukiGroup a k₂) := Finite.of_injective _ e₂.symm.injective
   have : Finite (PSL2MatrixGroup k₁) := Finite.of_injective _
     ((e₁.trans (p2PSLEquiv k₁)).symm.injective)
@@ -291,7 +288,7 @@ theorem bender_pair_in_quotient
   set N := normalizer (U₁ : Set K) with hNdef
   have hinj := K.subtype_injective
   have hLmap : L'.map K.subtype = E ⊔ conjugate E (x : A) := by
-    rw [hL'def, Subgroup.map_sup, map_conjugate, map_subgroupOf_eq_of_le hEK]
+    rw [hL'def, Subgroup.map_sup, NQRigid.map_conjugate_hom, map_subgroupOf_eq_of_le hEK]
     rfl
   have hBL : B ⊓ L'.map K.subtype = (L' ⊓ N).map K.subtype := by
     rw [map_inf_eq _ _ _ hinj, inf_comm (L'.map K.subtype), ← hBK, inf_assoc,
@@ -370,7 +367,7 @@ theorem qrc_single_Bender_section_produces_original_higher_image_pair
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Finite k := Nat.finite_of_card_ne_zero (by rw [hk]; positivity)
-  have : CharP k 2 := LinearModel.charP_two_of_card hk
+  have : CharP k 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hk
   obtain ⟨-, -, hDK₀, hKn, hCK, hKS, ⟨hSB, hBtop, hBmax⟩, -, hEcard, hEO⟩ :=
     bender_section_setup hns T hTn hTM hMH hmax hVT hVM
   have := hKn
@@ -413,7 +410,7 @@ theorem qrc_single_Bender_section_produces_original_higher_image_pair
       U₁.isPGroup U₁.not_dvd_index hdSL.isPGroup hdSL.not_dvd_index
     have hD : BenderData ↥K (U₁ : Subgroup K) n := by
       have h := hdSL.map θ.symm
-      rwa [map_symm_eq_of_map_eq θ hθU] at h
+      rwa [QuasiDihedralFusion.map_symm_eq_of_map_eq θ hθU] at h
     have hθmem : ∀ y : K, θ y ∈ sl2UpperUnipotentSubgroup k ↔ y ∈ (U₁ : Subgroup K) := by
       intro y
       rw [← hθU]
@@ -519,10 +516,10 @@ theorem qrc_single_Bender_section_produces_original_higher_image_pair
             (p2PSLEquiv _).symm, ?_, ?_⟩
         · rw [← map_map, hψM, hBL, map_mulEquiv_trans, map_mulEquiv_trans,
             map_subgroupOf_equivMapOfInjective, he₁B]
-          exact map_symm_eq_of_map_eq _ map_p2Equiv_projUpperTriangular
+          exact QuasiDihedralFusion.map_symm_eq_of_map_eq _ map_p2Equiv_projUpperTriangular
         · rw [← map_map, hψT, hSL, map_mulEquiv_trans, map_mulEquiv_trans,
             map_subgroupOf_equivMapOfInjective, he₁U]
-          exact map_symm_eq_of_map_eq _ map_p2Equiv_projUnitriangular
+          exact QuasiDihedralFusion.map_symm_eq_of_map_eq _ map_p2Equiv_projUnitriangular
   ·
     subst hna
     have hdSz := benderData_suzuki ha hk
@@ -530,7 +527,7 @@ theorem qrc_single_Bender_section_produces_original_higher_image_pair
       hdSz.isPGroup hdSz.not_dvd_index
     have hD : BenderData ↥K (U₁ : Subgroup K) (2 * a + 1) := by
       have h := hdSz.map θ.symm
-      rwa [map_symm_eq_of_map_eq θ hθU] at h
+      rwa [QuasiDihedralFusion.map_symm_eq_of_map_eq θ hθU] at h
     have hmemU : ∀ y : K, y ∈ (U₁ : Subgroup K) ↔ (y : H ⧸ D) ∈ S ⊓ K := fun y => by
       rw [hU₁]
       rfl

@@ -80,13 +80,13 @@ theorem invA_eq : inv aR = unpackF 24 PAI := by
   have h := kInvA
   simp only [Bool.and_eq_true] at h
   rw [aR_eq]
-  exact inv_unpack (canon_lt h.1.1) (canon_lt h.1.2) h.2
+  exact inv_unpack (CFSG.KC.F2Dag.canonF_lt h.1.1) (CFSG.KC.F2Dag.canonF_lt h.1.2) h.2
 
 theorem invB_eq : inv bR = unpackF 24 PBI := by
   have h := kInvB
   simp only [Bool.and_eq_true] at h
   rw [bR_eq]
-  exact inv_unpack (canon_lt h.1.1) (canon_lt h.1.2) h.2
+  exact inv_unpack (CFSG.KC.F2Dag.canonF_lt h.1.1) (CFSG.KC.F2Dag.canonF_lt h.1.2) h.2
 
 theorem hRows0_eq : hRows0 = unpackF 24 PH0 := by
   unfold hRows0

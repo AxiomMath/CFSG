@@ -18,9 +18,7 @@ public import CFSG.Combinatorics.OuterLayerPredecessors
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNine
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryThreeOverNineInvolutions
 public import CFSG.LocalAnalysis.ComponentClassification.AssemblyBPredicates
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_1_12
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
@@ -68,15 +66,10 @@ theorem unipGL_congr {a c a' c' : K} (ha : a = a') (hc : c = c') :
 theorem unipGL_zero_zero : unipGL σ 0 0 = 1 :=
   Units.ext (by rw [coe_unipGL, unipMat_zero_zero, Units.val_one])
 
-theorem antidiag_three :
-    (antidiag 3 : Matrix (Fin 3) (Fin 3) K) = !![0, 0, 1; 0, 1, 0; 1, 0, 0] := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [antidiag]
-
 theorem unipGL_mem_SU (hσ : ∀ x, σ (σ x) = x) {a c : K} (h : c + σ c + a * σ a = 0) :
     unipGL σ a c ∈ SU σ 3 := by
   refine ⟨det_unipMat σ a c, ?_⟩
-  rw [coe_unipGL, antidiag_three]
+  rw [coe_unipGL, QuasithinUnique.Setup.Family.antidiag_three']
   ext i j
   fin_cases i <;> fin_cases j <;> simp [unipMat, conjTr, Matrix.mul_apply, Fin.sum_univ_three, hσ]
   linear_combination h

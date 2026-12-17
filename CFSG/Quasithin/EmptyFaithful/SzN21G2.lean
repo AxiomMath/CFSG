@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.A38c4G2Center
 public import CFSG.Quasithin.EmptyFaithful.LRed3Four
 public import CFSG.Quasithin.EmptyFaithful.SBd8G2
 public import CFSG.Quasithin.EmptyFaithful.SzN20E
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -36,17 +37,14 @@ section Torus
 
 variable {F : Type} [Field F]
 
-theorem torusGroup_le_adjoint : torusGroup Tag.G2 F ≤ adjointGroup Tag.G2 F :=
-  torusGroup_le_borelGroup.trans borelGroup_le_adjointGroup'
-
 @[expose] noncomputable def torusG2 (F : Type) [Field F] : Fˣ × Fˣ →* ↥(adjointGroup Tag.G2 F) :=
-  (Subgroup.inclusion (torusGroup_le_adjoint (F := F))).comp
+  (Subgroup.inclusion (AGLEmbedding.KFactProofs.G2Q.torusGroup_le_adjoint (K := F))).comp
     ((torusCoordHom Tag.G2 F).comp (pairHom Fˣ))
 
 theorem torusG2_injective : Function.Injective (torusG2 F) := by
   intro p q h
   have h1 : torusCoordHom Tag.G2 F (pairHom Fˣ p) = torusCoordHom Tag.G2 F (pairHom Fˣ q) :=
-    Subgroup.inclusion_injective (torusGroup_le_adjoint (F := F)) h
+    Subgroup.inclusion_injective (AGLEmbedding.KFactProofs.G2Q.torusGroup_le_adjoint (K := F)) h
   exact pairHom_injective Fˣ (torusCoordHom_injective_of_mul_eq_one cartan_mul_cartanInv_G2 h1)
 
 end Torus
@@ -85,7 +83,7 @@ theorem rbProp_posUnipotent_G2 [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n) (h
           Subgroup ↥(adjointGroup Tag.G2 F)) : Set ↥(adjointGroup Tag.G2 F))))
       rwa [Subgroup.orderOf_mk, hy3] at this
     rw [g2Std_card_normalizer, mul_comm] at hdvd
-    obtain ⟨ω, hω⟩ := exists_units_orderThree_of_dvd (three_dvd_sub_one_of_dvd_mul hF hdvd)
+    obtain ⟨ω, hω⟩ := exists_unit_orderOf_three (three_dvd_sub_one_of_dvd_mul hF hdvd)
     exact exists_elemAbelian_nine (torusG2 F) torusG2_injective torusG2_mem_normalizer hω |>
       fun ⟨E, hE, hE3, hEe, hEc⟩ => ⟨E, hE, hE3, hEe, hEc⟩
 

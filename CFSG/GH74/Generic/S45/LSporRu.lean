@@ -2,57 +2,14 @@ module
 
 public import CFSG.GH74.Uniqueness.Bender.AutFixed
 public import CFSG.Sporadic.Schreier.RuAutInner
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Sporadic.Schreier.RuAutInner
 
 public section
 
 namespace CFSG.GH74.Generic.S45
 
 open CFSG.Blueprint CFSG.GH74.Uniqueness.Bender CFSG.Sporadic.RuSchreier
-
-theorem ru_card_autFixed_congr {S T : Type} [Group S] [Group T] (e : S ≃* T) (yb : MulAut S) :
-    Nat.card {x : T // (MulAut.congr e yb) x = x} = Nat.card ↥(autFixed yb) := by
-  refine (Nat.card_congr (Equiv.subtypeEquiv e.toEquiv fun x => ?_)).symm
-  have h : (MulAut.congr e yb) (e x) = e (yb x) := by
-    rw [MulAut.congr_apply]
-    simp
-  rw [mem_autFixed_iff]
-  show yb x = x ↔ (MulAut.congr e yb) (e x) = e x
-  rw [h]
-  exact ⟨fun h => by rw [h], fun h => e.injective h⟩
-
-theorem ru_card_inf_centralizer_conj {M : Type*} [Group M] {H : Subgroup M} {g : M} (hg : g ∈ H)
-    (u : M) :
-    Nat.card ↥(H ⊓ Subgroup.centralizer ({g * u * g⁻¹} : Set M)) =
-      Nat.card ↥(H ⊓ Subgroup.centralizer ({u} : Set M)) := by
-  refine Nat.card_congr (Equiv.subtypeEquiv (MulAut.conj g⁻¹).toEquiv fun x => ?_)
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, MulEquiv.toEquiv_eq_coe,
-    MulEquiv.coe_toEquiv, MulAut.conj_apply, inv_inv]
-  constructor
-  · rintro ⟨hx, hxu⟩
-    refine ⟨H.mul_mem (H.mul_mem (H.inv_mem hg) hx) hg, ?_⟩
-    calc g⁻¹ * x * g * u = g⁻¹ * (x * (g * u * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * u * g⁻¹) * x) * g := by rw [hxu]
-      _ = u * (g⁻¹ * x * g) := by group
-  · rintro ⟨hx, hxu⟩
-    have hx' : x = g * (g⁻¹ * x * g) * g⁻¹ := by group
-    refine ⟨?_, ?_⟩
-    · rw [hx']
-      exact H.mul_mem (H.mul_mem hg hx) (H.inv_mem hg)
-    · calc x * (g * u * g⁻¹) = g * ((g⁻¹ * x * g) * u) * g⁻¹ := by group
-        _ = g * (u * (g⁻¹ * x * g)) * g⁻¹ := by rw [hxu]
-        _ = g * u * g⁻¹ * x := by group
-
-theorem ru_card_centralizer_involution
-    {t : Equiv.Perm (Fin 4060)} (ht : t ∈ ruP) (h2 : orderOf t = 2) :
-    Nat.card ↥(ruP ⊓ Subgroup.centralizer ({t} : Set (Equiv.Perm (Fin 4060)))) = 245760 ∨
-      Nat.card ↥(ruP ⊓ Subgroup.centralizer ({t} : Set (Equiv.Perm (Fin 4060)))) = 116480 := by
-  have hinv : t ∈ {t | t ∈ ruP ∧ orderOf t = 2} := ⟨ht, h2⟩
-  rw [ruInvolutions_eq] at hinv
-  rcases hinv with ⟨g, hg, rfl⟩ | ⟨g, hg, rfl⟩
-  · left
-    rw [ru_card_inf_centralizer_conj hg, ← ruC_eq_centralizer, card_ruC]
-  · right
-    rw [ru_card_inf_centralizer_conj hg, ruCentralizer_a, card_ruL]
 
 theorem ru_fixed_card
     {S : Type} [Group S] (e : S ≃* NativeSporadic.Ru) (α : MulAut S) (hα : α * α = 1)

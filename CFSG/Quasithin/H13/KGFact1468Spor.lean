@@ -23,6 +23,9 @@ import all CFSG.Blueprint.NativeSporadic
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatHe
 import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Quasithin.H13.L32AKG1468
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.Shared.Adapters.StatedClassicalOrders
 
 public section
 
@@ -31,42 +34,11 @@ namespace CFSG.Quasithin.H13.KG1468
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.Ch1.SporLat
 open CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.Blueprint.NativeSporadic
 
-theorem card_inf_centralizer_mul_ncard {G : Type*} [Group G] [Finite G] (K : Subgroup G) (y : G) :
-    Nat.card ↥(K ⊓ Subgroup.centralizer ({y} : Set G)) *
-      {m | ∃ k ∈ K, m = k * y * k⁻¹}.ncard = Nat.card K := by
-  let _ : MulAction ↥K G := MulAction.compHom G ((MulAut.conj : G →* MulAut G).comp K.subtype)
-  have horb : MulAction.orbit ↥K y = {m | ∃ k ∈ K, m = k * y * k⁻¹} := by
-    ext m
-    constructor
-    · rintro ⟨k, rfl⟩
-      exact ⟨k, k.2, rfl⟩
-    · rintro ⟨k, hk, rfl⟩
-      exact ⟨⟨k, hk⟩, rfl⟩
-  have hstab : MulAction.stabilizer ↥K y =
-      (K ⊓ Subgroup.centralizer ({y} : Set G)).subgroupOf K := by
-    ext k
-    rw [MulAction.mem_stabilizer_iff, Subgroup.mem_subgroupOf, Subgroup.mem_inf,
-      Subgroup.mem_centralizer_singleton_iff]
-    constructor
-    · intro h
-      refine ⟨k.2, ?_⟩
-      have h' : (k : G) * y * (k : G)⁻¹ = y := h
-      calc (k : G) * y = (k : G) * y * (k : G)⁻¹ * k := by group
-        _ = y * k := by rw [h']
-    · rintro ⟨-, h⟩
-      show (k : G) * y * (k : G)⁻¹ = y
-      rw [h]
-      group
-  have h1 := MulAction.index_stabilizer ↥K y
-  have h2 := Subgroup.card_mul_index (MulAction.stabilizer ↥K y)
-  rw [h1, horb, hstab, Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv] at h2
-  exact h2
-
 theorem exists_map_sylow_eq {Γ : Type} [Group Γ] [Finite Γ] (S₀ : Subgroup Γ)
     (hS₀ : IsSylowTwoOf S₀ ⊤) {X : Type} [Group X] [Finite X] (e : X ≃* Γ) {T : Subgroup X}
     (hT : IsSylowTwoOf T ⊤) : ∃ ψ : X ≃* Γ, T.map ψ.toMonoidHom = S₀ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hT' := isSylowTwoOf_map e hT
+  have hT' := AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e hT
   obtain ⟨hp, hi⟩ := K1.isSylowTwoOf_top_iff.mp hT'
   obtain ⟨hp₀, hi₀⟩ := K1.isSylowTwoOf_top_iff.mp hS₀
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Γ (hp.toSylow hi) (hp₀.toSylow hi₀)
@@ -76,25 +48,6 @@ theorem exists_map_sylow_eq {Γ : Type} [Group Γ] [Finite Γ] (S₀ : Subgroup 
   refine ⟨e.trans (MulAut.conj g), ?_⟩
   rw [hST, Subgroup.map_map]
   rfl
-
-theorem card_centralizer_mulEquiv {X Γ : Type} [Group X] [Group Γ] (ψ : X ≃* Γ) (x : X) :
-    Nat.card (Subgroup.centralizer ({x} : Set X)) =
-      Nat.card (Subgroup.centralizer ({ψ x} : Set Γ)) := by
-  have h : (Subgroup.centralizer ({x} : Set X)).map ψ.toMonoidHom =
-      Subgroup.centralizer ({ψ x} : Set Γ) := by
-    ext y
-    rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.mem_centralizer_singleton_iff]
-    constructor
-    · intro h
-      have := congrArg ψ h
-      rw [commute_iff_eq]
-      simpa using this
-    · intro h
-      rw [commute_iff_eq] at h
-      apply ψ.injective
-      simpa using h
-  rw [← h, Subgroup.card_map_of_injective (f := ψ.toMonoidHom) ψ.injective]
 
 
 theorem map_pCoreOf_le {X Γ : Type} [Group X] [Group Γ] [Finite X] [Finite Γ] (ψ : X ≃* Γ)
@@ -106,7 +59,7 @@ theorem map_pCoreOf_le {X Γ : Type} [Group X] [Group Γ] [Finite X] [Finite Γ]
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 C).map ψ.toMonoidHom)
   rw [← Subgroup.map_equiv_normalizer_eq]
   exact Subgroup.map_mono (Subgroup.le_normalizer.trans
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _))
+    (Holt.General.NoRelevant.normalizer_le_normalizer_map _))
 
 theorem map_pCoreOf_eq {X Γ : Type} [Group X] [Group Γ] [Finite X] [Finite Γ] (ψ : X ≃* Γ)
     (C : Subgroup X) : (pCoreOf 2 C).map ψ.toMonoidHom = pCoreOf 2 (C.map ψ.toMonoidHom) := by
@@ -129,7 +82,7 @@ theorem exists_member_of_lattice {Γ : Type} [Group Γ] [Finite Γ] (S : Subgrou
     (hT : IsSylowTwoOf T ⊤) (hTZ : T ≤ Z) :
     ∃ ψ : X ≃* Γ, ∃ j ≤ J, Z.map ψ.toMonoidHom = memberOrTop J Y j := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hT' := isSylowTwoOf_map e hT
+  have hT' := AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv e hT
   obtain ⟨hp, hi⟩ := K1.isSylowTwoOf_top_iff.mp hT'
   obtain ⟨hp₀, hi₀⟩ := K1.isSylowTwoOf_top_iff.mp hS
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Γ (hp.toSylow hi) (hp₀.toSylow hi₀)
@@ -147,10 +100,6 @@ theorem exists_member_of_lattice {Γ : Type} [Group Γ] [Finite Γ] (S : Subgrou
   exact ⟨ψ, j, hj, hZ⟩
 
 
-
-theorem card_l34 {X : Type} [Group X] (h : StatedClassicalModel X .PSL 3 2 2) :
-    Nat.card X = 20160 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_four h
 
 theorem not_bad_m24
     {X : Type} [Group X] [Finite X]
@@ -202,7 +151,7 @@ theorem j4_nine_dvd
     {y : J} (hy : y ∈ N) (hy1 : y ≠ 1) :
     9 ∣ Nat.card (Subgroup.centralizer ({y} : Set J)) := by
   have hc := card_inf_centralizer_mul_ncard K y
-  rw [card_K] at hc
+  rw [CertificateChecks.KernelJ4Count.card_K'] at hc
   have hdvd : Nat.card ↥(K ⊓ Subgroup.centralizer ({y} : Set J)) ∣
       Nat.card (Subgroup.centralizer ({y} : Set J)) := Subgroup.card_dvd_of_le inf_le_right
   refine dvd_trans ?_ hdvd
@@ -239,7 +188,7 @@ theorem not_bad_j4
     (e.trans (seedEquiv j4Facts.mat)) S hS
   apply not_bad_of_card
   right; left
-  rw [@card_centralizer_mulEquiv X J _ (Subgroup.toGroup J) ψ x]
+  rw [@card_centralizer_mulEquiv_ex X J _ (Subgroup.toGroup J) ψ x]
   have hyS : ψ x ∈ (S0Sylow : Subgroup J) := hψ ▸ ⟨x, hxS, rfl⟩
   have hyN : ψ x ∈ N := by
     rw [← j4_centralizer_N, Subgroup.mem_centralizer_iff]
@@ -269,7 +218,7 @@ theorem not_bad_hs
   obtain ⟨-, -, S, hS, -, hxc⟩ := hx
   set C := Subgroup.centralizer ({x} : Set X) with hCdef
   have hSC : S ≤ C := fun s hs => Subgroup.mem_centralizer_singleton_iff.mpr (hxc s hs)
-  have hX' : Nonempty (X ≃* J hsData) := ⟨e.trans (seedEquiv hs_facts.toBaseFacts)⟩
+  have hX' : Nonempty (X ≃* J hsData) := ⟨e.trans (seedEquiv CFSG.Sporadic.HS.hsFacts.toBaseFacts)⟩
   obtain ⟨e'⟩ := hX'
   obtain ⟨ψ, j, hj, hZ⟩ :=
     exists_member_of_lattice (hsCtx hsLat_of_cert).S (hs_S_sylow hsLat_of_cert) 5
@@ -319,7 +268,7 @@ theorem not_bad_hs
           (hmemQ _).mpr (by simpa using hb), fun h => hab ?_⟩
         have := congrArg ψ h
         simpa using this
-      have hlt := relIndex_lt_of_center hQ64 hZXQ hZX4 hZXc hna (pCoreOf_oTwoUpper_le C) hAR hAab
+      have hlt := relIndex_lt_of_center hQ64 hZXQ hZX4 hZXc hna (FixR.pCoreOf_oTwoUpper_le C) hAR hAab
       rw [hCdef] at hlt
       omega
     · apply not_bad_of_card
@@ -351,7 +300,7 @@ theorem kg1468Ident_of
     KG1468Ident := by
   intro X _ _ x hx
   rcases hx with ⟨hL | hG, hx2⟩ | ⟨⟨s, hs, hsRu, hX⟩, hx⟩
-  · exact not_bad_of_two_part (by rw [card_l34 hL]; norm_num) x
+  · exact not_bad_of_two_part (by rw [StatedAPI.card_of_statedClassicalModel_psl_three_four hL]; norm_num) x
   · exact hG24 X x hG hx2
   · obtain ⟨e⟩ := hX
     have hc := Nat.card_congr e.toEquiv

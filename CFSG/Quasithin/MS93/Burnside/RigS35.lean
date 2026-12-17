@@ -4,6 +4,7 @@ public import CFSG.Quasithin.MS93.Burnside.RigS12
 public import CFSG.Quasithin.MS93.S46IdxLin
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.MS93Support.S45CircQ4
 public import CFSG.Quasithin.MS93.Burnside.C1bMain
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -194,16 +195,16 @@ theorem burnsideRig_commutator_le_zm_inf_vcirc (c : Ctx M T L φ) (hZV : c.HZV)
     (c.vhat_le_vv hα).trans ((c.vv_le_qv' hα).trans (qv_le_stab _ _))
   have hVαs' : Vcirc h.le L (p a) ⊔ ZM (puAmalgam h.le) (p a) ≤ stab _ (p (a + 2)) :=
     (c.vhat_le_vv hα).trans ((vi_le_qv _ (by rw [hd2, c.b8]; omega)).trans (qv_le_stab _ _))
-  refine commutator_sup_left_le (fun g hg => hnX g (hVγs hg) (hVγs' hg))
+  refine CFSG.commutator_sup_le_of (fun g hg => hnX g (hVγs hg) (hVγs' hg))
     (fun g hg => hnX g (hVαs hg) (hVαs' hg))
     (burnsideC1b_commutator_vhat_qv_le c hZV hp ha (by omega) (by omega)) ?_
   have hH : ⁅Vcirc h.le L (p a) ⊔ ZM (puAmalgam h.le) (p a), Qv (puAmalgam h.le) (p a)⁆ ≤
       Hloc h.le L (p a) := by
-    refine commutator_sup_left_le
+    refine CFSG.commutator_sup_le_of
       (((c.vcirc_le_vv _).trans ((c.vv_le_qv' hα).trans (qv_le_stab _ _))).trans
-        (stab_le_normalizer_hloc c _))
+        (Ctx.stab_le_normalizer_hloc c _))
       (((zm_le_qv_self _ hα h.critDist_pos).trans (qv_le_stab _ _)).trans
-        (stab_le_normalizer_hloc c _)) le_rfl ?_
+        (Ctx.stab_le_normalizer_hloc c _)) le_rfl ?_
     rw [commutator_zm_qv _ h20 hα]
     exact bot_le
   refine hH.trans (le_inf ((hloc_le_zloc c hα).trans (zloc_le_zm h c.full hα)) ?_)
@@ -243,7 +244,7 @@ theorem burnsideRig_inf_zh_le (c : Ctx M T L φ) (hq : 4 ≤ Fintype.card F)
   have hUH := s45C1aQ4_holds G M T L F φ c hq (p (x + 6 + 2)) hγ ⟨hzγ, hzZγ⟩
   have hn : Uloc h.le L (p (x + 6 + 2)) ≤
       Subgroup.normalizer (Hloc h.le L (p (x + 6 + 2)) : Set (puAmalgam h.le).Universal) :=
-    (uloc_le_stab c hγ).trans (stab_le_normalizer_hloc c _)
+    (uloc_le_stab c hγ).trans (Ctx.stab_le_normalizer_hloc c _)
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hn] at hUH
   obtain ⟨u, hu, k, hk, rfl⟩ := Set.mem_mul.mp hUH
   rw [hHγ] at hk

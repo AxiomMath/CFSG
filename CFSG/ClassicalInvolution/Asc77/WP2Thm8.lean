@@ -193,3 +193,45 @@ theorem thm8A_of_steps (hnbr : C27_nbr p f) (hsetup : C27_setup p f) (h274 : C27
   exact hdisc (dConnected_of_sigmaNorm_eq_top hs.mem hs.trans htop)
 
 end CFSG.ClassicalInvolution.Asc77
+
+end
+
+namespace CFSG.ClassicalInvolution.Asc77.T7A
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Disconnected
+variable {G : Type} [Group G] {Ω : Set (Subgroup G)}
+
+public theorem dComp_eq_of_mem {K L : Subgroup G} (hK : K ∈ Ω) (hL : L ∈ dComp Ω K) :
+    dComp Ω L = dComp Ω K := by
+  ext M
+  constructor
+  · intro hM
+    exact hL.trans hM
+  · intro hM
+    exact (reflTransGen_dAdj_symm hK hL).trans hM
+
+end CFSG.ClassicalInvolution.Asc77.T7A
+
+namespace CFSG.ClassicalInvolution.Asc77.T7A
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+variable {G : Type} [Group G] {Ω : Set (Subgroup G)}
+
+public theorem le_sigmaNorm_of_mem_dComp (hΩ : ConjInvariant Ω) {K M : Subgroup G} (hK : K ∈ Ω)
+    (hM : M ∈ dComp Ω K) : M ≤ sigmaNorm Ω K := by
+  intro a ha N
+  have hMa : conjSub a M = M := mem_normalizer_iff_conjSub_eq.mp (Subgroup.le_normalizer ha)
+  have hKM : dComp Ω M = dComp Ω K := dComp_eq_of_mem hK hM
+  constructor
+  · intro hN
+    have h1 : N ∈ dComp Ω M := by rw [hKM]; exact hN
+    have h2 := Thompson.mem_dComp_conjSub hΩ h1 a
+    rw [hMa, hKM] at h2
+    exact h2
+  · intro hN
+    have h1 : conjSub a N ∈ dComp Ω (conjSub a M) := by rw [hMa, hKM]; exact hN
+    have h2 := Thompson.mem_dComp_conjSub hΩ h1 a⁻¹
+    rw [conjSub_inv_conjSub, conjSub_inv_conjSub, hKM] at h2
+    exact h2
+
+end CFSG.ClassicalInvolution.Asc77.T7A

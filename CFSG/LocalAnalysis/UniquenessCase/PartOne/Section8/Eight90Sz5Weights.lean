@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight90Sz5Defs
 import CFSG.LinearAlgebra.CoprimeActions.CharacterWeightSpaceIndependence
+import CFSG.Mathlib.Algebra.Field.Basic
 
 public section
 
@@ -215,15 +216,6 @@ theorem sz5e1_char_count {F : Type} [Field F] {E : Type} [Group E] [Finite E]
       Nat.card (MonoidHom.domRestrictHom (Subgroup.zpowers b) Fˣ).ker :=
     Nat.card_congr (sz5e1_chc_kerEquiv b)
   rw [hequiv, hker1]
-
-private theorem sz5e1_wct_unit_sq {F : Type} [Field F] :
-    ∀ u : Fˣ, u ^ 2 = 1 → u = 1 ∨ u = -1 := by
-  intro u hu
-  have hu' : ((u : F)) ^ 2 = 1 := by
-    simpa using congrArg (fun v : Fˣ => (v : F)) hu
-  rcases sq_eq_one_iff.mp hu' with h | h
-  · exact Or.inl (Units.ext h)
-  · exact Or.inr (Units.ext h)
 
 private theorem sz5e1_wct_finrank_biSup_eq_sum {F : Type} [Field F] {M : Type} [AddCommGroup M]
     [Module F M] [Module.Finite F M] {ι : Type} [DecidableEq ι]
@@ -621,7 +613,7 @@ theorem sz5e1_weights_count {F : Type} [Field F] {V : Type} [AddCommGroup V] [Mo
         rw [mem_wt] at hv
         have hχ1 : χ b = -1 := by
           have hsq : (χ b) ^ 2 = 1 := by rw [← map_pow, hsqE b, map_one]
-          exact (sz5e1_wct_unit_sq (χ b) hsq).resolve_left hχ
+          exact (sq_eq_one_dichotomy (χ b) hsq).resolve_left hχ
         simp [hv b, hχ1])
   have hfixneg_eq : ∀ b : ↥E,
       fixSpaceOf (negOne F V * (b : V ≃ₗ[F] V)) =
@@ -635,7 +627,7 @@ theorem sz5e1_weights_count {F : Type} [Field F] {V : Type} [AddCommGroup V] [Mo
         rw [mem_wt] at hv
         have hχ1 : χ b = 1 := by
           have hsq : (χ b) ^ 2 = 1 := by rw [← map_pow, hsqE b, map_one]
-          rcases sz5e1_wct_unit_sq (χ b) hsq with h | h
+          rcases sq_eq_one_dichotomy (χ b) hsq with h | h
           · exact h
           · exact absurd h hχ
         simp [negOne_apply, hv b, hχ1])
@@ -655,7 +647,7 @@ theorem sz5e1_weights_count {F : Type} [Field F] {V : Type} [AddCommGroup V] [Mo
   have hall : ∀ χ : ↥E →* Fˣ, χ ⟨b, hbE⟩ = 1 ∨ χ ⟨b, hbE⟩ = -1 := by
     intro χ
     have hsq : (χ ⟨b, hbE⟩) ^ 2 = 1 := by rw [← map_pow, hbsq, map_one]
-    exact sz5e1_wct_unit_sq _ hsq
+    exact sq_eq_one_dichotomy _ hsq
   have hsnegcard : (Finset.univ.filter
       (fun χ : ↥E →* Fˣ => χ ⟨b, hbE⟩ = -1)).card = 4 := by
     have hunion : (Finset.univ.filter (fun χ : ↥E →* Fˣ => χ ⟨b, hbE⟩ = 1)) ∪

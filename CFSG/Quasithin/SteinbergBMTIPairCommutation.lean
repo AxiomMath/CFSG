@@ -10,11 +10,6 @@ open Subgroup
 
 variable {G : Type*} [Group G]
 
-private theorem mem_conjugate_iff_conj' {H : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  unfold CFSG.conjugate
-  rw [mem_map_equiv, MulAut.conj_symm_apply, inv_inv]
-
 theorem conjugate_TI {D : Subgroup G}
     (hTI : ∀ x : G, D ⊓ CFSG.conjugate D x = ⊥ ∨ CFSG.conjugate D x = D) (g : G) :
     ∀ x : G, CFSG.conjugate D g ⊓ CFSG.conjugate (CFSG.conjugate D g) x = ⊥ ∨
@@ -22,14 +17,14 @@ theorem conjugate_TI {D : Subgroup G}
   intro x
   have key : ∀ z : G, z ∈ CFSG.conjugate (CFSG.conjugate D g) x ↔
       g * z * g⁻¹ ∈ CFSG.conjugate D (g * x * g⁻¹) := fun z => by
-    rw [mem_conjugate_iff_conj', mem_conjugate_iff_conj', mem_conjugate_iff_conj',
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv,
       show g * x * g⁻¹ * (g * z * g⁻¹) * (g * x * g⁻¹)⁻¹ = g * (x * z * x⁻¹) * g⁻¹ by group]
   rcases hTI (g * x * g⁻¹) with h | h
   · left
     rw [eq_bot_iff]
     intro z hz
     obtain ⟨hz1, hz2⟩ := hz
-    replace hz1 : g * z * g⁻¹ ∈ D := mem_conjugate_iff_conj'.mp hz1
+    replace hz1 : g * z * g⁻¹ ∈ D := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hz1
     replace hz2 := (key z).mp hz2
     have hmem : g * z * g⁻¹ ∈ D ⊓ CFSG.conjugate D (g * x * g⁻¹) := ⟨hz1, hz2⟩
     rw [h, mem_bot] at hmem
@@ -38,7 +33,7 @@ theorem conjugate_TI {D : Subgroup G}
       _ = 1 := by rw [hmem]; group
   · right
     ext z
-    rw [key, h, mem_conjugate_iff_conj']
+    rw [key, h, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
 
 theorem nq_elementary_TI_pair_commutation [Finite G] {U : Subgroup G}
     (hUe : CFSG.IsElementaryAbelian 2 U)
@@ -73,8 +68,8 @@ theorem nq_elementary_TI_pair_commutation [Finite G] {U : Subgroup G}
     exfalso
     have hBlt : A ⊓ normalizer (U : Set G) < A := lt_of_le_of_ne inf_le_left hBA
     have hClt : U ⊓ normalizer (A : Set G) < U := h'.lt_of_lt hcard.symm hBlt
-    obtain ⟨a, ha, haB⟩ := IsConcreteLE.exists_of_lt hBlt
-    obtain ⟨u, hu, huC⟩ := IsConcreteLE.exists_of_lt hClt
+    obtain ⟨a, ha, haB⟩ := exists_mem_notMem_of_lt hBlt
+    obtain ⟨u, hu, huC⟩ := exists_mem_notMem_of_lt hClt
     set Y := (A ⊓ normalizer (U : Set G)) ⊔ (U ⊓ normalizer (A : Set G)) with hY
     set X := U ⊔ A with hX
     have hYX : Y ≤ X :=
@@ -87,7 +82,7 @@ theorem nq_elementary_TI_pair_commutation [Finite G] {U : Subgroup G}
     have hY1 : Y.subgroupOf X ≠ ⊥ := by
       obtain ⟨⟨b, hb⟩, hb1'⟩ := ne_bot_iff_exists_ne_one.mp hB
       intro hbot
-      have hbY : (⟨b, hYX (mem_sup_left hb)⟩ : X) ∈ Y.subgroupOf X := mem_sup_left hb
+      have hbY : (⟨b, hYX (Subgroup.mem_sup_left hb)⟩ : X) ∈ Y.subgroupOf X := Subgroup.mem_sup_left hb
       rw [hbot, mem_bot] at hbY
       exact hb1' (Subtype.ext (show b = 1 from congrArg Subtype.val hbY))
     have := h2.isNilpotent
@@ -97,11 +92,11 @@ theorem nq_elementary_TI_pair_commutation [Finite G] {U : Subgroup G}
     have hyB : y ∈ A ⊓ normalizer (U : Set G) := by
       rw [← h'.sup_inf_centralizer ha haB]
       exact ⟨hyY, mem_centralizer_singleton_iff.mpr
-        (congrArg Subtype.val (mem_center_iff.mp hyZ ⟨a, mem_sup_right ha⟩)).symm⟩
+        (congrArg Subtype.val (mem_center_iff.mp hyZ ⟨a, Subgroup.mem_sup_right ha⟩)).symm⟩
     have hyC : y ∈ U ⊓ normalizer (A : Set G) := by
       rw [← h.sup_inf_centralizer hu huC]
       refine ⟨?_, mem_centralizer_singleton_iff.mpr
-        (congrArg Subtype.val (mem_center_iff.mp hyZ ⟨u, mem_sup_left hu⟩)).symm⟩
+        (congrArg Subtype.val (mem_center_iff.mp hyZ ⟨u, Subgroup.mem_sup_left hu⟩)).symm⟩
       have hyY' : y ∈ Y := hyY
       rw [hY, sup_comm] at hyY'
       exact hyY'

@@ -5,6 +5,8 @@ import all CFSG.Fischer.F4
 public import CFSG.Blueprint.FischerDefs
 public import CFSG.ClassicalGroups.Unitary.Finite
 public import CFSG.Open.FischerThreeTranspositionMilestoneDefs
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -213,14 +215,6 @@ theorem tvU_braid {a b : Fin m → K} (ha : herm frob a a = 0) (hb : herm frob b
       add_comm]
   rw [e1, e2, hv, tvU_smul_vec (by rw [herm_smul_smul, ha]) hab]
 
-theorem pow_three_of_braid {G : Type*} [Group G] {x y : G} (hx : x * x = 1) (hy : y * y = 1)
-    (h : x * y * x = y * x * y) : (x * y) ^ 3 = 1 := by
-  calc (x * y) ^ 3 = (x * y * x) * (y * x * y) := by
-        simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-    _ = (y * x * y) * (y * x * y) := by rw [h]
-    _ = y * x * (y * y) * x * y := by group
-    _ = 1 := by rw [hy, mul_one, mul_assoc y x x, hx, mul_one, hy]
-
 theorem tvU_mul_tvU_pow_three {a b : Fin m → K} (ha : herm frob a a = 0)
     (hb : herm frob b b = 0) (hab : herm frob a b ≠ 0) : (tvU a * tvU b) ^ 3 = 1 :=
   pow_three_of_braid (tvU_mul_self ha) (tvU_mul_self hb) (tvU_braid ha hb hab)
@@ -274,13 +268,6 @@ theorem isotropic_single_add_single {n : ℕ} {i j : Fin n} (hij : i ≠ j) {t :
     herm frob (Pi.single i 1 + Pi.single j t : Fin n → K) (Pi.single i 1 + Pi.single j t) = 0 := by
   rw [herm_single_add_single hij, frob_mul_self ht, add_self_K]
 
-theorem exists_ne_of_two_le {n : ℕ} (hn : 2 ≤ n) (j : Fin n) : ∃ i : Fin n, i ≠ j := by
-  by_cases h : j.val = 0
-  · refine ⟨⟨1, by omega⟩, fun e => ?_⟩
-    rw [← e] at h
-    exact one_ne_zero h
-  · exact ⟨⟨0, by omega⟩, fun e => h (by rw [← e])⟩
-
 theorem eq_zero_of_forall_isotropic {n : ℕ} (hn : 2 ≤ n) {x : Fin n → K}
     (h : ∀ z : Fin n → K, herm frob z z = 0 → herm frob z x = 0) : x = 0 := by
   funext j
@@ -324,3 +311,109 @@ theorem linearMap_ext_isotropic {n : ℕ} (hn : 2 ≤ n) {M : Type*} [AddCommGro
   LinearMap.ext_on (span_isotropic hn) fun z hz => h z hz
 
 end CFSG.Fischer.Classification.Unitary
+
+end
+
+namespace CFSG.Fischer.Classification.O2Mod
+open CFSG.Blueprint.Fischer
+open CFSG.Fischer
+open CFSG.Fischer.Classification.Unitary
+
+public theorem vadd_self {N : ℕ} (x : Fin N → K) : x + x = 0 := funext fun i => add_self_K (x i)
+
+end CFSG.Fischer.Classification.O2Mod
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open CFSG.Fischer.Classification.Unitary
+open CFSG.Blueprint.Fischer (K)
+
+public theorem uni_cube {c : K} (hc : c ≠ 0) : c ^ 3 = 1 := by
+  have h := frob_mul_self hc
+  rw [frob_apply] at h
+  linear_combination h
+
+end CFSG.LocalAnalysis.RankThreeTheoremC
+
+namespace CFSG.LargeExtraspecial.AS35K
+open CFSG.Fischer.Classification
+open CFSG.Fischer.Classification.Unitary
+open CFSG.Blueprint.Fischer (K)
+
+public theorem exists_add_frob_eq {b : K} (hb : b = 0 ∨ b = 1) : ∃ c : K, c + frob c = b := by
+  rcases hb with rfl | rfl
+  · exact ⟨0, by rw [map_zero, add_zero]⟩
+  · exact ⟨ω, omega_add_frob⟩
+
+end CFSG.LargeExtraspecial.AS35K
+
+namespace CFSG.RankThree.GF2n.Stroth78.Sec4PSU
+open CFSG.Fischer.Classification.Unitary
+open CFSG.Blueprint.Fischer (K)
+open scoped commutatorElement
+
+public theorem _root_.CFSG.LargeExtraspecial.AS35Z.eq_one_of_pow_two_pow_K {μ : K} (hμ : μ ≠ 0) {k : ℕ} (hk : μ ^ 2 ^ k = 1) :
+    μ = 1 := by
+  have h3 : μ ^ 3 = 1 := by
+    have : Fintype K := Fintype.ofFinite K
+    have := FiniteField.pow_card_sub_one_eq_one μ hμ
+    rwa [show Fintype.card K = 4 by rw [← Nat.card_eq_fintype_card, card_K]; rfl] at this
+  have hu : IsUnit μ := isUnit_iff_ne_zero.mpr hμ
+  have hd3 : orderOf μ ∣ 3 := orderOf_dvd_of_pow_eq_one h3
+  have hd2 : orderOf μ ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
+  have hcop : Nat.Coprime 3 (2 ^ k) := Nat.Coprime.pow_right k (by norm_num)
+  have h1 : orderOf μ = 1 := Nat.eq_one_of_dvd_coprimes hcop hd3 hd2
+  exact orderOf_eq_one_iff.mp h1
+
+end CFSG.RankThree.GF2n.Stroth78.Sec4PSU
+
+namespace CFSG.LargeExtraspecial.Asc611
+open CFSG.Fischer.Classification.Unitary
+open CFSG.Blueprint.Fischer (K)
+variable {m : ℕ}
+
+public theorem _root_.CFSG.LargeExtraspecial.Asc611I.eq_of_add_eq_zero_vec {x y : Fin m → K} (h : x + y = 0) : x = y := by
+  linear_combination (norm := module) h - two_eq_zero • y
+
+end CFSG.LargeExtraspecial.Asc611
+
+namespace CFSG.Fischer.Classification.LocalU
+open CFSG.Fischer.Classification.Unitary
+open CFSG.Blueprint.Fischer (K)
+
+public theorem _root_.CFSG.LargeExtraspecial.AS35N.K_cases' (c : K) : c = 0 ∨ c = 1 ∨ c = ω ∨ c = ω + 1 := by
+  obtain ⟨x, rfl⟩ := eF4.surjective c
+  have hx : x = 0 ∨ x = 1 ∨ x = CFSG.Fischer.F4.ω ∨ x = CFSG.Fischer.F4.ω + 1 := by
+    revert x; decide
+  rcases hx with rfl | rfl | rfl | rfl
+  · exact Or.inl (map_zero _)
+  · exact Or.inr (Or.inl (map_one _))
+  · exact Or.inr (Or.inr (Or.inl rfl))
+  · exact Or.inr (Or.inr (Or.inr (by rw [map_add, map_one]; rfl)))
+
+end CFSG.Fischer.Classification.LocalU
+
+namespace CFSG.LargeExtraspecial.AS35Z
+open CFSG.Fischer.Classification.Unitary
+open CFSG.Blueprint.Fischer (K)
+
+public theorem K_cases (c : K) : c = 0 ∨ c = 1 ∨ c = ω ∨ c = ω * ω := by
+  by_cases hc : c = 0
+  · exact Or.inl hc
+  have hω2 : ω * ω = ω + 1 := by rw [← frob_omega, frob_apply, sq]
+  have h2 : (2 : K) = 0 := two_eq_zero
+  have h3 : c ^ 3 = 1 := by
+    have h := frob_mul_self hc
+    rw [frob_apply] at h
+    linear_combination h
+  have e : (c - 1) * ((c - ω) * (c - ω * ω)) = 0 := by
+    have e2 : c * c + c + 1 = (c - ω) * (c - ω * ω) := by
+      linear_combination (c - ω - 1) * hω2 + (c + c * ω - ω) * h2
+    rw [← e2]
+    linear_combination h3
+  rcases mul_eq_zero.1 e with h | h
+  · exact Or.inr (Or.inl (sub_eq_zero.1 h))
+  rcases mul_eq_zero.1 h with h | h
+  · exact Or.inr (Or.inr (Or.inl (sub_eq_zero.1 h)))
+  · exact Or.inr (Or.inr (Or.inr (sub_eq_zero.1 h)))
+
+end CFSG.LargeExtraspecial.AS35Z

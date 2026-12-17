@@ -20,7 +20,7 @@ theorem i1429At_of_residuals (hOut : I1429SubfieldOut) (hIn : I1429InnerRest) (h
   intro X J K y _hX hJ hchev hy hy3 hnc hK hU4
   have hKJ : K ≤ J := hK.1.trans inf_le_left
   have hQ : CFSG.Open.IsQuasisimple (PQuot 3 J) := isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hJ
-  have hβ3 := S8.L83.barAut_pow_three hy hy3
+  have hβ3 := K148F.k148f_barAut_pow_three hy hy3
   have hβ1 : CFSG.HardMathSupport.Solomon.LocalBalance.barAut 3 J ⟨y, hy⟩ ≠ 1 := by
     intro h1
     exact hnc (show CentMod 3 J y from ⟨hy, (CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53Ns.barAut_eq_one_iff

@@ -13,13 +13,6 @@ open scoped Pointwise
 
 variable {τ : Tag} {L : Type} [Field L]
 
-theorem map_entrywise_rootSpan (σ : L ≃+* L) (S : Set (Fin τ.rank → ℤ)) :
-    (rootSpan τ L S).map (Units.map (entrywiseHom σ.toRingHom)) = rootSpan τ L S := by
-  rw [rootSpan, Subgroup.map_iSup]
-  refine iSup_congr fun α => ?_
-  rw [Subgroup.map_iSup]
-  exact iSup_congr fun _ => map_entrywise_rootSubgroup σ α
-
 theorem units_map_entrywiseHom_torus_eq_sq (σ : L ≃+* L) (hσ : ∀ c, σ c = c ^ 2) {h : ModGL τ L}
     (hh : h ∈ torusGroup τ L) : Units.map (entrywiseHom σ.toRingHom) h = h * h := by
   obtain ⟨a, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hh
@@ -32,7 +25,7 @@ theorem units_map_entrywiseHom_torus_eq_sq (σ : L ≃+* L) (hσ : ∀ c, σ c =
 theorem mem_rootSpan_of_mul_self_mem (σ : L ≃+* L) (hσ : ∀ c, σ c = c ^ 2) {h : ModGL τ L}
     (hh : h ∈ torusGroup τ L) {S : Set (Fin τ.rank → ℤ)} (hS : h * h ∈ rootSpan τ L S) :
     h ∈ rootSpan τ L S := by
-  have hmap := map_entrywise_rootSpan (τ := τ) σ S
+  have hmap := LocalAnalysis.GLTheoremA.S267.BadExc.map_entrywise_rootSpan (τ := τ) σ S
   have hε : Units.map (entrywiseHom σ.toRingHom) h ∈ (rootSpan τ L S).map
       (Units.map (entrywiseHom σ.toRingHom)) := by
     rw [hmap, units_map_entrywiseHom_torus_eq_sq σ hσ hh]

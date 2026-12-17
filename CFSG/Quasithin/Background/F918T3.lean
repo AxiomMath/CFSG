@@ -20,16 +20,9 @@ theorem z35_conj_mem (h : Z35 Mb Tb Lb V₁) (hML : Mb = Lb) {s : MulAut X} (hs 
   rw [← h.Mp_eq, hML] at hn
   exact (Subgroup.mem_normalizer_iff.mp hn l).mp hl
 
-theorem z35_le_stabSub (h : Z35 Mb Tb Lb V₁) (hML : Mb = Lb) : Lb ≤ stabSub V₁ := by
-  subst hML
-  intro g hg u
-  refine ⟨fun hu => ?_, fun hu => h.irr.1 ⟨g, hg⟩ u hu⟩
-  have h1 : g⁻¹ (g u) ∈ V₁ := h.irr.1 ⟨g⁻¹, Mb.inv_mem hg⟩ (g u) hu
-  rwa [MulAut.inv_apply_self] at h1
-
 theorem z35_central_of_trivial (h : Z35 Mb Tb Lb V₁) (hML : Mb = Lb) {k : MulAut X} (hk : k ∈ Lb)
     (hkV : ∀ v ∈ V₁, k v = v) : ∀ x ∈ Lb, k * x = x * k := by
-  have hLV := z35_le_stabSub h hML
+  have hLV := n7_Lb_le_stabSub h hML
   let K : Subgroup ↥Lb := (centSub V₁).subgroupOf Lb
   have hKn : K.Normal := ⟨fun n hn g => by
     rw [Subgroup.mem_subgroupOf, mem_centSub] at hn ⊢
@@ -37,7 +30,7 @@ theorem z35_central_of_trivial (h : Z35 Mb Tb Lb V₁) (hML : Mb = Lb) {k : MulA
     have hv' : (g : MulAut X)⁻¹ v ∈ V₁ := (hLV (Lb.inv_mem g.2) v).2 hv
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, MulAut.mul_apply]
     rw [hn _ hv', MulAut.apply_inv_self]⟩
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple h.quasi K with hK | hK
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy h.quasi K with hK | hK
   · intro x hx
     have hkc : (⟨k, hk⟩ : ↥Lb) ∈ Subgroup.center ↥Lb :=
       hK (Subgroup.mem_subgroupOf.mpr (mem_centSub.mpr hkV))
@@ -55,7 +48,7 @@ theorem z35_central_of_trivial (h : Z35 Mb Tb Lb V₁) (hML : Mb = Lb) {k : MulA
 
 theorem z35_centralizes (h : Z35 Mb Tb Lb V₁) (hML : Mb = Lb) {a l : MulAut X} (ha : a ∈ Tb)
     (hl : l ∈ Lb) (hagree : ∀ v ∈ V₁, a v = l v) : ∀ x ∈ Lb, (l⁻¹ * a) * x = x * (l⁻¹ * a) := by
-  have hLV := z35_le_stabSub h hML
+  have hLV := n7_Lb_le_stabSub h hML
   set z := l⁻¹ * a with hz
   have hzV : ∀ v ∈ V₁, z v = v := fun v hv => by
     rw [hz, MulAut.mul_apply, hagree v hv, MulAut.inv_apply_self]

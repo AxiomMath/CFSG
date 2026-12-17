@@ -68,7 +68,7 @@ theorem exists_component_of_three_component
     (QuotientGroup.quotientMulEquivOfEq hφk.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective φ hφs)
   have htyR : IsRankTwoLayerType (↥R ⧸ Subgroup.center ↥R) :=
-    isRankTwoLayerType_of_equiv eq1.symm hty
+    MsideParabolicEscape.isRankTwoLayerType_of_mulEquiv eq1.symm hty
   have h2 : ¬ 2 ∣ Nat.card (Subgroup.center ↥R) := by
     intro hdvd
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -102,7 +102,7 @@ theorem exists_component_of_three_component
     rw [← MonoidHom.ker_eq_bot_iff, hφk, hc]
   let e : ↥R ≃* ↥(L.map f) := MulEquiv.ofBijective φ ⟨hφi, hφs⟩
   refine ⟨R, hRn, hRJ, ⟨le_top, ?_, hRperf.commutator_eq_top, ?_⟩,
-    isRankTwoLayerType_of_equiv e.symm hty, e, fun r => rfl⟩
+    MsideParabolicEscape.isRankTwoLayerType_of_mulEquiv e.symm hty, e, fun r => rfl⟩
   · have := hRn
     exact IsSubnormal.step le_top Subgroup.normal_subgroupOf (IsSubnormal.refl _)
   · have := hS

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.GoldschmidtC137U33Ms2
 public import CFSG.Quasithin.H13.GoldschmidtC137U33Ms1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 set_option linter.unusedSectionVars false
 set_option linter.style.haveILetI false
@@ -21,7 +23,7 @@ theorem isE2_of_elemAbelian2 {W : Type} [CommGroup W] {B : Subgroup (MulAut W)}
   letI : CommGroup ↥B := { (inferInstance : Group ↥B) with
     mul_comm := fun a b => Subtype.ext (hB.1 a a.2 b b.2) }
   haveI : Finite ↥B := Nat.finite_of_card_ne_zero (by rw [hc]; norm_num)
-  exact S153E58.nonempty_mulEquiv_pi_of_sq_eq_one (fun w => Subtype.ext (hB.2 w w.2)) hc
+  exact nonempty_mulEquiv_vec (fun w => Subtype.ext (hB.2 w w.2)) hc
 
 namespace U33Cfg
 
@@ -96,7 +98,7 @@ theorem clauseB_u33
     (QuotientGroup.mk' (CFSG.pCore 2 ↥(L ⊔ baum (pCoreOf 2 P)))) with hSQdef
   have hmapS : SQ.map Φ.toMonoidHom = A.subgroupOf (autI h.hVe X) := h.phi_map_S E hF hA
   have hSQ : SQ = (A.subgroupOf (autI h.hVe X)).map Φ.symm.toMonoidHom := by
-    rw [← hmapS, map_map_symm]
+    rw [← hmapS, map_symm_map_equiv]
   have hAP : A.subgroupOf (autI h.hVe X) ≤ (autI h.hVe P).subgroupOf (autI h.hVe X) := by
     intro y hy
     exact Subgroup.mem_subgroupOf.2 ((hA.le.trans (pCoreOf_le 2 _))
@@ -149,7 +151,7 @@ theorem isMSPair_u33
   have hTnL : T ≤ normalizer (L : Set G) := h.hT.1.trans h.hn
   have hTnS : T ≤ normalizer ((baum (pCoreOf 2 P) : Subgroup G) : Set G) := h.hTP.trans hPnS
   have hTnLS : T ≤ normalizer ((L ⊔ baum (pCoreOf 2 P) : Subgroup G) : Set G) :=
-    B2F.le_normalizer_sup hTnL hTnS
+    A1a.le_normalizer_sup hTnL hTnS
   have hLnLS : L ≤ normalizer ((L ⊔ baum (pCoreOf 2 P) : Subgroup G) : Set G) :=
     le_sup_left.trans Subgroup.le_normalizer
   have hXnLS : X ≤ normalizer ((L ⊔ baum (pCoreOf 2 P) : Subgroup G) : Set G) := by
@@ -161,7 +163,7 @@ theorem isMSPair_u33
     Subgroup.coe_mul_of_right_le_normalizer_left L _ hSnL
   have hLcomp : L ∈ cComp (L ⊔ baum (pCoreOf 2 P)) :=
     mem_cComp_of_le_normal h.hL le_sup_left h.hG0X hXnLS (sup_le Subgroup.le_normalizer hSnL)
-  refine ⟨⟨⟨CFSG.Quasithin.B5.sqtk_of_le h.hSQ h.hG0X, charTwo_sup_of_normalizes hS2 hSnL h.hL2,
+  refine ⟨⟨⟨InternalSec.sqtkGroup_mono h.hSQ h.hG0X, charTwo_sup_of_normalizes hS2 hSnL h.hL2,
     L, hLcomp, hLS_set, isRankTwoLie2Derived_u33 h.hlie⟩, Or.inr (h.clauseB_u33 E hF hA hCV), ?_⟩,
     hLcomp, hLS_set⟩
   intro C hCS hC0 hCchar hCn

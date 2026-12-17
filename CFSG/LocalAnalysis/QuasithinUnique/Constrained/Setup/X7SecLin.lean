@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7SecCore
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerFinal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -109,7 +110,7 @@ theorem section_linear {H T M E : Subgroup (W ≃ₗ[ZMod 2] W)} (hns : ¬ Group
     intro a ha
     obtain ⟨n, hn, rfl⟩ := hA₀le ha
     have hnN : n ∈ normL (L.subgroupOf H) := hn.2
-    have := map_subtype_mem_normalizer (H := H) (L := L.subgroupOf H) hnN
+    have := coe_mem_normalizer_map (K := H) (T := L.subgroupOf H) hnN
     rwa [hmapL] at this
   let L₁ : Subgroup ↥N' := L.subgroupOf N'
   have hL₁N : L₁.Normal := ⟨fun x hx g => by
@@ -156,7 +157,7 @@ theorem section_linear {H T M E : Subgroup (W ≃ₗ[ZMod 2] W)} (hns : ¬ Group
     have hperf₀ : Group.IsPerfect ↥(L.subgroupOf H) := hLc.1.1
     obtain ⟨n, hnN, B, j, hnB⟩ := exists_exchange_of_cpt (hc := hcpt) hperf₀ h₀ hf1 hF
     have hgN : (n : W ≃ₗ[ZMod 2] W) ∈ N' := by
-      have := map_subtype_mem_normalizer (H := H) (L := L.subgroupOf H) hnN
+      have := coe_mem_normalizer_map (K := H) (T := L.subgroupOf H) hnN
       rwa [hmapL] at this
     refine ⟨⟨(n : W ≃ₗ[ZMod 2] W), hgN⟩, B, j, fun x => ?_⟩
     apply Subtype.ext

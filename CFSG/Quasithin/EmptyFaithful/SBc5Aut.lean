@@ -24,7 +24,7 @@ theorem eq_top_or_le_ker_of_simple {F : Type} [Field F] [Finite F] [CharP F 2] (
     N = ⊤ ∨ N ≤ α.ker := by
   have hsimple : IsSimpleGroup (SL2 F) := by
     have : IsSimpleGroup ↥(CFSG.Assembly.LowTwoRank.StatedSL 2 F) :=
-      CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_two_charTwo hF
+      H13.Ch4.CentK.isSimpleGroup_statedSL2_S3 hF
     exact (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 F).isSimpleGroup
   have hn : (N.map α).Normal := Subgroup.Normal.map inferInstance α hα
   rcases hsimple.eq_bot_or_eq_top_of_normal (N.map α) with hb | ht
@@ -89,14 +89,14 @@ theorem input30AutCent_holds : Input30AutCent := by
     obtain ⟨F, hFf, hFfin, hFcard, α, hαs, hαk, -⟩ := hlin
     have hFfinite : Finite F := Finite.of_fintype F
     have hcardF : Nat.card F = 2 ^ m := by rw [Nat.card_eq_fintype_card, hFcard]
-    have hchar : CharP F 2 := R3c.charP_two_of_natCard_eq_two_pow hcardF
+    have hchar : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcardF
     have h4 : 4 ≤ Nat.card F := by
       rw [hcardF]
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm
     have hkerQ : α.ker ≤ ψ₀.ker := fun x hx => by
       rw [hαk] at hx
-      exact (hψ₀ker x).2 (hQC ((AppC.mem_pCore_iff_mem_blockQ x).1 hx))
+      exact (hψ₀ker x).2 (hQC ((ModA5.mem_pCore_iff_mem_blockQ' x).1 hx))
     rcases eq_top_or_le_ker_of_simple h4 α hαs hkerQ with htop | hle'
     · exfalso
       apply hLM
@@ -108,7 +108,7 @@ theorem input30AutCent_holds : Input30AutCent := by
     · intro x hx
       have : x ∈ α.ker := hle' hx
       rw [hαk] at this
-      exact (AppC.mem_pCore_iff_mem_blockQ x).1 this
+      exact (ModA5.mem_pCore_iff_mem_blockQ' x).1 this
   have hker2 : IsPGroup 2 ↥ψ₀.ker := by
     intro x
     have hxP : ((x : ↥L) : G) ∈ pCoreOf 2 L := hker_le x x.2

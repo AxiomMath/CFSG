@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisE6.NodeTab
+import CFSG.Mathlib.RingTheory.Coprime.Basic
+import CFSG.Mathlib.LinearAlgebra.LinearIndependent.Defs
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -24,7 +26,7 @@ theorem cross_sep {ι : Type*} {r : ℕ} (X β : ι → Fin r → ℤ) (M a b b'
     False := by
   have hhM' : (h : ℤ) ∣ M := Int.natCast_dvd_natCast.2 hhM
   have hha' : (h : ℤ) ∣ a := Int.natCast_dvd_natCast.2 hha
-  have hcop : IsCoprime (h : ℤ) ((2 : ℤ) ^ b) := odd_isCoprime_two_pow hhodd b
+  have hcop : IsCoprime (h : ℤ) ((2 : ℤ) ^ b) := odd_coprime_two_pow hhodd b
   have key : ∀ i, β p i = 2 ^ g * β q i := by
     intro i
     have h1 := dvd_trans hhM' (hcong i)
@@ -310,7 +312,7 @@ theorem two_dim_eq [Module.Finite k V] (T : NodeTab s)
     omega
   let u' : Fin T.B → WeylGroup Tag.E6 := fun j => (coxeterSystem Tag.E6).wordProd (T.uW j)
   have hu : ∀ j, u' j • (Pi.single s 1 : N6 → ℤ) = Pi.single s 1 := by
-    intro j; rw [wordProd_smul_foldr, T.fam_hU2 j]
+    intro j; rw [CurtisExc.wordProd_smul', T.fam_hU2 j]
   have hv₀ : ∀ j, reflect Tag.E6 j T.v0F ≠ T.v0F → j ∉ J := by
     intro j hj
     by_cases hjs : j = s
@@ -321,7 +323,7 @@ theorem two_dim_eq [Module.Finite k V] (T : NodeTab s)
     intro j j' hjj h
     apply T.fam_hdist j j' hjj
     have := h
-    simp only [u', wordProd_smul_foldr] at this
+    simp only [u', CurtisExc.wordProd_smul'] at this
     exact this
   let bb : Bool → ℕ := fun f => if f then b' else b
   let ee : Bool → V := fun f => if f then e' else e
@@ -373,7 +375,7 @@ theorem two_dim_eq [Module.Finite k V] (T : NodeTab s)
   have hM2 : ∀ f, ¬ (((2 ^ n - 1 : ℕ) : ℤ) ∣ (2 : ℤ) ^ bb f) := by
     intro f h
     have h1 : (((2 ^ n - 1 : ℕ) : ℤ) ∣ 1) := by
-      have := (odd_isCoprime_two_pow hodd (bb f)).dvd_of_dvd_mul_left
+      have := (odd_coprime_two_pow hodd (bb f)).dvd_of_dvd_mul_left
         (by simpa using h : (((2 ^ n - 1 : ℕ) : ℤ) ∣ (2 : ℤ) ^ bb f * 1))
       exact this
     have h2 : 2 ^ n - 1 = 1 := by exact_mod_cast Int.eq_one_of_dvd_one (by positivity) h1

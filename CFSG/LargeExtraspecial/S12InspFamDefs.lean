@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.DW2AOutInput
 public import CFSG.LargeExtraspecial.S14LitRoot
 public import CFSG.LargeExtraspecial.S12Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 

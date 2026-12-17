@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Comparison15421Props
 public import CFSG.Quasithin.SteinbergCBI16FourGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -9,7 +11,7 @@ namespace CFSG.Quasithin.EmptyFaithfulMultiple
 
 open Equiv Matrix CFSG.Quasithin
 open CFSG.Quasithin.SteinbergCB.I16 (Vec4 Mat4 InW fixed_PU indep_W mulVec_inj_of_cube
-  eq_one_of_mulVec zmod2_cases vec4_add_self fixed_of_add_eq_zero fixed_eq_zero_of_fourGroup)
+  eq_one_of_mulVec vec4_add_self fixed_of_add_eq_zero fixed_eq_zero_of_fourGroup)
 
 namespace FFL
 
@@ -193,52 +195,6 @@ theorem a7_relations : a7e₁ * a7e₁ = 1 ∧ a7e₂ * a7e₂ = 1 ∧ a7e₁ * 
     Subtype.ext h16, fun h => h17 (congrArg Subtype.val h), Subtype.ext h18,
     fun h => h19 (congrArg Subtype.val h)⟩
 
-theorem sq_eq_one_of_mem_closure_pair {G : Type*} [Group G] {a b : G} (ha : a * a = 1)
-    (hb : b * b = 1) (hab : a * b = b * a) {x : G} (hx : x ∈ Subgroup.closure {a, b}) :
-    x * x = 1 := by
-  have hgen : ∀ y ∈ Subgroup.closure {a, b}, Commute y a ∧ Commute y b := by
-    intro y hy
-    induction hy using Subgroup.closure_induction with
-    | mem y hy =>
-      rcases hy with rfl | rfl
-      · exact ⟨Commute.refl _, hab⟩
-      · exact ⟨hab.symm, Commute.refl _⟩
-    | one => exact ⟨Commute.one_left _, Commute.one_left _⟩
-    | mul y z _ _ hy hz => exact ⟨hy.1.mul_left hz.1, hy.2.mul_left hz.2⟩
-    | inv y _ hy => exact ⟨hy.1.inv_left, hy.2.inv_left⟩
-  have hcomm : ∀ y ∈ Subgroup.closure {a, b}, ∀ z ∈ Subgroup.closure {a, b}, Commute y z := by
-    intro y hy z hz
-    induction hz using Subgroup.closure_induction with
-    | mem z hz =>
-      rcases hz with rfl | rfl
-      · exact (hgen y hy).1
-      · exact (hgen y hy).2
-    | one => exact Commute.one_right _
-    | mul z w _ _ hz hw => exact hz.mul_right hw
-    | inv z _ hz => exact hz.inv_right
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with rfl | rfl
-    · exact ha
-    · exact hb
-  | one => simp
-  | mul y z hy hz hy2 hz2 =>
-    rw [mul_assoc, ← mul_assoc z, ← (hcomm y hy z hz).eq, mul_assoc, hz2, mul_one, hy2]
-  | inv y _ hy2 => rw [← _root_.mul_inv_rev, hy2, inv_one]
-
-theorem isPGroup_closure_pair {G : Type*} [Group G] {a b : G} (ha : a * a = 1)
-    (hb : b * b = 1) (hab : a * b = b * a) : IsPGroup 2 ↥(Subgroup.closure {a, b}) := by
-  rintro ⟨x, hx⟩
-  refine ⟨1, Subtype.ext ?_⟩
-  simp only [pow_one, Subgroup.coe_one, sq]
-  exact sq_eq_one_of_mem_closure_pair ha hb hab hx
-
-theorem altLift7_injective' : Function.Injective altLift7 := by
-  intro σ τ h
-  apply Subtype.ext
-  have h' := congrArg (fun x : alternatingGroup (Fin 8) => (x : Perm (Fin 8))) h
-  exact Equiv.Perm.viaEmbeddingHom_injective Fin.castSuccEmb h'
-
 theorem exists_gamma_a7 (M : ↥(alternatingGroup (Fin 7)) →* GL (Fin 4) (ZMod 2))
     (hM : Function.Injective M) :
     ∃ γ : ↥(alternatingGroup (Fin 7)), γ ^ 3 = 1 ∧ γ ≠ 1 ∧ ∀ v : Vec4,
@@ -321,9 +277,9 @@ theorem fixA7Four_holds : FixA7Four := by
   intro α
   obtain ⟨h1, h2, h3, -⟩ := a7_relations
   have hM : Function.Injective (α.toMonoidHom.comp altLift7) :=
-    α.injective.comp altLift7_injective'
+    α.injective.comp C124.YL.A7.altLift7_inj
   obtain ⟨γ, hγ3, hγ1, hγ⟩ := exists_gamma_a7 _ hM
-  refine ⟨Subgroup.closure {a7e₁, a7e₂}, isPGroup_closure_pair h1 h2 h3, γ, hγ3, hγ1, ?_⟩
+  refine ⟨Subgroup.closure {a7e₁, a7e₂}, isPGroup_two_closure_pair h1 h2 h3, γ, hγ3, hγ1, ?_⟩
   intro (m : Multiplicative (Fin 4 → ZMod 2)) _ hm
   have hfix : ∀ τ ∈ Subgroup.closure {a7e₁, a7e₂},
       ((α (altLift7 τ) : GL (Fin 4) (ZMod 2)) : Mat4) *ᵥ Multiplicative.toAdd m =

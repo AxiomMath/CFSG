@@ -8,6 +8,7 @@ public import CFSG.OddTranspositions.PartFour.SideConditions
 public import CFSG.OddTranspositions.PartFour.SeventeenFourSpD2
 public import CFSG.OddTranspositions.PartFour.RootGroupSp
 import CFSG.OddTranspositions.PartFour.Fourteen.TableSp
+import CFSG.Shared.OddTranspositions.HalphaQuotient
 
 public section
 
@@ -114,7 +115,7 @@ theorem meetsSq_of_isSymplecticTransvection_imageClass (h89 : PartThree.Lemma8_9
     (hsp : IsSymplecticTransvection
       (Halpha D hC.alpha ⧸ CFSG.solvableRadical (Halpha D hC.alpha)) (2 * k) f s) :
     MeetsSq D := by
-  have hZ := center_eq_bot_quotient_H hC
+  have hZ := PartThree.center_Hbar_eq_bot hC
   have hcls := imageClass_eq_setOf_isConj hC hs
   have hsq : MeetsSq (imageClass hC) :=
     Fourteen.meetsSq_of_isSymplecticTransvection (imageClass_isClass hC) hZ hs hf hsp

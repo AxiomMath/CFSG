@@ -18,7 +18,7 @@ theorem ggRootPlaneD4Input_holds : GGRootPlaneD4Input := by
   obtain ⟨rfl, rfl, -⟩ := hP
   have hn : 3 ≤ 4 := by norm_num
   revert ψ
-  rw [ggU_POmegaPlus_eq hn]
+  rw [ggU_pOmegaPlus hn]
   intro ψ hctx s1
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hp : p.Prime := hctx.1.2.2.2.2.2.1.1
@@ -36,7 +36,7 @@ theorem ggRootPlaneD4Input_holds : GGRootPlaneD4Input := by
   have hcardB : p ^ 4 ≤ Nat.card B := by
     rw [hctx.1.2.2.2.2.2.2.1.1.2.1]
     exact Nat.pow_le_pow_right hp.pos hctx.1.2.2.2.2.2.1.2.2.2
-  have hJJ : ⁅J, J⁆ = J := RootPlaneA.commutator_eq_of_isQuasisimple hctx.j_comp.2.2
+  have hJJ : ⁅J, J⁆ = J := commutator_self_eq_of_isQuasisimple hctx.j_comp.2.2
   have hJψ : J ≤ ψ.range := hrange ▸ hctx.le_ggG0
   obtain ⟨hnd, hT⟩ := regular_coordinateQuadPlus 4 (GaloisField 2 f) hn
   obtain ⟨γ, hγ, -⟩ := exists_maxHeight (D := plusDatum 4 (GaloisField 2 f) hn)

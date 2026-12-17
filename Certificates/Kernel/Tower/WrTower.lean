@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.Tower.WrQGlue
 public import Certificates.Kernel.Tower.WrSGlue
 public import Certificates.Kernel.Tower.SlTower
+import CFSG.Init.Prelude
 
 public section
 
@@ -10,10 +11,6 @@ namespace Certificates.KernelTower
 
 open Certificates.KernelTower CFSG.OddStandard.AltStdSmall4.Tower Subgroup
 
-
-theorem wrRec_get {a : Nat} (ha : a < 96) :
-    recB 8192 4 (wm wrSM wrAC) wrPT (imA wrIM a) (wrA (Nat.add a 2)) = true :=
-  ch36408_rec_lt ha
 
 theorem wrT2_get {a : Nat} (ha : a < 96) : wrT2At a = true := by
   have key : ∀ b, allFrom b 48 wrT2At = true → b ≤ a → a < b + 48 → wrT2At a = true := by
@@ -138,7 +135,7 @@ theorem l2_wr (D : ExtData (Grp wrS)) (hα : D.α (subModel_wr.decW 64) = subMod
     change (⟨h, true⟩ * (⟨h, true⟩ : CycExt D) : CycExt D) = ⟨h * D.α h * D.g, false⟩
     rw [CycExt.mk_mul_mk]
     simp [CycExt.pw, CycExt.sq])
-  have hFA := recB_sound wr_model ch36408_tree (wrRec_get ha) E.α.toMonoidHom (fun i hi => by
+  have hFA := recB_sound wr_model ch36408_tree (Certificates.KernelTower.ch36408_rec_lt ha) E.α.toMonoidHom (fun i hi => by
     change E.α _ = _
     rw [hEα]
     exact himg i hi)
@@ -159,26 +156,26 @@ theorem l2_wr (D : ExtData (Grp wrS)) (hα : D.α (subModel_wr.decW 64) = subMod
   have hisG : isG (wm wrSM wrAC) wGS (wrA (Nat.add a 2)) gc = true := by
     rw [isG, Bool.and_eq_true]
     obtain ⟨hF1, hF2⟩ := hFA gc hgc
-    refine ⟨nbeq_true (wr_model.inj _ hF1 _ hgc ?_), allB_eq_true.2 fun i hi => ?_⟩
+    refine ⟨CFSG.beq_t (wr_model.inj _ hF1 _ hgc ?_), allB_true_iff.2 fun i hi => ?_⟩
     · change E.α (subModel_wr.decW gc) = _ at hF2
       rw [← hF2, hdg, E.hαg]
     · have hgi := treeB_gen ch36408_tree hi
       obtain ⟨hA1, hA2⟩ := hFA _ hgi
       obtain ⟨hB1, hB2⟩ := hFA _ hA1
       change E.α _ = _ at hA2 hB2
-      refine nbeq_true (wr_model.inj _ (wr_model.mul_lt _ hB1 _ hgc) _
+      refine CFSG.beq_t (wr_model.inj _ (wr_model.mul_lt _ hB1 _ hgc) _
         (wr_model.mul_lt _ hgc _ hgi) ?_)
       rw [wr_model.dec_mul _ hB1 _ hgc, wr_model.dec_mul _ hgc _ hgi, ← hB2, ← hA2, E.hα2, hdg]
       group
   have hsq : gc = wrGL a 0 ∨ gc = wrGL a 1 := by
     obtain ⟨jj, hjj, hjg⟩ := hOK_mem wr_model (by norm_num) ch36408_h E.g hgt
     have hH := ch36408_h
-    simp only [hOK, Bool.and_eq_true, allB_eq_true] at hH
+    simp only [hOK, Bool.and_eq_true, allB_true_iff] at hH
     have hHl : hL (wrSD 4) jj < 8192 := Nat.le_of_ble_eq_true (hH.1.1 jj hjj).1
     have hcode : hL (wrSD 4) jj = gc := wr_model.inj _ hHl _ hgc (by rw [hjg, hdg])
     have hT2 := wrT2_get ha
     rw [wrT2At, t2At, Bool.and_eq_true, Bool.and_eq_true] at hT2
-    have hc := allB_eq_true.1 hT2.1.1 jj hjj
+    have hc := allB_true_iff.1 hT2.1.1 jj hjj
     rw [hcode, hisG] at hc
     simp only [Bool.not_true, Bool.false_or, Bool.or_eq_true] at hc
     exact hc.imp Nat.eq_of_beq_eq_true Nat.eq_of_beq_eq_true
@@ -259,7 +256,7 @@ theorem l2_wr (D : ExtData (Grp wrS)) (hα : D.α (subModel_wr.decW 64) = subMod
         rw [CycExt.conj_y, hD2]
       exact l3Facts_ofConj hφ hcN2 hc22 hcK2 hs (wrE_l3 E hlt hFAe hge _ hE2)
     · exfalso
-      have hdp := allB_eq_true.1 (allB_eq_true.1 ch36408_dp a ha) k hk2
+      have hdp := allB_true_iff.1 (allB_true_iff.1 ch36408_dp a ha) k hk2
       rw [Bool.or_eq_true, ← hgk] at hdp
       have hdp0 : bit wrT2.b1 (Nat.add (Nat.mul 2 a) k) ≠ 1 := by
         rcases hdp with h | h

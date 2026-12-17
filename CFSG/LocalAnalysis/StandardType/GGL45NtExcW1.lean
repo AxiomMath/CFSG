@@ -10,33 +10,19 @@ open CFSG.Blueprint.Chevalley CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.HardMathSupport.C14Torus
 open scoped Matrix
 
-theorem rootDiagUnit_mul' {τ : Tag} {K : Type} [Field K] (a b : Fin τ.rank → Kˣ) :
-    rootDiagUnit τ (a * b) = rootDiagUnit τ a * rootDiagUnit τ b :=
-  Units.ext (rootDiag_mul_rootDiag a b).symm
-
-theorem rootDiagUnit_one' {τ : Tag} {K : Type} [Field K] :
-    rootDiagUnit τ (1 : Fin τ.rank → Kˣ) = 1 :=
-  Units.ext rootDiag_one
-
-theorem rootDiagUnit_pow' {τ : Tag} {K : Type} [Field K] (a : Fin τ.rank → Kˣ) (n : ℕ) :
-    rootDiagUnit τ (a ^ n) = rootDiagUnit τ a ^ n := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, rootDiagUnit_one']
-  | succ n ih => rw [pow_succ, pow_succ, rootDiagUnit_mul', ih]
-
 theorem rootDiag_apply_inr {τ : Tag} {K : Type} [Field K] (a : Fin τ.rank → Kˣ) (w : RootModule τ K)
     (β : {v : Fin τ.rank → ℤ // IsRoot τ v}) :
     rootDiag a w (Sum.inr β) = (rootChar a β.1 : K) * w (Sum.inr β) := by
   induction w using Finsupp.induction_linear with
   | zero => simp
-  | add u v hu hv => rw [map_add, Finsupp.add_apply, hu, hv, Finsupp.add_apply, mul_add]
+  | add u v hu hv => rw [map_add, add_apply, hu, hv, add_apply, mul_add]
   | single b c =>
-    rw [← mul_one c, ← smul_eq_mul, ← Finsupp.smul_single, map_smul, Finsupp.smul_apply,
-      Finsupp.smul_apply, smul_eq_mul, smul_eq_mul, mul_left_comm]
+    rw [← mul_one c, ← smul_eq_mul, ← Finsupp.smul_single, map_smul, smul_apply,
+      smul_apply, smul_eq_mul, smul_eq_mul, mul_left_comm]
     congr 1
     rcases b with i | γ
     · rw [rootDiag_single_inl]; simp
-    · rw [rootDiag_single_inr, Finsupp.smul_apply, smul_eq_mul]
+    · rw [rootDiag_single_inr, smul_apply, smul_eq_mul]
       by_cases h : γ = β
       · subst h; simp [rootChar]
       · rw [Finsupp.single_eq_of_ne (by simpa using Ne.symm h), mul_zero, mul_zero]
@@ -45,24 +31,14 @@ theorem rootDiag_apply_inl {τ : Tag} {K : Type} [Field K] (a : Fin τ.rank → 
     rootDiag a w (Sum.inl i) = w (Sum.inl i) := by
   induction w using Finsupp.induction_linear with
   | zero => simp
-  | add u v hu hv => rw [map_add, Finsupp.add_apply, hu, hv, Finsupp.add_apply]
+  | add u v hu hv => rw [map_add, add_apply, hu, hv, add_apply]
   | single b c =>
-    rw [← mul_one c, ← smul_eq_mul, ← Finsupp.smul_single, map_smul, Finsupp.smul_apply,
-      Finsupp.smul_apply]
+    rw [← mul_one c, ← smul_eq_mul, ← Finsupp.smul_single, map_smul, smul_apply,
+      smul_apply]
     congr 1
     rcases b with j | γ
     · rw [rootDiag_single_inl]
     · rw [rootDiag_single_inr]; simp
-
-theorem rootDiagUnit_injective' {τ : Tag} {K : Type} [Field K] : Function.Injective (rootDiagUnit τ : (Fin τ.rank → Kˣ) → ModGL τ K) := by
-  intro a b h
-  refine ext_rootChar fun i => Units.ext ?_
-  have hv := congrArg (fun g : ModGL τ K => (g : Module.End K (RootModule τ K))
-    (Finsupp.single (Sum.inr ⟨Pi.single i 1, isRoot_single τ i⟩) 1)
-    (Sum.inr ⟨Pi.single i 1, isRoot_single τ i⟩)) h
-  change rootDiag a _ _ = rootDiag b _ _ at hv
-  rw [rootDiag_apply_inr, rootDiag_apply_inr, Finsupp.single_eq_same, mul_one, mul_one] at hv
-  exact hv
 
 theorem rootChar_update_one {τ : Tag} {K : Type} [Field K] (i : Fin τ.rank) (x : Kˣ) (v : Fin τ.rank → ℤ) :
     rootChar (Function.update (1 : Fin τ.rank → Kˣ) i x) v = x ^ v i := by
@@ -141,7 +117,7 @@ theorem exists_lattice_map {τ : Tag} {K : Type} [Field K] [Infinite K] (Q : Mod
       apply α.2.ne_zero
       refine eq_of_rootChar_eq (K := K) fun t => ?_
       have := congrArg (fun x => x (Sum.inl i)) (heig t)
-      simp only [rootDiag_apply_inl, Finsupp.smul_apply, smul_eq_mul] at this
+      simp only [rootDiag_apply_inl, smul_apply, smul_eq_mul] at this
       rw [rootChar_zero]
       refine Units.ext ?_
       have h1 : ((rootChar t α.1 : K) - 1) * w (Sum.inl i) = 0 := by
@@ -151,7 +127,7 @@ theorem exists_lattice_map {τ : Tag} {K : Type} [Field K] [Infinite K] (Q : Mod
       · exact absurd h hb
     · refine ⟨β, fun t => Units.ext ?_⟩
       have := congrArg (fun x => x (Sum.inr β)) (heig t)
-      simp only [rootDiag_apply_inr, Finsupp.smul_apply, smul_eq_mul] at this
+      simp only [rootDiag_apply_inr, smul_apply, smul_eq_mul] at this
       exact mul_right_cancel₀ hb this
   choose π hπ using hstep
   have hπinj : Function.Injective π := by
@@ -170,7 +146,7 @@ theorem exists_lattice_map {τ : Tag} {K : Type} [Field K] [Infinite K] (Q : Mod
   have hcA : ∀ t, c t = tmap A t := by
     intro t
     funext i
-    rw [← rootChar_single (c t) i]
+    rw [← RankThree.PartOne.KE.CTTorus.rootChar_single (c t) i]
     exact (hσ (e i) t)
   have hAβ : ∀ β : Roots τ, A *ᵥ β.1 = (σ.symm β).1 := by
     intro β

@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239InspL33Core
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_15FactsSL3
 public import CFSG.LocalAnalysis.ComponentInitial.LinearModelOuterTwoPart
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS143W2DihB
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -64,9 +66,9 @@ theorem resW_l33 : ResW Insp7.L33Fam := by
   obtain ⟨e₀⟩ := CFSG.QuasithinUnique.Unc25K1.psl33_equiv hF
   let φ : L ≃* S3 := e₀.trans CFSG.QuasithinUnique.Unc25K1.psl33EquivS3
   have hZ : Subgroup.center L = ⊥ :=
-    center_eq_bot_of_mulEquiv φ CFSG.QuasithinUnique.Unc25K1.center_S3_eq_bot
+    GorensteinWalter.center_eq_bot_of_mulEquiv φ CFSG.QuasithinUnique.Unc25K1.center_S3_eq_bot
   have hinj : Function.Injective (MulAut.conj : L →* MulAut L) := by
-    rw [← MonoidHom.ker_eq_bot_iff, Insp7.ker_conj_eq_center, hZ]
+    rw [← MonoidHom.ker_eq_bot_iff, qtwoDB40_ker_conj, hZ]
   obtain ⟨-, -, -, -, hout⟩ :=
     CFSG.LocalAnalysis.ComponentInitial.linear_model_outer_two_part_bound L 3 3 1 hF
   have hO : Nat.card (Outer L) ∣ 2 := by simpa using hout (by norm_num)

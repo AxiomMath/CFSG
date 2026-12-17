@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BlocksCommuteBar
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -21,7 +22,7 @@ theorem mem_of_pow_mem_odd {t : G} (ht : ∃ k : ℕ, t ^ 2 ^ k = 1) {n : ℕ} (
 
 theorem exists_pow_eq_one_of_mem_oTwoIn {X : Subgroup G} {t : G} (ht : t ∈ oTwoIn X) :
     ∃ k : ℕ, t ^ 2 ^ k = 1 := by
-  obtain ⟨k, hk⟩ := isPGroup_oTwoIn X ⟨t, ht⟩
+  obtain ⟨k, hk⟩ := SixThree.isPGroup_oTwoIn X ⟨t, ht⟩
   exact ⟨k, congrArg Subtype.val hk⟩
 
 variable [Finite G]
@@ -124,7 +125,7 @@ theorem commutator_mem_blockU {Y : Subgroup G} (hY : IsBlockOf Y) {a : G}
         obtain ⟨u, hu, e⟩ := ih
         have hv : ⁅g ^ m, t⁆ ∈ blockU Y := commutator_mem_blockU_of_mem (pow_mem hg m) htR
         refine ⟨t⁻¹ * (u * ⁅g ^ m, t⁆) * t, ?_, ?_⟩
-        · have := hnorm t⁻¹ (inv_mem (oTwoIn_le Y htR)) _ (mul_mem hu hv)
+        · have := hnorm t⁻¹ (inv_mem (SixThree.oTwoIn_le Y htR)) _ (mul_mem hu hv)
           simpa using this
         · have e2 : ⁅a, g ^ (m + 1)⁆ = ⁅a, g ^ m⁆ * (g ^ m * t * (g ^ m)⁻¹) := by
             rw [ht]

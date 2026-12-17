@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.Sporadic.OddCore.MulHGlue
 public import CFSG.Certificates.Kernel.Misc.PairCountSound
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
 
 public section
 
@@ -11,18 +12,12 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.BfsPin
 open CFSG.Sporadic.Th.Native CFSG.Sporadic.Schreier.Native CFSG.Sporadic.SmallOddCore.Native
 open CFSG.Monster.B.Co2.Native
 
-theorem pg_lt' {n w X x : Nat} (hX : canonK n w (mask w) (n * w) X = true) (hx : x < n) :
-    pg w (mask w) X x < n := by
-  unfold canonK at hX
-  simp only [bAnd_iff] at hX
-  exact Nat.le_of_ble_eq_true (allN_spec hX.2.2 x hx)
-
 theorem pg_pcomp' {n w p q x : Nat} (hp : canonK n w (mask w) (n * w) p = true)
     (hq : canonK n w (mask w) (n * w) q = true) (hx : x < n) :
     pg w (mask w) (pcomp n w (mask w) p q) x = pg w (mask w) p (pg w (mask w) q x) := by
   have h := congrArg (·[x]!) (compA_unpack hp hq)
-  rw [CFSG.KC.Misc.PairCount.unpack_get hx, CertificateChecks.KernelSpor.OddCore.compA_get hx,
-    CFSG.KC.Misc.PairCount.unpack_get hx, CFSG.KC.Misc.PairCount.unpack_get (pg_lt' hq hx)] at h
+  rw [SporSch.unpack_getT hx, CertificateChecks.KernelSpor.OddCore.compA_get hx,
+    SporSch.unpack_getT hx, SporSch.unpack_getT (KC.L34KSnd.canon_lt hq hx)] at h
   exact h.symm
 
 theorem invoOK_eq' {n : Nat} (hn : n < 2 ^ 32) (P : Table) :
@@ -76,7 +71,7 @@ theorem apPowW_unpack {n w X : Nat} {P : Nat → Nat} (hP : Pows n w X P)
       pg w (mask w) (P e) i
   | 0, i, hi => by
     have h := congrArg (·[i]!) hidA
-    rw [CertificateChecks.KernelSpor.OddCore.idA_get hi, CFSG.KC.Misc.PairCount.unpack_get hi] at h
+    rw [PK.idA_get' hi, SporSch.unpack_getT hi] at h
     rw [hP.1, ← h]
     rfl
   | e + 1, i, hi => by
@@ -85,7 +80,7 @@ theorem apPowW_unpack {n w X : Nat} {P : Nat → Nat} (hP : Pows n w X P)
     rw [CFSG.Sporadic.Schreier.Native.apPowW, ih, hP.2 e, pg_pcomp' hX hc hi]
     unfold CFSG.Sporadic.Schreier.Native.apW
     simp only [List.foldr_cons, List.foldr_nil]
-    rw [ap_tabT _ (unpack_lt hX), CFSG.KC.Misc.PairCount.unpack_get (pg_lt' hc hi)]
+    rw [ap_tabT _ (unpack_lt hX), SporSch.unpack_getT (KC.L34KSnd.canon_lt hc hi)]
 
 theorem powFixW_unpack {n w X : Nat} {P : Nat → Nat} (hP : Pows n w X P)
     (hidA : idA n = unpack n w (pidn n w)) (hidc : canonK n w (mask w) (n * w) (pidn n w) = true)
@@ -96,8 +91,8 @@ theorem powFixW_unpack {n w X : Nat} {P : Nat → Nat} (hP : Pows n w X P)
   unfold CFSG.Sporadic.Schreier.Native.powFixW eqA
   rw [Bool.eq_iff_iff, CFSG.KS.TW.allIn_iff, allLt_iff']
   refine forall_congr' fun i => imp_congr_right fun hi => ?_
-  rw [apPowW_unpack hP hidA hidc hX e i hi, CertificateChecks.KernelSpor.OddCore.idA_get hi,
-    CFSG.KC.Misc.PairCount.unpack_get hi]
+  rw [apPowW_unpack hP hidA hidc hX e i hi, PK.idA_get' hi,
+    SporSch.unpack_getT hi]
 
 theorem ordTest_unpack {n w X : Nat} {P : Nat → Nat} (hP : Pows n w X P)
     (hidA : idA n = unpack n w (pidn n w)) (hidc : canonK n w (mask w) (n * w) (pidn n w) = true)

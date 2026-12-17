@@ -60,7 +60,7 @@ theorem exists_pair_char_three {K : Type} [Field K] [Finite K] [CharP K 3] :
       ((positive_root_triangularity.{0, 0} .G2).2 K 3).2.1.comap_subtype
     refine hU.to_le ((Subgroup.closure_le _).2 ?_)
     rintro _ (rfl | rfl)
-    · exact xUnit_mem_posUnipotent _ _
-    · exact xUnit_mem_posUnipotent _ _
+    · exact SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent _ _
+    · exact SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent _ _
 
 end CFSG.AGLEmbedding.KFactProofs.G2Q

@@ -42,7 +42,7 @@ theorem card_le_of_factorization_le {p : ℕ} [Fact p.Prime] {S P R P' : Subgrou
             (Nat.card_pos (α := P')).ne').mpr (Subgroup.card_dvd_of_le hRP')) p
       _ ≤ (Nat.card P).factorization p := hv
   rw [hb, ha]
-  exact pow_le_pow_right' hp.one_le hb_le_a
+  exact pow_le_pow_right hp.one_le hb_le_a
 
 omit [Finite G] in
 theorem le_perpOf_of_le_of_isPGroup {Z E Q T : Subgroup G} (hQ : IsPGroup 2 Q)

@@ -15,22 +15,6 @@ variable {k E VJ V₀ : Type} [Field k] [Field E] [Algebra k E]
   [AddCommGroup V₀] [Module k V₀] [Finite k]
   [Module.Finite k E] [Module.Finite E VJ] [Module.Finite k VJ] [Module.Finite k V₀]
 
-omit [Finite k] [Module.Finite k VJ] [Module.Finite k V₀] in
-private lemma diagY_inv_dual (y : V₀ ≃ₗ[k] V₀) :
-    (diagY (VJ := VJ) y)⁻¹ = diagY (VJ := VJ) y.symm := by
-  change (diagY (VJ := VJ) y).symm = diagY (VJ := VJ) y.symm
-  rw [diagY, diagY, LinearEquiv.prodCongr_symm, LinearEquiv.refl_symm]
-
-omit [Finite k] [Module.Finite k VJ] [Module.Finite k V₀] in
-private lemma diagY_apply_dual (y : V₀ ≃ₗ[k] V₀) (v : VJ) (w : V₀) :
-    diagY (VJ := VJ) y (v, w) = (v, y w) := by
-  rw [diagY, LinearEquiv.prodCongr_apply, LinearEquiv.refl_apply]
-
-omit [Finite k] [Module.Finite k VJ] [Module.Finite k V₀] in
-private lemma diagY_symm_apply_dual (y : V₀ ≃ₗ[k] V₀) (v : VJ) (w : V₀) :
-    (diagY (VJ := VJ) y)⁻¹ (v, w) = (v, y.symm w) := by
-  rw [diagY_inv_dual, diagY_apply_dual]
-
 private noncomputable def a2ToA (ψ : VJ →ₗ[k] V₀) : ↥(modelA2 k VJ V₀) :=
   ⟨modelA2Elt ψ, (mem_modelA2_iff (modelA2Elt ψ)).mpr ⟨ψ, rfl⟩⟩
 
@@ -325,7 +309,7 @@ private lemma diagY_conj_A2 (y : V₀ ≃ₗ[k] V₀) (ψ : VJ →ₗ[k] V₀) :
       SpecialLinearGroup.toLinearEquiv (modelA2Elt ((y : V₀ ≃ₗ[k] V₀).toLinearMap ∘ₗ ψ)) := by
   apply LinearEquiv.ext
   rintro ⟨v, w⟩
-  rw [mul_apply_eq_comp, mul_apply_eq_comp, diagY_symm_apply_dual,
+  rw [mul_apply_eq_comp, mul_apply_eq_comp, diagY_symm_apply,
     SpecialLinearGroup.toLinearEquiv_apply, modelA2Elt_apply, diagY_apply_dual,
     SpecialLinearGroup.toLinearEquiv_apply, modelA2Elt_apply, LinearMap.comp_apply]
   simp [map_add]

@@ -1,12 +1,18 @@
 
 module
 
-public import Certificates.Certificate9206Base
-import all Certificates.Certificate9206Base
 
 public import Certificates.Data.CFSGNative.Bridge.Fi23GPL
 import Certificates.Kernel.Sporadic.Fi23Br.Rels
 public import CFSG.Sporadic.Fi23.SetupBase
+public meta import CFSG.Certificates.CosetTablePresented
+public import CFSG.Sporadic.Bridge.Common
+public import CFSG.Sporadic.Fi23.SimpleBase
+public import CFSG.Sporadic.Presentation.Common
+public import CFSG.Sporadic.Presentation.Fi23Inputs
+public import Certificates.Certificate9111
+public meta import Mathlib
+public meta import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 
 public section
 

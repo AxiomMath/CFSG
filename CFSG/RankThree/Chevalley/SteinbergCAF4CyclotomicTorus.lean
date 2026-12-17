@@ -45,7 +45,7 @@ theorem eq_of_rootChar_basis {c c' : Fin Tag.F4.rank → Lˣ}
   have e : ∀ a : Fin Tag.F4.rank → Lˣ, a j = ∏ i, rootChar a (f4Col D.B i) ^ D.N i j := by
     intro a
     rw [← rootChar_pi_single a j, D.single_eq_sum j, rootChar_sum]
-    exact Finset.prod_congr rfl fun i _ => rootChar_zsmul a _ _
+    exact Finset.prod_congr rfl fun i _ => HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul a _ _
   rw [e c, e c']
   exact Finset.prod_congr rfl fun i _ => by rw [h i]
 
@@ -100,7 +100,7 @@ theorem forall_rootChar_smul_eq_pow_iff (q : ℕ) (c : Fin Tag.F4.rank → Lˣ) 
       rw [← D.smul_two, h, h2, ← zpow_natCast, ← zpow_mul]
       congr 1
     have h4 := h (f4Col D.B (f4Index 3))
-    rw [D.smul_three, sub_eq_add_neg, rootChar_add, rootChar_neg_eq_inv, rootChar_zsmul, h2, h3,
+    rw [D.smul_three, sub_eq_add_neg, rootChar_add, ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, h2, h3,
       ← hζ, ← zpow_natCast, ← zpow_mul, ← zpow_mul] at h4
     refine ⟨ζ, ?_, D.eq_of_rootChar_basis fun k => ?_⟩
     · have e : (q : ℤ) ^ 4 - D.ε * (q : ℤ) ^ 2 + 1 =
@@ -121,7 +121,7 @@ theorem forall_rootChar_smul_eq_pow_iff (q : ℕ) (c : Fin Tag.F4.rank → Lˣ) 
       intro c x
       rw [smul_eq_sum_smul_single w x, rootChar_sum, rootChar]
       refine Finset.prod_congr rfl fun j _ => ?_
-      rw [rootChar_zsmul]
+      rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul]
     have hc : (fun j => rootChar (D.cycTuple q ζ) (w • Pi.single j 1)) =
         D.cycTuple q ζ ^ q := by
       refine D.eq_of_rootChar_basis fun k => ?_
@@ -141,7 +141,7 @@ theorem forall_rootChar_smul_eq_pow_iff (q : ℕ) (c : Fin Tag.F4.rank → Lˣ) 
         show ζ ^ ((q : ℤ) ^ (3 : ℕ)) = _
         congr 1
       · show rootChar (D.cycTuple q ζ) (w • f4Col D.B (f4Index 3)) = ζ ^ ((q : ℤ) ^ (3 : ℕ) * q)
-        rw [D.smul_three, sub_eq_add_neg, rootChar_add, rootChar_neg_eq_inv, rootChar_zsmul,
+        rw [D.smul_three, sub_eq_add_neg, rootChar_add, ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul,
           rootChar_cycTuple_col, rootChar_cycTuple_col]
         show (ζ ^ ((q : ℤ) ^ (2 : ℕ))) ^ D.ε * (ζ ^ ((q : ℤ) ^ (0 : ℕ)))⁻¹ = _
         rw [show (q : ℤ) ^ (3 : ℕ) * q = ((q : ℤ) ^ 2 * D.ε + -1) +
@@ -214,8 +214,8 @@ theorem rootChar_ne_one_of_forall_smul_eq_pow {L : Type} [Field L] {w : WeylGrou
     have hdet : M.det • v = M.mulVec (M.adjugate.mulVec v) := by
       rw [Matrix.mulVec_mulVec, Matrix.mul_adjugate, Matrix.smul_mulVec, Matrix.one_mulVec]
     have h2 : rootChar c v ^ M.det = 1 := by
-      rw [← rootChar_zsmul, hdet, hMv, rootChar_sum]
-      exact Finset.prod_eq_one fun j _ => by rw [rootChar_zsmul, hj, one_zpow]
+      rw [← HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hdet, hMv, rootChar_sum]
+      exact Finset.prod_eq_one fun j _ => by rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hj, one_zpow]
     have h3 : rootChar c v ^ (2 ^ k) = 1 := by
       have e : ((2 ^ k : ℕ) : ℤ) = (2 : ℤ) ^ k := by push_cast; ring
       rcases (abs_eq (by positivity)).1 hk with h | h

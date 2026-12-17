@@ -108,7 +108,7 @@ theorem centralizer_eq_hypLineGroup_proj_at_adjoinRa {k : ℕ} (hk : 4 ≤ k) (�
     exact h.symm
   have hform_b : fiveForm (k + 1) (ε == π) b A.a =
       lam * fiveForm (k + 1) (ε == π) A.a A.a := by
-    rw [hb_decomp, fiveForm_add_left, fiveForm_smul_left, A.perp b'', zero_add]
+    rw [hb_decomp, fiveForm_add_left', fiveForm_smul_left, A.perp b'', zero_add]
   have hlam : lam ≠ 0 := by
     intro h0
     apply hform_ne

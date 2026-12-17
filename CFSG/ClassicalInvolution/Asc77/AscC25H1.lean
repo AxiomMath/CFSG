@@ -3,18 +3,12 @@ module
 public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.ClassicalInvolution.Asc77.C25H
-
-theorem zpow_eq_one_or_self {G : Type*} [Group G] {z : G} (hz : z * z = 1) (b : ℤ) :
-    z ^ b = 1 ∨ z ^ b = z := by
-  obtain ⟨c, rfl | rfl⟩ := Int.even_or_odd' b
-  · left
-    rw [zpow_mul, zpow_two, hz, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_two, hz, one_zpow, one_mul, zpow_one]
 
 theorem exists_conj_mul_of_inverted {G : Type*} [Group G] [Finite G] {t z m : G} (ht : t * t = 1)
     (hz : z * z = 1) (htm : t * m * t = m⁻¹)
@@ -62,7 +56,7 @@ theorem exists_conj_mul_of_inverted {G : Type*} [Group G] [Finite G] {t z m : G}
     · left
       rw [h, one_zpow]
     · rw [h]
-      exact zpow_eq_one_or_self hz β
+      exact ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hz β
   obtain ⟨ε, hε1, hεw⟩ : ∃ ε : ℕ, ε ≤ 1 ∧ z ^ ε = w := by
     rcases hwz with h | h
     · exact ⟨0, by norm_num, by rw [h, pow_zero]⟩

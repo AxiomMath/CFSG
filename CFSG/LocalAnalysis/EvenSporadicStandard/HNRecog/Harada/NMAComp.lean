@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.NMAKey
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.NMAOrder
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.Basic
 
 public section
 
@@ -11,23 +13,6 @@ open Subgroup CFSG.EvenSporadicStandard.HNRecog.HaradaLA
 
 variable {G : Type} [Group G] [Finite G] {t z z₁ : G} {ι : Elem2 6 →* G} {zv : V6}
   {R0 F : Subgroup G} {n : G}
-
-omit [Finite G] in
-private lemma coordElt_injective (hι : Function.Injective ι) :
-    Function.Injective (coordElt ι) := by
-  intro u v huv
-  have h : Multiplicative.ofAdd u = Multiplicative.ofAdd v := hι huv
-  simpa using congrArg Multiplicative.toAdd h
-
-private lemma add_self_eq_zero_V6 (v : V6) : v + v = 0 := by
-  funext i
-  exact CharTwo.add_self_eq_zero (v i)
-
-private theorem not_isMulCommutative_five :
-    ¬ IsMulCommutative (alternatingGroup (Fin 5)) := by
-  rw [alternatingGroup.isMulCommutative_iff_card_le_three, Nat.card_eq_fintype_card,
-    Fintype.card_fin]
-  norm_num
 
 @[expose] def Fconj (n : G) (F : Subgroup G) : Subgroup G :=
   F.map (MulAut.conj n).toMonoidHom
@@ -197,7 +182,7 @@ theorem conj_t_not_mem_Cgrp (h : Setting25 G t z z₁ ι zv R0 F)
 omit [Finite G] in
 theorem conj_t_sq (h : Setting25 G t z z₁ ι zv R0 F) : (n * t * n⁻¹) ^ 2 = 1 := by
   have ht2 : t ^ 2 = 1 := by
-    rw [pow_two, ← h.ι_tv, ← coordElt_add, add_self_eq_zero_V6, coordElt_zero]
+    rw [pow_two, ← h.ι_tv, ← coordElt_add, L27.v6_add_self, coordElt_zero]
   have hconj : (n * t * n⁻¹) ^ 2 = n * t ^ 2 * n⁻¹ := by
     change ((MulAut.conj n) t) ^ 2 = n * t ^ 2 * n⁻¹
     rw [← map_pow, MulAut.conj_apply]
@@ -217,3 +202,18 @@ theorem conj_t_comm_Fconj (h : Setting25 G t z z₁ ι zv R0 F) {f : G} (hf : f 
     _ = (n * f₀ * n⁻¹) * (n * t * n⁻¹) := by group
 
 end CFSG.EvenSporadicStandard.HNRecog.Harada
+
+end
+
+namespace CFSG.EvenSporadicStandard.HNRecog.Harada.L27
+open Subgroup
+open CFSG.EvenSporadicStandard.HNRecog.HaradaLA
+open CFSG.EvenSporadicStandard.HNRecog
+variable {G : Type} [Group G] [Finite G] {t : G} {z : G} {z₁ : G} {ι : Elem2 6 →* G} {zv : V6} {R0 : Subgroup G} {F : Subgroup G}
+
+omit [Finite G] in
+public theorem z_mem_Cgrp (h : Setting25 G t z z₁ ι zv R0 F) : z ∈ Cgrp ι zv := by
+  rw [← h.coord_z]
+  exact (coordElt_mem_Cgrp h.injective_ι).mpr (bil_self zv)
+
+end CFSG.EvenSporadicStandard.HNRecog.Harada.L27

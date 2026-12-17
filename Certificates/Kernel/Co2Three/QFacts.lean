@@ -42,7 +42,7 @@ theorem maps_gProd {T : ℕ → ℕ} (hT : ∀ l < 6, T l < mL l) :
     exact maps_mmul (tm_maps (by omega) (hT n (by omega))) (maps_gProd hT n (by omega))
 
 theorem good_gProd {T : ℕ → ℕ} (hT : ∀ l < 6, T l < mL l) : Good (gProd T) :=
-  CertificateChecks.KernelCo2Pump.good_mm' (tm_maps (by norm_num) (hT 5 (by norm_num)))
+  CertificateChecks.KernelMisc.Co2K.good_mmM (tm_maps (by norm_num) (hT 5 (by norm_num)))
     (maps_gProd hT 5 (by norm_num))
 
 theorem pts_of_lit_keys {gs : Array (Array ℕ)} {ps : List ℕ} {c : ArrCert} {N fuel : ℕ}
@@ -258,7 +258,7 @@ theorem fus_parts {k : ℕ} (hk : k < 729) :
     obtain ⟨hgH, hinv, -⟩ := hM_facts h1
     rw [conj_good hinv hg]
     have hX : Good (mmK (mmK (HMI (FH k)) (QP k)) (HM (FH k))) :=
-      CertificateChecks.KernelCo2Pump.good_mm' (by rw [hmm]; exact maps_mmul hinv.2.1 hg.1) hgH.1
+      CertificateChecks.KernelMisc.Co2K.good_mmM (by rw [hmm]; exact maps_mmul hinv.2.1 hg.1) hgH.1
     exact inD_of hX h2 h3
 
 end CertificateChecks.KernelCo2Three

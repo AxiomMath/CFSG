@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TrialityThreeRank
 public import CFSG.HardMathSupport.Seitz.G2Anisotropic.Coordinator.ExcPlaneG2Three
 public import CFSG.LieType.SeitzGeneration.HyperExParabolic
 public import CFSG.LieType.SeitzGeneration.HyperExReeType
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -21,7 +22,7 @@ theorem excCubeFor_G2 : ExcCubeFor IsG2Index := by
   rintro ⟨d, hv⟩ p hp hp2 hpd - ⟨q, rfl⟩ ⟨E₀, hE₀, hc₀⟩
   exfalso
   have hpq : p ≠ q.p := by simpa using hpd
-  rcases eq_three_or_five_le hp hp2 with rfl | hp5
+  rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with rfl | hp5
   · exact false_of_rankLE2_of_card hp
       (CFSG.HardMathSupport.Seitz.G2Anisotropic.Coordinator.rankLE2_three_cat_G2 q hv hpq)
       hE₀ hc₀
@@ -30,14 +31,14 @@ theorem excCubeFor_G2 : ExcCubeFor IsG2Index := by
       rw [hK]
       exact not_dvd_card_of_ne hp hpq
     exact false_of_rankLE2_of_card hp
-      (RankLE2.of_injective e.toMonoidHom e.injective (rankLE2_adjointGroup_G2 K hp hp5 hpK))
+      (HardMathSupport.Curtis.Coordinator.SeitzOuter.rankLE2_of_injective e.toMonoidHom e.injective (rankLE2_adjointGroup_G2 K hp hp5 hpK))
       hE₀ hc₀
 
 theorem excCubeFor_triality : ExcCubeFor IsTrialityIndex := by
   rintro ⟨d, hv⟩ p hp hp2 hpd - ⟨q, rfl⟩ ⟨E₀, hE₀, hc₀⟩
   exfalso
   have hpq : p ≠ q.p := by simpa using hpd
-  rcases eq_three_or_five_le hp hp2 with rfl | hp5
+  rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with rfl | hp5
   · exact false_of_rankLE2_of_card hp
       (CFSG.HardMathSupport.Timmesfeld.CrossChar.rankLE2_three_cat_trialityD4 q hv hpq.symm)
       hE₀ hc₀

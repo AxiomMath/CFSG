@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Recognition.St84.Gen.L3qAmalCoord
 
 import CFSG.Quasithin.Recognition.St84.Gen.SL2Semilinear
 import CFSG.ClassicalGroups.PCoreSection
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 

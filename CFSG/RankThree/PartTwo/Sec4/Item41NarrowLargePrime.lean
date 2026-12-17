@@ -9,6 +9,7 @@ public import CFSG.RankThree.PartOne.KP.MSectionMonster
 public import CFSG.RankThree.PartOne.KS.FischerSections
 public import CFSG.RankThree.PartOne.MultRes.Trim
 public import CFSG.RankThree.PartTwo.Sec4.Census.Interface
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public section
 
@@ -74,7 +75,7 @@ theorem item4_1LargePrime_of_griess
   have hr : ∀ r : ℕ, r.Prime → 3 < r → localRank r G ≤ 2 := fun r hr hr3 => by
     have := hG.localRank_lt r hr hr3
     omega
-  have hS : layer (H ⧸ N) = ⊤ := CFSG.RankThree.Coprime.layer_eq_top_of_isQuasisimple hq
+  have hS : layer (H ⧸ N) = ⊤ := WholeGroup.layer_eq_top_of_isQuasisimple hq
   classical
   have hex : ∃ n, ∃ U : Subgroup H, U.map (QuotientGroup.mk' N) = ⊤ ∧ Nat.card U = n :=
     ⟨_, ⊤, Subgroup.map_top_of_surjective _ (QuotientGroup.mk'_surjective N), rfl⟩
@@ -100,7 +101,7 @@ theorem item4_1LargePrime_of_griess
     · rw [hk]
       exact dvd_pow_self p k.succ_ne_zero
   have heX : CFSG.Assembly.evenRank X ≤ 3 :=
-    (evenRank_subgroup_le X).trans ((evenRank_subgroup_le H).trans hG.evenRank_le)
+    (PartOne.Sec9A.evenRank_subgroup_le X).trans ((PartOne.Sec9A.evenRank_subgroup_le H).trans hG.evenRank_le)
   rcases (halt K hKc).1 with ⟨τ, hτ, ℓ, d, -, -, hM, -⟩ |
       (⟨s, -, ⟨e⟩, -⟩ | ⟨s, -, ⟨e⟩, -⟩ | ⟨⟨e⟩, -⟩) | hMs
   · exact PartOne.Mult.exceptionalCenterSmallPrimes_of_griess hGA K hKc.1

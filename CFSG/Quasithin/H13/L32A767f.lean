@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.H13.L32A767d
 public import CFSG.Quasithin.H13.L32A767e
 public import CFSG.Quasithin.H13.U3L15Core
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_4
 
 public section
 
@@ -38,7 +43,7 @@ theorem exists_theta (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h13322 : Stmt
   have hAut : autOn L V = ⊤ := autOn_eq_top_of_hyp1281One (h.hyp1281One h13322 hMod)
   obtain ⟨e₀⟩ : Nonempty (↥V ≃* Multiplicative (Fin 3 → ZMod 2)) := by
     have := hcomm
-    refine Vol2.Ch10.SecA.nonempty_mulEquiv_pi_of_sq_eq_one (fun w => ?_)
+    refine nonempty_mulEquiv_vec (fun w => ?_)
       (hV8.trans (by norm_num))
     apply Subtype.ext
     simpa using hVel.2 w w.2
@@ -69,7 +74,7 @@ theorem exists_theta (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h13322 : Stmt
       rw [Subgroup.mem_centralizer_iff]
       intro v hv
       exact ((U3.mem_reducedAggregate' (hred hv)).2.1 x (hO hx)).symm
-    have hcard168 : Nat.card (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = 168 := SL3.card_SL3
+    have hcard168 : Nat.card (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = 168 := E9P2.FinL3.card_sl3
     have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup θ.ker
     have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup θ₀.ker
     rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective θ hθs).toEquiv,
@@ -131,7 +136,7 @@ theorem theta_mem_R0 {X : Subgroup G} (hX : IsPGroup 2 ↥X)
   have h8 : θ w ^ 8 = 1 := by
     have h1 : orderOf (θ w) ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hwn
     have h2 : orderOf (θ w) ∣ 8 * 21 := by
-      rw [show (8 * 21 : ℕ) = Nat.card SL(3, ZMod 2) by rw [SL3.card_SL3]]
+      rw [show (8 * 21 : ℕ) = Nat.card SL(3, ZMod 2) by rw [E9P2.FinL3.card_sl3]]
       exact orderOf_dvd_natCard _
     obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
     have hcop : Nat.Coprime (orderOf (θ w)) 21 := by
@@ -177,7 +182,7 @@ theorem exists_mem_l1_theta_eq (hV1 : Nat.card ↥(fsuV1 T V) = 2) (hzV1 : z ∈
     (hθz _).mp (by rw [hθx]; exact ha)
   rw [← lOne_eq_L₁Of]
   refine mem_oTwoUpper_of_odd (Subgroup.mem_inf.mpr ⟨(l ^ 4 ^ n).2, ?_⟩) ?_
-  · rw [normalizer_eq_centralizer_of_card_two hV1, centralizer_eq_of_card_two hV1 hzV1 hz1,
+  · rw [CFSG.normalizer_eq_centralizer_of_card_two hV1, centralizer_eq_of_card_two hV1 hzV1 hz1,
       Subgroup.mem_centralizer_iff]
     intro w hw
     rw [Set.mem_singleton_iff] at hw
@@ -199,11 +204,6 @@ theorem autHom_coe {K : Subgroup G} {Q : Type} [Group Q] (π : ↥K →* Q)
   obtain ⟨k', rfl⟩ := hπs A
   rw [autHom_apply, MulAut.conj_apply, ← map_inv, ← map_mul, ← map_mul]
   congr 1
-
-omit [Finite G] in
-theorem mem_centralizer_singleton_iff_conj {g z : G} :
-    g ∈ Subgroup.centralizer ({z} : Set G) ↔ g * z * g⁻¹ = z := by
-  rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, mul_inv_eq_iff_eq_mul]
 
 theorem comm_mem_pCoreOf_L_of_odd (h : Hyp147 G T L V) (hMod : StmtL32NModule)
     (h63 : Thm14_7_63) (h13322 : Stmt13_3_2_two) {y : G} (hyD : y ∈ dK T V)
@@ -285,7 +285,7 @@ theorem comm_mem_pCoreOf_L_of_odd (h : Hyp147 G T L V) (hMod : StmtL32NModule)
     rw [hQL, map_mul, hθW, mul_one]
     simpa only [map_mul, map_inv, hθx₀] using inv_mem h1
   obtain ⟨m, hm⟩ := exists_pow_two_pow_eq_one_of_theta hθk
-    (show θ QL ^ 2 = 1 by rw [sq]; exact sl3_R0_mul_self _ hθQ)
+    (show θ QL ^ 2 = 1 by rw [sq]; exact ASVolI.burnsideJ8b_R0_sq _ hθQ)
   have hQm : Q ^ (2 * 2 ^ m) = 1 := by
     apply Subtype.ext
     have e : ((Q : ↥(mK T V)) : G) = (QL : G) := by

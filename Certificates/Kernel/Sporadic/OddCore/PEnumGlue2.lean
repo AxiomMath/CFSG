@@ -51,7 +51,7 @@ theorem cntBlk_eq (q : Nat → Bool) (b : Nat) : ∀ len, cntBlk q b len = (List
   | len + 1 => by
     rw [List.range'_concat, Nat.one_mul, List.countP_append, ← cntBlk_eq q b len]
     change strictN (cntBlk q b len) (fun s' => nIf(q (Nat.add b len), Nat.succ s', s')) = _
-    rw [strictN_app']
+    rw [QMdlK.strictN_q]
     have e : Nat.add b len = b + len := rfl
     rw [e]
     cases h : q (b + len) <;> simp [h]
@@ -61,7 +61,7 @@ theorem cntK_eq (q : Nat → Bool) : ∀ hi, cntK q hi = (List.range (64 * hi)).
   | hi + 1 => by
     change strictN (cntK q hi) (fun s' => Nat.add s' (cntBlk q (Nat.shiftLeft hi (nat_lit 6))
       (nat_lit 64))) = _
-    rw [strictN_app', cntK_eq q hi, cntBlk_eq]
+    rw [QMdlK.strictN_q, cntK_eq q hi, cntBlk_eq]
     have e6 : Nat.shiftLeft hi (nat_lit 6) = 64 * hi := by
       change hi <<< 6 = 64 * hi
       rw [Nat.shiftLeft_eq, Nat.mul_comm]

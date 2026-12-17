@@ -40,24 +40,6 @@ theorem le_of_isPGroup_of_le_sup [Finite G] {T M X : Subgroup G} (hT : IsPGroup 
   subst h1
   simpa using hτ
 
-theorem card_sup_mul_card_inf [Finite G] {T W : Subgroup G}
-    (hW : W ≤ Subgroup.normalizer (T : Set G)) :
-    Nat.card (T ⊔ W : Subgroup G) * Nat.card (T ⊓ W : Subgroup G) = Nat.card T * Nat.card W := by
-  set N : Subgroup G := Subgroup.normalizer (T : Set G)
-  have hTN : T ≤ N := Subgroup.le_normalizer
-  have hTWN : T ⊔ W ≤ N := sup_le hTN hW
-  have : (T.subgroupOf N).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hTN).mpr le_rfl
-  have hrel : T.relIndex (T ⊔ W) = (T ⊓ W).relIndex W := by
-    rw [← Subgroup.relIndex_subgroupOf hTWN, Subgroup.subgroupOf_sup hTN hW,
-      Subgroup.relIndex_sup_left, Subgroup.relIndex_subgroupOf hW, Subgroup.inf_relIndex_right]
-  have h1 := Subgroup.relIndex_mul_card T (T ⊔ W)
-  rw [inf_of_le_left le_sup_left] at h1
-  have h2 := Subgroup.relIndex_mul_card (T ⊓ W) W
-  rw [inf_of_le_left inf_le_right] at h2
-  rw [← h1, ← h2, hrel]
-  ring
-
 theorem mem_normalizer_of_le_isCyclic [Finite G] {A A₀ : Subgroup G} (hA : A ≤ A₀)
     (hcyc : IsCyclic A₀) {g : G} (hg : g ∈ Subgroup.normalizer (A₀ : Set G)) :
     g ∈ Subgroup.normalizer (A : Set G) := by
@@ -100,12 +82,6 @@ theorem mem_normalizer_centralizer {S : Set G} {g : G} (hg : g ∈ Subgroup.norm
   refine Subgroup.mem_set_normalizer_iff.mpr fun c => ⟨key hg c, fun hc => ?_⟩
   have h := key (inv_mem hg) _ hc
   rwa [inv_inv, show g⁻¹ * (g * c * g⁻¹) * g = c by group] at h
-
-theorem mem_normalizer_commutator {C A : Subgroup G} {g : G}
-    (hC : g ∈ Subgroup.normalizer (C : Set G)) (hA : g ∈ Subgroup.normalizer (A : Set G)) :
-    g ∈ Subgroup.normalizer (⁅C, A⁆ : Subgroup G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hC hA ⊢
-  rw [Subgroup.map_commutator, hC, hA]
 
 theorem exists_conj_le_of_not_two_dvd_index [Finite G] {N X Y : Subgroup G} (hXN : X ≤ N)
     (hX : IsPGroup 2 X) (hXodd : ¬ 2 ∣ X.index) (hYN : Y ≤ N) (hY : IsPGroup 2 Y) :

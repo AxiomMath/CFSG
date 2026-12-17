@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecSQuot
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5110One
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -144,7 +145,7 @@ theorem mem_sup_pCoreOf_of_forall_comm {H K T : Subgroup G} (hKH : K ≤ H)
       have := (Subgroup.mem_normalizer_iff.mp
         (le_normalizer_pCoreOf 2 H (H.inv_mem hcH)) _).mp h1
       simpa using this
-    rw [Vol2.Ch11.SecS.pCoreOf_two_eq_map] at h4
+    rw [C2A3Orbits.pCoreOf_eq_map_pCore] at h4
     obtain ⟨z, hz, hzc⟩ := h4
     have hz' : z = (k * ⟨c, hcH⟩)⁻¹ * (⟨c, hcH⟩ * k) := by
       apply Subtype.ext

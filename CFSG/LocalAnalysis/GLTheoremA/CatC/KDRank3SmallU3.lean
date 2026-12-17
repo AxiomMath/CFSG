@@ -16,14 +16,11 @@ open CFSG.LocalAnalysis.GLTheoremA.KDRank3SmallF12Red
 open CFSG.LocalAnalysis.GLTheoremA.KDRank3SmallU3Psu
 open TauCeti
 
-theorem unitaryFieldData_729 : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 3 3 (GaloisField 3 (2 * 3)) :=
-  ⟨Nat.prime_three, by norm_num, GaloisField.card 3 (2 * 3) (by norm_num)⟩
-
 theorem nonempty_psu_iso {S : Type} [Group S] (c fe : ℕ) [Fact c.Prime] (hc : c = 3) (hfe : fe = 3)
     (E : S ≃* CFSG.Open.StatedProj (CFSG.Open.StatedSU 3 (c ^ fe) (GaloisField c (2 * fe)))) :
-    Nonempty (S ≃* unitaryPSU unitaryFieldData_729 3) := by
+    Nonempty (S ≃* unitaryPSU RankThree.PartTwo.Sec4.RonanK432.U3Char3.unitaryFieldData_three_three 3) := by
   subst hc hfe
-  exact ⟨E.trans (unitaryPSUEquiv unitaryFieldData_729 (by norm_num)).symm⟩
+  exact ⟨E.trans (unitaryPSUEquiv RankThree.PartTwo.Sec4.RonanK432.U3Char3.unitaryFieldData_three_three (by norm_num)).symm⟩
 
 theorem smallF12_U3 : ∀ q : TauCeti.PrimePower, q.card = 27 → SmallF12At (.twistedA 2 q) := by
   intro q hq S _ _ hv he E hE hEcard hnot hE0
@@ -42,34 +39,34 @@ theorem smallF12_U3 : ∀ q : TauCeti.PrimePower, q.card = 27 → SmallF12At (.t
   obtain ⟨e₀⟩ := nonempty_psu_iso _ _ hc hfe
     (e.trans (CFSG.QuasithinUnique.SQTK.typeTwistedAGroupEquivStatedProj 2 q hv))
   have hφi : Function.Injective (MulAut.congr e₀).toMonoidHom := (MulAut.congr e₀).injective
-  have hin : ((inner S).map (MulAut.congr e₀).toMonoidHom) = inner (unitaryPSU unitaryFieldData_729 3) :=
+  have hin : ((inner S).map (MulAut.congr e₀).toMonoidHom) = inner (unitaryPSU RankThree.PartTwo.Sec4.RonanK432.U3Char3.unitaryFieldData_three_three 3) :=
     CFSG.ComponentClassification.OuterAutomorphisms.inner_map_congr e₀
   have hE' : IsElemAbelian 3 (E.map (MulAut.congr e₀).toMonoidHom) :=
     CFSG.SectionRank.isElemAbelian_map hE (MulAut.congr e₀).toMonoidHom
   have hcard' : Nat.card (E.map (MulAut.congr e₀).toMonoidHom) = 3 ^ 3 := by
     rw [Subgroup.card_map_of_injective hφi, hEcard]
-  have hnot' : ¬ E.map (MulAut.congr e₀).toMonoidHom ≤ inner (unitaryPSU unitaryFieldData_729 3) := by
+  have hnot' : ¬ E.map (MulAut.congr e₀).toMonoidHom ≤ inner (unitaryPSU RankThree.PartTwo.Sec4.RonanK432.U3Char3.unitaryFieldData_three_three 3) := by
     intro hle
     apply hnot
     intro x hx
-    have hx' : (MulAut.congr e₀).toMonoidHom x ∈ inner (unitaryPSU unitaryFieldData_729 3) :=
+    have hx' : (MulAut.congr e₀).toMonoidHom x ∈ inner (unitaryPSU RankThree.PartTwo.Sec4.RonanK432.U3Char3.unitaryFieldData_three_three 3) :=
       hle (Subgroup.mem_map_of_mem _ hx)
     rw [← hin] at hx'
     obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.1 hx'
     rw [← hφi hyx]
     exact hy
-  have hmap : E.map (MulAut.congr e₀).toMonoidHom ⊓ inner (unitaryPSU unitaryFieldData_729 3) =
+  have hmap : E.map (MulAut.congr e₀).toMonoidHom ⊓ inner (unitaryPSU RankThree.PartTwo.Sec4.RonanK432.U3Char3.unitaryFieldData_three_three 3) =
       (E ⊓ inner S).map (MulAut.congr e₀).toMonoidHom := by
     rw [← hin, Subgroup.map_inf_eq _ _ _ hφi]
-  have hE0' : Nat.card ↥(E.map (MulAut.congr e₀).toMonoidHom ⊓ inner (unitaryPSU unitaryFieldData_729 3)) =
+  have hE0' : Nat.card ↥(E.map (MulAut.congr e₀).toMonoidHom ⊓ inner (unitaryPSU RankThree.PartTwo.Sec4.RonanK432.U3Char3.unitaryFieldData_three_three 3)) =
       3 ^ 2 := by
     rw [hmap, Subgroup.card_map_of_injective hφi, hE0]
   have hK3 : ringChar (GaloisField 3 (2 * 3)) ≠ 2 := by
     rw [ringChar.eq (GaloisField 3 (2 * 3)) 3]
     norm_num
   have h3 : (3 : GaloisField 3 (2 * 3)) = 0 := CharP.cast_eq_zero _ 3
-  have hF2G : SmallF2 (unitaryPSU unitaryFieldData_729 3) (E.map (MulAut.congr e₀).toMonoidHom) :=
-    f2_psu unitaryFieldData_729 hK3 h3 _ hE' hcard' hnot' hE0'
+  have hF2G : SmallF2 (unitaryPSU RankThree.PartTwo.Sec4.RonanK432.U3Char3.unitaryFieldData_three_three 3) (E.map (MulAut.congr e₀).toMonoidHom) :=
+    f2_psu RankThree.PartTwo.Sec4.RonanK432.U3Char3.unitaryFieldData_three_three hK3 h3 _ hE' hcard' hnot' hE0'
   have hF2 : SmallF2 S E := by
     intro W hW hWI hWC
     have hW' : W.map (MulAut.congr e₀).toMonoidHom = ⊥ := by
@@ -96,11 +93,11 @@ theorem smallF12_U3 : ∀ q : TauCeti.PrimePower, q.card = 27 → SmallF12At (.t
       exact W.one_mem
   have hK : KleinFour3 (inner S) := by
     intro g₁ g₂ k hg₁ hg₂ hg1 hg2 hne1 hne2 hne hcomm hk hk3 hkg1 hkg2
-    have hin' : ∀ x ∈ inner S, (MulAut.congr e₀).toMonoidHom x ∈ inner (unitaryPSU unitaryFieldData_729 3) :=
+    have hin' : ∀ x ∈ inner S, (MulAut.congr e₀).toMonoidHom x ∈ inner (unitaryPSU RankThree.PartTwo.Sec4.RonanK432.U3Char3.unitaryFieldData_three_three 3) :=
       fun x hx => by
         rw [← hin]
         exact Subgroup.mem_map_of_mem _ hx
-    have hk' := KDRank3SmallU3Psu.klein_psu unitaryFieldData_729 hK3 h3
+    have hk' := KDRank3SmallU3Psu.klein_psu RankThree.PartTwo.Sec4.RonanK432.U3Char3.unitaryFieldData_three_three hK3 h3
       ((MulAut.congr e₀).toMonoidHom g₁) ((MulAut.congr e₀).toMonoidHom g₂)
       ((MulAut.congr e₀).toMonoidHom k) (hin' g₁ hg₁) (hin' g₂ hg₂)
       (by rw [← map_pow, hg1, map_one]) (by rw [← map_pow, hg2, map_one])

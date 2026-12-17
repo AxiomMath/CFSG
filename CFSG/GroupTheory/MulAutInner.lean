@@ -3,6 +3,8 @@ module
 public import Mathlib.GroupTheory.Subgroup.Centralizer
 import CFSG.GroupTheory.ConjKerCenter
 import CFSG.LocalAnalysis.ComponentInitial.SelfCentralizingCoreAutomorphisms
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -25,7 +27,7 @@ theorem centralizer_map_mulAut_conj_eq_bot {N : Subgroup G} [N.Normal]
     Subgroup.centralizer ((N.map (MulAut.conj : G →* MulAut G) : Subgroup (MulAut G)) :
       Set (MulAut G)) = ⊥ := by
   have hκ : Function.Injective (MulAut.conj : G →* MulAut G) := by
-    rw [← MonoidHom.ker_eq_bot_iff, ker_conj_eq_center, eq_bot_iff, ← hC]
+    rw [← MonoidHom.ker_eq_bot_iff, LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj, eq_bot_iff, ← hC]
     exact Subgroup.center_le_centralizer (N : Set G)
   refine eq_bot_iff.mpr fun β hβ => Subgroup.mem_bot.mpr
     (eq_one_of_forall_mem_apply_eq hC fun n hn => ?_)

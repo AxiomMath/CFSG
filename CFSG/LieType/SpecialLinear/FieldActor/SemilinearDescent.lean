@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -11,11 +12,6 @@ open Matrix
 section Cocycle
 
 variable {F : Type*} [Field F] {n : ℕ}
-
-theorem apply_apply_eq_of_mul_self_eq_one {σ : F ≃+* F} (hσ : σ * σ = 1) (x : F) :
-    σ (σ x) = x := by
-  have h := DFunLike.congr_fun hσ x
-  simpa [pow_two] using h
 
 theorem mul_self_eq_one_of_trans_self_eq_refl {σ : F ≃+* F}
     (h : σ.trans σ = RingEquiv.refl F) : σ * σ = 1 := by
@@ -173,7 +169,7 @@ theorem exists_eq_mul_map_inv_of_mul_map_eq_one {σ : F ≃+* F}
       funext i
       have h1 := RingHom.map_mulVec (σ : F →+* F) (b : Matrix (Fin n) (Fin n) F)
         (fun i => σ (v i)) i
-      simp only [RingEquiv.coe_toRingHom] at h1
+      simp only [RingHom.coe_coe] at h1
       rw [h1]
       congr 2
       funext j

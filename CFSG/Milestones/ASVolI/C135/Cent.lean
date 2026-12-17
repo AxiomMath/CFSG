@@ -5,6 +5,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Milestones.ASVolI.C135.N1
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,7 +15,7 @@ open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin CFSG.Quasithin.A
 open CFSG.Open hiding StatedSL
 open CFSG.Assembly.LowTwoRank
 open CFSG.Quasithin.H13.Ch4 (le_normalizer_c134Q map_eq_one_of_mem_centralizer
-  exists_smul_of_commute mem_normalizer_centralizer_of_mem mem_pCoreOf_iff')
+  exists_smul_of_commute)
 open CFSG.Quasithin.H13.Ch4.C135 (crd crd_mul crd_one crd_injective crd_surjective crd_conj_false
   cnj coe_cnj cnj_one cnj_mul le_normalizer_centerOf msPair_facts slNat slNat_surjective
   slNat_eq_one_iff moduleAct_true_eq dualHom dualHom_dualHom)
@@ -37,7 +38,7 @@ theorem burnsideC135_centralizer_U_le' {R : Subgroup G} (hMS : IsMSPair X R)
   have hXU : X ≤ Subgroup.normalizer (centerOf (c134Q X L) : Set G) :=
     le_normalizer_centerOf (le_normalizer_c134Q hXL)
   have hGY : X ≤ Subgroup.normalizer (Y : Set G) := fun g hg =>
-    mem_normalizer_inf (Subgroup.le_normalizer hg) (mem_normalizer_centralizer_of_mem (hXU hg))
+    mem_normalizer_inf (Subgroup.le_normalizer hg) (mem_normalizer_centralizer_of_mem_normalizer (hXU hg))
   have hLN : (L.subgroupOf X).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hLX]
     exact hXL
@@ -255,7 +256,7 @@ theorem burnsideC135_comm_L_of_triv {Q : Subgroup G} (hα : IsModO2Surj L α)
   have hα1 : α m = 1 := (slNat_eq_one_iff m).mp hs1
   have h2' : m ∈ α.ker := hα1
   rw [hα.2] at h2'
-  exact (mem_pCoreOf_iff' m).mpr h2'
+  exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 m).mpr h2'
 
 end Cent
 

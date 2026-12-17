@@ -94,20 +94,20 @@ section Triality
 
 theorem tWeyl_smul_bE6 : ∀ i : Fin 4, tWeyl • bE6 i = bE6 (tPerm i) := by
   intro i
-  rw [tWeyl, wordProd_smul]
+  rw [tWeyl, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   revert i
   decide +kernel
 
 theorem tWeyl_cube : tWeyl * tWeyl * tWeyl = 1 := by
   refine ext_single fun j => ?_
-  rw [mul_smul, mul_smul, one_smul, tWeyl, wordProd_smul, wordProd_smul, wordProd_smul]
+  rw [mul_smul, mul_smul, one_smul, tWeyl, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   revert j
   decide +kernel
 
 theorem tWeyl_smul_sWord :
     (sWord.map rootOf).map (tWeyl • ·) = sWordT.map rootOf := by
   rw [tWeyl, List.map_map]
-  simp only [Function.comp_def, wordProd_smul]
+  simp only [Function.comp_def, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   decide +kernel
 
 variable (K : Type) [Field K] in
@@ -118,8 +118,8 @@ variable {K : Type} [Field K] [CharP K 2]
 
 theorem tE6Two_conj_uE6Two (i : Fin 4) :
     tE6Two K * uE6Two i * (tE6Two K)⁻¹ = uE6Two (tPerm i) := by
-  have h1 := E6Pilot.canonicalRep_mul_pinnedX_mul_inv_of_charTwo tWeyl (isRoot_bE6 i) (1 : K)
-  have h2 := E6Pilot.canonicalRep_mul_pinnedX_mul_inv_of_charTwo tWeyl (isRoot_neg_bE6 i)
+  have h1 := QuasithinUnique.K1.canonicalRep_conj_charTwo tWeyl (isRoot_bE6 i) (1 : K)
+  have h2 := QuasithinUnique.K1.canonicalRep_conj_charTwo tWeyl (isRoot_neg_bE6 i)
     (1 : K)
   rw [tWeyl_smul_bE6] at h1
   rw [smul_neg, tWeyl_smul_bE6] at h2
@@ -135,8 +135,8 @@ theorem tE6Two_pow_three : tE6Two K ^ 3 = 1 := by
   apply Subtype.ext
   rw [Subgroup.coe_pow, Subgroup.coe_one]
   change canonicalRep (coxeterSystem .E6) K tWeyl ^ 3 = 1
-  rw [pow_succ, pow_two, ← RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo,
-    ← RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo, tWeyl_cube, canonicalRep_one]
+  rw [pow_succ, pow_two, ← KG87B.canonicalRep_mul_two,
+    ← KG87B.canonicalRep_mul_two, tWeyl_cube, canonicalRep_one]
 
 
 theorem tE6Two_mul_sE6Two : tE6Two K * sE6Two K = sE6Two K * tE6Two K := by

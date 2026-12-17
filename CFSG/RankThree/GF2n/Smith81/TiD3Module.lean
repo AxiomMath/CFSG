@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.TiD2Module
 public import CFSG.RankThree.GF2n.Smith81.TiD3Model
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_3
 
 public section
 

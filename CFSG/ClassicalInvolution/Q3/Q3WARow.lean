@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3WAClose
 public import CFSG.ClassicalInvolution.Q3.Q3WADict
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -14,14 +15,14 @@ theorem oddLieType_of_psl_model3 {G : Type} [Group G] [IsSimpleGroup G]
     (hnab : ∃ x y : G, x * y ≠ y * x) {k : ℕ} (hk : 3 ≤ k)
     (hmodel : CFSG.Blueprint.LieModel (G ⧸ Subgroup.center G) StatedLieTag.PSL k 3 1) :
     CFSG.Blueprint.OddLieType G := by
-  have hZ : Subgroup.center G = ⊥ := CoreAssembly.center_eq_bot hnab
+  have hZ : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnab
   let e : G ⧸ Subgroup.center G ≃* G :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
   have hadm : CFSG.Assembly.LowTwoRank.StatedLieAdmissible StatedLieTag.PSL k 3 1 :=
     ⟨Nat.prime_three, le_rfl, by omega, fun h => by have := (Prod.mk.inj h).1; omega,
       fun h => by have := (Prod.mk.inj h).1; omega⟩
   exact ⟨StatedLieTag.PSL, k, 3, 1, Nat.prime_three, by norm_num, hadm,
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hmodel⟩
+    Blueprint.LieModel.of_mulEquiv e hmodel⟩
 
 
 @[expose] def OddThreeFreeInput : Prop :=

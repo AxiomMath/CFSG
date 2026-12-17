@@ -14,7 +14,7 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem s16g_layer_top_of_O2E_eq {Y : Subgroup G} (hYE : F11.O2E Y = Y) :
+public theorem s16g_layer_top_of_O2E_eq {Y : Subgroup G} (hYE : F11.O2E Y = Y) :
     CFSG.Open.rankThreeLayer (⊤ : Subgroup (Bar2 Y)) = ⊤ := by
   have hπ : Function.Surjective (QuotientGroup.mk' (CFSG.pCore 2 ↥Y)) :=
     QuotientGroup.mk'_surjective _

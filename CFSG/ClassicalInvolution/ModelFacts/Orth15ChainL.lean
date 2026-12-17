@@ -17,12 +17,6 @@ namespace ChainL
 variable {F : Type} [Field F]
 
 
-theorem blockMat_three (A : Matrix (Fin 2) (Fin 2) F) :
-    blockMat 3 0 A = !![A 0 0, A 0 1, 0; A 1 0, A 1 1, 0; 0, 0, 1] := by
-  ext a b
-  rw [blockMat_apply]
-  fin_cases a <;> fin_cases b <;> simp
-
 theorem proj_eq_exists {a b : SL(3, F)} (h : proj 3 F a = proj 3 F b) :
     ∃ c : Fˣ, c ^ 3 = 1 ∧
       (b : Matrix (Fin 3) (Fin 3) F) = (c : F) • (a : Matrix (Fin 3) (Fin 3) F) := by
@@ -35,13 +29,6 @@ theorem proj_eq_exists {a b : SL(3, F)} (h : proj 3 F a = proj 3 F b) :
     rw [← Matrix.SpecialLinearGroup.coe_mul, hb]
   rw [this, hcm, Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal, Matrix.mul_smul,
     Matrix.mul_one]
-
-theorem alpha_proj_zero (A : GL (Fin 3) F) (σ : F ≃+* F) (g : SL(3, F)) :
-    (conjAut 3 F A * fieldAut 3 F σ) (proj 3 F g) =
-      proj 3 F (CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation 3 F A
-        (Matrix.SpecialLinearGroup.map σ.toRingHom g)) := by
-  show conjAut 3 F A (fieldAut 3 F σ (proj 3 F g)) = _
-  rw [fieldAut_proj, conjAut_proj]
 
 @[expose] def e01 (t : F) : SL(3, F) :=
   ⟨!![1, t, 0; 0, 1, 0; 0, 0, 1], by simp [Matrix.det_fin_three]⟩
@@ -86,7 +73,7 @@ theorem key0 (A : GL (Fin 3) F) (σ : F ≃+* F)
     ∃ c : Fˣ, c ^ 3 = 1 ∧ (r : Matrix (Fin 3) (Fin 3) F) * (A : Matrix (Fin 3) (Fin 3) F) =
       (c : F) • ((A : Matrix (Fin 3) (Fin 3) F) * (r : Matrix (Fin 3) (Fin 3) F).map σ) := by
   have h := hfix r hr
-  rw [alpha_proj_zero] at h
+  rw [RankThree.PartTwo.Sec15.Liebeck155R1L3T150.std0_apply] at h
   obtain ⟨c, hc, hcm⟩ := proj_eq_exists h
   refine ⟨c, hc, ?_⟩
   have h1 : ((CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation 3 F A
@@ -225,13 +212,6 @@ theorem case0 (h2 : (2 : F) ≠ 0) (A : GL (Fin 3) F) (σ : F ≃+* F)
 
 
 
-theorem alpha_proj_one (A : GL (Fin 3) F) (σ : F ≃+* F) (g : SL(3, F)) :
-    (conjAut 3 F A * fieldAut 3 F σ * dualAut 3 F) (proj 3 F g) =
-      proj 3 F (CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation 3 F A
-        (Matrix.SpecialLinearGroup.map σ.toRingHom (g⁻¹).transpose)) := by
-  show conjAut 3 F A (fieldAut 3 F σ (dualAut 3 F (proj 3 F g))) = _
-  rw [dualAut_proj, fieldAut_proj, conjAut_proj]
-
 theorem coe_inv_transpose_e01 (t : F) :
     (((e01 t)⁻¹ : SL(3, F)).transpose : Matrix (Fin 3) (Fin 3) F) =
       !![1, 0, 0; -t, 1, 0; 0, 0, 1] := by
@@ -261,7 +241,7 @@ theorem key1 (A : GL (Fin 3) F) (σ : F ≃+* F)
       (c : F) • ((A : Matrix (Fin 3) (Fin 3) F) *
         (((r⁻¹ : SL(3, F)).transpose : Matrix (Fin 3) (Fin 3) F)).map σ) := by
   have h := hfix r hr
-  rw [alpha_proj_one] at h
+  rw [RankThree.PartTwo.Sec15.Liebeck155R1L3T150.std1_apply] at h
   obtain ⟨c, hc, hcm⟩ := proj_eq_exists h
   refine ⟨c, hc, ?_⟩
   have h1 : ((CFSG.ComponentClassification.CatalogueBHigherLinearAction.slConjugation 3 F A

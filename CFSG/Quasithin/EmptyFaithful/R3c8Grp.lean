@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SBc2N34
+import CFSG.Mathlib.Algebra.Star.Basic
 
 public section
 
@@ -12,25 +13,6 @@ section Perm
 
 theorem perm3_conj : ∀ τ σ : Equiv.Perm (Fin 3), τ ≠ 1 → τ * τ = 1 → σ ≠ 1 → σ * σ * σ = 1 →
     τ * σ * τ⁻¹ = σ⁻¹ := by decide
-
-theorem perm3_sq_one {τ : Equiv.Perm (Fin 3)} {k : ℕ} (hτ : τ ^ 2 ^ k = 1) : τ * τ = 1 := by
-  have h1 : orderOf τ ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hτ
-  have h2 : orderOf τ ∣ 6 := by
-    have := orderOf_dvd_natCard τ
-    simpa [Nat.card_eq_fintype_card, Fintype.card_perm, Nat.factorial] using this
-  obtain ⟨j, hj, hj'⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  have hj1 : j ≤ 1 := by
-    by_contra hj2
-    have h4 : 4 ∣ 2 ^ j := by
-      have : 2 ^ 2 ∣ 2 ^ j := pow_dvd_pow 2 (by omega)
-      simpa using this
-    have : 4 ∣ 6 := h4.trans (hj' ▸ h2)
-    omega
-  have : orderOf τ ∣ 2 := by
-    rw [hj']
-    interval_cases j <;> simp
-  rw [← sq]
-  exact orderOf_dvd_iff_pow_eq_one.mp this
 
 end Perm
 
@@ -73,7 +55,7 @@ theorem normal_sup_centralizer (L : Subgroup G) :
     sup_le Subgroup.le_normalizer (Subgroup.centralizer_le_normalizer _)
   refine (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mpr fun g hg => ?_
   have h1 : g ∈ Subgroup.normalizer (Subgroup.centralizer (L : Set G) : Set G) :=
-    B2F.le_normalizer_centralizer (le_refl _) hg
+    B6.le_normalizer_centralizer (le_refl _) hg
   exact SBc2.mem_normalizer_sup hg h1
 
 theorem inf_le_pCore_of_s3 {X S L R Yp : Subgroup G}
@@ -113,7 +95,7 @@ theorem inf_le_pCore_of_s3 {X S L R Yp : Subgroup G}
     have hk' : sX ^ 2 ^ k = 1 := by
       apply Subtype.ext
       simpa [sX] using congrArg Subtype.val hk
-    exact perm3_sq_one (by rw [← map_pow, hk', map_one])
+    exact perm3_sq_of_pow (by rw [← map_pow, hk', map_one])
   have hφy3 : φ yX * φ yX * φ yX = 1 := by
     rw [← map_mul, ← map_mul]
     have : yX * yX * yX = 1 := by

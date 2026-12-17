@@ -21,16 +21,6 @@ variable {G : Type*} [Group G]
 
 theorem fittingIn_eq_fittingOf [Finite G] (M : Subgroup G) : fittingIn M = fittingOf M := (rfl)
 
-theorem centralizer_singleton_le_of_isTIWithNormalizer
-    {D : Set G} {L : Subgroup G} (h : IsTIWithNormalizer D L) {y : G} (hy : y ∈ D) :
-    centralizer {y} ≤ L := by
-  intro c hc
-  by_contra hcL
-  refine Set.disjoint_left.1 (h.disjoint_conj_image c hcL) hy ⟨y, hy, ?_⟩
-  have hcy : c * y = y * c := mem_centralizer_singleton_iff.1 hc
-  simp only [MulAut.conj_apply]
-  rw [hcy, mul_inv_cancel_right]
-
 theorem FCH_paired_fitting_saturations_disjoint
     (h₁ : Statements.FNI_type_p_elementary_core_structure.{u}) :
     Statements.FCH_paired_fitting_saturations_disjoint.{u} := by

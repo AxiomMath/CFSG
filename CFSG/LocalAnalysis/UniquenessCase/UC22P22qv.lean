@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsCentModel
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Outer
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K47d
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S9
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -40,29 +41,6 @@ theorem uc22p22q_weak_elem {P P₀ : Subgroup G} (hwc : IsWeaklyClosedIn P₀ P)
   have hxm : g⁻¹ * x * g ∈ CFSG.conjugate P₀ g := ⟨x, hx, by simp⟩
   rwa [h] at hxm
 
-omit [Finite G] in
-theorem uc22p22q_mem_normalizer_centralizer {P₀ : Subgroup G} {n : G}
-    (hn : n ∈ normalizer (P₀ : Set G)) : n ∈ normalizer ((centralizer (P₀ : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ m ∈ normalizer (P₀ : Set G), ∀ c ∈ centralizer (P₀ : Set G),
-      m * c * m⁻¹ ∈ centralizer (P₀ : Set G) := by
-    intro m hm c hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro z hz
-    have hz' : m⁻¹ * z * m ∈ P₀ := by
-      have := (mem_normalizer_iff.1 (inv_mem hm) z).1 hz
-      simpa using this
-    have h1 := hc _ hz'
-    calc z * (m * c * m⁻¹) = m * ((m⁻¹ * z * m) * c) * m⁻¹ := by group
-      _ = m * (c * (m⁻¹ * z * m)) * m⁻¹ := by rw [h1]
-      _ = m * c * m⁻¹ * z := by group
-  rw [mem_normalizer_iff]
-  intro c
-  constructor
-  · exact key n hn c
-  · intro hc
-    have := key n⁻¹ (inv_mem hn) _ hc
-    simpa [mul_assoc] using this
-
 theorem uc22p22q_stronglyClosed_P1 (D : Data G) (hstd : Sigma23Std D) {p : ℕ} {P P₀ : Subgroup G}
     (hH : UC6.Hyp612 D p P P₀) (hwc : IsWeaklyClosedIn P₀ P)
     (hcent : P ≤ centralizer ((P ⊓ UC6.inftyOf (centralizer (P₀ : Set G)) : Subgroup G) : Set G)) :
@@ -81,7 +59,7 @@ theorem uc22p22q_stronglyClosed_P1 (D : Data G) (hstd : Sigma23Std D) {p : ℕ} 
   refine uc22p22q_stronglyClosed_lift hPG hH.le hcen₀ hwe hcen₁ ?_
   intro a ha n hn hnP
   refine ⟨hnP, ?_⟩
-  have h1 := uc22p22q_inftyOf_conj (uc22p22q_mem_normalizer_centralizer (inv_mem hn)) ha.2
+  have h1 := uc22p22q_inftyOf_conj (mem_normalizer_centralizer_of_mem_normalizer (inv_mem hn)) ha.2
   simpa using h1
 
 theorem uc22p22q_inU_of_stronglyClosed (D : Data G) (hstd : Sigma23Std D) {p : ℕ} (hp : p ∈ D.sig)
@@ -98,12 +76,12 @@ theorem uc22p22q_inU_of_stronglyClosed (D : Data G) (hstd : Sigma23Std D) {p : �
   have hXp : IsPGroup p X := hP.isPGroup.to_le hXP
   refine UC6.inU_of_normalizer_le_of_fusion hM (hXP.trans hP.le) ?_ ?_
   · exact (gamma_le_iff 1 p P₁ D.M).1 hΓ X hXP₁
-      (UC6.one_le_pRank_of_ne_bot (D.sig_prime p hp).1 hXp hX)
+      (RankThreeTheoremC.SmallRankE3.n4_one_le_pRank_of_ne_bot (D.sig_prime p hp).1 hXp hX)
   · intro g hg
     have hmem : ∀ x ∈ X, g⁻¹ * x * g ∈ uniqueFourConj g X := fun x hx => by
       rw [UC6.mem_uniqueFourConj_iff]
       simpa [mul_assoc] using hx
-    obtain ⟨k, hkM, hk⟩ := UC6.exists_conj_le_of_isSylowOf hP hg (UC6.isPGroup_uniqueFourConj hXp g)
+    obtain ⟨k, hkM, hk⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hP hg (UC6.isPGroup_uniqueFourConj hXp g)
     have hgkP : ∀ x ∈ X, (g * k)⁻¹ * x * (g * k) ∈ P₁ := by
       intro x hx
       have h1 := hk (g⁻¹ * x * g) (hmem x hx)

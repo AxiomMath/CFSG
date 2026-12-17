@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.A3StructureDefs
 import CFSG.Foundations.KCoreClosure
 public import CFSG.LocalAnalysis.QuasithinUnique.Reduction
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,12 +16,6 @@ open CFSG.Open
 section TwoPow
 
 variable {Ω : Type} [Group Ω]
-
-theorem mem_of_pow_mem_of_odd {K : Subgroup Ω} {x : Ω} {e : ℕ} (hx : x ^ 2 ^ e ∈ K)
-    (ho : Odd (orderOf x)) : x ∈ K := by
-  have hcop : Nat.Coprime (2 ^ e) (orderOf x) :=
-    Nat.Coprime.pow_left e (Nat.coprime_two_left.mpr ho)
-  exact (Subgroup.zpowers_le.mpr hx) (A4.mem_zpowers_pow_of_coprime hcop)
 
 theorem quasithinGenFitting_eq_of_two_pow [Finite Ω] {Y L : Subgroup Ω} (hLY : L ≤ Y)
     (hn : ∀ y ∈ Y, ∀ l ∈ L, y * l * y⁻¹ ∈ L) (hL : CFSG.Open.IsQuasisimple ↥L)
@@ -81,15 +76,6 @@ theorem stronglyQuasithin_of_two_pow [Finite Ω] {Y K : Subgroup Ω} (hKY : K �
     (h2 : ∀ y ∈ Y, ∃ e : ℕ, y ^ 2 ^ e ∈ K) (hK : SQTKTauCeti.StronglyQuasithin ↥K) :
     SQTKTauCeti.StronglyQuasithin ↥Y := fun p hp hp2 =>
   (pRank_top_le_of_two_pow hKY h2 hp hp2).trans (hK p hp hp2)
-
-theorem commute_of_isPGroup_two {S : Type} [Group S] [Finite S] [IsSimpleGroup S]
-    (hS : IsPGroup 2 S) (a b : S) : a * b = b * a := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hc : Nontrivial ↥(Subgroup.center S) := hS.center_nontrivial
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact absurd h ((Subgroup.nontrivial_iff_ne_bot _).1 hc)
-  · have hb : b ∈ Subgroup.center S := by rw [h]; trivial
-    exact (Subgroup.mem_center_iff.1 hb a)
 
 theorem isKGroupCat_of_two_pow [Finite Ω] {Y K : Subgroup Ω}
     (hn : ∀ y ∈ Y, ∀ k ∈ K, y * k * y⁻¹ ∈ K) (h2 : ∀ y ∈ Y, ∃ e : ℕ, y ^ 2 ^ e ∈ K)
@@ -152,20 +138,6 @@ end Surjective
 section Ambient
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem sqtkGroup_mono {P L : Subgroup G} (hS : SQTKGroup ↥P) (hLP : L ≤ P) : SQTKGroup ↥L := by
-  refine ⟨fun p hp hp2 => ?_, (hS.2.subgroup (L.subgroupOf P)).of_mulEquiv
-    (Subgroup.subgroupOfEquivOfLe hLP).symm⟩
-  have h1 : CFSG.Open.pRank p (⊤ : Subgroup ↥L) =
-      CFSG.Open.pRank p (⊤ : Subgroup ↥(L.subgroupOf P)) :=
-    CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.one_lt (Subgroup.subgroupOfEquivOfLe hLP).symm
-  have h2 : CFSG.Open.pRank p (⊤ : Subgroup ↥(L.subgroupOf P)) ≤
-      CFSG.Open.pRank p (⊤ : Subgroup ↥P) :=
-    CFSG.SectionRank.pRank_top_le_of_injective hp.one_lt (L.subgroupOf P).subtype
-      (L.subgroupOf P).subtype_injective
-  have h3 : CFSG.Open.pRank p (⊤ : Subgroup ↥P) ≤ 2 := hS.1 p hp hp2
-  show CFSG.Open.pRank p (⊤ : Subgroup ↥L) ≤ 2
-  omega
 
 theorem sqtkGroup_of_localSQTK (h : QuasithinUnique.LocalSQTK G) {P : Subgroup G}
     (hP : pCoreOf 2 P ≠ ⊥) : SQTKGroup ↥P :=

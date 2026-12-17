@@ -303,12 +303,8 @@ theorem sparseEnd_opSparse (A : Fin 78) :
 
 end Letters
 
-theorem certRoot_neg_simple : ∀ i : Fin Tag.E6.rank,
-    e6Certificate.root (6 + 2 * (i : ℕ)) = -Pi.single i 1 := by
-  decide
-
 theorem twelve_add_lt (i : Fin Tag.E6.rank) : 12 + 2 * (i : ℕ) < 78 := by
-  have := val_lt_six i
+  have := Monster.B.Classical.E6Adjoint.lt_six i
   omega
 
 theorem rootVec_neg_single_lab {R : Type*} [CommRing R] (i : Fin Tag.E6.rank) :
@@ -316,7 +312,7 @@ theorem rootVec_neg_single_lab {R : Type*} [CommRing R] (i : Fin Tag.E6.rank) :
   rw [rootVec_eq_single (isRoot_neg_single Tag.E6 i),
     lab_of_ge (show ¬(12 + 2 * (i : ℕ) < 6) by omega)]
   congr 3
-  rw [show (12 + 2 * (i : ℕ)) - 6 = 6 + 2 * i by omega, certRoot_neg_simple]
+  rw [show (12 + 2 * (i : ℕ)) - 6 = 6 + 2 * i by omega, AGLEmbedding.E6Two.certRoot_neg_simple]
 
 section Operators
 

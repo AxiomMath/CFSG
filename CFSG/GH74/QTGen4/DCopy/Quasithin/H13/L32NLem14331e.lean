@@ -26,10 +26,10 @@ theorem pi_mem_plane_F4 {v : G} (hv : v ∈ V)
     (hv1 : v ∉ fsuV1 T V) :
     D.π v = D.π (g⁻¹ * z * g) ∨ D.π v = D.π (z * b) ∨
       D.π v = D.π (g⁻¹ * z * g) + D.π (z * b) := by
-  have hzU : z ∈ fsuU T V := V_le_U C.z_V_F4
-  have haU : g⁻¹ * z * g ∈ fsuU T V := V_le_U C.a_V_F4
-  have hbU : b ∈ fsuU T V := V_le_U C.b_mem
-  have hzbU : z * b ∈ fsuU T V := V_le_U (V.mul_mem C.z_V_F4 C.b_mem)
+  have hzU : z ∈ fsuU T V := L1447.V_le_U C.z_V_F4
+  have haU : g⁻¹ * z * g ∈ fsuU T V := L1447.V_le_U C.a_V_F4
+  have hbU : b ∈ fsuU T V := L1447.V_le_U C.b_mem
+  have hzbU : z * b ∈ fsuU T V := L1447.V_le_U (V.mul_mem C.z_V_F4 C.b_mem)
   have hz0 : D.π z = 0 := (L128A.HatU.π_eq_zero_iff D hzU).mpr C.z_zU_F4
   have hb : D.π b = D.π (z * b) := by rw [D.π_mul z hzU b hbU, hz0, zero_add]
   have hv1' : v ≠ 1 := fun h => hv1 (h ▸ one_mem _)
@@ -53,13 +53,13 @@ theorem rho_comm_F4 (h14325 : Lemma14325One_F4) (h1222 : Stmt12_2_2_F4) (h12213 
       D.ρ ⟨x, hxN⟩ * D.ρ ⟨t, L14332.l32nH_le_normalizer_fsuU T V htH⟩ := by
   obtain ⟨hxN', -, hρ⟩ := C.rho_eq_of_ne_F4 D h14325 h1222 h12213 h12810 h12813 hx hx1
   set ρt := D.ρ ⟨t, L14332.l32nH_le_normalizer_fsuU T V htH⟩ with hρt
-  have haU : g⁻¹ * z * g ∈ fsuU T V := V_le_U C.a_V_F4
-  have hzbU : z * b ∈ fsuU T V := V_le_U (V.mul_mem C.z_V_F4 C.b_mem)
+  have haU : g⁻¹ * z * g ∈ fsuU T V := L1447.V_le_U C.a_V_F4
+  have hzbU : z * b ∈ fsuU T V := L1447.V_le_U (V.mul_mem C.z_V_F4 C.b_mem)
 
   have hmap : ∀ {v : G}, v ∈ V → v ∉ fsuV1 T V → ρt (D.π v) = D.π (g⁻¹ * z * g) ∨
       ρt (D.π v) = D.π (z * b) ∨ ρt (D.π v) = D.π (g⁻¹ * z * g) + D.π (z * b) := by
     intro v hv hv1
-    rw [hρt, D.ρ_π _ v (V_le_U hv)]
+    rw [hρt, D.ρ_π _ v (L1447.V_le_U hv)]
     refine C.pi_mem_plane_F4 D ((Subgroup.mem_normalizer_iff.mp htV v).mp hv)
       fun h => hv1 ?_
     have := (Subgroup.mem_normalizer_iff.mp ((l32nH T V).inv_mem htH) _).mp h
@@ -124,7 +124,7 @@ theorem false_of_case_ii_F4 (h14325 : Lemma14325One_F4) (h1222 : Stmt12_2_2_F4) 
     rw [L14332.imgHom_apply] at h2
     have h3 := congrArg (fun γ : D.V ≃ₗ[ZMod 2] D.V => γ (D.π (g⁻¹ * z * g))) h2
     simp only at h3
-    rw [D.ρ_π _ _ (V_le_U C.a_V_F4), hya] at h3
+    rw [D.ρ_π _ _ (L1447.V_le_U C.a_V_F4), hya] at h3
     exact C.pi_a_ne_pi_zb_F4 D h1222 h12213 h3.symm
   have hy3' : φ (L14332.imgHom D ⟨y, hyH⟩) ^ 3 = 1 := by
     rw [← map_pow, ← map_pow, show (⟨y, hyH⟩ : ↥(l32nH T V)) ^ 3 = 1 from Subtype.ext hy3,

@@ -136,7 +136,7 @@ theorem mem_span_of_coord_eq_zero {w : H.xsub.Qt} (hw : polar H.xsub.q (H.xsub.c
   have h2 : w ∈ LinearMap.BilinForm.orthogonal (polarBilin H.xsub.q)
       (LinearMap.BilinForm.orthogonal (polarBilin H.xsub.q) ((ZMod 2) ∙ H.xsub.cl e)) := h1
   rwa [LinearMap.BilinForm.orthogonal_orthogonal H.xsub.q_nondegenerate
-    (CFSG.LargeExtraspecial.OrthoF2.isRefl_polarBilin H.xsub.q)] at h2
+    (omegaA2_isRefl H.xsub.q)] at h2
 
 theorem gam_res_mem_omega (hρΩ : H.ρG.range ≤ omegaGroup H.xsub.q H.xsub.q_nondegenerate)
     (n : ↥(nSHat Q₀ Q Zs)) (hnN : (n : G) ∈ H.xsub.N) :

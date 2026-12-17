@@ -13,6 +13,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2FiveExInD4
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineJTwoCert
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineJTwoKind
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineLFourRank
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 

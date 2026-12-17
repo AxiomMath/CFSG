@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCOReduce
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneOForm
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointSchreier
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -41,24 +43,6 @@ theorem mem_normalizer_of_actsProperly {t : G} {E A B : Subgroup G} (h : ActsPro
 
 end Proper
 
-theorem odd_orderOf_of_mem_oddCentralizerCore {X : Type} [Group X] [Finite X] {t y : X}
-    (hy : y ∈ oddCentralizerCore t) : Odd (orderOf y) := by
-  obtain ⟨c, hc, rfl⟩ := hy
-  have h1 := orderOf_dvd_natCard (⟨c, hc⟩ : pPrimeCore 2 (centralizer ({t} : Set X)))
-  rw [Subgroup.orderOf_mk] at h1
-  rw [Subgroup.coe_subtype, Subgroup.orderOf_coe]
-  exact Odd.of_dvd_nat odd_card_pPrimeCore h1
-
-theorem congr_conj {T T' : Type*} [Group T] [Group T'] (Θ : T ≃* T') (y : T) :
-    MulAut.congr Θ (MulAut.conj y) = MulAut.conj (Θ y) := by
-  ext z
-  simp [MulAut.congr_apply]
-
-theorem mul_conj_mul_inv {T : Type*} [Group T] (α : MulAut T) (b : T) :
-    α * MulAut.conj b * α⁻¹ = MulAut.conj (α b) := by
-  ext z
-  simp
-
 section Model
 
 variable {K : Type} [Field K] [Finite K] {d : ℕ}
@@ -80,7 +64,7 @@ theorem orth_odd_propC (hK : ringChar K ≠ 2) {ℓ e : ℕ} (hℓ : ℓ.Prime) 
   rintro ⟨t, ht, Y, -, hYO, hp₁, hp₂⟩
   obtain ⟨e₁, he₁, a₁, ha₁, hne₁⟩ := exists_noncomm_of_actsProperly hp₁
   obtain ⟨e₂, he₂, a₂, ha₂, hne₂⟩ := exists_noncomm_of_actsProperly hp₂
-  have hGF2 : (2 : GaloisField p n) ≠ 0 := two_ne_zero_galoisField hC.p_ne_two
+  have hGF2 : (2 : GaloisField p n) ≠ 0 := ClassicalInvolution.Q3.two_ne_zero_of_ne_two hC.p_ne_two
   obtain ⟨f₂⟩ := hC.iso₂
   have hYr : ∀ {y : X}, y ∈ Y → y * r = r * y := by
     intro y hy
@@ -108,7 +92,7 @@ theorem orth_odd_propC (hK : ringChar K ≠ 2) {ℓ e : ℕ} (hℓ : ℓ.Prime) 
   obtain ⟨B₂, hB₂, hB₂x, hB₂U⟩ := hUx e₂ (hYO he₂)
   have hψ' := socleAction_injective hsimple hnab θ'
   have hψr : socleAction θ' r = oκ _ (sgnPair (Ring.two_ne_zero hK) hw J) := by
-    rw [hθ', socleAction_trans, hrx, congr_conj, hxJ, sgnPair, oκ_linPair_eq_conj _ hJ]
+    rw [hθ', socleAction_trans, hrx, congr_conj_eq, hxJ, sgnPair, oκ_linPair_eq_conj _ hJ]
     rfl
   have hcomm : ∀ {y : X} {B : GL (Fin d) K} (hB : B ∈ matrixIsometries (oQ (diagGL hw))),
       y ∈ Y → socleAction θ' y = oκ _ (linPair B hB) →
@@ -132,10 +116,10 @@ theorem orth_odd_propC (hK : ringChar K ≠ 2) {ℓ e : ℕ} (hℓ : ℓ.Prime) 
     obtain ⟨b, hb, hbe⟩ := hmem
     refine ⟨oTransport S 1 hS b, hT ⟨b, hb, rfl⟩, fun hfix => hay (hψ' ?_)⟩
     have hψa : socleAction θ' a = MulAut.conj (oTransport S 1 hS b) := by
-      rw [hθ', socleAction_trans, ← hbe, congr_conj]
+      rw [hθ', socleAction_trans, ← hbe, congr_conj_eq]
     have h3 : oκ _ (linPair B hB) * MulAut.conj (oTransport S 1 hS b) *
         (oκ _ (linPair B hB))⁻¹ = MulAut.conj (oTransport S 1 hS b) := by
-      rw [mul_conj_mul_inv, hfix]
+      rw [Fischer.mul_conj_mul_inv, hfix]
     rw [map_mul, map_mul, hψa, hyB]
     calc MulAut.conj (oTransport S 1 hS b) * oκ _ (linPair B hB) =
         (oκ _ (linPair B hB) * MulAut.conj (oTransport S 1 hS b) * (oκ _ (linPair B hB))⁻¹) *

@@ -6,6 +6,7 @@ public import Mathlib.Algebra.Module.Submodule.Basic
 public import Mathlib.Algebra.Module.Submodule.LinearMap
 public import Mathlib.Algebra.Ring.GeomSum
 public import Mathlib.Tactic.Abel
+import Mathlib.Algebra.GroupWithZero.Units.Equiv
 
 public section
 

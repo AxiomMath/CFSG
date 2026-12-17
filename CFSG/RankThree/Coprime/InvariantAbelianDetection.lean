@@ -39,6 +39,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -50,14 +51,6 @@ open scoped commutatorElement
 section Detection
 
 variable {P : Type*} [Group P] {A : Type*} [CommGroup A] [MulDistribMulAction A P]
-
-theorem mul_self_eq_one_of_zmod_two [Module (ZMod 2) (Additive A)] (b : A) : b * b = 1 := by
-  have h := ZModModule.char_nsmul_eq_zero 2 (Additive.ofMul b)
-  rw [two_nsmul] at h
-  have h' : Additive.ofMul (b * b) = Additive.ofMul 1 := by
-    rw [ofMul_mul, ofMul_one]
-    exact h
-  exact Additive.ofMul.injective h'
 
 omit [MulDistribMulAction A P] in
 theorem smul_mem_center_of_mem {A : Type*} [Group A] [MulDistribMulAction A P] {z : P}
@@ -103,13 +96,6 @@ theorem inv_mul_smul_sq_eq_one {D : Subgroup P} {a : A} (ha2 : a * a = 1)
   rw [hx, smul_mul', hac] at h2
   calc (x⁻¹ * (a • x)) ^ 2 = x⁻¹ * (a • x * (x⁻¹ * (a • x))) := by rw [sq]; group
     _ = 1 := by rw [h2, inv_mul_cancel]
-
-theorem eq_one_of_sq_of_pow_odd {G : Type*} [Group G] {p : ℕ} (hodd : Odd p) {c : G}
-    (h2 : c ^ 2 = 1) (hp : c ^ p = 1) : c = 1 := by
-  have hcop : Nat.Coprime 2 p := Nat.coprime_two_left.mpr hodd
-  have h := Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left (orderOf_dvd_of_pow_eq_one h2)
-    hcop) (orderOf_dvd_of_pow_eq_one hp)
-  exact orderOf_eq_one_iff.mp h
 
 theorem smul_mem_or_of_minimal [Finite P] {D M L : Subgroup P} (hDn : D.Normal)
     (hDinv : ∀ b : A, ∀ x ∈ D, b • x ∈ D) (hcomm : ∀ x y : P, ⁅x, y⁆ ∈ D)
@@ -170,7 +156,7 @@ theorem exists_invariant_closure_sup [Finite P] {D M : Subgroup P} (hDn : D.Norm
   obtain ⟨L, hLM, hL⟩ := Finite.exists_le_minimal
     (p := fun L : Subgroup P => D < L ∧ L ≤ M ∧ ∀ b : A, ∀ x ∈ L, b • x ∈ L)
     ⟨hDM, le_rfl, hMinv⟩
-  obtain ⟨y, hyL, hyD⟩ := IsConcreteLE.exists_of_lt hL.prop.1
+  obtain ⟨y, hyL, hyD⟩ := exists_mem_notMem_of_lt hL.prop.1
   refine ⟨y, hLM hyL, hyD, fun b => ?_⟩
   have hy : b • y ∈ closure {y} ⊔ D := by
     have hyc : y ∈ closure {y} ⊔ D := mem_sup_left (subset_closure rfl)

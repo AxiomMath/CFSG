@@ -10,6 +10,9 @@ public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Basic.Complex.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -20,14 +23,6 @@ open Equiv Equiv.Perm MulAction
 set_option linter.unusedSectionVars false
 
 variable {Ω : Type*} [Fintype Ω] [DecidableEq Ω]
-
-theorem zmod2_add_self (a : ZMod 2) : a + a = 0 := by
-  revert a; decide
-
-theorem zmod2_neg (a : ZMod 2) : -a = a := by
-  revert a; decide
-
-theorem vec_neg {ι : Type*} (a : ι → ZMod 2) : -a = a := funext fun i => zmod2_neg (a i)
 
 @[expose] def evenVec (Ω : Type*) [Fintype Ω] : AddSubgroup (Ω → ZMod 2) where
   carrier := {x | ∑ i, x i = 0}
@@ -41,7 +36,7 @@ theorem vec_neg {ι : Type*} (a : ι → ZMod 2) : -a = a := funext fun i => zmo
   neg_mem' := by
     intro a ha
     convert ha using 1
-    exact vec_neg a
+    exact Quasithin.H13.VolI.zmod2_neg a
 
 theorem mem_evenVec {x : Ω → ZMod 2} : x ∈ evenVec Ω ↔ ∑ i, x i = 0 := Iff.rfl
 
@@ -54,7 +49,7 @@ theorem mem_evenVec {x : Ω → ZMod 2} : x ∈ evenVec Ω ↔ ∑ i, x i = 0 :=
   neg_mem' := by
     intro a ha
     convert ha using 1
-    exact vec_neg a
+    exact Quasithin.H13.VolI.zmod2_neg a
 
 @[expose] def FixUp (E : Subgroup (Perm Ω)) : AddSubgroup (Ω → ZMod 2) where
   carrier := {x | ∑ i, x i = 0 ∧
@@ -70,7 +65,7 @@ theorem mem_evenVec {x : Ω → ZMod 2} : x ∈ evenVec Ω ↔ ∑ i, x i = 0 :=
       · right; intro i; simp [Pi.add_apply, h1 i, h2 i]; ring
       · left; intro i
         simp only [Pi.add_apply, h1 i, h2 i]
-        have := zmod2_add_self 1
+        have := two_add_self 1
         calc a i + 1 + (b i + 1) = a i + b i + (1 + 1) := by ring
           _ = a i + b i := by rw [this]; simp
   zero_mem' := by
@@ -78,17 +73,9 @@ theorem mem_evenVec {x : Ω → ZMod 2} : x ∈ evenVec Ω ↔ ∑ i, x i = 0 :=
   neg_mem' := by
     intro a ha
     convert ha using 1
-    exact vec_neg a
+    exact Quasithin.H13.VolI.zmod2_neg a
 
 def sgn2 (c : ZMod 2) : ℂˣ := if c = 0 then 1 else -1
-
-theorem neg_one_units_ne : (-1 : ℂˣ) ≠ 1 := by
-  intro h
-  have := congrArg (fun u : ℂˣ => (u : ℂ)) h
-  norm_num at this
-
-theorem zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a; decide
 
 theorem sgn2_add (a b : ZMod 2) : sgn2 (a + b) = sgn2 a * sgn2 b := by
   have h11 : (1 : ZMod 2) + 1 = 0 := by decide
@@ -156,11 +143,11 @@ theorem FixUp.spec {x : Ω → ZMod 2} (hx : x ∈ FixUp E) {g : Perm Ω} (hg : 
     x (g i) = x i + twist E i0 x ⟨g, hg⟩ := by
   rcases hx.2 g hg with h | h
   · have : twist E i0 x ⟨g, hg⟩ = 0 := by
-      rw [twist_apply]; simp only; rw [h i0]; exact zmod2_add_self _
+      rw [twist_apply]; simp only; rw [h i0]; exact two_add_self _
     rw [this, add_zero]; exact h i
   · have : twist E i0 x ⟨g, hg⟩ = 1 := by
       rw [twist_apply]; simp only; rw [h i0]
-      have := zmod2_add_self (x i0)
+      have := two_add_self (x i0)
       calc x i0 + 1 + x i0 = (x i0 + x i0) + 1 := by ring
         _ = 1 := by rw [this, zero_add]
     rw [this]; exact h i
@@ -171,7 +158,7 @@ theorem twist_mul {x : Ω → ZMod 2} (hx : x ∈ FixUp E) (g h : E) :
   have e2 := FixUp.spec (i0 := i0) hx h.2 i0
   have hh : twist E i0 x (g * h) = x ((g : Perm Ω) ((h : Perm Ω) i0)) + x i0 := rfl
   rw [hh, e1, e2]
-  have := zmod2_add_self (x i0)
+  have := two_add_self (x i0)
   calc x i0 + twist E i0 x h + twist E i0 x ⟨g.1, g.2⟩ + x i0
       = (x i0 + x i0) + twist E i0 x h + twist E i0 x g := by ring
     _ = twist E i0 x g + twist E i0 x h := by rw [this]; ring
@@ -275,7 +262,7 @@ theorem card_range_twistFix_le (hE : IsExp2 E) :
   · rintro c ⟨x, rfl⟩ y hy
     have h1 := hy x.1 x.2 i0
     show x.1 ((y : Perm Ω) i0) + x.1 i0 = 0
-    rw [h1]; exact zmod2_add_self _
+    rw [h1]; exact two_add_self _
 
 theorem range_twistFix_trivial {p : Ω} (hp : ∀ g ∈ E, g p = p) :
     Nat.card (twistFix E i0).range = 1 := by

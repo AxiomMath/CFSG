@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4SC
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Wreath
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.WreathB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -11,27 +13,6 @@ namespace CFSG.OddStandard.SmallF3.HarrisU33
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
-
-omit [Finite G] in
-theorem mem_sup_of_normalizes {A C : Subgroup G} (hC : ∀ c ∈ C, ∀ a ∈ A, c * a * c⁻¹ ∈ A)
-    {g : G} (hg : g ∈ A ⊔ C) : ∃ a ∈ A, ∃ c ∈ C, g = a * c := by
-  rw [Subgroup.sup_eq_closure] at hg
-  induction hg using Subgroup.closure_induction with
-  | mem g hg =>
-      rcases hg with hg | hg
-      · exact ⟨g, hg, 1, one_mem _, (mul_one g).symm⟩
-      · exact ⟨1, one_mem _, g, hg, (one_mul g).symm⟩
-  | one => exact ⟨1, one_mem _, 1, one_mem _, (mul_one 1).symm⟩
-  | mul x y _ _ ihx ihy =>
-      obtain ⟨a, ha, c, hc, rfl⟩ := ihx
-      obtain ⟨a', ha', c', hc', rfl⟩ := ihy
-      refine ⟨a * (c * a' * c⁻¹), mul_mem ha (hC c hc a' ha'), c * c', mul_mem hc hc', ?_⟩
-      group
-  | inv x _ ihx =>
-      obtain ⟨a, ha, c, hc, rfl⟩ := ihx
-      refine ⟨c⁻¹ * a⁻¹ * c⁻¹⁻¹, ?_, c⁻¹, inv_mem hc, ?_⟩
-      · exact hC c⁻¹ (inv_mem hc) a⁻¹ (inv_mem ha)
-      · group
 
 namespace Z4Pre
 
@@ -76,7 +57,7 @@ theorem t_conj_B {b : G} (hb : b ∈ baseGrp x₁ x₂) : t * b * t⁻¹ = b := 
 
 theorem tt_conj_B : ∀ c ∈ closure {t, tau}, ∀ b ∈ baseGrp x₁ x₂, c * b * c⁻¹ ∈ baseGrp x₁ x₂ := by
   intro c hc b hb
-  have hc4 := (S4B.mem_closure_pair_of_invol hp.t_mul_self hp.tau_mul_self hp.t_comm_tau).mp hc
+  have hc4 := (mem_closure_pair_of_invol hp.t_mul_self hp.tau_mul_self hp.t_comm_tau).mp hc
   rcases hc4 with h | h | h | h
   · rw [h]; simpa using hb
   · rw [h, hp.t_conj_B hb]; exact hb
@@ -96,8 +77,8 @@ theorem CQ_t : ctxQ t tau x₁ x₂ rho ⊓ centralizer ({t} : Set G) = baseGrp 
       rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
       rcases he with h | h | h
       · rw [h]; exact hqt'
-      · rw [h]; exact (hp.Q_comm q hqQ _ (hp.V_le_Q CFSG.OddStandard.SmallF3.HarrisU33.Ctx4Q.y_mem_V)).symm
-      · rw [h]; exact (hp.Q_comm q hqQ _ (hp.V_le_Q CFSG.OddStandard.SmallF3.HarrisU33.Ctx4Q.z_mem_V)).symm
+      · rw [h]; exact (hp.Q_comm q hqQ _ (hp.V_le_Q FritzII.x1sq_mem)).symm
+      · rw [h]; exact (hp.Q_comm q hqQ _ (hp.V_le_Q FritzII.z3_mem)).symm
     have hqK : q ∈ closure ({t, tau, x₁, x₂} : Set G) := by
       rw [← hp.cent_E]
       refine ⟨hp.Q_le_O hqQ, mem_centralizer_iff.mpr fun e he => ?_⟩
@@ -107,10 +88,10 @@ theorem CQ_t : ctxQ t tau x₁ x₂ rho ⊓ centralizer ({t} : Set G) = baseGrp 
       intro g hg
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
       rcases hg with h | h | h | h
-      · rw [h]; exact mem_sup_right (subset_closure (by simp))
-      · rw [h]; exact mem_sup_right (subset_closure (by simp))
-      · rw [h]; exact mem_sup_left (subset_closure (by simp))
-      · rw [h]; exact mem_sup_left (subset_closure (by simp))
+      · rw [h]; exact Subgroup.mem_sup_right (subset_closure (by simp))
+      · rw [h]; exact Subgroup.mem_sup_right (subset_closure (by simp))
+      · rw [h]; exact Subgroup.mem_sup_left (subset_closure (by simp))
+      · rw [h]; exact Subgroup.mem_sup_left (subset_closure (by simp))
     obtain ⟨b, hb, c, hc, hqbc⟩ :=
       mem_sup_of_normalizes (fun c hc a ha => hp.tt_conj_B c hc a ha) (hK hqK)
     have hcQ : c ∈ ctxQ t tau x₁ x₂ rho := by

@@ -8,6 +8,7 @@ import CFSG.Certificates.Kernel.Fi22LH.Prim
 import CFSG.Certificates.Kernel.Fi22LH.Acc
 import CFSG.F3.ConjBFS
 import CFSG.Sporadic.Th.CertificateChunks
+import CFSG.Init.Prelude
 
 public section
 
@@ -20,7 +21,7 @@ variable {D : LHData}
 
 theorem bfs_tree {fa fb fp fl : Nat → Nat} {N : Nat} (hbfs : bfsOrderOK fa fb fp fl N = true) :
     ∀ k, 0 < k → k < N → fp k < k ∧ ((fl k = 1 ∧ fa (fp k) = k) ∨ (fl k = 2 ∧ fb (fp k) = k)) := by
-  simp only [bfsOrderOK, bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at hbfs
+  simp only [bfsOrderOK, KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at hbfs
   obtain ⟨-, -, hfold⟩ := hbfs
   have hCN : cnt fa fb fp fl N = N := by
     rw [foldUp_eq] at hfold
@@ -190,7 +191,7 @@ theorem orbitOK_gen (hO : OrbOK) (h : LHChecks D) {Q : Nat → Nat} {lb m0 : Nat
   · rw [allIn_iff]
     intro x hx
     rw [beq_iff_eq, orbDec_sets Q (by decide), hB]
-  · refine CFSG.Sporadic.Th.parAll_eq_true_of fun k hk => ?_
+  · refine KC.VecK.parAll_of fun k hk => ?_
     simp only [Bool.and_eq_true, decide_eq_true_eq]
     rw [(orbDec_get Q hk).1, (orbDec_get Q hk).2.1]
     refine ⟨⟨⟨pa_lt hs hk, pb_lt hs hk⟩, ?_⟩, ?_⟩
@@ -209,7 +210,7 @@ theorem orbitOK_gen (hO : OrbOK) (h : LHChecks D) {Q : Nat → Nat} {lb m0 : Nat
         exact ⟨j, hj, ent_be_inj hO h (mem_lt hs hk hj) hx e⟩
       · rintro ⟨j, hj, rfl⟩
         exact ⟨j, hj, rfl⟩
-  · rw [allIn_lo]
+  · rw [PK.mth_allIn_iff]
     intro k hk1 hk2
     obtain ⟨h1, h2⟩ := bfs_tree (fa := fun k => fd (Q k) 7722 16383)
       (fb := fun k => fd (Q k) 7736 16383) (fp := fun k => fd (Q k) 7750 16383)
@@ -219,7 +220,7 @@ theorem orbitOK_gen (hO : OrbOK) (h : LHChecks D) {Q : Nat → Nat} {lb m0 : Nat
     rw [(orbDec_get Q hk2).2.2.1, (orbDec_get Q hk2).2.2.2, (orbDec_get Q hp).1,
       (orbDec_get Q hp).2.1]
     exact ⟨h1, h2⟩
-  · refine CFSG.Sporadic.Th.parAll_eq_true_of fun k hk => ?_
+  · refine KC.VecK.parAll_of fun k hk => ?_
     rw [beq_iff_eq]
     exact keyFind_orb hw hk
 
@@ -240,9 +241,9 @@ theorem c_keyFind (h : LHChecks D) :
     intro k hk e
     have hni := h.notIn
     unfold notInK at hni
-    rw [strictB_eq] at hni
+    rw [KC.C690.gcSB] at hni
     have := allN_iff.1 hni k hk
-    rw [notB_eq, e, beq_true rfl] at this
+    rw [notB_eq, e, beq_t rfl] at this
     exact Bool.false_ne_true this
   unfold keyFind keyTable
   rw [orbDec_size, Std.HashMap.get?_eq_getElem?, B1_eq h,

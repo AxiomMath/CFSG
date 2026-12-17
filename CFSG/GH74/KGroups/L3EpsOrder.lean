@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.KGroups.L3EpsSylow
 public import CFSG.LocalAnalysis.ComponentInitial.LinearModelOuterTwoPart
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -10,32 +13,6 @@ namespace CFSG.GH74.KGroups.L3Eps
 open CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 open scoped MatrixGroups
-
-theorem card_specialLinear_three {F : Type} [Field F] [Finite F] :
-    Nat.card SL(3, F) = Nat.card F ^ 3 * (Nat.card F ^ 2 - 1) * (Nat.card F ^ 3 - 1) := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  have hq : 2 ≤ Fintype.card F := Fintype.one_lt_card
-  rw [Matrix.card_SL_field, Fin.prod_univ_three, Nat.card_eq_fintype_card (α := F)]
-  generalize Fintype.card F = q at hq ⊢
-  apply Nat.div_eq_of_eq_mul_left (by omega)
-  have h1 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (by omega)
-  have h2 : 1 ≤ q ^ 3 := Nat.one_le_pow _ _ (by omega)
-  have h3 : q ≤ q ^ 3 := by nlinarith [pow_pos (show 0 < q by omega) 2]
-  have h4 : q ^ 2 ≤ q ^ 3 := by nlinarith [pow_pos (show 0 < q by omega) 2]
-  simp only [Fin.val_zero, Fin.val_one, Fin.val_two, pow_zero, pow_one]
-  zify [h1, h2, h3, h4, show 1 ≤ q by omega]
-  ring
-
-theorem odd_card_of_pow_three {G : Type*} [Group G] [Finite G] (h : ∀ x : G, x ^ 3 = 1) :
-    Odd (Nat.card G) := by
-  by_contra hodd
-  have h2 : 2 ∣ Nat.card G := even_iff_two_dvd.1 (Nat.not_odd_iff_even.1 hodd)
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  have h3 := orderOf_dvd_of_pow_eq_one (h x)
-  rw [hx] at h3
-  omega
 
 theorem factorization_two_card_sl3 {q : ℕ} (hq : q % 2 = 1) (hq2 : 2 ≤ q) :
     (q ^ 3 * (q ^ 2 - 1) * (q ^ 3 - 1)).factorization 2 =
@@ -67,9 +44,9 @@ theorem factorization_two_card_sl3 {q : ℕ} (hq : q % 2 = 1) (hq2 : 2 ≤ q) :
     have : 8 ≤ q ^ 3 := by nlinarith [Nat.pow_le_pow_left hq2 3]
     omega
   rw [Nat.factorization_mul (mul_ne_zero hne3 hq21) hne31, Nat.factorization_mul hne3 hq21]
-  simp only [Finsupp.add_apply]
+  simp only [add_apply]
   rw [hz3, hq31, Nat.factorization_mul hq1 (by omega)]
-  simp only [Finsupp.add_apply]
+  simp only [add_apply]
   rw [hz]
   ring
 
@@ -81,8 +58,8 @@ theorem factorization_two_card_projectiveSL {F : Type} [Field F] [Finite F]
     have := Finite.one_lt_card (α := F)
     omega
   have hodd : Odd (Nat.card (scalars 3 F)) :=
-    odd_card_of_pow_three (fun x => by
-      have := scalars_pow_three (K := F) x.2
+    QuasithinUnique.Setup.Family.odd_card_of_pow_three (fun x => by
+      have := GLS.IVK.Proofs2.Ivk41R.scalars_pow_three (F := F) x.2
       exact Subtype.ext (by simpa using this))
   have hmul : Nat.card SL(3, F) = Nat.card (projectiveSL 3 F) * Nat.card (scalars 3 F) :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup (scalars 3 F)
@@ -93,7 +70,7 @@ theorem factorization_two_card_projectiveSL {F : Type} [Field F] [Finite F]
   have hN0 : Nat.card (projectiveSL 3 F) ≠ 0 := Nat.card_pos.ne'
   have hZ0 : Nat.card (scalars 3 F) ≠ 0 := Nat.card_pos.ne'
   have h1 := congrArg (fun n => n.factorization 2) hmul
-  simp only [Nat.factorization_mul hN0 hZ0, Finsupp.add_apply, hz, add_zero] at h1
+  simp only [Nat.factorization_mul hN0 hZ0, add_apply, hz, add_zero] at h1
   rw [← h1, card_specialLinear_three]
   exact factorization_two_card_sl3 hF hq2
 
@@ -220,7 +197,7 @@ theorem lin_outer_two_le (hp2 : p ≠ 2) (hX : StatedClassicalModel X .PSL 3 p f
   have hne : 2 * f * Nat.gcd 3 (p ^ f - 1) ≠ 0 := by positivity
   refine (ordProj_two_le_of_dvd hne (lin_outer_dvd hX)).trans (le_of_eq ?_)
   rw [Nat.ordProj_mul 2 (by positivity) hg0, Nat.ordProj_mul 2 two_ne_zero hf0,
-    ordProj_two_eq_one_of_odd hf, ordProj_two_eq_one_of_odd hg, Nat.Prime.factorization_self Nat.prime_two]
+    ordProj_two_of_odd hf, ordProj_two_of_odd hg, Nat.Prime.factorization_self Nat.prime_two]
   simp
 
 end Models

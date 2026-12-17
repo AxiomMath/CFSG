@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.PerfectAutomorphisms
 public import CFSG.Yardstones.Md0ec50421ce4.Definitions
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PerfectAutomorphisms
 
 public section
 
@@ -15,27 +18,6 @@ open CFSG.ComponentClassification.PerfectAutomorphisms
 section Center
 
 variable {X : Type} [Group X]
-
-theorem mulAut_conj_eq_one_iff (g : X) : MulAut.conj g = 1 ↔ g ∈ Subgroup.center X := by
-  rw [Subgroup.mem_center_iff]
-  constructor
-  · intro h y
-    have hy : MulAut.conj g y = y := by rw [h]; rfl
-    rw [MulAut.conj_apply, mul_inv_eq_iff_eq_mul] at hy
-    exact hy.symm
-  · intro h
-    ext y
-    rw [MulAut.conj_apply, MulAut.one_apply, ← h y, mul_inv_cancel_right]
-
-theorem centerQuotientHom_conj_eq_one_iff [Group.IsPerfect X] (g : X) :
-    centerQuotientHom X (MulAut.conj g) = 1 ↔ g ∈ Subgroup.center X := by
-  rw [← mulAut_conj_eq_one_iff]
-  constructor
-  · intro h
-    apply centerQuotientHom_injective X
-    rw [h, map_one]
-  · intro h
-    rw [h, map_one]
 
 theorem center_quotient_center_eq_bot [Group.IsPerfect X]
     [hS : IsSimpleGroup (X ⧸ Subgroup.center X)] :
@@ -56,14 +38,6 @@ theorem center_quotient_center_eq_bot [Group.IsPerfect X]
       rw [← hcomm]
       exact htop
     exact (bot_ne_top : (⊥ : Subgroup (X ⧸ Subgroup.center X)) ≠ ⊤) hbot
-
-theorem conj_injective_of_center_eq_bot {Y : Type} [Group Y]
-    (h : Subgroup.center Y = ⊥) : Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hmem : g ∈ Subgroup.center Y := (mulAut_conj_eq_one_iff g).1 hg
-  rw [h] at hmem
-  exact (Subgroup.mem_bot.1 hmem)
 
 theorem center_quotient_eq_map [Group.IsPerfect X] {O : Subgroup X} [O.Normal]
     (hO : O ≤ Subgroup.center X) :
@@ -113,27 +87,11 @@ section Normalizer
 variable {Ω : Type} [Group Ω] [Finite Ω]
 
 omit [Finite Ω] in
-theorem normalizerMonoidHom_eq_one_iff (K : Subgroup Ω)
-    (g : ↥(Subgroup.normalizer (K : Set Ω))) :
-    K.normalizerMonoidHom g = 1 ↔ (g : Ω) ∈ Subgroup.centralizer (K : Set Ω) := by
-  have h := Subgroup.normalizerMonoidHom_ker (H := K)
-  constructor
-  · intro hg
-    have hm : g ∈ K.normalizerMonoidHom.ker := hg
-    rw [h, Subgroup.mem_subgroupOf] at hm
-    exact hm
-  · intro hg
-    have hm : g ∈ K.normalizerMonoidHom.ker := by
-      rw [h, Subgroup.mem_subgroupOf]
-      exact hg
-    exact hm
-
-omit [Finite Ω] in
 theorem normalizer_action_eq_one_iff {K : Subgroup Ω} [Group.IsPerfect ↥K]
     (g : ↥(Subgroup.normalizer (K : Set Ω))) :
     centerQuotientHom ↥K (K.normalizerMonoidHom g) = 1 ↔
       (g : Ω) ∈ Subgroup.centralizer (K : Set Ω) := by
-  rw [← normalizerMonoidHom_eq_one_iff]
+  rw [← ggL45_rhoK_eq_one_iff]
   constructor
   · intro h
     apply centerQuotientHom_injective ↥K

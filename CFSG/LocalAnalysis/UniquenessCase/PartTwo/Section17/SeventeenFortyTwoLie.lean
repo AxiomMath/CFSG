@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCInspL2Exc
 public import CFSG.Adapters.StatedPSLTwo
 public import CFSG.RankThree.PartOne.S11d.PlaneCases
 public import CFSG.Quasithin.H13.A5S1327j
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -18,15 +20,10 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22.F08
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem calC_ne_top_of_lie {D : Data G} {L : Subgroup G} (hL : L ∈ calC D.M) :
-    L ≠ ⊤ := by
-  intro htop
-  exact uc22p20a_M_ne_top D (top_le_iff.mp (htop ▸ CFSG.Open.IsSubnormal.le hL.1))
-
 private theorem catalog_barInf_of_lie {D : Data G} {L : Subgroup G} (hL : L ∈ calC D.M)
     (hTCB : CFSG.RankThree.PartOne.TauCetiCatalogBridge) :
     CFSG.Blueprint.Catalog (BarInf L) := by
-  have hLtop : L ≠ ⊤ := calC_ne_top_of_lie hL
+  have hLtop : L ≠ ⊤ := UC22.calC_ne_top hL
   have hK : CFSG.Open.IsKGroup ↥L := D.standing.kProper.isKGroup L hLtop
   obtain ⟨hsimple, hnonab⟩ := uc22p20c_barInf_simple (uc22p20e_cComp_of_calC hL)
   have : IsSimpleGroup (BarInf L) := hsimple
@@ -56,7 +53,7 @@ theorem exists_cIsChevOver_of_not_concl17_42 (D : Data G) {V₀ V : Subgroup G}
     rcases eq_or_lt_of_le hm with rfl | hm5
     ·
       have hL2 : LieModel (BarInf L) .PSL 2 2 2 :=
-        CFSG.Quasithin.H13.A5.lieModel_of_alternating_five e
+        OddStandard.Seitz77.lieModel_of_alt e
       exact ⟨2, .PSL, 2, hL2.admissible, hL2⟩
     ·
       have hisoBar : Nonempty (BarO2Z17 L ≃* alternatingGroup (Fin m)) :=
@@ -82,7 +79,7 @@ theorem exists_cIsChevOver_of_not_concl17_42 (D : Data G) {V₀ V : Subgroup G}
           isL2Odd_of_isL2Over17_prime Nat.prime_five hL2
         have hq : CFSG.Open.IsQuasisimple (Bar2 L) := hL.2.2
         have : IsSimpleGroup (Bar2 L) := LieModel.isSimpleGroup_psl_two hodd
-        have hZ : Subgroup.center (Bar2 L) = ⊥ := uc22p21k_center_eq_bot hq
+        have hZ : Subgroup.center (Bar2 L) = ⊥ := GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hq
         obtain ⟨eZ⟩ := uc22p21k_barInf_equiv_of_center_bot hq hZ
         obtain ⟨-, K, hKfield, hKfinite, hKcard, ⟨eK⟩⟩ :=
           LieModel.statedClassicalModel hodd (by decide)

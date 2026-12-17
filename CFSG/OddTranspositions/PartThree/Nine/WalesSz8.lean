@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBender
 public import CFSG.StronglyEmbedded.MatrixGroups.SzModel
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderAutOmega
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderSuzuki
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 
@@ -81,16 +80,12 @@ private theorem eq_gf8Lin_of_map_add (f : GF8 → GF8) (hf : ∀ a b, f (a + b) 
   rw [hf, hf, gf8Lin]
   split_ifs <;> simp only [h0]
 
-private theorem gf8_add_self (a : GF8) : a + a = 0 := by
-  revert a
-  decide
-
 private theorem gf8_eq_of_add_eq_zero {a b : GF8} (h : a + b = 0) : a = b := by
   revert h
   revert a b
   decide
 
-private theorem gf8_exists_pow_five (b : GF8) : ∃ a : GF8, a ^ 5 = b := by
+public theorem gf8_exists_pow_five (b : GF8) : ∃ a : GF8, a ^ 5 = b := by
   revert b
   decide
 
@@ -150,7 +145,7 @@ theorem conj_pow_twentyOne_eq {G : Type*} [Group G] {T U : Subgroup G} {p q : G 
     intro t ht
     have hz : (tf (p t))⁻¹ * t ∈ T := T.mul_mem (T.inv_mem (htfT _)) ht
     have hpz : p ((tf (p t))⁻¹ * t) = 0 := by
-      rw [hp _ (T.inv_mem (htfT _)) _ ht, hpinv _ (htfT _), htfp, gf8_add_self]
+      rw [hp _ (T.inv_mem (htfT _)) _ ht, hpinv _ (htfT _), htfp, KC.G28.gf8_add_self]
     have hzc := hcent _ hz ((hpZ _ hz).mp hpz)
     have hnz : p (n * ((tf (p t))⁻¹ * t) * n⁻¹) = 0 := (hpZ _ (hnT _ hz)).mpr hzc
     have ht' : n * t * n⁻¹ = n * tf (p t) * n⁻¹ * (n * ((tf (p t))⁻¹ * t) * n⁻¹) := by group
@@ -165,7 +160,7 @@ theorem conj_pow_twentyOne_eq {G : Type*} [Group G] {T U : Subgroup G} {p q : G 
   have hal_inj : Function.Injective al := by
     intro a b hab
     apply gf8_eq_of_add_eq_zero
-    have h0 : al (a + b) = 0 := by rw [hal_add, hab, gf8_add_self]
+    have h0 : al (a + b) = 0 := by rw [hal_add, hab, KC.G28.gf8_add_self]
     have h1 := hkey _ (T.mul_mem (htfT a) (htfT b))
     rw [hp _ (htfT a) _ (htfT b), htfp, htfp, h0] at h1
     have h2 := hcent' _ (T.mul_mem (htfT a) (htfT b))

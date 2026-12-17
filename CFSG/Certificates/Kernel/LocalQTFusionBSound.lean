@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKFusio
 import CFSG.Certificates.Kernel.LocalQTFusionSSound
 import CFSG.Certificates.Kernel.LocalQTEnumAProved
 import CFSG.Certificates.Kernel.LocalQTFusionBReg
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.K1.SporadicBaseNative
 
 public section
 
@@ -17,7 +20,7 @@ open CFSG.KC.LQT.BW.Pf CFSG.KC.LQT.BS.Pf CFSG.KC.LQT.RW.Pf CFSG.KC.LQT.RB.Pf CFS
 open CFSG.KC.LQT.BW.App CFSG.KC.LQT.FB.Reg CFSG.KC.LQT.BW.Cl
 open CFSG.QuasithinUnique.K1.SporadicPerm CFSG.QuasithinUnique.Lin2 CFSG.QuasithinUnique.Lin2.RankCert
 open CFSG.QuasithinUnique.Lin2.FusionCert
-open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff beq_iff blt_iff letB_eq)
+open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff)
 
 private theorem head {n w : Nat} (hw : n ≤ 2 ^ w) (_B ta tb : List Nat) (prog _qp : List (Nat × Nat))
     (TF : Nat → Nat) (K m _RS : Nat) (_RT : Nat → Nat)
@@ -45,10 +48,10 @@ private theorem head {n w : Nat} (hw : n ≤ 2 ^ w) (_B ta tb : List Nat) (prog 
     rw [Nat.div_add_mod'] at this
     dsimp only at this
     have h2 : CFSG.KC.Ord.andB (Nat.ble 2 (2 + q)) (Nat.blt (2 + q) (Nat.add (lenA prog) 2)) = true := by
-      rw [andB_eq, Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq, lenA_eq, Nat.add_eq]
+      rw [Misc.E6Std.andB_eq', Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq, lenA_eq, Nat.add_eq]
       constructor <;> omega
-    have := impB_true this h2
-    rw [P.beq_iff, nthP_eq, show Nat.sub (2 + q) 2 = q by rw [Nat.sub_eq]; omega] at this
+    have := PH.impB_true this h2
+    rw [beq_eq_true, PPC.nthP_eq, show Nat.sub (2 + q) 2 = q by rw [Nat.sub_eq]; omega] at this
     exact this
   refine ⟨?_, ?_⟩
   · rw [slpTabsA, foldl_slpStepA_size]
@@ -58,16 +61,16 @@ private theorem head {n w : Nat} (hw : n ≤ 2 ^ w) (_B ta tb : List Nat) (prog 
     apply slpTF_rep prog #[ta.toArray, tb.toArray]
     · intro j hj
       rcases j with _ | _ | j
-      · rw [P.beq_iff.1 hTF0]
+      · rw [beq_eq_true.1 hTF0]
         exact rep_codeK hw hta
-      · rw [P.beq_iff.1 hTF1]
+      · rw [beq_eq_true.1 hTF1]
         exact rep_codeK hw htb
       · simp at hj
-    · exact slpOKK_spec' prog 2 hso
+    · exact PP.slpOKK_spec prog 2 hso
     · intro q hq
       exact hnodes q hq
 
-private theorem core {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (B ta tb : List Nat)
+public theorem core {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (B ta tb : List Nat)
     (prog qp : List (Nat × Nat)) (TF : Nat → Nat) (K m RS : Nat) (RT : Nat → Nat)
     (k fuel dd zi PK CK RP RC : Nat) (PT CT : Nat → Nat) (ZT : Nat) (TS : Nat → Nat)
     (wits : List (List Nat × List Nat × Nat)) (gws : List (List Nat)) (s R : Nat)
@@ -89,8 +92,8 @@ private theorem core {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (B ta tb : List Na
   simp only [allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true] at h
   obtain ⟨hta, htb, hso, hTF0, hTF1, hKm, hRS, hqpb, hqinv, hB, hrows, hBE⟩ := h
   obtain ⟨hTs, hRepT⟩ := head hw B ta tb prog qp TF K m RS RT hta htb hso hTF0 hTF1 hKm hnd
-  have hRa : Rep n w (TF 0) ta.toArray := by rw [P.beq_iff.1 hTF0]; exact rep_codeK hw hta
-  have hRb : Rep n w (TF 1) tb.toArray := by rw [P.beq_iff.1 hTF1]; exact rep_codeK hw htb
+  have hRa : Rep n w (TF 0) ta.toArray := by rw [beq_eq_true.1 hTF0]; exact rep_codeK hw hta
+  have hRb : Rep n w (TF 1) tb.toArray := by rw [beq_eq_true.1 hTF1]; exact rep_codeK hw htb
   unfold FusionCert.FusionCertS
   generalize slpTabsA ta.toArray tb.toArray prog = T at hTs hRepT ⊢
   have hNT : Nat.add (lenA prog) 2 = T.size := by rw [hTs, lenA_eq, Nat.add_eq]
@@ -99,13 +102,13 @@ private theorem core {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (B ta tb : List Na
   have hq1' : ∀ p ∈ qp, p.1 < T.size ∧ p.2 < T.size := by
     intro p hp
     have := hqpb p hp
-    rw [andB_eq, Bool.and_eq_true, P.blt_iff, P.blt_iff] at this
+    rw [Misc.E6Std.andB_eq', Bool.and_eq_true, blt_eq_true, blt_eq_true] at this
     exact this
   rw [allL_eq, List.all_eq_true] at hB
-  have hB' : ∀ b ∈ B, b < n := fun b hb => P.blt_iff.1 (hB b hb)
+  have hB' : ∀ b ∈ B, b < n := fun b hb => blt_eq_true.1 (hB b hb)
   have hqinvT : ∀ p ∈ qp, ∀ x < n, img T[p.2]! (img T[p.1]! x) = x := by
     intro p hp x hx
-    have e : mulW n w (TF p.2) (TF p.1) = oneW n w := P.beq_iff.1 (hqinv p hp)
+    have e : mulW n w (TF p.2) (TF p.1) = oneW n w := beq_eq_true.1 (hqinv p hp)
     have h2 := fr_rep (hRepT p.2 (hq1' p hp).2)
     have h1 := fr_rep (hRepT p.1 (hq1' p hp).1)
     have h3 := (fr_mul h2 h1 x hx).1
@@ -182,10 +185,10 @@ private theorem core {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (B ta tb : List Na
   rw [hcnt] at hRP hRC hZT hfq
   rw [hGl] at hcll hclE
   have hPK' : PK = codeK W E.1.par.reverse := by
-    rw [P.beq_iff, revOn_eq, List.append_nil] at hPK
+    rw [beq_eq_true, revOn_eq, List.append_nil] at hPK
     exact hPK
   have hCK' : CK = codeK W E.1.cl.reverse := by
-    rw [P.beq_iff, revOn_eq, List.append_nil] at hCK
+    rw [beq_eq_true, revOn_eq, List.append_nil] at hCK
     exact hCK
   have hparlt : ∀ x ∈ E.1.par.reverse, x < 2 ^ W := fun x hx =>
     allL_lt hpar x (List.mem_reverse.1 hx)
@@ -254,9 +257,9 @@ private theorem core {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (B ta tb : List Na
   rw [fusQ] at hfq
   simp only [allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true] at hfq
   obtain ⟨hzM, hz0, hzz, hzc, hcov, hwb, hgws⟩ := hfq
-  have hzlt : zi < X.1.size := P.blt_iff.1 hzM
+  have hzlt : zi < X.1.size := blt_eq_true.1 hzM
   have hZrep : Rep n w ZT (idxTab n G qp.length qp.length X.2.1 X.2.2 X.1.size zi) := by
-    rw [P.beq_iff.1 hZT]
+    rw [beq_eq_true.1 hZT]
     exact idx_rep hw hGrep hfP hfC hpar' X.1.size zi hzlt
   have hwI : ∀ j (hj : j < wits.length), getK (witIdx wits) j = wits[j].2.2 := by
     intro j hj
@@ -271,11 +274,11 @@ private theorem core {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (B ta tb : List Na
     intro j hj
     have h1 := allR_true hwb j (by rw [lenA_eq]; exact hj)
     rw [Nat.zero_add, hwI j hj] at h1
-    rw [andB_eq, Bool.and_eq_true] at h1
-    have hc := P.blt_iff.1 h1.1
+    rw [Misc.E6Std.andB_eq', Bool.and_eq_true] at h1
+    have hc := blt_eq_true.1 h1.1
     refine ⟨hc, ?_⟩
     rw [← hTsL _ hc]
-    exact P.beq_iff.1 h1.2
+    exact beq_eq_true.1 h1.2
   have hwM : ∀ j (hj : j < wits.length), wits[j].2.2 < X.1.size := fun j hj => (hwit2 j hj).1
   have hwb' : ∀ c ∈ wits.map (fun wt => wt.2.2), c < X.1.size := by
     intro c hc
@@ -298,7 +301,7 @@ private theorem core {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (B ta tb : List Na
     rw [allL_eq, rangeK_eq', List.all_eq_true, List.all_eq_true]
     refine forall_congr' fun j => imp_congr_right fun hj => ?_
     have hj' := List.mem_range.1 hj
-    rw [hcj j hj', ← (hmT _ (hcjlt j hj') _ hx).1, ← (hmT _ hx _ (hcjlt j hj')).1, P.beq_iff,
+    rw [hcj j hj', ← (hmT _ (hcjlt j hj') _ hx).1, ← (hmT _ hx _ (hcjlt j hj')).1, beq_eq_true,
       beq_iff_eq]
   have hzne : zi ≠ 0 := by
     intro h0
@@ -319,15 +322,15 @@ private theorem core {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (B ta tb : List Na
     · rcases P.orB_iff.1 h with h | h
       · left
         right
-        exact P.beq_iff.1 h
+        exact beq_eq_true.1 h
       · right
-        exact P.beq_iff.1 h
+        exact beq_eq_true.1 h
   have hgwE : ∀ x < qp.length, evalIdxWord (mulIdx qp.length qp.length X.2.1 X.2.2 X.1.size)
       (wits.map fun w => w.2.2) (gws.getD x []) = X.2.2[x]! := by
     intro x hx
     have h1 := hgws
     rw [allL_eq, rangeK_eq', List.all_eq_true] at h1
-    have h2 := P.beq_iff.1 (h1 x (List.mem_range.2 hx))
+    have h2 := beq_eq_true.1 (h1 x (List.mem_range.2 hx))
     rw [hcj x hx, ← h2, getLL_eq, witIdx_eq]
     have hwb'' : ∀ c ∈ wits.map (fun wt => wt.2.2), c < X.1.size := hwb'
     exact ((evalIdx_eq hM hmT (by rw [← witIdx_eq]; rw [witIdx_eq]; exact hwb'') _).1).symm
@@ -395,7 +398,7 @@ private theorem core {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (B ta tb : List Na
       dsimp only at h1
       simp only [allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true] at h1
       obtain ⟨l1, l2, -, hcode⟩ := h1
-      refine ⟨⟨?_, ?_⟩, P.beq_iff.1 hcode⟩
+      refine ⟨⟨?_, ?_⟩, beq_eq_true.1 hcode⟩
       · have := Nat.le_of_ble_eq_true l1
         rw [lenA_eq] at this
         simpa [Nat.mul_eq] using this
@@ -450,11 +453,11 @@ private theorem core {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (B ta tb : List Na
     ne_eq, beq_iff_eq, List.all_eq_true, List.mem_range, Bool.or_eq_true, Bool.not_eq_true']
   refine ⟨⟨⟨⟨⟨⟨hzlt, hzne⟩, ?_⟩, ?_⟩, hcover⟩, ?_⟩, hgwE⟩
   · rw [← (hmT _ hzlt _ hzlt).1]
-    exact P.beq_iff.1 hzz
+    exact beq_eq_true.1 hzz
   · intro x hx
     have h1 := hzc
     rw [allL_eq, rangeK_eq', List.all_eq_true] at h1
-    have h2 := P.beq_iff.1 (h1 x (List.mem_range.2 hx))
+    have h2 := beq_eq_true.1 (h1 x (List.mem_range.2 hx))
     rw [hcj x hx, ← (hmT _ (hcjlt x hx) _ hzlt).1, ← (hmT _ hzlt _ (hcjlt x hx)).1]
     exact h2
   · intro x hx
@@ -468,26 +471,6 @@ end CFSG.KC.LQT.FB.Pf
 namespace CFSG.KC.LQT.FB
 
 open CFSG.QuasithinUnique.K1.SporadicPerm CFSG.QuasithinUnique.Lin2 CFSG.KC.LQT.BT
-
-theorem fusB_sound {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (B ta tb : List Nat)
-    (prog qp : List (Nat × Nat)) (TF : Nat → Nat) (K m RS : Nat) (RT : Nat → Nat)
-    (k fuel dd zi PK CK RP RC : Nat) (PT CT : Nat → Nat) (ZT : Nat) (TS : Nat → Nat)
-    (wits : List (List Nat × List Nat × Nat)) (gws : List (List Nat)) (s R : Nat)
-    (CP : Nat → Nat)
-    (h : fusBH n w W B ta tb prog qp TF K m RS RT k fuel dd zi PK CK RP RC PT CT ZT TS wits gws =
-      true)
-    (hnd : ∀ c < K, nodesT n w prog TF (c * m) m = true)
-    (hcp : ∀ q < (wordsOf wits).length * R, wordCk n w (TF 0) (TF 1) (wordsOf wits) s R CP q = true)
-    (hwit : ∀ j < wits.length, fusBW n w B qp TF ZT TS wits s R CP j = true) :
-    FusionCert.FusionCertS n B ta.toArray tb.toArray prog qp
-      (bfsEnumB n B (qp.map fun p => (slpTabsA ta.toArray tb.toArray prog)[p.1]!)
-        (qp.map fun p => (slpTabsA ta.toArray tb.toArray prog)[p.2]!) fuel).1
-      (bfsEnumB n B (qp.map fun p => (slpTabsA ta.toArray tb.toArray prog)[p.1]!)
-        (qp.map fun p => (slpTabsA ta.toArray tb.toArray prog)[p.2]!) fuel).2.1
-      (bfsEnumB n B (qp.map fun p => (slpTabsA ta.toArray tb.toArray prog)[p.1]!)
-        (qp.map fun p => (slpTabsA ta.toArray tb.toArray prog)[p.2]!) fuel).2.2 k zi wits gws := by
-  exact Pf.core hw W B ta tb prog qp TF K m RS RT k fuel dd zi PK CK RP RC PT CT ZT TS wits gws s R CP
-    h hnd hcp hwit
 
 end CFSG.KC.LQT.FB
 

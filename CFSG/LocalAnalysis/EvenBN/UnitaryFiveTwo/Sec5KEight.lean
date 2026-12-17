@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec5KFour
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec5KSeven
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1PKProper
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,10 +17,6 @@ open Subgroup CFSG.Open CFSG.Fischer CFSG.EvenSmallLie.UnitarySix.YamadaInputs S
 section OddCore
 
 variable {X : Type} [Group X]
-
-theorem pow_odd_of_mul_self {n : X} (hn : n * n = 1) {k : ℕ} (hk : Odd k) : n ^ k = n := by
-  obtain ⟨j, rfl⟩ := hk
-  rw [pow_succ, pow_mul, sq, hn, one_pow, one_mul]
 
 theorem oddCore_quotient_eq_bot (N : Subgroup X) [N.Normal] (hN : Nat.card N = 2)
     (hcen : ∀ n ∈ N, ∀ x : X, n * x = x * n) (hcore : standardComponentOddCore X = ⊥) :
@@ -211,7 +210,7 @@ theorem gomiOnePConclusion_of_input (h1P : GomiLemma1PInput) (h : d.Hyp) (hK : d
   have hCKX : CK ≤ X := inf_le_right
   set Y : Subgroup (CBar a) := (CK.subgroupOf X).map π with hY
   have hKa : ∀ y ∈ d.K, y ∈ zpowers a → y = 1 := fun y hyK hya => by
-    rcases CFSG.LocalAnalysis.SteinbergBK.eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two ha2 hya
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements ha2 hya
       with h1 | h1
     · exact h1
     · exact absurd (h1 ▸ hyK) haK
@@ -222,7 +221,7 @@ theorem gomiOnePConclusion_of_input (h1P : GomiLemma1PInput) (h : d.Hyp) (hK : d
   have ht2 : orderOf tb = 2 := by
     refine orderOf_eq_prime (by rw [htb, ← map_pow, sq, htt, map_one]) fun h1 => ?_
     rw [htb, mk_eq_one_iff] at h1
-    rcases CFSG.LocalAnalysis.SteinbergBK.eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two ha2 h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements ha2 h1
       with h2 | h2
     · exact h.t_ne_one h2
     · apply hfld1
@@ -243,7 +242,7 @@ theorem gomiOnePConclusion_of_input (h1P : GomiLemma1PInput) (h : d.Hyp) (hK : d
     exact ⟨fun ⟨y, hy⟩ => hy ▸ y.2, fun hx => ⟨⟨x, hx⟩, rfl⟩⟩
   have eY : CK ≃* Y := (MonoidHom.ofInjective hf).trans (MulEquiv.subgroupCongr hfrange)
   have hYm : CFSG.Blueprint.LieModel Y .PSp 2 2 2 :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eY (lieModel_CK φ hC hHC)
+    Blueprint.LieModel.of_mulEquiv eY (lieModel_CK φ hC hHC)
   have htCK : ∀ z ∈ CK, d.t * z * d.t⁻¹ ∈ CK := fun z hz => by
     refine mem_inf.2 ⟨(mem_normalizer_iff.1 h.t_mem_normalizer_K z).1 hz.1,
       mem_centralizer_singleton_iff.2 ?_⟩
@@ -298,7 +297,7 @@ theorem gomiOnePConclusion_of_input (h1P : GomiLemma1PInput) (h : d.Hyp) (hK : d
     rw [htb, ← map_mul, ← map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
       QuotientGroup.eq] at hxt
     have hxt' : ((x : G) * d.t)⁻¹ * (d.t * x) ∈ zpowers a := hxt
-    rcases CFSG.LocalAnalysis.SteinbergBK.eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two ha2 hxt'
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements ha2 hxt'
       with h1 | h1
     ·
       have hxtc : (x : G) * d.t = d.t * x := by
@@ -327,11 +326,11 @@ theorem gomiOnePConclusion_of_input (h1P : GomiLemma1PInput) (h : d.Hyp) (hK : d
       rcases hx with hx | hx
       · have e : x = ⟨l, hlX⟩ * ⟨c, hcX⟩ := Subtype.ext hx
         rw [e, map_mul]
-        exact mul_mem (mem_sup_left hlY) (mem_sup_right hcY)
+        exact mul_mem (Subgroup.mem_sup_left hlY) (Subgroup.mem_sup_right hcY)
       · have e : x = ⟨l, hlX⟩ * ⟨c, hcX⟩ * ⟨a, mem_centralizer_singleton_iff.2 rfl⟩ :=
           Subtype.ext hx
         rw [e, map_mul, map_mul, mk_a, mul_one]
-        exact mul_mem (mem_sup_left hlY) (mem_sup_right hcY)
+        exact mul_mem (Subgroup.mem_sup_left hlY) (Subgroup.mem_sup_right hcY)
     ·
       exfalso
       refine h.not_conj_t_eq_mul hK haH ha1 haf hta x ?_

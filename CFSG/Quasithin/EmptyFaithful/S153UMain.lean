@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153UDef
 public import CFSG.Quasithin.EmptyFaithful.S1469Inputs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -133,7 +134,7 @@ theorem relIndex_eq_three {I S Iz : Subgroup G} {K : Fin 1 → Subgroup G}
   have hMem : Iz ∈ maxOver I S := by rw [hmp.uniqueMax]; exact rfl
   have hSIz : S ≤ Iz := hMem.2
   have hSsyl : IsSylowTwoOf (S ⊓ K 0) (K 0) := B6.isSylowTwoOf_inf_normal hmp.isSylow hK0I hIN
-  have hP : pCoreOf 2 (K 0) ≤ S ⊓ K 0 := B6.pCoreOf_two_le_of_isSylowTwoOf hSsyl
+  have hP : pCoreOf 2 (K 0) ≤ S ⊓ K 0 := pCoreOf_le_of_isSylowTwoOf hSsyl
   have hcore : (pCoreOf 2 (K 0)).relIndex (K 0) = 3 := by
     have h1 := Subgroup.relIndex_mul_card (pCoreOf 2 (K 0)) (K 0)
     rw [inf_eq_left.mpr (pCoreOf_le 2 (K 0))] at h1
@@ -212,7 +213,7 @@ theorem relIndex_pCore_eq_two {I S Iz : Subgroup G} (hmp : MinParabolic I S Iz)
   have hle : CFSG.Open.pCore 2 ↥I ≤ S.subgroupOf I := by
     intro x hx
     have : (x : G) ∈ pCoreOf 2 I := Subgroup.mem_map.mpr ⟨x, hx, rfl⟩
-    exact B6.pCoreOf_two_le_of_isSylowTwoOf hmp.isSylow this
+    exact pCoreOf_le_of_isSylowTwoOf hmp.isSylow this
   have hnorm : ¬ (S.subgroupOf I).Normal := fun hN =>
     hmp.not_normal ((Subgroup.normal_subgroupOf_iff_le_normalizer hSI).mp hN)
   have key := relIndex_pCore_eq_two_of_index_three hP hle h3 hnorm
@@ -261,7 +262,7 @@ theorem card_le_of_a3_single (hS3 : InputC61S3) {I S Iz : Subgroup G} {K : Fin 1
   have hQ := relIndex_pCore_eq_two hmp h3
   obtain ⟨-, hcard⟩ := hS3 G I (S ⊔ Subgroup.zpowers ρ) S hsq hchar hmp.isSylow hTp le_sup_left
     hTidx hTI hclaim hQ
-  have hQS : pCoreOf 2 I ≤ S := B6.pCoreOf_two_le_of_isSylowTwoOf hmp.isSylow
+  have hQS : pCoreOf 2 I ≤ S := pCoreOf_le_of_isSylowTwoOf hmp.isSylow
   have h1 := Subgroup.relIndex_mul_card (pCoreOf 2 I) S
   rw [inf_eq_left.mpr hQS, hQ] at h1
   have h16 : Nat.card S ≤ 16 := by omega

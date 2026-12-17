@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64Poi
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64Lagrangian
 public import CFSG.LocalAnalysis.ComponentInitial.BinaryOddQuadraticFiveFullCoset
 public import CFSG.ClassicalGroups.Alternating.Generation
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public noncomputable section
 
@@ -20,28 +24,6 @@ open scoped Pointwise commutatorElement
 section Transport
 
 variable {X : Type*} [Group X]
-
-theorem mem_map_center_subtype_iff {K : Subgroup X} {x : X} :
-    x ∈ (center K).map K.subtype ↔ x ∈ K ∧ ∀ k ∈ K, k * x = x * k := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact ⟨y.2, fun k hk => congrArg Subtype.val (mem_center_iff.1 hy ⟨k, hk⟩)⟩
-  · rintro ⟨hx, hc⟩
-    exact ⟨⟨x, hx⟩, mem_center_iff.2 fun k => Subtype.ext (hc k k.2), rfl⟩
-
-theorem mem_map_upperCentralSeries_two_iff {K : Subgroup X} {x : X} :
-    x ∈ (Subgroup.upperCentralSeries K 2).map K.subtype ↔
-      x ∈ K ∧ ∀ y ∈ K, ∀ k ∈ K, k * ⁅x, y⁆ = ⁅x, y⁆ * k := by
-  constructor
-  · rintro ⟨u, hu, rfl⟩
-    refine ⟨u.2, fun y hy k hk => ?_⟩
-    have h1 := Subgroup.mem_upperCentralSeries_succ_iff.1 hu ⟨y, hy⟩
-    rw [Subgroup.upperCentralSeries_one] at h1
-    exact congrArg Subtype.val (mem_center_iff.1 h1 ⟨k, hk⟩)
-  · rintro ⟨hx, hc⟩
-    refine ⟨⟨x, hx⟩, Subgroup.mem_upperCentralSeries_succ_iff.2 fun y => ?_, rfl⟩
-    rw [Subgroup.upperCentralSeries_one]
-    exact mem_center_iff.2 fun k => Subtype.ext (hc y y.2 k k.2)
 
 end Transport
 
@@ -96,7 +78,7 @@ theorem map_subI_θN₁ :
   refine le_antisymm ?_ (zpowers_le.2 ⟨bv (θN₁ he hb φ hzC hinf hz) ((1 : ZMod 2) • rV, 0),
     ⟨1, rfl⟩, by rw [one_smul]; rfl⟩)
   rintro _ ⟨x, ⟨c, rfl⟩, rfl⟩
-  rcases zmod_two_eq_zero_or_eq_one c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · rw [zero_smul, Prod.mk_zero_zero, bv_zero, map_one]
     exact one_mem _
   · rw [one_smul]
@@ -116,12 +98,12 @@ omit hsup in
 theorem map_subA_θN₁ :
     (subA (θN₁ he hb φ hzC hinf hz)).map (Subgroup.subtype 𝒩₁) = 𝒜₁ := by
   ext x
-  rw [mem_map_subtype_iff]
+  rw [mem_map_subtype_iff_exists_mem]
   constructor
   · rintro ⟨hx, hxA⟩
     exact (mem_subA_θN₁_iff he hb φ hzC hinf hz _).1 hxA
   · intro hx
-    have hxN : x ∈ 𝒩₁ := le_normalizer (mem_sup_left hx)
+    have hxN : x ∈ 𝒩₁ := le_normalizer (Subgroup.mem_sup_left hx)
     exact ⟨hxN, (mem_subA_θN₁_iff he hb φ hzC hinf hz ⟨x, hxN⟩).2 hx⟩
 
 omit he hnd in
@@ -242,9 +224,9 @@ theorem degree64_point_two_group [Finite G] [FiniteDimensional (ZMod 2) V]
   have hν₁ : ∀ (g : G) (h : g ∈ 𝒩₁), ν₁ g = ν ⟨g, h⟩ := fun g h => by
     simp only [hν₁def, h, ↓reduceDIte]
   have hmemD : ∀ {x : G}, x ∈ D.map (Subgroup.subtype 𝒩₁) ↔ ∃ h : x ∈ 𝒩₁, (⟨x, h⟩ : 𝒩₁) ∈ D :=
-    mem_map_subtype_iff
+    mem_map_subtype_iff_exists_mem
   have hmemF : ∀ {x : G}, x ∈ F.map (Subgroup.subtype 𝒩₁) ↔ ∃ h : x ∈ 𝒩₁, (⟨x, h⟩ : 𝒩₁) ∈ F :=
-    mem_map_subtype_iff
+    mem_map_subtype_iff_exists_mem
   have hBF : ℬ₁ ≤ F.map (Subgroup.subtype 𝒩₁) := fun r hr =>
     hmemF.2 ⟨le_normalizer hr, hRF (by rw [mem_subgroupOf]; exact hr)⟩
   have hFD' : F.map (Subgroup.subtype 𝒩₁) ≤ D.map (Subgroup.subtype 𝒩₁) := map_mono hFD
@@ -253,7 +235,7 @@ theorem degree64_point_two_group [Finite G] [FiniteDimensional (ZMod 2) V]
     rw [card_map_of_injective (subtype_injective _), hDc]
   have hcardF : Nat.card (F.map (Subgroup.subtype 𝒩₁)) = 128 := by
     rw [card_map_of_injective (subtype_injective _), hFc]
-  have hAN : ∀ {a : G}, a ∈ 𝒜₁ → a ∈ 𝒩₁ := fun ha => le_normalizer (mem_sup_left ha)
+  have hAN : ∀ {a : G}, a ∈ 𝒜₁ → a ∈ 𝒩₁ := fun ha => le_normalizer (Subgroup.mem_sup_left ha)
   have hIN : zpowers (ptB₁ he hb φ hzC hz) ≤ 𝒩₁ :=
     zpowers_le.2 (ptB₁_mem_normalizer he hb φ hzC hz)
   refine ⟨lam, D.map (Subgroup.subtype 𝒩₁), F.map (Subgroup.subtype 𝒩₁), ν₁, ?_, hFD',
@@ -345,19 +327,19 @@ theorem degree64_point_two_group [Finite G] [FiniteDimensional (ZMod 2) V]
   · have hb₁ : bv θ (rV, 0) ∈ subI θ := ⟨1, by rw [one_smul]⟩
     exact congrArg Subtype.val (mem_center_iff.1 (hIc hb₁) ⟨n, hn⟩)
   · ext x
-    rw [mem_map_center_subtype_iff]
+    rw [Quasithin.SteinbergBQ.mem_map_center_subtype]
     constructor
     · rintro ⟨hxF, hc⟩
       obtain ⟨hxN, hxF'⟩ := hmemF.1 hxF
       have h1 : (⟨x, hxN⟩ : 𝒩₁) ∈ (center F).map F.subtype :=
-        mem_map_center_subtype_iff.2 ⟨hxF', fun k hk => Subtype.ext (hc k (hmemF.2 ⟨k.2, hk⟩))⟩
+        Quasithin.SteinbergBQ.mem_map_center_subtype.2 ⟨hxF', fun k hk => Subtype.ext (hc k (hmemF.2 ⟨k.2, hk⟩))⟩
       rw [hZF] at h1
       exact (mem_subA_θN₁_iff he hb φ hzC hinf hz _).1 h1
     · intro hx
       have h1 : (⟨x, hAN hx⟩ : 𝒩₁) ∈ (center F).map F.subtype := by
         rw [hZF]
         exact (mem_subA_θN₁_iff he hb φ hzC hinf hz _).2 hx
-      obtain ⟨hxF', hc⟩ := mem_map_center_subtype_iff.1 h1
+      obtain ⟨hxF', hc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.1 h1
       refine ⟨hmemF.2 ⟨hAN hx, hxF'⟩, fun k hk => ?_⟩
       obtain ⟨hkN, hkF⟩ := hmemF.1 hk
       exact congrArg Subtype.val (hc ⟨k, hkN⟩ hkF)
@@ -384,19 +366,19 @@ theorem degree64_point_two_group [Finite G] [FiniteDimensional (ZMod 2) V]
   · obtain ⟨h1, h2⟩ := hlam0 hl
     refine ⟨?_, ?_⟩
     · ext x
-      rw [mem_map_center_subtype_iff]
+      rw [Quasithin.SteinbergBQ.mem_map_center_subtype]
       constructor
       · rintro ⟨hxD, hc⟩
         obtain ⟨hxN, hxD'⟩ := hmemD.1 hxD
         have h3 : (⟨x, hxN⟩ : 𝒩₁) ∈ (center D).map D.subtype :=
-          mem_map_center_subtype_iff.2 ⟨hxD', fun k hk => Subtype.ext (hc k (hmemD.2 ⟨k.2, hk⟩))⟩
+          Quasithin.SteinbergBQ.mem_map_center_subtype.2 ⟨hxD', fun k hk => Subtype.ext (hc k (hmemD.2 ⟨k.2, hk⟩))⟩
         rw [h1] at h3
         exact (mem_subA_θN₁_iff he hb φ hzC hinf hz _).1 h3
       · intro hx
         have h3 : (⟨x, hAN hx⟩ : 𝒩₁) ∈ (center D).map D.subtype := by
           rw [h1]
           exact (mem_subA_θN₁_iff he hb φ hzC hinf hz _).2 hx
-        obtain ⟨hxD', hc⟩ := mem_map_center_subtype_iff.1 h3
+        obtain ⟨hxD', hc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.1 h3
         refine ⟨hmemD.2 ⟨hAN hx, hxD'⟩, fun k hk => ?_⟩
         obtain ⟨hkN, hkD⟩ := hmemD.1 hk
         exact congrArg Subtype.val (hc ⟨k, hkN⟩ hkD)
@@ -408,19 +390,19 @@ theorem degree64_point_two_group [Finite G] [FiniteDimensional (ZMod 2) V]
   · obtain ⟨h1, h2, h3⟩ := hlam1 hl
     refine ⟨?_, ?_, fun a ha => ?_⟩
     · ext x
-      rw [mem_map_center_subtype_iff]
+      rw [Quasithin.SteinbergBQ.mem_map_center_subtype]
       constructor
       · rintro ⟨hxD, hc⟩
         obtain ⟨hxN, hxD'⟩ := hmemD.1 hxD
         have h4 : (⟨x, hxN⟩ : 𝒩₁) ∈ (center D).map D.subtype :=
-          mem_map_center_subtype_iff.2 ⟨hxD', fun k hk => Subtype.ext (hc k (hmemD.2 ⟨k.2, hk⟩))⟩
+          Quasithin.SteinbergBQ.mem_map_center_subtype.2 ⟨hxD', fun k hk => Subtype.ext (hc k (hmemD.2 ⟨k.2, hk⟩))⟩
         rw [h1] at h4
         exact (mem_subI_θN₁_iff he hb φ hzC hinf hz _).1 h4
       · intro hx
         have h4 : (⟨x, hIN hx⟩ : 𝒩₁) ∈ (center D).map D.subtype := by
           rw [h1]
           exact (mem_subI_θN₁_iff he hb φ hzC hinf hz _).2 hx
-        obtain ⟨hxD', hc⟩ := mem_map_center_subtype_iff.1 h4
+        obtain ⟨hxD', hc⟩ := Quasithin.SteinbergBQ.mem_map_center_subtype.1 h4
         refine ⟨hmemD.2 ⟨hIN hx, hxD'⟩, fun k hk => ?_⟩
         obtain ⟨hkN, hkD⟩ := hmemD.1 hk
         exact congrArg Subtype.val (hc ⟨k, hkN⟩ hkD)
@@ -430,8 +412,8 @@ theorem degree64_point_two_group [Finite G] [FiniteDimensional (ZMod 2) V]
         _ = ⁅subA θ, D⁆.map (Subgroup.subtype 𝒩₁) := (Subgroup.map_commutator _ _ _).symm
         _ = zpowers (ptB₁ he hb φ hzC hz) := by rw [h2, map_subI_θN₁]
     · have h4 := h3 ((mem_subA_θN₁_iff he hb φ hzC hinf hz ⟨a, hAN ha⟩).2 ha)
-      obtain ⟨haD, hc⟩ := mem_map_upperCentralSeries_two_iff.1 h4
-      refine mem_map_upperCentralSeries_two_iff.2 ⟨hmemD.2 ⟨hAN ha, haD⟩, fun y hy k hk => ?_⟩
+      obtain ⟨haD, hc⟩ := mem_secondCenter_iff.1 h4
+      refine mem_secondCenter_iff.2 ⟨hmemD.2 ⟨hAN ha, haD⟩, fun y hy k hk => ?_⟩
       obtain ⟨hyN, hyD⟩ := hmemD.1 hy
       obtain ⟨hkN, hkD⟩ := hmemD.1 hk
       exact congrArg Subtype.val (hc ⟨y, hyN⟩ hyD ⟨k, hkN⟩ hkD)

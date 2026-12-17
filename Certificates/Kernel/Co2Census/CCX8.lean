@@ -4,6 +4,7 @@ public import Certificates.Kernel.Co2Census.CCXGlue
 public import Certificates.Kernel.Co2Census.CCKX8
 public import CFSG.Sporadic.Co2Smith.CCFacts
 public import CFSG.Sporadic.Co2Smith.FusionC
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -138,7 +139,7 @@ theorem sqrtIn_eq {y : XC 8} {R : ℕ} (hy : repK ((y : Cz) : K) R) :
 
 theorem cnt_eq (g : ℕ) : ((List.range 6144).filter fun k => Nat.beq (X8Gt k) g).length =
     ((Finset.range 6144).filter fun k => X8Gt k = g).card := by
-  rw [length_filter_range]
+  rw [CFSG.len_filter_range]
   apply congrArg Finset.card
   apply Finset.filter_congr
   intro k _

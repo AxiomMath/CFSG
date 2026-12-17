@@ -23,33 +23,6 @@ section Frobenius
 
 variable {k L : Type} [Field k] [Finite k] [Field L] [Algebra k L]
 
-theorem mem_range_algebraMap_of_pow_card_eq {c : L} (hc : c ^ Nat.card k = c) :
-    c ∈ Set.range (algebraMap k L) := by
-  classical
-  have : Fintype k := Fintype.ofFinite k
-  rw [Nat.card_eq_fintype_card] at hc
-  have hq1 : 1 < Fintype.card k := Fintype.one_lt_card
-  have hP0 : (Polynomial.X ^ Fintype.card k - Polynomial.X : Polynomial L) ≠ 0 :=
-    Polynomial.X_pow_sub_X_ne_zero (R := L) hq1
-  have hroot : ∀ x : L, x ^ Fintype.card k = x →
-      x ∈ (Polynomial.X ^ Fintype.card k - Polynomial.X : Polynomial L).roots.toFinset :=
-    fun x hx => by
-      rw [Multiset.mem_toFinset, Polynomial.mem_roots hP0, Polynomial.IsRoot.def,
-        Polynomial.eval_sub, Polynomial.eval_pow, Polynomial.eval_X, hx, sub_self]
-  have hS : Finset.univ.image (algebraMap k L) ⊆
-      (Polynomial.X ^ Fintype.card k - Polynomial.X : Polynomial L).roots.toFinset := fun x hx => by
-    obtain ⟨a, -, rfl⟩ := Finset.mem_image.1 hx
-    exact hroot _ (by rw [← map_pow, FiniteField.pow_card])
-  have hcard : (Polynomial.X ^ Fintype.card k - Polynomial.X : Polynomial L).roots.toFinset.card ≤
-      (Finset.univ.image (algebraMap k L)).card := by
-    rw [Finset.card_image_of_injective _ (algebraMap k L).injective, Finset.card_univ]
-    exact (Multiset.toFinset_card_le _).trans ((Polynomial.card_roots' _).trans
-      (Polynomial.natDegree_X_pow_sub_X (R := L) hq1).le)
-  have hc' := hroot c hc
-  rw [← Finset.eq_of_subset_of_card_le hS hcard] at hc'
-  obtain ⟨a, -, ha⟩ := Finset.mem_image.1 hc'
-  exact ⟨a, ha⟩
-
 theorem frobenius_comp_algebraMap (Fr : L →+* L) (hFr : ∀ c, Fr c = c ^ Nat.card k) :
     Fr.comp (algebraMap k L) = algebraMap k L := by
   have : Fintype k := Fintype.ofFinite k

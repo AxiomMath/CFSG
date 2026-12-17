@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Recognition.St84.Gen.G2qAmalVertexTwoCoord
 
 import CFSG.LocalAnalysis.SectionRank.Ccomm.PGroupBasics
 import CFSG.GH74.GLS.C3.Layer1.Th2HYGrp
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -77,7 +78,7 @@ private theorem G2qLocalData.pCoreOf_right_le_normalizer_left (hH : Hyp111 L1 L2
 private theorem G2qLocalData.pCoreOf_sup (hH : Hyp111 L1 L2 S) (hD : G2qLocalData L1 L2 S f)
     (hf : 1 ≤ f) (h1 : IsL2Quot f (oTwoQuot ↥L1)) :
     pCoreOf 2 L2 ⊔ pCoreOf 2 L1 = S := by
-  have h := CFSG.GH74.GLS.Th2.HY.card_sup_mul_card_inf_of_le_normalizer
+  have h := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes
     (hD.pCoreOf_right_le_normalizer_left hH hf h1)
   rw [inf_comm (pCoreOf 2 L2) (pCoreOf 2 L1), hD.card_inf, hD.card_right, hD.card_left] at h
   have h6 : 2 ^ (5 * f) * 2 ^ (5 * f) = 2 ^ (6 * f) * 2 ^ (4 * f) := by
@@ -145,7 +146,7 @@ theorem G2qLocalData.exists_radCoord_right (hf : 2 ≤ f) (hH : Hyp111 L1 L2 S)
     intro x hx s hs
     have hsS : (s : G) ∈ S := (hmemS s).mpr (mem_utri_iff_eq_unitri.mpr hs)
     rw [← hD.pCoreOf_sup hH hf1 h1] at hsS
-    obtain ⟨b, hb, a, ha, hsba⟩ := (CFSG.GH74.GLS.Th2.HY.mem_sup_iff_mul_of_le_normalizer
+    obtain ⟨b, hb, a, ha, hsba⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux
       (hD.pCoreOf_right_le_normalizer_left hH hf1 h1)).mp hsS
     have hd : a * x * a⁻¹ * x⁻¹ ∈ centerOf (pCoreOf 2 L2) :=
       hD.centerOf_pCoreOf_left_le_right hH h1 h2

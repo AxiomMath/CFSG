@@ -2,6 +2,8 @@ module
 
 public import CFSG.Walter.W67.Interface
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,9 +14,6 @@ open scoped Pointwise
 variable {G : Type*} [Group G]
 
 theorem oddPart_le (Y : Subgroup G) : oddPart Y ≤ Y := Subgroup.map_subtype_le _
-
-theorem orderOf_conj_mul (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
 
 theorem card_oddPart (Y : Subgroup G) :
     Nat.card (oddPart Y) = Nat.card (CFSG.pPrimeCore 2 Y) :=
@@ -42,17 +41,6 @@ theorem conj_mem_oddPart {Y : Subgroup G} {y x : G} (hy : y ∈ Y) (hx : x ∈ o
 theorem odd_orderOf_of_mem_oddPart {Y : Subgroup G} {x : G} (hx : x ∈ oddPart Y) :
     Odd (orderOf x) :=
   Odd.of_dvd_nat (odd_card_oddPart Y) (Subgroup.orderOf_dvd_natCard _ hx)
-
-omit [Finite G] in
-theorem eq_one_of_odd_of_isPGroup {P : Subgroup G} (hP : IsPGroup 2 P) {x : G} (hx : x ∈ P)
-    (hodd : Odd (orderOf x)) : x = 1 := by
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hP) ⟨x, hx⟩
-  rw [Subgroup.orderOf_mk] at hk
-  rw [hk] at hodd
-  rcases Nat.eq_zero_or_pos k with rfl | hk0
-  · rw [pow_zero, orderOf_eq_one_iff] at hk
-    exact hk
-  · exact absurd (Nat.even_pow.mpr ⟨even_two, hk0.ne'⟩) (Nat.not_even_iff_odd.mpr hodd)
 
 theorem isInternalDirectProduct_oddPart {Y P : Subgroup G} (hPY : P ≤ Y) (hP : IsPGroup 2 P)
     (hidx : ¬ 2 ∣ (P.subgroupOf Y).index) (hPc : P ≤ Subgroup.centralizer (Y : Set G)) :
@@ -127,32 +115,8 @@ theorem isInternalDirectProduct_oddPart {Y P : Subgroup G} (hPY : P ≤ Y) (hP :
   ·
     rw [Subgroup.disjoint_def]
     intro x hxP hxO
-    exact eq_one_of_odd_of_isPGroup hP hxP (odd_orderOf_of_mem_oddPart hxO)
+    exact eq_one_of_odd_of_mem hP hxP (odd_orderOf_of_mem_oddPart hxO)
   · exact hPc.trans (Subgroup.centralizer_le (oddPart_le Y))
-
-omit [Finite G] in
-theorem card_eq_card_map_mul_card_inf_ker {N : Type*} [Group N] (f : G →* N) (A : Subgroup G) :
-    Nat.card A = Nat.card (A.map f) * Nat.card (A ⊓ f.ker : Subgroup G) := by
-  have h1 := Subgroup.card_ker_mul_card_range (f.comp A.subtype)
-  have hrange : (f.comp A.subtype).range = A.map f := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  have hker : Nat.card (f.comp A.subtype).ker = Nat.card (A ⊓ f.ker : Subgroup G) := by
-    have hk : (f.comp A.subtype).ker = f.ker.subgroupOf A := by
-      ext x
-      simp [Subgroup.mem_subgroupOf]
-    rw [hk, ← Subgroup.inf_subgroupOf_right, inf_comm,
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv]
-  rw [hrange, hker] at h1
-  rw [← h1, mul_comm]
-
-omit [Finite G] in
-theorem eq_or_eq_of_relIndex_prime {A B C : Subgroup G} (hAB : A ≤ B) (hBC : B ≤ C)
-    (hp : (A.relIndex C).Prime) : B = A ∨ B = C := by
-  have hmul := Subgroup.relIndex_mul_relIndex A B C hAB hBC
-  rw [← hmul] at hp
-  rcases Nat.prime_mul_iff.mp hp with ⟨-, h1⟩ | ⟨-, h1⟩
-  · exact Or.inr (le_antisymm hBC (Subgroup.relIndex_eq_one.mp h1))
-  · exact Or.inl (le_antisymm (Subgroup.relIndex_eq_one.mp h1) hAB)
 
 omit [Finite G] in
 theorem mem_sup_iff_of_le_normalizer {K E : Subgroup G} (hE : E ≤ Subgroup.normalizer (K : Set G))

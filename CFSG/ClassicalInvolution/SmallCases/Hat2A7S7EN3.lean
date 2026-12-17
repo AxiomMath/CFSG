@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7EM02
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -141,9 +143,9 @@ theorem e189_second_alt_core {n : ℕ} (hB : Hat2A7.CITBelow2A7 n) (hY : Nat.car
       exact (h1 _).mp ⟨a, Subgroup.mem_zpowers a, by simp [MulAut.conj_apply]⟩
     rw [hconjz] at h2
     have ha'2 : orderOf (m * a * m⁻¹) = 2 := by
-      rw [orderOf_conj_eq]
+      rw [Monster.GMS.orderOf_conj_aux]
       exact orderOf_eq_prime (by rw [pow_two]; exact ha2) ha1
-    rcases T7A.eq_one_or_eq_of_mem_zpowers ha'2 h2 with h3 | h3
+    rcases eq_one_or_eq_of_mem_zpowers_two ha'2 h2 with h3 | h3
     · exfalso
       exact ha1 (conj_eq_one_iff.mp (conj_eq_one_iff.mp h3))
     · calc v * (m * a * m⁻¹) = (v * (m * a * m⁻¹) * v⁻¹) * v := by group
@@ -156,7 +158,7 @@ theorem e189_second_alt_core {n : ℕ} (hB : Hat2A7.CITBelow2A7 n) (hY : Nat.car
   · exact hR₂.conj m⁻¹
   · exact hcomm.conjSub m⁻¹
   · intro w hw
-    rw [← T7A.conjSub_sup_eq, mem_conjSub_iff, inv_inv] at hw
+    rw [← Sec7.conjSub_sup_eq, mem_conjSub_iff, inv_inv] at hw
     have h1 := hcent _ hw
     rw [← hadef]
     have e1 : m * w * m⁻¹ * (m * a * m⁻¹) = m * (w * a) * m⁻¹ := by group

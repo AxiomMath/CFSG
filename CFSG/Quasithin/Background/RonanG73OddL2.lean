@@ -14,7 +14,6 @@ public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.Certificates.CosetTableShort
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
-public import CFSG.ClassicalGroups
 public import CFSG.Dihedral.FourgroupCycleControl
 public import CFSG.Dihedral.OriginalCentralizerOddCore
 public import CFSG.Fischer.Uniq.CompTau
@@ -56,7 +55,6 @@ public import CFSG.Monster.Existence.Defs
 public import CFSG.Open.MonsterY443Defs
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.F9G2
@@ -85,16 +83,17 @@ public import CFSG.RankThree.PartOne.KC.SymplecticInnerPlaneCore
 public import CFSG.Sporadic.Schreier.M11
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
-public import CFSG.Walter.J1
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.Cent11Base
 public import Certificates.Kernel.J4Count.Fix11
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Adapters.StatedPSLTwoNine
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -148,16 +147,6 @@ theorem statedScalars_subgroupOf_statedSp_eq_bot :
   rw [hu c, map_one] at hc
   exact Subgroup.mem_bot.2 (Subtype.ext hc.symm)
 
-theorem commutator_subgroup_equiv {M : Type*} [Group M] (S : Subgroup M) :
-    Nonempty (↥⁅S, S⁆ ≃* ↥(commutator ↥S)) := by
-  have hTop : (⊤ : Subgroup ↥S).map S.subtype = S := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have hmap : (⁅(⊤ : Subgroup ↥S), (⊤ : Subgroup ↥S)⁆).map S.subtype = ⁅S, S⁆ := by
-    rw [Subgroup.map_commutator, hTop]
-  exact ⟨(MulEquiv.subgroupCongr hmap.symm).trans
-    (Subgroup.equivMapOfInjective (⁅(⊤ : Subgroup ↥S), (⊤ : Subgroup ↥S)⁆) S.subtype
-      (Subgroup.subtype_injective S)).symm⟩
-
 theorem alt6_equiv_commutator_statedSp :
     Nonempty (↥(alternatingGroup (Fin 6)) ≃*
       ↥⁅StatedSp 2 (ZMod 2), StatedSp 2 (ZMod 2)⁆) := by
@@ -181,7 +170,7 @@ theorem clause1_psl2 {L Γ A : Subgroup (GLV V)} {m : ℕ} (h : G93Hyp Γ A L L 
       IsHat ↥L ↥(alternatingGroup (Fin 6)) := by
   have : Fact p.Prime := ⟨hp⟩
   have hperf : Group.IsPerfect ↥L := ⟨h.L_comp.2.2.1⟩
-  have hodd := odd_card_center_of_irr' h.H_irr
+  have hodd := Background.Harris.CaseClassificationAndDescent.odd_card_center_of_irr h.H_irr
   have hm' := hm
   obtain ⟨hadm, K, hK1, hK2, hK, ⟨e0⟩⟩ := hm
   let e : (↥L ⧸ Subgroup.center ↥L) ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) K :=
@@ -198,7 +187,7 @@ theorem clause1_psl2 {L Γ A : Subgroup (GLV V)} {m : ℕ} (h : G93Hyp Γ A L L 
   by_cases hq9 : p ^ f = 9
   ·
     obtain ⟨-, hle3⟩ := h9 hq9
-    obtain ⟨hp3, hf2⟩ := eq_three_of_pow_eq_nine hp hq9
+    obtain ⟨hp3, hf2⟩ := eq_of_pow_eq_nine hp hq9
     subst hp3
     subst hf2
     rw [hker] at hle3
@@ -206,7 +195,7 @@ theorem clause1_psl2 {L Γ A : Subgroup (GLV V)} {m : ℕ} (h : G93Hyp Γ A L L 
       obtain ⟨k, hk⟩ := hodd
       have := Nat.card_pos (α := Subgroup.center ↥L)
       omega
-    obtain ⟨hA6⟩ := CFSG.QuasithinUnique.Vol2Native.alternating_six_of_psl_two_nine hm'
+    obtain ⟨hA6⟩ := StatedAPI.nonempty_mulEquiv_alternating_six_of_psl_two_nine hm'
     rcases hZ with h1 | h3
     · have hZ : Subgroup.center ↥L = ⊥ := Subgroup.eq_bot_of_card_eq _ h1
       obtain ⟨e6⟩ := alt6_equiv_commutator_statedSp

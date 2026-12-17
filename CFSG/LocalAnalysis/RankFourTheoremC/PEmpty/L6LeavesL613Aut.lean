@@ -84,8 +84,8 @@ theorem section_card_dvd_component {p : ℕ} (hp : p.Prime)
     (hpS : p ∣ Nat.card S) (hS : IsSecOf U S) : Nat.card S ∣ Nat.card ↥C₀.1 := by
   have : Fact p.Prime := ⟨hp⟩
   have hcard1 : 1 < Nat.card (ComponentIndex Y) := hcard ▸ hp.one_lt
-  have hsimp : IsSimpleGroup ↥C₀.1 := isSimpleGroup_of_component C₀.2 (hZ C₀)
-  have hCnab := exists_noncomm_of_component C₀.2 (hZ C₀)
+  have hsimp : IsSimpleGroup ↥C₀.1 := RankThreeUC.AGL81C.isSimpleGroup_of_isComponent_center_eq_bot C₀.2 (hZ C₀)
+  have hCnab := RankThreeUC.AGL81C.exists_not_comm_of_isComponent_center_eq_bot C₀.2 (hZ C₀)
   have hc : ∀ a ∈ U, ∀ b ∈ U, a * b * a⁻¹ * b⁻¹ ∈ U ⊓ normalizer (C₀.1 : Set Y) :=
     fun a ha b hb =>
       ⟨U.mul_mem (U.mul_mem (U.mul_mem ha hb) (U.inv_mem ha)) (U.inv_mem hb),

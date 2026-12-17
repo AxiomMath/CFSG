@@ -112,7 +112,7 @@ theorem exists_mem_orderOf_eq_not_isSolvable_inf {Λ : Type} [Group Λ] [Finite 
     (CFSG.CGT.Foote82.barConj_mk_eq_iff T (Subgroup.inclusion hQT (x : Q)) ⟨t, ht⟩).1
       (by simp only [hy, MulAut.one_apply])
   have hle := le_inf_centralizer_sup_pCoreOf hq (by omega) (hQT (x : Q).2) hu h1
-  have hsurj := surjective_mk_inclusion_of_sup
+  have hsurj := Section8.k1471s3_surjective
     (inf_le_right : centralizer ({((x : Q) : Λ)} : Set Λ) ⊓ T ≤ T)
     (le_antisymm hle (sup_le inf_le_right (CFSG.LieType.BorelTits.pCoreOf_le 2 T)))
   have := hsol

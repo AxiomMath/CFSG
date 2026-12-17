@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneJhatIndex
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -66,7 +68,7 @@ theorem comm_mem_C (h : JBase τ lev z ν A D C E Dh) {x y : G}
 
 theorem sq_mem_C (h : JBase τ lev z ν A D C E Dh) {x : G}
     (hx : x ∈ Dh ⊓ centralizer (E : Set G)) : x * x ∈ C :=
-  h.mem_C_of_J (mul_mem hx hx) (by rw [h.wvec_mul (mem_Dh_of_J hx) (mem_Dh_of_J hx), vec_add_self])
+  h.mem_C_of_J (mul_mem hx hx) (by rw [h.wvec_mul (mem_Dh_of_J hx) (mem_Dh_of_J hx), add_self_v])
 
 theorem dν_lev (h : JBase τ lev z ν A D C E Dh) (g : GL (Fin 3) (ZMod 2)) {k : G} (hk : k ∈ C) :
     symThreeDiag (ν (lev g * k * (lev g)⁻¹) : M₃) = (g : M₃) *ᵥ symThreeDiag (ν k : M₃) := by

@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.L34Cov.Syl3Checks
 public import Certificates.Kernel.L34Cov.Lift22212
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -34,8 +35,8 @@ theorem yTab_eq {k : ℕ} (hk : k < 105) :
       List.getD_eq_getElem _ _ hk']
   obtain ⟨e1, c1⟩ := gY.2 k hk
   have e2 := invY.1 k hk
-  rw [map_get (invTab 42) hs, e1] at e2
-  exact ⟨e.trans e1, c1, e2, (andB_iff.1 (allN' kYI k hk)).1⟩
+  rw [CFSG.map_get! (invTab 42) hs, e1] at e2
+  exact ⟨e.trans e1, c1, e2, (SortTree.andB_true_iff.1 (CFSG.KS.allN_spec kYI k hk)).1⟩
 
 theorem notIn_of {x : ℕ} (hx : Cn x)
     (h : allN 64 (fun q => CFSG.KLie.CT.notB (Nat.beq (CertificateChecks.KernelLC.L34PT.T q) x)) =
@@ -45,15 +46,10 @@ theorem notIn_of {x : ℕ} (hx : Cn x)
   rw [CFSG.PSL3Four.Native.allBelow, List.all_eq_true]
   intro k hk
   have hk' : k < 64 := by simpa [pts] using hk
-  have h1 := allN' h k hk'
-  rw [notB_iff] at h1
+  have h1 := CFSG.KS.allN_spec h k hk'
+  rw [U45.notB45] at h1
   rw [pts, pts_get hk', beq_unpack (rT.2.2.1 k hk') hx, h1]
   rfl
-
-theorem notB_false {b : Bool} (h : CFSG.KLie.CT.notB b = false) : b = true := by
-  cases b
-  · exact absurd h (by decide)
-  · rfl
 
 theorem syl3WitOK_k : syl3WitOK = true := by
   unfold syl3WitOK
@@ -65,18 +61,18 @@ theorem syl3WitOK_k : syl3WitOK = true := by
     exact hk
   obtain ⟨yE, yC, iE, iC⟩ := yTab_eq hk'
   rw [Bool.or_eq_true]
-  rcases orB_iff.1 (allN' ch22900s_k k hk') with hn | hw
+  rcases CFSG.Sporadic.Co1.Module.Odd.orB73.1 (CFSG.KS.allN_spec ch22900s_k k hk') with hn | hw
   · left
     unfold r3NotNormalizes r3Conj
     dsimp only
-    obtain ⟨i, hi, hni⟩ := exists_of_notB_allN hn
-    have h64 := notB_false hni
+    obtain ⟨i, hi, hni⟩ := KernelLC.L34Fix.exists_of_notB_allN hn
+    have h64 := KernelLC.L34RC.nf_of hni
     obtain ⟨gE, gC⟩ := rT.2.2.2.2 i hi
     have zC : Cn (zK k) := CFSG.KC.BfsPin.canonK_pcomp (CFSG.KC.BfsPin.canonK_pcomp iC gT5.2) yC
     have hz : conjTab 42 (invTab 42 (wordTab (wReps.getD k []))) (wordTab (wReps.getD k [])) r₃T =
         unpack 42 6 (zK k) := by
-      rw [yE, iE, gT5.1, conjTab, comp_unpack' iC gT5.2,
-        comp_unpack' (CFSG.KC.BfsPin.canonK_pcomp iC gT5.2) yC]
+      rw [yE, iE, gT5.1, conjTab, CFSG.KD.LQT.HO.comp_unp iC gT5.2,
+        CFSG.KD.LQT.HO.comp_unp (CFSG.KC.BfsPin.canonK_pcomp iC gT5.2) yC]
       rfl
     rw [hz, rT.1, anyBelow, List.any_eq_true]
     refine ⟨i, ?_, ?_⟩
@@ -88,20 +84,20 @@ theorem syl3WitOK_k : syl3WitOK = true := by
     obtain ⟨e, he, hwe⟩ := List.any_eq_true.1 hw
     refine List.any_eq_true.2 ⟨e, he, ?_⟩
     unfold witK at hwe
-    obtain ⟨h1, hx⟩ := andB_iff.1 hwe
+    obtain ⟨h1, hx⟩ := SortTree.andB_true_iff.1 hwe
     unfold witX at hx
-    obtain ⟨hc, hx⟩ := andB_iff.1 hx
-    obtain ⟨hxi, hx⟩ := andB_iff.1 hx
-    obtain ⟨hinv, hmem⟩ := andB_iff.1 hx
+    obtain ⟨hc, hx⟩ := SortTree.andB_true_iff.1 hx
+    obtain ⟨hxi, hx⟩ := SortTree.andB_true_iff.1 hx
+    obtain ⟨hinv, hmem⟩ := SortTree.andB_true_iff.1 hx
     obtain ⟨xC, xE⟩ := wK_eq e.2
     have hinv' := Nat.eq_of_beq_eq_true hinv
     have xiE := invTab_eq_of_pcomp xC hxi hinv'
     have hio : invOK3 (wordTab e.2) = true := by
       unfold invOK3
-      rw [xE, xiE, size_unpack, comp_unpack' hxi xC, pcomp_inv_of_pcomp xC hxi hinv', idTab42]
+      rw [xE, xiE, size_unpack, CFSG.KD.LQT.HO.comp_unp hxi xC, pcomp_inv_of_pcomp xC hxi hinv', idTab42]
       simp
-    rw [hio, xE, yE, xiE, gT5.1, comp_unpack' xC gT5.2, comp_unpack' gT5.2 xC,
-      Nat.eq_of_beq_eq_true hc, comp_unpack' hxi yC, found_of hmem, beq_self_eq_true,
+    rw [hio, xE, yE, xiE, gT5.1, CFSG.KD.LQT.HO.comp_unp xC gT5.2, CFSG.KD.LQT.HO.comp_unp gT5.2 xC,
+      Nat.eq_of_beq_eq_true hc, CFSG.KD.LQT.HO.comp_unp hxi yC, found_of hmem, beq_self_eq_true,
       Nat.eq_of_beq_eq_true h1, beq_self_eq_true]
     rfl
 

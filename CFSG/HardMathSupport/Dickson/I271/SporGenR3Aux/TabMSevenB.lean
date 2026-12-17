@@ -2,6 +2,11 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenLocal
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.TwoBLocalBound
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LieType.Chevalley.C2E6NativeF4Building
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -53,7 +58,7 @@ theorem card_centralizer_le_of_cover {Y R : Type*} [Group Y] [Finite Y] [Group R
     (hZ2 : Nat.card Z = 2) (φ : Y' ⧸ Z.subgroupOf Y' ≃* R) {N : ℕ}
     (hR : ∀ s : R, orderOf s = 7 → Nat.card (centralizer ({s} : Set R)) ≤ N)
     {y : Y} (hy : orderOf y = 7) : Nat.card (centralizer ({y} : Set Y)) ≤ 4 * N := by
-  have hyY' : y ∈ Y' := mem_of_index_two_of_odd hY' (by rw [hy]; decide)
+  have hyY' : y ∈ Y' := mem_of_odd_of_index_two hY' (by rw [hy]; decide)
   have : Finite R := Finite.of_equiv _ φ.toEquiv
   set y' : Y' := ⟨y, hyY'⟩ with hy'
   have hZcard : Nat.card (Z.subgroupOf Y') = 2 := by
@@ -103,7 +108,7 @@ theorem card_centralizer_seven_le_Rgrp :
     · exact ⟨rep7A, by simp, h⟩
     · exact ⟨rep7B, by simp, h⟩
   · intro a b hab ha
-    rwa [← CFSG.Monster.Existence.natCard_centralizer_eq_of_isConj hab]
+    rwa [← natCard_centralizer_eq_of_isConj hab]
   · intro a b hab ha
     rwa [← centralizer_eq_of_zpowers_eq hab]
   · rintro r (rfl | rfl)
@@ -126,7 +131,7 @@ theorem card_centralizer_seven_le_B
   have hα : BabyInv 0 alphaB :=
     babyInv_zero_of_rank_1860 (orderOf_eq_prime P.alpha_sq P.alpha_ne) P.alpha_rank
   have hxS : orderOf xSeven = 7 := orderOf_eq_prime P.x_pow P.x_ne
-  rw [CFSG.Monster.Existence.natCard_centralizer_eq_of_isConj (bSeven_isConj hx hxS)]
+  rw [natCard_centralizer_eq_of_isConj (bSeven_isConj hx hxS)]
   have hle := centralizer_xSeven_le
   obtain ⟨ψ⟩ := nonempty_centralizer_mulEquiv_Eam CFSG.Monster.Existence.babyTableIII hα
   have : Finite ↥CFSG.Monster.B.TwoA.Amalgam.Eam := Finite.of_equiv _ ψ.toEquiv

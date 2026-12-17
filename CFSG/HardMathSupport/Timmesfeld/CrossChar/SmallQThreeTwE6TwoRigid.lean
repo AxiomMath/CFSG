@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeTwE6TwoInvert
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeTwE6TwoModel
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeTorality
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
 
 public section
 
@@ -35,7 +37,7 @@ private theorem ringAut_eq_one_or_eq_of_card_four {K : Type} [Field K] [Finite K
     rwa [hcard] at this
   exact eq_one_or_eq_of_sq_eq_one Nat.prime_two hK2 hσ1 hσ2 hδ2
 
-private theorem mem_inner_of_coprime_of_exponent_three {A : Type*} [Group A] {N H : Subgroup A}
+public theorem mem_inner_of_coprime_of_exponent_three {A : Type*} [Group A] {N H : Subgroup A}
     [N.Normal] (h3 : ∀ a : ↥H ⧸ N.subgroupOf H, a ^ 3 = 1) {α : A} (hαH : α ∈ H)
     (hα3 : Nat.Coprime 3 (orderOf α)) : α ∈ N := by
   set a : ↥H ⧸ N.subgroupOf H := QuotientGroup.mk ⟨α, hαH⟩ with ha
@@ -131,7 +133,7 @@ theorem false_of_fixes_inner_torus_fieldAut
   set Fr := iterateFrobenius (AlgebraicClosure K) 2 1 with hFr
   have hcomp : Fr.comp ι = ι.comp σ.toRingHom := RingHom.ext fun c => by
     simp only [RingHom.comp_apply, hFr, iterateFrobenius_two_one, RingEquiv.toRingHom_eq_coe,
-      RingEquiv.coe_toRingHom, hσ, map_pow]
+      RingHom.coe_coe, hσ, map_pow]
   obtain ⟨Fs, hFs⟩ : ∃ F : ModGL TwistTag.E6.tag (AlgebraicClosure K) →*
       ModGL TwistTag.E6.tag (AlgebraicClosure K), F = Units.map (entrywiseHom Fr) := ⟨_, rfl⟩
   have hFd : ∀ x : Fin TwistTag.E6.tag.rank → ZMod 3,
@@ -150,8 +152,8 @@ theorem false_of_fixes_inner_torus_fieldAut
       ((graphFixedRootGroup_le TwistTag.E6 K σ.toRingHom).trans
         (twistedFixedGroup_le_adjointGroup TwistTag.E6 K σ.toRingHom) g.2)
   have hιb : baseChangeGL ι b ∈ adjointGroup TwistTag.E6.tag (AlgebraicClosure K) := by
-    rw [hb, baseChangeGL_rootDiagUnit]
-    exact torusGroup_le_adjointGroup' (rootDiagUnit_mem_torusGroup _)
+    rw [hb, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
+    exact LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup _)
   set A : ModGL TwistTag.E6.tag (AlgebraicClosure K) :=
     baseChangeGL ι ((g : ModGL TwistTag.E6.tag K) * b) with hA
   have hAG : A ∈ adjointGroup TwistTag.E6.tag (AlgebraicClosure K) := by
@@ -187,7 +189,7 @@ theorem false_of_fixes_inner_torus_fieldAut
 theorem twE6TwoRigid_holds :
     TwE6TwoRigid := by
   intro K _ _ hK σ hσ Fr hFr g0 hg0C hg0 ω hω y hy t ht α hα3 hfix
-  have hchar : CharP K 2 := charP_two_of_card_four hK
+  have hchar : CharP K 2 := FieldFourCover.charP_two_of_card hK
   have hFr' : Fr = iterateFrobenius (AlgebraicClosure K) 2 1 :=
     RingHom.ext fun c => by rw [hFr, iterateFrobenius_two_one]
   subst hFr'

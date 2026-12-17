@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.DW2AAlpha
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

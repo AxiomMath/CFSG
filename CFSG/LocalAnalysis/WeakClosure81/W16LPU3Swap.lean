@@ -86,7 +86,7 @@ theorem w16l_swap_of_centralizes_Sig01 (hs : 2 ≤ s) {Q : Type} [Group Q]
     (hX : X' ≤ Subgroup.centralizer (((Sig01 h).map π : Subgroup Q) : Set Q))
     (hnc : ¬ X' ≤ Subgroup.center Q) :
     ∃ x ∈ X', ∃ k : Q, k⁻¹ * x * k ∈ (Sig01 h).map π ⊔ X' ∧ k⁻¹ * x * k ∉ X' := by
-  obtain ⟨x', hx'X, hx'c⟩ := IsConcreteLE.not_le_iff_exists.mp hnc
+  obtain ⟨x', hx'X, hx'c⟩ := not_le_iff_exists_mem_notMem.mp hnc
   obtain ⟨xt, hxt'⟩ := hsurj x'
   rw [← hxt'] at hx'X hx'c
   have hcomm : ∀ σ ∈ Sig01 h, xt * σ = σ * xt := by

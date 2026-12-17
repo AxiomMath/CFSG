@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage4.HexCG2
 public import CFSG.GH74.GLS.Stage4.HexCSt3
 public import CFSG.GH74.GLS.Stage4.HexCAsm3
 public import CFSG.GH74.GLS.Stage4.HexCNondeg2
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -32,8 +33,8 @@ theorem g2_coords_p3 {G : Type} [Group G] [Finite G] [IsSimpleGroup G] {H : Subg
   have h3z : (3 : E.F) = 0 := by
     have := cast_prime_eq_zero D (hP.2 4 (by norm_num) (by norm_num)).2
     exact_mod_cast this
-  have h2 : (2 : E.F) ≠ 0 := two_ne_zero_of_odd_card (by rw [hcard]; exact hqodd)
-  obtain ⟨u, hu, hu2⟩ := exists_u_ne (F := E.F) (by rw [hcard]; exact h5)
+  have h2 : (2 : E.F) ≠ 0 := nb_two_ne_zero_of_odd_card (by rw [hcard]; exact hqodd)
+  obtain ⟨u, hu, hu2⟩ := exists_sq_ne_one (F := E.F) (by rw [hcard]; exact h5)
   obtain ⟨μ, hμ⟩ := exists_mu R hC D
   obtain ⟨a2, a4, L, hcd⟩ := exists_commData R D
   obtain ⟨A2, A4, g3, had⟩ := exists_actData R D

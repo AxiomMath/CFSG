@@ -2,7 +2,27 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicOne
 public import CFSG.Sporadic.SmallOddCore.J2
-public import Certificates.Certificate13509
+import Certificates.Kernel.GFR3.J2Facts
+public import CFSG.HardMathSupport.Solomon.Coordinator.GFR3Core
+public meta import CFSG.HardMathSupport.Solomon.Coordinator.GFR3Core
+public import CFSG.HardMathSupport.Solomon.Coordinator.GFR3J2Inputs
+public meta import CFSG.HardMathSupport.Solomon.Coordinator.GFR3J2Inputs
+public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Core
+public meta import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Core
+public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
+public meta import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
+public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
+public meta import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
+public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
+public meta import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
+public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
+public meta import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
+public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
+public meta import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
+public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+public meta import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+public import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
+public meta import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
 
 public section
 
@@ -82,7 +102,7 @@ end Outer
 theorem balance_J2_three :
     IsLocallyBalancedAbs 3 2 NativeSporadic.J2 := by
   refine IsLocallyBalancedAbs.of_mulEquiv j2PermEquiv ?_
-  have h := Certificates.certificate13509
+  have h := CertificateChecks.KernelGFR3.J2.j2_ok
   simp only [j2ThreeCheck, Bool.and_eq_true, Bool.not_eq_true', beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, hvA⟩, hvB⟩, hsz⟩, hcent⟩, hord⟩, hne⟩, hclass⟩ := h
   have hA := rep_of_validA hvA
@@ -108,7 +128,7 @@ theorem balance_J2_three :
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.J2.isSimpleGroup_J2 j2PermEquiv.symm
   have hcen : Subgroup.center ↥j2P = ⊥ := by
     obtain ⟨x, y, -, -, hxy, -⟩ := hnc
-    exact center_eq_bot_of_isSimpleGroup ⟨x, y, hxy⟩
+    exact b3Lie_center_eq_bot ⟨x, y, hxy⟩
   have hzo' : orderOf (⟨z, hz⟩ : ↥j2P) = 3 := by
     rw [← Subgroup.orderOf_coe]
     exact hzo

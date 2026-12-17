@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S11Count
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S11Plane
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S11Setup
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -13,18 +15,6 @@ open Subgroup Wreath
 set_option linter.unusedSectionVars false
 
 section Aux
-
-theorem s11_card_centralizer_equiv {A B : Type*} [Group A] [Group B] (φ : A ≃* B) (a : A) :
-    Nat.card (centralizer ({φ a} : Set B)) = Nat.card (centralizer ({a} : Set A)) := by
-  refine Nat.card_congr
-    { toFun := fun k => ⟨φ.symm k, by
-        rw [mem_centralizer_singleton_iff]
-        simpa using (mem_centralizer_singleton_iff.1 k.2).map φ.symm⟩
-      invFun := fun k => ⟨φ k, by
-        rw [mem_centralizer_singleton_iff]
-        exact (mem_centralizer_singleton_iff.1 k.2).map φ⟩
-      left_inv := fun k => by ext; simp
-      right_inv := fun k => by ext; simp }
 
 end Aux
 
@@ -37,7 +27,7 @@ abbrev S11_O : Subgroup G := Open.fusionOddCoreOf (Cen a.y)
 
 abbrev S11_N : Subgroup ↥(Cen a.y) := Open.fusionOddCore ↥(Cen a.y)
 
-theorem S11_O_mem_Cen {o : G} (ho : o ∈ S11_O a) : o ∈ Cen a.y := fusionOddCoreOf_le _ ho
+theorem S11_O_mem_Cen {o : G} (ho : o ∈ S11_O a) : o ∈ Cen a.y := Fin76b.fusionOddCoreOf_le _ ho
 
 theorem S11_O_conj {g o : G} (hg : g ∈ Cen a.y) (ho : o ∈ S11_O a) : g * o * g⁻¹ ∈ S11_O a :=
   s11_oddCoreOf_conj _ hg ho
@@ -85,7 +75,7 @@ theorem S11_card_Cy : Nat.card (Cen a.y) = 28800 * Nat.card (S11_O a) := by
 include hb in
 theorem S11_card_B : Nat.card ↥(Cen a.y ⊓ Cen a.u) = 288 * Nat.card (S11_O a) := by
   have hu := S11_u_mem_Cen a
-  have hodd : Odd (Nat.card (S11_N a)) := s11_odd_fusionOddCore _
+  have hodd : Odd (Nat.card (S11_N a)) := CGT.Timmesfeld75.odd_card_fusionOddCore _
   have hu' : (⟨a.u, hu⟩ : ↥(Cen a.y)) * ⟨a.u, hu⟩ = 1 := Subtype.ext (S11_u_sq hb a)
   have hNu : ∀ n ∈ S11_N a, n * (⟨a.u, hu⟩ : ↥(Cen a.y)) = ⟨a.u, hu⟩ * n := by
     intro n hn
@@ -100,7 +90,7 @@ theorem S11_card_B : Nat.card ↥(Cen a.y ⊓ Cen a.u) = 288 * Nat.card (S11_O a
     rw [e1] at hι
     have h4 : S11_Φ a (oMk (Cen a.y) ⟨a.u, hu⟩) = base σ σ := hι
     have h5 : QuotientGroup.mk' (S11_N a) ⟨a.u, hu⟩ = oMk (Cen a.y) ⟨a.u, hu⟩ := rfl
-    rw [h5, ← s11_card_centralizer_equiv (S11_Φ a), h4, card_centralizer_base_self,
+    rw [h5, ← card_centralizer_equiv (S11_Φ a), h4, card_centralizer_base_self,
       s11_card_centralizer_swap σ hσ]
     norm_num
   have h6 : Nat.card (S11_O a) = Nat.card (S11_N a) :=

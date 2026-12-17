@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Lang.E6Descent.OuterFixedTriality2PglFrob
 import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofEven
 public import CFSG.RankThree.PartTwo.Sec21.LangTwisted2ProofD4Unitary
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
 
 public noncomputable section
 
@@ -89,13 +90,6 @@ theorem secFrE_conj {μ : Lˣ} {Fr : L →+* L} {G₀ : GL (Fin 3) L}
   calc _ = (secD μ * Matrix.GeneralLinearGroup.map Fr G₀) * Matrix.GeneralLinearGroup.map Fr x *
         (secD μ * Matrix.GeneralLinearGroup.map Fr G₀)⁻¹ := by group
     _ = _ := by rw [hG]
-
-theorem exists_frobGL_fixed [IsAlgClosed L] {q : ℕ} (hq : 2 ≤ q) {Fr : L →+* L}
-    (hFr : ∀ c, Fr c = c ^ q) (y : GL (Fin 3) L)
-    (hy : ProjGenLinGroup.mk (Matrix.GeneralLinearGroup.map Fr y) = ProjGenLinGroup.mk y) :
-    ∃ y' : GL (Fin 3) L, ProjGenLinGroup.mk y' = ProjGenLinGroup.mk y ∧
-      Matrix.GeneralLinearGroup.map Fr y' = y' :=
-  CFSG.RankThree.PartTwo.Sec8.Item8KFacts2Proof.exists_map_frob_fixed hq hFr y hy
 
 section Iso
 

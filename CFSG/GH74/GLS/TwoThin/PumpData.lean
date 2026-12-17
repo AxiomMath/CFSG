@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.TwoThin.Bridge
 public import CFSG.GH74.GLS.TwoThin.Cover
 public import CFSG.GH74.GLS.TwoThin.OddOrbit
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -53,12 +54,6 @@ theorem isTwoComponent_centralizer_mk {Λ : Subgroup G}
   isTwoComponent_subgroupOf_congr (centralizer_singleton_eq_subgroupOf hxy).symm
     (isTwoComponent_subgroupOf_subgroupOf hΛW.1 inf_le_right (isPCompIn_two_iff.mp hΛW).2)
 
-omit [Finite G] in
-theorem isSubnormal_inf_subgroupOf {C K W : Subgroup G} (hK : (K.subgroupOf C).IsSubnormal)
-    (hWC : W ≤ C) : (K.subgroupOf W).IsSubnormal := by
-  have := hK.comap (Subgroup.inclusion hWC)
-  rwa [Subgroup.comap_inclusion_subgroupOf] at this
-
 theorem pumpup_cover {K : Subgroup G} (hy : orderOf y = 2)
     (hK : IsPCompIn 2 (centralizer ({x} : Set G)) K)
     (hyK : y ∈ centralizerSection K (pPrimeCoreOf 2 K)) :
@@ -80,7 +75,7 @@ theorem pumpup_cover {K : Subgroup G} (hy : orderOf y = 2)
     inf_le_right
   refine isPCompIn_two_iff.mpr ⟨hΛX.trans hXW, ?_⟩
   have hKsub : (K.subgroupOf (centralizer ({x} : Set G))).IsSubnormal :=
-    Components.mathlib_subnormal_of_chain (isPCompIn_two_iff.mp hK).2.1 Subgroup.IsSubnormal.top
+    Open.IsSubnormal.mathlib (isPCompIn_two_iff.mp hK).2.1 Subgroup.IsSubnormal.top
   have hsub : ((K ⊓ centralizer ({y} : Set G)).subgroupOf W).IsSubnormal := by
     have h1 := isSubnormal_inf_subgroupOf hKsub (inf_le_left : W ≤ centralizer ({x} : Set G))
     have h2 : (K ⊓ centralizer ({y} : Set G)).subgroupOf W = K.subgroupOf W := by

@@ -94,11 +94,6 @@ theorem functional_cases : ∀ c < 64,
 
 open scoped Pointwise
 
-theorem glLin_vecOf_of_coe {g : GL (Fin 6) (ZMod 2)} {e : List ℕ}
-    (h : (g : Matrix (Fin 6) (Fin 6) (ZMod 2)) = colMat e) (c : ℕ) :
-    glLin g (vecOf c) = vecOf (vapp e c) := by
-  rw [glLin_apply, h, colMat_mulVec_vecOf]
-
 theorem exists_aList_of_mem_A
     (g : U33G) (hg : g ∈ u33Data.A) :
     ∃ e ∈ aList, ((rho6 g : GL (Fin 6) (ZMod 2)) : Matrix (Fin 6) (Fin 6) (ZMod 2)) =
@@ -151,18 +146,18 @@ theorem exists_c6List_of_fix
     {g : GL (Fin 6) (ZMod 2)}
     (hg : g ∈ N6) (h15 : glLin g (vecOf 15) = vecOf 15) (h52 : glLin g (vecOf 52) = vecOf 52) :
     ∃ e ∈ c6List, (g : Matrix (Fin 6) (Fin 6) (ZMod 2)) = colMat e := by
-  have hd : ∀ c, glLin dGL (vecOf c) = vecOf (vapp dc c) := glLin_vecOf_of_coe rfl
+  have hd : ∀ c, glLin dGL (vecOf c) = vecOf (vapp dc c) := glLin_vecOf rfl
   rcases mem_N6_cases hg with hJ | ⟨j, hj, rfl⟩
   · obtain ⟨e, he, hge⟩ := exists_aList_of_fix hJ h15
     refine ⟨e, aList_fix e he ?_, hge⟩
-    rw [glLin_vecOf_of_coe hge] at h52
+    rw [glLin_vecOf hge] at h52
     exact vecOf_injective (aList_lt e he 52 (by norm_num)) (by norm_num) h52
   · exfalso
     have hjd : ∀ v, glLin (j * dGL) v = glLin j (glLin dGL v) := fun v => by
       rw [map_mul, mul_apply_eq_comp]
     rw [hjd, hd, aList_d.1] at h15
     obtain ⟨e, he, hje⟩ := exists_aList_of_fix hj h15
-    rw [hjd, hd, glLin_vecOf_of_coe hje] at h52
+    rw [hjd, hd, glLin_vecOf hje] at h52
     exact aList_d.2.2 e he (vecOf_injective (aList_lt e he _ aList_d.2.1) (by norm_num) h52)
 
 noncomputable abbrev kGL : GL (Fin 6) (ZMod 2) := rho6 (wordElem [0, 3, 0])
@@ -203,10 +198,10 @@ theorem exists_J6_line
   set a := rho6 (wordElem w) with ha
   have hca : (a : Matrix (Fin 6) (Fin 6) (ZMod 2)) = colMat (wordMat w) := coe_rho6_wordElem w
   have ha15 : glLin a (vecOf 15) = vecOf 15 := by
-    rw [glLin_vecOf_of_coe hca, lineWords_spec.1 w hw]
+    rw [glLin_vecOf hca, lineWords_spec.1 w hw]
   refine ⟨rho6 g * a, mul_mem ⟨g, rfl⟩ ⟨_, rfl⟩, ?_, ?_⟩
   · rw [map_mul, mul_apply_eq_comp, ha15, hg15]
-  · rw [map_mul, mul_apply_eq_comp, glLin_vecOf_of_coe hca]
+  · rw [map_mul, mul_apply_eq_comp, glLin_vecOf hca]
     rcases hw52 with h | h
     · left
       rw [h, hcy, hyy]
@@ -244,7 +239,7 @@ theorem bilin_eq_b0
       B (vecOf 15) (vecOf (vapp (u6c i) y)) = B (vecOf 15) (vecOf y) := by
     intro i hi y
     have h1 := hB (u6GL i) ⟨u33GenPG i, rho6_gen i⟩ (vecOf 15) (vecOf y)
-    rwa [glLin_vecOf_of_coe (e := u6c i) rfl, glLin_vecOf_of_coe (e := u6c i) rfl,
+    rwa [glLin_vecOf (c := u6c i) rfl, glLin_vecOf (c := u6c i) rfl,
       u6c_w0 i hi] at h1
   have hinv : ∀ m ∈ [u6c 0, u6c 1, u6c 2, u6c 3], ∀ y < 64, dotB c (vapp m y) = dotB c y := by
     intro m hm y _

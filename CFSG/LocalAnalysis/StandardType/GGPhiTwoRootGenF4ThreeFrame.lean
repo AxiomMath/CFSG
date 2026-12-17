@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGPhiTwoRootGenF4Frame
 public import CFSG.LocalAnalysis.StandardType.GGIrred937F4Toral
 public import CFSG.LieType.AschbacherSeitz.F4LangDatumOdd
 public import CFSG.LocalAnalysis.StandardType.GGExcFieldAutCentRankF4Rank
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -26,7 +27,7 @@ private theorem exists_toral_conjugator_F4Three
         ((x : adjointGroup .F4 K) : ModGL .F4 K) * g ∈
         torusGroup .F4 (AlgebraicClosure K) := by
   have hd : 3 ∣ Nat.card K ^ 2 - 1 :=
-    hq3.trans (CFSG.Timmesfeld.Orders.add_one_dvd_sq_sub_one (Nat.card K))
+    hq3.trans (RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd (Nat.card K))
   have hmax : ∀ A : Subgroup (adjointGroup .F4 K),
       IsElemAbelian 3 A → Nat.card A ≤ Nat.card E := by
     intro A hA

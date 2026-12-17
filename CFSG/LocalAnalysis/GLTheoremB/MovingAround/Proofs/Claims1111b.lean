@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1112
 import CFSG.RankThree.PartTwo.KFacts.L34Automizer
 import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Sec10Closed4
 import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6KEvenSLTwo
+import CFSG.Shared.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -705,13 +706,13 @@ theorem four_le_pRank {X T J₁ J₂ J₃ : Subgroup G} (hT : IsPGroup 3 ↥T)
   have hZ₃ := card_centerOf_eq_three hP₃.1 hP₃.2.1 hP₃.2.2
   have hc12 : ∀ x ∈ U₁, ∀ y ∈ U₂, x * y = y * x := fun x hx y hy =>
     hc h₁ h₂ h12 x (hU₁P hx) y (hU₂P hy)
-  have hU12e : IsElemAbelian 3 (U₁ ⊔ U₂) := Lemma1111.isElemAbelian_sup hU₁e hU₂e hc12
+  have hU12e : IsElemAbelian 3 (U₁ ⊔ U₂) := QuasithinUnique.DoubleA3.isElemAbelian_three_sup_of_commute hU₁e hU₂e hc12
   have hcent12 : U₁ ≤ Subgroup.centralizer (U₂ : Set G) := fun x hx =>
     Subgroup.mem_centralizer_iff.2 fun y hy => (hc12 x hx y hy).symm
   have hcard12 := input31_card_sup_mul_card_inf hcent12
   have hinf12 : Nat.card (U₁ ⊓ U₂ : Subgroup G) ≤ 3 := by
     rw [← hZ₁]
-    refine Subgroup.card_le_of_le fun w hw => (Lemma1111.mem_centerOf_iff _ w).2
+    refine Subgroup.card_le_of_le fun w hw => (Lemma1314b.mem_centerOf_iff_aux _ w).2
       ⟨hU₁P hw.1, fun r hr => hc h₁ h₂ h12 r hr w (hU₂P hw.2)⟩
   have hle3 : U₁ ⊔ U₂ ≤ Subgroup.centralizer ((T ⊓ J₃ : Subgroup G) : Set G) := sup_le
     (fun u hu => Subgroup.mem_centralizer_iff.2 fun z hz => (hc h₁ h₃ h13 u (hU₁P hu) z hz).symm)
@@ -719,13 +720,13 @@ theorem four_le_pRank {X T J₁ J₂ J₃ : Subgroup G} (hT : IsPGroup 3 ↥T)
   have hc3 : ∀ x ∈ U₁ ⊔ U₂, ∀ y ∈ T ⊓ J₃, x * y = y * x := fun x hx y hy =>
     ((Subgroup.mem_centralizer_iff.1 (hle3 hx)) y hy).symm
   have hW : IsElemAbelian 3 (U₁ ⊔ U₂ ⊔ U₃) :=
-    Lemma1111.isElemAbelian_sup hU12e hU₃e (fun x hx y hy => hc3 x hx y (hU₃P hy))
+    QuasithinUnique.DoubleA3.isElemAbelian_three_sup_of_commute hU12e hU₃e (fun x hx y hy => hc3 x hx y (hU₃P hy))
   have hcent3 : U₁ ⊔ U₂ ≤ Subgroup.centralizer (U₃ : Set G) := fun x hx =>
     Subgroup.mem_centralizer_iff.2 fun y hy => (hc3 x hx y (hU₃P hy)).symm
   have hcard3 := input31_card_sup_mul_card_inf hcent3
   have hinf3 : Nat.card ((U₁ ⊔ U₂) ⊓ U₃ : Subgroup G) ≤ 3 := by
     rw [← hZ₃]
-    refine Subgroup.card_le_of_le fun w hw => (Lemma1111.mem_centerOf_iff _ w).2
+    refine Subgroup.card_le_of_le fun w hw => (Lemma1314b.mem_centerOf_iff_aux _ w).2
       ⟨hU₃P hw.2, fun r hr => (hc3 w hw.1 r hr).symm⟩
   have hWcard : 81 ≤ Nat.card (U₁ ⊔ U₂ ⊔ U₃ : Subgroup G) := by
     rw [hU₁c, hU₂c] at hcard12

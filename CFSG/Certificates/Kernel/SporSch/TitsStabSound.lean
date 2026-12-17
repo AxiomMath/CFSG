@@ -5,6 +5,11 @@ public import CFSG.Certificates.Kernel.SporSch.TitsInvSound
 public import CFSG.Sporadic.Schreier.TitsStabCheckInputs
 import CFSG.Certificates.Kernel.Spor.RawOrbHead
 meta import Lean.Meta.Tactic.NormCast
+import CFSG.Init.Data.Range.Lemmas
+import Certificates.Kernel.SporSch.Tits.Common
+import CFSG.Init.Data.List.Control
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Shared.Mathlib.Data.Nat.Basic
 
 public section
 
@@ -19,7 +24,7 @@ theorem pgW_eq (w p i : Nat) : pgW w p i = pg w (mask w) p i := by
   intro k
   have e : pgW w p i =
       pg w (mask w) ((p >>> (64 * w * (i / 64))) &&& mask (64 * w)) (i % 64) := rfl
-  rw [e, testBit_pg, testBit_pg, Nat.testBit_and, Nat.testBit_shiftRight, testBit_mask]
+  rw [e, CFSG.KS.PF.testBit_pgM, CFSG.KS.PF.testBit_pgM, Nat.testBit_and, Nat.testBit_shiftRight, testBit_mask]
   by_cases hk : k < w
   · have hm : i % 64 < 64 := Nat.mod_lt _ (by norm_num)
     have h1 : w * (i % 64) + k < 64 * w := by nlinarith
@@ -34,29 +39,6 @@ theorem permW_eq (n w p q : Nat) : permW n w p q = permOK n w (mask w) (n * w) p
   simp only [pgW_eq]
   rfl
 
-theorem unpackW_get {n w P i : Nat} (hi : i < n) : (unpack n w P)[i]! = pg w (mask w) P i := by
-  simp only [unpack]
-  rw [getElem!_pos _ i (by simpa using hi)]
-  simp
-
-theorem unpackW_get0 {n w P i : Nat} (hP0 : Nat.beq (Nat.shiftRight P (n * w)) 0 = true) :
-    (unpack n w P)[i]! = pg w (mask w) P i := by
-  have hP : P < 2 ^ (n * w) := Nat.lt_of_div_eq_zero (Nat.two_pow_pos _)
-    (by rw [← Nat.shiftRight_eq_div_pow]; exact Nat.eq_of_beq_eq_true hP0)
-  by_cases h : i < n
-  · exact unpackW_get h
-  · rw [getElem!_neg _ i (by unfold unpack; rw [Array.size_ofFn]; exact h)]
-    have hw : n * w ≤ w * i := by
-      rw [Nat.mul_comm]
-      exact Nat.mul_le_mul_left w (by omega)
-    have e : Nat.shiftRight P (Nat.mul w i) = 0 := by
-      have e1 : Nat.shiftRight P (Nat.mul w i) = P >>> (w * i) := rfl
-      rw [e1, Nat.shiftRight_eq_div_pow]
-      exact Nat.div_eq_of_lt (Nat.lt_of_lt_of_le hP (Nat.pow_le_pow_right (by decide) hw))
-    unfold pg
-    rw [e]
-    exact (Nat.zero_and _).symm
-
 theorem eq2W_sound {n w r p q : Nat} (h : eq2W n w r p q = true) :
     compA n (unpack n w p) (unpack n w q) = unpack n w r := by
   obtain ⟨hb, ha⟩ := (bAnd_iff _ _).1 h
@@ -65,7 +47,7 @@ theorem eq2W_sound {n w r p q : Nat} (h : eq2W n w r p q = true) :
   have hc : (compA n (unpack n w p) (unpack n w q))[i] =
       (unpack n w p)[(unpack n w q)[i]!]! := by simp [compA]
   have hr : (unpack n w r)[i] = (unpack n w r)[i]! := (getElem!_pos _ i _).symm
-  rw [hc, hr, unpackW_get hi, unpackW_get hi, unpackW_get0 (by simpa using hb)]
+  rw [hc, hr, CFSG.KS.SporSch.unpack_getT hi, CFSG.KS.SporSch.unpack_getT hi, CertificateChecks.KernelSporSch.TitsCommon.unpack_get0 (by simpa using hb)]
   have e := Nat.eq_of_beq_eq_true (allN_spec ha i hi)
   rw [pgW_eq, pgW_eq, pgW_eq] at e
   exact e.symm
@@ -87,8 +69,8 @@ theorem wPtG_get {n w kS : Nat} {PS PSI : Nat → Nat} {S : Array (Array Nat)}
     have e : wPtG w PS PSI (z :: wd) i = pgW w (letP PS PSI (icode z)) (wPtG w PS PSI wd i) := by
       change strictN (icode z) (fun c => strictN (wPtG w PS PSI wd i)
         (fun j => pgW w (letP PS PSI c) j)) = _
-      rw [Raw.Orb.strictN_eq, Raw.Orb.strictN_eq]
-    rw [wordA, CFSG.Monster.B.Co2.compA_get hi, ih1, e, pgW_eq, ← l1]
+      rw [QMdlK.strictN_q, QMdlK.strictN_q]
+    rw [wordA, CertificateChecks.KernelSpor.OddCore.compA_get hi, ih1, e, pgW_eq, ← l1]
     exact ⟨rfl, l2⟩
 
 theorem wPtG_sound {n w kS : Nat} {PS PSI : Nat → Nat} {S : Array (Array Nat)} {wd : List Int}
@@ -97,11 +79,6 @@ theorem wPtG_sound {n w kS : Nat} {PS PSI : Nat → Nat} {S : Array (Array Nat)}
     (hl : lettersK kS wd = true) {i : Nat} (hi : i < n) :
     (wordA n S (rawInvs n S) wd)[i]! = wPtG w PS PSI wd i :=
   (wPtG_get hS hp wd hl i hi).1
-
-theorem size_wordA (n : Nat) (S Si : Array (Array Nat)) :
-    ∀ wd : List Int, (wordA n S Si wd).size = n
-  | [] => by simp [wordA, idA]
-  | _ :: _ => by simp [wordA, compA]
 
 theorem wordW_sound {n w kS r : Nat} {PS PSI : Nat → Nat} {S : Array (Array Nat)}
     {wd : List Int} (hw : n + 1 < 2 ^ w) (hS : S.size = kS ∧ ∀ j < kS, S[j]! = unpack n w (PS j))
@@ -112,7 +89,7 @@ theorem wordW_sound {n w kS r : Nat} {PS PSI : Nat → Nat} {S : Array (Array Na
   refine Array.ext (by rw [size_wordA]; simp [unpack]) fun i h1 _ => ?_
   have hi : i < n := by rwa [size_wordA] at h1
   rw [← getElem!_pos _ i h1, ← getElem!_pos _ i (by simpa [unpack] using hi),
-    wPtG_sound hw hS hp hl hi, unpackW_get hi]
+    wPtG_sound hw hS hp hl hi, CFSG.KS.SporSch.unpack_getT hi]
   have e := Nat.eq_of_beq_eq_true (allN_spec ha i hi)
   rw [pgW_eq] at e
   exact e.symm
@@ -131,12 +108,6 @@ theorem strongK_of {n w : Nat} {PS PSI : Nat → Nat} : ∀ {W : List (List Int)
     have e : j + (i + 1) = Nat.succ j + i := by omega
     rw [e, List.getElem!_cons_succ] at hi'
     exact hi'
-
-theorem eqA_refl' (n : Nat) (t : Array Nat) : eqA n t t = true := by
-  unfold eqA
-  rw [CFSG.Monster.B.Co2.allLt_iff]
-  intro i _
-  exact beq_self_eq_true _
 
 theorem lettersK_mono {j j' : Nat} (hj : j ≤ j') : ∀ {wd : List Int}, lettersK j wd = true →
     lettersK j' wd = true
@@ -225,7 +196,7 @@ theorem strongK_sound {n w k : Nat} {PS PSI : Nat → Nat} {start : Array (Array
       rw [hget j hj, (CFSG.KS.Prim.invEqK_sound hpj).1]
       exact (CFSG.KS.Prim.invEqK_sound hpj).2
     · rw [hget j (by omega), hs.2 j hj]
-      exact eqA_refl' _ _
+      exact KC.B0SuzK.eqA_self _ _
     · obtain ⟨hl, ha⟩ := (bAnd_iff _ _).1 (hW i hi)
       rw [Bool.and_eq_true]
       refine ⟨CFSG.KS.Prim.lettersK_sound hl, ?_⟩
@@ -235,41 +206,7 @@ theorem strongK_sound {n w k : Nat} {PS PSI : Nat → Nat} {start : Array (Array
       change eqA n (strongArrs n start W)[k + i]!
         (wordA n (strongArrs n start W) (rawInvs n (strongArrs n start W)) W[i]!) = true
       rw [e, hget _ (by omega)]
-      exact eqA_refl' _ _
-
-theorem set_getS {a : Array Nat} {i j : Nat} {v : Nat} (hi : i < a.size) :
-    (a.set! i v)[j]! = if j = i then v else a[j]! := by
-  by_cases hj : j < a.size
-  · have hj' : j < (a.set! i v).size := by simpa using hj
-    rw [getElem!_pos _ j hj', getElem!_pos a j hj]
-    simp only [Array.set!_eq_setIfInBounds]
-    rw [Array.getElem_setIfInBounds]
-    by_cases hij : j = i
-    · subst hij
-      simp
-    · rw [ite_eq_right (Ne.symm hij), ite_eq_right hij]
-  · have hj' : ¬ j < (a.set! i v).size := by simpa using hj
-    have hij : j ≠ i := by omega
-    rw [getElem!_neg _ j hj', getElem!_neg a j hj, ite_eq_right hij]
-
-theorem forIn_invS {β : Type} (R : Nat → β → Prop) (E : Nat)
-    (f : Nat → β → Id (ForInStep β))
-    (hf : ∀ j b, j < E → R j b → ∃ b', f j b = pure (.yield b') ∧ R (j + 1) b') :
-    ∀ k a (init : β), a + k ≤ E → R a init → R (a + k) (forIn (List.range' a k) init f)
-  | 0, _, _, _, h => h
-  | k + 1, a, init, hE, h => by
-    obtain ⟨b', hb, hR⟩ := hf a init (by omega) h
-    rw [List.range'_succ, List.forIn_cons, hb]
-    have e : a + (k + 1) = a + 1 + k := by omega
-    rw [e]
-    exact forIn_invS R E f hf k (a + 1) b' (by omega) hR
-
-theorem forIn_rngS {β : Type} (k : Nat) (init : β) (f : Nat → β → Id (ForInStep β)) :
-    forIn (m := Id) [0:k] init f = forIn (List.range' 0 k) init f := by
-  rw [Std.Legacy.Range.forIn_eq_forIn_range']
-  have hl : List.range' [0:k].start [0:k].size [0:k].step = List.range' 0 k := by
-    simp [Std.Legacy.Range.size]
-  rw [hl]
+      exact KC.B0SuzK.eqA_self _ _
 
 abbrev OrbISt := Array Nat × Array Nat × Array Nat × Array Nat × Array Nat
 
@@ -345,13 +282,13 @@ theorem orbInner_step {x i : Nat} (hx : x < n) (hi : i < gens.size) {lab dep par
     rw [ite_eq_right (by rw [hly]; decide)]
   · have hxy : x ≠ y := fun e => by rw [e, hly] at hlx; exact absurd hlx (by decide)
     have hL : ∀ z, (lab.set! y lab[x]!)[z]! = if z = y then lab[x]! else lab[z]! := fun z =>
-      set_getS (by rw [s1]; exact hy)
+      CB.set_getC (by rw [s1]; exact hy)
     have hD : ∀ z, (dep.set! y (dep[x]! + 1))[z]! = if z = y then dep[x]! + 1 else dep[z]! :=
-      fun z => set_getS (by rw [s2]; exact hy)
+      fun z => CB.set_getC (by rw [s2]; exact hy)
     have hP : ∀ z, (par.set! y x)[z]! = if z = y then x else par[z]! := fun z =>
-      set_getS (by rw [s3]; exact hy)
+      CB.set_getC (by rw [s3]; exact hy)
     have hGl : ∀ z, (gl.set! y i)[z]! = if z = y then i else gl[z]! := fun z =>
-      set_getS (by rw [s4]; exact hy)
+      CB.set_getC (by rw [s4]; exact hy)
     have hL0 : ∀ z, lab[z]! = 0 → (lab.set! y lab[x]!)[z]! = 0 := fun z hz => by
       rw [hL]
       split
@@ -502,7 +439,7 @@ theorem forest1K_sound {n w kG r DEP PAR GL : Nat} {GS GSI : Nat → Nat}
     (h : forest1K n w GS kG r DEP PAR GL = true) : forestOK n gens #[r] = true := by
   obtain ⟨hgs, hgv⟩ := hg
   have G : ∀ i < kG, ∀ y < n, (gens[i]!)[y]! = pg w (mask w) (GS i) y := fun i hi y hy => by
-    rw [hgv i hi, unpackW_get hy]
+    rw [hgv i hi, CFSG.KS.SporSch.unpack_getT hy]
   have hG : ∀ i < gens.size, ∀ y < n, (gens[i]!)[y]! < n := fun i hi y hy => by
     rw [hgs] at hi
     rw [G i hi y hy]
@@ -545,25 +482,25 @@ theorem forest1K_sound {n w kG r DEP PAR GL : Nat} {GS GSI : Nat → Nat}
       fun y hy => ?_, fun y hy hly => ?_, fun y hy hly => ?_⟩, by simp,
       fun k hk => absurd hk (Nat.not_lt_zero _), Or.inl le_rfl⟩
     · rw [Array.set!_eq_setIfInBounds, Array.size_setIfInBounds, hsz1]
-    · rw [set_getS (by rw [hsz1]; exact hrn), ite_eq_left rfl]
+    · rw [CB.set_getC (by rw [hsz1]; exact hrn), ite_eq_left rfl]
     · have hk0 : k = 0 := by simpa using hk
       subst hk0
       refine ⟨hrn, ?_⟩
-      rw [set_getS (by rw [hsz1]; exact hrn)]
+      rw [CB.set_getC (by rw [hsz1]; exact hrn)]
       simp
     · simp at hk hk'
       omega
-    · rw [set_getS (by rw [hsz1]; exact hrn)]
+    · rw [CB.set_getC (by rw [hsz1]; exact hrn)]
       split
       · exact Or.inl rfl
       · exact Or.inr (hrep1 y hy)
-    · rw [set_getS (by rw [hsz1]; exact hrn)] at hly
+    · rw [CB.set_getC (by rw [hsz1]; exact hrn)] at hly
       split at hly
       · rename_i hyr
         exact ⟨0, by simp, by simp [hyr]⟩
       · rw [hrep1 y hy] at hly
         exact absurd hly (by decide)
-    · rw [set_getS (by rw [hsz1]; exact hrn)] at hly
+    · rw [CB.set_getC (by rw [hsz1]; exact hrn)] at hly
       split at hly
       · rename_i hyr
         exact Or.inl ⟨hyr, hrep y hy⟩

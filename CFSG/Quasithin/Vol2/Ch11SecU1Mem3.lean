@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecU1Mem2
 public import CFSG.Quasithin.Background.E3ClosedTwo
 public import CFSG.Quasithin.Vol2.Ch11SecU1Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -21,7 +22,7 @@ theorem componentMember_holds : ComponentMember := by
   have hτK : τ ≤ K := le_sup_right
   have hAK : A ≤ K := hAτ.trans hτK
   have hKN : K ≤ Subgroup.normalizer (L₀ : Set G) := sup_le Subgroup.le_normalizer hτN
-  have hSyl : IsSylowIn 2 (T ⊓ K) K := Comp.isSylowIn_sup hT2 hτT hτN hL
+  have hSyl : IsSylowIn 2 (T ⊓ K) K := E2.E22N.E111R.isSylowIn_inf_sup hT2 hτT hτN hL
   refine ⟨le_top, le_inf hτT hτK, hSyl, Or.inr ?_⟩
   set L := L₀.subgroupOf K with hLdef
   set C := (Subgroup.centralizer (L₀ : Set G)).subgroupOf K with hCdef
@@ -43,7 +44,7 @@ theorem componentMember_holds : ComponentMember := by
     obtain ⟨a, b, hab⟩ := hnab
     let e := (Subgroup.subgroupOfEquivOfLe hLK).symm
     exact ⟨e a, e b, fun h => hab (e.injective (by rw [map_mul, map_mul, h]))⟩
-  have hZ := SecE3.center_eq_bot_of_simple hnab
+  have hZ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   have hLC : L ⊓ C = ⊥ := by
     refine le_bot_iff.mp fun x hx => ?_
     obtain ⟨hxL, hxC⟩ := Subgroup.mem_inf.mp hx
@@ -75,7 +76,7 @@ theorem componentMember_holds : ComponentMember := by
   have hφ : Function.Surjective φ := QuotientGroup.mk'_surjective C
   have hker : φ.ker = C := QuotientGroup.ker_mk' C
   have hO2 : CFSG.Open.pCore 2 (↥K ⧸ C) = ⊥ :=
-    le_bot_iff.mp (E3.pCore_two_le_solvableRadical.trans hAS.solvableRadical_eq_bot.le)
+    le_bot_iff.mp (Timmesfeld.Bridge.pCore_le_solvableRadical.trans hAS.solvableRadical_eq_bot.le)
   have hZC : E1.IsTwoClosed ((CFSG.Open.pCore 2 (↥K ⧸ C)).comap φ) := by
     rw [hO2, MonoidHom.comap_bot, hker]
     exact ⟨C, ⟨le_rfl, hC2, by rw [Subgroup.relIndex_self]; norm_num⟩,
@@ -94,8 +95,8 @@ theorem componentMember_holds : ComponentMember := by
     rw [inf_eq_left.mpr hAC, Subgroup.relIndex_self] at hidx
     omega
   have hCS : C ≤ (T ⊓ K).subgroupOf K := by
-    have h2 := B6.pCoreOf_two_le_of_isSylowTwoOf hSylQ
-    rw [E1.pCoreOf_top_eq] at h2
+    have h2 := pCoreOf_le_of_isSylowTwoOf hSylQ
+    rw [B6.pCoreOf_top] at h2
     exact (CFSG.LieType.BorelTits.le_pCore 2 hCn hC2).trans h2
   have hres : twoResidual (⊤ : Subgroup ↥K) = perfectCore (⊤ : Subgroup ↥K) :=
     E1.twoResidual_eq_perfectCore_of_surjective φ hφ hSylQ

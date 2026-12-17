@@ -115,7 +115,7 @@ theorem IsDec12.normalizer_eq_of_case_one (S : Setting146 G T M) {PQ : Subgroup 
     (hX : ¬ 3 ∣ Nat.card (oTwoUpper (Subgroup.normalizer
       ((T ⊓ Subgroup.normalizer (H₁ : Set G) : Subgroup G) : Set G) ⊓ mcOf T))) :
     Subgroup.normalizer ((T ⊓ Subgroup.normalizer (H₁ : Set G) : Subgroup G) : Set G) ⊓ mcOf T = T := by
-  have hTG : T ≤ mcOf T := le_centralizer_quasithinOmegaOneCenter T
+  have hTG : T ≤ mcOf T := H13.A5.T_le_centralizer_omegaOneCenter T
   set N := Subgroup.normalizer ((T ⊓ Subgroup.normalizer (H₁ : Set G) : Subgroup G) : Set G) ⊓ mcOf T
     with hN
   have hTN : T ≤ N := le_inf (h.le_normalizer_inf hred) hTG
@@ -123,7 +123,7 @@ theorem IsDec12.normalizer_eq_of_case_one (S : Setting146 G T M) {PQ : Subgroup 
   have hTsyl : IsSylowTwoOf T (mcOf T) := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.sylow hTG
   have hXN : oTwoUpper N ≤ N := oTwoUpper_le N
   have hX2 : IsPGroup 2 (oTwoUpper N) := by
-    refine isPGroup_two_of_forall fun x hx => ?_
+    refine RankThree.PartTwo.Sec19.SolEven.isPGroup_two_of_forall fun x hx => ?_
     have hdvd : orderOf x ∣ Nat.card (oTwoUpper N) := by
       rw [← Nat.card_zpowers]
       exact Subgroup.card_dvd_of_le (Subgroup.zpowers_le.mpr hx)
@@ -152,7 +152,7 @@ theorem IsDec12.normalizer_eq_of_case_one (S : Setting146 G T M) {PQ : Subgroup 
     have h1 : orderOf x = 1 := Nat.Coprime.eq_one_of_dvd hcop hdvd
     exact orderOf_eq_one_iff.mp h1
   have hN2 : IsPGroup 2 N := by
-    refine isPGroup_two_of_forall fun x hx => ?_
+    refine RankThree.PartTwo.Sec19.SolEven.isPGroup_two_of_forall fun x hx => ?_
     obtain ⟨k, hk⟩ := exists_pow_mem_oTwoUpper N hx
     rw [hXbot] at hk
     exact ⟨k, Subgroup.mem_bot.mp hk⟩
@@ -164,7 +164,7 @@ theorem stage14616_of_named_inputs (h14 : Stage14614) (h15 : Stage14615) (iNorm 
   have hp3 : p = 3 := h15 G T M S H PQ p hred hmax
   refine ⟨hdec.relIndex_inf_normalizer_eq_two hred, ?_⟩
   have hAt := (stage14614At_iff T H p).mp (stage14614At_of h14 S hred hmax)
-  have hTG : T ≤ mcOf T := le_centralizer_quasithinOmegaOneCenter T
+  have hTG : T ≤ mcOf T := H13.A5.T_le_centralizer_omegaOneCenter T
   have hTN := hdec.le_normalizer_inf hred
   rcases hAt with c1 | c2 | c3 | c4
   · exact hdec.normalizer_eq_of_case_one S hred hp3 c1

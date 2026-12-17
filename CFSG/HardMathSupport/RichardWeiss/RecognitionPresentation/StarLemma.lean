@@ -11,10 +11,6 @@ namespace CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation
 theorem starTree_ok : starTree.okF [0, 1, 2] 3 starRels :=
   Certificates.certificate134001.1
 
-theorem starTree_succs :
-    ∀ t ∈ starTree.succs, t = ⟨(2, true), 1⟩ :=
-  Certificates.certificate134001.2
-
 variable {J : Type*} [Group J] {D : J → Prop}
 
 theorem OrderThreeClass.star_lemma (hD : OrderThreeClass D)
@@ -30,7 +26,7 @@ theorem OrderThreeClass.star_lemma (hD : OrderThreeClass D)
         hD.cube _ hd, hab, hac, hbc, had, hbd]
   rcases hD.tree_sound ha hb hc hd starTree starRels hrels starTree_ok with h | ⟨t, ht, h⟩
   · exact Or.inl h
-  · obtain rfl := starTree_succs t ht
+  · obtain rfl := CertificateChecks.PresLetters134001.succs t ht
     right
     rw [evalW_cdesc_elt] at h
     simpa only [evalW_letter, evalW_one, Bool.false_eq_true, ↓reduceIte, inv_inv, inv_one, one_mul, mul_one,

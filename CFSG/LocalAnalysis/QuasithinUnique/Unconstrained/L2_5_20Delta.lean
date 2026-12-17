@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_20Aux
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,15 +15,6 @@ open CFSG.Open CFSG.Quasithin
 section Delta
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_sup_of_mem {A B : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [← BenderBranch.conjugate_eq_iff_mem_normalizer]
-  have h1 : CFSG.conjugate A g = A := BenderBranch.conjugate_eq_iff_mem_normalizer.mpr hA
-  have h2 : CFSG.conjugate B g = B := BenderBranch.conjugate_eq_iff_mem_normalizer.mpr hB
-  unfold CFSG.conjugate at h1 h2 ⊢
-  rw [Subgroup.map_sup, h1, h2]
 
 theorem T_le_normalizer [Finite G] (he : CFSG.Assembly.evenRank G ≤ 2) {A B S T : Subgroup G}
     {s₀ : G} (hs₀S : s₀ ∈ S) (hs₀ : s₀ ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G))
@@ -46,10 +41,10 @@ theorem T_le_normalizer [Finite G] (he : CFSG.Assembly.evenRank G ≤ 2) {A B S 
   have hs₀inv : s₀⁻¹ ∈ S := S.inv_mem hs₀S
   have hQ₁eq : Q₁ = CFSG.conjugate Q s₀⁻¹ := by
     have hS : CFSG.conjugate S s₀⁻¹ = S :=
-      BenderBranch.conjugate_eq_iff_mem_normalizer.mpr (Subgroup.le_normalizer hs₀inv)
+      OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr (Subgroup.le_normalizer hs₀inv)
     have hB' : CFSG.conjugate B s₀⁻¹ = A := by
-      rw [hBA, BenderBranch.conjugate_conjugate]; simp [BenderBranch.conjugate_one]
-    rw [hQ, BenderBranch.conjugate_inf, hS, hB']
+      rw [hBA, H13.A7.conjugate_conjugate_eq_conjugate_mul]; simp [ComponentClassification.LiteratureLocal.conjugate_one']
+    rw [hQ, LocalAnalysis.GorensteinLyons.conjugate_inf_wc, hS, hB']
   have hQΔ : Q ∈ Tight.Delta ⊤ Q T := hsetup.mem_delta_self
   have hQ₁Δ : Q₁ ∈ Tight.Delta ⊤ Q T :=
     ⟨⟨s₀⁻¹, Subgroup.mem_top _, hQ₁eq⟩, inf_le_left.trans hST⟩
@@ -107,10 +102,10 @@ theorem T_le_normalizer [Finite G] (he : CFSG.Assembly.evenRank G ≤ 2) {A B S 
     have hjB : ∀ x ∈ B, j * x * j⁻¹ = x := fun x hx => hjcomm x (hsqB y hyR x hx)
     have hj'Q : g * j * g⁻¹ ∈ Q := by
       have := hjR
-      rw [hRg, BenderBranch.mem_conjugate_iff] at this
+      rw [hRg, ComponentClassification.SolAltLit.mem_conjugate_iff_conj] at this
       exact this
     have hj'B : g * j * g⁻¹ ∈ B := hj'Q.2
-    have hj'o : orderOf (g * j * g⁻¹) = 2 := by rw [orderOf_conj_mul]; exact hjo
+    have hj'o : orderOf (g * j * g⁻¹) = 2 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hjo
     have hcomp' := hcompAB _ hj'B hj'o
     have h3 : ∀ x : G, (x ∈ A ∨ x ∈ B) → (∃ m : ℕ, orderOf x = 3 ^ m) →
         g * x * g⁻¹ ∈ A := by
@@ -132,19 +127,19 @@ theorem T_le_normalizer [Finite G] (he : CFSG.Assembly.evenRank G ≤ 2) {A B S 
           _ = g * (x * j) * g⁻¹ := by rw [hxj]
           _ = (g * x * g⁻¹) * (g * j * g⁻¹) := by group
       · obtain ⟨m, hm⟩ := hx3
-        exact ⟨m, by rw [orderOf_conj_mul]; exact hm⟩
+        exact ⟨m, by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hm⟩
     have hAle : A ≤ CFSG.conjugate A g := by
       apply hA.gen_three
       intro x hxA hx3
-      rw [BenderBranch.mem_conjugate_iff]
+      rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
       exact h3 x (Or.inl hxA) hx3
     have hBle : B ≤ CFSG.conjugate A g := by
       apply hB.gen_three
       intro x hxB hx3
-      rw [BenderBranch.mem_conjugate_iff]
+      rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
       exact h3 x (Or.inr hxB) hx3
     have hcard : A = CFSG.conjugate A g :=
-      Subgroup.eq_of_le_of_card_ge hAle (BenderBranch.card_conjugate A g).le
+      Subgroup.eq_of_le_of_card_ge hAle (LocalAnalysis.GorensteinLyons.card_conjugate_wc A g).le
     have hBA' : B ≤ A := by rw [hcard]; exact hBle
     obtain ⟨i, hiB, hi⟩ := hB.involution
     have hi1 : i = 1 := hA.center_trivial i (hBA' hiB) fun y hy => (hAB y hy i hiB)
@@ -153,20 +148,20 @@ theorem T_le_normalizer [Finite G] (he : CFSG.Assembly.evenRank G ≤ 2) {A B S 
   intro t ht
   have hRT : CFSG.conjugate Q t ≤ T := by
     intro x hx
-    rw [BenderBranch.mem_conjugate_iff] at hx
+    rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj] at hx
     have := T.mul_mem (T.mul_mem (T.inv_mem ht) (hQT hx)) ht
     simpa [mul_assoc] using this
   have hRΔ : CFSG.conjugate Q t ∈ Tight.Delta ⊤ Q T := ⟨⟨t, Subgroup.mem_top _, rfl⟩, hRT⟩
   rcases hΔ _ hRΔ with h1 | h1
   · have htN : t ∈ Subgroup.normalizer (Q : Set G) :=
-      BenderBranch.conjugate_eq_iff_mem_normalizer.mp h1
+      OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp h1
     have htB := (hsetup.normalizer_le (X := Q) le_rfl hQbot).1 htN
     exact mem_normalizer_sup_of_mem (by rw [heq]; exact htB) htB
   · have h2 : CFSG.conjugate Q (t * s₀) = Q := by
-      rw [← BenderBranch.conjugate_conjugate, h1, hQ₁eq, BenderBranch.conjugate_conjugate]
-      simp [BenderBranch.conjugate_one]
+      rw [← H13.A7.conjugate_conjugate_eq_conjugate_mul, h1, hQ₁eq, H13.A7.conjugate_conjugate_eq_conjugate_mul]
+      simp [ComponentClassification.LiteratureLocal.conjugate_one']
     have htsN : t * s₀ ∈ Subgroup.normalizer (Q : Set G) :=
-      BenderBranch.conjugate_eq_iff_mem_normalizer.mp h2
+      OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp h2
     have htsB := (hsetup.normalizer_le (X := Q) le_rfl hQbot).1 htsN
     have hts : t * s₀ ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) :=
       mem_normalizer_sup_of_mem (by rw [heq]; exact htsB) htsB

@@ -8,6 +8,7 @@ public import Certificates.Data.CFSGNative.F4.T46Simple
 public import CFSG.Fischer.UnitaryAction
 public import Certificates.Data.CFSGNative.Fi22.Local
 public import Certificates.Data.Kernel.Fi22.Orb
+import CFSG.Mathlib.Algebra.Group.End
 
 @[expose] public section
 
@@ -40,7 +41,7 @@ theorem perpPerp_image {g : Equiv.Perm (Fin 693)} (hg : IsPolarAut g) (p q : Fin
     refine ⟨g⁻¹ w, ?_, perm_apply_inv_self g w⟩
     have h1 := (hg.inv.map_perp w (g p)).2 h.1
     have h2 := (hg.inv.map_perp w (g q)).2 h.2
-    rw [perm_inv_apply_self] at h1 h2
+    rw [pinv_apply_self] at h1 h2
     exact ⟨h1, h2⟩
   · rintro ⟨w, h, rfl⟩
     exact ⟨(hg.map_perp w p).2 h.1, (hg.map_perp w q).2 h.2⟩

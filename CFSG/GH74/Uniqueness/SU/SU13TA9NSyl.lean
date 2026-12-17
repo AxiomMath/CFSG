@@ -121,7 +121,7 @@ theorem Sbar_center {y : alternatingGroup (Fin 9)} (hy : y ∈ Sbar)
   · exact absurd hA (by decide)
 
 theorem exists_conj_et {u : alternatingGroup (Fin 9)} (hu : u ∈ NE) (hu2 : u * u = 1)
-    (hmoved : (u : Perm (Fin 9)).support.card = 8) : ∃ g ∈ NE, g * u * g⁻¹ = et := by
+    (hmoved : (u : Perm (Fin 9)).supportFinset.card = 8) : ∃ g ∈ NE, g * u * g⁻¹ = et := by
   have hu1 : u ≠ 1 := fun h => by
     rw [h] at hmoved
     revert hmoved
@@ -136,10 +136,10 @@ theorem exists_conj_et {u : alternatingGroup (Fin 9)} (hu : u ∈ NE) (hu2 : u *
   have hv2 : (c * u * c⁻¹) * (c * u * c⁻¹) = 1 := by
     calc (c * u * c⁻¹) * (c * u * c⁻¹) = c * (u * u) * c⁻¹ := by group
       _ = 1 := by rw [hu2]; group
-  have hvsupp : ((c * u * c⁻¹ : alternatingGroup (Fin 9)) : Perm (Fin 9)).support.card = 8 := by
+  have hvsupp : ((c * u * c⁻¹ : alternatingGroup (Fin 9)) : Perm (Fin 9)).supportFinset.card = 8 := by
     have : ((c * u * c⁻¹ : alternatingGroup (Fin 9)) : Perm (Fin 9)) =
         (c : Perm (Fin 9)) * (u : Perm (Fin 9)) * (c : Perm (Fin 9))⁻¹ := rfl
-    rw [this, Equiv.Perm.card_support_conj]
+    rw [this, Equiv.Perm.card_supportFinset_conj]
     exact hmoved
   have hcase : ((c * u * c⁻¹ : alternatingGroup (Fin 9)) : Perm (Fin 9)) = jz ∨
       ((c * u * c⁻¹ : alternatingGroup (Fin 9)) : Perm (Fin 9)) = jz * (nua * nub) := by

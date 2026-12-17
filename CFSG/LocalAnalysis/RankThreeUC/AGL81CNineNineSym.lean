@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineOne
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.MaximalPairGeometry
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -10,49 +12,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC.AGL81C
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.LocalAnalysis.RankThreeUC.S15 Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem map_conj_mul_eq (X : Subgroup G) (a b : G) :
-    X.map (MulAut.conj (a * b)).toMonoidHom =
-      (X.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-omit [Finite G] in
-private theorem map_conj_inv_map (X : Subgroup G) (g : G) :
-    (X.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = X := by
-  rw [Subgroup.map_map]
-  have h : (MulAut.conj g⁻¹).toMonoidHom.comp (MulAut.conj g).toMonoidHom
-      = MonoidHom.id G := by
-    ext x
-    simp [MulAut.conj_apply, mul_assoc]
-  rw [h, Subgroup.map_id]
-
-private theorem exists_conj_le_of_isSylowOf {p : ℕ} [Fact p.Prime] {P K U : Subgroup G}
-    (hP : CFSG.ABGLocalTools.IsSylowOf p P K) (hU : IsPGroup p U) (hUK : U ≤ K) :
-    ∃ x ∈ K, U.map (MulAut.conj x).toMonoidHom ≤ P := by
-  classical
-  obtain ⟨S, hSP⟩ := hP
-  obtain ⟨S', hS'⟩ := (hU.comap_subtype (K := K)).exists_le_sylow
-  obtain ⟨m, hm⟩ := MulAction.exists_smul_eq K S S'
-  refine ⟨((m⁻¹ : K) : G), (m⁻¹).2, ?_⟩
-  rintro _ ⟨t, ht, rfl⟩
-  have h1 : (⟨t, hUK ht⟩ : K) ∈ (S' : Subgroup K) := hS' (Subgroup.mem_subgroupOf.mpr ht)
-  rw [← hm, Sylow.coe_subgroup_smul, Subgroup.mem_smul_pointwise_iff_exists] at h1
-  obtain ⟨y, hy, hyt⟩ := h1
-  have hyt' : (m : G) * (y : G) * (m : G)⁻¹ = t := by
-    have := congrArg Subtype.val hyt
-    simpa [MulAut.smul_def, MulAut.conj_apply] using this
-  have hyP : (y : G) ∈ P := by
-    rw [← hSP]
-    exact ⟨y, hy, rfl⟩
-  have : (MulAut.conj ((m⁻¹ : K) : G)).toMonoidHom t = (y : G) := by
-    rw [← hyt']
-    simp [mul_assoc]
-  rw [this]
-  exact hyP
 
 theorem exists_symmetric_conj_of_not_mem_uniqueSet {M : Subgroup G}
     (hM : rankThreeIsMaxTwoLocal M) {p : ℕ} (hp : p.Prime) {E : Subgroup G} (hEM : E ≤ M)
@@ -86,14 +45,14 @@ theorem exists_symmetric_conj_of_not_mem_uniqueSet {M : Subgroup G}
   have hQsyl : CFSG.ABGLocalTools.IsSylowOf p Q K := ⟨S, rfl⟩
   by_cases hQH₀syl : CFSG.ABGLocalTools.IsSylowOf p Q H₀
   · obtain ⟨h, hhH₀, hhQ⟩ :=
-      exists_conj_le_of_isSylowOf hQH₀syl
+      RankThree.PartTwo.Sec15.Proof158Inner.exists_conj_le_of_isSylowOf hQH₀syl
         (hE.map (MulAut.conj g₀).toMonoidHom) hEg₀H₀
     have hMg : M.map (MulAut.conj (h * g₀)).toMonoidHom = H₀ := by
-      rw [map_conj_mul_eq M h g₀]
+      rw [conj_map_mul M h g₀]
       exact mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hhH₀)
     have hEconj : E.map (MulAut.conj (h * g₀)).toMonoidHom
         = (E.map (MulAut.conj g₀).toMonoidHom).map (MulAut.conj h).toMonoidHom :=
-      map_conj_mul_eq E h g₀
+      conj_map_mul E h g₀
     refine ⟨h * g₀, Q, ?_, hQp, hEQ, ?_, hQM, ?_⟩
     · rw [hMg]
       exact hne₀
@@ -114,7 +73,7 @@ theorem exists_symmetric_conj_of_not_mem_uniqueSet {M : Subgroup G}
       · exact hQH₀syl (hTQ ▸ hTsyl)
       · have hlt : Q < T := lt_of_le_of_ne hQT (fun h => hTQ h.symm)
         have hgrow :=
-          pGroup_proper_subgroup_lt_internal_normalizer p hp T Q hTsyl.isPGroup hlt
+          pgroup_normalizer_strict_growth p hp T Q hTsyl.isPGroup hlt
         have hsub : T ⊓ normalizer (Q : Set G) ≤ H₀ ⊓ normalizer (Q : Set G) :=
           le_inf (inf_le_left.trans hTH₀) inf_le_right
         have heq : T ⊓ normalizer (Q : Set G) = Q :=
@@ -168,9 +127,9 @@ theorem exists_symmetric_conj_ne_pCore {M : Subgroup G} (hM : rankThreeIsMaxTwoL
       intro heq
       exact hdiff (hcase.trans heq.symm)
     have hHeq : (M.map (MulAut.conj g).toMonoidHom).map
-        (MulAut.conj g⁻¹).toMonoidHom = M := map_conj_inv_map M g
+        (MulAut.conj g⁻¹).toMonoidHom = M := StandardType.ggQ2s08t1c_map_conj_map_conj_inv M g
     have hEeq : (E.map (MulAut.conj g).toMonoidHom).map
-        (MulAut.conj g⁻¹).toMonoidHom = E := map_conj_inv_map E g
+        (MulAut.conj g⁻¹).toMonoidHom = E := StandardType.ggQ2s08t1c_map_conj_map_conj_inv E g
     have h_inf : (M.map (MulAut.conj g).toMonoidHom ⊓ M).map
         (MulAut.conj g⁻¹).toMonoidHom = M.map (MulAut.conj g⁻¹).toMonoidHom ⊓ M := by
       calc (M.map (MulAut.conj g).toMonoidHom ⊓ M).map (MulAut.conj g⁻¹).toMonoidHom
@@ -186,7 +145,7 @@ theorem exists_symmetric_conj_ne_pCore {M : Subgroup G} (hM : rankThreeIsMaxTwoL
       apply hne
       have h1 : (M.map (MulAut.conj g⁻¹).toMonoidHom).map
           (MulAut.conj g).toMonoidHom = M := by
-        simpa using map_conj_inv_map M g⁻¹
+        simpa using StandardType.ggQ2s08t1c_map_conj_map_conj_inv M g⁻¹
       rw [heq] at h1
       exact h1
     have hcore' : pCoreOf 2 (M.map (MulAut.conj g⁻¹).toMonoidHom) =
@@ -236,7 +195,7 @@ theorem exists_nineSettingGen_of_not_mem_uniqueSet {M : Subgroup G}
     CFSG.LocalAnalysis.RankThreeTheoremC.rankThreeIsMaxTwoLocal_map hM (MulAut.conj g)
   have hHtwo : IsTwoLocal (M.map (MulAut.conj g).toMonoidHom) := hHmax.1
   have hHtop : M.map (MulAut.conj g).toMonoidHom ≠ ⊤ :=
-    twoLocal_ne_top hC.cstar.nonab _ hHtwo
+    RankThreeEvenClassification.Helpers.twoLocal_ne_top hC.cstar.nonab _ hHtwo
   have hHM : ¬ M.map (MulAut.conj g).toMonoidHom ≤ M := by
     intro hle
     exact hne (hHmax.2 M hM.1 hle).symm
@@ -266,7 +225,7 @@ theorem exists_nineSetting_of_not_mem_uniqueSet {M : Subgroup G} (hC : CStarSett
     CFSG.LocalAnalysis.RankThreeTheoremC.rankThreeIsMaxTwoLocal_map hM (MulAut.conj g)
   have hHtwo : IsTwoLocal (M.map (MulAut.conj g).toMonoidHom) := hHmax.1
   have hHtop : M.map (MulAut.conj g).toMonoidHom ≠ ⊤ :=
-    twoLocal_ne_top hC.standing.nonab _ hHtwo
+    RankThreeEvenClassification.Helpers.twoLocal_ne_top hC.standing.nonab _ hHtwo
   have hHM : ¬ M.map (MulAut.conj g).toMonoidHom ≤ M := by
     intro hle
     exact hne (hHmax.2 M hM.1 hle).symm

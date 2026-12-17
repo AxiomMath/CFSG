@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4OutTorus
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4OutStmt
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -49,7 +50,7 @@ theorem d4_mem_trialityFieldImage_self_iff (σ : K ≃+* K) (hσ3 : ∀ c, σ (�
     rw [coe_fieldActor, ← hg']
     have hcomp : σ.toRingHom.comp (fixSubfield σ).subtype = (fixSubfield σ).subtype :=
       RingHom.ext fun x => x.2
-    rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL, hcomp]
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL, hcomp]
   · intro hfix
     have hgΓ := graphFixedRootGroup_le TwistTag.D4 K σ.toRingHom g.2
     have hP := ((mem_twistedFixedGroup_iff_twistHom TwistTag.D4 K σ.toRingHom).1 hgΓ).2
@@ -71,7 +72,7 @@ theorem d4_mem_trialityFieldImage_self_iff (σ : K ≃+* K) (hσ3 : ∀ c, σ (�
     have hg'Γ := (d4_mem_twistedFixedGroup_id_iff' (K := fixSubfield σ)).2 ⟨hg', hg'P⟩
     have hσ₀ : (fixSubfieldRestrict σ σ).toRingHom = RingHom.id (fixSubfield σ) :=
       RingHom.ext fun c => Subtype.ext (by
-        rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, coe_fixSubfieldRestrict]
+        rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, coe_fixSubfieldRestrict]
         exact c.2)
     have hid3 : ∀ c : fixSubfield σ, (RingEquiv.refl (fixSubfield σ)) ((RingEquiv.refl
         (fixSubfield σ)) ((RingEquiv.refl (fixSubfield σ)) c)) = c := fun _ => rfl
@@ -175,7 +176,7 @@ theorem d4PtKer_fieldActor {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 �
       calc MulAut.conj (fieldActor (t := TwistTag.D4) σ σ g) *
           (fieldActor σ σ * fieldActor σ φ) =
           fieldActor σ σ * (MulAut.conj g * fieldActor σ φ) := by
-            rw [← mul_assoc, ← mulAut_mul_conj, mul_assoc]
+            rw [← mul_assoc, ← aut_mul_conj, mul_assoc]
         _ = MulAut.conj g * fieldActor σ φ * fieldActor σ σ := hβδ
         _ = MulAut.conj g * (fieldActor σ σ * fieldActor σ φ) := by rw [mul_assoc, hcommδ]
     exact (d4_mem_trialityFieldImage_self_iff σ hσ3 g).2 (hinj (mul_right_cancel e1))

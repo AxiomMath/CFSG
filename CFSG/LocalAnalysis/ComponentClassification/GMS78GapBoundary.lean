@@ -56,7 +56,7 @@ theorem eq_or_eq_of_card
     · exact Or.inl (Subgroup.eq_of_le_of_card_ge hU (by rw [hE.card]; exact hcard))
     · exact Or.inr (Subgroup.eq_of_le_of_card_ge hV (by rw [hVc]; exact hcard))
   · exfalso
-    obtain ⟨x, hxE, hxW⟩ := IsConcreteLE.not_le_iff_exists.mp hEW
+    obtain ⟨x, hxE, hxW⟩ := not_le_iff_exists_mem_notMem.mp hEW
     have hcard2 := hE.card_le_two_mul h hf e hES hE2
     have hDC : E ⊓ (U₁ ⊔ (T ⊓ centralizer (L : Set G))) ≤ centralizer ({x} : Set G) :=
       fun y hy => mem_centralizer_singleton_iff.mpr (congrArg Subtype.val

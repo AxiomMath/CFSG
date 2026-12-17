@@ -31,25 +31,10 @@ theorem le_perfectResidual_of_perfect {H : Type*} [Group H] (Q : Subgroup H) (hQ
     calc Q = ⁅Q, Q⁆ := hQ.symm
       _ ≤ ⁅Subgroup.derivedSeries H n, Subgroup.derivedSeries H n⁆ := Subgroup.commutator_mono ih ih
 
-theorem le_perfectResidualOf {A : Type*} [Group A] {H Q : Subgroup A} (hQH : Q ≤ H)
-    (hQ : ⁅Q, Q⁆ = Q) : Q ≤ perfectResidualOf H := by
-  have hQ' : (Q.subgroupOf H).map H.subtype = Q := by
-    rw [Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hQH]
-  have hperf : ⁅Q.subgroupOf H, Q.subgroupOf H⁆ = Q.subgroupOf H := by
-    apply Subgroup.map_injective H.subtype_injective
-    rw [Subgroup.map_commutator, hQ', hQ]
-  have h1 := le_perfectResidual_of_perfect _ hperf
-  calc Q = (Q.subgroupOf H).map H.subtype := hQ'.symm
-    _ ≤ perfectResidualOf H := Subgroup.map_mono h1
-
-theorem perfectResidualOf_perfect {A : Type*} [Group A] [Finite A] (H : Subgroup A) :
-    ⁅perfectResidualOf H, perfectResidualOf H⁆ = perfectResidualOf H :=
-  Subgroup.isPerfect_iff.mp (CFSG.RankThreeCoreUniqueness.Helpers.finite_perfectResidualOf_isPerfect H)
-
 theorem perfect_le_liftL {x : G} {K : Subgroup (CentralizerBar x)}
     {Q : Subgroup ↥(centralizer ({x} : Set G))} (hQK : Q ≤ K.comap (proj x)) (hQ : ⁅Q, Q⁆ = Q) :
     Q ≤ liftL x K :=
-  le_perfectResidualOf hQK hQ
+  AGLEmbedding.le_perfectResidualOf_of_perfect' hQK hQ
 
 theorem liftL_normal {x : G} {K : Subgroup (CentralizerBar x)} [K.Normal] :
     (liftL x K).Normal := by

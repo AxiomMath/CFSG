@@ -84,7 +84,7 @@ theorem ordinary_of_corefree {G : Type*} [Group G] [Finite G]
     MulEquiv.ofBijective quotient
       ⟨(MonoidHom.ker_eq_bot_iff quotient).mp hkernel, QuotientGroup.mk'_surjective _⟩
   exact ⟨le_top, hcomponent.1,
-    Components.quasisimple_of_equiv equivalence (quasisimple_quotient hcomponent)⟩
+    Open.IsQuasisimple.of_mulEquiv equivalence (quasisimple_quotient hcomponent)⟩
 
 @[expose] noncomputable def badSubgroup (G : Type*) [Group G] : Subgroup G :=
   sSup {subgroup : Subgroup G | IsTwoComponent subgroup ∧ ¬ IsQuasisimple subgroup}

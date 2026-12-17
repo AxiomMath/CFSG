@@ -19,7 +19,7 @@ theorem exists_pow_eq_of_irreducible {P : Type} [CommGroup P] [Finite P] {σx σ
   have hsimple : XMod.IsIrrSec ↥A (⊥ : Subgroup P) ⊤ := by
     refine ⟨?_, fun J hJ _ _ => hirr J fun a ha => ?_⟩
     · obtain ⟨u, hu⟩ := exists_ne (1 : P)
-      exact IsConcreteLE.lt_iff_le_and_exists.2
+      exact lt_iff_le_and_exists_mem_notMem.2
         ⟨bot_le, u, trivial, fun h => hu (Subgroup.mem_bot.1 h)⟩
     · have := hJ ⟨σx, Subgroup.mem_zpowers σx⟩ a ha
       simpa [Subgroup.smul_def] using this

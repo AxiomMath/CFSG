@@ -3,45 +3,16 @@ module
 public import CFSG.Quasithin.Recognition.CertG2TwoOuter
 public import CFSG.Quasithin.Recognition.CertU33AutBound
 public import CFSG.Quasithin.Recognition.CertTwoLocalPair
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Certificates.Kernel.Misc.Coset.C8081
+import CFSG.Shared.Quasithin.Recognition.CertU33DcPG
 
 public section
 
 namespace CFSG.Quasithin
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.Open CFSG.QuasithinUnique
-
-theorem map_commutator_top {G H : Type*} [Group G] [Group H] (f : G →* H)
-    (hf : Function.Surjective f) : (commutator G).map f = commutator H := by
-  rw [commutator_def, commutator_def, Subgroup.map_commutator, Subgroup.map_top,
-    MonoidHom.range_eq_top.2 hf]
-
-theorem commutator_mulEquiv {V Q : Type*} [Group V] [Group Q] (e : V ≃* Q) :
-    Nonempty (↥(commutator V) ≃* ↥(commutator Q)) := by
-  have h : (commutator V).map e.toMonoidHom = commutator Q :=
-    map_commutator_top e.toMonoidHom e.surjective
-  exact ⟨(Subgroup.equivMapOfInjective _ e.toMonoidHom e.injective).trans
-    (MulEquiv.subgroupCongr h)⟩
-
-theorem center_eq_bot_of_simple_nonabelian {G : Type*} [Group G] [IsSimpleGroup G]
-    (h : ∃ x y : G, x * y ≠ y * x) : Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h1 | h1
-  · exact h1
-  · exfalso
-    obtain ⟨x, y, hxy⟩ := h
-    have hx : x ∈ Subgroup.center G := by rw [h1]; trivial
-    exact hxy ((Subgroup.mem_center_iff.1 hx y).symm)
-
-theorem u33G_nonabelian
-    : ∃ x y : U33G, x * y ≠ y * x := by
-  obtain ⟨x, y, hxy⟩ := u33J_nonabelian
-  refine ⟨u33ToJ.symm x, u33ToJ.symm y, fun h => hxy ?_⟩
-  have := congrArg u33ToJ h
-  simpa using this
-
-theorem center_u33G
-    : Subgroup.center U33G = ⊥ := by
-  have := isSimpleGroup_u33Pres
-  exact center_eq_bot_of_simple_nonabelian u33G_nonabelian
 
 section G2
 
@@ -67,7 +38,7 @@ theorem g2_quotient_injective
     apply g2HomC_injective h2
     rw [map_mul, map_mul]
     exact Subgroup.mem_center_iff.1 hx (g2HomC h2 y)
-  rw [center_u33G] at hcen
+  rw [LocalAnalysis.UniquenessCase.PartTwo.sixteenC8SpinG2_center_u33G] at hcen
   exact hcen
 
 theorem g2_quotient_commutator_equiv
@@ -89,7 +60,7 @@ theorem isG22Prime_equiv
     (W : Type) [Group W] (h : F6.IsG22Prime W) :
     Nonempty (W ≃* PSU3 3 1) := by
   obtain ⟨V, _, ⟨K, _, _, hK, ⟨eV⟩⟩, ⟨eW⟩⟩ := h
-  obtain ⟨c⟩ := commutator_mulEquiv eV
+  obtain ⟨c⟩ := nonempty_commutator_mulEquiv eV
   obtain ⟨d⟩ := g2_quotient_commutator_equiv K hK
   exact ⟨eW.trans (c.trans d)⟩
 
@@ -103,7 +74,7 @@ theorem g22Prime_bridge
     (fun W _ _ hW => ?_) D H₁ H₂ h
   obtain ⟨e⟩ := isG22Prime_equiv W hW
   obtain ⟨f⟩ := u33Pres_mulEquiv_PSU3
-  have : Finite U33G := u33Pres_finite_card_le.1
+  have : Finite U33G := CertificateChecks.KernelMiscCoset.C8081.card_le.1
   exact TwoLocalPairProp.of_mulEquiv (e.trans f.symm).symm u33Extra.twoLocalPairProp
 
 section Aut
@@ -150,7 +121,7 @@ theorem g2Action_injective
       apply g2HomC_injective h2
       rw [map_mul, map_mul, hr]
       exact (hcomm y).symm
-    rw [center_u33G] at hcen
+    rw [LocalAnalysis.UniquenessCase.PartTwo.sixteenC8SpinG2_center_u33G] at hcen
     rw [Subgroup.mem_bot.1 hcen, map_one] at hr
     exact Subgroup.mem_bot.2 hr.symm
   ·
@@ -187,7 +158,7 @@ theorem card_g2Group
 theorem g2Action_bijective
     [Finite k] (h2 : (2 : k) = 0) (hk2 : ∀ c : k, c = 0 ∨ c = 1) :
     Function.Bijective (g2Action h2 hk2) := by
-  have : Finite U33G := u33Pres_finite_card_le.1
+  have : Finite U33G := CertificateChecks.KernelMiscCoset.C8081.card_le.1
   refine (g2Action_injective h2 hk2).bijective_of_nat_card_le ?_
   rw [card_g2Group h2 hk2]
   exact card_mulAut_u33Pres_le

@@ -92,7 +92,7 @@ theorem ggTorusWNormSC_unitary_four_prime {K : Type} [Field K] [Finite K]
     intro g hg b hgb
     obtain ⟨u, M', hM', rfl⟩ := hGU g hg
     exact UnitaryThreeP.mem_primeFormUnitary_of_pow_prime_pow_eq_one h hpq hd0 hM' (c := u)
-      (by rw [Units.val_mul, GeneralLinearGroup.coe_scalar, TableBUD.scalar_mul_eq_smul]) hgb
+      (by rw [Units.val_mul, GeneralLinearGroup.coe_scalar, scalar_mul_eq_smul_mat]) hgb
   by_cases hcent : ∀ g ∈ G, g ^ p = 1 → ∀ x ∈ G, x * g = g * x
   ·
     let H₁ : Subgroup (primeFormUnitary h (idGram K d)) :=
@@ -147,7 +147,7 @@ theorem ggTorusWNormSC_unitary_four_prime {K : Type} [Field K] [Finite K]
                 (GeneralLinearGroup.scalar (Fin d) c'⁻¹ * M') * P := by group
             _ = GeneralLinearGroup.scalar (Fin d) c' * ((P : GL (Fin d) K)⁻¹ *
                 (GeneralLinearGroup.scalar (Fin d) c'⁻¹ * M') * P) := by rw [← hcs]; group
-        rw [e2, Units.val_mul, GeneralLinearGroup.coe_scalar, TableBUD.scalar_mul_eq_smul]
+        rw [e2, Units.val_mul, GeneralLinearGroup.coe_scalar, scalar_mul_eq_smul_mat]
         exact (hdiagG y hyG hyp).smul _
       obtain ⟨π, hπs, hπker, hdiag⟩ :=
         LineU.exists_diagModel_of_frame h hd hcov.1

@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.S11d.PSUFix
 public import CFSG.RankThree.PartOne.S11d.PSLRank
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeModel
+import CFSG.Mathlib.Data.Int.Init
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_3
 
 public section
 
@@ -20,13 +23,13 @@ abbrev linOf (g : GL (Fin n) K) : Module.End K (Fin n → K) :=
   Matrix.toLin' (g : Matrix (Fin n) (Fin n) K)
 
 theorem linOf_apply (g : GL (Fin n) K) (v : Fin n → K) :
-    linOf g v = (g : Matrix (Fin n) (Fin n) K) *ᵥ v := Matrix.toLin'_apply _ _
+    linOf g v = (g : Matrix (Fin n) (Fin n) K) *ᵥ v := Matrix.mulVecLin_apply _ _
 
 theorem linOf_mul (g g' : GL (Fin n) K) : linOf (g * g') = linOf g * linOf g' := by
-  simp only [linOf, Units.val_mul, Matrix.toLin'_mul, Module.End.mul_eq_comp]
+  simp only [linOf, Units.val_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul, Module.End.mul_eq_comp]
 
 theorem linOf_one : linOf (1 : GL (Fin n) K) = 1 := by
-  simp [linOf, Matrix.toLin'_one, Module.End.one_eq_id]
+  simp [linOf, Matrix.toLin'_apply', Matrix.mulVecLin_one, Module.End.one_eq_id]
 
 theorem linOf_pow (g : GL (Fin n) K) (k : ℕ) : linOf (g ^ k) = linOf g ^ k := by
   induction k with
@@ -192,7 +195,7 @@ theorem not_dvd_of_rank [Finite K] (hn : 3 ≤ n) (hp : p.Prime)
     funext k
     by_cases hk : k = i <;> by_cases hk' : k = j <;>
       simp [Pi.mulSingle_apply, hk, hk', hζp, inv_pow]
-  have h2 := two_le_pRank_of_two_elements (P := ↥(gramSU h (idGram K n))) hp (e₁ := D₁) (e₂ := D₂)
+  have h2 := two_le_pRank_of_commute_independent (P := ↥(gramSU h (idGram K n))) hp (e₁ := D₁) (e₂ := D₂)
     hcomm (Subtype.ext (hpow i0 i1)) (Subtype.ext (hpow i1 i2)) (fun i j hij => by
       have h1 := congrArg (fun g : ↥(gramSU h (idGram K n)) => (g : GL (Fin n) K)) hij
       simp only [Subgroup.coe_mul, Subgroup.coe_zpow, Subgroup.coe_one] at h1
@@ -217,23 +220,6 @@ end Torus
 section Cyclic
 
 variable {F n p : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 F K)
-
-theorem dvd_of_natMod_aux {p : ℕ} (hp : 0 < p) (i : ℤ) (h : p ∣ (i % p).toNat) : (p : ℤ) ∣ i := by
-  have hlt : (i % p).toNat < p := by
-    have h1 : i % p < p := Int.emod_lt_of_pos _ (by exact_mod_cast hp)
-    have h2 : (0 : ℤ) ≤ i % p := Int.emod_nonneg _ (by exact_mod_cast hp.ne')
-    omega
-  have h0 : (i % p).toNat = 0 := Nat.eq_zero_of_dvd_of_lt h hlt
-  have h2 : (0 : ℤ) ≤ i % p := Int.emod_nonneg _ (by exact_mod_cast hp.ne')
-  exact Int.dvd_of_emod_eq_zero (by omega)
-
-theorem zpow_eq_pow_natMod_aux {G : Type*} [Group G] {g : G} {p : ℕ} (hp : 0 < p)
-    (hg : g ^ p = 1) (i : ℤ) : g ^ i = g ^ (i % p).toNat := by
-  have h1 : i = (p : ℤ) * (i / p) + i % p := (Int.mul_ediv_add_emod i p).symm
-  have h2 : (0 : ℤ) ≤ i % p := Int.emod_nonneg _ (by exact_mod_cast hp.ne')
-  conv_lhs => rw [h1]
-  rw [_root_.zpow_add, _root_.zpow_mul, zpow_natCast, hg, _root_.one_zpow, one_mul,
-    ← zpow_natCast, Int.toNat_of_nonneg h2]
 
 theorem cyclic_of_rank [Finite K] (hp : p.Prime) (hodd : Odd p) (hpq : ¬ p ∣ 2 ^ F + 1)
     {A : GL (Fin n) K} (hA : A ∈ gramSU h (idGram K n)) (hAp : A ^ p = 1) (hA1 : A ≠ 1)
@@ -266,14 +252,16 @@ theorem cyclic_of_rank [Finite K] (hp : p.Prime) (hodd : Odd p) (hpq : ¬ p ∣ 
   have hgp : g ^ p = 1 := linOf_injective (by rw [linOf_pow, hgu, hup, linOf_one])
   have hgp' : (⟨g, hg⟩ : ↥(gramSU h (idGram K n))) ^ p = 1 := Subtype.ext hgp
   have hAp' : (⟨A, hA⟩ : ↥(gramSU h (idGram K n))) ^ p = 1 := Subtype.ext hAp
-  have h2 := two_le_pRank_of_two_elements (P := ↥(gramSU h (idGram K n))) hp
+  have h2 := two_le_pRank_of_commute_independent (P := ↥(gramSU h (idGram K n))) hp
     (e₁ := ⟨g, hg⟩) (e₂ := ⟨A, hA⟩) (Subtype.ext hga) hgp' hAp' (fun i j hij => by
-      rw [zpow_eq_pow_natMod_aux hp.pos hgp' i, zpow_eq_pow_natMod_aux hp.pos hAp' j] at hij
+      rw [zpow_eq_pow_natMod hp.pos hgp' i, zpow_eq_pow_natMod hp.pos hAp' j] at hij
       have h3 : u ^ (i % p).toNat * (linOf A) ^ (j % p).toNat = 1 := by
         have := congrArg (fun x : ↥(gramSU h (idGram K n)) => linOf (x : GL (Fin n) K)) hij
-        simpa [linOf_mul, linOf_pow, hgu, linOf_one] using this
+        simp only [Subgroup.coe_mul, Subgroup.coe_pow, Subgroup.coe_one, linOf_mul, linOf_pow,
+          hgu, linOf_one] at this
+        exact this
       obtain ⟨h4, h5⟩ := hindep _ _ h3
-      exact ⟨dvd_of_natMod_aux hp.pos i h4, dvd_of_natMod_aux hp.pos j h5⟩)
+      exact ⟨dvd_of_natMod hp.pos i h4, dvd_of_natMod hp.pos j h5⟩)
   omega
 
 include h in

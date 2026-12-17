@@ -1,8 +1,9 @@
 
 module
 
-public import CFSG.Sporadic.J4.QT2LocCheck
 public import CFSG.Sporadic.J4.QTProof
+import Certificates.Kernel.J4Q.C4002
+public meta import CFSG.Sporadic.J4.QT2LocNative
 
 @[expose] public section
 
@@ -53,7 +54,7 @@ def tSet : Set J := {x | ∃ c ∈ tMasks, x = eta uJ 11 c}
 
 theorem mem_tMasks_act {ℓ : ℤ} (hℓ : ℓ ∈ letters) {c : ℕ} (hc : c ∈ tMasks) :
     act ℓ c ∈ tMasks := by
-  have h := tClosed_true
+  have h := CertificateChecks.KernelJ4Q.tClosed_ok
   unfold chkTClosed at h
   simp only [List.all_eq_true] at h
   have := h c hc ℓ hℓ
@@ -92,7 +93,7 @@ theorem tSet_conj (hM : MatFacts) :
 theorem not_mem_Eg_conj (hM : MatFacts) {ℓ : ℕ} (hℓ1 : 1 ≤ ℓ) (hℓ6 : ℓ ≤ 6) {x : J}
     (hx : x ∈ tSet) :
     pathElt (repPaths.getD ℓ []) * x * (pathElt (repPaths.getD ℓ []))⁻¹ ∉ Eg uJ 11 := by
-  have hD := chkD_true
+  have hD := CertificateChecks.KernelJ4Q.chkD_ok
   unfold chkD at hD
   simp only [List.all_eq_true, Bool.and_eq_true] at hD
   obtain ⟨c, hc, rfl⟩ := hx
@@ -126,10 +127,6 @@ theorem not_mem_Eg_conj (hM : MatFacts) {ℓ : ℕ} (hℓ1 : 1 ≤ ℓ) (hℓ6 :
     (List.mem_map.2 ⟨c'', List.mem_range.2 (by simpa using hc''), rfl⟩)
   apply differs_toVec h4
   rw [frApply_toVec_eq_vecMul, h3, etaVec_toVec hM 11 le_rfl]
-
-theorem comm_of_mem_centralizer {G : Type*} [Group G] {y q : G}
-    (h : q ∈ Subgroup.centralizer ({y} : Set G)) : q * y = y * q :=
-  Subgroup.mem_centralizer_singleton_iff.mp h
 
 theorem constrained_of_centralizer_le {G : Type*} [Group G] (H E : Subgroup G) (y : G)
     (hE2 : IsPGroup 2 ↥E) (hab : ∀ x ∈ E, ∀ e ∈ E, x * e = e * x) (hy : y ∈ E)

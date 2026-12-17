@@ -17,7 +17,7 @@ section MainResults
 
 variable {G : Type*} [Group G] [Finite G] [IsMinCE G]
 omit [Finite G] [IsMinCE G] in
-private theorem CFSG.section16_conjugatesOfSetBySet_univ_eq_section14ConjugacyClosure
+public theorem CFSG.section16_conjugatesOfSetBySet_univ_eq_section14ConjugacyClosure
     (X : Set G) :
     section16ConjugatesOfSetBySet X Set.univ = section14ConjugacyClosure X := by
   ext z
@@ -29,7 +29,7 @@ private theorem CFSG.section16_conjugatesOfSetBySet_univ_eq_section14ConjugacyCl
     refine ⟨x, hx, g⁻¹, by simp, ?_⟩
     simp [mul_assoc]
 
-private theorem CFSG.section16_tildeM_section14R_eq
+public theorem CFSG.section16_tildeM_section14R_eq
     (M : Subgroup G) :
     section16TildeM M (fun x : G => section14R x) = section14Tilde M := by
   ext y
@@ -131,7 +131,7 @@ public theorem CFSG.theorem_16_E_2
       rcases hMs.2.2 M hM with ⟨R, hR, huniq⟩
       rcases hR with ⟨hRmem, ⟨g, hMg⟩⟩
       have hpσR : q ∈ section10SigmaPrimes R := by
-        rw [hMg, section16_sigmaPrimes_conjBy (G := G) R g] at hpσM
+        rw [hMg, CFSG.section14_sigmaPrimes_conjBy (G := G) R g] at hpσM
         exact hpσM
       rcases List.mem_iff_get.mp hRmem with ⟨iM, hiM⟩
       let i : Fin (Ms.map section10SigmaPrimes).length :=

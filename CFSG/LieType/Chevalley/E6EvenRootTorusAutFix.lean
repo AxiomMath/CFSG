@@ -2,6 +2,12 @@ module
 
 public import CFSG.LieType.Chevalley.E6EvenRootTorusCentralizer
 public import CFSG.LieType.Chevalley.SignKernelComponentBorel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -14,10 +20,6 @@ open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley (rootDiagUnit)
 section SL2
 
 variable {F : Type} [Field F]
-
-theorem mul_apply_two (A B : Matrix (Fin 2) (Fin 2) F) (i j : Fin 2) :
-    (A * B) i j = A i 0 * B 0 j + A i 1 * B 1 j := by
-  rw [Matrix.mul_apply, Fin.sum_univ_two]
 
 theorem coe_mul_SL2 (A B : SL2 F) :
     ((A * B : SL2 F) : Matrix (Fin 2) (Fin 2) F) =
@@ -42,10 +44,6 @@ theorem entries_of_mul_self (h2 : (2 : F) = 0) {Y : SL2 F} (hY : Y * Y = 1) :
   refine ⟨sub_eq_zero.1 (pow_eq_zero_iff (n := 2) (by norm_num) |>.1 hsq), ?_⟩
   linear_combination e00
 
-theorem HSL_inv (t : Fˣ) : (HSL t)⁻¹ = HSL t⁻¹ := by
-  refine E6GraphRootSL2.SL2_ext fun i j => ?_
-  fin_cases i <;> fin_cases j <;> simp [coe_HSL, adjugate_fin_two]
-
 theorem entries_conj_HSL (t : Fˣ) (Y : SL2 F) :
     ((HSL t * Y * (HSL t)⁻¹ : SL2 F) : Matrix (Fin 2) (Fin 2) F) 0 0 =
         (Y : Matrix (Fin 2) (Fin 2) F) 0 0 ∧
@@ -57,7 +55,7 @@ theorem entries_conj_HSL (t : Fˣ) (Y : SL2 F) :
         (Y : Matrix (Fin 2) (Fin 2) F) 1 1 := by
   have ht : (t : F) * ((t⁻¹ : Fˣ) : F) = 1 := by
     rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-  rw [HSL_inv, coe_mul_SL2, coe_mul_SL2, coe_HSL, coe_HSL]
+  rw [StandardType.splitDiagHSL_inv, coe_mul_SL2, coe_mul_SL2, coe_HSL, coe_HSL]
   simp only [mul_apply_two, of_apply, cons_val', cons_val_zero, cons_val_one, empty_val',
     cons_val_fin_one, zero_mul, mul_zero, add_zero, zero_add, inv_inv]
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -147,11 +145,6 @@ theorem le_or_le_of_normalized_SL2 (h2 : (2 : F) = 0) {t : Fˣ} (ht : t ≠ 1)
     push Not at hex
     exact fun Y hY => ⟨_, hv Y hY (hex Y hY)⟩
 
-theorem WSL_mul_HSL_mul_inv (t : Fˣ) : WSL * HSL t * WSL⁻¹ = HSL t⁻¹ := by
-  refine E6GraphRootSL2.SL2_ext fun i j => ?_
-  fin_cases i <;> fin_cases j <;>
-    simp [coe_WSL, coe_HSL, adjugate_fin_two, Matrix.mul_apply, Fin.sum_univ_two]
-
 end SL2
 
 variable {K : Type} [Field K]
@@ -222,37 +215,13 @@ theorem eq_bot_of_isPGroup_two {L : Type*} [Group L] [Finite L]
     have : Group.IsPerfect L := ⟨hperf⟩
     exact Group.IsPerfect.not_isNilpotent (L ⧸ center L) hP.isNilpotent
 
-theorem eq_one_of_pow_two_pow_eq_one {M : Type*} [Group M] {H : Subgroup M}
-    (hH : Odd (Nat.card H)) {h : M} (hh : h ∈ H) {n : ℕ} (hn : h ^ 2 ^ n = 1) : h = 1 := by
-  have h1 : orderOf (⟨h, hh⟩ : H) ∣ 2 ^ n :=
-    orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa using hn))
-  have h3 : orderOf (⟨h, hh⟩ : H) = 1 := by
-    obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1
-    rcases j with _ | j
-    · simpa using hj
-    · have h2 := orderOf_dvd_natCard (⟨h, hh⟩ : H)
-      rw [hj] at h2
-      exact absurd (Odd.of_dvd_nat hH h2)
-        (by rw [pow_succ]; exact Nat.not_odd_iff_even.2 (even_two.mul_left _))
-  exact congrArg Subtype.val (orderOf_eq_one_iff.1 h3)
-
 variable {C : Type*} [Group C] [Finite C]
-
-theorem map_eq_of_le (β : MulAut C) {S : Subgroup C} (hS : ∀ x ∈ S, β x ∈ S) :
-    S.map β.toMonoidHom = S :=
-  Subgroup.eq_of_le_of_card_ge (Subgroup.map_le_iff_le_comap.2 fun x hx => hS x hx)
-    (Subgroup.card_map_of_injective (f := β.toMonoidHom) β.injective).ge
 
 theorem symm_mem (β : MulAut C) {S : Subgroup C} (hS : ∀ x ∈ S, β x ∈ S) {y : C} (hy : y ∈ S) :
     β.symm y ∈ S := by
   rw [← map_eq_of_le β hS] at hy
   obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.1 hy
   simpa using hz
-
-theorem map_mem_normalizer (β : MulAut C) {S : Subgroup C} (hS : ∀ x ∈ S, β x ∈ S) {y : C}
-    (hy : y ∈ normalizer (S : Set C)) : β y ∈ normalizer (S : Set C) := by
-  rw [← map_eq_of_le β hS, ← Subgroup.map_equiv_normalizer_eq]
-  exact Subgroup.mem_map_of_mem _ hy
 
 end Generic
 
@@ -307,7 +276,7 @@ theorem map_mem_of_factor {M : Type*} [Group M] {G N Q L H : Subgroup M} (hNG : 
   have hn' : (l * h) ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
   rw [Commute.mul_pow (hLH l hl h hh)] at hn'
   have hh1 : h = 1 := by
-    refine eq_one_of_pow_two_pow_eq_one hH hh (n := n) (hLH1 (h ^ 2 ^ n) ?_ (pow_mem hh _))
+    refine eq_one_of_mem_odd hH hh (a := n) (hLH1 (h ^ 2 ^ n) ?_ (pow_mem hh _))
     rw [eq_inv_of_mul_eq_one_right hn']
     exact inv_mem (pow_mem hl _)
   subst hh1
@@ -402,7 +371,7 @@ theorem map_mem_parabolicRadical
       (inf_le_left.trans (parabolicRadical_le_posUnipotent setA))
   have hH : Odd (Nat.card (thetaTorus (RingHom.id k))) := by
     rw [card_thetaTorus h2, Nat.card_units, hk]
-    exact odd_two_pow_sub_one hf
+    exact odd_two_pow_sub_one' hf
   have hQN : parabolicRadical TwistTag.E6.tag k setA ⊓ adjointGroup TwistTag.E6.tag k ≤
       normalizer (rootSubgroup TwistTag.E6.tag k e6HighestRoot :
         Set (ModGL TwistTag.E6.tag k)) ⊓ adjointGroup TwistTag.E6.tag k :=
@@ -469,8 +438,8 @@ theorem conj_mem_rootSubgroup
     {x : ModGL TwistTag.E6.tag k} (hx : x ∈ rootSubgroup TwistTag.E6.tag k γ) :
     g * x * g⁻¹ ∈ rootSubgroup TwistTag.E6.tag k (w • γ) := by
   have h := conj_mem_rootSpan_of_mapsRootLines hg hgw (S := {γ})
-    (fun α hα => by rw [Set.mem_singleton_iff.1 hα]; exact hγ) (by rwa [rootSpan_singleton])
-  rwa [Set.image_singleton, rootSpan_singleton] at h
+    (fun α hα => by rw [Set.mem_singleton_iff.1 hα]; exact hγ) (by rwa [Quasithin.SmithCurtis.Chev.rootSpan_singleton])
+  rwa [Set.image_singleton, Quasithin.SmithCurtis.Chev.rootSpan_singleton] at h
 
 theorem map_mem_rootSpan_of_forall
     {τ : Tag} (α : MulAut (adjointGroup τ k))
@@ -674,25 +643,13 @@ theorem nTheta_conj_thetaTorusHom
     (t : kˣ) :
     E6GraphLevi.thetaSL2 k WSL * thetaTorusHom k t * (E6GraphLevi.thetaSL2 k WSL)⁻¹ =
       (thetaTorusHom k t)⁻¹ := by
-  simp only [thetaTorusHom_eq_thetaSL2, ← map_inv, ← map_mul, WSL_mul_HSL_mul_inv, HSL_inv]
+  simp only [thetaTorusHom_eq_thetaSL2, ← map_inv, ← map_mul, GH74.GLS.Stage1.Thm3.Sec8.G2Syl.WSL_conj_HSL, StandardType.splitDiagHSL_inv]
 
 theorem negRootSubgroup_le_thetaRankOneGroup :
     rootSubgroup TwistTag.E6.tag k (-e6HighestRoot) ≤ thetaRankOneGroup (RingHom.id k) := by
   intro x hx
   obtain ⟨c, rfl⟩ := mem_rootSubgroup.1 hx
   exact Subgroup.mem_sup_right ((mem_thetaNegRootGroup (RingHom.id k)).2 ⟨c, rfl⟩)
-
-theorem exists_units_ne_one [Finite k] {f : ℕ} (hf : 2 ≤ f) (hk : Nat.card k = 2 ^ f) :
-    ∃ t : kˣ, t ≠ 1 := by
-  by_contra h
-  push Not at h
-  have h1 : Nat.card kˣ = 1 :=
-    Nat.card_eq_one_iff_unique.2 ⟨⟨fun a b => (h a).trans (h b).symm⟩, ⟨1⟩⟩
-  rw [Nat.card_units, hk] at h1
-  have h4 : 4 ≤ 2 ^ f :=
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  omega
 
 theorem thetaTorusHom_mem_thetaTorus
     (t : kˣ) :
@@ -782,7 +739,7 @@ theorem map_rootSubgroup_le_or_le
       (y : ModGL TwistTag.E6.tag k) ∈ rootSubgroup TwistTag.E6.tag k ρ →
         (α y : ModGL TwistTag.E6.tag k) ∈ rootSubgroup TwistTag.E6.tag k (-e6HighestRoot)) := by
   have h2 : (2 : k) = 0 := two_eq_zero_of_card (by omega) hk
-  obtain ⟨t, ht⟩ := exists_units_ne_one hf hk
+  obtain ⟨t, ht⟩ := Quasithin.Vol2.Ch11.SecO1.exists_units_ne_one hf hk
   obtain ⟨S, hS⟩ : ∃ S : Subgroup (ModGL TwistTag.E6.tag k),
       S = ((rootSubgroup TwistTag.E6.tag k ρ).subgroupOf (adjointGroup TwistTag.E6.tag k)).map
         ((adjointGroup TwistTag.E6.tag k).subtype.comp α.toMonoidHom) := ⟨_, rfl⟩
@@ -828,7 +785,7 @@ theorem eq_one_of_fix
   have h2 : (2 : k) = 0 := two_eq_zero_of_card hf1 hk
   have hHodd : Odd (Nat.card (thetaTorus (RingHom.id k))) := by
     rw [card_thetaTorus h2, Nat.card_units, hk]
-    exact odd_two_pow_sub_one hf1
+    exact odd_two_pow_sub_one' hf1
   have hθ : IsRoot TwistTag.E6.tag e6HighestRoot := isRoot_e6HighestRoot
   rcases map_rootSubgroup_le_or_le hf hk α hH hL hθ
       (rootSubgroup_le_thetaRankOneGroup (K := k)) with hU | hU <;>
@@ -855,7 +812,7 @@ theorem eq_one_of_fix
         _ = (⟨_, hhG⟩ : adjointGroup TwistTag.E6.tag k) ^ 2 ^ n * z := by group
     rw [center_adjointGroup_eq_bot, Subgroup.mem_bot] at hz
     have h1 : thetaTorusHom k c = 1 :=
-      eq_one_of_pow_two_pow_eq_one hHodd (thetaTorusHom_mem_thetaTorus c) (n := n)
+      eq_one_of_mem_odd hHodd (thetaTorusHom_mem_thetaTorus c) (a := n)
         (by simpa using congrArg Subtype.val hz)
     have h1' : (⟨_, hhG⟩ : adjointGroup TwistTag.E6.tag k) = 1 := Subtype.ext h1
     rw [hαh, h1', map_one]
@@ -893,7 +850,7 @@ theorem eq_one_of_fix
       rw [hβy, Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, hn]
       exact h
     obtain ⟨c, hc⟩ := exists_eq_conj_thetaTorusHom hf1 hk _ hβL hβU hβV
-    obtain ⟨t, ht⟩ := exists_units_ne_one hf hk
+    obtain ⟨t, ht⟩ := Quasithin.Vol2.Ch11.SecO1.exists_units_ne_one hf hk
     have htG := thetaTorusHom_mem_adjointGroup h2 t
     have e1 : (((MulAut.conj n * α) ⟨_, htG⟩ : adjointGroup TwistTag.E6.tag k) :
         ModGL TwistTag.E6.tag k) = (thetaTorusHom k t)⁻¹ := by

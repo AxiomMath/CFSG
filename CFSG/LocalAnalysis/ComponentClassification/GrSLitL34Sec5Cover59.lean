@@ -56,7 +56,6 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageComp
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFourPresentation
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
@@ -70,12 +69,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -87,6 +83,19 @@ public import Certificates.Certificate8
 public import Certificates.Certificate9
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.GroupTheory.Solvable
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -171,7 +180,7 @@ theorem sup_oddIn_eq_of_le_of_isL34Type {J L : Subgroup G} (hJL : J ≤ L)
   set π := QuotientGroup.mk' (pPrimeCore 2 ↥L) with hπ
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective _
   have hKπ : K.map π = center (↥L ⧸ pPrimeCore 2 ↥L) := by
-    rw [hK, Sol78.fusionZStar_eq_comap, map_comap_eq_self_of_surjective hπs]
+    rw [hK, GrS4.fusionZStar_eq_comap_pPrimeCore, map_comap_eq_self_of_surjective hπs]
   have hsupQ : J'.map π ⊔ center (↥L ⧸ pPrimeCore 2 ↥L) = ⊤ := by
     rw [← hKπ, ← Subgroup.map_sup, hsupK, map_top_of_surjective _ hπs]
   have hperfL : commutator ↥L = ⊤ := by
@@ -180,7 +189,7 @@ theorem sup_oddIn_eq_of_le_of_isL34Type {J L : Subgroup G} (hJL : J ≤ L)
   have hperfQ : commutator (↥L ⧸ pPrimeCore 2 ↥L) = ⊤ := by
     rw [_root_.commutator_def, ← map_top_of_surjective _ hπs, ← map_commutator,
       ← _root_.commutator_def, hperfL]
-  have hJQ : J'.map π = ⊤ := eq_top_of_sup_center_eq_top hperfQ hsupQ
+  have hJQ : J'.map π = ⊤ := eq_top_of_sup_center hperfQ hsupQ
   have hJO : J' ⊔ pPrimeCore 2 ↥L = ⊤ := by
     have h1 := comap_map_eq π J'
     rw [hJQ, comap_top, hπ, QuotientGroup.ker_mk'] at h1

@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThirteenLoc
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.HeisThirteen
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeModelSignalizersTools
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ElevenSteps
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -20,26 +22,6 @@ open CFSG.Monster CFSG.Monster.B CFSG.Monster.AxisCount CFSG.AGLEmbedding.Norton
   CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThirteenLocal
   CFSG.AGLEmbedding.Norton.GenD13 CFSG.AGLEmbedding.Norton.MON11_13
   CFSG.HardMathSupport.Timmesfeld.Proving CFSG.Open
-
-theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] {N : Subgroup G} [Finite N] {a : G}
-    (h : ∀ n ∈ N, a * n * a⁻¹ ∈ N) : a ∈ Subgroup.normalizer (N : Set G) := by
-  let φ : N → N := fun n => ⟨a * n * a⁻¹, h n n.2⟩
-  have hφ : Function.Injective φ := by
-    intro m n hmn
-    have := congrArg Subtype.val hmn
-    simp only [φ, mul_left_inj, mul_right_inj] at this
-    exact Subtype.ext this
-  have hsurj := Finite.injective_iff_surjective.1 hφ
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · exact h g
-  · intro hg
-    obtain ⟨n, hn⟩ := hsurj ⟨a * g * a⁻¹, hg⟩
-    have := congrArg Subtype.val hn
-    simp only [φ, mul_left_inj, mul_right_inj] at this
-    rw [← this]
-    exact n.2
 
 theorem centralizes_of_inverts {G : Type*} [Group G] {N : Subgroup G} {v a : G}
     (hv : ∀ n ∈ N, v * n * v⁻¹ = n⁻¹) (ha : ∀ n ∈ N, a⁻¹ * n * a⁻¹⁻¹ ∈ N) {n : G} (hn : n ∈ N) :
@@ -80,7 +62,7 @@ theorem gLAPPrimeCoreOf_c13_eq_bot
   have : Fact (Nat.Prime 13) := ⟨by norm_num⟩
   set N := GLAPPrimeCoreOf 13 (Subgroup.centralizer ({gw genD13W1} : Set Gmat)) with hNdef
   obtain ⟨f0, f1, f2, f3, f4, f5, f7, f9, f10, f11, f12, f13, f14, f15, f16, f17, f18, f19,
-    f20, f21, f22, n1, n2, n3, n4, n5, n6, n7⟩ := thirteen_b_facts
+    f20, f21, f22, n1, n2, n3, n4, n5, n6, n7⟩ := Certificates.certificate16958
   obtain ⟨hg13, hd13, hc13, hcg, hcc2, hdg, hc1, -⟩ := d13_gw_facts
   have f6 : gw bW13 ^ 13 = 1 := by
     have h := heis_pow_thirteen hcg hcc2 hdg hc13 hg13 hd13 1 9 5
@@ -111,7 +93,7 @@ theorem gLAPPrimeCoreOf_c13_eq_bot
   have hvN : ∀ n ∈ N, gw vW13 * n * (gw vW13)⁻¹ ∈ N := hCc _ f0
   have hvinvN : ∀ {n : Gmat}, n ∈ N → gw vW13 * n * (gw vW13)⁻¹ = n⁻¹ := fun hn =>
     CFSG.Wreathed.OriginalAllPrime.ModelSignalizers.conj_eq_inv_of_inf_centralizer_eq_bot
-      hv2 (mem_normalizer_of_conj_mem hvN) hNv hn
+      hv2 (StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem hvN) hNv hn
   have hgN : ∀ n ∈ N, gw genD13W0 * n * (gw genD13W0)⁻¹ = n := by
     intro n hn
     have ha : ∀ m ∈ N, (gw genD13W0 ^ 6)⁻¹ * m * (gw genD13W0 ^ 6)⁻¹⁻¹ ∈ N := by
@@ -218,7 +200,7 @@ theorem gLAPPrimeCoreOf_c13_eq_bot
     · rw [pow_two]; exact n7
   have htN : ∀ {n : Gmat}, n ∈ N → gw tW13 * n * (gw tW13)⁻¹ = n⁻¹ := fun hn =>
     CFSG.Wreathed.OriginalAllPrime.ModelSignalizers.conj_eq_inv_of_inf_centralizer_eq_bot
-      f3 (mem_normalizer_of_conj_mem fun n hn => conj_mem_core htc (hpow 12 (by norm_num)) hn)
+      f3 (StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun n hn => conj_mem_core htc (hpow 12 (by norm_num)) hn)
       hNt hn
   have hvt2 : gw vtW13 * gw vtW13 = 1 := by
     rw [hvtv]
@@ -229,7 +211,7 @@ theorem gLAPPrimeCoreOf_c13_eq_bot
       _ = 1 := by rw [f3, hv2, one_mul]
   have hvtN : ∀ {n : Gmat}, n ∈ N → gw vtW13 * n * (gw vtW13)⁻¹ = n⁻¹ := fun hn =>
     CFSG.Wreathed.OriginalAllPrime.ModelSignalizers.conj_eq_inv_of_inf_centralizer_eq_bot
-      hvt2 (mem_normalizer_of_conj_mem fun n hn => conj_mem_core hvtc (hpow 12 (by norm_num)) hn)
+      hvt2 (StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun n hn => conj_mem_core hvtc (hpow 12 (by norm_num)) hn)
       hNvt hn
   rw [eq_bot_iff]
   intro n hn

@@ -16,12 +16,6 @@ open CFSG.ComponentClassification
 
 namespace LayerCC
 
-theorem charP_two_of_natCard {K : Type} [Field K] [Finite K] {f : ℕ}
-    (hK : Nat.card K = 2 ^ f) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card, hK])
-
 theorem not_two_dvd_card_of_isPGroup {G : Type*} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hG : IsPGroup p G) : ¬ 2 ∣ Nat.card G := by
   have := Fact.mk hp
@@ -100,7 +94,7 @@ theorem recipeLinear_layerCenterCyclic
     LargeEvenRecipeLinear d (2 ^ f) fun R _ I F => Q R I F ∧
       LargeEvenSimpleGuard (fun R _ I _ => GGLayerCenterCyclic p R I) R I F := by
   obtain ⟨K, _, _, hK, hQ⟩ := h
-  have := charP_two_of_natCard hK
+  have := charP_two_of_card hK
   have hperf : commutator (SpecialLinearGroup (Fin d) K) = ⊤ := by
     refine (CFSG.LinearGroups.special_linear_isPerfect hd ?_).commutator_eq_top
     rcases Nat.lt_or_ge d 3 with h3 | h3

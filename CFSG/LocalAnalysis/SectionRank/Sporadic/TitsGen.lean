@@ -176,3 +176,42 @@ theorem closure_titsGens_eq_top
 end Tits
 
 end CFSG.SectionRank.TitsGen
+
+end
+
+namespace CFSG.SectionRank.TitsLocal
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Ree
+open CFSG.LieType.Simplicity
+open CFSG.SectionRank.TitsGen
+open scoped commutatorElement
+variable {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime]
+
+public theorem g0_mem :
+    g0 K ∈ commutator (reeFixed ReeTag.F4 K 0) := by
+  refine mem_commutator_of_conj_mem (x := z1 K) ?_
+  have h : z1 K * g0 K * (z1 K)⁻¹ = ⁅(z1 K * z2 K) * g1 K * (z1 K * z2 K)⁻¹, g1 K⁆ :=
+    Subtype.ext tits_R2.symm
+  rw [h]
+  exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
+
+end CFSG.SectionRank.TitsLocal
+
+namespace CFSG.SectionRank.TitsLocal
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Ree
+open CFSG.LieType.Simplicity
+open CFSG.SectionRank.TitsGen
+open scoped commutatorElement
+variable {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime]
+
+public theorem g1_sq_mem :
+    g1 K ^ 2 ∈ commutator (reeFixed ReeTag.F4 K 0) := by
+  refine mem_commutator_of_conj_mem (x := z2 K) ?_
+  have h : z2 K * g1 K ^ 2 * (z2 K)⁻¹ =
+      ⁅z1 K * g1 K * (z1 K)⁻¹, (z2 K * z1 K) * g0 K * (z2 K * z1 K)⁻¹⁆ :=
+    Subtype.ext tits_R1.symm
+  rw [h]
+  exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
+
+end CFSG.SectionRank.TitsLocal

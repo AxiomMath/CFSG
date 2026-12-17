@@ -60,7 +60,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
@@ -144,9 +143,6 @@ theorem llSL_inv (c : k) : (llSL c)⁻¹ = llSL (-c) := by
   show ll c * ll (-c) = 1
   ext i j
   fin_cases i <;> fin_cases j <;> simp [ll, Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem det_ne_zero_GL (B : GL (Fin 4) k) : (B : Matrix (Fin 4) (Fin 4) k).det ≠ 0 :=
-  ((Matrix.isUnit_iff_isUnit_det _).mp B.isUnit).ne_zero
 
 theorem eq_zero_aux₁ {c x y : k} (hx : c * x = x) (hy : c * y = y + x * -1) : x = 0 := by
   by_cases hc : c = 1

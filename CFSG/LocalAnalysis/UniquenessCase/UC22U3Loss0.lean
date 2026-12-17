@@ -32,7 +32,7 @@ theorem exists_equiv_primeFormP {X : Type} [Group X] {n : ℕ} (hX : IsU3 X n) :
   obtain ⟨⟨-, hn1, -, -⟩, K, _, _, hK, ⟨e⟩⟩ :=
     CFSG.LocalAnalysis.EvenBN.GMSK.statedClassicalModel_of_lieModel_PSU3 hX
   have h : UnitaryFieldData 2 n K := ⟨Nat.prime_two, hn1, by rw [hK, ← pow_mul, mul_comm]⟩
-  exact ⟨CFSG.LocalAnalysis.EvenBN.GMSK.two_le_of_lieModel_PSU3 hX, K, inferInstance, h,
+  exact ⟨InS3.two_le_of_lieModel_psu3 hX, K, inferInstance, h,
     ⟨e.trans (CFSG.ComponentClassification.Burgoyne.U.uTransport h (by norm_num))⟩⟩
 
 theorem exists_pow_mul_mem_inner_u3 {X : Type} [Group X] [Finite X] {n : ℕ} (hX : IsU3 X n)

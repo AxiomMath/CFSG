@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210gAux3
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210SetupOrbit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -36,7 +38,7 @@ theorem thm210h
     intro z hz
     obtain ⟨x, hxX, rfl⟩ := (hG.mem_projIn_iff hJ).1 hz
     obtain ⟨y, hy, l, hl, hyl⟩ := exists_mul_orbitClosure_outOrbit h hJ (hXG hxX)
-    have hyG : y ∈ G := orbitClosure_le_group h hJ hy
+    have hyG : y ∈ G := SemisimpleAction.orbitClosure_le_group h hJ hy
     have hlG : l ∈ G := outOrbit_le G A J hl
     refine (hG.mem_projIn_iff hJ).2 ⟨⟨y, hyG⟩, (hmem y).2 ⟨hy, l, hl, by rw [hyl]; exact hxX⟩, ?_⟩
     have hx : x = ⟨y, hyG⟩ * ⟨l, hlG⟩ := Subtype.ext hyl.symm
@@ -51,7 +53,7 @@ theorem thm210h
     intro hle
     have hle' := (h.le_fProd_iff.1 hle).2 J hJ
     have : Group.IsNilpotent ↥(CFSG.fittingSubgroupOf (kJ A J)) :=
-      Thm210.isNilpotent_fittingSubgroupOf _
+      OddStandard.HigherRank.YamadaG23.litFit_nilpotent _
     exact hX₁n (Thm210.isNilpotent_of_injective (Subgroup.inclusion hle')
       (Subgroup.inclusion_injective hle'))
   have hne := h.inf_smear_ne_bot hJ hX₁G₁ hX₁A hX₁D hYn
@@ -112,11 +114,11 @@ theorem thm210g
   have hCP : cenIn J (norIn A J) ≤
       Subgroup.normalizer (projIn (lcal G) J (X ⊓ orbitClosure J A) : Set Γ) := by
     rw [← h.projIn_cenIn hJ]
-    exact Thm210.le_normalizer_of_conj_mem (Thm210.projIn_conj_mem hG hJ fun d hd z hz =>
+    exact le_normalizer_of_forall_conj (Thm210.projIn_conj_mem hG hJ fun d hd z hz =>
       (Subgroup.mem_normalizer_iff.1 (hX₁D hd) z).1 hz)
   have hXP : projIn (lcal G) J X ≤
       Subgroup.normalizer (projIn (lcal G) J (X ⊓ orbitClosure J A) : Set Γ) :=
-    Thm210.le_normalizer_of_conj_mem (Thm210.projIn_conj_mem hG hJ fun x hx z hz =>
+    le_normalizer_of_forall_conj (Thm210.projIn_conj_mem hG hJ fun x hx z hz =>
       (Subgroup.mem_normalizer_iff.1 (hX₁X hx) z).1 hz)
   have hJN : J ≤ Subgroup.normalizer (projIn (lcal G) J (X ⊓ orbitClosure J A) : Set Γ) := by
     rcases h.le_kJ_or_le_normalizer hJ (projIn_le J X) hCP hXP with h1 | h1
@@ -126,7 +128,7 @@ theorem thm210g
       exact Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective h1)
     · exact h1
   have hP₁J : projIn (lcal G) J (X ⊓ orbitClosure J A) = J := by
-    rcases Thm210g.eq_bot_or_eq_of_le_normalizer hJs (projIn_le J _) hJN with h1 | h1
+    rcases eq_bot_or_eq_of_le_normalizer hJs (projIn_le J _) hJN with h1 | h1
     · exact absurd h1 hP₁ne
     · exact h1
   refine ⟨le_antisymm (projIn_le J X) ?_,

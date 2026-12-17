@@ -179,7 +179,7 @@ theorem lambdaSubgroup_top_eq_top {L : Type*} [Group L] [Finite L]
     (hq : CFSG.Open.IsQuasisimple L) :
     lambdaSubgroup (⊤ : Subgroup L) = ⊤ := by
   have hnormal := G8.normal_lambdaSubgroup_top (L := L)
-  rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq
     (lambdaSubgroup (⊤ : Subgroup L)) with hcenter | htop
   · exfalso
     have hΩ : ∀ {p : ℕ}, p.Prime → ∀ y : L, orderOf y = p → y ∈ Subgroup.center L := by

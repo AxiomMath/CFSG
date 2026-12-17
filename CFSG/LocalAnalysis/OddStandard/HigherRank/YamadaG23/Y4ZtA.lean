@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y4T2
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y4GJ
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTrVocB
+import CFSG.Mathlib.Algebra.Quandle
 
 public section
 
@@ -14,29 +15,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {s : Setting3 G L}
   {e : Setting3.Ext s}
-
-private lemma y4Zt_zmod4_pow_four (x : Multiplicative (ZMod 4)) : x ^ 4 = 1 := by
-  apply Multiplicative.ext
-  rw [toAdd_pow, toAdd_one]
-  simp [show (4 : ZMod 4) = 0 from by decide]
-
-private lemma y4Zt_zmod4_prod_pow_four
-    (x : Multiplicative (ZMod 4) × Multiplicative (ZMod 4)) : x ^ 4 = 1 := by
-  apply Prod.ext
-  · have h := map_pow (MonoidHom.fst (Multiplicative (ZMod 4)) (Multiplicative (ZMod 4))) x 4
-    rw [show (MonoidHom.fst (Multiplicative (ZMod 4)) (Multiplicative (ZMod 4))) (x ^ 4)
-        = (x ^ 4).1 from rfl,
-      show (MonoidHom.fst (Multiplicative (ZMod 4)) (Multiplicative (ZMod 4))) x = x.1
-        from rfl] at h
-    rw [h]
-    exact y4Zt_zmod4_pow_four x.1
-  · have h := map_pow (MonoidHom.snd (Multiplicative (ZMod 4)) (Multiplicative (ZMod 4))) x 4
-    rw [show (MonoidHom.snd (Multiplicative (ZMod 4)) (Multiplicative (ZMod 4))) (x ^ 4)
-        = (x ^ 4).2 from rfl,
-      show (MonoidHom.snd (Multiplicative (ZMod 4)) (Multiplicative (ZMod 4))) x = x.2
-        from rfl] at h
-    rw [h]
-    exact y4Zt_zmod4_pow_four x.2
 
 private theorem y4_b1_mem_B (c : Ctx4 s e) : s.fr.b₁ ∈ s.fr.B := by
   rw [SFrame.B, centIn, Subgroup.centralizer_closure, Subgroup.mem_inf]
@@ -76,7 +54,7 @@ private theorem y4_J_comm_exp (c : Ctx4 s e) :
       e.injective (by rw [map_mul, map_mul, mul_comm])
     simpa using congrArg (fun z : ↥(thompsonSubgroup s.fr.B) => (z : G)) h
   · intro j hj
-    have h4 : e ⟨j, hj⟩ ^ 4 = 1 := y4Zt_zmod4_prod_pow_four _
+    have h4 : e ⟨j, hj⟩ ^ 4 = 1 := psi_four _
     have h : (⟨j, hj⟩ : ↥(thompsonSubgroup s.fr.B)) ^ 4 = 1 := by
       apply e.injective
       rw [map_pow, h4, map_one]

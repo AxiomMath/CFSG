@@ -2,6 +2,8 @@ module
 
 public import CFSG.Foundations.Basic
 public import CFSG.Certificates.CosetTablePresented
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_3
 
 public section
 
@@ -123,36 +125,6 @@ theorem mul_self_eq_one_of_lift {E G : Type*} [Group E] [Group G] {ρ : E →* G
       _ = u * (u * v) * v := by rw [hvc u]
       _ = (u * u) * (v * v) := by group
       _ = 1 := by rw [hu2, hexp v hv, one_mul]
-
-theorem commutatorElement_mul_central {E : Type*} [Group E] {x y z z' : E}
-    (hz : z ∈ center E) (hz' : z' ∈ center E) : ⁅x * z, y * z'⁆ = ⁅x, y⁆ := by
-  have h1 := mem_center_iff.mp hz
-  have h2 := mem_center_iff.mp hz'
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc x * z * (y * z') * (z⁻¹ * x⁻¹) * (z'⁻¹ * y⁻¹) =
-      x * (z * y) * (z' * z⁻¹) * x⁻¹ * z'⁻¹ * y⁻¹ := by group
-    _ = x * (y * z) * (z⁻¹ * z') * x⁻¹ * z'⁻¹ * y⁻¹ := by
-      rw [h1 y, ← h2 z⁻¹]
-    _ = x * y * (z' * x⁻¹) * z'⁻¹ * y⁻¹ := by group
-    _ = x * y * x⁻¹ * y⁻¹ := by rw [← h2 x⁻¹]; group
-
-theorem eq_top_of_sup_center {E : Type*} [Group E] [hperf : Group.IsPerfect E]
-    {H Z : Subgroup E} (hZ : Z ≤ center E) (hHZ : H ⊔ Z = ⊤) : H = ⊤ := by
-  have : Z.Normal := ⟨fun n hn g => by
-    rw [mem_center_iff.mp (hZ hn) g, mul_inv_cancel_right]
-    exact hn⟩
-  have hmem : ∀ x : E, ∃ h ∈ H, ∃ z ∈ Z, h * z = x := by
-    intro x
-    have hx : x ∈ ((H ⊔ Z : Subgroup E) : Set E) := by rw [hHZ]; exact mem_top x
-    rw [Subgroup.mul_normal] at hx
-    obtain ⟨h, hh, z, hz, rfl⟩ := hx
-    exact ⟨h, hh, z, hz, rfl⟩
-  rw [eq_top_iff, ← hperf.commutator_eq_top, commutator_def, Subgroup.commutator_le]
-  intro x _ y _
-  obtain ⟨h, hh, z, hz, rfl⟩ := hmem x
-  obtain ⟨h', hh', z', hz', rfl⟩ := hmem y
-  rw [commutatorElement_mul_central (hZ hz) (hZ hz'), commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem hh hh') (inv_mem hh)) (inv_mem hh')
 
 theorem card_le_card_of_relators {E G : Type*} [Group E] [Finite E] [Group.IsPerfect E]
     [Group G] {m : ℕ} {ws : List (List (Fin m × Bool))} [Finite (PG m ws)] (ρ : E →* G)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S11d.LieGoodConclusion
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,7 +18,7 @@ theorem compGoodAt_of_mulEquiv {p : ℕ} {T T' : Type} [Group T] [Group T'] (φ 
     (h : CompGoodAt p (φ b)) : CompGoodAt p b := by
   intro E hE
   have hE' := isComponentOf_map_mulEquiv φ hE
-  rw [map_centralizer_singleton_mulEquiv_good φ b] at hE'
+  rw [lmap_centralizer φ b] at hE'
   obtain ⟨hZ, hp⟩ := h _ hE'
   refine ⟨?_, ?_⟩
   · rw [eq_bot_iff]

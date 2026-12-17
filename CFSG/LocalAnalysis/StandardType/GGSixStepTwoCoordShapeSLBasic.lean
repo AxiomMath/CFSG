@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordShapeAlign
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelSLCompParts
+import CFSG.Mathlib.RingTheory.ZMod.Torsion
 
 public section
 

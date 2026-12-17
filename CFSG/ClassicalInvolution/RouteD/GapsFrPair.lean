@@ -175,10 +175,10 @@ theorem exists_spin_pair (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) {m : ℕ} (hm : 5 �
   have hperf := rootSL2_map_conj_perfect (p := p) (f := f) (m := m) (by omega)
     (plusFrame m (GaloisField p f) hm3) (x := x)
   refine ⟨x, ?_, ?_⟩
-  · exact CFSG.ClassicalInvolution.ModelFacts.eq_of_map_eq_of_isPerfect _ cq.ker_le
+  · exact StandardType.TableCRes.tcPerfect_eq_of_map_eq _ cq.ker_le
       (cq.perf _ hR₀) (hperf 0 1 (by omega) (by omega) (by omega) true false)
       (by rw [← hL0]; exact hnode 0 (by omega))
-  · exact CFSG.ClassicalInvolution.ModelFacts.eq_of_map_eq_of_isPerfect _ cq.ker_le
+  · exact StandardType.TableCRes.tcPerfect_eq_of_map_eq _ cq.ker_le
       (cq.perf _ hR₁) (hperf 1 2 (by omega) (by omega) (by omega) true false)
       (by rw [← hL1]; exact hnode 1 (by omega))
 

@@ -16,6 +16,14 @@ import CFSG.RankThree.PartTwo.Sec4.LThreePiProjFieldB
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Sec15.HypR
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.RankThree.PartTwo.Sec12.ONanKS128Diag
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -36,22 +44,15 @@ variable {K : Type} [Field K]
 theorem cycThree_comm_diagUnits (w : Kˣ) :
     cycThree * diagUnits w 1 w⁻¹ * cycThree⁻¹ * (diagUnits w 1 w⁻¹)⁻¹ =
       diagUnits (w⁻¹ * w⁻¹) w w := by
-  rw [Sec4.cycThree_conj_diagUnits, Sec4.diagUnits_inv, Sec4.diagUnits_mul]
+  rw [Sec4.cycThree_conj_diagUnits, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv, Sec4.diagUnits_mul]
   congr 1 <;> simp
 
 theorem cycThree_sq_conj_diagUnits (w : Kˣ) :
     cycThree * (cycThree * diagUnits w 1 w⁻¹ * cycThree⁻¹) * cycThree⁻¹ =
       (diagUnits w 1 w⁻¹ * (cycThree * diagUnits w 1 w⁻¹ * cycThree⁻¹))⁻¹ := by
   rw [Sec4.cycThree_conj_diagUnits, Sec4.cycThree_conj_diagUnits, Sec4.diagUnits_mul,
-    Sec4.diagUnits_inv]
+    LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv]
   congr 1 <;> simp
-
-theorem scalar_eq_diagUnits (l : Kˣ) :
-    GeneralLinearGroup.scalar (Fin 3) l = diagUnits l l l := by
-  apply Units.ext
-  rw [Sec4.coe_diagUnits_eq, Sec4.coe_scalar_eq_smul]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
 
 theorem mk_diagUnits_pow_three {τ₀ : K} (hτ₀ : τ₀ ^ 3 = 1) (hτ0 : τ₀ ≠ 0) {w : Kˣ}
     (hw : w ^ 3 = Units.mk0 τ₀ hτ0) :
@@ -63,8 +64,8 @@ theorem mk_diagUnits_pow_three {τ₀ : K} (hτ₀ : τ₀ ^ 3 = 1) (hτ0 : τ�
     rw [eq_comm, ← mul_eq_one_iff_eq_inv, ← pow_succ, hτ3]
   have heq : diagUnits w 1 w⁻¹ ^ 3 =
       GeneralLinearGroup.scalar (Fin 3) (τ ^ 2) * (diagTau hτ₀)⁻¹ := by
-    rw [Sec4.diagUnits_pow, Sec4.diagTau_eq_diagUnits hτ₀ hτ0, ← hτ, Sec4.diagUnits_inv,
-      scalar_eq_diagUnits, Sec4.diagUnits_mul, inv_pow, hw, one_pow]
+    rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow, Sec4.diagTau_eq_diagUnits hτ₀ hτ0, ← hτ, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv,
+      LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.scalar_eq_diagUnits, Sec4.diagUnits_mul, inv_pow, hw, one_pow]
     congr 1
     · rw [hτinv, ← pow_add, show 2 + 2 = 3 + 1 from rfl, pow_succ, hτ3, one_mul]
     · rw [mul_inv_cancel]
@@ -76,7 +77,7 @@ theorem mk_diagUnits_comm (w : Kˣ) :
       ProjGenLinGroup.mk (diagUnits (w ^ 3)⁻¹ 1 1) := by
   have heq : diagUnits (w⁻¹ * w⁻¹) w w =
       GeneralLinearGroup.scalar (Fin 3) w * diagUnits (w ^ 3)⁻¹ 1 1 := by
-    rw [scalar_eq_diagUnits, Sec4.diagUnits_mul]
+    rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.scalar_eq_diagUnits, Sec4.diagUnits_mul]
     congr 1
     · rw [pow_succ, pow_two]
       group
@@ -98,7 +99,7 @@ theorem mk_diagUnits_not_mem_zpowers {τ₀ : K} (hτ₀ : τ₀ ^ 3 = 1) (hτ1 
       ProjGenLinGroup.mk (diagTau hτ₀ ^ k) := by
     intro k hk h
     obtain ⟨ν, hν⟩ := ProjGenLinGroup.mk_eq_mk_iff.mp h
-    rw [Sec4.diagTau_eq_diagUnits hτ₀ hτ0, Sec4.diagUnits_pow, scalar_eq_diagUnits,
+    rw [Sec4.diagTau_eq_diagUnits hτ₀ hτ0, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.scalar_eq_diagUnits,
       Sec4.diagUnits_mul] at hν
     have e0 := congrArg (fun X : GL (Fin 3) K => (X : Matrix (Fin 3) (Fin 3) K) 0 0) hν
     have e1 := congrArg (fun X : GL (Fin 3) K => (X : Matrix (Fin 3) (Fin 3) K) 1 1) hν
@@ -119,7 +120,7 @@ theorem mk_diagUnits_not_mem_zpowers {τ₀ : K} (hτ₀ : τ₀ ^ 3 = 1) (hτ1 
       calc τ₀ = τ₀ ^ 3 * τ₀ := by rw [hτ₀, one_mul]
         _ = (τ₀ ^ 2) ^ 2 := by ring
         _ = 1 := h4
-  rcases eq_of_mem_zpowers_of_pow_three h3 hmem with h | h | h
+  rcases mem_zpowers_cube h3 hmem with h | h | h
   · apply hcases 0 (by norm_num)
     have := congrArg (fun X => (ProjGenLinGroup.mk g)⁻¹ * X * ProjGenLinGroup.mk g) h
     simp only [map_mul, map_inv] at this
@@ -146,16 +147,16 @@ theorem mk_diagUnits_one_mem_zpowers {τ₀ : K} (hτ₀ : τ₀ ^ 3 = 1) (hτ1 
       (g * (GeneralLinearGroup.scalar (Fin 3) l * X) * g⁻¹) = ProjGenLinGroup.mk (g * X * g⁻¹) := by
     intro l X
     simp only [map_mul, map_inv, Sec13.mk_scalar, one_mul]
-  rcases Sec4.eq_one_or_eq_tau_or_eq_tau_sq hτ₀ hτ1 hu' with h | h | h
+  rcases Sec4.cube_root_cases hτ₀ hτ1 hu' with h | h | h
   · have hu1 : u = 1 := Units.ext (by simpa using h)
     subst hu1
-    rw [inv_one, Sec4.diagUnits_one, mul_one, mul_inv_cancel, map_one]
+    rw [inv_one, Sec12.KS128Move.diagUnits_one, mul_one, mul_inv_cancel, map_one]
     exact one_mem _
   · have hut : u = τ := Units.ext (by simpa [hτ] using h)
     subst hut
     refine Subgroup.mem_zpowers_iff.mpr ⟨1, ?_⟩
     have : diagTau hτ₀ = GeneralLinearGroup.scalar (Fin 3) τ * diagUnits 1 τ τ⁻¹ := by
-      rw [Sec4.diagTau_eq_diagUnits hτ₀ hτ0, ← hτ, scalar_eq_diagUnits, Sec4.diagUnits_mul]
+      rw [Sec4.diagTau_eq_diagUnits hτ₀ hτ0, ← hτ, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.scalar_eq_diagUnits, Sec4.diagUnits_mul]
       congr 1
       · rw [mul_one]
       · rw [pow_two]
@@ -166,7 +167,7 @@ theorem mk_diagUnits_one_mem_zpowers {τ₀ : K} (hτ₀ : τ₀ ^ 3 = 1) (hτ1 
     refine Subgroup.mem_zpowers_iff.mpr ⟨2, ?_⟩
     have : diagTau hτ₀ ^ 2 = GeneralLinearGroup.scalar (Fin 3) (τ ^ 2) *
         diagUnits 1 (τ ^ 2) (τ ^ 2)⁻¹ := by
-      rw [Sec4.diagTau_eq_diagUnits hτ₀ hτ0, ← hτ, Sec4.diagUnits_pow, scalar_eq_diagUnits,
+      rw [Sec4.diagTau_eq_diagUnits hτ₀ hτ0, ← hτ, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.scalar_eq_diagUnits,
         Sec4.diagUnits_mul]
       congr 1
       · rw [mul_one]
@@ -259,7 +260,7 @@ theorem mem_centralizer_of_fixed' {L E : Subgroup G} (hEN : E ≤ Subgroup.norma
     exact mul_mem hx this
   have h2 : x * (n : G) * x⁻¹ * (n : G)⁻¹ ∈ inSubgroup (aschbacherSolvableCore 3) L := by
     have h := hfix x hx
-    rw [Sec4.thetaQuotMulAut_mk, mk_eq_mk_iff, Sec4.normalizerMonoidHom_apply_coe] at h
+    rw [Sec4.thetaQuotMulAut_mk, mk_eq_mk_iff, StandardType.GGRootNorm.coe_normalizerMonoidHom] at h
     refine mul_inv_mem_theta_of_inv_mul_mem n.2 ?_
     have := inv_mem h
     rwa [mul_inv_rev, inv_inv] at this
@@ -319,7 +320,7 @@ theorem exists_innerFrame138 {A : Subgroup G} {c : G} {L E : Subgroup G} (hH : H
   have : Group.IsPerfect (projImage (slPi π 3 (p ^ f) K)) :=
     Group.IsPerfect.ofSurjective (f := φ.toMonoidHom) φ.surjective
   have hq2 := two_lt_of_mulEquiv hLq hK hq φ
-  have hZ := Sec13.center_eq_bot_of_mulEquiv φ (Sec13.center_projImage_slPi hK hq hq2)
+  have hZ := GorensteinWalter.center_eq_bot_of_mulEquiv φ (Sec13.center_projImage_slPi hK hq hq2)
   have hcL : c ∉ L := Sec13.not_mem_of_center_eq_bot h hZ
   have hc3 : c ^ 3 = 1 := h.isElemAbelian.2 c h.mem_A
   have hLc : ∀ l ∈ L, l * c = c * l := fun l hl =>
@@ -411,11 +412,11 @@ theorem exists_innerFrame138 {A : Subgroup G} {c : G} {L E : Subgroup G} (hH : H
       map_one]
   have hy₂3 : y₂b ^ 3 = 1 := by
     apply hφinj
-    rw [hφpow, hφone, he₂, ← map_pow, conj_pow, Sec4.cycThree_pow_three, mul_one, mul_inv_cancel,
+    rw [hφpow, hφone, he₂, ← map_pow, conj_pow, RonanItem137PGL.cycThree_cube, mul_one, mul_inv_cancel,
       map_one]
   have hy₁1 : y₁b ≠ 1 := by
     intro h1
-    apply mk_diagTau_ne_one hτ₀3 hτ₀1
+    apply Sec14.L3PGL.mk_d_ne_one hτ₀3 hτ₀1
     have h2 := congrArg (fun z => ((φ z : projImage (slPi π 3 (p ^ f) K)) :
       ProjGenLinGroup (Fin 3) K)) h1
     simp only [hφone, he₁, map_mul, map_inv] at h2
@@ -475,7 +476,7 @@ theorem exists_innerFrame138 {A : Subgroup G} {c : G} {L E : Subgroup G} (hH : H
     congr 1
     calc g * diagUnits w 1 w⁻¹ * g⁻¹ * (g * diagUnits w⁻¹ w 1 * g⁻¹) =
         g * (diagUnits w 1 w⁻¹ * diagUnits w⁻¹ w 1) * g⁻¹ := by group
-      _ = g * (diagUnits w⁻¹ w 1 * diagUnits w 1 w⁻¹) * g⁻¹ := by rw [diagUnits_comm]
+      _ = g * (diagUnits w⁻¹ w 1 * diagUnits w 1 w⁻¹) * g⁻¹ := by rw [Sec12.KS128Move.diagUnits_comm]
       _ = g * diagUnits w⁻¹ w 1 * g⁻¹ * (g * diagUnits w 1 w⁻¹ * g⁻¹) := by group
   have hsq : y₂b * ub' * y₂b⁻¹ = (ub * ub')⁻¹ := by
     apply hφinj
@@ -504,7 +505,7 @@ theorem exists_innerFrame138 {A : Subgroup G} {c : G} {L E : Subgroup G} (hH : H
       group
     have h4 : ProjGenLinGroup.mk (diagUnits w 1 w⁻¹ * cycThree * (diagUnits w 1 w⁻¹)⁻¹ *
         cycThree⁻¹) = ProjGenLinGroup.mk (diagUnits τ 1 1) := by
-      rw [h3, map_inv, h2, ← map_inv, Sec4.diagUnits_inv, inv_inv, inv_one]
+      rw [h3, map_inv, h2, ← map_inv, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_inv, inv_inv, inv_one]
     simp only [map_mul, map_inv] at h4 ⊢
     calc ProjGenLinGroup.mk g * ProjGenLinGroup.mk (diagUnits w 1 w⁻¹) * (ProjGenLinGroup.mk g)⁻¹ *
           (ProjGenLinGroup.mk g * ProjGenLinGroup.mk cycThree * (ProjGenLinGroup.mk g)⁻¹) *
@@ -519,8 +520,8 @@ theorem exists_innerFrame138 {A : Subgroup G} {c : G} {L E : Subgroup G} (hH : H
   have hcomm3 : ⁅ub, y₂b⁆ ^ 3 = 1 := by
     apply hφinj
     have hτ3 : τ ^ 3 = 1 := (mem_rootsOfUnity _ _).mp hτ
-    rw [hφpow, hφone, hcommb, ← map_pow, conj_pow, Sec4.diagUnits_pow, hτ3, one_pow,
-      Sec4.diagUnits_one, mul_one, mul_inv_cancel, map_one]
+    rw [hφpow, hφone, hcommb, ← map_pow, conj_pow, LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.diagUnits_pow, hτ3, one_pow,
+      Sec12.KS128Move.diagUnits_one, mul_one, mul_inv_cancel, map_one]
   have hcomm_not : ⁅ub, y₂b⁆ ∉ Subgroup.zpowers y₁b := by
     intro hmem
     obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp hmem
@@ -717,7 +718,7 @@ theorem exists_innerFrame138 {A : Subgroup G} {c : G} {L E : Subgroup G} (hH : H
   have hYL : Y ≤ L := Subgroup.map_subtype_le Y₀
   have hYN : Y ≤ Subgroup.normalizer (E : Set G) :=
     Subgroup.map_le_iff_le_comap.mpr (hY₀S.trans hSM)
-  have hYab' : CFSG.Assembly.IsElemAbelian 3 Y := Sec13.isElemAbelian_map hY₀ab L.subtype
+  have hYab' : CFSG.Assembly.IsElemAbelian 3 Y := Quasithin.H.ZTrans.isElemAbelian_map_hom hY₀ab L.subtype
   have hYcard : Nat.card Y = 9 := by
     rw [hYdef, Subgroup.card_map_of_injective L.subtype_injective, hY₀9, hY9]
   have hcY : c ∉ Y := fun hc => hcL (hYL hc)
@@ -784,13 +785,13 @@ theorem exists_innerFrame138 {A : Subgroup G} {c : G} {L E : Subgroup G} (hH : H
     rw [hm] at h9dvd hne ⊢
     interval_cases m <;> revert h9dvd hne <;> norm_num
   have h81 : Nat.card (E ⊔ F : Subgroup G) = 81 := by
-    have h1 := Sec6.card_sup_mul_card_inf hFN
+    have h1 := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hFN
     rw [hF27', hE27, sup_comm, inf_comm, h9] at h1
     omega
   obtain ⟨x, hxE, hxy⟩ : ∃ x ∈ E, x * (y' : G) ≠ (y' : G) * x := by
     by_contra hall
     push Not at hall
-    have hsup := Sec15.isElemAbelian_sup_zpowers hE3 hy3' hall
+    have hsup := LocalAnalysis.GLTheoremA.rk2_isElemAbelian_sup_zpowers hE3 hy3' hall
     have heq := hEmax _ hsup le_sup_left
     exact hyE (heq ▸ Subgroup.mem_sup_right (Subgroup.mem_zpowers _))
   have hx3 : x ^ 3 = 1 := hE3.2 x hxE
@@ -921,7 +922,7 @@ theorem exists_innerFrame138 {A : Subgroup G} {c : G} {L E : Subgroup G} (hH : H
     set σa := L.normalizerMonoidHom ⟨a, hEN ha⟩ with hσa
     have hkdef : (⟨t * a * t⁻¹ * a⁻¹, hkL⟩ : L) = ⟨t, htL⟩ * (σa ⟨t, htL⟩)⁻¹ := by
       apply Subtype.ext
-      simp only [Subgroup.coe_mul, Subgroup.coe_inv, hσa, Sec4.normalizerMonoidHom_apply_coe]
+      simp only [Subgroup.coe_mul, Subgroup.coe_inv, hσa, CFSG.StandardType.GGRootNorm.coe_normalizerMonoidHom]
       group
     obtain ⟨yd, hyD, hyz⟩ := hτD _ (Sec4.mem_autThetaQuot_iff.mpr ⟨a, hEN ha, ha, rfl⟩)
     obtain ⟨a', b', c', ha', hb', hc', hcomm⟩ := hcommW yd hyD

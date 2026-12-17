@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotSwapBoundsAut
 public import CFSG.RankThree.PartOne.KC.OrthogonalAutSemilinearTags
 public import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldFixed
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -79,7 +80,7 @@ section Arith
 
 theorem coprime_two_pow_pow_sub_one_add_one {f n : ℕ} (hf : 1 ≤ f) (hn : 1 ≤ n) :
     Nat.Coprime ((2 ^ f) ^ n - 1) ((2 ^ f) ^ n + 1) := by
-  have hodd := CFSG.Timmesfeld.ClassicalOrders.odd_two_pow_pow_sub_one hf hn
+  have hodd := odd_pow_sub_one_two_pow hf hn
   have h1 : 1 ≤ (2 ^ f) ^ n := Nat.one_le_pow _ _ (by positivity)
   have heq : (2 ^ f) ^ n + 1 = 2 + ((2 ^ f) ^ n - 1) := by omega
   rw [heq, Nat.coprime_add_self_right]

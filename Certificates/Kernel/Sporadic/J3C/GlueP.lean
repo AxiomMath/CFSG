@@ -21,6 +21,9 @@ public import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.SchreierFam.All3Sound
 public import CFSG.Certificates.Kernel.SchreierFam.CqKSound
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutTables
+import CFSG.Init.Data.Array.Basic
+import Certificates.Kernel.J3.Bridge
+import CFSG.Shared.Certificates.Kernel.HexaStabKGlue
 
 set_option maxRecDepth 400000
 
@@ -83,7 +86,7 @@ theorem bGet {x : Nat} (hx : x < 20520) : (abArr[1]!)[x]! = r32 TB x := by
 
 theorem isInvAB : ∀ h < 2, isInvA 20520 abArr[h]! abInv[h]! = true := by
   intro h hh
-  have e : abInv[h]! = invCand 20520 abArr[h]! := J3CqBind.map_get _ _ (by
+  have e : abInv[h]! = invCand 20520 abArr[h]! := CFSG.arr_map_get! _ _ (by
     have hs : abArr.size = 2 := rfl
     omega)
   rw [e]
@@ -142,7 +145,7 @@ theorem pEq : J3Groups.P = Subgroup.closure
 
 theorem cardP : Nat.card J3Groups.P ≤ CNTJ 0 * CNTJ 1 := by
   have hf : Finite TauCeti.Sporadic.j3Presentation.Group :=
-    Certificates.certificate9119.1
+    KernelJ3.j3.1
   have hP : TauCeti.Sporadic.j3Presentation.generatorCount = 2 :=
     TauCeti.Sporadic.j3Presentation_generatorCount
   have g0i := SC.permF_inv permTA (fun x hx => (inv_facts hx).1) fun x hx => (inv_facts hx).2.1
@@ -156,7 +159,7 @@ theorem cardP : Nat.card J3Groups.P ≤ CNTJ 0 * CNTJ 1 := by
     rfl
   rw [pEq]
   refine le_trans (CFSG.KS.Pres.card_closure_le _ hP hr) ?_
-  refine le_trans Certificates.certificate9119.2 ?_
+  refine le_trans KernelJ3.j3.2 ?_
   decide
 
 theorem sigP : ∀ l < 8, sig 20520 LT8 l ∈ J3Groups.P := by

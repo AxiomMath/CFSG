@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.EvenPumpA10Comps
+import CFSG.Sporadic.ON.Simple
 
 public section
 
@@ -96,7 +97,7 @@ theorem a10SporClause_ONan :
     A10SporClauseFor .ONan :=
   a10SporClauseFor_of_card (by
     rw [show Nat.card (NativeSporadic.Carrier .ONan) = Nat.card NativeSporadic.ON from rfl,
-      Sporadic.ONOddCore.card_native_ON]
+      Sporadic.ON.card_ON_eq]
     decide)
 
 end CFSG.ComponentClassification.EvenPump

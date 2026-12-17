@@ -204,18 +204,6 @@ theorem ggFrameA4Input_of {ι : Type} {M : CoxeterMatrix ι} (hTBF : GGTBFixInpu
     (sup_le (ggAutomizer_mono Bs le_top) (ggAutomizer_mono Bs le_top))
     (eq_one_of_fix_join hTBF hWI hR hW hN) (hR.1.2.1.1 hzB) hz1
 
-theorem coxeterE7_eq : CoxeterMatrix.E₇ = coxeterMatrix (isFiniteType_cartan .E7) :=
-  (coxeterMatrix_eq_of_ggIntCartan (C := CFSG.Blueprint.Chevalley.Tag.cartan .E7)
-    (M := CoxeterMatrix.E₇) (isFiniteType_cartan .E7) (by
-      have hc : CFSG.Blueprint.Chevalley.Tag.cartan .E7 = CartanMatrix.E 7 := cartanE_eq 7
-      exact hc.symm ▸ ggIntCartan_E₇)).symm
-
-theorem coxeterE8_eq : CoxeterMatrix.E₈ = coxeterMatrix (isFiniteType_cartan .E8) :=
-  (coxeterMatrix_eq_of_ggIntCartan (C := CFSG.Blueprint.Chevalley.Tag.cartan .E8)
-    (M := CoxeterMatrix.E₈) (isFiniteType_cartan .E8) (by
-      have hc : CFSG.Blueprint.Chevalley.Tag.cartan .E8 = CartanMatrix.E 8 := cartanE_eq 8
-      exact hc.symm ▸ ggIntCartan_E₈)).symm
-
 def iE7 (n : Fin 7) : Fin Tag.E7.rank := n
 
 def iE8 (n : Fin 8) : Fin Tag.E8.rank := n
@@ -290,12 +278,12 @@ theorem noncomm_E8 : ∃ i j k l : Fin Tag.E8.rank,
 
 theorem ggFrameA4Input_E7 (hTBF : GGTBFixInput) (hWI : GGNbrInnerWeylInput) :
     GGFrameA4Input CoxeterMatrix.E₇ := by
-  rw [coxeterE7_eq]
+  rw [pnx_hmat_E7]
   exact ggFrameA4Input_of hTBF hWI conj_simple_E7 noncomm_E7
 
 theorem ggFrameA4Input_E8 (hTBF : GGTBFixInput) (hWI : GGNbrInnerWeylInput) :
     GGFrameA4Input CoxeterMatrix.E₈ := by
-  rw [coxeterE8_eq]
+  rw [pnx_hmat_E8]
   exact ggFrameA4Input_of hTBF hWI conj_simple_E8 noncomm_E8
 
 end CFSG.StandardType.FrameRoute

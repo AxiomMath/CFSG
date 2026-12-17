@@ -22,10 +22,10 @@ theorem oddLieCentralQuotient_of_omegaPlus_involution {J : Type} [Group J] {n p 
     (hm : Blueprint.LieModel J .POmegaPlus n p f) {α : MulAut J} (hα : orderOf α = 2)
     {Kc : Subgroup (fixedSubgroup α)} (hKc : IsComponent Kc) : OddLieCentralQuotient p Kc := by
   have hC : StatedClassicalModel J .POmegaPlus n p f :=
-    EvenOrthSelector.statedModel_of_lieModel (by decide) hm
+    HarrisLit.T1.F3FG.lieModel_classical (by decide) hm
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hC
   have hrep := odd_orthogonal_involution_semilinear_representation .POmegaPlus
-    (Or.inr (Or.inl rfl)) (EvenOrthSelector.statedModel_of_lieModel (by decide) hm) K hK e
+    (Or.inr (Or.inl rfl)) (HarrisLit.T1.F3FG.lieModel_classical (by decide) hm) K hK e
   refine oddLieCentralQuotient_of_semilinearRepresentation hrep (coordinatePlusWitnessEquiv K e)
     (fun g hσ2 hord L hL => ?_) α hα hKc
   by_cases hσ : g.val.right = 1

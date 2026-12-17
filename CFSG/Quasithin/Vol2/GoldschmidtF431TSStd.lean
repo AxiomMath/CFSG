@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TSStdTwo
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TSAssemble
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -68,17 +69,17 @@ theorem orientD_of_std {U P P' : Subgroup C} {z t v nr na : C} {Zd Qd Xd Yd : Su
     Subgroup.card_map_of_injective hinj
   have hcongr : ∀ (φ : MulAut D) (x : D), (MulAut.congr ε φ) (ε x) = ε (φ x) := fun φ x => by
     simp [MulAut.congr_apply]
-  have hTDmem : ∀ {u : D}, u ∈ A.TD ↔ ε u ∈ U := fun {u} => (mem_iff_of_map_eq ε hU).symm
-  have hQmem : ∀ {u : D}, u ∈ Q ↔ ε u ∈ P := fun {u} => (mem_iff_of_map_eq ε hQP).symm
-  have hQmem' : ∀ {u : D}, u ∈ Q' ↔ ε u ∈ P' := fun {u} => (mem_iff_of_map_eq ε hQP').symm
+  have hTDmem : ∀ {u : D}, u ∈ A.TD ↔ ε u ∈ U := fun {u} => (fi24in_mem_iff_of_map_eq ε hU).symm
+  have hQmem : ∀ {u : D}, u ∈ Q ↔ ε u ∈ P := fun {u} => (fi24in_mem_iff_of_map_eq ε hQP).symm
+  have hQmem' : ∀ {u : D}, u ∈ Q' ↔ ε u ∈ P' := fun {u} => (fi24in_mem_iff_of_map_eq ε hQP').symm
   have hmapmem : ∀ {S' : Subgroup C} {x : D}, x ∈ S'.map ε.symm.toMonoidHom ↔ ε x ∈ S' :=
     fun {S'} {x} => mem_map_symm_iff ε
   have hN : ∀ {φ : MulAut D}, φ ∈ A.Mbar ⊓ autStab Q → MulAut.congr ε φ ∈ autStab P := fun {φ} h =>
     congr_mem_autStab ε hQP h.2
   have hinnN : ∀ {d : D}, d ∈ Q → MulAut.conj d ∈ A.Mbar ⊓ autStab Q := fun {d} hd =>
-    ⟨A.inn_le ⟨d, rfl⟩, inn_mem_autStab hd⟩
+    ⟨A.inn_le ⟨d, rfl⟩, D4Hex.conj_mem_autStab hd⟩
   have hinnN' : ∀ {d : D}, d ∈ Q' → MulAut.conj d ∈ A.Mbar ⊓ autStab Q' := fun {d} hd =>
-    ⟨A.inn_le ⟨d, rfl⟩, inn_mem_autStab hd⟩
+    ⟨A.inn_le ⟨d, rfl⟩, D4Hex.conj_mem_autStab hd⟩
   have hcomm : ∀ x y : D, ε ⁅x, y⁆ = ⁅ε x, ε y⁆ := fun x y => by
     simp [commutatorElement_def]
   have hperf : perfectCore P = (perfectCore Q).map ε.toMonoidHom := by
@@ -86,7 +87,7 @@ theorem orientD_of_std {U P P' : Subgroup C} {z t v nr na : C} {Zd Qd Xd Yd : Su
     exact perfectCore_map_of_injective ε.toMonoidHom ε.injective Q
   have hcenter : centerOf (perfectCore P) = (centerOf (perfectCore Q)).map ε.toMonoidHom := by
     rw [hperf]
-    exact centerOf_map_of_injective ε.toMonoidHom ε.injective _
+    exact ASVolI.burnsideB46_centerOf_map ε.toMonoidHom ε.injective _
   refine
     { cz := ?_, ct := ?_, nz := ?_, nt := ?_, Zperf := ?_, conj_tv := ?_,
       nfd :=
@@ -105,7 +106,7 @@ theorem orientD_of_std {U P P' : Subgroup C} {z t v nr na : C} {Zd Qd Xd Yd : Su
   · intro x hx
     have h1 := S.Zperf (hmapmem.mp hx)
     rw [hcenter] at h1
-    exact (mem_iff_of_map_eq ε rfl).mp h1
+    exact (fi24in_mem_iff_of_map_eq ε rfl).mp h1
   · intro u hu
     exact hinnN (hQmem.mpr (S.U_le_P (hTDmem.mp hu)))
   · intro u hu

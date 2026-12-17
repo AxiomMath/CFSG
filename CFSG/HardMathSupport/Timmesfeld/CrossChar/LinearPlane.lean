@@ -13,6 +13,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCore
 public import CFSG.LocalAnalysis.ComponentInitial.BlockOvergroupDichotomy
 public import CFSG.LocalAnalysis.ComponentInitial.GeneralizedFittingProduct
 public import CFSG.LocalAnalysis.GLTheoremB.QuotientTools
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -271,7 +275,7 @@ theorem blockPSL_isComponent
       have hye := Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_inf.1 hy).2
       have hxe' := Subgroup.mem_centralizer_singleton_iff.1 hxe
       refine Subgroup.mem_inf.2 ⟨⟨(y : MulAut PSLn) k, ?_⟩, ?_⟩
-      · rw [← mul_conj_mul_inv]
+      · rw [← Fischer.mul_conj_mul_inv]
       · rw [Subgroup.mem_centralizer_singleton_iff]
         exact (((Commute.mul_left (show Commute y e from hye) (show Commute _ e from hxe')).mul_left
           (show Commute y⁻¹ e from (show Commute y e from hye).inv_left)).eq)
@@ -401,7 +405,7 @@ theorem localDeltaIn_eq_bot_psl_nonsplit {p : ℕ} (hp : p.Prime) (hp4 : 3 < p �
   refine eq_bot_iff.2 fun g hg => ?_
   rw [Subgroup.mem_bot]
   refine eq_one_of_fixSub_toPSL (eq_top_of_good_blocks_le' hp hp4
-    (natCast_ne_zero_of_not_dvd_card hp hpF) hpF hpq E₀ hc₀ _ ?_)
+    (LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card hp hpF) hpF hpq E₀ hc₀ _ ?_)
   intro a ha ha1 hsq h hgood hpd x hx
   obtain ⟨s, hs⟩ := blockImage_le_range_toGL_of_good hsq h hgood hx
   rw [← hs] at hx ⊢
@@ -514,10 +518,10 @@ theorem transvection_mem_blockImage (a : SpecialLinearGroup (Fin n) F) (P : GL (
   have hAuj' : (a : Matrix (Fin n) (Fin n) F).mulVec uj = μ • uj := by rw [hd]; exact hAuj
   have hmemi : ui ∈ primaryComponent x (X - C μ) := by
     rw [mem_primaryComponent]
-    simp [hx, Matrix.toLin'_apply, hAui']
+    simp [hx, Matrix.toLin'_apply', hAui']
   have hmemj : uj ∈ primaryComponent x (X - C μ) := by
     rw [mem_primaryComponent]
-    simp [hx, Matrix.toLin'_apply, hAuj']
+    simp [hx, Matrix.toLin'_apply', hAuj']
   have hX : (X - C μ : F[X]) ∈ primaryFactors x :=
     mem_primaryFactors_of_ne_zero (irreducible_X_sub_C μ) (monic_X_sub_C μ) hui0 hmemi
   have : Fact (Irreducible (X - C μ : F[X])) := ⟨irreducible_X_sub_C μ⟩
@@ -588,16 +592,16 @@ theorem transvection_mem_blockImage (a : SpecialLinearGroup (Fin n) F) (P : GL (
       Matrix.mul_zero]
   set β : Module.End F (Fin n → F) := Matrix.toLin' Bm with hβdef
   have hcomm : β * x = x * β := by
-    rw [hβdef, hx, Module.End.mul_eq_comp, Module.End.mul_eq_comp, ← Matrix.toLin'_mul,
-      ← Matrix.toLin'_mul, hcommM]
+    rw [hβdef, hx, Module.End.mul_eq_comp, Module.End.mul_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply',
+      ← Matrix.mulVecLin_mul, ← Matrix.mulVecLin_mul, hcommM]
   have hβ : β ∈ commutant x := (mem_commutant x).2 hcomm
   have hββ : β * β = 0 := by
-    rw [hβdef, Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hBB, map_zero]
+    rw [hβdef, Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hBB, Matrix.mulVecLin_zero]
   have hβv : ∀ v, β v = (c * (P : Matrix (Fin n) (Fin n) F).mulVec v j) • ui := by
     intro v
     have hui : ui = ((P⁻¹ : GL (Fin n) F) : Matrix (Fin n) (Fin n) F).mulVec (Pi.single i 1) := by
       rw [← hPui, Matrix.mulVec_mulVec, hPP, Matrix.one_mulVec]
-    rw [hβdef, Matrix.toLin'_apply, hBm, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hE,
+    rw [hβdef, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hBm, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, hE,
       single_mulVec, hui, ← Matrix.mulVec_smul]
     congr 1
     ext r
@@ -642,7 +646,8 @@ theorem transvection_mem_blockImage (a : SpecialLinearGroup (Fin n) F) (P : GL (
     refine LinearMap.ext fun v => ?_
     rw [hgbv v]
     change Matrix.toLin' (s : Matrix (Fin n) (Fin n) F) v = v + β v
-    rw [hsm, Matrix.toLin'_apply, Matrix.add_mulVec, Matrix.one_mulVec, hβdef, Matrix.toLin'_apply]
+    rw [hsm, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.add_mulVec, Matrix.one_mulVec, hβdef,
+      Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   rw [hgs]
   exact hgb
 
@@ -736,9 +741,9 @@ theorem localDeltaIn_eq_bot_psl_split {p : ℕ} (hp : p.Prime) (hp3 : 3 ≤ p)
         have := congrArg (fun z : SpecialLinearGroup (Fin n) F => (z : Matrix (Fin n) (Fin n) F))
           (hE₀.2 a ha)
         simpa using this
-      rw [← Matrix.toLin'_pow, h1, Matrix.toLin'_one]
+      rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, h1, Matrix.mulVecLin_one]
       rfl
-    have hsq := squarefree_minpoly_of_pow_eq_one (natCast_ne_zero_of_not_dvd_card hp hpF) hpax
+    have hsq := squarefree_minpoly_of_pow_eq_one (LieType.SeitzGeneration.ExcHigh.natCast_ne_zero_of_not_dvd_card hp hpF) hpax
     obtain ⟨hX, hmult, hmem⟩ := transvection_mem_blockImage a P
       (fun k l hkl => hP _ ⟨a, ha, rfl⟩ k l hkl) t.hij hd t.c hsq
     set h' : primaryFactors (Matrix.toLin' (a : Matrix (Fin n) (Fin n) F)) :=

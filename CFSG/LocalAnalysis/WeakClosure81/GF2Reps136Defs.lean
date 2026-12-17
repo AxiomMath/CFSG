@@ -57,3 +57,51 @@ noncomputable abbrev tcost (t : MulAut W) (L : Subgroup (MulAut W)) (J : Subgrou
     (∃ m : ℕ, IsAlt ↥L m ∧ AlternatingNatural L ⊤ ⊥ m)
 
 end CFSG.LocalAnalysis.WeakClosure81.GF2Reps136
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81.GF2Reps136
+open CFSG.Quasithin
+open CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open scoped commutatorElement Pointwise Matrix
+variable {W : Type} [CommGroup W] [Finite W]
+
+omit [Finite W] in
+public theorem w1369_stableUnder_Wd (L : Subgroup (MulAut W)) : StableUnder L (Wd L) := by
+  intro l hl c hc
+  change c ∈ commSub (⊤ : Subgroup W) L at hc
+  change l c ∈ commSub (⊤ : Subgroup W) L
+  refine Subgroup.closure_induction (p := fun c _ => l c ∈ commSub ⊤ L) ?_ ?_ ?_ ?_ hc
+  · rintro _ ⟨y, hy, u, -, rfl⟩
+    refine Subgroup.subset_closure
+      ⟨l * y * l⁻¹, L.mul_mem (L.mul_mem hl hy) (L.inv_mem hl), l u, trivial, ?_⟩
+    show (l * y * l⁻¹) (l u) * (l u)⁻¹ = l (y u * u⁻¹)
+    simp only [MulAut.mul_apply, MulAut.inv_apply_self, map_mul, map_inv]
+  · rw [map_one]; exact Subgroup.one_mem _
+  · intro a b _ _ ha hb; rw [map_mul]; exact (commSub ⊤ L).mul_mem ha hb
+  · intro a _ ha; rw [map_inv]; exact (commSub ⊤ L).inv_mem ha
+
+end CFSG.LocalAnalysis.WeakClosure81.GF2Reps136
+
+namespace CFSG.LocalAnalysis.WeakClosure81.GF2Reps136
+open CFSG.Quasithin
+open CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open scoped commutatorElement Pointwise Matrix
+variable {W : Type} [CommGroup W] [Finite W]
+
+omit [Finite W] in
+public theorem w1369_cd_stable (L : Subgroup (MulAut W)) : StableUnder L (Cd L) := by
+  intro l hl u hu
+  obtain ⟨huWd, huFix⟩ := Subgroup.mem_inf.mp hu
+  refine Subgroup.mem_inf.mpr ⟨w1369_stableUnder_Wd L l hl u huWd, ?_⟩
+  rw [mem_fixV] at huFix ⊢
+  intro l' hl'
+  have hconj : l⁻¹ * l' * l ∈ L := L.mul_mem (L.mul_mem (L.inv_mem hl) hl') hl
+  have hfix := huFix _ hconj
+  have h1 : l ((l⁻¹ * l' * l) u) = l' (l u) := by
+    rw [MulAut.mul_apply, MulAut.mul_apply]
+    exact MulEquiv.apply_symm_apply l (l' (l u))
+  rw [← h1]
+  exact congrArg l hfix
+
+end CFSG.LocalAnalysis.WeakClosure81.GF2Reps136

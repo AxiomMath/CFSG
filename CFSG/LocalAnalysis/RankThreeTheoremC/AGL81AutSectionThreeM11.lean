@@ -37,6 +37,7 @@ public import Mathlib.Tactic.NormNum.Ordinal
 public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -81,7 +82,7 @@ theorem not_threeAutFour_m11 :
       (x : ↥G)⁻¹ := by
     have hodd : Odd (3 ^ k) := Odd.pow (by norm_num : Odd 3)
     have h :=
-      CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614I.conj_pow_odd_eq_inv
+      conj_pow_odd_eq_inv
         (G := ↥G) hconj4inv hodd
     simpa only [pow_mul] using h
   have hcent : y ^ (4 * 3 ^ k) * (x : ↥G) * (y ^ (4 * 3 ^ k))⁻¹ = (x : ↥G) := by

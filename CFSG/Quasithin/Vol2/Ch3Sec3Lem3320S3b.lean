@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3320S3a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -197,13 +200,13 @@ theorem T_le_normalizer_of_comm (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Nati
   obtain ⟨a, ⟨haT, haK⟩, haB⟩ : ∃ a ∈ T ⊓ K, a ∉ B₀ := by
     by_contra hcon
     push Not at hcon
-    have hsyl := A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hK) H.isSylowTwoOf_B
+    have hsyl := L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hK) H.isSylowTwoOf_B
     have hle : T ⊓ K ≤ K ⊓ B₀ := fun x hx => ⟨hx.2, hcon x hx⟩
     have hodd : ¬ 2 ∣ (K ⊓ B₀).relIndex K := fun h2' =>
       hsyl.2.2 (h2'.trans (Subgroup.relIndex_dvd_of_le_left (L := K) hle))
     have hNn : ((K ⊓ B₀).subgroupOf K).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr fun k hk =>
-        ChiefCount.mem_normalizer_inf (Subgroup.le_normalizer hk) (hB.nor (hKB hk))
+        mem_normalizer_inf_of_mem (Subgroup.le_normalizer hk) (hB.nor (hKB hk))
     have hQs : Group.IsSolvable (↥K ⧸ (K ⊓ B₀).subgroupOf K) :=
       CFSG.Milestones.odd_order_solvable (Nat.not_even_iff_odd.mp fun he =>
         hodd (even_iff_two_dvd.mp he))
@@ -281,7 +284,7 @@ theorem T_le_normalizer_of_comm (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Nati
   have hZK : Z ≤ K := fun z hz => hz.1
   have hZn : (Z.subgroupOf K).Normal := by
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer hZK).mpr ?_
-    refine Main3324.le_normalizer_of_conj fun g hg z hz =>
+    refine CFSG.le_normalizer_of_conj fun g hg z hz =>
       ⟨K.mul_mem (K.mul_mem hg hz.1) (K.inv_mem hg), fun k hk => ?_⟩
     have hk' : g⁻¹ * k * g⁻¹⁻¹ ∈ K := K.mul_mem (K.mul_mem (K.inv_mem hg) hk) (K.inv_mem
       (K.inv_mem hg))

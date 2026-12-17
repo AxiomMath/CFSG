@@ -19,7 +19,7 @@ theorem fixesKleinFour_of_not_mem_range {p f : ℕ} {F : Type} [Field F]
   have hα3 : α ^ 3 = 1 := by rw [hα, ← map_pow, ← map_pow, hθ, map_one, map_one]
   obtain ⟨σ, -, H, hαH⟩ := unitary_order_three_field_descent hq α hα3 hD
   have hθeq : θ = suConj h H * suField h σ * (suConj h H)⁻¹ := by
-    apply CFSG.LocalAnalysis.RankThreeTheoremC.SL3LiftUnitaryField.eq_of_descend_eq h hq
+    apply RankThree.PartTwo.KFacts.eq_of_centerDescend_eq h hq
     rw [map_mul, map_mul, map_inv, map_inv, map_mul, map_mul,
       CFSG.LocalAnalysis.RankThreeTheoremC.SL3LiftUnitaryField.descend_suConj,
       CFSG.LocalAnalysis.RankThreeTheoremC.SL3LiftUnitaryField.descend_suField]

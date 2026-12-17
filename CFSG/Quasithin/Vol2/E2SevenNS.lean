@@ -8,6 +8,11 @@ public import CFSG.Quasithin.Vol2.E2TenSevenMult
 public import CFSG.Quasithin.Background.E2TwoC
 public import CFSG.Quasithin.Background.E1ElevenIso
 public import CFSG.Quasithin.Background.A3Structure36ABasic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
+import CFSG.Shared.Quasithin.Background.E2TwoProofY
 
 public section
 
@@ -37,16 +42,6 @@ theorem map_star_starQuotEquivOfBot {M I : Subgroup G} (hker : kerIn (M ⊓ I) I
   conv_rhs => rw [← Subgroup.map_id (X.subgroupOf I)]
   congr 1
 
-omit [Finite G] in
-theorem not_isPGroup_two_of_simple {Y : Type} [Group Y] [Finite Y] (hs : IsSimpleGroup Y)
-    (hnab : ∃ a b : Y, a * b ≠ b * a) : ¬ IsPGroup 2 Y := by
-  intro h2
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hc : Nat.card Y = 2 := h2.isSimpleGroup_iff_card_eq.mp hs
-  have : IsCyclic Y := isCyclic_of_prime_card hc
-  obtain ⟨a, b, hab⟩ := hnab
-  exact hab (IsCyclic.commGroup.mul_comm a b)
-
 theorem isInIHTVC_of_simple {H T M V I : Subgroup G} (hIH : I ≤ H) {h : G} (hhI : h ∈ I)
     (hI : I = V ⊔ conjSub h V) (hVTI : V ≤ T ⊓ I) (hV1 : V ≠ ⊥)
     (hsyl : IsSylowTwoOf (T ⊓ I) I) {k : ℕ} (hk : 1 < k) (hY : IsPSL 2 2 k ↥I ∨ IsSz k ↥I)
@@ -64,7 +59,7 @@ theorem isInIHTVC_of_simple {H T M V I : Subgroup G} (hIH : I ≤ H) {h : G} (hh
       rw [Subgroup.subgroupOf_eq_bot] at h1
       exact eq_bot_iff.mpr fun v hv =>
         (Subgroup.mem_bot).mpr ((Subgroup.disjoint_def.mp h1) (hVTI hv) (hVTI hv).2)
-    · apply not_isPGroup_two_of_simple hs hnab
+    · apply not_isPGroup_of_simple hs hnab
       have hIT : I ≤ T := fun x hx => by
         have : (⟨x, hx⟩ : ↥I) ∈ (T ⊓ I).subgroupOf I := by rw [h1]; trivial
         exact (Subgroup.mem_subgroupOf.mp this).1
@@ -102,16 +97,6 @@ theorem isInIHTVC_of_simple {H T M V I : Subgroup G} (hIH : I ≤ H) {h : G} (hh
     change ¬ 2 ∣ ((T ⊓ I).subgroupOf I).relIndex ⊤
     rw [Subgroup.relIndex_top_right]
     exact hsyl.2.2
-
-omit [Finite G] in
-theorem center_eq_bot_of_simple' {Y : Type} [Group Y] (hs : IsSimpleGroup Y)
-    (hnab : ∃ a b : Y, a * b ≠ b * a) : Subgroup.center Y = ⊥ := by
-  rcases hs.eq_bot_or_eq_top_of_normal (Subgroup.center Y) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnab
-    have hb : b ∈ Subgroup.center Y := by rw [h]; trivial
-    exact hab ((Subgroup.mem_center_iff.mp hb a))
 
 theorem centralizer_eq_bot_of_simple {Y : Type} [Group Y] [Finite Y] {T M K : Subgroup Y}
     (hmp : MinParabolic (⊤ : Subgroup Y) T M) (hJ : kerIn M ⊤ = ⊥) (hKn : K.Normal)
@@ -185,37 +170,11 @@ theorem exists_not_mem_normalizer_of_simple {Y : Type} [Group Y] [Finite Y] {K S
     rw [Subgroup.subgroupOf_eq_bot] at h1
     exact eq_bot_iff.mpr fun x hx => (Subgroup.mem_bot).mpr
       ((Subgroup.disjoint_def.mp h1) hx (hSK.1 hx))
-  · apply not_isPGroup_two_of_simple hs hnab
+  · apply not_isPGroup_of_simple hs hnab
     have hKS : K ≤ S := fun x hx => by
       have : (⟨x, hx⟩ : ↥K) ∈ S.subgroupOf K := by rw [h1]; trivial
       exact Subgroup.mem_subgroupOf.mp this
     exact hSK.2.1.to_le hKS
-
-omit [Finite G] in
-theorem nonabelian_of_perfect_of_surjective {A B : Type} [Group A] [Group B] [Group.IsPerfect A]
-    [Nontrivial B] (f : A →* B) (hf : Function.Surjective f) : ∃ a b : B, a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  have hker : commutator A ≤ f.ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, commutatorElement_def, map_mul, map_mul, map_mul, map_inv, map_inv,
-      hc (f a) (f b)]
-    group
-  rw [Group.IsPerfect.commutator_eq_top] at hker
-  obtain ⟨x, y, hxy⟩ := exists_pair_ne B
-  obtain ⟨a, rfl⟩ := hf x
-  obtain ⟨b, rfl⟩ := hf y
-  apply hxy
-  rw [hker (Subgroup.mem_top a), hker (Subgroup.mem_top b)]
-
-theorem nParam_star_of_kerIn_eq_bot {M H : Subgroup G} (hJ : kerIn M H = ⊥) :
-    E1.nParam (⊤ : Subgroup (StarQuot M H)) = E1.nParam H := by
-  have := E2P.finite_starQuot M H
-  let e : StarQuot M H ≃* ↥H :=
-    (QuotientGroup.quotientMulEquivOfEq (by rw [hJ, Subgroup.bot_subgroupOf])).trans
-      QuotientGroup.quotientBot
-  rw [E1.Eleven.nParam_top_mulEquiv e, ← E1.nParam_subgroupOf]
 
 variable {H T M V : Subgroup G}
 
@@ -284,7 +243,7 @@ theorem exists_isInIHTVC_of_bender (hKG1 : KGBenderInner) (hKG2L2 : KGBenderSubL
   have hnab : ∃ a b : ↥(star M H K), a * b ≠ b * a := by
     have : Group.IsPerfect ↥K := A36A.isPerfect_of_mem_cComp hKc
     have : Nontrivial ↥(star M H K) := hs.toNontrivial
-    exact nonabelian_of_perfect_of_surjective
+    exact nonabelian_of_perfect_surjective
       (((E2P.starMap M H).subgroupMap (K.subgroupOf H)).comp
         (Subgroup.subgroupOfEquivOfLe hKH).symm.toMonoidHom)
       (((E2P.starMap M H).subgroupMap_surjective _).comp

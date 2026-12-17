@@ -1,6 +1,12 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS.FourOneC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -76,7 +82,7 @@ theorem isPGroup_normClosure (hXL : X ≤ L) (hsq : ∀ x ∈ X, x ^ 2 = 1)
   have hquad : IsQuadratic (normClosure L X) :=
     (commV_normClosure_le hX).trans (fixV_anti (normClosure_le hXL))
   have hcomm := comm_of_isQuadratic hquad
-  refine Glauberman.isPGroup_two_of_sq_eq_one ?_
+  refine AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq ?_
   refine sq_eq_one_of_mem_sSup (F := {Z | ∃ g ∈ L, Z = conjSub g X}) hcomm ?_
   rintro _ ⟨g, hg, rfl⟩ z hz
   have h1 := hsq _ (mem_conjSub_iff.1 hz)
@@ -99,7 +105,7 @@ theorem four_eight_fixV_sup (h : Hyp41 P D) {X Y E : Subgroup (MulAut V)} (hX : 
     (hY : Y ∈ D) (hE : E ∈ D) (hEX : E ≠ X) (hcomm : ∀ e ∈ E, ∀ x ∈ X, e * x = x * e)
     (hcard : Nat.card E = Nat.card Y) (hEL : E ≤ X ⊔ Y) : fixV (X ⊔ Y) = fixV (X ⊔ E) := by
   have hXE := h.card_prod X hX E hE hEX fun x hx e he => (hcomm e he x hx).symm
-  have hprod := card_sup_mul_card_inf' (X := fixV X) (Y := fixV Y) fun x _ y _ => mul_comm x y
+  have hprod := card_sup_mul_card_inf_of_forall_commute (H := fixV X) (K := fixV Y) fun x _ y _ => mul_comm x y
   have hsup : Nat.card ↥(fixV X ⊔ fixV Y) ≤ Nat.card V :=
     (Subgroup.card_le_of_le (le_top : fixV X ⊔ fixV Y ≤ ⊤)).trans_eq Subgroup.card_top
   have hXeq := h.card_eq X hX
@@ -120,7 +126,7 @@ theorem four_eight_fixV_sup (h : Hyp41 P D) {X Y E : Subgroup (MulAut V)} (hX : 
   refine Subgroup.eq_of_le_of_card_ge hle ?_
   have hXY : 0 < Nat.card X * Nat.card Y := Nat.mul_pos Nat.card_pos Nat.card_pos
   refine Nat.le_of_mul_le_mul_left ?_ hXY
-  rw [fixV_sup X Y]
+  rw [RankThree.S4Free.Stell.fixV_sup_eq_inf X Y]
   calc Nat.card X * Nat.card Y * Nat.card ↥(fixV (X ⊔ E)) = Nat.card V := by
         rw [hXE, hcard]
     _ ≤ _ := hV
@@ -131,12 +137,12 @@ theorem four_eight_commute (h : Hyp41 P D) {X Y E : Subgroup (MulAut V)} (hX : X
     ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x := by
   have hfix := h.four_eight_fixV_sup hX hY hE hEX hcomm hcard hEL
   have hXfix : commV X ≤ fixV (X ⊔ Y) := by
-    rw [hfix, fixV_sup]
+    rw [hfix, RankThree.S4Free.Stell.fixV_sup_eq_inf]
     exact h.commV_le_fixV_inf hX hE hEX.symm fun x hx e he => (hcomm e he x hx).symm
   have hXL : X ≤ X ⊔ Y := le_sup_left
   have hLP : X ⊔ Y ≤ P := sup_le (h.le X hX) (h.le Y hY)
   have hNp := isPGroup_normClosure hXL (h.elemAb X hX).2 hXfix
-  have hYp : IsPGroup 2 Y := Glauberman.isPGroup_two_of_sq_eq_one (h.elemAb Y hY).2
+  have hYp : IsPGroup 2 Y := AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq (h.elemAb Y hY).2
   have hQp : IsPGroup 2 (normClosure (X ⊔ Y) X ⊔ Y : Subgroup (MulAut V)) :=
     hNp.to_sup_of_normal_left' hYp (le_sup_right.trans le_normalizer_normClosure)
   obtain ⟨T, hT, hQT⟩ := Glauberman.exists_isSylowOf_ge (K := P) hQp
@@ -170,8 +176,8 @@ theorem four_eight_main (h : Hyp41 P D) {A B : Subgroup (MulAut V)} (hA : A ∈ 
   by_cases hcardCB : Nat.card C = Nat.card B
   · obtain ⟨a, ha, b, hb, hne⟩ := hAB
     exact hne (h.four_eight_commute hA hB hC hCA' hCA hcardCB hCL a ha b hb)
-  · have hBp : IsPGroup 2 B := Glauberman.isPGroup_two_of_sq_eq_one (h.elemAb B hB).2
-    have hCp : IsPGroup 2 C := Glauberman.isPGroup_two_of_sq_eq_one (h.elemAb C hC).2
+  · have hBp : IsPGroup 2 B := AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq (h.elemAb B hB).2
+    have hCp : IsPGroup 2 C := AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq (h.elemAb C hC).2
     have hL₀P : C ⊔ B ≤ P := sup_le (h.le C hC) (h.le B hB)
     obtain ⟨S₀, hS₀, hBS₀⟩ := Glauberman.exists_isSylowOf_ge (K := C ⊔ B) hBp le_sup_right
     obtain ⟨k, hk, hkS₀⟩ := Glauberman.exists_conj_le_of_isSylowOf hS₀ hCp
@@ -181,7 +187,7 @@ theorem four_eight_main (h : Hyp41 P D) {A B : Subgroup (MulAut V)} (hA : A ∈ 
     have hC' : conjSub k C ∈ D := h.conj_mem C hC k (hL₀P hk)
     have hcomm' := h.four_seven_pairs hT (conjSub k C) ⟨hC', hkS₀.trans hS₀T⟩ B
       ⟨hB, hBS₀.trans hS₀T⟩
-    have hcardC' : Nat.card ↥(conjSub k C) = Nat.card C := Glauberman.card_map_conj k C
+    have hcardC' : Nat.card ↥(conjSub k C) = Nat.card C := LocalAnalysis.GLTheoremA.H1017.card_map_conj k C
     have hne' : conjSub k C ≠ B := fun heq => hcardCB (by rw [← hcardC', heq])
     have hle' : conjSub k C ≤ B ⊔ C :=
       (Glauberman.map_conj_le hk (le_sup_left : C ≤ C ⊔ B)).trans (by rw [sup_comm])
@@ -196,8 +202,8 @@ theorem four_eight_conj (h : Hyp41 P D) {X Y : Subgroup (MulAut V)} (hX : X ∈ 
   refine Or.inr ?_
   push Not at hc
   obtain ⟨x₀, hx₀, y₀, hy₀, hne⟩ := hc
-  have hXp : IsPGroup 2 X := Glauberman.isPGroup_two_of_sq_eq_one (h.elemAb X hX).2
-  have hYp : IsPGroup 2 Y := Glauberman.isPGroup_two_of_sq_eq_one (h.elemAb Y hY).2
+  have hXp : IsPGroup 2 X := AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq (h.elemAb X hX).2
+  have hYp : IsPGroup 2 Y := AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq (h.elemAb Y hY).2
   have hLP : X ⊔ Y ≤ P := sup_le (h.le X hX) (h.le Y hY)
   obtain ⟨S₀, hS₀, hXS₀⟩ := Glauberman.exists_isSylowOf_ge (K := X ⊔ Y) hXp le_sup_left
   obtain ⟨k, hk, hkS₀⟩ := Glauberman.exists_conj_le_of_isSylowOf hS₀ hYp
@@ -220,7 +226,7 @@ theorem four_eight_conj (h : Hyp41 P D) {X Y : Subgroup (MulAut V)} (hX : X ∈ 
       _ = y₀ * x₀ := by group
   · refine ⟨k⁻¹, (X ⊔ Y).inv_mem hk, ?_⟩
     calc Y = (conjSub k Y).map (MulAut.conj k⁻¹).toMonoidHom :=
-          (Glauberman.map_conj_inv_map_conj k Y).symm
+          (map_conj_inv_map_conj_eq k Y).symm
       _ = X.map (MulAut.conj k⁻¹).toMonoidHom := by rw [heq]
 
 end Hyp41

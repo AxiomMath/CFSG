@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74XBasic
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S73C
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public noncomputable section
 
@@ -22,7 +26,7 @@ theorem eq_one_or_eq_spinZ_of_mem_sup_odd (hp : p.Prime) (hp2 : p ≠ 2) (hK : N
     {x : spinGroup (quadOdd 3 K)} (hx1 : x ∈ spinJ₁ K) (hx : x ∈ spinJ₂ K ⊔ spinJ₃ K) :
     x = 1 ∨ x = spinZ K := by
   have hodd := odd_card_spin hp hp2 hK
-  obtain ⟨b, hb, c, hc, rfl⟩ := exists_mul_of_mem_sup (commute_spinJ₂_spinJ₃_odd' hp hp2 hK) hx
+  obtain ⟨b, hb, c, hc, rfl⟩ := exists_mul_of_mem_sup_of_comm (commute_spinJ₂_spinJ₃_odd' hp hp2 hK) hx
   have hker : (((⟨(b * c)⁻¹, inv_mem hx1⟩, ⟨b, hb⟩), ⟨c, hc⟩) :
       (spinJ₁ K × spinJ₂ K) × spinJ₃ K) ∈ (spinMulOdd hodd).ker := by
     rw [MonoidHom.mem_ker, spinMulOdd_apply]
@@ -53,7 +57,7 @@ theorem spinJ₂_inf_spinJ₃_odd (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card 
 
 theorem card_spinJ₂_sup_spinJ₃_odd (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = p ^ f) :
     Nat.card ↥(spinJ₂ K ⊔ spinJ₃ K) = Nat.card ↥(spinJ₂ K) * Nat.card ↥(spinJ₃ K) :=
-  card_sup_of_commute (commute_spinJ₂_spinJ₃_odd' hp hp2 hK) (spinJ₂_inf_spinJ₃_odd hp hp2 hK)
+  card_sup_eq_mul (commute_spinJ₂_spinJ₃_odd' hp hp2 hK) (spinJ₂_inf_spinJ₃_odd hp hp2 hK)
 
 theorem sup_inf_uThree_odd (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = p ^ f) :
     (spinJ₂ K ⊔ spinJ₃ K) ⊓ uThree K = ⊥ := by
@@ -88,7 +92,7 @@ theorem centralizer_inf_eq_odd (hA2 : A2) (hp : p.Prime) (hp2 : p ≠ 2)
   have hodd := odd_card_spin hp hp2 hK
   obtain ⟨hJ₁C, hJ₂C, hJ₃C⟩ := spinJ_le_centralizer (K := K) hp hp2 hK
   have hzS : spinZ K ∈ (spinJ₂ K ⊔ spinJ₃ K) ⊔ uThree K :=
-    mem_sup_left (spinZ_mem_sup hp hp2 hK)
+    Subgroup.mem_sup_left (spinZ_mem_sup hp hp2 hK)
   apply le_antisymm
   · intro x hx
     have hxE : x ∈ spinE K := hA2 K hodd hx
@@ -106,13 +110,13 @@ theorem centralizer_inf_eq_odd (hA2 : A2) (hp : p.Prime) (hp2 : p ≠ 2)
       comm_left_of_comm hbq hcq (mem_centralizer_singleton_iff.mp hxq)
     have haS : (a : spinGroup (quadOdd 3 K)) ∈ (spinJ₂ K ⊔ spinJ₃ K) ⊔ uThree K := by
       rcases mem_J₁_centralizer_qThree a.2 haq with ha | ha
-      · exact mem_sup_right ha
+      · exact Subgroup.mem_sup_right ha
       · have e : (a : spinGroup (quadOdd 3 K)) = (spinZ K)⁻¹ * (spinZ K * a) :=
           (inv_mul_cancel_left _ _).symm
         rw [e]
-        exact mul_mem (inv_mem hzS) (mem_sup_right ha)
-    exact mul_mem (mul_mem haS (mem_sup_left (mem_sup_left b.2)))
-      (mem_sup_left (mem_sup_right c.2))
+        exact mul_mem (inv_mem hzS) (Subgroup.mem_sup_right ha)
+    exact mul_mem (mul_mem haS (Subgroup.mem_sup_left (Subgroup.mem_sup_left b.2)))
+      (Subgroup.mem_sup_left (Subgroup.mem_sup_right c.2))
   · exact sup_le (sup_le (le_inf hJ₂C fun _ hb => mem_centralizer_singleton_iff.mpr
       (commute_spinJ₁_spinJ₂ qThree_mem_spinJ₁ hb).symm) (le_inf hJ₃C fun _ hc =>
         mem_centralizer_singleton_iff.mpr (commute_spinJ₁_spinJ₃ qThree_mem_spinJ₁ hc).symm))
@@ -123,13 +127,13 @@ theorem card_centralizer_inf_odd (hA2 : A2) (hp : p.Prime) (hp2 : p ≠ 2)
     Nat.card ↥(centralizer ({tSeven K} : Set (spinGroup (quadOdd 3 K))) ⊓
       centralizer ({qThree K} : Set (spinGroup (quadOdd 3 K)))) =
         Nat.card ↥(spinJ₂ K) * Nat.card ↥(spinJ₃ K) * Nat.card K := by
-  rw [centralizer_inf_eq_odd hA2 hp hp2 hK, card_sup_of_commute
+  rw [centralizer_inf_eq_odd hA2 hp hp2 hK, card_sup_eq_mul
     (fun x hx u hu => (commute_spinJ₁_sup (uThree_le_spinJ₁ hu) hx).symm)
     (sup_inf_uThree_odd hp hp2 hK), card_spinJ₂_sup_spinJ₃_odd hp hp2 hK, card_uThree]
 
 theorem tSeven_mem_commutator_odd (hA4 : A4) (hp : p.Prime) (hp2 : p ≠ 2)
     (hK : Nat.card K = p ^ f) : tSeven K ∈ ⁅spinJ₂ K, spinJ₂ K⁆ := by
-  have := finite_spinSeven (two_ne_zero_spin hp hp2 hK)
+  have := finite_spinSeven (two_ne_zero_of_card_eq hp hp2 hK)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hodd := odd_card_spin hp hp2 hK
   obtain ⟨P⟩ : Nonempty (Sylow 2 ↥(spinJ₂ K)) := inferInstance

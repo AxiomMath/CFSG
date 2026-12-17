@@ -9,6 +9,9 @@ public import CFSG.RankThree.PartOne.K159.BorelConj
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeDefs
 public import CFSG.RankThree.CentralCover.SteinbergBNCoverPairingCore
 public import CFSG.RankThree.PartOne.K159.CoverLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -149,7 +152,7 @@ theorem lowerUni_of_cover (hK : UnitaryFieldData ℓ f K) (hℓ2 : ℓ = 2) (hp 
   have hDp : ∀ x ∈ D, x ^ p = 1 := by
     rintro _ ⟨a, rfl⟩
     rw [← map_pow]
-    have ha : a ^ p = 1 := CFSG.RankThree.CentralCover.pow_eq_one_of_zmod a
+    have ha : a ^ p = 1 := pow_eq_one_zmod a
     rw [ha, map_one]
   set g : Fin r → unitaryPSU hK n := fun j => θ (Multiplicative.ofAdd (Pi.single j 1)) with hgdef
   have hgp : ∀ j, g j ^ p = 1 := fun j => hDp _ (by rw [hDdef]; exact ⟨_, rfl⟩)
@@ -314,7 +317,7 @@ theorem lowerUni_of_cover (hK : UnitaryFieldData ℓ f K) (hℓ2 : ℓ = 2) (hp 
               permGL (Equiv.swap (⟨0, by omega⟩ : Fin n) ⟨1, by omega⟩) := by rw [h1]
     exact hinner.map (unitaryProj hK n)
   have hDU : D ≤ Subgroup.normalizer (Subgroup.zpowers z : Set (unitaryPSU hK n)) := by
-    refine CFSG.RankThree.PartOne.K159.le_normalizer_of_forall_conj_mem fun d hd x hx => ?_
+    refine le_normalizer_of_conj fun d hd x hx => ?_
     obtain ⟨a, rfl⟩ := hd
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     have hc : Commute (θ a) z := (hzE a).symm
@@ -325,7 +328,7 @@ theorem lowerUni_of_cover (hK : UnitaryFieldData ℓ f K) (hℓ2 : ℓ = 2) (hp 
     have hmem : z ∈ Subgroup.zpowers z := Subgroup.mem_zpowers z
     rw [h] at hmem
     exact hz1 (Subgroup.mem_bot.1 hmem)
-  have hQ2 : IsPGroup 2 (Subgroup.zpowers z) := (isElemAbelian_zpowers hz2).isPGroup
+  have hQ2 : IsPGroup 2 (Subgroup.zpowers z) := (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hz2).isPGroup
   have hEU : ∀ x ∈ E, ∀ u ∈ Subgroup.zpowers z, φ x * u * (φ x)⁻¹ ∈ Subgroup.zpowers z := by
     intro x hx u hu
     exact ((Subgroup.mem_normalizer_iff.mp (hDU (hEmap ▸ Subgroup.mem_map_of_mem φ hx))) u).1 hu

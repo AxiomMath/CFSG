@@ -138,7 +138,7 @@ theorem neg_one_mem_of_isPerfect {H : Subgroup (GL (Fin 2 ⊕ Fin 2) (ZMod 3))}
     rw [Nat.odd_iff, ← Nat.two_dvd_ne_zero]
     intro h2K
     obtain ⟨k, hk⟩ := exists_prime_orderOf_dvd_card' 2 h2K
-    have hodd := CFSG.Adapters.odd_orderOf_of_mem_oddCore k.2
+    have hodd := OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore k.2
     rw [Subgroup.orderOf_coe, hk] at hodd
     exact (Nat.not_odd_iff_even.mpr even_two) hodd
   have hKsolv : Group.IsSolvable (CFSG.oddCore H) := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hKodd

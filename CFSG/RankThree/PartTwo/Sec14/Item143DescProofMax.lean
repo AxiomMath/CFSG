@@ -52,7 +52,7 @@ theorem exists_mem_inv_mul_mem_theta {A H : Subgroup G}
       simp only [Subgroup.coe_pow, Subgroup.coe_one]
       rw [show ((u : H) : G) = w ^ 3 from hue]
       exact hw3e
-    have h1 := KFacts.eq_one_of_mem_aschbacherSolvableCore_of_pow hu hu3
+    have h1 := Sec11.eq_one_of_mem_theta_of_pow_eq_one hu hu3
     rw [← hue, h1, map_one]
   have hwA : ∀ α ∈ A, α * w = w * α := by
     intro α hα

@@ -97,7 +97,7 @@ noncomputable def actQFsub (hJ0 : (J0sub (z := z) (D := D)).Normal) :
 
 theorem actQFsub_eq_one (hJ0 : (J0sub (z := z) (D := D)).Normal) :
     actQFsub (z := z) (D := D) h hJ0 = 1 := by
-  have : IsSimpleGroup QP45.originalSubgroup := isSimpleGroup_QP45_of_model
+  have : IsSimpleGroup QP45.originalSubgroup := CFSG.HardMathSupport.Dickson.I271.isSimpleGroup_QP45
   rcases Subgroup.Normal.eq_bot_or_eq_top
     (actQFsub (z := z) (D := D) h hJ0).ker with hbot | htop
   · exfalso
@@ -106,7 +106,7 @@ theorem actQFsub_eq_one (hJ0 : (J0sub (z := z) (D := D)).Normal) :
     have hle : Nat.card QP45.originalSubgroup ≤
         Nat.card (Equiv.Perm ↥(Fsub (z := z) (sigma1Nine (z := z) D))) :=
       Nat.card_le_card_of_injective _ hinj
-    rw [card_QP45, Nat.card_perm, card_Fsub_sigma1Nine (z := z) (D := D) h] at hle
+    rw [OddStandard.SmallF3.Omega.card_QP45, Nat.card_perm, card_Fsub_sigma1Nine (z := z) (D := D) h] at hle
     norm_num at hle
   · apply MonoidHom.ext
     intro a
@@ -206,20 +206,6 @@ theorem centralizer_centralizerJ_eq_J1sub
   · rw [J1sub]
     exact sup_le hPle hZle
 
-omit [Finite G] in
-theorem derived_le_P_H :
-    ⁅H z, H z⁆ ≤ (P_H (z := z) (D := D)).map (H z).subtype := by
-  have : (P_H (z := z) (D := D)).Normal := P_H_normal (z := z) (D := D)
-  have hcard : Nat.card (↥(H z) ⧸ P_H (z := z) (D := D)) = 2 := by
-    rw [← Subgroup.index_eq_card]
-    exact index_P_H (z := z) (D := D)
-  have : IsCyclic (↥(H z) ⧸ P_H (z := z) (D := D)) :=
-    isCyclic_of_prime_card (p := 2) hcard
-  have hcomm : _root_.commutator (↥(H z)) ≤ P_H (z := z) (D := D) :=
-    (Subgroup.Normal.quotient_commutative_iff_commutator_le).mp inferInstance
-  simpa [Subgroup.map_subtype_commutator] using
-    Subgroup.map_mono (f := (H z).subtype) hcomm
-
 theorem derived_conjV_fixes_Fsub
     (hJ0 : (J0sub (z := z) (D := D)).Normal) {h' : G}
     (hh' : h' ∈ ⁅H z, H z⁆) {v : QuotientV.V z}
@@ -296,5 +282,44 @@ omit [Finite G] hN in
 theorem centerIn_le_centralizer_J :
     centerIn (J z) ≤ Subgroup.centralizer (J z : Set G) :=
   inf_le_right
+
+end CFSG.RankThree.GF2n.Parrott
+
+end
+
+namespace CFSG.RankThree.GF2n.Parrott
+open CFSG
+open CFSG.ComponentClassification.CatFactsSmall.PSp43
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {z : G} [hN : ((J z).subgroupOf (H z)).Normal] (D : QuotientData (z := z) hN)
+
+public theorem P_H_conjV_fixes_Fsub (h : Tim79a.ParrottHyp z)
+    (hJ0 : (J0sub (z := z) (D := D)).Normal) {hH : ↥(H z)} (hhH : hH ∈ P_H (z := z) D)
+    {v : QuotientV.V z} (hv : v ∈ Fsub (z := z) (sigma1Nine (z := z) D)) :
+    conjV h hH v = v := by
+  have hq : qH (z := z) (D := D) hH ∈
+      QP45.originalSubgroup.subgroupOf QA45.originalSubgroup :=
+    (mem_P_H_iff (z := z) (D := D) hH).mp hhH
+  let a : QP45.originalSubgroup :=
+    ⟨qH (z := z) (D := D) hH, Subgroup.mem_subgroupOf.mp hq⟩
+  have hact : actFsub (z := z) (D := D) h hJ0
+      (QuotientGroup.mk' ((J z).subgroupOf (H z)) hH) = 1 := by
+    have h1 : actQFsub (z := z) (D := D) h hJ0 a = 1 := by
+      rw [actQFsub_eq_one (z := z) (D := D) h hJ0]
+      rfl
+    have h2 : (D.toQA45 (z := z) (hN := hN)).symm
+        (Subgroup.inclusion QP45_le_QA45 a) =
+        QuotientGroup.mk' ((J z).subgroupOf (H z)) hH := by
+      have h3 : Subgroup.inclusion QP45_le_QA45 a = qH (z := z) (D := D) hH := rfl
+      rw [h3, toQA45_symm_qH]
+    simpa [actQFsub, h2] using h1
+  have happ : actionA h (QuotientGroup.mk' ((J z).subgroupOf (H z)) hH) v = v := by
+    have hfix : actFsub (z := z) (D := D) h hJ0
+        (QuotientGroup.mk' ((J z).subgroupOf (H z)) hH) ⟨v, hv⟩ = ⟨v, hv⟩ := by
+      rw [hact]
+      rfl
+    exact congrArg Subtype.val hfix
+  rw [← actionA_mk (z := z) h hH]
+  exact happ
 
 end CFSG.RankThree.GF2n.Parrott

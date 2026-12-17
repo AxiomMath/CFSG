@@ -105,7 +105,7 @@ theorem isCyclic_of_isCycCoreFamily {G : Type*} [Group G] {C : Subgroup G} {β :
     IsCyclic T := by
   obtain ⟨hle, hn, hq, ⟨k, hk⟩, hcyc⟩ := hS
   set E := LargeEvenLayer C with hEdef
-  have hEq : CFSG.IsQuasisimple E := (TableBSymp.isQuasisimple_iff _).mp hcomp.2.2
+  have hEq : CFSG.IsQuasisimple E := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hcomp.2.2
   have hSE : ∀ c, S c ≤ E := by
     intro c
     have hnormal : ((S c).subgroupOf C).Normal := by
@@ -115,7 +115,7 @@ theorem isCyclic_of_isCycCoreFamily {G : Type*} [Group G] {C : Subgroup G} {β :
       simp only [Subgroup.coe_mul, Subgroup.coe_inv]
       exact hn c g g.2 x hx
     exact le_sSup ⟨hle c, IsSubnormal.step (hle c) hnormal (IsSubnormal.refl C),
-      (TableBSymp.isQuasisimple_iff _).mpr (hq c)⟩
+      (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr (hq c)⟩
   have hEle : E ≤ ⨆ c, S c := by
     have hEp : ⁅E, E⁆ = E := LayerCC.commutator_largeEvenLayer C
     calc E = LayerFacts.ggDer E k := (LayerFacts.ggDer_of_perfect hEp k).symm
@@ -125,7 +125,7 @@ theorem isCyclic_of_isCycCoreFamily {G : Type*} [Group G] {C : Subgroup G} {β :
     by_contra hemp
     rw [not_nonempty_iff] at hemp
     have hbot : (⨆ c, S c) = ⊥ := iSup_of_empty _
-    obtain ⟨x, hx1⟩ := LayerCC.exists_ne_one_of_isQuasisimple hEq
+    obtain ⟨x, hx1⟩ := GH74.E2.Box.exists_ne_one_of_quasisimple hEq
     apply hx1
     have hx : (x : G) ∈ (⊥ : Subgroup G) := by
       rw [← hbot]
@@ -145,7 +145,7 @@ theorem isCyclic_of_isCycCoreFamily {G : Type*} [Group G] {C : Subgroup G} {β :
         exact Subgroup.mem_top _
       exact hx'
     · exfalso
-      obtain ⟨⟨a, ha⟩, ⟨b, hb⟩, hab⟩ := LayerFacts.exists_mul_ne_of_isQuasisimple (hq c)
+      obtain ⟨⟨a, ha⟩, ⟨b, hb⟩, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm (hq c)
       have haZ := h (show (⟨a, hSE c ha⟩ : E) ∈ (S c).subgroupOf E from ha)
       have h1 := Subgroup.mem_center_iff.mp haZ ⟨b, hSE c hb⟩
       apply hab

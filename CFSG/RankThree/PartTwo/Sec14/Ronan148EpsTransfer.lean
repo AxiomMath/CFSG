@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanEpsCfgForward
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429CfgTransfer
 public import CFSG.RankThree.PartTwo.Sec4.Item45Closed
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Census
+import CFSG.Shared.RankThree.PartTwo.Setup
 
 public section
 
@@ -61,7 +62,7 @@ theorem item4_29EpsOuter_of_rowsS
   have hAK' := normalizer_le_of_item4_5 rank3II_4_5 hG hA hc hL hK'M hK'q hK'sn
   obtain ⟨-, hcfg⟩ := cfgSEps_of hθ hA hc hL hAN hAC hLc hK'M hK'q hK'sn hK'type hAK' hcent
   have hq : IsQuasisimple L := hL.1
-  have hlist := RonanK432.list42_quotient_center hq (sectionFourHyp_subgroup hG L)
+  have hlist := RonanK432.list42_quotient_center hq (Census.sectionFourHyp_subgroup hG L)
   exact R.noCfg_of_list42 hq.2.1 hq.2.2 hlist _ _ _ hcfg
 
 end Census

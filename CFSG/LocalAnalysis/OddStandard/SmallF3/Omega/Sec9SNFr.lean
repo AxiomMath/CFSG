@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Defs
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Sylow
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -73,27 +74,6 @@ theorem sec9n_frattini [Finite G] {K A : Subgroup G} (hA : IsSylow2Of A K) {m : 
     rw [h2] at h
     exact h.symm
   exact hmid.trans hkey
-
-private theorem sec9n_centralizer_conj_normalizer {A8 : Subgroup G} {n x : G}
-    (hn : n ∈ normalizer (A8 : Set G)) :
-    x ∈ centralizer (A8 : Set G) ↔ n * x * n⁻¹ ∈ centralizer (A8 : Set G) := by
-  have hn' : n⁻¹ ∈ normalizer (A8 : Set G) := (normalizer (A8 : Set G)).inv_mem hn
-  have key : ∀ h : G, h ∈ A8 ↔ n * h * n⁻¹ ∈ A8 := Subgroup.mem_normalizer_iff.mp hn
-  have key' : ∀ h : G, h ∈ A8 ↔ n⁻¹ * h * n ∈ A8 := by
-    intro h
-    simpa using Subgroup.mem_normalizer_iff.mp hn' h
-  constructor
-  · intro hx h hh
-    have hx' := (Subgroup.mem_centralizer_iff.mp hx) (n⁻¹ * h * n) ((key' h).mp hh)
-    calc h * (n * x * n⁻¹) = n * ((n⁻¹ * h * n) * x) * n⁻¹ := by group
-      _ = n * (x * (n⁻¹ * h * n)) * n⁻¹ := by rw [hx']
-      _ = (n * x * n⁻¹) * h := by group
-  · intro hx h hh
-    have hx' := (Subgroup.mem_centralizer_iff.mp hx) (n * h * n⁻¹) ((key h).mp hh)
-    have hxh : h * x = x * h := by
-      have := congrArg (fun z => n⁻¹ * z * n) hx'
-      simpa [mul_assoc] using this
-    exact hxh
 
 theorem sec9n_P_twoTrans [Finite G] {A8 A : Subgroup G} {T : Set G} (hTA8 : T ⊆ A8)
     (hsyl : IsSylow2Of A (centralizer (A8 : Set G)))

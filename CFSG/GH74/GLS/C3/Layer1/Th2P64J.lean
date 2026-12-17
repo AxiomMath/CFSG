@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Th2P72cR2
 public import CFSG.GH74.GLS.C3.Layer1.Th2P64H
 public import CFSG.GH74.GLS.C3.Layer1.Th2PumpTerm
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -29,7 +31,7 @@ theorem isSolvable_centralizer_conj {F : Type} [Field F] [Finite F] (hF : L2Fiel
     Lifted.isSolvable_of_isDihedralOrder hdih
   set H : Subgroup (MulAut K) := centralizer ({MulAut.conj u} : Set (MulAut K)) with hH
   let f : ↥H →* (F ≃+* F) := (fieldProj e).comp H.subtype
-  have hcyc : IsCyclic (F ≃+* F) := ringAut_isCyclic F
+  have hcyc : IsCyclic (F ≃+* F) := isCyclic_ringEquiv F
   have hker : Group.IsSolvable ↥f.ker := by
     let g : ↥f.ker →* ↥(H ⊓ innDiagSub e) :=
       ((H.subtype).comp f.ker.subtype).codRestrict _ (fun x => by
@@ -70,7 +72,7 @@ theorem false_of_klein_centralizing (hr4 : pRank 2 G = 4) {u' : G} (hu'o : order
     IVK.Proofs2.isElementaryAbelian_two_of_mul_self B hBsq
   have hu'sec : u' ∈ centralizerSection K'' (pPrimeCoreOf 2 K'') :=
     C3.Layer1.Back.mem_centralizerSection_of_centralizes
-      (fun k hk => (mem_centralizer_singleton_iff.1 (hK''.1 hk)).symm) (TwoThin.pPrimeCoreOf_le K'')
+      (fun k hk => (mem_centralizer_singleton_iff.1 (hK''.1 hk)).symm) (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K'')
   have hBsec : B ≤ centralizerSection K'' (pPrimeCoreOf 2 K'') :=
     sup_le ((Subgroup.zpowers_le).2 hu'sec) (fun e he => hcomm e he)
   have hq'' : CFSG.IsQuasisimple (kBar K'') := TwoThin.isQuasisimple_hat hK''
@@ -78,7 +80,7 @@ theorem false_of_klein_centralizing (hr4 : pRank 2 G = 4) {u' : G} (hu'o : order
     (LocalAnalysis.ComponentInitial.two_le_pRank_of_isQuasisimple_of_odd_center hq''
       (by rw [PumpTerm.center_eq_bot_of_centerlessBar hcen'', Subgroup.card_bot]; exact odd_one))
   have hV''sq : ∀ v ∈ V'', v * v = 1 := fun v hv => by
-    have := (GH74.Uniqueness.SU.SU1.isElemAbelian_iff.1 hV''el).2 v hv
+    have := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.1 hV''el).2 v hv
     rwa [sq] at this
   obtain ⟨m, Q, hm2, hQsq, hQcard⟩ := IVK.Proofs2.exists_big_elemAbelian K'' B hBea hBsec V''
     hV''sq (by rw [hV''4]) hcen''
@@ -146,7 +148,7 @@ theorem false_of_swap_in_E (hL34 : B_gen4_noL34_elem) (h102 : B_ivk_10_2) (hG : 
     intro h1
     have hO : a ∈ pPrimeCoreOf 2 Ke := ⟨_, (QuotientGroup.eq_one_iff _).1 h1, rfl⟩
     have hodd : Odd (orderOf a) :=
-      Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd Ke) (Subgroup.orderOf_dvd_natCard _ hO)
+      Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O Ke) (Subgroup.orderOf_dvd_natCard _ hO)
     have hdvd : orderOf a ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact ha2)
     have h2 : orderOf a = 1 := by
       rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h0 | h0
@@ -236,7 +238,7 @@ theorem false_of_swap_in_E (hL34 : B_gen4_noL34_elem) (h102 : B_ivk_10_2) (hG : 
       exact mem_pPrimeCoreOf_of_commutators h.centerlessBar hsS.1 (fun k hk => h6.2.2 k hk)
     have h7 := Subgroup.card_dvd_of_le hle
     rw [Subgroup.card_map_of_injective hι₁inj] at h7
-    exact Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd J) h7
+    exact Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O J) h7
   obtain ⟨EX, hEXsq, hEX4⟩ := exists_exp_two_lift φX hkerX hAX hAsq hA4
   set E : Subgroup G := EX.map ι₁ with hE
   have hEC : E ≤ centralizer ({e} : Set G) := by

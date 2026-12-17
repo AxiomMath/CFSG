@@ -100,15 +100,6 @@ theorem goal_of_image (hS : Sit H M S) (hδ : vtype δ = false) (hRk : S35.II.Rk
     have h3 : ⁅b, u⁆ ∈ (⊥ : Subgroup G) := hbot ▸ Subgroup.commutator_mem_commutator hb huK
     exact act_fixed_of_comm_eq_one c hus hb (Subgroup.mem_bot.mp h3)
 
-omit [Finite G] in
-theorem act_one_apply (w : orth.W) : orth.act (1 : Perm (Fin 5)) w = w := by
-  rw [map_one]; rfl
-
-omit [Finite G] in
-theorem act_mul_apply' (a b : Perm (Fin 5)) (w : orth.W) :
-    orth.act (a * b) w = orth.act a (orth.act b w) := by
-  rw [map_mul]; rfl
-
 theorem goal_of_klein (hS : Sit H M S) (hδ : vtype δ = false) (hRk : S35.II.RkZvEq H M)
     (c : Chart2 δ)
     {Y Vb : Subgroup G} (hY : Y ≤ stab δ) (hV : Vb ≤ stab δ) {v₀ : G} (hv₀ : v₀ ∈ Vb)
@@ -148,17 +139,17 @@ theorem goal_of_klein (hS : Sit H M S) (hδ : vtype δ = false) (hRk : S35.II.Rk
     rw [commutatorElement_def]
     refine (comm_iff c hS hδ hRk (hV hv) ((hAmem a).mp ha).1).mpr ?_
     rcases hVb v hv with h | h
-    · rw [h, act_one_apply]
+    · rw [h, E8.act_one_apply]
     · rw [h]; exact ((hAmem a).mp ha).2
   · refine comm_le_of_cases hS hδ hRk c hY hV (c.pre_le_Vn _) fun y hy b hb => ?_
     have hbs := ((hBmem b).mp hb).2
     rcases hYb y hy with h | h | h | h
-    · left; rw [h, act_one_apply]
+    · left; rw [h, E8.act_one_apply]
     · right; exact ⟨v₀, hv₀, by rw [h, ht]⟩
     · left; rw [h]; exact hbs
     · right
       refine ⟨v₀, hv₀, ?_⟩
-      rw [h, ht, act_mul_apply', hbs]
+      rw [h, ht, E8.act_mul_apply', hbs]
   · intro K hK hKQ hbot
     have : ∃ u ∈ K, u ∉ Qv δ := by
       by_contra hcon

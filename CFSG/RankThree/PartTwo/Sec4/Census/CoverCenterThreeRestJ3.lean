@@ -3,6 +3,8 @@ module
 public import CFSG.Sporadic.J3
 public import CFSG.Foundations.Basic
 public import Certificates.Certificate8008
+import Certificates.Kernel.CoverCenter.J3Cov
+import Certificates.Kernel.CoverCenter.J3Facts
 
 public section
 
@@ -10,18 +12,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.Census.CoverCenterThreeRest
 
 open Subgroup CFSG.SectionRank CFSG.SectionRank.Native CFSG.Blueprint CFSG.CosetTable
 open scoped commutatorElement
-
-theorem J3_cover_witness :
-    ∃ g : Fin 6 → NativeSporadic.J3,
-      (∀ i, j3CoverE i ≠ 0 → g i ^ j3CoverE i = 1) ∧
-      (∀ i, j3CoverE i = 0 → g i = ⁅evalW g (j3CoverCWf i).1, evalW g (j3CoverCWf i).2⁆) ∧
-      (∀ w ∈ j3CoverRels, evalW g w = 1) ∧
-      Nat.card (Subgroup.closure ({g 0, g 1} : Set NativeSporadic.J3)) = 1944 :=
-  Certificates.certificate8008.1
-
-theorem j3_gamma_card :
-    Finite (PG 6 j3GammaWords) ∧ Nat.card (PG 6 j3GammaWords) ≤ 729 * 8 :=
-  Certificates.certificate8008.2
 
 theorem card_center_dvd_three_of_J3_witness {X : Type} [Group X] [Finite X]
     (hX : IsQuasisimple X) (hZ : IsPGroup 3 (center X))
@@ -78,7 +68,7 @@ theorem card_center_dvd_three_of_J3_witness {X : Type} [Group X] [Finite X]
 theorem card_center_dvd_three_of_J3
     {X : Type} [Group X] [Finite X] (hX : IsQuasisimple X) (hZ : IsPGroup 3 (center X))
     (e : X ⧸ center X ≃* NativeSporadic.J3) : Nat.card (center X) ∣ 3 := by
-  obtain ⟨g, he, hc, hrels, hN⟩ := J3_cover_witness
+  obtain ⟨g, he, hc, hrels, hN⟩ := CertificateChecks.KernelCover.J3.witness
   have hev : ∀ w, e.symm (evalW g w) = evalW (fun i => e.symm (g i)) w := fun w =>
     map_evalW e.symm g w
   refine card_center_dvd_three_of_J3_witness hX hZ
@@ -86,7 +76,7 @@ theorem card_center_dvd_three_of_J3
     (fun i hi => by rw [← map_pow, he i hi, map_one])
     (fun i hi => by rw [← hev, ← hev, ← map_commutatorElement, ← hc i hi])
     (fun w hw => by rw [← hev, hrels w hw, map_one]) ?_
-    j3_gamma_card
+    CertificateChecks.KernelCover.J3Cov.gamma_card
   have h := Subgroup.card_map_of_injective (f := (e.symm : NativeSporadic.J3 →* X ⧸ center X))
     (K := Subgroup.closure ({g 0, g 1} : Set NativeSporadic.J3)) e.symm.injective
   rw [MonoidHom.map_closure, Set.image_pair] at h

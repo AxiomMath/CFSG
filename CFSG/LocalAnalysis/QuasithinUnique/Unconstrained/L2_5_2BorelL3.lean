@@ -25,11 +25,11 @@ theorem overgroupData_L3 :
     (fun A hVA hAt => contained_in_Q3 hVA hAt)
     (by
       rintro _ ⟨b, hb, rfl⟩
-      refine mem_normalizer_of_conj _ ?_ ?_
+      refine L3.mem_normalizer_of_conj _ ?_ ?_
       · rintro _ ⟨u, hu, rfl⟩
-        exact ⟨b * u * b⁻¹, LinearFlag.conj_mem_unitriangular hb hu, by simp⟩
+        exact ⟨b * u * b⁻¹, Quasithin.H13.conj_mem_unitriangular_ch615 hb hu, by simp⟩
       · rintro _ ⟨u, hu, rfl⟩
-        refine ⟨b⁻¹ * u * b⁻¹⁻¹, LinearFlag.conj_mem_unitriangular ((upperTriangular 3 F).inv_mem hb) hu, ?_⟩
+        refine ⟨b⁻¹ * u * b⁻¹⁻¹, Quasithin.H13.conj_mem_unitriangular_ch615 ((upperTriangular 3 F).inv_mem hb) hu, ?_⟩
         simp)
 
 variable [CharP F 2]

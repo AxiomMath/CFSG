@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinMaxL3
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -12,59 +13,6 @@ open CFSG.Open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentI
   CFSG.LocalAnalysis.ComponentInitial.LinearFieldFour CFSG.QuasithinUnique.Fin257.L3
 
 variable {F : Type} [Field F] [CharP F 2]
-
-theorem mul_eq_of_apply_G2 {A : GL (Fin 3) F} {σ : F ≃+* F} {b c a c' : F}
-    (h : (LinearFlag.conjAut 3 F A * fieldAut 3 F σ) (yP b * wP c) = xP a * wP c') :
-    (A : Matrix (Fin 3) (Fin 3) F) *
-        ((G2 b c : Matrix.SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).map σ =
-      ((G1 a c' : Matrix.SpecialLinearGroup (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *
-        (A : Matrix (Fin 3) (Fin 3) F) := by
-  have h1 := standard_apply_proj A σ 0 (G2 b c)
-  rw [pow_zero, mul_one, proj_G2, h, ← proj_G1] at h1
-  have h2 : Phi A σ 0 (G2 b c) = G1 a c' := by
-    refine eq_of_proj_eq_of_sq ?_ (G1_mul_self _ _) h1.symm
-    rw [← map_mul, G2_mul_self, map_one]
-  have h3 := congrArg
-    (fun x : Matrix.SpecialLinearGroup (Fin 3) F => (x : Matrix (Fin 3) (Fin 3) F)) h2
-  simp only [coe_Phi_zero] at h3
-  exact mul_eq_of_phi h3
-
-theorem not_forall_V2_mem_V1 {θ : MulAut (projectiveSL 3 F)} (hθ : θ ∈ semilinearAutGroup 3 F) :
-    ¬ ∀ g ∈ (V2 : Subgroup (projectiveSL 3 F)), θ g ∈ (V1 : Subgroup (projectiveSL 3 F)) := by
-  intro hall
-  obtain ⟨A, σ, rfl⟩ := mem_semilinearAutGroup_iff.mp hθ
-  obtain ⟨a₁, c₁, h₁⟩ := mem_V1.mp (hall (yP 1 * wP 0) ⟨1, 0, rfl⟩)
-  obtain ⟨a₂, c₂, h₂⟩ := mem_V1.mp (hall (yP 0 * wP 1) ⟨0, 1, rfl⟩)
-  have e1 := mul_eq_of_apply_G2 h₁
-  have e2 := mul_eq_of_apply_G2 h₂
-  rw [coe_G2, coe_G1] at e1 e2
-  have f1 := congrFun (congrFun e1 1) 2
-  have f2 := congrFun (congrFun e1 2) 2
-  have f3 := congrFun (congrFun e2 1) 2
-  have f4 := congrFun (congrFun e2 2) 2
-  simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.map_apply] at f1 f2 f3 f4
-  apply det_ne_zero A
-  rw [Matrix.det_fin_three, f1, f2, f3, f4]
-  ring
-
-omit [CharP F 2] in
-theorem inverseTranspose_W0 :
-    Matrix.GeneralLinearGroup.inverseTranspose (W0 : GL (Fin 3) F) = W0 := by
-  apply Units.ext
-  rw [Matrix.GeneralLinearGroup.coe_inverseTranspose]
-  show (((W0 : GL (Fin 3) F)⁻¹ : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).transpose = _
-  rw [coe_W0_inv, coe_W0]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
-omit [CharP F 2] in
-theorem W0_mul_self : (W0 : GL (Fin 3) F) * W0 = 1 := by
-  apply Units.ext
-  show ((W0 : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) *
-    ((W0 : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) = 1
-  rw [coe_W0]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_three]
 
 omit [CharP F 2] in
 theorem iota_mul_iota : (iota : MulAut (projectiveSL 3 F)) * iota = 1 := by
@@ -78,7 +26,7 @@ theorem iota_mul_iota : (iota : MulAut (projectiveSL 3 F)) * iota = 1 := by
         rw [htrans.2.2.2.2.1]
     _ = LinearFlag.conjAut 3 F (W0 * Matrix.GeneralLinearGroup.inverseTranspose W0) := by
         rw [htrans.1]
-    _ = 1 := by rw [inverseTranspose_W0, W0_mul_self, map_one]
+    _ = 1 := by rw [H13.F431.L3.P3.inverseTranspose_W0, H13.F431.L3.P3.W0_mul_self, map_one]
 
 omit [CharP F 2] in
 theorem iota_inv : (iota : MulAut (projectiveSL 3 F))⁻¹ = iota :=
@@ -112,7 +60,7 @@ theorem mem_semilinear_of_map_V1 [Finite F] {θ : MulAut (projectiveSL 3 F)}
     have he' : θ * iota ∈ semilinearAutGroup 3 F := by
       rw [he, htrans.2.2.2.2.1]
       exact mul_mem h1 (linearAutGroup_le_semilinearAutGroup (conjAut_mem_linearAutGroup _))
-    refine not_forall_V2_mem_V1 he' fun g hg => ?_
+    refine H13.F431.L3.P3.not_forall_V2_mem_V1 he' fun g hg => ?_
     rw [MulAut.mul_apply]
     exact h _ (iota_mem_V1 hg)
 
@@ -158,7 +106,7 @@ theorem map_V_of_mem_semilinear [Finite F] {θ : MulAut (projectiveSL 3 F)}
       (V2 : Subgroup (projectiveSL 3 F)).map θ.toMonoidHom = V2 := by
   have h2 : (V2 : Subgroup (projectiveSL 3 F)).map θ.toMonoidHom = V2 := by
     rcases map_V_eq hθ (Or.inr rfl) with h | h
-    · exact absurd (fun g hg => h ▸ Subgroup.mem_map_of_mem _ hg) (not_forall_V2_mem_V1 hθE)
+    · exact absurd (fun g hg => h ▸ Subgroup.mem_map_of_mem _ hg) (H13.F431.L3.P3.not_forall_V2_mem_V1 hθE)
     · exact h
   refine ⟨?_, h2⟩
   rcases map_V_eq hθ (Or.inl rfl) with h | h

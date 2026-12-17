@@ -3,6 +3,14 @@ module
 public import CFSG.LocalAnalysis.EvenBN.U4.LayersTwoTuple
 public import CFSG.LocalAnalysis.EvenBN.U4.LayersGMS
 import CFSG.LocalAnalysis.EvenBN.GMSK.SL2Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -40,13 +48,13 @@ theorem isQuasisimple_sl2_fixedField (hS : Setting h L η t Q T) :
     rw [map_ofNat, map_zero]
     exact CharTwo.two_eq_zero
   have := GMSK.sl2_isSimpleGroup h2 h4
-  exact isQuasisimple_of_isSimpleGroup GMSK.sl2_exists_mul_ne
+  exact HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple exists_mul_ne_SL_two
 
 theorem mem_normalizer_N2_subgroupOf (hS : Setting h L η t Q T) {x : miyamotoH2G h L η t Q}
     (hx : (x : G) * t = t * x) :
     x ∈ normalizer (((miyamotoN2G h L η).subgroupOf (miyamotoH2G h L η t Q) :
       Subgroup (miyamotoH2G h L η t Q)) : Set (miyamotoH2G h L η t Q)) := by
-  rw [normalizer_subgroupOf' hS.N2G_le_H2, mem_subgroupOf]
+  rw [normalizer_subgroupOf hS.N2G_le_H2, mem_subgroupOf]
   exact hS.mem_normalizer_N2_of_mem_C_I2 (mem_centralizer_singleton_iff.2 hx) x.2.2
 
 theorem gmsLinearLocalApplication_tupleTwo (hS : Setting h L η t Q T) :
@@ -67,10 +75,10 @@ theorem gmsLinearLocalApplication_tupleTwo (hS : Setting h L η t Q T) :
   have hWH : W ≤ H := hS.V2_le_H2
   have hDH : miyamotoIN2G h L η ≤ H := hS.IN2G_le_N2G.trans hNH
   have hCt : centralizer ({tH} : Set H) = (centralizer ({t} : Set G)).subgroupOf H :=
-    centralizer_singleton_subgroupOf hS.t_mem_H2
+    StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf hS.t_mem_H2
   have hCA : centralizer (((miyamotoN2G h L η).subgroupOf H : Subgroup H) : Set H) =
       (H ⊓ centralizer (miyamotoN2G h L η : Set G)).subgroupOf H := by
-    rw [centralizer_subgroupOf hNH, inf_subgroupOf_left]
+    rw [subgroupOf_centralizer_eq hNH, inf_subgroupOf_left]
   have hzt : zpowers tH = (zpowers t).subgroupOf H := zpowers_mk_eq hS.t_mem_H2
   have htH2 : orderOf tH = 2 := by rw [htHdef, Subgroup.orderOf_mk, hS.t_two]
   have hsyl : IsSylowOf 2 (zpowers tH)
@@ -111,7 +119,7 @@ theorem gmsLinearLocalApplication_tupleTwo (hS : Setting h L η t Q T) :
   ·
     refine CFSG.ComponentClassification.AS81.Sec2Quot.standardComponentIsStandard_of_sylow
       (M := (miyamotoN2G h L η).subgroupOf H) (R := zpowers tH)
-      (CFSG.ComponentClassification.Components.quasisimple_of_equiv
+      (Open.IsQuasisimple.of_mulEquiv
         ((subgroupOfEquivOfLe hNH).trans e) hS.isQuasisimple_sl2_fixedField) hsyl
       (fun hb => by
         have := mem_zpowers tH
@@ -165,38 +173,38 @@ theorem gmsLinearLocalApplication_tupleTwo (hS : Setting h L η t Q T) :
     exact (isSylowOf_subgroupOf hUH hNH hS.isSylowOf_rootB_N2).exists_sylow_eq_subgroupOf
   ·
     have : CFSG.IsElementaryAbelian 2 W :=
-      isElementaryAbelian_two_of_forall (fun x hx y hy => hS.V2_comm hx hy)
+      IsElementaryAbelian.two_of_forall_mul_self (fun x hx y hy => hS.V2_comm hx hy)
         fun x hx => hS.F1_mul_self x (hS.V2_le_F1 hx)
     exact CFSG.IsElementaryAbelian.subgroupOf hWH
   ·
-    rw [card_subgroupOf_of_le hWH, hS.card_V2]
+    rw [UniquenessCase.PartTwo.card_subgroupOf_of_le hWH, hS.card_V2]
   ·
-    rw [normalizer_subgroupOf' hWH, mem_subgroupOf]
+    rw [normalizer_subgroupOf hWH, mem_subgroupOf]
     exact hS.t_mem_normalizer_V2
   ·
-    rw [inf_subgroupOf', hS.V2_inf_N2]
+    rw [inf_subgroupOf_eq_subgroupOf_inf, hS.V2_inf_N2]
   ·
-    rw [hCt, inf_subgroupOf', hS.V2_inf_C]
+    rw [hCt, inf_subgroupOf_eq_subgroupOf_inf, hS.V2_inf_C]
   ·
     apply map_injective H.subtype_injective
-    rw [map_closure_commutator_subgroupOf hWH hS.t_mem_H2, map_subtype_subgroupOf hUH]
+    rw [map_closure_commutator_subgroupOf hWH hS.t_mem_H2, map_subgroupOf_eq hUH]
     exact hS.closure_commutator_V2.1
   ·
-    rw [normalizer_subgroupOf' hUH, inf_subgroupOf']
+    rw [normalizer_subgroupOf hUH, inf_subgroupOf_eq_subgroupOf_inf]
     exact subgroupOf_mono _ (le_inf hS.IN2G_le_N2G hS.IN2G_le_normalizer_rootB)
   ·
     have := isCyclic_miyamotoIN2G h L η
     exact isCyclic_of_surjective (subgroupOfEquivOfLe hDH).symm.toMonoidHom
       (subgroupOfEquivOfLe hDH).symm.surjective
   ·
-    rw [card_subgroupOf_of_le hDH, card_miyamotoIN2G]
+    rw [UniquenessCase.PartTwo.card_subgroupOf_of_le hDH, card_miyamotoIN2G]
   ·
-    rw [inf_subgroupOf', hS.IN2G_inf_rootB, bot_subgroupOf]
+    rw [inf_subgroupOf_eq_subgroupOf_inf, hS.IN2G_inf_rootB, bot_subgroupOf]
   ·
-    rw [← subgroupOf_sup hUH hDH, normalizer_subgroupOf' hUH, inf_subgroupOf',
+    rw [← subgroupOf_sup hUH hDH, normalizer_subgroupOf hUH, inf_subgroupOf_eq_subgroupOf_inf,
       hS.rootB_sup_IN2G]
   ·
-    rw [normalizer_subgroupOf' hWH]
+    rw [normalizer_subgroupOf hWH]
     exact subgroupOf_mono _ hS.IN2G_le_normalizer_V2
   ·
     rw [hCt]
@@ -226,15 +234,15 @@ theorem localFieldBound_tupleTwo (hS : Setting h L η t Q T) :
       (miyamotoN2G h L η).subgroupOf H ⊔
         centralizer (((miyamotoN2G h L η).subgroupOf H : Subgroup H) : Set H) := by
     intro x hx
-    rw [centralizer_singleton_subgroupOf hS.t_mem_H2, mem_subgroupOf] at hx
+    rw [StandardType.SporadicShape.l937z_df_centralizer_singleton_subgroupOf hS.t_mem_H2, mem_subgroupOf] at hx
     obtain ⟨a, ha, c, hc, hac⟩ := hS.exists_eq_mul_of_mem_H2 hx x.2
     have hcN : (⟨c, (mem_inf.1 hc).1⟩ : H) ∈
         centralizer (((miyamotoN2G h L η).subgroupOf H : Subgroup H) : Set H) := by
-      rw [centralizer_subgroupOf hS.N2G_le_H2, mem_subgroupOf]
+      rw [subgroupOf_centralizer_eq hS.N2G_le_H2, mem_subgroupOf]
       exact (mem_inf.1 hc).2
     have e : x = ⟨a, hS.N2G_le_H2 ha⟩ * ⟨c, (mem_inf.1 hc).1⟩ := Subtype.ext hac
     rw [e]
-    exact mul_mem (mem_sup_left (mem_subgroupOf.2 ha)) (mem_sup_right hcN)
+    exact mul_mem (Subgroup.mem_sup_left (mem_subgroupOf.2 ha)) (Subgroup.mem_sup_right hcN)
   exact ⟨fun x hx => pow_mem (key hx) 2, fun _ => key⟩
 
 end Setting

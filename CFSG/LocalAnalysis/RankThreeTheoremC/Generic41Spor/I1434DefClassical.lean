@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434DefCount
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434Proj
 public import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrdersLie
 public import CFSG.RankThree.PartOne.S11c.UnitaryFiveData
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,12 +13,6 @@ open CFSG.EvenSmallLie.CatalogOrders (lieExp lieMin pow_lieExp_dvd card_eq_lieOr
 open scoped commutatorElement
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.I1434
-
-theorem charP_five_of_card_eq_five_pow {F : Type} [Field F] [Finite F] {m : ℕ}
-    (h : Nat.card F = 5 ^ m) : CharP F 5 := by
-  have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
-  have := Fintype.ofFinite F
-  exact charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card]; exact h)
 
 theorem fiveExpLe_statedProj {ι : Type} [Fintype ι] [DecidableEq ι] {F : Type} [Field F]
     [Finite F] [CharP F 5] (H : Subgroup (GL ι F)) {k : ℕ} (hk : Fintype.card ι ≤ 5 ^ k) :
@@ -170,7 +165,7 @@ theorem classical_five_false {K : Type} [Group K] [Finite K] {t : StatedLieTag} 
   case PSL =>
     have hn : 2 ≤ n := hM.1.2.2.1
     obtain ⟨F, _, _, hF, ⟨e⟩⟩ := hM.2
-    have := charP_five_of_card_eq_five_pow hF
+    have := charP_five_of_card hF
     rcases Nat.lt_or_ge n 4 with h4 | h4
     ·
       obtain rfl : n = 3 := by
@@ -187,7 +182,7 @@ theorem classical_five_false {K : Type} [Group K] [Finite K] {t : StatedLieTag} 
   case PSU =>
     have hn : 3 ≤ n := hM.1.2.2.1
     obtain ⟨F, _, _, hF, ⟨e⟩⟩ := hM.2
-    have := charP_five_of_card_eq_five_pow (m := f * 2) (by rw [hF, ← pow_mul])
+    have := charP_five_of_card (m := f * 2) (by rw [hF, ← pow_mul])
     rcases Nat.lt_or_ge n 4 with h4 | h4
     · obtain rfl : n = 3 := by omega
       rcases Nat.lt_or_ge f 2 with hf2 | hf2
@@ -206,7 +201,7 @@ theorem classical_five_false {K : Type} [Group K] [Finite K] {t : StatedLieTag} 
   case PSp =>
     have hn : 2 ≤ n := hM.1.2.2.1
     obtain ⟨F, _, _, hF, ⟨e⟩⟩ := hM.2
-    have := charP_five_of_card_eq_five_pow hF
+    have := charP_five_of_card hF
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 2 := ⟨n - 2, by omega⟩
     refine hD.false_of_classicalModel hM hn e (k := m + 1) ?_ ?_
     · simp only [Fintype.card_sum, Fintype.card_fin]
@@ -217,7 +212,7 @@ theorem classical_five_false {K : Type} [Group K] [Finite K] {t : StatedLieTag} 
   case POmegaOdd =>
     have hn : 3 ≤ n := hM.1.2.2.1
     obtain ⟨F, _, _, hF, ⟨e⟩⟩ := hM.2
-    have := charP_five_of_card_eq_five_pow hF
+    have := charP_five_of_card hF
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 3 := ⟨n - 3, by omega⟩
     refine hD.false_of_classicalModel hM hn e (k := m + 2) ?_ ?_
     · simp only [Fintype.card_sum, Fintype.card_fin, Fintype.card_unit]
@@ -228,7 +223,7 @@ theorem classical_five_false {K : Type} [Group K] [Finite K] {t : StatedLieTag} 
   case POmegaPlus =>
     have hn : 4 ≤ n := hM.1.2.2
     obtain ⟨F, _, _, hF, ⟨e⟩⟩ := hM.2
-    have := charP_five_of_card_eq_five_pow hF
+    have := charP_five_of_card hF
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
     refine hD.false_of_classicalModel hM hn e (k := m + 2) ?_ ?_
     · simp only [Fintype.card_sum, Fintype.card_fin]
@@ -241,7 +236,7 @@ theorem classical_five_false {K : Type} [Group K] [Finite K] {t : StatedLieTag} 
   case POmegaMinus =>
     have hn : 4 ≤ n := hM.1.2.2
     obtain ⟨F, _, _, hF, b, c, -, ⟨e⟩⟩ := hM.2
-    have := charP_five_of_card_eq_five_pow hF
+    have := charP_five_of_card hF
     obtain ⟨m, rfl⟩ : ∃ m, n = m + 4 := ⟨n - 4, by omega⟩
     refine hD.false_of_classicalModel hM hn e (k := m + 2) ?_ ?_
     · simp only [Fintype.card_sum, Fintype.card_fin]

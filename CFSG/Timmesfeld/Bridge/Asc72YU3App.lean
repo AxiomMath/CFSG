@@ -4,6 +4,7 @@ public import CFSG.Timmesfeld.Bridge.Asc72YU3
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.FinalTheorem
 public import CFSG.Timmesfeld.Bridge.Asc72YCount
 public import CFSG.Timmesfeld.Bridge.Asc72YWidth
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -90,9 +91,9 @@ theorem false_of_psu3 [Finite G] (hS : Setup G D)
     have huv := htri.2.2.2.2.1
     have hdab := (hD.commute_mul_iff htri.1 htri.2.1 huvz.1 htri.2.2.2.1 huv).mp
       ((Commute.refl (u * v)).mul_left (hzu.mul_right hzv))
-    have h1 : Commute u' v' := commute_coe_iff.mp huv
-    have h2 : Commute u' d' := commute_coe_iff.mp hdab.1.symm
-    have h3 : Commute v' d' := commute_coe_iff.mp hdab.2.symm
+    have h1 : Commute u' v' := commute_coe_iff_of_subgroup.mp huv
+    have h2 : Commute u' d' := commute_coe_iff_of_subgroup.mp hdab.1.symm
+    have h3 : Commute v' d' := commute_coe_iff_of_subgroup.mp hdab.2.symm
     have h1' := h1.symm; have h2' := h2.symm; have h3' := h3.symm
     intro s hs t ht _
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs ht
@@ -165,7 +166,7 @@ theorem false_of_psu3 [Finite G] (hS : Setup G D)
   let e' : H ⧸ zStar H ≃* CFSG.Open.PSU3 2 2 := e.trans (MulEquiv.subgroupCongr hmodel)
   obtain ⟨-, hB'⟩ := CentralQuot.quot_facts hz'c (Subtype.ext hzz) hSH (fun h => hzD h.1) hdiscH
     hu'L hv'L (fun h => htri.2.2.2.1 (congrArg Subtype.val h))
-    (commute_coe_iff.mp htri.2.2.2.2.1) hd'L
+    (commute_coe_iff_of_subgroup.mp htri.2.2.2.2.1) hd'L
   have hB := CentralQuot.isBenderGroup_zStar (Subtype.ext hzz) hB'
   have hfixQ : ∀ x ∈ (Q : Subgroup (H ⧸ zStar H)), x * x = 1 → α x = x := fun x hxQ hxx =>
     YU3.fix_center_of_mulEquiv_psu3 (f := 2) le_rfl e' Q α hαα hαQ hxQ
@@ -181,7 +182,7 @@ theorem false_of_psu3 [Finite G] (hS : Setup G D)
     have h2 : (φ ℓ)⁻¹ * ℓ ∈ zStar H := QuotientGroup.eq.mp h1
     have h3 := CentralQuot.mem_zpowers_of_mem_zStar (Subtype.ext hzz) hO2' T₀.isPGroup
       (T₀.mul_mem (T₀.inv_mem (hφT ℓ hℓT)) hℓT) h2
-    rcases (mem_zpowers_of_mul_self (Subtype.ext hzz :
+    rcases (mem_zpowers_sq (Subtype.ext hzz :
         (⟨(u * v * w) ^ n, hzH⟩ : H) * ⟨(u * v * w) ^ n, hzH⟩ = 1)).mp h3 with h4 | h4
     · have h5 : φ ℓ = ℓ := inv_mul_eq_one.mp h4
       have h6 : a * (ℓ : G) * a⁻¹ = ℓ := by rw [← hφ, h5]

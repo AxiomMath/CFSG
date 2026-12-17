@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.OrderOfElement
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,17 +13,6 @@ namespace Stellmacher.L3YC
 namespace Row21
 
 variable {X : Type*} [Group X]
-
-theorem eq_one_of_sq_eq_one {V : Subgroup X} (hodd : Odd (Nat.card V)) {v : X} (hv : v ∈ V)
-    (h : v ^ 2 = 1) : v = 1 := by
-  obtain ⟨k, hk⟩ := hodd
-  have h1 : v ^ Nat.card V = 1 := by
-    have := congrArg Subtype.val (pow_card_eq_one' (x := (⟨v, hv⟩ : V)))
-    rwa [Subgroup.coe_pow, Subgroup.coe_one] at this
-  rw [hk] at h1
-  have h2 : v ^ (2 * k + 1) = v := by rw [pow_succ, pow_mul, h, one_pow, one_mul]
-  rw [← h2]
-  exact h1
 
 theorem exists_mul_self_eq_inv {V : Subgroup X} (hodd : Odd (Nat.card V)) {w : X} (hw : w ∈ V) :
     ∃ u ∈ V, u * u = w⁻¹ := by
@@ -69,7 +59,7 @@ theorem map_mem_of_odd_complement {V B : Subgroup X} [V.Normal] (hodd : Odd (Nat
       rw [← hzinv v' hv']
       calc z * v' * z⁻¹ = v' * z * z⁻¹ := by rw [← h2]
         _ = v' := by group
-    have h4 : v' = 1 := eq_one_of_sq_eq_one hodd hv' (by rw [pow_two]; exact mul_eq_one_iff_eq_inv.mpr h3.symm)
+    have h4 : v' = 1 := secTwo_eq_one_of_sq hodd hv' (by rw [pow_two]; exact mul_eq_one_iff_eq_inv.mpr h3.symm)
     rw [hy', h4, mul_one]
     exact hb'
   have hu1 : u = 1 := by

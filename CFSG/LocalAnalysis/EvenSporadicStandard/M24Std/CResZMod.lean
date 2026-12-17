@@ -18,7 +18,7 @@ include h
 theorem card_fixSub_zmul_le {t : G} (ht : t ∈ egNL L A) :
     Nat.card (fixSub C (z * t)) ≤ Nat.card (fixSub A t) ^ 2 := by
   have htz : t * z = z * t := Quad.nl_comm_z h.hs ht
-  have hzz : z * z = 1 := Quad.z_mul_self h.hs
+  have hzz : z * z = 1 := Octad.z_mul_self h.hs
   have hzi : z⁻¹ = z := Quad.z_inv h.hs
   have hfix : ∀ x : fixSub C (z * t),
       t * (z * (x : G) * z⁻¹ * (x : G)⁻¹) * t⁻¹ = z * (x : G) * z⁻¹ * (x : G)⁻¹ := by

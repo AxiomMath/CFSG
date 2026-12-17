@@ -9,6 +9,8 @@ public import CFSG.Quasithin.Background.GoldschmidtTDE68CovBase
 public import CFSG.LocalAnalysis.ABGTheoremB.Basic
 public import CFSG.LocalAnalysis.SectionRank.AmbientRank
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213J4KXE
+import CFSG.Shared.Foundations.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -114,21 +116,21 @@ theorem step1_normalizer
       rw [Subgroup.card_map_of_injective hinj, hEc]
       norm_num
     have hEGle : E.map KX.subtype ≤ KX := Subgroup.map_subtype_le E
-    exact le_pRank_of_elemAbelian_card hEGle hEG hEGc
+    exact LocalAnalysis.GLTheoremA.u6_le_pRank hEGle hEG hEGc
   have hpr : CFSG.Open.pRank 3 KX = 2 := le_antisymm hpz hpge
   have hKXeven : 2 ∣ Nat.card ↥KX := by
     have h6 : Nat.card ↥(Subgroup.center ↥KX) ∣ Nat.card ↥KX :=
       Subgroup.card_subgroup_dvd_card _
     rw [hKXz] at h6
     exact (by norm_num : 2 ∣ 6).trans h6
-  have hodd : Odd (Nat.card (CFSG.oddCore ↥KX)) := CFSG.ABGTheoremB.odd_card_oddCore ↥KX
+  have hodd : Odd (Nat.card (CFSG.oddCore ↥KX)) := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥KX
   have hKXnotodd : ¬ Odd (Nat.card ↥KX) := fun h => (Nat.not_even_iff_odd.mpr h) (even_iff_two_dvd.mpr hKXeven)
   have hoddne : CFSG.oddCore ↥KX ≠ ⊤ := by
     intro htop
     rw [htop, Subgroup.card_top] at hodd
     exact hKXnotodd hodd
   have hoddle : CFSG.oddCore ↥KX ≤ Subgroup.center ↥KX := by
-    rcases normal_le_center_or_top hKX (CFSG.oddCore ↥KX) with h | h
+    rcases LocalAnalysis.UniquenessCase.PartOne.Section8.k89kf_normal_dichotomy hKX (CFSG.oddCore ↥KX) with h | h
     · exact h
     · exact absurd h hoddne
   have hqKX : CFSG.IsQuasisimple (↥KX ⧸ CFSG.oddCore ↥KX) :=
@@ -167,18 +169,18 @@ theorem step1_normalizer
     rw [CFSG.SectionRank.pRank_coe_eq_openPRank]
     exact (pRank_mono p hp.two_le (inf_le_right : H ≤ Subgroup.centralizer ({v} : Set G))).trans
       (pRank_le_two_centralizer hG hv2 hv1 hp hp2)
-  have hsqtk : CFSG.SectionRank.IsSQTKCat ↥H := ⟨hSQT, isKGroupCat_of_proper hK hHtop⟩
+  have hsqtk : CFSG.SectionRank.IsSQTKCat ↥H := ⟨hSQT, EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hK hHtop⟩
   obtain ⟨K', hK'2, hKK', hK'n, -, hqK'⟩ :=
     CFSG.Quasithin.VolI.as_I_3_1_three_of h36 h38 G H P KX hsqtk hPH hP2 hLcomp hpr
   have hK'H : K' ≤ H := CFSG.Quasithin.le_of_mem_cComp hK'2.1
   have hK'ne : K' ≠ ⊤ := fun h => hHtop (top_le_iff.mp (h ▸ hK'H))
-  have hKG' : CFSG.SectionRank.IsKGroupCat ↥K' := isKGroupCat_of_proper hK hK'ne
+  have hKG' : CFSG.SectionRank.IsKGroupCat ↥K' := EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hK hK'ne
   have hK'C : K' ≤ Subgroup.centralizer ({r} : Set G) := by
     by_contra hnot
     set Y : Subgroup ↥H := K'.subgroupOf H with hYdef
     set r' : ↥H := ⟨r, hrH⟩ with hr'def
     have eY : ↥Y ≃* ↥K' := Subgroup.subgroupOfEquivOfLe hK'H
-    have hYq : CFSG.IsQuasisimple ↥Y := CFSG.Quasithin.E6.Inn.isQuasisimple_of_mulEquiv eY.symm hqK'
+    have hYq : CFSG.IsQuasisimple ↥Y := LocalCores.isQuasisimple_of_mulEquiv eY.symm hqK'
     have hYqt : CFSG.Quasithin.IsQuasithin ↥Y :=
       isQuasithin_of_injective hG (H.subtype.comp Y.subtype)
         (H.subtype_injective.comp Y.subtype_injective)
@@ -227,15 +229,15 @@ theorem step1_normalizer
       have hnorm' : ((C.subgroupOf X'').subgroupOf ⊤).Normal := by
         rw [Subgroup.normal_subgroupOf_iff_le_normalizer le_top]
         exact (Subgroup.normalizer_eq_top_iff.mpr hCnormal).ge
-      exact CFSG.Quasithin.A3.subnormal_top_iff.mp
+      exact IsSubnormal.top_iff.mp
         (IsSubnormal.step le_top hnorm' (IsSubnormal.refl ⊤))
     have hCqs : CFSG.IsQuasisimple ↥C :=
-      CFSG.Quasithin.E6.Inn.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKH).symm hKX
+      LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKH).symm hKX
     have hcnot := hBM ↥H Y r' hK'n hYq hYqt hYkg hYr2 hYnot C hCYC hCsub hCqs
     have eC : ↥C ≃* ↥KX := Subgroup.subgroupOfEquivOfLe hKH
     have eQ : (↥C ⧸ Subgroup.center ↥C) ≃* (↥KX ⧸ Subgroup.center ↥KX) :=
       QuotientGroup.congr _ _ eC (Subgroup.map_center_eq eC)
-    exact hcnot (CFSG.Quasithin.IsSporadic.of_mulEquiv eQ.symm hKXM)
+    exact hcnot (isSporadic_congr eQ.symm hKXM)
   have hK'N : K' ≤ Subgroup.normalizer (KX : Set G) := fun k hk =>
     hN ⟨(hK'H hk).1, hK'C hk⟩
   have hnormKK' : (KX.subgroupOf K').Normal :=

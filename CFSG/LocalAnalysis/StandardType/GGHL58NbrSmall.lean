@@ -33,7 +33,7 @@ private lemma l05nQS_ne_two_of_S {p : ℕ} {lab : LargeEvenLabel}
       ¬ p ∣ lab.rank + 1) : p ≠ 2 := by
   intro h2
   have heven : Even (ggTorM lab) := even_iff_two_dvd.mpr (h2 ▸ h.2.2.1)
-  exact (Nat.not_even_iff_odd.mpr (ggHLT_odd_ggTorM hlab)) heven
+  exact (Nat.not_even_iff_odd.mpr (l05nPlB1_odd_ggTorM hlab)) heven
 
 private lemma l05nQS_split_of_S {p : ℕ} {lab : LargeEvenLabel}
     (h : (lab.tag = .A ∨ lab.tag = .twA) ∧ 3 ≤ lab.rank ∧ p ∣ ggTorM lab ∧
@@ -148,7 +148,7 @@ theorem ggHL58Nbr_small_of_inputs (_hRig : GGLabelRigidInput) (hT : GGTBTorAll)
     largeEvenMarking_mono
       (fun lab R _ I F θ hP => ⟨hP.1, l05nQS_split_of_S hP.1, hP.2.1, hP.2.2⟩) h
   obtain ⟨lab, hN, hlab, hHas, hP, hTor⟩ := l05nQS_core_K_aInd hT hLift hH h
-  exact ggHL58Nbr_of_torData hW' hH hCent hM hN (ggHLT_odd_ggTorM hlab) hP.2.2.1 hTor
+  exact ggHL58Nbr_of_torData hW' hH hCent hM hN (l05nPlB1_odd_ggTorM hlab) hP.2.2.1 hTor
 
 end CFSG.StandardType
 

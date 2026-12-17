@@ -11,6 +11,10 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Lemma43Eigen
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Lemma43Lift
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Lemma43Rank
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Lemma43W
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
 
 public section
 
@@ -21,33 +25,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.QuasithinUnique.Setup.Campbell CFSG.Qua
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem e9_card_sup_mul_card_inf {A N : Subgroup G} (hAN : A ≤ normalizer (N : Set G)) :
-    Nat.card (A ⊔ N : Subgroup G) * Nat.card (A ⊓ N : Subgroup G) =
-      Nat.card A * Nat.card N := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hAN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hAN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient A N hAN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf A)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (A ⊔ N))
-  have h3 : Nat.card (N.subgroupOf A) = Nat.card (A ⊓ N : Subgroup G) := by
-    rw [← Subgroup.card_map_of_injective A.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (N.subgroupOf (A ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
-
-omit [Finite G] in
-theorem e9_le_normalizer_inf {M A C : Subgroup G} (hA : M ≤ normalizer (A : Set G))
-    (hC : M ≤ normalizer (C : Set G)) : M ≤ normalizer ((A ⊓ C : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  have h1 := Subgroup.mem_normalizer_iff.1 (hA hg) h
-  have h2 := Subgroup.mem_normalizer_iff.1 (hC hg) h
-  exact ⟨fun hh => ⟨h1.1 hh.1, h2.1 hh.2⟩, fun hh => ⟨h1.2 hh.1, h2.2 hh.2⟩⟩
 
 omit [Finite G] in
 theorem e9_pow_three_mem_sup {O K : Subgroup G} (hKO : K ≤ normalizer (O : Set G))
@@ -84,19 +61,6 @@ theorem e9_inf_sup_le {O K Y : Subgroup G} (hKO : K ≤ normalizer (O : Set G))
   obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime hcop
   rw [← hm]
   exact O.pow_mem h3 m
-
-omit [Finite G] in
-theorem e9_inf_eq_bot {K O : Subgroup G} (hK3 : ∀ k ∈ K, k ^ 3 = 1)
-    (hO3 : ¬ 3 ∣ Nat.card O) : K ⊓ O = ⊥ := by
-  rw [eq_bot_iff]
-  rintro g ⟨hgK, hgO⟩
-  have hd : orderOf g ∣ 3 := orderOf_dvd_of_pow_eq_one (hK3 g hgK)
-  have hd2 : orderOf g ∣ Nat.card O := by
-    have := orderOf_dvd_natCard (⟨g, hgO⟩ : O)
-    rwa [Subgroup.orderOf_mk] at this
-  rcases (Nat.dvd_prime Nat.prime_three).mp hd with h | h
-  · exact mem_bot.mpr (orderOf_eq_one_iff.mp h)
-  · exact absurd (h ▸ hd2) hO3
 
 omit [Finite G] in
 theorem e9_comm_mem_sup {O K Y : Subgroup G} (hKO : K ≤ normalizer (O : Set G))
@@ -240,7 +204,7 @@ theorem E9Case1Data.false_of_small {M O K₀ : Subgroup G} {x : G} (h : E9Case1D
         rw [e]
         exact Y.mul_mem hy ((mem_normalizer_iff.mp hℓY y⁻¹).mp (Y.inv_mem hy))
       have h2 : y * ℓ * y⁻¹ * ℓ⁻¹ ∈ K₀ ⊔ O := by
-        have hℓB : ℓ ∈ K₀ ⊔ O := mem_sup_left hℓ
+        have hℓB : ℓ ∈ K₀ ⊔ O := Subgroup.mem_sup_left hℓ
         have hyℓ : y * ℓ * y⁻¹ ∈ K₀ ⊔ O := (mem_normalizer_iff.mp (hYB hy) ℓ).mp hℓB
         exact Subgroup.mul_mem _ hyℓ (Subgroup.inv_mem _ hℓB)
       exact hYB_O ⟨h1, h2⟩
@@ -258,14 +222,14 @@ theorem E9Case1Data.false_of_small {M O K₀ : Subgroup G} {x : G} (h : E9Case1D
     have hT₂M : T₂ ≤ M := hT₂B.trans hB₂M
     have hT₂N : T₂ ≤ normalizer (O : Set G) := hT₂B.trans hB₂O
     have hT₂S : T₂ ≤ normalizer ((Y ⊓ O : Subgroup G) : Set G) := by
-      have := e9_le_normalizer_inf (A := T₂) (C := O) Subgroup.le_normalizer hT₂N
+      have := le_normalizer_inf' (A := T₂) (B := O) Subgroup.le_normalizer hT₂N
       rwa [hT₂O] at this
     have hYS : Y ≤ normalizer ((Y ⊓ O : Subgroup G) : Set G) :=
-      e9_le_normalizer_inf Subgroup.le_normalizer hYO'
-    have hU₂O' : U₂ ⊓ O = ⊥ := e9_inf_eq_bot hU₂3 h.O_cop
-    have hcard1 := e9_card_sup_mul_card_inf hU₂O
+      le_normalizer_inf' Subgroup.le_normalizer hYO'
+    have hU₂O' : U₂ ⊓ O = ⊥ := inf_eq_bot_of_pow_three_eq_one_of_not_dvd_card hU₂3 h.O_cop
+    have hcard1 := nfCard_sup_mul_card_inf hU₂O
     rw [hU₂O', Subgroup.card_bot, hU₂card, mul_one] at hcard1
-    have hcard2 := e9_card_sup_mul_card_inf hT₂N
+    have hcard2 := nfCard_sup_mul_card_inf hT₂N
     rw [hT₂sup, hT₂O, hcard1] at hcard2
     have hOpos : 0 < Nat.card O := Nat.card_pos
     have hT₃ : Nat.card T₂ = 3 * Nat.card (Y ⊓ O : Subgroup G) := by
@@ -292,7 +256,7 @@ theorem E9Case1Data.false_of_small {M O K₀ : Subgroup G} {x : G} (h : E9Case1D
     obtain ⟨hWsyl, hWcard, hWq⟩ := l43_wStructure hY2 inf_le_left hST₂ hT₂S hYS hYT₂ hT₃ hnt₂
     have hWM : T₂ ⊔ Y ≤ M := sup_le hT₂M hYM
     have hO₂W : pCoreOf 2 M ≤ T₂ ⊔ Y := hO₂Y.trans (inf_le_left.trans le_sup_right)
-    have hF : CharTwo (T₂ ⊔ Y) := charTwo_of_core_le h.charTwo hO₂W hWM
+    have hF : CharTwo (T₂ ⊔ Y) := CGT.PushingUpLit.BHS.two_two_core h.charTwo hO₂W hWM
     have hO₂ : pCoreOf 2 M ≤ pCoreOf 2 (T₂ ⊔ Y) :=
       CFSG.RankThreeCoreUniqueness.Helpers.normal_pGroup_le_pCoreOf 2 (pCoreOf 2 M) (T₂ ⊔ Y) hO₂W
         ((Subgroup.normal_subgroupOf_iff_le_normalizer hO₂W).mpr
@@ -306,17 +270,17 @@ theorem E9Case1Data.false_of_small {M O K₀ : Subgroup G} {x : G} (h : E9Case1D
       have hzU : zpowers ℓ ≤ normalizer (U₂ : Set G) := by
         refine (zpowers_le.mpr hℓ).trans (hcomm.trans ((Subgroup.centralizer_le hU₂K).trans ?_))
         exact Subgroup.centralizer_le_normalizer (U₂ : Set G)
-      have hc := e9_card_sup_mul_card_inf hzU
+      have hc := nfCard_sup_mul_card_inf hzU
       rw [hU₂ℓ, Subgroup.card_bot, Nat.card_zpowers, hℓo, hU₂card, mul_one] at hc
       exact Subgroup.eq_of_le_of_card_ge (sup_le (zpowers_le.mpr hℓ) hU₂K)
         (by rw [hc, h.K₀_card])
     have hnc : NoCharNormal Y (T₂ ⊔ Y) := by
       intro C hCY hC1 hCch hWC
       refine hrank C hCY hC1 hCch (sup_le ?_ ?_)
-      · exact (zpowers_le.mpr (mem_inf.mpr ⟨l43_normalizer_le_of_characteristic hCY hCch hxY,
+      · exact (zpowers_le.mpr (mem_inf.mpr ⟨normalizer_le_normalizer_of_characteristic hCY hCch hxY,
           h.x_mem⟩)).trans le_sup_left
       · have hℓH : zpowers ℓ ≤ normalizer (C : Set G) ⊓ M :=
-          zpowers_le.mpr (mem_inf.mpr ⟨l43_normalizer_le_of_characteristic hCY hCch hℓY,
+          zpowers_le.mpr (mem_inf.mpr ⟨normalizer_le_normalizer_of_characteristic hCY hCch hℓY,
             h.K₀_le hℓ⟩)
         have hT₂H : T₂ ≤ normalizer (C : Set G) ⊓ M := le_inf (le_sup_left.trans hWC) hT₂M
         have hU₂H : U₂ ≤ (normalizer (C : Set G) ⊓ M) ⊔ O := by
@@ -332,7 +296,7 @@ theorem E9Case1Data.false_of_small {M O K₀ : Subgroup G} {x : G} (h : E9Case1D
       intro h1
       rw [h1, orderOf_one] at huG
       omega
-    have huW : (u : G) ∈ T₂ ⊔ Y := mem_sup_left u.2
+    have huW : (u : G) ∈ T₂ ⊔ Y := Subgroup.mem_sup_left u.2
     have h4 := GL83.baumann_niles_s3 hWsyl hF hWq hnc huW hu3 hu1
     have hX := l43_card_commutator_omegaOneCenter hWM huW hu3 hu1 h.charTwo hO₂ h4
     have huB : (u : G) ∈ K₀ ⊔ O := sup_le_sup_right hU₂K O (hT₂B u.2)
@@ -340,8 +304,8 @@ theorem E9Case1Data.false_of_small {M O K₀ : Subgroup G} {x : G} (h : E9Case1D
       CFSG.RankThreeCoreUniqueness.Helpers.elementary_isPGroup 3 K₀ h.K₀_el
     have hK₀syl : IsSylowOf 3 K₀ (K₀ ⊔ O) := by
       refine isSylowOf_iff.mpr ⟨le_sup_left, hK₀p, ?_⟩
-      have hc := e9_card_sup_mul_card_inf hK₀O
-      rw [e9_inf_eq_bot hK3 h.O_cop, Subgroup.card_bot, h.K₀_card, mul_one] at hc
+      have hc := nfCard_sup_mul_card_inf hK₀O
+      rw [inf_eq_bot_of_pow_three_eq_one_of_not_dvd_card hK3 h.O_cop, Subgroup.card_bot, h.K₀_card, mul_one] at hc
       have hrel := Subgroup.relIndex_mul_card (H := K₀) (K := K₀ ⊔ O)
       rw [inf_of_le_left le_sup_left, h.K₀_card, hc] at hrel
       have : K₀.relIndex (K₀ ⊔ O) = Nat.card O := by omega
@@ -392,7 +356,7 @@ theorem E9Case1Data.normalizer_le {M O K₀ : Subgroup G} {x : G} (h : E9Case1Da
   by_cases hbig : ∃ Y₀ : Subgroup G, Y₀ ≤ Y ∧ Y₀ ≠ ⊥ ∧ (Y₀.subgroupOf Y).Characteristic ∧
       3 ≤ CFSG.Open.pRank 3 (normalizer (Y₀ : Set G) ⊓ M)
   · obtain ⟨Y₀, hle, hne, hch, hr⟩ := hbig
-    exact (l43_normalizer_le_of_characteristic hle hch).trans (h.D1 Y₀ hne (hY2.to_le hle) hr)
+    exact (normalizer_le_normalizer_of_characteristic hle hch).trans (h.D1 Y₀ hne (hY2.to_le hle) hr)
   · push Not at hbig
     exact (h.false_of_small hℓ hℓ1 hY2 hYM hYO hxY hℓY hbig).elim
 

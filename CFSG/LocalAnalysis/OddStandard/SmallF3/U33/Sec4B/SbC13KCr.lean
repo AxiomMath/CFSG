@@ -11,17 +11,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau om : G}
 
-omit [Finite G] in
-private lemma c13K_four_le_base (x₁ x₂ : G) : fourGrp x₁ x₂ ≤ baseGrp x₁ x₂ := by
-  have hx₁ : x₁ ∈ baseGrp x₁ x₂ := Subgroup.subset_closure (by simp)
-  have hx₂ : x₂ ∈ baseGrp x₁ x₂ := Subgroup.subset_closure (by simp)
-  refine (Subgroup.closure_le (K := baseGrp x₁ x₂)).mpr ?_
-  intro g hg
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
-  rcases hg with hg | hg
-  · rw [hg]; exact Subgroup.pow_mem _ hx₁ 2
-  · rw [hg]; exact Subgroup.pow_mem _ (Subgroup.mul_mem _ hx₁ hx₂) 2
-
 theorem c13K_CM_t_rho (hc : Ctx13M t L S x₁ x₂ lam rho tau om) {g : G}
     (hg : g ∈ ctxM t tau x₁ x₂) (hgt : g * t = t * g) (hgρ : g * rho = rho * g) :
     g ∈ closure ({t, tau, rho} : Set G) := by
@@ -48,7 +37,7 @@ theorem c13K_CM_t_rho (hc : Ctx13M t L S x₁ x₂ lam rho tau om) {g : G}
         _ = tau * (rho * v * rho⁻¹) := by rw [hρτ]
     rw [h3] at h2
     exact mul_left_cancel h2
-  have hvQ : v ∈ ctxQ t tau x₁ x₂ rho := hc.base_le_Q (c13K_four_le_base x₁ x₂ hvV)
+  have hvQ : v ∈ ctxQ t tau x₁ x₂ rho := hc.base_le_Q (fourGrp_le_baseGrp x₁ x₂ hvV)
   have hv1 : v = 1 := hc.fpf_QY.fix v hvQ hfix
   have hgtau : g * tau * g⁻¹ = tau := by
     rw [← hv_eq, hv1, mul_one]

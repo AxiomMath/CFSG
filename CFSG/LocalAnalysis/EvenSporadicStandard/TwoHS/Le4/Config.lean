@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.Defs
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.Lift
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Layer0
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -54,7 +55,7 @@ theorem _root_.CFSG.EvenSporadicStandard.StdHyp.false_of_tight_config_ge8 (h : S
     rw [this]; exact C.inv_mem hcc
   have hzzZ : (⟨z * z, hzzL⟩ : L) ∈ center L := by
     have hmem : z * z ∈ (center L).map L.subtype := by
-      rw [map_center_eq_inf_centralizer]; exact ⟨hzzL, hzzC⟩
+      rw [center_map_subtype_eq_inf_centralizer]; exact ⟨hzzL, hzzC⟩
     obtain ⟨w, hw, hwe⟩ := hmem
     have : w = ⟨z * z, hzzL⟩ := Subtype.ext hwe
     rwa [this] at hw

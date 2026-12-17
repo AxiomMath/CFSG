@@ -12,11 +12,6 @@ open CFSG.Open CFSG.StandardType CFSG.StandardType.SpFrame CFSG.LieType.Universa
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private lemma mul_comm_of_mem {p : ℕ} {Bs : Subgroup G} (h : IsElemAbelian p Bs)
-    {a b : G} (ha : a ∈ Bs) (hb : b ∈ Bs) : a * b = b * a :=
-  congrArg Subtype.val (h.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-
 private lemma zpowers_le_of_mem_zpowers_of_prime {p : ℕ} (hp : p.Prime) {y z : G}
     (hpow : y ^ p = 1) (hz1 : z ≠ 1) (hz : z ∈ Subgroup.zpowers y) :
     Subgroup.zpowers y ≤ Subgroup.zpowers z := by
@@ -144,7 +139,7 @@ theorem spEnd_eq_one_of_frame_inv {p m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hm
   have hz'z : z' ∈ Subgroup.zpowers z := by
     have hmem := Subgroup.mem_zpowers z'
     rwa [hframe] at hmem
-  have hcu : c * u⁻¹ = u⁻¹ * c := mul_comm_of_mem hBs hcB (Subgroup.inv_mem Bs hu)
+  have hcu : c * u⁻¹ = u⁻¹ * c := LocalAnalysis.RankThreeUC.S15.tiPair_comm hBs hcB (Subgroup.inv_mem Bs hu)
   have hzc : z * z' = c ^ 2 := by
     rw [hzuc, hz'_eq]
     calc (u * c) * (u⁻¹ * c) = u * (c * u⁻¹) * c := by group

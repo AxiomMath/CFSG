@@ -9,6 +9,8 @@ import CFSG.RankThree.SteinbergR3ELargeReeOrder
 import CFSG.RankThree.PartTwo.Census.Suzuki
 import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 import CFSG.RankThree.PartTwo.Sec4.Census.Interface46
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -32,21 +34,10 @@ theorem ne_ordTwistedA_two {N r m : ℕ} (hr : Odd r) (hN : Even N) (hm : Odd m)
   obtain ⟨s, hs, hseq⟩ :=
     (CFSG.Timmesfeld.Orders.profile_ordTwistedA (n := 2) (g := m) le_rfl hm.pos).two
   rw [hseq] at h
-  have h1 := CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hr hs h
+  have h1 := eq_of_pow_mul_odd hr hs h
   norm_num at h1
   rw [h1] at hN
   exact (Nat.not_even_iff_odd.mpr (hm.mul (by decide))) hN
-
-theorem eq_of_ordTwistedA_two_eq {f g : ℕ} (hf : 1 ≤ f) (hg : 1 ≤ g)
-    (h : ordTwistedA 2 (2 ^ f) = ordTwistedA 2 (2 ^ g)) : f = g := by
-  obtain ⟨r, hr, hreq⟩ :=
-    (CFSG.Timmesfeld.Orders.profile_ordTwistedA (n := 2) (g := f) le_rfl hf).two
-  obtain ⟨s, hs, hseq⟩ :=
-    (CFSG.Timmesfeld.Orders.profile_ordTwistedA (n := 2) (g := g) le_rfl hg).two
-  rw [hreq, hseq] at h
-  have h1 := CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hr hs h
-  norm_num at h1
-  exact h1
 
 theorem card_psl_eq_ordA {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K] {f : ℕ}
     (hK : Nat.card K = 2 ^ f) :
@@ -57,13 +48,6 @@ theorem card_psl_eq_ordA {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K
   congr 2
   rw [mul_comm]
 
-theorem exists_card_eq_two_pow {K : Type} [Field K] [Finite K] (hK : ringChar K = 2) :
-    ∃ f : ℕ, 1 ≤ f ∧ Nat.card K = 2 ^ f := by
-  have : CharP K 2 := ringChar.of_eq hK
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  exact ⟨n, n.pos, by rw [Nat.card_eq_fintype_card, hn]⟩
-
 theorem card_statedProj_statedSp_eq_ordBC {K : Type} [Field K] [Finite K] [CharP K 2] {f : ℕ}
     (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) (r : ℕ) :
     Nat.card (StatedProj (StatedSp r K)) = ordBC r (2 ^ f) := by
@@ -71,13 +55,6 @@ theorem card_statedProj_statedSp_eq_ordBC {K : Type} [Field K] [Finite K] [CharP
     show Nat.gcd 2 (2 ^ f - 1) = 1 from
       Nat.Coprime.symm ((CFSG.Timmesfeld.Orders.odd_two_pow_sub_one hf).coprime_two_right),
     Nat.div_one, sq]
-
-theorem center_eq_bot_of_mulEquiv_fwd {X M : Type*} [Group X] [Group M] (e : X ≃* M)
-    (hX : Subgroup.center X = ⊥) : Subgroup.center M = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  by_contra hz1
-  exact false_of_center_eq_bot_of_mulEquiv e.symm hX hz hz1
 
 theorem odd_sub_add_one {x y : ℕ} (hyx : y ≤ x) (hx : Even x) (hy : Even y) : Odd (x - y + 1) :=
   ((Nat.even_sub hyx).mpr (iff_of_true hx hy)).add_one
@@ -146,7 +123,7 @@ theorem inducesKindPSU3_or_oddCharStdModel {m : ℕ} (hm : Odd m)
     by_cases hK2 : ringChar K = 2
     · obtain ⟨f, hf, hKf⟩ := exists_card_eq_two_pow hK2
       have hZ' : Subgroup.center (SpecialLinearGroup (Fin n) K) = ⊥ :=
-        center_eq_bot_of_mulEquiv_fwd e hZ
+        center_eq_bot_congr e hZ
       have hc1 : Nat.card (Subgroup.center (SpecialLinearGroup (Fin n) K)) = 1 := by
         rw [hZ', Subgroup.card_bot]
       have h1 := hM e
@@ -163,7 +140,7 @@ theorem inducesKindPSU3_or_oddCharStdModel {m : ℕ} (hm : Odd m)
       obtain ⟨e, -⟩ := id h
       have h1 := hM e
       rw [card_unitaryPSU_three_eq hK] at h1
-      obtain rfl := eq_of_ordTwistedA_two_eq hK.one_le hm1 h1
+      obtain rfl := PartOne.S12K.ordTwistedA_two_inj hK.one_le hm1 h1
       exact Or.inl ⟨K, inferInstance, hK, hq, h⟩
     · obtain ⟨e, -⟩ := h
       have := hK.finite
@@ -174,7 +151,7 @@ theorem inducesKindPSU3_or_oddCharStdModel {m : ℕ} (hm : Odd m)
     obtain ⟨e, -, -⟩ := h
     by_cases hp : p = 2
     · subst hp
-      have hZ' : Subgroup.center (unitarySU 2 f K 3) = ⊥ := center_eq_bot_of_mulEquiv_fwd e hZ
+      have hZ' : Subgroup.center (unitarySU 2 f K 3) = ⊥ := center_eq_bot_congr e hZ
       by_cases h3 : 3 ∣ 2 ^ f + 1
       · obtain ⟨z, hz, hz1, -⟩ := exists_mem_center_statedSU_ne_one hK h3
         rw [hZ', Subgroup.mem_bot] at hz
@@ -187,7 +164,7 @@ theorem inducesKindPSU3_or_oddCharStdModel {m : ℕ} (hm : Odd m)
           rw [← card_unitaryPSU_three_eq hK,
             (unitaryScalars hK 3).card_eq_card_quotient_mul_card_subgroup, hsc, mul_one]
         rw [h2] at h1
-        obtain rfl := eq_of_ordTwistedA_two_eq hK.one_le hm1 h1
+        obtain rfl := PartOne.S12K.ordTwistedA_two_inj hK.one_le hm1 h1
         exact (h3 (by simpa using Odd.nat_add_dvd_pow_add_pow 2 1 hm)).elim
     · have := hK.finite
       have : CharP K p := hK.charP
@@ -233,7 +210,7 @@ theorem inducesKindPSU3_or_oddCharStdModel {m : ℕ} (hm : Odd m)
     have h1 := hM e
     rw [Nat.card_congr
         (CFSG.ShultStronglyClosedTI.SuzukiModel.suzukiGroupEquivSuzukiMatrixGroup hK).toEquiv,
-      CFSG.RankThree.PartTwo.Census.card_suzukiMatrixGroup (by omega)] at h1
+      Quasithin.opq4d_card_suzukiMatrixGroup (by omega)] at h1
     have hq : ((2 ^ (2 * a + 1)) ^ 2 + 1) * (2 ^ (2 * a + 1)) ^ 2 * (2 ^ (2 * a + 1) - 1) =
         2 ^ ((2 * a + 1) * 2) * (((2 ^ (2 * a + 1)) ^ 2 + 1) * (2 ^ (2 * a + 1) - 1)) := by
       rw [pow_mul]
@@ -283,7 +260,7 @@ theorem exists_data83_of_projSU {A : Subgroup G} {c : G} {a : G}
   have hcard : Nat.card (L ⧸ aschbacherSolvableCore 3 L) = ordTwistedA 2 (2 ^ (3 * n)) :=
     (Nat.card_congr e.toEquiv).trans (card_unitaryPSU_three_eq h₀)
   have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-    center_eq_bot_of_mulEquiv_fwd e.symm (center_unitaryPSU_three_eq_bot h₀ hq)
+    center_eq_bot_congr e.symm (center_unitaryPSU_three_eq_bot h₀ hq)
   have hm : Odd (3 * n) := Odd.mul (by decide) hn
   rcases h.inducesStdKind with ha | ha
   · rcases inducesKindPSU3_or_oddCharStdModel hm hcard hZ ha with ⟨K, _, hK, hq', hk⟩ | hO

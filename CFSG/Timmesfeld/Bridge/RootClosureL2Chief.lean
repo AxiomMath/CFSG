@@ -5,6 +5,9 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Gaschutz
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma27Aux1
 public import CFSG.Timmesfeld.Bridge.Asc72Central
 public import CFSG.Timmesfeld.Bridge.RootClosureRankOne
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,9 +19,6 @@ open scoped commutatorElement
 section General
 
 variable {H : Type*} [Group H]
-
-theorem orderOf_conj_eq' (g x : H) : orderOf (g * x * g⁻¹) = orderOf x :=
-  orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
 
 @[expose] def quotSetN (F : Set H) (M : Subgroup H) : Set (H ⧸ M) :=
   (fun c : H => (c : H ⧸ M)) '' {c | c ∈ F ∧ c ∉ M}
@@ -232,7 +232,7 @@ theorem false_of_le_center (hVc : V ≤ Subgroup.center K) : False := by
   have hS : Asc72.Setup K {g | IsConj a g} := by
     refine ⟨⟨a, rfl⟩, ⟨fun f hf => ?_, fun f hf g hg => ?_⟩, ?_⟩
     · obtain ⟨k, rfl⟩ := isConj_iff.1 hf
-      rw [orderOf_conj_eq']
+      rw [Monster.GMS.orderOf_conj_aux]
       exact hD.1 a c.a_mem
     · have hfD : f ∈ D := by
         obtain ⟨k, rfl⟩ := isConj_iff.1 hf
@@ -263,7 +263,7 @@ theorem false_of_le_center (hVc : V ≤ Subgroup.center K) : False := by
         obtain ⟨k, rfl⟩ := isConj_iff.1 hf
         have hhD : k * x * k⁻¹ ∈ D := c.normal k x c.x_mem
         have hho : orderOf (k * x * k⁻¹ * (k * a * k⁻¹)) = 3 := by
-          rw [show k * x * k⁻¹ * (k * a * k⁻¹) = k * (x * a) * k⁻¹ by group, orderOf_conj_eq',
+          rw [show k * x * k⁻¹ * (k * a * k⁻¹) = k * (x * a) * k⁻¹ by group, Monster.GMS.orderOf_conj_aux,
             orderOf_mul_comm_eq, c.order]
         have h' := Moufang.eq_of_collinear_of_odd hD hzD (hzc _) hfzD hhD (hzc _)
           (by rw [hho]; decide)
@@ -470,7 +470,7 @@ theorem quadratic (hVcomm : ∀ v ∈ V, ∀ w ∈ V, Commute v w) {S : Subgroup
         exact h1
       have hcomm : Commute (v * f * v⁻¹) g := by
         rcases hD.2.1 _ hf'D g hgD with h2 | h4 | ho
-        · exact (commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hf'D)
+        · exact (commute_iff_sq_eq_one (hD.mul_self_eq_one hf'D)
             (hD.mul_self_eq_one hgD)).2 (by rw [← h2]; exact pow_orderOf_eq_one _)
         · exfalso
           have h4' : (v * f * v⁻¹ * g) ^ 2 ∈ D := hD.2.2 _ hf'D g hgD h4
@@ -490,7 +490,7 @@ theorem quadratic (hVcomm : ∀ v ∈ V, ∀ w ∈ V, Commute v w) {S : Subgroup
   have hQ1 : ∀ s ∈ Subgroup.closure E, ∀ g ∈ E, ∀ v ∈ V, Commute g ⁅s, v⁆ := by
     intro s hs g hg v hv
     have hgE : ∀ t ∈ Subgroup.closure E, Commute g t := fun t ht =>
-      commute_of_mem_closure (fun f hf f' hf' => c.comm f hf f' hf')
+      ComponentClassification.CatLeafProof.commute_of_mem_closure (fun f hf f' hf' => c.comm f hf f' hf')
         (Subgroup.subset_closure hg) ht
     induction hs using Subgroup.closure_induction with
     | mem f hf => exact hQ0 f hf g hg v hv
@@ -526,7 +526,7 @@ theorem exists_complement (hVcomm : ∀ v ∈ V, ∀ w ∈ V, Commute v w) (S : 
     ∃ R : Subgroup K, V ⊓ R = ⊥ ∧ V ⊔ R = ⊤ := by
   have hD := c.root
   have hcomm : ∀ u ∈ Subgroup.closure E, ∀ w ∈ Subgroup.closure E, Commute u w :=
-    fun u hu w hw => commute_of_mem_closure (fun f hf g hg => c.comm f hf g hg) hu hw
+    fun u hu w hw => ComponentClassification.CatLeafProof.commute_of_mem_closure (fun f hf g hg => c.comm f hf g hg) hu hw
   have hEl : CFSG.Open.IsElemAbelian 2 (Subgroup.closure E) := by
     refine ⟨⟨⟨fun u w => Subtype.ext (hcomm u u.2 w w.2).eq⟩⟩, fun g hg => ?_⟩
     rw [sq]

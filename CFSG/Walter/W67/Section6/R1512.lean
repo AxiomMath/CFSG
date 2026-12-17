@@ -3,6 +3,11 @@ module
 public import CFSG.Walter.W67.Section6.JRSylow
 public import CFSG.Walter.W67.JR.Ree
 public import CFSG.Walter.W67.W1Prop24C
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -81,7 +86,7 @@ theorem pPrimeCore_eq_bot_of_R3
     rw [eq_bot_iff]
     intro x hx
     have hxS : x ∈ (fr.S : Subgroup L) := hCS ▸ fr.E_le_CS hx
-    exact eq_one_of_odd_of_isPGroup fr.S.isPGroup hxS (odd_orderOf_of_mem_oddPart hx)
+    exact eq_one_of_odd_of_mem fr.S.isPGroup hxS (odd_orderOf_of_mem_oddPart hx)
   rw [eq_bot_iff, ← hE]
   exact hle
 
@@ -110,7 +115,7 @@ theorem card_centralizer_of_orderOf_two (hR : RFacts) (hL : JRGroup L) (hq : hL.
     rw [eq_bot_iff]
     intro x hx
     obtain ⟨hxK, hxJ⟩ := Subgroup.mem_inf.mp hx
-    rcases eq_one_or_eq_of_mem_zpowers hL.orderOf_J hxJ with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hL.orderOf_J hxJ with h1 | h1
     · exact h1
     · exact absurd (h1 ▸ hxK) hL.J_not_mem
   rw [hinf, Subgroup.card_bot, mul_one, hK, Nat.card_zpowers, hL.orderOf_J] at h
@@ -131,7 +136,7 @@ theorem card_normalizer_seven
   have hL1512 := card_eq_1512 hR hL hq hns
   have hfac : (Nat.card L).factorization 7 = 1 := by
     rw [hL1512, show (1512 : ℕ) = 7 ^ 1 * 216 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow (by norm_num : Nat.Prime 7)]
     simp only [Finsupp.single_eq_same]
     rw [Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -264,7 +269,7 @@ theorem exists_three_seven (hR : RFacts) (hL : JRGroup L) (hq : hL.q = 3) :
       intro s hs
       exact Subgroup.mem_centralizer_singleton_iff.mp (hle hs)
     rw [hCS] at hgC
-    have := eq_one_of_odd_of_isPGroup S₂.isPGroup hgC hgodd
+    have := eq_one_of_odd_of_mem S₂.isPGroup hgC hgodd
     rw [this, orderOf_one] at hg1
     exact hg1 rfl
   have hcard8 : ∀ g : L, Odd (orderOf g) → orderOf g ≠ 1 →
@@ -332,7 +337,7 @@ theorem exists_three_seven (hR : RFacts) (hL : JRGroup L) (hq : hL.q = 3) :
       have h1 : orderOf y ∣ 2 := hCd2 ▸ Subgroup.orderOf_dvd_natCard Cd hyCd
       rw [← pow_two]
       exact orderOf_dvd_iff_pow_eq_one.mp h1
-    rcases eq_one_or_eq_of_mem_zpowers (by
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements (by
       have h1 : orderOf y ∣ 2 := hCd2 ▸ Subgroup.orderOf_dvd_natCard Cd hyCd
       rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h | h
       · exact absurd (orderOf_eq_one_iff.mp h) hy1
@@ -351,39 +356,6 @@ theorem exists_three_seven (hR : RFacts) (hL : JRGroup L) (hq : hL.q = 3) :
   rw [Subgroup.card_eq_one] at hCx1
   rw [hCx1, Subgroup.mem_bot] at hyCx
   exact hy1 hyCx
-
-omit [Finite L] in
-theorem commutator_mem_centralizer_of_normalizer_zpowers {y w₁ w₂ : L}
-    (h₁ : w₁ ∈ Subgroup.normalizer ((Subgroup.zpowers y : Subgroup L) : Set L))
-    (h₂ : w₂ ∈ Subgroup.normalizer ((Subgroup.zpowers y : Subgroup L) : Set L)) :
-    w₁ * w₂ * w₁⁻¹ * w₂⁻¹ ∈ Subgroup.centralizer ({y} : Set L) := by
-  have key : ∀ u v : L, u ∈ Subgroup.normalizer ((Subgroup.zpowers y : Subgroup L) : Set L) →
-      v ∈ Subgroup.normalizer ((Subgroup.zpowers y : Subgroup L) : Set L) →
-      u * v * y * (u * v)⁻¹ = v * u * y * (v * u)⁻¹ := by
-    intro u v hu hv
-    obtain ⟨ku, hku⟩ := Subgroup.mem_zpowers_iff.mp
-      ((Subgroup.mem_normalizer_iff.mp hu y).mp (Subgroup.mem_zpowers y))
-    obtain ⟨kv, hkv⟩ := Subgroup.mem_zpowers_iff.mp
-      ((Subgroup.mem_normalizer_iff.mp hv y).mp (Subgroup.mem_zpowers y))
-    have hcu : ∀ k : ℤ, u * y ^ k * u⁻¹ = y ^ (ku * k) := by
-      intro k
-      rw [← MulAut.conj_apply, map_zpow, MulAut.conj_apply, ← hku, ← zpow_mul]
-    have hcv : ∀ k : ℤ, v * y ^ k * v⁻¹ = y ^ (kv * k) := by
-      intro k
-      rw [← MulAut.conj_apply, map_zpow, MulAut.conj_apply, ← hkv, ← zpow_mul]
-    have e1 : u * v * y * (u * v)⁻¹ = u * (v * y ^ (1 : ℤ) * v⁻¹) * u⁻¹ := by
-      rw [zpow_one]; group
-    have e2 : v * u * y * (v * u)⁻¹ = v * (u * y ^ (1 : ℤ) * u⁻¹) * v⁻¹ := by
-      rw [zpow_one]; group
-    rw [e1, e2, hcv, hcu, hcu, hcv]
-    congr 1
-    ring
-  have h := key w₁⁻¹ w₂⁻¹ (Subgroup.inv_mem _ h₁) (Subgroup.inv_mem _ h₂)
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  calc w₁ * w₂ * w₁⁻¹ * w₂⁻¹ * y
-      = w₁ * w₂ * (w₁⁻¹ * w₂⁻¹ * y * (w₁⁻¹ * w₂⁻¹)⁻¹) * w₁⁻¹ * w₂⁻¹ := by group
-    _ = w₁ * w₂ * (w₂⁻¹ * w₁⁻¹ * y * (w₂⁻¹ * w₁⁻¹)⁻¹) * w₁⁻¹ * w₂⁻¹ := by rw [h]
-    _ = y * (w₁ * w₂ * w₁⁻¹ * w₂⁻¹) := by group
 
 theorem exists_sylowData_of_R3
     (hR : RFacts) (hL : JRGroup L) (hq : hL.q = 3)
@@ -407,7 +379,7 @@ theorem exists_sylowData_of_R3
   subst hr7
   have hfac : (Nat.card L).factorization 7 = 1 := by
     rw [hL1512, show (1512 : ℕ) = 7 ^ 1 * 216 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow (by norm_num : Nat.Prime 7)]
     simp only [Finsupp.single_eq_same]
     rw [Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
@@ -423,7 +395,7 @@ theorem exists_sylowData_of_R3
   have hd'N : d' ∈ Subgroup.normalizer (P : Set L) := by
     rw [hgP, ← cj_normalizer]
     exact conj_mem_cj hdN
-  have hod' : orderOf d' = 3 := by rw [hd'def, orderOf_conj_mul, hod]
+  have hod' : orderOf d' = 3 := by rw [hd'def, Monster.GMS.orderOf_conj_aux, hod]
   have hd'C : d' ∉ Subgroup.centralizer (P : Set L) := by
     intro hC
     apply hdx
@@ -456,7 +428,7 @@ theorem exists_sylowData_of_R3
         (P : Set L)) 2 h2
       rw [Subgroup.orderOf_mk] at hot
       apply not_mem_centralizer_of_seven hR hL hq (x := g * x * g⁻¹)
-        (by rw [orderOf_conj_mul, hox]) hot
+        (by rw [Monster.GMS.orderOf_conj_aux, hox]) hot
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact (Subgroup.mem_centralizer_iff.mp ht _ (by rw [hPy]; exact Subgroup.mem_zpowers _))
     have h3 : ¬ 3 ∣ Nat.card (Subgroup.centralizer (P : Set L)) := by
@@ -475,7 +447,7 @@ theorem exists_sylowData_of_R3
         · exact absurd (dvd_mul_left 2 21) h2
       have hd'NC : Subgroup.zpowers d' ≤ Subgroup.normalizer
           ((Subgroup.centralizer (P : Set L) : Subgroup L) : Set L) :=
-        Subgroup.zpowers_le.mpr (Huppert.normalizer_le_normalizer_centralizer P hd'N)
+        Subgroup.zpowers_le.mpr (normalizer_le_centralizer_normalizer P hd'N)
       have hcard := Sec52.card_sup_mul_card_inf hd'NC
       have hinf : Subgroup.centralizer (P : Set L) ⊓ Subgroup.zpowers d' = ⊥ := by
         rw [eq_bot_iff]
@@ -524,10 +496,10 @@ theorem exists_sylowData_of_R3
   have hWcomm : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a := by
     intro a ha b hb
     have hy : P = Subgroup.zpowers (g * x * g⁻¹) := hPy
-    have hc := commutator_mem_centralizer_of_normalizer_zpowers (y := g * x * g⁻¹)
+    have hc := commutator_mem_centralizer (y := g * x * g⁻¹)
       (hy ▸ hWN ha) (hy ▸ hWN hb)
     have hc' : a * b * a⁻¹ * b⁻¹ ∈ P := by
-      rw [← hCP, hy, Sec52.centralizer_zpowers_eq]
+      rw [← hCP, hy, centralizer_zpowers']
       exact hc
     have hcW : a * b * a⁻¹ * b⁻¹ ∈ W :=
       W.mul_mem (W.mul_mem (W.mul_mem ha hb) (W.inv_mem ha)) (W.inv_mem hb)
@@ -553,7 +525,7 @@ theorem exists_sylowData_of_R3
       rcases (Nat.dvd_prime (by norm_num)).mp hdvd with h | h
       · exact absurd (orderOf_eq_one_iff.mp h) hc1
       · exact h.ge
-    rw [← Sec52.centralizer_zpowers_eq, hz, hCP]
+    rw [← centralizer_zpowers', hz, hCP]
   have hPhall : Nat.Coprime (Nat.card P) P.index := by
     have h1 := Subgroup.card_mul_index P
     rw [hP7, hL1512] at h1

@@ -14,18 +14,8 @@ section Checks
 private instance instDecEqPermFin5 : DecidableEq (Equiv.Perm (Fin 5)) := fun a b =>
   decidable_of_iff (∀ i : Fin 5, a i = b i) ⟨Equiv.ext, fun h i => congrArg (fun e => e i) h⟩
 
-private instance instDecMemA5 :
-    DecidablePred (fun σ : Equiv.Perm (Fin 5) => σ ∈ alternatingGroup (Fin 5)) :=
-  Equiv.Perm.sign.decidableMemKer
-
 theorem a5_pow_eight : ∀ x : alternatingGroup (Fin 5), x ^ 8 = 1 → x ^ 2 = 1 := by
   decide +kernel
-
-theorem a5_center : ∀ z : alternatingGroup (Fin 5), (∀ y, z * y = y * z) → z = 1 := by
-  decide +kernel
-
-theorem d8_nonabelian : ∃ x y : DihedralGroup 4, x * y ≠ y * x := by
-  decide
 
 end Checks
 

@@ -9,6 +9,9 @@ import CFSG.GroupTheory.Fitting.CharacteristicP
 import CFSG.GroupTheory.LocalCores.Fitting
 import CFSG.RankThree.Coprime.PlaneCoreCentralizesComponent
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSAReciprocalFusion
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
+import CFSG.Shared.RankThree.LocalRank.SolvablePrimeComplementCore
 
 public section
 
@@ -42,29 +45,11 @@ theorem iInf_normalizer_components_normal :
       rw [key]; group, hw', key]
   constructor <;> intro hmem <;> convert hmem using 1 <;> group
 
-theorem commutator_le_normalizer_of_components {H B : Subgroup X}
-    (hB : ∀ K : Subgroup X, IsComponent K → B ≤ Subgroup.normalizer (K : Set X))
-    {K : Subgroup X} (hK : IsComponent K) : ⁅H, B⁆ ≤ Subgroup.normalizer (K : Set X) := by
-  have := iInf_normalizer_components_normal (X := X)
-  have hBW : B ≤ ⨅ (K : Subgroup X) (_ : IsComponent K), Subgroup.normalizer (K : Set X) :=
-    le_iInf₂ hB
-  exact (Subgroup.commutator_mono le_rfl hBW).trans
-    ((Subgroup.commutator_le_right _ _).trans (iInf₂_le K hK))
-
 end Layer
 
 section CoreFree
 
 variable {X : Type*} [Group X] [Finite X] {p : ℕ}
-
-theorem fittingSubgroup_le_pCore_of_aschbacherSolvableCore_eq_bot (hp : p.Prime)
-    (hθ : aschbacherSolvableCore p X = ⊥) : fittingSubgroup X ≤ pCore p X := by
-  rw [CFSG.LocalCores.fittingSubgroup_eq_iSup_pCore]
-  refine iSup_le fun r => ?_
-  by_cases hr : (r : ℕ) = p
-  · rw [hr]
-  · exact ((solvable_prime_complement_core_characterization hp).2.2.2.2.2.2 r
-      (Nat.prime_of_mem_primeFactors r.2) hr).trans (hθ ▸ bot_le)
 
 theorem eq_bot_of_le_thetaCore_of_le_centralizer_layer (hp : p.Prime)
     (hθ : aschbacherSolvableCore p X = ⊥) {b : X} (hb : b ^ p = 1) {V : Subgroup X}
@@ -97,7 +82,7 @@ theorem eq_bot_of_le_thetaCore_of_le_centralizer_layer (hp : p.Prime)
       (by rw [hzc]; exact hRC) (by rw [hzc]; exact hRn) hRp
   have hVF : V ≤ Subgroup.centralizer (fittingSubgroup X : Set X) :=
     hV.trans ((Subgroup.commutator_eq_bot_iff_le_centralizer.mp hRP).trans
-      (Subgroup.centralizer_le (fittingSubgroup_le_pCore_of_aschbacherSolvableCore_eq_bot hp hθ)))
+      (Subgroup.centralizer_le (PartOne.S8.fittingSubgroup_le_pCore_of_theta_eq_bot hp hθ)))
   have hVstar : V ≤ Subgroup.centralizer (generalizedFitting X : Set X) := by
     rw [Subgroup.le_centralizer_iff, generalizedFitting, sup_le_iff]
     exact ⟨Subgroup.le_centralizer_iff.mp hVF, Subgroup.le_centralizer_iff.mp hVE⟩
@@ -110,7 +95,7 @@ theorem eq_bot_of_le_thetaCore_of_le_centralizer_layer (hp : p.Prime)
   have hCsF : Cs ≤ fittingSubgroup X :=
     CFSG.LocalCores.fitting_characteristic.2.2 Cs hCsn inferInstance
   have hVP : V ≤ pCore p X :=
-    hVstar.trans (hCsF.trans (fittingSubgroup_le_pCore_of_aschbacherSolvableCore_eq_bot hp hθ))
+    hVstar.trans (hCsF.trans (PartOne.S8.fittingSubgroup_le_pCore_of_theta_eq_bot hp hθ))
   have hVp : IsPGroup p V := pCore_isPGroup.to_le hVP
   rcases hVp.card_eq_or_dvd with h1 | hdvd
   · exact Subgroup.card_eq_one.mp h1
@@ -149,7 +134,7 @@ theorem central_line_setup {G : Type*} [Group G] [Finite G] {p : ℕ}
     ⟨⟨⟨fun x y => Subtype.ext (show (x : G) * y = y * x from congrArg (Subtype.val : A → G)
       (hA.1.is_comm.comm (⟨x, hBA x.2⟩ : A) ⟨y, hBA y.2⟩))⟩⟩, fun x hx => hA.2 x (hBA hx)⟩
   have hBcard : Nat.card B = p ^ 2 := by
-    have h := CFSG.ComponentClassification.UnbalancedGS.ReciprocalFusion.card_sup_eq_mul_of_disjoint
+    have h := lemma101_natCard_sup_eq_mul
       B Z (hZc.trans ((Subgroup.center_le_centralizer _).trans
         (Subgroup.centralizer_le_normalizer _))) hBZ
     rw [hBZA, hAcard, hZp] at h
@@ -258,10 +243,10 @@ theorem central_line_faithful_component_detection_of {G : Type*} [Group G] [Fini
     rw [hQmap, thetaAlpha, sup_le_iff, thetaJ]
     refine ⟨iSup₂_le fun b hb => iSup_le fun hb1 => ?_, ?_⟩
     · exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp
-        (hNF Bbar hBbar' hBbarcard b hb hb1 K hK (commutator_le_normalizer_of_components hBK hK)
+        (hNF Bbar hBbar' hBbarcard b hb hb1 K hK (PartOne.S8.commutator_normalizes_component hBK hK)
           hCK).1
     · exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp
-        (hNF Bbar hBbar' hBbarcard t ht ht1' K hK (commutator_le_normalizer_of_components hBK hK)
+        (hNF Bbar hBbar' hBbarcard t ht ht1' K hK (PartOne.S8.commutator_normalizes_component hBK hK)
           hCK).2
   have hexists : ∃ K : Subgroup (G ⧸ N), IsComponent K ∧
       ¬ Q ≤ Subgroup.centralizer (K : Set (G ⧸ N)) := by

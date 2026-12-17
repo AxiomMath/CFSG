@@ -15,15 +15,11 @@ section Subgroups
 
 variable {G : Type*} [Group G]
 
-theorem isElemAbelian_map_subtype {p : ℕ} {H : Subgroup G} {E : Subgroup H}
-    (hE : CFSG.Assembly.IsElemAbelian p E) : CFSG.Assembly.IsElemAbelian p (E.map H.subtype) :=
-  CFSG.Open.IsElemAbelian.map hE _
-
 theorem partTwoE_eq_partTwoF_subgroup (hEF : partTwoE G = partTwoF G) (H : Subgroup G) :
     partTwoE H = partTwoF H := by
   have hmapE : ∀ E : Subgroup H, E ∈ partTwoE H → E.map H.subtype ∈ partTwoE G := by
     rintro E ⟨hab, hcard, U, hU, hU2, hEU⟩
-    refine ⟨isElemAbelian_map_subtype hab,
+    refine ⟨QuasithinUnique.A5.C25.isElemAbelian_map_subtype_gen hab,
       by rw [Subgroup.card_map_of_injective H.subtype_injective, hcard], U.map H.subtype,
       fun h => hU ((Subgroup.map_eq_bot_iff_of_injective U H.subtype_injective).mp h),
       hU2.map _, ?_⟩
@@ -36,12 +32,12 @@ theorem partTwoE_eq_partTwoF_subgroup (hEF : partTwoE G = partTwoF G) (H : Subgr
     obtain ⟨-, hmax, -⟩ := hG
     refine ⟨hE.1, fun B hB hEB => ?_, E, hE, le_rfl⟩
     exact Subgroup.map_injective H.subtype_injective
-      (hmax (B.map H.subtype) (isElemAbelian_map_subtype hB) (Subgroup.map_mono hEB))
+      (hmax (B.map H.subtype) (QuasithinUnique.A5.C25.isElemAbelian_map_subtype_gen hB) (Subgroup.map_mono hEB))
   · rintro ⟨hab, -, E₀, hE₀, hE₀E⟩
     have hG := hmapE E₀ hE₀
     rw [hEF] at hG
     obtain ⟨-, hmax, -⟩ := hG
-    have h1 := hmax (E.map H.subtype) (isElemAbelian_map_subtype hab) (Subgroup.map_mono hE₀E)
+    have h1 := hmax (E.map H.subtype) (QuasithinUnique.A5.C25.isElemAbelian_map_subtype_gen hab) (Subgroup.map_mono hE₀E)
     rw [Subgroup.map_injective H.subtype_injective h1]
     exact hE₀
 
@@ -75,14 +71,6 @@ theorem isType424_of_mulEquiv {X X' : Type} [Group X] [Group X'] (e : X' ≃* X)
 section Core
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem inSubgroup_theta_map_subtype_sub {H : Subgroup G} (K : Subgroup H) :
-    inSubgroup (aschbacherSolvableCore 3) (K.map H.subtype) =
-      (inSubgroup (aschbacherSolvableCore 3) K).map H.subtype := by
-  set e := K.equivMapOfInjective H.subtype H.subtype_injective
-  have h := CFSG.RankThree.aschbacherSolvableCore_map_mulEquiv Nat.prime_three e
-  rw [inSubgroup, inSubgroup, ← h, Subgroup.map_map, Subgroup.map_map]
-  rfl
 
 theorem Sec11Std.not_mem_facts {A : Subgroup G} {c : G} {L : Subgroup G} {a : G}
     {R Y : Subgroup G} (h : Sec11Std G A c L a R Y) {d : G} (hdL : A ⊓ L = Subgroup.zpowers d)
@@ -171,7 +159,7 @@ theorem mem_thetaComponentsIn_sec11K (h45 : Sec4.Item4_5) {A : Subgroup G} {c : 
   set e : T ≃* K := (Subgroup.subgroupOfEquivOfLe hKZ).trans (Subgroup.subgroupOfEquivOfLe hKC)
     with he
   refine mem_thetaComponentsIn_iff.mpr ⟨hKZ, ?_, ?_, ?_⟩
-  · have hKp : Group.IsPerfect K := Sec6.isPerfect_inSubgroup_perfectResidual _
+  · have hKp : Group.IsPerfect K := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
     exact Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
   · set ι : Z →* Subgroup.centralizer ({c} : Set G) :=
       (C.subtype.comp Z.subtype).codRestrict _ (fun z => by

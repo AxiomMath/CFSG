@@ -17,18 +17,20 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.McLStd.Dichotomy
 public import CFSG.LocalAnalysis.EvenSporadicStandard.McLStd.Input
 public import CFSG.LocalAnalysis.OddStandard.SmallF3Interfaces
 public import CFSG.LocalAnalysis.SectionRank.KGroupSectionClosure
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyFixedSet
-public import Certificates.Certificate3085Base
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 
@@ -46,11 +48,6 @@ theorem cqCard_eq_of_cover {A B : Subgroup H} (hA : Group.IsPerfect ↥A) (π : 
   obtain ⟨e⟩ := cqEquiv_of_cover π hπ hker
   exact Nat.card_congr e.toEquiv
 
-theorem cover_comp {A B C : Type*} [Group A] [Group B] [Group C] [Group.IsPerfect A]
-    (π₁ : A →* B) (π₂ : B →* C) (h₁ : π₁.ker ≤ center A) (h₂ : π₂.ker ≤ center B) :
-    (π₂.comp π₁).ker ≤ center A := fun x hx =>
-  memCenter_of_cover π₁ h₁ (h₂ (by simpa using hx))
-
 theorem chain_link5a_diag {M : Subgroup H} {m : ℕ} {L T : ℕ → Subgroup H} {s : ℕ → H}
     (hch : Sol78Chain23 H M m L T s) {i : ℕ} (hi : 1 ≤ i) (him : i ≤ m)
     (h5a : Sol78Link5a (L i) (L (i - 1)) (s i)) :
@@ -65,7 +62,7 @@ theorem chain_link5a_diag {M : Subgroup H} {m : ℕ} {L T : ℕ → Subgroup H} 
     (hLc.commute_of_ne hA' h5a.1) ?_ hincl ?_ h5a.2
   · exact mem_centralizer_iff.2 fun l hl => (mem_centralizer_iff.1 (hLc.1 hl) _ hs2).symm
   · exact mem_centralizer_iff.2 fun p hp =>
-      (mem_centralizer_iff.1 (hLp.1 hp) (s i) (mem_sup_right (mem_zpowers _))).symm
+      (mem_centralizer_iff.1 (hLp.1 hp) (s i) (Subgroup.mem_sup_right (mem_zpowers _))).symm
 
 theorem chain_link5a_cover {M : Subgroup H} {m : ℕ} {L T : ℕ → Subgroup H} {s : ℕ → H}
     (hch : Sol78Chain23 H M m L T s) {i : ℕ} (hi : 1 ≤ i) (him : i ≤ m)
@@ -179,3 +176,19 @@ theorem reach_data (junction : JunctionStmtAt H)
     exact ⟨π₀.comp π₁, hπ₀.comp hπ₁, cover_comp π₁ π₀ hk₁ hk₀⟩
 
 end CFSG.EvenSporadicStandard.Induction.Hyp
+
+end
+
+namespace CFSG.EvenSporadicStandard.Induction.Fi.Eng
+open Subgroup
+open CFSG.EvenSporadicStandard.Induction.Hyp
+variable {H : Type} [Group H] [Finite H]
+
+public theorem cqCard_le_card (X : Subgroup H) : cqCard X ≤ Nat.card H := by
+  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (center ↥X)
+  have h2 : 0 < Nat.card (center ↥X) := Nat.card_pos
+  have h3 := Subgroup.card_le_card_group X
+  unfold cqCard
+  nlinarith
+
+end CFSG.EvenSporadicStandard.Induction.Fi.Eng

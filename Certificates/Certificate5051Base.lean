@@ -102,12 +102,12 @@ private noncomputable def s0L1C : List (PkCV.CV 16) := sh1C.filter (overV4C T1C)
 
 private theorem sh1L_eq : Sh1L = sh1C.map PkCV.ev := by
   unfold sh1C
-  rw [← PkCV.closureList_map_ev, PkCV.map_cOf_ev]
+  rw [← PkCV.closureList_map_ev, PkCV.Gs03.map_ev_cOf]
   rfl
 
 private theorem s0L0_eq : S0L0 = s0L0C.map PkCV.ev := by
   unfold S0L0 s0L0C sh0C
-  conv_lhs => rw [← PkCV.map_cOf_ev Sh0L]
+  conv_lhs => rw [← PkCV.Gs03.map_ev_cOf Sh0L]
   rw [List.filter_map, overV4_ev tr16 T0C fun v => (PkCV.ev_cOf _).symm]
 
 private theorem s0L1_eq : S0L1 = s0L1C.map PkCV.ev := by
@@ -433,58 +433,44 @@ private theorem sh1_chk :
   ⟨c51_e1, c51_e2, c51_e3, c51_e4, c51_e5, c51_e6, c51_e7, c51_e8, c51_e9, c51_e10, c51_e11,
     c51_e12⟩
 
-private theorem el16_mem_chk_0 : (List.finRange 16).all (fun i => decide (el16 i ∈ Rml)) = true := by
+public theorem el16_mem_chk_0 : (List.finRange 16).all (fun i => decide (el16 i ∈ Rml)) = true := by
   decide +kernel
 
-private theorem idx16_el16_chk_1 : (List.finRange 16).all (fun i => decide (idx16 (el16 i) = i)) = true := by
+public theorem idx16_el16_chk_1 : (List.finRange 16).all (fun i => decide (idx16 (el16 i) = i)) = true := by
   decide +kernel
 
-private theorem el16_idx16_chk_2 : Rml.all (fun r => decide (el16 (idx16 r) = r)) = true := by
+public theorem el16_idx16_chk_2 : Rml.all (fun r => decide (el16 (idx16 r) = r)) = true := by
   decide +kernel
 
-private theorem el16_xor_chk_3 : (List.finRange 16).all (fun i => (List.finRange 16).all fun j =>
+public theorem el16_xor_chk_3 : (List.finRange 16).all (fun i => (List.finRange 16).all fun j =>
     decide (el16 (xor16 i j) = el16 i * el16 j)) = true := by
   decide +kernel
 
-private theorem yy5_sq_4 : yy5 * yy5 = 1 := by
+public theorem yy5_sq_4 : yy5 * yy5 = 1 := by
   decide +kernel
 
-private theorem T5_cases_chk_5 : allT5.all (fun t => decide (t ∈ Rml ∨ t * yy5 ∈ Rml)) = true := by
+public theorem T5_cases_chk_5 : allT5.all (fun t => decide (t ∈ Rml ∨ t * yy5 ∈ Rml)) = true := by
   decide +kernel
 
-private theorem actF_yy5_chk_6 : (List.finRange 16).all (fun i => decide (actF yy5 i = yHat i)) = true := by
+public theorem actF_yy5_chk_6 : (List.finRange 16).all (fun i => decide (actF yy5 i = yHat i)) = true := by
   decide +kernel
 
-private theorem actF_wm_chk_7 : (List.finRange 16).all (fun i => decide (actF wm i = wHat i)) = true := by
+public theorem actF_wm_chk_7 : (List.finRange 16).all (fun i => decide (actF wm i = wHat i)) = true := by
   decide +kernel
 
-private theorem Sh0L_nodup_8 : Sh0L.Nodup := by
+public theorem Sh0L_nodup_8 : Sh0L.Nodup := by
   rw [L5S.sh0L_eq]
   exact List.Nodup.of_map _ L5S.sh0C_codes
 
-private theorem Sh0L_length_9 : Sh0L.length = 128 := by
-  decide +kernel
-
-private theorem Sh1L_nodup_10 : Sh1L.Nodup := by
+public theorem Sh1L_nodup_10 : Sh1L.Nodup := by
   rw [sh1L_eq, PkCV.nodup_map_ev]
   exact sh1_chk.1
 
-private theorem Sh1L_length_11 : Sh1L.length = 128 := by
+public theorem Sh1L_length_11 : Sh1L.length = 128 := by
   rw [sh1L_eq, List.length_map]
   exact sh1_chk.2.1
 
-private theorem Sh0L_mul_chk_12 : mulClosedChkP Sh0L = true := by
-  rw [L5S.sh0L_eq, PkCV.mulClosedChkP_map_ev]
-  refine L5H.mulClosed_of_tab (n := 128) (mul := L5S.mF) ?_ ?_
-  · have h := L5S.sh0L_length
-    rwa [L5S.sh0L_eq, List.length_map] at h
-  · intro a ha b hb
-    obtain ⟨h1, h2⟩ := L5S.mF_spec L5S.sh0Chk_true ha hb
-    refine ⟨h1, PkCV.ev_injective ?_⟩
-    rw [PkCV.ev_mul, ← L5S.sh0L_getD, ← L5S.sh0L_getD, ← L5S.sh0L_getD]
-    exact h2
-
-private theorem Sh0L_inv_chk_13 : invClosedChkP Sh0L = true := by
+public theorem Sh0L_inv_chk_13 : invClosedChkP Sh0L = true := by
   unfold invClosedChkP
   simp only [List.all_eq_true, decide_eq_true_eq]
   intro x hx
@@ -495,7 +481,7 @@ private theorem Sh0L_inv_chk_13 : invClosedChkP Sh0L = true := by
     List.getD_eq_getElem _ _ (by rwa [L5S.sh0L_length])]
   exact List.getElem_mem _
 
-private theorem Sh1L_mul_chk_14 : mulClosedChkP Sh1L = true := by
+public theorem Sh1L_mul_chk_14 : mulClosedChkP Sh1L = true := by
   have hk : ∀ b ∈ sh1C, b ∈ closureList (sh1Gens.map PkCV.cOf) 12 := by
     unfold sh1C
     exact fun _ hb => hb
@@ -511,123 +497,123 @@ private theorem Sh1L_mul_chk_14 : mulClosedChkP Sh1L = true := by
   rw [← PkCV.ev_mul]
   exact List.mem_map_of_mem (hC a ha b hb)
 
-private theorem Sh1L_inv_chk_15 : invClosedChkP Sh1L = true := by
+public theorem Sh1L_inv_chk_15 : invClosedChkP Sh1L = true := by
   rw [sh1L_eq, PkCV.invClosedChkP_map_ev]
   exact sh1_chk.2.2.2.1
 
-private theorem one_mem_Sh0L_16 : (1 : Perm (Fin 16)) ∈ Sh0L := by
+public theorem one_mem_Sh0L_16 : (1 : Perm (Fin 16)) ∈ Sh0L := by
   decide +kernel
 
-private theorem S0L0_length_23 : S0L0.length = 64 := by
+public theorem S0L0_length_23 : S0L0.length = 64 := by
   rw [s0L0_eq, List.length_map]
   exact s0L0C_length
 
-private theorem S0L1_length_24 : S0L1.length = 64 := by
+public theorem S0L1_length_24 : S0L1.length = 64 := by
   rw [s0L1_eq, List.length_map]
   exact sh1_chk.2.2.2.2.2.2.1
 
-private theorem R1L_sub_S0L0_25 : R1L.all (fun s => decide (s ∈ S0L0)) = true := by
+public theorem R1L_sub_S0L0_25 : R1L.all (fun s => decide (s ∈ S0L0)) = true := by
   simp only [List.all_eq_true, decide_eq_true_eq, s0L0_eq, mem_map_ev_iff]
   exact s0L0C_R1L
 
-private theorem R1L_length_26 : R1L.length = 16 := by
+public theorem R1L_length_26 : R1L.length = 16 := by
   decide +kernel
 
-private theorem RhatL0_sub_27 : RhatL0.all (fun s => decide (s ∈ S0L0)) = true := by
+public theorem RhatL0_sub_27 : RhatL0.all (fun s => decide (s ∈ S0L0)) = true := by
   simp only [List.all_eq_true, decide_eq_true_eq, s0L0_eq, mem_map_ev_iff]
   exact s0L0C_RhatL0
 
-private theorem RhatL1_sub_28 : RhatL1.all (fun s => decide (s ∈ S0L1)) = true := by
+public theorem RhatL1_sub_28 : RhatL1.all (fun s => decide (s ∈ S0L1)) = true := by
   simp only [List.all_eq_true, decide_eq_true_eq, s0L1_eq, mem_map_ev_iff]
   exact sh1_chk.2.2.2.2.2.2.2.1
 
-private theorem emb48_one0_29 : emb48 tr16 yHat 1 = 1 := by
+public theorem emb48_one0_29 : emb48 tr16 yHat 1 = 1 := by
   decide +kernel
 
-private theorem emb48_one1_30 : emb48 tr1 yHat1 1 = 1 := by
+public theorem emb48_one1_30 : emb48 tr1 yHat1 1 = 1 := by
   decide +kernel
 
-private theorem one_mem_RhatL0_31 : (1 : Perm (Fin 16)) ∈ RhatL0 := by
+public theorem one_mem_RhatL0_31 : (1 : Perm (Fin 16)) ∈ RhatL0 := by
   decide +kernel
 
-private theorem one_mem_RhatL1_32 : (1 : Perm (Fin 16)) ∈ RhatL1 := by
+public theorem one_mem_RhatL1_32 : (1 : Perm (Fin 16)) ∈ RhatL1 := by
   decide +kernel
 
-private theorem one_mem_R1L_33 : (1 : Perm (Fin 16)) ∈ R1L := by
+public theorem one_mem_R1L_33 : (1 : Perm (Fin 16)) ∈ R1L := by
   decide +kernel
 
-private theorem one_mem_S0L0_34 : (1 : Perm (Fin 16)) ∈ S0L0 := by
+public theorem one_mem_S0L0_34 : (1 : Perm (Fin 16)) ∈ S0L0 := by
   rw [s0L0_eq, mem_map_ev_iff]
   exact s0L0C_one
 
-private theorem one_mem_S0L1_35 : (1 : Perm (Fin 16)) ∈ S0L1 := by
+public theorem one_mem_S0L1_35 : (1 : Perm (Fin 16)) ∈ S0L1 := by
   rw [s0L1_eq, mem_map_ev_iff]
   exact sh1_chk.2.2.2.2.2.2.2.2.1
 
-private theorem RhatL0_inv_chk_37 : invClosedChkP RhatL0 = true := by
+public theorem RhatL0_inv_chk_37 : invClosedChkP RhatL0 = true := by
   decide +kernel
 
-private theorem RhatL1_inv_chk_39 : invClosedChkP RhatL1 = true := by
+public theorem RhatL1_inv_chk_39 : invClosedChkP RhatL1 = true := by
   decide +kernel
 
-private theorem R1L_mul_chk_40 : mulClosedChkP R1L = true := by
-  rw [← PkCV.map_cOf_ev R1L, PkCV.mulClosedChkP_map_ev]
+public theorem R1L_mul_chk_40 : mulClosedChkP R1L = true := by
+  rw [← PkCV.Gs03.map_ev_cOf R1L, PkCV.mulClosedChkP_map_ev]
   decide +kernel
 
-private theorem R1L_inv_chk_41 : invClosedChkP R1L = true := by
+public theorem R1L_inv_chk_41 : invClosedChkP R1L = true := by
   decide +kernel
 
-private theorem S0L0_mul_chk_42 : mulClosedChkP S0L0 = true := by
+public theorem S0L0_mul_chk_42 : mulClosedChkP S0L0 = true := by
   rw [s0L0_eq, PkCV.mulClosedChkP_map_ev]
   exact s0L0C_mul
 
-private theorem S0L0_inv_chk_43 : invClosedChkP S0L0 = true := by
+public theorem S0L0_inv_chk_43 : invClosedChkP S0L0 = true := by
   rw [s0L0_eq, PkCV.invClosedChkP_map_ev]
   exact s0L0C_inv
 
-private theorem S0L1_mul_chk_44 : mulClosedChkP S0L1 = true := by
+public theorem S0L1_mul_chk_44 : mulClosedChkP S0L1 = true := by
   rw [s0L1_eq, PkCV.mulClosedChkP_map_ev]
   exact sh1_chk.2.2.2.2.2.2.2.2.2.1
 
-private theorem S0L1_inv_chk_45 : invClosedChkP S0L1 = true := by
+public theorem S0L1_inv_chk_45 : invClosedChkP S0L1 = true := by
   rw [s0L1_eq, PkCV.invClosedChkP_map_ev]
   exact sh1_chk.2.2.2.2.2.2.2.2.2.2.1
 
-private theorem RsubP0_le_Sh0_chk_46 : RhatL0.all (fun p => decide (p ∈ Sh0L)) = true := by
+public theorem RsubP0_le_Sh0_chk_46 : RhatL0.all (fun p => decide (p ∈ Sh0L)) = true := by
   decide +kernel
 
-private theorem RsubP1_le_Sh1_chk_47 : RhatL1.all (fun p => decide (p ∈ Sh1L)) = true := by
+public theorem RsubP1_le_Sh1_chk_47 : RhatL1.all (fun p => decide (p ∈ Sh1L)) = true := by
   simp only [List.all_eq_true, decide_eq_true_eq, sh1L_eq, mem_map_ev_iff]
   exact sh1_chk.2.2.2.2.2.1
 
-private theorem S0subP0_le_Sh0_chk_48 : S0L0.all (fun p => decide (p ∈ Sh0L)) = true := by
+public theorem S0subP0_le_Sh0_chk_48 : S0L0.all (fun p => decide (p ∈ Sh0L)) = true := by
   simp only [List.all_eq_true, decide_eq_true_eq, s0L0_eq, List.forall_mem_map]
   intro c hc
-  rw [← PkCV.map_cOf_ev Sh0L, PkCV.mem_map_ev]
+  rw [← PkCV.Gs03.map_ev_cOf Sh0L, PkCV.mem_map_ev]
   exact s0L0C_sub c hc
 
-private theorem S0subP1_le_Sh1_chk_49 : S0L1.all (fun p => decide (p ∈ Sh1L)) = true := by
+public theorem S0subP1_le_Sh1_chk_49 : S0L1.all (fun p => decide (p ∈ Sh1L)) = true := by
   simp only [List.all_eq_true, decide_eq_true_eq, s0L1_eq, sh1L_eq, List.forall_mem_map,
     PkCV.mem_map_ev]
   exact sh1_chk.2.2.2.2.2.2.2.2.2.2.2
 
-private theorem R1subP_le_Sh0_chk_50 : R1L.all (fun p => decide (p ∈ Sh0L)) = true := by
+public theorem R1subP_le_Sh0_chk_50 : R1L.all (fun p => decide (p ∈ Sh0L)) = true := by
   decide +kernel
 
-private theorem yy5_not_mem_check_51 : yy5 ∈ Rml → False := by
+public theorem yy5_not_mem_check_51 : yy5 ∈ Rml → False := by
   decide +kernel
 
-private theorem yy5_mem_check_52 : T5b yy5 = true := by
+public theorem yy5_mem_check_52 : T5b yy5 = true := by
   decide +kernel
 
-private theorem f1_mem_T5_check_53 : T5b f1 = true := by
+public theorem f1_mem_T5_check_53 : T5b f1 = true := by
   decide +kernel
 
 private theorem c51_yE_chk :
     (List.finRange 16).all (fun j => decide (yy5 * el16 j = el16 (yHat j) * yy5)) = true := by
   decide +kernel
 
-private theorem c51_E_xor (i j : Fin 16) : el16 (xor16 i j) = el16 i * el16 j := by
+public theorem c51_E_xor (i j : Fin 16) : el16 (xor16 i j) = el16 i * el16 j := by
   have h := el16_xor_chk_3
   simp only [List.all_eq_true, decide_eq_true_eq] at h
   exact h i (List.mem_finRange i) j (List.mem_finRange j)
@@ -637,7 +623,7 @@ private theorem c51_E_mem (i : Fin 16) : el16 i ∈ Rml := by
   simp only [List.all_eq_true, decide_eq_true_eq] at h
   exact h i (List.mem_finRange i)
 
-private theorem c51_idxE (i : Fin 16) : idx16 (el16 i) = i := by
+public theorem c51_idxE (i : Fin 16) : idx16 (el16 i) = i := by
   have h := idx16_el16_chk_1
   simp only [List.all_eq_true, decide_eq_true_eq] at h
   exact h i (List.mem_finRange i)
@@ -681,7 +667,7 @@ section Emb
 
 variable (Tr : Fin 16 → Perm (Fin 16)) (yy : Perm (Fin 16))
 
-private theorem c51_emb_E (i : Fin 16) : emb48 Tr yy (el16 i) = Tr i := by
+public theorem c51_emb_E (i : Fin 16) : emb48 Tr yy (el16 i) = Tr i := by
   unfold emb48
   rw [ite_eq_left (c51_E_mem i), c51_idxE]
 
@@ -787,17 +773,17 @@ private theorem c51_emb1 :
     (∀ s ∈ allT5, ∀ t ∈ allT5, emb48 tr1 yHat1 s = emb48 tr1 yHat1 t → s = t) :=
   c51_emb tr1 yHat1 T1C _ tr1_eq (PkCV.ev_cOf _).symm c51_hom1
 
-private theorem emb48_mul0_chk_17 : allT5.all (fun s => allT5.all fun t =>
+public theorem emb48_mul0_chk_17 : allT5.all (fun s => allT5.all fun t =>
     decide (emb48 tr16 yHat (s * t) = emb48 tr16 yHat s * emb48 tr16 yHat t)) = true := by
   simp only [List.all_eq_true, decide_eq_true_eq]
   exact c51_emb0.1
 
-private theorem emb48_mul1_chk_18 : allT5.all (fun s => allT5.all fun t =>
+public theorem emb48_mul1_chk_18 : allT5.all (fun s => allT5.all fun t =>
     decide (emb48 tr1 yHat1 (s * t) = emb48 tr1 yHat1 s * emb48 tr1 yHat1 t)) = true := by
   simp only [List.all_eq_true, decide_eq_true_eq]
   exact c51_emb1.1
 
-private theorem emb48_inj0_chk_19 : allT5.all (fun s => allT5.all fun t =>
+public theorem emb48_inj0_chk_19 : allT5.all (fun s => allT5.all fun t =>
     imp (decide (emb48 tr16 yHat s = emb48 tr16 yHat t)) (decide (s = t))) = true := by
   simp only [List.all_eq_true]
   intro s hs t ht
@@ -805,7 +791,7 @@ private theorem emb48_inj0_chk_19 : allT5.all (fun s => allT5.all fun t =>
   · simp [imp, c51_emb0.2 s hs t ht h]
   · simp [imp, h]
 
-private theorem emb48_inj1_chk_20 : allT5.all (fun s => allT5.all fun t =>
+public theorem emb48_inj1_chk_20 : allT5.all (fun s => allT5.all fun t =>
     imp (decide (emb48 tr1 yHat1 s = emb48 tr1 yHat1 t)) (decide (s = t))) = true := by
   simp only [List.all_eq_true]
   intro s hs t ht
@@ -813,14 +799,14 @@ private theorem emb48_inj1_chk_20 : allT5.all (fun s => allT5.all fun t =>
   · simp [imp, c51_emb1.2 s hs t ht h]
   · simp [imp, h]
 
-private theorem RhatL0_mul_chk_36 : mulClosedChkP RhatL0 = true :=
+public theorem RhatL0_mul_chk_36 : mulClosedChkP RhatL0 = true :=
   c51_mulTr tr16
     (c51_hyps tr16 yHat T0C _ (fun _ => (PkCV.ev_cOf _).symm) (PkCV.ev_cOf _).symm c51_hom0).1
 
-private theorem RhatL1_mul_chk_38 : mulClosedChkP RhatL1 = true :=
+public theorem RhatL1_mul_chk_38 : mulClosedChkP RhatL1 = true :=
   c51_mulTr tr1 (c51_hyps tr1 yHat1 T1C _ tr1_eq (PkCV.ev_cOf _).symm c51_hom1).1
 
-private theorem emb48_mem0_chk_21 : allT5.all (fun t => decide (emb48 tr16 yHat t ∈ Sh0L)) = true := by
+public theorem emb48_mem0_chk_21 : allT5.all (fun t => decide (emb48 tr16 yHat t ∈ Sh0L)) = true := by
   simp only [List.all_eq_true, decide_eq_true_eq]
   intro t ht
   obtain ⟨i, h | h⟩ := c51_emb_form tr16 yHat ht <;> rw [h] <;> unfold Sh0L <;>
@@ -828,7 +814,7 @@ private theorem emb48_mem0_chk_21 : allT5.all (fun t => decide (emb48 tr16 yHat 
   · exact ⟨i, List.mem_finRange i, 1, List.mem_cons_self, mul_one _⟩
   · exact ⟨i, List.mem_finRange i, yHat, List.mem_cons_of_mem _ List.mem_cons_self, rfl⟩
 
-private theorem emb48_mem1_chk_22 : allT5.all (fun t => decide (emb48 tr1 yHat1 t ∈ Sh1L)) = true := by
+public theorem emb48_mem1_chk_22 : allT5.all (fun t => decide (emb48 tr1 yHat1 t ∈ Sh1L)) = true := by
   simp only [List.all_eq_true, decide_eq_true_eq, sh1L_eq, mem_map_ev_iff]
   intro t ht
   obtain ⟨i, h | h⟩ := c51_emb_form tr1 yHat1 ht <;> rw [h]

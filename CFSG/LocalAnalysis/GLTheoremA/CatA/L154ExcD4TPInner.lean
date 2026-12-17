@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154ExcD4TPLevelS
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TypeASplit
 import CFSG.HardMathSupport.Timmesfeld.LangTorus.ComponentsExcD4
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -57,7 +58,7 @@ theorem l154d4tp_twoPart_card_of_odd_factor {M : Type*} [Group M] {G C T : Subgr
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hCG).toEquiv
   have : Finite C := Finite.of_injective (Subgroup.inclusion hCG)
     (Subgroup.inclusion_injective hCG)
-  rw [hcardG, hC', l154d4tp_twoPart_mul_odd hodd Nat.card_pos.ne']
+  rw [hcardG, hC', FP.twoPart_mul_odd hodd Nat.card_pos.ne']
 
 section Torus
 
@@ -68,7 +69,7 @@ theorem l154d4tp_frobGL_torus (σ : L ≃+* L) {q : ℕ} (hσ : ∀ c, σ c = c 
     (ht : t ∈ torusGroup τ L) : frobGL σ t = t ^ q := by
   obtain ⟨a, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup ht
   change Units.map (entrywiseHom σ.toRingHom) (rootDiagUnit τ a) = _
-  rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_rootDiagUnit]
+  rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   have h1 : (fun i => Units.map σ.toRingHom.toMonoidHom (a i)) = a ^ q := by
     funext i
     apply Units.ext
@@ -89,34 +90,10 @@ variable
   rootSpan τ L Ψ ⊓ (frobGL σ).eqLocus (MonoidHom.id _)
 
 omit [IsAlgClosed L] in
-theorem l154d4tp_unionRootSpan_singleton (i : KernelComponent χ) :
-    unionRootSpan L χ ({i} : Set (KernelComponent χ)) = rootSpan τ L (componentRoots χ i) := by
-  change rootSpan τ L (unionRoots χ ({i} : Set (KernelComponent χ))) = _
-  rw [unionRoots_singleton]
-
-omit [IsAlgClosed L] in
 theorem mem_l154d4tpFix {σ : L ≃+* L} {Ψ : Set (Fin τ.rank → ℤ)} {x : ModGL τ L} :
     x ∈ l154d4tpFix σ Ψ ↔ x ∈ rootSpan τ L Ψ ∧ frobGL σ x = x := Iff.rfl
 
 variable (σ : L ≃+* L) (i : KernelComponent χ)
-
-omit [IsAlgClosed L] in
-theorem l154d4tp_CQ_le_rootSpan : CQ σ i ≤ rootSpan τ L (componentRoots χ i) := by
-  unfold CQ
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨γ, hγ, c, hc, rfl⟩
-  rw [unionRoots_singleton] at hγ
-  exact pinnedX_mem_rootSpan hγ c
-
-omit [IsAlgClosed L] in
-theorem l154d4tp_frobGL_eq_self_of_mem_CQ {x : ModGL τ L} (hx : x ∈ CQ σ i) : frobGL σ x = x := by
-  have : CQ σ i ≤ (frobGL σ).eqLocus (MonoidHom.id _) := by
-    unfold CQ
-    refine (Subgroup.closure_le _).2 ?_
-    rintro _ ⟨γ, hγ, c, hc, rfl⟩
-    show frobGL σ (pinnedX τ L γ c) = pinnedX τ L γ c
-    rw [frobGL_pinnedX, hc]
-  exact this hx
 
 omit [IsAlgClosed L] in
 theorem l154d4tp_fix_decomp (_hs : ∃ s : Lˣ, s ^ 2 ≠ 1) {y : ModGL τ L}
@@ -125,7 +102,7 @@ theorem l154d4tp_fix_decomp (_hs : ∃ s : Lˣ, s ^ 2 ≠ 1) {y : ModGL τ L}
       ∃ x ∈ CQ σ i, y = t * x := by
   have hyS : y ∈ unionRootSpan L χ ({i} : Set (KernelComponent χ)) := by
     have := (mem_l154d4tpFix.1 hy).1
-    rwa [← l154d4tp_unionRootSpan_singleton] at this
+    rwa [← StandardType.TableCRes.famRangeSpan_unionRootSpan_singleton_eq] at this
   obtain ⟨t, ht, x, hx, hyt, hφ⟩ := exists_decomp (σ := σ) (c := 1) hyS (one_mem _)
     (by rw [one_mul]; exact (mem_l154d4tpFix.1 hy).2)
   exact ⟨t, ht, by simpa using hφ, x, hx, hyt⟩
@@ -136,7 +113,7 @@ theorem l154d4tp_odd_card_fixTorus {e : ℕ} (he : 1 ≤ e) (hσ : ∀ c, σ c =
       (frobGL σ).eqLocus (MonoidHom.id _))] :
     Odd (Nat.card ↥(unionTorus L χ ({i} : Set (KernelComponent χ)) ⊓
       (frobGL σ).eqLocus (MonoidHom.id _))) := by
-  refine l154d4tp_odd_card_of_forall_pow (m := 2 ^ e - 1) ?_ fun t => ?_
+  refine odd_card_of_pow_eq_one (M := 2 ^ e - 1) ?_ fun t => ?_
   · exact Nat.Even.sub_odd Nat.one_le_two_pow (Nat.even_pow.mpr ⟨even_two, by omega⟩) odd_one
   · have h1 : frobGL σ (t : ModGL τ L) = (t : ModGL τ L) := t.2.2
     have h2 : frobGL σ (t : ModGL τ L) = (t : ModGL τ L) ^ (2 ^ e) :=
@@ -174,11 +151,11 @@ theorem l154d4tp_fix_twoPart {e : ℕ} (he : 1 ≤ e) (hσ : ∀ c, σ c = c ^ (
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hfinK, hKcard⟩ :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.finite_card_fixSubfield (L := L) (r := 2)
+    HardMathSupport.Timmesfeld.LangTorus.outer_fixSubfield_card (L := L) (r := 2)
       (n := e) (by omega) σ hσ
   have := hfinK
   have hCG : CQ σ i ≤ l154d4tpFix σ (componentRoots χ i) := fun x hx =>
-    ⟨l154d4tp_CQ_le_rootSpan σ i hx, l154d4tp_frobGL_eq_self_of_mem_CQ σ i hx⟩
+    ⟨StandardType.TableCRes.famRangeSpan_CQ_le_rootSpan σ i hx, StandardType.TableCRes.famRangeSpan_frobGL_eq_self_of_mem_CQ σ i hx⟩
   have : Finite ↥(CQ σ i) := Finite.of_injective (Subgroup.inclusion hCG)
     (Subgroup.inclusion_injective hCG)
   have hCcard : Nat.card (CQ σ i) = Nat.card (componentRootSpan (fixSubfield σ) χ i) := by
@@ -191,7 +168,7 @@ theorem l154d4tp_fix_twoPart {e : ℕ} (he : 1 ≤ e) (hσ : ∀ c, σ c = c ^ (
   have hTG : unionTorus L χ ({i} : Set (KernelComponent χ)) ⊓
       (frobGL σ).eqLocus (MonoidHom.id _) ≤ l154d4tpFix σ (componentRoots χ i) := fun t ht =>
     ⟨by
-      rw [← l154d4tp_unionRootSpan_singleton]
+      rw [← StandardType.TableCRes.famRangeSpan_unionRootSpan_singleton_eq]
       exact unionTorus_le_unionRootSpan ht.1, ht.2⟩
   have : Finite ↥(unionTorus L χ ({i} : Set (KernelComponent χ)) ⊓
       (frobGL σ).eqLocus (MonoidHom.id _)) :=

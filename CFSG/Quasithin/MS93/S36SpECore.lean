@@ -3,6 +3,13 @@ module
 public import CFSG.Quasithin.MS93.S36SpESec
 public import CFSG.Quasithin.MS93.S36SpEMod
 public import CFSG.Quasithin.MS93.S36SpStmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Open.LocalVocabulary_7
+import CFSG.Shared.Quasithin.MS93.S32Types
 
 public section
 
@@ -48,7 +55,7 @@ variable [Finite G] {M T L : Subgroup G}
 
 theorem Z0q_le_center (h : PUHyp M T L) {z : G} (hz : z ∈ Z0q M T) {x : G}
     (hx : x ∈ pCoreOf 2 M) : z * x = x * z := by
-  have h1 := PU.omegaOneCenterOf_le_centerOf (pCoreOf 2 M) (h.Z0q_le_Xq hz)
+  have h1 := RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (pCoreOf 2 M) (h.Z0q_le_Xq hz)
   exact (Subgroup.mem_centralizer_iff.1 h1.2 x hx).symm
 
 theorem closure_facts (h : PUHyp M T L) {φ : MulAut ↥T} {Y K : Subgroup G}
@@ -57,15 +64,15 @@ theorem closure_facts (h : PUHyp M T L) {φ : MulAut ↥T} {Y K : Subgroup G}
     normalClosureIn M Y ≤ pCoreOf 2 M ∧ Z0q M T ≤ normalClosureIn M Y ∧
       ⁅normalClosureIn M Y, pCoreOf 2 M⁆ ≤ K ∧ ∀ r ∈ normalClosureIn M Y, r ^ 2 ∈ K := by
   have hYQ : Y ≤ pCoreOf 2 M := hYle.trans inf_le_right
-  have hQM := pCoreOf_le' M
+  have hQM := LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M
   have hYM : Y ≤ M := hYQ.trans hQM
   have hRQ : normalClosureIn M Y ≤ pCoreOf 2 M :=
-    normalClosureIn_le_of_le hQM (le_normalizer_pCoreOf M) hYQ
+    normalClosureIn_le_of_le hQM (AGLEmbeddingD2.le_normalizer_twoCore M) hYQ
   have hZR : Z0q M T ≤ normalClosureIn M Y :=
     normalClosureIn_le_of_le (normalClosureIn_le M Y) (le_normalizer_normalClosureIn M Y)
       (hYge.trans (le_normalClosureIn hYM))
   have hRK : ⁅normalClosureIn M Y, pCoreOf 2 M⁆ ≤ K :=
-    commutator_normalClosureIn_le hYM (le_normalizer_pCoreOf M) hKn hYK
+    commutator_normalClosureIn_le hYM (AGLEmbeddingD2.le_normalizer_twoCore M) hKn hYK
   refine ⟨hRQ, hZR, hRK, sq_mem_normalClosureIn hYM hKn (fun y hy => ?_)
     ((Subgroup.commutator_mono le_rfl hRQ).trans hRK)⟩
   obtain ⟨t, ht, rfl⟩ := mem_tImage.1 (hYle hy).1
@@ -119,9 +126,6 @@ end Closure
 
 section Count
 
-theorem relIndex_ne_zero_of_finite [Finite G] (H K : Subgroup G) : H.relIndex K ≠ 0 :=
-  Subgroup.index_ne_zero_of_finite
-
 theorem relIndex_mul_le [Finite G] {H C' R0 Z : Subgroup G} (hHR : H ⊓ R0 ≤ C') (hC : C' ≤ R0)
     (hZC : Z ≤ C') : H.relIndex Z * C'.relIndex R0 ≤ H.relIndex R0 := by
   have h1 := Subgroup.relIndex_inf_mul_relIndex H C' R0
@@ -130,7 +134,7 @@ theorem relIndex_mul_le [Finite G] {H C' R0 Z : Subgroup G} (hHR : H ⊓ R0 ≤ 
   rw [h2, Subgroup.inf_relIndex_right] at h1
   rw [← h1]
   exact Nat.mul_le_mul_right _
-    (Subgroup.relIndex_le_of_le_right hZC (relIndex_ne_zero_of_finite _ _))
+    (Subgroup.relIndex_le_of_le_right hZC (Stroth.s1_relIndex_ne_zero _ _))
 
 theorem commute_of_mem_fix {R0 L Z K : Subgroup G} (hR0 : ⁅R0, L⁆ ⊔ Z = R0)
     (hRR : ∀ a ∈ R0, ∀ b ∈ R0, ⁅a, b⁆ ∈ K) (hKZ : K ≤ Z)
@@ -221,11 +225,11 @@ theorem core_false
   have hq2 : 2 ≤ q := by
     calc 2 = 2 ^ 1 := by norm_num
       _ ≤ 2 ^ k := Nat.pow_le_pow_right (by norm_num) hk
-  have hQM : Q ≤ M := pCoreOf_le' M
+  have hQM : Q ≤ M := LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M
   have hTM : T ≤ M := h.le
   have hQT : Q ≤ T := h.pCore_le
   have hZn : M ≤ Subgroup.normalizer (Z : Set G) := le_normalizer_Z0q M T
-  have hQn : M ≤ Subgroup.normalizer (Q : Set G) := le_normalizer_pCoreOf M
+  have hQn : M ≤ Subgroup.normalizer (Q : Set G) := AGLEmbeddingD2.le_normalizer_twoCore M
   have hLM : L ≤ M := h.L_le
   have hLn : M ≤ Subgroup.normalizer (L : Set G) := h.le_normalizer
   have hUZ : U ≤ Z := Uq_le_Z0q hLM
@@ -243,10 +247,10 @@ theorem core_false
   have hET : E ≤ T := tImage_le ψ Rm
   have hEM : E ≤ M := hET.trans hTM
   have hEn : T ≤ Subgroup.normalizer (E : Set G) := le_normalizer_tImage ψ (hTM.trans hRmn)
-  have hEQψ : E ≤ tImage ψ Q := tImage_mono ψ hRmQ
+  have hEQψ : E ≤ tImage ψ Q := S36.tImage_mono ψ hRmQ
   have hEcomm : ⁅tImage ψ Q, E⁆ ≤ tImage ψ Km := by
     rw [hE, ← tImage_commutator ψ hQT hRmT]
-    exact tImage_mono ψ (by rw [Subgroup.commutator_comm]; exact hRmK)
+    exact S36.tImage_mono ψ (by rw [Subgroup.commutator_comm]; exact hRmK)
   have hEsq : ∀ e ∈ E, e ^ 2 ∈ tImage ψ Km := sq_mem_tImage ψ hRmsq
   have hKmQ : tImage ψ Km ≤ Q := hd.Km_le.trans (h.Uq_le_Xq.trans (Xq_le_pCoreOf M))
   have hKmZ : tImage ψ Km ≤ Z := hd.Km_le.trans hUZ
@@ -260,7 +264,7 @@ theorem core_false
   have hR0Q : R0 ≤ Q := hR0R.trans hRQ
   have hR0M : R0 ≤ M := hR0Q.trans hQM
   have hR0n : M ≤ Subgroup.normalizer (R0 : Set G) :=
-    le_normalizer_sup (le_normalizer_commutator hRn hLn) hZn
+    A1a.le_normalizer_sup (CFSG.le_normalizer_commutator_of hRn hLn) hZn
   have hZR0 : Z ≤ R0 := le_sup_right
   have hR0L : ⁅R0, L⁆ ⊔ Z = R0 := by
     refine le_antisymm (sup_le (commutator_le_left_of_le_normalizer (hLM.trans hR0n)) hZR0) ?_
@@ -376,7 +380,7 @@ theorem core_false
     have := relIndex_mul_le hψQC' hC'R0 hZC'
     rwa [hd.index] at this
   have hR0R' : (tImage ψ Q).relIndex R0 ≤ (tImage ψ Q).relIndex R :=
-    Subgroup.relIndex_le_of_le_right hR0R (relIndex_ne_zero_of_finite _ _)
+    Subgroup.relIndex_le_of_le_right hR0R (Stroth.s1_relIndex_ne_zero _ _)
   have hcountE : q * C'.relIndex R0 ≤ Nat.card Eb := by
     rw [hcardEb]
     exact hcount0.trans (hR0R'.trans hd.side)
@@ -390,7 +394,7 @@ theorem core_false
         Subgroup.center ↥(S38E.IsIrrRep.imL L ρ)) = 360) ∨
       (2 ≤ k ∧ Nat.card (↥(S38E.IsIrrRep.imL L ρ) ⧸
         Subgroup.center ↥(S38E.IsIrrRep.imL L ρ)) = CFSG.Open.ordBC 2 (2 ^ k)) := by
-    rw [card_quot_center_imL hρ h]
+    rw [S38E.IsIrrRep.card_quot_center hρ h]
     exact card_lstar_of_isSp4DerSec h hcom.sp4
   have hkey : 2 ≤ k → Eb ≤ S38E.IsIrrRep.imL L ρ := by
     intro hk2
@@ -466,7 +470,7 @@ theorem core_false
         nlinarith
       omega
     have h3 : C₀.relIndex C' = 1 :=
-      le_antisymm h2 (Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite _ _))
+      le_antisymm h2 (Nat.pos_of_ne_zero (Stroth.s1_relIndex_ne_zero _ _))
     exact Subgroup.relIndex_eq_one.1 h3
   have hNC' : N ≤ C' := fun n hn =>
     ⟨hNR0 hn, fun e he => N.mul_mem (conj_mem hNn (hEM he) hn) (N.inv_mem hn)⟩
@@ -494,7 +498,7 @@ theorem core_false
     exact Z.inv_mem h1
   set Rad := R0 ⊓ Subgroup.centralizer (R0 : Set G) with hRad
   have hRadn : M ≤ Subgroup.normalizer (Rad : Set G) :=
-    le_normalizer_inf hR0n (le_normalizer_centralizer hR0n)
+    le_normalizer_inf' hR0n (le_normalizer_centralizer_of_le_normalizer hR0n)
   have hNRad : N ≤ Rad := fun n hn =>
     ⟨hNR0 hn, Subgroup.mem_centralizer_iff.2 fun r hr => hNcomm n hn r hr⟩
   obtain ⟨c', rfl⟩ := hs.surj c

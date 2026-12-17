@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisL31
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisTools
+import Certificates.Kernel.Census.Small.C22601
 
 public noncomputable section
 
@@ -44,7 +45,7 @@ theorem S_le_centralizer_z : (D.S : Subgroup G) ≤ centralizer ({D.z} : Set G) 
 theorem isSylowOf_S_centralizer_z [Finite G] :
     IsSylowOf 2 (D.S : Subgroup G) (centralizer ({D.z} : Set G)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact (isSylowOf_top D.S).of_le D.S_le_centralizer_z le_top
+  exact (CGT.Higman76.isSylowOf_coe_sylow D.S).of_le D.S_le_centralizer_z le_top
 
 abbrev Ct : Subgroup G := (D.S : Subgroup G) ⊓ centralizer ({D.t} : Set G)
 
@@ -87,7 +88,7 @@ theorem mem_Zset_iff (w : G) :
       have h := hcomm _ hgC
       rw [← map_mul, ← map_mul] at h
       exact D.toG_injective h
-    rcases SE.center_centralizer_invRep1 s hs hc with rfl | rfl | rfl | rfl
+    rcases CertificateChecks.KernelCensus.check22601 s hs hc with rfl | rfl | rfl | rfl
     · rw [map_one]; exact Or.inl rfl
     · exact Or.inr (Or.inl rfl)
     · exact Or.inr (Or.inr (Or.inl rfl))

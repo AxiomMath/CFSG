@@ -146,6 +146,10 @@ import CFSG.LocalAnalysis.UniquenessCase.UC7R71Three
 import CFSG.LocalAnalysis.UniquenessCase.UC22S21rR3E5CAssembly
 import CFSG.LocalAnalysis.UniquenessCase.UC22S2122NPRed
 import CFSG.LocalAnalysis.UniquenessCase.OpenThree.S2112aF2Even2
+import CFSG.Shared.CGT.Timmesfeld75.FinalNodeRest
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -193,14 +197,14 @@ theorem s23Inputs_dataOfSetup_of_rest
   have hSE5 := PartOne.Section7.SEFive.stronglyEmbeddedFive_holds
   have hSE3 := PartOne.Section7.StronglyEmbeddedThree_of_KIB
     RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
-    CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    AGLEmbedding.kFactCatalogSchreier
     (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small
       RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
       PartOne.Section7.KIB3Small_holds)
   have hSQ : PartOne.Section7.StronglyEmbeddedSolvableQ :=
     PartOne.Section7.stronglyEmbeddedSolvableQ_of_kFacts UCK.kFactSmallIdent_holds
       UCK.kFactOneLieTorus_holds UCK.stronglyEmbeddedCyclicOuter_holds
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+      AGLEmbedding.kFactCatalogSchreier
       CFSG.AGLEmbeddingD2.Wilson.Coordinator.d2HeisLocalAt_J4
   have hK36 : UCK.K36 := UCK.k36_of_eqlStar
       (UCK.k36EqlStar_of_catalog CFSG.LieType.SeitzGeneration.kFactSeitzRankTwo_holds
@@ -285,7 +289,7 @@ theorem s23Inputs_dataOfSetup_of_rest
     (h211All (fun _ _ => True)) (h213All (fun _ _ => True)) h614
     (s21_12aFR34L3PTwo_dataOfSetup hS hUC hC S hMS) hF2 Ch
   have h920J1 := PartOne.Section9.r920J1_dataOfSetup hSQ hSE5 hSE3 hK332Cyc UCK.k32_holds
-    UCK.k461_holds UCK.k462_holds CFSG.AGLEmbedding.kFactCatalogSchreier_holds hS S h82 h614
+    UCK.k461_holds UCK.k462_holds AGLEmbedding.kFactCatalogSchreier hS S h82 h614
   have h7 : 7 ∉ (PartTwo.Three.dataOfSetup hS S).sig →
       CFSG.Open.pRank 7 (PartTwo.Three.dataOfSetup hS S).M ≤ 2 := fun h7σ =>
     Nat.le_of_not_lt fun h73 => h7σ (PartTwo.Three.mem_sigmaOf_of_three_le_pRank hS hUC
@@ -346,7 +350,7 @@ theorem s23Inputs_dataOfSetup_of_rest
     r847E3ThinNN_dataOfSetup hSE5 hSEZ PartTwo.thinList13_holds hSQ hSE3 hG3
       CFSG.AGLEmbedding.kFactReeInvolution hS S
   have h920odd := PartOne.Section9.r920odd_dataOfSetup hSQ hSE5 hSE3 hK332Cyc UCK.k32_holds
-    UCK.k461_holds UCK.k462_holds CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    UCK.k461_holds UCK.k462_holds AGLEmbedding.kFactCatalogSchreier
     CFSG.CGT.PushingUpLit.CGT6.sporadicThreeCenterSmallPrimes_holds hGy.griess
     UCK.Zass.zassenhausPerfect_holds hS S h82 h614
   have h2119 := s21_19_of_r847ThinPair _ _ h211 h212 h8107 h847pair h920odd hn3
@@ -456,20 +460,20 @@ theorem s23Inputs_dataOfSetup_of_rest
         WeakClosure81.FourFiveLayer.w3Lem45_2Chief_holds Inputs1719.k_SwapL3InF_holds
         Inputs1719.w4Lem4_10_holds
       w4Thm14_5 := Inputs1719.Thm14_5.w4Thm14_5_of_k14_5Small
-          (fun _ _ _ h => uc22p22r_lieModel_isSimple_G2 h)
-          (fun _ _ _ h => uc22p22r_lieModel_isSimple_trialityD4 h)
+          (fun _ _ _ h => EvenBN.G2.isSimpleGroup_of_lieModel_G2 h)
+          (fun _ _ _ h => EvenBN.TrialityD4.isSimpleGroup_of_lieModel_trialityD4 h)
           (fun _ _ _ h => uc22p22r_lieModel_isSimple_twistedF4 h)
           Inputs1719.Thm14_5.k14_5Small_holds Inputs1719.Thm14_5.kNatParNAll_holds
       w4Lem12_8 := CFSG.LocalAnalysis.WeakClosure81.w4Lem12_8_holds
       w3Lem86_1 := h861
       w3Thm111 := CFSG.LocalAnalysis.WeakClosure81.w3Thm111_unconditional
-      timmesfeld := CFSG.RankThree.GF2n.nodeStatement_proved
+      timmesfeld := RankThree.PartTwo.Sec19.SolSeven.nodeStatement_holds
       ordSz := fun _ _ _ h => by
         obtain ⟨-, -, -, -, hc⟩ :=
           CFSG.GH74.card_of_suzukiModel (CFSG.Blueprint.LieModel.suzukiModel h).2
         exact hc
-      simpleG2 := fun _ _ _ h => uc22p22r_lieModel_isSimple_G2 h
-      simple3D4 := fun _ _ _ h => uc22p22r_lieModel_isSimple_trialityD4 h
+      simpleG2 := fun _ _ _ h => EvenBN.G2.isSimpleGroup_of_lieModel_G2 h
+      simple3D4 := fun _ _ _ h => EvenBN.TrialityD4.isSimpleGroup_of_lieModel_trialityD4 h
       simple2F4 := fun _ _ _ h => uc22p22r_lieModel_isSimple_twistedF4 h
       kSub23 := kSub23_holds
       kSub23Simple := kSub23Simple_holds

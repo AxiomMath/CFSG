@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
 import CFSG.RankThree.PartTwo.Sec6.Item68
 public import CFSG.RankThree.PartTwo.Sec6.Item612Local
 import CFSG.RankThree.PartTwo.Sec6.Item612
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -149,7 +150,7 @@ theorem sectionCentralizer_eq (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6) {A E U L
     refine Subgroup.eq_of_le_of_card_ge (Subgroup.zpowers_le.mpr
       ⟨hcA, Sec6.mem_thetaQuotCentralizer_of_mem_thetaComponentsAt hLc⟩) ?_
     rw [Nat.card_zpowers, hc3]
-    exact Sec6.card_le_three_of_isCyclic (h66 G hpair.standing A hpair.mem_S L hLs)
+    exact casegamma_card_le_three_of_cyclic (h66 G hpair.standing A hpair.mem_S L hLs)
       fun x hx => hAe.2 x hx.1
   rw [Sec13.sectionCentralizer_eq_inf hAL, hCA]
 

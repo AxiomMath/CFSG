@@ -22,7 +22,6 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA7Final
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerU7Final
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX2E6LRow
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerD4MTwisted
-public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX2E6Weyl
 public import CFSG.LieType.SemisimpleCentralizers.HeldLangI5E6Holds
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA6LFinal
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerD4MModel
@@ -91,7 +90,6 @@ public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.OutLin
 public import CFSG.HardMathSupport.Solomon.Coordinator.B0TKey
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24ConnGenAsm
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerE8FourFiveQ2Fin
-public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialQ3T
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinParResSz
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.MinParRankOne.FaithfulOdd
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcAction
@@ -135,8 +133,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotInvolutionTwoPartEve
 public import CFSG.Quasithin.Background.B69Comp2
 public import CFSG.Quasithin.Background.B69Main
 public import CFSG.Quasithin.Background.B69Struct
-public import CFSG.Quasithin.Background.C116Two.FixMod
-public import CFSG.Quasithin.Background.C116Two.NatLin2Linear
 public import CFSG.Quasithin.Background.F918D5
 public import CFSG.Quasithin.Vol2.Ch11SecBK5Base3
 public import CFSG.Quasithin.Vol2.Ch11SecBK5Base4
@@ -146,7 +142,6 @@ public import CFSG.Quasithin.Vol2.Ch11SecBK8Base21
 public import CFSG.Quasithin.Vol2.Ch11SecOE3E
 public import CFSG.RankThree.PartOne.KEXC.Basic
 public import CFSG.RankThree.PartOne.TCX.LayerEngineG
-public import CFSG.RankThree.PartTwo.Sec11.Inverter1118Proof
 public import CFSG.RankThree.PartTwo.Sec11.Inverter1118ProofSteps
 public import CFSG.RankThree.PartTwo.Sec11.Item1121Proof
 public import CFSG.RankThree.PartTwo.Sec14.Item142L3ResProofRigid

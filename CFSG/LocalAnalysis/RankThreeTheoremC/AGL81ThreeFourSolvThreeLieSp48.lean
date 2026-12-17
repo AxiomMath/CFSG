@@ -11,6 +11,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSp48NSLoc
 import CFSG.LocalAnalysis.AGLEmbedding.CZeroSubnormalCommute
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.LocalAnalysis.AGLEmbedding.J3InSitu
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -119,7 +121,7 @@ theorem threeFourSolvThreeNoneAt_sp48 (q : TauCeti.PrimePower) (d : TauCeti.Vali
       rw [hBdef, card_map_of_injective (MulAut.conj g).injective, hB₀c, hA₀c, hzcard]
       norm_num
     have hAB : A ≤ B := map_mono le_sup_left
-    have hzB : z ∈ B := ⟨c, mem_sup_right (mem_zpowers c), rfl⟩
+    have hzB : z ∈ B := ⟨c, Subgroup.mem_sup_right (mem_zpowers c), rfl⟩
     have hAK : A ≤ K := by
       rintro _ ⟨a, ha, rfl⟩
       exact hKn.conj_mem a (hA₀K ha) g
@@ -164,7 +166,7 @@ theorem threeFourSolvThreeNoneAt_sp48 (q : TauCeti.PrimePower) (d : TauCeti.Vali
     have hW3 : 3 ≤ Open.pRank 3 (W ⊔ ((R : Subgroup Y) ⊓ centralizer (W : Set Y))) := by
       refine Sp48Cfg.le_pRank' (by norm_num) ?_ hBel hBc
       intro b hb
-      refine mem_sup_right ⟨hgT hb, mem_centralizer_iff.2 fun x hx => ?_⟩
+      refine Subgroup.mem_sup_right ⟨hgT hb, mem_centralizer_iff.2 fun x hx => ?_⟩
       exact congrArg Subtype.val (hBel.1.1.comm ⟨x, hWB hx⟩ ⟨b, hb⟩)
     have hNW := CFSG.PreuniquenessRankFour.Helpers.normalizer_le_weakCore 3
       (hWB.trans hgT) hW2 hW3
@@ -296,7 +298,7 @@ theorem threeFourSolvThreeNoneAt_sp48 (q : TauCeti.PrimePower) (d : TauCeti.Vali
     · exact hJ'ne (le_bot_iff.mp (h ▸ hJ'O))
     · have : Group.IsNilpotent ↥(pCoreOf 3 (Y₀.map π)) :=
         (CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 3 _).isNilpotent
-      have hV : V₀ = ⊥ := CFSG.AGLEmbedding.eq_bot_of_commutator_eq_self_of_le h inferInstance
+      have hV : V₀ = ⊥ := eq_bot_of_commutator_eq_self_of_le h inferInstance
         hI.V_perfect
       have hTK := hI.TK_le_V
       rw [hV, le_bot_iff] at hTK
@@ -318,7 +320,7 @@ theorem threeFourSolvThreeNoneAt_sp48 (q : TauCeti.PrimePower) (d : TauCeti.Vali
         simp
       have hV := Vzero_le_Y₀ h2
       have hTK := S.TK_le_Vzero (ψ := MulEquiv.refl Sp8) (fun x => Iff.rfl)
-      have hVb := CFSG.AGLEmbedding.eq_bot_of_commutator_eq_self_of_le hV hsolv
+      have hVb := eq_bot_of_commutator_eq_self_of_le hV hsolv
         (Vzero_perfect (e := e') (ψ := MulEquiv.refl Sp8))
       rw [hVb, le_bot_iff] at hTK
       have hc := S.card_inf_K
@@ -327,7 +329,7 @@ theorem threeFourSolvThreeNoneAt_sp48 (q : TauCeti.PrimePower) (d : TauCeti.Vali
     · exfalso
       have hV := Vzero_le_Y₀ h
       have hTK := S.TK_le_Vzero hθT
-      have hVb := CFSG.AGLEmbedding.eq_bot_of_commutator_eq_self_of_le hV hsolv
+      have hVb := eq_bot_of_commutator_eq_self_of_le hV hsolv
         (Vzero_perfect (e := e') (ψ := θ'))
       rw [hVb, le_bot_iff] at hTK
       have hc := S.card_inf_K

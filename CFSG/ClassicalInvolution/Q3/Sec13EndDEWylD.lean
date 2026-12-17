@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Sec13EndDEWylC
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -60,11 +62,7 @@ theorem shift_injective {K : Subgroup G} (hK : K ∈ Ω) {m m' : Lab2}
 
 end TwinShift
 
-private theorem dd_zmod_two (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
-
-private theorem dd_lab2_add_self (m : Lab2) : m + m = 0 := by
+public theorem dd_lab2_add_self (m : Lab2) : m + m = 0 := by
   ext <;> simp [CharTwo.add_self_eq_zero]
 
 private theorem dd_eq_of_add_eq_zero {a c : Lab2} (hac : a + c = 0) : c = a := by
@@ -90,7 +88,7 @@ private theorem dd_expand {Ω : Set (Subgroup G)} {e : Fin 3 → G}
     F (TL4.e8Coord e v) = ∑ i, v i • F (e i) := by
   have hsingle : ∀ (i : Fin 3) (c : ZMod 2), F (TL4.e8Coord e (Pi.single i c)) = c • F (e i) := by
     intro i c
-    rcases dd_zmod_two c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [Pi.single_zero, TL4.e8Coord_zero, hF1, zero_smul]
     · rw [TL4.e8Coord_single, one_smul]
   have key : F (TL4.e8Coord e v) = v 0 • F (e 0) + v 1 • F (e 1) + v 2 • F (e 2) := by
@@ -165,7 +163,7 @@ private theorem dd_conj_mem_twinSet {L J : Subgroup G} (hJ : J ∈ twinSet Ω L)
   exact ⟨h.hyp.conjInvariant g J hJΩ, g * z * g⁻¹, hLz.conj g, hJz.conj g⟩
 
 omit [Finite G] h in
-private theorem dd_twins (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {K : Subgroup G} {u : G}
+public theorem dd_twins (S : TwinShift Ω) {b : Lab2} (hb : b ≠ 0) {K : Subgroup G} {u : G}
     (hK : K ∈ Ω) (hu : IsUniqueInvolution K u) : DewTwins Ω K (S.shift b K) u := by
   obtain ⟨hJ, z, hKz, hJz⟩ := S.shift_mem b K hK
   have hz : z = u := hKz.eq hu
@@ -554,7 +552,7 @@ theorem lam_dewDelta_of_isTransport (S : TwinShift Ω) {π : Lab2 → Lab2} (hπ
   by_cases hx : x ∈ zGroup Ω ∧ x ≠ 1
   · obtain ⟨hxD, hx1⟩ := hx
     obtain ⟨M, hM⟩ := h.exists_mem_dew1V hxD hx1
-    rcases dd_zmod_two (φ x) with hφx | hφx
+    rcases zmod2_cases (φ x) with hφx | hφx
     · have hkx : k * x = x * k := by
         have e := hkφ x hxD
         rw [ite_eq_left hφx] at e
@@ -748,7 +746,7 @@ theorem dewDelta_inf_zGroup {K J : Subgroup G} {u : G} (tw : DewTwins Ω K J u) 
       rw [← h.lam_dewDelta S hb tw.memK tw.invK hφ hk hj hkφ hkjQ y]
       exact h.lam_of_mem_zGroup S hxD y
     have hφ0 : ∀ y ∈ zGroup Ω, φ y = 0 := fun y hy => by
-      rcases dd_zmod_two (φ y) with h0 | h1
+      rcases zmod2_cases (φ y) with h0 | h1
       · exact h0
       · exfalso
         apply hb

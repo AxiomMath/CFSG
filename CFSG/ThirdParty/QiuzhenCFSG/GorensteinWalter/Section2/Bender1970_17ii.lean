@@ -45,3 +45,30 @@ public theorem bender1970_1_7_ii_commutator_pResidual
     hsimple A hA S hSF hSsub hCS hSB).2 p hp hpin
 
 end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.GorensteinWalter
+universe u
+
+/-- If `O^p(H) = 1`, then `H` is a `p`-group. -/
+public theorem isPGroup_of_pResidualOf_eq_bot
+    {G : Type u} [Group G] [Finite G]
+    (H : Subgroup G) (p : ℕ) (hp : p.Prime)
+    (hRes : pResidualOf H p = ⊥) :
+    IsPGroup p H := by
+  let : Fact p.Prime := ⟨hp⟩
+  have hQ : IsPGroup p (H ⧸ (pResidualOf H p).subgroupOf H) :=
+    fstar_isPGroup_quotient_pResidualOf H p hp
+  have hResbot : (pResidualOf H p).subgroupOf H = ⊥ := by
+    ext x
+    simp [hRes]
+  have hcard' : Nat.card (H ⧸ (pResidualOf H p).subgroupOf H) = Nat.card H :=
+    Nat.card_congr ((Subgroup.quotientEquivOfEq hResbot).trans
+      QuotientGroup.quotientBot.toEquiv)
+  rcases (IsPGroup.iff_card.mp hQ) with ⟨n, hn⟩
+  refine IsPGroup.of_card (n := n) ?_
+  rw [← hcard']
+  exact hn
+
+end CFSG.GorensteinWalter

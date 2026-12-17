@@ -26,18 +26,6 @@ theorem eq_one_of_central_odd {Z : Type*} [Group Z] {z a b : Z} {M : ℕ} (hM : 
   exact orderOf_eq_one_iff.1 (Nat.eq_one_of_dvd_coprimes hcop (orderOf_dvd_of_pow_eq_one hz2)
     (orderOf_dvd_of_pow_eq_one hzM))
 
-theorem pow_eq_one_of_mem_closure {G : Type*} [Group G] {S : Set G} (hS : S.Pairwise Commute)
-    {M : ℕ} (hM : ∀ s ∈ S, s ^ M = 1) {g : G} (hg : g ∈ Subgroup.closure S) : g ^ M = 1 := by
-  have hcomm : IsMulCommutative (Subgroup.closure S) := Subgroup.isMulCommutative_closure hS
-  induction hg using Subgroup.closure_induction with
-  | mem x hx => exact hM x hx
-  | one => exact one_pow M
-  | mul x y hx hy hx1 hy1 =>
-    have hxy : x * y = y * x := congrArg Subtype.val (hcomm.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-    have hc : Commute x y := hxy
-    rw [hc.mul_pow, hx1, hy1, mul_one]
-  | inv x hx hx1 => rw [inv_pow, hx1, inv_one]
-
 section Overgroups
 
 variable {K : Type*} [Group K] {D : UniversalRootDatum K} {n : Fin D.rank → K}
@@ -214,7 +202,7 @@ variable {F : Type*} [Field F] [CharP F 2]
 theorem coe_sl2_upper_lower : ((sl2Upper (1 : F) * sl2Lower 1 :
     Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F) = !![0, 1; 1, 1] := by
   have h2 : (1 : F) + 1 = 0 := by simpa [one_add_one_eq_two] using CharP.cast_eq_zero F 2
-  rw [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper, coe_sl2Lower]
+  rw [Matrix.SpecialLinearGroup.coe_mul, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
   ext i j
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, h2]
 
@@ -231,7 +219,7 @@ theorem sl2_upper_lower_not_commute :
   intro h
   have := congrArg (fun g : Matrix.SpecialLinearGroup (Fin 2) F =>
     (g : Matrix (Fin 2) (Fin 2) F) 0 0) h
-  simp [Matrix.mul_apply, Fin.sum_univ_two, coe_sl2Upper, coe_sl2Lower, h2] at this
+  simp [Matrix.mul_apply, Fin.sum_univ_two, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, h2] at this
 
 theorem HasSL2Node.hasOrderThree {K : Type*} [Group K] {D : UniversalRootDatum K}
     {i : Fin D.rank} (h : HasSL2Node D i F) : HasOrderThree D i := by
@@ -242,17 +230,8 @@ theorem HasSL2Node.hasOrderThree {K : Type*} [Group K] {D : UniversalRootDatum K
 
 end SL2
 
-theorem sub_one_dvd_sq_sub_one (q : ℕ) : q - 1 ∣ q ^ 2 - 1 := by
-  simpa only [one_pow] using Nat.sub_dvd_pow_sub_pow q 1 2
-
-theorem exists_card_eq_two_pow (F : Type*) [Field F] [Finite F] [CharP F 2] :
-    ∃ f : ℕ, 1 ≤ f ∧ Nat.card F = 2 ^ f := by
-  have := Fintype.ofFinite F
-  obtain ⟨n, -, hn⟩ := FiniteField.card F 2
-  exact ⟨n, n.pos, by rw [Nat.card_eq_fintype_card, hn]⟩
-
 theorem odd_card_sub_one (F : Type*) [Field F] [Finite F] [CharP F 2] : Odd (Nat.card F - 1) := by
-  obtain ⟨f, hf, hcard⟩ := exists_card_eq_two_pow F
+  obtain ⟨f, hf, hcard⟩ := StandardType.RankOneXfer.ggCard_eq_two_pow F
   rw [hcard]
   have h1 : 1 ≤ 2 ^ (f - 1) := Nat.one_le_two_pow
   have h2 : (2 : ℕ) ^ f = 2 * 2 ^ (f - 1) := by
@@ -262,3 +241,36 @@ theorem odd_card_sub_one (F : Type*) [Field F] [Finite F] [CharP F 2] : Odd (Nat
   exact ⟨2 ^ (f - 1) - 1, by omega⟩
 
 end CFSG.AGLEmbedding.ParabHub
+
+end
+
+namespace CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound
+open CFSG.AGLEmbedding.ParabHub
+open CFSG.LieType.Universal
+variable {K : Type} {Y : Type} [Group K] [Group Y] {D : UniversalRootDatum K} {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K} {π : K →* Y}
+
+public theorem borelQuotient_injective_of_one (h : BorelQuotient D n H π 1) : Function.Injective π := by
+  rw [injective_iff_map_eq_one]
+  intro z hz
+  have := h.ker_pow z hz
+  rwa [pow_one] at this
+
+end CFSG.AGLEmbeddingD2.Tits.S3AmalgamBound
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15.K518H
+open scoped Pointwise
+open CFSG.LieType.Universal
+open CFSG.LieType.Steinberg
+open CFSG.AGLEmbedding.ParabHub
+variable {K : Type} {Y : Type} [Group K] [Finite K] [Group Y] [Finite Y] {D : UniversalRootDatum K} {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K} {π : K →* Y} {M : ℕ}
+
+omit [Finite Y] in
+public theorem exists_sylow_map_posUnipotent (h : BorelQuotient D n H π M) :
+    ∃ S : Sylow 2 Y, (S : Subgroup Y) = (posUnipotent D).map π := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hU2 : IsPGroup 2 (posUnipotent D) := isPGroup_iSup_pos h.extras h.pGroup
+  have hidx : ¬ 2 ∣ ((posUnipotent D).map π).index := fun hd =>
+    h.not_dvd_index (hd.trans (Subgroup.index_map_dvd _ h.surj))
+  exact ⟨(hU2.map π).toSylow hidx, rfl⟩
+
+end CFSG.LocalAnalysis.RankThreeUC.S15.K518H

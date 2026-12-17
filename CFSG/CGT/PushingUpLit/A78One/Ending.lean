@@ -17,11 +17,6 @@ variable {G : Type} [Group G] [Finite G]
 namespace EndSwap
 
 omit [Finite G] in
-private theorem mem_normalizer_iff_cj {g : G} {H : Subgroup G} :
-    g ∈ Subgroup.normalizer (H : Set G) ↔ cj g H = H :=
-  Subgroup.mem_normalizer_iff_map_conj_eq
-
-omit [Finite G] in
 private theorem cj_injective {g : G} {H K : Subgroup G} (h : cj g H = cj g K) : H = K := by
   rw [← cjx_inv_cj g H, h, cjx_inv_cj]
 
@@ -34,7 +29,7 @@ omit [Finite G] in
 private theorem isMaxElemAbelian_cj {S A : Subgroup G} (hA : IsMaxElemAbelian S A) {g : G}
     (h : cj g A ≤ S) : IsMaxElemAbelian S (cj g A) :=
   ⟨h, cjx_isElemAbelian hA.2.1 g, fun B hB hBe => by
-    rw [cjx_card]
+    rw [cj_card]
     exact hA.2.2 B hB hBe⟩
 
 omit [Finite G] in
@@ -88,13 +83,13 @@ private theorem exists_swap {M T T' P Q : Subgroup G} {x : G}
       ((cjx_mono x⁻¹ ((hmax Q).2 (Or.inr rfl)).1).trans hxT'.le) with ⟨h, _⟩ | ⟨_, h⟩
     · exact absurd (h.symm.trans hxP) hne
     · exact h
-  have hcxQ : cj x Q = P := by rw [← hxP, cjx_cj_inv]
-  have hcxP : cj x P = Q := by rw [← hxQ, cjx_cj_inv]
+  have hcxQ : cj x Q = P := by rw [← hxP, cj_cj_inv]
+  have hcxP : cj x P = Q := by rw [← hxQ, cj_cj_inv]
   have hTfix : ∀ t ∈ T, cj t P = P ∧ cj t Q = Q := fun t ht =>
     have htP : cj t P = P := hMP t (hSyl.le ht) (Subgroup.le_normalizer ht)
     ⟨htP, fix_of_fix hmaxT hne (mem_normalizer_iff_cj.1 (Subgroup.le_normalizer ht)) htP⟩
   have hJfix : ∀ g : G, cj g P = P → cj g Q = Q → cj g (P ⊔ Q) = P ⊔ Q := fun g h1 h2 => by
-    rw [cjx_sup, h1, h2]
+    rw [cj_sup, h1, h2]
   obtain ⟨N3, hN3⟩ : ∃ N3 : Subgroup G,
       ∀ g, g ∈ N3 ↔ (cj g (P ⊔ Q) = P ⊔ Q ∧ cj g P = P) :=
     ⟨Subgroup.normalizer ((P ⊔ Q : Subgroup G) : Set G) ⊓ Subgroup.normalizer (P : Set G),
@@ -105,7 +100,7 @@ private theorem exists_swap {M T T' P Q : Subgroup G} {x : G}
   have hTsyl := hSyl.of_le hTN3 hN3M
   have hS : ∀ y ∈ cj x⁻¹ T, cj y P = P ∧ cj y Q = Q := by
     intro y hy
-    rw [cjx_mem, inv_inv] at hy
+    rw [mem_cj_iff, inv_inv] at hy
     obtain ⟨h1, h2⟩ := hTfix _ hy
     have key : ∀ Z, cj y Z = cj x⁻¹ (cj (x * y * x⁻¹) (cj x Z)) := fun Z => by
       simp only [cjx_cj]
@@ -114,16 +109,16 @@ private theorem exists_swap {M T T' P Q : Subgroup G} {x : G}
   have hSN3 : cj x⁻¹ T ≤ N3 := fun y hy =>
     (hN3 y).2 ⟨hJfix y (hS y hy).1 (hS y hy).2, (hS y hy).1⟩
   have hSsyl : CFSG.ABGLocalTools.IsSylowOf 2 (cj x⁻¹ T) N3 :=
-    CFSG.ABGLocalTools.isSylowOf_of_card hSN3 (by rw [cjx_card]; exact hTsyl.card_eq)
+    CFSG.ABGLocalTools.isSylowOf_of_card hSN3 (by rw [cj_card]; exact hTsyl.card_eq)
   obtain ⟨k, hk3, hk⟩ := hTsyl.exists_mem_conj hSsyl
-  have hkT : cj x⁻¹ T = cj k T := Subgroup.ext fun y => (hk y).trans (cjx_mem k T y).symm
+  have hkT : cj x⁻¹ T = cj k T := Subgroup.ext fun y => (hk y).trans (mem_cj_iff k T y).symm
   obtain ⟨hkJ, hkP⟩ := (hN3 k).1 hk3
   have hkQ : cj k Q = Q := by
     rcases fix_or_swap_sup hmax hne hkJ with ⟨_, h⟩ | ⟨h, _⟩
     · exact h
     · exact absurd (hkP.symm.trans h) hne
   have hxk : x * k ∈ Subgroup.normalizer (T : Set G) := by
-    rw [mem_normalizer_iff_cj, ← cjx_cj, ← hkT, cjx_cj_inv]
+    rw [mem_normalizer_iff_cj, ← cjx_cj, ← hkT, cj_cj_inv]
   have h3 : cj (x * k)⁻¹ P = Q := by
     rw [mul_inv_rev, ← cjx_cj, hxP, cj_inv_of_cj hkQ]
   have h4 : cj (x * k)⁻¹ Q = P := by
@@ -138,8 +133,8 @@ private theorem not_isSylow_of_swap {T T' P Q : Subgroup G} {x' : G}
     (h3 : cj x'⁻¹ P = Q) (h4 : cj x'⁻¹ Q = P) :
     ¬ CFSG.ABGLocalTools.IsSylowOf 2 T ⊤ := by
   intro hsyl
-  have hcP : cj x' P = Q := by rw [← h4, cjx_cj_inv]
-  have hcQ : cj x' Q = P := by rw [← h3, cjx_cj_inv]
+  have hcP : cj x' P = Q := by rw [← h4, cj_cj_inv]
+  have hcQ : cj x' Q = P := by rw [← h3, cj_cj_inv]
   have hTfix : ∀ t ∈ T, cj t P = P ∧ cj t Q = Q := fun t ht =>
     ⟨hTP t ht, fix_of_fix hmaxT hne
       (mem_normalizer_iff_cj.1 (Subgroup.le_normalizer ht)) (hTP t ht)⟩
@@ -153,9 +148,9 @@ private theorem not_isSylow_of_swap {T T' P Q : Subgroup G} {x' : G}
   have hKN : K ≤ N := fun g hg => ((hK g).1 hg).1
   have hTK : T ≤ K := fun t ht =>
     (hK t).2 ⟨(hN t).2 ⟨mem_normalizer_iff_cj.1 (Subgroup.le_normalizer ht),
-      by rw [cjx_sup, (hTfix t ht).1, (hTfix t ht).2]⟩, (hTfix t ht).1⟩
+      by rw [cj_sup, (hTfix t ht).1, (hTfix t ht).2]⟩, (hTfix t ht).1⟩
   have hx'N : x' ∈ N :=
-    (hN x').2 ⟨mem_normalizer_iff_cj.1 hx', by rw [cjx_sup, hcP, hcQ, sup_comm]⟩
+    (hN x').2 ⟨mem_normalizer_iff_cj.1 hx', by rw [cj_sup, hcP, hcQ, sup_comm]⟩
   have hidx : K.relIndex N = 2 := by
     show (K.subgroupOf N).index = 2
     rw [Subgroup.index_eq_two_iff]
@@ -191,7 +186,7 @@ private theorem cexP_ne_bot (e : EndData L M n T T' x) : cexP L T ≠ ⊥ := by
 private theorem cj_cexP_of_mem (c : CexCtx L M n T T' x) {g : G} (hgM : g ∈ M)
     (hgT : g ∈ Subgroup.normalizer (T : Set G)) : cj g (cexP L T) = cexP L T :=
   EndSwap.mem_normalizer_iff_cj.1 (Subgroup.inf_normalizer_le_normalizer_inf ⟨hgT,
-    mem_normalizer_centralizer (NatBlock.le_normalizer_blockU_of_le c.nM hgM)⟩)
+    LocalAnalysis.WeakClosure81.mem_normalizer_centralizer_of_mem_normalizer_set (NatBlock.le_normalizer_blockU_of_le c.nM hgM)⟩)
 
 theorem exists_x' (c : CexCtx L M n T T' x) (e : EndData L M n T T' x) :
     ∃ x' : G, x' ∈ Subgroup.normalizer (T : Set G) ∧ x' ∉ M ∧

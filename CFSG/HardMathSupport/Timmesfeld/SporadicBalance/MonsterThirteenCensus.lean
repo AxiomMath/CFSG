@@ -5,6 +5,9 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThirteenAInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -41,52 +44,6 @@ theorem exists_j_mod (u v : ℕ) (hu : u % 13 ≠ 0) : ∃ j : ℕ, (u * j + v) 
 section Census
 
 variable {G : Type*} [Group G]
-
-theorem card_sup_of_le_normalizer {H N : Subgroup G}
-    (hle : H ≤ Subgroup.normalizer (N : Set G)) (hd : H ⊓ N = ⊥) :
-    Nat.card (H ⊔ N : Subgroup G) = Nat.card H * Nat.card N := by
-  have hset := Subgroup.coe_mul_of_left_le_normalizer_right H N hle
-  rw [← Nat.card_prod]
-  symm
-  refine Nat.card_congr (Equiv.ofBijective (fun p : H × N => (⟨(p.1 : G) * p.2, by
-    rw [← SetLike.mem_coe, hset]; exact Set.mul_mem_mul p.1.2 p.2.2⟩ : ↥(H ⊔ N))) ⟨?_, ?_⟩)
-  · rintro ⟨h, n⟩ ⟨h', n'⟩ heq
-    have heq' : (h : G) * n = h' * n' := congrArg Subtype.val heq
-    have hmem : (h' : G)⁻¹ * h ∈ H ⊓ N := by
-      refine Subgroup.mem_inf.2 ⟨H.mul_mem (H.inv_mem h'.2) h.2, ?_⟩
-      have : (h' : G)⁻¹ * h = n' * (n : G)⁻¹ := by
-        rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, ← heq', mul_inv_cancel_right]
-      rw [this]
-      exact N.mul_mem n'.2 (N.inv_mem n.2)
-    rw [hd, Subgroup.mem_bot, inv_mul_eq_one] at hmem
-    have hh : h = h' := Subtype.ext hmem.symm
-    subst hh
-    have hn : (n : G) = n' := mul_left_cancel heq'
-    exact Prod.ext rfl (Subtype.ext hn)
-  · rintro ⟨z, hz⟩
-    rw [← SetLike.mem_coe, hset] at hz
-    obtain ⟨h, hh, n, hn, rfl⟩ := hz
-    exact ⟨(⟨h, hh⟩, ⟨n, hn⟩), rfl⟩
-
-theorem mem_normalizer_of_conj_mem' [Finite G] {N : Subgroup G} {a : G}
-    (h : ∀ n ∈ N, a * n * a⁻¹ ∈ N) : a ∈ Subgroup.normalizer (N : Set G) := by
-  let φ : N → N := fun n => ⟨a * n * a⁻¹, h n n.2⟩
-  have hφ : Function.Injective φ := by
-    intro m n hmn
-    have := congrArg Subtype.val hmn
-    simp only [φ, mul_left_inj, mul_right_inj] at this
-    exact Subtype.ext this
-  have hsurj := Finite.injective_iff_surjective.1 hφ
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · exact h y
-  · intro hy
-    obtain ⟨n, hn⟩ := hsurj ⟨a * y * a⁻¹, hy⟩
-    have := congrArg Subtype.val hn
-    simp only [φ, mul_left_inj, mul_right_inj] at this
-    rw [← this]
-    exact n.2
 
 theorem inf_eq_bot_of_not_mem [Finite G] {x : G} (hx : orderOf x = 13) {K : Subgroup G}
     (hxK : x ∉ K) : Subgroup.zpowers x ⊓ K = ⊥ := by
@@ -135,11 +92,11 @@ theorem census_generic (hG : (Nat.card G).factorization 13 = 3)
     orderOf_eq_prime hd13 fun h => hdc (h ▸ Subgroup.one_mem _)
   have hdN : Subgroup.zpowers d ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
     rw [Subgroup.zpowers_le]
-    refine mem_normalizer_of_conj_mem' fun n hn => ?_
+    refine mem_normalizer_of_forall fun n hn => ?_
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hn
     rw [← (hcd'.zpow_left k).eq, mul_inv_cancel_right]
     exact Subgroup.zpow_mem_zpowers c k
-  have hA := card_sup_of_le_normalizer hdN (inf_eq_bot_of_not_mem hdo hdc)
+  have hA := OddTranspositions.PartThree.Nine.card_sup_eq_mul hdN (inf_eq_bot_of_not_mem hdo hdc)
   rw [Nat.card_zpowers, Nat.card_zpowers, hdo, hco] at hA
   set A := Subgroup.zpowers d ⊔ Subgroup.zpowers c with hAdef
   have hAset := Subgroup.coe_mul_of_left_le_normalizer_right _ _ hdN
@@ -172,13 +129,13 @@ theorem census_generic (hG : (Nat.card G).factorization 13 = 3)
   have hgd := gd_conj hcg hcd hdg hc13
   have hgN : Subgroup.zpowers g ≤ Subgroup.normalizer (A : Set G) := by
     rw [Subgroup.zpowers_le]
-    refine mem_normalizer_of_conj_mem' fun a ha => ?_
+    refine mem_normalizer_of_forall fun a ha => ?_
     obtain ⟨i, j, rfl⟩ := hAform a ha
     have e1 : g * (d ^ i * c ^ j) * g⁻¹ = (g * d * g⁻¹) ^ i * (g * c * g⁻¹) ^ j := by
       rw [conj_zpow, conj_zpow]; group
     rw [e1, hgd, show g * c * g⁻¹ = c by rw [← hcg'.eq, mul_inv_cancel_right]]
     exact A.mul_mem (A.zpow_mem (A.mul_mem hdA (A.pow_mem hcA 9)) i) (A.zpow_mem hcA j)
-  have hS := card_sup_of_le_normalizer hgN (inf_eq_bot_of_not_mem hgo hgA)
+  have hS := OddTranspositions.PartThree.Nine.card_sup_eq_mul hgN (inf_eq_bot_of_not_mem hgo hgA)
   rw [Nat.card_zpowers, hgo, hA] at hS
   set S := Subgroup.zpowers g ⊔ A with hSdef
   have hSset := Subgroup.coe_mul_of_left_le_normalizer_right _ _ hgN

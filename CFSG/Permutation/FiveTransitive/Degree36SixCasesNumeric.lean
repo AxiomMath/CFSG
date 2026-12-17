@@ -18,8 +18,8 @@ theorem three_factorization (a b c : ℕ) :
   have h3 : (3 : ℕ)^b ≠ 0 := pow_ne_zero _ (by norm_num)
   have h5 : (5 : ℕ)^c ≠ 0 := pow_ne_zero _ (by norm_num)
   rw [Nat.factorization_mul (mul_ne_zero h2 h3) h5,Nat.factorization_mul h2 h3,
-    Finsupp.add_apply,Finsupp.add_apply,Nat.factorization_pow,Nat.factorization_pow,
-    Nat.factorization_pow,Finsupp.smul_apply,Finsupp.smul_apply,Finsupp.smul_apply]
+    add_apply,add_apply,Nat.factorization_pow,Nat.factorization_pow,
+    Nat.factorization_pow,smul_apply,smul_apply,smul_apply]
   norm_num [Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 2),
     Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 3 ∣ 5),
     (by norm_num : Nat.Prime 3).factorization]

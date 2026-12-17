@@ -78,7 +78,7 @@ theorem e6Cen_coroot_of_kerCount (x : Fin Tag.E6.rank → ZMod 3)
   obtain ⟨k, hk, hkx⟩ := e6CenOA_coroot_listed (x 0) (x 1) (x 2) (x 3) (x 4) (x 5)
     (by rw [← hx']; exact hx)
   have hlen : e6Certificate.roots.length = 72 := by decide
-  exact ⟨e6Certificate.root k, RootCertificate.isRoot_root e6Certificate_check k (hlen ▸ hk),
+  exact ⟨e6Certificate.root k, RootCertificate.isRoot_root CertificateChecks.Batch113.e6Certificate_check k (hlen ▸ hk),
     fun j => (congrFun hx' j).trans (hkx j)⟩
 
 end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three

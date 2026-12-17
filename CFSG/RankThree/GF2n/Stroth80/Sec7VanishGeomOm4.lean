@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec7VanishGeom
 public import CFSG.RankThree.GF2n.Stroth80.Sec7OmegaMinusFourTrans
 import CFSG.RankThree.GF2n.Stroth80.Sec7Unconditional
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -209,10 +210,10 @@ theorem omegaMinusFourGeom_holds : OmegaMinusFourGeomStatement := by
     (Subgroup.mem_normalizer_iff.mp (hc.Rt_normalizes_Vt ht hy) v).mp hv
   have hxV : ∀ v ∈ Vt M (LB M Q B) B Z t, x * v * x⁻¹ ∈ Vt M (LB M Q B) B Z t := fun v hv =>
     (Subgroup.mem_normalizer_iff.mp
-      (conjSubgroup_eq_self_iff.mp (endg_F0_Vt hc hxM hxt)) v).mp hv
+      (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (endg_F0_Vt hc hxM hxt)) v).mp hv
   have hxR : ∀ y ∈ Rt M (LB M Q B) t, x * y * x⁻¹ ∈ Rt M (LB M Q B) t := fun y hy =>
     (Subgroup.mem_normalizer_iff.mp
-      (conjSubgroup_eq_self_iff.mp (endg_F0_Rt hc hxM hxt)) y).mp hy
+      (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp (endg_F0_Rt hc hxM hxt)) y).mp hy
   have hRM : ∀ y ∈ Rt M (LB M Q B) t, y ∈ M := fun y hy => hc.Rt_le_M t hy
   have hVM : ∀ v ∈ Vt M (LB M Q B) B Z t, v ∈ Q := fun v hv => hVQ hv
   have hFFx : ∀ w, Fx (Fx w) = w := by
@@ -316,7 +317,7 @@ theorem omegaMinusFourGeom_holds : OmegaMinusFourGeomStatement := by
       have e : a = r₀ * (r₀⁻¹ * a * r₀) * r₀⁻¹ := by group
       rw [e]
       exact hVR r₀ hr₀ _ (hBV hb')
-    have hzV : z ∈ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt hz
+    have hzV : z ∈ Vt M (LB M Q B) B Z t := aux_Z_le_Vt hz
     have hsv : secVec ψ ⟨⁅x, (k : G)⁆, hcommV k⟩ = secVec ψ ⟨a, haV⟩ := by
       have e : (⟨⁅x, (k : G)⁆, hcommV k⟩ : ↥(Vt M (LB M Q B) B Z t)) = ⟨a, haV⟩ * ⟨z, hzV⟩ :=
         Subtype.ext haz.symm

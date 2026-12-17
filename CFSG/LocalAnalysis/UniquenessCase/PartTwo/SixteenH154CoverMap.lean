@@ -79,7 +79,7 @@ theorem s16h_pRank_cover_le_one_of_cyclic_sylow (D : Data G) {V₀ V : Subgroup 
           ↥(barSub V₀ V h.isElemAbelian K))
     exact e1.trans e2
   have hstep4 : CFSG.Open.pRank q (⊤ : Subgroup ↥(barSub V₀ V h.isElemAbelian K)) ≤ 1 :=
-    CFSG.QuasithinUnique.Id2519.pRank_le_one_of_sylow_cyclic hq hcyc
+    RankFourTheoremC.pRank_le_one_of_sylow_isCyclic hq hcyc
   calc CFSG.Open.pRank q K
       = CFSG.Open.pRank q (⊤ : Subgroup (Bar2 K)) :=
         (UC22.pRank_bar2_eq_of_odd hq hq2).symm

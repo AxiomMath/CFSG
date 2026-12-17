@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
 public import Mathlib.Tactic.LinearCombination
+import CFSG.Mathlib.Algebra.Module.Torsion.Field
 
 public section
 
@@ -24,18 +25,6 @@ structure QDRel (a b c d ζ : Module.End K V) : Prop where
   bc : b * c = c * b
   bd : b * d = d * b
   z_ne : ζ ≠ 1
-
-theorem indep_pair_aux {p q : V} (hp0 : p ≠ 0) (hq : ∀ ν : K, q ≠ ν • p) (x y : K)
-    (hxy : x • p + y • q = 0) : x = 0 ∧ y = 0 := by
-  by_cases hy : y = 0
-  · subst hy
-    rw [zero_smul, add_zero] at hxy
-    exact ⟨(smul_eq_zero.mp hxy).resolve_right hp0, rfl⟩
-  · exfalso
-    apply hq (-(y⁻¹ * x))
-    have h1 : y • q = -(x • p) := eq_neg_of_add_eq_zero_right hxy
-    calc q = y⁻¹ • (y • q) := by rw [smul_smul, inv_mul_cancel₀ hy, one_smul]
-      _ = (-(y⁻¹ * x)) • p := by rw [h1, smul_neg, smul_smul, neg_smul]
 
 namespace QDRel
 
@@ -157,7 +146,7 @@ theorem exists_u (h2 : (2 : K) ≠ 0) :
         rw [hap] at hxy
         rw [← hxy]
         module
-      obtain ⟨hx1, hx2⟩ := indep_pair_aux hp0 hind _ _ key
+      obtain ⟨hx1, hx2⟩ := spUFix_pair_independent hp0 hind _ _ key
       have hy : y = 0 := by
         have h3 : 2 * (y * l) = 0 := by linear_combination hx1 - hx2
         rcases mul_eq_zero.mp h3 with h6 | h6

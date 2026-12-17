@@ -15,8 +15,6 @@ namespace CertificateChecks.Sp8Fold
 open CFSG.Monster.B.TwoA.Sp8 CFSG.Monster.B CFSG.Monster.B.Rep4371 CFSG.Monster.B.TwoA.Census
   CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.Visible
 
-theorem zmod2_cases : ∀ x : ZMod 2, x = 0 ∨ x = 1 := by decide
-
 theorem liftP_comm : ∀ i j : Fin 8,
     Model.Pauli.mul (liftP i) (liftP j) = Model.Pauli.mul (liftP j) (liftP i) := by decide +kernel
 

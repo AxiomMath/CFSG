@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.ConditionalSquareRootColumns
 public import CFSG.CharacterTheory.Wreathed.SquareRootSmallCharacterRigidityConstituents
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
 
 public noncomputable section
 namespace CFSG.Wreathed.SquareRootSmallCharacterRigidity
@@ -88,7 +89,7 @@ theorem actual_root_three_nontrivial_principal_labels
       change (basis.representation (α i)).character ∈ BlocksBlockOf ideal G (1 : G → ℂ)
       rw [← hprincipal, ← CFSG.BlockBasics.coefficientBlock_image basis ideal principal]
       exact ⟨α i, hiI, rfl⟩
-    refine ⟨hiI, hip, CFSG.BlockBasics.basis_character_mem_irr basis _, hb, ?_, ?_, rfl⟩
+    refine ⟨hiI, hip, Semidihedral.Principal.GL2Columns.label_mem_blocksIrr basis _, hb, ?_, ?_, rfl⟩
     · intro heq
       exact hip (basis.distinct (heq.trans hprincipal.symm))
     · rcases hcunits (α i) hiI with h0 | h1 | hm1

@@ -1,7 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.SimsF5Defs
-public import Certificates.Certificate7600
+import Certificates.Kernel.SimsF5.Glue
+public import CFSG.Quasithin.Background.SimsF5LatInputs
 
 public section
 
@@ -80,37 +81,37 @@ theorem lat_ne_of_card_ne {H K : Subgroup GL6} (h : Nat.card H ≠ Nat.card K) :
   rintro rfl
   exact h rfl
 
-theorem card_latT : Nat.card latT = 128 := Certificates.certificate7600.1
+theorem card_latT : Nat.card latT = 128 := CertificateChecks.KernelSimsF5.facts.1
 
-theorem card_latA : Nat.card latA = 384 := Certificates.certificate7600.2.1
+theorem card_latA : Nat.card latA = 384 := CertificateChecks.KernelSimsF5.facts.2.1
 
-theorem card_latB : Nat.card latB = 384 := Certificates.certificate7600.2.2.1
+theorem card_latB : Nat.card latB = 384 := CertificateChecks.KernelSimsF5.facts.2.2.1
 
-theorem card_latM1 : Nat.card latM1 = 1152 := Certificates.certificate7600.2.2.2.1
+theorem card_latM1 : Nat.card latM1 = 1152 := CertificateChecks.KernelSimsF5.facts.2.2.2.1
 
-theorem card_latM2 : Nat.card latM2 = 1920 := Certificates.certificate7600.2.2.2.2.1
+theorem card_latM2 : Nat.card latM2 = 1920 := CertificateChecks.KernelSimsF5.facts.2.2.2.2.1
 
-theorem card_latM0 : Nat.card latM0 = 51840 := Certificates.certificate7600.2.2.2.2.2.1
+theorem card_latM0 : Nat.card latM0 = 51840 := CertificateChecks.KernelSimsF5.facts.2.2.2.2.2.1
 
 theorem lat_overgroups (Y : Subgroup GL6) (hTY : latT ≤ Y) (hYM : Y ≤ latM0) :
     Y = latT ∨ Y = latA ∨ Y = latB ∨ Y = latM1 ∨ Y = latM2 ∨ Y = latM0 :=
-  Certificates.certificate7600.2.2.2.2.2.2.1 Y hTY hYM
+  CertificateChecks.KernelSimsF5.facts.2.2.2.2.2.2.1 Y hTY hYM
 
 theorem latA_le_latM1 : latA ≤ latM1 :=
   lat_closure_tGens_cons_le latT_le_latM1
-    Certificates.certificate7600.2.2.2.2.2.2.2.1
+    CertificateChecks.KernelSimsF5.facts.2.2.2.2.2.2.2.1
 
 theorem latB_le_latM1 : latB ≤ latM1 :=
   lat_closure_tGens_cons_le latT_le_latM1
-    Certificates.certificate7600.2.2.2.2.2.2.2.2.1
+    CertificateChecks.KernelSimsF5.facts.2.2.2.2.2.2.2.2.1
 
 theorem latM1_le_latM0 : latM1 ≤ latM0 :=
   lat_closure_tGens_cons_le latT_le_latM0
-    Certificates.certificate7600.2.2.2.2.2.2.2.2.2.2.1
+    CertificateChecks.KernelSimsF5.facts.2.2.2.2.2.2.2.2.2.2.1
 
 theorem latM2_le_latM0 : latM2 ≤ latM0 :=
   lat_closure_tGens_cons_le latT_le_latM0
-    Certificates.certificate7600.2.2.2.2.2.2.2.2.2.2.2.1
+    CertificateChecks.KernelSimsF5.facts.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem latM1_ne_latM0 : latM1 ≠ latM0 :=
   lat_ne_of_card_ne (by rw [card_latM1, card_latM0]; norm_num)

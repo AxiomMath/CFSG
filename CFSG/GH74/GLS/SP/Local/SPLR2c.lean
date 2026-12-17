@@ -3,6 +3,13 @@ module
 public import CFSG.GH74.GLS.SP.Local.SPLR2Defs
 public import CFSG.GH74.GLS.SP.Local.SPLCoordStage
 public import CFSG.GH74.GLS.SP.Local.SPLM2b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -16,17 +23,13 @@ section R2C
 
 variable {G : Type} [Group G]
 
-theorem r2c_X₂_card (D : SPLNot3 G) (h3 : SPL3X D) : Nat.card ↥D.X₂ = D.q := by
-  show Nat.card ↥(conjBy D.t D.X₁) = D.q
-  rw [card_conjBy]; exact h3.X₁_card
-
 theorem r2c_X₃_card (D : SPLNot3 G) (h3 : SPL3X D) : Nat.card ↥D.X₃ = D.q := by
   show Nat.card ↥(conjBy D.a D.Y₁) = D.q
-  rw [card_conjBy]; exact h3.Y₁_card
+  rw [Stage4.Rest.card_conjBy']; exact h3.Y₁_card
 
 theorem r2c_X₄_card (D : SPLNot3 G) (h3 : SPL3X D) : Nat.card ↥D.X₄ = D.q := by
   show Nat.card ↥(conjBy D.w₁ D.X₃) = D.q
-  rw [card_conjBy]; exact r2c_X₃_card D h3
+  rw [Stage4.Rest.card_conjBy']; exact r2c_X₃_card D h3
 
 theorem r2c_X₂_eab (D : SPLNot3 G) (h3 : SPL3X D) : IsEAb D.p D.X₂ := isEAb_conjBy h3.X₁_eab D.t
 
@@ -66,16 +69,11 @@ theorem r2c_z_inv_X₄ [Finite G] (D : SPLNot3 G) (hs : SPLSetup D.toSPLNot0)
     _ = D.w₁⁻¹ * (D.w₁ * x⁻¹ * D.w₁⁻¹) * D.w₁ := by rw [h2]
     _ = x⁻¹ := by group
 
-theorem r2c_mem_C₂_iff (D : SPLNot3 G) {g : G} : g ∈ D.C₂ ↔ ∀ y ∈ D.X₂, y * g = g * y :=
-  Subgroup.mem_centralizer_iff
-
 theorem r2c_X₂_cen_C₂ (D : SPLNot3 G) : ∀ y ∈ D.X₂, ∀ g ∈ D.C₂, y * g = g * y :=
-  fun y hy _ hg => (r2c_mem_C₂_iff D).1 hg y hy
-
-theorem r2c_V₂_le_C₂ (D : SPLNot3 G) : D.V₂ ≤ D.C₂ := TwoThin.pPrimeCoreOf_le D.C₂
+  fun y hy _ hg => (R2AFacts.mem_C₂_iff D).1 hg y hy
 
 theorem r2c_X₂_cen_V₂ (D : SPLNot3 G) : ∀ y ∈ D.X₂, ∀ g ∈ D.V₂, y * g = g * y :=
-  fun y hy g hg => r2c_X₂_cen_C₂ D y hy g (r2c_V₂_le_C₂ D hg)
+  fun y hy g hg => r2c_X₂_cen_C₂ D y hy g (R2AFacts.V₂_le_C₂ D hg)
 
 theorem r2c_K₁_cen_X₂ (D : SPLNot3 G) (hRA : R2A D) :
     ∀ k ∈ D.K₁, ∀ y ∈ D.X₂, k * y = y * k :=
@@ -95,7 +93,7 @@ theorem r2c_V₂_inf_K₁ [Finite G] (D : SPLNot3 G) (hs : SPLSetup D.toSPLNot0)
       show ((g * n * g⁻¹ : ↥D.K₁) : G) ∈ D.V₂
       simpa using hRA.V₂_norm g (hRA.K₁_le_C₂ g.2) n hn⟩
   have hz := r2c_z_not_mem_V₂ D hs hRA
-  rcases CFSG.LieType.CurtisTits.le_center_or_eq_top_of_isQuasisimple hs.comps.quasi₁
+  rcases HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_normal_dichotomy hs.comps.quasi₁
       (D.V₂.subgroupOf D.K₁) with hle | htop
   · rw [eq_bot_iff]
     rintro x ⟨hxV, hxK⟩
@@ -110,7 +108,7 @@ theorem r2c_V₂_inf_K₁ [Finite G] (D : SPLNot3 G) (hs : SPLSetup D.toSPLNot0)
 
 theorem r2c_M₂_cen (D : SPLNot3 G) : ∀ g ∈ D.M₂, ∀ h ∈ D.C₂, g * h * g⁻¹ ∈ D.C₂ := by
   intro g hg h hh
-  rw [r2c_mem_C₂_iff] at hh ⊢
+  rw [R2AFacts.mem_C₂_iff] at hh ⊢
   intro y hy
   have hy' : g⁻¹ * y * g ∈ D.X₂ := by
     have := (mem_normalizer_iff.mp (D.M₂.inv_mem hg) y).mp hy
@@ -217,7 +215,7 @@ theorem r2c_X₄_le_normalizer (D : SPLNot3 G) (hRA : R2A D) (hRB : R2B D) :
 
 theorem r2c_card_X₂_sup_X₃ [Finite G] (D : SPLNot3 G) (hs : SPLSetup D.toSPLNot0) (h3 : SPL3X D)
     (hA : SPL3Aa D) (hRA : R2A D) (hRB : R2B D) : Nat.card ↥(D.X₂ ⊔ D.X₃) = D.q ^ 2 := by
-  have h := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer
+  have h := GroupTheory.card_sup_mul_card_inf_of_normalizes
     (r2c_X₃_le_normalizer D hRA hRB)
   rw [r2c_X₂_inf_X₃ D hs h3 hA, Subgroup.card_bot, r2c_X₂_card D h3, r2c_X₃_card D h3,
     mul_one] at h
@@ -226,12 +224,12 @@ theorem r2c_card_X₂_sup_X₃ [Finite G] (D : SPLNot3 G) (hs : SPLSetup D.toSPL
 theorem r2c_card_R₂ [Finite G] (D : SPLNot3 G) (hs : SPLSetup D.toSPLNot0)
     (h1 : SPL2Set D.toSPLNot1) (h3 : SPL3X D) (hA : SPL3Aa D) (hRA : R2A D) (hRB : R2B D)
     (hD1 : ∀ x ∈ D.X, ∀ y ∈ D.X₃, x * y = y * x) : Nat.card ↥D.R₂ = D.q ^ 3 := by
-  have h := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer
+  have h := GroupTheory.card_sup_mul_card_inf_of_normalizes
     (r2c_X₄_le_normalizer D hRA hRB)
   have hinf : (D.X₂ ⊔ D.X₃) ⊓ D.X₄ = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hx23, hx4⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun a ha b hb => r2c_X₂_cen_V₂ D a ha b (hRB.X₃_le_V₂ hb)) hx23
     have hb1 : b * (a * b)⁻¹ ∈ D.X₂ := by
       have e : b * (a * b)⁻¹ = a⁻¹ := by group
@@ -287,18 +285,18 @@ theorem r2c_card_V₂_le [Finite G] (D : SPLNot3 G) (hs : SPLSetup D.toSPLNot0)
   have hinf1 : D.V₂ ⊓ D.X₁ = ⊥ := by
     rw [eq_bot_iff]
     exact (inf_le_inf_left D.V₂ h3.X₁_le).trans (r2c_V₂_inf_K₁ D hs hRA).le
-  have hc1 := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer hX₁V
+  have hc1 := GroupTheory.card_sup_mul_card_inf_of_normalizes hX₁V
   rw [hinf1, Subgroup.card_bot, mul_one, h3.X₁_card] at hc1
   have hFQ₁ : Normalizes D.F (D.V₂ ⊔ D.X₁) := normalizes_sup (r2c_F_V₂ D hs h3) h3.F_X₁
   have hP₀N : P₀ ≤ normalizer ((D.V₂ ⊔ D.X₁ : Subgroup G) : Set G) := fun g hg =>
     le_normalizer_of_normalizes hFQ₁ (hP₀F hg)
   have hQ₁C : D.V₂ ⊔ D.X₁ ≤ D.C₂ :=
-    sup_le (r2c_V₂_le_C₂ D) (h3.X₁_le.trans hRA.K₁_le_C₂)
+    sup_le (R2AFacts.V₂_le_C₂ D) (h3.X₁_le.trans hRA.K₁_le_C₂)
   have hinf2 : (D.V₂ ⊔ D.X₁) ⊓ P₀ = ⊥ := by
     rw [eq_bot_iff]
     have : (D.V₂ ⊔ D.X₁) ⊓ P₀ ≤ D.F ⊓ D.C₂ := fun x hx => ⟨hP₀F hx.2, hQ₁C hx.1⟩
     exact this.trans (r2c_F_inf_C₂ D hs h1 h3 hCX).le
-  have hc2 := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer hP₀N
+  have hc2 := GroupTheory.card_sup_mul_card_inf_of_normalizes hP₀N
   rw [hinf2, Subgroup.card_bot, mul_one, hc1, hP₀card] at hc2
   obtain ⟨a, ha⟩ := hRB.V₂_pgroup.exists_card_eq
   have hQp : IsPGroup D.p ↥(D.V₂ ⊔ D.X₁ ⊔ P₀) := by
@@ -425,11 +423,6 @@ theorem r2c_exists_sq_root {x : G} (hx : Odd (orderOf x)) : ∃ m : ℕ, x = x ^
   have : (m + 1) + (m + 1) = orderOf x + 1 := by omega
   rw [this, pow_succ, pow_orderOf_eq_one, one_mul]
 
-theorem r2c_orderOf_conj (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  have := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
-  rw [← this]
-  rfl
-
 theorem r2c_nonabelian [Finite G] (D : SPLNot3 G) (hs : SPLSetup D.toSPLNot0) (h3 : SPL3X D)
     (hA : SPL3Aa D) (hRA : R2A D) (hRB : R2B D) (hD2 : L34Concl D)
     (hVcard : Nat.card ↥D.V₂ = D.q ^ 3) : ∃ u ∈ D.V₂, ∃ v ∈ D.V₂, u * v ≠ v * u := by
@@ -451,7 +444,7 @@ theorem r2c_nonabelian [Finite G] (D : SPLNot3 G) (hs : SPLSetup D.toSPLNot0) (h
       calc y * (D.a * v * D.a⁻¹) = D.a * ((D.a⁻¹ * y * D.a) * v) * D.a⁻¹ := by group
         _ = D.a * (v * (D.a⁻¹ * y * D.a)) * D.a⁻¹ := by rw [← hc]
         _ = (D.a * v * D.a⁻¹) * y := by group
-    have hu2 : Odd (orderOf (D.a * v * D.a⁻¹)) := by rw [r2c_orderOf_conj]; exact hvodd
+    have hu2 : Odd (orderOf (D.a * v * D.a⁻¹)) := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hvodd
     have hu3 : D.a * v * D.a⁻¹ ∈ V := r2c_odd_mem_of_normal_two_index hVN hVC hVk hu1 hu2
     have hcomm : ⁅D.a * v * D.a⁻¹, D.z * D.t⁆ ∈ D.Y₁ := by
       rw [← hVcomm]
@@ -525,31 +518,6 @@ theorem r2c_R₂_comm [Finite G] (D : SPLNot3 G) (hs : SPLSetup D.toSPLNot0)
     rw [hbot, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h5
     exact h5
   · exact heq
-
-theorem r2c_sl2_trans {F : Type} [Field F] {a₀ a₁ : Fin 2 → F} (h₀ : a₀ ≠ 0) (h₁ : a₁ ≠ 0) :
-    ∃ M : Matrix.SpecialLinearGroup (Fin 2) F,
-      (M : Matrix (Fin 2) (Fin 2) F).mulVec a₀ = a₁ := by
-  have key : ∀ v : Fin 2 → F, v ≠ 0 →
-      ∃ M : Matrix.SpecialLinearGroup (Fin 2) F,
-        (M : Matrix (Fin 2) (Fin 2) F).mulVec (Pi.single 0 1) = v := by
-    intro v hv
-    by_cases h0 : v 0 = 0
-    · have h1 : v 1 ≠ 0 := by
-        intro h; apply hv; ext i; fin_cases i <;> simp [h0, h]
-      refine ⟨⟨!![0, -(v 1)⁻¹; v 1, 0], ?_⟩, ?_⟩
-      · rw [Matrix.det_fin_two_of]; field_simp; ring
-      · ext i; fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, h0]
-    · refine ⟨⟨!![v 0, 0; v 1, (v 0)⁻¹], ?_⟩, ?_⟩
-      · rw [Matrix.det_fin_two_of]; field_simp; ring
-      · ext i; fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-  obtain ⟨M₀, hM₀⟩ := key a₀ h₀
-  obtain ⟨M₁, hM₁⟩ := key a₁ h₁
-  refine ⟨M₁ * M₀⁻¹, ?_⟩
-  have e1 : ((M₀⁻¹ : Matrix.SpecialLinearGroup (Fin 2) F) : Matrix (Fin 2) (Fin 2) F).mulVec a₀ =
-      Pi.single 0 1 := by
-    rw [← hM₀, Matrix.mulVec_mulVec, ← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel,
-      Matrix.SpecialLinearGroup.coe_one, Matrix.one_mulVec]
-  rw [Matrix.SpecialLinearGroup.coe_mul, ← Matrix.mulVec_mulVec, e1, hM₁]
 
 theorem r2c_commutator_le (D : SPLNot3 G) (hRA : R2A D) :
     commutator ↥D.V₂ ≤ D.X₂.subgroupOf D.V₂ := by
@@ -679,7 +647,7 @@ theorem r2c_trans [Finite G] (hNM : NatModStmt) (D : SPLNot3 G) (hs : SPLSetup D
     apply τ.injective
     rw [map_one]
     exact toAdd_eq_zero.mp h
-  obtain ⟨M, hM⟩ := r2c_sl2_trans hτc hτu
+  obtain ⟨M, hM⟩ := exists_sl2_mulVec_eq hτc hτu
   refine ⟨((ε.symm M : ↥D.K₁) : G), (ε.symm M).2, ?_⟩
   have e := hτ (ε.symm M) (π ⟨c, hc⟩)
   rw [MulEquiv.apply_symm_apply, hM] at e

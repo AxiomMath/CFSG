@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.Hall196Main
 public import CFSG.ClassicalInvolution.AschTight.Hall196Wr
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -21,9 +22,9 @@ theorem isSylow2In_sup_of_normalizes {W Y P : Subgroup G} (hP : IsSylow2In P Y)
     IsPGroup.to_sup_of_normal_left' hP.2.1 hW2 hWP, fun T hT hT2 hle => ?_⟩
   have hTY : T ≤ Subgroup.normalizer (Y : Set G) :=
     hT.trans (sup_le hWY Subgroup.le_normalizer)
-  have h1 := card_sup_mul_card_inf' (A := Y) (C := T) hTY
-  have h2 := card_sup_mul_card_inf' (A := Y) (C := W) hWY
-  have h3 := card_sup_mul_card_inf' (A := P) (C := W) hWP
+  have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes (A := Y) (B := T) hTY
+  have h2 := GroupTheory.card_sup_mul_card_inf_of_normalizes (A := Y) (B := W) hWY
+  have h3 := GroupTheory.card_sup_mul_card_inf_of_normalizes (A := P) (B := W) hWP
   have h4 : Nat.card ↥(Y ⊔ T) ≤ Nat.card ↥(Y ⊔ W) :=
     Subgroup.card_le_of_le (sup_le le_sup_left (sup_comm W Y ▸ hT))
   have h5 : Nat.card ↥(Y ⊓ T) ≤ Nat.card P :=
@@ -166,7 +167,7 @@ theorem c19_6_cases_aux [IsSimpleGroup G] (hstar : C19_11aTmp p f)
         exact W.mul_mem (W.mul_mem (W.inv_mem hc.1) (hDT.leW hv)) hc.1
       rwa [key v hv'] at hv
   have hWcard : Nat.card W = Nat.card V * Nat.card ↥(W ⊓ sec19Y K z) := by
-    have h := card_sup_mul_card_inf' hCV
+    have h := GroupTheory.card_sup_mul_card_inf_of_normalizes hCV
     have hbot : V ⊓ (W ⊓ sec19Y K z) = ⊥ :=
       eq_bot_iff.mpr ((inf_le_inf_left V inf_le_right).trans ef.disj.le)
     rw [← ef.sup_eq, hbot, Subgroup.card_bot, mul_one] at h
@@ -175,7 +176,7 @@ theorem c19_6_cases_aux [IsSimpleGroup G] (hstar : C19_11aTmp p f)
     ext x
     exact ⟨fun h => ⟨h.2, h.1.2⟩, fun h => ⟨⟨hd.hWS h.1, h.2⟩, h.1⟩⟩
   have hTcard : Nat.card ↥((S : Subgroup G) ⊓ sec19Y K z ⊔ W) = 2 * orderOf (v₀ : G) ^ 2 := by
-    have h := card_sup_mul_card_inf' hWP
+    have h := GroupTheory.card_sup_mul_card_inf_of_normalizes hWP
     rw [hPW, hcardP, hWcard, ef.card] at h
     have hpos : 0 < Nat.card V := Nat.card_pos
     rw [hvo, _root_.sq]

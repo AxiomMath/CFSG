@@ -10,21 +10,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor
 
 open CFSG.Open Subgroup CFSG.AGLEmbeddingD2 CFSG.ComponentClassification.OuterAutomorphisms
 
-theorem zin_eq_inf_centralizer {K : Type} [Group K] (S : Subgroup K) :
-    Zin S = S ⊓ centralizer (S : Set K) := by
-  ext x
-  constructor
-  · rintro ⟨⟨y, hy⟩, hyc, rfl⟩
-    refine Subgroup.mem_inf.2 ⟨hy, Subgroup.mem_centralizer_iff.2 ?_⟩
-    intro h hh
-    have := Subgroup.mem_center_iff.mp hyc ⟨h, hh⟩
-    exact congrArg Subtype.val this
-  · intro hx
-    obtain ⟨hxS, hxc⟩ := Subgroup.mem_inf.1 hx
-    refine Subgroup.mem_map.2 ⟨⟨x, hxS⟩, ?_, rfl⟩
-    refine Subgroup.mem_center_iff.2 fun g => ?_
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.1 hxc g g.2)
-
 theorem heis_local {i : TauCeti.CFSGIndex} {p : ℕ} (H : D2HeisLocalAt i fun q => q = p)
     {K : Type} [Group K] [Finite K] (hK : Nonempty (K ≃* i.Group)) (hcen : Subgroup.center K = ⊥)
     (S : Sylow p K) :
@@ -88,7 +73,7 @@ theorem extra_of_d2Heis {i : TauCeti.CFSGIndex} {p : ℕ} (hp : p.Prime)
   · intro K _ _ hK S A hZA hAS hNA
     obtain ⟨hKe, hcen⟩ := hT K hK
     obtain ⟨-, hcard, -, hZ, -, -, t, htN, m, hm, hline⟩ := heis_local H hKe hcen S
-    rw [zin_eq_inf_centralizer] at hZA ⊢
+    rw [spt_zin_eq] at hZA ⊢
     by_contra hne
     rw [not_or] at hne
     obtain ⟨hAZ, hAS'⟩ := hne

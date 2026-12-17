@@ -23,6 +23,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.S4S.KData
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Proof
 public import CFSG.Milestones.CL_LIT_Gorenstein_Walter_L_balance
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -33,35 +34,6 @@ open CFSG.LocalAnalysis.GLTheoremA.S10
 open CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived inner)
 open CFSG.ComponentClassification.PerfectAutomorphisms (centerQuotientHom)
 open CFSG.GroupActions (subgroupStabAut subgroupStabRestrict)
-
-private theorem tag_ne_twF4der_of_markTag' {lab : LargeEvenLabel} {t : StatedLieTag}
-    (htag : markTag lab = t) (htits : t ≠ .Tits) : lab.tag ≠ .twF4der := by
-  obtain ⟨tag, r, m⟩ := lab
-  rintro rfl
-  exact htits (by rw [← htag]; rfl)
-
-private theorem not_derivedLab_of_markChar' {lab : LargeEvenLabel} (hc : markChar lab = 2)
-    (htits : lab.tag ≠ .twF4der) : ¬ MI.DerivedLab lab := by
-  obtain ⟨tag, r, m⟩ := lab
-  rintro (h | h)
-  · have h' : tag = .G2der := h
-    rw [h'] at hc
-    simp [markChar] at hc
-  · exact htits h
-
-theorem congr_conj' {S T : Type*} [Group S] [Group T] (e : S ≃* T) (s : S) :
-    MulAut.congr e (MulAut.conj s) = MulAut.conj (e s) := by
-  ext t
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
-theorem indAut_zpow {Γ : Type} [Group Γ] {p : ℕ} {J : Subgroup Γ} {a : Γ}
-    (haJ : a ∈ Subgroup.normalizer (J : Set Γ)) (k : ℤ)
-    (hk : a ^ k ∈ Subgroup.normalizer (J : Set Γ)) :
-    MI.indAut p J (a ^ k) hk = (MI.indAut p J a haJ) ^ k := by
-  unfold MI.indAut
-  rw [← map_zpow]
-  congr 1
-  exact Subtype.ext (by simp [zpow_neg])
 
 section Inner
 
@@ -81,8 +53,8 @@ theorem innDiagOn_of_lieModel_of_inner
   obtain ⟨-, -, -, -, -, -, -, hP⟩ :=
     CFSG.StandardType.Canonical.largeEvenRawDatum_exists hraw
   obtain ⟨htag, -, hchar, -⟩ := hP
-  have htitsLab : lab.tag ≠ .twF4der := tag_ne_twF4der_of_markTag' htag htits
-  have hnd : ¬ MI.DerivedLab lab := not_derivedLab_of_markChar' hchar htitsLab
+  have htitsLab : lab.tag ≠ .twF4der := tag_ne_twF4der_of_markTag htag htits
+  have hnd : ¬ MI.DerivedLab lab := not_derivedLab_of_markChar hchar htitsLab
   have hsub : MI.CAll lab (LargeEvenSimpleGuard GGRawInnSubgroup) :=
     (MI.canonAll_iff_legacyAll hlab hnd _).2 (largeEvenLabelAll_innSubgroup hlab)
   obtain ⟨r, hr⟩ := hmem
@@ -98,7 +70,7 @@ theorem innDiagOn_of_lieModel_of_inner
     refine ⟨MulAut.congr θ (MI.indAut p J a' ha'N), ?_,
       (MI.induces_indRel_iff ha'N θ).2 rfl⟩
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha'
-    rw [indAut_zpow haJ k ha'N, ← hr, ← map_zpow, congr_conj']
+    rw [indAut_zpow haJ k ha'N, ← hr, ← map_zpow, congr_conj_eq]
     exact hinn _
   exact ⟨hX, lab, hlab, hraw'⟩
 
@@ -202,7 +174,7 @@ theorem innDiagOn_map_conj_of_action {M : Type} [Group M] [Finite M]
     with hc1def
   have hJq : CFSG.IsQuasisimple ↥J :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).1
-      (CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv (e.symm.trans eJ)
+      (RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (e.symm.trans eJ)
         ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).2 hQS))
   have h3R : 3 ∣ Nat.card (↥R ⧸ Subgroup.center ↥R) :=
     CFSG.LocalAnalysis.EvenBN.GMSK.three_dvd_card_of_lieModel hLM.admissible hLM hsz
@@ -262,7 +234,7 @@ theorem innDiagOn_map_conj_of_action {M : Type} [Group M] [Finite M]
       obtain ⟨r, hr⟩ := inv_mem hinn
       refine ⟨ψ.symm r, ?_⟩
       apply (MulAut.congr ψ).injective
-      rw [congr_conj', MulEquiv.apply_symm_apply, hkey, hr]
+      rw [congr_conj_eq, MulEquiv.apply_symm_apply, hkey, hr]
     exact innDiagOn_of_lieModel_of_inner haJ hq hLMJ htits hmemJ
 
 end Transport

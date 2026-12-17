@@ -50,7 +50,7 @@ theorem false_of_rankOne_of_surjective {p : ℕ} {Rb : Sylow p X} {X₀ : Subgro
   have hKcat : IsCatalogGroup K :=
     IsCatalogGroup.of_mulEquiv e (hX.isCatalogGroup_center_quotient hK)
   obtain ⟨T, hT⟩ := Walter.exists_sylow_map_eq_inf_of_isSubnormal Rb
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hK.2.1
+    (IsSubnormal.mathlib hK.2.1
       Subgroup.IsSubnormal.top)
   have hp35 : p = 3 ∨ p = 5 := by
     obtain ⟨d, hd | hd, -⟩ := hiso
@@ -89,7 +89,7 @@ theorem false_of_center_shape {Rb : Sylow 3 X} {X₀ : Subgroup X}
     rw [this, orderOf_one] at hzp
     omega
   obtain ⟨T₀, hT₀⟩ := Walter.exists_sylow_map_eq_inf_of_isSubnormal Rb
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hK.2.1
+    (IsSubnormal.mathlib hK.2.1
       Subgroup.IsSubnormal.top)
   have hm3 : Open.pRank 3 (⊤ : Subgroup K) ≤ 3 := by
     have e1 := (CFSG.SectionRank.pRank_sylow T₀).1

@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.LocalQTChainGSound
 public import CFSG.Certificates.Kernel.LocalQTBfsMSound
 import all CFSG.Certificates.Kernel.LocalQTBfsKSound
 import all CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListPermEnc
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -60,7 +61,7 @@ theorem ok_addM_of {C : List Lvl} {F : ℕ} {S : SetM × List ℕ} {y : ℕ} (hS
   rw [addM_eq]
   split_ifs
   · exact hS
-  · exact P.andB_iff.2 ⟨hS, P.blt_iff.2 hy⟩
+  · exact P.andB_iff.2 ⟨hS, blt_eq_true.2 hy⟩
 
 theorem front_addM {C : List Lvl} {F : ℕ} {S : SetM × List ℕ} {y x : ℕ}
     (hx : x ∈ (addM n C F S y).2) : x ∈ S.2 ∨ x = y := by

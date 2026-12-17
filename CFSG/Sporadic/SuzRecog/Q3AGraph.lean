@@ -2,7 +2,7 @@ module
 
 public import CFSG.Sporadic.SuzRecog.Q3AGraphBase
 
-public import Certificates.Certificate15088
+import Certificates.Kernel.Sporadic.Q3A.Main
 
 public noncomputable section
 
@@ -15,7 +15,7 @@ section Check
 
 theorem q3a_parts : vertOK = true ∧ forestOK = true ∧ nbrOrbOK = true ∧ distOK = true ∧
     spanOK = true ∧ q2OK = true ∧ layer3OK = true := by
-  have h : q3aOK = true := Certificates.certificate15088
+  have h : q3aOK = true := CertificateChecks.KernelSpor.Q3AG.q3aOK_true
   simpa only [q3aOK, Bool.and_eq_true, and_assoc] using h
 
 theorem distOK_true : distOK = true := q3a_parts.2.2.2.1
@@ -121,7 +121,7 @@ theorem rep_bAi {s : ℕ} (hs : s < 2) : Rep 1782 (bAi s) (bP s)⁻¹ :=
 theorem rep_cArrInv (i : ℕ) : Rep 1782 (cArrInv i) (cPerm i)⁻¹ := by
   induction i using Nat.strong_induction_on with
   | _ i ih =>
-    rw [cArrInv_eq, cPerm_eq]
+    rw [CertificateChecks.KernelSpor.Q3AG.cArrInv_eq, cPerm_eq]
     split_ifs with h
     · rw [_root_.mul_inv_rev]
       exact rep_compA (ih _ h.2) (rep_bAi (tlab_lt h.1 h.2))

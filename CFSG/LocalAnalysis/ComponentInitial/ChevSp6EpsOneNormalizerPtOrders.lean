@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneNormalizerPtBasic
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneNormalizerLagAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -37,41 +40,14 @@ section Generic
 
 variable {X : Type*} [Group X]
 
-theorem conj_mem_sup {P Q : Subgroup X} {m : X} (hP : ∀ x ∈ P, m * x * m⁻¹ ∈ P)
-    (hQ : ∀ y ∈ Q, m * y * m⁻¹ ∈ Q) {w : X} (hw : w ∈ P ⊔ Q) : m * w * m⁻¹ ∈ P ⊔ Q := by
-  have hle : (P ⊔ Q).map (MulAut.conj m).toMonoidHom ≤ P ⊔ Q := by
-    rw [Subgroup.map_sup]
-    refine sup_le_sup ?_ ?_
-    · rintro _ ⟨x, hx, rfl⟩
-      exact hP x hx
-    · rintro _ ⟨y, hy, rfl⟩
-      exact hQ y hy
-  exact hle ⟨w, hw, rfl⟩
-
-theorem zpowers_inf_eq_bot_of_not_mem {t : X} (ht : orderOf t = 2) {P : Subgroup X}
-    (htP : t ∉ P) : zpowers t ⊓ P = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨hxt, hxP⟩ := mem_inf.1 hx
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hxt
-  have hk : t ^ k = t ^ (k % 2) := by
-    rw [← zpow_mod_orderOf t k, ht]
-    norm_num
-  rw [hk] at hxP ⊢
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · rw [h0, zpow_zero]
-    exact one_mem _
-  · rw [h1, zpow_one] at hxP
-    exact absurd hxP htP
-
 theorem card_zpowers_sup_of_not_mem [Finite X] {t : X} (ht : orderOf t = 2) {P : Subgroup X}
     (htP : t ∉ P) (hn : ∀ x ∈ P, t * x * t⁻¹ ∈ P) :
     Nat.card (zpowers t ⊔ P : Subgroup X) = 2 * Nat.card P := by
   have hle : zpowers t ≤ normalizer (P : Set X) := by
     rw [zpowers_le]
-    exact mem_normalizer_of_conj_mem hn
-  have h1 := natCard_sup_mul_inf hle
-  rw [zpowers_inf_eq_bot_of_not_mem ht htP, Subgroup.card_bot, mul_one, Nat.card_zpowers,
+    exact mem_normalizer_of_forall hn
+  have h1 := card_sup_mul_card_inf_of_normalizes hle
+  rw [ComponentClassification.LiteratureLocal.zpowers_inf_eq_bot_of_not_mem ht htP, Subgroup.card_bot, mul_one, Nat.card_zpowers,
     ht] at h1
   exact h1
 
@@ -83,23 +59,23 @@ variable (h : PtBase he hb φ hzC hz D₂ C₂ E₂ ν₂ σ D₁ C₁ F₁ ν�
 include h
 
 omit h in
-theorem z_mem_ptSub : z ∈ ℬ₁ := mem_sup_right (mem_zpowers z)
+theorem z_mem_ptSub : z ∈ ℬ₁ := Subgroup.mem_sup_right (mem_zpowers z)
 
 omit h in
 theorem z_mem_N₁ : z ∈ 𝒩₁ := le_normalizer z_mem_ptSub
 
 omit h in
-theorem z_mem_N₂ : z ∈ 𝒩₂ := le_normalizer (mem_sup_right (mem_zpowers z))
+theorem z_mem_N₂ : z ∈ 𝒩₂ := le_normalizer (Subgroup.mem_sup_right (mem_zpowers z))
 
 theorem PtBase.zD₁ : z ∈ D₁ := by
   rw [← h.hC₁z]
-  exact mem_sup_left (mem_zpowers z)
+  exact Subgroup.mem_sup_left (mem_zpowers z)
 
 theorem PtBase.A₁C₁ : 𝒜₁ ≤ C₁ := ptA_le_of_inf_eq hb φ h.hC₁B
 
 theorem PtBase.A₁D₁ : 𝒜₁ ≤ D₁ := h.A₁C₁.trans h.hC₁D
 
-theorem PtBase.A₂D₂ : 𝒜₂ ≤ D₂ := fun _ ha => h.hRD₂ (mem_sup_left ha)
+theorem PtBase.A₂D₂ : 𝒜₂ ≤ D₂ := fun _ ha => h.hRD₂ (Subgroup.mem_sup_left ha)
 
 theorem PtBase.K₀_eq : C₁ ⊓ C₂ = C₁ ⊓ D₂ := h.hC₁C₂
 
@@ -108,12 +84,12 @@ theorem PtBase.K₀D₁ : C₁ ⊓ C₂ ≤ D₁ := inf_le_left.trans h.hC₁D
 theorem PtBase.K₀D₂ : C₁ ⊓ C₂ ≤ D₂ := inf_le_right.trans h.C₂D₂
 
 theorem PtBase.A₂N₁ : 𝒜₂ ≤ 𝒩₁ := fun _ ha =>
-  radSub_le_normalizer_ptSub he hb h.hnd φ hzC (mem_sup_left ha)
+  radSub_le_normalizer_ptSub he hb h.hnd φ hzC (Subgroup.mem_sup_left ha)
 
 omit h in
 theorem A₁_le_N₂ (he' : IsSymplecticBasis b e) (hzC' : z ∈ centralizer (L : Set G))
     (hz' : orderOf z = 2) : 𝒜₁ ≤ 𝒩₂ := fun _ ha =>
-  ptSub_le_normalizer_radSub he' hb φ hzC' hz' (mem_sup_left ha)
+  ptSub_le_normalizer_radSub he' hb φ hzC' hz' (Subgroup.mem_sup_left ha)
 
 theorem PtBase.z_not_mem_C₁ : z ∉ C₁ := fun hzC₁ => by
   have h1 : z ∈ C₁ ⊓ ℬ₁ := mem_inf.2 ⟨hzC₁, z_mem_ptSub⟩
@@ -200,10 +176,10 @@ theorem PtBase.P₂N₁ : 𝒜₂ ⊔ (C₁ ⊓ C₂) ≤ 𝒩₁ := sup_le h.A�
 
 theorem PtBase.le_normalizer_A₁ [Finite G] {X : Subgroup G} (hX : X ≤ 𝒩₁) :
     X ≤ normalizer (𝒜₁ : Set G) := fun x hx =>
-  mem_normalizer_of_conj_mem fun a ha => h.hA₁n x (hX hx) a ha
+  mem_normalizer_of_forall fun a ha => h.hA₁n x (hX hx) a ha
 
 theorem PtBase.card_P₁ [Finite G] : Nat.card (𝒜₁ ⊔ (C₁ ⊓ C₂) : Subgroup G) = 2 ^ 8 := by
-  have h1 := natCard_sup_mul_inf (h.le_normalizer_A₁ (h.K₀D₁.trans h.hD₁N))
+  have h1 := card_sup_mul_card_inf_of_normalizes (h.le_normalizer_A₁ (h.K₀D₁.trans h.hD₁N))
   rw [sup_comm (C₁ ⊓ C₂) 𝒜₁, inf_comm (C₁ ⊓ C₂) 𝒜₁, h.A₁_inf_K₀, card_ptA_inf_radA he hb φ,
     h.card_K₀, h.card_A₁] at h1
   omega
@@ -211,7 +187,7 @@ theorem PtBase.card_P₁ [Finite G] : Nat.card (𝒜₁ ⊔ (C₁ ⊓ C₂) : Su
 theorem PtBase.card_A [Finite G] :
     Nat.card ((𝒜₁ ⊔ (C₁ ⊓ C₂)) ⊔ (𝒜₂ ⊔ (C₁ ⊓ C₂)) : Subgroup G) = 2 ^ 11 := by
   rw [A_eq]
-  have h1 := natCard_sup_mul_inf (h.le_normalizer_A₁ h.P₂N₁)
+  have h1 := card_sup_mul_card_inf_of_normalizes (h.le_normalizer_A₁ h.P₂N₁)
   rw [sup_comm (𝒜₂ ⊔ (C₁ ⊓ C₂)) 𝒜₁, inf_comm (𝒜₂ ⊔ (C₁ ⊓ C₂)) 𝒜₁, h.A₁_inf_P₂,
     card_ptA_inf_radA he hb φ, h.card_A₁] at h1
   have hP : Nat.card (𝒜₂ ⊔ (C₁ ⊓ C₂) : Subgroup G) = 512 := by
@@ -244,7 +220,7 @@ theorem PtBase.conj_B_mem [Finite G] {m : G} (hm₁ : m ∈ 𝒩₁) (hm₂ : m 
   have hA₁B : 𝒜₁ ≤ B := le_sup_left.trans (le_sup_left.trans le_sup_right)
   have hA₂B : 𝒜₂ ≤ B := le_sup_left.trans (le_sup_right.trans le_sup_right)
   have hK₀B : C₁ ⊓ C₂ ≤ B := le_sup_right.trans (le_sup_left.trans le_sup_right)
-  have hzB : z ∈ B := mem_sup_left (mem_zpowers z)
+  have hzB : z ∈ B := Subgroup.mem_sup_left (mem_zpowers z)
   have hle : B.map (MulAut.conj m).toMonoidHom ≤ B := by
     rw [hB, Subgroup.map_sup, Subgroup.map_sup, Subgroup.map_sup, Subgroup.map_sup]
     refine sup_le ?_ (sup_le (sup_le ?_ ?_) (sup_le ?_ ?_))
@@ -263,8 +239,8 @@ theorem PtBase.conj_B_mem [Finite G] {m : G} (hm₁ : m ∈ 𝒩₁) (hm₂ : m 
   exact hle ⟨x, hx, rfl⟩
 
 theorem PtBase.B_le : zpowers z ⊔ ((𝒜₁ ⊔ (C₁ ⊓ C₂)) ⊔ (𝒜₂ ⊔ (C₁ ⊓ C₂))) ≤ 𝒩₁ ⊓ 𝒩₂ := by
-  have hA₁N₁ : 𝒜₁ ≤ 𝒩₁ := fun a ha => le_normalizer (mem_sup_left ha)
-  have hA₂N₂ : 𝒜₂ ≤ 𝒩₂ := fun a ha => le_normalizer (mem_sup_left ha)
+  have hA₁N₁ : 𝒜₁ ≤ 𝒩₁ := fun a ha => le_normalizer (Subgroup.mem_sup_left ha)
+  have hA₂N₂ : 𝒜₂ ≤ 𝒩₂ := fun a ha => le_normalizer (Subgroup.mem_sup_left ha)
   refine le_inf ?_ ?_
   · exact sup_le (zpowers_le.2 z_mem_N₁) (sup_le (sup_le hA₁N₁ (h.K₀D₁.trans h.hD₁N)) h.P₂N₁)
   · exact sup_le (zpowers_le.2 z_mem_N₂) (sup_le (sup_le (A₁_le_N₂ he hzC hz)
@@ -275,19 +251,19 @@ theorem PtBase.card_B [Finite G] :
   set A := (𝒜₁ ⊔ (C₁ ⊓ C₂)) ⊔ (𝒜₂ ⊔ (C₁ ⊓ C₂)) with hA
   have hzA : zpowers z ≤ normalizer (A : Set G) := by
     rw [zpowers_le]
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
-    have h1 := h.conj_B_mem z_mem_N₁ z_mem_N₂ (mem_sup_right hx : x ∈ zpowers z ⊔ A)
+    refine mem_normalizer_of_forall fun x hx => ?_
+    have h1 := h.conj_B_mem z_mem_N₁ z_mem_N₂ (Subgroup.mem_sup_right hx : x ∈ zpowers z ⊔ A)
     have hle : A.map (MulAut.conj z).toMonoidHom ≤ A := by
       rw [hA, Subgroup.map_sup, Subgroup.map_sup, Subgroup.map_sup]
       refine sup_le (sup_le ?_ ?_) (sup_le ?_ ?_)
       · rintro _ ⟨a, ha, rfl⟩
-        exact mem_sup_left (mem_sup_left (h.hA₁n z z_mem_N₁ a ha))
+        exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (h.hA₁n z z_mem_N₁ a ha))
       · rintro _ ⟨k, hk, rfl⟩
-        exact mem_sup_left (mem_sup_right (h.conj_K₀_mem z_mem_N₁ z_mem_N₂ hk))
+        exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (h.conj_K₀_mem z_mem_N₁ z_mem_N₂ hk))
       · rintro _ ⟨a, ha, rfl⟩
-        exact mem_sup_right (mem_sup_left (h.conj_A₂_mem z_mem_N₂ ha))
+        exact Subgroup.mem_sup_right (Subgroup.mem_sup_left (h.conj_A₂_mem z_mem_N₂ ha))
       · rintro _ ⟨k, hk, rfl⟩
-        exact mem_sup_right (mem_sup_right (h.conj_K₀_mem z_mem_N₁ z_mem_N₂ hk))
+        exact Subgroup.mem_sup_right (Subgroup.mem_sup_right (h.conj_K₀_mem z_mem_N₁ z_mem_N₂ hk))
     exact hle ⟨x, hx, rfl⟩
   have hzA' : z ∉ A := by
     intro hz'
@@ -308,7 +284,7 @@ theorem PtBase.card_B [Finite G] :
     have hzP : z ∈ 𝒜₂ ⊔ (C₁ ⊓ C₂) := by
       change p * a = z at hpa
       rw [← hpa]
-      exact mul_mem hp (mem_sup_left (mem_inf.1 haJ).2)
+      exact mul_mem hp (Subgroup.mem_sup_left (mem_inf.1 haJ).2)
     exact h.z_not_mem_C₂ (h.P₂C₂ hzP)
   have hinf' : zpowers z ⊓ A = ⊥ := by
     rw [eq_bot_iff]
@@ -324,7 +300,7 @@ theorem PtBase.card_B [Finite G] :
       exact one_mem _
     · rw [h1, zpow_one] at htA
       exact absurd htA hzA'
-  have h1 := natCard_sup_mul_inf hzA
+  have h1 := card_sup_mul_card_inf_of_normalizes hzA
   rw [hinf', Subgroup.card_bot, mul_one, Nat.card_zpowers, hz, h.card_A] at h1
   rw [h1]
   norm_num
@@ -359,14 +335,14 @@ theorem PtBase.C₂_inf_N₁_le [Finite G] :
 theorem PtBase.card_zP₁ [Finite G] : Nat.card (zpowers z ⊔ (𝒜₁ ⊔ (C₁ ⊓ C₂)) : Subgroup G) =
     2 ^ 9 := by
   rw [card_zpowers_sup_of_not_mem hz (fun h1 => h.z_not_mem_C₁ (h.P₁C₁ h1))
-    (fun x hx => conj_mem_sup (fun a ha => h.hA₁n z z_mem_N₁ a ha)
+    (fun x hx => conj_mem_sup_of_forall (fun a ha => h.hA₁n z z_mem_N₁ a ha)
       (fun k hk => h.conj_K₀_mem z_mem_N₁ z_mem_N₂ hk) hx), h.card_P₁]
   norm_num
 
 theorem PtBase.card_zP₂ [Finite G] : Nat.card (zpowers z ⊔ (𝒜₂ ⊔ (C₁ ⊓ C₂)) : Subgroup G) =
     2 ^ 10 := by
   rw [card_zpowers_sup_of_not_mem hz (fun h1 => h.z_not_mem_C₂ (h.P₂C₂ h1))
-    (fun x hx => conj_mem_sup (fun a ha => h.conj_A₂_mem z_mem_N₂ ha)
+    (fun x hx => conj_mem_sup_of_forall (fun a ha => h.conj_A₂_mem z_mem_N₂ ha)
       (fun k hk => h.conj_K₀_mem z_mem_N₁ z_mem_N₂ hk) hx)]
   have hP : Nat.card (𝒜₂ ⊔ (C₁ ⊓ C₂) : Subgroup G) = 512 := by
     rw [h.K₀_eq]
@@ -376,15 +352,15 @@ theorem PtBase.card_zP₂ [Finite G] : Nat.card (zpowers z ⊔ (𝒜₂ ⊔ (C�
 
 theorem PtBase.card_D₁A₂ [Finite G] : Nat.card (D₁ ⊔ 𝒜₂ : Subgroup G) = 2 ^ 14 := by
   have hle : 𝒜₂ ≤ normalizer (D₁ : Set G) := fun a ha =>
-    mem_normalizer_of_conj_mem fun d hd => h.hD₁n a (h.A₂N₁ ha) d hd
-  have h1 := natCard_sup_mul_inf hle
+    mem_normalizer_of_forall fun d hd => h.hD₁n a (h.A₂N₁ ha) d hd
+  have h1 := card_sup_mul_card_inf_of_normalizes hle
   rw [h.A₂_inf_D₁, card_ptA_inf_radA he hb φ, card_pullSub_radA he φ, h.hD₁card, sup_comm] at h1
   omega
 
 theorem PtBase.card_D₂A₁ [Finite G] : Nat.card (D₂ ⊔ 𝒜₁ : Subgroup G) = 2 ^ 15 := by
   have hle : 𝒜₁ ≤ normalizer (D₂ : Set G) := fun a ha =>
-    mem_normalizer_of_conj_mem fun d hd => h.hD₂n a (A₁_le_N₂ he hzC hz ha) d hd
-  have h1 := natCard_sup_mul_inf hle
+    mem_normalizer_of_forall fun d hd => h.hD₂n a (A₁_le_N₂ he hzC hz ha) d hd
+  have h1 := card_sup_mul_card_inf_of_normalizes hle
   rw [h.A₁_inf_D₂, card_ptA_inf_radA he hb φ, h.card_A₁, h.hD₂card, sup_comm] at h1
   omega
 
@@ -396,13 +372,13 @@ theorem PtBase.U₁_eq [Finite G] :
     (sup_le le_sup_left (le_sup_left.trans le_sup_right))
     (sup_le (zpowers_le.2 h.zD₁) h.P₁D₁)
   have hBD : B ≤ normalizer (D₁ : Set G) := fun x hx =>
-    mem_normalizer_of_conj_mem fun d hd => h.hD₁n x (mem_inf.1 (h.B_le hx)).1 d hd
+    mem_normalizer_of_forall fun d hd => h.hD₁n x (mem_inf.1 (h.B_le hx)).1 d hd
   have hsup : B ⊔ D₁ = D₁ ⊔ 𝒜₂ := by
     refine le_antisymm (sup_le ?_ le_sup_left) (sup_le le_sup_right
       ((le_sup_left.trans (le_sup_right.trans le_sup_right)).trans le_sup_left))
     refine sup_le ((zpowers_le.2 h.zD₁).trans le_sup_left) (sup_le (h.P₁D₁.trans le_sup_left)
       (sup_le le_sup_right (h.K₀D₁.trans le_sup_left)))
-  have h1 := natCard_sup_mul_inf hBD
+  have h1 := card_sup_mul_card_inf_of_normalizes hBD
   rw [hsup, h.card_D₁A₂, h.card_B, h.hD₁card] at h1
   refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
   rw [h.card_zP₁]
@@ -416,13 +392,13 @@ theorem PtBase.U₂_eq [Finite G] :
     (sup_le le_sup_left (le_sup_right.trans le_sup_right))
     (sup_le (zpowers_le.2 h.zD₂) h.P₂D₂)
   have hBD : B ≤ normalizer (D₂ : Set G) := fun x hx =>
-    mem_normalizer_of_conj_mem fun d hd => h.hD₂n x (mem_inf.1 (h.B_le hx)).2 d hd
+    mem_normalizer_of_forall fun d hd => h.hD₂n x (mem_inf.1 (h.B_le hx)).2 d hd
   have hsup : B ⊔ D₂ = D₂ ⊔ 𝒜₁ := by
     refine le_antisymm (sup_le ?_ le_sup_left) (sup_le le_sup_right
       ((le_sup_left.trans (le_sup_left.trans le_sup_right)).trans le_sup_left))
     refine sup_le ((zpowers_le.2 h.zD₂).trans le_sup_left) (sup_le
       (sup_le le_sup_right (h.K₀D₂.trans le_sup_left)) (h.P₂D₂.trans le_sup_left))
-  have h1 := natCard_sup_mul_inf hBD
+  have h1 := card_sup_mul_card_inf_of_normalizes hBD
   rw [hsup, h.card_D₂A₁, h.card_B, h.hD₂card] at h1
   refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
   rw [h.card_zP₂]

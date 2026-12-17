@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T8B00
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -28,7 +29,7 @@ theorem eq_mul_of_nbr_nbr_of_noFrame (hs : Std8 Ω K J S R T W z t)
   by_contra hne
   have hcomm : z * t = t * z := Q3CL.T8.mul_comm_of_mem_omegaNbr hΩ hs.hz hs.hJ hs.ht
   have hind : u ∉ Subgroup.closure ({z, t} : Set G) := fun hmem => by
-    rcases Thompson.eq_of_mem_closure_pair hs.hz.sq hs.ht.sq hcomm hmem with h1 | h1 | h1 | h1
+    rcases fzfus_mem_four hs.hz.sq hs.ht.sq hcomm hmem with h1 | h1 | h1 | h1
     · exact hu.ne_one h1
     · have : IsUniqueInvolution K' z := h1 ▸ hu
       exact hKK'.2.1 (hnt K hs.stand.mem K' ⟨hKK'.1, z, hs.hz, this⟩)

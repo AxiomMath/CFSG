@@ -25,10 +25,10 @@ theorem barImage_Hinf_inf_L_perfect (c : Ctx23L D Ch) :
     ⁅barImage D.M (Hinf (D.M ⊓ c.L)), barImage D.M (Hinf (D.M ⊓ c.L))⁆ =
       barImage D.M (Hinf (D.M ⊓ c.L)) := by
   have hKM : Hinf (D.M ⊓ c.L) ≤ D.M :=
-    (uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_left
+    (uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_left
   unfold barImage
   rw [← Subgroup.map_commutator,
-    CFSG.GroupTheory.commutator_subgroupOf_eq hKM hKM, c.Hinf_inf_L_perfect]
+    qd46_commutator_subgroupOf hKM hKM, c.Hinf_inf_L_perfect]
 
 theorem barImage_Hinf_inf_L_le_layer (hB1 : S23_9_B1 D Ch) (h1930 : H1930 D)
     (c : Ctx23L D Ch) (h3 : 3 ≤ CFSG.Open.pRank 2 D.Z) :
@@ -39,10 +39,10 @@ theorem barImage_Hinf_inf_L_le_layer (hB1 : S23_9_B1 D Ch) (h1930 : H1930 D)
   Hinf (D.M ⊓ c.L)
 
 theorem K_le_L (c : Ctx23L D Ch) : K c ≤ c.L :=
-  (uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_right
+  (uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_right
 
 theorem K_le_M (c : Ctx23L D Ch) : K c ≤ D.M :=
-  (uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_left
+  (uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_left
 
 noncomputable abbrev Kstar (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V) :
     Subgroup ↥(c.H hV) :=

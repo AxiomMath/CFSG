@@ -8,6 +8,8 @@ public import CFSG.RankThree.PartOne.KFR4.Frame
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
 public import CFSG.RankThree.PartOne.S15K.FixedWitt
 public import CFSG.RankThree.PartOne.S15K.LayerModel
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -64,7 +66,7 @@ theorem isoGroup_of_orth {V : Type} [AddCommGroup V] [Module K V] {Q : Quadratic
   sep := hQ.1
   alt := fun v => by
     rw [QuadraticMap.polarBilin_apply_apply]
-    exact polar_self_eq_zero Q v
+    exact rckFlagOm_polar_self Q v
   comm := hTc
   pow := hTp
   pres := fun g hg u w => by

@@ -12,6 +12,12 @@ public import Mathlib.Order.CompletePartialOrder
 public import Mathlib.RingTheory.PicardGroup
 public import Mathlib.RingTheory.RootsOfUnity.Complex
 public import Mathlib.RingTheory.SimpleRing.Principal
+import CFSG.Mathlib.Analysis.InnerProductSpace.Rayleigh
+import CFSG.Mathlib.Analysis.InnerProductSpace.Semisimple
+import CFSG.Mathlib.Analysis.InnerProductSpace.Spectrum
+import CFSG.Mathlib.LinearAlgebra.Semisimple
+import CFSG.Shared.Mathlib.Analysis.InnerProductSpace.Rayleigh
+import CFSG.Shared.Mathlib.LinearAlgebra.Semisimple
 
 namespace CFSG
 end CFSG
@@ -662,42 +668,6 @@ public theorem induced_character_formula
       rw [hsumF]
       field_simp [hcardS_ne]
 
-public lemma eigenvalue_pow_eq_one_of_pow_eq_one
-    {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-    {f : Module.End ℂ V} {μ : ℂ} {n : ℕ}
-    (hpow : f ^ n = 1) (hμ : f.HasEigenvalue μ) :
-    μ ^ n = 1 := by
-  rcases hμ.exists_hasEigenvector with ⟨v, hv⟩
-  have hvpow : (f ^ n) v = μ ^ n • v := hv.pow_apply n
-  have hv_eq : v = μ ^ n • v := by
-    simpa [hpow] using hvpow
-  have hsmul : (1 - μ ^ n) • v = 0 := by
-    rw [sub_smul, one_smul, ← hv_eq, sub_self]
-  rcases smul_eq_zero.mp hsmul with hzero | hzero
-  · exact (sub_eq_zero.mp hzero).symm
-  · exact (hv.2 hzero).elim
-
-lemma eigenvalue_ne_zero_of_pow_eq_one
-    {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-    {f : Module.End ℂ V} {μ : ℂ} {n : ℕ}
-    (hn : n ≠ 0) (hpow : f ^ n = 1) (hμ : f.HasEigenvalue μ) :
-    μ ≠ 0 := by
-  have hμpow : μ ^ n = 1 := eigenvalue_pow_eq_one_of_pow_eq_one hpow hμ
-  intro hzero
-  rw [hzero] at hμpow
-  simp [hn] at hμpow
-
-lemma eigenvalue_unit_mem_rootsOfUnity_of_pow_eq_one
-    {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-    {f : Module.End ℂ V} {μ : ℂ} {n : ℕ} [NeZero n]
-    (hpow : f ^ n = 1) (hμ : f.HasEigenvalue μ) :
-    (Units.mk0 μ
-      (eigenvalue_ne_zero_of_pow_eq_one (n := n) (show n ≠ 0 from NeZero.ne n) hpow hμ) : ℂˣ) ∈
-        rootsOfUnity n ℂ := by
-  rw [mem_rootsOfUnity]
-  ext
-  simpa using eigenvalue_pow_eq_one_of_pow_eq_one hpow hμ
-
 lemma complex_star_eigenvalue_eq_inv_of_pow_eq_one
     {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
     {f : Module.End ℂ V} {μ : ℂ} {n : ℕ} [NeZero n]
@@ -706,8 +676,8 @@ lemma complex_star_eigenvalue_eq_inv_of_pow_eq_one
   simpa using
     (Complex.conj_rootsOfUnity
       (ζ := Units.mk0 μ
-        (eigenvalue_ne_zero_of_pow_eq_one (n := n) (show n ≠ 0 from NeZero.ne n) hpow hμ))
-      (n := n) (eigenvalue_unit_mem_rootsOfUnity_of_pow_eq_one (n := n) hpow hμ))
+        (Section1.eigenvalue_ne_zero_of_pow_eq_one (n := n) (show n ≠ 0 from NeZero.ne n) hpow hμ))
+      (n := n) (Section1.eigenvalue_unit_mem_rootsOfUnity_of_pow_eq_one (n := n) hpow hμ))
 
 lemma complex_star_eigenvalue_eq_pow_pred_of_pow_eq_one
     {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
@@ -720,93 +690,6 @@ lemma complex_star_eigenvalue_eq_pow_pred_of_pow_eq_one
   apply inv_eq_of_mul_eq_one_right
   simpa [pow_succ', mul_comm, mul_left_comm, mul_assoc] using
     eigenvalue_pow_eq_one_of_pow_eq_one hpow hμ
-
-public lemma eigenspace_iSup_eq_top_over_eigenvalues
-    {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-    {f : Module.End ℂ V} (hf : f.IsSemisimple) :
-    ⨆ μ : f.Eigenvalues, f.eigenspace (μ : ℂ) = ⊤ := by
-  calc
-    ⨆ μ : f.Eigenvalues, f.eigenspace (μ : ℂ) = ⨆ μ : ℂ, f.eigenspace μ := by
-      apply le_antisymm
-      · exact iSup_le fun μ => le_iSup (fun ν : ℂ => f.eigenspace ν) μ
-      · refine iSup_le fun μ => ?_
-        by_cases hμ : f.HasEigenvalue μ
-        · exact le_iSup (fun ν : f.Eigenvalues => f.eigenspace (ν : ℂ)) ⟨μ, hμ⟩
-        · have hbot : f.eigenspace μ = ⊥ := by
-            by_contra hne
-            exact hμ hne
-          simp [hbot]
-    _ = ⊤ := hf.iSup_eigenspace_eq_top
-
-public lemma end_isSemisimple_of_pow_eq_one
-    {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-    (f : Module.End ℂ V) {n : ℕ} (hn : n ≠ 0) (hpow : f ^ n = 1) :
-    f.IsSemisimple := by
-  refine Module.End.isSemisimple_of_squarefree_aeval_eq_zero
-    (p := ((Polynomial.X : Polynomial ℂ) ^ n - 1)) ?_ ?_
-  · exact
-      ((Polynomial.X_pow_sub_one_separable_iff (F := ℂ) (n := n)).2 (by
-        exact_mod_cast hn)).squarefree
-  · simp [map_sub, map_pow, Polynomial.aeval_X, hpow]
-
-public lemma trace_restrict_pow_eigenspace_eq
-    {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-    {f : Module.End ℂ V} (μ : f.Eigenvalues) (k : ℕ) :
-    LinearMap.trace ℂ (f.eigenspace (μ : ℂ))
-      ((f ^ k).restrict
-        (Module.End.pow_apply_mem_of_forall_mem k
-          (f.mem_invtSubmodule_iff_forall_mem_of_mem.mp
-            (Module.End.eigenspace_mem_invtSubmodule f (μ : ℂ))))) =
-      (μ : ℂ) ^ k * Module.finrank ℂ (f.eigenspace (μ : ℂ)) := by
-  let hμ :
-      ∀ x : V, x ∈ f.eigenspace (μ : ℂ) → f x ∈ f.eigenspace (μ : ℂ) :=
-    f.mem_invtSubmodule_iff_forall_mem_of_mem.mp
-      (Module.End.eigenspace_mem_invtSubmodule f (μ : ℂ))
-  have hrestrict :
-      ((f ^ k).restrict (Module.End.pow_apply_mem_of_forall_mem k hμ)) =
-        ((μ : ℂ) ^ k • LinearMap.id : Module.End ℂ (f.eigenspace (μ : ℂ))) := by
-    calc
-      ((f ^ k).restrict (Module.End.pow_apply_mem_of_forall_mem k hμ)) = (f.restrict hμ) ^ k := by
-        symm
-        exact Module.End.pow_restrict k hμ
-      _ = (((μ : ℂ) • LinearMap.id : Module.End ℂ (f.eigenspace (μ : ℂ))) ^ k) := by
-        rw [Module.End.restrict_eigenspace]
-      _ = ((μ : ℂ) ^ k • (LinearMap.id : Module.End ℂ (f.eigenspace (μ : ℂ)))) := by
-        simpa using smul_pow (μ : ℂ) (LinearMap.id : Module.End ℂ (f.eigenspace (μ : ℂ))) k
-      _ = (μ : ℂ) ^ k • LinearMap.id := by
-        simp
-  rw [hrestrict]
-  simp [LinearMap.trace_id, smul_eq_mul]
-
-public lemma trace_pow_eq_sum_eigenvalues
-    {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V]
-    {f : Module.End ℂ V} {n k : ℕ}
-    (hn : n ≠ 0) (hpow : f ^ n = 1) :
-    LinearMap.trace ℂ V (f ^ k) =
-      ∑ μ : f.Eigenvalues, ((μ : ℂ) ^ k * Module.finrank ℂ (f.eigenspace (μ : ℂ))) := by
-  classical
-  let N : f.Eigenvalues → Submodule ℂ V := fun μ => f.eigenspace (μ : ℂ)
-  have hsemi : f.IsSemisimple := end_isSemisimple_of_pow_eq_one f hn hpow
-  have hindep : iSupIndep N := by
-    change iSupIndep (f.eigenspace ∘ (fun μ : f.Eigenvalues => (μ : ℂ)))
-    exact f.eigenspaces_iSupIndep.comp Subtype.coe_injective
-  have htop : iSup N = ⊤ := by
-    simpa [N] using eigenspace_iSup_eq_top_over_eigenvalues (f := f) hsemi
-  have hds : DirectSum.IsInternal N :=
-    DirectSum.isInternal_submodule_of_iSupIndep_of_iSup_eq_top hindep htop
-  have hmap : ∀ μ : f.Eigenvalues, Set.MapsTo (f ^ k) (N μ) (N μ) := by
-    intro μ
-    exact Module.End.pow_apply_mem_of_forall_mem k
-      (f.mem_invtSubmodule_iff_forall_mem_of_mem.mp
-        (Module.End.eigenspace_mem_invtSubmodule f (μ : ℂ)))
-  calc
-    LinearMap.trace ℂ V (f ^ k) =
-      ∑ μ : f.Eigenvalues, LinearMap.trace ℂ (N μ) ((f ^ k).restrict (hmap μ)) := by
-        simpa [N] using LinearMap.trace_eq_sum_trace_restrict hds hmap
-    _ = ∑ μ : f.Eigenvalues, ((μ : ℂ) ^ k * Module.finrank ℂ (f.eigenspace (μ : ℂ))) := by
-      refine Finset.sum_congr rfl ?_
-      intro μ hμ
-      simpa [N] using trace_restrict_pow_eigenspace_eq (f := f) μ k
 
 
 lemma trace_pow_pred_eq_star_trace_of_pow_eq_one
@@ -869,3 +752,14 @@ public lemma representation_character_inv_eq_star_character
 end
 
 end CFSG.Theory.Representation
+
+namespace CFSG.Quasithin.FFC
+variable {W : Type} [CommGroup W]
+
+public theorem _root_.CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16c1610_iSup_two (I : Fin 2 → Subgroup W) : (⨆ i, I i) = I 0 ⊔ I 1 := by
+  refine le_antisymm (iSup_le fun i => ?_) (sup_le (le_iSup I 0) (le_iSup I 1))
+  fin_cases i
+  · exact le_sup_left
+  · exact le_sup_right
+
+end CFSG.Quasithin.FFC

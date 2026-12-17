@@ -110,7 +110,7 @@ theorem range_subfieldHom (hd : 3 ≤ d) {m : ℕ} (hm : 1 ≤ m) (hK : Nat.card
     unfold subfieldHom
     rw [MonoidHom.range_comp, hInc]
   have hZc : (LargeEvenScalars (Fin d) K).subgroupOf H ≤ Subgroup.center H :=
-    scalars_subgroupOf_le_center H
+    Open.StatedAPI.statedScalars_subgroupOf_le_center H
   have hZodd : Odd (Nat.card ((LargeEvenScalars (Fin d) K).subgroupOf H)) :=
     scalars_subgroupOf_odd hm hK H
   have hmem : ∀ x : H, f (QuotientGroup.mk x) = QuotientGroup.mk (ρ x) := hf

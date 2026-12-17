@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S34DA
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.ZvSupInf
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S34Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -28,10 +31,6 @@ def D1 (δ γ : Geo H M) : Subgroup G := Cb δ ⊓ Zv γ
 
 def Ub (δ γ : Geo H M) : Subgroup G := Subgroup.centralizer (D1 δ γ : Set G) ⊓ stab δ
 
-omit [Finite G] in
-theorem stab_le_normQv (δ : Geo H M) : stab δ ≤ Subgroup.normalizer (Qv δ : Set G) :=
-  le_normalizer_pCoreOf 2 (stab δ)
-
 def Yb (δ γ : Geo H M) (q : G) : Subgroup G :=
   D1 δ γ ⊔ (D1 δ γ).map (MulAut.conj q).toMonoidHom
 
@@ -48,28 +47,6 @@ theorem conj_mem_Yb {δ γ : Geo H M} {q x : G} (hx : x ∈ D1 δ γ) : q * x * 
 omit [Finite G] in
 theorem mem_Yb_left {δ γ : Geo H M} {q x : G} (hx : x ∈ D1 δ γ) : x ∈ Yb δ γ q :=
   Subgroup.mem_sup_left hx
-
-omit [Finite G] in
-theorem exists_mul_of_mem_sup {A B : Subgroup G} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G}
-    (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let W : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, (mul_one 1).symm⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        have h := hc a' ha' b hb
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [← h]
-          _ = a * a' * (b * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        have h := hc a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb)
-        rw [mul_inv_rev, h] }
-  have hle : A ⊔ B ≤ W := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, (mul_one a).symm⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, (one_mul b).symm⟩)
-  exact hle hx
 
 omit [Finite G] in
 theorem D1_le_Zγ {δ γ : Geo H M} : D1 δ γ ≤ Zv γ := inf_le_right
@@ -110,7 +87,7 @@ theorem vμ : vtype μ = true := by
   · exact absurd hv.symm h
   · rfl
 
-theorem vγ : vtype γ = false := S42B1.vtype_false_of_nbr hs.vμ hs.T.hb
+theorem vγ : vtype γ = false := Kleidman.F204.vtype_nbr_false hs.vμ hs.T.hb
 
 theorem zδ : Zv δ ≤ centerOf (stab δ) := hs.hG.central δ hs.hδ
 
@@ -177,7 +154,7 @@ theorem cent_edge (hne : D1 δ γ ≠ ⊥) {s : G} (hsE : s ∈ stab μ ⊓ stab
     by_cases heQ : e ∈ Qv μ
     · exact hQK heQ
     · have hk : e * s⁻¹ ∈ Qv μ :=
-        F53B3.O1.mul_inv_mem_of_relIndex_two hs.idx he hsE heQ hsQ
+        mul_inv_mem_of_relIndex_two hs.idx he hsE heQ hsQ
       have : e = (e * s⁻¹) * s := by group
       rw [this]
       exact mul_mem (hQK hk) hsK
@@ -190,10 +167,10 @@ theorem cent_edge (hne : D1 δ γ ≠ ⊥) {s : G} (hsE : s ∈ stab μ ⊓ stab
   refine hne (eq_bot_of_normalizes_both hs.hA (show (graph (H ⊔ M) H M).Adj μ γ from hs.nγ)
     hD1le ?_ ?_)
   · intro g hg
-    refine mem_normalizer_of_comm fun y hy => ?_
+    refine sec8t84g3b_norm_of_cent fun y hy => ?_
     exact ((Subgroup.mem_centralizer_iff.mp (hμK hg).1 y hy)).symm
   · intro g hg
-    refine mem_normalizer_of_comm fun y hy => ?_
+    refine sec8t84g3b_norm_of_cent fun y hy => ?_
     exact (hs.stabγ_comm hg (D1_le_Zγ hy)).symm
 
 theorem U_inf_Qδ (hne : D1 δ γ ≠ ⊥) : Ub δ γ ⊓ Qv δ = Qv μ ⊓ Qv δ := by
@@ -206,14 +183,14 @@ theorem N_normal (hne : D1 δ γ ≠ ⊥) :
     stab δ ≤ Subgroup.normalizer ((Qv μ ⊓ Qv δ : Subgroup G) : Set G) := by
   have hU : Ub δ γ ≤ Subgroup.normalizer ((Qv μ ⊓ Qv δ : Subgroup G) : Set G) := by
     intro u hu
-    refine mem_normalizer_of_conj_mem fun y hy => ?_
+    refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
     have hy' : y ∈ Ub δ γ ⊓ Qv δ := by rw [hs.U_inf_Qδ hne]; exact hy
     rw [← hs.U_inf_Qδ hne]
     exact ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hu hy'.1) (Subgroup.inv_mem _ hu),
       (Subgroup.mem_normalizer_iff.mp (stab_le_normQv δ hu.2) y).mp hy'.2⟩
   have hE : stab μ ⊓ stab δ ≤ Subgroup.normalizer ((Qv μ ⊓ Qv δ : Subgroup G) : Set G) := by
     intro e he
-    refine mem_normalizer_of_conj_mem fun y hy => ⟨?_, ?_⟩
+    refine mem_normalizer_of_forall_conj_mem fun y hy => ⟨?_, ?_⟩
     · exact (Subgroup.mem_normalizer_iff.mp (stab_le_normQv μ he.1) y).mp hy.1
     · exact (Subgroup.mem_normalizer_iff.mp (stab_le_normQv δ he.2) y).mp hy.2
   exact hs.stab_le_sup.trans (sup_le (L_le_U.trans hU) hE)
@@ -231,7 +208,7 @@ theorem coset {q : G} (hq : q ∈ Qv δ) (hqQ : q ∉ Qv μ) {r : G} (hr : r ∈
     r ∈ Qv μ ⊓ Qv δ ∨ r * q⁻¹ ∈ Qv μ ⊓ Qv δ := by
   by_cases hrQ : r ∈ Qv μ
   · exact Or.inl ⟨hrQ, hr⟩
-  · exact Or.inr ⟨F53B3.O1.mul_inv_mem_of_relIndex_two hs.idx (hs.Qδ_le_E hr) (hs.Qδ_le_E hq)
+  · exact Or.inr ⟨mul_inv_mem_of_relIndex_two hs.idx (hs.Qδ_le_E hr) (hs.Qδ_le_E hq)
       hrQ hqQ, Subgroup.mul_mem _ hr (Subgroup.inv_mem _ hq)⟩
 
 theorem comm_Q (hne : D1 δ γ ≠ ⊥) {q : G} (hq : q ∈ Qv δ) (hqQ : q ∉ Qv μ) {g r : G}
@@ -253,7 +230,7 @@ theorem U_normal (hne : D1 δ γ ≠ ⊥) : stab δ ≤ Subgroup.normalizer (Ub 
   obtain ⟨q, hq, hqQ⟩ := hs.exists_q
   have hQδ : Qv δ ≤ Subgroup.normalizer (Ub δ γ : Set G) := by
     intro r hr
-    refine mem_normalizer_of_conj_mem fun u hu => ?_
+    refine mem_normalizer_of_forall_conj_mem fun u hu => ?_
     have hc := hs.comm_Q hne hq hqQ hu.2 hr
     have hcU : u * r * u⁻¹ * r⁻¹ ∈ Ub δ γ := hs.Qμ_le_U hc.1
     have e : r * u * r⁻¹ = (u * r * u⁻¹ * r⁻¹)⁻¹ * u := by group
@@ -303,7 +280,7 @@ theorem U_comm_Y (hne : D1 δ γ ≠ ⊥) {q : G} (hq : q ∈ Qv δ) {u : G} (hu
 
 theorem q_norm_Y {q : G} (hq : q ∈ Qv δ) (hqQ : q ∉ Qv μ) :
     q ∈ Subgroup.normalizer (Yb δ γ q : Set G) := by
-  refine mem_normalizer_of_conj_mem (conj_mem_sup_of q (fun a ha => ?_) (fun b hb => ?_))
+  refine mem_normalizer_of_forall_conj_mem (conj_mem_sup_of q (fun a ha => ?_) (fun b hb => ?_))
   · exact conj_mem_Yb ha
   · obtain ⟨x, hx, rfl⟩ := mem_map_conj.mp hb
     have hq2 : q * q ∈ Ub δ γ := hs.Qμ_le_U (hs.sq_mem hq hqQ).1
@@ -319,9 +296,9 @@ theorem Qδ_norm_Y (hne : D1 δ γ ≠ ⊥) {q : G} (hq : q ∈ Qv δ) (hqQ : q 
     Qv δ ≤ Subgroup.normalizer (Yb δ γ q : Set G) := by
   intro r hr
   rcases hs.coset hq hqQ hr with h | h
-  · exact mem_normalizer_of_comm fun y hy => hs.U_comm_Y hne hq (hs.Qμ_le_U h.1) hy
+  · exact sec8t84g3b_norm_of_cent fun y hy => hs.U_comm_Y hne hq (hs.Qμ_le_U h.1) hy
   · obtain ⟨n, hn, rfl⟩ : ∃ n ∈ Qv μ ⊓ Qv δ, r = n * q := ⟨r * q⁻¹, h, by group⟩
-    refine mem_normalizer_of_conj_mem fun y hy => ?_
+    refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
     have hz : q * y * q⁻¹ ∈ Yb δ γ q :=
       (Subgroup.mem_normalizer_iff.mp (hs.q_norm_Y hq hqQ) y).mp hy
     have hc := hs.U_comm_Y hne hq (hs.Qμ_le_U hn.1) hz
@@ -334,19 +311,19 @@ theorem Qδ_norm_Y (hne : D1 δ γ ≠ ⊥) {q : G} (hq : q ∈ Qv δ) (hqQ : q 
 theorem E_norm_Y (hne : D1 δ γ ≠ ⊥) {q : G} (hq : q ∈ Qv δ) (hqQ : q ∉ Qv μ) :
     stab μ ⊓ stab δ ≤ Subgroup.normalizer (Yb δ γ q : Set G) := by
   rw [← hs.prod]
-  exact sup_le (fun u hu => mem_normalizer_of_comm fun y hy =>
+  exact sup_le (fun u hu => sec8t84g3b_norm_of_cent fun y hy =>
     hs.U_comm_Y hne hq (hs.Qμ_le_U hu) hy) (hs.Qδ_norm_Y hne hq hqQ)
 
 theorem stabδ_norm_Y (hne : D1 δ γ ≠ ⊥) {q : G} (hq : q ∈ Qv δ) (hqQ : q ∉ Qv μ) :
     stab δ ≤ Subgroup.normalizer (Yb δ γ q : Set G) := by
   refine hs.stab_le_sup.trans (sup_le ((L_le_U (γ := γ)).trans ?_) (hs.E_norm_Y hne hq hqQ))
   intro u hu
-  exact mem_normalizer_of_comm fun y hy => hs.U_comm_Y hne hq hu hy
+  exact sec8t84g3b_norm_of_cent fun y hy => hs.U_comm_Y hne hq hu hy
 
 theorem edgeγ_norm_Y {q : G} (hq : q ∈ Qv δ) (hqQ : q ∉ Qv μ) :
     stab μ ⊓ stab γ ≤ Subgroup.normalizer (Yb δ γ q : Set G) := by
   intro s hs'
-  refine mem_normalizer_of_conj_mem (conj_mem_sup_of s (fun a ha => ?_) (fun b hb => ?_))
+  refine mem_normalizer_of_forall_conj_mem (conj_mem_sup_of s (fun a ha => ?_) (fun b hb => ?_))
   · have hc := hs.stabγ_comm hs'.2 (D1_le_Zγ ha)
     have e : s * a * s⁻¹ = a := by rw [← hc]; group
     rw [e]
@@ -364,7 +341,7 @@ theorem edgeγ_norm_Y {q : G} (hq : q ∈ Qv δ) (hqQ : q ∉ Qv μ) :
     · have hq2 : q ^ 2 ∈ Qv μ := by rw [pow_two]; exact (hs.sq_mem hq hqQ).1
       have hs2 : s ^ 2 ∈ Qv μ := by
         by_contra h
-        have h1 := F53B3.O1.mul_inv_mem_of_relIndex_two hs.idxγ ((stab μ ⊓ stab γ).pow_mem hs' 2)
+        have h1 := mul_inv_mem_of_relIndex_two hs.idxγ ((stab μ ⊓ stab γ).pow_mem hs' 2)
           hs' h hsQ
         have e : s ^ 2 * s⁻¹ = s := by group
         rw [e] at h1
@@ -429,7 +406,7 @@ theorem Cb_inf_Zv_eq (hG : Glob H M S) {δ μ : Geo H M} (hδ : vtype δ = false
   refine le_antisymm ?_ (le_inf (Zv_le_Cb hG hδ) hs.Zδμ)
   rintro x ⟨hxC, hxZ⟩
   rw [← hs.Zsup.1] at hxZ
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup (fun a ha b hb =>
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm (fun a ha b hb =>
     EmptyFaithful.Stellmacher.OrdinaryProofs.comm_Zv_comm hG.amalg μ a (hs.Zδμ ha) b
       (hs.Zγμ hb)) hxZ
   have hbC : b ∈ D1 δ γ := by

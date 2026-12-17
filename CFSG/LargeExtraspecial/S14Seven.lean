@@ -2,6 +2,9 @@ module
 
 public import CFSG.LargeExtraspecial.S14Perfect
 public import CFSG.LargeExtraspecial.S14Claims
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -19,8 +22,8 @@ open scoped commutatorElement
 
 theorem ind1_mul {X : Type*} [Group X] {t c d : X} (htt : t * t = 1) (hc : c ∈ zpowers t)
     (hd : d ∈ zpowers t) : ind1 (c * d) = ind1 c + ind1 d := by
-  rcases (Setting.mem_zpowers_iff_of_mul_self htt).mp hc with h1 | h1 <;>
-    rcases (Setting.mem_zpowers_iff_of_mul_self htt).mp hd with h2 | h2 <;>
+  rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq htt).mp hc with h1 | h1 <;>
+    rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq htt).mp hd with h2 | h2 <;>
     rw [h1, h2]
   · simp [ind1]
   · rw [one_mul]
@@ -71,15 +74,15 @@ theorem exists_conj_eq_of_comm_mem_zpowers {X : Type*} [Group X] {N : Subgroup X
     polar_extraspecialQuadForm_apply] at h
   have h' : ind ⁅q₀, (⟨y, hy⟩ : N)⁆ = ind1 (g * y * g⁻¹ * y⁻¹) := h
   have hc1 : ((⁅q₀, (⟨y, hy⟩ : N)⁆ : N) : X) ∈ zpowers t := by
-    have hz := commutatorElement_mem_center hN q₀ ⟨y, hy⟩
+    have hz := LocalAnalysis.GorensteinLyons.extraspecial_two_commutatorElement_mem_center hN q₀ ⟨y, hy⟩
     by_cases h1 : ⁅q₀, (⟨y, hy⟩ : N)⁆ = 1
     · rw [h1]
       exact one_mem _
     · rw [eq_of_mem_center hN hz htc' h1 ht1']
       exact mem_zpowers t
   have hkey : ((⁅q₀, (⟨y, hy⟩ : N)⁆ : N) : X) = g * y * g⁻¹ * y⁻¹ := by
-    rcases (Setting.mem_zpowers_iff_of_mul_self htt).mp hc1 with h1 | h1 <;>
-      rcases (Setting.mem_zpowers_iff_of_mul_self htt).mp (hg y hy) with h2 | h2
+    rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq htt).mp hc1 with h1 | h1 <;>
+      rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq htt).mp (hg y hy) with h2 | h2
     · rw [h1, h2]
     · exfalso
       have e1 : ⁅q₀, (⟨y, hy⟩ : N)⁆ = 1 := Subtype.ext h1
@@ -102,8 +105,8 @@ theorem exists_conj_eq_of_comm_mem_zpowers {X : Type*} [Group X] {N : Subgroup X
 theorem commutator_eq_bot_of_forall_mem_zpowers {X : Type*} [Group X] {N : Subgroup X} {t : X}
     (htt : t * t = 1) (hall : ∀ n ∈ N, n ∈ zpowers t) : commutator N = ⊥ := by
   refine (commutator_eq_bot_iff _).mpr ⟨⟨fun a b => Subtype.ext ?_⟩⟩
-  rcases (Setting.mem_zpowers_iff_of_mul_self htt).mp (hall a a.2) with h1 | h1 <;>
-    rcases (Setting.mem_zpowers_iff_of_mul_self htt).mp (hall b b.2) with h2 | h2 <;>
+  rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq htt).mp (hall a a.2) with h1 | h1 <;>
+    rcases (SectionRank.mem_zpowers_iff_eq_or_of_sq htt).mp (hall b b.2) with h2 | h2 <;>
     simp [Subgroup.coe_mul, h1, h2]
 
 variable {G : Type} [Group G] [Finite G] {S : Setting G} {g : G}
@@ -244,11 +247,6 @@ theorem mem_Nbar_of_comm_mem (hCE : CentralExtInput.{0}) (H : Hyp4 S g) (hNo : N
     rw [← hext.2.1, hc, card_bot] at h2
     exact absurd h2 (by norm_num)
 
-theorem commutator_eq_top_of_perfect {X : Type*} [Group X] {K : Subgroup X} (hK : ⁅K, K⁆ = K) :
-    commutator K = ⊤ := by
-  apply map_injective K.subtype_injective
-  rw [map_subtype_commutator, hK, ← MonoidHom.range_eq_map, range_subtype]
-
 theorem mem_Nbar_of_centralizes_quotient [IsSimpleGroup G] (hCE : CentralExtInput.{0})
     (hcent : CentRbarStmt) {t : S.O} {c : Config} (hSt : Stage S g t) (hocc : c.Occurs S g t)
     (hext : IsExtraspecialPGroup 2 (Nbar S g t)) {x : S.O} (hx : x ∈ S.Mbar)
@@ -258,7 +256,7 @@ theorem mem_Nbar_of_centralizes_quotient [IsSimpleGroup G] (hCE : CentralExtInpu
   have hNo : NoA2 S g := fun α h1 h2 h3 =>
     hSt.noA2 g hSt.hyp4.conj_mem hSt.hyp4.conj_ne ⟨α, h1, h2, h3⟩
   have hperf := rbarPerfectStmt_of hCE G S g t c hSt hocc hext
-  have htN := S6.self_mem_Nbar H ht
+  have htN := S5.mem_Nbar_self H ht
   have htt : t * t = 1 := mul_self_of_mem_Lbar S haQ ht
   have htc : ∀ y ∈ Nbar S g t, t * y = y * t := fun y hy =>
     (commute_of_mem_Rbar haQ (Nbar_le_Rbar hy)).symm
@@ -335,7 +333,7 @@ theorem mem_Nbar_of_centralizes_quotient [IsSimpleGroup G] (hCE : CentralExtInpu
           group
         rw [e, hzr _ (hf s s.2) r r.2, ind1_mul htt (hf s s.2) (hf r r.2), add_comm, ofAdd_add] }
   have hψ : commutator (Rbar S g t) ≤ ψ.ker := Group.Abelianization.commutator_le_ker ψ
-  rw [commutator_eq_top_of_perfect hperf] at hψ
+  rw [Quasithin.H13.Ch4.E443.F4411.commutator_eq_top_of_perfect hperf] at hψ
   have hcomm : ∀ r ∈ Rbar S g t, (u⁻¹ * x) * r = r * (u⁻¹ * x) := by
     intro r hr
     have h1 : ψ ⟨r, hr⟩ = 1 := hψ (mem_top _)
@@ -385,7 +383,7 @@ theorem isPGroup_fstar_Ct (haQ : g * S.z * g⁻¹ ∈ S.QG) {t : S.O}
     have : Group.IsNilpotent N' := hN'2.isNilpotent
     have : Group.IsSolvable N' := Group.IsNilpotent.to_isSolvable
     have hcomm := CFSG.ComponentClassification.LocalComponents.commutes_with_solvable_subnormal
-      L N' hL (CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal
+      L N' hL (IsSubnormal.of_mathlib
         hN'n.isSubnormal)
     have hLN : ∀ l ∈ L, ((l : Ct S t) : S.O) ∈ Nbar S g t := fun l hl =>
       key l fun y hy => (commutator_eq_bot_iff_le_centralizer.mp hcomm hl y hy).symm

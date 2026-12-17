@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscSPN10
 public import CFSG.ClassicalInvolution.Asc77.AscSPN12
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15RFixLift
 public import CFSG.ClassicalInvolution.Asc77.AscT7PF
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -125,10 +126,10 @@ theorem spinGenOn_odd (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e) {n : ℕ}
     isPerfect_spinGroup_quadOdd h2 hn3
   have hperf := Gaps.fundPerfect_modelUniv hp2 (t := .POmegaOdd) (n := n) (e := e) trivial hadm
     (by omega)
-  have hnc := fund_noncentral_modelUniv (p := p) (e := e) (t := .POmegaOdd) (n := n) trivial hadm
+  have hnc := S28.fund_noncentral_center (p := p) (f := e) (t := .POmegaOdd) (n := n) trivial hadm
     (by simp)
   show SpinGenOn .POmegaOdd ⟨spinGroup (quadOdd n (GaloisField p e)), oddDatum n (GaloisField p e)⟩
-  refine spinGenOn_of_spin hodd (five_le_card_galoisField hq)
+  refine spinGenOn_of_spin hodd (five_le_card_gf hq)
     (nondegenerate_polarBilin_quadOdd n _ h2) (range_spinAction_quadOdd h2 hn3)
     (centerScalar_quadOdd h2 hn3) (by omega) (fun F₁ F₂ h => ?_)
     (fun H _ _ ψ hψ => LiftSim.liftSimFr (liftSim_quadOdd hp2 hn3 he ψ hψ)) _
@@ -151,11 +152,11 @@ theorem spinGenOn_minus (hp2 : p ≠ 2) (hq : 5 ≤ p ^ e) {n : ℕ}
       (minusCoeffs p e).2)) := isPerfect_spinGroup_quadMinus hn4 (minusCoeffs_irr p e)
   have hperf := Gaps.fundPerfect_modelUniv hp2 (t := .POmegaMinus) (n := n) (e := e) trivial hadm
     (by omega)
-  have hnc := fund_noncentral_modelUniv (p := p) (e := e) (t := .POmegaMinus) (n := n) trivial
+  have hnc := S28.fund_noncentral_center (p := p) (f := e) (t := .POmegaMinus) (n := n) trivial
     hadm (by simp)
   show SpinGenOn .POmegaMinus ⟨spinGroup (quadMinus n (GaloisField p e)
     (minusCoeffs p e).1 (minusCoeffs p e).2), Twisted.minusDatum n (minusCoeffs_irr p e)⟩
-  exact spinGenOn_of_spin hodd (five_le_card_galoisField hq)
+  exact spinGenOn_of_spin hodd (five_le_card_gf hq)
     (nondegenerate_polarBilin_quadMinus_of_finite n _ (minusCoeffs_irr p e))
     (range_spinAction_quadMinus hn4 (minusCoeffs_irr p e))
     (centerScalar_quadMinus hn4 (minusCoeffs_irr p e)) (by omega)
@@ -196,7 +197,7 @@ theorem spinGenOn_d4_ord (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
   have hlift := liftSimFr_of_d4FixLift d4FixLift_proved hp2 hq ψ hpair.ker
   obtain ⟨F₁, hF₁, hF₁', hθx, -⟩ := swap_of_twin_pair_ord hodd hRp hR'p hRc hR'c hinj hinj'
     hpair.ne hpair.hx hpair.hx2 hpair.hx1 hpair.hx' hpair.hx'2 hpair.hx'1 hord
-  exact spinGen_of_frame hodd (five_le_card_galoisField hq)
+  exact spinGen_of_frame hodd (five_le_card_gf hq)
     (nondegenerate_polarBilin_quadPlus 4 _) (range_spinAction_quadPlus hn3) (by omega) hpair.ker
     hlift F₁ hF₁ hF₁' hθx s hs hss hsR hsR'
 

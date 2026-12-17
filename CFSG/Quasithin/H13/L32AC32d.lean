@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32AC32a
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -87,7 +89,7 @@ theorem pow_three_of_inner {N : Subgroup Y} (hZ : Subgroup.center ↥N = ⊥) {y
           rw [pow_three]
           group
       _ = n := by rw [hy3]; group
-  refine eq_one_of_mem_of_commute hZ (pow_mem hkN 3) fun n hn => ?_
+  refine eq_one_of_comm_of_center hZ (pow_mem hkN 3) fun n hn => ?_
   calc k ^ 3 * n = k ^ 3 * n * (k ^ 3)⁻¹ * k ^ 3 := by group
     _ = n * k ^ 3 := by rw [hk3 n hn]
 
@@ -99,7 +101,7 @@ theorem not_mem_centralizer_sup_zpowers [Finite Y] {N : Subgroup Y}
   have hyC : Subgroup.zpowers y ≤ Subgroup.normalizer
       ((Subgroup.centralizer (N : Set Y) : Subgroup Y) : Set Y) := by
     rw [Subgroup.zpowers_le]
-    refine mem_normalizer_of_conj_mem_fin fun c hc => ?_
+    refine mem_normalizer_of_forall_conj_mem fun c hc => ?_
     rw [Subgroup.mem_centralizer_iff] at hc ⊢
     intro n hn
     have hn' : y⁻¹ * n * y ∈ N := by
@@ -126,7 +128,7 @@ theorem not_mem_centralizer_sup_zpowers [Finite Y] {N : Subgroup Y}
   have hr : i % 3 = 0 ∨ i % 3 = 1 ∨ i % 3 = 2 := by omega
   rcases hr with h | h | h
   · rw [hyi, h, zpow_zero] at hact
-    exact hω1 (eq_one_of_mem_of_commute hZ hω fun n hn => by
+    exact hω1 (eq_one_of_comm_of_center hZ hω fun n hn => by
       have := hact n hn
       calc ω * n = ω * n * ω⁻¹ * ω := by group
         _ = 1 * n * 1⁻¹ * ω := by rw [← this]
@@ -150,7 +152,7 @@ theorem not_mem_sup_of_outer [Finite Y] {N₁ N₂ : Subgroup Y}
     (hc : ∀ a ∈ N₁, ∀ b ∈ N₂, a * b = b * a) {y : Y}
     (hout : ¬ ∃ k ∈ N₁, ∀ n ∈ N₁, y * n * y⁻¹ = k * n * k⁻¹) : y ∉ N₁ ⊔ N₂ := by
   have hN : N₂ ≤ Subgroup.normalizer (N₁ : Set Y) := fun b hb =>
-    mem_normalizer_of_conj_mem_fin fun n hn => by
+    mem_normalizer_of_forall_conj_mem fun n hn => by
       rw [← hc n hn b hb, mul_inv_cancel_right]
       exact hn
   intro hy
@@ -200,7 +202,7 @@ theorem inner_of_pRank [Finite Y] (hm : Open.pRank 3 (⊤ : Subgroup Y) ≤ 2) {
       calc y * k₂ = y * k₂ * y⁻¹ * y := by group
         _ = k₂ * y := by rw [h1]
     have hk₂n : k₂⁻¹ ∈ Subgroup.normalizer (N₁ : Set Y) :=
-      mem_normalizer_of_conj_mem_fin fun n hn => by
+      mem_normalizer_of_forall_conj_mem fun n hn => by
         rw [← hc n hn _ (inv_mem hk₂N), mul_inv_cancel_right]
         exact hn
     have hz₂ : ∀ n ∈ N₂, y * k₂⁻¹ * n = n * (y * k₂⁻¹) := fun n hn => by
@@ -229,7 +231,7 @@ theorem inner_of_pRank [Finite Y] (hm : Open.pRank 3 (⊤ : Subgroup Y) ≤ 2) {
       rw [this, orderOf_one] at hw
       omega
     refine key _ (mul_mem hy₁ hk₂n) hz3 hzout w w.2 hw3 (hz₂ w w.2)
-      (Subgroup.centralizer (N₂ : Set Y)) (fun h => hw1 (eq_one_of_mem_of_commute hZ₂ w.2
+      (Subgroup.centralizer (N₂ : Set Y)) (fun h => hw1 (eq_one_of_comm_of_center hZ₂ w.2
         fun n hn => (Subgroup.mem_centralizer_iff.mp h n hn).symm))
       (Subgroup.mem_centralizer_iff.mpr fun n hn => (hz₂ n hn).symm) hN₁C
   · obtain ⟨ω₂, hω₂, hω₂3, hω₂1, hyω₂⟩ := exists_comm_of_normalizes h3₂ hy₂ hy3

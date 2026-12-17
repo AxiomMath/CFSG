@@ -4,10 +4,12 @@ public import CFSG.RankThree.PartTwo.Sec15.Item15Res6ProofComp
 public import CFSG.RankThree.PartTwo.Sec15.Item15Res8ProofDiag
 public import CFSG.RankThree.PartTwo.Sec15.Item15Res8ProofW2
 import CFSG.RankThree.PartTwo.Sec15.Read148PerfProof
-import CFSG.RankThree.PartTwo.Sec15.Item15Res3ProofInner
 import CFSG.RankThree.PartTwo.Sec14.Item148PtResProofPGL
 import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepQuot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -31,7 +33,7 @@ theorem factors_of_normal {U₀ V₀ : Subgroup ↥D} (hU₀ : U₀.Normal) (hV�
   have hN : ∀ W₀ : Subgroup ↥D, W₀.Normal →
       D ≤ Subgroup.normalizer ((W₀.map D.subtype : Subgroup Γ) : Set Γ) := by
     intro W₀ hW₀ d hd
-    apply Proof15Res8Diag.mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     rintro _ ⟨a, ha, rfl⟩
     exact ⟨⟨d, hd⟩ * a * ⟨d, hd⟩⁻¹, hW₀.conj_mem a ha ⟨d, hd⟩, rfl⟩
   refine ⟨?_, ?_, hN U₀ hU₀, hN V₀ hV₀⟩
@@ -113,12 +115,12 @@ theorem exists_factors_of_prod {P₁ P₂ : Type*} [Group P₁] [Group P₂] (φ
       exact mul_mem (Subgroup.mem_sup_left ⟨_, rfl⟩) (Subgroup.mem_sup_right ⟨_, rfl⟩)
   · intro d hd
     obtain ⟨q, rfl⟩ := hD d hd
-    apply Proof15Res8Diag.mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     rintro _ ⟨a, rfl⟩
     exact ⟨_, (hconj₁ q a).symm⟩
   · intro d hd
     obtain ⟨q, rfl⟩ := hD d hd
-    apply Proof15Res8Diag.mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     rintro _ ⟨b, rfl⟩
     exact ⟨_, (hconj₂ q b).symm⟩
 
@@ -193,7 +195,7 @@ theorem exists_component_of_le {X Y : Subgroup G} (hXM : X ≤ M) (hYM : Y ≤ M
     exact hιi hxq ▸ hx
   have hXJ : Xs ≤ Subgroup.normalizer (J : Set (↥M ⧸ CFSG.pPrimeCore 3 ↥M)) := by
     intro d hd
-    apply Proof15Res8Diag.mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro q hq
     show ι (d * q * d⁻¹) ∈ W
     rw [map_mul, map_mul, map_inv]
@@ -318,7 +320,7 @@ theorem card_le_of_isElemAbelian_img148 {c : G} {L : Subgroup G} (h : Sec14Std G
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   by_contra hlt
   push Not at hlt
-  have hF3 : IsPGroup 3 F := Proof15Res8Diag.isPGroup_of_isElemAbelian hF
+  have hF3 : IsPGroup 3 F := HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian hF
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hF3
   have h81 : 3 ^ 4 ∣ Nat.card F := by
     rw [hk]
@@ -330,13 +332,13 @@ theorem card_le_of_isElemAbelian_img148 {c : G} {L : Subgroup G} (h : Sec14Std G
   obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime (G := ↥F) 3 h81
   set F' := K.map F.subtype with hF'
   have hF'ab : CFSG.Assembly.IsElemAbelian 3 F' :=
-    Proof15Res8Diag.isElemAbelian_of_le hF (Subgroup.map_subtype_le K)
+    HardMathSupport.Solomon.Coordinator.fi_elemAbelian_of_le hF (Subgroup.map_subtype_le K)
   have hF'81 : Nat.card F' = 81 := by
     rw [hF', Subgroup.card_map_of_injective F.subtype_injective, hK]
     norm_num
-  have hF'3 : IsPGroup 3 F' := Proof15Res8Diag.isPGroup_of_isElemAbelian hF'ab
-  obtain ⟨P, -, hP3, hPF⟩ := Proof15Res3Inner.exists_isPGroup_map_eq_of_le_map
-    (QuotientGroup.mk' (ker148 A M)) (H := ⊤) hF'3
+  have hF'3 : IsPGroup 3 F' := HardMathSupport.Solomon.Coordinator.c25_isPGroup_of_elemAbelian hF'ab
+  obtain ⟨P, -, hP3, hPF⟩ := exists_isPGroup_map_eq_of_le_map
+    (QuotientGroup.mk' (ker148 A M)) (K := ⊤) hF'3
     (by rw [← MonoidHom.range_eq_map, QuotientGroup.range_mk']; exact le_top)
   have hinj : Function.Injective ((QuotientGroup.mk' (ker148 A M)).comp P.subtype) := by
     intro u v huv
@@ -346,7 +348,7 @@ theorem card_le_of_isElemAbelian_img148 {c : G} {L : Subgroup G} (h : Sec14Std G
     have h2 : (((u : ↥(M ⊔ A)) : G)⁻¹ * ((v : ↥(M ⊔ A)) : G)) ^ 3 ^ j = 1 := by
       have := congrArg (fun z : ↥P => ((z : ↥(M ⊔ A)) : G)) hj
       simpa using this
-    have h3 := eq_one_of_pow_three_pow_eq_one148 (coprime_card_pPrimeCoreOf 3 M) h1 h2
+    have h3 := eq_one_of_pow_three_pow (coprime_card_pPrimeCoreOf 3 M) h1 h2
     exact Subtype.ext (Subtype.ext (inv_mul_eq_one.mp h3))
   have hrange : ((QuotientGroup.mk' (ker148 A M)).comp P.subtype).range = F' := by
     rw [MonoidHom.range_comp, Subgroup.range_subtype, hPF]
@@ -446,9 +448,9 @@ theorem step152CompJProdR_of
           V₀.map (img148 A M (deltaZero A (lB A) M)).subtype :
             Subgroup (↥(M ⊔ A) ⧸ ker148 A M)) = 3 := by
         rw [map_inf_subtype, Subgroup.card_map_of_injective (Subgroup.subtype_injective _), h3]
-      have hTU' := isTripleCover_congr
+      have hTU' := KFacts.KS14.isTripleCover_congr
         (U₀.equivMapOfInjective _ (Subgroup.subtype_injective _)) hTU
-      have hTV' := isTripleCover_congr
+      have hTV' := KFacts.KS14.isTripleCover_congr
         (V₀.equivMapOfInjective _ (Subgroup.subtype_injective _)) hTV
       have hcV : ∀ v ∈ V₀.map (img148 A M (deltaZero A (lB A) M)).subtype,
           ∀ u ∈ U₀.map (img148 A M (deltaZero A (lB A) M)).subtype, v * u = u * v :=
@@ -467,7 +469,7 @@ theorem step152CompJProdR_of
       have hinf' : U₀.map (img148 A M (deltaZero A (lB A) M)).subtype ⊓
           V₀.map (img148 A M (deltaZero A (lB A) M)).subtype = ⊥ := by
         rw [map_inf_subtype, hinf, Subgroup.map_bot]
-      have hTU' := isTripleCover_congr
+      have hTU' := KFacts.KS14.isTripleCover_congr
         (U₀.equivMapOfInjective _ (Subgroup.subtype_injective _)) hTU
       have eV' := (V₀.equivMapOfInjective _ (Subgroup.subtype_injective _)).symm.trans eV
       have hUp := isPerfect_of_six_five hc hinf' (hDp' _ _ hUV)

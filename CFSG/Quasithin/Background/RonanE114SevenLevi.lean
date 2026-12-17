@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecU1L3IQ
 public import CFSG.Quasithin.Vol2.Ch11SecU1L3IP
 public import CFSG.Quasithin.Vol2.Ch11SecU1U3G
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -70,7 +71,7 @@ theorem exists_levi_data_L3_core (hp5 : 5 ≤ p) {G : Type} [Group G]
   refine ⟨Y, hYC0.trans inf_le_left, hYC0.trans inf_le_right, fun n hn => ?_, ?_, ?_⟩
   ·
     rw [hYcomm]
-    refine mem_normalizer_commutator ?_
+    refine elemMod_normalizer_comm ?_
     rw [Subgroup.mem_normalizer_iff]
     intro g
     have hgy : ∀ m ∈ Subgroup.centralizer ({y} : Set G), ∀ g ∈
@@ -142,7 +143,7 @@ theorem exists_levi_data_U3_core (hp5 : 5 ≤ p) (hF : Nat.card F = p ^ 2)
   refine ⟨Y, hYC0.trans inf_le_left, hYC0.trans inf_le_right, ?_, ?_, ?_⟩
   ·
     rw [hYcomm]
-    exact CFSG.GorensteinWalter.le_normalizer_commutator_of_le_normalizer _ _ _
+    exact normalizes_commutator_pair _ _ _
       (centralizer_le_normalizer_inf hLn y) (centralizer_le_normalizer_inf hLn y)
   ·
     exact ⟨((leviSL hF).equivMapOfInjective f hfinj).symm.trans (leviSLEquiv hF).symm⟩

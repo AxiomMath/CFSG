@@ -38,7 +38,7 @@ theorem isCompCen_inC2 (hH : Hyp G) {t : G} (ht : orderOf t = 2) {K : Subgroup G
       ((K.subgroupOf (Cen t)).equivMapOfInjective e.toMonoidHom e.injective)
   refine ⟨inC2_of_mulEquiv φ.symm (hH.restrictedEven.1.1 t ht Kb hKb), ?_⟩
   intro p f hp hp2 hL
-  exact (hH.restrictedEven.2.1 t ht Kb hKb p f hp hp2 (CFSG.GH74.lieModel_of_mulEquiv φ hL)).1
+  exact (hH.restrictedEven.2.1 t ht Kb hKb p f hp hp2 (LieModel.of_mulEquiv φ hL)).1
 
 theorem isCompCen_gen4 (hH : Hyp G) (K : Subgroup G) : Gen4 ↥K :=
   Gen4.subgroup K hH.gen4

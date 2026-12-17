@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockToralReduceRank
 public import CFSG.LocalAnalysis.AGLEmbedding.LinearThreeKitCycle
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -12,11 +13,6 @@ open CFSG.LocalAnalysis.ComponentInitial LinearFlag
 namespace ToralReduce
 
 variable {K : Type} [Field K]
-
-theorem three_ne_zero_of_charTwo [CharP K 2] : (3 : K) ≠ 0 := by
-  have h := CharP.cast_eq_zero_iff K 2 3
-  norm_num at h
-  exact h
 
 theorem scalars_eq_bot_of_not_dvd [Finite K] (h : ¬ 3 ∣ Nat.card K - 1) : scalars 3 K = ⊥ := by
   rw [eq_bot_iff]
@@ -53,7 +49,7 @@ theorem card_le_nine_of_not_dvd [Finite K] [CharP K 2] (h : ¬ 3 ∣ Nat.card K 
   have hmap : (Eb.comap (proj 3 K)).map (proj 3 K) = Eb :=
     Subgroup.map_comap_eq_self_of_surjective (proj_surjective 3 K) Eb
   rw [← hmap, Subgroup.card_map_of_injective hinj]
-  refine card_le_sq_of_commute Nat.prime_three (by norm_num) three_ne_zero_of_charTwo
+  refine card_le_sq_of_commute Nat.prime_three (by norm_num) three_ne_zero_char_two
     (fun a ha b hb => hinj ?_) fun g hg => hinj ?_
   · rw [map_mul, map_mul]
     exact hc _ ha _ hb
@@ -81,7 +77,7 @@ theorem mem_zpowers_of_commute_of_not_dvd [Finite K] [CharP K 2] (h : ¬ 3 ∣ N
   obtain ⟨w, hw0, hw⟩ := LinearThreeKit.exists_mulVec_eq_smul_of_pow_three
     (LinearThreeKit.coe_pow_eq_one hu3) u.prop (LinearThreeKit.ne_smul_one_of_notMem_scalars hus)
     (one_pow 3)
-  have hfl := isFixedLine_of_fixed (by decide : Odd 3) three_ne_zero_of_charTwo hu3 hu1 hw0
+  have hfl := isFixedLine_of_fixed (by decide : Odd 3) three_ne_zero_char_two hu3 hu1 hw0
     (by simpa using hw)
   have hz := hfl.mem_zpowers_of_not_dvd Nat.prime_three
     (by rwa [← Nat.card_eq_fintype_card]) huv hv3

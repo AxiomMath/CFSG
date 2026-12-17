@@ -40,9 +40,6 @@ theorem conj_mem_of_mem_closure {G : Type*} [Group G] {S Y : Set G}
   have hle : Subgroup.closure S ≤ H := (Subgroup.closure_le H).2 fun s hs y hy => hS s hs y hy
   exact fun y hy => (hle hc y hy).1
 
-theorem tblEq_symm {S T : Table} (h : tblEq n S T = true) : tblEq n T S = true :=
-  tblEq_iff.2 fun i hi => ((tblEq_iff.1 h) i hi).symm
-
 theorem classCheckOf_spec (K : Subgroup (Equiv.Perm (Fin n))) {gens gensInv : Array Table}
     {gg : ℕ → Equiv.Perm (Fin n)}
     (hg : ∀ l < gens.size, Rep n gens[l]! (gg l) ∧ Rep n gensInv[l]! (gg l)⁻¹ ∧ gg l ∈ K)
@@ -62,7 +59,7 @@ theorem classCheckOf_spec (K : Subgroup (Equiv.Perm (Fin n))) {gens gensInv : Ar
     obtain ⟨c, hc, hrepc⟩ := hspec k hk
     rw [getElem!_pos q.1 k hk] at hrepc
     rw [Array.getElem_toList] at hTg
-    exact ⟨c, hc, rep_unique hrepc hTg⟩
+    exact ⟨c, hc, TwoFi22.DS81.RouteP.Model.rep_unique hrepc hTg⟩
   refine ⟨?_, hmem⟩
   have hrep : ∀ k < q.1.size, Rep n q.1[k]! (tablePerm n q.1[k]!) := by
     intro k hk

@@ -37,7 +37,7 @@ theorem exists_E27_quotient_center {W : Type} [Group W] [Finite W] (L : Subgroup
     have : orderOf (x : ↥L) = 1 :=
       Nat.eq_one_of_dvd_one (hcop.gcd_eq_one ▸ Nat.dvd_gcd h1 h2)
     exact Subgroup.mem_bot.2 (Subtype.ext (orderOf_eq_one_iff.1 this))
-  refine ⟨E.map q, CFSG.AGLEmbedding.BlockCyc.isElemAbelian_map q hel, ?_⟩
+  refine ⟨E.map q, StandardType.ExcFrames.isElemAbelian_map_frame q hel, ?_⟩
   have e := Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv
   rw [MonoidHom.range_comp, Subgroup.range_subtype] at e
   rw [← e, hcard]

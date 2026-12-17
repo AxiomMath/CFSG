@@ -75,7 +75,7 @@ private theorem ksBFgen_cons {ix : ℕ → ℕ} {x i : ℕ} {k : ℕ → List �
       (ix (mulF x g) = c ∧ ∃ (e : ℕ) (Er' : List ℕ) (p : ℕ × ℕ) (Pr' : List (ℕ × ℕ)),
         Er = e :: Er' ∧ Pr = p :: Pr' ∧ e = mulF x g ∧ p.1 = i ∧ p.2 = j ∧
           bfsGen ix x i k L' (j + 1) (c + 1) Er' Pr' = true) := by
-  simp only [bfsGen, strictB_eq] at h ⊢
+  simp only [bfsGen, gcSB] at h ⊢
   cases hb : Nat.blt (ix (mulF x g)) c with
   | true =>
     rw [hb] at h
@@ -94,7 +94,7 @@ private theorem ksBFgen_cons {ix : ℕ → ℕ} {x i : ℕ} {k : ℕ → List �
         | nil => simp at h
         | cons p Pr' =>
           dsimp only [] at h
-          simp only [bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at h
+          simp only [gcBA, Bool.and_eq_true, Nat.beq_eq] at h
           obtain ⟨⟨hey, hpi, hpj⟩, hrun⟩ := h
           exact ⟨e, Er', p, Pr', rfl, rfl, hey, hpi, hpj, hrun⟩
 
@@ -230,7 +230,7 @@ private theorem ksBFrun_cons {ix : ℕ → ℕ} {gs : List ℕ} {n : ℕ} {x : �
     bfsRun ix gs n (x :: xs) i c Er Pr = true ↔
       (i < c ∧ bfsGen ix x i (fun c Er Pr => bfsRun ix gs n xs (i + 1) c Er Pr) gs 0 c Er Pr =
         true) := by
-  simp only [bfsRun, strictB_eq, bAnd_eq, Bool.and_eq_true, Nat.blt_eq]
+  simp only [bfsRun, gcSB, gcBA, Bool.and_eq_true, Nat.blt_eq]
 
 private theorem ksBFgo_run {ix : ℕ → ℕ} {gs E : List ℕ} {P : List (ℕ × ℕ)}
     (hix : ∀ y, ix y = E.idxOf y) (hPlen : P.length = E.length) :
@@ -293,7 +293,7 @@ theorem enumData_of_bfsOK {ix : ℕ → ℕ} {gs E : List ℕ} {P : List (ℕ ×
     cases P with
     | nil => simp at h
     | cons p Pr =>
-      simp only [bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at h
+      simp only [gcBA, Bool.and_eq_true, Nat.beq_eq] at h
       obtain ⟨⟨he, hp1, hp2⟩, hPlen, hrun⟩ := h
       have hec : e = Code.one := he.trans oneF_eq
       have hp : p = (0, 0) := Prod.ext hp1 hp2
@@ -401,7 +401,7 @@ theorem bfsOK_spec {ix : ℕ → ℕ} {gs E : List ℕ} {P : List (ℕ × ℕ)}
     cases P with
     | nil => simp at h
     | cons p Pr =>
-      simp only [bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at h
+      simp only [gcBA, Bool.and_eq_true, Nat.beq_eq] at h
       obtain ⟨-, hPlen, hrun⟩ := h
       obtain ⟨-, hcl, hpar⟩ :=
         ksBFrun_spec (E := e :: Er) (P := p :: Pr) (e :: Er) 0 1 Er Pr rfl rfl rfl hrun
@@ -439,8 +439,6 @@ theorem codeInv_go_eq (x : ℕ) : ∀ fuel y, codeInv.go x fuel y = invGo x fuel
 
 theorem codeInv_eq (bound x : ℕ) : codeInv bound x = invGo x bound x := codeInv_go_eq x bound x
 
-theorem andK_eq (a b : Bool) : andK a b = (a && b) := by cases a <;> rfl
-
 theorem invK_spec (T : IT) (n : ℕ) :
     ∀ (E C inv : List ℕ), invK T n E C inv = true → inv = C.map (fun y => T.find y n) ∧
       C.length = E.length ∧ ∀ p ∈ E.zip C, T.find p.2 n < n ∧ mulF p.1 p.2 = oneF
@@ -452,7 +450,7 @@ theorem invK_spec (T : IT) (n : ℕ) :
   | x :: E, y :: C, j :: inv, h => by
     have h' : andK (andK (Nat.beq (T.find y n) j)
         (andK (Nat.blt j n) (Nat.beq (mulF x y) oneF))) (invK T n E C inv) = true := h
-    simp only [andK_eq, Bool.and_eq_true, Nat.beq_eq, Nat.blt_eq] at h'
+    simp only [gcAK, Bool.and_eq_true, Nat.beq_eq, Nat.blt_eq] at h'
     obtain ⟨⟨h1, h2, h3⟩, h4⟩ := h'
     obtain ⟨hr, hl, hm⟩ := invK_spec T n E C inv h4
     refine ⟨by rw [List.map_cons, hr, h1], by rw [List.length_cons, List.length_cons, hl],

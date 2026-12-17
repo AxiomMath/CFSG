@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCK41
 import CFSG.Goldschmidt.Steps.G55Basic
 import CFSG.GroupTheory.ABGLocalTools.FrobeniusFixedPoints
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerOddAvg
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -243,7 +244,7 @@ private theorem two_le_finrank_of_hyperplane_ne_bot
     rw [h] at hrel
     rw [Subgroup.relIndex_self] at hrel
     exact hq.ne_one hrel.symm
-  obtain ⟨-, x, hxA, hxB⟩ := IsConcreteLE.lt_iff_le_and_exists.mp hBltA
+  obtain ⟨-, x, hxA, hxB⟩ := lt_iff_le_and_exists_mem_notMem.mp hBltA
   have hsup : B ⊔ Subgroup.zpowers x = A := by
     have hidx : (B.subgroupOf A).index = q := hrel
     have hcoat : IsCoatom (B.subgroupOf A) :=
@@ -349,19 +350,6 @@ private lemma mul_pow_zmod_val
     have hv1 : (1 : ZMod r).val = 1 := ZMod.val_one r
     rw [ZMod.val_add, hv1]
   rw [h1, h2, ← pow_mod_orderOf d (j.val + 1), hdord]
-
-private lemma card_nsmul_eq_self {M : Type*} [AddCommMonoid M] [Module (ZMod 2) M]
-    {n : ℕ} (hn : Odd n) (v : M) : n • v = v := by
-  obtain ⟨m, rfl⟩ := hn
-  have h2 : (2 : ℕ) • v = 0 := by
-    calc (2 : ℕ) • v = (2 : ZMod 2) • v := (Nat.cast_smul_eq_nsmul (R := ZMod 2) 2 v).symm
-      _ = 0 := by rw [show (2 : ZMod 2) = 0 by decide, zero_smul]
-  have h3 : ∀ k : ℕ, (2 * k : ℕ) • v = 0 := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ j ih => rw [Nat.mul_succ, add_nsmul, ih, h2, add_zero]
-  rw [add_nsmul, h3 m, one_nsmul, zero_add]
 
 private lemma sum_rho_mul_self {G V : Type*} [Group G] [Finite G]
     [AddCommGroup V] [Module (ZMod 2) V]

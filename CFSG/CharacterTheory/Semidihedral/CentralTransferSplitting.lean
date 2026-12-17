@@ -147,3 +147,34 @@ theorem exists_section_of_sylow [Finite E] [Finite G] (p : ℕ) (hp : p.Prime)
     (hp.coprime_iff_not_dvd.mpr P.not_dvd_index) s hs
 
 end CFSG.Semidihedral.CentralTransferSplitting
+
+end
+
+namespace CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc
+
+public theorem _root_.CFSG.Wreathed.SmallerRecognitionOriginalField.two_subgroup_conjugate_into_original_sylow {G : Type*} [Group G] [Finite G] (P : Sylow 2 G)
+    (A : Subgroup G) (hA : IsPGroup 2 A) : ∃ g : G, A.map (MulAut.conj g).toMonoidHom ≤ P := by
+  obtain ⟨Q, hQ⟩ := hA.exists_le_sylow
+  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G Q P
+  refine ⟨g, ?_⟩
+  have h2 : ((g • Q : Sylow 2 G) : Subgroup G) =
+      (Q : Subgroup G).map (MulAut.conj g).toMonoidHom := by
+    rw [Sylow.smul_def, Sylow.pointwise_smul_def, Subgroup.pointwise_smul_def]
+    rfl
+  rw [hg] at h2
+  rw [h2]
+  exact Subgroup.map_mono hQ
+
+end CFSG.HardMathSupport.Cooperstein.Coordinator.FFExc
+
+namespace CFSG.RankThree.SubgroupLists
+
+public theorem isCyclic_sylow_of_mulEquiv {S T : Type*} [Group S] [Group T] [Finite S] (e : S ≃* T)
+    {r : ℕ} [Fact r.Prime] (h : ∀ R : Sylow r T, IsCyclic R) (Q : Sylow r S) : IsCyclic Q := by
+  have hQ := h (Q.mapSurjective (f := e.toMonoidHom) e.surjective)
+  change IsCyclic ((Q : Subgroup S).map e.toMonoidHom) at hQ
+  exact isCyclic_of_surjective
+    ((Q : Subgroup S).equivMapOfInjective e.toMonoidHom e.injective).symm.toMonoidHom
+    ((Q : Subgroup S).equivMapOfInjective e.toMonoidHom e.injective).symm.surjective
+
+end CFSG.RankThree.SubgroupLists

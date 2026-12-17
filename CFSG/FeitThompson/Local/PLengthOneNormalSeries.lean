@@ -1,6 +1,7 @@
 module
 
 public import CFSG.FeitThompson.Definitions.ConventionForPLengthAtMostOne
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 namespace CFSG.FeitThompson
 
@@ -10,10 +11,6 @@ set_option autoImplicit true
 set_option maxSynthPendingDepth 3
 
 variable {p : ℕ} {X : Type*} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem natCard_quotient_subgroupOf (D T : Subgroup X) :
-    Nat.card (↥T ⧸ D.subgroupOf T) = D.relIndex T := (Subgroup.index_eq_card _).symm
 
 omit [Finite X] in
 theorem relIndex_comap_mk' (N : Subgroup X) [N.Normal] (S : Subgroup (X ⧸ N)) :

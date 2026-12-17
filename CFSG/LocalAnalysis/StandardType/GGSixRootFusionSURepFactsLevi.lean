@@ -28,7 +28,8 @@ theorem coord_eq_zero_of_mem_sup {w : Module.Basis (HypIndex 1 1) F (Fin 3 → F
     (hy : y ∈ Submodule.span F {w (.inr (.inr 0))} ⊔ Submodule.span F {w (.inr (.inl 0))}) :
     w.repr y (.inl 0) = 0 := by
   have hle : Submodule.span F {w (.inr (.inr 0))} ⊔ Submodule.span F {w (.inr (.inl 0))} ≤
-      LinearMap.ker ((Finsupp.lapply (.inl 0)).comp w.repr.toLinearMap) := by
+      LinearMap.ker
+        ((FunLike.evalLinearMap F (HypIndex 1 1 →₀ F) (.inl 0)).comp w.repr.toLinearMap) := by
     refine sup_le ?_ ?_ <;> rw [Submodule.span_le, Set.singleton_subset_iff] <;>
       simp [Module.Basis.repr_self]
   exact hle hy
@@ -66,8 +67,8 @@ theorem gram_reindex_hypSwap (h : UnitaryFieldData 2 a F)
 theorem eq_one_of_mulVec_basis {ι : Type*} [Fintype ι] (w : Module.Basis ι F (Fin 3 → F))
     {G : Matrix (Fin 3) (Fin 3) F} (hG : ∀ i, G *ᵥ w i = w i) : G = 1 := by
   have hlin : Matrix.toLin' G = LinearMap.id := w.ext fun i => by
-    rw [Matrix.toLin'_apply, hG, LinearMap.id_apply]
-  rw [← Matrix.toLin'_one] at hlin
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hG, LinearMap.id_apply]
+  rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_one] at hlin
   exact Matrix.toLin'.injective hlin
 
 theorem exists_transverse_sylow_pair [CharP F 2] (h : UnitaryFieldData 2 a F) :
@@ -121,7 +122,7 @@ theorem exists_transverse_sylow_pair [CharP F 2] (h : UnitaryFieldData 2 a F) :
       rw [ha₁] at this
       rw [smul_sub, sub_smul, one_smul, ← this]
     have hcoord := congrArg (fun v => w.repr v (.inl 0)) e
-    simp only [map_smul, Finsupp.smul_apply, smul_eq_mul, ha₀, Module.Basis.repr_self,
+    simp only [map_smul, smul_apply, smul_eq_mul, ha₀, Module.Basis.repr_self,
       Finsupp.single_eq_same, mul_one] at hcoord
     rw [coord_eq_zero_of_mem_sup hy, mul_zero] at hcoord
     exact (sub_eq_zero.mp hcoord).symm
@@ -139,7 +140,7 @@ theorem exists_transverse_sylow_pair [CharP F 2] (h : UnitaryFieldData 2 a F) :
     obtain ⟨μ, hμ⟩ := Submodule.mem_span_singleton.mp m1
     obtain ⟨ν, hν⟩ := Submodule.mem_span_singleton.mp m2
     have hcoord := congrArg (fun v => w.repr v (.inl 0)) (hμ.trans hν.symm)
-    simp only [map_smul, Finsupp.smul_apply, smul_eq_mul, ha₀, hb₀, Module.Basis.repr_self] at hcoord
+    simp only [map_smul, smul_apply, smul_eq_mul, ha₀, hb₀, Module.Basis.repr_self] at hcoord
     rw [Finsupp.single_eq_same, Finsupp.single_eq_of_ne (by simp), mul_one, mul_zero] at hcoord
     rw [← sub_eq_zero, ← hμ, hcoord, zero_smul]
   have h1 : G₁ = 1 := eq_one_of_mulVec_basis w fun i => by

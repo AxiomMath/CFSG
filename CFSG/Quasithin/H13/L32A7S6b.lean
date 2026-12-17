@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32A7S6a
 public import CFSG.Quasithin.H13.L32A714w
+import CFSG.Shared.Mathlib.Data.Set.Card
 
 public section
 
@@ -61,7 +62,7 @@ theorem conj_le_centralizer_of_ti {D : Subgroup G} (hTI : fusionIsTI D) (hD4 : N
   have hMod := stmtL32NModule_of_inputs E.h1332 E.h1334
   have hUe := isElemAbelian_fsuU_of E.S.hyp hMod
   have hUc : ∀ a ∈ fsuU T V, ∀ b ∈ fsuU T V, a * b = b * a := fun a ha b hb =>
-    F7.isElemAbelian_comm hUe ha hb
+    StandardType.a8nr_comm_of_mem hUe ha hb
   have hU2 : ∀ u ∈ fsuU T V, u * u = 1 := fun u hu => by
     rw [← sq]
     exact F7.isElemAbelian_pow_eq_one hUe hu
@@ -185,7 +186,7 @@ theorem conj_le_centralizer_of_ti {D : Subgroup G} (hTI : fusionIsTI D) (hD4 : N
     obtain ⟨a, ha, ha1, hab⟩ : ∃ a ∈ A, a ≠ 1 ∧ a ≠ b := by
       by_contra hno
       push Not at hno
-      have h1 := card_le_of_forall_mem A {1, b} fun x hx => by
+      have h1 := OddStandard.Harada75.dual_card_le_finset A {1, b} fun x hx => by
         by_cases hx1 : x = 1
         · simp [hx1]
         · simp [hno x hx hx1]
@@ -246,7 +247,7 @@ theorem conj_le_centralizer_of_ti {D : Subgroup G} (hTI : fusionIsTI D) (hD4 : N
       · rw [hm']
         norm_num
       · exact absurd (hm'.trans (by norm_num)) hne
-    obtain ⟨a, haA, haC⟩ := IsConcreteLE.not_le_iff_exists.mp hAC
+    obtain ⟨a, haA, haC⟩ := not_le_iff_exists_mem_notMem.mp hAC
     have haN : a ∈ Subgroup.normalizer (fsuU T V : Set G) := hUN (hAH haA)
     have hidx : (fsuU T V ⊓ Subgroup.centralizer ({a} : Set G)).relIndex (fsuU T V) ≤ 2 := by
       have hker : (commHom hUc haN).ker =

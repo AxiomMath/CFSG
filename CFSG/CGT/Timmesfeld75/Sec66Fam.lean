@@ -16,25 +16,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G]
 
-theorem le_normalizer_of_commute {H K : Subgroup G} (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) :
-    H ≤ Subgroup.normalizer (K : Set G) := fun h hh =>
-  Subgroup.centralizer_le_normalizer (K : Set G)
-    (Subgroup.mem_centralizer_iff.2 fun k hk => (hc h hh k hk).symm)
-
-theorem card_sup_le_mul_of_commute [Finite G] {H K : Subgroup G}
-    (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) :
-    Nat.card ↥(H ⊔ K) ≤ Nat.card H * Nat.card K := by
-  let φ : H × K → ↥(H ⊔ K) := fun p => ⟨(p.1 : G) * p.2, Subgroup.mul_mem_sup p.1.2 p.2.2⟩
-  have hsurj : Function.Surjective φ := by
-    rintro ⟨z, hz⟩
-    have hz' : z ∈ ((H : Set G) * (K : Set G)) := by
-      rw [← Subgroup.coe_mul_of_left_le_normalizer_right H K (le_normalizer_of_commute hc)]
-      exact hz
-    obtain ⟨p, hp, q, hq, rfl⟩ := hz'
-    exact ⟨(⟨p, hp⟩, ⟨q, hq⟩), rfl⟩
-  rw [← Nat.card_prod]
-  exact Nat.card_le_card_of_surjective φ hsurj
-
 @[expose] def sec66Fam (U Tb P : Subgroup G) : Fin 3 → Subgroup G := ![U, Tb, P]
 
 @[expose] def sec66Q (U Tb P : Subgroup G) : Subgroup G :=

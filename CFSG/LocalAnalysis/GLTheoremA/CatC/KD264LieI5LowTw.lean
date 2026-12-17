@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Lang.E6Descent.RankTwistedE6
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 

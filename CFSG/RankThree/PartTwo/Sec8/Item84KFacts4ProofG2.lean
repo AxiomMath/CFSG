@@ -9,6 +9,9 @@ import CFSG.RankThree.PartTwo.KFacts.K73Lines
 import CFSG.RankThree.Chevalley.SteinbergCAG2ToralPrimePlane
 import CFSG.LieType.Chevalley.RootDiagonalWeylTransporter
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -24,22 +27,6 @@ open scoped MatrixGroups
 section TwoByTwo
 
 variable {K : Type} [Field K]
-
-theorem commute_of_commute_nonscalar {B X Y : Matrix (Fin 2) (Fin 2) K}
-    (hB : B 0 1 ≠ 0 ∨ B 1 0 ≠ 0 ∨ B 0 0 ≠ B 1 1) (hX : X * B = B * X) (hY : Y * B = B * Y) :
-    X * Y = Y * X := by
-  have eX : ∀ i j, (X * B) i j = (B * X) i j := fun i j => by rw [hX]
-  have eY : ∀ i j, (Y * B) i j = (B * Y) i j := fun i j => by rw [hY]
-  have x00 := eX 0 0
-  have x01 := eX 0 1
-  have x10 := eX 1 0
-  have y00 := eY 0 0
-  have y01 := eY 0 1
-  have y10 := eY 1 0
-  simp only [Matrix.mul_apply, Fin.sum_univ_two] at x00 x01 x10 y00 y01 y10
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp only [Matrix.mul_apply, Fin.sum_univ_two] <;>
-    rcases hB with hb | hc | had <;> grind
 
 end TwoByTwo
 
@@ -116,9 +103,9 @@ theorem false_of_conj_long_short [Finite K] (h31 : 3 ∣ Nat.card K - 1)
       rw [e]
       apply hcomm
       · rw [← hkz]
-        exact conj_mem_centralizer (hNC ha)
+        exact ClassicalInvolution.Sp62Rec.conj_mem_centralizer_singleton (hNC ha)
       · rw [← hkz]
-        exact conj_mem_centralizer (hNC hb)
+        exact ClassicalInvolution.Sp62Rec.conj_mem_centralizer_singleton (hNC hb)
     intro n hn
     rw [← hperf] at hn
     exact hle hn
@@ -197,7 +184,7 @@ theorem exists_conj_torus_pair [Finite K] (h31 : 3 ∣ Nat.card K - 1) {u v : ad
     exact ((((Commute.pow_pow_self Xu i i').mul_right c1).mul_left
       (c2.mul_right (Commute.pow_pow_self Xv j j'))) : Commute _ _).eq
   obtain ⟨ζ, hζ⟩ := exists_units_orderOf_eq_of_dvd_card_sub_one Nat.prime_three h31
-  obtain ⟨hω, hω1⟩ := primitive_cube_root_of_orderOf hζ
+  obtain ⟨hω, hω1⟩ := cube_root_of_orderOf_eq_three hζ
   obtain ⟨Y, hY⟩ := exists_diagonalizing_of_commuting_cube_one (ζ : K) hω hω1 E' hE'3 hE'c
   have hdu := phi_diag_mem_torusGroup φ hφ (Y * Xu * Y⁻¹)
     (hY Xu (Subgroup.subset_closure (by simp)))

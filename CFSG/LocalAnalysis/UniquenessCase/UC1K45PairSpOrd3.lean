@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K45PairSpPlane
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -87,12 +89,12 @@ theorem isCompl_commSp_orth (hB : B.Nondegenerate) (ha : OrdThree B a) :
     obtain ⟨hxP, hxO⟩ := Submodule.mem_inf.mp hx
     have hfix : a x = x := (fixed_iff_mem_orth hB ha.isom x).mpr hxO
     have h := sq_add_add_one ha hxP
-    rw [hfix, hfix, add_self_eq_zero', zero_add] at h
+    rw [hfix, hfix, f2_add_self, zero_add] at h
     exact h
   · rw [codisjoint_iff, eq_top_iff]
     intro w _
     have hfix : a (w - (a (a w) - a w)) = w - (a (a w) - a w) := by
-      have h := add_self_eq_zero' (a (a w) - w)
+      have h := f2_add_self (a (a w) - w)
       have h' : a (w - (a (a w) - a w)) - (w - (a (a w) - a w)) =
           (a (a w) - w) + (a (a w) - w) := by
         simp only [map_sub, ha.apply_cube]

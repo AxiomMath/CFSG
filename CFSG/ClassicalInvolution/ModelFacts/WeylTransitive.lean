@@ -59,7 +59,7 @@ private theorem Orth.map_reflection {α y : I → ℤ} (i : I) (hy : Orth hA α 
   intro w
   have h := form_reflection hA i (weylAction hA w α) (reflection A i y)
   have hii : reflection A i (reflection A i y) = y := by
-    simpa using LinearMap.congr_fun (reflection_mul_self (hA.apply_self i)) y
+    simpa using LinearMap.congr_fun (reflection_mul_self (hA.isGeneralizedCartan.diag i)) y
   rw [hii] at h
   have h' := hy ((coxeterMatrix hA).toCoxeterSystem.simple i * w)
   rw [weylAction_mul_apply, weylAction_simple] at h'
@@ -98,7 +98,7 @@ theorem eq_zero_of_forall_form_weylAction (hirr : IsIrreducible A) {α : I → �
         · exfalso
           have h1 := hj _ hi
           rw [coroot_single] at h1
-          exact hij (hA.apply_eq_zero_iff.mpr h1)
+          exact hij ((hA.isGeneralizedCartan.zero_comm _ _).mpr h1)
     have h0 : form hA (toRat α) (toRat α) = 0 := by
       rw [form_eq_sum]
       refine Finset.sum_eq_zero fun l _ => ?_

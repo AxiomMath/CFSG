@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23ExU16
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf5Hyp
 
 public section
 
@@ -38,15 +40,6 @@ theorem q8_exists_inv_conj {P : Subgroup Y} (φ : ↥P ≃* QuaternionGroup 2) {
     rw [map_mul, map_mul, map_inv, map_inv, MulEquiv.apply_symm_apply]
     exact hy0
   exact congrArg Subtype.val this
-
-theorem mem_normalizer_of_maps_gens {S₀ : Set Y} {y : Y}
-    (h : ∀ s ∈ S₀, y * s * y⁻¹ ∈ Subgroup.closure S₀) :
-    y ∈ Subgroup.normalizer ((Subgroup.closure S₀ : Subgroup Y) : Set Y) := by
-  have hle : Subgroup.closure S₀ ≤ (Subgroup.closure S₀).comap (MulAut.conj y).toMonoidHom := by
-    rw [Subgroup.closure_le]
-    intro s hs
-    exact h s hs
-  exact Subgroup.mem_normalizer_fintype fun x hx => hle hx
 
 theorem hyp51_ut_uet (hc : P23Cfg n Y R S t K' W u e g)
     (v2 : Hyp51At (Subgroup.closure ({u * e, u, t} : Set Y)) (u * e))

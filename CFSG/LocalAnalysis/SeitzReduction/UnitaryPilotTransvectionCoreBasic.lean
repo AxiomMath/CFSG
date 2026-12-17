@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherIsotropicRadical
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -197,7 +198,7 @@ theorem pow_three_eq_zero (hij : i ≠ j) {X : Matrix (Fin n) (Fin n) K}
     X ^ 3 = 0 := by
   have hperp : ∀ u, (X *ᵥ u) i + (X *ᵥ u) j = 0 := fun u => by
     rw [← tvVec_dotProduct, dotProduct_mulVec, hvX, zero_dotProduct]
-  refine UnitaryHigher.eq_zero_of_forall_mulVec_eq_zero fun u => ?_
+  refine eq_zero_of_forall_mulVec_eq_zero fun u => ?_
   rw [pow_three, ← mulVec_mulVec, ← mulVec_mulVec,
     mulVec_eq_smul_tvVec hij hXv hJ (hperp u) (hperp _), mulVec_smul, hXv, smul_zero]
 

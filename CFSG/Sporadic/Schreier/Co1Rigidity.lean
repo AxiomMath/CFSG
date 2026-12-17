@@ -1,9 +1,13 @@
 module
 
 public import CFSG.Sporadic.Schreier.Co1LocalExt
-public import CFSG.Sporadic.Schreier.Co1RigidCheck
 public import CFSG.Sporadic.Schreier.Co1Propagate
 public import CFSG.Sporadic.Schreier.Co1Descent
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.SporSch.Co1.Rigid
+public import Certificates.Certificate2145
+import CFSG.Shared.Sporadic.HS.SmallF2Spec
 
 public section
 
@@ -22,30 +26,10 @@ theorem rig_facts : Native.mul Native.qMat Native.qInv = Native.one ∧
     Native.aRows 1 = Native.yR ∧ Native.aRows 1 ≠ Native.one ∧ Native.wf (Native.aRows 1) = true ∧
     Native.wf Native.one = true ∧ Native.freeA.size = 8 ∧
     ∀ f < 8, (Native.freeA.getD f (0, 0)).1 < 24 ∧ (Native.freeA.getD f (0, 0)).2 < 24 := by
-  have h := rig_check
+  have h := CertificateChecks.KernelSporSch.Co1Rigid.rig
   simp only [Native.rigCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range,
     bne_iff_ne, ne_eq, decide_eq_true_eq, and_assoc] at h
   exact h
-
-theorem rowsMatrix_mul (X Y : Native.Rows) :
-    rowsMatrix 24 (Native.mul X Y) = rowsMatrix 24 X * rowsMatrix 24 Y :=
-  rowsMatrix_mulRows 24 X Y
-
-theorem rowsMatrix_one : rowsMatrix 24 Native.one = 1 := rowsMatrix_idRows 24
-
-theorem rowsMatrix_inj {X Y : Native.Rows} (hX : Native.wf X = true) (hY : Native.wf Y = true)
-    (h : rowsMatrix 24 X = rowsMatrix 24 Y) : X = Y := by
-  unfold Native.wf at hX hY
-  simp only [Bool.and_eq_true, beq_iff_eq, Array.all_eq_true, decide_eq_true_eq] at hX hY
-  obtain ⟨hXs, hXb⟩ := hX
-  obtain ⟨hYs, hYb⟩ := hY
-  refine Array.ext (hXs.trans hYs.symm) fun i hi hi' => ?_
-  have hi24 : i < 24 := hXs ▸ hi
-  refine toVecD_injective (hXb i hi) (hYb i hi') (funext fun j => ?_)
-  have hij := congrFun (congrFun h ⟨i, hi24⟩) j
-  rw [rowsMatrix_apply, rowsMatrix_apply, Array.getElem?_eq_getElem hi,
-    Array.getElem?_eq_getElem hi', Option.getD_some, Option.getD_some] at hij
-  exact hij
 
 theorem c_rep
     (i : Fin 2) : MRep (Native.cRows i.val) (c i) :=
@@ -90,11 +74,6 @@ noncomputable def rigQi : Mat24 := rowsMatrix 24 Native.qInv
 theorem rigQ_mul_rigQi : rigQ * rigQi = 1 := by
   rw [rigQ, rigQi, ← rowsMatrix_mul, rig_facts.1, rowsMatrix_one]
 
-theorem ofFn_getD {α : Type*} {n : ℕ} (f : Fin n → α) (d : α) {i : ℕ} (hi : i < n) :
-    (Array.ofFn f).getD i d = f ⟨i, hi⟩ := by
-  rw [Array.getD_eq_getD_getElem?, Array.getElem?_ofFn]
-  simp only [hi, ↓reduceDIte, Option.getD_some]
-
 noncomputable def hqM (i : Fin 3) : Mat24 := rowsMatrix 24 (Native.hqT.getD i.val Native.one)
 
 theorem hqM_eq
@@ -115,7 +94,7 @@ theorem basis_facts :
       Native.mul (Native.hqT.getD i Native.one) (Native.dqT.getD f Native.one)) ∧
     ∀ g < 8, ((Native.dqT.getD f Native.one).getD (Native.freeA.getD g (0, 0)).1 0).testBit
       (Native.freeA.getD g (0, 0)).2 = decide (f = g) := by
-  have h := basis_check
+  have h := CertificateChecks.KernelSporSch.Co1Rigid.basis
   simp only [Native.basisCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true,
     List.mem_range] at h
   intro f hf
@@ -164,7 +143,7 @@ theorem rigN_sum (u v : Fin 24 × Fin 24) :
 theorem rig_step (u : Fin 24 × Fin 24) (hu : 0 < rigRank u) :
     ((rigEqs u).map fun c => rigN c u).sum = 1 ∧
       ∀ v, v ≠ u → rigRank u ≤ rigRank v → ((rigEqs u).map fun c => rigN c v).sum = 0 := by
-  have h := prop_check
+  have h := CertificateChecks.KernelSporSch.Co1Rigid.prop
   simp only [Native.propCheck, List.all_eq_true, List.mem_range, Bool.or_eq_true, beq_iff_eq,
     Bool.and_eq_true, decide_eq_true_eq, Bool.not_eq_true'] at h
   have hn : 24 * u.1.val + u.2.val < 576 := by omega
@@ -199,7 +178,7 @@ theorem rigN_eq (c : ℕ) (u : Fin 24 × Fin 24) :
 
 theorem free_facts
     (u : Fin 24 × Fin 24) (hu : rigRank u = 0) : ∃ f, freeP f = u := by
-  have h := free_check
+  have h := CertificateChecks.KernelSporSch.Co1Rigid.free
   simp only [Native.freeCheck, List.all_eq_true, List.mem_range, Bool.or_eq_true, bne_iff_ne,
     ne_eq, List.any_eq_true, beq_iff_eq] at h
   have hn : 24 * u.1.val + u.2.val < 576 := by omega
@@ -247,10 +226,6 @@ theorem zeroRows_eq : rowsMatrix 24 Native.zeroRows = 0 := by
   simp only [i.isLt, ↓reduceDIte, Option.getD_some, Matrix.zero_apply, toVecD_apply,
     Nat.zero_testBit, Bool.false_eq_true, ↓reduceIte]
 
-theorem zmod2_cases (z : ZMod 2) : z = 0 ∨ z = 1 := by
-  revert z
-  decide
-
 theorem candRows_eq (ε : Fin 8 → ZMod 2) :
     rowsMatrix 24 (Native.candRows fun f => decide (ε f = 1)) = ∑ f, ε f • dsM f := by
   have key : ∀ (l : List (Fin 8)) (R : Native.Rows), rowsMatrix 24 (l.foldl (fun R f =>
@@ -266,7 +241,7 @@ theorem candRows_eq (ε : Fin 8 → ZMod 2) :
       rcases zmod2_cases (ε f) with h | h
       · simp only [h, zero_ne_one, decide_false, Bool.false_eq_true, ↓reduceIte, zero_smul,
           add_zero]
-      · simp only [h, decide_true, ↓reduceIte, one_smul, rowsMatrix_add, dsM]
+      · simp only [h, decide_true, ↓reduceIte, one_smul, Co1Patterson.rowsMatrix_add, dsM]
   rw [Native.candRows, key, zeroRows_eq, zero_add, Fin.sum_univ_def]
 
 theorem rigidity_main
@@ -316,14 +291,14 @@ theorem rigidity_main
   rw [← pow_two, hX2] at hX2rep
   have hX28rep := (hXrep.mul rep_y).pow 28
   rw [← a_one_eq, hX28] at hX28rep
-  have hok := cand_check fun f => decide ((rigQi * Tm * rigQ) (freeP f).1 (freeP f).2 = 1)
+  have hok := CertificateChecks.KernelSporSch.Co1Rigid.cand fun f => decide ((rigQi * Tm * rigQ) (freeP f).1 (freeP f).2 = 1)
   simp only [Native.candOK, Bool.and_eq_true, Bool.or_eq_true, bne_iff_ne, ne_eq,
     beq_iff_eq] at hok
   obtain ⟨⟨hw1, hw2⟩, hc⟩ := hok
   have hone := rig_facts.2.2.2.2.2.2.2.2.2.1
   rcases hc with (h | h) | h
-  · exact absurd (rowsMatrix_inj hw1 hone (hX2rep.trans MRep.one.symm)) h
-  · exact absurd (rowsMatrix_inj hw2 hone (hX28rep.trans MRep.one.symm)) h
+  · exact absurd (CFSG.Sporadic.Co1Schreier.rowsMatrix_injective_of_wf hw1 hone (hX2rep.trans MRep.one.symm)) h
+  · exact absurd (CFSG.Sporadic.Co1Schreier.rowsMatrix_injective_of_wf hw2 hone (hX28rep.trans MRep.one.symm)) h
   · have hT1 : ThreeLocal.x⁻¹ * X = 1 := MRep.eq (h ▸ hRep) MRep.one
     calc X = ThreeLocal.x * (ThreeLocal.x⁻¹ * X) := by rw [mul_inv_cancel_left]
       _ = ThreeLocal.x := by rw [hT1, mul_one]
@@ -336,7 +311,7 @@ theorem local_extension_matrix_rigidity :
   refine ⟨a_one_eq, fun h => ?_, ?_, ?_, x_mul_extH, rigidity_main⟩
   · have h1 := a_rep 1
     rw [h] at h1
-    exact rig_facts.2.2.2.2.2.2.2.1 (rowsMatrix_inj rig_facts.2.2.2.2.2.2.2.2.1
+    exact rig_facts.2.2.2.2.2.2.2.1 (CFSG.Sporadic.Co1Schreier.rowsMatrix_injective_of_wf rig_facts.2.2.2.2.2.2.2.2.1
       rig_facts.2.2.2.2.2.2.2.2.2.1 (h1.trans MRep.one.symm))
   · rw [pow_two]
     exact MRep.eq (rep_x.mul rep_x) (rig_facts.2.2.2.2.1 ▸ MRep.one)

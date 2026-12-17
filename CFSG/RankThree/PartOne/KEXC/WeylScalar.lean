@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KF.WCtx
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,7 +39,7 @@ theorem exists_scalar_of_weylConjAut (S : WCtx act L F) {y : G}
   obtain ⟨v, hv⟩ := S.tor.surjective ⟨f, hf⟩
   have hfv : f = ((S.tor v : F) : G) := by rw [hv]
   have h2 : ((S.tor (act γ (v ^ k)) : F) : G) = g * ((S.tor v : F) : G) ^ k * g⁻¹ := by
-    rw [← S.actF_apply, S.actF_eq, ← hgγ, WCtx.coe_normalizerMonoidHom_apply hgF, map_zpow,
+    rw [← S.actF_apply, S.actF_eq, ← hgγ, coe_normalizerMonoidHom_apply hgF, map_zpow,
       Subgroup.coe_zpow]
   calc y * f * y⁻¹ = ((S.tor (weylConjAut S hyF v) : F) : G) := by
         rw [coe_tor_weylConjAut, hfv]

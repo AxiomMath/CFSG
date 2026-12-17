@@ -8,8 +8,6 @@ namespace CFSG.QuasithinUnique.Vol2Native.L239K
 
 open Equiv Equiv.Perm CFSG.Permutation.FinPack
 
-theorem h16 : 7 ≤ 16 := by norm_num
-
 @[expose] noncomputable def commK (c d : ℕ) : Bool := Nat.beq (mulK 7 c d) (mulK 7 d c)
 
 @[expose] noncomputable def cB (c : ℕ) : Bool := commK c 105194241 && evenK 7 c
@@ -20,8 +18,8 @@ theorem cB_iff (hs : enc s = 105194241) (a : Perm (Fin 7)) :
     (a * s = s * a ∧ sign a = 1) ↔ cB (enc a) = true := by
   have e : commK (enc a) 105194241 = true ↔ a * s = s * a := by
     rw [← hs]
-    exact comm_enc_iff h16
-  rw [cB.eq_1, Bool.and_eq_true, ← sign_eq_one_iff_evenK h16, e]
+    exact comm_enc_iff Quasithin.H13.VolI.A7WordsK.hn7
+  rw [cB.eq_1, Bool.and_eq_true, ← sign_eq_one_iff_evenK Quasithin.H13.VolI.A7WordsK.hn7, e]
 
 theorem ne_of_beq {σ τ : Perm (Fin 7)} (h : Nat.beq (enc σ) (enc τ) = false) : σ ≠ τ :=
   fun e => by
@@ -58,16 +56,16 @@ theorem not_klein_K (hs : enc s = 105194241) (he : enc (1 : Perm (Fin 7)) = 1061
     simp only [KL, List.mem_cons, List.not_mem_nil, or_false] at e
     rw [← he, ← h₁, ← h₂, ← h₃] at e
     rcases e with e | e | e | e
-    · exact Or.inl (enc_inj h16 e)
-    · exact Or.inr (Or.inl (enc_inj h16 e))
-    · exact Or.inr (Or.inr (Or.inl (enc_inj h16 e)))
-    · exact Or.inr (Or.inr (Or.inr (enc_inj h16 e)))
+    · exact Or.inl (enc_inj Quasithin.H13.VolI.A7WordsK.hn7 e)
+    · exact Or.inr (Or.inl (enc_inj Quasithin.H13.VolI.A7WordsK.hn7 e))
+    · exact Or.inr (Or.inr (Or.inl (enc_inj Quasithin.H13.VolI.A7WordsK.hn7 e)))
+    · exact Or.inr (Or.inr (Or.inr (enc_inj Quasithin.H13.VolI.A7WordsK.hn7 e)))
   rw [qNK.eq_1, (cB_iff hs y).1 hy, e1] at h
   simp only [Bool.not_true, Bool.false_or, Bool.not_eq_true'] at h
   obtain ⟨c, hc⟩ := exists_of_walkK (P := wB (enc y)) h
-  rw [wB.eq_1, Bool.and_eq_true, Bool.not_eq_true', ← enc_inv h16] at hc
-  simp only [← enc_mul h16] at hc
-  rw [← enc_pow h16 he, ← he] at hc
+  rw [wB.eq_1, Bool.and_eq_true, Bool.not_eq_true', ← enc_inv Quasithin.H13.VolI.A7WordsK.hn7] at hc
+  simp only [← enc_mul Quasithin.H13.VolI.A7WordsK.hn7] at hc
+  rw [← enc_pow Quasithin.H13.VolI.A7WordsK.hn7 he, ← he] at hc
   exact ⟨c, (cB_iff hs c).2 hc.1, ne_of_beq hc.2⟩
 
 @[expose] noncomputable def KL3 : List ℕ := [106177281, 105198081, 105194256]
@@ -90,7 +88,7 @@ theorem conj_K (hs : enc s = 105194241) {l : List (Perm (Fin 7))} (hl : l.map en
     (P := fun c => cB c && Nat.beq (mulK 7 c (enc y)) (mulK 7 (enc v) c)) h
   simp only [Bool.and_eq_true] at hc
   obtain ⟨hc1, hc2⟩ := hc
-  rw [← enc_mul h16, ← enc_mul h16, beq_enc_iff h16] at hc2
+  rw [← enc_mul Quasithin.H13.VolI.A7WordsK.hn7, ← enc_mul Quasithin.H13.VolI.A7WordsK.hn7, beq_enc_iff Quasithin.H13.VolI.A7WordsK.hn7] at hc2
   exact ⟨c, (cB_iff hs c).2 hc1, by rw [mul_inv_eq_iff_eq_mul]; exact hc2⟩
 
 @[expose] noncomputable def kB : Bool :=
@@ -104,17 +102,17 @@ theorem klein_K {l : List (Perm (Fin 7))} (hl : l.map enc = KL) :
     rw [← hl]
     exact List.mem_map_of_mem h'
   have hmem : ∀ a : Perm (Fin 7), memK (enc a) KL = true ↔ a ∈ l := fun a => by
-    rw [memK_iff, ← hl, ← mem_iff_enc h16]
+    rw [memK_iff, ← hl, ← mem_iff_enc Quasithin.H13.VolI.A7WordsK.hn7]
   have H : ∀ x ∈ l, (∀ y ∈ l, x * y ∈ l) ∧ x⁻¹ ∈ l ∧ sign x = 1 := by
     intro x hx
     have h := allK_iff.1 kB_check (enc x) (hm hx)
     simp only [Bool.and_eq_true] at h
     obtain ⟨h1, h2, h3⟩ := h
-    refine ⟨fun y hy => ?_, ?_, (sign_eq_one_iff_evenK h16 x).2 h3⟩
+    refine ⟨fun y hy => ?_, ?_, (sign_eq_one_iff_evenK Quasithin.H13.VolI.A7WordsK.hn7 x).2 h3⟩
     · have := allK_iff.1 h1 (enc y) (hm hy)
-      rw [← enc_mul h16, hmem] at this
+      rw [← enc_mul Quasithin.H13.VolI.A7WordsK.hn7, hmem] at this
       exact this
-    · rw [← enc_inv h16, hmem] at h2
+    · rw [← enc_inv Quasithin.H13.VolI.A7WordsK.hn7, hmem] at h2
       exact h2
   exact ⟨fun x hx => (H x hx).1, fun x hx => (H x hx).2.1, fun x hx => (H x hx).2.2⟩
 

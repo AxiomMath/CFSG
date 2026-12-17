@@ -21,11 +21,6 @@ theorem mD_eq_bd : (mD : Matrix (Fin 4) (Fin 4) K) = bd 1 Y2 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [mD, bd, Y2, Matrix.diagonal]
 
-theorem bd_map_pow {q : ℕ} (hq : q ≠ 0) (B B' : Matrix (Fin 2) (Fin 2) K) :
-    (bd B B').map (· ^ q) = bd (B.map (· ^ q)) (B'.map (· ^ q)) := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [bd, zero_pow hq]
-
 theorem bd_mul_blockMat2 (M M' Y Y' : Matrix (Fin 2) (Fin 2) K) (h : M' * Y = Y' * M') :
     bd M M' * blockMat 4 2 Y = blockMat 4 2 Y' * bd M M' := by
   have e00 := congrFun (congrFun h 0) 0
@@ -79,7 +74,7 @@ theorem ext_class_std
     (h3 : ∀ g, FixOut (p ^ f) ((mD : Matrix (Fin 4) (Fin 4) K) * ξ'.map (· ^ (p ^ f))) g → g ∈ Γ) :
     Γ = ⊤ := by
   have : Fact p.Prime := ⟨hp⟩
-  have : CharP K p := GenLocDiagU.charP_of_card hp hK
+  have : CharP K p := AGLEmbedding.UnitaryModel.charP_of_card hp hK
   have hq : Odd (p ^ f) := (hp.odd_of_ne_two hp2).pow
   have hq0 : p ^ f ≠ 0 := hq.pos.ne'
   have h2' : (2 : K) ≠ 0 := GenLocU4ExtFrame.two_ne_zero_of_card hp hp2 hK
@@ -95,7 +90,7 @@ theorem ext_class_std
       rw [← bd_mul, hξsq, ← bd_neg, bd_one]
     exact (bd_inj e).2
   have hrel2 : N2 * Y2 = -(Y2 * N2.map (· ^ (p ^ f))) := by
-    rw [mD_eq_bd, bd_map_pow hq0, bd_mul, bd_mul, bd_neg] at hrel
+    rw [mD_eq_bd, GenLocU4OutFrSplit.bd_map hq0, bd_mul, bd_mul, bd_neg] at hrel
     exact (bd_inj hrel).2
   have hN2tr : N2 1 1 = -N2 0 0 := GenLocU4ExtBd.tr_zero hq4 h2' N2 hN2sq hN2u
   have hN2det : N2.det = 1 := by
@@ -149,7 +144,7 @@ theorem ext_class_std
     · intro x hx
       refine h3 _ ?_
       unfold FixOut
-      rw [coe_frameBlock_one hK hP 2 x, map_blockMat_pow, mD_eq_bd, bd_map_pow hq0, bd_mul]
+      rw [coe_frameBlock_one hK hP 2 x, map_blockMat_pow, mD_eq_bd, GenLocU4OutFrSplit.bd_map hq0, bd_mul]
       exact bd_mul_blockMat2 _ _ _ _ (typeIV_of_comm (GenLocU4Gen.su2_map_bar x) hbarN hx)
   have hB2 : ∀ g, GenLocU4Gen.InBlock (p ^ f) (1 : GL (Fin 4) K) 2 g → g ∈ Γ := by
     intro g hg

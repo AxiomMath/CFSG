@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsEightsCon
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4Inputs46
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCyclicCenterModel
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsEightsConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -50,7 +53,7 @@ theorem l34EightsConnectedFact :
     have hxc : ∀ y ∈ K, x * y = y * x := fun y hy => (hKc y hy x hxP).symm
     refine ⟨(isElemTwo_zpowers hx2).sup hKe (commute_zpowers_left hxc), ?_,
       sup_le (zpowers_le.2 hxP) hKP⟩
-    rw [card_zpowers_sup_eq hx2 (mem_normalizer_of_commute hxc) hxK, hK4]
+    rw [card_zpowers_sup_eq hx2 (modelB_mem_normalizer_of_comm hxc) hxK, hK4]
   have hcomm4 : ∀ {x : G} (hxP : x ∈ P), q (jq J ⟨x, hP.1 hxP⟩) = wordPerm (tg 4) →
       ∀ a ∈ zpowers x ⊔ K, ∀ b ∈ zpowers c₄ ⊔ K, a * b = b * a := by
     intro x hxP hqx
@@ -65,7 +68,7 @@ theorem l34EightsConnectedFact :
       calc x * c₄ = c₄ * ((c₄⁻¹ * x) * c₄) := by group
         _ = c₄ * (c₄ * (c₄⁻¹ * x)) := by rw [h1]
         _ = c₄ * x := by group
-    refine commute_sup_left (commute_sup_right (commute_zpowers_zpowers hxc₄) ?_)
+    refine sup_mul_comm (commute_sup_right (zpowers_cross_comm hxc₄) ?_)
       (commute_sup_right ?_ hKe.1)
     · exact commute_zpowers_left fun y hy => (hKc y hy x hxP).symm
     · exact commute_symm (commute_zpowers_left fun y hy => (hKc y hy c₄ hc₄P).symm)
@@ -105,9 +108,9 @@ theorem l34EightsConnectedFact :
     have hle : zpowers x ⊔ K ≤ (zpowers (n * x * n⁻¹) ⊔ K).comap (MulAut.conj n).toMonoidHom :=
       sup_le (zpowers_le.2 (by
         rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-        exact mem_sup_left (mem_zpowers _))) fun k hk => by
+        exact Subgroup.mem_sup_left (mem_zpowers _))) fun k hk => by
         rw [mem_comap, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hnK k hk]
-        exact mem_sup_right hk
+        exact Subgroup.mem_sup_right hk
     exact hle ha
   obtain ⟨e, heE, heK, nE, hnEJ, hnEK, he'P, he'q⟩ := key hEP hE
   obtain ⟨f, hfF, hfK, nF, hnFJ, hnFK, hf'P, hf'q⟩ := key hFP hF
@@ -133,8 +136,8 @@ theorem l34EightsConnectedFact :
     hF.1.sup hKe fun x hx y hy => (hKc y hy x (hFP hx)).symm
   have hEK8 : 8 ≤ Nat.card ↥(E ⊔ K) := hE.2 ▸ Subgroup.card_le_of_le le_sup_left
   have hFK8 : 8 ≤ Nat.card ↥(F ⊔ K) := hF.2 ▸ Subgroup.card_le_of_le le_sup_left
-  have hAeEK : zpowers e ⊔ K ≤ E ⊔ K := sup_le (zpowers_le.2 (mem_sup_left heE)) le_sup_right
-  have hAfFK : zpowers f ⊔ K ≤ F ⊔ K := sup_le (zpowers_le.2 (mem_sup_left hfF)) le_sup_right
+  have hAeEK : zpowers e ⊔ K ≤ E ⊔ K := sup_le (zpowers_le.2 (Subgroup.mem_sup_left heE)) le_sup_right
+  have hAfFK : zpowers f ⊔ K ≤ F ⊔ K := sup_le (zpowers_le.2 (Subgroup.mem_sup_left hfF)) le_sup_right
   refine ⟨g, hgJ, ?_⟩
   have c0 : AbelianConnectedIn J 3 E E :=
     ⟨hEP.trans hP.1, hE.1.isAbelianTwoOfRank (by rw [hE.2]), Relation.ReflTransGen.refl⟩
@@ -143,23 +146,23 @@ theorem l34EightsConnectedFact :
   have c2 := connected_step c1 (hAeP.trans hP.1) hAee (by rw [hAe8])
     (comm_of_le_elem hEKe le_rfl hAeEK)
   have c3 := connected_step c2 (conjugate_le (hA4P.trans hP.1) hnEJ)
-    (isElemTwo_conjugate hA4e nE) (by rw [card_conjugate, hA48]) fun a ha b hb => by
-      have h1 := hcomm4 he'P he'q _ (hconjA hnEK a ha) _ (mem_conjugate_iff.1 hb)
+    (isElemTwo_conjugate hA4e nE) (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hA48]) fun a ha b hb => by
+      have h1 := hcomm4 he'P he'q _ (hconjA hnEK a ha) _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hb)
       calc a * b = nE⁻¹ * ((nE * a * nE⁻¹) * (nE * b * nE⁻¹)) * nE := by group
         _ = nE⁻¹ * ((nE * b * nE⁻¹) * (nE * a * nE⁻¹)) * nE := by rw [h1]
         _ = b * a := by group
   have c4 := connected_step c3 (conjugate_le (hAfP.trans hP.1) hgJ)
-    (isElemTwo_conjugate hAfe g) (by rw [card_conjugate, hAf8]) fun a ha b hb => by
-      have hb' := hconjA hnFK _ (mem_conjugate_iff.1 hb)
+    (isElemTwo_conjugate hAfe g) (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hAf8]) fun a ha b hb => by
+      have hb' := hconjA hnFK _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hb)
       rw [show nF * (g * b * g⁻¹) * nF⁻¹ = nE * b * nE⁻¹ by rw [hg]; group] at hb'
-      have h1 := hcomm4 hf'P hf'q _ hb' _ (mem_conjugate_iff.1 ha)
+      have h1 := hcomm4 hf'P hf'q _ hb' _ (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 ha)
       calc a * b = nE⁻¹ * ((nE * a * nE⁻¹) * (nE * b * nE⁻¹)) * nE := by group
         _ = nE⁻¹ * ((nE * b * nE⁻¹) * (nE * a * nE⁻¹)) * nE := by rw [h1]
         _ = b * a := by group
   have c5 := connected_step c4 (conjugate_le ((sup_le hFP hKP).trans hP.1) hgJ)
-    (isElemTwo_conjugate hFKe g) (by rw [card_conjugate]; exact hFK8)
+    (isElemTwo_conjugate hFKe g) (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card]; exact hFK8)
     (comm_conjugate (comm_of_le_elem hFKe hAfFK le_rfl) g)
   exact connected_step c5 (conjugate_le (hFP.trans hP.1) hgJ) (isElemTwo_conjugate hF.1 g)
-    (by rw [card_conjugate, hF.2]) (comm_conjugate (comm_of_le_elem hFKe le_rfl le_sup_left) g)
+    (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hF.2]) (comm_conjugate (comm_of_le_elem hFKe le_rfl le_sup_left) g)
 
 end CFSG.ComponentClassification.GrSLit.L34Facts

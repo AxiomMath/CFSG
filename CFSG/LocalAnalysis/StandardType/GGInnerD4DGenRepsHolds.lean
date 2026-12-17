@@ -12,20 +12,11 @@ namespace CFSG.StandardType.GGInnerD4DGenParts
 
 open CFSG CFSG.Assembly CFSG.StandardType
 
-private theorem ltrdg2_nontrivial {K : Type} [Field K]
-    {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-    {Q : QuadraticForm K V}
-    (hT : ∃ U : Submodule K V, Module.finrank K U = 3 ∧ ∀ u ∈ U, Q u = 0) :
-    Nontrivial V := by
-  obtain ⟨U, hU, -⟩ := hT
-  exact Module.nontrivial_of_finrank_pos (R := K)
-    (lt_of_lt_of_le (by omega) (Submodule.finrank_le U))
-
 theorem orthogonalInnerRepresentatives_holds :
     S2MathAs51600Contracts.OrthogonalInnerRepresentatives := by
   intro K _ _ _ V _ _ _ Q hQ hT X _ hX θ A hA hAI
   classical
-  have : Nontrivial V := ltrdg2_nontrivial hT
+  have : Nontrivial V := sdo_nontrivial_of_threeSingular hT
   let Ω := CFSG.RankThree.Classical2.orthDerived Q
   let R := CFSG.RankThree.Classical2.ProjOrthDerived Q
   set ρ : Ω →* R := QuotientGroup.mk' _ with hρ
@@ -43,7 +34,7 @@ theorem orthogonalInnerRepresentatives_holds :
   have hZ : Subgroup.center R = ⊥ :=
     CFSG.RankThree.PartOne.KCOrthogonalModel.center_projOrthDerived_eq_bot hQ hT
   have hconjinj : Function.Injective (MulAut.conj : R →* MulAut R) :=
-    CFSG.RankThree.PartOne.KCOrthogonalD4.conj_injective_of_trivial_center hZ
+    conj_injective_of_center_bot hZ
   set c : Ω →* MulAut R := (MulAut.conj : R →* MulAut R).comp ρ with hc
   have hcinj : Function.Injective c := hconjinj.comp hρinj
   set φ : A →* MulAut R := (ggInducedAut θ).comp A.subtype with hφ

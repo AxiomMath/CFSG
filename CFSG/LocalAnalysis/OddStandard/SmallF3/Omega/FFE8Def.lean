@@ -133,7 +133,7 @@ theorem ffE8Group_le_omegaGroup (hQ : Q.Nondegenerate) {ε : ZMod 3} (hε : ε =
   (QuotientGroup.mk' (piSim Q)).comp (orthToSim Q)
 
 omit [FiniteDimensional (ZMod 3) V] in
-private lemma ffOutFFE8Def_ffSim_apply (g : OGroup Q) :
+public lemma ffOutFFE8Def_ffSim_apply (g : OGroup Q) :
     ffSim Q g = QuotientGroup.mk (orthToSim Q g) := by
   rw [ffSim, MonoidHom.comp_apply, QuotientGroup.mk'_apply]
 
@@ -192,7 +192,7 @@ structure FFE8SData (hQ : Q.Nondegenerate) (Ē : Subgroup (ProjSim Q)) (z ν : P
   nu_fix : ∀ e ∈ Ē, ν * e = e * ν → e = 1 ∨ e = z
 
 omit [FiniteDimensional (ZMod 3) V] in
-private lemma ffOutFFE8Def_polar_similitude {σ : V ≃ₗ[ZMod 3] V} {μ : (ZMod 3)ˣ}
+public lemma ffOutFFE8Def_polar_similitude {σ : V ≃ₗ[ZMod 3] V} {μ : (ZMod 3)ˣ}
     (hσ : IsSimilitude Q σ μ) (x y : V) :
     QuadraticMap.polar Q (σ x) (σ y) = (μ : ZMod 3) * QuadraticMap.polar Q x y := by
   rw [QuadraticMap.polar, QuadraticMap.polar, ← map_add, hσ (x + y), hσ x, hσ y]
@@ -314,5 +314,40 @@ theorem ffE8Group_simAct {ε : ZMod 3} (fr : PFrame Q FFE8Idx (ffE8Norm ε)) (γ
     exact Subgroup.mem_map.mpr
       ⟨fr.signChange (ffE8Hat J), (mem_ffE8Group_iff fr).mpr ⟨J, hJ, rfl⟩,
         ffOutFFE8Def_simAct_signChange fr γ hγ J⟩
+
+end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V] {Q : QuadraticForm (ZMod 3) V}
+
+omit [FiniteDimensional (ZMod 3) V] in
+public theorem fk3_polar_eq {ι : Type} [Fintype ι] [DecidableEq ι] {c : ι → ZMod 3}
+    (fr : PFrame Q ι c) (x y : V) :
+    QuadraticMap.polar Q x y = ∑ i, 2 * c i * (fr.b.repr x i * fr.b.repr y i) := by
+  rw [QuadraticMap.polar, fr.map_eq (x + y), fr.map_eq x, fr.map_eq y, ← Finset.sum_sub_distrib,
+    ← Finset.sum_sub_distrib]
+  refine Finset.sum_congr rfl fun i _ => ?_
+  rw [map_add, add_apply]
+  ring
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V] {Q : QuadraticForm (ZMod 3) V}
+
+omit [FiniteDimensional (ZMod 3) V] in
+public theorem ffOutFFE8Cent_polar_basis {ι : Type} [Fintype ι] [DecidableEq ι] {c : ι → ZMod 3}
+    (fr : PFrame Q ι c) (i : ι) (x : V) :
+    QuadraticMap.polar Q (fr.b i) x = 2 * c i * fr.b.repr x i := by
+  rw [fk3_polar_eq fr, Finset.sum_eq_single i]
+  · rw [Module.Basis.repr_self_apply, ite_eq_left rfl]
+    ring
+  · intro j _ hj
+    rw [Module.Basis.repr_self_apply, ite_eq_right (Ne.symm hj)]
+    ring
+  · intro h
+    exact absurd (Finset.mem_univ i) h
 
 end CFSG.OddStandard.SmallF3.Omega

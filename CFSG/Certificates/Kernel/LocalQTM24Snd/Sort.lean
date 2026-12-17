@@ -123,7 +123,7 @@ private theorem aux_sort_roundsK_succ {β : Type} (f : ℕ → List ℕ) (r : �
     roundsK f r (mergeK S (newK f S F)) (newK f S F) k
   simp only [forceN_eq]
 
-private theorem aux_sort_rounds_succ (f : ℕ → List ℕ) (r : ℕ) (S F : List ℕ) :
+public theorem aux_sort_rounds_succ (f : ℕ → List ℕ) (r : ℕ) (S F : List ℕ) :
     rounds f (r + 1) S F = rounds f r (mergeK S (newK f S F)) (newK f S F) :=
   aux_sort_roundsK_succ f r S F (fun S' F' => (S', F'))
 
@@ -133,10 +133,6 @@ theorem roundsK_eq {β : Type} (f : ℕ → List ℕ) (r : ℕ) (S F : List ℕ)
   induction r generalizing S F with
   | zero => rfl
   | succ r ih => rw [aux_sort_roundsK_succ, ih, aux_sort_rounds_succ]
-
-theorem rounds_succ (f : ℕ → List ℕ) (r : ℕ) (S F : List ℕ) :
-    rounds f (r + 1) S F = rounds f r (mergeK S (newK f S F)) (newK f S F) :=
-  aux_sort_rounds_succ f r S F
 
 private theorem aux_sort_step_S (f : ℕ → List ℕ) (S F : List ℕ) (y : ℕ) :
     y ∈ mergeK S (newK f S F) ↔ (y ∈ S ∨ ∃ x ∈ F, y ∈ f x) := by
@@ -157,7 +153,7 @@ theorem rounds_inv (f : ℕ → List ℕ) (seeds : Set ℕ) (k : ℕ) (S F : Lis
   induction r generalizing k S F with
   | zero => exact h
   | succ r ih =>
-    rw [rounds_succ]
+    rw [aux_sort_rounds_succ]
     have hstep : BfsInv f seeds (k + 1) {x | x ∈ mergeK S (newK f S F)}
         {x | x ∈ newK f S F} :=
       BfsInv.step h (fun y => aux_sort_step_S f S F y)
@@ -186,7 +182,7 @@ theorem bfsC_eq {β : Type} (n : ℕ) (gens : List ℕ) (r : ℕ) (S F : List �
         (rounds (fun x => gens.map (mul n x)) r S F).2 :=
   roundsK_eq _ r S F k
 
-private theorem aux_sort_nilK_iff (l : List ℕ) : nilK l = true ↔ l = [] := by
+public theorem aux_sort_nilK_iff (l : List ℕ) : nilK l = true ↔ l = [] := by
   cases l with
   | nil => exact ⟨fun _ => rfl, fun _ => rfl⟩
   | cons a t =>

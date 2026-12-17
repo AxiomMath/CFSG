@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6P6a
 public import CFSG.LocalAnalysis.UniquenessCase.UC6N588B8
+import CFSG.Shared.RankThree.PartOne.CTP.SeitzExcModels
 
 public section
 
@@ -24,7 +25,7 @@ theorem c621_of_list_of_ne_three (hr : m.r ≠ 3) (h620 : m.C620) (hL : m.L620)
   rcases hL.2 with hL2 | ⟨hr3, -⟩ | ⟨hr5, hT | hA⟩
   · exact m.c621_of_L2 h620 (LieModel.of_mulEquiv e.symm hL2)
   · exact absurd hr3 hr
-  · exact m.c621_of_tits h620 hr5 (isoLie_tits_of_lieModel (LieModel.of_mulEquiv e.symm hT))
+  · exact m.c621_of_tits h620 hr5 (TitsAut.isoLie_of_lieModel (LieModel.of_mulEquiv e.symm hT))
   · obtain ⟨f⟩ := hA
     obtain ⟨D⟩ := exists_A10Setup m h620 hr5 ⟨e.trans f⟩
     exact D.c621 h620 hr5

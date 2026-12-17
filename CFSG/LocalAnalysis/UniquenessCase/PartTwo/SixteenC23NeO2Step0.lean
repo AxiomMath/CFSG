@@ -17,7 +17,7 @@ theorem c23ne_mem_of_orbit {M V₀ V N₁ N₂ Y : Subgroup G} (hP : C23NePair M
   have hU : IsPGroup 2 U := hP.elem.isPGroup.to_le hUV
   have h1 := c23ne_mQuot_le_two_of_orbit hU hE hw
   have h1' : E3.mQuot U (U ⊓ centralizer ({w} : Set G)) ≤ 2 := by
-    rw [c23a_o2_mQuot_inf_left]; exact h1
+    rw [WeakClosure81.mQuot_inf_left]; exact h1
   have hC'U : U ⊓ centralizer ({w} : Set G) ≤ U := inf_le_left
   have hC'V : U ⊓ centralizer ({w} : Set G) ≤ V := hC'U.trans hUV
   have e1 := c23a_o2_mQuot_eq_rk_sub hUV
@@ -47,7 +47,7 @@ theorem c23ne_card_conj_V₀ (h : C23NeO2 M V₀ V N₁ N₂ Y g) :
 omit [Finite G] in
 private theorem c23ne_mQuot_inf_le (h : C23NeO2 M V₀ V N₁ N₂ Y g) :
     E3.mQuot V (V ⊓ conjSubgroup M g) ≤ 2 := by
-  rw [c23a_o2_mQuot_inf_left]; exact h.mU
+  rw [WeakClosure81.mQuot_inf_left]; exact h.mU
 
 omit [Finite G] in
 private theorem c23ne_comm_mem_conj_V₀ (h : C23NeO2 M V₀ V N₁ N₂ Y g) {u w : G}

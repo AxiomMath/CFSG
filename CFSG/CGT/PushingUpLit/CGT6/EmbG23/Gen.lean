@@ -162,7 +162,7 @@ theorem generation_of_pinned {α : MulAut G23} (hfix : Nat.card (fixedGroup α) 
   have hfac : (Nat.card ↥Y).factorization 2 = 3 := by
     rw [hY]
     have h504 : (504 : ℕ) = 2 ^ 3 * 63 := by norm_num
-    rw [h504, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h504, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 63)]
   have hcardS : Nat.card ↥(S.subgroupOf Y) = 2 ^ (Nat.card ↥Y).factorization 2 := by

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreKernel
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreCharacteristic
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 

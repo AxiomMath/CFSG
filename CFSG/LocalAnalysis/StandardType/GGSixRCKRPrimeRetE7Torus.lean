@@ -35,7 +35,7 @@ private theorem rootChar_eq_of_eq_simple {τ σ : Tag} {K : Type} [Field K]
   conv_rhs => rw [hjv]
   rw [rootChar_sum (τ := τ), rootChar_sum (τ := σ)]
   exact Finset.prod_congr rfl fun i _ => by
-    rw [rootChar_zsmul (τ := τ), rootChar_zsmul (τ := σ), h]
+    rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul (τ := τ), HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul (τ := σ), h]
 
 theorem exists_rckE7_torus_transfer {τ : Tag} {Ψ : Set (Fin τ.rank → ℤ)} (F : RCKE7Frame Ψ)
     {b : ModGL τ GGL} (hb : b ∈ torusGroup τ GGL) :
@@ -67,7 +67,7 @@ theorem exists_rckE7_torus_transfer {τ : Tag} {Ψ : Set (Fin τ.rank → ℤ)} 
   let t0 : ModGL Tag.E7 GGL := rootDiagUnit Tag.E7 a'
   have ht_tg : t0 ∈ torusGroup Tag.E7 GGL := rootDiagUnit_mem_torusGroup_E7 a'
   have ht_adj : t0 ∈ adjointGroup Tag.E7 GGL :=
-    CFSG.LieType.AlgebraicGroups.torusGroup_le_adjointGroup ht_tg
+    LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup ht_tg
   let T : adjointGroup Tag.E7 GGL := ⟨t0, ht_adj⟩
   have hmain : ∀ y : adjointGroup Tag.E7 GGL,
       (F.ε (T * y * T⁻¹) : ModGL τ GGL) = b * F.ε y * b⁻¹ := by
@@ -246,7 +246,7 @@ theorem rckE7_psiInnerDiag {τ : Tag} {Ψ : Set (Fin τ.rank → ℤ)} (F : RCKE
   have ht_fix : SK.D.step t = t :=
     (CFSG.RankThree.PartOne.KE.mem_twistedTorusOf.1 ht).2
   have ht_model : t ∈ SK.D.model :=
-    ⟨CFSG.LieType.AlgebraicGroups.torusGroup_le_adjointGroup ht_tg, ht_fix⟩
+    ⟨LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup ht_tg, ht_fix⟩
   obtain ⟨a, ha⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup ht_tg
   obtain ⟨N, hNodd, hNa⟩ :=
     CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs141e.exists_odd_pow_eq_one

@@ -4,6 +4,8 @@ public import CFSG.RankThree.GF2n.Tim81.Sec2.InvolutionModule
 public import CFSG.RankThree.GF2n.Tim81.Sec2.SzCor23
 public import CFSG.RankThree.GF2n.Tim81.Sec2.SzThreeGen
 public import CFSG.RepresentationTheory.PerfectWeightStabilizerModule
+import CFSG.Shared.Mathlib.LinearAlgebra.Dimension.Localization
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -65,7 +67,7 @@ private theorem mem_fixedSub_closure_three (ρ : Representation F G V) (x y z : 
 
 private theorem fixedSub_top_eq_bot (ρ : Representation F G V) [Fact ρ.IsIrreducible]
     (hnt : ∃ g, ρ g ≠ 1) : fixedSub ρ (⊤ : Subgroup G) = ⊥ := by
-  obtain ⟨-, hirr⟩ := (isIrreducible_iff ρ).mp (Fact.out : ρ.IsIrreducible)
+  obtain ⟨-, hirr⟩ := (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mp (Fact.out : ρ.IsIrreducible)
   rcases hirr (fixedSub ρ ⊤) (fun g u hu => by
     rw [mem_fixedSub.mp hu g (Subgroup.mem_top g)]
     exact hu) with h | h
@@ -128,7 +130,7 @@ private theorem three_mul_finrank_le (n : ℕ)
     exact (Nat.pow_le_pow_iff_right (by norm_num : 1 < 2)).mp h
   have hrn :
       v + Module.finrank (ZMod 2) (U ⊓ LinearMap.ker (ρ x - 1) : Submodule (ZMod 2) W) = u := by
-    have h := CFSG.RankThree.GF2n.finrank_map_add_finrank_inf_ker (ρ x - 1) U
+    have h := HardMathSupport.Timmesfeld.DFour.finrank_map_add_finrank_inf_ker (ρ x - 1) U
     rw [hv, hu]
     exact h
   have hwk_le : Module.finrank (ZMod 2)

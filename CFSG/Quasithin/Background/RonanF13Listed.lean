@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.RonanF13SU
 public import CFSG.Quasithin.Background.RonanF13Small
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -54,7 +56,7 @@ theorem rankOneTwist_of_central_cover_selfNorm {K K' : Type*} [Group K] [Group K
       rw [← htd', orderOf_inv] at h4
       exact Odd.of_dvd_nat (hdodd.mul hzodd) (h4.trans (Nat.lcm_dvd_mul _ _))
     obtain ⟨k, hk⟩ := hT ⟨t, ht⟩
-    have ht1 : t = 1 := eq_one_of_odd_orderOf_of_pow' htodd (congrArg Subtype.val hk)
+    have ht1 : t = 1 := eq_one_of_odd_orderOf htodd (congrArg Subtype.val hk)
     have : t⁻¹ * d = d := by rw [ht1]; simp
     rw [← this]
     exact hz

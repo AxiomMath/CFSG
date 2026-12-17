@@ -46,22 +46,20 @@ public import Certificates.Certificate123
 public import CFSG.Assembly.Subnormal
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 public import CFSG.GroupTheory.LocalCores.Fitting
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Exceptional.E6E7
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.TitsSimplicity
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CubicKernel
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+public import CFSG.LieType.Universal.Unitary.Clause0
+public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -133,7 +131,7 @@ noncomputable abbrev d4Long : WeylGroup d4 := (coxeterSystem d4).wordProd braidW
 theorem d4Long_smul_single
     (i : Fin d4.rank) :
     d4Long • (Pi.single i 1 : Fin d4.rank → ℤ) = -Pi.single i 1 := by
-  rw [CFSG.LieType.Chevalley.wordProd_smul]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   revert i
   decide +kernel
 
@@ -292,7 +290,7 @@ theorem triality_even_central_odd_extension_splitting
       (∀ τ : twistedGroup σ →* E, (∀ x, π (τ x) = x) → τ = s) ∧
       ∃ e : π.ker × s.range ≃* E, ∀ a, e a = (a.1 : E) * a.2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hC : ¬ 2 ∣ Nat.card π.ker := not_two_dvd_of_odd hodd
+  have hC : ¬ 2 ∣ Nat.card π.ker := Odd.not_two_dvd_nat hodd
   have : Finite (fixedField σ) := Subtype.finite
   refine exists_section_mulEquiv_of_existsUnique hker
     (existsUnique_section_of_rankOne_lift (p := 2) (twistedDatum_isCTGroupDatum σ hσ)
@@ -310,17 +308,6 @@ theorem triality_even_central_odd_extension_splitting
 
 end Split
 
-theorem center_eq_bot_of_mulEquiv' {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : Subgroup.center G = ⊥) : Subgroup.center H = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  rw [Subgroup.mem_bot]
-  have hz' : e.symm z ∈ Subgroup.center G := Subgroup.mem_center_iff.2 fun y => by
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, Subgroup.mem_center_iff.1 hz (e y)]
-  rw [h, Subgroup.mem_bot] at hz'
-  simpa using congrArg e hz'
-
 theorem triality_even_perfect_odd_cover_trivial
     {S : Type} [Group S] {f : ℕ}
     (hS : ChevalleyExceptionalModel S .trialityD4 2 f) {E : Type*} [Group E] [Finite E]
@@ -332,14 +319,14 @@ theorem triality_even_perfect_odd_cover_trivial
     calc 2 = 2 ^ 1 := rfl
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
   have hK' : Nat.card K = (2 ^ f) ^ 3 := hK
-  have : CharP K 2 := charP_two_of_card (f := f * 3) (by rw [hK', ← pow_mul])
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := f * 3) (by rw [hK', ← pow_mul])
   have hσ3 := sigma_three_of_card hK' hσq
   let eD := twistedGroupEquivDerived σ hq hK' hσq
-  have hZ := center_eq_bot_of_mulEquiv' eD (twistedGroup_center_eq_bot hσ3)
+  have hZ := center_eq_bot_congr eD (twistedGroup_center_eq_bot hσ3)
   let eS : DerivedCentralQuotient (twistedFixedGroup .D4 K σ) ≃* twistedGroup σ :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans (QuotientGroup.quotientBot.trans eD.symm)
   let ψ : E →* twistedGroup σ := (e.trans eS).toMonoidHom.comp π
-  have hψker : ψ.ker = π.ker := ker_mulEquiv_comp π (e.trans eS)
+  have hψker : ψ.ker = π.ker := EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv π (e.trans eS)
   have hψ : Function.Surjective ψ := (e.trans eS).surjective.comp hπ
   obtain ⟨s, hs, -, -⟩ := triality_even_central_odd_extension_splitting hσ3 hψ (hψker ▸ hC)
     (hψker ▸ hodd)
@@ -356,3 +343,36 @@ theorem catalog_triality_even
     fun π hπ hC hπodd => triality_even_perfect_odd_cover_trivial h π hπ hC hπodd
 
 end CFSG.SectionRank
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec4.RonanK429
+
+public theorem center_eq_bot_of_trialityD4 {L : Type} [Group L] [Finite L] (hq : IsQuasisimple L)
+    (hZ : IsPGroup 3 (Subgroup.center L)) {n : ℕ}
+    (h : Blueprint.ChevalleyExceptionalModel (L ⧸ Subgroup.center L) .trialityD4 2 n) :
+    Subgroup.center L = ⊥ := by
+  have : Group.IsPerfect L := hq.1
+  have hodd : Odd (Nat.card (QuotientGroup.mk' (Subgroup.center L)).ker) := by
+    rw [QuotientGroup.ker_mk']
+    obtain ⟨k, hk⟩ := hZ.exists_card_eq
+    rw [hk]
+    exact Odd.pow (by decide)
+  have hker := CFSG.SectionRank.triality_even_perfect_odd_cover_trivial h
+    (QuotientGroup.mk' (Subgroup.center L)) (QuotientGroup.mk'_surjective _)
+    (by rw [QuotientGroup.ker_mk']) hodd
+  rwa [QuotientGroup.ker_mk'] at hker
+
+end CFSG.RankThree.PartTwo.Sec4.RonanK429
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1110m
+open CFSG.Open
+variable {ι : Type} [Fintype ι] [DecidableEq ι]
+
+public theorem nonempty_statedProj_equiv_of_card_two_d4cls {F : Type} [Field F] (hF : Nat.card F = 2)
+    (H : Subgroup (GL ι F)) : Nonempty (StatedProj H ≃* H) := by
+  have h : (StatedScalars ι F).subgroupOf H = ⊥ := by
+    rw [AGLEmbedding.statedScalars_index_eq_bot_of_card_eq_two hF, Subgroup.bot_subgroupOf]
+  exact ⟨(QuotientGroup.quotientMulEquivOfEq h).trans QuotientGroup.quotientBot⟩
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1110m

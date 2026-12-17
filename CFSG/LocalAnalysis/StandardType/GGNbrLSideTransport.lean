@@ -34,12 +34,12 @@ import CFSG.Quasithin.EmptyFaithful.S1421Defs
 import CFSG.Quasithin.EmptyFaithful.S142Statements
 import CFSG.Quasithin.H13.A5S1326
 import CFSG.Quasithin.H13.A5Top
-import CFSG.Quasithin.H13.J4Order
 import CFSG.Quasithin.Vol2.Ch11SecAFacts02
 import CFSG.Quasithin.Vol2.Ch11SecAFacts03
 import CFSG.Quasithin.Vol2.Ch11StatementsB
 import CFSG.Quasithin.Vol2.Ch11StatementsC
 import Certificates.Kernel.J4Count.FixCE
+import Certificates.Certificate7014
 
 public section
 
@@ -56,7 +56,7 @@ theorem ggNbrLSide_centralQuot_equiv {H H' : Type} [Group H] [Group H'] (ψ : H 
   let χ : H →* H' ⧸ Subgroup.center H' := (QuotientGroup.mk' (Subgroup.center H')).comp ψ
   have hχ : Function.Surjective χ := (QuotientGroup.mk'_surjective _).comp hψ
   have hker' : χ.ker = Subgroup.center H := by
-    rw [← CFSG.HardMathSupport.Solomon.Coordinator.LieComp.comap_center_of_surjective hH ψ hψ hker]
+    rw [← u3main_comap_center_of_surjective hH ψ hψ hker]
     ext x
     rw [MonoidHom.mem_ker, Subgroup.mem_comap]
     exact QuotientGroup.eq_one_iff (ψ x)
@@ -69,7 +69,7 @@ private theorem ggNbrLSide_comap_inf_centralizer_eq_fixSubgroup {G : Type} [Grou
       fixSubgroup (L.normalizerMonoidHom ⟨g, hg⟩) := by
   ext l
   rw [Subgroup.mem_comap, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, mem_fixSubgroup,
-    Subtype.ext_iff, normalizerMonoidHom_coe, Subgroup.coe_subtype, mul_inv_eq_iff_eq_mul]
+    Subtype.ext_iff, nmh_coe, Subgroup.coe_subtype, mul_inv_eq_iff_eq_mul]
   exact ⟨fun h => h.2.symm, fun h => ⟨l.2, h.symm⟩⟩
 
 theorem ggNbrLSide_comp_transport {G : Type} [Group G] [Finite G] {L K : Subgroup G} {g : G}

@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec1Lem5113TypeS331
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem5113Hat7
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 namespace CFSG.Quasithin.H13
@@ -80,7 +82,7 @@ theorem stmt5_1_13_type_hat7_of_F4 (h37 : Vol2Native.A37ForSQTKCat)
     intro h1
     apply hb1'
     rw [hbbdef, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    have h3 := eq_one_of_mem_of_pow_odd (CFSG.pCore_isPGroup (p := 2) (G := ↥X)) h1
+    have h3 := eq_one_of_pgroup_of_pow (CFSG.pCore_isPGroup (p := 2) (G := ↥X)) h1
       (by decide : Odd 3) hb3'
     exact congrArg Subtype.val h3
   have hbbC : bb ∉ C := by
@@ -103,14 +105,14 @@ theorem stmt5_1_13_type_hat7_of_F4 (h37 : Vol2Native.A37ForSQTKCat)
     rw [hZR, Subgroup.mem_bot] at h1
     have h1' := (QuotientGroup.eq_one_iff (N := CFSG.pCore 2 ↥R) (⟨bb, hbbR⟩ : ↥R)).mp h1
     have hbR3 : (⟨bb, hbbR⟩ : ↥R) ^ 3 = 1 := Subtype.ext (by simpa using hbb3)
-    have h2 := eq_one_of_mem_of_pow_odd (CFSG.pCore_isPGroup (p := 2) (G := ↥R)) h1'
+    have h2 := eq_one_of_pgroup_of_pow (CFSG.pCore_isPGroup (p := 2) (G := ↥R)) h1'
       (by decide : Odd 3) hbR3
     exact hbb1 (congrArg Subtype.val h2)
   have hcen : ∀ z ∈ Subgroup.center ↥Q, (z : O2Q X) ∈ C := fun z hz => by
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
     exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hz ⟨y, hy⟩)
-  obtain ⟨y, hy, hyN⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨y, hy, hyN⟩ := not_le_iff_exists_mem_notMem.mp hnot
   obtain ⟨⟨d, hdX⟩, hd, rfl⟩ := hy
   have hd' : d ∈ D ⊓ X := Subgroup.mem_subgroupOf.mp hd
   have ho : orderOf d ≠ 0 := (isOfFinOrder_of_finite d).orderOf_pos.ne'
@@ -122,7 +124,7 @@ theorem stmt5_1_13_type_hat7_of_F4 (h37 : Vol2Native.A37ForSQTKCat)
     rw [hs, hr, Nat.ordProj_mul_ordCompl_eq_self, pow_orderOf_eq_one]
   have hdb : π ⟨d, hdX⟩ ∈ modO2Image X (D ⊓ X) := ⟨⟨d, hdX⟩, hd, rfl⟩
   have hwC : π ⟨d, hdX⟩ ^ s ∈ C := by
-    refine E1.mem_of_pow_mem_of_coprime h3r (hexp' _ ((modO2Image X (D ⊓ X)).pow_mem hdb s)) ?_
+    refine mem_of_pow_mem_of_pow_mem h3r (hexp' _ ((modO2Image X (D ⊓ X)).pow_mem hdb s)) ?_
     have e : (⟨d, hdX⟩ : ↥X) ^ (s * r) = 1 := Subtype.ext (by simpa using hsr1)
     rw [← pow_mul, ← map_pow, e, map_one]
     exact C.one_mem
@@ -148,7 +150,7 @@ theorem stmt5_1_13_type_hat7_of_F4 (h37 : Vol2Native.A37ForSQTKCat)
     have hbx : bb * xb * bb⁻¹ = xb := by
       refine conj_eq_of_pow_three_of_mem_zpowers hbb3 hxb3 ?_
       have hbN : bb ∈ Subgroup.normalizer (Subgroup.zpowers xb : Set (O2Q X)) :=
-        mem_normalizer_of_le_isCyclic hst.D_cyclic (Subgroup.zpowers_le.mpr hxbD)
+        mem_normalizer_of_le_cyclic hst.D_cyclic (Subgroup.zpowers_le.mpr hxbD)
           (hst.B_le_D hbbB)
       exact (Subgroup.mem_normalizer_iff.mp hbN xb).mp (Subgroup.mem_zpowers xb)
     obtain ⟨φ⟩ := hQh.2.2
@@ -205,6 +207,6 @@ theorem stmt5_1_13_type_hat7_of_F4 (h37 : Vol2Native.A37ForSQTKCat)
     apply hxN
     rw [← hxb, hxc]
     exact Subgroup.mul_mem _ hlN (hCN hcC)
-  exact hyN (E1.mem_of_pow_mem_of_coprime hsr.symm hclaim (hCN hwC))
+  exact hyN (mem_of_pow_mem_of_pow_mem hsr.symm hclaim (hCN hwC))
 
 end CFSG.Quasithin.H13

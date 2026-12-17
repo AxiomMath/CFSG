@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.MS93.S32G2V
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -169,9 +172,9 @@ theorem pairing_base (h : PUHyp M T L) (hN : NoStrongOffU h) {F : Type} [Field F
     obtain ⟨ξ, θ, hP⟩ := H
     have hP' := hP.map (MulAut.conj m⁻¹)
     have hm' : m⁻¹ ∈ stab (puAmalgam h.le) (baseA (puAmalgam h.le)) := Subgroup.inv_mem _ hm
-    rw [map_conj_eq_of_mem_normalizer
+    rw [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
         (stab_le_normalizer_imM h (le_normalizer_Uq h.le_normalizer) hm'),
-      map_conj_eq_of_mem_normalizer (stab_le_normalizer_imM h (le_normalizer_inf
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (stab_le_normalizer_imM h (le_normalizer_inf'
         (le_normalizer_Uq h.le_normalizer) (le_normalizer_Zq h.le_normalizer)) hm'),
       ← zm_smul, inv_smul_smul] at hP'
     exact ⟨_, _, hP'⟩
@@ -250,22 +253,16 @@ theorem zm_eq_sup_at (h : PUHyp M T L) (hN : NoStrongOffU h) {δ : Vtx (puAmalga
   have hgδ : g • (g⁻¹ • baseA (puAmalgam h.le)) = baseA _ := smul_inv_smul g _
   have := congrArg (Subgroup.map (MulAut.conj g).toMonoidHom) (zm_eq_sup_of_crit h hN hc')
   rw [Subgroup.map_sup, Subgroup.map_inf _ _ _ (MulAut.conj g).injective,
-    ← PU.centralizer_map_mulEquiv, ← zm_smul, ← zm_smul, hgδ,
-    ← puTrans_smul_baseA (uq_subgroupOf_normal h)] at this
+    ← centralizer_map_mulEquiv_toMonoidHom, ← zm_smul, ← zm_smul, hgδ,
+    ← puTrans_smul_baseA (S36.Uq_normal h)] at this
   exact this
-
-theorem commutatorElement_mul_left_of_commute {Γ : Type*} [Group Γ] {u c e : Γ}
-    (hce : c * e = e * c) : ⁅u * c, e⁆ = ⁅u, e⁆ := by
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc u * c * e * (c⁻¹ * u⁻¹) * e⁻¹ = u * (c * e * c⁻¹) * u⁻¹ * e⁻¹ := by group
-    _ = u * e * u⁻¹ * e⁻¹ := by rw [hce, mul_inv_cancel_right]
 
 theorem s32PartG2Large_of (hG2C : MS15G2Comm) (hSQ : SQTKQuot) : S32PartG2Large := by
   intro G _ _ M T L h n hn hG2 hcase
   set hU := h.isElemAbelian_Uq with hUdef
   have hs := isSecW_Uq h
   obtain ⟨F, iF, fF, hF, π, hπ⟩ := id hG2
-  have : CharP F 2 := FFC.charP_two_of_card_pow hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have hKX : autI hU L ≤ autI hU M := hs.autI_L_le h
   have hXN : autI hU M ≤ Subgroup.normalizer (autI hU L : Set (MulAut (IntMod (Uq M T L) hU))) :=
     hs.autI_le_normalizer h
@@ -297,7 +294,7 @@ theorem s32PartG2Large_of (hG2C : MS15G2Comm) (hSQ : SQTKQuot) : S32PartG2Large 
           Nat.card A * Nat.card ↥(fixQuot A (fixV (autI hU L))) → A ≤ autI hU L) :=
     fun A hA hAe => card_mul_card_fixV_le_g2 hn hG2 hKX hXN hXZ hfaith hA hAe
   have hN : NoStrongOffU h := fun A hA hAe => (hN4 A hA hAe).1
-  obtain ⟨α', hc⟩ := exists_isCritical_of_isMVtx _ h.hyp20 (isMVtx_baseA (puAmalgam h.le))
+  obtain ⟨α', hc⟩ := exists_isCritical_of_isMVtx _ h.hyp20 (PU.isMVtx_baseA (puAmalgam h.le))
   have hα' := hc.isMVtx_right _ h.hyp20
   obtain ⟨g, rfl⟩ := exists_eq_smul_baseA _ hα'
   have hc' : IsCritical (puAmalgam h.le) (baseA _) (g⁻¹ • baseA (puAmalgam h.le)) := by
@@ -324,7 +321,7 @@ theorem s32PartG2Large_of (hG2C : MS15G2Comm) (hSQ : SQTKQuot) : S32PartG2Large 
   obtain ⟨ξ, θ, P⟩ := pairing_base h hN hco hc
   obtain ⟨ξ₂, θ₂, P₂⟩ := pairing_base h hN hco hc'
   have P' := P₂.map (MulAut.conj g)
-  rw [← puTrans_smul_baseA (uq_subgroupOf_normal h), hCC, ← zm_smul, hgδ] at P'
+  rw [← puTrans_smul_baseA (S36.Uq_normal h), hCC, ← zm_smul, hgδ] at P'
   have hab : ∀ δ : Vtx (puAmalgam h.le), IsMVtx (puAmalgam h.le) δ →
       ∀ x ∈ ZM _ δ, ∀ y ∈ ZM _ δ, x * y = y * x :=
     fun δ hδ x hx y hy => congrArg Subtype.val
@@ -334,11 +331,11 @@ theorem s32PartG2Large_of (hG2C : MS15G2Comm) (hSQ : SQTKQuot) : S32PartG2Large 
     exact imM_mono h.le (Uq_le_Z0q h.L_le)
   have hUα' : puTrans h.le (Uq M T L) (g • baseA (puAmalgam h.le)) ≤
       ZM _ (g • baseA (puAmalgam h.le)) := by
-    rw [puTrans_smul_baseA (uq_subgroupOf_normal h), zm_smul]
+    rw [puTrans_smul_baseA (S36.Uq_normal h), zm_smul]
     exact Subgroup.map_mono hUα
   have sup2 := zm_eq_sup_at h hN hc
   obtain ⟨com1, -⟩ :=
-    commutator_eq_of_sup_eq hUα (hab _ (isMVtx_baseA _)) (zm_eq_sup_of_crit h hN hc)
+    commutator_eq_of_sup_eq hUα (hab _ (PU.isMVtx_baseA _)) (zm_eq_sup_of_crit h hN hc)
   obtain ⟨com2, -⟩ := commutator_eq_of_sup_eq hUα' (hab _ hα') sup2
   have hc'' := ms22_iii _ h.hyp20 h.critDist_pos h.centHyp hc
   have hRU : ⁅ZM _ (g • baseA (puAmalgam h.le)), imM h.le (Uq M T L)⁆ ≤ imM h.le (Uq M T L) := by
@@ -349,7 +346,7 @@ theorem s32PartG2Large_of (hG2C : MS15G2Comm) (hSQ : SQTKQuot) : S32PartG2Large 
       ≤ puTrans h.le (Uq M T L) (g • baseA (puAmalgam h.le)) := by
     rw [Subgroup.commutator_comm]
     exact commutator_le_left_of_le_normalizer ((zm_le_stab_of_critical h hc).trans
-      (stab_le_normalizer_puTrans h.le (uq_subgroupOf_normal h) _))
+      (stab_le_normalizer_puTrans h.le (S36.Uq_normal h) _))
   have hRZ : ⁅ZM _ (baseA (puAmalgam h.le)), ZM _ (g • baseA (puAmalgam h.le))⁆ ≤
       ZM _ (baseA (puAmalgam h.le)) :=
     commutator_le_left_of_le_normalizer ((zm_le_stab_of_critical h hc'').trans
@@ -357,7 +354,7 @@ theorem s32PartG2Large_of (hG2C : MS15G2Comm) (hSQ : SQTKQuot) : S32PartG2Large 
   have hinv : ∀ v ∈ ZM _ (baseA (puAmalgam h.le)), v⁻¹ = v := fun v hv =>
     inv_eq_of_mul_eq_one_right (by
       rw [← pow_two]
-      exact (isElemAbelian_zm _ h.hyp20 h.critDist_pos (isMVtx_baseA _)).2 v hv)
+      exact (isElemAbelian_zm _ h.hyp20 h.critDist_pos (PU.isMVtx_baseA _)).2 v hv)
   have hR : ⁅ZM _ (g • baseA (puAmalgam h.le)), imM h.le (Uq M T L)⁆ =
       ⁅ZM _ (baseA (puAmalgam h.le)), puTrans h.le (Uq M T L) (g • baseA (puAmalgam h.le))⁆ := by
     rw [com1, com2, Subgroup.commutator_comm]

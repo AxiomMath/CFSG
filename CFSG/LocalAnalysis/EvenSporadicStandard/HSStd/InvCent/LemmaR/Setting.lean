@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.LemmaR.Hyp
 public import CFSG.LocalAnalysis.EvenSporadicStandard.SolomonRed.Shape
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -63,7 +64,7 @@ theorem setting_of_RHyp (hR : RHyp B B₀) (hO : fusionOddCore G = ⊥) {t : G}
     have hc : ∀ y ∈ centralizer ({t} : Set G), y * x = x * y := fun y _ => hx y
     have h2 : (ζ ⟨x, hxmem⟩).2 = 1 := snd_eq_one_of_central hR.center ζ hxmem hc
     have h3 : x ∈ zpowers t := mem_zpowers_of_snd_eq_one ht1 hR.center ζ hxmem h2
-    rcases (mem_zpowers_iff_of_mul_self_eq_one htsq).1 h3 with h1 | h1
+    rcases (wsup_mem_zpowers_iff htsq).1 h3 with h1 | h1
     · exact h1
     · exfalso
       apply htc

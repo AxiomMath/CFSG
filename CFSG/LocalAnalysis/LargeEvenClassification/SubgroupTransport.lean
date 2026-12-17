@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.LargeEvenClassification.Helpers
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -10,28 +11,6 @@ open CFSG.Open
 namespace CFSG.LargeEvenClassification.Helpers
 
 universe groupUniverse targetUniverse
-
-theorem subgroup_map_inverse_mulEquiv {Ambient : Type groupUniverse} [Group Ambient]
-    {Target : Type targetUniverse} [Group Target] (coordinates : Ambient ≃* Target)
-    (SubgroupOfAmbient : Subgroup Ambient) :
-    (SubgroupOfAmbient.map coordinates.toMonoidHom).map coordinates.symm.toMonoidHom =
-      SubgroupOfAmbient := by
-  have hcomposition : coordinates.symm.toMonoidHom.comp coordinates.toMonoidHom =
-      MonoidHom.id Ambient := by
-    ext element
-    exact coordinates.symm_apply_apply element
-  rw [Subgroup.map_map, hcomposition, Subgroup.map_id]
-
-theorem subgroup_map_forward_inverse_mulEquiv {Ambient : Type groupUniverse} [Group Ambient]
-    {Target : Type targetUniverse} [Group Target] (coordinates : Ambient ≃* Target)
-    (SubgroupOfTarget : Subgroup Target) :
-    (SubgroupOfTarget.map coordinates.symm.toMonoidHom).map coordinates.toMonoidHom =
-      SubgroupOfTarget := by
-  have hcomposition : coordinates.toMonoidHom.comp coordinates.symm.toMonoidHom =
-      MonoidHom.id Target := by
-    ext element
-    exact coordinates.apply_symm_apply element
-  rw [Subgroup.map_map, hcomposition, Subgroup.map_id]
 
 theorem elementary_map {Ambient : Type groupUniverse} [Group Ambient]
     {Target : Type targetUniverse} [Group Target] {prime : ℕ} (Elementary : Subgroup Ambient)
@@ -45,7 +24,7 @@ theorem pRank_map_mulEquiv {Ambient : Type groupUniverse} [Group Ambient] [Finit
   have hforward : ∀ (Source : Subgroup Ambient),
       pRank prime Source ≤ pRank prime (Source.map coordinates.toMonoidHom) := by
     intro Source
-    obtain ⟨Elementary, hle, helementary, hcard⟩ := pRank_witness hprime Source
+    obtain ⟨Elementary, hle, helementary, hcard⟩ := GH74.Uniqueness.SU.SU1.exists_pRank hprime Source
     apply le_csSup
     · refine ⟨Nat.card Target, ?_⟩
       rintro rank ⟨OtherElementary, _, _, hotherCard⟩
@@ -56,7 +35,7 @@ theorem pRank_map_mulEquiv {Ambient : Type groupUniverse} [Group Ambient] [Finit
   have hbackward : pRank prime (SubgroupOfAmbient.map coordinates.toMonoidHom) ≤
       pRank prime SubgroupOfAmbient := by
     obtain ⟨Elementary, hle, helementary, hcard⟩ :=
-      pRank_witness hprime (SubgroupOfAmbient.map coordinates.toMonoidHom)
+      GH74.Uniqueness.SU.SU1.exists_pRank hprime (SubgroupOfAmbient.map coordinates.toMonoidHom)
     have hsourceLe : Elementary.map coordinates.symm.toMonoidHom ≤ SubgroupOfAmbient := by
       have hmap := Subgroup.map_mono (f := coordinates.symm.toMonoidHom) hle
       simpa only [subgroup_map_inverse_mulEquiv] using hmap
@@ -68,27 +47,6 @@ theorem pRank_map_mulEquiv {Ambient : Type groupUniverse} [Group Ambient] [Finit
         elementary_map Elementary helementary coordinates.symm.toMonoidHom,
         (Nat.card_congr (coordinates.symm.subgroupMap Elementary).toEquiv).symm.trans hcard⟩
   exact le_antisymm hbackward (hforward SubgroupOfAmbient)
-
-theorem centralizer_map_mulEquiv {Ambient : Type groupUniverse} [Group Ambient]
-    {Target : Type targetUniverse} [Group Target] (coordinates : Ambient ≃* Target)
-    (SubgroupOfAmbient : Subgroup Ambient) :
-    (Subgroup.centralizer (SubgroupOfAmbient : Set Ambient)).map coordinates.toMonoidHom =
-      Subgroup.centralizer (SubgroupOfAmbient.map coordinates.toMonoidHom : Set Target) := by
-  ext element
-  rw [Subgroup.map_equiv_eq_comap_symm']
-  change coordinates.symm element ∈ Subgroup.centralizer (SubgroupOfAmbient : Set Ambient) ↔
-    element ∈ Subgroup.centralizer (SubgroupOfAmbient.map coordinates.toMonoidHom : Set Target)
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hcommutes other hother
-    obtain ⟨source, hsource, rfl⟩ := hother
-    have heq := congrArg coordinates (hcommutes source hsource)
-    change coordinates source * element = element * coordinates source
-    simpa only [map_mul, coordinates.apply_symm_apply] using heq
-  · intro hcommutes other hother
-    have heq := hcommutes (coordinates other) (Subgroup.mem_map.mpr ⟨other, hother, rfl⟩)
-    have hmapped := congrArg coordinates.symm heq
-    simpa only [map_mul, coordinates.symm_apply_apply] using hmapped
 
 theorem isTwoLocal_map_mulEquiv {Ambient : Type groupUniverse} [Group Ambient]
     {Target : Type targetUniverse} [Group Target] (coordinates : Ambient ≃* Target)

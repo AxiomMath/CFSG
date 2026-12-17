@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTI
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -65,7 +67,7 @@ theorem E16_elem (hd : Data5A2 z k S T Tstar p H P t q I Q₁) :
 theorem card_E16 (hd : Data5A2 z k S T Tstar p H P t q I Q₁) : Nat.card ↥(E16 z t Q₁) = 16 := by
   have hcomm : ∀ a ∈ L52Two.U4 z t, ∀ b ∈ Q₁, a * b = b * a := fun a ha b hb =>
     Subgroup.mem_centralizer_iff.1 (Q₁_le_centralizer hd hb) a ha
-  rw [E16, L52Two.card_sup_eq_mul_of_commute hcomm (inf_Q₁ hd), hd.u.four.2, hd.Q₁_four.2]
+  rw [E16, card_sup_eq_mul hcomm (inf_Q₁ hd), hd.u.four.2, hd.Q₁_four.2]
 
 theorem E16_isPGroup (hd : Data5A2 z k S T Tstar p H P t q I Q₁) : IsPGroup 2 ↥(E16 z t Q₁) := by
   have := E16_elem hd

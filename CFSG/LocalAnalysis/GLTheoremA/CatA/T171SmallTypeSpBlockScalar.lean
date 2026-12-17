@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165Sp3
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -23,7 +25,7 @@ private theorem eigen_of_commute
     by_contra h
     push Not at h
     exact hv (hBn.2 v h)
-  have hx1 : B x v = 1 := CFSG.ClassicalGroups.Orthogonal.zmod_two_eq_one_of_ne_zero hx
+  have hx1 : B x v = 1 := zmod_two_eq_one hx
   let g : W ≃ₗ[ZMod 2] W :=
     LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) W
       (symplecticTransvection B hAlt v 1)
@@ -57,24 +59,6 @@ theorem scalar_of_commute_linIsometryGroup
       exact one_ne_zero (neg_eq_zero.mp h.2)
   obtain ⟨a, ha⟩ := LinearMap.exists_eq_smul_id_of_forall_notLinearIndependent hdep
   exact ⟨a, fun v => by rw [ha]; simp⟩
-
-private theorem GL2_zmod2_centralizer_disj (y M : GL (Fin 2) (ZMod 2))
-    (hy3 : y ^ 3 = 1) (hy1 : y ≠ 1) (hM : M * y = y * M) :
-    M = 1 ∨ M = y ∨ M = y ^ 2 := by
-  have h : ∀ y : GL (Fin 2) (ZMod 2), y ^ 3 = 1 → y ≠ 1 →
-      ∀ M : GL (Fin 2) (ZMod 2), M * y = y * M →
-      M = 1 ∨ M = y ∨ M = y ^ 2 := by decide
-  exact h y hy3 hy1 M hM
-
-theorem GL2_zmod2_centralizer_mem_zpowers (y M : GL (Fin 2) (ZMod 2))
-    (hy3 : y ^ 3 = 1) (hy1 : y ≠ 1) (hM : M * y = y * M) :
-    M ∈ Subgroup.zpowers y := by
-  rcases GL2_zmod2_centralizer_disj y M hy3 hy1 hM with rfl | rfl | rfl
-  · rw [Subgroup.mem_zpowers_iff]
-    exact ⟨0, by simp⟩
-  · exact Subgroup.mem_zpowers _
-  · rw [Subgroup.mem_zpowers_iff]
-    exact ⟨2, by simp⟩
 
 theorem centralizer_tGL_mem_zpowers (M : GL (Fin 2) (ZMod 2))
     (hM : M * tGL (K := ZMod 2) = tGL (K := ZMod 2) * M) :

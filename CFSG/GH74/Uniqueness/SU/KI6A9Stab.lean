@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Uniqueness.SU.KInputs
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.Lifts
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.AlternatingFactsThreeCycles
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -46,14 +47,6 @@ theorem range_altEightEmbed : altEightEmbed.range = stab8 := by
     (MulEquiv.subgroupCongr range_altEightEmbed)
 
 
-theorem nonabelian_alt8 : ∃ a b : alternatingGroup (Fin 8), a * b ≠ b * a := by
-  refine ⟨⟨swap 0 1 * swap 1 2, Perm.mem_alternatingGroup.mpr (by decide)⟩,
-    ⟨swap 0 1 * swap 1 3, Perm.mem_alternatingGroup.mpr (by decide)⟩, ?_⟩
-  intro h
-  have := congrArg Subtype.val h
-  revert this
-  decide
-
 theorem center_alt8 {g : alternatingGroup (Fin 8)} (hg : g ∈ center (alternatingGroup (Fin 8))) :
     g = 1 := by
   have hA8 : IsSimpleGroup (alternatingGroup (Fin 8)) := alternatingGroup.isSimpleGroup (by simp)
@@ -61,7 +54,7 @@ theorem center_alt8 {g : alternatingGroup (Fin 8)} (hg : g ∈ center (alternati
   · rw [h] at hg
     exact mem_bot.mp hg
   · exfalso
-    obtain ⟨a, b, hab⟩ := nonabelian_alt8
+    obtain ⟨a, b, hab⟩ := alt8_nonabelian
     apply hab
     have := Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a
     exact this
@@ -197,7 +190,7 @@ theorem isTwoAlt_comap_stabilizer (hJ : IsTwoANine J)
       rw [sq]; exact congrArg Subtype.val hpp
     exact hJ.zbar_ne_one (hsq.symm.trans hpp')
   have hsimp : IsSimpleGroup (B ⧸ center B) := ψ.isSimpleGroup
-  obtain ⟨a₀, b₀, hab₀⟩ := nonabelian_alt8
+  obtain ⟨a₀, b₀, hab₀⟩ := alt8_nonabelian
   refine ⟨⟨hperf, hsimp, ψ.symm a₀, ψ.symm b₀, fun h => hab₀ (ψ.symm.injective ?_)⟩, hfin', hcard,
     ⟨ψ⟩⟩
   rw [map_mul, map_mul]

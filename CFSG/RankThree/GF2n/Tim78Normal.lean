@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Basic
 import CFSG.GroupTheory.ThompsonAxB
 import CFSG.GroupTheory.Fitting.CharacteristicP
 import CFSG.GH74.EvenRank
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -28,7 +29,7 @@ theorem exists_mem_not_mem_commutator_mem {p : ℕ} [Fact p.Prime] {P B N : Subg
   have hQnil : Group.IsNilpotent (P ⧸ B.subgroupOf P) := hQ.isNilpotent
   set N' := (N.subgroupOf P).map (QuotientGroup.mk' (B.subgroupOf P)) with hN'
   have hN'nn : N'.Normal := hN'n.map _ (QuotientGroup.mk'_surjective _)
-  obtain ⟨n, hnN, hnB⟩ := IsConcreteLE.exists_of_lt hBN
+  obtain ⟨n, hnN, hnB⟩ := exists_mem_notMem_of_lt hBN
   have hN'ne : N' ≠ ⊥ := by
     intro h
     have hmem : (QuotientGroup.mk' (B.subgroupOf P) ⟨n, hNP hnN⟩) ∈ N' :=
@@ -137,29 +138,6 @@ theorem inf_centralizer_le_of_generalizedFitting_eq {M : Subgroup G}
     (isCharacteristicP_iff_generalizedFitting_eq_pCore M 2).mpr hF
   exact (CFSG.GH74.inf_centralizer_map_subtype_le_iff M (pCore 2 M)).mpr hchar
 
-omit [Finite G] in
-theorem le_inSubgroup_pCore {M B : Subgroup G} (hBM : B ≤ M)
-    (hMB : M ≤ Subgroup.normalizer (B : Set G)) (hB2 : IsPGroup 2 B) :
-    B ≤ inSubgroup (pCore 2) M := by
-  have hn : (B.subgroupOf M).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hBM).mpr hMB
-  have hp : IsPGroup 2 (B.subgroupOf M) :=
-    hB2.of_equiv (Subgroup.subgroupOfEquivOfLe hBM).symm
-  have hle : B.subgroupOf M ≤ pCore 2 M := le_sSup ⟨hn, hp⟩
-  intro b hb
-  exact ⟨⟨b, hBM hb⟩, hle (Subgroup.mem_subgroupOf.mpr hb), rfl⟩
-
-
-omit [Finite G] in
-theorem eq_one_of_odd_of_isPGroup {Q : Subgroup G} (hQ : IsPGroup 2 Q) {x : G} (hx : x ∈ Q)
-    (hodd : Odd (orderOf x)) : x = 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hQ) ⟨x, hx⟩
-  rw [Subgroup.orderOf_mk] at hk
-  rw [hk] at hodd
-  rcases k with _ | k
-  · rw [pow_zero] at hk
-    exact orderOf_eq_one_iff.mp hk
-  · exact absurd hodd (by rw [Nat.not_odd_iff_even]; exact (Nat.even_pow.mpr ⟨even_two, by omega⟩))
 
 theorem exists_odd_orderOf_pow (x : G) :
     ∃ a : ℕ, Odd (orderOf (x ^ 2 ^ a)) ∧ (x ^ 2 ^ a = 1 → ∃ k : ℕ, x ^ 2 ^ k = 1) := by
@@ -206,12 +184,12 @@ theorem le_of_isMulCommutative_normal {M B : Subgroup G} (hF : generalizedFittin
         have := K.mul_mem hx hqx
         simpa [mul_assoc] using this
       have h3 : x * q * x⁻¹ * q⁻¹ = 1 :=
-        eq_one_of_odd_of_isPGroup hQ2 h1 h2.2
+        Quasithin.F53Push.eq_one_of_odd_of_mem hQ2 h1 h2.2
       calc x * q = x * q * x⁻¹ * q⁻¹ * (q * x) := by group
         _ = q * x := by rw [h3, one_mul]
     have hbQ : b ∈ Q := hCQ ⟨hBM hb, Subgroup.mem_centralizer_iff.mpr fun q hq =>
       (hKQ b ⟨hb, hbo⟩ q hq).symm⟩
-    exact eq_one_of_odd_of_isPGroup hQ2 hbQ hbo
+    exact Quasithin.F53Push.eq_one_of_odd_of_mem hQ2 hbQ hbo
   have hB2 : IsPGroup 2 B := by
     intro b
     obtain ⟨a, ha, -⟩ := exists_odd_orderOf_pow (b : G)
@@ -235,10 +213,10 @@ theorem tim78_2_9_alpha {M B P : Subgroup G} (hF : generalizedFitting M = pCore 
   have hPQ : P ≤ Q := hP ▸ inf_le_left
   have hMP : M ≤ Subgroup.normalizer (P : Set G) := fun m hm => by
     rw [hP]
-    exact mem_normalizer_inf (hMQ hm) (mem_normalizer_centralizer (hMB hm))
+    exact ABGLocalTools.mem_normalizer_inf (hMQ hm) (mem_normalizer_centralizer (hMB hm))
   set C := M ⊓ Subgroup.centralizer (P : Set G) with hCdef
   have hMC : M ≤ Subgroup.normalizer (C : Set G) := fun m hm =>
-    mem_normalizer_inf (Subgroup.le_normalizer hm) (mem_normalizer_centralizer (hMP hm))
+    ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer hm) (mem_normalizer_centralizer (hMP hm))
   have hC2 : IsPGroup 2 C := by
     intro c
     obtain ⟨a, ha, -⟩ := exists_odd_orderOf_pow (c : G)
@@ -256,7 +234,7 @@ theorem tim78_2_9_alpha {M B P : Subgroup G} (hF : generalizedFitting M = pCore 
         exact (Subgroup.mem_centralizer_iff.mp hc'C.2 q hqP).symm)
     have hc'Qmem : c' ∈ Q := hCQ ⟨hc'C.1, Subgroup.mem_centralizer_iff.mpr fun q hq =>
       (hc'Q q hq).symm⟩
-    exact eq_one_of_odd_of_isPGroup hQ2 hc'Qmem ha
+    exact Quasithin.F53Push.eq_one_of_odd_of_mem hQ2 hc'Qmem ha
   have hCQ' : C ≤ Q := le_inSubgroup_pCore inf_le_left hMC hC2
   apply le_antisymm
   · intro x hx
@@ -288,7 +266,7 @@ theorem tim78_2_9_beta_of_elementary {M B P : Subgroup G}
   have hPM : P ≤ M := hPQ.trans hQM
   have hMP : M ≤ Subgroup.normalizer (P : Set G) := fun m hm => by
     rw [hP]
-    exact mem_normalizer_inf (hMQ hm) (mem_normalizer_centralizer (hMB hm))
+    exact ABGLocalTools.mem_normalizer_inf (hMQ hm) (mem_normalizer_centralizer (hMB hm))
   have hPB : ∀ p ∈ P, ∀ b ∈ B, p * b = b * p := by
     intro p hp b hb
     rw [hP] at hp
@@ -303,7 +281,7 @@ theorem tim78_2_9_beta_of_elementary {M B P : Subgroup G}
       exact Subgroup.mem_centralizer_iff.mp y.2.2 x x.2.1
     have hZM : M ≤ Subgroup.normalizer
         ((P ⊓ Subgroup.centralizer (P : Set G) : Subgroup G) : Set G) := fun m hm =>
-      mem_normalizer_inf (hMP hm) (mem_normalizer_centralizer (hMP hm))
+      ABGLocalTools.mem_normalizer_inf (hMP hm) (mem_normalizer_centralizer (hMP hm))
     exact le_antisymm hBZ (hmax.le_of_ge ⟨inf_le_left.trans hPM, hZM, hZc⟩ hBZ)
   refine ⟨?_, hZ⟩
   by_contra hFB
@@ -313,7 +291,7 @@ theorem tim78_2_9_beta_of_elementary {M B P : Subgroup G}
   have hBN : B < N := lt_of_le_of_ne le_sup_right fun h => hFB (h ▸ le_sup_left)
   have hNP : N ≤ P := sup_le hFP hBP
   have hPN : P ≤ Subgroup.normalizer (N : Set G) := fun p hp =>
-    mem_normalizer_sup (mem_normalizer_inSubgroup_frattini (Subgroup.le_normalizer hp)) (hPBn hp)
+    mem_normalizer_sup' (mem_normalizer_inSubgroup_frattini (Subgroup.le_normalizer hp)) (hPBn hp)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨d₀, hd₀N, hd₀B, hd₀c⟩ := exists_mem_not_mem_commutator_mem hP2 hBN hNP hPBn hPN
   have hcen : ∀ c ∈ B, ∀ p ∈ P, p * c = c * p := fun c hc p hp => hPB p hp c hc
@@ -426,7 +404,7 @@ theorem tim78_2_9_beta_of_elementary {M B P : Subgroup G}
           _ = d₁ * ⁅x, y⁆ := by group
     have hBF : B ≤ Subgroup.normalizer (F : Set G) := fun b hb =>
       mem_normalizer_inSubgroup_frattini (Subgroup.le_normalizer (hBP hb))
-    obtain ⟨f, hf, b, hb, rfl⟩ := exists_mul_of_mem_sup hBF hd₂.2
+    obtain ⟨f, hf, b, hb, rfl⟩ := exists_mul_of_sup hBF hd₂.2
     have hfd : f * d₁ = d₁ * f := Subgroup.mem_centralizer_singleton_iff.mp (hK hf).2
     calc d₁ * (f * b) = (d₁ * f) * b := by group
       _ = f * d₁ * b := by rw [hfd]
@@ -452,7 +430,7 @@ theorem tim78_2_9_beta_of_elementary {M B P : Subgroup G}
       refine Subgroup.mem_normalizer_iff.mpr fun x => ⟨key m hm x, fun hx => ?_⟩
       have := key m⁻¹ (M.inv_mem hm) _ hx
       simpa [mul_assoc] using this
-    exact mem_normalizer_inf hEm (mem_normalizer_sup
+    exact ABGLocalTools.mem_normalizer_inf hEm (mem_normalizer_sup'
       (mem_normalizer_inSubgroup_frattini (hMP hm)) (hMB hm))
   have hDab : IsMulCommutative D := ⟨⟨fun x y => Subtype.ext (hDc x x.2 y y.2)⟩⟩
   have hBD : B ≤ D := fun b hb => ⟨⟨hBP hb, fun x hx => by

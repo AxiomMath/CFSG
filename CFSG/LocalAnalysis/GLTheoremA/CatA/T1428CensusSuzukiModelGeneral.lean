@@ -16,7 +16,7 @@ theorem suzukiModel_no_order_three_general
     ¬ ∃ η : MulAut ↥(suzukiGroup m K),
       η ∈ CFSG.ComponentClassification.OuterAutomorphisms.innAutDerived _ ∧
         η ^ 3 = 1 ∧ η ≠ 1 := by
-  have hZ := CFSG.Quasithin.H13.NQCore.center_suzukiGroup_eq_bot (a := m) (K := K) hm1 hK
+  have hZ := Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot (a := m) (K := K) hm1 hK
   have h3 := CFSG.Quasithin.H13.QRC.not_three_dvd_card_suzukiGroup (a := m) (k := K) hK
   have hcyc := (CFSG.LieType.Suzuki.suzukiGroup_outer_isCyclic_card_dvd
     (a := m) (K := K) hm1 hK).1

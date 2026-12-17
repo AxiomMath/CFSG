@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanPrimDefs
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyQFourTBSmall
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRefl
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveSplitNbrOfEnnola
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -31,7 +32,7 @@ theorem ggLabel_n_eq_one_of_rk1
       Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) := by
     rw [← hθrange]
     exact Nat.card_congr (MonoidHom.ofInjective hθinj).toEquiv.symm
-  rw [hcardSL, ggSL2_card F] at hr6
+  rw [hcardSL, LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two F] at hr6
   have hq2 : 2 ≤ Nat.card F := Finite.one_lt_card
   have hF2 : Nat.card F = 2 := by
     by_contra hne

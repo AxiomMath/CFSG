@@ -10,6 +10,9 @@ import CFSG.LocalAnalysis.GLTheoremA.Basic
 import CFSG.RankThree.Classical.SteinbergR3EHigherSymplecticOuterOrder
 import CFSG.RankThree.SteinbergR3ECASymplecticPrimeSubfield
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S265Cfg
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -52,7 +55,7 @@ theorem QUNL.map_eq_one_of_sp68 {Ω : Type} [Group Ω] [Finite Ω] {S B T : Subg
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hB := h.cfg.elem
   have hconj : Function.Injective (MulAut.conj : StatedProj (StatedSp 3 K) →* MulAut _) :=
-    CFSG.RankThree.CASymplecticSubfield.conj_injective_of_center_eq_bot
+    conj_injective_of_center_bot
       (CFSG.LieType.SeitzGeneration.center_statedProj_statedSp_eq_bot (by norm_num))
   have hOut : Nat.card (Outer (StatedProj (StatedSp 3 K))) ∣ 3 := by
     have h1 := (higher_symplectic_outer_order_divides_field_multiplier_bound Nat.prime_two
@@ -65,14 +68,14 @@ theorem QUNL.map_eq_one_of_sp68 {Ω : Type} [Group Ω] [Finite Ω] {S B T : Subg
     intro a ha
     obtain ⟨c, hcB, hca⟩ := Subgroup.mem_map.mp (Subgroup.mem_comap.mp ha)
     have hcomm : α c * α b = α b * α c := by rw [← map_mul, ← map_mul, hB.comm hcB h.cfg.hb]
-    rw [hca, hαb, CFSG.RankThree.CASymplecticSubfield.mul_conj_eq] at hcomm
+    rw [hca, hαb, aut_mul_conj] at hcomm
     exact mem_fixSubgroup.mpr (hconj (mul_right_cancel hcomm)).symm
   have hA9 : 9 ≤ Nat.card A := by
     have hker3 : Nat.card ↥(α.ker ⊓ B) ≤ 3 := by
       have hle : α.ker ⊓ B ≤ Subgroup.zpowers x := by
         rintro c ⟨hck, hcB⟩
         refine (h.cfg.centB c hcB).mp
-          (centMod_of_mem_centralizer (Subgroup.mem_centralizer_iff.mpr fun s hs => ?_))
+          (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer (Subgroup.mem_centralizer_iff.mpr fun s hs => ?_))
         rw [← hSmap] at hs
         obtain ⟨z, -, rfl⟩ := hs
         have h1 := hαf c z

@@ -5,6 +5,8 @@ public import CFSG.Sporadic.Schreier.PairHePairs
 public import CFSG.Sporadic.Schreier.RuAutInner
 public import CFSG.LocalAnalysis.AGLEmbedding.SporadicSmall
 public import CFSG.RankThree.PartOne.CTP.SporadicNoncomm
+import Certificates.Kernel.LocalQT.SR.HeLocal
+import CFSG.Shared.Certificates.Kernel.LocalQT.SR.RuLocal
 
 public section
 
@@ -15,12 +17,12 @@ open CFSG.Blueprint
 
 theorem hasNoncommPair_three_He :
     HasNoncommPair 3 NativeSporadic.He := by
-  obtain ⟨x, y, -, hx, hy, hz, -, -, hc, -⟩ := CFSG.SectionRank.He_sylow3_cubic_witness
+  obtain ⟨x, y, -, hx, hy, hz, -, -, hc, -⟩ := CertificateChecks.KernelLocalQT.he_sylow3
   exact CFSG.RankThree.PartOne.CTP.hasNoncommPair_of_cubic Nat.prime_three hx hy hz hc
 
 theorem hasNoncommPair_three_Ru :
     HasNoncommPair 3 NativeSporadic.Ru := by
-  obtain ⟨x, y, -, hx, hy, hz, -, -, hc, -⟩ := CFSG.SectionRank.Ru_sylow3_cubic_witness
+  obtain ⟨x, y, -, hx, hy, hz, -, -, hc, -⟩ := CertificateChecks.KernelLocalQT.ru_sylow3
   exact CFSG.RankThree.PartOne.CTP.hasNoncommPair_of_cubic Nat.prime_three hx hy hz hc
 
 section HS

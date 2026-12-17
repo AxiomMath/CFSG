@@ -8,6 +8,8 @@ import CFSG.Certificates.Kernel.KStep.XiInv
 import CFSG.Certificates.Kernel.KStep.TauInv
 import CFSG.Certificates.Kernel.KDense.Data.Checks
 import CFSG.Certificates.Kernel.KDense.Data.KeySort
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic_3
 
 public section
 
@@ -52,10 +54,10 @@ theorem normN_eq (S n x : ℕ) : normN S n x = x ^^^ repN S n (maskN S n x) := r
 
 theorem maskN_lt (S n x : ℕ) : maskN S n x < 2 ^ S := by
   cases n with
-  | zero => exact ones_lt S
+  | zero => exact KStep.MonoAux.ones_lt S
   | succ n =>
     change (maskN S n x &&& ((x >>> (n * S)) &&& ones S)) < 2 ^ S
-    exact Nat.and_lt_two_pow _ (Nat.and_lt_two_pow _ (ones_lt S))
+    exact Nat.and_lt_two_pow _ (Nat.and_lt_two_pow _ (KStep.MonoAux.ones_lt S))
 
 theorem testBit_maskN {S p : ℕ} (hp : p < S) (n x : ℕ) :
     (maskN S n x).testBit p = true ↔ ∀ b < n, x.testBit (b * S + p) = true := by
@@ -76,14 +78,6 @@ theorem testBit_maskN {S p : ℕ} (hp : p < S) (n x : ℕ) :
     · intro h
       exact ⟨fun b hb => h b (by omega), h n (by omega)⟩
 
-theorem sum_two_pow (n : ℕ) : ∑ b ∈ Finset.range n, 2 ^ b = 2 ^ n - 1 := by
-  induction n with
-  | zero => rfl
-  | succ n ih =>
-    rw [Finset.sum_range_succ, ih, pow_succ]
-    have := Nat.one_le_two_pow (n := n)
-    omega
-
 theorem resPN_normN {S p : ℕ} (hp : p < S) (n x : ℕ) :
     resPN n S (normN S n x) p = resPN n S x p := by
   have hb : ∀ b < n, (normN S n x).testBit (b * S + p) =
@@ -97,7 +91,7 @@ theorem resPN_normN {S p : ℕ} (hp : p < S) (n x : ℕ) :
         rw [← Nat.toNat_testBit, hb b (Finset.mem_range.1 h), hm, hx b (Finset.mem_range.1 h)]
         simp
     have e2 : ∑ b ∈ Finset.range n, 2 ^ b * (x / 2 ^ (b * S + p) % 2) = 2 ^ n - 1 := by
-      rw [← sum_two_pow]
+      rw [← StandardType.sum_range_two_pow]
       refine Finset.sum_congr rfl fun b h => ?_
       rw [← Nat.toNat_testBit, hx b (Finset.mem_range.1 h)]
       simp
@@ -126,7 +120,7 @@ theorem stEqN_iff (n : ℕ) (f X A W f' X' A' W' : _) : stEqN n (f, X, A, W) (f'
   change andB f (andB f' (andB (Nat.beq (normN SX n X) (normN SX n X'))
     (andB (Nat.beq (normN SA n A) (normN SA n A')) (Nat.beq (normN SX n W) (normN SX n W'))))) =
       true ↔ _
-  simp only [andB_eq, Bool.and_eq_true, Nat.beq_eq]
+  simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true, Nat.beq_eq]
 
 theorem stEqN_flag {n : ℕ} {s t : St} (h : stEqN n s t = true) : s.1 = true := by
   obtain ⟨f, X, A, W⟩ := s
@@ -141,17 +135,17 @@ theorem stEqN_rep {n : ℕ} {v : Native.DVec} {s t : St} (h : stEqN n s t = true
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9⟩ := hs
   refine ⟨fun q hq => ?_, fun p hp hq => ?_, ?_, fun i hi j hj => ?_, fun p hp hq => ?_, ?_,
     fun r hr j hj => ?_, fun p hp hq => ?_, ?_⟩
-  · rw [resPN_congr (xposK_lt hq) hX]
+  · rw [resPN_congr (CFSG.KC.KDense.InitAux.xposK_lt' hq) hX]
     exact h1 q hq
   · rw [resPN_congr hp hX]
     exact h2 p hp hq
   · exact lt_of_normN (hX ▸ normN_lt h3)
-  · rw [resPN_congr (by rw [SA_eq]; omega) hA]
+  · rw [resPN_congr (by rw [CFSG.KC.KStep.TauAux.SA_v]; omega) hA]
     exact h4 i hi j hj
   · rw [resPN_congr hp hA]
     exact h5 p hp hq
   · exact lt_of_normN (hA ▸ normN_lt h6)
-  · rw [resPN_congr (by rw [SX_eq]; omega) hW]
+  · rw [resPN_congr (by rw [CFSG.KC.KStep.TauAux.SX_v]; omega) hW]
     exact h7 r hr j hj
   · rw [resPN_congr hp hW]
     exact h8 p hp hq
@@ -205,16 +199,16 @@ theorem stepN_flag {n lg : ℕ} {F : Fix} {T : MonoTab} (g : Native.Gen) (s : St
   | rho q =>
     obtain ⟨qs, qa, qd⟩ := q
     have e : (stepN n lg F T (.rho (qs, qa, qd)) (f, X, A, W)).1 = andB f true := rfl
-    rw [e, andB_eq, Bool.and_true] at h
+    rw [e, Fi24G2eS.andB_eqE, Bool.and_true] at h
     exact h
   | perm arr =>
     have e : (stepN n lg F T (.perm arr) (f, X, A, W)).1 =
       andB f (findIdx (arrList arr) T.keys).1 := rfl
-    rw [e, andB_eq, Bool.and_eq_true] at h
+    rw [e, Fi24G2eS.andB_eqE, Bool.and_eq_true] at h
     exact h.1
   | sign a =>
     have e : (stepN n lg F T (.sign a) (f, X, A, W)).1 = andB f (findIdx [a] T.keys).1 := rfl
-    rw [e, andB_eq, Bool.and_eq_true] at h
+    rw [e, Fi24G2eS.andB_eqE, Bool.and_eq_true] at h
     exact h.1
   | xi => exact h
   | tau => exact h
@@ -315,7 +309,9 @@ theorem rep_uniqueN {n : ℕ} {u v : Native.DVec} {s : St} (hu : RepN n u s) (hv
     rw [e, ← hu.2.2.2.2.2.2.1 _ (by omega) _ (by omega),
       hv.2.2.2.2.2.2.1 _ (by omega) _ (by omega)]
 
+set_option maxRecDepth 100000 in
 open CFSG.KC.KStep in
+set_option shiftLeft.threshold 131072 in
 theorem xiInvSt_sound {n lg : ℕ} (hn : 2 ≤ n) (hlg : n ≤ 2 ^ lg) {F : Fix} {T : MonoTab}
     {KT TH OCT DU1 : Nat} (hd : dataOKP F T KT TH OCT DU1 = true) {v : Native.DVec} {s : St}
     (hs : RepN n v s) (hf : s.1 = true) :
@@ -417,7 +413,7 @@ theorem runN_rep {n lg : ℕ} (hn : 2 ≤ n) (hlg : n ≤ 2 ^ lg) {F : Fix} {T :
           obtain ⟨h1, h2⟩ := ih hL' 1 m' _ _ (xiInvSt_sound hn hlg hd hs hs0) hf
           have e : ((Native.Gen.xi :: .xi :: w').drop 0).take (m' + 1 + 1) =
               .xi :: .xi :: (((Native.Gen.xi :: w').drop 1).take m') := rfl
-          rw [e, CFSG.KC.KDense.evalWordC_cons, CFSG.KC.KDense.evalWordC_cons]
+          rw [e, CFSG.Monster.AxisCount.evalWordC_cons, CFSG.Monster.AxisCount.evalWordC_cons]
           refine ⟨fun g hg => ?_, h2⟩
           rcases List.mem_cons.1 hg with rfl | hg
           · rfl
@@ -434,7 +430,7 @@ theorem runN_rep {n lg : ℕ} (hn : 2 ≤ n) (hlg : n ≤ 2 ^ lg) {F : Fix} {T :
           obtain ⟨h1, h2⟩ := ih hL' 1 m' _ _ (tauInvSt_sound hn hlg hd hs hs0) hf
           have e : ((Native.Gen.tau :: .tau :: w').drop 0).take (m' + 1 + 1) =
               .tau :: .tau :: (((Native.Gen.tau :: w').drop 1).take m') := rfl
-          rw [e, CFSG.KC.KDense.evalWordC_cons, CFSG.KC.KDense.evalWordC_cons]
+          rw [e, CFSG.Monster.AxisCount.evalWordC_cons, CFSG.Monster.AxisCount.evalWordC_cons]
           refine ⟨fun g hg => ?_, h2⟩
           rcases List.mem_cons.1 hg with rfl | hg
           · rfl
@@ -508,15 +504,6 @@ theorem sepN {n q : ℕ} (hn : 1 ≤ n) (hq : q ∣ 2 ^ n - 1) {u v : Native.DVe
       rw [resXq_eq, Nat.mod_eq_zero_of_dvd (dvd_trans hq h0)]
     exact absurd ((z u s hu).trans (z v t hv).symm) hne
 
-theorem listEq_eq : ∀ {l m : List ℕ}, listEq l m = true → l = m
-  | [], [], _ => rfl
-  | [], _ :: _, h => absurd h Bool.false_ne_true
-  | _ :: _, [], h => absurd h Bool.false_ne_true
-  | x :: l, y :: m, h => by
-    change andB (Nat.beq x y) (listEq l m) = true at h
-    rw [andB_eq, Bool.and_eq_true, Nat.beq_eq] at h
-    rw [h.1, listEq_eq h.2]
-
 theorem genEq_eq {g h : Native.Gen} (H : genEq g h = true) : g = h := by
   cases g <;> cases h <;> try first | rfl | exact absurd H Bool.false_ne_true
   · rename_i q q'
@@ -524,11 +511,11 @@ theorem genEq_eq {g h : Native.Gen} (H : genEq g h = true) : g = h := by
     obtain ⟨s', a', d'⟩ := q'
     change andB (Bool.rec (motive := fun _ => Bool) (notB s') s' s)
       (andB (Nat.beq a a') (Nat.beq d d')) = true at H
-    rw [andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true, Nat.beq_eq, Nat.beq_eq] at H
+    rw [Fi24G2eS.andB_eqE, Fi24G2eS.andB_eqE, Bool.and_eq_true, Bool.and_eq_true, Nat.beq_eq, Nat.beq_eq] at H
     obtain ⟨hs, rfl, rfl⟩ := H
     cases s <;> cases s' <;> first | rfl | exact absurd hs (by decide)
   · rename_i arr arr'
-    have e := listEq_eq H
+    have e := CFSG.KC.KStep.listEq_eq' H
     obtain ⟨l⟩ := arr
     obtain ⟨l'⟩ := arr'
     change l = l' at e
@@ -566,7 +553,7 @@ theorem takeEq_eq {m : ℕ} {u v : List Native.Gen} (h : takeEq m u v = true) :
       | nil => exact absurd h Bool.false_ne_true
       | cons g' v =>
         change andB (genEq g g') (takeEq m u v) = true at h
-        rw [andB_eq, Bool.and_eq_true] at h
+        rw [Fi24G2eS.andB_eqE, Bool.and_eq_true] at h
         rw [List.take_succ_cons, List.take_succ_cons, genEq_eq h.1, ih h.2]
 
 theorem segEq_eq {u v : List Native.Gen} {o m : ℕ} (h : segEq u v o m = true) :
@@ -606,7 +593,7 @@ theorem chunkN_kind1 {n lg q : ℕ} {F : Fix} {T : MonoTab} {words : ℕ → Lis
       (Nat.beq (f20 c 5) 1) := rfl
   rw [e, hk] at h
   change andB _ _ = true at h
-  simp only [andB_eq, notB_eq, Bool.and_eq_true, Nat.blt_eq, Bool.not_eq_true'] at h
+  simp only [Fi24G2eS.andB_eqE, KS.Fi24Oct.notB_eqO, Bool.and_eq_true, Nat.blt_eq, Bool.not_eq_true'] at h
   exact ⟨h.1, Nat.ne_of_beq_eq_false h.2.2.2⟩
 
 @[expose] noncomputable def sideFoldP (words : ℕ → List Native.Gen) (CH : ℕ → ℕ) (σ x a n : ℕ) :
@@ -650,7 +637,7 @@ theorem sideP_sound {n lg q : ℕ} (hn : 2 ≤ n) (hlg : n ≤ 2 ^ lg) {F : Fix}
     simp at hg
   | succ m ih =>
     rw [sideFoldP_succ] at h ⊢
-    simp only [andB_eq, Bool.and_eq_true, Nat.beq_eq] at h
+    simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true, Nat.beq_eq] at h
     obtain ⟨hr, hs, h1, h3, h5⟩ := h
     obtain ⟨iv, ir⟩ := ih (fun k hk => hch k (by omega)) hr
     have hc := chunkN_kind0 (hch m (by omega)) h5
@@ -675,7 +662,7 @@ theorem planFoldP_item {words : ℕ → List Native.Gen} {CH : ℕ → ℕ} {nch
   | nil => exact absurd hj (Nat.not_lt_zero _)
   | cons it IT ih =>
     change andB (itemOKP words CH nch it t₀) (planFoldP words CH nch IT (t₀ + 1)) = true at h
-    rw [andB_eq, Bool.and_eq_true] at h
+    rw [Fi24G2eS.andB_eqE, Bool.and_eq_true] at h
     rcases j with _ | j
     · exact h.1
     · rw [List.getElem_cons_succ, (by omega : t₀ + (j + 1) = t₀ + 1 + j)]
@@ -712,7 +699,7 @@ theorem itemOKP_spec {words : ℕ → List Native.Gen} {CH : ℕ → ℕ} {nch i
     (andB (Nat.blt fld(it, 84, 1048575) nch)
     (andB (Nat.ble (fld(it, 4, 1048575) + fld(it, 24, 1048575)) nch)
       (Nat.ble (fld(it, 44, 1048575) + fld(it, 64, 1048575)) nch))))))))) = true at h
-  simp only [sideOKP_eq, andB_eq, Bool.and_eq_true, Nat.beq_eq, Nat.blt_eq, Nat.ble_eq] at h
+  simp only [sideOKP_eq, Fi24G2eS.andB_eqE, Bool.and_eq_true, Nat.beq_eq, Nat.blt_eq, Nat.ble_eq] at h
   exact h
 
 theorem itemP_sound {n lg q : ℕ} (hn : 2 ≤ n) (hlg : n ≤ 2 ^ lg) {F : Fix} {T : MonoTab}
@@ -791,7 +778,7 @@ theorem valOK_spec {n : ℕ} {s : St} {t u : ℕ} (h : valOK n s t u = true) :
     s.1 = true ∧ trRes n s.2.2.1 = t ∧ resAt SX n s.2.1 114689 = u := by
   obtain ⟨f, X, A, W⟩ := s
   change andB f (andB (Nat.beq (trRes n A) t) (Nat.beq (resAt SX n X 114689) u)) = true at h
-  simp only [andB_eq, Bool.and_eq_true, Nat.beq_eq] at h
+  simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true, Nat.beq_eq] at h
   exact h
 
 theorem xposK_zero : xposK 0 = 114689 := by decide +kernel

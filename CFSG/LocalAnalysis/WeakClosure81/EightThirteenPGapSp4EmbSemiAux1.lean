@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.EightThirteenPGapSl2Emb
 public import CFSG.LocalAnalysis.WeakClosure81.EightThirteenPGapSp4Tis
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -193,13 +195,6 @@ theorem wcgapesM_diag (l : Fˣ) :
     simp [slTwoDiag, inv_pow, Matrix.transpose_apply]
 
 omit [CharP F 2] in
-theorem wcgapes_pow_four [Finite F] (hF : Nat.card F = 4) (x : F) : x ^ 4 = x := by
-  let := Fintype.ofFinite F
-  have hcard : Fintype.card F = 4 := by rw [← Nat.card_eq_fintype_card]; exact hF
-  have hz := FiniteField.pow_card (K := F) x
-  rwa [hcard] at hz
-
-omit [CharP F 2] in
 theorem wcgapesUnitriSL_mem (t : F) : wcgapesUnitriSL t ∈ unitriangular 2 F := by
   rw [mem_unitriangular]
   refine ⟨?_, ?_⟩
@@ -221,12 +216,12 @@ theorem wcgapes_mem_map_unitriangular [Finite F] (hF : Nat.card F = 4) (g : Stat
     refine ⟨t ^ 2, ?_⟩
     change wcgapesIota1 u = sp4Z (t ^ 2) ((t ^ 2) ^ 2)
     rw [ht, wcgapesIota1_unitri,
-      show (t ^ 2) ^ 2 = t by rw [← pow_mul]; norm_num; exact wcgapes_pow_four hF t]
+      show (t ^ 2) ^ 2 = t by rw [← pow_mul]; norm_num; exact pow_four_eq_self hF t]
   · rintro ⟨s, rfl⟩
     refine ⟨wcgapesUnitriSL (s ^ 2), wcgapesUnitriSL_mem _, ?_⟩
     change wcgapesIota1 (wcgapesUnitriSL (s ^ 2)) = sp4Z s (s ^ 2)
     rw [wcgapesIota1_unitri,
-      show (s ^ 2) ^ 2 = s by rw [← pow_mul]; norm_num; exact wcgapes_pow_four hF s]
+      show (s ^ 2) ^ 2 = s by rw [← pow_mul]; norm_num; exact pow_four_eq_self hF s]
 
 def wcgapesHb (b : F) (hb : b ≠ 0) : StatedSp 2 F :=
   torusHom ![1, Units.mk0 b hb]

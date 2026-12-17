@@ -241,10 +241,6 @@ theorem blkShort_succ : blkShort k hk (lowIdx ⟨k.val + 1, hk⟩) = 1 := by
   rw [blkShort_eq_one_iff]
   exact Or.inr rfl
 
-omit [Field F] in
-theorem blkShort_rev {s : Fin n} (hs : blkShort k hk s = 1) : blkShort k hk (Fin.rev s) = 2 :=
-  blkShort_of_rev_mem hk hs
-
 theorem toStd_short : toStd n (Pi.single k 1) =
     weight n (lowIdx k) - weight n (lowIdx (n := n) ⟨k.val + 1, hk⟩) :=
   (toStd_single_eq_weight_sub hk).symm
@@ -266,13 +262,13 @@ theorem blkShort_of_weight {γ : Fin (n / 2) → ℤ}
     · rcases eq_of_weight_sub_eq_sub h1 h2 h3 h4 hab with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       · rw [blkShort_lowIdx, blkShort_succ]
         exact ⟨rfl, one_ne_zero⟩
-      · rw [blkShort_rev hk (blkShort_lowIdx hk), blkShort_rev hk (blkShort_succ hk)]
+      · rw [CFSG.LieType.Universal.Unitary.SUExtras.blkShort_of_rev_mem hk (blkShort_lowIdx hk), CFSG.LieType.Universal.Unitary.SUExtras.blkShort_of_rev_mem hk (blkShort_succ hk)]
         exact ⟨rfl, two_ne_zero⟩
     · have h4' : lowIdx (n := n) k ≠ Fin.rev (lowIdx ⟨k.val + 1, hk⟩) := lowIdx_ne_rev _ _
       rcases eq_of_weight_sub_eq_sub h1' h3 h2 h4' hab with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       · rw [blkShort_lowIdx, blkShort_succ]
         exact ⟨rfl, one_ne_zero⟩
-      · rw [blkShort_rev hk (blkShort_lowIdx hk), blkShort_rev hk (blkShort_succ hk)]
+      · rw [CFSG.LieType.Universal.Unitary.SUExtras.blkShort_of_rev_mem hk (blkShort_lowIdx hk), CFSG.LieType.Universal.Unitary.SUExtras.blkShort_of_rev_mem hk (blkShort_succ hk)]
         exact ⟨rfl, two_ne_zero⟩
   · exfalso
     have hne : toStd n γ ≠ 0 := by
@@ -562,3 +558,27 @@ end Short
 
 
 end CFSG.LieType.Universal.Unitary.SUExtras
+
+end
+
+namespace CFSG.StandardType.KGPosSU
+open CFSG.LieType.Universal
+open CFSG.LieType.Universal.Unitary
+open CFSG.LieType.Universal.Unitary.SUExtras
+variable {F : Type} [Field F] [CharP F 2] {n : ℕ}
+
+omit [CharP F 2] in
+public theorem isBlk_commute_diagonal {blk : Fin n → ℕ} {M : Matrix (Fin n) (Fin n) F}
+    (hM : IsBlk blk M) {d : Fin n → F} (hd : ∀ a b, blk a = blk b → blk a ≠ 0 → d a = d b) :
+    M * Matrix.diagonal d = Matrix.diagonal d * M := by
+  ext a b
+  rw [Matrix.mul_diagonal, Matrix.diagonal_mul]
+  by_cases h : blk a = blk b ∧ blk a ≠ 0
+  · rw [hd a b h.1 h.2, mul_comm]
+  · rw [hM a b h]
+    by_cases hab : a = b
+    · subst hab
+      exact mul_comm _ _
+    · rw [Matrix.one_apply_ne hab, zero_mul, mul_zero]
+
+end CFSG.StandardType.KGPosSU

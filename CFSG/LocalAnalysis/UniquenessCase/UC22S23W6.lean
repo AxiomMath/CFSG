@@ -40,7 +40,7 @@ theorem uc22s23w6_dvd_of_not_innDiag_u3 {X : Type} [Group X] {a r : ℕ} (hX : I
   by_contra hra
   by_cases hr3 : r = 3
   · subst hr3
-    have hn : 2 ≤ a := CFSG.LocalAnalysis.EvenBN.GMSK.two_le_of_lieModel_PSU3 hX
+    have hn : 2 ≤ a := InS3.two_le_of_lieModel_psu3 hX
     obtain ⟨-, K, hField, hFin, hK, ⟨e₁⟩⟩ :=
       CFSG.LocalAnalysis.EvenBN.GMSK.statedClassicalModel_of_lieModel_PSU3 hX
     let hu : @UnitaryFieldData 2 a K hField :=
@@ -101,7 +101,7 @@ theorem s21_11N_W2111_of_s21_9NFull_setup4 (hSE : StronglyEmbeddedFive)
   · obtain ⟨r, hr, hr2, θ', hθ'N, hθ'⟩ := key _ hnotInn
     have hna := hnpow hr hr2 (uc22s23w6_dvd_of_not_inner_sp4 hSp4X hr hr2 hθ' hθ'N)
     have hSp4bar : IsSp4 (BarInf L) a :=
-      CFSG.Blueprint.LieModel.of_quotient_center (center_barInf_eq_bot hq) hSp4X
+      GH74.E2.lieModel_of_center_bot (center_barInf_eq_bot hq) hSp4X
     have hC76 := PartOne.Section7.c76Three_of_inputs hSE hK3 hB3 hS hU S
     have h76 : ∀ p ∈ (UC6.dataOfSetup4 hS hU S).sig,
         IsStronglyPEmbedded p (UC6.dataOfSetup4 hS hU S).M →

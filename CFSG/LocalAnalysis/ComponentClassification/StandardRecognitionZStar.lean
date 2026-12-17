@@ -3,22 +3,16 @@ module
 public import CFSG.Milestones.LR_Glauberman_Z_star_central_Sylow_involution
 public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionZStarFusion
 public import CFSG.LocalAnalysis.ComponentClassification.StandardRecognitionZStarSylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.ComponentClassification.StandardRecognition
 
 open Subgroup
-open CFSG.ClassicalInvolution (orderOf_conj_eq)
 
 variable {G : Type*} [Group G]
-
-theorem map_oddCore_le_of_mulEquiv {G₁ G₂ : Type*} [Group G₁] [Group G₂] (e : G₁ ≃* G₂) :
-    (CFSG.oddCore G₁).map e.toMonoidHom ≤ CFSG.oddCore G₂ := by
-  rw [map_le_iff_le_comap]
-  refine sSup_le fun N hN => ?_
-  rw [← map_le_iff_le_comap]
-  exact le_sSup ⟨hN.1.map _ e.surjective, by rw [card_map_of_injective e.injective]; exact hN.2⟩
 
 theorem glauberman_zStar_central_sylow_involution_univ [Finite G] (S : Sylow 2 G)
     (z : (S : Subgroup G)) (hzZ : z ∈ center (S : Subgroup G)) (hz : orderOf z = 2)
@@ -51,7 +45,7 @@ theorem glauberman_zStar_central_sylow_involution_univ [Finite G] (S : Sylow 2 G
     rw [map_mul, map_mul, map_inv, hz'e]
     exact hwc (e g) hg
   obtain ⟨hfac, hcen⟩ :=
-    CFSG.Milestones.glauberman_zStar_central_sylow_involution S' z' hzZ' hz' hwc'
+    Adapters.glauberman_zStar S' z' hzZ' hz' hwc'
   have hcore := map_oddCore_le_of_mulEquiv e
   refine ⟨fun g => ?_, ?_⟩
   · obtain ⟨c, hc, k, hk, hgck⟩ := hfac (e.symm g)
@@ -97,7 +91,7 @@ theorem closure_pair_sup_eq_centralizer [Finite G] {t p : G} {K A : Subgroup G}
   · refine sup_le (fun x hx => hmemC.mpr ?_) (fun a ha => hmemC.mpr ?_)
     · exact ⟨(commute_and_mul_self_of_mem_closure_pair htt hpp htp htV hx).1,
         (commute_and_mul_self_of_mem_closure_pair htt hpp htp hpV hx).1⟩
-    · have haKC : a ∈ K ⊓ centralizer ({p} : Set G) := hA ▸ mem_sup_right ha
+    · have haKC : a ∈ K ⊓ centralizer ({p} : Set G) := hA ▸ Subgroup.mem_sup_right ha
       exact ⟨(mem_centralizer_singleton_iff.mp (hKH haKC.1)).symm,
         (mem_centralizer_singleton_iff.mp haKC.2).symm⟩
   · intro x hx
@@ -115,7 +109,7 @@ theorem closure_pair_sup_eq_centralizer [Finite G] {t p : G} {K A : Subgroup G}
         rwa [mem_subgroupOf] at this
       have hxpC : x * p⁻¹ ∈ centralizer ({p} : Set G) :=
         mul_mem hxp' (inv_mem (mem_centralizer_singleton_iff.mpr rfl))
-      have := mul_mem (hle ⟨hxpK, hxpC⟩) (mem_sup_left hpV)
+      have := mul_mem (hle ⟨hxpK, hxpC⟩) (Subgroup.mem_sup_left hpV)
       rwa [inv_mul_cancel_right] at this
 
 theorem rigid_index_two_centralizer_perfect_data_give_zStar [Finite G] {t : G}
@@ -148,7 +142,7 @@ theorem rigid_index_two_centralizer_perfect_data_give_zStar [Finite G] {t : G}
     · exact hfusK g hgK
     exfalso
     have hu2 : orderOf (g⁻¹ * t * g) = 2 := by
-      rw [show g⁻¹ * t * g = g⁻¹ * t * g⁻¹⁻¹ by rw [inv_inv], orderOf_conj_eq, ht]
+      rw [show g⁻¹ * t * g = g⁻¹ * t * g⁻¹⁻¹ by rw [inv_inv], Monster.GMS.orderOf_conj_aux, ht]
     obtain ⟨A, hAsup, hAperf, hAeven⟩ := hA _ hgH hgK hu2
     have hAK : A ≤ K := le_sup_right.trans (hAsup.le.trans inf_le_left)
     exact four_group_perfect_factor_forces_internal_fusion ht hKH htK hfusK hext hgH hgK ⟨g, rfl⟩

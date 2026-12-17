@@ -16,7 +16,7 @@ theorem w4Thm11_1RowM_ONan_holds :
   intro W _ _ hW Y L hLY hLn hF hq hO2 hs
   obtain ⟨e₀⟩ := hs
   have hW' : ∀ w : W, w * w = 1 := fun w => by rw [← sq]; exact hW w
-  have hcard : Nat.card (NativeSporadic.Carrier .ONan) = 460815505920 := CFSG.Sporadic.ON.card_ON
+  have hcard : Nat.card (NativeSporadic.Carrier .ONan) = 460815505920 := CFSG.Sporadic.ON.card_ON_eq
   obtain ⟨t₀, ht₀, ht₀o⟩ := W4Row.exists_orderOf_eq_two_of_cq e₀ (by rw [hcard]; norm_num)
   have hY : Y ≤ Subgroup.normalizer (L : Set (MulAut W)) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hLY).1 hLn

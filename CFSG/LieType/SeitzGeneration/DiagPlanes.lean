@@ -3,6 +3,9 @@ module
 public import CFSG.LieType.SeitzGeneration.ThreeIndep
 public import CFSG.LieType.SeitzGeneration.InnerSymplecticThree
 public import CFSG.LieType.SeitzGeneration.NonabLinear
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,28 +16,6 @@ open CFSG.Open CFSG.AGLEmbeddingD2 CFSG.RankThree.PartOne.KFU
 section Abstract
 
 variable {G Q : Type*} [Group G] [Group Q]
-
-theorem exists_zpow_pair_of_mem_closure {a b : G} (hab : Commute a b)
-    {x : G} (hx : x ∈ Subgroup.closure ({a, b} : Set G)) : ∃ i j : ℤ, x = a ^ i * b ^ j := by
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with rfl | rfl
-    · exact ⟨1, 0, by simp⟩
-    · exact ⟨0, 1, by simp⟩
-  | one => exact ⟨0, 0, by simp⟩
-  | mul x y _ _ ihx ihy =>
-    obtain ⟨i, j, rfl⟩ := ihx
-    obtain ⟨i', j', rfl⟩ := ihy
-    refine ⟨i + i', j + j', ?_⟩
-    rw [zpow_add, zpow_add]
-    have h : b ^ j * a ^ i' = a ^ i' * b ^ j := (hab.symm.zpow_zpow j i').eq
-    calc a ^ i * b ^ j * (a ^ i' * b ^ j') = a ^ i * (b ^ j * a ^ i') * b ^ j' := by group
-      _ = a ^ i * a ^ i' * (b ^ j * b ^ j') := by rw [h]; group
-  | inv x _ ih =>
-    obtain ⟨i, j, rfl⟩ := ih
-    refine ⟨-i, -j, ?_⟩
-    rw [mul_inv_rev, zpow_neg, zpow_neg]
-    exact (hab.symm.zpow_zpow j i).inv_inv.eq
 
 theorem plane_of_lifts (π : G →* Q) {p : ℕ} (hp : p.Prime) {a b : G} (hab : Commute a b)
     (ha : a ^ p = 1) (hb : b ^ p = 1)
@@ -58,7 +39,7 @@ theorem plane_of_lifts (π : G →* Q) {p : ℕ} (hp : p.Prime) {a b : G} (hab :
       rw [map_mul, map_zpow, map_zpow, hk, zpow_neg_one, mul_inv_cancel]
     have := (hind k (-1) h1).2
     exact hp.one_lt.ne' (Nat.dvd_one.1 (by exact_mod_cast dvd_neg.1 this))
-  refine ⟨isElemAbelian_closure_of_comm ?_ ?_, card_closure_pair' hp hcomm
+  refine ⟨isElemAbelian_closure_of_comm ?_ ?_, card_closure_pair_sq hp hcomm
     (orderOf_eq_prime hpa hπa) (orderOf_eq_prime hpb hπb) hindπ⟩
   · intro x hx y hy
     rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;>
@@ -83,12 +64,12 @@ theorem toGL_dsl (ζ : Fˣ) (hn : 5 ≤ n) (k : Fin 3) :
 
 theorem dsl_comm (ζ : Fˣ) (hn : 5 ≤ n) (a b : Fin 3) :
     Commute (dsl (F := F) ζ hn a) (dsl (F := F) ζ hn b) := by
-  apply toGL_injective'
+  apply toGL_injective_SL
   rw [map_mul, map_mul, toGL_dsl, toGL_dsl, diagU_mul, diagU_mul, mul_comm]
 
 theorem dsl_pow {ζ : Fˣ} (hζp : ζ ^ p = 1) (hn : 5 ≤ n) (a : Fin 3) :
     dsl (F := F) ζ hn a ^ p = 1 := by
-  apply toGL_injective'
+  apply toGL_injective_SL
   rw [map_pow, map_one, toGL_dsl, diagU_pow, wt_pow hζp hn a, diagU_one]
 
 theorem dsl_prod_center {ζ : Fˣ} (hζ : orderOf ζ = p) (hn : 5 ≤ n) {i j k : ℤ}

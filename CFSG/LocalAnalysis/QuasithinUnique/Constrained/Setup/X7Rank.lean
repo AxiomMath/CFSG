@@ -5,17 +5,13 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
 namespace CFSG.QuasithinUnique.Setup.X7
 
 open scoped IsMulCommutative
-
-theorem natCard_eq_two_pow_finrank (V : Type*) [AddCommGroup V] [Module (ZMod 2) V] [Finite V] :
-    Nat.card V = 2 ^ Module.finrank (ZMod 2) V := by
-  have := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := V)
-  simpa using this
 
 section Abstract
 
@@ -32,7 +28,7 @@ theorem constant_rank_space_bound (t : A →ₗ[ZMod 2] (X →ₗ[ZMod 2] Y)) {r
   set m := Module.finrank (ZMod 2) A with hmdef
   set d := Module.finrank (ZMod 2) X with hd
   set e := Module.finrank (ZMod 2) Y with he
-  have hAcard : Nat.card A = 2 ^ m := natCard_eq_two_pow_finrank A
+  have hAcard : Nat.card A = 2 ^ m := Quasithin.H.SL3Rep.natCard_eq_two_pow A
   have hnt : Nontrivial A := by
     rw [← Finite.one_lt_card_iff_nontrivial, hAcard]
     calc 1 < 2 ^ 1 := by norm_num
@@ -47,7 +43,7 @@ theorem constant_rank_space_bound (t : A →ₗ[ZMod 2] (X →ₗ[ZMod 2] Y)) {r
     have h1 : (∑ x : X, if t a x = 0 then 1 else 0) = Nat.card (LinearMap.ker (t a)) := by
       rw [Finset.sum_boole, Nat.card_eq_fintype_card, Fintype.card_subtype]
       simp [LinearMap.mem_ker]
-    rw [h1, natCard_eq_two_pow_finrank]
+    rw [h1, Quasithin.H.SL3Rep.natCard_eq_two_pow]
     congr 1
     have := LinearMap.finrank_range_add_finrank_ker (t a)
     rw [hrank a ha] at this
@@ -56,7 +52,7 @@ theorem constant_rank_space_bound (t : A →ₗ[ZMod 2] (X →ₗ[ZMod 2] Y)) {r
     have h1 : (∑ x : X, if t 0 x = 0 then 1 else 0) = Nat.card X := by
       rw [Finset.sum_boole, Nat.card_eq_fintype_card]
       simp
-    rw [h1, natCard_eq_two_pow_finrank]
+    rw [h1, Quasithin.H.SL3Rep.natCard_eq_two_pow]
   have hN1 : N = 2 ^ (d - r) * (2 ^ r + (2 ^ m - 1)) := by
     have h1 : N = (∑ x : X, if t 0 x = 0 then 1 else 0) +
         ∑ a ∈ Finset.univ.erase (0 : A), ∑ x : X, if t a x = 0 then 1 else 0 :=
@@ -75,7 +71,7 @@ theorem constant_rank_space_bound (t : A →ₗ[ZMod 2] (X →ₗ[ZMod 2] Y)) {r
     have h1 : (∑ a : A, if t a x = 0 then 1 else 0) = Nat.card (LinearMap.ker ev) := by
       rw [Finset.sum_boole, Nat.card_eq_fintype_card, Fintype.card_subtype]
       simp [LinearMap.mem_ker, ev]
-    rw [h1, natCard_eq_two_pow_finrank]
+    rw [h1, Quasithin.H.SL3Rep.natCard_eq_two_pow]
     refine pow_dvd_pow 2 ?_
     have h2 := LinearMap.finrank_range_add_finrank_ker ev
     have h3 : Module.finrank (ZMod 2) (LinearMap.range ev) ≤ e := Submodule.finrank_le _
@@ -173,7 +169,7 @@ theorem constant_moving_rank_bound [CFSG.IsElementaryAbelian 2 A]
     AddMonoidHom.mk' (fun a => tMap ρ D a.toMul) (fun a b => tMap_mul hquad D a.toMul b.toMul)
   let t : Additive A →ₗ[ZMod 2] (D →ₗ[ZMod 2] commSub ρ A) := AddMonoidHom.toZModLinearMap 2 tadd
   have hfr : Module.finrank (ZMod 2) (Additive A) = m := by
-    have h1 := natCard_eq_two_pow_finrank (Additive A)
+    have h1 := Quasithin.H.SL3Rep.natCard_eq_two_pow (Additive A)
     have h2 : Nat.card (Additive A) = Nat.card A := Nat.card_congr Additive.toMul
     rw [h2, hm] at h1
     exact (Nat.pow_right_injective (le_refl 2) h1).symm
@@ -227,7 +223,7 @@ theorem natCard_dual_eq (V : Type*) [AddCommGroup V] [Module (ZMod 2) V] [Finite
     Nat.card (Module.Dual (ZMod 2) V) = Nat.card V := by
   have h : Finite (Module.Dual (ZMod 2) V) := Module.finite_of_finite (ZMod 2)
   have hf : Module.Finite (ZMod 2) V := Module.Finite.of_finite
-  rw [natCard_eq_two_pow_finrank (Module.Dual (ZMod 2) V), natCard_eq_two_pow_finrank V,
+  rw [Quasithin.H.SL3Rep.natCard_eq_two_pow (Module.Dual (ZMod 2) V), Quasithin.H.SL3Rep.natCard_eq_two_pow V,
     Subspace.dual_finrank_eq]
 
 theorem natCard_fixedSub_dual :
@@ -240,7 +236,7 @@ theorem natCard_fixedSub_dual :
     rw [fixedSub_dual_eq]
     have := Subspace.finrank_add_finrank_dualAnnihilator_eq (commSub ρ A)
     omega
-  rw [natCard_eq_two_pow_finrank, h1]
+  rw [Quasithin.H.SL3Rep.natCard_eq_two_pow, h1]
 
 omit [Finite U] in
 theorem natCard_fixedSub_prod_dual :
@@ -282,10 +278,10 @@ theorem constant_moving_rank_no_dual_pair_offender [CFSG.IsElementaryAbelian 2 A
   have hcn : c ≤ n := by omega
   have hcard : Nat.card {w : U × Module.Dual (ZMod 2) U // ∀ a ∈ A, (ρ.prod ρ.dual) a w = w} =
       2 ^ (c + (n - e)) := by
-    rw [natCard_fixedSub_prod_dual, natCard_fixedSub_dual, natCard_eq_two_pow_finrank (fixedSub ρ A),
+    rw [natCard_fixedSub_prod_dual, natCard_fixedSub_dual, Quasithin.H.SL3Rep.natCard_eq_two_pow (fixedSub ρ A),
       pow_add]
   have hW : Nat.card (U × Module.Dual (ZMod 2) U) = 2 ^ (n + n) := by
-    rw [Nat.card_prod, natCard_dual_eq, natCard_eq_two_pow_finrank U, pow_add]
+    rw [Nat.card_prod, natCard_dual_eq, Quasithin.H.SL3Rep.natCard_eq_two_pow U, pow_add]
   rw [hcard, hW, hm]
   refine ⟨h1, ?_, ?_⟩
   · rw [← pow_add]

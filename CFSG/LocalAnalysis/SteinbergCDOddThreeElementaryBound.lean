@@ -45,7 +45,7 @@ theorem det_eq_neg_one_pow [FiniteDimensional F V] {f : V →ₗ[F] V} (hf : ∀
       (LinearMap.prodMap LinearMap.id (-LinearMap.id)) ∘ₗ (e.symm : V →ₗ[F] _) := by
     refine LinearMap.ext fun v => ?_
     obtain ⟨⟨x, y⟩, rfl⟩ := e.surjective v
-    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe,
+    rw [LinearMap.comp_apply, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap,
       LinearEquiv.symm_apply_apply, LinearMap.prodMap_apply, LinearMap.id_apply,
       LinearMap.neg_apply, LinearMap.id_apply, Submodule.coe_prodEquivOfIsCompl',
       Submodule.coe_prodEquivOfIsCompl', map_add, mem_fixSp.1 x.2, mem_negSp.1 y.2,
@@ -99,7 +99,7 @@ theorem card_le_four_of_det_one {G : Type*} [Group G] [Finite G] (ρ : G →* GL
   classical
   set φ : G → ((Fin 3 → F) →ₗ[F] (Fin 3 → F)) := fun g => toLin' ((ρ g : Matrix _ _ F))
   have hφmul : ∀ g h, φ (g * h) = φ g ∘ₗ φ h := fun g h => by
-    simp only [φ, map_mul, Units.val_mul, toLin'_mul]
+    simp only [φ, map_mul, Units.val_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
   have hφone : φ 1 = LinearMap.id := by simp [φ]
   have hφinj : Function.Injective φ := fun g h hgh => hρ (Units.ext
     (toLin'.injective hgh))
@@ -107,7 +107,7 @@ theorem card_le_four_of_det_one {G : Type*} [Group G] [Finite G] (ρ : G →* GL
     rw [← LinearMap.comp_apply, ← hφmul, ← sq, hsq, hφone, LinearMap.id_apply]
   have hdet' : ∀ g, LinearMap.det (φ g) = 1 := fun g => by
     simp only [φ]
-    rw [LinearMap.det_toLin', ← GeneralLinearGroup.val_det_apply, hdet g, Units.val_one]
+    rw [Matrix.toLin'_apply', Matrix.det_mulVecLin, ← GeneralLinearGroup.val_det_apply, hdet g, Units.val_one]
   have hcommφ : ∀ g h, φ g ∘ₗ φ h = φ h ∘ₗ φ g := fun g h => by
     rw [← hφmul, ← hφmul, hcomm]
   have hdim : ∀ g, g ≠ 1 → finrank F (fixSp (φ g)) = 1 ∧ finrank F (negSp (φ g)) = 2 :=
@@ -247,7 +247,7 @@ theorem card_le_four_of_quotient {S : Type*} [Group S] [Finite S] (ρ : S →* G
     obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hA2
     have htop : (P : Subgroup At).map g = ⊤ := by
       refine Subgroup.eq_top_of_card_eq _ ?_
-      rw [hQ, hn, Nat.factorization_pow, Finsupp.smul_apply, smul_eq_mul,
+      rw [hQ, hn, Nat.factorization_pow, _root_.smul_apply, smul_eq_mul,
         Nat.Prime.factorization_self Nat.prime_two, mul_one]
     intro a
     have ha : a ∈ (P : Subgroup At).map g := htop ▸ Subgroup.mem_top a
@@ -314,7 +314,7 @@ theorem odd_degree_three_projective_groups_elementary_two_bound :
     exact card_le_four_of_quotient (Ring.two_ne_zero hc) SpecialLinearGroup.toGL
       SpecialLinearGroup.toGL_injective (fun g => Units.ext (by
         rw [GeneralLinearGroup.val_det_apply, Units.val_one]
-        exact g.2)) (Z := scalars 3 k) (fun z hz => pow_three_eq_one_of_mem_scalars hz) A
+        exact g.2)) (Z := scalars 3 k) (fun z hz => scalars_pow_three hz) A
   ·
     have := h.finite
     exact card_le_four_of_quotient (hunit2 h hp2) (unitarySU p f E 3).subtype

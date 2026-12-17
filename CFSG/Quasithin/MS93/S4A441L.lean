@@ -37,7 +37,6 @@ public import CFSG.Open.MonsterY443Defs
 public import CFSG.Quasithin.Background.A1cA132Action
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.Background.A3Structure319
-public import CFSG.Quasithin.Background.B1
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.C124AsmClassify
 public import CFSG.Quasithin.Background.C124L2PClass
@@ -48,9 +47,7 @@ public import CFSG.Quasithin.Background.C126Defs
 public import CFSG.Quasithin.Background.C1GNC124
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS1531Top
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F6Amalgams
@@ -92,6 +89,8 @@ public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.Sporadic.Schreier.TitsOther
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -105,42 +104,6 @@ open scoped commutatorElement Matrix Pointwise
 section Card
 
 variable {G : Type*} [Group G]
-
-theorem card_mul_card_le_card_sup' {A B : Subgroup G} [Finite ↥(A ⊔ B)] (hAB : A ⊓ B = ⊥) :
-    Nat.card ↥A * Nat.card ↥B ≤ Nat.card ↥(A ⊔ B) := by
-  rw [← Nat.card_prod]
-  refine Nat.card_le_card_of_injective
-    (fun p => ⟨(p.1 : G) * p.2, Subgroup.mul_mem_sup p.1.2 p.2.2⟩) ?_
-  rintro ⟨a, b⟩ ⟨a', b'⟩ heq
-  have heq' : (a : G) * b = a' * b' := congrArg Subtype.val heq
-  have h1 : (a' : G)⁻¹ * a = b' * (b : G)⁻¹ := by
-    calc (a' : G)⁻¹ * a = (a' : G)⁻¹ * (a * b) * (b : G)⁻¹ := by group
-      _ = (a' : G)⁻¹ * (a' * b') * (b : G)⁻¹ := by rw [heq']
-      _ = b' * (b : G)⁻¹ := by group
-  have hmem : (a' : G)⁻¹ * a ∈ A ⊓ B :=
-    ⟨A.mul_mem (A.inv_mem a'.2) a.2, h1 ▸ B.mul_mem b'.2 (B.inv_mem b.2)⟩
-  rw [hAB, Subgroup.mem_bot] at hmem
-  have ha : (a : G) = a' := by
-    calc (a : G) = a' * ((a' : G)⁻¹ * a) := by group
-      _ = a' := by rw [hmem, mul_one]
-  have hb : (b : G) = b' := by
-    rw [ha] at heq'
-    exact mul_left_cancel heq'
-  rw [Subtype.ext ha, Subtype.ext hb]
-
-theorem card_sup_le_mul {A B : Subgroup G} [Finite ↥A] [Finite ↥B]
-    (hAB : A ≤ Subgroup.normalizer (B : Set G)) :
-    Nat.card ↥(A ⊔ B) ≤ Nat.card ↥A * Nat.card ↥B := by
-  rw [← Nat.card_prod]
-  have hset : ((A ⊔ B : Subgroup G) : Set G) = (A : Set G) * (B : Set G) :=
-    Subgroup.coe_mul_of_left_le_normalizer_right A B hAB
-  refine Nat.card_le_card_of_surjective (fun p : ↥A × ↥B =>
-    (⟨(p.1 : G) * p.2, Subgroup.mul_mem_sup p.1.2 p.2.2⟩ : ↥(A ⊔ B))) ?_
-  rintro ⟨z, hz⟩
-  have hz' : z ∈ ((A ⊔ B : Subgroup G) : Set G) := hz
-  rw [hset] at hz'
-  obtain ⟨a, ha, b, hb, rfl⟩ := hz'
-  exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
 
 end Card
 
@@ -173,9 +136,9 @@ theorem commutator_le_line_of_levi_dloc {F : Type} [Field F] [Fintype F]
   have hb0 := h.critDist_pos
   obtain ⟨n, hn⟩ := hφ.1
   have hFn : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hn]
-  have : CharP F 2 := FFC.charP_two_of_card_pow hFn
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFn
   have hUn : stab (puAmalgam h.le) μ ≤ Subgroup.normalizer (Uloc h.le L μ : Set 𝔘) :=
-    stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) μ
+    stab_le_normalizer_puTrans h.le (S36.Uq_normal h) μ
   have hDn : stab (puAmalgam h.le) μ ≤ Subgroup.normalizer (Dloc h.le L μ : Set 𝔘) :=
     stab_le_normalizer_puTrans h.le (S4A.Dq_normal h) μ
   have hQs : Qv (puAmalgam h.le) μ ≤ stab _ μ := qv_le_stab _ μ
@@ -184,7 +147,7 @@ theorem commutator_le_line_of_levi_dloc {F : Type} [Field F] [Fintype F]
     (zm_le_qv_self _ hμ hb0).trans hQs
   have hUZ : Uloc h.le L μ ≤ ZM (puAmalgam h.le) μ := uloc_le_zm h hfull hμ
   have hUs : Uloc h.le L μ ≤ stab _ μ := hUZ.trans hZs
-  have : Finite ↥(stab (puAmalgam h.le) μ) := finite_stab h hμ
+  have : Finite ↥(stab (puAmalgam h.le) μ) := S310.finite_stab_of_isMVtx h hμ
   have hfinD : Finite ↥(Dloc h.le L μ) := Finite.of_injective _ (Subgroup.inclusion_injective hDs)
   have hfinU : Finite ↥(Uloc h.le L μ) := Finite.of_injective _ (Subgroup.inclusion_injective hUs)
   have hZD : Uloc h.le L μ ⊓ Dloc h.le L μ = ⊥ := by

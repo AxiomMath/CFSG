@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionWitSpNsCore
 public import CFSG.LocalAnalysis.StandardType.GGSpNonsplitComp
 public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionWitClSpNs
 public import CFSG.Sporadic.Suz.Setup
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -58,7 +60,7 @@ theorem bstarWit_of_planeMat {G : Type} [Group G] {K : Type} [Field K] [Finite K
     · rintro ⟨⟨z, rfl⟩, hz⟩
       exact ⟨z, hψ ((map_mul ψS _ _).trans (hz.trans (map_mul ψS _ _).symm)), rfl⟩
   refine ⟨L₀.map ψS, ?_, Or.inl ?_⟩
-  · have h1 := isComponentOf_map_of_injective ψS hψ hL₀
+  · have h1 := E6ThreeModel.isComponentOf_map_of_injective ψS hψ hL₀
     rwa [hmapC, hrange] at h1
   have : NeZero p := ⟨hp.ne_zero⟩
   have hb1 : ∀ b : ↥(Bs ⊓ Subgroup.centralizer ((L₀.map ψS : Subgroup G) : Set G)), b.1 ∈ Bs :=
@@ -123,16 +125,6 @@ theorem bstarWit_of_planeMat {G : Type} [Group G] {K : Type} [Field K] [Finite K
   calc Nat.card ↥(Bs ⊓ Subgroup.centralizer ((L₀.map ψS : Subgroup G) : Set G))
       ≤ Nat.card (ZMod p × ZMod p) := Nat.card_le_card_of_injective θ hθ
     _ = p ^ 2 := by rw [Nat.card_prod, Nat.card_zmod, sq]
-
-theorem exists_perm_two {n : ℕ} {i j a b : Fin n} (hij : i ≠ j) (hab : a ≠ b) :
-    ∃ π : Equiv.Perm (Fin n), π i = a ∧ π j = b := by
-  refine ⟨(Equiv.swap i a).trans (Equiv.swap (Equiv.swap i a j) b), ?_, ?_⟩
-  · rw [Equiv.trans_apply, Equiv.swap_apply_left]
-    refine Equiv.swap_apply_of_ne_of_ne (fun h => ?_) hab
-    have h1 := Equiv.swap_apply_eq_iff.mp h.symm
-    rw [Equiv.swap_apply_right] at h1
-    exact hij h1.symm
-  · rw [Equiv.trans_apply, Equiv.swap_apply_left]
 
 theorem ne_one_of_isUnit {K : Type} [Field K] {C : Matrix (Fin 2) (Fin 2) K}
     (h : IsUnit (C ^ 1 - (1 : K) • 1)) : C ≠ 1 := by
@@ -227,7 +219,7 @@ theorem planeWitness_core {G : Type} [Group G] {f n p : ℕ} (hf : 1 ≤ f) (hrk
       rw [Function.update_self] at h3
       exact hT1 h3
   ·
-    obtain ⟨π, hπi, hπj⟩ := exists_perm_two hij h01
+    obtain ⟨π, hπi, hπj⟩ := exists_perm_pair hij h01
     have hmat : mat n (GaloisField 2 f) (longBlock (GaloisField 2 f) n i T *
         longBlock (GaloisField 2 f) n j T) =
         planeMat fun l => Function.update (fun _ => (1 : Matrix (Fin 2) (Fin 2) _)) i

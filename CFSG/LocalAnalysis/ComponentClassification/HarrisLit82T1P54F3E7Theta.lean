@@ -115,7 +115,7 @@ theorem hj_facts3 :
   refine ⟨LieType.CurtisTits.isQuasisimple_of_surjective hK hs hne, ?_, ?_⟩
   · rw [LieType.CurtisTits.center_eq_map_center_of_isQuasisimple hK hs hk]
     exact hZ.map _
-  · exact LieType.CurtisTits.lieModel_of_mulEquiv
+  · exact Blueprint.LieModel.of_mulEquiv
       (LieType.CurtisTits.centralQuotientEquivOfIsQuasisimple hK hs hk) hL
 
 end CFSG.ComponentClassification.HarrisLit.T1.P54.F3.E7Three

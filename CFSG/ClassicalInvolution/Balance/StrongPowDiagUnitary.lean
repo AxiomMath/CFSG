@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Balance.StrongPowSu
 public import CFSG.ClassicalInvolution.Balance.StrongPowDiagDefs
 public import CFSG.ClassicalInvolution.Balance.StrongPowDiagUnitaryFrame
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -12,9 +13,9 @@ open Matrix CFSG.LieType.BorelTits CFSG.LieType.Universal.Unitary CFSG.Classical
   CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 open CFSG.Assembly.Dichotomy (involutionOddCore)
 open CFSG.ClassicalInvolution.Balance (deltaCore)
-open CFSG.ClassicalInvolution.Balance.StrongBalance.Linear (coordSet mem_coordSet exists_third
-  mapGL coe_mapGL coe_mapGL_inv exists_pair_same exists_pair_of_card_four decide_eq_of_ne
-  compIndicator compIndicator_mul_apply mul_compIndicator_apply compIndicator_apply)
+open CFSG.ClassicalInvolution.Balance.StrongBalance.Linear (coordSet mem_coordSet mapGL coe_mapGL
+  coe_mapGL_inv exists_pair_same exists_pair_of_card_four decide_eq_of_ne compIndicator
+  compIndicator_mul_apply mul_compIndicator_apply compIndicator_apply)
 open CFSG.ClassicalInvolution.RouteD.Gaps (diagGL exists_diagGL_of_offdiag_zero coe_diagGL
   coe_diagGL_inv)
 open CFSG.ClassicalInvolution.Models (signOf suMat suMat_mul suMat_one suMat_inv_mul_suMat)
@@ -128,7 +129,7 @@ theorem isComponentOf_block_centralizer_gu (hK : Nat.card K = (p ^ f) ^ 2) (hq :
       intro s hs
       rw [CFSG.ClassicalInvolution.Balance.mem_fixedGroup, fixed_iff_comm hδ]
       exact comm_of_mem_coordBlockSU_gl hD b hs
-    refine ⟨hle, CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf hle ?_,
+    refine ⟨hle, Quasithin.A3.subnormal_of_normal hle ?_,
       isQuasisimple_coordBlockSU hK hq hcard⟩
     rw [Subgroup.normal_subgroupOf_iff hle]
     intro s y hs hy
@@ -222,7 +223,7 @@ theorem act_diagonal_gu (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 2) (hq : 5 
         (u i : K) * ((y : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) i j * ((u j)⁻¹ : Kˣ) := by
   have h2 : (2 : K) ≠ 0 := CFSG.LieType.BorelTits.two_ne_zero_of_charP_ne_two p hp2
   have hsub : CFSG.Open.IsSubnormal Ψ.range ⊤ :=
-    CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf le_top Subgroup.normal_subgroupOf
+    Quasithin.A3.subnormal_of_normal le_top Subgroup.normal_subgroupOf
   have hdc : ∀ b, 2 ≤ (coordSet σ b).card → ∀ s ∈ coordBlockSU K p f (coordSet σ b),
       d * Ψ s = Ψ s * d := by
     intro b hb s hs
@@ -370,7 +371,7 @@ theorem deltaCore_trivial_su_gf {e : ℕ} (hp2 : p ≠ 2) (h5 : 5 ≤ p ^ e) (hn
     (htoral : ToralDiagGU 2 ψ F) {d : X} (hd : d ∈ deltaCore F) {x : X} (hx : x ∈ ψ.range) :
     d * x = x * d :=
   deltaCore_trivial_gu
-    (CFSG.ClassicalInvolution.ModelFacts.UnitaryAut.card_galoisField_two_mul_eq h5) hp2 h5 hn ψ
+    (card_K h5) hp2 h5 hn ψ
     hker hnorm hcard hF2 htoral hd hx
 
 end CFSG.ClassicalInvolution.Balance.StrongBalance.Unitary

@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.HyperCoverLift
 public import CFSG.LieType.SeitzGeneration.NonabParabolic
 public import CFSG.LieType.Steinberg.CentralExt.SLCentrallyClosed
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -237,7 +238,7 @@ theorem exists_sl_cover_hom {m : ℕ} {F : Type} [Field F] [Finite F] (hm : 2 �
     rw [h2] at h1
     exact h1
   refine ⟨φ, ?_, hφρ⟩
-  have htop : φ.range = ⊤ := eq_top_of_map_eq_top_of_perfect ρ hker (by
+  have htop : φ.range = ⊤ := eq_top_of_map_eq_top_central ρ hker (by
     rw [← MonoidHom.range_comp, eq_top_iff]
     rintro x -
     obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective

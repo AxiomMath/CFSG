@@ -1,7 +1,10 @@
 module
 
-public import CFSG.Sporadic.Schreier.Co1GenCheck
 public import CFSG.Sporadic.Schreier.Co1Rigidity
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.SporSch.Co1.Gen
+public import CFSG.Sporadic.Schreier.Co1GenCheckInputs
+public meta import Certificates.Certificate2145
 
 public section
 
@@ -11,11 +14,6 @@ open ElemThree Matrix
 open scoped Pointwise
 open CFSG.Sporadic.SmallF2 (rowsMatrix toVecD toVecD_xor toVecD_injective)
 open CFSG.Sporadic.SmallF2.Native (vecMulN)
-
-theorem card_GA : Nat.card GA = 4157776806543360000 := by
-  have h := CFSG.Sporadic.SmallF2.card_lvl CFSG.Sporadic.Co1.co1Facts (i := 0) (Nat.zero_le _)
-  rw [CFSG.Sporadic.SmallF2.lvl_zero CFSG.Sporadic.Co1.co1Facts, Subgroup.card_top] at h
-  exact h.trans (by decide)
 
 theorem extInit_rep :
     List.Forall₂ MRep Native.extInitRows extInit :=
@@ -27,7 +25,7 @@ theorem gen_facts :
     ∀ i < 7, Native.towerB i < 2 ^ 24 ∧ Native.towerQ i < 2 ^ 24 ∧ Native.fixOK i = true ∧
       Native.treeOK (Native.towerQ i) (Native.towerJ i) (Native.towerB i) (Native.towerN i)
         (Native.towerTree i) = true := by
-  have h := gen_check
+  have h := CertificateChecks.KernelSporSch.Co1Gen.check
   simp only [Native.genCheck, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, List.mem_range,
     decide_eq_true_eq, and_assoc] at h
   exact h
@@ -82,30 +80,22 @@ theorem extM_le_closure : extM ≤ Subgroup.closure ((A : Set GL24) ∪ {ThreeLo
 
 attribute [local instance] glAct
 
-theorem glAct_smul (g : GL24) (v : Vec24) : g • v = (g : Mat24) *ᵥ v := rfl
-
 theorem extL_smul
     {j : ℕ} (hj : j < 93) (v : ℕ) :
     extL.getD j 1 • toVecD 24 v = toVecD 24 (vecMulN 24 (Native.extColsT.getD j #[]) v) := by
   have h := getD_rep extL_rep MRep.one j
-  rw [glAct_smul, MRep.mulVec h, Native.extColsT, ofFn_getD _ _ hj]
+  rw [vecAct_smul, MRep.mulVec h, Native.extColsT, ofFn_getD _ _ hj]
   rfl
 
 @[expose] def pairSet (q v : Vec24) : Set Vec24 := {v, v + q}
 
-theorem vec_add_self (q : Vec24) : q + q = 0 := funext fun i => by
-  show q i + q i = 0
-  generalize q i = z
-  revert z
-  decide
-
 theorem pairSet_add (q v : Vec24) : pairSet q (v + q) = pairSet q v := by
-  rw [pairSet, pairSet, add_assoc, vec_add_self, add_zero, Set.pair_comm]
+  rw [pairSet, pairSet, add_assoc, CertificateChecks.KernelSporSch.Co1Full2135.add_self, add_zero, Set.pair_comm]
 
 theorem smul_pairSet {g : GL24} {q : Vec24} (hq : g • q = q) (v : Vec24) :
     g • pairSet q v = pairSet q (g • v) := by
-  rw [pairSet, Set.smul_set_insert, Set.smul_set_singleton, glAct_smul, glAct_smul, mulVec_add,
-    ← glAct_smul g q, hq, pairSet]
+  rw [pairSet, Set.smul_set_insert, Set.smul_set_singleton, vecAct_smul, vecAct_smul, mulVec_add,
+    ← vecAct_smul g q, hq, pairSet]
 
 theorem canon_cases (q v : ℕ) : Native.canon q v = v ∨ Native.canon q v = v ^^^ q := by
   unfold Native.canon

@@ -5,6 +5,8 @@ public import CFSG.Quasithin.H13.A6S13813g
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.H13.A6S13816a
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -31,42 +33,6 @@ theorem eq_one_of_perfect_of_solvable {Q : Type*} [Group Q] (hperf : commutator 
   have : q ∈ (⊥ : Subgroup Q) := hn ▸ Subgroup.mem_top q
   exact (Subgroup.mem_bot).1 this
 
-omit [Finite G] in
-theorem conj_mem_commutator {K X : Subgroup G} {k n : G} (hk : k ∈ K) (hn : n ∈ ⁅K, X⁆) :
-    k * n * k⁻¹ ∈ ⁅K, X⁆ := by
-  have hle : ⁅K, X⁆ ≤ (⁅K, X⁆).comap (MulAut.conj k).toMonoidHom := by
-    rw [Subgroup.commutator_le]
-    intro a ha x hx
-    show k * ⁅a, x⁆ * k⁻¹ ∈ ⁅K, X⁆
-    have e : k * ⁅a, x⁆ * k⁻¹ = ⁅k * a, x⁆ * ⁅k, x⁆⁻¹ := by
-      simp only [commutatorElement_def]
-      group
-    rw [e]
-    exact Subgroup.mul_mem _ (Subgroup.commutator_mem_commutator (K.mul_mem hk ha) hx)
-      (Subgroup.inv_mem _ (Subgroup.commutator_mem_commutator hk hx))
-  exact hle hn
-
-omit [Finite G] in
-theorem normal_le_center_or_eq_top {Q : Type*} [Group Q] (hperf : Group.IsPerfect Q)
-    (hs : IsSimpleGroup (Q ⧸ Subgroup.center Q)) (N : Subgroup Q) (hN : N.Normal) :
-    N ≤ Subgroup.center Q ∨ N = ⊤ := by
-  let qt := QuotientGroup.mk' (Subgroup.center Q)
-  have hnormal : (N.map qt).Normal := Subgroup.Normal.map hN qt (QuotientGroup.mk'_surjective _)
-  rcases hnormal.eq_bot_or_eq_top with hbot | htop
-  · left
-    have hkernel : N ≤ qt.ker := N.map_eq_bot_iff.mp hbot
-    change N ≤ (QuotientGroup.mk' (Subgroup.center Q)).ker at hkernel
-    simpa only [QuotientGroup.ker_mk'] using hkernel
-  · right
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have hcomap := Subgroup.comap_map_eq qt N
-      rw [htop, Subgroup.comap_top, QuotientGroup.ker_mk'] at hcomap
-      exact hcomap.symm
-    have hderived : commutator Q ≤ N :=
-      Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top hsup
-    rw [Group.IsPerfect.commutator_eq_top] at hderived
-    exact top_unique hderived
-
 theorem comm_eq_of_not_le {K X : Subgroup G} (hq : CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K))
     (hperf : ⁅K, K⁆ = K) (hXK : X ≤ Subgroup.normalizer (K : Set G))
     (hn : ¬ ⁅K, X⁆ ≤ pCoreOf 2 K) : ⁅K, X⁆ = K := by
@@ -85,9 +51,9 @@ theorem comm_eq_of_not_le {K X : Subgroup G} (hq : CFSG.IsQuasisimple (↥K ⧸ 
   set N₀ := N.subgroupOf K with hN₀
   have hN₀n : N₀.Normal := ⟨fun n hn k => by
     rw [hN₀, Subgroup.mem_subgroupOf] at hn ⊢
-    exact conj_mem_commutator k.2 hn⟩
+    exact q15_conj_commutator_left k.2 hn⟩
   have hN' : (N₀.map π).Normal := hN₀n.map π (QuotientGroup.mk'_surjective _)
-  rcases normal_le_center_or_eq_top hq.1 hq.2.1 (N₀.map π) hN' with hc | htop
+  rcases HardMathSupport.Solomon.LocalBalance.Prop51Ns.normal_le_center_or_eq_top_aux hq.1 hq.2.1 (N₀.map π) hN' with hc | htop
   · exfalso
     apply hn
     rw [hNdef, Subgroup.commutator_le]
@@ -128,7 +94,7 @@ theorem comm_eq_of_not_le {K X : Subgroup G} (hq : CFSG.IsQuasisimple (↥K ⧸ 
       exact Group.Abelianization.commutator_le_ker δ hmem
     have h1 := congrArg Subtype.val (hδ ⟨k, hk⟩)
     have h3 : π ⟨⁅k, x⁆, hcK ⟨k, hk⟩⟩ = 1 := h1
-    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff] at h3
+    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, szN4_mem_pCore_iff] at h3
     exact h3
   ·
     refine le_antisymm hNK fun k hk => ?_
@@ -191,7 +157,7 @@ theorem gen_of_cComp (hS : S.Hyp138) {H : Subgroup G} (hH : H ∈ S.Hz) {K : Sub
   have hOKn : H ≤ Subgroup.normalizer (pCoreOf 2 K : Set G) := by
     intro h hh
     have e : conjSub h (pCoreOf 2 K) = pCoreOf 2 K := by
-      rw [← pCoreOf_conjSub, A6P.conjSub_eq_of_mem_normalizer (hKn hh)]
+      rw [← pCoreOf_conjSub, zl_conjSub_eq (hKn hh)]
     rw [Subgroup.mem_normalizer_iff]
     intro x
     constructor
@@ -304,14 +270,14 @@ theorem lem13818Four_holds
   set U := F8.Uγ S.V3 H (g : G) with hUdef
   set W := F8.Uγ V H (g : G) with hWdef
   have hUW : U ≤ W := hF.Uγ_le_Vγ
-  have hU2 : IsPGroup 2 U := isPGroup_of_isElemAbelian hF.isElemAbelian_Uγ
-  have hW2 : IsPGroup 2 W := isPGroup_of_isElemAbelian hF.isElemAbelian_Vγ
+  have hU2 : IsPGroup 2 U := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.isElemAbelian_Uγ
+  have hW2 : IsPGroup 2 W := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.isElemAbelian_Vγ
   have hDQ : F8.Dγ S.V3 (fsuV1 T V) H (g : G) = U ⊓ Q := hF.Dγ_eq_inf_pCoreOf s
   have iU : (U ⊓ Q).relIndex U = 2 ^ mIdx U (U ⊓ Q) := HypF98.relIndex_eq_two_pow_mIdx hU2
   have iW : (W ⊓ Q).relIndex W = 2 ^ mIdx W (W ⊓ Q) := HypF98.relIndex_eq_two_pow_mIdx hW2
   rw [Subgroup.inf_relIndex_left] at iU iW
   have hmono : mIdx U (U ⊓ Q) ≤ mIdx W (W ⊓ Q) := by
-    have h1 := Subgroup.relIndex_le_of_le_right hUW (relIndex_ne_zero' Q W)
+    have h1 := Subgroup.relIndex_le_of_le_right hUW (Stroth.s1_relIndex_ne_zero Q W)
     rw [iU, iW] at h1
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h1
   have hmU : mIdx U (U ⊓ Q) ≠ 0 := by
@@ -329,7 +295,7 @@ theorem lem13818Four_holds
   have hDγk' : F8.Dγ S.V3 (fsuV1 T V) H (k : G) < F8.Uγ S.V3 H (k : G) := by
     rw [hDγk, hUδ]
     exact lt_of_le_of_ne (conjSub_mono _ hDH.le) fun e => hDH.ne ((conjSub_inj _).1 e)
-  obtain ⟨x, hxU, hxD⟩ := IsConcreteLE.exists_of_lt hDγk'
+  obtain ⟨x, hxU, hxD⟩ := exists_mem_notMem_of_lt hDγk'
   have hxH : x ∈ H := hUδH hxU
   have hxc : ∀ u ∈ F8.DH S.V3 (fsuV1 T V) H (k : G), x * u = u * x := by
     intro u hu
@@ -352,7 +318,7 @@ theorem lem13818Four_holds
     refine lt_of_le_of_ne (centralizerMod_le_left _ _ _) fun e => ?_
     rw [e, Subgroup.relIndex_self] at hidx
     exact absurd hidx (by norm_num)
-  obtain ⟨u₀, hu₀U, hu₀D⟩ := IsConcreteLE.exists_of_lt hDHlt
+  obtain ⟨u₀, hu₀U, hu₀D⟩ := exists_mem_notMem_of_lt hDHlt
   refine hnt x hxH ⟨fun hall => hxD ⟨hxU, hF1.H_normalizes_V₁ hxH, hall⟩,
     x * u₀ * x⁻¹ * u₀⁻¹, fun u hu => ?_⟩
   by_cases huD : u ∈ F8.DH S.V3 (fsuV1 T V) H (k : G)

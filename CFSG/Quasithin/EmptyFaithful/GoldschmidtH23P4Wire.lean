@@ -58,12 +58,12 @@ theorem exists_setting_six5_with_YV (hq : quasithinQTFE14Cat G T Mc) (hM : IsMf 
       omega
   have hVT : V154 T Mc M ≤ T := by
     rw [hVZ]
-    exact (isTwoReducedIn_VZ hq hM.1.1).2
+    exact (s14118_isTwoReducedIn hq hM.1.1).2
   have hZV : quasithinOmegaOneCenter T ≤ V154 T Mc M := by
     rw [hVZ]
     exact le_conjClosure _ _
   have hJC : thompsonJ T ≤ T ⊓ Subgroup.centralizer (V154 T Mc M : Set G) :=
-    le_inf (thompsonJ_le_self151 T) (le_centralizer_of_commutator_eq_bot h19.one_commute)
+    le_inf (S152Fin.thompsonJ_le_left T) (le_centralizer_of_commutator_eq_bot h19.one_commute)
   have hrank : 1 < CFSG.Open.pRank 2 T :=
     one_lt_pRank_of_card hVe hVT (by have := h5.card_eq; omega)
   have hJR : thompsonJ T = thompsonJ (T ⊓ Subgroup.centralizer (V154 T Mc M : Set G)) := by

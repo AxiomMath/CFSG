@@ -3,6 +3,9 @@ module
 public import Certificates.Data.Kernel.Spor.PRec
 public import CFSG.Certificates.Kernel.Spor.RecGroup
 public import CFSG.Certificates.Kernel.PermCent.OrbGroup
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Basic.Finite.Defs
+import CFSG.Certificates.Kernel.Spor.RawAgree
 
 public section
 
@@ -74,7 +77,7 @@ theorem recHdK_gens (hn : n < 16777216) (hw : n + 1 < 2 ^ w) {root N k cnt kS : 
   obtain ⟨h1, h2, h3, h4, h5⟩ := recHdK_spec h
   have hG := prep_wordsEqK hn hw hS hSI h5
   refine ⟨h1, h2, h3, fun j hj => hG j (by omega), fun j hj => ?_⟩
-  exact CFSG.KC.OrbGroup.prep_inv (hG j (by omega)) (h4 j hj)
+  exact SporSch.MOC.prep_inv_of_permOK (hG j (by omega)) (h4 j hj)
 
 theorem penumSlK_pt {m nw : ℕ} {conj : Bool} {G GI T PL POS SRT SRI : ℕ → ℕ} {k cnt lo len : ℕ}
     (h : penumSlK n w m nw conj G GI k cnt T PL POS SRT SRI lo len = true) {i : ℕ} (hlo : lo ≤ i)
@@ -102,7 +105,7 @@ theorem penumLeft_group (hn : n < 16777216) (hw : n + 1 < 2 ^ w) {k cnt cap : �
   simp only [bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq] at hh
   obtain ⟨hc0, -, hT0, -⟩ := hh
   have hT0' : T 0 = pidn n w := Nat.eq_of_beq_eq_true hT0
-  have sp := fun i (hi : i < cnt) => penumPt_specH (hp i hi)
+  have sp := fun i (hi : i < cnt) => PEnum.penumPt_spec (hp i hi)
   have hn32 : n < 2 ^ 32 := by omega
   have hid : PRep n w (pidn n w) 1 := prep_pidn hn hw
   have hstep : ∀ j < k, ∀ t (σ : Equiv.Perm (Fin n)), PRep n w t σ →
@@ -126,22 +129,22 @@ theorem penumLeft_group (hn : n < 16777216) (hw : n + 1 < 2 ^ w) {k cnt cap : �
     intro i hi
     simp only [x, dite_eq_left hi]
     exact (hex i hi).choose_spec
-  have hx0 : x 0 = 1 := CFSG.KC.OrbGroup.prep_eq (hx 0 hc0) (by rw [hT0']; exact hid)
+  have hx0 : x 0 = 1 := Suz27216.suzPrep_eq (hx 0 hc0) (by rw [hT0']; exact hid)
   have htree : ∀ i, 0 < i → i < cnt → ∃ p < i, ∃ j < k, x i = g j * x p := by
     intro i hpos hi
     obtain ⟨h1, h2, h3, -⟩ := (sp i hi).2.1 (by omega)
-    exact ⟨_, h1, _, h2, CFSG.KC.OrbGroup.prep_eq (hx i hi)
+    exact ⟨_, h1, _, h2, Suz27216.suzPrep_eq (hx i hi)
       (by rw [h3]; exact hstep _ h2 _ _ (hx _ (by omega)))⟩
   have hcl : ∀ i < cnt, ∀ j < k, ∃ q < cnt, x q = g j * x i := by
     intro i hi j hj
     obtain ⟨h1, h2, -⟩ := (sp i hi).2.2.1 j hj
-    exact ⟨_, h1, CFSG.KC.OrbGroup.prep_eq (hx _ h1)
+    exact ⟨_, h1, Suz27216.suzPrep_eq (hx _ h1)
       (by rw [h2]; exact hstep j hj _ _ (hx i hi))⟩
   have hinjT : ∀ a < cnt, ∀ b < cnt, T a = T b → a = b :=
-    inj_of_sortH (T := T) (S := r32 SRT) (SI := r32 SRI) fun i hi => (sp i hi).2.2.2
+    inj_of_sort (T := T) (S := r32 SRT) (SI := r32 SRI) fun i hi => (sp i hi).2.2.2
   have hinj : ∀ a < cnt, ∀ b < cnt, x a = x b → a = b := by
     intro a ha b hb e
-    refine hinjT a ha b hb (unpack_injH (sp a ha).1 (sp b hb).1 ?_)
+    refine hinjT a ha b hb (KC.L34KSnd.unpack_inj' (sp a ha).1 (sp b hb).1 ?_)
     have h1 := hx a ha
     have h2 := hx b hb
     rw [e] at h1
@@ -165,7 +168,7 @@ theorem penumConj_class (hn : n < 16777216) (_hw : n + 1 < 2 ^ w) {k cnt cap X :
   simp only [bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq] at hh
   obtain ⟨hc0, -, hT0, -⟩ := hh
   have hT0' : T 0 = X := Nat.eq_of_beq_eq_true hT0
-  have sp := fun i (hi : i < cnt) => penumPt_specH (hp i hi)
+  have sp := fun i (hi : i < cnt) => PEnum.penumPt_spec (hp i hi)
   have hn32 : n < 2 ^ 32 := by omega
   have hstep : ∀ j < k, ∀ t (σ : Equiv.Perm (Fin n)), PRep n w t σ →
       PRep n w (stepK n w (mask w) true G GI j t) (g j * σ * (g j)⁻¹) := by
@@ -189,7 +192,7 @@ theorem penumConj_class (hn : n < 16777216) (_hw : n + 1 < 2 ^ w) {k cnt cap X :
     intro i hi
     simp only [c, dite_eq_left hi]
     exact (hex i hi).choose_spec
-  have hc0r : c 0 = r := CFSG.KC.OrbGroup.prep_eq (hc 0 hc0) (by rw [hT0']; exact hr)
+  have hc0r : c 0 = r := Suz27216.suzPrep_eq (hc 0 hc0) (by rw [hT0']; exact hr)
   have hgH : ∀ j < k, g j ∈ closure (g '' {j | j < k}) := fun j hj => subset_closure ⟨j, hj, rfl⟩
   have hreach : ∀ i < cnt, ∃ h ∈ closure (g '' {j | j < k}), h * r * h⁻¹ = c i := by
     intro i
@@ -202,7 +205,7 @@ theorem penumConj_class (hn : n < 16777216) (_hw : n + 1 < 2 ^ w) {k cnt cap X :
       · obtain ⟨h1, h2, h3, -⟩ := (sp i hi).2.1 (by omega)
         obtain ⟨h, hmem, e⟩ := ih _ h1 (by omega)
         refine ⟨g (labOf PL i) * h, mul_mem (hgH _ h2) hmem, ?_⟩
-        refine CFSG.KC.OrbGroup.prep_eq ?_ (hc i hi)
+        refine Suz27216.suzPrep_eq ?_ (hc i hi)
         have hs := hstep _ h2 _ _ (hc (parOf PL i) (by omega))
         rw [← e] at hs
         have eq : g (labOf PL i) * h * r * (g (labOf PL i) * h)⁻¹ =
@@ -212,7 +215,7 @@ theorem penumConj_class (hn : n < 16777216) (_hw : n + 1 < 2 ^ w) {k cnt cap X :
   have hcl : ∀ i < cnt, ∀ j < k, ∃ q < cnt, c q = g j * c i * (g j)⁻¹ := by
     intro i hi j hj
     obtain ⟨h1, h2, -⟩ := (sp i hi).2.2.1 j hj
-    exact ⟨_, h1, CFSG.KC.OrbGroup.prep_eq (hc _ h1)
+    exact ⟨_, h1, Suz27216.suzPrep_eq (hc _ h1)
       (by rw [h2]; exact hstep j hj _ _ (hc i hi))⟩
   have hall : ∀ h ∈ closure (g '' {j | j < k}), ∀ i < cnt, ∃ q < cnt, c q = h * c i * h⁻¹ := by
     intro h hh
@@ -230,7 +233,7 @@ theorem penumConj_class (hn : n < 16777216) (_hw : n + 1 < 2 ^ w) {k cnt cap X :
       exact ⟨q', hq', by rw [e', e]; group⟩
     | inv a _ ha =>
       intro i hi
-      obtain ⟨z, ⟨q, hq, rfl⟩, e⟩ := CFSG.KC.OrbGroup.surj_of_mapsTo
+      obtain ⟨z, ⟨q, hq, rfl⟩, e⟩ := surj_of_mapsTo
         (T := {y | ∃ i < cnt, c i = y}) (fun z => a * z * a⁻¹)
         (fun u v e => by simpa using e)
         (by
@@ -241,10 +244,10 @@ theorem penumConj_class (hn : n < 16777216) (_hw : n + 1 < 2 ^ w) {k cnt cap X :
       rw [← e]
       group
   have hinjT : ∀ a < cnt, ∀ b < cnt, T a = T b → a = b :=
-    inj_of_sortH (T := T) (S := r32 SRT) (SI := r32 SRI) fun i hi => (sp i hi).2.2.2
+    inj_of_sort (T := T) (S := r32 SRT) (SI := r32 SRI) fun i hi => (sp i hi).2.2.2
   have hinj : ∀ a < cnt, ∀ b < cnt, c a = c b → a = b := by
     intro a ha b hb e
-    refine hinjT a ha b hb (unpack_injH (sp a ha).1 (sp b hb).1 ?_)
+    refine hinjT a ha b hb (KC.L34KSnd.unpack_inj' (sp a ha).1 (sp b hb).1 ?_)
     have h1 := hc a ha
     have h2 := hc b hb
     rw [e] at h1
@@ -300,7 +303,7 @@ theorem comm_of_centK (hn : n < 2 ^ 32) {k Z : ℕ} {G : ℕ → ℕ} {g : ℕ �
   intro j hj
   have h1 := prep_pcomp hn (hg j hj) hz
   rw [centK_spec h j hj] at h1
-  exact CFSG.KC.OrbGroup.prep_eq h1 (prep_pcomp hn hz (hg j hj))
+  exact Suz27216.suzPrep_eq h1 (prep_pcomp hn hz (hg j hj))
 
 theorem closure_le_centralizer (hn : n < 2 ^ 32) {k Z : ℕ} {G : ℕ → ℕ}
     {g : ℕ → Equiv.Perm (Fin n)} {z : Equiv.Perm (Fin n)} (hg : ∀ j < k, PRep n w (G j) (g j))

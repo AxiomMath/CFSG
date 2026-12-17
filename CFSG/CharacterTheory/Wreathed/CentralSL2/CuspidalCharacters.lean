@@ -17,33 +17,6 @@ section InnerProduct
 
 variable {K : Type} [Group K] [Fintype K]
 
-theorem blocksInnerProduct_sub_left' (f g h : K → ℂ) :
-    BlocksInnerProduct (f - g) h = BlocksInnerProduct f h - BlocksInnerProduct g h := by
-  unfold BlocksInnerProduct
-  rw [← mul_sub, ← Finset.sum_sub_distrib]
-  congr 1
-  refine Finset.sum_congr rfl fun x _ => ?_
-  rw [Pi.sub_apply, sub_mul]
-
-theorem blocksInnerProduct_sub_right' (f g h : K → ℂ) :
-    BlocksInnerProduct f (g - h) = BlocksInnerProduct f g - BlocksInnerProduct f h := by
-  unfold BlocksInnerProduct
-  rw [← mul_sub, ← Finset.sum_sub_distrib]
-  congr 1
-  refine Finset.sum_congr rfl fun x _ => ?_
-  rw [Pi.sub_apply, map_sub, mul_sub]
-
-theorem blocksInnerProduct_conj_symm (f g : K → ℂ) :
-    BlocksInnerProduct g f = starRingEnd ℂ (BlocksInnerProduct f g) := by
-  unfold BlocksInnerProduct
-  rw [map_mul, map_sum, map_inv₀, Complex.conj_natCast]
-  congr 1
-  refine Finset.sum_congr rfl fun x _ => ?_
-  rw [map_mul, Complex.conj_conj, mul_comm]
-
-theorem inducedFunction_classFunction (H : Subgroup K) (ρ : H → ℂ) :
-    BlocksIsClassFunction (inducedFunction H ρ) := fun g h => inducedFunction_conjugate H ρ g h
-
 theorem sum_units_hom_mul_conj (χ χ' : K →* ℂˣ) :
     (∑ g : K, (χ g : ℂ) * starRingEnd ℂ (χ' g : ℂ)) =
       (Nat.card K : ℂ) * (if χ = χ' then 1 else 0) := by
@@ -424,8 +397,8 @@ theorem inner_cuspidal {p : ℕ} (hpodd : Odd p) [CharP F p] (hb : ¬ IsSquare b
     (hψ : ψ ≠ 1) (lam μ : nonsplitTorus F b m hm heven E basis →* ℂˣ) :
     BlocksInnerProduct (cuspidalCharacter hb ψ lam) (cuspidalCharacter hb ψ μ) =
       (if lam = μ then 1 else 0) + (if lam = μ.comp (minusWeylConj h2 y hy) then 1 else 0) := by
-  rw [cuspidalCharacter, cuspidalCharacter, blocksInnerProduct_sub_left',
-    blocksInnerProduct_sub_right', blocksInnerProduct_sub_right', inner_gamma_gamma hpodd hb hψ,
+  rw [cuspidalCharacter, cuspidalCharacter, Semidihedral.Principal.GL2OddKernel.ip_sub_left,
+    SquareRootSmallCharacterRigidity.innerProduct_sub_right, SquareRootSmallCharacterRigidity.innerProduct_sub_right, inner_gamma_gamma hpodd hb hψ,
     inner_gamma_torus, inner_torus_gamma, inner_torus_torus hb y hy h2]
   split_ifs <;> ring
 

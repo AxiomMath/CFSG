@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64C
 public import CFSG.ClassicalInvolution.Asc77.WP1Proofs6
 public import CFSG.ClassicalInvolution.AschTight.Sec6Gen64B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.ClassicalInvolution.Asc77.AscL62Pair
 
 public section
 
@@ -75,7 +78,7 @@ theorem UV_comm : ∀ x ∈ Subgroup.zpowers u ⊔ Subgroup.zpowers v,
     · rw [Subgroup.mem_centralizer_iff]
       intro y hy
       obtain ⟨a', ha', b', hb', rfl⟩ := exists_mul_of_mem_sup_of_commutes c.hUV hy
-      have h1 : a' * a = a * a' := AscL62.cyclic_comm inferInstance ha' ha
+      have h1 : a' * a = a * a' := mul_comm_of_isCyclic inferInstance ha' ha
       have h2 : b' * a = a * b' := (c.hUV a ha b' hb').symm
       calc a' * b' * a = a' * (b' * a) := by group
         _ = a' * (a * b') := by rw [h2]
@@ -85,7 +88,7 @@ theorem UV_comm : ∀ x ∈ Subgroup.zpowers u ⊔ Subgroup.zpowers v,
     · rw [Subgroup.mem_centralizer_iff]
       intro y hy
       obtain ⟨a', ha', b', hb', rfl⟩ := exists_mul_of_mem_sup_of_commutes c.hUV hy
-      have h1 : b' * b = b * b' := AscL62.cyclic_comm inferInstance hb' hb
+      have h1 : b' * b = b * b' := mul_comm_of_isCyclic inferInstance hb' hb
       have h2 : a' * b = b * a' := c.hUV a' ha' b hb
       calc a' * b' * b = a' * (b' * b) := by group
         _ = a' * (b * b') := by rw [h1]
@@ -100,7 +103,7 @@ theorem U_inf_V : Subgroup.zpowers u ⊓ Subgroup.zpowers v = ⊥ := by
   intro x hx
   rw [Subgroup.mem_bot]
   exact c.pair.eq_one_of_mem_of_mem (c.hUK hx.1) (c.hVJ hx.2)
-    (AscL62.orderOf_eq_two_pow_of_isPGroup c.U_isPGroup hx.1)
+    (orderOf_eq_two_pow_of_isPGroup c.U_isPGroup hx.1)
 
 theorem sq_eq_one_of_mem_UV {x : G} (hx : x ∈ Subgroup.zpowers u ⊔ Subgroup.zpowers v)
     (hxx : x * x = 1) : x = 1 ∨ x = z ∨ x = j ∨ x = z * j := by

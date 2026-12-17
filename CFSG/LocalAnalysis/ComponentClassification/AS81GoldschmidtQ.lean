@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XFinal
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bLemma21Basic
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -63,7 +64,7 @@ theorem eq_sup_oddCoreIn_of_central {H : Type} [Group H] [Finite H] {N L : Subgr
       _ = N'.map L.subtype ⊔ K.map L.subtype := Subgroup.map_sup _ _ _
       _ ≤ N ⊔ AS76b.oddCoreIn L :=
         sup_le_sup (by rw [hN', subgroupOf_map_subtype]; exact inf_le_left) (map_mono hKO)
-  · exact sup_le hNL (AS76b.oddCoreIn_le L)
+  · exact sup_le hNL (Asc76X.oddCoreIn_le L)
 
 section General
 
@@ -233,7 +234,7 @@ theorem centralizer_le_normalizer_of_goldschmidt (hGA : Asc76X.GoldschmidtTheore
     rw [Subgroup.map_sup, subgroupOf_map_subtype, inf_eq_left.mpr hQC]
     rfl
   rw [← hmap]
-  exact AS76b.le_normalizer_map_subtype_of_normal C _
+  exact uc22s218_le_normalizer_map_subtype C _
 
 omit [Finite G] in
 theorem commutator_mem_of_extraspecial {Q : Subgroup G} {z : G}

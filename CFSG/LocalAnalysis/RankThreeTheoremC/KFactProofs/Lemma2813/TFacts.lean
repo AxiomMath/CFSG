@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Lemma2813.HypB
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -49,7 +50,7 @@ theorem Hyp2813.mem_omegaCenter_S_iff (h : Hyp2813 X K R P) {v : A} :
   constructor
   · intro hv
     obtain ⟨hvS, hvC, hv2⟩ := mem_omegaCenter.1 hv
-    have hvX : v ∈ X := h.P_le (pCoreOf_le_self P hvS)
+    have hvX : v ∈ X := h.P_le (UniquenessCase.UC22.uc22p20b_pCoreOf_le P hvS)
     have hvQ : v ∈ pCoreOf 2 X := h.charTwo (Subgroup.mem_inf.2 ⟨hvX,
       Subgroup.mem_centralizer_iff.2 fun q hq => (hvC q (h.pCore_X_le_pCore_P hq)).symm⟩)
     exact ⟨mem_omegaCenter.2 ⟨hvQ, fun q hq => hvC q (h.pCore_X_le_pCore_P hq), hv2⟩,
@@ -88,17 +89,11 @@ theorem Hyp2813.maximal_P (h : Hyp2813 X K R P) {Y : Subgroup A} (h1 : P ≤ Y) 
     have : Y.relIndex X = 1 := by omega
     exact le_antisymm h2 (Subgroup.relIndex_eq_one.1 this)
 
-omit [Finite A] in
-theorem tf_card_mul_index {H L : Subgroup A} (hHL : H ≤ L) :
-    Nat.card H * (H.subgroupOf L).index = Nat.card L := by
-  rw [← Nat.card_congr (Subgroup.subgroupOfEquivOfLe hHL).toEquiv]
-  exact Subgroup.card_mul_index _
-
 theorem Hyp2813.card_R (h : Hyp2813 X K R P) :
     Nat.card R = Nat.card (pCoreOf 2 X) * 8 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨a, ha⟩ := (IsPGroup.iff_card (p := 2)).1 h.R_two
-  obtain ⟨b, hb⟩ := (IsPGroup.iff_card (p := 2)).1 (isPGroup_pCoreOf X)
+  obtain ⟨b, hb⟩ := (IsPGroup.iff_card (p := 2)).1 (Quasithin.H13.I1277.pcore_isPGroup X)
   have hRX := tf_card_mul_index h.R_le
   have hodd : Nat.Coprime 2 (R.subgroupOf X).index :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 h.R_sylow
@@ -126,7 +121,7 @@ theorem Hyp2813.D_card (h : Hyp2813 X K R P) {D : Subgroup A} (hDP : D ≤ P)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨a, ha⟩ := (IsPGroup.iff_card (p := 3)).1 hD3
-  obtain ⟨b, hb⟩ := (IsPGroup.iff_card (p := 2)).1 (isPGroup_pCoreOf X)
+  obtain ⟨b, hb⟩ := (IsPGroup.iff_card (p := 2)).1 (Quasithin.H13.I1277.pcore_isPGroup X)
   have hDP' := tf_card_mul_index hDP
   have hm3 : Nat.Coprime 3 (D.subgroupOf P).index :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 hDi
@@ -151,7 +146,7 @@ theorem Hyp2813.P_eq_sup (h : Hyp2813 X K R P) {D : Subgroup A} (hDP : D ≤ P)
   have hD := h.D_card hDP hD3 hDi
   have hR := h.card_R
   have hP := h.card_P
-  obtain ⟨b, hb⟩ := (IsPGroup.iff_card (p := 2)).1 (isPGroup_pCoreOf X)
+  obtain ⟨b, hb⟩ := (IsPGroup.iff_card (p := 2)).1 (Quasithin.H13.I1277.pcore_isPGroup X)
   have d1 : Nat.card R ∣ Nat.card ↥(R ⊔ D) := Subgroup.card_dvd_of_le le_sup_left
   have d2 : Nat.card D ∣ Nat.card ↥(R ⊔ D) := Subgroup.card_dvd_of_le le_sup_right
   have hcop : Nat.Coprime (Nat.card R) (Nat.card D) := by

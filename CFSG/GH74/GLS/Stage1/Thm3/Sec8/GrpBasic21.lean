@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -16,7 +17,7 @@ theorem no_invol_coset {G : Type*} [Group G] {P₁ P₂ : Subgroup G} {z y : G}
     (hy12 : ∀ p ∈ P₁, y * p * y⁻¹ ∈ P₂) (hy21 : ∀ p ∈ P₂, y * p * y⁻¹ ∈ P₁) :
     ∀ p ∈ P₁ ⊔ P₂, (p * y) * (p * y) ≠ 1 := by
   intro p hp hpy
-  obtain ⟨p₁, hp₁, p₂, hp₂, rfl⟩ := mem_sup_of_commute' hcomm hp
+  obtain ⟨p₁, hp₁, p₂, hp₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hp
   have hzc₂ : ∀ b ∈ P₂, z * b = b * z := fun b hb => hcomm z hzP₁ b hb
   have hs₁ : y * p₁ * y⁻¹ ∈ P₂ := hy12 p₁ hp₁
   have hs₂ : y * p₂ * y⁻¹ ∈ P₁ := hy21 p₂ hp₂

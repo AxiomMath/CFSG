@@ -25,9 +25,6 @@ theorem card_G2 : Nat.card ↥G2 = 1152 := by
   rw [card_P2] at h
   exact h.trans (by norm_num)
 
-theorem det_mat_ne_zero' (g : ↥SL32) : (mat g).det ≠ 0 :=
-  ((Matrix.isUnit_iff_isUnit_det _).mp g.1.isUnit).ne_zero
-
 theorem toAdd_tau_yW : Multiplicative.toAdd (tau yW) = YMat := by
   rw [toAdd_tau, toAdd_yW, YMat_symm]
 
@@ -54,13 +51,13 @@ theorem Cy_decomp {x : MulAut WMod} (hx : x ∈ Cy) :
       have := congrArg Multiplicative.toAdd hy
       rw [hg, toAdd_rho, toAdd_yW] at this
       exact this
-    obtain ⟨ha, hb⟩ := P2_of_Y_stab (det_mat_ne_zero' a) (det_mat_ne_zero' b) h
+    obtain ⟨ha, hb⟩ := P2_of_Y_stab (H.L3Wr.det_mat_ne_zero a) (H.L3Wr.det_mat_ne_zero b) h
     exact ⟨a, b, (mem_P2_iff a).2 ha, (mem_P2_iff b).2 hb, h, Or.inl hg⟩
   · have h : mat a * YMat * (mat b)ᵀ = YMat := by
       have := congrArg Multiplicative.toAdd hy
       rw [hg, MulAut.mul_apply, tau_yW, toAdd_rho, toAdd_yW] at this
       exact this
-    obtain ⟨ha, hb⟩ := P2_of_Y_stab (det_mat_ne_zero' a) (det_mat_ne_zero' b) h
+    obtain ⟨ha, hb⟩ := P2_of_Y_stab (H.L3Wr.det_mat_ne_zero a) (H.L3Wr.det_mat_ne_zero b) h
     exact ⟨a, b, (mem_P2_iff a).2 ha, (mem_P2_iff b).2 hb, h, Or.inr hg⟩
 
 theorem Cy_le_G2 : Cy ≤ G2 := by

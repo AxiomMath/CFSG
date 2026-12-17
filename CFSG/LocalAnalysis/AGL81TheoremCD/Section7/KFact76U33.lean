@@ -3,6 +3,7 @@ module
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryModel
 import CFSG.RankThree.PartTwo.Sec4.Hering432Basic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -29,7 +30,7 @@ theorem isCoatom_normalizer_of_u33 {K : Type} [Group K] [Finite K]
   have : IsSimpleGroup K := e.isSimpleGroup
   obtain ⟨P, hAP, hAC⟩ := Hering432.exists_sylow_le_center_of_weaklyClosed hA hwc
   obtain ⟨S, hS⟩ := UnitaryModel.exists_sylow_eq_rootGroup J hJ hF hfix hf
-  obtain ⟨e', he'⟩ := UnitaryModel.exists_equiv_map_eq e P S
+  obtain ⟨e', he'⟩ := exists_equiv_map_eq e P S
   have hcoP : IsCoatom (Subgroup.normalizer ((P : Subgroup K) : Set K)) := by
     refine (OrderIso.isCoatom_iff (MulEquiv.mapSubgroup e') _).1 ?_
     rw [MulEquiv.coe_mapSubgroup, Subgroup.map_equiv_normalizer_eq, he', hS]

@@ -41,7 +41,7 @@ theorem exists_invariantTwo_lift {Y X : Type} [Group Y] [Finite Y] [Group X] {q 
       obtain ⟨n, hn, rfl⟩ := hWN hw
       exact ⟨n, ⟨hn, hw⟩, rfl⟩
   have hcop : q.Coprime (Nat.card Wt) := by
-    have h := card_eq_card_map_mul_card_inf_ker π Wt
+    have h := GH74.GLS.Stage2.Signalizer.Odd87.card_eq_card_map_mul π Wt
     rw [hmap] at h
     rw [h]
     obtain ⟨k, hk⟩ := hW2.exists_card_eq
@@ -139,7 +139,7 @@ theorem IsOptimalRelPair.not_map_conj_le_of_normalizer {p : ℕ} {P : Sylow p G}
     rw [← h1]
     exact hjoin
   have hjoinπ : 3 ∣ Nat.card ((Vy ⊔ Wy).map π) := by
-    have h := card_eq_card_map_mul_card_inf_ker π (Vy ⊔ Wy)
+    have h := GH74.GLS.Stage2.Signalizer.Odd87.card_eq_card_map_mul π (Vy ⊔ Wy)
     rw [h] at hjoinY
     have hcop : (3 : ℕ).Coprime (Nat.card ((Vy ⊔ Wy) ⊓ π.ker : Subgroup ↥H)) :=
       hkerc.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_right)

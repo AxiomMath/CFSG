@@ -26,16 +26,6 @@ theorem IsNormCompC.le_normalizer {G : Type} [Group G] {I : Subgroup G} {u : G}
   have e : c⁻¹ * (c * i * c⁻¹) * c⁻¹⁻¹ = i := by group
   rwa [e] at this
 
-theorem card_le_of_isPGroup_le {G : Type} [Group G] [Finite G] {P K S : Subgroup G}
-    (hP : IsPGroup 2 ↥P) (hPK : P ≤ K) (hS : IsSylowOf 2 S K) : Nat.card ↥P ≤ Nat.card ↥S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨m, hm⟩ := hP.exists_card_eq
-  have hdvd : 2 ^ m ∣ Nat.card ↥K := hm ▸ Subgroup.card_dvd_of_le hPK
-  have hle : m ≤ (Nat.card ↥K).factorization 2 :=
-    (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two Nat.card_pos.ne').1 hdvd
-  rw [hm, hS.card_eq]
-  exact Nat.pow_le_pow_right (by norm_num) hle
-
 namespace Nbhd3
 
 variable {G : Type} [Group G] [Finite G] {t t' : StatedLieTag} {p f : ℕ} {x y : G}
@@ -259,8 +249,8 @@ theorem T_sylow_vw (hclass : B_L3_class) (hsyl : B_L3_sylow) :
       _ = y⁻¹ * (u * (y * x)) := by rw [mul_assoc]
       _ = y⁻¹ * ((y * x) * u) := by rw [huC]
       _ = x * u := by group
-  have h1 : Nat.card ↥S'' ≤ Nat.card ↥T := card_le_of_isPGroup_le hS''.isPGroup hS''x h.T_sylow
-  have h2 : Nat.card ↥T ≤ Nat.card ↥S'' := card_le_of_isPGroup_le h.T_pGroup h.T_le_vw hS''
+  have h1 : Nat.card ↥S'' ≤ Nat.card ↥T := GLS.C3.Layer1.Thm1L3.card_le_of_isPGroup_of_isSylowOf hS''.isPGroup hS''x h.T_sylow
+  have h2 : Nat.card ↥T ≤ Nat.card ↥S'' := GLS.C3.Layer1.Thm1L3.card_le_of_isPGroup_of_isSylowOf h.T_pGroup h.T_le_vw hS''
   refine isSylowOf_of_card h.T_le_vw ?_
   have h3 := hS''.card_eq
   omega

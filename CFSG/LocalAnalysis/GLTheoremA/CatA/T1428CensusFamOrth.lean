@@ -11,13 +11,6 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 open CFSG.ComponentClassification.OuterAutomorphisms (innAutDerived)
 
-private theorem fixSubgroup_conj_eq_centralizer {X : Type} [Group X] (a : X) :
-    fixSubgroup (MulAut.conj a) = Subgroup.centralizer ({a} : Set X) := by
-  ext g
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup,
-    Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, MulAut.conj_apply,
-    mul_inv_eq_iff_eq_mul, eq_comm]
-
 
 private theorem orth_census_of_model {S : Type} [Group S] {K : Type} [Field K] [Finite K] [CharP K 2]
     {V : Type} [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}
@@ -51,7 +44,7 @@ private theorem orth_census_of_model {S : Type} [Group S] {K : Type} [Field K] [
     exact (MulAut.congr θ).injective (by rw [this, map_one])
   have haord : orderOf a = 3 := orderOf_eq_prime ha3 ha1
   have hfix := CFSG.LocalAnalysis.GLTheoremA.map_fixSubgroup θ η
-  rw [hβ, fixSubgroup_conj_eq_centralizer] at hfix
+  rw [hβ, u42_fix_conj] at hfix
   have hJ' : ∀ {J : Subgroup S}, CFSG.Open.IsComponentOf J (fixSubgroup η) →
       CFSG.Open.IsComponentOf (J.map θ.toMonoidHom) (Subgroup.centralizer ({a} : Set _)) := by
     intro J hJ
@@ -193,7 +186,7 @@ theorem censusBodyD_of_graph (hg : CensusBodyD4Graph) : CensusBodyD := by
         rw [hZ] at h1
         exact (Subgroup.map_eq_bot_iff_of_injective _ θ.injective).1 h1
       have ht3 : t ^ 3 = 1 :=
-        CFSG.mulAutConj_injective_of_center_eq_bot hS0 (by rw [map_pow, hηt, hη3, map_one])
+        conj_injective_of_center_bot hS0 (by rw [map_pow, hηt, hη3, map_one])
       obtain ⟨h8, -, hcardK⟩ := orth_census_of_model hQ hT θ η t hηt.symm ht3 hη1 hr hr1 hJ₁ hJ₂ hJ₃
         h12 h13 h23 hL1 hL2 hL3
       right

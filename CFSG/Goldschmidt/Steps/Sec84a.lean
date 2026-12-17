@@ -11,6 +11,9 @@ import CFSG.Walter.Bender1970.S4.ComponentTools
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.Goldschmidt.StatementsG
 public import CFSG.Goldschmidt.StatementsG2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Walter.Bender1970.S2.Layer
 
 public section
 
@@ -66,12 +69,12 @@ theorem commutator_mem_oddCoreOf_of_mem (hset : GoldSetting G S A) (h4 : Nat.car
   have hh' : h ∈ ((oddCoreOf H ⊔ Subgroup.centralizer (A : Set G) : Subgroup G) : Set G) :=
     hHO ▸ hh
   rw [Subgroup.coe_mul_of_right_le_normalizer_left (oddCoreOf H) _
-    (hCH.trans (le_normalizer_oddCoreOf H))] at hh'
+    (hCH.trans (Completion.le_normalizer_oddCoreOf H))] at hh'
   obtain ⟨y, hy, c, hc, rfl⟩ := Set.mem_mul.mp hh'
   have hcb : c * b⁻¹ * c⁻¹ = b⁻¹ := by
     rw [← Subgroup.mem_centralizer_iff.mp hc b⁻¹ (A.inv_mem hb)]; group
   have h1 : b * y * b⁻¹ ∈ oddCoreOf H :=
-    (Subgroup.mem_normalizer_iff.mp (le_normalizer_oddCoreOf H hbH) y).mp hy
+    (Subgroup.mem_normalizer_iff.mp (Completion.le_normalizer_oddCoreOf H hbH) y).mp hy
   have e : b * (y * c) * b⁻¹ * (y * c)⁻¹ = b * y * b⁻¹ * y⁻¹ := by
     calc b * (y * c) * b⁻¹ * (y * c)⁻¹ = b * y * (c * b⁻¹ * c⁻¹) * y⁻¹ := by group
       _ = b * y * b⁻¹ * y⁻¹ := by rw [hcb]
@@ -89,12 +92,12 @@ theorem false_of_isComponentOf_le (h31 : S_G31) (hset : GoldSetting G S A) (h4 :
     rw [Subgroup.subgroupOf_self]
     exact Subgroup.IsSubnormal.top, hL.2.2⟩
   have hLN : L ≤ Subgroup.normalizer (N : Set G) := fun l hl =>
-    mem_normalizer_inf (Subgroup.le_normalizer hl) (le_normalizer_oddCoreOf H (hLH hl))
+    mem_normalizer_inf_of_mem (Subgroup.le_normalizer hl) (Completion.le_normalizer_oddCoreOf H (hLH hl))
   have hNC : N ≤ Subgroup.centralizer (L : Set G) := by
     rcases Walter.isComponentOf_le_or_commutator_eq_bot hLL inf_le_left hLN with h | h
     · exfalso
       have : Group.IsPerfect L := Walter.isPerfect_of_isComponentOf hL
-      exact Walter.ne_bot_of_isComponentOf hL (Walter.eq_bot_of_isPerfect_of_le_isSolvable
+      exact Walter.Bender37.ne_bot_of_isComponentOf hL (Walter.eq_bot_of_isPerfect_of_le_isSolvable
         (h.trans inf_le_right) (CFSG.FeitThompson.isSolvable_of_odd_natCard _ (odd_card_oddCoreOf H)))
     · exact Subgroup.le_centralizer_iff.mp (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h)
   have hAL' : ⁅A, L⁆ ≤ N := by
@@ -106,7 +109,7 @@ theorem false_of_isComponentOf_le (h31 : S_G31) (hset : GoldSetting G S A) (h4 :
     Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (hAL'.trans hNC)
   have h2 : ⁅⁅L, A⁆, L⁆ = ⊥ := by rw [Subgroup.commutator_comm L A]; exact h1
   have h3 : ⁅⁅L, L⁆, A⁆ = ⊥ := Subgroup.commutator_commutator_eq_bot_of_rotate h2 h1
-  rw [G73.commutator_self_of_isComponentOf hL] at h3
+  rw [G55.commutator_self_eq_of_isComponentOf hL] at h3
   exact hnot fun x hx => Subgroup.le_centralizer_iff.mp
     (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h3) hx.1
 
@@ -181,14 +184,14 @@ theorem exists_mem_normalizer_of_isComponentOf (h31 : S_G31) (hset : GoldSetting
   have hnot := G73.not_inf_le_centralizer h31 hS hset.elem hL
   have hLM := G73.isComponentOf_of_normalClosureIn hL
   have hLO : oddCoreOf M ≤ Subgroup.centralizer (L : Set G) :=
-    Subgroup.le_centralizer_iff.mp (G73.le_centralizer_oddCoreOf hLM)
+    Subgroup.le_centralizer_iff.mp (G37.le_centralizer_oddCoreOf_of_isComponentOf hLM)
   obtain ⟨x, ⟨hxA, -⟩, hxL⟩ := Set.not_subset.mp hnot
   obtain ⟨-, -, T, hT, hAT, hcl, -⟩ := id hS
   have hTA : T ≤ Subgroup.centralizer (A : Set G) := pGroup_le_centralizer hset h4 hT.2.1 hAT
   have hTx : ∀ z ∈ A, T ≤ Subgroup.centralizer ({z} : Set G) := fun z hz =>
     hTA.trans (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hz))
   have hx1 : x ≠ 1 := fun h => hxL (h ▸ Subgroup.one_mem _)
-  have hx2 : x * x = 1 := mul_self_eq_one hset.elem hxA
+  have hx2 : x * x = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hset.elem hxA
   obtain ⟨m, hm, hmT, hmx⟩ : ∃ m ∈ M, m⁻¹ * x * m ∈ T ∧ m⁻¹ * x * m ≠ x := by
     by_contra hiso
     simp only [not_exists, not_and, not_not] at hiso
@@ -211,7 +214,7 @@ theorem exists_mem_normalizer_of_isComponentOf (h31 : S_G31) (hset : GoldSetting
       rw [Subgroup.commutator_comm (Subgroup.zpowers x) L]; exact h1
     have h3 : ⁅⁅L, L⁆, Subgroup.zpowers x⁆ = ⊥ :=
       Subgroup.commutator_commutator_eq_bot_of_rotate h1 h2
-    rw [G73.commutator_self_of_isComponentOf hL] at h3
+    rw [G55.commutator_self_eq_of_isComponentOf hL] at h3
     exact hxL (Subgroup.le_centralizer_iff.mp (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h3)
       (Subgroup.mem_zpowers x))
   have hyA : m⁻¹ * x * m ∈ A := hcl x hxA m hm hmT
@@ -228,7 +231,7 @@ theorem exists_mem_normalizer_of_isComponentOf (h31 : S_G31) (hset : GoldSetting
     rw [← mem_conjSub, heq]
   refine ⟨n, hnM, hnA, fun hnC => hmx ?_⟩
   rw [← hn]
-  have := conj_eq_of_mem_centralizer (Subgroup.inv_mem _ hnC) hxA
+  have := pg1_cen_le (Subgroup.inv_mem _ hnC) hxA
   simpa using this
 
 end CFSG.Goldschmidt.Sec8

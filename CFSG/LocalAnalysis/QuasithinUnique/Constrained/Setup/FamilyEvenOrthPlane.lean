@@ -40,6 +40,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -157,10 +159,6 @@ theorem sq_injective_K : ∀ x y : K, x ^ 2 = y ^ 2 → x = y := by
   · exact h
   · rw [CharTwo.neg_eq] at h
     exact h
-
-theorem exists_sq_K [Finite K] (x : K) : ∃ y : K, y ^ 2 = x := by
-  obtain ⟨y, hy⟩ := FiniteField.isSquare_of_char_two (ringChar.eq K 2) x
-  exact ⟨y, by rw [hy, sq]⟩
 
 theorem card_nrm2_one [Finite K] (a : K) (ha : ∀ z : K, z ^ 2 + z + a ≠ 0) :
     Nat.card {p : K × K // nrm2 a p.1 p.2 = 1} = Nat.card K + 1 := by

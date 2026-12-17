@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog5Fus
 public import CFSG.Sporadic.SmallOddCore.Assembly
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -128,12 +130,6 @@ theorem mem_of_conjNormal_mem_inner {G : Type*} [Group G] {N : Subgroup G} [N.No
   rw [← hc]
   exact n.2
 
-theorem mem_inner_of_congr {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) {φ : MulAut X}
-    (h : MulAut.congr e φ ∈ OuterAutomorphisms.inner Y) : φ ∈ OuterAutomorphisms.inner X := by
-  rw [← OuterAutomorphisms.inner_map_congr e] at h
-  obtain ⟨ψ, hψ, he⟩ := h
-  rwa [(MulAut.congr e).injective he] at hψ
-
 theorem mem_of_inv_inner {G : Type*} [Group G] {N : Subgroup G} [N.Normal]
     (hC : centralizer (N : Set G) = ⊥) {α : G} (hα : orderOf α = 2)
     (h : ∀ φ : MulAut N, φ ^ 2 = 1 → φ ∈ OuterAutomorphisms.inner N) : α ∈ N := by
@@ -170,17 +166,6 @@ theorem isComponent_inner {G : Type*} [Group G] {N J : Subgroup G} {α : G} (hα
     rw [he]
     exact hs.comap f
 
-theorem card_quotient_center_congr {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card (A ⧸ center A) = Nat.card (B ⧸ center B) :=
-  Nat.card_congr (QuotientGroup.congr (center A) (center B) e (map_center_eq e)).toEquiv
-
-theorem card_alternatingGroup_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card]
-  have h := two_mul_card_alternatingGroup (α := Fin 7)
-  rw [Fintype.card_perm, Fintype.card_fin] at h
-  have : Nat.factorial 7 = 5040 := rfl
-  omega
-
 theorem card_small {X : Type} [Group X]
     (h : (∃ p f : ℕ, p.Prime ∧ p ≠ 2 ∧ 1 ≤ f ∧ 5 ≤ p ^ f ∧ Blueprint.LieModel X .PSL 2 p f) ∨
       Nonempty (X ≃* alternatingGroup (Fin 7))) :
@@ -193,19 +178,7 @@ theorem card_small {X : Type} [Group X]
     simp only [Open.ordA, show 1 * (1 + 1) / 2 = 1 from rfl, pow_one,
       show Finset.Icc 2 (1 + 1) = {2} from rfl, Finset.prod_singleton, show 1 + 1 = 2 from rfl,
       hg]
-  · exact Or.inr (by rw [Nat.card_congr e.toEquiv, card_alternatingGroup_seven])
-
-theorem small_ord_ne_20160 (q : ℕ) : q * (q ^ 2 - 1) / 2 ≠ 20160 := by
-  intro h
-  have hq : q < 40 := by
-    by_contra hq
-    push Not at hq
-    have h1 : 40 * (40 ^ 2 - 1) ≤ q * (q ^ 2 - 1) :=
-      Nat.mul_le_mul hq (Nat.sub_le_sub_right (Nat.pow_le_pow_left hq 2) 1)
-    generalize q * (q ^ 2 - 1) = t at h h1
-    norm_num at h1
-    omega
-  interval_cases q <;> simp_all
+  · exact Or.inr (by rw [Nat.card_congr e.toEquiv, card_alt7])
 
 theorem not_small_of_card_20160 {X : Type} [Group X] (hX : Nat.card X = 20160)
     (h : (∃ p f : ℕ, p.Prime ∧ p ≠ 2 ∧ 1 ≤ f ∧ 5 ≤ p ^ f ∧ Blueprint.LieModel X .PSL 2 p f) ∨

@@ -94,7 +94,7 @@ theorem exists_inner {y x : G} (hy2 : y * y = 1) (hyV : conjSubgroup y U = V)
     rw [hTc]
     intro h
     apply QP.ne_bot
-    have := card_conjSubgroup (QuotientGroup.mk' ((nrm U V ⊔ nrm V U).subgroupOf (U ⊔ V))
+    have := Stroth80.natCard_conjSubgroup (QuotientGroup.mk' ((nrm U V ⊔ nrm V U).subgroupOf (U ⊔ V))
       ⟨x, hx⟩) ((U.subgroupOf (U ⊔ V)).map
         (QuotientGroup.mk' ((nrm U V ⊔ nrm V U).subgroupOf (U ⊔ V))))
     rw [h, Subgroup.card_bot] at this

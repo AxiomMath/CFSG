@@ -1,8 +1,10 @@
 module
 
-public import Certificates.Certificate133001
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.OmegaEight.T3KGlue
+public import CFSG.HardMathSupport.Curtis.Coordinator.PerfThreeTrialityCheck
 
 public section
 
@@ -34,14 +36,14 @@ theorem exists_nonabelian_three_cent_of_outer
     ∃ E : Subgroup (Equiv.Perm (Fin 360)), E ≤ omegaT ∧ (∀ e ∈ E, a * e = e * a) ∧
       IsPGroup 3 E ∧ ∃ x ∈ E, ∃ y ∈ E, x * y ≠ y * x := by
   obtain ⟨Q, R, hQω, hRA, hQ243, hR729, hmain⟩ := triCheck_sound triData
-    Certificates.certificate133001 omegaT autT (fun l hl => gen_mem_omegaT hl)
+    CertificateChecks.KernelO8.T3K.triCheck_true omegaT autT (fun l hl => gen_mem_omegaT hl)
     (fun l hl => gen_mem_autT hl)
   have hcardA : Nat.card autT = 3 ^ 6 * 1433600 := by rw [card_autT]; norm_num
   have hfact : (Nat.card autT).factorization 3 = 6 := by
     rw [hcardA]
     exact CFSG.RankThree.PartTwo.Sec4.Item434AltPerm.factorization_three_pow_mul 6 (by norm_num)
   have hR' : Nat.card (R.subgroupOf autT) = 3 ^ (Nat.card autT).factorization 3 := by
-    rw [CFSG.RankThree.PartTwo.Sec4.Item434SporE81.card_subgroupOf_of_le hRA, hR729, hfact]
+    rw [natCard_subgroupOf hRA, hR729, hfact]
     norm_num
   have ha3' : (⟨a, ha⟩ : autT) ^ 3 = 1 := Subtype.ext (by simpa using ha3)
   obtain ⟨g, hg⟩ := exists_conj_mem_of_card hR' ha3'

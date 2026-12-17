@@ -174,7 +174,7 @@ private lemma false_of_tag_twE6 {p l n : ℕ} (hp : p.Prime)
     · rw [hn1, hp3]; norm_num
   by_cases hp3 : p = 3
   · exact (h0 (Or.inr ⟨rfl, hp3, by simpa [hp3] using hq2⟩)).elim
-  · have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hq2
+  · have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hq2
     have hp5 : 5 ≤ p := hp.five_le_of_ne_two_of_ne_three hp2 hp3
     exact (htE6 ⟨rfl, hp5, hq2⟩).elim
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3yB69
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -73,7 +75,7 @@ theorem isStrongFFModule_autOn_secImg_of_comm {K E X' B : Subgroup G}
     (secImg (Subgroup.normalizer (K : Set G)) K E),
     autOn_le_autOn _ (secImg_mono hBX'), ?_, isElemAbelian2_autOn_secImg_of_comm hE hBc hBs,
     ?_⟩
-  · refine autOn_ne_bot_of_not_le_centralizer hn ?_
+  · refine AutOn.autOn_ne_bot_of_not_le_centralizer hn ?_
     intro hle'
     apply hnt
     intro b hb e he
@@ -137,7 +139,7 @@ theorem relIndex_le_of_b69One (hB : B69One) {G₂ T M₂ U K : Subgroup G}
     have hCA : centralizerMod K P U = P := le_antisymm (centralizerMod_le_left _ _ _)
       fun b hb => ⟨hb, hG₂K (hPG hb), hall b hb⟩
     rw [hCA, Subgroup.relIndex_self] at hlt
-    exact absurd hlt (not_lt.mpr (Nat.one_le_iff_ne_zero.mpr (relIndex_ne_zero _ _)))
+    exact absurd hlt (not_lt.mpr (Nat.one_le_iff_ne_zero.mpr (relIndex_ne_zero_of_finite' _ _)))
   have hStrong := isStrongFFModule_autOn_secImg_of_comm hE hUK hG₂K hG₂U hPG hPc hPs hnt hlt
   set A_ := Subgroup.normalizer (K : Set G) with hAdef
   set E := secImg A_ K U with hEdef

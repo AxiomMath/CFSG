@@ -35,7 +35,7 @@ theorem natCard_endCommutant_eq_two {L : Subgroup (GLV V)} (hirr : IsIrr L ⊤) 
     Nat.card (endCommutant L) = 2 := by
   have hnt : Nontrivial V := by
     obtain ⟨-, hlt, -⟩ := hirr
-    obtain ⟨v, -, hv⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨v, -, hv⟩ := exists_mem_notMem_of_lt hlt
     exact ⟨⟨v, 0, fun h => hv (h ▸ Submodule.zero_mem _)⟩⟩
   have hc01 : ∀ c : ↥(endCommutant L), c = 0 ∨ c = 1 := by
     intro c
@@ -79,7 +79,7 @@ theorem endIsField_u33 [Finite V] {L : Subgroup (GLV V)} (hs : IsSimpleGroup ↥
   obtain ⟨θ⟩ := B42U33.nonempty_equiv_g2Derived hP
   let η : U33G ≃* ↥L := B42U33.u33EquivDerived.trans θ.symm
   have : IsSimpleGroup U33G := isSimpleGroup_u33Pres
-  have hW2 : ∀ w : Multiplicative V, w * w = 1 := mul_self_eq_one_multiplicative
+  have hW2 : ∀ w : Multiplicative V, w * w = 1 := NQBlock.multiplicative_mul_self
   have hW : ∀ w : Multiplicative V, w ^ 2 = 1 := fun w => by rw [pow_two]; exact hW2 w
   have hcard : Nat.card (Multiplicative V) = 2 ^ 6 := by rw [natCard_multiplicative, hdim]
   have hLb : Nat.card ↥(toMulSub L) = 6048 :=

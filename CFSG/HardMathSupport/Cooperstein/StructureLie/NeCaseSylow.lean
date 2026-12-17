@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput.Defs
 import CFSG.Quasithin.Background.F9Comp
 import CFSG.Quasithin.Recognition.GoldschmidtFan86ModelCore
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.ParabolicCase
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -61,7 +62,7 @@ variable {G : Type} [Group G] [Finite G] {X S L : Subgroup G}
 omit [Finite G] in
 theorem pCoreOf_top_bar : pCoreOf 2 (⊤ : Subgroup (↥X ⧸ CFSG.pCore 2 ↥X)) = ⊥ := by
   rw [CFSG.Quasithin.Fan86.Model.pCoreOf_top_eq]
-  exact CFSG.AGLEmbedding.pCore_quotient_pCore_eq_bot' 2
+  exact Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot 2
 
 theorem inf_normalizer_ne_of_ne_bot (hA : Asc81bHyp X S) (hL : IsWeakSBlock X S L)
     (hne : barM X (S ⊓ L) ≠ ⊥) :

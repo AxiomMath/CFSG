@@ -18,17 +18,13 @@ public import CFSG.Quasithin.EmptyFaithful.S152Y15
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
 public import CFSG.Quasithin.EmptyFaithful.S152Y19
 public import CFSG.Quasithin.EmptyFaithful.S143Pre
-public import Certificates.Kernel.J4Count.FixCPairBase1
 public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.EmptyFaithful.S152UGen
 public import CFSG.Quasithin.Vol2.Ch3Sec3InspF618
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.EmptyFaithful.S14110
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.EmptyFaithful.S146R3
-public import CFSG.ClassicalGroups
 public import CFSG.Quasithin.Background.F9G2
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
@@ -41,6 +37,16 @@ public import Mathlib.Algebra.GroupWithZero.Action.Units
 public import Mathlib.Data.Fintype.CardEmbedding
 public import Mathlib.Data.Nat.Factorial.Basic
 public import Mathlib.Tactic.Abel
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+public import CFSG.Quasithin.Background.E3Nprime
+public import CFSG.Quasithin.Background.E3Uniq
 
 public section
 
@@ -126,23 +132,6 @@ theorem isM12_of_mulEquiv (e : A ≃* B) (h : IsM12 B) : IsM12 A := by
 
 end Iso
 
-theorem isSimpleGroup_alt_seven : IsSimpleGroup ↥(alternatingGroup (Fin 7)) :=
-  alternatingGroup.isSimpleGroup (by simp)
-
-theorem exists_noncomm_alt_seven : ∃ a b : ↥(alternatingGroup (Fin 7)), a * b ≠ b * a := by
-  have := isSimpleGroup_alt_seven
-  refine CFSG.Quasithin.A314.exists_noncomm_of_simple this ?_
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  norm_num [Nat.factorial]
-
-theorem exists_noncomm_m12 :
-    ∃ a b : CFSG.Blueprint.NativeSporadic.M12, a * b ≠ b * a := by
-  have hs := CFSG.Sporadic.Mathieu.fam_m12_simplicity.2.2
-  have := CFSG.Sporadic.Mathieu.fam_m12_simplicity.1
-  refine CFSG.Quasithin.A314.exists_noncomm_of_simple hs ?_
-  rw [CFSG.Sporadic.Mathieu.card_M12]
-  norm_num
-
 variable {D : Type} [Group D]
 
 theorem sqWitness_of_index_two_of_simple {P : ∀ (W : Type) [Group W], Prop}
@@ -193,10 +182,10 @@ theorem sqWitness_caseSix (h : IsF618CaseSix H₁ H₂) : SqWitness D TypeSix :=
 theorem sqWitness_caseSeven (h : IsF618CaseSeven H₁ H₂) : SqWitness D TypeSeven := by
   rcases h.1 with he | hA
   · obtain ⟨e⟩ := he
-    have := isSimpleGroup_alt_seven
+    have := alt7_simple
     have : IsSimpleGroup D := e.isSimpleGroup
     have hnc : ∃ a b : D, a * b ≠ b * a := by
-      obtain ⟨a, b, hab⟩ := exists_noncomm_alt_seven
+      obtain ⟨a, b, hab⟩ := alt7_nonab
       exact ⟨e.symm a, e.symm b, fun hc => hab (by simpa using congrArg e hc)⟩
     exact sqWitness_top_of_simple typeSeven_of_mulEquiv hnc ⟨e⟩
   · exact sqWitness_top typeSeven_of_mulEquiv (Gold14610.Struct.isQuasisimple_of_isHatAlt hA)
@@ -261,8 +250,8 @@ theorem sqWitness_caseNine (h : IsF618CaseNineCat H₁ H₂) : SqWitness D TypeN
   rcases h.1 with he | hS | ⟨p, hp, hp24, hF⟩
   · obtain ⟨e⟩ := he
     refine SqWitness.of_mulEquiv typeNine_of_mulEquiv e ?_
-    have := isSimpleGroup_alt_seven
-    have hnc := exists_noncomm_alt_seven
+    have := alt7_simple
+    have hnc := alt7_nonab
     exact ⟨alternatingGroup (Fin 7), inferInstance,
       fun x => Gold14610.Struct.sq_mem_alternatingGroup x,
       (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnc).1,
@@ -278,7 +267,7 @@ theorem sqWitness_caseTen (h : IsF618CaseTen H₁ H₂) : SqWitness D TypeTen :=
 
 theorem sqWitness_caseEleven (h : IsF618CaseEleven H₁ H₂) : SqWitness D TypeTen := by
   obtain ⟨⟨p, hp8, hS⟩, -⟩ := h
-  obtain ⟨Kq, hidx, hKq⟩ := Gold14610.Struct.exists_index_two_sub_isSLEps3 hS
+  obtain ⟨Kq, hidx, hKq⟩ := Insp9.exists_index_two_isSLEps3 hS
   have : Kq.Normal := Subgroup.normal_of_index_eq_two hidx
   obtain ⟨hq, hS'⟩ := isQuasisimple_and_isSLEps3 (by omega) hKq
   exact sqWitness_of_index_two hidx hq ⟨p, hp8, hS'⟩
@@ -289,7 +278,7 @@ theorem sqWitness_caseTwelve (h : IsF618CaseTwelve H₁ H₂) :
   have := CFSG.Sporadic.Mathieu.fam_m12_simplicity.2.2
   have : IsSimpleGroup D := e.isSimpleGroup
   have hnc : ∃ a b : D, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := exists_noncomm_m12
+    obtain ⟨a, b, hab⟩ := Gold14610.m12_noncomm
     exact ⟨e.symm a, e.symm b, fun hc => hab (by simpa using congrArg e hc)⟩
   exact sqWitness_top_of_simple isM12_of_mulEquiv hnc ⟨e⟩
 
@@ -300,8 +289,8 @@ theorem sqWitness_caseThirteen
   have := CFSG.Sporadic.Mathieu.fam_m12_simplicity.2.2
   have hinj : Function.Injective (MulAut.conj :
       CFSG.Blueprint.NativeSporadic.M12 →* MulAut CFSG.Blueprint.NativeSporadic.M12) :=
-    Gold14610.Struct.conjHom_injective_of_center_eq_bot
-      CFSG.ComponentClassification.M12Cover.m12_center
+    conj_inj_of_center_bot
+      CFSG.Sporadic.Schreier.m12_center_eq_bot'
   let eI : CFSG.Blueprint.NativeSporadic.M12 ≃*
       ↥(CFSG.ComponentClassification.OuterAutomorphisms.inner
         CFSG.Blueprint.NativeSporadic.M12) :=
@@ -315,7 +304,7 @@ theorem sqWitness_caseThirteen
       CFSG.Blueprint.NativeSporadic.M12) := eI.symm.isSimpleGroup
   have hnc : ∃ a b : ↥(CFSG.ComponentClassification.OuterAutomorphisms.inner
       CFSG.Blueprint.NativeSporadic.M12), a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := exists_noncomm_m12
+    obtain ⟨a, b, hab⟩ := Gold14610.m12_noncomm
     exact ⟨eI a, eI b, fun hc => hab (by simpa using congrArg eI.symm hc)⟩
   exact sqWitness_of_index_two_of_simple isM12_of_mulEquiv hidx hnc ⟨eI.symm⟩
 
@@ -326,8 +315,8 @@ theorem commutator_sup_le {K Z : Subgroup D} (hcomm : ∀ k ∈ K, ∀ z ∈ Z, 
     (hZ : ∀ a ∈ Z, ∀ b ∈ Z, a * b = b * a) : ⁅K ⊔ Z, K ⊔ Z⁆ ≤ K := by
   rw [Subgroup.commutator_le]
   intro x hx y hy
-  obtain ⟨k₁, hk₁, z₁, hz₁, rfl⟩ := Gold14610.Struct.exists_mul_of_mem_sup_of_comm hcomm hx
-  obtain ⟨k₂, hk₂, z₂, hz₂, rfl⟩ := Gold14610.Struct.exists_mul_of_mem_sup_of_comm hcomm hy
+  obtain ⟨k₁, hk₁, z₁, hz₁, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hx
+  obtain ⟨k₂, hk₂, z₂, hz₂, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hy
   have h1 : z₁ * k₂ = k₂ * z₁ := (hcomm k₂ hk₂ z₁ hz₁).symm
   have h2 : z₁ * z₂ = z₂ * z₁ := hZ z₁ hz₁ z₂ hz₂
   have h3 : z₂ * k₁⁻¹ = k₁⁻¹ * z₂ := (hcomm k₁⁻¹ (K.inv_mem hk₁) z₂ hz₂).symm
@@ -365,7 +354,7 @@ theorem spec_caseThree (h : IsF618CaseThree H₁ H₂) :
   have : IsSimpleGroup ↥K := (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 2 p 1 hL).2
   have hnc := exists_noncomm_of_isL2 hp (by omega) le_rfl (by rw [pow_one]; omega) hL
   have hq := (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnc).1
-  have hKp : ⁅K, K⁆ = K := commutator_eq_self_of_isQuasisimple hq
+  have hKp : ⁅K, K⁆ = K := LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.perfect_of_quasisimple hq
   have hKL : K ≤ L := hKZ ▸ le_sup_left
   have hcore : perfectCore (⊤ : Subgroup D) = K := by
     have h1 : perfectCore (⊤ : Subgroup D) ≤ perfectCore L :=
@@ -378,7 +367,7 @@ theorem spec_caseThree (h : IsF618CaseThree H₁ H₂) :
         _ ≤ K := by rw [← hKZ]; exact commutator_sup_le hcomm hZc
     exact le_antisymm (h1.trans h2) (le_perfectCore_of_perfect le_top hKp)
   let e : ↥(perfectCore (⊤ : Subgroup D)) ≃* ↥K := MulEquiv.subgroupCongr hcore
-  exact ⟨isQuasisimple_of_mulEquiv e hq, typeL2One_of_mulEquiv
+  exact ⟨IsQuasisimple.of_mulEquiv e hq, typeL2One_of_mulEquiv
     ((centralQuotientCongr e).trans (quotientCenterEquivOfSimple hnc)) ⟨p, hp, hp24, hL⟩⟩
 
 end CFSG.Quasithin.F6.InspRest

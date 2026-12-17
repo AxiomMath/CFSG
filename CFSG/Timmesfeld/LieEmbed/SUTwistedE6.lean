@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.LieEmbed.SLE6
 public import CFSG.LieType.Universal.Unitary.Clause0
 public import CFSG.LieType.Steinberg.TwistedE6.Local
+import CFSG.Init.Data.Fin.Basic
 
 public noncomputable section
 
@@ -70,7 +71,7 @@ theorem phi_rootHom {i j : Fin 6} (hij : i ≠ j) (hi : i ≠ Fin.rev i) (hj : j
         (rootHom (unitaryInvolution k 2 f) (unitaryInvolution_involutive hk) hij hi hj c)) =
       (xPair θ (frob_involutive hk hθσ) (isRoot_a5Root hij) (rho_a5Root_ne hij hji)
         c.toAdd : e6Data_valid.minGroup k) := by
-  rw [suToSL_rootHom, map_mul, hφ, hφ, xPair_val, rho_a5Root, twistSign_cast, one_mul, hθσ,
+  rw [suToSL_rootHom, map_mul, hφ, hφ, xPair_val, CFSG.Timmesfeld.LieEmbed.rho_a5Root_check, twistSign_cast, one_mul, hθσ,
     CharTwo.neg_eq]
 
 include hθσ hφ in
@@ -83,10 +84,6 @@ theorem phi_longRootHom {i : Fin 6} (hi : i ≠ Fin.rev i)
         rw [add_eq_zero_iff_eq_neg, CharTwo.neg_eq] at h
         exact h.symm) : e6Data_valid.minGroup k) := by
   rw [suToSL_longRootHom, hφ, xFixed_val]
-
-theorem rev_ne_self_six (k' : Fin 6) : Fin.rev k' ≠ k' := by
-  revert k'
-  decide
 
 include hθσ hφ in
 theorem map_rootGroup_le_fixedGroup (γ : Fin (6 / 2) → ℤ) :

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotRows
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotOddCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -47,7 +48,7 @@ theorem sp2mOvergroup_of_mulEquiv (ψ : K ≃* K') {τ : MulAut K} {τ' : MulAut
   · rwa [← Nat.card_congr (Subgroup.centerCongr ψ).toEquiv]
   · have hmap := map_fixedSubgroup_of_apply_comm (centerQuotientCongr ψ)
       (centerQuotientAut_centerQuotientCongr ψ h)
-    exact LieType.CurtisTits.lieModel_of_mulEquiv
+    exact LieModel.of_mulEquiv
       (((fixedSubgroup (F4Pilot.centerQuotientAut τ)).equivMapOfInjective
         (centerQuotientCongr ψ).toMonoidHom (centerQuotientCongr ψ).injective).trans
         (MulEquiv.subgroupCongr hmap)) hfix
@@ -58,15 +59,6 @@ section Neighbour
 
 variable {Y Y' : Type} [Group Y] [Group Y']
 
-theorem map_map_conj_mulEquiv (γ : Y ≃* Y') (s : Y) (A : Subgroup Y) :
-    (A.map (MulAut.conj s).toMonoidHom).map γ.toMonoidHom =
-      (A.map γ.toMonoidHom).map (MulAut.conj (γ s)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.coe_comp, MulEquiv.coe_toMonoidHom, Function.comp_apply,
-    MulAut.conj_apply, map_mul, map_inv]
-
 theorem NeighbourOvergroupSp2mKind.map_mulEquiv (γ : Y ≃* Y') {s : Y} {D : Subgroup Y}
     {m f : ℕ} {κ : Sp2mKind} (h : NeighbourOvergroupSp2mKind s D m f κ) :
     NeighbourOvergroupSp2mKind (γ s) (D.map γ.toMonoidHom) m f κ := by
@@ -74,7 +66,7 @@ theorem NeighbourOvergroupSp2mKind.map_mulEquiv (γ : Y ≃* Y') {s : Y} {D : Su
   · obtain ⟨hκ, hKt, hDK, hsK, hsN, hov, hty⟩ := h1
     have hKt' : (Kc.map γ.toMonoidHom).map (MulAut.conj (γ s)).toMonoidHom =
         Kc.map γ.toMonoidHom := by
-      rw [← map_map_conj_mulEquiv, hKt]
+      rw [← map_conj_equiv, hKt]
     have hsN' : γ s ∈ normalizer ((Kc.map γ.toMonoidHom : Subgroup Y') : Set Y') :=
       mem_normalizer_iff_map_conj_eq.2 hKt'
     set ψ : Kc ≃* Kc.map γ.toMonoidHom := Kc.equivMapOfInjective γ.toMonoidHom γ.injective
@@ -89,7 +81,7 @@ theorem NeighbourOvergroupSp2mKind.map_mulEquiv (γ : Y ≃* Y') {s : Y} {D : Su
     refine ⟨Kc.map γ.toMonoidHom, CFSG.LocalCores.isComponent_map_mulEquiv γ hKc, ?_,
       .inl ⟨hκ, hKt', ?_, ?_, hsN', sp2mOvergroup_of_mulEquiv ψ hcomm hov,
         sp2mKindType_of_mulEquiv (centerQuotientCongr ψ) hty⟩⟩
-    · rw [← map_map_conj_mulEquiv, ← Subgroup.map_sup]
+    · rw [← map_conj_equiv, ← Subgroup.map_sup]
       exact map_mono hDKK
     · exact (map_lt_map_iff_of_injective γ.injective).2 hDK
     · rintro ⟨x, hx, hxs⟩
@@ -97,11 +89,11 @@ theorem NeighbourOvergroupSp2mKind.map_mulEquiv (γ : Y ≃* Y') {s : Y} {D : Su
   · obtain ⟨hκ, hKt, hcomm, ⟨φ⟩⟩ := h2
     refine ⟨Kc.map γ.toMonoidHom, CFSG.LocalCores.isComponent_map_mulEquiv γ hKc, ?_,
       .inr ⟨hκ, ?_, ?_, ⟨?_⟩⟩⟩
-    · rw [← map_map_conj_mulEquiv, ← Subgroup.map_sup]
+    · rw [← map_conj_equiv, ← Subgroup.map_sup]
       exact map_mono hDKK
-    · rw [← map_map_conj_mulEquiv]
+    · rw [← map_conj_equiv]
       exact fun h' => hKt (map_injective γ.injective h')
-    · rw [← map_map_conj_mulEquiv, ← map_commutator, hcomm, Subgroup.map_bot]
+    · rw [← map_conj_equiv, ← map_commutator, hcomm, Subgroup.map_bot]
     · exact (centerQuotientCongr (Kc.equivMapOfInjective γ.toMonoidHom γ.injective)).symm.trans
         (φ.trans (D.equivMapOfInjective γ.toMonoidHom γ.injective))
 
@@ -109,22 +101,16 @@ end Neighbour
 
 section Ambient
 
-theorem map_oddCore_mulEquiv {A B : Type*} [Group A] [Group B] [Finite A] [Finite B]
-    (φ : A ≃* B) : (oddCore A).map φ.toMonoidHom = oddCore B := by
-  refine le_antisymm (LinearPilot.map_oddCore_le_oddCore_of_mulEquiv φ) fun y hy => ?_
-  exact ⟨φ.symm y, LinearPilot.map_oddCore_le_oddCore_of_mulEquiv φ.symm ⟨y, hy, rfl⟩,
-    φ.apply_symm_apply y⟩
-
 @[expose] noncomputable def quotientOddCoreCongr {A B : Type*} [Group A] [Group B] [Finite A]
     [Finite B] (φ : A ≃* B) : A ⧸ oddCore A ≃* B ⧸ oddCore B :=
-  QuotientGroup.congr _ _ φ (map_oddCore_mulEquiv φ)
+  QuotientGroup.congr _ _ φ (ABGTheoremB.Setting.oddCore_map_mulEquiv_aux φ)
 
 variable {G G' : Type} [Group G] [Group G']
 
 @[expose] noncomputable def centralizerCongr (α : G ≃* G') (X : Subgroup G) :
     centralizer (X : Set G) ≃* centralizer ((X.map α.toMonoidHom : Subgroup G') : Set G') :=
   ((centralizer (X : Set G)).equivMapOfInjective α.toMonoidHom α.injective).trans
-    (MulEquiv.subgroupCongr (F4Pilot.map_centralizer_mulEquiv α X))
+    (MulEquiv.subgroupCongr (map_centralizer_tri α X))
 
 theorem coe_centralizerCongr_apply (α : G ≃* G') (X : Subgroup G) (x : centralizer (X : Set G)) :
     ((centralizerCongr α X x : centralizer ((X.map α.toMonoidHom : Subgroup G') : Set G')) : G') =

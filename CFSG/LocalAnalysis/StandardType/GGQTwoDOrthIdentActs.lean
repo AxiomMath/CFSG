@@ -24,12 +24,6 @@ section Ident
 variable {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] {Bs Y : Subgroup G}
   (Φ : OrthFrameCore p Bs Y)
 
-omit [Finite G] in
-private theorem pmoi_hp3 (hF : Nat.card Φ.F = 2) : p = 3 := by
-  have h := Φ.hpq
-  rw [hF] at h
-  exact (Nat.prime_dvd_prime_iff_eq (Fact.out : p.Prime) Nat.prime_three).mp h
-
 omit [Finite G] [Fact (Nat.Prime p)] in
 private theorem pmoi_exists_inner_w {ρ : MulAut ↥Bs} (hρ : ρ ∈ ggAutomizer Y Bs) :
     ∃ w : ↥(orthDerived Φ.Q),
@@ -76,7 +70,7 @@ private theorem pmoi_eqLocus_omPlusRefl_false (p r : ℕ) {i j : Fin r} (hij : i
   · intro hf
     change omPlusRefl p (⟨(i, j), hij⟩, false) f = f
     rw [omPlusRefl_false]
-    exact ggOFM_permAut_swap_eq_self_of_eq ((ggOFM_mem_reflFixedCoord_iff f).mp hf)
+    exact OrthTorus.permAut_swap_eq_self ((ggOFM_mem_reflFixedCoord_iff f).mp hf)
 
 private theorem pmoi_eqLocus_omPlusRefl_true (p r : ℕ) {i j : Fin r} (hij : i < j) :
     MonoidHom.eqLocus (omPlusRefl p (⟨(i, j), hij⟩, true)).toMonoidHom (MonoidHom.id _) =
@@ -155,7 +149,7 @@ private theorem pmoi_comm_of_mem_fixTorus {w : ↥(orthDerived Φ.Q)} {x : OmPlu
 
 theorem qtwoOrth_exists_acts_core (hF : Nat.card Φ.F = 2) {ρ : MulAut ↥Bs}
     (hρ : ρ ∈ ggAutomizer Y Bs) (hr : GGIsReflection p ρ) : ∃ x : OmPlusIdx Φ.r, Φ.Acts ρ x := by
-  have hp3 := pmoi_hp3 Φ hF
+  have hp3 := OrthFrameCore.p_eq_three Φ hF
   have hp2 : p ≠ 2 := by omega
   have hQ := Φ.Δ.polarBilin_nondegenerate_of_noFixed Φ.hfix
   have hdim := Φ.Δ.finrank_eq_two_mul_of_noFixed Φ.hfix

@@ -7,6 +7,10 @@ import CFSG.Goldschmidt.Steps.AxB
 import CFSG.Goldschmidt.Steps.Components
 import CFSG.Goldschmidt.Steps.TICrit
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Goldschmidt.Basic
 
 public section
 
@@ -20,14 +24,6 @@ section General
 
 variable {Y : Type*} [Group Y]
 
-theorem mem_normalizer_of_conj_mem {K : Subgroup Y} {g : Y} (h₁ : ∀ y ∈ K, g * y * g⁻¹ ∈ K)
-    (h₂ : ∀ y ∈ K, g⁻¹ * y * g ∈ K) : g ∈ Subgroup.normalizer (K : Set Y) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨h₁ y, fun hy => ?_⟩
-  have := h₂ _ hy
-  rwa [show g⁻¹ * (g * y * g⁻¹) * g = y by group] at this
-
 theorem conj_mem_oddCoreOf {H : Subgroup Y} {h y : Y} (hh : h ∈ H) (hy : y ∈ oddCoreOf H) :
     h * y * h⁻¹ ∈ oddCoreOf H := by
   obtain ⟨o, ho, rfl⟩ := hy
@@ -37,19 +33,12 @@ theorem odd_card_oddCoreOf [Finite Y] (H : Subgroup Y) : Odd (Nat.card (oddCoreO
   rw [oddCoreOf, Subgroup.card_map_of_injective H.subtype_injective]
   exact CFSG.ComponentClassification.OddCore.odd_card H
 
-theorem oddCoreOf_le_of_normal [Finite Y] {M X : Subgroup Y} (hMX : M ≤ X)
-    (hMn : (M.subgroupOf X).Normal) : oddCoreOf M ≤ oddCoreOf X := by
-  rintro _ ⟨m, hm, rfl⟩
-  obtain ⟨hX, hO⟩ := (CFSG.ComponentClassification.OddCore.subnormal_mem_iff
-    (IsSubnormal.step hMX hMn (IsSubnormal.refl X)) m.1 m.2).mp hm
-  exact ⟨⟨m.1, hX⟩, hO, rfl⟩
-
 theorem eq_bot_of_odd_of_le_normal [Finite Y] (hO : goldschmidtOddCore Y = ⊥)
     {F R : Subgroup Y} (hF : F.Normal) (hRF : R ≤ F)
     (hFR : F ≤ Subgroup.normalizer (R : Set Y)) (hR : Odd (Nat.card R)) : R = ⊥ := by
   have hFO : componentClassificationOddCore F = ⊥ :=
     CFSG.ComponentClassification.OddCore.subnormal_corefree hO F
-      (CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal hF.isSubnormal)
+      (IsSubnormal.of_mathlib hF.isSubnormal)
   have hN : (R.subgroupOf F).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hRF).mpr hFR
   have hodd : Odd (Nat.card (R.subgroupOf F)) := by
@@ -140,7 +129,7 @@ theorem le_oddCoreOf {X V D : Subgroup G} (hVX : V ≤ X) (hVab : IsMulCommutati
       (le_top.trans (Subgroup.normalizer_eq_top_iff.mpr hPn).ge) hDbB hPC
   have hEB : E ≤ Subgroup.centralizer (B : Set (X ⧸ N)) := by
     set Vb := (V.subgroupOf X).map π with hVbdef
-    have : IsMulCommutative Vb := isMulCommutative_map (isMulCommutative_subgroupOf hVab X) π
+    have : IsMulCommutative Vb := isMulCommutative_map_conjSub (isMulCommutative_subgroupOf hVab X) π
     have hsolv : Group.IsSolvable Vb := inferInstance
     have hxV : π x ∈ Vb := ⟨x, hv, rfl⟩
     refine le_trans (b := Subgroup.centralizer (Vb : Set (X ⧸ N))) (sSup_le fun K hK => ?_)
@@ -150,7 +139,7 @@ theorem le_oddCoreOf {X V D : Subgroup G} (hVX : V ≤ X) (hVab : IsMulCommutati
   have hDbE : Db ⊓ E = ⊥ := by
     refine eq_bot_of_odd_of_le_normal hO hEn inf_le_right (fun e he => ?_)
       (hDb.of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left))
-    refine mem_normalizer_of_conj_mem (fun y hy => ⟨?_, ?_⟩) (fun y hy => ⟨?_, ?_⟩)
+    refine mem_normalizer_of_both (fun y hy => ⟨?_, ?_⟩) (fun y hy => ⟨?_, ?_⟩)
     · exact (Subgroup.mem_normalizer_iff.mp (hENDb he) y).mp hy.1
     · exact hEn.conj_mem y hy.2 e
     · have := (Subgroup.mem_normalizer_iff.mp (hENDb (E.inv_mem he)) y).mp hy.1
@@ -205,7 +194,7 @@ theorem N36 : S_N36 := by
     have hUX : U ≤ X := hUC w hw
     obtain ⟨T, hUT, hTX⟩ := TICrit.exists_fusionIsSylowIn hU2 hUX
     obtain ⟨-, hC1, -, -, hC4⟩ := N16_of N1 (Nat.card G) hIH G S U X T hUS hUel.1 hcl hUT hTX
-      (TICrit.card_centralizer_lt hnab hw1)
+      (card_centralizer_lt hnab hw1)
     have hM : M = oddCoreOf M ⊔ U := (hC4 (hK1 w hw hw1)).1
     have hMX : M ≤ X := Subgroup.map_subtype_le _
     have hMn : (M.subgroupOf X).Normal := by
@@ -216,7 +205,7 @@ theorem N36 : S_N36 := by
       exact Subgroup.normalClosure_normal
     have hUM : U ≤ M := fun a ha =>
       ⟨⟨a, hUX ha⟩, Subgroup.subset_normalClosure (Subgroup.mem_subgroupOf.2 ha), rfl⟩
-    have hOM : oddCoreOf M ≤ oddCoreOf X := oddCoreOf_le_of_normal hMX hMn
+    have hOM : oddCoreOf M ≤ oddCoreOf X := Ppp.oddCoreOf_mono hMX hMn
     refine ⟨le_antisymm ?_ (sup_le (Subgroup.map_subtype_le _) inf_le_left), ?_⟩
     · refine hC1.ge.trans (sup_le ?_ le_sup_right)
       exact hM.le.trans (sup_le (hOM.trans le_sup_left)
@@ -245,7 +234,7 @@ theorem N36 : S_N36 := by
   refine le_oddCoreOf (hUC w hw) hUel.1 (key w hw hw1).2 hu (hUel.2 u hu) inf_le_right
     ((odd_card_oddCoreOf C).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left))
     (inf_le_left.trans (Subgroup.map_subtype_le _)) fun c hc => ?_
-  refine mem_normalizer_of_conj_mem (hconj c hc) fun y hy => ?_
+  refine mem_normalizer_of_both (hconj c hc) fun y hy => ?_
   have := hconj c⁻¹ (inv_mem hc) y hy
   rwa [inv_inv] at this
 

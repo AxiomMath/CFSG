@@ -124,13 +124,4 @@ theorem eq_of_index_two_of_isPerfect {H : Type*} [Group H] [Finite H] {E F : Sub
   rw [hFi] at h2
   exact (Subgroup.eq_of_le_of_card_ge hEF (by omega)).symm
 
-theorem isQuasisimple_of_mulEquiv' {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (hA : CFSG.Open.IsQuasisimple A) : CFSG.Open.IsQuasisimple B := by
-  obtain ⟨hp, hs⟩ := hA
-  have hc : (Subgroup.center A).map (e : A →* B) = Subgroup.center B := Subgroup.map_center_eq e
-  let e' : A ⧸ Subgroup.center A ≃* B ⧸ Subgroup.center B := QuotientGroup.congr _ _ e hc
-  refine ⟨?_, e'.symm.isSimpleGroup⟩
-  rw [_root_.commutator_def] at hp ⊢
-  rw [← Subgroup.map_top_of_surjective (e : A →* B) e.surjective, ← Subgroup.map_commutator, hp]
-
 end CFSG.EvenSporadicStandard.Solomon78

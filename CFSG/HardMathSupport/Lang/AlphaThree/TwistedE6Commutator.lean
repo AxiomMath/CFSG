@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Lang.AlphaThree.TwistedE6Orbits
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotQ2FamilyTriangle
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -11,26 +12,6 @@ namespace CFSG.HardMathSupport.Lang.AlphaThree
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open scoped commutatorElement
-
-theorem commutator_mul_mul {G : Type*} [Group G] {X Y Z W : G} (hYZ : Commute Y Z)
-    (hXW : Commute X W) (hqX : Commute ⁅Y, W⁆ X) (hqZ : Commute ⁅Y, W⁆ Z) :
-    ⁅X * Y, Z * W⁆ = ⁅X, Z⁆ * ⁅Y, W⁆ := by
-  set q := ⁅Y, W⁆ with hq
-  have h2 : Y * W * Y⁻¹ = q * W := by simp only [hq, commutatorElement_def]; group
-  have h1 : Y * Z * W * Y⁻¹ = Z * (q * W) := by
-    rw [hYZ.eq, ← h2]; group
-  have h3 : X * (Z * (q * W)) * X⁻¹ = (X * Z * X⁻¹) * q * W := by
-    have e1 : X * W * X⁻¹ = W := by rw [hXW.eq]; group
-    have e2 : X * q * X⁻¹ = q := by rw [hqX.symm.eq]; group
-    calc X * (Z * (q * W)) * X⁻¹ = (X * Z * X⁻¹) * (X * q * X⁻¹) * (X * W * X⁻¹) := by group
-      _ = (X * Z * X⁻¹) * q * W := by rw [e1, e2]
-  have h4 : Z * q * Z⁻¹ = q := by rw [hqZ.symm.eq]; group
-  calc ⁅X * Y, Z * W⁆ = X * (Y * Z * W * Y⁻¹) * X⁻¹ * W⁻¹ * Z⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = (X * (Z * (q * W)) * X⁻¹) * W⁻¹ * Z⁻¹ := by rw [h1]
-    _ = ((X * Z * X⁻¹) * q * W) * W⁻¹ * Z⁻¹ := by rw [h3]
-    _ = (X * Z * X⁻¹ * Z⁻¹) * (Z * q * Z⁻¹) := by group
-    _ = ⁅X, Z⁆ * q := by rw [h4]; simp only [commutatorElement_def]
 
 theorem exists_add_smul_eq {K : Type*} [Field K] (σ : K ≃+* K) (hσσ : ∀ c, σ (σ c) = c)
     (hσ1 : ∃ c, σ c ≠ c) {s : K} (hs : s = 1 ∨ s = -1) {e : K} (he : σ e = s * e) :
@@ -140,7 +121,7 @@ theorem exists_orbitElt (hσσ : ∀ c, σ (σ c) = c) {α : E6Vec} (hα : IsRoo
       have h2 : twistHom TwistTag.E6 K σ.toRingHom X ∈ posUnipotent TwistTag.E6.tag K := by
         rw [hFX]
         exact pinnedX_mem_rootSpan (S := {β | IsRoot TwistTag.E6.tag β ∧ 0 < height β})
-          ⟨hρ, by rw [rhoE6, height_permLattice]; exact hpos⟩ _
+          ⟨hρ, by rw [rhoE6, ToralSign.height_permLattice]; exact hpos⟩ _
       exact graphFixedPosUnipotent_le_graphFixedRootGroup _ _ _ (Subgroup.mem_inf.2
         ⟨mul_mem h1 h2, hΓ⟩)
     · have h1 : X ∈ negUnipotent TwistTag.E6.tag K :=
@@ -148,7 +129,7 @@ theorem exists_orbitElt (hσσ : ∀ c, σ (σ c) = c) {α : E6Vec} (hα : IsRoo
       have h2 : twistHom TwistTag.E6 K σ.toRingHom X ∈ negUnipotent TwistTag.E6.tag K := by
         rw [hFX]
         exact pinnedX_mem_rootSpan (S := {β | IsRoot TwistTag.E6.tag β ∧ height β < 0})
-          ⟨hρ, by rw [rhoE6, height_permLattice]; exact hneg⟩ _
+          ⟨hρ, by rw [rhoE6, ToralSign.height_permLattice]; exact hneg⟩ _
       exact graphFixedNegUnipotent_le_graphFixedRootGroup _ _ _ (Subgroup.mem_inf.2
         ⟨mul_mem h1 h2, hΓ⟩)
   exact ⟨⟨_, hG⟩, rfl, hspan⟩
@@ -220,13 +201,13 @@ theorem bad_orbit_mem_of_good (hσσ : ∀ c, σ (σ c) = c) (hσ1 : ∃ c, σ c
         rfl
       show ((⁅w₁, w₂⁆ : ↥(graphFixedRootGroup TwistTag.E6 K σ.toRingHom)) :
           ModGL TwistTag.E6.tag K) = _
-      rw [h1, commutator_mul_mul hYZ hXW hqX hqZ, hp, hq, ← pinnedX_add]
+      rw [h1, i183_commutatorElement_mul hYZ hXW hqX hqZ, hp, hq, ← pinnedX_add]
       congr 1
       ring
   obtain ⟨hur, huG⟩ : (u : ModGL TwistTag.E6.tag K) ∈ rootSubgroup TwistTag.E6.tag K γ ∧
       (u : ModGL TwistTag.E6.tag K) ∈ twistedFixedGroup TwistTag.E6 K σ.toRingHom := by
     refine ⟨?_, graphFixedRootGroup_le _ _ _ u.2⟩
-    rwa [CFSG.LieType.Chevalley.rootSpan_singleton] at hu
+    rwa [Quasithin.SmithCurtis.Chev.rootSpan_singleton] at hu
   obtain ⟨e, he⟩ := mem_rootSubgroup.1 hur
   have hFu : F (u : ModGL TwistTag.E6.tag K) = u := ((mem_twistedFixedGroup_iff_twistHom _ _ _).1
     huG).2

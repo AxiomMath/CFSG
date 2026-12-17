@@ -46,15 +46,12 @@ theorem regJ_one : regJ 1 = b := by rw [regJ]; simp
 
 theorem regJ_two : regJ 2 = b⁻¹ := by rw [regJ]; simp
 
-theorem card_J_eq : Nat.card J = 64561751654400 := by
-  rw [← Nat.card_congr fi22EquivJ.toEquiv]; exact card_Fi22
-
-theorem finite_J : Finite J := Nat.finite_of_card_ne_zero (by rw [card_J_eq]; norm_num)
+theorem finite_J : Finite J := Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Fi22.card_J]; norm_num)
 
 theorem factorization_J : (Nat.card J).factorization 3 = 9 := by
-  rw [card_J_eq]
+  rw [CFSG.Sporadic.Fi22.card_J]
   have h : (64561751654400 : ℕ) = 3 ^ 9 * (2 ^ 17 * 5 ^ 2 * 7 * 11 * 13) := by norm_num
-  rw [h, Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by positivity) (by positivity), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 

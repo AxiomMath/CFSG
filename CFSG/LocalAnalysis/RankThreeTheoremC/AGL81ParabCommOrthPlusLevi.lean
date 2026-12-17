@@ -14,8 +14,6 @@ open Matrix QuadraticMap CFSG.AGLEmbedding.LeviBlock CFSG.LocalAnalysis.Componen
   CFSG.ClassicalGroups.Orthogonal
 open scoped Pointwise commutatorElement MatrixGroups
 open CFSG.LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm
-open CFSG.LocalAnalysis.RankThreeTheoremC.RankOneCent.LinUnitParab
-  (normal_eq_top_or_le_center not_isSolvable_of_isQuasisimple)
 
 variable {r : ℕ} {K : Type} [Field K] [Finite K] [CharP K 2]
 
@@ -102,7 +100,7 @@ theorem plusResAut_eq_one_of_normal_three (hDt : ∀ d ∈ D, d ≤ t) (hm : 3 �
       exact hTE g.1 g.2 n.1 hn⟩
     have hN'2 : IsPGroup 2 N' := hT2.comap_subtype
     obtain ⟨hQ, hZ⟩ := isQuasisimple_plusElementary (K := K) hm
-    rcases normal_eq_top_or_le_center hQ hN' with htop | hc
+    rcases GLTheoremB.MovingAround.Claims139.quasisimple_normal hQ hN' with htop | hc
     · exfalso
       have hP : IsPGroup 2 ↥Em := by
         have := hN'2
@@ -110,7 +108,7 @@ theorem plusResAut_eq_one_of_normal_three (hDt : ∀ d ∈ D, d ≤ t) (hm : 3 �
         exact this.of_equiv Subgroup.topEquiv
       have : Finite ↥Em := finite_orthElementaryGroup
       have := hP.isNilpotent
-      exact not_isSolvable_of_isQuasisimple hQ inferInstance
+      exact ClassicalInvolution.not_isSolvable_of_open_isQuasisimple hQ inferInstance
     · have hmem : (⟨_, hcE⟩ : ↥Em) ∈ N' := Subgroup.mem_subgroupOf.2 hcT
       have := hc hmem
       rw [hZ, Subgroup.mem_bot] at this

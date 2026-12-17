@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC34Ten
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThreeY2
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC165Model
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.R1613gCase153
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -17,18 +19,12 @@ section Delta
 
 variable {W : Type} [CommGroup W]
 
-private theorem s16e_core_comm_of_elem {X : Type*} [Group X] {p n : ℕ}
-    (h : IsElemAbelianOfRank p n X) : ∀ a b : X, a * b = b * a := by
-  obtain ⟨e⟩ := h
-  intro a b
-  exact e.injective (by rw [map_mul, map_mul, mul_comm])
-
 theorem s16e_core_deltaSym [Finite W] {A L : Subgroup (MulAut W)} {t : MulAut W} {p r : ℕ}
     (hp : p = 3 ∨ p = 7) (hr : 3 ≤ r) (hE : IsElemAbelianOfRank p r ↥L)
     (hWL : commSub ⊤ L = ⊤) (hW : Conc4_136W A t L) :
     ⁅L, Subgroup.zpowers t⁆ ≠ ⊥ ∧ ∃ m : ℕ, DeltaSym A t (⊤ : Subgroup W) r m := by
   have hpp : p.Prime := by rcases hp with rfl | rfl <;> norm_num
-  have hcomm := s16e_core_comm_of_elem hE
+  have hcomm := s16e_comm_of_elem hE
   have hcard : Nat.card ↥L = p ^ r := A38.card_eq_of_isElemAbelianOfRank hpp hE
   have hp3 : 3 ≤ p := by rcases hp with rfl | rfl <;> norm_num
   have h27 : 27 ≤ p ^ r :=
@@ -70,89 +66,15 @@ theorem s16e_core_deltaSym [Finite W] {A L : Subgroup (MulAut W)} {t : MulAut W}
       omega
   · exfalso
     have hKL : K ≤ L := hLK ▸ le_sup_left
-    exact r1613g_not_isQuasisimple_of_comm
+    exact Background.Harris.CaseClassificationAndDescent.TwoComp.TensorAux.not_isQuasisimple_of_comm
       (fun a b => Subtype.ext (by
         have h := congrArg (fun x : ↥L => (x : MulAut W))
           (hcomm ⟨a.1, hKL a.2⟩ ⟨b.1, hKL b.2⟩)
         exact h)) hK.2.2
-  · exact (r1613g_not_isQuasisimple_of_comm hcomm hcomp.2.2).elim
-  · exact (r1613g_not_isQuasisimple_of_comm hcomm hcomp.2.2).elim
+  · exact (Background.Harris.CaseClassificationAndDescent.TwoComp.TensorAux.not_isQuasisimple_of_comm hcomm hcomp.2.2).elim
+  · exact (Background.Harris.CaseClassificationAndDescent.TwoComp.TensorAux.not_isQuasisimple_of_comm hcomm hcomp.2.2).elim
 
 end Delta
-
-private theorem s16e_core_isElemAbelian {X : Type*} [Group X] {p n : ℕ} {E : Subgroup X}
-    (hE : IsElemAbelianOfRank p n ↥E) : IsElemAbelian p E := by
-  obtain ⟨e⟩ := hE
-  refine ⟨IsMulCommutative.of_comm fun a b => ?_, fun a ha => ?_⟩
-  · have h1 : e a * e b = e b * e a := mul_comm _ _
-    rw [← map_mul, ← map_mul] at h1
-    exact e.injective h1
-  · have h1 : e (⟨a, ha⟩ ^ p) = 1 := by
-      rw [map_pow]
-      apply Multiplicative.toAdd.injective
-      rw [toAdd_pow, toAdd_one]
-      funext i
-      simp
-    have h2 := e.injective (h1.trans (map_one e).symm)
-    exact congrArg Subtype.val h2
-
-private theorem s16e_core_isElemAbelian_map {A B : Type*} [Group A] [Group B] {p : ℕ}
-    {N : Subgroup A} (hN : IsElemAbelian p N) (e : A ≃* B) :
-    IsElemAbelian p (N.map e.toMonoidHom) := by
-  constructor
-  · refine IsMulCommutative.of_comm fun x y => ?_
-    obtain ⟨a, ha, hax⟩ := x.2
-    obtain ⟨b, hb, hby⟩ := y.2
-    apply Subtype.ext
-    show (x : B) * y = y * x
-    rw [← hax, ← hby, ← map_mul, ← map_mul]
-    congr 1
-    exact congrArg Subtype.val (hN.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  · rintro x ⟨a, ha, hax⟩
-    rw [← hax, ← map_pow, hN.2 a ha, map_one]
-
-private theorem s16e_core_isElemAbelian_comap {A B : Type*} [Group A] [Group B] {p : ℕ}
-    {K : Subgroup B} (hK : IsElemAbelian p K) (f : A →* B) (hf : Function.Injective f) :
-    IsElemAbelian p (K.comap f) := by
-  constructor
-  · refine IsMulCommutative.of_comm fun x y => Subtype.ext ?_
-    apply hf
-    show f ((x : A) * (y : A)) = f ((y : A) * (x : A))
-    rw [map_mul, map_mul]
-    exact congrArg Subtype.val (hK.1.is_comm.comm ⟨f x, x.2⟩ ⟨f y, y.2⟩)
-  · intro x hx
-    apply hf
-    show f ((x : A) ^ p) = f 1
-    rw [map_pow, map_one]
-    exact hK.2 (f x) hx
-
-private theorem s16e_core_card_subgroupOf_of_le {A : Type*} [Group A] {E U : Subgroup A}
-    (hU : U ≤ E) : Nat.card ↥(U.subgroupOf E) = Nat.card U := by
-  rw [← Subgroup.card_subtype E (U.subgroupOf E), Subgroup.map_subgroupOf_eq_of_le hU]
-
-private theorem s16e_core_subgroupOf_commutator_self {X : Type*} [Group X] (H : Subgroup X) :
-    (⁅H, H⁆).subgroupOf H = ⁅(⊤ : Subgroup ↥H), ⊤⁆ := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, ← Subgroup.map_subtype_commutator H, ← _root_.commutator_def,
-    Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have hyx' : y = x := Subtype.ext hyx
-    rwa [hyx'] at hy
-  · intro hx
-    exact ⟨x, hx, rfl⟩
-
-private theorem s16e_core_normal_subgroupOf {W : Type} [CommGroup W]
-    {A L : Subgroup (MulAut W)} (h : ∀ g ∈ A, L.map (MulAut.conj g).toMonoidHom = L) :
-    (L.subgroupOf A).Normal := by
-  constructor
-  intro n hn g
-  rw [Subgroup.mem_subgroupOf] at hn ⊢
-  have hg := h g g.2
-  have hmem : (MulAut.conj (g : MulAut W)).toMonoidHom (n : MulAut W) ∈
-      L.map (MulAut.conj (g : MulAut W)).toMonoidHom := Subgroup.mem_map_of_mem _ hn
-  rw [hg] at hmem
-  simpa [MulAut.conj_apply] using hmem
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -185,7 +107,7 @@ theorem s16e_mem_sig_of_elem_core (D : Data G) (hSg : UC6S846.SigmaStd D) (h127 
   have hXnorm : Xbar.Normal := hNsub.map Φ.symm.toMonoidHom Φ.symm.surjective
   have hXcard : Nat.card Xbar = p ^ r := by
     rw [show Xbar = _ from rfl, Subgroup.card_map_of_injective Φ.symm.injective,
-      s16e_core_card_subgroupOf_of_le hLA, A38.card_eq_of_isElemAbelianOfRank hpp hE]
+      card_subgroupOf_of_le hLA, A38.card_eq_of_isElemAbelianOfRank hpp hE]
   have hel : IsElemAbelian p (lBar V₀ V hV L) := s16e_core_isElemAbelian hE
   have hel' : IsElemAbelian p ((lBar V₀ V hV L).subgroupOf (Mbar D.M V₀ V hV)) :=
     s16e_core_isElemAbelian_comap hel (Mbar D.M V₀ V hV).subtype (Subgroup.subtype_injective _)

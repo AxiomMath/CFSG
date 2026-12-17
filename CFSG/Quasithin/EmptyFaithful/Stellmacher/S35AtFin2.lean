@@ -49,7 +49,7 @@ theorem exists_sylow_ge {A : Subgroup (Perm (Fin 5))} (hA : IsPGroup 2 A) :
   rw [Sylow.card_eq_multiplicity, hG]
   have : (120 : ℕ).factorization 2 = 3 := by
     rw [show (120 : ℕ) = 2 ^ 3 * 15 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 15)]
   rw [this]; norm_num

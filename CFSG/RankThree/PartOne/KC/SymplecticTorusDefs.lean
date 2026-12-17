@@ -134,7 +134,7 @@ variable [Finite K]
 
 theorem conjAut_ker_central (hr : 1 ≤ r) {u : gsp r K} (hu : u ∈ (conjAut r K).ker)
     (g : gsp r K) : Commute u g := by
-  obtain ⟨c, hc⟩ := (conjAut_eq_one_iff hr u).mp hu
+  obtain ⟨c, hc⟩ := (ComponentClassification.Burgoyne.Sp.conjAut_eq_one_iff hr u).mp hu
   apply Subtype.ext
   rw [Subgroup.coe_mul, Subgroup.coe_mul, hc]
   exact (commute_scalar_gl c (g : GL (Fin r ⊕ Fin r) K)).eq

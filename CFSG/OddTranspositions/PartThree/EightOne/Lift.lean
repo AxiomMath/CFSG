@@ -11,7 +11,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.propos
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.Timmesfeld.Bridge.Asc72Triangle
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
 public import Certificates.Certificate43
 
@@ -39,7 +38,7 @@ theorem commSet_image_subset {X : Type} [Group X] [Finite X] {D : Set X}
       have husq : QuotientGroup.mk' N u * QuotientGroup.mk' N u = 1 := by
         rw [← map_mul, hD.mul_self_eq_one hu, map_one]
       have hsq : (QuotientGroup.mk' N d * QuotientGroup.mk' N u) ^ 2 = 1 :=
-        (CFSG.Timmesfeld.commute_iff_mul_sq_eq_one hdsq husq).1 hycomm
+        (commute_iff_sq_eq_one hdsq husq).1 hycomm
       have hprod_ne : QuotientGroup.mk' N d * QuotientGroup.mk' N u ≠ 1 := by
         intro h1
         have h2 : QuotientGroup.mk' N d = QuotientGroup.mk' N u := by

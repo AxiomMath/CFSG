@@ -125,3 +125,18 @@ theorem exists_rootCoords_scalar_of_card_sylow
 end U3Start
 
 end CFSG.SeitzReduction.RankOne
+
+end
+
+namespace CFSG.SeitzReduction.RankOne.U3C1Torus
+open Subgroup
+open scoped commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type*} [Group G] {E : Type*} [Field E] {T₁ : Subgroup G} {σ : E →+* E} {u : G → E} {v : G → E}
+
+public theorem _root_.CFSG.SeitzReduction.RankOne.U3RootCoords.v_one_eq_zero (hc : U3RootCoords T₁ σ u v) : v 1 = 0 := by
+  have h := hc.mul_v 1 (one_mem _) 1 (one_mem _)
+  rw [mul_one, hc.u_one, zero_mul, sub_zero] at h
+  linear_combination -h
+
+end CFSG.SeitzReduction.RankOne.U3C1Torus

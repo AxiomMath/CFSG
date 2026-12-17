@@ -33,13 +33,6 @@ theorem conjVA_pi (g : H z) (a : J z) :
       rw [← conjJ'_apply_coe]; exact (conjJ' z g a).2⟩ := Subtype.ext (conjJ'_apply_coe g a)
   rw [conjVA_mk, e]
 
-omit [Finite G] in
-theorem conj_eq_of_mem_zpowers {g e : G} (hg : g ∈ H z) (he : e ∈ zpowers z) :
-    g * e * g⁻¹ = e := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp he
-  have hc : Commute g z := (commute_z_of_mem_H hg)
-  rw [(hc.zpow_right k).eq, mul_inv_cancel_right]
-
 section A1
 
 variable (hA1 : Tim79a.ParrottHypA1 z)
@@ -118,12 +111,12 @@ theorem conjVA_pi_eq_iff (g : H z) (a : J z) :
   · intro h
     have e1 : (g : G) * a * (g : G)⁻¹ * (a : G)⁻¹ =
         ((a : G) * (((g : G) * a * (g : G)⁻¹)⁻¹ * a) * (a : G)⁻¹)⁻¹ := by group
-    rw [e1, conj_eq_of_mem_zpowers haH h]
+    rw [e1, conj_eq_of_mem_zpowers_z haH h]
     exact (zpowers z).inv_mem h
   · intro h
     have e1 : ((g : G) * a * (g : G)⁻¹)⁻¹ * a =
         ((a : G)⁻¹ * ((g : G) * a * (g : G)⁻¹ * (a : G)⁻¹) * (a : G)⁻¹⁻¹)⁻¹ := by group
-    rw [e1, conj_eq_of_mem_zpowers ((H z).inv_mem haH) h]
+    rw [e1, conj_eq_of_mem_zpowers_z ((H z).inv_mem haH) h]
     exact (zpowers z).inv_mem h
 
 theorem conjVA_mem_imV_iff {A : Subgroup G} (hzA : zpowers z ≤ A) (g : H z)

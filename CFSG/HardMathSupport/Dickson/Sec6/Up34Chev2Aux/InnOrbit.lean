@@ -22,13 +22,8 @@ def dsubOrb (H : Subgroup G) : ℕ → Subgroup G
   | 0 => H
   | n + 1 => ⁅dsubOrb H n, dsubOrb H n⁆
 
-theorem commutator_le_self_orb (K : Subgroup G) : ⁅K, K⁆ ≤ K := by
-  refine Subgroup.commutator_le.mpr fun a ha b hb => ?_
-  rw [commutatorElement_def]
-  exact K.mul_mem (K.mul_mem (K.mul_mem ha hb) (K.inv_mem ha)) (K.inv_mem hb)
-
 theorem dsubOrb_anti (H : Subgroup G) : Antitone (dsubOrb H) :=
-  antitone_nat_of_succ_le fun n => commutator_le_self_orb (dsubOrb H n)
+  antitone_nat_of_succ_le fun n => Subgroup.commutator_le_self (dsubOrb H n)
 
 theorem dsubOrb_le_self (H : Subgroup G) (n : ℕ) : dsubOrb H n ≤ H :=
   dsubOrb_anti H (Nat.zero_le n)
@@ -83,14 +78,6 @@ section Assembly
 variable {X T : Type} [Group X] [Group T] [Finite X] [Finite T]
 
 omit [Finite X] in
-theorem fixSubgroup_conj_eq_centralizer_orb (x : X) :
-    fixSubgroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set X) := by
-  ext g
-  rw [mem_fixSubgroup, MulAut.conj_apply, mul_inv_eq_iff_eq_mul,
-    Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨fun h => h.symm, fun h => h.symm⟩
-
-omit [Finite X] in
 theorem noL34Layer_conj_of_orbit_family (π : X →* T) (hπ : Function.Surjective π)
     (hker : π.ker ≤ Subgroup.center X) (x : X) {ι : Type*} [Finite ι] (A : ι → Subgroup X)
     (hc : ∀ i j, i ≠ j → ∀ a ∈ A i, ∀ b ∈ A j, Commute a b)
@@ -102,7 +89,7 @@ theorem noL34Layer_conj_of_orbit_family (π : X →* T) (hπ : Function.Surjecti
     NoL34Layer (MulAut.conj (π x)) := by
   classical
   have hfix : ⨆ i, A i = fixSubgroup (MulAut.conj x) := by
-    rw [hjoin, fixSubgroup_conj_eq_centralizer_orb]
+    rw [hjoin, LocalAnalysis.GLTheoremA.u42_fix_conj]
   have hnormA : ∀ i, ∀ c ∈ ⨆ j, A j, ∀ g ∈ A i, c * g * c⁻¹ ∈ A i := by
     intro i c hc'
     refine Subgroup.iSup_induction A (C := fun c => ∀ g ∈ A i, c * g * c⁻¹ ∈ A i) hc' ?_ ?_ ?_
@@ -142,7 +129,7 @@ theorem noL34Layer_conj_of_orbit_family (π : X →* T) (hπ : Function.Surjecti
     exact le_iSup F ⟨i, hi⟩
   refine noL34Layer_of_centralQuotient_two π hπ hker (MulAut.conj x) (MulAut.conj (π x))
     (fun g => by simp [MulAut.conj_apply]) F
-    (fun i => (commutator_le_self_orb _).trans ((le_iSup A i.1).trans hfix.le)) hFn (fun i => i.2)
+    (fun i => (Subgroup.commutator_le_self _).trans ((le_iSup A i.1).trans hfix.le)) hFn (fun i => i.2)
     (QuotientGroup.mk' ((⨆ i, F i).subgroupOf (fixSubgroup (MulAut.conj x)))) (fun g hg => ?_)
     (fun i => hno i.1 i.2)
   rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at hg

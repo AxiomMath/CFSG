@@ -97,10 +97,10 @@ theorem s56U10_eq_liftSub (d : Data G) : d.s56U10 = d.liftSub (Model.parrottU 10
   · intro x hx
     obtain ⟨y, hy, hyD, rfl⟩ := mem_liftSub.1 hx
     rcases Model.parrottU_ten_cases hy with h | ⟨u, hu, rfl⟩
-    · exact mem_sup_left (mem_liftSub.2 ⟨y, h, hyD, rfl⟩)
+    · exact Subgroup.mem_sup_left (mem_liftSub.2 ⟨y, h, hyD, rfl⟩)
     · have huD : u ∈ titsD := s56_parrottU_eleven_le_titsD hu
       rw [d.lift_mul h10 huD]
-      exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left (mem_liftSub.2 ⟨u, hu, huD, rfl⟩))
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left (mem_liftSub.2 ⟨u, hu, huD, rfl⟩))
 
 theorem s56_U11_le_U10 (d : Data G) : d.s56U11 ≤ d.s56U10 := by
   rw [s56U10_def]
@@ -123,7 +123,7 @@ theorem s56_z_mem_U11 (d : Data G) : d.z ∈ d.s56U11 :=
 
 theorem s56_pv10_mem_U10 (d : Data G) : d.pv 10 ∈ d.s56U10 := by
   rw [s56U10_def]
-  exact mem_sup_right (mem_zpowers _)
+  exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem s56_pv10_not_mem_U11 (d : Data G) : d.pv 10 ∉ d.s56U11 := fun h => by
   rw [s56U11_eq_liftSub] at h
@@ -301,3 +301,17 @@ theorem s56_kElt_facts :
 end Data
 
 end CFSG.LocalAnalysis.EvenBN.Tits
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.Tits.Data
+open Subgroup
+open scoped Pointwise commutatorElement
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {d : Data G}
+
+public theorem s56_P_le_P10 (d : Data G) : d.s56P ≤ d.s56P10 := by
+  rw [s56P_def, s56P10_def]
+  exact inf_le_inf_left _ (Subgroup.centralizer_le (s56_U10_le_F d))
+
+end CFSG.LocalAnalysis.EvenBN.Tits.Data

@@ -37,11 +37,6 @@ theorem Core3Group.of_mulEquiv {S S' : Type} [Group S] [Group S'] (e : S ≃* S'
   · rwa [Ne, Subgroup.map_eq_bot_iff_of_injective _ e.injective]
   · exact (Subgroup.map_mono hA).trans (Subgroup.le_normalizer_map _)
 
-theorem card_dvd_of_surjective {A Q₀ : Type*} [Group A] [Group Q₀] [Finite A] (f : A →* Q₀)
-    (hf : Function.Surjective f) : Nat.card Q₀ ∣ Nat.card A := by
-  rw [← Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv]
-  exact Subgroup.card_quotient_dvd_card _
-
 theorem list93three_cases {Q₀ : Type} [Group Q₀] (h : catalogIs Q₀ (S9.isList93 3)) :
     ∃ d : ValidLieTypeIndex, Nonempty (Q₀ ≃* (CFSGIndex.lie d).Group) ∧
       ((∃ q : PrimePower, d.1 = .D 4 q ∧ q.card = 2) ∨

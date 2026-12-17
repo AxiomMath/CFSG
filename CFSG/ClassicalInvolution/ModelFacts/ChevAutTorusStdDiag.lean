@@ -196,7 +196,7 @@ theorem eq_one_of_char_eq_sub [Finite F] {p : ℕ} [Fact p.Prime] [CharP F p]
       intro hk'ν
       have hmk' : m (π.symm k) = 1 := by rw [hm]; simp [hk'ν]
       have h1 := hcong (π.symm k)
-      simp only [hmk', hπk', D.isFiniteType.apply_self, Nat.cast_one, one_mul] at h1
+      simp only [hmk', hπk', D.isFiniteType.isGeneralizedCartan.diag, Nat.cast_one, one_mul] at h1
       have hc2 := abs_pair_le D.isFiniteType hlong hγ' (π.symm k)
       rw [abs_le] at hc2
       by_contra hne
@@ -206,7 +206,7 @@ theorem eq_one_of_char_eq_sub [Finite F] {p : ℕ} [Fact p.Prime] [CharP F p]
       have hneg := eq_neg_single_of_pair_eq_neg_two D.isFiniteType hlong hγ' hc
       obtain ⟨j'', hj''ν, hj''⟩ := hnb (π.symm k)
       have hne2 : j'' ≠ π.symm k := fun h => by
-        rw [h, D.isFiniteType.apply_self] at hj''
+        rw [h, D.isFiniteType.isGeneralizedCartan.diag] at hj''
         omega
       have h3 := hcd j'' (by rw [hm]; simp [hj''ν]) hne2
       have h4 : D.cartan (π j'') k = -1 := by
@@ -220,7 +220,7 @@ theorem eq_one_of_char_eq_sub [Finite F] {p : ℕ} [Fact p.Prime] [CharP F p]
       have hmj : m j = 1 := by rw [hm]; simp [hjν]
       by_cases hj : j = π.symm k
       · subst hj
-        rw [hck' hjν, pair_single, D.isFiniteType.apply_self]
+        rw [hck' hjν, pair_single, D.isFiniteType.isGeneralizedCartan.diag]
       · rw [hcd j hmj hj, hpair_single]
     rcases eq_single_or_sub_of_pair_eq D.isFiniteType hlong ν θ hθ1 hθ2 hγ' (π.symm k) hoff with
       h | ⟨hkν, h⟩
@@ -231,9 +231,9 @@ theorem eq_one_of_char_eq_sub [Finite F] {p : ℕ} [Fact p.Prime] [CharP F p]
       have h1 := hcong k
       have hmk : m k = 2 := by rw [hm]; simp
       have hcν : pair D.cartan (weylAction D.isFiniteType w (Pi.single k 1)) k = 1 := by
-        rw [h, pair_sub, pair_single, hθ1 k, hkν, D.isFiniteType.apply_self]
+        rw [h, pair_sub, pair_single, hθ1 k, hkν, D.isFiniteType.isGeneralizedCartan.diag]
         simp
-      rw [hmk, hπν, D.isFiniteType.apply_self, hcν] at h1
+      rw [hmk, hπν, D.isFiniteType.isGeneralizedCartan.diag, hcν] at h1
       have := Int.le_of_dvd (by norm_num) h1
       omega
   have hw1 : w = 1 := by

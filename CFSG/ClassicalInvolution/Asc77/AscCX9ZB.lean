@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscCX9ZA
 public import CFSG.ClassicalInvolution.Asc77.AscCX9Y
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -35,7 +36,7 @@ theorem MF2U.reflWit_psu4 {K : Type} [Field K] [Finite K] [CharP K p]
       (hB' : R'.map ψ ≤ Goldschmidt75.perfRes (fixSubgroup (β * MulAut.conj z'))),
       IsOm5 p f (centTG _ _ β hA hA') ∧ IsOm5 p f (centTG _ _ (β * MulAut.conj z') hB hB') ∧
         DiagWit p (centTG _ _ β hA hA') (centTG _ _ (β * MulAut.conj z') hB hB') := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp2
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp2
   obtain ⟨i, hi⟩ := hR
   obtain ⟨i', hi'⟩ := hR'
   have hRR : R ≠ R' := fun h => htw.ne (by rw [h])
@@ -66,7 +67,7 @@ theorem MF2U.reflWit_psu4 {K : Type} [Field K] [Finite K] [CharP K p]
   have hθker : θ.ker = Subgroup.center (Su K p f 4) := by
     refine le_antisymm (fun x hx => ?_) (CX4.U4.center_le_ker hK hq1 θ hθneg)
     have hx' : g * x * g⁻¹ ∈ ψ.ker := hx
-    exact ModelFacts.Orth15.InnerL4.mem_center_of_conj_mem_center (hker hx')
+    exact mem_center_of_conj (hker hx')
   have hAθ : R.map ψ = (blockEmb K p f 4 2 0 (by norm_num)).range.map θ := by
     rw [hRg, Subgroup.map_map]
   have hA'θ : R'.map ψ = (blockEmb K p f 4 2 2 (by norm_num)).range.map θ := by

@@ -17,9 +17,6 @@ open scoped commutatorElement
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
 
-theorem det_jj : (jj : Matrix (Fin 2) (Fin 2) K).det = 1 := by
-  simp [jj, Matrix.det_fin_two]
-
 theorem real_of_unitary_det {a : Matrix (Fin 2) (Fin 2) K}
     (ha : (a.map h.bar)ᵀ * jj * a = jj) (hd : a.det = 1) : a.map h.bar = a := by
   have h1 : aᵀ * jj * a = jj := by rw [transpose_mul_jj_mul, hd, one_smul]
@@ -109,7 +106,7 @@ theorem isBD_cP_of_comm (hp2 : p ≠ 2) {R : GL (Fin 4) K} {X : unitarySU p f K 
     {c : unitarySU p f K 4} (hc : c * X = X * c) : IsBD (cP R c) := by
   have hm := congrArg (cP R) hc
   rw [cP_mul, cP_mul, cP_X hXR] at hm
-  exact isBD_of_comm_X1 (two_ne_zero_of_odd h hp2) one_ne_zero hm
+  exact isBD_of_comm_X1 (GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2) one_ne_zero hm
 
 theorem mem_range_of_det_ul {R : GL (Fin 4) K} {t : K} (ht0 : t ≠ 0)
     (hR : uStar h (R : Matrix (Fin 4) (Fin 4) K) * (R : Matrix (Fin 4) (Fin 4) K) = t • bJ 1 1)

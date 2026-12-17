@@ -8,6 +8,11 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Case2Img
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3A6Case2W
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Lemma43E9R
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Lemma43E9Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 @[expose] public section
 
@@ -19,34 +24,6 @@ open CFSG.Open CFSG.ABGLocalTools CFSG.Quasithin CFSG.GH74.Exceptional Subgroup
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isElemAbelian_conj {p : ℕ} {A : Subgroup G} (hA : IsElemAbelian p A) (g : G) :
-    IsElemAbelian p (A.map (MulAut.conj g).toMonoidHom) := by
-  have := hA.1
-  refine ⟨IsMulCommutative.of_setLike_mul_comm fun a ha b hb => ?_, fun z hz => ?_⟩
-  · obtain ⟨u, hu, rfl⟩ := ha
-    obtain ⟨v, hv, rfl⟩ := hb
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    calc g * u * g⁻¹ * (g * v * g⁻¹) = g * (u * v) * g⁻¹ := by group
-      _ = g * (v * u) * g⁻¹ := by rw [setLike_mul_comm hu hv]
-      _ = g * v * g⁻¹ * (g * u * g⁻¹) := by group
-  · obtain ⟨u, hu, rfl⟩ := hz
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    rw [conj_pow, hA.2 u hu]
-    group
-
-theorem mem_normalizer_of_map_le {S : Subgroup G} {y : G}
-    (h : S.map (MulAut.conj y).toMonoidHom ≤ S) : y ∈ normalizer (S : Set G) := by
-  have heq : S.map (MulAut.conj y).toMonoidHom = S := by
-    apply Subgroup.eq_of_le_of_card_ge h
-    rw [Subgroup.card_map_of_injective (MulAut.conj y).injective]
-  refine mem_normalizer_iff.mpr fun z => ⟨fun hz => h ⟨z, hz, rfl⟩, fun hz => ?_⟩
-  have h1 : y * z * y⁻¹ ∈ S.map (MulAut.conj y).toMonoidHom := by rw [heq]; exact hz
-  obtain ⟨w, hw, hwz⟩ := h1
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hwz
-  have h2 : w = z := mul_left_cancel (mul_right_cancel hwz)
-  rwa [← h2]
 
 section Lines
 
@@ -82,7 +59,7 @@ theorem exists_offender {M O Y E : Subgroup G} (hER : E ≤ normalizer ((Y ⊓ O
   push Not at hcon
   have hmap : ∀ q ∈ E, (thompsonJ Y).map (MulAut.conj q).toMonoidHom ≤ thompsonJ Y := by
     intro q hq
-    have hRq := GL83P3A6Off.map_conj_eq_of_mem_normalizer (hER hq)
+    have hRq := map_conj_eq_self (hER hq)
     unfold thompsonJ
     rw [Subgroup.map_iSup]
     refine iSup_le fun A => ?_
@@ -93,7 +70,7 @@ theorem exists_offender {M O Y E : Subgroup G} (hER : E ≤ normalizer ((Y ⊓ O
       rw [← hRq]
       exact Subgroup.map_mono hAR
     have hmax : IsMaxElemAbelian Y (A.map (MulAut.conj q).toMonoidHom) := by
-      refine ⟨hAq.trans inf_le_left, GL83P3A6Core.isElemAbelian_conj hA.2.1 q, fun B hB hBel => ?_⟩
+      refine ⟨hAq.trans inf_le_left, GLTheoremA.S9.basic_isElemAbelian_map_conj hA.2.1 q, fun B hB hBel => ?_⟩
       rw [Subgroup.card_map_of_injective (MulAut.conj q).injective]
       exact hA.2.2 B hB hBel
     exact le_iSup₂_of_le (A.map (MulAut.conj q).toMonoidHom) hmax le_rfl
@@ -144,7 +121,7 @@ theorem weak_closure {U : Subgroup G} {x' : G} (hUQ : U ≤ Qf x e₂ e₃)
     rw [← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
     rfl
   obtain ⟨u, huU, huM, hu⟩ := mem_img_iff.mp hyUq
-  have hO : u⁻¹ * (g * x' * g⁻¹) ∈ O := (mk_eq_iff huM hyM).mp hu
+  have hO : u⁻¹ * (g * x' * g⁻¹) ∈ O := (RankThree.PartTwo.Sec15.Sylow155B3.mk_eq_mk_iff huM hyM).mp hu
   have hy3 : (g * x' * g⁻¹) ^ 3 = 1 := by rw [conj_pow, hx'3]; group
   have hy1 : g * x' * g⁻¹ ≠ 1 := by
     intro h1
@@ -188,7 +165,7 @@ theorem weak_closure {U : Subgroup G} {x' : G} (hUQ : U ≤ Qf x e₂ e₃)
     rw [this, h1]; group
   have hux' : u ∈ zpowers x' := by
     have h1 : zpowers (k⁻¹ * (g * x' * g⁻¹) * k) = zpowers x' :=
-      GL83P3A6Aux.zpowers_eq_of_mem hx'3 hx'1 hwx' hw1
+      uc611_zpowers_eq_of_mem hx'3 hx'1 hwx' hw1
     rw [← h1, hkw]
     exact mem_zpowers u
   have hyXq : (QuotientGroup.mk ⟨g * x' * g⁻¹, hyM⟩ : M ⧸ O.subgroupOf M) ∈
@@ -254,7 +231,7 @@ theorem exists_lift {R : Subgroup G} (hOM : O ≤ M) (hOn : M ≤ normalizer (O 
     rw [this]
     exact M.mul_mem (M.inv_mem (hOM ho)) hm
   refine ⟨h, hhM, hh, ?_⟩
-  rw [mk_eq_iff hhM hm]
+  rw [RankThree.PartTwo.Sec15.Sylow155B3.mk_eq_mk_iff hhM hm]
   have : h⁻¹ * m = h⁻¹ * o * h := by rw [hmoh]; group
   rw [this]
   have h1 := (mem_normalizer_iff.mp (hOn (M.inv_mem hhM)) o).mp ho
@@ -275,7 +252,7 @@ theorem x_mem_sup {ι : Type} [Fintype ι] {R A : Subgroup G} (γ : ι → G) (h
     rw [← img_conj (hγM i)]
     exact img_mono (le_iSup (fun i => A.map (MulAut.conj (γ i)).toMonoidHom) i)
   obtain ⟨d, hdD, hdM, hd⟩ := mem_img_iff.mp (hsub h)
-  have hdO : d⁻¹ * x' ∈ O := (mk_eq_iff hdM hx'M).mp hd
+  have hdO : d⁻¹ * x' ∈ O := (RankThree.PartTwo.Sec15.Sylow155B3.mk_eq_mk_iff hdM hx'M).mp hd
   have hDH : D ≤ normalizer (R : Set G) ⊓ M := by
     refine iSup_le fun i => ?_
     rintro _ ⟨a, ha, rfl⟩
@@ -346,9 +323,9 @@ theorem CoreData.lower : 256 ≤ Nat.card (Wsub (Y ⊓ O : Subgroup G)) := by
   have hQM : Qf x e₂ e₃ ≤ M := hf.Q_le_M
   have hnW : ∀ h ∈ normalizer (R : Set G), h ∈ normalizer ((Wsub R : Subgroup G) : Set G) :=
     fun h hh => mem_normalizer_Wsub hh
-  have hxQ : x ∈ Qf x e₂ e₃ := mem_sup_left (mem_zpowers x)
-  have h2Q : e₂ ∈ Qf x e₂ e₃ := mem_sup_right (mem_sup_left (mem_zpowers e₂))
-  have h3Q : e₃ ∈ Qf x e₂ e₃ := mem_sup_right (mem_sup_right (mem_zpowers e₃))
+  have hxQ : x ∈ Qf x e₂ e₃ := Subgroup.mem_sup_left (mem_zpowers x)
+  have h2Q : e₂ ∈ Qf x e₂ e₃ := Subgroup.mem_sup_right (Subgroup.mem_sup_left (mem_zpowers e₂))
+  have h3Q : e₃ ∈ Qf x e₂ e₃ := Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers e₃))
   have hF : GL83P3A6Mod.Frame3 x e₂ e₃ t ρ s :=
     { x3 := hf.x_pow, e₂3 := hf.e₂_pow, e₃3 := hf.e₃_pow, c₂ := hf.comm_x₂, c₃ := hf.comm_x₃,
       c₂₃ := hf.comm_23, tx := hf.t_x, te₂ := hf.t_e₂, te₃ := hf.t_e₃, ρx := hf.ρ_x,
@@ -474,13 +451,13 @@ theorem CoreData.upper (h2811 : KFact2811) (hLe8 : KFactPSp43ElemLe8)
         rfl
       rw [e] at hmem
       obtain ⟨q', hq'Q, hq'M, hq'⟩ := mem_img_iff.mp hmem
-      have h1 := (mk_eq_iff hq'M hyqM).mp hq'
+      have h1 := (RankThree.PartTwo.Sec15.Sylow155B3.mk_eq_mk_iff hq'M hyqM).mp hq'
       have h3 : y * q * y⁻¹ = q' * (q'⁻¹ * (y * q * y⁻¹)) := by group
       rw [h3]
       exact mul_mem_sup hq'Q h1
     · rintro _ ⟨o, ho, rfl⟩
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      exact mem_sup_right ((mem_normalizer_iff.mp (hf.O_norm hyM) o).mp ho)
+      exact Subgroup.mem_sup_right ((mem_normalizer_iff.mp (hf.O_norm hyM) o).mp ho)
   · have hĀle : img M O A ≤ pCoreOf 2 (L ⊓ centralizer ({z} : Set (M ⧸ O.subgroupOf M))) :=
       (img_mono hAY).trans hYz
     have hĀel : IsElemAbelian 2 (img M O A) := isElemAbelian_img hA.2.1
@@ -492,7 +469,7 @@ theorem CoreData.upper (h2811 : KFact2811) (hLe8 : KFactPSp43ElemLe8)
       have h1 : (QuotientGroup.mk ⟨a, haM⟩ : M ⧸ O.subgroupOf M) ∈ img M O A :=
         mk_mem_img ha haM
       rw [hbot, mem_bot] at h1
-      exact (mk_eq_one_iff haM).mp h1
+      exact (mk_eq_one_iff_mem haM).mp h1
     have hX3 : (QuotientGroup.mk ⟨x', hx'M⟩ : M ⧸ O.subgroupOf M) ^ 3 = 1 := by
       rw [← QuotientGroup.mk_pow]
       have : (⟨x', hx'M⟩ : M) ^ 3 = 1 := Subtype.ext (by simpa using hx'3)

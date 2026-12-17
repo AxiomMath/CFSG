@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec15.ThmDA10Commute
 public import CFSG.RankThree.PartTwo.Sec15.ThmDA10Subgroup
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -10,7 +12,7 @@ namespace CFSG.RankThree.PartTwo.Sec15.ThmD
 
 open Equiv Equiv.Perm Subgroup CFSG.GH74.Uniqueness.SU.SU13.TA.L10
 
-theorem toP_support_card_three : ∀ i j k : Fin 3, (toP i j k).support.card = 3 →
+theorem toP_support_card_three : ∀ i j k : Fin 3, (toP i j k).supportFinset.card = 3 →
     (toP i j k = pa ∨ toP i j k = pa⁻¹ ∨ toP i j k = pb ∨ toP i j k = pb⁻¹ ∨ toP i j k = pc ∨
       toP i j k = pc⁻¹) := by decide
 
@@ -18,7 +20,7 @@ theorem type_one_cases {x : alternatingGroup (Fin 10)} (hx : x ∈ Ebar)
     (h3 : (x : Perm (Fin 10)).IsThreeCycle) :
     x = ea ∨ x = ea⁻¹ ∨ x = eb ∨ x = eb⁻¹ ∨ x = ec ∨ x = ec⁻¹ := by
   obtain ⟨i, j, k, rfl⟩ := mem_Ebar_iff_toE.mp hx
-  have hc : (toP i j k).support.card = 3 := h3.card_support
+  have hc : (toP i j k).supportFinset.card = 3 := h3.card_supportFinset
   rcases toP_support_card_three i j k hc with h | h | h | h | h | h
   · exact Or.inl (Subtype.ext h)
   · exact Or.inr (Or.inl (Subtype.ext h))
@@ -158,17 +160,13 @@ theorem a10_fusion_core_ebar {H : Type*} [Group H] (θ : H →* alternatingGroup
   have hcop : Nat.Coprime 3 (2 ^ n) := Nat.Coprime.pow_right n (by norm_num)
   exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop h1 h2)
 
-theorem card_alternatingGroup_fin_ten : Nat.card (alternatingGroup (Fin 10)) = 1814400 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Fintype.card_fin, Nat.factorial]
-
 noncomputable def sylowPst : Sylow 3 (alternatingGroup (Fin 10)) := by
   haveI : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   refine Sylow.ofCard Pst ?_
-  rw [card_Pst, card_alternatingGroup_fin_ten]
+  rw [card_Pst, card_alt_ten]
   have : (1814400 : ℕ).factorization 3 = 4 := by
     have h : (1814400 : ℕ) = 3 ^ 4 * 22400 := by norm_num
-    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     simp
   rw [this]
@@ -200,15 +198,6 @@ theorem exists_conj_eq_Ebar {B : Subgroup (alternatingGroup (Fin 10))} (hB : Nat
   · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     exact Commute.map (hab x hx y hy) _
   · rw [Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective, hB]
-
-theorem isPGroup_zpowers_of_pow_eq_one {K : Type*} [Group K] {p k : ℕ} {x : K}
-    (h : x ^ p ^ k = 1) : IsPGroup p (Subgroup.zpowers x) := by
-  intro y
-  refine ⟨k, Subtype.ext ?_⟩
-  obtain ⟨m, hm⟩ := Subgroup.mem_zpowers_iff.mp y.2
-  have : (y : K) = x ^ m := hm.symm
-  show (y : K) ^ p ^ k = 1
-  rw [this, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h, one_zpow]
 
 theorem a10_fusion_core {H : Type*} [Group H] (θ : H →* alternatingGroup (Fin 10))
     (A : Subgroup H) (hAcard : Nat.card A = 27) (hAab : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a)
@@ -284,7 +273,7 @@ theorem a10_fusion_core {H : Type*} [Group H] (θ : H →* alternatingGroup (Fin
     have hn' : θ p ^ 2 ^ n = 1 := by
       have := congrArg Subtype.val hn
       simpa using this
-    refine isPGroup_zpowers_of_pow_eq_one (k := n) ?_
+    refine isPGroup_zpowers_of_pow_pow_eq_one (k := n) ?_
     simp only [MonoidHom.comp_apply]
     rw [← map_pow, hn', map_one]
 

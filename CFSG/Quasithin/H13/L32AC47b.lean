@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32AC47a
 public import CFSG.Quasithin.Background.A3Structure316
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -34,15 +36,6 @@ theorem eq_alt5_of_normal_perfect {A : Subgroup (Equiv.Perm (Fin 5))} (hn : A.No
     simpa using this
   · exact le_antisymm hle (Subgroup.subgroupOf_eq_top.mp h)
 
-theorem eq_one_of_odd_of_isPGroup_two {X : Type*} [Group X] {P : Subgroup X}
-    (hP : IsPGroup 2 P) {x : X} (hx : x ∈ P) (hodd : Odd (orderOf x)) : x = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨x, hx⟩
-  have hk' : x ^ 2 ^ k = 1 := congrArg Subtype.val hk
-  have hd : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  have h1 : orderOf x = 1 :=
-    Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hodd)) hd
-  exact orderOf_eq_one_iff.mp h1
-
 end Generic
 
 section Ambient
@@ -55,7 +48,7 @@ theorem oTwoUpper_le_oPrimeResidualOf_three {X H : Subgroup G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set N := oTwoUpper X with hN
   have hn : ((pCoreOf 2 N).subgroupOf N).Normal := by
-    rw [subgroupOf_pCoreOf_eq_pCore]
+    rw [subgroupOf_pCoreOf_eq]
     exact CFSG.pCore_normal
   refine (Subgroup.closure_le _).2 fun x hx => ?_
   have hxN : x ∈ N := Subgroup.subset_closure hx
@@ -65,7 +58,7 @@ theorem oTwoUpper_le_oPrimeResidualOf_three {X H : Subgroup G}
     simpa using h
   have hodd3 : Odd (orderOf (x ^ 3)) := Odd.of_dvd_nat hx.2 (orderOf_pow_dvd 3)
   have h1 : x ^ 3 = 1 :=
-    eq_one_of_odd_of_isPGroup_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 N) hx3 hodd3
+    eq_one_of_odd_of_mem (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 N) hx3 hodd3
   refine Subgroup.subset_closure ⟨hXH hxN, ?_⟩
   rcases (Nat.dvd_prime Nat.prime_three).1 (orderOf_dvd_of_pow_eq_one h1) with h | h
   · exact ⟨0, by rw [h, pow_zero]⟩

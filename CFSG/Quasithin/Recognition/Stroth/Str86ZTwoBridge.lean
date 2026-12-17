@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.Stroth.Str86ZTwoMain
 public import CFSG.Quasithin.Recognition.Stroth.Str86XOneUpper
 public import CFSG.RankThree.GF2n.Tim81.Sec2.OrthModelAbstract
+import CFSG.Shared.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -51,7 +52,7 @@ theorem chiefModBot_commutator_eq {H U W : Subgroup G} {m : ℕ}
     ((l2ChiefSectionRep hstep hUH hE e) (e (QuotientGroup.mk h)) - 1)
       (Additive.ofMul (chiefModBotMulEquiv W w))
   rw [LinearMap.sub_apply, one_apply_eq_self, l2ChiefSectionRep_apply_mk, hcw,
-    sub_eq_add_neg, CFSG.QuasithinUnique.Setup.SL2Modules.neg_eq_self_of_charTwo (ZMod 2), add_comm]
+    sub_eq_add_neg, InvolMat.neg_eq_self (ZMod 2), add_comm]
 
 theorem commutator_z2_s_le_u3Y
     {L1 L2 S : Subgroup G} (hF : F112Hyp L1 L2 S)

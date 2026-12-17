@@ -14,6 +14,9 @@ import CFSG.FeitThompson.Representations.FixedPointFreeComplementOrderBounds
 import CFSG.FeitThompson.OddOrder.GeometricSumCongruences
 import CFSG.FeitThompson.OddOrder.FinalAlternativeFullNormQuotient
 import CFSG.FeitThompson.OddOrder.MobiusNormIteration
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.FeitThompson.Representations.TypeISupportingGroupConfiguration
+import CFSG.Shared.FeitThompson.Local.PCoreLinearAlternativePConfiguration
 
 namespace CFSG.FeitThompson
 
@@ -57,24 +60,6 @@ theorem forall_conjSubgroup_le_of_forall_conj_mem {U K : Subgroup G}
   have hx' : u * x * u⁻¹ ∈ K := _root_.CFSG.FeitThompson.mem_conjSubgroup'.1 hx
   have h2 := hinv u⁻¹ (U.inv_mem hu) _ hx'
   rwa [show u⁻¹ * (u * x * u⁻¹) * u⁻¹⁻¹ = x by group] at h2
-
-theorem natCard_dvd_natCard_sub_one_of_free [Finite G] {A B : Subgroup G}
-    (hnorm : B ≤ normalizer (A : Set G)) (hfree : IsFixedPointFreeOn A B) :
-    Nat.card ↥B ∣ Nat.card ↥A - 1 :=
-  card_dvd_card_sub_one_of_fixedPointFree (φ := conjOnNormalized A hnorm)
-    fun b hb => CFSG.FeitThompson.Proofs.fixedPointFree_conjOnNormalized hnorm hfree b.2
-      fun h => hb (Subtype.ext h)
-
-theorem isFixedPointFreeOn_of_centralizer_eq_bot {A B : Subgroup G}
-    (h : ∀ b ∈ B, b ≠ 1 → A ⊓ centralizer ({b} : Set G) = ⊥) : IsFixedPointFreeOn A B := by
-  intro b hb hb1
-  rw [centralizerIn_eq, CFSG.FeitThompson.Proofs.centralizer_zpowers_eq]
-  exact h b hb hb1
-
-theorem natCard_mul_relIndex [Finite G] {A B : Subgroup G} (hAB : A ≤ B) :
-    Nat.card ↥A * A.relIndex B = Nat.card ↥B := by
-  rw [Subgroup.relIndex, ← Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAB).toEquiv]
-  exact Subgroup.card_mul_index _
 
 open Finset in
 theorem cast_geomSum_mul_sub_one {p q : ℕ} (hp : 1 ≤ p) :
@@ -151,7 +136,7 @@ theorem FNI_paired_supporting_inner_full_norm_order
     hsetup.isInternalSemidirectProduct.right_le.trans
       hsetup.isInternalSemidirectProduct.le_normalizer
   have hEfree : IsFixedPointFreeOn H (W₁ ⊔ CFSG.FeitThompson.conjSubgroup W₂ y) :=
-    isFixedPointFreeOn_of_centralizer_eq_bot hsetup.centralizer_eq_bot
+    isFixedPointFreeOn_of_inf_centralizer_singleton_eq_bot hsetup.centralizer_eq_bot
   have hEcard : Nat.card ↥(W₁ ⊔ CFSG.FeitThompson.conjSubgroup W₂ y : Subgroup G) = p * q := by
     rw [← relIndex_eq_natCard_of_isInternalSemidirectProduct
       hsetup.isInternalSemidirectProduct]

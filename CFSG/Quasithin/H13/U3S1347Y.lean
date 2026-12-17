@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.U3S1347W
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_2
 
 public section
 
@@ -233,7 +235,7 @@ theorem exists_abelian_of_small {W : Type*} [CommGroup W] [Finite W] (hW2 : ∀ 
     have hP'c : IsCyclic ↥P' := isCyclic_of_prime_card hP'card
     set ρ := MulAut.conjNormal (H := P') with hρ
     have hρk : ρ ⟨k, hk⟩ = 1 := by
-      have hcom := F6.mulAut_comm_of_isCyclic (ρ ⟨t, ht⟩) (ρ ⟨k, hk⟩)
+      have hcom := mulAut_comm_of_isCyclic (ρ ⟨t, ht⟩) (ρ ⟨k, hk⟩)
       have h1 : ρ ⟨t, ht⟩ * ρ ⟨k, hk⟩ * (ρ ⟨t, ht⟩)⁻¹ = (ρ ⟨k, hk⟩)⁻¹ := by
         rw [← map_inv, ← map_mul, ← map_mul, ← map_inv]
         congr 1

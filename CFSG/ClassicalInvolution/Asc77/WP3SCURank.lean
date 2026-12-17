@@ -88,7 +88,7 @@ theorem rank_eq_four_of_central_pair_su (hK : Nat.card K = (p ^ f) ^ 2) (hp : p 
     · simp at hq
     · exact hf
   have hU : UnitaryFieldData p f K := ⟨Fact.out, hf, by rw [hK, ← pow_mul, mul_comm]⟩
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp
   have h2F : (2 : CFSG.LieType.Steinberg.fixedSubfield K p f) ≠ 0 :=
     CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card _ (odd_natCard_fixedSubfield hK hp)
   obtain ⟨i₁, hi₁⟩ := h₁

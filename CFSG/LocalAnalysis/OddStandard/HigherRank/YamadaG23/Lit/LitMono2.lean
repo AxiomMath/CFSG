@@ -53,7 +53,7 @@ private theorem lit_step_A (h : LitBar A φ) {M : Subgroup G} (hM : LitMinNormal
         have h16 : 16 ∣ Nat.card M := by
           rw [← h.card]; exact Subgroup.card_dvd_of_le hAM
         have hoddM : Odd (Nat.card M) :=
-          (lit_odd_card_oddCore G).of_dvd_nat (Subgroup.card_dvd_of_le hMle)
+          (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore G).of_dvd_nat (Subgroup.card_dvd_of_le hMle)
         have hevenM : Even (Nat.card M) :=
           even_iff_two_dvd.mpr ((by norm_num : 2 ∣ 16).trans h16)
         exact (Nat.not_even_iff_odd.mpr hoddM) hevenM

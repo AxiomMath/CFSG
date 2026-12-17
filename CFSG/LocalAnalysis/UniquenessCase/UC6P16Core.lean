@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.MaximalPairGeometry
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Dict
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -33,29 +36,10 @@ private theorem p16Prod_ge {H K : Subgroup G} (hc : ∀ x ∈ H, ∀ y ∈ K, x 
     (fun k hk => ⟨1, H.one_mem, k, hk, (one_mul k).symm⟩)
 
 omit [Finite G] in
-private theorem p16_sup_decomp {H K : Subgroup G} (hc : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) {u : G}
-    (hu : u ∈ H ⊔ K) : ∃ h ∈ H, ∃ k ∈ K, u = h * k :=
-  p16Prod_ge hc hu
-
-omit [Finite G] in
-private theorem p16_sup_comm {H K : Subgroup G} (hH : ∀ x ∈ H, ∀ y ∈ H, x * y = y * x)
-    (hK : ∀ x ∈ K, ∀ y ∈ K, x * y = y * x) (hc : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x)
-    {u v : G} (hu : u ∈ H ⊔ K) (hv : v ∈ H ⊔ K) : u * v = v * u := by
-  obtain ⟨h1, hh1, k1, hk1, rfl⟩ := p16_sup_decomp hc hu
-  obtain ⟨h2, hh2, k2, hk2, rfl⟩ := p16_sup_decomp hc hv
-  calc h1 * k1 * (h2 * k2) = h1 * (k1 * h2) * k2 := by simp only [mul_assoc]
-    _ = h1 * (h2 * k1) * k2 := by rw [hc h2 hh2 k1 hk1]
-    _ = h1 * h2 * (k1 * k2) := by simp only [mul_assoc]
-    _ = h2 * h1 * (k2 * k1) := by rw [hH h1 hh1 h2 hh2, hK k1 hk1 k2 hk2]
-    _ = h2 * (h1 * k2) * k1 := by simp only [mul_assoc]
-    _ = h2 * (k2 * h1) * k1 := by rw [hc h1 hh1 k2 hk2]
-    _ = h2 * k2 * (h1 * k1) := by simp only [mul_assoc]
-
-omit [Finite G] in
 private theorem p16_sup_pow {r : ℕ} {H K : Subgroup G} (hc : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x)
     (hH : ∀ x ∈ H, x ^ r = 1) (hK : ∀ x ∈ K, x ^ r = 1) {u : G} (hu : u ∈ H ⊔ K) :
     u ^ r = 1 := by
-  obtain ⟨h, hh, k, hk, rfl⟩ := p16_sup_decomp hc hu
+  obtain ⟨h, hh, k, hk, rfl⟩ := exists_mul_of_mem_sup_of_comm hc hu
   rw [(show Commute h k from hc h hh k hk).mul_pow, hH h hh, hK k hk, one_mul]
 
 omit [Finite G] in
@@ -63,7 +47,7 @@ private theorem p16_sup_isElemAbelian {r : ℕ} {H K : Subgroup G}
     (hH : ∀ x ∈ H, ∀ y ∈ H, x * y = y * x) (hK : ∀ x ∈ K, ∀ y ∈ K, x * y = y * x)
     (hc : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) (hHe : ∀ x ∈ H, x ^ r = 1)
     (hKe : ∀ x ∈ K, x ^ r = 1) : IsElemAbelian r (H ⊔ K) :=
-  ⟨IsMulCommutative.of_comm fun a b => Subtype.ext (p16_sup_comm hH hK hc a.2 b.2),
+  ⟨IsMulCommutative.of_comm fun a b => Subtype.ext (BrauerLinearThree.TenFourGroup.commute_of_mem_sup hH hK hc a.2 b.2),
     fun _ hx => p16_sup_pow hc hHe hKe hx⟩
 
 omit [Finite G] in
@@ -79,7 +63,7 @@ private theorem p16_card_le {r : ℕ} (hr : r.Prime) {R B : Subgroup G}
     apply Subtype.ext
     simpa using hB.2 g.1 g.2
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hpB
-  have hnle : n ≤ Open.pRank r R := le_pRank_of_elemAbelian hr hBR hB hn
+  have hnle : n ≤ Open.pRank r R := GLTheoremA.S11.y10xE_le_pRank hr hBR hB hn
   rw [hn]
   exact Nat.pow_le_pow_right hr.pos (hnle.trans hrank)
 
@@ -209,7 +193,7 @@ theorem p16_core {r : ℕ} (hr : r.Prime) {R E Z : Subgroup G} (hR : IsPGroup r 
     (hER y hy x (hZR hx)).symm
   have hEexp : ∀ x ∈ E, x ^ r = 1 := fun x hx => hEel.2 x hx
   have hAcomm : ∀ u ∈ Z ⊔ E, ∀ v ∈ Z ⊔ E, u * v = v * u :=
-    fun u hu v hv => p16_sup_comm hZcomm hEcomm hZE_c hu hv
+    fun u hu v hv => BrauerLinearThree.TenFourGroup.commute_of_mem_sup hZcomm hEcomm hZE_c hu hv
   have hAexp : ∀ u ∈ Z ⊔ E, u ^ r = 1 :=
     fun u hu => p16_sup_pow hZE_c hZexp hEexp hu
   have hZEbot : Z ⊓ E = ⊥ := by
@@ -244,7 +228,7 @@ theorem p16_core {r : ℕ} (hr : r.Prime) {R E Z : Subgroup G} (hR : IsPGroup r 
       rfl
     have hsurj : Function.Surjective f := by
       rintro ⟨a, ha⟩
-      obtain ⟨h, hh, k, hk, rfl⟩ := p16_sup_decomp hZE_c ha
+      obtain ⟨h, hh, k, hk, rfl⟩ := exists_mul_of_mem_sup_of_comm hZE_c ha
       exact ⟨(⟨h, hh⟩, ⟨k, hk⟩), rfl⟩
     rw [← Nat.card_eq_of_bijective f ⟨hinj, hsurj⟩, Nat.card_prod, hZcard, hEcard]
     ring
@@ -287,8 +271,8 @@ theorem p16_core {r : ℕ} (hr : r.Prime) {R E Z : Subgroup G} (hR : IsPGroup r 
   have hXeqR : X = R := by
     by_contra hne
     have hlt : X < R := lt_of_le_of_ne hXle hne
-    obtain ⟨-, y, hy, hyX⟩ := IsConcreteLE.lt_iff_le_and_exists.1
-      (CFSG.RankThreeCoreUniqueness.Helpers.pGroup_proper_subgroup_lt_internal_normalizer
+    obtain ⟨-, y, hy, hyX⟩ := lt_iff_le_and_exists_mem_notMem.1
+      (pgroup_normalizer_strict_growth
         r hr R X hR hlt)
     have hyR : y ∈ R := (Subgroup.mem_inf.1 hy).1
     have hyN : y ∈ Subgroup.normalizer (X : Set G) := (Subgroup.mem_inf.1 hy).2
@@ -299,7 +283,7 @@ theorem p16_core {r : ℕ} (hr : r.Prime) {R E Z : Subgroup G} (hR : IsPGroup r 
       refine hstep2 _ ((hyN' a).1 ((hXmem a).2 ⟨hAR ha, fun c hc => hAcomm c hc a ha⟩)) ?_
       rw [conj_pow, hAexp a ha, mul_one, mul_inv_cancel]
     have hyz0A : y * z0 * y⁻¹ ∈ Z ⊔ E := hyA z0 (Subgroup.mem_sup_left hz0Z)
-    obtain ⟨h0, hh0, e1, he1, hdec⟩ := p16_sup_decomp hZE_c hyz0A
+    obtain ⟨h0, hh0, e1, he1, hdec⟩ := exists_mul_of_mem_sup_of_comm hZE_c hyz0A
     obtain ⟨a, rfl⟩ := hZpow h0 hh0
     obtain ⟨k, hk⟩ := isPGroup_iff_pow_pow_eq_one.1 hR ⟨y, hyR⟩
     have hyk : y ^ (r ^ k) = 1 := by
@@ -359,7 +343,7 @@ theorem p16_core {r : ℕ} (hr : r.Prime) {R E Z : Subgroup G} (hR : IsPGroup r 
         (Subgroup.mem_sup_right (Subgroup.mem_zpowers y))
     have hyX' : y ∈ X := by
       refine (hXmem y).2 ⟨hyR, fun a ha => ?_⟩
-      obtain ⟨h, hh, k, hk, rfl⟩ := p16_sup_decomp hZE_c ha
+      obtain ⟨h, hh, k, hk, rfl⟩ := exists_mul_of_mem_sup_of_comm hZE_c ha
       calc h * k * y = h * (k * y) := mul_assoc _ _ _
         _ = h * (y * k) := by rw [hER k hk y hyR]
         _ = h * y * k := (mul_assoc _ _ _).symm

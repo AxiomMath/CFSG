@@ -52,7 +52,7 @@ theorem exists_normalizer_moving [Finite G] {t : G} {S₁ : Subgroup G} (hle : S
       exact this
     exact absurd this (not_le_of_gt hS₁lt)
   have h1 := hnc _ hlt
-  obtain ⟨n, hnN, hnS⟩ := IsConcreteLE.exists_of_lt h1
+  obtain ⟨n, hnN, hnS⟩ := exists_mem_notMem_of_lt h1
   have hnS₁ : (n : G) ∉ S₁ := fun h => hnS (by rw [Subgroup.mem_subgroupOf]; exact h)
   have hnorm : (n : G) ∈ normalizer (S₁ : Set G) :=
     mem_normalizer_of_subgroupOf hS₁S n.2 hnN

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtKFRank1Heis
 public import CFSG.RankThree.PartTwo.Sec4.Item47Diag
 public import CFSG.LieType.Chevalley.RootPairCommonField
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdNineLin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -83,7 +84,7 @@ theorem outThreeBound_psu3 (h : UnitaryFieldData p f K) (hq : 2 < p ^ f) (h3 : �
   have : IsCyclic (K ≃+* K) := CFSG.LieType.Chevalley.ringAut_isCyclic
   exact outThreeBound_of_pinned_cube (stdPinnedPSU3 h) (stdPinnedPSU3_stable hq).normal
     (fun τ hτ3 hτD => isField_psu3_of_pow_three_eq_one hq hτ3 hτD)
-    (isCyclic_range_of_cyclic _) (psu3_inndiag_cube h3)
+    (isCyclic_range _) (psu3_inndiag_cube h3)
 
 theorem outThreeOrElemNine_of_statedPSU3 {S : Type} [Group S] [Finite K] (hp : p.Prime)
     (hf : 1 ≤ f) (hq : 2 < p ^ f) (hK : Nat.card K = (p ^ f) ^ 2)

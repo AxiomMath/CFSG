@@ -392,3 +392,293 @@ theorem inducesInner_iff {π : Bool} (hπ : π = false → UnitaryFieldData p f 
 end Centralizers
 
 end CFSG.RankThree.PartTwo.Sec4
+
+end
+
+namespace CFSG.Quasithin.A318P
+open CFSG.RankThree.PartTwo.Sec4
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem diagTau_ne_scalar {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) (s : Kˣ) :
+    diagTau hτ ≠ GeneralLinearGroup.scalar (Fin 3) s := by
+  intro h
+  have h00 := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 0 0) h
+  have h22 := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 2 2) h
+  simp [coe_diagTau, GeneralLinearGroup.coe_scalar, Matrix.scalar_apply] at h00 h22
+  exact hτ1 (h00.trans h22.symm)
+
+end CFSG.Quasithin.A318P
+
+namespace CFSG.RankThree.PartTwo.Sec4
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem coe_cycThree_inv : ((cycThree⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
+    !![0, 1, 0; 0, 0, 1; 1, 0, 0] :=
+  rfl
+
+end CFSG.RankThree.PartTwo.Sec4
+
+namespace CFSG.RankThree.PartTwo.Sec17.Proof17Res7
+open Matrix
+open CFSG.RankThree.PartTwo.Sec4
+variable {K : Type} [Field K] {τ : K} (hτ : τ ^ 3 = 1)
+
+public theorem coe_diagTau_inv :
+    (((diagTau hτ)⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
+      !![τ ^ 2, 0, 0; 0, τ, 0; 0, 0, 1] :=
+  rfl
+
+end CFSG.RankThree.PartTwo.Sec17.Proof17Res7
+
+namespace CFSG.RankThree.PartTwo.Sec13.RonanItem137PGL
+open CFSG
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem cycThree_cube : (Sec4.cycThree : GL (Fin 3) K) ^ 3 = 1 := by
+  apply Units.ext
+  rw [Units.val_pow_eq_pow_val, Sec4.coe_cycThree, Units.val_one]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [pow_succ, Matrix.mul_apply, Fin.sum_univ_three]
+
+end CFSG.RankThree.PartTwo.Sec13.RonanItem137PGL
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott
+open Matrix
+open CFSG.RankThree.PartTwo.Sec4
+variable {K : Type} [Field K]
+
+public theorem diagTau_conj_cycThree {τ : K} (hτ : τ ^ 3 = 1) (hτ0 : τ ≠ 0) :
+    diagTau hτ * cycThree * (diagTau hτ)⁻¹ =
+      GeneralLinearGroup.scalar (Fin 3) (Units.mk0 τ hτ0) * cycThree := by
+  have h4 : τ ^ 2 * τ ^ 2 = τ := by
+    calc τ ^ 2 * τ ^ 2 = τ ^ 3 * τ := by ring
+      _ = τ := by rw [hτ, one_mul]
+  apply Units.ext
+  have hinv : (((diagTau hτ)⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
+      !![τ ^ 2, 0, 0; 0, τ, 0; 0, 0, 1] := rfl
+  rw [Units.val_mul, Units.val_mul, Units.val_mul, hinv, coe_diagTau, coe_cycThree,
+    GeneralLinearGroup.coe_scalar, Matrix.scalar_apply]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [h4]
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott
+
+namespace CFSG.RankThree.PartTwo.Sec17.Proof17Res7
+open Matrix
+open CFSG.RankThree.PartTwo.Sec4
+variable {K : Type} [Field K]
+
+public theorem det_coe_cycThree : ((cycThree : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).det = 1 := by
+  rw [coe_cycThree, det_fin_three]
+  simp
+
+end CFSG.RankThree.PartTwo.Sec17.Proof17Res7
+
+namespace CFSG.LocalAnalysis.GLTheoremA.FR.Res
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec4 (PiField glPi slPi ModThree)
+open scoped commutatorElement
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.T158G.t158g_modThree {π : Bool} {f : ℕ} (h : cond π (Even f) (Odd f)) : ModThree π (2 ^ f) := by
+  cases π
+  · obtain ⟨m, rfl⟩ := h
+    simp only [ModThree, Bool.cond_false]
+    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
+    norm_num
+  · obtain ⟨m, rfl⟩ := h
+    simp only [ModThree, Bool.cond_true]
+    rw [← two_mul, pow_mul, Nat.pow_mod]
+    norm_num
+
+end CFSG.LocalAnalysis.GLTheoremA.FR.Res
+
+namespace CFSG.RankThree.PartTwo.Sec12.Item125DiagSU
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec4
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem eq_diagonal_of_commute_diagTau {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)
+    {M : Matrix (Fin 3) (Fin 3) K}
+    (hM : M * ((diagTau hτ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
+      ((diagTau hτ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) * M) :
+    M = diagonal fun i => M i i := by
+  have hτ0 : τ ≠ 0 := by
+    rintro rfl
+    simp at hτ
+  have hτ2 : τ ^ 2 ≠ 1 := by
+    intro h
+    apply hτ1
+    calc τ = τ ^ 3 / τ ^ 2 := by field_simp
+      _ = 1 := by rw [hτ, h, div_one]
+  have hττ2 : τ ≠ τ ^ 2 := by
+    intro h
+    apply hτ1
+    have : τ * τ = τ * 1 := by rw [← sq, ← h, mul_one]
+    exact mul_left_cancel₀ hτ0 this
+  rw [coe_diagTau] at hM
+  have ent : ∀ i j, (M * !![τ, 0, 0; 0, τ ^ 2, 0; 0, 0, 1]) i j =
+      (!![τ, 0, 0; 0, τ ^ 2, 0; 0, 0, 1] * M) i j := fun i j => by rw [hM]
+  have aux : ∀ {x a b : K}, a ≠ b → x * a = b * x → x = 0 := fun {x a b} hab h => by
+    have h' : x * (a - b) = 0 := by rw [mul_sub, h, mul_comm, sub_self]
+    exact (mul_eq_zero.mp h').resolve_right (sub_ne_zero.mpr hab)
+  have e01 := ent 0 1
+  have e02 := ent 0 2
+  have e10 := ent 1 0
+  have e12 := ent 1 2
+  have e20 := ent 2 0
+  have e21 := ent 2 1
+  simp only [Matrix.mul_apply, Fin.sum_univ_three] at e01 e02 e10 e12 e20 e21
+  simp at e01 e02 e10 e12 e20 e21
+  have m01 : M 0 1 = 0 := aux (Ne.symm hττ2) e01
+  have m02 : M 0 2 = 0 := aux (Ne.symm hτ1) (by rw [mul_one]; exact e02)
+  have m10 : M 1 0 = 0 := aux hττ2 e10
+  have m12 : M 1 2 = 0 := aux (Ne.symm hτ2) (by rw [mul_one]; exact e12)
+  have m20 : M 2 0 = 0 := aux hτ1 (by rw [one_mul]; exact e20)
+  have m21 : M 2 1 = 0 := aux hτ2 (by rw [one_mul]; exact e21)
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [m01, m02, m10, m12, m20, m21]
+
+end CFSG.RankThree.PartTwo.Sec12.Item125DiagSU
+
+namespace CFSG.RankThree.PartTwo.Sec15.Sylow155R3
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec4
+open CFSG.Open (StatedScalars)
+variable {K : Type} [Field K]
+
+public theorem diagTau_notMem_statedScalars' {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) :
+    diagTau hτ ∉ StatedScalars (Fin 3) K := by
+  rintro ⟨t, ht⟩
+  have h00 := congrArg (fun M : GL (Fin 3) K => (M : Matrix (Fin 3) (Fin 3) K) 0 0) ht
+  have h22 := congrArg (fun M : GL (Fin 3) K => (M : Matrix (Fin 3) (Fin 3) K) 2 2) ht
+  simp only [coe_diagTau, Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply,
+    Matrix.diagonal_apply_eq] at h00 h22
+  simp only [Matrix.of_apply, Matrix.cons_val', Matrix.cons_val_zero, Matrix.cons_val_two,
+    Matrix.tail_cons, Matrix.head_cons, Matrix.empty_val', Matrix.cons_val_fin_one] at h00 h22
+  exact hτ1 (h00.symm.trans h22)
+
+end CFSG.RankThree.PartTwo.Sec15.Sylow155R3
+
+namespace CFSG.RankThree.PartTwo.Sec4.Ronan148L
+variable {m : ℕ}
+
+end CFSG.RankThree.PartTwo.Sec4.Ronan148L
+
+namespace CFSG.RankThree.PartTwo.Sec14.L3PGL
+open Matrix
+open CFSG.RankThree.PartTwo.Sec4
+open Matrix (ProjGenLinGroup GeneralLinearGroup)
+variable {K : Type} [Field K] {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)
+
+include hτ1 in
+public theorem mk_d_ne_one : ProjGenLinGroup.mk (diagTau hτ) ≠ 1 := by
+  intro h
+  rw [ProjGenLinGroup.mk_eq_one, GeneralLinearGroup.center_eq_range_scalar] at h
+  obtain ⟨u, hu⟩ := h
+  have e0 := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 0 0) hu
+  have e2 := congrArg (fun g : GL (Fin 3) K => (g : Matrix (Fin 3) (Fin 3) K) 2 2) hu
+  simp only [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, coe_diagTau] at e0 e2
+  simp at e0 e2
+  rw [e2, Units.val_one] at e0
+  exact hτ1 e0.symm
+
+end CFSG.RankThree.PartTwo.Sec14.L3PGL
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614K292CA
+open Subgroup
+open CFSG.RankThree.PartTwo.Sec4
+variable {X : Type} [Group X] {L : Subgroup X} {π : Bool} {p : ℕ} {f : ℕ} {K : Type} [Field K] {ν : ↥(slPi π 3 (p ^ f) K) →* ↥L}
+
+public theorem comp_injective (hν : Function.Injective ν) : Function.Injective (L.subtype.comp ν) :=
+  L.subtype_injective.comp hν
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614K292CA
+
+namespace CFSG.RankThree.PartTwo.Sec21.Hering2125
+
+public theorem modThree_of_even {n : ℕ} (hev : Even n) : Sec4.ModThree true (2 ^ n) := by
+  obtain ⟨k, rfl⟩ := hev
+  show 2 ^ (k + k) % 3 = 1
+  rw [← two_mul, pow_mul, Nat.pow_mod]
+  norm_num
+
+end CFSG.RankThree.PartTwo.Sec21.Hering2125
+
+namespace CFSG.RankThree.PartTwo.Sec4.RonanK432.L3Outer
+
+public theorem _root_.CFSG.HardMathSupport.Solomon.Coordinator.l3b_exists_piField_true {K : Type} [Field K] [Finite K] (hK : Nat.card K % 3 = 1) :
+    ∃ p f : ℕ, PiField true p f K ∧ ModThree true (p ^ f) := by
+  classical
+  have : Fintype K := Fintype.ofFinite K
+  obtain ⟨n, hp, hcard⟩ := FiniteField.card K (ringChar K)
+  have hcard' : Nat.card K = ringChar K ^ (n : ℕ) := by
+    rw [Nat.card_eq_fintype_card, hcard]
+  refine ⟨ringChar K, n, ⟨hp, n.pos, by simpa [piCard] using hcard'⟩, ?_⟩
+  change ringChar K ^ (n : ℕ) % 3 = 1
+  rw [← hcard']
+  exact hK
+
+end CFSG.RankThree.PartTwo.Sec4.RonanK432.L3Outer
+
+namespace CFSG.RankThree.PartTwo.Sec16.ProofKSL3Two
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec4
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem cyc_mul_diagonal_mul_inv (a b c : K) :
+    ((cycThree : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) * diagonal ![a, b, c] *
+      ((cycThree⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = diagonal ![c, a, b] := by
+  rw [coe_cycThree, coe_cycThree_inv]
+  ext i j
+  fin_cases i <;> fin_cases j <;>
+    simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.vecMul_diagonal]
+
+end CFSG.RankThree.PartTwo.Sec16.ProofKSL3Two
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator
+open CFSG.RankThree.PartTwo.Sec4
+
+public theorem exists_piField_true (K : Type) [Field K] [Finite K] : ∃ p f : ℕ, PiField true p f K := by
+  have := Fintype.ofFinite K
+  obtain ⟨p, hp⟩ : ∃ p, CharP K p := CharP.exists K
+  have hpp : p.Prime := CharP.char_is_prime K p
+  have : Fact p.Prime := ⟨hpp⟩
+  obtain ⟨n, -, hn⟩ := FiniteField.card K p
+  rw [← Nat.card_eq_fintype_card] at hn
+  exact ⟨p, n, hpp, n.pos, by rw [hn]; rfl⟩
+
+end CFSG.HardMathSupport.Solomon.Coordinator
+
+namespace CFSG.RankThree.PartTwo.Sec16.Proof163XInv
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec4
+variable {K : Type} [Field K] {π : Bool} {f : ℕ}
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec8.LangTwisted3Proof.charP_two_of_piField (hK : PiField π 2 f K) : CharP K 2 := by
+  have := hK.finite
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  let _ := Fintype.ofFinite K
+  have hc := hK.card
+  rw [Nat.card_eq_fintype_card] at hc
+  cases π
+  · exact charP_of_card_eq_prime_pow (f := 2 * f) (by
+      rw [hc]
+      change (2 ^ f) ^ 2 = 2 ^ (2 * f)
+      rw [← pow_mul, mul_comm])
+  · exact charP_of_card_eq_prime_pow (f := f) hc
+
+end CFSG.RankThree.PartTwo.Sec16.Proof163XInv

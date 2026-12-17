@@ -19,6 +19,8 @@ import CFSG.FeitThompson.Local.InvariantHallPiSubgroupExtension
 import CFSG.FeitThompson.OddOrder.SigmaHallSubgroupNormalizer
 import CFSG.FeitThompson.OddOrder.PConfigCoprimeFrobeniusAction
 import CFSG.FeitThompson.Definitions.AlphaCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 namespace CFSG.FeitThompson.Proofs
 

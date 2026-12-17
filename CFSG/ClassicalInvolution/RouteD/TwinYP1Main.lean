@@ -54,6 +54,8 @@ public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate3951
 public import Certificates.Certificate3952
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -122,7 +124,7 @@ theorem exists_frameMembers [IsSimpleGroup G] {K T : Subgroup G} {z : G} {tY : S
     ∃ (J J' : Subgroup G) (t : G), J ∈ centralizingMembers (𝒞 K) {z} ∧ J ≠ K ∧ J ≠ T ∧
       IsClassicalMember p f J t ∧ t ≠ z ∧ IsClassicalMember p f J' t ∧ Commutes J J' ∧
       J' ∈ centralizingMembers (𝒞 K) {e.u} := by
-  have hcen : Subgroup.center G = ⊥ := CoreAssembly.center_eq_bot hnab
+  have hcen : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnab
   obtain ⟨hG2, hD4, hnA1⟩ := hrow.tag_facts
   have rf := LocalShapeT.twinRowFacts hshape S.odd S.five hG2 hD4 hnA1
   obtain ⟨d⟩ := LocalShapeT.nonempty_dictT2 hD4 rf.fsc S.inClass
@@ -157,8 +159,8 @@ theorem twinElt_u_not_central {G : Type} [Group G] [Finite G] [IsSimpleGroup G] 
     {z : G} (hnab : ∃ x y : G, x * y ≠ y * x) (S : RouteDSetup p f K z) (e : TwinElt K T z)
     (hKT : Commutes K T) : e.u ≠ 1 ∧ ¬ ({e.u} : Set G) ⊆ Subgroup.center G := by
   have hu1 : e.u ≠ 1 := e.u_ne_one S.cls (S.exact K (CoreAssembly.mem_conjClass_self K))
-    (odd_natCard_galoisField S.odd S.five) hKT
-  exact ⟨hu1, singleton_not_subset_center hnab hu1⟩
+    (odd_card_galoisField S.odd S.five) hKT
+  exact ⟨hu1, not_subset_center_of_ne_one hnab hu1⟩
 
 theorem exists_orthLie_twin (hΩall : HypOmegaModAll p f) (hAall : AEmptyAll p f)
     (hP4 : Ih8G2D4 p f) (hTrans : TwinYTransitive p f) {G : Type} [Group G] [Finite G]
@@ -209,7 +211,7 @@ theorem twinYP1_of_single (hΩall : HypOmegaModAll p f) (hAall : AEmptyAll p f)
     (hP4 : Ih8G2D4 p f) (hH : TwinFrameHyp51 p f) (hGenT : TwinYGenT p f)
     (hS : TwinYSingle p f) : TwinYP1 p f := by
   intro G _ _ _ hnab K z S tY nY hrow hshape T hT clsT e
-  have hcen : Subgroup.center G = ⊥ := CoreAssembly.center_eq_bot hnab
+  have hcen : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnab
   have hΩ : HypOmegaMod p f (𝒞 K) := hΩall G hnab S.odd S.five K z S.cls S.below
   have hA : ∀ M ∈ 𝒞 K, AEmpty (𝒞 K) M := hAall G hnab S.odd S.five K z S.cls S.below
   have h7 : Thm7TypedBelow p f (Nat.card G) := thm7TypedBelow_of hP4 S.below

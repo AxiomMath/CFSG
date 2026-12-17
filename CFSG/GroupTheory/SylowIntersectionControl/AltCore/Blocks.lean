@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.OfQuotient
 
 public section
 
@@ -110,19 +111,10 @@ theorem omegaOneCenter_ne_bot {K : Subgroup (Perm α)} (hK : IsPGroup 2 K) (hK1 
   exact hc1 (Subtype.ext (Subtype.ext hmem))
 
 omit [Fintype α] [DecidableEq α] in
-private theorem mem_orbit_iff' {E : Subgroup (Perm α)} {x y : α} :
-    y ∈ orbit E x ↔ ∃ e ∈ E, e x = y := by
-  constructor
-  · rintro ⟨⟨e, he⟩, rfl⟩
-    exact ⟨e, he, rfl⟩
-  · rintro ⟨e, he, rfl⟩
-    exact ⟨⟨e, he⟩, rfl⟩
-
-omit [Fintype α] [DecidableEq α] in
-private theorem apply_mem_orbit {E : Subgroup (Perm α)} {e : Perm α} (he : e ∈ E) {x y : α}
+public theorem apply_mem_orbit {E : Subgroup (Perm α)} {e : Perm α} (he : e ∈ E) {x y : α}
     (hy : y ∈ orbit E x) : e y ∈ orbit E x := by
-  obtain ⟨f, hf, rfl⟩ := mem_orbit_iff'.mp hy
-  exact mem_orbit_iff'.mpr ⟨e * f, E.mul_mem he hf, rfl⟩
+  obtain ⟨f, hf, rfl⟩ := mem_orbit_subgroup_iff.mp hy
+  exact mem_orbit_subgroup_iff.mpr ⟨e * f, E.mul_mem he hf, rfl⟩
 
 @[expose] def blockKer (E : Subgroup (Perm α)) : Subgroup (Perm α) where
   carrier := {g | ∀ x, g x ∈ orbit E x}
@@ -179,11 +171,11 @@ theorem isPGroup_blockBase {E : Subgroup (Perm α)} (hE : ∀ e ∈ E, e ^ 2 = 1
   ⟨1, Subtype.ext (by simpa using blockBase_sq hE g.2)⟩
 
 omit [Fintype α] [DecidableEq α] in
-private theorem apply_mem_orbit_of_mem_normalizer {E : Subgroup (Perm α)} {n : Perm α}
+public theorem apply_mem_orbit_of_mem_normalizer {E : Subgroup (Perm α)} {n : Perm α}
     (hn : n ∈ normalizer (E : Set (Perm α))) {x y : α} (hy : y ∈ orbit E x) :
     n y ∈ orbit E (n x) := by
-  obtain ⟨e, he, rfl⟩ := mem_orbit_iff'.mp hy
-  refine mem_orbit_iff'.mpr ⟨n * e * n⁻¹, (mem_normalizer_iff.mp hn e).mp he, ?_⟩
+  obtain ⟨e, he, rfl⟩ := mem_orbit_subgroup_iff.mp hy
+  refine mem_orbit_subgroup_iff.mpr ⟨n * e * n⁻¹, (mem_normalizer_iff.mp hn e).mp he, ?_⟩
   simp [Perm.mul_apply]
 
 omit [Fintype α] [DecidableEq α] in
@@ -225,20 +217,13 @@ theorem mem_blockBase_of_mem_blockKer {E K : Subgroup (Perm α)}
     (hEc : ∀ e ∈ E, ∀ k ∈ K, e * k = k * e) (hEab : ∀ e ∈ E, ∀ f ∈ E, e * f = f * e)
     {k : Perm α} (hk : k ∈ K) (hkb : k ∈ blockKer E) : k ∈ blockBase E := by
   intro x
-  obtain ⟨e₀, he₀, h₀⟩ := mem_orbit_iff'.mp (hkb x)
+  obtain ⟨e₀, he₀, h₀⟩ := mem_orbit_subgroup_iff.mp (hkb x)
   refine ⟨e₀, he₀, fun y hy => ?_⟩
-  obtain ⟨e, he, rfl⟩ := mem_orbit_iff'.mp hy
+  obtain ⟨e, he, rfl⟩ := mem_orbit_subgroup_iff.mp hy
   have h1 : k (e x) = e (k x) := by
     simpa using (congrArg (fun f : Perm α => f x) (hEc e he k hk)).symm
   rw [h1, ← h₀]
   simpa using congrArg (fun f : Perm α => f x) (hEab e he e₀ he₀)
-
-omit [Fintype α] [DecidableEq α] in
-theorem apply_eq_of_mem_orbit {E : Subgroup (Perm α)} (hEab : ∀ e ∈ E, ∀ f ∈ E, e * f = f * e)
-    {e : Perm α} (he : e ∈ E) {x : α} (hx : e x = x) {y : α} (hy : y ∈ orbit E x) : e y = y := by
-  obtain ⟨f, hf, rfl⟩ := mem_orbit_iff'.mp hy
-  have h := congrArg (fun g : Perm α => g x) (hEab e he f hf)
-  simpa [hx] using h
 
 omit [Fintype α] [DecidableEq α] in
 theorem card_orbit_eq_of_normalizer {E : Subgroup (Perm α)} {g : Perm α}
@@ -255,7 +240,7 @@ theorem card_orbit_eq_of_normalizer {E : Subgroup (Perm α)} {g : Perm α}
   rw [← himg]
   exact Nat.card_image_of_injective g.injective _
 
-private theorem sign_eq_one_of_sq_eq_one {g : Perm α} (hg : g ^ 2 = 1) (h4 : 4 ∣ g.support.card) :
+private theorem sign_eq_one_of_sq_eq_one {g : Perm α} (hg : g ^ 2 = 1) (h4 : 4 ∣ g.supportFinset.card) :
     sign g = 1 := by
   rw [Equiv.Perm.sign_of_pow_two_eq_one hg, Equiv.Perm.card_fixedPoints,
     Nat.sub_sub_self g.sum_cycleType_le, g.sum_cycleType]
@@ -274,7 +259,7 @@ private theorem four_dvd_ncard_of_stable {E : Subgroup (Perm α)} (n : ℕ) :
     · simp at hSn
       simp [← hSn]
     · have hOS : orbit E x ⊆ S := fun y hy => by
-        obtain ⟨e, he, rfl⟩ := mem_orbit_iff'.mp hy
+        obtain ⟨e, he, rfl⟩ := mem_orbit_subgroup_iff.mp hy
         exact hS e he x hx
       have hO4 : 4 ∣ (orbit E x).ncard := by
         rw [← Nat.card_coe_set_eq]
@@ -292,23 +277,23 @@ private theorem four_dvd_ncard_of_stable {E : Subgroup (Perm α)} (n : ℕ) :
 
 private theorem support_stable {E : Subgroup (Perm α)}
     (hEab : ∀ e ∈ E, ∀ f ∈ E, e * f = f * e) {g : Perm α} (hg : g ∈ blockBase E) :
-    ∀ e ∈ E, ∀ x ∈ (g.support : Set α), e x ∈ (g.support : Set α) := by
+    ∀ e ∈ E, ∀ x ∈ (g.supportFinset : Set α), e x ∈ (g.supportFinset : Set α) := by
   intro e he x hx
-  rw [Finset.mem_coe, Equiv.Perm.mem_support] at hx ⊢
+  rw [Finset.mem_coe, Equiv.Perm.mem_supportFinset_iff] at hx ⊢
   obtain ⟨f, hf, hgf⟩ := hg x
-  have hy : e x ∈ orbit E x := mem_orbit_iff'.mpr ⟨e, he, rfl⟩
+  have hy : e x ∈ orbit E x := mem_orbit_subgroup_iff.mpr ⟨e, he, rfl⟩
   intro hfix
   have h1 : f (e x) = e x := by rw [← hgf _ hy]; exact hfix
-  have hxo : x ∈ orbit E (e x) := mem_orbit_iff'.mpr ⟨e⁻¹, E.inv_mem he, by simp⟩
+  have hxo : x ∈ orbit E (e x) := mem_orbit_subgroup_iff.mpr ⟨e⁻¹, E.inv_mem he, by simp⟩
   have h2 : f x = x := apply_eq_of_mem_orbit hEab hf h1 hxo
   exact hx (by rw [hgf x (mem_orbit_self x)]; exact h2)
 
 private theorem card_orbit_ne_one_of_mem_support {E : Subgroup (Perm α)} {g : Perm α}
-    (hg : g ∈ blockBase E) {x : α} (hx : x ∈ g.support) : Nat.card (orbit E x) ≠ 1 := by
-  rw [Equiv.Perm.mem_support] at hx
+    (hg : g ∈ blockBase E) {x : α} (hx : x ∈ g.supportFinset) : Nat.card (orbit E x) ≠ 1 := by
+  rw [Equiv.Perm.mem_supportFinset_iff] at hx
   obtain ⟨f, hf, hgf⟩ := hg x
   intro h1
-  have hfx : f x ∈ orbit E x := mem_orbit_iff'.mpr ⟨f, hf, rfl⟩
+  have hfx : f x ∈ orbit E x := mem_orbit_subgroup_iff.mpr ⟨f, hf, rfl⟩
   obtain ⟨y, hy⟩ := Nat.card_eq_one_iff_exists.mp h1
   have e1 := hy ⟨f x, hfx⟩
   have e2 := hy ⟨x, mem_orbit_self x⟩
@@ -321,7 +306,7 @@ theorem blockBase_le_alternatingGroup {E : Subgroup (Perm α)} (hE : ∀ e ∈ E
   intro g hg
   rw [Equiv.Perm.mem_alternatingGroup]
   refine sign_eq_one_of_sq_eq_one (blockBase_sq hE hg) ?_
-  have := four_dvd_ncard_of_stable _ (g.support : Set α) rfl (support_stable hEab hg)
+  have := four_dvd_ncard_of_stable _ (g.supportFinset : Set α) rfl (support_stable hEab hg)
     fun x hx => (h4 x).resolve_left (card_orbit_ne_one_of_mem_support hg hx)
   rwa [Set.ncard_coe_finset] at this
 

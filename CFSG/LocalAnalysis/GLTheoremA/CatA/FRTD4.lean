@@ -20,6 +20,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotUniqueGen
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408Points
 public import CFSG.Quasithin.Background.G11Stmts
 public import CFSG.RankThree.PartOne.S11d.OrthSubfieldDickson
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public noncomputable section
 
@@ -70,7 +72,7 @@ theorem trialityD4_outer_fixed_equiv {ℓ f p : ℕ} (hℓ : ℓ.Prime) (hf : 1 
   obtain ⟨δc, hδcdef⟩ : ∃ δc, φ ^ (3 * f') = δc := ⟨_, rfl⟩
   have hδc : ∀ c, δc c = c ^ ℓ ^ (3 * f') := fun c => by
     rw [← hδcdef]
-    exact ringAut_pow_apply_of_frobenius hφ _ c
+    exact pow_apply_eq_pow_of_frobenius hφ _ c
   have hδcord : orderOf δc = p := by
     rw [← hδcdef, orderOf_pow_of_dvd (by omega) (by rw [hφord, hff']; exact ⟨p, by ring⟩),
       hφord, hff', show 3 * (p * f') = 3 * f' * p by ring, Nat.mul_div_cancel_left p (by omega)]
@@ -178,7 +180,7 @@ theorem subBody_td4 {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K] [Finite K]
   have hβp : MulAut.congr e f ^ p = 1 := by rw [← map_pow, hfp, map_one]
   have hβout : MulAut.congr e f ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner
       (graphFixedRootGroup TwistTag.D4 K' σ.toRingHom) :=
-    fun hin => hF f hf hord ((FQ.congr_mem_range_conj e f).1 hin)
+    fun hin => hF f hf hord ((congr_mem_range_conj_iff e f).1 hin)
   obtain ⟨f₀, k₀, hk₀F, hk₀fin, σ₀, hf0, hk₀card, hσ₀, hp3', ⟨eα⟩⟩ :=
     trialityD4_outer_fixed_equiv Nat.prime_two hn hp hp5 K' hcard' σ hσ (MulAut.congr e f) hβp hβout
   have hf1 : 1 ≤ f₀ := by

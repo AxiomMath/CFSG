@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L12R1Defs
 public import CFSG.Quasithin.Vol2.Ch12Sec6L12c
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -77,7 +78,7 @@ theorem a6LocalData_of_ctx (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Nativ
         exact Subtype.ext h'
     omega
   have hE16 : Nat.card ↥(Ebar L V v Kv) = 16 := by
-    have h1 := card_map_mul π ((Vv L V v).subgroupOf Kv)
+    have h1 := card_map_mul_card_ker_inf π ((Vv L V v).subgroupOf Kv)
     rw [hsub _ (hVO.trans (hOL.trans hLK)), card_Vv h1222 hH hv hC.coord, hkerV] at h1
     have h2 : Nat.card ↥(Ebar L V v Kv) * 2 = 32 := h1
     omega
@@ -114,9 +115,9 @@ theorem a6LocalData_of_ctx (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Nativ
         rw [e]
         exact hw
     exact hle ⟨hz.2, ⟨z, hzc, rfl⟩⟩
-  have hL := card_map_mul π ((Lv L v).subgroupOf Kv)
+  have hL := card_map_mul_card_ker_inf π ((Lv L v).subgroupOf Kv)
   rw [hsub _ hLK, card_Lv h1222 F hH hv hC.coord, hZO] at hL
-  have hO := card_map_mul π ((pCoreOf 2 (Lv L v)).subgroupOf Kv)
+  have hO := card_map_mul_card_ker_inf π ((pCoreOf 2 (Lv L v)).subgroupOf Kv)
   rw [hsub _ (hOL.trans hLK)] at hO
   have hm : 0 < Nat.card ↥(π.ker ⊓ (pCoreOf 2 (Lv L v)).subgroupOf Kv) := Nat.card_pos
   have hLO : Nat.card ↥(Lbar L v Kv) = 360 * Nat.card ↥(Pbar L v Kv) := by

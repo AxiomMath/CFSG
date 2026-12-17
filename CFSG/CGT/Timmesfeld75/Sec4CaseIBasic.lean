@@ -40,7 +40,7 @@ theorem Sec4Hyp.left_le_normalizer_sec4N (h : Sec4Hyp T T₁ a T₂) :
   h.sec4Y_le_normalizer (left_le_sec4Y hx)
 
 theorem Sec4Hyp.isPGroup_sec4R (h : Sec4Hyp T T₁ a T₂) : IsPGroup 2 (sec4R T T₁ T₂) :=
-  (isPGroup_two_of_isElemAbelian h.pair.wc.1).to_sup_of_normal_right' h.isPGroup_sec4N
+  (Quasithin.G92.isPGroup_two_of_elem h.pair.wc.1).to_sup_of_normal_right' h.isPGroup_sec4N
     h.left_le_normalizer_sec4N
 
 omit [Finite G] in

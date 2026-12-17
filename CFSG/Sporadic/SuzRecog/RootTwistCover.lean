@@ -9,16 +9,13 @@ public import Certificates.Certificate15112
 public import Certificates.Certificate15113
 public import Certificates.Certificate2289
 public import Certificates.Certificate2293
-public import Certificates.Certificate2296
 public import Certificates.Certificate2297
 public import Certificates.Certificate2298
 public import Certificates.Certificate2299
 public import Certificates.Certificate2300
-public import Certificates.Certificate2301
-public import Certificates.Certificate2302
-public import Certificates.Certificate2305
-public import Certificates.Certificate2306
-public import Certificates.Certificate3173
+import Certificates.Kernel.Sporadic.OddCore.SuzRTG
+import Certificates.Kernel.Sporadic.OddCore.SuzRTH
+import CFSG.Shared.Sporadic.SuzRecog.ModelGroupsChecks
 
 public noncomputable section
 
@@ -54,13 +51,13 @@ theorem sheetOK_parts {v : ℕ} (h : sheetOK v = true) :
 
 theorem transOK_parts :
     squareOK 2970 xTwArr = true ∧ squareOK 2890 yTwArr = true := by
-  have h := trans_check
+  have h := CertificateChecks.KernelSpor.SuzRTG.transOK_true
   simp only [transOK, Bool.and_eq_true] at h
   exact h
 
 theorem holOK_parts : sheetOK 2970 = true ∧ sheetOK 2890 = true ∧
     sheetAt (liftAt0 2970) ≠ sheetAt (liftAt0 2890) := by
-  have h := hol_check
+  have h := CertificateChecks.KernelSpor.SuzRTH.holOK_true
   simp only [holOK, Bool.and_eq_true, bne_iff_ne, ne_eq] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 
@@ -80,14 +77,14 @@ theorem mem_B0Plus_of_plusB
     (h : plusB m = true) : g ∈ B0Plus := by
   simp only [plusB, Bool.and_eq_true, Bool.or_eq_true] at h
   obtain ⟨⟨hc, hn⟩, he⟩ := h
-  have hw1 : Rep 1782 w0RArr (rho1 * w0 * rho1⁻¹) := rep_conjA rep_rho1 LevelTwo.rep_w0
-  refine mem_inf.2 ⟨mem_inf.2 ⟨mem_invE_one_iff.2 ⟨(commA_iff hm rep_t1).1 hc, hM⟩,
+  have hw1 : Rep 1782 w0RArr (rho1 * w0 * rho1⁻¹) := rep_conjA CFSG.Sporadic.SuzRecog.Q3A.rep_rho LevelTwo.rep_w0
+  refine mem_inf.2 ⟨mem_inf.2 ⟨CFSG.Sporadic.SuzRecog.C1Model.mem_invE_iff.2 ⟨(commA_iff hm ModelGroups.rep_t1).1 hc, hM⟩,
     mem_normalizer_of_normV LevelTwo.rep_w0 hm hn⟩, ?_⟩
   have key : ∀ a : ℕ, evenAt m a = true →
       g ∈ centralizer (R0 : Set Pm) ⊔ zpowers rho1 := by
     intro a ha
     simp only [evenAt, Bool.and_eq_true] at ha
-    have hr := rep_compA hm (rep_powA (rep_invCand rep_rho1) a)
+    have hr := rep_compA hm (rep_powA (KS.Raw.rep_invCand CFSG.Sporadic.SuzRecog.Q3A.rep_rho) a)
     have hC : g * rho1⁻¹ ^ a ∈ centralizer (R0 : Set Pm) := by
       rw [R0, centralizer_closure, mem_centralizer_iff]
       rintro z (rfl | rfl)
@@ -96,7 +93,7 @@ theorem mem_B0Plus_of_plusB
     have e : g = g * rho1⁻¹ ^ a * rho1 ^ a := by
       rw [mul_assoc, inv_pow, inv_mul_cancel, mul_one]
     rw [e]
-    exact mul_mem (mem_sup_left hC) (mem_sup_right (pow_mem (mem_zpowers _) a))
+    exact mul_mem (Subgroup.mem_sup_left hC) (Subgroup.mem_sup_right (pow_mem (mem_zpowers _) a))
   rcases he with (he | he) | he
   · exact key 0 he
   · exact key 1 he
@@ -127,7 +124,7 @@ theorem conj_mem_invE_of_mem_CW
     {u : Pm} (hu : u * suzInv 1 * u⁻¹ = aPrime) (huM : u ∈ suzM)
     {m : Pm} (hm : m ∈ CW) : u⁻¹ * m * u ∈ invE 1 := by
   obtain ⟨-, h2, h3⟩ := mem_CW_iff.1 hm
-  refine mem_invE_one_iff.2 ⟨?_, mul_mem (mul_mem (inv_mem huM) h3) huM⟩
+  refine CFSG.Sporadic.SuzRecog.C1Model.mem_invE_iff.2 ⟨?_, mul_mem (mul_mem (inv_mem huM) h3) huM⟩
   have ht : suzInv 1 = u⁻¹ * aPrime * u := by rw [← hu]; group
   rw [ht]
   calc u⁻¹ * m * u * (u⁻¹ * aPrime * u) = u⁻¹ * (m * aPrime) * u := by group
@@ -289,11 +286,11 @@ theorem rootTwistTrivial' :
   have ht1X : suzInv 1 ∈ LevelTwo.xGroup :=
     LevelTwo.mem_xGroup_of_memX LevelTwo.rep_t1 LevelTwo.basicOK_parts.2.2.2.2.2.2.1
   have ht1M : suzInv 1 ∈ suzM := LevelTwo.xGroup_le_suzM ht1X
-  have ht1 : suzInv 1 ∈ invE 1 := mem_invE_one_iff.2 ⟨rfl, ht1M⟩
+  have ht1 : suzInv 1 ∈ invE 1 := CFSG.Sporadic.SuzRecog.C1Model.mem_invE_iff.2 ⟨rfl, ht1M⟩
   have ht1C : suzInv 1 ∈ Model.Crho1 := mem_Crho1_iff.2 ⟨comm_facts.1.symm, ht1M⟩
   have hz : s ⟨suzInv 1, ht1⟩ = S.z := by
     have hc : (⟨suzInv 1, ht1⟩ : ↥(invE 1)) ∈ center ↥(invE 1) :=
-      mem_center_iff.2 fun g => Subtype.ext (mem_invE_one_iff.1 g.2).1
+      mem_center_iff.2 fun g => Subtype.ext (CFSG.Sporadic.SuzRecog.C1Model.mem_invE_iff.1 g.2).1
     have h1 : (⟨suzInv 1, ht1⟩ : ↥(invE 1)) ≠ 1 :=
       fun h => suzInv_ne_one (i := 1) (by norm_num) (congrArg Subtype.val h)
     show ((σ.symm ⟨suzInv 1, ht1⟩ : S.M) : G) = S.z
@@ -438,7 +435,7 @@ theorem rootTwistTrivial' :
     rcases hj12 with h | h <;> rw [h] at h3 <;> push_cast at h3 <;> omega
   obtain ⟨t, rfl⟩ := h3ε
   have hc1 : c = 1 := Subtype.ext (by
-    rw [← hε, zpow_mul, zpow_ofNat, ModelGroups.rho1_pow_three, one_zpow]
+    rw [← hε, zpow_mul, zpow_ofNat, CFSG.Sporadic.SuzRecog.Q3A.rho1_pow_three, one_zpow]
     rfl)
   rw [← hsc, hc1, map_one]
 

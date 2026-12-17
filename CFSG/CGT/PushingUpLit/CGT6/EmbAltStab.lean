@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUp.Defs
+public import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -18,9 +19,6 @@ theorem mem_altStabilizer_iff {F : Finset (Fin m)} {σ : alternatingGroup (Fin m
 section Equiv
 
 variable (F : Finset (Fin m))
-
-theorem card_notMem_finset : Fintype.card {i : Fin m // i ∉ F} = m - F.card := by
-  rw [Fintype.card_subtype_compl, Fintype.card_fin, Fintype.card_coe]
 
 @[expose] noncomputable def complEquiv : Fin (m - F.card) ≃ {i : Fin m // i ∉ F} :=
   (Fintype.equivFinOfCardEq (card_notMem_finset F)).symm
@@ -92,12 +90,12 @@ section ThreeCycle
 
 theorem altStabilizer_eq_zpowers_of_isThreeCycle {π : alternatingGroup (Fin m)}
     (h : (π : Equiv.Perm (Fin m)).IsThreeCycle) :
-    altStabilizer m (Finset.univ \ (π : Equiv.Perm (Fin m)).support) = Subgroup.zpowers π := by
-  have hsupp : (π : Equiv.Perm (Fin m)).support.card = 3 := h.card_support
-  have hcard : (Finset.univ \ (π : Equiv.Perm (Fin m)).support).card = m - 3 := by
+    altStabilizer m (Finset.univ \ (π : Equiv.Perm (Fin m)).supportFinset) = Subgroup.zpowers π := by
+  have hsupp : (π : Equiv.Perm (Fin m)).supportFinset.card = 3 := h.card_supportFinset
+  have hcard : (Finset.univ \ (π : Equiv.Perm (Fin m)).supportFinset).card = m - 3 := by
     rw [Finset.card_univ_sdiff, Fintype.card_fin, hsupp]
   have hm : 3 ≤ m := by
-    have := Finset.card_le_univ (π : Equiv.Perm (Fin m)).support
+    have := Finset.card_le_univ (π : Equiv.Perm (Fin m)).supportFinset
     rw [hsupp, Fintype.card_fin] at this
     exact this
   symm
@@ -106,7 +104,7 @@ theorem altStabilizer_eq_zpowers_of_isThreeCycle {π : alternatingGroup (Fin m)}
     rw [mem_altStabilizer_iff]
     intro i hi
     rw [Finset.mem_sdiff] at hi
-    exact Equiv.Perm.notMem_support.mp hi.2
+    exact Equiv.Perm.notMem_supportFinset_iff.mp hi.2
   · rw [card_altStabilizer _ (by omega), hcard, Nat.card_zpowers]
     have h3 : orderOf π = 3 := by
       have := h.orderOf
@@ -117,5 +115,18 @@ theorem altStabilizer_eq_zpowers_of_isThreeCycle {π : alternatingGroup (Fin m)}
     decide
 
 end ThreeCycle
+
+end CFSG.CGT.PushingUpLit.CGT6
+
+end
+
+namespace CFSG.CGT.PushingUpLit.CGT6
+open CFSG
+open CFSG.CGT.PushingUp
+variable {n : ℕ}
+
+public theorem incl_equiv (F : Finset (Fin n)) (σ : altStabilizer n F) :
+    altStabIncl F (altStabilizerEquiv F σ) = (σ : alternatingGroup (Fin n)) :=
+  MonoidHom.apply_ofInjective_symm (altStabIncl_injective F) _
 
 end CFSG.CGT.PushingUpLit.CGT6

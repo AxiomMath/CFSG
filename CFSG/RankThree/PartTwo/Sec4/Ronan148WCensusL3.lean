@@ -8,6 +8,11 @@ public import CFSG.RankThree.PartTwo.Sec4.Item462AltProofKSLThreeQuasisimpleSL
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429CoverCenter
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429CoverPSL
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429CoverPSU
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -24,26 +29,6 @@ section Cover
 
 variable {X : Type} [Group X] [Finite X]
 
-theorem two_pow_mod_three_cases (n : ℕ) : 2 ^ n % 3 = 1 ∨ 2 ^ n % 3 = 2 := by
-  induction n with
-  | zero => left; rfl
-  | succ k ih =>
-    rw [pow_succ, Nat.mul_mod]
-    rcases ih with h | h <;> rw [h] <;> norm_num
-
-theorem exists_ne_one_pow_three_of_card {E : Subgroup X} (hE3 : ∀ a ∈ E, a ^ 3 = 1)
-    (hE9 : Nat.card E = 9) : ∃ k ∈ E, k ≠ 1 ∧ k ^ 3 = 1 := by
-  have : Nontrivial E := by
-    rw [← Finite.one_lt_card_iff_nontrivial, hE9]
-    norm_num
-  obtain ⟨k, hk⟩ := exists_ne (1 : E)
-  exact ⟨k, k.2, fun h => hk (Subtype.ext h), hE3 k k.2⟩
-
-theorem two_pow_mod_three_of_odd {m : ℕ} (hm : Odd m) : 2 ^ m % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hm
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 theorem exists_e9_of_cover {Y : Subgroup X} {m : ℕ} (hmo : Odd m) (hm1 : 1 < m)
     (π : Y →* projSU 3 2 m) (hπ : Function.Surjective π)
     (hker : Nat.Coprime (Nat.card π.ker) 3) :
@@ -51,7 +36,7 @@ theorem exists_e9_of_cover {Y : Subgroup X} {m : ℕ} (hmo : Odd m) (hm1 : 1 < m
       Nat.card E = 9 ∧ (∀ z ∈ E, (∀ k ∈ Y, z * k = k * z) → z = 1) ∧
       ∀ (z : Y), (z : X) ∈ E → π z = 1 → z = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hq3 := two_pow_mod_three_of_odd hmo
+  have hq3 := two_pow_mod_three_odd hmo
   have hq2 : 2 < 2 ^ m := by
     calc 2 < 2 ^ 2 := by norm_num
       _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm1
@@ -107,7 +92,7 @@ theorem not_mem_linearAutGroup_of_e9 {F : Type} [Field F] [Finite F] (hmod : Nat
     (hEZ : ∀ z ∈ E, (∀ k ∈ K, z * k = k * z) → z = 1) :
     MulAut.congr τ σ ∉ linearAutGroup 3 F := by
   intro hD
-  obtain ⟨p, f, hPi, hq⟩ := RonanK432.L3Outer.exists_piField_true (K := F) hmod
+  obtain ⟨p, f, hPi, hq⟩ := HardMathSupport.Solomon.Coordinator.l3b_exists_piField_true (K := F) hmod
   refine false_of_fix_e9_of_mulEquiv τ (linearAutGroup 3 F) ?_ ?_ ?_ hD hσ3 hσ1 hEK hEc hE3
     hE9 hfix hEZ
   · intro B hB h3 hc
@@ -120,7 +105,7 @@ theorem not_mem_linearAutGroup_of_e9 {F : Type} [Field F] [Finite F] (hmod : Nat
     rw [conj_proj_eq_conjAut]
     exact conjAut_mem_linearAutGroup _
   · intro s hs'
-    have hZ := CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (k := F) (n := 3)
+    have hZ := SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (K := F) (n := 3)
       le_rfl
     have hsZ : s ∈ Subgroup.center (projectiveSL 3 F) :=
       Subgroup.mem_center_iff.mpr fun t => (hs' t).symm
@@ -170,10 +155,10 @@ theorem false_rowU3_L3 {n : ℕ} (hn : 1 ≤ n) (eS : X ≃* projSL 3 (GaloisFie
   have hFcard : Nat.card F = 2 ^ n := GaloisField.card 2 n (by omega)
   obtain ⟨E, hEY, hEc, hE3, hE9, hEZ, -⟩ := exists_e9_of_cover hmo hm1 π hπ hker
   have hfix : ∀ k ∈ Y, α k = k := fun k hk => Sec4.mem_autFix.mp (hYC hk)
-  obtain ⟨k₀, hk₀E, hk₀1, hk₀3⟩ := exists_ne_one_pow_three_of_card hE3 hE9
+  obtain ⟨k₀, hk₀E, hk₀1, hk₀3⟩ := exists_ne_one_pow_three hE3 hE9
   have h3 : ∃ k ∈ Y, k ≠ 1 ∧ k ^ 3 = 1 := ⟨k₀, hEY hk₀E, hk₀1, hk₀3⟩
   have hnt : Y ≠ ⊥ := fun hb => hk₀1 ((Subgroup.mem_bot).mp (hb ▸ hEY hk₀E))
-  rcases two_pow_mod_three_cases n with hmod | hmod
+  rcases two_pow_mod_three n with hmod | hmod
   swap
   · exact false_of_e9_of_isCyclic_sylow
       (isCyclic_sylow_three_of_mulEquiv_projSL (by rw [hFcard]; exact hmod) eS) hE3 hE9
@@ -206,7 +191,7 @@ theorem false_rowU3_L3 {n : ℕ} (hn : 1 ≤ n) (eS : X ≃* projSL 3 (GaloisFie
     have := CFSG.ComponentClassification.OutcomeLocal.isSimpleGroup_projectiveSL
       (k := fixedField φ) (n := 3) le_rfl
     exact eY.isSimpleGroup
-  have hq3 := two_pow_mod_three_of_odd hmo
+  have hq3 := two_pow_mod_three_odd hmo
   have hq2 : 2 < 2 ^ m := by
     calc 2 < 2 ^ 2 := by norm_num
       _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm1
@@ -245,10 +230,10 @@ theorem rowU3_U3 {n : ℕ} (hn : 1 ≤ n) (hq : IsQuasisimple X) (eS : X ≃* pr
   have h : UnitaryFieldData 2 n F := ⟨Nat.prime_two, hn, hFcard⟩
   obtain ⟨E, hEY, hEc, hE3, hE9, hEZ, -⟩ := exists_e9_of_cover hmo hm1 π hπ hker
   have hfix : ∀ k ∈ Y, α k = k := fun k hk => Sec4.mem_autFix.mp (hYC hk)
-  obtain ⟨k₀, hk₀E, hk₀1, hk₀3⟩ := exists_ne_one_pow_three_of_card hE3 hE9
+  obtain ⟨k₀, hk₀E, hk₀1, hk₀3⟩ := exists_ne_one_pow_three hE3 hE9
   have h3 : ∃ k ∈ Y, k ≠ 1 ∧ k ^ 3 = 1 := ⟨k₀, hEY hk₀E, hk₀1, hk₀3⟩
   have hnt : Y ≠ ⊥ := fun hb => hk₀1 ((Subgroup.mem_bot).mp (hb ▸ hEY hk₀E))
-  rcases two_pow_mod_three_cases n with hmod | hmod
+  rcases two_pow_mod_three n with hmod | hmod
   · exact (false_of_e9_of_isCyclic_sylow
       (isCyclic_sylow_three_of_mulEquiv_projSU (by omega) hmod eS) hE3 hE9).elim
   have hq2 : 2 < 2 ^ n :=
@@ -290,7 +275,7 @@ theorem rowU3_U3 {n : ℕ} (hn : 1 ≤ n) (hq : IsQuasisimple X) (eS : X ≃* pr
     have := CFSG.RankThree.PartTwo.Sec21.Item211Lie2Proof.isSimpleGroup_unitaryPSU_three
       (h := h₀) hq₀
     exact eY.isSimpleGroup
-  have hq3 := two_pow_mod_three_of_odd hmo
+  have hq3 := two_pow_mod_three_odd hmo
   have hq2m : 2 < 2 ^ m := by
     calc 2 < 2 ^ 2 := by norm_num
       _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm1
@@ -378,7 +363,7 @@ theorem autFix_eq_of_frob_perfect (hK : PiField π p f F) (hq : ModThree π (p ^
   · have hq0 : IsQuasisimple (slPi π 3 (p ^ f₀) S₀) :=
       Item462AltProof.KSLThree.isQuasisimple_slPi hK₀ h2
     have hqfix : IsQuasisimple (autFix α) := LocalCores.isQuasisimple_of_mulEquiv eF.symm hq0
-    exact Res429.eq_of_le_of_isSubnormal_of_isQuasisimple hKfix hqfix hKp hKnt hKsn
+    exact Sec14.Main148.eq_of_le_of_isSubnormal_of_isQuasisimple hKfix hqfix hKp hKnt hKsn
   · exfalso
     have hp := hK.prime
     have hq₀2 : p ^ f₀ = 2 := by
@@ -466,7 +451,7 @@ theorem false_rowU3_SL3 {n : ℕ} (hn : 1 ≤ n) (hq : IsQuasisimple X)
     rw [hb, Subgroup.card_bot] at hZ3
     omega
   obtain ⟨E, hEY, hEc, hE3, hE9, hEZ, hEπ⟩ := exists_e9_of_cover hmo hm1 π hπ hker
-  have hq3 := two_pow_mod_three_of_odd hmo
+  have hq3 := two_pow_mod_three_odd hmo
   have hq2m : 2 < 2 ^ m := by
     calc 2 < 2 ^ 2 := by norm_num
       _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) hm1
@@ -552,7 +537,7 @@ theorem false_rowU3_SL3 {n : ℕ} (hn : 1 ≤ n) (hq : IsQuasisimple X)
   have hiso : IsoLThreePi (X ⧸ N) 2 n :=
     Item462AltProof.isoLThreePi_quotient_center_of_isSLThreePiAt hn hXat
   have hYnt : Nontrivial Y := by
-    obtain ⟨k₀, hk₀E, hk₀1, -⟩ := exists_ne_one_pow_three_of_card hE3 hE9
+    obtain ⟨k₀, hk₀E, hk₀1, -⟩ := exists_ne_one_pow_three hE3 hE9
     exact ⟨⟨⟨k₀, hEY hk₀E⟩, 1, fun h => hk₀1 (congrArg Subtype.val h)⟩⟩
   obtain ⟨-, hCNF⟩ : Nat.card (Subgroup.center X) = 3 ∧ CoverNormalForm X α := by
     rcases hiso with ⟨hmod, ⟨eS⟩⟩ | ⟨hmod, ⟨eS⟩⟩
@@ -598,7 +583,7 @@ theorem false_rowU3_SL3 {n : ℕ} (hn : 1 ≤ n) (hq : IsQuasisimple X)
   obtain ⟨π', p', f', F', _, hK', hq', f₀, hf, ρ, hρ, g, hg, e, hform⟩ := hCNF
   obtain ⟨φ, hφ, hφ3⟩ := exists_frob hK' hf
   have hYeq : Y = autFix α :=
-    autFix_eq_of_frobPow_perfect hK' hq' hf hφ hφ3 (eq_or_eq_sq_of_pow hφ hρ) hg e hα3 hform
+    autFix_eq_of_frobPow_perfect hK' hq' hf hφ hφ3 (eq_or_eq_sq_of_pow' hφ hρ) hg e hα3 hform
       hYC hYp hYnt hsub
   have hZY : N ≤ Y := hYeq ▸ center_le_autFix_of_card_three hZ3 hα3
   obtain ⟨z, hzN, hz1⟩ : ∃ z ∈ N, z ≠ 1 := by

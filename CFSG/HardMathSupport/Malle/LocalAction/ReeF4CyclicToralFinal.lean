@@ -9,7 +9,7 @@ namespace CFSG.HardMathSupport.Malle.LocalAction
 
 theorem reeF4CyclicToralCentralizers_of_certs :
     Coordinator.ReeF4CyclicToralCentralizers :=
-  reeF4CyclicToralCentralizers_of_regular_certs
+  CFSG.HardMathSupport.Malle.LocalAction.reeF4CyclicToralCentralizers_of_regular
     (by intro K _ _ _ hK; exact exists_regular_element_13 hK)
     (by intro K _ _ _ hK; exact exists_regular_element_61 hK)
     (by intro K _ _ _ hK; exact exists_regular_element_331 hK)

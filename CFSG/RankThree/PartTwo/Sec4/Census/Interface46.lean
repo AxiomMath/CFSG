@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.StatementsComponents
 public import CFSG.RankThree.PartTwo.Census.Classical.Bridges
 import CFSG.RankThree.PartTwo.Census.Criteria
+import CFSG.Open.PGLModelStated
 
 public section
 
@@ -16,12 +17,12 @@ noncomputable def pslEquivProjSL (n : ℕ) (K : Type) [Field K] :
     Matrix.ProjectiveSpecialLinearGroup (Fin n) K ≃* projSL n K :=
   (projectiveSpecialLinearGroupEquivStatedProj n K).trans
     ((CFSG.RankThree.PartTwo.Census.statedProjEquivProjImage _).trans
-      (MulEquiv.subgroupCongr (CFSG.RankThree.PartTwo.Census.projImage_statedSL n K)))
+      (MulEquiv.subgroupCongr (PGLModel.projImage_statedSL n K)))
 
 noncomputable def statedSUEquivProjSU (n p f : ℕ) [Fact p.Prime] :
     StatedProj (StatedSU n (p ^ f) (GaloisField p (2 * f))) ≃* projSU n p f :=
   (CFSG.RankThree.PartTwo.Census.statedProjEquivProjImage _).trans
-    (MulEquiv.subgroupCongr (CFSG.RankThree.PartTwo.Census.projImage_statedSU n p f))
+    (MulEquiv.subgroupCongr (PGLModel.projImage_statedSU n p f))
 
 theorem false_of_three_le_localRank_three {X Y : Type} [Group X] [Finite X] [Group Y]
     (hX : localRank 3 X ≤ 2) (e : X ≃* Y) (h : ∀ [Finite Y], 3 ≤ localRank 3 Y) : False := by

@@ -6,6 +6,7 @@ public import Certificates.Kernel.J4Q.MaskRep
 import Certificates.Kernel.J4Q.AllN
 import CFSG.Certificates.Kernel.Common.Harness
 public import Certificates.Kernel.J4Q.QTBase
+import CFSG.Certificates.Kernel.J4Q.RepQT2B
 
 public section
 
@@ -79,7 +80,7 @@ theorem fuse_eq {e : Nat} (he : e < 1024) (y : Nat × Nat × Nat × Nat) :
     fuseOKT (uTab (locMats ()) (locInvs ())) (kRowsTab ()) e y = mkFuse (mkKe e) y := by
   unfold fuseOKT mkFuse etaRT
   simp only []
-  rw [mkEq (mkPow (mkMul (mkMul (eta_enc _) (kel_enc he))
+  rw [CFSG.KC.J4Q.eqRows_of (mkPow (mkMul (mkMul (eta_enc _) (kel_enc he))
     (mkMul (mkMul (gMat_enc _) (eta_enc _)) (gInv_enc _))) _) ⟨wf_idRows, enc_idRows hK⟩]
 
 @[expose] noncomputable def mkIm (t : List Nat) : List Nat :=
@@ -92,7 +93,7 @@ theorem fuse_eq {e : Nat} (he : e < 1024) (y : Nat × Nat × Nat × Nat) :
 theorem cover_eq {x : Nat × Nat × List (Nat × Nat × Nat × Nat)} (h : x.1 < 1024) :
     classCover x = mkCover x := by
   unfold classCover mkCover imSet tabE
-  rw [tab_eq h, mkStrictB_eq, tabAt_eq h]
+  rw [tab_eq h, CFSG.KC.J4NPV.vj_strictB_eq, tabAt_eq h]
   simp only [actT_eq, contains_eraseDups, mkIm]
 
 @[expose] noncomputable def mkInv (x : Nat × Nat × List (Nat × Nat × Nat × Nat)) : Bool :=
@@ -105,7 +106,7 @@ theorem inv_eq (x : Nat × Nat × List (Nat × Nat × Nat × Nat)) :
   · have hf : fuseOKT (uTab (locMats ()) (locInvs ())) (kRowsTab ()) x.1 = mkFuse (mkKe x.1) :=
       funext (fuse_eq h)
     unfold invOKT mkInv etaRT
-    rw [mkStrictB_eq, mkEq (mkMul (kel_enc h) (kel_enc h)) (eta_enc _), cover_eq h, hf]
+    rw [CFSG.KC.J4NPV.vj_strictB_eq, CFSG.KC.J4Q.eqRows_of (mkMul (kel_enc h) (kel_enc h)) (eta_enc _), cover_eq h, hf]
     simp only [Bool.and_assoc]
   · simp [invOKT, mkInv, h]
 

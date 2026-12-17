@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23FiveTauGrp
 import CFSG.LocalAnalysis.ComponentInitial.SymplecticPerfectCoverOuterPrime
 import CFSG.LocalAnalysis.ComponentInitial.ScalarSemilinearNormalizer
 public import CFSG.RankThree.PartTwo.KFacts.AutPSp
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -108,7 +109,7 @@ theorem range_conjAut_normal_of_charTwo :
   refine ⟨fun d hd α => ?_⟩
   obtain ⟨B, rfl⟩ := hd
   obtain ⟨y, hy⟩ := conjAut_mem_inner_of_charTwo B
-  rw [← hy, mul_mulAutConj_mul_inv]
+  rw [← hy, Fischer.mul_conj_mul_inv]
   exact innAut_le_range_spConjAut 2 F ⟨α y, rfl⟩
 
 theorem stdPinnedPSp4Even_stable : (stdPinnedPSp4Even F).Stable := by

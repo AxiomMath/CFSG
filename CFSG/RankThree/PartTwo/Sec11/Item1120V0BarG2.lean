@@ -8,6 +8,8 @@ import CFSG.RankThree.PartTwo.Sec11.KS11Lie7ProofConj
 import CFSG.RankThree.PartTwo.Sec11.KS11Lie7ProofCent
 import CFSG.RankThree.PartTwo.Sec11.KS11Lie3ProofEight
 import CFSG.RankThree.PartTwo.Sec11.SetUp1118ProofCarrier
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -22,18 +24,11 @@ namespace Item1120V0Bar
 
 section Arith
 
-theorem g2_three_dvd_sq_sub_one {q : ℕ} (hq3 : ¬ 3 ∣ q) : 3 ∣ q ^ 2 - 1 := by
-  have hmod : q % 3 = 1 ∨ q % 3 = 2 := by omega
-  have hsq : q ^ 2 % 3 = 1 := by
-    rw [Nat.pow_mod]
-    rcases hmod with h | h <;> simp [h]
-  omega
-
 theorem factorization_ordG2 {q : ℕ} (hq : 0 < q) (hq2 : 2 ≤ q) (hq3 : ¬ 3 ∣ q) :
     (ordG2 q).factorization 3 = 2 * (q ^ 2 - 1).factorization 3 + 1 := by
   have hq2sq : 4 ≤ q ^ 2 := by nlinarith
   have hq6le : q ^ 2 ≤ q ^ 6 := Nat.pow_le_pow_right hq (by norm_num)
-  have hdvd : 3 ∣ q ^ 2 - 1 := g2_three_dvd_sq_sub_one hq3
+  have hdvd : 3 ∣ q ^ 2 - 1 := rest_three_dvd_sq_sub_one hq3
   have hndvd2 : ¬ 3 ∣ q ^ 2 := fun h => hq3 (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h)
   have hndvd6 : ¬ 3 ∣ q ^ 6 := fun h => hq3 (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h)
   have hodd3 : Odd (3 : ℕ) := ⟨1, by norm_num⟩
@@ -51,14 +46,14 @@ theorem factorization_ordG2 {q : ℕ} (hq : 0 < q) (hq2 : 2 ≤ q) (hq3 : ¬ 3 �
   have hC : q ^ 2 - 1 ≠ 0 := by omega
   unfold ordG2
   rw [Nat.factorization_mul (mul_ne_zero hA hB) hC, Nat.factorization_mul hA hB,
-    Finsupp.add_apply, Finsupp.add_apply, e6, e61]
+    add_apply, add_apply, e6, e61]
   omega
 
 theorem factorization_card_SL2 {q : ℕ} (hq : 0 < q) (hq2 : 2 ≤ q) (hq3 : ¬ 3 ∣ q) :
     (q * (q ^ 2 - 1)).factorization 3 = (q ^ 2 - 1).factorization 3 := by
   have hq2sq : 4 ≤ q ^ 2 := by nlinarith
   have hC : q ^ 2 - 1 ≠ 0 := by omega
-  rw [Nat.factorization_mul hq.ne' hC, Finsupp.add_apply,
+  rw [Nat.factorization_mul hq.ne' hC, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hq3, zero_add]
 
 end Arith
@@ -103,7 +98,7 @@ theorem v0FamG2 : V0FamG2 := by
   have hcent : Function.Injective (MulAut.conj : Z →* MulAut Z) := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     intro x hx
-    have h1 := KS11Lie3Proof.mem_center_of_conj_eq_one (MonoidHom.mem_ker.mp hx)
+    have h1 := ii4_mem_center_of_conj_eq_one (MonoidHom.mem_ker.mp hx)
     rw [hcen, Subgroup.mem_bot] at h1
     exact Subgroup.mem_bot.mpr h1
   obtain ⟨K, _, _, hK3, hK4, e, hezM, hB⟩ := KS11Lie4Proof.exists_g2_threeB
@@ -154,7 +149,7 @@ theorem v0FamG2 : V0FamG2 := by
         _ = j := by group)
   rw [orderOf_injective (MulAut.conj : Z →* MulAut Z) hcent ζ,
     orderOf_injective (MulAut.conj : Z →* MulAut Z) hcent b] at hle
-  have hq3 : ¬ 3 ∣ Nat.card K := not_three_dvd_card_of_ringChar_ne hK3
+  have hq3 : ¬ 3 ∣ Nat.card K := not_three_dvd_card hK3
   have hcardZ : Nat.card Z = ordG2 (Nat.card K) := by
     rw [Nat.card_congr e.toEquiv]
     exact CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_G2

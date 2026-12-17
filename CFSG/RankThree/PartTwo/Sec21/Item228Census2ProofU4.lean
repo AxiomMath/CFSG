@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec21.Item228CensusProofSplit
 public import CFSG.RankThree.PartTwo.Sec21.Item228Census2ProofTools
 public import CFSG.RankThree.PartTwo.Sec21.Item228Census2ProofU4Lin
 public import CFSG.RankThree.PartTwo.Sec21.Item228CensusProofCharThree
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -29,11 +32,6 @@ theorem two_pow_mod_fifteen {n : ℕ} (hn : Odd n) : 2 ^ n % 15 = 2 ∨ 2 ^ n % 
 
 variable {n : ℕ}
 
-theorem card_galoisField_two_mul (hn : 1 ≤ n) :
-    Nat.card (GaloisField 2 (2 * n)) = (2 ^ n) ^ 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [GaloisField.card 2 (2 * n) (by omega), ← pow_mul, mul_comm]
-
 theorem eq_one_of_pow_five_galoisField (hn : 1 ≤ n) (hodd : Odd n) (μ : GaloisField 2 (2 * n))
     (hμ : μ ^ 5 = 1) : μ = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -42,22 +40,14 @@ theorem eq_one_of_pow_five_galoisField (hn : 1 ≤ n) (hodd : Odd n) (μ : Galoi
     rintro rfl
     simp at hμ
   have h1 := FiniteField.pow_card_sub_one_eq_one μ hμ0
-  rw [Fintype.card_eq_nat_card, card_galoisField_two_mul hn] at h1
-  have h2 := two_pow_sq_mod_five hodd
+  rw [Fintype.card_eq_nat_card, card_galoisField_two_mul' hn] at h1
+  have h2 := sq_two_pow_mod_five hodd
   have hcop : Nat.Coprime 5 ((2 ^ n) ^ 2 - 1) := by
     refine (Nat.Prime.coprime_iff_not_dvd Nat.prime_five).mpr ?_
     generalize (2 ^ n) ^ 2 = Q at h2
     omega
   have := (pow_gcd_eq_one (a := μ)).mpr ⟨hμ, h1⟩
   rwa [hcop.gcd_eq_one, pow_one] at this
-
-theorem eq_one_of_pow_four_charTwo {F : Type*} [Field F] [CharP F 2] {μ : F} (hμ : μ ^ 4 = 1) :
-    μ = 1 := by
-  have hc2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have h1 : (μ ^ 2 - 1) ^ 2 = 0 := by linear_combination hμ - (μ ^ 2 - 1) * hc2
-  have h2 : μ ^ 2 = 1 := sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp h1)
-  have h3 : (μ - 1) ^ 2 = 0 := by linear_combination h2 - (μ - 1) * hc2
-  exact sub_eq_zero.mp (pow_eq_zero_iff (by norm_num) |>.mp h3)
 
 theorem exists_cube_root_galoisField (hn : 1 ≤ n) :
     ∃ ω : GaloisField 2 (2 * n), ω ^ 2 + ω + 1 = 0 := by
@@ -67,7 +57,7 @@ theorem exists_cube_root_galoisField (hn : 1 ≤ n) :
   have : Fintype (GaloisField 2 (2 * n)) := Fintype.ofFinite _
   have h3 : 3 ∣ Nat.card (GaloisField 2 (2 * n))ˣ := by
     rw [Nat.card_eq_fintype_card, Fintype.card_units, Fintype.card_eq_nat_card,
-      card_galoisField_two_mul hn, ← pow_mul, mul_comm, pow_mul]
+      card_galoisField_two_mul' hn, ← pow_mul, mul_comm, pow_mul]
     simpa using Nat.sub_dvd_pow_sub_pow 4 1 n
   obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' 3 h3
   refine ⟨(u : GaloisField 2 (2 * n)), ?_⟩
@@ -86,10 +76,10 @@ theorem eq_one_of_scalar_mem_statedSU_four (hn : 1 ≤ n) {l : (GaloisField 2 (2
     (hl : GeneralLinearGroup.scalar (Fin 4) l ∈ StatedSU 4 (2 ^ n) (GaloisField 2 (2 * n))) :
     l = 1 := by
   have h4 := ((CFSG.LinearGroups.scalar_mem_statedSU_iff Nat.prime_two
-    (card_galoisField_two_mul hn) (by norm_num) l).mp hl).1
+    (card_galoisField_two_mul' hn) (by norm_num) l).mp hl).1
   apply Units.ext
   rw [Units.val_one]
-  exact eq_one_of_pow_four_charTwo (by rw [← Units.val_pow_eq_pow_val, h4, Units.val_one])
+  exact eq_one_of_pow_four (by rw [← Units.val_pow_eq_pow_val, h4, Units.val_one])
 
 noncomputable def statedSUFourEquivProjSU (hn : 1 ≤ n) :
     StatedSU 4 (2 ^ n) (GaloisField 2 (2 * n)) ≃* projSU 4 2 n :=
@@ -111,7 +101,7 @@ noncomputable def statedSUFourEquivProjSU (hn : 1 ≤ n) :
     rfl)).trans
     (MulEquiv.subgroupCongr (by
       rw [MonoidHom.range_comp, Subgroup.range_subtype]
-      exact CFSG.RankThree.PartTwo.Census.projImage_statedSU 4 2 n))
+      exact PGLModel.projImage_statedSU 4 2 n))
 
 theorem orderOf_ne_fifteen_statedSU_four (hn : 1 ≤ n) (hodd : Odd n)
     (A : StatedSU 4 (2 ^ n) (GaloisField 2 (2 * n))) : orderOf A ≠ 15 := by
@@ -152,7 +142,7 @@ theorem orderOf_ne_fifteen_statedSU_four (hn : 1 ≤ n) (hodd : Odd n)
   set φ := (Matrix.toLinAlgEquiv' : Matrix (Fin 4) (Fin 4) (GaloisField 2 (2 * n)) ≃ₐ[_]
     Module.End (GaloisField 2 (2 * n)) (Fin 4 → GaloisField 2 (2 * n))) with hφ
   have hφM : ∀ (k : ℕ) (x : Fin 4 → GaloisField 2 (2 * n)), φ (M ^ k) x = M ^ k *ᵥ x :=
-    fun k x => Matrix.toLin'_apply _ _
+    fun k x => Matrix.mulVecLin_apply _ _
   obtain ⟨ω, hω⟩ := exists_cube_root_galoisField hn
   have hV : Module.finrank (GaloisField 2 (2 * n)) (Fin 4 → GaloisField 2 (2 * n)) = 4 := by
     simp
@@ -178,7 +168,7 @@ theorem orderOf_ne_fifteen_statedSU_four (hn : 1 ≤ n) (hodd : Odd n)
       φ.injective (by rw [hμ, map_smul, map_one])
     have hd := hdet 5
     rw [hM5, det_smul, det_one, Fintype.card_fin, mul_one] at hd
-    have hμ1 : μ = 1 := eq_one_of_pow_four_charTwo hd
+    have hμ1 : μ = 1 := eq_one_of_pow_four hd
     rw [hμ1, one_smul] at hM5
     exact hndvd 5 (by norm_num) hM5
   · rw [← map_pow, ← pow_mul, h15, map_one]

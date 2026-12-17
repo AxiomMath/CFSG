@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Wreathed.CentralSL2.ActionKernel
 public import CFSG.CharacterTheory.Semidihedral.FixedFieldData
 public import CFSG.CharacterTheory.PermutationCharacterOrbits
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity_2
 
 public section
 

@@ -16,7 +16,7 @@ theorem sylow_star (hTH : IsSylowTwoOf T H) (hK : K ∈ cComp H) :
     IsSylowTwoOf (E2.star M H (T ⊓ K)) (E2.star M H K) := by
   have hKH : K ≤ H := le_of_mem_cComp hK
   have hsK : IsSylowTwoOf (T ⊓ K) K :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hK) hTH
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hK) hTH
   have h := Setup.Family.isSylowTwoOf_map_range
     ((starPi M H).comp (Subgroup.inclusion hKH)) hsK
   rwa [map_comp_inclusion_eq_star hKH inf_le_right, range_comp_inclusion_eq_star hKH] at h
@@ -47,7 +47,7 @@ theorem mem_normalizer_of_starPi (hTH : IsSylowTwoOf T H) (hK : K ∈ cComp H)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hKH : K ≤ H := le_of_mem_cComp hK
   have hsK : IsSylowTwoOf (T ⊓ K) K :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hK) hTH
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hK) hTH
   have hJN : ∀ j ∈ K, j ∈ kerIn M H →
       j ∈ Subgroup.normalizer ((T ⊓ K : Subgroup Γ) : Set Γ) := by
     intro j hjK hjJ
@@ -88,7 +88,7 @@ theorem mem_normalizer_of_starPi (hTH : IsSylowTwoOf T H) (hK : K ∈ cComp H)
   have hPeq : P = T ⊓ K := by
     refine Subgroup.eq_of_le_of_card_ge hPle ?_
     rw [hP, Subgroup.card_map_of_injective (MulAut.conj m).injective]
-  exact A38.map_conj_eq_iff.mp hPeq
+  exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp hPeq
 
 theorem inf_eq_normalizer (hTH : IsSylowTwoOf T H) (hTM : T ≤ M) (hK : K ∈ cComp H)
     (hB : E2.IsBorelIn (E2.star M H K) (E2.star M H (M ⊓ K)))

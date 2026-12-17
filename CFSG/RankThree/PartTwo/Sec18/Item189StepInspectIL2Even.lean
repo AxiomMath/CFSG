@@ -8,6 +8,9 @@ import CFSG.RankThree.PartTwo.Sec18.Item189StepL16SL2
 import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 import CFSG.Walter.PSL2Facts.Even
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGL2Cardinality
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -30,7 +33,7 @@ theorem eq_top_of_psl2_even189 {n : ℕ} (hn : 2 ≤ n)
   have hq1 : 0 < 2 ^ n := Nat.two_pow_pos n
   have hg : Nat.gcd 2 (2 ^ n - 1) = 1 := Nat.coprime_two_left.mpr (Nat.odd_iff.mpr (by omega))
   have hG : Nat.card PSL(2, GaloisField 2 n) = 2 ^ n * ((2 ^ n) ^ 2 - 1) :=
-    CFSG.Walter.psl2_even_card (by omega)
+    EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega)
   have key : ∀ m : ℕ, m ≠ 0 → 2 ^ n ∣ 2 ^ m * ((2 ^ m) ^ 2 - 1) → n ≤ m := by
     intro m hm0 hdvd
     have h2m : 2 ∣ (2 ^ m) ^ 2 := dvd_pow (dvd_pow_self 2 hm0) two_ne_zero
@@ -93,7 +96,7 @@ theorem eq_top_of_psl2_even189 {n : ℕ} (hn : 2 ≤ n)
       rw [zero_dvd_iff] at hm
       omega
     have hc : Nat.card H = 2 ^ m * ((2 ^ m) ^ 2 - 1) := by
-      rw [Nat.card_congr e.toEquiv, CFSG.Walter.psl2_even_card hm0]
+      rw [Nat.card_congr e.toEquiv, EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hm0]
     have hmn : m = n := le_antisymm (Nat.le_of_dvd (by omega) hm) (key m hm0 (hc ▸ h2))
     exact Subgroup.eq_top_of_card_eq H (by rw [hc, hG, hmn])
   · have hm0 : m ≠ 0 := by
@@ -125,7 +128,7 @@ theorem inspect189L2Even : Inspect189L2Even := by
     exact fun t ht => Subgroup.mem_sup_left ⟨ht.2, Subgroup.le_normalizer ht.1⟩
   have h2 : 2 ^ n ∣ Nat.card (J.subgroupOf X) := by
     refine (S.pow_dvd_card_of_pow_dvd_card ?_).trans (Subgroup.card_dvd_of_le hSJ)
-    rw [Nat.card_congr ψ.toEquiv, CFSG.Walter.psl2_even_card (by omega)]
+    rw [Nat.card_congr ψ.toEquiv, EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega)]
     exact dvd_mul_right _ _
   have hx3 : orderOf x = 3 := by rw [← Subgroup.orderOf_coe, hd.orderOf_eq]
   have hφ3 : φ x ^ 3 = 1 := by rw [← map_pow, ← hx3, pow_orderOf_eq_one, map_one]
@@ -144,7 +147,7 @@ theorem inspect189L2Even : Inspect189L2Even := by
     have hinv : (w : Y)⁻¹ = w := congrArg Subtype.val (inv_eq_of_mul_eq_one_right hww)
     have hwx' : w * x * w = x⁻¹ := by rw [← hwx, inv_eq_of_mul_eq_one_right hww]
     have hc : (w : Y) * x * w = (x : Y)⁻¹ := congrArg Subtype.val hwx'
-    refine Subgroup.mem_sup_right ⟨w.2, mem_normalizer_zpowers189 ?_ ?_⟩ <;>
+    refine Subgroup.mem_sup_right ⟨w.2, mem_normalizer_zpowers_of_conj ?_ ?_⟩ <;>
       rw [hinv, hc] <;> exact Subgroup.inv_mem _ (Subgroup.mem_zpowers _)
   set H' := (J.subgroupOf X).map ψ.toMonoidHom with hH'
   have hmem : ∀ k : X, (k : Y) ∈ J → ψ k ∈ H' := fun k hk =>

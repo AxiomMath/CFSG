@@ -7,6 +7,9 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4L3EvenA
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4L3U3
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvExcShape
 public import CFSG.GH74.Generic.S1.KL5LyRee
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -45,10 +48,10 @@ theorem alt_false {n : ℕ} (hn : n ≤ 11) {x : alternatingGroup (Fin n)} (hx2 
     apply hx1
     apply Subtype.ext
     exact Equiv.ext fun a => hcon a
-  obtain ⟨hsupp, hsign⟩ := CFSG.GH74.GLS.IVK.GHInv.involution_cycle_data hσ
+  obtain ⟨hsupp, hsign⟩ := involution_cycle_data hσ
   have hsign1 : Equiv.Perm.sign σ = 1 := Equiv.Perm.mem_alternatingGroup.1 x.2
-  have hle : σ.support.card ≤ 11 := by
-    calc σ.support.card ≤ Finset.univ.card := Finset.card_le_univ _
+  have hle : σ.supportFinset.card ≤ 11 := by
+    calc σ.supportFinset.card ≤ Finset.univ.card := Finset.card_le_univ _
       _ = n := by simp
       _ ≤ 11 := hn
   have hkeven : Even σ.cycleType.card := by
@@ -148,7 +151,7 @@ theorem kg531_ree
     (f : ℕ) :
     KG531Empty (fun X _ => LieModel X .twistedG2 0 3 f) := by
   intro S _ _ hS hnab hRee t B₁ B₂ p f' h
-  have hq := CFSG.GH74.Generic.S1.kl5_odd_pow (f := f') h.prime h.odd
+  have hq := odd_pow_mod_two (f := f') h.prime h.odd
   have hpow : p ^ (2 * f') = (p ^ f') ^ 2 := by rw [← pow_mul, mul_comm]
   have h32 : 32 ∣ (p ^ f' * (p ^ (2 * f') - 1) / 2) * (p ^ f' * (p ^ (2 * f') - 1)) := by
     rw [hpow]
@@ -160,18 +163,6 @@ theorem kg531_ree
 
 namespace KG531Basic
 
-theorem le_expr {p f : ℕ} (h5 : 5 ≤ p ^ f) :
-    7200 ≤ (p ^ f * (p ^ (2 * f) - 1) / 2) * (p ^ f * (p ^ (2 * f) - 1)) := by
-  have hpow : p ^ (2 * f) = (p ^ f) ^ 2 := by rw [← pow_mul, mul_comm]
-  rw [hpow]
-  generalize p ^ f = q at h5 ⊢
-  have h1 : 24 ≤ q ^ 2 - 1 := by
-    have := Nat.pow_le_pow_left h5 2
-    omega
-  have h2 : 120 ≤ q * (q ^ 2 - 1) := Nat.mul_le_mul h5 h1
-  have h3 : 60 ≤ q * (q ^ 2 - 1) / 2 := (Nat.le_div_iff_mul_le (by norm_num)).2 (by omega)
-  exact Nat.mul_le_mul h3 h2
-
 end KG531Basic
 
 theorem KG531Cfg.false_of_card_lt {S : Type} [Group S] [Finite S] {t : S}
@@ -181,14 +172,14 @@ theorem KG531Cfg.false_of_card_lt {S : Type} [Group S] [Finite S] {t : S}
   rw [hN] at hd
   have hpos : 0 < N := hN ▸ Nat.card_pos
   have := Nat.le_of_dvd hpos hd
-  have := KG531Basic.le_expr h.five
+  have := le_expr h.five
   omega
 
 theorem kg531_l3 (p f : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) :
     KG531Empty (fun X _ => LieModel X .PSL 3 p f) := by
   intro S _ _ hS hnab hL t B₁ B₂ p' f' h
   have hX : StatedClassicalModel S .PSL 3 p f :=
-    CFSG.GH74.statedClassicalModel_of_lieModel (by norm_num) hL
+    LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
   have ht2 : t * t = 1 := by
     rw [← pow_two, ← h.t_ord]
     exact pow_orderOf_eq_one t
@@ -222,7 +213,7 @@ theorem kg531_u3 (p f : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) :
     KG531Empty (fun X _ => LieModel X .PSU 3 p f) := by
   intro S _ _ hS hnab hL t B₁ B₂ p' f' h
   have hX : StatedClassicalModel S .PSU 3 p f :=
-    CFSG.GH74.statedClassicalModel_of_lieModel (by norm_num) hL
+    LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL
   have ht2 : t * t = 1 := by
     rw [← pow_two, ← h.t_ord]
     exact pow_orderOf_eq_one t

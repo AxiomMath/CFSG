@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Asc77.AscT3CIIC3
 public import CFSG.ClassicalInvolution.Asc77.AscT3CLate8A
 public import CFSG.ClassicalInvolution.Asc77.AscT3CLate9A
 public import CFSG.ClassicalInvolution.Asc77.AscT3RPsi
+import CFSG.ClassicalInvolution.Asc77.AscT3CLate8AEng
 
 public section
 
@@ -58,7 +59,7 @@ theorem Std20.r9_JW_sq (d : Std20 p f K K' J S R R' W V z t) {b : G} (hb : b ∈
     · exact h1
   rw [hKsK'] at hvv
   have hJW := d.late_isSylow2In_JW d.late_JW
-  obtain ⟨c, hc, hcP⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hJW hSyl
+  obtain ⟨c, hc, hcP⟩ := Thompson.exists_conj_of_isSylow2In hJW hSyl
   have hb' : c * b * c⁻¹ ∈ Subgroup.zpowers v₀ := by
     rw [← hcP, mem_conjSub_iff]
     have e : c⁻¹ * (c * b * c⁻¹) * c = b := by group
@@ -142,7 +143,7 @@ theorem Std20.r9_hinj (d : Std20 p f K K' J S R R' W V z t) (c8 : Concl20_8 S K'
   have hxK' : v ^ n ∈ K' := d.hR'.1 hxR'
   have hx2 : IsPGroup 2 ↥(Subgroup.zpowers (v ^ n)) :=
     S.isPGroup.to_le (Subgroup.zpowers_le.mpr hxS)
-  obtain ⟨m, hm2, hm1⟩ := late_exists_pow_invol hx2 h1
+  obtain ⟨m, hm2, hm1⟩ := late_exists_pow_involE hx2 h1
   have hmV : (v ^ n) ^ m ∈ V := V.pow_mem hxV m
   have hmK' : (v ^ n) ^ m ∈ K' := K'.pow_mem hxK' m
   have ht : (v ^ n) ^ m = t := d.eq_t_of_invol_mem_V hmV hm2 hm1

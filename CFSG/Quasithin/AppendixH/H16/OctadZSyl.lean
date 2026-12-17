@@ -20,7 +20,7 @@ private theorem xorF_comm (s t : Fin 16) : xorF s t = xorF t s := by
   apply Fin.ext
   simp [xorF, Nat.xor_comm]
 
-private theorem conj_mem_fixO {d k : S24} (hd : d ∈ octStab octad0) (hk : k ∈ fixO) :
+public theorem conj_mem_fixO {d k : S24} (hd : d ∈ octStab octad0) (hk : k ∈ fixO) :
     d * k * d⁻¹ ∈ fixO := by
   have hk' : k ∈ octStab octad0 := fixO_le_octStab_octad0 hk
   have hmem : (⟨k, hk'⟩ : ↥(octStab octad0)) ∈ (octFix octad0).subgroupOf (octStab octad0) :=
@@ -72,7 +72,7 @@ theorem fixO_sup_dGrp_le_cent :
     rw [Set.mem_singleton_iff] at hy
     subst hy
     obtain ⟨u, hu⟩ := mem_dGrp_iff.mp hd
-    rw [← hu, ← dPerm_one, dPerm_mul, dPerm_mul, xorF_comm]
+    rw [← hu, ← dPerm_one, dPerm_mul_closed, dPerm_mul_closed, xorF_comm]
 
 theorem isPGroup_fixO_sup_dGrp : IsPGroup 2 ↥(fixO ⊔ dGrp) := by
   refine IsPGroup.of_card (n := 7) ?_
@@ -102,24 +102,6 @@ private theorem imgCd_zpowers_koOne_eq_zpowers :
       exact ⟨n, by simpa using congrArg Subtype.val hn⟩
   rw [hsub, MonoidHom.map_zpowers]
 
-private theorem mem_fixV_zpowers_iff' {V : Type*} [CommGroup V] {a : MulAut V} {x : V} :
-    x ∈ fixV (Subgroup.zpowers a) ↔ a x = x := by
-  constructor
-  · intro hx
-    exact mem_fixV.1 hx a (Subgroup.mem_zpowers a)
-  · intro hx
-    rw [mem_fixV]
-    intro g hg
-    have hle : Subgroup.zpowers a ≤ MulAction.stabilizer (MulAut V) x :=
-      Subgroup.zpowers_le.mpr ((MulAction.mem_stabilizer_iff).2 (by simpa [MulAut.smul_def] using hx))
-    have hg' := hle hg
-    rwa [MulAction.mem_stabilizer_iff, MulAut.smul_def] at hg'
-
-private theorem rho_mem_octV5' {γ : ↥AutPerm} (hγ : (γ : S24) ∈ octStab octad0) {y : W11}
-    (hy : y ∈ octV5) : rhoC11 AutPerm le_rfl γ y ∈ octV5 :=
-  isActsInv_octV5 (fun v => rhoC11 AutPerm le_rfl γ v)
-    ⟨rhoC11 AutPerm le_rfl γ, rhoCd_mem_imgCd γ.2 hγ, rfl⟩ y hy
-
 private theorem conj_mem_dGrp {g d : S24} (hg : g ∈ octStab octad0)
     (hgM : g ∈ M24g) (hgz : g * koPerm 1 = koPerm 1 * g) (hd : d ∈ dGrp) : g * d * g⁻¹ ∈ dGrp := by
   obtain ⟨u, hu⟩ := mem_dGrp_iff.mp hd
@@ -132,13 +114,13 @@ private theorem conj_mem_dGrp {g d : S24} (hg : g ∈ octStab octad0)
   let zA : ↥AutPerm := ⟨koPerm 1, koPerm_mem_M24g' 1⟩
   change rhoC11 AutPerm le_rfl (gA * dA * gA⁻¹) x = x
   have hgAx5 : rhoC11 AutPerm le_rfl gA⁻¹ x ∈ octV5 :=
-    rho_mem_octV5' (by simpa [gA] using (octStab octad0).inv_mem hg) (octVz_le_octV5 hx)
+    rho_mem_octV5 (by simpa [gA] using (octStab octad0).inv_mem hg) (octVz_le_octV5 hx)
   have hgAxw : rhoC11 AutPerm le_rfl gA⁻¹ x ∈ octWz := by
     have hxw : x ∈ fixV (Subgroup.zpowers (rhoC11 AutPerm le_rfl zA)) := by
       rw [← imgCd_zpowers_koOne_eq_zpowers, fixV_imgCd_zpowers_koOne]
       exact octVz_le_octWz hx
-    have hzx : rhoC11 AutPerm le_rfl zA x = x := (mem_fixV_zpowers_iff').1 hxw
-    rw [← fixV_imgCd_zpowers_koOne, imgCd_zpowers_koOne_eq_zpowers, mem_fixV_zpowers_iff']
+    have hzx : rhoC11 AutPerm le_rfl zA x = x := (Quasithin.mem_fixV_zpowers_iff_apply).1 hxw
+    rw [← fixV_imgCd_zpowers_koOne, imgCd_zpowers_koOne_eq_zpowers, Quasithin.mem_fixV_zpowers_iff_apply]
     have hzg : zA * gA = gA * zA := Subtype.ext (by simpa [zA, gA, Subgroup.coe_mul] using hgz.symm)
     have hzgi : zA * gA⁻¹ = gA⁻¹ * zA := by
       have h1 : gA⁻¹ * zA * gA = zA := by
@@ -254,7 +236,7 @@ theorem pCoreOf_cent_koOne :
   have hPnorm : (P.subgroupOf C).Normal := fixO_sup_dGrp_normal_in_cent
   have hP2 : IsPGroup 2 P := isPGroup_fixO_sup_dGrp
   have hle : P ≤ pCoreOf 2 C :=
-    CFSG.Quasithin.AppendixH.H14.le_pCoreOf_of_normal hPC hPnorm hP2
+    H13.NQBlock.le_pCoreOf_of_subgroupOf_normal hPC hPnorm hP2
   have hcardP : Nat.card ↥P = 128 := card_fixO_sup_dGrp
   have hcardC : Nat.card ↥(pCoreOf 2 C) = 128 := card_pCoreOf_cent_koOne
   exact (Subgroup.eq_of_le_of_card_ge hle (by rw [hcardC, hcardP])).symm

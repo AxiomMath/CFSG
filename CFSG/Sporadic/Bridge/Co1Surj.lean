@@ -1,31 +1,27 @@
 module
 
 public import CFSG.Sporadic.Co1
-public import CFSG.Sporadic.Presentation.Co1
 public import CFSG.Sporadic.Bridge.VecSurj
 public import Certificates.Data.CFSGNative.Bridge.SurjD
 public meta import Certificates.Data.CFSGNative.Bridge.SurjD
 public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
-public import Certificates.Certificate9100
-public import Certificates.Certificate9202
-public import Certificates.Certificate3024
 public import CFSG.Sporadic.Bridge.HomSurj
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 import all CFSG.Blueprint.NativeSporadic
-public import CFSG.Sporadic.Co1Base
 public import CFSG.Sporadic.Th.F2Spec
+import Certificates.Kernel.Co1.Bridge
+import Certificates.Kernel.Sporadic.Co1.Rels
+public meta import CFSG.Certificates.CosetTablePresented
+public import CFSG.Sporadic.Presentation.Co1Inputs
+public import CFSG.Sporadic.Presentation.Common
+public meta import Mathlib
+public meta import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 
 public section
 
 namespace CFSG.Sporadic.Bridge.Co1
 
 open CFSG.Sporadic.SmallF2 CFSG.Sporadic.Bridge.SurjD.Native TauCeti
-
-theorem bridge_hom :
-    ∃ φ : Sporadic.co1Presentation.Group →*
-      GL (Fin (CFSG.Sporadic.Co1.Native.co1Data ()).d) (ZMod 2),
-    J CFSG.Sporadic.Co1.Native.co1Data ≤ φ.range :=
-  Certificates.certificate9202
 
 private theorem presentation_eq : SporadicName.Co1.presentation = Sporadic.co1Presentation := rfl
 
@@ -54,13 +50,13 @@ theorem nonempty_mulEquiv_of_card_le
     Nonempty (Blueprint.NativeSporadic.Co1 ≃* SporadicName.Co1.presentation.Group)
   rw [presentation_eq]
   intro hfin hcard
-  obtain ⟨φ, hφ⟩ := bridge_hom
+  obtain ⟨φ, hφ⟩ := CertificateChecks.KernelSpor.Co1Rels.le_range
   obtain ⟨e⟩ := nonempty_mulEquiv_of_le_range φ hφ hcard (le_of_eq card_J.symm)
   exact ⟨nativeEquiv.trans e⟩
 
 theorem nonempty_mulEquiv :
     Nonempty (Blueprint.NativeSporadic.Co1 ≃* SporadicName.Co1.Group) :=
-  nonempty_mulEquiv_of_card_le Presentation.Co1.finite_card_le.1
-    Presentation.Co1.finite_card_le.2
+  nonempty_mulEquiv_of_card_le CertificateChecks.KernelCo1.co1.1
+    CertificateChecks.KernelCo1.co1.2
 
 end CFSG.Sporadic.Bridge.Co1

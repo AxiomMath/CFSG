@@ -51,7 +51,6 @@ import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompSUD4
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompSUE6
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompSUE7
 import CFSG.LocalAnalysis.StandardType.GGIrred937F4BFrames
-import CFSG.RankThree.PartOne.KD4T.Certs
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.TwCompSUAut
 public import CFSG.RankThree.PartOne.KE.A1Action
 public import CFSG.RankThree.PartOne.KE.A1Levi
@@ -157,7 +156,7 @@ private theorem exists_a2Frame_of_a2Pair_E7
         frameRoots σ = a2Roots α β := by
   obtain ⟨v, h0, h2⟩ :=
     CFSG.HardMathSupport.Timmesfeld.CrossChar.exists_weyl_a2Pair_E7 h
-  have hfr := (CFSG.HardMathSupport.Timmesfeld.CrossChar.e7_base_frame (L := L)).transport v
+  have hfr := (HardMathSupport.Solomon.Coordinator.LieSemisimple.e7FiveFrame (L := L)).transport v
   let σ : Fin 3 → Fin 3 → Fin Tag.E7.rank → ℤ := fun i j =>
     v • CFSG.RankThree.PartOne.KE.sigmaRoot 1 i j
   have h01 : σ 0 1 = α := by
@@ -183,13 +182,13 @@ private theorem exists_a2Frame_of_a2Pair_E8
   have h01 : σ 0 1 = α := by
     change CFSG.RankThree.PartOne.KE.sigmaRootE8 v 0 1 = α
     rw [CFSG.RankThree.PartOne.KE.sigmaRootE8_eq_smul,
-      CFSG.RankThree.PartOne.KE.e8chainRoot13_values.1]
+      CertificateChecks.Batch1952.e8chainRoot13_values_13.1]
     change v • (Pi.single 0 1 : Fin Tag.E8.rank → ℤ) = α
     exact h0
   have h12 : σ 1 2 = β := by
     change CFSG.RankThree.PartOne.KE.sigmaRootE8 v 1 2 = β
     rw [CFSG.RankThree.PartOne.KE.sigmaRootE8_eq_smul,
-      CFSG.RankThree.PartOne.KE.e8chainRoot13_values.2.1]
+      CertificateChecks.Batch1952.e8chainRoot13_values_13.2.1]
     change v • (Pi.single 2 1 : Fin Tag.E8.rank → ℤ) = β
     exact h2
   have hroots : frameRoots σ = a2Roots α β :=

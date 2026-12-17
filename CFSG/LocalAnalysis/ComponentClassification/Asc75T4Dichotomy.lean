@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4Local
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveApply
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.AschbacherComponentTypeTheorem5MilestoneDefs
 
 public section
 
@@ -91,7 +96,7 @@ theorem toBar_mem_map_layer {Q : Subgroup G} {k : normalizer (Q : Set G)}
     e₀.trans ((MonoidHom.ofInjective (quotientEmbedding_injective Q)).trans
       (MulEquiv.subgroupCongr (bar_D_eq_range Q).symm))
   have h1 : e (QuotientGroup.mk' _ ⟨k, hkQ⟩) ∈ CFSG.layer (bar Q Q) := by
-    rw [← layer_map_mulEquiv e]
+    rw [← Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer e]
     exact ⟨_, hlay, rfl⟩
   exact ⟨_, h1, rfl⟩
 
@@ -156,7 +161,7 @@ theorem exists_hyp3_bar {Q : Subgroup G} (htight : TightlyEmbedded Q) {g : G}
         (rightConjugate_eq_self_iff _ y).mpr (le_normalizer hy)]
     exact (hQgt.2 y hyQg).of_dvd_nat
       (Subgroup.card_dvd_of_le (inf_le_inf inf_le_left (Subgroup.map_mono inf_le_left)))
-  exact ⟨S, hS, hTS, hbot, hyp3_bar le_rfl (core_le Q) le_normalizer hTH hTH hT2 hT1 hbot
+  exact ⟨S, hS, hTS, hbot, hyp3_bar le_rfl (Lemma22Full.core_le Q) le_normalizer hTH hTH hT2 hT1 hbot
     inf_le_right hTP heven htightP hS hTS hSN hidx⟩
 
 theorem exists_thm3Conclusion (h3 : AschbacherTheorem3.Theorem3Statement) {Q : Subgroup G}
@@ -185,7 +190,7 @@ theorem commutator_mem_or_thm3Alt3 (h3 : AschbacherTheorem3.Theorem3Statement) {
       Thm3Alt3 (bar Q Q) (bar Q T) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hTH : T ≤ normalizer (Q : Set G) := hT.le.trans inf_le_right
-  have hE2 : IsPGroup 2 E := isPGroup_of_sq_eq_one hE
+  have hE2 : IsPGroup 2 E := AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq hE
   have hT1 : T ≠ ⊥ := by
     intro h
     have : Nat.card E = 1 := by
@@ -246,7 +251,7 @@ theorem le_normalizer_or_thm3Alt3 (h3 : AschbacherTheorem3.Theorem3Statement) {Q
   · left
     have hTH : T ≤ normalizer (Q : Set G) := hT.le.trans inf_le_right
     have hTQg : T ≤ rightConjugate Q g := hT.le.trans inf_le_left
-    have hcov := le_inf_centralizer_sup (isPGroup_of_sq_eq_one hE) (odd_card_oddCoreIn Q)
+    have hcov := le_inf_centralizer_sup (AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq hE) (odd_card_oddCoreIn Q)
       (by rw [← oddCoreIn_twoPrimeLayerIn Q]; exact oddCoreIn_le _)
       ((twoPrimeLayerIn_le Q).trans (normalIn_le_normalizer (oddCoreIn_normalIn Q)))
       ((hET.trans hTH).trans (normalizer_le_normalizer_oddCoreIn Q))
@@ -257,7 +262,7 @@ theorem le_normalizer_or_thm3Alt3 (h3 : AschbacherTheorem3.Theorem3Statement) {Q
     have he1' : e ≠ 1 := fun h => he1 (Subtype.ext h)
     have hCe : centralizer (E : Set G) ≤ normalizer (rightConjugate Q g : Set G) :=
       (centralizer_le (Set.singleton_subset_iff.mpr heE)).trans
-        (centralizer_le_of_involution hQgt (hTQg (hET heE)) (orderOf_eq_prime (hE e heE) he1'))
+        (StandardSubgroupAPI.centralizer_le_normalizer_of_mem_of_orderOf_eq_two hQgt (hTQg (hET heE)) (orderOf_eq_prime (hE e heE) he1'))
     have hO : oddCoreIn Q ≤ normalizer (rightConjugate Q g : Set G) :=
       le_normalizer_of_fourGroup hQgt (hET.trans hTQg) hE hE4 (odd_card_oddCoreIn Q)
         ((hET.trans hTH).trans (normalizer_le_normalizer_oddCoreIn Q))

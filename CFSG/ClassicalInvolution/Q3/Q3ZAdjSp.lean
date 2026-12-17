@@ -81,3 +81,20 @@ theorem spMap_shortBlock (φ : K →+* K') {i j : Fin n} (hij : i ≠ j) (A : SL
   rfl
 
 end CFSG.ClassicalInvolution.Q3.Q3Z
+
+end
+
+namespace CFSG.HardMathSupport.Curtis.NaturalModuleCensus
+open CFSG.Open
+
+public theorem nonempty_statedSp_mulEquiv_zmod_two {K : Type} [Field K] [Finite K] (r : ℕ)
+    (hK : Nat.card K = 2) : Nonempty (StatedSp r K ≃* StatedSp r (ZMod 2)) := by
+  classical
+  have : Fintype K := Fintype.ofFinite K
+  have h : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card]; exact hK
+  let e : ZMod 2 ≃+* K := ZMod.ringEquivOfPrime K Nat.prime_two h
+  exact ⟨(MulEquiv.ofBijective (CFSG.ClassicalInvolution.Q3.Q3Z.spMap (n := r) e.toRingHom)
+    ⟨CFSG.ClassicalInvolution.Q3.Q3Z.spMap_injective _,
+      CFSG.ClassicalInvolution.Q3.Q3Z.spMap_surjective e⟩).symm⟩
+
+end CFSG.HardMathSupport.Curtis.NaturalModuleCensus

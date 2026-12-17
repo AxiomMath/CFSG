@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight89KJ2Nine
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.ONan.InvolutionCentralizers
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -42,7 +43,7 @@ theorem j2AutCore_eq_bot_of_card_dvd_sixteen
     (T : Subgroup J) (hKN : K ≤ normalizer (T : Set J)) (h16 : Nat.card T ∣ 16) : T = ⊥ := by
   by_contra hne
   have : Nontrivial T := (nontrivial_iff_ne_bot T).mpr hne
-  obtain ⟨t, ht⟩ := exists_orderOf_eq_two_of_isPGroup (k91j2in_isPGroup_of_card_dvd h16)
+  obtain ⟨t, ht⟩ := exists_orderOf_two (k91j2in_isPGroup_of_card_dvd h16)
   have ht1 : t ≠ 1 := by
     rintro rfl
     simp at ht

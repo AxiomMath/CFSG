@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Models
+import CFSG.Mathlib.Algebra.Group.Even
 
 public section
 
@@ -85,8 +86,6 @@ theorem heisSU_not_mem_fixMid (a b : F) (hab : b + σ b + σ a * a = 0) (ha : a 
   have := congrFun h' 0
   simp [heisenbergMatrix] at this
   exact ha this
-
-theorem not_even_three : ¬ Even 3 := by decide
 
 theorem weight_ne_toStd_pos :
     ∀ i : Fin 3, i ≠ Fin.rev i →

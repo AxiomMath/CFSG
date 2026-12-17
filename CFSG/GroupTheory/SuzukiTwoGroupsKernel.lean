@@ -4,6 +4,8 @@ public import CFSG.GroupTheory.SuzukiTwoGroupsBasic
 public import CFSG.GroupTheory.SuzukiTwoGroupsCoprime
 public import CFSG.GroupTheory.SuzukiTwoGroupsQuadratic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Frattini.Core
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -145,11 +147,6 @@ theorem pow_dvd_two_pow_sub_one_of_dvd {n k p c : ℕ} (hp : p.Prime) (hk1 : 1 �
       exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 hpn)
     exact hcop.dvd_of_dvd_mul_right hck
 
-theorem odd_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) : Odd (2 ^ n - 1) := by
-  obtain ⟨t, ht⟩ : ∃ t, 2 ^ n = 2 * t ∧ 1 ≤ t :=
-    ⟨2 ^ (n - 1), by rw [← pow_succ', Nat.sub_add_cancel hn], Nat.one_le_two_pow⟩
-  exact ⟨t - 1, by omega⟩
-
 section Kernel
 
 variable [Finite S] (hS : IsPGroup 2 S) {A : Subgroup (MulAut S)}
@@ -254,7 +251,7 @@ theorem exists_subgroup_sq_le_omega₁ {x₀ : S} (hx₀ : orderOf x₀ = 2) {β
     intro x hx y hy
     rw [hEmem]
     have hc : Commute x ⁅x, y⁆ := hΦZ _ (hcommΦ x hx y hy) x hx
-    have h1 : ⁅x * x, y⁆ = ⁅x, y⁆ * ⁅x, y⁆ := commutatorElement_mul_left_of_commute hc
+    have h1 : ⁅x * x, y⁆ = ⁅x, y⁆ * ⁅x, y⁆ := Quasithin.F112R.St84.commutatorElement_mul_left_eq hc
     have h2 : ⁅x * x, y⁆ = 1 := by
       rw [← pow_two]
       exact commutatorElement_eq_one_iff_mul_comm.2 (hΦZ _ (hsqΦ x hx) y hy).symm
@@ -361,7 +358,7 @@ theorem false_of_apply_eq_self_of_pow_eq_one [IsCyclic A] {x₀ : S} (hx₀ : or
   have hp2 : p ≠ 2 := by
     rintro rfl
     rw [hI] at hpI
-    exact (Nat.not_even_iff_odd.2 (odd_two_pow_sub_one hn1)) (even_iff_two_dvd.2 hpI)
+    exact (Nat.not_even_iff_odd.2 (odd_two_pow_sub_one' hn1)) (even_iff_two_dvd.2 hpI)
   have hm : Odd p := hp.odd_of_ne_two hp2
   obtain ⟨R, hRst, hER, hsqE, hCE, r₁, hr₁R, hr₁E⟩ :=
     exists_subgroup_sq_le_omega₁ hS hAcomm htrans hx₀ hβA hβI hm hβp hβ1

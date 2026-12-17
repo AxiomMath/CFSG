@@ -39,7 +39,7 @@ theorem stmt6_1_8_F4 (h432 : Stmt4_3_2_F4) (h615 : Stmt6_1_5_F4) :
   have hE := h.hypE61_F4 h432
   have hNV := hE.normalizer_le
   refine ⟨fun U H hU hUV hHU => h.inf_eq_inf_normalizer hNV hU hUV hHU, fun H hH => ?_⟩
-  have hU := inf_omegaOneCenter_ne_bot h.sylow.1 h.toHyp611.isElemAbelian h.toHyp611.le_T
+  have hU := Vol2.Ch11.SecS.inf_omegaOneCenter_ne_bot' h.sylow.1 h.toHyp611.isElemAbelian h.toHyp611.le_T
     h.toHyp611.T_le_normalizer h.toHyp611.ne_bot
   refine h.inf_eq_inf_normalizer hNV hU inf_le_left ?_
   have hHZ := h615 G T M L V n h.toHyp611 H hH

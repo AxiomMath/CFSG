@@ -52,8 +52,8 @@ theorem card_layerSub {q : ℕ} (hσs : Function.Surjective σ)
     Nat.card (layerSub t σ k) = q ^ (rootsGe t k).ncard := by
   rw [card_layerSub_eq]
   refine card_rootSpan_inf_twistedFixedGroup hσs hq (fun α h => ⟨h.1, h.2.1⟩)
-    (fun α h => ⟨h.1.permLattice t.cartan_perm, by rw [height_permLattice]; exact h.2.1,
-      by rw [height_permLattice]; exact h.2.2⟩) ?_
+    (fun α h => ⟨h.1.permLattice t.cartan_perm, by rw [ToralSign.height_permLattice]; exact h.2.1,
+      by rw [ToralSign.height_permLattice]; exact h.2.2⟩) ?_
   intro α hα β hβ a b ha hb hr
   have ha' : (1 : ℤ) ≤ a := by exact_mod_cast ha
   have hb' : (1 : ℤ) ≤ b := by exact_mod_cast hb

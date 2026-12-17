@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.ExcOuter
 public import CFSG.RankThree.PartOne.S11d.OrthCaseH
 public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporLocal
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.InnLin
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -22,37 +24,6 @@ section Models
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {W : Type} [AddCommGroup W] [Module K W]
   [FiniteDimensional K W]
-
-theorem klein_commutator_orthogonal_six_all (Q : QuadraticForm K W)
-    (hQ : (QuadraticMap.polarBilin Q).Nondegenerate) (hd : Module.finrank K W = 6)
-    (hts : ∃ U : Submodule K W, Module.finrank K U = 3 ∧ ∀ u ∈ U, Q u = 0) :
-    Nonempty (commutator (TauCeti.QuadraticMap.orthogonalGroup Q) ≃* StatedSL 4 K) := by
-  obtain ⟨e⟩ := CFSG.RankThree.PartOne.K159.Klein.exists_isometry_quadPlus_three Q hQ hd hts
-  obtain ⟨hs, hp⟩ := CFSG.RankThree.PartOne.K159.Klein.sl4_isSimpleGroup_and_perfect (K := K)
-  have hρinj := CFSG.RankThree.PartOne.KCOrthogonal.transportHom_injective e
-    (CFSG.RankThree.PartOne.K159.Klein.rho : Matrix.SpecialLinearGroup (Fin 4) K →* _)
-    CFSG.RankThree.PartOne.K159.Klein.rho_injective
-  have hρmem := CFSG.RankThree.PartOne.KCOrthogonal.transportHom_mem e
-    (CFSG.RankThree.PartOne.K159.Klein.rho : Matrix.SpecialLinearGroup (Fin 4) K →* _)
-    CFSG.RankThree.PartOne.K159.Klein.rho_mem
-  set O := TauCeti.QuadraticMap.orthogonalGroup Q with hO
-  set ρ := CFSG.RankThree.PartOne.KCOrthogonal.transportHom e
-    (CFSG.RankThree.PartOne.K159.Klein.rho : Matrix.SpecialLinearGroup (Fin 4) K →* _) with hρ
-  have hle : ρ.range ≤ O := by
-    rintro _ ⟨g, rfl⟩
-    exact hρmem g
-  have hcard : Nat.card O = 2 * Nat.card (Matrix.SpecialLinearGroup (Fin 4) K) := by
-    rw [CFSG.Timmesfeld.ClassicalOrders.card_orthogonalGroup_congr e,
-      CFSG.RankThree.PartOne.K159.Klein.card_orthogonalGroup_quadPlus_three]
-  obtain ⟨-, -, -, -, -, -, hcomm, -⟩ :=
-    CFSG.RankThree.PartOne.KCOrthogonal.derived_of_index_two_model O ρ hρinj hle hcard
-  have h1 : (commutator ↥O).map O.subtype = ρ.range := by
-    rw [Subgroup.map_subtype_commutator, hcomm]
-  let e1 : commutator ↥O ≃* ρ.range :=
-    (Subgroup.equivMapOfInjective _ O.subtype O.subtype_injective).trans
-      (MulEquiv.subgroupCongr h1)
-  let e2 : ρ.range ≃* Matrix.SpecialLinearGroup (Fin 4) K := (MonoidHom.ofInjective hρinj).symm
-  exact ⟨e1.trans (e2.trans (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 4 K))⟩
 
 theorem lieModel_quotient_orthDerived_pm {R : QuadraticForm K W} {G : Type} [Group G] {m f : ℕ}
     (hR : (QuadraticMap.polarBilin R).Nondegenerate) (hm : 4 ≤ m)
@@ -74,7 +45,7 @@ theorem lieModel_quotient_orthDerived_pm {R : QuadraticForm K W} {G : Type} [Gro
       have h1 := Subgroup.map_center_eq φ'
       rw [hZ] at h1
       exact (Subgroup.map_eq_bot_iff_of_injective _ φ'.injective).mp h1
-    exact Or.inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+    exact Or.inl (LieModel.of_mulEquiv
       (CFSG.RankThree.PartOne.Sec66T.centerQuotientEquivSelf hZG).symm
       (CFSG.RankThree.PartOne.lieModel_of_orthDerived_plus hm hf hcard e φ))
   · obtain ⟨e⟩ := he
@@ -88,7 +59,7 @@ theorem lieModel_quotient_orthDerived_pm {R : QuadraticForm K W} {G : Type} [Gro
       have h1 := Subgroup.map_center_eq φ'
       rw [hZ] at h1
       exact (Subgroup.map_eq_bot_iff_of_injective _ φ'.injective).mp h1
-    exact Or.inr (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+    exact Or.inr (LieModel.of_mulEquiv
       (CFSG.RankThree.PartOne.Sec66T.centerQuotientEquivSelf hZG).symm
       (CFSG.RankThree.PartOne.lieModel_of_orthDerived_minus hm hf hcard hirr e φ))
 
@@ -97,40 +68,6 @@ end Models
 section DeterminantTransport
 
 variable {K : Type} [Field K] [CharP K 2]
-
-theorem nonempty_mulEquiv_determinantFactor (F : Subgroup (DeterminantIsometries K))
-    (hF : F = determinantLeftFactor K ∨ F = determinantRightFactor K) :
-    Nonempty (Matrix.SpecialLinearGroup (Fin 2) K ≃* ↥F) := by
-  have hsq : ∀ c : Kˣ, c ^ 2 = 1 → c = 1 := by
-    intro c hc
-    have h1 : ((c : K) - 1) ^ 2 = 0 := by
-      have h2 : (c : K) ^ 2 = 1 := by rw [← Units.val_pow_eq_pow_val, hc, Units.val_one]
-      have h3 : (2 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 2
-      linear_combination h2 - (c : K) * h3 + h3
-    exact Units.ext (sub_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.1 h1))
-  rcases hF with rfl | rfl
-  · have hinj : Function.Injective
-        ((specialRho (K := K)).comp
-          (MonoidHom.inl _ _)) := by
-      rw [injective_iff_map_eq_one]
-      intro A hA
-      obtain ⟨c, hc2, hcA, -⟩ :=
-        (specialRho_eq_one_iff
-          (A, (1 : Matrix.SpecialLinearGroup (Fin 2) K))).1 hA
-      rw [hsq c hc2, map_one] at hcA
-      exact Matrix.SpecialLinearGroup.toGL_injective (hcA.trans (map_one _).symm)
-    exact ⟨MonoidHom.ofInjective hinj⟩
-  · have hinj : Function.Injective
-        ((specialRho (K := K)).comp
-          (MonoidHom.inr _ _)) := by
-      rw [injective_iff_map_eq_one]
-      intro A hA
-      obtain ⟨c, hc2, -, hcA⟩ :=
-        (specialRho_eq_one_iff
-          ((1 : Matrix.SpecialLinearGroup (Fin 2) K), A)).1 hA
-      rw [hsq c hc2, map_one] at hcA
-      exact Matrix.SpecialLinearGroup.toGL_injective (hcA.trans (map_one _).symm)
-    exact ⟨MonoidHom.ofInjective hinj⟩
 
 end DeterminantTransport
 
@@ -183,11 +120,11 @@ theorem false_of_isComponent_orthDerived_high (hO : LieOrderFormulasInput) {f₀
       omega)
   have hqs := CFSG.RankThree.PartOne.KCOrthogonal.isQuasisimple_orthDerived hR hT
   have hMtop : M = ⊤ :=
-    CFSG.ComponentClassification.RestrictedStd.Spor.eq_top_of_isComponent_of_isQuasisimple hqs hM
+    ComponentClassification.OddSelector.eq_top_of_isComponent_quasisimple hqs hM
   subst hMtop
   let eT : ↥(⊤ : Subgroup ↥(orthDerived R)) ≃* ↥(orthDerived R) := Subgroup.topEquiv
   have hL' : IsLThreeFour (↥(orthDerived R) ⧸ Subgroup.center ↥(orthDerived R)) :=
-    IsLThreeFour.of_mulEquiv (QuotientGroup.congr _ _ eT (Subgroup.map_center_eq eT)) hL
+    Solomon.Coordinator.I28_8.isLThreeFour_of_equiv (QuotientGroup.congr _ _ eT (Subgroup.map_center_eq eT)) hL
   obtain ⟨m, hm⟩ := CFSG.ComponentClassification.UnbalancedCatalog.even_finrank_of_charTwo R hR
   have h6 : 2 * 3 ≤ finrank K W := by
     obtain ⟨U, hU3, hUs⟩ := hT
@@ -222,18 +159,18 @@ theorem false_of_isComponent_orthDerived_minus (f₀ : ℕ) (_hf₀ : 1 ≤ f₀
   change IsSimpleGroup ↥(orthDerived R) at hs
   have := hs
   have hqs : CFSG.IsQuasisimple ↥(orthDerived R) :=
-    CFSG.RankThree.PartOne.KCOrthogonal.isQuasisimple_of_simple_nonabelian hnonab
+    Timmesfeld.CrossChar.isQuasisimple_of_simple_nonabelian hnonab
   have hMtop : M = ⊤ :=
-    CFSG.ComponentClassification.RestrictedStd.Spor.eq_top_of_isComponent_of_isQuasisimple hqs hM
+    ComponentClassification.OddSelector.eq_top_of_isComponent_quasisimple hqs hM
   subst hMtop
   let eT : ↥(⊤ : Subgroup ↥(orthDerived R)) ≃* ↥(orthDerived R) := Subgroup.topEquiv
   have hL' : IsLThreeFour (↥(orthDerived R) ⧸ Subgroup.center ↥(orthDerived R)) :=
-    IsLThreeFour.of_mulEquiv (QuotientGroup.congr _ _ eT (Subgroup.map_center_eq eT)) hL
+    Solomon.Coordinator.I28_8.isLThreeFour_of_equiv (QuotientGroup.congr _ _ eT (Subgroup.map_center_eq eT)) hL
   have hnab : ∃ a b : ↥(orthDerived R), a * b ≠ b * a := by
     by_contra hcon
     push Not at hcon
     exact hnonab hcon
-  have hZ : Subgroup.center ↥(orthDerived R) = ⊥ := up34_center_eq_bot_of_simple hnab
+  have hZ : Subgroup.center ↥(orthDerived R) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have hcard : Nat.card ↥(orthDerived R) = 20160 := by
     have h1 := card_eq_of_isLThreeFour hL'
     have h2 : Nat.card (↥(orthDerived R) ⧸ Subgroup.center ↥(orthDerived R)) =
@@ -426,7 +363,7 @@ theorem false_of_isComponentOf_fixedLayer (hO : LieOrderFormulasInput) {f₀ : �
   let e := eI.trans eM
   have hL' : IsLThreeFour (↥((I.subgroupOf (fixedComponentImage Q x)).map φ.toMonoidHom) ⧸
       Subgroup.center ↥((I.subgroupOf (fixedComponentImage Q x)).map φ.toMonoidHom)) :=
-    IsLThreeFour.of_mulEquiv (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)) hL
+    Solomon.Coordinator.I28_8.isLThreeFour_of_equiv (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)) hL
   exact false_of_isComponent_orthDerived hO hf₀ hK _ hx.polarBilin_fixed_nondegenerate hlist.1
     hlist.2 hM hL'
 

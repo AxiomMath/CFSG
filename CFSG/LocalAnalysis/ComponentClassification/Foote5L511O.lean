@@ -32,7 +32,6 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -45,14 +44,12 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
 public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -65,15 +62,12 @@ public import CFSG.RankThree.GroupTheory.SteinbergCEPrimeDimScalarCentralizer
 public import CFSG.RankThree.PartOne.S9.MinTwoAction.QuotientRep
 public import CFSG.RankThree.PartTwo.KFacts.AutPSL2
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.McL
-public import CFSG.Walter.J1
 public import CFSG.Walter.W67.Section5.Lemma57
 public import Certificates.Certificate3953
 public import Certificates.Certificate5007
-public import Certificates.Certificate5022
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+public import CFSG.Walter.J1.Local
+public import Certificates.Data.CFSGNative.Filter.TitsElem
 
 public noncomputable section
 
@@ -103,25 +97,25 @@ theorem R_le_H (hD : Foote5AutData 𝕊 Lin) {s : G} (hsN : s ∈ normalizer (S 
     (hr : r ∈ conjugate (S ⊓ L) s) (hr2 : r * r = 1) (hrlin : actG L ε r ∉ Lin) :
     S ⊓ L ≤ (Q ⊔ zpowers r) ⊔ (conjugate Q s⁻¹ ⊔ zpowers (s * r * s⁻¹)) := by
   intro ρ hρ
-  have hrS : r ∈ S := conjugate_le_of_mem_normalizer hsN inf_le_left hr
+  have hrS : r ∈ S := RankThree.PartTwo.Sec4.Sporadic.conjugate_le_of_mem_normalizer hsN inf_le_left hr
   have hrR : ∀ ρ ∈ S ⊓ L, r * ρ = ρ * r := fun ρ hρ =>
     h.commute_of_inf_conjugate_eq_bot hsN hRs hρ hr
   set b := s⁻¹ * ρ * s with hb
   have hbRs : b ∈ conjugate (S ⊓ L) s := by
-    rw [mem_conjugate_iff, hb, show s * (s⁻¹ * ρ * s) * s⁻¹ = ρ by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, hb, show s * (s⁻¹ * ρ * s) * s⁻¹ = ρ by group]
     exact hρ
-  have hbS : b ∈ S := conjugate_le_of_mem_normalizer hsN inf_le_left hbRs
+  have hbS : b ∈ S := RankThree.PartTwo.Sec4.Sporadic.conjugate_le_of_mem_normalizer hsN inf_le_left hbRs
   have hbR : ∀ ρ' ∈ S ⊓ L, b * ρ' = ρ' * b := fun ρ' hρ' =>
     h.commute_of_inf_conjugate_eq_bot hsN hRs hρ' hbRs
   have hρb : ρ = s * b * s⁻¹ := by rw [hb]; group
   have hzt := h.conj_t_eq_z hss hz
   have hQ' : ∀ q ∈ Q, s * q * s⁻¹ ∈ conjugate Q s⁻¹ := fun q hq => by
-    rw [mem_conjugate_iff, inv_inv, show s⁻¹ * (s * q * s⁻¹) * s = q by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, inv_inv, show s⁻¹ * (s * q * s⁻¹) * s = q by group]
     exact hq
   set H := (Q ⊔ zpowers r) ⊔ (conjugate Q s⁻¹ ⊔ zpowers (s * r * s⁻¹)) with hHdef
-  have hzH : z ∈ H := mem_sup_left (mem_sup_left h.zQ)
-  have hr'H : s * r * s⁻¹ ∈ H := mem_sup_right (mem_sup_right (mem_zpowers _))
-  have hqH : ∀ q ∈ Q, s * q * s⁻¹ ∈ H := fun q hq => mem_sup_right (mem_sup_left (hQ' q hq))
+  have hzH : z ∈ H := Subgroup.mem_sup_left (Subgroup.mem_sup_left h.zQ)
+  have hr'H : s * r * s⁻¹ ∈ H := Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers _))
+  have hqH : ∀ q ∈ Q, s * q * s⁻¹ ∈ H := fun q hq => Subgroup.mem_sup_right (Subgroup.mem_sup_left (hQ' q hq))
   rw [hρb]
   rcases h.mem_Q_mul_of_centralizes_R ε hD hrS hr2 hrlin hrR hbS hbR with h1 | h1 | h1 | h1
   · exact hqH b h1
@@ -138,7 +132,7 @@ theorem mem_H_of_not_lin (hD : Foote5AutData 𝕊 Lin) {s : G} (hsN : s ∈ norm
     (hr : r ∈ conjugate (S ⊓ L) s) (hr2 : r * r = 1) (hrlin : actG L ε r ∉ Lin) {e : G}
     (heS : e ∈ S) (he2 : e * e = 1) (helin : actG L ε e ∉ Lin) :
     e ∈ (Q ⊔ zpowers r) ⊔ (conjugate Q s⁻¹ ⊔ zpowers (s * r * s⁻¹)) := by
-  have hrS : r ∈ S := conjugate_le_of_mem_normalizer hsN inf_le_left hr
+  have hrS : r ∈ S := RankThree.PartTwo.Sec4.Sporadic.conjugate_le_of_mem_normalizer hsN inf_le_left hr
   have hrR : ∀ ρ ∈ S ⊓ L, r * ρ = ρ * r := fun ρ hρ =>
     h.commute_of_inf_conjugate_eq_bot hsN hRs hρ hr
   have heN := h.S_le heS
@@ -166,19 +160,19 @@ theorem mem_H_of_not_lin (hD : Foote5AutData 𝕊 Lin) {s : G} (hsN : s ∈ norm
     group
   have hyR := (h.actG_fix_iff ε hyS).mp hyfix
   have hzt : z ∈ (Q ⊔ zpowers r) ⊔ (conjugate Q s⁻¹ ⊔ zpowers (s * r * s⁻¹)) :=
-    mem_sup_left (mem_sup_left h.zQ)
+    Subgroup.mem_sup_left (Subgroup.mem_sup_left h.zQ)
   have htH : t ∈ (Q ⊔ zpowers r) ⊔ (conjugate Q s⁻¹ ⊔ zpowers (s * r * s⁻¹)) := by
-    refine mem_sup_right (mem_sup_left ?_)
-    rw [mem_conjugate_iff, inv_inv, ← hz]
+    refine Subgroup.mem_sup_right (Subgroup.mem_sup_left ?_)
+    rw [SolAltLit.mem_conjugate_iff_conj, inv_inv, ← hz]
     exact h.zQ
   have hrH : r ∈ (Q ⊔ zpowers r) ⊔ (conjugate Q s⁻¹ ⊔ zpowers (s * r * s⁻¹)) :=
-    mem_sup_left (mem_sup_right (mem_zpowers r))
+    Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers r))
   have hρ₁H := h.R_le_H ε hD hsN hss hRs hz hr hr2 hrlin hρ₁R
   have he : e = y * ρ₁ * r⁻¹ := by rw [hy]; group
   rw [he]
   refine mul_mem (mul_mem ?_ hρ₁H) (inv_mem hrH)
   have hqH : ∀ q ∈ Q, q ∈ (Q ⊔ zpowers r) ⊔ (conjugate Q s⁻¹ ⊔ zpowers (s * r * s⁻¹)) :=
-    fun q hq => mem_sup_left (mem_sup_left hq)
+    fun q hq => Subgroup.mem_sup_left (Subgroup.mem_sup_left hq)
   rcases h.mem_Q_mul_of_centralizes_R ε hD hrS hr2 hrlin hrR hyS hyR with h1 | h1 | h1 | h1
   · exact hqH y h1
   · rw [show y = (y * t) * t⁻¹ by group]

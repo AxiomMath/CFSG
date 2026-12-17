@@ -14,16 +14,6 @@ open CFSG.ComponentClassification.AschbacherTheorem5.DeltaLocal
 open CFSG.ComponentClassification.RankTwoOddLie
 open scoped MatrixGroups
 
-theorem q8_central : ∀ x : QuaternionGroup 2, (∀ y, x * y = y * x) → x = 1 ∨ x = a 2 := by
-  decide
-
-theorem q8_a_one_sq : (a 1 : QuaternionGroup 2) ^ 2 = a 2 := by decide
-
-theorem q8Hom_a_one {X : Type} [Group X] {p q : X} (h : IsQ8Pair p q) : q8Hom h (a 1) = p := by
-  show zmod4Pow p 1 = p
-  unfold zmod4Pow
-  rw [show (1 : ZMod 4).val = 1 from rfl, pow_one]
-
 theorem q8Hom_mem {X : Type} [Group X] {p q : X} (h : IsQ8Pair p q) {K : Subgroup X}
     (hp : p ∈ K) (hq : q ∈ K) (x : QuaternionGroup 2) : q8Hom h x ∈ K := by
   cases x with

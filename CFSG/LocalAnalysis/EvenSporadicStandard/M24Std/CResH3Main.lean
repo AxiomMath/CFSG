@@ -50,19 +50,11 @@ theorem no3A6_of_statedProj (h : UnitaryFieldData 2 1 K) {n : ℕ} (hn1 : 1 ≤ 
 
 end CResH3
 
-theorem card_of_statedClassicalModel_psu_four_two {E : Type} [Group E]
-    (hc : StatedClassicalModel E .PSU 4 2 1) : Nat.card E = 25920 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_four_two hc
-
-theorem card_of_statedClassicalModel_psu_five_two {E : Type} [Group E]
-    (hc : StatedClassicalModel E .PSU 5 2 1) : Nat.card E = 13685760 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psu_five_two hc
-
 theorem eData_U42 {E : Type}
     [Group E] (h : LieModel E .PSU 4 2 1) : EData E := by
   have hc : StatedClassicalModel E .PSU 4 2 1 :=
-    CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
-  have hcard := card_of_statedClassicalModel_psu_four_two hc
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
+  have hcard := Open.StatedAPI.card_of_statedClassicalModel_psu_four_two hc
   have : IsSimpleGroup E := (CFSG.ClassicalGroups.Unitary.fam_PSU_simplicity E 4 2 1 hc).2
   have : Finite E := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := id hc
@@ -80,8 +72,8 @@ theorem eData_U42 {E : Type}
 theorem eData_U52
     {E : Type} [Group E] (h : LieModel E .PSU 5 2 1) : EData E := by
   have hc : StatedClassicalModel E .PSU 5 2 1 :=
-    CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
-  have hcard := card_of_statedClassicalModel_psu_five_two hc
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
+  have hcard := Open.StatedAPI.card_of_statedClassicalModel_psu_five_two hc
   have : IsSimpleGroup E := (CFSG.ClassicalGroups.Unitary.fam_PSU_simplicity E 5 2 1 hc).2
   have : Finite E := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := id hc
@@ -93,7 +85,7 @@ theorem eData_U52
     exact ⟨4, ⟨S₀, hab, h2, hS⟩, Or.inl fun p r hp hp2 hdvd => rank_U52 p r hp hp2 (hcard ▸ hdvd)⟩
   · obtain ⟨-, ⟨f⟩⟩ := CFSG.LieType.Steinberg.CentralExt.GriessClassical.psu_odd_row hc
       (by decide)
-    rw [Nat.card_congr f.toEquiv, card_generic_prod_exceptional]
+    rw [Nat.card_congr f.toEquiv, GH74.GLS.Stage2.Signalizer.Odd87.card_generic_exceptional']
     simp [genericOrders, exceptionalOrders]
 
 end CFSG.EvenSporadicStandard.M24Std

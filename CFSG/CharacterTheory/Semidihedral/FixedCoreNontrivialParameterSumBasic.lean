@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialClauses
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialCore
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialPGL
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -79,7 +81,7 @@ theorem exists_mul_of_sylow_le [Finite G] {r : ℕ} [Fact r.Prime] {R M : Subgro
   rw [Subgroup.mul_normal] at hxmem
   obtain ⟨a, ha, b, hb, hab⟩ := Set.mem_mul.mp hxmem
   refine ⟨(a : G), (b : G), ?_, Subgroup.mem_subgroupOf.mp hb, ?_⟩
-  · apply mem_normalizer_of_conj_mem
+  · apply mem_normalizer_of_forall
     rintro _ ⟨y, hy, rfl⟩
     refine ⟨a * y * a⁻¹, ?_, rfl⟩
     exact (Subgroup.mem_normalizer_iff.mp ha y).mp hy
@@ -112,7 +114,7 @@ theorem eq_bot_of_inv_of_mul_mem {M W : Subgroup G} {v : G}
     rw [this] at hmem
     exact Subgroup.mem_bot.mp hmem
   have h3 : (n * m)⁻¹ = 1 := by
-    apply eq_one_of_mul_self_eq_one_of_odd _ h2
+    apply eq_one_of_odd_of_mul_self _ h2
     rw [orderOf_inv]
     exact hodd _ hw
   rw [Subgroup.mem_bot]
@@ -157,7 +159,7 @@ theorem mem_of_odd_of_mem_sup_zpowers [Finite G] {U : Subgroup G} {w : G} (hwU :
     exact Nat.eq_of_mul_eq_mul_left hU this
   have hodd' : Odd (orderOf (⟨x, hx⟩ : (U ⊔ Subgroup.zpowers w : Subgroup G))) := by
     rwa [Subgroup.orderOf_mk]
-  exact Subgroup.mem_subgroupOf.mp (mem_of_index_two_of_odd hidx hodd')
+  exact Subgroup.mem_subgroupOf.mp (ABGTheoremB.mem_of_index_eq_two_of_odd hidx hodd')
 
 theorem quaternion_xa_mul_a_ne {m : ℕ} (hm : 2 ≤ m) :
     (QuaternionGroup.xa 0 : QuaternionGroup m) * QuaternionGroup.a 1 ≠

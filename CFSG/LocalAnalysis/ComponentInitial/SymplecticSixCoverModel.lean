@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.ClassicalGroups.Symplectic.Perfect
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticCoverFourModel
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -132,10 +133,10 @@ theorem tauCoord_comm (i j : Fin n) (a : K) : tauCoord i j a = tauCoord j i a :=
 
 theorem torusHom_mul_tauCoord_mul_inv (t : Fin n → Kˣ) (i j : Fin n) (a : K) :
     torusHom t * tauCoord i j a * (torusHom t)⁻¹ = tauCoord i j ((t i : K) * t j * a) := by
-  change leviSp (TauCeti.diagGL t) * tauCoord i j a * (leviSp (TauCeti.diagGL t))⁻¹ = _
+  change leviSp (Matrix.GeneralLinearGroup.diagonal t) * tauCoord i j a * (leviSp (Matrix.GeneralLinearGroup.diagonal t))⁻¹ = _
   rw [tauCoord, leviSp_mul_upperUnipotentSp_mul_inv, tauCoord]
   refine upperUnipotentSp_congr n _ _ ?_
-  rw [TauCeti.diagGL_coe, diagonal_transpose, diagonal_mul_symCoord_mul_diagonal]
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, diagonal_transpose, diagonal_mul_symCoord_mul_diagonal]
 
 end Coordinates
 
@@ -159,9 +160,6 @@ theorem exists_exponent_sep : ∀ i j k l : Fin 3, i ≤ j → k ≤ l → (i, j
     ∃ e : Fin 3 → Fin 3, ((e k : ℤ) - 1) + ((e l : ℤ) - 1) = 0 ∧
       (((e i : ℤ) - 1) + ((e j : ℤ) - 1) = 1 ∨ ((e i : ℤ) - 1) + ((e j : ℤ) - 1) = 2) := by
   decide
-
-theorem sq_ne_one_of_ne_one [CharP K 2] {r : K} (hr1 : r ≠ 1) : r ^ 2 ≠ 1 :=
-  SymplecticCoverFour.sq_ne_one_of_charTwo hr1
 
 theorem exists_weight_sep [CharP K 2] {r : K} (hr0 : r ≠ 0) (hr1 : r ≠ 1) {i j k l : Fin 3}
     (hij : i ≤ j) (hkl : k ≤ l) (hne : (i, j) ≠ (k, l)) :
@@ -366,16 +364,6 @@ theorem embedSp_tauCoord (hf : Function.Injective f) (i j : Fin m) (a : K) :
   simp
 
 end Embedding
-
-theorem isPerfect_statedSp_of_four_le (hK : 4 ≤ Nat.card K) (n : ℕ) :
-    Group.IsPerfect (StatedSp n K) := by
-  have : Group.IsPerfect (TauCeti.GLSymplecticFin n K) :=
-    CFSG.ClassicalGroups.Symplectic.isPerfect_GLSymplecticFin K n (Or.inl (Or.inr hK))
-  let e : TauCeti.GLSymplecticFin n K ≃* StatedSp n K :=
-    (TauCeti.GLSymplecticFin.mulEquivGLSymplectic n K).trans
-      (MulEquiv.subgroupCongr
-        (CFSG.ClassicalGroups.Symplectic.statedSp_eq_GLSymplectic (n := n) (K := K)).symm)
-  exact Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
 
 theorem exists_mulEquiv_statedSp_three_of_lieModel {J : Type} [Group J] {f : ℕ}
     (hJ : CFSG.Blueprint.LieModel J .PSp 3 2 f) :

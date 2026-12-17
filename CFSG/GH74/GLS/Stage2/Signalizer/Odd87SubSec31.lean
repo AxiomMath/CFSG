@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87SubSecLift
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87L31Stmt
 import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpLift
 import CFSG.GH74.Orders.LieType
+import CFSG.Mathlib.Algebra.Divisibility.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -15,92 +17,14 @@ open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRa
 
 section Aux
 
-private theorem isPGroup_two_zpowers {M : Type*} [Group M] {x : M} (hx : x * x = 1) :
-    IsPGroup 2 ↥(zpowers x) := by
-  have h2 : x ^ 2 = 1 := by rw [pow_two]; exact hx
-  rintro ⟨g, hg⟩
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-  refine ⟨1, ?_⟩
-  apply Subtype.ext
-  simp only [pow_one, Subgroup.coe_pow, Subgroup.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h2, one_zpow]
-
-private theorem isPGroup_two_sup_zpowers {M : Type*} [Group M] {x y : M} (hx : x * x = 1)
-    (hy : y * y = 1) (hxy : x * y = y * x) : IsPGroup 2 ↥(zpowers x ⊔ zpowers y) := by
-  refine (isPGroup_two_zpowers hx).to_sup_of_normal_right' (isPGroup_two_zpowers hy) ?_
-  rw [Subgroup.zpowers_le]
-  refine Subgroup.centralizer_le_normalizer ((zpowers y : Subgroup M) : Set M) ?_
-  rw [Subgroup.mem_centralizer_iff]
-  rintro _ ⟨n, rfl⟩
-  exact (Commute.zpow_left (show Commute y x from hxy.symm) n).eq
-
-private theorem center_eq_bot_of_equiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : center X = ⊥) : center Y = ⊥ := by
-  rw [eq_bot_iff]
-  intro y hy
-  obtain ⟨x, rfl⟩ := e.surjective y
-  have hx : x ∈ center X := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    apply e.injective
-    simpa using Subgroup.mem_center_iff.mp hy (e g)
-  rw [h, Subgroup.mem_bot] at hx
-  rw [hx, map_one]
-  exact one_mem _
-
 private theorem center_eq_bot_of_a7_or_l2 {X : Type} [Group X]
     (h : Nonempty (X ≃* alternatingGroup (Fin 7)) ∨ IVK.IsL2 X Odd) : center X = ⊥ := by
   rcases h with ⟨⟨e⟩⟩ | ⟨F₀, _, _, -, ⟨e⟩⟩
-  · refine center_eq_bot_of_equiv e.symm (alternatingGroup.center_eq_bot ?_)
+  · refine center_eq_bot_congr e.symm (alternatingGroup.center_eq_bot ?_)
     rw [Nat.card_eq_fintype_card, Fintype.card_fin]
     norm_num
-  · exact center_eq_bot_of_equiv (e.trans (IVK.L2.equivPSL F₀)).symm
+  · exact center_eq_bot_congr (e.trans (IVK.L2.equivPSL F₀)).symm
       (CFSG.GorensteinWalter.psl2_center_eq_bot F₀)
-
-private theorem eq_of_isCyclic_of_sq {R : Type*} [Group R] [Finite R] [IsCyclic R] {a b : R}
-    (ha : a * a = 1) (hb : b * b = 1) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
-  classical
-  have := Fintype.ofFinite R
-  by_contra hab
-  have hmem : ∀ x : R, x * x = 1 → x ∈ Finset.univ.filter fun x : R => x ^ 2 = 1 := fun x hx =>
-    Finset.mem_filter.mpr ⟨Finset.mem_univ x, by rw [pow_two, hx]⟩
-  have h3 : 2 < (Finset.univ.filter fun x : R => x ^ 2 = 1).card := by
-    rw [Finset.two_lt_card]
-    exact ⟨1, hmem 1 (mul_one 1), a, hmem a ha, b, hmem b hb, ha1.symm, hb1.symm, hab⟩
-  have := IsCyclic.card_pow_eq_one_le (α := R) (n := 2) (by norm_num)
-  omega
-
-private theorem quat_eq_a_of_orderOf_eq_two {N : ℕ} [NeZero N] {q : QuaternionGroup N}
-    (hq : orderOf q = 2) : q = QuaternionGroup.a (N : ZMod (2 * N)) := by
-  cases q with
-  | xa i =>
-      have hfour := QuaternionGroup.orderOf_xa i
-      omega
-  | a i =>
-      have hi_ne : i ≠ 0 := by
-        intro hi
-        subst i
-        rw [QuaternionGroup.a_zero, orderOf_one] at hq
-        omega
-      have hpow := pow_orderOf_eq_one (QuaternionGroup.a i)
-      rw [hq] at hpow
-      rw [pow_two, QuaternionGroup.a_mul_a, QuaternionGroup.one_def,
-        QuaternionGroup.a.injEq] at hpow
-      have hcast : ((2 * i.val : ℕ) : ZMod (2 * N)) = 0 := by
-        calc
-          (↑(2 * i.val) : ZMod (2 * N)) =
-              2 * (↑i.val : ZMod (2 * N)) := by norm_num
-          _ = i + i := by rw [ZMod.natCast_zmod_val]; noncomm_ring
-          _ = 0 := hpow
-      have hdvd2 : 2 * N ∣ 2 * i.val :=
-        (ZMod.natCast_eq_zero_iff (2 * i.val) (2 * N)).mp hcast
-      have hdvd : N ∣ i.val :=
-        Nat.dvd_of_mul_dvd_mul_left (by omega) hdvd2
-      have hval_ne : i.val ≠ 0 := by
-        simpa [ZMod.val_eq_zero] using hi_ne
-      have hval : i.val = N :=
-        Nat.eq_of_dvd_of_lt_two_mul hval_ne hdvd (ZMod.val_lt i)
-      rw [← ZMod.natCast_zmod_val i, hval]
 
 private theorem eq_of_isQuat_of_sq {R : Type} [Group R] (hR : IsQuat R) {a b : R}
     (ha : a * a = 1) (hb : b * b = 1) (ha1 : a ≠ 1) (hb1 : b ≠ 1) : a = b := by
@@ -112,7 +36,7 @@ private theorem eq_of_isQuat_of_sq {R : Type} [Group R] (hR : IsQuat R) {a b : R
     · intro h
       exact hx1 (e.injective (by rw [h, map_one]))
   apply e.injective
-  rw [quat_eq_a_of_orderOf_eq_two (hord a ha ha1), quat_eq_a_of_orderOf_eq_two (hord b hb hb1)]
+  rw [quaternionGroup_eq_a_of_orderOf_eq_two (hord a ha ha1), quaternionGroup_eq_a_of_orderOf_eq_two (hord b hb hb1)]
 
 end Aux
 
@@ -153,16 +77,11 @@ private theorem card_dvd_of_isSporadic_M11 {X : Type} [Group X]
     have := orderOf_dvd_natCard x
     rwa [hx] at this
 
-private theorem ordA_two (q : ℕ) :
-    CFSG.Open.ordA 2 q = q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) / Nat.gcd 3 (q - 1) := by
-  unfold CFSG.Open.ordA
-  rw [Finset.prod_Icc_succ_top (by norm_num), Finset.Icc_self, Finset.prod_singleton]
-
 private theorem not_psl3_card {q : ℕ} (hq2 : 2 ≤ q) (hodd : Odd q ∨ q = 4)
     (hdvd : CFSG.Open.ordA 2 q ∣ Nat.factorial 11) (h11 : 11 ∣ CFSG.Open.ordA 2 q) :
     False := by
   by_cases hbig : 13 ≤ q
-  · rw [ordA_two] at hdvd
+  · rw [Quasithin.Vol2.Ch11.SecB.ordA_two_eq_formula] at hdvd
     have hd3 : Nat.gcd 3 (q - 1) ≤ 3 := Nat.le_of_dvd (by norm_num) (Nat.gcd_dvd_left _ _)
     have hq1 : Nat.gcd 3 (q - 1) ∣ q - 1 := Nat.gcd_dvd_right _ _
     have h2 : q - 1 ∣ q ^ 2 - 1 := by
@@ -185,20 +104,20 @@ private theorem not_psl3_card {q : ℕ} (hq2 : 2 ≤ q) (hodd : Odd q ∨ q = 4)
   · rw [not_le] at hbig
     interval_cases q
     · exact absurd hodd (by decide)
-    · revert hdvd h11; rw [ordA_two]; decide
-    · revert hdvd h11; rw [ordA_two]; decide
-    · revert hdvd h11; rw [ordA_two]; decide
+    · revert hdvd h11; rw [Quasithin.Vol2.Ch11.SecB.ordA_two_eq_formula]; decide
+    · revert hdvd h11; rw [Quasithin.Vol2.Ch11.SecB.ordA_two_eq_formula]; decide
+    · revert hdvd h11; rw [Quasithin.Vol2.Ch11.SecB.ordA_two_eq_formula]; decide
     · exact absurd hodd (by decide)
-    · revert hdvd h11; rw [ordA_two]; decide
+    · revert hdvd h11; rw [Quasithin.Vol2.Ch11.SecB.ordA_two_eq_formula]; decide
     · exact absurd hodd (by decide)
-    · revert hdvd h11; rw [ordA_two]; decide
+    · revert hdvd h11; rw [Quasithin.Vol2.Ch11.SecB.ordA_two_eq_formula]; decide
     · exact absurd hodd (by decide)
-    · revert hdvd h11; rw [ordA_two]; decide
+    · revert hdvd h11; rw [Quasithin.Vol2.Ch11.SecB.ordA_two_eq_formula]; decide
     · exact absurd hodd (by decide)
 
 private theorem lieModel_psl_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     {n p f : ℕ} (hn : n ≠ 0) (h : LieModel Y .PSL n p f) : LieModel X .PSL n p f := by
-  obtain ⟨hadm, K, hK, hKf, hc, ⟨e'⟩⟩ := CFSG.GH74.statedClassicalModel_of_lieModel hn h
+  obtain ⟨hadm, K, hK, hKf, hc, ⟨e'⟩⟩ := LieModel.statedClassicalModel_of_ne_zero hn h
   exact Or.inl ⟨by decide, hadm, K, hK, hKf, hc, ⟨e.trans e'⟩⟩
 
 end M11
@@ -273,7 +192,7 @@ theorem sec31_unique_inv (hL : Lemma31Narrow) (hctx : Stage2Ctx G z k S) {B : Ty
     (hv1 : v ≠ 1) (huJ : u ∈ centralizer (J : Set B)) (hvJ : v ∈ centralizer (J : Set B))
     (huv : u * v = v * u) : u = v := by
   obtain ⟨H₀, π, hH₀, hπ, hodd, -⟩ := SecOfG.exists_hom hB
-  have hW2 : IsPGroup 2 ↥(zpowers u ⊔ zpowers v) := isPGroup_two_sup_zpowers hu hv huv
+  have hW2 : IsPGroup 2 ↥(zpowers u ⊔ zpowers v) := Generic.BProg.B3.S45EvenN3Core.isPGroup_sup_zpowers hu hv huv
   have huW : u ∈ zpowers u ⊔ zpowers v := Subgroup.mem_sup_left (Subgroup.mem_zpowers u)
   have hvW : v ∈ zpowers u ⊔ zpowers v := Subgroup.mem_sup_right (Subgroup.mem_zpowers v)
   have hWJ : zpowers u ⊔ zpowers v ≤ centralizer (J : Set B) :=
@@ -290,11 +209,11 @@ theorem sec31_unique_inv (hL : Lemma31Narrow) (hctx : Stage2Ctx G z k S) {B : Ty
   obtain ⟨hR, hdih, -, -⟩ := hconcl
   have hrr : r₁ = r₂ := by
     rcases hR with hc | hq | hd
-    · exact eq_of_isCyclic_of_sq (hsq r₁ u hr₁ hu) (hsq r₂ v hr₂ hv) (hne r₁ u hr₁ hu1)
+    · exact eq_of_mul_self_eq_one_of_isCyclic (hsq r₁ u hr₁ hu) (hsq r₂ v hr₂ hv) (hne r₁ u hr₁ hu1)
         (hne r₂ v hr₂ hv1)
     · exact eq_of_isQuat_of_sq hq (hsq r₁ u hr₁ hu) (hsq r₂ v hr₂ hv) (hne r₁ u hr₁ hu1)
         (hne r₂ v hr₂ hv1)
-    · exact absurd (center_eq_bot_of_equiv e (center_eq_bot_of_a7_or_l2 (hdih hd))) hZ
+    · exact absurd (center_eq_bot_congr e (center_eq_bot_of_a7_or_l2 (hdih hd))) hZ
   rw [← hr₁, ← hr₂, hrr]
 
 theorem sec31_f (hL : Lemma31Narrow) (hctx : Stage2Ctx G z k S) {B : Type} [Group B] [Finite B]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecC3C
 public import CFSG.Quasithin.Background.HL3WrMParam
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -55,9 +56,6 @@ theorem eq_conj_of_commute {a c d : ↥SL32}
   rw [h1, h2] at h
   exact congrArg Prod.fst (rho_injective (mul_right_cancel h))
 
-theorem mul_self_eq (x : ZMod 2) : x * x = x := by
-  rcases (by decide : ∀ x : ZMod 2, x = 0 ∨ x = 1) x with rfl | rfl <;> rfl
-
 theorem mul_single_mul_transpose_apply (M : Matrix (Fin 3) (Fin 3) (ZMod 2)) (k m : Fin 3) :
     (M * (Matrix.single k k 1 : Matrix (Fin 3) (Fin 3) (ZMod 2)) * Mᵀ) m m = M m k * M m k := by
   fin_cases k <;> fin_cases m <;> simp [Matrix.mul_apply, Matrix.single_apply, Fin.sum_univ_three]
@@ -87,7 +85,7 @@ theorem exists_fix_not_fix {a c d : ↥SL32} (hcad : c * a = a * d) (hc : c ≠ 
         _ = S := by rw [← Matrix.transpose_mul, mat_mul_inv, Matrix.transpose_one,
               Matrix.mul_one]
     have h3 := congrFun (congrFun h2 m) m
-    rw [hS, mul_single_mul_transpose_apply, mul_self_eq] at h3
+    rw [hS, mul_single_mul_transpose_apply, zmod2_mul_self] at h3
     apply hmk
     rw [h3, Matrix.single_apply, Matrix.one_apply]
     by_cases hkm : k = m

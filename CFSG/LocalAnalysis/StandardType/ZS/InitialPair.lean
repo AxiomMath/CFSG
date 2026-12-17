@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.SimsG4Defs
 import CFSG.LocalAnalysis.StandardType.ZS.Basic
 import CFSG.LocalAnalysis.StandardType.ZS.ReflPair
 import CFSG.LocalAnalysis.StandardType.ZS.Conjugate
+import CFSG.Mathlib.LinearAlgebra.Reflection
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -57,19 +59,6 @@ private theorem root_ne_zero_of_det_ne_zero
     (hdet : (Matrix.of fun i j => φ i (u j)).det ≠ 0) (i : Fin k) : u i ≠ 0 := by
   intro h
   exact hdet (Matrix.det_eq_zero_of_column_eq_zero i (by intro j; simp [h]))
-
-private theorem linearIndependent_of_det_ne_zero
-    (hdet : (Matrix.of fun i j => φ i (u j)).det ≠ 0) :
-    LinearIndependent (ZMod p) u := by
-  rw [Fintype.linearIndependent_iff]
-  intro c hc
-  have hmv : (Matrix.of fun i j => φ i (u j)).mulVec c = 0 := by
-    funext i
-    have h := congrArg (φ i) hc
-    simp only [map_sum, map_smul, smul_eq_mul] at h
-    simpa [Matrix.mulVec, dotProduct, mul_comm] using h
-  intro i
-  exact congrFun (Matrix.eq_zero_of_mulVec_eq_zero hdet hmv) i
 
 private theorem pi_apply_sum (c : Fin k → ZMod p) :
     LinearMap.pi φ (∑ j, c j • u j) =
@@ -277,11 +266,6 @@ private theorem reflectionClosure_irredOnSection [Module.Finite (ZMod p) U]
 
 end DetNeZero
 
-private theorem reflection_congr {a : U} {φ : Module.Dual (ZMod p) U} {h₁ h₂ : φ a = 2} :
-    Module.reflection h₁ = Module.reflection h₂ := by
-  ext v
-  rw [Module.reflection_apply]
-
 private theorem cartan_det_identity {R : Type*} [CommRing R] (a b c d e f : R) (hab : a * b = 4) :
     2 * (2 * 2 * 2 - 2 * d * f - a * b * 2 + a * d * e + c * b * f - c * 2 * e)
       = -((a * e - 2 * f) * (b * c - 2 * d)) := by
@@ -360,57 +344,6 @@ private theorem splitSupport_two_of_cartan [Module.Finite (ZMod p) U]
   have hr₂' : r₂ = Module.reflection (hφ 1) := hr₂.trans reflection_congr.symm
   rw [reflection_range_fin_two hφ hr₁' hr₂'] at hss
   exact hss
-
-private theorem connected_fin_three {u : Fin 3 → U} {φ : Fin 3 → Module.Dual (ZMod p) U}
-    (ha : φ 0 (u 1) ≠ 0) (hb : φ 1 (u 0) ≠ 0)
-    (hcd : φ 0 (u 2) ≠ 0 ∨ φ 1 (u 2) ≠ 0)
-    (hef : φ 2 (u 0) ≠ 0 ∨ φ 2 (u 1) ≠ 0) :
-    ∀ I : Finset (Fin 3), I.Nonempty → I ≠ Finset.univ →
-      ∃ i ∈ I, ∃ j ∉ I, φ j (u i) ≠ 0 := by
-  intro I hIne hIproper
-  by_cases h0 : (0 : Fin 3) ∈ I
-  · by_cases h1 : (1 : Fin 3) ∈ I
-    · have h2 : (2 : Fin 3) ∉ I := by
-        intro h2
-        apply hIproper
-        apply Finset.eq_univ_of_forall
-        intro i; fin_cases i
-        · exact h0
-        · exact h1
-        · exact h2
-      rcases hef with he | hf
-      · exact ⟨0, h0, 2, h2, he⟩
-      · exact ⟨1, h1, 2, h2, hf⟩
-    · exact ⟨0, h0, 1, h1, hb⟩
-  · by_cases h1 : (1 : Fin 3) ∈ I
-    · exact ⟨1, h1, 0, h0, ha⟩
-    · have h2 : (2 : Fin 3) ∈ I := by
-        obtain ⟨i, hi⟩ := hIne
-        fin_cases i
-        · exact absurd hi h0
-        · exact absurd hi h1
-        · exact hi
-      rcases hcd with hc | hd
-      · exact ⟨2, h2, 0, h0, hc⟩
-      · exact ⟨2, h2, 1, h1, hd⟩
-
-private theorem reflection_range_fin_three {r₁ r₂ t : U ≃ₗ[ZMod p] U} {u : Fin 3 → U}
-    {φ : Fin 3 → Module.Dual (ZMod p) U} (hφ : ∀ i, φ i (u i) = 2)
-    (hr₁ : r₁ = Module.reflection (hφ 0)) (hr₂ : r₂ = Module.reflection (hφ 1))
-    (ht : t = Module.reflection (hφ 2)) :
-    Set.range (fun i : Fin 3 => Module.reflection (hφ i)) = {r₁, r₂, t} := by
-  ext g
-  simp only [Set.mem_range, Set.mem_insert_iff, Set.mem_singleton_iff]
-  constructor
-  · rintro ⟨i, rfl⟩
-    fin_cases i
-    · exact Or.inl (reflection_congr.trans hr₁.symm)
-    · exact Or.inr (Or.inl (reflection_congr.trans hr₂.symm))
-    · exact Or.inr (Or.inr (reflection_congr.trans ht.symm))
-  · rintro (rfl | rfl | rfl)
-    · exact ⟨0, reflection_congr.trans hr₁.symm⟩
-    · exact ⟨1, reflection_congr.trans hr₂.symm⟩
-    · exact ⟨2, reflection_congr.trans ht.symm⟩
 
 private theorem cartan_det_three {u : Fin 3 → U} {φ : Fin 3 → Module.Dual (ZMod p) U}
     (hφ : ∀ i, φ i (u i) = 2) (hab : φ 0 (u 1) * φ 1 (u 0) = 4) :

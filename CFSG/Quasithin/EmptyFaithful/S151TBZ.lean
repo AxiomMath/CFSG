@@ -7,6 +7,8 @@ public import CFSG.Quasithin.Vol2.Ch1Nine
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Hypotheses
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -57,9 +59,9 @@ theorem commutator_le_blockU {L X U : Subgroup G} (hperf : ⁅L, L⁆ = L) (hLX 
   have hXN : X ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
     (hXL.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L))
   have hN1 : L ≤ Subgroup.normalizer ((blockU L : Subgroup G) : Set G) := fun x hx =>
-    normalizer_commutator (hLN hx) (Subgroup.le_normalizer hx)
+    mem_normalizer_commutator' (hLN hx) (Subgroup.le_normalizer hx)
   have hN3 : U ≤ Subgroup.normalizer ((blockU L : Subgroup G) : Set G) := fun x hx =>
-    normalizer_commutator (hXN (hUX hx)) (hXL (hUX hx))
+    mem_normalizer_commutator' (hXN (hUX hx)) (hXL (hUX hx))
   have hA : ⁅⁅L, U⁆, L⁆ ≤ blockU L := by
     rw [Subgroup.commutator_comm L U]
     exact Subgroup.commutator_mono hWQ le_rfl
@@ -80,7 +82,7 @@ theorem exists_zU {L SH Z : Subgroup G} (hLc : CharTwo L) (hperf : ⁅L, L⁆ = 
   have hSHX : SH ≤ X := le_sup_right
   have hXL : X ≤ Subgroup.normalizer (L : Set G) := sup_le Subgroup.le_normalizer hSHN
   have hXc : CharTwo X := A4.charTwo_sup hLc hSHN hSH2
-  have hT : IsSylowTwoOf SH X := isSylowTwoOf_sup_of_inf hSH2 hSHN hB
+  have hT : IsSylowTwoOf SH X := A5.S2.isSylow_sup_of_inf hSH2 hSHN hB
   obtain ⟨hle, hel, -⟩ := conjClosure_isTwoReducedIn_of_charTwo hT hXc hZ
   set U := conjClosure Z X with hU
   have hXU : X ≤ Subgroup.normalizer (U : Set G) := le_normalizer_conjClosure Z X

@@ -16,6 +16,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherAutomorphismData
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -43,15 +44,6 @@ theorem mem_of_pow_eq_one_of_card_quotient_dvd {G : Type*} [Group G] {I D : Subg
   rw [orderOf_eq_one_iff, QuotientGroup.eq_one_iff] at h3
   exact h3
 
-theorem exists_conj_of_congr {Y Z : Type*} [Group Y] [Group Z] (e : Y ≃* Z) (α : MulAut Y)
-    (h : ∃ z, MulAut.congr e α = MulAut.conj z) : ∃ y, α = MulAut.conj y := by
-  obtain ⟨z, hz⟩ := h
-  refine ⟨e.symm z, MulEquiv.ext fun y => e.injective ?_⟩
-  have h1 : e (α y) = z * e y * z⁻¹ := by
-    have := congrArg (fun φ : MulAut Z => φ (e y)) hz
-    simpa [MulAut.congr_apply, MulAut.conj_apply] using this
-  rw [h1, MulAut.conj_apply, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
 end Generic
 
 section Linear
@@ -59,20 +51,6 @@ section Linear
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
 variable {n : ℕ} {F : Type} [Field F] [Finite F]
-
-omit [Finite F] in
-private theorem conjAut_toGL_eq_conj (g : Matrix.SpecialLinearGroup (Fin n) F) :
-    conjAut n F (Matrix.SpecialLinearGroup.toGL g) = MulAut.conj (proj n F g) := by
-  ext x
-  obtain ⟨y, rfl⟩ := proj_surjective n F x
-  rw [conjAut_proj, MulAut.conj_apply, ← map_mul, ← map_inv, ← map_mul]
-  congr 1
-  apply Subtype.ext
-  rw [coe_slConjugation]
-  show (g : Matrix (Fin n) (Fin n) F) * (y : Matrix (Fin n) (Fin n) F) *
-      ((g⁻¹ : Matrix.SpecialLinearGroup (Fin n) F) : Matrix (Fin n) (Fin n) F) =
-    ((g * y * g⁻¹ : Matrix.SpecialLinearGroup (Fin n) F) : Matrix (Fin n) (Fin n) F)
-  rfl
 
 theorem exists_conj_of_pow_prime_projectiveSL_three (hn : 3 ≤ n) (hF : Nat.card F = 3) {p : ℕ}
     (hp : p.Prime) (hp5 : 5 ≤ p) (β : MulAut (projectiveSL n F)) (hβ : β ^ p = 1) :
@@ -99,7 +77,7 @@ theorem exists_conj_of_pow_prime_projectiveSL_three (hn : 3 ≤ n) (hF : Nat.car
     have hmem : conjAut n F A ∈ (MulAut.conj : projectiveSL n F →* _).range := by
       refine mem_of_pow_eq_one_of_pow_mem (by omega) (m := 2)
         ((Nat.coprime_primes Nat.prime_two hp).2 (by omega)) hβ ?_
-      rw [← map_pow, ← hSA, conjAut_toGL_eq_conj]
+      rw [← map_pow, ← hSA, RankFourTheoremC.l212in_conjAut_toGL]
       exact ⟨_, rfl⟩
     obtain ⟨y, hy⟩ := hmem
     exact ⟨y, hy.symm⟩
@@ -197,7 +175,7 @@ theorem exists_conj_of_pow_prime_omegaOdd_three {G : Type} [Group G] {n : ℕ}
   have hβ' : MulAut.congr e' β ^ p = 1 := by rw [← map_pow, hβ, map_one]
   have hE := mem_E_of_pow_eq_one_omega hgates hp (Or.inl (by omega)) hβ'
   by_cases hD : MulAut.congr e' β ∈ (linearConjugationHom (coordinateQuadOdd n K)).range
-  · obtain ⟨t, ht⟩ := mem_inner_of_mem_D_omega hgates hp (by omega) hD hβ'
+  · obtain ⟨t, ht⟩ := CFSG.HardMathSupport.Dickson.DefCharOuter.Export.Sporth.exists_conj_of_mem_D_of_pow_eq_one hgates hp (by omega) hD hβ'
     exact exists_conj_of_congr e' β ⟨t, ht.symm⟩
   · have hord : orderOf (MulAut.congr e' β) = p :=
       orderOf_eq_prime hβ' fun h => hD (h ▸ one_mem _)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.Diag.ConsBasic
 public import CFSG.CGT.PushingUpLit.CGT6.Diag.Defs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -23,10 +24,6 @@ theorem isPerfect_K (h : DiagPre K K' Y t) : Group.IsPerfect ↥K := ⟨h.quasi.
 theorem card_K' (h : DiagPre K K' Y t) : Nat.card ↥K' = Nat.card ↥K := by
   rw [h.Kconj]
   exact Subgroup.card_map_of_injective (MulAut.conj t).injective
-
-theorem conj_mem_K' (h : DiagPre K K' Y t) {k : MulAut V} (hk : k ∈ K) : t * k * t⁻¹ ∈ K' := by
-  rw [h.Kconj]
-  exact ⟨k, hk, by simp [MulAut.conj_apply]⟩
 
 theorem top_ne_bot (h : DiagPre K K' Y t) : (⊤ : Subgroup V) ≠ ⊥ := by
   obtain ⟨g, -, hg⟩ := exists_ne_one h
@@ -58,7 +55,7 @@ theorem commV_K_eq_top (h : DiagPair K K' Y t) : commV K = ⊤ := by
   have hinv : GInv (K ⊔ K') (commV K) := by
     rw [ginv_sup_iff]
     exact ⟨fun g hg w hw => commV_invariant hg hw,
-      fun b hb w hw => apply_mem_commV_of_commute (fun a ha => h.comm a ha b hb) hw⟩
+      fun b hb w hw => R3c23.pairB_apply_mem_commV_of_comm (fun a ha => h.comm a ha b hb) hw⟩
   rcases h.irr _ hinv with h0 | h0
   · exfalso
     obtain ⟨g, hg, hg1⟩ := exists_ne_one h.toDiagPre
@@ -143,7 +140,7 @@ theorem commV_le_of_diag_invariant (h : DiagPre K K' Y t) (hZ : Subgroup.center 
     {A : Subgroup V} (hA : GInv K A) {k : MulAut V} (hk : k ∈ K)
     (hy1 : k * (t * k * t⁻¹) ≠ 1) (hyA : ∀ v : V, (k * (t * k * t⁻¹)) v * v⁻¹ ∈ A) :
     commV K ≤ A := by
-  have hk₀ : t * k * t⁻¹ ∈ K' := conj_mem_K' h hk
+  have hk₀ : t * k * t⁻¹ ∈ K' := S2.conj_mem h hk
   have hy : k * (t * k * t⁻¹) ∈ actTrivMod A := hyA
   let N : Subgroup ↥K := (K ⊓ actTrivMod A).subgroupOf K
   have hNmem : ∀ n : ↥K, n ∈ N ↔ (n : MulAut V) ∈ actTrivMod A := fun n => by
@@ -158,7 +155,7 @@ theorem commV_le_of_diag_invariant (h : DiagPre K K' Y t) (hZ : Subgroup.center 
     have h1 := conj_mem_actTrivMod hA x.2 hy
     have h3 := (actTrivMod A).mul_mem h1 ((actTrivMod A).inv_mem hy)
     rwa [commutator_mul_aux _ _ _ (h.comm x x.2 _ hk₀)] at h3
-  rcases normal_le_center_or_eq_top h.quasi N with h1 | h1
+  rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple h.quasi N with h1 | h1
   · exfalso
     apply hy1
     have hkc : (⟨k, hk⟩ : ↥K) ∈ Subgroup.center ↥K := by

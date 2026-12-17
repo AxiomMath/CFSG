@@ -61,3 +61,55 @@ abbrev BarInf (L : Subgroup G) : Type := ↥L ⧸ CFSG.solvableRadical ↥L
 end Section20
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem Hinf_eq_bot_of_isSolvable {H : Subgroup G} (h : Group.IsSolvable ↥H) :
+    Hinf H = ⊥ := by
+  obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := ↥H)
+  unfold Hinf CFSG.inSubgroup
+  rw [Subgroup.map_eq_bot_iff_of_injective _ H.subtype_injective, ← le_bot_iff]
+  exact (iInf_le (fun k => Subgroup.derivedSeries ↥H k) n).trans hn.le
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.Open
+open CFSG.LocalAnalysis.RankThreeUC
+open Subgroup
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+public theorem uc22main1_calLOf_nonempty (D : Data G) (h20_4 : S20_4 D) (h1930 : H1930 D)
+    {H : Subgroup G} (hH : H ∈ hSet D.T D.M) : (calLOf D.T D.M H).Nonempty := by
+  by_contra hne
+  rw [Set.not_nonempty_iff_eq_empty] at hne
+  have h := h20_4 h1930 H hH
+  rw [hne, iSup_emptyset, Subgroup.coe_bot] at h
+  apply hH.2.1
+  intro a ha
+  have ha' : a ∈ ({1} : Set G) * ((H ⊓ D.M : Subgroup G) : Set G) := by
+    rw [h]; exact ha
+  obtain ⟨u, hu, b, hb, rfl⟩ := Set.mem_mul.1 ha'
+  rw [Set.mem_singleton_iff] at hu
+  subst hu
+  rw [one_mul]
+  exact hb.2
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem uc22s209_hinf_le (H : Subgroup G) : Hinf H ≤ H :=
+  Subgroup.map_subtype_le _
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22

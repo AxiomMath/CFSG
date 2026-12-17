@@ -10,6 +10,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrder
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2NonsplitTorusFixed
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseReflectedTorusNormalizer
 import Mathlib.Tactic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2InvolutionFusion
 
 namespace CFSG
 end CFSG
@@ -183,7 +184,7 @@ public theorem pGammaL2_inner_reflected_torus_pComplement_fixed
         exact hScard.trans hqsubtwo
       · exact hhalfEven
       · exact hSnotJ
-    obtain ⟨g, _hgJ, hg⟩ := pgl2_inner_involutions_conjugate
+    obtain ⟨g, _hgJ, hg⟩ := inner_involutions_conjugate_in_derived
       hK hcard htauJ htauPGLinv hsJ hsI
     let X : Subgroup (PGL2 K) := UPGL.map (MulAut.conj g).toMonoidHom
     have hXcyc : IsCyclic X := by
@@ -289,7 +290,7 @@ public theorem pGammaL2_inner_reflected_torus_pComplement_fixed
         exact hNcard.trans hqaddtwo
       · exact hhalfEven
       · exact hNnotJ
-    obtain ⟨g, _hgJ, hg⟩ := pgl2_inner_involutions_conjugate
+    obtain ⟨g, _hgJ, hg⟩ := inner_involutions_conjugate_in_derived
       hK hcard htauJ htauPGLinv hsNJ hsNI
     let X : Subgroup (PGL2 K) := UPGL.map (MulAut.conj g).toMonoidHom
     have hXcyc : IsCyclic X := by

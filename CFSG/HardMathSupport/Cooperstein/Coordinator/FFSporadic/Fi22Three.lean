@@ -1,8 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Fi22
-public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Fi22CoverData
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFSporadic.Fi22CoverModule
+import Certificates.Kernel.SlpRelC.Fi22Glue
 
 public section
 
@@ -25,25 +25,25 @@ theorem fixed_eq_one_of_central {W : Type} [CommGroup W] {L : Subgroup (MulAut W
     ∀ w : W, ω w = w → w = 1 := by
   have hU : ∀ g ∈ L, ∀ u ∈ fixV (Subgroup.zpowers ω), g u ∈ fixV (Subgroup.zpowers ω) := by
     intro g hg u hu
-    rw [mem_fixV_zpowers] at hu ⊢
+    rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp] at hu ⊢
     have := congrArg (fun m : MulAut W => m u) (hcomm g hg)
     simp only [MulAut.mul_apply] at this
     rw [← this, hu]
   rcases hirr.2 _ hU with h0 | h1
   · intro w hw
-    have : w ∈ fixV (Subgroup.zpowers ω) := mem_fixV_zpowers.2 hw
+    have : w ∈ fixV (Subgroup.zpowers ω) := Vol2.Ch10.SecB.KL7.mem_fixV_zp.2 hw
     rwa [h0, Subgroup.mem_bot] at this
   · exfalso
     apply hω1
     refine MulEquiv.ext fun w => ?_
     have : w ∈ fixV (Subgroup.zpowers ω) := by rw [h1]; trivial
-    exact mem_fixV_zpowers.1 this
+    exact Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 this
 
 theorem noIrrFFOffenderCenterThree_Fi22_native :
     NoIrrFFOffenderCenterThree NativeSporadic.Fi22 := by
   intro W _ _ hW L E hq hirr ⟨e⟩ hZ hEN hE hel _
   have hker := ker_centerQuotientHom e
-  obtain ⟨_, _, _, _, _, _, _, _, _, _, hD⟩ := fi22_coverData
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, hD⟩ := CertificateChecks.KernelSlpRel.fi22_coverData_exists
   obtain ⟨P₀, P₁, P₂, Q₀, Q₁, Q₂, c, ω, N, r, hωK, hω1, hs⟩ := fi22_cover_struct
     (centerQuotientHom e) (centerQuotientHom_surjective e) hker.le (by rw [hker]; exact hZ) hD
   have hs' := hs.map L.subtype L.subtype_injective

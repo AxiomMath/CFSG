@@ -122,7 +122,7 @@ theorem pumpUp_not_u52 {K : Type} [Group K] [Finite K] {W Wk : Subgroup K} {ζ �
     exact Subgroup.mem_map.2 ⟨(w : K), w.2, by simpa [φ] using hw⟩
   have hsup : W ⊔ Subgroup.center K = ⊤ :=
     CFSG.LocalAnalysis.GLTheoremA.S11.y10xE_sup_center_of_map_top hmap
-  exact h.W_ne (CFSG.LocalAnalysis.GLTheoremA.S11.y10xE_eq_top_of_sup_center h.quasi.1 hsup)
+  exact h.W_ne (LocalAnalysis.GLTheoremA.up7a8_eq_top_of_sup_center h.quasi.1 hsup)
 
 end CFSG.GGQ2Prime
 

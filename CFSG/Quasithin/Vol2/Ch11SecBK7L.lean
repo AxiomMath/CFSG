@@ -107,10 +107,10 @@ theorem factSp4NoTransv_holds : FactSp4NoTransv := by
     obtain ⟨a, ha, haV, hx⟩ := SecA.mem_autOn_iff.mp x.2
     rw [hx]
     exact conjV_comm_mem ha haV v₂
-  obtain ⟨l, hl0, hl1⟩ := G2Q8.exists_ne_zero_ne_one_of_card hfl.two_le hK
+  obtain ⟨l, hl0, hl1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hfl.two_le hK
   have hsq : ∀ u : ↥V, u ^ 2 = 1 := fun u => Subtype.ext (by simpa using hfl.elem.2 u u.2)
   refine le_commutator_of_le_acomm (le_acomm hf fix_of_autOn
-    (commV_autOn_eq_top hfl.le_normalizer hfl.commutator_eq) hsq hl0 hl1 hy0) ?_
+    (BK4.commV_autOn_top hfl.le_normalizer hfl.commutator_eq) hsq hl0 hl1 hy0) ?_
   refine (Subgroup.closure_le _).mpr ?_
   rintro _ ⟨c, u, rfl⟩
   exact hcomm c u

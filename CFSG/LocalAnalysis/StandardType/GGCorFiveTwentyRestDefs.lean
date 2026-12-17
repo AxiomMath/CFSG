@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwenty
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyRefl
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -164,7 +165,7 @@ theorem le_twoLocalRank_of_torusLift {p r : ℕ} (hp : p.Prime) {X : Subgroup G}
     exact hU
   have hTL : IsTwoLocal (Subgroup.normalizer ((U.map X.subtype : Subgroup G) : Set G)) :=
     ⟨_, hUne, hU2.map _, rfl⟩
-  exact le_twoLocalRank hp.one_lt hTL (le_pRank_of_le hp.one_lt
+  exact le_twoLocalRank hp.one_lt hTL (LocalAnalysis.RankThreeTheoremC.pRank_ge_of_elemAbelian_card hp.one_lt
     ((Subgroup.map_mono hEU).trans (Subgroup.le_normalizer_map _)) hEG hcard)
 
 theorem pow_le_card_bstar_of_torusLift {p r : ℕ} {B Bs : Subgroup G} {x : G}

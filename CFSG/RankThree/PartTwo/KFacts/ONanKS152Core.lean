@@ -4,22 +4,14 @@ public import CFSG.RankThree.PartTwo.KFacts.ONanKS152Lift
 public import CFSG.RankThree.PartTwo.KFacts.ONanKS152Trace
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.FrattiniAut
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.RankThree.PartTwo.KFacts.KS152
 
 open CFSG.SectionRank.Ccomm
-
-theorem eq_one_of_solvable_range {G H : Type*} [Group G] [Group H] [Group.IsPerfect G]
-    (f : G →* H) (hf : Group.IsSolvable f.range) : f = 1 := by
-  have : Group.IsPerfect f.range := Group.IsPerfect.range f
-  have hsub : Subsingleton f.range := by
-    by_contra h
-    rw [not_subsingleton_iff_nontrivial] at h
-    exact Group.IsPerfect.not_isSolvable f.range hf
-  ext x
-  exact congrArg Subtype.val (Subsingleton.elim (⟨f x, x, rfl⟩ : f.range) 1)
 
 theorem eq_one_of_cover {G H : Type*} [Group G] [Group H] [Group.IsPerfect G] (f : G →* H)
     (T : Subgroup G) (hT : Group.IsSolvable T) (hG : ∀ x : G, ∃ n ∈ f.ker, ∃ t ∈ T, x = n * t) :

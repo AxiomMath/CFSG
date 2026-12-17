@@ -10,6 +10,11 @@ public import CFSG.Quasithin.EmptyFaithful.S146F16
 public import CFSG.Quasithin.EmptyFaithful.S146F17
 public import CFSG.Quasithin.EmptyFaithful.S146F20
 public import CFSG.Quasithin.EmptyFaithful.S146zHDih
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -21,15 +26,6 @@ open scoped commutatorElement Pointwise
 section Aux
 
 variable {G : Type} [Group G]
-
-theorem card_tildeOf_eq_relIndex {Z X : Subgroup G} (hZX : Z ≤ X)
-    (hXN : X ≤ Subgroup.normalizer (Z : Set G)) :
-    Nat.card (tildeOf Z X) = Z.relIndex X := by
-  have h1 := relIndex_secImg (A := Subgroup.normalizer (Z : Set G)) (B := Z) (T := Z) (H := X)
-    le_rfl hZX hXN
-  have h2 : secImg (Subgroup.normalizer (Z : Set G)) Z Z = ⊥ := tildeOf_eq_bot_of_le le_rfl
-  rw [h2, Subgroup.relIndex_bot_left] at h1
-  exact h1
 
 end Aux
 
@@ -50,17 +46,17 @@ theorem IsDecP.isOFourPlusOn (S : Setting146 G T M) {PQ : Subgroup G} (hred : Is
   have hUZ : conjClosure (VZ T M) H ≤ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) :=
     S.conjClosure_le_normalizer_Z hH
   have hUab : IsElemAbelian 2 (conjClosure (VZ T M) H) := S.lemma_14_5_15_two hH
-  have hUp : IsPGroup 2 (conjClosure (VZ T M) H) := isPGroup_of_isElemAbelian hUab
-  have huK_le : uK T M H ≤ conjClosure (VZ T M) H := S145.commutator_le_of_le_normalizer hHU
+  have hUp : IsPGroup 2 (conjClosure (VZ T M) H) := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hUab
+  have huK_le : uK T M H ≤ conjClosure (VZ T M) H := commutator_le_left_of_le_normalizer hHU
   have huKN : uK T M H ≤ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) :=
     huK_le.trans hUZ
   have hHuK : H ≤ Subgroup.normalizer (uK T M H : Set G) :=
-    S145.le_normalizer_commutator hHU Subgroup.le_normalizer
+    le_normalizer_commutator_of hHU Subgroup.le_normalizer
   have hi₁ : uHi T M H H₁ ≤ conjClosure (VZ T M) H := uHi_le_conjClosure (h.le₁.trans h.le)
   have hi₂ : uHi T M H H₂ ≤ conjClosure (VZ T M) H := uHi_le_conjClosure (h.le₂.trans h.le)
   have hcard12 : Nat.card (uHi T M H H₁) = Nat.card (uHi T M H H₂) := by
     rw [← h.conjSub_uHi hred]
-    exact (CosetGeom.card_conjSub t _).symm
+    exact (Loc442Q.card_conjSub_eq t _).symm
   have hZpos : 0 < Nat.card (quasithinOmegaOneCenter T) := Nat.card_pos
   have hrel₁ : (quasithinOmegaOneCenter T).relIndex (uHi T M H H₁) = 4 := by
     rw [HypF98.relIndex_eq_two_pow_mIdx (hUp.to_le hi₁), hr]; norm_num
@@ -72,8 +68,8 @@ theorem IsDecP.isOFourPlusOn (S : Setting146 G T M) {PQ : Subgroup G} (hred : Is
     rw [hcard12, ← e2, hrel₁] at e1
     exact Nat.eq_of_mul_eq_mul_right hZpos (by omega)
   have huKel : IsElemAbelian 2 (uK T M H) := by
-    rw [isElemAbelian_iff]
-    exact ⟨fun a ha b hb => isElemAbelian_comm hUab (huK_le ha) (huK_le hb),
+    rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
+    exact ⟨fun a ha b hb => StandardType.a8nr_comm_of_mem hUab (huK_le ha) (huK_le hb),
       fun a ha => isElemAbelian_pow_eq_one hUab (huK_le ha)⟩
   have hVel : IsElemAbelian 2 (tildeOf (quasithinOmegaOneCenter T) (uK T M H)) :=
     isElemAbelian_secImg huKel
@@ -113,7 +109,7 @@ theorem IsDecP.isOFourPlusOn (S : Setting146 G T M) {PQ : Subgroup G} (hred : Is
     have huU : (u : G) ∈ uHi T M H H₁ ⊔ uHi T M H H₂ := by
       rw [h.dir_sup]; exact Subgroup.mem_sup_left hu
     have hN12 : uHi T M H H₁ ≤ Subgroup.normalizer (uHi T M H H₂ : Set G) :=
-      le_normalizer_of_forall_commute fun x hx y hy => isElemAbelian_comm hUab (hi₁ hx) (hi₂ hy)
+      CFSG.q_normalizes_of_comm fun x hx y hy => StandardType.a8nr_comm_of_mem hUab (hi₁ hx) (hi₂ hy)
     have hmul : (↑(uHi T M H H₁ ⊔ uHi T M H H₂) : Set G) = ↑(uHi T M H H₁) * ↑(uHi T M H H₂) :=
       Subgroup.coe_mul_of_left_le_normalizer_right _ _ hN12
     have huU' : (u : G) ∈ (↑(uHi T M H H₁ ⊔ uHi T M H H₂) : Set G) := huU
@@ -135,29 +131,29 @@ theorem IsDecP.isOFourPlusOn (S : Setting146 G T M) {PQ : Subgroup G} (hred : Is
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hA₁card : Nat.card ((tildeOf Z (uHi T M H H₁)).subgroupOf V) = 2 ^ 2 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hVi₁).toEquiv,
-      card_tildeOf_eq_relIndex hZ1 (hi₁.trans hUZ), hrel₁]
+      S146zU.UF3.card_tildeOf_relIndex hZ1 (hi₁.trans hUZ), hrel₁]
     norm_num
   have hA₂card : Nat.card ((tildeOf Z (uHi T M H H₂)).subgroupOf V) = 2 ^ 2 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hVi₂).toEquiv,
-      card_tildeOf_eq_relIndex hZ2 (hi₂.trans hUZ), hrel₂]
+      S146zU.UF3.card_tildeOf_relIndex hZ2 (hi₂.trans hUZ), hrel₂]
     norm_num
-  obtain ⟨φ₁⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨φ₁⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (W := ↥((tildeOf Z (uHi T M H H₁)).subgroupOf V)) (fun a b => mul_comm a b)
     (fun a => Subtype.ext (hVsq a.1)) hA₁card
-  obtain ⟨φ₂⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2)
+  obtain ⟨φ₂⟩ := nonempty_mulEquiv_of_elementary (p := 2)
     (W := ↥((tildeOf Z (uHi T M H H₂)).subgroupOf V)) (fun a b => mul_comm a b)
     (fun a => Subtype.ext (hVsq a.1)) hA₂card
   have hcard16 : Nat.card ↥V = 16 := S1417.card_eq_sixteen hinf hsup φ₁ φ₂
   have hle : autOn (tildeOf Z H) V ≤ orthogonalGroupOf (S1417.quadOf hinf hsup φ₁ φ₂) := by
     intro g hg
-    obtain ⟨s, hsS, rfl⟩ := mem_autOn_iff.mp hg
+    obtain ⟨s, hsS, rfl⟩ := AutOn.mem_autOn_iff.mp hg
     obtain ⟨xN, hxH, hxs⟩ := mem_secImg.mp hsS
     have hperm := h.perm_uHi S hred hxH
     have hact : ∀ w : ↥V, ((conjAct V s w : ↥V) : SecQuot (Subgroup.normalizer (Z : Set G)) Z) =
         secMk (Subgroup.normalizer (Z : Set G)) Z xN * (w : SecQuot (Subgroup.normalizer (Z : Set G)) Z) *
           (secMk (Subgroup.normalizer (Z : Set G)) Z xN)⁻¹ := by
       intro w
-      rw [conjAct_apply_coe', hxs]
+      rw [AutOn.coe_conjAct_apply, hxs]
     have hstep : ∀ X Y : Subgroup G, conjSub (xN : G) X = Y → ∀ w : ↥V,
         (w : SecQuot (Subgroup.normalizer (Z : Set G)) Z) ∈ tildeOf Z X →
           ((conjAct V s w : ↥V) : SecQuot (Subgroup.normalizer (Z : Set G)) Z) ∈ tildeOf Z Y := by

@@ -29,7 +29,7 @@ theorem t263_layer_ne_bot_of_simple_fixed {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 
   set Xb : Subgroup (PSimple p S) := Xs.map (chevQuotHom p S) with hXb
   have hX : FR.SubfieldGrp (indAut p S b hb) Xb := FR.fieldOn_lift hp hp2 hb hbp
   have hperfD : Group.IsPerfect ↥D :=
-    Group.isPerfect_def.mpr (GL83.PiGen.isQuasisimple_of_simple_nonabelian hDn).1
+    Group.isPerfect_def.mpr (HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hDn).1
   have hDperf : ⁅D, D⁆ = D := Subgroup.isPerfect_iff.1 hperfD
   have hDXb : D ≤ Xb :=
     calc D = ⁅D, D⁆ := hDperf.symm

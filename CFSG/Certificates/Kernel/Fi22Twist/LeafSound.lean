@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.Fi22Twist.Leaf
 public import CFSG.Certificates.Kernel.Fi22Twist.BfSound
 public import CFSG.Certificates.Kernel.Fi22Twist.LvOrbSound
 import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -30,32 +33,6 @@ theorem recB_tt (e t : Bool) : Bool.rec (motive := fun _ => Bool) e t true = t :
 
 theorem recB_ff (e t : Bool) : Bool.rec (motive := fun _ => Bool) e t false = e := rfl
 
-theorem recN_tt (e t : Nat) : Bool.rec (motive := fun _ => Nat) e t true = t := rfl
-
-theorem recN_ff (e t : Nat) : Bool.rec (motive := fun _ => Nat) e t false = e := rfl
-
-theorem beq_ff {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
-
-theorem blt_ff {a b : Nat} (h : b ≤ a) : Nat.blt a b = false := by
-  cases e : Nat.blt a b
-  · rfl
-  · have := Nat.le_of_ble_eq_true e
-    omega
-
-theorem blt_tt {a b : Nat} (h : a < b) : Nat.blt a b = true := Nat.ble_eq_true_of_le h
-
-theorem not_tt {b : Bool} (h : Bool.not b = true) : b = false := by
-  cases b
-  · rfl
-  · exact absurd h Bool.false_ne_true
-
-theorem beq_tt {a b : Nat} (h : a = b) : Nat.beq a b = true := by
-  rw [h]
-  exact Nat.beq_refl b
-
 theorem beq00 : Nat.beq 0 0 = true := rfl
 
 theorem blt88 : Nat.blt 8 8 = false := rfl
@@ -73,14 +50,14 @@ theorem wf4_sound {WF OF BF S : Nat → Nat} (h : ∀ u < 8, wfK WF OF BF S u = 
     intro hu
     have hc := h u hu
     unfold wfK at hc
-    simp only [strictB_eq] at hc
-    simp only [blt_tt hu] at hc
+    simp only [CFSG.KC.Pack.strictB_eq] at hc
+    simp only [blt_t hu] at hc
     rcases Nat.eq_zero_or_pos u with rfl | hpos
     · simp only [beq00] at hc
       obtain ⟨h1, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 hc
       exact ⟨[], (fun _ hg => nomatch hg), fun _ _ => rfl, rfl,
         Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2⟩
-    simp only [beq_ff (Nat.pos_iff_ne_zero.1 hpos)] at hc
+    simp only [nbeqF (Nat.pos_iff_ne_zero.1 hpos)] at hc
     obtain ⟨h1, hc⟩ := (CFSG.KS.bAnd_iff _ _).1 hc
     obtain ⟨h2, hc⟩ := (CFSG.KS.bAnd_iff _ _).1 hc
     obtain ⟨h3, hc⟩ := (CFSG.KS.bAnd_iff _ _).1 hc
@@ -118,10 +95,10 @@ theorem wfB_sound {WF OF BF S : Nat → Nat} (hw : ∀ k < 720, wfK WF OF BF S (
     have hbk := hb k hk
     unfold wfK at hc
     unfold bfK at hbk
-    simp only [strictB_eq] at hc hbk
+    simp only [CFSG.KC.Pack.strictB_eq] at hc hbk
     have e8 : Nat.sub (8 + k) 8 = k := Nat.add_sub_cancel_left 8 k
-    simp only [blt_ff (Nat.le_add_right 8 k), e8] at hc
-    simp only [beq_ff (Nat.pos_iff_ne_zero.1 hpos)] at hc hbk
+    simp only [blt_f (Nat.le_add_right 8 k), e8] at hc
+    simp only [nbeqF (Nat.pos_iff_ne_zero.1 hpos)] at hc hbk
     obtain ⟨h1, hc⟩ := (CFSG.KS.bAnd_iff _ _).1 hc
     obtain ⟨h2, h3⟩ := (CFSG.KS.bAnd_iff _ _).1 hc
     obtain ⟨-, hbk⟩ := (CFSG.KS.bAnd_iff _ _).1 hbk
@@ -147,7 +124,7 @@ theorem wf8_sound {WF OF BF S : Nat → Nat} (h : wfK WF OF BF S 8 = true) :
       fld(WF 8, Nat.mul 24 p, 4095) = fld(WF p, 24, 4095) ∧
       fld(WF 8, Nat.add (Nat.mul 24 p) 12, 4095) = fld(WF p, 36, 4095) := by
   unfold wfK at h
-  simp only [strictB_eq, blt88, sub88, beq00] at h
+  simp only [CFSG.KC.Pack.strictB_eq, blt88, sub88, beq00] at h
   intro p hp
   have e := allBlk_spec0 h p hp
   obtain ⟨e1, e⟩ := (CFSG.KS.bAnd_iff _ _).1 e
@@ -234,12 +211,12 @@ theorem leafK_sound {T D M BF WF X E K CK : Nat → Nat} {j n offC szC : Nat}
           (leafA T K n (fld(WF (Nat.add 8 k), Nat.mul 12 (Nat.add (Nat.mul 2 p) q), 4095)))
           (fld(E n, Nat.mul 16 (Nat.add (Nat.mul 2 s) q), 65535)) = true := by
   unfold leafK at h
-  simp only [strictB_eq] at h
+  simp only [CFSG.KC.Pack.strictB_eq] at h
   obtain ⟨h1, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   refine ⟨Nat.eq_of_beq_eq_true h1, fun s hs k p hf hp => ?_⟩
   have e := allBlk_spec0 h2 s hs
   rw [hf] at e
-  simp only [beq_ff (by omega : 8 * k + p + 1 ≠ 0)] at e
+  simp only [nbeqF (by omega : 8 * k + p + 1 ≠ 0)] at e
   have ek : Nat.div (Nat.sub (8 * k + p + 1) 1) 8 = k := by
     change (8 * k + p + 1 - 1) / 8 = k
     omega
@@ -259,7 +236,7 @@ theorem leafV_sound {M Dj CK : Nat → Nat} {h offC szC full v ef : Nat}
   cases c1 : Nat.ble 32768 ef
   · simp only [c1] at hv
     cases c2 : Nat.beq ef 1
-    · simp only [c2, strictB_eq] at hv
+    · simp only [c2, CFSG.KC.Pack.strictB_eq] at hv
       obtain ⟨-, hv⟩ := (CFSG.KS.bAnd_iff _ _).1 hv
       obtain ⟨w1, w2⟩ := (CFSG.KS.bAnd_iff _ _).1 hv
       have hw : Nat.sub ef 2 < 135 := Nat.le_of_ble_eq_true w1
@@ -268,10 +245,10 @@ theorem leafV_sound {M Dj CK : Nat → Nat} {h offC szC full v ef : Nat}
         change ef - 2 < 135 at hw
         omega
       · exact Nat.mod_lt _ (by omega)
-      · exact Nat.ne_of_beq_eq_false (not_tt w2)
+      · exact Nat.ne_of_beq_eq_false (Bool.eq_false_of_not_eq_true' w2)
     · simp only [c2] at hv
-      exact Or.inr (Or.inl (not_tt hv))
-  · simp only [c1, strictB_eq] at hv
+      exact Or.inr (Or.inl (Bool.eq_false_of_not_eq_true' hv))
+  · simp only [c1, CFSG.KC.Pack.strictB_eq] at hv
     obtain ⟨w1, w2⟩ := (CFSG.KS.bAnd_iff _ _).1 hv
     exact Or.inl ⟨_, Nat.le_of_ble_eq_true w1, Nat.eq_of_beq_eq_true w2⟩
 
@@ -284,9 +261,9 @@ theorem orbK_lt {CK G : Nat → Nat} {gof ng off sz : Nat}
     intro i hi
     have hc := h (i + 1) hi
     unfold orbK at hc
-    simp only [strictB_eq] at hc
+    simp only [CFSG.KC.Pack.strictB_eq] at hc
     obtain ⟨h1, -⟩ := (CFSG.KS.bAnd_iff _ _).1 hc
-    simp only [beq_ff (by omega : i + 1 ≠ 0)] at h1
+    simp only [nbeqF (by omega : i + 1 ≠ 0)] at h1
     have e : Nat.sub (Nat.add off (i + 1)) 1 = Nat.add off i := by
       simp only [Nat.add_eq, Nat.sub_eq]
       omega
@@ -322,7 +299,7 @@ theorem orbK_mem {CK G : Nat → Nat} {gof ng off sz : Nat}
       intro i hi hd
       have hc := h i hi
       unfold orbK at hc
-      simp only [strictB_eq] at hc
+      simp only [CFSG.KC.Pack.strictB_eq] at hc
       obtain ⟨-, hc⟩ := (CFSG.KS.bAnd_iff _ _).1 hc
       obtain ⟨hc, -⟩ := (CFSG.KS.bAnd_iff _ _).1 hc
       rw [hd] at hc
@@ -333,11 +310,11 @@ theorem orbK_mem {CK G : Nat → Nat} {gof ng off sz : Nat}
       intro i hi hd
       have hc := h i hi
       unfold orbK at hc
-      simp only [strictB_eq] at hc
+      simp only [CFSG.KC.Pack.strictB_eq] at hc
       obtain ⟨-, hc⟩ := (CFSG.KS.bAnd_iff _ _).1 hc
       obtain ⟨hc, -⟩ := (CFSG.KS.bAnd_iff _ _).1 hc
       rw [hd] at hc
-      simp only [beq_ff (by omega : d + 1 ≠ 0)] at hc
+      simp only [nbeqF (by omega : d + 1 ≠ 0)] at hc
       obtain ⟨c1, hc⟩ := (CFSG.KS.bAnd_iff _ _).1 hc
       obtain ⟨c2, hc⟩ := (CFSG.KS.bAnd_iff _ _).1 hc
       obtain ⟨c3, c4⟩ := (CFSG.KS.bAnd_iff _ _).1 hc
@@ -355,7 +332,7 @@ theorem orbK_closed {CK G : Nat → Nat} {gof ng off sz : Nat}
   intro i hi m hm
   have hc := h i hi
   unfold orbK at hc
-  simp only [strictB_eq] at hc
+  simp only [CFSG.KC.Pack.strictB_eq] at hc
   obtain ⟨-, hc⟩ := (CFSG.KS.bAnd_iff _ _).1 hc
   obtain ⟨-, hc⟩ := (CFSG.KS.bAnd_iff _ _).1 hc
   have e := allBlk_spec0 hc m hm
@@ -366,7 +343,7 @@ theorem subK_sound {UK CK : Nat → Nat} {offU offC szC i : Nat}
     (h : subK UK CK offU offC szC i = true) :
     ∃ x < szC, fld(CK (Nat.add offC x), 0, m72) = fld(UK (Nat.add offU i), 0, m72) := by
   unfold subK at h
-  simp only [strictB_eq] at h
+  simp only [CFSG.KC.Pack.strictB_eq] at h
   obtain ⟨h1, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   exact ⟨_, Nat.le_of_ble_eq_true h1, Nat.eq_of_beq_eq_true h2⟩
 
@@ -375,7 +352,7 @@ theorem commK_sound {G D : Nat → Nat} {gof j m : Nat} (h : commK G D gof j m =
       kAp (G (Nat.add gof m)) (kAp (D (Nat.add (Nat.mul 27 j) e)) baseKey) =
         kAp (D (Nat.add (Nat.mul 27 j) e)) (kAp (G (Nat.add gof m)) baseKey) := by
   unfold commK at h
-  simp only [strictB_eq] at h
+  simp only [CFSG.KC.Pack.strictB_eq] at h
   rintro e (rfl | rfl | rfl)
   · exact Nat.eq_of_beq_eq_true (allBlk_spec0 h 0 (by omega))
   · exact Nat.eq_of_beq_eq_true (allBlk_spec0 h 1 (by omega))
@@ -387,7 +364,7 @@ theorem normK_sound {NF CG UG UK : Nat → Nat} {j m gofC gofU ngU offU szU : Na
     ∀ t < ngU, ∃ x < szU, fld(UK (Nat.add offU x), 0, m72) =
       kAp (CG (Nat.add gofC m)) (kAp (UG (Nat.add gofU t)) (fld(NF (Nat.add (Nat.mul 8 j) m), 0, m72))) := by
   unfold normK at h
-  simp only [strictB_eq] at h
+  simp only [CFSG.KC.Pack.strictB_eq] at h
   obtain ⟨h1, h2⟩ := (CFSG.KS.bAnd_iff _ _).1 h
   refine ⟨Nat.eq_of_beq_eq_true h1, fun t ht => ?_⟩
   have e := allBlk_spec0 h2 t ht
@@ -398,7 +375,7 @@ theorem relV_sound {Dj : Nat → Nat} {h lv : Nat} (hv : relV Dj h lv = true) : 
   unfold relV at hv
   intro t ht
   have e := allBlk_spec0 hv t ht
-  simp only [strictB_eq] at e
+  simp only [CFSG.KC.Pack.strictB_eq] at e
   obtain ⟨e1, e⟩ := (CFSG.KS.bAnd_iff _ _).1 e
   obtain ⟨e2, e⟩ := (CFSG.KS.bAnd_iff _ _).1 e
   obtain ⟨e3, e4⟩ := (CFSG.KS.bAnd_iff _ _).1 e
@@ -414,22 +391,22 @@ theorem dfK_sound {DF : Nat → Nat} {R j e : Nat} (h : dfK DF R j e = true) :
     (0 < e → e % 9 = 0 → ∀ i < 3510,
       ap (DF (27 * j + e)) i = ap (DF (27 * j + e - 9)) (ap (rowR R (3 * j)) i)) := by
   unfold dfK at h
-  simp only [strictB_eq] at h
+  simp only [CFSG.KC.Pack.strictB_eq] at h
   refine ⟨fun he i hi => ?_, fun h3 i hi => ?_, fun he h3 h9 i hi => ?_, fun he h9 i hi => ?_⟩
   · subst he
     simp only [beq00] at h
     exact Nat.eq_of_beq_eq_true (CFSG.KS.allN_spec h i hi)
   · have he : e ≠ 0 := fun he => h3 (by subst he; rfl)
-    have c3 : Nat.beq (Nat.mod e 3) 0 = false := beq_ff h3
-    simp only [beq_ff he, c3] at h
+    have c3 : Nat.beq (Nat.mod e 3) 0 = false := nbeqF h3
+    simp only [nbeqF he, c3] at h
     exact Nat.eq_of_beq_eq_true (CFSG.KS.allN_spec h i hi)
-  · have c3 : Nat.beq (Nat.mod e 3) 0 = true := beq_tt h3
-    have c9 : Nat.beq (Nat.mod e 9) 0 = false := beq_ff h9
-    simp only [beq_ff (Nat.pos_iff_ne_zero.1 he), c3, c9] at h
+  · have c3 : Nat.beq (Nat.mod e 3) 0 = true := beq_t h3
+    have c9 : Nat.beq (Nat.mod e 9) 0 = false := nbeqF h9
+    simp only [nbeqF (Nat.pos_iff_ne_zero.1 he), c3, c9] at h
     exact Nat.eq_of_beq_eq_true (CFSG.KS.allN_spec h i hi)
-  · have c3 : Nat.beq (Nat.mod e 3) 0 = true := beq_tt (by change e % 3 = 0; omega)
-    have c9 : Nat.beq (Nat.mod e 9) 0 = true := beq_tt h9
-    simp only [beq_ff (Nat.pos_iff_ne_zero.1 he), c3, c9] at h
+  · have c3 : Nat.beq (Nat.mod e 3) 0 = true := beq_t (by change e % 3 = 0; omega)
+    have c9 : Nat.beq (Nat.mod e 9) 0 = true := beq_t h9
+    simp only [nbeqF (Nat.pos_iff_ne_zero.1 he), c3, c9] at h
     exact Nat.eq_of_beq_eq_true (CFSG.KS.allN_spec h i hi)
 
 end CFSG.KC.Fi22Twist

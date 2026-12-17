@@ -6,6 +6,7 @@ import CFSG.Certificates.Kernel.Common.ForallTree
 import Certificates.Kernel.D42Cls.A
 import Certificates.Kernel.D42Cls.B
 import Certificates.Certificate8078
+import CFSG.Shared.Certificates.Kernel.D4.Card8078
 
 namespace CertificateChecks.Batch1322030
 
@@ -63,14 +64,11 @@ theorem lenB : CFSG.KD.D42B.T.length = 11 ∧ CFSG.KD.D42B.TW.length = 11 ∧
   simp only [Bool.and_eq_true, beq_iff_eq] at h
   exact ⟨h.1.1.1.1.2, h.1.1.1.2, h.1.2, h.2⟩
 
-theorem card8078 : Nat.card CFSG.Quasithin.trialityGroup8 = 211341312 :=
-  Certificates.certificate8078
-
 theorem gA : Nat.card CFSG.Quasithin.trialityGroup8 = CFSG.KD.D42A.n * CFSG.KD.D42A.N := by
-  rw [card8078, nA, NA]
+  rw [KernelD4.card8078, nA, NA]
 
 theorem gB : Nat.card CFSG.Quasithin.trialityGroup8 = CFSG.KD.D42B.n * CFSG.KD.D42B.N := by
-  rw [card8078, nB, NB]
+  rw [KernelD4.card8078, nB, NB]
 
 theorem hNA : CFSG.KD.D42A.N ≤ 64 * 24 := by
   rw [NA]

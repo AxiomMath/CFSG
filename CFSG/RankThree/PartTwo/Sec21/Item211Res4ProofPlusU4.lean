@@ -8,6 +8,12 @@ import CFSG.RankThree.PartTwo.Census.Classical.Bridges
 import CFSG.RankThree.PartTwo.Sec4.Item47CasesEven
 import CFSG.RankThree.PartTwo.Sec21.Item211Lie2ProofExcInner
 import CFSG.RankThree.PartOne.KC.UnitaryRegularUnipotentLift
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -25,19 +31,6 @@ namespace Item211Res4Proof
 
 open Item228Census3Proof U4Lines
 
-theorem eq_of_cube_eq_one {F : Type} [Field F] {α b : F} (hα3 : α ^ 3 = 1) (hα1 : α ≠ 1)
-    (hb3 : b ^ 3 = 1) : b = 1 ∨ b = α ∨ b = α ^ 2 := by
-  have hq : α ^ 2 + α + 1 = 0 := by
-    have : (α - 1) * (α ^ 2 + α + 1) = 0 := by linear_combination hα3
-    exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr hα1)
-  have h : (b - 1) * ((b - α) * (b - α ^ 2)) = 0 := by
-    linear_combination hb3 + (b - 1) * hα3 + (b - b ^ 2) * hq
-  rcases mul_eq_zero.mp h with h1 | h2
-  · exact Or.inl (sub_eq_zero.mp h1)
-  rcases mul_eq_zero.mp h2 with h3 | h4
-  · exact Or.inr (Or.inl (sub_eq_zero.mp h3))
-  · exact Or.inr (Or.inr (sub_eq_zero.mp h4))
-
 section Unitary
 
 variable {F : Type} [Field F] (σ : F ≃+* F)
@@ -54,8 +47,8 @@ theorem dec_long {α : Fˣ} (hα3 : α ^ 3 = 1) (hα1 : α ≠ 1) {t B : GL (Fin
     rw [← inv_inv α, this, inv_one])
   have hα3' : (α : F) ^ 3 = 1 := by rw [← Units.val_pow_eq_pow_val, hα3, Units.val_one]
   set C := SU σ 4 ⊓ Subgroup.centralizer (Subgroup.zpowers t : Set (GL (Fin 4) F)) with hC
-  have hBC : B ∈ C := ⟨hB, mem_centralizer_zpowers_of_commute hBt⟩
-  have htC : t ∈ C := ⟨htS, mem_centralizer_zpowers_of_commute rfl⟩
+  have hBC : B ∈ C := ⟨hB, mem_centralizer_zpowers_of_mul_comm hBt⟩
+  have htC : t ∈ C := ⟨htS, mem_centralizer_zpowers_of_mul_comm rfl⟩
   let χ : C →* F :=
     { toFun := fun x => ((x : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) 0 0
       map_one' := by simp
@@ -108,8 +101,8 @@ theorem dec_short {α : Fˣ} (hα3 : α ^ 3 = 1) (hα1 : α ≠ 1) {t B : GL (Fi
   have hα3' : (α : F) ^ 3 = 1 := by rw [← Units.val_pow_eq_pow_val, hα3, Units.val_one]
   have h1 : (α : F) ≠ 1 := fun h => hα1 (Units.ext h)
   set C := SU σ 4 ⊓ Subgroup.centralizer (Subgroup.zpowers t : Set (GL (Fin 4) F)) with hC
-  have hBC : B ∈ C := ⟨hB, mem_centralizer_zpowers_of_commute hBt⟩
-  have htC : t ∈ C := ⟨htS, mem_centralizer_zpowers_of_commute rfl⟩
+  have hBC : B ∈ C := ⟨hB, mem_centralizer_zpowers_of_mul_comm hBt⟩
+  have htC : t ∈ C := ⟨htS, mem_centralizer_zpowers_of_mul_comm rfl⟩
   let χ : C →* F :=
     { toFun := fun x => ((x : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) 0 0 *
         ((x : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) 1 1 -
@@ -373,7 +366,7 @@ theorem center_projImage_SUid_eq_bot {p : ℕ} [Fact p.Prime] :
     ring
   have hproj : projSU 4 p 1 =
       projImage (SUid (unitaryInvolution (GaloisField p (2 * 1)) p 1) 4) := by
-    rw [SUid_eq_statedSU hK 4, CFSG.RankThree.PartTwo.Census.projImage_statedSU]
+    rw [SUid_eq_statedSU hK 4, PGLModel.projImage_statedSU]
   have hne : (4, p ^ 1) ≠ (3, 2) := fun h => absurd (Prod.mk.inj h).1 (by norm_num)
   have hs : IsSimpleGroup (StatedProj (StatedSU 4 (p ^ 1) (GaloisField p (2 * 1)))) :=
     CFSG.ClassicalGroups.Unitary.isSimpleGroup_statedProj_statedSU _ p 1 hK 4 (by norm_num) hne
@@ -381,9 +374,9 @@ theorem center_projImage_SUid_eq_bot {p : ℕ} [Fact p.Prime] :
     CFSG.ClassicalGroups.Unitary.isPerfect_statedSU hK (by norm_num) hne
   have hperf : Group.IsPerfect (StatedProj (StatedSU 4 (p ^ 1) (GaloisField p (2 * 1)))) :=
     Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
-  exact Item211Lie2Proof.center_eq_bot_of_mulEquiv
+  exact GorensteinWalter.center_eq_bot_of_mulEquiv
     ((MulEquiv.subgroupCongr hproj).symm.trans (Sec4.projSUEquivStatedProj 4 p 1))
-    (CFSG.RankThree.PartOne.KCUnitaryRegular.center_eq_bot_of_isSimpleGroup_of_isPerfect hperf)
+    (center_eq_bot_of_simple_perfect hperf)
 
 end Item211Res4Proof
 
@@ -396,10 +389,10 @@ theorem ks211ExcPlusU4_holds : KS211ExcPlusU4 := by
     ring
   have hproj : projSU 4 p 1 =
       projImage (SUid (unitaryInvolution (GaloisField p (2 * 1)) p 1) 4) := by
-    rw [SUid_eq_statedSU hK 4, CFSG.RankThree.PartTwo.Census.projImage_statedSU]
+    rw [SUid_eq_statedSU hK 4, PGLModel.projImage_statedSU]
   refine Item211Lie2Proof.excPlusFor_of_mulEquiv (MulEquiv.subgroupCongr hproj) ?_
   exact excPlusFor_projImage _ center_projImage_SUid_eq_bot
-    (fun u hu => pow_four_eq_one_of_det_scalar (mem_SUid.1 hu).1)
+    (fun u hu => pow_four_of_det_scalar (mem_SUid.1 hu).1)
     (fun A hA3 hA1 => data_U4 hp3 hp1 hK A hA3 hA1)
 
 end CFSG.RankThree.PartTwo.Sec21

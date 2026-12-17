@@ -35,3 +35,20 @@ abbrev Pt.V (P : Pt) : Type := Fin P.D → ZMod P.p
     w ∉ Submodule.span (ZMod P.p) {P.vec P.x}
 
 end CFSG.TwoNodeSmall
+
+end
+
+namespace CFSG.TwoNodeSmall
+
+public lemma pff_wordOK_reverse (P : Pt) (w : Word) (hw : P.wordOK w = true) :
+    P.wordOK w.reverse = true := by
+  simpa only [Pt.wordOK, List.all_reverse] using hw
+
+end CFSG.TwoNodeSmall
+
+namespace CFSG.TwoNodeSmall.PosBK.OKS
+
+public theorem dot_single (P : Pt) (f : P.V) (i : Fin P.D) : P.dot f (Pi.single i 1) = f i := by
+  simp [Pt.dot, Pi.single_apply]
+
+end CFSG.TwoNodeSmall.PosBK.OKS

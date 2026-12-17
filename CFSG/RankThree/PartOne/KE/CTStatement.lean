@@ -47,7 +47,7 @@ abbrev CyclicSylowConclusion (τ : Tag) (K : Type) [Field K] (p n₀ d : ℕ) : 
 theorem wordProd_smul_eq_wordMat_mulVec (τ : Tag) (l : List (Fin τ.rank))
     (u : Fin τ.rank → ℤ) :
     (coxeterSystem τ).wordProd l • u = wordMat τ l *ᵥ u := by
-  rw [wordProd_smul]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   induction l with
   | nil => rw [List.foldr_nil, wordMat_nil, one_mulVec]
   | cons i l ih => rw [List.foldr_cons, ih, wordMat_cons, ← mulVec_mulVec, reflMat_mulVec]
@@ -71,3 +71,21 @@ theorem IsWeylMatrix.pow {τ : Tag} {M : Matrix (Fin τ.rank) (Fin τ.rank) ℤ}
   | succ k ih => rw [pow_succ]; exact ih.mul hM
 
 end CFSG.RankThree.PartOne.KE
+
+end
+
+namespace CFSG.HardMathSupport.Lang.E6Descent.Tri2Pgl
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open scoped MatrixGroups
+set_option linter.unusedSectionVars false
+variable {L : Type} [Field L] [CharP L 2]
+
+public theorem twistHom_secZ_even {μ : Lˣ} {Fr : L →+* L} (hFr : Fr (μ : L) = (μ : L)) :
+    twistHom TwistTag.D4 L Fr (yUnit TwistTag.D4.tag L 2 μ * xUnit TwistTag.D4.tag L 2 1) =
+      yUnit TwistTag.D4.tag L 2 μ * xUnit TwistTag.D4.tag L 2 1 := by
+  have hp2 : TwistTag.D4.perm 2 = 2 := by decide
+  rw [map_mul, twistHom_xUnit, twistHom_yUnit, hp2, hFr, map_one]
+
+end CFSG.HardMathSupport.Lang.E6Descent.Tri2Pgl

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.OmegaMinusStructure
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -33,18 +34,6 @@ private theorem card_preTil_bot (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V)
           (TwelveShort.mkTilEquiv c.V hV).injective).symm
     _ = Nat.card ↥A₀ := by rw [imgTil_preTil]
 
-private theorem map_Ztil_le_of_mem_normalizer (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V)
-    {x : ↥c.L} (hxN : (x : G) ∈ Subgroup.normalizer (D.Z : Set G)) :
-    (c.Ztil hV).map (c.phiL hV x : MulAut (c.W hV)).toMonoidHom ≤ c.Ztil hV := by
-  intro w hw
-  obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.mp hw
-  rw [Ctx23L.Ztil, mem_imgTil] at hz ⊢
-  obtain ⟨u, huZ, rfl⟩ := hz
-  refine ⟨actStab (⊥ : Subgroup G) c.V hV ⟨x, c.L_le_stabTil x.2⟩ u, ?_, ?_⟩
-  · rw [actStab_apply_val]
-    exact (Subgroup.mem_normalizer_iff.mp hxN u.val).1 huZ
-  · exact (c.phiL_apply_mkTil hV x u).symm
-
 private theorem not_mem_M_of_moves_Ztil (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V)
     (h4 : S23_4 D Ch) (h1930 : H1930 D) {x : ↥c.L}
     (hmove : (c.Ztil hV).map (c.phiL hV x : MulAut (c.W hV)).toMonoidHom ≠ c.Ztil hV) :
@@ -55,7 +44,7 @@ private theorem not_mem_M_of_moves_Ztil (c : Ctx23L D Ch) (hV : IsElemAbelian 2 
     rw [← h4c.1]
     exact h4c.2.2
   have hxN : (x : G) ∈ Subgroup.normalizer (D.Z : Set G) := hMN hxM
-  have hle := map_Ztil_le_of_mem_normalizer c hV hxN
+  have hle := image_Ztil_le_of_mem_normalizer c hV hxN
   have hcard : Nat.card ↥((c.Ztil hV).map
       (c.phiL hV x : MulAut (c.W hV)).toMonoidHom) = Nat.card ↥(c.Ztil hV) :=
     Subgroup.card_map_of_injective
@@ -111,14 +100,14 @@ private theorem V_le_jOne_of_jOf (c : Ctx23L D Ch) (hV : IsElemAbelian 2 c.V)
     (hNat : NatOmegaMinus (c.H hV) ⊤ ⊥ 4 (CFSG.Open.pRank 2 D.Z)) (hKA : KOmA) :
     c.V ≤ jOneOf D.T := by
   have hVJ := c.V_le_jOf hV hA h4 h1930 hn2 hNat hKA
-  have hZV : D.Z ≤ c.V := uc22p22v_le_conjClosure c.N D.Z
+  have hZV : D.Z ≤ c.V := InS3.Campbell340.le_conjClosure_self c.N D.Z
   have h1 : CFSG.Open.pRank 2 D.Z ≤ CFSG.Open.pRank 2 c.V :=
     CFSG.SectionRank.pRank_mono (by norm_num) hZV
   have h2 : CFSG.Open.pRank 2 c.V ≤ CFSG.Open.pRank 2 D.T :=
     CFSG.SectionRank.pRank_mono (by norm_num) (c.V_le_T h4 h1930)
   have hm : 1 < CFSG.Open.pRank 2 D.T := by omega
   have hm' : 1 < CFSG.pRank 2 ↥D.T := by
-    rwa [CFSG.Quasithin.BlueprintB2.pRank_eq_open_pRank]
+    rwa [SectionRank.pRank_coe_eq_openPRank]
   have h01 : CFSG.higherElemThompson ↥D.T 0 ≤ CFSG.higherElemThompson ↥D.T 1 := by
     obtain ⟨-, -, h01, -⟩ :=
       (CFSG.Quasithin.SteinbergBK.higher_elementary_thompson_intersections_and_central_involutions

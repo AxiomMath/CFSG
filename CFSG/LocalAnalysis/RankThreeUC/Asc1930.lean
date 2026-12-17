@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.Assembly
 public import CFSG.LocalAnalysis.RankThreeUC.ClauseCTI
 public import CFSG.Quasithin.Background.E1Sections
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_5
 
 public section
 

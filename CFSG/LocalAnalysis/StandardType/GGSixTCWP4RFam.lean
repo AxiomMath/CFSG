@@ -167,14 +167,6 @@ theorem kernelRoots_famChar_punit_eq (a : Fin τ.rank → Lfˣ) :
   · rintro ⟨h1, h2⟩
     exact ⟨h1, fun _ => h2⟩
 
-theorem exists_componentRoots_eq {M M' : Type*} [CommGroup M] [CommGroup M']
-    {χ : Multiplicative (Fin τ.rank → ℤ) →* M} {χ' : Multiplicative (Fin τ.rank → ℤ) →* M'}
-    (h : kernelRoots χ = kernelRoots χ') (i : KernelComponent χ) :
-    ∃ j : KernelComponent χ', componentRoots χ i = componentRoots χ' j := by
-  obtain ⟨x, rfl⟩ := Quotient.exists_rep i
-  have hx' : (x : Fin τ.rank → ℤ) ∈ kernelRoots χ' := h ▸ x.2
-  exact ⟨⟦⟨x, hx'⟩⟧, OddToralOrdinary.componentRoots_eq_of_kernelRoots_eq h x.2 hx'⟩
-
 theorem tcFrob_plane
     [IsAlgClosed Lf] {p₀ : ℕ} (hζ : IsPrimitiveRoot ζ p)
     (S : LangSetup τ Lf p₀) {ι : Type} (a : ι → Fin τ.rank → Lfˣ) (hap : ∀ u j, a u j ^ p = 1)

@@ -63,18 +63,6 @@ theorem exp_eq_of_conj_eq {a b : ℕ} (ha : a < 3) (hb : b < 3) {x : lineGroup}
       _ = MulAut.conj x * (phiT * phiT * phiT) := by simp [pow_two, mul_assoc]
       _ = MulAut.conj x := by rw [h3, mul_one]
 
-theorem conj_injective_of_center (h : Subgroup.center lineGroup = ⊥) :
-    Function.Injective (MulAut.conj : lineGroup →* MulAut lineGroup) := by
-  rw [injective_iff_map_eq_one]
-  intro c hc
-  have hmem : c ∈ Subgroup.center lineGroup := by
-    rw [Subgroup.mem_center_iff]
-    intro n
-    have h1 := DFunLike.congr_fun hc n
-    rw [MulAut.conj_apply, MulAut.one_apply] at h1
-    exact (mul_inv_eq_iff_eq_mul.mp h1).symm
-  rwa [h, Subgroup.mem_bot] at hmem
-
 theorem rep_inj (hZ : Subgroup.center lineGroup = ⊥) {p q : Pr} {α : MulAut lineGroup}
     (hp : Rep p α) (hq : Rep q α) : p = q := by
   obtain ⟨hps, hpj, g, hg, hα⟩ := hp
@@ -87,7 +75,7 @@ theorem rep_inj (hZ : Subgroup.center lineGroup = ⊥) {p q : Pr} {α : MulAut l
   have hj : p.2 = q.2 := exp_eq_of_conj_eq hpj hqj key2
   rw [hj] at key
   have hgh : MulAut.conj g = MulAut.conj h := mul_right_cancel key
-  have hgh' : g = h := conj_injective_of_center hZ hgh
+  have hgh' : g = h := KC.HTD42G.conj_injective hZ hgh
   exact Prod.ext (CFSG.AGLEmbedding.D4Two.eq_of_toMat_eq hps hqs (by rw [hg, hh, hgh'])) hj
 
 theorem rep_eq_oneP_iff (hZ : Subgroup.center lineGroup = ⊥) {p : Pr} {α : MulAut lineGroup}

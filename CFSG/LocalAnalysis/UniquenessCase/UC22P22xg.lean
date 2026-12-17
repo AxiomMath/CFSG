@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22P22xf
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22t
 import CFSG.LocalAnalysis.UniquenessCase.UC6Syl
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22x
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -21,23 +22,13 @@ namespace P22x
 
 section Group
 
-omit [Finite G] in
-theorem commutator_le_of_normalizer {U A B : Subgroup G} (hA : A ≤ U)
-    (hB : B ≤ normalizer (U : Set G)) : ⁅A, B⁆ ≤ U := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  have h1 : b * a⁻¹ * b⁻¹ ∈ U := (mem_normalizer_iff.1 (hB hb) a⁻¹).1 (U.inv_mem (hA ha))
-  have := U.mul_mem (hA ha) h1
-  simpa [mul_assoc] using this
-
 theorem proofIi_le (D : Data G) {Ni : Subgroup G} (hNi : Ni ≤ D.M) : proofIi D Ni ≤ D.U := by
   have hV := uc22p22xf_hV D
   have hN : proofN D ≤ D.M := uc22p22e_jOf_le_self D.M
-  exact commutator_le_of_normalizer (commutator_le_of_normalizer le_rfl (hN.trans hV)) (hNi.trans hV)
+  exact commutator_le_of_le_of_normalizer (commutator_le_of_le_of_normalizer le_rfl (hN.trans hV)) (hNi.trans hV)
 
 theorem proofEiHat_le (D : Data G) {Ni : Subgroup G} (hNi : Ni ≤ D.M) : proofEiHat D Ni ≤ D.U :=
-  commutator_le_of_normalizer (proofIi_le D hNi)
+  commutator_le_of_le_of_normalizer (proofIi_le D hNi)
     ((uc22p22e_jOf_le_self D.T).trans (D.sylowM.le.trans (uc22p22xf_hV D)))
 
 theorem preN_le_M (D : Data G) (Y : Subgroup (MBar D.M D.U)) : preN D Y ≤ D.M :=
@@ -68,13 +59,13 @@ theorem jOf_M_le_of_normalized (D : Data G) {R : Subgroup G} (hTR : jOf D.T ≤ 
   have hMN := uc22p22t_M_le_normalizer_jOf D
   have hTN : CFSG.ABGLocalTools.IsSylowOf 2 (D.T ⊓ proofN D) (proofN D) :=
     D.sylowM.inf_of_le_normalizer hNM hMN
-  have hFr := uc22p22t_frattini_sup hNM hMN hTN
+  have hFr := AGL81C.frattini_le_sup_normalizer hNM hMN hTN
   set Hn : Subgroup G := D.M ⊓ normalizer ((D.T ⊓ proofN D : Subgroup G) : Set G) with hHn
   have hHnN : Hn ≤ normalizer (proofN D : Set G) := inf_le_left.trans hMN
   refine jOf_le_of_forall_isMax (T := D.M) fun A₀ hA₀ x hx => ?_
   obtain ⟨hAM, hAel, hAmax⟩ := hA₀
-  obtain ⟨k, hk, hkA⟩ := CFSG.LocalAnalysis.UniquenessCase.UC6.exists_conj_le_of_isSylowOf
-    D.sylowM hAM (uc22p22e_isPGroup_of_elem hAel)
+  obtain ⟨k, hk, hkA⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup
+    D.sylowM hAM (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hAel)
   have hA'T : A₀.map (MulAut.conj k⁻¹).toMonoidHom ≤ D.T := by
     rintro _ ⟨y, hy, rfl⟩
     have := hkA y hy

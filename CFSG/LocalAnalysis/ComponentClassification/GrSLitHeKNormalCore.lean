@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeKNormalComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -113,25 +116,6 @@ theorem false_of_swapped {K K' Z : Subgroup X} {a w : X} (haa : a * a = 1) (hZK 
     rw [hconj, this]
     exact hy
 
-theorem le_normalizer_of_normal {D K : Subgroup X} (hKD : K ≤ D) (hn : (K.subgroupOf D).Normal) :
-    D ≤ normalizer (K : Set X) := by
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have := hn.conj_mem ⟨h, hKD hh⟩ (mem_subgroupOf.mpr hh) ⟨g, hg⟩
-    exact mem_subgroupOf.mp this
-  · intro hh
-    have := hn.conj_mem ⟨g * h * g⁻¹, hKD hh⟩ (mem_subgroupOf.mpr hh) (⟨g, hg⟩ : ↥D)⁻¹
-    have h2 := mem_subgroupOf.mp this
-    simp only [coe_mul, coe_inv, inv_inv] at h2
-    rwa [show g⁻¹ * (g * h * g⁻¹) * g = h by group] at h2
-
-theorem map_conj_one (K : Subgroup X) : K.map (MulAut.conj (1 : X)).toMonoidHom = K := by
-  ext x
-  simp
-
 theorem normal_of_key [Finite X] {D K Z : Subgroup X} {a : X} (P : Subgroup X → Prop)
     (hKD : K ≤ D) (haD : a ∈ D) (haa : a * a = 1) (haK : ∀ k ∈ K, a * k = k * a) (hZK : Z ≤ K)
     (hK : IsComponent (K.subgroupOf D))
@@ -145,12 +129,12 @@ theorem normal_of_key [Finite X] {D K Z : Subgroup X} {a : X} (P : Subgroup X �
   have hconj : ∀ g ∈ D, K.map (MulAut.conj g).toMonoidHom = K := by
     intro g hg
     by_contra hne
-    have hK'D := map_conj_le hKD hg
+    have hK'D := conj_le_s4c2 hKD hg
     have hK'c := isComponent_map_conj hK ⟨g, hg⟩
     have hK'K : ∀ k ∈ K, ∀ y ∈ K.map (MulAut.conj g).toMonoidHom, k * y = y * k :=
       commute_of_components hKD hK'D hK hK'c (fun h => hne h.symm)
-    have hK''eq := map_conj_map_conj K a g
-    have hK''D := map_conj_le hK'D haD
+    have hK''eq := LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul K a g
+    have hK''D := conj_le_s4c2 hK'D haD
     have hK''c : IsComponent
         (((K.map (MulAut.conj g).toMonoidHom).map (MulAut.conj a).toMonoidHom).subgroupOf D) := by
       rw [hK''eq]
@@ -166,8 +150,8 @@ theorem normal_of_key [Finite X] {D K Z : Subgroup X} {a : X} (P : Subgroup X �
       have hK''K : (K.map (MulAut.conj g).toMonoidHom).map (MulAut.conj a).toMonoidHom ≠ K := by
         intro h
         apply hne
-        have h1 := map_conj_map_conj (K.map (MulAut.conj g).toMonoidHom) a a
-        rw [haa, map_conj_one, h, map_conj_eq_of_commute haK] at h1
+        have h1 := LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul (K.map (MulAut.conj g).toMonoidHom) a a
+        rw [haa, conj_map_one, h, map_conj_eq_of_forall_commute haK] at h1
         exact h1.symm
       have hK'K'' : ∀ x ∈ K.map (MulAut.conj g).toMonoidHom,
           ∀ y ∈ (K.map (MulAut.conj g).toMonoidHom).map (MulAut.conj a).toMonoidHom,
@@ -181,7 +165,7 @@ theorem normal_of_key [Finite X] {D K Z : Subgroup X} {a : X} (P : Subgroup X �
           K.map (MulAut.conj g).toMonoidHom := by
         intro hle
         apply hnorm
-        exact eq_of_le_of_card_ge hle (le_of_eq (card_map_conj _ a).symm)
+        exact eq_of_le_of_card_ge hle (le_of_eq (card_map_mulAutConj _ a).symm)
       obtain ⟨w, hw, hww, -, hnz, -⟩ := hKA _ (hP g hg) 1 (one_mem _) (mul_one 1)
       exact false_of_swapped haa hZK hK'K hKK'' hK'K'' hnle hI hw hww hnz
   refine ⟨fun n hn g => ?_⟩
@@ -210,7 +194,7 @@ theorem eq_of_key [Finite X] {D K K₁ Z : Subgroup X} {a : X} (P : Subgroup X �
   by_contra hne
   have hcomm : ∀ k ∈ K, ∀ y ∈ K₁, k * y = y * k :=
     commute_of_components hKD hK₁D hKc hK₁c (Ne.symm hne)
-  have haN : a ∈ normalizer (K₁ : Set X) := le_normalizer_of_normal hK₁D hK₁n haD
+  have haN : a ∈ normalizer (K₁ : Set X) := i227um_le_normalizer hK₁D hK₁n haD
   obtain ⟨w, hw, hww, haw, hnz, hnc⟩ := hKA K₁ hP₁ a haN haa
   exact false_of_normalized hZK hcomm haK hI hw hww haw hnz hnc
 

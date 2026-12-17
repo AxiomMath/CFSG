@@ -24,7 +24,7 @@ theorem coefficient_off_middle {m M : ℕ} [NeZero m] (hm : m = 2 * M)
       ∀ i j, (i, j) ∉ ({(0, 0), ((M : ZMod m), (M : ZMod m)), ((M : ZMod m), 0),
         (0, (M : ZMod m))} : Set (ZMod m × ZMod m)) → f i j = ξ := by
   have hinv : ∀ I J : ZMod m × ZMod m, J ∈ MulAction.orbit (dualGroup m) I →
-      f J.1 J.2 = f I.1 I.2 := fun I J hJ => base_column_orbit_invariant f hsym hJ
+      f J.1 J.2 = f I.1 I.2 := fun I J hJ => FlatComplete.c_orbit_eq f hsym hJ
   have hmid := orbit_middle (m := m) hm
   have hMorb : ∀ i j, (i, j) ∈ MulAction.orbit (dualGroup m) ((M : ZMod m), (M : ZMod m)) →
       f i j = 0 := fun i j h => by

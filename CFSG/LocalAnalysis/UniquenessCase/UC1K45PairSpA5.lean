@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K45PairSpA5Vec
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K45PairSpRec
 public import CFSG.HardMathSupport.RichardWeiss.Proving.AltFiveGeneration
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -123,7 +125,7 @@ theorem fiveVec_pow_two {w : Fin 5 → W} (h : FiveVec a b w) {y : W ≃ₗ[ZMod
     calc y (y x) = (y (y x) - y x) + y x := by abel
       _ = (y x - x) + y x := by rw [h1]
       _ = (y x + y x) - x := by abel
-      _ = x := by rw [add_self_eq_zero', zero_sub, neg_eq_self']
+      _ = x := by rw [f2_add_self, zero_sub, neg_eq_self']
   rw [pow_two, mul_apply_eq_comp]
   exact e
 

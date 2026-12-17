@@ -34,7 +34,7 @@ theorem abelian_normal_eq_bot (hO : pPrimeCore 2 X = ⊥) (hO2 : pCore 2 X = ⊥
     rw [hP1, Subgroup.card_bot] at hdvd
     exact absurd (Nat.le_of_dvd one_pos hdvd) (by norm_num)
   · have hcop : Nat.Coprime 2 (Nat.card M) := (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 h2
-    have := le_pPrimeCore_of_normal_coprime hMn hcop
+    have := LocalAnalysis.ComponentInitial.le_pPrimeCore hMn hcop
     rw [hO] at this
     exact le_bot_iff.1 this
 

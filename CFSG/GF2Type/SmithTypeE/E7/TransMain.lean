@@ -69,7 +69,7 @@ theorem smithE7E33_of_model (hrank : ∀ E : Subgroup S.O, E ≤ S.Mbar →
     have hwt : ∀ i < 75735, (S.q.comp (φ.symm : V →ₗ[ZMod 2] S.Qt)) (wtV i) = 0 := by
       intro i hi
       obtain ⟨c, hc, hcQ, hcw⟩ := hcl2 i hi
-      rw [comp_apply, LinearEquiv.coe_coe, ← hcw, LinearEquiv.symm_apply_apply,
+      rw [comp_apply, LinearEquiv.coe_toLinearMap, ← hcw, LinearEquiv.symm_apply_apply,
         S.q_cl_eq_zero_iff hcQ]
       obtain ⟨h, rfl⟩ := isConj_iff.mp hc
       rw [conj_pow, S.z_sq, mul_one, mul_inv_cancel]
@@ -78,7 +78,7 @@ theorem smithE7E33_of_model (hrank : ∀ E : Subgroup S.O, E ≤ S.Mbar →
       intro v hv
       rw [hcs] at hv
       obtain ⟨w, hw', rfl⟩ := hv
-      rw [comp_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe, LinearEquiv.symm_apply_apply]
+      rw [comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, LinearEquiv.symm_apply_apply]
       exact hsing w hw'
     refine exists_isConj_mem_Dl_of_socle hrank hw hxM hxQ hxz φ {w | ∃ i < 75735, w = wtV i}
       (fun w ⟨i, hi, hw'⟩ => hw' ▸ wtV_ne_zero hi)

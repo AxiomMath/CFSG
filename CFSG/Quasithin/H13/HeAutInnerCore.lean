@@ -1,6 +1,8 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -70,29 +72,12 @@ theorem mem_normalizer_iff_aimg {V : Subgroup P} {n : P} :
       rw [← h, mem_aimg_conj, e] at hy
       exact hy
 
-theorem sylow_of_card_two' [Finite P] {K : Subgroup P} {k : ℕ} (hK : Nat.card K = 2 ^ k)
-    (hnd : ¬ 2 ^ (k + 1) ∣ Nat.card P) : ∃ S : Sylow 2 P, S.toSubgroup = K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ⟨⟨K, IsPGroup.of_card (n := k) hK, ?_⟩, rfl⟩
-  intro R hR hle
-  obtain ⟨m, hm⟩ := hR.exists_card_eq
-  have hdvd : Nat.card R ∣ Nat.card P := Subgroup.card_subgroup_dvd_card R
-  rw [hm] at hdvd
-  have hmk : m ≤ k := by
-    by_contra hc
-    push Not at hc
-    exact hnd ((pow_dvd_pow 2 (by omega)).trans hdvd)
-  have hRK : Nat.card R ≤ Nat.card K := by
-    rw [hm, hK]
-    exact Nat.pow_le_pow_right (by norm_num) hmk
-  exact (Subgroup.eq_of_le_of_card_ge hle hRK).symm.le
-
 open Pointwise in
 theorem exists_conj_of_card_two' [Finite P] {K K' : Subgroup P} {k : ℕ} (hK : Nat.card K = 2 ^ k)
     (hK' : Nat.card K' = 2 ^ k) (hnd : ¬ 2 ^ (k + 1) ∣ Nat.card P) :
     ∃ g : P, aimg (MulAut.conj g) K = K' := by
-  obtain ⟨S, hS⟩ := sylow_of_card_two' hK hnd
-  obtain ⟨S', hS'⟩ := sylow_of_card_two' hK' hnd
+  obtain ⟨S, hS⟩ := sylow_of_card_two hK hnd
+  obtain ⟨S', hS'⟩ := sylow_of_card_two hK' hnd
   have : Finite (Sylow 2 P) :=
     Finite.of_injective (fun S : Sylow 2 P => (S : Subgroup P)) (fun S T h => Sylow.ext h)
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq P S S'
@@ -320,15 +305,6 @@ theorem aut_stab_inner [Finite P] (hPcard : Nat.card P = 4030387200)
   · exact hξ₁ (by rw [← h]; exact hξV)
   · exact hξ₂ (by rw [← h]; exact hξV)
 
-theorem mem_normalizer_map {Q J : Type} [Group Q] [Group J] (e : Q ≃* J) {B : Subgroup Q} {s : Q}
-    (hs : s ∈ Subgroup.normalizer (B : Set Q)) :
-    e s ∈ Subgroup.normalizer ((B.map e.toMonoidHom : Subgroup J) : Set J) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_map_equiv]
-  have := Subgroup.mem_normalizer_iff.mp hs (e.symm z)
-  simpa using this
-
 theorem transport {Q J : Type} [Group Q] [Group J] [Finite Q] (e : Q ≃* J)
     (h : ∀ S B : Subgroup J, Nat.card S = 2 ^ 10 → S ≤ Subgroup.normalizer (B : Set J) →
       Nat.card B = 69120 → ∀ f : MulAut J, aimg f B = B → ∃ k : J, ∀ x, f x = k * x * k⁻¹)
@@ -347,7 +323,7 @@ theorem transport {Q J : Type} [Group Q] [Group J] [Finite Q] (e : Q ≃* J)
     rw [Subgroup.card_map_of_injective e.injective]; exact hB
   have hSB' : S.map e.toMonoidHom ≤ Subgroup.normalizer ((B.map e.toMonoidHom : Subgroup J) : Set J) := by
     rintro _ ⟨s, hs, rfl⟩
-    exact mem_normalizer_map e (hSB hs)
+    exact s9g2_normalizer_map e (hSB hs)
   have hle : aimg F' (B.map e.toMonoidHom) ≤ B.map e.toMonoidHom := by
     intro y hy
     obtain ⟨z, hz, rfl⟩ := mem_aimg.1 hy

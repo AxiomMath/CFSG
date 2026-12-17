@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L51C
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L51B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Walter.W67.W2Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public noncomputable section
 
@@ -26,8 +31,8 @@ include h ε hD hna hx hxQ hodd hxt
 theorem Q_inf_commutator_eq_bot : Q ⊓ ⁅S, S⁆ = ⊥ := by
   by_contra hne
   have hN : S ≤ normalizer ((Q ⊓ ⁅S, S⁆ : Subgroup G) : Set G) :=
-    le_normalizer_of_conj_mem fun s hs y hy => mem_inf.mpr ⟨h.conj_mem_Q hs (mem_inf.mp hy).1,
-      conj_mem_commutator_of_mem_normalizer (le_normalizer hs) (mem_inf.mp hy).2⟩
+    le_normalizer_of_conj fun s hs y hy => mem_inf.mpr ⟨h.conj_mem_Q hs (mem_inf.mp hy).1,
+      Walter.W67.conj_mem_commutator_of_mem_normalizer (le_normalizer hs) (mem_inf.mp hy).2⟩
   obtain ⟨u, huN, hu2, huS⟩ :=
     exists_involution_center h.isPGroup_S (inf_le_left.trans h.QS) hN hne
   have hu1 : u ≠ 1 := fun h1 => by
@@ -38,7 +43,7 @@ theorem Q_inf_commutator_eq_bot : Q ⊓ ⁅S, S⁆ = ⊥ := by
       x⁻¹ * v * x ∈ ⁅S, S⁆ ∧ ∀ s ∈ S, s * (x⁻¹ * v * x) = x⁻¹ * v * x * s := by
     intro v hv hvZ
     refine ⟨?_, fun s hs => ?_⟩
-    · have h1 := conj_mem_commutator_of_mem_normalizer (inv_mem hx) hv
+    · have h1 := Walter.W67.conj_mem_commutator_of_mem_normalizer (inv_mem hx) hv
       rwa [inv_inv] at h1
     · have h1 := hvZ _ ((mem_normalizer_iff.mp hx s).mp hs)
       calc s * (x⁻¹ * v * x) = x⁻¹ * ((x * s * x⁻¹) * v) * x := by group
@@ -52,7 +57,7 @@ theorem Q_inf_commutator_eq_bot : Q ⊓ ⁅S, S⁆ = ⊥ := by
   obtain ⟨hv1C, hv1Z⟩ := hstep u (mem_inf.mp huN).2 huS
   obtain ⟨q₁, hq₁, hv1 | hv1⟩ := h.exists_eq_of_mem_commutator_center ε hD hna hv1C hv1Z
   · have h1 : x⁻¹ * u * x ∈ Q ⊓ conjugate Q x := by
-      refine mem_inf.mpr ⟨by rw [hv1]; exact hq₁, mem_conjugate_iff.mpr ?_⟩
+      refine mem_inf.mpr ⟨by rw [hv1]; exact hq₁, SolAltLit.mem_conjugate_iff_conj.mpr ?_⟩
       rw [show x * (x⁻¹ * u * x) * x⁻¹ = u by group]
       exact huQ
     rw [hQQx, mem_bot] at h1
@@ -62,7 +67,7 @@ theorem Q_inf_commutator_eq_bot : Q ⊓ ⁅S, S⁆ = ⊥ := by
   · obtain ⟨hv2C, hv2Z⟩ := hstep _ hv1C hv1Z
     obtain ⟨q₂, hq₂, hv2 | hv2⟩ := h.exists_eq_of_mem_commutator_center ε hD hna hv2C hv2Z
     · have h1 : x⁻¹ * (x⁻¹ * u * x) * x ∈ Q ⊓ conjugate Q (x ^ 2) := by
-        refine mem_inf.mpr ⟨by rw [hv2]; exact hq₂, mem_conjugate_iff.mpr ?_⟩
+        refine mem_inf.mpr ⟨by rw [hv2]; exact hq₂, SolAltLit.mem_conjugate_iff_conj.mpr ?_⟩
         rw [show x ^ 2 * (x⁻¹ * (x⁻¹ * u * x) * x) * (x ^ 2)⁻¹ = u by group]
         exact huQ
       rw [hQQx2, mem_bot] at h1
@@ -75,7 +80,7 @@ theorem Q_inf_commutator_eq_bot : Q ⊓ ⁅S, S⁆ = ⊥ := by
         rw [h3] at hv2
         exact mul_right_cancel hv2
       have h4 : x⁻¹ * q₁ * x ∈ Q ⊓ conjugate Q x :=
-        mem_inf.mpr ⟨by rw [h2]; exact hq₂, conj_mem_conjugate hq₁ x⟩
+        mem_inf.mpr ⟨by rw [h2]; exact hq₂, LocalAnalysis.GorensteinLyons.mem_conjugate_of_mem_wc hq₁ x⟩
       rw [hQQx, mem_bot] at h4
       have hq₁1 : q₁ = 1 := by
         calc q₁ = x * (x⁻¹ * q₁ * x) * x⁻¹ := by group
@@ -99,7 +104,7 @@ theorem Q_le_center {q s : G} (hq : q ∈ Q) (hs : s ∈ S) : s * q = q * s := b
 
 theorem conjugate_Q_le_center {y s : G} (hy : y ∈ conjugate Q x) (hs : s ∈ S) :
     s * y = y * s := by
-  have h1 := h.Q_le_center ε hD hna hx hxQ hodd hxt (mem_conjugate_iff.mp hy)
+  have h1 := h.Q_le_center ε hD hna hx hxQ hodd hxt (SolAltLit.mem_conjugate_iff_conj.mp hy)
     ((mem_normalizer_iff.mp hx s).mp hs)
   calc s * y = x⁻¹ * ((x * s * x⁻¹) * (x * y * x⁻¹)) * x := by group
     _ = x⁻¹ * ((x * y * x⁻¹) * (x * s * x⁻¹)) * x := by rw [h1]
@@ -132,7 +137,7 @@ theorem card_Q_eq_four :
     have h1 : y ∈ Q ⊓ conjugate Q x := mem_inf.mpr ⟨hyQ, (mem_inf.mp hy).1⟩
     rwa [h.inf_conjugate_eq_bot hx hxQ] at h1
   have hcard := card_eq_card_inf_mul_card_actImage ε (hPS.trans h.S_le)
-  rw [hPC, card_bot, one_mul, card_conjugate_eq_card] at hcard
+  rw [hPC, card_bot, one_mul, GH74.GLS.Stage1.Thm3.Sec8.conjugate_card] at hcard
   have h4 := (hD.centralizer_sylow (h.Rbar ε) _ (isPGroup_actImage ε (h.isPGroup_S.to_le hPS))
     (h.fix_actImage_conjugate_Q ε hD hna hx hxQ hodd hxt)).2
   have hrQ : CFSG.Open.pRank 2 Q = 2 := by
@@ -174,7 +179,7 @@ theorem exists_not_mem_lin : ∃ q' ∈ conjugate Q x, actG L ε q' ∉ Lin := b
     · have hrt : r = ⟨t, h.tL⟩ := Subtype.ext h1
       rw [hc, hrt, ← actG_of_mem_self ε h.tL]
       exact Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
-  have hle := SmallLocal.card_le_of_forall_mem_finset _ hsub
+  have hle := card_le_of_forall_mem_finset _ hsub
   have h2 : ({1, actG L ε t} : Finset (MulAut 𝕊)).card ≤ 2 := Finset.card_le_two
   have h4 := (h.card_Q_eq_four ε hD hna hx hxQ hodd hxt).2
   omega

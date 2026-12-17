@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltSixAut
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -153,32 +155,6 @@ theorem mem_rootV_six_iff {z : alternatingGroup (Fin 6)} :
     z ∈ rootV 6 ↔ (z : Perm (Fin 6)) = 1 ∨ InV0 (z : Perm (Fin 6)) := by
   rw [← mem_rootVP_six_iff, rootVP_eq (by decide), mem_rootV_iff (by decide), Subgroup.mem_map]
 
-theorem exists_two_ne_one {M : Type*} [Group M] {E : Subgroup M} (hE : 4 ≤ Nat.card E) :
-    ∃ a ∈ E, ∃ b ∈ E, a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b := by
-  classical
-  have hfin : Finite E := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype E := Fintype.ofFinite E
-  have hcard : 4 ≤ Fintype.card E := by rw [← Nat.card_eq_fintype_card]; exact hE
-  obtain ⟨a, ha⟩ : ∃ a : E, a ≠ 1 := by
-    by_contra h
-    push Not at h
-    have : Fintype.card E ≤ 1 := Fintype.card_le_one_iff.mpr fun x y => by rw [h x, h y]
-    omega
-  obtain ⟨b, hb1, hba⟩ : ∃ b : E, b ≠ 1 ∧ b ≠ a := by
-    by_contra h
-    push Not at h
-    have hsub : (Finset.univ : Finset E) ⊆ {1, a} := fun x _ => by
-      by_cases hx : x = 1
-      · simp [hx]
-      · simp [h x hx]
-    have := Finset.card_le_card hsub
-    rw [Finset.card_univ] at this
-    have h2' := Finset.card_insert_le (1 : E) {a}
-    rw [Finset.card_singleton] at h2'
-    omega
-  exact ⟨a, a.2, b, b.2, fun h => ha (Subtype.ext h), fun h => hb1 (Subtype.ext h),
-    fun h => hba (Subtype.ext h).symm⟩
-
 section PartB
 
 variable {G : Type} [Group G] {A R T : Subgroup G} {g : G}
@@ -193,7 +169,7 @@ theorem eq_one_of_mem_centralizer_six (e : ↥A ≃* alternatingGroup (Fin 6)) {
     congr 1
     apply Subtype.ext
     exact mem_centralizer_iff.mp hzc a a.2
-  rw [CatalogueSchreierAlternating.DegreeSix.center_eq_bot, mem_bot] at hcen
+  rw [center_alternatingGroup_six, mem_bot] at hcen
   have := e.injective (hcen.trans (map_one e).symm)
   exact congrArg Subtype.val this
 
@@ -251,7 +227,7 @@ theorem exists_coords_six (hc : Sec3 A R T g) (h32 : Lemma32) (h4 : Asc75Theorem
   have hPcomm : ∀ x ∈ φ.range, ∀ y ∈ φ.range, x * y = y * x := by
     rintro _ ⟨t, rfl⟩ _ ⟨t', rfl⟩
     rw [← map_mul, ← map_mul, hTab.1.is_comm.comm t t']
-  obtain ⟨a, ha, b, hb, ha1, hb1, hab⟩ := exists_two_ne_one hPcard
+  obtain ⟨a, ha, b, hb, ha1, hb1, hab⟩ := exists_two_ne_one_of_four_le hPcard
   obtain ⟨φ0, hφa, hφb⟩ := exists_mulAut_pair (hP2 a ha) (hP2 b hb) ha1 hb1 hab
     (hPcomm a ha b hb)
   set ψ := e.trans φ0 with hψ

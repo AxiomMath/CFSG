@@ -56,7 +56,7 @@ theorem pCore_two_gnQuot (hGN : GNSetting X T) : CFSG.pCore 2 (X ⧸ gnC T) = �
     have hzV : z ∈ gnV T := Subgroup.subset_normalClosure hz
     have h1 : t * z = z * t :=
       Subgroup.mem_centralizer_iff.1
-        (A4.centerOf_le_centralizer T (A4.omegaOneCenterOf_le_centerOf T hz)) t ht
+        (A4.centerOf_le_centralizer T (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T hz)) t ht
     have h2 : z * c = c * z := Subgroup.mem_centralizer_iff.1 hc z hzV
     calc t * c * z = t * (c * z) := by group
       _ = t * (z * c) := by rw [h2]

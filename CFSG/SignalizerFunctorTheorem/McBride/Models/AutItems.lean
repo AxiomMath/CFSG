@@ -1,6 +1,7 @@
 module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.Transport
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -90,7 +91,7 @@ theorem ItemG.of_congr {Y : Type*} [Group Y] (e : X ≃* Y) {f : MulAut X}
         e.toMonoidHom (m⁻¹ * g m) := by simp
     rw [this]
     exact Subgroup.mem_map_of_mem _ (hgF m hm)
-  obtain ⟨m', hm', hgm'⟩ := h (MulAut.congr e g) (by rwa [orderOf_congr]) h1 h2
+  obtain ⟨m', hm', hgm'⟩ := h (MulAut.congr e g) (by rwa [gdf_orderOf_congr]) h1 h2
   rw [hM] at hm'
   obtain ⟨m, hm, rfl⟩ := Subgroup.mem_map.mp hm'
   refine ⟨m, hm, (MulAut.congr e).injective ?_⟩

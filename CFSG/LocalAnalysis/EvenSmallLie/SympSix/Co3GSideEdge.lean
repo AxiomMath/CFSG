@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Co3IdentBridge
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Co3IdentRigid
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Co3IdentCube
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,20 +13,14 @@ namespace CFSG.EvenSmallLie.SympSix.Co3Ident
 
 open Subgroup CFSG.Sporadic.Schreier.Co3
 
-theorem orderOf_conj_eq {X : Type*} [Group X] (c x : X) : orderOf (c * x * c⁻¹) = orderOf x := by
-  rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
-
-theorem mul_self_of_orderOf {X : Type*} [Group X] {x : X} (h : orderOf x = 2) : x * x = 1 := by
-  rw [← pow_two, ← h, pow_orderOf_eq_one]
-
 theorem orderOf_of_mem_classA
     {x : co3M} (hx : x ∈ classA) : orderOf x = 2 := by
   obtain ⟨c, rfl⟩ := isConj_iff.1 hx
-  rw [orderOf_conj_eq]
+  rw [Monster.GMS.orderOf_conj_aux]
   exact involutions.1
 
 theorem co3ZM_mul_self
-    : co3ZM * co3ZM = 1 := mul_self_of_orderOf orderOf_co3ZM
+    : co3ZM * co3ZM = 1 := mul_self_of_orderOf_eq_two orderOf_co3ZM
 
 theorem ma_ne_co3ZM :
     ma ≠ co3ZM := by
@@ -65,29 +62,14 @@ theorem conj_swap_of_fix {g s a f : X} (h1 : g * s * g⁻¹ = a) (h2 : g * f * g
     _ = a * (s * a) := by rw [h1, h2, hf]
     _ = s := by rw [← mul_assoc, has, mul_assoc, haa, mul_one]
 
-theorem conj_comm_conj {g a x : X} (hx : x * a = a * x) :
-    (g * x * g⁻¹) * (g * a * g⁻¹) = (g * a * g⁻¹) * (g * x * g⁻¹) := by
-  calc (g * x * g⁻¹) * (g * a * g⁻¹) = g * (x * a) * g⁻¹ := by group
-    _ = g * (a * x) * g⁻¹ := by rw [hx]
-    _ = (g * a * g⁻¹) * (g * x * g⁻¹) := by group
-
 theorem inv_conj_of_conj {g a b : X} (h : g * a * g⁻¹ = b) : g⁻¹ * b * g⁻¹⁻¹ = a := by
   rw [← h]
   group
-
-theorem comm_of_conj_eq {u a : X} (h : u * a * u⁻¹ = a) : u * a = a * u := by
-  calc u * a = u * a * u⁻¹ * u := by group
-    _ = a * u := by rw [h]
 
 theorem cube_comm {u a b c : X} (h1 : u * a * u⁻¹ = b) (h2 : u * b * u⁻¹ = c)
     (h3 : u * c * u⁻¹ = a) : u ^ 3 * a = a * u ^ 3 := by
   calc u ^ 3 * a = u * (u * (u * a * u⁻¹) * u⁻¹) * u⁻¹ * u ^ 3 := by rw [pow_three]; group
     _ = a * u ^ 3 := by rw [h1, h2, h3]
-
-theorem mul_mul_self_of_comm {a b : X} (hab : a * b = b * a) (ha : a * a = 1) (hb : b * b = 1) :
-    a * b * (a * b) = 1 := by
-  calc a * b * (a * b) = a * (b * a) * b := by group
-    _ = 1 := by rw [← hab, ← mul_assoc, ha, one_mul, hb]
 
 end Generic
 
@@ -201,10 +183,10 @@ theorem exists_edge_swap
   obtain ⟨x₂, hx₂⟩ := exists_theta_eq θ (comm_conj_inv hc hfa)
   have ho₁ : orderOf x₁ = 2 := by
     rw [← theta_orderOf θ, hx₁, show c⁻¹ * s * c = c⁻¹ * s * c⁻¹⁻¹ by rw [inv_inv],
-      orderOf_conj_eq, ← he, theta_orderOf, me_eq, orderOf_co3ZM]
+      Monster.GMS.orderOf_conj_aux, ← he, theta_orderOf, me_eq, orderOf_co3ZM]
   have ho₂ : orderOf x₂ = 2 := by
     rw [← theta_orderOf θ, hx₂, show c⁻¹ * θ ma * c = c⁻¹ * θ ma * c⁻¹⁻¹ by rw [inv_inv],
-      orderOf_conj_eq, theta_orderOf]
+      Monster.GMS.orderOf_conj_aux, theta_orderOf]
     exact involutions.1
   have hs₁ : IsConj s (θ x₁ : G) := by
     rw [hx₁]
@@ -241,7 +223,7 @@ variable {g : G}
 theorem swap_comm_s
     (h2 : g * θ ma * g⁻¹ = s) (x : edgeGroup) :
     (g * θ (x : co3M) * g⁻¹) * s = s * (g * θ (x : co3M) * g⁻¹) := by
-  have h := conj_comm_conj (g := g) (theta_comm_ma θ x)
+  have h := Walter.J1Recog.conj_commute (g := g) (theta_comm_ma θ x)
   rwa [h2] at h
 
 theorem swap_mem
@@ -249,7 +231,7 @@ theorem swap_mem
     (hy : (θ y : G) = g * θ (x : co3M) * g⁻¹) : y ∈ edgeGroup := by
   refine mem_edgeGroup_of_theta θ ?_
   rw [hy, ← h1]
-  exact conj_comm_conj (theta_comm_s θ _)
+  exact Walter.J1Recog.conj_commute (theta_comm_s θ _)
 
 @[expose] noncomputable def swapFun
     (h1 : g * s * g⁻¹ = θ ma) (h2 : g * θ ma * g⁻¹ = s)
@@ -359,12 +341,12 @@ theorem exists_edge_involution
     calc (s₂ * s₂) * θ (x : co3M) * (s₂ * s₂)⁻¹ = s₂ * (s₂ * θ (x : co3M) * s₂⁻¹) * s₂⁻¹ := by
           group
       _ = θ (x : co3M) := by rw [hψ, hψ, modelFacts.psi_facts.2.2.2.2.1 x]
-  have hse := comm_of_conj_eq (hsq eH)
+  have hse := commute_of_conj_eq (hsq eH)
   rw [theta_eH θ hθ] at hse
   obtain ⟨w, hw⟩ := exists_theta_eq θ hse
   have hwH : w ∈ edgeGroup := mem_edgeGroup_of_theta θ (by
     rw [hw]
-    exact comm_of_conj_eq (hsq aH))
+    exact commute_of_conj_eq (hsq aH))
   set w' : edgeGroup := ⟨w, hwH⟩ with hw'
   have hw'θ : (θ (w' : co3M) : G) = s₂ * s₂ := hw
   have hcen : w' ∈ center edgeGroup := by
@@ -372,7 +354,7 @@ theorem exists_edge_involution
     intro x
     apply theta_edge_inj θ
     rw [theta_edge_mul, theta_edge_mul, hw'θ]
-    exact (comm_of_conj_eq (hsq x)).symm
+    exact (commute_of_conj_eq (hsq x)).symm
   have hfix : psi w' = w' := by
     apply theta_edge_inj θ
     rw [← hψ, hw'θ]
@@ -392,7 +374,7 @@ theorem exists_edge_involution
         rfl
       calc s * s₂ * (s * s₂) = s * (s₂ * s * s₂⁻¹) * (s₂ * s₂) := by group
         _ = s * θ ma * (s * θ ma) := by rw [e1, e2, theta_mul, theta_me θ hθ]
-        _ = 1 := mul_mul_self_of_comm (theta_ma_comm θ).symm hss (theta_ma_mul_self θ)
+        _ = 1 := z4j_mul_sq_of_comm (theta_ma_comm θ).symm hss (theta_ma_mul_self θ)
     · calc s * s₂ * θ (x : co3M) * (s * s₂)⁻¹ = s * (s₂ * θ (x : co3M) * s₂⁻¹) * s⁻¹ := by
             group
         _ = θ (psi x : co3M) := by rw [hψ, ← theta_comm_s θ, mul_inv_cancel_right]

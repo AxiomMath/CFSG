@@ -14,7 +14,6 @@ open CFSG.ClassicalInvolution.Models.OrthogonalPairs CFSG.ClassicalGroups.Orthog
   CFSG.ClassicalInvolution.RouteD.Gaps CFSG.ClassicalInvolution.RouteD.TWE.B6
   CFSG.ClassicalInvolution.RouteD.TWE.B4 CFSG.ClassicalInvolution.Q3.Q3W
 open CFSG.ClassicalInvolution.RouteD.TWE.B3 (class_b3_model_sign)
-open CFSG.ClassicalInvolution.ModelFacts.Orth15 (polarNondegOn_sup)
 open CFSG.ClassicalInvolution.ModelFacts.OrthAut CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.WeakCT CFSG.LieType.Universal.Spin CFSG.Assembly.LowTwoRank
 open scoped MatrixGroups
@@ -69,7 +68,7 @@ theorem class_spin_b3_3
         g₀ y = ε • y := by
   classical
   have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
-  have hodd : Odd (Nat.card 𝔽₃) := odd_gf3
+  have hodd : Odd (Nat.card 𝔽₃) := Quasithin.Ch3E213M.OLB.odd_card_gf3
   have : Invertible (2 : 𝔽₃) := invertibleOfNonzero h2
   have hQ : (quadOdd 3 𝔽₃).Nondegenerate :=
     QuadraticMap.nondegenerate_polar_iff.mp (nondegenerate_polarBilin_quadOdd 3 _ h2)

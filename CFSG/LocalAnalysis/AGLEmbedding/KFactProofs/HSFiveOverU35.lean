@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.HSOverDefs
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.OverGood
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.OuterBorel
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.HSMultiplier
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -12,16 +13,10 @@ namespace CFSG.AGLEmbeddingD2
 open CFSG.ComponentClassification.OuterAutomorphisms CFSG.AGLEmbeddingD2.OuterBorel
 open scoped commutatorElement
 
-theorem commutator_self_le' {G : Type*} [Group G] (A : Subgroup G) : ⁅A, A⁆ ≤ A := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact A.mul_mem (A.mul_mem (A.mul_mem ha hb) (A.inv_mem ha)) (A.inv_mem hb)
-
 theorem commutator_subgroupOf {G : Type*} [Group G] {A K : Subgroup G} (hAK : A ≤ K) :
     (⁅A, A⁆).subgroupOf K = ⁅A.subgroupOf K, A.subgroupOf K⁆ := by
   apply Subgroup.map_injective K.subtype_injective
-  have hAA : ⁅A, A⁆ ≤ K := (commutator_self_le' A).trans hAK
+  have hAA : ⁅A, A⁆ ≤ K := (Subgroup.commutator_le_self A).trans hAK
   rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hAA,
     Subgroup.map_subgroupOf_eq_of_le hAK]
 
@@ -59,7 +54,7 @@ theorem not_dvd_card_outer_hsOUA_of (h : HSU35Facts) : ¬ 5 ∣ Nat.card (Outer 
   have : IsSimpleGroup ↥hsOUA := h.simple
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   set U := hsOUA with hUdef
-  have hperf : Group.IsPerfect ↥U := isPerfect_of_isSimpleGroup_of_not_prime (by
+  have hperf : Group.IsPerfect ↥U := isPerfect_of_isSimpleGroup_of_card (by
     rw [h.card_UA]
     norm_num)
   have hZU : Subgroup.center ↥U = ⊥ := by
@@ -92,7 +87,7 @@ theorem not_dvd_card_outer_hsOUA_of (h : HSU35Facts) : ¬ 5 ∣ Nat.card (Outer 
   let R : Sylow 5 ↥U := Sylow.ofCard (hsOR0.subgroupOf U) hR0card
   have hRdef : (R : Subgroup ↥U) = hsOR0.subgroupOf U := rfl
   let Z : Subgroup ↥U := (⁅hsOR0, hsOR0⁆).subgroupOf U
-  have hZle : ⁅hsOR0, hsOR0⁆ ≤ U := (commutator_self_le' hsOR0).trans h.R0_le_UA
+  have hZle : ⁅hsOR0, hsOR0⁆ ≤ U := (Subgroup.commutator_le_self hsOR0).trans h.R0_le_UA
   have hNUsub : Subgroup.normalizer ((R : Subgroup ↥U) : Set ↥U) = hsONU.subgroupOf U := by
     rw [hRdef, ← Subgroup.subgroupOf_normalizer_eq h.R0_le_UA, ← h.UA_inf_normalizer,
       Subgroup.inf_subgroupOf_left]
@@ -200,7 +195,7 @@ theorem not_dvd_card_outer_hsOUA_of (h : HSU35Facts) : ¬ 5 ∣ Nat.card (Outer 
 theorem overGood_hsOUA2_of (h : HSU35Facts) : OverGood hsOR0 hsOUA2 := by
   classical
   have : IsSimpleGroup ↥hsOUA := h.simple
-  have hperf : Group.IsPerfect ↥hsOUA := isPerfect_of_isSimpleGroup_of_not_prime (by
+  have hperf : Group.IsPerfect ↥hsOUA := isPerfect_of_isSimpleGroup_of_card (by
     rw [h.card_UA]
     norm_num)
   set N := hsOUA.subgroupOf hsOUA2 with hNdef

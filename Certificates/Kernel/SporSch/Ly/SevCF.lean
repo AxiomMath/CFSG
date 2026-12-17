@@ -8,6 +8,7 @@ import CFSG.Certificates.Kernel.SporSch.LyLoop
 import CFSG.Certificates.Kernel.SporSch.LySevBfs
 import CFSG.Certificates.Kernel.SporSch.LySevMat
 import CFSG.Certificates.Kernel.SporSch.LySevCbfs
+import CFSG.Init.Prelude
 
 public section
 
@@ -197,7 +198,7 @@ theorem cRunF_eq (KC : Nat → Nat) (QM : Nat) (ET WT PT : Nat → Nat) {kg : Na
     cRunF KC QM ET WT PT kg c h₀ len cnt = cRun KC QM ET WT PT kg c h₀ len cnt := by
   unfold cRunF cRun
   simp only [CFSG.KS.SporSch.LyLoop.foldUp_eqP, CFSG.KS.SporSch.LyLoop.strictN_eqP,
-    CFSG.KS.SporSch.LyLoop.nIf_eqP]
+    CFSG.nIf_eq]
   refine List.foldl_ext _ _ _ (fun cnt i _ => ?_)
   split
   · exact List.foldl_ext _ _ _ (fun cnt j hj =>

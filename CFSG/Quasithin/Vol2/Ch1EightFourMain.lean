@@ -15,7 +15,7 @@ theorem eq_of_modO2Image_eq {G : Type} [Group G] [Finite G] {S L K : Subgroup G}
     (hL : quasithinIsLocal S L) (hK : quasithinIsLocal S K) (hLK : L ≤ K)
     (heq : modO2Image (K ⊔ S) L = modO2Image (K ⊔ S) K) : L = K := by
   have hS : IsSylowTwoOf S (K ⊔ S) := ⟨le_sup_right, hK.1, hK.2.2.1⟩
-  have hO : pCoreOf 2 (K ⊔ S) ≤ S := pCoreOf_two_le_of_isSylowTwoOf hS
+  have hO : pCoreOf 2 (K ⊔ S) ≤ S := F53Push.pCoreOf_le_of_sylow hS
   have hKLS : K ≤ L ⊔ S := by
     intro k hk
     have hkH : k ∈ K ⊔ S := (le_sup_left : K ≤ K ⊔ S) hk

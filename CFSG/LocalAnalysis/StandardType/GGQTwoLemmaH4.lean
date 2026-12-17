@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyExcReflLinear
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabel
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyAut
 public import CFSG.LocalAnalysis.StandardType.GGQTwoReflCut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -22,20 +24,11 @@ private theorem ggQ2h4_mem_zpowers_subtype {G : Type*} [Group G] {Bs : Subgroup 
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hb
   exact Subgroup.mem_zpowers_iff.mpr ⟨k, Subtype.ext (by rw [Subgroup.coe_zpow, hk])⟩
 
-private theorem ggQ2h4_zpow_mem_span {p : ℕ} [Fact p.Prime] {G : Type*} [Group G]
-    {Bs : Subgroup G} {x : G} (hx : x ∈ Bs) {V : Type*} [AddCommGroup V] [Module (ZMod p) V]
-    (ι : Additive ↥Bs ≃+ V) {b : ↥Bs} (hb : b ∈ Subgroup.zpowers (⟨x, hx⟩ : ↥Bs)) :
-    ι (Additive.ofMul b) ∈
-      Submodule.span (ZMod p) ({ι (Additive.ofMul (⟨x, hx⟩ : ↥Bs))} : Set V) := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hb
-  rw [← hk, ofMul_zpow, map_zsmul]
-  exact Submodule.mem_span_singleton.mpr ⟨(k : ZMod p), Int.cast_smul_eq_zsmul (R := ZMod p) k _⟩
-
 private theorem ggQ2h4_mem_span_of_reflection_neg {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     {V : Type*} [AddCommGroup V] [Module (ZMod p) V] {x w : V}
     {f : Module.Dual (ZMod p) V} (hfx : f x = 2) (h : reflection hfx w = -w) :
     w ∈ Submodule.span (ZMod p) ({x} : Set V) := by
-  have h2 := zmod_two_ne_zero hp2
+  have h2 := two_ne_zero_of_ne_two hp2
   have hw : w = (2 : ZMod p)⁻¹ • ((2 : ZMod p) • w) := by
     rw [smul_smul, inv_mul_cancel₀ h2, one_smul]
   have h2w : (2 : ZMod p) • w = f w • x := by
@@ -66,7 +59,7 @@ private theorem ggQ2h4_involution_eq_neg {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2
     {V : Type*} [AddCommGroup V] [Module (ZMod p) V] {u : V} (hu : u ≠ 0)
     {T : V ≃ₗ[ZMod p] V} (hT : T * T = 1)
     (hspan : T u ∈ Submodule.span (ZMod p) ({u} : Set V)) (hne : T u ≠ u) : T u = -u := by
-  have h2 := zmod_two_ne_zero hp2
+  have h2 := two_ne_zero_of_ne_two hp2
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hspan
   have hTu : T (T u) = u := by
     have h := congrArg (fun S : V ≃ₗ[ZMod p] V => S u) hT
@@ -135,7 +128,7 @@ private theorem ggQ2h4_dichotomy {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : T
     (hcomm : reflection hfx * reflection hgy = reflection hgy * reflection hfx) :
     (f y = 0 → g x = 0) ∧
       (f y ≠ 0 → x ∈ Submodule.span (ZMod p) ({y} : Set V)) := by
-  have h2 := zmod_two_ne_zero hp2
+  have h2 := two_ne_zero_of_ne_two hp2
   have hy : y ≠ 0 := (ne_zero_of_apply_eq_two hp2 hgy).1
   refine ⟨fun hfy => ?_, fun hfy => ?_⟩
   · have h := ggQ2h4_comm_reflection_apply_eq hfx hgy hcomm x
@@ -332,14 +325,14 @@ theorem ggQ2_lemmaH4 {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime] (h
       have h := congrArg (M.root k) hjeq
       rw [map_smul, smul_eq_mul, hckj0, M.pairing k k, h2] at h
       exact h.symm
-    have hab0 : a⁻¹ * b = 0 := (mul_eq_zero.mp hmul).resolve_right (zmod_two_ne_zero hp2)
+    have hab0 : a⁻¹ * b = 0 := (mul_eq_zero.mp hmul).resolve_right (two_ne_zero_of_ne_two hp2)
     exact (ne_zero_of_apply_eq_two hp2 (hpair j)).1 (by rw [hjeq, hab0, zero_smul])
   obtain ⟨φ, hφmem, hφrefl, hφmove⟩ := hmain
   refine ⟨φ, hφmem, hφrefl, ⟨⟨x, hx⟩, Subgroup.mem_zpowers x, ?_⟩⟩
   intro hmem
   exact hφmove (by
     rw [hxV, ggLin_apply_ofMul]
-    exact ggQ2h4_zpow_mem_span hx M.model (ggQ2h4_mem_zpowers_subtype hx hmem))
+    exact gg2ldml_zpow_mem_span hx M.model (ggQ2h4_mem_zpowers_subtype hx hmem))
 
 end CFSG.StandardType
 

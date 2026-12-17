@@ -24,7 +24,7 @@ private theorem vi_exists_normalized_sylow {O H : Subgroup G} (hnil : Group.IsNi
   refine ⟨(K : Subgroup O).map O.subtype, map_subtype_le _, K.isPGroup.map O.subtype, ?_, ?_⟩
   · rw [Ne, Subgroup.map_eq_bot_iff_of_injective _ O.subtype_injective]
     exact Sylow.ne_bot_of_dvd_card K hqO
-  · exact hHO.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+  · exact hHO.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
 
 private theorem vi_coprime_six {q : ℕ} (n : ℕ) (hq : q.Prime) (h2 : q ≠ 2) (h3 : q ≠ 3) :
     Nat.Coprime (q ^ n) 6 := by

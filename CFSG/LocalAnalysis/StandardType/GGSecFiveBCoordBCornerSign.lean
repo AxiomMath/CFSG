@@ -92,7 +92,7 @@ theorem eta_eq_mulSingle_of_mem_centralizer {G : Type} [Group G] {Bs L : Subgrou
     rintro u hu
     obtain ⟨v, hv, rfl⟩ := Subgroup.mem_map.mp hu
     change MulAut.congr eta v (eta b) = eta b
-    rw [congr_apply_tau,
+    rw [CFSG.mulAut_congr_apply_apply,
       FrameRoute.ggAutomizer_apply_eq_of_mem_centralizer hv hbL]
   rw [hb] at haxis
   have hoff : ∀ k, k ≠ i0 → eta b k = 1 :=
@@ -166,21 +166,6 @@ private theorem conj_eq_of_mem_zpowers {G : Type} [Group G] {L : Subgroup G} {x 
   calc g * u * g⁻¹ = (u * g) * g⁻¹ := by rw [hcomm]
     _ = u := by group
 
-private theorem mem_normalizer_subgroupOf_of_mem_normalizer {G : Type} [Group G]
-    {Bs L : Subgroup G} {g : G} (hg : g ∈ L)
-    (hgN : g ∈ Subgroup.normalizer (Bs : Set G)) :
-    (⟨g, hg⟩ : ↥L) ∈ Subgroup.normalizer ((Bs.subgroupOf L : Subgroup ↥L) : Set ↥L) := by
-  rw [Subgroup.mem_normalizer_iff] at hgN ⊢
-  intro x
-  constructor
-  · intro hx
-    refine Subgroup.mem_subgroupOf.mpr ?_
-    simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using
-      (hgN (x : G)).mp (Subgroup.mem_subgroupOf.mp hx)
-  · intro hx
-    refine Subgroup.mem_subgroupOf.mpr ((hgN (x : G)).mpr ?_)
-    simpa only [Subgroup.coe_mul, Subgroup.coe_inv] using Subgroup.mem_subgroupOf.mp hx
-
 private theorem conj_mem_of_mem_normalizer_subgroupOf {G : Type} [Group G]
     {Bs L : Subgroup G} {x : G} (hx : x ∈ Bs)
     (hxL : x ∈ Subgroup.centralizer (L : Set G))
@@ -240,10 +225,6 @@ private theorem negEquiv_toAdd_sgnAut {G : Type} [Group G] {Bs L : Subgroup G} {
   · rw [h, negEquiv_apply, ite_eq_left rfl, Function.update_self, toAdd_inv]
   · rw [negEquiv_apply, ite_eq_right h, Function.update_of_ne h]
 
-private theorem swapEquiv_apply (r : ℕ) (a b : Fin r) (u : PlaneRaw.V r) (i : Fin r) :
-    PlaneRaw.swapEquiv r a b u i = u (Equiv.swap a b i) := by
-  simp [PlaneRaw.swapEquiv]
-
 private theorem swapEquiv_toAdd_permAut {G : Type} [Group G] {Bs L : Subgroup G} {r : ℕ}
     (R : Realization (⊤ : Subgroup ↥L) (Bs.subgroupOf L) (planeEntry .symplectic r))
     (a b : Fin r) (w : Fin r → Multiplicative (ZMod 3)) :
@@ -252,7 +233,7 @@ private theorem swapEquiv_toAdd_permAut {G : Type} [Group G] {Bs L : Subgroup G}
   change PlaneRaw.swapEquiv r a b (fun i => Multiplicative.toAdd (w i)) =
     fun i => Multiplicative.toAdd (SpCoord.permAut (Equiv.swap a b) w i)
   funext i
-  rw [swapEquiv_apply, SpCoord.permAut_apply]
+  rw [PlaneRaw.swapEquiv_apply, SpCoord.permAut_apply]
   rfl
 
 private theorem toAdd_congr_symm_apply {G : Type} [Group G] {Bs L : Subgroup G} {r : ℕ}
@@ -262,7 +243,7 @@ private theorem toAdd_congr_symm_apply {G : Type} [Group G] {Bs L : Subgroup G} 
       ggLin (p := 3) R.coord ψ (toAddVec R w) i := by
   have h1 : (MulAut.congr (cornerFrameEquiv R).symm ψ) w =
       (cornerFrameEquiv R).symm (ψ (cornerFrameEquiv R w)) := by
-    have h := congr_apply_tau (cornerFrameEquiv R).symm ψ (cornerFrameEquiv R w)
+    have h := CFSG.mulAut_congr_apply_apply (cornerFrameEquiv R).symm ψ (cornerFrameEquiv R w)
     rwa [MulEquiv.symm_apply_apply] at h
   rw [h1]
   have h2 := cornerFrameEquiv_coord R ((cornerFrameEquiv R).symm (ψ (cornerFrameEquiv R w)))
@@ -423,7 +404,7 @@ private theorem ggAutomizer_eq_map_liftBs_corner {G : Type} [Group G] {Bs L : Su
     obtain ⟨g, hgL, hgN, hgφ⟩ := mem_ggAutomizer_iff.mp hφ
     let g' : ↥L := ⟨g, hgL⟩
     have hgE : g' ∈ Subgroup.normalizer ((Bs.subgroupOf L : Subgroup ↥L) : Set ↥L) :=
-      mem_normalizer_subgroupOf_of_mem_normalizer hgL hgN
+      mem_normalizer_subgroupOf_of hgL hgN
     have hφeq : φ = ggConjAut Bs hgN := by
       refine MulEquiv.ext fun b => Subtype.ext ?_
       rw [hgφ b, ggConjAut_apply]
@@ -503,7 +484,7 @@ private theorem cornerFrame_sgnAut_inv {G : Type} [Group G] {Bs : Subgroup G} {x
     ext <;> simp
   rw [← hι k]
   change MulAut.congr eta (TypeBDatum.liftBs Θ (SpCoord.sgnAut k)) (eta aB) = _
-  rw [congr_apply_tau, hinv, map_inv]
+  rw [CFSG.mulAut_congr_apply_apply, hinv, map_inv]
 
 private theorem cornerFrame_coord_off {G : Type} [Group G] {Bs L : Subgroup G} {x : G}
     {n : ℕ}

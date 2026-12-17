@@ -6,6 +6,7 @@ public import CFSG.Monster.Existence.Compat.Remaining
 public import CFSG.Monster.Existence.TwoPoint.HNTwoB
 public import CFSG.Monster.Existence.TwoPoint.EvenShapes
 public import CFSG.Monster.Existence.TwoPoint.OddAssembly
+import CFSG.Shared.Sporadic.Th.Certificate
 
 public section
 
@@ -61,7 +62,7 @@ theorem isTwoAGraphData_MGriess_of
     IsTwoAGraphData tGriess xGriess := by
   have hCa := natCard_cent_tGriess_of hA
   obtain ⟨y, hy, hs3, hs4, hs7, h3A, h3C⟩ :=
-    oddShapes_MGriess I hex hcard hCa hTh CFSG.Monster.Existence.Compat.card_nativeTh
+    oddShapes_MGriess I hex hcard hCa hTh natCard_Th_eq_monsterThOrder
       exists_hn_two_point'
   have hsep := oddTypesSeparated_MGriess I (hy 0).1 (hy 0).2 (hy 1).1 (hy 1).2 h3A h3C
   obtain ⟨y4A, hy4A, hs5⟩ := exists_four_A_rep

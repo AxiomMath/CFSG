@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.GLS.LU.Local.FiveL85a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -45,7 +49,7 @@ theorem mem_of_inv_sq_mem {P : Subgroup G} {w : G} (h5 : w ^ 5 = 1) (h : w⁻¹ 
 
 theorem Cfg3.Y_le_M (c : Cfg3 G p f z S K₁ K₂ t u H w₁ X₁ Y) :
     Y ≤ normalizer ((XB t X₁ : Subgroup G) : Set G) :=
-  le_normalizer_of_commute (fun a ha b hb => (c.XX_comm b ((le_sup_right : XB t X₁ ≤ XX t X₁) hb) a ha).symm)
+  q_normalizes_of_comm (fun a ha b hb => (c.XX_comm b ((le_sup_right : XB t X₁ ≤ XX t X₁) hb) a ha).symm)
 
 theorem Cfg3.Y_le_RR (c : Cfg3 G p f z S K₁ K₂ t u H w₁ X₁ Y) : Y ≤ RR t X₁ := by
   intro y hy

@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartOne.SEITZ6.G2Cent
 public import CFSG.RankThree.PartOne.SEITZ6.G2MaxGold
 public import CFSG.Dihedral.FourgroupFixedOrder
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -184,7 +188,7 @@ theorem cent_conj_Qg [CharP K 2] {g : adjointGroup .G2 K} {d : K} (hd : d ≠ 0)
 
 theorem psiA_range_simple [CharP K 2] [Finite K] (h4 : 4 ≤ Nat.card K) :
     IsSimpleGroup (psiA K).range := by
-  have := isSimpleGroup_SL2 (F := K) h4
+  have := isSimpleGroup_SL_two_of_charTwo (K := K) h4
   exact MulEquiv.isSimpleGroup (MonoidHom.ofInjective (psiA_injective (K := K))).symm
 
 theorem card_psiA_range [CharP K 2] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) :
@@ -198,7 +202,7 @@ theorem psiA_range_not_pGroup [CharP K 2] [Finite K] {n : ℕ} (hK : Nat.card K 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1 h
   rw [card_psiA_range hK] at hk
-  have h3 : 3 ∣ 2 ^ k := hk ▸ (three_dvd_two_pow_sq_sub_one n).mul_left _
+  have h3 : 3 ∣ 2 ^ k := hk ▸ (three_dvd_sq_sub_one n).mul_left _
   exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3) (by norm_num)
 
 theorem psiA_range_even [CharP K 2] [Finite K] {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n) :
@@ -247,7 +251,7 @@ theorem odd_core_trivial [CharP K 2] [Finite K] {n : ℕ} (hn : 2 ≤ n) (hK : N
     (hRn : ∀ h ∈ H, ∀ r ∈ R, h * r * h⁻¹ ∈ R) (hodd : Odd (Nat.card R)) :
     R = ⊥ := by
   have h4 : 4 ≤ Nat.card K := by rw [hK]; exact four_le_two_pow hn
-  obtain ⟨t, ht0, ht1⟩ := exists_ne_zero_one (K := K) h4
+  obtain ⟨t, ht0, ht1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one (F := K) h4
   have hab : (xp 7 (1 : K) : adjointGroup .G2 K) ≠ xp 7 t := fun h =>
     ht1 (xPar_injective (F := rootOperatorFamily .G2) (K := K) (isRoot_rt (by norm_num : 7 < 12))
       h).symm

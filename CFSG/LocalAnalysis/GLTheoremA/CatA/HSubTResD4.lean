@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HSubTD4
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HOutDiagMain
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -57,7 +58,7 @@ theorem d4InnerDiagRes_holds : D4InnerDiagRes := by
     have hMX : CFSG.StandardType.MarkedModel lab (PSimple 3 J) :=
       CFSG.StandardType.MarkedModel.of_mulEquiv θ0.symm hm0
     obtain ⟨q, hv, hq, ⟨e'⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.lieIndex_isD4two hcat
-    obtain ⟨h1, h2⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq Nat.prime_two
+    obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two
       (s := 1) (by norm_num) (hq.trans (by norm_num))
     have hm := CFSG.Models.lieModel_D 4 q hv e'
     rw [h1, h2] at hm

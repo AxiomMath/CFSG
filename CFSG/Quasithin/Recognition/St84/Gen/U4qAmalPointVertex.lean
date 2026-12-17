@@ -9,6 +9,8 @@ import CFSG.Quasithin.Recognition.St84.Gen.U4qAmalTorus
 import CFSG.Quasithin.Recognition.St84.Gen.AmalVertexLocal
 import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S6KProd
 public import CFSG.Quasithin.Recognition.St84.Gen.U4qAmalPointCoord
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -18,16 +20,6 @@ open Matrix CFSG.Open CFSG.Quasithin CFSG.Quasithin.F1 CFSG.QuasithinUnique CFSG
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial CFSG.Quasithin.H13.U4Par
 open CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo
 open scoped MatrixGroups
-
-private theorem radQ2_le_hypUnitriangular_ptv {m : ℕ} {K : Type} [Field K]
-    (h : UnitaryFieldData 2 m K) : radQ2 h ≤ hypUnitriangular h 2 0 := by
-  intro g hg
-  obtain ⟨a1, -, a3, a4, a5, a6, a7, a8, a9, a10, -, a12⟩ := hg
-  refine mem_hypUnitriangular.mpr ⟨?_, fun a => ?_⟩
-  · intro i j hij
-    rcases ix_cases i with rfl | rfl | rfl | rfl <;>
-      rcases ix_cases j with rfl | rfl | rfl | rfl <;> simp at hij <;> assumption
-  · rcases ix_cases a with rfl | rfl | rfl | rfl <;> assumption
 
 private theorem exists_unitri_map_iff_ptv {F F' : Type} [Field F] [Field F'] (ρ : F ≃+* F')
     (M : SL(2, F)) :
@@ -141,7 +133,7 @@ theorem U4qLocalData.exists_mulEquiv_parP (hf : 2 ≤ f) (hH : Hyp111 L1 L2 S)
       (w' : hypSU hU 2 0) = e r * v' * (e r : hypSU hU 2 0)⁻¹ →
       c₁.pointPhi φ v = radPhi hU v' → c₁.pointPhi φ w = radPhi hU w' := by
     intro r v w v' w' hw hw' hvv
-    obtain ⟨k, hk, h₀, hh, hr⟩ := KProd.exists_mul_of_mem_sup_of_comm hKH r.2
+    obtain ⟨k, hk, h₀, hh, hr⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hKH r.2
     rw [he r k h₀ hk hh hr] at hw'
     rw [hr] at hw
     exact c₁.pointPhi_conj_eq_radPhi c₂ hH hD hS hT hU ρ hρ hφA κ hκ hk hh v w v' w' hw hw' hvv
@@ -238,7 +230,7 @@ theorem U4qLocalData.exists_mulEquiv_parP (hf : 2 ≤ f) (hH : Hyp111 L1 L2 S)
       ((ψ x : ↥(parP hU)) : hypSU hU 2 0) ∈ hypUnitriangular hU 2 0 := by
     intro x
     obtain ⟨q, r, hx⟩ := hdecomp x
-    obtain ⟨k, hk, h₀, hh, hr⟩ := KProd.exists_mul_of_mem_sup_of_comm hKH r.2
+    obtain ⟨k, hk, h₀, hh, hr⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hKH r.2
     rw [hψmul x q r hx, he r k h₀ hk hh hr,
       mul_mem_cancel_left (radQ_le_hypUnitriangular_u4 hU (θ q).2),
       levHom_mul_mem_hypUnitriangular_iff hU _ ((u4PtKappaEquiv hU).symm (κ ⟨h₀, hh⟩)).2,
@@ -252,7 +244,7 @@ theorem U4qLocalData.exists_mulEquiv_parP (hf : 2 ≤ f) (hH : Hyp111 L1 L2 S)
       ((ψ x : ↥(parP hU)) : hypSU hU 2 0) ∈ radQ2 hU := by
     intro x
     obtain ⟨q, r, hx⟩ := hdecomp x
-    obtain ⟨k, hk, h₀, hh, hr⟩ := KProd.exists_mul_of_mem_sup_of_comm hKH r.2
+    obtain ⟨k, hk, h₀, hh, hr⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hKH r.2
     have hψx := hψmul x q r hx
     rw [he r k h₀ hk hh hr] at hψx
     rw [hr] at hx

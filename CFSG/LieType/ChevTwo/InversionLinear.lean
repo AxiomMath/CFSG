@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherGraphFieldInvolution
 import CFSG.RankThree.PartOne.S11d.OutLinear
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -128,11 +129,6 @@ theorem not_two_dvd_gcd (n : ℕ) : ¬ 2 ∣ Nat.gcd n (Nat.card K - 1) := by
   have hK1 : 1 ≤ Nat.card K := Nat.card_pos
   omega
 
-theorem card_eq_two_pow : ∃ f : ℕ, 1 ≤ f ∧ Nat.card K = 2 ^ f := by
-  have := Fintype.ofFinite K
-  obtain ⟨f, hp, hf⟩ := FiniteField.card K 2
-  exact ⟨f, f.pos, by rw [← Nat.card_eq_fintype_card] at hf; exact hf⟩
-
 omit [CharP K 2] [Finite K] in
 theorem involution_unique {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) {σ ρ : K ≃+* K}
     (hσ : σ ≠ 1) (hσσ : σ * σ = 1) (hρ : ρ ≠ 1) (hρρ : ρ * ρ = 1) : σ = ρ := by
@@ -184,7 +180,7 @@ theorem linear_klein_inverts {N : ℕ} (hN : 3 ≤ N)
       Odd (orderOf x) ∧ 5 < orderOf x ∧ a x = x⁻¹ := by
   classical
   obtain ⟨k, rfl⟩ : ∃ k, N = 3 + k := ⟨N - 3, by omega⟩
-  obtain ⟨f, hf1, hK⟩ := card_eq_two_pow (K := K)
+  obtain ⟨f, hf1, hK⟩ := exists_card_eq_two_pow_of_charTwo (K := K)
   have htr := standard_automorphism_transport (K := K) (n := 3 + k)
   obtain ⟨-, hgen⟩ := automorphism_generation (K := K) hN
   have hsq : ∀ x ∈ A, x * x = 1 := fun x hx => by rw [← pow_two]; exact hA.2 x hx

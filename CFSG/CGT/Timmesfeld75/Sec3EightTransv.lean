@@ -49,7 +49,7 @@ theorem IsTransv.mul_mul_comm {L : Subgroup G} (hL : IsElemAbelian 2 L) {a b : G
   have hla : ⁅t, a⁆ ∈ L := hat t ht
   have hlb : ⁅t, b⁆ ∈ L := hbt t ht
   have hc : ⁅t, b⁆⁻¹ * ⁅t, a⁆⁻¹ ∈ L := L.mul_mem (L.inv_mem hlb) (L.inv_mem hla)
-  have hcc : (⁅t, b⁆⁻¹ * ⁅t, a⁆⁻¹) * (⁅t, b⁆⁻¹ * ⁅t, a⁆⁻¹) = 1 := elemAbelian_mul_self hL hc
+  have hcc : (⁅t, b⁆⁻¹ * ⁅t, a⁆⁻¹) * (⁅t, b⁆⁻¹ * ⁅t, a⁆⁻¹) = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hL hc
   have hcent : ∀ x ∈ L, a * b * x * (a * b)⁻¹ = x := by
     intro x hx
     have h1 : a * x * a⁻¹ = x := by rw [haL x hx]; group
@@ -89,7 +89,7 @@ structure IsLElt (T T₁ : Subgroup G) (a : G) : Prop where
 theorem Cfg.isTransv_of_mem_normIn (c : Cfg T T₁) {b : G} (hb : b ∈ normIn T₁ T) :
     IsTransv T (normIn T T₁) b := by
   obtain ⟨hbT₁, hbN⟩ := mem_normIn.1 hb
-  exact ⟨hbN, elemAbelian_mul_self c.wc₁.1 hbT₁, fun l hl => (c.comm_L_L₁ hl hb).symm,
+  exact ⟨hbN, Sporadic.Co2Heavy.mul_self_of_isElemAbelian c.wc₁.1 hbT₁, fun l hl => (c.comm_L_L₁ hl hb).symm,
     fun t ht => c.comm_mem_normIn ht hb⟩
 
 theorem Sec3.isLElt_of_mem_normIn (hS : Sec3 T T₁) {b : G} (hb : b ∈ normIn T₁ T) (hb1 : b ≠ 1) :

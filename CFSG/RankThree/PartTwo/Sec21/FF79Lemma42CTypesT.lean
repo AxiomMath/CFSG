@@ -49,13 +49,13 @@ theorem mem_lay_iff {A : Subgroup G} {B : Subgroup H} (φ : ↥A ≃* ↥B) (z :
   constructor
   · rintro ⟨w, hw, rfl⟩
     have hmem : φ w ∈ CFSG.layer ↥B := by
-      rw [← WholeGroup.layer_map_mulEquiv φ]
+      rw [← Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer φ]
       exact ⟨w, hw, rfl⟩
     exact ⟨w.2, φ w, hmem, rfl⟩
   · rintro ⟨hz, v, hv, hvz⟩
     have hv' : v = φ ⟨z, hz⟩ := Subtype.ext hvz
     have hmem : φ.symm v ∈ CFSG.layer ↥A := by
-      rw [← WholeGroup.layer_map_mulEquiv φ.symm]
+      rw [← Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer φ.symm]
       exact ⟨v, hv, rfl⟩
     refine ⟨φ.symm v, hmem, ?_⟩
     rw [hv']
@@ -65,7 +65,7 @@ noncomputable def layEquiv {A : Subgroup G} {B : Subgroup H} (φ : ↥A ≃* ↥
     ↥(Lay A) ≃* ↥(Lay B) :=
   ((Subgroup.equivMapOfInjective (CFSG.layer ↥A) A.subtype A.subtype_injective).symm.trans
     ((φ.subgroupMap (CFSG.layer ↥A)).trans
-      (MulEquiv.subgroupCongr (WholeGroup.layer_map_mulEquiv φ)))).trans
+      (MulEquiv.subgroupCongr (Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer φ)))).trans
     (Subgroup.equivMapOfInjective (CFSG.layer ↥B) B.subtype B.subtype_injective)
 
 theorem isLnq_lay_iff {A : Subgroup G} {B : Subgroup H} (φ : ↥A ≃* ↥B) {n p f : ℕ} :

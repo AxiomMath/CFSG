@@ -9,17 +9,13 @@ public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.Sporadic.HS
 public import CFSG.Sporadic.Ru
 public import CFSG.Sporadic.J2
+import CFSG.Shared.Sporadic.Mathieu.M22
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.ONan
 
 open Subgroup CFSG.Blueprint CFSG.Blueprint.NativeSporadic
-
-theorem center_eq_bot_of_isSimpleGroup_of_not_prime_card {G : Type*} [Group G] [IsSimpleGroup G]
-    (h : ¬ (Nat.card G).Prime) : center G = ⊥ :=
-  (IsSimpleGroup.eq_bot_or_eq_top_of_normal (center G)).resolve_right fun ht =>
-    h ((@Group.is_simple_iff_prime_card G _ (Subgroup.center_eq_top_iff.1 ht)).1 inferInstance)
 
 theorem center_eq_bot_of_mulEquiv_of_not_prime_card {N S : Type*} [Group N] [Group S]
     [IsSimpleGroup S] (e : N ≃* S) (h : ¬ (Nat.card S).Prime) : center N = ⊥ := by
@@ -79,27 +75,6 @@ theorem center_eq_bot_of_isSporadic {N : Type} [Group N] {s : TauCeti.SporadicNa
   have : IsSimpleGroup (Carrier s) := hsimple
   exact center_eq_bot_of_mulEquiv_of_not_prime_card e hcard
 
-theorem center_eq_bot_of_isSporadic_m22 {N : Type} [Group N]
-    (h : IsSporadic N .M22) : center N = ⊥ := by
-  refine center_eq_bot_of_isSporadic (s := .M22)
-    (CFSG.Sporadic.Mathieu.fam_m22_simplicity.2.2) ?_ h
-  show ¬ (Nat.card NativeSporadic.M22).Prime
-  rw [CFSG.Sporadic.Mathieu.card_M22]
-  norm_num
-
-theorem center_eq_bot_of_isSporadic_m23
-    {N : Type} [Group N]
-    (h : IsSporadic N .M23) : center N = ⊥ := by
-  refine center_eq_bot_of_isSporadic (s := .M23)
-    (CFSG.Sporadic.Mathieu.fam_m23_simplicity.2.2) ?_ h
-  have hcard : Nat.card NativeSporadic.M23 = 10200960 := by
-    rw [CFSG.Sporadic.Mathieu.nativeM23_eq]
-    exact (Nat.card_eq_fintype_card (α := CFSG.M23.M23Group.H0)).trans
-      CFSG.M23.M23Group.card_M23
-  show ¬ (Nat.card NativeSporadic.M23).Prime
-  rw [hcard]
-  norm_num
-
 theorem center_eq_bot_of_isSporadic_m24 {N : Type} [Group N]
     (h : IsSporadic N .M24) : center N = ⊥ := by
   refine center_eq_bot_of_isSporadic (s := .M24)
@@ -138,8 +113,8 @@ theorem onanCenterFree_holds :
   rcases h with h | h | h | h | h | h | h | h | h | h
   · exact center_eq_bot_of_lieModel_psu_three_five h
   · exact center_eq_bot_of_lieModel_psl_three_seven h
-  · exact center_eq_bot_of_isSporadic_m22 h
-  · exact center_eq_bot_of_isSporadic_m23 h
+  · exact M22Std.center_eq_bot_of_isSporadic h
+  · exact M23Std.center_eq_bot_of_isSporadic_M23 h
   · exact center_eq_bot_of_isSporadic_m24 h
   · exact center_eq_bot_of_isSporadic_hs h
   · exact center_eq_bot_of_isSporadic_ru h

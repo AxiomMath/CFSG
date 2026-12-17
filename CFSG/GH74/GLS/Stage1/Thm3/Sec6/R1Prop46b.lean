@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R1Prop46a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -43,7 +46,7 @@ theorem mem_Q_four (h : Cfg1 G z S P Q F FA) (hF : IsCyclic ↥F) (hQ4 : Nat.car
     · exact Or.inr (Or.inl e1)
   · right; right
     have hu₂F : u₂ ∈ F := h.Q_le_F hu₂
-    have hc : q * u₂⁻¹ = u₂⁻¹ * q := comm_of_cyclic hF hqF (inv_mem hu₂F)
+    have hc : q * u₂⁻¹ = u₂⁻¹ * q := mul_comm_of_isCyclic hF hqF (inv_mem hu₂F)
     have hsq : (q * u₂⁻¹) * (q * u₂⁻¹) = 1 := by
       calc (q * u₂⁻¹) * (q * u₂⁻¹) = q * (u₂⁻¹ * q) * u₂⁻¹ := by group
         _ = q * (q * u₂⁻¹) * u₂⁻¹ := by rw [← hc]
@@ -80,14 +83,14 @@ theorem exists_not_norm (h : Cfg1K G z S P Q F FA) (hF : IsCyclic ↥F) (hTr : H
   have hNel : ∀ n ∈ N, ∃ b ∈ zpowers y, ∃ a ∈ P, n = b * a := by
     intro n hn
     rw [hN, sup_comm] at hn
-    exact mem_sup_of_le_normalizer hynorm hn
+    exact mem_sup_of_normalizer hynorm hn
   have hNnorm : ∀ t ∈ S, ∀ q ∈ N, t * q * t⁻¹ ∈ N := by
     intro t ht q hq
     obtain ⟨b, hb, a, ha, rfl⟩ := hNel q hq
     have e : t * (b * a) * t⁻¹ = (t * b * t⁻¹) * (t * a * t⁻¹) := by group
     rw [e]
-    refine mul_mem ?_ (mem_sup_left (h.P_norm t ht a ha))
-    rcases (mem_zpowers_of_sq hy2).1 hb with hb1 | hb1
+    refine mul_mem ?_ (Subgroup.mem_sup_left (h.P_norm t ht a ha))
+    rcases (mem_zpowers_iff_of_mul_self hy2).1 hb with hb1 | hb1
     · rw [hb1]; simp
     · rw [hb1]; exact hcon t ht
   have hNne : N ≠ S := by
@@ -95,7 +98,7 @@ theorem exists_not_norm (h : Cfg1K G z S P Q F FA) (hF : IsCyclic ↥F) (hTr : H
     obtain ⟨q, hqQ, hq1, hqz⟩ := h.exists_q hF
     have hqN : q ∈ N := by rw [hNS']; exact h.Q_le hqQ
     obtain ⟨b, hb, a, ha, hqe⟩ := hNel q hqN
-    rcases (mem_zpowers_of_sq hy2).1 hb with hb1 | hb1
+    rcases (mem_zpowers_iff_of_mul_self hy2).1 hb with hb1 | hb1
     · rw [hb1, one_mul] at hqe
       rcases h.PQ_inf q (hqe ▸ ha) hqQ with e | e
       · exact hq1 e
@@ -104,7 +107,7 @@ theorem exists_not_norm (h : Cfg1K G z S P Q F FA) (hF : IsCyclic ↥F) (hTr : H
       apply hyPF
       have e1 : y = q * a⁻¹ := by rw [hqe]; group
       rw [e1]
-      exact mul_mem (mem_sup_right (h.Q_le_F hqQ)) (mem_sup_left (inv_mem ha))
+      exact mul_mem (Subgroup.mem_sup_right (h.Q_le_F hqQ)) (Subgroup.mem_sup_left (inv_mem ha))
   have hcyc : ∃ b ∈ S, ∀ t ∈ S, ∃ k : ℤ, (b ^ k)⁻¹ * t ∈ N := by
     obtain ⟨c, hcF, hgen⟩ := exists_gen_of_cyclic hF
     have hcS : c ∈ S := h.F_le hcF
@@ -118,18 +121,18 @@ theorem exists_not_norm (h : Cfg1K G z S P Q F FA) (hF : IsCyclic ↥F) (hTr : H
       refine ⟨k, ?_⟩
       have e : (c ^ k)⁻¹ * (p * f) = (c ^ k)⁻¹ * p * ((c ^ k)⁻¹)⁻¹ := by rw [← hk]; group
       rw [e]
-      exact mem_sup_left (hconj k p hp)
+      exact Subgroup.mem_sup_left (hconj k p hp)
     · obtain ⟨p, hp, f, hf, hpf⟩ := h.mem_PF htPF
       obtain ⟨k, hk⟩ := mem_zpowers_iff.1 (hgen f hf)
       refine ⟨k, ?_⟩
       have e1 : t = p * f * y := by rw [← hpf]; group
       have e : (c ^ k)⁻¹ * t = ((c ^ k)⁻¹ * p * ((c ^ k)⁻¹)⁻¹) * y := by rw [e1, ← hk]; group
       rw [e]
-      exact mul_mem (mem_sup_left (hconj k p hp)) (mem_sup_right (mem_zpowers y))
+      exact mul_mem (Subgroup.mem_sup_left (hconj k p hp)) (Subgroup.mem_sup_right (mem_zpowers y))
   have hallN : ∀ s ∈ N, s * s = 1 → s ≠ 1 → IsConj z s := by
     intro s hs hs2 hs1
     obtain ⟨b, hb, a, ha, rfl⟩ := hNel s hs
-    rcases (mem_zpowers_of_sq hy2).1 hb with hb1 | hb1
+    rcases (mem_zpowers_iff_of_mul_self hy2).1 hb with hb1 | hb1
     · rw [hb1, one_mul] at hs2 hs1 ⊢
       rcases h.P_inv a ha hs2 with e | e
       · exact absurd e hs1

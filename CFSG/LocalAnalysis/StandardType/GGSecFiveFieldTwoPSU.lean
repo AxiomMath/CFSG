@@ -13,6 +13,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeIRGTyLabelAux
 public import CFSG.LocalAnalysis.StandardType.GGSixTCLiftGroup
 public import CFSG.LieType.Steinberg.CentralExt.SUTwo
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveFieldTwoPSUChart
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LocalAnalysis.StandardType.ClassicalPosition.IDPSU
 
 public section
 
@@ -31,69 +33,6 @@ noncomputable abbrev ftσ (g : ℕ) : ftF g ≃+* ftF g :=
 
 theorem card_ftF (g : ℕ) : Nat.card (ftF g) = (2 ^ (g + 1)) ^ 2 :=
   card_galoisField_two_mul 2 (g + 1) (by omega)
-
-private theorem odd_card_sub_one {K : Type} {f : ℕ} (hc : Nat.card K = (2 ^ f) ^ 2) (hf : 1 ≤ f) :
-    Odd (Nat.card K - 1) := by
-  have hpowF : Nat.card K = 2 * 2 ^ (2 * f - 1) := by
-    calc Nat.card K = (2 ^ f) ^ 2 := hc
-      _ = 2 ^ (f * 2) := by rw [pow_mul]
-      _ = 2 ^ (2 * f) := by rw [mul_comm f 2]
-      _ = 2 * 2 ^ (2 * f - 1) := by
-            conv_lhs => rw [show 2 * f = (2 * f - 1) + 1 by omega]
-            rw [pow_add, pow_one]
-            ring
-  rw [hpowF]
-  refine ⟨2 ^ (2 * f - 1) - 1, ?_⟩
-  have hX : 1 ≤ 2 ^ (2 * f - 1) := Nat.one_le_two_pow
-  omega
-
-private theorem odd_orderOf_lift {K : Type} [Field K] [Finite K] [CharP K 2] {f n : ℕ}
-    (hc : Nat.card K = (2 ^ f) ^ 2) (hn : 3 ≤ n) (hf : 1 ≤ f) {X : Type} [Group X]
-    (ψ : ↥(Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution K 2 f) n) →* X)
-    (hψ : ψ.ker ≤ Subgroup.center _) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {d : X}
-    (hdp : d ^ p = 1) {s : GL (Fin n) K}
-    (hs : IsGLLift (Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution K 2 f) n).subtype
-      ψ s d) :
-    Odd (orderOf s) := by
-  have : Fintype K := Fintype.ofFinite K
-  have hsp : IsGLLift (Unitary.SU (CFSG.LieType.BorelTits.unitaryInvolution K 2 f) n).subtype
-      ψ (s ^ p) 1 := by
-    have h := hs.pow p
-    rwa [hdp] at h
-  obtain ⟨c, hc_eq⟩ := isGLLift_unique_PSU hc n ψ hψ hsp isGLLift_one
-  have hsmat : (s : Matrix (Fin n) (Fin n) K) ^ p = Matrix.scalar (Fin n) c := by
-    have h := hc_eq
-    rw [inv_one, one_mul] at h
-    simpa only [Units.val_pow_eq_pow_val] using h
-  have hcne : c ≠ 0 := by
-    have hunit : IsUnit ((s : Matrix (Fin n) (Fin n) K) ^ p) := IsUnit.pow p ⟨s, rfl⟩
-    have hm : IsUnit ((Matrix.scalar (Fin n) c : Matrix (Fin n) (Fin n) K).det) := by
-      rw [← hsmat]
-      exact (Matrix.isUnit_iff_isUnit_det
-        (A := (s : Matrix (Fin n) (Fin n) K) ^ p)).mp hunit
-    have hdet : (Matrix.scalar (Fin n) c : Matrix (Fin n) (Fin n) K).det = c ^ n := by
-      rw [Matrix.scalar_apply, Matrix.det_diagonal]
-      simp [Finset.prod_const, Fintype.card_fin]
-    rw [hdet] at hm
-    have hn0 : n ≠ 0 := by omega
-    exact ((isUnit_pow_iff (a := c) (n := n) hn0).mp hm).ne_zero
-  let u : Kˣ := Units.mk0 c hcne
-  have hspu : s ^ p = Matrix.GeneralLinearGroup.scalar (Fin n) u := by
-    apply Units.ext
-    rw [Units.val_pow_eq_pow_val, hsmat, Matrix.GeneralLinearGroup.coe_scalar]
-    rfl
-  have hpow1 : s ^ (p * orderOf u) = 1 := by
-    rw [pow_mul, hspu, ← map_pow, pow_orderOf_eq_one, map_one]
-  have hdvd : orderOf s ∣ p * orderOf u := orderOf_dvd_iff_pow_eq_one.mpr hpow1
-  have hoddF : Odd (Nat.card K - 1) := odd_card_sub_one hc hf
-  have hu_pow : u ^ (Nat.card K - 1) = 1 := by
-    apply Units.ext
-    rw [Units.val_pow_eq_pow_val, Units.val_one, Nat.card_eq_fintype_card]
-    exact FiniteField.pow_card_sub_one_eq_one (u : K) (Units.ne_zero u)
-  have hodd_u : Odd (orderOf u) :=
-    Odd.of_dvd_nat hoddF (orderOf_dvd_iff_pow_eq_one.mpr hu_pow)
-  have hodd_p : Odd p := hp.odd_of_ne_two hp2
-  exact Odd.of_dvd_nat (Nat.odd_mul.mpr ⟨hodd_p, hodd_u⟩) hdvd
 
 theorem exists_lift_component {X : Type} [Group X] [Finite X] (n g : ℕ) (hn : 3 ≤ n)
     (ψ : ↥(Unitary.SU (ftσ g) n) →* X) (hψ : ψ.ker ≤ Subgroup.center _)

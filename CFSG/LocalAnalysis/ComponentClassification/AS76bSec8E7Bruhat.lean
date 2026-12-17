@@ -19,7 +19,7 @@ variable {τ : Tag}
 theorem iform_nonneg_of_pos {σ : Fin τ.rank → ℤ} (hdom : ∀ i, 0 ≤ iform (Pi.single i 1) σ)
     {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β ∧ 0 < height β) : 0 ≤ iform β σ := by
   have hc := (IsRoot.height_pos_iff hβ.1).1 hβ.2
-  rw [iform_comm, F4Pilot.iform_eq_sum_mul_iform_single]
+  rw [iform_comm, HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right]
   refine Finset.sum_nonneg fun j _ => mul_nonneg (hc j) ?_
   rw [iform_comm]
   exact hdom j
@@ -27,7 +27,7 @@ theorem iform_nonneg_of_pos {σ : Fin τ.rank → ℤ} (hdom : ∀ i, 0 ≤ ifor
 theorem reflect_eq_self_of_iform_eq_zero (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
     {σ : Fin τ.rank → ℤ} {i : Fin τ.rank} (h : iform (Pi.single i 1) σ = 0) :
     reflect τ i σ = σ := by
-  rw [iform_single_left, EvenOddRadical.symmetrizer_apply_self hτ i, one_mul] at h
+  rw [iform_single_left, LieType.SeitzGeneration.ExcHighThree.kr_symmetrizer hτ i, one_mul] at h
   rw [reflect, h, zero_smul, sub_zero]
 
 theorem mem_parabolicWeylGroup_of_smul_eq (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8)
@@ -52,7 +52,7 @@ theorem mem_parabolicWeylGroup_of_smul_eq (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = 
         conv_lhs => rw [← hw]
         exact iform_smul w _ _
       have hle : iform (w • (Pi.single i 1 : Fin τ.rank → ℤ)) σ ≤ 0 := by
-        rw [iform_comm, F4Pilot.iform_eq_sum_mul_iform_single]
+        rw [iform_comm, HardMathSupport.Foote.Coordinator.SplitFrame.DetectF4.iform_expand_right]
         refine Finset.sum_nonpos fun j _ => mul_nonpos_of_nonpos_of_nonneg (hcoef j) ?_
         rw [iform_comm]
         exact hdom j
@@ -64,7 +64,7 @@ theorem mem_parabolicWeylGroup_of_smul_eq (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = 
       rw [mul_smul, simple_smul, reflect_eq_self_of_iform_eq_zero hτ hzero, hw]
     have hmem := ih _ (by omega) (w * simple τ i) rfl hws
     have := mul_mem hmem hsi
-    rwa [mul_assoc, simple_mul_simple_self, mul_one] at this
+    rwa [mul_assoc, StandardType.GGK0LC.KacPt.lk0xlcrefl_simple_mul_self, mul_one] at this
 
 @[expose] def tupleCheck (F High : List (Fin τ.rank → ℤ)) : Bool :=
   ((F ++ High).sublistsLen F.length).all fun S =>

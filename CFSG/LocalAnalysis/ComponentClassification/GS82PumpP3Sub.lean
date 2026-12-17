@@ -56,8 +56,8 @@ theorem chevOddPump_sub (hleaf : ChevOddPumpLeaf)
   have hβ₁β₁ : ∀ y, β₁ (β₁ y) = y := fun y => Subtype.ext (by rw [hβ₁, hβ₁]; exact hβ y)
   have hfix : fixedSubgroup β₁ = (fixedSubgroup β).subgroupOf X₁ := by
     ext y
-    rw [LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff, mem_subgroupOf,
-      LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff, ← hβ₁]
+    rw [CatFC.nfdc_mem_fixedSubgroup, mem_subgroupOf,
+      CatFC.nfdc_mem_fixedSubgroup, ← hβ₁]
     exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
   set T₁ := T.subgroupOf X₁ with hT₁
   have hT₁F : T₁ ≤ fixedSubgroup β₁ := by

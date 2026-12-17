@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureAmbientConjugation
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionProperHullFull
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -32,12 +33,12 @@ theorem even_card_of_fixedPointFree_involution {α : Type*} [Finite α] (s : Set
   have hσ : σ ^ 2 = 1 := by
     ext x
     simp [σ, sq, hg x]
-  have hsupp : σ.support = Finset.univ := by
+  have hsupp : σ.supportFinset = Finset.univ := by
     ext x
-    simp only [Equiv.Perm.mem_support, Finset.mem_univ, iff_true]
+    simp only [Equiv.Perm.mem_supportFinset_iff, Finset.mem_univ, iff_true]
     intro hx
     exact hfree x x.property (congrArg Subtype.val hx)
-  have hdvd := Equiv.Perm.two_dvd_card_support hσ
+  have hdvd := Equiv.Perm.two_dvd_card_supportFinset hσ
   rw [hsupp, Finset.card_univ, ← Nat.card_eq_fintype_card] at hdvd
   exact even_iff_two_dvd.mpr hdvd
 
@@ -50,11 +51,6 @@ theorem le_oddCore_map_of_normal_odd {N A : Subgroup G} (hAN : A ≤ N)
     le_sSup ⟨hnormal, hcard ▸ hodd⟩
   intro a ha
   exact Subgroup.mem_map.mpr ⟨⟨a, hAN ha⟩, hle ha, rfl⟩
-
-theorem odd_card_oddCore_map [Finite G] (N : Subgroup G) :
-    Odd (Nat.card ((CFSG.oddCore N).map N.subtype)) := by
-  rw [Subgroup.card_map_of_injective N.subtype_injective]
-  exact CFSG.ComponentClassification.OddCore.odd_card N
 
 theorem conj_mem_oddCore_map {N : Subgroup G} {r n : G} (hr : r ∈ (CFSG.oddCore N).map N.subtype)
     (hn : n ∈ N) : n * r * n⁻¹ ∈ (CFSG.oddCore N).map N.subtype := by
@@ -172,7 +168,7 @@ theorem minimalLocalFailure_inverted_odd_subgroup_fixed_set_obstruction
       exact le_inf (le_inf ((mem_pointFixedSet_iff H A gamma).mp hgam)
         (hAab.trans inf_le_left)) (hAab.trans inf_le_right)
     rw [hid] at hA3
-    exact hAt ((commutator_zpowers_eq_bot_iff A t).mpr (hA3.trans inf_le_right))
+    exact hAt ((zjr_commutator_zpowers_eq_bot_iff A t).mpr (hA3.trans inf_le_right))
   have hfree : ∀ delta ∈ Δ, pointRightCosetMul H delta t ≠ delta := by
     intro delta hdelta hfix
     exact hgammaΔ (huniq.unique hgamma hfix ▸ hdelta)

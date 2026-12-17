@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection13.lemma_13_1
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.HallSubgroups.Conjugacy
 import Mathlib.Data.Finset.NatDivisors
 import Mathlib.GroupTheory.Schreier
+import CFSG.Mathlib.GroupTheory.Sylow
 
 namespace CFSG
 end CFSG
@@ -36,7 +37,7 @@ private theorem CFSG.section13_centralizes_of_commutator_eq_bot
   exact hPB.trans hB_le_centA
 
 omit [IsMinCE G] in
-private theorem CFSG.section13_le_centralizer_of_sylow_images
+public theorem CFSG.section13_le_centralizer_of_sylow_images
     {K X : Subgroup G}
     (hSylowCent : ∀ q : Nat.Primes, q ∈ subgroupPrimeSet X →
       ∀ S : Sylow q.val X,
@@ -70,43 +71,6 @@ private theorem CFSG.section13_le_centralizer_of_sylow_images
   exact hxC
 
 omit [IsMinCE G] in
-private theorem CFSG.section13_eq_top_of_exists_sylow_le
-    {X : Type*} [Group X] [Finite X] (H : Subgroup X)
-    (hSyl :
-      ∀ p : ℕ, p ∈ (Nat.card X).primeFactors → ∀ [Fact p.Prime],
-        ∃ P : Sylow p X, (P : Subgroup X) ≤ H) :
-    H = ⊤ := by
-  rw [← Subgroup.card_eq_iff_eq_top]
-  apply Nat.eq_of_factorization_eq Nat.card_pos.ne' Nat.card_pos.ne'
-  intro p
-  by_cases hp : p.Prime
-  · let _ : Fact p.Prime := ⟨hp⟩
-    by_cases hd : p ∈ (Nat.card X).primeFactors
-    · obtain ⟨P, hPle⟩ := hSyl p hd
-      refine le_antisymm
-        (Nat.factorization_le_factorization_of_dvd_right
-          (Subgroup.card_subgroup_dvd_card H) Nat.card_pos.ne' Nat.card_pos.ne') ?_
-      rw [← pow_le_pow_iff_right₀ hp.one_lt, ← Sylow.card_eq_multiplicity P]
-      have hc : Nat.card P = Nat.card (P.subgroupOf H) :=
-        (natCard_subgroupOf_eq _ _ hPle).symm
-      have hpP : IsPGroup p (P.subgroupOf H) := by
-        refine IsPGroup.of_card (n := (Nat.card X).factorization p) ?_
-        rw [← hc, ← Sylow.card_eq_multiplicity P]
-      rcases IsPGroup.exists_le_sylow hpP with ⟨P', hP'⟩
-      rw [← Sylow.card_eq_multiplicity P', hc]
-      exact Subgroup.card_le_of_le hP'
-    · have hnpX : ¬ p ∣ Nat.card X := by
-        intro hpX
-        exact hd ((Nat.mem_primeFactors).2 ⟨hp, hpX, Nat.card_pos.ne'⟩)
-      have hnpH : ¬ p ∣ Nat.card H := by
-        intro hpH
-        exact hnpX (dvd_trans hpH (Subgroup.card_subgroup_dvd_card H))
-      simp [Nat.factorization_eq_zero_of_not_dvd hnpX,
-        Nat.factorization_eq_zero_of_not_dvd hnpH]
-  · simp [Nat.factorization_eq_zero_of_not_prime (n := Nat.card X) (p := p) hp,
-      Nat.factorization_eq_zero_of_not_prime (n := Nat.card H) (p := p) hp]
-
-omit [IsMinCE G] in
 public theorem CFSG.section13_le_centralizer_of_exists_sylow_images
     {K X : Subgroup G}
     (hSylowCent : ∀ q : Nat.Primes, q ∈ subgroupPrimeSet X →
@@ -116,7 +80,7 @@ public theorem CFSG.section13_le_centralizer_of_exists_sylow_images
   classical
   let C : Subgroup X := (Subgroup.centralizer (K : Set G)).comap X.subtype
   have hC_top : C = ⊤ := by
-    apply section13_eq_top_of_exists_sylow_le C
+    apply CFSG.eq_top_of_exists_sylow_le C
     intro p hpX hpFact
     let q : Nat.Primes := ⟨p, hpFact.out⟩
     let _ : Fact q.val.Prime := ⟨q.property⟩
@@ -138,101 +102,6 @@ public theorem CFSG.section13_le_centralizer_of_exists_sylow_images
     simp
   change ((xX : X) : G) ∈ Subgroup.centralizer (K : Set G) at hxC
   exact hxC
-
-omit [IsMinCE G] in
-private theorem CFSG.section13_primeRank_le_card
-    {R : Type*} [Group R] [Finite R] (q : ℕ) :
-    primeRank q R ≤ Nat.card R := by
-  rw [primeRank]
-  refine csSup_le ?_ ?_
-  · exact ⟨0, ⊥, IsPGroup.of_bot (p := q) (G := R), inferInstance, Nat.zero_le _⟩
-  · intro n hn
-    rcases hn with ⟨B, _hBp, _hBcomm, hnB⟩
-    exact hnB.trans <|
-      (section8_generatorRank_le_natCard B).trans (Subgroup.card_le_card_group B)
-
-omit [IsMinCE G] in
-private theorem CFSG.section13_generatorRank_le_groupRank_of_subgroup
-    {q : ℕ} (hq : Nat.Prime q) {A K : Subgroup G}
-    (hAK : A ≤ K) (hAp : IsPGroup q A) (hAcomm : IsMulCommutative A) :
-    generatorRank A ≤ groupRank K := by
-  let A' : Subgroup K := A.subgroupOf K
-  have hA'p : IsPGroup q A' :=
-    hAp.of_equiv (Subgroup.subgroupOfEquivOfLe (H := A) (K := K) hAK).symm
-  have hA'comm : IsMulCommutative A' := by
-    let _ : IsMulCommutative A := hAcomm
-    exact Subgroup.subgroupOf_isMulCommutative (H := A) (K := K)
-  have hgen_eq : generatorRank A' = generatorRank A := by
-    rw [generatorRank_eq_group_rank, generatorRank_eq_group_rank]
-    exact Group.rank_congr (Subgroup.subgroupOfEquivOfLe (H := A) (K := K) hAK)
-  have hqrankK : generatorRank A ≤ primeRank q K := by
-    rw [primeRank]
-    refine le_csSup ?_ ?_
-    · refine ⟨Nat.card K, ?_⟩
-      intro n hn
-      rcases hn with ⟨B, _hBp, _hBcomm, hnB⟩
-      exact hnB.trans <|
-        (section8_generatorRank_le_natCard B).trans (Subgroup.card_le_card_group B)
-    · exact ⟨A', hA'p, hA'comm, by simp [hgen_eq]⟩
-  rw [groupRank]
-  refine le_csSup ?_ ?_
-  · refine ⟨Nat.card K, ?_⟩
-    intro n hn
-    rcases hn with ⟨r, _hr, hnr⟩
-    exact hnr.trans (section13_primeRank_le_card (R := K) r)
-  · exact ⟨q, hq, hqrankK⟩
-
-private theorem CFSG.section13_primeRank_le_groupRank_sylow
-    {R : Type*} [Group R] [Finite R] {p : Nat.Primes} (S : Sylow p.val R) :
-    primeRank p.val R ≤ groupRank (S : Subgroup R) := by
-  classical
-  let _ : Fact p.val.Prime := ⟨p.property⟩
-  rw [primeRank]
-  refine csSup_le ?_ ?_
-  · exact ⟨0, ⊥, IsPGroup.of_bot (p := p.val) (G := R), inferInstance, Nat.zero_le _⟩
-  · intro n hn
-    rcases hn with ⟨A, hAp, hAcomm, hnA⟩
-    obtain ⟨Q, hAQ⟩ := IsPGroup.exists_le_sylow (G := R) (p := p.val) hAp
-    obtain ⟨g, hg⟩ := MulAction.exists_smul_eq R Q S
-    let Aconj : Subgroup R := A.map (MulAut.conj g).toMonoidHom
-    have hAconj_le_S : Aconj ≤ (S : Subgroup R) := by
-      intro x hx
-      rcases Subgroup.mem_map.mp hx with ⟨a, haA, rfl⟩
-      have haQ : a ∈ (Q : Subgroup R) := hAQ haA
-      have hmem : (MulAut.conj g) a ∈ ((g • Q : Sylow p.val R) : Subgroup R) := by
-        rw [Sylow.coe_subgroup_smul]
-        exact Subgroup.smul_mem_pointwise_smul a (MulAut.conj g) (Q : Subgroup R) haQ
-      simpa [hg] using hmem
-    have hAconj_p : IsPGroup p.val Aconj := by
-      exact hAp.of_equiv
-        (Subgroup.equivMapOfInjective (f := (MulAut.conj g).toMonoidHom) A
-          (EquivLike.injective (MulAut.conj g)))
-    have hAconj_comm : IsMulCommutative Aconj := by
-      let _ : IsMulCommutative A := hAcomm
-      simpa [Aconj] using
-        (Subgroup.map_isMulCommutative (f := (MulAut.conj g).toMonoidHom) (H := A))
-    have hgen_eq : generatorRank A = generatorRank Aconj := by
-      rw [generatorRank_eq_group_rank, generatorRank_eq_group_rank]
-      exact Group.rank_congr
-        (Subgroup.equivMapOfInjective (f := (MulAut.conj g).toMonoidHom) A
-          (EquivLike.injective (MulAut.conj g)))
-    exact hnA.trans <| by
-      rw [hgen_eq]
-      exact section13_generatorRank_le_groupRank_of_subgroup
-        (G := R) (q := p.val) p.property hAconj_le_S hAconj_p hAconj_comm
-
-public theorem CFSG.section13_normalizer_ne_top_of_ne_bot_le_maximal
-    {X M : Subgroup G} (hM : M ∈ section9MaximalSubgroups G)
-    (hXM : X ≤ M) (hXne : X ≠ ⊥) :
-    Subgroup.normalizer (X : Set G) ≠ ⊤ := by
-  intro hnorm_top
-  have hXnormal : X.Normal := Subgroup.normalizer_eq_top_iff.mp hnorm_top
-  let _ : IsSimpleGroup G := IsMinCE.simple
-  rcases (haveI := hXnormal; IsSimpleGroup.eq_bot_or_eq_top_of_normal X) with hXbot | hXtop
-  · exact hXne hXbot
-  · have htop_le_M : (⊤ : Subgroup G) ≤ M := by
-      simpa [hXtop] using hXM
-    exact hM.1 (top_le_iff.mp htop_le_M)
 
 omit [Finite G] [IsMinCE G] in
 public theorem CFSG.section13_ambient_sylow_is_cyclic {p : Nat.Primes}
@@ -264,7 +133,7 @@ public theorem CFSG.section13_prime_mem_tau13_of_cyclic_sylow_E
       section12_primeRank_E_ge_two_of_tau2 hM hE.1 hpτ2
     let _ : IsCyclic (P : Subgroup E) := hPcyc
     have hrank_le : primeRank p.val E ≤ 1 :=
-      (section13_primeRank_le_groupRank_sylow (R := E) P).trans
+      (CFSG.section10_primeRank_le_groupRank_sylow_pre (G := E) P).trans
         (groupRank_le_one_of_isCyclic (P : Subgroup E))
     omega
   rcases hpτ with hpτ12 | hpτ3
@@ -361,7 +230,7 @@ public theorem CFSG.corollary_13_2_a
             rcases (by simpa [section12Tau2Primes] using hpτ2star') with
               ⟨_hp_notσ', hrank2⟩
             omega
-        exact lemma_13_1_b (G := G) hM hE hMstar.1 hpE hpMstar hpτ1star hcomm
+        exact CFSG.lemma_13_1_b_core (G := G) hM hE hMstar.1 hpE hpMstar hpτ1star hcomm
           hnotconj hpτ2star
       have hpσstar : p ∈ section10SigmaPrimes Mstar := by
         rcases hp_alt with hpσstar | hpτ2star
@@ -474,7 +343,7 @@ public theorem CFSG.corollary_13_2_c
         rcases (by simpa [section12Tau2Primes] using hpτ2star') with
           ⟨_hp_notσ', hrank2⟩
         omega
-    exact lemma_13_1_b (G := G) hM hE hMstar.1 hpE hpMstar hpτ1star hcomm
+    exact CFSG.lemma_13_1_b_core (G := G) hM hE hMstar.1 hpE hpMstar hpτ1star hcomm
       hnotconj hpτ2star
   have hpσstar : p ∈ section10SigmaPrimes Mstar := by
     rcases hp_alt with hpσstar | hpτ2star

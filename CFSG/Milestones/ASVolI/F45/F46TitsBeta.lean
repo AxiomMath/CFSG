@@ -102,10 +102,6 @@ section Conj
 
 variable {G : Type*} [Group G]
 
-theorem burnsideF46_relIndex_conjSub (g : G) (H K : Subgroup G) :
-    (conjSub g H).relIndex (conjSub g K) = H.relIndex K :=
-  Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj g).injective
-
 end Conj
 
 variable {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y]
@@ -244,7 +240,7 @@ theorem idx_point {u : c.Γ} (hu : CosetGeom.vtype u = false) {r : GPath c.graph
     rw [e2, hu]
     rfl
   rw [e1, e3, e2', ← conjSub_inf, ← conjSub_sup, conjSub_eq_bot_iff,
-    burnsideF46_relIndex_conjSub]
+    F6.GoldAmLab6.relIndex_conjSub_eq]
   exact ⟨h1, h2⟩
 
 theorem card_point {u : c.Γ} (hu : CosetGeom.vtype u = false) {r : GPath c.graph 8}

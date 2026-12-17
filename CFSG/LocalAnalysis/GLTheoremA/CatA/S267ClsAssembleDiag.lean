@@ -3,39 +3,13 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ModelGenAct
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ClsFix
 import CFSG.HardMathSupport.Solomon.LocalBalance.Components
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
 namespace CFSG.LocalAnalysis.GLTheoremA.S267.Cls
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremA CFSG.Yardstones.Md0ec50421ce4
-
-private theorem fix_of_comm_central' {H : Type*} [Group H] {I : Subgroup H}
-    (hperf : commutator ↥I = ⊤) (ψ : MulAut H) (hψ : ∀ j ∈ I, ψ j ∈ I)
-    (hc : ∀ j ∈ I, ∀ k ∈ I, (j * (ψ j)⁻¹) * k = k * (j * (ψ j)⁻¹)) : ∀ j ∈ I, ψ j = j := by
-  have hmem : ∀ j : ↥I, (j : H) * (ψ j)⁻¹ ∈ I := fun j =>
-    I.mul_mem j.2 (I.inv_mem (hψ j j.2))
-  have hcen : ∀ j : ↥I, (⟨_, hmem j⟩ : ↥I) ∈ Subgroup.center ↥I := fun j =>
-    Subgroup.mem_center_iff.mpr fun k => Subtype.ext (hc j j.2 k k.2).symm
-  let δ : ↥I →* ↥(Subgroup.center ↥I) :=
-    { toFun := fun j => ⟨⟨_, hmem j⟩, hcen j⟩
-      map_one' := by
-        apply Subtype.ext; apply Subtype.ext
-        simp
-      map_mul' := fun j k => by
-        apply Subtype.ext; apply Subtype.ext
-        have hk := hc k k.2 (ψ j)⁻¹ (I.inv_mem (hψ j j.2))
-        show (j : H) * k * (ψ (j * k))⁻¹ = (j : H) * (ψ j)⁻¹ * ((k : H) * (ψ k)⁻¹)
-        rw [map_mul, mul_inv_rev]
-        calc (j : H) * k * ((ψ k)⁻¹ * (ψ j)⁻¹) = j * ((k * (ψ k)⁻¹) * (ψ j)⁻¹) := by group
-          _ = j * ((ψ j)⁻¹ * (k * (ψ k)⁻¹)) := by rw [hk]
-          _ = j * (ψ j)⁻¹ * (k * (ψ k)⁻¹) := by group }
-  have hker : commutator ↥I ≤ δ.ker := Group.Abelianization.commutator_le_ker δ
-  rw [hperf] at hker
-  intro j hj
-  have h1 : δ ⟨j, hj⟩ = 1 := MonoidHom.mem_ker.mp (hker (Subgroup.mem_top _))
-  have h2 : (j : H) * (ψ j)⁻¹ = 1 := congrArg (fun y : ↥(Subgroup.center ↥I) => ((y : ↥I) : H)) h1
-  exact (mul_inv_eq_one.mp h2).symm
 
 variable {p : ℕ} {Ω : Type} [Group Ω] [Finite Ω] {S B : Subgroup Ω}
 
@@ -145,7 +119,7 @@ theorem concA_of_lift_diag (hp : p.Prime) [hSn : S.Normal] (hB : IsElemAbelian p
     have hmapI : ∀ j ∈ I, lift x j ∈ I := fun j hj => by
       rw [← hIB x]
       exact ⟨j, hj, rfl⟩
-    refine fix_of_comm_central' hIq.1 (lift x) hmapI fun j hj k hk => ?_
+    refine fix_of_comm_central hIq.1 (lift x) hmapI fun j hj k hk => ?_
     have hg : j * (lift x j)⁻¹ ∈ I := I.mul_mem hj (I.inv_mem (hmapI j hj))
     have hπg : π (j * (lift x j)⁻¹) ∈ GLAPPrimeCoreOf p (I.map π) := by
       rw [map_mul, map_inv, hαβ]

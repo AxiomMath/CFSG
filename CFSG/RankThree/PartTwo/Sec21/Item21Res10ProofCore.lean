@@ -2,6 +2,11 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.KS14HJSignalizer
 public import CFSG.RankThree.PartTwo.Sec14.Concl142HJTools
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -14,38 +19,10 @@ section Four
 
 variable {Y : Type*} [Group Y]
 
-theorem isElemAbelian_two_of_sq {W : Subgroup Y} (h : ∀ w ∈ W, w ^ 2 = 1) :
-    CFSG.Assembly.IsElemAbelian 2 W := by
-  refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, h⟩
-  have e1 : (x : Y) * x = 1 := by rw [← pow_two]; exact h x x.2
-  have e2 : (y : Y) * y = 1 := by rw [← pow_two]; exact h y y.2
-  have e3 : (x : Y) * y * ((x : Y) * y) = 1 := by
-    rw [← pow_two]
-    exact h _ (W.mul_mem x.2 y.2)
-  have i1 : (x : Y)⁻¹ = x := inv_eq_of_mul_eq_one_right e1
-  have i2 : (y : Y)⁻¹ = y := inv_eq_of_mul_eq_one_right e2
-  calc ((x * y : W) : Y) = (x : Y) * y := rfl
-    _ = ((x : Y) * y)⁻¹ := eq_inv_of_mul_eq_one_left e3
-    _ = (y : Y) * x := by rw [mul_inv_rev, i1, i2]
-
-theorem isKleinFour_of {W : Subgroup Y} (hW : CFSG.Assembly.IsElemAbelian 2 W)
-    (h4 : Nat.card W = 4) : IsKleinFour W where
-  card_four := h4
-  exponent_two := by
-    have : Finite W := Nat.finite_of_card_ne_zero (by rw [h4]; norm_num)
-    have hd : Monoid.exponent W ∣ 2 :=
-      Monoid.exponent_dvd_of_forall_pow_eq_one fun w => Subtype.ext (by simpa using hW.2 w w.2)
-    rcases (Nat.dvd_prime Nat.prime_two).mp hd with h1 | h2
-    · exfalso
-      rw [Monoid.exp_eq_one_iff] at h1
-      have := Finite.card_le_one_iff_subsingleton.mpr h1
-      omega
-    · exact h2
-
 theorem conj_eq_of_fix {W : Subgroup Y} (hW : CFSG.Assembly.IsElemAbelian 2 W)
     (h4 : Nat.card W = 4) {x : Y} (hxN : x ∈ normalizer (W : Set Y)) (hx3 : x ^ 3 = 1) {w : Y}
     (hwW : w ∈ W) (hw1 : w ≠ 1) (hxw : x * w * x⁻¹ = w) : ∀ u ∈ W, x * u * x⁻¹ = u := by
-  have hK := isKleinFour_of hW h4
+  have hK := Sec5.isKleinFour_of_isElemAbelian hW h4
   intro u huW
   by_cases hu1 : u = 1
   · rw [hu1, mul_one, mul_inv_cancel]
@@ -88,21 +65,17 @@ section PCore
 
 variable {Y : Type*} [Group Y]
 
-theorem le_pCore_of_normal {p : ℕ} {K : Subgroup Y} (hK : K.Normal) (hp : IsPGroup p K) :
-    K ≤ CFSG.pCore p Y :=
-  le_sSup ⟨hK, hp⟩
-
 theorem le_inSubgroup_pCore {p : ℕ} {R K : Subgroup Y} (hRK : R ≤ K) (hR : IsPGroup p R)
     (hKR : K ≤ normalizer (R : Set Y)) : R ≤ inSubgroup (CFSG.pCore p) K := by
   have hn : (R.subgroupOf K).Normal := (normal_subgroupOf_iff_le_normalizer hRK).mpr hKR
   intro r hr
-  exact ⟨⟨r, hRK hr⟩, le_pCore_of_normal hn hR.comap_subtype (mem_subgroupOf.mpr hr), rfl⟩
+  exact ⟨⟨r, hRK hr⟩, Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hn hR.comap_subtype (mem_subgroupOf.mpr hr), rfl⟩
 
 theorem inSubgroup_pCore_le_of_normalizer {p : ℕ} {H K : Subgroup Y} (hHK : H ≤ K)
     (hKN : K ≤ normalizer (H : Set Y)) :
     inSubgroup (CFSG.pCore p) H ≤ inSubgroup (CFSG.pCore p) K :=
   le_inSubgroup_pCore ((map_subtype_le _).trans hHK) (CFSG.pCore_isPGroup.map H.subtype)
-    (hKN.trans (CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_characteristic_map
+    (hKN.trans (normalizer_le_normalizer_characteristic_map
       _ _ inferInstance))
 
 end PCore
@@ -125,12 +98,6 @@ variable {X : Type} [Group X] [Finite X]
 @[expose] noncomputable def oTwoN (e : X) : Subgroup X :=
   inSubgroup (CFSG.pCore 2) (normalizer (zpowers e : Set X))
 
-omit [Finite X] in
-theorem centralizer_le_normalizer_zpowers (e : X) :
-    centralizer ({e} : Set X) ≤ normalizer (zpowers e : Set X) := by
-  rw [zpowers_eq_closure, ← centralizer_closure]
-  exact centralizer_le_normalizer _
-
 theorem j2_mem_center_of_dvd (h415 : Sec4.Item4_15) (hX : Nonempty (X ≃* NativeSporadic.J2))
     (P : Sylow 3 X) {B : Subgroup X} (hBP : B ≤ P) (hB9 : Nat.card B = 9) {d : X} (hdB : d ∈ B)
     (h27 : 27 ∣ Nat.card (centralizer ({d} : Set X))) :
@@ -139,9 +106,9 @@ theorem j2_mem_center_of_dvd (h415 : Sec4.Item4_15) (hX : Nonempty (X ≃* Nativ
   obtain ⟨-, -, -, h4, -⟩ := h415 X hX P _ rfl _ rfl
   obtain ⟨-, ⟨e⟩, -⟩ := h4 B ⟨hBP, hB9⟩ d hdB hdZ
   have h72 : Nat.card (normalizer (zpowers d : Set X)) = 72 := by
-    rw [Nat.card_congr e.toEquiv, Nat.card_prod, Sec14.natCard_perm_fin_three,
-      Sec14.natCard_alternatingGroup_fin_four]
-  have h := h27.trans (h72 ▸ card_dvd_of_le (centralizer_le_normalizer_zpowers d))
+    rw [Nat.card_congr e.toEquiv, Nat.card_prod, card_perm_three,
+      card_alternatingGroup_four]
+  have h := h27.trans (h72 ▸ card_dvd_of_le (ggCentralizer_le_normalizer_zpowers d))
   norm_num at h
 
 theorem j2_mem_zpowers_of_mem_center (h415 : Sec4.Item4_15)
@@ -183,7 +150,7 @@ theorem j2_oTwoN (h415 : Sec4.Item4_15) (hX : Nonempty (X ≃* NativeSporadic.J2
     exact congrArg Subtype.val h
   have hBC : B ≤ centralizer ({e} : Set X) := fun x hx =>
     mem_centralizer_singleton_iff.mpr (hBcomm x hx e heB)
-  have hCN := centralizer_le_normalizer_zpowers e
+  have hCN := ggCentralizer_le_normalizer_zpowers e
   have hBN : B ≤ N := hBC.trans hCN
   have heN : e ∈ N := le_normalizer (mem_zpowers e)
   set B' := B.subgroupOf N with hB'
@@ -212,7 +179,7 @@ theorem j2_oTwoN (h415 : Sec4.Item4_15) (hX : Nonempty (X ≃* NativeSporadic.J2
     · refine Sec14.perm_three_prod_alternating_four_le (hnot3 _ CFSG.pCore_isPGroup) hT9 ?_
       rw [normalizer_eq_top_iff.mpr inferInstance]
       exact le_top
-    · exact le_pCore_of_normal inferInstance hV2
+    · exact Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup inferInstance hV2
   have hW' : (CFSG.pCore 2 N).map φ.toMonoidHom = V := (CFSG.pCore_map_iso 2 φ).trans hpc
   have hmemV : ∀ w₀ : N, w₀ ∈ CFSG.pCore 2 N → φ w₀ ∈ V := fun w₀ hw₀ =>
     hW' ▸ mem_map_of_mem _ hw₀
@@ -281,7 +248,7 @@ theorem j2_oTwoN (h415 : Sec4.Item4_15) (hX : Nonempty (X ≃* NativeSporadic.J2
     exact congrArg Subtype.val hwe
   ·
     refine fun b hb =>
-      CFSG.RankThreeCoreUniqueness.Helpers.normalizer_le_normalizer_characteristic_map
+      normalizer_le_normalizer_characteristic_map
         N (CFSG.pCore 2 N) inferInstance (le_normalizer (hBN hb))
   ·
     intro hBW
@@ -293,7 +260,7 @@ theorem j2_oTwoN (h415 : Sec4.Item4_15) (hX : Nonempty (X ≃* NativeSporadic.J2
       have h6 : Nat.card (MonoidHom.snd (Equiv.Perm (Fin 3)) (alternatingGroup (Fin 4))).ker =
           6 := by
         rw [MonoidHom.ker_snd, Nat.card_congr (prodEquiv _ _).toEquiv, Nat.card_prod,
-          card_top, card_bot, mul_one, Sec14.natCard_perm_fin_three]
+          card_top, card_bot, mul_one, card_perm_three]
       have h9 : 9 ∣ 6 := hT9 ▸ h6 ▸ card_dvd_of_le hle
       norm_num at h9
     obtain ⟨b₀, hb₀, rfl⟩ := htT
@@ -324,7 +291,7 @@ theorem j2_oTwoN (h415 : Sec4.Item4_15) (hX : Nonempty (X ≃* NativeSporadic.J2
     have hUN : U ≤ N := hUe.trans hCN
     have hU' : ¬ 3 ∣ Nat.card ((U.subgroupOf N).map φ.toMonoidHom) :=
       hnot3 _ (hU2.comap_subtype.map _)
-    have hTU := (map_mono (Sec14.subgroupOf_le_normalizer_subgroupOf' (N := N) hBU)).trans
+    have hTU := (map_mono (le_normalizer_subgroupOf (H := N) hBU)).trans
       (le_normalizer_map φ.toMonoidHom)
     have hle := Sec14.perm_three_prod_alternating_four_le hU' hT9 hTU
     intro u hu
@@ -347,7 +314,7 @@ theorem j2_exists_four (h415 : Sec4.Item4_15) (hX : Nonempty (X ≃* NativeSpora
   have heZ : e ∉ (P : Subgroup X) ⊓ centralizer ((P : Subgroup X) : Set X) := fun h =>
     hed (j2_mem_zpowers_of_mem_center h415 hX P hdZ hd1 h)
   obtain ⟨hsq, h4, hWe, hBW, hnB, -, -⟩ := j2_oTwoN h415 hX P hBP hB9 heB heZ
-  have hab := isElemAbelian_two_of_sq hsq
+  have hab := EvenSporadicStandard.HNRecog.Section3.gzNo_isElemAbelian hsq
   refine ⟨hab, h4, hWe, hBW, fun w hw hdw => ?_⟩
   by_contra hw1
   obtain ⟨⟨hHeis, -⟩, -⟩ := h415 X hX P _ rfl _ rfl
@@ -408,7 +375,7 @@ theorem j2_pCore_centralizer_le (h415 : Sec4.Item4_15) (hX : Nonempty (X ≃* Na
   calc inSubgroup (CFSG.pCore 2) (centralizer (U : Set X))
       ≤ inSubgroup (CFSG.pCore 2) (normalizer (U : Set X)) :=
         inSubgroup_pCore_le_of_normalizer (centralizer_le_normalizer _)
-          (KFacts.KS14.normalizer_le_normalizer_centralizer U)
+          (normalizer_le_normalizer_CE U)
     _ = U := by rw [hUW]; exact hO2
 
 end J2

@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6SqBasic
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddExc
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Fi.Prelim
 public import CFSG.Walter.Ree.Model.Fusion
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -75,8 +78,8 @@ theorem a6comp_odd_twistedG2 (_hO : LieOrderFormulasInput) {J : Type} [Group J] 
   have hCmap : (Γ ⊓ Subgroup.centralizer {(t₀ : ModGL ReeTag.G2.tag K)}).map
       (MulAut.conj g).toMonoidHom = C := by
     rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective,
-      LieType.Chevalley.map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hgΓ),
-      LocalAnalysis.ComponentInitial.map_centralizer_singleton, MulAut.conj_apply, hgt]
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hgΓ),
+      map_centralizer_singleton_apply, MulAut.conj_apply, hgt]
     rfl
   have hfixmap : (fixedSubgroup (MulAut.conj t₀)).map Γ.subtype =
       Γ ⊓ Subgroup.centralizer {(t₀ : ModGL ReeTag.G2.tag K)} := by
@@ -157,7 +160,7 @@ theorem a6comp_odd_twistedG2 (_hO : LieOrderFormulasInput) {J : Type} [Group J] 
   have hLM : LieModel (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K) .PSL 2 3 (2 * a' + 1) :=
     Or.inl ⟨by decide, hstated⟩
   have h360 : Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) K) = 360 := by
-    rw [← Nat.card_congr (eL.trans e.symm).toEquiv, Nat.card_congr eD.toEquiv, a6sq_card]
+    rw [← Nat.card_congr (eL.trans e.symm).toEquiv, Nat.card_congr eD.toEquiv, CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
   obtain ⟨-, -, -, hf2⟩ := lieModel_of_card_360 hadm' (by norm_num) hLM h360
   omega
 

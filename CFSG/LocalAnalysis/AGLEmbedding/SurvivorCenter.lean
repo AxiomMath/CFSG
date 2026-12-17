@@ -62,29 +62,6 @@ namespace CFSG.AGLEmbedding
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.PreuniquenessRankFour.Helpers
 open CFSG.RankThreeCoreUniqueness.Helpers
 
-theorem le_of_map_le_of_isPGroup {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {H R A U : Subgroup G} (hRH : R ≤ H) (hR : IsPGroup p R) (hAR : A ≤ R) (hUR : U ≤ R)
-    (hle : (A.subgroupOf H).map (QuotientGroup.mk' (primeComplementCore (G := H) p)) ≤
-      (U.subgroupOf H).map (QuotientGroup.mk' (primeComplementCore (G := H) p))) : A ≤ U := by
-  have hp : p.Prime := Fact.out
-  intro a ha
-  obtain ⟨u, hu, hua⟩ := hle (Subgroup.mem_map_of_mem _
-    (show (⟨a, hRH (hAR ha)⟩ : H) ∈ A.subgroupOf H from ha))
-  have hN : ((u⁻¹ * ⟨a, hRH (hAR ha)⟩ : H) : G) ∈ GLBPrimeCore p H := by
-    rw [mem_glbPrimeCore_iff_mk_eq_one, map_mul, map_inv, hua, inv_mul_cancel]
-  have hRm : ((u⁻¹ * ⟨a, hRH (hAR ha)⟩ : H) : G) ∈ R :=
-    R.mul_mem (R.inv_mem (hUR (Subgroup.mem_subgroupOf.mp hu))) (hAR ha)
-  have hbot := inf_eq_bot_of_isPGroup hp hR (glbPrimeCore_coprime p H)
-  have h1 : ((u⁻¹ * ⟨a, hRH (hAR ha)⟩ : H) : G) = 1 := by
-    have hmem : ((u⁻¹ * ⟨a, hRH (hAR ha)⟩ : H) : G) ∈ R ⊓ GLBPrimeCore p H := ⟨hRm, hN⟩
-    rwa [hbot, Subgroup.mem_bot] at hmem
-  have h2 : a = (u : G) := by
-    have : (u : G)⁻¹ * a = 1 := by simpa using h1
-    rw [inv_mul_eq_one] at this
-    exact this.symm
-  rw [h2]
-  exact Subgroup.mem_subgroupOf.mp hu
-
 theorem stmtSp48Surv_of (hK : KFactSp48Local) : StmtSp48Surv := by
   intro G _ _ _ d hd T _ _ eT P M H R U h
   obtain ⟨K, hKn, ⟨eK⟩, hC, hUK⟩ := h.socle

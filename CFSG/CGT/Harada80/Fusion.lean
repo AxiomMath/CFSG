@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Harada80.Nonsingular
 public import CFSG.CGT.Harada80.SingularCent
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -33,7 +34,7 @@ private theorem quadQ_vec_eq_one_of_conj_mem_of_mem_blockW (hE : EvenCase J m) {
     {a : ↥(blockU J)} {w' : G} (hw' : w' ∈ blockW J) {g : G}
     (hg : g⁻¹ * z * g = (a : G) * w') (hgM : g ∉ M) :
     quadQ m (S.vec a) = 1 := by
-  rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one (quadQ m (S.vec a)) with h0 | h1
+  rcases zmod2_cases (quadQ m (S.vec a)) with h0 | h1
   · by_cases ha1 : a = 1
     · exfalso
       have hCz : z ∈ Subgroup.centralizer (J : Set G) :=
@@ -57,7 +58,7 @@ private theorem quadQ_vec_eq_one_of_conj_mem_of_singular (hE : EvenCase J m)
     (hg : g⁻¹ * ((u : G) * w) * g = (a : G) * w') (hgM : g ∉ M) :
     quadQ m (S.vec a) = 1 := by
   have hZ : blockZ J = ⊥ := S.blockZ_eq_bot hE.toBlockCase.h1
-  rcases CFSG.RankThree.Literature.FSmith.zmod2_eq_zero_or_eq_one (quadQ m (S.vec a)) with h0 | h1
+  rcases zmod2_cases (quadQ m (S.vec a)) with h0 | h1
   · by_cases ha1 : a = 1
     · exfalso
       have hw'1 : w' ≠ 1 := by

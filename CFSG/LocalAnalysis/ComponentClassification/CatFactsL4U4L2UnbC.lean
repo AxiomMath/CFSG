@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4L2UnbB
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB51
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bAction
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Steps
+import CFSG.Adapters.StatedPSLTwo
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -21,8 +23,8 @@ theorem not_le_pPrimeCore {J : Subgroup G} (hK : IsL2Type 5 (J ⧸ pPrimeCore 2 
   intro hJ
   have hsimp : IsSimpleGroup (↥J ⧸ pPrimeCore 2 ↥J) := by
     rcases hK with h | h
-    · exact isSimpleGroup_of_lieModel_psl_two h
-    · exact isSimpleGroup_of_lieModel_psl_two h
+    · exact Blueprint.LieModel.isSimpleGroup_psl_two h
+    · exact Blueprint.LieModel.isSimpleGroup_psl_two h
   have htop : pPrimeCore 2 ↥J = ⊤ := by
     rw [eq_top_iff]
     intro j _
@@ -58,7 +60,7 @@ theorem l2UnbalancingSylow_body :
   set D := (pPrimeCore 2 (centralizer ({x} : Set G))).map (centralizer ({x} : Set G)).subtype ⊓
     centralizer ({a} : Set G) with hD
   have hDN : D ≤ normalizer (J : Set G) := by
-    have h := le_normalizer_commutator D J
+    have h := Subgroup.normalizer_commutator_ge_left D J
     rw [commutator_comm, hJD] at h
     exact h
   set xb := GSThmB.oddBarConj J ⟨x, hxN⟩ with hxb

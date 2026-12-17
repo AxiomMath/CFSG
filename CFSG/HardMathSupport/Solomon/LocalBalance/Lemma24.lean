@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.FStarTools
 public import CFSG.HardMathSupport.Solomon.LocalBalance.ScpQuot
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.HardMathSupport.Solomon.LocalBalance.PartIInputs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.HardMathSupport.Solomon.LocalBalance.PartIInputs2
 
 public section
 
@@ -24,7 +26,7 @@ theorem le_normalizer_gLADelta [Finite G] {p : ℕ} {B D : Subgroup G} (hB : IsE
       rw [Subgroup.mem_centralizer_iff]
       intro y hy
       rw [Set.mem_singleton_iff.1 hy]
-      exact elemAbelian_comm hB (hDB hd) he
+      exact StandardType.a8nr_comm_of_mem hB (hDB hd) he
     exact mem_gLAPPrimeCoreOf_conj (hw d hd hd1) hec
   exact fun e he => Subgroup.mem_normalizer_fintype fun n hn => hconj e he n hn
 
@@ -37,9 +39,6 @@ theorem delta2At_le_gLADelta [Finite G] {p : ℕ} {B D : Subgroup G} (hB : IsEle
   have h2 := (GLADelta p D).mul_mem hw.1 h1
   rw [commutatorElement_def]
   simpa [mul_assoc] using h2
-
-theorem isElemAbelian_map {p : ℕ} {H : Type*} [Group H] {A : Subgroup G} (hA : IsElemAbelian p A)
-    (f : G →* H) : IsElemAbelian p (A.map f) := CFSG.SectionRank.isElemAbelian_map hA _
 
 theorem isPGroup_autBar {p : ℕ} {B : Subgroup G} (hB : IsElemAbelian p B) (L : Subgroup G) :
     IsPGroup p (autBar p B L) := by
@@ -57,31 +56,6 @@ theorem isPGroup_autBar {p : ℕ} {B : Subgroup G} (hB : IsElemAbelian p B) (L :
     exact hB.2 _ hy'
   rw [this, map_one]
 
-theorem two_pow_mod_nine {n : ℕ} (h2 : n % 2 = 1) (h3 : n % 3 ≠ 0) :
-    2 ^ n % 9 = 2 ∨ 2 ^ n % 9 = 5 := by
-  have h6 : n % 6 = 1 ∨ n % 6 = 5 := by omega
-  have key : ∀ k : ℕ, 2 ^ (6 * k + 1) % 9 = 2 ∧ 2 ^ (6 * k + 5) % 9 = 5 := by
-    intro k
-    induction k with
-    | zero => norm_num
-    | succ k ih =>
-      constructor
-      · have : 2 ^ (6 * (k + 1) + 1) = 64 * 2 ^ (6 * k + 1) := by ring
-        omega
-      · have : 2 ^ (6 * (k + 1) + 5) = 64 * 2 ^ (6 * k + 5) := by ring
-        omega
-  obtain ⟨k, hk⟩ : ∃ k, n = 6 * k + 1 ∨ n = 6 * k + 5 :=
-    ⟨n / 6, by omega⟩
-  rcases hk with rfl | rfl
-  · exact Or.inl (key k).1
-  · exact Or.inr (key k).2
-
-theorem IsSUThreeTwoPow.isSUThreeExc {X : Type*} [Group X] (h : IsSUThreeTwoPow X) :
-    IsSUThreeExc X := by
-  obtain ⟨K, _, _, n, h2, -, h3, hK, ⟨e⟩⟩ := h
-  refine ⟨K, inferInstance, inferInstance, 2 ^ n, hK, ?_, ⟨e⟩⟩
-  exact two_pow_mod_nine h2 h3
-
 theorem isElemAbelian_subgroupOf {p : ℕ} {B C : Subgroup G} (hB : IsElemAbelian p B) :
     IsElemAbelian p (B.subgroupOf C) := CFSG.Open.IsElemAbelian.subgroupOf hB C
 
@@ -92,7 +66,7 @@ theorem lemma24_of_inputs (h23 : Lemma23) (h1910 : Input19_10) (h193 : Input19_3
   have hp : p.Prime := hS.prime
   have hBel : IsElemAbelian p B := hB.1.1
   set C : Subgroup G := Subgroup.centralizer ({b} : Set G) with hC
-  have hBC : B ≤ C := le_centralizer_of_mem hBel hb
+  have hBC : B ≤ C := LocalAnalysis.GLTheoremA.isElemAbelian_le_centralizer hBel hb
   have hCne : C ≠ ⊤ := centralizer_ne_top_of_simple hS.nonabelian hb1
   have hrk : GLATwoLocalRank p ↥C ≤ CFSG.Open.pRank p B :=
     (glaTwoLocalRank_subgroup_le hp C).trans (hS.rank_eq.le.trans (hS.le_pRank' hB))
@@ -147,7 +121,7 @@ theorem lemma24_of_inputs (h23 : Lemma23) (h1910 : Input19_10) (h193 : Input19_3
       have h := hZ.1.2 w hw
       exact congrArg Subtype.val h
     have hBbar : IsElemAbelian 3 (barImageAt 3 b B) :=
-      isElemAbelian_map (isElemAbelian_subgroupOf hBel) _
+      SectionRank.isElemAbelian_map (isElemAbelian_subgroupOf hBel) _
     have hcomm : ∀ a ∈ barImageAt 3 b B, a * (w : CBar 3 b) = (w : CBar 3 b) * a := fun a ha =>
       (Subgroup.mem_centralizer_iff.1 hz2 a ha)
     have hE := isElemAbelian_sup_zpowers hBbar hz3 hcomm

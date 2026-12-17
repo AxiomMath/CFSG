@@ -7,6 +7,7 @@ import CFSG.LieType.ChevTwo.OrthogonalAutLarge
 import CFSG.LocalAnalysis.StandardType.GGFrameRoutePortP9OrthAmbient
 import CFSG.LocalAnalysis.StandardType.GGOrthFramePairs
 public import CFSG.LocalAnalysis.StandardType.GGTBJOmTauOm
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -17,84 +18,10 @@ open CFSG.RankThree.Classical2 (orthDerived)
 open CFSG.StandardType.NbrOrth
 open Multiplicative
 
-private theorem p9uOA_pow_prime {p : ℕ} (a : Multiplicative (ZMod p)) : a ^ p = 1 := by
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one, nsmul_eq_mul, ZMod.natCast_self, zero_mul]
-
 private theorem p9uOA_mem_range {p : ℕ} {G : Type} [Group G] {Bs L : Subgroup G}
     (Φ : OrthTorus.OrthFrameCore p Bs L) (y : ↥(orthDerived Φ.Q)) : Φ.ψ y ∈ L := by
   have h : Φ.ψ y ∈ Φ.ψ.range := ⟨y, rfl⟩
   rwa [Φ.hrange] at h
-
-private theorem p9uOA_mem_range_tauΩ_iff {p : ℕ} {G : Type} [Group G] {Bs L : Subgroup G}
-    (Φ : OrthTorus.OrthFrameCore p Bs L) (y : ↥(orthDerived Φ.Q)) :
-    y ∈ (Φ.Δ.τΩ Φ.hA).range ↔ (y : Φ.V ≃ₗ[Φ.F] Φ.V) ∈ Φ.A := by
-  constructor
-  · rintro ⟨f, rfl⟩
-    have h : Φ.Δ.τ f ∈ Φ.Δ.τ.range := ⟨f, rfl⟩
-    rw [Φ.Δ.τ_range] at h
-    simpa using h
-  · intro hy
-    rw [← Φ.Δ.τ_range] at hy
-    obtain ⟨f, hf⟩ := hy
-    exact ⟨f, Subtype.ext (by simpa using hf)⟩
-
-private theorem p9uOA_range_beta {p : ℕ} {G : Type} [Group G] {Bs L : Subgroup G}
-    (Φ : OrthTorus.OrthFrameCore p Bs L) : Φ.β.range = (Φ.Δ.τΩ Φ.hA).range := by
-  ext y
-  rw [MonoidHom.mem_range]
-  constructor
-  · rintro ⟨b, rfl⟩
-    exact (p9uOA_mem_range_tauΩ_iff Φ (Φ.β b)).mpr (Φ.hβA b)
-  · intro hy
-    rw [p9uOA_mem_range_tauΩ_iff Φ y] at hy
-    obtain ⟨b, hb⟩ := Φ.hβsurj (y : Φ.V ≃ₗ[Φ.F] Φ.V) hy
-    exact ⟨b, Subtype.ext hb⟩
-
-private theorem p9uOA_center_eq_bot {p : ℕ} {G : Type} [Group G] {Bs L : Subgroup G}
-    (Φ : OrthTorus.OrthFrameCore p Bs L) (hZ : Subgroup.center ↥L = ⊥)
-    {z : ↥(orthDerived Φ.Q)} (hz : ∀ y, z * y = y * z) : z = 1 := by
-  have hc : (⟨Φ.ψ z, p9uOA_mem_range Φ z⟩ : ↥L) ∈ Subgroup.center ↥L := by
-    rw [Subgroup.mem_center_iff]
-    intro l
-    have hg' : (l : G) ∈ Φ.ψ.range := by rw [Φ.hrange]; exact l.2
-    obtain ⟨y, hy⟩ := hg'
-    apply Subtype.ext
-    show (l : G) * Φ.ψ z = Φ.ψ z * (l : G)
-    rw [← hy, ← map_mul, ← map_mul, hz y]
-  rw [hZ, Subgroup.mem_bot] at hc
-  have h1 : Φ.ψ z = 1 := congrArg Subtype.val hc
-  exact Φ.hinj (by rw [h1, map_one])
-
-private theorem p9uOA_beta_conj {p : ℕ} {G : Type} [Group G] {Bs L : Subgroup G}
-    (Φ : OrthTorus.OrthFrameCore p Bs L)
-    (hZ : ∀ z : ↥(orthDerived Φ.Q), (∀ y, z * y = y * z) → z = 1)
-    {w : ↥(orthDerived Φ.Q)} {b b' : ↥Bs}
-    (h : Φ.ψ w * (b : G) * (Φ.ψ w)⁻¹ = (b' : G)) : w * Φ.β b * w⁻¹ = Φ.β b' := by
-  have hc : ∀ y, ((Φ.β b')⁻¹ * (w * Φ.β b * w⁻¹)) * y =
-      y * ((Φ.β b')⁻¹ * (w * Φ.β b * w⁻¹)) := by
-    intro y
-    have h1 : Φ.ψ (w * Φ.β b * w⁻¹ * y * (w * Φ.β b * w⁻¹)⁻¹) =
-        Φ.ψ (Φ.β b' * y * (Φ.β b')⁻¹) := by
-      calc Φ.ψ (w * Φ.β b * w⁻¹ * y * (w * Φ.β b * w⁻¹)⁻¹)
-          = Φ.ψ w * Φ.ψ (Φ.β b * (w⁻¹ * y * w) * (Φ.β b)⁻¹) * (Φ.ψ w)⁻¹ := by
-            simp only [map_mul, map_inv]
-            group
-        _ = Φ.ψ w * ((b : G) * Φ.ψ (w⁻¹ * y * w) * (b : G)⁻¹) * (Φ.ψ w)⁻¹ := by
-            rw [Φ.hcompat]
-        _ = (Φ.ψ w * (b : G) * (Φ.ψ w)⁻¹) * Φ.ψ y *
-              (Φ.ψ w * (b : G) * (Φ.ψ w)⁻¹)⁻¹ := by
-            simp only [map_mul, map_inv]
-            group
-        _ = (b' : G) * Φ.ψ y * (b' : G)⁻¹ := by rw [h]
-        _ = Φ.ψ (Φ.β b' * y * (Φ.β b')⁻¹) := (Φ.hcompat b' y).symm
-    have h2 := Φ.hinj h1
-    calc ((Φ.β b')⁻¹ * (w * Φ.β b * w⁻¹)) * y
-        = (Φ.β b')⁻¹ * (w * Φ.β b * w⁻¹ * y * (w * Φ.β b * w⁻¹)⁻¹) *
-            (w * Φ.β b * w⁻¹) := by group
-      _ = (Φ.β b')⁻¹ * (Φ.β b' * y * (Φ.β b')⁻¹) * (w * Φ.β b * w⁻¹) := by rw [h2]
-      _ = y * ((Φ.β b')⁻¹ * (w * Φ.β b * w⁻¹)) := by group
-  exact (inv_mul_eq_one.mp (hZ _ hc)).symm
 
 private theorem p9uOA_inf_le_hyperplane {G : Type} [Group G] {Bs L : Subgroup G}
     {r : MulAut ↥Bs} (hr : r ∈ ggAutomizer L Bs) :
@@ -139,7 +66,7 @@ private theorem p9uOA_beta_eq_one_iff {p : ℕ} {G : Type} [Group G] [Finite G] 
         exact hc
       calc Φ.β b * y = (Φ.β b * y * (Φ.β b)⁻¹) * Φ.β b := by group
         _ = y * Φ.β b := by rw [h2]
-    exact p9uOA_center_eq_bot Φ hZ hcent
+    exact OrthTorus.OrthFrameCore.eq_one_of_center_eq_bot Φ hZ hcent
 
 private theorem p9uOA_single_mem {p : ℕ} {G : Type} [Group G] [Finite G] {Bs L : Subgroup G}
     (Φ : OrthTorus.OrthFrameCore p Bs L) (hZ : Subgroup.center ↥L = ⊥)
@@ -157,7 +84,7 @@ private theorem p9uOA_single_mem {p : ℕ} {G : Type} [Group G] [Finite G] {Bs L
     have hmul : ((p + 1) / 2) * 2 = p + 1 := by
       obtain ⟨k, hk⟩ : Odd p := hp.eq_two_or_odd'.resolve_left hp2
       omega
-    rw [hmul, pow_succ, p9uOA_pow_prime a, one_mul]
+    rw [hmul, pow_succ, ggTor_pow_m a, one_mul]
   have hfj : f j = 1 := by
     rw [hfdef, Pi.mulSingle_eq_of_ne hji]
   have hfA : Φ.Δ.τ f ∈ Φ.A := le_of_eq Φ.Δ.τ_range ⟨f, rfl⟩
@@ -172,7 +99,7 @@ private theorem p9uOA_single_mem {p : ℕ} {G : Type} [Group G] [Finite G] {Bs L
     simpa using hw f'
   set c : ↥Bs := ggConjAut Bs hwN b with hcdef
   have hβc : Φ.β c = w * Φ.β b * w⁻¹ :=
-    (p9uOA_beta_conj Φ (fun z hz => p9uOA_center_eq_bot Φ hZ hz)
+    (OrthTorus.OrthFrameCore.beta_conj Φ (fun z hz => OrthTorus.OrthFrameCore.eq_one_of_center_eq_bot Φ hZ hz)
       (ggConjAut_apply Bs hwN b).symm).symm
   have hwL : Φ.ψ w ∈ L := p9uOA_mem_range Φ w
   have hbwb : (b : G) * Φ.ψ w * (b : G)⁻¹ ∈ L :=
@@ -203,7 +130,7 @@ theorem qtwoDL1_baseO_odd (_ha₀ : GGLNoncyclicInput) {G : Type}
         Subgroup.centralizer (L : Set G))) := by
   obtain ⟨hpp, hp2⟩ := ggRouteCfg_prime hcfg
   have hBN : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hcfg.1.2.2.1.1
+    ggInnerDiagOn_le_normalizer hcfg.1.2.2.1.1
   have hKsA : Bs ⊓ Subgroup.centralizer (L : Set G) ≤
       (ggHyperplane Bs r₀ ⊓ ggHyperplane Bs r₀') :=
     le_inf (p9uOA_inf_le_hyperplane hr₀) (p9uOA_inf_le_hyperplane hr₀')
@@ -242,7 +169,7 @@ theorem qtwoDL1_baseO_odd (_ha₀ : GGLNoncyclicInput) {G : Type}
   intro b hb
   let B : ↥Bs := ⟨b, hb⟩
   have hbβ : Φ.β B ∈ (Φ.Δ.τΩ Φ.hA).range := by
-    rw [← p9uOA_range_beta Φ]
+    rw [← OrthTorus.OrthFrameCore.range_beta Φ]
     exact ⟨B, rfl⟩
   obtain ⟨k, hk, hβk⟩ := Subgroup.mem_map.mp (hT hbβ)
   have hkL : (k : G) ∈ L := hk.2

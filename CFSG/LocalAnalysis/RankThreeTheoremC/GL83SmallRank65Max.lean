@@ -17,6 +17,8 @@ public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 public import CFSG.RankThree.GroupTheory.SteinbergCEQuaternionDihedral
 public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartOne.Assembly
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.Signalizer
 
 public section
 
@@ -35,17 +37,6 @@ private theorem max65_plane_isPGroup {P : Sylow 3 G} {M : Subgroup G} {x z : G}
     (h : Setup65 G P M x z) : IsPGroup 3 (zpowers x ⊔ zpowers z : Subgroup G) :=
   IsPGroup.of_card (n := 2)
     (SmallRankPlane.of_situation h.setting h.situation h.point h.central).card_eq
-
-private theorem max65_core_not_dvd (M : Subgroup G) : ¬ 3 ∣ Nat.card (rankThreePrimeCore 3 M) :=
-  (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp (CFSG.AGLEmbedding.glbPrimeCore_coprime 3 M)
-
-private theorem max65_le_normalizer_core (M : Subgroup G) :
-    M ≤ normalizer (rankThreePrimeCore 3 M : Set G) :=
-  CFSG.AGLEmbedding.le_normalizer_glbPrimeCore 3 M
-
-omit [Finite G] in
-private theorem max65_core_le (M : Subgroup G) : rankThreePrimeCore 3 M ≤ M :=
-  CFSG.AGLEmbedding.glbPrimeCore_le 3 M
 
 theorem le_primeCore_of_normalizes {P : Sylow 3 G} {M : Subgroup G} {x z : G}
     (h : Setup65 G P M x z) {F : Subgroup G} (hFM : F ≤ M) (hF3 : ¬ 3 ∣ Nat.card F)
@@ -83,46 +74,6 @@ theorem exists_invariant_sylow_ge {P : Sylow 3 G} {M : Subgroup G} {x z : G}
   exact T.not_dvd_index
 
 
-omit [Finite G] in
-private theorem max65_fusionIsSylowIn_of_index {f : ℕ} (hf : f.Prime) {D S : Subgroup G}
-    (hSD : S ≤ D) (hS : IsPGroup f S) (hidx : ¬ f ∣ (S.subgroupOf D).index) :
-    fusionIsSylowIn f S D := by
-  have : Fact f.Prime := ⟨hf⟩
-  have h : fusionIsSylowIn f ((S.subgroupOf D).map D.subtype) D :=
-    CFSG.Goldschmidt.G310.fusionIsSylowIn_map (hS.comap_subtype.toSylow hidx : Sylow f D)
-  rwa [Subgroup.map_subgroupOf_eq_of_le hSD] at h
-
-omit [Finite G] in
-private theorem max65_fusionIsSylowIn_map_conj {f : ℕ} {D S : Subgroup G}
-    (hS : fusionIsSylowIn f S D) {g : G} (hg : g ∈ normalizer (D : Set G)) :
-    fusionIsSylowIn f (S.map (MulAut.conj g).toMonoidHom) D := by
-  obtain ⟨hSD, hSp, hmax⟩ := hS
-  have hg' : g⁻¹ ∈ normalizer (D : Set G) := inv_mem hg
-  refine ⟨?_, hSp.map _, ?_⟩
-  · rintro _ ⟨y, hy, rfl⟩
-    exact (mem_normalizer_iff.mp hg y).mp (hSD hy)
-  · intro Q hQD hQp hSQ
-    have h1 : Q.map (MulAut.conj g⁻¹).toMonoidHom = S := by
-      refine hmax _ ?_ (hQp.map _) ?_
-      · rintro _ ⟨y, hy, rfl⟩
-        exact (mem_normalizer_iff.mp hg' y).mp (hQD hy)
-      · intro x hx
-        refine ⟨g * x * g⁻¹, hSQ ⟨x, hx, rfl⟩, ?_⟩
-        simp [mul_assoc]
-    rw [← h1, map_map]
-    have : ((MulAut.conj g).toMonoidHom.comp (MulAut.conj g⁻¹).toMonoidHom) = MonoidHom.id G := by
-      ext x; simp [mul_assoc]
-    rw [this, map_id]
-
-private theorem max65_exists_conj_sylow {M : Subgroup G} {f : ℕ} (hf : f.Prime) {S S' : Subgroup G}
-    (hS : fusionIsSylowIn f S (rankThreePrimeCore 3 M))
-    (hS' : fusionIsSylowIn f S' (rankThreePrimeCore 3 M)) :
-    ∃ c ∈ rankThreePrimeCore 3 M, S' = S.map (MulAut.conj c).toMonoidHom := by
-  have h3 : IsPGroup 3 ↥(⊥ : Subgroup G) := IsPGroup.of_bot
-  obtain ⟨c, hc, hEq⟩ := CFSG.Goldschmidt.G310.exists_conj_of_invariant_sylows Nat.prime_three
-    hf h3 (max65_core_not_dvd M) (by simp) hS hS' (by simp) (by simp)
-  exact ⟨c, (mem_inf.mp hc).1, hEq⟩
-
 set_option linter.unusedVariables false in
 theorem exists_mul_mem_normalizer {P : Sylow 3 G} {M : Subgroup G} {x z : G}
     (h : Setup65 G P M x z) {f : ℕ} (hf : f.Prime) {Fs : Subgroup G}
@@ -133,7 +84,7 @@ theorem exists_mul_mem_normalizer {P : Sylow 3 G} {M : Subgroup G} {x z : G}
   have hS := max65_fusionIsSylowIn_of_index hf hFsD hFs hsyl
   have hS' := max65_fusionIsSylowIn_map_conj hS (max65_le_normalizer_core M hm)
   obtain ⟨c, hc, hcFs⟩ := max65_exists_conj_sylow hf hS' hS
-  refine ⟨c⁻¹, inv_mem hc, c * m, mem_inf.mpr ⟨mul_mem (max65_core_le M hc) hm, ?_⟩, by group⟩
+  refine ⟨c⁻¹, inv_mem hc, c * m, mem_inf.mpr ⟨mul_mem (p34_rankThreePrimeCore_le M hc) hm, ?_⟩, by group⟩
   rw [mem_normalizer_iff_map_conj_eq]
   have hcomp : (MulAut.conj c).toMonoidHom.comp (MulAut.conj m).toMonoidHom =
       (MulAut.conj (c * m)).toMonoidHom := by
@@ -151,12 +102,6 @@ omit [Finite G] in
 private theorem max65_card_eq_eighty_one {P : Subgroup G} (e : P ≃* W₃) : Nat.card P = 81 := by
   rw [Nat.card_congr e.toEquiv, RegularWreathProduct.card]
   simp
-
-private theorem max65_card_le_sylow {H : Type} [Group H] [Finite H] {Q : Subgroup H}
-    (hQ : IsPGroup 3 Q) (R : Sylow 3 H) : Nat.card Q ≤ Nat.card R := by
-  obtain ⟨R₂, hR₂⟩ := hQ.exists_le_sylow
-  rw [R.card_eq_multiplicity, ← R₂.card_eq_multiplicity]
-  exact Subgroup.card_le_of_le hR₂
 
 private theorem max65_exists_conj_le_normalizer {P : Sylow 3 G} {M : Subgroup G} {x z : G}
     (h : Setup65 G P M x z) {f : ℕ} (hf : f.Prime) {Fs : Subgroup G}
@@ -177,7 +122,7 @@ private theorem max65_exists_conj_le_normalizer {P : Sylow 3 G} {M : Subgroup G}
     (max65_fusionIsSylowIn_of_index hf hFsD hFs hsyl)
   refine ⟨c, hc, le_inf ?_ ?_⟩
   · rintro _ ⟨a, ha, rfl⟩
-    exact M.mul_mem (M.mul_mem (max65_core_le M hc) (hPM ha)) (M.inv_mem (max65_core_le M hc))
+    exact M.mul_mem (M.mul_mem (p34_rankThreePrimeCore_le M hc) (hPM ha)) (M.inv_mem (p34_rankThreePrimeCore_le M hc))
   · rw [hFsc, ← Subgroup.map_equiv_normalizer_eq]
     exact map_mono hPS
 

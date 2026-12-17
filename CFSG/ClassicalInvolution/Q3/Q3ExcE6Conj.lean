@@ -62,7 +62,7 @@ theorem exc3_exists_datum_conj_centralizer (hp : p ≠ 2)
   set M := torusGroup t.tag k ⊔ rootSpan t.tag k (kernelRoots χ) with hM_def
   have hMeq : toralRootGroup t.tag k a = M := by rw [toralRootGroup, hker]
   have hMG : M ≤ adjointGroup t.tag k :=
-    sup_le torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
+    sup_le LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (iSup₂_le fun α _ => rootSubgroup_le_adjointGroup α)
   have hMZ : ∀ y ∈ M, rootDiagUnit t.tag a * y * (rootDiagUnit t.tag a)⁻¹ = y := fun y hy =>
     (mem_toralCentralizer.1 (toralRootGroup_le a (hMeq ▸ hy))).2
   have hD : (adjointGroup t.tag k).map (MulAut.conj (diagramMap t k)).toMonoidHom =
@@ -191,7 +191,7 @@ theorem exc3_e6_datum_conj (hp : p ≠ 2)
   obtain ⟨-, n6, -⟩ := rational_toral_twist_semilinear_pinning_normalization (k := k) p hp e he
   obtain ⟨r, hr, D, h, g₁, s, hg₁, hh, hFg₁, hFs, hg₁x, hDχ, hDe, hDθ, hDF, hcent⟩ :=
     exc3_exists_datum_conj_centralizer p TwistTag.E6 hp hk he e6SignDiagramReps (r₀ := 2)
-      symmetrizedCartan_perm_E6 h6.permChar_eq h6.exists_rep
+      StandardType.TwE6SplitFold.tf_symmetrizedCartan_perm h6.permChar_eq h6.exists_rep
       (fun r _ => untwistAt_of_eq _ _ (e6_toralRootGroup_eq hk2 (signCharTuple_sign _)))
       (fun r hr => h6.theta r hr [] (nil_mem_omegaWords_e6 hr))
       (fun r hr => n6 r hr [] (nil_mem_omegaWords_e6 hr))

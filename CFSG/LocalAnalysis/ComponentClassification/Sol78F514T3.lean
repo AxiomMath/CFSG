@@ -9,6 +9,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Sporadic.Schreier.J4SSylowBase
 public import CFSG.Walter.AStar.Subnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -100,7 +101,7 @@ theorem exists_mem_pCore (h3 : Asc76Theorem3Large) {K R W : Subgroup Y}
   have hKH : K ≤ H := le_ncChain K n
   have hRH : R ≤ H := hR.le.trans hKH
   have hHs : H.IsSubnormal := isSubnormal_ncChain K n
-  have hK' : TightlyEmbedded (K.subgroupOf H) := tightlyEmbedded_subgroupOf hK hKH
+  have hK' : TightlyEmbedded (K.subgroupOf H) := Sec4.tightlyEmbedded_subgroupOf hK hKH
   have hG' : normalClosure ((K.subgroupOf H : Subgroup H) : Set H) = ⊤ :=
     normalClosure_subgroupOf_eq_top hKH hst
   have hO' : standardComponentOddCore H = ⊥ :=
@@ -110,7 +111,7 @@ theorem exists_mem_pCore (h3 : Asc76Theorem3Large) {K R W : Subgroup Y}
   have hRd' : AschbacherTheorem3.IsDihedralTwoGroup (R.subgroupOf H) := by
     obtain ⟨k, hk, ⟨e⟩⟩ := hRd
     exact ⟨k, hk, ⟨(subgroupOfEquivOfLe hRH).trans e⟩⟩
-  have hcardR' : Nat.card (R.subgroupOf H) = Nat.card R := card_subgroupOf hRH
+  have hcardR' : Nat.card (R.subgroupOf H) = Nat.card R := LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hRH
   rcases h3 H (K.subgroupOf H) hK' hG' hO' (R.subgroupOf H) hR' hRd' (by rw [hcardR']; exact h4)
     with hn' | ⟨-, h4', -⟩ | ⟨U, hUR, hUc, hUidx, hUab⟩
   ·

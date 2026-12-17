@@ -14,6 +14,8 @@ import CFSG.Certificates.Kernel.Spor.RawOrbHead
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.Kernel.Spor.PK.Perm.Inv
 import CFSG.Certificates.Kernel.Spor.RawOrbGrp
+import Certificates.Kernel.HS100.Five
+import CFSG.Init.Prelude
 
 public section
 
@@ -28,10 +30,8 @@ open CFSG.RankThree.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 open CFSG.RankThree.PartTwo.Sec21.Holder214Theta
 open scoped commutatorElement
 
-theorem gl_sz : CFSG.KS.Raw.szOK 100 7 = true := by quickRfl
-
 theorem rep_toPerm {p : Nat} (hp : PP 100 7 p) : Rep 100 (unpack 100 7 p) (toPerm 100 7 p) :=
-  fun x => by rw [Orb.unpack_get x.2, toPerm_apply hp]
+  fun x => by rw [SporSch.unpack_getT x.2, toPerm_apply hp]
 
 theorem permOfArr_unpack {p : Nat} (hp : PP 100 7 p) :
     permOfArr 100 (unpack 100 7 p) = toPerm 100 7 p := by
@@ -47,30 +47,26 @@ theorem permOfArr_unpack {p : Nat} (hp : PP 100 7 p) :
   change (unpack 100 7 p)[(x : ℕ)]! = _
   exact h x
 
-theorem band {a b : Bool} (h : (a && b) = true) : a = true ∧ b = true := by
-  revert h
-  cases a <;> cases b <;> decide
-
 theorem pp_pG : ∀ k < 4, PP 100 7 (pG k) := fun k hk =>
-  pp_of_permB gl_sz (Orb.allN_iff.1 (band ch799102_perm).1 k hk)
+  pp_of_permB KernelHS100.hw (Orb.allN_iff.1 (CFSG.and_of ch799102_perm).1 k hk)
 
 theorem pp_TH : ∀ k < 9, PP 100 7 (TH.F k) := fun k hk =>
-  pp_of_permB gl_sz (Orb.allN_iff.1 (of_decide_eq_true (band ch799102_perm).2) k hk)
+  pp_of_permB KernelHS100.hw (Orb.allN_iff.1 (of_decide_eq_true (CFSG.and_of ch799102_perm).2) k hk)
 
 theorem tperm : (∀ k < 21, PP 100 7 (TV1.F k)) ∧ (∀ k < 23, PP 100 7 (TV2.F k)) ∧
     (∀ k < 21, PP 100 7 (TV3.F k)) := by
-  obtain ⟨h12, h3⟩ := band ch799102_tperm
-  obtain ⟨h1, h2⟩ := band h12
-  exact ⟨fun k hk => pp_of_permB gl_sz (Orb.allN_iff.1 h1 k hk),
-    fun k hk => pp_of_permB gl_sz (Orb.allN_iff.1 h2 k hk),
-    fun k hk => pp_of_permB gl_sz (Orb.allN_iff.1 (of_decide_eq_true h3) k hk)⟩
+  obtain ⟨h12, h3⟩ := CFSG.and_of ch799102_tperm
+  obtain ⟨h1, h2⟩ := CFSG.and_of h12
+  exact ⟨fun k hk => pp_of_permB KernelHS100.hw (Orb.allN_iff.1 h1 k hk),
+    fun k hk => pp_of_permB KernelHS100.hw (Orb.allN_iff.1 h2 k hk),
+    fun k hk => pp_of_permB KernelHS100.hw (Orb.allN_iff.1 (of_decide_eq_true h3) k hk)⟩
 
 theorem closure_pG : Subgroup.closure (gens 100 7 pG 4) = hs100P := by
   have h := ch799102_bind
   unfold pGBind at h
-  obtain ⟨h012, h3⟩ := band h
-  obtain ⟨h01, h2⟩ := band h012
-  obtain ⟨h0, h1⟩ := band h01
+  obtain ⟨h012, h3⟩ := CFSG.and_of h
+  obtain ⟨h01, h2⟩ := CFSG.and_of h012
+  obtain ⟨h0, h1⟩ := CFSG.and_of h01
   have hA : toPerm 100 7 (pG 0) = hs100A := by
     rw [hs100A, CertificateChecks.KernelHS100.hs100Arr_eq 0 (by norm_num),
       ← Nat.eq_of_beq_eq_true h0, permOfArr_unpack (pp_pG 0 (by norm_num))]
@@ -104,7 +100,7 @@ theorem toPerm_v (k : Nat) (hk : k < 9) : toPerm 100 7 (TH.F k) = permOfArr 100 
 theorem mem_of_memK {g v : Nat} (hg : PP 100 7 g) (hv : PP 100 7 v) (h : memK g v = true) :
     toPerm 100 7 g ∈ Subgroup.closure (gens 100 7 pG 4) ⊓ Subgroup.centralizer {toPerm 100 7 v} := by
   unfold memK at h
-  obtain ⟨h1, h2⟩ := band h
+  obtain ⟨h1, h2⟩ := CFSG.and_of h
   have h := And.intro h1 (Nat.eq_of_beq_eq_true h2)
   refine Subgroup.mem_inf.2 ⟨?_, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
   · rw [closure_pG]
@@ -114,16 +110,16 @@ theorem mem_of_memK {g v : Nat} (hg : PP 100 7 g) (hv : PP 100 7 v) (h : memK g 
 theorem commK_eq (x y : Nat) : commK x y = commP 100 7 x y := rfl
 
 theorem lens : R1.length = 1100 ∧ R2.length = 1100 ∧ R3.length = 15400 := by
-  obtain ⟨h12, h3⟩ := band ch799102_len
-  obtain ⟨h1, h2⟩ := band h12
+  obtain ⟨h12, h3⟩ := CFSG.and_of ch799102_len
+  obtain ⟨h1, h2⟩ := CFSG.and_of h12
   exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2,
     Nat.eq_of_beq_eq_true (of_decide_eq_true h3)⟩
 
 theorem nprods : (N1.map fun lv => lv.2.2.2.length).prod = 40320 ∧
     (N2.map fun lv => lv.2.2.2.length).prod = 40320 ∧
     (N3.map fun lv => lv.2.2.2.length).prod = 2880 := by
-  obtain ⟨h12, h3⟩ := band ch799102_nprods
-  obtain ⟨h1, h2⟩ := band h12
+  obtain ⟨h12, h3⟩ := CFSG.and_of ch799102_nprods
+  obtain ⟨h1, h2⟩ := CFSG.and_of h12
   exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2, Nat.eq_of_beq_eq_true h3⟩
 
 
@@ -145,7 +141,7 @@ theorem mem_parts {F : Nat → Nat} {nF o o' ng v : Nat} (hF : ∀ k < nF, PP 10
         Subgroup.centralizer {toPerm 100 7 v} ∧
       commP 100 7 (F (Nat.add o' (Nat.mul 2 k))) (F (Nat.add o' (Nat.add (Nat.mul 2 k) 1))) =
         commP 100 7 a b := by
-  have h := band h
+  have h := CFSG.and_of h
   refine ⟨fun k hk => ?_, fun k hk => ?_⟩
   · have hp := hF (o + k) (by omega)
     have hm := mem_of_memK hp hv (Orb.allN_iff.1 h.1 k hk)
@@ -165,10 +161,10 @@ theorem o2_v1 : ∀ Q : Subgroup (Equiv.Perm (Fin 100)), IsPGroup 2 Q →
   have hv := pp_TH 2 (by norm_num)
   obtain ⟨hM, hW⟩ := mem_parts (o := 15) (ng := 2) (o' := 17) tperm.1 hv (by norm_num)
     (by norm_num) ch799102_mem1
-  have hn := band ch799102_n1
+  have hn := CFSG.and_of ch799102_n1
   have h := eq_bot_of_checks (G := pG) (GI := pGI) (Mg := mG1) (Dg := dG1) (ngen := 4) (nm := 2)
     (v := TH.F 2) (x := X1) (r := 1100) (m := 40320) (R := R1) (RO := O1) (L := N1) (WS := W1)
-    gl_sz pp_pG hv ch799102_c1 lens.1 nprods.1 (card_pG 1100 40320 (by norm_num)) hM hn.1 hn.2
+    KernelHS100.hw pp_pG hv ch799102_c1 lens.1 nprods.1 (card_pG 1100 40320 (by norm_num)) hM hn.1 hn.2
     (fun k hk => by
       rw [dG1, dGen, commK_eq]
       exact hW k hk)
@@ -185,10 +181,10 @@ theorem o2_v2 : ∀ Q : Subgroup (Equiv.Perm (Fin 100)), IsPGroup 2 Q →
   have hv := pp_TH 3 (by norm_num)
   obtain ⟨hM, hW⟩ := mem_parts (o := 16) (ng := 3) (o' := 19) tperm.2.1 hv (by norm_num)
     (by norm_num) ch799102_mem2
-  have hn := band ch799102_n2
+  have hn := CFSG.and_of ch799102_n2
   have h := eq_bot_of_checks (G := pG) (GI := pGI) (Mg := mG2) (Dg := dG2) (ngen := 4) (nm := 3)
     (v := TH.F 3) (x := X2) (r := 1100) (m := 40320) (R := R2) (RO := O2) (L := N2) (WS := W2)
-    gl_sz pp_pG hv ch799102_c2 lens.2.1 nprods.2.1 (card_pG 1100 40320 (by norm_num)) hM hn.1 hn.2
+    KernelHS100.hw pp_pG hv ch799102_c2 lens.2.1 nprods.2.1 (card_pG 1100 40320 (by norm_num)) hM hn.1 hn.2
     (fun k hk => by
       rw [dG2, dGen, commK_eq]
       exact hW k hk)
@@ -205,10 +201,10 @@ theorem o2_v3 : ∀ Q : Subgroup (Equiv.Perm (Fin 100)), IsPGroup 2 Q →
   have hv := pp_TH 4 (by norm_num)
   obtain ⟨hM, hW⟩ := mem_parts (o := 13) (ng := 4) (o' := 17) tperm.2.2 hv (by norm_num)
     (by norm_num) ch799102_mem3
-  have hn := band ch799102_n3
+  have hn := CFSG.and_of ch799102_n3
   have h := eq_bot_of_checks (G := pG) (GI := pGI) (Mg := mG3) (Dg := dG3) (ngen := 4) (nm := 4)
     (v := TH.F 4) (x := X3) (r := 15400) (m := 2880) (R := R3) (RO := O3) (L := N3) (WS := W3)
-    gl_sz pp_pG hv ch799102_c3 lens.2.2 nprods.2.2 (card_pG 15400 2880 (by norm_num)) hM hn.1 hn.2
+    KernelHS100.hw pp_pG hv ch799102_c3 lens.2.2 nprods.2.2 (card_pG 15400 2880 (by norm_num)) hM hn.1 hn.2
     (fun k hk => by
       rw [dG3, dGen, commK_eq]
       exact hW k hk)

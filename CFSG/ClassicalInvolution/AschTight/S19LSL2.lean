@@ -93,7 +93,7 @@ theorem neg_one_mem_derived [Finite F] (h2 : (2 : F) ≠ 0) :
       exact Fintype.one_lt_card
     have hc : (Nat.card F : F) = 0 := by
       rw [Nat.card_eq_fintype_card]
-      exact FiniteField.cast_card_eq_zero F
+      exact Nat.cast_card_eq_zero F
     rcases (by omega : Nat.card F = 2 ∨ Nat.card F = 3) with h | h
     · rw [h] at hc
       exact absurd (by exact_mod_cast hc) h2

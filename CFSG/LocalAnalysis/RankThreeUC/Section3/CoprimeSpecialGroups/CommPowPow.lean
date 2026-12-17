@@ -4,6 +4,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.RankThreeUC.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -78,13 +79,6 @@ theorem class_two [Finite G] [Group.IsNilpotent G]
   have hle := hchar ((⊤ : Subgroup G).lowerCentralSeries m) inferInstance inferInstance
   exact hne (commutator_top_right_eq_bot_iff_le_center.mpr hle)
 
-theorem comm_pow_pow {x y : G} (h : ⁅x, y⁆ ∈ center G) (a b : ℕ) :
-    ⁅x ^ a, y ^ b⁆ = ⁅x, y⁆ ^ (a * b) := by
-  have hc : ∀ g : G, Commute g ⁅x, y⁆ := fun g => ((mem_center_iff.mp h) g)
-  have h1 : ⁅x ^ a, y⁆ = ⁅x, y⁆ ^ a := ((hc x).commutatorElement_pow_left a).symm
-  have h2 : Commute y ⁅x ^ a, y⁆ := by rw [h1]; exact (hc y).pow_right a
-  rw [← (h2.commutatorElement_pow_right b), h1, pow_mul]
-
 theorem exp_p [Finite G] {p : ℕ} (_hp : p.Prime) (hG : IsPGroup p G)
     (hcc : commutator G ≤ center G)
     (hchar : ∀ V : Subgroup G, V.Characteristic → IsMulCommutative V → V ≤ center G) :
@@ -105,11 +99,11 @@ theorem exp_p [Finite G] {p : ℕ} (_hp : p.Prime) (hG : IsPGroup p G)
       apply isMulCommutative_closure
       rintro _ ⟨x, rfl⟩ _ ⟨y, rfl⟩ _
       show _ * _ = _ * _
-      have h1 := comm_pow_pow (hcomm x y) (p ^ n) (p ^ n)
+      have h1 := commutatorElement_pow_pow_of_mem_center (hcomm x y) (p ^ n) (p ^ n)
       have h2 : ⁅x ^ (p ^ (n + 1)), y ^ (p ^ (n - 1))⁆ = 1 := by
         rw [commutatorElement_eq_one_iff_mul_comm]
         exact ((mem_center_iff.mp (hP x)) _).symm
-      have h3 := comm_pow_pow (hcomm x y) (p ^ (n + 1)) (p ^ (n - 1))
+      have h3 := commutatorElement_pow_pow_of_mem_center (hcomm x y) (p ^ (n + 1)) (p ^ (n - 1))
       have h4 : p ^ n * p ^ n = p ^ (n + 1) * p ^ (n - 1) := by
         rw [← pow_add, ← pow_add]; congr 1; omega
       have h5 : ⁅x ^ (p ^ n), y ^ (p ^ n)⁆ = 1 := by rw [h1, h4, ← h3, h2]

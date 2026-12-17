@@ -58,7 +58,7 @@ private theorem map_comap_ofSubtype {C : Set α} [DecidablePred (· ∈ C)] {P :
   refine le_antisymm (map_comap_le _ _) fun g hg => ?_
   have hr : g ∈ (ofSubtype : Perm C →* Perm α).range := mem_range_ofSubtype_iff.mpr fun z hz => by
     by_contra h
-    exact (mem_support.mp hz) (hP hg z h)
+    exact (mem_supportFinset_iff.mp hz) (hP hg z h)
   obtain ⟨g', rfl⟩ := hr
   exact ⟨g', hg, rfl⟩
 

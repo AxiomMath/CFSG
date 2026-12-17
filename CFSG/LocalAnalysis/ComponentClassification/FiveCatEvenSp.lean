@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofEvenE6
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalEvenSymplecticSource
 public import CFSG.RankThree.PartOne.KF.U4Model
 public import CFSG.RankThree.SteinbergR3ECASymplecticPrimeSubfield
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -56,7 +57,7 @@ theorem statedSp_five (hO : LieOrderFormulasInput) {K : Type} [Field K] [Finite 
       obtain ⟨eZ⟩ := GrSLit.nonempty_fusionZStar_equiv_of_simple hM
         (((MulEquiv.subgroupCongr hMt).trans Subgroup.topEquiv).trans hXY)
       obtain ⟨e5⟩ := hA
-      exact (lieModel_card_sixty_even hO hadm hm (card_alt_five (eZ.symm.trans e5))).2.2
+      exact (lieModel_card_sixty_even hO hadm hm (Semidihedral.Principal.FiveKernel.card_eq_sixty (eZ.symm.trans e5))).2.2
   · exfalso
     by_cases h21 : r = 2 ∧ f = 1
     · obtain ⟨rfl, rfl⟩ := h21
@@ -68,8 +69,8 @@ theorem statedSp_five (hO : LieOrderFormulasInput) {K : Type} [Field K] [Finite 
       obtain ⟨eA⟩ := RankThree.CASymplecticSubfield.nonempty_commutator_mulEquiv_alternating eS
       obtain ⟨eZ⟩ := nonempty_fusionZStar_equiv_of_derived (MulEquiv.refl _) eA hM
       obtain ⟨e5⟩ := hA
-      have h5 := card_alt_five e5
-      have h6 := card_alt_six eZ
+      have h5 := Semidihedral.Principal.FiveKernel.card_eq_sixty e5
+      have h6 := card_six eZ
       omega
     · have hcond : (Infinite K ∨ 4 ≤ Nat.card K) ∨ (Nat.card K = 3 ∧ 2 ≤ r) ∨
           (Nat.card K = 2 ∧ 3 ≤ r) := by
@@ -94,7 +95,7 @@ theorem statedSp_five (hO : LieOrderFormulasInput) {K : Type} [Field K] [Finite 
       obtain ⟨eZ⟩ := GrSLit.nonempty_fusionZStar_equiv_of_simple hM
         (((MulEquiv.subgroupCongr hMt).trans Subgroup.topEquiv).trans eProj.symm)
       obtain ⟨e5⟩ := hA
-      have := (lieModel_card_sixty_even hO hadm hm (card_alt_five (eZ.symm.trans e5))).1
+      have := (lieModel_card_sixty_even hO hadm hm (Semidihedral.Principal.FiveKernel.card_eq_sixty (eZ.symm.trans e5))).1
       exact absurd this (by decide)
 
 end CFSG.ComponentClassification.SolMax.FiveCat.Even

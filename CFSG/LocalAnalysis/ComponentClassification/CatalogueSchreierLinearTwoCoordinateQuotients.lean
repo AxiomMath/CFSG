@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoCoordinateSemilinear
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 

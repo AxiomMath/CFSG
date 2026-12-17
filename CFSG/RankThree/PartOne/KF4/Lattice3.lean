@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.KF4.KernelTools
 public import CFSG.RankThree.PartOne.KF4.LongA2Data
 public import CFSG.RankThree.PartOne.KF4.ShortA2Data
 public import CFSG.RankThree.PartOne.KE.F4Regular
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -30,17 +31,9 @@ theorem f4W3_eq_wordProd : f4W3 = (coxeterSystem Tag.F4).wordProd
 section Matrices
 
 
-theorem weylMatrix_wordProd_of' {τ : Tag} {ω : List (Fin τ.rank)}
-    {M : Matrix (Fin τ.rank) (Fin τ.rank) ℤ}
-    (h : ∀ j : Fin τ.rank, ω.foldr (reflect τ) (Pi.single j 1) = fun i => M i j) :
-    weylMatrix ((coxeterSystem τ).wordProd ω) = M := by
-  ext i j
-  rw [weylMatrix_apply, wordProd_smul]
-  exact congrFun (h j) i
-
 theorem weylMatrix_f4W3 : weylMatrix f4W3 = f4W3Mat := by
   rw [f4W3_eq_wordProd]
-  exact weylMatrix_wordProd_of' (by decide +kernel)
+  exact Lattice.weylMatrix_wordProd_of (by decide +kernel)
 
 theorem f4W3_smul (x : Fin Tag.F4.rank → ℤ) : f4W3 • x = f4W3Mat *ᵥ x := by
   rw [← weylMatrix_mulVec, weylMatrix_f4W3]
@@ -276,7 +269,7 @@ theorem f4Three_kernel_structure {p : ℕ} [Fact p.Prime] (hp3 : 3 < p) (r : ZMo
     exact Nat.even_iff.1 h
   have hfin : (rootKernel z).Finite := (finite_setOf_isRoot Tag.F4).subset fun α hα => hα.1
   have h3 : 3 ∣ (rootKernel z).ncard :=
-    three_dvd_ncard_of_free hfin f4W3_cube hmaps fun α hα h =>
+    Lattice.three_dvd_ncard_of_free hfin f4W3_cube hmaps fun α hα h =>
       (IsRoot.ne_zero hα.1) (f4W3_lattice_fixed h)
   have hcardΦ : (parabolicRoots Tag.F4 J₀).ncard = (rootKernel z).ncard := by
     rw [← hΦ₀]
@@ -330,3 +323,37 @@ theorem f4Three_kernel_structure {p : ℕ} [Fact p.Prime] (hp3 : 3 < p) (r : ZMo
 end Kernel
 
 end CFSG.RankThree.PartOne.KF4
+
+end
+
+namespace CFSG.StandardType.F4ExplicitPos.FiveToralKernel
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.StandardType.F4ExplicitPos
+open CFSG.RankThree.PartOne.KF4
+
+public theorem ncard_short :
+    (parabolicRoots Tag.F4 f4ShortSupport).ncard = 6 := by
+  have h : (parabolicRoots Tag.F4
+      (↑({f4Index 2, f4Index 3} : Finset (Fin Tag.F4.rank)) : Set _)).ncard = 6 := by
+    rw [CFSG.RankThree.PartOne.KF4.f4_parabolic_card]
+    decide +kernel
+  simpa [CFSG.RankThree.PartOne.KF4.f4ShortSupport] using h
+
+end CFSG.StandardType.F4ExplicitPos.FiveToralKernel
+
+namespace CFSG.StandardType.F4ExplicitPos.FiveToralKernel
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.StandardType.F4ExplicitPos
+open CFSG.RankThree.PartOne.KF4
+
+public theorem ncard_long :
+    (parabolicRoots Tag.F4 f4LongSupport).ncard = 6 := by
+  have h : (parabolicRoots Tag.F4
+      (↑({f4Index 0, f4Index 1} : Finset (Fin Tag.F4.rank)) : Set _)).ncard = 6 := by
+    rw [CFSG.RankThree.PartOne.KF4.f4_parabolic_card]
+    decide +kernel
+  simpa [CFSG.RankThree.PartOne.KF4.f4LongSupport] using h
+
+end CFSG.StandardType.F4ExplicitPos.FiveToralKernel

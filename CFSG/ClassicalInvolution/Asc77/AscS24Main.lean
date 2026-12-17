@@ -75,12 +75,12 @@ theorem chain_of_pair_data [IsSimpleGroup G] (hs : Hyp23Setting p f Ω K K' z)
   · have h₁ := hlin hπ
     have h₂ : LinearBlockStandardPair (GaloisField p f) (conjSub h₀ (K ⊔ conjSub g⁻¹ K))
       (conjSub h₀ K) (conjSub h₀ (conjSub g⁻¹ K)) :=
-      ModelFacts.linearBlockStandardPair_map_conj h₁ h₀
-    rw [T7C2.conjSub_sup, h1, h2] at h₂
+      StandardType.ggLinearBlockPair_map_conj h₁ h₀
+    rw [AschTight.Sec7.conjSub_sup_eq, h1, h2] at h₂
     exact ⟨![K, conjSub g⁻¹ K, K'], hcomm, ⟨_, h₁⟩, ⟨_, h₂⟩, hgen'⟩
   · have h₁ := hphan hπ
     have h₂ := T7C2.unitary_conjSub h₁ h₀
-    rw [T7C2.conjSub_sup, h1, h2] at h₂
+    rw [AschTight.Sec7.conjSub_sup_eq, h1, h2] at h₂
     refine ⟨![K, conjSub g⁻¹ K, K'], fun i j => (![K, conjSub g⁻¹ K, K'] : Fin 3 → Subgroup G) i ⊔
       (![K, conjSub g⁻¹ K, K'] : Fin 3 → Subgroup G) j, ?_, ?_, ?_, ?_, hgen'⟩
     · intro i

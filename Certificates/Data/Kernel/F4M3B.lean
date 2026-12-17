@@ -127,3 +127,10 @@ variable {α : Type}
 end CFSG.KC.F4M3B
 
 end
+
+namespace CFSG.KC.F4M3B
+
+public theorem frc_eq (y : Nat) (k : Nat → Bool) : frc y k = k y := by
+  cases y <;> rfl
+
+end CFSG.KC.F4M3B

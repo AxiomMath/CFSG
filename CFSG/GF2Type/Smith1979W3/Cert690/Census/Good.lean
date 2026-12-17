@@ -2,6 +2,7 @@ module
 
 public import CFSG.GF2Type.Smith1979W3.Cert690.Census.Elt
 public import CFSG.GF2Type.Smith1979W3.Cert690.Census.Conj
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -17,7 +18,7 @@ open CFSG.LargeExtraspecial CFSG.LargeExtraspecial.O62
 theorem b0Of_lt (minus : Bool) : b0Of minus < 64 := by
   unfold b0Of
   by_cases h : 0 < (singOf minus).size
-  · rw [array_getElem!_eq_getElem h]
+  · rw [Sp43.getElem!_eq h]
     have hmem : (singOf minus)[0] ∈ (singOf minus).toList := array_getElem_mem_toList h
     simp only [singOf, List.toList_toArray, List.mem_filter, List.mem_range] at hmem
     exact hmem.1

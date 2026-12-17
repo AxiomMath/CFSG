@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239InspM22Orb
 
 import CFSG.Certificates.Kernel.LocalQTTab2KSound
 import CFSG.Certificates.Kernel.LocalQTSylProved
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Mathlib.Data.Nat.Notation_2
 
 public section
 
@@ -66,7 +69,7 @@ private theorem monoA_spec : ∀ (par : List (ℕ × ℕ)) (i c : ℕ), monoA pa
   | [], _, _, _ => fun j hj => absurd hj (by simp)
   | pk :: par, i, c, h => by
     have hm' : andB (Nat.ble c pk.1) (andB (Nat.ble pk.1 i) (monoA par (i + 1) pk.1)) = true := by
-      rw [← CFSG.KC.LQT.P.letB_eq i (fun i' => andB (Nat.ble c pk.1) (andB (Nat.ble pk.1 i')
+      rw [← Misc.E6Std.letB_eq' i (fun i' => andB (Nat.ble c pk.1) (andB (Nat.ble pk.1 i')
         (monoA par (i' + 1) pk.1)))]
       exact h
     rw [CFSG.KC.LQT.P.andB_iff, CFSG.KC.LQT.P.andB_iff, Nat.ble_eq, Nat.ble_eq] at hm'
@@ -135,9 +138,9 @@ theorem reach23_sound (ks : List ↥NativeSporadic.M23) {G : List ℕ}
     simp
   subst hG'
   unfold reachTK at h
-  simp only [CFSG.KC.LQT.S.allBs_cons, CFSG.KC.LQT.S.allBs_nil, CFSG.KC.LQT.P.andB_iff] at h
+  simp only [CFSG.KC.LQT.A6.allBs_cons', CFSG.KC.LQT.S.allBs_nil, CFSG.KC.LQT.P.andB_iff] at h
   obtain ⟨h1, h2, h3, h4, -⟩ := h
-  rw [CFSG.KC.LQT.P.beq_iff, CFSG.KC.LQT.S.lenL_eq, CFSG.KC.LQT.S.lenL_eq] at h1 h2
+  rw [beq_eq_true, Misc.M12Hyp.lenL_eq, Misc.M12Hyp.lenL_eq] at h1 h2
   have hmono := monoA_spec _ 0 0 h3
   have hc := (CFSG.KC.LQT.Syl.Pf.eqL_iff _ _).1 h4
   rw [CFSG.KC.LQT.T2.bfsQ_eq _ _ _ _ _ h3] at hc
@@ -174,7 +177,7 @@ theorem codes23_sound (codes : List ℕ) (h : codesTK 23 5 codes = true) :
   rw [CFSG.KC.LQT.P.andB_iff] at h
   obtain ⟨h1, h2⟩ := h
   have hlt : ∀ c ∈ codes, c < 6436343 := fun c hc =>
-    CFSG.KC.LQT.P.blt_iff.1 ((CFSG.KC.LQT.P.allL_iff _ _).1 h1 c hc)
+    blt_eq_true.1 ((CFSG.KC.LQT.P.allL_iff _ _).1 h1 c hc)
   have e : codes.map (enc ∘ tup) = codes := by
     conv_rhs => rw [← List.map_id codes]
     exact List.map_congr_left fun c hc => enc_tup (hlt c hc)

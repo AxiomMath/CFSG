@@ -186,7 +186,7 @@ theorem exists_mem_plusU_flagMap_eq [Finite K] (hn : 3 ≤ n) {M' D : ℕ}
   have hUtri' : IsUniTri ℓ' (U : (Fin n ⊕ Fin n → K) →ₗ[K] (Fin n ⊕ Fin n → K)) := by
     rw [hUlin, isUniTri_iff_mulVec]
     exact mem_stdU_iff.mp hstdU
-  have hUtri := hvar _ (fun v => by rw [LinearEquiv.coe_coe, hUv, hQu]) hUtri'
+  have hUtri := hvar _ (fun v => by rw [LinearEquiv.coe_toLinearMap, hUv, hQu]) hUtri'
   obtain ⟨z, hzs, hzperp⟩ := hZ
   have hUΩ : U ∈ omegaGroup (quadPlus n K) (nondegenerate_polarBilin_quadPlus n K) :=
     mem_omegaGroup_of_triv _ hUO (Z := stdFlag ℓ z) hzs fun v hv => hUtri.sub_mem (hzperp hv)
@@ -199,7 +199,7 @@ theorem exists_mem_plusU_flagMap_eq [Finite K] (hn : 3 ≤ n) {M' D : ℕ}
     change (stdFlag i k).map (plusRep n K h) = (stdFlag i k).map (slRep u)
     have e : plusRep n K h = slRep u := by
       refine LinearMap.ext fun v => ?_
-      rw [hρh, slRep_apply, LinearEquiv.coe_coe, hUv]
+      rw [hρh, slRep_apply, LinearEquiv.coe_toLinearMap, hUv]
     rw [e]
   ·
     have hx' := mem_plusU_iff_isUniTri.mp hx

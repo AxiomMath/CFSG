@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4Conn278Main
 public import CFSG.ClassicalInvolution.Q3.TL4OddBasic
 public import CFSG.LocalAnalysis.ComponentClassification.SimpleEvenOrder
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -13,32 +16,6 @@ open CFSG.ClassicalInvolution.Asc77 CFSG.ClassicalInvolution.Asc77.T8
 open CFSG.ClassicalInvolution.Disconnected.AschTight
 
 namespace Vtx
-
-theorem mulAut_eq_one_of_central {P : Type*} [Group P] (hP : Group.IsPerfect P) (α : MulAut P)
-    (h : ∀ q, q⁻¹ * α q ∈ Subgroup.center P) : α = 1 := by
-  let δ : P →* Subgroup.center P :=
-    { toFun := fun q => ⟨q⁻¹ * α q, h q⟩
-      map_one' := by ext; simp
-      map_mul' := fun x y => by
-        ext
-        have hc := Subgroup.mem_center_iff.1 (h x) y⁻¹
-        show (x * y)⁻¹ * α (x * y) = x⁻¹ * α x * (y⁻¹ * α y)
-        calc (x * y)⁻¹ * α (x * y) = y⁻¹ * (x⁻¹ * α x) * α y := by simp [mul_assoc]
-          _ = x⁻¹ * α x * y⁻¹ * α y := by rw [hc]
-          _ = x⁻¹ * α x * (y⁻¹ * α y) := by simp [mul_assoc] }
-  have hker : commutator P ≤ δ.ker := Group.Abelianization.commutator_le_ker δ
-  rw [hP.commutator_eq_top] at hker
-  ext q
-  have hq : δ q = 1 := MonoidHom.mem_ker.1 (hker (Subgroup.mem_top q))
-  have := congrArg Subtype.val hq
-  simp only [OneMemClass.coe_one] at this
-  rw [MulAut.one_apply]
-  exact (inv_mul_eq_one.1 this).symm
-
-theorem mulAut_mul_conj_mul_inv {P : Type*} [Group P] (σ : MulAut P) (x : P) :
-    σ * MulAut.conj x * σ⁻¹ = MulAut.conj (σ x) := by
-  ext y
-  simp [MulAut.conj_apply]
 
 variable {Q : Type} [Group Q] [Finite Q]
 
@@ -52,7 +29,7 @@ theorem oddCore_inducedAutOn_eq_bot {L : Subgroup Q} (hL : IsComponent L) :
   set X' := inducedAutOn L with hX'
   set O := classicalInvolutionOddCore ↥X' with hOdef
   have hOn : O.Normal := classicalInvolutionOddCore_normal _
-  have hInn : Q3NM.innSubgroup ↥L ≤ X' := innSubgroup_le_inducedAutOn L
+  have hInn : Q3NM.innSubgroup ↥L ≤ X' := Q3NM.innSubgroup_le_inducedAutOn L
   let φ : ↥L →* ↥X' := (MulAut.conj : ↥L →* MulAut ↥L).codRestrict X' fun l => hInn ⟨l, rfl⟩
   have hφ : ∀ l, ((φ l : ↥X') : MulAut ↥L) = MulAut.conj l := fun _ => rfl
   have hker : ∀ l : ↥L, φ l = 1 ↔ l ∈ Subgroup.center ↥L := by
@@ -100,7 +77,7 @@ theorem oddCore_inducedAutOn_eq_bot {L : Subgroup Q} (hL : IsComponent L) :
   have hcen : ∀ l : ↥L, l⁻¹ * (α : MulAut ↥L) l ∈ Subgroup.center ↥L := by
     intro l
     have e1 : α * φ l * α⁻¹ = φ ((α : MulAut ↥L) l) :=
-      Subtype.ext (mulAut_mul_conj_mul_inv _ _)
+      Subtype.ext (Fischer.mul_conj_mul_inv _ _)
     have hmem : φ ((α : MulAut ↥L) l * l⁻¹) ∈ O := by
       rw [map_mul, map_inv, ← e1]
       have h1 : φ l * α⁻¹ * (φ l)⁻¹ ∈ O := hOn.conj_mem _ (O.inv_mem hα) (φ l)

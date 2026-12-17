@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotLeviFactPiece
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismData
 import CFSG.LieType.Steinberg.CentralExt.SLCentrallyClosed
 import CFSG.LieType.Steinberg.CentralExt.PerfectCover
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -78,7 +80,7 @@ theorem exists_surjective_lift_of_ker_le_center {F : Type} [Field F] [Finite F] 
       obtain ⟨x, hx⟩ := hdecomp y
       obtain ⟨x', hx'⟩ := hdecomp z
       have e : ⁅y, z⁆ = ⁅Φ x, Φ x'⁆ := by
-        have h := CFSG.LieType.Steinberg.commutatorElement_mul_mul_of_mem_center hx hx' (Φ x)
+        have h := commutatorElement_mul_central' hx hx' (Φ x)
           (Φ x')
         rwa [inv_mul_cancel_right, inv_mul_cancel_right] at h
       rw [e, ← map_commutatorElement]

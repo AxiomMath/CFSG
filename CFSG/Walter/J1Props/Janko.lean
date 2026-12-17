@@ -2,6 +2,10 @@ module
 
 public import CFSG.Walter.J1Props.Transfer
 public import CFSG.Walter.J1Recog.Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -64,7 +68,7 @@ theorem commute_of_mem_F {x : G} (hx : x ∈ h.F) : x * h.t = h.t * x :=
 
 theorem zpowers_le_normalizer : Subgroup.zpowers h.t ≤ Subgroup.normalizer (h.F : Set G) := by
   rw [Subgroup.zpowers_le]
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   rw [← h.commute_of_mem_F hx, mul_inv_cancel_right]
   exact hx
 
@@ -102,7 +106,7 @@ theorem mem_F_of_odd {x : G} (hx : x ∈ Subgroup.centralizer ({h.t} : Set G))
     rw [this]
     exact h.F.inv_mem (h.F.pow_mem hx _)
 
-theorem card_F : Nat.card h.F = 60 := A5Sub.card_eq h.iso
+theorem card_F : Nat.card h.F = 60 := card_of_alt5 h.iso
 
 theorem card_centralizer : Nat.card (Subgroup.centralizer ({h.t} : Set G)) = 120 := by
   have hdisj : Disjoint (Subgroup.zpowers h.t) h.F := by
@@ -207,12 +211,12 @@ theorem sylow_le_of_mem {L : Subgroup G} [L.Normal] {x : G} (hxL : x ∈ L) (hx 
   by_cases hs1 : s = 1
   · rw [hs1]
     exact L.one_mem
-  · exact hinv s (orderOf_eq_two_iff.mpr ⟨h.mul_self_of_mem_sylow S htS hs, hs1⟩)
+  · exact hinv s (orderOf_two_iff.mpr ⟨h.mul_self_of_mem_sylow S htS hs, hs1⟩)
 
 theorem inf_centralizer_t_eq_bot {K : Subgroup G} [hK : K.Normal] (hodd : Odd (Nat.card K)) :
     K ⊓ Subgroup.centralizer ({h.t} : Set G) = ⊥ := by
   have hKF : K ⊓ h.F = ⊥ := by
-    have : IsSimpleGroup h.F := A5Sub.isSimpleGroup h.iso
+    have : IsSimpleGroup h.F := a5_simple h.iso
     have hn : ((K ⊓ h.F).subgroupOf h.F).Normal := by
       rw [Subgroup.inf_subgroupOf_right]
       exact hK.subgroupOf h.F
@@ -257,9 +261,9 @@ theorem eq_bot_of_odd (K : Subgroup G) [hK : K.Normal] (hodd : Odd (Nat.card K))
     simpa [mul_assoc] using this
   obtain ⟨f, hf⟩ := exists_prime_orderOf_dvd_card' (G := h.F) 2 (by rw [h.card_F]; norm_num)
   have hf2 : orderOf (f : G) = 2 := by rwa [Subgroup.orderOf_coe]
-  have hff : (f : G) * f = 1 := (orderOf_eq_two_iff.mp hf2).1
+  have hff : (f : G) * f = 1 := (orderOf_two_iff.mp hf2).1
   have htf : orderOf (h.t * f) = 2 := by
-    refine orderOf_eq_two_iff.mpr ⟨?_, fun h1 => h.t_not_mem ?_⟩
+    refine orderOf_two_iff.mpr ⟨?_, fun h1 => h.t_not_mem ?_⟩
     · have hc := h.commute_of_mem_F f.2
       calc h.t * f * (h.t * f) = h.t * (f * h.t) * f := by group
         _ = h.t * (h.t * f) * f := by rw [hc]
@@ -282,7 +286,7 @@ theorem centralizer_le_of_odd_index (G₁ : Subgroup G) [hG₁ : G₁.Normal] (h
   have hco2 : Nat.Coprime 2 G₁.index := Nat.coprime_two_left.mpr hodd
   have htG : h.t ∈ G₁ := mem_of_pow_eq_one_of_coprime G₁ (by rw [pow_two]; exact h.t_mul_t) hco2
   have hFG : h.F ≤ G₁ := by
-    have : IsSimpleGroup h.F := A5Sub.isSimpleGroup h.iso
+    have : IsSimpleGroup h.F := a5_simple h.iso
     have hn : (G₁.subgroupOf h.F).Normal := hG₁.subgroupOf h.F
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (G₁.subgroupOf h.F) with h0 | h0
     · exfalso

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S2C
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.ModelCheckSSeven
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4S2Def
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -12,15 +14,6 @@ namespace CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo
 
 open Subgroup CFSG.Fischer CFSG.EvenSmallLie.UnitarySix.YamadaD
 open scoped commutatorElement Pointwise
-
-theorem mem_map_conj_iff {G : Type*} [Group G] (S : Subgroup G) (g x : G) :
-    x ∈ S.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ S := by
-  constructor
-  · rintro ⟨r, hr, rfl⟩
-    change g⁻¹ * (g * r * g⁻¹) * g ∈ S
-    rwa [show g⁻¹ * (g * r * g⁻¹) * g = r by group]
-  · intro hx
-    exact ⟨g⁻¹ * x * g, hx, by change g * (g⁻¹ * x * g) * g⁻¹ = x; group⟩
 
 section C7
 
@@ -54,7 +47,7 @@ theorem mem_X₄F_of_mul_mem (h : d.Hyp) {α y : G} (hα : α ∈ d.A₂) (hy : 
     rw [← h.A₂_inf_Y]
     exact Subgroup.mem_inf.2 ⟨mul_mem (inv_mem haA) hα, hq ▸ mul_mem hy' (inv_mem hy)⟩
   rw [show α = a * (a⁻¹ * α) by group]
-  exact mul_mem (mem_sup_left ha) (mem_sup_right hF)
+  exact mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hF)
 
 theorem mem_F_of_mem_X₄F_of_conj_v (_h : d.Hyp) {α : G} (hα : α ∈ d.A₂) (h1 : α ∈ d.X₄ ⊔ d.F)
     (h2 : d.v⁻¹ * α * d.v ∈ d.X₄ ⊔ d.F) : α ∈ d.F := by
@@ -76,13 +69,13 @@ theorem mem_F_of_mem_X₄F_of_conj_v (_h : d.Hyp) {α : G} (hα : α ∈ d.A₂)
   rw [← commutator_Ssub_eq_X₄sub_sup_Fsub] at h1' h2'
   have hmem : α₀ ∈ (⁅Ssub, Ssub⁆ : Subgroup SU52) ⊓
       (⁅Ssub, Ssub⁆ : Subgroup SU52).map (MulAut.conj vSU).toMonoidHom :=
-    Subgroup.mem_inf.2 ⟨h1', (mem_map_conj_iff _ _ _).2 h2'⟩
+    Subgroup.mem_inf.2 ⟨h1', (ffTorus_mem_map_conj_iff _ _ _).2 h2'⟩
   rw [commutator_Ssub_inf_map_vSU] at hmem
   exact d.ι_mem_pull_iff.2 hmem
 
 theorem D₀_le_R₃ (h : d.Hyp) : d.D₀ ≤ d.R₃ := fun _x hx =>
   h.mem_R₃_of_mem_D₂_of_crossed_mem (h.D₀_le_D₂ hx)
-    (mem_sup_right (h.crossed_mem_Y_of_mem_D₀ hx))
+    (Subgroup.mem_sup_right (h.crossed_mem_Y_of_mem_D₀ hx))
 
 theorem conj_v_mem_D₀ (h : d.Hyp) {x : G} (hx : x ∈ d.D₀) : d.v⁻¹ * x * d.v ∈ d.D₀ := by
   have := (mem_normalizer_iff.1 (inv_mem (h.normalizer_C₀_le_normalizer_D₀ h.v_mem_XC₀)) x).1 hx
@@ -94,7 +87,7 @@ theorem R₃_inf_conj_inf_D₂ (h : d.Hyp) :
   · intro x hx
     obtain ⟨hxRRv, hxD⟩ := Subgroup.mem_inf.1 hx
     obtain ⟨hxR, hxRv⟩ := Subgroup.mem_inf.1 hxRRv
-    have hxv : d.v⁻¹ * x * d.v ∈ d.R₃ := (mem_map_conj_iff _ _ _).1 hxRv
+    have hxv : d.v⁻¹ * x * d.v ∈ d.R₃ := (ffTorus_mem_map_conj_iff _ _ _).1 hxRv
     have hvD : d.v⁻¹ * x * d.v ∈ d.D₂ := by
       have := h.conj_mem_D₂ (inv_mem h.v_mem_XC₀) hxD
       rwa [inv_inv] at this
@@ -123,7 +116,7 @@ theorem R₃_inf_conj_inf_D₂ (h : d.Hyp) :
       (by rw [hαe]; exact mul_mem (h.F_le_Y hαF) heY)
   · intro x hx
     refine Subgroup.mem_inf.2 ⟨Subgroup.mem_inf.2 ⟨h.D₀_le_R₃ hx, ?_⟩, h.D₀_le_D₂ hx⟩
-    rw [mem_map_conj_iff]
+    rw [ffTorus_mem_map_conj_iff]
     exact h.D₀_le_R₃ (h.conj_v_mem_D₀ hx)
 
 theorem D₂_le_centralizer_W (_h : d.Hyp) : d.D₂ ≤ centralizer (d.W : Set G) := fun _e he =>
@@ -137,7 +130,7 @@ theorem S₃_le_S_sup_D₂ (h : d.Hyp) : d.S₃ ≤ d.S ⊔ d.D₂ := by
     rw [← this, mul_assoc, h.t_mul_t, mul_one]
     exact hk
   rcases (mem_sup_zpowers_iff h.t_mul_t hSt).1 hr with hrS | hrt
-  · exact mul_mem (mem_sup_left hrS) (mem_sup_right he)
+  · exact mul_mem (Subgroup.mem_sup_left hrS) (Subgroup.mem_sup_right he)
   · exfalso
     apply h.t_not_mem_centralizer_W
     have hxc : r * e ∈ centralizer (d.W : Set G) := S₃_le_centralizer_W hx

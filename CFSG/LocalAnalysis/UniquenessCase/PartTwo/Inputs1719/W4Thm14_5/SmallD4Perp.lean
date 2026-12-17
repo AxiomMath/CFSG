@@ -65,7 +65,7 @@ theorem index_fixV_mul_of_mem_perpSub (hV : ∀ v : V, v ^ 2 = 1) {s m : MulAut 
   have hfix : fixV (Subgroup.zpowers (s * m)) =
       fixV (Subgroup.zpowers s) ⊓ fixV (Subgroup.zpowers m) := by
     ext v
-    simp only [Subgroup.mem_inf, mem_fixV_zpowers_iff, MulAut.mul_apply]
+    simp only [Subgroup.mem_inf, Quasithin.mem_fixV_zpowers_iff_apply, MulAut.mul_apply]
     constructor
     · intro h
       have e1 : s (m v) = (m v * v⁻¹) * s v := by
@@ -78,7 +78,7 @@ theorem index_fixV_mul_of_mem_perpSub (hV : ∀ v : V, v ^ 2 = 1) {s m : MulAut 
           _ = 1 := by rw [h3, mul_inv_cancel]
       have hmem : s v * v⁻¹ ∈ commV (Subgroup.zpowers s) ⊓ fixV (Subgroup.zpowers s) := by
         refine Subgroup.mem_inf.2 ⟨Subgroup.subset_closure ⟨s, Subgroup.mem_zpowers s, v, rfl⟩, ?_⟩
-        rw [mem_fixV_zpowers_iff, e2, map_inv, hP1]
+        rw [Quasithin.mem_fixV_zpowers_iff_apply, e2, map_inv, hP1]
       rw [hinf, Subgroup.mem_bot, mul_inv_eq_one] at hmem
       refine ⟨hmem, ?_⟩
       rw [hmem, mul_inv_cancel] at e2
@@ -89,7 +89,7 @@ theorem index_fixV_mul_of_mem_perpSub (hV : ∀ v : V, v ^ 2 = 1) {s m : MulAut 
     refine eq_top_iff.2 (le_trans hsup.symm.le (sup_le (fun w hw => ?_) le_sup_left))
     rw [commV_zpowers_eq_map] at hw
     obtain ⟨v, -, rfl⟩ := hw
-    exact (le_sup_right : fixV (Subgroup.zpowers m) ≤ _) (mem_fixV_zpowers_iff.2 (hP2 v))
+    exact (le_sup_right : fixV (Subgroup.zpowers m) ≤ _) (Quasithin.mem_fixV_zpowers_iff_apply.2 (hP2 v))
   rw [hfix, Subgroup.index_inf, ← Subgroup.relIndex_sup_left, hsup', Subgroup.relIndex_top_right]
 
 theorem le_perpSub_of_sl2 (hV : ∀ v : V, v ^ 2 = 1) {F : Type*} [Field F] [Finite F]

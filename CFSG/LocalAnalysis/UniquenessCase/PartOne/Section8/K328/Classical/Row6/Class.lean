@@ -2,6 +2,8 @@ module
 
 import CFSG.ClassicalGroups.Unitary.Finite
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Matrix
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -12,27 +14,11 @@ open Matrix Polynomial LinearMap
 open scoped Polynomial
 open CFSG.LieType.Universal.Unitary CFSG.ClassicalGroups.Unitary
 
-private theorem k328r6c_three_ne_zero {F : Type} [Field F] [CharP F 2] : (3 : F) ≠ 0 := by
-  have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  have h31 : (3 : F) = 1 := by rw [show (3 : F) = 2 + 1 by norm_num, h2, zero_add]
-  rw [h31]; exact one_ne_zero
-
-private theorem k328r6c_omega_ne_one {F : Type} [Field F] [CharP F 2] {ω : F}
-    (hω : ω ^ 2 + ω + 1 = 0) : ω ≠ 1 := by
-  intro h
-  rw [h] at hω
-  have h3 : (3 : F) = 0 := by linear_combination hω
-  exact k328r6c_three_ne_zero h3
-
-private theorem k328r6c_omega_pow_three {F : Type} [Field F] {ω : F}
-    (hω : ω ^ 2 + ω + 1 = 0) : ω ^ 3 = 1 := by
-  linear_combination (ω - 1) * hω
-
 private theorem k328r6c_poly_prod {F : Type} [Field F] [CharP F 2] {ω : F}
     (hω : ω ^ 2 + ω + 1 = 0) :
     (X - C (1 : F)) * (X - C ω) * (X - C (ω ^ 2)) = X ^ 3 - 1 := by
   have h1 : ω + ω ^ 2 = -1 := by linear_combination hω
-  have h3 : ω ^ 3 = 1 := k328r6c_omega_pow_three hω
+  have h3 : ω ^ 3 = 1 := omega_cube hω
   have h2 : ω * ω ^ 2 = 1 := by rw [← pow_succ', h3]
   have hfac : (X - C ω) * (X - C (ω ^ 2)) = X ^ 2 + X + 1 := by
     calc (X - C ω) * (X - C (ω ^ 2))
@@ -50,10 +36,10 @@ private theorem k328r6c_eigenspace_finrank_sum {F : Type} [Field F] [CharP F 2]
     Module.finrank F (LinearMap.ker (Z - 1)) +
       Module.finrank F (LinearMap.ker (Z - ω • 1)) +
       Module.finrank F (LinearMap.ker (Z - ω ^ 2 • 1)) = 4 := by
-  have hωne1 : ω ≠ 1 := k328r6c_omega_ne_one hω
+  have hωne1 : ω ≠ 1 := omega_ne_one hω
   have hωne : ω ^ 2 ≠ 1 := by
     intro h
-    have h3 : ω ^ 3 = 1 := k328r6c_omega_pow_three hω
+    have h3 : ω ^ 3 = 1 := omega_cube hω
     have : ω = 1 := by
       calc ω = ω * ω ^ 2 := by rw [h, mul_one]
         _ = ω ^ 3 := by ring
@@ -65,7 +51,7 @@ private theorem k328r6c_eigenspace_finrank_sum {F : Type} [Field F] [CharP F 2]
     calc ω ^ 2 = ω * ω := by ring
       _ = ω * ω ^ 2 := by rw [← h]
       _ = ω ^ 3 := by ring
-      _ = 1 := k328r6c_omega_pow_three hω
+      _ = 1 := omega_cube hω
   have hcop12 : IsCoprime (X - C 1) (X - C ω : F[X]) :=
     isCoprime_X_sub_C_of_isUnit_sub
       (by rw [isUnit_iff_ne_zero]; exact sub_ne_zero.mpr (Ne.symm hωne1))
@@ -155,8 +141,8 @@ private theorem k328r6c_three_dvd_finrank_eigenspace {F : Type} [Field F] [Finty
         Matrix.toLin' (((y : X) : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F)
     rw [show ((((x * y : X) : GL (Fin 4) F)) : Matrix (Fin 4) (Fin 4) F) =
       (((x : X) : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) *
-        (((y : X) : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) from rfl, Matrix.toLin'_mul,
-      Module.End.mul_eq_comp]
+        (((y : X) : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) from rfl, Matrix.toLin'_apply', Matrix.mulVecLin_mul,
+      Module.End.mul_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply']
   have hcommZ : ∀ x : X, Xm x * Z = Z * Xm x := by
     intro x
     have hx : (x : GL (Fin 4) F) * z = z * (x : GL (Fin 4) F) :=
@@ -170,8 +156,8 @@ private theorem k328r6c_three_dvd_finrank_eigenspace {F : Type} [Field F] [Finty
         Matrix.toLin' (z : Matrix (Fin 4) (Fin 4) F) =
       Matrix.toLin' (z : Matrix (Fin 4) (Fin 4) F) *
         Matrix.toLin' (((x : X) : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F)
-    rw [Module.End.mul_eq_comp, Module.End.mul_eq_comp, ← Matrix.toLin'_mul, ← Matrix.toLin'_mul,
-      hm]
+    rw [Module.End.mul_eq_comp, Module.End.mul_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply',
+      ← Matrix.mulVecLin_mul, ← Matrix.mulVecLin_mul, hm]
   have hpres : ∀ x : X, ∀ v ∈ W, Xm x v ∈ W := by
     intro x v hv
     rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply]
@@ -185,7 +171,7 @@ private theorem k328r6c_three_dvd_finrank_eigenspace {F : Type} [Field F] [Finty
     apply LinearMap.ext
     intro v
     apply Subtype.ext
-    simp [XlFun, Xm, Matrix.toLin'_one]
+    simp [XlFun, Xm, Matrix.toLin'_apply', Matrix.mulVecLin_one]
   have hXl_mul : ∀ x y : X, XlFun (x * y) = XlFun x * XlFun y := by
     intro x y
     apply LinearMap.ext
@@ -245,10 +231,10 @@ private theorem k328r6c_eigenspace_sup_eq_top {F : Type} [Field F] [CharP F 2]
     (⊤ : Submodule F (Fin 4 → F)) =
       LinearMap.ker (Z - 1) ⊔ LinearMap.ker (Z - ω • 1) ⊔
         LinearMap.ker (Z - ω ^ 2 • 1) := by
-  have hωne1 : ω ≠ 1 := k328r6c_omega_ne_one hω
+  have hωne1 : ω ≠ 1 := omega_ne_one hω
   have hωne : ω ^ 2 ≠ 1 := by
     intro h
-    have h3 : ω ^ 3 = 1 := k328r6c_omega_pow_three hω
+    have h3 : ω ^ 3 = 1 := omega_cube hω
     have : ω = 1 := by
       calc ω = ω * ω ^ 2 := by rw [h, mul_one]
         _ = ω ^ 3 := by ring
@@ -260,7 +246,7 @@ private theorem k328r6c_eigenspace_sup_eq_top {F : Type} [Field F] [CharP F 2]
     calc ω ^ 2 = ω * ω := by ring
       _ = ω * ω ^ 2 := by rw [← h]
       _ = ω ^ 3 := by ring
-      _ = 1 := k328r6c_omega_pow_three hω
+      _ = 1 := omega_cube hω
   have hcop12 : IsCoprime (X - C 1) (X - C ω : F[X]) :=
     isCoprime_X_sub_C_of_isUnit_sub
       (by rw [isUnit_iff_ne_zero]; exact sub_ne_zero.mpr (Ne.symm hωne1))
@@ -363,12 +349,12 @@ private theorem k328r6c_norm_one_fixed {F : Type} [Field F] [Fintype F] [Decidab
     have ha' : (z : Matrix (Fin 4) (Fin 4) F) *ᵥ a = (1 : F) • a := by
       have hmem : a ∈ LinearMap.ker (Z - 1) := ha
       rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hmem
-      simpa [hZdef, Matrix.toLin'_apply] using hmem
+      simpa [hZdef, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hmem
     have hb' : (z : Matrix (Fin 4) (Fin 4) F) *ᵥ b = c • b := by
       have hmem : b ∈ LinearMap.ker (Z - c • 1) := hb
       rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
         sub_eq_zero] at hmem
-      simpa [hZdef, Matrix.toLin'_apply] using hmem
+      simpa [hZdef, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hmem
     have hva : herm σ v a = 0 := by
       have hspan : a ∈ F ∙ v := by rw [← hV1span]; exact ha
       rcases Submodule.mem_span_singleton.mp hspan with ⟨d, rfl⟩
@@ -376,7 +362,7 @@ private theorem k328r6c_norm_one_fixed {F : Type} [Field F] [Fintype F] [Decidab
     have hv' : (z : Matrix (Fin 4) (Fin 4) F) *ᵥ v = (1 : F) • v := by
       have hmem : v ∈ LinearMap.ker (Z - 1) := hv1
       rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hmem
-      simpa [hZdef, Matrix.toLin'_apply] using hmem
+      simpa [hZdef, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hmem
     have hvb : herm σ v b = 0 :=
       k328r6c_herm_eq_zero_of_eigen (by rw [map_one, one_mul]; exact hc1) hzSU hv' hb'
     rw [herm_add_right, hva, hvb, add_zero]
@@ -385,7 +371,7 @@ private theorem k328r6c_norm_one_fixed {F : Type} [Field F] [Fintype F] [Decidab
   have hZv : (z : Matrix (Fin 4) (Fin 4) F) *ᵥ v = v := by
     have hmem : v ∈ LinearMap.ker (Z - 1) := hv1
     rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at hmem
-    simpa [hZdef, Matrix.toLin'_apply] using hmem
+    simpa [hZdef, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hmem
   rw [Matrix.mulVec_smul, hZv]
 
 private theorem k328r6c_conj_diag {F : Type} [Field F] [Fintype F] [DecidableEq F] [CharP F 2]
@@ -411,7 +397,7 @@ private theorem k328r6c_conj_diag {F : Type} [Field F] [Fintype F] [DecidableEq 
   have hGv : G v = e3 := by
     have h := hgv
     rw [CFSG.ClassicalGroups.Unitary.smul_def σ] at h
-    simpa [G, Matrix.toLin'_apply] using h
+    simpa [G, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h
   have hmat_mul : ((g : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) *
       (((g : GL (Fin 4) F)⁻¹) : Matrix (Fin 4) (Fin 4) F) = 1 := by
     have h : (g : GL (Fin 4) F) * ((g : GL (Fin 4) F))⁻¹ = 1 :=
@@ -427,12 +413,14 @@ private theorem k328r6c_conj_diag {F : Type} [Field F] [Fintype F] [DecidableEq 
   have hGmul : G * Ginv = 1 := by
     change Matrix.toLin' ((g : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) *
       Matrix.toLin' (((g : GL (Fin 4) F)⁻¹) : Matrix (Fin 4) (Fin 4) F) = 1
-    rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hmat_mul, Matrix.toLin'_one]
+    rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hmat_mul,
+      Matrix.mulVecLin_one]
     rfl
   have hGinvmul : Ginv * G = 1 := by
     change Matrix.toLin' (((g : GL (Fin 4) F)⁻¹) : Matrix (Fin 4) (Fin 4) F) *
       Matrix.toLin' ((g : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) = 1
-    rw [Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hmat_invmul, Matrix.toLin'_one]
+    rw [Module.End.mul_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hmat_invmul,
+      Matrix.mulVecLin_one]
     rfl
   let φ : Module.Dual F (Fin 4 → F) := hermL σ e3
   have hφ : φ ≠ 0 := by
@@ -452,19 +440,19 @@ private theorem k328r6c_conj_diag {F : Type} [Field F] [Fintype F] [DecidableEq 
     have hiso : herm σ (G v) (G u) = herm σ v u := by
       have h := CFSG.ClassicalGroups.Unitary.herm_smul_smul σ g v u
       simp only [CFSG.ClassicalGroups.Unitary.smul_def σ] at h
-      simpa only [G, Matrix.toLin'_apply] using h
+      simpa only [G, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using h
     have hu' : (z : Matrix (Fin 4) (Fin 4) F) *ᵥ u = c • u := by
       have hmem : u ∈ LinearMap.ker (Z - c • 1) := hu
       rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.smul_apply, one_apply_eq_self,
         sub_eq_zero] at hmem
-      simpa [hZdef, Matrix.toLin'_apply] using hmem
+      simpa [hZdef, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hmem
     have hv' : (z : Matrix (Fin 4) (Fin 4) F) *ᵥ v = (1 : F) • v := by rw [hvfix, one_smul]
     rw [hiso, k328r6c_herm_eq_zero_of_eigen (by rw [map_one, one_mul]; exact hc1) hzSU hv' hu']
   let Gle : (Fin 4 → F) ≃ₗ[F] (Fin 4 → F) :=
     (Matrix.GeneralLinearGroup.toLin (g : GL (Fin 4) F)).toLinearEquiv
   have hGle : (Gle : (Fin 4 → F) →ₗ[F] (Fin 4 → F)) = G := by
     ext x
-    simp [Gle, G, Matrix.toLin'_apply]
+    simp [Gle, G, Matrix.toLin'_apply']
   have hGVc_fin : Module.finrank F (Vc.map G) = 3 := by
     rw [← hGle, LinearEquiv.finrank_map_eq]
     exact hc
@@ -475,10 +463,10 @@ private theorem k328r6c_conj_diag {F : Type} [Field F] [Fintype F] [DecidableEq 
     rw [show e3 = Pi.single 3 1 from rfl, herm_single_left, map_one, one_mul]
     simp [hi]
   have hZv : Z v = v := by
-    simpa [Z, Matrix.toLin'_apply] using hvfix
+    simpa [Z, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hvfix
   have hZmul : Matrix.toLin' (((g * z * g⁻¹ : GL (Fin 4) F)) : Matrix (Fin 4) (Fin 4) F) =
       G * Z * Ginv := by
-    simp only [G, Ginv, Z, ← Matrix.toLin'_mul, Module.End.mul_eq_comp]
+    simp only [G, Ginv, Z, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, Module.End.mul_eq_comp]
     rw [show (((g * z * g⁻¹ : GL (Fin 4) F)) : Matrix (Fin 4) (Fin 4) F) =
       ((g : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * (z : Matrix (Fin 4) (Fin 4) F) *
         (((g : GL (Fin 4) F)⁻¹) : Matrix (Fin 4) (Fin 4) F) from by
@@ -505,7 +493,7 @@ private theorem k328r6c_conj_diag {F : Type} [Field F] [Fintype F] [DecidableEq 
     rw [hZw, map_smul, hwG]
   have hZ₀ (i : Fin 4) : Matrix.toLin' (Matrix.diagonal ![c, c, c, 1]) (Pi.single i 1) =
       ![c, c, c, 1] i • Pi.single i 1 := by
-    rw [Matrix.toLin'_apply, Matrix.mulVec_single_one]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVec_single_one]
     funext j
     by_cases hji : j = i
     · subst hji; simp [Matrix.col_apply]
@@ -540,8 +528,8 @@ theorem row6_class (F : Type) [Field F] [Fintype F] [DecidableEq F]
     (SUid_eq_statedSU (p := 2) (f := 3) hcard 4).symm
   intro z hzH hzo X hXH hzX hXc hXperf
   have hzSU : z ∈ SUid σ 4 := hSU ▸ hzH
-  have hω3 : ω ^ 3 = 1 := k328r6c_omega_pow_three hω
-  have hωne : ω ≠ 1 := k328r6c_omega_ne_one hω
+  have hω3 : ω ^ 3 = 1 := omega_cube hω
+  have hωne : ω ≠ 1 := omega_ne_one hω
   have hω2_3 : (ω ^ 2) ^ 3 = 1 := by
     rw [← pow_mul, show 2 * 3 = 3 * 2 by norm_num, pow_mul, hω3, one_pow]
   have hω2ne : ω ^ 2 ≠ 1 := by
@@ -560,8 +548,8 @@ theorem row6_class (F : Type) [Field F] [Fintype F] [DecidableEq F]
     have hm : ((z : Matrix (Fin 4) (Fin 4) F)) ^ 3 = 1 := by
       rw [← Units.val_pow_eq_pow_val, hzo3, Units.val_one]
     rw [show Z ^ 3 = Matrix.toLin' (((z : Matrix (Fin 4) (Fin 4) F)) ^ 3) from by
-      rw [Matrix.toLin'_pow]]
-    rw [hm, Matrix.toLin'_one]
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_pow]; rfl]
+    rw [hm, Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   have hz_ne_one : z ≠ 1 := by
     intro h

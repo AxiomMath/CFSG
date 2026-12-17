@@ -6,6 +6,8 @@ public import Mathlib.RingTheory.Coalgebra.IsFrobenius
 public import Mathlib.RingTheory.HopfAlgebra.Basic
 public import Mathlib.Tactic.Basify
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -79,34 +81,11 @@ theorem mem_ker_muHom_iff (hsemi : AllSemilin E A) (a : A) :
     exact semilin_unique (mu_spec hsemi a) (ν := 1) h
 
 
-theorem card_le_two_of_forall_eq {G : Type*} [Group G] [Finite G]
-    (h : ∀ x y : G, x ≠ 1 → y ≠ 1 → x = y) : Nat.card G ≤ 2 := by
-  classical
-  have := Fintype.ofFinite G
-  rw [Nat.card_eq_fintype_card]
-  by_cases hall : ∀ x : G, x = 1
-  · have : Fintype.card G ≤ 1 :=
-      Fintype.card_le_one_iff.mpr fun x y => (hall x).trans (hall y).symm
-    omega
-  · obtain ⟨x₀, hx₀⟩ := not_forall.mp hall
-    have hsub : (Finset.univ : Finset G) ⊆ {1, x₀} := by
-      intro x _
-      by_cases hx : x = 1
-      · simp [hx]
-      · simp [h x x₀ hx hx₀]
-    calc Fintype.card G = (Finset.univ : Finset G).card := Finset.card_univ.symm
-      _ ≤ ({1, x₀} : Finset G).card := Finset.card_le_card hsub
-      _ ≤ 2 := Finset.card_le_two
-
 theorem mu_involutive (hsemi : AllSemilin E A) (h2 : ∀ a ∈ A, a * a = 1) (a : A) (c : F) :
     mu hsemi a (mu hsemi a c) = c := by
   have h1 : a * a = 1 := Subtype.ext (h2 a.1 a.2)
   have h3 : muHom hsemi a * muHom hsemi a = 1 := by rw [← map_mul, h1, map_one]
   exact congrArg (fun θ : F ≃+* F => θ c) h3
-
-theorem exists_ne_of_ne_one (θ : F ≃+* F) (h : θ ≠ 1) : ∃ x, θ x ≠ x := by
-  by_contra hcon
-  exact h (RingEquiv.ext fun x => by_contra fun hx => hcon ⟨x, hx⟩)
 
 theorem card_range_muHom_le_two [Finite F] (hsemi : AllSemilin E A)
     (h2 : ∀ a ∈ A, a * a = 1) : Nat.card (muHom hsemi).range ≤ 2 := by
@@ -234,10 +213,6 @@ theorem hat_hat {a : Y ≃ₗ[ZMod 2] Y} (haa : a * a = 1) (v : Fin 3 → F) :
   show E (a (E.symm (E (a (E.symm v))))) = v
   rw [AddEquiv.symm_apply_apply, apply_apply_of_mul_self haa, AddEquiv.apply_symm_apply]
 
-omit [Field F] in
-theorem card_fin3_fun [Fintype F] : Nat.card (Fin 3 → F) = Fintype.card F ^ 3 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_fun, Fintype.card_fin]
-
 theorem card_fix_sq_of_nonlinear [Fintype F] [CharP F 2] (hsemi : AllSemilin E A)
     (h2 : ∀ a ∈ A, a * a = 1) (a : A) (hnl : mu hsemi a ≠ 1) :
     Nat.card {y : Y // a.1 y = y} ^ 2 = Fintype.card F ^ 3 := by
@@ -245,7 +220,7 @@ theorem card_fix_sq_of_nonlinear [Fintype F] [CharP F 2] (hsemi : AllSemilin E A
   have hdesc := card_fix_sq_of_semilinear_involution (K := F) (C := Fin 3 → F)
     (mu hsemi a).toRingHom (mu_involutive hsemi h2 a) ⟨c, hc⟩ (hat E a.1) (hat_smul hsemi a)
     (hat_hat (h2 a.1 a.2))
-  rw [card_fin3_fun] at hdesc
+  rw [card_fin3] at hdesc
   have e : {y : Y // a.1 y = y} ≃ {v : Fin 3 → F // hat E a.1 v = v} :=
     E.toEquiv.subtypeEquiv fun y => by
       rw [hat_apply]

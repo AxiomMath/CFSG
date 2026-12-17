@@ -11,11 +11,6 @@ open CFSG.StandardType CFSG.Blueprint CFSG.Open
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem qTwoDegRM_card_coxA (n : ℕ) :
-    Nat.card (CoxeterMatrix.A n).Group = (n + 1).factorial := by
-  obtain ⟨e, -⟩ := ggCoxeterA_mulEquivPerm n
-  rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-
 theorem qTwoDeg_rm_of_equal_degree
     {B Bs : Subgroup G} {x : G} {L D J : Subgroup G} {𝒦 : Finset (Subgroup G)}
     (hcfg : GGSecFiveRouteCfg 3 B Bs x L D J 𝒦)
@@ -35,11 +30,11 @@ theorem qTwoDeg_rm_of_equal_degree
         = Nat.card ((CoxeterMatrix.A (N - 1)).reindex e').Group := (Nat.card_congr e.toEquiv).symm
       _ = Nat.card (CoxeterMatrix.A (N - 1)).Group :=
           Nat.card_congr ((CoxeterMatrix.A (N - 1)).reindexGroupEquiv e').toEquiv
-      _ = (N - 1 + 1).factorial := qTwoDegRM_card_coxA (N - 1)
+      _ = (N - 1 + 1).factorial := l05nK3a_card_coxeterA (N - 1)
       _ = N.factorial := by rw [Nat.sub_add_cancel (by omega : 1 ≤ N)]
   have hcardL : Nat.card ↥(ggAutomizer L Bs) = m.factorial := by
     obtain ⟨e0, -⟩ := hrow.weyl
-    rw [← Nat.card_congr e0.toEquiv, qTwoDegRM_card_coxA, Nat.sub_add_cancel (by omega : 1 ≤ m)]
+    rw [← Nat.card_congr e0.toEquiv, l05nK3a_card_coxeterA, Nat.sub_add_cancel (by omega : 1 ≤ m)]
   have hle : ggAutomizer L Bs ≤ ggAutomizerJoin L Bs 𝒦 := le_sup_left
   have heq : ggAutomizer L Bs = ggAutomizerJoin L Bs 𝒦 :=
     Subgroup.eq_of_le_of_card_ge hle (le_of_eq (by rw [hcardJoin, hcardL, hNm]))

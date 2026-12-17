@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HDesc2Lin
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LieType.BorelTits.FormFlag
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -13,16 +16,6 @@ open CFSG.LieType.BorelTits
 section AbsSp
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [AddCommGroup V] [Module K V]
-
-omit [Finite K] in
-theorem two_eq_zero_K : (2 : K) = 0 := by
-  have := CharP.cast_eq_zero K 2
-  simpa using this
-
-include K in
-omit [Finite K] in
-theorem add_self_eq_zero_V (v : V) : v + v = 0 := by
-  rw [← two_smul K v, two_eq_zero_K, zero_smul]
 
 variable {E : Type} [Group E]
 
@@ -43,8 +36,8 @@ theorem sq_eq_one_of_trivial_on_lagrangian (F : ReflForm K V) (ρ : E →* Modul
     have h := hy _ (hmem v)
     rw [map_sub] at h
     rw [map_mul, mul_apply_eq_comp, one_apply_eq_self]
-    have h2 := add_self_eq_zero_V (K := K) (ρ y v)
-    have h3 := add_self_eq_zero_V (K := K) v
+    have h2 := StandardType.TorDNs.dnsRot_add_self (F := K) (ρ y v)
+    have h3 := StandardType.TorDNs.dnsRot_add_self (F := K) v
     calc ρ y (ρ y v) = (ρ y v - v) + ρ y v := by rw [← h]; abel
       _ = (ρ y v + ρ y v) - v := by abel
       _ = -v := by rw [h2]; simp
@@ -97,7 +90,7 @@ theorem casePoint (hP3 : ∀ d : K, d ^ 3 = 1 → d = 1) [FiniteDimensional K V]
   have := Fintype.ofFinite E
   obtain ⟨k, hk⟩ := hcard
   have h3K : (3 : K) = 1 := by
-    have := two_eq_zero_K (K := K)
+    have := RankThree.GF2n.Smith81.seg_two (K := K)
     linear_combination this
   have hn : ((Fintype.card E : ℕ) : K) = 1 := by
     rw [← Nat.card_eq_fintype_card, hk]

@@ -36,9 +36,9 @@ public theorem aSeven_no_involution_centralizes_prime_five_seven
     apply Subtype.ext
     exact h
   have hord : orderOf σ = p := orderOf_eq_prime hσp hσne
-  have hcard : σ.support.card < 2 * orderOf σ := by
-    have hle : σ.support.card ≤ 7 := by
-      simpa using Finset.card_le_card (Finset.subset_univ σ.support)
+  have hcard : σ.supportFinset.card < 2 * orderOf σ := by
+    have hle : σ.supportFinset.card ≤ 7 := by
+      simpa using Finset.card_le_card (Finset.subset_univ σ.supportFinset)
     have hlt : 7 < 2 * p := by
       rcases hp57 with rfl | rfl <;> norm_num
     omega
@@ -48,17 +48,17 @@ public theorem aSeven_no_involution_centralizes_prime_five_seven
     exact congrArg Subtype.val hcomm
   rcases (hc.commute_iff).mp hcommτσ with ⟨hc', hpow⟩
   rcases Subgroup.mem_zpowers_iff.mp hpow with ⟨k, hk⟩
-  have hres (y : Fin 7) (hy : y ∈ σ.support) : τ y = (σ ^ k) y := by
+  have hres (y : Fin 7) (hy : y ∈ σ.supportFinset) : τ y = (σ ^ k) y := by
     have h := congrArg (fun f : Equiv.Perm (Fin 7) => f y) hk.symm
     have hsub : Equiv.Perm.ofSubtype (τ.subtypePerm hc') y = τ y := by
       rw [Equiv.Perm.ofSubtype_apply_of_mem
-        (p := fun z : Fin 7 => z ∈ σ.support) (τ.subtypePerm hc') hy]
+        (p := fun z : Fin 7 => z ∈ σ.supportFinset) (τ.subtypePerm hc') hy]
       rfl
     simpa [hsub] using h
   have hτ2 : τ ^ 2 = 1 := by
     simpa [τ, pow_two] using
       congrArg (fun z : alternatingGroup (Fin 7) => (z : Equiv.Perm (Fin 7))) ht2
-  obtain ⟨a, ha⟩ := hc.nonempty_support
+  obtain ⟨a, ha⟩ := hc.nonempty_supportFinset
   have hfix : (σ ^ k) ((σ ^ k) a) = a := by
     have h1 : τ (τ a) = a := by
       have hc : (τ ^ 2) a = a :=
@@ -66,20 +66,20 @@ public theorem aSeven_no_involution_centralizes_prime_five_seven
       simpa [τ, pow_two] using hc
     have h2 : τ a = (σ ^ k) a := hres a ha
     have h3 : τ ((σ ^ k) a) = (σ ^ k) ((σ ^ k) a) := by
-      have hmem : (σ ^ k) a ∈ σ.support := by
-        exact Equiv.Perm.zpow_apply_mem_support.mpr ha
+      have hmem : (σ ^ k) a ∈ σ.supportFinset := by
+        exact Equiv.Perm.zpow_apply_mem_supportFinset.mpr ha
       exact hres ((σ ^ k) a) hmem
     calc
       (σ ^ k) ((σ ^ k) a) = τ ((σ ^ k) a) := h3.symm
       _ = τ (τ a) := by rw [h2]
       _ = a := h1
-  have hcOn : σ.IsCycleOn (σ.support : Set (Fin 7)) := by
+  have hcOn : σ.IsCycleOn (σ.supportFinset : Set (Fin 7)) := by
     convert hc.isCycleOn using 1
     ext y
-    simp [Equiv.Perm.mem_support]
+    simp [Equiv.Perm.mem_supportFinset_iff]
   have hzpow : (σ ^ (2 * k : ℤ)) a = a := by
     simpa [zpow_add, two_mul] using hfix
-  have hzdiv : ((σ.support.card : ℤ) ∣ 2 * k) :=
+  have hzdiv : ((σ.supportFinset.card : ℤ) ∣ 2 * k) :=
     (hcOn.zpow_apply_eq ha).mp hzpow
   have hnat : p ∣ (2 * k).natAbs := by
     rw [← hc.orderOf, hord] at hzdiv
@@ -95,46 +95,46 @@ public theorem aSeven_no_involution_centralizes_prime_five_seven
   have hpz0 : (p : ℤ) ∣ (k.natAbs : ℤ) := Int.natCast_dvd_natCast.mpr hpk
   have hpz : (p : ℤ) ∣ k := by
     simpa using Int.natAbs_dvd.mpr hpz0
-  have hτfix : ∀ y : Fin 7, y ∈ σ.support → τ y = y := by
+  have hτfix : ∀ y : Fin 7, y ∈ σ.supportFinset → τ y = y := by
     intro y hy
     have hk1 : (σ ^ k) y = y := by
-      have hd : ((σ.support.card : ℤ) ∣ k) := by
+      have hd : ((σ.supportFinset.card : ℤ) ∣ k) := by
         rw [← hc.orderOf, hord]
         exact hpz
       exact (hcOn.zpow_apply_eq hy).mpr hd
     rw [hres y hy, hk1]
-  have hsp : σ.support.card = p := by
+  have hsp : σ.supportFinset.card = p := by
     rw [← hc.orderOf, hord]
-  have hsub : τ.support ⊆ σ.supportᶜ := by
+  have hsub : τ.supportFinset ⊆ σ.supportFinsetᶜ := by
     intro y hy
     rw [Finset.mem_compl]
     intro hyσ
-    have hyne : τ y ≠ y := Equiv.Perm.mem_support.mp hy
+    have hyne : τ y ≠ y := Equiv.Perm.mem_supportFinset_iff.mp hy
     exact hyne (hτfix y hyσ)
-  have hcardle : τ.support.card ≤ 7 - σ.support.card := by
+  have hcardle : τ.supportFinset.card ≤ 7 - σ.supportFinset.card := by
     have hle := Finset.card_le_card hsub
     rwa [Finset.card_compl] at hle
   rcases hp57 with hp5 | hp7
   · subst p
-    have hle2 : τ.support.card ≤ 2 := by
+    have hle2 : τ.supportFinset.card ≤ 2 := by
       omega
-    have hne0 : τ.support.card ≠ 0 := by
+    have hne0 : τ.supportFinset.card ≠ 0 := by
       intro h0
       apply ht
       apply Subtype.ext
-      exact Equiv.Perm.card_support_eq_zero.mp h0
-    have hne1 : τ.support.card ≠ 1 := Equiv.Perm.card_support_ne_one τ
-    have hcard2 : τ.support.card = 2 := by omega
-    have hswap : τ.IsSwap := Equiv.Perm.card_support_eq_two.mp hcard2
+      exact Equiv.Perm.card_supportFinset_eq_zero.mp h0
+    have hne1 : τ.supportFinset.card ≠ 1 := Equiv.Perm.card_supportFinset_ne_one τ
+    have hcard2 : τ.supportFinset.card = 2 := by omega
+    have hswap : τ.IsSwap := Equiv.Perm.card_supportFinset_eq_two.mp hcard2
     have hsign : Equiv.Perm.sign τ = -1 := hswap.sign_eq
     have hsign1 : Equiv.Perm.sign τ = 1 := by
       exact (MonoidHom.mem_ker (f := Equiv.Perm.sign)).mp t.property
     have hbad : (-1 : ℤˣ) = 1 := hsign.symm.trans hsign1
     norm_num at hbad
   · subst p
-    have hle0 : τ.support.card ≤ 0 := by omega
-    have hcard0 : τ.support.card = 0 := by omega
-    have hτ1 : τ = 1 := Equiv.Perm.card_support_eq_zero.mp hcard0
+    have hle0 : τ.supportFinset.card ≤ 0 := by omega
+    have hcard0 : τ.supportFinset.card = 0 := by omega
+    have hτ1 : τ = 1 := Equiv.Perm.card_supportFinset_eq_zero.mp hcard0
     apply ht
     apply Subtype.ext
     exact hτ1

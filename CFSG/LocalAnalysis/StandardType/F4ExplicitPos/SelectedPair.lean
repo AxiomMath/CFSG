@@ -48,14 +48,14 @@ theorem rootSubgroup_map_frobGL
     obtain ⟨y, hy, rfl⟩ := hx
     rw [mem_rootSubgroup] at hy ⊢
     obtain ⟨c, rfl⟩ := hy
-    exact ⟨σ c, (frobGL_pinnedX_native σ α c).symm⟩
+    exact ⟨σ c, (HardMathSupport.Timmesfeld.LangTorus.frobGL_pinnedX σ α c).symm⟩
   · intro x hx
     rw [mem_rootSubgroup] at hx
     obtain ⟨c, rfl⟩ := hx
     obtain ⟨d, rfl⟩ := σ.surjective c
     rw [Subgroup.mem_map]
     exact ⟨pinnedX τ Ω α d, by rw [mem_rootSubgroup]; exact ⟨d, rfl⟩,
-      frobGL_pinnedX_native σ α d⟩
+      HardMathSupport.Timmesfeld.LangTorus.frobGL_pinnedX σ α d⟩
 
 theorem rootSubgroup_conj_step_stable
     {τ : Tag} {Ω : Type} [Field Ω] [IsAlgClosed Ω] [CharP Ω 2]

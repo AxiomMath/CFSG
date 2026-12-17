@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.GMS.CoTwoAssembly
 public import CFSG.Monster.GMS.CoTwoAutKer
 public import CFSG.Sporadic.Co1.Module.CoTwoAutGraph
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -82,7 +83,7 @@ theorem Tadj_smul_iff {g : Co1} (hg : g ∈ co1Stab v₂) {u : Fin 24 → ZMod 2
     co1Act g u ∈ Tadj ↔ u ∈ Tadj := by
   refine ⟨fun h => ?_, Tadj_smul hg⟩
   have := Tadj_smul (inv_mem hg) h
-  rwa [CoTwoModule.co1Act_inv_apply] at this
+  rwa [Tri.co1Act_inv_co1Act] at this
 
 theorem cls_three_smul {g : Co1} (hg : g ∈ co1Stab v₂) {ω : Fin 24 → ZMod 2}
     (hω : ω ∈ Pairs.cls 3) : co1Act g ω ∈ Pairs.cls 3 := cls_smul hg hω
@@ -121,7 +122,7 @@ theorem perp_le_span
         rw [show co1Act A v₂ = v₂ from hA]
         exact v₂_mem_spanΩ
     exact Submodule.mem_comap.1 (h1 hz)
-  rcases co2McLFacts.irred_co2 v₂ CoTwoModule.v₂_mem_co1Orbit spanΩ v₂_mem_spanΩ hYperp hinv with
+  rcases co2McLFacts.irred_co2 v₂ Sporadic.Co1.Module.CoTwoAut.v₂_mem_orbit0 spanΩ v₂_mem_spanΩ hYperp hinv with
     h | h
   · exfalso
     have hω : vtx 0 ∈ spanΩ := mem_spanΩ_of_cls (vtx_mem_cls_three 0)
@@ -185,7 +186,7 @@ theorem eq_one_of_trivial_on_cls
       show co1Act g v₂ + v₂ = 0
       rw [show co1Act g v₂ = v₂ from hg]
       exact vec_add_self v₂))
-  exact CoTwoAutKer.eq_one_of_trivial_on_perp CoTwoModule.v₂_mem_co1Orbit hg hperp
+  exact CoTwoAutKer.eq_one_of_trivial_on_perp Sporadic.Co1.Module.CoTwoAut.v₂_mem_orbit0 hg hperp
 
 theorem vtx_add_mem01 {ω : Fin 24 → ZMod 2} {a i : Fin 2300}
     (ha : ω = vtx a ∨ ω = v₂ + vtx a) (hi : ω = vtx i ∨ ω = v₂ + vtx i) :
@@ -245,7 +246,7 @@ theorem kperm_mul
     {g h : Co1} (hg : g ∈ co1Stab v₂) (hh : h ∈ co1Stab v₂) (i : Fin 2300) :
     kperm (g * h) i = kperm g (kperm h i) := by
   show idx (co1Act (g * h) (vtx i)) = idx (co1Act g (vtx (kperm h i)))
-  rw [CoTwoModule.co1Act_mul_apply]
+  rw [EdgeSq.co1Act_mul_apply]
   rcases kperm_spec hh i with e | e
   · rw [e]
   · rw [e, map_add, show co1Act g v₂ = v₂ from hg]

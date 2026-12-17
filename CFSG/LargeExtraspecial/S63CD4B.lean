@@ -2,7 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S63CD4Class
 public import CFSG.LargeExtraspecial.S63CD4At
-public import Certificates.Certificate21113
+import Certificates.Kernel.S63K.C21113
+import CFSG.Shared.Certificates.Kernel.D4.Card8078
 
 public section
 
@@ -10,8 +11,6 @@ namespace CFSG.LargeExtraspecial.S63
 
 open Subgroup CFSG.Quasithin CFSG.Sporadic.SmallF2.Native
 open CFSG.Monster.B.Co2 (allLt_spec)
-
-theorem d4BCheck_eq_true : d4BCheck = true := Certificates.certificate21113
 
 theorem parts_of_d4BCheckOn {D : EnumData} {c3 : ℕ} {P2 Z : List ℕ}
     (h : d4BCheckOn D c3 P2 Z = true) :
@@ -30,7 +29,7 @@ theorem parts_of_d4BCheckOn {D : EnumData} {c3 : ℕ} {P2 Z : List ℕ}
 
 theorem exists_d4BCheckOn :
     ∃ D c3, d4BCheckOn D c3 (twoSet D c3) (zSet D (twoSet D c3)) = true :=
-  ⟨_, _, d4BCheck_eq_true⟩
+  ⟨_, _, CertificateChecks.KernelS63.C21113.c21113⟩
 
 theorem cGens_hyp : ∀ k < cGens.size, RepE d4E cGens[k]! (cGH k) ∧ cGH k * cGH k = 1 := by
   obtain ⟨D, c3, h⟩ := exists_d4BCheckOn
@@ -55,7 +54,7 @@ theorem card_d4C : Nat.card d4C = 3072 := by
 
 theorem centralizer_d4t_le :
     centralizer ({d4t} : Set trialityGroup8) ≤ d4C := by
-  have : Finite trialityGroup8 := Nat.finite_of_card_ne_zero (by rw [card_trialityGroup8]; norm_num)
+  have : Finite trialityGroup8 := Nat.finite_of_card_ne_zero (by rw [CertificateChecks.KernelD4.card8078]; norm_num)
   have heq : d4C = centralizer ({d4t} : Set trialityGroup8) :=
     Subgroup.eq_of_le_of_card_ge d4C_le_centralizer (card_d4C ▸ card_centralizer_d4t_le)
   exact heq.symm.le

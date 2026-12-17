@@ -37,26 +37,6 @@ theorem exists_normal_three_of_normalizing (P : Sylow 3 X) (h9 : 9 ∣ Nat.card 
     exact Nat.dvd_of_mul_dvd_mul_left hpos h2
   exact exists_normal_three_of_index P h9 hWN hidx
 
-omit [Finite X] in
-theorem le_normalizer_of_commute {P A : Subgroup X} (h : ∀ a ∈ A, ∀ x ∈ P, a * x = x * a) :
-    A ≤ Subgroup.normalizer (P : Set X) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro n
-  have hconj : ∀ z ∈ A, ∀ x ∈ P, z * x * z⁻¹ = x := fun z hz x hx => by
-    rw [h z hz x hx]
-    group
-  constructor
-  · intro hn
-    rw [hconj a ha n hn]
-    exact hn
-  · intro hn
-    have h2 := hconj a⁻¹ (A.inv_mem ha) _ hn
-    have h3 : a⁻¹ * (a * n * a⁻¹) * a⁻¹⁻¹ = n := by group
-    rw [h3] at h2
-    rw [h2]
-    exact hn
-
 theorem mem_normalizer_of_map_mem_normalizer {Y Z : Type*} [Group Y] [Finite Y] [Group Z]
     (ψ : Y →* Z) (hK2 : IsPGroup 2 ψ.ker) (hKc : ∀ k ∈ ψ.ker, ∀ y : Y, k * y = y * k)
     (P : Sylow 3 Y) {w : Y}

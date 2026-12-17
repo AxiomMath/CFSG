@@ -6,6 +6,10 @@ public import CFSG.Quasithin.SteinbergBMPerfectSubnormalSignalizer
 public import CFSG.Quasithin.EmptyFaithful.S14612DC
 public import CFSG.Quasithin.EmptyFaithful.S146P4
 public import CFSG.Quasithin.EmptyFaithful.S146P5
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -60,12 +64,12 @@ theorem normalizer_kz_le_mcOf_14615 (S : Setting146 G T M) (h5 : Stage1461Five) 
   have h1 : ⁅conjClosure (VZ T M) H, Kz⁆ ≤ ⁅pCoreOf 2 (mcOf T), Kz⁆ :=
     Subgroup.commutator_mono (hUHU.trans hUQ) le_rfl
   have h2 : ⁅pCoreOf 2 (mcOf T), Kz⁆ ≤ pCoreOf 2 (mcOf T) :=
-    S145.commutator_le_of_le_normalizer (hKzG.trans hQ₁N)
+    commutator_le_left_of_le_normalizer (hKzG.trans hQ₁N)
   have h3 : ⁅pCoreOf 2 (mcOf T), Kz⁆ ≤ Kz := by
     rw [Subgroup.commutator_comm]
-    exact S145.commutator_le_of_le_normalizer ((pCoreOf_le 2 (mcOf T)).trans hGN)
+    exact commutator_le_left_of_le_normalizer ((pCoreOf_le 2 (mcOf T)).trans hGN)
   have hnorm : Kz ≤ Subgroup.normalizer ((pCoreOf 2 (mcOf T) ⊓ Kz : Subgroup G) : Set G) :=
-    S146A.le_normalizer_of_forall_conj_mem fun g hg x hx =>
+    CFSG.le_normalizer_of_conj fun g hg x hx =>
       ⟨(Subgroup.mem_normalizer_iff.mp (hQ₁N (hKzG hg)) x).mp hx.1,
         Kz.mul_mem (Kz.mul_mem hg hx.2) (Kz.inv_mem hg)⟩
   have h4 : pCoreOf 2 (mcOf T) ⊓ Kz ≤ pCoreOf 2 Kz :=
@@ -225,7 +229,7 @@ theorem le_closure_five_of_simple_quotient {X K W : Subgroup G} (hKW : K ≤ W) 
     refine ⟨(a : G), Subgroup.mem_subgroupOf.mp ha, (a : G)⁻¹ * k, ?_, by group⟩
     have h1 : a⁻¹ * ⟨k, hk⟩ ∈ CFSG.Open.pCore 2 ↥K := QuotientGroup.eq.mp hak
     exact ⟨a⁻¹ * ⟨k, hk⟩, h1, by simp⟩
-  have hKN : K ≤ Subgroup.normalizer (A : Set G) := S146A.le_normalizer_of_forall_conj_mem hconj
+  have hKN : K ≤ Subgroup.normalizer (A : Set G) := CFSG.le_normalizer_of_conj hconj
   have hle : K ≤ A :=
     CFSG.Quasithin.SteinbergBM.perfect_le_of_le_mul_pGroup Nat.prime_two
       (pCoreOf_isPGroup 2 K) hAK hKN hKAR le_rfl (perfect_of_mem_cComp hK)

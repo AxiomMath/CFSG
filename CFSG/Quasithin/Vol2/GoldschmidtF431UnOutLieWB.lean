@@ -44,17 +44,11 @@ theorem wcl_mem_P_of_bar (a b c d : K) (ha : h.bar a = a) (hb : h.bar b = b)
   rw [ha, hc, hd]
   linear_combination (d + a * c) * CharTwo.two_eq_zero (R := K)
 
-theorem wcl_comm_z1X {u : Xg h} (hu : u ∈ Psy h) : u * z1X h = z1X h * u := by
-  have hz : (z1X h : GL (Fin 4) K) ∈ CFSG.centerIn (miyamotoP h) := by
-    rw [centerIn_miyamotoP]
-    exact z1X_mem_ZX h
-  exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hz.2 (u : GL (Fin 4) K) hu)
-
 theorem wcl_z1X_mem_Pfx : z1X h ∈ Pfx h := ⟨z1X_mem_Psy h, fa_z1X h _⟩
 
 theorem wcl_cj_z1X_mem_center (F₂ : Subgroup (K ≃+* K)) :
     cj h (z1X h) ∈ centerOf (spTf (Ssd h (Psy h) (fStab_Psy h) F₂) (fbar h)) := by
-  rw [mem_centerOf_iff, spTf_Ssd]
+  rw [A1c.mem_centerOf_iff, spTf_Ssd]
   refine ⟨cj_mem_Ssd h (wcl_z1X_mem_Pfx h), fun t ht => ?_⟩
   obtain ⟨u, hu, φ, -, rfl⟩ := ht
   have e1 : fa h φ * cj h (z1X h) = cj h (z1X h) * fa h φ := by
@@ -62,7 +56,7 @@ theorem wcl_cj_z1X_mem_center (F₂ : Subgroup (K ≃+* K)) :
     rw [fa_z1X] at this
     calc fa h φ * cj h (z1X h) = (fa h φ * cj h (z1X h) * (fa h φ)⁻¹) * fa h φ := by group
       _ = cj h (z1X h) * fa h φ := by rw [this]
-  rw [mul_assoc, e1, ← mul_assoc, ← mul_assoc, ← cj_mul, ← cj_mul, wcl_comm_z1X h hu.1]
+  rw [mul_assoc, e1, ← mul_assoc, ← mul_assoc, ← cj_mul, ← cj_mul, LL.Psy_cent_z1 h hu.1]
 
 theorem wcl_exists_lambda (hf : 2 ≤ f) : ∃ l : K, h.bar l = l ∧ l ≠ 0 ∧ l ≠ 1 := by
   have := h.finite

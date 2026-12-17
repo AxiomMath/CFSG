@@ -57,14 +57,11 @@ import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Native
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeBasic
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.Reduced
 import CFSG.Quasithin.Background.A3Structure312
-import CFSG.Quasithin.Background.F3
 import CFSG.Quasithin.Background.SmithB42G2FNat
 import CFSG.Quasithin.Background.SmithB42G2FOff
 import CFSG.Quasithin.EmptyFaithful.S1414Defs
 import CFSG.Quasithin.EmptyFaithful.S1417Sylow
 import CFSG.Quasithin.EmptyFaithful.S141Statements
-import CFSG.Quasithin.H13.J4Order
-import CFSG.Quasithin.H13.J4OrderBase
 import CFSG.Quasithin.Recognition.F4Moufang
 import CFSG.Quasithin.Recognition.F4Thirtyone
 import CFSG.Quasithin.Vol2.Ch11G2Q8LineGen
@@ -78,7 +75,8 @@ import CFSG.RankThree.PartTwo.Sec12.Notation
 import CFSG.RankThree.PartTwo.Sec8.Pairs
 import CFSG.RankThree.PartTwo.Sec8.Statements
 import CFSG.Sporadic.Schreier.J4SProfileNode
-import Certificates.Certificate8026Base
+import Certificates.Certificate7014
+import Certificates.Data.CFSGNative.H13.J4Data
 
 public section
 
@@ -165,13 +163,6 @@ private theorem orderOf_g2N_one_one
   exact (orderOf_eq_prime_pow (p := 2) (n := 2) hne (by norm_num [h8])).trans
     (by norm_num : 2 ^ (2 + 1) = 8)
 
-private theorem isElemAbelian_two_of_forall_sq_eq_one {Y : Type*} [Group Y] {E : Subgroup Y}
-    (h : ∀ e ∈ E, e ^ 2 = 1) : CFSG.Open.IsElemAbelian 2 E := by
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, h⟩
-  have h1 : ∀ y ∈ E, y⁻¹ = y := fun y hy => inv_eq_of_mul_eq_one_right (by rw [← sq, h y hy])
-  rw [Subgroup.coe_mul, Subgroup.coe_mul, ← h1 _ (mul_mem a.2 b.2), mul_inv_rev, h1 _ a.2,
-    h1 _ b.2]
-
 section Model
 
 variable
@@ -191,7 +182,7 @@ theorem card_le_of_sq_eq_one_of_lieModel_G2 (hX : LieModel X .G2 m 2 x)
   obtain ⟨rfl, hx⟩ := lieModel_G2_params hX
   obtain ⟨-, K, _, _, _, hK, ⟨e⟩⟩ := CFSG.Quasithin.H13.F431.G2.g2_model_data hX
   have hE' : CFSG.Open.IsElemAbelian 2 (E.map (MulAut.congr e).toMonoidHom) := by
-    refine isElemAbelian_two_of_forall_sq_eq_one ?_
+    refine EvenSporadicStandard.HNRecog.Section3.gzNo_isElemAbelian ?_
     rintro _ ⟨f, hf, rfl⟩
     rw [← map_pow, hE f hf, map_one]
   calc Nat.card E = Nat.card (E.map (MulAut.congr e).toMonoidHom) :=
@@ -216,11 +207,6 @@ theorem exists_orderOf_eq_eight_of_lieModel_G2
       (pinnedX_mem_adjointGroup _ _)) (pinnedX_mem_adjointGroup _ _))
       (pinnedX_mem_adjointGroup _ _)
   exact ⟨e.symm ⟨_, hmem⟩, by rw [e.symm.orderOf_eq, Subgroup.orderOf_mk, orderOf_g2N_one_one]⟩
-
-theorem isSimpleGroup_of_lieModel_G2
-    (hX : LieModel X .G2 m 2 x) : IsSimpleGroup X :=
-  (CFSG.LieType.Simplicity.fam_g2_simplicity X 2 x
-    (hX.chevalleyExceptionalModel (by decide))).2
 
 theorem card_eq_ordG2_of_lieModel_G2 (hX : LieModel X .G2 m 2 x) :
     Nat.card X = CFSG.Open.ordG2 (2 ^ x) :=

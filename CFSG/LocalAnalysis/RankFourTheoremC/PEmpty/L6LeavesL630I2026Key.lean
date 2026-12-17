@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesL630I2026Claim
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -28,7 +31,7 @@ theorem comm_inv_right_of_central {u s : G} (h : u * s * u⁻¹ * s⁻¹ ∈ Sub
 
 theorem exists_mul_central {S Z : Subgroup G} (hZ : Z ≤ Subgroup.center G) {h : G}
     (hh : h ∈ S ⊔ Z) : ∃ s ∈ S, ∃ _c ∈ Z, h = s * _c :=
-  exists_mul_of_comm_sup (fun s _ _c hc => Subgroup.mem_center_iff.mp (hZ hc) s) hh
+  HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun s _ _c hc => Subgroup.mem_center_iff.mp (hZ hc) s) hh
 
 end Helpers
 

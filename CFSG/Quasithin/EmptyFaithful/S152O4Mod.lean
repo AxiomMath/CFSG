@@ -177,3 +177,12 @@ theorem model_Z152_two : ∀ s s' : Gam, s ^ 2 = 1 → s' ^ 2 = 1 → s ≠ 1 �
 end S152O4
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.S153E54
+open CFSG.Quasithin.S152O4
+
+public theorem transV_invol : ∀ v : Vec, transV (transV v) = v := by decide +kernel
+
+end CFSG.Quasithin.S153E54

@@ -30,19 +30,6 @@ theorem d4Proj_subspaceAction (x : spinGroup (quadPlus 4 K))
   rw [spinToStatedProj_apply]
   rfl
 
-theorem quadPlus_mulVec_of_mem_statedOmega {g : GL (Fin 4 ⊕ Fin 4) K}
-    (hg : g ∈ StatedOmega (StatedQuadPlus 4 K)) (v : Fin 4 ⊕ Fin 4 → K) :
-    quadPlus 4 K ((g : Matrix (Fin 4 ⊕ Fin 4) (Fin 4 ⊕ Fin 4) K) *ᵥ v) = quadPlus 4 K v := by
-  rw [statedOmega_eq_comap (coe_quadPlus 4 K), Subgroup.mem_comap] at hg
-  have hle : ⁅TauCeti.QuadraticMap.orthogonalGroup (quadPlus 4 K),
-      TauCeti.QuadraticMap.orthogonalGroup (quadPlus 4 K)⁆ ≤
-        TauCeti.QuadraticMap.orthogonalGroup (quadPlus 4 K) :=
-    Subgroup.commutator_le.mpr fun a ha b hb => Subgroup.mul_mem _
-      (Subgroup.mul_mem _ (Subgroup.mul_mem _ ha hb) (Subgroup.inv_mem _ ha))
-      (Subgroup.inv_mem _ hb)
-  have h := TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp (hle hg) v
-  simpa only [MulEquiv.coe_toMonoidHom, toLinEquiv_apply] using h
-
 theorem map_span_eq_of_fix {V : Type*} [AddCommGroup V] [Module K V] (T : V →ₗ[K] V)
     (S : Set V) (h : ∀ v ∈ S, T v = v) : (Submodule.span K S).map T = Submodule.span K S := by
   rw [Submodule.map_span, Set.image_congr h, Set.image_id']
@@ -55,7 +42,7 @@ theorem d4Proj_d4Six_mem_firstPointStabilizer (i : Bool ⊕ Bool × Bool) :
   refine map_span_eq_of_fix _ _ ?_
   rintro _ ⟨j, hj, rfl⟩
   obtain rfl : j = 0 := Fin.ext (by simpa using hj)
-  rw [LinearEquiv.coe_coe, toLinEquiv_apply, coe_spinMatrix_d4Six, Matrix.add_mulVec,
+  rw [LinearEquiv.coe_toLinearMap, toLinEquiv_apply, coe_spinMatrix_d4Six, Matrix.add_mulVec,
     Matrix.one_mulVec, d4SixMat_mulVec_e0, add_zero]
 
 theorem not_forall_d4Proj_d4Six_fix (W : Submodule K (Fin 4 ⊕ Fin 4 → K))
@@ -69,7 +56,7 @@ theorem not_forall_d4Proj_d4Six_fix (W : Submodule K (Fin 4 ⊕ Fin 4 → K))
   set W' := W.map (toLinEquiv _ K U.val).toLinearMap with hW'
   have hts' : ∀ w ∈ W', quadPlus 4 K w = 0 := by
     rintro _ ⟨v, hv, rfl⟩
-    rw [LinearEquiv.coe_coe, toLinEquiv_apply, quadPlus_mulVec_of_mem_statedOmega U.2,
+    rw [LinearEquiv.coe_toLinearMap, toLinEquiv_apply, quadPlus_mulVec_of_mem_statedOmega U.2,
       coe_quadPlus]
     exact hts v hv
   have hdim' : Module.finrank K W' = 4 := by

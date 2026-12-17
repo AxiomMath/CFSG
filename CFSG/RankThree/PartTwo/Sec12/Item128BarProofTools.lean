@@ -7,6 +7,10 @@ import CFSG.RankThree.PartTwo.Sec13.Item137Tools
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.RankThree.PartTwo.KFacts.K72SLPiElems
 
 public section
 
@@ -18,37 +22,6 @@ open CFSG.ABGLocalTools (IsSylowOf)
 section Small
 
 variable {M : Type*} [Group M]
-
-theorem isPGroup_zpowers_of_pow {x : M} {k : ℕ} (hx : x ^ 3 ^ k = 1) :
-    IsPGroup 3 (Subgroup.zpowers x) := by
-  rintro ⟨y, hy⟩
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  refine ⟨k, Subtype.ext ?_⟩
-  simp only [SubmonoidClass.mk_pow, Subgroup.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
-theorem eq_one_or_eq_or_eq_inv_of_mem_zpowers {b x : M} (hb : b ^ 3 = 1)
-    (hx : x ∈ Subgroup.zpowers b) : x = 1 ∨ x = b ∨ x = b⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h3 : b ^ (3 : ℤ) = 1 := by exact_mod_cast hb
-  have hk : b ^ k = b ^ (k % 3) := by
-    conv_lhs => rw [← Int.mul_ediv_add_emod k 3, zpow_add, zpow_mul]
-    rw [h3, one_zpow, one_mul]
-  have h0 : 0 ≤ k % 3 := Int.emod_nonneg _ (by norm_num)
-  have h3' : k % 3 < 3 := Int.emod_lt_of_pos _ (by norm_num)
-  have hb2 : b ^ (2 : ℤ) = b⁻¹ := by
-    rw [eq_inv_iff_mul_eq_one, ← zpow_add_one]
-    exact h3
-  have : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases this with h | h | h
-  · left
-    rw [hk, h, zpow_zero]
-  · right
-    left
-    rw [hk, h, zpow_one]
-  · right
-    right
-    rw [hk, h, hb2]
 
 end Small
 
@@ -111,7 +84,7 @@ theorem mem_transvectionGroup_of_mem_wStar (h45 : Sec4.Item4_5)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hZ : Nat.card (Subgroup.center (L ⧸ aschbacherSolvableCore 3 L)) = 3 := by
     rcases hty with hSL | hA6 | hA7 | hM22
-    · exact card_center_eq_three_of_isSLThreePi hSL
+    · exact Sec13.card_center_of_isSLThreePi hSL
     · exact hA6.1
     · exact hA7.1
     · exact hM22.1
@@ -129,10 +102,10 @@ theorem mem_transvectionGroup_of_mem_wStar (h45 : Sec4.Item4_5)
     intro g hg τ hτ
     obtain ⟨w, hwN, -, rfl⟩ := Sec4.mem_autIn_iff.mp hg
     refine Sec13.Holds134.conj_mem (fun y => ?_) hτ
-    rw [mem_zpowers_subtype_iff, mem_zpowers_subtype_iff, Sec4.normalizerMonoidHom_apply_coe]
+    rw [mem_zpowers_subtype_iff, mem_zpowers_subtype_iff, StandardType.GGRootNorm.coe_normalizerMonoidHom]
     exact Subgroup.mem_normalizer_iff.mp (hW hwN) y
   have hσp : IsPGroup 3 ((Subgroup.zpowers σ).subgroupOf (Sec13.wStar A)) :=
-    (isPGroup_zpowers_of_pow hk).comap_subtype
+    (Sec21.Item21Res9Proof.isPGroup_zpowers_of_pow hk).comap_subtype
   obtain ⟨Q, hQ⟩ := hσp.exists_le_sylow
   have hQsyl : IsSylowOf 3 ((Q : Subgroup (Sec13.wStar A)).map (Sec13.wStar A).subtype)
       (Sec13.wStar A) := ⟨Q, rfl⟩
@@ -208,12 +181,12 @@ theorem mem_of_mem_autIn_of_ne_one {A K : Subgroup G} (hA : CFSG.Assembly.IsElem
     exact hσ1 (MulEquiv.ext hcon)
   have huc : g * x * g⁻¹ * (x : G)⁻¹ ∈ Subgroup.zpowers c := by
     have := mem_zpowers_subtype_iff.mp (hσT.2 x)
-    simpa [Sec4.normalizerMonoidHom_apply_coe] using this
+    simpa [StandardType.GGRootNorm.coe_normalizerMonoidHom] using this
   have hu1 : g * x * g⁻¹ * (x : G)⁻¹ ≠ 1 := by
     intro h1
     apply hx
     apply Subtype.ext
-    rw [Sec4.normalizerMonoidHom_apply_coe]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
     rw [mul_inv_eq_one] at h1
     exact h1
   have huK : g * x * g⁻¹ * (x : G)⁻¹ ∈ K := by
@@ -362,10 +335,10 @@ theorem pow_six_eq_one_of_mem_autIn {A K : Subgroup G} (hA : CFSG.Assembly.IsEle
   obtain ⟨g, hgN, hgK, rfl⟩ := Sec4.mem_autIn_iff.mp hσ
   refine pow_six_eq_one hA h27 haA hcA ha1 hc1 hca ?_ ?_
   · apply Subtype.ext
-    rw [Sec4.normalizerMonoidHom_apply_coe]
+    rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
     have hga : g * a = a * g := Subgroup.mem_centralizer_singleton_iff.mp (hKa hgK)
     rw [hga, mul_inv_cancel_right]
-  · rw [Sec4.normalizerMonoidHom_apply_coe]
+  · rw [StandardType.GGRootNorm.coe_normalizerMonoidHom]
     exact (Subgroup.mem_normalizer_iff.mp (hW hgN) c).mp (Subgroup.mem_zpowers c)
 
 theorem not_orderOf_eq_four {A K : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 3 A)

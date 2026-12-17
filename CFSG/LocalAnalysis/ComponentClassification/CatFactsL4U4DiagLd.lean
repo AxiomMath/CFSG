@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4DiagLc
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4StabOrd
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4L4Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -54,26 +55,21 @@ theorem mem_CK_iff {l : F} (hl : l ≠ 0) {x : SpecialLinearGroup (Fin 4) F} :
 @[expose] noncomputable def slHK {l : F} (hl : l ≠ 0) : SpecialLinearGroup (Fin 4) F :=
   ⟨hK l, det_hK hl⟩
 
-theorem coe_inv_eq' {x : SpecialLinearGroup (Fin 4) F} {M : Matrix (Fin 4) (Fin 4) F}
-    (h : (x : Matrix (Fin 4) (Fin 4) F) * M = 1) :
-    ((x⁻¹ : SpecialLinearGroup (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) = M :=
-  StabL.coe_inv_eq h
-
 theorem coe_slHK_inv {l : F} (hl : l ≠ 0) :
     ((slHK hl)⁻¹ : SpecialLinearGroup (Fin 4) F) = (hKinv l : Matrix (Fin 4) (Fin 4) F) :=
-  coe_inv_eq' (hK_mul_hKinv hl)
+  coe_inv_eq (hK_mul_hKinv hl)
 
 theorem coe_slUK_inv (l a b : F) :
     (((slUK l a b)⁻¹ : SpecialLinearGroup (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) =
       uK l (-a) (-b) :=
-  coe_inv_eq' (by
+  coe_inv_eq (by
     change uK l a b * uK l (-a) (-b) = 1
     rw [uK_mul_uK, add_neg_cancel, add_neg_cancel, uK_zero])
 
 theorem coe_slLK_inv (l a b : F) :
     (((slLK l a b)⁻¹ : SpecialLinearGroup (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) =
       lK l (-a) (-b) :=
-  coe_inv_eq' (by
+  coe_inv_eq (by
     change lK l a b * lK l (-a) (-b) = 1
     rw [lK_mul_lK, add_neg_cancel, add_neg_cancel, lK_zero])
 
@@ -226,10 +222,6 @@ theorem card_SK_le [Fintype F] {l : F} (hl : l ≠ 0) (hns : ¬ IsSquare l) :
 theorem ne_one_of_not_isSquare {l : F} (hns : ¬ IsSquare l) : l ≠ 1 := by
   rintro rfl
   exact hns ⟨1, by rw [mul_one]⟩
-
-theorem ne_zero_of_not_isSquare {l : F} (hns : ¬ IsSquare l) : l ≠ 0 := by
-  rintro rfl
-  exact hns ⟨0, by rw [mul_zero]⟩
 
 theorem two_mul_card_JK_le [Fintype F] (h2 : (2 : F) ≠ 0) {l : F} (hl : l ≠ 0)
     (hns : ¬ IsSquare l) :

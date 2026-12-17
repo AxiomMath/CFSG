@@ -4,6 +4,7 @@ public import CFSG.Holt.General.Aschbacher73ZStar
 public import CFSG.Holt.General.Basic
 public import CFSG.Timmesfeld.Bridge.SchurNarrow
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.NoLeastLocalFailure
+import CFSG.Mathlib.Algebra.Group.Action.Units
 
 public section
 

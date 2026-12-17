@@ -80,18 +80,18 @@ theorem rels_constraint {n : ℕ} {gens : Fin 2 → SpecialLinearGroup (Fin n) (
   exact h
 
 theorem closure_gens3 : Subgroup.closure (Set.range gens3) = ⊤ :=
-  closure_range_eq_top (tw := tw3) (by rw [gens3_coe]; exact tw3_spec)
+  closure_range_eq_top (tw := tw3) (by rw [gens3_coe]; exact CertificateChecks.Batch17001.tw3_spec_18)
 
 theorem cocycle3_mem : cocycle3 ∈ Z1A (muF2 3) := by
-  refine mem_Z1A_of_gens closure_gens3 cocycle3_one ?_
+  refine mem_Z1A_of_gens closure_gens3 CertificateChecks.Batch17001.cocycle3_one_13 ?_
   rintro _ ⟨i, rfl⟩ g
   fin_cases i
-  · exact cocycle3_gen0 g
-  · exact cocycle3_gen1 g
+  · exact CertificateChecks.Batch17001.cocycle3_gen0_14 g
+  · exact CertificateChecks.Batch17001.cocycle3_gen1_15 g
 
 theorem cocycle3_not_mem : cocycle3 ∉ B1A (muF2 3) := by
   rintro ⟨v, hv⟩
-  apply cocycle3_not
+  apply CertificateChecks.Batch17001.cocycle3_not_16
   refine ⟨v, ?_, ?_⟩
   · rw [← hv]
     rfl
@@ -144,9 +144,9 @@ theorem card_Z1A_three
       exact Prod.ext rfl (Subtype.ext (add_left_cancel h'))
     · rintro ⟨f, hf⟩
       have hrel := rels_constraint (gens := gens3) (rels := rels3)
-        (by rw [gens3_coe]; exact rels3_spec) hf
+        (by rw [gens3_coe]; exact CertificateChecks.Batch17001.rels3_spec_19) hf
       rw [gens3_coe] at hrel
-      rcases sol3 _ _ hrel with ⟨v, hv₀, hv₁⟩ | ⟨v, hv₀, hv₁⟩
+      rcases CertificateChecks.Batch17001.sol3_17 _ _ hrel with ⟨v, hv₀, hv₁⟩ | ⟨v, hv₀, hv₁⟩
       · refine ⟨(0, ⟨coboundaryA (muF2 3) v, ⟨v, rfl⟩⟩), Subtype.ext ?_⟩
         simp only [Φ, ZMod.val_zero, zero_smul, zero_add]
         exact (eq_of_agree closure_gens3 hf (B1A_le_Z1A _ ⟨v, rfl⟩) hv₀ hv₁).symm

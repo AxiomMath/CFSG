@@ -20,6 +20,7 @@ import all TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.LieType
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -31,12 +32,6 @@ namespace CFSG.HardMathSupport.Cooperstein.StructureLie
 open TauCeti CFSG.Assembly.LowTwoRank CFSG.Adapters.RankTwoModelTransports CFSG.ClassicalModels
   CFSG.LocalAnalysis.ComponentInitial CFSG.AGLEmbedding
   CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration
-
-theorem center_eq_bot_of_mulEquiv {Y Z : Type*} [Group Y] [Group Z] (e : Y ≃* Z)
-    (h : Subgroup.center Z = ⊥) : Subgroup.center Y = ⊥ := by
-  have hm : (Subgroup.center Y).map e.toMonoidHom = Subgroup.center Z := Subgroup.map_center_eq e
-  rw [h] at hm
-  exact (Subgroup.map_eq_bot_iff_of_injective (Subgroup.center Y) e.injective).1 hm
 
 noncomputable def commutatorEquivOfEq {G G' : Type*} [Group G] [Group G'] (e : G ≃* G')
     {H : Subgroup G} {H' : Subgroup G'} (h : H.map (e : G →* G') = H') :
@@ -57,13 +52,9 @@ noncomputable def statedProjEquivOfEqBot {ι : Type} [Fintype ι] [DecidableEq �
   (QuotientGroup.quotientMulEquivOfEq h : H ⧸ (StatedScalars ι K).subgroupOf H ≃*
     H ⧸ (⊥ : Subgroup H)).trans (QuotientGroup.quotientBot (G := H))
 
-theorem statedScalars_zmod_two (ι : Type) [Fintype ι] [DecidableEq ι] :
-    StatedScalars ι (ZMod 2) = ⊥ :=
-  CFSG.Open.StatedAPI.statedScalars_zmod_two_eq_bot ι
-
 noncomputable def statedProjEquiv {ι : Type} [Fintype ι] [DecidableEq ι]
     (H : Subgroup (GL ι (ZMod 2))) : StatedProj H ≃* H :=
-  statedProjEquivOfEqBot H (by rw [statedScalars_zmod_two]; simp)
+  statedProjEquivOfEqBot H (by rw [Open.StatedAPI.statedScalars_zmod_two_eq_bot]; simp)
 
 noncomputable def orthGLCommutatorEquiv {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
     (Q : QuadraticForm (ZMod 2) W) :
@@ -189,7 +180,7 @@ theorem exists_typeD_of_stated {Y : Type} [Group Y] {m : ℕ} (hm : 4 ≤ m)
   let d : ValidLieTypeIndex := ⟨.D m q, hv⟩
   obtain ⟨φ⟩ := nonempty_ringEquiv_validIndex_fixedField d (ZMod 2) (by
     simp [ValidLieTypeIndex.fieldOrder, d, q])
-  have _ : Finite ↥d.fixedField := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
+  have _ : Finite ↥d.fixedField := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   let e1 : StatedProj (StatedOmega (StatedQuadPlus m (ZMod 2))) ≃*
       StatedProj (StatedOmega (StatedQuadPlus m ↥d.fixedField)) :=
     statedProjCongr (glCongr φ)
@@ -217,7 +208,7 @@ theorem exists_typeTwistedD_of_stated {Y : Type} [Group Y] {m : ℕ} (hm : 4 ≤
       m q hv
   obtain ⟨φ⟩ := nonempty_ringEquiv_validIndex_fixedField d (ZMod 2) (by
     simp [ValidLieTypeIndex.fieldOrder, d, q])
-  have _ : Finite ↥d.fixedField := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
+  have _ : Finite ↥d.fixedField := ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   obtain ⟨e2⟩ := CFSG.Blueprint.EvenSource.nonempty_statedOmegaMinus_equiv (n := m) (by omega)
     (CFSG.ClassicalInvolution.Upgrade.irreducible_map φ hirr) hirr₀
   let e1 : StatedProj (StatedOmega (StatedQuadMinus m (ZMod 2) 1 1)) ≃*
@@ -331,13 +322,13 @@ theorem isOrthogonalTwo_of_orth {Y : Type} [Group Y] {W : Type} [AddCommGroup W]
       rw [← CFSG.LieType.Universal.Spin.coe_quadMinus]; exact hφ v
     let θ0 := eΩ.trans (statedOmegaEquiv φ hφ').symm
     have hcenter : 3 ≤ m →  Subgroup.center Y = ⊥ := fun h3 =>
-      center_eq_bot_of_mulEquiv eΩ (center_commutator_orthogonal_eq_bot
+      GorensteinWalter.center_eq_bot_of_mulEquiv eΩ (center_commutator_orthogonal_eq_bot
         (commutator_orthogonalGroup_eq_of_isMinusSpace (by omega) ⟨φ, hφ⟩)
         fun g hg hc => eq_one_of_commute_elementaryGroup_of_isMinusSpace h3 ⟨φ, hφ⟩ hg hc)
     rcases (show m = 1 ∨ m = 2 ∨ m = 3 ∨ 4 ≤ m by omega) with rfl | rfl | rfl | h4
     · exact (hsolv (solvable_of_isMinusSpace_one ⟨φ, hφ⟩)).elim
     · have e5 := θ0.trans statedOmega_quadMinus_two_mulEquiv_alt5
-      exact ⟨center_eq_bot_of_mulEquiv e5 (alternatingGroup.center_eq_bot (by simp)),
+      exact ⟨GorensteinWalter.center_eq_bot_of_mulEquiv e5 (alternatingGroup.center_eq_bot (by simp)),
         Or.inr ⟨5, Or.inl rfl, ⟨e5⟩⟩⟩
     · have hirr : ∀ s : ZMod 2, s ^ 2 + 1 * s + 1 ≠ 0 := by decide
       obtain ⟨E, _, hD, ⟨eSU⟩⟩ :=
@@ -351,7 +342,7 @@ theorem isOrthogonalTwo_of_orth {Y : Type} [Group Y] {W : Type} [AddCommGroup W]
         (by norm_num) hnq
       have hcY := hcenter (by omega)
       have hcSU : Subgroup.center ↥(StatedSU 4 (2 ^ 1) E) = ⊥ :=
-        center_eq_bot_of_mulEquiv η.symm hcY
+        GorensteinWalter.center_eq_bot_of_mulEquiv η.symm hcY
       have hsc : (StatedScalars (Fin 4) E).subgroupOf (StatedSU 4 (2 ^ 1) E) =
           (⊥ : Subgroup ↥(StatedSU 4 (2 ^ 1) E)) := by rw [← hcen]; exact hcSU
       obtain ⟨d, ⟨q, hq2, hd⟩, hne⟩ :=
@@ -365,7 +356,7 @@ theorem isOrthogonalTwo_of_orth {Y : Type} [Group Y] {W : Type} [AddCommGroup W]
       rw [← CFSG.LieType.Universal.Spin.coe_quadPlus]; exact hφ v
     let θ0 := eΩ.trans (statedOmegaEquiv φ hφ').symm
     have hcenter : 3 ≤ m →  Subgroup.center Y = ⊥ := fun h3 =>
-      center_eq_bot_of_mulEquiv eΩ (center_commutator_orthogonal_eq_bot
+      GorensteinWalter.center_eq_bot_of_mulEquiv eΩ (center_commutator_orthogonal_eq_bot
         (commutator_orthogonalGroup_eq_of_isPlusSpace h3 ⟨φ, hφ⟩)
         fun g hg hc => eq_one_of_commute_elementaryGroup_of_isPlusSpace h3 ⟨φ, hφ⟩ hg hc)
     rcases (show m ≤ 2 ∨ m = 3 ∨ 4 ≤ m by omega) with h2 | rfl | h4
@@ -386,10 +377,10 @@ theorem isOrthogonalTwo_of_shapeOut {Y : Type} [Group Y] [Finite Y] (h : ShapeOu
   · exact isOrthogonalTwo_of_orth Q hQ e hsimp hnonab
   · obtain ⟨e6⟩ := nonempty_commutator_bilinIsometryGroup_alt_six hnd halt h4
     have e' := e.trans e6
-    exact ⟨center_eq_bot_of_mulEquiv e' (alternatingGroup.center_eq_bot (by simp)),
+    exact ⟨GorensteinWalter.center_eq_bot_of_mulEquiv e' (alternatingGroup.center_eq_bot (by simp)),
       Or.inr ⟨6, Or.inr (Or.inl rfl), ⟨e'⟩⟩⟩
   · have hc : Subgroup.center Y = ⊥ :=
-      center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot (by simpa using (by omega : 4 ≤ m)))
+      GorensteinWalter.center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot (by simpa using (by omega : 4 ≤ m)))
     refine ⟨hc, Or.inr ?_⟩
     by_cases hm' : m = 5 ∨ m = 6 ∨ m = 8
     · exact ⟨m, hm', ⟨e⟩⟩

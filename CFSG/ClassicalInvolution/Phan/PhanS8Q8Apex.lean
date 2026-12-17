@@ -91,7 +91,7 @@ theorem apex_DD [Finite K] (hq : 7 ≤ M.q) {a b c d : Vec K} (ha : IsFF M a) (h
     rw [hpt]
     have : bf M (a + μ • b) (a + μ • b) =
         bf M a a + μ * bf M a b + μ * bf M b a + μ * (μ * bf M b b) := by
-      rw [bf_add_left, bf_add_right, bf_add_right, bf_smul_left, bf_smul_left, bf_smul_right,
+      rw [bf_add_left, D.bf_add_right, D.bf_add_right, bf_smul_left, bf_smul_left, bf_smul_right,
         bf_smul_right]
       ring
     rw [this, ha.1, hb.1, bab, bba]

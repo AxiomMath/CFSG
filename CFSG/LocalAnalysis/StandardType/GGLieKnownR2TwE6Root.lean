@@ -17,12 +17,6 @@ open CFSG.SeitzReduction CFSG.LieType.Steinberg CFSG.LieType.Steinberg.Exception
 open CFSG.LieType.Steinberg.TwistedE6 CFSG.LieType.CurtisTits
 open scoped commutatorElement
 
-private theorem l10st6r_mem_roots_of_long {K : Type*} [Group K]
-    {D : UniversalRootDatum K} {β : Fin D.rank → ℤ} (hl : GGLongRoot D β) :
-    β ∈ D.roots := by
-  obtain ⟨w, γ₀, hγ₀, -, rfl⟩ := hl
-  exact weylAction_mem_roots hγ₀ w
-
 private theorem l10st6r_inner_range
     {n f : ℕ} (hf : 1 ≤ f) {X : Type} [Group X]
     (φ : (ggU .twistedE6 n f).K →* X) (hker : φ.ker ≤ Subgroup.center (ggU .twistedE6 n f).K)
@@ -37,7 +31,7 @@ private theorem l10st6r_inner_range
     CFSG.SeitzReduction.F4Pilot.four_le_natCard_of_eq hf hK
   have hσ : ∀ c, θ c = c ^ (2 ^ f) := fun c => frobQ_apply 2 f c
   have hθ : ∀ c, θ (θ c) = c := frobQ_frobQ 2 f hf
-  have hβmem : β ∈ (ggU .twistedE6 n f).D.roots := l10st6r_mem_roots_of_long hl
+  have hβmem : β ∈ (ggU .twistedE6 n f).D.roots := RCKRP.ggLongRoot_mem_roots hl
   let π0 : (ggU .twistedE6 n f).K →* graphFixedRootGroup TwistTag.E6 k θ :=
     CFSG.SeitzReduction.F4Pilot.twistedIsogenyC hf hK θ hσ
   have hoddπ0 : Odd (Nat.card π0.ker) :=

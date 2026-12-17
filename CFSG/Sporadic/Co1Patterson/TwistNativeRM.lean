@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Co1Patterson.TwistNativeModel
+import Certificates.Kernel.Co1B.C21142
 
 public section
 
@@ -21,9 +22,6 @@ theorem aList_nodup : aList.Nodup := by
   simp only [Function.onFun, List.disjoint_cons_left, List.mem_cons, Prod.mk.injEq,
     List.not_mem_nil, or_false, List.disjoint_nil_left, and_true]
   omega
-
-set_option maxRecDepth 100000 in
-theorem aList_length : aList.length = 256 := by decide
 
 @[expose] def flipP (p : ℕ × ℕ) : ℕ × ℕ := (p.1, 1 - p.2)
 
@@ -162,7 +160,7 @@ theorem card_Idx : Nat.card Idx = 2 ^ 14 := by
   have e : Idx ≃ ((Finset.range 64) ×ˢ aList.toFinset : Finset (ℕ × (ℕ × ℕ))) :=
     Equiv.subtypeEquivRight fun q => by simp [Finset.mem_product]
   rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_coe, Finset.card_product,
-    Finset.card_range, List.toFinset_card_of_nodup aList_nodup, aList_length]
+    Finset.card_range, List.toFinset_card_of_nodup aList_nodup, CertificateChecks.KernelCo1B.aList_len]
   norm_num
 
 theorem card_RM : Nat.card (RM k) = 2 ^ 14 := by

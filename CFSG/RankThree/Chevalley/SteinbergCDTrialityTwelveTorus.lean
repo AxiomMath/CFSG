@@ -6,6 +6,8 @@ public import CFSG.LieType.Chevalley.ParabolicRadicalSelfCentralizing
 public import CFSG.RankThree.Lattice.SteinbergBITrialityCoxeter
 public import CFSG.RankThree.Chevalley.SteinbergBID4RegularCentralizer
 public import CFSG.RankThree.Chevalley.SteinbergBIRootSL2Tools
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -44,10 +46,6 @@ section Index
 theorem sum_D4 {M : Type*} [AddCommMonoid M] (f : Fin TwistTag.D4.tag.rank → M) :
     ∑ i, f i = f 0 + f 1 + f 2 + f 3 :=
   Fin.sum_univ_four f
-
-theorem prod_D4 {M : Type*} [CommMonoid M] (f : Fin TwistTag.D4.tag.rank → M) :
-    ∏ i, f i = f 0 * f 1 * f 2 * f 3 :=
-  Fin.prod_univ_four f
 
 theorem fin_D4_eq_iff {M : Type*} (x y : Fin TwistTag.D4.tag.rank → M) :
     x = y ↔ x 0 = y 0 ∧ x 1 = y 1 ∧ x 2 = y 2 ∧ x 3 = y 3 := by
@@ -276,12 +274,6 @@ theorem twelveTorus_le_torusGroup [IsAlgClosed L] (q d : ℕ) :
   obtain ⟨j, -, rfl⟩ := List.mem_map.1 hx
   exact Subgroup.subset_closure ⟨(j, t j), rfl⟩
 
-theorem torusGroup_le_adjointGroup_triality :
-    torusGroup TwistTag.D4.tag L ≤ adjointGroup TwistTag.D4.tag L := by
-  refine (Subgroup.closure_le _).2 ?_
-  rintro _ ⟨⟨i, t⟩, rfl⟩
-  exact torusElt_mem_adjointGroup i t
-
 theorem twelve_rootChar_ne_one (q : ℕ) {b : Lˣ} (hb : b ^ ((q : ℤ) ^ 4 - (q : ℤ) ^ 2 + 1) = 1)
     (hb1 : b ≠ 1) (α : Fin TwistTag.D4.tag.rank → ℤ) (hα : IsRoot TwistTag.D4.tag α) :
     rootChar (twelveTuple q b) α ≠ 1 := by
@@ -301,7 +293,7 @@ theorem twelve_rootChar_ne_one (q : ℕ) {b : Lˣ} (hb : b ^ ((q : ℤ) ^ 4 - (q
       zero_mem' := rootChar_zero _
       neg_mem' := fun {v} hv => by
         have hv' : rootChar (twelveTuple q b) v = 1 := hv
-        exact (rootChar_neg' (twelveTuple q b) v).trans (by rw [hv', inv_one]) }
+        exact (ClassicalInvolution.G2D4Models.rootChar_neg_inv (twelveTuple q b) v).trans (by rw [hv', inv_one]) }
   have hspan := (triality_twisted_Coxeter_unimodular_root_orbits.2.2.2.2.2.2.2.2.2 α hα).1.2
   have hle : Submodule.span ℤ (Set.range fun j : Fin 4 => (trialityCoxeter ^ (j : ℕ)) *ᵥ α) ≤
       S.toIntSubmodule := by
@@ -311,7 +303,7 @@ theorem twelve_rootChar_ne_one (q : ℕ) {b : Lˣ} (hb : b ^ ((q : ℤ) ^ 4 - (q
   rw [hspan] at hle
   have h0 : rootChar (twelveTuple q b) (Pi.single (0 : Fin TwistTag.D4.tag.rank) 1) = 1 :=
     hle (Submodule.mem_top (x := (Pi.single (0 : Fin 4) 1 : Fin 4 → ℤ)))
-  rw [rootChar_single, twelveTuple_zero] at h0
+  rw [PartOne.KE.CTTorus.rootChar_single, twelveTuple_zero] at h0
   exact hb1 h0
 
 end Torus
@@ -615,7 +607,7 @@ theorem triality_cyclotomic_twelve_torus_and_prime_centralizers {ℓ f : ℕ} (h
   have hidx := not_dvd_index_twelveTorus hℓ hf hK σ hσ hp hp3 hpd T hcard
   have hconjT : ∀ P : Subgroup (graphFixedRootGroup TwistTag.D4 K σ.toRingHom), IsPGroup p P →
       ∃ g, P.map (MulAut.conj g).toMonoidHom ≤ T := fun P hP =>
-    exists_conj_map_le_of_not_dvd_index hidx hP
+    exists_conj_map_le hidx hP
   refine ⟨?_, fun P hP => ?_, fun x hx => ?_⟩
   · obtain ⟨S₀⟩ : Nonempty (Sylow p T) := inferInstance
     have hS : IsPGroup p ((S₀ : Subgroup T).map T.subtype) := S₀.isPGroup.map T.subtype
@@ -639,7 +631,7 @@ theorem triality_cyclotomic_twelve_torus_and_prime_centralizers {ℓ f : ℕ} (h
         orderOf_injective _ (MulAut.conj g).injective x, hx]
     have hcT := hcent p hp hp3 hpd _ hxT hto
     have hmap : (Subgroup.centralizer {x}).map (MulAut.conj g).toMonoidHom = T := by
-      rw [map_conj_centralizer_singleton_eq, hcT]
+      rw [map_conj_cen, hcT]
     have e : Subgroup.centralizer ({x} : Set (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) ≃*
         T :=
       (Subgroup.equivMapOfInjective _ _ (MulAut.conj g).injective).trans

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeIVFactsModel
 public import CFSG.LocalAnalysis.ABGTheoremB.IV4
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -13,49 +15,6 @@ open CFSG.Wreathed.OriginalAllPrime.ModelSignalizers
 open scoped Pointwise
 
 variable {G : Type} [Group G]
-
-theorem normalizer_le_normalizer_map_of_characteristic [Finite G] {Y : Subgroup G}
-    (A : Subgroup Y) [hA : A.Characteristic] :
-    Subgroup.normalizer (Y : Set G) ≤
-      Subgroup.normalizer ((A.map Y.subtype : Subgroup G) : Set G) := by
-  intro g hg
-  set B : Subgroup G := A.map Y.subtype with hB
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  apply Subgroup.eq_of_le_of_card_ge
-  · rintro _ ⟨_, ⟨a, ha, rfl⟩, rfl⟩
-    have hfix := hA.fixed (Subgroup.normalizerMonoidHom Y ⟨g, hg⟩)
-    have hmem : a ∈ Subgroup.comap (Subgroup.normalizerMonoidHom Y ⟨g, hg⟩).toMonoidHom A := by
-      rw [hfix]
-      exact ha
-    refine ⟨_, hmem, ?_⟩
-    change (((Subgroup.normalizerMonoidHom Y ⟨g, hg⟩) a : Y) : G) = g * a * g⁻¹
-    rw [Subgroup.normalizerMonoidHom_apply_apply_coe]
-  · exact le_of_eq (Subgroup.card_map_of_injective (f := (MulAut.conj g).toMonoidHom)
-      (MulAut.conj g).injective).symm
-
-theorem normalizer_le_normalizer_centralizer (T : Subgroup G) :
-    Subgroup.normalizer (T : Set G) ≤
-      Subgroup.normalizer ((Subgroup.centralizer (T : Set G) : Subgroup G) : Set G) := by
-  intro g hg
-  have key : ∀ g ∈ Subgroup.normalizer (T : Set G), ∀ c ∈ Subgroup.centralizer (T : Set G),
-      g * c * g⁻¹ ∈ Subgroup.centralizer (T : Set G) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro t ht
-    have ht' : g⁻¹ * t * g⁻¹⁻¹ ∈ T :=
-      (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (T : Set G)).inv_mem hg) t).mp ht
-    rw [inv_inv] at ht'
-    have h := hc _ ht'
-    calc t * (g * c * g⁻¹) = g * ((g⁻¹ * t * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * t * g)) * g⁻¹ := by rw [h]
-      _ = g * c * g⁻¹ * t := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  constructor
-  · exact key g hg c
-  · intro h
-    have h1 := key g⁻¹ ((Subgroup.normalizer (T : Set G)).inv_mem hg) _ h
-    simpa [mul_assoc] using h1
 
 theorem automizerIndex_subgroupOf_eq {T H : Subgroup G} (hTH : T ≤ H)
     (hN : Subgroup.normalizer (T : Set G) ≤ H) :
@@ -253,7 +212,7 @@ theorem wreath_propIV51
     exact (CFSG.pCore_isPGroup).map _
   have hCR : σ.C ≤ Subgroup.normalizer (R : Set G) := by
     have : (CFSG.pCore 3 σ.C).Normal := CFSG.pCore_normal
-    exact CFSG.ABGTheoremB.le_normalizer_map_subtype σ.C (CFSG.pCore 3 σ.C)
+    exact le_normalizer_map_subtype' σ.C (CFSG.pCore 3 σ.C)
   have hRodd : Odd (Nat.card R) := by
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     obtain ⟨k, hk⟩ := hRp.exists_card_eq
@@ -295,10 +254,10 @@ theorem wreath_propIV51
     exact Set.mul_subset_mul_right (SetLike.coe_subset_coe.mpr hJH)
   have hQ : IsQGroup H := (hII.cover_qgroup H hTH hOH hcov).1.1
   have hMH : Subgroup.normalizer (σ.C : Set G) ≤ H := by
-    have h := normalizer_le_normalizer_map_of_characteristic (CFSG.pCore 3 σ.C)
+    have h := cr23_normalizer_le_normalizer_map (CFSG.pCore 3 σ.C)
     exact h
   have hNTH : Subgroup.normalizer (σ.T : Set G) ≤ H :=
-    (normalizer_le_normalizer_centralizer σ.T).trans hMH
+    (normalizer_le_normalizer_CE σ.T).trans hMH
   have hDH : σ.D ≤ H := inf_le_right.trans hNTH
   have h3 : 3 ∣ automizerIndex (σ.T.subgroupOf H) := by
     rw [automizerIndex_subgroupOf_eq hTH hNTH, hII.automizer_T]

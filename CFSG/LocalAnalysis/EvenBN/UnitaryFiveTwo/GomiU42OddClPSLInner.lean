@@ -48,7 +48,7 @@ theorem u42_psl_inner {n f : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.card
     · exact Or.inl h3
   have hodd : Odd (Nat.card K) := by rw [hK]; exact Odd.pow (by decide)
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero
-    (CFSG.ComponentClassification.CatalogueBHigherLinearInner.ringChar_ne_two_of_odd_card K hodd)
+    (ClassicalInvolution.QuaternionStructure.ringChar_ne_two_of_odd_natCard K hodd)
   have hne : innerDiagonalAction n K A ≠ 1 := fun h1 => by
     rw [h1, orderOf_one] at hσ
     exact absurd hσ (by norm_num)

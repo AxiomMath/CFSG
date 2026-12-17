@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS6.NatBridge
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -21,7 +22,7 @@ theorem blockW_le (E : Subgroup Γ) : blockW E ≤ E := by
   exact E.mul_mem (E.mul_mem (E.mul_mem (h1 ha) he) (E.inv_mem (h1 ha))) (E.inv_mem he)
 
 theorem le_normalizer_blockW (E : Subgroup Γ) : E ≤ Subgroup.normalizer (blockW E : Set Γ) :=
-  fun _ hg => mem_normalizer_commutator (le_normalizer_omegaOneCenter_pCoreOf E hg)
+  fun _ hg => mem_normalizer_commutator_of_mem (AGLEmbedding.L34FF.le_normalizer_omegaOneCenterOf_pCoreOf_two E hg)
     (Subgroup.le_normalizer hg)
 
 theorem exists_mul_of_mem_sup_centralizer {E : Subgroup Γ} {z : Γ}

@@ -94,7 +94,7 @@ theorem mem_sup_zpowers_of_not_inducesOuterTheta {A L : Subgroup G}
     rw [MulAut.conj_apply, thetaQuotMulAut_mk] at h1
     have h2 := congrArg (fun q => ((η q : L.map ρ) : G ⧸ N)) h1
     simp only [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv] at h2
-    rw [hη, hη, hη, normalizerMonoidHom_apply_coe] at h2
+    rw [hη, hη, hη, StandardType.GGRootNorm.coe_normalizerMonoidHom] at h2
     change ρ (l₀ : G) * ρ l * (ρ (l₀ : G))⁻¹ = ρ (x * l * x⁻¹) at h2
     rw [map_mul, map_mul, map_inv] at h2
     change ρ l * ((ρ l₀)⁻¹ * ρ x) = (ρ l₀)⁻¹ * ρ x * ρ l
@@ -228,26 +228,9 @@ theorem exists_zpow_mul_mem_inner {Q : Type*} [Group Q] [Finite Q] (hcyc : IsCyc
   have := (QuotientGroup.eq_iff_div_mem).mp hk'.symm
   rwa [div_eq_mul_inv] at this
 
-theorem center_eq_bot_of_isSimpleGroup {S : Type*} [Group S] (hS : IsSimpleGroup S)
-    (hp : ¬ (Nat.card S).Prime) : Subgroup.center S = ⊥ := by
-  obtain ⟨a, b, hab⟩ : ∃ a b : S, a * b ≠ b * a := by
-    by_contra h
-    push Not at h
-    let _ : CommGroup S := { ‹Group S› with mul_comm := h }
-    exact hp (CommGroup.is_simple_iff_prime_card.mp hS)
-  rcases hS.eq_bot_or_eq_top_of_normal (Subgroup.center S) with h | h
-  · exact h
-  · exact absurd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a) hab
-
 section Groups
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-theorem thetaQuotMulAut_pow_three {x : G} (hx : x ∈ Subgroup.normalizer (L : Set G))
-    (hx3 : x ^ 3 = 1) : thetaQuotMulAut L (compAction L ⟨x, hx⟩) ^ 3 = 1 := by
-  rw [← map_pow, ← map_pow]
-  have h : (⟨x, hx⟩ : Subgroup.normalizer (L : Set G)) ^ 3 = 1 := Subtype.ext (by simpa using hx3)
-  rw [h, map_one, map_one]
 
 theorem not_inducesOuterTheta_of_j2
     (e : L ⧸ aschbacherSolvableCore 3 L ≃* Blueprint.NativeSporadic.J2) {x : G}
@@ -255,7 +238,7 @@ theorem not_inducesOuterTheta_of_j2
   rintro ⟨hx, hout⟩
   exact hout (KFacts.ks17J2AutThree_of_outer
     CFSG.ComponentClassification.J2Cover.ctuc_j2_full_automorphism_permutation_model.2.2.2.2.2
-    _ ⟨e⟩ _ (thetaQuotMulAut_pow_three hx hx3))
+    _ ⟨e⟩ _ (Sec11.KS11LieProof.thetaQuotMulAut_pow_three hx hx3))
 
 omit [Finite G] in
 theorem center_eq_bot_of_j2
@@ -275,7 +258,7 @@ theorem not_inducesOuterTheta_of_m12
   obtain ⟨-, hZ, hinn, -⟩ := KFacts.ks18M12 (L ⧸ aschbacherSolvableCore 3 L) ⟨e⟩
   refine ⟨hZ, fun x hx3 => ?_⟩
   rintro ⟨hx, hout⟩
-  obtain ⟨y, hy⟩ := hinn _ ⟨1, by rw [pow_one]; exact thetaQuotMulAut_pow_three hx hx3⟩
+  obtain ⟨y, hy⟩ := hinn _ ⟨1, by rw [pow_one]; exact Sec11.KS11LieProof.thetaQuotMulAut_pow_three hx hx3⟩
   exact hout ⟨y, hy.symm⟩
 
 omit [Finite G] in
@@ -324,7 +307,7 @@ theorem le_of_list
     have hfA := hBA hfB
     have hxN := hAL hx
     obtain ⟨k, hk⟩ := exists_zpow_mul_mem_inner hcyc
-      (thetaQuotMulAut_pow_three hxN (hAe.2 x hx)) (thetaQuotMulAut_pow_three hfN (hAe.2 f hfA))
+      (Sec11.KS11LieProof.thetaQuotMulAut_pow_three hxN (hAe.2 x hx)) (Sec11.KS11LieProof.thetaQuotMulAut_pow_three hfN (hAe.2 f hfA))
       hfo
     refine ⟨x * (f ^ k)⁻¹, A.mul_mem hx (A.inv_mem (A.zpow_mem hfA k)), ?_, fun u hu => ?_⟩
     · rintro ⟨hyN, hout⟩

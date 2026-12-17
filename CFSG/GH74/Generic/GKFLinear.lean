@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.GKFTables
 public import CFSG.GH74.Generic.S1.SymSchur
+import CFSG.RankThree.PerfectCover.HopfCentralCoversLift
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TBLitInputs
 
 public section
 
@@ -57,8 +59,8 @@ theorem psl4_cover_of_griess (hGA : GriessMultipliersAllModels) {K : Type} [Grou
     S1.lieModel_psl_four hp hn hcard (MulEquiv.refl _)
   have hcardM := S1.card_hopfMultiplier_psl_four hGA hp2 hm
   have hS₀ : Group.IsPerfect SL(4, F) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by norm_num)
-  obtain ⟨α, hαs, hαc⟩ := exists_lift_of_odd_index hS₀ hK.1 (pLin 4 F) (pLin_surjective 4 F)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)
+  obtain ⟨α, hαs, hαc⟩ := RankThree.PerfectCover.exists_lift_of_odd_index hS₀ hK.1 (pLin 4 F) (pLin_surjective 4 F)
     (pLin_ker 4 F).le (centralQuotientMap e) (centralQuotientMap_surjective e)
     (centralQuotientMap_ker e).le (by rw [centralQuotientMap_ker e]; exact h2) 1 odd_one (by
       rw [hcardM, pLin_ker, CFSG.OrderReductions.LinearOrders.card_specialLinear_center F 4
@@ -123,7 +125,7 @@ theorem psl2_cover_of_griess (hGA : GriessMultipliersAllModels) {p f : ℕ} (hp 
         (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact h4le)
       exact ⟨s, hs⟩
     have hS₀ : Group.IsPerfect SL(2, F) := CFSG.LinearGroups.special_linear_dimension_two_perfect h4
-    obtain ⟨α, hαs, hαc⟩ := exists_lift_of_odd_index hS₀ hK.1 (pLin 2 F) (pLin_surjective 2 F)
+    obtain ⟨α, hαs, hαc⟩ := RankThree.PerfectCover.exists_lift_of_odd_index hS₀ hK.1 (pLin 2 F) (pLin_surjective 2 F)
       (pLin_ker 2 F).le (centralQuotientMap e) (centralQuotientMap_surjective e)
       (centralQuotientMap_ker e).le (by rw [centralQuotientMap_ker e]; exact h2) _ hmodd (by
         rw [hcardM, pLin_ker, CFSG.OrderReductions.LinearOrders.card_specialLinear_center F 2

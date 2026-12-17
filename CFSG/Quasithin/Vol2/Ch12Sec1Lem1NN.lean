@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeThree
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1NmC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -46,9 +47,9 @@ theorem isSylowTwoOf_Q :
     IsSylowTwoOf (T ⊓ Subgroup.centralizer (V : Set G))
       (Subgroup.normalizer (L : Set G) ⊓ Subgroup.centralizer (V : Set G)) := by
   have hTM : IsSylowTwoOf T (Subgroup.normalizer (L : Set G)) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.sylow S.hTL
+    isSylowTwoOf_of_isSylowTwo S.hyp.sylow S.hTL
   have h := A4.isSylowTwoOf_inf_normal hTM inf_le_left fun m hm =>
-    Sec1216Gen.mem_normalizer_inf (Subgroup.le_normalizer hm)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hm)
       (normalizer_le_normalizer_centralizer V (S.le_normalizer hm))
   have hQeq : T ⊓ (Subgroup.normalizer (L : Set G) ⊓ Subgroup.centralizer (V : Set G)) =
       T ⊓ Subgroup.centralizer (V : Set G) := by
@@ -105,7 +106,7 @@ theorem hypC23_of_le (h331 : Stmt3_3_1) (F : Frame S m) (hm : 3 ≤ m) {X R : Su
       (hR2.to_le inf_le_left) (le_inf hQR inf_le_right)
   have hRNQ : R ≤ Subgroup.normalizer (Q : Set G) := fun r hr => by
     rw [← hRQ]
-    exact Sec1216Gen.mem_normalizer_inf (Subgroup.le_normalizer hr)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hr)
       (normalizer_le_normalizer_centralizer V (S.le_normalizer (hRM hr)))
   have hQX : Q ≤ X := hQR.trans hRX
   have hQ1 : Q ≠ ⊥ := fun hb => S.v_ne_one (by
@@ -143,7 +144,7 @@ theorem hypC23_of_le (h331 : Stmt3_3_1) (F : Frame S m) (hm : 3 ≤ m) {X R : Su
       exact Lv.mul_mem hy hxy
     have hle : P ⊓ Lv ≤ pCoreOf 2 Lv :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right
-        (fun l hl => Sec1216Gen.mem_normalizer_inf (hlvN hl) (Subgroup.le_normalizer hl))
+        (fun l hl => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hlvN hl) (Subgroup.le_normalizer hl))
         (hP2.to_le inf_le_left)
     exact hle h1
   have hPQ : P ≤ Q := fun x hx => hRQ ▸ ⟨hPR hx, hPV hx⟩

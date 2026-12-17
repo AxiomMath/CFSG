@@ -26,7 +26,7 @@ theorem theorem_4_3_17_F4 (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (hcore
   have hU := theorem_4_3_2_F4 hcore h
   have hSM : S ≤ M := hST.trans h.T_le
   have hS2 : IsPGroup 2 S := h.sylow.1.to_le hST
-  obtain ⟨TH, hTH, -⟩ := exists_isSylowTwoOf_ge (le_inf hSM Subgroup.le_normalizer) hS2
+  obtain ⟨TH, hTH, -⟩ := Loc442Q.exists_sylowTwo_ge (le_inf hSM Subgroup.le_normalizer) hS2
   refine lemma_4_3_1 hR hC h hS2 hSM hTH hSL (isUniqueM_mono hU le_sup_left ?_)
   exact _root_.sup_le h.L_le (hTH.1.trans inf_le_left)
 

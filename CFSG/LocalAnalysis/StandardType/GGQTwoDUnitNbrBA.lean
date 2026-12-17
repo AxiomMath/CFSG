@@ -173,7 +173,7 @@ theorem qtwoDB17_layer_closure
     have hlt : K < N := lt_of_le_of_ne hKN (fun h => hNK' h.ge)
     exact hN'.2.2.2 K hlt hKsub (by
       have : (MK.subgroupOf MN).Normal := hMKnormal
-      rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hMq
+      rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hMq
         (MK.subgroupOf MN) with hcenter | htop
       · exfalso
         have hJcomp := ggQTwoDUnit_J_comp hcfg (by omega) hbase hcoords hdel.hca hdel.hcb hdel.sign
@@ -229,101 +229,6 @@ theorem qtwoDB17_layer_closure
   have hNK' : N ≤ ⨆ (a : G) (_ : a ∈ LargeEvenPLayer 3 Y),
       J₁.map (MulAut.conj a⁻¹).toMonoidHom := (le_antisymm hKN hNK) ▸ hKL3
   simpa [Y, J₁] using hNK'
-
-theorem qtwoDB17_sum_dBasis_eq_one (m : ℕ) :
-    (∑ j, dBasis m j) = (1 : DVec m) := by
-  funext k
-  rw [Finset.sum_apply]
-  simp [dBasis, Pi.basisFun_apply, Pi.single_apply]
-
-theorem qtwoDB17_dSign_one_apply (m : ℕ) (a b i : Fin m) :
-    dSign m a b (1 : DVec m) i = if i = a ∨ i = b then (-1 : ZMod 3) else 1 := by
-  have h1 : (1 : DVec m) = ∑ j, dBasis m j := (qtwoDB17_sum_dBasis_eq_one m).symm
-  have hsum : dSign m a b (1 : DVec m) = ∑ j, dSign m a b (dBasis m j) := by
-    rw [h1]
-    simp only [map_sum]
-  rw [hsum, Finset.sum_apply]
-  rw [Finset.sum_eq_single i]
-  · rw [dSign_apply]
-    simp only [Pi.smul_apply, dBasis, Pi.basisFun_apply, Pi.single_eq_same, smul_eq_mul,
-      mul_one]
-  · intro j _ hj
-    rw [dSign_apply]
-    simp [dBasis, Pi.basisFun_apply, Ne.symm hj]
-  · intro hi
-    exact absurd (Finset.mem_univ i) hi
-
-theorem qtwoDB17_dSign_mul_self (m : ℕ) (a b : Fin m) :
-    dSign m a b * dSign m a b = 1 := by
-  refine (dBasis m).ext' fun i => ?_
-  rw [mul_apply_eq_comp, dSign_apply, map_smul, dSign_apply, smul_smul]
-  by_cases h : i = a ∨ i = b <;> simp [h]
-
-theorem qtwoDB17_dSign_invol (m : ℕ) (a b : Fin m) (v : DVec m) :
-    dSign m a b (dSign m a b v) = v := by
-  have h := congrArg (fun e : DVec m ≃ₗ[ZMod 3] DVec m => e v)
-    (qtwoDB17_dSign_mul_self m a b)
-  simpa using h
-
-theorem qtwoDB17_map_conj_J_le (hbase : QTwoUnitBase p B Bs x L ψ ε) {s : G}
-    (hs : s ∈ Bs) :
-    (qtwoDelJ ψ c).map (MulAut.conj s).toMonoidHom ≤ qtwoDelJ ψ c := by
-  rintro z ⟨y, hy, rfl⟩
-  obtain ⟨A, hA, rfl⟩ := Subgroup.mem_map.mp hy
-  obtain ⟨g, hgdiag, -, hact⟩ := hbase.diag s hs
-  obtain ⟨B, hBA, hBs⟩ := hact A
-  change s * ψ A * s⁻¹ ∈ qtwoDelJ ψ c
-  rw [hBs]
-  refine Subgroup.mem_map.mpr ⟨B, ?_, rfl⟩
-  obtain ⟨d, hd⟩ := hgdiag
-  rw [mem_coordBlockSU_iff_indicator]
-  set Gm : Matrix (Fin m) (Fin m) F0 := ((g : GL (Fin m) F0) : Matrix (Fin m) (Fin m) F0)
-    with hGm
-  set Gim : Matrix (Fin m) (Fin m) F0 := (((g⁻¹ : GL (Fin m) F0)) : Matrix (Fin m) (Fin m) F0)
-    with hGim
-  set Am : Matrix (Fin m) (Fin m) F0 := ((A : GL (Fin m) F0) : Matrix (Fin m) (Fin m) F0)
-    with hAm
-  set P : Matrix (Fin m) (Fin m) F0 := compIndicator F0 (Finset.univ.erase c) with hP
-  have hPAm : P * Am = P := (mem_coordBlockSU_iff_indicator.mp hA).1
-  have hAmP : Am * P = P := (mem_coordBlockSU_iff_indicator.mp hA).2
-  have hGmGim : Gm * Gim = 1 := by
-    rw [hGm, hGim, ← Units.val_mul, mul_inv_cancel, Units.val_one]
-  have hGimGm : Gim * Gm = 1 := by
-    rw [hGm, hGim, ← Units.val_mul, inv_mul_cancel, Units.val_one]
-  have hGmd : Gm = Matrix.diagonal d := by rw [hGm]; exact hd
-  have hPcomm : P * Gm = Gm * P := by
-    rw [hP, hGmd, compIndicator, Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal]
-    congr 1
-    funext i
-    rw [mul_comm]
-  have hPG : P * Gim = Gim * P := by
-    calc P * Gim = (Gim * Gm) * P * Gim := by rw [hGimGm, one_mul]
-      _ = Gim * (Gm * P) * Gim := by simp only [mul_assoc]
-      _ = Gim * (P * Gm) * Gim := by rw [hPcomm]
-      _ = Gim * P * (Gm * Gim) := by simp only [mul_assoc]
-      _ = Gim * P := by rw [hGmGim, mul_one]
-  have hBmat : ((B : GL (Fin m) F0) : Matrix (Fin m) (Fin m) F0) = Gm * Am * Gim := by
-    have h1 := congrArg (fun z : GL (Fin m) F0 => ((z : Matrix (Fin m) (Fin m) F0))) hBA
-    rw [hGm, hAm, hGim]
-    simpa [Units.val_mul] using h1
-  constructor
-  · rw [hBmat]
-    calc P * (Gm * Am * Gim) = (P * Gm) * Am * Gim := by simp only [mul_assoc]
-      _ = (Gm * P) * Am * Gim := by rw [hPcomm]
-      _ = Gm * (P * Am) * Gim := by simp only [mul_assoc]
-      _ = Gm * P * Gim := by rw [hPAm]
-      _ = Gm * (P * Gim) := by simp only [mul_assoc]
-      _ = Gm * (Gim * P) := by rw [hPG]
-      _ = (Gm * Gim) * P := by simp only [mul_assoc]
-      _ = P := by rw [hGmGim, one_mul]
-  · rw [hBmat]
-    calc (Gm * Am * Gim) * P = Gm * (Am * (Gim * P)) := by simp only [mul_assoc]
-      _ = Gm * (Am * (P * Gim)) := by rw [hPG]
-      _ = Gm * ((Am * P) * Gim) := by simp only [mul_assoc]
-      _ = Gm * (P * Gim) := by rw [hAmP]
-      _ = Gm * (Gim * P) := by rw [hPG]
-      _ = (Gm * Gim) * P := by simp only [mul_assoc]
-      _ = P := by rw [hGmGim, one_mul]
 
 theorem qtwoDB17_eq_of_mem_closure (hbase : QTwoUnitBase p B Bs x L ψ ε)
     (hcoords : QTwoUnitCoords Bs x L 𝒦 M e e' ψ ε βL ω)

@@ -44,34 +44,25 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitarySemilinearFour
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryU1Twist
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
 public import CFSG.Monster.SteinbergMY443SimpleIsomorphism
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import CFSG.Sporadic.HN.CertificateBase
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.ON.SimpleBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.Sporadic.Schreier.TitsOther
-public import CFSG.Sporadic.Th.CertificateBase
 public import CFSG.Sporadic.Th.CertificateBase1
 public import CFSG.Sporadic.ThSchreier.KernelAut
-public import CFSG.Sporadic.ThSchreier.KernelAutBase
 public import CFSG.Sporadic.ThSchreier.KernelAutBase1
 public import CFSG.YGroups.DCE.MaximalB
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckB
-public import CFSG.YGroups.Y443.Native.Parabolic2CheckW
-public import Certificates.Certificate1016Base
-public import Certificates.Certificate3085Base
 public import Certificates.Kernel.J4Count.Cent11Base
 public import Certificates.Kernel.J4Count.Fix11
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+public import CFSG.Sporadic.Presentation.LyInputs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -155,9 +146,9 @@ theorem gmi_card_le_two_mul' {Y : Subgroup G} (hYS : Y ≤ swapS₂ P U T)
   have hle : (U ⊔ T) ⊓ Y ≤ Y ⊓ A := fun x hx => by
     obtain ⟨hxS, hxY⟩ := mem_inf.mp hx
     refine mem_inf.mpr ⟨hxY, hW.gmf_mem_A_of_comm hxS ?_ ?_⟩
-    · exact hYc x hxY _ (mem_sup_right (mem_zpowers _))
+    · exact hYc x hxY _ (Subgroup.mem_sup_right (mem_zpowers _))
     · intro c hc
-      exact hYc x hxY c (mem_sup_left hc)
+      exact hYc x hxY c (Subgroup.mem_sup_left hc)
   have h2 : (U ⊔ T).relIndex Y ≤ 2 := by
     rw [← hW.relIndex_SU_S₂]
     exact relIndex_le_of_le_right hYS (by rw [hW.relIndex_SU_S₂]; norm_num)
@@ -254,7 +245,7 @@ theorem gmi_layerHyp
     ⟨(mem_inf.mp (hJ2 hy)).2, by
       rw [← hM]
       exact Subgroup.subset_normalClosure (mem_subgroupOf.mpr hy)⟩
-  have hvJ : t * w ∈ J := hJ1 (mem_sup_right (mem_zpowers _))
+  have hvJ : t * w ∈ J := hJ1 (Subgroup.mem_sup_right (mem_zpowers _))
   have hFJ : U₁ ⊓ 𝐈 ≤ J := le_sup_left.trans hJ1
   have hFM : ∀ y ∈ U₁ ⊓ 𝐈, ∃ hy : y ∈ 𝐈, (⟨y, hy⟩ : 𝐈) ∈ M := fun y hy => hJM y (hFJ hy)
   obtain ⟨hvI, hvM⟩ := hJM _ hvJ
@@ -334,8 +325,8 @@ theorem gmi_layerHyp
   have htt : t * t = 1 := by rw [← sq]; exact hW.step.start.sq_eq_one
   have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
   have htS₀ : (⟨t, htI⟩ : 𝐈) ∈ (Q : Subgroup 𝐈) :=
-    (hQmem _).mpr (mem_inf.mpr ⟨hW.le_S₂ (mem_sup_right hW.t_mem), htI⟩)
-  have htwF : t * w ∉ U₁ ⊓ 𝐈 := fun h' => hW.tw_not_mem (mem_sup_left
+    (hQmem _).mpr (mem_inf.mpr ⟨hW.le_S₂ (Subgroup.mem_sup_right hW.t_mem), htI⟩)
+  have htwF : t * w ∉ U₁ ⊓ 𝐈 := fun h' => hW.tw_not_mem (Subgroup.mem_sup_left
     (hW.level.muOne_mem_T₁_of_mem_T hW.step (mem_inf.mp h').1 hW.tw_mem))
   refine ⟨hMn, QX, ⟨⟨t * w, hvI⟩, hvM⟩, ⟨⟨e, heI⟩, heM⟩, τ, hFM, hDM, rfl, hτ, ?_⟩
   obtain ⟨eX₀⟩ := gmi_iso_sub₂ hK₀M
@@ -399,7 +390,7 @@ theorem gmi_layerHyp
     K₀_perfect := gmi_le_commutator_of_simple hncX
     card_K₀ := by
       rw [gmi_card_sub₂ hK₀M, Nat.card_congr eK₀.toEquiv,
-        CFSG.SignalizerFunctorTheorem.McBride.NearSolvable.card_psl2_even
+        EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow
           (by have := hW.step.start.two_le; omega)]
     A₁_le_K₀ := fun x hx => gmi_mem_sub₂.mpr (hA₁K₀ (gmi_mem_sub₂.mp hx))
     A₁_le_F := fun x hx => gmi_mem_sub₂.mpr (hA₁F (gmi_mem_sub₂.mp hx))
@@ -509,7 +500,7 @@ theorem u3C1GmgIdentGoldInput_holds
         obtain ⟨y', hy', rfl⟩ := hy
         rw [← map_inv, ← map_mul, ← map_mul]
         exact Subgroup.mem_map_of_mem φ ((mem_normalizer_iff.mp hg' y').mp hy')
-      refine gmg_mem_normalizer (hconj g hgN) (fun y hy => ?_)
+      refine mem_normalizer_of_conj' (hconj g hgN) (fun y hy => ?_)
       have := hconj g⁻¹ (inv_mem hgN) y hy
       rwa [map_inv, inv_inv] at this
     · rw [Subgroup.card_map_of_injective gmi_inj]

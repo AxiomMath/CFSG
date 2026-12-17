@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotResidualHigherRead
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,15 +13,6 @@ open Subgroup
 section Simple
 
 variable {G : Type*} [Group G]
-
-theorem center_eq_bot_of_simple_of_not_comm {H : Type*} [Group H] [IsSimpleGroup H]
-    (hnc : ∃ a b : H, a * b ≠ b * a) : Subgroup.center H = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center H) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    have ha : a ∈ Subgroup.center H := by rw [h]; exact mem_top a
-    exact hab ((Subgroup.mem_center_iff.mp ha b).symm)
 
 theorem le_of_isPGroup_of_simple [Finite G] {N M : Subgroup G} [N.Normal] [M.Normal]
     [IsSimpleGroup (G ⧸ M)] (hnc : ∃ a b : G ⧸ M, a * b ≠ b * a) {p : ℕ} [Fact p.Prime]
@@ -37,7 +30,7 @@ theorem le_of_isPGroup_of_simple [Finite G] {N M : Subgroup G} [N.Normal] [M.Nor
       rw [ht] at h1
       exact h1.of_equiv Subgroup.topEquiv
     have : Nontrivial (Subgroup.center (G ⧸ M)) := hP.center_nontrivial
-    rw [center_eq_bot_of_simple_of_not_comm hnc] at this
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc] at this
     exact ((Subgroup.nontrivial_iff_ne_bot _).mp this) rfl
 
 theorem le_or_le_of_inf_le {N₁ N₂ M : Subgroup G} [N₁.Normal] [N₂.Normal] [M.Normal]

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFivePhanNSADefs
 import CFSG.LocalAnalysis.StandardType.GGRCWeylOfPerm
 import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelTypeAAssembly
 import CFSG.LocalAnalysis.StandardType.GGTypeABstarFarProofCoxeter
+import CFSG.Mathlib.GroupTheory.Coxeter.Basic
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -15,11 +17,6 @@ open CFSG CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.LieType.Uni
 
 open scoped MatrixGroups
 
-private theorem nsFA_groupEquiv_of_eq {B : Type} {M M' : CoxeterMatrix B} (h : M = M') :
-    ∃ φ : M.Group ≃* M'.Group, ∀ i, φ (M.simple i) = M'.simple i := by
-  subst h
-  exact ⟨MulEquiv.refl _, fun _ => rfl⟩
-
 theorem nsWeylOfType_A_of_posSU {G : Type} [Group G] {p : ℕ} {Bs X : Subgroup G}
     {K : Type} [Field K] [Finite K] [CharP K 2] {f n : ℕ} {ψ : Su K 2 f n →* G}
     (hn : 2 ≤ n) (hpos : GGTableBPosSU p Bs X K f n ψ) :
@@ -27,7 +24,7 @@ theorem nsWeylOfType_A_of_posSU {G : Type} [Group G] {p : ℕ} {Bs X : Subgroup 
   obtain ⟨ε, hεrefl, -⟩ := hpos
   obtain ⟨m, rfl⟩ : ∃ m, n = m + 1 := ⟨n - 1, by omega⟩
   show GGWeylOfType p (CoxeterMatrix.A m) (ggAutomizer X Bs)
-  obtain ⟨φ, hφ⟩ := nsFA_groupEquiv_of_eq (coxeterMatrix_isFiniteType_A_eq m).symm
+  obtain ⟨φ, hφ⟩ := ggOrthA_exists_groupEquiv_of_eq (coxeterMatrix_isFiniteType_A_eq m).symm
   let ee : (CoxeterMatrix.A m).Group ≃* Equiv.Perm (Fin (m + 1)) :=
     φ.trans (typeAWeylEquiv m).symm
   have hee : ∀ k : Fin m,
@@ -72,7 +69,7 @@ theorem nsBaseFrame_of_posSU {G : Type} [Group G] [Finite G] {p : ℕ} {Bs X : S
           Subgroup.card_le_of_le hle
       _ = p := by rw [Nat.card_zpowers, hx]
   refine ⟨Fin m, inferInstance, CoxeterMatrix.A m,
-    Or.inl (Or.inl ⟨m, Equiv.refl (Fin m), hm3, (ggCoxeterMatrix_reindex_refl _).symm⟩),
+    Or.inl (Or.inl ⟨m, Equiv.refl (Fin m), hm3, (ggBCDE_reindex_refl _).symm⟩),
     hW, ?_, by rw [Fintype.card_fin]; exact hm3⟩
   rw [Fintype.card_fin, pow_succ]
   have htor' : Nat.card ↥Bs ≤ p ^ m * Nat.card ↥(Bs ⊓ Subgroup.centralizer (X : Set G)) := htor

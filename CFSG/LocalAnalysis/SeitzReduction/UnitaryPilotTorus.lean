@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotTorusBasic
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotHsyl
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotOddCore
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 

@@ -4,6 +4,7 @@ public import CFSG.RankThree.Coprime.ThetaPlaneNormalizesComponent
 public import CFSG.CGT.PushingUpLit.BlocksCommuteDefs
 public import CFSG.CGT.PushingUpLit.NineChoiceJ
 public import CFSG.CGT.PushingUpLit.Transport
+import CFSG.Shared.CGT.PushingUpLit.NineChoiceJ
 
 public section
 
@@ -54,25 +55,11 @@ theorem normalizer_le_normalizer_centralizerModCore (Y : Subgroup G) :
   have := conj_mem_centralizerModCore (inv_mem hn) hg
   simpa [mul_assoc] using this
 
-theorem oTwoIn_le_centralizerModCore (Y : Subgroup G) : oTwoIn Y ≤ centralizerModCore Y := by
-  intro c hc
-  refine ⟨Subgroup.le_normalizer (oTwoIn_le Y hc), fun x hx => ?_⟩
-  have : ⁅c, x⁆ ∈ ⁅oTwoIn Y, Y⁆ := Subgroup.commutator_mem_commutator hc hx
-  exact blockU_le_oTwoIn Y this
-
-theorem centralizerModCore_le_normalizer (Y : Subgroup G) :
-    centralizerModCore Y ≤ Subgroup.normalizer (Y : Set G) := fun _ hg => hg.1
-
 variable [Finite G]
-
-theorem oTwoIn_le_of_isSylowOf_centralizerModCore {Y R : Subgroup G}
-    (hR : IsSylowOf 2 R (centralizerModCore Y)) : oTwoIn Y ≤ R :=
-  Nine.le_of_isSylowOf_of_normal hR (isPGroup_oTwoIn Y) (oTwoIn_le_centralizerModCore Y)
-    ((centralizerModCore_le_normalizer Y).trans (normalizer_le_normalizer_oTwoIn Y))
 
 theorem le_normalizer_of_isSylowOf_centralizerModCore {Y R : Subgroup G}
     (hR : IsSylowOf 2 R (centralizerModCore Y)) : Y ≤ Subgroup.normalizer (R : Set G) := by
-  have hO := oTwoIn_le_of_isSylowOf_centralizerModCore hR
+  have hO := EightOneFinal.oTwoIn_le_of_isSylowOf hR
   have key : ∀ y ∈ Y, ∀ r ∈ R, y⁻¹ * r * y ∈ R := by
     intro y hy r hr
     have hrC : r⁻¹ ∈ centralizerModCore Y := inv_mem (hR.1 hr)

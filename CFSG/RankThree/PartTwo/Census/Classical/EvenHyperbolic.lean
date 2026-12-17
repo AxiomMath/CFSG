@@ -1,6 +1,10 @@
 module
 
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenWitness
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -44,9 +48,6 @@ omit [CharP K 2] hω in
 theorem hypP_mul_hypE_mul : hypP ω * hypE K * hypP' ω = hypN K := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [hypP, hypP', hypE, hypN, Matrix.mul_apply, Fin.sum_univ_two]
-
-omit [CharP K 2] in
-theorem cube_eq_one : ω ^ 3 = 1 := by linear_combination (ω - 1) * hω
 
 variable {φ : K →+* K} (hφ : φ ω = ω ^ 2)
 include hφ
@@ -275,7 +276,7 @@ theorem three_le_localRank_statedSU_six_eight [Finite K] (h : UnitaryFieldData 2
   have hbar : h.bar ω = ω ^ 2 := by
     rw [h.bar_apply, show 2 ^ 3 = 3 * 2 + 2 by norm_num, pow_add, pow_mul, hω3, one_pow,
       one_mul]
-  have hμ := card_rootsOfUnity_of_dvd (K := K) (r := 7) (by norm_num) (by rw [hK]; norm_num)
+  have hμ := Sec19.Census194.RonanC194.OmegaEven.card_rootsOfUnity_of_dvd' (K := K) (r := 7) (by norm_num) (by rw [hK]; norm_num)
   set μ := rootsOfUnity 7 K
   have hbarμ : ∀ a : μ, h.bar ((a : Kˣ) : K) = ((a : Kˣ) : K) := by
     intro a
@@ -373,7 +374,7 @@ theorem three_le_localRank_statedSU_six_eight [Finite K] (h : UnitaryFieldData 2
   set χ : Multiplicative h.fixedField →* SU := χ₀.codRestrict SU hmemχ
   set Z := (StatedScalars (Fin 6) K).subgroupOf SU
   refine le_localRank_quotient_of_le_normalizer Z (by norm_num) (E := ψ.range) (P := χ.range)
-    (isElemAbelian_range (fun t => funext fun i => rootsOfUnity_pow_eq_one (t i)) ψ) ?_ ?_ ?_
+    (AGLEmbedding.P1Lie.isElemAbelian_range (fun t => funext fun i => rootsOfUnity_pow_eq_one (t i)) ψ) ?_ ?_ ?_
     ?_ ?_
   · rw [← Nat.card_congr (MonoidHom.ofInjective hψ).toEquiv]
     exact card_fun_rootsOfUnity hμ
@@ -423,7 +424,7 @@ theorem three_le_localRank_statedSU_six_eight [Finite K] (h : UnitaryFieldData 2
     rw [blk6_apply, GeneralLinearGroup.coe_scalar, scalar_apply,
       diagonal_apply_ne _ (by decide)] at this
     simp [hypU, hypN] at this
-  · refine le_normalizer_of_conj_mem ?_
+  · refine le_normalizer_of_conj ?_
     rintro _ ⟨t, rfl⟩ _ ⟨x, rfl⟩
     set a : Kˣ := ((t 0 : μ) : Kˣ)
     have hx' : (a : K) ^ 2 * (x.toAdd : K) ∈ h.fixedField := by

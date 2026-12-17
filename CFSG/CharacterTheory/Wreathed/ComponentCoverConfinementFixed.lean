@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.Wreathed.ComponentCoverConfinementInverted
 public import CFSG.CharacterTheory.Wreathed.ComponentCoverConfinementDimension
 public import CFSG.CharacterTheory.Wreathed.ReducedCentralizerSylowCentralizer
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -58,21 +60,6 @@ theorem orderOf_ne_of_normal_inverted_sylow {x u : G} (H0 : Subgroup G)
   rw [hxu, mul_inv_cancel_right] at h1
   exact hu1 (eq_one_of_eq_inv_of_odd huodd h1)
 
-theorem factorization_layer_card {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) :
-    (p ^ f * ((p ^ f) ^ 2 - 1)).factorization p = f := by
-  have hq1 : 1 < p ^ f := Nat.one_lt_pow (by omega) hp.one_lt
-  have hq2 : 1 < (p ^ f) ^ 2 := Nat.one_lt_pow (by norm_num) hq1
-  have hne : (p ^ f) ^ 2 - 1 ≠ 0 := by omega
-  have hndvd : ¬ p ∣ (p ^ f) ^ 2 - 1 := by
-    intro h
-    have h1 : p ∣ (p ^ f) ^ 2 := dvd_pow (dvd_pow_self p (by omega)) (by norm_num)
-    have h2 := Nat.dvd_sub h1 h
-    rw [show (p ^ f) ^ 2 - ((p ^ f) ^ 2 - 1) = 1 by omega] at h2
-    exact hp.one_lt.ne' (Nat.dvd_one.mp h2)
-  rw [Nat.factorization_mul (pow_ne_zero f hp.ne_zero) hne, Finsupp.add_apply,
-    Nat.Prime.factorization_pow hp, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hndvd, add_zero]
-
 theorem normalizer_zpowers_le_of_conj {K : Subgroup G} {c u : G} (hc : c ∈ K)
     (h : Subgroup.normalizer (Subgroup.zpowers (c * u * c⁻¹) : Set G) ≤ K) :
     Subgroup.normalizer (Subgroup.zpowers u : Set G) ≤ K := by
@@ -116,9 +103,9 @@ theorem eq_one_of_commute_defining_sylow
     rw [hin.matrix_card, hcard]
   let PM : Subgroup M := P.subgroupOf M
   have hPMcard : Nat.card PM = p ^ (Nat.card M).factorization p := by
-    rw [hMcard, factorization_layer_card hp hf]
+    rw [hMcard, factorization_q_mul hp hf]
     change Nat.card (P.subgroupOf M) = _
-    rw [CFSG.natCard_subgroupOf_eq _ _ hPM, hPcard]
+    rw [rankThree_card_subgroupOf_eq _ _ hPM, hPcard]
   let PS : Sylow p M := Sylow.ofCard PM hPMcard
   obtain ⟨hall, -, -⟩ :=
     actual_reduced_centralizer_defining_sylow_centralizer_is_center_times_sylow
@@ -245,7 +232,7 @@ theorem fixed_prime_order_confined
   set H0 := Subgroup.normalizer (Subgroup.zpowers u : Set G) with hH0
   have hJ0 : J.map (involutionCentralizer n S e).subtype ≤ H0 := by
     rintro _ ⟨j, hj, rfl⟩
-    apply ConfinedOddCore.centralizer_singleton_le_normalizer_zpowers
+    apply ggCentralizer_le_normalizer_zpowers
     rw [Subgroup.mem_centralizer_singleton_iff]
     obtain ⟨r', hr', hr'eq⟩ := huR
     rw [← hr'eq]
@@ -274,10 +261,10 @@ theorem fixed_prime_order_confined
   have hWodd : Odd (Nat.card WG) := by
     have hO : Odd (Nat.card ((CFSG.oddCore H0).map H0.subtype)) := by
       rw [Subgroup.card_map_of_injective H0.subtype_injective]
-      exact weakClosure_oddCore_card H0
+      exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H0
     exact hO.of_dvd_nat (Subgroup.card_dvd_of_le (Subgroup.map_mono (Subgroup.map_subtype_le _)))
   have hellodd : Odd ell :=
-    (weakClosure_oddCore_card H0).of_dvd_nat hdivO
+    (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H0).of_dvd_nat hdivO
   have hWH0 : WG ≤ H0 := Subgroup.map_subtype_le _
   have hWu : ∀ w ∈ WG, w * u = u * w := fun w hw =>
     commute_of_inverted_mem_normalizer (hWodd.of_dvd_nat (Subgroup.orderOf_dvd_natCard WG hw))
@@ -408,7 +395,7 @@ theorem fixed_prime_order_confined
     have hrange : P = ((centralizerOddCoreMap n S e).comp E'N.subtype).range := by
       rw [MonoidHom.range_comp, Subgroup.range_subtype]
     rw [hrange, ← Nat.card_congr (MonoidHom.ofInjective hπinj).toEquiv,
-      CFSG.natCard_subgroupOf_eq _ _ hE'N,
+      rankThree_card_subgroupOf_eq _ _ hE'N,
       Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective, hEcard]
   set uN : involutionCentralizer n S e := ⟨g⁻¹ * u * g⁻¹⁻¹, hcN u huy⟩ with huN'
   have huP : ∀ z ∈ P, z * centralizerOddCoreMap n S e uN = centralizerOddCoreMap n S e uN * z := by
@@ -437,7 +424,7 @@ theorem fixed_prime_order_confined
   have huR' : uN ∈ centralizerOddCore n S e := (QuotientGroup.eq_one_iff _).mp hu1'
   have hJg : ∀ j ∈ J, g * (j : G) * g⁻¹ ∈ H0 := by
     intro j hj
-    apply ConfinedOddCore.centralizer_singleton_le_normalizer_zpowers
+    apply ggCentralizer_le_normalizer_zpowers
     rw [Subgroup.mem_centralizer_singleton_iff]
     have h1 := congrArg Subtype.val (hcomm j hj uN huR').eq
     change (j : G) * (g⁻¹ * u * g⁻¹⁻¹) = (g⁻¹ * u * g⁻¹⁻¹) * j at h1
@@ -491,7 +478,7 @@ theorem odd_core_confined_of_dimension
         CFSG.layer (centralizerOddCoreQuotient n S e) := by
     intro E hEN hEodd hEinv z hz
     have hodd : Odd (Nat.card (E.subgroupOf (involutionCentralizer n S e))) := by
-      rw [CFSG.natCard_subgroupOf_eq _ _ hEN]
+      rw [rankThree_card_subgroupOf_eq _ _ hEN]
       exact hEodd
     have hle := (hBE _ hodd fun w hw => hEinv w hw).1
     have hzJB : (⟨z, hEN hz⟩ : involutionCentralizer n S e) ∈ J ⊔ B₁ := hle hz

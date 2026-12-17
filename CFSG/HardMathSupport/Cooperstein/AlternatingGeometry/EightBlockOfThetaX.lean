@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.ConjAutPerm
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.SylowEqS
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.Reduction
 public import CFSG.HardMathSupport.Cooperstein.Proving.TwoPrimeSup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 

@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Base
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Block
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Gen
 public import CFSG.Sporadic.J4.Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 @[expose] public section
 
@@ -58,24 +61,10 @@ theorem kc3_core_rad {G : Type} [Group G] [Finite G] {K L S₀ T₀ R : Subgroup
 def blockRadAbs {X : Type*} [Group X] (L : Subgroup X) : Subgroup X :=
   pCoreOf 2 (Subgroup.normalizer ((pCoreOf 2 L : Subgroup X) : Set X))
 
-theorem normalizer_map_equiv_eq {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (S : Subgroup X) :
-    Subgroup.normalizer ((S.map e.toMonoidHom : Subgroup Y) : Set Y) =
-      (Subgroup.normalizer (S : Set X)).map e.toMonoidHom := by
-  apply le_antisymm
-  · intro y hy
-    refine ⟨e.symm y, ?_, by simp⟩
-    change e.symm y ∈ Subgroup.normalizer (S : Set X)
-    rw [Subgroup.mem_normalizer_iff] at hy ⊢
-    intro h
-    have h1 := hy (e h)
-    rw [Subgroup.mem_map_equiv, Subgroup.mem_map_equiv] at h1
-    simpa only [MulEquiv.symm_apply_apply, map_mul, map_inv] using h1
-  · exact Subgroup.le_normalizer_map e.toMonoidHom
-
 theorem blockRadAbs_map_equiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (L : Subgroup X) :
     blockRadAbs (L.map e.toMonoidHom) = (blockRadAbs L).map e.toMonoidHom := by
   unfold blockRadAbs
-  rw [CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv 2 e L, normalizer_map_equiv_eq,
+  rw [CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv 2 e L, CFSG.normalizer_map_equiv,
     CFSG.LieType.BorelTits.pCoreOf_map_mulEquiv 2 e]
 
 theorem le_normalizer_blockRadAbs {X : Type*} [Group X] (L : Subgroup X) :
@@ -101,7 +90,7 @@ theorem blockRadIn_le {G : Type} [Group G] (K L : Subgroup G) : blockRadIn K L �
 
 theorem le_normalizer_blockRadIn {G : Type} [Group G] {K L : Subgroup G} (hLK : L ≤ K) :
     L ≤ Subgroup.normalizer (blockRadIn K L : Set G) := by
-  apply le_normalizer_of_conj_mem
+  apply le_normalizer_of_conj
   intro l hl r hr
   obtain ⟨r', hr', rfl⟩ := hr
   have hl' : (⟨l, hLK hl⟩ : ↥K) ∈ L.subgroupOf K := hl

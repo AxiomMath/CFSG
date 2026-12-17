@@ -53,3 +53,13 @@ end Wreath
 end SBc15
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.SBc15.F5
+variable {D : Type} [Group D]
+
+public theorem mem_wrPerf {D' : Subgroup D} {x : D ≀ᵣ Multiplicative (ZMod 2)} :
+    x ∈ wrPerf D' ↔ x.right = 1 ∧ ∀ i, x.left i ∈ D' := Iff.rfl
+
+end CFSG.Quasithin.SBc15.F5

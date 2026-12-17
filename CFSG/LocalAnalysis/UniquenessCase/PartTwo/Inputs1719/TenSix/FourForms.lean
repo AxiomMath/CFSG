@@ -19,7 +19,7 @@ private theorem lieModel_of_card_center_dvd_two {W : Type} [CommGroup W] [Finite
     {L : Subgroup (MulAut W)} (hO2 : O2Trivial L) (hcard : Nat.card (Subgroup.center ↥L) ∣ 2)
     {t : StatedLieTag} {n p f : ℕ} (hm : LieModel (↥L ⧸ Subgroup.center ↥L) t n p f) :
     LieModel ↥L t n p f := by
-  refine CFSG.Timmesfeld.lieModel_of_center_eq_bot ?_ hm
+  refine ComponentInitial.BinarySymplecticSix.Degree64.SteinbergCH.lieModel_of_center_eq_bot ?_ hm
   rcases (Nat.dvd_prime Nat.prime_two).mp hcard with h1 | h2
   · exact Subgroup.eq_bot_of_card_eq _ h1
   · exfalso
@@ -96,6 +96,6 @@ theorem w4Lem10_5Four_of_residualThree
   · have hZ : Subgroup.center ↥L = ⊥ :=
       CFSG.GH74.GLS.Stage2.Signalizer.Odd87.center_eq_bot_psl2_even hLq (Or.inl rfl) hmodel
     exact Or.inr (Or.inl (Or.inr (Or.inr (Or.inl
-      (CFSG.Timmesfeld.lieModel_of_center_eq_bot hZ hmodel)))))
+      (ComponentInitial.BinarySymplecticSix.Degree64.SteinbergCH.lieModel_of_center_eq_bot hZ hmodel)))))
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719

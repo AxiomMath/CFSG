@@ -119,11 +119,11 @@ variable {X : Type} [Group X] [Finite X]
 theorem isSylowOf_conjugate_of_mem_normalizer {p : ℕ} [Fact p.Prime] {S H : Subgroup X}
     (hS : ABGLocalTools.IsSylowOf p S H) {c : X} (hc : c ∈ normalizer (H : Set X)) :
     ABGLocalTools.IsSylowOf p (conjugate S c) H := by
-  have hcH : conjugate H c = H := conjugate_eq_iff_mem_normalizer.mpr hc
+  have hcH : conjugate H c = H := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hc
   have hle : conjugate S c ≤ H := by
     rw [← hcH]
     intro x hx
-    rw [mem_conjugate_iff] at hx ⊢
+    rw [Bender.mem_conjugate_iff_mul_inv] at hx ⊢
     exact hS.le hx
   apply ABGLocalTools.isSylowOf_of_card hle
   have hcard : Nat.card ↥(conjugate S c) = Nat.card S :=
@@ -139,8 +139,8 @@ theorem exists_mul_mem_normalizer {p : ℕ} [Fact p.Prime] {O R : Subgroup X} [O
   refine ⟨w, hw, ?_⟩
   rw [Subgroup.mem_normalizer_iff]
   intro x
-  have h1 : (w⁻¹ * x * w) ∈ conjugate R w ↔ w * (w⁻¹ * x * w) * w⁻¹ ∈ R := mem_conjugate_iff
-  have h2 : (w⁻¹ * x * w) ∈ conjugate R k ↔ k * (w⁻¹ * x * w) * k⁻¹ ∈ R := mem_conjugate_iff
+  have h1 : (w⁻¹ * x * w) ∈ conjugate R w ↔ w * (w⁻¹ * x * w) * w⁻¹ ∈ R := Bender.mem_conjugate_iff_mul_inv
+  have h2 : (w⁻¹ * x * w) ∈ conjugate R k ↔ k * (w⁻¹ * x * w) * k⁻¹ ∈ R := Bender.mem_conjugate_iff_mul_inv
   rw [hwR] at h1
   have e1 : w * (w⁻¹ * x * w) * w⁻¹ = x := by group
   have e2 : k * (w⁻¹ * x * w) * k⁻¹ = k * w⁻¹ * x * (k * w⁻¹)⁻¹ := by group

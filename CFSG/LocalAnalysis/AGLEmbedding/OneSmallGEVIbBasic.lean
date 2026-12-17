@@ -149,7 +149,7 @@ theorem zbar_mem_normalizer (hc : D1IbCore p P M H R Rbar K z) (hB : D1IbBlockIn
     {L : Subgroup G} (hL : IsWeakSBlock M (pCoreOf 2 H) L) :
     QuotientGroup.mk' (CFSG.pCore 2 ↥M) ⟨z, hc.mem_M⟩ ∈
       Subgroup.normalizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)) :=
-  mem_normalizer_barM hc.mem_M (hc.phase.mem_normalizer_block_of_five hc.data.cfg.ind hB.h85
+  LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM hc.mem_M (hc.phase.mem_normalizer_block_of_five hc.data.cfg.ind hB.h85
     hB.h86 hB.h93 hB.hD2 hB.hK2 hB.hC3 hB.hK5 hc.five_le ⟨hc.elt.2.2.1, hc.mem_M⟩ hc.elt.2.1 hL)
 
 theorem zbar_fixed_le (hc : D1IbCore p P M H R Rbar K z) (L : Subgroup G) :
@@ -238,7 +238,7 @@ theorem exists_cover_block (hc : D1IbCore p P M H R Rbar K z) {L : Subgroup G}
     have huN : (u : G) ∈ Subgroup.normalizer (pCoreOf 2 H : Set G) := by
       rw [hc.phase.normalizer_twoCore_H]
       exact huHM.1
-    exact mem_normalizer_barM u.2 huN
+    exact LocalAnalysis.RankThreeTheoremC.TenThreeThree.mem_normalizer_barM u.2 huN
   have hinf := barM_inf_eq (L := L) (hc.phase.twoCore_M_le hc.phase.twoCore_inf)
   refine ⟨V, hVp, hVL, ?_, ⟨⟨z, hc.mem_M⟩, Subgroup.mem_subgroupOf.mpr hzU, rfl⟩⟩
   rw [hinf]

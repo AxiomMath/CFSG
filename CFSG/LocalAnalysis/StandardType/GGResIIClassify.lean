@@ -91,7 +91,7 @@ theorem ggResII_arow {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Modul
     {ib : Fin n} (hib : e ib = b)
     (targets : List (ℕ × ℕ × ℕ × ℕ)) (allowed : List (Fin n))
     (htA : 2 ≤ n → ggInv (CartanMatrix.A n) ∈ targets)
-    (htD : 5 ≤ n → Odd n → ggInv (CartanMatrix.D n) ∈ targets)
+    (htD : 5 ≤ n → Odd n → ggInv ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) ∈ targets)
     (htE : ∀ hn : 6 = n, ggInv ((CartanMatrix.E 6).submatrix (Fin.cast hn.symm) (Fin.cast hn.symm))
       ∈ targets)
     (hcert : ∀ r : Fin n → Bool, ggInv (ggKmat C ib r) ∈ targets →
@@ -133,8 +133,10 @@ theorem ggResII_arow {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V] [Modul
         fun i j => (CartanMatrix.A_isSymm m).apply j i, htA hm⟩
     · have hmn : m = n := by rw [← hcard, ← Fintype.card_fin m, Fintype.card_congr e']
       subst hmn
-      exact ⟨m, e', _, hC', CartanMatrix.isSimplyLaced_D m, fun i => by simp [CartanMatrix.D],
-        fun i j => (CartanMatrix.D_isSymm (n := m)).apply j i, htD hm hodd⟩
+      exact ⟨m, e', _, hC',
+          (fun ⦃_ _⦄ h => CartanMatrix.isSimplyLaced_D m (Fin.rev_injective.ne h)), fun i
+              => by simp [CartanMatrix.D],
+        fun i j => ((CartanMatrix.D_isSymm m).submatrix Fin.rev).apply j i, htD hm hodd⟩
     · have hmn : 6 = n := by rw [← hcard, ← Fintype.card_fin 6, Fintype.card_congr e']
       subst hmn
       refine ⟨6, e', _, hC', CartanMatrix.isSimplyLaced_E 6, fun i => by simp [CartanMatrix.E],

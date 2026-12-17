@@ -50,7 +50,7 @@ theorem u3U_lambda_facts_of_card_sylow (h : U3Start G L f t T)
     intro v hv
     obtain ⟨w, hw, r, hr, hwr⟩ := h.exists_mul_of_mem_normalizer_szR_of_card_sylow hS2 hR (hUY hv)
     rw [hwr, mul_inv_cancel_right]
-    exact mul_mem (mem_sup_left hw) (mem_sup_right hr)
+    exact mul_mem (Subgroup.mem_sup_left hw) (Subgroup.mem_sup_right hr)
   have hHcomm : ∀ a ∈ H, ∀ b ∈ H, a * b * a⁻¹ * b⁻¹ ∈ R₂ := by
     intro a ha b hb
     have h1 : ⁅a, b⁆ ∈ szA₁ (szT₁ L T) := by

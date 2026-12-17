@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.A6S13816r
 public import CFSG.Quasithin.H13.A6S13816s
 public import CFSG.Quasithin.H13.A6S13816t
 public import CFSG.Quasithin.H13.A6S13834
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -30,11 +31,6 @@ theorem modMkHom_surjective {V₁ U : Subgroup G} (hUV : U ≤ Subgroup.normaliz
   intro w
   obtain ⟨a, haU, haw⟩ := exists_mk_of_mem_tilde w
   exact ⟨⟨a, haU⟩, Subtype.ext haw⟩
-
-theorem modMk_congr {V₁ U : Subgroup G} (hUV : U ≤ Subgroup.normalizer (V₁ : Set G)) {a b : G}
-    (h : a = b) (ha : a ∈ U) (hb : b ∈ U) : modMk hUV a ha = modMk hUV b hb := by
-  subst h
-  rfl
 
 theorem card_range_le_index_mul {A B : Type} [Group A] [Group B] [Finite A] (f : A →* B)
     (D : Subgroup A) : Nat.card f.range ≤ D.index * Nat.card (D.map f) := by
@@ -98,8 +94,8 @@ theorem exists_noncomm_of_isPSL {X : Type} [Group X] {n : ℕ} (hX : IsPSL 2 2 n
   have h2 : SBc5SL2.dm c * SBc5SL2.xm (1 : F) * (SBc5SL2.dm c)⁻¹ = SBc5SL2.xm 1 := by
     rw [h1, mul_inv_cancel_right]
   rw [L2Borel.dm_conj_xm, mul_one] at h2
-  have h3 := L2Aut.xm_injective h2
-  exact Units.ext (L2Borel.eq_one_of_sq h3)
+  have h3 := SBc5.xm_injective h2
+  exact Units.ext (eq_one_of_sq_eq_one h3)
 
 end L2Orth
 
@@ -162,7 +158,7 @@ theorem orth_false
   have hMp : Mp = K₁ ⊔ K₂ := by
     rw [hMpeq, hK₀eq, Subgroup.subgroupOf_sup hKH hKtH, Subgroup.map_sup]
   have hK₂conj : K₂ = K₁.map (MulAut.conj (φ ⟨t, htH⟩)).toMonoidHom := by
-    rw [hK₂, hK₁, L2Hat.map_map_conj, S153M.map_conj_subgroupOf hKH htH]
+    rw [hK₂, hK₁, C2A3Orbits.map_conj_map, S153M.map_conj_subgroupOf hKH htH]
   have hcommK : ∀ x ∈ K₁, ∀ y ∈ K₂, x * y = y * x := by
     rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     have h1 : φ (a * b * a⁻¹ * b⁻¹) = 1 := hφQ _ (hcomm (Subgroup.commutator_mem_commutator
@@ -193,7 +189,7 @@ theorem orth_false
   have hker : CFSG.pCore 2 ↥K ≤ ρ₁.ker := fun k hk => by
     have hk' : (k : G) ∈ pCoreOf 2 H :=
       CFSG.Quasithin.A4.pCoreOf_le_of_subnormal 2 (subnormal_of_mem_cComp hK)
-        ((mem_pCore_iff k).1 hk)
+        ((szN4_mem_pCore_iff k).1 hk)
     rw [MonoidHom.mem_ker]
     exact Subtype.ext (hφQ _ hk')
   have hK₁ne : K₁ ≠ ⊥ := by
@@ -313,7 +309,7 @@ theorem orth_false
     have hyH : (g : G)⁻¹ * x * g ∈ H := mem_conjSub.mp (hXγ hxX)
     have hwU : (g : G)⁻¹ * u * g ∈ conjClosure S.V3 H := mem_conjSub.mp huU
     have hy1 := hNT _ hyH (conjSub (g : G)⁻¹ (fsuV1 T V))
-      ((CosetGeom.card_conjSub _ _).trans hF98.card_V₁).le fun w hw => by
+      ((Loc442Q.card_conjSub_eq _ _).trans hF98.card_V₁).le fun w hw => by
         rw [mem_conjSub, inv_inv]
         have h1 : x * ((g : G) * w * (g : G)⁻¹) * x⁻¹ * ((g : G) * w * (g : G)⁻¹)⁻¹ ∈
             fsuV1 T V := by
@@ -407,12 +403,12 @@ theorem orth_false
       show actH hV₁ hUN a (modMk hUV _ hz) = modMk hUV _ hz
       rw [actH_modMk hV₁ hUV hUN a hz]
       refine L2Orth.modMk_congr hUV ?_ _ _
-      rw [F7.isElemAbelian_comm hUδab (Subgroup.mem_subgroupOf.mp ha) hzδ, mul_inv_cancel_right]
+      rw [StandardType.a8nr_comm_of_mem hUδab (Subgroup.mem_subgroupOf.mp ha) hzδ, mul_inv_cancel_right]
   have hcardA : Nat.card (autOn (tildeOf (fsuV1 T V) (F8.Uγ S.V3 H (k : G)))
       (tildeOf (fsuV1 T V) (conjClosure S.V3 H))) =
         2 ^ mIdx (F8.Uγ S.V3 H (k : G)) (F8.Dγ S.V3 (fsuV1 T V) H (k : G)) := by
     rw [hF98.toHypF91.card_autOn_tilde hUδH, ← hF98.Dγ_eq_inf_pCoreOf sk]
-    exact HypF98.relIndex_eq_two_pow_mIdx (isPGroup_of_isElemAbelian hUδab)
+    exact HypF98.relIndex_eq_two_pow_mIdx (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hUδab)
   have hmδ : mIdx (F8.Uγ S.V3 H (k : G)) (F8.Dγ S.V3 (fsuV1 T V) H (k : G)) ≤ 2 := by
     have h1 : 2 ^ mIdx (F8.Uγ S.V3 H (k : G)) (F8.Dγ S.V3 (fsuV1 T V) H (k : G)) ≤ 2 ^ 2 := by
       rw [← hcardA, ← hF4]
@@ -420,7 +416,7 @@ theorem orth_false
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h1
   have hidx : ((F8.DH S.V3 (fsuV1 T V) H (k : G)).subgroupOf (conjClosure S.V3 H)).index ≤ 4 := by
     have h1 := HypF98.relIndex_eq_two_pow_mIdx (Y := F8.DH S.V3 (fsuV1 T V) H (k : G))
-      (isPGroup_of_isElemAbelian hF98.F911_3)
+      (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF98.F911_3)
     rw [Subgroup.relIndex] at h1
     rw [h1]
     calc 2 ^ mIdx (conjClosure S.V3 H) (F8.DH S.V3 (fsuV1 T V) H (k : G)) ≤ 2 ^ 2 :=

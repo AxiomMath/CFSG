@@ -5,14 +5,17 @@ public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineCatThreeSporGen
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HTD42Gen
 public import Certificates.Certificate1322003
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCoreLinear
+import CFSG.Mathlib.Data.Fin.VecNotation
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
 namespace CFSG.LocalAnalysis.AGL81I.Section3.SporGen.ThreeHeis
 
 open CFSG.Open CFSG.M23
-open CFSG.LocalAnalysis.AGL81I.Section3.SporGen.ThFive (centGen_eq_top_of_equiv isElemAbelian_map
-  card_map mem_normalizer_of_conj_mem conj_eq_of_mul_eq)
+open CFSG.LocalAnalysis.AGL81I.Section3.SporGen.ThFive (centGen_eq_top_of_equiv card_map)
 open CFSG.LocalAnalysis.AGL81I.Section3.SporGenThree (coverGen SporadicCoverGen)
 
 
@@ -59,14 +62,14 @@ theorem centGen_eq_top_of_m24Facts {G : Type*} [Group G] [Finite G] [IsSimpleGro
     refine centGen_eq_top_of_forall_mem hzS hz1 ?_ hgen1
     rintro g (rfl | rfl | rfl)
     · left
-      refine mem_normalizer_of_conj_mem ?_
+      refine mem_normalizer_closure ?_
       rintro s (hs | hs) <;> rw [show s = _ from hs]
       · rw [conj_eq_of_mul_eq e11z]
         exact mul_mem (pow_mem hzS _) (pow_mem htS _)
       · rw [conj_eq_of_mul_eq e11t]
         exact mul_mem (pow_mem hzS _) (pow_mem htS _)
     · left
-      refine mem_normalizer_of_conj_mem ?_
+      refine mem_normalizer_closure ?_
       rintro s (hs | hs) <;> rw [show s = _ from hs]
       · rw [conj_eq_of_mul_eq e12z]
         exact mul_mem (pow_mem hzS _) (pow_mem htS _)
@@ -89,14 +92,14 @@ theorem centGen_eq_top_of_m24Facts {G : Type*} [Group G] [Finite G] [IsSimpleGro
     refine centGen_eq_top_of_forall_mem hzS hz1 ?_ hgen2
     rintro g (rfl | rfl | rfl)
     · left
-      refine mem_normalizer_of_conj_mem ?_
+      refine mem_normalizer_closure ?_
       rintro s (hs | hs) <;> rw [show s = _ from hs]
       · rw [conj_eq_of_mul_eq e21z]
         exact mul_mem (pow_mem hzS _) (pow_mem htS _)
       · rw [conj_eq_of_mul_eq e21t]
         exact mul_mem (pow_mem hzS _) (pow_mem htS _)
     · left
-      refine mem_normalizer_of_conj_mem ?_
+      refine mem_normalizer_closure ?_
       rintro s (hs | hs) <;> rw [show s = _ from hs]
       · rw [conj_eq_of_mul_eq e22z]
         exact mul_mem (pow_mem hzS _) (pow_mem htS _)
@@ -254,14 +257,6 @@ end CoverGen
 
 section Perm
 
-theorem range_pair {α : Type*} (a b : α) : Set.range ![a, b] = {a, b} := by
-  ext x
-  constructor
-  · rintro ⟨i, rfl⟩
-    fin_cases i <;> simp
-  · rintro (rfl | rfl)
-    exacts [⟨0, rfl⟩, ⟨1, rfl⟩]
-
 theorem closure_eq_top_of_seedWords {n k : ℕ} {H : Subgroup (Equiv.Perm (Fin n))}
     {a b : Equiv.Perm (Fin n)} (hH : H = Subgroup.closure {a, b}) (GS : Fin k → Equiv.Perm (Fin n))
     (s : Set H) (hs : ∀ i, ∃ h ∈ s, (h : Equiv.Perm (Fin n)) = GS i)
@@ -296,7 +291,7 @@ theorem closure_eq_top_of_seedWords {n k : ℕ} {H : Subgroup (Equiv.Perm (Fin n
 theorem mem_of_word {n : ℕ} {H : Subgroup (Equiv.Perm (Fin n))} {a b : Equiv.Perm (Fin n)}
     (hH : H = Subgroup.closure {a, b}) (w : List (Fin 2 × Bool)) :
     evalGroupWord ![a, b] w ∈ H := by
-  rw [hH, ← range_pair]
+  rw [hH, ← range_two]
   exact evalGroupWord_mem_closure _ w
 
 end Perm
@@ -414,7 +409,7 @@ theorem sporadicCentGen_M24_three : SporadicCentGen 3 .M24 := by
     (by decide)
   have : Finite (NativeSporadic.Carrier .M24) := hf.1
   have : IsSimpleGroup (NativeSporadic.Carrier .M24) := hf.2.1
-  obtain ⟨f⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .M24
+  obtain ⟨f⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .M24
   let ψ₁ : NativeSporadic.Carrier .M24 ≃* ↥NativeSporadic.M24 := MulEquiv.refl _
   have : IsSimpleGroup ↥NativeSporadic.M24 := ψ₁.symm.isSimpleGroup
   let ψ : L ≃* ↥NativeSporadic.M24 := (e.trans f.symm).trans ψ₁
@@ -423,12 +418,12 @@ theorem sporadicCentGen_M24_three : SporadicCentGen 3 .M24 := by
       CFSG.AGLEmbeddingD2.card_carrier_eq_d2SporadicOrder .M24 (by decide)]
     norm_num [CFSG.AGLEmbeddingD2.d2SporadicOrder]
   refine centGen_eq_top_of_equiv ψ ?_
-  exact centGen_M24_three_of_cert hcard _ (isElemAbelian_map hA ψ)
+  exact centGen_M24_three_of_cert hcard _ (UniquenessCase.PartTwo.s16e_core_isElemAbelian_map hA ψ)
     (by rw [card_map, hAc]; norm_num)
 
 theorem sporadicCoverGen_M22 : SporadicCoverGen .M22 := by
   intro L _ _ ⟨e⟩ A _ hAc
-  obtain ⟨f⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .M22
+  obtain ⟨f⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .M22
   let ψ₁ : NativeSporadic.Carrier .M22 ≃* ↥NativeSporadic.M22 := MulEquiv.refl _
   let ψ : L ≃* ↥NativeSporadic.M22 := (e.trans f.symm).trans ψ₁
   have hcard : ¬ 3 ^ 3 ∣ Nat.card ↥NativeSporadic.M22 := by

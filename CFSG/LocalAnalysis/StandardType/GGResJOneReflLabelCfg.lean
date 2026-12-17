@@ -22,7 +22,7 @@ theorem exists_noncyclic_of_outdiagPrime {R : Type} [Group R] (hZ : Subgroup.cen
     rw [Subgroup.map_comap_eq, inf_eq_right.mpr hErange]
   let e : F ≃* E :=
     (Subgroup.equivMapOfInjective F (MulAut.conj : R →* MulAut R)
-      (mulAut_conj_injective hZ)).trans (MulEquiv.subgroupCongr hmap)
+      (conj_injective_of_center_bot hZ)).trans (MulEquiv.subgroupCongr hmap)
   have hEp : IsPGroup p E := hE.isPGroup
   refine ⟨F, IsPGroup.of_equiv hEp e.symm, ?_⟩
   have hEcyc : ¬ IsCyclic E := ggNot_isCyclic_of_card_sq Fact.out hE hcard

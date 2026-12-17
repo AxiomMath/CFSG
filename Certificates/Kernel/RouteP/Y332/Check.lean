@@ -5,6 +5,7 @@ import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Common.Repo
 import CFSG.Certificates.Kernel.Common.SliceRange
 public import Mathlib
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 #kc_repo #kc_ktree CFSG.KD.RouteP.Y332Lv R "Certificates/Kernel/RouteP/Y332/data/ylev.bin" 196608 4
   9240576 15940732248755539477
@@ -28,20 +29,6 @@ namespace CFSG.KD.RouteP.Y332Lv
 
 open CFSG.KC CFSG.KC.Loop CFSG.KC.LceS CFSG.KC.RouteP CFSG.KD.RouteP
 
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-theorem letB_eq (v : Nat) (f : Nat → Bool) : letB v f = f v := by cases v <;> rfl
-
-theorem closeS_one {NW : Nat → Nat → Nat} {KA KB : Nat → Nat} {gens : List Int} {n a b c : Nat}
-    (h : Nat.beq (roundS NW KA KB gens a) b = true) (hc : closeS NW KA KB gens n b = c) :
-    closeS NW KA KB gens (n + 1) a = c := by
-  change strictN (roundS NW KA KB gens a) (closeS NW KA KB gens n) = c
-  rw [strictN_eq, Nat.eq_of_beq_eq_true h]
-  exact hc
-
-theorem closeS_zero (NW : Nat → Nat → Nat) (KA KB : Nat → Nat) (gens : List Int) (a : Nat) :
-    closeS NW KA KB gens 0 a = a := rfl
-
 @[expose] noncomputable def yBlk (x h : Nat) : Nat :=
   Nat.land (Nat.shiftRight x (Nat.mul h (nat_lit 4096)))
     (Nat.sub (Nat.shiftLeft (nat_lit 1) (nat_lit 4096)) (nat_lit 1))
@@ -51,10 +38,6 @@ theorem closeS_zero (NW : Nat → Nat → Nat) (KA KB : Nat → Nat) (gens : Lis
     Nat.rec (motive := fun _ => Nat) 0 (fun l ih2 =>
       Nat.add (nIf(Nat.blt (Nat.add (Nat.shiftLeft h 6) l) 24576,
         pc64 (fld(y, Nat.mul l 64, nat_lit 18446744073709551615)), 0)) ih2) 64)) ih) hi
-
-theorem testBit_onesY (w i : Nat) : (Nat.sub (Nat.shiftLeft 1 w) 1).testBit i = decide (i < w) := by
-  change (1 <<< w - 1).testBit i = _
-  rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.testBit_two_pow_sub_one]
 
 theorem fld_yBlk (x h l : Nat) (hl : l < 64) :
     fld(x, Nat.mul (Nat.add (Nat.shiftLeft h 6) l) (nat_lit 64), nat_lit 18446744073709551615) =
@@ -109,7 +92,7 @@ theorem pcount_eq_pcountY (x : Nat) : pcount x = pcountY x (nat_lit 384) := by
     | zero => rfl
     | succ n ih =>
       change Nat.add _ _ = Nat.add _ _
-      rw [ih, strictN_eq, pcountY_inner x n 64 le_rfl]
+      rw [ih, KS.Ord.strictN_eqO, pcountY_inner x n 64 le_rfl]
   have e1 : pcount x = sumBelow (nat_lit 24576) (nat_lit 384)
       (fun c => pc64 (fld(x, Nat.mul c (nat_lit 64), nat_lit 18446744073709551615))) := rfl
   have e2 : ∀ n, sumBelow (nat_lit 24576) n
@@ -248,7 +231,7 @@ theorem rnd_specY (w : Nat) : ∀ n z, okFY w (2 * n) z →
 theorem ySwR_eq (N k n z : Nat) (hN : N = 2 * 2 ^ k * n) :
     ySwR N k z = rndY (2 ^ k) n z := by
   unfold ySwR
-  rw [strictN_eq]
+  rw [KS.Ord.strictN_eqO]
   have hM : ySwM N k = geoWY (2 * 2 ^ k) n * (2 ^ 2 ^ k - 1) := by
     unfold ySwM
     change ((1 <<< N) - 1) / ((1 <<< (1 <<< (k + 1))) - 1) * ((1 <<< (1 <<< k)) - 1) = _
@@ -274,7 +257,7 @@ theorem ySwG_spec (N : Nat) : ∀ r k z, N = 2 ^ (k + r) → okFY (2 ^ k) (2 ^ r
     exact hz rfl
   | r + 1, k, z, hN, hok, _ => by
     change strictN (ySwR N k z) (ySwG N r (k + 1)) = _
-    rw [strictN_eq, ySwR_eq N k (2 ^ r) z (by rw [hN]; ring)]
+    rw [KS.Ord.strictN_eqO, ySwR_eq N k (2 ^ r) z (by rw [hN]; ring)]
     have e1 : 2 ^ (r + 1) = 2 * 2 ^ r := by ring
     rw [e1] at hok ⊢
     obtain ⟨i1, i2, i3⟩ := rnd_specY (2 ^ k) (2 ^ r) z hok
@@ -357,7 +340,7 @@ theorem pcountY_bits (x : Nat) : ∀ n, n ≤ 384 → pcountY x n =
   | succ n ih =>
     intro hn
     change Nat.add (strictN (yBlk x n) _) (pcountY x n) = _
-    rw [ih (by omega), strictN_eq]
+    rw [ih (by omega), KS.Ord.strictN_eqO]
     rw [blockY (yBlk x n) n (by omega) 64 le_rfl, bitCntY, Nat.add_eq, Nat.add_comm]
     congr 1
     refine (bitCntY_mul (fun q => if (yBlk x n).testBit q then 1 else 0) 64 64).symm.trans ?_
@@ -393,7 +376,7 @@ theorem orbOK_of {NW : Nat → Nat → Nat} {KA KB : Nat → Nat} {gens : List I
   unfold cntOK at hm
   rw [← pcount_eq_swY] at hm
   unfold orbOK
-  rw [letB_eq, h0, hc, hm]
+  rw [KS.Fi24Net.letB_eq', h0, hc, hm]
   rfl
 
 theorem s0_0 : Nat.beq (roundS NWY KAY KBY (yLetters 0) (single 15)) (R 0) = true := by
@@ -502,73 +485,73 @@ theorem m0 : cntOK (R 32) 28160 = true := by quickRfl
 theorem lv0 : orbOK NWY KAY KBY (yLetters 0) 15 33 28160 = true :=
   orbOK_of (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (x := 15) (n := 33)
     (m := 28160) (S := R 32)
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 32)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 32)
     (a := single 15) (b := R 0) (c := R 32) s0_0
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 31)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 31)
     (a := R 0) (b := R 1) (c := R 32) s0_1
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 30)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 30)
     (a := R 1) (b := R 2) (c := R 32) s0_2
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 29)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 29)
     (a := R 2) (b := R 3) (c := R 32) s0_3
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 28)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 28)
     (a := R 3) (b := R 4) (c := R 32) s0_4
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 27)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 27)
     (a := R 4) (b := R 5) (c := R 32) s0_5
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 26)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 26)
     (a := R 5) (b := R 6) (c := R 32) s0_6
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 25)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 25)
     (a := R 6) (b := R 7) (c := R 32) s0_7
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 24)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 24)
     (a := R 7) (b := R 8) (c := R 32) s0_8
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 23)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 23)
     (a := R 8) (b := R 9) (c := R 32) s0_9
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 22)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 22)
     (a := R 9) (b := R 10) (c := R 32) s0_10
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 21)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 21)
     (a := R 10) (b := R 11) (c := R 32) s0_11
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 20)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 20)
     (a := R 11) (b := R 12) (c := R 32) s0_12
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 19)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 19)
     (a := R 12) (b := R 13) (c := R 32) s0_13
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 18)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 18)
     (a := R 13) (b := R 14) (c := R 32) s0_14
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 17)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 17)
     (a := R 14) (b := R 15) (c := R 32) s0_15
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 16)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 16)
     (a := R 15) (b := R 16) (c := R 32) s0_16
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 15)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 15)
     (a := R 16) (b := R 17) (c := R 32) s0_17
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 14)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 14)
     (a := R 17) (b := R 18) (c := R 32) s0_18
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 13)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 13)
     (a := R 18) (b := R 19) (c := R 32) s0_19
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 12)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 12)
     (a := R 19) (b := R 20) (c := R 32) s0_20
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 11)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 11)
     (a := R 20) (b := R 21) (c := R 32) s0_21
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 10)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 10)
     (a := R 21) (b := R 22) (c := R 32) s0_22
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 9)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 9)
     (a := R 22) (b := R 23) (c := R 32) s0_23
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 8)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 8)
     (a := R 23) (b := R 24) (c := R 32) s0_24
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 7)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 7)
     (a := R 24) (b := R 25) (c := R 32) s0_25
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 6)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 6)
     (a := R 25) (b := R 26) (c := R 32) s0_26
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 5)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 5)
     (a := R 26) (b := R 27) (c := R 32) s0_27
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 4)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 4)
     (a := R 27) (b := R 28) (c := R 32) s0_28
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 3)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 3)
     (a := R 28) (b := R 29) (c := R 32) s0_29
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 2)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 2)
     (a := R 29) (b := R 30) (c := R 32) s0_30
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 1)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 1)
     (a := R 30) (b := R 31) (c := R 32) s0_31
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 0)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 0) (n := 0)
     (a := R 31) (b := R 32) (c := R 32) s0_32
-    (closeS_zero NWY KAY KBY (yLetters 0) (R 32))))))))))))))))))))))))))))))))))) c0 m0
+    (GeomLv.closeS_zero NWY KAY KBY (yLetters 0) (R 32))))))))))))))))))))))))))))))))))) c0 m0
 
 theorem s1_0 : Nat.beq (roundS NWY KAY KBY (yLetters 1) (single 18)) (R 33) = true := by
   quickRfl
@@ -592,17 +575,17 @@ theorem m1 : cntOK (R 37) 3159 = true := by quickRfl
 theorem lv1 : orbOK NWY KAY KBY (yLetters 1) 18 5 3159 = true :=
   orbOK_of (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 1) (x := 18) (n := 5)
     (m := 3159) (S := R 37)
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 1) (n := 4)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 1) (n := 4)
     (a := single 18) (b := R 33) (c := R 37) s1_0
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 1) (n := 3)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 1) (n := 3)
     (a := R 33) (b := R 34) (c := R 37) s1_1
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 1) (n := 2)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 1) (n := 2)
     (a := R 34) (b := R 35) (c := R 37) s1_2
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 1) (n := 1)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 1) (n := 1)
     (a := R 35) (b := R 36) (c := R 37) s1_3
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 1) (n := 0)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 1) (n := 0)
     (a := R 36) (b := R 37) (c := R 37) s1_4
-    (closeS_zero NWY KAY KBY (yLetters 1) (R 37))))))) c1 m1
+    (GeomLv.closeS_zero NWY KAY KBY (yLetters 1) (R 37))))))) c1 m1
 
 theorem s2_0 : Nat.beq (roundS NWY KAY KBY (yLetters 2) (single 27)) (R 38) = true := by
   quickRfl
@@ -620,13 +603,13 @@ theorem m2 : cntOK (R 40) 288 = true := by quickRfl
 theorem lv2 : orbOK NWY KAY KBY (yLetters 2) 27 3 288 = true :=
   orbOK_of (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 2) (x := 27) (n := 3)
     (m := 288) (S := R 40)
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 2) (n := 2)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 2) (n := 2)
     (a := single 27) (b := R 38) (c := R 40) s2_0
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 2) (n := 1)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 2) (n := 1)
     (a := R 38) (b := R 39) (c := R 40) s2_1
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 2) (n := 0)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 2) (n := 0)
     (a := R 39) (b := R 40) (c := R 40) s2_2
-    (closeS_zero NWY KAY KBY (yLetters 2) (R 40))))) c2 m2
+    (GeomLv.closeS_zero NWY KAY KBY (yLetters 2) (R 40))))) c2 m2
 
 theorem s3_0 : Nat.beq (roundS NWY KAY KBY (yLetters 3) (single 30)) (R 41) = true := by
   quickRfl
@@ -638,9 +621,9 @@ theorem m3 : cntOK (R 41) 7 = true := by quickRfl
 theorem lv3 : orbOK NWY KAY KBY (yLetters 3) 30 1 7 = true :=
   orbOK_of (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 3) (x := 30) (n := 1)
     (m := 7) (S := R 41)
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 3) (n := 0)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 3) (n := 0)
     (a := single 30) (b := R 41) (c := R 41) s3_0
-    (closeS_zero NWY KAY KBY (yLetters 3) (R 41))) c3 m3
+    (GeomLv.closeS_zero NWY KAY KBY (yLetters 3) (R 41))) c3 m3
 
 theorem s4_0 : Nat.beq (roundS NWY KAY KBY (yLetters 4) (single 3)) (R 42) = true := by
   quickRfl
@@ -655,11 +638,11 @@ theorem m4 : cntOK (R 43) 12 = true := by quickRfl
 theorem lv4 : orbOK NWY KAY KBY (yLetters 4) 3 2 12 = true :=
   orbOK_of (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 4) (x := 3) (n := 2)
     (m := 12) (S := R 43)
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 4) (n := 1)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 4) (n := 1)
     (a := single 3) (b := R 42) (c := R 43) s4_0
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 4) (n := 0)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 4) (n := 0)
     (a := R 42) (b := R 43) (c := R 43) s4_1
-    (closeS_zero NWY KAY KBY (yLetters 4) (R 43)))) c4 m4
+    (GeomLv.closeS_zero NWY KAY KBY (yLetters 4) (R 43)))) c4 m4
 
 theorem s5_0 : Nat.beq (roundS NWY KAY KBY (yLetters 5) (single 6)) (R 44) = true := by
   quickRfl
@@ -671,9 +654,9 @@ theorem m5 : cntOK (R 44) 5 = true := by quickRfl
 theorem lv5 : orbOK NWY KAY KBY (yLetters 5) 6 1 5 = true :=
   orbOK_of (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 5) (x := 6) (n := 1)
     (m := 5) (S := R 44)
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 5) (n := 0)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 5) (n := 0)
     (a := single 6) (b := R 44) (c := R 44) s5_0
-    (closeS_zero NWY KAY KBY (yLetters 5) (R 44))) c5 m5
+    (GeomLv.closeS_zero NWY KAY KBY (yLetters 5) (R 44))) c5 m5
 
 theorem s6_0 : Nat.beq (roundS NWY KAY KBY (yLetters 6) (single 9)) (R 45) = true := by
   quickRfl
@@ -685,9 +668,9 @@ theorem m6 : cntOK (R 45) 4 = true := by quickRfl
 theorem lv6 : orbOK NWY KAY KBY (yLetters 6) 9 1 4 = true :=
   orbOK_of (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 6) (x := 9) (n := 1)
     (m := 4) (S := R 45)
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 6) (n := 0)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 6) (n := 0)
     (a := single 9) (b := R 45) (c := R 45) s6_0
-    (closeS_zero NWY KAY KBY (yLetters 6) (R 45))) c6 m6
+    (GeomLv.closeS_zero NWY KAY KBY (yLetters 6) (R 45))) c6 m6
 
 theorem s7_0 : Nat.beq (roundS NWY KAY KBY (yLetters 7) (single 12)) (R 46) = true := by
   quickRfl
@@ -699,9 +682,9 @@ theorem m7 : cntOK (R 46) 3 = true := by quickRfl
 theorem lv7 : orbOK NWY KAY KBY (yLetters 7) 12 1 3 = true :=
   orbOK_of (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 7) (x := 12) (n := 1)
     (m := 3) (S := R 46)
-    (closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 7) (n := 0)
+    (GeomLv.closeS_one (NW := NWY) (KA := KAY) (KB := KBY) (gens := yLetters 7) (n := 0)
     (a := single 12) (b := R 46) (c := R 46) s7_0
-    (closeS_zero NWY KAY KBY (yLetters 7) (R 46))) c7 m7
+    (GeomLv.closeS_zero NWY KAY KBY (yLetters 7) (R 46))) c7 m7
 
 end CFSG.KD.RouteP.Y332Lv
 

@@ -3,6 +3,15 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SBc3List
 public import CFSG.Quasithin.EmptyFaithful.T1515dB
 public import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 
 public section
 
@@ -37,35 +46,11 @@ theorem comp_comm_mul {x₁ y₁ x₂ y₂ : Ω} (h₁₁ : Commute x₁ y₁) (
     _ = x₁ * x₂ * x₁⁻¹ * (x₂⁻¹ * (y₁ * y₂ * y₁⁻¹ * y₂⁻¹)) := by rw [c2.eq.symm]
     _ = x₁ * x₂ * x₁⁻¹ * x₂⁻¹ * (y₁ * y₂ * y₁⁻¹ * y₂⁻¹) := by group
 
-theorem comp_exists_mul {A B : Subgroup Ω} (hc : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {g : Ω}
-    (hg : g ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, g = a * b := by
-  let S : Subgroup Ω :=
-    { carrier := {g | ∃ a ∈ A, ∃ b ∈ B, g = a * b}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        have e : b * a' = a' * b := (hc a' ha' b hb).symm
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [e]
-          _ = a * a' * (b * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        have e : b⁻¹ * a⁻¹ = a⁻¹ * b⁻¹ := by
-          have := hc a⁻¹ (A.inv_mem ha) b⁻¹ (B.inv_mem hb)
-          exact this.symm
-        calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := by group
-          _ = a⁻¹ * b⁻¹ := e }
-  have hle : A ⊔ B ≤ S := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, by simp⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, by simp⟩)
-  exact hle hg
-
 theorem comp_commutator_sup_le {X Y : Subgroup Ω} (hc : ∀ a ∈ X, ∀ b ∈ Y, a * b = b * a) :
     ⁅X ⊔ Y, X ⊔ Y⁆ ≤ ⁅X, X⁆ ⊔ ⁅Y, Y⁆ := by
   refine Subgroup.commutator_le.mpr fun g hg h hh => ?_
-  obtain ⟨x₁, hx₁, y₁, hy₁, rfl⟩ := comp_exists_mul hc hg
-  obtain ⟨x₂, hx₂, y₂, hy₂, rfl⟩ := comp_exists_mul hc hh
+  obtain ⟨x₁, hx₁, y₁, hy₁, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hg
+  obtain ⟨x₂, hx₂, y₂, hy₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hh
   rw [comp_comm_mul (hc x₁ hx₁ y₁ hy₁) (hc x₁ hx₁ y₂ hy₂) (hc x₂ hx₂ y₁ hy₁) (hc x₂ hx₂ y₂ hy₂)]
   exact Subgroup.mul_mem _ (Subgroup.mem_sup_left (Subgroup.commutator_mem_commutator hx₁ hx₂))
     (Subgroup.mem_sup_right (Subgroup.commutator_mem_commutator hy₁ hy₂))
@@ -104,14 +89,10 @@ theorem perfect_le_sup_of_commute {G₁ G₂ N₁ N₂ P : Subgroup Ω}
       (h₂ _ (perfectCore_le _) (perfectCore_perfect _))))
 
 omit [Finite Ω] in
-theorem comp_perfect_of_isQuasisimple {N : Subgroup Ω} (hq : CFSG.IsQuasisimple ↥N) : ⁅N, N⁆ = N :=
-  le_antisymm (A3.commutator_self_le N) (InternalSec.le_commutator_of_perfect le_rfl hq.1)
-
-omit [Finite Ω] in
 theorem comp_isComponentOf {J N : Subgroup Ω} (hNJ : N ≤ J)
     (hn : ∀ x ∈ J, ∀ n ∈ N, x * n * x⁻¹ ∈ N) (hq : CFSG.IsQuasisimple ↥N) :
     CFSG.GorensteinWalter.IsComponentOf N J :=
-  ⟨hNJ, SBc3.isSubnormal_subgroupOf
+  ⟨hNJ, ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf
     (A3.subnormal_of_normal hNJ ((Subgroup.normal_subgroupOf_iff hNJ).2 fun h k hh hk => hn k hk h hh)),
     SBc3.gwQuasisimple hq⟩
 
@@ -123,11 +104,11 @@ theorem comp_dichotomy {J N K : Subgroup Ω} (hK : K ∈ cComp J) (hNJ : N ≤ J
   · have hcomp := comp_isComponentOf hNJ hn hq
     have hKJ : K ≤ J := le_of_mem_cComp hK
     rcases CFSG.GorensteinWalter.fstar_component_le_or_commutator_eq_bot_of_subnormal_subgroupOf
-      hKJ (SBc3.isSubnormal_subgroupOf (subnormal_of_mem_cComp hK)) hcomp with hNK | hc
+      hKJ (ClassicalInvolution.Q3.exc3_isSubnormal_subgroupOf (subnormal_of_mem_cComp hK)) hcomp with hNK | hc
     · left
       by_contra hne
       refine not_subnormal_of_mem_cComp hK (lt_of_le_of_ne hNK (Ne.symm hne))
-        (SBc3.ne_bot_of_isQuasisimple hq) (comp_perfect_of_isQuasisimple hq) ?_
+        (S152V.ne_bot_of_quasisimple hq) (LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.perfect_of_quasisimple hq) ?_
       exact A3.subnormal_of_normal hNJ ((Subgroup.normal_subgroupOf_iff hNJ).2 fun h k hh hk => hn k hk h hh)
     · exact Or.inr hc
 
@@ -222,13 +203,6 @@ section Producers
 
 variable {Ω : Type} [Group Ω] [Finite Ω]
 
-theorem comp_not_prime_of_four_dvd {N : ℕ} (h : 4 ∣ N) : ¬ N.Prime := by
-  intro hp
-  have h2 : 2 ∣ N := (by norm_num : 2 ∣ 4).trans h
-  have := (Nat.prime_dvd_prime_iff_eq Nat.prime_two hp).mp h2
-  subst this
-  omega
-
 theorem factorN_of_simple {G : Subgroup Ω} (hs : IsSimpleGroup ↥G) (hn : ¬ (Nat.card ↥G).Prime) :
     FactorN G G ∧ G ≠ ⊥ :=
   ⟨factorN_of_quasisimple (comp_quasisimple_of_simple hs hn),
@@ -246,45 +220,29 @@ private theorem compTU_mem (F : Type) [Field F] : compTU F ∈ StatedSL 2 F :=
 private theorem compTL_mem (F : Type) [Field F] : compTL F ∈ StatedSL 2 F :=
   Subgroup.subset_closure (by simp [compTL, Matrix.GeneralLinearGroup.mkOfDetNeZero])
 
-theorem comp_noncomm_sl2 (F : Type) [Field F] : ∃ u v : ↥(StatedSL 2 F), u * v ≠ v * u := by
-  refine ⟨⟨compTU F, compTU_mem F⟩, ⟨compTL F, compTL_mem F⟩, fun h => ?_⟩
-  have h1 := congrArg (fun g : ↥(StatedSL 2 F) => (g : Matrix.GeneralLinearGroup (Fin 2) F)) h
-  have h2 := congrArg (fun g : Matrix.GeneralLinearGroup (Fin 2) F =>
-    (g : Matrix (Fin 2) (Fin 2) F) 0 0) h1
-  simp [compTU, compTL, Matrix.GeneralLinearGroup.mkOfDetNeZero, Matrix.mul_apply,
-    Fin.sum_univ_two] at h2
-
-omit [Finite Ω] in
-theorem comp_noncomm_of_equiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : ∃ a b : Y, a * b ≠ b * a) : ∃ a b : X, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := h
-  exact ⟨e.symm a, e.symm b, fun hh => hab (by
-    have := congrArg e hh
-    simpa using this)⟩
-
 theorem factor_sl2 {G : Subgroup Ω} {n : ℕ} {F : Type} [Field F] [Finite F] (hn : 1 ≤ n)
     (hF : Nat.card F = 2 ^ n) (e : ↥G ≃* ↥(StatedSL 2 F)) :
     (Nat.card ↥G = 6 ∧ (∃ a b : ↥G, a * b ≠ b * a) ∧ FactorN G ⊥) ∨ (FactorN G G ∧ G ≠ ⊥) := by
   have hcard : Nat.card ↥G = 2 ^ n * (4 ^ n - 1) := by
-    rw [Nat.card_congr e.toEquiv, R3c.card_statedSL_two_pow hF]
+    rw [Nat.card_congr e.toEquiv, SmithD321.card_statedSL_two hF]
   rcases Nat.lt_or_ge 1 n with h2 | h1
   · right
-    have hchar : CharP F 2 := R3c.charP_two_of_natCard_eq_two_pow hF
+    have hchar : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     have h4 : 4 ≤ Nat.card F := by
       rw [hF]
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) h2
     have hs : IsSimpleGroup ↥G := by
-      have := CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_two_charTwo h4
+      have := H13.Ch4.CentK.isSimpleGroup_statedSL2_S3 h4
       exact e.isSimpleGroup
-    refine factorN_of_simple hs (comp_not_prime_of_four_dvd ?_)
+    refine factorN_of_simple hs (not_prime_of_four_dvd ?_)
     rw [hcard]
     exact Dvd.dvd.mul_right ((pow_dvd_pow 2 h2 : 2 ^ 2 ∣ 2 ^ n)) _
   · left
     have hn1 : n = 1 := le_antisymm h1 hn
     subst hn1
     have h6 : Nat.card ↥G = 6 := by rw [hcard]; norm_num
-    exact ⟨h6, comp_noncomm_of_equiv e (comp_noncomm_sl2 F),
+    exact ⟨h6, nonabelian_of_mulEquiv e (GroupTheory.GomiThm45Counterexample.exists_not_commute_statedSL_two_g45f1 F),
       factorN_of_solvable (comp_solvable_of_card_six h6)⟩
 
 theorem factor_sl3 {G : Subgroup Ω} {m : ℕ} {F : Type} [Field F] [Finite F] (hm : Odd m)
@@ -293,7 +251,7 @@ theorem factor_sl3 {G : Subgroup Ω} {m : ℕ} {F : Type} [Field F] [Finite F] (
   have hs : IsSimpleGroup ↥G := by
     have := CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_three_odd hF hm
     exact e.isSimpleGroup
-  refine factorN_of_simple hs (comp_not_prime_of_four_dvd ?_)
+  refine factorN_of_simple hs (not_prime_of_four_dvd ?_)
   rw [Nat.card_congr e.toEquiv, card_statedSL_three1527d, hF, ← pow_mul]
   have h4 : 2 ^ 2 ∣ 2 ^ (m * 3) := pow_dvd_pow 2 (by omega)
   exact Dvd.dvd.mul_right h4 _
@@ -315,10 +273,10 @@ theorem factor_perm_five {G : Subgroup Ω} (e : ↥G ≃* Equiv.Perm (Fin 5)) :
     have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
     exact eN.isSimpleGroup
   have hnp : ¬ (Nat.card ↥⁅G, G⁆).Prime := by
-    rw [Nat.card_congr eN.toEquiv, card_alternatingGroup1527d 5 (by norm_num)]
+    rw [Nat.card_congr eN.toEquiv, Vol2.Ch10.SecA.card_alt 5 (by norm_num)]
     norm_num [Nat.factorial]
   refine ⟨⁅G, G⁆, (Subgroup.nontrivial_iff_ne_bot _).mp hs.toNontrivial, A3.commutator_self_le G,
-    fun g hg n hn => (Subgroup.mem_normalizer_iff.mp (A3.le_normalizer_commutator_left G G hg) n).mp hn,
+    fun g hg n hn => (Subgroup.mem_normalizer_iff.mp (Subgroup.normalizer_commutator_ge_left G G hg) n).mp hn,
     Or.inr (comp_quasisimple_of_simple hs hnp), fun Q hQG hQ => ?_⟩
   have := Subgroup.commutator_mono hQG hQG
   rwa [hQ] at this
@@ -329,7 +287,7 @@ theorem factor_alt6 {G : Subgroup Ω} (e : ↥G ≃* alternatingGroup (Fin 6)) :
     have : IsSimpleGroup ↥(alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
     exact e.isSimpleGroup
   refine factorN_of_simple hs ?_
-  rw [Nat.card_congr e.toEquiv, card_alternatingGroup1527d 6 (by norm_num)]
+  rw [Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
   norm_num [Nat.factorial]
 
 theorem factor_card_three {G : Subgroup Ω} (h : Nat.card ↥G = 3) : FactorN G ⊥ := by
@@ -346,22 +304,22 @@ theorem factor_image_sl2 {G : Subgroup Ω} {n : ℕ} {F : Type} [Field F] [Finit
     · have := Finite.one_lt_card_iff_nontrivial.2 (inferInstance : Nontrivial F)
       simp [hF] at this
     · exact hn
-  have hcard : Nat.card ↥(StatedSL 2 F) = 2 ^ n * (4 ^ n - 1) := R3c.card_statedSL_two_pow hF
+  have hcard : Nat.card ↥(StatedSL 2 F) = 2 ^ n * (4 ^ n - 1) := SmithD321.card_statedSL_two hF
   rcases Nat.lt_or_ge 1 n with h2 | h1
-  · have hchar : CharP F 2 := R3c.charP_two_of_natCard_eq_two_pow hF
+  · have hchar : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     have h4 : 4 ≤ Nat.card F := by
       rw [hF]
       calc 4 = 2 ^ 2 := by norm_num
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) h2
     have hsimple : IsSimpleGroup ↥(StatedSL 2 F) :=
-      CFSG.Quasithin.H13.NQRigid.isSimpleGroup_statedSL_two_charTwo h4
+      H13.Ch4.CentK.isSimpleGroup_statedSL2_S3 h4
     rcases hsimple.eq_bot_or_eq_top_of_normal π.ker with hker | hker
     · have hinj : Function.Injective π := (MonoidHom.ker_eq_bot_iff π).1 hker
       let e : ↥(StatedSL 2 F) ≃* ↥G := MulEquiv.ofBijective π ⟨hinj, hπ⟩
       have hs : IsSimpleGroup ↥G := e.symm.isSimpleGroup
       have hcardG : Nat.card ↥G = 2 ^ n * (4 ^ n - 1) := by
         rw [← Nat.card_congr e.toEquiv, hcard]
-      exact ⟨G, (factorN_of_simple hs (comp_not_prime_of_four_dvd (by
+      exact ⟨G, (factorN_of_simple hs (not_prime_of_four_dvd (by
         rw [hcardG]
         exact Dvd.dvd.mul_right ((pow_dvd_pow 2 h2 : 2 ^ 2 ∣ 2 ^ n)) _))).1⟩
     · have hsub : Subsingleton ↥G := by
@@ -403,7 +361,7 @@ theorem comp_normal_in_join {G₁ G₂ J N : Subgroup (MulAut V)} (hJ : G₁ ⊔
     (hn : ∀ g ∈ G₁, ∀ n ∈ N, g * n * g⁻¹ ∈ N) : ∀ x ∈ J, ∀ n ∈ N, x * n * x⁻¹ ∈ N := by
   intro x hx n hn'
   rw [← hJ] at hx
-  obtain ⟨g₁, hg₁, g₂, hg₂, rfl⟩ := comp_exists_mul hc hx
+  obtain ⟨g₁, hg₁, g₂, hg₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hx
   have e : g₂ * n * g₂⁻¹ = n := by
     have := hc n (hN hn') g₂ hg₂
     rw [mul_inv_eq_iff_eq_mul, this]
@@ -461,7 +419,7 @@ theorem b56_components {J : Subgroup (MulAut V)}
         (Subgroup.mem_normalizer_iff.mp (le_normalizer_quasithinGenFitting J hx) n).mp hn
     have hbotn : ∀ x ∈ J, ∀ n ∈ (⊥ : Subgroup (MulAut V)), x * n * x⁻¹ ∈ (⊥ : Subgroup (MulAut V)) :=
       fun x _ n hn => by rw [Subgroup.mem_bot] at hn ⊢; simp [hn]
-    refine Or.inr (Or.inr ⟨quasithinGenFitting J, ⊥, Or.inl (SBc3.ne_bot_of_isQuasisimple hq), hFJ,
+    refine Or.inr (Or.inr ⟨quasithinGenFitting J, ⊥, Or.inl (S152V.ne_bot_of_quasisimple hq), hFJ,
       bot_le, hFn, hbotn, Or.inr ⟨hq, hlist⟩, Or.inl rfl, ?_⟩)
     intro K hK
     left
@@ -476,7 +434,7 @@ theorem b56_components {J : Subgroup (MulAut V)}
       · exact absurd h (ne_bot_of_mem_cComp hK)
   ·
     left
-    refine ⟨?_, comp_noncomm_of_equiv e ⟨Equiv.swap 0 1, Equiv.swap 1 2, by decide⟩⟩
+    refine ⟨?_, nonabelian_of_mulEquiv e ⟨Equiv.swap 0 1, Equiv.swap 1 2, by decide⟩⟩
     rw [Nat.card_congr e.toEquiv, Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
     rfl
   ·
@@ -512,7 +470,7 @@ theorem b56_components {J : Subgroup (MulAut V)}
     have hnorm : J ≤ Subgroup.normalizer ((G₁ ⊔ G₂ : Subgroup (MulAut V)) : Set (MulAut V)) := by
       rw [hJt]
       exact sup_le Subgroup.le_normalizer
-        (Subgroup.zpowers_le.2 (InternalSec.mem_normalizer_sup ht₁ ht₂))
+        (Subgroup.zpowers_le.2 (mem_normalizer_sup_of_mem ht₁ ht₂))
     have hAn : ((G₁ ⊔ G₂).subgroupOf J).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hA).mpr hnorm
     have hB : Group.IsSolvable ↥(Subgroup.zpowers t) := inferInstance

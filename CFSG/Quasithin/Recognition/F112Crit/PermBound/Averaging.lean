@@ -5,6 +5,8 @@ import Mathlib.Tactic.Abel
 import TauCeti.Algebra.GroupAction.QuotientAddGroup
 public import CFSG.Quasithin.Recognition.F112Crit.GaloisDescent
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import Mathlib.Algebra.BigOperators.GroupWithZero.Action
 
 public section
 
@@ -302,17 +304,6 @@ theorem exists_commL_fixed [Finite Ω] [Finite M] (h2 : ∀ m : M, m + m = 0) {L
     exact hT (AddSubgroup.mem_top m) l hl
   exact hXne (le_antisymm hXK hKX)
 
-theorem exists_mul_pow_eq {L P : Subgroup H} (hPL : P ≤ Subgroup.normalizer (L : Set H))
-    {a b : H} (ha : a ∈ L) (hb : b ∈ P) (n : ℕ) : ∃ a' ∈ L, (a * b) ^ n = a' * b ^ n := by
-  induction n with
-  | zero => exact ⟨1, L.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨a', ha', h⟩ := ih
-    refine ⟨a' * (b ^ n * a * (b ^ n)⁻¹), L.mul_mem ha'
-      ((Subgroup.mem_normalizer_iff.mp (hPL (P.pow_mem hb n)) a).mp ha), ?_⟩
-    rw [pow_succ (a * b), h, pow_succ b]
-    simp only [mul_assoc, inv_mul_cancel_left]
-
 theorem exists_avg_of_isPGroup [Finite Ω] [Finite M] (h2 : ∀ m : M, m + m = 0) {L : Subgroup H}
     (hLodd : L ≤ Subgroup.closure {h : H | h ∈ L ∧ Odd (orderOf h)})
     (htrans : ∀ μ ν : Ω, ∃ l ∈ L, l • μ = ν) (hodd : Odd (Nat.card Ω))
@@ -390,7 +381,7 @@ theorem exists_avg_of_isPGroup [Finite Ω] [Finite M] (h2 : ∀ m : M, m + m = 0
     obtain ⟨a, ha, b, hb, h⟩ := hQ g
     obtain ⟨k, hk⟩ := hP ⟨b, hb⟩
     have hbk : b ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    obtain ⟨a', ha', hpow⟩ := exists_mul_pow_eq hPL ha hb (2 ^ k)
+    obtain ⟨a', ha', hpow⟩ := pow_mul_mem_mul_pow hPL ha hb (2 ^ k)
     have hg' : ((g ^ 2 ^ k : Q) : H) = a' := by
       rw [Subgroup.coe_pow, h, hpow, hbk, mul_one]
     have hω' : a' • ω₀ = ω₀ := by

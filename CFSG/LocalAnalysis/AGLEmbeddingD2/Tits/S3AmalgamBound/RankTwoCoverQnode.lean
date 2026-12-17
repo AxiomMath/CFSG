@@ -81,7 +81,7 @@ theorem exists_qnode
     intro i heq
     have : ({s i} : Set (WeylGroup B N)) = ∅ :=
       hBN.parabolic_injOn (hJS i) hemptyS (heq.trans hP0.symm)
-    exact Set.singleton_ne_empty _ this
+    exact (Set.singleton_nonempty _).ne_empty this
   refine ⟨fun i => parabolic B N {s i}, fun i => ⟨hBN.le_parabolic (hJS i), ?_, hne i, ?_⟩, ?_⟩
   ·
     have hnP : n i ∈ parabolic B N {s i} := by

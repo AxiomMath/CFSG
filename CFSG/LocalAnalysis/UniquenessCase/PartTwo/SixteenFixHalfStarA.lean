@@ -56,7 +56,7 @@ theorem s16fh_wTil_comm (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151 D V₀ 
     commSub (wTil V₀ V h.isElemAbelian L) (lBar V₀ V h.isElemAbelian L) =
       wTil V₀ V h.isElemAbelian L := by
   simpa [wTil, lBar] using
-    s15_Lin_commSub_commSub_eq_of_no_two_quotient (s15_Infra_vtil_sq_eq_one V₀ V h.isElemAbelian)
+    s15_Lin_commSub_commSub_eq_of_no_two_quotient (s15_LP_vtil_sq_eq_one V₀ V h.isElemAbelian)
       (s15_Kbar_no_two_quotient h)
 
 theorem s16fh_ker_wTil_le_fixV (D : Data G) {V₀ V L : Subgroup G} (h : Hyp151 D V₀ V L) :

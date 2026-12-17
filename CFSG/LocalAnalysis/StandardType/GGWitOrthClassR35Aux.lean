@@ -48,31 +48,6 @@ theorem owR35_permIso_form (e : Equiv.Perm (Fin 5)) (w : Fin 5 → ZMod 3) (k : 
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [← he j, Equiv.symm_apply_apply]
 
-theorem owR35_classRefl_smul_form {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    (Q : QuadraticForm (ZMod 3) V) (c u : ZMod 3) (hu : u ≠ 0) :
-    ClassRefl 3 Q c = ClassRefl 3 (u • Q) (u * c) := by
-  ext t
-  simp only [ClassRefl, Set.mem_ofPred_eq]
-  constructor
-  · rintro ⟨hr, hiso, a, ha, hta⟩
-    refine ⟨hr, ?_, a, ?_, hta⟩
-    · intro v
-      show (u • Q) (t v) = (u • Q) v
-      simp only [_root_.smul_apply, smul_eq_mul]
-      rw [hiso v]
-    · show (u • Q) a = u * c
-      rw [_root_.smul_apply, ha]
-      rfl
-  · rintro ⟨hr, hiso, a, ha, hta⟩
-    refine ⟨hr, ?_, a, ?_, hta⟩
-    · intro v
-      have h := hiso v
-      simp only [_root_.smul_apply, smul_eq_mul] at h
-      exact mul_left_cancel₀ hu h
-    · have h := ha
-      simp only [_root_.smul_apply, smul_eq_mul] at h
-      exact mul_left_cancel₀ hu h
-
 end CFSG.StandardType.ZS
 
 end

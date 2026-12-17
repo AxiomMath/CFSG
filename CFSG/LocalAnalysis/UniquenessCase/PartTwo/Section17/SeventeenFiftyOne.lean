@@ -18,6 +18,8 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Sp4CartanRank
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.G2CartanRank
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.StatementsA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.StatementsC
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -84,7 +86,7 @@ theorem pCoreOf_le_inf_T {D : Data G} {V₀ V L X : Subgroup G} {p n l : ℕ}
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hLM).mp hLn)
   obtain ⟨S, hS⟩ := hTL.exists_sylow_eq_subgroupOf
   have hQS : CFSG.pCore 2 ↥L ≤ (S : Subgroup ↥L) :=
-    CFSG.Glauberman.pCore_le_sylow S
+    section9_pCore_le_sylow S
   have hQle : pCoreOf 2 L ≤ D.T ⊓ L := by
     rw [openPCoreOf_eq_map_pCore]
     rintro x ⟨y, hy, rfl⟩
@@ -212,7 +214,7 @@ theorem seventeen_fiftyone_inf_eq
     exact h.symm
   have hcard_sup : Nat.card ↥(C ⊔ (D.T ⊓ L)) * Nat.card ↥(C ⊓ (D.T ⊓ L)) =
       Nat.card ↥C * Nat.card ↥(D.T ⊓ L) :=
-    CFSG.Quasithin.H13.AS91.card_sup_mul_card_inf_of_le_normalizer hCN
+    nfCard_sup_mul_card_inf hCN
   have hEq : Nat.card ↥(C ⊔ (D.T ⊓ L)) = 2 ^ k * Nat.card ↥C := by
     rw [← hsup, ← hk]
     exact hcardB
@@ -540,7 +542,7 @@ theorem seventeen_fiftyone_factorization_bar2 {L : Subgroup G} {r : ℕ}
   have hcard : Nat.card ↥L =
       Nat.card (Bar2 L) * Nat.card (CFSG.pCore 2 ↥L) :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup _
-  rw [hcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, hQr,
+  rw [hcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, hQr,
     add_zero]
 
 theorem seventeen_fiftyone_factorization_cartan {C L : Subgroup G} {r : ℕ}
@@ -564,7 +566,7 @@ theorem seventeen_fiftyone_factorization_cartan {C L : Subgroup G} {r : ℕ}
   have hcard : Nat.card ↥C = Nat.card (↥C ⧸ (pCoreOf 2 L).subgroupOf C) *
       Nat.card ((pCoreOf 2 L).subgroupOf C) :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup _
-  rw [hcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, hQr,
+  rw [hcard, Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, hQr,
     add_zero]
 
 theorem seventeen_fiftyone_R_sylow_L
@@ -735,7 +737,7 @@ theorem seventeen_fiftyone_R_omega1p_card
       · rintro z ⟨-, hzr⟩
         let Z : Subgroup (↥C ⧸ Qc) := Subgroup.zpowers z
         have hzz : IsPGroup r Z :=
-          CFSG.ABGLocalTools.isPGroup_zpowers_of_pow_eq_one hzr
+          zjr_isPGroup_zpowers hzr
         have hsup : IsPGroup r ↥(Rbar ⊔ Z) :=
           hRbarSylow.isPGroup.to_sup_of_normal_right hzz
         have heq : Rbar ⊔ Z = Rbar :=
@@ -1430,7 +1432,7 @@ theorem seventeen_fiftyone_kernel_le_pCore
     dsimp only [Y]
     exact D.sylowM.isPGroup.to_le (sup_le inf_le_left inf_le_left)
   have hYle : Y ≤ pCoreOf 2 H :=
-    CFSG.Quasithin.RonanD33.le_pCoreOf_of_le_normalizer hYH hHnorm hYp
+    QuasithinUnique.C1.le_pCoreOf_of_normalized hYH hHnorm hYp
   have htU : (t : G) ∈ U := Subgroup.mem_subgroupOf.mp haU
   have huY : (u : G) ∈ Y := by
     have hw_t : (w : G) * (t : G) = (u : G) := by

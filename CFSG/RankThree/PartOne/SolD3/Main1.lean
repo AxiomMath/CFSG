@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.SolD3.Cfg
 public import CFSG.RankThree.PartOne.SolD3.Small
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -95,7 +97,7 @@ include c
 theorem ti_R {g x : G} (hg : g ∉ M) (hx : x ∈ rOf M X) (hgx : g⁻¹ * x * g ∈ rOf M X) :
     x = 1 := by
   by_contra hx1
-  obtain ⟨k, hk⟩ := isPGroup_pCoreOf' M ⟨x, hx.1⟩
+  obtain ⟨k, hk⟩ := LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M ⟨x, hx.1⟩
   have hk' : x ^ (2 ^ k) = 1 := by simpa using congrArg Subtype.val hk
   have hord : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
   obtain ⟨j, -, hjx⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hord
@@ -210,7 +212,7 @@ theorem false_of_lt {S : Subgroup G} {T : Sylow 2 G} (hS2 : IsPGroup 2 S) (hSM :
     (hST : S ≤ (T : Subgroup G)) (hTM : (T : Subgroup G) ⊓ M = S)
     (hne : S ≠ (T : Subgroup G)) (hR3 : 3 ≤ Nat.card ↥(rOf M X)) : False := by
   classical
-  obtain ⟨t, htT, htS, htN⟩ := exists_mem_normalizer_of_lt T.isPGroup hST hne
+  obtain ⟨t, htT, htS, htN⟩ := sec11_exists_normalizing_of_lt T.isPGroup hST hne
   have htM : t ∉ M := fun htM => htS (hTM ▸ Subgroup.mem_inf.2 ⟨htT, htM⟩)
   have hSQ : pCoreOf 2 M ≠ S := by
     intro h
@@ -356,7 +358,7 @@ theorem gen4_main (hHar : HaradaInput) (hRne : rOf M X ≠ ⊥) {g : G} (hg : g 
     obtain ⟨r, hr, rfl⟩ := (hR'mem x).1 hx
     exact hgR r hr
   have hRQ : rOf M X ≤ pCoreOf 2 M := inf_le_left
-  have hR'2 : IsPGroup 2 R' := ((isPGroup_pCoreOf' M).of_injective
+  have hR'2 : IsPGroup 2 R' := ((LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M).of_injective
     (Subgroup.inclusion hRQ) (Subgroup.inclusion_injective hRQ)).map _
   have hR'card : Nat.card ↥R' = Nat.card ↥(rOf M X) :=
     Subgroup.card_map_of_injective (MulAut.conj g).injective
@@ -378,7 +380,7 @@ theorem gen4_main (hHar : HaradaInput) (hRne : rOf M X ≠ ⊥) {g : G} (hg : g 
   have hnormQ : M ≤ Subgroup.normalizer ((pCoreOf 2 M : Subgroup G) : Set G) :=
     (c.h.normalizer_Q_eq c.hb).ge
   have hP2 : IsPGroup 2 (pCoreOf 2 M ⊔ R' : Subgroup G) :=
-    (isPGroup_pCoreOf' M).to_sup_of_normal_left' hR'2 (fun x hx => hnormQ (hR'M hx))
+    (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf M).to_sup_of_normal_left' hR'2 (fun x hx => hnormQ (hR'M hx))
   obtain ⟨S, T, hPS, hSM, hS2, -, hST, hTM⟩ :=
     exists_sylow_pair hP2 (sup_le (pCoreOf_le_self M) hR'M)
   have hQS : pCoreOf 2 M ≤ S := le_trans le_sup_left hPS
@@ -396,7 +398,7 @@ theorem gen4_main (hHar : HaradaInput) (hRne : rOf M X ≠ ⊥) {g : G} (hg : g 
     intro h
     rw [← h] at h32
     omega
-  obtain ⟨u, huS, huQ⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hQS hSQ)
+  obtain ⟨u, huS, huQ⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hQS hSQ)
   have hns := c.not_centralizes_of_not_mem_Q hS2 hSM huS huQ
   push Not at hns
   obtain ⟨w, hw, hwu⟩ := hns

@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec12.Item128BarProofTools
 import CFSG.RankThree.PartTwo.Sec12.Item125Act
 import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
 public import CFSG.RankThree.PartTwo.Sec12.Hering129Setup
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -31,11 +33,11 @@ theorem Cfg129.not_mem_B_of_mem_D {A L K S : Subgroup G} {c b a : G}
     have h1 : a ^ i = x * (b ^ j)⁻¹ := by rw [hij]; group
     rw [h1]
     exact Subgroup.mul_mem _ hxC (Subgroup.inv_mem _ (Subgroup.zpow_mem _ cfg.hb.2 j))
-  rw [Sec4.zpow_emod_three ha3 i] at hai
+  rw [zpow_emod_three ha3 i] at hai
   have hi : i % 3 = 0 ∨ i % 3 = 1 ∨ i % 3 = 2 := by omega
   rcases hi with h | h | h
   · apply hxb
-    rw [hij, Sec4.zpow_emod_three ha3 i, h, zpow_zero, one_mul]
+    rw [hij, zpow_emod_three ha3 i, h, zpow_zero, one_mul]
     exact Subgroup.zpow_mem_zpowers b j
   · rw [h, zpow_one] at hai
     exact haB hai
@@ -118,7 +120,7 @@ theorem mem_sup_of_mem_thetaQuotCentralizer {A I J : Subgroup G} {x c j g : G}
     exact (Subgroup.mem_centralizer_iff.mp (hle hf) i hi).symm
   have hjk : j ^ k ∈ I := I.zpow_mem hjI k
   have hA3 : IsPGroup 3 A := fun y => ⟨1, Subtype.ext (by simpa using hAe.2 y y.2)⟩
-  have hAθ : A ⊓ inSubgroup (aschbacherSolvableCore 3) I = ⊥ := inf_inSubgroup_theta_eq_bot hA3
+  have hAθ : A ⊓ inSubgroup (aschbacherSolvableCore 3) I = ⊥ := Sec6.Res611E81.inf_theta_eq_bot hA3
   set π := QuotientGroup.mk' (aschbacherSolvableCore 3 I) with hπ
   set w : I := ⟨j ^ k, hjk⟩ with hw
   have hcentral : π w ∈ Subgroup.center (↥I ⧸ aschbacherSolvableCore 3 ↥I) := by
@@ -227,16 +229,16 @@ theorem inSubgroup_perfectResidual_normalizer_zpowers {Y : Subgroup G} {c : G} :
       inSubgroup perfectResidual (Y ⊓ Subgroup.centralizer ({c} : Set G)) := by
   have hCN : Subgroup.centralizer ({c} : Set G) ≤
       Subgroup.normalizer (Subgroup.zpowers c : Set G) := fun g hg =>
-    mem_normalizer_zpowers_of_commute (Subgroup.mem_centralizer_singleton_iff.mp hg)
+    LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (Subgroup.mem_centralizer_singleton_iff.mp hg)
   apply le_antisymm
-  · have hp := Sec6.isPerfect_inSubgroup_perfectResidual
+  · have hp := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual
       (Y ⊓ Subgroup.normalizer (Subgroup.zpowers c : Set G))
     have hRle : inSubgroup perfectResidual (Y ⊓ Subgroup.normalizer
         (Subgroup.zpowers c : Set G)) ≤ Y ⊓ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
       Subgroup.map_subtype_le _
     have hRC := le_centralizer_of_isPerfect_of_le_normalizer_zpowers hp (hRle.trans inf_le_right)
     exact le_inSubgroup_perfectResidual_of_isPerfect (le_inf (hRle.trans inf_le_left) hRC) hp
-  · have hp := Sec6.isPerfect_inSubgroup_perfectResidual (Y ⊓ Subgroup.centralizer ({c} : Set G))
+  · have hp := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual (Y ⊓ Subgroup.centralizer ({c} : Set G))
     exact le_inSubgroup_perfectResidual_of_isPerfect
       (((Subgroup.map_subtype_le _ : inSubgroup perfectResidual
         (Y ⊓ Subgroup.centralizer ({c} : Set G)) ≤ _).trans (inf_le_inf_left Y hCN))) hp
@@ -250,15 +252,7 @@ theorem resCent_le (K : Subgroup G) (x : G) :
   Subgroup.map_subtype_le _
 
 theorem isPerfect_resCent (K : Subgroup G) (x : G) : Group.IsPerfect (resCent K x) :=
-  Sec6.isPerfect_inSubgroup_perfectResidual _
-
-theorem isSLThreePiAt_congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) {q : ℕ}
-    (hX : Sec4.IsSLThreePiAt X q) : Sec4.IsSLThreePiAt Y q := by
-  obtain ⟨K, hK, hKf, h1 | h1⟩ := hX
-  · obtain ⟨hq, hq3, ⟨f⟩⟩ := h1
-    exact ⟨K, hK, hKf, Or.inl ⟨hq, hq3, ⟨e.symm.trans f⟩⟩⟩
-  · obtain ⟨hq, hq3, ⟨f⟩⟩ := h1
-    exact ⟨K, hK, hKf, Or.inr ⟨hq, hq3, ⟨e.symm.trans f⟩⟩⟩
+  PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
 
 
 end Aux

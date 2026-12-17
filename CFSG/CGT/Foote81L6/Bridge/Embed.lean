@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.Foote81L6.Bridge.Model
 public import CFSG.CGT.Foote81L6.Bridge.GL2
 public import CFSG.ClassicalGroups.SpecialLinear.SLnThreeLocalDefs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -132,7 +133,7 @@ theorem τGL_mul_blk3 (y₁ y₂ y₃ : SD n) : τGL * D.blk3 y₁ y₂ y₃ = D
       rw [τGL_mul_blk3]
     · change D.blk3 (a₁ * b₂) (a₂ * b₁) (a₃ * b₃) * τGL ^ (1 + 1 : ZMod 2).val =
         D.blk3 a₁ a₂ a₃ * τGL ^ (1 : ZMod 2).val * (D.blk3 b₁ b₂ b₃ * τGL ^ (1 : ZMod 2).val)
-      rw [PHat.one_add_one_zmod_two, hτ0, hτ1, blk3_mul]
+      rw [one_add_one_zmod_two, hτ0, hτ1, blk3_mul]
       simp only [mul_one, mul_assoc]
       rw [← mul_assoc τGL, τGL_mul_blk3, mul_assoc, τGL_mul_self, mul_one]
 

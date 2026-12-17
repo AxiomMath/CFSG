@@ -22,12 +22,6 @@ theorem exists_psl2_of_statedClassicalModel {L : Type} [Group L] {p f : ℕ}
   have h23 : p ^ f ≠ 3 := fun h => hne3 (by rw [h])
   omega
 
-theorem two_le_of_four_le_two_pow {f : ℕ} (h : 4 ≤ 2 ^ f) : 2 ≤ f := by
-  by_contra hf
-  have : f ≤ 1 := by omega
-  have := Nat.pow_le_pow_right (show 0 < 2 by norm_num) this
-  omega
-
 theorem invAutGen_of_mulEquiv_forall {L L' : Type*} [Group L] [Group L'] (e : L ≃* L')
     (h : ∀ φ' : MulAut L', φ' * φ' = 1 → φ' ≠ 1 → InvAutGen L' φ') :
     ∀ φ : MulAut L, φ * φ = 1 → φ ≠ 1 → InvAutGen L φ := by

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoOrthNsTorus
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalOrthogonalShearCModel
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelOmMvBasic
 public import CFSG.RankThree.OrthogonalInvolutions.Witt
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -95,7 +96,7 @@ private theorem exists_frameSetup {K : Type} [Field K] [Finite K] [CharP K 2] {d
     (hXp : ∀ a ∈ X, a ^ p = 1) : Nonempty (FrameSetup Q g p X) := by
   classical
   have hp2 : p ≠ 2 := ne_two_of_dvd_card_add_one hpq
-  have hpK : (p : K) ≠ 0 := TableBSymp.natCast_ne_zero_of_charTwo hp hp2
+  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_odd hp hp2
   have hζo := NSFrame.root_isPrimitiveRoot (g := g) hp hpK hgd
   have hζp : AdjoinRoot.root g ^ p = 1 := hζo.pow_eq_one
   have hAlt : (QuadraticMap.polarBilin Q).IsAlt := fun x => by
@@ -257,7 +258,7 @@ private theorem torus_hζβ {K : Type} [Field K] [Finite K] [CharP K 2] {d : ℕ
     ∃ _b : Basis (Fin 2) K (AdjoinRoot g),
       ∀ u v, D.β (AdjoinRoot.root g * u) (AdjoinRoot.root g * v) = D.β u v := by
   have hp2 : p ≠ 2 := ne_two_of_dvd_card_add_one hpq
-  have hpK : (p : K) ≠ 0 := TableBSymp.natCast_ne_zero_of_charTwo hp hp2
+  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_odd hp hp2
   let _b : Basis (Fin 2) K (AdjoinRoot g) :=
     (CoordSL.rootPB g).basis.reindex (finCongr (rootPB_dim_eq_two hp hp2 hpK hgd hpq))
   refine ⟨_b, ?_⟩
@@ -381,7 +382,7 @@ private theorem torus_hτp {K : Type} [Field K] [Finite K] [CharP K 2] {d : ℕ}
     {X : Subgroup (GL (Fin d) K)} {hζp : AdjoinRoot.root g ^ p = 1}
     {D : FrameData Q g p X} (TS : TorusSetup hζp D) :
     ∀ f, TS.torGL (TS.ext f) ^ p = 1 := fun f => by
-  rw [← map_pow, ← map_pow, ReflInner.pow_eq_one_of_zmod, map_one, map_one]
+  rw [← map_pow, ← map_pow, pow_eq_one_of_fin, map_one, map_one]
 
 private theorem torus_Tder {K : Type} [Field K] [Finite K] [CharP K 2] {d : ℕ}
     {Q : QuadraticForm K (Fin d → K)} {g : K[X]} [Fact (Irreducible g)] {p : ℕ} [NeZero p]
@@ -492,7 +493,7 @@ theorem exists_frameTorus {K : Type} [Field K] [Finite K] [CharP K 2] {d : ℕ}
   obtain ⟨D⟩ := exists_frameData hnd hp hpq hgd hX hXc hXp
   let := D.fintype
   have hp2 : p ≠ 2 := ne_two_of_dvd_card_add_one hpq
-  have hpK : (p : K) ≠ 0 := TableBSymp.natCast_ne_zero_of_charTwo hp hp2
+  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_odd hp hp2
   have hζo := NSFrame.root_isPrimitiveRoot (g := g) hp hpK hgd
   have hζp : AdjoinRoot.root g ^ p = 1 := hζo.pow_eq_one
   obtain ⟨TS⟩ := exists_torusSetup hp hpq hgd hζp hζo D
@@ -598,7 +599,7 @@ private theorem exists_scaleForms {K : Type} [Field K] [Finite K] [CharP K 2] {d
     Nonempty (ScaleForms DE DF π b) := by
   obtain ⟨i0, hi0⟩ := hFne
   have hp2 : p ≠ 2 := ne_two_of_dvd_card_add_one hpq
-  have hpK : (p : K) ≠ 0 := TableBSymp.natCast_ne_zero_of_charTwo hp hp2
+  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_odd hp hp2
   have hiE0 : DE.act (π ⟨i0, hi0⟩ : {i : Fin DE.s // DE.act i}) := (π ⟨i0, hi0⟩).2
   have hβE_ne : DE.β (b 0) (b 1) ≠ 0 :=
     alt_two_ne_zero b DE.hβ fun u hu => DE.hβnd (π ⟨i0, hi0⟩) hiE0 u hu
@@ -1308,7 +1309,7 @@ theorem exists_conj_le_of_maxCard {K : Type} [Field K] [Finite K] [CharP K 2] {d
   have : Fact p.Prime := ⟨hp⟩
   have : NeZero p := ⟨hp.ne_zero⟩
   have : Fintype K := Fintype.ofFinite K
-  have hpK : (p : K) ≠ 0 := TableBSymp.natCast_ne_zero_of_charTwo hp hp2
+  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_odd hp hp2
   obtain ⟨g, hg, hgd⟩ := exists_cyclotomic_factor hp hpq
   have : Fact (Irreducible g) := ⟨hg⟩
   have : Module.Finite K (AdjoinRoot g) := (CoordSL.rootPB g).finite

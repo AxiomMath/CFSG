@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixOddIndex
 public import CFSG.LocalAnalysis.StandardType.GGSixOddIndexCoset
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -13,16 +14,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
 section Inner
 
 variable {H : Type*} [Group H]
-
-theorem ggSix_mul_conj_mul_inv (σ : MulAut H) (g : H) :
-    σ * MulAut.conj g * σ⁻¹ = MulAut.conj (σ g) := by
-  ext h
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.apply_inv_self]
-
-theorem ggSix_conj_range_normal : (MulAut.conj : H →* MulAut H).range.Normal := by
-  constructor
-  rintro _ ⟨g, rfl⟩ σ
-  exact ⟨σ g, (ggSix_mul_conj_mul_inv σ g).symm⟩
 
 end Inner
 
@@ -61,7 +52,7 @@ theorem ggSix_exists_good_involution_of_aut {G₀ X : Subgroup G}
   have hφapp : ∀ (m : N) (h : G₀), ((φ m h : G₀) : G) = (m : G) * h * (m : G)⁻¹ :=
     fun _ _ => rfl
   set K := (MulAut.conj : G₀ →* MulAut G₀).range
-  have : K.Normal := ggSix_conj_range_normal
+  have : K.Normal := mulAut_conj_range_normal
   have hKmap : (G₀.subgroupOf N).map φ = K := by
     ext σ
     constructor

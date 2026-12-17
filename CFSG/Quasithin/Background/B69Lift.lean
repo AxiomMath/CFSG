@@ -13,24 +13,6 @@ open scoped commutatorElement
 
 namespace B69
 
-theorem map_conjSub {Y Q : Type*} [Group Y] [Group Q] (q : Y →* Q) (t : Y) (L : Subgroup Y) :
-    (conjSub t L).map q = conjSub (q t) (L.map q) := by
-  ext x
-  rw [mem_conjSub, Subgroup.mem_map, Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [mem_conjSub] at hy
-    exact ⟨t⁻¹ * y * t, hy, by simp⟩
-  · rintro ⟨z, hz, hzx⟩
-    refine ⟨t * z * t⁻¹, ?_, ?_⟩
-    · rw [mem_conjSub]
-      simpa [mul_assoc] using hz
-    · have : x = q t * q z * (q t)⁻¹ := by
-        rw [hzx]
-        group
-      rw [this]
-      simp
-
 theorem mem_normalizer_of_image {Y Q : Type} [Group Y] [Finite Y] [Group Q] (q : Y →* Q)
     {L : Subgroup Y} (hL : CFSG.Open.IsComponentOf L ⊤) (hLf : ¬ L ≤ q.ker) {t : Y}
     (ht : q t ∈ Subgroup.normalizer ((L.map q : Subgroup Q) : Set Q)) :
@@ -41,7 +23,7 @@ theorem mem_normalizer_of_image {Y Q : Type} [Group Y] [Finite Y] [Group Q] (q :
     Subgroup.IsSubnormal.map (f := (MulAut.conj t).toMonoidHom) (MulAut.conj t).surjective hLsn
   have hLperf : ⁅L, L⁆ = L := Subgroup.isPerfect_iff.mp (Group.isPerfect_def.mpr hL.2.2.1)
   have himage : (conjSub t L).map q = L.map q := by
-    rw [map_conjSub]
+    rw [SBc13.map_conjSub_hom]
     exact conjSub_eq_self ht
   rcases CFSG.GorensteinWalter.component_le_or_commutator_eq_bot hL' hsn with hle | hcomm
   · have hcard : Nat.card ↥(conjSub t L) ≤ Nat.card ↥L :=

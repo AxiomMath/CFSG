@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscC25I5
 public import CFSG.ClassicalInvolution.SmallCases.NDB1Model
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -44,8 +45,8 @@ theorem psp4_std_twinQ (h2 : (2 : F) ≠ 0) {Y : Type} [Group Y] (ψ : StatedSp 
   refine ⟨ψ Sp.swapSp, ?_, ?_, ?_, ?_, ⟨ψ h, ?_⟩, ?_⟩
   · rw [← map_mul, swapSp_mul_self, map_one]
   · rw [← map_mul, ← map_mul, hσi, map_mul, map_mul, hψ]
-  · rw [← Sp.map_conjSub_of_hom, hσL]
-  · rw [← Sp.map_conjSub_of_hom, hσL']
+  · rw [← RouteD.map_conjSub_eq, hσL]
+  · rw [← RouteD.map_conjSub_eq, hσL']
   · rw [hsw, map_mul, map_mul, map_inv]
   · have hP : IsHyperbolicPlane (Submodule.span F {(uV : Fin 2 ⊕ Fin 2 → F), wV}) :=
       ⟨uV, wV, form_uV_wV h2, rfl⟩
@@ -57,7 +58,7 @@ theorem psp4_std_twinQ (h2 : (2 : F) ≠ 0) {Y : Type} [Group Y] (ψ : StatedSp 
         exact yEl_mem_planeGroup h2
       exact this
     have hmem : ψ (yEl h2) ∈ conjSub (ψ g₁) ((longRootSp2 F 2 k₁).map ψ) := by
-      rw [← Sp.map_conjSub_of_hom]
+      rw [← RouteD.map_conjSub_eq]
       exact Subgroup.mem_map_of_mem ψ hyL
     have hcomm : ψ (yEl h2) * (ψ (longInv F 2 k) * ψ Sp.swapSp) =
         (ψ (longInv F 2 k) * ψ Sp.swapSp) * ψ (yEl h2) := by
@@ -73,7 +74,7 @@ theorem psp4_std_twinQ (h2 : (2 : F) ≠ 0) {Y : Type} [Group Y] (ψ : StatedSp 
     · refine ⟨ψ g₁ * ψ Sp.swapSp, ψ (yEl h2), ?_, orderOf_map_yEl h2 ψ hker, hcomm⟩
       have e1 : conjSub (ψ Sp.swapSp) ((longRootSp2 F 2 k).map ψ) =
           (longRootSp2 F 2 (Fin.rev k)).map ψ := by
-        rw [← Sp.map_conjSub_of_hom, hσL]
+        rw [← RouteD.map_conjSub_eq, hσL]
       rw [conjSub_mul, e1]
       exact hmem
 
@@ -99,7 +100,7 @@ theorem psp4_std_center (hperf : Group.IsPerfect (StatedSp 2 F)) {Y : Type} [Gro
     rw [MonoidHom.mem_ker, map_commutatorElement]
     exact commutatorElement_eq_one_iff_mul_comm.mpr (hw (ψ g)).symm
   exact hcen _
-    (CFSG.ClassicalInvolution.Models.SymplecticPairs.mem_center_of_forall_commutator_mem_center
+    (comm_central_mem_center
       hperf hcomm)
 
 theorem psp4_model_twinQ (h2 : (2 : F) ≠ 0) (hperf : Group.IsPerfect (StatedSp 2 F)) {Y : Type}
@@ -113,8 +114,8 @@ theorem psp4_model_twinQ (h2 : (2 : F) ≠ 0) (hperf : Group.IsPerfect (StatedSp
       conjSub s (R'.map ψ) = R.map ψ ∧ (∃ x : Y, s = x * z' * x⁻¹) ∧
       ∃ x y : Y, y ∈ conjSub x (R.map ψ) ∧ orderOf y = 4 ∧ y * (z' * s) = (z' * s) * y) ∧
       ∀ w : Y, (∀ v : Y, v * w = w * v) → w = 1 := by
-  have hψi := CFSG.ClassicalInvolution.Asc77.C25W.Sp.psp4_map_inv_eq h2 ψ hker hR hz
-  have hψi' := CFSG.ClassicalInvolution.Asc77.C25W.Sp.psp4_map_inv_eq h2 ψ hker hR' hz'
+  have hψi := C5O.M.map_inv_eq h2 ψ hker hR hz
+  have hψi' := C5O.M.map_inv_eq h2 ψ hker hR' hz'
   have hiR : i ∈ R := (hR.isClassicalSL2 h2).mem
   have hi'R' : i' ∈ R' := (hR'.isClassicalSL2 h2).mem
   have hi2 : i * i = 1 := by
@@ -163,10 +164,10 @@ theorem psp4_model_twinQ (h2 : (2 : F) ≠ 0) (hperf : Group.IsPerfect (StatedSp
     rw [hR'g]
     exact (isLongRootSp2_standard (Fin.rev k)).conj g
   have hz₁ : ψ₁ (longInv F 2 k) = z' := by
-    rw [← CFSG.ClassicalInvolution.Asc77.C25W.Sp.psp4_map_inv_eq h2 ψ hker hRi hz]
+    rw [← C5O.M.map_inv_eq h2 ψ hker hRi hz]
     rfl
   have hz₂ : ψ₁ (longInv F 2 (Fin.rev k)) = z' := by
-    rw [← CFSG.ClassicalInvolution.Asc77.C25W.Sp.psp4_map_inv_eq h2 ψ hker hR'i hz']
+    rw [← C5O.M.map_inv_eq h2 ψ hker hR'i hz']
     rfl
   obtain ⟨s, hs0, hs1, hs2, hs3, hs4, hs5⟩ := psp4_std_twinQ h2 ψ₁ hker₁ k (by rw [hz₁, hz₂])
   have hcen := psp4_std_center hperf ψ₁ hker₁ (hsurj.comp (MulAut.conj g).surjective) k

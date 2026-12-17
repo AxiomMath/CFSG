@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B3.S3Rk1Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -40,8 +43,8 @@ theorem exists_w {x y : G} {E A : Subgroup G} (hx : orderOf x = 2) (hAE : A = E 
       intro e he k hk
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
       exact (Commute.zpow_right (show Commute e x from hEx e he) n).eq
-    obtain ⟨e, he, k, hk, hek⟩ := S3Rk1Basic.exists_mul_of_mem_sup hcomm (hAE ▸ hgx)
-    rcases B1.PilotS5.mem_zpowers_of_two hx hk with hk1 | hk1
+    obtain ⟨e, he, k, hk, hek⟩ := exists_mul_of_mem_sup_of_comm hcomm (hAE ▸ hgx)
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hx hk with hk1 | hk1
     ·
       exfalso
       rw [hk1, mul_one] at hek

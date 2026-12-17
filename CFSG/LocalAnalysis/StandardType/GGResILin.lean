@@ -23,15 +23,13 @@ public import CFSG.LocalAnalysis.StandardType.GGResIDisp.D7
 public import CFSG.LocalAnalysis.StandardType.GGResIDisp.E6
 public import CFSG.LocalAnalysis.StandardType.GGResIDisp.E7
 public import CFSG.LocalAnalysis.StandardType.GGResIDisp.F4
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
 namespace CFSG.StandardType
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-theorem ggResI_F₄_rev (i j : Fin 4) : CartanMatrix.F₄ j.rev i.rev = CartanMatrix.F₄ i j := by
-  fin_cases i <;> fin_cases j <;> rfl
 
 theorem ggResILinInput_holds : GGResILinInput := by
   intro p _ Λ _ _ b ML CL MK CK V _ _ _ _ g h α x hp2 h3 h8 hWL hCL hWK hCK hconn hnf hg hL hK hind

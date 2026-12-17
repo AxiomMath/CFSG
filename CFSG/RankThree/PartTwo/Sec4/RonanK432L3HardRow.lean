@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK432L3HardMat
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowL3Easy
 import CFSG.RankThree.PartTwo.Sec4.RonanK432Transport
 import CFSG.Open.PGLModelStated
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -70,21 +72,11 @@ theorem listRow_projSU_three_of_mod_two {p f : ℕ} [Fact p.Prime] (hf : f ≠ 0
   exact ListRow.of_mulEquiv (MulEquiv.subgroupCongr (CFSG.PGLModel.projImage_statedSU 3 p f))
     (listRow_projImage_slPi hPi (show ModThree false (p ^ f) from hq))
 
-theorem two_pow_mod_three_of_even {n : ℕ} (hn : Even n) : 2 ^ n % 3 = 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [← two_mul, pow_mul, Nat.pow_mod]
-  norm_num
-
-theorem two_pow_mod_three_of_odd {n : ℕ} (hn : Odd n) : 2 ^ n % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 theorem listRow_projSL_three_two_pow_of_even {n : ℕ} (hn : Even n) (hn0 : n ≠ 0) :
     ListRow (projSL 3 (GaloisField 2 n)) :=
-  listRow_projSL_three_galoisField_of_mod_one hn0 (two_pow_mod_three_of_even hn)
+  listRow_projSL_three_galoisField_of_mod_one hn0 (two_pow_mod_three_even hn)
 
 theorem listRow_projSU_three_two_pow_of_odd {n : ℕ} (hn : Odd n) : ListRow (projSU 3 2 n) :=
-  listRow_projSU_three_of_mod_two hn.pos.ne' (two_pow_mod_three_of_odd hn)
+  listRow_projSU_three_of_mod_two hn.pos.ne' (two_pow_mod_three_odd hn)
 
 end CFSG.RankThree.PartTwo.Sec4.RonanK432

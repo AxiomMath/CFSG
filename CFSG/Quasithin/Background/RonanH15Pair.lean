@@ -8,9 +8,6 @@ namespace CFSG.Quasithin.RonanH15
 
 open CFSG.Quasithin CFSG.Quasithin.H.Mathieu CFSG.Monster.Code
 
-private theorem h15_mem_golayC (x : G6.PermMod 24) :
-    x ∈ golayC ↔ Multiplicative.toAdd x ∈ CFSG.Monster.Code.C := Iff.rfl
-
 private theorem h15_toAdd_pairVec {i j : Fin 24} (hij : i ≠ j) :
     Multiplicative.toAdd (pairVec i j) =
       fun m => if m ∈ ({i, j} : Finset (Fin 24)) then (1 : ZMod 2) else 0 := by
@@ -46,7 +43,7 @@ private theorem h15_ind_mem_iff {U W : Finset (Fin 24)} (hUW : U ⊆ W) (hW : W.
         by_contra h
         exact hm (ite_eq_right h))
     by_contra hne
-    obtain ⟨m, hm⟩ := Finset.nonempty_iff_ne_empty.2 hne
+    obtain ⟨m, hm⟩ := Finset.ne_empty_iff_nonempty.1 hne
     have hv := congrFun h0 m
     simp [hm] at hv
   · rintro rfl
@@ -60,8 +57,8 @@ theorem pairVec_not_mem_golayC {i j : Fin 24} (hij : i ≠ j) : pairVec i j ∉ 
   have hW : ({i, j} : Finset (Fin 24)).card < 8 := by
     have h2 : ({i, j} : Finset (Fin 24)).card ≤ 2 := Finset.card_le_two
     omega
-  rw [h15_mem_golayC, h15_toAdd_pairVec hij, h15_ind_mem_iff Finset.Subset.rfl hW]
-  exact Finset.insert_ne_empty _ _
+  rw [H158N.mem_golay_iff', h15_toAdd_pairVec hij, h15_ind_mem_iff Finset.Subset.rfl hW]
+  exact (Finset.insert_nonempty _ _).ne_empty
 
 private theorem h15_ind_add (U V : Finset (Fin 24)) :
     (fun m => if m ∈ U then (1 : ZMod 2) else 0) + (fun m => if m ∈ V then (1 : ZMod 2) else 0) =
@@ -86,7 +83,7 @@ private theorem h15_pair_mul_pair_mem_iff {i j k l : Fin 24} (hij : i ≠ j) (hk
     have h2 : ({i, j} : Finset (Fin 24)).card ≤ 2 := Finset.card_le_two
     have h3 : ({k, l} : Finset (Fin 24)).card ≤ 2 := Finset.card_le_two
     omega
-  rw [h15_mem_golayC, toAdd_mul, h15_toAdd_pairVec hij, h15_toAdd_pairVec hkl, h15_ind_add,
+  rw [H158N.mem_golay_iff', toAdd_mul, h15_toAdd_pairVec hij, h15_toAdd_pairVec hkl, h15_ind_add,
     h15_ind_mem_iff hUW hW, h15_symmDiff_eq_empty_iff]
 
 theorem pairVec_inv_mul_mem_golayC_iff {i j k l : Fin 24} (hij : i ≠ j) (hkl : k ≠ l) :
@@ -114,7 +111,7 @@ theorem pairVec_inv_mul_mem_sup_iff {a b i j k l : Fin 24} (hab : a ≠ b) (hij 
     omega
   have hQ : pairVec i j * pairVec k l * pairVec a b ∈ golayC ↔
       symmDiff ({i, j} : Finset (Fin 24)) {k, l} = {a, b} := by
-    rw [h15_mem_golayC, toAdd_mul, toAdd_mul, h15_toAdd_pairVec hij, h15_toAdd_pairVec hkl,
+    rw [H158N.mem_golay_iff', toAdd_mul, toAdd_mul, h15_toAdd_pairVec hij, h15_toAdd_pairVec hkl,
       h15_toAdd_pairVec hab, h15_ind_add, h15_ind_add, h15_ind_mem_iff hUW hW,
       h15_symmDiff_eq_empty_iff]
   rw [inv_eq_of_mul_eq_one_right (pairVec_sq i j), mem_sup_zpowers_iff' (pairVec_sq a b),

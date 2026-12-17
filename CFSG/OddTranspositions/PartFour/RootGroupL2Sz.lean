@@ -12,6 +12,7 @@ import CFSG.CGT.Timmesfeld75.L2Real
 import CFSG.Timmesfeld.RankOne.SL2
 public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.Models
 public import CFSG.Models.BenderSuzuki
+import CFSG.Shared.Open.Catalog
 
 public section
 

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Triple
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -38,17 +40,6 @@ theorem card_map_of_le (hinj : ∀ x ∈ T₁, f x = 1 → x = 1) {E : Subgroup 
   · exact Subtype.ext (eq_of_map_eq_of_mem hinj (hE a.2) (hE b.2) (congrArg Subtype.val hab))
   · rintro ⟨_, x, hx, rfl⟩
     exact ⟨⟨x, hx⟩, rfl⟩
-
-theorem exists_le_map_eq {E' : Subgroup H'} (h : E' ≤ T₁.map f) :
-    ∃ E : Subgroup H, E ≤ T₁ ∧ E.map f = E' := by
-  refine ⟨E'.comap f ⊓ T₁, inf_le_right, ?_⟩
-  ext y
-  constructor
-  · rintro ⟨x, ⟨hx1, _⟩, rfl⟩
-    exact hx1
-  · intro hy
-    obtain ⟨x, hx, rfl⟩ := h hy
-    exact ⟨x, ⟨hy, hx⟩, rfl⟩
 
 variable [Finite H] [Finite H']
 
@@ -104,22 +95,22 @@ theorem omegaOneZ_map (hinj : ∀ x ∈ T₁, f x = 1 → x = 1) {X : Subgroup H
   ext y
   constructor
   · rintro ⟨hyc, hy2⟩
-    obtain ⟨hyX, hycomm⟩ := Sec7.mem_centerOf_iff'.1 hyc
+    obtain ⟨hyX, hycomm⟩ := RankThree.PartTwo.Sec18.Item187Proof.mem_centerOf_iff.1 hyc
     obtain ⟨x, hx, rfl⟩ := hyX
-    refine ⟨x, ⟨Sec7.mem_centerOf_iff'.2 ⟨hx, fun z hz => ?_⟩, ?_⟩, rfl⟩
+    refine ⟨x, ⟨RankThree.PartTwo.Sec18.Item187Proof.mem_centerOf_iff.2 ⟨hx, fun z hz => ?_⟩, ?_⟩, rfl⟩
     · exact eq_of_map_eq_of_mem hinj (mul_mem (hX hx) (hX hz)) (mul_mem (hX hz) (hX hx))
         (by rw [map_mul, map_mul]; exact hycomm _ (Subgroup.mem_map_of_mem f hz))
     · exact hinj _ (pow_mem (hX hx) 2) (by rw [map_pow]; exact hy2)
   · rintro ⟨x, ⟨hxc, hx2⟩, rfl⟩
-    obtain ⟨hxX, hxcomm⟩ := Sec7.mem_centerOf_iff'.1 hxc
-    refine ⟨Sec7.mem_centerOf_iff'.2 ⟨Subgroup.mem_map_of_mem f hxX, ?_⟩, ?_⟩
+    obtain ⟨hxX, hxcomm⟩ := RankThree.PartTwo.Sec18.Item187Proof.mem_centerOf_iff.1 hxc
+    refine ⟨RankThree.PartTwo.Sec18.Item187Proof.mem_centerOf_iff.2 ⟨Subgroup.mem_map_of_mem f hxX, ?_⟩, ?_⟩
     · rintro _ ⟨z, hz, rfl⟩
       rw [← map_mul, ← map_mul, hxcomm z hz]
     · rw [← map_pow, hx2, map_one]
 
 theorem tripleOf_map (hinj : ∀ x ∈ T₁, f x = 1 → x = 1) (i : Fin 3) :
     tripleOf (T₁.map f) i = (tripleOf T₁ i).map f := by
-  rcases Sec7.fin_three_cases i with rfl | rfl | rfl
+  rcases fin3_cases i with rfl | rfl | rfl
   · exact jOf_map hinj
   · show omegaOneZ (jOneOf (T₁.map f)) = (omegaOneZ (jOneOf T₁)).map f
     rw [jOneOf_map hinj, omegaOneZ_map hinj (Sec7.jOneOf_le T₁)]

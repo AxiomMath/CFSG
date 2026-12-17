@@ -15,14 +15,7 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LieType.Universal CFSG.LieT
 
 open scoped commutatorElement
 
-private theorem hmbSM_hchain_mem {F : Type} [Field F] {m : ℕ}
-    {T : Subgroup (SpecialLinearGroup (Fin (m + 1)) F)}
-    {a b : SpecialLinearGroup (Fin (m + 1)) F} (ha : a ∈ T) (hb : b ∈ T) :
-    ⁅a, b⁆ ∈ T := by
-  rw [commutatorElement_def]
-  exact T.mul_mem (T.mul_mem (T.mul_mem ha hb) (T.inv_mem ha)) (T.inv_mem hb)
-
-private theorem hmbSM_tv_mem_closure_upper {F : Type} [Field F] {m : ℕ}
+public theorem hmbSM_tv_mem_closure_upper {F : Type} [Field F] {m : ℕ}
     (T : Subgroup (SpecialLinearGroup (Fin (m + 1)) F))
     (hgen : ∀ k : Fin m, ∀ c : F,
       tv F k.castSucc k.succ c ∈ T ∧ tv F k.succ k.castSucc c ∈ T) :
@@ -60,7 +53,7 @@ private theorem hmbSM_tv_mem_closure_upper {F : Type} [Field F] {m : ℕ}
   intro i j hij c
   exact H (j.val - i.val) i j hij rfl c
 
-private theorem hmbSM_tv_mem_closure_lower {F : Type} [Field F] {m : ℕ}
+public theorem hmbSM_tv_mem_closure_lower {F : Type} [Field F] {m : ℕ}
     (T : Subgroup (SpecialLinearGroup (Fin (m + 1)) F))
     (hgen : ∀ k : Fin m, ∀ c : F,
       tv F k.castSucc k.succ c ∈ T ∧ tv F k.succ k.castSucc c ∈ T) :
@@ -98,7 +91,7 @@ private theorem hmbSM_tv_mem_closure_lower {F : Type} [Field F] {m : ℕ}
   intro i j hji c
   exact H (i.val - j.val) i j hji rfl c
 
-private theorem hmbSM_tv_mem_closure {F : Type} [Field F] {m : ℕ}
+public theorem hmbSM_tv_mem_closure {F : Type} [Field F] {m : ℕ}
     (T : Subgroup (SpecialLinearGroup (Fin (m + 1)) F))
     (hgen : ∀ k : Fin m, ∀ c : F,
       tv F k.castSucc k.succ c ∈ T ∧ tv F k.succ k.castSucc c ∈ T) :
@@ -108,7 +101,7 @@ private theorem hmbSM_tv_mem_closure {F : Type} [Field F] {m : ℕ}
   · exact hmbSM_tv_mem_closure_upper T hgen i j h c
   · exact hmbSM_tv_mem_closure_lower T hgen i j h c
 
-private theorem hmbSM_closure_simple_eq_top {F : Type} [Field F] {m : ℕ} :
+public theorem hmbSM_closure_simple_eq_top {F : Type} [Field F] {m : ℕ} :
     Subgroup.closure {A : SpecialLinearGroup (Fin (m + 1)) F | ∃ k : Fin m, ∃ c : F,
       A = tv F k.castSucc k.succ c ∨ A = tv F k.succ k.castSucc c} = ⊤ := by
   let T : Subgroup (SpecialLinearGroup (Fin (m + 1)) F) :=
@@ -195,12 +188,6 @@ theorem sl_hom_ext_simple {F G : Type} [Field F] [Group G] {m : ℕ}
 section Matrices
 
 variable {Fld : Type} [Field Fld] {m : ℕ}
-
-theorem hmbSM_castSucc_ne_succ {m : ℕ} (k : Fin m) : k.castSucc ≠ k.succ := by
-  intro hh
-  have h := congrArg Fin.val hh
-  simp only [Fin.val_castSucc, Fin.val_succ] at h
-  omega
 
 theorem pathRoot_castSucc_succ {r : ℕ} (e : Fin m → Fin r) (k : Fin m) :
     pathRoot e k.castSucc k.succ = Pi.single (e k) 1 := by

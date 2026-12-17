@@ -18,7 +18,7 @@ theorem j4ListInspect_holds :
     exact absurd h15 (not_two_pow_fifteen_dvd_alt h5 h9 e)
   · exact (odd_branch_false_of_sectional oddCharSectionalTwoRankQTK_holds faithfulL34ModDim_holds
       hB j hj Q hQ hperf hPSL hnt).elim
-  · exact (char2_branch_false_of_levi hC j hj Q hQ hperf hPSL hnt).elim
+  · exact (char2_branch_false_of_u4Sq hC j hj Q hQ hperf hPSL hnt).elim
   · rcases hD with ⟨n, hn, hPSLn⟩ | hPSp
     · exact absurd h15 (not_two_pow_fifteen_dvd_psl_four_five_two hn hPSLn)
     · rw [sp6TwoOrder_holds S hPSp] at h15

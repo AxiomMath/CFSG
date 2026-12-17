@@ -2,6 +2,10 @@ module
 
 public import CFSG.RankThree.PartOne.F106.NoQD32NAF4Tab
 public import Certificates.Certificate271035
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 set_option linter.unusedSectionVars false
 
@@ -143,7 +147,7 @@ theorem f4_nonabelian_false
       sel_central_f4Y hg hf f4WB hna.homB hZlt hzmem hna.zbComm
     have h1 : (1 : ↥Y ⧸ Subgroup.center ↥Y) ∉ Aset Y pr := by
       apply one_not_mem_Aset_of_central
-      refine ⟨φ.symm z1, (mulEquiv_mem_center_iff φ).mp (by
+      refine ⟨φ.symm z1, (GH74.GLS.LU.Local.mem_center_equiv_iff φ).mp (by
         rw [MulEquiv.apply_symm_apply]
         exact hz1c), ?_⟩
       intro h0

@@ -6,6 +6,8 @@ public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S25FW2
 public import CFSG.Walter.Cited.CentralSplit
 public import CFSG.Quasithin.Background.F6ResL28
 public import CFSG.GroupTheory.QuasiDihedralFusion.Transport
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 
 public section
 
@@ -51,9 +53,9 @@ theorem reeEven_case {X : Type} [Group X] [Finite X] {L K : Subgroup X}
     subst hf2
     have hKcard : Nat.card ↥K = 60 := by
       rw [Nat.card_congr e.toEquiv]
-      exact CFSG.Walter.Suzuki.card_psl24
+      exact QuasithinUnique.K1.Alt.card_psl_two_four
     obtain ⟨eA⟩ :=
-      CFSG.ClassicalInvolution.Hat2A7.nonempty_mulEquiv_alternatingGroup_five_of_simple hKcard
+      QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty hKcard
     let cK : ↥L →* MulAut ↥K :=
       (MulAut.conjNormal (H := K) : X →* MulAut ↥K).comp L.subtype
     have hcK : Function.Injective cK := by
@@ -88,13 +90,13 @@ theorem reeEven_case {X : Type} [Group X] [Finite X] {L K : Subgroup X}
       rw [Subgroup.card_map_of_injective (K := (SL : Subgroup ↥L)) hφ, hL8 SL]
     have hEpg : IsPGroup 2 E := IsPGroup.of_card (n := 3) (by rw [hEcard]; norm_num)
     have hEcomm : IsMulCommutative ↥E :=
-      CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv
+      WeakClosure81.fourFive_isMulCommutative_of_mulEquiv
         (Subgroup.equivMapOfInjective (SL : Subgroup ↥L) φ hφ) (hLab SL)
     have hfac : (Nat.card (Equiv.Perm (Fin 5))).factorization 2 = 3 := by
       have h120 : Nat.card (Equiv.Perm (Fin 5)) = 2 ^ 3 * 15 := by
         rw [Nat.card_perm, Nat.card_fin]
         rfl
-      rw [h120, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      rw [h120, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
     have hlt := CFSG.Quasithin.SzN28P.card_lt_pow_of_abelian_of_nonabelian

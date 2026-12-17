@@ -86,9 +86,9 @@ theorem D_le_U : ctxD ω x₁ x₂ ≤ ctxU t tau x₁ x₂ lam := by
   intro u hu
   rcases hu with rfl | rfl
   · rcases hω with rfl | rfl
-    · exact mem_sup_left hc.toCtx4Q.tau_mem_O
-    · exact mem_sup_left (mul_mem hc.toCtx4Q.t_mem_O hc.toCtx4Q.tau_mem_O)
-  · exact mem_sup_left (hc.toCtx4Q.Q_le_O (hc.toCtx4Q.V_le_Q (subset_closure (by simp))))
+    · exact Subgroup.mem_sup_left hc.toCtx4Q.tau_mem_O
+    · exact Subgroup.mem_sup_left (mul_mem hc.toCtx4Q.t_mem_O hc.toCtx4Q.tau_mem_O)
+  · exact Subgroup.mem_sup_left (hc.toCtx4Q.Q_le_O (hc.toCtx4Q.V_le_Q (subset_closure (by simp))))
 
 theorem D_le_CU : ctxD ω x₁ x₂ ≤ ctxU t tau x₁ x₂ lam ⊓ centralizer ({t * lam} : Set G) := by
   refine le_inf (D_le_U hc hω) ?_

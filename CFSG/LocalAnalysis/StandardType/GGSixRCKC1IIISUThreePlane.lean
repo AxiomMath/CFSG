@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKC1IIIUnitaryBlock
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKK1IIISULevi
 public import CFSG.GroupTheory.InvolutionPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -27,7 +28,7 @@ private theorem suZHom_injective (hk : 4 ≤ k) : Function.Injective (suZHom hk)
 theorem rank_fin_two_le_one_of_det_eq_zero {K : Type*} [Field K]
     (A : Matrix (Fin 2) (Fin 2) K) (hA : A.det = 0) : A.rank ≤ 1 := by
   have hdet : LinearMap.det (Matrix.toLin' A) = 0 := by
-    rw [LinearMap.det_toLin', hA]
+    rw [Matrix.toLin'_apply', Matrix.det_mulVecLin, hA]
   have hker : LinearMap.ker (Matrix.toLin' A) ≠ ⊥ :=
     LinearMap.det_eq_zero_iff_ker_ne_bot.mp hdet
   have hposne : Module.finrank K (LinearMap.ker (Matrix.toLin' A)) ≠ 0 := by
@@ -212,7 +213,7 @@ theorem rckSU_exists_conj_suV_of_fourAt
       · exact hAW
       · exact hRmem
     · rw [hWcard,
-        CFSG.GroupTheory.card_closure_pair_eq_four hAsq hR2 (mul_comm _ _) hA1 hR1 hAR]
+        w183k3_card_closure_pair hAsq hR2 (mul_comm _ _) hA1 hR1 hAR]
   have hVeq : V = Subgroup.closure ({suR hk, suZ hk A.toAdd} : Set (SUG k)) := by
     rw [← hWmap, ← hWclosure, MonoidHom.map_closure]
     congr 1

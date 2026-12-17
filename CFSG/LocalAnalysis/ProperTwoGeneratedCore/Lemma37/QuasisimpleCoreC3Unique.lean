@@ -8,21 +8,6 @@ namespace CFSG.ProperTwoGeneratedCore.Lemma37.QuasisimpleCore
 
 variable {H : Type*} [Group H]
 
-theorem caseC3_exists_mem_normalizer_not_mem [Finite H] {R S : Subgroup H} (hS : IsPGroup 2 S)
-    (hRS : R ≤ S) (hne : R ≠ S) : ∃ s ∈ S, s ∈ Subgroup.normalizer (R : Set H) ∧ s ∉ R := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent S := hS.isNilpotent
-  have hlt : R.subgroupOf S < ⊤ := by
-    rw [lt_top_iff_ne_top, Ne, Subgroup.subgroupOf_eq_top]
-    exact fun h => hne (le_antisymm hRS h)
-  have hlt' := Group.normalizerCondition_of_isNilpotent (G := S) (R.subgroupOf S) hlt
-  obtain ⟨s, hs, hsn⟩ := IsConcreteLE.exists_of_lt hlt'
-  refine ⟨s, s.2, ?_, fun h => hsn h⟩
-  have : s ∈ (Subgroup.normalizer (R : Set H)).subgroupOf S := by
-    rw [Subgroup.subgroupOf_normalizer_eq hRS]
-    exact hs
-  exact this
-
 theorem caseC3_le_of_abelian [Finite H] {W T S₀ A : Subgroup H} (hWT : W ≤ T) (hTS : T ≤ S₀)
     (hWT2 : W.relIndex T = 2) (hTS2 : T.relIndex S₀ = 2)
     (h1 : ∀ a ∈ S₀, a ∉ W → Nat.card (W ⊓ Subgroup.centralizer {a} : Subgroup H) ≤ 4)

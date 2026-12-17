@@ -269,7 +269,7 @@ theorem mem_DG_of_orderOf_mul_conj (hn : 3 ≤ n) {e : PG n} (he2 : orderOf e = 
     rw [h1, one_smul, hpq, hxq, add_zero, one_smul, one_smul, add_assoc] at hq
     have hpx0 : p + x = 0 := by
       have := congrArg (fun v => v + q) hq
-      simpa [add_comm q, add_assoc, vec_add_self] using this.symm
+      simpa [add_comm q, add_assoc, Fischer.Classification.O2Mod.vadd_self] using this.symm
     have := congrArg (herm frob · y) hpx0
     simp only [herm_add_left, hpy, hxy, zero_add, herm_zero_left] at this
     exact one_ne_zero this

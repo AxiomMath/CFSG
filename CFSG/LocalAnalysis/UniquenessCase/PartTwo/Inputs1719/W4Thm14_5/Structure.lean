@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.WeakClosure81.GF2RepsMain
 import CFSG.Quasithin.Background.B15P4Comp
 import CFSG.Quasithin.Background.HLUBase
 public import CFSG.Quasithin.Background.B1Restrict
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -74,15 +75,6 @@ theorem rk_map_mk_bot (I : Subgroup W) :
   unfold rk
   rw [Subgroup.card_map_of_injective mk'_bot_injective]
 
-private theorem iSup_conjSet_eq (L Y : Subgroup (MulAut W)) :
-    (⨆ X ∈ conjSet L Y, X) = ⨆ φ ∈ Y, L.map (MulAut.conj φ).toMonoidHom := by
-  apply le_antisymm
-  · refine iSup₂_le fun X hX => ?_
-    obtain ⟨n, hn, rfl⟩ := hX
-    exact le_iSup₂_of_le n hn le_rfl
-  · exact iSup₂_le fun φ hφ =>
-      le_iSup₂_of_le (L.map (MulAut.conj φ).toMonoidHom) ⟨φ, hφ, rfl⟩ le_rfl
-
 private theorem normal_iSup_conj (L Y : Subgroup (MulAut W)) :
     ((⨆ φ ∈ Y, L.map (MulAut.conj φ).toMonoidHom).subgroupOf Y).Normal := by
   refine ⟨fun n hn g => ?_⟩
@@ -94,18 +86,18 @@ private theorem normal_iSup_conj (L Y : Subgroup (MulAut W)) :
   have h := key ⟨n, hn, rfl⟩
   simpa [MulAut.conj_apply] using h
 
-private theorem le_commV_of_mem_irrSet {L : Subgroup (MulAut W)} {J : Subgroup W}
+public theorem le_commV_of_mem_irrSet {L : Subgroup (MulAut W)} {J : Subgroup W}
     (hJ : J ∈ irrSet L) : J ≤ commV L := by
   rw [commV_eq_commSub]
   calc J = commSub J L := hJ.1.symm
     _ ≤ commSub ⊤ L := commSub_mono le_top le_rfl
 
-private theorem inf_fixV_eq_bot_of_mem_irrSet {L : Subgroup (MulAut W)}
+public theorem inf_fixV_eq_bot_of_mem_irrSet {L : Subgroup (MulAut W)}
     (hinf : commV L ⊓ fixV L = ⊥) {J : Subgroup W} (hJ : J ∈ irrSet L) : J ⊓ fixV L = ⊥ := by
   rw [eq_bot_iff, ← hinf]
   exact inf_le_inf_right _ (le_commV_of_mem_irrSet hJ)
 
-private theorem commV_inf_fixV_eq_bot [Finite W] {Y L : Subgroup (MulAut W)}
+public theorem commV_inf_fixV_eq_bot [Finite W] {Y L : Subgroup (MulAut W)}
     (hL : IsComponentOf L Y) (hfix : fixV (⨆ X ∈ conjSet L Y, X) = ⊥)
     (hsum : IsDirSumOver (conjSet L Y) commV) : commV L ⊓ fixV L = ⊥ :=
   commV_inf_fixV_eq_bot_of_isDirSumOver hL hfix (isDirSumOver_autQuot_bot_iff.mpr hsum)
@@ -129,7 +121,7 @@ private theorem lem12_5 [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {Y L H : Subgroup
     (isBasicModule_of_isIrrOn (fun h => hLne (le_bot_iff.mp (h ▸ hL.1))) hirr) H
     (fun h => hLne (le_bot_iff.mp (h ▸ hLH))) hHY hHn).2 L hL hH
 
-private theorem mem_irrSet_of_eq_biSup_conj [Finite W] {Y L H : Subgroup (MulAut W)}
+public theorem mem_irrSet_of_eq_biSup_conj [Finite W] {Y L H : Subgroup (MulAut W)}
     (hL : IsComponentOf L Y) (hfix : fixV (⨆ X ∈ conjSet L Y, X) = ⊥)
     (hsum : IsDirSumOver (conjSet L Y) commV)
     (hH : H = ⨆ φ ∈ Y, L.map (MulAut.conj φ).toMonoidHom) {I : Subgroup W} (hI : I ∈ irrSet L) :
@@ -140,7 +132,7 @@ private theorem mem_irrSet_of_eq_biSup_conj [Finite W] {Y L H : Subgroup (MulAut
   have hIc : I ≤ commV L := le_commV_of_mem_irrSet hI
   have hHI : H ≤ stabSub I := by
     rw [hH]
-    refine iSup₂_le fun φ hφ => B1.le_stabSub_of_invariant fun x hx u hu => ?_
+    refine iSup₂_le fun φ hφ => Quasithin.le_stabSub_of_forall fun x hx u hu => ?_
     by_cases hX : L.map (MulAut.conj φ).toMonoidHom = L
     · rw [hX] at hx
       exact WeakClosure81.stableUnder_of_mem_irrSet hI x hx u hu
@@ -170,19 +162,6 @@ private theorem secIsoOn_mono {X K : Subgroup (MulAut W)} (hKX : K ≤ X) {A A�
   exact ⟨h1, h2, fun x hx => h3 x (hKX hx), fun x hx => h4 x (hKX hx),
     fun x hx => h5 x (hKX hx), fun x hx => h6 x (hKX hx), β, hβ1, hβ2, hβ3,
     fun x hx => hβ4 x (hKX hx)⟩
-
-private theorem sSupIndep_insert_of_disjoint {α : Type*} [CompleteLattice α] [IsModularLattice α]
-    {s : Set α} {a : α} (hs : sSupIndep s) (ha : a ∉ s) (hd : Disjoint a (sSup s)) :
-    sSupIndep (insert a s) := by
-  intro b hb
-  rcases hb with rfl | hb
-  · rwa [Set.insert_sdiff_of_mem s (Set.mem_singleton b), Set.sdiff_singleton_eq_self ha]
-  · have hba : a ∉ ({b} : Set α) := fun h => ha (Set.mem_singleton_iff.mp h ▸ hb)
-    rw [Set.insert_sdiff_of_notMem s hba, sSup_insert]
-    have h2 : Disjoint (b ⊔ sSup (s \ {b})) a :=
-      (hd.mono_right (sup_le (le_sSup hb) (sSup_le_sSup Set.sdiff_subset))).symm
-    have h := (hs hb).disjoint_sup_right_of_disjoint_sup_left h2
-    rwa [sup_comm] at h
 
 theorem commV_eq_iSup_irrSet [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {Y L : Subgroup (MulAut W)}
     (hO2 : O2Trivial Y) (hirr : IsIrrOn Y ⊤ ⊥) (hL : IsComponentOf L Y)
@@ -261,7 +240,7 @@ theorem exists_sSupIndep_irrSet [Finite W] (hW : ∀ w : W, w ^ 2 = 1) {Y L : Su
     have hJnot : J ∉ s := fun hm => hJs (le_sSup hm)
     have hmem : insert J s ∈ {s : Set (Subgroup W) | I ∈ s ∧ s ⊆ irrSet L ∧ sSupIndep s} :=
       ⟨Set.mem_insert_of_mem J hIs, Set.insert_subset hJ hsL,
-        sSupIndep_insert_of_disjoint hsind hJnot (disjoint_iff.mpr h)⟩
+        sSupIndep_insert_of_disjoint_of_irreducible hsind hJnot (disjoint_iff.mpr h)⟩
     exact hJnot (hs.2 hmem (Set.subset_insert J s) (Set.mem_insert J s))
   · exact hJs (by rw [← h]; exact inf_le_right)
 

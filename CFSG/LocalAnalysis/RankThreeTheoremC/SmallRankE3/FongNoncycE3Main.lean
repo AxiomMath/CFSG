@@ -73,7 +73,7 @@ theorem pRank_three_img_le {H D : Subgroup A} [(D.subgroupOf H).Normal] (L : Sub
     CFSG.SectionRank.pRank_mono (by norm_num) le_top
   have hD2' : IsPGroup 2 (D.subgroupOf H) := hD2.comap_subtype
   have hD3 : ¬ 3 ∣ Nat.card (D.subgroupOf H) :=
-    CFSG.QuasithinUnique.K1.not_dvd_card_of_isPGroup_two hD2' Nat.prime_three (by norm_num)
+    LieType.CentralExt.not_dvd_card_of_isPGroup_two hD2' Nat.prime_three (by norm_num)
   have h2 := CFSG.QuasithinUnique.K1.pRank_top_quotient_le H (D.subgroupOf H) Nat.prime_three hD3
   exact h1.trans (h2.trans hH)
 

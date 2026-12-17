@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Common.SL2Torus
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -9,18 +10,6 @@ namespace CFSG.LocalAnalysis.EvenBN.Common
 
 open Subgroup Matrix
 open scoped MatrixGroups
-
-theorem map_equiv_centralizer {G N : Type*} [Group G] [Group N] (f : G ≃* N) (s : Set G) :
-    (centralizer s).map f.toMonoidHom = centralizer (f '' s) := by
-  ext x
-  rw [mem_map_equiv, mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · rintro h _ ⟨y, hy, rfl⟩
-    apply f.symm.injective
-    simpa using h y hy
-  · intro h y hy
-    apply f.injective
-    simpa using h (f y) ⟨y, hy, rfl⟩
 
 theorem centralizer_zpowers {G : Type*} [Group G] (d : G) :
     centralizer (zpowers d : Set G) = centralizer {d} := by
@@ -38,7 +27,7 @@ theorem exists_mulEquiv_eq_diagSL [Finite k] (ψ : X ≃* SL(2, k)) {d : X} (hd1
 theorem map_centralizer_zpowers_eq_torusSL (ψ : X ≃* SL(2, k)) {d : X} {μ : kˣ} (hμ : μ ≠ 1)
     (hψd : ψ d = diagSL μ) :
     (centralizer (zpowers d : Set X)).map ψ.toMonoidHom = torusSL k := by
-  rw [centralizer_zpowers, map_equiv_centralizer, Set.image_singleton, hψd,
+  rw [centralizer_zpowers, map_centralizer_set, Set.image_singleton, hψd,
     centralizer_diagSL hμ]
 
 theorem exists_mulEquiv_map_centralizer_zpowers [Finite k] (ψ : X ≃* SL(2, k)) {d : X}
@@ -91,7 +80,7 @@ theorem centralizer_zpowers_inf_centralizer_eq_bot [Finite k] (ψ : X ≃* SL(2,
     rw [← map_equiv_normalizer_eq, ← hψd]
     exact ⟨d, hdS, rfl⟩
   have h := torusSL_inf_centralizer hS' hμ hdS'
-  rw [← hC, coe_map, MulEquiv.coe_toMonoidHom, ← map_equiv_centralizer,
+  rw [← hC, coe_map, MulEquiv.coe_toMonoidHom, ← map_centralizer_set,
     ← Subgroup.map_inf_eq _ _ _ ψ'.injective] at h
   exact (Subgroup.map_eq_bot_iff_of_injective _ ψ'.injective).1 h
 
@@ -112,7 +101,7 @@ theorem card_sylow_two_eq [Finite k] (ψ : X ≃* SL(2, k)) (P : Sylow 2 X) :
   have hX : Nat.card X = 2 ^ (n : ℕ) * (Nat.card k ^ 2 - 1) := by
     rw [Nat.card_congr ψ.toEquiv, CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hn]
   rw [P.card_eq_multiplicity, hX, Nat.factorization_mul (by positivity) (by omega),
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
+    add_apply, Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd hodd, add_zero, hn]
 
 end CFSG.LocalAnalysis.EvenBN.Common

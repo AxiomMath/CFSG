@@ -15,6 +15,7 @@ public meta import CFSG.GH74.GLS.C3.Layer2.L5C0
 public import Certificates.Certificate5045
 public import Certificates.Certificate5051
 public import Certificates.Certificate5054
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -26,41 +27,18 @@ open Equiv Perm Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.C3.
 
 variable {G : Type} [Group G] [Finite G] {x : G} {K T Q S : Subgroup G} {a : G}
 
-theorem n24L_mul_chk : mulClosedChkP n24L = true :=
-  Certificates.certificate5054.1
-
-theorem n24L_inv_chk : invClosedChkP n24L = true :=
-  Certificates.certificate5054.2.1
-
-theorem one_mem_n24L : (1 : Perm (Fin 16)) ∈ n24L :=
-  Certificates.certificate5054.2.2.1
-
-theorem n24L_nodup : n24L.Nodup :=
-  Certificates.certificate5054.2.2.2.1
-
-theorem n24L_length : n24L.length = 24 :=
-  Certificates.certificate5054.2.2.2.2.1
-
-theorem yHat_mem_n24L : yHat ∈ n24L :=
-  Certificates.certificate5054.2.2.2.2.2.1
-
-theorem actF_T5_cases_chk :
-    allT5.all (fun t => decide ((∀ i : Fin 16, actF t i = i) ∨
-    (∀ i : Fin 16, actF t i = yHat i))) = true :=
-  Certificates.certificate5054.2.2.2.2.2.2
-
 theorem actF_T5_cases {t : Amb 5} (ht : t ∈ T5) :
     (∀ i : Fin 16, actF t i = i) ∨ (∀ i : Fin 16, actF t i = yHat i) := by
-  have h := actF_T5_cases_chk
+  have h := CertificateChecks.Batch5054.actF_T5_cases_chk_6
   simp only [List.all_eq_true, decide_eq_true_eq] at h
   exact h t (mem_allT5.2 ht)
 
 @[expose] def N24subG : Subgroup (Perm (Fin 16)) :=
-  lsubP n24L one_mem_n24L n24L_mul_chk n24L_inv_chk
+  lsubP n24L CertificateChecks.Batch5054.one_mem_n24L_2 CertificateChecks.Batch5054.n24L_mul_chk_0 CertificateChecks.Batch5054.n24L_inv_chk_1
 
 theorem card_N24subG : Nat.card N24subG = 24 := by
-  rw [natCard_eq_length N24subG n24L n24L_nodup (fun p => Iff.rfl)]
-  exact n24L_length
+  rw [natCard_eq_length N24subG n24L CertificateChecks.Batch5054.n24L_nodup_3 (fun p => Iff.rfl)]
+  exact CertificateChecks.Batch5071.n24L_length_6
 
 section Nprime
 
@@ -94,7 +72,7 @@ theorem Coord5.rhoG_R_eq_one
 
 theorem Coord5.R_le_Nprime :
     c.lift Rm ≤ c.Nprime := fun r hr =>
-  Coord5.mem_Nprime.2 ⟨Coord5.R_le_N c hr, by rw [Coord5.rhoG_R_eq_one hr]; exact one_mem_n24L⟩
+  Coord5.mem_Nprime.2 ⟨Coord5.R_le_N c hr, by rw [Coord5.rhoG_R_eq_one hr]; exact CertificateChecks.Batch5054.one_mem_n24L_2⟩
 
 theorem Coord5.T_le_Nprime :
     T ≤ c.Nprime := fun t ht =>
@@ -102,10 +80,10 @@ theorem Coord5.T_le_Nprime :
     rcases actF_T5_cases (c.rco_mem_T5 ht) with h1 | h1
     · have : c.rhoG ⟨t, Coord5.T_le_N c ht⟩ = 1 :=
         Equiv.ext fun i => by rw [Coord5.rhoG_T c ht, h1]; rfl
-      rw [this]; exact one_mem_n24L
+      rw [this]; exact CertificateChecks.Batch5054.one_mem_n24L_2
     · have : c.rhoG ⟨t, Coord5.T_le_N c ht⟩ = yHat :=
         Equiv.ext fun i => by rw [Coord5.rhoG_T c ht, h1]
-      rw [this]; exact yHat_mem_n24L⟩
+      rw [this]; exact CertificateChecks.Batch5071.yHat_mem_n24L_12⟩
 
 end Nprime
 
@@ -168,12 +146,6 @@ theorem Coord5.card_Nprime
   rw [h2] at h1
   omega
 
-theorem factorization_384 : (384 : ℕ).factorization 2 = 7 := by
-  have h : (384 : ℕ) = 2 ^ 7 * 3 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (show ¬ 2 ∣ 3 by norm_num)]
-
 theorem Coord5.exists_S1
     (hT : IsPGroup 2 ↥T) (hex : ∀ A ∈ n24L, ∃ n : ↥c.N, c.rhoG n = A) :
     ∃ S₁ : Subgroup G, IsSylow2In S₁ c.Nprime ∧ T ≤ S₁ ∧ Nat.card S₁ = 128 := by
@@ -182,7 +154,7 @@ theorem Coord5.exists_S1
   have hcard := Sylow.card_eq_multiplicity (sylow2ToSylow hS₁)
   simp only [coe_sylow2ToSylow] at hcard
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hS₁.1).toEquiv, Coord5.card_Nprime hex,
-    factorization_384] at hcard
+    fac_384] at hcard
   rw [hcard]
   norm_num
 

@@ -3,6 +3,12 @@ module
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialEqualParameterLocal
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialTorusOvergroup
 public import CFSG.CharacterTheory.Semidihedral.FixedCoreNontrivialEqualParameterPositiveTorus
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,7 +27,7 @@ theorem mem_of_pow_eq_one_of_mem_sup_of_coprime [Finite G] {W Z : Subgroup G}
     (hWZ : ∀ w ∈ W, ∀ z ∈ Z, w * z = z * w) (hcop : Nat.Coprime (Nat.card W) (Nat.card Z))
     {v : G} (hv : v ∈ W ⊔ Z) {m : ℕ} (hm : Nat.Coprime m (Nat.card Z)) (hvm : v ^ m = 1) :
     v ∈ W := by
-  obtain ⟨w, hw, z, hz, rfl⟩ := exists_mul_of_mem_sup hWZ hv
+  obtain ⟨w, hw, z, hz, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hWZ hv
   have hc : Commute w z := hWZ w hw z hz
   have hzm : z ^ m ∈ W := by
     have : z ^ m = (w ^ m)⁻¹ := by
@@ -160,7 +166,7 @@ theorem layer_le_of_not_le_normalizer
     exfalso
     apply hX
     intro c hc
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro w hw'
     have hcC := hXC hc
     have hwC := hWC hw'
@@ -219,7 +225,7 @@ theorem layer_torus_element (h : EqualParameterData G t s₀ d d₁ J p f F κ F
       rw [← h.range_κ]
       exact ⟨c, rfl⟩
     have hmem : ((c * c : C t) : G) ∈ J ⊔ B := (h.mem_coordinateG_iff (c * c)).mp hκ2
-    obtain ⟨j, hj, b, hb, hjb⟩ := exists_mul_of_mem_sup hL.JB_comm hmem
+    obtain ⟨j, hj, b, hb, hjb⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hL.JB_comm hmem
     have hjb' : (c : G) * c = j * b := hjb
     have hcj : (c : G) * j * (c : G)⁻¹ ∈ J := hL.J_conj c c.2 j hj
     have heq : (c : G) * (j * b) * (c : G)⁻¹ = j * b := by
@@ -238,7 +244,7 @@ theorem layer_torus_element (h : EqualParameterData G t s₀ d d₁ J p f F κ F
       have hmem2 : b * b ∈ J ⊓ B := Subgroup.mem_inf.mpr
         ⟨h2 ▸ J.mul_mem (J.inv_mem hj) hcj, B.mul_mem hb hb⟩
       rwa [hL.JB_disj, Subgroup.mem_bot] at hmem2
-    rw [hjb', eq_one_of_mul_self_eq_one_of_odd (hL.B_odd b hb) hbb, mul_one]
+    rw [hjb', eq_one_of_odd_of_mul_self (hL.B_odd b hb) hbb, mul_one]
     exact hj
   have hcpow : ∀ k : ℕ, (c : G) ^ (2 * k) ∈ J := fun k => by
     rw [pow_mul, pow_two]
@@ -256,8 +262,8 @@ theorem layer_torus_element (h : EqualParameterData G t s₀ d d₁ J p f F κ F
       ((Subgroup.map_subtype_le _) hx)) k)
   have hcn : (c : G) ^ n = 1 ∨ (c : G) ^ n = t := by
     have hcnker' : (c : G) ^ n ∈ B ⊔ Subgroup.zpowers t := hcnker
-    obtain ⟨b, hb, u, hu, hbu⟩ := exists_mul_of_mem_sup hBt hcnker'
-    have hu' := zpowers_cases_of_mul_self hL.t_sq u hu
+    obtain ⟨b, hb, u, hu, hbu⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hBt hcnker'
+    have hu' := zpowers_involution hL.t_sq u hu
     have huJ : u ∈ J := by
       rcases hu' with rfl | rfl
       · exact J.one_mem
@@ -380,7 +386,7 @@ theorem exists_layer_torus (h : EqualParameterData G t s₀ d d₁ J p f F κ F'
     have h3 : (c : G) ^ k * (c : G) ^ k = 1 := by
       calc (c : G) ^ k * (c : G) ^ k = (c : G) ^ k * ((c : G) ^ k)⁻¹ := by rw [← h2]
         _ = 1 := mul_inv_cancel _
-    exact eq_one_of_mul_self_eq_one_of_odd (hL.B_odd _ hxB) h3
+    exact eq_one_of_odd_of_mul_self (hL.B_odd _ hxB) h3
   have hOY : O ≤ Y := Subgroup.zpowers_le.mpr (Subgroup.pow_mem _ (Subgroup.mem_zpowers _) 8)
   have hOJ : O ≤ J := by
     rw [Subgroup.zpowers_le, show (8 : ℕ) = 2 * 4 by norm_num, pow_mul, pow_two]
@@ -391,12 +397,12 @@ theorem exists_layer_torus (h : EqualParameterData G t s₀ d d₁ J p f F κ F'
     omega
   have hOB : ∀ y ∈ O, ∀ x ∈ B, y * x = x * y := fun y hy x hx => hL.JB_comm y (hOJ hy) x hx
   have hYNB : Y ≤ Subgroup.normalizer (B : Set G) := fun y hy =>
-    mem_normalizer_of_conj_mem (fun x hx => hL.B_conj y (hYC hy) x hx)
+    mem_normalizer_of_forall (fun x hx => hL.B_conj y (hYC hy) x hx)
   have hXcard : Nat.card (O ⊔ B : Subgroup G) = Nat.card B ^ 2 := by
     rw [sup_comm, CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer B O
       (hOY.trans hYNB) (hYB.symm.mono_right hOY), hOcard, pow_two]
   have hBN₁ : B ≤ Subgroup.normalizer (Q₁ : Set G) := fun x hx =>
-    mem_normalizer_of_conj_mem (fun y hy => by
+    mem_normalizer_of_forall (fun y hy => by
       rw [← hL.JB_comm y (hQ₁J hy) x hx, mul_inv_cancel_right]
       exact hy)
   have hYM : Y ≤ Q₁ ⊔ Y ⊔ B := (le_sup_right : Y ≤ Q₁ ⊔ Y).trans le_sup_left
@@ -472,7 +478,7 @@ theorem exists_layer_torus (h : EqualParameterData G t s₀ d d₁ J p f F κ F'
       rw [hbot] at hmem
       exact hmem
     have hker := (h.mem_ker_κ_iff _).mp hκe
-    have heodd : Odd (orderOf e) := odd_orderOf_of_mem hXodd (hEX he)
+    have heodd : Odd (orderOf e) := ABGTheoremB.odd_orderOf_of_mem hXodd (hEX he)
     have hcopBt : Nat.Coprime (Nat.card B) (Nat.card (Subgroup.zpowers t)) := by
       rw [Nat.card_zpowers, hL.t_orderOf]
       exact Nat.coprime_two_right.mpr hbodd
@@ -480,7 +486,7 @@ theorem exists_layer_torus (h : EqualParameterData G t s₀ d d₁ J p f F κ F'
       (by rw [Nat.card_zpowers, hL.t_orderOf]; exact Nat.coprime_two_right.mpr heodd)
       (pow_orderOf_eq_one e)
   have hnorm : κ ⟨c', hc'C⟩ ∈ Subgroup.normalizer (E' : Set (Equiv.Perm (Omega F))) := by
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     rintro _ ⟨e, he, rfl⟩
     refine ⟨⟨c', hc'C⟩ * e * ⟨c', hc'C⟩⁻¹, ?_, by rw [map_mul, map_mul, map_inv]⟩
     exact (Subgroup.mem_normalizer_iff.mp hc'N e).mp he

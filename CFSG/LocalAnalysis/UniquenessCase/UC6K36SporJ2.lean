@@ -5,6 +5,9 @@ public import Certificates.Certificate36153
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutOddCore
 public import CFSG.Sporadic.J2
 public import CFSG.Sporadic.Schreier.PairJ2Faithful
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.GroupTheory.SmallOrderNotSimple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -16,22 +19,10 @@ open CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.PairNative
 
 namespace Spor
 
-theorem center_eq_bot_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : Subgroup.center Y = ⊥) : Subgroup.center X = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hz' : e z ∈ Subgroup.center Y := by
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro g
-    obtain ⟨g', rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, hz g']
-  rw [h, Subgroup.mem_bot] at hz'
-  exact Subgroup.mem_bot.2 (e.injective (hz'.trans (map_one e).symm))
-
 
 theorem planeGenOrExc_j2P {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : PlaneGenOrExc ↥j2P p := by
   have hZ : Subgroup.center ↥j2P = ⊥ :=
-    center_eq_bot_of_mulEquiv (j2PermEquiv.symm.trans CFSG.ComponentClassification.J2Cover.nativeEquivP)
+    GorensteinWalter.center_eq_bot_of_mulEquiv (j2PermEquiv.symm.trans CFSG.ComponentClassification.J2Cover.nativeEquivP)
       CFSG.ComponentClassification.J2Cover.center_P
   have hcard : Nat.card ↥j2P = 604800 := by
     rw [← Nat.card_congr j2PermEquiv.toEquiv, CFSG.Sporadic.J2.card_J2]
@@ -44,7 +35,7 @@ theorem planeGenOrExc_j2P {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : PlaneGenOrE
   · subst hp3
     have hfac : (Nat.card ↥j2P).factorization 3 = 3 := by
       rw [hcard]
-      exact factorization_eq_of_dvd Nat.prime_three (by norm_num) (by norm_num) (by norm_num)
+      exact GroupTheory.factorization_eq_of_pow_dvd Nat.prime_three (by norm_num) (by norm_num) (by norm_num)
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     obtain ⟨E, hEc, hE⟩ := Certificates.certificate36153.1
     exact planeGenOrExc_of_planeOK hZ hinner (planeOK_of_sylow (Sylow.ofCard E (by rw [hEc, hfac]; norm_num))
@@ -53,7 +44,7 @@ theorem planeGenOrExc_j2P {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : PlaneGenOrE
   · subst hp5
     have hfac : (Nat.card ↥j2P).factorization 5 = 2 := by
       rw [hcard]
-      exact factorization_eq_of_dvd (by norm_num) (by norm_num) (by norm_num) (by norm_num)
+      exact GroupTheory.factorization_eq_of_pow_dvd (by norm_num) (by norm_num) (by norm_num) (by norm_num)
     have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
     obtain ⟨E, hEc, hE⟩ := Certificates.certificate36153.2
     exact planeGenOrExc_of_planeOK hZ hinner (planeOK_of_sylow (Sylow.ofCard E (by rw [hEc, hfac]; norm_num))

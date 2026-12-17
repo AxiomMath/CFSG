@@ -34,7 +34,7 @@ theorem Fbar_le_perp {F : Submodule (ZMod 2) S.Qt}
     (hFK : ∀ k ∈ K, ∀ v ∈ F, (k : S.Qt ≃ₗ[ZMod 2] S.Qt) v ∈ F)
     (ha : S.cl (g * S.z * g⁻¹) ∈ perp S F) : Fbar S g K ≤ perp S F := by
   obtain ⟨k, hk, hk1⟩ := Y.exists_K
-  rw [← Y.span_pair_eq (cl_mem_Fbar Y.H) (cl_conj_z_ne_zero S Y.haQ Y.hne) hk hk1,
+  rw [← Y.span_pair_eq (cl_mem_Fbar Y.H) (Setting.cl_conj_z_ne_zero S Y.haQ Y.hne) hk hk1,
     Submodule.span_le]
   rintro _ ⟨i, rfl⟩
   fin_cases i

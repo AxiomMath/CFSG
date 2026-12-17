@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.J4Q.RepQT2A
 public import Certificates.Data.Kernel.J4Q.VOrb
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -18,10 +20,6 @@ private theorem dropK_eq' : ∀ (n : Nat) (l : List Nat), dropK n l = l.drop n
     change List.rec (motive := fun _ => List Nat) List.nil (fun _ t _ => t) (dropK n l) = _
     rw [dropK_eq' n l, ← List.tail_drop]
     cases l.drop n <;> rfl
-
-private theorem headK_drop' (n : Nat) (l : List Nat) : headK (l.drop n) = l.getD n 0 := by
-  rw [List.getD_eq_getElem?_getD, ← List.head?_drop]
-  cases l.drop n <;> rfl
 
 private theorem vptsK_getD_succ (rm root : Nat) (EN : List Nat) (t : Nat) :
     (vptsK rm root EN).getD (t + 1) 0 = Nat.land (EN.getD t 0) rm := by
@@ -53,38 +51,12 @@ private theorem vtGo_sound' (rm : Nat) (Rs : List (List Nat)) (P : List Nat) :
     cases j with
     | zero =>
       refine ⟨by simpa using h2, h3, ?_⟩
-      rw [← headK_drop']
+      rw [← headK_drop]
       exact h4
     | succ j =>
       obtain ⟨hp, hl, he⟩ := vtGo_sound' rm Rs P ch _ (k + 1) h5 j (by simpa using hj)
       exact ⟨by simp only [List.getD_cons_succ] at hp ⊢; omega, by simpa using hl,
         by simpa using he⟩
-
-private theorem flatten_index' {B : Nat} : ∀ {chs : List (List Nat)},
-    (∀ i, i + 1 < chs.length → (chs.getD i []).length = B) →
-    ∀ t < chs.flatten.length, ∃ i < chs.length, ∃ j < (chs.getD i []).length,
-      t = B * i + j ∧ chs.flatten.getD t 0 = (chs.getD i []).getD j 0
-  | [], _, t, ht => by simp at ht
-  | c :: cs, hB, t, ht => by
-    rw [List.flatten_cons, List.length_append] at ht
-    by_cases htc : t < c.length
-    · refine ⟨0, by simp, t, by simpa using htc, by simp, ?_⟩
-      rw [List.flatten_cons, List.getD_append _ _ _ _ htc]
-      rfl
-    · have hcs : cs ≠ [] := by
-        rintro rfl
-        simp at ht
-        omega
-      have hcB : c.length = B := by
-        have := hB 0 (by simpa using List.length_pos_of_ne_nil hcs)
-        simpa using this
-      obtain ⟨i, hi, j, hj, he, hg⟩ := flatten_index' (chs := cs)
-        (fun i hi => by simpa using hB (i + 1) (by simpa using hi)) (t - c.length) (by omega)
-      refine ⟨i + 1, by simpa using hi, j, by simpa using hj, ?_, ?_⟩
-      · rw [Nat.mul_succ]
-        omega
-      · rw [List.flatten_cons, List.getD_append_right _ _ _ _ (by omega)]
-        simpa using hg
 
 theorem vtChunks_sound {rm root B cap : Nat} {Rs : List (List Nat)} {chs : List (List Nat)}
     {p0s : List Nat} (_hlen : chs.flatten.length + 1 = cap)
@@ -101,7 +73,7 @@ theorem vtChunks_sound {rm root B cap : Nat} {Rs : List (List Nat)} {chs : List 
   obtain ⟨t, rfl⟩ : ∃ t, k = t + 1 := ⟨k - 1, by omega⟩
   rw [Nat.add_sub_cancel]
   have htl : t < chs.flatten.length := by omega
-  obtain ⟨i, hi, j, hj, htij, hg⟩ := flatten_index' _hchs t htl
+  obtain ⟨i, hi, j, hj, htij, hg⟩ := flatten_index _hchs t htl
   have ht := _htree i hi
   unfold vtChunkK at ht
   rw [dropK_eq'] at ht
@@ -164,12 +136,6 @@ open CFSG.KC.LQT.T2 in
 theorem passK_perm (rs : List (List Nat)) : (passK rs).flatten.Perm rs.flatten :=
   passGo_perm rs none
 
-theorem flatten_singletons : ∀ (l : List Nat), (l.map fun x => [x]).flatten = l
-  | [] => rfl
-  | x :: l => by
-    rw [List.map_cons, List.flatten_cons, flatten_singletons l]
-    rfl
-
 open CFSG.KC.LQT.T2 in
 theorem sortN_perm' (l : List Nat) : (sortN l).Perm l := by
   have key : ∀ n, (Nat.rec (motive := fun _ => List (List Nat)) (List.map (fun x => [x]) l)
@@ -181,15 +147,6 @@ theorem sortN_perm' (l : List Nat) : (sortN l).Perm l := by
       rw [flatten_singletons]
     | succ n ih => exact (passK_perm _).trans ih
   exact key 17
-
-theorem mem_dropLt {x y : Nat} : ∀ {ys : List Nat}, y ∈ dropLt x ys → y ∈ ys
-  | [], h => h
-  | z :: ys, h => by
-    change y ∈ Bool.rec (motive := fun _ => List Nat) (List.cons z ys) (dropLt x ys) (Nat.blt z x) at h
-    revert h
-    cases Nat.blt z x
-    · exact id
-    · exact fun h => List.mem_cons_of_mem _ (mem_dropLt h)
 
 theorem diffS_mem : ∀ (xs ys : List Nat) {x : Nat}, x ∈ xs → x ∉ diffS xs ys → x ∈ ys
   | [], _, _, hx, _ => absurd hx List.not_mem_nil
@@ -214,7 +171,7 @@ theorem diffS_mem : ∀ (xs ys : List Nat) {x : Nat}, x ∈ xs → x ∉ diffS x
           exact absurd List.mem_cons_self hz
         · have : y ∈ dropLt z ys := by rw [hd]; exact List.mem_cons_self
           rw [Nat.eq_of_beq_eq_true hb] at this
-          exact mem_dropLt this
+          exact VOrbTree.mem_dropLt this
     rcases List.mem_cons.1 hx with rfl | hx'
     · exact hz hn
     · have hn' : x ∉ diffS xs (dropLt z ys) := by
@@ -223,7 +180,7 @@ theorem diffS_mem : ∀ (xs ys : List Nat) {x : Nat}, x ∈ xs → x ∉ diffS x
         cases List.rec (motive := fun _ => Bool) false (fun y _ _ => Nat.beq y z) (dropLt z ys)
         · exact List.mem_cons_of_mem _ h
         · exact h
-      exact mem_dropLt (diffS_mem xs (dropLt z ys) hx' hn')
+      exact VOrbTree.mem_dropLt (diffS_mem xs (dropLt z ys) hx' hn')
 
 theorem eqLK_nil {l : List Nat} (h : eqLK l [] = true) : l = [] := by
   cases l with

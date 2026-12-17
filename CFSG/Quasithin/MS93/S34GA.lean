@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.MS93.S34GB
 public import CFSG.Quasithin.MS93.S34F461
 public import CFSG.Quasithin.MS93.S4A431G
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -56,7 +59,7 @@ theorem card_critR0_flat (hb : 2 < critDist (puAmalgam h.le)) {α α' : Vtx (puA
   have h20 := h.hyp20
   have hb0 := h.critDist_pos
   have hFn : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hcard]
-  have : CharP F 2 := FFC.charP_two_of_card_pow hFn
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFn
   have hq : 2 ≤ Nat.card F := Finite.one_lt_card
   have hc' := ms22_iii _ h20 hb0 hC hc
   have hα := hc.1
@@ -140,7 +143,7 @@ theorem relIndex_critR0_sup_zm_le_flat (hb : 2 < critDist (puAmalgam h.le))
   have hR0V : ⁅Vv (puAmalgam h.le) α, ZM (puAmalgam h.le) α'⁆ ≤ Vv _ α :=
     Subgroup.le_normalizer_iff_commutator_le_left.mp (hZ's.trans (stab_le_normalizer_vv h α))
   have hVs : Vv (puAmalgam h.le) α ≤ stab _ α := (vv_le_qv h hb hα).trans (qv_le_stab _ α)
-  rw [relIndex_sup_of_le_normalizer ((hR0V.trans hVs).trans (stab_le_normalizer_zm _ α))]
+  rw [C5.relIndex_sup_eq_of_le_normalizer ((hR0V.trans hVs).trans (stab_le_normalizer_zm _ α))]
   have hRZ : critR (puAmalgam h.le) α α' ≤ ZM _ α :=
     Subgroup.le_normalizer_iff_commutator_le_left.mp (hZ's.trans (stab_le_normalizer_zm _ α))
   have hRR0 : critR (puAmalgam h.le) α α' ≤ ⁅Vv (puAmalgam h.le) α, ZM (puAmalgam h.le) α'⁆ :=
@@ -154,7 +157,7 @@ theorem relIndex_critR0_sup_zm_le_flat (hb : 2 < critDist (puAmalgam h.le))
       ⁅Vv (puAmalgam h.le) α, ZM (puAmalgam h.le) α'⁆ ≠ 0 :=
     Subgroup.index_ne_zero_of_finite
   refine (Subgroup.relIndex_le_of_le_left hRZ hne).trans ?_
-  have hmul := relIndex_mul_card_inf (critR (puAmalgam h.le) α α')
+  have hmul := Subgroup.relIndex_mul_card (critR (puAmalgam h.le) α α')
     ⁅Vv (puAmalgam h.le) α, ZM (puAmalgam h.le) α'⁆
   rw [inf_of_le_left hRR0, hR0, hR, sq] at hmul
   have hq : 0 < Nat.card F := Nat.card_pos
@@ -170,7 +173,7 @@ theorem commutator_critR0_vv_le_flat (hb : 2 < critDist (puAmalgam h.le))
   have h20 := h.hyp20
   have hb0 := h.critDist_pos
   have hFn : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hcard]
-  have : CharP F 2 := FFC.charP_two_of_card_pow hFn
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFn
   have hq : 2 ≤ Nat.card F := Finite.one_lt_card
   have hc' := ms22_iii _ h20 hb0 hC hc
   have hα := hc.1
@@ -224,7 +227,7 @@ theorem commutator_critR0_vv_le_flat (hb : 2 < critDist (puAmalgam h.le))
     have hn : Vv (puAmalgam h.le) α ≤
         Subgroup.normalizer ((⁅Uloc h.le L α', A⁆ : Subgroup (puAmalgam h.le).Universal) :
           Set (puAmalgam h.le).Universal) :=
-      le_normalizer_commutator (hVs'.trans hUn) hVA
+      CFSG.le_normalizer_commutator_of (hVs'.trans hUn) hVA
     have hmemU : t * (u : (puAmalgam h.le).Universal) * t⁻¹ ∈ Uloc h.le L α' :=
       (Subgroup.mem_normalizer_iff.mp (hUn (hVs' ht)) _).mp u.2
     have hmem : t * (u : (puAmalgam h.le).Universal) * t⁻¹ ∈ ⁅Uloc h.le L α', A⁆ :=

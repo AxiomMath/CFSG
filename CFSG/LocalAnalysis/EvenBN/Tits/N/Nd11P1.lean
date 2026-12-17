@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.Nd11K
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.Nd11Y
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P09K
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -18,19 +19,8 @@ section P1
 
 variable {G : Type} [Group G] [Finite G] {d : Data G} {z₀ : G}
 
-theorem mem_zpowers_of_mul_self {g : G} (hg : g * g = 1) {a : G} (ha : a ∈ zpowers g) :
-    a = 1 ∨ a = g := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 ha
-  rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, hg, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, zpow_two, hg, one_zpow, one_mul]
-
 theorem mem_zpowers_t (hd : d.Hyp) {a : G} (ha : a ∈ zpowers d.t) : a = 1 ∨ a = d.t :=
   mem_zpowers_of_mul_self hd.t_mul_self ha
-
-theorem P1_le_P : P1 d ≤ d.s56P := inf_le_left
 
 theorem P1_eps_inj (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h07 : Node07 d)
     (h08 : Node08 d z₀) {x s : G} (hx : x ∈ P1 d) (hs : s ∈ P1 d) (h : d.s56Eps x = d.s56Eps s) :
@@ -121,7 +111,7 @@ theorem exists_u (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h07 
     rw [epsImg_K0 h49 hd hz h07 h08 h09 h10]
     exact mem_inf.2 ⟨hd.s56_pv10_mem_E, Data.s56_pv10_mem_F d⟩
   obtain ⟨u, huK, huP, huε⟩ := (mem_epsImg h49 hd).1 h10E
-  have huP1 : u ∈ P1 d := Kc_le_P1 h49 hd hz h07 h08 h09 h10 (mem_sup_left huK)
+  have huP1 : u ∈ P1 d := Kc_le_P1 h49 hd hz h07 h08 h09 h10 (Subgroup.mem_sup_left huK)
   have huN : u ∈ d.N := d.s56_P_le_N huP
   refine ⟨u, huK, ?_, ?_⟩
   · rw [hd.s56_comm_t_eq_eps h49 huN, huε]
@@ -137,7 +127,7 @@ theorem exists_u (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h07 
       have hf := P1_eps_inj h49 hd hz h07 h08 hxP1 hwP1 hwε.symm
       have : x = (x * w⁻¹) * w := by group
       rw [this]
-      exact mul_mem (mem_sup_left (hFPe hf)) (mem_sup_left (by rwa [Pe11_eq_s56Pe11]))
+      exact mul_mem (Subgroup.mem_sup_left (hFPe hf)) (Subgroup.mem_sup_left (by rwa [Pe11_eq_s56Pe11]))
     ·
       obtain ⟨w, hw, hwε⟩ := hd.s56_eps_Pe11_surj_Y h49 hz _ ha
       have hwP1 : w ∈ P1 d := Pe_le_P1 h49 hd h08 (by rwa [Pe11_eq_s56Pe11])
@@ -148,15 +138,15 @@ theorem exists_u (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h07 
       have hf := P1_eps_inj h49 hd hz h07 h08 hxP1 huwP1 hε'
       have : x = (x * (u * w)⁻¹) * u * w := by group
       rw [this]
-      exact mul_mem (mul_mem (mem_sup_left (hFPe hf)) (mem_sup_right (mem_zpowers u)))
-        (mem_sup_left (by rwa [Pe11_eq_s56Pe11]))
+      exact mul_mem (mul_mem (Subgroup.mem_sup_left (hFPe hf)) (Subgroup.mem_sup_right (mem_zpowers u)))
+        (Subgroup.mem_sup_left (by rwa [Pe11_eq_s56Pe11]))
 
 theorem Pe10_le_Kc (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h07 : Node07 d)
     (h08 : Node08 d z₀) (h09 : Node09 d z₀) (h10 : Node10 d z₀) :
     Pe10 d ≤ K0 d z₀ ⊔ d.F := by
   obtain ⟨u, huK, -, hPe⟩ := exists_u h49 hd hz h07 h08 h09 h10
   rw [hPe]
-  exact sup_le (Pe_le_Kc h49 hd hz h07 h08 h09 h10) (zpowers_le.2 (mem_sup_left huK))
+  exact sup_le (Pe_le_Kc h49 hd hz h07 h08 h09 h10) (zpowers_le.2 (Subgroup.mem_sup_left huK))
 
 theorem Pe10_central (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h07 : Node07 d)
     (h08 : Node08 d z₀) (h09 : Node09 d z₀) (h10 : Node10 d z₀) :
@@ -179,7 +169,7 @@ theorem Pe10_central (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (
       _ = n * (c * (n⁻¹ * x * n⁻¹⁻¹)) * n⁻¹ := by rw [h]
       _ = (n * c * n⁻¹) * x := by group
   have hFC : d.F ≤ C := fun f hf => mem_inf.2 ⟨hd.s56_B_le_P (s56_F_le_B d hf),
-    mem_centralizer_iff.2 fun x hx => hKcc _ (hPe10Kc hx) f (mem_sup_right hf)⟩
+    mem_centralizer_iff.2 fun x hx => hKcc _ (hPe10Kc hx) f (Subgroup.mem_sup_right hf)⟩
   have hKC : K0 d z₀ ⊔ d.F ≤ C := fun k hk => mem_inf.2 ⟨P1_le_P (hKcP1 hk),
     mem_centralizer_iff.2 fun x hx => hKcc _ (hPe10Kc hx) k hk⟩
   have hεC : 16 ≤ Nat.card (epsImg h49 hd C) := by
@@ -213,7 +203,7 @@ theorem U10_le_epsImg_Pe10 (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z
     (h08 : Node08 d z₀) (h09 : Node09 d z₀) (h10 : Node10 d z₀) :
     d.s56U10 ≤ epsImg h49 hd (Pe10 d) := by
   obtain ⟨u, huK, hu, hPe⟩ := exists_u h49 hd hz h07 h08 h09 h10
-  have huP1 : u ∈ P1 d := Kc_le_P1 h49 hd hz h07 h08 h09 h10 (mem_sup_left huK)
+  have huP1 : u ∈ P1 d := Kc_le_P1 h49 hd hz h07 h08 h09 h10 (Subgroup.mem_sup_left huK)
   have huP : u ∈ d.s56P := P1_le_P huP1
   have huN : u ∈ d.N := d.s56_P_le_N huP
   have huε : d.s56Eps u = d.pv 10 := by
@@ -238,9 +228,9 @@ theorem exists_v (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h07 
   obtain ⟨hyN, hy3, hy1⟩ := hy.facts
   have h9E : d.pv 9 ∈ epsImg h49 hd (K0 d z₀) := by
     rw [epsImg_K0 h49 hd hz h07 h08 h09 h10]
-    exact mem_inf.2 ⟨node09K_pv9_mem_E d, node09K_pv9_mem_F d⟩
+    exact mem_inf.2 ⟨node09K_pv9_mem_E d, KappaA.pv9_mem_F d⟩
   obtain ⟨v, hvK, hvP, hvε⟩ := (mem_epsImg h49 hd).1 h9E
-  have hvP1 : v ∈ P1 d := Kc_le_P1 h49 hd hz h07 h08 h09 h10 (mem_sup_left hvK)
+  have hvP1 : v ∈ P1 d := Kc_le_P1 h49 hd hz h07 h08 h09 h10 (Subgroup.mem_sup_left hvK)
   have hyvP1 : y * v * y⁻¹ ∈ P1 d := P1_inv h49 hd hz hsq hy hyN hvP1
   refine ⟨v, hvK, by rw [hd.s56_comm_t_eq_eps h49 (d.s56_P_le_N hvP), hvε], ?_⟩
   set S := Pe10 d ⊔ Subgroup.closure ({v, y * v * y⁻¹} : Set G) with hS
@@ -251,15 +241,15 @@ theorem exists_v (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h07 
     · rw [Set.mem_singleton_iff.1 hx]
       exact hyvP1
   refine le_antisymm (fun x hx => ?_) hSP1
-  have hvS : v ∈ S := mem_sup_right (Subgroup.subset_closure (by simp))
-  have hvyS : y * v * y⁻¹ ∈ S := mem_sup_right (Subgroup.subset_closure (by simp))
+  have hvS : v ∈ S := Subgroup.mem_sup_right (Subgroup.subset_closure (by simp))
+  have hvyS : y * v * y⁻¹ ∈ S := Subgroup.mem_sup_right (Subgroup.subset_closure (by simp))
   have hF10 : d.F ≤ Pe10 d := h08.2.1.trans (Pe_le_Pe10 h49 hd h08)
   have hyvP : y * v * y⁻¹ ∈ d.s56P := hd.s56_N_conj_P h49 hyN hvP
   have hW : epsImg h49 hd S = d.F := by
     refine eq_F_of_mem_of_IsY h49 hd hy (epsImg_le_F h49 hd S)
       ((U10_le_epsImg_Pe10 h49 hd hz h07 h08 h09 h10).trans
         (epsImg_mono h49 hd (le_sup_left : Pe10 d ≤ S)))
-      (node09K_pv9_mem_F d) (node09K_pv9_not_mem_U10 d) ?_ ?_
+      (KappaA.pv9_mem_F d) (node09K_pv9_not_mem_U10 d) ?_ ?_
     · rw [← hvε]
       exact eps_mem_epsImg h49 hd hvS hvP
     · have : y * d.pv 9 * y⁻¹ = d.s56Eps (y * v * y⁻¹) := by
@@ -273,7 +263,7 @@ theorem exists_v (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h07 
   have hf := P1_eps_inj h49 hd hz h07 h08 hx (hSP1 hsS) hsε.symm
   have : x = (x * s⁻¹) * s := by group
   rw [this]
-  exact mul_mem (mem_sup_left (hF10 hf)) hsS
+  exact mul_mem (Subgroup.mem_sup_left (hF10 hf)) hsS
 
 theorem P1_comm (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h07 : Node07 d)
     (h08 : Node08 d z₀) (h09 : Node09 d z₀) (h10 : Node10 d z₀) :
@@ -282,7 +272,7 @@ theorem P1_comm (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (h07 :
   obtain ⟨y, hy⟩ := h07.1
   obtain ⟨hyN, hy3, hy1⟩ := hy.facts
   obtain ⟨v, hvK, hvε, hgen⟩ := exists_v h49 hd hz h07 h08 h09 h10 hy
-  have hvP1 : v ∈ P1 d := Kc_le_P1 h49 hd hz h07 h08 h09 h10 (mem_sup_left hvK)
+  have hvP1 : v ∈ P1 d := Kc_le_P1 h49 hd hz h07 h08 h09 h10 (Subgroup.mem_sup_left hvK)
   have hvP : v ∈ d.s56P := P1_le_P hvP1
   set u := y * v * y⁻¹ with hu
   have huP1 : u ∈ P1 d := P1_inv h49 hd hz hsq hy hyN hvP1

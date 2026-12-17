@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.OmegaMinusLine
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.O4PlusUnique
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven10NatRank
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Lem14_6.Config
+import CFSG.Shared.Adapters.LieModelOrders
 
 public section
 
@@ -359,7 +360,7 @@ private theorem omegaPlus_of_case3 {W : Type} [CommGroup W] [Finite W]
     rw [← hS]
     exact hc
   have hfixT : fixV (⨆ t ∈ T, L.map (MulAut.conj t).toMonoidHom) = ⊥ := by
-    rw [← iSup_conjSet_eq_biSup_conj L T, ← hS, iSup_conjSet_eq_biSup_conj L Y, ← hX]
+    rw [← Thm14_5.iSup_conjSet_eq L T, ← hS, Thm14_5.iSup_conjSet_eq L Y, ← hX]
     exact hfix
   have hq : CFSG.Open.IsQuasisimple ↥L := hL.2.2
   have hR1 := Thm14_5.conjSet_eq_singleton_of_o4Plus hL hT hfixT hncard hRY hsum hLR hnat
@@ -398,7 +399,7 @@ theorem concl146_of_caseI_L2
     omega
   have hd : dMinDeg ↥L = 2 * n := (dMinDeg_lower_bounds (L := ↥L)).1 hL2 (by omega)
   have hfixH : fixV (⨆ X' ∈ CFSG.LocalAnalysis.UniquenessCase.PartTwo.conjSet L Y, X') = ⊥ := by
-    rw [iSup_conjSet_eq_biSup_conj, ← hX]
+    rw [Thm14_5.iSup_conjSet_eq, ← hX]
     exact hfix
   have hs : IsSimpleGroup ↥L :=
     CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hL2
@@ -488,7 +489,7 @@ theorem concl146_of_caseI_L2
           let eL : ↥L ≃* ↥(autSub L I) :=
             MulEquiv.ofBijective (Thm14_5.resTo hLIstab)
               ⟨hinjRes, Thm14_5.resTo_surjective hLIstab⟩
-          exact IsOmegaMinus.of_mulEquiv eL.symm hAut
+          exact s15_Three_isOmegaMinus_of_mulEquiv eL.symm hAut
         have hrk : rk ↥I = (n / 2) * 4 := by
           have h := s16c1610_rk_natOmegaMinus (n := 4) (a := n / 2) (by norm_num) hnat
           rwa [rk_top] at h
@@ -798,7 +799,7 @@ theorem false_of_caseI_Sz
     omega
   have hd4 : 4 * n ≤ dMinDeg ↥L := (dMinDeg_lower_bounds (L := ↥L)).2.1 hSz
   have hfixH : fixV (⨆ X' ∈ CFSG.LocalAnalysis.UniquenessCase.PartTwo.conjSet L Y, X') = ⊥ := by
-    rw [iSup_conjSet_eq_biSup_conj, ← hX]
+    rw [Thm14_5.iSup_conjSet_eq, ← hX]
     exact hfix
   have hnL2 : ∀ e : ℕ, ¬ IsL2 ↥L e := fun e' he' => not_isL2_of_shape (Or.inl hSz) he'
   rcases w4Lem12_8_holds W hW Y hO2 hB L hL _ rfl with

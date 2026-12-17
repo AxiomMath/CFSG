@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.A5Z1367b
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -12,16 +13,6 @@ open scoped IsMulCommutative commutatorElement
 section Factor
 
 variable {V : Type} [CommGroup V] [Finite V]
-
-theorem center_eq_bot_of_simple {X : Type} [Group X] (hs : IsSimpleGroup X)
-    (hnc : ∃ a b : X, a * b ≠ b * a) : Subgroup.center X = ⊥ := by
-  rcases @IsSimpleGroup.eq_bot_or_eq_top_of_normal _ _ hs (Subgroup.center X) inferInstance with
-    h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    have : b ∈ Subgroup.center X := h ▸ Subgroup.mem_top b
-    exact hab (Subgroup.mem_center_iff.mp this a)
 
 theorem centralizer_eq_bot_of_simple {G N : Subgroup (MulAut V)} (hs : IsSimpleGroup ↥G)
     (hN : IsComponentOf N G) : N = G ∧ G ⊓ Subgroup.centralizer (N : Set (MulAut V)) = ⊥ := by
@@ -48,10 +39,10 @@ theorem centralizer_eq_bot_of_simple {G N : Subgroup (MulAut V)} (hs : IsSimpleG
           exact hab h2
         · exact ⟨h⟩
       · exact @MulEquiv.isSimpleGroup _ _ _ _ hs ((QuotientGroup.quotientMulEquivOfEq
-          (center_eq_bot_of_simple hs hnc)).trans QuotientGroup.quotientBot)
+          (center_eq_bot_of_simple' hs hnc)).trans QuotientGroup.quotientBot)
       · obtain ⟨a, b, hab⟩ := hnc
         refine ⟨a, b, fun h => hab ?_⟩
-        have hZ := center_eq_bot_of_simple hs ⟨a, b, hab⟩
+        have hZ := center_eq_bot_of_simple' hs ⟨a, b, hab⟩
         have h' : ((a * b : ↥G) : ↥G ⧸ Subgroup.center ↥G) =
             ((b * a : ↥G) : ↥G ⧸ Subgroup.center ↥G) := by
           rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul]
@@ -62,7 +53,7 @@ theorem centralizer_eq_bot_of_simple {G N : Subgroup (MulAut V)} (hs : IsSimpleG
   refine ⟨hNG, ?_⟩
   rw [eq_bot_iff]
   intro x hx
-  have hZ := center_eq_bot_of_simple hs hnc
+  have hZ := center_eq_bot_of_simple' hs hnc
   have hxZ : (⟨x, hx.1⟩ : ↥G) ∈ Subgroup.center ↥G := by
     rw [Subgroup.mem_center_iff]
     intro y
@@ -100,7 +91,7 @@ theorem centralizer_eq_bot_of_perm_five {G N : Subgroup (MulAut V)} (e : ↥G �
     rw [show G.comap G.subtype = ⊤ from Subgroup.subgroupOf_self G] at h1
     have h2 := A3.subnormal_map e.toMonoidHom h1
     rwa [Subgroup.map_top_of_surjective _ e.surjective] at h2
-  have hMp : ⁅M, M⁆ = M := S153L.comp_perfect_of_isQuasisimple hqM
+  have hMp : ⁅M, M⁆ = M := LocalAnalysis.RankThreeTheoremC.KFactProofs.K3.perfect_of_quasisimple hqM
   have hMA : M ≤ alternatingGroup (Fin 5) := by
     rw [← hMp, ← alternatingGroup.commutator_perm_eq (by simp), commutator_def]
     exact Subgroup.commutator_mono le_top le_top
@@ -128,14 +119,6 @@ theorem centralizer_eq_bot_of_perm_five {G N : Subgroup (MulAut V)} (e : ↥G �
   have : (⟨x, hx.1⟩ : ↥G) = 1 := e.injective (by rw [hx1, map_one])
   exact Subgroup.mem_bot.mpr (congrArg Subtype.val this)
 
-theorem three_dvd_card_statedSL_three {F : Type} [Field F] [Finite F] {m : ℕ}
-    (hF : Nat.card F = 2 ^ m) : 3 ∣ Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 F) := by
-  rw [card_statedSL_three1527d, hF]
-  refine Dvd.dvd.mul_left (Dvd.dvd.mul_right ?_ _) _
-  rw [← pow_mul, mul_comm, pow_mul]
-  have h := Nat.sub_dvd_pow_sub_pow 4 1 m
-  simpa using h
-
 theorem factor_kind {G N : Subgroup (MulAut V)} (hf : B56FactorList ↥G)
     (hN : IsComponentOf N G) :
     G ⊓ Subgroup.centralizer (N : Set (MulAut V)) = ⊥ ∧
@@ -151,16 +134,16 @@ theorem factor_kind {G N : Subgroup (MulAut V)} (hf : B56FactorList ↥G)
       have hn1 : n = 1 := by omega
       subst hn1
       have h6 : Nat.card ↥G = 6 := by
-        rw [Nat.card_congr e.toEquiv, R3c.card_statedSL_two_pow hF]
+        rw [Nat.card_congr e.toEquiv, SmithD321.card_statedSL_two hF]
         norm_num
       exact not_qs_of_le_solvable hN.1 (S153L.comp_solvable_of_card_six h6) hq
-    · have hchar : CharP F 2 := R3c.charP_two_of_natCard_eq_two_pow hF
+    · have hchar : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
       have h4 : 4 ≤ Nat.card F := by
         rw [hF]
         calc 4 = 2 ^ 2 := by norm_num
           _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
       have hs : IsSimpleGroup ↥G :=
-        @MulEquiv.isSimpleGroup _ _ _ _ (NQRigid.isSimpleGroup_statedSL_two_charTwo h4) e
+        @MulEquiv.isSimpleGroup _ _ _ _ (Ch4.CentK.isSimpleGroup_statedSL2_S3 h4) e
       exact ⟨(centralizer_eq_bot_of_simple hs hN).2, Or.inl ⟨n, F, inferInstance, inferInstance,
         hn2, hF, ⟨e⟩⟩⟩
   · obtain ⟨h1, h60⟩ := centralizer_eq_bot_of_perm_five e hN

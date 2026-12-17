@@ -4,6 +4,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5CoreBal
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -41,12 +42,6 @@ theorem exists_fixed_mem_coset_of_involutive {Y : Type*} [Group Y] (N : Subgroup
   congr 1
   rw [mul_inv_eq_iff_eq_mul, ← pow_add, ← two_mul, h2k, pow_succ, pow_orderOf_eq_one, one_mul]
 
-theorem oddAut_conj {Y : Type*} [Group Y] (c : Y) :
-    oddAut Y (MulAut.conj c) = MulAut.conj (QuotientGroup.mk c) := by
-  ext s
-  induction s using QuotientGroup.induction_on
-  simp [MulAut.conj_apply]
-
 theorem exists_two_pow_orderOf_mul_inv {G : Type*} [Group G] {u v : G} (huv : Commute u v)
     {k l : ℕ} (hu : orderOf u = 2 ^ k) (hv : orderOf v = 2 ^ l) :
     ∃ m : ℕ, orderOf (u * v⁻¹) = 2 ^ m := by
@@ -73,10 +68,10 @@ theorem coreCondition_L34 (hL34 : FooteCoreL34Input) (hLB : FooteLBalanceInput) 
   have hOK := Walter.map_pPrimeCore_le_of_isSubnormal hsub
   obtain ⟨hWN, hcent⟩ := hLB K a ha Y hY
   set W := oddCoreOfCentralizer a
-  have hWW := commutator_self_le W
+  have hWW := sd_commutator_self_le W
   by_cases hswap : conjugate Y a ≠ Y
   · exact ((commutator_mono hWW le_rfl).trans (hcent (Or.inl hswap))).trans hOK
-  have haN := mem_normalizer_of_conjugate_eq (not_not.mp hswap)
+  have haN := CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (not_not.mp hswap)
   set ψ := Y.normalizerMonoidHom
   have ha2 : a * a = 1 := by rw [← sq, ← ha]; exact pow_orderOf_eq_one a
   have hone : (⟨a, haN⟩ : normalizer (Y : Set K)) * ⟨a, haN⟩ = 1 := Subtype.ext ha2
@@ -85,11 +80,11 @@ theorem coreCondition_L34 (hL34 : FooteCoreL34Input) (hLB : FooteLBalanceInput) 
     rw [← MulAut.mul_apply, hαdef, ← map_mul, hone, map_one, MulAut.one_apply]
   set O := Open.fusionOddCore ↥Y with hO
   have hOodd : Odd (Nat.card O) := by
-    rw [hO, UnbalancingLocal.fusionOddCore_eq_pPrimeCore]
+    rw [hO, EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore]
     exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
   have hq := CatalogueBHeldSmallCore.pComponent_coreQuotient_quasisimple 2 Y hY
   have hq₁ : IsQuasisimple (↥Y ⧸ O) := LocalCores.isQuasisimple_of_mulEquiv
-    (QuotientGroup.quotientMulEquivOfEq (UnbalancingLocal.fusionOddCore_eq_pPrimeCore ↥Y)).symm hq
+    (QuotientGroup.quotientMulEquivOfEq (EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore ↥Y)).symm hq
   have hmap : (Open.fusionZStar ↥Y).map (QuotientGroup.mk' O) = center (↥Y ⧸ O) :=
     map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective O) _
   let e : (↥Y ⧸ O) ⧸ center (↥Y ⧸ O) ≃* ↥Y ⧸ Open.fusionZStar ↥Y :=
@@ -97,7 +92,7 @@ theorem coreCondition_L34 (hL34 : FooteCoreL34Input) (hLB : FooteLBalanceInput) 
       (QuotientGroup.quotientQuotientEquivQuotient O (Open.fusionZStar ↥Y)
         fusionOddCore_le_fusionZStar)
   have hm₀ : Blueprint.LieModel ((↥Y ⧸ O) ⧸ center (↥Y ⧸ O)) .PSL 3 2 2 :=
-    LieType.CurtisTits.lieModel_of_mulEquiv e.symm hm
+    Blueprint.LieModel.of_mulEquiv e.symm hm
   set α₀ := oddAut ↥Y α with hα₀def
   have hα₀ : ∀ y, α₀ (α₀ y) = y := fun y => by
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y

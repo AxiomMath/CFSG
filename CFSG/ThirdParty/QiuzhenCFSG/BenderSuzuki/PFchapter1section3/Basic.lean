@@ -152,3 +152,43 @@ of information is recorded by `delta`. -/
 
 end PFchapter1section3
 end CFSG.BenderSuzuki
+
+namespace CFSG.BenderSuzuki.PFchapter1section3
+
+public theorem lemma_4_generator_mem_union
+    {G : Type*} [Group G] (Q0 K : Subgroup G) (t : G) :
+    ∀ x : G,
+      x ∈ ((Q0 : Set G) ∪ (K : Set G) ∪ ({t} : Set G)) →
+        x ∈ q0KUnionQ0KtQ0 Q0 K t := by
+  intro x hx
+  rcases hx with (hxQ0 | hxK) | hxT
+  · left
+    exact ⟨x, 1, hxQ0, K.one_mem, by simp⟩
+  · left
+    exact ⟨1, x, Q0.one_mem, hxK, by simp⟩
+  · right
+    refine ⟨1, 1, 1, Q0.one_mem, K.one_mem, Q0.one_mem, ?_⟩
+    simpa using hxT
+
+end CFSG.BenderSuzuki.PFchapter1section3
+
+namespace CFSG.BenderSuzuki.PFchapter1section3
+
+public theorem lemma_4_q0KUnionQ0KtQ0_subset_generated
+    {G : Type*} [Group G] (Q0 K : Subgroup G) (t : G) :
+    q0KUnionQ0KtQ0 Q0 K t ⊆ (psl2GeneratedSubgroup Q0 K t : Set G) := by
+  intro x hx
+  let L : Subgroup G := psl2GeneratedSubgroup Q0 K t
+  have hQ0_le : Q0 ≤ L := by
+    intro q hq
+    exact Subgroup.subset_closure (Or.inl (Or.inl hq))
+  have hK_le : K ≤ L := by
+    intro k hk
+    exact Subgroup.subset_closure (Or.inl (Or.inr hk))
+  have ht_mem : t ∈ L := Subgroup.subset_closure (Or.inr rfl)
+  rcases hx with ⟨q, k, hq, hk, rfl⟩ | ⟨q, k, q', hq, hk, hq', rfl⟩
+  · exact L.mul_mem (hQ0_le hq) (hK_le hk)
+  · simpa [mul_assoc] using
+      L.mul_mem (L.mul_mem (L.mul_mem (hQ0_le hq) (hK_le hk)) ht_mem) (hQ0_le hq')
+
+end CFSG.BenderSuzuki.PFchapter1section3

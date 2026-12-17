@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLieExcTwMove
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.TorusAtCore
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -17,18 +18,11 @@ section Vec
 
 variable {τ : Tag} {L : Type} [Field L]
 
-theorem prod_zpow_eq_zpow_sum' {G : Type*} [CommGroup G] (g : G) {ι : Type*} (s : Finset ι)
-    (c : ι → ℤ) : ∏ i ∈ s, g ^ c i = g ^ ∑ i ∈ s, c i := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => rw [Finset.prod_insert ha, Finset.sum_insert ha, zpow_add, ih]
-
 theorem rootChar_zpow_vec (ζ : Lˣ) (b x : Fin τ.rank → ℤ) :
     rootChar (fun i => ζ ^ b i) x = ζ ^ ∑ i, b i * x i := by
   unfold rootChar
   simp_rw [← zpow_mul]
-  exact prod_zpow_eq_zpow_sum' ζ Finset.univ _
+  exact prod_zpow_eq ζ Finset.univ _
 
 theorem tw_mem_fixedCharTuples_of_vec {ζ : Lˣ} {p : ℕ} (hζ : ζ ^ p = 1) {b : Fin τ.rank → ℤ}
     {M : Matrix (Fin τ.rank) (Fin τ.rank) ℤ} {Fr : L →+* L} {q : ℕ} (hFr : ∀ c, Fr c = c ^ q)
@@ -242,7 +236,7 @@ theorem tw_exists_noncomm_pSubgroup_Γ [Finite D.model] {Fr : L →+* L} {q : �
   obtain ⟨yb, hmonb, hfixb, hactb⟩ := tw_exists_lift D hq hFr hΦ hn hv hN0 hpow hb
   obtain ⟨ys, hmons, hfixs, hacts⟩ := tw_exists_lift D hq hFr hΦ hn hv hN0 hpow hs
   have hŷΓ : ⁅ya, yb⁆ ∈ D.Γ :=
-    tw_commutator_mem_Γ D (tw_mem_model D hmona hfixa) (tw_mem_model D hmonb hfixb)
+    Untw.commutator_mem_Γ D (tw_mem_model D hmona hfixa) (tw_mem_model D hmonb hfixb)
   have hŷM : ⁅ya, yb⁆ ∈ D.model := tw_Γ_le_model D hŷΓ
   have hŷact : TwActsAs ⁅ya, yb⁆ ⁅a, b⁆ := hacta.commutator hactb
   have hŷmon : ⁅ya, yb⁆ ∈ monomialSubgroup t.tag L := by
@@ -272,7 +266,7 @@ theorem tw_exists_noncomm_pSubgroup_Γ [Finite D.model] {Fr : L →+* L} {q : �
     exact rootDiagUnit_one
   set x := ⁅ys, rootDiagUnit t.tag β⁆ with hx
   have hxΓ : x ∈ D.Γ :=
-    tw_commutator_mem_Γ D (tw_mem_model D hmons hfixs) (D.torus_le_model hdβ)
+    Untw.commutator_mem_Γ D (tw_mem_model D hmons hfixs) (D.torus_le_model hdβ)
   have hxe : x = rootDiagUnit t.tag (weylTuple s β * β⁻¹) := by
     rw [hx, commutatorElement_def, hacts β, rootDiagUnit_mul, rootDiagUnit_inv]
   have hxT : x ∈ D.torus := by

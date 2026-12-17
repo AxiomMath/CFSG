@@ -2,6 +2,8 @@ module
 
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import CFSG.GH74.Generic.S1.Exo.HermOddDefs
+import CFSG.Mathlib.Algebra.Algebra.Field
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -22,32 +24,6 @@ theorem sl2_isPerfect_of_four_le (h4 : 4 ≤ Nat.card F) : Group.IsPerfect SL(2,
     (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact h4)
   exact ⟨s, hs⟩
 
-theorem natCard_sl2_eq_of_finite [Finite F] :
-    Nat.card SL(2, F) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, ← Nat.card_eq_fintype_card]
-  simp only [Fin.val_zero, Fin.val_one, pow_zero, pow_one]
-  set q := Nat.card F with hq
-  have hq1 : 2 ≤ q := by
-    have := Fintype.one_lt_card (α := F)
-    rw [← Nat.card_eq_fintype_card] at this
-    omega
-  have h1 : q ^ 2 - q = q * (q - 1) := by
-    rw [Nat.mul_sub_one, _root_.sq]
-  rw [h1, show (q ^ 2 - 1) * (q * (q - 1)) = q * (q ^ 2 - 1) * (q - 1) by ring,
-    Nat.mul_div_cancel _ (by omega)]
-
-theorem natCard_center_sl2_eq_two (h2 : (2 : F) ≠ 0) :
-    Nat.card (Subgroup.center SL(2, F)) = 2 := by
-  have hp : ringChar F ≠ 2 := fun h => h2 (by
-    have := CharP.cast_eq_zero F (ringChar F)
-    rw [h] at this
-    exact_mod_cast this)
-  rw [Nat.card_congr (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (0 : Fin 2)).toEquiv,
-    Fintype.card_fin]
-  exact (IsPrimitiveRoot.neg_one (ringChar F) hp).card_rootsOfUnity
-
 end SL2
 
 section Kernel
@@ -56,12 +32,6 @@ variable {K E : Type} [Field K] [Finite K] [Field E] [Algebra K E] (D : OddNormP
 
 @[expose] noncomputable def hermOddElt (x y : K) (z : E) : hermOddSpace D.σ :=
   ⟨hermOddMat D.σ x y z, hermOddMat_mem D x y z⟩
-
-omit [Finite K] in
-theorem two_ne_zero_of_two_ne_zero (h2 : (2 : K) ≠ 0) : (2 : E) ≠ 0 := fun h => h2 (by
-  apply (algebraMap K E).injective
-  rw [map_ofNat, map_zero]
-  exact h)
 
 theorem hermOddRho_scalar_entries (g : SL(2, E)) (c : K)
     (h : ∀ X : hermOddSpace D.σ, hermOddRho D g X = c • X) :
@@ -160,7 +130,7 @@ theorem neg_not_mem_range_hermOddRho (h2 : (2 : K) ≠ 0) :
     rcases hd with h | h <;> rw [h] <;> simp
   rw [hfix] at hdσ
   have h20 : (2 : E) * g.1 1 1 = 0 := by linear_combination hdσ
-  have := (mul_eq_zero.mp h20).resolve_left (two_ne_zero_of_two_ne_zero h2)
+  have := (mul_eq_zero.mp h20).resolve_left (two_ne_zero_of h2)
   rw [this] at hd2
   simp at hd2
 
@@ -199,8 +169,8 @@ theorem natCard_hermOddRho_range_mul_two [Finite E] (h2 : (2 : K) ≠ 0) :
     Nat.card (hermOddRho D).range * 2 = Nat.card E * (Nat.card E ^ 2 - 1) := by
   have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (hermOddRho D).ker
   rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange (hermOddRho D)).toEquiv,
-    ker_hermOddRho, natCard_center_sl2_eq_two (two_ne_zero_of_two_ne_zero h2),
-    natCard_sl2_eq_of_finite] at h1
+    ker_hermOddRho, natCard_center_sl2_eq_two (two_ne_zero_of h2),
+    card_specialLinearGroup_two] at h1
   exact h1.symm
 
 end Image

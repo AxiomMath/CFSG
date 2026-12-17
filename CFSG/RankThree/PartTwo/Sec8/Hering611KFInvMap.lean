@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec11.FixedCentralizer
 public import CFSG.RankThree.PartTwo.Sec4.Item426A6Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -14,18 +15,6 @@ variable {G : Type} [Group G] [Finite G]
 @[expose] noncomputable def imageSub (K D : Subgroup G) :
     Subgroup (K ⧸ aschbacherSolvableCore 3 K) :=
   (D.subgroupOf K).map (QuotientGroup.mk' (aschbacherSolvableCore 3 K))
-
-omit [Finite G] in
-theorem mem_normalizer_inf' {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro y
-  constructor
-  · rintro ⟨ha, hb⟩
-    exact ⟨(hA y).mp ha, (hB y).mp hb⟩
-  · rintro ⟨ha, hb⟩
-    exact ⟨(hA y).mpr ha, (hB y).mpr hb⟩
 
 theorem ker_le_ker_of_theta_bot {D P Lb : Type*} [Group D] [Group P] [Group Lb] [Finite P]
     (f : D →* P) (hf : Function.Surjective f) (g : D →* Lb) (hs : Group.IsSolvable g.ker)
@@ -75,7 +64,7 @@ theorem exists_embedding {L K : Subgroup G} {d : G}
     Nat.prime_three
   obtain ⟨hθLs, -, hθL3, -⟩ := solvable_prime_complement_core_characterization (H := L)
     Nat.prime_three
-  obtain ⟨hθKs, hθK3⟩ := Sec6.theta_solvable_and_not_dvd K
+  obtain ⟨hθKs, hθK3⟩ := Sec4.Item422Proof.inSubgroup_theta_solvable_coprime K
   have hker1 : f.ker ≤ g.ker := by
     intro z hz
     have h1 : fD z = 1 := congrArg Subtype.val (MonoidHom.mem_ker.mp hz)
@@ -87,7 +76,7 @@ theorem exists_embedding {L K : Subgroup G} {d : G}
     set N := D ⊓ θK with hN
     have hND : N ≤ D := inf_le_left
     have hDN : D ≤ Subgroup.normalizer (N : Set G) := fun x hx =>
-      mem_normalizer_inf' (Subgroup.le_normalizer hx) (Sec6.le_normalizer_theta K (hDK hx))
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hx) (Sec6.le_normalizer_theta K (hDK hx))
     have hNs : Group.IsSolvable N :=
       Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective
         (inf_le_right : N ≤ θK))

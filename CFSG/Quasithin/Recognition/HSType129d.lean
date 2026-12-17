@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Recognition.HSType129a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -28,7 +30,7 @@ theorem exists_mul_conj_eq_zpow_three [Finite G] (h : HSSetting z V) {x y : G}
   have hcardW : Nat.card W = 192 := by
     have hXN : Subgroup.zpowers x ≤ Subgroup.normalizer (hsQ z : Set G) :=
       (Subgroup.zpowers_le).mpr hxN
-    have := card_sup_mul_card_inf_of_le_normalizer hXN
+    have := card_sup_mul_card_inf_of_normalizes hXN
     rw [h.zpowers_inf_Q hx3, Subgroup.card_bot, mul_one, Nat.card_zpowers, hx3, h.card_Q] at this
     exact this
   have hxW : x ∈ W := Subgroup.mem_sup_left (Subgroup.mem_zpowers x)
@@ -54,7 +56,7 @@ theorem exists_mul_conj_eq_zpow_three [Finite G] (h : HSSetting z V) {x y : G}
   have hgb : g * ⟨y * x * y⁻¹, hx'W⟩ * g⁻¹ ∈ Subgroup.zpowers (⟨x, hxW⟩ : ↥W) := by
     have h1 : g * ⟨y * x * y⁻¹, hx'W⟩ * g⁻¹ ∈
         (g • hbp.toSylow (hidx _ hx'3) : Sylow 3 ↥W) := by
-      rw [mem_smul_sylow', show g⁻¹ * (g * ⟨y * x * y⁻¹, hx'W⟩ * g⁻¹) * g =
+      rw [mem_smul_sylow_iff_inv_mul_mul_mem, show g⁻¹ * (g * ⟨y * x * y⁻¹, hx'W⟩ * g⁻¹) * g =
         ⟨y * x * y⁻¹, hx'W⟩ by group]
       exact Subgroup.mem_zpowers _
     rw [hg] at h1
@@ -143,7 +145,7 @@ theorem exists_conj_three [Finite G] (h : HSSetting z V) {x x' : G} (hxH : x ∈
     (hap.toSylow (hidx _ hx3))
   have hgb : g * b * g⁻¹ ∈ Subgroup.zpowers a := by
     have h1 : g * b * g⁻¹ ∈ (g • hbp.toSylow (hidx _ hx'3) : Sylow 3 ↥(hsH z)) := by
-      rw [mem_smul_sylow', show g⁻¹ * (g * b * g⁻¹) * g = b by group]
+      rw [mem_smul_sylow_iff_inv_mul_mul_mem, show g⁻¹ * (g * b * g⁻¹) * g = b by group]
       exact Subgroup.mem_zpowers _
     rw [hg] at h1
     exact h1

@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang.Root
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeDiagTwisted
+import CFSG.Mathlib.Algebra.Group.Hom.Basic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -214,7 +216,7 @@ theorem exists_langSetup_frobRoot_twist_D0 {t : TwistTag} {K : Type} [Field K] [
     rw [hu, hbc]
     exact congrArg (baseChangeGL ι₁) hfix
   have hconj := exists_conj_torusGroup_of_pow_eq_one hp hmon (Ne.symm hp2)
-    (isAlgebraic_zmod_algebraicClosure_of_finite K 2) hhL hup
+    (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2) hhL hup
   obtain ⟨D₀, D, R, -, hD₀q, hΦ, hq, -, hRq0, -, -, hstep, hmem, hfixd, hconjstep⟩ :=
     exists_langDatum_frobRoot_twist_D0 he hpt hfixL hconj
   obtain ⟨hfin, hΓ⟩ := hdesc D hΦ

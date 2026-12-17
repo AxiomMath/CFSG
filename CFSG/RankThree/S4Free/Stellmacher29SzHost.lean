@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.S4Free.Stellmacher25dNat
 public import CFSG.RankThree.S4Free.Stellmacher29Sz
+import CFSG.Shared.RankThree.S4Free.Basic
 
 public section
 

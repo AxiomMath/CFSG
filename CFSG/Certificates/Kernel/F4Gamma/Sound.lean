@@ -535,7 +535,7 @@ theorem hasBitsS_prodS [CharP K 2] {gs : List ℕ} {g : ℕ → adjointGroup Ree
     exact CFSG.KC.F4Salt.hasBitsS_one
   | k :: w, h => by
     rw [List.map_cons, List.prod_cons, prodS, List.foldr_cons, ← prodS,
-      CFSG.KC.F4Salt.strictN_eq]
+      KS.Ord.strictN_eqO]
     exact (CFSG.KC.F4Salt.hasBitsS_saltOf (h k (List.mem_cons_self ..))).mul
       (hasBitsS_prodS w fun k' hk' => h k' (List.mem_cons_of_mem _ hk'))
 

@@ -27,13 +27,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalle
   CFSG.StandardType.ExcMaxToral
 open CFSG.Open (IsElemAbelian)
 
-private theorem ggPA1_isElemAbelian_torusPow
-    (τ : Tag) (K : Type) [Field K] (p : ℕ) :
-    IsElemAbelian p (TableBExc.torusPow τ K p) :=
-  ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext (mul_comm_of_mem_diagonalGroup
-    (torusGroup_le_diagonalGroup a.2.1) (torusGroup_le_diagonalGroup b.2.1)))⟩⟩,
-    fun _ hx => hx.2⟩
-
 private theorem ggPA1_three_dvd_card_sub_one
     (K : Type) (hq : ∃ e, Nat.card K = 4 ^ e) :
     3 ∣ Nat.card K - 1 := by
@@ -54,7 +47,7 @@ private theorem ggPA1_le_card_of_exists_elemAbelian
   rw [← hAcard]
   exact hmax A hA
 
-private theorem ggPA1_four_le_excDegCount
+public theorem ggPA1_four_le_excDegCount
     {τ : Tag} (hτ : τ = .E7 ∨ τ = .E8 ∨ τ = .F4) (K : Type) [Field K] [Finite K] [CharP K 2]
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (E : Subgroup (adjointGroup τ K)) (hE : IsElemAbelian p E) (h4 : p ^ 4 ≤ Nat.card E) :
@@ -74,14 +67,14 @@ private theorem ggPA1_three_pow_rank_le_card
   have hpq3 : 3 ∣ Nat.card K - 1 := ggPA1_three_dvd_card_sub_one K hq
   rcases hτ with rfl | rfl | rfl
   · exact ggPA1_le_card_of_exists_elemAbelian E hmax (TableBExc.torusPow .E7 K 3)
-      (ggPA1_isElemAbelian_torusPow .E7 K 3)
+      (OrdPInnerExc.isElemAbelian_torusPow .E7 K 3)
       (TableBExc.card_torusPow_E7 (p := 3) Nat.prime_three hpq3)
   · exact ggPA1_le_card_of_exists_elemAbelian E hmax (TableBExc.torusPow .E8 K 3)
-      (ggPA1_isElemAbelian_torusPow .E8 K 3)
+      (OrdPInnerExc.isElemAbelian_torusPow .E8 K 3)
       (TableBExc.card_torusPow_E8 (p := 3) Nat.prime_three hpq3)
   · exact ggPA1_le_card_of_exists_elemAbelian E hmax (TableBF4.torusPow K 3)
       (show IsElemAbelian 3 (TableBF4.torusPow K 3) from
-        ggPA1_isElemAbelian_torusPow .F4 K 3)
+        OrdPInnerExc.isElemAbelian_torusPow .F4 K 3)
       (TableBF4.card_torusPow (K := K) (p := 3) Nat.prime_three hpq3)
 
 private theorem ggPA1_pow_excDegCount_le_card

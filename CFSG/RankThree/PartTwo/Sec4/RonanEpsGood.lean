@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowHLift
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowHBlock
 public import CFSG.RankThree.PartTwo.Sec4.RonanEpsL2pOrder
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -94,7 +97,7 @@ theorem GoodEps.of_mulEquiv_centralizer (e : S ≃* G') {s : S}
     (h : GoodEps (Subgroup.centralizer ({e s} : Set G'))) :
     GoodEps (Subgroup.centralizer ({s} : Set S)) := by
   refine GoodEps.of_map e.toMonoidHom e.injective ?_
-  have hm := RonanK429H.map_centralizer_singleton e.toMonoidHom e.injective s
+  have hm := k329o3f_centralizer_map e.toMonoidHom e.injective s
   rw [MonoidHom.range_eq_top_of_surjective _ e.surjective, inf_top_eq] at hm
   rw [hm]
   exact h
@@ -154,7 +157,7 @@ theorem GoodEps.map_of_central [Finite S] (φ : S →* G') (hφ : Function.Surje
     intro a ha b hb
     obtain ⟨a1, ha1, z, hz, rfl⟩ := hKtsup a ha
     obtain ⟨b1, hb1, w, hw, rfl⟩ := hKtsup b hb
-    rw [commutatorElement_mul_central (hZ hz) (hZ hw)]
+    rw [sd_commutator_mul_central (hZ hz) (hZ hw)]
     exact Subgroup.commutator_mem_commutator ha1 hb1
   have hKts : (Kt.subgroupOf C).IsSubnormal := by
     set ψ : C →* C.map φ := φ.subgroupMap C
@@ -208,7 +211,7 @@ theorem noCfgSEps_of_goodEps_model [Finite S] (e : S ≃* G') (hZ : Subgroup.cen
     NoCfgSEps S := by
   intro A σ K hc
   obtain ⟨s, rfl⟩ := cubeInner_of_not_three_dvd_card_outer hout σ hc.pow_three
-  have hinj := conj_injective_of_center_eq_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hs3 : s ^ 3 = 1 := hinj (by rw [map_pow, hc.pow_three, map_one])
   have hs1 : s ≠ 1 := fun h1 => hc.ne_one (by rw [h1, map_one])
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -232,7 +235,7 @@ theorem false_of_quasisimple_block {C K : Subgroup G} (hKC : K ≤ C) [hKp : Gro
     (hz : ∀ q ∈ Q, q * z = z * q) (hz3 : orderOf z = 3) (hT : EpsQuot K) : False := by
   have : Nontrivial K := hT.nontrivial
   have hs := isSubnormal_subgroupOf_of_le hQC hKQ (isSubnormal_map_subgroupOf hKC β hKs)
-  rcases Res429.eq_top_or_le_center_of_isSubnormal hQ hs with htop | hcen
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hQ hs with htop | hcen
   · have hzK : z ∈ K.map β := Subgroup.subgroupOf_eq_top.mp htop hzQ
     obtain ⟨k, hkK, hkz⟩ := hzK
     have hkc : ∀ k' : K, (⟨k, hkK⟩ : K) * k' = k' * ⟨k, hkK⟩ := by
@@ -384,12 +387,12 @@ theorem false_of_epsQuot_sl2 {F : Type} [Field F] [Finite F] {p : ℕ} (hp : p.P
     rw [← CFSG.GH74.GLS.Stage2.Local.card_center_SL2_eq_two' hchar]
     exact Nat.card_congr (Subgroup.centerCongr e).toEquiv
   have hO2 : CFSG.pCore 2 X = Subgroup.center X := by
-    refine le_antisymm (pCore_two_le_center' hQ) ?_
+    refine le_antisymm (GH74.GLS.Stage2.Signalizer.Odd87.SubAbs.pCore_le_center_of_quasisimple hQ) ?_
     apply le_sSup
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact ⟨inferInstance, IsPGroup.of_card (n := 1) (by rw [hZ2, pow_one])⟩
   have hcardX : Nat.card X = p * (p ^ 2 - 1) := by
-    rw [Nat.card_congr e.toEquiv, card_SL_two, hF]
+    rw [Nat.card_congr e.toEquiv, LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two, hF]
   have h2 : 2 * Nat.card (X ⧸ CFSG.pCore 2 X) = p * (p ^ 2 - 1) := by
     rw [← hcardX, (CFSG.pCore 2 X).card_eq_card_quotient_mul_card_subgroup, hO2, hZ2, mul_comm]
   exact not_isTypeEpsCube_of_two_mul_card_eq_psl2_prime hp h5 h2 hT.2

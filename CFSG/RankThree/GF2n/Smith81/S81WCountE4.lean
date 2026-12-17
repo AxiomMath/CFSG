@@ -62,7 +62,7 @@ theorem smith216ECountE4_of_inputs (hFE1 : Smith24E4UniformStatement)
     calc g * y * m * z * (g * y * m)⁻¹ = g * y * (m * z * m⁻¹) * y⁻¹ * g⁻¹ := by group
       _ = g * y * (y⁻¹ * a * y) * y⁻¹ * g⁻¹ := by rw [hm]
       _ = g * a * g⁻¹ := by group
-  · rwa [hy, card_conjSubgroup] at hScard
+  · rwa [hy, Stroth80.natCard_conjSubgroup] at hScard
 
 theorem smith216ECountE4_of_uniform (hFE1 : Smith24E4UniformStatement)
     (hGen : StrothGenByBStatement) (h34 : Stroth34Statement) : Smith216ECountE4Statement :=

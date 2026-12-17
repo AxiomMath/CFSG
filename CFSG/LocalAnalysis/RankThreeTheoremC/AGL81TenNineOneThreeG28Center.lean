@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanG28LocalSylow
 public import Certificates.Certificate5174
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenNineOneThreeG28Rank
 import CFSG.HardMathSupport.Timmesfeld.Tables.Census.ExcCensus
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -40,9 +41,9 @@ theorem center_TX {a : adjointGroup .G2 K} (ha : a ∈ TX M)
     beq_iff_eq] at h
   rcases h with (h | h) | h
   · exact Or.inl ((M.eq_one_iff_code hv hrho).2 h)
-  · exact Or.inr (Or.inl ((M.eq_iff_codes hv valid_tzc hrho (rho_zE M)).2 h))
-  · exact Or.inr (Or.inr ((M.eq_iff_codes hv (valid_mulCode valid_tzc valid_tzc) hrho
-      (M.rho_mul_code valid_tzc valid_tzc (rho_zE M) (rho_zE M))).2 h))
+  · exact Or.inr (Or.inl ((M.eq_iff_codes hv Certificates.Kernel.CertF8.valid_tzc hrho (rho_zE M)).2 h))
+  · exact Or.inr (Or.inr ((M.eq_iff_codes hv (valid_mulCode Certificates.Kernel.CertF8.valid_tzc Certificates.Kernel.CertF8.valid_tzc) hrho
+      (M.rho_mul_code Certificates.Kernel.CertF8.valid_tzc Certificates.Kernel.CertF8.valid_tzc (rho_zE M) (rho_zE M))).2 h))
 
 theorem mem_zpowers_of_center_cases {G : Type*} [Group G] {z a b : G} (hz : z ^ 3 = 1)
     (ha : a = 1 ∨ a = z ∨ a = z * z) (hb : b = 1 ∨ b = z ∨ b = z * z) (ha1 : a ≠ 1) :

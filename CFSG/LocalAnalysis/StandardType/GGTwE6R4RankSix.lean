@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTwE6KGA1Defs
 public import CFSG.LocalAnalysis.StandardType.GGTwE6KGA1TIn
 public import CFSG.LocalAnalysis.StandardType.GGTwE6KGA1RankSix
 public import CFSG.LocalAnalysis.StandardType.GGTwE6KGA1Compat
+import CFSG.Mathlib.RingTheory.Algebraic.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,49 +16,6 @@ open CFSG.Open CFSG.StandardType.NoOffTwE6Three
 open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.LieType.Steinberg.Exceptional CFSG.HardMathSupport.Lang.E6Descent
 
-
-private theorem rs_isAlgebraic_of_ringEquiv
-    {k K Ω : Type*} [Field k] [Field K] [Field Ω] [Algebra K Ω] [Algebra k Ω]
-    (τ : k ≃+* K)
-    (halg : ∀ x, algebraMap k Ω x = algebraMap K Ω (τ x))
-    (h : Algebra.IsAlgebraic K Ω) : Algebra.IsAlgebraic k Ω := by
-  refine Algebra.IsAlgebraic.mk fun ω => ?_
-  obtain ⟨p, hp, hp0⟩ := h.isAlgebraic ω
-  refine ⟨p.map τ.symm.toRingHom, ?_, ?_⟩
-  · rw [Polynomial.map_ne_zero_iff τ.symm.injective]
-    exact hp
-  · rw [Polynomial.aeval_def] at hp0 ⊢
-    rw [Polynomial.eval₂_map]
-    have hcomp : (algebraMap k Ω).comp τ.symm.toRingHom = algebraMap K Ω := by
-      ext x
-      change (algebraMap k Ω) (τ.symm x) = (algebraMap K Ω) x
-      rw [halg (τ.symm x), RingEquiv.apply_symm_apply]
-    rw [hcomp]
-    exact hp0
-
-private theorem rs_conj_injective {R : Type*} [Group R] (hR : Subgroup.center R = ⊥) :
-    Function.Injective (MulAut.conj : R →* MulAut R) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro r hr
-  rw [MonoidHom.mem_ker] at hr
-  rw [Subgroup.mem_bot]
-  have hc : r ∈ Subgroup.center R := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have h1 : (MulAut.conj r) x = (1 : MulAut R) x := by rw [hr]
-    rw [MulAut.conj_apply, MulAut.one_apply] at h1
-    rw [mul_inv_eq_iff_eq_mul] at h1
-    exact h1.symm
-  rwa [hR, Subgroup.mem_bot] at hc
-
-private theorem rs_conj_conj {R : Type*} [Group R] (φ : MulAut R) (v : R) :
-    φ * MulAut.conj v * φ⁻¹ = MulAut.conj (φ v) := by
-  ext x
-  simp [MulAut.conj_apply]
-
-private theorem rs_conj_mem {n : ℕ} {K : Type} [Field K] (r : TwE6Delta.RecipeR K n) :
-    MulAut.conj r ∈ TwE6Delta.RecipeI K n :=
-  Subgroup.subset_closure (Set.mem_union_left _ ⟨r, rfl⟩)
 
 theorem exists_rankSix_recipe (h82 : GGTwE6ThreeTwoLocalInnToralInput)
     (h84 : GGTwE6ThreeToralTypeMinusOneInput) {n : ℕ} (hn : 1 ≤ n) {K : Type} [Field K]
@@ -82,7 +41,7 @@ theorem exists_rankSix_recipe (h82 : GGTwE6ThreeTwoLocalInnToralInput)
   let : Algebra k Ω := ((algebraMap K Ω).comp τ.toRingHom).toAlgebra
   have : IsAlgClosure k Ω :=
     ⟨IsAlgClosure.isAlgClosed K,
-      rs_isAlgebraic_of_ringEquiv τ (fun x => rfl) (AlgebraicClosure.isAlgebraic K)⟩
+      isAlgebraic_of_ringEquiv_algebraMap τ (fun x => rfl) (AlgebraicClosure.isAlgebraic K)⟩
   have : CharP Ω 2 := charP_of_injective_algebraMap (algebraMap K Ω).injective 2
   let Fr : Ω →+* Ω := iterateFrobenius Ω 2 n
   have hFr : ∀ c, Fr c = c ^ 2 ^ n := fun c => iterateFrobenius_def 2 n c
@@ -118,7 +77,7 @@ theorem exists_rankSix_recipe (h82 : GGTwE6ThreeTwoLocalInnToralInput)
       MulAut (TwE6Delta.RecipeR K n))).comap_of_injective Ψ hΨinj
   have hconjInj : Function.Injective
       (MulAut.conj : TwE6Delta.RecipeR K n →* MulAut (TwE6Delta.RecipeR K n)) :=
-    rs_conj_injective (TwE6Delta.center_recipeR_eq_bot hn hK)
+    conj_injective_of_center_bot (TwE6Delta.center_recipeR_eq_bot hn hK)
   have hVconjNe : V.map (MulAut.conj : TwE6Delta.RecipeR K n →*
       MulAut (TwE6Delta.RecipeR K n)) ≠ ⊥ := by
     rw [Ne, Subgroup.map_eq_bot_iff_of_injective _ hconjInj]
@@ -143,7 +102,7 @@ theorem exists_rankSix_recipe (h82 : GGTwE6ThreeTwoLocalInnToralInput)
     rw [Subgroup.mem_comap]
     have hcomm : Ψ (s * u * s⁻¹) = MulAut.conj ((Ψ s) v) := by
       rw [map_mul, map_mul, map_inv, ← hv_eq]
-      exact rs_conj_conj (Ψ s) v
+      exact Fischer.mul_conj_mul_inv (Ψ s) v
     rw [hcomm]
     exact Subgroup.mem_map.2
       ⟨(Ψ s) v, hSV (Ψ s) (Subgroup.mem_comap.1 hs) v hv, rfl⟩

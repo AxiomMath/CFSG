@@ -5,6 +5,9 @@ public import CFSG.LieType.Chevalley.OddToralInvolutionComponents
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerFactsExcComp
 public import CFSG.LieType.AlgebraicGroups.ToralRootCover
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeReduction
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -44,18 +47,6 @@ end Chain
 section Units
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem exists_units_sq_ne_one (hK4 : 4 ≤ Nat.card K) : ∃ t : Kˣ, (t : K) ^ 2 ≠ 1 := by
-  classical
-  by_contra hcon
-  push Not at hcon
-  have : Fintype Kˣ := Fintype.ofFinite _
-  have h1 : (Finset.univ.filter fun z : Kˣ => z ^ 2 = 1).card ≤ 2 :=
-    IsCyclic.card_pow_eq_one_le (by norm_num)
-  have h2 : (Finset.univ.filter fun z : Kˣ => z ^ 2 = 1) = Finset.univ :=
-    Finset.filter_true_of_mem fun z _ => Units.ext (by rw [Units.val_pow_eq_pow_val]; exact hcon z)
-  rw [h2, Finset.card_univ, ← Nat.card_eq_fintype_card, Nat.card_units] at h1
-  omega
 
 omit [Finite K] in
 theorem torusElt_pow' {τ : Tag}
@@ -283,7 +274,7 @@ theorem localDeltaIn_eq_bot_of_conj_le_rootDiagAutHom_range (hK4 : 4 ≤ Nat.car
     rintro _ ⟨y, rfl⟩
     refine ⟨MulAut.conj (ψ⁻¹ y), hH ⟨ψ⁻¹ y, rfl⟩, ?_⟩
     change ψ * MulAut.conj (ψ⁻¹ y) * ψ⁻¹ = MulAut.conj y
-    rw [mul_conj_mul_inv, MulAut.apply_inv_self]
+    rw [Fischer.mul_conj_mul_inv, MulAut.apply_inv_self]
   have h0 := localDeltaIn_eq_bot_of_le_rootDiagAutHom_range hK4 hp hp2 hD' hcard' hDT hH'
   have hle := map_localDeltaIn_le p φ hφ H D
   rw [h0, le_bot_iff, Subgroup.map_eq_bot_iff_of_injective _ hφ] at hle

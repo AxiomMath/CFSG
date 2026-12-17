@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGOppositeRadicalOmegaMinusModel
 import CFSG.ClassicalGroups.Orthogonal.RootGroupStabilizerFour
+import CFSG.Shared.RankThree.OrthogonalInvolutions.Basic_2
 
 public section
 

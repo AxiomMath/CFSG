@@ -9,6 +9,8 @@ import Mathlib.GroupTheory.Index
 public import Mathlib.GroupTheory.GroupAction.MultipleTransitivity
 public import Mathlib.LinearAlgebra.Projectivization.Action
 public import Mathlib.LinearAlgebra.Projectivization.Cardinality
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 namespace CFSG
 end CFSG
@@ -195,7 +197,7 @@ private theorem tits_add_eq_one_impossible
     ¬ ∃ z : BinaryGaloisField (2 * m + 1), pi z + z = 1 := by
   let K := BinaryGaloisField (2 * m + 1)
   let toAlg : (K ≃+* K) → (K ≃ₐ[ZMod 2] K) := fun e =>
-    AlgEquiv.ofRingEquiv (f := e) (fun x => by
+    AlgEquiv.ofCommutes (e := e) (fun x => by
       have hcomp : e.toRingHom.comp (algebraMap (ZMod 2) K) =
           algebraMap (ZMod 2) K := Subsingleton.elim _ _
       exact DFunLike.congr_fun hcomp x)
@@ -2350,32 +2352,6 @@ public theorem suzukiTorusClosure_le_normalizer_rootClosure
     rw [hf_eq, suzukiTorusGL_conj_root m pi hpi_sq hpi_formula]
     exact Subgroup.subset_closure ⟨_, _, rfl⟩
 
-/-- A normalized product of disjoint finite subgroups has the expected
-cardinality. -/
-private theorem natCard_sup_eq_mul_of_disjoint_of_le_normalizer
-    {G : Type*} [Group G] (F H : Subgroup G)
-    (hnormal : H ≤ Subgroup.normalizer F) (hdisjoint : Disjoint F H) :
-    Nat.card (F ⊔ H : Subgroup G) = Nat.card F * Nat.card H := by
-  let toB : F × H → ↥(F ⊔ H) := fun z =>
-    ⟨(z.1 : G) * (z.2 : G), Subgroup.mul_mem_sup z.1.property z.2.property⟩
-  have htoB_injective : Function.Injective toB := by
-    intro x y hxy
-    apply Subgroup.mul_injective_of_disjoint hdisjoint
-    exact congrArg Subtype.val hxy
-  have htoB_surjective : Function.Surjective toB := by
-    intro b
-    have hb : (b : G) ∈ (F : Set G) * (H : Set G) := by
-      rw [← Subgroup.coe_mul_of_right_le_normalizer_left F H hnormal]
-      exact b.property
-    rcases hb with ⟨f, hf, h, hh, hfh⟩
-    refine ⟨(⟨f, hf⟩, ⟨h, hh⟩), ?_⟩
-    exact Subtype.ext hfh
-  calc
-    Nat.card (F ⊔ H : Subgroup G) = Nat.card (F × H) :=
-      Nat.card_congr
-        (Equiv.ofBijective toB ⟨htoB_injective, htoB_surjective⟩).symm
-    _ = Nat.card F * Nat.card H := Nat.card_prod F H
-
 
 /-- XI.3.2-style rank-one Bruhat decomposition for the concrete generated
 Suzuki group. -/
@@ -2930,7 +2906,7 @@ private theorem suzukiMatrixGroup_card
   have hB_card : Nat.card B = q ^ 2 * (q - 1) := by
     calc
       Nat.card B = Nat.card F * Nat.card H := by
-        exact natCard_sup_eq_mul_of_disjoint_of_le_normalizer
+        exact lemma101_natCard_sup_eq_mul
           F H hnormal hdisjoint
       _ = q ^ 2 * (q - 1) := by rw [hF_card', hH_card]
   have hF_le_G : F ≤ SuzukiMatrixGroup m := by
@@ -3363,3 +3339,48 @@ public theorem huppert_blackburn_XI_3_3
 
 end External
 end CFSG.BenderSuzuki
+
+namespace CFSG.BenderSuzuki.External
+open CFSG
+open _root_.CFSG.BenderSuzuki.MatrixGroups
+open scoped Pointwise commutatorElement IsMulCommutative
+set_option synthInstance.maxHeartbeats 40000
+
+end CFSG.BenderSuzuki.External
+
+namespace CFSG.Quasithin
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin
+open CFSG.BenderSuzuki
+open CFSG.BenderSuzuki.MatrixGroups
+open CFSG.BenderSuzuki.PFAppendixIII
+
+public theorem opq4d_card_suzukiMatrixGroup {m : ℕ} (hm : 0 < m) :
+    Nat.card (SuzukiMatrixGroup m) =
+      ((2 ^ (2 * m + 1)) ^ 2 + 1) * (2 ^ (2 * m + 1)) ^ 2 * (2 ^ (2 * m + 1) - 1) := by
+  let K := BinaryGaloisField (2 * m + 1)
+  let pi : K ≃+* K := iterateFrobeniusEquiv K 2 (m + 1)
+  have hpi : ∀ x : K, pi x = x ^ (2 ^ (m + 1)) := fun x =>
+    iterateFrobeniusEquiv_def K 2 (m + 1) x
+  rcases External.huppert_blackburn_XI_3_3 m hm pi hpi with ⟨_, _, _, _, _, _, hcard, _⟩
+  exact hcard
+
+end CFSG.Quasithin
+
+namespace CFSG
+
+public theorem factorization_two_odd_mul {e a c : ℕ} (ha : Odd a) (hc : Odd c) :
+    (a * 2 ^ e * c).factorization 2 = e := by
+  have ha0 : a ≠ 0 := ha.pos.ne'
+  have hc0 : c ≠ 0 := hc.pos.ne'
+  have h2 : (2 : ℕ) ^ e ≠ 0 := by positivity
+  rw [Nat.factorization_mul (mul_ne_zero ha0 h2) hc0, Nat.factorization_mul ha0 h2]
+  have h1 : a.factorization 2 = 0 :=
+    Nat.factorization_eq_zero_of_not_dvd (by simpa [Nat.two_dvd_ne_zero] using ha.not_two_dvd_nat)
+  have h3 : c.factorization 2 = 0 :=
+    Nat.factorization_eq_zero_of_not_dvd (by simpa [Nat.two_dvd_ne_zero] using hc.not_two_dvd_nat)
+  simp [h1, h3, Nat.Prime.factorization_pow Nat.prime_two]
+
+end CFSG

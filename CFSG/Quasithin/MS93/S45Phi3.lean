@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.MS93.S45Phi2
 public import CFSG.Quasithin.MS93.S45B5
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -48,11 +51,11 @@ theorem le_normalizer_frattiniIn {K V : Subgroup 𝔾} [Finite V] (hV : IsPGroup
     (hKV : K ≤ Subgroup.normalizer (V : Set 𝔾)) :
     K ≤ Subgroup.normalizer ((frattiniIn V : Subgroup 𝔾) : Set 𝔾) := by
   rw [frattiniIn_eq_closure hV]
-  refine le_normalizer_of_map_conj_le fun g hg => ?_
+  refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun g hg => ?_
   rw [MonoidHom.map_closure, Subgroup.closure_le]
   rintro _ ⟨x, hx | ⟨v, hv, rfl⟩, rfl⟩
   · refine Subgroup.subset_closure (Or.inl ?_)
-    have := (le_normalizer_commutator hKV hKV) hg
+    have := (CFSG.le_normalizer_commutator_of hKV hKV) hg
     exact (Subgroup.mem_normalizer_iff.mp this x).mp hx
   · refine Subgroup.subset_closure (Or.inr ⟨g * v * g⁻¹,
       (Subgroup.mem_normalizer_iff.mp (hKV hg) v).mp hv, ?_⟩)
@@ -76,7 +79,7 @@ theorem commutator_le_of_trivial_top {K X X' A Z P : Subgroup 𝔾} (hXK : ⁅X,
     { carrier := {u | u ∈ A ∧ ⁅c, u⁆ ∈ P}
       one_mem' := ⟨A.one_mem, by rw [commutatorElement_one_right]; exact P.one_mem⟩
       mul_mem' := fun {u u'} hu hu' => ⟨A.mul_mem hu.1 hu'.1, by
-        rw [S46.commutatorElement_mul_right_conj, hcen c hc u' hu'.1 u (hAs hu.1),
+        rw [cmE_mul_right, hcen c hc u' hu'.1 u (hAs hu.1),
           mul_inv_cancel_right]
         exact P.mul_mem hu.2 hu'.2⟩
       inv_mem' := fun {u} hu => ⟨A.inv_mem hu.1, by
@@ -202,7 +205,7 @@ theorem frattiniIn_le_vcirc (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZV) (hQ4 :
     stab_le_normalizer_qv _ _
   have hLs : Lt ≤ stab (puAmalgam h.le) (p a) := ltil_le_stab h _
   have hKV : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (V : Set _) :=
-    le_normalizer_commutator hKQ (stab_le_normalizer_ltil h _)
+    CFSG.le_normalizer_commutator_of hKQ (stab_le_normalizer_ltil h _)
   have hVQ : V ≤ Qα := Subgroup.le_normalizer_iff_commutator_le_left.mp (hLs.trans hKQ)
   have hKZ : stab (puAmalgam h.le) (p a) ≤ Subgroup.normalizer (Z : Set _) :=
     stab_le_normalizer_zm _ _
@@ -224,10 +227,10 @@ theorem frattiniIn_le_vcirc (h14 : MS14AS) (hSQ : SQTKQuot) (hZV : c.HZV) (hQ4 :
   have hVZ : Z ⊓ V ≤ U ⊔ H := by
     have e := zm_eq_uloc_sup_zloc h c.full hα
     calc Z ⊓ V = (U ⊔ Zloc h.le L (p a)) ⊓ V := by rw [hZ, e]
-      _ = U ⊔ (Zloc h.le L (p a) ⊓ V) := sup_inf_eq_of_le hUV hUn
+      _ = U ⊔ (Zloc h.le L (p a) ⊓ V) := CFSG.sup_inf_eq_of_le' hUV hUn
       _ ≤ U ⊔ H := sup_le_sup_left (by rw [inf_comm]; exact hC1) _
   have hVVh : (Vc ⊔ Z) ⊓ V ≤ Vc := by
-    rw [sup_inf_eq_of_le hVcV (hVcV.trans (hVQ.trans (hQs.trans hKZ)))]
+    rw [CFSG.sup_inf_eq_of_le' hVcV (hVcV.trans (hVQ.trans (hQs.trans hKZ)))]
     exact sup_le le_rfl (hVZ.trans (sup_le hUVc hHVc))
   refine (frattiniIn_le_of hV2 (le_inf ?_ ?_) fun v hv => ⟨?_, pow_mem hv 2⟩).trans hVVh
   · exact (Subgroup.commutator_mono hVV6 hVV6).trans hDD

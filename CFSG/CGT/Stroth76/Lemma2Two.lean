@@ -211,7 +211,7 @@ theorem arch76Lemma2_index_two_core (hρodd : Odd (orderOf K.ρ)) {C : Subgroup 
   · refine le_antisymm (hPTK.trans (sup_le (sup_le (hAC.trans le_sup_left) le_sup_right)
       (hKC.trans le_sup_left))) (sup_le hCP hDP)
   exfalso
-  obtain ⟨k₀, hk₀, hk₀C⟩ := IsConcreteLE.not_le_iff_exists.mp hKC
+  obtain ⟨k₀, hk₀, hk₀C⟩ := not_le_iff_exists_mem_notMem.mp hKC
   have hidx : (C.subgroupOf K.K).index = 2 := by
     have h1 := (C.subgroupOf K.K).card_mul_index
     rw [show Nat.card (C.subgroupOf K.K) = Nat.card C from

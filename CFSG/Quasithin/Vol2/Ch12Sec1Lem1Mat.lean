@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1FF
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1Ns
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -103,7 +104,7 @@ theorem frameMat_mulVec_emb (D : Matrix.SpecialLinearGroup (Fin m) (ZMod 2))
       (F.s : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ
         PairStab.emb F.h ((D : Matrix (Fin m) (Fin m) (ZMod 2)) *ᵥ ξ) := by
   rw [frameMat, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-    ← mulVec_mulVec, ← mulVec_mulVec, VecStab.inv_mulVec_mulVec, PairStab.levE_mulVec_emb]
+    ← mulVec_mulVec, ← mulVec_mulVec, sl_mulVec_inv_self, PairStab.levE_mulVec_emb]
 
 theorem graph_frameMat_mulVec_emb (D : Matrix.SpecialLinearGroup (Fin m) (ZMod 2))
     (η : Fin m → ZMod 2) :
@@ -137,7 +138,7 @@ theorem D_unique {a : G} {D D' : Matrix.SpecialLinearGroup (Fin m) (ZMod 2)}
     (hD' : ∀ x ∈ V₁, S.C₁.E (a * x * a⁻¹) =
       (frameMat F D' : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ S.C₁.E x) : D = D' := by
   apply frameMat_injective F
-  refine PairStab.eq_of_mulVec_eq fun ξ => ?_
+  refine Vol2.Ch10.SecC.C10P4F.ext_mulVec fun ξ => ?_
   have h1 := hD _ (S.C₁.inv_mem ξ)
   rw [hD' _ (S.C₁.inv_mem ξ), S.C₁.E_inv] at h1
   exact h1.symm
@@ -175,7 +176,7 @@ theorem theta_spec₂ (a : ↥(Xv L V₁ (a₀ * c₀))) {y : G} (hy : y ∈ V�
 
 theorem s_emb_dot (ξ : Fin m → ZMod 2) :
     ((F.s : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ PairStab.emb F.h ξ) ⬝ᵥ S.C₂.E c₀ = 0 := by
-  rw [← PairStab.inv_mulVec_dot F.h F.hs₂, VecStab.inv_mulVec_mulVec, PairStab.emb_dot_e0]
+  rw [← PairStab.inv_mulVec_dot F.h F.hs₂, sl_mulVec_inv_self, PairStab.emb_dot_e0]
 
 theorem graph_s_emb_dot (η : Fin m → ZMod 2) :
     S.C₁.E a₀ ⬝ᵥ ((slGraphAut n (ZMod 2) F.s : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ
@@ -265,7 +266,7 @@ theorem card_W₁_inf {Y : Subgroup G} (hY : Y ≤ Xv L V₁ (a₀ * c₀)) :
     simp only [S.C₁.E_inv] at h1
     have h2 := congrArg (fun z => ((F.s⁻¹ : Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) :
       Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ z) h1
-    simp only [VecStab.inv_mulVec_mulVec] at h2
+    simp only [sl_mulVec_inv_self] at h2
     exact Subtype.ext (PairStab.emb_injective F.h h2)
   · rintro ⟨x, hxW, hxC⟩
     obtain ⟨ξ, hξ⟩ := exists_emb₁ F hxW
@@ -277,7 +278,7 @@ theorem card_W₁_inf {Y : Subgroup G} (hY : Y ≤ Xv L V₁ (a₀ * c₀)) :
       rw [hξ, frameMat_mulVec_emb] at h2
       have h3 := congrArg (fun z => ((F.s⁻¹ : Matrix.SpecialLinearGroup (Fin n) (ZMod 2)) :
         Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ z) h2
-      simp only [VecStab.inv_mulVec_mulVec] at h3
+      simp only [sl_mulVec_inv_self] at h3
       exact PairStab.emb_injective F.h h3
     · show S.C₁.inv _ = x
       rw [← hξ, S.C₁.inv_E hxW.1]

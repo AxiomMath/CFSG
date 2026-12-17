@@ -153,3 +153,9 @@ open CFSG.KC CFSG.KC.Loop
 end CFSG.KC.LceS
 
 end
+
+namespace CFSG.KD.Fi24Kit.Split
+
+public theorem _root_.CFSG.KS.Fi24Net.letB_eq' (v : Nat) (k : Nat → Bool) : CFSG.KC.LceS.letB v k = k v := by cases v <;> rfl
+
+end CFSG.KD.Fi24Kit.Split

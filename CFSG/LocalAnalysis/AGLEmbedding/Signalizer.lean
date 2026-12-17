@@ -30,9 +30,6 @@ theorem glbPrimeCore_eq_primeComplementCoreOf [Finite G] (p : ℕ) (H : Subgroup
     · rw [primeComplementCoreOf, Subgroup.card_map_of_injective H.subtype_injective]
       exact primeComplementCore_coprime p
 
-theorem glbPrimeCore_le (p : ℕ) (H : Subgroup G) : GLBPrimeCore p H ≤ H :=
-  sSup_le fun _ hN => hN.1
-
 theorem le_glbPrimeCore {p : ℕ} {H N : Subgroup G} (hNH : N ≤ H)
     (hN : H ≤ Subgroup.normalizer (N : Set G)) (hcop : p.Coprime (Nat.card N)) :
     N ≤ GLBPrimeCore p H :=
@@ -157,3 +154,76 @@ theorem primeCore_twoCore_eq_of_hasPrimeConstraint [Finite G] {p : ℕ} (hp : p.
     fun _ hYH hY hRY => signalizer_le_glbPrimeCore_of_hasPrimeConstraint hp hp2 hH R hYH hY hRY
 
 end CFSG.AGLEmbedding
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open CFSG.Open
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem max65_core_not_dvd (M : Subgroup G) : ¬ 3 ∣ Nat.card (rankThreePrimeCore 3 M) :=
+  (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp (CFSG.AGLEmbedding.glbPrimeCore_coprime 3 M)
+
+end CFSG.LocalAnalysis.RankThreeTheoremC
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G] {p : ℕ} {J : Subgroup G}
+
+public theorem torA_ker_coprime (p : ℕ) (J : Subgroup G) {Q : Type} [Group Q] (ψ : ↥J →* Q)
+    (hker : ψ.ker = (rankThreePrimeCore p J).subgroupOf J) : Nat.Coprime p (Nat.card ψ.ker) := by
+  have hle : rankThreePrimeCore p J ≤ J := CFSG.AGLEmbedding.glbPrimeCore_le p J
+  rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv]
+  exact CFSG.AGLEmbedding.glbPrimeCore_coprime p J
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open CFSG.Open
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem max65_le_normalizer_core (M : Subgroup G) :
+    M ≤ normalizer (rankThreePrimeCore 3 M : Set G) :=
+  CFSG.AGLEmbedding.le_normalizer_glbPrimeCore 3 M
+
+end CFSG.LocalAnalysis.RankThreeTheoremC
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC
+open CFSG.Open
+open CFSG.RankThreeCoreUniqueness.Helpers
+open CFSG.AGLEmbedding
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem mem_glbPrimeCore_of_mk_eq_one {H : Subgroup G} {r : G} (hr : r ∈ H)
+    (h : QuotientGroup.mk' (primeComplementCore (G := H) 3) ⟨r, hr⟩ = 1) :
+    r ∈ GLBPrimeCore 3 H := by
+  have h1 : (⟨r, hr⟩ : H) ∈ primeComplementCore (G := H) 3 := (QuotientGroup.eq_one_iff _).mp h
+  rw [← glbPrimeCore_subgroupOf] at h1
+  exact Subgroup.mem_subgroupOf.mp h1
+
+end CFSG.LocalAnalysis.RankFourTheoremC
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {J : Subgroup G}
+
+public theorem dec_inf_core (hp : p.Prime) :
+    (P : Subgroup G) ⊓ rankThreePrimeCore p J = ⊥ := by
+  have : Fact p.Prime := ⟨hp⟩
+  have hOcop : p.Coprime (Nat.card (rankThreePrimeCore p J)) :=
+    CFSG.AGLEmbedding.glbPrimeCore_coprime p J
+  have hPp : IsPGroup p ↥((P : Subgroup G) ⊓ rankThreePrimeCore p J) := P.isPGroup.to_inf_left
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hPp
+  have hdvd : Nat.card ((P : Subgroup G) ⊓ rankThreePrimeCore p J : Subgroup G) ∣
+      Nat.card (rankThreePrimeCore p J) := Subgroup.card_dvd_of_le inf_le_right
+  have hk0 : k = 0 := by
+    by_contra hk0
+    have : p ∣ Nat.card (rankThreePrimeCore p J) := (dvd_pow_self p hk0).trans (hk ▸ hdvd)
+    exact (hp.coprime_iff_not_dvd.mp hOcop) this
+  rw [hk0, pow_zero] at hk
+  exact Subgroup.eq_bot_of_card_eq _ hk
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux

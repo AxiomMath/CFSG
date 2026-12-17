@@ -23,6 +23,8 @@ public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.ClosingMinus.Esc
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.FRResTD4
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.FRResTwF4
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs2311t2
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearThreeEquiv
 
 public section
 
@@ -97,13 +99,6 @@ theorem false_of_lieOrder {t : StatedLieTag} {n m M : ℕ} (hadm : StatedLieAdmi
       exact absurd h3 (by decide)
   · rcases hsh with ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ | ⟨h, -⟩ <;> exact absurd h (by decide)
 
-theorem three_le_pow_of_odd {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hf : 1 ≤ f) : 3 ≤ ℓ ^ f := by
-  have h2 := hℓ.two_le
-  have h3 : 3 ≤ ℓ := by omega
-  calc 3 ≤ ℓ := h3
-    _ = ℓ ^ 1 := (pow_one ℓ).symm
-    _ ≤ ℓ ^ f := Nat.pow_le_pow_right hℓ.pos hf
-
 section G2Fix
 
 
@@ -119,7 +114,7 @@ theorem order_g2Class {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hf :
   have : Nontrivial T := IsSimpleGroup.toNontrivial
   have hcard := h.card_eq_of_isSimpleGroup
   have h2 := CFSG.HardMathSupport.Lang.Triality.card_fixed_fieldActor_D4_of_frobenius hℓ hf hK σ hσ
-  refine ⟨⟨hℓ, hf, rfl, three_le_pow_of_odd hℓ hℓ2 hf⟩, ?_⟩
+  refine ⟨⟨hℓ, hf, rfl, three_le_prime_pow hℓ hℓ2 hf⟩, ?_⟩
   rw [hcard]
   show _ * 1 = _
   rw [mul_one, ← h2]
@@ -135,7 +130,7 @@ theorem order_pglClass {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (h�
       Nat.card T * lieOrderDivisor t' n' (ℓ ^ f) = lieOrderNumerator t' n' (ℓ ^ f) := by
   obtain ⟨π, p, f', F, _, hF, hpf, hmod, ⟨e⟩⟩ := hX
   have h5 : 5 ≤ ℓ ^ f :=
-    CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311v.five_le_pow_inputs2311v hℓ hℓ2 hℓ3 hf
+    five_le_pow hℓ hℓ2 hℓ3 hf
   rw [← hpf] at e hmod
   have h2 : 2 < p ^ f' := by omega
   have hπ : π = false → CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData p f' F := fun h => by
@@ -281,7 +276,7 @@ theorem order_g2TopCentralizer {K : Type} [Field K] [Finite K] [CharP K 3] {y : 
       exact dvd_pow_self 3 (PNat.ne_zero n)
     have h3K : 3 ≤ Nat.card K := Nat.le_of_dvd Nat.card_pos hdvd
     have hK3 : Nat.card K = 3 := by omega
-    have := CFSG.GH74.GLS.IVK.GHInv.isSolvable_sl2_of_card_three hK3
+    have := ComponentClassification.CatFactsSp4.isSolvable_SL2_of_card_three hK3
     exact not_subnQuot_of_isSolvable hT h3
   refine ⟨h4, ?_⟩
   obtain ⟨-, hsimp, -⟩ := CFSG.GH74.GLS.IVK.GHInv.isQuasisimple_sl2 (K := K) h4
@@ -368,7 +363,7 @@ theorem exists_lieOrder_of_subnQuot {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : �
       exact hP (hγ.of_mulEquiv
         (CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroupConjEquiv ε γ))
     · intro γ hP hγ
-      rw [← CFSG.HardMathSupport.Dickson.DefCharOuter.Export.exc_fixSubgroup_inv γ] at hγ
+      rw [← HardMathSupport.Solomon.Coordinator.Parrott.BGLOffEps.U38.fixSubgroup_inv γ] at hγ
       exact hP hγ
     · intro hA
       exact ⟨.G2, 0, Or.inl ⟨rfl, rfl⟩, order_g2Class Nat.prime_three (by norm_num) hf hK σ hσ hA⟩
@@ -384,7 +379,7 @@ theorem exists_lieOrder_of_subnQuot {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : �
         rcases hφ with hφ | hφ
         · rw [hφ] at h1
           exact h1
-        · rw [hφ, CFSG.HardMathSupport.Dickson.DefCharOuter.Export.exc_fixSubgroup_inv] at h1
+        · rw [hφ, HardMathSupport.Solomon.Coordinator.Parrott.BGLOffEps.U38.fixSubgroup_inv] at h1
           exact h1
       exact ⟨.G2, 0, Or.inl ⟨rfl, rfl⟩, order_g2Class hℓ hℓ2 hf hK σ hσ h2⟩
     · have hX := CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311v.triOddA2FixPGL_holds ℓ f hℓ

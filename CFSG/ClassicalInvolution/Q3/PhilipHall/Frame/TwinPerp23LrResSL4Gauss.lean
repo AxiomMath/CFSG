@@ -4,6 +4,7 @@ import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23LrResLift
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerPSLComplex
 import CFSG.CGT.PushingUpLit.SolKNA.QuatLieNegPSL4Comp
 import CFSG.LocalAnalysis.ComponentInitial.FieldNineAlternatingSix
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -185,7 +186,7 @@ theorem part_B {L : Type*} [Group L] [Finite L] (φ : SL(4, ZMod 3) →* L)
       ∀ Q : Subgroup L, (∀ x ∈ Q, x * φ g = φ g * x) → Group.IsPerfect ↥Q → Q ≤ φ.range →
         Q ≤ A := by
   have hF : Nat.card (ZMod 3) = 3 := Nat.card_zmod 3
-  have := Fact.mk (not_isSquare_neg_one_of_card_eq_three hF)
+  have := Fact.mk (not_isSquare_neg_one_of_card_three hF)
   obtain ⟨m, c, hnm, hψg⟩ := exists_gaussBasis hF (n := 4) (by norm_num) g hg2
   obtain rfl : m = 2 := by omega
   let e := specialLinearBasisEquiv c

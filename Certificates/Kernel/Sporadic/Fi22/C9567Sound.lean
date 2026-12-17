@@ -2,6 +2,7 @@ module
 
 public import Certificates.Kernel.Sporadic.Fi22.C9567
 public import Certificates.Kernel.Sporadic.Fi22.C9554Sound
+import Certificates.Kernel.Sporadic.Fi22.F1Model
 
 public section
 
@@ -55,7 +56,7 @@ theorem exists_word {A B AI BI : Nat} {G₁ G₂ : Equiv.Perm (Fin 3510)}
     · exact Subgroup.subset_closure (Set.mem_insert _ _)
     · exact Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _))
   have hl' : lettersOK 2 w = true := (wordEqK_sound hS2 p2 (r := wd (two A B) (two AI BI) w)
-    (by rw [wordEqK]; simp only [szOK', hl]; exact Nat.beq_refl _)).2
+    (by rw [wordEqK]; simp only [KernelFi22Twist.szTX, hl]; exact Nat.beq_refl _)).2
   obtain ⟨E, hE, rE⟩ := exists_rep_wordA hGs hGsI hGsK w hl'
   rw [wd_eq hS2 p2 hl] at rE
   exact ⟨E, hE, rE⟩
@@ -69,15 +70,15 @@ theorem rep_pwK {P : Nat} {g : Equiv.Perm (Fin 3510)} (hc : Fi22X.cn P = true)
 
 theorem eq_one_of {P : Nat} {g : Equiv.Perm (Fin 3510)} (h : Rep 3510 (unpack 3510 12 P) g)
     (he : Nat.beq P (pidn 3510 12) = true) : g = 1 := by
-  rw [Nat.eq_of_beq_eq_true he, ← hI] at h
+  rw [Nat.eq_of_beq_eq_true he, ← Fi22F1M.idA_eq'] at h
   exact h.unique rep_idA
 
 theorem ne_one_of {P : Nat} {g : Equiv.Perm (Fin 3510)} (hc : Fi22X.cn P = true)
     (h : Rep 3510 (unpack 3510 12 P) g) (he : Nat.beq P (pidn 3510 12) = false) : g ≠ 1 := by
   intro h1
   rw [h1] at h
-  have e := (eqA_iff h (hI ▸ rep_idA)).2 rfl
-  rw [eqA_unpack hc cnId, he] at e
+  have e := (eqA_iff h (Fi22F1M.idA_eq' ▸ rep_idA)).2 rfl
+  rw [eqA_unpack hc Fi22E16.e16cnI, he] at e
   exact Bool.false_ne_true e
 
 theorem e9 {G₁ G₂ : Equiv.Perm (Fin 3510)} (h₁ : Rep 3510 g1A G₁) (h₂ : Rep 3510 g2A G₂) :
@@ -87,7 +88,7 @@ theorem e9 {G₁ G₂ : Equiv.Perm (Fin 3510)} (h₁ : Rep 3510 g1A G₁) (h₂ 
           ∀ i j : ℕ, i < 3 → j < 3 → (i ≠ 0 ∨ j ≠ 0) → a ^ i * b ^ j ≠ 1 := by
   have hk := ok
   unfold all9567 at hk
-  simp only [Fi22C9554.strictB_eq] at hk
+  simp only [CFSG.KS.PF.strictB_eqP] at hk
   unfold core at hk
   simp only [Bool.and_eq_true, beq_iff_eq] at hk
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨p6, p2⟩, cA⟩, cB⟩, a3⟩, b3⟩, hc⟩, -⟩, -⟩, -⟩, -⟩, hnt⟩ := hk

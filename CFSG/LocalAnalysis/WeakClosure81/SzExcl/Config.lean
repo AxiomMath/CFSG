@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.WeakClosure81.SzExcl.Lift
 public import CFSG.LocalAnalysis.WeakClosure81.SevenTwelveCfg
 public import CFSG.LocalAnalysis.WeakClosure81.SevenElevenFischerLift
 public import CFSG.LocalAnalysis.WeakClosure81.OddCentral.Lifts
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenFour
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -30,7 +33,7 @@ theorem zpowers_ne_zpowers {a b : X} (ha : a * a = 1) (hb1 : b ≠ 1) (hba : b �
     Subgroup.zpowers b ≠ Subgroup.zpowers a := by
   intro h
   have hbmem : b ∈ Subgroup.zpowers a := h ▸ Subgroup.mem_zpowers b
-  rcases CFSG.GH74.Uniqueness.Bender.eq_one_or_eq_of_mem_zpowers ha hbmem with h1 | h1
+  rcases mem_zpowers_involution ha hbmem with h1 | h1
   · exact hb1 h1
   · exact hba h1
 
@@ -155,7 +158,7 @@ theorem sevenSevenCfg_of_szBarTriple (h : Hyp711 V H E) {X : Type} [Group X]
     rw [hVbar, CFSG.LocalAnalysis.WeakClosure81.OddCoreLiftF.conjSubgroup_zpowers]
   refine sevenSevenCfg_of_barSub h hφ hV2 k₂ k₃ ?_ ?_ ?_ ?_
   · rw [hconj₂, hVbar]
-    exact OddCentral.isPGroup_sup_zpowers hT.sq hsq₂ hT.comm₁₂
+    exact isPGroup_two_zpowers_sup hT.sq hsq₂ hT.comm₁₂
   · rw [hconj₂, hVbar]
     exact zpowers_ne_zpowers hT.sq hne₂ hT.ne₁₂
   · rw [hconj₃, hVbar]

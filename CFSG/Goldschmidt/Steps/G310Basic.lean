@@ -3,6 +3,8 @@ module
 public import CFSG.Goldschmidt.StrongClosure
 import CFSG.LocalAnalysis.SignalizerFunctor.InvariantSylowSupplements
 import CFSG.LocalAnalysis.SignalizerFunctor.PrimeValueHull
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -54,13 +56,6 @@ theorem map_subtype_smul_sylow {q : ℕ} [Fact q.Prime] (M : Subgroup X) (g : M)
     · simpa [MulAut.smul_def, MulAut.conj_apply, mul_assoc] using hz
     · simp [MulAut.conj_apply]
 
-theorem conjSub_mono {g : X} {Q R : Subgroup X} (h : Q ≤ R) : conjSub g Q ≤ conjSub g R :=
-  Subgroup.map_mono h
-
-theorem conjSub_inf (g : X) (Q R : Subgroup X) :
-    conjSub g (Q ⊓ R) = conjSub g Q ⊓ conjSub g R :=
-  Subgroup.map_inf_eq _ _ _ (MulAut.conj g⁻¹).injective
-
 theorem conjSub_inv_conjSub (g : X) (Q : Subgroup X) : conjSub g⁻¹ (conjSub g Q) = Q := by
   rw [← conjSub_mul, mul_inv_cancel, conjSub_one]
 
@@ -73,20 +68,12 @@ theorem conjSub_le_conjSub_iff {g : X} {Q R : Subgroup X} :
   have := conjSub_mono (g := g⁻¹) h
   rwa [conjSub_inv_conjSub, conjSub_inv_conjSub] at this
 
-theorem conjSub_bot (g : X) : conjSub g (⊥ : Subgroup X) = ⊥ := Subgroup.map_bot _
-
 theorem conjSub_eq_bot_iff {g : X} {Q : Subgroup X} : conjSub g Q = ⊥ ↔ Q = ⊥ := by
   constructor
   · intro h
-    rw [← conjSub_inv_conjSub g Q, h, conjSub_bot]
+    rw [← conjSub_inv_conjSub g Q, h, ComponentClassification.Asc75Lemma31.conjSub_bot]
   · rintro rfl
-    exact conjSub_bot g
-
-theorem conjSub_eq_of_mem_normalizer {g : X} {A : Subgroup X}
-    (hg : g ∈ Subgroup.normalizer (A : Set X)) : conjSub g A = A := by
-  ext x
-  rw [mem_conjSub]
-  exact (Subgroup.mem_normalizer_iff.mp hg x).symm
+    exact ComponentClassification.Asc75Lemma31.conjSub_bot g
 
 theorem conj_mem_of_mem_normalizer {g a : X} {A : Subgroup X}
     (hg : g ∈ Subgroup.normalizer (A : Set X)) (ha : a ∈ A) : g * a * g⁻¹ ∈ A :=
@@ -117,12 +104,6 @@ theorem conjSub_le_of_mem {Q Y : Subgroup X} {g : X} (hQ : Q ≤ Y) (hg : g ∈ 
   have := Y.mul_mem (Y.mul_mem (Y.inv_mem hg) (hQ hx)) hg
   simpa [mul_assoc] using this
 
-theorem mem_normalizer_of_conjSub_eq {g : X} {A : Subgroup X} (h : conjSub g A = A) :
-    g ∈ Subgroup.normalizer (A : Set X) := by
-  have hinv : g⁻¹ ∈ Subgroup.normalizer (A : Set X) :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mpr h
-  simpa using Subgroup.inv_mem _ hinv
-
 theorem conjSub_eq_map_conj (c : X) (S : Subgroup X) :
     S.map (MulAut.conj c).toMonoidHom = conjSub c⁻¹ S := by
   rw [conjSub, inv_inv]
@@ -136,27 +117,6 @@ theorem map_conjSub {Y : Type*} [Group Y] (f : X →* Y) (g : X) (Q : Subgroup X
     exact ⟨f z, ⟨z, hz, rfl⟩, by simp [map_mul, map_inv]⟩
   · rintro ⟨_, ⟨z, hz, rfl⟩, rfl⟩
     exact ⟨g⁻¹ * z * g, ⟨z, hz, rfl⟩, by simp [map_mul, map_inv]⟩
-
-theorem mul_comm_of_isMulCommutative {A : Subgroup X} (hA : IsMulCommutative A) {x y : X}
-    (hx : x ∈ A) (hy : y ∈ A) : x * y = y * x :=
-  congrArg Subtype.val (hA.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-
-theorem le_normalizer_inf {A Q C : Subgroup X} (hQ : A ≤ Subgroup.normalizer (Q : Set X))
-    (hC : A ≤ Subgroup.normalizer (C : Set X)) :
-    A ≤ Subgroup.normalizer ((Q ⊓ C : Subgroup X) : Set X) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  simp only [Subgroup.mem_inf]
-  rw [Subgroup.mem_normalizer_iff.mp (hQ ha) x, Subgroup.mem_normalizer_iff.mp (hC ha) x]
-
-theorem le_normalizer_sup {A H K : Subgroup X} (hH : A ≤ Subgroup.normalizer (H : Set X))
-    (hK : A ≤ Subgroup.normalizer (K : Set X)) :
-    A ≤ Subgroup.normalizer ((H ⊔ K : Subgroup X) : Set X) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hH ha),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hK ha)]
 
 theorem le_normalizer_of_normal {A K : Subgroup X} [K.Normal] :
     A ≤ Subgroup.normalizer (K : Set X) := by
@@ -172,28 +132,6 @@ theorem le_normalizer_comap {Y : Type*} [Group Y] (f : X →* Y) {A : Subgroup X
   have ha' := hQ (Subgroup.mem_map_of_mem f ha)
   simp only [Subgroup.mem_comap, map_mul, map_inv]
   exact Subgroup.mem_normalizer_iff.mp ha' (f x)
-
-theorem normalizer_le_normalizer_centralizer' (S : Subgroup X) :
-    Subgroup.normalizer (S : Set X) ≤
-      Subgroup.normalizer (Subgroup.centralizer (S : Set X) : Set X) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  simp only [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hx s hs
-    have hs' : g⁻¹ * s * g ∈ S := conj_inv_mem_of_mem_normalizer hg hs
-    have := hx _ hs'
-    calc s * (g * x * g⁻¹) = g * ((g⁻¹ * s * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * s * g)) * g⁻¹ := by rw [this]
-      _ = g * x * g⁻¹ * s := by group
-  · intro hx s hs
-    have hs' : g * s * g⁻¹ ∈ S := (Subgroup.mem_normalizer_iff.mp hg s).mp hs
-    have := hx _ hs'
-    have e1 : g * (s * x) * g⁻¹ = g * s * g⁻¹ * (g * x * g⁻¹) := by group
-    have e2 : g * (x * s) * g⁻¹ = g * x * g⁻¹ * (g * s * g⁻¹) := by group
-    have := e1.trans (this.trans e2.symm)
-    simpa using this
 
 @[expose] def IsInv (A : Subgroup X) (p : ℕ) (Q : Subgroup X) : Prop :=
   IsPGroup p Q ∧ A ≤ Subgroup.normalizer (Q : Set X)
@@ -236,23 +174,6 @@ theorem isInv_map_subtype {A C : Subgroup X} {p : ℕ} (hAC : A ≤ C) {R : Subg
     rw [this]
     exact hy
 
-theorem mem_normalizer_of_subgroupOf {A C : Subgroup X} (hAC : A ≤ C) {y : C}
-    (hy : y ∈ Subgroup.normalizer ((A.subgroupOf C : Subgroup C) : Set C)) :
-    (y : X) ∈ Subgroup.normalizer (A : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have h := (Subgroup.mem_normalizer_iff.mp hy ⟨x, hAC hx⟩).mp
-      (show (⟨x, hAC hx⟩ : C) ∈ A.subgroupOf C from hx)
-    exact h
-  · intro hx
-    have hxC : x ∈ C := by
-      have e : x = (y : X)⁻¹ * ((y : X) * x * (y : X)⁻¹) * y := by group
-      rw [e]
-      exact C.mul_mem (C.mul_mem (C.inv_mem y.2) (hAC hx)) y.2
-    exact (Subgroup.mem_normalizer_iff.mp hy ⟨x, hxC⟩).mpr hx
-
 theorem map_subtype_conjSub (C : Subgroup X) (y : C) (R : Subgroup C) :
     (conjSub y R).map C.subtype = conjSub (y : X) (R.map C.subtype) := by
   ext x
@@ -276,22 +197,6 @@ theorem isMaxInv_subgroupOf {X : Type*} [Group X] {Y A : Subgroup X} (hAY : A �
   have : (x : X) ∈ R.map Y.subtype := ⟨x, hx, rfl⟩
   rw [heq] at this
   exact this
-
-theorem mem_normalizer_of_map_eq' {L : Subgroup X} {x : X}
-    (h : L.map (MulAut.conj x).toMonoidHom = L) : x ∈ Subgroup.normalizer (L : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    rw [← h]
-    exact ⟨y, hy, rfl⟩
-  · intro hy
-    rw [← h] at hy
-    obtain ⟨z, hz, hzy⟩ := hy
-    have : z = y := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hzy
-      exact mul_left_cancel (mul_right_cancel hzy)
-    rwa [← this]
 
 end General
 
@@ -351,7 +256,7 @@ theorem exists_invariant_sylow_containing {r q : ℕ} (hr : r.Prime) (hq : q.Pri
   let _action := conjugationAction A M hAM
   obtain ⟨S, hQS, hSinv⟩ := invariant_sylow_containing r q hr hq hA
     ((Nat.Prime.coprime_iff_not_dvd hr).mpr hM)
-    (Q.subgroupOf M) hQ.comap_subtype (normalized_subgroup_invariant_subgroup A M Q hAM hAQ)
+    (Q.subgroupOf M) hQ.comap_subtype (SignalizerFunctor.Helpers.normalized_subgroupOf_invariant A M Q hAM hAQ)
   refine ⟨(S : Subgroup M).map M.subtype, fusionIsSylowIn_map S, ?_, ?_⟩
   · have h := Subgroup.map_mono (f := M.subtype) hQS
     rwa [Subgroup.map_subgroupOf_eq_of_le hQM] at h
@@ -400,7 +305,7 @@ theorem exists_overgroup_of_le {A C : Subgroup X} {p : ℕ} (hAC : A ≤ C)
   obtain ⟨R', hW'R', hR'⟩ := exists_isMaxInv (isInv_subgroupOf (C := C) hW')
   obtain ⟨y, hy, hyR⟩ := hT R R' hR hR'
   obtain ⟨P₂, hR'P₂, hP₂⟩ := exists_isMaxInv (isInv_map_subtype hAC hR'.isInv)
-  refine ⟨y, mem_normalizer_of_subgroupOf hAC hy, P₂, hP₂, ?_, ?_⟩
+  refine ⟨y, AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hAC hy, P₂, hP₂, ?_, ?_⟩
   · have h1 : W ≤ R.map C.subtype := by
       rw [← Subgroup.map_subgroupOf_eq_of_le hWC]
       exact Subgroup.map_mono hWR
@@ -455,19 +360,31 @@ theorem lt_inf_normalizer {p : ℕ} [Fact p.Prime] {R Q : Subgroup X} (hQ : IsPG
     intro x hx
     have : (⟨x, hx⟩ : Q) ∈ R.subgroupOf Q := h ▸ Subgroup.mem_top _
     exact this
-  obtain ⟨x, hxN, hxR⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+  obtain ⟨x, hxN, hxR⟩ := exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   refine lt_of_le_of_ne (le_inf hRQ Subgroup.le_normalizer) fun h => hxR ?_
   have hx' : (x : X) ∈ Q ⊓ Subgroup.normalizer (R : Set X) :=
-    ⟨x.2, mem_normalizer_of_subgroupOf hRQ hxN⟩
+    ⟨x.2, AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hRQ hxN⟩
   rw [← h] at hx'
   exact hx'
-
-theorem mem_normalizer_of_map_le {H : Subgroup X} {x : X}
-    (h : H.map (MulAut.conj x).toMonoidHom ≤ H) : x ∈ Subgroup.normalizer (H : Set X) := by
-  apply mem_normalizer_of_map_eq'
-  refine Subgroup.eq_of_le_of_card_ge h ?_
-  rw [Subgroup.card_map_of_injective (MulAut.conj x).injective]
 
 end Finite
 
 end CFSG.Goldschmidt.G310
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC
+open CFSG.Open
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem max65_fusionIsSylowIn_of_index {f : ℕ} (hf : f.Prime) {D S : Subgroup G}
+    (hSD : S ≤ D) (hS : IsPGroup f S) (hidx : ¬ f ∣ (S.subgroupOf D).index) :
+    fusionIsSylowIn f S D := by
+  have : Fact f.Prime := ⟨hf⟩
+  have h : fusionIsSylowIn f ((S.subgroupOf D).map D.subtype) D :=
+    CFSG.Goldschmidt.G310.fusionIsSylowIn_map (hS.comap_subtype.toSylow hidx : Sylow f D)
+  rwa [Subgroup.map_subgroupOf_eq_of_le hSD] at h
+
+end CFSG.LocalAnalysis.RankThreeTheoremC

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.D2Fourteen
 public import CFSG.Quasithin.Background.B2FactorizationBridge
 public import CFSG.Quasithin.EmptyFaithful.S1417System
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -74,7 +77,7 @@ theorem isCyclic_of_faithful_cover {P A : Subgroup (MulAut V)} {p : ℕ} [Fact p
   have hPK : P ≤ K := le_sup_left
   let ā : ↥K := ⟨a, haK⟩
   have hā2 : ā ^ 2 = 1 := Subtype.ext (hA2.2 a haA)
-  have hT2 : IsPGroup 2 (Subgroup.zpowers ā) := A1c.isPGroup_two_zpowers hā2
+  have hT2 : IsPGroup 2 (Subgroup.zpowers ā) := GroupTheory.isPGroup_zpowers_of_sq_eq_one hā2
   have hT1 : Subgroup.zpowers ā ≠ ⊥ := by
     intro h
     rw [Subgroup.zpowers_eq_bot] at h
@@ -104,24 +107,6 @@ section Three
 
 variable {V : Type*} [CommGroup V] [Finite V]
 
-theorem comm_of_mem_closure_comm {G : Type*} [Group G] {S : Set G}
-    (hS : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) {x y : G} (hx : x ∈ Subgroup.closure S)
-    (hy : y ∈ Subgroup.closure S) : x * y = y * x := by
-  have h1 : ∀ z ∈ Subgroup.closure S, ∀ b ∈ S, z * b = b * z := by
-    intro z hz b hb
-    have hle : Subgroup.closure S ≤ Subgroup.centralizer {b} := by
-      rw [Subgroup.closure_le]
-      intro a ha
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-      exact hS a ha b hb
-    exact Subgroup.mem_centralizer_singleton_iff.mp (hle hz)
-  have hle : Subgroup.closure S ≤ Subgroup.centralizer {x} := by
-    rw [Subgroup.closure_le]
-    intro b hb
-    rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    exact (h1 x hx b hb).symm
-  exact (Subgroup.mem_centralizer_singleton_iff.mp (hle hy)).symm
-
 theorem pow_eq_one_of_mem_closure_comm {G : Type*} [Group G] {S : Set G} {n : ℕ}
     (hS : ∀ x ∈ S, x ^ n = 1) (hc : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a) {g : G}
     (hg : g ∈ Subgroup.closure S) : g ^ n = 1 := by
@@ -129,20 +114,8 @@ theorem pow_eq_one_of_mem_closure_comm {G : Type*} [Group G] {S : Set G} {n : �
   | mem x hx => exact hS x hx
   | one => exact one_pow n
   | mul x y hx hy ihx ihy =>
-    rw [Commute.mul_pow (comm_of_mem_closure_comm hc hx hy) n, ihx, ihy, mul_one]
+    rw [Commute.mul_pow (closure_comm hc hx hy) n, ihx, ihy, mul_one]
   | inv x hx ih => rw [inv_pow, ih, inv_one]
-
-theorem eq_or_of_mem_zpowers_two {G : Type*} [Group G] {s : G} (hs2 : s ^ 2 = 1) (hs1 : s ≠ 1)
-    {a : G} (ha : a ∈ Subgroup.zpowers s) : a = 1 ∨ a = s := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have ho : orderOf s = 2 := orderOf_eq_prime hs2 hs1
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  rw [← zpow_mod_orderOf, ho]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    simp [h]
-  · right
-    simp [h]
 
 theorem not_isCyclic_of_four_cubes {C : Type*} [Group C] [Finite C] {α β : C} (hα : α ^ 3 = 1)
     (hβ : β ^ 3 = 1) (h1 : α ≠ 1) (h2 : β ≠ 1) (h3 : β ≠ α) (h4 : β ≠ α⁻¹) :

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Co3Std.CentT.Defs
 public import CFSG.LocalAnalysis.SectionRank.NativeKGroup
 public import CFSG.Open.StandardComponentRecognitionMilestoneDefs
 public import CFSG.Adapters.LieModelSimple
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -50,37 +52,13 @@ namespace CentConfig
 
 variable {X : Type} [Group X] [Finite X] {a b : X} {E : Subgroup X} {Fus : X → Prop}
 
-omit [Finite X] in
-private theorem zpowers_sq_eq_one_or {x : X} (hx : x * x = 1) {c : X}
-    (hc : c ∈ zpowers x) : c = 1 ∨ c = x := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hc
-  have h2 : x ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hx
-  rcases Int.emod_two_eq_zero_or_one k with hk | hk
-  · left
-    obtain ⟨m, hm⟩ : ∃ m : ℤ, k = 2 * m := ⟨k / 2, by omega⟩
-    rw [hm, zpow_mul, h2, one_zpow]
-  · right
-    obtain ⟨m, hm⟩ : ∃ m : ℤ, k = 2 * m + 1 := ⟨k / 2, by omega⟩
-    rw [hm, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
-
-omit [Finite X] in
-private theorem exists_mul_of_mem_sup_of_le_centralizer {T C : Subgroup X}
-    (hC : C ≤ centralizer (T : Set X)) {x : X} (hx : x ∈ T ⊔ C) :
-    ∃ t ∈ T, ∃ c ∈ C, x = t * c := by
-  have hTC : T ≤ normalizer (C : Set X) := fun t ht =>
-    centralizer_le_normalizer _ ((Subgroup.le_centralizer_iff.mp hC) ht)
-  have hx' : x ∈ ((T ⊔ C : Subgroup X) : Set X) := hx
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right T C hTC] at hx'
-  obtain ⟨t, ht, c, hc, rfl⟩ := hx'
-  exact ⟨t, ht, c, hc, rfl⟩
-
 theorem a_comm (h : CentConfig X a b E Fus) {e : X} (he : e ∈ E) : e * a = a * e := by
   have he' : e ∈ centralizer ({a} : Set X) := by
     rw [h.cent_a]
     exact Subgroup.mem_sup_right he
   exact Subgroup.mem_centralizer_singleton_iff.mp he'
 
-private theorem E_le_centralizer_zpowers (h : CentConfig X a b E Fus) :
+public theorem E_le_centralizer_zpowers (h : CentConfig X a b E Fus) :
     E ≤ centralizer (zpowers a : Set X) := by
   rw [Subgroup.le_centralizer_iff, Subgroup.zpowers_le]
   exact Subgroup.mem_centralizer_iff.mpr fun e he => h.a_comm he
@@ -120,7 +98,7 @@ theorem cent_cent_E (h : CentConfig X a b E Fus) {x : X} (hxa : x * a = a * x)
     rw [← h.cent_a]
     exact hx_cent
   obtain ⟨c, hc, e, he, rfl⟩ :=
-    exists_mul_of_mem_sup_of_le_centralizer (E_le_centralizer_zpowers h) hx_sup
+    Fin76b.exists_mul_of_mem_sup_comm' (E_le_centralizer_zpowers h) hx_sup
   have hcE : c ∈ centralizer (E : Set X) :=
     (Subgroup.le_centralizer_iff.mp (E_le_centralizer_zpowers h)) hc
   have hec : ∀ z ∈ E, z * e = e * z := by
@@ -136,10 +114,10 @@ theorem cent_cent_E (h : CentConfig X a b E Fus) {x : X} (hxa : x * a = a * x)
         _ = c * (z * e) := mul_assoc c z e
     exact h1.symm
   rcases h.center_E he hec with he1 | heb
-  · rcases zpowers_sq_eq_one_or h.a_sq hc with hc1 | hca
+  · rcases zpowers_cases h.a_sq hc with hc1 | hca
     · left; rw [hc1, he1, one_mul]
     · right; left; rw [hca, he1, mul_one]
-  · rcases zpowers_sq_eq_one_or h.a_sq hc with hc1 | hca
+  · rcases zpowers_cases h.a_sq hc with hc1 | hca
     · right; right; left; rw [hc1, heb, one_mul]
     · right; right; right; rw [hca, heb]
 
@@ -176,7 +154,7 @@ theorem normal_subgroupOf (h : CentConfig X a b E Fus) :
     rw [← h.cent_a]
     exact hk
   obtain ⟨c, hc, e, he, rfl⟩ :=
-    exists_mul_of_mem_sup_of_le_centralizer (E_le_centralizer_zpowers h) hk_sup
+    Fin76b.exists_mul_of_mem_sup_comm' (E_le_centralizer_zpowers h) hk_sup
   have hcE : c ∈ centralizer (E : Set X) :=
     (Subgroup.le_centralizer_iff.mp (E_le_centralizer_zpowers h)) hc
   have hm : e * n * e⁻¹ ∈ E := E.mul_mem (E.mul_mem he hn) (E.inv_mem he)

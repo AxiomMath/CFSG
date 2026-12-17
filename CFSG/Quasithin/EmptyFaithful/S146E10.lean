@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -11,17 +12,6 @@ open scoped Pointwise
 section Counting
 
 variable {X : Type*} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem mem_zpowers_of_sq_eq_one {a z : X} (ha : a ^ 2 = 1) (hz : z ∈ Subgroup.zpowers a) :
-    z = 1 ∨ z = a := by
-  obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  have h2 : a ^ (2 : ℤ) = 1 := by exact_mod_cast ha
-  obtain ⟨m, hm | hm⟩ := Int.even_or_odd' n
-  · left
-    rw [hm, zpow_mul, h2, one_zpow]
-  · right
-    rw [hm, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
 
 theorem mem_sup_zpowers_iff {A : Subgroup X} {a x : X} (ha : a ^ 2 = 1)
     (hcomm : ∀ y ∈ A, y * a = a * y) : x ∈ A ⊔ Subgroup.zpowers a ↔ x ∈ A ∨ x * a⁻¹ ∈ A := by
@@ -34,7 +24,7 @@ theorem mem_sup_zpowers_iff {A : Subgroup X} {a x : X} (ha : a ^ 2 = 1)
   · intro hx
     have hx' : x ∈ (A : Set X) * (Subgroup.zpowers a : Set X) := by rw [← hset]; exact hx
     obtain ⟨y, hy, z, hz, rfl⟩ := Set.mem_mul.mp hx'
-    rcases mem_zpowers_of_sq_eq_one ha hz with rfl | rfl
+    rcases mem_zpowers_of_sq ha hz with rfl | rfl
     · left; simpa using hy
     · right; simpa using hy
   · rintro (hx | hx)
@@ -58,7 +48,7 @@ theorem card_sup_zpowers_eq {A : Subgroup X} {a : X} (ha : a ^ 2 = 1)
   have hinf : A ⊓ Subgroup.zpowers a = ⊥ := by
     rw [eq_bot_iff]
     rintro z ⟨hzA, hz⟩
-    rcases mem_zpowers_of_sq_eq_one ha hz with rfl | rfl
+    rcases mem_zpowers_of_sq ha hz with rfl | rfl
     · exact Subgroup.one_mem _
     · exact absurd hzA haA
   rw [hinf, h2, Subgroup.card_bot, mul_one] at hcard

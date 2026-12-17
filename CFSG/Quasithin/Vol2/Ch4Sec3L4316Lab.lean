@@ -138,7 +138,7 @@ theorem leviS_ker : s.leviS.ker = (pCoreOf 2 K₂).subgroupOf K₂ := by
   ext k
   rw [MonoidHom.mem_ker, leviS, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
     MulEquiv.map_eq_one_iff, ← MonoidHom.mem_ker, s.ker_levi, Subgroup.mem_subgroupOf,
-    mem_pCoreOf_iff']
+    RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523]
 
 theorem coe_α_zpow_y (hm : m = 2) (j : ℤ) (hj : y ^ j ∈ K) :
     (((α ⟨y ^ j, hj⟩ : ↥(StatedSL 3 F)) : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F) =

@@ -114,7 +114,7 @@ theorem rank_sum_of_family {ι : Type*} [DecidableEq ι] {A E : ι → Subgroup 
       hij (hinj (image_injective (hsn i) (hp i) (hsn j) (hp j) h))
     exact (CFSG.LocalCores.distinct_components_commute (hcomp i) (hcomp j)).resolve_left hne
   have hEcard : ∀ i, Nat.card ((E i).map π) = q ^ a i := fun i => by
-    rw [card_map_of_disjoint_ker π (E i) (hdisj (hEel i)), hEc i]
+    rw [RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π (E i) (hdisj (hEel i)), hEc i]
   have hcenI : ∀ i, ¬ q ∣ Nat.card (Subgroup.center ↥((A i).map π)) := fun i => by
     rw [← Nat.card_congr (Subgroup.centerCongr (barIso (hsn i))).toEquiv]
     exact hZ i
@@ -123,7 +123,7 @@ theorem rank_sum_of_family {ι : Type*} [DecidableEq ι] {A E : ι → Subgroup 
     intro S
     induction S using Finset.induction_on with
     | empty =>
-      refine ⟨⊥, isElemAbelian_bot q, ?_, by simp⟩
+      refine ⟨⊥, PartOne.Section8.isElemAbelian_bot_aux q, ?_, by simp⟩
       simp
     | insert j S hjS ih =>
       obtain ⟨W, hWel, hWcard, hWle⟩ := ih
@@ -159,6 +159,6 @@ theorem rank_sum_of_family {ι : Type*} [DecidableEq ι] {A E : ι → Subgroup 
   obtain ⟨Q₁, hQ₁p, hQ₁map, hQ₁disj⟩ :=
     exists_lift_pGroup π (QuotientGroup.mk'_surjective _) hker hq hq2 W hWel.isPGroup
   refine ⟨Q₁, isElemAbelian_of_disjoint_ker π Q₁ hQ₁disj (by rw [hQ₁map]; exact hWel), ?_⟩
-  rw [← card_map_of_disjoint_ker π Q₁ hQ₁disj, hQ₁map, hWcard]
+  rw [← RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π Q₁ hQ₁disj, hQ₁map, hWcard]
 
 end CFSG.LocalAnalysis.UniquenessCase.UC6S898

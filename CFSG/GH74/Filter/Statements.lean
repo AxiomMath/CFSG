@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Conclusion
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -246,14 +247,6 @@ theorem conclusion_sporadic {s : TauCeti.SporadicName}
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h))))))
   · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr h))))))
 
-theorem lieModel_of_classical {t : StatedLieTag} {n p f : ℕ} (ht : t ∈ classicalTags)
-    (h : StatedClassicalModel G t n p f) : LieModel G t n p f :=
-  Or.inl ⟨ht, h⟩
-
-theorem lieModel_of_chevalley {t : StatedLieTag} {p f : ℕ} (ht : t ∈ chevalleyExceptionalTags)
-    (h : ChevalleyExceptionalModel G t p f) : LieModel G t 0 p f :=
-  Or.inr (Or.inl ⟨rfl, ht, h⟩)
-
 theorem lieModel_of_reeTits {t : StatedLieTag} {p f : ℕ} (ht : t ∈ reeTitsTags)
     (h : ReeTitsModel G t p f) : LieModel G t 0 p f :=
   Or.inr (Or.inr (Or.inl ⟨rfl, ht, h⟩))
@@ -262,14 +255,6 @@ theorem lieModel_of_suzuki {p f : ℕ} (h : SuzukiModel G p f) : LieModel G .twi
   Or.inr (Or.inr (Or.inr ⟨rfl, rfl, h⟩))
 
 end Conclusion
-
-theorem odd_pow_mod_two {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : p ^ f % 2 = 1 := by
-  have h : p % 2 = 1 := by
-    rcases hp.eq_two_or_odd with h | h
-    · exact absurd h hp2
-    · exact h
-  rw [Nat.pow_mod, h]
-  simp
 
 theorem unip_PSL_bound {n f : ℕ} (hn : 6 ≤ n) (hf : 1 ≤ f) : 5 ≤ f * (n / 2) * ((n + 1) / 2) := by
   have h1 : 3 ≤ n / 2 := by omega

@@ -6,6 +6,9 @@ public import CFSG.Quasithin.EmptyFaithful.S1565L9
 public import CFSG.Quasithin.EmptyFaithful.S1565L11
 public import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.Quasithin.Background.ThreePrimeGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 

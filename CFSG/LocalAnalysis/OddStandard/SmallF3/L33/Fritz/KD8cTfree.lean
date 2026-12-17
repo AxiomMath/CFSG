@@ -50,14 +50,6 @@ theorem Eh_elem {i : Fin 8} {x y : MC} (hx : inE i x = true) (hy : inE i y = tru
   rw [← crep_sq_of hxR]
   exact Ereps_sq i _ (List.mem_cons.mpr hxc)
 
-theorem card_centralizer_MC (x : MC) :
-    Nat.card (centralizer ({x} : Set MC)) = MC.ccount x := by
-  classical
-  rw [show Nat.card (centralizer ({x} : Set MC)) = Nat.card {g : MC // g * x = x * g} from
-    Nat.card_congr (Equiv.subtypeEquivRight fun _ => mem_centralizer_singleton_iff),
-    Nat.card_eq_fintype_card, Fintype.card_subtype]
-  rfl
-
 @[expose] def nonT (t : X) (H : Subgroup X) : Set X := {x | x ∈ H ∧ ¬ ConjTo t x}
 
 omit [Finite X] in
@@ -126,12 +118,12 @@ theorem not_conjTo_of_ncard_nonT {F : Subgroup X} (hF : ElemAbelianTwo F)
     calc g⁻¹ * a * g⁻¹⁻¹ * t = g⁻¹ * (a * (g * t * g⁻¹)) * g := by group
       _ = g⁻¹ * ((g * t * g⁻¹) * a) * g := by rw [hac]
       _ = t * (g⁻¹ * a * g⁻¹⁻¹) := by group
-  have hF'e := KD46.elem_map hF g⁻¹
+  have hF'e := ElemAbelianTwo.map_conj hF g⁻¹
   have hF'card : Nat.card F' = 16 := by
     rw [hF', card_map_of_injective (MulAut.conj g⁻¹).injective, hcard]
   have hF'p : IsPGroup 2 F' := IsPGroup.of_card (n := 4) (by rw [hF'card]; norm_num)
   obtain ⟨c, -, hle⟩ := exists_conj_le_T (A := A) hF'p hF'C
-  have hE := KD46.eq_E_of_card S hle (KD46.elem_map hF'e c)
+  have hE := KD46.eq_E_of_card S hle (ElemAbelianTwo.map_conj hF'e c)
     (by rw [card_map_of_injective (MulAut.conj c).injective, hF'card])
   have h8 : (nonT t (F'.map (MulAut.conj c).toMonoidHom)).ncard = 8 := by
     rcases hE with h | h <;> rw [h]
@@ -148,7 +140,7 @@ theorem not_conjTo_w₁ : ¬ ConjTo t (K.ι MC.w₁) := by
   refine not_conjTo_of_pow_four S hp ?_ ?_ ?_
   · rintro _ ⟨a, ha, rfl⟩
     exact mem_centralizer_singleton_iff.mpr ((mem_centralizer_singleton_iff.mp ha).map K.ι)
-  · rw [card_map_of_injective K.ι_injective, card_centralizer_MC, ccount_w₁]
+  · rw [card_map_of_injective K.ι_injective, Sec8.MC.card_centralizer, ccount_w₁]
   · rintro _ ⟨a, ha, rfl⟩
     rcases w₁_pow_four a (mem_centralizer_singleton_iff.mp ha) with h | h
     · left; rw [← map_pow, h, map_one]

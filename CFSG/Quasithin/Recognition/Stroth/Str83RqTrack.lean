@@ -6,9 +6,12 @@ public import CFSG.Quasithin.Background.RonanF13Hall
 import CFSG.Quasithin.Recognition.Stroth.Str83Reflection
 import CFSG.Quasithin.Recognition.Stroth.Str83G5Reg
 import CFSG.Quasithin.Recognition.Stroth.Str86ZTwoChain
-import TauCeti.GroupTheory.PGroup
+import TauCeti.GroupTheory.PGroup.Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Counting
 import CFSG.ClassicalInvolution.Balance.BootstrapFunctor
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -71,7 +74,7 @@ theorem Frame.nonempty_track {L1 L2 S : Subgroup G} {a f : ℕ}
     rw [hBsplit]
     exact sup_le (le_sup_right.trans le_sup_left) le_sup_right
   have hodd : Odd (Nat.card ↥(D1 ⊔ D2)) :=
-    CFSG.ClassicalInvolution.Balance.Bootstrap.odd_card_sup_of_le_normalizer
+    odd_card_sup_of_le_normalizer
       (fun x hx => (Subgroup.centralizer_le_normalizer _)
         (Subgroup.mem_centralizer_iff.mpr fun z hz => (hcomm x hx z hz).symm))
       hD1hall.2.1 hD2hall.2.1
@@ -121,8 +124,8 @@ theorem Frame.nonempty_track {L1 L2 S : Subgroup G} {a f : ℕ}
     (TauCeti.disjoint_of_not_dvd_natCard_of_isPGroup hD2hall.2.1.not_two_dvd_nat
       (pCoreOf_isPGroup 2 L2)) hd₂ h))
   have T : TrackData (P1 L1 L2 S) (P2 L1 L2 S) (D1 ⊔ D2) x₁ x₂ :=
-    trackData_bigB hF.1 ha hSz hf hL2 hKB (mem_sup_left hd₁)
-      (F1.borelOf_le L1 S (hD1hall.1 hd₁)) hd₁Q (mem_sup_right hd₂)
+    trackData_bigB hF.1 ha hSz hf hL2 hKB (Subgroup.mem_sup_left hd₁)
+      (F1.borelOf_le L1 S (hD1hall.1 hd₁)) hd₁Q (Subgroup.mem_sup_right hd₂)
       (F1.borelOf_le L2 S (hD2hall.1 hd₂)) hd₂Q
       hx₁ hx₁B (mem_normalizer_iff_map_conj_eq.mpr hx₁map)
       hx₂ hx₂B (mem_normalizer_iff_map_conj_eq.mpr hx₂map)
@@ -145,16 +148,7 @@ private theorem map_conj_inf (A B : Subgroup G) (g : G) :
     (A ⊓ B).map (MulAut.conj g).toMonoidHom =
       A.map (MulAut.conj g).toMonoidHom ⊓ B.map (MulAut.conj g).toMonoidHom := by
   ext y
-  simp only [mem_inf, mem_map_conj_iff]
-
-omit [Finite G] in
-private theorem map_conj_eq_of_mem {H : Subgroup G} {g : G} (hg : g ∈ normalizer (H : Set G)) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  ext y
-  rw [mem_map_conj_iff]
-  have := mem_normalizer_iff.mp (inv_mem hg) y
-  rw [inv_inv] at this
-  exact this.symm
+  simp only [mem_inf, mem_map_conj_iff']
 
 omit [Finite G] in
 private theorem qv_edge {R₁ R₂ : Subgroup G} {x₁ x₂ : G} (h₁ : x₁ ∈ normalizer (R₁ : Set G))
@@ -178,9 +172,9 @@ private theorem qv_edge {R₁ R₂ : Subgroup G} {x₁ x₂ : G} (h₁ : x₁ �
     rw [qv, qv, trackElt, trackElt, he, hp1, hp2, show (2 * k + 1) / 2 = k by omega,
       show (2 * k + 1 + 1) / 2 = k + 1 by omega]
     refine ⟨?_, ?_⟩
-    · rw [← Subgroup.map_conj_map_conj R₂ x₂ ((x₂ * x₁) ^ k), map_conj_eq_of_mem h₂]
+    · rw [← Subgroup.map_conj_map_conj R₂ x₂ ((x₂ * x₁) ^ k), map_conj_eq_self h₂]
     · rw [zpow_add_one, ← mul_assoc, ← Subgroup.map_conj_map_conj R₁ x₁ ((x₂ * x₁) ^ k * x₂),
-        map_conj_eq_of_mem h₁]
+        map_conj_eq_self h₁]
 
 omit [Finite G] in
 private theorem trackPar_inf_succ (P₁ P₂ : Subgroup G) (u : ℤ) :
@@ -190,19 +184,6 @@ private theorem trackPar_inf_succ (P₁ P₂ : Subgroup G) (u : ℤ) :
   · rw [ite_eq_left hu, ite_eq_right fun h => Int.even_add_one.mp h hu]
   · rw [ite_eq_right hu, ite_eq_left (Int.even_add_one.mpr hu), inf_comm]
 
-omit [Finite G] in
-private theorem qv_zero (R₁ R₂ : Subgroup G) (x₁ x₂ : G) : qv R₁ R₂ x₁ x₂ 0 = R₁ := by
-  ext y
-  rw [mem_qv_iff, trackElt, trackPar, ite_eq_left (show Even (0 : ℤ) from ⟨0, rfl⟩),
-    show (0 : ℤ) / 2 = 0 by norm_num,
-    zpow_zero, inv_one, one_mul, mul_one]
-
-omit [Finite G] in
-private theorem qv_one (R₁ R₂ : Subgroup G) (x₁ x₂ : G) : qv R₁ R₂ x₁ x₂ 1 = R₂ := by
-  ext y
-  rw [mem_qv_iff, trackElt, trackPar, ite_eq_right Int.not_even_one, show (1 : ℤ) / 2 = 0 by norm_num,
-    zpow_zero, inv_one, one_mul, mul_one]
-
 private theorem pCoreOf_bigB {L1 L2 S : Subgroup G}
     (hF : F112HypW L1 L2 S) (hN : bigB L1 L2 S ≤ normalizer (S : Set G)) :
     pCoreOf 2 (bigB L1 L2 S) = S := by
@@ -211,7 +192,7 @@ private theorem pCoreOf_bigB {L1 L2 S : Subgroup G}
   exact le_antisymm (F7.isSylowTwoOf_pCoreOf_le hSyl)
     (le_pCoreOf_of_le_normalizer 2 hSyl.1 hN hSyl.2.1)
 
-private theorem eq_pCoreOf_sup_of_le {E W K : Subgroup G} (hE : E = pCoreOf 2 E ⊔ K)
+public theorem eq_pCoreOf_sup_of_le {E W K : Subgroup G} (hE : E = pCoreOf 2 E ⊔ K)
     (hKW : K ≤ W) (hWE : W ≤ E) : W = pCoreOf 2 W ⊔ K := by
   refine le_antisymm (fun w hw => ?_) (sup_le (pCoreOf_le 2 W) hKW)
   have hKN : K ≤ normalizer (pCoreOf 2 E : Set G) :=
@@ -223,7 +204,7 @@ private theorem eq_pCoreOf_sup_of_le {E W K : Subgroup G} (hE : E = pCoreOf 2 E 
   have hsW : s ∈ W := by
     have := mul_mem hw (inv_mem (hKW hk))
     rwa [mul_inv_cancel_right] at this
-  exact mul_mem (mem_sup_left (F7.pCoreOf_inf_le hWE ⟨hs, hsW⟩)) (mem_sup_right hk)
+  exact mul_mem (Subgroup.mem_sup_left (F7.pCoreOf_inf_le hWE ⟨hs, hsW⟩)) (Subgroup.mem_sup_right hk)
 
 private theorem le_pCoreOf_of_eq_sup {W K X : Subgroup G} (hW : W = pCoreOf 2 W ⊔ K)
     (hK : Odd (Nat.card K)) (hX : IsPGroup 2 X) (hXW : X ≤ W) : X ≤ pCoreOf 2 W := by
@@ -350,7 +331,7 @@ private theorem Gw_edge_eq_sup {a f : ℕ}
   have hg : edgeElt t.x₁ t.x₂ u ∈ normalizer (t.K : Set G) :=
     edgeElt_mem t.track.x₁_norm t.track.x₂_norm u
   rw [t.Gw_edge hfr.hF u, pCoreOf_map_mulEquiv 2 (MulAut.conj _) _, pCoreOf_bigB hfr.hF hfr.hN,
-    ← t.sup_K_eq_bigB, Subgroup.map_sup, map_conj_eq_of_mem hg]
+    ← t.sup_K_eq_bigB, Subgroup.map_sup, map_conj_eq_self hg]
 
 theorem Gw_eq_sup {a f : ℕ} (hfr : Frame L1 L2 S a f) {u w : ℤ}
     (huw : u < w) : t.Gw u w = pCoreOf 2 (t.Gw u w) ⊔ t.K :=
@@ -383,14 +364,14 @@ private theorem mem_Qv_zero {a f : ℕ} (hfr : Frame L1 L2 S a f)
     f112_parabolic_inf_eq_bigB hfr.hF
   have hy0 : y ∈ P1 L1 L2 S := by
     have := mem_win_iff.mp hy 0 (by norm_num) (by norm_num)
-    rwa [qv_zero] at this
+    rwa [G5.qv_zero] at this
   have hy1 : y ∈ P2 L1 L2 S := by
     have := mem_win_iff.mp hy 1 (by norm_num) le_rfl
-    rwa [qv_one] at this
+    rwa [G5.qv_one_eq] at this
   have hym : t.x₁⁻¹ * y * t.x₁ ∈ P2 L1 L2 S := by
     have := mem_win_iff.mp hy (-1) le_rfl (by norm_num)
     rwa [t.track.mem_qv_neg_iff Subgroup.le_normalizer Subgroup.le_normalizer, neg_neg,
-      qv_one] at this
+      G5.qv_one_eq] at this
   have hyB : y ∈ bigB L1 L2 S := by
     rw [← hF19]
     exact ⟨hy0, hy1⟩
@@ -404,7 +385,7 @@ private theorem mem_Qv_zero {a f : ℕ} (hfr : Frame L1 L2 S a f)
     BenderType.suzuki a hfr.ha (Classical.choice hfr.hSz |>.trans
       (MulEquiv.subgroupCongr (szModel_eq_open_sz a).symm))
   show y ∈ qv (Q1 L1 L2 S) (Q2 L1 L2 S) t.x₁ t.x₂ 0
-  rw [qv_zero]
+  rw [G5.qv_zero]
   exact mem_pCoreOf_of_two_arc_left hfr.hF hBT1 hE t.track.x₁_mem hx₁B hyB htg h2
 
 private theorem mem_Qv_one {a f : ℕ} (hfr : Frame L1 L2 S a f)
@@ -413,14 +394,14 @@ private theorem mem_Qv_one {a f : ℕ} (hfr : Frame L1 L2 S a f)
     f112_parabolic_inf_eq_bigB hfr.hF
   have hy0 : y ∈ P1 L1 L2 S := by
     have := mem_win_iff.mp hy 0 le_rfl (by norm_num)
-    rwa [qv_zero] at this
+    rwa [G5.qv_zero] at this
   have hy1 : y ∈ P2 L1 L2 S := by
     have := mem_win_iff.mp hy 1 (by norm_num) (by norm_num)
-    rwa [qv_one] at this
+    rwa [G5.qv_one_eq] at this
   have hy2 : t.x₂⁻¹ * y * t.x₂ ∈ P1 L1 L2 S := by
     have := mem_win_iff.mp hy 2 (by norm_num) le_rfl
     rwa [t.track.mem_qv_two_sub_iff Subgroup.le_normalizer Subgroup.le_normalizer, sub_self,
-      qv_zero] at this
+      G5.qv_zero] at this
   have hyB : y ∈ bigB L1 L2 S := by
     rw [← hF19]
     exact ⟨hy0, hy1⟩
@@ -434,7 +415,7 @@ private theorem mem_Qv_one {a f : ℕ} (hfr : Frame L1 L2 S a f)
   have hBT2 : BenderType (oTwoQuot ↥L2) f 1 1 :=
     BenderType.linear f hfr.hf (Classical.choice hfr.hL2)
   show y ∈ qv (Q1 L1 L2 S) (Q2 L1 L2 S) t.x₁ t.x₂ 1
-  rw [qv_one]
+  rw [G5.qv_one_eq]
   exact mem_pCoreOf_of_two_arc_right hfr.hF hBT2 hE t.track.x₂_mem hx₂B hyB htg h2
 
 theorem le_Qv_of_le_Gw {a f : ℕ} (hfr : Frame L1 L2 S a f)
@@ -450,12 +431,12 @@ theorem le_Qv_of_le_Gw {a f : ℕ} (hfr : Frame L1 L2 S a f)
   show y ∈ qv (Q1 L1 L2 S) (Q2 L1 L2 S) t.x₁ t.x₂ j
   obtain ⟨k, rfl | rfl⟩ := Int.even_or_odd' j
   · rw [show 2 * k - 1 = -1 + 2 * k by ring, show 2 * k + 1 = 1 + 2 * k by ring,
-      ← map_win_tau_pow, mem_map_conj_iff] at hy'
-    rw [show 2 * k = 0 + 2 * k by ring, ← map_qv_tau_pow, mem_map_conj_iff]
+      ← map_win_tau_pow, mem_map_conj_iff'] at hy'
+    rw [show 2 * k = 0 + 2 * k by ring, ← map_qv_tau_pow, mem_map_conj_iff']
     exact t.mem_Qv_zero hfr hy' (h2 _)
   · rw [show 2 * k + 1 - 1 = 0 + 2 * k by ring, show 2 * k + 1 + 1 = 2 + 2 * k by ring,
-      ← map_win_tau_pow, mem_map_conj_iff] at hy'
-    rw [show 2 * k + 1 = 1 + 2 * k by ring, ← map_qv_tau_pow, mem_map_conj_iff]
+      ← map_win_tau_pow, mem_map_conj_iff'] at hy'
+    rw [show 2 * k + 1 = 1 + 2 * k by ring, ← map_qv_tau_pow, mem_map_conj_iff']
     exact t.mem_Qv_one hfr hy' (h2 _)
 
 theorem Qv_le_Gv {a f : ℕ} (hfr : Frame L1 L2 S a f)
@@ -547,3 +528,57 @@ end Track
 end CFSG.Quasithin.Stroth.Rq
 
 end
+
+namespace CFSG.Quasithin.Stroth.Rq.Track
+open Subgroup
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G] {L1 : Subgroup G} {L2 : Subgroup G} {S : Subgroup G} (t : Track L1 L2 S)
+
+omit [Finite G] in
+public theorem K_le_normalizer_map_conj {P : Subgroup G} {y : G}
+    (hKP : t.K ≤ normalizer (P : Set G)) (hyK : y ∈ normalizer (t.K : Set G)) :
+    t.K ≤ normalizer ((P.map (MulAut.conj y).toMonoidHom : Subgroup G) : Set G) := by
+  intro k hk
+  have hyK' : y⁻¹ ∈ normalizer (t.K : Set G) :=
+    Subgroup.inv_mem (H := normalizer (t.K : Set G)) hyK
+  have hk' : y⁻¹ * k * y ∈ t.K := by
+    have h := (Subgroup.mem_normalizer_iff.mp hyK' k).mp hk
+    simpa using h
+  have hk'inv : y⁻¹ * k⁻¹ * y ∈ t.K := by
+    have h := (Subgroup.mem_normalizer_iff.mp hyK' k⁻¹).mp (t.K.inv_mem hk)
+    simpa using h
+  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
+  ext z
+  constructor
+  · rintro ⟨p, hp, rfl⟩
+    obtain ⟨q, hq, rfl⟩ := Subgroup.mem_map.mp hp
+    have h1 : y⁻¹ * k * y * q * (y⁻¹ * k * y)⁻¹ ∈ P :=
+      (Subgroup.mem_normalizer_iff.mp (hKP hk') q).mp hq
+    refine Subgroup.mem_map.mpr ⟨y⁻¹ * k * y * q * (y⁻¹ * k * y)⁻¹, h1, ?_⟩
+    show y * (y⁻¹ * k * y * q * (y⁻¹ * k * y)⁻¹) * y⁻¹ =
+      k * (y * q * y⁻¹) * k⁻¹
+    group
+  · rintro ⟨q, hq, rfl⟩
+    have hq' : y⁻¹ * k⁻¹ * y * q * (y⁻¹ * k⁻¹ * y)⁻¹ ∈ P :=
+      (Subgroup.mem_normalizer_iff.mp (hKP hk'inv) q).mp hq
+    refine Subgroup.mem_map.mpr ⟨k⁻¹ * (y * q * y⁻¹) * k, ?_, ?_⟩
+    · refine Subgroup.mem_map.mpr
+        ⟨y⁻¹ * k⁻¹ * y * q * (y⁻¹ * k⁻¹ * y)⁻¹, hq', ?_⟩
+      show y * (y⁻¹ * k⁻¹ * y * q * (y⁻¹ * k⁻¹ * y)⁻¹) * y⁻¹ =
+        k⁻¹ * (y * q * y⁻¹) * k
+      group
+    · show k * (k⁻¹ * (y * q * y⁻¹) * k) * k⁻¹ = y * q * y⁻¹
+      group
+
+end CFSG.Quasithin.Stroth.Rq.Track
+
+namespace CFSG.Quasithin.Stroth.Rq.Track
+open Subgroup
+open CFSG.Quasithin
+open scoped commutatorElement MatrixGroups
+variable {G : Type} [Group G] [Finite G] {L1 : Subgroup G} {L2 : Subgroup G} {S : Subgroup G} (t : Track L1 L2 S)
+
+omit [Finite G] in
+public theorem D2_le_K : t.D2 ≤ t.K := le_sup_right
+
+end CFSG.Quasithin.Stroth.Rq.Track

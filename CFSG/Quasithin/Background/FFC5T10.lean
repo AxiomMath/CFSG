@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57SL
 public import CFSG.Quasithin.Background.FFC5T8
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -41,7 +43,7 @@ theorem fixV_inf_commV_eq_bot_of_two [Finite W] {K : Type} [Field K] {H : Subgro
   have hH : IsSimpleGroup ↥H := hiso.some.isSimpleGroup
   have hLne : CFSG.Open.quasithinGenFitting H ≠ ⊥ := by
     have : Nontrivial ↥(CFSG.Open.quasithinGenFitting H) :=
-      CFSG.ComponentClassification.Quasisimple.nontrivial (B1Red.isQuasisimple_to_open h1.1)
+      CFSG.ComponentClassification.Quasisimple.nontrivial (LocalAnalysis.GLTheoremA.T263.DX.open_of_native h1.1)
     exact (Subgroup.nontrivial_iff_ne_bot _).1 this
   have hLeq : CFSG.Open.quasithinGenFitting H = H := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((CFSG.Open.quasithinGenFitting H).subgroupOf H) with hb | ht
@@ -146,7 +148,7 @@ theorem exact_two (hc : B56Counterex G) (hG₁ : G₁ ≠ ⊥) (hG₂ : G₂ ≠
   have hperf : ⁅G₂, G₂⁆ = G₂ := perfect_of_equiv_sl3 hiso.some
   have hcomm : commV G₂ ≤ commSub (fixV G₁) G₂ := commV_le_commSub_of_perfect hperf h.hc₂
   have hmap : (commV (autSub G₂ (fixV G₁))).map (fixV G₁).subtype = commSub (fixV G₁) G₂ := by
-    rw [commV_eq_commSub, map_commSub_autSub h.stab, map_top_eq]
+    rw [commV_eq_commSub, map_commSub_autSub h.stab, SplitTransport.map_top_eq]
   rw [eq_bot_iff]
   rintro x ⟨hx1, hx2⟩
   have hx1' : x ∈ (commV (autSub G₂ (fixV G₁))).map (fixV G₁).subtype := by

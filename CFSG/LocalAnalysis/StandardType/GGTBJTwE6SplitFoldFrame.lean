@@ -38,17 +38,13 @@ theorem twE6Split_orbitIdx_perm (i : Fin TwistTag.E6.tag.rank) :
   apply Fin.ext
   exact congrArg Fin.val (TwistTag.E6.orbitIndex_perm i)
 
-theorem twE6Split_theta_perm (s : Fin Tag.F4.rank → ZMod p) (i : Fin TwistTag.E6.tag.rank) :
-    ExcFrames.twE6SplitTheta p s (TwistTag.E6.perm i) = ExcFrames.twE6SplitTheta p s i := by
-  rw [twE6Split_theta_apply, twE6Split_theta_apply, twE6Split_orbitIdx_perm]
-
 theorem twE6Split_frameCoord_perm (s : Fin Tag.F4.rank → ZMod p)
     (i : Fin TwistTag.E6.tag.rank) :
     ExcFrames.frameCoord TwistTag.E6.tag p (ExcFrames.twE6SplitTheta p s)
         (TwistTag.E6.perm i) =
       ExcFrames.frameCoord TwistTag.E6.tag p (ExcFrames.twE6SplitTheta p s) i := by
   rw [TwE6SplitRootGen.frameCoord_twE6SplitTheta]
-  exact twE6Split_theta_perm _ i
+  exact ExcFrames.twE6SplitTheta_perm _ i
 
 omit [NeZero p] in
 theorem twE6Split_frameCoord_F4 (s : Fin Tag.F4.rank → ZMod p) (b : Fin Tag.F4.rank) :
@@ -237,7 +233,7 @@ theorem twE6Split_baseChange_frameDiag {K L : Type} [Field K] [Field L] (f : K �
     (x : Fin TwistTag.E6.tag.rank → ZMod p) :
     baseChangeGL f (ExcFrames.frameDiag (τ := TwistTag.E6.tag) ζ hζ x) =
       ExcFrames.frameDiag (τ := TwistTag.E6.tag) (Units.map f.toMonoidHom ζ) hζL x := by
-  rw [ExcFrames.frameDiag, ExcFrames.frameDiag, baseChangeGL_rootDiagUnit]
+  rw [ExcFrames.frameDiag, ExcFrames.frameDiag, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   congr 1
   funext i
   rw [TableBExc.E6Three.zetaVec_apply, TableBExc.E6Three.zetaVec_apply, map_pow]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Hering214Lin2
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -16,7 +17,7 @@ private theorem exists_sq_eq_conjAut (hK : Nat.card K = 2) {n : ℕ} (hn : 3 ≤
   obtain ⟨A, σ, ε, hε, hαeq⟩ := hgen α
   obtain ⟨hmul, -, -, -, hδc, -⟩ := standard_automorphism_transport (K := K) (n := n)
   have hσ1 : fieldAut n K σ = 1 := by
-    rw [ringEquiv_eq_one_of_natCard_eq_two hK σ, map_one]
+    rw [StandardType.ggOmW6dB_ringEquiv_eq_one hK σ, map_one]
   rw [hσ1, mul_one] at hαeq
   interval_cases ε
   · refine ⟨A * A, ?_⟩

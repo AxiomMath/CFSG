@@ -66,7 +66,7 @@ theorem card_moved
     (u : Perm X) {c γ : X} (hc : c ∈ S)
     (hmove : u c ≠ c) (hfix : ∀ x ∈ S, x ≠ c → u x = x) (hγ : γ ∉ S) :
     Nat.card {k : Fixer P S // conjugate u k γ ≠ γ} *
-      (Fintype.card X - S.card) = Nat.card (Fixer P S) * (u.support.card - 1) := by
+      (Fintype.card X - S.card) = Nat.card (Fixer P S) * (u.supportFinset.card - 1) := by
   classical
   let K := Fixer P S
   let Y := Remainder P S
@@ -81,7 +81,7 @@ theorem card_moved
       change (u ((k.val : Perm X).symm γ) ≠ (k.val : Perm X).symm γ) ↔ _
       exact not_congr (conjugate_apply_eq_iff u k γ γ).symm)
   have hY : Nat.card Y = Fintype.card X - S.card := card_outside S
-  have hb : Nat.card {a : Y // u a.val ≠ a.val} = u.support.card - 1 :=
+  have hb : Nat.card {a : Y // u a.val ≠ a.val} = u.supportFinset.card - 1 :=
     card_moved_outside u S c hc hmove hfix
   rwa [hp, hY, hb] at hn
 
@@ -121,7 +121,7 @@ theorem card_maps_other
     (hγ : γ ∉ S) (hδ : δ ∉ S) (hγδ : γ ≠ δ) :
     Nat.card {k : Fixer P S // conjugate u k γ = δ} *
       (Fintype.card X - S.card) * (Fintype.card X - S.card - 1) =
-      Nat.card (Fixer P S) * (u.support.card - 2) := by
+      Nat.card (Fixer P S) * (u.supportFinset.card - 2) := by
 
   classical
   let K := Fixer P S
@@ -146,7 +146,7 @@ theorem card_maps_other
     exact Equiv.subtypeEquiv (Equiv.refl K) (fun k => by
       change (u ((k.val : Perm X).symm γ) = ((k.val : Perm X).symm δ)) ↔ _
       exact (conjugate_apply_eq_iff u k γ δ).symm)
-  have hb : Nat.card {a : Fin 2 ↪ Y // u (a 0).val = (a 1).val} = u.support.card - 2 :=
+  have hb : Nat.card {a : Fin 2 ↪ Y // u (a 0).val = (a 1).val} = u.supportFinset.card - 2 :=
     card_directed_outside u S c hc hmove hfix
   rw [hp, card_pairs P S, hb] at hn
   simpa only [mul_assoc] using hn
@@ -160,7 +160,7 @@ theorem card_both_moved
     (hγ : γ ∉ S) (hδ : δ ∉ S) (hγδ : γ ≠ δ) :
     Nat.card {k : Fixer P S // conjugate u k γ ≠ γ ∧ conjugate u k δ ≠ δ} *
       (Fintype.card X - S.card) * (Fintype.card X - S.card - 1) =
-      Nat.card (Fixer P S) * ((u.support.card - 1) * (u.support.card - 2)) := by
+      Nat.card (Fixer P S) * ((u.supportFinset.card - 1) * (u.supportFinset.card - 2)) := by
 
   classical
   let K := Fixer P S
@@ -186,7 +186,7 @@ theorem card_both_moved
       change (u ((k.val : Perm X).symm γ) ≠ ((k.val : Perm X).symm γ) ∧ u ((k.val : Perm X).symm δ) ≠ ((k.val : Perm X).symm δ)) ↔ _
       exact and_congr (not_congr (conjugate_apply_eq_iff u k γ γ).symm)
         (not_congr (conjugate_apply_eq_iff u k δ δ).symm))
-  have hb : Nat.card {a : Fin 2 ↪ Y // u (a 0).val ≠ (a 0).val ∧ u (a 1).val ≠ (a 1).val} = (u.support.card - 1) * (u.support.card - 2) :=
+  have hb : Nat.card {a : Fin 2 ↪ Y // u (a 0).val ≠ (a 0).val ∧ u (a 1).val ≠ (a 1).val} = (u.supportFinset.card - 1) * (u.supportFinset.card - 2) :=
     card_both_moved_outside u S c hc hmove hfix
   rw [hp, card_pairs P S, hb] at hn
   simpa only [mul_assoc] using hn

@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec18.Item187Core
 public import CFSG.RankThree.PartTwo.Sec18.Item187NMain
 import CFSG.HardMathSupport.Solomon.Coordinator.Th1J1.Zero
 import CFSG.RankThree.PartTwo.Sec18.Item187F14Bad
+import CFSG.Shared.RankThree.PartTwo.Sec20.OneTools
 
 public section
 
@@ -56,7 +57,7 @@ theorem MinCex.false_of_isSolvable_of_five_dvd (h1812 : Item181_2) (h1813 : Item
     hsol h3 hO hSX hS2 hrel
   have hF01 := th1J1_zero_one_of_not_three X S hsol h3 hO hSX hS2 hrel
   have hSA : ∀ k : Fin 4, A ⊔ S ≤ Subgroup.normalizer (fourChar S k : Set G) := fun k =>
-    (le_normalizer_pCoreOf hX.sec18H).trans (normalizer_le_normalizer_fourChar S k)
+    (le_normalizer_pCoreOf hX.sec18H).trans (Sec20.normalizer_le_normalizer_fourChar S k)
   have hT0 : A ⊔ S ≤ Subgroup.normalizer (tripleOf S 0 : Set G) := by
     rw [tripleOf_zero_eq S]
     exact hSA 1

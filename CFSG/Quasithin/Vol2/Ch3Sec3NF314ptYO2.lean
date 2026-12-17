@@ -21,18 +21,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem yo2_mk_one_iff {H₀ : Subgroup G} (x : ↥H₀) :
-    QuotientGroup.mk' (CFSG.pCore 2 ↥H₀) x = 1 ↔ (x : G) ∈ pCoreOf 2 H₀ := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  constructor
-  · intro h
-    exact ⟨x, h, rfl⟩
-  · rintro ⟨y, hy, hyx⟩
-    have : y = x := Subtype.ext hyx
-    rw [← this]
-    exact hy
-
-omit [Finite G] in
 theorem yo2_card_le_two_mul {T S : Subgroup G} {t' : G} (ht' : t' ∈ T)
     (h : ∀ s ∈ T, s ∈ S ∨ t'⁻¹ * s ∈ S) : Nat.card T ≤ 2 * Nat.card ↥(T ⊓ S) := by
   set N := (T ⊓ S).subgroupOf T with hN
@@ -141,10 +129,10 @@ theorem leafYO2_holds (h37 : A37ForSQTKCat) (h38 : A38ForSQTKCat) :
   set Rb := modO2Image H₀ R with hRb_def
   set Pb := modO2Image H₀ P3 with hPb_def
   have hYb : Yb ≤ A ⊔ A' := by
-    have h1 : modO2Image H₀ Y ≤ modO2Image H₀ (K ⊔ K') := img_mono hYK
-    rw [img_sup hKH₀ hK'H₀] at h1
+    have h1 : modO2Image H₀ Y ≤ modO2Image H₀ (K ⊔ K') := L32A.modO2Image_mono hYK
+    rw [L32A.R727.modO2Image_sup hKH₀ hK'H₀] at h1
     exact h1
-  have hRYb : Rb ≤ Yb := img_mono hRY
+  have hRYb : Rb ≤ Yb := L32A.modO2Image_mono hRY
   have hYN : Y ≤ Subgroup.normalizer (R : Set G) := CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y
   have hRN : ∀ y ∈ Yb, ∀ r ∈ Rb, y * r * y⁻¹ ∈ Rb := fun y hy r hr =>
     (Subgroup.mem_normalizer_iff.mp (img_le_normalizer hYN hy) r).mp hr
@@ -154,7 +142,7 @@ theorem leafYO2_holds (h37 : A37ForSQTKCat) (h38 : A38ForSQTKCat) :
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hP3H₀ : P3 ≤ H₀ := hP3Y.trans (hYH.trans hHH₀)
   have hP3pg : IsPGroup 3 P3 := IsPGroup.of_card (n := 2) (by rw [hP3c]; norm_num)
-  have hPY : Pb ≤ Yb := img_mono hP3Y
+  have hPY : Pb ≤ Yb := L32A.modO2Image_mono hP3Y
   have hP9 : Nat.card Pb = 9 := by
     have hd := IsPGroup.disjoint_of_ne 3 2 (by norm_num) P3 (pCoreOf 2 H₀) hP3pg
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H₀)
@@ -183,7 +171,7 @@ theorem leafYO2_holds (h37 : A37ForSQTKCat) (h38 : A38ForSQTKCat) :
     Subgroup.mem_normalizer_iff.mp (hTbN t' ht'H₀ (hTH ht'T))
   have hσA : ∀ a, a ∈ A ↔ σ * a * σ⁻¹ ∈ A' := by
     intro a
-    rw [hA'eq, A38.mem_map_conj]
+    rw [hA'eq, burnsideJ27_mem_map_conj]
     simp [mul_assoc]
   have hdich := yo2_abstract hF hq hq5 h3 eA eA' hc hi hYb hRYb hRN hR2 hPY hP9 hP3' hYRP' hσR hσA
   have hker : ∀ u v : ↥H₀, ((u : G) * (v : G)⁻¹) ∈ pCoreOf 2 H₀ → π u = π v := by
@@ -207,7 +195,7 @@ theorem leafYO2_holds (h37 : A37ForSQTKCat) (h38 : A38ForSQTKCat) :
       group
     have h2 : ⁅r, y⁆ ∈ pCoreOf 2 H₀ :=
       (yo2_mk_one_iff (⟨r, hrH₀⟩ * ⟨y, hyH₀⟩ * ⟨r, hrH₀⟩⁻¹ * ⟨y, hyH₀⟩⁻¹)).mp h1
-    exact inf_pCoreOf_le hK₀H₀ ⟨hYK hcomm1, h2⟩
+    exact C24Pf.inf_pCoreOf_le hK₀H₀ ⟨hYK hcomm1, h2⟩
   ·
     exfalso
     have hRH : R ≤ H := hRY.trans hYH
@@ -251,13 +239,13 @@ theorem leafYO2_holds (h37 : A37ForSQTKCat) (h38 : A38ForSQTKCat) :
           exact h
       have hτ₂T : t'⁻¹ * τ * t' ∈ T := T.mul_mem (T.mul_mem (T.inv_mem ht'T) hτT) ht'T
       have hτ₂K : t'⁻¹ * τ * t' ∈ Subgroup.normalizer (K : Set G) := by
-        rw [← A38.map_conj_eq_iff]
+        rw [← LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff]
         have e1 : K.map (MulAut.conj (t'⁻¹ * τ * t')).toMonoidHom =
             ((K.map (MulAut.conj t').toMonoidHom).map (MulAut.conj τ).toMonoidHom).map
               (MulAut.conj t'⁻¹).toMonoidHom := by
           rw [Subgroup.map_map, Subgroup.map_map, hconjmul, hconjmul, mul_assoc]
         rw [e1, ← hK', hτK'eq, hK', Subgroup.map_map, hconjmul, inv_mul_cancel]
-        exact A38.map_conj_eq_iff.mpr (Subgroup.one_mem _)
+        exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (Subgroup.one_mem _)
       obtain ⟨y₂, hy₂K, hy₂eq⟩ := hin (t'⁻¹ * τ * t') ⟨hτ₂T, hτ₂K⟩
       have hinA' : ∃ k ∈ A', ∀ a ∈ A', τb * a * τb⁻¹ = k * a * k⁻¹ := by
         have hy'K' : t' * y₂ * t'⁻¹ ∈ K' := ⟨y₂, hy₂K, by simp [MulAut.conj_apply]⟩
@@ -313,7 +301,7 @@ theorem leafYO2_holds (h37 : A37ForSQTKCat) (h38 : A38ForSQTKCat) :
         exact H.mul_mem (H.mul_mem (H.mul_mem (H.mul_mem hτH hyH) (H.inv_mem hτH)) (H.inv_mem hyH))
           (H.inv_mem hρH)
       have h2 : ((⟨τ, hτH₀⟩ * ⟨y, hyH₀⟩ * ⟨τ, hτH₀⟩⁻¹ * ⟨y, hyH₀⟩⁻¹ * ρ⁻¹ : ↥H₀) : G) ∈
-          pCoreOf 2 H := inf_pCoreOf_le hHH₀ ⟨hmemH, h1⟩
+          pCoreOf 2 H := C24Pf.inf_pCoreOf_le hHH₀ ⟨hmemH, h1⟩
       have e : ⁅τ, y⁆ = ((⟨τ, hτH₀⟩ * ⟨y, hyH₀⟩ * ⟨τ, hτH₀⟩⁻¹ * ⟨y, hyH₀⟩⁻¹ * ρ⁻¹ : ↥H₀) : G) *
           (ρ : G) := by
         show τ * y * τ⁻¹ * y⁻¹ = τ * y * τ⁻¹ * y⁻¹ * (ρ : G)⁻¹ * ρ
@@ -325,12 +313,12 @@ theorem leafYO2_holds (h37 : A37ForSQTKCat) (h38 : A38ForSQTKCat) :
       rcases hTsw s hs with h | h
       · exact Or.inl h
       · right
-        rw [← A38.map_conj_eq_iff]
+        rw [← LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff]
         have e1 : K.map (MulAut.conj (t'⁻¹ * s)).toMonoidHom =
             (K.map (MulAut.conj s).toMonoidHom).map (MulAut.conj t'⁻¹).toMonoidHom := by
           rw [Subgroup.map_map, hconjmul]
         rw [e1, h, hK', Subgroup.map_map, hconjmul, inv_mul_cancel]
-        exact A38.map_conj_eq_iff.mpr (Subgroup.one_mem _)
+        exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (Subgroup.one_mem _)
     have hle : Nat.card ↥(T ⊓ Subgroup.normalizer (K : Set G)) ≤ Nat.card ↥(pCoreOf 2 H) :=
       Subgroup.card_le_of_le fun τ hτ => hall τ hτ
     have hpos : 0 < Nat.card ↥(pCoreOf 2 H) := Nat.card_pos

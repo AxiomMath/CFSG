@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec6L33c
 public import CFSG.Quasithin.Vol2.Ch12Sec6Fin126g
 public import CFSG.Quasithin.Vol2.Ch12Sec6L33t
+import CFSG.Shared.Quasithin.Background.A3ComponentsQuotient_2
 
 public section
 
@@ -171,7 +172,7 @@ theorem comm_le_of_claim_a (h918 : HypF918 T V L V₁ Vp H K) (h2 : Case2 T L H 
   have hKH : K ≤ H := le_of_mem_cComp hKc
   have hK₂H : conjSub t⁻¹ K ≤ H := le_of_mem_cComp hK₂c
   have hne : K ≠ conjSub t⁻¹ K := fun he => htK (by
-    have h1 : t⁻¹ ∈ Subgroup.normalizer (K : Set G) := mem_normalizer_of_conjSub_eq he.symm
+    have h1 : t⁻¹ ∈ Subgroup.normalizer (K : Set G) := mem_normalizer_of_conjSub_eq152 he.symm
     simpa using Subgroup.inv_mem _ h1)
   obtain ⟨-, ⟨e₁⟩, -⟩ := h2
   have hA5 : IsSimpleGroup ↥(alternatingGroup (Fin 5)) :=

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.MS93.S45Crit
 import CFSG.Quasithin.MS93.S4A42Coc
 public import CFSG.Quasithin.MS93.S45Path
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -217,9 +219,9 @@ theorem commutator_zm_qv_eq_usup (hp : IsNBPath _ p N) {x : ℕ} (hxN : x + 12 �
     rw [g6] at hZ6
     refine (c.critR_eq_smul hM6 hZ6 hg).trans ?_
     rw [hgx, critR, Subgroup.commutator_comm]
-    refine Subgroup.commutator_mono le_rfl (zm_le_qv_of_dist_lt _ ((isMVtx_smul _ g _).mpr hx) ?_)
+    refine Subgroup.commutator_mono le_rfl (zm_le_qv_of_dist_lt _ ((PU.isMVtx_smul _ g _).mpr hx) ?_)
     have hg6 : g • p (x + 6) = p (x + 6) := (mem_stab _).mp hg
-    rw [← hg6, dist_smul, hp.dist_eq' (show x ≤ x + 6 by omega) (by omega), c.b8]
+    rw [← hg6, PU.dist_smul, hp.dist_eq' (show x ≤ x + 6 by omega) (by omega), c.b8]
     omega
   have hcard1 : Nat.card ↥R₁ = Fintype.card F := by
     have := c.card_critR (x := x + 4) hp (by omega) hc4
@@ -277,7 +279,7 @@ theorem commutator_zm_qv_eq_usup (hp : IsNBPath _ p N) {x : ℕ} (hxN : x + 12 �
     exact Subgroup.eq_bot_of_card_eq _ hc
   have hab : R₂ ≤ Subgroup.centralizer (R₁ : Set (puAmalgam h.le).Universal) := by
     have hUab := (isElemAbelian_zm _ h20 h.critDist_pos hM4).1
-    rw [isMulCommutative_subgroup_iff] at hUab
+    rw [wsup_isMulCommutative_iff] at hUab
     intro y hy
     rw [Subgroup.mem_centralizer_iff]
     intro z hz

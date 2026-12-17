@@ -43,29 +43,6 @@ theorem odd_card_center_of_centerPPrime_two {K : Type} [Group K] [Finite K]
   rw [hg1, orderOf_one] at hg
   omega
 
-private theorem finite_spinGroup_two {σ : Type} [Fintype σ] [DecidableEq σ] {K : Type} [Field K]
-    [Finite K] (Q : QuadraticForm K (σ → K)) {x : spinGroup Q}
-    (hker : ((spinMatrix Q).ker : Set (spinGroup Q)) = {1, x}) : Finite (spinGroup Q) := by
-  rw [MonoidHom.finite_iff_finite_ker_range (spinMatrix Q)]
-  refine ⟨?_, inferInstance⟩
-  have hfin : ((spinMatrix Q).ker : Set (spinGroup Q)).Finite :=
-    hker ▸ (Set.finite_singleton x).insert 1
-  exact hfin.to_subtype
-
-private theorem finite_adjointGroup_two
-    (τ : CFSG.Blueprint.Chevalley.Tag) (K : Type*)
-    [Field K] [Finite K] : Finite (CFSG.Blueprint.Chevalley.adjointGroup τ K) := by
-  have : Finite (Module.End K (CFSG.Blueprint.Chevalley.RootModule τ K)) :=
-    Module.finite_of_finite K
-  infer_instance
-
-private theorem finite_minGroup_two
-    {τ : CFSG.Blueprint.Chevalley.Tag}
-    {D : CFSG.LieType.Steinberg.Minuscule.MinData τ} (hV : D.Valid) (K : Type*) [Field K]
-    [Finite K] : Finite ↥(hV.minGroup K) := by
-  have : Finite (Module.End K (Fin D.d →₀ K)) := Module.finite_of_finite K
-  infer_instance
-
 theorem finite_ggU
     {t : CFSG.Open.StatedLieTag}
     (ht : t = .PSL ∨ t = .PSU ∨ t = .PSp ∨ t = .POmegaPlus ∨ t = .POmegaMinus ∨ t = .F4 ∨ t = .E6 ∨
@@ -92,12 +69,12 @@ theorem finite_ggU
       simp only [ggU, lieUniversal, hn, ↓reduceDIte]
     rw [hK]
     have : NeZero n := ⟨by omega⟩
-    exact finite_spinGroup_two _
+    exact ClassicalInvolution.ModelFacts.finite_spinGroup_of_ker _
       (coe_ker_spinMatrix_quadPlus (n := n) (K := GaloisField 2 f))
-  · exact finite_spinGroup_two _
+  · exact ClassicalInvolution.ModelFacts.finite_spinGroup_of_ker _
       (coe_ker_spinMatrix_quadMinus (minusCoeffs_irr 2 f))
   · change Finite (CFSG.Blueprint.Chevalley.adjointGroup .F4 (GaloisField 2 f))
-    exact finite_adjointGroup_two _ _
+    exact LieType.Chevalley.generated_group_finite _ _
   · change Finite (CFSG.LieType.Steinberg.Exceptional.e6UniversalGroup 2 f)
     exact finite_minGroup_two (D := CFSG.LieType.Steinberg.Minuscule.e6Data)
       CFSG.LieType.Steinberg.Minuscule.e6Data_valid _
@@ -105,7 +82,7 @@ theorem finite_ggU
     exact finite_minGroup_two (D := CFSG.LieType.Steinberg.Minuscule.e7Data)
       CFSG.LieType.Steinberg.Minuscule.e7Data_valid _
   · change Finite (CFSG.Blueprint.Chevalley.adjointGroup .E8 (GaloisField 2 f))
-    exact finite_adjointGroup_two _ _
+    exact LieType.Chevalley.generated_group_finite _ _
   · change Finite (CFSG.LieType.Steinberg.Exceptional.twistedE6Group 2 f)
     have hfin : Finite ↥(CFSG.LieType.Steinberg.Minuscule.e6Data_valid.minGroup
         (GaloisField 2 (2 * f))) :=

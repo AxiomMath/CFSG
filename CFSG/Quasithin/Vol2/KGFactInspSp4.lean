@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.KGFactInspOdd
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ListedOddRankProj
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdNineLin
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ListedOddRankProj
 
 public section
 
@@ -20,82 +21,6 @@ open scoped MatrixGroups
 section Torus
 
 variable {K : Type} [Field K]
-
-theorem torusDiag_mem_sp {m : ℕ} {d : Fin m ⊕ Fin m → Kˣ}
-    (hd : ∀ i, (d (Sum.inl i) : K) * d (Sum.inr i) = 1) : torusDiag d ∈ StatedSp m K := by
-  refine Subgroup.subset_closure ?_
-  show (torusDiag d : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K)ᵀ * fromBlocks 0 1 (-1) 0 *
-      (torusDiag d : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) = fromBlocks 0 1 (-1) 0
-  rw [coe_torusDiag, diagonal_transpose]
-  ext u v
-  rw [mul_diagonal, diagonal_mul]
-  rcases u with i | i <;> rcases v with j | j
-  · simp
-  · simp only [fromBlocks_apply₁₂, Matrix.one_apply]
-    split_ifs with hij
-    · subst hij
-      rw [mul_one]
-      exact hd i
-    · simp
-  · rw [fromBlocks_apply₂₁]
-    by_cases hij : i = j
-    · subst hij
-      have e1 : (-1 : Matrix (Fin m) (Fin m) K) i i = -1 := by simp
-      rw [e1]
-      linear_combination -(hd i)
-    · have e1 : (-1 : Matrix (Fin m) (Fin m) K) i j = 0 := by simp [one_apply_ne hij]
-      rw [e1]
-      simp
-  · simp
-
-theorem two_le_pRank_psp4 [Finite K] {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
-    (hdvd : p ∣ Nat.card K - 1) :
-    2 ≤ CFSG.Open.pRank p (⊤ : Subgroup (StatedProj (StatedSp 2 K))) := by
-  obtain ⟨ζ, hζ⟩ :=
-    exists_prime_orderOf_dvd_card' (G := Kˣ) p (by rw [Nat.card_units]; exact hdvd)
-  have hζ1 : ζ ≠ 1 := by
-    rintro rfl
-    rw [orderOf_one] at hζ
-    exact hp.out.one_lt.ne hζ
-  have hpow (j : Fin 2) : torusDiag (torusVec ζ (Sum.inl j) (Sum.inr j)) ^ p = 1 := by
-    rw [← map_pow, torusVec_pow, ← hζ, pow_orderOf_eq_one, torusVec_one, map_one]
-  have hmem (j : Fin 2) : torusDiag (torusVec ζ (Sum.inl j) (Sum.inr j)) ∈ StatedSp 2 K := by
-    refine torusDiag_mem_sp fun i => ?_
-    by_cases hij : i = j
-    · subst hij
-      rw [torusVec_apply_left ζ Sum.inl_ne_inr, torusVec_apply_right ζ Sum.inl_ne_inr]
-      simp
-    · rw [torusVec_apply_of_ne ζ (by simpa using hij) Sum.inl_ne_inr,
-        torusVec_apply_of_ne ζ Sum.inr_ne_inl (by simpa using hij)]
-      simp
-  have hent {d d' : Fin 2 ⊕ Fin 2 → Kˣ} (h : torusDiag d = torusDiag d') (i : Fin 2 ⊕ Fin 2) :
-      d i = d' i :=
-    congrFun (torusDiag_injective h) i
-  refine CFSG.QuasithinUnique.Lin2.OddRank.two_le_pRank_statedProj (H := StatedSp 2 K)
-    (hmem 0) (hmem 1) (hpow 0) (hpow 1) ((Commute.all _ _).map torusDiag) ?_ ?_
-  · rintro ⟨c, hc⟩
-    rw [scalar_eq_torusDiag] at hc
-    have e0 := hent hc (Sum.inl 0)
-    have e1 := hent hc (Sum.inl 1)
-    rw [torusVec_apply_left ζ Sum.inl_ne_inr] at e0
-    rw [torusVec_apply_of_ne ζ (by decide) Sum.inl_ne_inr] at e1
-    exact hζ1 (e0.symm.trans e1)
-  · rintro k c ⟨c', rfl⟩ h
-    rw [← map_pow, torusVec_pow, scalar_eq_torusDiag, ← map_mul] at h
-    have e1 := hent h (Sum.inl 1)
-    have e2 := hent h (Sum.inr 1)
-    simp only [Pi.mul_apply] at e1 e2
-    rw [torusVec_apply_of_ne _ (by decide) Sum.inl_ne_inr, torusVec_apply_left _ Sum.inl_ne_inr,
-      one_mul] at e1
-    rw [torusVec_apply_of_ne _ Sum.inr_ne_inl (by decide), torusVec_apply_right _ Sum.inl_ne_inr,
-      one_mul] at e2
-    have hinv : ζ = ζ⁻¹ := e1.symm.trans e2
-    have h2 : ζ ^ 2 = 1 := by
-      rw [sq]
-      nth_rewrite 2 [hinv]
-      exact mul_inv_cancel ζ
-    have hp2' : p ∣ 2 := hζ ▸ orderOf_dvd_of_pow_eq_one h2
-    exact hp2 ((Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_two).mp hp2')
 
 end Torus
 
@@ -190,7 +115,7 @@ theorem of_psp4 (h : Cfg4316 S R K n x) (hRS : R ≤ S) {f : ℕ}
       omega
     obtain ⟨F', _, _, hF', χ, hχ, -⟩ := h.chi
     have hSL : 2 ^ n - 1 ∣ Nat.card SL(2, F') := by
-      rw [CFSG.Quasithin.H13.KGInspOdd.card_sl2, Nat.card_eq_fintype_card, hF']
+      rw [card_specialLinear_two, Nat.card_eq_fintype_card, hF']
       refine Dvd.dvd.mul_left ?_ _
       simpa using Nat.sub_dvd_pow_sub_pow (2 ^ n) 1 2
     have hKS : Nat.card ↥K ∣ Nat.card ↥S := Subgroup.card_dvd_of_le h.le

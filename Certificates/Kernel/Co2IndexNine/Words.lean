@@ -29,14 +29,14 @@ theorem cP_rep : RepT 22 co2PackedVecs cArrs cP := by
 
 theorem word_rep {w : List ℤ} (hw : lettersOK 2 w = true) :
     Rep 22 co2PackedVecs (wordArr cArrs w) (wM w) (wordP mmK I22 cP w).2 :=
-  rep_wordArr good V_size mmK_eq I22_eq cP_rep hw
+  rep_wordArr good CertificateChecks.KernelSpor.Co2Faith.size_ok mmK_eq I22_eq cP_rep hw
 
 theorem eqA_words {w₁ w₂ : List ℤ} (h₁ : lettersOK 2 w₁ = true) (h₂ : lettersOK 2 w₂ = true) :
     eqA 2300 (wordArr cArrs w₁) (wordArr cArrs w₂) =
       Nat.beq (wM w₁ % 2 ^ (22 * 22)) (wM w₂ % 2 ^ (22 * 22)) := by
   have r₁ := word_rep h₁
   have r₂ := word_rep h₂
-  rw [r₁.1, r₂.1, ← V_size]
+  rw [r₁.1, r₂.1, ← CertificateChecks.KernelSpor.Co2Faith.size_ok]
   exact eqA_permOfMat_mod spans r₁.2.1 r₂.2.1
 
 theorem eqA_word_id {w : List ℤ} (h : lettersOK 2 w = true) :
@@ -45,7 +45,7 @@ theorem eqA_word_id {w : List ℤ} (h : lettersOK 2 w = true) :
   have r := word_rep h
   have ri := rep_idA good
   rw [← I22_eq] at ri
-  rw [r.1, ← V_size, ri.1]
+  rw [r.1, ← CertificateChecks.KernelSpor.Co2Faith.size_ok, ri.1]
   exact eqA_permOfMat_mod spans r.2.1 ri.2.1
 
 theorem letters : lettersOK 2 nineXSig = true ∧ lettersOK 2 nineYSig = true ∧

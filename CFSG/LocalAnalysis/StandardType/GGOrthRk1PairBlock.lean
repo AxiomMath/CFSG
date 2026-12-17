@@ -27,18 +27,6 @@ private theorem q2cO4b_fin3_cover :
     ∀ c a b l : Fin 3, a ≠ c → b ≠ c → a ≠ b → l ≠ c → l = a ∨ l = b := by
   decide
 
-omit [Finite K] [CharP K 2] [FiniteDimensional K V] in
-private theorem q2cO4b_orthDerived_le_orthogonalGroup (Q : QuadraticForm K V) :
-    orthDerived Q ≤ TauCeti.QuadraticMap.orthogonalGroup Q := by
-  rw [orthDerived, Subgroup.commutator_le]
-  intro g₁ h₁ g₂ h₂
-  rw [commutatorElement_def]
-  exact (TauCeti.QuadraticMap.orthogonalGroup Q).mul_mem
-    ((TauCeti.QuadraticMap.orthogonalGroup Q).mul_mem
-      ((TauCeti.QuadraticMap.orthogonalGroup Q).mul_mem h₁ h₂)
-      ((TauCeti.QuadraticMap.orthogonalGroup Q).inv_mem h₁))
-    ((TauCeti.QuadraticMap.orthogonalGroup Q).inv_mem h₂)
-
 private theorem q2cO4b_block_eq_rankOne {Q : QuadraticForm K V} {p : ℕ} [Fact p.Prime]
     (hp2 : p ≠ 2) {A : Subgroup (V ≃ₗ[K] V)} (hAΩ : A ≤ orthDerived Q) {r : ℕ}
     (Δ : TBJOmData Q p A r) (_hr : 3 ≤ r)
@@ -74,7 +62,7 @@ private theorem q2cO4b_block_eq_rankOne {Q : QuadraticForm K V} {p : ℕ} [Fact 
       rwa [Δ.τ_range] at hmem_range
     have hS : ∀ x : V, Q (Δ.τ g₀ x) = Q x :=
       TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp
-        (q2cO4b_orthDerived_le_orthogonalGroup Q (hAΩ hSA))
+        (OmMv.orthDerived_le_O Q (hAΩ hSA))
     let a' : Fin 3 → K' := fun l => ζ ^ (toAdd (g₀ (idx l))).val
     let a'' : Fin 3 → K' := fun l => ζ ^ (toAdd (g₀⁻¹ (idx l))).val
     have ha'b : a' a = a' b := by
@@ -186,7 +174,7 @@ theorem TBJOmData.exists_pair_blocks {Q : QuadraticForm K V} {p : ℕ} [Fact p.P
     let a' : Fin 3 → K' := fun l => ζ ^ (toAdd (u⁻¹ (idx l))).val
     have hS : ∀ x : V, Q (Δ.τ u x) = Q x :=
       TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp
-        (q2cO4b_orthDerived_le_orthogonalGroup Q
+        (OmMv.orthDerived_le_O Q
           (hAΩ (by
             have huA : Δ.τ u ∈ Δ.τ.range := ⟨u, rfl⟩
             simpa only [Δ.τ_range] using huA)))

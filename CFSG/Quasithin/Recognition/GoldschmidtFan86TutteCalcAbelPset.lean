@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86TutteCalcAbelSq
+import CFSG.Mathlib.Data.Finset.SDiff
 
 public section
 
@@ -23,15 +24,6 @@ theorem pset_empty (r l : H) : pset r l ∅ = 1 := by
 
 theorem pset_singleton (r l : H) (a : ℕ) : pset r l {a} = tx r l a := by
   simp [pset]
-
-theorem symmDiff_singleton_of_notMem {a : ℕ} {U : Finset ℕ} (ha : a ∉ U) :
-    symmDiff {a} U = insert a U := by
-  ext x
-  simp only [Finset.mem_symmDiff, Finset.mem_singleton, Finset.mem_insert]
-  by_cases hx : x = a
-  · subst hx
-    simp [ha]
-  · simp [hx]
 
 theorem symmDiff_singleton_of_mem {a : ℕ} {T : Finset ℕ} (ha : a ∈ T) :
     symmDiff {a} T = T.erase a := by

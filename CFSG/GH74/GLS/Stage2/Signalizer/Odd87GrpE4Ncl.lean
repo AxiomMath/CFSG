@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpFinal
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GrpSwap
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -47,7 +50,7 @@ theorem ncl_eq_sup_of_normal {p : ℕ} (hp : p.Prime) {X J : Subgroup A}
   have hKn : K.Normal := Subgroup.normalClosure_normal
   have := hJn
   set C : Subgroup A := centralizer (J : Set A) with hC
-  have hCn : C.Normal := normal_centralizer_of_normal J
+  have hCn : C.Normal := HardMathSupport.Solomon.UniquenessMaximal.Sec7L710.centralizer_normal_of_normal J
   have hXK : X ≤ K := Subgroup.le_normalClosure
   have hKle : K ≤ J ⊔ C ⊔ X :=
     Subgroup.normalClosure_le_normal (N := J ⊔ C ⊔ X) (le_sup_right : X ≤ J ⊔ C ⊔ X)
@@ -58,7 +61,7 @@ theorem ncl_eq_sup_of_normal {p : ℕ} (hp : p.Prime) {X J : Subgroup A}
     obtain ⟨m, hm, x, hx, rfl⟩ := hk'
     have hcomm : ∀ j ∈ J, ∀ c' ∈ C, j * c' = c' * j := fun j hj c' hc' =>
       Subgroup.mem_centralizer_iff.mp hc' j hj
-    obtain ⟨j, hj, c', hc', rfl⟩ := exists_mul_of_mem_sup hcomm hm
+    obtain ⟨j, hj, c', hc', rfl⟩ := mem_sup_of_comm hcomm hm
     refine ⟨j, hj, c', ⟨?_, hc'⟩, x, hx, rfl⟩
     have : c' = j⁻¹ * (j * c' * x) * x⁻¹ := by group
     rw [this]

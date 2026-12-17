@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.SeitzReduction.LinearPilotHsyl
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR7
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotSetup
 public import CFSG.LocalAnalysis.EvenSmallLie.Children
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 

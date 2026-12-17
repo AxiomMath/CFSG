@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSpNonsplitFrameTorus
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySpModel
 public import CFSG.ClassicalGroups.Symplectic.StandardForm
 public import CFSG.ClassicalGroups.Alternating.PointRadicalFixedCard
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -41,7 +42,7 @@ theorem ggKGTwoOn_spNonsplit :
   obtain ⟨htag, hpn⟩ := hs
   dsimp only at htag hpn
   have hn : 1 ≤ n := hlab.1
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpn
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpn
   rcases htag with rfl | rfl <;>
   · have hl2 : 2 ≤ l := hlab.2.1
     dsimp only [LargeEvenRawDatum] at hQ ⊢

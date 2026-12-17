@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Stage4.T6SylD
 public import CFSG.GH74.GLS.Stage4.T6SylE
 public import CFSG.GH74.GLS.Stage4.T6SylF
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -42,7 +45,7 @@ theorem Pst_max_U (h : T6Ctx N u p) (hR : T6RFacts N p) {m n : ℕ} (hm : N.q₁
     exact (h.prime.odd_of_ne_two h.p_ne_two).pow
   have hQ'U : ∀ g ∈ t2U N.z u, ∀ k ∈ Q ⊔ (R₂ N p ⊔ N.X₁ ⊔ P₀),
       g * k * g⁻¹ ∈ Q ⊔ (R₂ N p ⊔ N.X₁ ⊔ P₀) := fun g hg =>
-    t6_norm_sup (hQU g hg) (Pst_normU h hP₀F hg)
+    keyRR_fwd (hQU g hg) (Pst_normU h hP₀F hg)
   have hPU : ∀ g ∈ t2U N.z u, ∀ k ∈ R₂ N p ⊔ N.X₁ ⊔ P₀, g * k * g⁻¹ ∈ R₂ N p ⊔ N.X₁ ⊔ P₀ :=
     fun g hg => Pst_normU h hP₀F hg
   have hle : R₂ N p ⊔ N.X₁ ⊔ P₀ ≤ Q ⊔ (R₂ N p ⊔ N.X₁ ⊔ P₀) := le_sup_right
@@ -260,7 +263,7 @@ theorem card_twoPart_ge' (h : T6Ctx N u p) :
   have h1 := card_twoPart_ge N.H h.sec5.loc.H_comm
   have hq₁ := h.sec5.loc.q₁_ge
   have hq₂ := h.sec5.loc.q₂_ge
-  rw [H_card h, Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply] at h1
+  rw [H_card h, Nat.factorization_mul (by omega) (by omega), add_apply] at h1
   exact h1
 
 theorem twoPart_le_cent (h : T6Ctx N u p) {v : G} (hv : v = N.z ∨ v = u ∨ v = N.z * u) :
@@ -422,16 +425,6 @@ theorem odd_normalizer_cent_T (h : T6Ctx N u p) (hR : T6RFacts N p) (hΩ : T6Ome
   intro t ht
   calc x * t = (x * t * x⁻¹) * x := by group
     _ = t * x := by rw [hcent t ht]
-
-theorem card_pSub_le_vp {p : ℕ} (hp : p.Prime) {K E : Subgroup G} (hEK : E ≤ K) (hE : IsPGroup p ↥E) :
-    Nat.card ↥E ≤ p ^ (Nat.card ↥K).factorization p := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨S, hS⟩ := (hE.of_equiv (Subgroup.subgroupOfEquivOfLe hEK).symm).exists_le_sylow
-  have h1 := Subgroup.card_le_of_le hS
-  rw [Sylow.card_eq_multiplicity S] at h1
-  have h2 : Nat.card ↥(E.subgroupOf K) = Nat.card ↥E :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEK).toEquiv
-  omega
 
 theorem Pst_sylow (h : T6Ctx N u p) (hR : T6RFacts N p) (hΩ : T6Omega1 N u) {m n : ℕ}
     (hm : N.q₁ = p ^ m) (hn : N.q₂ = p ^ n) {P₀ : Subgroup G} (hP₀F : P₀ ≤ N.F)

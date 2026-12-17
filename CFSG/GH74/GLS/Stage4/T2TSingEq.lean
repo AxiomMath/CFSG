@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Stage4.T2TSingRed
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -94,7 +95,7 @@ theorem t5_mem_sup {G : Type} [Group G] {H H₁ H₂ : Subgroup G}
     rw [h1]
     exact Subgroup.pow_mem L hg2 (k + 1)
   have hcomm12 : ∀ a ∈ H₁, ∀ b ∈ H₂, a * b = b * a := fun a ha b hb => hc a (h₁ ha) b (h₂ hb)
-  obtain ⟨a, ha, b, hb, hgab⟩ := (mem_sup_iff_of_comm hcomm12 g).1 hgL
+  obtain ⟨a, ha, b, hb, hgab⟩ := (mem_sup_iff_of_comm' hcomm12 g).1 hgL
   exact ⟨a, ha, b, hb, hgab⟩
 
 theorem t5_split {G : Type} [Group G] {H : Subgroup G}

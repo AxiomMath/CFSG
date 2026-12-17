@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGD4OddCentFieldBridge
 public import CFSG.LocalAnalysis.StandardType.GGD4OddCentFieldModelC
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,25 +12,6 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open CFSG.HardMathSupport.Dickson.Bal207.D4Graph (isoAdj)
 
 section FixedTransport
-
-theorem gdf_fixed_congr {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (f : MulAut X) :
-    ggAutFixedSubgroup (MulAut.congr e f) = (ggAutFixedSubgroup f).map e.toMonoidHom := by
-  ext y
-  rw [Subgroup.mem_map]
-  constructor
-  · intro hy
-    rw [mem_ggAutFixedSubgroup] at hy
-    refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-    rw [mem_ggAutFixedSubgroup]
-    have h := congrArg e.symm hy
-    simpa [MulAut.congr_apply] using h
-  · rintro ⟨x, hx, rfl⟩
-    rw [mem_ggAutFixedSubgroup] at hx ⊢
-    simp [MulAut.congr_apply, hx]
-
-theorem gdf_orderOf_congr {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) (f : MulAut X) :
-    orderOf (MulAut.congr e f) = orderOf f :=
-  MulEquiv.orderOf_eq (MulAut.congr e) f
 
 end FixedTransport
 

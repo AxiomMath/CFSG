@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.ARS.Sec8HypQuot
 public import CFSG.Timmesfeld.ARS.Sec8HypLine
 public import CFSG.Timmesfeld.ARS.Sec8LeviAction
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -43,7 +44,7 @@ theorem exists_conjSub_eq_of_mem_comp {X : Subgroup G} (hX : X ∈ comp R A A₀
 
 theorem commutator_mem_comp {X Y : Subgroup G} (hX : X ∈ comp R A A₀ E₀)
     (hY : Y ∈ comp R A A₀ E₀) (hs : Special R X Y) : ⁅X, Y⁆ ∈ comp R A A₀ E₀ :=
-  mem_comp_of_le h hA hAne hA₀ hE₀ hs.1 (QD.commutator_le_of_le (le_gen hX) (le_gen hY))
+  mem_comp_of_le h hA hAne hA₀ hE₀ hs.1 (commutator_le_of_le1424 (le_gen hX) (le_gen hY))
 
 end Comp
 

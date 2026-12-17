@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4Conn26X
 public import CFSG.ClassicalInvolution.Q3.TL4Conn278Main
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -53,7 +54,7 @@ theorem map_mk_ne_of_isUniqueInvolution {L M : Subgroup G} (hLX : L ≤ X)
       _ = z * (z * y) * y := by rw [hzy]
       _ = (z * z) * (y * y) := by group
       _ = 1 := by rw [hz.sq, hy.sq]; group
-  have h3 := eq_one_of_isPGroup_of_mem_odd hN hmem (isPGroup_zpowers_of_sq hsq)
+  have h3 := eq_one_of_isPGroup_of_mem_odd hN hmem (isPGroup_zpowers_of_mul_self hsq)
   apply hne
   have h4 : z * y = 1 := congrArg Subtype.val h3
   calc z = z * (y * y) := by rw [hy.sq, mul_one]
@@ -70,7 +71,7 @@ theorem map_mk_mem_omegaNbr_of_le (h : TypeRFam r Ω) {K J : Subgroup G} (hKX : 
   have hN : Odd (Nat.card (classicalInvolutionOddCore ↥X)) :=
     CFSG.ComponentClassification.OddCore.odd_card _
   obtain ⟨hJΩ, -, T, hT, hTJ, hTN⟩ := hJ
-  have hTsyl : IsSylow2In T J := Q3CL.T3.isSylow2In_of_mem_RSet_of_le h.hyp hJΩ hT hTJ
+  have hTsyl : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le h.hyp hJΩ hT hTJ
   have hT' : IsSylow2In (T.subgroupOf X) (J.subgroupOf X) := hTsyl.subgroupOf hJX
   have hJmem : (J.subgroupOf X).map (QuotientGroup.mk' (classicalInvolutionOddCore ↥X)) ∈
       oddQuotientFamily (restrictFamily Ω X) := ⟨_, ⟨J, hJΩ, hJX, rfl⟩, rfl⟩

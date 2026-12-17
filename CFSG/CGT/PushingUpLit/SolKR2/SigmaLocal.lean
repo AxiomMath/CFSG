@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.SolKR2.Setting
 import CFSG.CGT.T75N.BenderCenter
 import CFSG.CGT.T75N.UnitaryTwoGen
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -77,7 +78,7 @@ theorem weaklyClosed (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
   have hmem := H.mem_of_comm (g := g) (fun h hh => comm_of_le H hCen hU hS hgM hh)
     (fun h hh a ha c hc => comm_of_le H hCen hU hS h1M hh a ha c (by
       rw [conjSubgroup_one]; exact hc))
-  exact conjSubgroup_eq_self_iff.mpr (H.normal hmem)
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (H.normal hmem)
 
 theorem stronglyClosed (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
     (hS : SigmaCommIn M (omegaOneSub U)) {b g : G} (hb : b ∈ U)
@@ -189,7 +190,7 @@ theorem comm_mem_of_invol (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationI
   have hA₀ne : conjSubgroup h (omegaOneSub U) ≠ ⊥ := by
     intro hbot
     apply H.omega_ne_bot
-    have := card_conjSubgroup h (omegaOneSub U)
+    have := Stroth80.natCard_conjSubgroup h (omegaOneSub U)
     rw [hbot, Subgroup.card_bot] at this
     exact Subgroup.eq_bot_of_card_eq _ this.symm
   have hsetup : Setup210 A (conjSubgroup t A) :=
@@ -210,7 +211,7 @@ theorem comm_mem_of_invol (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationI
           rw [omegaOneSub_conj hAc, hA₀]
           intro hb
           apply hA₀ne
-          have := card_conjSubgroup t (conjSubgroup h (omegaOneSub U))
+          have := Stroth80.natCard_conjSubgroup t (conjSubgroup h (omegaOneSub U))
           rw [hb, Subgroup.card_bot] at this
           exact Subgroup.eq_bot_of_card_eq _ this.symm
         rw [← mem_normalizer_omega_iff (Tim78.comm_conj hAc t) (isTI_conjSubgroup hATI t) hL1]
@@ -349,7 +350,7 @@ theorem le_Q_of_le (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
   have hPQ : P ≤ inSubgroup (pCore 2) M := inf_le_left
   have hP2 : IsPGroup 2 P := hQ2.to_le hPQ
   have hMP : M ≤ Subgroup.normalizer (P : Set G) := fun m hm =>
-    mem_normalizer_inf (hMQ hm) (mem_normalizer_centralizer (H.normal hm))
+    ABGLocalTools.mem_normalizer_inf (hMQ hm) (mem_normalizer_centralizer (H.normal hm))
   have hPV : ∀ p ∈ P, ∀ v ∈ omegaOneSub U, p * v = v * p := fun p hp v hv =>
     (Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hp).2 v
       (omegaOneSub_le U hv)).symm
@@ -380,7 +381,7 @@ theorem le_Q_of_le (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
       have hA₀ne : conjSubgroup h (omegaOneSub U) ≠ ⊥ := by
         intro hb
         apply H.omega_ne_bot
-        have := card_conjSubgroup h (omegaOneSub U)
+        have := Stroth80.natCard_conjSubgroup h (omegaOneSub U)
         rw [hb, Subgroup.card_bot] at this
         exact Subgroup.eq_bot_of_card_eq _ this.symm
       apply hA₀ne
@@ -540,7 +541,7 @@ theorem le_Q_of_le (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput)
     have hyC : (z : G) ^ 2 ^ a ∈ M ⊓ Subgroup.centralizer (P : Set G) :=
       ⟨hyK.1, Subgroup.mem_centralizer_iff.mpr fun p hp => (hodd _ hyK ha p hp).symm⟩
     rw [hα] at hyC
-    exact eq_one_of_odd_of_isPGroup hP2 hyC.1 ha
+    exact Quasithin.F53Push.eq_one_of_odd_of_mem hP2 hyC.1 ha
   have hLQ : L ≤ inSubgroup (pCore 2) M := le_inSubgroup_pCore hLM hML hL2
   intro z hz
   refine hLQ (Subgroup.mem_iSup_of_mem ⟨1, M.one_mem⟩ ?_)
@@ -561,7 +562,7 @@ theorem weaklyClosed_omega (hCen : BenderCenterInput) (hU : UnitaryTwoGeneration
     (fun k hk => hS _ hQM hQ2 k g (le_Q_of_le H hCen hU hS hk) hgQ)
     (fun k hk a ha c hc => hS _ hQM hQ2 k 1 (le_Q_of_le H hCen hU hS hk) hVQ a ha c
       (by rw [conjSubgroup_one]; exact hc))
-  exact conjSubgroup_eq_self_iff.mpr (H.le_normalizer_omega hmem)
+  exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (H.le_normalizer_omega hmem)
 
 theorem false_of_sigmaCommIn (hGold : GoldschmidtInput) (hCen : BenderCenterInput)
     (hU : UnitaryTwoGenerationInput) (o2 : pCore 2 G = ⊥)
@@ -587,14 +588,14 @@ theorem orderOf_mul_uniform {V : Subgroup G} (hVe : ∀ v ∈ V, v * v = 1) (hro
   have hinf : ∀ g h : G, conjSubgroup g V ≠ conjSubgroup h V →
       conjSubgroup g V ⊓ conjSubgroup h V = ⊥ := fun g h hne => by
     by_contra h'
-    exact hne (conjSubgroup_eq_of_inf_ne_bot hTI h')
+    exact hne (Tim77.conjSubgroup_eq_of_inf_ne_bot hTI h')
   have hnorm : ∀ g h : G, ∀ x ∈ conjSubgroup g V, x ≠ 1 →
       conjSubgroup x (conjSubgroup h V) = conjSubgroup h V →
       ∀ a ∈ conjSubgroup g V, ∀ b ∈ conjSubgroup h V, a * b = b * a := by
     intro g h x hx hx1 heq
     refine commute_of_isRootTypeTI hroot fun hbot => ?_
     have : x ∈ conjSubgroup g V ⊓ Subgroup.normalizer (conjSubgroup h V : Set G) :=
-      ⟨hx, conjSubgroup_eq_self_iff.mp heq⟩
+      ⟨hx, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp heq⟩
     rw [hbot, Subgroup.mem_bot] at this
     exact hx1 this
   have hcomm_of : ∀ g h : G, ∀ x ∈ conjSubgroup g V, x ≠ 1 → ∀ y ∈ conjSubgroup h V, y ≠ 1 →
@@ -602,7 +603,7 @@ theorem orderOf_mul_uniform {V : Subgroup G} (hVe : ∀ v ∈ V, v * v = 1) (hro
     intro g h x hx hx1 y hy hy1 hxy
     refine hnorm g h x hx hx1 ?_
     rw [← conjSubgroup_mul]
-    refine conjSubgroup_eq_of_inf_ne_bot hTI fun hbot => hy1 ?_
+    refine Tim77.conjSubgroup_eq_of_inf_ne_bot hTI fun hbot => hy1 ?_
     have hmem : y ∈ conjSubgroup (x * h) V ⊓ conjSubgroup h V := by
       refine Subgroup.mem_inf.mpr ⟨?_, hy⟩
       rw [conjSubgroup_mul, mem_conjSubgroup]
@@ -720,7 +721,7 @@ theorem orderOf_mul_uniform {V : Subgroup G} (hVe : ∀ v ∈ V, v * v = 1) (hro
   have hββ' : orderOf (β * (x * β * x⁻¹)) = 2 ^ (m - 1) := by
     rw [hinv g x hx, show β * (x * β * x) = (β * x) ^ 2 by rw [sq]; group]
     refine orderOf_sq_of_orderOf_eq (by omega) ?_
-    rw [orderOf_mul_comm']
+    rw [burnsideF4n_orderOf_mul_comm]
     exact hxβ x hx hx1
   have hxhR : conjSubgroup (x * h) V ≤ R := by
     rw [conjSubgroup_mul]
@@ -740,7 +741,7 @@ theorem orderOf_mul_uniform {V : Subgroup G} (hVe : ∀ v ∈ V, v * v = 1) (hro
   rw [hinv g x hx, show y * (x * y * x) = (y * x) ^ 2 by rw [sq]; group] at h1
   have := orderOf_eq_of_orderOf_sq (by omega) h1
   rw [Nat.sub_add_cancel (by omega)] at this
-  rw [orderOf_mul_comm']
+  rw [burnsideF4n_orderOf_mul_comm]
   exact this
 
 section Certificates34'

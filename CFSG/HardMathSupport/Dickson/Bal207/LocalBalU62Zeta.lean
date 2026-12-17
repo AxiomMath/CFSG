@@ -116,8 +116,8 @@ theorem u62lb_fieldCore_zeta_of_pow (h : UnitaryFieldData 2 1 K)
       Y ^ 9 = 1) :
     FieldCoreAt 3 (primeFormConjHom h (idGram K 6) A) := by
   classical
-  have := excU62_finite h
-  have hcube : ∀ a : Kˣ, a ^ 3 ≠ c := fun a ha => hc (ha.symm.trans (excU62_units_pow_three h a))
+  have := u62lb_finite h
+  have hcube : ∀ a : Kˣ, a ^ 3 ≠ c := fun a ha => hc (ha.symm.trans (Foote.E27.Uni.unit_cube h a))
   obtain ⟨i₀, hi₀, hT⟩ := u6r_single odd_one A hA3 hcube
   have H : UnitaryPrimaryData h.bar (idForm h 6) (t6psub_toLin A) :=
     t6psuh_primaryData_toLin' h A.2 Nat.prime_three (by norm_num) hA3
@@ -179,7 +179,7 @@ theorem u62lb_fieldCore_zeta_of_pow (h : UnitaryFieldData 2 1 K)
           Matrix.GeneralLinearGroup.scalar (Fin 6) l * g := fun g =>
       (Matrix.GeneralLinearGroup.scalar_commute l g).symm
     have hz3 : Matrix.GeneralLinearGroup.scalar (Fin 6) l ^ 3 = 1 := by
-      rw [← map_pow, excU62_units_pow_three h l, map_one]
+      rw [← map_pow, Foote.E27.Uni.unit_cube h l, map_one]
     have hcube1 : ((M : GL (Fin 6) K) * glAut φ (A : GL (Fin 6) K) *
         (M : GL (Fin 6) K)⁻¹) ^ 3 =
         Matrix.GeneralLinearGroup.scalar (Fin 6) (Units.map (φ : K →* K) c) := by

@@ -21,29 +21,12 @@ section Orders
 
 variable {X : Type*} [Group X]
 
-theorem card_sup_mul_card_inf [Finite X] {H K : Subgroup X}
-    (hHK : H ≤ Subgroup.normalizer (K : Set X)) :
-    Nat.card ↥(H ⊔ K) * Nat.card ↥(H ⊓ K) = Nat.card H * Nat.card K := by
-  have h1 := Subgroup.normal_subgroupOf_of_le_normalizer hHK
-  have h2 := Subgroup.normal_subgroupOf_sup_of_le_normalizer hHK
-  let e := QuotientGroup.quotientInfEquivProdNormalizerQuotient H K hHK
-  have hq : Nat.card (↥(H ⊔ K) ⧸ K.subgroupOf (H ⊔ K)) = Nat.card (↥H ⧸ K.subgroupOf H) :=
-    (Nat.card_congr e.toEquiv).symm
-  have hs : Nat.card (K.subgroupOf (H ⊔ K)) = Nat.card K :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (show K ≤ H ⊔ K from le_sup_right)).toEquiv
-  have hs' : Nat.card (K.subgroupOf H) = Nat.card ↥(H ⊓ K) := by
-    rw [← Subgroup.inf_subgroupOf_left K H]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (K.subgroupOf (H ⊔ K)), hs, hq,
-    Subgroup.card_eq_card_quotient_mul_card_subgroup (K.subgroupOf H), hs']
-  ring
-
 theorem not_pow_five_dvd_card_ON :
     ¬ 3 ^ 5 ∣ Nat.card CFSG.Blueprint.NativeSporadic.ON := by
   have h := CFSG.RankThree.Native.factorization_card_ON
   intro h5
   have hne : Nat.card CFSG.Blueprint.NativeSporadic.ON ≠ 0 := by
-    rw [CFSG.Sporadic.ON.card_ON]
+    rw [CFSG.Sporadic.ON.card_ON_eq]
     norm_num
   have := (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_three hne).mp h5
   omega
@@ -63,12 +46,12 @@ theorem not_pow_six_dvd_card_of_isTripleCover_ON [Finite X]
 theorem card_of_isCentralProductA6Covers [Finite X] (h : IsCentralProductA6Covers X) :
     Nat.card X = 388800 := by
   obtain ⟨U, V, -, hVn, hUV, -, h3, hU, hV⟩ := h
-  have hcU := HJRes2.card_of_isTripleCover_six hU
-  have hcV := HJRes2.card_of_isTripleCover_six hV
+  have hcU := Res7DescFix.card_eq_of_isTripleCover_a6 hU
+  have hcV := Res7DescFix.card_eq_of_isTripleCover_a6 hV
   have hN : U ≤ Subgroup.normalizer (V : Set X) := by
     rw [@Subgroup.normalizer_eq_top _ _ V hVn]
     exact le_top
-  have key := card_sup_mul_card_inf hN
+  have key := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hN
   rw [hUV, Subgroup.card_top, h3, hcU, hcV] at key
   omega
 
@@ -86,20 +69,6 @@ section Delta
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem le_normalizer_theta (X : Subgroup G) :
-    X ≤ Subgroup.normalizer
-      ((inSubgroup (aschbacherSolvableCore 3) X : Subgroup G) : Set G) := by
-  have hch := (solvable_prime_complement_core_characterization (H := ↥X) Nat.prime_three).2.1
-  exact Subgroup.le_normalizer.trans
-    (CFSG.RankThree.GroupTheory.SteinbergBM.le_normalizer_inSubgroup_of_characteristic
-      (F := aschbacherSolvableCore 3) hch)
-
-theorem not_dvd_card_theta (X : Subgroup G) :
-    ¬ 3 ∣ Nat.card (inSubgroup (aschbacherSolvableCore 3) X : Subgroup G) := by
-  have h := (solvable_prime_complement_core_characterization (H := ↥X) Nat.prime_three).2.2.1
-  change ¬ 3 ∣ Nat.card ((aschbacherSolvableCore 3 ↥X).map X.subtype)
-  rwa [Subgroup.card_map_of_injective X.subtype_injective]
-
 theorem pow_dvd_card_theta_quot {X : Subgroup G} {k : ℕ} (h : 3 ^ k ∣ Nat.card X) :
     3 ^ k ∣ Nat.card (↥X ⧸ aschbacherSolvableCore 3 ↥X) :=
   pow_dvd_card_quotient_of_not_dvd
@@ -113,9 +82,9 @@ theorem not_pow_four_dvd_card_lB
     rw [Item148HJ.lB_eq_residual hS hB hc]
     obtain ⟨hdL, -, -, -, -, h6, -⟩ := Item148HJ.resProj_facts hS hB hc
     set φ := Item148HJ.resProj Lb d
-    have hrange : Nat.card φ.range = 1080 := HJRes2.card_of_isTripleCover_six h6
+    have hrange : Nat.card φ.range = 1080 := Res7DescFix.card_eq_of_isTripleCover_a6 h6
     have hker : ¬ 3 ∣ Nat.card φ.ker := by
-      have hθ := not_dvd_card_theta Lb
+      have hθ := Sec11.not_three_dvd_card_inSubgroup_theta Lb
       let ι : φ.ker →* ↥(inSubgroup (aschbacherSolvableCore 3) Lb) :=
         { toFun := fun k => ⟨((k : ↥(inSubgroup perfectResidual
               (Lb ⊓ Subgroup.centralizer ({d} : Set G)))) : G),
@@ -175,10 +144,10 @@ theorem not_pow_six_dvd_card_deltaQ
       rw [hX, sup_right_comm, sup_comm]
     rw [hΔ] at h6
     have hd1 := card_sup_dvd_card_mul (H := pPrimeCoreOf 3 (Subgroup.centralizer (A : Set G)))
-      (K := pPrimeCoreOf 3 (Subgroup.centralizer ({a} : Set G)) ⊔ X)
+      (N := pPrimeCoreOf 3 (Subgroup.centralizer ({a} : Set G)) ⊔ X)
       ((pPrimeCoreOf_le 3 _).trans (hinv.centralizer_le haA))
     have hd2 := card_sup_dvd_card_mul (H := X)
-      (K := pPrimeCoreOf 3 (Subgroup.centralizer ({a} : Set G))) (hXC.trans hCN₁)
+      (N := pPrimeCoreOf 3 (Subgroup.centralizer ({a} : Set G))) (hXC.trans hCN₁)
     rw [sup_comm] at hd2
     have h6X : 3 ^ 6 ∣ Nat.card X := by
       have h1 := pow_dvd_of_pow_dvd_mul_left hN₂ (h6.trans hd1)
@@ -218,19 +187,19 @@ theorem not_pow_six_dvd_card_deltaQ
           _ = X := hXeq.symm
       have hle : lB A B ≤ Subgroup.normalizer
           ((inSubgroup (aschbacherSolvableCore 3) X : Subgroup G) : Set G) :=
-        hle0.trans (le_normalizer_theta X)
+        hle0.trans (Sec17.Proof171Steps.le_normalizer_theta X)
       have hd3 := card_sup_dvd_card_mul hle
       rw [← hXeq] at hd3
       have h6B : 3 ^ 6 ∣ Nat.card (lB A B) := by
         have := h6X.trans hd3
         rw [mul_comm] at this
-        exact pow_dvd_of_pow_dvd_mul_left (not_dvd_card_theta X) this
+        exact pow_dvd_of_pow_dvd_mul_left (Sec11.not_three_dvd_card_inSubgroup_theta X) this
       exact not_pow_four_dvd_card_lB hS hB ((pow_dvd_pow 3 (by norm_num : 4 ≤ 6)).trans h6B)
     ·
       have h6Q := pow_dvd_card_theta_quot h6X
       rcases htype with hON | hA6 | hcp
       · exact not_pow_six_dvd_card_of_isTripleCover_ON hON h6Q
-      · rw [HJRes2.card_of_isTripleCover_six hA6] at h6Q
+      · rw [Res7DescFix.card_eq_of_isTripleCover_a6 hA6] at h6Q
         norm_num at h6Q
       · rw [card_of_isCentralProductA6Covers hcp] at h6Q
         norm_num at h6Q
@@ -238,3 +207,24 @@ theorem not_pow_six_dvd_card_deltaQ
 end Delta
 
 end CFSG.RankThree.PartTwo.Sec14.Ronan148V
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec15.Liebeck1515
+open CFSG
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec14
+open scoped commutatorElement
+
+public theorem card_of_isA6CoverTimesA5 {W : Type*} [Group W] [Finite W]
+    (h : IsA6CoverTimesA5 W) : Nat.card W = 64800 := by
+  obtain ⟨U, V, -, hVn, hint, hsup, hU, ⟨φ⟩⟩ := h
+  have hN : U ≤ Subgroup.normalizer (V : Set W) := by
+    rw [@Subgroup.normalizer_eq_top _ _ V hVn]
+    exact le_top
+  have key := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hN
+  rw [hsup, hint, Subgroup.card_top, Subgroup.card_bot, Res7DescFix.card_eq_of_isTripleCover_a6 hU,
+    Nat.card_congr φ.toEquiv, KFacts.KS14.card_alternatingGroup_five_seven_ten.1] at key
+  omega
+
+end CFSG.RankThree.PartTwo.Sec15.Liebeck1515

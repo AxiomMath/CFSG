@@ -5,6 +5,10 @@ import CFSG.Quasithin.Background.GoldschmidtListedSolv
 public import CFSG.HardMathSupport.Solomon.Coordinator.L2FldDefs
 public import CFSG.HardMathSupport.Solomon.Coordinator.L2Order
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3G515CovBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Quasithin.Vol2.F134Orders
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -31,7 +35,7 @@ theorem l2fld_core (hU : L2OrderUnique) (h1 : L2Aut3Classification) (h2 : L2Fiel
     {S : Subgroup Q} (hS : GLAPComponent 3 (fixSub a) S) (hr : IsTypeL2 r0 (barOf 3 S)) :
     (a = 1 ∧ (s = r0 ∨ ((s = 4 ∨ s = 5) ∧ (r0 = 4 ∨ r0 = 5)))) ∨
       (a ≠ 1 ∧ IsFieldAutPSLn 2 a ∧ (s = r0 ^ 3 ∨ ((r0 = 4 ∨ r0 = 5) ∧ (s = 64 ∨ s = 125)))) := by
-  have hZp : IsPGroup 3 (Subgroup.center Q) := isPGroup_center_of_core_eq_bot hO
+  have hZp : IsPGroup 3 (Subgroup.center Q) := LocalAnalysis.GLTheoremA.SFM5.isPGroup_center_of_glaPPrimeCore_eq_bot hO
   have hSsolv : Group.IsSolvable ↥S → False := fun hsv => by
     have hb : Group.IsSolvable (barOf 3 S) := inferInstanceAs (Group.IsSolvable (↥S ⧸ _))
     exact false_of_quasisimple_of_solvable (isQuasisimple_quotient_of_glaPComponent hS) hb
@@ -42,9 +46,9 @@ theorem l2fld_core (hU : L2OrderUnique) (h1 : L2Aut3Classification) (h2 : L2Fiel
     rw [fixSub_one] at hS
     have hOt := glaPPrimeCore_top_eq_bot hO
     have hq : CFSG.Open.IsQuasisimple ↥(⊤ : Subgroup Q) :=
-      isQuasisimple_open_of_mulEquiv Subgroup.topEquiv hQ
+      Open.IsQuasisimple.of_mulEquiv Subgroup.topEquiv hQ
     obtain ⟨-, comp, -⟩ := layer_of_normal_quasisimple (F := (⊤ : Subgroup Q))
-      (S := (⊤ : Subgroup Q)) le_rfl (commutator_le_self _) (fun x _ => ⟨0, by simp⟩) hq hOt
+      (S := (⊤ : Subgroup Q)) le_rfl (Subgroup.commutator_le_self _) (fun x _ => ⟨0, by simp⟩) hq hOt
     have hST : S = ⊤ := (comp S).1 hS
     subst hST
     let e : barOf 3 (⊤ : Subgroup Q) ≃* Q :=
@@ -78,7 +82,7 @@ theorem l2fld_core (hU : L2OrderUnique) (h1 : L2Aut3Classification) (h2 : L2Fiel
             rw [mem_fixSub, hkey, hα, centerDescend_mk, mem_fixSub.1 (hS.1 x.2)]⟩
           map_one' := Subtype.ext (by simp)
           map_mul' := fun x y => Subtype.ext (by simp) }
-      refine CFSG.Quasithin.isSolvable_of_ker_le_center f ?_
+      refine isSolvable_of_ker_le_center f ?_
       intro y hy
       have h1' : e (QuotientGroup.mk (y : Q)) = 1 := congrArg Subtype.val hy
       have h2' : (QuotientGroup.mk (y : Q) : Q ⧸ Subgroup.center Q) = 1 := e.map_eq_one_iff.1 h1'
@@ -116,18 +120,18 @@ theorem l2fld_core (hU : L2OrderUnique) (h1 : L2Aut3Classification) (h2 : L2Fiel
       let Ψ : ↥(fixSub a) ≃* StatedProj (StatedSL 2 F₀) := ψ.trans ψ0
       by_cases h4 : 4 ≤ Nat.card F₀
       · obtain ⟨hQ₀, hZ₀⟩ := l2fld_isQuasisimple_psl2 h4
-        have hXq : CFSG.Open.IsQuasisimple ↥(fixSub a) := isQuasisimple_open_of_mulEquiv Ψ hQ₀
+        have hXq : CFSG.Open.IsQuasisimple ↥(fixSub a) := Open.IsQuasisimple.of_mulEquiv Ψ hQ₀
         have hSX : S = fixSub a :=
           eq_of_isSubnormal_of_quasisimple hXq hS.2.1 (glaPComponent_perfect hS)
-            (glaPComponent_ne_bot hS)
+            (LocalAnalysis.GLTheoremA.cq_glaPComponent_ne_bot hS)
         subst hSX
-        have hZX : Subgroup.center ↥(fixSub a) = ⊥ := center_eq_bot_of_mulEquiv' Ψ hZ₀
+        have hZX : Subgroup.center ↥(fixSub a) = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv Ψ hZ₀
         have hOX : GLAPPrimeCore 3 ↥(fixSub a) = ⊥ :=
           glaPPrimeCore_eq_bot_of_quasisimple hXq
             (fun z hz => by rw [hZX, Subgroup.mem_bot] at hz; rw [hz, one_pow])
-            (by rw [Nat.card_congr Ψ.toEquiv]; exact l2fld_three_dvd_card_psl2)
+            (by rw [Nat.card_congr Ψ.toEquiv]; exact Quasithin.F134.three_dvd_card_statedProj_statedSL_two)
         let Eb : barOf 3 (fixSub a) ≃* StatedProj (StatedSL 2 F₀) := (barEquivOfCore hOX).symm.trans Ψ
-        have hZb : Subgroup.center (barOf 3 (fixSub a)) = ⊥ := center_eq_bot_of_mulEquiv' Eb hZ₀
+        have hZb : Subgroup.center (barOf 3 (fixSub a)) = ⊥ := GorensteinWalter.center_eq_bot_of_mulEquiv Eb hZ₀
         have hty0 : IsTypeL2 (Nat.card F₀) (barOf 3 (fixSub a)) :=
           ⟨F₀, hF₀f, hF₀fin, rfl, ⟨(barEquivBot hZb).trans Eb⟩⟩
         rcases hU _ r0 (Nat.card F₀) hr hty0 with h | ⟨rfl, h5⟩ | ⟨rfl, h4'⟩
@@ -152,7 +156,7 @@ theorem inputL2fld_of_facts (hU : L2OrderUnique) (h1 : L2Aut3Classification)
   have hcomp := comp_map_fixSub hgN hg3 hJ₁
   subst hJ₁J
   have hr' := l2fld_isTypeL2_of_mulEquiv (liftEquiv J₁) hr
-  rcases l2fld_core hU h1 h2 h0 hQ hO hs (barAut_pow_three hgN hg3) hcomp hr' with
+  rcases l2fld_core hU h1 h2 h0 hQ hO hs (LocalAnalysis.GLTheoremA.K148F.k148f_barAut_pow_three hgN hg3) hcomp hr' with
     ⟨h, hc⟩ | ⟨h, hf, hc⟩
   · exact Or.inl ⟨⟨hgN, h⟩, hc⟩
   · exact Or.inr ⟨fun ⟨_, hh⟩ => h hh, ⟨hgN, hf⟩, hc⟩

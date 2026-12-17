@@ -67,7 +67,7 @@ theorem local_twoComponent_quasisimple_of_core_image_of_twoLayer {G : Type*} [Gr
       (componentClassificationOddCore G : Set G) := by
     let : (componentClassificationOddCore G).Normal := inferInstance
     have hcommutes := Layer.commutes_with_solvable_subnormal (componentClassificationOddCore G)
-      (Components.chain_of_mathlib_subnormal
+      (IsSubnormal.of_mathlib
         (inferInstance : (componentClassificationOddCore G).Normal).isSubnormal)
     exact hleLayer.trans (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcommutes)
   let projection := QuotientGroup.mk' (componentClassificationOddCore G)
@@ -92,7 +92,7 @@ theorem local_twoComponent_quasisimple_of_core_image_of_twoLayer {G : Type*} [Gr
     rintro member ⟨lift, hlift, rfl⟩
     apply Subgroup.mem_centralizer_singleton_iff.mpr
     exact congrArg projection (Subgroup.mem_centralizer_singleton_iff.mp (hcentralizes hlift))
-  have hquasisimple : IsQuasisimple image := Components.quasisimple_of_equiv
+  have hquasisimple : IsQuasisimple image := Open.IsQuasisimple.of_mulEquiv
     (Subgroup.subgroupOfEquivOfLe himageLe).symm hlocal.2.2
   exact ⟨hleLayer, CentralExtensions.quasisimple_of_surjective hquasisimple restriction
     hsurjective hkernel⟩

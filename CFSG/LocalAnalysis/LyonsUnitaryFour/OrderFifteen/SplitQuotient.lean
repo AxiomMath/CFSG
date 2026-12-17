@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderFifteen.CoreFree
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public section
 
@@ -122,7 +126,7 @@ theorem conj_mem_center_of_outer_order_five {K : Type} [Field K] {hK : Nat.card 
   have hcenter : α x * x⁻¹ ∈ Subgroup.center P :=
     Subgroup.mem_center_iff.mpr fun y => hcomm y
   have hW : e (α x * x⁻¹) ∈ Subgroup.center (unitaryFourW K hK) :=
-    (mem_center_iff_of_mulEquiv e _).mpr hcenter
+    (mem_center_iff_equiv e _).mpr hcenter
   rw [UnitaryFourW.center_eq_ker_firstCoord, UnitaryFourW.mem_ker_firstCoord, map_mul, map_inv,
     UnitaryFourW.fst_mul, UnitaryFourW.fst_inv] at hW
   have heq : UnitaryFourW.fst (e (α x)) = UnitaryFourW.fst (e x) :=
@@ -131,7 +135,7 @@ theorem conj_mem_center_of_outer_order_five {K : Type} [Field K] {hK : Nat.card 
   have hxW : e x ∈ Subgroup.center (unitaryFourW K hK) := by
     rw [UnitaryFourW.center_eq_ker_firstCoord, UnitaryFourW.mem_ker_firstCoord]
     exact h0
-  have hxc : x ∈ Subgroup.center P := (mem_center_iff_of_mulEquiv e x).mp hxW
+  have hxc : x ∈ Subgroup.center P := (mem_center_iff_equiv e x).mp hxW
   refine mem_map_center_iff.mpr ⟨hs, fun t ht => ?_⟩
   have h := Subgroup.mem_center_iff.mp hxc ⟨⟨t, Subgroup.le_normalizer ht⟩, ht⟩
   exact congrArg (fun y : P => ((y : Subgroup.normalizer (S : Set G)) : G)) h
@@ -207,7 +211,7 @@ theorem lyons_order_fifteen_involution_centralizer_split_quotient
   have hRtriv : ∀ r ∈ R, ∀ s ∈ Sg, r * s * r⁻¹ * s⁻¹ ∈ Z := by
     intro r hr s hs
     have hr' : r ∈ ((Sg ⊔ Cs : Subgroup G) : Set G) := hr
-    rw [Subgroup.coe_mul_of_left_le_normalizer_right Sg _ (le_normalizer_centralizer Sg),
+    rw [Subgroup.coe_mul_of_left_le_normalizer_right Sg _ (le_normalizer_centralizer_self Sg),
       Set.mem_mul] at hr'
     obtain ⟨s₀, hs₀, c, hc, rfl⟩ := hr'
     have hcs : c * s = s * c := (Subgroup.mem_centralizer_iff.mp hc s hs).symm
@@ -251,7 +255,7 @@ theorem lyons_order_fifteen_involution_centralizer_split_quotient
     exact hZS _ hw
   have hSK1 : ∀ k : C, k ∈ K → (k : G) ∈ Sg → k = 1 := by
     intro k hk hkS
-    have hodd : Odd (orderOf k) := CFSG.Adapters.odd_orderOf_of_mem_oddCore hk
+    have hodd : Odd (orderOf k) := OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore hk
     obtain ⟨j, hj⟩ := S.isPGroup ⟨(k : G), hkS⟩
     have hdvd : orderOf k ∣ 2 ^ j := by
       apply orderOf_dvd_of_pow_eq_one
@@ -289,7 +293,7 @@ theorem lyons_order_fifteen_involution_centralizer_split_quotient
   have hπ : Function.Surjective π := hπE.comp hπK
   have hcore : CFSG.oddCore ((C ⧸ K) ⧸ E) = ⊥ := by
     obtain ⟨hmap, -, -⟩ := oddCore_quotient_central_two E hEc hE2
-    rw [← hmap, oddCore_quotient_oddCore_eq_bot, Subgroup.map_bot]
+    rw [← hmap, ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot, Subgroup.map_bot]
   have hπker : ∀ x y : C, π x = π y → ∃ w ∈ ZC, ∃ k ∈ K, y = x * w * k := by
     intro x y hxy
     have h1 : (πK x)⁻¹ * πK y ∈ E := by
@@ -439,7 +443,7 @@ theorem lyons_order_fifteen_involution_centralizer_split_quotient
           rw [Subgroup.mem_subgroupOf] at this
           simpa using this
         · rw [Subgroup.card_map_of_injective (MulAut.conj (n : G)).injective]
-      exact mem_normalizer_of_map_conj_eq hmap
+      exact mem_normalizer_of_map_conj_eq' hmap
     have hv' : v ∈ ((SC ⊔ K : Subgroup C) : Set C) := hv
     rw [Subgroup.mul_normal, Set.mem_mul] at hv'
     obtain ⟨s₁, hs₁, k₁, hk₁, hv_eq⟩ := hv'
@@ -626,7 +630,7 @@ theorem lyons_order_fifteen_involution_centralizer_split_quotient
   have hS₀p : IsPGroup 2 S₀ := by
     rw [hS₀]
     exact (hSCs_coe ▸ SCs.isPGroup).map πK
-  refine ⟨odd_card_oddCore C, fun x y hxy => Subtype.ext (hπKinj _ x.2 _ y.2 hxy),
+  refine ⟨ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore C, fun x y hxy => Subtype.ext (hπKinj _ x.2 _ y.2 hxy),
     hS₀normal, hLcard, h, hhord, ?_, ?_, hcenter, ?_, ?_, ?_, ?_⟩
   · apply Subgroup.eq_top_of_card_eq
     have h64 : 64 ∣ Nat.card (S₀ ⊔ Subgroup.zpowers h : Subgroup (C ⧸ K)) :=

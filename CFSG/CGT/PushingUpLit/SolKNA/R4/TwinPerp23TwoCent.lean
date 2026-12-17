@@ -22,22 +22,6 @@ section Cent
 
 variable {Y : Type} [Group Y] [Finite Y] {Ω : Set (Subgroup Y)} {W K K' : Subgroup Y} {t : Y}
 
-theorem mem_normalizer_closure_pair {a b g : Y}
-    (ha : g * a * g⁻¹ ∈ Subgroup.closure ({a, b} : Set Y))
-    (hb : g * b * g⁻¹ ∈ Subgroup.closure ({a, b} : Set Y)) :
-    g ∈ Subgroup.normalizer (Subgroup.closure ({a, b} : Set Y) : Set Y) := by
-  set E := Subgroup.closure ({a, b} : Set Y) with hE
-  have hle : conjSub g E ≤ E := by
-    rw [hE, conjSub_closure_pair, Subgroup.closure_le]
-    intro x hx
-    rcases hx with h | h
-    · rw [h]; exact ha
-    · rw [Set.mem_singleton_iff.mp h]; exact hb
-  have hcard : Nat.card E ≤ Nat.card (conjSub g E) := by
-    unfold conjSub
-    rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-  exact mem_normalizer_iff_conjSub_eq.mpr (Subgroup.eq_of_le_of_card_ge hle hcard)
-
 theorem conj_mem_mgrp (hΩ : ConjInvariant Ω) {n : Y} (hn : n ∈ Subgroup.normalizer (W : Set Y))
     {x : Y} (hx : x ∈ MGrp Ω W) : n * x * n⁻¹ ∈ MGrp Ω W := by
   have h : MGrp Ω W ≤ (MGrp Ω W).comap (MulAut.conj n).toMonoidHom := by
@@ -89,7 +73,7 @@ theorem s_j : D.F.ρ₃.r * D.F.j * D.F.ρ₃.r⁻¹ = D.F.j := by
 
 theorem mgrp_le_normalizer (hΩ : HypOmegaGen Ω) (hW : W ∈ WSet Ω) (c : Q3CL.Thompson.Ctx Ω W) :
     MGrp Ω W ≤ Subgroup.normalizer (Subgroup.closure ({t, D.F.j} : Set Y) : Set Y) := by
-  have hc := WTool.comm_of_mem_wSet hΩ hW
+  have hc := Q3CL.Thompson.commutes_of_mem_WSet hΩ hW
   set E := Subgroup.closure ({t, D.F.j} : Set Y) with hE
   have ht : t ∈ E := Subgroup.subset_closure (Set.mem_insert _ _)
   have hj : D.F.j ∈ E := Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
@@ -99,13 +83,13 @@ theorem mgrp_le_normalizer (hΩ : HypOmegaGen Ω) (hW : W ∈ WSet Ω) (c : Q3CL
     have := (TwoFrame.hzK' D).commute_of_mem D.r'_mem_K'
     rw [← this]; group
   refine D.mgrp_le hΩ hW c ?_ ?_ ?_ ?_
-  · refine mem_normalizer_closure_pair ?_ ?_
+  · refine OddStandard.SmallF3.HarrisU33.S4A.mem_normalizer_closure_pair_of_conj_mem ?_ ?_
     · rw [hrt]; exact ht
     · rw [D.r_j hc]; exact E.mul_mem hj ht
-  · refine mem_normalizer_closure_pair ?_ ?_
+  · refine OddStandard.SmallF3.HarrisU33.S4A.mem_normalizer_closure_pair_of_conj_mem ?_ ?_
     · rw [hr't]; exact ht
     · rw [D.t_j hc]; exact E.mul_mem hj ht
-  · refine mem_normalizer_closure_pair ?_ ?_
+  · refine OddStandard.SmallF3.HarrisU33.S4A.mem_normalizer_closure_pair_of_conj_mem ?_ ?_
     · rw [D.s_t hc]; exact E.mul_mem ht hj
     · rw [D.s_j]; exact hj
   · have hWC : W ⊔ OCW W ≤ Subgroup.centralizer (W : Set Y) := by
@@ -115,7 +99,7 @@ theorem mgrp_le_normalizer (hΩ : HypOmegaGen Ω) (hW : W ∈ WSet Ω) (c : Q3CL
       exact hc y hy x hx
     intro w hw
     have hwc := Subgroup.mem_centralizer_iff.mp (hWC hw)
-    refine mem_normalizer_closure_pair ?_ ?_
+    refine OddStandard.SmallF3.HarrisU33.S4A.mem_normalizer_closure_pair_of_conj_mem ?_ ?_
     · have : w * t * w⁻¹ = t := by rw [← hwc t D.t_mem_W]; group
       rw [this]; exact ht
     · have : w * D.F.j * w⁻¹ = D.F.j := by rw [← hwc D.F.j D.j_mem_W]; group
@@ -177,7 +161,7 @@ theorem s_e (hc : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x) : D.F.ρ₃.r * D.ce 
 
 theorem mgrp_fix_e (hΩ : HypOmegaGen Ω) (hW : W ∈ WSet Ω) (c : Q3CL.Thompson.Ctx Ω W) :
     ∀ g ∈ MGrp Ω W, g * D.ce = D.ce * g := by
-  have hc := WTool.comm_of_mem_wSet hΩ hW
+  have hc := Q3CL.Thompson.commutes_of_mem_WSet hΩ hW
   have hle : MGrp Ω W ≤ Subgroup.centralizer ({D.ce} : Set Y) := by
     refine D.mgrp_le hΩ hW c ?_ ?_ ?_ ?_
     · exact Subgroup.mem_centralizer_singleton_iff.mpr (mul_inv_eq_iff_eq_mul.mp (D.r_e hc))
@@ -193,7 +177,7 @@ theorem mgrp_fix_e (hΩ : HypOmegaGen Ω) (hW : W ∈ WSet Ω) (c : Q3CL.Thompso
 theorem e_central (hΩ : HypOmegaGen Ω) (hW : W ∈ WSet Ω) (c : Q3CL.Thompson.Ctx Ω W)
     (he1 : D.ce ≠ 1) {n : Y} (hn : n ∈ Subgroup.normalizer (W : Set Y)) :
     n * D.ce = D.ce * n := by
-  have hc := WTool.comm_of_mem_wSet hΩ hW
+  have hc := Q3CL.Thompson.commutes_of_mem_WSet hΩ hW
   have hMfix := D.mgrp_fix_e hΩ hW c
   have hn' : n⁻¹ ∈ Subgroup.normalizer (W : Set Y) := Subgroup.inv_mem _ hn
   have haW : n * D.ce * n⁻¹ ∈ W := (Subgroup.mem_normalizer_iff.mp hn D.ce).mp D.e_mem_W
@@ -232,7 +216,7 @@ theorem u_mul_e (hc : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x) : D.u * D.ce = D.
 
 theorem j_mem_sup (hΩ : HypOmegaGen Ω) (hW : W ∈ WSet Ω) (c : Q3CL.Thompson.Ctx Ω W)
     (hnc : ¬ TwinPerp.WCentralNontrivial W) : D.F.j ∈ K ⊔ K' := by
-  have hc := WTool.comm_of_mem_wSet hΩ hW
+  have hc := Q3CL.Thompson.commutes_of_mem_WSet hΩ hW
   have h := D.u_mul_e hc
   rw [D.e_eq_one hΩ hW c hnc, mul_one] at h
   rw [← h]

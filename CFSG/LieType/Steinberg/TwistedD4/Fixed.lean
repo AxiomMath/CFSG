@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Steinberg.TwistedD4.Local
 public import CFSG.LieType.Steinberg.BruhatWeyl
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.Basic.Finite.Defs
 
 public noncomputable section
 
@@ -137,11 +138,6 @@ variable {K : Type} [Field K]
 
 local notation "𝕏" => rootGroup (rootOperatorFamily d4) K
 
-theorem iform_self_eq_two
-    {ε : Fin d4.rank → ℤ} (hε : IsRoot d4 ε) : iform ε ε = 2 := by
-  obtain ⟨k, hk⟩ := iform_self_of_isRoot hε
-  rw [hk, symmetrizer_d4, mul_one]
-
 theorem eq_add_of_mem_openCone
     {γ δ ε : Fin d4.rank → ℤ} (hγ : IsRoot d4 γ) (hδ : IsRoot d4 δ)
     (hne : γ ≠ δ) (hne' : γ ≠ -δ)
@@ -151,9 +147,9 @@ theorem eq_add_of_mem_openCone
   rcases exponent_pair_cases noG2_D4 hγ hδ hne hne' hm hn hεr with ⟨rfl, rfl⟩ | ⟨-, -, h4, -⟩ |
     ⟨-, -, -, h4, -⟩
   · simp
-  · rw [iform_self_eq_two hγ] at h4
+  · rw [HighestRoot.iform_self_d4 hγ] at h4
     omega
-  · rw [iform_self_eq_two hδ] at h4
+  · rw [HighestRoot.iform_self_d4 hδ] at h4
     omega
 
 theorem commutatorElement_mem_rootGroup_add

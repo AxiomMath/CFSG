@@ -27,7 +27,7 @@ theorem m23 : Finite SporadicName.M23.Group ∧
   rw [hw1] at s1
   have c := KB.card_le_step s1
     (KB.card_wordSub_single_le _ hk (hlen (by simp [bottom])))
-  exact (KB.finite_card_le_of_route _ gens_eq (by norm_num) htop c).imp id
+  exact (KB.finite_card_le_of_route _ TauCeti.Sporadic.m23Presentation_generatorCount (by norm_num) htop c).imp id
     fun h => h.trans (Nat.le_of_ble_eq_true rfl)
 
 end CertificateChecks.KernelBounds

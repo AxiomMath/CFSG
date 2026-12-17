@@ -3,6 +3,8 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.A3ComponentsBasic
 public import CFSG.Quasithin.Background.B6Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -13,28 +15,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 section Pair
 
 variable {Q : Type*} [Group Q]
-
-theorem exists_mul_of_mem_sup {A₁ A₂ : Subgroup Q} (hc : ∀ a ∈ A₁, ∀ b ∈ A₂, a * b = b * a)
-    {x : Q} (hx : x ∈ A₁ ⊔ A₂) : ∃ a ∈ A₁, ∃ b ∈ A₂, x = a * b := by
-  let S : Subgroup Q :=
-    { carrier := {x | ∃ a ∈ A₁, ∃ b ∈ A₂, x = a * b}
-      one_mem' := ⟨1, A₁.one_mem, 1, A₂.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A₁.mul_mem ha ha', b * b', A₂.mul_mem hb hb', ?_⟩
-        have h := hc a' ha' b hb
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [h]
-          _ = a * a' * (b * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A₁.inv_mem ha, b⁻¹, A₂.inv_mem hb, ?_⟩
-        have h := hc a⁻¹ (A₁.inv_mem ha) b⁻¹ (A₂.inv_mem hb)
-        calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := by group
-          _ = a⁻¹ * b⁻¹ := h.symm }
-  have hA₁ : A₁ ≤ S := fun a ha => ⟨a, ha, 1, A₂.one_mem, by simp⟩
-  have hA₂ : A₂ ≤ S := fun b hb => ⟨1, A₁.one_mem, b, hb, by simp⟩
-  exact sup_le hA₁ hA₂ hx
 
 theorem eq_of_isSubnormal_of_simple {A X : Subgroup Q} [IsSimpleGroup ↥A] (hX : IsSubnormal X A)
     (hne : X ≠ ⊥) : X = A := by
@@ -138,7 +118,7 @@ theorem le_of_normal_pair {A₁ A₂ P : Subgroup Q} [IsSimpleGroup ↥A₁] [Is
     by_contra hcon
     push Not at hcon
     exact hne ((Subgroup.eq_bot_iff_forall P).mpr hcon)
-  obtain ⟨a, ha, b, hb, hpab⟩ := exists_mul_of_mem_sup hc (hPle hpP)
+  obtain ⟨a, ha, b, hb, hpab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc (hPle hpP)
   have hpP' : a * b ∈ P := by rw [← hpab]; exact hpP
   by_cases ha1 : a = 1
   · right
@@ -160,7 +140,7 @@ theorem eq_of_normal_of_le_of_lt {A₁ A₂ P : Subgroup Q} [IsSimpleGroup ↥A�
   have hn2 : ((P ⊓ A₂).subgroupOf A₂).Normal :=
     normal_subgroupOf_inf_of_le (le_sup_right : A₂ ≤ A₁ ⊔ A₂) hP
   refine le_antisymm (fun p hp => ?_) h1
-  obtain ⟨a, ha, b, hb, hpab⟩ := exists_mul_of_mem_sup hc (hPle hp)
+  obtain ⟨a, ha, b, hb, hpab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc (hPle hp)
   have hbP : b ∈ P := by
     have : a⁻¹ * p ∈ P := P.mul_mem (P.inv_mem (h1 ha)) hp
     rw [hpab] at this
@@ -198,24 +178,19 @@ theorem classify_subnormal {A₁ A₂ X : Subgroup Q} [IsSimpleGroup ↥A₁] [I
 
 theorem conj_mem_right_of_mem_sup {A₁ A₂ : Subgroup Q} (hc : ∀ a ∈ A₁, ∀ b ∈ A₂, a * b = b * a)
     {g : Q} (hg : g ∈ A₁ ⊔ A₂) {x : Q} (hx : x ∈ A₂) : g * x * g⁻¹ ∈ A₂ := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hc hg
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hg
   have hxb : b * x * b⁻¹ ∈ A₂ := A₂.mul_mem (A₂.mul_mem hb hx) (A₂.inv_mem hb)
   have h := hc a ha (b * x * b⁻¹) hxb
   have h2 : a * b * x * (a * b)⁻¹ = a * (b * x * b⁻¹) * a⁻¹ := by group
   rw [h2, h]
   simpa using hxb
 
-theorem conj_mem_left_of_mem_sup {A₁ A₂ : Subgroup Q} (hc : ∀ a ∈ A₁, ∀ b ∈ A₂, a * b = b * a)
-    {g : Q} (hg : g ∈ A₁ ⊔ A₂) {x : Q} (hx : x ∈ A₁) : g * x * g⁻¹ ∈ A₁ :=
-  conj_mem_right_of_mem_sup (A₁ := A₂) (A₂ := A₁) (fun b hb a ha => (hc a ha b hb).symm)
-    (by rwa [sup_comm]) hx
-
 theorem normal_subgroupOf_sup_left {A₁ A₂ : Subgroup Q} (hc : ∀ a ∈ A₁, ∀ b ∈ A₂, a * b = b * a) :
     (A₁.subgroupOf (A₁ ⊔ A₂)).Normal := by
   refine (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr fun g hg => ?_
-  refine B6.mem_normalizer_of_forall_mem (fun x hx => conj_mem_left_of_mem_sup hc hg hx)
+  refine r5e_mem_normalizer_of_conj (fun x hx => StandardType.QTwo.plh_conj_mem_of_mem_sup_of_commute hc hg hx)
     (fun x hx => ?_)
-  simpa using conj_mem_left_of_mem_sup hc ((A₁ ⊔ A₂).inv_mem hg) hx
+  simpa using StandardType.QTwo.plh_conj_mem_of_mem_sup_of_commute hc ((A₁ ⊔ A₂).inv_mem hg) hx
 
 theorem map_conj_eq_of_swap {A₁ A₂ : Subgroup Q} [IsSimpleGroup ↥A₁] [IsSimpleGroup ↥A₂]
     (hna₁ : ∃ x ∈ A₁, ∃ y ∈ A₁, x * y ≠ y * x) (hna₂ : ∃ x ∈ A₂, ∃ y ∈ A₂, x * y ≠ y * x)
@@ -409,8 +384,8 @@ theorem pair_overgroup [Finite Q] {A₁ A₂ P Y : Subgroup Q} {τ : Q} [IsSimpl
   rcases hB (P ⊓ A₁) Z₁ hS₁ hS₁Z₁ hZ₁A₁ with hN | hfull
   · right
     intro z hz s hs
-    obtain ⟨a, ha, b, hb, hzab⟩ := exists_mul_of_mem_sup hc hz.2
-    obtain ⟨a', ha', b', hb', hsab⟩ := exists_mul_of_mem_sup hc hs.2
+    obtain ⟨a, ha, b, hb, hzab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hz.2
+    obtain ⟨a', ha', b', hb', hsab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc hs.2
     have hzZ : a * b ∈ Z := by rw [← hzab]; exact hz
     have haN : a ∈ Subgroup.normalizer ((P ⊓ A₁ : Subgroup Q) : Set Q) := hN ⟨ha, b, hb, hzZ⟩
     have ha₀ : τ⁻¹ * b * τ ∈ A₁ := hτA₂ b hb

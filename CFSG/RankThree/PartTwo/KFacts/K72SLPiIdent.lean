@@ -6,6 +6,9 @@ import CFSG.RankThree.PartTwo.KFacts.AutKindsUnique
 import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 import CFSG.ClassicalGroups.Symplectic.Simple
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -308,7 +311,7 @@ theorem inducesKindSL_of_inducesStdKind {m : ℕ} (hm : 3 ≤ m) (hm3 : 2 ^ m % 
   obtain ⟨ζ, hζ3, hζz⟩ := exists_scalar_of_mem_center hPi hmod z₀.2
   set z : L ⧸ aschbacherSolvableCore 3 L := eL.symm (z₀ : slPi true 3 (2 ^ m) K₀) with hzdef
   have hz : z ∈ Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) :=
-    mem_center_of_mulEquiv eL.symm z₀.2
+    mem_center_map eL.symm z₀.2
   have hz1 : z ≠ 1 := fun h => hz₀1 (Subtype.ext (eL.symm.injective (h.trans (map_one _).symm)))
   have hz3 : z ^ 3 = 1 := by
     have h1 : (z₀ : slPi true 3 (2 ^ m) K₀) ^ 3 = 1 := by
@@ -317,7 +320,7 @@ theorem inducesKindSL_of_inducesStdKind {m : ℕ} (hm : 3 ≤ m) (hm3 : 2 ^ m % 
       rfl
     rw [hzdef, ← map_pow, h1, map_one]
   have : Group.IsPerfect (SpecialLinearGroup (Fin 3) K₀) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
   have hperf : Group.IsPerfect (L ⧸ aschbacherSolvableCore 3 L) :=
     Group.IsPerfect.ofSurjective (f := (eL.trans (slPiTrueEquiv (2 ^ m) K₀)).symm.toMonoidHom)
       (eL.trans (slPiTrueEquiv (2 ^ m) K₀)).symm.surjective
@@ -346,7 +349,7 @@ theorem inducesKindSL_of_inducesStdKind {m : ℕ} (hm : 3 ≤ m) (hm3 : 2 ^ m % 
       intro hc
       have : CharP K 3 := ringChar.of_eq hc
       have hez : e z ∈ Subgroup.center (SpecialLinearGroup (Fin n) K) :=
-        mem_center_of_mulEquiv e hz
+        mem_center_map e hz
       obtain ⟨r, -, hr⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hez
       have hez3 : (e z) ^ 3 = 1 := by rw [← map_pow, hz3, map_one]
       have hr3 : r ^ 3 = 1 := by
@@ -397,7 +400,7 @@ theorem inducesKindSL_of_inducesStdKind {m : ℕ} (hm : 3 ≤ m) (hm3 : 2 ^ m % 
     have hcard : Nat.card (unitarySU p f K 3) =
         (2 ^ m) ^ 3 * ((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 3 - 1) := by
       rw [← Nat.card_congr e.toEquiv, hcardL]
-    rw [card_unitarySU_three hK] at hcard
+    rw [GH74.GLS.Stage2.Signalizer.Odd87.card_unitarySU_three hK] at hcard
     exact (su3Order_ne_sl3Order hK.prime hp3 hK.one_le rfl hQ8 hcard).elim
   | psp r K hr h =>
     obtain ⟨e, -⟩ := h

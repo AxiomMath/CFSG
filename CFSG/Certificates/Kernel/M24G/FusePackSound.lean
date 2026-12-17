@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.M24G.BfsMapSound
 import CFSG.Certificates.Kernel.M24G.BfsReplaySound
 import CFSG.Certificates.Kernel.M24G.FixOctSound
 import all CFSG.Certificates.Kernel.M24G.BfsFacts
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -72,7 +73,7 @@ theorem laneP_key {t : Array Nat} (ht : DuadV t) {j : Nat} (hj : j < 24) :
     laneP (Native.kzeroKey t) j = t.toList.getD j 0 := by
   have hlen : t.toList.length = 24 := by rw [Array.length_toList, ht.1]
   rw [key_pkL ht, laneP, lane_pkL _ (fun x hx => duadV_lt32 ht x (List.mem_reverse.1 hx)),
-    duad_getD_lt _ _ (by rw [List.length_reverse, hlen]; omega), duad_getD_lt _ _ (by omega),
+    getD_lt _ _ (by rw [List.length_reverse, hlen]; omega), getD_lt _ _ (by omega),
     List.getElem_reverse]
   congr 1
   omega

@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.McLCls.Glue2
 public import Certificates.Kernel.McLCls.E8
 public import CFSG.Certificates.Kernel.PermCent.OrbGroup
+import CFSG.Mathlib.Basic.Finite.Defs
+import CFSG.Init.Core
 
 public section
 
@@ -58,7 +60,7 @@ theorem t0_comm {c : Equiv.Perm (Fin 275)} (hc : c ∈ F.H) : c * F.t0 = F.t0 * 
 
 theorem IE_gens : ∀ k < IE.ng, PRep 275 9 (IE.G k) (gH k) := by
   have h := e8gens
-  simp only [band] at h
+  simp only [CFSG.band_true] at h
   intro k hk
   have hk2 : k < 2 := hk
   interval_cases k
@@ -90,7 +92,7 @@ theorem IE_closed {c : Nat → Equiv.Perm (Fin 275)}
         exact ha _ (hb y hy)
       one_mem' := fun y hy => by simpa using hy
       inv_mem' := fun {a} ha y hy => by
-        obtain ⟨z, hz, e⟩ := CFSG.KC.OrbGroup.surj_of_mapsTo (T := C) (fun z => a * z * a⁻¹)
+        obtain ⟨z, hz, e⟩ := CFSG.surj_of_mapsTo (T := C) (fun z => a * z * a⁻¹)
           (fun u v e => by simpa using e) ha y hy
         rw [← e]
         have e2 : a⁻¹ * (a * z * a⁻¹) * a⁻¹⁻¹ = z := by group
@@ -134,15 +136,15 @@ theorem inv_mem_IE {c : Nat → Equiv.Perm (Fin 275)} (hcT : ∀ i < IE.N, PRep 
     group
   have hgt := t0_comm hg
   have hcv := CFSG.KS.Raw.Orb.allN_iff.1 cov j hj
-  rcases bif_iff.1 hcv with ⟨-, hcv⟩ | ⟨h0, -⟩
-  · rcases bif_iff.1 hcv with ⟨h1, -⟩ | ⟨-, hcv⟩
+  rcases MonsterExist.ShortKey.bRec_true.1 hcv with ⟨-, hcv⟩ | ⟨h0, -⟩
+  · rcases MonsterExist.ShortKey.bRec_true.1 hcv with ⟨h1, -⟩ | ⟨-, hcv⟩
     · exfalso
       apply hy1
       have e := eq_of_beq hsj prep_one h1
       have e2 : y = g⁻¹ * s * g := by rw [hs]; group
       rw [e2, e]
       group
-    rcases bif_iff.1 hcv with ⟨h1, -⟩ | ⟨-, hcv⟩
+    rcases MonsterExist.ShortKey.bRec_true.1 hcv with ⟨h1, -⟩ | ⟨-, hcv⟩
     · exfalso
       apply hyt
       have e := eq_of_beq hsj prep_cen4 h1
@@ -151,7 +153,7 @@ theorem inv_mem_IE {c : Nat → Equiv.Perm (Fin 275)} (hcT : ∀ i < IE.N, PRep 
       calc g⁻¹ * F.t0 * g = g⁻¹ * (F.t0 * g) := by group
         _ = g⁻¹ * (g * F.t0) := by rw [hgt]
         _ = F.t0 := by group
-    obtain ⟨hk, hk2⟩ := band.1 hcv
+    obtain ⟨hk, hk2⟩ := CFSG.band_true.1 hcv
     have hkN := Nat.blt_eq.mp hk
     have e := eq_of_beq hsj (hcT _ hkN) hk2
     obtain ⟨j', hj', e'⟩ := IE_closed hc g⁻¹ (F.H.inv_mem hg) _ hkN
@@ -166,7 +168,7 @@ theorem bfsK_zero {ng N : Nat} {G T E S : Nat → Nat}
     (hk : CFSG.KC.BfsPin.bfsK 275 9 ng G N T E S = true) :
     T 0 = pidn 275 9 := by
   unfold CFSG.KC.BfsPin.bfsK at hk
-  simp only [band] at hk
+  simp only [CFSG.band_true] at hk
   exact Nat.eq_of_beq_eq_true hk.2.2.2.1
 
 theorem e8_at {ng N : Nat} {G T E S : Nat → Nat}
@@ -243,7 +245,7 @@ theorem e8_at {ng N : Nat} {G T E S : Nat → Nat}
     calc y = c⁻¹ * (c * y * c⁻¹) * c := by group
       _ = c⁻¹ * (c * z * c⁻¹) * c := by rw [e]
       _ = z := by group
-  rcases bif_iff.1 h2 with ⟨h3, -⟩ | ⟨-, h3⟩
+  rcases MonsterExist.ShortKey.bRec_true.1 h2 with ⟨h3, -⟩ | ⟨-, h3⟩
   · left
     have e := eq_of_beq (hcT ib hib) (hcT ia hia) h3
     rw [ea, eb] at e
@@ -268,7 +270,7 @@ theorem e8_fact : ∀ x ∈ F.H, ∀ a ∈ F.H, ∀ b ∈ F.H, x ≠ 1 → (∃ 
     x * b = b * x → a * b = b * a → b = a ∨ b = a * F.t0 := by
   intro x hx a ha b hb hx1 ⟨p, hp, hxp⟩ ha2 ha1 hat hb2 hb1 hbt hxa hxb hab
   have hg := e8gens
-  simp only [band] at hg
+  simp only [CFSG.band_true] at hg
   obtain ⟨g5, g7, g3a, g3b, -, -⟩ := hg
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hp
   rcases hp with rfl | rfl | rfl

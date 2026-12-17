@@ -20,14 +20,10 @@ omit [Finite V] in
 theorem commV_hc (L : Subgroup (MulAut V)) : ∀ g ∈ L, ∀ v : V, g v * v⁻¹ ∈ commV L :=
   fun g hg v => Subgroup.subset_closure ⟨g, hg, v, rfl⟩
 
-omit [Finite V] in
-theorem commV_hLW (L : Subgroup (MulAut V)) : ∀ g ∈ L, ∀ w ∈ commV L, g w ∈ commV L :=
-  fun _ hg _ hw => commV_invariant_self L _ hg _ hw
-
 theorem dich_case1 (hV : ∀ v : V, v ^ 2 = 1) {A L : Subgroup (MulAut V)} (h : B59Case1 A L) :
     commV L ⊔ fixV L = ⊤ := by
   obtain ⟨-, ⟨-, -, hodd⟩, hS⟩ := h
-  exact sup_fixV_eq_top_of_odd (commV_hLW L) (commV_hc L) hV (Nat.odd_iff.2 (by omega)) hS
+  exact sup_fixV_eq_top_of_odd (commV_invariant_self L) (commV_hc L) hV (Nat.odd_iff.2 (by omega)) hS
 
 omit [Finite V] in
 theorem index_eq_two_of_three {S : Subgroup V} (hne : S ≠ ⊤)
@@ -57,8 +53,8 @@ theorem dich_case5
     rw [h] at hA4
     simp at hA4
   obtain ⟨D⟩ := exists_natQuot3 hnat
-  exact sup_fixV_eq_top_of_R (commV_hLW L) (commV_hc L) hS
-    (D.hR (fun z hz g hg => hz.1 g hg) hAL hAne hA2.2 (commV_hLW L))
+  exact sup_fixV_eq_top_of_R (commV_invariant_self L) (commV_hc L) hS
+    (D.hR (fun z hz g hg => hz.1 g hg) hAL hAne hA2.2 (commV_invariant_self L))
 
 omit [Finite V] in
 theorem dich_case4 {A L : Subgroup (MulAut V)} (h : B59Case4 A L) :
@@ -71,12 +67,12 @@ theorem dich_case4 {A L : Subgroup (MulAut V)} (h : B59Case4 A L) :
     by_cases htop : commV L ⊔ fixV L = ⊤
     · exact Or.inl htop
     · exact Or.inr ⟨⟨K, hK, hf, hcard, hreal⟩, index_eq_two_of_three htop
-        (sup_fixV_natural3 (commV_hLW L) (commV_hc L) D)⟩
-  · refine Or.inl (sup_fixV_eq_top_of_h1 (commV_hLW L) (commV_hc L) ?_)
+        (sup_fixV_natural3 (commV_invariant_self L) (commV_hc L) D)⟩
+  · refine Or.inl (sup_fixV_eq_top_of_h1 (commV_invariant_self L) (commV_hc L) ?_)
     have hm' : 1 < m := by
       rcases hm with ⟨k, rfl⟩
       omega
-    exact natural_h1_vanish hcard hm' (commV_hLW L) hreal
+    exact natural_h1_vanish hcard hm' (commV_invariant_self L) hreal
 
 omit [Finite V] in
 theorem dich_case3
@@ -111,8 +107,8 @@ theorem dich_case3
         rcases hm with ⟨k, rfl⟩
         omega
       exact fun f hf _ => natural_h1_vanish hcard hm' (hLI i) ⟨π, hreal i⟩ f hf
-  exact sup_fixV_eq_top_of_R (commV_hLW L) (commV_hc L) hS
-    (hR_of_directSum hsup2 hinf2 (hLI 0) (hLI 1) (commV_hLW L) (hRi 0) (hRi 1))
+  exact sup_fixV_eq_top_of_R (commV_invariant_self L) (commV_hc L) hS
+    (hR_of_directSum hsup2 hinf2 (hLI 0) (hLI 1) (commV_invariant_self L) (hRi 0) (hRi 1))
 
 omit [Finite V] in
 theorem dich_case2 {A L : Subgroup (MulAut V)} (h : B59Case2 A L) :
@@ -133,7 +129,7 @@ theorem dich_case2 {A L : Subgroup (MulAut V)} (h : B59Case2 A L) :
   have hLcomm : L ≤ B19.commLeSub (commV L) := B19.commV_le_iff.1 le_rfl
   have hle : L ⊔ A ≤ B19.commLeSub (commV L) := sup_le hLcomm hAcomm
   have hcomm : commV (L ⊔ A) = commV L :=
-    le_antisymm (B19.commV_le_iff.2 hle) (B19.commV_mono le_sup_left)
+    le_antisymm (B19.commV_le_iff.2 hle) (H13.Mat.commV_mono_mat le_sup_left)
   refine ⟨hcomm, ?_, fixV_inf_eq_bot_of_sym5 hπ ▸ inf_comm _ _⟩
   rw [hcomm]
   exact sup_fixV_eq_top_of_h1 hLA (fun g hg v => hle hg v) (sym5_h1_vanish hLA hreal)

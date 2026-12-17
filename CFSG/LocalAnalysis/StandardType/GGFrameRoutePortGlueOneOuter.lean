@@ -2,17 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFrameRoutePortGlueOne
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldCyclic
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 import CFSG.LocalAnalysis.StandardType.GGRawAutRest
 import CFSG.LocalAnalysis.StandardType.GGRecipeFieldOmega
 import CFSG.GroupTheory.ElementaryAbelianTransport
@@ -22,6 +15,9 @@ import CFSG.LocalAnalysis.StandardType.GGRecipeFieldOmegaModel
 import CFSG.LocalAnalysis.StandardType.GGOuterThreeRankPlusFour
 import CFSG.Mathlib.GroupTheory.CardLeSqOfTower
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.TitsGen
+public import CFSG.Sporadic.Schreier.TitsAbelCheckInputs
+public import CFSG.Sporadic.Schreier.TitsPrimCheckInputs
+public meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
 
 public section
 
@@ -42,7 +38,7 @@ theorem ggOuterThreeRank_of_mulEquiv {R R' : Type} [Group R] [Group R'] (e : R �
     obtain ⟨r', hx⟩ := MonoidHom.mem_range.mp hxI
     have hconj : MulAut.conj (e.symm r') = a := by
       apply (MulAut.congr e).injective
-      rw [CFSG.StandardType.mulAut_congr_conj, MulEquiv.apply_symm_apply]
+      rw [congr_conj_eq, MulEquiv.apply_symm_apply]
       exact hx
     have ha1 : a = 1 := by
       have haI : a ∈ A ⊓ (MulAut.conj : R →* MulAut R).range :=

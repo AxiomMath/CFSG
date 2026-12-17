@@ -37,7 +37,7 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1Lem512
 public import CFSG.Quasithin.Vol2.Ch5Sec2LocalProp526
 public import CFSG.Quasithin.Vol2.Ch6Defs
 public import CFSG.Quasithin.Vol2.Ch6Vocab
-public import CFSG.StronglyEmbedded.MatrixGroups.PSL2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -90,7 +90,7 @@ theorem centerOf_le_centralizer_two [Finite G] {L P S : Subgroup G} (hLP : L ≤
     CFSG.Quasithin.H13.NQCat.G2Rad.mem_normalizer_centerOf
       (le_normalizer_pCoreOf 2 P (hLP hℓ))
   have hcard : Nat.card (centerOf Q) ≤ 2 := by
-    rw [centerOf_eq_map_center, Subgroup.card_map_of_injective Q.subtype_injective]
+    rw [SBd9.centerOf_eq_map, Subgroup.card_map_of_injective Q.subtype_injective]
     exact hZ
   have hLC := le_centralizer_of_card_le_two hLZ hcard
   rintro z ⟨hzS, hzc⟩
@@ -121,13 +121,6 @@ theorem isQ8D8_pCoreOf_of_mulEquiv {H : Type*} [Group H] {A : Subgroup G} {B : S
     (e : ↥A ≃* ↥B) (h : IsQ8D8 ↥(pCoreOf 2 B)) : IsQ8D8 ↥(pCoreOf 2 A) :=
   isQ8D8_of_mulEquiv (pCoreOfMulEquiv e 2).symm h
 
-theorem commutator_eq_top_of_perfect {K : Subgroup G} (h : ⁅K, K⁆ = K) :
-    commutator ↥K = ⊤ := by
-  have htop : (⊤ : Subgroup ↥K).map K.subtype = K := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  apply Subgroup.map_injective K.subtype_injective
-  rw [commutator_def, Subgroup.map_commutator, htop, h]
-
 end Abstract
 
 section Model
@@ -139,7 +132,7 @@ theorem isQ8D8_pCoreOf_normal {X : Type} [Group X] [Finite X] {Y : Subgroup X}
     IsQ8D8 ↥(pCoreOf 2 Y) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨V, hVn, hV, hA⟩ := hext
-  have hq := Q8D8Rec.isQ8D8_of_perfect_alt5 V hV hA (commutator_eq_top_of_perfect hperf)
+  have hq := Q8D8Rec.isQ8D8_of_perfect_alt5 V hV hA (commutator_top_of_perfect hperf)
   have hWY : V.map Y.subtype ≤ Y := by
     rintro _ ⟨v, -, rfl⟩
     exact v.2

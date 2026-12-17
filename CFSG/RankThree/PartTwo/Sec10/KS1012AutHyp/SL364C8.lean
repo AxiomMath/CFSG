@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec10.KS1012AutHyp.SL364C1
 public import CFSG.RankThree.PartTwo.Sec10.KS1012AutHyp.SL364C6
 public import CFSG.RankThree.PartTwo.Sec10.KS1012AutHyp.SL364C7
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofL364Lift
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -21,7 +23,7 @@ theorem sq_eq_one_rootGL_K64 {u : Fin 3 → K64} {g : GL (Fin 3) K64} (hg : g �
     ← two_smul K64 ψ, h2, zero_smul, elemMat_zero]
 
 theorem isPGroup_two_rootSL_K64 (u : Fin 3 → K64) : IsPGroup 2 (rootSL u) := by
-  apply isPGroup_two_of_sq_eq_one
+  apply OddStandard.Solomon75.isPGroup_two_of_sq
   intro x hx
   apply Subtype.ext
   rw [Subgroup.coe_pow, Subgroup.coe_one]
@@ -31,7 +33,7 @@ theorem card_le_nine_K64 {F : Subgroup (MulAut (CFSG.Open.StatedSL 3 K64))}
     (hF : CFSG.Open.IsElemAbelian 3 F) (hD : ∀ g ∈ F, Dhom K64 g ∈ linearAutGroup 3 K64) :
     Nat.card F ≤ 9 := by
   have hB : CFSG.Open.IsElemAbelian 3 (F.map (Dhom K64)) :=
-    CFSG.RankThree.PartTwo.Sec4.isElemAbelian_map _ hF
+    LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hF
   have hle : F.map (Dhom K64) ≤ linearAutGroup 3 K64 := by
     rintro _ ⟨g, hg, rfl⟩
     exact hD g hg
@@ -65,7 +67,7 @@ theorem conc_of_cube_one_K64 {F : Subgroup (MulAut (CFSG.Open.StatedSL 3 K64))}
     stab_zpowers h3 hstab⟩
   · rw [Subgroup.zpowers_le]
     exact hg
-  · rw [card_zpowers_eq_three h3 hg1]
+  · rw [Sec13.card_zpowers_of_pow_three h3 hg1]
     omega
 
 theorem conc_of_linear {F : Subgroup (MulAut (CFSG.Open.StatedSL 3 K64))}
@@ -77,7 +79,7 @@ theorem conc_of_linear {F : Subgroup (MulAut (CFSG.Open.StatedSL 3 K64))}
   · push Not at h3
     have hBr : F.map (Dhom K64) ≤ (conjAut 3 K64).range := by
       rintro _ ⟨g, hg, rfl⟩
-      rw [← CFSG.RankThree.PartTwo.Sec4.linearAutGroup_three_eq_range]
+      rw [← GH74.GLS.Stage2.Signalizer.Ivk8.linearAutGroup_three_eq_range]
       exact hD g hg
     have hBcard : 4 ≤ Nat.card (F.map (Dhom K64)) := by
       rw [Subgroup.card_map_of_injective (Dhom_injective K64)]

@@ -22,7 +22,7 @@ theorem mem_iff_starHom_mem (h : Hyp27 H R M K) (hs : StarHyp R K V)
     refine ⟨K.mul_mem (K.inv_mem hn.2) k.2, ?_⟩
     have h1 : conjAct V (n⁻¹ * ⟨k, hs.K_le_normalizer_V k.2⟩) = 1 := by
       rw [map_mul, map_inv, hne, coe_starK, inv_mul_cancel]
-    exact (conjAct_eq_one_iff' _).1 h1
+    exact (a6br_conjAct_eq_one_iff _).1 h1
   rw [hKC] at hc
   have e : (k : G) = n * ((n : G)⁻¹ * k) := by group
   rw [e]

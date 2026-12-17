@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1D
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 

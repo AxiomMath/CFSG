@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.StandardType.FS81.Defs
 import CFSG.LocalAnalysis.StandardType.FS81.OmMonomialAux
 import CFSG.LocalAnalysis.StandardType.FS81.SpMatAlg
 import TauCeti.Data.Finset.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -12,19 +15,6 @@ namespace CFSG.StandardType.FrameRoute.FS81
 open scoped Matrix
 
 variable {n : ℕ}
-
-private lemma omm_two_mul_lt_two_pow_pred (n : ℕ) (hn : 5 ≤ n) : 2 * n < 2 ^ (n - 1) := by
-  induction n, hn using Nat.le_induction with
-  | base => norm_num
-  | succ n hn ih =>
-      have h2 : 2 ^ (n + 1 - 1) = 2 * 2 ^ (n - 1) := by
-        calc 2 ^ (n + 1 - 1) = 2 ^ n := by rw [Nat.add_sub_cancel]
-          _ = 2 ^ ((n - 1) + 1) := by rw [Nat.sub_add_cancel (by omega : 1 ≤ n)]
-          _ = 2 ^ (n - 1) * 2 := pow_succ 2 (n - 1)
-          _ = 2 * 2 ^ (n - 1) := by ring
-      rw [h2]
-      have h3 : n + 1 < 2 ^ (n - 1) := by omega
-      omega
 
 private lemma omm_lt_arith {n w : ℕ} (hn : 5 ≤ n) (hw2 : 2 ≤ w) (hwn : w < n) :
     n < (n - w + 1) * 2 ^ (w - 1) := by
@@ -96,7 +86,7 @@ private theorem omm_weight_one {P : Matrix (Fin n) (Fin n) (ZMod 3)} (hn : 5 ≤
       calc (Finset.univ.filter (fun l' => omm_supp (P.col l') = A)).card
           ≤ (Finset.univ : Finset (Fin n)).card := Finset.card_filter_le _ _
         _ = n := by simp
-    have hgt : 2 * n < 2 ^ (n - 1) := omm_two_mul_lt_two_pow_pred n hn
+    have hgt : 2 * n < 2 ^ (n - 1) := sec7_two_lt_pow_pred n hn
     omega
   · have hlt : A.card < n := by omega
     obtain ⟨d, hdA⟩ : ∃ d : Fin n, d ∉ A := by

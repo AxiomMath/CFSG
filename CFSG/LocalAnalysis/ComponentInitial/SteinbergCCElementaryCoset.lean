@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.FaithfulSimple.SectionAction
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -10,10 +12,6 @@ namespace CFSG.LocalAnalysis.ComponentInitial
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem inv_mul_mul_mem_of_mem_normalizer {H : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (H : Set G)) {h : G} (hh : h ∈ H) : g⁻¹ * h * g ∈ H :=
-  (mem_normalizer_iff''.mp hg h).mp hh
 
 section Section
 
@@ -38,7 +36,7 @@ theorem sectionRightConj_mk_eq_iff (hK : g ∈ normalizer (K : Set G))
     (hL : g ∈ normalizer (L : Set G)) (k : K) :
     sectionRightConj hK hL (QuotientGroup.mk k) = (QuotientGroup.mk k : K ⧸ L.subgroupOf K) ↔
       g⁻¹ * (k : G)⁻¹ * g * k ∈ L := by
-  let k' : K := ⟨g⁻¹ * k * g, inv_mul_mul_mem_of_mem_normalizer hK k.2⟩
+  let k' : K := ⟨g⁻¹ * k * g, Quasithin.Asc94.conj_mem_of_normalizer hK k.2⟩
   rw [sectionRightConj_mk hK hL k k' rfl, QuotientGroup.eq, mem_subgroupOf]
   have h : ((k'⁻¹ * k : K) : G) = g⁻¹ * (k : G)⁻¹ * g * k := by
     simp only [k', Subgroup.coe_mul, Subgroup.coe_inv]
@@ -65,7 +63,7 @@ theorem conj_mem_coset_of_inv_mul_eq (hK : g ∈ normalizer (K : Set G))
         sectionRightConj hK hL (QuotientGroup.mk y) = QuotientGroup.mk (⟨k, hk⟩ : K)) :
     ∃ l ∈ L, (y : G) * (g * k) * (y : G)⁻¹ = g * l := by
   let kK : K := ⟨k, hk⟩
-  let ya : K := ⟨g⁻¹ * y * g, inv_mul_mul_mem_of_mem_normalizer hK y.2⟩
+  let ya : K := ⟨g⁻¹ * y * g, Quasithin.Asc94.conj_mem_of_normalizer hK y.2⟩
   have hya : sectionRightConj hK hL (QuotientGroup.mk y) =
       (QuotientGroup.mk ya : K ⧸ L.subgroupOf K) := sectionRightConj_mk hK hL y ya rfl
   refine ⟨g⁻¹ * y * g * k * (y : G)⁻¹, ?_, by group⟩
@@ -117,7 +115,7 @@ theorem mk_inv_mul_conj_coset_mul (hLK : L ≤ K) (hK : g ∈ normalizer (K : Se
     (h : g⁻¹ * ((y : G)⁻¹ * (g * l) * y) ∈ K) :
     (QuotientGroup.mk (⟨g⁻¹ * ((y : G)⁻¹ * (g * l) * y), h⟩ : K) : K ⧸ L.subgroupOf K) =
       (sectionRightConj hK hL (QuotientGroup.mk y))⁻¹ * QuotientGroup.mk y := by
-  let ya : K := ⟨g⁻¹ * (y : G)⁻¹ * g, inv_mul_mul_mem_of_mem_normalizer hK (K.inv_mem y.2)⟩
+  let ya : K := ⟨g⁻¹ * (y : G)⁻¹ * g, Quasithin.Asc94.conj_mem_of_normalizer hK (K.inv_mem y.2)⟩
   have hya : sectionRightConj hK hL (QuotientGroup.mk y⁻¹) =
       (QuotientGroup.mk ya : K ⧸ L.subgroupOf K) :=
     sectionRightConj_mk hK hL y⁻¹ ya (by simp [ya])

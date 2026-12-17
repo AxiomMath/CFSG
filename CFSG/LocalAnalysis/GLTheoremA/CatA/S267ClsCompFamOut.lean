@@ -6,6 +6,7 @@ import CFSG.GH74.Generic.S45.LUniVec
 import CFSG.ClassicalGroups.Orthogonal.MinusPlaneFrames
 import CFSG.RankThree.Classical.SteinbergBJOrthogonalDerivedCentralizer
 public import CFSG.ClassicalGroups.Orthogonal.Hyperbolic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -297,7 +298,7 @@ theorem not_forall_semiConj_pow_zero [Finite K] {σ₀ : K →+* K} {U W : Submo
   let i₁ : Fin (finrank K U) := ⟨1, by omega⟩
   have hi : i₀ ≠ i₁ := Fin.ne_of_val_ne zero_ne_one
   have hfv : b.coord i₁ (b i₀) = 0 := by
-    rw [Basis.coord_apply, Basis.repr_self, Finsupp.single_apply, ite_eq_right hi]
+    rw [Basis.coord_apply, Basis.repr_self, Finsupp.single_apply, ite_eq_right hi.symm]
   have hfc : ∀ c : K, (c • b.coord i₁) (b i₀) = 0 := fun c => by
     rw [LinearMap.smul_apply, hfv, smul_zero]
   have hmem : ∀ c : K, LinearEquiv.transvection (hfc c) ∈
@@ -479,7 +480,7 @@ theorem not_forall_semiConj_pow_polarBilin [Finite K] (hodd : Odd (Nat.card K))
     obtain ⟨g, hg, hge⟩ := ((hP P).1 w hw a).1
     refine ⟨g, by rw [hO]; exact hg, fun x => ?_⟩
     have e := congrArg (fun M : U →ₗ[K] U => M x) hge
-    simp only [LinearEquiv.coe_coe] at e
+    simp only [LinearEquiv.coe_toLinearMap] at e
     rw [e, CFSG.LocalAnalysis.ComponentInitial.orthElementaryMap_apply, hN₁, hN₂,
       CFSG.ClassicalGroups.Orthogonal.polar_smul_right_eq,
       CFSG.ClassicalGroups.Orthogonal.map_smul_eq_sq]
@@ -493,7 +494,7 @@ theorem not_forall_semiConj_pow_polarBilin [Finite K] (hodd : Odd (Nat.card K))
       · rw [hN₂, hQw, zero_mul, neg_zero, zero_smul]
     · refine ⟨w, ?_, ?_⟩
       · rw [hN₁, QuadraticMap.polar_comm, hew, zero_smul, zero_sub,
-          CFSG.ClassicalGroups.Orthogonal.polar_self_eq_two_mul, neg_ne_zero]
+          HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, neg_ne_zero]
         exact smul_ne_zero (mul_ne_zero h2 hQw) he0
       · rw [hN₂, QuadraticMap.polar_comm, hew, mul_zero, neg_zero, zero_smul]
   have hTU : ∀ u ∈ U, glEquiv y ((ModelGen.semiMap A σ)^[k] u) ∈ U :=

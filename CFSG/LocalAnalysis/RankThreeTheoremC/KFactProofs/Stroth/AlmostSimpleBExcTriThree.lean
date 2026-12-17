@@ -38,7 +38,7 @@ theorem chevTwoPClosureOddTrialityD4Three_holds : ChevTwoPClosureOddTrialityD4Th
     have hn := q.exponent_pos
     have hCEM0 := (CFSG.RankThree.PartTwo.Sec4.Census.bridgeExceptional46).trialityD4 q hv hq2
     have hCEM : ChevalleyExceptionalModel L .trialityD4 2 q.exponent :=
-      CFSG.RankThree.PartOne.chevalleyExceptionalModel_congr e.symm hCEM0
+      SectionRank.QTK.chevalley_mulEquiv e.symm hCEM0
     obtain ⟨K, hKf, hKfin, σ, hKcard, hσ, ⟨eL⟩⟩ :=
       exists_mulEquiv_graphFixedRootGroup_card .D4 Nat.prime_two hn hCEM.2
     have hK : Nat.card K = (2 ^ q.exponent) ^ 3 := hKcard

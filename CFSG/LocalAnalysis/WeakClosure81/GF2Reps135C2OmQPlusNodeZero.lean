@@ -14,15 +14,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.LieType.Universal.Spin CFSG.Quasithin.SmithCurtis
 
-private theorem c2slomqnz_d'Scalar_eq_dScalar {n : ℕ} (hn : 3 ≤ n) {F : Type} [Field F]
-    [Finite F] [CharP F 2] {k : Type*} [Field k] (χ : spinGroup (quadPlus n F) → k)
-    (i : Fin n) :
-    (omPlusCurtisDatum n F hn).d'Scalar χ i = (omPlusCurtisDatum n F hn).dScalar χ i :=
-  CFSG.LieType.Steinberg.curtisDatumOf_d'Scalar_eq_dScalar
-    (CFSG.LieType.Steinberg.SpinPlus.isCTGroupDatum hn) (plusDatum_steinbergExtras hn)
-    (CFSG.StandardType.GGRootSpinPlus.bruhatExtras hn) 2
-    (fun _ hγ => isPGroup_plusRootGroup n F hn hγ) χ i
-
 theorem omq_omPlus_node_zero_dichotomy (h1 : OmqPlusWeightVector) (h2 : OmqRankFromWeights)
     {n : ℕ} (hn : 3 ≤ n) {F : Type} [Field F] [Finite F] [CharP F 2] (hF4 : 4 ≤ Nat.card F)
     {k V : Type} [Field k] [CharP k 2] [AddCommGroup V] [Module k V] [Module.Finite k V]
@@ -70,7 +61,7 @@ theorem omq_omPlus_node_zero_dichotomy (h1 : OmqPlusWeightVector) (h2 : OmqRankF
       · have hne : μ i ≠ (omPlusCurtisDatum n F hn).dScalar χ i := fun h => hi ((hJ i).mp h)
         rcases ht.mu_eq i with h0 | hd
         · exact h0
-        · exact absurd (hd.trans (c2slomqnz_d'Scalar_eq_dScalar hn χ i)) hne
+        · exact absurd (hd.trans (c2slomqsi_d'Scalar_eq_dScalar hn χ i)) hne
     obtain ⟨β, hβ⟩ := omq_omPlus_iso_natural hn hF ι hσ ht hμzero (a := a) hχ
     exact ⟨a, β, hβ⟩
   · right

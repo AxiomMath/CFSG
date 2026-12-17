@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.SpecialLinear.QuasisimpleCartanRank
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -49,7 +50,7 @@ theorem mem_map_unitriangular_of_mem_range (hker : π.ker ≤ LinearFlag.scalars
       rw [LinearFlag.card_unitriangular (K := F) (n := n),
         @Nat.card_eq_fintype_card F (Fintype.ofFinite F), hmcard, pow_mul]
     have hZodd : Odd (Nat.card (LinearFlag.scalars n F)) :=
-      (CFSG.ClassicalGroups.SpecialLinear.odd_card_sub_one_of_char_two (F := F)).of_dvd_nat
+      (odd_card_sub_one (F := F)).of_dvd_nat
         (LinearFlag.card_scalars_dvd (K := F) (n := n) hn)
     have key : ∀ (h : SpecialLinearGroup (Fin n) F) (e : H), π h = e →
         e ∈ Subgroup.normalizer ((LinearFlag.unitriangular n F).map π : Set H) →

@@ -86,7 +86,7 @@ theorem ggF4JB_unitary_block
   have hrange' : ψc.range = L := by
     change (ψ.comp (MulAut.conj c).toMonoidHom).range = L
     rw [ggNSPosPD_range_comp_conj, hrange]
-  have hufd : UnitaryFieldData 2 f' K := ggNSPosPC_ufd h'
+  have hufd : UnitaryFieldData 2 f' K := ggNSPosPE3_ufd h'
   have hDleBs : D ≤ Bs := hcfg.1.1.2.2.1.1.trans hcfg.1.1.2.1.1
   let ψ' : ↥(unitarySU 2 f' K (m + 1)) →* G := nsJA2Cover h'.card ψc
   let δwit : (e : G) → e ∈ Bs → Fin (m + 1) → Kˣ := fun e he =>
@@ -169,7 +169,7 @@ theorem ggF4JB_unitary
   classical
   obtain ⟨K, hKfield, hKfin, hKchar, hK, ψc, P, h', -, -, hP3, hJeqY⟩ :=
     ggF4JB_unitary_block hRig hcfg hf hpf hLlab
-  have hufd : UnitaryFieldData 2 f K := ggNSPosPC_ufd h'
+  have hufd : UnitaryFieldData 2 f K := ggNSPosPE3_ufd h'
   let ψ' : ↥(unitarySU 2 f K 4) →* G := nsJA2Cover hK ψc
   let Y : Subgroup G := (TableBUE.blockSU (K := K) (n := f) P).map ψ'
   have hker' : ψ'.ker ≤ Subgroup.center ↥(unitarySU 2 f K 4) :=

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm6.Glue.L2Cent
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.GLS.IVK.Defs
 
 public section
 
@@ -21,15 +23,6 @@ theorem isEA_of_isFourSubgroup {X : Type} [Group X] {U : Subgroup X} (hU : IVK.I
     rwa [pow_two] at this
   · have := (IsMulCommutative.is_comm (M := ↥U)).comm ⟨a, ha⟩ ⟨b, hb⟩
     exact congrArg Subtype.val this
-
-theorem isFourSubgroup_of_isEA {X : Type} [Group X] {U : Subgroup X} (hU : Dihedral.IsEA U)
-    (hc : Nat.card U = 4) : IVK.IsFourSubgroup U := by
-  refine ⟨?_, hc⟩
-  have hcomm : IsMulCommutative ↥U := ⟨⟨fun a b => Subtype.ext ((hU a a.2).2 b b.2)⟩⟩
-  exact { toIsMulCommutative := hcomm
-          exponent_dvd_p := Monoid.exponent_dvd_iff_forall_pow_eq_one.2 (fun g => by
-            have := (hU g g.2).1
-            exact Subtype.ext (by simpa [pow_two] using this)) }
 
 variable [Finite G]
 
@@ -228,14 +221,14 @@ theorem ip_cent_four (h : SitFacts x Kb e N T) (h13fa : IVK.IVK_1_3f_a)
   intro V hVP hV
   obtain ⟨U, hUP, hU4, hUC, hUF⟩ := h13fb F h.hF ↥Kb e N
   have hV4 : IVK.IsFourSubgroup (timgP h V) :=
-    isFourSubgroup_of_isEA (isEA_timgP h hVP hV.1) (by rw [card_timgP h hVP]; exact hV.2)
+    A7.isFourSubgroup_of_isEA (isEA_timgP h hVP hV.1) (by rw [card_timgP h hVP]; exact hV.2)
   obtain ⟨g, hgPt, hgU⟩ := h13fa F h.hF ↥Kb e N U (timgP h V) hUP (timgP_le h V) hU4 hV4
   have hD : (IVK.innDiagSub e).Normal := IVK.innDiagSub_normal e
   have hFD : IVK.innDiagSub e ⊓ IVK.fieldAutSub e = ⊥ := IVK.innDiagSub_inf_fieldAutSub e
   have hUFc : ∀ u ∈ U, ∀ f ∈ IVK.fieldAutSub e, u * f = f * u := by
     intro u hu f hf
     have : f ∈ Subgroup.centralizer (U : Set (MulAut ↥Kb)) := by
-      rw [hUC]; exact mem_sup_right hf
+      rw [hUC]; exact Subgroup.mem_sup_right hf
     exact (Subgroup.mem_centralizer_iff.1 this) u hu
   have hUV : ∀ u ∈ U, g * u * g⁻¹ ∈ timgP h V := by
     intro u hu
@@ -311,7 +304,7 @@ theorem ip_cent_four (h : SitFacts x Kb e N T) (h13fa : IVK.IVK_1_3f_a)
         _ = g⁻¹ * (phig x Kb d * (g * u * g⁻¹)) * g := by rw [this]
         _ = (g⁻¹ * phig x Kb d * g) * u := by group
     rw [hUC] at hdU
-    obtain ⟨u, hu, f, hf, huf⟩ := (mem_sup_iff_of_comm hUFc).1 hdU
+    obtain ⟨u, hu, f, hf, huf⟩ := (mem_sup_iff_mul_of_commute hUFc).1 hdU
     obtain ⟨v, hv, hvu⟩ := (mem_timgP h hVP).1 (hUV u hu)
     have hvC := hVC v hv
     refine ⟨v, hv, v⁻¹ * d, ⟨T.mul_mem (T.inv_mem (hVP hv).1) hdT, mul_mem (inv_mem hvC) hdC, ?_⟩,

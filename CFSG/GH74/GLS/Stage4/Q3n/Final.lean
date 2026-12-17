@@ -1,22 +1,14 @@
 module
 
-public import CFSG.GH74.GLS.Stage4.Q3n.ProdCard
 public import CFSG.CharacterTheory.KleinFourBlocks.CentralProduct
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
 namespace CFSG.GH74.GLS.Stage4.Q3n
 
 open CFSG
-
-theorem eight_dvd_sq_sub_one {q : ℕ} (hq : Odd q) : 8 ∣ q ^ 2 - 1 := by
-  obtain ⟨j, rfl⟩ := hq
-  have h1 : (2 * j + 1) ^ 2 = 4 * (j * (j + 1)) + 1 := by ring
-  have h2 : 2 ∣ j * (j + 1) := (Nat.even_mul_succ_self j).two_dvd
-  obtain ⟨c, hc⟩ := h2
-  rw [h1, hc]
-  omega
 
 theorem padic_two_sub_one_add_one {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) :
     padicValNat 2 (q - 1) + 1 ≤ padicValNat 2 (q ^ 2 - 1) ∧
@@ -42,7 +34,7 @@ theorem padic_two_le_of_dvd_cases {q d a m : ℕ} (hq : Odd q) (hq3 : 3 ≤ q)
     (hd : d = 1 ∨ d = q ∨ d = q - 1 ∨ d = q + 1) (ha : 0 < a) (hm : 0 < m) (hda : d = a * m) :
     padicValNat 2 m + 1 ≤ padicValNat 2 (q ^ 2 - 1) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h8 := eight_dvd_sq_sub_one hq
+  have h8 := Nat.eight_dvd_sq_sub_one_of_odd hq
   have hne : q ^ 2 - 1 ≠ 0 := by
     have : 1 < q ^ 2 := by nlinarith
     omega
@@ -83,7 +75,7 @@ theorem final_contradiction {n : ℕ} (hn : 1 ≤ n)
     rw [CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two, hqF]
   have hK₁ : Nat.card ↥K₁ = 3 ^ n * ((3 ^ n) ^ 2 - 1) := by rw [Nat.card_congr e₁.toEquiv, hSL]
   have hK₂ : Nat.card ↥K₂ = 3 ^ n * ((3 ^ n) ^ 2 - 1) := by rw [Nat.card_congr e₂.toEquiv, hSL]
-  have hprod := card_sup_mul_card_inf hcomm
+  have hprod := card_sup_mul_inf_of_comm hcomm
   rw [hinter, hK₁, hK₂] at hprod
   have hM : Nat.card ↥(K₁ ⊔ K₂) * (K₁ ⊔ K₂).index = Nat.card M := Subgroup.card_mul_index _
   set idx := (K₁ ⊔ K₂).index with hidx_def
@@ -128,7 +120,7 @@ theorem final_contradiction {n : ℕ} (hn : 1 ≤ n)
   simp only [Nat.padicValNat_def] at hb₁ hb₂
   have hV3 : 3 ≤ multiplicity 2 (q ^ 2 - 1) :=
     (multiplicity_dvd_iff_le (p := 2) (a := q ^ 2 - 1) (n := 3) hq1).mp
-      (by simpa using eight_dvd_sq_sub_one hqodd)
+      (by simpa using Nat.eight_dvd_sq_sub_one_of_odd hqodd)
   have hd0 : d ≠ 0 := by
     have := blocksIrr_identity_re_pos ⟨ζ, hζ⟩
     rintro rfl

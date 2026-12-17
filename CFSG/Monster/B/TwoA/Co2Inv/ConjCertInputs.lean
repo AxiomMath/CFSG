@@ -6,7 +6,6 @@ public import CFSG.Monster.B.TwoA.Census.NatCert
 public meta import CFSG.Monster.B.TwoA.Co2Inv.Data
 public meta import CFSG.Monster.B.TwoA.Census.NatCert
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Matrix
-public import CFSG.Monster.B.Co2.MatrixCertBase
 public import CFSG.Monster.B.Co2.MatrixIsoBase
 public import CFSG.Monster.B.Co2.Order
 public import CFSG.Monster.B.Co2.SimpleBase
@@ -54,5 +53,13 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.B.Co2 CFSG.Monster.VisCert CFSG
     (List.range 24).all (fun k => (List.range 22).all fun j =>
       Native.actD 22 (gRows k) ((invRows[k]!)[j]!) == 1 <<< j) &&
     (List.range 22).all (fun t => rowOf rootConj t == (gRows 12)[t]!)
+
+end CFSG.Monster.B.TwoA.Co2Inv
+
+end
+
+namespace CFSG.Monster.B.TwoA.Co2Inv
+
+public theorem rowOf_lt (n t : ℕ) : rowOf n t < 2 ^ 22 := Nat.mod_lt _ (by positivity)
 
 end CFSG.Monster.B.TwoA.Co2Inv

@@ -47,7 +47,7 @@ theorem exists_conj_eq_of_map_eq [Finite H] {p : ℕ} (hp : p.Prime) (F : H →*
     rcases (Nat.dvd_prime hp).1 hrdvd with hb | hb
     · rw [← hcardL, hb, mul_one] at hpL
       exact absurd hpL hker
-    · rw [← hcardL, hb, Nat.factorization_mul ha0 hp.ne_zero, Finsupp.add_apply,
+    · rw [← hcardL, hb, Nat.factorization_mul ha0 hp.ne_zero, add_apply,
         Nat.factorization_eq_zero_of_not_dvd hker, hp.factorization_self, zero_add]
   set S₁ : Subgroup ↥L := Subgroup.zpowers ⟨y₁, hy1L⟩ with hS₁def
   set S₂ : Subgroup ↥L := Subgroup.zpowers ⟨y₂, hy2L⟩ with hS₂def

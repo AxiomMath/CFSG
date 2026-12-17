@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2TenBField
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotQ2FieldCTGen
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -36,7 +37,7 @@ theorem iSup_perfectCore_centralizer_plusAnisoTorus_eq_top_of_three_le {m f : �
       rw [mem_plusNodeSet] at hx
       rw [mem_lowPlanes] at hx'
       omega
-    · rw [map_conj_one_eq]
+    · rw [map_conj_one']
       exact (map_mono (map_plusAnisoTorus_le_suppBar hirr)).trans
         (map_fieldEmbed_suppBar_le ι _ _)
   · refine ⟨projHom _ ⟨plusSwapLin K m hm, plusSwapLin_mem_orthDerived hm⟩,
@@ -104,7 +105,7 @@ theorem omegaPlusTwoTenFieldLieInput_of_global (hglob : OmegaPlusTwoTenFieldGlob
     norm_num
   obtain ⟨χ⟩ := nonempty_plusModel_mulEquiv_of_card_eq (F := F) (F' := F')
     (by rw [hF'4, hF4]) (n := 3 + 2) (by omega)
-  have htC : t ∈ centralizer (L : Set G) := LinearPilot.mem_centralizer_of_inf_eq_zpowers hKt
+  have htC : t ∈ centralizer (L : Set G) := mem_centralizer_of_inf_eq_zpowers hKt
   have hXL := UnitaryPilot.modelToG_le (e.trans (plusAnisoProjEquiv 3 hirr).symm)
     (plusAnisoTorus 3 hirr)
   refine false_of_plusFieldGlobal hset (by norm_num) e ht hKt ι hσ hfix

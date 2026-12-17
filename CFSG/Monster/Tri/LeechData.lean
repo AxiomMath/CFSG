@@ -651,3 +651,21 @@ namespace CFSG.Monster.Tri.Leech
     2, 1, 1, 2, 2, 1, 1, 2, 1, 2, 2, 1, 2, 1, 1, 2, 2, 1, 1, 2, 2, 1, 1, 2, 1, 2, 2, 1]
 
 end CFSG.Monster.Tri.Leech
+
+end
+
+namespace CertificateChecks.KernelLeech
+open CFSG.Monster.Tri.Leech
+set_option maxRecDepth 100000
+
+public theorem sz4 : leechIdx4.size = 88 := by decide
+
+end CertificateChecks.KernelLeech
+
+namespace CertificateChecks.KernelLeech
+open CFSG.Monster.Tri.Leech
+set_option maxRecDepth 100000
+
+public theorem sz3 : leechIdx3.size = 275 := by decide
+
+end CertificateChecks.KernelLeech

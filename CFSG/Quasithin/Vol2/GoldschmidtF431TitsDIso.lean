@@ -50,7 +50,7 @@ theorem exists_amalgamIso_of_clause1 {G : Type} [Group G] [Finite G] {H L2 : Sub
     rcases hq with ⟨⟨χ⟩⟩ | ⟨⟨χ⟩⟩
     · rw [Nat.card_congr χ.toEquiv, Nat.card_eq_fintype_card, DihedralGroup.card] at hd
       norm_num at hd
-    · rw [Nat.card_congr χ.toEquiv, card_sz_zero_eq_twenty] at hd
+    · rw [Nat.card_congr χ.toEquiv, CFSG.Quasithin.card_sz_zero] at hd
       norm_num at hd
   · exact absurd (h1.trans h2.symm) hne
 

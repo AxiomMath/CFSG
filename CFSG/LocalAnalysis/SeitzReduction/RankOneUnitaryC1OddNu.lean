@@ -62,11 +62,6 @@ theorem le_sup_of_card_mul_le {G : Type*} [Group G] [Finite G] {H T N M : Subgro
 variable {G : Type*} [Group G] {E : Type*} [Field E] {T₁ : Subgroup G} {σ : E →+* E}
   {u v : G → E}
 
-theorem rootCoords_v_one (hc : U3RootCoords T₁ σ u v) : v 1 = 0 := by
-  have e := hc.mul_v 1 (one_mem _) 1 (one_mem _)
-  rw [mul_one, hc.u_one, zero_mul, sub_zero] at e
-  linear_combination -e
-
 theorem rootCoords_comm [CharP E 2] (hc : U3RootCoords T₁ σ u v) {y y' : G} (hy : y ∈ T₁)
     (hy' : y' ∈ T₁) :
     u (y * y' * y⁻¹ * y'⁻¹) = 0 ∧
@@ -301,7 +296,7 @@ theorem false_of_nu (hμV : U₁ ≤ centralizer (V : Set G))
     simp only [CharTwo.neg_eq]
     exact hbN
   have hz21 : z ^ 2 = 1 := hco.inj _ hz2T _ (one_mem _) (by rw [hu2, hco.u_one])
-    (by rw [hv2, U3C1Odd.rootCoords_v_one hco])
+    (by rw [hv2, U3RootCoords.v_one_eq_zero hco])
   obtain ⟨y', hy', hzy'⟩ := hmemH z hzH
   have hy'2 : y' ^ 2 = 1 := by
     have e : z ^ 2 = g * y' ^ 2 * g⁻¹ := by rw [hzy', conj_pow]

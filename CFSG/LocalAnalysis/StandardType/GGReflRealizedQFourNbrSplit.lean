@@ -24,39 +24,11 @@ open CFSG CFSG.Assembly CFSG.Open
 open CFSG.LieType.RootSystem CFSG.LieType.Universal CFSG.Assembly.LowTwoRank CFSG.Blueprint
   CFSG.ClassicalInvolution.WeakCT CFSG.LieType.Steinberg
 
-private theorem nsReal_ggOTwoPrime_subgroupOf_normal {G : Type} [Group G] [Finite G]
-    (Y : Subgroup G) : ((ggOTwoPrime Y).subgroupOf Y).Normal := by
-  rw [Subgroup.normal_subgroupOf_iff (ggOTwoPrime_le Y)]
-  intro h g hh hg
-  have hY : Y.map (MulAut.conj g).toMonoidHom = Y :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (Subgroup.le_normalizer hg)
-  have hmem := Subgroup.mem_map_of_mem (MulAut.conj g).toMonoidHom hh
-  rw [ggOTwoPrime_map_conj, hY] at hmem
-  simpa only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] using hmem
-
 private theorem nsReal_ggFixG_eq_ggHyperplane {G : Type} [Group G] (Bs : Subgroup G)
     (r : MulAut ↥Bs) : ggFixG Bs r = ggHyperplane Bs r := by
   have h : ggFix r = MonoidHom.eqLocus (r : ↥Bs →* ↥Bs) (MonoidHom.id ↥Bs) := by
     ext b; rfl
   rw [ggFixG, ggHyperplane, h]
-
-private theorem nsReal_isPComponent_subgroupOf {G : Type} [Group G] [Finite G]
-    {p : ℕ} {K H : Subgroup G} (hp : p.Prime)
-    (hcomp : CFSG.Assembly.IsComponentOf K H) (hpK : p ∣ Nat.card ↥K) :
-    CFSG.IsPComponent p (K.subgroupOf H) := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hKH : K ≤ H := hcomp.1
-  have hKn : CFSG.IsComponent (K.subgroupOf H) :=
-    (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hKH).1 hcomp
-  have hnot : ¬ (K.subgroupOf H) ≤ CFSG.pPrimeCore p ↥H := by
-    intro hle
-    have hdvd1 : p ∣ Nat.card ↥(K.subgroupOf H) := by
-      rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKH).toEquiv]
-    have hdvd2 : Nat.card ↥(K.subgroupOf H) ∣ Nat.card ↥(CFSG.pPrimeCore p ↥H) :=
-      Subgroup.card_dvd_of_le hle
-    have hpd : p ∣ Nat.card ↥(CFSG.pPrimeCore p ↥H) := hdvd1.trans hdvd2
-    exact (hp.coprime_iff_not_dvd.mp (CFSG.pPrimeCore_coprime_card (p := p) (G := ↥H))) hpd
-  exact CFSG.LocalAnalysis.ComponentInitial.isPComponent_of_isComponent_of_not_le p hKn hnot
 
 private theorem nsReal_isQuasisimple_of_levi
     {G : Type} [Group G] [Finite G] {p f : ℕ} {Bs X : Subgroup G}
@@ -163,10 +135,10 @@ theorem ggReflRealizedQFourNbrInput_split :
   have hcompH : CFSG.Assembly.IsComponentOf (ggRankOneIn K Bs r)
       (K ⊓ Subgroup.centralizer (ggHyperplane Bs r : Set G)) :=
     ⟨hSle, CFSG.Assembly.IsSubnormal.step hSle
-        (nsReal_ggOTwoPrime_subgroupOf_normal _) (CFSG.Assembly.IsSubnormal.refl _), hqs.1⟩
+        (ggOTwoPrime_subgroupOf_normal _) (CFSG.Assembly.IsSubnormal.refl _), hqs.1⟩
   have hpc : CFSG.IsPComponent 3
       ((ggRankOneIn K Bs r).subgroupOf (K ⊓ Subgroup.centralizer (ggHyperplane Bs r : Set G))) :=
-    nsReal_isPComponent_subgroupOf hp hcompH hqs.2
+    nsRG_isPComponent_subgroupOf hp hcompH hqs.2
   obtain ⟨g, hgK, hgN, hgr⟩ := eq_ggConjAut_of_mem_ggAutomizer hrA
   have hgC : g ∈ Subgroup.centralizer (ggHyperplane Bs r : Set G) := by
     rw [Subgroup.mem_centralizer_iff]

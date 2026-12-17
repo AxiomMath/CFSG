@@ -19,7 +19,7 @@ theorem walkK_succ (w m Z t fuel q c : Nat) :
       if pg w m Z q = t then c + 1 else walkK w m Z t fuel (pg w m Z q) (c + 1) := by
   change strictN (pg w m Z q) (fun q' => nIf(Nat.beq q' t, Nat.succ c,
     walkK w m Z t fuel q' (Nat.succ c))) = _
-  rw [Orb.strictN_eq, Orb.nIf_eq, beq_dec]
+  rw [QMdlK.strictN_q, KC.SlpM.chk_nIf, beq_dec]
   simp
 
 theorem walkK_sound {Z : Nat} {z : Equiv.Perm (Fin n)} (hZ : PRep n w Z z) (t : Fin n) :
@@ -102,7 +102,7 @@ theorem fwdK_sound {X : Nat} {x : Equiv.Perm (Fin n)} (hX : PRep n w X x) {BP i 
         nIf(Nat.beq e (nat_lit 0), nat_lit 0, Nat.succ (Nat.add t (Nat.mul (nat_lit 64) e)))),
         acc)) := by
     intro t ht acc hP
-    rw [Orb.nIf_eq, beq_dec, Orb.strictN_eq, Orb.nIf_eq, beq_dec]
+    rw [KC.SlpM.chk_nIf, beq_dec, QMdlK.strictN_q, KC.SlpM.chk_nIf, beq_dec]
     by_cases h0 : acc = 0
     · simp only [h0, decide_true, ↓reduceIte]
       by_cases hw0 : walkK w (mask w) X (pg w (mask w) BP i) n (pg w (mask w) BP t) 0 = 0
@@ -238,7 +238,7 @@ theorem itF_pow {Y : Nat} {y : Equiv.Perm (Fin n)} (pY : PRep n w Y y) :
   | 0, _ => rfl
   | e + 1, q => by
     change strictN (itF (fun p => pg w (mask w) Y p) e q) (fun p => pg w (mask w) Y p) = _
-    rw [Orb.strictN_eq, itF_pow pY e q, pow_succ', Equiv.Perm.mul_apply, ← pY]
+    rw [QMdlK.strictN_q, itF_pow pY e q, pow_succ', Equiv.Perm.mul_apply, ← pY]
 
 section Bt
 
@@ -257,7 +257,7 @@ theorem btGo_spec (hk64 : k ≤ 64) {X Y : Nat} {x y : Equiv.Perm (Fin n)} (pX :
     have h32 := chainK_h32 hQ
     have hw := PF.w_pos hQ.2.1
     change nIf(Nat.beq (pcomp n w (mask w) Hp X) (pcomp n w (mask w) Y Hp), Nat.succ s, s) = _
-    rw [Orb.nIf_eq, beq_pcomp_iff h32 hw pH pX pY pH]
+    rw [KC.SlpM.chk_nIf, beq_pcomp_iff h32 hw pH pX pY pH]
     simp only [List.range_zero, List.map_nil, products, List.map_cons, mul_one,
       List.countP_singleton]
     split <;> simp_all
@@ -309,10 +309,10 @@ theorem btGo_spec (hk64 : k ≤ 64) {X Y : Nat} {x y : Equiv.Perm (Fin n)} (pX :
                 (pcomp n w (mask w) Hp (TR (Nat.add o t)))
                 (pcomp n w (mask w) (TRI (Nat.add o t)) Hip) s, s)))))))) := rfl
     rw [e]
-    simp only [Orb.strictN_eq]
+    simp only [QMdlK.strictN_q]
     rw [range_map_succ, countP_products_cons, trL, List.map_map]
     change _ = s + ((List.range c).map cnt).sum
-    rw [Orb.nIf_eq, beq_dec]
+    rw [KC.SlpM.chk_nIf, beq_dec]
     by_cases hfc : fwdK n w (mask w) BP X i = 0
     ·
       simp only [hfc, decide_true, ↓reduceIte]
@@ -321,7 +321,7 @@ theorem btGo_spec (hk64 : k ≤ 64) {X Y : Nat} {x y : Equiv.Perm (Fin n)} (pX :
         (rpt w (mask w) (LR i) t)) n (pg w (mask w) Hp (rpt w (mask w) (LR i) t)) 0 =
           walkK w (mask w) X (pg w (mask w) BP i) n (pg w (mask w) BP i) 0 then cnt t else 0)
         _ (fun t ht s' => ?_) s).trans ?_
-      · rw [Orb.nIf_eq, beq_dec]
+      · rw [KC.SlpM.chk_nIf, beq_dec]
         by_cases h : walkK w (mask w) Y (pg w (mask w) Hp (rpt w (mask w) (LR i) t)) n
             (pg w (mask w) Hp (rpt w (mask w) (LR i) t)) 0 =
           walkK w (mask w) X (pg w (mask w) BP i) n (pg w (mask w) BP i) 0
@@ -396,7 +396,7 @@ theorem btGo_spec (hk64 : k ≤ 64) {X Y : Nat} {x y : Equiv.Perm (Fin n)} (pX :
         rw [← rpos_rpt hQ hn hbs hi ht, ← tr_base hQ hn hbs hi ht]
         change _ = rpos w (mask w) (n * w) R ((H⁻¹ ((y ^ e') (H bJ)) : Fin n) : Nat)
         rw [← hTb]
-      rw [sum_single cnt t0 c huniq, Orb.nIf_eq]
+      rw [sum_single cnt t0 c huniq, KC.SlpM.chk_nIf]
       by_cases ht0 : t0 < c
       · have hb0 : Nat.blt t0 (rcnt (LR i)) = true := Nat.blt_eq.mpr ht0
         simp only [hb0, ht0, ↓reduceIte]

@@ -56,12 +56,12 @@ theorem urPair9_eq (C : Fin 12 → Array ℕ) (w : List (Fin 12)) :
 
 theorem cobFb9_eq (v : ℕ) : cobFb9 v = cobFb9K v := by
   rw [cobFb9, packN_eq_proved]
-  refine orN_congr fun s hs => ?_
+  refine CFSG.KC.CTIBq.Aux.orN_congr fun s hs => ?_
   rw [packM_bxor_proved, packM_bmul_proved, packM_bmul_proved,packM_unpackN_proved, n2G_spec s hs]
 
 theorem h1Fb9_eq (v : ℕ) : h1Fb9 v = h1Fb9K v := by
   rw [h1Fb9, packN_eq_proved]
-  refine orN_congr fun k hk => ?_
+  refine CFSG.KC.CTIBq.Aux.orN_congr fun k hk => ?_
   have hw : ∀ s ∈ (h1Rels3.getD k []).map Fin.val, s < 12 := by
     intro s hs
     obtain ⟨t, -, rfl⟩ := List.mem_map.mp hs

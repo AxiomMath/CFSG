@@ -3,18 +3,14 @@ module
 public import Certificates.Data.Kernel.HS589206E16
 import CFSG.Certificates.Kernel.Spor.Loops
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Shared.Certificates.Data.Kernel.DcHSOutK
+import CFSG.Shared.Certificates.Data.Kernel.HS589206E16
 
 public section
 
 namespace CFSG.KC.HS589206E16
 
 open CFSG.KC.DcHSOutK CFSG.KC.Enum
-
-private theorem ksHS_eqF_true {f g : Nat → Nat} (h : eqF f g = true) :
-    ∀ q < 100, f q = g q := by
-  intro q hq
-  unfold eqF at h
-  exact Nat.eq_of_beq_eq_true (CFSG.KS.allN_spec h q hq)
 
 private theorem ksHS_eqF_false {f g : Nat → Nat} (h : eqF f g = false) :
     ∃ q < 100, f q ≠ g q := by
@@ -36,7 +32,7 @@ private theorem ksHS_isInvF_invol {f : Nat → Nat} (h : isInvF f = true) :
     ∀ q < 100, f (f q) = q := by
   unfold isInvF at h
   rw [Bool.and_eq_true] at h
-  exact ksHS_eqF_true h.1
+  exact KD.HS589207.Tabs.eqF_spec h.1
 
 private theorem ksHS_isInvF_ne {f : Nat → Nat} (h : isInvF f = true) :
     ∃ q < 100, f q ≠ q := by
@@ -45,23 +41,6 @@ private theorem ksHS_isInvF_ne {f : Nat → Nat} (h : isInvF f = true) :
   have hnot : (!eqF f (fun q => q)) = true := h.2
   rw [Bool.not_eq_true'] at hnot
   exact ksHS_eqF_false hnot
-
-private theorem ksHS_anyN_spec {n : Nat} {f : Nat → Bool} (h : anyN n f = true) :
-    ∃ i < n, f i = true := by
-  by_contra hc
-  have hc' : ∀ i, i < n → f i = false := by
-    intro i hi
-    cases hb : f i
-    · rfl
-    · exact absurd ⟨i, hi, hb⟩ hc
-  unfold anyN at h
-  have ht : allN n (fun i => !f i) = true := by
-    rw [CFSG.KS.Raw.Orb.allN_iff]
-    intro i hi
-    rw [hc' i hi]
-    rfl
-  rw [ht] at h
-  exact Bool.noConfusion h
 
 private theorem ksHS_ix_lt {ix : Nat → Nat} {n : Nat}
     (h : ∀ i < n - 1, ix i < ix (i + 1)) :
@@ -96,7 +75,7 @@ private theorem ksHS_pairC_cm {I : Nat → Nat → Nat} {n a b c : Nat}
   rw [hb0, hb128] at h
   simp only [Bool.cond_false, Bool.cond_true, Bool.and_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨hne, hlt⟩, h1⟩, h2⟩ := h
-  refine ⟨?_, Nat.blt_eq.mp hlt, ksHS_eqF_true h1, ksHS_eqF_true h2⟩
+  refine ⟨?_, Nat.blt_eq.mp hlt, KD.HS589207.Tabs.eqF_spec h1, KD.HS589207.Tabs.eqF_spec h2⟩
   intro hab
   rw [hab, Nat.beq_refl] at hne
   exact Bool.noConfusion hne
@@ -268,7 +247,7 @@ theorem invsK_spec {F : Nat → Nat → Nat} {N : Nat} {ix : Nat → Nat} {n : N
     have hany : anyN n (fun i => Nat.beq (ix i) k) = true := by
       rw [hinv] at hk'
       simpa using hk'
-    obtain ⟨i, hi, hb⟩ := ksHS_anyN_spec hany
+    obtain ⟨i, hi, hb⟩ := ksHB_anyN_spec hany
     exact ⟨i, hi, Nat.eq_of_beq_eq_true hb⟩
   refine ⟨fun i hi => ?_, ksHS_ix_lt hinc, fun k hk hinv hne => ?_⟩
   · have hi' := CFSG.KS.allN_spec h1 i hi
@@ -286,7 +265,7 @@ theorem invsK_spec {F : Nat → Nat → Nat} {N : Nat} {ix : Nat → Nat} {n : N
         cases hh : eqF (F k) (fun q => q)
         · rfl
         · obtain ⟨q, hq, hneq⟩ := hne
-          exact absurd (ksHS_eqF_true hh q hq) hneq
+          exact absurd (KD.HS589207.Tabs.eqF_spec hh q hq) hneq
       rw [hf]
       rfl
 
@@ -339,7 +318,7 @@ theorem quadBlk_spec {PT MK : Nat → Nat} {nm n lo len : Nat} (h : quadBlk PT M
   rw [← hmeq, Nat.beq_refl] at hmask
   have hany : anyN nm (fun t => Nat.beq (MK t) (maskS (qEl PT i j k l))) = true := by
     simpa using hmask
-  obtain ⟨t, ht, hb⟩ := ksHS_anyN_spec hany
+  obtain ⟨t, ht, hb⟩ := ksHB_anyN_spec hany
   exact ⟨t, ht, Nat.eq_of_beq_eq_true hb⟩
 
 end CFSG.KC.HS589206E16

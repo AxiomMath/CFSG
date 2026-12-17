@@ -48,10 +48,10 @@ theorem exists_classicalMember_of_witness {z : F} (hz : orderOf z = 2) {K : Subg
     (hp2 : p ≠ 2) (hns : ¬ Group.IsSolvable K) :
     ∃ L : Subgroup F, IsClassicalMember p f L z := by
   set X : Subgroup F := Subgroup.centralizer ({z} : Set F) with hX
-  have hKX : K ≤ X := isSubnormal_le hK
+  have hKX : K ≤ X := IsSubnormal.le hK
   have hzX : z ∈ X := hKX hzK
   have hKsub : IsSubnormal (K.subgroupOf X) ⊤ := by
-    have := isSubnormal_subgroupOf hK X
+    have := LBalance.subnormal_subgroupOf hK X
     rwa [Subgroup.subgroupOf_self] at this
   have hw : classicalInvolutionWitness K := Or.inl ⟨p, f, inferInstance, hp2, hf, ⟨e⟩⟩
   have eKX : K.subgroupOf X ≃* K := Subgroup.subgroupOfEquivOfLe hKX
@@ -77,7 +77,7 @@ theorem exists_classicalMember_of_witness {z : F} (hz : orderOf z = 2) {K : Subg
   · exact hz
   · have : Group.IsPerfect L := ⟨TwoComponents.perfect hL2⟩
     exact Group.IsPerfect.map X.subtype
-  · have h1 := Components.chain_map X.subtype hLsub
+  · have h1 := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map X.subtype hLsub
     rwa [Subgroup.map_top, Subgroup.range_subtype] at h1
   · exact ⟨(QuotientGroup.congr _ _ eLX hOLX).symm.trans eLK⟩
 
@@ -98,7 +98,7 @@ theorem oddLieType_of_classicalMember (hI : CITInductiveU p f) (h0 : ModelClause
   let eF : (modelUniv t n p e hp).K ⧸ Subgroup.center (modelUniv t n p e hp).K ≃* F :=
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective ψ hsurj)
-  exact ⟨t, n, p, e, hp, hp2, hadm, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv eF hmodel⟩
+  exact ⟨t, n, p, e, hp, hp2, hadm, Blueprint.LieModel.of_mulEquiv eF hmodel⟩
 
 end OddLieType
 

@@ -13,19 +13,12 @@ open Subgroup CFSG.Open
   | 1 => .gi
   | _ => .y
 
-theorem innerWordEval_cons {M : Type*} [Group M] (g y : M) (l : Letter) (w : List Letter) :
-    wordEval g y (l :: w) = l.eval g y * wordEval g y w := by
-  simp [wordEval]
-
-theorem innerWordEval_nil {M : Type*} [Group M] (g y : M) : wordEval g y ([] : List Letter) = 1 := by
-  simp [wordEval]
-
 theorem innerMap_wordEval {M N : Type*} [Group M] [Group N] (f : M →* N) (g y : M)
     (w : List Letter) : f (wordEval g y w) = wordEval (f g) (f y) w := by
   induction w with
-  | nil => simp [innerWordEval_nil]
+  | nil => simp [wordEval_nil]
   | cons l w ih =>
-    rw [innerWordEval_cons, innerWordEval_cons, map_mul, ih]
+    rw [wordEval_cons, wordEval_cons, map_mul, ih]
     cases l <;> simp [Letter.eval]
 
 noncomputable def innerDataMap {H G : Type*} [Group H] [Group G] {z₀ : H} {L : Subgroup G} {z : G}

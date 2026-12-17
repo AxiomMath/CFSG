@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GF2Type.Aschbacher1976Full.ShapeStructure
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -44,15 +46,11 @@ section Action
 
 variable {P : Type*} [Group P]
 
-theorem conj_zpow_eq {f a : P} {s : ℤ} (h : f * a * f⁻¹ = a ^ s) (j : ℤ) :
-    f * a ^ j * f⁻¹ = a ^ (s * j) := by
-  rw [← conj_zpow, h, ← zpow_mul]
-
 theorem exists_act {Z : Subgroup P} [Z.Normal] {a : P} (haZ : a ∈ Z)
     (hgen : ∀ y ∈ Z, ∃ n : ℤ, a ^ n = y) {k : ℕ} (hord : orderOf a = 2 ^ k) (hk : 1 ≤ k)
     (f : P) : ∃ s : ℤ, Odd s ∧ ∀ j : ℤ, f * a ^ j * f⁻¹ = a ^ (s * j) := by
   obtain ⟨s, hs⟩ := hgen _ ((inferInstance : Z.Normal).conj_mem a haZ f)
-  refine ⟨s, ?_, fun j => conj_zpow_eq hs.symm j⟩
+  refine ⟨s, ?_, fun j => szb_conj_zpow hs.symm j⟩
   by_contra hodd
   obtain ⟨t, ht⟩ := Int.not_odd_iff_even.mp hodd
   have hcZ : f⁻¹ * a ^ t * f ∈ Z := by

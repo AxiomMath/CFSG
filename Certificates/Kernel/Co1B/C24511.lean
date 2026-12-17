@@ -43,7 +43,7 @@ theorem cgi_eq : (gensArr 10 S2.M).map inv = gensArr 10 S2.MI := by
   intro l h₁ h₂
   have hl : l < 10 := by simpa [gensArr] using h₁
   simp only [Array.getElem_map, gensArr, Array.getElem_ofFn]
-  exact (invOKK_sound (MatL.allN_iff.1 kInvB l hl)).2
+  exact (CFSG.KS.SporSch.M24.MatL.invOK_of (MatL.allN_iff.1 kInvB l hl)).2
 
 theorem conj_ok : (bfsTree ST.N ST.P ST.PAR ST.LAB).pts.all
     (fun p => !fourRows p || conjAtLeast (gensArr 10 S2.M) (gensArr 10 S2.MI) p 5) = true := by

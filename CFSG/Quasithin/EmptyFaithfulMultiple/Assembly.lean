@@ -38,6 +38,7 @@ public import CFSG.Quasithin.Background.GoldschmidtAmalgam
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Inspection15418Proof
 public import CFSG.Quasithin.EmptyFaithfulMultiple.SylowCenterSLEps3
 public import CFSG.Quasithin.EmptyFaithfulMultiple.HeAutCentralizer
+import CFSG.Shared.Sporadic.Schreier.J4SCatalog
 
 public section
 
@@ -62,7 +63,7 @@ theorem multipleCentralizerRecognition_of_inputs
   have hInsp := inspection15418_of_b56 h56 hF618 sylowCenterCyclicSLEps3_holds
   intro G _ _ T hyp
   by_contra hnot
-  have hJ4 := A3Facts.sporadicSchreierCase_J4_native
+  have hJ4 := ComponentClassification.CatalogSchreierCases.sporadicSchreierCase_J4
   have h1 := stmt1542One_of (input1413_of_J4 hJ4) (input127Three_of_J4 hJ4) hyp
   have h2 := stmt1542Two_of hyp h1
   have h137 := isUniqueM_normalizer_of_isXi_of_hyp hyp h2

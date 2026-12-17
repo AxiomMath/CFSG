@@ -2,7 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.G24AutBasic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.AutBoundA5
-public import Certificates.Certificate27206
+import Certificates.Kernel.G24Tri.C27206
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Rows.G24TriData
 
 public section
 
@@ -53,7 +54,7 @@ theorem g24_tri {tA o : PP} (htA : Rep nn tAa tA)
     ¬ Group.IsSolvable ↥(twoBD ⊓ centralizer ({tA} : Set PP)) ∧
       ¬ Group.IsSolvable ↥(twoBD ⊓ centralizer ({xBar} : Set PP)) ∧
       ¬ Group.IsSolvable ↥(twoBD ⊓ centralizer ({o} : Set PP)) := by
-  have h := Certificates.certificate27206
+  have h := CertificateChecks.KernelG24.Tri27206.triangles_ok
   unfold trianglesOK at h
   obtain ⟨h, h2⟩ := Eq.mp (Bool.and_eq_true _ _) h
   obtain ⟨h0, h1⟩ := Eq.mp (Bool.and_eq_true _ _) h

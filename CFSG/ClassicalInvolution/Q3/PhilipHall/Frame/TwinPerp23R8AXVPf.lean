@@ -9,6 +9,11 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7Not9
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf11Vec
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6bOdd
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEPf22AE5Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -47,7 +52,7 @@ theorem e_quiet (hc : P23Cfg n Y R S t K' W u e g) (hA5 : SecAE R u 5)
     have h := conj_mem_conjSub (n := g') ha
     rwa [conjSub_coreHull hΩ hc2 g'] at h⟩
   have hHs : IsSubnormal (coreHull (Om R) u) ⊤ :=
-    CFSG.ComponentClassification.Components.chain_of_mathlib_subnormal hHn.isSubnormal
+    IsSubnormal.of_mathlib hHn.isSubnormal
   have hVn : ((AE.vecSub 5).map (AE.mkQ 5)).Normal :=
     (AE.vecSub_normal (n := 5)).map (AE.mkQ 5) (QuotientGroup.mk'_surjective _)
   have hV2 : IsPGroup 2 ↥((AE.vecSub 5).map (AE.mkQ 5)) := by
@@ -137,8 +142,8 @@ theorem ce_bot (hE : TwinThmEW.ThmEQ8) (hα : P23Alpha n) (hcit : CIT3Below n)
 theorem layer_bot {c : Y} (hΩ : HypOmegaGen (Om R))
     (hO : oddCoreOf (Subgroup.centralizer ({c} : Set Y)) = ⊥) :
     oddCoreOf (rLayer (Om R) c) = ⊥ := by
-  have h := TwinDisc.oddCoreOf_le_of_normalizes (rLayer_le_centralizer (Om R) c)
-    (fun g hg => conjSub_rLayer_eq hΩ hg)
+  have h := T8.oddCoreOf_le_oddCoreOf_of_normalized (rLayer_le_centralizer (Om R) c)
+    (fun g hg => TwinMu.Pf3.conjSub_rLayer hΩ hg)
   rw [hO] at h
   exact le_bot_iff.mp h
 
@@ -158,18 +163,11 @@ end Odd
 
 section Gen
 
-theorem oddCoreIn_bot {J : Subgroup Y} (h2 : IsPGroup 2 J) : Balance.oddCoreIn J = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_bot]
-  apply TwinExitPf6.eq_one_of_odd_orderOf h2 (Balance.oddCoreIn_le J hx)
-  exact (Balance.odd_card_oddCoreIn J).of_dvd_nat (Subgroup.orderOf_dvd_natCard _ hx)
-
 theorem le_cent_of_tq {c : Y} {J : Subgroup Y} (hJ : J ∈ tqMembers3 (Om R) c)
     (h2 : IsPGroup 2 J) : J ≤ Subgroup.centralizer ({c} : Set Y) := by
   intro x hx
   have h := hJ.2.2 x hx
-  rw [oddCoreIn_bot h2, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h
+  rw [TwinPerpV3.oddCoreIn_eq_bot_of_isPGroup' h2, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h
   exact Subgroup.mem_centralizer_singleton_iff.mpr h.symm
 
 theorem tq_of_le_cent {c : Y} {J : Subgroup Y} (hJ : J ∈ Om R)
@@ -297,7 +295,7 @@ theorem y_spec (hZ8 : P23E8AZ8 n) (hcit : CIT3Below n) (hP : TL4.TightBelowRPlus
 theorem conj_e_cent_twins (hc : P23Cfg n Y R S t K' W u e g)
     (h2grp : ∀ J ∈ Om R, IsPGroup 2 ↥J) {c : Y} (hcC : c ∈ Subgroup.centralizer ({t} : Set Y)) :
     ∀ k ∈ tightCore R ⊔ K', (c * e * c⁻¹) * k = k * (c * e * c⁻¹) := by
-  obtain ⟨hK, hK'⟩ := ZTwo.twins_tq hc
+  obtain ⟨hK, hK'⟩ := p23_twin_tq hc
   have heK := le_cent_of_tq hK (h2grp _ hK.1)
   have heK' := le_cent_of_tq hK' (h2grp _ hK'.1)
   have key : ∀ k : Y, (c⁻¹ * k * c ∈ tightCore R ∨ c⁻¹ * k * c ∈ K') →
@@ -386,7 +384,7 @@ theorem zSub_props (hcit : CIT3Below n) (hP : TL4.TightBelowRPlus 3 n)
     · exact hz.sq
     · calc c * e * c⁻¹ * (c * e * c⁻¹) = c * (e * e) * c⁻¹ := by group
         _ = 1 := by rw [hd.he2, mul_one, mul_inv_cancel]
-  have hab : ∀ a ∈ zSub t e y, ∀ b ∈ zSub t e y, a * b = b * a := F7I.closure_comm hXc
+  have hab : ∀ a ∈ zSub t e y, ∀ b ∈ zSub t e y, a * b = b * a := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm hXc
   have hsq : ∀ a ∈ zSub t e y, a * a = 1 := by
     intro a ha
     induction ha using Subgroup.closure_induction with
@@ -596,7 +594,7 @@ theorem conj_mem_E (hΩ : HypOmegaGen (Om R)) {c : Y}
     (hcC : c ∈ Subgroup.centralizer ({e} : Set Y)) {x : Y}
     (hx : x ∈ rLayer (Om R) e) : c * x * c⁻¹ ∈ rLayer (Om R) e := by
   have := conj_mem_conjSub (n := c) hx
-  rwa [conjSub_rLayer_eq hΩ hcC] at this
+  rwa [TwinMu.Pf3.conjSub_rLayer hΩ hcC] at this
 
 theorem qE_conj_C {c : Y}
     (hcC : c ∈ Subgroup.centralizer ({e} : Set Y)) {q : Y} (hq : q ∈ qE hc D) :
@@ -706,18 +704,6 @@ theorem conj_le_cent {K : Subgroup Y} {a : Y} (hK : K ≤ Subgroup.centralizer (
     _ = m * (a * (m⁻¹ * x * m)) * m⁻¹ := by rw [this]
     _ = m * a * m⁻¹ * x := by group
 
-theorem le_cent_mul {L : Subgroup Y} {a b : Y} (ha : L ≤ Subgroup.centralizer ({a} : Set Y))
-    (hb : L ≤ Subgroup.centralizer ({b} : Set Y)) :
-    L ≤ Subgroup.centralizer ({a * b} : Set Y) := by
-  intro x hx
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  have h1 := Subgroup.mem_centralizer_singleton_iff.mp (ha hx)
-  have h2 := Subgroup.mem_centralizer_singleton_iff.mp (hb hx)
-  calc x * (a * b) = (x * a) * b := by group
-    _ = a * (x * b) := by rw [h1]; group
-    _ = a * (b * x) := by rw [h2]
-    _ = a * b * x := by group
-
 theorem g_te (hc : P23Cfg n Y R S t K' W u e g) : g * (t * e) * g⁻¹ = u := by
   have hd := hc.data
   have hgC : g ∈ Subgroup.centralizer ({e} : Set Y) :=
@@ -739,7 +725,7 @@ theorem twins_u (hc : P23Cfg n Y R S t K' W u e g) (h2grp : ∀ J ∈ Om R, IsPG
   have hK : tightCore R ∈ Om R := CoreAssembly.mem_conjClass_self _
   have hz : IsUniqueInvolution (tightCore R) t := Inner.isUniqueInvolution_core hC.datum
   have hz' : IsUniqueInvolution K' t := isUniqueInvolution_of_mem_twinSet hz hc.std.hK'
-  obtain ⟨hKe, hK'e⟩ := ZTwo.twins_tq hc
+  obtain ⟨hKe, hK'e⟩ := p23_twin_tq hc
   have hKu : conjSub g (tightCore R) ≤ Subgroup.centralizer ({u} : Set Y) := by
     have := conj_le_cent (le_cent_mul (le_centralizer_of_unique hz)
       (le_cent_of_tq hKe (h2grp _ hKe.1))) g
@@ -1280,8 +1266,8 @@ theorem perm_one (h2grp : ∀ J ∈ Om R, IsPGroup 2 ↥J)
   have hγβ : γ' ≠ β := by
     intro hγβ
     subst hγβ
-    obtain ⟨htC, htY, hU0⟩ := isUniqueInvolution_secImg hΩ hc2e (ZTwo.twins_tq hc).1 hzt0
-    obtain ⟨htC', htY', hU0'⟩ := isUniqueInvolution_secImg hΩ hc2e (ZTwo.twins_tq hc).2
+    obtain ⟨htC, htY, hU0⟩ := isUniqueInvolution_secImg hΩ hc2e (p23_twin_tq hc).1 hzt0
+    obtain ⟨htC', htY', hU0'⟩ := isUniqueInvolution_secImg hΩ hc2e (p23_twin_tq hc).2
       (isUniqueInvolution_of_mem_twinSet hzt0 hc.std.hK')
     obtain ⟨hzC, hzY, hUJ⟩ := isUniqueInvolution_secImg hΩ hc2e hJtq hz
     have key : ∀ {M : Subgroup Y} (hMtq : M ∈ tqMembers3 (Om R) e) (htC₀ htY₀),
@@ -1295,12 +1281,12 @@ theorem perm_one (h2grp : ∀ J ∈ Om R, IsPGroup 2 ↥J)
         ((x : ↥(Subgroup.centralizer ({e} : Set Y))) : Y)) h1)
     by_cases hb : b = b₀
     · subst hb
-      exact key (ZTwo.twins_tq hc).1 htC htY hU0 (D.label_inj _ (secImg_mem_secFam hJtq) _
-        (secImg_mem_secFam (ZTwo.twins_tq hc).1) (hlJ.trans hlA.symm))
+      exact key (p23_twin_tq hc).1 htC htY hU0 (D.label_inj _ (secImg_mem_secFam hJtq) _
+        (secImg_mem_secFam (p23_twin_tq hc).1) (hlJ.trans hlA.symm))
     · have hb' : b = !b₀ := bool_eq_not_of_ne hb
       subst hb'
-      exact key (ZTwo.twins_tq hc).2 htC' htY' hU0' (D.label_inj _ (secImg_mem_secFam hJtq) _
-        (secImg_mem_secFam (ZTwo.twins_tq hc).2) (hlJ.trans hlA'.symm))
+      exact key (p23_twin_tq hc).2 htC' htY' hU0' (D.label_inj _ (secImg_mem_secFam hJtq) _
+        (secImg_mem_secFam (p23_twin_tq hc).2) (hlJ.trans hlA'.symm))
   exact perm_one_of_two hβ hγ' hγβ hB hCγ
 
 theorem vec_type {β : Finset (Fin 6)} (hβ : β.card = 4) {w : Wr 6} (hwp : w.perm = 1)
@@ -1399,33 +1385,8 @@ section Misc
 open CFSG.ClassicalInvolution.Q3.AE CFSG.ClassicalInvolution.Q3.AE.Wr
   CFSG.ClassicalInvolution.Q3.TC.Thin
 
-theorem eq_of_perfect {Q : Type*} [Group Q] (hQ : Group.IsPerfect Q) (σ : Q →* Q)
-    (h : ∀ q, σ q * q⁻¹ ∈ Subgroup.center Q) : ∀ q, σ q = q := by
-  have hmul : ∀ a b : Q, σ (a * b) * (a * b)⁻¹ = (σ a * a⁻¹) * (σ b * b⁻¹) := by
-    intro a b
-    have hb := Subgroup.mem_center_iff.mp (h b)
-    calc σ (a * b) * (a * b)⁻¹ = σ a * (σ b * b⁻¹ * a⁻¹) := by rw [map_mul]; group
-      _ = σ a * (a⁻¹ * (σ b * b⁻¹)) := by rw [hb a⁻¹]
-      _ = (σ a * a⁻¹) * (σ b * b⁻¹) := by group
-  let f : Q →* ↥(Subgroup.center Q) :=
-    { toFun := fun q => ⟨σ q * q⁻¹, h q⟩
-      map_one' := by ext; simp
-      map_mul' := fun a b => by ext; exact hmul a b }
-  have hker : commutator Q ≤ f.ker := by
-    rw [commutator, Subgroup.commutator_le]
-    intro x _ y _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact Subtype.ext (Subgroup.mem_center_iff.mp (f y).2 (f x))
-  intro q
-  have hq : q ∈ f.ker := hker (by rw [hQ.commutator_eq_top]; exact Subgroup.mem_top q)
-  have : σ q * q⁻¹ = 1 := congrArg Subtype.val (hq : f q = 1)
-  exact mul_inv_eq_one.mp this
-
-theorem card_conjSub (m : Y) (H : Subgroup Y) : Nat.card (conjSub m H) = Nat.card H :=
-  Subgroup.card_map_of_injective (MulAut.conj m).injective
-
 theorem conjSub_eq_of_le {m : Y} {H : Subgroup Y} (h : H ≤ conjSub m H) : conjSub m H = H :=
-  (Subgroup.eq_of_le_of_card_ge h (by rw [card_conjSub])).symm
+  (Subgroup.eq_of_le_of_card_ge h (by rw [T7FU.CentQ.natCard_conjSub_eq])).symm
 
 theorem rLayer_le_rLayer {f f' : Y}
     (h : rLayer (Om R) f ≤ Subgroup.centralizer ({f'} : Set Y)) :
@@ -1533,9 +1494,6 @@ section Steps
 
 open CFSG.ClassicalInvolution.Q3.AE CFSG.ClassicalInvolution.Q3.AE.Wr
   CFSG.ClassicalInvolution.Q3.TC.Thin
-
-theorem conjSub_eq_of_ge {m : Y} {H : Subgroup Y} (h : conjSub m H ≤ H) : conjSub m H = H :=
-  Subgroup.eq_of_le_of_card_ge h (by rw [card_conjSub])
 
 theorem y_sq_conj {y : Y} (hy3 : y ^ 3 * e = e * y ^ 3) :
     y * (y * e * y⁻¹) * y⁻¹ = y⁻¹ * e * y ∧ y⁻¹ * (y⁻¹ * e * y) * y = y * e * y⁻¹ := by
@@ -1993,7 +1951,7 @@ theorem p23E8AXV_of_caseB (hE : TwinThmEW.ThmEQ8)
     exact hle h1
   have hyV : ∀ v ∈ V₀, y * v * y⁻¹ ∈ V₀ :=
     AXV.conj_mem_sup (fun z hz => Subgroup.mem_sup_left (hyZ z hz)) hQy
-  have hcV : conjSub y V₀ = V₀ := AXV.conjSub_eq_of_ge (by
+  have hcV : conjSub y V₀ = V₀ := TwinThin.conjSub_eq_of_le_fin (by
     rintro _ ⟨v, hv, rfl⟩
     exact hyV v hv)
   have hyV' : ∀ v ∈ V₀, y⁻¹ * v * y ∈ V₀ := by
@@ -2024,7 +1982,7 @@ theorem p23E8AXV_of_caseB (hE : TwinThmEW.ThmEQ8)
       (fun q hq => by simpa using AXV.qE_conj_C (Subgroup.inv_mem _ (hZe hz)) hq)
   have hV2 : IsPGroup 2 V₀ := hZ2.to_sup_of_normal_right' hQ2 hZQ
   have hK₀Ω : tightCore R ∈ Om R := CoreAssembly.mem_conjClass_self _
-  have hK₀e := AXV.le_cent_of_tq (ZTwo.twins_tq hc).1 (h2grp _ hK₀Ω)
+  have hK₀e := AXV.le_cent_of_tq (p23_twin_tq hc).1 (h2grp _ hK₀Ω)
   have hXE : rLayer (Om R) e ≤ p23XE R e y := le_sup_left
   have hXEy : conjSub y (rLayer (Om R) e) ≤ p23XE R e y := le_sup_right
   refine ⟨y, V₀ ⊓ p23XE R e y, inf_le_right, ?_, hV2.to_le inf_le_left,

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofL364Gen
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofL364Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -69,7 +70,7 @@ theorem ρ_proj_slι {y : Lab} {M : Matrix (Fin 3) (Fin 3) F4} (h : M.det = 1) {
 
 theorem fieldAut_σ4_not_mem : fieldAut 3 K64 σ4 ∉ linearAutGroup 3 K64 := by
   intro h
-  rw [linearAutGroup_three_eq_range] at h
+  rw [GH74.GLS.Stage2.Signalizer.Ivk8.linearAutGroup_three_eq_range] at h
   obtain ⟨A, hA⟩ := h
   have h1 : conjAut 3 K64 A⁻¹ * fieldAut 3 K64 σ4 = 1 := by
     rw [← hA, ← map_mul, inv_mul_cancel, map_one]
@@ -88,18 +89,6 @@ theorem mem_H_of_fixed {E : Subgroup (MulAut Y64)} (hE : CFSG.Assembly.IsElemAbe
   refine mem_seitzHyperGamma_of_pair hE h27 ha hb ha1 ?_ hax hbx
   intro hz
   exact hbD (Subgroup.zpowers_le.mpr haD hz)
-
-theorem eq_of_mem_zpowers_of_pow_three {G : Type*} [Group G] {a x : G} (ha : a ^ 3 = 1)
-    (hx : x ∈ Subgroup.zpowers a) : x = 1 ∨ x = a ∨ x = a * a := by
-  have hfin : IsOfFinOrder a := isOfFinOrder_iff_pow_eq_one.mpr ⟨3, by norm_num, ha⟩
-  obtain ⟨n, rfl⟩ := (hfin.mem_powers_iff_mem_zpowers).mpr hx
-  show a ^ n = 1 ∨ a ^ n = a ∨ a ^ n = a * a
-  rw [pow_eq_pow_mod n ha]
-  have h3 : n % 3 < 3 := Nat.mod_lt n (by norm_num)
-  interval_cases (n % 3)
-  · left; simp
-  · right; left; simp
-  · right; right; rw [pow_two]
 
 @[expose] def t3Lab : Lab := (1, 1, 0)
 
@@ -158,7 +147,7 @@ theorem seitzHyperGamma_eq_top_toral {E : Subgroup (MulAut Y64)}
     refine mem_seitzHyperGamma_of_pair hE h27 h1 h2 (ρ_ne_one (by decide)) ?_
       (ρ_proj_diag d h) (ρ_proj_diag d h)
     intro hz
-    rcases eq_of_mem_zpowers_of_pow_three (hE.2 _ h1) hz with h0 | h0 | h0
+    rcases mem_zpowers_cases (hE.2 _ h1) hz with h0 | h0 | h0
     · exact absurd (h0.trans ρ_zero.symm) (fun e => by have := ρ_injective e; revert this; decide)
     · exact absurd (ρ_injective h0) (by decide)
     · rw [ρ_mul] at h0; exact absurd (ρ_injective h0) (by decide)

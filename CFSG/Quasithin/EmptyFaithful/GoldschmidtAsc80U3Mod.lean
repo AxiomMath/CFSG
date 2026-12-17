@@ -157,3 +157,17 @@ theorem odd_index_leviCU (hp2 : p ≠ 2) (hF : Nat.card F = p ^ 2) : Odd (leviCU
 end Index
 
 end CFSG.Quasithin.E2P.Asc80
+
+end
+
+namespace CFSG.Quasithin.E2P.Asc80
+open Matrix
+open CFSG.Quasithin
+variable {p : ℕ} [Fact p.Prime] {F : Type} [Field F] [Finite F]
+
+omit [Finite F] in
+public theorem comap_leviCU (hp2 : p ≠ 2) (hF : Nat.card F = p ^ 2) :
+    (leviCU hF).comap (piU p F) = leviU hF :=
+  Subgroup.comap_map_eq_self (ker_piU_le_leviU hp2 hF)
+
+end CFSG.Quasithin.E2P.Asc80

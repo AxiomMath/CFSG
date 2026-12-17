@@ -227,7 +227,7 @@ theorem Blocks.autI_baum' (B : Blocks hV H 𝓗 I) (h : MinParabolic H T M)
   classical
   have hW : ∀ w : IntMod V hV, w ^ 2 = 1 := fun w => IntMod.sq_eq_one w
   have hT := h.isSylow
-  refine le_antisymm (fun x hx => ?_) (autI_mono hV (thompsonJ_le_baum T))
+  refine le_antisymm (fun x hx => ?_) (autI_mono hV (C5.thompsonJ_le_baum' T))
   have hxH : x ∈ autI hV H := autI_mono hV (inf_le_left.trans hT.1) hx
   have hex : ∀ L, ∃ t : MulAut (IntMod V hV), L ∈ I →
       t ∈ L ∧ t ∈ autI hV (thompsonJ T) ∧ orderOf t = 2 := by

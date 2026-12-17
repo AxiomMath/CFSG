@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.SporadicOuterAux
 import CFSG.Sporadic.Bridge.MonsterModelsGriess
 public import CFSG.Fischer.Classification.Recognition.PSU6
+import CFSG.Shared.Monster.B.Fischer.Fi22Model
+import CFSG.Shared.Sporadic.HNSchreier.FullAut
 
 public section
 
@@ -68,7 +70,7 @@ theorem card_outer_native_dvd_two (s : TauCeti.SporadicName)
       (.inl CFSG.RankThree.PartOne.CTUC_Co3_all_automorphisms_inner.{0}.2.2.2.1)
   | Fi22 =>
     exact AGLEmbedding.card_outer_dvd_two_of_eq (G := NativeSporadic.Fi22)
-      (.inr CFSG.RankThree.PartOne.card_outer_fi22_carrier)
+      (.inr CatalogueOuterTwoPart.card_outer_fi22)
   | Fi23 =>
     exact AGLEmbedding.card_outer_dvd_two_of_eq (G := NativeSporadic.Fi23)
       (.inl CFSG.Sporadic.FischerOddCore.card_outer_fi23)

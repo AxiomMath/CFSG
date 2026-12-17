@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.GL52.InvolutionsTransvection
 public import CFSG.Quasithin.Vol2.Ch12Sec2Setting
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -109,10 +111,6 @@ theorem affM_one_single : affM 1 (Pi.single 0 1) = invT0M := by
 
 theorem coe_transvection15 :
     ((transvection15 : Matrix.SpecialLinearGroup (Fin 5) (ZMod 2)) : M5) = invT0M := by
-  decide
-
-theorem zmod_two_eq_one_of_ne_zero (x : ZMod 2) (h : x ≠ 0) : x = 1 := by
-  revert x
   decide
 
 end Affine
@@ -263,7 +261,7 @@ theorem exists_psiHom_eq_of_mem_centralizer (hVL : V ≤ L) (hβ : Function.Surj
   obtain ⟨A, b, hshape⟩ : ∃ (A : Matrix (Fin 4) (Fin 4) (ZMod 2)) (b : Fin 4 → ZMod 2),
       (g : M5) = affM A b := ⟨_, _, eq_affM_of_shape (g : M5) hrow h44⟩
   have hdet : A.det = 1 := by
-    apply zmod_two_eq_one_of_ne_zero
+    apply zmod2_eq_one
     rw [← affM_det A b, ← hshape]
     exact ((Matrix.isUnit_iff_isUnit_det _).mp g.isUnit).ne_zero
   have hne : A.det ≠ 0 := by rw [hdet]; exact one_ne_zero
@@ -316,7 +314,7 @@ noncomputable def centralizerTransvectionEquiv :
         (Subgroup.centralizer ({transvection15} : Set _)).subtype).codRestrict
       (Subgroup.centralizer ({invT0} : Set G52)) fun x => (hmem x).mp x.2)
     ⟨fun a b hab => Subtype.ext (hinj (congrArg Subtype.val hab)), fun g => by
-      have hdet : ((g : G52) : M5).det = 1 := zmod_two_eq_one_of_ne_zero _
+      have hdet : ((g : G52) : M5).det = 1 := zmod2_eq_one _
         ((Matrix.isUnit_iff_isUnit_det _).mp (g : G52).isUnit).ne_zero
       have hto : Matrix.SpecialLinearGroup.toGL ⟨((g : G52) : M5), hdet⟩ = (g : G52) :=
         Units.ext (Matrix.SpecialLinearGroup.coe_GL_coe_matrix _)

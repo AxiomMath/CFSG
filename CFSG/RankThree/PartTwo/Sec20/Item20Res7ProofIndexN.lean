@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec20.Item20Res6ProofTools
 import CFSG.RankThree.PartTwo.Sec18.Item186a
 import CFSG.RankThree.PartOne.K1214.Basic
 import CFSG.RankThree.PartOne.KC.LinearSubfieldPointwise
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -77,7 +79,7 @@ theorem mem_of_mem_normalizer_parabolic {K P : Subgroup G} (hOP : CFSG.Open.pCor
   obtain ⟨p, hp, hpk⟩ := hkb
   rw [SetLike.mem_coe, Subgroup.mem_subgroupOf] at hp
   rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hpk
-  have h1 : ((p⁻¹ * ⟨k, hk⟩ : K) : G) ∈ P := hOP ((Sec18.mem_pCore_iff_mem_pCoreOf _).mp hpk)
+  have h1 : ((p⁻¹ * ⟨k, hk⟩ : K) : G) ∈ P := hOP ((Sec15.Push153.mem_pCore_iff_mem_pCoreOf _).mp hpk)
   have h2 : k = (p : G) * ((p⁻¹ * ⟨k, hk⟩ : K) : G) := by simp
   rw [h2]
   exact P.mul_mem hp h1
@@ -85,7 +87,7 @@ theorem mem_of_mem_normalizer_parabolic {K P : Subgroup G} (hOP : CFSG.Open.pCor
 theorem cenK_le_normalizer {K P : Subgroup G} (hOP : CFSG.Open.pCoreOf 2 K ≤ P) (hPK : P ≤ K) :
     Res6.cenK K ≤ Subgroup.normalizer (P : Set G) := by
   intro z hz
-  apply Sec20.mem_normalizer_of_map_conj_le
+  apply Sec21.Item2113Proof.mem_normalizer_of_map_le
   rintro _ ⟨p, hp, rfl⟩
   have h1 := hz.2 p (hPK hp)
   have e : (MulAut.conj z).toMonoidHom p = (z * p * z⁻¹ * p⁻¹) * p := by
@@ -130,13 +132,13 @@ theorem step2051IndexN_of (hC : Step2051IndexC) (h187 : Sec18.Item187) : Step205
     refine ⟨le_top, ?_, sup_le ((le_of_hyp201 hT.toHyp201).trans hMO)
       (((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans inf_le_right).trans hMO)⟩
     exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp
-      (Res6.coprime_card_of_isPGroup Nat.prime_three (by norm_num)
+      (coprime_card_of_isPGroup Nat.prime_three (by norm_num)
         (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K))
   have hPN : P ≤ N := sup_le inf_le_right hON
   have hCY : C ≤ Y := fun z hz => ⟨hz.1, Res7.cenK_le_normalizer hOP hPK hz.2⟩
   have hPY : P ≤ Y := fun p hp => ⟨hKM (hPK hp), Subgroup.le_normalizer hp⟩
   have hMC : M ≤ Subgroup.normalizer (C : Set G) := fun m hm =>
-    Sec20.mem_normalizer_inf_of_mem (Subgroup.le_normalizer hm)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hm)
       (Res6.normalizer_le_normalizer_cenK K (hMK hm))
   have h2el : ∀ g ∈ Y, (∃ a : ℕ, g ^ 2 ^ a = 1) → g ∈ P ⊔ C := by
     intro g hg ha
@@ -163,9 +165,9 @@ theorem step2051IndexN_of (hC : Step2051IndexC) (h187 : Sec18.Item187) : Step205
       (h.trans (Subgroup.relIndex_dvd_of_le_left Y hSPC))
   have hPnC : P ≤ Subgroup.normalizer (C : Set G) := (hPK.trans hKM).trans hMC
   have hPnCN : P ≤ Subgroup.normalizer ((C ⊓ N : Subgroup G) : Set G) := fun p hp =>
-    Sec20.mem_normalizer_inf_of_mem (hPnC hp) (Subgroup.le_normalizer (hPN hp))
-  have hc1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hPnC
-  have hc2 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hPnCN
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hPnC hp) (Subgroup.le_normalizer (hPN hp))
+  have hc1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hPnC
+  have hc2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hPnCN
   have hinf : (C ⊓ N) ⊓ P = C ⊓ P := by
     rw [inf_assoc, inf_of_le_right hPN]
   rw [hinf] at hc2

@@ -19,24 +19,10 @@ open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   Subgroup.closure (⋃ n ∈ (Subgroup.closure (Set.range D.nb) : Set R),
     (fun s => n * s * n⁻¹) '' {s : R | s ∈ J ∧ s ∈ D.Tor ∧ ∃ k : ℕ, s ^ 3 ^ k = 1})
 
-private lemma corootTuple_pow {L : Type} [Field L] (δ : Fin Tag.E6.rank → ℤ) (s : Lˣ) (r : ℕ) :
-    CFSG.SeitzReduction.E6Pilot.corootTuple δ (s ^ r) =
-      (CFSG.SeitzReduction.E6Pilot.corootTuple δ s) ^ r := by
-  induction r with
-  | zero => simp [CFSG.SeitzReduction.E6Pilot.corootTuple_one]
-  | succ r ih =>
-      rw [pow_succ, CFSG.SeitzReduction.E6Pilot.corootTuple_mul, ih, pow_succ]
-
-private lemma rootDiagUnit_pow {L : Type} [Field L] (a : Fin Tag.E6.rank → Lˣ) (r : ℕ) :
-    (rootDiagUnit Tag.E6 a) ^ r = rootDiagUnit Tag.E6 (a ^ r) := by
-  induction r with
-  | zero => simp [rootDiagUnit_one]
-  | succ r ih => rw [pow_succ, ih, pow_succ, rootDiagUnit_mul]
-
 lemma coroot_pow_eq_one {L : Type} [Field L] (α : Fin Tag.E6.rank → ℤ) (s : Lˣ)
     (a : ℕ) (hs : s ^ 3 ^ a = 1) : (TwE6Coroot.coroot α s) ^ 3 ^ a = 1 := by
   unfold TwE6Coroot.coroot
-  rw [rootDiagUnit_pow, ← corootTuple_pow, hs, CFSG.SeitzReduction.E6Pilot.corootTuple_one,
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.twCompTor_rootDiagUnit_pow, ← corootTuple_pow, hs, CFSG.SeitzReduction.E6Pilot.corootTuple_one,
     rootDiagUnit_one]
 
 lemma torusElt_eq_coroot_single

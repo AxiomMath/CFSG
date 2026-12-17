@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ3L4Blk
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5Sp4Fix
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -120,14 +122,14 @@ theorem false_of_block (hD : TightDatum R S t) {N : Subgroup G} [N.Normal]
     · rintro _ ⟨x, hx, rfl⟩
       rw [← map_pow, hx.2, map_one]
     · intro z hz hz3
-      rcases eq_one_or_eq_of_mem_zpowers htt hz with rfl | rfl
+      rcases mem_zpowers_involution htt hz with rfl | rfl
       · rfl
       · exfalso
         apply ht1
         rw [pow_succ, sq, htt, one_mul] at hz3
         exact hz3
     · intro z hz y hy
-      rcases eq_one_or_eq_of_mem_zpowers htt hz with rfl | rfl
+      rcases mem_zpowers_involution htt hz with rfl | rfl
       · rw [one_mul, mul_one]
       · obtain ⟨x, hx, rfl⟩ := hy
         exact (Subgroup.mem_centralizer_singleton_iff.mp (hHt ⟨x, hx.1, rfl⟩)).symm

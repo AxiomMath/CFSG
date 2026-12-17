@@ -3,6 +3,7 @@ module
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -27,12 +28,6 @@ theorem two_mul_eq_of_secondDiff {p : ℕ} (w : ZMod p → ZMod p) (C : ZMod p)
       rw [hrec]
       linear_combination 2 * h1 - h0
 
-theorem two_ne_zero_zmod {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h'
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp.out Nat.prime_two).mp h')
-
 theorem eq_zero_of_secondDiff {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (w : ZMod p → ZMod p)
     (C : ZMod p) (h : ∀ j, w (j + 2) - 2 * w (j + 1) + w j = C) {j₁ j₂ j₃ : ZMod p}
     (h12 : j₁ ≠ j₂) (h13 : j₁ ≠ j₃) (h23 : j₂ ≠ j₃) (he2 : w j₁ = w j₂) (he3 : w j₁ = w j₃) :
@@ -41,7 +36,7 @@ theorem eq_zero_of_secondDiff {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) (w : ZMod
     intro j
     have := two_mul_eq_of_secondDiff w C h j.val
     rwa [ZMod.natCast_zmod_val] at this
-  have h2 := two_ne_zero_zmod (p := p) hp2
+  have h2 := two_ne_zero_of_ne_two (p := p) hp2
   have e12 : (j₁ - j₂) * (2 * (w 1 - w 0) + C * (j₁ + j₂ - 1)) = 0 := by
     linear_combination (key j₂) - (key j₁) + 2 * he2
   have e13 : (j₁ - j₃) * (2 * (w 1 - w 0) + C * (j₁ + j₃ - 1)) = 0 := by

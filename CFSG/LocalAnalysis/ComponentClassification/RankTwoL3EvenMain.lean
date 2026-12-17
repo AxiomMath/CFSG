@@ -43,11 +43,13 @@ public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalStandardFormsRegular
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAntiunitaryDescent
 public import CFSG.RankThree.PartOne.S11d.OutLinear
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LinearAlgebra.LinearGroups.Perfect_3
 
 public noncomputable section
 
@@ -101,26 +103,6 @@ theorem not_three_dvd_card_of_suzukiModel_three {X : Type}
   rw [Nat.card_congr e.toEquiv, CFSG.LieType.Ree.suzuki_order (a := 1) (K := K) hK]
   norm_num
 
-theorem two_le_pRank_centralizer_subgroupOf {G : Type} [Group G] [Finite G] {A W L : Subgroup G}
-    (hWA : W ≤ A) (hLA : L ≤ A) (hrank : 2 ≤ Open.pRank 2 (centralizer (A : Set G))) :
-    2 ≤ Open.pRank 2 (centralizer ((L.subgroupOf (centralizer (W : Set G)) :
-      Subgroup ↥(centralizer (W : Set G))) : Set ↥(centralizer (W : Set G)))) := by
-  obtain ⟨U, hUK, hU, hU4⟩ := exists_four_le_of_two_le_pRank hrank
-  have hUW : U ≤ centralizer (W : Set G) := hUK.trans (centralizer_le hWA)
-  refine CFSG.SectionRank.le_pRank one_lt_two (E := U.subgroupOf (centralizer (W : Set G)))
-    ?_ ?_ ?_
-  · intro x hx
-    rw [mem_centralizer_iff]
-    intro y hy
-    exact Subtype.ext (mem_centralizer_iff.1 (hUK (mem_subgroupOf.1 hx)) y
-      (hLA (mem_subgroupOf.1 hy)))
-  · refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => Subtype.ext ?_⟩
-    · have h := congrArg Subtype.val (hU.1.is_comm.comm ⟨a.1.1, a.2⟩ ⟨b.1.1, b.2⟩)
-      simpa using h
-    · simpa using hU.2 _ hx
-  · rw [show (2 : ℕ) ^ 2 = 4 by norm_num, ← hU4]
-    exact Nat.card_congr (subgroupOfEquivOfLe hUW).toEquiv
-
 theorem l3_part_one_of_foundation
     (h3 : AS76b.Section3Config) (h32 : AS76b.Lemma32) (h4 : AS76b.Asc75Theorem4)
     (hB : RankTwoBenderStandard) :
@@ -136,7 +118,7 @@ theorem l3_part_one_of_foundation
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ m := Nat.pow_le_pow_right (by norm_num) (by omega)
   have : Group.IsPerfect (SL2 K) := isPerfect_SL2 h4K
-  have : IsSimpleGroup (SL2 K) := RankTwoHypIIL3.isSimpleGroup_SL2 h4K
+  have : IsSimpleGroup (SL2 K) := isSimpleGroup_SL_two_of_charTwo h4K
   let e : ↥A ⧸ center ↥A ≃* projectiveSL 3 K :=
     e₀.trans ((projectiveSpecialLinearGroupEquivStatedProj 3 K).symm.trans
       (LinearCover.projectiveSpecialLinearEquivProjectiveSL 3 K))
@@ -147,11 +129,11 @@ theorem l3_part_one_of_foundation
   have hA31 : AS76b.Hyp31 A := ⟨hA, RankTwoHypIIL3.hypII_L3 hA.1.1 hm hQ, hO,
     lt_of_lt_of_le one_lt_two hH.rank, hH.not_normal⟩
   have hZ : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rw [card_inf_centralizer_eq]
+    rw [card_inf_centralizer_eq_card_center]
     exact odd_card_center_of_psl3 hA.1.1 hm hQ
   have hKey := odd_card_inf_rightConjugate_centralizer hA hψ hZ (h32 G A hA31) hm hK
   obtain ⟨g, hg, R, T, hR, hT, hTN, hRN, hTR, -, -⟩ := h3 G A hA31
-  have htight := AS76b.tightlyEmbedded_centralizer hA
+  have htight := standardComponentIsStandard.tightlyEmbedded_centralizer hA
   have hR1 : R ≠ ⊥ := AS76b.isSylowOf_ne_bot_of_even hR htight.1
   have hT1 : T ≠ ⊥ :=
     AS76b.isSylowOf_ne_bot_of_even hT (by rw [rightConjugate_card]; exact htight.1)

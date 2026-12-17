@@ -40,7 +40,7 @@ theorem not_marked_one_psu6 {Y : Type} [Group Y] {n : ℕ} (hn : 1 < n)
     {lab : CFSG.Assembly.LargeEvenLabel} (hlab1 : lab.n = 1)
     (hMlab : CFSG.StandardType.MarkedModel lab Y)
     (hU : CFSG.Blueprint.LieModel Y .PSU 6 2 n) : False := by
-  obtain ⟨-, -, h⟩ := CFSG.LocalAnalysis.GLTheoremA.I91T.label_of_markedModel6 hMlab hU
+  obtain ⟨-, -, h⟩ := label_of_markedModel6 hMlab hU
   omega
 
 theorem not_marked_one_twE6 {Y : Type} [Group Y] {n : ℕ} (hn : 3 ≤ n)
@@ -56,11 +56,11 @@ theorem not_marked_one_twE6 {Y : Type} [Group Y] {n : ℕ} (hn : 3 ≤ n)
       cases tag <;> simp [CFSG.StandardType.markChar] at h2
       all_goals first
         | exact ⟨.PSL, 2, 3, 2, Nat.prime_three, by norm_num,
-            CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel
+            Blueprint.LieModel.admissible
               (show CFSG.Blueprint.LieModel Y .PSL 2 3 2 from hMlab),
             (show CFSG.Blueprint.LieModel Y .PSL 2 3 2 from hMlab)⟩
         | exact ⟨.PSU, 3, 3, 1, Nat.prime_three, by norm_num,
-            CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel
+            Blueprint.LieModel.admissible
               (show CFSG.Blueprint.LieModel Y .PSU 3 3 1 from hMlab),
             (show CFSG.Blueprint.LieModel Y .PSU 3 3 1 from hMlab)⟩
     exact CFSG.SeitzReduction.CrossChar.not_oddLieType_of_lieModel_two_of_ne_Tits hTE (by decide)

@@ -34,7 +34,7 @@ theorem center_hatM22Γ₀ :
       obtain ⟨h, rfl⟩ := hx
       simp only [Subgroup.coe_mul]
       rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hg h]
-    have hbot : Subgroup.center ↥quasithinM22 = ⊥ := m22_center_eq_bot'
+    have hbot : Subgroup.center ↥quasithinM22 = ⊥ := H13.J4.center_M22
     rw [hbot, Subgroup.mem_bot] at hc
     exact congrArg Subtype.val hc
   · intro hg
@@ -89,7 +89,7 @@ theorem isSimpleGroup_quasithinM22 :
 
 theorem quasithinM22_not_comm :
     ∃ a b : ↥quasithinM22, a * b ≠ b * a :=
-  ⟨m22a, m22b, m22_gens_not_comm⟩
+  ⟨m22a, m22b, Monster.B.TwoA.Fischer.m22a_mul_m22b_ne⟩
 
 theorem commutator_quasithinM22 :
     commutator ↥quasithinM22 = ⊤ := by

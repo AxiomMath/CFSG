@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.GraphFixedCommonBaseField
 public import CFSG.LieType.Chevalley.GraphFixedE6CubesOdd
 public import CFSG.LieType.Chevalley.GraphFixedF4Intertwiner
+import CFSG.Mathlib.Algebra.Field.ULift
 
 public noncomputable section
 
@@ -15,13 +16,6 @@ open Matrix
 theorem ringEquiv_comm_of_finite {K : Type} [Field K] [Finite K] (σ δ : K ≃+* K) (c : K) :
     δ (σ c) = σ (δ c) :=
   congrArg (fun e : RingAut K => e c) (ringAut_mul_comm K δ σ)
-
-theorem ringHom_pow_comm {K : Type} [Field K] {σ : K →+* K} {δ : K ≃+* K}
-    (hδ : ∀ c, δ (σ c) = σ (δ c)) (n : ℕ) (c : K) : δ ((σ ^ n) c) = (σ ^ n) (δ c) := by
-  induction n generalizing c with
-  | zero => rfl
-  | succ n ih =>
-    rw [pow_succ, RingHom.coe_mul, Function.comp_apply, Function.comp_apply, ih, hδ]
 
 variable {t : TwistTag} {K : Type} [Field K]
 
@@ -80,10 +74,10 @@ theorem xOp_one_vecOf
   · rw [xOp_eq_sum_xCoeff, LinearMap.sum_apply, vecOf_flatMap_range]
     refine Finset.sum_congr rfl fun k hk => ?_
     rw [one_pow, one_smul]
-    exact (coeffOp_vecOf simpleRow_E6 e6_allValid R false i (Finset.mem_range.1 hk) hv).1
+    exact (coeffOp_vecOf simpleRow_E6 CertificateChecks.Batch52.e6_allValid R false i (Finset.mem_range.1 hk) hv).1
   · intro x hx
     obtain ⟨k, hk, hx⟩ := List.mem_flatMap.1 hx
-    exact (coeffOp_vecOf simpleRow_E6 e6_allValid R false i (List.mem_range.1 hk) hv).2 x hx
+    exact (coeffOp_vecOf simpleRow_E6 CertificateChecks.Batch52.e6_allValid R false i (List.mem_range.1 hk) hv).2 x hx
 
 theorem vecOf_apply_posLabel
     {τ : Tag} {R : Type*} [CommRing R] {L : List (ℕ × ℤ)}
@@ -93,7 +87,7 @@ theorem vecOf_apply_posLabel
   | nil => simp
   | cons x L ih =>
     have hx : x.1 < dim τ := hL x List.mem_cons_self
-    rw [vecOf_cons, Finsupp.add_apply, Finsupp.smul_apply, posVec_eq_single hx,
+    rw [vecOf_cons, add_apply, smul_apply, posVec_eq_single hx,
       ih fun y hy => hL y (List.mem_cons_of_mem _ hy), List.filter_cons]
     by_cases hxq : x.1 = q
     · subst hxq

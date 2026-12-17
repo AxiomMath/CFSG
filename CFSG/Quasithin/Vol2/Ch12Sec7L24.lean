@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec7Orb
 public import CFSG.Quasithin.Background.F1Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -41,25 +44,10 @@ theorem inf_centralizer_eq_of_1222 (h1222 : Stmt12_2_2) {T L V : Subgroup G}
   · exfalso
     rcases hU with ⟨-, hU⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
     · have h135 := dvd_card_quot_pCore h.hatA6 (MulEquiv.refl _)
-      rw [F420.card_of_u33 hU] at h135
+      rw [StatedAPI.card_of_statedClassicalModel_psu_three_three hU] at h135
       exact absurd h135 (by decide)
     all_goals exact absurd h0 (by norm_num)
   · exact hCO
-
-omit [Finite G] in
-theorem mem_fixV_zpowers {W : Type*} [CommGroup W] {c : MulAut W} {w : W} :
-    w ∈ fixV (Subgroup.zpowers c) ↔ c w = w :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
-omit [Finite G] in
-theorem exists_pow_mem_of_mem_sup {K P : Subgroup G} (hP : IsPGroup 2 P)
-    (hPK : P ≤ Subgroup.normalizer (K : Set G)) {x : G} (hx : x ∈ K ⊔ P) :
-    ∃ k : ℕ, x ^ 2 ^ k ∈ K := by
-  obtain ⟨a, ha, p, hp, rfl⟩ := (F1.mem_sup_iff_exists_mul_of_normalizes hPK).1 hx
-  obtain ⟨k, hk⟩ := hP ⟨p, hp⟩
-  have hk' : p ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  obtain ⟨x', hx', hxe⟩ := A4.exists_pow_mul_eq ha (hPK hp) (2 ^ k)
-  exact ⟨k, by rw [hxe, hk', mul_one]; exact hx'⟩
 
 omit [Finite G] in
 theorem mem_normalizer_inf_centralizer {M V : Subgroup G} {g : G} (hgM : g ∈ M)
@@ -235,9 +223,9 @@ theorem lemma12_7_24_of (h1222 : Stmt12_2_2) (h2 : Lemma12_7_2) (h10 : Lemma12_7
     constructor
     · rintro ⟨w', hw', hww'⟩
       rw [show w' = w from Subtype.ext hww'] at hw'
-      exact mem_fixV_zpowers.1 hw'
+      exact mem_fixV_zpowers_iff_apply.1 hw'
     · intro h
-      exact ⟨w, mem_fixV_zpowers.2 h, rfl⟩
+      exact ⟨w, mem_fixV_zpowers_iff_apply.2 h, rfl⟩
   have hzV : z ∈ V := (Subgroup.mem_inf.1 hS.z_mem).1
   have hzUj : z ∈ Uj := by
     obtain ⟨s, hs⟩ := (A4.mem_autOn_iff hTV).1 hiT
@@ -250,7 +238,7 @@ theorem lemma12_7_24_of (h1222 : Stmt12_2_2) (h2 : Lemma12_7_2) (h10 : Lemma12_7
     have key : ∀ s ∈ T, ∀ u ∈ Uj, s * u * s⁻¹ ∈ Uj := by
       intro s hs u hu
       obtain ⟨w, hw, rfl⟩ := hu
-      have hw' : i w = w := mem_fixV_zpowers.1 hw
+      have hw' : i w = w := mem_fixV_zpowers_iff_apply.1 hw
       set a := A4.actionOn V T hTV ⟨s, hs⟩ with ha
       have haK : a ∈ autOn K V := A4.autOn_mono hTK ((A4.mem_autOn_iff hTV).2 ⟨⟨s, hs⟩, rfl⟩)
       have hai : a * i = i * a := Subgroup.mem_centralizer_iff.1 hiK.2 a haK
@@ -274,9 +262,9 @@ theorem lemma12_7_24_of (h1222 : Stmt12_2_2) (h2 : Lemma12_7_2) (h10 : Lemma12_7
     have hgU : ∀ u ∈ Uj, (g : G) * u * (g : G)⁻¹ ∈ U := by
       intro u hu
       obtain ⟨w, hw, rfl⟩ := hu
-      have hw' : i w = w := mem_fixV_zpowers.1 hw
+      have hw' : i w = w := mem_fixV_zpowers_iff_apply.1 hw
       rw [hUy]
-      refine ⟨m w, mem_fixV_zpowers.2 ?_, ?_⟩
+      refine ⟨m w, mem_fixV_zpowers_iff_apply.2 ?_, ?_⟩
       · rw [hym, MulAut.mul_apply, MulAut.mul_apply, MulAut.inv_apply_self, hw']
       · rw [← hg]
         rfl
@@ -306,7 +294,7 @@ theorem lemma12_7_24_of (h1222 : Stmt12_2_2) (h2 : Lemma12_7_2) (h10 : Lemma12_7
     have := hUjO hzUj
     rwa [hb, Subgroup.mem_bot] at this
   have hK'M : ¬ K' ≤ M := fun h => hUjM (le_sup_left.trans h)
-  obtain ⟨H, hHs, hHK'⟩ := exists_isHStar_le hInH hK'M
+  obtain ⟨H, hHs, hHK'⟩ := A5.exists_isHStar_le' hInH hK'M
   have hK'z : K' ≤ Subgroup.centralizer ({z} : Set G) := by
     refine sup_le (fun x hx => ?_) hS.T_le_Gz
     rw [Subgroup.mem_centralizer_singleton_iff]
@@ -322,7 +310,7 @@ theorem lemma12_7_24_of (h1222 : Stmt12_2_2) (h2 : Lemma12_7_2) (h10 : Lemma12_7
   have hL1C : L1 T L V ≤ Subgroup.centralizer (Uj : Set G) := by
     rw [← hL1O]
     exact (oTwoUpper_mono (hL1H.trans hHK')).trans
-      (oTwoUpper_le_of_pow_mem fun x hx => exists_pow_mem_of_mem_sup hS.hyp.hyp.sylow.1 hTC hx)
+      (oTwoUpper_le_of_pow_mem fun x hx => exists_two_pow_mem_of_mem_sup hS.hyp.hyp.sylow.1 hTC hx)
   have hUj3 : E3.mQuot V Uj = 3 := by
     have hcard : Nat.card Uj = 8 := by
       rw [hUjdef, Subgroup.card_map_of_injective V.subtype_injective, hci]
@@ -347,7 +335,7 @@ theorem lemma12_7_24_of (h1222 : Stmt12_2_2) (h2 : Lemma12_7_2) (h10 : Lemma12_7
           _ = l * (x * u') * l⁻¹ := by rw [hc']
           _ = l * x * l⁻¹ * (l * u' * l⁻¹) := by group
       rw [hii] at hlx
-      obtain ⟨k, hk⟩ := exists_pow_mem_of_mem_sup (pCoreOf_isPGroup 2 _)
+      obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup (pCoreOf_isPGroup 2 _)
         (fun r hr => mem_normalizer_inf_centralizer (hR2 hr).1 (hR2 hr).2) hlx
       refine ⟨k, ?_⟩
       rw [conj_pow] at hk
@@ -375,7 +363,7 @@ theorem lemma12_7_24_of (h1222 : Stmt12_2_2) (h2 : Lemma12_7_2) (h10 : Lemma12_7
       obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
       have hbN : i' ^ n ∈ Subgroup.normalizer
           ((M ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) := Subgroup.zpow_mem _ hiN n
-      obtain ⟨a', ha', hae⟩ := A4.exists_pow_mul_eq ha hbN 2
+      obtain ⟨a', ha', hae⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow ha hbN 2
       refine ⟨1, ?_⟩
       rw [pow_one, hae]
       refine Subgroup.mul_mem _ ha' ?_

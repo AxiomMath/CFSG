@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenNineFieldIndexWTypes
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81SylNormSym
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Basic
 
 public section
 
@@ -15,15 +17,7 @@ theorem alternatingGroup_le_wSup {n : ℕ} (hn : 5 ≤ n) :
   exact le_wSup_of_normal_of_isQuasisimple inferInstance
     ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp
       ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_open _).mpr
-        (CFSG.CGT.PushingUpLit.BHS.isQuasisimple_alternatingGroup hn)))
-
-theorem sign_eq_one_of_odd_orderOf {n : ℕ} {β : Perm (Fin n)} (h : Odd (orderOf β)) :
-    Perm.sign β = 1 := by
-  have h1 : Perm.sign β ^ orderOf β = 1 := by rw [← map_pow, pow_orderOf_eq_one, map_one]
-  rcases Int.units_eq_one_or (Perm.sign β) with h2 | h2
-  · exact h2
-  · rw [h2, h.neg_one_pow] at h1
-    exact absurd h1 (by decide)
+        (UniquenessCase.PartTwo.TwelveThirteen.isQuasisimple_alternatingGroup hn)))
 
 theorem oddInnW_perm {n : ℕ} (h2 : CFSG.pCore 2 (Perm (Fin n)) = ⊥) : OddInnW (Perm (Fin n)) := by
   classical
@@ -40,8 +34,8 @@ theorem oddInnW_perm {n : ℕ} (h2 : CFSG.pCore 2 (Perm (Fin n)) = ⊥) : OddInn
   ·
     obtain rfl : n = 3 := by omega
     have htop : (⊤ : Subgroup (Perm (Fin 3))) ≤ wSup (Perm (Fin 3)) :=
-      le_wSup_of_normal_of_mulEquiv (N := ⊤) inferInstance Subgroup.topEquiv
-    obtain ⟨g, hg⟩ := CFSG.Quasithin.SBd.perm_three_aut_inner α
+      TenThreeThree.le_wSup_of_normal_symThree (T := ⊤) inferInstance Subgroup.topEquiv
+    obtain ⟨g, hg⟩ := perm_three_aut_inner α
     exact ⟨g, htop (mem_top g), fun x _ => hg x⟩
   ·
     obtain ⟨β, rfl⟩ := CFSG.Permutation.SylowTwoNormalizer.exists_perm_conj_of_odd_orderOf hn5 α hα
@@ -56,6 +50,6 @@ theorem oddInnW_perm {n : ℕ} (h2 : CFSG.pCore 2 (Perm (Fin n)) = ⊥) : OddInn
       exact h1
     have hβ : Odd (orderOf β) := hα.of_dvd_nat (orderOf_dvd_of_pow_eq_one hk)
     exact ⟨β, alternatingGroup_le_wSup hn5 (Perm.mem_alternatingGroup.mpr
-      (sign_eq_one_of_odd_orderOf hβ)), fun x _ => rfl⟩
+      (sign_eq_one_of_odd hβ)), fun x _ => rfl⟩
 
 end CFSG.LocalAnalysis.RankThreeTheoremC

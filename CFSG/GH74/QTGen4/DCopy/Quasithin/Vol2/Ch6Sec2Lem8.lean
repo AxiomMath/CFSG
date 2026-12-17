@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch6Sec2Lem8
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec2Lem10
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec2Lem7
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch6Sec2Lem8B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Quasithin.Background.F7Basic
 
 public section
 
@@ -86,8 +89,8 @@ theorem exists_isHStar_le_Gz_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h51
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (fun z hz => ?_)
       (fun x hx => Subgroup.centralizer_le_normalizer _ hx) ?_
     · exact Subgroup.mem_centralizer_iff.mpr fun y hy =>
-        B2F.isElemAbelian_comm hV (hZZS hy).1 (hZZS hz).1
-    · exact B2F.isPGroup_of_isElemAbelian (B2F.isElemAbelian_mono (hZZS.trans inf_le_left) hV)
+        LocalAnalysis.RankThreeTheoremC.parity_comm hV (hZZS hy).1 (hZZS hz).1
+    · exact G92.isPGroup_two_of_elem (Fan86.Sigma3.elem_mono (hZZS.trans inf_le_left) hV)
   have hZ1 : Z ≠ ⊥ := by
     intro h0
     rw [← hZ, h0, Subgroup.card_bot] at hZ2
@@ -122,7 +125,7 @@ theorem odd_critDist_ch62_F4 (h432 : Stmt4_3_2_F4) (h6111 : Stmt6_1_11_F4) {H : 
   obtain ⟨hne, hle, -, -⟩ := commutator_V_Vv_of_even hyp hV1 hev hγ hVγ
   have hvt : vtype γ = false := vtype_eq_false_of_even hyp.gen (by rw [hγ]; exact hev)
   obtain ⟨g, rfl⟩ := exists_smul_eq_γ₀ hvt
-  rw [Vv_smul_γ₀ hyp.normalizes, conjSub_eq_conjSubgroup_ch62] at hne hle
+  rw [Vv_smul_γ₀ hyp.normalizes, Vol2.Ch11.SecG.conjSub_eq_conjSubgroup] at hne hle
   have h1 : V ≤ Subgroup.normalizer (conjSubgroup V (g : G)⁻¹ : Set G) :=
     Subgroup.le_normalizer_iff_commutator_le_right.mpr (hle.trans inf_le_right)
   have h2 : conjSubgroup V (g : G)⁻¹ ≤ Subgroup.normalizer (V : Set G) :=
@@ -154,7 +157,7 @@ theorem false_of_wframe628_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h615 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hV1 : V ≠ ⊥ := h.toHyp611.ne_bot
   have hVel := h.toHyp611.isElemAbelian
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hVel
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hVel
   have hN : L ⊔ T ≤ Subgroup.normalizer (V : Set G) := hyp.normalizes
   have h₂ : H ≤ L ⊔ T ⊔ H := le_sup_right
 
@@ -194,7 +197,7 @@ theorem false_of_wframe628_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h615 
 
   have hDW : D ≤ Vv V γ' := by
     rw [hVvγ', hDdef, hu, Subgroup.coe_mul, conjSub_mul]
-    exact conjSub_mono _ (conjSub_le_conjClosure_ch62 hk'H)
+    exact conjSub_mono _ (Vol2.Ch11.SecG.conjSub_le_conjClosure hk'H)
   have hDH : D ≤ H := by
     have hd : dist (u • γ₀ (L ⊔ T ⊔ H) (L ⊔ T) H) (γ₁ (L ⊔ T ⊔ H) (L ⊔ T) H) ≤
         critDist (L ⊔ T ⊔ H) (L ⊔ T) H V := by
@@ -289,14 +292,14 @@ theorem false_of_wframe628_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h615 
   have hz₀D : z₀ ∈ D := (hUle2 hz₀).1
 
   have hVk : conjSub k⁻¹ V ≤ Subgroup.normalizer (D : Set G) := by
-    rw [← conjSubgroup_eq_conjSub_ch62]
+    rw [← S126L26.conjSubgroup_eq]
     refine hkδ.trans ?_
     rw [← hD]
     exact stab_le_normalizer_Vv hN δ
   have hVkC : ⁅conjSub k⁻¹ V, D⁆ = ⊥ := h.commutator_conj_conj_eq_bot_F4 h432 h627 hVk
   have hVkz : ∀ v ∈ conjSubgroup V k, v * z₀ = z₀ * v := by
     intro v hv
-    rw [conjSubgroup_eq_conjSub_ch62] at hv
+    rw [S126L26.conjSubgroup_eq] at hv
     have h1 := Subgroup.commutator_eq_bot_iff_le_centralizer.mp hVkC hv
     exact (Subgroup.mem_centralizer_iff.mp h1 z₀ hz₀D).symm
 
@@ -316,7 +319,7 @@ theorem false_of_wframe628_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h615 
       simpa [mul_assoc] using this
   have hVO' : V ≤ pCoreOf 2 (Subgroup.centralizer (Z' : Set G)) := by
     have := conjSub_mono l hVO
-    rwa [conjSub_eq_of_mem_normalizer' hlV, ← pCoreOf_conjSub,
+    rwa [zl_conjSub_eq hlV, ← pCoreOf_conjSub,
       ← CFSG.Quasithin.conjSub_centralizer] at this
   set I := V ⊔ conjSubgroup V k with hIdef
   have hIC : I ≤ Subgroup.centralizer (Z' : Set G) := by
@@ -325,7 +328,7 @@ theorem false_of_wframe628_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h615 
       refine Subgroup.mem_centralizer_iff.mpr fun x hx => ?_
       rcases hZ'z₀ x hx with rfl | rfl
       · group
-      · exact B2F.isElemAbelian_comm hVel hz₀V hv
+      · exact LocalAnalysis.RankThreeTheoremC.parity_comm hVel hz₀V hv
     · intro v hv
       refine Subgroup.mem_centralizer_iff.mpr fun x hx => ?_
       rcases hZ'z₀ x hx with rfl | rfl
@@ -455,7 +458,7 @@ theorem stmt6_2_8_of_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h512 : Stmt
   have hE : Vv V α = conjSub y V := by rw [hαy, Vv_smul_γ₀ hN]
   have hEUγ : conjSub y V ≤ conjSub (g : G) (conjClosure V H) := by
     rw [hy, Subgroup.coe_mul, conjSub_mul]
-    exact conjSub_mono _ (conjSub_le_conjClosure_ch62 hkH)
+    exact conjSub_mono _ (Vol2.Ch11.SecG.conjSub_le_conjClosure hkH)
   have hEH : conjSub y V ≤ H := hEUγ.trans hUγH
   rw [hE] at hα2
 
@@ -472,10 +475,10 @@ theorem stmt6_2_8_of_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h512 : Stmt
     rw [Subgroup.inf_relIndex_left]
     rw [Subgroup.inf_relIndex_left] at hα2
     rw [← hα2]
-    exact Subgroup.relIndex_le_of_le_right (conjSub_le_conjClosure_ch62 hxH)
+    exact Subgroup.relIndex_le_of_le_right (Vol2.Ch11.SecG.conjSub_le_conjClosure hxH)
       (by rw [hα2]; norm_num)
   obtain ⟨hEF, -⟩ := h.pair628_F4 h331 h432 h615 h6110 hE612 h627 hAel
-    (conjSub_le_conjClosure_ch62 hxH) (hEH.trans (le_normalizer_conjClosure V H)) hxE hF2
+    (Vol2.Ch11.SecG.conjSub_le_conjClosure hxH) (hEH.trans (le_normalizer_conjClosure V H)) hxE hF2
 
   have hEγ₁ : ¬ conjSub y V ≤ ballStab 1 (γ₁ (L ⊔ T ⊔ H) (L ⊔ T) H) := by
     intro hle
@@ -548,7 +551,7 @@ theorem stmt6_2_8_of_F4 (h331 : Stmt3_3_1_F4) (h432 : Stmt4_3_2_F4) (h512 : Stmt
         conjSub (w : G) (Subgroup.normalizer (conjSub y V : Set G)) := by
       conv_lhs => rw [← hwE]
       exact CFSG.Quasithin.conjSub_normalizer _ _
-    rw [e1, e2, ← conjSub_inf, relIndex_conjSub_ch62]
+    rw [e1, e2, ← conjSub_inf, S152Fin.relIndex_conjSub]
     exact hα2
   exact h.false_of_wframe628_F4 h331 h432 h615 h6110 hE612 h627 hF hyp hSQTK hUM hc
     (hL G T M L V h hVO H hHs hHZ) hb3 hodd hVO hz1 hZz (hZV hzZ) hcrit hW2

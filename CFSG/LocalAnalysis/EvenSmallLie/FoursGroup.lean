@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.Setup
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionThreeLocalFusionZStar
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -191,7 +192,7 @@ theorem centralizer_eq_normalizer_of_standard [Finite G] {L : Subgroup G}
     (hL : standardComponentIsStandard L) (hZ : Nat.card (center L) = 2) {z : L}
     (hzZ : z ∈ center L) (hz : orderOf (z : G) = 2) :
     centralizer ({(z : G)} : Set G) = normalizer (L : Set G) :=
-  le_antisymm (centralizer_le_normalizer_of_standard hL (mem_centralizer_of_mem_center hzZ) hz)
+  le_antisymm (centralizer_le_normalizer_of_standard hL (Goldschmidt.coe_mem_centralizer_of_mem_center hzZ) hz)
     (normalizer_le_centralizer_of_card_center_eq_two hZ hzZ fun h => by simp [h] at hz)
 
 theorem mem_of_sq_eq_one_of_mem_sup_centralizer [Finite G] {L : Subgroup G}
@@ -218,7 +219,7 @@ theorem mem_of_sq_eq_one_of_mem_sup_centralizer [Finite G] {L : Subgroup G}
   by_cases hk1 : k = 1
   · exact hk1 ▸ one_mem L
   obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' 2 (even_iff_two_dvd.mp hZ)
-  have hzK : ((z : L) : G) ∈ centralizer (L : Set G) := mem_centralizer_of_mem_center z.2
+  have hzK : ((z : L) : G) ∈ centralizer (L : Set G) := Goldschmidt.coe_mem_centralizer_of_mem_center z.2
   have hzpow : zpowers (⟨k, hk⟩ : centralizer (L : Set G)) = zpowers ⟨_, hzK⟩ := by
     refine IsCyclic.subgroup_eq_iff_card_eq.mpr ?_
     rw [Nat.card_zpowers, Nat.card_zpowers, orderOf_mk, orderOf_mk, orderOf_coe, orderOf_coe, hz,

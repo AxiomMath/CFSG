@@ -10,6 +10,9 @@ import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.Map
 import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3Model.OrbitCount
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeCongrK
 public import Certificates.Kernel.HN1408.ClsAZFacts
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -46,11 +49,11 @@ theorem inv_class_at (hP : Nat.card ↥P1408 = 177408000) {i j : Nat} (hi : i < 
   have hg := CzInv.mem_cz hP hi hj
   have hc := CzInv.cell_ok hi hj
   unfold CzInv.cellK at hc
-  simp only [strictB_app] at hc
+  simp only [CFSG.KS.Raw.strictB_eq] at hc
   rw [hsq, hne] at hc
-  rcases mkIf hc with ⟨-, hX⟩ | ⟨-, hX⟩
+  rcases bIf_cases hc with ⟨-, hX⟩ | ⟨-, hX⟩
   · exact absurd hX Bool.false_ne_true
-  rcases mkIf hX with ⟨-, hX⟩ | ⟨-, hK⟩
+  rcases bIf_cases hX with ⟨-, hX⟩ | ⟨-, hK⟩
   · exact absurd hX Bool.false_ne_true
   obtain ⟨hi', hj', hq, hq', e0, e1⟩ := CzInv.conjK_parts hK
   refine ⟨_, CzInv.mem_cz hP hi' hj', ?_⟩
@@ -181,7 +184,7 @@ theorem b_class_of (hP : Nat.card ↥P1408 = 177408000) {g : Equiv.Perm (Fin 140
     (hb : g ∈ 𝒞 P1408 elemB) :
     g ∈ 𝒞 xK elemB ∨ g ∈ 𝒞 xK c1K := by
   obtain ⟨k, hk, rfl⟩ := CFSG.Sporadic.SmallOddCore.mem_conjClass.1 hb
-  have hb2 : elemB * elemB = 1 := mul_self_eq_one_of_orderOf_eq_two basic_ab.2.1
+  have hb2 : elemB * elemB = 1 := mul_self_of_orderOf_eq_two basic_ab.2.1
   have h2 : k * elemB * k⁻¹ * (k * elemB * k⁻¹) = 1 := by
     calc k * elemB * k⁻¹ * (k * elemB * k⁻¹) = k * (elemB * elemB) * k⁻¹ := by group
       _ = 1 := by rw [hb2]; group

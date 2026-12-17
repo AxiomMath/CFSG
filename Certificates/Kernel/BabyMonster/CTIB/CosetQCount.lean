@@ -2,6 +2,13 @@ module
 
 public import Certificates.Kernel.BabyMonster.CTIB.CosetQGrp
 public import Mathlib.Data.Nat.Count
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Nat.Init
+import Batteries.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Init.Prelude
 
 public section
 
@@ -24,16 +31,13 @@ theorem lt_iff_shr_zero {x n : ℕ} : x < 2 ^ n ↔ x >>> n = 0 := by
 
 theorem xor_lt_iff {a b n : ℕ} : a ^^^ b < 2 ^ n ↔ a >>> n = b >>> n := by
   rw [lt_iff_shr_zero, Nat.shiftRight_xor_distrib]
-  exact ⟨xor_cancel_of, fun h => by rw [h, Nat.xor_self]⟩
+  exact ⟨Nat.eq_of_xor_eq_zero, fun h => by rw [h, Nat.xor_self]⟩
 
 theorem shl_lt {c k : ℕ} (hc : c < 2 ^ k) (hk : k ≤ 22) : c <<< (22 - k) < 2 ^ 22 := by
   rw [Nat.shiftLeft_eq]
   calc c * 2 ^ (22 - k) < 2 ^ k * 2 ^ (22 - k) :=
         Nat.mul_lt_mul_of_pos_right hc (Nat.two_pow_pos _)
     _ = 2 ^ 22 := by rw [← Nat.pow_add]; congr 1; omega
-
-theorem shl_shr (c r : ℕ) : (c <<< r) >>> r = c := by
-  rw [Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow, Nat.mul_div_cancel _ (Nat.two_pow_pos r)]
 
 @[expose] def nv (G A : Array ℕ) (v : ℕ) : ℕ := mv G A v ^^^ v
 
@@ -70,7 +74,7 @@ theorem im_char (hS : Setup G AP k Bs T) (hk : k ≤ 22) {v : ℕ} (hv : v < 2 ^
   · intro hc
     have h1 := shl_lt hc hk
     refine ⟨ofV (xorFields Bs (xorFields T v <<< (22 - k))) (B_lt hS h1), ?_⟩
-    rw [piQ_ofV, nv, hS.nm _ (B_lt hS h1), hS.tb _ h1, shl_shr, hS.bt v hv]
+    rw [piQ_ofV, nv, hS.nm _ (B_lt hS h1), hS.tb _ h1, Nat.shiftLeft_shiftRight, hS.bt v hv]
 
 theorem ker_char (hS : Setup G AP k Bs T) {v : ℕ} (hv : v < 2 ^ 22) :
     nv G (arrOf AP) v = 0 ↔ xorFields T v >>> (22 - k) = 0 := by
@@ -124,12 +128,7 @@ theorem inv_const (hS : Setup G AP k Bs T) (hk : k ≤ 22) {w : ℕ} (hw : w = 0
   rw [i1, i2]
   exact key
 
-theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
 theorem notB_eq (a : Bool) : notB a = !a := by cases a <;> rfl
-
-theorem brec_false_eq (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
 
 @[expose] noncomputable def vEnt0 (VT j : ℕ) : ℕ := Nat.land (Nat.shiftRight (fld32 VT j) 2) 1023
 
@@ -146,19 +145,19 @@ theorem vOK_spec {LO A w Bs VT PT npts j : ℕ} (h : vOK LO A w k Bs T VT PT npt
         splitOf PT (vEnt1 VT j) = 1 ∧ vEnt0 VT j ≠ vEnt1 VT j)) ∧
     (¬ vInv VT j → isInvK LO A w (xorFields Bs (Nat.shiftLeft j k)) = false) := by
   unfold vOK at h
-  simp only [andB_eq, notB_eq, brec_eq, beq_true] at h
+  simp only [SL.andB_eq, notB_eq, CFSG.bool_rec_eq, CFSG.beq_eq_true] at h
   unfold vInv vEnt0 vEnt1 vSpl
   by_cases hb : Nat.land (fld32 VT j) 1 = 1
   · rw [ite_eq_left hb] at h
-    simp only [Bool.and_eq_true, beq_true, blt_true] at h
+    simp only [Bool.and_eq_true, CFSG.beq_eq_true, CFSG.blt_eq_true] at h
     obtain ⟨h1, h2, h3, h4⟩ := h
     refine ⟨fun _ => ⟨h1, h2, h3, fun hs => ?_⟩, fun h' => absurd hb h'⟩
     rw [ite_eq_left hs] at h4
-    simp only [Bool.and_eq_true, beq_true, blt_true] at h4
+    simp only [Bool.and_eq_true, CFSG.beq_eq_true, CFSG.blt_eq_true] at h4
     obtain ⟨g1, g2, g3, g4⟩ := h4
     refine ⟨g1, g2, g3, fun e => ?_⟩
     have g5 : Nat.beq (Nat.land (Nat.shiftRight (fld32 VT j) 2) 1023)
-        (Nat.land (Nat.shiftRight (fld32 VT j) 12) 1023) = true := beq_true.2 e
+        (Nat.land (Nat.shiftRight (fld32 VT j) 12) 1023) = true := CFSG.beq_eq_true.2 e
     rw [g5] at g4
     exact absurd g4 (by decide)
   · rw [ite_eq_right hb] at h
@@ -184,20 +183,20 @@ theorem ptOK_spec {LO A w Bs PT p : ℕ} (h : ptOK LO A w k Bs T PT p = true) :
       conjK LO A (fld32 Bs (witOf PT p)) (repOf PT p) = repOf PT p ^^^ 2 ^ 22 ∧
       repOf PT p < 2 ^ 22 ∧ ∀ c < 2 ^ k, repOf PT p ≤ repOf PT p ^^^ xorFields Bs c) := by
   unfold ptOK at h
-  simp only [andB_eq, brec_eq, Bool.and_eq_true, beq_true] at h
+  simp only [SL.andB_eq, CFSG.bool_rec_eq, Bool.and_eq_true, CFSG.beq_eq_true] at h
   obtain ⟨h1, h2, h3⟩ := h
   have e1 : ∀ x, Nat.shiftLeft 1 x = 2 ^ x := fun x => by
-    rw [shl_eq, Nat.shiftLeft_eq, Nat.one_mul]
+    rw [CFSG.r_shl, Nat.shiftLeft_eq, Nat.one_mul]
   have e2 : Nat.land (repOf PT p) 4194303 = repOf PT p % 2 ^ 22 := by
-    rw [land_eq, M22_eq, Nat.and_two_pow_sub_one_eq_mod]
-  rw [e2, shr_eq, sub_eq] at h2
+    rw [CFSG.raw_land, M22_eq, Nat.and_two_pow_sub_one_eq_mod]
+  rw [e2, Nat.shiftRight_eq, CFSG.r_sub] at h2
   refine ⟨h1, h2, fun hs => ?_, fun hs => ?_⟩
   · rw [ite_eq_left hs] at h3
-    simp only [Bool.and_eq_true, beq_true, ble_true, allLt_true, e1, sub_eq, shl_eq] at h3
+    simp only [Bool.and_eq_true, CFSG.beq_eq_true, CFSG.ble_gl, allLt_true, e1, CFSG.r_sub, CFSG.r_shl] at h3
     exact h3
   · rw [ite_eq_right hs] at h3
-    simp only [Bool.and_eq_true, beq_true, blt_true, ble_true, allLt_true, e1, sub_eq,
-      xor_eq] at h3
+    simp only [Bool.and_eq_true, CFSG.beq_eq_true, CFSG.blt_eq_true, CFSG.ble_gl, allLt_true, e1, CFSG.r_sub,
+      CFSG.raw_xor] at h3
     obtain ⟨g1, g2, g3, g4⟩ := h3
     exact ⟨g1, g2, g3, g4⟩
 
@@ -206,11 +205,6 @@ theorem count_congr' {p q : ℕ → Prop} [DecidablePred p] [DecidablePred q] {n
   rw [Nat.count_eq_card_filter_range, Nat.count_eq_card_filter_range]
   congr 1
   exact Finset.filter_congr fun m hm => h m (Finset.mem_range.1 hm)
-
-theorem count_false {p : ℕ → Prop} [DecidablePred p] {n : ℕ} (h : ∀ m < n, ¬ p m) :
-    Nat.count p n = 0 := by
-  rw [Nat.count_eq_card_filter_range, Finset.card_eq_zero, Finset.filter_eq_empty_iff]
-  exact fun m hm => h m (Finset.mem_range.1 hm)
 
 theorem count_mod (R : ℕ → Prop) [DecidablePred R] (M : ℕ) : ∀ N,
     Nat.count (fun m => R (m % M)) (M * N) = N * Nat.count R M
@@ -231,7 +225,7 @@ theorem count_div (R : ℕ → Prop) [DecidablePred R] {M : ℕ} (hM : 0 < M) : 
     by_cases h : R N
     · rw [ite_eq_left h, Nat.mul_one, Nat.count_eq_card_filter_range, Finset.filter_true_of_mem
         (fun _ _ => h), Finset.card_range]
-    · rw [ite_eq_right h, Nat.mul_zero, count_false fun _ _ => h]
+    · rw [ite_eq_right h, Nat.mul_zero, Nat.count_of_forall_not fun _ _ => h]
 
 theorem actGo_bit (rows : Array ℕ) (v : ℕ) : ∀ n acc t,
     (CFSG.Monster.VisCert.Native.actGo rows v n acc).testBit t =
@@ -291,7 +285,7 @@ theorem repOf_lt (PT p : ℕ) : repOf PT p < 2 ^ 23 :=
   lt_of_le_of_lt Nat.and_le_right (by decide)
 
 theorem land_mod (x : ℕ) : Nat.land x 4194303 = x % 2 ^ 22 := by
-  rw [land_eq, M22_eq, Nat.and_two_pow_sub_one_eq_mod]
+  rw [CFSG.raw_land, M22_eq, Nat.and_two_pow_sub_one_eq_mod]
 
 theorem split_add {x : ℕ} (hx : x < 2 ^ 22) (s : ℕ) :
     (x + 2 ^ 22 * s) % 2 ^ 22 = x ∧ (x + 2 ^ 22 * s) / 2 ^ 22 = s := by
@@ -313,7 +307,7 @@ theorem countInv_eq (hG : SymG G) (hS : Setup G AP k Bs T) (hk : k ≤ 11) {w : 
     have hK : mv G (arrOf AP) (n % 2 ^ 22) = n % 2 ^ 22 ↔
         xorFields T (n % 2 ^ 22) >>> (22 - k) = 0 := by
       rw [← ker_char hS hv22, nv]
-      exact ⟨fun h => by rw [h, Nat.xor_self], xor_cancel_of⟩
+      exact ⟨fun h => by rw [h, Nat.xor_self], Nat.eq_of_xor_eq_zero⟩
     rw [hK]
     apply and_congr_right
     intro hk0
@@ -334,7 +328,7 @@ theorem countInv_eq (hG : SymG G) (hS : Setup G AP k Bs T) (hk : k ≤ 11) {w : 
         (vEnt0 VT (xorFields T (n % 2 ^ 22) >>> k)))) (by
           rw [hN, hR]
           unfold vixOf at hvix
-          rw [shr_eq, land_mod] at hvix
+          rw [Nat.shiftRight_eq, land_mod] at hvix
           exact hvix.symm)
       have hrep : isInv G (arrOf AP) w (repOf PT (vEnt0 VT (xorFields T (n % 2 ^ 22) >>> k))) =
           true := by
@@ -355,7 +349,7 @@ theorem countInv_eq (hG : SymG G) (hS : Setup G AP k Bs T) (hk : k ≤ 11) {w : 
           (lt_trans hcv h2223)) = xorFields Bs ((xorFields T (n % 2 ^ 22) >>> k) <<< k) := by
         rw [piQ, mkQ_val, Nat.mod_eq_of_lt hcv]
       have hc := inv_const hS (by omega) hw (n := mkQ n hn) (n' := mkQ _ (lt_trans hcv
-        h2223)) (by rw [hN, hC, hS.tb _ hjk, shl_shr])
+        h2223)) (by rw [hN, hC, hS.tb _ hjk, Nat.shiftLeft_shiftRight])
       have hf' : isInv G (arrOf AP) w (xorFields Bs ((xorFields T (n % 2 ^ 22) >>> k) <<< k)) =
           false := by
         rw [← isInvK_eq hG]
@@ -399,7 +393,7 @@ theorem countInv_eq (hG : SymG G) (hS : Setup G AP k Bs T) (hk : k ≤ 11) {w : 
       rw [← Nat.pow_add, (by omega : k + (22 - 2 * k) = 22 - k)]
     have hz : Nat.count (fun m => (2 ^ (22 - k) + m) >>> (22 - k) = 0 ∧
         vInv VT ((2 ^ (22 - k) + m) >>> k)) (2 ^ 22 - 2 ^ (22 - k)) = 0 :=
-      count_false fun m _ h => by
+      Nat.count_of_forall_not fun m _ h => by
         have := lt_iff_shr_zero.2 h.1
         omega
     rw [e, Nat.count_add, hz, Nat.add_zero, e2]

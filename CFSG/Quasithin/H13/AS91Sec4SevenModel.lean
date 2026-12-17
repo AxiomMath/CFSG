@@ -122,10 +122,6 @@ theorem eb_inf_p2 :
   rw [show U = V from LinearEquiv.ext fun v => (hUr v).trans (hVr v).symm]
   exact hV
 
-theorem rep_gen {gs : List (Array ℕ)} (hgs : GensOK gs) {r : Array ℕ} (hr : r ∈ gs) :
-    Rep (genGrp gs) r :=
-  ⟨(hgs r hr).1, _, gen_mem hgs hr, fun _ => rfl⟩
-
 abbrev fGrp (i : Fin 3) : Subgroup (V12 ≃ₗ[ZMod 2] V12) := genGrp (fRows i)
 
 theorem gensOK_f (i : Fin 3) : GensOK (fRows i) :=
@@ -140,7 +136,7 @@ theorem fGrp_le_eb (i : Fin 3) :
   genGrp_le_of_rep fun r hr => enumGrp_sound gensOK_eb r ((fOK47_spec i).2.2.2.2.1 r hr)
 
 theorem iGrp_le_fGrp (i : Fin 3) : iGrp ≤ fGrp i :=
-  genGrp_le_of_rep fun r hr => rep_gen (gensOK_f i) (by simp [fRows, hr])
+  genGrp_le_of_rep fun r hr => GF2Type.Smith1979.IdxFour.rep_gen (gensOK_f i) (by simp [fRows, hr])
 
 theorem fGen_mem_fRows (i : Fin 3) : fGen.getD i idR ∈ fRows i := by
   simp [fRows]

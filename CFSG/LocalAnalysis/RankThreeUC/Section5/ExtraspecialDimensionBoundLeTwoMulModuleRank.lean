@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.ExtraspecialDimensionBounds.InvolutionFixedSpaceBounds
 public import CFSG.LocalAnalysis.RankThreeUC.Section5.ModuleMMinimizer
+import CFSG.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -62,7 +63,7 @@ theorem extraspecial_dimension_bound_le_two_mul_moduleRank {p : ℕ} {P T B : Su
   have hdO : binaryMultiplicativeOrder p = WeakClosure.dOfPrime p := by unfold binaryMultiplicativeOrder; exact (WeakClosure.dOfPrime_eq_orderOf hp hp2).symm
   rw [hdO]
   have : Module.Finite (ZMod 2) V :=
-    haveI := ExtraspecialDimensionBounds.finiteDimensional_of_irreducible' ρ
+    haveI := finiteDimensional_of_irreducible ρ
       h.faithfulBinaryIrreducibleAction.irreducible
     inferInstance
   have hρ := h.faithfulBinaryIrreducibleAction.faithful
@@ -107,7 +108,7 @@ theorem extraspecial_dimension_bound_le_two_mul_moduleRank {p : ℕ} {P T B : Su
     rw [← htm, ExtraspecialDimensionBounds.commRank_eq]
     have htN : t ∈ Subgroup.normalizer (P : Set G) := hS.normT htT
     by_cases hPt : ⁅P, Subgroup.zpowers t⁆ = ⊥
-    · have := ExtraspecialDimensionBounds.central_case hp hp2 hH hexp hn hPn ρ hρ h.faithfulBinaryIrreducibleAction.irreducible ht2 ?_
+    · have := CentralCase.bound hp hp2 hH hexp hn hPn ρ hρ h.faithfulBinaryIrreducibleAction.irreducible ht2 ?_
       · calc _ = p ^ (n - 1) * WeakClosure.dOfPrime p * (p - 1) := by ring
           _ ≤ _ := this
       · have hc : ⁅P, Subgroup.zpowers t⁆ ≤ ⊥ := hPt.le

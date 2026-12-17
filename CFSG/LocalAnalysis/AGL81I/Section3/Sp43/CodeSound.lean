@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Sp43.Code
 public import Mathlib.LinearAlgebra.SymplecticGroup
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -56,7 +57,7 @@ private theorem dig_horner_map (f : ℕ → ℕ) {n k : ℕ} (hk : k < n) :
 private theorem ix_lt (a : Fin 2 ⊕ Fin 2) : ix a < 4 := by
   rcases a with i | i <;> simp only [ix] <;> omega
 
-private theorem ix_idx {k : ℕ} (hk : k < 4) : ix (idx k) = k := by
+public theorem ix_idx {k : ℕ} (hk : k < 4) : ix (idx k) = k := by
   unfold idx
   split_ifs with h <;> simp [ix]
   omega
@@ -64,7 +65,7 @@ private theorem ix_idx {k : ℕ} (hk : k < 4) : ix (idx k) = k := by
 private theorem ix_inj {a b : Fin 2 ⊕ Fin 2} : ix a = ix b ↔ a = b := by
   rcases a with ⟨i, hi⟩ | ⟨i, hi⟩ <;> rcases b with ⟨j, hj⟩ | ⟨j, hj⟩ <;> simp [ix] <;> omega
 
-private theorem idx_ix (a : Fin 2 ⊕ Fin 2) : idx (ix a) = a :=
+public theorem idx_ix (a : Fin 2 ⊕ Fin 2) : idx (ix a) = a :=
   ix_inj.1 (ix_idx (ix_lt a))
 
 private theorem sum_ix {M : Type*} [AddCommMonoid M] (g : ℕ → M) :
@@ -103,10 +104,6 @@ theorem toM_oneC : toM oneC = 1 := by
   split_ifs <;> simp
 
 private theorem dig_lt (c k : ℕ) : dig c k < 3 := Nat.mod_lt _ (by norm_num)
-
-private theorem natCast_inj3 {m n : ℕ} (hm : m < 3) (hn : n < 3) :
-    (m : ZMod 3) = n ↔ m = n := by
-  rw [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt hm, Nat.mod_eq_of_lt hn]
 
 theorem toV_vecC (c v : ℕ) : toV (vecC c v) = toM c *ᵥ toV v := by
   funext x
@@ -181,7 +178,7 @@ private theorem omg_cast (x y : ℕ) : (omg x y : ZMod 3) =
   push_cast
   rfl
 
-private theorem dig_row (c i j : ℕ) (hj : j < 4) : dig (c / 81 ^ i % 81) j = ent c i j := by
+public theorem dig_row (c i j : ℕ) (hj : j < 4) : dig (c / 81 ^ i % 81) j = ent c i j := by
   have h : 3 ^ (4 * i + j) = 81 ^ i * 3 ^ j := by
     rw [pow_add, pow_mul]
     norm_num
@@ -197,7 +194,7 @@ private theorem omg_row (c i i' : ℕ) :
     dig_row c i 2 (by norm_num), dig_row c i 3 (by norm_num), dig_row c i' 0 (by norm_num),
     dig_row c i' 1 (by norm_num), dig_row c i' 2 (by norm_num), dig_row c i' 3 (by norm_num)]
 
-private theorem mem_spCodes_iff' (c : ℕ) :
+public theorem mem_spCodes_iff' (c : ℕ) :
     c ∈ spCodes () ↔ ∃ r0 r1 r2 r3, r0 < 81 ∧ r1 < 81 ∧ r2 < 81 ∧ r3 < 81 ∧
       omg r2 r3 = 0 ∧ omg r1 r2 = 0 ∧ omg r1 r3 = 2 ∧ omg r0 r1 = 0 ∧ omg r0 r2 = 2 ∧
       omg r0 r3 = 0 ∧ c = r0 + 81 * r1 + 6561 * r2 + 531441 * r3 := by

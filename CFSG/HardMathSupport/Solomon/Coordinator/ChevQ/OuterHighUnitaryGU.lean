@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzCubeUnitaryPow
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -22,19 +23,9 @@ omit [Finite K] [Fact (Nat.Prime ℓ)] [CharP K ℓ] in
 theorem smul_def_gu (h : UnitaryFieldData ℓ f K) (A : primeFormUnitary h (idGram K n))
     (v : Fin n → K) : A • v = ((A : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ v := rfl
 
-theorem herm_mulVec_gu (h : UnitaryFieldData ℓ f K) {A : GL (Fin n) K}
-    (hA : A ∈ primeFormUnitary h (idGram K n)) (u v : Fin n → K) :
-    herm σ₀ ((A : Matrix (Fin n) (Fin n) K) *ᵥ u) ((A : Matrix (Fin n) (Fin n) K) *ᵥ v) =
-      herm σ₀ u v := by
-  have h1 := (toLin_mem_sesqUnitaryGroup_iff (h := h) A).2 hA
-  rw [mem_sesqUnitaryGroup] at h1
-  have h2 := h1 u v
-  rw [Nonsplit.idForm_eq_herm h, Nonsplit.idForm_eq_herm h] at h2
-  simpa [Matrix.toLin'_apply] using h2
-
 theorem herm_smul_smul_gu (h : UnitaryFieldData ℓ f K) (A : primeFormUnitary h (idGram K n))
     (u v : Fin n → K) : herm σ₀ (A • u) (A • v) = herm σ₀ u v :=
-  herm_mulVec_gu h A.2 u v
+  HeisTensor.herm_mulVec_of_mem h A.2 u v
 
 omit [Finite K] [Fact (Nat.Prime ℓ)] [CharP K ℓ] in
 theorem coe_comm_gu (h : UnitaryFieldData ℓ f K) {x s : primeFormUnitary h (idGram K n)}
@@ -196,7 +187,7 @@ theorem commute_ext_of_resMat_gu (hσ : ∀ c, σ₀ (σ₀ c) = c) {x : Fin m �
         ((s : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
       ((s : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *
         ((ONExt.ext hσ hx g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) :=
-  (commute_extMat_of_GL hσ hx (M := (s : GL (Fin n) K)) (herm_mulVec_gu h s.2) hs hs' hg).symm
+  (commute_extMat_of_GL hσ hx (M := (s : GL (Fin n) K)) (HeisTensor.herm_mulVec_of_mem h s.2) hs hs' hg).symm
 
 @[expose] noncomputable def resGL_gu {x : Fin m → Fin n → K} (hx : ONExt.IsON σ₀ x)
     (s : primeFormUnitary h (idGram K n)) (hs : ∀ c, ∃ d, s • orthoEmb x c = orthoEmb x d)
@@ -288,7 +279,7 @@ theorem allCenters_eigen_gu (h : UnitaryFieldData ℓ f K) (hp : p.Prime) (hp2 :
     rw [hv]
     exact isCenter_zero
   have hmemV : ∀ i v, v ∈ V i ↔ zm *ᵥ v = (μ * ζ ^ (i : ℕ)) • v := fun i v => by
-    rw [hV, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    rw [hV, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
   have hzT3 : (Matrix.toLin' zm) ^ p = algebraMap K (Module.End K (Fin n → K)) (μ ^ p) := by
     have h2 := congrArg Matrix.toLinAlgEquiv' hzp
     rw [map_pow, map_smul, map_one] at h2
@@ -316,14 +307,14 @@ theorem allCenters_eigen_gu (h : UnitaryFieldData ℓ f K) (hp : p.Prime) (hp2 :
     exact hii (Fin.ext (hζ.pow_inj i'.2 i.2 h2).symm)
   set B := idForm h n with hBdef
   have hzB : ∀ u w, B (Matrix.toLin' zm u) (Matrix.toLin' zm w) = B u w := fun u w => by
-    rw [hBdef, Nonsplit.idForm_eq_herm h, Nonsplit.idForm_eq_herm h, Matrix.toLin'_apply,
-      Matrix.toLin'_apply]
+    rw [hBdef, Nonsplit.idForm_eq_herm h, Nonsplit.idForm_eq_herm h, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+      Matrix.mulVecLin_apply]
     exact hzU u w
   have hV_orth : ∀ i i' : Fin p, i ≠ i' → ∀ u ∈ V i, ∀ v ∈ V i', B u v = 0 := by
     intro i i' hii u hu v hv
     exact NonCube.eigen_orthogonal hzB (hlam_ne i i' hii)
-      (by rw [Matrix.toLin'_apply]; exact (hmemV i u).1 hu)
-      (by rw [Matrix.toLin'_apply]; exact (hmemV i' v).1 hv)
+      (by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact (hmemV i u).1 hu)
+      (by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact (hmemV i' v).1 hv)
   have hnd : (B.domRestrict₁₂ (V j) (V j)).SeparatingLeft :=
     NonCube.separatingLeft_of_orth_iSup (idForm_separatingLeft h n) V hV_orth hsup j
   have hstab : ∀ s : primeFormUnitary h (idGram K n), s * z = z * s → ∀ v ∈ V j, s • v ∈ V j := by
@@ -340,7 +331,7 @@ theorem allCenters_eigen_gu (h : UnitaryFieldData ℓ f K) (hp : p.Prime) (hp2 :
     exact h2
   have hdim : p ≤ Module.finrank K (V j) :=
     NonPth.p_le_finrank_of_stable hp hxT3 hα (fun s hs => by
-      rw [Matrix.toLin'_apply]; exact hstab x hxzc s hs) hU0
+      rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hstab x hxzc s hs) hU0
   have hON : HasONBasis σ₀ (V j) := by
     refine Nonsplit.hasONBasis_of_separatingLeft h (V j) hnd ?_
     rcases Nat.lt_or_ge p 4 with hp4 | hp4
@@ -661,13 +652,14 @@ theorem hyperGen_of_nonpth_gu (h : UnitaryFieldData ℓ f K) (hp : p.Prime) (hp2
     refine iSup_inf_eigenspace_eq_top hp hpK hζ ?_ hν₁ hν₂ (hpowT _ _ hy₁p) (hpowT _ _ hy₂p)
     apply LinearMap.ext
     intro v
-    rw [mul_apply_eq_comp, mul_apply_eq_comp, Matrix.toLin'_apply, Matrix.toLin'_apply,
-      Matrix.toLin'_apply, Matrix.toLin'_apply, mulVec_mulVec, mulVec_mulVec, coe_comm_gu h hy₁y₂]
+    rw [mul_apply_eq_comp, mul_apply_eq_comp, Matrix.toLin'_apply', Matrix.toLin'_apply',
+      Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+      mulVec_mulVec, mulVec_mulVec, coe_comm_gu h hy₁y₂]
   have hmemW : ∀ ij v, v ∈ W ij ↔ y₁m *ᵥ v = (ν₁ * ζ ^ (ij.1 : ℕ)) • v ∧
       y₂m *ᵥ v = (ν₂ * ζ ^ (ij.2 : ℕ)) • v := by
     intro ij v
     rw [hW, Submodule.mem_inf, Module.End.mem_eigenspace_iff, Module.End.mem_eigenspace_iff,
-      Matrix.toLin'_apply, Matrix.toLin'_apply]
+      Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   have hW_orth : ∀ ij ij' : Fin p × Fin p, ij ≠ ij' → ∀ u ∈ W ij, ∀ v ∈ W ij',
       herm σ₀ u v = 0 := by
     intro ij ij' hne u hu v hv
@@ -682,7 +674,7 @@ theorem hyperGen_of_nonpth_gu (h : UnitaryFieldData ℓ f K) (hp : p.Prime) (hp2
         rw [Nonsplit.idForm_eq_herm h]; exact hW_orth ij ij' hne u hu v hv) hWtop
   have hWx : ∀ ij, ∀ v ∈ W ij, Matrix.toLin' xm v ∈ W ij := by
     intro ij v hv
-    rw [Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rw [hmemW] at hv ⊢
     constructor
     · rw [mulVec_mulVec, ← coe_comm_gu h hxy₁, ← mulVec_mulVec, hv.1, mulVec_smul]
@@ -747,7 +739,7 @@ theorem hyperGen_of_nonpth_gu (h : UnitaryFieldData ℓ f K) (hp : p.Prime) (hp2
     have h1 := hword 1 0 (fun hd => hp1 hd.1) ij.1
     simp only [pow_one, pow_zero, mul_one] at h1
     refine h1 v ?_ hvi
-    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply]
+    rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     exact ((hmemW ij v).1 hv).1
   have hmix : ∀ ij ij' : Fin p × Fin p, ij ≠ ij' → W ij ≠ ⊥ → W ij' ≠ ⊥ →
       ∃ w₁ ∈ W ij, ∃ w₂ ∈ W ij', w₁ ≠ 0 ∧ w₂ ≠ 0 ∧ IsCenter H (w₁ + w₂) := by
@@ -801,7 +793,7 @@ theorem hyperGen_of_nonpth_gu (h : UnitaryFieldData ℓ f K) (hp : p.Prime) (hp2
     have hw₁ne : w₁ ≠ 0 := by rintro rfl; exact hw₁0 (herm_zero_right σ₀ _)
     have hw₂ne : w₂ ≠ 0 := by rintro rfl; exact hw₂0 (herm_zero_right σ₀ _)
     refine ⟨w₁, hw₁, w₂, hw₂, hw₁ne, hw₂ne, hUc _ ?_ ?_⟩
-    · rw [Module.End.mem_eigenspace_iff, map_add, Matrix.toLin'_apply, Matrix.toLin'_apply,
+    · rw [Module.End.mem_eigenspace_iff, map_add, Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
         hzv i j w₁ hw₁, hzv i' j' w₂ hw₂, hcong, smul_add]
     · have h12 := hW_orth (i, j) (i', j') hne w₁ hw₁ w₂ hw₂
       have h21 := hW_orth (i', j') (i, j) (Ne.symm hne) w₂ hw₂ w₁ hw₁

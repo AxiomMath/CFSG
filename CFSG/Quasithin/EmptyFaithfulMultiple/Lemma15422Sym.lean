@@ -3,6 +3,7 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentInitial.FieldNineSymmetricSix
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma15422Core
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -42,16 +43,6 @@ private theorem lower_eq_weyl_upper' (b : F) :
     simp [CFSG.GorensteinWalter.sl2UpperUnipotent, CFSG.GorensteinWalter.sl2SymplecticMatrix,
       Matrix.mul_apply, Fin.sum_univ_two]
 
-private theorem map_transvection (σ : F ≃+* F) {i j : Fin 2} (hij : i ≠ j) (b : F) :
-    Matrix.SpecialLinearGroup.map σ.toRingHom (Matrix.SpecialLinearGroup.transvection hij b) =
-      Matrix.SpecialLinearGroup.transvection hij (σ b) := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe,
-    Matrix.SpecialLinearGroup.transvection_coe, Matrix.SpecialLinearGroup.transvection_coe,
-    Matrix.map_add _ (map_add σ.toRingHom),
-    Matrix.map_one _ (map_zero σ.toRingHom) (map_one σ.toRingHom), Matrix.map_single]
-  rfl
-
 theorem fieldExtension_conj_coordinatePSLAction (σ : F ≃+* F) (A : SpecialLinearGroup (Fin 2) F) :
     fieldExtension F σ * coordinatePSLAction F (CFSG.GorensteinWalter.psl2QuotientMap F A) *
         (fieldExtension F σ)⁻¹ =
@@ -64,7 +55,7 @@ theorem fieldExtension_conj_coordinatePSLAction (σ : F ≃+* F) (A : SpecialLin
       coordinatePSLAction F (CFSG.GorensteinWalter.psl2QuotientMap F
         (Matrix.SpecialLinearGroup.map σ.toRingHom A))) ?_ ?_ A
   · intro i j hij c
-    rw [map_transvection]
+    rw [specialLinearGroup_map_transvection']
     fin_cases i <;> fin_cases j
     · exact (hij rfl).elim
     · change s * coordinatePSLAction F (CFSG.GorensteinWalter.psl2QuotientMap F
@@ -73,7 +64,7 @@ theorem fieldExtension_conj_coordinatePSLAction (σ : F ≃+* F) (A : SpecialLin
           (Matrix.SpecialLinearGroup.transvection (show (0 : Fin 2) ≠ 1 by decide) (σ c)))
       rw [← upper_eq_transvection', ← upper_eq_transvection', coordinatePSLAction_upper,
         coordinatePSLAction_upper, mul_inv_eq_iff_eq_mul, hs]
-      exact CFSG.LocalAnalysis.ComponentInitial.FieldNine.fieldExtension_mul_translation σ c
+      exact ComponentClassification.UnbalancedGS.SubfieldCentralizer.fieldExtension_mul_translation σ c
     · change s * coordinatePSLAction F (CFSG.GorensteinWalter.psl2QuotientMap F
           (Matrix.SpecialLinearGroup.transvection (show (1 : Fin 2) ≠ 0 by decide) c)) * s⁻¹ =
         coordinatePSLAction F (CFSG.GorensteinWalter.psl2QuotientMap F
@@ -84,8 +75,8 @@ theorem fieldExtension_conj_coordinatePSLAction (σ : F ≃+* F) (A : SpecialLin
           (CFSG.GorensteinWalter.sl2SymplecticMatrix F) =
           CFSG.GorensteinWalter.psl2SymplecticElement F from rfl,
         coordinatePSLAction_weyl, coordinatePSLAction_upper, coordinatePSLAction_upper]
-      have hsi := CFSG.LocalAnalysis.ComponentInitial.FieldNine.fieldExtension_mul_inversion σ
-      have hst := CFSG.LocalAnalysis.ComponentInitial.FieldNine.fieldExtension_mul_translation σ
+      have hsi := ComponentClassification.UnbalancedGS.SubfieldCentralizer.fieldExtension_mul_inversion σ
+      have hst := ComponentClassification.UnbalancedGS.SubfieldCentralizer.fieldExtension_mul_translation σ
         (-c)
       rw [map_neg, ← hs] at hst
       rw [← hs] at hsi

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ZL9
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 set_option linter.unusedSectionVars false
 
@@ -19,15 +21,6 @@ section Transport
 
 variable {G G' : Type*} [Group G] [Group G']
 
-theorem le_normalizer_of_forward {H N : Subgroup G'}
-    (h : ∀ x ∈ H, ∀ y ∈ N, x * y * x⁻¹ ∈ N) : H ≤ Subgroup.normalizer (N : Set G') := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h x hx y hy, fun hy => ?_⟩
-  have := h x⁻¹ (inv_mem hx) _ hy
-  simpa [mul_assoc] using this
-
 theorem pCoreOf_map_of_injective [Finite G] [Finite G'] {r : ℕ} [Fact r.Prime] (f : G →* G')
     (hf : Function.Injective f) (H : Subgroup G) :
     pCoreOf r (H.map f) = (pCoreOf r H).map f := by
@@ -43,7 +36,7 @@ theorem pCoreOf_map_of_injective [Finite G] [Finite G'] {r : ℕ} [Fact r.Prime]
       exact hh
     have hp : IsPGroup r (M.comap f) := (pCoreOf_isPGroup r (H.map f)).comap_of_injective f hf
     have hnorm : H ≤ Subgroup.normalizer ((M.comap f : Subgroup G) : Set G) := by
-      refine le_normalizer_of_forward fun x hx y hy => ?_
+      refine EvenBN.G2.le_normalizer_of_conj_mem fun x hx y hy => ?_
       have hxM : f x ∈ Subgroup.normalizer (M : Set G') :=
         le_normalizer_pCoreOf r (H.map f) (Subgroup.mem_map_of_mem f hx)
       have := (Subgroup.mem_normalizer_iff.1 hxM (f y)).1 (Subgroup.mem_comap.1 hy)
@@ -55,45 +48,11 @@ theorem pCoreOf_map_of_injective [Finite G] [Finite G'] {r : ℕ} [Fact r.Prime]
   · refine le_pCoreOf_of_le_normalizer r (Subgroup.map_mono (pCoreOf_le r H)) ?_
       ((pCoreOf_isPGroup r H).map f)
     rintro _ ⟨h, hh, rfl⟩
-    refine le_normalizer_of_forward (H := (H.map f)) (fun x hx y hy => ?_) (Subgroup.mem_map_of_mem f hh)
+    refine EvenBN.G2.le_normalizer_of_conj_mem (X := (H.map f)) (fun x hx y hy => ?_) (Subgroup.mem_map_of_mem f hh)
     obtain ⟨x', hx', rfl⟩ := hx
     obtain ⟨y', hy', rfl⟩ := hy
     refine ⟨x' * y' * x'⁻¹, ?_, by simp⟩
     exact (Subgroup.mem_normalizer_iff.1 (le_normalizer_pCoreOf r H hx') y').1 hy'
-
-theorem inf_range_normalizer_map (f : G →* G') (hf : Function.Injective f) (H : Subgroup G) :
-    f.range ⊓ Subgroup.normalizer ((H.map f : Subgroup G') : Set G') =
-      (Subgroup.normalizer (H : Set G)).map f := by
-  ext z
-  constructor
-  · intro hz
-    obtain ⟨⟨g, rfl⟩, hzN⟩ := Subgroup.mem_inf.1 hz
-    refine ⟨g, ?_, rfl⟩
-    show g ∈ Subgroup.normalizer (H : Set G)
-    rw [Subgroup.mem_normalizer_iff] at hzN ⊢
-    intro y
-    rw [← Subgroup.mem_map_iff_mem hf, ← Subgroup.mem_map_iff_mem hf (K := H), hzN (f y)]
-    rw [map_mul, map_mul, map_inv]
-  · rintro ⟨g, hg, rfl⟩
-    refine Subgroup.mem_inf.2 ⟨⟨g, rfl⟩, ?_⟩
-    rw [Subgroup.mem_normalizer_iff]
-    intro y
-    by_cases hy : y ∈ f.range
-    · obtain ⟨y', rfl⟩ := hy
-      have h1 := (Subgroup.mem_normalizer_iff.1 hg y')
-      rw [Subgroup.mem_map_iff_mem hf, ← map_mul, ← map_inv, ← map_mul,
-        Subgroup.mem_map_iff_mem hf]
-      exact h1
-    · have h1 : y ∉ H.map f := fun h => hy (Subgroup.map_le_range f H h)
-      have h2 : f g * y * (f g)⁻¹ ∉ H.map f := by
-        intro h
-        apply hy
-        have := Subgroup.map_le_range f H h
-        obtain ⟨w, hw⟩ := this
-        refine ⟨g⁻¹ * w * g, ?_⟩
-        rw [map_mul, map_mul, map_inv, hw]
-        group
-      exact ⟨fun h => absurd h h1, fun h => absurd h h2⟩
 
 end Transport
 

@@ -36,9 +36,6 @@ theorem betaC_smul_right (c : ZMod 3) (a b : Fin n → ZMod 3) :
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun j _ => ?_
   split_ifs <;> ring
 
-theorem betaC_zero_left (b : Fin n → ZMod 3) : betaC n B 0 b = 0 := by
-  simp [betaC]
-
 theorem betaC_zero_right (a : Fin n → ZMod 3) : betaC n B a 0 = 0 := by
   simp [betaC]
 
@@ -102,7 +99,7 @@ theorem subst_eq (D : ActD n) (x : Elt n) :
         D.2 * x.2) := by
   rw [subst, eprod, foldl_emul, emul_eq, tri_ofFn]
   simp only [List.map_ofFn, List.sum_ofFn, Function.comp_def, epow_eq, ZMod.natCast_zmod_val,
-    eone, betaC_zero_left, betaC_zero_right, betaC_smul_left, betaC_smul_right, zero_add, add_zero]
+    eone, HardMathSupport.Timmesfeld.SporadicBalance.ThreeBNF.betaC_zero_left, betaC_zero_right, betaC_smul_left, betaC_smul_right, zero_add, add_zero]
   refine Prod.ext rfl ?_
   dsimp only
   congr 2

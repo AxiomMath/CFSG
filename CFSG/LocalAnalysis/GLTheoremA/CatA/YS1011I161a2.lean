@@ -98,14 +98,14 @@ theorem names_reeTits
       refine (LieTypeIndex.valid_iff _).2 ⟨?_, ?_⟩
       · simpa [LieTypeIndex.inStandardRange_iff] using ha
       · simp [LieTypeIndex.isDuplicateRepresentative_iff]
-    have := charP_two_of_card_eq_two_pow hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     have hhalf : (ReeF4LieIndex.of a hv).toSuzukiReeIndex.halfExponent = a :=
       SuzukiReeIndex.halfExponent_reeF4 a hv
     have hcard : Nat.card K =
         2 ^ (2 * (ReeF4LieIndex.of a hv).toSuzukiReeIndex.halfExponent + 1) := by
       rw [hhalf, ← hfa]
       exact hK
-    obtain ⟨e₁⟩ := reeF4_candidate_equiv_of_card (ReeF4LieIndex.of a hv) hcard
+    obtain ⟨e₁⟩ := RankThree.PartOne.KF132.nonempty_candidate_equiv_reeF4_of_card (ReeF4LieIndex.of a hv) hcard
     rw [hhalf] at e₁
     have e₂ : G ≃* ValidLieTypeIndex.Group ⟨.reeF4 a, hv⟩ :=
       (e.trans (ReeF4.nativeModelEquiv a)).trans e₁.symm
@@ -114,7 +114,7 @@ theorem names_reeTits
     obtain ⟨K, _, _, hK, ⟨e⟩⟩ := hm
     have ha : a = 0 := by omega
     subst ha
-    have := charP_two_of_card_eq_two_pow hK
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨e₁⟩ := tits_candidate_equiv_of_card TitsLieIndex.of hK
     have hv : LieTypeIndex.tits.Valid := by simp
     have e₂ : G ≃* ValidLieTypeIndex.Group ⟨.tits, hv⟩ :=

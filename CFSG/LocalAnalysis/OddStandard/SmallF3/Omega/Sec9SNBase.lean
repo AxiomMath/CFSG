@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10Sylow
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6L68b
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10K0Aux
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -18,23 +19,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G] [Finite G] {t t₀ z g : G} {L S B : Subgroup G}
-
-omit [Finite G] in
-private theorem sec9n_priv_mem_zpowers_two {x y : G} (hx2 : x * x = 1) (hy : y ∈ zpowers x) :
-    y = 1 ∨ y = x := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have h2 : x ^ (2 : ℕ) = 1 := by simpa [pow_two] using hx2
-  have hmod : x ^ k = x ^ (k % (2 : ℤ)) := zpow_eq_zpow_emod' k h2
-  rcases Int.emod_two_eq_zero_or_one k with hk | hk
-  · left; rw [hmod, hk]; simp
-  · right; rw [hmod, hk]; simp
-
-omit [Finite G] in
-theorem sec9n_mem_normalizer_of_conjugate_eq {H : Subgroup G} {c : G}
-    (h : CFSG.conjugate H c = H) : c ∈ normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  rw [← mem_conjugate_iff' (H := H) (g := c) (x := x), h]
 
 theorem sec9n_t_sq (hctx : Sec9Ctx G t L S z g B t₀) : t * t = 1 := by
   rw [← pow_two, ← hctx.toSec3SettingLB.involution, pow_orderOf_eq_one]
@@ -67,7 +51,7 @@ private theorem sec9n_priv_comm_A8_B (hctx : Sec9Ctx G t L S z g B t₀) :
     ∀ a ∈ zpowers t ⊔ zpowers t₀, ∀ b ∈ B, a * b = b * a := by
   intro a ha b hb
   obtain ⟨u, hu, v, hv, rfl⟩ :=
-    exists_mul_of_mem_sup_of_commute (sec9n_priv_comm_t_t0 hctx) ha
+    LocalAnalysis.RankThreeTheoremC.u3l42_decomp (sec9n_priv_comm_t_t0 hctx) ha
   have hub : u * b = b * u := by
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
     exact ((show Commute t b from sec9n_t_B hctx b hb).zpow_left k).eq
@@ -121,9 +105,9 @@ theorem sec9n_le_centMod {A B : Subgroup G} (hBA : B ≤ A)
 theorem sec9n_A_elem (hctx : Sec9Ctx G t L S z g B t₀) :
     CFSG.Open.IsElemAbelian 2 (Asub9 t t₀ B) := by
   have ht : CFSG.Open.IsElemAbelian 2 (zpowers t) :=
-    CFSG.Open.isElemAbelian_zpowers (p := 2) (by rw [pow_two]; exact sec9n_t_sq hctx)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 2) (by rw [pow_two]; exact sec9n_t_sq hctx)
   have ht0 : CFSG.Open.IsElemAbelian 2 (zpowers t₀) :=
-    CFSG.Open.isElemAbelian_zpowers (p := 2) (by rw [pow_two]; exact sec9n_t0_sq hctx)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (p := 2) (by rw [pow_two]; exact sec9n_t0_sq hctx)
   have hsup := CFSG.Open.IsElemAbelian.sup_of_commute ht ht0 (sec9n_priv_comm_t_t0 hctx)
   rw [Asub9]
   exact CFSG.Open.IsElemAbelian.sup_of_commute hsup hctx.B_e16.1 (sec9n_priv_comm_A8_B hctx)
@@ -132,14 +116,14 @@ theorem sec9n_mem_A (hctx : Sec9Ctx G t L S z g B t₀) {a : G} (ha : a ∈ Asub
     ∃ b ∈ B, a = b ∨ a = t * b ∨ a = t₀ * b ∨ a = t * (t₀ * b) := by
   rw [Asub9] at ha
   obtain ⟨u, hu, b, hb, rfl⟩ :=
-    exists_mul_of_mem_sup_of_commute (sec9n_priv_comm_A8_B hctx) ha
+    LocalAnalysis.RankThreeTheoremC.u3l42_decomp (sec9n_priv_comm_A8_B hctx) ha
   obtain ⟨s, hs, s0, hs0, rfl⟩ :=
-    exists_mul_of_mem_sup_of_commute (sec9n_priv_comm_t_t0 hctx) hu
-  rcases sec9n_priv_mem_zpowers_two (sec9n_t_sq hctx) hs with h1 | h1
-  · rcases sec9n_priv_mem_zpowers_two (sec9n_t0_sq hctx) hs0 with h2 | h2
+    LocalAnalysis.RankThreeTheoremC.u3l42_decomp (sec9n_priv_comm_t_t0 hctx) hu
+  rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self (sec9n_t_sq hctx) hs with h1 | h1
+  · rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self (sec9n_t0_sq hctx) hs0 with h2 | h2
     · rw [h1, h2]; exact ⟨b, hb, Or.inl (by simp)⟩
     · rw [h1, h2]; exact ⟨b, hb, Or.inr (Or.inr (Or.inl (by simp)))⟩
-  · rcases sec9n_priv_mem_zpowers_two (sec9n_t0_sq hctx) hs0 with h2 | h2
+  · rcases CFSG.eq_one_or_eq_of_mem_zpowers_of_mul_self (sec9n_t0_sq hctx) hs0 with h2 | h2
     · rw [h1, h2]; exact ⟨b, hb, Or.inr (Or.inl (by simp))⟩
     · rw [h1, h2]
       exact ⟨b, hb, Or.inr (Or.inr (Or.inr (by simp [mul_assoc])))⟩
@@ -238,12 +222,12 @@ theorem sec9n_mem_normalizer_conj_of_comm (h36 : Asc82Lemma36) {t : G} {L : Subg
   have hmem : g * a * g⁻¹ ∈ centralizer ({t} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr hcomm
   have hn : g * a * g⁻¹ ∈ normalizer (L : Set G) :=
-    sec9n_mem_normalizer_of_conjugate_eq
+    CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq'
       (conjugate_eq_self_of_lemma36 h36 hS (g * a * g⁻¹) hmem)
   rw [Subgroup.mem_normalizer_iff]
   intro h
-  rw [mem_conjugate_iff' (H := L) (g := g) (x := h),
-    mem_conjugate_iff' (H := L) (g := g) (x := a * h * a⁻¹)]
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate (X := L) (g := g) (x := h),
+    ASVolI.ChIJK.burnsideI2BN_mem_conjugate (X := L) (g := g) (x := a * h * a⁻¹)]
   have heq : g * (a * h * a⁻¹) * g⁻¹ =
       (g * a * g⁻¹) * (g * h * g⁻¹) * (g * a * g⁻¹)⁻¹ := by group
   rw [heq]

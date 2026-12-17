@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartOne.AUTSL.OmegaOut
 public import CFSG.Quasithin.Background.BlueprintB2Defs
 public import CFSG.RankThree.PartOne.KF1514B.Siegel
 public import CFSG.RankThree.PartOne.KF1514B.Torus4
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -35,7 +36,7 @@ theorem exists_isEndNode_of_isotropic (hQ : (QuadraticMap.polarBilin Q).Nondegen
     fun e₁ e₂ h => LinearEquiv.ext (congrFun h)
   have hE : IsoGroup (QuadraticMap.polarBilin Q) p E :=
     { sep := hQ.1
-      alt := fun v => by rw [QuadraticMap.polarBilin_apply_apply]; exact polar_self_eq_zero Q v
+      alt := fun v => by rw [QuadraticMap.polarBilin_apply_apply]; exact rckFlagOm_polar_self Q v
       comm := by
         rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
         exact congrArg Subtype.val (TableB.IsElemAbelian.comm hA ha hb)

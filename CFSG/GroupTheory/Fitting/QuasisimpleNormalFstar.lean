@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Monster.B.TwoA.Base.ElemAut
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -93,7 +94,7 @@ theorem fstar_sup_zpowers_eq_of_quasisimple_normal [Finite W] [Nontrivial W]
     have hvz : (v : MulAut W) ∈ Subgroup.zpowers t := hv
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hvz
     have hv1 : (v : MulAut W) = 1 ∨ (v : MulAut W) = t := by
-      rcases CFSG.EvenSporadicStandard.Solomon78.zpow_eq_one_or_self_of_orderOf_eq_two htord k
+      rcases zpow_eq_one_or_self_of_orderOf_eq_two htord k
         with h | h
       · exact Or.inl (hk ▸ h)
       · exact Or.inr (hk ▸ h)

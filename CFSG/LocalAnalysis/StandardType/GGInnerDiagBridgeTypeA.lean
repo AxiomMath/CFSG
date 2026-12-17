@@ -445,3 +445,67 @@ theorem lc_gl_std_of_v2_steps_typeA
 end Assembly
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.LayerFacts
+open Matrix
+open scoped commutatorElement
+variable {m : ℕ} {F : Type} [Field F]
+
+public theorem _root_.CFSG.StandardType.RootPlaneA.toGL_conjSL (A : GL (Fin (m + 1)) F) (u : SpecialLinearGroup (Fin (m + 1)) F) :
+    SpecialLinearGroup.toGL (InnerDiagA.conjSL A u) = A * SpecialLinearGroup.toGL u * A⁻¹ :=
+  Units.ext (by
+    rw [SpecialLinearGroup.coe_GL_coe_matrix, InnerDiagA.coe_conjSL, Units.val_mul,
+      Units.val_mul, SpecialLinearGroup.coe_GL_coe_matrix])
+
+end CFSG.StandardType.LayerFacts
+
+namespace CFSG.StandardType.LinSemisimple
+open Matrix
+open scoped commutatorElement
+variable {m : ℕ} {F : Type} [Field F]
+
+public theorem conjSL_diagGL_apply (e : Fin (m + 1) → Fˣ)
+    (u : Matrix.SpecialLinearGroup (Fin (m + 1)) F) (i j : Fin (m + 1)) :
+    (InnerDiagA.conjSL (InnerDiagA.diagGL e) u : Matrix (Fin (m + 1)) (Fin (m + 1)) F) i j =
+      (e i : F) * (u : Matrix (Fin (m + 1)) (Fin (m + 1)) F) i j * (((e j)⁻¹ : Fˣ) : F) := by
+  rw [InnerDiagA.coe_conjSL, InnerDiagA.coe_diagGL, InnerDiagA.coe_diagGL_inv, mul_diagonal,
+    diagonal_mul]
+
+end CFSG.StandardType.LinSemisimple
+
+namespace CFSG.StandardType.LinFusion
+open Matrix
+variable {m : ℕ} {F : Type} [Field F]
+
+public theorem conjSL_mul (A B : GL (Fin (m + 1)) F) (u : SpecialLinearGroup (Fin (m + 1)) F) :
+    InnerDiagA.conjSL (A * B) u = InnerDiagA.conjSL A (InnerDiagA.conjSL B u) := by
+  apply Subtype.ext
+  rw [InnerDiagA.coe_conjSL, InnerDiagA.coe_conjSL, InnerDiagA.coe_conjSL, _root_.mul_inv_rev,
+    Units.val_mul, Units.val_mul]
+  simp only [Matrix.mul_assoc]
+
+end CFSG.StandardType.LinFusion
+
+namespace CFSG.StandardType.LinFusion
+open Matrix
+variable {m : ℕ} {F : Type} [Field F]
+
+public theorem conjSL_one (u : SpecialLinearGroup (Fin (m + 1)) F) : InnerDiagA.conjSL 1 u = u := by
+  apply Subtype.ext
+  rw [InnerDiagA.coe_conjSL]
+  simp
+
+end CFSG.StandardType.LinFusion
+
+namespace CFSG.StandardType.LinModel
+open Matrix
+variable {m : ℕ} {F : Type} [Field F]
+
+public theorem det_diagGL (d : Fin (m + 1) → Fˣ) :
+    GeneralLinearGroup.det (InnerDiagA.diagGL d) = ∏ i, d i := by
+  apply Units.ext
+  rw [GeneralLinearGroup.val_det_apply, InnerDiagA.coe_diagGL, det_diagonal, Units.coe_prod]
+
+end CFSG.StandardType.LinModel

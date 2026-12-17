@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43OddCore3
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseB2
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -21,9 +22,6 @@ namespace Core
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G} {α : Geo H M}
 
-theorem relIndex_ne_zero_of_finite (A B : Subgroup G) : A.relIndex B ≠ 0 :=
-  Subgroup.index_ne_zero_of_finite
-
 theorem relIndex_Zv_Qv_beta_le (hA : F53Amalgam H M S) (hs : Sit43 α) (ho : Odd (bMin H M))
     {α' ν β l : Geo H M} (hc : IsCritPair₁ α α') (hν : ν ∈ nbrs α') (hβ : β ∈ nbrs α)
     (hdβ : dist β ν + 2 = bMin H M) (hl : l ∈ nbrs α') : (Qv β).relIndex (Zv l) ≤ 2 := by
@@ -41,7 +39,7 @@ theorem relIndex_Zv_Qv_beta_le (hA : F53Amalgam H M S) (hs : Sit43 α) (ho : Odd
     exact hs.Zv_le_stab_of_dist_le_false hA hlv (by omega)
   have hle : Zv l ≤ stab γ ⊓ stab β := le_inf hlγ (Zv_le_stab_beta hA hs ho hc hdβ' hl)
   have h2 : (Qv β).relIndex (stab γ ⊓ stab β) = 2 :=
-    Sit43.relIndex_Qv_edge hA hγv (nbrs_symm hγ)
+    Sit43.relIndex_Qv_edge hA hγv (S42B1.nbrs_symm hγ)
   exact h2 ▸ Subgroup.relIndex_le_of_le_right hle (by rw [h2]; omega)
 
 end Core
@@ -67,7 +65,7 @@ theorem crit4a (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     rw [dist_eq_one_iff_adj.mpr hβ]
     omega
   have hQβ : conjSub z (Qv β) = Qv β :=
-    conjSub_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 _ hzβ)
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 _ hzβ)
   have h23 : Zv a₂ ≤ Qv β ∧ Zv a₃ ≤ Qv β := by
     rcases h29.nbrs_eq l hl with h | h | h
     · exact absurd h hlν
@@ -111,14 +109,14 @@ theorem crit4b (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
   obtain ⟨c₂, c₃, h29⟩ := hs.exists_sit29 hA h26 hβv hγ
   have hsw := h29.smul_swap ⟨u, stab_le β huβ⟩ huγ huβ huQ
   have hmov : (⟨u, stab_le β huβ⟩ : ↥(H ⊔ M)) • α ≠ α := by
-    rcases h29.nbrs_eq α (nbrs_symm hβ) with h | h | h
+    rcases h29.nbrs_eq α (S42B1.nbrs_symm hβ) with h | h | h
     · exact absurd h.symm hγα
     · rw [h, hsw.1]; exact h29.ne₂₃.symm
     · rw [h, hsw.2]; exact h29.ne₂₃
   have hUY : Zv α ⊓ Qv α' ≤ Yv β := by
-    refine hs.le_Yv_of_normalizes hA h26 hβv (nbrs_symm hβ) inf_le_left huβ hmov ?_
-    exact Core.conjSub_eq_of_commute fun v hv => (Subgroup.mem_centralizer_iff.mp huC v hv).symm
-  have h4 := hs.four_le_relIndex hA h26 hβv (nbrs_symm hβ) inf_le_left hUY
+    refine hs.le_Yv_of_normalizes hA h26 hβv (S42B1.nbrs_symm hβ) inf_le_left huβ hmov ?_
+    exact Stroth.str86_conjSub_eq_of_forall_commute fun v hv => (Subgroup.mem_centralizer_iff.mp huC v hv).symm
+  have h4 := hs.four_le_relIndex hA h26 hβv (S42B1.nbrs_symm hβ) inf_le_left hUY
   rw [Core.relIndex_Zv_inf_Qv_crit hA hs ho hc hν hdν] at h4
   omega
 
@@ -147,7 +145,7 @@ theorem crit4c (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
       exact h29.ne₂₃ (hsw2.symm.trans h')
   have hUY : Zv l ⊓ Qv β ≤ Yv α' := by
     refine hs.le_Yv_of_normalizes hA h26 hα'v hl inf_le_left hzst hmov ?_
-    exact Core.conjSub_eq_of_commute fun v hv =>
+    exact Stroth.str86_conjSub_eq_of_forall_commute fun v hv =>
       (Subgroup.mem_centralizer_iff.mp (Zv_le_centerOf_Qv hA α hz).2 v (hle hv)).symm
   have h4 := hs.four_le_relIndex hA h26 hα'v hl inf_le_left hUY
   rw [inf_comm, Subgroup.inf_relIndex_right] at h4
@@ -166,8 +164,8 @@ theorem crit4d (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     have h1 := Subgroup.commutator_eq_bot_iff_le_centralizer.mp h
     exact (le_inf le_rfl h1).trans (crit4b hA h26 hs ho hb hc hν hdν hβ hdβ hl hlν)
   · rw [Subgroup.commutator_comm]
-    exact Subgroup.commutator_mono (inf_le_inf_right _ (Core.Zv_le_Vn (nbrs_symm hβ)))
-      (Core.Zv_le_Vn hl)
+    exact Subgroup.commutator_mono (inf_le_inf_right _ (Sit43.Zv_le_Vn_nbrs (S42B1.nbrs_symm hβ)))
+      (Sit43.Zv_le_Vn_nbrs hl)
   · have hYQ := Core.Yv_le_Qv hA hs ho hc hν hdν
     have hst : Zv α ⊓ Qv α' ≤ Qst α' := fun x hx =>
       ⟨hx.2, Subgroup.mem_centralizer_iff.mpr fun y hy =>
@@ -189,14 +187,14 @@ theorem four_le_relIndex_comm_Vn (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (h
     refine sup_le_sup_right ?_ _
     rw [Subgroup.commutator_comm]
     exact Subgroup.commutator_mono (Subgroup.zpowers_le.mpr hx) le_rfl
-  exact h2b.trans (Subgroup.relIndex_le_of_le_right hle (Core.relIndex_ne_zero_of_finite _ _))
+  exact h2b.trans (Subgroup.relIndex_le_of_le_right hle (Stroth.s1_relIndex_ne_zero _ _))
 
 theorem comm_Vn_inf_Yv_ne_bot (hA : F53Amalgam H M S) (h26 : Hss26AAt H M) (hs : Sit43 α)
     (ho : Odd (bMin H M)) (hb : 3 ≤ bMin H M) {δ δ' : Geo H M} (h : IsCritPair₃ δ δ') :
     ⁅Vn δ, Vn δ'⁆ ⊓ Yv δ' ≠ ⊥ := by
   obtain ⟨l₀, hl₀, hl₀v, hc⟩ := Core.exists_crit_of_crit3 hA hs h
   have hs' := hs.of_vtype_false hl₀v
-  have hβ : δ ∈ nbrs l₀ := nbrs_symm hl₀
+  have hβ : δ ∈ nbrs l₀ := S42B1.nbrs_symm hl₀
   obtain ⟨ν, hν, hdν, hdβν⟩ := Core.exists_nu hA hs' hc hβ h.2.2.1
   obtain ⟨a₂, a₃, h29⟩ := Core.exists_sit29_nu hA h26 hs' ho hc hν
   obtain ⟨hne, hle⟩ := crit4d hA h26 hs' ho hb hc hν hdν hβ hdβν h29.n₂ h29.ne₁₂.symm

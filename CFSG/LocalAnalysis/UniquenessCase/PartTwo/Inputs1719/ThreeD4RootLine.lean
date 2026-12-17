@@ -37,11 +37,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma314
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma39
 public import CFSG.LocalAnalysis.ComponentInitial.LayerComponentOrbit
 public import CFSG.LocalAnalysis.RankThreeUC.Asc1930
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512DeltaA
 public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
-public import CFSG.Sporadic.Bridge.M11CheckInputs
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OrderThreeNormalizer
@@ -55,11 +53,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2S0LeQuotientTorus
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import CFSG.Walter.Bender1970.S2
 public import CFSG.Walter.Bender1970.S3.Basic
 public import CFSG.Walter.Bender1970.S3.OStar
-public import CFSG.Walter.PSL2Facts
 public import CFSG.Walter.W67.W2Lemma26A
 public import Certificates.Certificate110
 public import Certificates.Certificate7000
@@ -77,6 +72,17 @@ public import Certificates.Certificate7011
 public import Certificates.Certificate8046
 public import Certificates.Certificate8049
 public import Certificates.Certificate8052
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
+public import CFSG.Walter.Bender1970.S2.AutEven
+public import CFSG.Walter.Bender1970.S2.AutJR
+public import CFSG.Walter.Bender1970.S2.AutOdd
+public import CFSG.Walter.Bender1970.S2.Generation
+public import CFSG.Walter.Bender1970.S2.Involutions
+public import CFSG.Walter.Bender1970.S2.OddCentralizerSubgroup
+public import CFSG.Walter.Bender1970.S2.TwoSubgroup
 
 public section
 
@@ -127,7 +133,7 @@ theorem exists_rootLine_lift_of_bar {X : Subgroup G} {m r : ℕ} (hr : r.Prime) 
   have hĒel : IsElemAbelian r (E'.map π) := CFSG.SectionRank.isElemAbelian_map hE'el π
   have hĒcard : Nat.card (E'.map π) = r ^ 2 := by
     have h1 : Nat.card (E'.map π) = Nat.card E' :=
-      CFSG.LocalAnalysis.UniquenessCase.UC6S846.card_map_of_disjoint_ker π E' (by
+      RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π E' (by
         rw [hπker]; exact hdisj)
     rw [h1, hE'card]
   obtain ⟨Bb, hBbE, hBbcard, Y₀, hY₀le, hY₀L2⟩ := hbar (E'.map π) hĒel hĒcard
@@ -145,7 +151,7 @@ theorem exists_rootLine_lift_of_bar {X : Subgroup G} {m r : ℕ} (hr : r.Prime) 
       rw [hπker]
       exact Disjoint.mono hB₀le le_rfl hdisj
     have h1 : Nat.card (B₀.map π) = Nat.card B₀ :=
-      CFSG.LocalAnalysis.UniquenessCase.UC6S846.card_map_of_disjoint_ker π B₀ hd
+      RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π B₀ hd
     rw [hB₀map, hBbcard] at h1
     exact h1.symm
   let B : Subgroup G := B₀.map X.subtype

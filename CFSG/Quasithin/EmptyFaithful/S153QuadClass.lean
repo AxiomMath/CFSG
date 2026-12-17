@@ -2,6 +2,13 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S1417Quad
 public import CFSG.Quasithin.Background.B2FactorizationBridge
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -12,8 +19,6 @@ namespace S153
 section Basic
 
 variable {W : Type*} [CommGroup W] {q : W → ZMod 2}
-
-private theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by revert a; decide
 
 private theorem polar_comm (x y : W) : quadPolar q x y = quadPolar q y x := by
   simp only [quadPolar, mul_comm x y]
@@ -27,14 +32,14 @@ private theorem q_mul (x y : W) : q (x * y) = q x + q y + quadPolar q x y := by
   revert a b c
   decide
 
-private theorem polar_one_left (hq : IsQuadraticFormOn q) (x : W) : quadPolar q 1 x = 0 := by
+public theorem polar_one_left (hq : IsQuadraticFormOn q) (x : W) : quadPolar q 1 x = 0 := by
   unfold quadPolar
   rw [one_mul, hq.1]
   generalize q x = b
   revert b
   decide
 
-private theorem polar_one_right (hq : IsQuadraticFormOn q) (x : W) : quadPolar q x 1 = 0 := by
+public theorem polar_one_right (hq : IsQuadraticFormOn q) (x : W) : quadPolar q x 1 = 0 := by
   rw [polar_comm]
   exact polar_one_left hq x
 
@@ -59,15 +64,9 @@ private theorem exists_dual (hn : IsNondegQuadratic q) {x : W} (hx : x ≠ 1) : 
   intro y
   by_contra h0
   exact hcon ⟨y, by
-    rcases zmod_two_cases (quadPolar q x y) with h | h
+    rcases zmod2_cases (quadPolar q x y) with h | h
     · exact absurd h h0
     · exact h⟩
-
-private theorem eq_of_mul_eq_one_of_sq (hexp : ∀ w : W, w * w = 1) {x y : W} (h : x * y = 1) : x = y := by
-  have h1 : y = x⁻¹ := eq_inv_of_mul_eq_one_right h
-  have h2 : x = x⁻¹ := eq_inv_of_mul_eq_one_left (hexp x)
-  rw [h1]
-  exact h2
 
 private theorem exists_two_ne_one {S : Subgroup W} (hS : Nat.card S = 4) :
     ∃ a ∈ S, ∃ b ∈ S, a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b := by
@@ -100,11 +99,11 @@ private theorem exists_dual_pair (hq : IsQuadraticFormOn q) {e₁ e₂ u₁ u₂
     (h3 : quadPolar q e₁ u₃ + quadPolar q e₂ u₃ = 1) :
     ∃ f₁ f₂ : W, quadPolar q e₁ f₁ = 1 ∧ quadPolar q e₂ f₁ = 0 ∧ quadPolar q e₁ f₂ = 0 ∧
       quadPolar q e₂ f₂ = 1 := by
-  rcases zmod_two_cases (quadPolar q e₁ u₃) with hp | hp
+  rcases zmod2_cases (quadPolar q e₁ u₃) with hp | hp
   · have hr : quadPolar q e₂ u₃ = 1 := by
       rw [hp] at h3
       simpa using h3
-    rcases zmod_two_cases (quadPolar q e₂ u₁) with hb | hb
+    rcases zmod2_cases (quadPolar q e₂ u₁) with hb | hb
     · exact ⟨u₁, u₃, h1, hb, hp, hr⟩
     · refine ⟨u₁ * u₃, u₃, ?_, ?_, hp, hr⟩
       · rw [polar_mul_right hq, h1, hp]; decide
@@ -113,7 +112,7 @@ private theorem exists_dual_pair (hq : IsQuadraticFormOn q) {e₁ e₂ u₁ u₂
       rw [hp] at h3
       have key : ∀ r : ZMod 2, 1 + r = 1 → r = 0 := by decide
       exact key _ h3
-    rcases zmod_two_cases (quadPolar q e₁ u₂) with hc | hc
+    rcases zmod2_cases (quadPolar q e₁ u₂) with hc | hc
     · exact ⟨u₃, u₂, hp, hr, hc, h2⟩
     · refine ⟨u₃, u₂ * u₃, hp, hr, ?_, ?_⟩
       · rw [polar_mul_right hq, hc, hp]; decide
@@ -123,7 +122,7 @@ private theorem exists_singular_mul (hexp : ∀ w : W, w * w = 1) (hq : IsQuadra
     (he : q e = 0) (hef : quadPolar q e f = 1) :
     ∃ f' : W, q f' = 0 ∧ quadPolar q e f' = 1 ∧
       ∀ g : W, quadPolar q g e = 0 → quadPolar q g f' = quadPolar q g f := by
-  rcases zmod_two_cases (q f) with hf | hf
+  rcases zmod2_cases (q f) with hf | hf
   · exact ⟨f, hf, hef, fun g _ => rfl⟩
   · refine ⟨f * e, ?_, ?_, fun g hg => ?_⟩
     · rw [q_mul (q := q) f e, hf, he, polar_comm f e, hef]; decide
@@ -135,7 +134,7 @@ private theorem exists_orth (hexp : ∀ w : W, w * w = 1) (hq : IsQuadraticFormO
     (h12 : quadPolar q e₁ f₂ = 0) (h22 : quadPolar q e₂ f₂ = 1) (hb21 : quadPolar q e₂ e₁ = 0) :
     ∃ f₂' : W, q f₂' = 0 ∧ quadPolar q e₁ f₂' = 0 ∧ quadPolar q e₂ f₂' = 1 ∧
       quadPolar q f₁ f₂' = 0 := by
-  rcases zmod_two_cases (quadPolar q f₁ f₂) with h | h
+  rcases zmod2_cases (quadPolar q f₁ f₂) with h | h
   · exact ⟨f₂, hf₂, h12, h22, h⟩
   · refine ⟨f₂ * e₁, ?_, ?_, ?_, ?_⟩
     · rw [q_mul (q := q) f₂ e₁, hf₂, he₁, polar_comm f₂ e₁, h12]; decide
@@ -261,15 +260,6 @@ private theorem card_kleinOf {a b : W} (ha : a * a = 1) (hb : b * b = 1) (ha1 : 
   rw [h1, hset, Set.ncard_coe_finset]
   simp [Finset.card_insert_of_notMem, ha1.symm, hb1.symm, hab1.symm, hab, hab2.symm, hab3.symm]
 
-private theorem isKleinFour_of {G : Type*} [Group G] (hcard : Nat.card G = 4) (hsq : ∀ g : G, g * g = 1) :
-    IsKleinFour G := by
-  refine ⟨hcard, ?_⟩
-  have hfin : Finite G := Nat.finite_of_card_ne_zero (by omega)
-  have hnt : Nontrivial G := Finite.one_lt_card_iff_nontrivial.mp (by omega)
-  rw [Monoid.exponent_eq_prime_iff Nat.prime_two]
-  intro g hg
-  exact orderOf_eq_prime (by rw [pow_two]; exact hsq g) hg
-
 end Klein
 
 section Main
@@ -346,17 +336,17 @@ theorem exists_decomposition_of_plusType (hexp : ∀ w : W, w * w = 1) (hcard : 
     rw [polar_comm y' w, hβ] at this
     exact one_ne_zero this
   have hsup : U₁ ⊔ U₂ = ⊤ := by
-    have h := B2F.card_sup_mul_card_inf_of_commute (A := U₁) (B := U₂)
+    have h := card_sup_mul_card_inf_of_comm (A := U₁) (B := U₂)
       (fun a _ b _ => mul_comm a b)
     rw [hinf, Subgroup.card_bot, mul_one, hU₁, hU₂] at h
     exact Subgroup.eq_top_of_card_eq _ (by rw [h, hcard])
-  have k1 : IsKleinFour U₁ := isKleinFour_of hU₁ (fun g => Subtype.ext (hexp g))
-  have k2 : IsKleinFour U₂ := isKleinFour_of hU₂ (fun g => Subtype.ext (hexp g))
-  have kF : IsKleinFour S1417.F2sq := isKleinFour_of S1417.card_F2sq (by decide)
+  have k1 : IsKleinFour U₁ := isKleinFour_of_card_four' hU₁ (fun g => Subtype.ext (hexp g))
+  have k2 : IsKleinFour U₂ := isKleinFour_of_card_four' hU₂ (fun g => Subtype.ext (hexp g))
+  have kF : IsKleinFour S1417.F2sq := isKleinFour_of_card_four' card_vec2 (by decide)
   obtain ⟨φ₁⟩ := IsKleinFour.nonempty_mulEquiv (G₁ := U₁) (G₂ := S1417.F2sq)
   obtain ⟨φ₂⟩ := IsKleinFour.nonempty_mulEquiv (G₁ := U₂) (G₂ := S1417.F2sq)
   refine ⟨U₁, U₂, hinf, hsup, φ₁, φ₂, fun w => ?_⟩
-  obtain ⟨y, hy, z, hz, rfl⟩ := S1417.exists_mul_eq hsup w
+  obtain ⟨y, hy, z, hz, rfl⟩ := H.Pair.exists_decomp hsup w
   rw [S1417.quadOf_mul hinf hsup φ₁ φ₂ hy hz, q_mul (q := q) y z, hqU₁ y hy, hqU₂ z hz,
     horth y hy z hz, add_zero]
 

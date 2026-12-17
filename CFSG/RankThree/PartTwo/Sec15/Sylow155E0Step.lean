@@ -94,7 +94,7 @@ theorem delta_le_n155_of_tripleCover_of_host
   have : ((pPrimeCoreOf 3 M).subgroupOf (w155 A M X)).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer (Sylow155B2.w155_le_normalizer A M X)
   obtain ⟨ψ⟩ := Sylow155R.nonempty_quot_equiv_img148 (A := A) (Sylow155B2.w155_le_m A M X)
-  have htc := Proof15Res8Diag.isTripleCover_congr ψ.symm hφ.1
+  have htc := KFacts.KS14.isTripleCover_congr ψ.symm hφ.1
   have hcard := Res7DescFix.card_eq_of_isTripleCover_a6 htc
   have hperf : commutator (↥(w155 A M X) ⧸ (pPrimeCoreOf 3 M).subgroupOf (w155 A M X)) = ⊤ := by
     have := hφ.2.1

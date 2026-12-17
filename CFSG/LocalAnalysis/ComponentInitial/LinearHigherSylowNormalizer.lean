@@ -72,7 +72,7 @@ theorem exists_map_standardFlag_eq {V : Fin (n + 1) → Submodule K (Fin n → K
     have := congrArg (fun W : Submodule K (Fin n → K) => finrank K W) h
     simp only [hV.2, Fin.val_castSucc, Fin.val_succ] at this
     omega
-  choose v hvV hvnot using fun c => IsConcreteLE.exists_of_lt (hlt c)
+  choose v hvV hvnot using fun c => exists_mem_notMem_of_lt (hlt c)
   have hspan : ∀ i : ℕ, (hi : i ≤ n) →
       Submodule.span K (v '' {c : Fin n | (c : ℕ) < i}) = V ⟨i, by omega⟩ := by
     intro i
@@ -173,20 +173,6 @@ theorem isCompleteFlag_map (g : SpecialLinearGroup (Fin n) K) :
       finrank K (flagSpace n K i) from LinearEquiv.finrank_map_eq (SpecialLinearGroup.toLin' g) _,
       finrank_flagSpace (by omega)]⟩
 
-theorem conj_mem_unitriangular {b u : SpecialLinearGroup (Fin n) K}
-    (hb : b ∈ upperTriangular n K) (hu : u ∈ unitriangular n K) :
-    b * u * b⁻¹ ∈ unitriangular n K := by
-  have hb' : (b : Matrix (Fin n) (Fin n) K).IsUpperTriangular :=
-    mem_upperTriangular_iff_isUpperTriangular.mp hb
-  have hu' : (u : Matrix (Fin n) (Fin n) K).IsUpperTriangular := fun _ _ h => hu.1 _ _ h
-  have hbinv := coe_inv_isUpperTriangular hb'
-  refine ⟨(upperTriangular n K).mul_mem (mul_mem hb (unitriangular_le_upperTriangular n K hu))
-    (inv_mem hb), fun i => ?_⟩
-  rw [SpecialLinearGroup.coe_mul, SpecialLinearGroup.coe_mul,
-    mul_apply_self_of_isUpperTriangular (hb'.mul hu') hbinv,
-    mul_apply_self_of_isUpperTriangular hb' hu', hu.2 i, mul_one,
-    coe_inv_apply_self_of_isUpperTriangular hb' i]
-
 theorem normalizer_unitriangular :
     normalizer (unitriangular n K : Set (SpecialLinearGroup (Fin n) K)) = upperTriangular n K := by
   apply le_antisymm
@@ -216,8 +202,8 @@ theorem normalizer_unitriangular :
   · intro b hb
     rw [mem_normalizer_iff]
     intro u
-    refine ⟨fun hu => conj_mem_unitriangular hb hu, fun hu => ?_⟩
-    have := conj_mem_unitriangular (inv_mem hb) hu
+    refine ⟨fun hu => Quasithin.H13.conj_mem_unitriangular_ch615 hb hu, fun hu => ?_⟩
+    have := Quasithin.H13.conj_mem_unitriangular_ch615 (inv_mem hb) hu
     simpa [mul_assoc] using this
 
 theorem normalizer_projUnitriangular [Finite K] (p : ℕ) [Fact p.Prime] [CharP K p] :
@@ -397,3 +383,42 @@ theorem sylow_normalizers [Finite K] (p : ℕ) [Fact p.Prime] [CharP K p] (hn : 
 end LinearFlag
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.Quasithin.H13.L32A.C.SkPf
+open CFSG.LocalAnalysis.ComponentInitial.LinearFlag (unitriangular upperTriangular normalizer_unitriangular exists_sylow_unitriangular mul_apply_self_of_isUpperTriangular coe_inv_apply_self_of_isUpperTriangular coe_inv_isUpperTriangular mem_upperTriangular_iff_isUpperTriangular)
+open Matrix
+variable {K : Type} [Field K] {n : ℕ}
+
+public theorem comm_mem_unitriangular {a b : SpecialLinearGroup (Fin n) K}
+    (ha : a ∈ upperTriangular n K) (hb : b ∈ upperTriangular n K) :
+    a * b * a⁻¹ * b⁻¹ ∈ unitriangular n K := by
+  have ha' := mem_upperTriangular_iff_isUpperTriangular.mp ha
+  have hb' := mem_upperTriangular_iff_isUpperTriangular.mp hb
+  have hai := coe_inv_isUpperTriangular ha'
+  have hbi := coe_inv_isUpperTriangular hb'
+  refine ⟨mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb), fun i => ?_⟩
+  show ((a * b * a⁻¹ * b⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) i i = 1
+  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
+    Matrix.SpecialLinearGroup.coe_mul,
+    mul_apply_self_of_isUpperTriangular ((ha'.mul hb').mul hai) hbi,
+    mul_apply_self_of_isUpperTriangular (ha'.mul hb') hai,
+    mul_apply_self_of_isUpperTriangular ha' hb']
+  have h1 := coe_inv_apply_self_of_isUpperTriangular ha' i
+  have h2 := coe_inv_apply_self_of_isUpperTriangular hb' i
+  linear_combination ((b : Matrix (Fin n) (Fin n) K) i i *
+    ((b⁻¹ : SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) i i) * h1 + h2
+
+end CFSG.Quasithin.H13.L32A.C.SkPf
+
+namespace CFSG.LocalAnalysis.ComponentInitial.LinearFlag.BinaryParabolic
+open Matrix
+open Subgroup
+variable {n : ℕ}
+
+public theorem _root_.CFSG.Quasithin.H13.KG1297.unitriangular_le_flag (I : Set ℕ) :
+    unitriangular n (ZMod 2) ≤ flagStabilizer n (ZMod 2) I :=
+  (unitriangular_le_upperTriangular n _).trans (upperTriangular_le_flagStabilizer I)
+
+end CFSG.LocalAnalysis.ComponentInitial.LinearFlag.BinaryParabolic

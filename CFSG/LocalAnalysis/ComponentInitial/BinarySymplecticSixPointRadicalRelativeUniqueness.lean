@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixPointRadicalCoordinates
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -43,7 +44,7 @@ theorem matrix_eq_of_add_eq_zero {n : ℕ} {M N : Matrix (Fin n) (Fin n) (ZMod 2
     (h : M + N = 0) : N = M := by
   have h2 : M + M = 0 := by
     ext i j
-    exact zmod_two_add_self_eq_zero (M i j)
+    exact two_add_self (M i j)
   calc N = (M + M) + N := by rw [h2, zero_add]
     _ = M + (M + N) := by rw [add_assoc]
     _ = M := by rw [h, add_zero]
@@ -121,9 +122,6 @@ theorem eq_tauSym_mul_leviSp {g : StatedSp 3 (ZMod 2)}
       congr_mem_binarySymMatrices _ _⟩, ?_⟩
   rw [← leviSp_mul_tauSym_mul_inv, inv_mul_cancel_right]
   exact hC
-
-theorem zmod_two_add_add_add_add : ∀ c t t' : ZMod 2, c + t + t' + t + t' = c := by
-  decide
 
 abbrev ZetaGroup : Type := ℤˣ
 

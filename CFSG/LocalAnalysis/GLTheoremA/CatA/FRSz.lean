@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.FRMat
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.FQSz
 public import CFSG.SignalizerFunctorTheorem.NearModels.Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -31,7 +34,7 @@ theorem subBody_suzuki {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite K]
     rw [MulEquiv.orderOf_eq (MulAut.congr e) f, hord]
   have hαinn : MulAut.congr e f ∉
       CFSG.ComponentClassification.OuterAutomorphisms.inner (suzukiGroup a K) :=
-    fun h => hF f hf hord ((congr_mem_range_conj e f).1 h)
+    fun h => hF f hf hord ((congr_mem_range_conj_iff e f).1 h)
   obtain ⟨σ, h, b, k, hkF, hkfin, hσp, hbp, hkcard, hconj, ⟨eH⟩⟩ :=
     suzukiPrimeFieldCosetDescent a ha K hK p hp hp2 (MulAut.congr e f) hαord hαinn
   have hpn : p ∣ 2 * a + 1 := ⟨2 * b + 1, by rw [← hbp, mul_comm]⟩
@@ -54,7 +57,7 @@ theorem subBody_suzuki {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite K]
     have : Group.IsSolvable (suzukiGroup 0 k) :=
       CFSG.SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 5) (a := 2)
         (b := 1) Nat.prime_two (by norm_num) (by norm_num) (by rw [hc]; norm_num)
-    exact CFSG.SignalizerFunctorTheorem.NearModels.isSolvable_of_mulEquiv e₁
+    exact CFSG.isSolvable_of_mulEquiv' e₁
   · left
     rw [hdiv]
     refine ⟨k, hkF, hkfin, ?_, ?_⟩

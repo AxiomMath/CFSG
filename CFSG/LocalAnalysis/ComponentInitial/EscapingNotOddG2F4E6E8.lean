@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.CommutingBlockOrdinaryRootObstruction
 public import CFSG.LieType.AlgebraicGroups.RationalInnerDiagonal
 public import CFSG.LieType.Chevalley.CLSOddToralOrdinaryComponentRootFactor
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -11,12 +13,6 @@ namespace CFSG.LocalAnalysis.ComponentInitial
 open Subgroup CFSG.ComponentClassification
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.AlgebraicGroups
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
-
-theorem map_inf_centralizer_singleton_of_injective {G H : Type*} [Group G] [Group H]
-    {f : G →* H} (hf : Function.Injective f) (A : Subgroup G) (x : G) :
-    (A ⊓ centralizer ({x} : Set G)).map f = A.map f ⊓ centralizer ({f x} : Set H) := by
-  rw [Subgroup.map_inf_eq _ _ _ hf, map_centralizer_singleton_of_injective hf, ← inf_assoc,
-    inf_eq_left.2 (map_le_range f A)]
 
 theorem commuting_block_G2_F4_E6_E8_ringChar_dvd_card {G : Type*} [Group G] [Finite G]
     {J : Subgroup G} (hq : CFSG.Assembly.IsQuasisimple J) (heven : Even (Nat.card J))
@@ -52,7 +48,7 @@ theorem commuting_block_G2_F4_E6_E8_ringChar_dvd_card {G : Type*} [Group G] [Fin
       (((centerQuotientImage L J).map e.toMonoidHom).map (adjointGroup τ k).subtype)
       (adjointGroup τ k ⊓ centralizer ({x} : Set (ModGL τ k))) := by
     have := (isComponentOf_map_iff (adjointGroup τ k).subtype_injective).2 h1
-    rwa [map_subtype_centralizer_singleton] at this
+    rwa [map_subtype_centralizer] at this
   set ι := baseChangeGL (τ := τ) (algebraMap k (AlgebraicClosure k)) with hι
   have hιinj : Function.Injective ι := baseChangeGL_injective _
   have h3 : CFSG.Assembly.IsComponentOf

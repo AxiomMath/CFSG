@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLift
 public import CFSG.GH74.Generic.BProg.B3.S3Ctx29Defs
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -95,7 +96,7 @@ theorem type_data {G : Type} [Group G] [Finite G] {J : Subgroup G}
     have : IsSimpleGroup (alternatingGroup (Fin 7)) := alternatingGroup.isSimpleGroup (by norm_num)
     exact e.isSimpleGroup
   · exact ⟨CFSG.ComponentClassification.HarrisLit.hasDihedralSylowTwo_of_lieModel_psl2 hr2 hmod,
-      CFSG.ComponentClassification.HarrisLit.isSimpleGroup_of_lieModel_psl2 hmod⟩
+      LieModel.isSimpleGroup_psl_two hmod⟩
 
 end S3Sec29BDiagAux
 

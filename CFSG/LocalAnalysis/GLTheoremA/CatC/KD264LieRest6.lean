@@ -19,7 +19,6 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA7Final
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerU7Final
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX2E6LRow
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerD4MTwisted
-public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX2E6Weyl
 public import CFSG.LieType.SemisimpleCentralizers.HeldLangI5E6Holds
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA6LFinal
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerD4MModel
@@ -93,6 +92,7 @@ public import CFSG.RankThree.PartOne.KE.E6FourPlane
 public import CFSG.RankThree.PartOne.KE.E7FourPlane
 public import CFSG.RankThree.PartOne.S11b.OuterPrimeTwoSporadicOpen
 public import CFSG.StronglyEmbedded.UniqueCoset
+import Certificates.Kernel.X2E6Syl.Assembly
 
 public section
 
@@ -118,7 +118,7 @@ theorem kd264LieRest_of_rest6 (h : KD264LieRest6) : KD264LieRest :=
       RowX1Un.kd264X1UnPart_holds h.x1Exc,
     RowXUn.kd264XUnRow_holds,
     X2E6.kd264X2E6Row_of_localP (X2E6.x2e6LocalP_of_torusGoodP _ h.x2e6TorusGood9)
-      X2E6.x2e6WeylCore_of_certificate,
+      KD.X2E6Syl.x2e6WeylCore,
     kd264Y1Row_of_pieces (KD264Y1Out_of_families kd264Y1OutE6_holds kd264Y1OutD4_holds
         kd264Y1OutOS_holds kd264Y1OutExc_holds)
       (kd264Y1Cls_of_families KD264Y1ClsLin_holds KD264Y1ClsUni_holds

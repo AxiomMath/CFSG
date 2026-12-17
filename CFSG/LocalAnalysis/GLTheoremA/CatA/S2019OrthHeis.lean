@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
 public import CFSG.ClassicalGroups.Orthogonal.Hyperbolic
 import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -68,15 +69,8 @@ theorem eC_zero : D.eC 0 = 1 := by rw [eC, zero_smul, eichler_zero_right]
 theorem eA_eC_comm (s c : K) : D.eA s * D.eC c = D.eC c * D.eA s := by
   rw [eA, eC, eichler_mul (D.pe₁ s) (D.pe₁₂ c), eichler_mul (D.pe₁₂ c) (D.pe₁ s), add_comm]
 
-private theorem eichler_symm {u w : W} (hu : Q u = 0) (hw : Q w = 0) (huw : polar Q u w = 0) :
-    eichler Q u w = eichler Q w (-u) := by
-  have hwu : polar Q w (-u) = 0 := by rw [polar_neg_right, polar_comm, huw, neg_zero]
-  refine LinearEquiv.ext fun x => ?_
-  rw [eichler_apply hu huw, eichler_apply hw hwu, hw, polar_neg_right, QuadraticMap.map_neg, hu]
-  module
-
 theorem eC_eq (c : K) : D.eC c = eichler Q D.P₂.e (c • (-D.P₁.e)) := by
-  rw [eC, eichler_symm D.P₁.Q_e (by rw [map_smul_eq_sq, D.P₂.Q_e, mul_zero]) (D.pe₁₂ c),
+  rw [eC, SeitzReduction.OmegaPilot.eichler_eq_eichler_neg D.P₁.Q_e (by rw [map_smul_eq_sq, D.P₂.Q_e, mul_zero]) (D.pe₁₂ c),
     eichler_smul_left, smul_neg]
 
 private theorem pe₂₁ (c : K) : polar Q D.P₂.e (c • (-D.P₁.e)) = 0 := by
@@ -159,7 +153,7 @@ theorem eC_sub_one_sq (c : K) : (((D.eC c : W ≃ₗ[K] W) : W →ₗ[K] W) - 1)
   have hN : ∀ y, (((D.eC c : W ≃ₗ[K] W) : W →ₗ[K] W) - 1) y =
       polar Q y D.P₁.e • (c • D.P₂.e) - polar Q y (c • D.P₂.e) • D.P₁.e := by
     intro y
-    rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, eC,
+    rw [LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap, eC,
       eichler_apply D.P₁.Q_e (D.pe₁₂ c), hQw, zero_mul, add_zero]
     abel
   refine LinearMap.ext fun y => ?_

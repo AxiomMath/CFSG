@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H8
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 

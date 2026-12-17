@@ -6,6 +6,7 @@ public import Certificates.Kernel.Co1SevenK.BndLvlB
 public import Certificates.Kernel.Co1SevenK.CenB
 public import Certificates.Kernel.Co1B.C17330
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -46,10 +47,10 @@ theorem boundB : boundOK (colsOf (powList (unpackR 24 TK) 7)) 7 BD.baseB BD.cond
   have hN := kNB
   simp only [Bool.and_eq_true, Nat.beq_eq] at hN
   obtain ⟨⟨⟨⟨⟨hb, hc⟩, hn⟩, -⟩, -⟩, hall⟩ := hN
-  rw [cs_of hT.1 (CFSG.KC.Co1BSpin.allN_true' hT.2)]
+  rw [cs_of hT.1 (CFSG.KC.Co1F2.ctAllN_spec hT.2)]
   refine CertificateChecks.KernelCo1B.Bound17330.boundOK_of_sel (m := 6) hT.1 hb hc hn
     (of_decide_eq_true kCFB) (fun i hi => ?_) chunksB kSpanB
-  have h' := CFSG.KC.Co1BSpin.allN_true' hall i hi
+  have h' := CFSG.KC.Co1F2.ctAllN_spec hall i hi
   simp only [Bool.and_eq_true, Nat.beq_eq] at h'
   exact ⟨h'.1.1, h'.1.2, Nat.le_of_ble_eq_true h'.2⟩
 
@@ -59,11 +60,11 @@ theorem card_le_B : Nat.card (Subgroup.centralizer ({tE} : Set ↥GA)) ≤ 1176 
   have rk : MRep (unpackR 24 TK) ((tE : ↥GA) : GL24) := by
     rw [unpackR_eq_unpack]
     exact rep_TK'
-  have h := card_inf_GA_le_of_powBound rk 7 boundB
+  have h := CFSG.HardMathSupport.Dickson.I271.TabCo1.card_cent_le_of_powBoundN rk 7 boundB
   have hp := kNB
   simp only [Bool.and_eq_true, Nat.beq_eq] at hp
   rw [hp.1.2] at h
-  rw [card_centralizer_GA_eq_inf]
+  rw [CFSG.card_centralizer_sub]
   exact h
 
 theorem gensB : Inst7.gens instB = [70, 71] := by unfold instB; rfl
@@ -76,7 +77,7 @@ theorem rep_GB : ∀ l < 2, MRep (U (GB l)) ((gE ((Inst7.gens instB).getD l 0) :
 theorem comm_GB : ∀ l < 2,
     gE ((Inst7.gens instB).getD l 0) * tE = tE * gE ((Inst7.gens instB).getD l 0) := by
   have h := kGB
-  rw [MatL.bAnd_eq, Bool.and_eq_true] at h
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
   have hx : Inst7.xi instB = iT := by unfold instB; rfl
   have hb : MRep (U TB) ((tE : ↥GA) : GL24) := by
     unfold TB
@@ -90,7 +91,7 @@ theorem comm_70 : gE 70 * tE = tE * gE 70 := by
 
 theorem nB : CB.N = 1176 := by
   have h := kTB
-  rw [MatL.bAnd_eq, Bool.and_eq_true, Nat.beq_eq] at h
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true, Nat.beq_eq] at h
   exact h.1
 
 theorem cenB : Nat.card (Subgroup.centralizer ({tE} : Set ↥GA)) = 1176 ∧
@@ -98,7 +99,7 @@ theorem cenB : Nat.card (Subgroup.centralizer ({tE} : Set ↥GA)) = 1176 ∧
       f i ∈ Subgroup.centralizer ({tE} : Set ↥GA)) ∧
       ∀ c ∈ Subgroup.centralizer ({tE} : Set ↥GA), ∃ i < 1176, c = f i := by
   have h := kTB
-  rw [MatL.bAnd_eq, Bool.and_eq_true] at h
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
   rw [← nB]
   exact cen_tree h.2 (by rw [nB]; decide) rep_GB comm_GB (by rw [nB]; exact card_le_B)
 

@@ -115,7 +115,7 @@ theorem exists_conj_le_torusPow [Finite K] {p : ℕ} (hp : p.Prime)
     rcases (Nat.Prime.dvd_mul hp).mp h with h | h
     · exact P.not_dvd_index h
     · exact hidx h
-  obtain ⟨Q, hEQ⟩ := (TableB.isPGroup_of_isElemAbelian hE).exists_le_sylow
+  obtain ⟨Q, hEQ⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE).exists_le_sylow
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (adjointGroup .F4 K) Q (hPp.toSylow hPidx)
   refine ⟨g, ?_⟩
   rintro _ ⟨e, he, rfl⟩

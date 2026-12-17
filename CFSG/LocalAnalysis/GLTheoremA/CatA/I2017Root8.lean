@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.PartI.AltDown
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.AltDownComp
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.AltDownPerm
 public import CFSG.LocalAnalysis.GLTheoremA.S6.AltDefs
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -15,14 +16,6 @@ open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 open CFSG.HardMathSupport.Solomon.LocalBalance (barAut)
 open Equiv Equiv.Perm Finset
 open scoped commutatorElement
-
-theorem pow_transport_apply {Q A : Type*} [Group Q] [Group A] (e : Q ≃* A) (α : MulAut Q) (k : ℕ)
-    (x : A) : (((e.symm.trans α).trans e : MulAut A) ^ k) x = e ((α ^ k) (e.symm x)) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ', MulAut.mul_apply, ih, pow_succ', MulAut.mul_apply]
-    simp
 
 theorem root8_aux {n : ℕ} {β : MulAut ↥(alternatingGroup (Fin n))} (hβ : β ^ 3 = 1)
     {J₂ : Subgroup ↥(alternatingGroup (Fin n))} (hJ₂ : GLAPComponent 3 (fixSubgroup β) J₂)
@@ -83,7 +76,7 @@ theorem root8_aux {n : ℕ} {β : MulAut ↥(alternatingGroup (Fin n))} (hβ : �
     exact Finset.subset_univ _
   · obtain ⟨x, -, hx3, rfl⟩ := AltDown.exists_conj_of_alt hn5 Nat.prime_three (by norm_num) hβ hβ1
     have hJF := AltDown.le_range_ofSubtype_of_glaPComponent Nat.prime_three (by norm_num) hx3 hJ₂
-    set s : Finset (Fin n) := ((x : Equiv.Perm (Fin n)).support)ᶜ with hs
+    set s : Finset (Fin n) := ((x : Equiv.Perm (Fin n)).supportFinset)ᶜ with hs
     obtain ⟨eF⟩ := AltDown.nonempty_range_ofSubtype_equiv s s.card rfl
     have hm5 : 5 ≤ s.card := h24 _ s.card eF hJF
     have : IsSimpleGroup ↥(alternatingGroup (Fin s.card)) :=
@@ -140,7 +133,7 @@ theorem root8_of_fix_component {Q : Type} [Group Q] [Finite Q] {n : ℕ}
       · rintro ⟨h, hh, hhi⟩
         have hmem : e h ∈ (alternatingGroup.ofSubtype s).range := hJs ▸ ⟨h, hh, rfl⟩
         rw [alternatingGroup.mem_range_ofSubtype_iff] at hmem
-        exact hmem (Equiv.Perm.mem_support.2 hhi)
+        exact hmem (Equiv.Perm.mem_supportFinset_iff.2 hhi)
       · intro hi
         have hi' : i ∈ s := hi
         have h7 : (s.erase i).card = 7 := by rw [Finset.card_erase_of_mem hi', hs8]
@@ -158,8 +151,8 @@ theorem root8_of_fix_component {Q : Type} [Group Q] [Finite Q] {n : ℕ}
         have hσs : (⟨σ, hσ⟩ : ↥(alternatingGroup (Fin n))) ∈ (alternatingGroup.ofSubtype s).range := by
           rw [alternatingGroup.mem_range_ofSubtype_iff]
           intro u hu
-          have hu' := Equiv.Perm.support_mul_le _ _ hu
-          rw [Equiv.Perm.support_swap (Ne.symm hvi), Equiv.Perm.support_swap (Ne.symm hwv)] at hu'
+          have hu' := Equiv.Perm.supportFinset_mul_subset _ _ hu
+          rw [Equiv.Perm.supportFinset_swap (Ne.symm hvi), Equiv.Perm.supportFinset_swap (Ne.symm hwv)] at hu'
           simp only [Finset.mem_union, Finset.mem_insert,
             Finset.mem_singleton] at hu'
           rcases hu' with (rfl | rfl) | (rfl | rfl) <;> assumption
@@ -196,14 +189,14 @@ theorem root7_of_le_root8 {Q : Type} [Group Q] [Finite Q] {n : ℕ}
   set t : Finset (Fin n) := s.erase i₀ with htdef
   have ht : #t = 7 := by
     rw [htdef, Finset.card_erase_of_mem hi₀s, hs]
-  have hHt : ∀ h ∈ H, ((h : ↥(alternatingGroup (Fin n))) : Perm (Fin n)).support ⊆ t := by
+  have hHt : ∀ h ∈ H, ((h : ↥(alternatingGroup (Fin n))) : Perm (Fin n)).supportFinset ⊆ t := by
     intro h hh i hi
     have his : i ∈ s := by
       by_contra his
-      exact (Equiv.Perm.mem_support.1 hi) (hHs h hh i his)
+      exact (Equiv.Perm.mem_supportFinset_iff.1 hi) (hHs h hh i his)
     refine Finset.mem_erase.2 ⟨?_, his⟩
     rintro rfl
-    exact (Equiv.Perm.mem_support.1 hi) (hfix h hh)
+    exact (Equiv.Perm.mem_supportFinset_iff.1 hi) (hfix h hh)
   set A : Subgroup ↥(alternatingGroup (Fin n)) := (alternatingGroup.ofSubtype t).range with hAdef
   have hHA : H ≤ A := fun h hh => (alternatingGroup.mem_range_ofSubtype_iff t h).2 (hHt h hh)
   have hAcard : Nat.card ↥A = 2520 := by
@@ -248,8 +241,8 @@ theorem root7_of_le_root8 {Q : Type} [Group Q] [Finite Q] {n : ℕ}
       have hσt : (⟨σ, hσ⟩ : ↥(alternatingGroup (Fin n))) ∈ A := by
         rw [hAdef, alternatingGroup.mem_range_ofSubtype_iff]
         intro u hu
-        have hu' := Equiv.Perm.support_mul_le _ _ hu
-        rw [Equiv.Perm.support_swap (Ne.symm hvi), Equiv.Perm.support_swap (Ne.symm hwv)] at hu'
+        have hu' := Equiv.Perm.supportFinset_mul_subset _ _ hu
+        rw [Equiv.Perm.supportFinset_swap (Ne.symm hvi), Equiv.Perm.supportFinset_swap (Ne.symm hwv)] at hu'
         simp only [Finset.mem_union, Finset.mem_insert,
           Finset.mem_singleton] at hu'
         rcases hu' with (rfl | rfl) | (rfl | rfl) <;> assumption

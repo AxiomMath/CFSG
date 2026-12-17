@@ -9,6 +9,8 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_6
 import Mathlib.GroupTheory.FixedPointFree
 import Mathlib.GroupTheory.SpecificGroups.ZGroup
 import Mathlib.NumberTheory.Multiplicity
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 
 namespace CFSG
 end CFSG
@@ -155,42 +157,6 @@ public theorem lemma115_psl2_centralizer_torus_lower_bound
     rw [← hTcard]
     exact Subgroup.card_le_of_le hTle
 
-/-- Order formula for `PSL₂` over the binary field of degree `n`. -/
-public theorem lemma115_psl2Binary_card_formula (n : ℕ) (hn : n ≠ 0) :
-    Nat.card (PSL2BinaryMatrixGroup n) =
-      2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-  let K := BinaryGaloisField n
-  have hKcard : Nat.card K = 2 ^ n := by
-    simpa [K, BinaryGaloisField] using
-      (GaloisField.card 2 n hn)
-  have hneg : (-1 : K) = 1 := by
-    apply (neg_eq_iff_add_eq_zero).2
-    have hone_add_one : (1 : K) + 1 = 0 := by
-      rw [show (1 : K) + 1 = 2 by norm_num]
-      exact CharP.cast_eq_zero K 2
-    exact hone_add_one
-  have hcenter :=
-    External.huppert614_card_center_of_neg_one_eq_one hneg
-  have hpsl := External.huppert614_card_psl_mul_center (K := K)
-  rw [hcenter, hKcard] at hpsl
-  simpa [K] using hpsl
-
-/-- Order formula for a positive-parameter Suzuki matrix group. -/
-public theorem lemma115_suzukiMatrixGroup_card_formula
-    (m : ℕ) (hm : 0 < m) :
-    Nat.card (SuzukiMatrixGroup m) =
-      ((2 ^ (2 * m + 1)) ^ 2 + 1) *
-        (2 ^ (2 * m + 1)) ^ 2 *
-          (2 ^ (2 * m + 1) - 1) := by
-  let K := BinaryGaloisField (2 * m + 1)
-  let pi : K ≃+* K := iterateFrobeniusEquiv K 2 (m + 1)
-  have hpi : ∀ x : K, pi x = x ^ (2 ^ (m + 1)) := by
-    intro x
-    exact iterateFrobeniusEquiv_def K 2 (m + 1) x
-  rcases External.huppert_blackburn_XI_3_3 m hm pi hpi with
-    ⟨_, _, _, _, _, _, hcard, _⟩
-  exact hcard
-
 private theorem lemma115_emultiplicity_three_two_pow_add_one
     (p : ℕ) (hp : p.Prime) (hp7 : 7 ≤ p) :
     emultiplicity 3 (2 ^ p + 1) = 1 := by
@@ -228,7 +194,7 @@ one factor of three. -/
 public theorem lemma115_psl2_card_not_dvd_nine
     (p : ℕ) (hp : p.Prime) (hp7 : 7 ≤ p) :
     ¬ 9 ∣ Nat.card (PSL2BinaryMatrixGroup p) := by
-  rw [lemma115_psl2Binary_card_formula p (by omega)]
+  rw [CFSG.BenderSuzuki.lemma114_psl2Binary_card_formula p (by omega)]
   let q := 2 ^ p
   have hqpos : 0 < q := by positivity
   have hqone : 1 ≤ q := hqpos
@@ -270,7 +236,7 @@ divisible by five. -/
 public theorem lemma115_psl2_card_not_dvd_five
     (p : ℕ) (hp : p.Prime) (hp7 : 7 ≤ p) :
     ¬ 5 ∣ Nat.card (PSL2BinaryMatrixGroup p) := by
-  rw [lemma115_psl2Binary_card_formula p (by omega)]
+  rw [CFSG.BenderSuzuki.lemma114_psl2Binary_card_formula p (by omega)]
   let q := 2 ^ p
   have hqSq : q ^ 2 = 4 ^ p := by
     calc
@@ -307,7 +273,7 @@ public theorem lemma115_suzuki_card_not_dvd_twentyFive
     (m : ℕ) (hm : 0 < m)
     (hp : (2 * m + 1).Prime) (hp7 : 7 ≤ 2 * m + 1) :
     ¬ 25 ∣ Nat.card (SuzukiMatrixGroup m) := by
-  rw [lemma115_suzukiMatrixGroup_card_formula m hm]
+  rw [CFSG.BenderSuzuki.lemma114_suzukiMatrixGroup_card_formula m hm]
   let p := 2 * m + 1
   let q := 2 ^ p
   have hqpos : 0 < q := by positivity
@@ -626,7 +592,7 @@ public theorem lemma115_centralizer_torus_inversion_cyclic
   have hPtwo : 2 ≤ Nat.card P := by
     simpa [P] using d.choice.initial.card_P_prime.two_le
   have hcenterF0 : Subgroup.center F0 = ⊥ := by
-    exact center_eq_bot_of_isSimpleGroup_of_not_commutative
+    exact center_eq_bot_of_isSimpleGroup'
       (hmodelF0.isSimple hPtwo)
       ((hmodelF0.toIsSimpleBenderGroup hPtwo).not_commutative)
   have hVF0center : V ⊓ F0 ≤

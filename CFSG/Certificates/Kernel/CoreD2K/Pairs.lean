@@ -3,6 +3,8 @@ module
 
 public import Certificates.Data.Kernel.CoreD2K.Pairs
 public import CFSG.Certificates.Kernel.CoreD2K.Sound
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,18 +14,14 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.PEnum CFSG.KS.MaxD2 C
 open CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four CFSG.AGLEmbedding.FusD2
   CFSG.AGLEmbedding.CoreD2 CFSG.Open Certificates.CoreD2Perm
 
-theorem isPGroup_of_pow_eq_one {X : Type*} [Group X] {p : ℕ} {H : Subgroup X}
-    (h : ∀ x ∈ H, x ^ p = 1) : IsPGroup p H :=
-  fun x => ⟨1, Subtype.ext (by rw [pow_one, Subgroup.coe_pow, h _ x.2, Subgroup.coe_one])⟩
-
 theorem isPGroup_closure_three {X : Type*} [Group X] [Finite X] {p : ℕ} {e₀ e₁ e₂ : X}
     (h0 : e₀ ^ p = 1) (h1 : e₁ ^ p = 1) (h2 : e₂ ^ p = 1) (h02 : e₀ * e₂ = e₂ * e₀)
     (hN : e₁ ∈ Subgroup.normalizer ((Subgroup.closure ({e₀, e₂} : Set X) : Subgroup X) : Set X))
     {E : Subgroup X} (hE : ∀ x ∈ E, x ∈ Subgroup.closure ({e₀, e₁, e₂} : Set X)) :
     IsPGroup p E := by
   have hNp : IsPGroup p (Subgroup.closure ({e₀, e₂} : Set X)) :=
-    isPGroup_of_pow_eq_one (isElemAbelian_closure_pair h0 h2 h02).2
-  have hZp : IsPGroup p (Subgroup.zpowers e₁) := isPGroup_of_pow_eq_one fun x hx => by
+    HardMathSupport.Curtis.NaturalModuleCensus.AltIb.isPGroup_of_pow_eq_one (isElemAbelian_closure_pair h0 h2 h02).2
+  have hZp : IsPGroup p (Subgroup.zpowers e₁) := HardMathSupport.Curtis.NaturalModuleCensus.AltIb.isPGroup_of_pow_eq_one fun x hx => by
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h1, one_zpow]
   have hH := hZp.to_sup_of_normal_right' hNp (Subgroup.zpowers_le.2 hN)

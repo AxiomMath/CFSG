@@ -106,10 +106,10 @@ theorem omegaLeviGL_four_le_statedOmega {F : Type} [Field F] [Finite F] [CharP F
   obtain ⟨A, rfl⟩ := mem_omegaLeviGL.1 hx
   classical
   set f : Fin 4 → Fˣ := fun i => if i = 0 then Matrix.GeneralLinearGroup.det A else 1 with hf
-  set D : GL (Fin 4) F := TauCeti.diagGL f with hD
+  set D : GL (Fin 4) F := Matrix.GeneralLinearGroup.diagonal f with hD
   have hdetD : Matrix.GeneralLinearGroup.det D = Matrix.GeneralLinearGroup.det A := by
     apply Units.ext
-    rw [Matrix.GeneralLinearGroup.val_det_apply, hD, TauCeti.diagGL_coe, Matrix.det_diagonal]
+    rw [Matrix.GeneralLinearGroup.val_det_apply, hD, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.det_diagonal]
     rw [hf]
     rw [Finset.prod_eq_single (0 : Fin 4)]
     · simp
@@ -126,10 +126,10 @@ theorem omegaLeviGL_four_le_statedOmega {F : Type} [Field F] [Finite F] [CharP F
   · have hD_eq : ((leviEmbedGL F 4 D : StatedSp 4 F) : GL (Fin 4 ⊕ Fin 4) F) =
         diagOmega F 4 f := by
       apply Units.ext
-      rw [coe_leviEmbedGL, hD, TauCeti.diagGL_coe, diagOmega_coe]
-      have hDinv : ((TauCeti.diagGL f)⁻¹ : GL (Fin 4) F) =
-          TauCeti.diagGL (fun i => (f i)⁻¹) := (map_inv (TauCeti.diagGL) f).symm
-      rw [hDinv, TauCeti.diagGL_coe, Matrix.diagonal_transpose]
+      rw [coe_leviEmbedGL, hD, Matrix.GeneralLinearGroup.coe_diagonal_apply, diagOmega_coe]
+      have hDinv : ((Matrix.GeneralLinearGroup.diagonal f)⁻¹ : GL (Fin 4) F) =
+          Matrix.GeneralLinearGroup.diagonal (fun i => (f i)⁻¹) := (map_inv (Matrix.GeneralLinearGroup.diagonal) f).symm
+      rw [hDinv, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.diagonal_transpose]
       ext i j
       rcases i with i | i <;> rcases j with j | j <;>
         simp [Matrix.diagonal_apply, Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂,

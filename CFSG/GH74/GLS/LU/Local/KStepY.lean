@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.LU.Local.GenCore
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Comp
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -15,14 +18,6 @@ open scoped commutatorElement
 section Y
 
 variable {Y : Type} [Group Y]
-
-theorem commutator_eq_bot_of_le_centralizer {K Z : Subgroup Y} (hK : ⁅K, K⁆ = K)
-    (h : ⁅K, Z⁆ ≤ centralizer (K : Set Y)) : ⁅K, Z⁆ = ⊥ := by
-  have h1 : ⁅⁅K, Z⁆, K⁆ = ⊥ := Subgroup.commutator_eq_bot_iff_le_centralizer.mpr h
-  have h2 : ⁅⁅Z, K⁆, K⁆ = ⊥ := by
-    rw [Subgroup.commutator_comm Z K]; exact h1
-  have h3 : ⁅⁅K, K⁆, Z⁆ = ⊥ := Subgroup.commutator_commutator_eq_bot_of_rotate h1 h2
-  rwa [hK] at h3
 
 end Y
 
@@ -284,7 +279,7 @@ theorem exists_component_ge {s : Y} (hs : orderOf s = 2) {K : Subgroup Y}
       rw [hAB, Subgroup.mem_bot, commutatorElement_def] at this
       calc h * k = (h * k * h⁻¹ * k⁻¹) * (k * h) := by group
         _ = k * h := by rw [this, one_mul]
-    obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_commute hcomm hsup
+    obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hsup
     have hsn : ∀ h : barQ Y, h ∈ L ↔ barMk Y s * h * (barMk Y s)⁻¹ ∈ L := by
       intro h
       constructor

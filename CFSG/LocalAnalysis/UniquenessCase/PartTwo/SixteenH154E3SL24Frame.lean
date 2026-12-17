@@ -1,10 +1,12 @@
 module
 
-public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3SL24Cover
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3SL24ConjRow
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedSL4CA1BA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs16a
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11V1Restrict
+public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3SL24CoverA
+public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3SL24CoverB
+public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3SL24CoverC
 
 public section
 
@@ -23,24 +25,6 @@ theorem s16h_sl24_map_commSub_le {L : Subgroup (MulAut W)} (σ : MulAut W) :
   simp [MulAut.conj_apply]
 
 omit [Finite W] in
-private theorem s16h_sl24_map_conj_mul (X : Subgroup (MulAut W)) (x y : MulAut W) :
-    (X.map (MulAut.conj x).toMonoidHom).map (MulAut.conj y).toMonoidHom =
-      X.map (MulAut.conj (y * x)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-
-omit [Finite W] in
-private theorem s16h_sl24_map_conj_one (X : Subgroup (MulAut W)) :
-    X.map (MulAut.conj (1 : MulAut W)).toMonoidHom = X := by
-  ext x
-  simp [Subgroup.mem_map]
-
-omit [Finite W] in
-private theorem s16h_sl24_map_conj_inv (X : Subgroup (MulAut W)) (x : MulAut W) :
-    (X.map (MulAut.conj x).toMonoidHom).map (MulAut.conj x⁻¹).toMonoidHom = X := by
-  rw [s16h_sl24_map_conj_mul, inv_mul_cancel, s16h_sl24_map_conj_one]
-
-omit [Finite W] in
 theorem s16h_sl4_conc_cent {A : Subgroup (MulAut W)} {t : MulAut W} {L : Subgroup (MulAut W)}
     (hW : Conc4_136W A t L) {g : MulAut W} (hg : g ∈ A)
     (hgn : g ∉ Subgroup.normalizer (L : Set (MulAut W))) :
@@ -54,7 +38,7 @@ theorem s16h_sl4_conc_cent {A : Subgroup (MulAut W)} {t : MulAut W} {L : Subgrou
   have h3 := commSub_eq_bot_iff.1 (h2 g⁻¹ hgi hgin).2
   intro a ha u hu
   have h4 := s16h_sl24_map_commSub_le (L := L.map (MulAut.conj g).toMonoidHom) g⁻¹
-  rw [s16h_sl24_map_conj_inv] at h4
+  rw [s16c1b_map_conj_inv_map_conj] at h4
   have hu0 : g⁻¹ u ∈ commSub ⊤ L := h4 ⟨u, hu, rfl⟩
   have hya : (MulAut.conj g⁻¹) a ∈ L.map (MulAut.conj g⁻¹).toMonoidHom := ⟨a, ha, rfl⟩
   have h5 := h3 hu0 _ hya
@@ -89,11 +73,11 @@ theorem s16h_sl4_frame_fixed_outside_Z (hW : ∀ w : W, w ^ 2 = 1)
     · exact absurd (h1.symm.trans hsL) hne
     · exact h2
   have hsLi : L'.map (MulAut.conj s⁻¹).toMonoidHom = L := by
-    rw [← hsL, s16h_sl24_map_conj_inv]
+    rw [← hsL, s16c1b_map_conj_inv_map_conj]
   set T0 : Subgroup (MulAut W) := T ⊓ Subgroup.normalizer (L : Set (MulAut W)) with hT0
   have hT02 : IsPGroup 2 ↥T0 := F.t_two.to_inf_left
   obtain ⟨w, hwU, hwZ, hwT0⟩ :=
-    s16h_sl24_cover_sylow_fixed hW hrow hZ4 (inf_le_right : T0 ≤ _) hT02
+    s16h_sl24_cover_sylow_fixed_aux hW hrow hZ4 (inf_le_right : T0 ≤ _) hT02
   have hconj : ∀ t ∈ T0, s⁻¹ * t * s ∈ T0 := by
     intro t ht
     obtain ⟨htT, htN⟩ := Subgroup.mem_inf.1 ht
@@ -103,14 +87,14 @@ theorem s16h_sl4_frame_fixed_outside_Z (hW : ∀ w : W, w ^ 2 = 1)
     calc L.map (MulAut.conj (s⁻¹ * t * s)).toMonoidHom
         = L.map (MulAut.conj (s⁻¹ * (t * s))).toMonoidHom := by rw [mul_assoc]
       _ = (L.map (MulAut.conj (t * s)).toMonoidHom).map (MulAut.conj s⁻¹).toMonoidHom :=
-          (s16h_sl24_map_conj_mul L (t * s) s⁻¹).symm
+          (burnsideK312_AS_map_conj_mul L (t * s) s⁻¹).symm
       _ = ((L.map (MulAut.conj s).toMonoidHom).map (MulAut.conj t).toMonoidHom).map
-            (MulAut.conj s⁻¹).toMonoidHom := by rw [s16h_sl24_map_conj_mul L s t]
+            (MulAut.conj s⁻¹).toMonoidHom := by rw [burnsideK312_AS_map_conj_mul L s t]
       _ = L := by rw [hsL, hLt', hsLi]
   have hss : s * s ∈ T0 := by
     refine Subgroup.mem_inf.2 ⟨T.mul_mem hsT hsT, Subgroup.mem_normalizer_iff_map_conj_eq.2 ?_⟩
     change L.map (MulAut.conj (s * s)).toMonoidHom = L
-    rw [← s16h_sl24_map_conj_mul L s s, hsL, hsL']
+    rw [← burnsideK312_AS_map_conj_mul L s s, hsL, hsL']
   have hcos : ∀ t ∈ T, t ∉ T0 → s⁻¹ * t ∈ T0 := by
     intro t htT htn
     have htN : t ∉ Subgroup.normalizer (L : Set (MulAut W)) := fun h =>
@@ -122,7 +106,7 @@ theorem s16h_sl4_frame_fixed_outside_Z (hW : ∀ w : W, w ^ 2 = 1)
     refine Subgroup.mem_inf.2 ⟨T.mul_mem (T.inv_mem hsT) htT,
       Subgroup.mem_normalizer_iff_map_conj_eq.2 ?_⟩
     change L.map (MulAut.conj (s⁻¹ * t)).toMonoidHom = L
-    rw [← s16h_sl24_map_conj_mul L t s⁻¹, hLt, hsLi]
+    rw [← burnsideK312_AS_map_conj_mul L t s⁻¹, hLt, hsLi]
   have hsw' : ∀ t ∈ T0, t (s w) = s w := by
     intro t ht
     have h1 : (s * (s⁻¹ * t * s)) w = t (s w) := by
@@ -161,14 +145,14 @@ theorem s16h_sl4_frame_involution_rank (hW : ∀ w : W, w ^ 2 = 1)
     (hsN : s ∈ Subgroup.normalizer (L : Set (MulAut W))) :
     2 ≤ rkIdx (fixV (Subgroup.zpowers s)) := by
   by_cases h1 : ∃ u ∈ commSub ⊤ L, s u ≠ u
-  · exact s16h_sl24_cover_involution_rank hW hrow hZ4 hsN hsq h1
+  · exact s16h_sl24_cover_involution_rank_aux hW hrow hZ4 hsN hsq h1
   by_cases h2 : ∃ u ∈ commSub ⊤ L', s u ≠ u
   · obtain ⟨t, -, htL⟩ := F.swap
     obtain ⟨hrow', hZ4'⟩ := s16h_sl24_conj_row t hrow hZ4
     rw [htL] at hrow' hZ4'
     have hsN' : s ∈ Subgroup.normalizer (L' : Set (MulAut W)) :=
       Subgroup.mem_normalizer_iff_map_conj_eq.2 (s16h_sl24_normalizes_other F hne hs hsN)
-    exact s16h_sl24_cover_involution_rank hW hrow' hZ4' hsN' hsq h2
+    exact s16h_sl24_cover_involution_rank_aux hW hrow' hZ4' hsN' hsq h2
   · exfalso
     apply hs1
     have h1' : ∀ u ∈ commSub ⊤ L, s u = u := fun u hu => by_contra fun h => h1 ⟨u, hu, h⟩
@@ -193,9 +177,9 @@ theorem s16h_sl4_frame_normalizer_cent_Z (hW : ∀ w : W, w ^ 2 = 1)
   rw [htL] at hrow' hZ4'
   have hτN' : τ ∈ Subgroup.normalizer (L' : Set (MulAut W)) :=
     Subgroup.mem_normalizer_iff_map_conj_eq.2 (s16h_sl24_normalizes_other F hne hτ hτN)
-  obtain ⟨l, hl, hlτ⟩ := s16h_sl24_cover_normalizer_cent_Z hW hrow hZ4 hτN
+  obtain ⟨l, hl, hlτ⟩ := s16h_sl24_cover_normalizer_cent_Z_aux hW hrow hZ4 hτN
     (fun z hz => hτZ z (Subgroup.mem_sup_left hz))
-  obtain ⟨l', hl', hl'τ⟩ := s16h_sl24_cover_normalizer_cent_Z hW hrow' hZ4' hτN'
+  obtain ⟨l', hl', hl'τ⟩ := s16h_sl24_cover_normalizer_cent_Z_aux hW hrow' hZ4' hτN'
     (fun z hz => hτZ z (Subgroup.mem_sup_right hz))
   have hcomm : l * l' = l' * l := F.comm l hl l' hl'
   have hEq : τ = l * l' := by

@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGL81TheoremCD.Section14.KFTwoLocal
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.McLFiveLocal
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.J4Eleven
 public import CFSG.LocalAnalysis.UniquenessCase.UC6TitsAut
+import CFSG.Shared.RankThree.PartOne.CTP.SeitzExcModels
 
 public section
 

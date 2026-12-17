@@ -9,6 +9,7 @@ public import Certificates.Certificate10093
 public import CFSG.Open.Defs
 public import CFSG.YGroups.Bound
 public meta import Mathlib
+import Certificates.Kernel.YChain.ChainA
 
 public section
 
@@ -16,47 +17,11 @@ namespace CFSG.EvenSmallLie.CatalogOrders
 
 open CFSG.YGroups CFSG.Certificates.CosetEnumeration
 
-theorem rels_y110_y210 : ∀ w ∈ yRels 1 1 0, w.map (shiftAt 1) ∈ yRels 2 1 0 := by decide
-
-theorem y210 :
-    Finite (YGroup 2 1 0) ∧ Nat.card (YGroup 2 1 0) ≤ 120 :=
-  Certificates.certificate3174.1
-
-theorem rels_y210_y220 : ∀ w ∈ yRels 2 1 0, w.map (shiftAt 3) ∈ yRels 2 2 0 := by decide
-
-theorem y220 :
-    Finite (YGroup 2 2 0) ∧ Nat.card (YGroup 2 2 0) ≤ 720 :=
-  Certificates.certificate3174.2.1
-
-theorem rels_y220_y320 : ∀ w ∈ yRels 2 2 0, w.map (shiftAt 2) ∈ yRels 3 2 0 := by decide
-
-theorem y320 :
-    Finite (YGroup 3 2 0) ∧ Nat.card (YGroup 3 2 0) ≤ 5040 :=
-  Certificates.certificate3174.2.2.1
-
-theorem rels_y320_y330 : ∀ w ∈ yRels 3 2 0, w.map (shiftAt 5) ∈ yRels 3 3 0 := by decide
-
-theorem y330 :
-    Finite (YGroup 3 3 0) ∧ Nat.card (YGroup 3 3 0) ≤ 40320 :=
-  Certificates.certificate3174.2.2.2.1
-
-theorem rels_y330_y430 : ∀ w ∈ yRels 3 3 0, w.map (shiftAt 3) ∈ yRels 4 3 0 := by decide
-
-theorem y430 :
-    Finite (YGroup 4 3 0) ∧ Nat.card (YGroup 4 3 0) ≤ 362880 :=
-  Certificates.certificate3174.2.2.2.2.1
-
-theorem rels_y430_y440 : ∀ w ∈ yRels 4 3 0, w.map (shiftAt 7) ∈ yRels 4 4 0 := by decide
-
-theorem y440 :
-    Finite (YGroup 4 4 0) ∧ Nat.card (YGroup 4 4 0) ≤ 3628800 :=
-  Certificates.certificate3174.2.2.2.2.2
-
 noncomputable def yLift {G : Type*} [Group G] (p q r : ℕ) (g : ℕ → G)
     (hg : ∀ w ∈ yRels p q r, evalWord g w = 1) : YGroup p q r →* G :=
   PresentedGroup.toGroup (f := fun c : Fin (ngen p q r) => g c) (by
     rintro x ⟨w, hw, rfl⟩
-    rw [lift_wordFG, evalWord_congr (g' := g)]
+    rw [lift_wordFG, KC.B433Alt.omS_evalWord_congr (gen' := g)]
     · exact hg w hw
     · intro c hc
       simp [lt_ngen_of_mem_yRels hw c hc])
@@ -97,13 +62,13 @@ theorem s10Hom_surjective : Function.Surjective s10Hom := by
 
 theorem s10Hom_bijective :
     Function.Bijective s10Hom := by
-  have := y440.1
+  have := CertificateChecks.KernelYChain.y440.1
   refine (Nat.bijective_iff_surjective_and_card s10Hom).2 ⟨s10Hom_surjective, ?_⟩
   have h1 := Nat.card_le_card_of_surjective s10Hom s10Hom_surjective
   have h2 : Nat.card (Equiv.Perm (Fin 10)) = 3628800 := by
     rw [Nat.card_perm, Nat.card_fin]
     decide
-  have := y440.2
+  have := CertificateChecks.KernelYChain.y440.2
   omega
 
 noncomputable def s10Equiv :

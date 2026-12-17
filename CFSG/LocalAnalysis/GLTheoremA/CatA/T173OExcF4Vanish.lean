@@ -36,17 +36,17 @@ theorem stdVanishes_torusPow_exc_F4
   have hαU : (rootSubgroup .F4 F α).subgroupOf (adjointGroup .F4 F) ≤
       innerClosure (TableBExc.torusPow .F4 F p) d :=
     (rootSubgroup_le_stdLayer (τ := .F4) hn hp hp2 hpq hda hd (Or.inl rfl) hαker).trans
-      (CFSG.LocalAnalysis.GLTheoremA.S9.Cl.le_closureIn_self _ _)
+      (T173S.le_closureIn_self _ _)
   have hβU : (rootSubgroup .F4 F β).subgroupOf (adjointGroup .F4 F) ≤
       innerClosure (TableBExc.torusPow .F4 F p) d :=
     (rootSubgroup_le_stdLayer (τ := .F4) hn hp hp2 hpq hda hd (Or.inl rfl) hβker).trans
-      (CFSG.LocalAnalysis.GLTheoremA.S9.Cl.le_closureIn_self _ _)
+      (T173S.le_closureIn_self _ _)
   have hN : Subgroup.normalizer
       ((TableBExc.torusPow .F4 F p : Subgroup ↥(adjointGroup .F4 F)) :
         Set ↥(adjointGroup .F4 F)) ≤
       Subgroup.normalizer (innerClosure (TableBExc.torusPow .F4 F p) d :
         Set ↥(adjointGroup .F4 F)) :=
-    CFSG.LocalAnalysis.GLTheoremA.S12.le_normalizer_closureIn_self _ _
+    le_normalizer_closureIn_S4S _ _
   have htop : innerClosure (TableBExc.torusPow .F4 F p) d = ⊤ :=
     eq_top_of_rootSubgroup_le_F4 F p hN hαL hβS hαU hβU
   have hsimple : IsSimpleGroup ↥(adjointGroup .F4 F) :=

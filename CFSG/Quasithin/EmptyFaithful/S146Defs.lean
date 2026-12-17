@@ -53,16 +53,11 @@ structure IsInvU (T M H : Subgroup G) (u : G) : Prop where
     IsChiefFactorOf X A₂ B₂ ∧ A₁ ≤ B₂ ∧ ¬ ⁅A₁, X⁆ ≤ B₁ ∧ ¬ ⁅A₂, X⁆ ≤ B₂
 
 omit [Finite G] in
-theorem le_centralizer_quasithinOmegaOneCenter (T : Subgroup G) :
-    T ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
-  Subgroup.le_centralizer_iff.mp ((quasithinOmegaOneCenter_le_center T).trans inf_le_right)
-
-omit [Finite G] in
 theorem tU_le_tZero (T : Subgroup G) (u : G) : tU T u ≤ tZero T u := by
   intro x hx
   obtain ⟨hxT, hxu⟩ := hx
   refine ⟨hxT, Subgroup.centralizer_le_normalizer _
-    (le_centralizer_quasithinOmegaOneCenter T hxT), fun w hw => ?_⟩
+    (H13.A5.T_le_centralizer_omegaOneCenter T hxT), fun w hw => ?_⟩
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
   have hc : Commute u x := (Subgroup.mem_centralizer_iff.mp hxu) u (Set.mem_singleton u)
   have hc' : Commute x (u ^ k) := (hc.zpow_left k).symm

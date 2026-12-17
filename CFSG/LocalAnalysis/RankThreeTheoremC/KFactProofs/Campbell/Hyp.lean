@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.Generic
 public import CFSG.LocalAnalysis.ComponentClassification.GHarrisGL3
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -15,7 +16,7 @@ variable {A : Type} [Group A] [Finite A] {X K R P : Subgroup A}
 
 omit [Finite A] in
 theorem CampbellHyp.pCore_X_le_R (h : CampbellHyp X K R P) : pCoreOf 2 X ≤ R :=
-  pCoreOf_le_of_odd_index h.R_two h.R_le h.R_sylow
+  Lemma2813.pCoreOf_le_of_odd_index h.R_two h.R_le h.R_sylow
 
 omit [Finite A] in
 theorem CampbellHyp.R_sylow_P (h : CampbellHyp X K R P) : ¬ 2 ∣ (R.subgroupOf P).index := by
@@ -28,13 +29,13 @@ theorem CampbellHyp.R_sylow_P (h : CampbellHyp X K R P) : ¬ 2 ∣ (R.subgroupOf
 
 omit [Finite A] in
 theorem CampbellHyp.pCore_P_le_R (h : CampbellHyp X K R P) : pCoreOf 2 P ≤ R :=
-  pCoreOf_le_of_odd_index h.R_two h.R_le_P h.R_sylow_P
+  Lemma2813.pCoreOf_le_of_odd_index h.R_two h.R_le_P h.R_sylow_P
 
 omit [Finite A] in
 theorem CampbellHyp.pCore_X_le_pCore_P (h : CampbellHyp X K R P) :
     pCoreOf 2 X ≤ pCoreOf 2 P :=
-  le_pCoreOf_of_normalizes (isPGroup_pCoreOf X) (h.pCore_X_le_R.trans h.R_le_P)
-    (h.P_le.trans (normalizer_pCoreOf X))
+  le_pCoreOf_of_normalizes (Quasithin.H13.I1277.pcore_isPGroup X) (h.pCore_X_le_R.trans h.R_le_P)
+    (h.P_le.trans (AGLEmbeddingD2.le_normalizer_twoCore X))
 
 omit [Finite A] in
 theorem CampbellHyp.P_lt_X (h : CampbellHyp X K R P) : P < X := by
@@ -45,39 +46,13 @@ theorem CampbellHyp.P_lt_X (h : CampbellHyp X K R P) : P < X := by
   omega
 
 omit [Finite A] in
-theorem hypPCore_conj_pCoreOf {x : A} (hx : x ∈ normalizer (K : Set A)) {n : A}
-    (hn : n ∈ pCoreOf 2 K) : x * n * x⁻¹ ∈ pCoreOf 2 K := by
-  have hxK : ∀ k : A, k ∈ K ↔ x * k * x⁻¹ ∈ K := mem_normalizer_iff.1 hx
-  have hxK' : ∀ k : A, k ∈ K ↔ x⁻¹ * k * x ∈ K := mem_normalizer_iff''.1 hx
-  let φ : ↥K ≃* ↥K :=
-    { toFun := fun k => ⟨x * k * x⁻¹, (hxK k).1 k.2⟩
-      invFun := fun k => ⟨x⁻¹ * k * x, (hxK' k).1 k.2⟩
-      left_inv := fun k => Subtype.ext (by simp [mul_assoc])
-      right_inv := fun k => Subtype.ext (by simp [mul_assoc])
-      map_mul' := fun a b => Subtype.ext (by simp [mul_assoc]) }
-  obtain ⟨n', hn', rfl⟩ := Subgroup.mem_map.1 hn
-  have hmap := CFSG.pCore_map_iso 2 φ
-  have hφ : φ n' ∈ CFSG.pCore 2 ↥K := by
-    rw [← hmap]
-    exact Subgroup.mem_map_of_mem _ hn'
-  exact Subgroup.mem_map.2 ⟨φ n', hφ, rfl⟩
-
-omit [Finite A] in
-theorem hypPCore_normalizer_pCoreOf {Y : Subgroup A} (hY : Y ≤ normalizer (K : Set A)) :
-    Y ≤ normalizer (pCoreOf 2 K : Set A) := by
-  intro x hx
-  refine mem_normalizer_iff.2 fun n => ⟨hypPCore_conj_pCoreOf (hY hx), fun hn => ?_⟩
-  have := hypPCore_conj_pCoreOf (hY (Y.inv_mem hx)) hn
-  simpa [mul_assoc] using this
-
-omit [Finite A] in
 theorem CampbellHyp.pCoreOf_K (h : CampbellHyp X K R P) : pCoreOf 2 K = K ⊓ pCoreOf 2 X := by
   apply le_antisymm
-  · refine le_inf (pCoreOf_le_self K) ?_
-    exact le_pCoreOf_of_normalizes (isPGroup_pCoreOf K) ((pCoreOf_le_self K).trans h.K_le)
-      (hypPCore_normalizer_pCoreOf h.K_normal)
-  · refine le_pCoreOf_of_normalizes ((isPGroup_pCoreOf X).to_le inf_le_right) inf_le_left ?_
-    exact le_trans (le_inf Subgroup.le_normalizer (h.K_le.trans (normalizer_pCoreOf X)))
+  · refine le_inf (UniquenessCase.UC22.uc22p20b_pCoreOf_le K) ?_
+    exact le_pCoreOf_of_normalizes (Quasithin.H13.I1277.pcore_isPGroup K) ((UniquenessCase.UC22.uc22p20b_pCoreOf_le K).trans h.K_le)
+      (UniquenessCase.PartOne.Theorem82E3.ONan.normalizer_pCoreOf_le h.K_normal)
+  · refine le_pCoreOf_of_normalizes ((Quasithin.H13.I1277.pcore_isPGroup X).to_le inf_le_right) inf_le_left ?_
+    exact le_trans (le_inf Subgroup.le_normalizer (h.K_le.trans (AGLEmbeddingD2.le_normalizer_twoCore X)))
       Subgroup.inf_normalizer_le_normalizer_inf
 
 omit [Finite A] in
@@ -104,13 +79,13 @@ theorem CampbellHyp.mem_X_iff (h : CampbellHyp X K R P) {g : A} :
   · intro hg
     have hset : ((K ⊔ pCoreOf 2 X : Subgroup A) : Set A) = (K : Set A) * (pCoreOf 2 X : Set A) :=
       Subgroup.coe_mul_of_left_le_normalizer_right K (pCoreOf 2 X)
-        (h.K_le.trans (normalizer_pCoreOf X))
+        (h.K_le.trans (AGLEmbeddingD2.le_normalizer_twoCore X))
     have hg' : g ∈ ((K ⊔ pCoreOf 2 X : Subgroup A) : Set A) := h.X_eq.le hg
     rw [hset] at hg'
     obtain ⟨k, hk, o, ho, rfl⟩ := hg'
     exact ⟨k, hk, o, ho, rfl⟩
   · rintro ⟨k, hk, o, ho, rfl⟩
-    exact X.mul_mem (h.K_le hk) (pCoreOf_le_self X ho)
+    exact X.mul_mem (h.K_le hk) (UniquenessCase.UC22.uc22p20b_pCoreOf_le X ho)
 
 omit [Finite A] in
 theorem CampbellHyp.X_eq_mul (h : CampbellHyp X K R P) :
@@ -122,7 +97,7 @@ theorem CampbellHyp.X_eq_mul (h : CampbellHyp X K R P) :
     obtain ⟨k, hk, o, ho, rfl⟩ := h.mem_X_iff.1 hg
     exact ⟨k, hk, o, h.pCore_X_le_pCore_P ho, rfl⟩
   · rintro ⟨k, hk, o, ho, rfl⟩
-    exact X.mul_mem (h.K_le hk) (h.P_le (pCoreOf_le_self P ho))
+    exact X.mul_mem (h.K_le hk) (h.P_le (UniquenessCase.UC22.uc22p20b_pCoreOf_le P ho))
 end
 
 section
@@ -147,9 +122,9 @@ omit [Finite A] in
 theorem CampbellHyp.exists_psi (h : CampbellHyp X K R P) :
     ∃ ψ : ↥X →* GL32, Function.Surjective ψ ∧ ψ.ker = (pCoreOf 2 X).subgroupOf X := by
   obtain ⟨f, hf, hker⟩ := h.quot
-  have hle : pCoreOf 2 X ≤ X := pCoreOf_le_self X
+  have hle : pCoreOf 2 X ≤ X := UniquenessCase.UC22.uc22p20b_pCoreOf_le X
   have hN : ((pCoreOf 2 X).subgroupOf X).Normal :=
-    (normal_subgroupOf_iff_le_normalizer hle).2 (normalizer_pCoreOf X)
+    (normal_subgroupOf_iff_le_normalizer hle).2 (AGLEmbeddingD2.le_normalizer_twoCore X)
   let g : ↥K →* ↥X ⧸ (pCoreOf 2 X).subgroupOf X :=
     (QuotientGroup.mk' _).comp (Subgroup.inclusion h.K_le)
   have hg_surj : Function.Surjective g := by
@@ -181,7 +156,7 @@ theorem CampbellHyp.card_X (h : CampbellHyp X K R P) :
     Nat.card ↥X = Nat.card ↥(pCoreOf 2 X) * 168 := by
   obtain ⟨ψ, hψ, hψker⟩ := h.exists_psi
   have h1 := Subgroup.card_ker_mul_card_of_surjective hψ
-  rw [hψker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (pCoreOf_le_self X)).toEquiv,
+  rw [hψker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe (UniquenessCase.UC22.uc22p20b_pCoreOf_le X)).toEquiv,
     CFSG.ComponentClassification.GHarris.card_GL32_gh] at h1
   exact h1.symm
 end

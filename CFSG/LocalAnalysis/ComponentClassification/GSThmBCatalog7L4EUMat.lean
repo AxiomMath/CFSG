@@ -54,17 +54,12 @@ theorem stdG_mul_stdG : (stdG : Matrix (Fin 4) (Fin 4) K) * stdG = 1 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [stdG, Matrix.mul_apply, Fin.sum_univ_four]
 
-omit h in
-theorem transpose_stdG : (stdG : Matrix (Fin 4) (Fin 4) K)ᵀ = stdG := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [stdG]
-
 theorem map_stdG : (stdG : Matrix (Fin 4) (Fin 4) K).map h.bar = stdG := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [stdG]
 
 theorem uStar_stdG : uStar h (stdG : Matrix (Fin 4) (Fin 4) K) = stdG := by
-  rw [uStar, map_stdG, transpose_stdG]
+  rw [uStar, map_stdG, StabU.stdG_transpose]
 
 theorem map_map_bar (M : Matrix (Fin 4) (Fin 4) K) : (M.map h.bar).map h.bar = M := by
   ext i j
@@ -88,7 +83,7 @@ theorem bar_mul_stdG_mul_transpose {Q : Matrix (Fin 4) (Fin 4) K} (hQ : uStar h 
 theorem transpose_mul_bar {Q : Matrix (Fin 4) (Fin 4) K} (hQ : uStar h Q * Q = stdG) :
     Qᵀ * Q.map h.bar = stdG := by
   have h1 := congrArg Matrix.transpose hQ
-  rwa [Matrix.transpose_mul, uStar, Matrix.transpose_transpose, transpose_stdG] at h1
+  rwa [Matrix.transpose_mul, uStar, Matrix.transpose_transpose, StabU.stdG_transpose] at h1
 
 theorem stdG_transpose_bar {Q Y Z : Matrix (Fin 4) (Fin 4) K} (hQ : uStar h Q * Q = stdG)
     (hYZ : Y * Q = Q * Z) : stdG * Qᵀ * Y.map h.bar = Z.map h.bar * stdG * Qᵀ := by

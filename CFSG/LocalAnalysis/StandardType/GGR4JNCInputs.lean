@@ -40,7 +40,7 @@ theorem ggR4JCardNC_of_inputs
   obtain ⟨hJL, z, hz1, hz3, hJlayer, hJcomp, -, -, -⟩ :=
     ggR4Meet_data hCfg hCard hZL hInnL
   have hBsN : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hInnAll.1
+    ggInnerDiagOn_le_normalizer hInnAll.1
   have : Group.IsPerfect ↥L := Group.isPerfect_def.mpr hperf
   have hlabJ : GGR4JLabel (↥J ⧸ Subgroup.center ↥J) :=
     ggR4J_label_of_row hM7a hM7b hf hrow hJL hz1 hz3 hJlayer hJcomp

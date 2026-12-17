@@ -6,16 +6,15 @@ import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.Sec21.Item223Of
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.RankThree.PartTwo.Sec15.Item15Steps
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec15
 
 namespace Proof1517
-
-theorem isElemAbelian_subgroupOf {G : Type*} [Group G] {p : ℕ} {A : Subgroup G}
-    (hA : CFSG.Assembly.IsElemAbelian p A) (L : Subgroup G) :
-    CFSG.Assembly.IsElemAbelian p (A.subgroupOf L) := CFSG.Open.IsElemAbelian.subgroupOf hA L
 
 end Proof1517
 
@@ -63,7 +62,7 @@ theorem cycThree_mem_normalizer_ehat (r : ℕ) :
     rintro _ ⟨⟨a, b⟩, ⟨ha, hb⟩, rfl⟩
     rw [cycThree_conj_torusHom]
     exact ⟨((a * b)⁻¹, a), Subgroup.mem_prod.mpr ⟨inv_mem (mul_mem ha hb), ha⟩, rfl⟩
-  have hord : cycThree ^ 3 = (1 : GL (Fin 3) K) := cycThree_pow_three
+  have hord : cycThree ^ 3 = (1 : GL (Fin 3) K) := Sec13.RonanItem137PGL.cycThree_cube
   rw [Subgroup.mem_normalizer_iff]
   intro x
   refine ⟨key x, fun hx => ?_⟩
@@ -265,39 +264,6 @@ section Model
 
 variable {π : Bool} {p f : ℕ}
 
-omit [Field K] in
-theorem exists_conj_map_le {G : Type*} [Group G] [Finite G] {r : ℕ} [Fact r.Prime]
-    {H : Subgroup G} (hH : ¬ r ∣ H.index) {P : Subgroup G} (hP : IsPGroup r P) :
-    ∃ g : G, P.map (MulAut.conj g).toMonoidHom ≤ H := by
-  obtain ⟨S₀⟩ : Nonempty (Sylow r H) := inferInstance
-  set S := (S₀ : Subgroup H).map H.subtype
-  have hS : IsPGroup r S := S₀.isPGroup.map H.subtype
-  have hSi : ¬ r ∣ S.index := by
-    rw [Subgroup.index_map_subtype]
-    exact fun h => ((Fact.out : r.Prime).dvd_mul.1 h).elim S₀.not_dvd_index hH
-  obtain ⟨Q, hPQ⟩ := hP.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G Q (hS.toSylow hSi)
-  refine ⟨g, ?_⟩
-  calc P.map (MulAut.conj g).toMonoidHom ≤ (Q : Subgroup G).map (MulAut.conj g).toMonoidHom :=
-        Subgroup.map_mono hPQ
-    _ = S := by
-        have h := congrArg (fun T : Sylow r G => (T : Subgroup G)) hg
-        simp only [Sylow.coe_subgroup_smul, IsPGroup.toSylow_coe] at h
-        rw [← h, Subgroup.pointwise_smul_def]
-        rfl
-    _ ≤ H := Subgroup.map_subtype_le _
-
-omit [Field K] in
-theorem card_map_of_injOn {G G' : Type*} [Group G] [Group G'] (f : G →* G') {H : Subgroup G}
-    (hinj : ∀ x ∈ H, f x = 1 → x = 1) : Nat.card (H.map f) = Nat.card H := by
-  have hi : Function.Injective (f.comp H.subtype) := by
-    rw [injective_iff_map_eq_one]
-    intro x hx
-    exact Subtype.ext (hinj x x.2 hx)
-  calc Nat.card (H.map f) = Nat.card (f.comp H.subtype).range := by
-        rw [MonoidHom.range_comp, Subgroup.range_subtype]
-    _ = Nat.card H := (Nat.card_congr (MonoidHom.ofInjective hi).toEquiv).symm
-
 theorem exists_torus_normalized (hK : PiField π 2 f K) (hq : ModThree π (2 ^ f)) (hf : 1 ≤ f)
     {r : ℕ} (hr : r.Prime) (hr3 : r ≠ 3) (hrd : r ∣ qSubPi π (2 ^ f))
     {D : Subgroup ↥(CFSG.Assembly.RankThreeEven.projImage (slPi π 3 (2 ^ f) K))}
@@ -354,9 +320,9 @@ theorem exists_torus_normalized (hK : PiField π 2 f K) (hq : ModThree π (2 ^ f
   obtain ⟨g, hg⟩ := exists_conj_map_le h3' hD
   refine ⟨E.map (MulAut.conj g⁻¹).toMonoidHom, ?_, ?_, ?_⟩
   · exact CFSG.SectionRank.isElemAbelian_map (CFSG.SectionRank.isElemAbelian_map
-      (Proof1517.isElemAbelian_subgroupOf (isElemAbelian_ehat r) L) ρ) _
+      (Open.IsElemAbelian.subgroupOf (isElemAbelian_ehat r) L) ρ) _
   · rw [Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective, hE]
-    rw [card_map_of_injOn ρ (H := Eh) fun x hx hx1 => ?_]
+    rw [Quasithin.RonanE43.card_map_of_injOn ρ (C := Eh) fun x hx hx1 => ?_]
     · rw [hEh, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEL).toEquiv]
       exact card_ehat ((hrd.trans (qSubPi_dvd hK)))
     · have hz := ehat_inf_center (K := K) hr hr3
@@ -385,12 +351,12 @@ theorem ks1519Torus :
   · exfalso
     rcases hiso with ⟨-, ⟨φ⟩⟩ | ⟨h2, -⟩
     · have hc := KFacts.KS14.card_projSL_three_mul_gcd (GaloisField 2 0)
-      rw [Sec21.natCard_galoisField_two_zero, ← Nat.card_congr φ.toEquiv] at hc
+      rw [card_galoisField_two_zero, ← Nat.card_congr φ.toEquiv] at hc
       norm_num at hc
       have hdvd : 9 ∣ Nat.card X := hD9 ▸ Subgroup.card_subgroup_dvd_card D
       omega
     · norm_num at h2
-  · obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.exists_projImage_model hm hiso
+  · obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi hm hiso
     have hrd := dvd_qSubPi_of_isChoice1519 hq hp
     have hD3 : IsPGroup 3 (D.map φ.toMonoidHom) := IsPGroup.of_card (n := 2) (by
       rw [Subgroup.card_map_of_injective φ.injective, hD9]

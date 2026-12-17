@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.E2TwoProofSporPerm
 public import CFSG.Quasithin.Background.RonanE114Pair
 public import CFSG.Quasithin.Background.RonanE114A7
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -56,8 +57,8 @@ theorem hasSolvInvPair_M11 : HasSolvInvPair ↥Mgrp := by
       [permOf 11 [[0, 1], [5, 7], [6, 8], [9, 10]]]}).subgroupOf Mgrp with hP
   set P' := (Subgroup.closure {g | g ∈ cert.tGens ++
       [permOf 11 [[0, 3], [5, 10], [6, 9], [7, 8]]]}).subgroupOf Mgrp with hP'
-  have hcP : Nat.card P = 48 := by rw [hP, card_subgroupOf_of_le hle2, hc2]
-  have hcP' : Nat.card P' = 144 := by rw [hP', card_subgroupOf_of_le hle4, hc4]
+  have hcP : Nat.card P = 48 := by rw [hP, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hle2, hc2]
+  have hcP' : Nat.card P' = 144 := by rw [hP', LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hle4, hc4]
   have hUle : ∀ {L : Subgroup (Perm (Fin 11))}, Subgroup.closure {g | g ∈ cert.tGens} ≤ L →
       Ugrp ≤ L.subgroupOf Mgrp := fun hL x hx => by
     rw [Subgroup.mem_subgroupOf] at hx ⊢
@@ -71,7 +72,7 @@ theorem hasSolvInvPair_M11 : HasSolvInvPair ↥Mgrp := by
     obtain ⟨j, hj, hjM, hYj, hcj⟩ := hcases Y hY
     have hj5 : j < 5 := by simpa [cert, lat] using hj
     have hsj : cert.sizes.getD j 0 = 48 := by
-      rw [← hcj, ← card_subgroupOf_of_le hjM, ← hYj, hYc, hcP]
+      rw [← hcj, ← LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hjM, ← hYj, hYc, hcP]
     interval_cases j
     all_goals first | exact absurd hsj (by decide) | exact hYj
   have hu4 : ∀ Y : Subgroup ↥Mgrp, Ugrp ≤ Y → Nat.card Y = Nat.card P' → Y = P' := by
@@ -79,7 +80,7 @@ theorem hasSolvInvPair_M11 : HasSolvInvPair ↥Mgrp := by
     obtain ⟨j, hj, hjM, hYj, hcj⟩ := hcases Y hY
     have hj5 : j < 5 := by simpa [cert, lat] using hj
     have hsj : cert.sizes.getD j 0 = 144 := by
-      rw [← hcj, ← card_subgroupOf_of_le hjM, ← hYj, hYc, hcP']
+      rw [← hcj, ← LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hjM, ← hYj, hYc, hcP']
     interval_cases j
     all_goals first | exact absurd hsj (by decide) | exact hYj
   have hsP : Group.IsSolvable ↥P :=
@@ -90,7 +91,7 @@ theorem hasSolvInvPair_M11 : HasSolvInvPair ↥Mgrp := by
   obtain ⟨j, hj, hjM, hYj, hcj⟩ := hcases (P ⊔ P') (hUP.trans le_sup_left)
   have hj5 : j < 5 := by simpa [cert, lat] using hj
   have hPPc : Nat.card ↥(P ⊔ P') = cert.sizes.getD j 0 := by
-    rw [hYj, card_subgroupOf_of_le hjM, hcj]
+    rw [hYj, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hjM, hcj]
   by_cases hs : cert.sizes.getD j 0 = 7920
   · have hjtop := Subgroup.eq_of_le_of_card_ge hjM (by rw [hM, hcj, hs])
     rw [hYj, hjtop, Subgroup.subgroupOf_self]

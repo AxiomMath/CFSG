@@ -1,8 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.Defs
-public import Certificates.Certificate12680
 public import CFSG.Sporadic.Schreier.J4SElevenBase1
+import Certificates.Kernel.J4M2.C12680
+import Certificates.Kernel.J4Q.Mat
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.GenData
 
 public noncomputable section
 
@@ -41,8 +43,8 @@ theorem rep_abGen (m : ℕ) :
     Rep Sp φ (abGen m) ((#[An, Bn] : Array Pair).getD m oneP) := by
   rcases Nat.lt_or_ge m 2 with hm | hm
   · interval_cases m
-    · exact rep_a matFacts
-    · exact rep_b matFacts
+    · exact rep_a CertificateChecks.KernelJ4Q.matFacts
+    · exact rep_b CertificateChecks.KernelJ4Q.matFacts
   · have h1 : abGen m = 1 := by
       unfold abGen
       split_ifs <;> first | omega | rfl
@@ -94,8 +96,8 @@ theorem rep_gen5 (m : ℕ) : Rep Sp φ (gen5 m) (gen5n.getD m oneP) := by
     · exact rep_xJn 0
     · exact rep_xJn 1
     · exact rep_xJn 2
-    · exact rep_a matFacts
-    · exact rep_b matFacts
+    · exact rep_a CertificateChecks.KernelJ4Q.matFacts
+    · exact rep_b CertificateChecks.KernelJ4Q.matFacts
   · have h1 : gen5 m = 1 := by
       unfold gen5
       split_ifs <;> first | omega | rfl
@@ -162,7 +164,7 @@ theorem rep_g2 (i : ℕ) (hi : i < 8) :
 
 theorem slpCheck_true (i : ℕ) (hi : i < 8) :
     slpLt i = true ∧ slpEq i = true := by
-  obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7, -⟩ := Certificates.certificate12680
+  obtain ⟨h0, h1, h2, h3, h4, h5, h6, h7, -⟩ := CertificateChecks.KernelC12680.c12680
   interval_cases i
   exacts [h0, h1, h2, h3, h4, h5, h6, h7]
 
@@ -176,7 +178,7 @@ theorem b_mem_closure
   unfold slpLt at hlt
   unfold slpEq at heq
   have hrep := regsRep_runProg (slpProg i) hlt (regsRep_initRegs rep_nrm₂ (rep_g2 i hi))
-  have hb := eq_of_rep_check (hrep.2 _ (slpK_lt i hi)) (rep_b matFacts) heq
+  have hb := Sporadic.J4Schreier.eq_of_rep (hrep.2 _ (slpK_lt i hi)) (rep_b CertificateChecks.KernelJ4Q.matFacts) heq
   have hmem := runProg_mem (Subgroup.closure ({nrm₂, nrm₁ * (gam⁻¹ * xElt i * gam)} : Set J))
     (slpProg i) (initRegs_mem _ (Subgroup.subset_closure (Set.mem_insert _ _))
     (Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl))) (slpK.getD i 0)
@@ -184,11 +186,11 @@ theorem b_mem_closure
 
 theorem a_mem_normalizer :
     a ∈ Subgroup.normalizer (Q11 : Set J) := by
-  obtain ⟨-, -, -, -, -, -, -, -, hx, hy⟩ := Certificates.certificate12680
+  obtain ⟨-, -, -, -, -, -, -, -, hx, hy⟩ := CertificateChecks.KernelC12680.c12680
   refine mem_normalizer_Q11 ?_ ?_
-  · rw [conj_of_rep_check (rep_a matFacts) rep_qx (rep_qWord 10 0 1) hx]
+  · rw [conj_of_rep_check (rep_a CertificateChecks.KernelJ4Q.matFacts) rep_qx (rep_qWord 10 0 1) hx]
     exact qWord_mem 10 0 1
-  · rw [conj_of_rep_check (rep_a matFacts) rep_qy (rep_qWord 0 10 6) hy]
+  · rw [conj_of_rep_check (rep_a CertificateChecks.KernelJ4Q.matFacts) rep_qy (rep_qWord 0 10 6) hy]
     exact qWord_mem 0 10 6
 
 theorem normalizer_sup_closure_eq_top

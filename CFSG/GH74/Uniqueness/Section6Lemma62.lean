@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Uniqueness.Section6Basic
 public import CFSG.GH74.Uniqueness.Section5Stmt
 public import CFSG.GH74.Uniqueness.Setup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,25 +14,6 @@ open Subgroup
 section Lemma62
 
 variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X}
-
-omit [Finite X] in
-private theorem conjugate_le_conjugate_of_le {A B : Subgroup X} (h : A ≤ B) (g : X) :
-    conjugate A g ≤ conjugate B g := by
-  intro x hx
-  rw [mem_conjugate_iff] at hx ⊢
-  exact h hx
-
-omit [Finite X] in
-private theorem card_conjugate_eq {A : Subgroup X} (g : X) :
-    Nat.card (conjugate A g) = Nat.card A :=
-  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
-private theorem odd_card_of_pgroup_ne_two {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Q : Subgroup X}
-    (hQ : IsPGroup p Q) : Odd (Nat.card Q) := by
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨n, hn⟩ := hQ.exists_card_eq
-  rw [hn]
-  exact (hp.odd_of_ne_two hp2).pow
 
 omit [Finite X] in
 theorem mem_normalizer_closure_invertedSet_of_orderOf_eq_two {D : Subgroup X} {z : X}
@@ -55,7 +37,7 @@ theorem mem_normalizer_closure_invertedSet_of_orderOf_eq_two {D : Subgroup X} {z
   intro x
   refine ⟨hfwd x, fun hx => ?_⟩
   have h2 := hfwd _ hx
-  rwa [CFSG.OddInversion.conj_conj_of_orderOf_eq_two hz x] at h2
+  rwa [qcConjConj hz x] at h2
 
 theorem exists_T4Cand_of_normalized (hZ : IsInvariantInvolutionSet Z) {z : X} {p : ℕ}
     {Q : Subgroup X} (hz : z ∈ Z) (hzM : z ∈ M) (hp : p.Prime) (hp2 : p ≠ 2) (hQ : IsPGroup p Q)
@@ -131,15 +113,15 @@ theorem T4Max.card_eq_zNumShare_of_not_doublyTransitive (S : ZDSetup X Z M)
   set P : Subgroup X := conjugate Q g with hP
   have hPp : IsPGroup p P := hQp.map _
   have hzP : z ∈ normalizer (P : Set X) := by
-    rw [← conjugate_eq_iff_mem_normalizer, hP, conjugate_conjugate, ← hsg, ← conjugate_conjugate,
-      conjugate_eq_iff_mem_normalizer.mpr hsQ]
+    rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff, hP, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, ← hsg, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul,
+      OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hsQ]
   have hfixM : conjugate (conjugate M g⁻¹) s = conjugate M g⁻¹ := by
-    rw [conjugate_conjugate, show g⁻¹ * s = z * g⁻¹ by rw [← hgsz]; group, ← conjugate_conjugate,
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, show g⁻¹ * s = z * g⁻¹ by rw [← hgsz]; group, ← Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul,
       (h.conjugate_eq_iff_mem (self_mem_omega M)).mpr hcand.mem_M]
   have hQβ : Q ≤ conjugate M g⁻¹ := hfix _ (conjugate_mem_omega (self_mem_omega M) g⁻¹) hfixM
   have hPM : P ≤ M := by
-    have := conjugate_le_conjugate_of_le hQβ g
-    rwa [conjugate_conjugate, inv_mul_cancel, conjugate_one] at this
+    have := GLS.C3.Layer1.Back.conjugate_le_conjugate' hQβ g
+    rwa [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, ComponentClassification.LiteratureLocal.conjugate_one'] at this
   have hPodd : Odd (Nat.card P) := odd_card_of_pgroup_ne_two hcand.prime hcand.ne_two hPp
   have hPcard : Nat.card (CFSG.OddInversion.invertedSet P z) = zNumShare Z M p := by
     rw [← zCosetNum_eq_card_invertedSet hZ hcand.mem_Z hPodd hzP, ← hcnt, ← hgsz, hP]

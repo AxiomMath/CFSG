@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ZStar.DihedralCentralizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -115,7 +116,7 @@ theorem dihedral_oddCore_package
   have hmuhodd : Odd (orderOf (μ * h)) :=
     odd_orderOf_of_mem_odd_subgroup N hNodd hmuhN
   have hconj : IsConj μ h :=
-    isConj_of_involutions_odd_product hmu2 hh2 hmuhodd
+    isConj_of_odd_orderOf_mul hmu2 hh2 hmuhodd
   exact ⟨hx2N, hx2odd, ⟨k, hk⟩, hvpow, hvN, hmu2, hmuhv,
     hmuhN, hmuhodd, hconj⟩
 

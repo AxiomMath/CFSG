@@ -24,13 +24,6 @@ theorem mem_Dsub {a : MulAut V} {I : Subgroup V} {x : V} :
   unfold Dsub
   simp only [Subgroup.mem_map, psiHom_apply]
 
-theorem mem_stabSub_of_invariant {U : Subgroup V} {g : MulAut V} (h1 : ∀ u ∈ U, g u ∈ U)
-    (h2 : ∀ u ∈ U, g⁻¹ u ∈ U) : g ∈ stabSub U := by
-  intro u
-  refine ⟨fun hu => ?_, fun hu => h1 u hu⟩
-  have := h2 _ hu
-  simpa using this
-
 theorem centSec_conj {X Z : Subgroup V} {g h : MulAut V} (hg : g ∈ centSec X Z)
     (hh : h ∈ stabSub X) (hZ : ∀ z ∈ Z, h z ∈ Z) : h * g * h⁻¹ ∈ centSec X Z := by
   refine ⟨(stabSub X).mul_mem ((stabSub X).mul_mem hh hg.1) ((stabSub X).inv_mem hh),
@@ -219,3 +212,15 @@ theorem not_invariant_DZ (P : B72Hyp H A a I) :
 end B72Hyp
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.GroupTheory
+open CFSG.Quasithin
+variable {W : Type} [CommGroup W]
+
+public theorem le_stabSub_of_isInv {X : Subgroup (MulAut W)} {U : Subgroup W}
+    (h : XMod.IsInv ↥X U) : X ≤ stabSub U :=
+  Quasithin.le_stabSub_of_forall fun x hx u hu => h ⟨x, hx⟩ u hu
+
+end CFSG.GroupTheory

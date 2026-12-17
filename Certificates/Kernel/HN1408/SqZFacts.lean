@@ -12,9 +12,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.SqFacts
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.TableISpec
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.OfMulEquivAux
 public import Certificates.Certificate26760
-public import Certificates.Certificate26770
 import CFSG.Certificates.Kernel.Common.ForallChunks
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeCongrK
+import CFSG.Init.Prelude
 
 public section
 
@@ -84,7 +84,7 @@ theorem named_parts :
       elemW h2Word * repS 1 = elemW g1Word * elemW h2Word := by
   have h := named_ok
   unfold sqNamedK at h
-  simp only [strictB_app] at h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
   have hA : RepC (WK wordA) elemA := repC_word (by decide)
   have hG : RepC (WK g1Word) (elemW g1Word) := repC_word (by decide)
   have hH : RepC (WK h2Word) (elemW h2Word) := repC_word (by decide)
@@ -94,14 +94,14 @@ theorem named_parts :
   unfold repS
   generalize R 0 = r at h ⊢
   generalize R 1 = r' at h ⊢
-  obtain ⟨ha0, h⟩ := mkA h
-  obtain ⟨ha1, h⟩ := mkA h
-  obtain ⟨hsq, h⟩ := mkA h
-  obtain ⟨hq, h⟩ := mkA h
-  obtain ⟨hq', h⟩ := mkA h
-  obtain ⟨hr, h⟩ := mkA h
-  obtain ⟨hr', h⟩ := mkA h
-  obtain ⟨e0, e1⟩ := mkA h
+  obtain ⟨ha0, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨ha1, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨hsq, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨hq, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨hq', h⟩ := SporSch.Pf.band_t h
+  obtain ⟨hr, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨hr', h⟩ := SporSch.Pf.band_t h
+  obtain ⟨e0, e1⟩ := SporSch.Pf.band_t h
   have hq1 := Nat.blt_eq.mp hq
   have hq2 := Nat.blt_eq.mp hq'
   have hr1 := Nat.blt_eq.mp hr
@@ -133,7 +133,7 @@ theorem sq_cell_ok {i j : Nat} (hi : i < 1280) (hj : j < 24) :
     omega
   rw [e] at h'
   unfold sqRowK at h'
-  simp only [strictB_app] at h'
+  simp only [CFSG.KS.Raw.strictB_eq] at h'
   exact allN_spec h' j hj
 
 theorem conjK_parts {A B c₁ i' j' : Nat} (h : CzInv.conjK R A B c₁ i' j' = true) :
@@ -143,12 +143,12 @@ theorem conjK_parts {A B c₁ i' j' : Nat} (h : CzInv.conjK R A B c₁ i' j' = t
       CzInv.cjAt A B (T0 i') (T1 j') (T0 (fd (R (Nat.pred c₁)) 0))
         (T1 (fd (R (Nat.pred c₁)) 1)) 1 = true := by
   unfold CzInv.conjK at h
-  simp only [strictB_app] at h
-  obtain ⟨a, h⟩ := mkA h
-  obtain ⟨b, h⟩ := mkA h
-  obtain ⟨c, h⟩ := mkA h
-  obtain ⟨d, h⟩ := mkA h
-  obtain ⟨e, f⟩ := mkA h
+  simp only [CFSG.KS.Raw.strictB_eq] at h
+  obtain ⟨a, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨b, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨c, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨d, h⟩ := SporSch.Pf.band_t h
+  obtain ⟨e, f⟩ := SporSch.Pf.band_t h
   exact ⟨Nat.blt_eq.mp a, Nat.blt_eq.mp b, Nat.blt_eq.mp c, Nat.blt_eq.mp d, e, f⟩
 
 theorem sq_base {i j : Nat} {E : Equiv.Perm (Fin 1408)} (hi : i < 1280) (hj : j < 24)
@@ -169,11 +169,11 @@ theorem sq_conj (hP : Nat.card ↥P1408 = 177408000) {g : Equiv.Perm (Fin 1408)}
   obtain ⟨i, hi, j, hj, rfl⟩ := (mem_iff hP).1 hg
   have hc := sq_cell_ok hi hj
   unfold sqCellK at hc
-  simp only [strictB_app] at hc
+  simp only [CFSG.KS.Raw.strictB_eq] at hc
   rw [sq_base hi hj h2 ha0 ha1] at hc
-  rcases mkIf hc with ⟨-, hX⟩ | ⟨hc0, hX⟩
+  rcases bIf_cases hc with ⟨-, hX⟩ | ⟨hc0, hX⟩
   · exact absurd hX Bool.false_ne_true
-  rcases mkIf hX with ⟨-, hX⟩ | ⟨h12, hK⟩
+  rcases bIf_cases hX with ⟨-, hX⟩ | ⟨h12, hK⟩
   · exact absurd hX Bool.false_ne_true
   have hc1 : fd (W i) (Nat.mul 3 j) ≠ 0 := fun e => by rw [e] at hc0; exact absurd hc0 (by decide)
   have hc12 : ¬ 2 < fd (W i) (Nat.mul 3 j) := fun e => by

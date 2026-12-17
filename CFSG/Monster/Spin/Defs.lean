@@ -4,6 +4,7 @@ public import CFSG.Monster.Spin.Pairing
 public import CFSG.Monster.Spin.SignedPerm
 public import CFSG.Monster.Lagrangian
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -23,8 +24,6 @@ theorem E_dotProduct_E (η η' : ZMod 2) (c c' : C₀) :
     E η c ⬝ᵥ E η' c' = if (η, c) = (η', c') then 1 else 0 := by
   rw [E, E, single_dotProduct, one_mul, Pi.single_apply]
 
-private theorem two_eq_zero' : (2 : ZMod 2) = 0 := rfl
-
 @[expose] def shift (a : C) (c : C₀) : C₀ := π₀ ((c : C) + a)
 
 theorem coe_shift (a : C) (c : C₀) : (shift a c : C) = c + a + μ₀ a • ΩC := by
@@ -36,10 +35,8 @@ theorem shift_add (a b : C) (c : C₀) : shift (a + b) c = shift b (shift a c) :
 @[simp] theorem shift_zero (c : C₀) : shift 0 c = c := by
   simp only [shift, add_zero, π₀_coe]
 
-theorem add_self_C' (a : C) : a + a = 0 := add_self_C a
-
 theorem shift_shift (a : C) (c : C₀) : shift a (shift a c) = c := by
-  rw [← shift_add, add_self_C', shift_zero]
+  rw [← shift_add, Code.add_self_C, shift_zero]
 
 theorem shift_ΩC (c : C₀) : shift ΩC c = c := by
   simp only [shift, map_add, π₀_coe, π₀_ΩC, add_zero]
@@ -83,7 +80,7 @@ theorem xPerm_involutive (a : C) : Function.Involutive (xPerm a) := fun i => by
   simp only [xPerm, shift_shift]
 
 theorem dPerm_involutive (δ : Cocode) : Function.Involutive (dPerm δ) := fun i => by
-  simp only [dPerm, add_assoc, ← two_mul, two_eq_zero', zero_mul, add_zero]
+  simp only [dPerm, add_assoc, ← two_mul, CFSG.zmod_two_two, zero_mul, add_zero]
 
 variable {R}
 
@@ -214,3 +211,37 @@ theorem spin_signed_matrix_data :
     Dmat_apply_mem, coe_XU, coe_DU, rfl⟩
 
 end CFSG.Monster.Spin
+
+end
+
+namespace CFSG.Monster.Spin
+
+public theorem sgn_one' : sgn 1 = -1 := rfl
+
+end CFSG.Monster.Spin
+
+namespace CFSG.Monster.Parity
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Spin
+open Matrix
+
+public theorem trace_one_spin : trace (1 : Matrix SpinIdx SpinIdx ℚ) = 4096 := by
+  rw [trace_one, card_spinIdx]
+  norm_num
+
+end CFSG.Monster.Parity
+
+namespace CFSG.Monster.Griess.OctadInv
+open CFSG.Monster
+open CFSG.Monster.Code
+open CFSG.Monster.Spin
+open Module
+
+public theorem shift_add_smul_ΩC (x : C) (n : ZMod 2) (c : C₀) : shift (x + n • ΩC) c = shift x c := by
+  rw [shift_add]
+  rcases zmod2_cases n with rfl | rfl
+  · rw [zero_smul, shift_zero]
+  · rw [one_smul, shift_ΩC]
+
+end CFSG.Monster.Griess.OctadInv

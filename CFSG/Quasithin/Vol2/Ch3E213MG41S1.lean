@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch3E213MG41F
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -35,14 +38,10 @@ theorem trv_mem_transvSet_of_mem {r : Fin 4 → k} (hr : r ∈ normC G₀) :
     trv r 1 ∈ transvSet G₀ :=
   ⟨hr.2, isTransvection_trv hr.1 one_ne_zero⟩
 
-theorem exists_sq_eq [Finite k] (c : k) : ∃ μ : k, μ ^ 2 = c := by
-  obtain ⟨μ, hμ⟩ := FiniteField.isSquare_of_char_two (ringChar.eq k 2) c
-  exact ⟨μ, by rw [sq, hμ]⟩
-
 theorem exists_normC_eq [Finite k] {d : antiSp k} (hd : d ∈ transvSet G₀) :
     ∃ r ∈ normC G₀, d = trv r 1 := by
   obtain ⟨v, c, hv, hc, -, rfl⟩ := exists_of_mem_transvSet hd
-  obtain ⟨μ, hμ⟩ := exists_sq_eq c
+  obtain ⟨μ, hμ⟩ := exists_sq_K c
   have hμ0 : μ ≠ 0 := by
     rintro rfl
     exact hc (by rw [← hμ]; ring)

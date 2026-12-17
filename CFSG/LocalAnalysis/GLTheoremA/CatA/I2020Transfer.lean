@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I155XAct
 public import CFSG.Holt.Induced
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
 public import CFSG.GroupTheory.PLayer.CentralQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -91,21 +92,13 @@ theorem i2020FixCentAt_congr [Finite X] [Finite Y] (e : X ≃* Y) (β : MulAut X
   rw [Subgroup.map_map, hcompX, Subgroup.map_id, hβ] at h'
   exact h'
 
-private theorem ker_central_of_mulEquiv (e : X ≃* Y) (U : Subgroup X) :
-    ∀ y ∈ U ⊓ e.toMonoidHom.ker, ∀ x ∈ U, x * y = y * x := by
-  intro y hy x _
-  have hy1 : y = 1 := e.injective (by
-    rw [map_one]
-    exact (Subgroup.mem_inf.1 hy).2)
-  rw [hy1, mul_one, one_mul]
-
 theorem i2020FixCent_congr [Finite X] [Finite Y] {p : ℕ} (hp : p.Prime) (e : X ≃* Y)
     (P : Subgroup X → Prop) (P' : Subgroup Y → Prop)
     (hP : ∀ J : Subgroup X, P' (J.map e.toMonoidHom) ↔ P J) (β : MulAut X) :
     I2020FixCent p P β ↔ I2020FixCent p P' (MulAut.congr e β) := by
   classical
   have hfixeq : fixSubgroup (MulAut.congr e β) = (fixSubgroup β).map e.toMonoidHom :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr e β
+    MovingAround.Inputs256k.fixSubgroup_congr_k e β
   have hcomp : e.symm.toMonoidHom.comp e.toMonoidHom = MonoidHom.id X :=
     MonoidHom.ext fun x => by simp
   have hcomp' : e.toMonoidHom.comp e.symm.toMonoidHom = MonoidHom.id Y :=
@@ -114,7 +107,7 @@ theorem i2020FixCent_congr [Finite X] [Finite Y] {p : ℕ} (hp : p.Prime) (e : X
   · intro h J' hJ' hP'J'
     have hJ : GLAPComponent p (fixSubgroup β) (J'.map e.symm.toMonoidHom) := by
       have h1 := (CFSG.glaPComponent_map_bijective_of_ker_le_center hp e.symm.toMonoidHom
-        (ker_central_of_mulEquiv e.symm (fixSubgroup (MulAut.congr e β)))).1 J' hJ'
+        (ker_central e.symm (fixSubgroup (MulAut.congr e β)))).1 J' hJ'
       have hmapfix : (fixSubgroup (MulAut.congr e β)).map e.symm.toMonoidHom =
           fixSubgroup β := by
         rw [hfixeq, Subgroup.map_map, hcomp, Subgroup.map_id]
@@ -127,7 +120,7 @@ theorem i2020FixCent_congr [Finite X] [Finite Y] {p : ℕ} (hp : p.Prime) (e : X
   · intro h J hJ hPJ
     have hJ' : GLAPComponent p (fixSubgroup (MulAut.congr e β)) (J.map e.toMonoidHom) := by
       have h1 := (CFSG.glaPComponent_map_bijective_of_ker_le_center hp e.toMonoidHom
-        (ker_central_of_mulEquiv e (fixSubgroup β))).1 J hJ
+        (ker_central e (fixSubgroup β))).1 J hJ
       rwa [← hfixeq] at h1
     have hPJ' : P' (J.map e.toMonoidHom) := (hP J).2 hPJ
     exact (i2020FixCentAt_congr e β J).2 (h _ hJ' hPJ')
@@ -334,9 +327,9 @@ theorem map_subgroupOf_chevAut_eq_zpowers_act (hp : p.Prime) {X K D : Subgroup G
     intro c
     constructor
     · intro hc
-      exact S3.conj_mem_centModSubgroup hyN hc
+      exact P55.conj_mem_centModSubgroup hyN hc
     · intro hc
-      have h1 := S3.conj_mem_centModSubgroup (Subgroup.inv_mem _ hyN) hc
+      have h1 := P55.conj_mem_centModSubgroup (Subgroup.inv_mem _ hyN) hc
       simpa [mul_assoc] using h1
   have hzC : Subgroup.zpowers y ≤ Subgroup.normalizer (centModSubgroup p K : Set G) :=
     Subgroup.zpowers_le.2 hyC
@@ -498,10 +491,10 @@ theorem i2020FixCentAt_of_fixCent_map [Finite X] [Finite Y] {p : ℕ} (hp : p.Pr
     (hJ : GLAPComponent p (fixSubgroup β) J)
     (h : I2020FixCent p (fun _ => True) (MulAut.congr e β)) : I2020FixCentAt β J := by
   have hfixeq : fixSubgroup (MulAut.congr e β) = (fixSubgroup β).map e.toMonoidHom :=
-    CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr e β
+    MovingAround.Inputs256k.fixSubgroup_congr_k e β
   have hcomp : GLAPComponent p (fixSubgroup (MulAut.congr e β)) (J.map e.toMonoidHom) := by
     have h1 := (CFSG.glaPComponent_map_bijective_of_ker_le_center hp e.toMonoidHom
-      (ker_central_of_mulEquiv e (fixSubgroup β))).1 J hJ
+      (ker_central e (fixSubgroup β))).1 J hJ
     rwa [← hfixeq] at h1
   exact (i2020FixCentAt_congr e β J).2 (h _ hcomp trivial)
 

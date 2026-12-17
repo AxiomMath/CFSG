@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixTCWP4E6TwoThree
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -97,7 +98,7 @@ theorem tc_lang_survivors_E8_comp
   have hLq : CFSG.Open.IsQuasisimple ↥L := (Assembly.isComponentOf_iff_open.1 h.l_comp).2.2
   have hLc0 := fr₁.isComponentOf_JLang (D := Subgroup.zpowers x) (Subgroup.zpowers_le.2 hxB)
     hLG (by
-      rw [centralizer_zpowers_eq_single]
+      rw [centralizer_zpowers_om]
       exact Assembly.isComponentOf_iff_open.1 h.l_comp)
   rw [fr₁.centralizer_DLang_zpowers hxB, ← hax] at hLc0
   have hpL : ((p : ℕ) : AlgebraicClosure K) ≠ 0 := fun h0 =>
@@ -162,7 +163,7 @@ theorem tc_lang_survivors_E8_comp
       (componentRoots (tcChiLn Tag.E8 p (tcExpVec hζ (a xg) (hap xg))) ix)) ∧
       LargeEvenSplit p lab' := by
     obtain ⟨e⟩ := fr₁.nonempty_equiv_JLang hLG hLq
-    have hlabL2 := ggHasLabel_of_mulEquiv e.symm hlabL.2.2.1
+    have hlabL2 := ggTP_hasLabel_of_mulEquiv e.symm hlabL.2.2.1
     obtain ⟨lab', hiso, hs⟩ := exists_labelIso_of_marking ggLabelRigidInput_holds h.l_split
       hlabL.1 hlabL2
     exact ⟨lab', ggLabelIso_symm hiso, hs⟩
@@ -212,7 +213,7 @@ theorem tc_lang_survivors_E8_comp
       a hT hap ud h1d i hJc (hJc.1.trans inf_le_left) hspan
     obtain ⟨ik', hik'⟩ := exists_componentRoots_eq
       (kernelRoots_rootCharHom_eq_line hζ (a ud) (hap ud)).symm ik
-    obtain ⟨γ, hγ⟩ := tc_componentRoots_nonempty iJ
+    obtain ⟨γ, hγ⟩ := LocalAnalysis.GLTheoremB.MovingAround.InputsL33d.exists_mem_componentRoots iJ
     have hγ1 : γ ∈ componentRoots (famCharHom a) i := by
       rw [hiJ]
       exact hγ
@@ -269,7 +270,7 @@ theorem tc_lang_survivors_E8_comp
         hpJ hinner
       rw [← hKdL] at hlabRC
       obtain ⟨e⟩ := fr₁.nonempty_equiv_JLang hKdG hKdq
-      have hhas := ggHasLabel_of_mulEquiv e.symm hlabRC.2.2.1
+      have hhas := ggTP_hasLabel_of_mulEquiv e.symm hlabRC.2.2.1
       obtain ⟨lab', hiso, hs⟩ := exists_labelIso_of_marking ggLabelRigidInput_holds hnbr hlabRC.1
         hhas
       exact ⟨_, lab', ggLabelIso_symm hiso, hs⟩

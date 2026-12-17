@@ -3,6 +3,8 @@ module
 public import Certificates.Certificate13621
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi22WitnessBase1
 public import CFSG.Sporadic.FischerOddCore.RefineSpec
+import CFSG.Mathlib.Data.Array
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -14,9 +16,6 @@ open CFSG.Sporadic.Fi22 CFSG.Sporadic.Fi22.Native CFSG.Sporadic.Th CFSG.Sporadic
   CFSG.HardMathSupport.Timmesfeld.SporadicBalance.FiNative CFSG.Sporadic.FischerOddCore
   CFSG.Sporadic.FischerOddCore.Native CFSG.Certificates CFSG.Certificates.Native
 
-
-theorem compT_size (P Q : Table) : (compT 3510 P Q).size = 3510 := by
-  unfold compT; simp
 
 theorem idT_size : (idT 3510).size = 3510 := by unfold idT; simp
 
@@ -41,7 +40,7 @@ theorem transT_get {k : ℕ} (hk : k < 3510) :
     (transT orb)[k]! = cTab orb (genTables orb (-2)) k := by
   unfold transT
   simp only
-  exact getElem!_ofFn_any _ hk
+  exact getElem!_ofFn_lt _ hk
 
 theorem rep_transT {k : ℕ} (hk : k < 3510) : Rep 3510 (transT orb)[k]! (conjPt k) := by
   rw [transT_get hk]
@@ -60,7 +59,7 @@ theorem idx_conjPt_eq_iff {x y : ℕ} (hy : y < 3510) :
 theorem nbrJ_get (D : Array Table) {v : ℕ} (hv : v < 3510) :
     (nbrJ D)[v]! = (List.range 3510).filter fun w => w != v && ap D[v]! w == w := by
   unfold nbrJ
-  rw [getElem!_ofFn_any _ hv]
+  rw [getElem!_ofFn_lt _ hv]
   rfl
 
 theorem pointList_nbrJ (D : Array Table) (x : Fin 3510) :
@@ -108,13 +107,13 @@ theorem nbrInv_toPerm (g : J) :
 
 theorem countP_range_eq_card (q : ℕ → Bool) :
     (List.range 3510).countP q = Nat.card {w : Fin 3510 // q w = true} :=
-  (card_fin_subtype_eq_countP 3510 q).symm
+  (card_fin_subtype_eq_countP' 3510 q).symm
 
 theorem c0J_get {X : Table} {v : ℕ} (hv : v < 3510) :
     (c0J (transT orb) X)[v]! =
       (List.range 3510).countP fun w => ap (compT 3510 (transT orb)[v]! X) w == w := by
   unfold c0J
-  rw [getElem!_ofFn_any _ hv]
+  rw [getElem!_ofFn_lt _ hv]
   rfl
 
 theorem c0J_eq {X : Table} {x : J} (hX : Rep 3510 X x) (v : Fin 3510) :
@@ -186,26 +185,18 @@ theorem rep_xRep (k : ℕ) (hk : k < 4) :
   rw [xRep_def]
   exact rep_eltT _ (globRep_lt k hk)
 
-theorem xRep_zero_smul_ne
-    (v : Fin 3510) : xRep 0 • v ≠ v :=
-  Certificates.certificate13621.1 v
-
 theorem eq_one_of_idOK {T : Table} {g : J} (hT : Rep 3510 T g) (h : idOK T = true) : g = 1 := by
   apply eq_one_of_fix_all
   intro i
-  have h1 := allIn_eq_true.1 h i.val (Nat.zero_le _) i.2
+  have h1 := KS.PK.mth_allIn_iff.1 h i.val (Nat.zero_le _) i.2
   rw [beq_iff_eq, hT i.val i.2, idx_of_lt g i.2] at h1
   exact Fin.ext h1
 
 theorem idOK_of_eq_one {T : Table} {g : J} (hT : Rep 3510 T g) (h : g = 1) : idOK T = true := by
   unfold idOK
-  rw [allIn_eq_true]
+  rw [KS.PK.mth_allIn_iff]
   intro i _ hi
   rw [beq_iff_eq, hT i hi, h, idx_one]
-
-theorem exists_orderOf_four_comm :
-    ∃ t : J, orderOf t = 4 ∧ t * xRep 0 = xRep 0 * t :=
-  Certificates.certificate13621.2.1
 
 theorem card_map_toPerm (H : Subgroup J) :
     Nat.card (H.map (MulAction.toPermHom J (Fin 3510))) = Nat.card H := by
@@ -217,10 +208,6 @@ theorem card_map_toPerm (H : Subgroup J) :
   exact Subgroup.card_map_of_injective hinj
 
 theorem fpfBounds_prod : fpfBounds.prod = 34992 := by decide
-
-theorem card_centralizer_xRep_zero_le :
-    Nat.card (Subgroup.centralizer ({xRep 0} : Set J)) ≤ 34992 :=
-  Certificates.certificate13621.2.2.1
 
 @[expose] def fixStab (x : J) : Subgroup J where
   carrier := {g | ∀ v : Fin 3510, x • v = v → g • v = v}
@@ -241,11 +228,5 @@ theorem card_centralizer_fix_le
     Nat.card_congr (Equiv.subtypeEquivRight fun _ => Iff.rfl)
   rw [e]
   exact Certificates.certificate13621.2.2.2.1 k hk
-
-theorem sep_xRep {k : ℕ}
-    (hk : k ∈ [1, 2, 3]) :
-    ∀ d ∈ D, d * xRep k = xRep k * d → ∀ d' ∈ D, d' * xRep k = xRep k * d' → d ≠ d' →
-      d * d' = d' * d → ∃ e ∈ D, e * xRep k = xRep k * e ∧ e * d' = d' * e ∧ e * d ≠ d * e :=
-  Certificates.certificate13621.2.2.2.2 k hk
 
 end CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Fi22Three

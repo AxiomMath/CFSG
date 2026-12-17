@@ -2,6 +2,8 @@ module
 
 public import CFSG.Milestones.ASVolI.F4Native
 import all CFSG.Milestones.ASVolI.F4
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -11,31 +13,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam
   CFSG.Quasithin.RankTwoAmalgam.Completion CFSG.ASVolI.ChF
 
 section Generic
-
-theorem burnsideF45_quotEquiv {S Q : Type*} [Group S] [Group Q] (ι : S →* Q)
-    {S₁ : Subgroup S} {Q₁ : Subgroup Q} (h : S₁ = Q₁.comap ι)
-    (hcov : ∀ q : Q, ∃ s : S, (ι s)⁻¹ * q ∈ Q₁) :
-    ∃ e : S ⧸ S₁ ≃ Q ⧸ Q₁, ∀ s : S, e (s : S ⧸ S₁) = ((ι s : Q) : Q ⧸ Q₁) := by
-  subst h
-  have hm : ∀ a b : S, a⁻¹ * b ∈ Q₁.comap ι ↔ (ι a)⁻¹ * ι b ∈ Q₁ := fun a b => by
-    rw [Subgroup.mem_comap, map_mul, map_inv]
-  refine ⟨Equiv.ofBijective (Quotient.map' ι (fun a b hab => ?_)) ⟨?_, ?_⟩, fun s => rfl⟩
-  · rw [QuotientGroup.leftRel_apply] at hab ⊢
-    exact (hm a b).1 hab
-  · intro x y
-    induction x using QuotientGroup.induction_on with
-    | H a =>
-      induction y using QuotientGroup.induction_on with
-      | H b =>
-        intro hab
-        have hab' : ((ι a : Q) : Q ⧸ Q₁) = ((ι b : Q) : Q ⧸ Q₁) := hab
-        rw [QuotientGroup.eq] at hab'
-        exact QuotientGroup.eq.2 ((hm a b).2 hab')
-  · intro y
-    induction y using QuotientGroup.induction_on with
-    | H q =>
-      obtain ⟨s, hs⟩ := hcov q
-      exact ⟨(s : S ⧸ Q₁.comap ι), QuotientGroup.eq.2 hs⟩
 
 theorem burnsideF45_cosetGeom_equiv {A B : Type} [Group A] [Group B]
     {G₀ G₁ G₂ : Subgroup A} {H₀ H₁ H₂ : Subgroup B} (ι : ↥G₀ →* ↥H₀)
@@ -98,25 +75,10 @@ theorem burnsideF45_cover_of_index_two {G : Type*} [Group G] {R B : Subgroup G}
     (hR : R.index = 2) (hB : ¬ B ≤ R) (q : G) : ∃ r ∈ R, ∃ b ∈ B, q = r * b := by
   by_cases hq : q ∈ R
   · exact ⟨q, hq, 1, B.one_mem, (mul_one q).symm⟩
-  · obtain ⟨b, hbB, hbR⟩ := IsConcreteLE.not_le_iff_exists.1 hB
+  · obtain ⟨b, hbB, hbR⟩ := not_le_iff_exists_mem_notMem.1 hB
     refine ⟨q * b⁻¹, ?_, b, hbB, by group⟩
     rw [Subgroup.mul_mem_iff_of_index_two hR]
     exact iff_of_false hq (fun h => hbR (by simpa using R.inv_mem h))
-
-theorem burnsideF45_center_quotient_eq_bot {G : Type*} [Group G]
-    (h : Subgroup.center G = ⊥) : Subgroup.center (G ⧸ Subgroup.center G) = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  induction z using QuotientGroup.induction_on with
-  | H g =>
-    have hg : g ∈ Subgroup.center G := Subgroup.mem_center_iff.2 fun k => by
-      have hk := Subgroup.mem_center_iff.1 hz (k : G ⧸ Subgroup.center G)
-      rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq, h,
-        Subgroup.mem_bot] at hk
-      exact inv_mul_eq_one.1 hk
-    rw [h, Subgroup.mem_bot] at hg
-    rw [hg, QuotientGroup.mk_one]
-    exact Subgroup.one_mem _
 
 theorem burnsideF45_isLongRootParabolic {G : Type} [Group G] {B P₁ P₂ L : Subgroup G} {z : G}
     (hlie : IsLieParabolics 2 ⊤ B P₁ P₂) (hcenter : Subgroup.center G = ⊥)
@@ -239,7 +201,7 @@ theorem burnsideF45_g2_isLongRootParabolic (K : Type) [Field K] [Finite K]
   have hLB : G2Native.longRoot K ≤ G2Native.positiveBorel K := by
     unfold G2Native.longRoot G2Native.rootSubgroup G2Native.positiveBorel
     exact Subgroup.closure_mono fun x hx => Or.inr ⟨_, by decide, hx⟩
-  refine burnsideF45_isLongRootParabolic hlie (burnsideF45_center_quotient_eq_bot hP)
+  refine burnsideF45_isLongRootParabolic hlie (center_quot_center_eq_bot hP)
     (z := (x₁ : G2Native.FullModel K)) (L := G2Native.fullLocal K (G2Native.longRoot K))
     ?_ ⟨x₁, hx₁L, rfl⟩ ?_ ?_ burnsideF4h_g2_fullLocal_point_le_normalizer
   · exact ⟨x₁, (le_sup_left : G2Native.positiveBorel K ≤ G2Native.pointParabolic K) (hLB hx₁L),
@@ -361,7 +323,7 @@ theorem burnsideF45_tits_isLongRootParabolic (K : Type) [Field K] [Finite K] [Ch
   obtain ⟨x₁, hx₁⟩ : ∃ x : ↥(reeGroup K 0), (x : ModGL Tag.F4 K) =
       CFSG.LieType.Chevalley.f4x K 44 1 * CFSG.LieType.Chevalley.f4x K 47 1 :=
     ⟨⟨_, burnsideF4h_tits_f4x_mem_reeGroup hK⟩, rfl⟩
-  refine burnsideF45_isLongRootParabolic hloc.1 (burnsideF45_center_quotient_eq_bot hZ)
+  refine burnsideF45_isLongRootParabolic hloc.1 (center_quot_center_eq_bot hZ)
     (z := (x₁ : ↥(reeGroup K 0) ⧸ Subgroup.center ↥(reeGroup K 0)))
     (L := (NativeFrame.ree K 0).longRoot) ?_ ?_ ?_ ?_ hloc.2.2.2
   · refine ⟨x₁, ?_, rfl⟩

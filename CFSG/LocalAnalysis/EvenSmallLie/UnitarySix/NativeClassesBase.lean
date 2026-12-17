@@ -2,6 +2,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.NativeModelBase
+import CFSG.Batteries.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.End
 
 @[expose] public section
 
@@ -11,23 +13,6 @@ open CFSG.Certificates CFSG.Certificates.Native CFSG.Sporadic.Th CFSG.Sporadic.T
 open CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.Native CFSG.Fischer
 open CFSG.ComponentClassification.M12Cover
 open scoped Pointwise
-
-private theorem ncard_finSet {n : ℕ} {l : List ℕ} (hl : PointList n l) :
-    (finSet n l).ncard = l.length := by
-  have hnd : l.Nodup := hl.sorted.nodup
-  let f : Fin l.length → Fin n := fun k => ⟨l.get k, hl.lt _ (List.get_mem l k)⟩
-  have hf : Function.Injective f := fun a b h =>
-    (List.Nodup.get_inj_iff hnd).1 (congrArg Fin.val h)
-  have hrange : Set.range f = finSet n l := by
-    ext p
-    simp only [Set.mem_range, finSet, Set.mem_ofPred_eq]
-    constructor
-    · rintro ⟨k, rfl⟩
-      exact List.get_mem l k
-    · intro hp
-      obtain ⟨k, hk⟩ := List.get_of_mem hp
-      exact ⟨k, Fin.ext hk⟩
-  rw [← hrange, Set.ncard_range_of_injective hf, Nat.card_fin]
 
 theorem ncard_fixed (g : Equiv.Perm (Fin 693)) :
     {p : Fin 693 | g p = p}.ncard = (fixedList 693 (arrOf g)).length := by
@@ -41,10 +26,10 @@ theorem fixed_conj (c g : Equiv.Perm (Fin 693)) :
   · intro h
     refine ⟨c⁻¹ p, ?_, perm_apply_inv_self c p⟩
     have h' := congrArg (fun x => c⁻¹ x) h
-    simp only [perm_inv_apply_self] at h'
+    simp only [pinv_apply_self] at h'
     exact h'
   · rintro ⟨q, hq, rfl⟩
-    rw [perm_inv_apply_self, hq]
+    rw [pinv_apply_self, hq]
 
 theorem ncard_fixed_conj (c g : Equiv.Perm (Fin 693)) :
     {p : Fin 693 | (c * g * c⁻¹) p = p}.ncard = {p : Fin 693 | g p = p}.ncard := by
@@ -158,26 +143,16 @@ theorem tblEq_true_iff {S T : Table} {g h : Equiv.Perm (Fin 693)} (hS : Rep 693 
     (hT : Rep 693 T h) : tblEq 693 S T = true ↔ g = h := by
   constructor
   · intro e
-    exact rep_unique hS (rep_of_tblEq hT e)
+    exact EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hS (rep_of_tblEq hT e)
   · rintro rfl
     rw [tblEq_iff]
     intro i hi
     rw [hS i hi, hT i hi]
 
-theorem exists_of_forall₂_mem_right {α β : Type*} {R : α → β → Prop} {l₁ : List α}
-    {l₂ : List β} (h : List.Forall₂ R l₁ l₂) {y : β} (hy : y ∈ l₂) : ∃ x ∈ l₁, R x y := by
-  induction h with
-  | nil => simp at hy
-  | @cons a b l₁ l₂ hab _ ih =>
-    rcases List.mem_cons.1 hy with rfl | hy
-    · exact ⟨a, by simp, hab⟩
-    · obtain ⟨x, hx, hxy⟩ := ih hy
-      exact ⟨x, by simp [hx], hxy⟩
-
 theorem exists_table_of_mem (Q : RawSchreierDatum 693) (hQ : ValidSchreier Q)
     {x : Equiv.Perm (Fin 693)} (hx : x ∈ Q.originalSubgroup) :
     ∃ T ∈ allTables Q, Rep 693 T x :=
-  exists_of_forall₂_mem_right (forall₂_allTables hn693 Q)
+  exists_mem_of_forall₂ (forall₂_allTables hn693 Q)
     (List.mem_reverse.2 ((mem_enumeration_iff Q hQ x).2 hx))
 
 theorem smul_fixed_of_comm {g x : Equiv.Perm (Fin 693)} (h : g * x = x * g) :

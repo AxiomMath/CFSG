@@ -120,14 +120,6 @@ theorem permGL5_mem_unitary (h : UnitaryFieldData p f K) (σ : Equiv.Perm (Fin 5
   rw [hmap, Matrix.transpose_permMatrix, inv_inv, ← Matrix.permMatrix_mul, inv_mul_cancel,
     Matrix.permMatrix_one]
 
-theorem two_ne_zero_of_card [Finite K] (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card K = (p ^ f) ^ 2) :
-    (2 : K) ≠ 0 := by
-  have : CharP K p := GenLocDiagU.charP_of_card hp hK
-  intro h0
-  have : ((2 : ℕ) : K) = 0 := by exact_mod_cast h0
-  rw [CharP.cast_eq_zero_iff K p] at this
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 this)
-
 theorem mem_formU_iff (h : UnitaryFieldData p f K) (n : GL (Fin 5) K) :
     n ∈ UnitaryHigher.primeFormUnitary h (1 : Matrix (Fin 5) (Fin 5) K) ↔
       ((n : Matrix (Fin 5) (Fin 5) K).map h.bar)ᵀ * (n : Matrix (Fin 5) (Fin 5) K) = 1 := by
@@ -186,7 +178,7 @@ theorem invE8_statedSU [Finite K] (hp : p.Prime) (hp2 : p ≠ 2) (hK : Nat.card 
       ∀ v : StatedProj (StatedSU 5 (p ^ f) K), v * v = 1 → v ≠ 1 → ∃ g, g * v * g⁻¹ ∈ E := by
   intro E hE hE8 v hv hv1
   have h := GenLocDiagU.unitaryFieldData_of_card hp hK
-  exact L5Inv.exists_conj_mem_of_model (two_ne_zero_of_card hp hp2 hK) (StatedSU 5 (p ^ f) K)
+  exact L5Inv.exists_conj_mem_of_model (GenLocU4ExtFrame.two_ne_zero_of_card hp hp2 hK) (StatedSU 5 (p ^ f) K)
     (UnitaryHigher.primeFormUnitary h (1 : Matrix (Fin 5) (Fin 5) K))
     (fun s hs => ((ClassicalGroups.UnitaryFlag.mem_unitarySU_iff h).1 hs).1)
     (fun n hn hdet => (ClassicalGroups.UnitaryFlag.mem_unitarySU_iff h).2 ⟨hdet, (mem_formU_iff h n).1 hn⟩)
@@ -197,13 +189,13 @@ end Unitary
 theorem puL5InvE8_proved : T4S1.PuL5InvE8 := by
   intro J _ _ hJ
   obtain ⟨p, f, hp, hp2, hf, ⟨-, hm⟩ | ⟨-, hm⟩⟩ := hJ
-  · obtain ⟨⟨hprime, hf', -⟩, F, _, _, hF, ⟨e⟩⟩ := GenLocL5Out.stated_PSL hm
+  · obtain ⟨⟨hprime, hf', -⟩, F, _, _, hF, ⟨e⟩⟩ := T4OutCore.stated_PSL hm
     let ψ : J ≃* LinearFlag.projectiveSL 5 F :=
       e.trans ((projectiveSpecialLinearGroupEquivStatedProj 5 F).symm.trans
         (LinearCover.projectiveSpecialLinearEquivProjectiveSL 5 F))
     exact invE8_of_mulEquiv ψ
       (invE8_projectiveSL (CFSG.LieType.Steinberg.ringChar_ne_two_of_card_eq_pow hprime hp2 hF))
-  · obtain ⟨⟨hprime, hf', -⟩, K, _, _, hK, ⟨e⟩⟩ := GenLocL5Out.stated_PSU hm
+  · obtain ⟨⟨hprime, hf', -⟩, K, _, _, hK, ⟨e⟩⟩ := T4OutCore.stated_PSU hm
     exact invE8_of_mulEquiv e (invE8_statedSU hprime hp2 hK)
 
 end CFSG.GH74.Generic.BProg.B2.T4.L5InvModels

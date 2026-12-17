@@ -13,7 +13,7 @@ theorem ivk95_u4 : ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f → p ^ f % 8 
     Ivk95Empty (fun X _ => LieModel X .PSU 4 p f) := by
   intro p f hp hp2 hf _
   refine ivk95_empty_of_cfg fun J _ _ hJ z hcfg => ?_
-  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := CFSG.GH74.Generic.stated_of_lieModel_PSU hJ
+  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := Generic.BProg.B2.T4.T4OutCore.stated_PSU hJ
   have hud : UnitaryFieldData p f F := ⟨hp, hf, by rw [hF, ← pow_mul, mul_comm]⟩
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨R, hR⟩ := (unitary_hyperbolic_model_transport hud (r := 2) (ε := 0) (by norm_num)

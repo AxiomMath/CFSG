@@ -8,6 +8,8 @@ public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityNF4G2Aux
 import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityNF4
 import CFSG.LieType.SteinbergBROddLinearThreeParabolic
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityTorusLayerAux
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -51,7 +53,7 @@ theorem exists_g2_short_preimage (P : D4Par n X σ) (hK : ringChar X = 2) {x : C
 theorem conj_pow_three_ne_one {G : Type*} [Group G] (m z : G) (hz3 : z ^ 3 = 1) (hz1 : z ≠ 1) :
     (m * z * m⁻¹) ^ 3 = 1 ∧ m * z * m⁻¹ ≠ 1 := by
   refine ⟨?_, fun h => hz1 ?_⟩
-  · rw [TorusLayerAux.pow_conj_eq, hz3]
+  · rw [conj_pow_gl, hz3]
     group
   · have : z = m⁻¹ * (m * z * m⁻¹) * m := by group
     rw [this, h]
@@ -76,7 +78,7 @@ theorem g2_layer_even (P : D4Par n X σ) (hn : 2 ≤ n) (hev : Even n) {x : C0 �
     obtain ⟨m, hm⟩ := hev
     have h1 : 2 ^ n % 3 = 1 := by
       rw [hm, ← two_mul]
-      exact TorusLayerAux.two_pow_mod_three_even m
+      exact two_pow_two_mul_mod_three m
     have h2 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
     omega
   obtain ⟨e⟩ := nonempty_centralizer_mulEquiv_SL3 h31 hzS hz3 hz1
@@ -121,7 +123,7 @@ theorem g2_layer_odd (P : D4Par n X σ) (hn : 2 ≤ n) (hodd : Odd n) {x : C0 σ
     obtain ⟨m, hm⟩ := hodd
     have h1 : 2 ^ n % 3 = 2 := by
       rw [hm]
-      exact TorusLayerAux.two_pow_mod_three_odd m
+      exact two_pow_odd_mod_three m
     omega
   have hk4 : 4 ≤ Nat.card (fixSubfield σ) := by
     rw [hkc]

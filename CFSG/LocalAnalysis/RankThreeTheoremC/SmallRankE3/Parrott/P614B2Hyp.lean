@@ -45,7 +45,7 @@ theorem kFact64ii_apply (h : KFact64ii) {P : Sylow 3 G} {M : Subgroup G} {x z : 
   have hopt := hyp.optimal
   have : IsSimpleGroup G := hS.simple
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hHtop : H ≠ ⊤ := twoLocal_ne_top hS.nonab H hopt.ext.pair.isTwoLocal
+  have hHtop : H ≠ ⊤ := RankThreeEvenClassification.Helpers.twoLocal_ne_top hS.nonab H hopt.ext.pair.isTwoLocal
   have hKH : CFSG.Open.IsKGroup ↥H :=
     CFSG.AGLEmbedding.catalogSimpleSections_iff_isKGroup.mp
       (CFSG.AGLEmbedding.catalogSimpleSections_of_isKProper hS.kProper H hHtop)

@@ -21,7 +21,7 @@ theorem s168e3_row153_1
   have hpull := s168e3_natOmegaMinus_pullback hnat ρ hρ θ hequiv
   rw [hker] at hpull
   obtain ⟨W', hinv, hcompl⟩ := s168e3_om6_ext_split (W := Vtil V₀ V hV)
-    (s15_Infra_vtil_sq_eq_one V₀ V hV) hpull (fun a ha y hy => mem_fixV.1 hy a ha)
+    (s15_LP_vtil_sq_eq_one V₀ V hV) hpull (fun a ha y hy => mem_fixV.1 hy a ha)
   have hcomm_le : commSub ⊤ (lBar V₀ V hV L) ≤ W' := by
     rw [commSub, Subgroup.closure_le]
     rintro _ ⟨x, hx, w, -, rfl⟩

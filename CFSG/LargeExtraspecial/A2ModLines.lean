@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Dual.Lemmas
 public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -13,16 +14,6 @@ open Module
 section Field
 
 variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V] [FiniteDimensional K V]
-
-theorem finrank_inf_eq_one_of_ne {L M : Submodule K V} (hL : finrank K L = 2)
-    (hM : finrank K M = 2) (hne : L ≠ M) (hmeet : L ⊓ M ≠ ⊥) : finrank K ↥(L ⊓ M) = 1 := by
-  have h1 : 1 ≤ finrank K ↥(L ⊓ M) := Submodule.one_le_finrank_iff.mpr hmeet
-  have h2 := Submodule.finrank_mono (inf_le_left : L ⊓ M ≤ L)
-  by_contra h3
-  apply hne
-  have e1 := Submodule.eq_of_le_of_finrank_eq (inf_le_left : L ⊓ M ≤ L) (by omega)
-  have e2 := Submodule.eq_of_le_of_finrank_eq (inf_le_right : L ⊓ M ≤ M) (by omega)
-  rw [← e1, e2]
 
 theorem eq_of_finrank_sup_le_one {A B : Submodule K V} (hA : A ≠ ⊥) (hB : B ≠ ⊥)
     (h : finrank K ↥(A ⊔ B) ≤ 1) : A = B := by

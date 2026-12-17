@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQ2S08A6Defs
 public import Mathlib.Data.Fin.Tuple.Sort
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Logic.Equiv.Defs
 
 public section
 
@@ -49,7 +50,7 @@ private lemma a6_perm6_symm_apply (σ : Equiv.Perm (Fin 6)) (v : V6) (i : Fin 6)
   rw [a6_perm6_symm, perm6_apply]
   rfl
 
-private lemma a6_perm6_e6 (σ : Equiv.Perm (Fin 6)) (i : Fin 6) :
+public lemma a6_perm6_e6 (σ : Equiv.Perm (Fin 6)) (i : Fin 6) :
     perm6 σ (e6 i) = e6 (σ i) := by
   funext j
   rw [perm6_apply]
@@ -100,9 +101,6 @@ theorem perm6_one6 (σ : Equiv.Perm (Fin 6)) : perm6 σ one6 = one6 := by
   funext i
   rw [perm6_apply]
   rfl
-
-theorem perm6_e6 (σ : Equiv.Perm (Fin 6)) (i : Fin 6) : perm6 σ (e6 i) = e6 (σ i) :=
-  a6_perm6_e6 σ i
 
 theorem eq_refl6_of_isRefl6 {g : V6 ≃ₗ[ZMod 3] V6} (hg : IsRefl6 g) :
     ∃ (c a : V6) (h : a ⬝ᵥ c = 2), g = refl6 c a h := by
@@ -333,46 +331,6 @@ theorem exists_perm_sorted (c : V6) :
   ⟨Tuple.sort (fun i => (c i).val), by
     simpa only [Function.comp_def] using Tuple.monotone_sort (fun i => (c i).val)⟩
 
-private lemma a6_exists_perm_pair (i j : Fin 6) (hij : i ≠ j) :
-    ∃ τ : Equiv.Perm (Fin 6), τ 4 = i ∧ τ 5 = j := by
-  by_cases hi4 : i = 4
-  · subst hi4
-    by_cases hj5 : j = 5
-    · subst hj5
-      exact ⟨1, by simp, by simp⟩
-    · refine ⟨Equiv.swap 5 j, ?_, ?_⟩
-      · rw [Equiv.swap_apply_of_ne_of_ne (show (4 : Fin 6) ≠ 5 by decide) hij]
-      · rw [Equiv.swap_apply_left]
-  by_cases hi5 : i = 5
-  · subst hi5
-    by_cases hj4 : j = 4
-    · subst hj4
-      exact ⟨Equiv.swap 4 5, by simp, by simp⟩
-    · refine ⟨Equiv.swap 4 5 * Equiv.swap 5 j, ?_, ?_⟩
-      · rw [Equiv.Perm.mul_apply,
-          Equiv.swap_apply_of_ne_of_ne (show (4 : Fin 6) ≠ 5 by decide)
-            (fun h => hj4 h.symm), Equiv.swap_apply_left]
-      · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left,
-          Equiv.swap_apply_of_ne_of_ne hj4 (fun h => hij h.symm)]
-  by_cases hj5 : j = 5
-  · subst hj5
-    refine ⟨Equiv.swap 4 i, ?_, ?_⟩
-    · rw [Equiv.swap_apply_left]
-    · rw [Equiv.swap_apply_of_ne_of_ne (show (5 : Fin 6) ≠ 4 by decide) (Ne.symm hi5)]
-  by_cases hj4 : j = 4
-  · subst hj4
-    refine ⟨Equiv.swap 5 4 * Equiv.swap 4 i, ?_, ?_⟩
-    · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left, Equiv.swap_apply_of_ne_of_ne hi5 hi4]
-    · rw [Equiv.Perm.mul_apply,
-        Equiv.swap_apply_of_ne_of_ne (show (5 : Fin 6) ≠ 4 by decide) (Ne.symm hi5),
-        Equiv.swap_apply_left]
-  refine ⟨Equiv.swap 4 i * Equiv.swap 5 j, ?_, ?_⟩
-  · rw [Equiv.Perm.mul_apply,
-      Equiv.swap_apply_of_ne_of_ne (show (4 : Fin 6) ≠ 5 by decide) (fun h => hj4 h.symm),
-      Equiv.swap_apply_left]
-  · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left,
-      Equiv.swap_apply_of_ne_of_ne hj4 (fun h => hij h.symm)]
-
 private def a6diag (s : Finset (Fin 6)) : V6 ≃ₗ[ZMod 3] V6 where
   toFun v := fun i => (if i ∈ s then -1 else 1) * v i
   invFun v := fun i => (if i ∈ s then -1 else 1) * v i
@@ -519,7 +477,7 @@ private lemma a6diag_conj45 (τ : Equiv.Perm (Fin 6)) :
 private lemma a6diag_pair_mem {M : Subgroup (V6 ≃ₗ[ZMod 3] V6)}
     (hW : ∀ σ, perm6 σ ∈ M) (hD : rD ∈ M) {i j : Fin 6} (hij : i ≠ j) :
     a6diag ({i, j} : Finset (Fin 6)) ∈ M := by
-  obtain ⟨τ, hτ4, hτ5⟩ := a6_exists_perm_pair i j hij
+  obtain ⟨τ, hτ4, hτ5⟩ := qd6g_pair_perm i j hij
   rw [← hτ4, ← hτ5, ← a6diag_conj45 τ, a6diag45, perm6_inv]
   have h1 : perm6 τ * perm6 (Equiv.swap (4 : Fin 6) 5) ∈ M :=
     M.mul_mem (hW τ) (hW (Equiv.swap 4 5))

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.QTKELocal
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -9,17 +10,6 @@ namespace CFSG.Quasithin.H13.Ch4.CentK
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem pRank_quotient_two_top {Y : Type} [Group Y] [Finite Y] (N : Subgroup Y)
-    [N.Normal] (hN : IsPGroup 2 N) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    CFSG.Open.pRank p (⊤ : Subgroup (Y ⧸ N)) = CFSG.Open.pRank p (⊤ : Subgroup Y) := by
-  have : Fact p.Prime := ⟨hp⟩
-  have hnd : ¬ p ∣ Nat.card N := by
-    intro h
-    obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1 hN
-    rw [hk] at h
-    exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h))
-  exact CFSG.SectionRank.pRank_quotient_eq N hnd
 
 theorem false_of_elemAbelian_quotient (hK : quasithinIsQTKECat G) {H : Subgroup G}
     (hH : pCoreOf 2 H ≠ ⊥) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.C2PushQuot
 public import CFSG.Quasithin.EmptyFaithful.S14113Layer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -45,7 +47,7 @@ theorem isPGroup_preimageOTwoQuot_inf {M : Subgroup G} (A : Subgroup G) {P : Sub
 
 theorem nonempty_mulEquiv_pCore_quotient_imageOTwoQuot {M L : Subgroup G} (hsub : IsSubnormal L M) :
     Nonempty ((↥L ⧸ CFSG.pCore 2 ↥L) ≃* ↥(imageOTwoQuot M L)) := by
-  have hLM : L ≤ M := A4.subnormal_le hsub
+  have hLM : L ≤ M := IsSubnormal.le hsub
   let ψ : ↥L →* OTwoQuot M :=
     (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥M)).comp (Subgroup.inclusion hLM)
   have hψ : ∀ l : ↥L, ψ l = (QuotientGroup.mk (Subgroup.inclusion hLM l) : OTwoQuot M) :=
@@ -65,7 +67,7 @@ theorem nonempty_mulEquiv_pCore_quotient_imageOTwoQuot {M L : Subgroup G} (hsub 
       exact hle ⟨l.2, hl⟩
   have hker : CFSG.pCore 2 ↥L = ψ.ker := by
     ext l
-    rw [C2Six.mem_pCore_two_iff, hPL, MonoidHom.mem_ker, hψ]
+    rw [H13.KGFFZ.mem_pCore_iff', hPL, MonoidHom.mem_ker, hψ]
     exact (mk_eq_one_iff_mem_pCoreOf (Subgroup.inclusion hLM l)).symm
   have hrange : ψ.range = imageOTwoQuot M L := by
     ext q
@@ -78,19 +80,14 @@ theorem nonempty_mulEquiv_pCore_quotient_imageOTwoQuot {M L : Subgroup G} (hsub 
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hker).trans
     ((QuotientGroup.quotientKerEquivRange ψ).trans (MulEquiv.subgroupCongr hrange))⟩
 
-theorem isSolvable_pCore_two (M : Subgroup G) : Group.IsSolvable (CFSG.Open.pCore 2 ↥M) := by
-  have hp : IsPGroup 2 (CFSG.Open.pCore 2 ↥M) := CFSG.LieType.BorelTits.pCore_isPGroup 2
-  have : Group.IsNilpotent (CFSG.Open.pCore 2 ↥M) := hp.isNilpotent
-  infer_instance
-
 theorem isComponent_imageOTwoQuot {M L : Subgroup G} (hL : L ∈ cComp M)
     (hLq : CFSG.IsQuasisimple (↥L ⧸ CFSG.pCore 2 ↥L)) : CFSG.IsComponent (imageOTwoQuot M L) := by
   have hK : imageOTwoQuot M L ∈ cComp (⊤ : Subgroup (OTwoQuot M)) :=
-    (cComp_quotient_bijOn (CFSG.Open.pCore 2 ↥M) (isSolvable_pCore_two M)).mapsTo
+    (cComp_quotient_bijOn (CFSG.Open.pCore 2 ↥M) (LocalAnalysis.UniquenessCase.UC22.uc22p20d_pCore_solvable M)).mapsTo
       (subgroupOf_mem_cComp hL)
   obtain ⟨e⟩ := nonempty_mulEquiv_pCore_quotient_imageOTwoQuot (subnormal_of_mem_cComp hL)
   exact ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e hLq,
-    A3.subnormal_top_iff.mp (subnormal_of_mem_cComp hK)⟩
+    IsSubnormal.top_iff.mp (subnormal_of_mem_cComp hK)⟩
 
 theorem imageOTwoQuot_eq_pCoreOf_normalizer {M R : Subgroup G} (hR : IsTwoRadicalIn M R) :
     imageOTwoQuot M R =
@@ -102,7 +99,7 @@ theorem imageOTwoQuot_eq_pCoreOf_normalizer {M R : Subgroup G} (hR : IsTwoRadica
   apply le_antisymm
   · refine le_pCoreOf_of_le_normalizer 2 (imageOTwoQuot_mono hRN) ?_
       ((A4.isPGroup_subgroupOf_of_le hRM hR.isPGroup).map _)
-    refine le_normalizer_of_forall_conj_mem ?_
+    refine le_normalizer_of_forall_conj ?_
     intro u hu v hv
     obtain ⟨n, hn, hnN, rfl⟩ := mem_imageOTwoQuot_iff.mp hu
     obtain ⟨r, hr, hrR, rfl⟩ := mem_imageOTwoQuot_iff.mp hv
@@ -119,7 +116,7 @@ theorem imageOTwoQuot_eq_pCoreOf_normalizer {M R : Subgroup G} (hR : IsTwoRadica
     have hnorm : M ⊓ Subgroup.normalizer (R : Set G) ≤ Subgroup.normalizer
         ((preimageOTwoQuot M (pCoreOf 2 (imageOTwoQuot M (M ⊓ Subgroup.normalizer (R : Set G)))) ⊓
           (M ⊓ Subgroup.normalizer (R : Set G)) : Subgroup G) : Set G) := by
-      refine le_normalizer_of_forall_conj_mem ?_
+      refine le_normalizer_of_forall_conj ?_
       intro n hn p hp
       obtain ⟨hp1, hpN⟩ := hp
       obtain ⟨hpM, hpq⟩ := mem_preimageOTwoQuot_iff.mp hp1
@@ -153,7 +150,7 @@ theorem pCoreOf_inf_normalizer_le {M R L : Subgroup G} (hR : IsTwoRadicalIn M R)
     refine le_pCoreOf_of_le_normalizer 2
       (le_inf (imageOTwoQuot_mono (hP₀le.trans inf_le_left)) (imageOTwoQuot_mono hP₀N)) ?_
       ((A4.isPGroup_subgroupOf_of_le hP₀M (pCoreOf_isPGroup 2 _)).map _)
-    refine le_normalizer_of_forall_conj_mem ?_
+    refine le_normalizer_of_forall_conj ?_
     intro u hu v hv
     obtain ⟨hu1, hu2⟩ := hu
     obtain ⟨l, hl, hlL, rfl⟩ := mem_imageOTwoQuot_iff.mp hu1
@@ -182,20 +179,6 @@ theorem pCoreOf_inf_normalizer_le {M R L : Subgroup G} (hR : IsTwoRadicalIn M R)
   have : (QuotientGroup.mk ⟨p, hpM⟩ : OTwoQuot M) ∈ imageOTwoQuot M R :=
     hRb (mem_imageOTwoQuot_iff.mpr ⟨p, hpM, hp, rfl⟩)
   exact mem_of_mk_mem_imageOTwoQuot hOR this
-
-theorem isSylowTwoOf_inf_of_isSubnormal {T H L : Subgroup G} (h : IsSubnormal L H) :
-    IsSylowTwoOf T H → IsSylowTwoOf (T ⊓ L) L := by
-  induction h with
-  | refl K =>
-    intro hT
-    rwa [inf_eq_left.mpr hT.1]
-  | @step L M K hLM hN _ ih =>
-    intro hT
-    have h1 := ih hT
-    have hnorm : M ≤ Subgroup.normalizer (L : Set G) :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer hLM).mp hN
-    have h2 := A4.isSylowTwoOf_inf_normal h1 hLM hnorm
-    rwa [inf_assoc, inf_eq_right.mpr hLM] at h2
 
 theorem isSylowTwoOf_imageOTwoQuot_iff {M A S : Subgroup G} (hAM : A ≤ M) (hSA : S ≤ A)
     (hS2 : IsPGroup 2 S) (hQ : A ⊓ pCoreOf 2 M ≤ S) :
@@ -277,7 +260,7 @@ theorem le_normalizer_of_imageOTwoQuot_le_normalizer {M R L : Subgroup G}
       rw [← this, ← hlv]
       rfl
   have hinj := map_injOn_cComp_top (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥M))
-    (by rw [QuotientGroup.ker_mk']; exact isSolvable_pCore_two M)
+    (by rw [QuotientGroup.ker_mk']; exact LocalAnalysis.UniquenessCase.UC22.uc22p20d_pCore_solvable M)
   have h2 : (L.map (MulAut.conj r).toMonoidHom).subgroupOf M = L.subgroupOf M :=
     hinj (subgroupOf_mem_cComp hL₁c) (subgroupOf_mem_cComp hL) himage
   have h3 : L.map (MulAut.conj r).toMonoidHom = L := by
@@ -299,8 +282,8 @@ theorem isSylowTwoOf_inf_of_not_le_normalizer {M R T L : Subgroup G} (hR : IsTwo
     rw [← hRb]
     exact fun h => hRL (le_normalizer_of_imageOTwoQuot_le_normalizer hRM hL h)
   have hTL : IsSylowTwoOf (T ⊓ L) L :=
-    isSylowTwoOf_inf_of_isSubnormal (subnormal_of_mem_cComp hL) hT
-  have hQT : pCoreOf 2 M ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hT
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hL) hT
+  have hQT : pCoreOf 2 M ≤ T := pCoreOf_le_of_isSylowTwoOf hT
   have hT' : IsSylowTwoOf (imageOTwoQuot M (T ⊓ L)) (imageOTwoQuot M L) :=
     (isSylowTwoOf_imageOTwoQuot_iff hLM inf_le_right hTL.2.1
       (fun x hx => ⟨hQT hx.2, hx.1⟩)).mp hTL

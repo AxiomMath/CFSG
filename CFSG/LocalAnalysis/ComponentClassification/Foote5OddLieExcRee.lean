@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcCore
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcTw
 public import CFSG.LocalAnalysis.ComponentClassification.LiteratureLocalSmallReeOuter
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -38,12 +42,12 @@ theorem pPrimeCore_smallReeInvCentralizer
     exact ⟨e x, e y, fun hc => hxy (e.injective (by rw [map_mul, map_mul, hc]))⟩
   have hZL : ∀ z ∈ ψ.range, (∀ y ∈ ψ.range, z * y = y * z) → z = 1 := by
     intro z hz hzc
-    have hcen := center_eq_bot_of_simple' hLnc
+    have hcen := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hLnc
     have hzZ : (⟨z, hz⟩ : ψ.range) ∈ center ψ.range :=
       mem_center_iff.2 fun y => Subtype.ext (hzc y y.2).symm
     rw [hcen, mem_bot] at hzZ
     exact congrArg Subtype.val hzZ
-  have hOL : pPrimeCore 2 ψ.range = ⊥ := pPrimeCore_eq_bot_of_isSimpleGroup hLnc
+  have hOL : pPrimeCore 2 ψ.range = ⊥ := GH74.pPrimeCore_two_eq_bot_of_nonabelian_simple hLnc
   have hd' : Walter.JT.IsInternalDirectProduct ψ.range (zpowers h) C :=
     ⟨by rw [sup_comm]; exact hd.1, hd.2.1.symm, Subgroup.le_centralizer_iff.1 hd.2.2⟩
   have hh2 : h ^ 2 = 1 := by
@@ -98,7 +102,7 @@ theorem pPrimeCore_smallReeInvCentralizer
   have hnh := hd'.mem_right_of_centralizes hZL n.2 hcomm
   have hno : Odd (orderOf (n : ModGL ReeTag.G2.tag K)) := by
     rw [Subgroup.orderOf_coe]
-    exact odd_orderOf_of_mem hNodd' hn
+    exact ABGTheoremB.odd_orderOf_of_mem hNodd' hn
   exact Subtype.ext (Exc.eq_one_of_odd_of_mem_zpowers hh2 hnh hno)
 
 theorem smallReeInnerCoreInput :

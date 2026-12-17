@@ -90,7 +90,7 @@ theorem Hyp1921.normalizer_inf_le (h : Hyp1921 G A M N L)
     (h9 : Nat.card (A ⊓ L : Subgroup G) = 9) :
     Subgroup.normalizer ((A ⊓ L : Subgroup G) : Set G) ≤ M := by
   have hBe : CFSG.Open.IsElemAbelian 3 (A ⊓ L : Subgroup G) :=
-    isElemAbelian_of_le h.isE27.1 inf_le_left
+    Sec5.isElemAbelian_of_le h.isE27.1 inf_le_left
   exact fun x hx => h.mem_scriptM.2
     (normalizer_le_gamma inf_le_left (two_le_pRank_of_elemAbelian hBe h9.ge) hx)
 

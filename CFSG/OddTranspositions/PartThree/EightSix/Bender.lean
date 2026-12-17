@@ -13,12 +13,13 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
 public import Certificates.Certificate43
-import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -66,7 +67,7 @@ theorem exists_sylow_of_orderOf_mul_eq_four {G : Type*} [Group G] {t s w : G}
     rw [h, ← pow_two, ← pow_mul, show 2 * 2 = 4 by norm_num, h4]
   have hcomm : Commute t s :=
     (commute_iff_eq t s).2
-      (CFSG.GH74.Uniqueness.Bender.comm_of_mul_self_eq_one ht hs2 hts2)
+      (comm_of_sq_eq_one ht hs2 hts2)
   have hne : t ≠ s := by
     intro h
     have h1 : (t * w) ^ 2 = 1 := by rw [pow_two, hsq, ← h, ht]
@@ -77,9 +78,9 @@ theorem exists_sylow_of_orderOf_mul_eq_four {G : Type*} [Group G] {t s w : G}
     rw [hcomm.symm.eq]
     group
   have hpt : IsPGroup 2 (Subgroup.zpowers t) :=
-    CFSG.GH74.Uniqueness.Bender.isPGroup_two_zpowers_of_mul_self_eq_one ht
+    isPGroup_two_zpowers_of_mul_self ht
   have hps : IsPGroup 2 (Subgroup.zpowers s) :=
-    CFSG.GH74.Uniqueness.Bender.isPGroup_two_zpowers_of_mul_self_eq_one hs2
+    isPGroup_two_zpowers_of_mul_self hs2
   have hnorm : Subgroup.zpowers s ≤
       Subgroup.normalizer ((Subgroup.zpowers t : Subgroup G) : Set G) := by
     rw [Subgroup.zpowers_le, Subgroup.mem_normalizer_iff_map_conj_eq, MonoidHom.map_zpowers]

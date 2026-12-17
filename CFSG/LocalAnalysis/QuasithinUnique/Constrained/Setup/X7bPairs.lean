@@ -12,7 +12,7 @@ section RankOne
 
 theorem rank_one_vecMulVec {F : Type} [Field F] (N : Matrix (Fin 4) (Fin 4) F) (hN : N.rank = 1) :
     ∃ u ℓ : Fin 4 → F, u ≠ 0 ∧ N = vecMulVec u ℓ := by
-  rw [Matrix.rank_eq_finrank_span_cols] at hN
+  rw [← Matrix.finrank_span_range_col] at hN
   obtain ⟨j₀, hj₀⟩ : ∃ j, N.col j ≠ 0 := by
     by_contra h
     push Not at h
@@ -86,40 +86,6 @@ section Conj
 open scoped Pointwise
 
 variable {F : Type} [Field F] [CharP F 2] [Fintype F]
-
-omit [Fintype F] in
-theorem antiSp_exists_mulVec_eq {u v : Fin 4 → F} (hu : u ≠ 0) (hv : v ≠ 0) :
-    ∃ g : antiSp F, (glMat (g : GL (Fin 4) F)).mulVec u = v := by
-  obtain ⟨g, hg, hgu⟩ := (CFSG.ClassicalGroups.Alternating.alternating_transvection_vector_transitivity
-    (minorForm_isAlt (K := F)) minorForm_nondegenerate).2 u v hu hv
-  have hmem : (GeneralLinearGroup.toLin (n := Fin 4) (R := F)).symm g ∈ antiSp F := by
-    rw [antiSp_eq_closure]
-    have := Subgroup.mem_map_of_mem
-      (GeneralLinearGroup.toLin (n := Fin 4) (R := F)).symm.toMonoidHom hg
-    rw [MonoidHom.map_closure] at this
-    have hset : {g' : GL (Fin 4) F | ∃ (v : Fin 4 → F) (t : F), g' =
-        GeneralLinearGroup.toLin.symm (CFSG.ClassicalGroups.Alternating.symplecticTransvection
-          (minorForm F) minorForm_isAlt v t)} =
-        ⇑(GeneralLinearGroup.toLin (n := Fin 4) (R := F)).symm.toMonoidHom ''
-          {g | ∃ (a : Fin 4 → F) (c : F), g =
-            CFSG.ClassicalGroups.Alternating.symplecticTransvection (minorForm F)
-              minorForm_isAlt a c} := by
-      ext y
-      constructor
-      · rintro ⟨a, c, rfl⟩
-        exact ⟨_, ⟨a, c, rfl⟩, rfl⟩
-      · rintro ⟨_, ⟨a, c, rfl⟩, rfl⟩
-        exact ⟨a, c, rfl⟩
-    rw [hset]
-    exact this
-  refine ⟨⟨_, hmem⟩, ?_⟩
-  have h1 : (GeneralLinearGroup.toLin (n := Fin 4) (R := F))
-      ((GeneralLinearGroup.toLin (n := Fin 4) (R := F)).symm g) = g := MulEquiv.apply_symm_apply _ _
-  have h2 := congrArg (fun x : LinearMap.GeneralLinearGroup F (Fin 4 → F) =>
-    (x : (Fin 4 → F) →ₗ[F] (Fin 4 → F)) u) h1
-  simp only [GeneralLinearGroup.coe_toLin, mulVecLin_apply] at h2
-  rw [← hgu]
-  exact h2
 
 omit [CharP F 2] [Fintype F] in
 theorem glMat_conj_vecMulVec (g : antiSp F) (e : Fin 4 → F) :
@@ -309,7 +275,7 @@ omit [Fintype F] in
 theorem witZ_mul_self : witZ F * witZ F = 1 := by
   have h := uElt_mul_self (K := F) 0 1 1 0
   rw [witZ]
-  simpa [uElt_zero_eq_one] using h
+  simpa [LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.uElt_zero_eq_one] using h
 
 theorem elementary_le_conj_antiUnipotent (E : Subgroup (antiSp F)) (hE : ∀ x ∈ E, x * x = 1) :
     ∃ g : antiSp F, ∀ x ∈ E, g⁻¹ * x * g ∈ antiUnipotent F := by

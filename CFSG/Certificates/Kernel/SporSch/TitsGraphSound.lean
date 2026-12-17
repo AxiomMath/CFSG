@@ -3,6 +3,13 @@ module
 public import Certificates.Data.Kernel.SporSch.TitsGraph
 public import CFSG.Certificates.Kernel.SporSch.TitsPrimSound
 public import CFSG.Sporadic.Schreier.TitsGraphCheckInputs
+import CFSG.Init.Core
+import CFSG.Init.Data.List.Control
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Data.Range.Lemmas
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -41,15 +48,6 @@ theorem titsNbrLine_eq : titsNbrLine = titsNbrData.map lineRow := rfl
 
 theorem refineStep_eq : refineStep = refineStepG 1755 1756 titsNbr := rfl
 
-private theorem strictB_eqG (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem blt_iffG {a b : Nat} : Nat.blt a b = true ↔ a < b := by
-  simp [Nat.blt_eq]
-
-private theorem beq_iffG {a b : Nat} : Nat.beq a b = true ↔ a = b := by
-  simp
-
 private theorem mem_dedupSorted : ∀ (l : List ℕ) (a : ℕ), a ∈ dedupSorted l ↔ a ∈ l
   | a :: b :: l, x => by
     rw [dedupSorted]
@@ -78,15 +76,10 @@ private theorem dedupSorted_lt : ∀ (l : List ℕ), l.Pairwise (· ≤ ·) →
   | [], _ => List.Pairwise.nil
   | [_], _ => List.pairwise_singleton _ _
 
-private theorem sorted_le (l : List ℕ) : (l.mergeSort fun a b => decide (a ≤ b)).Pairwise (· ≤ ·) :=
-  (List.pairwise_mergeSort (le := fun a b => decide (a ≤ b))
-    (fun a b c hab hbc => by simp at *; omega) (fun a b => by simp; omega) l).imp
-    (fun h => by simpa using h)
-
 private theorem numCells_eq (v : Array ℕ) : numCells v = v.toList.toFinset.card := by
   unfold numCells sortedValues
   rw [List.size_toArray]
-  have hn := (dedupSorted_lt _ (sorted_le v.toList)).imp (fun h => Nat.ne_of_lt h)
+  have hn := (dedupSorted_lt _ (sorted_mergeSort_le v.toList)).imp (fun h => Nat.ne_of_lt h)
   rw [← List.toFinset_card_of_nodup hn]
   congr 1
   ext a
@@ -101,15 +94,15 @@ private theorem numK_values {n w C k REP : Nat} (h : numK n w C k REP = true) :
   constructor
   · rintro ⟨x, hx, rfl⟩
     have hx' : x < n := by simpa [unpack] using hx
-    have := blt_iffG.1 (allN_spec h1 x hx')
+    have := blt_eq_true.1 (allN_spec h1 x hx')
     rw [pgW_eq] at this
     simpa [unpack] using this
   · intro hc
     have := allN_spec h2 c hc
-    rw [strictB_eqG] at this
+    rw [Raw.strictB_eq] at this
     obtain ⟨a, b⟩ := (bAnd_iff _ _).1 this
-    have a := blt_iffG.1 a
-    have b := beq_iffG.1 b
+    have a := blt_eq_true.1 a
+    have b := beq_eq_true.1 b
     rw [pgW_eq] at b
     exact ⟨_, by simpa [unpack] using a, by simpa [unpack] using b⟩
 
@@ -129,26 +122,7 @@ theorem distK_sound {n w C REP : Nat} (h : numK n w C n REP = true) :
     exact Multiset.coe_nodup.1 (Multiset.toFinset_card_eq_card_iff_nodup.1 e)
   have hn : ((unpack n w C).toList.mergeSort fun a b => decide (a ≤ b)).Nodup :=
     (List.mergeSort_perm _ _).nodup_iff.2 hnd
-  exact ((sorted_le _).and hn).imp fun ⟨h1, h2⟩ => Nat.lt_of_le_of_ne h1 h2
-
-private theorem forIn_invB {β : Type} (R : Nat → β → Prop) (E : Nat)
-    (f : Nat → β → Id (ForInStep β))
-    (hf : ∀ j b, j < E → R j b → ∃ b', f j b = pure (.yield b') ∧ R (j + 1) b') :
-    ∀ k a (init : β), a + k ≤ E → R a init → R (a + k) (forIn (List.range' a k) init f)
-  | 0, _, _, _, h => h
-  | k + 1, a, init, hE, h => by
-    obtain ⟨b', hb, hR⟩ := hf a init (by omega) h
-    rw [List.range'_succ, List.forIn_cons, hb]
-    have e : a + (k + 1) = a + 1 + k := by omega
-    rw [e]
-    exact forIn_invB R E f hf k (a + 1) b' (by omega) hR
-
-private theorem forIn_rngB {β : Type} (k : Nat) (init : β) (f : Nat → β → Id (ForInStep β)) :
-    forIn (m := Id) [0:k] init f = forIn (List.range' 0 k) init f := by
-  rw [Std.Legacy.Range.forIn_eq_forIn_range']
-  have hl : List.range' [0:k].start [0:k].size [0:k].step = List.range' 0 k := by
-    simp [Std.Legacy.Range.size]
-  rw [hl]
+  exact ((sorted_mergeSort_le _).and hn).imp fun ⟨h1, h2⟩ => Nat.lt_of_le_of_ne h1 h2
 
 private theorem bsearch_get {pts : Array Nat} (hs : ∀ i j, i < j → j < pts.size → pts[i]! < pts[j]!)
     (hsz : pts.size < 2 ^ 64) {c : Nat} (hc : c < pts.size) : bsearch pts pts[c]! = c := by
@@ -189,10 +163,10 @@ private theorem bsearch_get {pts : Array Nat} (hs : ∀ i j, i < j → j < pts.s
       exact ⟨_, rfl, h1, h2, h3, h4, by omega⟩
   unfold bsearch
   simp only [Id.run]
-  have hR := forIn_invB R 64 _ step 64 0 (0, pts.size) (by omega)
+  have hR := forIn_invS R 64 _ step 64 0 (0, pts.size) (by omega)
     ⟨Nat.zero_le _, Nat.le_refl _, fun i hi => absurd hi (Nat.not_lt_zero i),
       fun i hi hi' => absurd hi' (by omega), by simp⟩
-  rw [← forIn_rngB] at hR
+  rw [← forIn_rngS] at hR
   generalize forIn (m := Id) [0:64] (0, pts.size) _ = s at hR ⊢
   obtain ⟨h1, h2, h3, h4, h5⟩ := hR
   have h0 : pts.size / 2 ^ (0 + 64) = 0 := Nat.div_eq_of_lt (by simpa using hsz)
@@ -208,14 +182,6 @@ private theorem bsearch_get {pts : Array Nat} (hs : ∀ i j, i < j → j < pts.s
   change (if (decide (s.1 < pts.size) && pts[s.1]! == pts[c]!) = true then s.1 else pts.size) = c
   rw [hlo]
   simp [hc]
-
-private theorem bIf_imp {c t e : Bool} (h : Bool.rec (motive := fun _ => Bool) e t c = true) :
-    c = true → t = true := by
-  cases c
-  · intro h'
-    exact absurd h' Bool.false_ne_true
-  · intro _
-    exact h
 
 private theorem testBit_orRec (g : Nat → Nat) : ∀ m i,
     (Nat.rec (motive := fun _ => Nat) 0 (fun j acc => Nat.lor acc (Nat.shiftLeft 1 (g j))) m).testBit
@@ -242,59 +208,11 @@ private theorem foldl_range_rec (init B : Nat) (g : Nat → Nat) : ∀ m,
     rw [List.range_succ, List.map_append, List.foldl_append, foldl_range_rec init B g m]
     rfl
 
-private theorem smono_of_adj {d : Nat} {g : Nat → Nat} (h : ∀ j, j + 1 < d → g j < g (j + 1)) :
-    ∀ i j, i < j → j < d → g i < g j := by
-  intro i j hij hj
-  induction j with
-  | zero => omega
-  | succ j ih =>
-    rcases Nat.lt_succ_iff_lt_or_eq.1 hij with hij | rfl
-    · exact Nat.lt_trans (ih hij (by omega)) (h j hj)
-    · exact h i hj
-
 private theorem pairwise_lt_of_adj {d : Nat} {g : Nat → Nat}
     (h : ∀ j, j + 1 < d → g j < g (j + 1)) : ((List.range d).map g).Pairwise (· < ·) := by
   rw [List.pairwise_map]
   exact List.pairwise_lt_range.imp_of_mem fun {i j} _ hj hij =>
-    smono_of_adj h i j hij (List.mem_range.1 hj)
-
-private theorem pairwise_le_of_adj {d : Nat} {g : Nat → Nat} (h : ∀ j, j + 1 < d → g j ≤ g (j + 1)) :
-    ((List.range d).map g).Pairwise (· ≤ ·) := by
-  have hm : ∀ i j, i ≤ j → j < d → g i ≤ g j := by
-    intro i j hij hj
-    induction j with
-    | zero =>
-      have : i = 0 := by omega
-      rw [this]
-    | succ j ih =>
-      rcases Nat.lt_succ_iff_lt_or_eq.1 (Nat.lt_succ_of_le hij) with hij' | rfl
-      · exact Nat.le_trans (ih (by omega) (by omega)) (h j hj)
-      · exact Nat.le_refl _
-  rw [List.pairwise_map]
-  exact List.pairwise_lt_range.imp_of_mem fun {i j} _ hj hij =>
-    hm i j (Nat.le_of_lt hij) (List.mem_range.1 hj)
-
-private theorem range_map_perm {d : Nat} {π : Nat → Nat} (hlt : ∀ j < d, π j < d)
-    (hon : ∀ i < d, ∃ j < d, π j = i) : List.Perm ((List.range d).map π) (List.range d) := by
-  have himg : (Finset.range d).image π = Finset.range d := by
-    ext i
-    simp only [Finset.mem_image, Finset.mem_range]
-    constructor
-    · rintro ⟨j, hj, rfl⟩
-      exact hlt j hj
-    · intro hi
-      exact hon i hi
-  have hinj : Set.InjOn π (Finset.range d) :=
-    Finset.injOn_of_card_image_eq (by rw [himg])
-  have hnd : ((List.range d).map π).Nodup :=
-    List.Nodup.map_on (fun a ha b hb e => hinj (by simpa using ha) (by simpa using hb) e)
-      List.nodup_range
-  refine (List.perm_ext_iff_of_nodup hnd List.nodup_range).2 fun i => ?_
-  simp only [List.mem_map, List.mem_range]
-  constructor
-  · rintro ⟨j, hj, rfl⟩
-    exact hlt j hj
-  · exact hon i
+    strict_of_succ h i j hij (List.mem_range.1 hj)
 
 theorem refK_sound {n d B w NB C C' SC PI REP k : Nat} {nbr : Array (Array ℕ)}
     (hn : nbr = Array.ofFn (n := n) (fun u => Array.ofFn (n := d) fun i => pgW w NB (d * u + i)))
@@ -303,7 +221,7 @@ theorem refK_sound {n d B w NB C C' SC PI REP k : Nat} {nbr : Array (Array ℕ)}
   unfold refK at h
   simp only [bAnd_iff] at h
   obtain ⟨hn32, -, hkn, hP, hR⟩ := h
-  have hn32 : n < 4294967296 := blt_iffG.1 hn32
+  have hn32 : n < 4294967296 := blt_eq_true.1 hn32
   have hkn : k ≤ n := Nat.le_of_ble_eq_true hkn
   have hPt : ∀ x < n, pgW w C' x < k ∧
       codeK B d w SC C x = codeK B d w SC C (pgW w REP (pgW w C' x)) ∧
@@ -314,25 +232,25 @@ theorem refK_sound {n d B w NB C C' SC PI REP k : Nat} {nbr : Array (Array ℕ)}
     intro x hx
     have := allN_spec hP x hx
     unfold refPtK at this
-    simp only [strictB_eqG, bAnd_iff] at this
+    simp only [Raw.strictB_eq, bAnd_iff] at this
     obtain ⟨h1, h2, h3, h4⟩ := this
-    refine ⟨blt_iffG.1 h1, beq_iffG.1 h2, beq_iffG.1 h3, fun j hj => ?_⟩
+    refine ⟨blt_eq_true.1 h1, beq_eq_true.1 h2, beq_eq_true.1 h3, fun j hj => ?_⟩
     have := allN_spec h4 j hj
     unfold refNbK at this
-    simp only [strictB_eqG, bAnd_iff] at this
+    simp only [Raw.strictB_eq, bAnd_iff] at this
     obtain ⟨a, b, c, e⟩ := this
-    refine ⟨blt_iffG.1 a, blt_iffG.1 b, beq_iffG.1 c, fun hj1 => ?_⟩
-    exact Nat.le_of_ble_eq_true (bIf_imp e (blt_iffG.2 hj1))
+    refine ⟨blt_eq_true.1 a, blt_eq_true.1 b, beq_eq_true.1 c, fun hj1 => ?_⟩
+    exact Nat.le_of_ble_eq_true (bIf_of e (blt_eq_true.2 hj1))
   have hRp : ∀ c < k, pgW w REP c < n ∧ pgW w C' (pgW w REP c) = c ∧
       (c + 1 < k → codeK B d w SC C (pgW w REP c) < codeK B d w SC C (pgW w REP (c + 1))) := by
     intro c hc
     have := allN_spec hR c hc
     unfold refRepK at this
-    simp only [strictB_eqG, bAnd_iff] at this
+    simp only [Raw.strictB_eq, bAnd_iff] at this
     obtain ⟨a, b, e⟩ := this
-    exact ⟨blt_iffG.1 a, beq_iffG.1 b, fun hc1 => blt_iffG.1 (bIf_imp e (blt_iffG.2 hc1))⟩
+    exact ⟨blt_eq_true.1 a, beq_eq_true.1 b, fun hc1 => blt_eq_true.1 (bIf_of e (blt_eq_true.2 hc1))⟩
   have hcol : ∀ y < n, (unpack n w C)[y]! = pgW w C y := fun y hy => by
-    rw [unpackW_get hy, pgW_eq]
+    rw [CFSG.KS.SporSch.unpack_getT hy, pgW_eq]
   have hsig : ∀ x < n, sigCodeG B nbr (unpack n w C) x = codeK B d w SC C x := by
     intro x hx
     obtain ⟨-, -, hpb, hj⟩ := hPt x hx
@@ -374,7 +292,7 @@ theorem refK_sound {n d B w NB C C' SC PI REP k : Nat} {nbr : Array (Array ℕ)}
       unfold nbrColorsG
       rw [hrow]
       exact List.Perm.eq_of_pairwise (fun a b _ _ h1 h2 => Nat.le_antisymm h1 h2)
-        (sorted_le _) hsorted ((List.mergeSort_perm _ _).trans hperm.symm)
+        (sorted_mergeSort_le _) hsorted ((List.mergeSort_perm _ _).trans hperm.symm)
     unfold sigCodeG
     rw [hms, hcol x hx]
     exact foldl_range_rec _ B _ d
@@ -386,7 +304,7 @@ theorem refK_sound {n d B w NB C C' SC PI REP k : Nat} {nbr : Array (Array ℕ)}
   have hsv : (sortedValues v).toList = T := by
     unfold sortedValues
     rw [List.toList_toArray]
-    have h1 := dedupSorted_lt _ (sorted_le v.toList)
+    have h1 := dedupSorted_lt _ (sorted_mergeSort_le v.toList)
     refine List.Perm.eq_of_pairwise (fun a b _ _ h1 h2 => absurd (Nat.lt_trans h1 h2)
       (Nat.lt_irrefl a)) h1 hT ?_
     refine (List.perm_ext_iff_of_nodup (h1.imp Nat.ne_of_lt) (hT.imp Nat.ne_of_lt)).2 fun a => ?_
@@ -474,15 +392,15 @@ theorem nbrK_sound {n m d wB wL NB NL PW : Nat} {LP : Nat → Nat} {L : Array �
   unfold nbrK at h
   simp only [bAnd_iff] at h
   obtain ⟨-, hnd, hR, hLn⟩ := h
-  have hnd : n * d = 6 * m := beq_iffG.1 hnd
+  have hnd : n * d = 6 * m := beq_eq_true.1 hnd
   have hRow : ∀ u < n, ∀ i < d, pgW wB NB (d * u + i) < n ∧ pgW wL NL (d * u + i) < m ∧
       (i + 1 < d → pgW wB NB (d * u + i) < pgW wB NB (d * u + i + 1)) := by
     intro u hu i hi
     have := allN_spec (allN_spec hR u hu) i hi
     unfold nbrRowK at this
-    simp only [strictB_eqG, bAnd_iff] at this
+    simp only [Raw.strictB_eq, bAnd_iff] at this
     obtain ⟨a, b, c⟩ := this
-    exact ⟨blt_iffG.1 a, blt_iffG.1 b, fun hi1 => blt_iffG.1 (bIf_imp c (blt_iffG.2 hi1))⟩
+    exact ⟨blt_eq_true.1 a, blt_eq_true.1 b, fun hi1 => blt_eq_true.1 (bIf_of c (blt_eq_true.2 hi1))⟩
   let a := fun t => LP (3 * (t / 6) + pairFst (t % 6))
   let b := fun t => LP (3 * (t / 6) + pairSnd (t % 6))
   have hLine : ∀ t < 6 * m, a t < n ∧ (∀ i < 3, ∀ i' < 3,
@@ -493,37 +411,37 @@ theorem nbrK_sound {n m d wB wL NB NL PW : Nat} {LP : Nat → Nat} {L : Array �
     have hv : t / 6 < m := by omega
     have := allN_spec hLn (t / 6) hv
     unfold nbrLineK at this
-    simp only [strictB_eqG, bAnd_iff] at this
+    simp only [Raw.strictB_eq, bAnd_iff] at this
     obtain ⟨a0, a1, a2, d01, d02, d12, hp⟩ := this
     have hkk := allN_spec hp (t % 6) (Nat.mod_lt _ (by omega))
     unfold nbrPairK at hkk
-    simp only [strictB_eqG, bAnd_iff] at hkk
+    simp only [Raw.strictB_eq, bAnd_iff] at hkk
     obtain ⟨p1, p2, p3⟩ := hkk
     have e6 : Nat.add (Nat.mul 6 (t / 6)) (t % 6) = t := Nat.div_add_mod t 6
     rw [e6] at p1 p2 p3
     have n01 : LP (3 * (t / 6)) ≠ LP (3 * (t / 6) + 1) := fun e => by
       have : Nat.beq (LP (Nat.mul 3 (t / 6))) (LP (Nat.succ (Nat.mul 3 (t / 6)))) = true :=
-        beq_iffG.2 e
+        beq_eq_true.2 e
       rw [this] at d01
       exact Bool.false_ne_true d01
     have n02 : LP (3 * (t / 6)) ≠ LP (3 * (t / 6) + 2) := fun e => by
       have : Nat.beq (LP (Nat.mul 3 (t / 6))) (LP (Nat.add (Nat.mul 3 (t / 6)) 2)) = true :=
-        beq_iffG.2 e
+        beq_eq_true.2 e
       rw [this] at d02
       exact Bool.false_ne_true d02
     have n12 : LP (3 * (t / 6) + 1) ≠ LP (3 * (t / 6) + 2) := fun e => by
       have : Nat.beq (LP (Nat.succ (Nat.mul 3 (t / 6)))) (LP (Nat.add (Nat.mul 3 (t / 6)) 2)) =
-        true := beq_iffG.2 e
+        true := beq_eq_true.2 e
       rw [this] at d12
       exact Bool.false_ne_true d12
     have hpt : ∀ i < 3, LP (3 * (t / 6) + i) < n := by
       intro i hi
       interval_cases i
-      · exact blt_iffG.1 a0
-      · exact blt_iffG.1 a1
-      · exact blt_iffG.1 a2
+      · exact blt_eq_true.1 a0
+      · exact blt_eq_true.1 a1
+      · exact blt_eq_true.1 a2
     refine ⟨hpt _ (pair_facts _ (Nat.mod_lt _ (by omega))).1, fun i hi i' hi' e => ?_,
-      blt_iffG.1 p1, beq_iffG.1 p2, beq_iffG.1 p3⟩
+      blt_eq_true.1 p1, beq_eq_true.1 p2, beq_eq_true.1 p3⟩
     interval_cases i <;> interval_cases i' <;> simp_all
   have hb_ne : ∀ t < 6 * m, a t ≠ b t := by
     intro t ht e
@@ -666,7 +584,7 @@ theorem nbrK_sound {n m d wB wL NB NL PW : Nat} {LP : Nat → Nat} {L : Array �
       unfold nbrRow
       have : (((nbrDataG n m L)[u]).map Prod.fst).mergeSort (fun a b => decide (a ≤ b)) =
           (T u).map Prod.fst :=
-        List.Perm.eq_of_pairwise (fun a b _ _ h1 h2 => Nat.le_antisymm h1 h2) (sorted_le _)
+        List.Perm.eq_of_pairwise (fun a b _ _ h1 h2 => Nat.le_antisymm h1 h2) (sorted_mergeSort_le _)
           ((hTlt u h1).imp Nat.le_of_lt) ((List.mergeSort_perm _ _).trans (hp.map _))
       rw [this]
       apply Array.ext
@@ -713,7 +631,7 @@ theorem nbrK_sound {n m d wB wL NB NL PW : Nat} {LP : Nat → Nat} {L : Array �
 
 theorem cellSize_eq {w C x : Nat} (hx : x < 1755) :
     cellSize (unpack 1755 w C) x = cntK 1755 w C (pgW w C x) := by
-  rw [← cntK_sound, cellSize, labelCount, ← List.countP_eq_length_filter, unpackW_get hx, pgW_eq]
+  rw [← cntK_sound, cellSize, labelCount, ← List.countP_eq_length_filter, CFSG.KS.SporSch.unpack_getT hx, pgW_eq]
 
 end CFSG.KS.SporSch
 

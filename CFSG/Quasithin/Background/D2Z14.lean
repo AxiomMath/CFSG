@@ -39,7 +39,7 @@ theorem D214Hyp_of_D217Hyp (h : D217Hyp X r) {A : Subgroup (MulAut V)} (hA : A �
       refine h.fstar ⟨haX, Subgroup.mem_centralizer_iff.mpr fun f hf => ?_⟩
       exact (hcomm f (fittingOf_le_oddFitting h.o2 hf)).symm
     exact eq_one_of_mem_fittingOf_of_sq h haF ha2
-  · exact top_le_iff.mp (h.comm_fitting ▸ commV_mono (fittingOf_le_oddFitting h.o2))
+  · exact top_le_iff.mp (h.comm_fitting ▸ H13.Mat.commV_mono_mat (fittingOf_le_oddFitting h.o2))
 
 theorem not_isCyclic_of_one_lt_rk {A : Subgroup (MulAut V)} (hA : IsElemAbelian2 A)
     (hrk : 1 < rk A) : ¬ IsCyclic ↥A := by

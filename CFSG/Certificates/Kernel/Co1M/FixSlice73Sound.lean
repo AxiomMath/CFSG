@@ -60,7 +60,7 @@ theorem offK_succ (F : List Nat) (m j : Nat) :
     offK F (m + 1) j = if j.testBit m then offK F m j ^^^ F.getD m 0 else offK F m j := by
   change Bool.rec (motive := fun _ => Nat) (offK F m j) (Nat.xor (offK F m j) (getL 0 F m))
     (bit j m) = _
-  rw [bit_eq']
+  rw [F2W.bit_eq]
   cases j.testBit m
   · rfl
   · change Nat.xor (offK F m j) (getL 0 F m) = _
@@ -242,7 +242,7 @@ theorem cnt7K_eq (t4 : Nat → Bool) (T0 T1 T2 : Nat) : ∀ (F : List Nat) (acc 
     change CFSG.KC.Loop.strictN (cnt7K t4 T0 T1 T2 F acc) (fun a => CFSG.KC.Loop.strictN
       (cnt7K t4 T0 T1 T2 F (Nat.xor acc f)) fun b => Nat.add a b) = _
     have hx : Nat.xor acc f = acc ^^^ f := rfl
-    simp only [CFSG.KC.Co1Fix.strictN_eq', cnt7K_eq t4 T0 T1 T2 F, spanK, List.filter_append,
+    simp only [CFSG.KC.F2W.strictN_eq, cnt7K_eq t4 T0 T1 T2 F, spanK, List.filter_append,
       List.length_append, fields7, Nat.add_eq, hx]
     ring
 

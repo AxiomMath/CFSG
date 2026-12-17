@@ -7,7 +7,7 @@ public section
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.GH74.GLS.Stage12 CFSG.GH74.GLS.Stage2.Local
   CFSG.GH74.GLS.Stage2.Final.Thm6 CFSG.GH74.GLS.Stage2.Final.Thm6.L20 CFSG.GH74.GLS.Bg
   CFSG.GH74.GLS.Stage1.Thm3.Sec4 CFSG.GH74.GLS.Stage2.Local.P34
-open CFSG.GH74.GLS.Stage2.Final.Thm6.SL2Bound (bar_mem_barOf_iff bar_mem_conjugate_iff)
+open CFSG.GH74.GLS.Stage2.Final.Thm6.SL2Bound (bar_mem_barOf_iff)
 open CFSG.GH74.GLS.Stage2.Final.Thm6.L2012 (F20_conj_mem F20_le_OddCore)
 
 namespace CFSG.GH74.GLS.Stage2.Final.Thm6.L2011
@@ -23,16 +23,6 @@ namespace CFSG.GH74.GLS.Stage2.Final.Thm6.L2011
 section Basic
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem perfect_of_pCompIn {H K : Subgroup G} (hKH : K ≤ H) (h : IsPComponent 2 (K.subgroupOf H)) :
-    ⁅K, K⁆ = K := by
-  have hp : Group.IsPerfect (K.subgroupOf H) :=
-    CFSG.ComponentClassification.CatalogueBAlternating.pComponent_perfect h
-  have hp' : Group.IsPerfect K := by
-    have e := Subgroup.subgroupOfEquivOfLe hKH
-    exact Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
-  exact Subgroup.isPerfect_iff.mp hp'
 
 end Basic
 
@@ -57,7 +47,7 @@ theorem centS20_of (h20b : Coprime20b) (hcore : CentCoreProp) : CentS20 := by
     refine inf_pPrimeCoreOf_le hJle hJH ⟨?_, ?_⟩
     · exact J.mul_mem (hJH f hfH j hj) (J.inv_mem hj)
     · have h1 : j * f⁻¹ * j⁻¹ ∈ pPrimeCoreOf 2 H :=
-        pPrimeCoreOf_conj_mem hjH ((pPrimeCoreOf 2 H).inv_mem hf.2)
+        Bender.Thm2.L915.pPrimeCoreOf_conj hjH ((pPrimeCoreOf 2 H).inv_mem hf.2)
       have e : f * j * f⁻¹ * j⁻¹ = f * (j * f⁻¹ * j⁻¹) := by group
       rw [e]
       exact (pPrimeCoreOf 2 H).mul_mem hf.2 h1
@@ -67,7 +57,7 @@ theorem centS20_of (h20b : Coprime20b) (hcore : CentCoreProp) : CentS20 := by
     exact h20b G z k S hC g hg hJ r hr h3 h2
   have hSF : ∀ s ∈ S, ∀ f ∈ F₁, s * f * s⁻¹ ∈ F₁ := by
     intro s hs f hf
-    exact ⟨F20_conj_mem z (hctx.S_le_Cen hs) hf.1, pPrimeCoreOf_conj_mem (hJle (hSJ hs)) hf.2⟩
+    exact ⟨F20_conj_mem z (hctx.S_le_Cen hs) hf.1, Bender.Thm2.L915.pPrimeCoreOf_conj (hJle (hSJ hs)) hf.2⟩
   exact hcore G H J F₁ hJH hJle hperf hF₁H hF₁N hcop S hSJ hSF
 
 end CentS

@@ -131,3 +131,84 @@ theorem matrixScalars_invariant (g : coordinateSemilinearGroup d K) :
     exact g.right.apply_symm_apply (c : K)
 
 end CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
+
+end
+
+namespace CFSG.ComponentClassification.UnbalancedCatalog
+open Matrix
+open QuadraticMap
+open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
+variable {K : Type} [Field K] {d : ℕ} {Q : QuadraticForm K (Fin d → K)}
+
+public theorem map_mulVec_of_mem {g : GL (Fin d) K} (hg : g ∈ matrixIsometries Q) (x : Fin d → K) :
+    Q ((g : Matrix (Fin d) (Fin d) K) *ᵥ x) = Q x :=
+  (mem_matrixIsometries_iff Q g).mp hg x
+
+end CFSG.ComponentClassification.UnbalancedCatalog
+
+namespace CFSG.RankThree.PartOne.AUTSL
+open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
+open Matrix
+variable {K : Type} [Field K] {d : ℕ}
+
+public theorem matrixLinearIso_apply (A : GL (Fin d) K) (v : Fin d → K) :
+    matrixLinearIso A v = A.val *ᵥ v := rfl
+
+end CFSG.RankThree.PartOne.AUTSL
+
+namespace CFSG.OddTranspositions.PartFour
+open Matrix
+open QuadraticMap
+open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
+
+public theorem mul_self_eq_one_of_rank_eq_one {K : Type} [Field K] [CharP K 2] {d : ℕ}
+    {Q : QuadraticForm K (Fin d → K)} (hQ : Q.polarBilin.Nondegenerate) {s : GL (Fin d) K}
+    (hs : s ∈ matrixIsometries Q) (hr : ((s : Matrix (Fin d) (Fin d) K) - 1).rank = 1) :
+    s * s = 1 := by
+  set S : Matrix (Fin d) (Fin d) K := (s : Matrix (Fin d) (Fin d) K) with hSdef
+  have hiso : ∀ x, Q (S *ᵥ x) = Q x := (mem_matrixIsometries_iff Q s).mp hs
+  have hpol : ∀ x y, polar Q (S *ᵥ x) (S *ᵥ y) = polar Q x y := fun x y => by
+    rw [polar, polar, ← Matrix.mulVec_add, hiso, hiso, hiso]
+  rw [← Matrix.finrank_range_mulVecLin] at hr
+  obtain ⟨w, hw0, hw⟩ := finrank_eq_one_iff'.mp hr
+  set w' : Fin d → K := (w : Fin d → K) with hw'def
+  have hw'0 : w' ≠ 0 := fun h => hw0 (Subtype.ext h)
+  have hc : ∀ x, ∃ a : K, S *ᵥ x = x + a • w' := by
+    intro x
+    obtain ⟨a, ha⟩ := hw ⟨_, LinearMap.mem_range_self (S - 1).mulVecLin x⟩
+    refine ⟨a, ?_⟩
+    have h : a • w' = (S - 1) *ᵥ x := congrArg Subtype.val ha
+    rw [h, Matrix.sub_mulVec, Matrix.one_mulVec]
+    abel
+  have hww : polar Q w' w' = 0 := by rw [polar_self, two_nsmul, CharTwo.add_self_eq_zero]
+  obtain ⟨μ, hμ⟩ := hc w'
+  have hkey : ∀ y, μ * polar Q y w' = 0 := by
+    intro y
+    obtain ⟨a, ha⟩ := hc y
+    have h := hpol y w'
+    rw [ha, hμ] at h
+    simp only [polar_add_left, polar_add_right, polar_smul_left, polar_smul_right, hww,
+      smul_eq_mul] at h
+    linear_combination h
+  have hSw : S *ᵥ w' = w' := by
+    by_cases hμ0 : μ = 0
+    · rw [hμ, hμ0, zero_smul, add_zero]
+    · exfalso
+      apply hw'0
+      apply hQ.1
+      intro y
+      rw [polarBilin_apply_apply, polar_comm]
+      exact (mul_eq_zero.mp (hkey y)).resolve_left hμ0
+  have hSS : ∀ x, S *ᵥ (S *ᵥ x) = x := by
+    intro x
+    obtain ⟨a, ha⟩ := hc x
+    rw [ha, Matrix.mulVec_add, Matrix.mulVec_smul, ha, hSw, add_assoc, ← add_smul,
+      CharTwo.add_self_eq_zero, zero_smul, add_zero]
+  apply Units.ext
+  rw [Units.val_mul, Units.val_one]
+  apply Matrix.mulVecLin_injective
+  refine LinearMap.ext fun x => ?_
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec, Matrix.one_mulVec]
+  exact hSS x
+
+end CFSG.OddTranspositions.PartFour

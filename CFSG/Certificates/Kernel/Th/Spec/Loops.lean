@@ -4,14 +4,13 @@ public import CFSG.Certificates.Kernel.Th.S.TsS
 public import CFSG.Certificates.Kernel.Th.S.DceS
 import CFSG.Certificates.Kernel.DceLoops
 public import Mathlib.Data.Nat.Notation
+import CFSG.Shared.Certificates.Kernel.DceLoops
 
 public section
 
 namespace CFSG.KC.Th.Spec
 
 open CFSG.KC.Th CFSG.KC.Loop
-
-private theorem plStrictN (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by cases y <;> rfl
 
 private theorem plItems_succ (f : ℕ → Bool) (C S : ℕ) :
     TsS.items f (C + 1) S = Bool.rec (motive := fun _ => ℕ) 0
@@ -59,7 +58,7 @@ private theorem plRunItems_zero (f : ℕ → Bool) (cs : List ℕ) : TsS.runItem
   | cons C cs ih =>
     have e : TsS.runItems f (C :: cs) 0 = TsS.runItems f cs (TsS.items f C 0) := by
       show strictN _ _ = _
-      rw [plStrictN]
+      rw [KS.Ord.strictN_eqO]
       rfl
     rw [e, plItems_zero_state]
     exact ih
@@ -76,7 +75,7 @@ theorem runItems_spec {f : ℕ → Bool} (cs : List ℕ) {S S' : ℕ} (hS : 0 < 
   | cons C cs ih =>
     have e : TsS.runItems f (C :: cs) S = TsS.runItems f cs (TsS.items f C S) := by
       show strictN _ _ = _
-      rw [plStrictN]
+      rw [KS.Ord.strictN_eqO]
       rfl
     rw [e] at h0 ⊢
     have h1 : TsS.items f C S ≠ 0 := by
@@ -93,16 +92,12 @@ theorem runItems_spec {f : ℕ → Bool} (cs : List ℕ) {S S' : ℕ} (hS : 0 < 
       exact this
     · exact hfi i (by omega) (by omega)
 
-private theorem plRunSorted_eq (get : ℕ → ℕ) (qb m : ℕ) (Cs : List ℕ) (S : ℕ) :
-    CFSG.KC.Th.DceS.runSorted get qb m Cs S = CFSG.Certificates.DceLoop.sortRun get qb m Cs S :=
-  rfl
-
 theorem runSorted_inj {get : ℕ → ℕ} {qb m : ℕ} {cs : List ℕ} {sf : ℕ}
     (hrun : CFSG.KC.Th.DceS.runSorted get qb m cs 1 = sf)
     (hcount : CFSG.KC.Th.DceS.sortedCount sf = m) (_hm : 0 < m) (_hm' : m + 2 < 2 ^ 20) :
     ∀ i < m, ∀ j < m, i < j → get i ≠ get j := by
   clear _hm _hm'
-  obtain ⟨-, hinj⟩ := CFSG.Certificates.DceLoop.sortRun_spec (plRunSorted_eq _ _ _ _ _ ▸ hrun)
+  obtain ⟨-, hinj⟩ := CFSG.Certificates.DceLoop.sortRun_spec (Dce.runSorted_eq _ _ _ _ _ ▸ hrun)
     hcount
   intro i hi j hj hij heq
   have := hinj i hi j hj heq

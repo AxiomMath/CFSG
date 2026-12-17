@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256m
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Minus
+import CFSG.Shared.Open.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.Glauberman.DicksonClassification
 
 public section
 
@@ -201,7 +205,7 @@ theorem evenLieOrder_ne_three_sixty_of_even {t : StatedLieTag} {n f : ℕ} (hadm
 theorem not_isChevSimple_three_of_lieModel_even {X : Type} [Group X] {t : StatedLieTag} {n f : ℕ}
     (hM : CFSG.Blueprint.LieModel X t n 2 f) (hf : Even f) (h22 : ¬ (t = .PSL ∧ n = 2 ∧ f = 2)) :
     ¬ IsChevSimple 3 X := by
-  have hadm := CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hM
+  have hadm := LieModel.admissible hM
   intro h3
   rcases h3 with ⟨i, hi, ⟨e3⟩⟩ | ⟨i, hi, ⟨e3⟩⟩
   · cases i with
@@ -238,7 +242,7 @@ theorem not_isChevSimple_three_of_lieModel_even {X : Type} [Group X] {t : Stated
       obtain ⟨d1, hv⟩ := d
       rcases CFSG.LocalAnalysis.GLTheoremA.small_amb_lie (r := 3) (by norm_num) hv hi with
         ⟨q, rfl, hq8, -⟩ | ⟨q, rfl, hq2, -⟩
-      · obtain ⟨hp2, he3⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq (r := 2) (s := 3)
+      · obtain ⟨hp2, he3⟩ := primePower_eq_of_card_pow (r := 2) (s := 3)
           Nat.prime_two (by norm_num) (hq8.trans (by norm_num))
         have hMq := CFSG.Models.lieModel_A 1 q hv e3
         rw [hp2, he3] at hMq
@@ -248,7 +252,7 @@ theorem not_isChevSimple_three_of_lieModel_even {X : Type} [Group X] {t : Stated
         rw [CFSG.SeitzReduction.F4Pilot.card_eq_evenLieOrder hM] at hc
         obtain ⟨-, -, hf3⟩ := CFSG.SeitzReduction.RankOne.evenLieOrder_eq_ordA_one hadm (by norm_num) hc
         exact absurd (hf3 ▸ hf) (by decide)
-      · obtain ⟨hp2, he1⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq (r := 2) (s := 1)
+      · obtain ⟨hp2, he1⟩ := primePower_eq_of_card_pow (r := 2) (s := 1)
           Nat.prime_two (by norm_num) (hq2.trans (by norm_num))
         have hMq := CFSG.Models.lieModel_twistedA 3 q hv e3
         have hc2 : ValidLieTypeIndex.characteristic ⟨.twistedA 3 q, hv⟩ = 2 := by
@@ -285,7 +289,7 @@ theorem isGF4Comp_map {S T : Type} [Group S] [Group T] (e : S ≃* T) (β : MulA
   have e₂ : (J ⧸ Subgroup.center J) ≃* (J.map (e : S →* T) ⧸ Subgroup.center (J.map (e : S →* T))) :=
     QuotientGroup.congr _ _ e₁ (Subgroup.map_center_eq e₁)
   refine ⟨?_, hq.of_mulEquiv e₁.symm, ?_, ?_⟩
-  · rw [Inputs256e.fixSubgroup_congr]
+  · rw [HardMathSupport.Dickson.Bal207.fixSubgroup_mulAutCongr]
     exact hsn.map (e : S →* T)
   · rw [← Nat.card_congr e₂.toEquiv]
     exact h3
@@ -408,7 +412,7 @@ theorem sl_gf4_facts {E : Type} [Field E] [Finite E] {j : ℕ} (hj : 1 ≤ j) (h
       have hcard : Nat.card (Matrix.ProjectiveSpecialLinearGroup (Fin 2) E) = 60 := by
         rw [CFSG.OrderReductions.LinearOrders.card_projectiveSpecialLinear E 2 (by norm_num), hEc]
         norm_num [Finset.Icc_self]
-      obtain ⟨f⟩ := CFSG.LargeExtraspecial.S12Tri.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty hcard
+      obtain ⟨f⟩ := QuasithinUnique.K1.Alt.nonempty_mulEquiv_alternatingGroup_five_of_card_sixty hcard
       exact ⟨e₂.symm.trans f⟩
     · right
       obtain ⟨r, rfl⟩ : ∃ r, m = r + 1 := ⟨m - 1, by omega⟩
@@ -520,7 +524,7 @@ theorem gf4Gen_conjAut (hk : ringChar k = 2) (hk4 : Nat.card k = 4) {n : ℕ} {A
     (fun h : {h : primaryFactors (glA A : Module.End k (Fin n → k)) // IsGoodFactor A h} =>
       specialFactor A h.1.1)
     (fun h => specialFactor_le_fixSubgroup A _) (fun h c' hc g hg => conj_mem_specialFactor hc hg)
-    (fun h => open_isQuasisimple (isQuasisimple_specialFactor hsq h.1.2 h.2)) (fun h => ?_)
+    (fun h => GLTheoremA.T263.DX.open_of_native (isQuasisimple_specialFactor hsq h.1.2 h.2)) (fun h => ?_)
     (fun x hx ⟨j, hj⟩ => mem_iSup_specialFactor_of_gf4 hk hk4 hsq ⟨x, hx⟩ (j := j) (Subtype.ext hj))
   have : Fact (Irreducible (h.1.1 : k[X])) := ⟨irreducible_of_mem_primaryFactors h.1.2⟩
   have : Finite (AdjoinRoot (h.1.1 : k[X])) := Module.finite_of_finite k
@@ -562,7 +566,7 @@ theorem gf4CompsOn_linear :
   simp only at hdq
   subst hdq
   have : Fact q.p.Prime := ⟨q.prime_p⟩
-  obtain ⟨hp2, he2⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq (r := 2) (s := 2)
+  obtain ⟨hp2, he2⟩ := primePower_eq_of_card_pow (r := 2) (s := 2)
     Nat.prime_two (by norm_num) (hq4.trans (by norm_num))
   have hr2 : 2 ≤ r := by
     have hs := (TauCeti.LieTypeIndex.valid_iff _).1 hv

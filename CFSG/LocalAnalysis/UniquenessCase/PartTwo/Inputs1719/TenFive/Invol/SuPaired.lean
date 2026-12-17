@@ -20,7 +20,7 @@ theorem exists_eichler_inv_paired (h : UnitaryFieldData p f K) (hp2 : p ≠ 2)
       (A : Matrix (HypIndex r ε) (HypIndex r ε) K) * hypEichler h v w γ =
         hypEichler h v (-w) (h.bar γ) * A := by
   classical
-  have htwo : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have htwo : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hne : ((A : Matrix (HypIndex r ε) (HypIndex r ε) K) + l • 1) ≠ 0 := by
     intro h0
     refine hAs (-l) ?_
@@ -68,7 +68,7 @@ theorem exists_eichler_inv_paired (h : UnitaryFieldData p f K) (hp2 : p ≠ 2)
       simpa [two_mul] using h5
     exact (mul_eq_zero.mp h4).resolve_left htwo
   obtain ⟨θ, hθ0, hθbar⟩ :=
-    CFSG.LocalAnalysis.ComponentInitial.OddUnitaryInvolutionSylow.exists_bar_eq_neg h
+    GH74.Generic.S45.Uni.exists_bar_neg h
   refine ⟨v, 0, θ, ⟨hv0, hvv0, by simp, by simp [hθbar], Or.inr ⟨rfl, hθ0⟩⟩, ?_⟩
   have hE := mul_hypEichler_of_mem_hypUnitary h hA v (0 : HypIndex r ε → K) θ
   rw [hAv, Matrix.mulVec_zero] at hE

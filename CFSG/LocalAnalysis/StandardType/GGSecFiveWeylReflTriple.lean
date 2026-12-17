@@ -29,9 +29,11 @@ private theorem ct_wt_exists_cartan {ι : Type} [Fintype ι] [DecidableEq ι]
     refine ⟨_, hFT, ?_⟩
     rw [hB]
     exact (coxeterMatrix_eq_of_ggIntCartan hFT ((ggIntCartan_B n).reindex e)).symm
-  · have hFT : TauCeti.IsFiniteType (Matrix.reindex e e (CartanMatrix.D n)) := by
+  · have hFT : TauCeti.IsFiniteType
+        (Matrix.reindex e e ((CartanMatrix.D n).submatrix Fin.rev Fin.rev)) := by
       rw [Matrix.reindex_apply]
-      exact (TauCeti.isFiniteType_cartanMatrix_D n).submatrix e.symm.injective
+      exact ((TauCeti.isFiniteType_cartanMatrix_D n).submatrix Fin.rev_injective).submatrix
+        e.symm.injective
     refine ⟨_, hFT, ?_⟩
     rw [hD]
     exact (coxeterMatrix_eq_of_ggIntCartan hFT ((ggIntCartan_D n).reindex e)).symm

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Tim77Lex
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -11,16 +12,6 @@ open Subgroup CFSG.Open CFSG.ABGLocalTools CFSG.ComponentClassification.Aschbach
 variable {H : Type} [Group H]
 
 section Basic
-
-theorem tim77D_le_normalizer_tim77B (Q : Subgroup H) (h : H) :
-    tim77D Q h ≤ normalizer (tim77B Q h : Set H) := by
-  intro d hd
-  have h1 : d ∈ normalizer (Q : Set H) := hd.2
-  have h2 : d ∈ normalizer (normalizer (rightConjugate Q h : Set H) : Set H) :=
-    le_normalizer (le_normalizer hd.1)
-  rw [mem_normalizer_iff] at h1 h2 ⊢
-  intro x
-  exact ⟨fun hx => ⟨(h1 x).mp hx.1, (h2 x).mp hx.2⟩, fun hx => ⟨(h1 x).mpr hx.1, (h2 x).mpr hx.2⟩⟩
 
 theorem commutator_commute_of_mem {A : Subgroup H} (hA : IsElemAbelian 2 A) {a t : H}
     (ha : a ∈ A) (htN : t ∈ normalizer (A : Set H)) (htt : t * t = 1) :
@@ -86,7 +77,7 @@ theorem card_le_of_inj_mod [Finite H] {B D I : Subgroup H} (hIB : I ≤ B) (hID 
 theorem mem_tim77M_iff {Q : Subgroup H} {h m : H} :
     m ∈ tim77M Q h ↔ ∃ b ∈ tim77B Q h, ∃ d ∈ tim77D Q h, b * d = m := by
   have hcoe := coe_mul_of_right_le_normalizer_left (tim77B Q h) (tim77D Q h)
-    (tim77D_le_normalizer_tim77B Q h)
+    (tim77D_le_normalizer_B Q h)
   rw [← SetLike.mem_coe, hcoe, Set.mem_mul]
   simp only [SetLike.mem_coe]
 
@@ -136,8 +127,8 @@ theorem normal (hQ : Tim77Hyp S Q) (hL : Tim77LexMax Q h) :
     tim77L Q h ≤ normalizer (tim77M Q h : Set H) := by
   have hBM : tim77B Q h ≤ tim77M Q h := le_sup_left
   have hDM : tim77D Q h ≤ tim77M Q h := le_sup_right
-  refine sup_le (fun q hq => GoldschmidtFour.mem_normalizer_of_conj_mem fun m hm => ?_)
-    (fun r hr => GoldschmidtFour.mem_normalizer_of_conj_mem fun m hm => ?_)
+  refine sup_le (fun q hq => mem_normalizer_of_forall fun m hm => ?_)
+    (fun r hr => mem_normalizer_of_forall fun m hm => ?_)
   · have hle : tim77M Q h ≤ (tim77M Q h).comap (MulAut.conj q).toMonoidHom := by
       refine sup_le (fun b hb => ?_) (fun d hd => ?_)
       · have hqb : q * b = b * q := congrArg Subtype.val (hQ.elem.1.is_comm.comm ⟨q, hq⟩ ⟨b, hb.1⟩)
@@ -228,8 +219,8 @@ theorem elem (hQ : Tim77Hyp S Q) {x y : H} (hx : x ∈ tim77M Q h)
 
 theorem card_eq (hQ : Tim77Hyp S Q) (hL : Tim77LexMax Q h) :
     Nat.card (tim77B Q h) = Nat.card (tim77D Q h) := by
-  obtain ⟨x, hx, hxB⟩ := IsConcreteLE.exists_of_lt (lt_B hQ hL)
-  obtain ⟨r, hr, hrD⟩ := IsConcreteLE.exists_of_lt (lt_D_R hQ hL)
+  obtain ⟨x, hx, hxB⟩ := exists_mem_notMem_of_lt (lt_B hQ hL)
+  obtain ⟨r, hr, hrD⟩ := exists_mem_notMem_of_lt (lt_D_R hQ hL)
   refine le_antisymm ?_ ?_
   · refine card_le_of_inj_mod (tim77I_le_D Q h) (tim77I_le_B Q h) (fun b => r * b * r⁻¹ * b⁻¹)
       (fun b hb => commutator_mem_D hQ hL hr hb) (fun b hb c hc => ?_) (fun i hi => ?_)
@@ -289,8 +280,8 @@ theorem cases (hQ : Tim77Hyp S Q) (hL : Tim77LexMax Q h) :
     have := Nat.eq_of_mul_eq_mul_right hI0 hkB
     exact this
   have hidx : ((tim77I Q h).subgroupOf (tim77B Q h)).index = 2 := hkB2
-  obtain ⟨x, hx, hxB⟩ := IsConcreteLE.exists_of_lt (lt_B hQ hL)
-  obtain ⟨d, hd, hdI⟩ := IsConcreteLE.exists_of_lt hL.1
+  obtain ⟨x, hx, hxB⟩ := exists_mem_notMem_of_lt (lt_B hQ hL)
+  obtain ⟨d, hd, hdI⟩ := exists_mem_notMem_of_lt hL.1
   have hnot : ∀ y ∈ Q, y ∉ tim77B Q h → y * d * y⁻¹ * d⁻¹ ∉ tim77I Q h := fun y hy hyB hyd =>
     hyB (Tim77LexMax.mem_B_of_mem_D hQ hL hd hdI hy hyd)
   have hxy : ∀ y ∈ Q, y ∉ tim77B Q h → x * y ∈ tim77B Q h := by

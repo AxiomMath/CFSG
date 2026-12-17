@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.F918Z8Op4a1
 import CFSG.LinearAlgebra.SteinbergBQEvenSL2OddCyclic
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.OddPrimeInvertersLinear
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -13,20 +15,6 @@ open CFSG.ShultStronglyClosedTI.OddPrimeInverters
 open CFSG.ProperTwoGeneratedCore.LocalCriterionDenominator CFSG.Glauberman.Dickson
 open scoped MatrixGroups
 
-theorem opq4a_center_sl2_eq_bot {F : Type} [Field F] [CharP F 2] :
-    Subgroup.center SL(2, F) = ⊥ := by
-  rw [Subgroup.eq_bot_iff_forall]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hA
-  rw [Fintype.card_fin] at hr
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have hr1 : r = 1 := by
-    have h0 : (r - 1) ^ 2 = 0 := by linear_combination hr - (r - 1) * h2
-    exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h0)
-  subst hr1
-  ext1
-  rw [Matrix.SpecialLinearGroup.coe_one, ← hrA, map_one]
-
 theorem opq4a_exists_mulEquiv_sl2 {X : Type} [Group X] {n : ℕ} (hX : IsPSL 2 2 n X) :
     2 ≤ n ∧ ∃ (F : Type) (_ : Field F) (_ : Finite F) (_ : CharP F 2), Nat.card F = 2 ^ n ∧
       Nonempty (X ≃* SL(2, F)) := by
@@ -36,9 +24,9 @@ theorem opq4a_exists_mulEquiv_sl2 {X : Type} [Group X] {n : ℕ} (hX : IsPSL 2 2
     have : n = 1 := by omega
     subst this
     exact hne4 (by simp)
-  have : CharP F 2 := charP_two_of_card_eq_two_pow hcard
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hcard
   exact ⟨hn2, F, hF, hFin, this, hcard, ⟨e.trans
-    (((QuotientGroup.quotientMulEquivOfEq opq4a_center_sl2_eq_bot).trans
+    (((QuotientGroup.quotientMulEquivOfEq center_SL2_eq_bot').trans
       QuotientGroup.quotientBot).symm.trans
         (projectiveSpecialLinearGroupEquivStatedProj 2 F)).symm⟩⟩
 

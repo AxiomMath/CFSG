@@ -1,7 +1,9 @@
 module
 
 public import CFSG.RankThree.Native.HSMcLSmall
-public import Certificates.Certificate26792
+import CFSG.Mathlib.GroupTheory.Exponent
+import Certificates.Kernel.HS100.FyThrGlue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.SAFyThrData
 
 public section
 
@@ -14,7 +16,7 @@ section Cent
 
 
 theorem fyThr_parts : fyThrCentOK = true ∧ fyThrFuseOK = true := by
-  have h : fyThrOK = true := Certificates.certificate26792
+  have h : fyThrOK = true := CertificateChecks.KernelHS100.fyThr
   simpa only [fyThrOK, Bool.and_eq_true] using h
 
 theorem fyThr_card_cent :
@@ -97,24 +99,6 @@ end Cent
 
 section Sylow
 
-theorem exists_conj_mem_of_sylow {M : Type*} [Group M] [Finite M] {P Q : Subgroup M}
-    (hQP : Q ≤ P) {p : ℕ} [hp : Fact p.Prime]
-    (hQ : Nat.card Q = p ^ (Nat.card P).factorization p) {a : M} (ha : a ∈ P)
-    (hap : orderOf a = p) : ∃ g ∈ P, g⁻¹ * a * g ∈ Q := by
-  have hQ' : Nat.card (Q.subgroupOf P) = p ^ (Nat.card P).factorization p := by
-    rw [Nat.card_congr (subgroupOfEquivOfLe hQP).toEquiv, hQ]
-  let S₀ : Sylow p P := Sylow.ofCard (Q.subgroupOf P) hQ'
-  have hS₀ : (S₀ : Subgroup P) = Q.subgroupOf P := Sylow.coe_ofCard _ _
-  have hpgrp : IsPGroup p (zpowers (⟨a, ha⟩ : P)) :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, Subgroup.orderOf_mk, hap, pow_one])
-  obtain ⟨S, hS⟩ := hpgrp.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq P S₀ S
-  have haS : (⟨a, ha⟩ : P) ∈ (S : Subgroup P) := hS (Subgroup.mem_zpowers _)
-  rw [← hg, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at haS
-  rw [hS₀, Subgroup.mem_subgroupOf] at haS
-  refine ⟨(g : M), g.2, ?_⟩
-  simpa [MulAut.smul_def, ← map_inv, MulAut.conj_apply, mul_assoc] using haS
-
 end Sylow
 
 section Three
@@ -122,7 +106,7 @@ section Three
 
 theorem card_hs100P_factorization : (Nat.card hs100P).factorization 3 = 2 := by
   rw [card_hs100P, show (44352000 : ℕ) = 3 ^ 2 * 4928000 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Nat.factorization_eq_zero_of_not_dvd
       (by norm_num)]
   simp

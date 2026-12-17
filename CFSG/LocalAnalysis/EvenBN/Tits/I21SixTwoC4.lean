@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21Defs
 public import CFSG.LocalAnalysis.EvenBN.Tits.I21SixTwoC2
 public import CFSG.Quasithin.EmptyFaithful.SzN31SmD6HeisSD
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 

@@ -59,7 +59,7 @@ theorem proper_subgroup_forms_aux {S : Type*} [Group S] (n : ℕ) (hn : 4 ≤ n)
   have hzA : z ∈ A := hzdef ▸ Subgroup.pow_mem _ (Subgroup.mem_zpowers r) _
   by_cases hTA : T ≤ A
   · exact ⟨fun _ => Or.inl (Subgroup.isCyclic_of_le hTA), fun h => absurd hTA h⟩
-  obtain ⟨x, hxT, hxA⟩ := IsConcreteLE.not_le_iff_exists.mp hTA
+  obtain ⟨x, hxT, hxA⟩ := not_le_iff_exists_mem_notMem.mp hTA
   obtain ⟨i, hi, hxi⟩ := sd_eq_of_notMem hn f (by rw [← hrdef]; exact hxA)
   rw [← hrdef, ← hsdef] at hxi
   subst hxi

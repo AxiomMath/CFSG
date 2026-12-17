@@ -17,12 +17,12 @@ private theorem exists_fixed_involution {B : Type*} [Group B] [Fintype B]
   have hinv : (Equiv.inv B) ^ 2 ^ 1 = 1 := by
     ext x
     simp [pow_two]
-  have hmod := Equiv.Perm.card_compl_support_modEq (p := 2) (n := 1) hinv
-  have hcard : Fintype.card {x : B // x * x = 1} = (Equiv.inv B).supportᶜ.card := by
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := 2) (n := 1) hinv
+  have hcard : Fintype.card {x : B // x * x = 1} = (Equiv.inv B).supportFinsetᶜ.card := by
     rw [Fintype.card_subtype]
     congr 1
     ext x
-    simp [Equiv.Perm.mem_support, inv_eq_iff_mul_eq_one]
+    simp [Equiv.Perm.mem_supportFinset_iff, inv_eq_iff_mul_eq_one]
   have hT : 2 ∣ Fintype.card {x : B // x * x = 1} := by
     rw [hcard]
     exact (Nat.modEq_zero_iff_dvd).1 (hmod.trans ((Nat.modEq_zero_iff_dvd).2 heven))

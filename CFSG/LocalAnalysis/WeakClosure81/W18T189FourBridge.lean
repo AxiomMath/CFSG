@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W18T189FourBridgeB
 public import CFSG.LocalAnalysis.WeakClosure81.W18T189FourFacts
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.Background.F6SQTK
 
 public section
 
@@ -30,15 +32,6 @@ theorem lglRep_injective : Function.Injective (lglRep W) := by
   refine LinearEquiv.ext fun w => ?_
   have := congrArg (fun a : MulAut (Multiplicative W) => a (Multiplicative.ofAdd w)) h
   exact Multiplicative.ofAdd.injective this
-
-theorem multiplicative_sq_eq_one (v : Multiplicative W) : v ^ 2 = 1 := by
-  rw [← ofAdd_toAdd v, ← ofAdd_nsmul]
-  have : (2 : ℕ) • Multiplicative.toAdd v = 0 := by
-    rw [← Nat.cast_smul_eq_nsmul (ZMod 2)]
-    have h2 : ((2 : ℕ) : ZMod 2) = 0 := rfl
-    rw [h2, zero_smul]
-  rw [this]
-  rfl
 
 @[expose] noncomputable def repOf (Y : Subgroup (LGL 2 W)) : ↥Y →* MulAut (Multiplicative W) :=
   (lglRep W).comp Y.subtype
@@ -94,27 +87,6 @@ section Conclusion
 variable {W : Type} [AddCommGroup W] [Module (ZMod 2) W] [Finite W]
 
 open scoped commutatorElement
-
-theorem exists_isIrr {Q : Type} [Group Q] [Finite Q] {V : Type} [CommGroup V] [Finite V]
-    (ρ : Q →* MulAut V) (hρ : Function.Injective ρ) {L : Subgroup Q} (hperf : ⁅L, L⁆ = L)
-    (hL : L ≠ ⊥) : ∃ I : Subgroup V, IsIrr ρ L I :=
-  pglb_exists_isIrr ρ hρ hperf hL
-
-theorem exists_subgroup_card_four {X : Type} [Group X] [Finite X] {A : Subgroup X}
-    (h2 : IsPGroup 2 ↥A) (h4 : 4 ≤ Nat.card ↥A) : ∃ B ≤ A, Nat.card ↥B = 4 :=
-  pglb_exists_subgroup_card_four h2 h4
-
-theorem isPGL2_of_hyp66Shape (hO : CFSG.ComponentClassification.CatLeaf.LieOrderFormulasInput)
-    {Q : Type} [Group Q] [Finite Q] {L : Subgroup Q} (hL : F6.IsL2 7 1 ↥L)
-    (hs : Hyp66Shape Q L) : F6.IsPGL2 7 Q :=
-  pglb_isPGL2_of_hyp66Shape hO hL hs
-
-theorem card_isPGL2_seven {Q : Type} [Group Q] (h : F6.IsPGL2 7 Q) : Nat.card Q = 336 :=
-  pglb_card_isPGL2_seven h
-
-theorem isPerfect_of_isL2_seven {Q : Type} [Group Q] {L : Subgroup Q} (hL : F6.IsL2 7 1 ↥L) :
-    ⁅L, L⁆ = L :=
-  pglb_isPerfect_of_isL2_seven hL
 
 omit [Finite W] in
 theorem pglConfig_structure {Y : Subgroup (LGL 2 W)} {L : Subgroup ↥Y} (_hLn : L.Normal)
@@ -316,17 +288,17 @@ theorem asch6_6_lgl (hO : CFSG.ComponentClassification.CatLeaf.LieOrderFormulasI
   have hcardA : Nat.card ↥(A.subgroupOf Y) = Nat.card ↥A :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAY).toEquiv
   obtain ⟨B, hBA, hB4⟩ :=
-    exists_subgroup_card_four (X := ↥Y) hAe'.isPGroup (hcardA.symm ▸ hA4)
+    exists_subgroup_card_four (G := ↥Y) hAe'.isPGroup (hcardA.symm ▸ hA4)
   have hBe : IsElemAbelian 2 B := hAe'.mono hBA
   have hBq : IsQuadraticOn (repOf Y) B := (isQuadraticOn_lglRep (Y := Y) hq).mono hBA
   obtain ⟨h1, h2, h3⟩ := h66 ↥Y (Multiplicative W) multiplicative_sq_eq_one (repOf Y)
     (repOf_injective Y) (genFittingFStar ↥Y) B rfl hB4 hBe hBq hshape
-  have hPGL : F6.IsPGL2 7 ↥Y := isPGL2_of_hyp66Shape hO h1 hshape
+  have hPGL : F6.IsPGL2 7 ↥Y := pglb_isPGL2_of_hyp66Shape hO h1 hshape
   have hA4' : Nat.card ↥A = 4 := le_antisymm (card_le_four_of_isPGL2 hPGL hAY hAe) hA4
   have hBeq : B = A.subgroupOf Y :=
     Subgroup.eq_of_le_of_card_ge hBA (by rw [hB4, hcardA, hA4'])
   have hAL : A.subgroupOf Y ≤ genFittingFStar ↥Y := hBeq ▸ h2
-  have hcardY : Nat.card ↥Y = 336 := card_isPGL2_seven hPGL
+  have hcardY : Nat.card ↥Y = 336 := GroupTheory.card_of_isPGL2_seven hPGL
   have hcardL : Nat.card ↥(genFittingFStar ↥Y) = 168 :=
     CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_two_seven h1
   have hidx : (genFittingFStar ↥Y).index = 2 := by
@@ -334,12 +306,12 @@ theorem asch6_6_lgl (hO : CFSG.ComponentClassification.CatLeaf.LieOrderFormulasI
     rw [hcardY, hcardL] at this
     omega
   have hLn : (genFittingFStar ↥Y).Normal := Subgroup.normal_of_index_eq_two hidx
-  have hperf := isPerfect_of_isL2_seven h1
+  have hperf := pglb_isPerfect_of_isL2_seven h1
   have hLbot : genFittingFStar ↥Y ≠ ⊥ := by
     intro h
     rw [h] at hcardL
     simp at hcardL
-  obtain ⟨I, hI⟩ := exists_isIrr (repOf Y) (repOf_injective Y) hperf hLbot
+  obtain ⟨I, hI⟩ := pglb_exists_isIrr (repOf Y) (repOf_injective Y) hperf hLbot
   obtain ⟨hnat, hrest⟩ := h3 I hI
   obtain ⟨g₀, hg₀⟩ : ∃ g₀ : ↥Y, g₀ ∉ genFittingFStar ↥Y := by
     by_contra hcon

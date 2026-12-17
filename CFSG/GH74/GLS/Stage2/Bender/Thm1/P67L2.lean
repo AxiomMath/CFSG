@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67L2Cross
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87MultMilestone
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsTransport
+import CFSG.Models.Blueprint
 
 public section
 
@@ -42,7 +43,7 @@ theorem L2_cover_odd (hGA : CFSG.Open.GriessAllModelsStatement)
     r = 3 ∧ Blueprint.LieModel (J ⧸ center J) .PSL 2 3 2 := by
   obtain ⟨p, f, hp, hf, hp2, hLie⟩ := hY
   have hM : Models.LieModel (J ⧸ center J) .PSL 2 p f :=
-    CFSG.GH74.Generic.models_of_blueprint_of_ne_zero (by norm_num) hLie
+    Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hLie
   have hgen : genericOrders .PSL 2 p f = (Nat.gcd 2 (p ^ f - 1), 1) := by
     unfold genericOrders; rfl
   have hpos : 0 < Nat.gcd 2 (p ^ f - 1) := Nat.gcd_pos_of_pos_left _ (by norm_num)

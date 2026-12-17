@@ -129,7 +129,7 @@ theorem s168e3_concl163F_of_sumOfNatShape_three_of_alt67_three
         exact False.elim (by omega)
   ·
     rcases hAlt with ⟨hA, hSum⟩
-    have hn5 : 5 ≤ n := s16k_five_le_of_isAlt hcomp.2.2 hA
+    have hn5 : 5 ≤ n := s16h_five_le_of_isAlt hcomp.2.2 hA
     by_cases hn12 : 12 ≤ n
     · exact (s168e3_false_of_alternating_component_ge_twelve c hcomp hn12 hA).elim
     · have hn11 : n ≤ 11 := by omega

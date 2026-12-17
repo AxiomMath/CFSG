@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddOrthLow
 public import CFSG.LocalAnalysis.SteinbergBMOddResidualToral
 public import CFSG.LieType.Chevalley.OddG2ToralInvolutionComponents
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public noncomputable section
 
@@ -16,7 +17,7 @@ theorem le_of_isComponent_of_solvable_quotient {G : Type*} [Group G] {J M : Subg
     [J.Normal] (hsolv : Group.IsSolvable (G ⧸ J)) (hM : IsComponent M) : M ≤ J := by
   intro y hy
   have hf := MonoidHom.range_eq_bot_iff.1
-    (LieType.Chevalley.OddToralOrdinary.range_eq_bot_of_commutator_eq_top
+    (range_eq_bot_of_perfect
       (Group.isPerfect_def.mp hM.1.1) ((QuotientGroup.mk' J).comp M.subtype))
   have hy' : (QuotientGroup.mk' J) y = 1 := DFunLike.congr_fun hf ⟨y, hy⟩
   exact (QuotientGroup.eq_one_iff y).1 hy'

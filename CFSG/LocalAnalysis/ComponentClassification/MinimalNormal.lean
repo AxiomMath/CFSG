@@ -135,3 +135,16 @@ theorem elementaryAbelian_of_solvable {G : Type*} [Group G] [Finite G]
   · exact isPGroup_iff_pow_pow_eq_one.mpr fun element => ⟨1, by simpa using hpower element⟩
 
 end CFSG.ComponentClassification.MinimalNormal
+
+end
+
+namespace CFSG.StandardType
+open CFSG.Assembly
+variable {G : Type*} [Group G]
+
+public theorem commutator_self_eq_of_isQuasisimple {K : Subgroup G} (hK : CFSG.Assembly.IsQuasisimple K) :
+    ⁅K, K⁆ = K := by
+  have : Group.IsPerfect K := ⟨hK.1⟩
+  exact Subgroup.commutator_eq_self
+
+end CFSG.StandardType

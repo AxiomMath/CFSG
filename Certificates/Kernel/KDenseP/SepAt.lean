@@ -59,14 +59,6 @@ theorem diffX_of_res5 {u v : Native.DVec} {p : ℕ}
     _ = (v.D.getD (300 + p) 0 : ℚ) * 2 ^ (max u.e v.e - v.e) / 2 ^ (max u.e v.e) := by rw [e']
     _ = (v.D.getD (300 + p) 0 : ℚ) / 2 ^ v.e := by rw [hE2]; field_simp
 
-theorem moveCheck_of_sepL {w : List Native.Gen}
-    (h : (∀ g ∈ w, g.validB = true) ∧ (∀ g ∈ ([] : List Native.Gen), g.validB = true) ∧
-      EdgeNoncomm.moveCheckAux (Native.evalWord w (aV ())) (Native.evalWord [] (aV ())) = true) :
-    EdgeNoncomm.moveCheck w (aV ()) = true := by
-  unfold EdgeNoncomm.moveCheck
-  rw [Bool.and_eq_true]
-  exact ⟨List.all_eq_true.2 h.1, h.2.2⟩
-
 theorem interp_ne_of_moveCheckAux {u v : Native.DVec}
     (h : EdgeNoncomm.moveCheckAux u v = true) : interp u ≠ interp v := by
   unfold EdgeNoncomm.moveCheckAux at h

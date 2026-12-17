@@ -23,7 +23,7 @@ theorem exists_ne_one_of_diag [Finite X] {Y M' D : Subgroup X} {τ : X} (hτY : 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   by_contra hall
   push Not at hall
-  have hM'perf : ⁅M', M'⁆ = M' := UnbalancedCorr.commutator_eq_of_isPComponent hM'Y hM'pc
+  have hM'perf : ⁅M', M'⁆ = M' := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hM'Y hM'pc
   have hDK : D ≤ UnbalancedLayer.coreActionKernel M' := fun l hl =>
     hρ.mem_coreActionKernel hM'perf (hDN hl) (hall ⟨l, hl⟩)
   have hDK' : D ≤ UnbalancedLayer.coreActionKernel (M'.map (MulAut.conj τ).toMonoidHom) := by

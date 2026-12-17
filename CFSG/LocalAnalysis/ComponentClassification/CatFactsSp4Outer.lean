@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4Inner
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -67,7 +69,7 @@ theorem proj_kronSp_mem {g : Matrix (Fin 2) (Fin 2) K} {z : Gauss K}
 
 theorem commutator_Lsub [Finite K] (h4 : 4 ≤ Nat.card K) : ⁅Lsub K, Lsub K⁆ = Lsub K := by
   have hperf := CFSG.LinearGroups.special_linear_isPerfect (K := K) (n := 2) le_rfl
-    (Or.inr (exists_finset_card_four h4))
+    (Or.inr (exists_finset_four h4))
   have htop : ⁅(⊤ : Subgroup (Matrix.SpecialLinearGroup (Fin 2) K)), ⊤⁆ = ⊤ :=
     Group.isPerfect_def.mp hperf
   have h1 : (diagSL K).range = ⁅(diagSL K).range, (diagSL K).range⁆ := by
@@ -77,7 +79,7 @@ theorem commutator_Lsub [Finite K] (h4 : 4 ≤ Nat.card K) : ⁅Lsub K, Lsub K�
 theorem conj_mem_Lsub [Finite K] (hodd : Odd (Nat.card K)) (h5 : 5 ≤ Nat.card K)
     {x : StatedProj (StatedSp 2 K)} (hx : x ∈ centralizer {u2 K}) {l : StatedProj (StatedSp 2 K)}
     (hl : l ∈ Lsub K) : x * l * x⁻¹ ∈ Lsub K := by
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   set N := (Lsub K).map (MulAut.conj x).toMonoidHom
   have hN : N ≤ centralizer {u2 K} := by
     rintro _ ⟨l', hl', rfl⟩
@@ -186,7 +188,7 @@ theorem isOuterDiagonalPSL2_kronSp [Finite K] (hodd : Odd (Nat.card K)) (h5 : 5 
     (hg : ¬ IsSquare (g : Matrix (Fin 2) (Fin 2) K).det) :
     GSThmB.IsOuterDiagonalPSL2 ((Lsub K).normalizerMonoidHom
       ⟨proj 2 K (kronSp g z h), mem_normalizer_Lsub hodd h5 (proj_kronSp_mem h)⟩) := by
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hact : ∀ (k : Matrix.SpecialLinearGroup (Fin 2) K) (hk : proj 2 K (diagSL K k) ∈ Lsub K),
       (((Lsub K).normalizerMonoidHom ⟨proj 2 K (kronSp g z h),
         mem_normalizer_Lsub hodd h5 (proj_kronSp_mem h)⟩ ⟨proj 2 K (diagSL K k), hk⟩ : Lsub K) :
@@ -327,7 +329,7 @@ theorem exists_outer_two_element [Finite K] (hodd : Odd (Nat.card K)) (h5 : 5 �
     ∃ s ∈ centralizer {u2 K}, IsPGroup 2 (zpowers s) ∧
       ∃ hs : s ∈ normalizer (Lsub K : Set (StatedProj (StatedSp 2 K))),
         GSThmB.IsOuterDiagonalPSL2 ((Lsub K).normalizerMonoidHom ⟨s, hs⟩) := by
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hc2 : ringChar K ≠ 2 := by
     intro hc
     apply h2
@@ -337,7 +339,7 @@ theorem exists_outer_two_element [Finite K] (hodd : Odd (Nat.card K)) (h5 : 5 �
   have hν0 : ν ≠ 0 := by
     rintro rfl
     exact hν ⟨0, by ring⟩
-  obtain ⟨a, b, hab⟩ := exists_sq_add_sq_eq h2 ν⁻¹
+  obtain ⟨a, b, hab⟩ := GH74.GLS.Stage2.Final.ModelBlock.exists_sq_add_sq h2 ν⁻¹
   set z₀ : Gauss K := ⟨a, b⟩
   have hz₀ : QuadraticAlgebra.norm z₀ = ν⁻¹ := by
     rw [QuadraticAlgebra.norm_def, ← hab]
@@ -449,13 +451,13 @@ theorem cfSp4Outer : GSThmB.CFSp4Outer := by
   intro Y _ _ p f hp hp2 hf hY t ht M hMt hM hZ R hR
   obtain ⟨-, -, K, _, _, hK, ⟨e⟩⟩ := CFSG.GH74.Generic.lieModel_psp_data hY
   have hodd := odd_card_of_card_eq hp hp2 hK
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   obtain ⟨φ, hφ⟩ := exists_model_conj hodd (u := e t) (by rw [MulEquiv.orderOf_eq, ht])
   set ψ : Y ≃* StatedProj (StatedSp 2 K) := e.trans φ with hψ
   have hψt : ψ t = u1 K ∨ ψ t = u2 K := hφ
   have hM' := isPComponent_map_subgroupOf 2 ψ hMt hM
   have hMX' := Subgroup.map_mono (f := ψ.toMonoidHom) hMt
-  rw [map_centralizer_singleton] at hM' hMX'
+  rw [map_centralizer_singleton_eq] at hM' hMX'
   rcases hψt with h | h <;> rw [h] at hM' hMX'
   · exact absurd hZ (center_ne_bot_of_map ψ (center_ne_bot_of_u1 h2
       (pComponent_centralizer_u1 hodd hMX' hM').1))

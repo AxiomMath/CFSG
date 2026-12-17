@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.StandardType.GGTPNDefs
 import CFSG.LocalAnalysis.StandardType.GGSecFiveOrthSPerm
 import CFSG.LocalAnalysis.StandardType.GGSCNoTVCyclic
 import CFSG.GroupTheory.GL52.SylowTools
+import CFSG.Shared.LocalAnalysis.StandardType.GGHdRo7CDefs
 
 public section
 
@@ -38,26 +39,6 @@ private lemma hdRo7CKStabAux_coord_signChange {V : Type} [AddCommGroup V] [Modul
     rw [CFSG.StandardType.OrthF3.ggOrthSignChange_apply_of_ne (f := b) (i := j) (j := i) hij]
     simp [Module.Basis.coord_apply, Module.Basis.repr_self, hij]
 
-private lemma hdRo7CKStabAux_signChange_c2sp {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
-    {n : ℕ} (b : Module.Basis (Fin (n + 1)) (ZMod 3) V) {j : Fin (n + 1)} (hj : j ≠ 0) :
-    C2SP 3 b (CFSG.StandardType.OrthF3.ggOrthSignChange b j) := by
-  refine ⟨Equiv.refl _, fun i => if i = j then (-1 : ZMod 3) else 1, rfl, ?_, ?_, ?_⟩
-  · dsimp only
-    rw [ite_eq_right (fun h : (0 : Fin (n + 1)) = j => hj h.symm)]
-  · intro i
-    dsimp only
-    by_cases hi : i = j
-    · rw [ite_eq_left hi]; exact Or.inr rfl
-    · rw [ite_eq_right hi]; exact Or.inl rfl
-  · intro i
-    dsimp only
-    by_cases hi : i = j
-    · subst hi
-      rw [CFSG.StandardType.OrthF3.ggOrthSignChange_apply_self]
-      simp
-    · rw [CFSG.StandardType.OrthF3.ggOrthSignChange_apply_of_ne (f := b) (i := j) (j := i) hi]
-      simp [hi]
-
 private lemma hdRo7CKStabAux_mem_zpowers
     {G : Type} [Group G] {Bs K : Subgroup G} {y : G} (hy : y ∈ Bs)
     {n : ℕ} {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
@@ -87,7 +68,7 @@ private lemma hdRo7CKStabAux_mem_zpowers
     rw [hv, hφβ]
   have hzero : ∀ j : Fin (n + 1), j ≠ 0 → b.coord j v = 0 := by
     intro j hj
-    have haj := hdRo7CKStabAux_signChange_c2sp b hj
+    have haj := hdRo7CCoefAux_signChange_mem b hj
     have h1 := hfix (CFSG.StandardType.OrthF3.ggOrthSignChange b j) haj
     have h2 : b.coord j ((CFSG.StandardType.OrthF3.ggOrthSignChange b j) v) =
         -b.coord j v := by
@@ -106,11 +87,11 @@ private lemma hdRo7CKStabAux_mem_zpowers
     apply b.repr.injective
     rw [map_smul, Module.Basis.repr_self]
     ext i
-    rw [Finsupp.smul_apply, Finsupp.single_apply]
+    rw [smul_apply, Finsupp.single_apply]
     by_cases hi : i = 0
     · subst hi
       simp [Module.Basis.coord_apply]
-    · rw [ite_eq_right (fun h : (0 : Fin (n + 1)) = i => hi h.symm), smul_zero]
+    · rw [ite_eq_right hi, smul_zero]
       rw [← Module.Basis.coord_apply]
       exact hzero i hi
   have hv2 : v = (b.coord 0 v).val • b 0 := by
@@ -176,7 +157,7 @@ private theorem hdRo7CKStabAux_stab
   have hcomp := isComponentOf_of_isNeighborOf hStdType (isNeighborOf_of_ggNbr hStdSub hNbr)
   have hcard := hdRo7CKStabAux_card_le hy hy1 hE ι b hiy hAK
   have hEC : Bs ≤ Subgroup.normalizer (Subgroup.centralizer (K : Set G) : Set G) :=
-    fun b hb => normalizer_le_normalizer_centralizer K (ggInnerDiagOn_le_normalizer hIDK hb)
+    fun b hb => normalizer_le_normalizer_CE K (ggInnerDiagOn_le_normalizer hIDK hb)
   have hSstar : CFSG.Assembly.LargeEvenSStar 3 B y K :=
     ⟨hBmax, hyB, hy1, hcomp.1, fun S hSle hSp =>
       ggSCNoTV_isCyclic (p := 3) (by norm_num) hE hSC hNoTV hEC hcard hSle hSp⟩
@@ -195,7 +176,7 @@ private theorem hdRo7CKStabAux_stab
     rw [hφg] at h4
     exact h4
   have hgy : g ∈ Subgroup.normalizer (Subgroup.zpowers y : Set G) :=
-    CFSG.GroupTheory.GL52.mem_normalizer_zpowers_of_conj_mem
+    mem_normalizer_zpowers_of_mem
       (Subgroup.mem_zpowers_iff.mpr ⟨1, by rw [zpow_one]; exact hgy_eq.symm⟩)
   have hgKn : g ∈ Subgroup.normalizer (K : Set G) :=
     mem_normalizer_of_sstar' hSstar hnc hgy

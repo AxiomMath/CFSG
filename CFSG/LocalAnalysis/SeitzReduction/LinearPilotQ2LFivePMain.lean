@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFivePRoot
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFivePEmb
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveSFive
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -78,9 +81,9 @@ theorem modelToG_le_centralizer_singleton {A : Subgroup (LinearFlag.projectiveSL
     {x : LinearFlag.projectiveSL n K}
     (h : A ≤ centralizer ({x} : Set (LinearFlag.projectiveSL n K))) :
     modelToG e A ≤ centralizer ({((e.symm x : L) : G)} : Set G) := by
-  rw [← centralizer_zpowers_eq, ← modelToG_zpowers]
+  rw [← centralizer_zpowers_om, ← modelToG_zpowers]
   refine modelToG_le_centralizer e ?_
-  rwa [centralizer_zpowers_eq]
+  rwa [centralizer_zpowers_om]
 
 theorem mem_centralizer_of_symm_mem_centralizer {A : Subgroup (LinearFlag.projectiveSL n K)}
     {z : LinearFlag.projectiveSL n K}
@@ -225,7 +228,7 @@ theorem sylowPartAt_five {K : Type} [Field K] [CharP K 2] (hK : Nat.card K = 2)
   set yG : G := ((e.symm (xab hab (1 : K) * xab hab.symm 1) : L) : G) with hyG
   have hX₀G : centralizer (modelToG e (zpowers (xab hab (1 : K) * xab hab.symm 1)) : Set G) =
       centralizer ({yG} : Set G) := by
-    rw [modelToG_zpowers, centralizer_zpowers_eq]
+    rw [modelToG_zpowers, centralizer_zpowers_om]
   rw [hX₀G] at hj
   rw [hX₀G]
   set W₀ : Subgroup G := W₁ ⊓ centralizer ({yG} : Set G) with hW₀def
@@ -240,7 +243,7 @@ theorem sylowPartAt_five {K : Type} [Field K] [CharP K 2] (hK : Nat.card K = 2)
   have hWV : Nat.card W₁ = Nat.card (W₁ ⊓ centralizer ({t} : Set G) : Subgroup G) ^ 2 := by
     rw [hW₁c, hV₁card]; norm_num
   have hWc : ∀ v ∈ W₁, ∀ w ∈ W₁, v * w = w * v := fun v hv w hw =>
-    mul_comm_of_forall_mul_self_eq_one hW₁2 hv hw
+    comm_of_sq hW₁2 hv hw
   set ψ : Matrix.SpecialLinearGroup (Fin 4) (ZMod 2) →* G :=
     L.subtype.comp (e.symm.toMonoidHom.comp (embTwo (K := K) ({c}ᶜ : Finset (Fin 5)) σ))
     with hψdef
@@ -310,7 +313,7 @@ theorem sylowPartAt_five {K : Type} [Field K] [CharP K 2] (hK : Nat.card K = 2)
     intro v hv
     exact hWc v (Subgroup.mem_inf.1 hv).1 w hwW
   have hS₀c : 2 ^ 13 ≤ Nat.card S₀ := by
-    have h1 := card_sup_mul_card_inf_of_le_normalizer_sOne (hQC.trans hCN)
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (hQC.trans hCN)
     rw [hWQ, Subgroup.card_bot, mul_one, hW₁c] at h1
     rw [hS₀def, h1]
     calc 2 ^ 13 = 2 ^ 8 * 2 ^ 5 := by norm_num
@@ -368,16 +371,16 @@ theorem sylowPartAt_five {K : Type} [Field K] [CharP K 2] (hK : Nat.card K = 2)
     exact hXab
   have hXad : ψ (uRoot 1) ∈ centralizer (W₀ : Set G) := by
     rw [hψ1, ← hcomm hab hbd had]
-    exact commutator_mem_centralizer hXab hNbd
+    exact i224_comm_mem_centralizer_left hXab hNbd
   have hXad' : ψ (uRoot 2) ∈ centralizer (W₀ : Set G) := by
     rw [hψ2, ← hcomm hab hbd' had']
-    exact commutator_mem_centralizer hXab hNbd'
+    exact i224_comm_mem_centralizer_left hXab hNbd'
   have hXbd : ψ (uRoot 3) ∈ centralizer (W₀ : Set G) := by
     rw [hψ3, ← hcomm hab.symm had hbd]
-    exact commutator_mem_centralizer hXba hNad
+    exact i224_comm_mem_centralizer_left hXba hNad
   have hXbd' : ψ (uRoot 4) ∈ centralizer (W₀ : Set G) := by
     rw [hψ4, ← hcomm hab.symm had' hbd']
-    exact commutator_mem_centralizer hXba hNad'
+    exact i224_comm_mem_centralizer_left hXba hNad'
   have hQW₀ : Q ≤ centralizer (W₀ : Set G) := by
     rw [hQdef, Subgroup.map_le_iff_le_comap, uQuot, Subgroup.closure_le]
     rintro _ ⟨k, rfl⟩
@@ -511,7 +514,7 @@ theorem sylowPart_five (hset : SeitzSetting G L) {K : Type} [Field K] [CharP K 2
   have hj : ((e.symm (xab hab (1 : K)) : L) : G) ∈ centralizer ((W₁ ⊓
       centralizer (modelToG e (zpowers (xab hab (1 : K) * xab hab.symm 1)) : Set G) :
         Subgroup G) : Set G) := by
-    rw [modelToG_zpowers, centralizer_zpowers_eq]
+    rw [modelToG_zpowers, centralizer_zpowers_om]
     exact hJab (symm_mem_modelToG e (xab_mem_rootSL2 hab 1))
   obtain ⟨C, S₀, h⟩ := sylowPartAt_five hK e ht hKt hab hdd' (hσc 0) (hσc 1) hS_ab hX₀ hX₀c
     hW₁c hW₁2 hW₁t htW₁ hLW hj

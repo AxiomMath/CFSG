@@ -3,7 +3,6 @@ module
 public import CFSG.Quasithin.H13.NQCatNGTInst
 public import CFSG.Quasithin.H13.NQCatNGTG2
 public import CFSG.Quasithin.H13.A5W1619b
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.Quasithin.Background.F1VertexCore
 public import CFSG.Quasithin.Background.F420Orders
 public import CFSG.Quasithin.Background.G2A5Seven
@@ -30,6 +29,10 @@ public import CFSG.Quasithin.Vol2.Ch6Sec1Lem25Comp
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lin2Excl
 public import CFSG.Quasithin.Vol2.Ch6Skeleton
 public import CFSG.Quasithin.Vol2.Ch6Sp
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 

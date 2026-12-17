@@ -152,7 +152,7 @@ theorem not_isSolvable_delta_centralizer (h : Sec17Std G A c L Y₀) {X : Subgro
   set M : Subgroup G := K ⊓ Subgroup.centralizer ({b} : Set G) with hM
   have hMK : M ≤ K := inf_le_left
   have hAM : A ≤ Subgroup.normalizer (M : Set G) :=
-    CFSG.RankThree.PartTwo.Late.le_normalizer_inf hAK (hAb.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hAK (hAb.trans Subgroup.le_normalizer)
   have hMQ : M ∈ scriptQ A (lB A) :=
     CFSG.RankThree.PartTwo.Sec14.mem_scriptQ_of_le hXQ (inf_le_left.trans hKX) hAM
   have hMD : M ≤ delta A (lB A) (Subgroup.centralizer ({b} : Set G)) :=
@@ -256,7 +256,7 @@ theorem delta_le_of_suzuki_member (h : Sec17Std G A c L Y₀)
         aschbacherSolvableCore 3 ↥(J.map (MulAut.conj x).toMonoidHom) :=
       CFSG.RankThree.aschbacherSolvableCore_map_mulEquiv Nat.prime_three e
     have e' := QuotientGroup.congr _ _ e hθe
-    exact suzukiModel_of_mulEquiv' e'.symm hn
+    exact EvenSporadicStandard.Induction.RuSz.suzukiModel_of_equiv e'.symm hn
   have hconjM : ∀ x ∈ D ⊔ A,
       J.map (MulAut.conj x).toMonoidHom ≤ Subgroup.normalizer (Y₀ : Set G) := by
     intro x hx
@@ -323,18 +323,18 @@ theorem delta_le_of_suzuki_member (h : Sec17Std G A c L Y₀)
   have hQE : Q ≤ Subgroup.normalizer (E : Set G) := hQD.trans hDE
   have hHinv : Q ⊔ E ∈ invariantPiSubgroups ⊤ A (piCompl 3) :=
     ⟨le_top, isPiSubgroup_piCompl_sup hQ.1.1.2.1 hEinv.2.1 hQE,
-      Sec14.le_normalizer_sup hQ.1.1.2.2 hAE⟩
+      Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hQ.1.1.2.2 hAE⟩
   have hHQ : Q ⊔ E ∈ scriptQ A (lB A) := by
     have := delta_mem_scriptQ hA h146 hHinv
     rwa [le_antisymm (delta_le _)
       (sup_le (le_delta hQ.1 le_sup_left) (le_delta hEQ le_sup_right))] at this
-  have hfr := le_sup_inf_normalizer (H := Q ⊔ E) le_sup_right
+  have hfr := LocalAnalysis.RankThreeUC.AGL81C.frattini_le_sup_normalizer (H := Q ⊔ E) le_sup_right
     (sup_le hQE Subgroup.le_normalizer) hT'syl
   have hAN : A ≤ Subgroup.normalizer ((Subgroup.normalizer (T' : Set G) : Subgroup G) : Set G) :=
     hTA.trans Subgroup.le_normalizer
   have hHNT : (Q ⊔ E) ⊓ Subgroup.normalizer (T' : Set G) ≤
       delta A (lB A) (Subgroup.normalizer (T' : Set G)) :=
-    le_delta (mem_scriptQ_of_le hHQ inf_le_left (Late.le_normalizer_inf hHQ.1.2.2 hAN))
+    le_delta (mem_scriptQ_of_le hHQ inf_le_left (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hHQ.1.2.2 hAN))
       inf_le_right
   exact (le_sup_left.trans hfr).trans (sup_le hEM (hHNT.trans hNT))
 

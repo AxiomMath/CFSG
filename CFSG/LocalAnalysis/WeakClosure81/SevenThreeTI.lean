@@ -3,6 +3,14 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.SevenFive
 public import CFSG.RankThree.GF2n.Tim78RootType
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -55,17 +63,6 @@ theorem isPGroup_of_map_mk_isPGroup {X J H : Subgroup G} (hXH : X ≤ H) (hJH : 
     hcomap.to_le (Subgroup.le_comap_map π (X.subgroupOf H))
   exact hXsub.of_equiv (Subgroup.subgroupOfEquivOfLe hXH)
 
-theorem eq_one_of_mem_isPGroup_of_odd {J : Subgroup G} (hJ2 : IsPGroup 2 J) {x : G}
-    (hx : x ∈ J) (hodd : Odd (orderOf x)) : x = 1 := by
-  obtain ⟨k, hk⟩ := CFSG.CGT.Timmesfeld75.exists_orderOf_eq_two_pow_of_mem hJ2 hx
-  have hcop : Nat.Coprime (orderOf x) (2 ^ k) := (Nat.coprime_two_right.mpr hodd).pow_right k
-  have hdvd : orderOf x ∣ 2 ^ k := by rw [hk]
-  exact orderOf_eq_one_iff.mp (hcop.eq_one_of_dvd hdvd)
-
-theorem conj_zpow_inv_eq {a u : G} (h : u * a * u⁻¹ = a⁻¹) (n : ℤ) :
-    u * a ^ n * u⁻¹ = (a ^ n)⁻¹ := by
-  rw [← MulAut.conj_apply, map_zpow, MulAut.conj_apply, h, inv_zpow]
-
 theorem invol_mul_zpow_mul {a u : G} (hu : u * u = 1) (h : u * a * u⁻¹ = a⁻¹) (n : ℤ) :
     u * a ^ n * u = a ^ (-n) := by
   have h1 : u * a ^ n * u⁻¹ = a ^ (-n) := by rw [conj_zpow_inv_eq h n, zpow_neg]
@@ -95,7 +92,7 @@ theorem exists_conj_inv_mul_of_involutions_odd {u w : G} (hu : u * u = 1) (hw : 
     Subgroup.mul_mem _ (Subgroup.subset_closure (by simp))
       (Subgroup.subset_closure (by simp))
   refine ⟨(u * w) ^ (k + 1), Subgroup.pow_mem _ huw _, ?_⟩
-  have h1 := inv_pow_mul_mul_pow_of_inverts (left_invol_inverts hu hw) (k + 1)
+  have h1 := inv_pow_mul_mul_pow_of_inverts (dihedral_conj hu hw) (k + 1)
   rw [h1]
   have h2 : (u * w) ^ (2 * (k + 1)) = u * w := by
     rw [show 2 * (k + 1) = orderOf (u * w) + 1 by omega, pow_succ, pow_orderOf_eq_one, one_mul]
@@ -109,8 +106,8 @@ theorem mem_sup_zpowers_of_conj_mem_isPGroup {u w y : G} (hu : u * u = 1) (hw : 
     y ∈ Subgroup.zpowers u ⊔ J := by
   set a := u * w with ha
   have hodd_a : Odd (orderOf a) := by rwa [ha]
-  have hua : u * a * u⁻¹ = a⁻¹ := by rw [ha]; exact left_invol_inverts hu hw
-  obtain ⟨n, hn | hn⟩ := CFSG.RankThree.GF2n.Tim78.mem_closure_pair_involutions hu hw hy
+  have hua : u * a * u⁻¹ = a⁻¹ := by rw [ha]; exact dihedral_conj hu hw
+  obtain ⟨n, hn | hn⟩ := exists_zpow_of_mem_closure_pair hu hw hy
   · have hmem : (a ^ (2 * n))⁻¹ ∈ J := by
       have h := hconj
       rw [hn] at h
@@ -122,9 +119,9 @@ theorem mem_sup_zpowers_of_conj_mem_isPGroup {u w y : G} (hu : u * u = 1) (hw : 
     have hodd2 : Odd (orderOf (a ^ (2 * n))) :=
       hodd_a.of_dvd_nat (orderOf_dvd_of_mem_zpowers
         (Subgroup.mem_zpowers_iff.mpr ⟨2 * n, rfl⟩))
-    have h1 : a ^ (2 * n) = 1 := eq_one_of_mem_isPGroup_of_odd hJ2 hmem' hodd2
+    have h1 : a ^ (2 * n) = 1 := eq_one_of_odd_of_mem hJ2 hmem' hodd2
     have h2 : a ^ n = 1 := by
-      refine eq_one_of_mul_self_eq_one_of_odd ?_ ?_
+      refine eq_one_of_odd_orderOf_of_mul_self ?_ ?_
       · rw [← zpow_add, show n + n = 2 * n by ring]
         exact h1
       · exact hodd_a.of_dvd_nat (orderOf_dvd_of_mem_zpowers
@@ -145,9 +142,9 @@ theorem mem_sup_zpowers_of_conj_mem_isPGroup {u w y : G} (hu : u * u = 1) (hw : 
     have hodd2 : Odd (orderOf (a ^ (2 * n))) :=
       hodd_a.of_dvd_nat (orderOf_dvd_of_mem_zpowers
         (Subgroup.mem_zpowers_iff.mpr ⟨2 * n, rfl⟩))
-    have h1 : a ^ (2 * n) = 1 := eq_one_of_mem_isPGroup_of_odd hJ2 hmem hodd2
+    have h1 : a ^ (2 * n) = 1 := eq_one_of_odd_of_mem hJ2 hmem hodd2
     have h2 : a ^ n = 1 := by
-      refine eq_one_of_mul_self_eq_one_of_odd ?_ ?_
+      refine eq_one_of_odd_orderOf_of_mul_self ?_ ?_
       · rw [← zpow_add, show n + n = 2 * n by ring]
         exact h1
       · exact hodd_a.of_dvd_nat (orderOf_dvd_of_mem_zpowers
@@ -158,12 +155,6 @@ theorem mem_sup_zpowers_of_conj_mem_isPGroup {u w y : G} (hu : u * u = 1) (hw : 
 end General
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isElemAbelian_of_mem_omegaSet {V H E U : Subgroup G} (hV : IsElemAbelian 2 V)
-    (hU : U ∈ omegaSet V H E) : IsElemAbelian 2 U := by
-  obtain ⟨g, rfl, -, -⟩ := mem_omegaSet.mp hU
-  exact isElemAbelian_conjSubgroup' hV g
 
 omit [Finite G] in
 theorem inf_iSub_eq_inf_pCoreOf {V H E U : Subgroup G} (hU : U ∈ omegaSet V H E) :
@@ -184,10 +175,10 @@ theorem inf_pCoreOf_ne_bot_of_mem_omegaSet {V H E U : Subgroup G}
     (hEnorm : (E.subgroupOf H).Normal) (hU : U ∈ omegaSet V H E) :
     U ⊓ pCoreOf 2 H ≠ ⊥ := by
   obtain ⟨g, rfl, hEU, -⟩ := mem_omegaSet.mp hU
-  have hUe : IsElemAbelian 2 (conjSubgroup V g) := isElemAbelian_conjSubgroup' hV g
+  have hUe : IsElemAbelian 2 (conjSubgroup V g) := Quasithin.conjSubgroup_isElemAbelian hV g
   have hUE_le_O : conjSubgroup V g ⊓ E ≤ pCoreOf 2 H := by
     have hp : IsPGroup 2 ↥(conjSubgroup V g ⊓ E : Subgroup G) :=
-      (CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian hUe).to_le inf_le_left
+      (G92.isPGroup_two_of_elem hUe).to_le inf_le_left
     have hnorm' : ((conjSubgroup V g ⊓ E).subgroupOf E).Normal := by
       have : IsMulCommutative E := hE
       infer_instance
@@ -302,13 +293,13 @@ theorem seven_three_three {V H E J : Subgroup G}
   have hwK : w ∈ kSub V H E := le_kSub hwU hw_mem
   have hu2 : u * u = 1 := by
     obtain ⟨Uu, hUu, huUu, -⟩ := mem_dSet.mp hu
-    exact CFSG.CGT.Timmesfeld75.elemAbelian_mul_self
-      (isElemAbelian_of_mem_omegaSet hV hUu) huUu
-  have hv2 : v * v = 1 := CFSG.CGT.Timmesfeld75.elemAbelian_mul_self
-    (isElemAbelian_of_mem_omegaSet hV hUv) hvUv
+    exact Sporadic.Co2Heavy.mul_self_of_isElemAbelian
+      (nineTwoA_isElemAbelian_of_mem_omegaSet hV hUu) huUu
+  have hv2 : v * v = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian
+    (nineTwoA_isElemAbelian_of_mem_omegaSet hV hUv) hvUv
   have hw2 : w * w = 1 :=
-    CFSG.CGT.Timmesfeld75.elemAbelian_mul_self
-      (isElemAbelian_of_mem_omegaSet hV hwU) hw_mem
+    Sporadic.Co2Heavy.mul_self_of_isElemAbelian
+      (nineTwoA_isElemAbelian_of_mem_omegaSet hV hwU) hw_mem
   have hclHuw : Subgroup.closure ({u, w} : Set G) ≤ H :=
     (Subgroup.closure_le H).mpr (by
       rintro x hx
@@ -360,7 +351,7 @@ theorem seven_three_three {V H E J : Subgroup G}
     exact seven_three_A hV hTI hE hUu hwU huUu hw_mem huw_not
   obtain ⟨x₁, hx₁mem, hx₁⟩ := exists_conj_inv_mul_of_involutions_odd hu2 hw2 huw_odd
   obtain ⟨x₂, hx₂mem, hx₂⟩ := exists_conj_inv_mul_of_involutions_odd hw2 hv2
-    (by rwa [CFSG.RankThree.GF2n.Tim78.orderOf_mul_comm'])
+    (by rwa [burnsideF4n_orderOf_mul_comm])
   set x : G := x₁ * x₂ with hxdef
   have hx : x⁻¹ * u * x = v := by
     rw [hxdef, mul_inv_rev]
@@ -563,7 +554,7 @@ theorem seven_three_five {V H E J R : Subgroup G}
     rw [show π.ker = J.subgroupOf H from QuotientGroup.ker_mk' (J.subgroupOf H)]
     exact Subgroup.relIndex_subgroupOf hRH
   have hVq_isPGroup : IsPGroup 2 Vq :=
-    CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian hVq_ea
+    G92.isPGroup_two_of_elem hVq_ea
   have hRq_oddNat : Odd (Nat.card Rq) := by rw [hcardRq]; exact hRodd
   have hRq_coprime : Nat.Coprime 2 (Nat.card Rq) :=
     Nat.coprime_comm.mpr (Nat.coprime_two_right.mpr hRq_oddNat)
@@ -667,7 +658,7 @@ theorem seven_three_five {V H E J R : Subgroup G}
     intro x hx
     have hxV : x ∈ Vq := (Subgroup.mem_inf.mp hx).1
     have hxR : x ∈ Rq := (Subgroup.mem_inf.mp hx).2
-    refine eq_one_of_mem_isPGroup_of_odd hVq_isPGroup hxV ?_
+    refine eq_one_of_odd_of_mem hVq_isPGroup hxV ?_
     have hdvd : orderOf x ∣ Nat.card Rq := by
       have := orderOf_dvd_natCard (⟨x, hxR⟩ : Rq)
       rwa [Subgroup.orderOf_mk] at this

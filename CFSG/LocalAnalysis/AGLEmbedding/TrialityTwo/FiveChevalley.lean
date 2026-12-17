@@ -3,6 +3,7 @@ module
 public import Mathlib.FieldTheory.ChevalleyWarning
 public import Mathlib.LinearAlgebra.QuadraticForm.Basis
 public import CFSG.LocalAnalysis.AGLEmbedding.TrialityTwo.FiveQuadratic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -44,7 +45,7 @@ theorem exists_ne_zero_common_zero [Finite K] (hK : Nat.card K = 2) (hσ : 6 < F
     ∃ x : σ → K, x ≠ 0 ∧ Q₁ x = 0 ∧ Q₂ x = 0 ∧ Q₃ x = 0 := by
   classical
   have := Fintype.ofFinite K
-  have : CharP K 2 := CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero (two_eq_zero hK)
+  have : CharP K 2 := CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero (two_eq_zero_of_natCard_two hK)
   obtain ⟨P₁, hP₁, eP₁⟩ := exists_mvPolynomial Q₁
   obtain ⟨P₂, hP₂, eP₂⟩ := exists_mvPolynomial Q₂
   obtain ⟨P₃, hP₃, eP₃⟩ := exists_mvPolynomial Q₃

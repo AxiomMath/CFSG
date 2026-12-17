@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GaschutzTransfer
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
 import CFSG.RankThree.PartOne.S11d.OutCentral
 import CFSG.RankThree.PartOne.S12.Sec1511SPEFStar
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

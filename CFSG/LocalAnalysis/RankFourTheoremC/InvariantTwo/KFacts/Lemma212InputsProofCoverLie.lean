@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma212In
 public import CFSG.Open.GriessAllModelsStatement
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.CenterCyclic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,15 +13,6 @@ namespace CFSG.LocalAnalysis.RankFourTheoremC
 open Subgroup CFSG.LocalAnalysis.ComponentInitial
 open CFSG.Blueprint.Multiplier (genericOrders exceptionalOrders)
 open CFSG.RankThree.PerfectCover (hopfMultiplier hopfMultiplierEquivGriess)
-
-theorem exists_char_pow_card (K : Type) [Field K] [Finite K] :
-    ∃ r f : ℕ, r.Prime ∧ CharP K r ∧ 1 ≤ f ∧ Nat.card K = r ^ f := by
-  have := Fintype.ofFinite K
-  obtain ⟨r, hchar⟩ := CharP.exists K
-  have hr : r.Prime := CharP.char_is_prime K r
-  have : Fact r.Prime := ⟨hr⟩
-  obtain ⟨n, -, hn⟩ := FiniteField.card K r
-  exact ⟨r, n, hr, hchar, n.pos, by rw [Nat.card_eq_fintype_card, hn]⟩
 
 theorem exists_card_hopfMultiplier_eq (hGA : CFSG.Open.GriessAllModelsStatement) {p : ℕ}
     (hp : p.Prime) (hp5 : 5 ≤ p) {J : Type} [Group J]
@@ -65,7 +57,7 @@ theorem exists_cover_linear {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     {K : Type} [Field K] [Finite K] (e : L ⧸ center L ≃* LinearFlag.projectiveSL n K) :
     ∃ φ : Matrix.SpecialLinearGroup (Fin n) K →* L, Function.Surjective φ ∧
       ∀ s, e (QuotientGroup.mk (φ s)) = LinearFlag.proj n K s := by
-  obtain ⟨r, f, hr, -, hf, hcard⟩ := exists_char_pow_card K
+  obtain ⟨r, f, hr, -, hf, hcard⟩ := exists_charP_card K
   have hadm : CFSG.Assembly.LowTwoRank.StatedLieAdmissible .PSL n r f := by
     refine ⟨hr, hf, by omega, ?_, ?_⟩
     · intro h

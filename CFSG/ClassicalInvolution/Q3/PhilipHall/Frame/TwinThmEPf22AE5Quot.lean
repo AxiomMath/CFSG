@@ -184,14 +184,6 @@ end Quot
 
 section Main
 
-theorem eq_one_of_odd_orderOf {G : Type*} [Group G] {x : G} (h2 : x * x = 1)
-    (hodd : Odd (orderOf x)) : x = 1 := by
-  have h6 : orderOf x ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h2)
-  rcases (Nat.dvd_prime Nat.prime_two).mp h6 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at hodd
-    exact absurd hodd (by decide)
-
 variable {Yt : Type} [Group Yt] [Finite Yt] {Λ : Set (Subgroup Yt)}
 
 theorem inj_map_mk (hΛ : HypOmegaGen Λ)
@@ -293,7 +285,7 @@ theorem ae5_sect_main (hΛ : HypOmegaGen Λ)
         _ = 1 := by rw [hzK.sq, htJ.sq, one_mul]
     have h3 : orderOf (z * t) ∣ Nat.card N := by
       simpa using Subgroup.orderOf_dvd_natCard N hmem
-    exact hzt (eq_one_of_odd_orderOf hsq (hNodd.of_dvd_nat h3))
+    exact hzt (eq_one_of_odd_orderOf_of_mul_self hsq (hNodd.of_dvd_nat h3))
   obtain ⟨ŝ, hŝP, hŝK, hŝ⟩ := ae5_core hS I' (map_mem_quotFamily hK) (map_mem_quotFamily hK') hne'
     hz' hz'' (map_mem_quotFamily hJ) ht' hzt' (Sylow.mapSurjective (QuotientGroup.mk'_surjective N) P)
   rw [Sylow.coe_mapSurjective] at hŝP

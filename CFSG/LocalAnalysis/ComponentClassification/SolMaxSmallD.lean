@@ -32,7 +32,7 @@ theorem le_coreActionKernel_of_diagonal_pump [Finite X] {c t s j : X} {M T X₀ 
     X₀ ≤ UnbalancedLayer.coreActionKernel M := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hM : ⁅M, M⁆ = M := UnbalancedCorr.commutator_eq_of_isPComponent hMC hMpc
+  have hM : ⁅M, M⁆ = M := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hMC hMpc
   set Mt := M.map (MulAut.conj t).toMonoidHom with hMtdef
   obtain ⟨hMtC, hMtpc⟩ := isPComponent_conj hMC hMpc htC
   have hMtK : Mt ≤ UnbalancedLayer.coreActionKernel M :=

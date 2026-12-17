@@ -11,25 +11,6 @@ open scoped Pointwise
 
 variable {G : Type*} [Group G]
 
-theorem exists_mem_conj_le_of_isSylowOf [Finite G] {K T P : Subgroup G} (hT : IsSylowOf 2 T K)
-    (hPK : P ≤ K) (hP : IsPGroup 2 P) : ∃ k ∈ K, ∀ x ∈ P, k * x * k⁻¹ ∈ T := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ⟩ := hT
-  have hP' : IsPGroup 2 (P.subgroupOf K) := hP.comap_of_injective K.subtype K.subtype_injective
-  obtain ⟨Q', hQ'⟩ := hP'.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq K Q Q'
-  refine ⟨((g⁻¹ : K) : G), (g⁻¹ : K).2, fun x hx => ?_⟩
-  have hx' : (⟨x, hPK hx⟩ : K) ∈ P.subgroupOf K := hx
-  have h1 : (⟨x, hPK hx⟩ : K) ∈ ((g • Q : Sylow 2 K) : Subgroup K) := by rw [hg]; exact hQ' hx'
-  have h2 : g⁻¹ * ⟨x, hPK hx⟩ * g ∈ (Q : Subgroup K) := by
-    rw [Sylow.coe_subgroup_smul] at h1
-    have := (Subgroup.mem_pointwise_smul_iff_inv_smul_mem).1 h1
-    simpa [MulAut.conj_apply, mul_assoc] using this
-  have h3 : ((g⁻¹ * ⟨x, hPK hx⟩ * g : K) : G) ∈ T := by
-    rw [← hQ]
-    exact Subgroup.mem_map.2 ⟨_, h2, rfl⟩
-  simpa using h3
-
 theorem exists_two_ne_one {A : Set G} (h : 2 < A.ncard) (hfin : A.Finite) :
     ∃ a ∈ A, ∃ b ∈ A, a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b := by
   obtain ⟨a, b, c, ha, hb, hc, hab, hac, hbc⟩ := (Set.two_lt_ncard_iff hfin).1 h

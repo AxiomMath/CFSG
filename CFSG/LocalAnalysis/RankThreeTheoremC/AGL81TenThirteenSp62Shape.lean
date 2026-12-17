@@ -13,6 +13,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseThree3Sp62CloseBlock
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizer
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualFiveOddCore
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -336,7 +337,7 @@ theorem sp62_omegaEight (hLoc : KFactSp62CfgLocal) (hLevi : KFactBlockLeviU42)
       barM M Pi ≤ normalizer (barM M Y : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
     intro Y hY
     rintro _ ⟨⟨x, hxM⟩, hx, rfl⟩
-    exact mem_normalizer_barM hxM (hY x (Subgroup.mem_subgroupOf.mp hx))
+    exact TenThreeThree.mem_normalizer_barM hxM (hY x (Subgroup.mem_subgroupOf.mp hx))
   have hPiNPi : ∀ x ∈ Pi, x ∈ normalizer ((Pi ⊓ N : Subgroup G) : Set G) := fun x hx =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hx,
       le_normalizer_glbPrimeCore 3 H (hPiH hx)⟩
@@ -346,7 +347,7 @@ theorem sp62_omegaEight (hLoc : KFactSp62CfgLocal) (hLevi : KFactBlockLeviU42)
   have hrel : (barM M I₀ ⊔ barM M (Pi ⊓ N)).relIndex (barM M Pi) ≤ 2 := by
     rw [barM_sup_eq hI₀Pi hPiH hPiM]
     have hdv : (barM M (Pi ⊓ (I₀ ⊔ N))).relIndex (barM M Pi) ∣ (I₀ ⊔ N).relIndex Pi := by
-      have h1 := relIndex_map_dvd (QuotientGroup.mk' (CFSG.pCore 2 ↥M))
+      have h1 := relIndex_map_dvd_of_le (QuotientGroup.mk' (CFSG.pCore 2 ↥M))
         (Subgroup.comap_mono (inf_le_left : Pi ⊓ (I₀ ⊔ N) ≤ Pi) :
           (Pi ⊓ (I₀ ⊔ N)).subgroupOf M ≤ Pi.subgroupOf M)
       have h2 : ((Pi ⊓ (I₀ ⊔ N)).subgroupOf M).relIndex (Pi.subgroupOf M) =
@@ -369,7 +370,7 @@ theorem sp62_omegaEight (hLoc : KFactSp62CfgLocal) (hLevi : KFactBlockLeviU42)
     sp62_sylow_lift hLoc hS hd hdK eK hI₀H h81I
   have hR₀M : R₀ ≤ M := hR₀I.trans (hI₀M.trans inf_le_right)
   have hJM : J₀ ≤ M := hJR.trans hR₀M
-  have hOcop2 := sp62Close_coprime_pCore_two M
+  have hOcop2 := AGLEmbedding.coprime_three_card_pCore_two M
   have hQ : ∀ Q' : Sylow 3 ↥(blockParabolic M (pCoreOf 2 H) L),
       Nat.card (Q' : Subgroup ↥(blockParabolic M (pCoreOf 2 H) L)) = 3 ^ 4 := by
     intro Q'

@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.KE.CTCasesCycloGlue
 public import CFSG.RankThree.Lattice.SteinbergBIOrbitQuotFull
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_2
 
 public section
 
@@ -81,7 +84,7 @@ theorem ordProj_five_four_sub_one_eq_sq_add_one {q : ℕ} (hq : 2 ≤ q) (h5 : 5
     rw [one_pow, mul_comm] at h
     exact h
   rw [hfac, Nat.ordProj_mul 5 hq2nz hq21nz,
-    CFSG.RankThree.PartOne.KE.CTE6.ordProj_eq_one_of_not_dvd h52, one_mul, pow_two]
+    ordProj_eq_one h52, one_mul, pow_two]
 
 theorem five_factors_prod {q : ℕ} (hq : 2 ≤ q) (h5 : 5 ∣ q * q + 1) :
     (([2, 8, 12, 14, 18, 20, 24, 30] : List ℕ).map fun d => ordProj[5] (q ^ d - 1)).prod =
@@ -100,19 +103,19 @@ theorem five_factors_prod {q : ℕ} (hq : 2 ≤ q) (h5 : 5 ∣ q * q + 1) :
     fun h => hpq ((by norm_num : Nat.Prime 5).dvd_of_dvd_pow h)
   have hone_of_not_four_dvd : ∀ d : ℕ, ¬ 4 ∣ d → ordProj[5] (q ^ d - 1) = 1 := by
     intro d hd
-    exact CFSG.RankThree.PartOne.KE.CTE6.ordProj_eq_one_of_not_dvd
-      (fun h => hd ((CFSG.RankThree.PartOne.KE.CTE6.dvd_pow_sub_one_iff (by omega)
+    exact ordProj_eq_one
+      (fun h => hd ((LieType.SeitzGeneration.dvd_pow_sub_one_iff_orderOf (by omega)
         (orderOf_five_of_dvd_sq_add_one h5)).1 h))
   have h2 : ordProj[5] (q ^ 2 - 1) = 1 := hone_of_not_four_dvd 2 (by norm_num)
   have h8 : ordProj[5] (q ^ 8 - 1) = ordProj[5] (q ^ 4 - 1) := by
     have h := ordProj_five_pow_four_mul_sub_one (q := q) (n := 2) hq hQ hQ5 (by norm_num)
     rw [show 4 * 2 = 8 by norm_num] at h
-    rw [h, CFSG.RankThree.PartOne.KE.CTE6.ordProj_eq_one_of_not_dvd (by norm_num : ¬ 5 ∣ 2),
+    rw [h, ordProj_eq_one (by norm_num : ¬ 5 ∣ 2),
       mul_one]
   have h12 : ordProj[5] (q ^ 12 - 1) = ordProj[5] (q ^ 4 - 1) := by
     have h := ordProj_five_pow_four_mul_sub_one (q := q) (n := 3) hq hQ hQ5 (by norm_num)
     rw [show 4 * 3 = 12 by norm_num] at h
-    rw [h, CFSG.RankThree.PartOne.KE.CTE6.ordProj_eq_one_of_not_dvd (by norm_num : ¬ 5 ∣ 3),
+    rw [h, ordProj_eq_one (by norm_num : ¬ 5 ∣ 3),
       mul_one]
   have h14 : ordProj[5] (q ^ 14 - 1) = 1 := hone_of_not_four_dvd 14 (by norm_num)
   have h18 : ordProj[5] (q ^ 18 - 1) = 1 := hone_of_not_four_dvd 18 (by norm_num)
@@ -123,7 +126,7 @@ theorem five_factors_prod {q : ℕ} (hq : 2 ≤ q) (h5 : 5 ∣ q * q + 1) :
   have h24 : ordProj[5] (q ^ 24 - 1) = ordProj[5] (q ^ 4 - 1) := by
     have h := ordProj_five_pow_four_mul_sub_one (q := q) (n := 6) hq hQ hQ5 (by norm_num)
     rw [show 4 * 6 = 24 by norm_num] at h
-    rw [h, CFSG.RankThree.PartOne.KE.CTE6.ordProj_eq_one_of_not_dvd (by norm_num : ¬ 5 ∣ 6),
+    rw [h, ordProj_eq_one (by norm_num : ¬ 5 ∣ 6),
       mul_one]
   have h30 : ordProj[5] (q ^ 30 - 1) = 1 := hone_of_not_four_dvd 30 (by norm_num)
   simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]

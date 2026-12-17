@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GF2Type.Aschbacher1976Full.ShapeHallR
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -12,16 +14,6 @@ open scoped commutatorElement
 section Hall
 
 variable {P : Type*} [Group P] {D E R : Subgroup P} {z : P} {a : P} {k : ℕ}
-
-theorem eq_one_or_eq_of_mem_zpowers_two {x : P} (hz : orderOf z = 2) (hx : x ∈ zpowers z) :
-    x = 1 ∨ x = z := by
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hx
-  have hz2 : z ^ 2 = 1 := by rw [← hz]; exact pow_orderOf_eq_one z
-  rcases Int.even_or_odd' n with ⟨m, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, ← sq, hz2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_two, ← sq, hz2, one_zpow, one_mul, zpow_one]
 
 theorem zpow_mem_zpowers_sq (a : P) (m : ℤ) : a ^ (2 * m) ∈ zpowers (a ^ 2) :=
   mem_zpowers_iff.mpr ⟨m, by rw [← zpow_natCast a 2, ← zpow_mul]; rfl⟩
@@ -106,7 +98,7 @@ theorem Gen.sq_x_mem (c : CritData D E R z) (hg : Gen c a k) (hk : 1 ≤ k) {x :
   have h1 : x * a ^ n * x⁻¹ = a ^ n := by
     rw [hn]
     group
-  rw [conj_zpow_eq hxτ n] at h1
+  rw [szb_conj_zpow hxτ n] at h1
   have h3 := (zpow_eq_zpow_iff_dvd hg.ord).mp h1
   obtain ⟨j, rfl⟩ : ∃ j, k = j + 1 := ⟨k - 1, by omega⟩
   have h4 : (2 : ℤ) ^ j * 2 ∣ 2 ^ j * n := by
@@ -126,7 +118,7 @@ theorem Gen.comm_R_x (c : CritData D E R z) (hg : Gen c a k) (hk : 3 ≤ k) {x :
   obtain ⟨c', hc'⟩ := hg.sq_x_mem c (by omega) hxR hxτ hx2
   obtain ⟨s, hso, hs⟩ := exists_act hg.mem hg.gen hg.ord (by omega) r
   obtain ⟨s', -, hs'⟩ := exists_act hg.mem hg.gen hg.ord (by omega) r⁻¹
-  have hx' : ∀ j : ℤ, x * a ^ j * x⁻¹ = a ^ (((1 : ℤ) + 2 ^ (k - 1)) * j) := conj_zpow_eq hxτ
+  have hx' : ∀ j : ℤ, x * a ^ j * x⁻¹ = a ^ (((1 : ℤ) + 2 ^ (k - 1)) * j) := szb_conj_zpow hxτ
   have hxinv := hg.x_act_inv c (by omega) hxτ
   have hτ2 : a ^ (((1 : ℤ) + 2 ^ (k - 1)) * ((1 : ℤ) + 2 ^ (k - 1))) = a := by
     have := (zpow_eq_zpow_iff_dvd hg.ord (a := a) (m := ((1 : ℤ) + 2 ^ (k - 1)) *

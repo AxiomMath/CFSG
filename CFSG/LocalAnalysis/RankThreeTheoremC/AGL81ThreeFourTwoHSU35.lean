@@ -31,7 +31,7 @@ theorem valid_twistedA_two_threeFourTwoQFive :
 @[expose] def threeFourTwoU35Index : TauCeti.ValidLieTypeIndex :=
   ⟨.twistedA 2 threeFourTwoQFive, valid_twistedA_two_threeFourTwoQFive⟩
 
-private theorem statedClassicalModel_catU35 :
+public theorem statedClassicalModel_catU35 :
     CFSG.Assembly.LowTwoRank.StatedClassicalModel (TauCeti.CFSGIndex.lie threeFourTwoU35Index).Group
       .PSU 3 5 1 := by
   have hL := CFSG.Models.lieModel_twistedA 2 threeFourTwoQFive
@@ -59,7 +59,7 @@ private theorem hsU35_label_facts :
       ((hsU35Gen k (hsU35Label i) : Fin 100) : ℕ) =
         hsU35Labels[(HNUnitaryBridge.smallPerms[(k : ℕ)]!)[(i : ℕ)]!]! := by
   have h := Certificates.certificate31073
-  simp only [hsU35Check, labelsOK, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true,
+  simp only [hsU35Check, labelsOK, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff,
     decide_eq_true_eq, Bool.or_eq_true, bne_iff_ne, ne_eq] at h
   obtain ⟨⟨⟨-, hlt⟩, hdist⟩, hacts⟩ := h
   have hmod : ∀ i < 50, hsU35Labels[i]! % 100 = hsU35Labels[i]! := fun i hi =>
@@ -74,7 +74,7 @@ private theorem hsU35_label_facts :
     · exact absurd h1 h2
   · have hrep := CFSG.AGLEmbedding.MaxD2.wT_rep hsU35_gsU hsU35_giU (hsU35GenWords.getD k [])
     have hk := hacts k k.2
-    simp only [actsOK, allBelow_eq_true, beq_iff_eq] at hk
+    simp only [actsOK, KS.BfsReplay.allBelow_iff, beq_iff_eq] at hk
     have hi := hk i i.2
     show ((wordVal hsU35S (hsU35GenWords.getD k []) (hsU35Label i) : Fin 100) : ℕ) = _
     rw [← hrep.apply (hsU35Label i)]
@@ -94,7 +94,7 @@ theorem nonempty_hsOUA_mulEquiv_catU35 :
     have h1 : (σ k i : ℕ) = (HNUnitaryBridge.smallPerms[(k : ℕ)]!)[(i : ℕ)]! := hσ k i
     simp only [hsU35Label, ← h1]
     have h := Certificates.certificate31073
-    simp only [hsU35Check, labelsOK, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true,
+    simp only [hsU35Check, labelsOK, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff,
       decide_eq_true_eq] at h
     exact (Nat.mod_eq_of_lt (h.1.1.2 _ (σ k i).2)).symm
   set St := CFSG.EvenSporadicStandard.HNRecog.Simple2S5.stabEmb

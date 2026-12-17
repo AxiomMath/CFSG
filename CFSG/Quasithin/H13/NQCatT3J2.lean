@@ -9,7 +9,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAut
 public import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
 public import CFSG.Timmesfeld.RankOne.SL2
 public import CFSG.Sporadic.J2
-public import Certificates.Certificate7161
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import Certificates.Kernel.J2Dc.LatD
+public import Certificates.Data.J2T3K
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -18,14 +23,6 @@ namespace CFSG.Quasithin.H13.NQCat.T3
 open CFSG.Quasithin.H13.NQCat.T513 CFSG.QuasithinUnique CFSG.QuasithinUnique.Ch1.SporLat
   CFSG.Blueprint CFSG.Quasithin.E2P.SporB
 open scoped Pointwise
-
-theorem mem_normalizer_of_map_mem {G H : Type*} [Group G] [Group H] {f : G →* H}
-    (hf : Function.Injective f) {K : Subgroup G} {x : G}
-    (hx : f x ∈ Subgroup.normalizer ((K.map f : Subgroup H) : Set H)) :
-    x ∈ Subgroup.normalizer (K : Set G) := by
-  have := Subgroup.le_normalizer_comap f
-    (show x ∈ (Subgroup.normalizer ((K.map f : Subgroup H) : Set H)).comap f from hx)
-  rwa [Subgroup.comap_map_eq_self_of_injective hf] at this
 
 theorem j2_overgroup
     {Z : Subgroup ↥CFSG.Sporadic.J2.J} (hSZ : j2Ctx.S ≤ Z) :
@@ -137,7 +134,7 @@ theorem mem_normalizer_of_lattice {Γ P : Type} [Group Γ] [Finite Γ] [Group P]
     rw [← hY1]
     exact Subgroup.mem_map_of_mem _ (Subgroup.mem_map_of_mem _
       (Subgroup.mem_sup_left (Subgroup.mem_zpowers x)))
-  exact mem_normalizer_of_map_mem φ.injective (mem_normalizer_of_map_mem
+  exact mem_normalizer_of_map_injective' φ.injective (mem_normalizer_of_map_injective'
     (MulAut.conj g).injective (sup_le Subgroup.le_normalizer hSR' (hY1Z hxY)))
 
 variable {A : Type} [Group A] [Finite A] {Q R S B D : Subgroup A}
@@ -149,7 +146,7 @@ theorem three_j2
     (hnot : ¬ D ≤ Subgroup.normalizer (R : Set A)) :
     (∀ d ∈ D, d ^ 3 ∈ Subgroup.centralizer (Q : Set A)) ∧
       ∃ t ∈ S ⊓ Q, ∀ d ∈ D, t * d * t⁻¹ * d ∈ Subgroup.centralizer (Q : Set A) := by
-  obtain ⟨hnn, hincl⟩ : J2T3K.stmt := Certificates.certificate7161
+  obtain ⟨hnn, hincl⟩ : J2T3K.stmt := KD.J2Dc.j2D_t3
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : IsSimpleGroup NativeSporadic.J2 := CFSG.Sporadic.J2.fam_j2_simplicity.2.2
@@ -209,7 +206,7 @@ theorem three_j2
         Subgroup.normalizer (pImg Q e R : Set (↥Q ⧸ Subgroup.center ↥Q)) := by
       intro t ht
       obtain ⟨s, hsQ, hsS, rfl⟩ := (mem_pImg Q e).1 ht
-      apply mem_normalizer_of_conj_mem
+      apply mem_normalizer_of_forall
       intro y hy
       obtain ⟨r, hrQ, hrR, rfl⟩ := (mem_pImg Q e).1 hy
       have hsr : s * r * s⁻¹ ∈ R :=
@@ -224,7 +221,7 @@ theorem three_j2
         Nat.card_congr (Subgroup.subgroupOfEquivOfLe h.R_le).toEquiv]
       obtain ⟨e₄⟩ := exists_l24_of_lieModel h.R_type
       have hdvd : Nat.card (ModO2 R) ∣ Nat.card R := Subgroup.card_quotient_dvd_card _
-      rw [Nat.card_congr e₄.toEquiv, CFSG.Timmesfeld.RankOne.card_psl2_four] at hdvd
+      rw [Nat.card_congr e₄.toEquiv, K1.Alt.card_psl_two_four] at hdvd
       exact (show 5 ∣ 60 by norm_num).trans hdvd
     have hxR := @mem_normalizer_of_lattice ↥CFSG.Sporadic.J2.J (↥Q ⧸ Subgroup.center ↥Q)
       (Subgroup.toGroup _) _ _ _ ψ j2Ctx.S CFSG.Quasithin.S146zY.j2_S_sylow j2Ctx.S_card

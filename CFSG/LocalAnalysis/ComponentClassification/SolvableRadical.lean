@@ -6,31 +6,6 @@ public section
 
 namespace CFSG.ComponentClassification.SolvableRadical
 
-theorem solvable_sup {G : Type*} [Group G] (left right : Subgroup G) [left.Normal]
-    [Group.IsSolvable left] [Group.IsSolvable right] : Group.IsSolvable (left ⊔ right : Subgroup G) := by
-  let quotient := QuotientGroup.mk' left
-  let image := right.map quotient
-  let restriction : right →* image :=
-    (quotient.domRestrict right).codRestrict image
-      (fun member => Subgroup.mem_map_of_mem quotient member.property)
-  have hsurjective : Function.Surjective restriction := by
-    intro member
-    obtain ⟨lift, hlift, heq⟩ := Subgroup.mem_map.mp member.property
-    exact ⟨⟨lift, hlift⟩, Subtype.ext heq⟩
-  let : Group.IsSolvable image := Group.isSolvable_of_surjective hsurjective
-  have himage : (left ⊔ right).map quotient = image := by
-    rw [Subgroup.map_sup, QuotientGroup.map_mk'_self, bot_sup_eq]
-  let projection : (left ⊔ right : Subgroup G) →* image :=
-    (quotient.domRestrict (left ⊔ right)).codRestrict image
-      (fun member => himage ▸ Subgroup.mem_map_of_mem quotient member.property)
-  let inclusion : left →* (left ⊔ right : Subgroup G) := Subgroup.inclusion le_sup_left
-  have hkernel : projection.ker ≤ inclusion.range := by
-    intro member hmember
-    have hleft : member.val ∈ left := (QuotientGroup.eq_one_iff _).mp
-      (congrArg Subtype.val (MonoidHom.mem_ker.mp hmember))
-    exact ⟨⟨member.val, hleft⟩, Subtype.ext rfl⟩
-  exact Group.isSolvable_of_ker_le_range inclusion projection hkernel
-
 theorem solvable_sSup {G : Type*} [Group G] (subgroups : Set (Subgroup G))
     (hfinite : subgroups.Finite) (hnormal : ∀ subgroup ∈ subgroups, subgroup.Normal)
     (hsolvable : ∀ subgroup ∈ subgroups, Group.IsSolvable subgroup) :
@@ -47,7 +22,7 @@ theorem solvable_sSup {G : Type*} [Group G] (subgroups : Set (Subgroup G))
         (fun candidate hcandidate => hnormal candidate (Set.mem_insert_of_mem _ hcandidate))
         (fun candidate hcandidate => hsolvable candidate (Set.mem_insert_of_mem _ hcandidate))
       rw [sSup_insert]
-      exact solvable_sup subgroup (sSup subgroups)
+      exact OddStandard.HigherRank.YamadaG23.isSolvable_sup_of_normal_solvable subgroup (sSup subgroups)
 
 @[expose] noncomputable def subgroup (G : Type*) [Group G] : Subgroup G :=
   sSup {candidate : Subgroup G | candidate.Normal ∧ Group.IsSolvable candidate}

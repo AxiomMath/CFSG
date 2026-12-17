@@ -107,20 +107,20 @@ theorem List11_1_1Three.of_mulEquiv (e : X ≃* Y) (h : List11_1_1Three X) :
     List11_1_1Three Y := by
   rcases h with h | h | ⟨p, hp, h5, h8, h⟩ | h | ⟨s, h | h⟩ | h | h | h | h | h | h | h | h | h |
     ⟨p, hp, h5, h8, hFF, hE, hN⟩
-  · exact three_alt7 (IsAlt.of_mulEquiv e h)
+  · exact three_alt7 (isAlt_congr e h)
   · exact three_hat7 (IsHat.of_mulEquiv e h)
   · exact three_psl2p hp h5 h8 (IsPSL.of_mulEquiv e h)
   · exact three_psl225 (IsPSL.of_mulEquiv e h)
   · exact three_sl35 (s := s) (Or.inl (IsSLEps3.of_mulEquiv e h))
   · exact three_sl35 (s := s) (Or.inr (IsPSLEps3.of_mulEquiv e h))
-  · exact three_M22 (IsSporadic.of_mulEquiv e h)
+  · exact three_M22 (isSporadic_congr e h)
   · exact three_hatM22 (IsHat.of_mulEquiv e h)
-  · exact three_M23 (IsSporadic.of_mulEquiv e h)
-  · exact three_J1 (IsSporadic.of_mulEquiv e h)
-  · exact three_J2 (IsSporadic.of_mulEquiv e h)
-  · exact three_J4 (IsSporadic.of_mulEquiv e h)
-  · exact three_HS (IsSporadic.of_mulEquiv e h)
-  · exact three_Ru (IsSporadic.of_mulEquiv e h)
+  · exact three_M23 (isSporadic_congr e h)
+  · exact three_J1 (isSporadic_congr e h)
+  · exact three_J2 (isSporadic_congr e h)
+  · exact three_J4 (isSporadic_congr e h)
+  · exact three_HS (isSporadic_congr e h)
+  · exact three_Ru (isSporadic_congr e h)
   · exact three_case4 (A36Case4.of_mulEquiv' e h)
   · have hF := fittingSubgroup_map_mulEquiv' e
     iterate 14 right

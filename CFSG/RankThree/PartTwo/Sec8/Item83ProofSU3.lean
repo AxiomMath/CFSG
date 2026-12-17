@@ -9,6 +9,9 @@ public import CFSG.RankThree.PartTwo.KFacts.K71IdentSU3
 public import CFSG.RankThree.PartTwo.Sec6.Item612Local
 public import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -21,15 +24,6 @@ open CFSG.Assembly.LowTwoRank (StatedSU)
 open CFSG.RankThree.GroupTheory
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-theorem mem_center_of_conj_eq_one {M : Type*} [Group M] {y : M} (hy : MulAut.conj y = 1) :
-    y ∈ Subgroup.center M := by
-  rw [Subgroup.mem_center_iff]
-  intro z
-  have h1 := congrArg (fun φ : MulAut M => φ z) hy
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h1
-  calc z * y = y * z * y⁻¹ * y := by rw [h1]
-    _ = y * z := by group
 
 theorem invTwoBarNontrivial_of_invariant {E U : Subgroup G}
     (hθ : Odd (Nat.card (aschbacherSolvableCore 3 L)))
@@ -146,7 +140,7 @@ theorem exists_data83_of_su3 (h45 : Item4_5) (hKF : KF83SUThree) {A : Subgroup G
         exact hall fun β hβ => by
           by_contra hβin
           exact hno ⟨β, hβ, hβin⟩
-      have h1 := card_le_three_mul_card_inf_of_forall_pow_mul_mem hαF fun β hβ =>
+      have h1 := card_le_three_mul_card_inf_of_pow_mul_mem hαF fun β hβ =>
         hcyc α β (Item82OneProof.commute_of_mem_autThetaQuot hEe hαF hβ)
           (Item82OneProof.pow_three_of_mem_autThetaQuot hEe hαF)
           (Item82OneProof.pow_three_of_mem_autThetaQuot hEe hβ) hαout

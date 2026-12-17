@@ -30,7 +30,7 @@ theorem exists_conj_of_involutions_mod_odd {M : Subgroup G} {a b : G} (_ha : a �
     have hdvd : orderOf c ∣ Nat.card (pPrimeCoreOf 2 M) := by
       have := orderOf_dvd_natCard (⟨c, hab⟩ : pPrimeCoreOf 2 M)
       rwa [Subgroup.orderOf_mk] at this
-    exact Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd M) hdvd
+    exact Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O M) hdvd
   obtain ⟨m, hm⟩ : ∃ m : ℕ, 2 * m = orderOf c + 1 := by
     obtain ⟨k, hk⟩ := hodd
     exact ⟨k + 1, by omega⟩

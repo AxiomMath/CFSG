@@ -3,6 +3,10 @@ module
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.A2Nonsplit.Descent
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.A2Nonsplit.Statements
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.A2Nonsplit.Cocycle
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
 
 public section
 
@@ -24,16 +28,16 @@ theorem exists_conj_mem_of_forall_card_le {p : ℕ} [Fact p.Prime] {C P : Subgro
     (hxC : x ∈ C) (hx : x ^ p = 1) : ∃ c ∈ C, c⁻¹ * x * c ∈ P := by
   classical
   have hPsyl : Nat.card (P.subgroupOf C) = p ^ (Nat.card C).factorization p := by
-    rw [card_subgroupOf_of_le hPC]
+    rw [natCard_subgroupOf hPC]
     obtain ⟨S⟩ := (inferInstance : Nonempty (Sylow p C))
     have hS := Sylow.card_eq_multiplicity S
     refine le_antisymm ?_ ?_
     · have hPp' : IsPGroup p (P.subgroupOf C) := by
         obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hP
-        exact IsPGroup.of_card (n := n) (by rw [card_subgroupOf_of_le hPC, hn])
+        exact IsPGroup.of_card (n := n) (by rw [natCard_subgroupOf hPC, hn])
       obtain ⟨S', hS'⟩ := hPp'.exists_le_sylow
       have h1 := Subgroup.card_le_of_le hS'
-      rw [card_subgroupOf_of_le hPC, Sylow.card_eq_multiplicity] at h1
+      rw [natCard_subgroupOf hPC, Sylow.card_eq_multiplicity] at h1
       exact h1
     · have hR : IsPGroup p ((S : Subgroup C).map C.subtype) := S.isPGroup.map _
       have h2 := hmax _ hR (Subgroup.map_subtype_le _)
@@ -110,7 +114,7 @@ theorem exists_twist_data (hq : Nat.card K % 3 = 2) (hcard : Nat.card K₂ = Nat
   have hσQ : (Matrix.SpecialLinearGroup.map σ Q)⁻¹ * orderThreeSL K₂ *
       Matrix.SpecialLinearGroup.map σ Q = HSL t⁻¹ := by
     have := congrArg (Matrix.SpecialLinearGroup.map σ) hQ
-    rwa [map_mul, map_mul, map_inv, mapSL_orderThreeSL, mapSL_HSL, hσt] at this
+    rwa [map_mul, map_mul, map_inv, mapSL_orderThreeSL, Chevalley.map_HSL, hσt] at this
   have hn_inv : HSL t * (Q⁻¹ * Matrix.SpecialLinearGroup.map σ Q) =
       (Q⁻¹ * Matrix.SpecialLinearGroup.map σ Q) * HSL t⁻¹ := by
     rw [← hQ, ← hσQ]
@@ -166,8 +170,8 @@ theorem exists_cocyc_eq_mul_bcAd {L : Type} [Field L] [Finite L] {q : ℕ}
   have hb : b ^ q = b := by
     have h2 := congrFun hσab ⟨2, by decide⟩
     rwa [tupXZ_two, tupXZ_two, units_frob hσ] at h2
-  obtain ⟨x, hx⟩ := exists_pow_succ_eq hcard hq1 ha
-  obtain ⟨z, hz⟩ := exists_pow_succ_eq hcard hq1 hb
+  obtain ⟨x, hx⟩ := GH74.GLS.Stage2.Bender.Thm1.exists_pow_succ_eq_of_pow_eq_self hcard hq1 ha
+  obtain ⟨z, hz⟩ := GH74.GLS.Stage2.Bender.Thm1.exists_pow_succ_eq_of_pow_eq_self hcard hq1 hb
   refine ⟨cochar vChi x * cochar vTheta z, x, z, cochar_tupXZ x z, ?_⟩
   apply Subtype.ext
   rw [hab, Subgroup.coe_mul, cochar_tupXZ, coe_bcAd_of_eq_rootDiagUnit σ (cochar_tupXZ x z),
@@ -254,7 +258,7 @@ theorem sylowCentral_of_ext {K : Type} [Field K] [Finite K] (hq : Nat.card K % 3
       (by rw [pow_one]; exact hπ3)
   set P' := T3fix (ω := ω) (K := K₂) μ ⊔ Subgroup.zpowers (r * yP hω3) with hP'
   have hcardP' : Nat.card P' = Nat.card (T3fix (ω := ω) (K := K₂) μ) * 3 := by
-    rw [hP', card_sup_of_le_normalizer
+    rw [hP', LocalAnalysis.WeakClosure81.w16g_card_sup_of_inf_eq_bot
       ((Subgroup.zpowers_le).2 (mul_yP_mem_normalizer_T3fix hω3 μ hr))
       (inf_zpowers_eq_bot_of_pow_three hπ3 hπnd), Nat.card_zpowers, hπord]
   have hP'ge : 3 * Nat.card μ ^ 2 ≤ Nat.card P' := by

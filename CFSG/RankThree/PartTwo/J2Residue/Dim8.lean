@@ -5,6 +5,7 @@ public import Mathlib.RepresentationTheory.Basic
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeLineSum
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
 
 public section
 
@@ -13,10 +14,6 @@ namespace CFSG.RankThree.PartTwo.J2Residue
 section Restrict
 
 variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]
-
-private theorem mem_ker_sub_one {f : Module.End K V} {v : V} :
-    v ∈ LinearMap.ker (f - 1) ↔ f v = v := by
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero]
 
 private theorem finrank_ker_restrict [FiniteDimensional K V] {f : V →ₗ[K] V} {W : Submodule K V}
     (hf : ∀ x ∈ W, f x ∈ W) :
@@ -46,9 +43,9 @@ private theorem mem_fixSpace {ρ : Representation K Γ V} {T : Subgroup Γ} {v :
   constructor
   · intro h t ht
     have := h ⟨t, ht⟩
-    rwa [mem_ker_sub_one] at this
+    rwa [mem_ker_sub_one_iff] at this
   · intro h t
-    rw [mem_ker_sub_one]
+    rw [mem_ker_sub_one_iff]
     exact h t t.2
 
 private theorem fixSpace_anti {ρ : Representation K Γ V} {T₁ T₂ : Subgroup Γ} (h : T₁ ≤ T₂) :
@@ -59,9 +56,9 @@ private theorem fixSpace_anti {ρ : Representation K Γ V} {T₁ T₂ : Subgroup
 private theorem fixSpace_closure_pair {ρ : Representation K Γ V} {d s : Γ} (hd : ρ d = 1) :
     fixSpace ρ (Subgroup.closure ({d, s} : Set Γ)) = LinearMap.ker (ρ s - 1) := by
   refine le_antisymm (fun v hv => ?_) (fun v hv => ?_)
-  · exact mem_ker_sub_one.mpr
+  · exact mem_ker_sub_one_iff.mpr
       (mem_fixSpace.mp hv s (Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)))
-  · have hv' : ρ s v = v := mem_ker_sub_one.mp hv
+  · have hv' : ρ s v = v := mem_ker_sub_one_iff.mp hv
     rw [mem_fixSpace]
     have hd' : ρ d v = v := by rw [hd]; rfl
     let H : Subgroup Γ :=
@@ -89,14 +86,14 @@ private theorem fixSpace_closure_triple {ρ : Representation K Γ V} {d s t : Γ
       LinearMap.ker (ρ s - 1) ⊓ LinearMap.ker (ρ t - 1) := by
   refine le_antisymm (fun v hv => ?_) (fun v hv => ?_)
   · refine Submodule.mem_inf.mpr ⟨?_, ?_⟩
-    · exact mem_ker_sub_one.mpr
+    · exact mem_ker_sub_one_iff.mpr
         (mem_fixSpace.mp hv s (Subgroup.subset_closure (by simp)))
-    · exact mem_ker_sub_one.mpr
+    · exact mem_ker_sub_one_iff.mpr
         (mem_fixSpace.mp hv t (Subgroup.subset_closure (by simp)))
   · rw [Submodule.mem_inf] at hv
     obtain ⟨hv₁, hv₂⟩ := hv
-    have hv₁' : ρ s v = v := mem_ker_sub_one.mp hv₁
-    have hv₂' : ρ t v = v := mem_ker_sub_one.mp hv₂
+    have hv₁' : ρ s v = v := mem_ker_sub_one_iff.mp hv₁
+    have hv₂' : ρ t v = v := mem_ker_sub_one_iff.mp hv₂
     rw [mem_fixSpace]
     have hd' : ρ d v = v := by rw [hd]; rfl
     let H : Subgroup Γ :=
@@ -573,7 +570,7 @@ theorem eight_le_finrank (h3 : (3 : K) ≠ 0) [FiniteDimensional K V] (ρ : Repr
       _ = ρ ((σ₂⁻¹ : S) : Γ) := by rw [hbb, one_mul]
   have hbV : ∀ x ∈ LinearMap.ker (a - 1), b x ∈ LinearMap.ker (a - 1) := by
     intro x hx
-    rw [mem_ker_sub_one] at hx ⊢
+    rw [mem_ker_sub_one_iff] at hx ⊢
     have h1 : a * b = b * a := hcomm.eq
     calc a (b x) = (a * b) x := (mul_apply_eq_comp a b x).symm
       _ = (b * a) x := by rw [h1]
@@ -581,7 +578,7 @@ theorem eight_le_finrank (h3 : (3 : K) ≠ 0) [FiniteDimensional K V] (ρ : Repr
       _ = b x := by rw [hx]
   have hnV : ∀ x ∈ LinearMap.ker (a - 1), ρ n x ∈ LinearMap.ker (a - 1) := by
     intro x hx
-    rw [mem_ker_sub_one] at hx ⊢
+    rw [mem_ker_sub_one_iff] at hx ⊢
     have h1 : ρ n * a = ρ ((σ₁⁻¹ : S) : Γ) * ρ n := by
       have h := congrArg (fun f : Module.End K V => f * ρ n) hconj₁
       simpa [mul_assoc, hninv_mul] using h

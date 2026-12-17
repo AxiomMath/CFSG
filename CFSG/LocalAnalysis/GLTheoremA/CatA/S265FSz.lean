@@ -16,6 +16,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieReduce
 public import CFSG.LocalAnalysis.GLTheoremA.S11.Basic
 public import CFSG.RankThree.PartOne.K159.AutCore
 public import CFSG.RankThree.PartOne.K159.AutSzIso
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Blueprint.LieModelAPI
 
 public section
 
@@ -53,15 +55,7 @@ theorem tyE_split {S : Type} [Group S] (h : catalogIs S tyE) :
       exact ⟨.lie ⟨.tits, hv⟩, trivial, he⟩
     | _ => exact hi.elim
 
-private theorem s265f_suzukiModel_of_lieModel {R : Type} [Group R] {n : ℕ}
-    (h : CFSG.Blueprint.LieModel R .twistedB2 0 2 n) : SuzukiModel R 2 n := by
-  rcases h with ⟨ht, -⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩ | ⟨-, -, hS⟩
-  · exact absurd ht (by decide)
-  · exact absurd ht (by decide)
-  · exact absurd ht (by decide)
-  · exact hS
-
-private theorem s265f_sz32_model {R : Type} [Group R] (h : catalogIs R tySz32) : SuzukiModel R 2 5 := by
+public theorem s265f_sz32_model {R : Type} [Group R] (h : catalogIs R tySz32) : SuzukiModel R 2 5 := by
   obtain ⟨i, hi, ⟨e⟩⟩ := h
   cases i with
   | cyclic _ _ => exact hi.elim
@@ -77,7 +71,7 @@ private theorem s265f_sz32_model {R : Type} [Group R] (h : catalogIs R tySz32) :
       have hS := CFSG.RankThree.PartTwo.Sec4.Census.suzukiModel_of_index 2 hv
       have hL : CFSG.Blueprint.LieModel (TauCeti.CFSGIndex.lie ⟨.suzuki 2, hv⟩).Group .twistedB2 0 2 5 :=
         Or.inr (Or.inr (Or.inr ⟨rfl, rfl, hS⟩))
-      exact s265f_suzukiModel_of_lieModel (LieModel.of_mulEquiv e.symm hL)
+      exact RankThree.PartOne.K133.suzukiModel_of_lieModel (LieModel.of_mulEquiv e.symm hL)
     | _ => exact hi.elim
 
 section Sz
@@ -86,7 +80,7 @@ section Sz
 private theorem s265f_sz_aut_card_le {R : Type} [Group R] [Finite R] {f : ℕ} (hS : SuzukiModel R 2 f)
     (hZ : Subgroup.center R = ⊥) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {A : Subgroup (MulAut R)}
     (hA : IsElemAbelian p A) : Nat.card A ≤ p ^ 2 := by
-  have h1 := HDesc.card_le_prime_mul_inf_inner hp (HDesc.suzuki_outer_cyclic hS) hA
+  have h1 := HDesc.card_le_prime_mul_inf_inner hp (Quasithin.H13.KGInsp4316.outer_cyclic_sz hS) hA
   obtain ⟨hel, hcard⟩ := HDesc.inner_part_elemAbelian hZ hA
   have h2 : Nat.card ↥(A ⊓ CFSG.ComponentClassification.OuterAutomorphisms.inner R) ≤ p := by
     rw [← hcard]
@@ -99,16 +93,6 @@ end Sz
 
 section Main
 
-
-theorem s265f_not_der {p : ℕ} (hp : p.Prime) {lab : LargeEvenLabel} (hlab : LargeEvenInLambda2 lab)
-    (hpn : p ∣ lab.n) : lab.tag ≠ .B2der ∧ lab.tag ≠ .G2der ∧ lab.tag ≠ .twF4der := by
-  obtain ⟨tg, r, nn⟩ := lab
-  obtain ⟨hn, hl⟩ := hlab
-  dsimp only at hl hpn
-  have key : ∀ (hnn : nn = 1), False := fun hnn => by
-    rw [hnn] at hpn
-    exact hp.one_lt.ne' (Nat.dvd_one.1 hpn)
-  refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩ <;> dsimp only at h <;> subst h <;> exact key hl.2
 
 private theorem s265f_tag_twB2 {lab : LargeEvenLabel} {R : Type} [Group R] (hM : MarkedModel lab R)
     (h3 : ¬ 3 ∣ Nat.card R) (hder : lab.tag ≠ .B2der ∧ lab.tag ≠ .G2der ∧ lab.tag ≠ .twF4der) :
@@ -153,11 +137,11 @@ theorem s265f_false_of_sz32 {p : ℕ} {S B T : Subgroup Ω} {x b : Ω} (cfg : QU
     obtain ⟨tg, r, nn⟩ := lab
     dsimp only at htag
     subst htag
-    exact s265f_suzukiModel_of_lieModel (by simpa [MarkedModel, markTag, markRank, markChar, markDeg] using hM)
+    exact RankThree.PartOne.K133.suzukiModel_of_lieModel (by simpa [MarkedModel, markTag, markRank, markChar, markDeg] using hM)
   obtain ⟨hsimple, hnab⟩ := chev_pSimple_simple_nonabelian hp cfg.comp
   obtain ⟨a, c, hac⟩ := hnab
   have := hsimple
-  have hZ : Subgroup.center (PSimple 5 S) = ⊥ := FR.center_eq_bot_of_simple_nonab hac
+  have hZ : Subgroup.center (PSimple 5 S) = ⊥ := center_eq_bot_of_ne hac
   obtain ⟨A, hA, hA3⟩ := qu_aut_rank' cfg
   have hle := s265f_sz_aut_card_le hSz hZ hp hp2 hA
   have : (5 : ℕ) ^ 2 < 5 ^ 3 := by norm_num

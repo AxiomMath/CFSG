@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.U4FF.ClassUminusA
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -599,14 +601,6 @@ theorem odd_card_Eu_ne_zero {n : ℕ} (hK : Nat.card K = (2 ^ n) ^ 2) :
   rw [h1, h2]
   exact odd_formula hn e he
 
-theorem odd_cast_eq_one {k : Type} [Field k] [CharP k 2] {m : ℕ} (hm : Odd m) :
-    (m : k) = 1 := by
-  obtain ⟨j, rfl⟩ := hm
-  have h2 : (2 : k) = 0 := CharTwo.two_eq_zero
-  push_cast
-  rw [h2]
-  ring
-
 omit [Finite K] [CharP K 2] in
 theorem pow_sub_one_algebraMap {k : Type} [Field k] [Algebra K k] {n : ℕ} (hq : 1 < 2 ^ n)
     {x : K} (hx : x ^ 2 ^ n = x) :
@@ -635,7 +629,7 @@ theorem sum_Eu_pow_eq_one {n : ℕ} [Fintype ↥(LowerU K n)] (hK : Nat.card K =
     refine Finset.sum_congr rfl (fun u _ => ?_)
     by_cases h : Eu n u = 0 <;> simp [h]
   rw [hcount]
-  exact odd_cast_eq_one (odd_card_Eu_ne_zero hK)
+  exact cast_odd_eq_one (odd_card_Eu_ne_zero hK)
 
 end Final
 

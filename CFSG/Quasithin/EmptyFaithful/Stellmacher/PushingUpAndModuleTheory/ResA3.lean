@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ResA1
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -69,7 +71,7 @@ theorem R_le_VC {U T C : Subgroup G} (hS : SFourC U T C)
     (eT : ↥T ≃* Perm (Fin 4)) {x : G} (hx : x ∈ pCoreOf 2 U) :
     ∃ w ∈ klein4, ∃ z ∈ C, x = tau eT w * z := by
   have hxU : x ∈ U := (CFSG.LieType.BorelTits.pCoreOf_le 2 U) hx
-  obtain ⟨t, ht, z, hz, rfl⟩ := mem_sup_of_commute hS.comm (hS.sup ▸ hxU)
+  obtain ⟨t, ht, z, hz, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hS.comm (hS.sup ▸ hxU)
   refine ⟨eT ⟨t, ht⟩, ?_, z, hz, by rw [mem_T_eq eT t ht]⟩
   by_contra hw
   obtain ⟨g, hg⟩ := exists_not_pow_eight _ hw

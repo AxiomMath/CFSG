@@ -30,7 +30,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.S12.Bridge
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Prop123
 public import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Proof
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.McBride
 
 public section
 
@@ -90,7 +91,7 @@ theorem ggE78LocalRankThree_holds :
       eAdj.trans (eC.symm.trans (CFSG.LocalAnalysis.GLTheoremA.CanonInn.quotCenterEquivOfBot hZ))
     let χ : adjointGroup Tag.E7 K →* X := eAdjX.toMonoidHom
     have hχ : Function.Injective χ := eAdjX.injective
-    rcases three_dvd_two_pow_pred_or_succ n with hdiv | hdiv
+    rcases ltqS1_three_dvd n with hdiv | hdiv
     ·
       have hp3 : (3 : ℕ).Prime := by norm_num
       have hpK : 3 ∣ Nat.card K - 1 := by rw [hKcard]; exact hdiv
@@ -134,7 +135,7 @@ theorem ggE78LocalRankThree_holds :
       eAdj.trans (eC.symm.trans (CFSG.LocalAnalysis.GLTheoremA.CanonInn.quotCenterEquivOfBot hZ))
     let χ : adjointGroup Tag.E8 K →* X := eAdjX.toMonoidHom
     have hχ : Function.Injective χ := eAdjX.injective
-    rcases three_dvd_two_pow_pred_or_succ n with hdiv | hdiv
+    rcases ltqS1_three_dvd n with hdiv | hdiv
     ·
       have hp3 : (3 : ℕ).Prime := by norm_num
       have hpK : 3 ∣ Nat.card K - 1 := by rw [hKcard]; exact hdiv

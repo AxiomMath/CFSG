@@ -14,7 +14,6 @@ import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 import CFSG.LocalAnalysis.SectionRank.TitsCover
 import CFSG.LocalAnalysis.SeitzReduction.CrossCharInputs
@@ -35,7 +34,6 @@ import CFSG.LocalAnalysis.SeitzReduction.RankOneBranches
 import CFSG.LocalAnalysis.SeitzReduction.RankOneHypStarDef
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotAlignImagesSwap
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotUniqueTypeGraph
-import CFSG.Quasithin.Background.A3Components
 import CFSG.Quasithin.Background.A3ComponentsAmbient
 import CFSG.Quasithin.Background.B1MoreElevenD
 import CFSG.Quasithin.Background.B1MoreElevenF
@@ -43,7 +41,6 @@ import CFSG.Quasithin.Background.B1MoreNineG
 import CFSG.Quasithin.Background.B4ModelsAction
 import CFSG.Quasithin.Background.B4ModelsIso
 import CFSG.Quasithin.Background.C2Basic
-import CFSG.Quasithin.Background.E1
 import CFSG.Quasithin.Background.E1Sec4
 import CFSG.Quasithin.Background.E1Sec5
 import CFSG.Quasithin.Background.E1Sec8
@@ -57,20 +54,15 @@ import CFSG.RankThree.Classical.SteinbergBJSymplecticSquareZeroCentralizer
 import CFSG.Sporadic.Bridge.LyData
 import CFSG.Sporadic.Fi24.Faithful
 import CFSG.Sporadic.Fi24.SepSpec
-import CFSG.Sporadic.HN.CertificateBase
-import CFSG.Sporadic.J4Base
 import CFSG.Sporadic.Ly.ActionBase
-import CFSG.Sporadic.Ly.CertificateBase
 import CFSG.Sporadic.Ly.FaithSpec
 import CFSG.Sporadic.Ly.OrbitSpec
 import CFSG.Sporadic.Ly.Simple
-import CFSG.Sporadic.LyBase
-import CFSG.Sporadic.ON.SimpleBase
-import CFSG.Sporadic.Presentation.Ly
 import CFSG.Sporadic.Schreier.LyChain11
-import Certificates.Certificate1016Base
 import Certificates.Certificate1021
-import Certificates.Certificate3085Base
+import CFSG.Sporadic.Presentation.LyInputs
+import Certificates.Data.CFSGNative.SectionRank.J4Local
+meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -343,9 +335,6 @@ private theorem e6TwoT31_map_sl_injective
     (M : Matrix (Fin 6) (Fin 6) S) i j) h
   exact hf h1
 
-private theorem e6TwoT31_card_F2 : Nat.card F2 = 2 := by
-  rw [GaloisField.card 2 1 (by omega), pow_one]
-
 @[expose] noncomputable def e6TwoT31 :
     EC :=
   E6Pilot.slToAdjointE6 F2 (Matrix.SpecialLinearGroup.map (ZMod.castHom (dvd_refl 2) F2) e6TwoT31SL)
@@ -358,7 +347,7 @@ theorem e6TwoT31_mem_lE :
 theorem orderOf_e6TwoT31 :
     orderOf e6TwoT31 = 31 := by
   have hinj : Function.Injective (E6Pilot.slToAdjointE6 F2) :=
-    E6Pilot.injective_slToAdjointE6_two e6TwoT31_card_F2
+    E6Pilot.injective_slToAdjointE6_two FF81.CentE6.card_F2
   have hmap_inj : Function.Injective
       (Matrix.SpecialLinearGroup.map (n := Fin 6) (ZMod.castHom (dvd_refl 2) F2)) :=
     e6TwoT31_map_sl_injective (ZMod.castHom (dvd_refl 2) F2).injective
@@ -379,7 +368,7 @@ theorem orderOf_e6TwoT31 :
 theorem lE_inf_centralizer_e6TwoT31 :
     lE ⊓ Subgroup.centralizer ({e6TwoT31} : Set EC) = Subgroup.zpowers e6TwoT31 := by
   have hinj : Function.Injective (E6Pilot.slToAdjointE6 F2) :=
-    E6Pilot.injective_slToAdjointE6_two e6TwoT31_card_F2
+    E6Pilot.injective_slToAdjointE6_two FF81.CentE6.card_F2
   have hrange : (E6Pilot.slToAdjointE6 F2).range = lE := E6Pilot.range_slToAdjointE6
   let : Fintype F2 := Fintype.ofFinite F2
   have hcard : Fintype.card F2 = 2 := by

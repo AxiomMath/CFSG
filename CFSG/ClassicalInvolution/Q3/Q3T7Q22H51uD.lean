@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7Q22H51uC
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q2205
 public import CFSG.ClassicalInvolution.Q3.Q3T6DH51Layer
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q22H51uB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -88,10 +90,10 @@ theorem exists_triple3 {K K' K₃ : Subgroup G} {z u₁ u₂ u₃ : G}
       c₁₃ := c13
       c₂₃ := c23
       hB := h.isElemAbelian_B
-      hzB := T7B.mem_closure_snd
+      hzB := mem_closure_snd
       hz1 := h.hz.ne_one
-      h₁₂ := T7B.mem_closure_fst
-      h₂₃ := T7B.mem_closure_thd
+      h₁₂ := mem_closure_fst
+      h₂₃ := mem_closure_thd
       hgen := le_rfl }⟩
 
 end Frame
@@ -130,7 +132,7 @@ theorem hyp51At_of_triple3 (hrows : TwinSqAlphaAll3) {K₀ : Subgroup G}
     rcases hc with rfl | rfl
     · exact hT.h₁₂
     · exact B.mul_mem hT.h₁₂ hT.hzB
-  have hcc : c * c = 1 := Lemma52Proof.mul_self_eq_one_of_mem hT.hB hcB
+  have hcc : c * c = 1 := PhilipHall.Frame.FrameAEmptyPf.elem_sq hT.hB hcB
   have hc2 : IsPGroup 2 (Subgroup.zpowers c) := ExactLayer.isPGroup_zpowers_of_sq_eq_one hcc
   have hcomm_c : ∀ x : G, v₁ * x = x * v₁ → v₂ * x = x * v₂ → z * x = x * z → c * x = x * c := by
     intro x h1 h2 hz
@@ -156,7 +158,7 @@ theorem hyp51At_of_triple3 (hrows : TwinSqAlphaAll3) {K₀ : Subgroup G}
   have hMz : IsClassicalMember3 J₃ z :=
     (Q3T8.Asc77.isClassicalMember_of_twin hΩ hT.mem₃ hT.uniq₃).toQ3 (by norm_num)
   have hnab : ∃ x y : G, x * y ≠ y * x := Q3T8.Asc77.T7C.exists_not_commute_of_stand hst
-  have hnc : ¬ ({c} : Set G) ⊆ Subgroup.center G := Balance.not_subset_center_of_ne_one hnab hc1
+  have hnc : ¬ ({c} : Set G) ⊆ Subgroup.center G := not_subset_center_of_ne_one hnab hc1
   have hv₁M' : v₁ ∈ trivialOnQuot M' :=
     Q3T8.Asc77.T7J.twin_le_trivialOnQuot hΩ hT.mem₁ hM'Ω (fun h => hM'₁ h.symm) hT.uniq₁ hM'u
       (hT.syl₁.1 hT.v₁R)

@@ -37,7 +37,7 @@ private theorem exists_frobenius_ext {n : ℕ} {K : Type} [Field K] [Finite K]
       (algebraMap (ZMod 2) K)) x
   obtain ⟨j, hj⟩ : ∃ j : ℕ, ∀ c : K, δ c = c ^ 2 ^ j := by
     obtain ⟨j, hj⟩ := FiniteField.exists_forall_apply_eq_pow (ZMod 2) 2 K
-      (AlgEquiv.ofRingEquiv hcomm)
+      (AlgEquiv.ofCommutes _ hcomm)
     rw [Nat.card_zmod] at hj
     exact ⟨j, hj⟩
   obtain ⟨ω, hω⟩ := exists_orderOf_eq_three hK

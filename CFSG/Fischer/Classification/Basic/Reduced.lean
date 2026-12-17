@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Fischer.Classification.Basic.WidthOne
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -11,14 +12,6 @@ open CFSG.Blueprint.Fischer CFSG.Fischer
 variable {X : Type} [Group X] {E : Set X}
 
 section Words
-
-theorem Pair.mul_conj_eq (hP : Pair X E) {p a : X} (hp : p ∈ E) (ha : a ∈ E)
-    (hap : a * p ≠ p * a) : p * a * p * (p * a)⁻¹ = a := by
-  rw [mul_inv_rev, Pair.inv_eq hP ha, Pair.inv_eq hP hp]
-  calc p * a * p * (a * p) = p * (a * p * a) * p := by simp only [mul_assoc]
-    _ = p * (p * a * p) * p := by rw [Pair.mul_mul_eq hP ha hp hap]
-    _ = p * p * a * (p * p) := by simp only [mul_assoc]
-    _ = a := by rw [Pair.mul_self hP hp, one_mul, mul_one]
 
 theorem Pair.mul_conj_eq_conj (hP : Pair X E) {p q a : X} (hp : p ∈ E) (hq : q ∈ E) (ha : a ∈ E)
     (haq : a * q ≠ q * a) : p * a * q * (p * a)⁻¹ = p * q * a * (p * q)⁻¹ := by
@@ -92,11 +85,6 @@ end Rel
 
 section Reduced
 
-theorem commute_conj_iff (g w a : X) :
-    w * (g * a * g⁻¹) = g * a * g⁻¹ * w ↔ g⁻¹ * w * g * a = a * (g⁻¹ * w * g) := by
-  have h := conj_commute_iff g (g⁻¹ * w * g) a
-  rwa [show g * (g⁻¹ * w * g) * g⁻¹ = w by group] at h
-
 theorem Pair.eq_of_forall_commute_iff (hP : Pair X E) (hZ : Subgroup.center X = ⊥)
     (hs : IsSimpleGroup (commutator X)) {x y : X} (hx : x ∈ E) (hy : y ∈ E)
     (h : ∀ w ∈ E, w * x = x * w ↔ w * y = y * w) : x = y := by
@@ -109,7 +97,7 @@ theorem Pair.eq_of_forall_commute_iff (hP : Pair X E) (hZ : Subgroup.center X = 
   have hconj : ∀ g : X, ∀ a ∈ E, ∀ b ∈ E, R a b → R (g * a * g⁻¹) (g * b * g⁻¹) := by
     intro g a _ b _ hab w hw
     have hw' : g⁻¹ * w * g ∈ E := by simpa using Pair.conj_mem hP hw g⁻¹
-    rw [commute_conj_iff, commute_conj_iff]
+    rw [conj_comm_iff_TwoGame, conj_comm_iff_TwoGame]
     exact hab _ hw'
   have hcomm : x * y = y * x := (h x hx).1 rfl
   have ht1 : x * y ≠ 1 := fun h1 =>
@@ -121,7 +109,7 @@ theorem Pair.eq_of_forall_commute_iff (hP : Pair X E) (hZ : Subgroup.center X = 
       exact hrefl a ha
     · have hay : a * y ≠ y * a := fun h' => hax ((h a ha).2 h')
       have := hconj (x * a) x hx y hy h
-      rwa [Pair.mul_conj_eq hP hx ha hax, Pair.mul_conj_eq_conj hP hx hy ha hay] at this
+      rwa [Pair.conj_mul_left hP hx ha hax, Pair.mul_conj_eq_conj hP hx hy ha hay] at this
   obtain ⟨a, ha, b, hb, hab⟩ := Pair.exists_not_commute hP hZ
   have hk : a * b ∈ commutator X := by
     have := Pair.mul_inv_mem_commutator hP hb ha
@@ -173,7 +161,7 @@ theorem Pair.eq_of_localClass_eq (hP : Pair X E) (hZ : Subgroup.center X = ⊥)
           rw [← h] at hmem
           exact hax hmem.2.2
         have := hconj (x * a) x hx y hy h
-        rwa [Pair.mul_conj_eq hP hx ha hax, Pair.mul_conj_eq_conj hP hx hy ha hay] at this
+        rwa [Pair.conj_mul_left hP hx ha hax, Pair.mul_conj_eq_conj hP hx hy ha hay] at this
   obtain ⟨d, hd, e, he, hde, hcomm⟩ := Pair.exists_ne_commute hP hs hna
   obtain ⟨k, hk, rfl⟩ := Pair.exists_mem_commutator_conj hP hd he
   have hR := Pair.rel_of_mem_commutator hP hZ hs R hrefl hsymm htrans hconj ht1 ht hk d hd

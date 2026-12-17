@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.Basic
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.Coords
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.PureAAux2
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.E8.RootTuples
+import CFSG.Shared.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.Opposite
 
 public noncomputable section
 
@@ -99,10 +100,10 @@ theorem twPure_of_dich (c : TwClass) (hdat : DichData c.tag) (K : Type) [Field K
   intro g hg hC
   have hcomm := TwBasicAux.frame_commute c D
   have hU₁ : Uθ c.tag K ≤ c.X₁ D :=
-    TwBasicAux.rootSubgroup_le_frame D (TwBasicAux.highRoot_mem_S₁ c)
+    TwCoordsAux.rootSubgroup_le_frame D (CoordsAux.highRoot_mem_S₁ c)
       (Pθ_le_normalizer_Uθ _ D.L (parabolicLevi_le_parabolicSubgroup _ D.g_mem))
   have hV₁ : Heis.Uneg c.tag K ≤ c.X₁ D :=
-    TwBasicAux.rootSubgroup_le_frame D (TwBasicAux.neg_highRoot_mem_S₁ c)
+    TwCoordsAux.rootSubgroup_le_frame D (CoordsAux.neg_highRoot_mem_S₁ c)
       (Lθ_le_normalizer_Uneg _ D.L D.g_mem)
   have hco := twCoords c K hK D
   have hZ : ∀ d ∈ (c.X₁ D ⊔ c.X₂ D) ⊓ Qθ c.tag K,

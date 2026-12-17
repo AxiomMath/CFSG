@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.Kleidman.ThreeLocalCentralizerAnalysis.
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import CFSG.Permutation.FinPackDec
 public import CFSG.Permutation.FinPackSignCount
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -24,11 +25,9 @@ local notation "A6" => alternatingGroup (Fin 6)
 
 @[expose] def C0 : ℕ := 5513985
 
-theorem hn6 : 6 ≤ 16 := by norm_num
+theorem cd_mul (x y : A6) : cd (x * y) = mulK 6 (cd x) (cd y) := enc_mul six_le x.1 y.1
 
-theorem cd_mul (x y : A6) : cd (x * y) = mulK 6 (cd x) (cd y) := enc_mul hn6 x.1 y.1
-
-theorem cd_inv (x : A6) : cd x⁻¹ = invCK 6 (cd x) := enc_inv_invCK hn6 x.1
+theorem cd_inv (x : A6) : cd x⁻¹ = invCK 6 (cd x) := enc_inv_invCK six_le x.1
 
 theorem cd_one : cd 1 = E6 := by
   unfold cd E6
@@ -38,14 +37,14 @@ theorem cd_c0 : cd c0A6 = C0 := by
   unfold cd C0
   decide +kernel
 
-theorem cd_inj {x y : A6} (h : cd x = cd y) : x = y := Subtype.ext (enc_inj hn6 h)
+theorem cd_inj {x y : A6} (h : cd x = cd y) : x = y := Subtype.ext (enc_inj six_le h)
 
 theorem cd_eq_iff {x y : A6} : x = y ↔ Nat.beq (cd x) (cd y) = true := by
   rw [Nat.beq_eq]
   exact ⟨congrArg cd, cd_inj⟩
 
 theorem evenK_cd (x : A6) : evenK 6 (cd x) = true :=
-  (sign_eq_one_iff_evenK hn6 x.1).1 (Perm.mem_alternatingGroup.1 x.2)
+  (sign_eq_one_iff_evenK six_le x.1).1 (Perm.mem_alternatingGroup.1 x.2)
 
 theorem forall_cd {Q : ℕ → Bool} (h : walkK 6 (fun c => !evenK 6 c || Q c) 6 0 0 0 = true)
     (x : A6) : Q (cd x) = true := by
@@ -57,7 +56,7 @@ theorem forall_cd {Q : ℕ → Bool} (h : walkK 6 (fun c => !evenK 6 c || Q c) 6
 theorem exists_cd_eq {d : ℕ} (h : (permValidK 6 d && evenK 6 d) = true) : ∃ x : A6, cd x = d := by
   rw [Bool.and_eq_true] at h
   obtain ⟨σ, rfl⟩ := exists_enc_of_permValidK h.1
-  exact ⟨⟨σ, Perm.mem_alternatingGroup.2 ((sign_eq_one_iff_evenK hn6 σ).2 h.2)⟩, rfl⟩
+  exact ⟨⟨σ, Perm.mem_alternatingGroup.2 ((sign_eq_one_iff_evenK six_le σ).2 h.2)⟩, rfl⟩
 
 theorem mem_map_cd {x : A6} {L : List A6} : x ∈ L ↔ memK (cd x) (L.map cd) = true := by
   rw [memK_iff, List.mem_map]
@@ -66,7 +65,7 @@ theorem mem_map_cd {x : A6} {L : List A6} : x ∈ L ↔ memK (cd x) (L.map cd) =
 theorem card_filter_cd (f : ℕ → Bool) :
     (univ.filter fun g : A6 => f (cd g) = true).card =
       cntK 6 (fun c => f c && evenK 6 c) 6 0 0 0 := by
-  rw [← card_sign_filter_eq_cntK hn6]
+  rw [← card_sign_filter_eq_cntK six_le]
   refine Finset.card_bij (fun g _ => g.1) ?_ ?_ ?_
   · intro g hg
     rw [Finset.mem_filter] at hg ⊢

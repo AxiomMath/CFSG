@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixAlternatingEightPointTwoGroup
 public import CFSG.LocalAnalysis.ComponentInitial.BinaryOddQuadraticFiveSplitting
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -151,7 +152,7 @@ theorem exists_lift_sig_zero (w : 𝔼) :
   · refine ⟨d * OddQuadraticFive.zz θD, ?_, ?_⟩
     · rw [map_mul, ptTr_zz, mul_one, hd, toAdd_ofAdd]
     · rw [Lb.sig_mul_zz (restrict_isAlt hb) (ptLabels_faith hzC hsup hinf hz hb hnd hV φ he halt),
-        h, add_self_eq_zero_zmod_two]
+        h, f2_add_self]
 
 theorem exists_split_lifts (eb : Module.Basis (Fin 4) (ZMod 2) 𝔼) :
     ∃ (y : Fin 4 → 𝒟₁) (α : ZMod 2), (∀ i, Multiplicative.toAdd (τ₁ (y i)) = eb i) ∧
@@ -233,7 +234,7 @@ theorem exists_split_lifts (eb : Module.Basis (Fin 4) (ZMod 2) 𝔼) :
         Lb.om_bv, Lb.lab_mul_bv hb', hxl]
       simp only [smul_add]
       rw [add_assoc (α • eb i + α • eb j)]
-      exact add_self_eq_zero_zmod_two (α • eb i + α • eb j)
+      exact f2_add_self (α • eb i + α • eb j)
 
 end Setting
 

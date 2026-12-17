@@ -36,7 +36,7 @@ theorem qOf_eq_qPackRk (D : Co1RankTab.Dat) (v : ℕ) : ∀ n, Nat.rec (motive :
     cases v.testBit n
     · exact qOf_eq_qPackRk D v n
     · change strictN _ _ = _
-      rw [strictN_eq, qOf_eq_qPackRk D v n]
+      rw [Ord.strictN_eqO, qOf_eq_qPackRk D v n]
       rfl
 
 set_option exponentiation.threshold 600 in
@@ -127,7 +127,7 @@ theorem doubling_rk (B : List ℕ) : ∀ k n (L : List ℕ), n + k = B.length �
   | k + 1, n, L, hk, hL, h, v, h1, h2 => by
     have hn : n < B.length := by omega
     rw [List.drop_eq_getElem_cons hn, ← getM_eq_rk B n hn] at h
-    obtain ⟨a1, a2⟩ := bAnd_rk h
+    obtain ⟨a1, a2⟩ := Pf.band_t h
     have hno := noOne_rk _ a1
     rw [mapB_rk] at hno
     rw [mapB_rk] at a2
@@ -323,13 +323,13 @@ theorem chkP_sound {D : Co1RankTab.Dat} (h : chkP D = true) :
         stepC D (CFSG.KC.Co1RankRec.uC D (fld(getL D.P g, Nat.mul 12 u, 4095))) g) h
     (fun g b hb => ?_)
   beta_reduce at hb
-  rw [strictB_eq', strictB_eq'] at hb
-  obtain ⟨a1, a2⟩ := bAnd_rk hb
+  rw [strictB_ck, strictB_ck] at hb
+  obtain ⟨a1, a2⟩ := Pf.band_t hb
   refine ⟨fun u hu => ?_, a2⟩
   have e := allBelow_rk a1 hm u hu
   beta_reduce at e
-  rw [strictB_eq'] at e
-  obtain ⟨c1, c2⟩ := bAnd_rk e
+  rw [strictB_ck] at e
+  obtain ⟨c1, c2⟩ := Pf.band_t e
   exact ⟨Nat.blt_eq.mp c1, Nat.eq_of_beq_eq_true c2⟩
 
 theorem uC_lt (D : Co1RankTab.Dat) (u : ℕ) : CFSG.KC.Co1RankRec.uC D u < 2 ^ (D.d + 7) :=

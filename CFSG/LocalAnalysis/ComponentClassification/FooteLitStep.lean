@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma21Rel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -9,40 +12,6 @@ namespace CFSG.ComponentClassification.FooteLit
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ComponentClassification.UnbalancedCorr
 
-theorem nonempty_fusionZStar_equiv_of_quotient_equiv {X₁ X₂ : Type*} [Group X₁] [Group X₂]
-    (e : X₁ ⧸ pPrimeCore 2 X₁ ≃* X₂ ⧸ pPrimeCore 2 X₂) :
-    Nonempty (X₁ ⧸ Open.fusionZStar X₁ ≃* X₂ ⧸ Open.fusionZStar X₂) := by
-  set Q₂ := X₂ ⧸ pPrimeCore 2 X₂
-  let ψ₂ : X₂ →* Q₂ ⧸ center Q₂ :=
-    (QuotientGroup.mk' (center Q₂)).comp (QuotientGroup.mk' (pPrimeCore 2 X₂))
-  let ψ₁ : X₁ →* Q₂ ⧸ center Q₂ :=
-    (QuotientGroup.mk' (center Q₂)).comp (e.toMonoidHom.comp (QuotientGroup.mk' _))
-  have hs₂ : Function.Surjective ψ₂ :=
-    (QuotientGroup.mk'_surjective _).comp (QuotientGroup.mk'_surjective _)
-  have hs₁ : Function.Surjective ψ₁ :=
-    (QuotientGroup.mk'_surjective _).comp (e.surjective.comp (QuotientGroup.mk'_surjective _))
-  have hk₂ : Open.fusionZStar X₂ = ψ₂.ker := by
-    ext x
-    rw [MonoidHom.mem_ker, mem_fusionZStar_iff_forall, ← mk_mem_center_iff]
-    change _ ↔ QuotientGroup.mk' (center Q₂) (QuotientGroup.mk' (pPrimeCore 2 X₂) x) = 1
-    rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-    rfl
-  have hk₁ : Open.fusionZStar X₁ = ψ₁.ker := by
-    ext x
-    rw [MonoidHom.mem_ker, mem_fusionZStar_iff_forall, ← mk_mem_center_iff]
-    change _ ↔ QuotientGroup.mk' (center Q₂) (e (QuotientGroup.mk' (pPrimeCore 2 X₁) x)) = 1
-    rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-      mem_center_iff, mem_center_iff]
-    constructor
-    · intro h z
-      obtain ⟨q, rfl⟩ := e.surjective z
-      rw [← map_mul, ← map_mul, h q]
-    · intro h q
-      apply e.injective
-      rw [map_mul, map_mul]
-      exact h (e q)
-  exact ⟨(QuotientGroup.liftEquiv _ hs₁ hk₁).trans (QuotientGroup.liftEquiv _ hs₂ hk₂).symm⟩
-
 theorem conjClosure_mono {G : Type*} [Group G] {Y Y' : Subgroup G} (h : Y ≤ Y')
     (E : Subgroup G) : conjClosure Y E ≤ conjClosure Y' E := by
   rw [conjClosure_eq_iSup, conjClosure_eq_iSup]
@@ -50,14 +19,14 @@ theorem conjClosure_mono {G : Type*} [Group G] {Y Y' : Subgroup G} (h : Y ≤ Y'
 
 theorem le_conjClosure {G : Type*} [Group G] (Y E : Subgroup G) : Y ≤ conjClosure Y E := by
   rw [conjClosure_eq_iSup]
-  exact le_iSup₂_of_le 1 (one_mem E) (by rw [conjugate_one])
+  exact le_iSup₂_of_le 1 (one_mem E) (by rw [LiteratureLocal.conjugate_one'])
 
 variable {G : Type} [Group G] [Finite G]
 
 theorem twoLayerIn_le_normalizer {H B : Subgroup G} (hBH : B ≤ H)
     (hB : IsPComponent 2 (B.subgroupOf H)) : twoLayerIn H ≤ normalizer (B : Set G) := by
   rintro _ ⟨e, he, rfl⟩
-  exact mem_normalizer_of_subgroupOf hBH (pLayer_le_normalizer_of_isPComponent hB he)
+  exact AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hBH (pLayer_le_normalizer_of_isPComponent hB he)
 
 theorem exists_footeStep (hLB : FooteLBalanceInput) {a b : G} {L : Subgroup G}
     (hL : IsTwoComponentAt a L) (hb : orderOf b = 2) (hab : a * b = b * a) (hne : a ≠ b)
@@ -99,17 +68,17 @@ theorem exists_footeStep (hLB : FooteLBalanceInput) {a b : G} {L : Subgroup G}
   set J := B ⊔ conjugate B a with hJ
   have hBaCb : conjugate B a ≤ Cb := by
     intro x hx
-    rw [mem_conjugate_iff] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx
     have h1 := mul_mem (mul_mem (inv_mem haCb) (hBCb hx)) haCb
     rwa [show a⁻¹ * (a * x * a⁻¹) * a = x by group] at h1
   have hBapc : IsPComponent 2 ((conjugate B a).subgroupOf Cb) := by
     have h1 := isPComponent_conjugate hBpc (⟨a, haCb⟩ : Cb)
     rwa [conjugate_subgroupOf_eq] at h1
   have hXJ : oddCoreOfCentralizer a ⊓ Cb ≤ normalizer (J : Set G) := fun x hx =>
-    mem_normalizer_sup (oddCoreOfCentralizer_inf_le_normalizer hLB ha hab hBCb hBpc hx)
+    mem_normalizer_sup' (oddCoreOfCentralizer_inf_le_normalizer hLB ha hab hBCb hBpc hx)
       (oddCoreOfCentralizer_inf_le_normalizer hLB ha hab hBaCb hBapc hx)
   have hOJ : Ob ≤ normalizer (J : Set G) := fun x hx =>
-    mem_normalizer_sup (pPrimeCore_le_normalizer_of_isPComponent hBCb hBpc hx)
+    mem_normalizer_sup' (pPrimeCore_le_normalizer_of_isPComponent hBCb hBpc hx)
       (pPrimeCore_le_normalizer_of_isPComponent hBaCb hBapc hx)
   have hOLa : oddCoreIn L ≤ oddCoreOfCentralizer a :=
     UGSChain.map_pPrimeCore_le_of_isPComponent hLa hLpc
@@ -123,11 +92,11 @@ theorem exists_footeStep (hLB : FooteLBalanceInput) {a b : G} {L : Subgroup G}
     have hoC : o ∈ Cb := by
       rw [show o = t⁻¹ * (t * o) by group]
       exact mul_mem (inv_mem ((hTLb.trans inf_le_right) ht)) (mem_inf.mp hx).2
-    exact mul_mem (mem_sup_left ht) (mem_sup_right (mem_inf.mpr ⟨hOLa ho, hoC⟩))
+    exact mul_mem (Subgroup.mem_sup_left ht) (Subgroup.mem_sup_right (mem_inf.mpr ⟨hOLa ho, hoC⟩))
   have hXodd : Odd (Nat.card ↥(oddCoreOfCentralizer a ⊓ Cb)) :=
     Odd.of_dvd_nat (odd_card_oddCoreOfCentralizer a) (card_dvd_of_le inf_le_left)
   have hXOb : oddCoreOfCentralizer a ⊓ Cb ≤ normalizer ((J ⊔ Ob : Subgroup G) : Set G) :=
-    fun x hx => mem_normalizer_sup (hXJ hx) (mem_normalizer_oddCoreOfCentralizer (mem_inf.mp hx).2)
+    fun x hx => mem_normalizer_sup' (hXJ hx) (mem_normalizer_oddCoreOfCentralizer (mem_inf.mp hx).2)
   have hLbJ : footeFixed L b ≤ J := by
     refine (closure_le _).mpr fun g hg => ?_
     obtain ⟨hgmem, hg2⟩ := hg
@@ -151,7 +120,7 @@ theorem exists_footeStep (hLB : FooteLBalanceInput) {a b : G} {L : Subgroup G}
     rw [conjClosure_eq_iSup]
     refine iSup₂_le fun e he => ?_
     have heJ : e ∈ normalizer (J : Set G) :=
-      mem_normalizer_sup (twoLayerIn_le_normalizer hBCb hBpc he)
+      mem_normalizer_sup' (twoLayerIn_le_normalizer hBCb hBpc he)
         (twoLayerIn_le_normalizer hBaCb hBapc he)
     calc conjugate (footeFixed L b) e ≤ conjugate J e := map_mono hLbJ
       _ = J := conjugate_eq_of_mem_normalizer heJ
@@ -185,7 +154,7 @@ theorem footeStep_cases_of_maximal (hLB : FooteLBalanceInput) {a b : G} {L : Sub
   · exfalso
     obtain ⟨-, eT, -⟩ := restriction_quotient_mulEquiv hTL
       (gsFixedLayer_sup_map_pPrimeCore hb hLq hbL.1 hbL.2)
-    obtain ⟨eZ⟩ := nonempty_fusionZStar_equiv_of_quotient_equiv eT
+    obtain ⟨eZ⟩ := GSThmB.TwoQuot.nonempty_fusionZStar_equiv_of_pPrimeCore_equiv eT
     exact hiso.false (eZ.trans eLB)
   · exact Or.inr ⟨hBa, hT⟩
 

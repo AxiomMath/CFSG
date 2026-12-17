@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSPLZeroThreeMovedAux
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNFGroup
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNoSPTransvect
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualToolsAux
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 namespace CFSG.AGLEmbedding
@@ -70,7 +72,7 @@ theorem false_of_moved_component_three {L B X₀ : Subgroup Y} (hL : IsComponent
     Subgroup.inf_normalizer_le_normalizer_sup _ _ ⟨hxX₀, hxZ⟩
   have hconjA : ∀ g ∈ Subgroup.normalizer (A : Set Y), ∀ c ∈ Subgroup.centralizer (A : Set Y),
       g * c * g⁻¹ ∈ Subgroup.centralizer (A : Set Y) := fun g hg c hc =>
-    (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer hg) c).mp hc
+    (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem hg) c).mp hc
   obtain ⟨y₀, hy₀LB, hy₀A, hzy₀, hy₀3, hy₀1⟩ :=
     exists_inner_pow_three_of_coprime (hZ3 L hL) hAel hAB hAL hzA hzL hj hzj
   set y₁ := x * y₀ * x⁻¹ with hy₁

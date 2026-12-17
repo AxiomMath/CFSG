@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldExcLangTriD4
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -41,7 +42,7 @@ theorem ggRawFieldConj_C0_D4 {n p : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ 
         (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) :=
     fun y => Subgroup.subset_closure (Or.inl ⟨y, rfl⟩)
   have hΨconj : ∀ y, Ψ (MulAut.conj (e.symm y)) = MulAut.conj y := fun y => by
-    rw [hΨ, mulAut_congr_conj, MulEquiv.apply_symm_apply]
+    rw [hΨ, congr_conj_eq, MulEquiv.apply_symm_apply]
   set x := Ψ (u * f) with hx
   have hxp : x ^ p = 1 := by rw [hx, ← map_pow, hpow, map_one]
   have hxinn : ∀ y, x ≠ MulAut.conj y := by

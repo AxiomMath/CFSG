@@ -20,10 +20,10 @@ theorem pGen_prep {l : ℕ} (hl : l < 2) :
   interval_cases l
   · simp only [pGen, ite_true]
     rw [fi24Pa_eq]
-    exact prep_gen (permP' (by norm_num))
+    exact Suz27216.suzPrep_permOK (permP' (by norm_num))
   · simp only [pGen, one_ne_zero, ite_false]
     rw [fi24Pb_eq]
-    exact prep_gen (permP' (by norm_num))
+    exact Suz27216.suzPrep_permOK (permP' (by norm_num))
 
 theorem fi24P_gen : fi24P = Subgroup.closure (pGen '' {l | l < 2}) := by
   rw [@fi24P_eq]

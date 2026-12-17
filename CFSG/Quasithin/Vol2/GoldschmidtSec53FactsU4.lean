@@ -55,12 +55,6 @@ theorem u4_center : ∀ y : ↥Y₄, (∀ x, y * x = x * y) → y = 1 := by
     exact hyc
   · exact absurd (Subgroup.mem_center_iff.mp (h0 ▸ Subgroup.mem_top a) b).symm hab
 
-theorem u4_sylow : IsSylowTwoOf U₄ ⊤ := by
-  obtain ⟨P, hP⟩ := (unitary_order_and_Sylow h (r := 2) (ε := 0) (by norm_num)
-    (by norm_num)).2.1
-  have h2 := isSylowTwoOf_top_of_sylow (show Sylow 2 ↥Y₄ from P)
-  rwa [show ((show Sylow 2 ↥Y₄ from P) : Subgroup ↥Y₄) = U₄ from hP] at h2
-
 theorem scalar_mul_comm {ι : Type} [Fintype ι] [DecidableEq ι] (c : Kˣ) (z : GL ι K) :
     GeneralLinearGroup.scalar ι c * z = z * GeneralLinearGroup.scalar ι c := by
   refine Units.ext ?_
@@ -119,7 +113,7 @@ theorem borelAutData_u4 : BorelAutData U₄ H₄ 𝔽 := by
   have := h.finite
   exact
     { center := u4_center h
-      sylow := u4_sylow h
+      sylow := U4Par.isSylowTwoOf_hypUnitriangular h
       H_comm := fun a ha b hb => hypTorus_comm h ha hb
       H_le := hypTorus_le_normalizer h (by norm_num) (by norm_num)
       U_inf_H := fun x hx hxH => hypUnitriangular_inf_hypTorus h hx hxH

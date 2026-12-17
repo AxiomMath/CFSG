@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.TC
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Defs
 public import CFSG.Quasithin.Background.A1cBridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -103,7 +104,7 @@ theorem exists_Ux_swap (C : StdCfg T M H S L) {x : G} (hxT : x ∈ T) (hxS : x �
   have hnorm : conjR (blockU L) x ≤ Subgroup.normalizer (pCoreOf 2 H : Set G) :=
     hUxH.trans (CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 H)
   have hrR' : r ∈ conjR (blockU L) x ⊔ pCoreOf 2 H := by rwa [sup_comm] at hrR
-  obtain ⟨a, ha, b, hb, hab⟩ := C5.mem_sup_of_le_normalizer (x := r) hnorm hrR'
+  obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_normalizer (x := r) hnorm hrR'
   have haH : a ∈ H := hUxH ha
   have hbH : b ∈ H := CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 H hb
   refine ⟨a, haH, ha, ?_⟩

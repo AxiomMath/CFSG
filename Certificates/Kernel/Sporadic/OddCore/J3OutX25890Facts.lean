@@ -7,6 +7,8 @@ public import CFSG.Certificates.Kernel.TC2Outer0Sound
 public import CFSG.Certificates.Kernel.Spor.RecMulSound
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC2Table
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RWIso2
+import Certificates.Kernel.Fin76bOm.Bridge
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.MulHGlue
 
 public section
 
@@ -25,14 +27,10 @@ open CFSG.KS.Raw.Orb (PRep prep_of_rep)
 
 @[expose] noncomputable def gX (j : ℕ) : Equiv.Perm (Fin 6156) := tp 6156 (j3CentTbl (j + 1))
 
-theorem permOK_cent {k : ℕ} (hk : k < 31) :
-    CFSG.Sporadic.SmallOddCore.permOK 6156 (j3CentTbl k) = true :=
-  List.all_eq_true.1 j3_permOK_all k (List.mem_range.2 hk)
-
 theorem prep_cent {k : ℕ} (hk : k < 31) : PRep 6156 13 (J3CentP k) (tp 6156 (j3CentTbl k)) := by
   apply prep_of_rep
   rw [← j3CentTbl_eq hk]
-  exact co2Rep_natArr_iff.2 (rep_tp (permOK_cent hk))
+  exact co2Rep_natArr_iff.2 (rep_tp (KernelC24608.j3_permOK hk))
 
 theorem exists_rec : ∃ x : ℕ → Equiv.Perm (Fin 6156), x 0 = 1 ∧
     (∀ i < 256, PRep 6156 13 (J3XS.T i) (x i)) ∧
@@ -92,7 +90,7 @@ theorem mulJ3K_spec {a b : ℕ} (ha : a < 256) (hb : b < 256) :
 theorem xS_one : xS 1 = tp 6156 (j3CentTbl 9) := by
   have h := kBase25890
   rw [Bool.and_eq_true] at h
-  refine prep_unique (prep_xS (by norm_num)) ?_
+  refine Suz27216.suzPrep_eq (prep_xS (by norm_num)) ?_
   rw [Nat.eq_of_beq_eq_true h.2]
   exact prep_cent (by norm_num)
 
@@ -121,16 +119,16 @@ theorem gX_inner {j : ℕ}
   refine ⟨fun h => ?_, fun h => ?_⟩
   · have e : wdVal j = J3CentP (j + 1) := by simp [wdVal, h]
     rw [e, ← j3CentTbl_eq (by omega)] at hs
-    exact (hD.sift _ _ (rep_tp (permOK_cent (by omega)))).1 hs
+    exact (hD.sift _ _ (rep_tp (KernelC24608.j3_permOK (by omega)))).1 hs
   · have e : wdVal j = pcomp 6156 13 (mask 13) (J3CentP (j + 1)) (J3CentP 0) := by
       simp [wdVal, h]
     have ht : natArr (compT 6156 (j3CentTbl (j + 1)) (j3CentTbl 0)) =
         unpack 6156 13 (wdVal j) := by
-      rw [tbl_unpack (k := j + 1) (by omega), tbl_unpack (k := 0) (by norm_num), compT_unpack c1 cK0,
+      rw [Batch12625.tbl_eq (k := j + 1) (by omega), Batch12625.tbl_eq (k := 0) (by norm_num), compT_unpack c1 cK0,
         natArr_tabT (CFSG.KC.BfsPin.canonK_pcomp c1 cK0), e]
     rw [← ht] at hs
-    exact (hD.sift _ _ (Rep.compT (rep_tp (permOK_cent (by omega)))
-      (rep_tp (permOK_cent (by norm_num))))).1 hs
+    exact (hD.sift _ _ (Rep.compT (rep_tp (KernelC24608.j3_permOK (by omega)))
+      (rep_tp (KernelC24608.j3_permOK (by norm_num))))).1 hs
 
 theorem xS_mem_P
     {a : ℕ} (ha : a < 256) (h : innJ3K a = true) : xS a ∈ j3P := by

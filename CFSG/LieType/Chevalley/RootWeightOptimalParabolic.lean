@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.RootWeightStabilizers
 public import CFSG.LieType.Chevalley.RootWeightOptimalFiltration
 public import CFSG.LieType.Chevalley.GraphFixedSylowOpposition
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public noncomputable section
 
@@ -182,7 +183,7 @@ theorem exists_conj_mem_unipotent
   refine ⟨c, c.2, fun q hq => ?_⟩
   have hq' : (⟨q, hQG hq⟩ : D.group) ∈ (S : Subgroup D.group) :=
     hS (Subgroup.mem_subgroupOf.2 hq)
-  rw [← hc, coe_smul_sylow_eq_map, hP, map_conj_subgroupOf D.unipotent_le_group,
+  rw [← hc, Glauberman.sylow_smul_subgroup_eq_map_conj, hP, Timmesfeld.Bridge.map_conj_subgroupOf_eq D.unipotent_le_group,
     Subgroup.mem_subgroupOf] at hq'
   obtain ⟨u, hu, hqu⟩ := Subgroup.mem_map.1 hq'
   have hqu' : (MulAut.conj (c : ModGL D.tag K)).toMonoidHom u = q := hqu
@@ -410,3 +411,20 @@ theorem root_p_subgroup_optimal_parabolic_containment
 end RootWeightDatum
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+set_option linter.unusedSectionVars false
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem exists_sylow_posUnipotent [Finite K] [CharP K 2] :
+    ∃ P : Sylow 2 ↥(adjointGroup τ K),
+      (P : Subgroup ↥(adjointGroup τ K)) = (posUnipotent τ K).subgroupOf (adjointGroup τ K) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  exact (RootWeightDatum.ordinary (K := K) τ).exists_sylow_eq_unipotent 2
+
+end CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ

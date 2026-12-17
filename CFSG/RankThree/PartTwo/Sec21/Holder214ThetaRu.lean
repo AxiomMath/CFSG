@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Holder214ThetaGen
 public import CFSG.RankThree.PartTwo.Sec21.Hering214EFTrans
 public import CFSG.Sporadic.Schreier.RuAutInner
 public import CFSG.RankThree.Asc83Table.Ru
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.Asc83Table.Ru
 
 public section
 
@@ -38,7 +40,7 @@ theorem card_dvd_of_le_centralizer_conj {G : Type*} [Group G] {P E : Subgroup G}
 theorem ruP_fixNine (E : Subgroup ruP) (hE : Nat.card E = 9) (σ : MulAut ruP) (hσ : σ ^ 2 = 1)
     (hfix : ∀ e ∈ E, σ e = e) : σ = 1 := by
   obtain ⟨t, rfl⟩ := mulAut_inner σ
-  have hinj := KS14.conj_injective_of_center_eq_bot center_ruP
+  have hinj := conj_injective_of_center_bot center_ruP
   have ht2 : t ^ 2 = 1 := hinj (by rw [map_pow, hσ, map_one])
   by_contra hne
   have ht1 : t ≠ 1 := fun h => hne (by rw [h, map_one])
@@ -68,12 +70,9 @@ theorem ruP_fixNine (E : Subgroup ruP) (hE : Nat.card E = 9) (σ : MulAut ruP) (
     norm_num at h
 
 
-theorem exists_e9_ruP : ∃ Q : Subgroup ruP, IsElemAbelian 3 Q ∧ Nat.card Q = 9 :=
-  exists_e9_of_e9Basis (Asc83Table.Ru.E 0) ruEquivP
-
 theorem evenThetaFacts_ruP : EvenThetaFacts ↥ruP :=
   evenThetaFacts_of_fixNine center_ruP
-    (fun σ _ => (mulAut_inner σ).elim fun g hg => ⟨g, hg.symm⟩) exists_e9_ruP ruP_fixNine
+    (fun σ _ => (mulAut_inner σ).elim fun g hg => ⟨g, hg.symm⟩) Quasithin.H13.S126C.exists_elemAbelian_nine_ruP ruP_fixNine
 
 theorem evenThetaFacts_of_ru {X : Type} [Group X] (hX : Nonempty (X ≃* NativeSporadic.Ru)) :
     EvenThetaFacts X := by

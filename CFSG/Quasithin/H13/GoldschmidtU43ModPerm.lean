@@ -13,12 +13,6 @@ open CFSG.KGroups.U43 CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 
 variable {n : ℕ} {K : Type*} [Group K]
 
-theorem rep_of_eqA {t u : Array ℕ} {g : Equiv.Perm (Fin n)} (hu : Rep n u g)
-    (h : eqA n t u = true) : Rep n t g := fun x => by
-  have h1 := (allLt_iff.1 (by unfold eqA at h; exact h)) x x.2
-  rw [beq_iff_eq] at h1
-  rw [h1, hu x]
-
 theorem invsOK_spec {G Gi : Array (Array ℕ)} (h : invsOK n G Gi = true) :
     ∀ i < G.size, isInvA n G[i]! Gi[i]! = true := by
   intro i hi
@@ -61,13 +55,13 @@ theorem deriv_sound (ρ : K →* Equiv.Perm (Fin n)) (T : Set K) (step : ℕ →
     intro hi
     by_cases hi0 : i = 0
     · subst hi0
-      exact ⟨x0K, hx0, rep_of_eqA hrx0 h0⟩
+      exact ⟨x0K, hx0, EvenSmallLie.SympSix.Co3Ident.Rep.of_eqA hrx0 h0⟩
     · have h1 := allLt_spec hall hi
       simp only [Bool.or_eq_true, beq_iff_eq, hi0, false_or, Bool.and_eq_true,
         decide_eq_true_eq] at h1
       obtain ⟨⟨hp, hl⟩, he⟩ := h1
       obtain ⟨x, hxT, hx⟩ := ih _ hp (hp.trans hi)
-      exact ⟨stepK _ x, hT _ hl x hxT, rep_of_eqA (hstep _ hl _ x hx) he⟩
+      exact ⟨stepK _ x, hT _ hl x hxT, EvenSmallLie.SympSix.Co3Ident.Rep.of_eqA (hstep _ hl _ x hx) he⟩
 
 theorem card_ge_of_deriv [Finite K] (ρ : K →* Equiv.Perm (Fin n)) (hn : 9 < n) (T : Set K)
     {L : Array (Array ℕ)} {N : ℕ} (hsz : L.size = N) (hn' : keysNodup L = true)
@@ -114,10 +108,10 @@ theorem closure_sound (ρ : K →* Equiv.Perm (Fin n)) (gs : ℕ → K) {S Si L 
     ⟨0, hL, by rw [map_one]; exact hid⟩ ?_ ?_ hx
   · rintro y ⟨j, hj, rfl⟩ z _ ⟨i, hi, hr⟩
     obtain ⟨⟨i', hi', he⟩, -⟩ := closedOK_spec (n := n) hc (hk ▸ hj) hi
-    exact ⟨i', hi', rep_of_eqA (by simpa using rep_compA (hS j hj) hr) he⟩
+    exact ⟨i', hi', EvenSmallLie.SympSix.Co3Ident.Rep.of_eqA (by simpa using rep_compA (hS j hj) hr) he⟩
   · rintro y ⟨j, hj, rfl⟩ z _ ⟨i, hi, hr⟩
     obtain ⟨-, ⟨i', hi', he⟩⟩ := closedOK_spec (n := n) hc (hk ▸ hj) hi
-    exact ⟨i', hi', rep_of_eqA (by simpa using rep_compA (hSi j hj) hr) he⟩
+    exact ⟨i', hi', EvenSmallLie.SympSix.Co3Ident.Rep.of_eqA (by simpa using rep_compA (hSi j hj) hr) he⟩
 
 theorem derivOK_size {step : ℕ → Array ℕ → Array ℕ} {k N : ℕ} {x0 : Array ℕ} {r : Rec}
     (h : derivOK n step k x0 r N = true) : r.L.size = N ∧ eqA n r.L[0]! x0 = true := by

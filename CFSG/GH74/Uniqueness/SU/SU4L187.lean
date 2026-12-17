@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU4L18H
 public import CFSG.Adapters.Involutions
 public import CFSG.LocalAnalysis.RankTwoShapes.AlperinFusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -37,7 +40,7 @@ variable {G : Type} [Group G]
 theorem omegaZ_le (D : Subgroup G) : omegaZ D ≤ D := fun _ he => he.1
 
 theorem isElemAbelian_omegaZ (D : Subgroup G) : Open.IsElemAbelian 2 (omegaZ D) := by
-  rw [SU1.isElemAbelian_iff]
+  rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
   refine ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
   · exact hb.2.1 a ha.1
   · rw [pow_two]; exact ha.2.2
@@ -85,7 +88,7 @@ theorem conj_eq_of_rank_le_one {D : Subgroup G} {z : G} (hz2 : z * z = 1) (hz1 :
     rw [this, h]; group
   have hwn : n⁻¹ * z * n ∉ zpowers z := by
     intro hm
-    rcases eq_one_or_eq_of_mem_zpowers hz2 hm with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hm with h | h
     · exact hw1 h
     · exact hne h
   have hcomm : z * (n⁻¹ * z * n) = (n⁻¹ * z * n) * z := by
@@ -110,7 +113,7 @@ theorem eq_one_or_eq_of_mul_self_eq_one {K S : Subgroup G} {z : G} (hKS : K ≤ 
   push Not at hcon
   have hkn : k ∉ zpowers z := by
     intro hm
-    rcases eq_one_or_eq_of_mem_zpowers hz2 hm with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hm with h | h
     · exact hcon.1 h
     · exact hcon.2 h
   have hcomm : z * k = k * z := (hzc k (hKS hkK)).symm
@@ -129,7 +132,7 @@ theorem omegaZ_contradiction {S D : Subgroup G} {z : G} (hS : IsPGroup 2 S)
     {n : G} (hn : n ∈ normalizer (D : Set G)) (hnz : n⁻¹ * z * n ≠ z) : False := by
   set E := omegaZ D with hEdef
   have hEel : Open.IsElemAbelian 2 E := isElemAbelian_omegaZ D
-  have hEel' := SU1.isElemAbelian_iff.mp hEel
+  have hEel' := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hEel
   have hED : E ≤ D := omegaZ_le D
   have hES : E ≤ S := hED.trans hDS
   have hEC : E ≤ centralizer (E : Set G) ⊓ S :=
@@ -137,7 +140,7 @@ theorem omegaZ_contradiction {S D : Subgroup G} {z : G} (hS : IsPGroup 2 S)
   have hrkE : Open.pRank 2 E = 2 := by
     have := SU1.pRank_mono (p := 2) (by norm_num) hEC
     omega
-  obtain ⟨k, hk⟩ := SU1.IsElemAbelian.exists_card Nat.prime_two hEel
+  obtain ⟨k, hk⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_two hEel
   have hkle : k ≤ 2 := by
     have := SU1.le_pRank (p := 2) (by norm_num) (le_refl E) hEel hk
     omega
@@ -156,7 +159,7 @@ theorem omegaZ_contradiction {S D : Subgroup G} {z : G} (hS : IsPGroup 2 S)
     have hsupC : E ⊔ B ≤ centralizer (E : Set G) ⊓ S :=
       sup_le hEC (le_inf (fun b hb => Subgroup.mem_centralizer_iff.mpr
         (fun e he => hc e he b hb)) hB.1)
-    obtain ⟨m, hm⟩ := SU1.IsElemAbelian.exists_card Nat.prime_two hsup.1
+    obtain ⟨m, hm⟩ := LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.sqtkRank_card_pow Nat.prime_two hsup.1
     have hm3 : 3 ≤ m := by
       have h2 := hsup.2
       rw [hm] at h2
@@ -167,9 +170,9 @@ theorem omegaZ_contradiction {S D : Subgroup G} {z : G} (hS : IsPGroup 2 S)
   obtain ⟨h4S, hisoS⟩ := hiso
   obtain ⟨hnot, hall⟩ := SU1.ig10_21_iii Nat.prime_two hS h3 (exists_isNormalEp2 hS h3)
     ⟨E, h4S⟩ hisoS (E := zpowers z) (Subgroup.zpowers_le.mpr hzS)
-    (le_normalizer_zpowers_of_central hzc) (SU1.isElemAbelian_zpowers hz2')
+    (le_normalizer_zpowers_of_central hzc) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hz2')
     (by rwa [Ne, Subgroup.zpowers_eq_bot])
-  obtain ⟨a, haE, haz⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨a, haE, haz⟩ := not_le_iff_exists_mem_notMem.mp hnot
   obtain ⟨hcentEq, K, hKS, hKC, hKinf, hKsup, hEzK, hKrk⟩ := (hall a haE haz).2
   have ha1 : a ≠ 1 := fun h => haz (h ▸ Subgroup.one_mem _)
   have ha2 : a * a = 1 := by rw [← pow_two]; exact hEel'.2 a haE
@@ -190,10 +193,10 @@ theorem omegaZ_contradiction {S D : Subgroup G} {z : G} (hS : IsPGroup 2 S)
   have hwK : n⁻¹ * z * n ∉ K := by
     intro hwK
     have hwE' : n⁻¹ * z * n ∈ zpowers z ⊔ zpowers a := hEgen ▸ hwE
-    obtain ⟨b, hb, c, hc, hbc⟩ := SU1.mem_sup_of_commute
-      (zpowers_commute_of (show z * a = a * z from hEel'.1 z hzE a haE)) hwE'
-    have hbz := eq_one_or_eq_of_mem_zpowers hz2 hb
-    have hca := eq_one_or_eq_of_mem_zpowers ha2 hc
+    obtain ⟨b, hb, c, hc, hbc⟩ := mem_sup_of_comm
+      (zpowers_commute (show z * a = a * z from hEel'.1 z hzE a haE)) hwE'
+    have hbz := eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hb
+    have hca := eq_one_or_eq_of_mem_zpowers_of_mul_self ha2 hc
     have haK : a ∉ K := by
       intro haK
       have : a ∈ zpowers a ⊓ K := ⟨Subgroup.mem_zpowers a, haK⟩
@@ -218,7 +221,7 @@ theorem omegaZ_contradiction {S D : Subgroup G} {z : G} (hS : IsPGroup 2 S)
   have hcommaK : ∀ k ∈ K, a * k = k * a := fun k hk =>
     (Subgroup.mem_centralizer_singleton_iff.mp (hKC hk)).symm
   have hdecomp : ∀ d ∈ D, ∃ a' ∈ zpowers a, ∃ k ∈ K, a' * k = d := fun d hd =>
-    SU1.mem_sup_of_commute (A := zpowers a) (B := K) (fun a' ha' k hk => by
+    mem_sup_of_comm (H := zpowers a) (K := K) (fun a' ha' k hk => by
       obtain ⟨j, rfl⟩ := ha'
       exact (Commute.zpow_left (show Commute a k from hcommaK k hk) j).eq) (hDle hd)
   have hsq : ∀ k ∈ D ⊓ K, k * k = 1 := by
@@ -226,18 +229,18 @@ theorem omegaZ_contradiction {S D : Subgroup G} {z : G} (hS : IsPGroup 2 S)
     by_contra hk2
     have hkn : k ∉ zpowers z := by
       intro hm
-      rcases eq_one_or_eq_of_mem_zpowers hz2 hm with h | h
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hm with h | h
       · exact hk2 (by rw [h]; simp)
       · exact hk2 (by rw [h]; exact hz2)
     obtain ⟨y, hyDK, -, -, hyyV, hyy1⟩ := exists_orderOf_four (P := D ⊓ K) (V := zpowers z)
       (hS.to_le (inf_le_right.trans hKS))
       (fun v hv => by
-        rcases eq_one_or_eq_of_mem_zpowers hz2 hv with h | h <;> rw [h] <;> simp [hz2])
+        rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hv with h | h <;> rw [h] <;> simp [hz2])
       (fun t ht h => by
         rcases hKinv t ht.2 h with h' | h' <;> rw [h'] <;> simp)
       hk hkn
     have hyz : y * y = z := by
-      rcases eq_one_or_eq_of_mem_zpowers hz2 hyyV with h | h
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hyyV with h | h
       · exact absurd h hyy1
       · exact h
     have hy'D : n⁻¹ * y * n ∈ D := by
@@ -246,7 +249,7 @@ theorem omegaZ_contradiction {S D : Subgroup G} {z : G} (hS : IsPGroup 2 S)
     have hwsq : n⁻¹ * z * n = k'' * k'' := by
       have h1 : n⁻¹ * z * n = (n⁻¹ * y * n) * (n⁻¹ * y * n) := by rw [← hyz]; group
       rw [h1, ← hak]
-      rcases eq_one_or_eq_of_mem_zpowers ha2 ha'' with h | h
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ha2 ha'' with h | h
       · rw [h]; simp
       · rw [h]
         calc a * k'' * (a * k'') = a * (k'' * a) * k'' := by group

@@ -57,8 +57,6 @@ theorem ntK_spec {D B2 B3 : Nat} (k : ntK D B2 B3 = true) {t : Nat} (ht : t < 27
   · rw [hq] at e
     exact absurd e (by decide)
 
-theorem hw : szOK 1782 11 = true := rfl
-
 theorem pH : permB 1782 11 (SuzHS.F 0) = true := by
   have h := kPerm
   simp only [Bool.and_eq_true] at h
@@ -94,7 +92,7 @@ theorem pT : permB 1782 11 (SuzInvT1.F 0) = true := by
   simp only [Bool.and_eq_true] at h
   exact h.2
 
-theorem pTAU : permB 1782 11 TAU = true := permB_pcomp hw pV pM
+theorem pTAU : permB 1782 11 TAU = true := CFSG.KC.Wit3.permB_mul CertificateChecks.KernelSuzPump.hw pV pM
 
 theorem pXA : permB 1782 11 XA = true := CertificateChecks.KernelSuzA17321.pX
 
@@ -114,12 +112,12 @@ theorem xa_eq : xAArr (levels ()) = unpack 1782 11 XA := CertificateChecks.Kerne
 
 theorem tau_eq : sTau () = unpack 1782 11 TAU := by
   unfold sTau
-  rw [Suz2306.vArr_eq, m_eq, comp_unpack' hw pV pM]
+  rw [Suz2306.vArr_eq, m_eq, comp_unpack' CertificateChecks.KernelSuzPump.hw pV pM]
   rfl
 
 theorem inP_of {g : Array Nat} {G : Nat} (hg : g = unpack 1782 11 G) (hp : permB 1782 11 G = true)
     (hs : siftS G = true) : inP (levels ()) g = true := by
-  have hc := (pp_of_permB hw hp).1
+  have hc := (pp_of_permB CertificateChecks.KernelSuzPump.hw hp).1
   have e := CertificateChecks.KernelSpor.OddCore.inM_eq hg hc
   change inM g = true
   rw [e]
@@ -128,14 +126,14 @@ theorem inP_of {g : Array Nat} {G : Nat} (hg : g = unpack 1782 11 G) (hp : permB
 theorem comm_eq {p q : Nat} (hp : permB 1782 11 p = true) (hq : permB 1782 11 q = true) :
     comm1782 (unpack 1782 11 p) (unpack 1782 11 q) = commP p q := by
   unfold comm1782
-  rw [comp_unpack' hw hp hq, comp_unpack' hw hq hp,
-    eqA_unpack' hw (permB_pcomp hw hp hq) (permB_pcomp hw hq hp)]
+  rw [comp_unpack' CertificateChecks.KernelSuzPump.hw hp hq, comp_unpack' CertificateChecks.KernelSuzPump.hw hq hp,
+    eqA_unpack' CertificateChecks.KernelSuzPump.hw (CFSG.KC.Wit3.permB_mul CertificateChecks.KernelSuzPump.hw hp hq) (CFSG.KC.Wit3.permB_mul CertificateChecks.KernelSuzPump.hw hq hp)]
   rfl
 
 theorem cube_eq {p : Nat} (hp : permB 1782 11 p = true) :
     eqA 1782 (powArr 1782 (unpack 1782 11 p) 3) (idA 1782) = Nat.beq (pw p 3) pI := by
-  rw [pow_unpack' hw hp, idA_eq hw, eqA_unpack' hw (permB_ppow hw hp 3)
-    (permB_of_pp (PP.id hw))]
+  rw [pow_unpack' CertificateChecks.KernelSuzPump.hw hp, idA_eq CertificateChecks.KernelSuzPump.hw, eqA_unpack' CertificateChecks.KernelSuzPump.hw (permB_ppow CertificateChecks.KernelSuzPump.hw hp 3)
+    (permB_of_pp (PP.id CertificateChecks.KernelSuzPump.hw))]
   rfl
 
 theorem conj_eq {h x : Nat} (hh : permB 1782 11 h = true) (hx : permB 1782 11 x = true)
@@ -143,10 +141,10 @@ theorem conj_eq {h x : Nat} (hh : permB 1782 11 h = true) (hx : permB 1782 11 x 
     eqA 1782 (unpack 1782 11 d)
       (conj1782 (unpack 1782 11 h) (invCand 1782 (unpack 1782 11 h)) (unpack 1782 11 x)) =
       Nat.beq d (conjP h x) := by
-  have hi := permB_pinvS hw hh
+  have hi := CFSG.KC.Wit3.permB_inv CertificateChecks.KernelSuzPump.hw hh
   unfold conj1782
-  rw [invCand_PP (pp_of_permB hw hh), comp_unpack' hw hx hi, comp_unpack' hw hh (permB_pcomp hw hx hi),
-    eqA_unpack' hw hd (permB_pcomp hw hh (permB_pcomp hw hx hi))]
+  rw [invCand_PP (pp_of_permB CertificateChecks.KernelSuzPump.hw hh), comp_unpack' CertificateChecks.KernelSuzPump.hw hx hi, comp_unpack' CertificateChecks.KernelSuzPump.hw hh (CFSG.KC.Wit3.permB_mul CertificateChecks.KernelSuzPump.hw hx hi),
+    eqA_unpack' CertificateChecks.KernelSuzPump.hw hd (CFSG.KC.Wit3.permB_mul CertificateChecks.KernelSuzPump.hw hh (CFSG.KC.Wit3.permB_mul CertificateChecks.KernelSuzPump.hw hx hi))]
   rfl
 
 theorem prod3_eq {a b c : Nat} (ha : permB 1782 11 a = true) (hb : permB 1782 11 b = true)
@@ -154,12 +152,12 @@ theorem prod3_eq {a b c : Nat} (ha : permB 1782 11 a = true) (hb : permB 1782 11
     eqA 1782 (compA 1782 (powArr 1782 (unpack 1782 11 a) e)
       (compA 1782 (powArr 1782 (unpack 1782 11 b) f) (powArr 1782 (unpack 1782 11 c) g)))
       (idA 1782) = Nat.beq (pm (pw a e) (pm (pw b f) (pw c g))) pI := by
-  have hb' := permB_ppow hw hb f
-  have hc' := permB_ppow hw hc g
-  have ha' := permB_ppow hw ha e
-  rw [pow_unpack' hw ha, pow_unpack' hw hb, pow_unpack' hw hc, comp_unpack' hw hb' hc',
-    comp_unpack' hw ha' (permB_pcomp hw hb' hc'), idA_eq hw,
-    eqA_unpack' hw (permB_pcomp hw ha' (permB_pcomp hw hb' hc')) (permB_of_pp (PP.id hw))]
+  have hb' := permB_ppow CertificateChecks.KernelSuzPump.hw hb f
+  have hc' := permB_ppow CertificateChecks.KernelSuzPump.hw hc g
+  have ha' := permB_ppow CertificateChecks.KernelSuzPump.hw ha e
+  rw [pow_unpack' CertificateChecks.KernelSuzPump.hw ha, pow_unpack' CertificateChecks.KernelSuzPump.hw hb, pow_unpack' CertificateChecks.KernelSuzPump.hw hc, comp_unpack' CertificateChecks.KernelSuzPump.hw hb' hc',
+    comp_unpack' CertificateChecks.KernelSuzPump.hw ha' (CFSG.KC.Wit3.permB_mul CertificateChecks.KernelSuzPump.hw hb' hc'), idA_eq CertificateChecks.KernelSuzPump.hw,
+    eqA_unpack' CertificateChecks.KernelSuzPump.hw (CFSG.KC.Wit3.permB_mul CertificateChecks.KernelSuzPump.hw ha' (CFSG.KC.Wit3.permB_mul CertificateChecks.KernelSuzPump.hw hb' hc')) (permB_of_pp (PP.id CertificateChecks.KernelSuzPump.hw))]
   rfl
 
 theorem deg_facts :

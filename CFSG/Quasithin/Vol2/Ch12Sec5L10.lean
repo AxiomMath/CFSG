@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec5L10m
 public import CFSG.Quasithin.Vol2.Ch12Sec5L9
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -24,7 +27,7 @@ variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
 omit [Finite G] in
 theorem isUpperTri_of_mem (F : Frame125 T L V) {u : SL5} (hu : psiL F u ∈ autOn T V) :
     IsUpperTri u := by
-  obtain ⟨t, htN, htT, hta⟩ := mem_autOn_iff_exists.mp hu
+  obtain ⟨t, htN, htT, hta⟩ := FLc.mem_autOn_iff.mp hu
   obtain ⟨u', hu', hact⟩ := F.borel t htT
   have heq : psiL F u' = psiL F u := by
     rw [← hta]
@@ -65,7 +68,7 @@ theorem autOn_R6_eq (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T L
     have hψ := psiL_gamma F haL
     have hψT : psiL F (F.γ ⟨a, haL⟩) ∈ autOn T V := by rw [hψ]; exact haT
     refine ⟨F.γ ⟨a, haL⟩, mem_urad_of_fix (isUpperTri_of_mem F hψT) fun k hk => ?_, hψ⟩
-    obtain ⟨r, hrN, hrR, hra⟩ := mem_autOn_iff_exists.mp ha
+    obtain ⟨r, hrN, hrR, hra⟩ := FLc.mem_autOn_iff.mp ha
     set v : ↥V := F.e.symm (Multiplicative.ofAdd (Pi.single k 1)) with hv
     have hv6 : (v : G) ∈ F.V6 := by
       refine (mem_sub_iff F _ v).2 fun j hj => ?_
@@ -101,13 +104,6 @@ theorem padicValNat_le_three {n : ℕ} (h : n ≤ 8) : padicValNat 2 n ≤ 3 := 
   calc multiplicity 2 n ≤ Nat.log 2 n := multiplicity_le_nat_log n
     _ ≤ Nat.log 2 8 := Nat.log_mono_right h
     _ = 3 := by decide
-
-theorem padicValNat_lt_two {n : ℕ} (h0 : n ≠ 0) (h : n ≤ 2) : padicValNat 2 n < 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  interval_cases n
-  · exact absurd rfl h0
-  · rw [Nat.padicValNat_def]; norm_num
-  · rw [Nat.padicValNat_def]; norm_num
 
 omit [Finite G] in
 theorem centralizer_le_normalizer_conj (hr : 3 < E3.rParam V) {g : G} {U : Subgroup G}
@@ -245,7 +241,7 @@ theorem geo (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T L V)
     simp only [hv1, map_one, toAdd_one] at h2
     simp at h2
   have hV1g : F.V1 ≤ conjSubgroup V g := by
-    rw [S125L9a.eq_zpowers (S125L9a.card_V1 F) hv₁V1 hv₁1, Subgroup.zpowers_le, hv₁G]
+    rw [eq_zpowers_of_card_two (S125L9a.card_V1 F) hv₁V1 hv₁1, Subgroup.zpowers_le, hv₁G]
     have h1 : (v : G) * a₀ * (v : G)⁻¹ ∈ conjSubgroup V g :=
       (Subgroup.mem_normalizer_iff.1 hvN _).1 (hAg a₀.2)
     exact Subgroup.mul_mem _ h1 (Subgroup.inv_mem _ (hAg a₀.2))
@@ -353,7 +349,7 @@ theorem autOn_le_R6 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h323 : Stmt3_2_3)
 omit [Finite G] in
 theorem autOn_P6_le (F : Frame125 T L V) : autOn (P6 F) V ≤ S125L7m.Urad.map (psiL F) := by
   intro a ha
-  obtain ⟨x, hxN, ⟨y, hy, hyx⟩, rfl⟩ := mem_autOn_iff_exists.mp ha
+  obtain ⟨x, hxN, ⟨y, hy, hyx⟩, rfl⟩ := FLc.mem_autOn_iff.mp ha
   have : (⟨x, hxN⟩ : ↥(Subgroup.normalizer (V : Set G))) = y := Subtype.ext hyx.symm
   rw [this]
   exact hy
@@ -387,7 +383,7 @@ theorem wClos_le_P6 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h323 : Stmt3_2_3)
   · rw [A4.conjAct_eq_one_iff.2 (hAV ha)]
     exact Subgroup.one_mem _
   · exact autOn_le_R6 h331 h1222 h323 h3228 F hH h6 h7 h9 hA hAV
-      (mem_autOn_iff_exists.mpr ⟨a, haN, ha, rfl⟩)
+      (FLc.mem_autOn_iff.mpr ⟨a, haN, ha, rfl⟩)
 
 theorem part1 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h323 : Stmt3_2_3)
     (h3228 : Stmt3_2_2_eight) (F : Frame125 T L V) (hH : Hyp125 G T L V)
@@ -424,8 +420,8 @@ theorem part1 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h323 : Stmt3_2_3)
     intro a ha
     have h1 : conjAct V ⟨a, hAN ha⟩ ∈ autOn (ri T L F.V6) V := by
       rw [autOn_R6_eq h1222 F hH]
-      exact hAR (mem_autOn_iff_exists.mpr ⟨a, hAN ha, ha, rfl⟩)
-    obtain ⟨r, hrN, hrR, hra⟩ := mem_autOn_iff_exists.mp h1
+      exact hAR (FLc.mem_autOn_iff.mpr ⟨a, hAN ha, ha, rfl⟩)
+    obtain ⟨r, hrN, hrR, hra⟩ := FLc.mem_autOn_iff.mp h1
     have hc : a * r⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
       have h2 : conjAct V (⟨a, hAN ha⟩ * ⟨r, hrN⟩⁻¹) = 1 := by
         rw [map_mul, map_inv, ← hra, mul_inv_cancel]
@@ -440,7 +436,7 @@ theorem part1 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h323 : Stmt3_2_3)
       intro h
       apply hAV
       intro a ha
-      have h1 : conjAct V ⟨a, hAN ha⟩ ∈ autOn A V := mem_autOn_iff_exists.mpr ⟨a, hAN ha, ha, rfl⟩
+      have h1 : conjAct V ⟨a, hAN ha⟩ ∈ autOn A V := FLc.mem_autOn_iff.mpr ⟨a, hAN ha, ha, rfl⟩
       rw [h, Subgroup.mem_bot] at h1
       exact A4.conjAct_eq_one_iff.1 h1
     obtain ⟨c, hcA, hc1⟩ := (Subgroup.bot_or_exists_ne_one (autOn A V)).resolve_left hne
@@ -468,7 +464,7 @@ theorem part1 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h323 : Stmt3_2_3)
   have hψy : psiL F y ∈ autOn (li L F.V6) V := by
     rw [← hM6]
     exact (hst.2 (F.γ.symm y)).2 (by rw [MulEquiv.apply_symm_apply]; exact mem_stabK.1 hyS)
-  obtain ⟨x, hxN, hxL6, hxy⟩ := mem_autOn_iff_exists.mp hψy
+  obtain ⟨x, hxN, hxL6, hxy⟩ := FLc.mem_autOn_iff.mp hψy
   have hxR : x ∈ Subgroup.normalizer (ri T L F.V6 : Set G) :=
     LieType.BorelTits.le_normalizer_pCoreOf 2 _ (le_sup_left (a := li L F.V6) hxL6)
   have hAx : B3.cj x A ∈ E3.gammaSet V 1 T := by
@@ -482,11 +478,11 @@ theorem part1 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h323 : Stmt3_2_3)
         (MulAut.conj x).injective
     rw [h1]
     exact hA1
-  obtain ⟨a₀, ha₀N, ha₀A, ha₀⟩ := mem_autOn_iff_exists.mp hbA
+  obtain ⟨a₀, ha₀N, ha₀A, ha₀⟩ := FLc.mem_autOn_iff.mp hbA
   have hmem : psiL F (S125L7m.Ub b') ∈ autOn (B3.cj x A) V := by
     have hxa : x * a₀ * x⁻¹ ∈ Subgroup.normalizer (V : Set G) :=
       Subgroup.mul_mem _ (Subgroup.mul_mem _ hxN ha₀N) (Subgroup.inv_mem _ hxN)
-    refine mem_autOn_iff_exists.mpr ⟨x * a₀ * x⁻¹, hxa, ⟨a₀, ha₀A, by
+    refine FLc.mem_autOn_iff.mpr ⟨x * a₀ * x⁻¹, hxa, ⟨a₀, ha₀A, by
       simp [MulAut.conj_apply]⟩, ?_⟩
     have e : (⟨x * a₀ * x⁻¹, hxa⟩ : ↥(Subgroup.normalizer (V : Set G))) =
         ⟨x, hxN⟩ * ⟨a₀, ha₀N⟩ * ⟨x, hxN⟩⁻¹ := rfl

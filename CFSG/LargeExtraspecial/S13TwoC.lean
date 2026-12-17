@@ -120,13 +120,13 @@ theorem exists_conj_Ebar {h : S.M} (hg : g₁ = (h : G) * g) :
   set T : Subgroup S.O := (P : Subgroup R).map R.subtype with hT
   have hTp : IsPGroup 2 T := P.isPGroup.map _
   have hET : Ebar S g K ≤ T := fun x hx =>
-    ⟨⟨x, mem_sup_left hx⟩, hAP (mem_subgroupOf.mpr hx), rfl⟩
+    ⟨⟨x, Subgroup.mem_sup_left hx⟩, hAP (mem_subgroupOf.mpr hx), rfl⟩
   have hρ : S.ρ h ∈ S.Mbar := MonoidHom.mem_range.mpr ⟨h, rfl⟩
   have hm : (r : S.O)⁻¹ * S.ρ h ∈ S.Mbar := mul_mem (inv_mem (hRM r.2)) hρ
   have hmT : (Ebar S g K).map (MulAut.conj ((r : S.O)⁻¹ * S.ρ h)).toMonoidHom ≤ T := by
     rintro _ ⟨e, he, rfl⟩
     have he₁ : S.ρ h * e * (S.ρ h)⁻¹ ∈ Ebar S g₁ K := by rw [hE₁]; exact ⟨e, he, rfl⟩
-    have hy' : (⟨S.ρ h * e * (S.ρ h)⁻¹, mem_sup_right he₁⟩ : R) ∈ (P' : Subgroup R) :=
+    have hy' : (⟨S.ρ h * e * (S.ρ h)⁻¹, Subgroup.mem_sup_right he₁⟩ : R) ∈ (P' : Subgroup R) :=
       hBP (mem_subgroupOf.mpr he₁)
     rw [← hr, Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem,
       MulAut.smul_def, ← map_inv, MulAut.conj_apply] at hy'
@@ -153,7 +153,7 @@ theorem mem_Ebar_of_conj_mem {e : S.O} (he : e ∈ Ebar S g K) {m : S.O} (hm : m
     Y.isPGroup_Ebar.comap_of_injective _ (subtype_injective _)
   have hAc : ∀ a ∈ (Ebar S g K).subgroupOf S.Mbar, ∀ b ∈ (Ebar S g K).subgroupOf S.Mbar,
       a * b = b * a := fun a ha b hb => Subtype.ext
-    (S4.Lbar_comm S Y.haQ (Ebar_le_Lbar (mem_subgroupOf.mp ha))
+    (Setting.Lbar_comm S Y.haQ (Ebar_le_Lbar (mem_subgroupOf.mp ha))
       (Ebar_le_Lbar (mem_subgroupOf.mp hb)))
   have hsc := lemma_3_12_isStronglyClosedIn hA hAc Y.isWeaklyClosed_Ebar
   have hmem : (⟨e, hEM he⟩ : S.Mbar) ∈ (Ebar S g K).subgroupOf S.Mbar := mem_subgroupOf.mpr he

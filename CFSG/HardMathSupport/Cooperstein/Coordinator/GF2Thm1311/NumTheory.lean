@@ -6,6 +6,7 @@ import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.LinearCombination
 import Mathlib.Tactic.Linarith.Frontend
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -13,11 +14,6 @@ namespace CFSG.HardMathSupport.Cooperstein.Coordinator.GF2Thm1311
 
 theorem two_pow_mod_nine (j : ℕ) : 2 ^ j % 9 = 1 ∨ 2 ^ j % 9 = 2 ∨ 2 ^ j % 9 = 4 ∨
     2 ^ j % 9 = 5 ∨ 2 ^ j % 9 = 7 ∨ 2 ^ j % 9 = 8 := by
-  induction j with
-  | zero => simp
-  | succ j ih => rw [pow_succ]; omega
-
-theorem two_pow_mod_seven (j : ℕ) : 2 ^ j % 7 = 1 ∨ 2 ^ j % 7 = 2 ∨ 2 ^ j % 7 = 4 := by
   induction j with
   | zero => simp
   | succ j ih => rw [pow_succ]; omega

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S152He9T
 public import CFSG.Quasithin.EmptyFaithful.S152He9G
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -62,7 +63,7 @@ theorem charTwo_G₀ (hJ : thompsonJ T ≤ sOf T K₁) (hU : IsUniqueM (yOf152 T
   have hZ := inf_center_ne_bot' hT2 hUT hTU c.y.pCoreY_ne_bot
   have hZ' : pCoreOf 2 (g0Of T Mc M K₁) ⊓ (T ⊓ Subgroup.centralizer (T : Set G)) ≠ ⊥ :=
     fun h => hZ (le_bot_iff.mp (h ▸ inf_le_inf_right _ hP))
-  have hTtop : IsSylowTwoOf T ⊤ := isSylowTwoOf_of_le151 c.hs.qtfe.sylow le_top
+  have hTtop : IsSylowTwoOf T ⊤ := isSylowTwoOf_of_isSylowTwo c.hs.qtfe.sylow le_top
   have hCN : CharTwo (Subgroup.normalizer (pCoreOf 2 (g0Of T Mc M K₁) : Set G)) :=
     charTwo_normalizer_of_inf_center c.hs.qtfe.qtke.2.1 hTtop (pCoreOf_isPGroup 2 _) hZ'
   refine charTwo_of_relIndex_le_two hCN hSN hN ?_

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.PMFour
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -46,7 +47,7 @@ theorem weak_alt {J : Subgroup G} (hJ : J ∈ CoreAssembly.conjClass K) {s : G}
     have h2 : 0 < orderOf y := orderOf_pos y
     have h3 : orderOf y ≠ 1 := fun h => hy1 (orderOf_eq_one_iff.mp h)
     omega
-  have hsV₀ : s ∈ V₀ := S1911.mem_of_le_member hJs (hV₀.1.trans inf_le_left) hV₀.2.1 hord
+  have hsV₀ : s ∈ V₀ := AscL62.mem_of_uniqueInvolution_of_pGroup hJs (hV₀.1.trans inf_le_left) hV₀.2.1 hord
   have hleft : V₀ = Subgroup.zpowers s → y = s ∧ ∀ w ∈ J, orderOf w = 4 → w * z ≠ z * w := by
     intro hV1
     have hcard2 : Nat.card V₀ = 2 := by rw [hV1, Nat.card_zpowers, hs2]
@@ -63,7 +64,7 @@ theorem weak_alt {J : Subgroup G} (hJ : J ∈ CoreAssembly.conjClass K) {s : G}
         exact absurd hk2.symm hy1
       · rw [h1, zpow_one] at hk2
         exact hk2.symm
-    · have hw2 : IsPGroup 2 (Subgroup.zpowers w) := S19T.isPGroup_zpowers_of_orderOf_four hw4
+    · have hw2 : IsPGroup 2 (Subgroup.zpowers w) := isPGroup_zpowers_of_orderOf_four hw4
       obtain ⟨V₁, hV₁, hwV₁⟩ := IsSylow2In.exists_ge hw2
         (Subgroup.zpowers_le.mpr ⟨hwJ, Subgroup.mem_centralizer_singleton_iff.mpr hwz⟩ :
           Subgroup.zpowers w ≤ J ⊓ Subgroup.centralizer ({z} : Set G))
@@ -91,7 +92,7 @@ theorem weak_usets (hr : 4 ≤ r) {J : Subgroup G} (hJ : J ∈ CoreAssembly.conj
   obtain ⟨c, hcz, hcV⟩ := exists_conj_le_of_sylow_le S hd.hSz hV₀z hV2
   have hcz' : c * z = z * c := Subgroup.mem_centralizer_singleton_iff.mp hcz
   have hU' : conjSub c V₀ ∈ USet (CoreAssembly.conjClass K) :=
-    S19B.conjSub_mem_USet hΩ.conjInvariant hV₀ c
+    USet.conj hΩ.conjInvariant hV₀ c
   have hU'J : conjSub c V₀ ≤ conjSub c J := conjSub_mono hV₀J
   have hJc : conjSub c J ∈ CoreAssembly.conjClass K := hΩ.conjInvariant c J hJ
   have hJcs : IsUniqueInvolution (conjSub c J) (c * s * c⁻¹) := hJs.conj c

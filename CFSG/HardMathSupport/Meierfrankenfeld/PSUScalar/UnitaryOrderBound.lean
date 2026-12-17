@@ -22,11 +22,6 @@ theorem conjTr_zero {K : Type} [Field K] {n : ℕ} (σ : K ≃+* K) :
   ext i j
   simp [conjTr]
 
-theorem conjTr_smul {K : Type} [Field K] {n : ℕ} (σ : K ≃+* K) (c : K)
-    (A : Matrix (Fin n) (Fin n) K) : conjTr σ (c • A) = σ c • conjTr σ A := by
-  ext i j
-  simp [conjTr, Matrix.map_apply, Matrix.smul_apply, smul_eq_mul, map_mul]
-
 theorem conjTr_sum_smul {K : Type} [Field K] {n : ℕ} (σ : K ≃+* K) {ι : Type} (s : Finset ι)
     (z : ι → K) (M : ι → Matrix (Fin n) (Fin n) K) (hM : ∀ i, conjTr σ (M i) = M i) :
     conjTr σ (∑ i ∈ s, z i • M i) = ∑ i ∈ s, σ (z i) • M i := by
@@ -35,7 +30,7 @@ theorem conjTr_sum_smul {K : Type} [Field K] {n : ℕ} (σ : K ≃+* K) {ι : Ty
   | empty => simp [conjTr_zero]
   | insert a s ha ih =>
       rw [Finset.sum_insert (f := fun i => z i • M i) ha,
-        Finset.sum_insert (f := fun i => σ (z i) • M i) ha, conjTr_add, conjTr_smul, hM a, ih]
+        Finset.sum_insert (f := fun i => σ (z i) • M i) ha, conjTr_add, LocalAnalysis.RankThreeUC.qd_conjTr_smul, hM a, ih]
 
 @[expose] def unipotentMat {K : Type} [Field K] {n : ℕ} (a : GL (Fin n) K) : Matrix (Fin n) (Fin n) K :=
   (a : Matrix (Fin n) (Fin n) K) - 1

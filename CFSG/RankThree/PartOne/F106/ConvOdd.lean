@@ -7,6 +7,7 @@ public import CFSG.ClassicalInvolution.Orders.Classical
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2Carrier
 public import CFSG.Adapters.TauCetiExceptional.B1Exceptional
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -37,13 +38,13 @@ theorem false_of_odd_item {X : Type} [Group X] {N : ℕ} (hN : 20 ≤ N)
     (h : ThmThreeItem1 X ∨ ThmThreeItem2 X ∨ ThmThreeItem4 X) : False := by
   rcases h with ⟨q, hq2, -, hv, ⟨e⟩⟩ | ⟨q, hq2, -, h2⟩ | ⟨q, hq2, -, h4⟩
   · obtain ⟨hodd, h3⟩ := odd_three_le_card q hq2
-    have hm := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    have hm := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
     have hc := (CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two hq2 hm).1 rfl
     rw [hc] at hdvd hsize
     exact false_ordA_one hodd h3 hN hdvd hsize
   · obtain ⟨hodd, h3⟩ := odd_three_le_card q hq2
     rcases h2 with ⟨hv, ⟨e⟩⟩ | ⟨hv, ⟨e⟩⟩
-    · have hm := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    · have hm := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       have hc := (CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two hq2 hm).1 rfl
       rw [hc] at hdvd hsize
       exact false_ordA_two hodd h3 hN hdvd hsize
@@ -66,7 +67,7 @@ theorem false_of_odd_item {X : Type} [Group X] {N : ℕ} (hN : 20 ≤ N)
       have hc := (CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two hq2 hm).2.1 rfl
       rw [hc] at hdvd hsize
       exact false_ordTwistedA_three hodd h3 hN hdvd hsize
-    · have hm := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+    · have hm := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
       have hc := (CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two hq2 hm).1 rfl
       rw [hc] at hdvd hsize
       exact false_ordA_three hodd h3 hN hdvd hsize

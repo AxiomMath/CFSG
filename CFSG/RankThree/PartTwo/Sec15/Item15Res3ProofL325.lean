@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofM22Gen
 import CFSG.RankThree.PartTwo.KFacts.KS18MultProof
 import CFSG.RankThree.PartTwo.Sec19.Step1913
 import CFSG.RankThree.PartTwo.Sec13.Item134SylowBarT
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -101,10 +102,10 @@ theorem step1515LA7L325Gen_of
   have hL3 : IsLThreePi (↥L ⧸ θ) := ⟨5, 2, hf5, by norm_num, hiso⟩
   have hAHY : A ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) ⊓
       Subgroup.normalizer (Y : Set G) :=
-    le_inf (hD.A_le_centralizer.trans (centralizer_singleton_le_normalizer_zpowers c))
+    le_inf (hD.A_le_centralizer.trans (ggCentralizer_le_normalizer_zpowers c))
       hY.prop.1.1.2
   have hA3 : IsPGroup 3 A := IsPGroup.of_card (n := 3) (by rw [hD.card_eq]; norm_num)
-  obtain ⟨P, hP, hAP⟩ := Item134SylowBarProof.exists_isSylowOf_le hAHY hA3
+  obtain ⟨P, hP, hAP⟩ := Ronan148D.exists_isSylowOf_ge hAHY hA3
   obtain ⟨hprod, -⟩ := h1511 G A c L h 5 2 (by norm_num) hiso Y hY.prop hm P hAP hP
   have hθ : θ = CFSG.pCore 2 ↥L :=
     Sec19.theta_eq_pCore_two_of_mult KFacts.KS14.ks18Mult (h135 G A c L hD h.hypS_or_hypT)
@@ -123,7 +124,7 @@ theorem step1515LA7L325Gen_of
   have hYL' : Y = (L ⊓ Y) ⊔ CFSG.Open.pCoreOf 2 Y := hYL
   have h2520 : 2520 ∣ Nat.card (L ⊓ Y : Subgroup G) := by
     have := card_quot_pCore_two_dvd (inf_le_right : L ⊓ Y ≤ Y) hYL'
-    rwa [Nat.card_congr φY.toEquiv, card_alternatingGroup_seven] at this
+    rwa [Nat.card_congr φY.toEquiv, card_alt7] at this
   have hX315 : 315 ∣ Nat.card X :=
     odd_dvd_card_map inf_le_left hθ2 (by norm_num) ((by norm_num : 315 ∣ 2520).trans h2520)
   set R := ((T ⊓ L).subgroupOf L).map π with hR

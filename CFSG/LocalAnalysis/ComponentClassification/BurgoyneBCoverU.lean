@@ -47,7 +47,7 @@ theorem burgoynePropBSU4CoverInput : BurgoynePropBSU4CoverInput := by
           exact hdiag i (Finset.mem_univ _) 0 (Finset.mem_univ _)
         · rw [(hoff i (Finset.mem_univ _) j (Ne.symm hij)).1, Matrix.smul_apply, one_apply_ne hij,
             smul_zero]
-      have hdet := CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU z.2
+      have hdet := GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated z.2
       rw [← hMx, hzr, det_smul, det_one, mul_one, Fintype.card_fin] at hdet
       exact hdet
     · ext i j

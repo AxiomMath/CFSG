@@ -92,7 +92,7 @@ theorem mem_omegaNbr_of_mem_aStar (hΦ : TypeRHyp Φ)
     have hBΔ : B ∈ twinOrbit Φ K := mem_twinOrbit_of_aGraphAdj hΦ.hyp hAΔ hAB
     obtain ⟨hBΦ, ⟨zA, zB, hv⟩ | ⟨zB, zA, hv⟩ | ⟨⟨-, w, hwA, hwB⟩, -⟩⟩ := hAB
     · exact mem_omegaNbr_of_aViol hΦ hex hAΔ hv hL hLΔ ih (mem_twinSet_self hBΦ hv.hzJ)
-    · exact mem_omegaNbr_of_aViol hΦ hex hAΔ (aviol_symm_of_hypOmegaGen hΦ.hyp hBΦ hv) hL hLΔ
+    · exact mem_omegaNbr_of_aViol hΦ hex hAΔ (S5.aViol_symm hΦ.hyp hBΦ hv) hL hLΔ
         ih (mem_twinSet_self hBΦ hv.hzK)
     · exact Frame.TwinExitPf4.omegaNbr_of_twin hΦ.hyp hBΦ hwA hwB ih (fun h => hLΔ (h ▸ hBΔ))
 
@@ -114,7 +114,7 @@ theorem mem_omegaNbr_of_mem_aStar_self (hΦ : TypeRHyp Φ) (hK : K ∈ Φ) (hA :
     AscP1Nine3.isSylow2In_inf_of_isSubnormal hS (isSubnormal_omegaGen_aStar hΦ hK hA hin htw)
   obtain ⟨V, hV, hKV⟩ := IsSylow2In.exists_ge (isPGroup_of_oddCoreOf_eq_bot hΦ hK (hex K hKΔ))
     (le_omegaGen (show K ∈ aStar Φ K from Relation.ReflTransGen.refl))
-  obtain ⟨x, hxP, hxV⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hV hSP
+  obtain ⟨x, hxP, hxV⟩ := Thompson.exists_conj_of_isSylow2In hV hSP
   have hM₁S : conjSub x K ≤ S := (conjSub_mono hKV).trans (hxV.le.trans inf_le_left)
   have hM₁A : conjSub x K ∈ aStar Φ K := (mem_conjStab_iff.mp
     (T3Core.omegaGen_aStar_le_conjStab hΩ.conjInvariant hK hxP) K).mpr

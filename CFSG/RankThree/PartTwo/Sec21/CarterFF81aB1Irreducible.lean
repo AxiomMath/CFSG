@@ -233,35 +233,35 @@ theorem FF81Hyp.B1_irreducible_monomial (h : FF81Hyp b L)
     simpa [F, G', AddMonoidHom.coe_toMultiplicative] using
       (congrArg Multiplicative.toAdd hx).symm
   have hι₁N : ι₁ ∈ Nor B := by
-    refine mem_nor_of_gen ?_
+    refine StandardType.GGFF.mem_nor_of_closure ?_
     intro x hx
     rcases hx with rfl | rfl | rfl
     · rw [hι₁.1]; exact B.inv_mem (Subgroup.subset_closure (by simp))
     · rw [hι₁.2.1]; exact Subgroup.subset_closure (by simp)
     · rw [hι₁.2.2]; exact Subgroup.subset_closure (by simp)
   have hι₂N : ι₂ ∈ Nor B := by
-    refine mem_nor_of_gen ?_
+    refine StandardType.GGFF.mem_nor_of_closure ?_
     intro x hx
     rcases hx with rfl | rfl | rfl
     · rw [hι₂.1]; exact Subgroup.subset_closure (by simp)
     · rw [hι₂.2.1]; exact B.inv_mem (Subgroup.subset_closure (by simp))
     · rw [hι₂.2.2]; exact Subgroup.subset_closure (by simp)
   have hι₃N : ι₃ ∈ Nor B := by
-    refine mem_nor_of_gen ?_
+    refine StandardType.GGFF.mem_nor_of_closure ?_
     intro x hx
     rcases hx with rfl | rfl | rfl
     · rw [hι₃.1]; exact Subgroup.subset_closure (by simp)
     · rw [hι₃.2.1]; exact Subgroup.subset_closure (by simp)
     · rw [hι₃.2.2]; exact B.inv_mem (Subgroup.subset_closure (by simp))
   have hσ₁₂N : σ₁₂ ∈ Nor B := by
-    refine mem_nor_of_gen ?_
+    refine StandardType.GGFF.mem_nor_of_closure ?_
     intro x hx
     rcases hx with rfl | rfl | rfl
     · rw [hσ₁₂.1]; exact Subgroup.subset_closure (by simp)
     · rw [hσ₁₂.2.1]; exact Subgroup.subset_closure (by simp)
     · rw [hσ₁₂.2.2]; exact Subgroup.subset_closure (by simp)
   have hσ₂₃N : σ₂₃ ∈ Nor B := by
-    refine mem_nor_of_gen ?_
+    refine StandardType.GGFF.mem_nor_of_closure ?_
     intro x hx
     rcases hx with rfl | rfl | rfl
     · rw [hσ₂₃.1]; exact Subgroup.subset_closure (by simp)

@@ -157,7 +157,7 @@ theorem false_of_hatA6Block (h1222 : Stmt12_2_2)
   let _ : CommGroup ↥(blockU K₀) :=
     { (inferInstance : Group ↥(blockU K₀)) with
       mul_comm := fun a b => Subtype.ext
-        (C1.blockU_comm hshort _ a.2 _ (C1.blockU_le_blockQ hshort b.2)) }
+        (C1.blockU_comm hshort _ a.2 _ (Ch4.G2Ru.blockU_le_blockQ hshort b.2)) }
   exact modelFix_hatA6 hN2 hcardU hhat (blockLiftConj hshort α hα hker) hinj hS₀
 
 end Setting

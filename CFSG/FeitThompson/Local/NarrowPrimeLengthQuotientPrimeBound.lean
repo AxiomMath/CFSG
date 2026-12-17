@@ -13,6 +13,10 @@ import CFSG.FeitThompson.Foundations.FittingContainsCentralizerSolvable
 import CFSG.FeitThompson.Foundations.QuotientOrderByNormal
 import CFSG.FeitThompson.Foundations.FiniteHomImageOrder
 import CFSG.FeitThompson.Foundations.SylowContainmentConjugacy
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_6
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 namespace CFSG.FeitThompson
 
@@ -29,7 +33,7 @@ theorem eq_bot_of_normal_of_not_dvd_natCard_quotient_pComplCore (hp : p.Prime)
     {N : Subgroup (X ⧸ pComplCore p X)} (hN : N.Normal) (hpN : ¬ p ∣ Nat.card N) : N = ⊥ := by
   have hTn : (N.comap (QuotientGroup.mk' (pComplCore p X))).Normal := hN.comap _
   have hcard : Nat.card (N.comap (QuotientGroup.mk' (pComplCore p X)))
-      = Nat.card (pComplCore p X) * Nat.card N := natCard_comap_mk' _ N
+      = Nat.card (pComplCore p X) * Nat.card N := card_comap_mk_eq_mul _ N
   have hTp : ¬ p ∣ Nat.card (N.comap (QuotientGroup.mk' (pComplCore p X))) := by
     rw [hcard]
     exact fun h => (hp.dvd_mul.1 h).elim (not_dvd_natCard_pComplCore hp X) hpN
@@ -113,7 +117,7 @@ theorem prime_le_of_dvd_natCard_quotient_pComplCore (hodd : Odd p) (hX : Odd (Na
     exact centralizer_pCore_quotient_pComplCore_le hp X
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 (isPGroup_pCore hp Y)
   have hmul : Nat.card φ.range * Nat.card φ.ker = Nat.card Y :=
-    natCard_range_mul_natCard_ker φ
+    HardMathSupport.Dickson.I271.card_range_mul_card_ker_aux φ
   have hqA : q ∣ Nat.card φ.range := by
     rcases hq.dvd_mul.1 (hmul ▸ hqY) with h | h
     · exact h

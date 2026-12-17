@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.MS93.S45Y2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -64,7 +66,7 @@ theorem mem_of_commutator_mem_two [Finite F] {K W₁ W₂ Z A B : Subgroup 𝔾}
     (hxA : ∀ a ∈ A, ⁅x, a⁆ ∈ Z) (hxB : ∀ b ∈ B, ⁅x, b⁆ ∈ Z) : x ∈ Z := by
   have hKZ : K ≤ Subgroup.normalizer (Z : Set 𝔾) := by
     rw [← hinf]
-    exact le_normalizer_inf h₁.1 h₂.1
+    exact le_normalizer_inf' h₁.1 h₂.1
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right W₁ W₂
     (hW₁K.trans h₂.1)] at hx
   obtain ⟨x₁, hx₁, x₂, hx₂, rfl⟩ := hx
@@ -127,7 +129,7 @@ theorem sq_mem_commutator_vv (δ : Vtx (puAmalgam c.hyp.le)) {v : (puAmalgam c.h
     v ^ 2 ∈ ⁅Vv (puAmalgam c.hyp.le) δ, Vv (puAmalgam c.hyp.le) δ⁆ := by
   have h := c.hyp
   have hle : Vv (puAmalgam h.le) δ ≤ sqSub' (Vv _ δ) ⁅Vv _ δ, Vv _ δ⁆ le_rfl
-      (le_normalizer_commutator Subgroup.le_normalizer Subgroup.le_normalizer) := by
+      (CFSG.le_normalizer_commutator_of Subgroup.le_normalizer Subgroup.le_normalizer) := by
     refine iSup₂_le fun ρ hρ => le_sqSub' (zv_le_vi _ hρ) fun z hz => ?_
     have h2 : z ^ 2 = 1 := by
       by_cases hM : IsMVtx (puAmalgam h.le) ρ
@@ -177,7 +179,7 @@ theorem sq_eq_one_of_mem_vhat (hZV : c.HZV) (hp : IsGoodPath _ p N) {a : ℕ} (h
     intro x hx l hl
     have hls : l ∈ stab (puAmalgam h.le) (p (k + 34)) := ltil_le_stab h _ hl
     have hlx : l * x⁻¹ * l⁻¹ ∈ Vh := (Subgroup.mem_normalizer_iff.mp
-      (le_normalizer_sup (c.stab_le_normalizer_vcirc _) (stab_le_normalizer_zm _ _) hls) _).mp
+      (A1a.le_normalizer_sup (c.stab_le_normalizer_vcirc _) (stab_le_normalizer_zm _ _) hls) _).mp
       (Vh.inv_mem hx)
     have e : ⁅x, l⁆ = x * (l * x⁻¹ * l⁻¹) := by
       simp only [commutatorElement_def]; group
@@ -191,7 +193,7 @@ theorem sq_eq_one_of_mem_vhat (hZV : c.HZV) (hp : IsGoodPath _ p N) {a : ℕ} (h
     ⟨Subgroup.mem_sup_right hz, (isElemAbelian_zm _ h20 c.bpos hα).2 z hz⟩
   have hVL : stab (puAmalgam h.le) (p (k + 34)) ≤
       Subgroup.normalizer ((⁅Vh, Ltil h.le L (p (k + 34))⁆ : Subgroup _) : Set _) :=
-    le_normalizer_commutator (le_normalizer_sup (c.stab_le_normalizer_vcirc _)
+    CFSG.le_normalizer_commutator_of (A1a.le_normalizer_sup (c.stab_le_normalizer_vcirc _)
       (stab_le_normalizer_zm _ _)) (stab_le_normalizer_ltil h _)
   have hcov := c.sup_inf_eq_of_dual hα hψs hψ hd hVL le_rfl
   have : v ∈ (⁅Vh, Ltil h.le L (p (k + 34))⁆ ⊓ Vh) ⊔ ZM _ (p (k + 34)) := hcov.symm ▸ hv
@@ -205,7 +207,7 @@ theorem sq_mem_commutator_vsix (hZV : c.HZV) (hp : IsGoodPath _ p N) {a : ℕ} (
   have h := c.hyp
   set V6 := conjCl (stab (puAmalgam h.le) (p a)) (whv h (p (a + 2)) (p a)) with hV6
   have hle : V6 ≤ sqSub' V6 ⁅V6, V6⁆ le_rfl
-      (le_normalizer_commutator Subgroup.le_normalizer Subgroup.le_normalizer) := by
+      (CFSG.le_normalizer_commutator_of Subgroup.le_normalizer Subgroup.le_normalizer) := by
     refine iSup₂_le fun t ht => ?_
     rw [Subgroup.map_le_iff_le_comap]
     refine iSup₂_le fun u hu => ?_

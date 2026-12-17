@@ -38,7 +38,7 @@ theorem d36GluedDiagOther_of_l27
   have hsw := d36_gluedSwap hL38 n hA hQ hAU
   obtain ⟨hA38, -, -, -⟩ := hL38 W M Mp T L V n.std t n.tT n.tn n.Mp_eq
   have hsimple : IsSimpleGroup ↥L := insp5a_sec_isSimpleGroup hA38
-  have hLstab : L ≤ stabSub (orbSup T V) := (d36t_L_le_Mp n).trans (d36t_Mp_le_stab_orbSup n)
+  have hLstab : L ≤ stabSub (orbSup T V) := (d36_L_le_Mp n).trans (Mp_le_stab_orbSupQ2 n)
   have hLU : L ≤ stabSub (commSub (orbSup T V) L) := by
     intro l hl u
     constructor

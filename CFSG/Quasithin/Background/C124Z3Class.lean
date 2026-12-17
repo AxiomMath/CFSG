@@ -54,7 +54,7 @@ theorem minParabolic_P₃ (hYS : ¬ Y ≤ Subgroup.normalizer (baum R : Set G)) 
 theorem twoResidual_P₃ : twoResidual (Y ⊔ baum R) = Y := by
   refine le_antisymm (twoResidual_le_of_isTwoQuotient le_sup_left s.P₃_le_normalizer
     (isTwoQuotient_of_sup_eq (s.R_pGroup.to_le s.S_le_R) s.P₃_le_normalizer (sup_comm _ _))) ?_
-  have := twoResidual_mono (le_sup_left : Y ≤ Y ⊔ baum R)
+  have := ASVolI.burnsideJ2b_twoResidual_mono (le_sup_left : Y ≤ Y ⊔ baum R)
   rwa [s.Y_res] at this
 
 theorem Z_le_Z_S :
@@ -97,7 +97,7 @@ theorem R_ne_bot : R ≠ ⊥ := by
   intro hR
   apply s.Y_not_C
   have h1 : R₁ X R = ⊥ := le_bot_iff.1 (s.R₁_le_R.trans hR.le)
-  have h2 : quasithinOmegaOneCenter (R₁ X R) ≤ R₁ X R := C1GN.omegaOneCenterOf_le_self _
+  have h2 : quasithinOmegaOneCenter (R₁ X R) ≤ R₁ X R := RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _
   rw [le_bot_iff.1 (h2.trans (le_of_eq h1))]
   intro y _
   refine Subgroup.mem_centralizer_iff.2 fun z hz => ?_

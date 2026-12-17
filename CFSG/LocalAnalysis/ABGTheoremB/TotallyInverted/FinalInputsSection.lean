@@ -24,7 +24,7 @@ theorem card_J : Nat.card Δ.J = σ.q * (σ.q ^ 2 - 1) := by
 
 theorem Q_zero_sup_Qs_zero : Δ.Q 0 ⊔ Δ.Qs 0 = Δ.J := by
   have h := J_conj_eq Δ hδq 0
-  rw [Fin.val_zero, pow_zero, conjSub_one] at h
+  rw [Fin.val_zero, pow_zero, Semidihedral.AllPrime.fi_conjSub_one] at h
   exact h.symm
 
 theorem Q_zero_inf_Qs_zero : Δ.Q 0 ⊓ Δ.Qs 0 = ⊥ := by

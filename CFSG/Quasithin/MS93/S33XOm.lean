@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S33LamM
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -139,9 +140,9 @@ theorem exists_omega5_cover [CharP F 2] {k : ℕ} (hk : 1 ≤ k) (hcard : Fintyp
     hπs hπa
   have hZ : (Zq M L).subgroupOf (Uq M T L) ≤ fixV (autOn A (Uq M T L)) := by
     intro z hz x hx
-    obtain ⟨g, hgA, rfl⟩ := Setup.mem_autOn_iff.1 hx
+    obtain ⟨g, hgA, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hx
     apply Subtype.ext
-    rw [InternalSec.coe_conjAct_apply]
+    rw [H13.Ch4.G2Ru.conjAct_apply_coe]
     exact hCfix _ hgA _ ⟨z.2, Subgroup.mem_subgroupOf.1 hz⟩
   have hUA : ⁅Uq M T L, A⁆ = Uq M T L :=
     le_antisymm (commutator_le_left_of_le_normalizer hAV)
@@ -152,7 +153,7 @@ theorem exists_omega5_cover [CharP F 2] {k : ℕ} (hk : 1 ≤ k) (hcard : Fintyp
   have hFn : Nat.card F = 2 ^ k := by rw [Nat.card_eq_fintype_card, hcard]
   obtain ⟨ψ, hψs, hψe, hψZ⟩ := exists_omega5_quotient hFn hk hW hZ hcomm hreal
   refine ⟨ψ, hψs, fun a w => ?_, fun w hw => hψZ w (Subgroup.mem_subgroupOf.2 hw)⟩
-  rw [hψe, hπa, InternalSec.coe_conjAct_apply]
+  rw [hψe, hπa, H13.Ch4.G2Ru.conjAct_apply_coe]
 
 omit [Finite G] [Fintype F] h hAM hβ hβker hAβ in
 theorem map_omComm_le [CharP F 2] {ψ : Multiplicative ((Fin 2 ⊕ Fin 2 → F) × F) →* ↥(Uq M T L)}

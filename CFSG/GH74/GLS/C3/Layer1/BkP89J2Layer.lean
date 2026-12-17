@@ -7,6 +7,7 @@ public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.GH74.GLS.C3.Layer1.St1P14Rank
 public import CFSG.Walter.AStar.Basic
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
+import CFSG.Shared.FeitThompson.OddOrderTheorem
 
 public section
 
@@ -17,13 +18,6 @@ open scoped commutatorElement
 namespace CFSG.GH74.GLS.C3.Layer1.Bk.B810
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem two_dvd_card_of_quasisimple {Q : Type*} [Group Q] [Finite Q]
-    (hQ : CFSG.IsQuasisimple Q) : 2 ∣ Nat.card Q := by
-  obtain ⟨-, hs, hnab⟩ := hQ
-  have := hs
-  exact (CFSG.Walter.even_card_of_isSimpleGroup hnab).two_dvd.trans
-    (Subgroup.card_quotient_dvd_card _)
 
 theorem exists_component_center_ne_bot {z : X} (hz2 : orderOf z = 2) (hzc : z ∈ center X)
     (hpc : pCore 2 X = zpowers z) (hpp : pPrimeCore 2 X = ⊥) {S : Subgroup X}
@@ -53,7 +47,7 @@ theorem exists_component_center_ne_bot {z : X} (hz2 : orderOf z = 2) (hzc : z �
     by_contra hno
     exact hlayer (layer_eq_bot_of_forall fun K hK => hno ⟨K, hK⟩)
   obtain ⟨u, hu⟩ := exists_prime_orderOf_dvd_card' (G := ↥K₀) 2
-    (two_dvd_card_of_quasisimple hK₀.1)
+    (SectionRank.QTK.CentreFact.two_dvd_card_of_quasisimple_layer hK₀.1)
   have hu' : orderOf (u : X) = 2 := by rw [Subgroup.orderOf_coe, hu]
   have huL : (u : X) ∈ layer X := component_le_layer hK₀ u.2
   have hS2 : Sylow2In S ⊤ := isSylowOf_iff.1 hS
@@ -162,7 +156,7 @@ theorem eq_of_isComponent_of_sylow_le {z : X} (hz2 : orderOf z = 2) {S : Subgrou
     intro hbot
     have hidx := R.not_dvd_index
     rw [hbot, Subgroup.index_bot] at hidx
-    exact hidx (two_dvd_card_of_quasisimple hJ.1)
+    exact hidx (SectionRank.QTK.CentreFact.two_dvd_card_of_quasisimple_layer hJ.1)
   have h4 := CFSG.GroupTheory.four_le_index_center_subgroupOf_sylow_two R hRne
   have hdvd := Subgroup.index_dvd_card ((center ↥J).subgroupOf (R : Subgroup ↥J))
   have := Nat.le_of_dvd Nat.card_pos hdvd

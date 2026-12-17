@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThreeSmall
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeCover
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 import CFSG.RankThree.PartOne.N143.Inspect613Even
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Adapters.LinearCatalogStated
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
 
 public section
 
@@ -35,10 +39,10 @@ theorem PrimeOver.of_sylow {S : Type} [Group S] [Finite S] (T₀ : Subgroup S)
     (h : ∀ J : Subgroup S, T₀ ≤ J → J ≠ T₀ → ∀ p : ℕ, p.Prime → 5 ≤ p → p ∣ Nat.card J →
       J = ⊤) : PrimeOver S := by
   intro T J hT hTJ hne p hp hp5 hpJ
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf' hT₀ hT
+  obtain ⟨g, hg⟩ := Quasithin.H13.L32A.C.SkPf.exists_map_conj_eq hT₀ hT
   set e : S ≃* S := MulAut.conj g with he
   have hTe : T.map e.symm.toMonoidHom = T₀ := by
-    rw [← hg, map_map_symm']
+    rw [← hg, map_symm_map_equiv]
   have hT₀J : T₀ ≤ J.map e.symm.toMonoidHom := by
     rw [← hTe]
     exact Subgroup.map_mono hTJ
@@ -130,7 +134,7 @@ theorem primeOver_alt {S : Type}
 theorem primeOver_model_seven
     {S : Type} [Group S]
     (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel S .PSL 2 7 1) : PrimeOver S := by
-  obtain ⟨e⟩ := nonempty_equiv_sl_three_two_of_model_seven h
+  obtain ⟨e⟩ := Open.StatedAPI.nonempty_mulEquiv_sl_three_two_of_psl_two_seven h
   exact PrimeOver.of_mulEquiv (e.trans Vol2Native.A312L.Seven.z8Equiv).symm primeOver_z8
 
 theorem primeOver_lieModel_psu_three_three
@@ -145,8 +149,8 @@ theorem primeOver_catalog_seven
   obtain ⟨dd, hv⟩ := d
   simp only at hd
   subst hd
-  obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_seven hq
-  have h := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e
+  obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_seven hq
+  have h := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e
   rw [hp, hf] at h
   exact primeOver_model_seven h
 
@@ -157,7 +161,7 @@ theorem primeOver_catalog_psu_three_three
   obtain ⟨dd, hv⟩ := d
   simp only at hd
   subst hd
-  obtain ⟨hp, hf⟩ := primePower_eq_of_card_eq Nat.prime_three hq
+  obtain ⟨hp, hf⟩ := primePower_eq_of_card Nat.prime_three hq
   have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA 2 q hv e
   rw [hp, hf] at h
   exact primeOver_lieModel_psu_three_three (Or.inl ⟨by decide, h⟩)

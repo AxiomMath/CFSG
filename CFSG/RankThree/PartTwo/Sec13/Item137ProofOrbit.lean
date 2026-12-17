@@ -8,6 +8,10 @@ import CFSG.RankThree.PartTwo.Sec13.Item131Transport
 import CFSG.RankThree.PartTwo.Sec13.Item134Arg128FailHJ
 import CFSG.RankThree.PartTwo.Sec13.Item136PGL
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.Set.Card
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Tactic.Group_3
 
 public section
 
@@ -19,19 +23,6 @@ open scoped Pointwise commutatorElement
 section Orbit
 
 variable {α : Type*}
-
-theorem ncard_four_eq {a b c d : α} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c)
-    (hbd : b ≠ d) (hcd : c ≠ d) : ({a, b, c, d} : Set α).ncard = 4 := by
-  rw [Set.ncard_insert_of_notMem (by simp [hab, hac, had]),
-    Set.ncard_insert_of_notMem (by simp [hbc, hbd]), Set.ncard_pair hcd]
-
-theorem ncard_three_eq {a b c : α} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
-    ({a, b, c} : Set α).ncard = 3 := by
-  rw [Set.ncard_insert_of_notMem (by simp [hab, hac]), Set.ncard_pair hbc]
-
-theorem ncard_four_le (a b c d : α) : ({a, b, c, d} : Set α).ncard ≤ 4 :=
-  (Set.ncard_insert_le _ _).trans (Nat.succ_le_succ ((Set.ncard_insert_le _ _).trans
-    (Nat.succ_le_succ ((Set.ncard_insert_le _ _).trans (by rw [Set.ncard_singleton])))))
 
 variable {Γ β : Type*} [Group Γ] [MulAction Γ α] [MulAction Γ β]
 
@@ -78,7 +69,7 @@ theorem smul_eq_of_ncard_orbit_eq_three {Δ : Set α} (hΔ : ∀ g : Γ, ∀ y �
         · exact hEO
         · exact hF
       have := Set.ncard_le_ncard h4 hOfin
-      rw [ncard_four_eq hAA' hEA.symm hFA.symm hEA'.symm hFA'.symm hEF] at this
+      rw [ncard_four hAA' hEA.symm hFA.symm hEA'.symm hFA'.symm hEF] at this
       omega
     · have hA' : A' ∉ O := fun h => hA (hA'AO h)
       have h2 : O ⊆ {E, F} := by
@@ -106,7 +97,7 @@ theorem smul_eq_of_ncard_orbit_eq_three {Δ : Set α} (hΔ : ∀ g : Γ, ∀ y �
       · exact Or.inr (Or.inr h)
       · exact absurd hy hFO
     exact Set.eq_of_subset_of_ncard_le hsub3
-      (by rw [ncard_three_eq hAA' hEA.symm hEA'.symm, h3]) (Set.toFinite _)
+      (by rw [ncard_triple hAA' hEA.symm hEA'.symm, h3]) (Set.toFinite _)
   have hgF : g • F ∈ Δ := hΔ g F (by rw [hΔeq]; simp)
   have hgFO : g • F ∉ O := fun h => by
     have := smul_mem_orbit_of_mem h g⁻¹
@@ -144,10 +135,6 @@ section Lines
 
 variable {G : Type*} [Group G]
 
-theorem zpow_eq_zpow_emod_of_pow_three {x : G} (hx : x ^ 3 = 1) (i : ℤ) : x ^ i = x ^ (i % 3) := by
-  conv_lhs => rw [← Int.mul_ediv_add_emod i 3]
-  rw [zpow_add, zpow_mul, show x ^ (3 : ℤ) = 1 by exact_mod_cast hx, one_zpow, one_mul]
-
 theorem zpow_mul_zpow_pow_three {c d : G} (hc3 : c ^ 3 = 1) (hd3 : d ^ 3 = 1)
     (hcd : Commute c d) (a b : ℤ) : (c ^ a * d ^ b) ^ 3 = 1 := by
   rw [(hcd.zpow_zpow a b).mul_pow, ← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul,
@@ -167,7 +154,7 @@ theorem zpowers_eq_of_not_mem {c d x : G} (hc3 : c ^ 3 = 1) (hd3 : d ^ 3 = 1)
     Subgroup.zpowers x = Subgroup.zpowers c ∨ Subgroup.zpowers x = Subgroup.zpowers (c * d) ∨
       Subgroup.zpowers x = Subgroup.zpowers (c * d ^ 2) := by
   have hcd' : Commute c d := hcd
-  rw [zpow_eq_zpow_emod_of_pow_three hc3 i, zpow_eq_zpow_emod_of_pow_three hd3 j] at hx
+  rw [GH74.GLS.Stage4.Rest.F1Loc.zpow_mod_three hc3 i, GH74.GLS.Stage4.Rest.F1Loc.zpow_mod_three hd3 j] at hx
   have hi := Int.emod_nonneg i (by norm_num : (3 : ℤ) ≠ 0)
   have hi' := Int.emod_lt_of_pos i (by norm_num : (0 : ℤ) < 3)
   have hj := Int.emod_nonneg j (by norm_num : (3 : ℤ) ≠ 0)
@@ -350,15 +337,10 @@ section OrbitC
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem map_conj_eq_iff_mem_normalizer {H : Subgroup G} {g : G} :
-    H.map (MulAut.conj g).toMonoidHom = H ↔ g ∈ Subgroup.normalizer (H : Set G) :=
-  Subgroup.mem_normalizer_iff_map_conj_eq.symm
-
-omit [Finite G] in
 theorem map_commutator_eq_of_mem_normalizer {P : Subgroup G} {g : G}
     (hg : g ∈ Subgroup.normalizer (P : Set G)) :
     (⁅P, P⁆ : Subgroup G).map (MulAut.conj g).toMonoidHom = ⁅P, P⁆ := by
-  have h1 : P.map (MulAut.conj g).toMonoidHom = P := map_conj_eq_iff_mem_normalizer.mpr hg
+  have h1 : P.map (MulAut.conj g).toMonoidHom = P := dcm_map_conj_eq_iff.mpr hg
   rw [Subgroup.map_commutator, h1]
 
 theorem ncard_orbitIn_zpowers_eq_three {P L : Subgroup G} {c d s t : G} (hc3 : c ^ 3 = 1)
@@ -441,7 +423,7 @@ theorem ncard_orbitIn_zpowers_eq_three {P L : Subgroup G} {c d s t : G} (hc3 : c
       exact hcL (Subgroup.zpowers_le.mpr hdL hc)
     rcases zpowers_eq_of_not_mem hc3 hd3 hcd hij hnot with h | h | h <;> rw [h] <;> simp
   have hsP' : (Subgroup.zpowers c).map (MulAut.conj s).toMonoidHom ≠ Subgroup.zpowers c :=
-    fun h => hsH (map_conj_eq_iff_mem_normalizer.mp h)
+    fun h => hsH (dcm_map_conj_eq_iff.mp h)
   have hs_mem := hsub ⟨s, hsP, rfl⟩
   have htcd : ∀ k : ℕ, t * (c * d ^ k) * t⁻¹ = c * (d ^ k)⁻¹ := by
     intro k
@@ -475,7 +457,7 @@ theorem ncard_orbitIn_zpowers_eq_three {P L : Subgroup G} {c d s t : G} (hc3 : c
       · refine ⟨t * s, htsP, ?_⟩
         rw [hts, h2, hmap, htcd, hdinv2]
       · exact ⟨s, hsP, h2.symm⟩
-  rw [Set.Subset.antisymm hsub hsup, ncard_three_eq h12 h13 h23]
+  rw [Set.Subset.antisymm hsub hsup, ncard_triple h12 h13 h23]
 
 end OrbitC
 
@@ -499,8 +481,8 @@ theorem map_mem_setOf_elemAbelian {P Y : Subgroup G} {g : G}
     Y.map (MulAut.conj g).toMonoidHom ∈
       {B : Subgroup G | B ≤ P ∧ CFSG.Assembly.IsElemAbelian 3 B ∧ Nat.card B = 27} := by
   obtain ⟨hYP, hY3, hY27⟩ := hY
-  refine ⟨?_, isElemAbelian_map hY3 _, ?_⟩
-  · rw [← map_conj_eq_iff_mem_normalizer.mpr hg]
+  refine ⟨?_, Quasithin.H.ZTrans.isElemAbelian_map_hom hY3 _, ?_⟩
+  · rw [← dcm_map_conj_eq_iff.mpr hg]
     exact Subgroup.map_mono hYP
   · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hY27]
 
@@ -537,10 +519,10 @@ theorem mem_normalizer_of_config (h131 : Item131) (hspor : SporadicModels131)
     (Δ := {B : Subgroup G | B ≤ P ∧ CFSG.Assembly.IsElemAbelian 3 B ∧ Nat.card B = 27})
     (fun g Y hY => map_mem_setOf_elemAbelian g.2 hY) hΔ hAAt hEA hEAt hEF hFA hFAt
     ⟨⟨t⁻¹, inv_mem htP⟩, rfl⟩ (ℓ := Subgroup.zpowers c)
-    (fun g hg => map_conj_eq_iff_mem_normalizer.mpr
-      (hU (map_conj_eq_iff_mem_normalizer.mp hg)))
+    (fun g hg => dcm_map_conj_eq_iff.mpr
+      (hU (dcm_map_conj_eq_iff.mp hg)))
     (by rw [orbit_conjActionOn_eq]; exact hℓ) ⟨s, hsP⟩
-  exact map_conj_eq_iff_mem_normalizer.mp key
+  exact dcm_map_conj_eq_iff.mp key
 
 theorem item137Move_of_core_inputs (h131 : Item131) (hspor : SporadicModels131)
     (h414 : Sec4.Item4_14_local) (hcore : Item137Core) : Item137Move := by

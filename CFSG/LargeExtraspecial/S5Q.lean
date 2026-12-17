@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S5Gen2
 public import CFSG.LargeExtraspecial.S5Defs
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -19,10 +20,10 @@ theorem card_LmodN_le_four_of_tau_not_mem (H : Hyp4 S g) (C : Cons311 S g) {t : 
     (h4 : finrank (ZMod 2) (Vt S g t) = 4)
     (hτ : spTransvection _ (beta_isAlt H C ht ht1 hVQ) (aV ht) ∉ LmodN S g t) :
     Nat.card (LmodN S g t) ≤ 4 := by
-  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linearEquiv_of_finite
+  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linEquiv
   have hle := LmodN_le_spPointRadical H C ht ht1 hVQ
   have hlt : LmodN S g t < spPointRadical (beta H C ht ht1 hVQ) (aV ht) :=
-    lt_of_le_of_ne hle fun h => hτ (h ▸ spTransvection_mem_U _ _)
+    lt_of_le_of_ne hle fun h => hτ (h ▸ spTransvection_mem_spPointRadical _ _)
   have h8 : Nat.card (spPointRadical (beta H C ht ht1 hVQ) (aV ht)) = 8 := by
     rw [card_spPointRadical (beta_isAlt H C ht ht1 hVQ) (beta_nondegenerate H C ht ht1 hVQ)
       (aV_ne_zero H ht), h4]
@@ -39,7 +40,7 @@ theorem card_LmodN_le_four_of_tau_not_mem (H : Hyp4 S g) (C : Cons311 S g) {t : 
 theorem eq_of_isSubnormal_of_isSimpleGroup {X : Type*} [Group X] {K B : Subgroup X}
     (hK : CFSG.Open.IsSubnormal K B) (hq : CFSG.Open.IsQuasisimple K) (hB : IsSimpleGroup B) :
     K = B :=
-  (eq_bot_or_eq_of_isSubnormal_of_isSimpleGroup hK hB).resolve_left (ne_bot_of_isQuasisimple hq)
+  (Open.IsSubnormal.eq_bot_or_eq_of_isSimpleGroup hK hB).resolve_left (CGT.Foote82.BranchB.ne_bot_of_isQuasisimple hq)
 
 theorem false_of_isQuasisimple_of_le_solvable {X : Type*} [Group X] {K B : Subgroup X}
     (hKB : K ≤ B) (hq : CFSG.Open.IsQuasisimple K) (hB : Group.IsSolvable B) : False :=
@@ -60,7 +61,7 @@ theorem quasisimple_of_index_le_two {t : S.O} (ht : t ∈ S.Lbar g)
     (hKn : (K.subgroupOf (RmodN S g t)).Normal) (hidx : K.relIndex (RmodN S g t) ≤ 2) :
     (∀ x ∈ RmodN S g t, ∃ k ∈ K, ∃ e ∈ LmodN S g t, x = k * e) ∧
       (LmodN S g t ⊓ K).relIndex (LmodN S g t) ≤ 2 := by
-  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linearEquiv_of_finite
+  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linEquiv
   exact ⟨exists_mul_of_relIndex_le_two (LmodN_le_RmodN ht) hgen hKn hidx,
     relIndex_inf_le_two (LmodN_le_RmodN ht) hidx⟩
 
@@ -74,8 +75,8 @@ theorem Hyp45Q.quasisimple {H : Hyp4 S g} {C : Cons311 S g} (Q : Hyp45Q H C) (hN
     ((∃ P : Subgroup (Vt S g t ≃ₗ[ZMod 2] Vt S g t), P ≤ K ∧ IsPGroup 2 P ∧
         ¬ 2 ∣ P.relIndex K ∧ ∀ x ∈ P, ∀ y ∈ P, x * y = y * x) →
       ¬ V S g t ≤ S.Qa g ∧ Nat.card (LmodN S g t) ≤ 4) := by
-  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linearEquiv_of_finite
-  have hKR := CFSG.ClassicalInvolution.isSubnormal_le hK
+  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linEquiv
+  have hKR := Open.IsSubnormal.le hK
   have hsimple : IsSimpleGroup (RmodN S g t) → NonabelianSylowTwo (RmodN S g t) →
       ((∀ x ∈ RmodN S g t, ∃ k ∈ K, ∃ e ∈ LmodN S g t, x = k * e) ∧
         (LmodN S g t ⊓ K).relIndex (LmodN S g t) ≤ 2) ∧ K = RmodN S g t ∧
@@ -148,8 +149,8 @@ theorem Hyp45Q.unique {H : Hyp4 S g} {C : Cons311 S g} (Q : Hyp45Q H C) (hNo : N
     (hK₁ : CFSG.Open.IsSubnormal K₁ (RmodN S g t)) (hq₁ : CFSG.Open.IsQuasisimple K₁)
     (hK₂ : CFSG.Open.IsSubnormal K₂ (RmodN S g t)) (hq₂ : CFSG.Open.IsQuasisimple K₂) :
     K₁ = K₂ := by
-  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linearEquiv_of_finite
-  have hKR := CFSG.ClassicalInvolution.isSubnormal_le hK₁
+  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linEquiv
+  have hKR := Open.IsSubnormal.le hK₁
   have hsimple : IsSimpleGroup (RmodN S g t) → K₁ = K₂ := fun hs =>
     (eq_of_isSubnormal_of_isSimpleGroup hK₁ hq₁ hs).trans
       (eq_of_isSubnormal_of_isSimpleGroup hK₂ hq₂ hs).symm

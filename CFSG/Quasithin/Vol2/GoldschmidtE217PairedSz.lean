@@ -73,7 +73,7 @@ theorem false_of_pairedSz
     hdSz.isPGroup hdSz.not_dvd_index
   have hD : H13.QRC.BenderData K₁ (U₁ : Subgroup K₁) (2 * a + 1) := by
     have h := hdSz.map θ'.symm
-    rwa [H13.QRC.map_symm_eq_of_map_eq θ' hθU] at h
+    rwa [QuasiDihedralFusion.map_symm_eq_of_map_eq θ' hθU] at h
   have hBK₁ := P2.borel_inf_left hc hd hKn hS2 hU₁ hD h₁ h₂ hKS hs rfl hSB hBtop hBmax
   obtain ⟨h', hh', p, hp, hp2, hh'p⟩ := P2.exists_prime_orderOf_mem_normalizer hD (by omega)
   have hhB : ((h' : K₁) : ↥H ⧸ kerIn (M.subgroupOf H) ⊤) ∈ (M.subgroupOf H).map π ⊓ K₁ :=

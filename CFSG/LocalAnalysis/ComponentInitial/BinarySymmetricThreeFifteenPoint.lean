@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymmetricThreeBasic
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -43,11 +44,8 @@ theorem card_rankOne : ∀ B : 𝕍, (Finset.univ.image (B : M₃).mulVec).card 
 theorem card_image_mulVec_symE₁₁ : (Finset.univ.image (symE₁₁ : M₃).mulVec).card = 2 := by
   decide +kernel
 
-theorem add_self_eq_zero' (a : 𝕍 × ZMod 2) : a + a = 0 :=
-  Prod.ext (Subtype.ext (binary_add_self _)) (CharTwo.add_self_eq_zero _)
-
 theorem four_nsmul (a : 𝕍 × ZMod 2) : 4 • a = 0 := by
-  rw [show (4 : ℕ) = 2 + 2 from rfl, add_nsmul, two_nsmul, add_self_eq_zero']
+  rw [show (4 : ℕ) = 2 + 2 from rfl, add_nsmul, two_nsmul, BinarySymThreeOrbit.prod_add_self]
 
 end BinarySymThreeFifteen
 
@@ -86,7 +84,7 @@ theorem binary_symmetric_three_fifteen_point_linear_orbit_obstruction :
     have hp : ((0, 1) : 𝕍 × ZMod 2) ∈ binarySymThreeFifteenSet := ⟨rfl, Or.inl (zero_mem _)⟩
     have hp' : ((symE₁₁, 1) : 𝕍 × ZMod 2) ∈ binarySymThreeFifteenSet := ⟨rfl, Or.inr hE⟩
     obtain ⟨g, a, hΩ, hga⟩ := h _ hp _ hp'
-    have hq := zeroSumIncidence_affine g (add_self_eq_zero' a) hΩ (four_nsmul a) (0, 1)
+    have hq := zeroSumIncidence_affine g (BinarySymThreeOrbit.prod_add_self a) hΩ (four_nsmul a) (0, 1)
     rw [hga, hq1 symE₁₁ hE, hq0] at hq
     exact absurd hq (by norm_num)
   refine ⟨?_, hq0, hq1, haff, fun G _ _ hG htrans => haff fun p hp p' hp' => ?_⟩

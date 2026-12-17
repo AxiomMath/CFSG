@@ -34,7 +34,6 @@ public import CFSG.ClassicalInvolution.Q3.TL4E3S3OM1RD
 public import CFSG.ClassicalInvolution.Q3.TL4SecIdDatum
 public import CFSG.ClassicalInvolution.Q3.TL4SepSub
 public import CFSG.ClassicalInvolution.SmallCases.NobqFinal
-public import CFSG.Foundations
 public import CFSG.Goldschmidt.Steps.G310Core2
 public import CFSG.Goldschmidt.Steps.G37Core
 public import CFSG.Goldschmidt75.TheoremB
@@ -47,7 +46,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakC
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Timmesfeld.Moufang.Three
 
 public section
@@ -137,7 +135,7 @@ theorem ker_eq_bot_of_psu33 {P X : Type} [Group P] [Finite P] [Group.IsPerfect P
     (η : P →* X) (hη : Function.Surjective η) (hcen : η.ker ≤ Subgroup.center P)
     (h2 : IsPGroup 2 ↥η.ker) (hX : LieModel X .PSU 3 3 1) : η.ker = ⊥ := by
   have hcl : (.PSU : Assembly.LowTwoRank.StatedLieTag) ∈ classicalTags := by decide
-  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := Upgrade.statedClassicalModel_of_lieModel hcl hX
+  obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical hcl hX
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : CharP F 3 := LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic
     Nat.prime_three (k := 2) (by norm_num) (by rw [hF]; norm_num)

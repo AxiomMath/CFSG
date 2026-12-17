@@ -244,8 +244,8 @@ theorem hat_eq_of_modFiveA (h : HypF918 T V L V₁ Vp H K) (hH : SQTKGroup ↥H)
         (autIH V₁ I H (conjClosure K T)) = autIH V₁ I H (conjClosure K T) := by
       rw [conjAutSub_autIH h h.K₀_le_H htiH]
       congr 1
-      exact A38.map_conj_eq_iff.mpr (h.K₀_normal htiH)
-    exact A38.map_conj_eq_iff.mp hc
+      exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (h.K₀_normal htiH)
+    exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp hc
   have hgF : actH h.H_le_normalizer_V₁ (le_normalizer_conjClosure I H) ⟨t⁻¹, htiH⟩ ∈
       stabSub (fixV (autIH V₁ I H (conjClosure K T))) :=
     FixVLat.le_stabSub_fixV_of_le_normalizer (X := Subgroup.zpowers _)

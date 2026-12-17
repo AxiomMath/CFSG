@@ -3,6 +3,12 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecQ1SL3
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57G2Big
 public import CFSG.Quasithin.Vol2.Ch10SecQ1Base
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -28,7 +34,7 @@ theorem false_of_ker_le_center
       rw [← map_pow, ← map_pow, jMat3_pow_four, map_one, map_one]
     apply hne (jMat3 K ^ 2) jMat3_sq_not_mem_center
     apply e.injective
-    rw [map_pow, map_pow, sq_eq_one_of_pow_four_SL2 _ hJ4, map_one]
+    rw [map_pow, map_pow, sq_eq_one_of_pow_four_eq_one _ hJ4, map_one]
   ·
     subst hf
     have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
@@ -36,7 +42,7 @@ theorem false_of_ker_le_center
       orderOf_eq_prime (by rw [← map_pow, pMat3_pow_three, map_one]) (hne _ pMat3_not_mem_center)
     have h3 : 3 ∣ Nat.card X := hord ▸ orderOf_dvd_natCard _
     rw [Nat.card_congr e.toEquiv, CFSG.LieType.Ree.suzuki_order hF] at h3
-    exact three_not_dvd_card_suzuki a h3
+    exact not_three_dvd_suzuki_order a h3
   ·
     obtain ⟨e⟩ := he
     let Q : Multiplicative (K × K) →* SL3 K :=
@@ -58,7 +64,7 @@ theorem false_of_ker_le_center
     have hdvd := Subgroup.card_dvd_of_injective (φ.comp Q) hinj
     have hc : Nat.card (Multiplicative (K × K)) = Nat.card K ^ 2 := by
       rw [Nat.card_congr Multiplicative.toAdd, Nat.card_prod, sq]
-    rw [hc, hn, ← pow_mul, Nat.card_congr e.toEquiv, card_SL_three_zmod_two] at hdvd
+    rw [hc, hn, ← pow_mul, Nat.card_congr e.toEquiv, E9P2.FinL3.card_sl3] at hdvd
     have h16 : 16 ∣ 2 ^ (n * 2) :=
       (show (16 : ℕ) = 2 ^ 4 by norm_num) ▸ pow_dvd_pow 2 (by omega)
     have := h16.trans hdvd
@@ -71,8 +77,8 @@ theorem sl3_hom_trivial
     rw [hn]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn2
-  obtain ⟨c, hc0, hc1⟩ := exists_ne_zero_one h4
-  have hperf : commutator (SL3 K) = ⊤ := sl3_commutator_eq_top hc0 (sq_ne_one hc1)
+  obtain ⟨c, hc0, hc1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one h4
+  have hperf : commutator (SL3 K) = ⊤ := sl3_commutator_eq_top hc0 (sq_ne_one_of_ne_one hc1)
   have hsimple : IsSimpleGroup (ProjectiveSpecialLinearGroup (Fin 3) K) :=
     (CFSG.LinearGroups.linear_projective_simple (n := 3) (K := K) (by norm_num)
       (Or.inl le_rfl)).2.1

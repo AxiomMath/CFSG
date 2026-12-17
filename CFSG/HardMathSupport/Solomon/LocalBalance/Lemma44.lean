@@ -7,6 +7,9 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.TwoLocalTools
 public import CFSG.HardMathSupport.Solomon.Proving.Transport
 public import CFSG.HardMathSupport.Solomon.LocalBalance.GlueTools
 public import CFSG.LocalAnalysis.GL83PartI.I_33
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -18,26 +21,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.Coordi
   ∀ (G : Type) [Group G] [Finite G] (m p : ℕ), GLStanding G m p → p = 5 → ¬ GLCaseOne G p →
     ∀ B : Subgroup G, IsBOneMax p B → ∃ b ∈ B, b ≠ 1 ∧ ∃ L : Subgroup G,
       GLAPComponent 5 (Subgroup.centralizer ({b} : Set G)) L ∧ IsFiTwentyTwo (barOf 5 L)
-
-theorem card_le_of_isCyclic_of_isElemAbelian {G : Type*} [Group G] [Finite G] {p : ℕ} {E : Subgroup G}
-    (hE : IsElemAbelian p E) (hp : 0 < p) (hc : IsCyclic E) : Nat.card E ≤ p := by
-  have h1 : Monoid.exponent ↥E = Nat.card E := IsCyclic.exponent_eq_card
-  have h2 : Monoid.exponent ↥E ∣ p :=
-    Monoid.exponent_dvd_of_forall_pow_eq_one fun x => Subtype.ext (by simpa using hE.2 x x.2)
-  rw [← h1]
-  exact Nat.le_of_dvd hp h2
-
-theorem eq_bot_of_isPGroup_two_of_odd {G : Type*} [Group G] [Finite G] {H T : Subgroup G}
-    (hT : IsPGroup 2 T) (hle : T ≤ H) (hodd : Odd (Nat.card H)) : T = ⊥ := by
-  obtain ⟨k, hk⟩ := hT.exists_card_eq
-  have hdvd : Nat.card T ∣ Nat.card H := Subgroup.card_dvd_of_le hle
-  rw [hk] at hdvd
-  have hk0 : k = 0 := by
-    by_contra hne
-    have h2 : 2 ∣ Nat.card H := (dvd_pow_self 2 hne).trans hdvd
-    exact (Nat.not_even_iff_odd.2 hodd) (even_iff_two_dvd.2 h2)
-  rw [hk0, pow_zero] at hk
-  exact Subgroup.eq_bot_of_card_eq T hk
 
 theorem even_card_of_isPGroup_two {G : Type*} [Group G] [Finite G] {Y S : Subgroup G}
     (hS : IsPGroup 2 S) (hne : S ≠ ⊥) (hle : S ≤ Y) : Even (Nat.card Y) := by
@@ -74,7 +57,7 @@ theorem false_of_exceptional_five {G : Type} [Group G] [Finite G] {m : ℕ} (hS 
       rw [show (25 : ℕ) = 5 ^ 2 by norm_num, ← pow_add]; congr 1; omega
     rw [h3] at h1
     exact Nat.eq_of_mul_eq_mul_right (by norm_num) h1
-  have hB₀el : IsElemAbelian 5 B₀ := isElemAbelian_mono hBel hB₀B
+  have hB₀el : IsElemAbelian 5 B₀ := LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hBel hB₀B
   have hB₀ne : B₀ ≠ ⊥ := by
     intro h
     rw [h, Subgroup.card_bot] at hB₀card
@@ -103,7 +86,7 @@ theorem false_of_exceptional_five {G : Type} [Group G] [Finite G] {m : ℕ} (hS 
     have hev' : Even (Nat.card (GLAPPrimeCoreOf 5 (Subgroup.centralizer ({x} : Set G)))) :=
       Nat.not_odd_iff_even.1 hev
     obtain ⟨T, hT, -, hT2, hET⟩ := exists_twoGroup_normalized_of_coprime_even hp (by norm_num)
-      (GL83.isPGroup_of_isElemAbelian hEel)
+      (IsElemAbelian.isPGroup hEel)
       ((hEB₀ x hx).trans (le_normalizer_glaPPrimeCoreOf 5 _)) (not_dvd_card_glaPPrimeCoreOf hp _)
       hev'
     have := pRank_le_glaTwoLocalRank_of_normalizes (G := G) hp hT hT2 hET
@@ -119,11 +102,11 @@ theorem false_of_exceptional_five {G : Type} [Group G] [Finite G] {m : ℕ} (hS 
     refine le_trans (fun e he => ?_) (Subgroup.centralizer_le_normalizer _)
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
-    exact (elemAbelian_comm hBel he (hDB hy)).symm
+    exact (StandardType.a8nr_comm_of_mem hBel he (hDB hy)).symm
   have hBΔ : B ≤ Subgroup.normalizer (GLADelta 5 D : Set G) :=
     hBD.trans (CFSG.HardMathSupport.Solomon.Proving.normalizer_le_normalizer_glaDelta 5 D)
   obtain ⟨T, hT, hTΔ, hT2, hBT⟩ := exists_twoGroup_normalized_of_coprime_even hp (by norm_num)
-    (GL83.isPGroup_of_isElemAbelian hBel) hBΔ
+    (IsElemAbelian.isPGroup hBel) hBΔ
     (CFSG.LocalAnalysis.ComponentInitial.ProjectivePlane.coprime_card_GLADelta hp hD1 |>
       (hp.coprime_iff_not_dvd).1) hDeven
   have hgen := GL83.le_iSup_hyperplane hp (by norm_num) hB₀ne hB₀el hT2 (hB₀B.trans hBT)
@@ -157,7 +140,7 @@ theorem false_of_exceptional_five {G : Type} [Group G] [Finite G] {m : ℕ} (hS 
   have hT₁sub : T₁ ≤ GLADelta 5 D ⊓ Subgroup.centralizer ({x} : Set G) :=
     le_inf (inf_le_left.trans hTΔ) inf_le_right
   have hT₁2 : IsPGroup 2 T₁ := hT2.to_le inf_le_left
-  have hTB : ⁅T, B⁆ ≤ T := GL83.commutator_le_of_le_normalizer hBT
+  have hTB : ⁅T, B⁆ ≤ T := comm_le_of_le_normalizer hBT
   have hcomm_le : ⁅T₁, B⁆ ≤ GLAPPrimeCoreOf 5 (Subgroup.centralizer ({x} : Set G)) :=
     (Subgroup.commutator_mono hT₁sub le_rfl).trans hw
   have hcomm_ne : ⁅T₁, B⁆ ≠ ⊥ := by
@@ -166,7 +149,7 @@ theorem false_of_exceptional_five {G : Type} [Group G] [Finite G] {m : ℕ} (hS 
       Subgroup.commutator_eq_bot_iff_le_centralizer.1 h
     have hcb : T₁ ≤ Subgroup.centralizer ({b} : Set G) ⊓ Subgroup.centralizer (B : Set G) :=
       le_inf (hc.trans (Subgroup.centralizer_le (by simpa using hb))) hc
-    exact hT₁ne (eq_bot_of_isPGroup_two_of_odd hT₁2 hcb hodd)
+    exact hT₁ne (Quasithin.E3.eq_bot_of_isPGroup_of_odd hT₁2 hcb hodd)
   have h2g : IsPGroup 2 (⁅T₁, B⁆ : Subgroup G) :=
     hT2.to_le ((Subgroup.commutator_mono inf_le_left le_rfl).trans hTB)
   have hev := even_card_of_isPGroup_two h2g hcomm_ne hcomm_le
@@ -207,7 +190,7 @@ theorem lemma44_of_inputs (h31 : Lemma31) (h24 : Lemma24) (i22 : Input19_2_2)
     have hCbne : Subgroup.centralizer ({b} : Set G) ≠ ⊤ :=
       centralizer_ne_top_of_simple hS.nonabelian hb1
     have hBCb : B ≤ Subgroup.centralizer ({b} : Set G) := fun x hx =>
-      Subgroup.mem_centralizer_singleton_iff.2 (elemAbelian_comm hBel hx hb)
+      Subgroup.mem_centralizer_singleton_iff.2 (StandardType.a8nr_comm_of_mem hBel hx hb)
     have hrank : GLATwoLocalRank 5 ↥(Subgroup.centralizer ({b} : Set G)) ≤
         CFSG.Open.pRank 5 B := by
       rw [hpB, ← hS.rank_eq]

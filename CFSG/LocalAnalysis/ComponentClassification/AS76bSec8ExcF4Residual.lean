@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcF4Classes
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcSub
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public noncomputable section
 
@@ -28,17 +31,6 @@ theorem residualMem_of_witness {x : C} (h : OddCommWitness x) : ResidualMem x :=
   have h1 : closure {c : C | c * x = x * c ∧ Odd (orderOf c)} ≤ oUpperTwo (cent x) :=
     closure_mono fun c hc => ⟨mem_centralizer_singleton_iff.2 hc.1, hc.2⟩
   exact commutator_le_admResidual_of_isPGroup (hPx.trans (h1.trans le_sup_left)) hP hx
-
-theorem map_closure_odd_le (α : MulAut C) (x : C) :
-    (closure {c | c * x = x * c ∧ Odd (orderOf c)}).map α.toMonoidHom ≤
-      closure {c | c * α x = α x * c ∧ Odd (orderOf c)} := by
-  rw [MonoidHom.map_closure]
-  refine closure_mono ?_
-  rintro _ ⟨c, ⟨hc, hodd⟩, rfl⟩
-  refine ⟨?_, ?_⟩
-  · simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, hc, map_mul]
-  · simpa only [MulEquiv.coe_toMonoidHom, MulEquiv.orderOf_eq] using hodd
 
 theorem OddCommWitness.map {x : C} (h : OddCommWitness x) (α : MulAut C) :
     OddCommWitness (α x) := by
@@ -84,15 +76,9 @@ theorem xr_eq_f4Rep (p : ℕ) :
     xr (K := K) (orbitCertRoot .F4 p) = f4Rep K [p] :=
   Subtype.ext (by rw [coe_f4Rep_singleton]; rfl)
 
-theorem exists_card_eq_two_pow [Finite K] [CharP K 2] :
-    ∃ n : ℕ, 1 ≤ n ∧ Nat.card K = 2 ^ n := by
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  exact ⟨n, n.pos, by rw [Nat.card_eq_fintype_card, hn]⟩
-
 theorem oddCommWitness_t
     [Finite K] [CharP K 2] : OddCommWitness (f4Rep K [47]) := by
-  obtain ⟨n, hn1, hK⟩ := exists_card_eq_two_pow (K := K)
+  obtain ⟨n, hn1, hK⟩ := spFlag_card_eq_two_pow (K := K)
   have hS : ∀ p ∈ ({33, 46} : Set ℕ), 24 ≤ p ∧ p ≤ 47 := by
     rintro p (rfl | rfl) <;> norm_num
   refine ⟨_, isPGroup_closure_f4Rep hS, ?_, ?_⟩
@@ -124,7 +110,7 @@ theorem oddCommWitness_u
 
 theorem oddCommWitness_tu
     [Finite K] [CharP K 2] : OddCommWitness (f4Rep K [47, 44]) := by
-  obtain ⟨n, hn1, hK⟩ := exists_card_eq_two_pow (K := K)
+  obtain ⟨n, hn1, hK⟩ := spFlag_card_eq_two_pow (K := K)
   have hS : ∀ p ∈ ({33, 46, 24, 43} : Set ℕ), 24 ≤ p ∧ p ≤ 47 := by
     rintro p (rfl | rfl | rfl | rfl) <;> norm_num
   have e : f4Rep K [47, 44] = xr (orbitCertRoot .F4 47) * xr (orbitCertRoot .F4 44) := by
@@ -176,7 +162,7 @@ theorem f4Rep_41_45_eq_commutator
 
 theorem oddCommWitness_v
     [Finite K] [CharP K 2] : OddCommWitness (f4Rep K [41, 45]) := by
-  obtain ⟨n, hn1, hK⟩ := exists_card_eq_two_pow (K := K)
+  obtain ⟨n, hn1, hK⟩ := spFlag_card_eq_two_pow (K := K)
   have hS : ∀ p ∈ ({29, 35, 32, 37} : Set ℕ), 24 ≤ p ∧ p ≤ 47 := by
     rintro p (rfl | rfl | rfl | rfl) <;> norm_num
   have e : f4Rep K [41, 45] = ⟨f4x K 41 1 * f4x K 45 1,

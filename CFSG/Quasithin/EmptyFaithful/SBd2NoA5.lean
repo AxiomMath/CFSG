@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.S153H32
 public import CFSG.Quasithin.EmptyFaithful.S153D52
 public import CFSG.Quasithin.EmptyFaithful.SBd2A5
 public import CFSG.Quasithin.EmptyFaithful.SBd2Borel
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -34,11 +36,11 @@ theorem commutator_le_blockU {U L : Subgroup G} (hL : ⁅L, L⁆ = L)
   set N : Subgroup G := ⁅A, L⁆ with hN
   have hLN : L ≤ Subgroup.normalizer (N : Set G) := Subgroup.normalizer_commutator_ge_right A L
   have hUN : U ≤ Subgroup.normalizer (N : Set G) := fun g hg =>
-    S153H.mem_normalizer_commutator (Subgroup.normalizer_commutator_ge_left U L hg) (hUL hg)
+    cf_mem_normalizer_commutator (Subgroup.normalizer_commutator_ge_left U L hg) (hUL hg)
   have h1 : ⁅⁅L, U⁆, L⁆ ≤ N := by
     rw [Subgroup.commutator_comm L U]
   have h2 : ⁅⁅U, L⁆, L⁆ ≤ N := le_rfl
-  have h3 := S153D.commutator_commutator_le_of_rotate hLN hLN hUN h1 h2
+  have h3 := commutator_commutator_le_of_le_normalizer hLN hLN hUN h1 h2
   rw [hL, Subgroup.commutator_comm L U] at h3
   exact (h3.trans (Subgroup.commutator_mono hAQ le_rfl))
 
@@ -142,7 +144,7 @@ theorem input30NoA5_proved (h113 : StageLemma14113) : Input30NoA5 := by
     exact inf_le_right
   have hMN : ∀ m ∈ M ⊓ I, m ∈ Subgroup.normalizer (V₂ : Set G) := fun m hm => by
     rw [← hV₂eq]
-    exact S153H.mem_normalizer_commutator (hMV hm.1) (hMIYp hm)
+    exact cf_mem_normalizer_commutator (hMV hm.1) (hMIYp hm)
   by_cases hex : ∃ v ∈ V₂, v ≠ 1 ∧ v ∈ blockZ L
   ·
     obtain ⟨v, hv, hv1, hvZ⟩ := hex

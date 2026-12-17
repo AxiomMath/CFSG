@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SmithB45MatRep
 public import CFSG.Quasithin.Background.HMathieuNorm
 public import Certificates.Certificate260402
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -12,22 +13,6 @@ open CFSG.CharacterTheory.SteinbergBY CFSG.QuasithinUnique.Setup.X1 CFSG.Sporadi
   CFSG.Blueprint CFSG.Monster.B.TwoA CFSG.Quasithin.H.Mathieu FieldFour Matrix
 open CFSG.Monster.Code (bvec bvec_apply)
 open scoped Kronecker
-
-theorem m22_module_checks :
-    subOK (kronBB m22a) (kronBB m22b) B34 P34 = true ∧
-    subOK (kronAB m22a) (kronAB m22b) B99 P99 = true ∧
-    quotOK (tab99 m22a) (tab99 m22b) B98 P98 = true ∧
-    subOK (tab340 m22a) (tab340 m22b) B70a P70a = true ∧
-    subOK (tab340 m22a) (tab340 m22b) B70b P70b = true ∧
-    c10a.check (tab10a m22a) (tab10a m22b) = true ∧
-    c10b.check (tab10b m22a) (tab10b m22b) = true ∧
-    c34.check (tab34 m22a) (tab34 m22b) = true ∧
-    c98.check (tab98 m22a) (tab98 m22b) = true ∧
-    c70a.check (tab70a m22a) (tab70a m22b) = true ∧
-    c70b.check (tab70b m22a) (tab70b m22b) = true ∧
-    Matrix.trace (untab (tab10a g7)) = 0 ∧ Matrix.trace (untab (tab10b g7)) = 1 ∧
-    Matrix.trace (untab (tab70a g11)) = ω ∧ Matrix.trace (untab (tab70b g11)) = ω₂ :=
-  Certificates.certificate260402
 
 theorem jCat_arr : ∀ k : Fin 22, (jCat k : ℕ) = jCatArr[(k : ℕ)]! := by
   decide
@@ -69,15 +54,6 @@ theorem coe_psiS22 (g : G22) :
     ((psiS22 g : ↥mog22) : Equiv.Perm (Fin 24)) = psiHom (g : Equiv.Perm (Fin 22)) :=
   rfl
 
-theorem bvec_two_pow (n : ℕ) (j : Fin n) : bvec n (2 ^ (j : ℕ)) = Pi.single j 1 := by
-  funext i
-  rw [bvec_apply, Nat.testBit_two_pow, Pi.single_apply]
-  by_cases h : i = j
-  · subst h
-    simp
-  · have : (j : ℕ) ≠ i := fun h' => h (Fin.ext h'.symm)
-    simp [h, this]
-
 noncomputable def rep10a :
     G22 →* Matrix (Fin 10) (Fin 10) (ZMod 2) :=
   (mulAutMat 10).comp ((rho10 mog22 mog22_le_mog22plus).comp psiS22)
@@ -99,7 +75,7 @@ theorem untab_tab10a (g : G22) :
   ext i j
   rw [untab_apply, rep10a, MonoidHom.comp_apply, MonoidHom.comp_apply, mulAutMat_apply]
   have h1 : (Multiplicative.ofAdd (Pi.single j 1 : Fin 10 → ZMod 2)) = toW 10 (2 ^ (j : ℕ)) := by
-    rw [toW, bvec_two_pow]
+    rw [toW, M12.bvec_two_pow]
   have ha : HasArr ((psiS22 g : ↥mog22) : Equiv.Perm (Fin 24)) (psiArr g) := by
     rw [coe_psiS22]
     exact hasArr_psiArr _
@@ -111,7 +87,7 @@ theorem untab_tab10b (g : G22) :
   ext i j
   rw [untab_apply, rep10b, MonoidHom.comp_apply, MonoidHom.comp_apply, mulAutMat_apply]
   have h1 : (Multiplicative.ofAdd (Pi.single j 1 : Fin 10 → ZMod 2)) = toW 10 (2 ^ (j : ℕ)) := by
-    rw [toW, bvec_two_pow]
+    rw [toW, M12.bvec_two_pow]
   have ha : HasArr ((psiS22 g : ↥mog22) : Equiv.Perm (Fin 24)) (psiArr g) := by
     rw [coe_psiS22]
     exact hasArr_psiArr _
@@ -119,7 +95,7 @@ theorem untab_tab10b (g : G22) :
   simp [tab10b, maskTab]
 
 theorem closure_m22ab : Subgroup.closure ({m22a, m22b} : Set G22) = ⊤ :=
-  closure_pair_eq_top m22_eq _ _
+  closure_pair_top m22_eq _ _
 
 theorem forall_gens {F : Type*} {n : ℕ} {R : G22 → Prop} {Ka Kb : Vector (Vector F n) n}
     {p : Vector (Vector F n) n → Prop} (h : ∀ K ∈ [Ka, Kb], p K) (ha : p Ka → R m22a)
@@ -150,7 +126,7 @@ section Reps
 
 theorem inv34 : untab P34 * untab B34 = 1 ∧
     ∀ g, repBB g * untab B34 = untab B34 * (untab P34 * repBB g * untab B34) := by
-  obtain ⟨hPB, hgen⟩ := subOK_spec m22_module_checks.1
+  obtain ⟨hPB, hgen⟩ := subOK_spec Certificates.certificate260402.1
   refine ⟨hPB, subInv_of_closure closure_m22ab _ _ _ hPB (forall_gens hgen ?_ ?_)⟩ <;>
     · intro h
       simpa only [untab_kronBB] using h
@@ -163,7 +139,7 @@ theorem untab_tab34 (g : G22) : untab (tab34 g) = rep34 g := by
 
 theorem inv99 : untab P99 * untab B99 = 1 ∧
     ∀ g, repAB g * untab B99 = untab B99 * (untab P99 * repAB g * untab B99) := by
-  obtain ⟨hPB, hgen⟩ := subOK_spec m22_module_checks.2.1
+  obtain ⟨hPB, hgen⟩ := subOK_spec Certificates.certificate260402.2.1
   refine ⟨hPB, subInv_of_closure closure_m22ab _ _ _ hPB (forall_gens hgen ?_ ?_)⟩ <;>
     · intro h
       simpa only [untab_kronAB] using h
@@ -176,7 +152,7 @@ theorem untab_tab99 (g : G22) : untab (tab99 g) = rep99 g := by
 
 theorem inv98 : untab P98 * untab B98 = 1 ∧
     ∀ g, untab P98 * rep99 g = untab P98 * rep99 g * untab B98 * untab P98 := by
-  obtain ⟨hPB, hgen⟩ := quotOK_spec m22_module_checks.2.2.1
+  obtain ⟨hPB, hgen⟩ := quotOK_spec Certificates.certificate260402.2.2.1
   refine ⟨hPB, quotInv_of_closure closure_m22ab _ _ _ hPB (forall_gens hgen ?_ ?_)⟩ <;>
     · intro h
       simpa only [untab_tab99] using h
@@ -203,14 +179,14 @@ theorem untab_tab340 (g : G22) : untab (tab340 g) = rep340 g := by
 
 theorem inv70a : untab P70a * untab B70a = 1 ∧
     ∀ g, rep340 g * untab B70a = untab B70a * (untab P70a * rep340 g * untab B70a) := by
-  obtain ⟨hPB, hgen⟩ := subOK_spec m22_module_checks.2.2.2.1
+  obtain ⟨hPB, hgen⟩ := subOK_spec Certificates.certificate260402.2.2.2.1
   refine ⟨hPB, subInv_of_closure closure_m22ab _ _ _ hPB (forall_gens hgen ?_ ?_)⟩ <;>
     · intro h
       simpa only [untab_tab340] using h
 
 theorem inv70b : untab P70b * untab B70b = 1 ∧
     ∀ g, rep340 g * untab B70b = untab B70b * (untab P70b * rep340 g * untab B70b) := by
-  obtain ⟨hPB, hgen⟩ := subOK_spec m22_module_checks.2.2.2.2.1
+  obtain ⟨hPB, hgen⟩ := subOK_spec Certificates.certificate260402.2.2.2.2.1
   refine ⟨hPB, subInv_of_closure closure_m22ab _ _ _ hPB (forall_gens hgen ?_ ?_)⟩ <;>
     · intro h
       simpa only [untab_tab340] using h
@@ -231,43 +207,43 @@ variable {K : Type*} [Field K]
 
 theorem isIrreducible_rep10a (φ : ZMod 2 →+* K) : (matrixBaseChange φ rep10a).IsIrreducible :=
   c10a.isIrreducible_of_check φ rep10a (untab_tab10a m22a) (untab_tab10a m22b)
-    m22_module_checks.2.2.2.2.2.1
+    Certificates.certificate260402.2.2.2.2.2.1
 
 theorem isIrreducible_rep10b (φ : ZMod 2 →+* K) : (matrixBaseChange φ rep10b).IsIrreducible :=
   c10b.isIrreducible_of_check φ rep10b (untab_tab10b m22a) (untab_tab10b m22b)
-    m22_module_checks.2.2.2.2.2.2.1
+    Certificates.certificate260402.2.2.2.2.2.2.1
 
 theorem isIrreducible_rep34 (φ : ZMod 2 →+* K) : (matrixBaseChange φ rep34).IsIrreducible :=
   c34.isIrreducible_of_check φ rep34 (untab_tab34 m22a) (untab_tab34 m22b)
-    m22_module_checks.2.2.2.2.2.2.2.1
+    Certificates.certificate260402.2.2.2.2.2.2.2.1
 
 theorem isIrreducible_rep98 (φ : ZMod 2 →+* K) : (matrixBaseChange φ rep98).IsIrreducible :=
   c98.isIrreducible_of_check φ rep98 (untab_tab98 m22a) (untab_tab98 m22b)
-    m22_module_checks.2.2.2.2.2.2.2.2.1
+    Certificates.certificate260402.2.2.2.2.2.2.2.2.1
 
 theorem isIrreducible_rep70a (φ : FieldFour →+* K) : (matrixBaseChange φ rep70a).IsIrreducible :=
   c70a.isIrreducible_of_check φ rep70a (untab_tab70a m22a) (untab_tab70a m22b)
-    m22_module_checks.2.2.2.2.2.2.2.2.2.1
+    Certificates.certificate260402.2.2.2.2.2.2.2.2.2.1
 
 theorem isIrreducible_rep70b (φ : FieldFour →+* K) : (matrixBaseChange φ rep70b).IsIrreducible :=
   c70b.isIrreducible_of_check φ rep70b (untab_tab70b m22a) (untab_tab70b m22b)
-    m22_module_checks.2.2.2.2.2.2.2.2.2.2.1
+    Certificates.certificate260402.2.2.2.2.2.2.2.2.2.2.1
 
 theorem trace_rep10a_g7 : Matrix.trace (rep10a g7) = 0 := by
   rw [← untab_tab10a]
-  exact m22_module_checks.2.2.2.2.2.2.2.2.2.2.2.1
+  exact Certificates.certificate260402.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem trace_rep10b_g7 : Matrix.trace (rep10b g7) = 1 := by
   rw [← untab_tab10b]
-  exact m22_module_checks.2.2.2.2.2.2.2.2.2.2.2.2.1
+  exact Certificates.certificate260402.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem trace_rep70a_g11 : Matrix.trace (rep70a g11) = ω := by
   rw [← untab_tab70a]
-  exact m22_module_checks.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  exact Certificates.certificate260402.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem trace_rep70b_g11 : Matrix.trace (rep70b g11) = ω₂ := by
   rw [← untab_tab70b]
-  exact m22_module_checks.2.2.2.2.2.2.2.2.2.2.2.2.2.2
+  exact Certificates.certificate260402.2.2.2.2.2.2.2.2.2.2.2.2.2.2
 
 end Reps
 

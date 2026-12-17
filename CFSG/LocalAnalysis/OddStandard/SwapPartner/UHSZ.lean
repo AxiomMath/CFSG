@@ -13,16 +13,6 @@ open Subgroup Equiv Equiv.Perm CFSG.OddStandard.AltStdSec.SwapPattern
 
 variable {G : Type} [Group G] {z : G} {ι ιd : Perm (Fin 10) →* G} {Kh : Subgroup G}
 
-private theorem u_eq_of_card_le_two {H : Type} [Group H] [Finite H] (hcard : Nat.card H ≤ 2)
-    {a b : H} (ha : a ≠ 1) (hb : b ≠ 1) : a = b := by
-  by_contra hab
-  have hinj : Function.Injective (fun k : Fin 3 => ![1, a, b] k) := by
-    intro p q hpq
-    fin_cases p <;> fin_cases q <;> simp_all
-  have hle := Nat.card_le_card_of_injective (fun k : Fin 3 => ![1, a, b] k) hinj
-  simp only [Nat.card_fin] at hle
-  omega
-
 theorem HSCtx.center_eq_bot_of_g (C : HSCtx z ι ιd Kh) [Finite G]
     (hg : ∀ k ∈ Kh, gElt ιd * k = k * gElt ιd) : center ↥Kh = ⊥ := by
   classical

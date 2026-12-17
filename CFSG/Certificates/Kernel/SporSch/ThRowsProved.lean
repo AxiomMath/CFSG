@@ -5,6 +5,9 @@ public import CFSG.Certificates.Kernel.SporSch.ThRowsDefs
 public import CFSG.Certificates.Kernel.PackSetSound
 public import Certificates.Data.CFSGNative.Th.Base
 public import Certificates.Data.Kernel.SporSch.ThRows
+import CFSG.Init.Control.Id
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -13,14 +16,6 @@ namespace CFSG.KS.SporSch.Pf
 open CFSG.KC.Enum CFSG.Sporadic.Th.Native CFSG.Sporadic.ThSchreier CFSG.Sporadic.Th
 open Finset
 open scoped Matrix
-
-theorem blt_land_two_pow (v j : Nat) :
-    Nat.blt 0 (Nat.land v (Nat.shiftLeft 1 j)) = v.testBit j := by
-  have e : Nat.land v (Nat.shiftLeft 1 j) = v &&& 2 ^ j := by
-    change v &&& (1 <<< j) = _
-    rw [Nat.shiftLeft_eq, Nat.one_mul]
-  rw [Bool.eq_iff_iff, Nat.blt_eq, e, Nat.and_two_pow]
-  cases v.testBit j <;> simp
 
 theorem rowOfNat_xor (a b : Nat) : rowOfNat (Nat.xor a b) = rowOfNat a + rowOfNat b := by
   funext k
@@ -36,7 +31,7 @@ theorem vmT_eq (Y : Nat → Nat) (v : Nat) : vmT Y v = (List.range 248).foldr (v
   rw [vmT, CFSG.KC.Pack.foldN_eq]
   congr 1
   funext j acc
-  rw [blt_land_two_pow]
+  rw [KC.CoPair.blt_land_shiftLeft]
   rfl
 
 theorem rowOfNat_foldr (Y : Nat → Nat) (v : Nat) : ∀ l : List Nat,
@@ -115,11 +110,6 @@ theorem getElem_rowsV (R : Nat → Nat) {j : Nat} (hj : j < (rowsV R).size) :
         (s.2.set! (pivotOf s.1 c) s.2[c]!).set! c s.2[pivotOf s.1 c]!)
   else s
 
-theorem ite_pure_yield {β : Type} (c : Prop) [Decidable c] (a b : β) :
-    (if c then pure (ForInStep.yield a) else pure (ForInStep.yield b) : Id (ForInStep β)) =
-      pure (ForInStep.yield (if c then a else b)) := by
-  split <;> rfl
-
 theorem invRows_eq_run (X : Array V4) :
     invRows X = Id.run (pure ((List.range' 0 248).foldl (fun s c => stepCol s c)
       (X, idRows ())).2) := by
@@ -127,8 +117,6 @@ theorem invRows_eq_run (X : Array V4) :
     Std.Legacy.Range.size, ite_pure_yield, List.forIn_pure_yield_eq_foldl, pure_bind,
     Nat.add_sub_cancel, Nat.div_one, Nat.sub_zero, Prod.mk.eta, stepCol, elimRow, pivotOf]
   rfl
-
-theorem run_pure_eq {α : Type} (a : α) : Id.run (pure a : Id α) = a := rfl
 
 theorem eta_stepCol : (fun s c => stepCol s c) = stepCol := rfl
 
@@ -381,8 +369,6 @@ theorem elim_spec {X : Array V4} {c : Nat} {mc rc : V4} (hc : c < 248)
         simpa [hrc'] using hb
       · exact hz1 r (by omega) hrc'
 
-theorem toVec_bit (a : V4) (j : Fin 248) : a.toVec j = if a.testBit j.val then 1 else 0 := rfl
-
 theorem no_pivot_false {X : Array V4} (hXinj : ∀ v, rowsMatrix X *ᵥ v = 0 → v = 0)
     {s : Array V4 × Array V4} (hG : Good X s) {c : Nat} (hc : c < 248) (hC : Col s.1 c)
     (hn : ∀ r, c ≤ r → r < 248 → (s.1[r]!).testBit c = false) : False := by
@@ -407,7 +393,7 @@ theorem no_pivot_false {X : Array V4} (hXinj : ∀ v, rowsMatrix X *ᵥ v = 0 �
       · have hk' : k ≠ ⟨c, hc⟩ := fun e => hk (by rw [e])
         rw [ite_eq_right hk, ite_eq_right hk']
         by_cases hkc : k.val < c
-        · rw [ite_eq_left hkc, rowsMatrix_row, toVec_bit, hC k.val hkc i.val i.isLt]
+        · rw [ite_eq_left hkc, rowsMatrix_row, CFSG.Sporadic.Th.Native.V4.toVec_apply, hC k.val hkc i.val i.isLt]
           by_cases hik : i = k
           · subst hik
             simp [hkc]
@@ -426,7 +412,7 @@ theorem no_pivot_false {X : Array V4} (hXinj : ∀ v, rowsMatrix X *ᵥ v = 0 �
       rcases (by decide : ∀ a : ZMod 2, a = 0 ∨ a = 1) a with rfl | rfl <;> decide
     · have : ∀ k : Fin 248, ¬ (k = i ∧ i.val < c) := fun k h => hic h.2
       simp only [this, ite_false, Finset.sum_const_zero, add_zero]
-      rw [rowsMatrix_row, toVec_bit, hn i.val (by omega) i.isLt]
+      rw [rowsMatrix_row, CFSG.Sporadic.Th.Native.V4.toVec_apply, hn i.val (by omega) i.isLt]
       rfl
   have h1 : rowsMatrix s.2 *ᵥ (rowsMatrix X *ᵥ v) = 0 := by
     rw [Matrix.mulVec_mulVec, ← hL, hzero]
@@ -590,7 +576,7 @@ theorem invRows_sound_proved {X Y : Nat → Nat} (hX : ∀ i < 248, X i < 2 ^ 24
   generalize (List.range' 0 248).foldl stepCol (A, idRows ()) = s at hs2 hwf hL hC ⊢
   have hone : rowsMatrix s.1 = 1 := by
     ext i j
-    rw [rowsMatrix_row, toVec_bit, hC j.val j.isLt i.val i.isLt, Matrix.one_apply]
+    rw [rowsMatrix_row, CFSG.Sporadic.Th.Native.V4.toVec_apply, hC j.val j.isLt i.val i.isLt, Matrix.one_apply]
     by_cases e : i = j
     · subst e
       simp

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6G2
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -28,17 +29,11 @@ theorem weylElt_mem_posWeylGroup
     (i : Fin τ.rank) : weylElt τ K i 1 ∈ posWeylGroup τ K i :=
   Subgroup.mem_sup_right (Subgroup.subset_closure (Set.mem_singleton _))
 
-theorem weylElt_one_eq
-    (i : Fin τ.rank) :
-    weylElt τ K i 1 = xUnit τ K i 1 * yUnit τ K i (-1) * xUnit τ K i 1 := by
-  rw [weylElt_eq_xUnit_mul]
-  simp
-
 theorem yUnit_mem_posWeylGroup
     (i : Fin τ.rank) (c : K) : yUnit τ K i c ∈ posWeylGroup τ K i := by
-  rw [yUnit_eq_weylElt_mul]
+  rw [LieType.Chevalley.yUnit_eq_conj]
   exact mul_mem (mul_mem (weylElt_mem_posWeylGroup i)
-    (posUnipotent_le_posWeylGroup i (xUnit_mem_posUnipotent i (-c))))
+    (posUnipotent_le_posWeylGroup i (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent i (-c))))
     (inv_mem (weylElt_mem_posWeylGroup i))
 
 theorem rootSubgroup_neg_single_le_posWeylGroup
@@ -64,13 +59,13 @@ theorem map_conj_posWeylGroup_le
     show h * weylElt τ K i 1 * h⁻¹ ∈ posWeylGroup τ K i
     have e : h * weylElt τ K i 1 * h⁻¹ = (h * xUnit τ K i 1 * h⁻¹) * (h * yUnit τ K i (-1) * h⁻¹) *
         (h * xUnit τ K i 1 * h⁻¹) := by
-      rw [weylElt_one_eq]
+      rw [HardMathSupport.Timmesfeld.LangTorus.weylElt_one_eq]
       group
     rw [e]
     have hx1 : h * xUnit τ K i 1 * h⁻¹ ∈ posWeylGroup τ K i :=
       posUnipotent_le_posWeylGroup i ((Subgroup.mem_normalizer_iff.1
         (torusGroup_le_normalizer_posUnipotent (τ := τ) (R := K) hh) _).1
-        (xUnit_mem_posUnipotent i 1))
+        (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent i 1))
     have hy1 : h * yUnit τ K i (-1) * h⁻¹ ∈ posWeylGroup τ K i := by
       refine rootSubgroup_neg_single_le_posWeylGroup i ?_
       have hy : yUnit τ K i (-1) ∈ rootSubgroup τ K (-Pi.single i 1) := by

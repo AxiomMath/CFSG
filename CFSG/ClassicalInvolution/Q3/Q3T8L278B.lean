@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T8Defs
 public import CFSG.ClassicalInvolution.Q3.Q3T8L274A
 public import CFSG.ClassicalInvolution.Q3.Q3T8P1Seven
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -92,7 +93,7 @@ theorem layerImg3_ne_of_involutions (L : LayerHyp Ω x) {K J : Subgroup G}
   have h1 : zK * zJ ≠ 1 := mul_ne_one_of_ne hzK.sq hne
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hord : orderOf (zK * zJ) = 2 := orderOf_eq_prime (by rw [pow_two]; exact hsq) h1
-  have hodd := odd_natCard_oddCoreOf (exactLayer3 Ω x)
+  have hodd := Asc77.oddCoreOf_odd_natCard (exactLayer3 Ω x)
   have hdvd : orderOf (⟨zK * zJ, hprod⟩ : oddCoreOf (exactLayer3 Ω x)) ∣
       Nat.card (oddCoreOf (exactLayer3 Ω x)) := orderOf_dvd_natCard _
   rw [Subgroup.orderOf_mk, hord] at hdvd

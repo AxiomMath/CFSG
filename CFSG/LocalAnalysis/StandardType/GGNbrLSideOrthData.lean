@@ -12,20 +12,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly CFSG.Open
 
-private theorem odt_center_projOrthDerived {K : Type} [Field K] [Finite K] {V : Type}
-    [AddCommGroup V] [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V}
-    (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
-    (hT : ∃ U : Submodule K V, Module.finrank K U = 3 ∧ ∀ u ∈ U, Q u = 0) :
-    Subgroup.center (CFSG.RankThree.Classical2.ProjOrthDerived Q) = ⊥ := by
-  obtain ⟨-, -, -, hsimple, hnonab, -⟩ :=
-    CFSG.RankThree.Classical.orthogonal_high_Witt_derived_quotient_and_odd_lifts hQ hT
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (Subgroup.center (CFSG.RankThree.Classical2.ProjOrthDerived Q)) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨c, d, hcd⟩ := hnonab
-    exact hcd (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top d) c)
-
 private theorem odt_dich_of_model {t : StatedLieTag}
     (ht : t = .POmegaOdd ∨ t = .POmegaPlus ∨ t = .POmegaMinus) {L N : ℕ} {R : Type} [Group R]
     (hR : StatedClassicalModel R t L 2 N) (lab : LargeEvenLabel)
@@ -35,7 +21,7 @@ private theorem odt_dich_of_model {t : StatedLieTag}
   obtain ⟨K, _, _, V, _, _, _, Q, hQ, hT, _, hcard, ⟨e⟩⟩ :=
     CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs256h.exists_projOrth_model_card ht hR
   have hcenterT : Subgroup.center (CFSG.RankThree.Classical2.ProjOrthDerived Q) = ⊥ :=
-    odt_center_projOrthDerived hQ hT
+    TablePThreeKG.orthTLift_center_eq_bot hQ hT
   have hZ : Subgroup.center R = ⊥ := by
     refine le_bot_iff.mp ?_
     intro x hx

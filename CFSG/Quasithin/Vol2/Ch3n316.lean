@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3nCore
 public import CFSG.Quasithin.Vol2.Ch3xThm316
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -65,7 +66,7 @@ theorem as316SylowNonsolvable_of_inputs (hGen : Gen316) : AS316SylowNonsolvable 
       rw [h.centralizer]; exact inf_le_inf_left T hKV
     have := Ch3n.isSylowTwoOf_sup_of_inf_le hsyl (twoResidual_le H) (le_normalizer_twoResidual H)
       hRT hTK
-    rwa [F6.twoResidual_eq_oTwoUpper] at this
+    rwa [H13.twoResidual_eq_oTwoUpper_bridge] at this
   · have hgen := hGen G H T (H ⊓ M) (pCoreOf 2 M₀) (conjClosure V H) hmin hsqH hchar hns hRT
       (h.T_le.trans (le_normalizer_pCoreOf 2 M₀)) hJR hJH hQnorm hUe
       (le_normalizer_conjClosure V H) hUQ hUC hKU

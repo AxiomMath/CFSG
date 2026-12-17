@@ -20,25 +20,6 @@ section WeylDiagGen
 
 variable {τ : Tag} {k : Type} [Field k]
 
-theorem rootDiagUnit_conj_mem_rootSpan (a : Fin τ.rank → kˣ)
-    {S : Set (Fin τ.rank → ℤ)} (hS : ∀ α ∈ S, IsRoot τ α) {u : ModGL τ k}
-    (hu : u ∈ rootSpan τ k S) :
-    rootDiagUnit τ a * u * (rootDiagUnit τ a)⁻¹ ∈ rootSpan τ k S := by
-  have h : (rootSpan τ k S).map (MulAut.conj (rootDiagUnit τ a)).toMonoidHom =
-      rootSpan τ k S :=
-    map_rootSpan_of_forall fun α hα => map_conj_rootDiagUnit_rootSubgroup a (hS α hα)
-  rw [← h]
-  exact ⟨u, hu, rfl⟩
-
-theorem rootDiagUnit_conj_mem_posUnipotent_of_rootSpan (a : Fin τ.rank → kˣ) {u : ModGL τ k}
-    (hu : u ∈ posUnipotent τ k) :
-    rootDiagUnit τ a * u * (rootDiagUnit τ a)⁻¹ ∈ posUnipotent τ k :=
-  rootDiagUnit_conj_mem_rootSpan a (S := {α | IsRoot τ α ∧ 0 < height α}) (fun _ hα => hα.1) hu
-
-theorem rootDiagUnit_mul_comm (a b : Fin τ.rank → kˣ) :
-    rootDiagUnit τ a * rootDiagUnit τ b = rootDiagUnit τ b * rootDiagUnit τ a := by
-  rw [← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
-
 theorem exists_conj_eq_canonicalRep_of_mem_normalizer_rootDiag {V : Set (ModGL τ k)}
     (hVD : ∀ x ∈ V, ∃ a : Fin τ.rank → kˣ, x = rootDiagUnit τ a) {g : ModGL τ k}
     (hgC : g ∈ adjointGroup τ k) (hgV : ∀ x ∈ V, g * x * g⁻¹ ∈ V) :
@@ -70,7 +51,7 @@ theorem exists_conj_eq_canonicalRep_of_mem_normalizer_rootDiag {V : Set (ModGL �
     simpa [rootDiagUnit_inv] using h
   have hv'I : v' ∈ rootSpan τ k (inversionSet w) := by
     rw [hv'def]
-    have h := rootDiagUnit_conj_mem_rootSpan a⁻¹ (fun α hα => (inversionSet_pos hα).1) hvI
+    have h := LieType.AlgebraicGroups.conj_rootDiagUnit_mem_rootSpan a⁻¹ (fun α hα => (inversionSet_pos hα).1) hvI
     simpa [rootDiagUnit_inv] using h
   have heq : h * (n * rootDiagUnit τ a * n⁻¹) * u' * n * v'
       = (g * rootDiagUnit τ a * g⁻¹) * h * u * n * v := by
@@ -109,7 +90,7 @@ theorem exists_conj_eq_canonicalRep_of_mem_normalizer_rootDiag {V : Set (ModGL �
       rw [← hsdef]; exact hs1
     exact (inv_mul_eq_one.mp h1).symm
   have hcomm : (g * rootDiagUnit τ a * g⁻¹) * h = h * (g * rootDiagUnit τ a * g⁻¹) := by
-    rw [ha', hb, rootDiagUnit_mul_comm]
+    rw [ha', hb, LieType.SeitzGeneration.ExcHighThree.rootDiagUnit_comm']
   have hyx : n * rootDiagUnit τ a * n⁻¹ = g * rootDiagUnit τ a * g⁻¹ :=
     mul_left_cancel (hhy.trans hcomm)
   exact hyx.symm

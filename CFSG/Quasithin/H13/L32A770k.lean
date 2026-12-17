@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32A770e
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,7 +18,7 @@ theorem exists_l1_fpf (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h1222 : Stmt
     (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) :
     ∃ x ∈ L₁Of L (fsuV1 T V), x ^ 3 = 1 ∧
       ∀ v ∈ V, x * v * x⁻¹ * v⁻¹ ∈ fsuV1 T V → v ∈ fsuV1 T V := by
-  have h13322 := stmt13_3_2_two_of h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332
   obtain ⟨V₂, hV2⟩ := h.exists_V2 h13322 hMod h1222
   have : IsMulCommutative ↥V := (hMod G T L V h.hyp h.fsu).1.1
   have S14 := h.set14 h1222 h1332 h1334 hV2
@@ -124,7 +126,7 @@ theorem le_centralizer_V (h : Hyp147 G T L V) (hMod : StmtL32NModule)
     exact hF.conjClosure_Vp_le_pCoreOf.trans (pCoreOf_le 2 _)
   have hVN : V ≤ Subgroup.normalizer (u0 T V : Set G) :=
     (hVU.trans hUH).trans (hz_le_normalizer_u0 h hMod)
-  obtain ⟨hUc, -⟩ := F7.isElemAbelian_iff.mp (isElemAbelian_fsuU_of h hMod)
+  obtain ⟨hUc, -⟩ := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp (isElemAbelian_fsuU_of h hMod)
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hVN] at hw
   obtain ⟨v, hv, u, hu, hvu⟩ := hw
   have hvu' : v * u = w := hvu
@@ -175,8 +177,8 @@ theorem le_centralizer_V (h : Hyp147 G T L V) (hMod : StmtL32NModule)
       (Subgroup.mem_centralizer_iff.mp (hPH hp) c hc).symm
   have hCN : L₁Of L (fsuV1 T V) ⊔ T ≤ Subgroup.normalizer (C : Set G) := by
     intro l hl
-    rw [← conjSub_eq_self_iff, hC, conjSub_inf, ← conjSub_centralizer,
-      conjSub_eq_self_iff.mpr (hF.L₁T_normalizes_Vp hl), conjSub_eq_self_iff.mpr (hPN hl)]
+    rw [← ASVolI.burnsideF437_conjSub_eq_iff, hC, conjSub_inf, ← conjSub_centralizer,
+      ASVolI.burnsideF437_conjSub_eq_iff.mpr (hF.L₁T_normalizes_Vp hl), ASVolI.burnsideF437_conjSub_eq_iff.mpr (hPN hl)]
   rcases hF.irred C hV1C inf_le_left hCN with e | e
   · exfalso
     have hdC : v⁻¹ * (x * v * x⁻¹) ∈ C :=
@@ -222,7 +224,7 @@ theorem relIndex_L1T_eq (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm1
     exact dvd_mul_right 8 _
   obtain ⟨x, hxL1, hx3, hx1⟩ := exists_x3_l1 h hMod h1222 h1332 h1334
   have hxP : x ∈ P := Subgroup.mem_sup_left hxL1
-  have hxQ : x ∉ Q := fun hxQ => hx1 (eq_one_of_pow_three_of_isPGroup
+  have hxQ : x ∉ Q := fun hxQ => hx1 (eq_one_of_pow_three
     (pCoreOf_isPGroup 2 _) hxQ hx3)
   have hd3 : 3 ∣ Q.relIndex P := by
     rw [← card_map_phi hk hPH]
@@ -236,7 +238,7 @@ theorem relIndex_L1T_eq (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm1
       · intro e
         apply hxQ
         rw [← MonoidHom.mem_ker, hk] at e
-        exact mem_pCoreOf_iff'.mpr e
+        exact Stroth.mem_pCoreOf_iff_mem_pCore.mpr e
     have := Subgroup.orderOf_dvd_natCard _ hmem
     rwa [hord] at this
   have hd24 : 24 ∣ Q.relIndex P :=
@@ -253,8 +255,8 @@ theorem relIndex_L1T_eq (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm1
     have hKN : kz T V ≤ Subgroup.normalizer ((V ⊔ u0 T V : Subgroup G) : Set G) := by
       intro k hk
       have hkP := hHP (oTwoUpper_le _ hk)
-      rw [← conjSub_eq_self_iff, conjSub_sup, conjSub_eq_self_iff.mpr (hF.L₁T_normalizes_Vp hkP),
-        conjSub_eq_self_iff.mpr (hz_le_normalizer_u0 h hMod (oTwoUpper_le _ hk))]
+      rw [← ASVolI.burnsideF437_conjSub_eq_iff, conjSub_sup, ASVolI.burnsideF437_conjSub_eq_iff.mpr (hF.L₁T_normalizes_Vp hkP),
+        ASVolI.burnsideF437_conjSub_eq_iff.mpr (hz_le_normalizer_u0 h hMod (oTwoUpper_le _ hk))]
     have hne' : V ⊔ u0 T V ≠ u0 T V := by
       intro e'
       have h4 := (relIndex_sup_u0 h hMod h63 hF).1

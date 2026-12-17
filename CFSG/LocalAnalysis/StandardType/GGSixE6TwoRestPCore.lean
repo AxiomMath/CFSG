@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixE6TwoRestLeviFaith
 public import CFSG.LocalAnalysis.StandardType.GGSixE6TwoRestCommQ
 public import CFSG.LocalAnalysis.StandardType.GGSixE6TwoRestPCoreA
 public import CFSG.LocalAnalysis.StandardType.GGRootNormInner
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Open.LocalVocabulary
 
 open scoped commutatorElement
 
@@ -16,32 +18,6 @@ namespace CFSG.StandardType.GGSixE6Two
 
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Open CFSG.SeitzReduction
   CFSG.StandardType.GGHalf CFSG.Timmesfeld.LieEmbed CFSG.LieType.Steinberg.Adjoint
-
-private theorem e6pc_mem_sup_of_normalizing {G : Type*} [Group G]
-    (normal other : Subgroup G) (normalizes : other ≤ Subgroup.normalizer (normal : Set G))
-    (element : G) :
-    element ∈ normal ⊔ other ↔
-      ∃ first ∈ normal, ∃ second ∈ other, first * second = element := by
-  constructor
-  · intro member
-    let combined := normal ⊔ other
-    have combined_normalizes : combined ≤ Subgroup.normalizer (normal : Set G) :=
-      sup_le Subgroup.le_normalizer normalizes
-    let _normal : (normal.subgroupOf combined).Normal :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr combined_normalizes
-    have internal_whole : normal.subgroupOf combined ⊔ other.subgroupOf combined = ⊤ := by
-      rw [← Subgroup.subgroupOf_sup le_sup_left le_sup_right]
-      exact Subgroup.subgroupOf_self _
-    have internal_member : (⟨element, member⟩ : combined) ∈
-        normal.subgroupOf combined ⊔ other.subgroupOf combined := by
-      rw [internal_whole]; trivial
-    obtain ⟨first, first_member, second, second_member, product⟩ :=
-      Subgroup.mem_sup_of_normal_left.mp internal_member
-    exact ⟨first.val, first_member, second.val, second_member,
-      congrArg (fun internal : combined => (internal : G)) product⟩
-  · rintro ⟨first, first_member, second, second_member, rfl⟩
-    exact (normal ⊔ other).mul_mem (Subgroup.mem_sup_left first_member)
-      (Subgroup.mem_sup_right second_member)
 
 private theorem e6pc_commutator_mul_left {G : Type*} [Group G] (x a b : G)
     (hxa : Commute x a) (hxb : Commute x b) : ⁅x * a, b⁆ = ⁅a, b⁆ := by
@@ -66,7 +42,7 @@ private theorem e6pc_qE_le_pCore :
 private theorem e6pc_pCore_commutator_mem_z0E :
     ∀ t ∈ pCoreOf 2 (Subgroup.normalizer (rE : Set EC)), ∀ q ∈ qE, ⁅t, q⁆ ∈ z0E :=
   commutator_le_z0E_of_pCore (T := pCoreOf 2 (Subgroup.normalizer (rE : Set EC)))
-    (GGRootNorm.isPGroup_pCoreOf _) (GGRootNorm.pCoreOf_le _)
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup _) (RCKC1.rckGL1_pCoreOf_le _)
     (fun _n hn t ht =>
       (Subgroup.mem_normalizer_iff.mp (GGRootNorm.le_normalizer_pCoreOf _ hn) t).mp ht)
 
@@ -124,11 +100,11 @@ theorem pCoreOf_normalizer_rE_le :
           ≤ lamLevi ⊓ Subgroup.centralizer (z0E : Set EC) := le_inf inf_le_right hPcent
       _ = ⊥ := lamLevi_inf_centralizer_z0E
   intro t ht
-  have htN : t ∈ Subgroup.normalizer (rE : Set EC) := GGRootNorm.pCoreOf_le _ ht
+  have htN : t ∈ Subgroup.normalizer (rE : Set EC) := RCKC1.rckGL1_pCoreOf_le _ ht
   have htq : t ∈ qE ⊔ lamLevi :=
     normalizer_qE_le_sup_lamLevi (normalizer_rE_le_normalizer_qE htN)
   obtain ⟨q, hq, l, hl, hql⟩ :=
-    (e6pc_mem_sup_of_normalizing qE lamLevi lamLevi_le_normalizer_qE t).mp htq
+    (mem_sup_of_normalizing qE lamLevi lamLevi_le_normalizer_qE t).mp htq
   have hlT : l ∈ pCoreOf 2 (Subgroup.normalizer (rE : Set EC)) := by
     have : l = q⁻¹ * t := by rw [← hql]; group
     rw [this]

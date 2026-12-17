@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionSURepWitt
 public import CFSG.Open.StatedSUFieldChange
 public import CFSG.LieType.Universal.Unitary.Comparison
 public import CFSG.RankThree.PartOne.CTP.PhanBridge
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -216,7 +217,7 @@ theorem exists_rckModelConverse_SU {m g : ℕ} (hm : 4 ≤ m) {E : Type} [Field 
   let h : UnitaryFieldData 2 (g + 1) F :=
     ⟨Nat.prime_two, by omega, by rw [hF, ← pow_mul, mul_comm]⟩
   obtain ⟨σ⟩ : Nonempty (F ≃+* E) :=
-    CFSG.RankThree.PartOne.CTP.nonempty_ringEquiv_of_natCard_eq (hF.trans hE.symm)
+    ClassicalInvolution.ModelFacts.nonempty_ringEquiv_of_natCard_eq (hF.trans hE.symm)
   obtain ⟨P, hP⟩ := Unitary.exists_wittMatrix hF m
   obtain ⟨κ, hinj, hrange, hκe⟩ :=
     rckConverseSU_exists_kappa (m := m) (g := g) (E := E) hF h σ P hP

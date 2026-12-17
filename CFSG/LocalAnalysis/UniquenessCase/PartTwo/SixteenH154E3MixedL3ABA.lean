@@ -33,7 +33,7 @@ theorem s16h_e3_l3_two_rank_fix_le
         fixV (lBar ⊥ V h.hyp151.isElemAbelian L)) k) :
     rk ↥(commSub ⊤ (lBar ⊥ V h.hyp151.isElemAbelian L) ⊓
       fixV (lBar ⊥ V h.hyp151.isElemAbelian L)) ≤ k :=
-  s16h_e3_l3_sumOfNat_fix_le (s15_Infra_vtil_sq_eq_one ⊥ V h.hyp151.isElemAbelian) hL3
+  s16h_e3_l3_sumOfNat_fix_le (s15_LP_vtil_sq_eq_one ⊥ V h.hyp151.isElemAbelian) hL3
 
 theorem s16h_e3_l3_two_rank_fix_two_le {W : Type} [CommGroup W] [Finite W]
     (hW : ∀ w : W, w ^ 2 = 1) {Z : Subgroup W} (hZbig : 2 < Nat.card Z) :

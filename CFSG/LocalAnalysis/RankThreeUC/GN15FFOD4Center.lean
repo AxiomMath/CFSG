@@ -12,8 +12,6 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I10_21Hopf
 public import Certificates.Certificate3006
 public import Certificates.Certificate3008
 public import Certificates.Certificate3009
-public import Certificates.Certificate12041
-public import CFSG.Foundations
 public import CFSG.LinearAlgebra.LinearGroups.CoordinateData
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoProjectiveFormulas
 public import CFSG.LocalAnalysis.ComponentClassification.GSLitInputs
@@ -26,8 +24,8 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -62,26 +60,6 @@ private theorem card_generic_pomegaPlus_four_two (f : ℕ) (hf : 2 ≤ f) :
     rw [Nat.card_congr (Multiplicative.toAdd : Multiplicative (ZMod k) ≃ ZMod k), Nat.card_zmod]
   have hgo := genericOrders_pomegaPlus_four_two f hf
   simp [CFSG.Blueprint.Multiplier.generic, hgo]
-
-private theorem card_generic_exceptional_pomegaPlus_four_one :
-    Nat.card (CFSG.Blueprint.Multiplier.generic .POmegaPlus 4 2 1 ×
-      CFSG.Blueprint.Multiplier.exceptional .POmegaPlus 4 2 1) = 4 := by
-  have hc : ∀ k : ℕ, Nat.card (Multiplicative (ZMod k)) = k := fun k => by
-    rw [Nat.card_congr (Multiplicative.toAdd : Multiplicative (ZMod k) ≃ ZMod k), Nat.card_zmod]
-  have hgo := genericOrders_pomegaPlus_four_one
-  have heo := exceptionalOrders_pomegaPlus_four_one
-  simp [CFSG.Blueprint.Multiplier.generic, CFSG.Blueprint.Multiplier.exceptional,
-    hgo, heo]
-
-private theorem eq_one_of_odd_dvd_four {n : ℕ} (hodd : Odd n) (h : n ∣ 4) : n = 1 := by
-  have h2 : n ∣ 2 ^ 2 := by norm_num at h ⊢; exact h
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h2
-  have hk0 : k = 0 := by
-    rcases k with _ | k
-    · rfl
-    · exfalso
-      exact hodd.not_two_dvd_nat (by rw [hk, pow_succ]; exact dvd_mul_left 2 (2 ^ k))
-  rw [hk, hk0, pow_zero]
 
 private theorem card_center_dvd_of_griessEquiv {V : Type} [CommGroup V] [Finite V]
     (L : Subgroup (MulAut V)) (hperf : Group.IsPerfect L) {X : Type} [Group X]
@@ -152,9 +130,9 @@ theorem center_eq_bot_of_model_one
     rw [genericOrders_pomegaPlus_four_one, exceptionalOrders_pomegaPlus_four_one]
     infer_instance
   have hdvd := card_center_dvd_of_griessEquiv L hperf (MulEquiv.refl _) em
-  rw [card_generic_exceptional_pomegaPlus_four_one] at hdvd
+  rw [HardMathSupport.Solomon.Coordinator.i1021_card_table_D4] at hdvd
   exact Subgroup.eq_bot_of_card_eq _
-    (eq_one_of_odd_dvd_four
+    (eq_one_of_odd_of_dvd_four
       (CFSG.HardMathSupport.Meierfrankenfeld.FFToolkit.odd_card_center_of_isIrrOn hV hirr) hdvd)
 
 theorem exists_mulEquiv_of_model_of_two_le {V : Type} [CommGroup V] [Finite V]

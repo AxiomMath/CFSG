@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtE9FamDefs
 public import CFSG.Quasithin.EmptyFaithful.T1521SSzW
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -23,20 +25,6 @@ theorem mem_of_relIndex_dvd_three {w : G} {H₀ : Subgroup G}
   have h2 : H₀.relIndex (Subgroup.zpowers w) = 1 :=
     Nat.eq_one_of_dvd_one (hcop.gcd_eq_one ▸ Nat.dvd_gcd hidx h1)
   exact Subgroup.relIndex_eq_one.mp h2 (Subgroup.mem_zpowers w)
-
-theorem mem_normalizer_of_subgroupOf {L P : Subgroup G} (hP : P ≤ L) {w : ↥L}
-    (hw : w ∈ Subgroup.normalizer ((P.subgroupOf L : Subgroup ↥L) : Set ↥L)) :
-    (w : G) ∈ Subgroup.normalizer (P : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    exact (Subgroup.mem_normalizer_iff.mp hw ⟨x, hP hx⟩).mp hx
-  · intro hx
-    have hxL : x ∈ L := by
-      have := L.mul_mem (L.inv_mem w.2) (L.mul_mem (hP hx) w.2)
-      simpa [mul_assoc] using this
-    exact (Subgroup.mem_normalizer_iff.mp hw ⟨x, hxL⟩).mpr hx
 
 section Torus
 
@@ -64,7 +52,7 @@ theorem exists_torus {L P : Subgroup G} (hL : SzComponent1521 L) (hP : IsSylowTw
   set z' : ↥L := l ^ k with hz'
   have hπz : π z' = π l := hkπ
   refine ⟨(z' : G), z'.2, ?_, ?_, ?_, ?_⟩
-  · refine mem_normalizer_of_subgroupOf hP.1 ?_
+  · refine OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hP.1 ?_
     refine SzQuot1521.mem_normalizer_of_map_mem hZP ?_
     rw [show ((z' : ↥L) : ↥L ⧸ Z) = π l from hkπ]
     have h1 := hD.le hdD
@@ -86,7 +74,7 @@ theorem exists_torus {L P : Subgroup G} (hL : SzComponent1521 L) (hP : IsSylowTw
       orderOf_dvd_of_pow_eq_one (by rw [pow_mul]; exact hj')
     rcases (Nat.Prime.dvd_mul Nat.prime_three).mp (h3.trans hdvd) with h | h
     · rw [hDc] at h
-      have h2 := SBc2.two_pow_mod_three hodde
+      have h2 := two_pow_mod_three_odd hodde
       generalize 2 ^ e = x at h h2
       omega
     · have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h
@@ -131,7 +119,7 @@ theorem nrmE9_Sz (h37 : A37ForSQTK) (h38 : A38ForSQTK) {X S L : Subgroup G} (hSt
   have hzB : z ∈ L ⊓ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G) := ⟨hzL, hzN⟩
   rcases horb.2 with hnorm | ⟨t, htS, htN, hpair, -, hint, -⟩
   · have hJ : thompsonJ S ≤ innerPart1521 S L := by
-      refine (thompsonJ_le_self151 S).trans fun x hx => ?_
+      refine (S152Fin.thompsonJ_le_left S).trans fun x hx => ?_
       obtain ⟨l, hl, c, hc', rfl⟩ := hL.exists_mul hStd.sylowL hS hx (hnorm x hx)
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hl) (Subgroup.mem_sup_right hc')
     refine nrmE9_of_inner hJ (H := Subgroup.zpowers z) ?_ ?_ ?_
@@ -165,7 +153,7 @@ theorem nrmE9_Sz (h37 : A37ForSQTK) (h38 : A38ForSQTK) {X S L : Subgroup G} (hSt
         exact ⟨hx.1.2, Subgroup.mem_centralizer_iff.mpr fun y hy => (hxc y hy).symm⟩
   · have hW : WreathData1521 X S L t :=
       ⟨le_of_mem_cComp hStd.comp, htS, hStd.sylow.1 htS, htN, horb.1, hpair, hint⟩
-    have hz'L' : t * z * t⁻¹ ∈ conjByElt t L := WreathData1521.conj_mem_conjByElt' hzL
+    have hz'L' : t * z * t⁻¹ ∈ conjByElt t L := C2Eleven.conj_mem_conjByElt hzL
     have hcomm : z * (t * z * t⁻¹) = (t * z * t⁻¹) * z := hW.commute hL hzL hz'L'
     obtain ⟨w, hw⟩ : ∃ w : G, w = z * (t * z * t⁻¹) := ⟨_, rfl⟩
     have hwpow : w ^ orderOf z = 1 := by
@@ -176,7 +164,7 @@ theorem nrmE9_Sz (h37 : A37ForSQTK) (h38 : A38ForSQTK) {X S L : Subgroup G} (hSt
     have hw3 : ¬ 3 ∣ orderOf w := fun h => hz3 (h.trans hwdvd)
     refine ⟨Subgroup.zpowers w, ?_, ?_, ?_, ?_⟩
     · rw [Subgroup.zpowers_le, hw]
-      refine Subgroup.mul_mem _ (le_conjJoin hzB) ?_
+      refine Subgroup.mul_mem _ (L246Double.le_conjJoin_self hzB) ?_
       exact Subgroup.mem_iSup_of_mem (⟨t, htS⟩ : S) ⟨z, hzB, by simp [MulAut.conj_apply]⟩
     · refine le_trans ?_ (normalizer_le_normalizer_thompsonJ S)
       rw [Subgroup.zpowers_le, hw]

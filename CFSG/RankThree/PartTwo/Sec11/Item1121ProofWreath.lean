@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.WreathFacts
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,16 +11,13 @@ open scoped commutatorElement
 
 namespace Item1121Proof
 
-theorem pow_three_zmod : ∀ q : Multiplicative (ZMod 3), q ^ 3 = 1 := by
-  decide
-
 theorem eq_or_eq_mul_self_of_ne_one :
     ∀ q q' : Multiplicative (ZMod 3), q ≠ 1 → q' ≠ 1 → q' = q ∨ q' = q * q := by
   decide
 
 theorem right_pow_three (w : W33) : (w ^ 3).right = 1 := by
   have h : (w ^ 3).right = w.right ^ 3 := map_pow RegularWreathProduct.rightHom w 3
-  rw [h, pow_three_zmod]
+  rw [h, pow_three_eq_one_of_multiplicative_zmod]
 
 theorem pow_nine_eq_one (w : W33) : w ^ 9 = 1 := by
   rw [show 9 = 3 * 3 from rfl, pow_mul]

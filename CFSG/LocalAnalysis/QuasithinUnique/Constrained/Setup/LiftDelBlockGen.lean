@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftDelBlockData
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftDelDecomp
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -29,7 +33,7 @@ theorem delBlockGenProp
   have hLSnB : ∀ j, LS ≤ Subgroup.normalizer
       ((blockOf (⊤ : Subgroup G) R V hX (Lc j) : Subgroup G) : Set G) := fun j =>
     (Subgroup.normal_subgroupOf_iff_le_normalizer (hBLS j)).1 (hImage.normal_B j)
-  have hJLS : thompsonJ R ≤ LS := (thompsonJ_le_baum' R).trans le_sup_right
+  have hJLS : thompsonJ R ≤ LS := (C1GN.thompsonJ_le_baum R).trans le_sup_right
   refine ⟨fun i => ?_, fun i => ?_⟩
   ·
     obtain ⟨Fs, P, hP⟩ := hall i
@@ -47,7 +51,7 @@ theorem delBlockGenProp
       rw [hres.image] at h1
       exact hP.loc.seed.le h1
     have hBBi : B ≤ blockOf (⊤ : Subgroup G) R V hX (Lc i) := by
-      have h1 := oddOrderSubgroup_mono hBGi
+      have h1 := Top.oddOrderSubgroup_mono hBGi
       rwa [hB, oddOrderSubgroup_idem] at h1
     exact le_antisymm (hres.gen.symm.le.trans (sup_le_sup_right hBBi R)) le_top
   ·
@@ -68,12 +72,12 @@ theorem delBlockGenProp
       rw [hres.image] at h1
       exact hP.loc.seed.le h1
     have hBBi : B ≤ Bi := by
-      have h1 := oddOrderSubgroup_mono hBGi
+      have h1 := Top.oddOrderSubgroup_mono hBGi
       rwa [hB, oddOrderSubgroup_idem] at h1
     have hJn : thompsonJ R ≤ Subgroup.normalizer (Bi : Set G) := hJLS.trans (hLSnB i)
-    have hDB : ⁅Bi, thompsonJ R⁆ ≤ Bi := commutator_le_of_le_normalizer hJn
+    have hDB : ⁅Bi, thompsonJ R⁆ ≤ Bi := commutator_le_left_of_le_normalizer hJn
     have hBiJ : Bi ≤ Subgroup.normalizer ((⁅Bi, thompsonJ R⁆ : Subgroup G) : Set G) :=
-      le_sup_left.trans (le_normalizer_commutator Bi (thompsonJ R))
+      le_sup_left.trans (commutator_normalized Bi (thompsonJ R))
     have hDn : (⁅Bi, thompsonJ R⁆.subgroupOf Bi).Normal := normal_commutator_subgroupOf hJn
     have hBD : B ≤ ⁅Bi, thompsonJ R⁆ :=
       calc B = ⁅B, thompsonJ R⁆ := hres.perfect.symm
@@ -85,7 +89,7 @@ theorem delBlockGenProp
       himgBi ▸ Subgroup.map_mono hDB
     obtain ⟨e, -, -⟩ := hfam.alt i
     have hsimple : IsSimpleGroup ↥(Lc i) := by
-      have := isSimpleGroup_alt_five
+      have := isSimpleGroup_alt5
       exact e.isSimpleGroup
     have hNn : (((⁅Bi, thompsonJ R⁆).map (MulAut.conjNormal (H := V))).subgroupOf (Lc i)).Normal := by
       refine ⟨fun x hx g => ?_⟩

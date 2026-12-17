@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth78.Sec2Defs
 public import CFSG.RankThree.GF2n.Stroth78.Sec2Orthogonality
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
@@ -119,7 +121,7 @@ theorem centralizer_centralizer_CQ_eq (S : Setting z E F) {a : G}
       rw [← hk, zpow_add, zpow_mul] at hwZ
       simpa [ha2z] using hwZ
   have hcardSup : Nat.card ↥(Subgroup.zpowers a ⊔ ZQ z) = 2 * Nat.card (ZQ z) := by
-    rw [card_sup_of_comm hcomm hinf, hcardzp]
+    rw [card_sup_eq_mul hcomm hinf, hcardzp]
   exact (Subgroup.eq_of_le_of_card_ge hle (by rw [hcard, hcardSup])).symm
 
 theorem exists_conj_eq_mul_z_of_mem_Q (S : Setting z E F) {a b : G}
@@ -149,7 +151,7 @@ theorem exists_conj_eq_mul_z_of_mem_Q (S : Setting z E F) {a b : G}
     apply hb
     change bV ∈ Submodule.span (ZMod 2) ({aV} : Set V) at hspan
     obtain ⟨k, hk⟩ := Submodule.mem_span_singleton.mp hspan
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_cases k with rfl | rfl
+    rcases zmod2_cases k with rfl | rfl
     · have hb0 : (QuotientGroup.mk (⟨b, hbQ⟩ : ↥(Q z)) : QbarOf S) = 1 := by
         have h' : bV = (0 : V) := by
           rw [← hk]
@@ -190,7 +192,7 @@ theorem exists_conj_eq_mul_z_of_mem_Q (S : Setting z E F) {a b : G}
     exact hbspan hborth
   obtain ⟨cV, hcW, hcb⟩ := hex
   have hc1 : B cV bV = 1 := by
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_cases (B cV bV) with h | h
+    rcases zmod2_cases (B cV bV) with h | h
     · exact absurd h hcb
     · exact h
   obtain ⟨c, hc⟩ := QuotientGroup.mk'_surjective ((ZQ z).subgroupOf (Q z)) (Additive.toMul cV)

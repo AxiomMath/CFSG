@@ -47,10 +47,6 @@ theorem kG : ((List.range mclSG.size).all fun k =>
     canon1 275 9 mclSG[k]! && (inP mclSG[k]! || inP (pc 275 9 uP mclSG[k]!))) = true := by
   quickRfl
 
-theorem getElem!_map_lt {α β : Type} [Inhabited α] [Inhabited β] (a : Array α) (f : α → β)
-    {k : Nat} (hk : k < a.size) : (a.map f)[k]! = f a[k]! := by
-  rw [getElem!_pos (a.map f) k (by simpa using hk), Array.getElem_map, getElem!_pos a k hk]
-
 end CertificateChecks.KernelCensus.McLK
 
 end

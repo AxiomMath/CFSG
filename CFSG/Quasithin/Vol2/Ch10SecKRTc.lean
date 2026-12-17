@@ -85,7 +85,7 @@ theorem card_of_normal (h56 : AsB56) (h36' : A36ForSQTK) (h1022 : Stmt10_2_2)
     (Subgroup.mem_normalizer_iff.mp (hTJ ht) k).mp (cfg.hKJ hk)
   have ff := ffSet h1022 cfg le_sup_right hH₀ (H_le_of cfg le_sup_right (hKT.trans le_sup_left))
   have hJN := (le_sup_left : J ≤ J ⊔ T).trans ff.red.2.1
-  have hO := SecC.C10KH.pCoreOf_le_centralizer ff.red le_sup_left hJH₀
+  have hO := Ch11.SecB.pCoreOf_le_centralizer_of_isTwoReducedIn ff.red le_sup_left hJH₀
   have hnt := fun h => ff.K_not (cfg.hKJ.trans h)
   obtain ⟨π, hπ⟩ := exists_pi cfg ff.elem hJN hO
   obtain ⟨x, hx⟩ := exists_ne_one_autI ff.elem hJN hnt

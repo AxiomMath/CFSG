@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.AS91Sec5HM22
 public import CFSG.Quasithin.H13.AS91Sec8HPi
 public import CFSG.Quasithin.H13.AS91Sec8HGeom
 public import TauCeti.GroupTheory.Index.Two
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,11 +14,6 @@ namespace CFSG.Quasithin.H13.AS91
 open Subgroup CFSG.Quasithin.H.Mathieu CFSG.Monster.Code
 open CFSG.ASVolI.ChH (M24g S24)
 open scoped Pointwise
-
-theorem zmod2_mul_eq_one_of_ne_one {a b : Multiplicative (ZMod 2)} (ha : a ≠ 1) (hb : b ≠ 1) :
-    a * b = 1 := by
-  revert a b
-  decide
 
 @[expose] def twistHom {M : Type*} [Group M] (χ : M →* Multiplicative (ZMod 2)) (c : M)
     (hc : c * c = 1) (_hcχ : χ c = 1) (hcent : ∀ x : M, c * x = x * c) : M →* M where
@@ -33,7 +29,7 @@ theorem zmod2_mul_eq_one_of_ne_one {a b : Multiplicative (ZMod 2)} (ha : a ≠ 1
     · have hxy : χ (x * y) ≠ 1 := by rw [map_mul, hy, mul_one]; exact hx
       simp only [hx, hy, hxy, ite_true, ite_false, mul_one]
       rw [mul_assoc x c y, hcent y, ← mul_assoc x y c]
-    · have hxy : χ (x * y) = 1 := by rw [map_mul, zmod2_mul_eq_one_of_ne_one hx hy]
+    · have hxy : χ (x * y) = 1 := by rw [map_mul, z2_mul_of_ne_one hx hy]
       simp only [hx, hy, hxy, ite_true, ite_false, mul_one]
       rw [mul_assoc x c (y * c), ← mul_assoc c y c, hcent y, mul_assoc y c c, hc, mul_one]
 
@@ -139,7 +135,7 @@ theorem E_le_of_indexTwo
   have hεwz : (χH.comp (toddToG3 c r)) wz = 1 := by
     rw [show (χH.comp (toddToG3 c r)) wz = χH (toddToG3 c r wz) from rfl, hφz, hzχ]
   let fHom : W11 →* W11 :=
-    twistHom (χH.comp (toddToG3 c r)) wz (M24G.W11_mul_self wz) hεwz (fun x => mul_comm wz x)
+    twistHom (χH.comp (toddToG3 c r)) wz (EvenSporadicStandard.TwoFi22.DS81.RouteP.W11_mul_self wz) hεwz (fun x => mul_comm wz x)
   have hinv : Function.Involutive fHom :=
     twistHom_involutive (χH.comp (toddToG3 c r)) wz _ hεwz _
   set f : W11 ≃* W11 := MulEquiv.ofBijective fHom hinv.bijective with hf_def
@@ -160,7 +156,7 @@ theorem E_le_of_indexTwo
         χH (toddToG3 c r x)
       rw [toddToG3_conj c r hU h x, map_mul, map_mul, map_inv]
       exact mul_inv_cancel_comm _ _
-    have htw := twistHom_comm (χH.comp (toddToG3 c r)) wz (M24G.W11_mul_self wz) hεwz
+    have htw := twistHom_comm (χH.comp (toddToG3 c r)) wz (EvenSporadicStandard.TwoFi22.DS81.RouteP.W11_mul_self wz) hεwz
       (fun x => mul_comm wz x)
       (rho11 M24G.sextStab M24G.sextStab_le (c.phiS r hU h)).toMonoidHom
       (rho11_phiS_sextClass c r hU h) hρχ w
@@ -175,8 +171,8 @@ theorem E_le_of_indexTwo
   have hA : (if (χH.comp (toddToG3 c r)) w = 1 then 1 else wz) = 1 := by
     have h2 := congrArg (fun x => w⁻¹ * x) hfw
     rw [hf_apply] at h2
-    rw [inv_eq_of_mul_eq_one_right (M24G.W11_mul_self w)] at h2
-    rw [← mul_assoc, M24G.W11_mul_self w, one_mul] at h2
+    rw [inv_eq_of_mul_eq_one_right (EvenSporadicStandard.TwoFi22.DS81.RouteP.W11_mul_self w)] at h2
+    rw [← mul_assoc, EvenSporadicStandard.TwoFi22.DS81.RouteP.W11_mul_self w, one_mul] at h2
     exact h2
   have hε1 : (χH.comp (toddToG3 c r)) w = 1 := by
     by_contra hne

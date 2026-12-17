@@ -5,6 +5,11 @@ public import CFSG.Quasithin.Background.B5NonInputs
 import CFSG.GroupTheory.Fitting.LayerTopBot
 public import CFSG.Quasithin.Background.A3StructureKGroup
 public import CFSG.Quasithin.Background.B6Offenders
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.Defs
+import CFSG.Shared.Open.LocalVocabulary_3
 
 public section
 
@@ -41,25 +46,13 @@ theorem commute_of_comm_central {L : Subgroup Ω} (hperf : ⁅L, L⁆ = L) {m : 
       have e : m * ⁅a, b⁆ * m⁻¹ = ⁅m * a * m⁻¹, m * b * m⁻¹⁆ := by
         simp only [commutatorElement_def]; group
       rw [e, e₁, e₂]
-      exact comm_mul_central (hZ _ (hmZ a ha) b hb) (hZ _ (hmZ a ha) _ hz₂)
+      exact commutatorElement_mul_mul_eq (hZ _ (hmZ a ha) b hb) (hZ _ (hmZ a ha) _ hz₂)
         (hZ _ (hmZ b hb) a ha)
     have := mul_inv_eq_iff_eq_mul.1 hc
     exact this.symm
   rw [hperf] at hle
   intro l hl
   exact (Subgroup.mem_centralizer_singleton_iff.1 (hle hl)).symm
-
-omit [Finite Ω] in
-theorem eq_one_of_pgroup_of_odd_orderOf {R : Subgroup Ω} (hR : IsPGroup 2 R) {x : Ω} (hx : x ∈ R)
-    (hodd : Odd (orderOf x)) : x = 1 := by
-  obtain ⟨i, hi⟩ := IsPGroup.iff_orderOf.1 hR ⟨x, hx⟩
-  rw [Subgroup.orderOf_mk] at hi
-  rw [hi] at hodd
-  have : i = 0 := by
-    by_contra hne
-    exact (Nat.not_even_iff_odd.2 hodd) ((Nat.even_pow.2 ⟨even_two, hne⟩))
-  rw [this, pow_zero] at hi
-  exact orderOf_eq_one_iff.1 hi
 
 theorem section_group_facts {L Y : Subgroup Ω} (hLY : L ≤ Y) (hq : CFSG.Open.IsQuasisimple ↥L)
     (hn : ∀ y ∈ Y, ∀ l ∈ L, y * l * y⁻¹ ∈ L) (h2 : ∀ y ∈ Y, y ^ 2 ∈ L)
@@ -71,7 +64,7 @@ theorem section_group_facts {L Y : Subgroup Ω} (hLY : L ≤ Y) (hq : CFSG.Open.
     have hN2 : IsPGroup 2 ↥N := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y
     have hNY : N ≤ Y := CFSG.LieType.BorelTits.pCoreOf_le 2 Y
     have hNn : ∀ y ∈ Y, ∀ n ∈ N, y * n * y⁻¹ ∈ N := fun y hy n hn =>
-      B1Red.conj_mem_pCoreOf_prime 2 hy hn
+      LinearAlgebra.RootGroupSL.pCoreOf_conj_mem 2 hy hn
     have hLn : ∀ l ∈ L, ∀ n ∈ N, l * n * l⁻¹ ∈ N := fun l hl n hn => hNn l (hLY hl) n hn
     have hNL : N ⊓ L = ⊥ := by
       have hDnorm : ((N ⊓ L).subgroupOf L).Normal := by
@@ -79,7 +72,7 @@ theorem section_group_facts {L Y : Subgroup Ω} (hLY : L ≤ Y) (hq : CFSG.Open.
         rw [Subgroup.mem_subgroupOf] at hx ⊢
         exact ⟨by simpa using hLn (g : Ω) g.2 x hx.1,
           by simpa using L.mul_mem (L.mul_mem g.2 hx.2) (L.inv_mem g.2)⟩
-      rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq
+      rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq
         ((N ⊓ L).subgroupOf L) with hc | htop
       · rw [eq_bot_iff]
         intro d hd'
@@ -89,7 +82,7 @@ theorem section_group_facts {L Y : Subgroup Ω} (hLY : L ≤ Y) (hq : CFSG.Open.
           have := Subgroup.mem_center_iff.mp (hc hmem) ⟨l, hl⟩
           exact (congrArg Subtype.val this).symm
         obtain ⟨-, hodd⟩ := hd d (hNY hd'.1) hcomm
-        exact Subgroup.mem_bot.2 (eq_one_of_pgroup_of_odd_orderOf hN2 hd'.1 hodd)
+        exact Subgroup.mem_bot.2 (eq_one_of_odd_of_mem hN2 hd'.1 hodd)
       · exfalso
         have hLN : L ≤ N := by
           intro l hl
@@ -108,34 +101,18 @@ theorem section_group_facts {L Y : Subgroup Ω} (hLY : L ≤ Y) (hq : CFSG.Open.
     have hcn : ∀ l ∈ L, n * l = l * n := fun l hl =>
       (Subgroup.mem_centralizer_iff.1 (hNc hnN) l hl).symm
     obtain ⟨-, hodd⟩ := hd n (hNY hnN) hcn
-    exact Subgroup.mem_bot.2 (eq_one_of_pgroup_of_odd_orderOf hN2 hnN hodd)
+    exact Subgroup.mem_bot.2 (eq_one_of_odd_of_mem hN2 hnN hodd)
   refine ⟨hO2, B1Red.quasithinGenFitting_eq_of_two_quot hLY hn hq h2 hO2, ?_⟩
   intro z hz
   have hcomm : ∀ l ∈ L, z * l = l * z := fun l hl =>
     (Subgroup.mem_centralizer_iff.1 hz.2 l (hLY hl)).symm
   exact (hd z hz.1 hcomm).1
 
-omit [Finite Ω] in
-theorem commutator_L_perfect' {L : Subgroup Ω} (hLq : CFSG.IsQuasisimple ↥L) : ⁅L, L⁆ = L := by
-  have : Group.IsPerfect ↥L := hLq.1
-  exact Subgroup.commutator_eq_self
-
 end Abstract
 
 section SQTKTransport
 
 variable {Ω : Type} [Group Ω]
-
-theorem sqtk_of_mulEquiv {X Y : Type} [Group X] [Group Y] [Finite X] [Finite Y] (e : X ≃* Y)
-    (hY : SQTKGroup Y) : SQTKGroup X :=
-  ⟨fun p hp hp2 => by
-    show CFSG.Open.pRank p (⊤ : Subgroup X) ≤ 2
-    rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.one_lt e]
-    exact hY.1 p hp hp2, hY.2.of_mulEquiv e⟩
-
-theorem sqtk_of_le [Finite Ω] {X Y : Subgroup Ω} (hX : SQTKGroup ↥X) (hYX : Y ≤ X) : SQTKGroup ↥Y :=
-  sqtk_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hYX).symm
-    ⟨sqt_subgroup hX.1 (Y.subgroupOf X), kGroup_subgroup hX.2 (Y.subgroupOf X)⟩
 
 end SQTKTransport
 
@@ -155,16 +132,6 @@ structure SecCtx (G L A : Subgroup (MulAut V)) (W U : Subgroup V) : Prop where
 omit [Finite V] in
 theorem SecCtx.hA2 (c : SecCtx G L A W U) : IsPGroup 2 A := c.hAel.isPGroup
 
-omit [Finite V] in
-theorem layer_eq_top_of_quasisimple {M : Type*} [Group M] (hM : CFSG.IsQuasisimple M) :
-    CFSG.layer M = ⊤ :=
-  CFSG.WholeGroup.layer_eq_top_of_isQuasisimple hM
-
-omit [Finite V] in
-theorem commutator_L_perfect (hLq : CFSG.IsQuasisimple ↥L) : ⁅L, L⁆ = L := by
-  have : Group.IsPerfect ↥L := hLq.1
-  exact Subgroup.commutator_eq_self
-
 variable (h : B51Hyp G L) (c : SecCtx G L A W U)
 include h c
 
@@ -174,7 +141,7 @@ theorem secKernel_le : (L ⊔ A) ⊓ centSec W U ≤ L ∧
     (sup_inf_centralizer_le h c.hAG c.hA2) inf_le_left ?_ ?_
   · intro m hm n hn
     exact ⟨(L ⊔ A).mul_mem ((L ⊔ A).mul_mem hm hn.1) ((L ⊔ A).inv_mem hm),
-      conj_mem_centSec (c.hMW hm) (c.hMU hm) hn.2⟩
+      StabLat.conj_mem_centSec (c.hMW hm) (c.hMU hm) hn.2⟩
   · intro hLN
     apply c.hnc
     rw [commSub, Subgroup.closure_le]
@@ -220,7 +187,7 @@ theorem sec_lift_centralizer {x : MulAut (Sec W U)} (hx : x ∈ autSec (L ⊔ A)
 
 theorem isQuasisimple_secL : CFSG.IsQuasisimple ↥(autSec L W U) := by
   have hLM : L ≤ L ⊔ A := le_sup_left
-  have hq := B1Red.isQuasisimple_to_open (quasi_L h)
+  have hq := LocalAnalysis.GLTheoremA.T263.DX.open_of_native (quasi_L h)
   set ρ := secHom (L ⊔ A) c.hMW c.hMU with hρ
   have e : autSec L W U = (ρ.comp (Subgroup.inclusion hLM)).range := by
     rw [← map_secHom_eq_autSec (L ⊔ A) c.hMW c.hMU hLM]
@@ -285,7 +252,7 @@ theorem secY_facts {Y : Subgroup (MulAut (Sec W U))} (hLY : autSec L W U ≤ Y)
       rw [Subgroup.orderOf_coe] at hodd
       exact Odd.of_dvd_nat hodd (orderOf_map_dvd _ m)
   obtain ⟨h1, h2', h3⟩ := section_group_facts hLY
-    (B1Red.isQuasisimple_to_open (isQuasisimple_secL h c)) hn h2 hd
+    (LocalAnalysis.GLTheoremA.T263.DX.open_of_native (isQuasisimple_secL h c)) hn h2 hd
   exact ⟨h1, h2', h3, hd⟩
 
 theorem sqtk_secX (hA21 : AsA21SQTKSection) : SQTKGroup ↥(autSec (L ⊔ A) W U) := by
@@ -309,7 +276,7 @@ theorem sqtk_secX (hA21 : AsA21SQTKSection) : SQTKGroup ↥(autSec (L ⊔ A) W U
   have hLq : CFSG.IsQuasisimple ↥Lb :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hLX).symm
       (isQuasisimple_secL h c)
-  have hlayer : CFSG.layer ↥Lb = ⊤ := layer_eq_top_of_quasisimple hLq
+  have hlayer : CFSG.layer ↥Lb = ⊤ := WholeGroup.layer_eq_top_of_isQuasisimple hLq
   have h2 : IsPGroup 2 (↥X ⧸ Lb) := by
     intro q
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective q
@@ -320,7 +287,7 @@ theorem sqtk_secX (hA21 : AsA21SQTKSection) : SQTKGroup ↥(autSec (L ⊔ A) W U
   exact hA21 ↥(L ⊔ A) hM ⊤ ↥X π hπ Lb hlayer h2
 
 theorem sqtk_secL (hA21 : AsA21SQTKSection) : SQTKGroup ↥(autSec L W U) :=
-  sqtk_of_le (sqtk_secX h c hA21) (autSec_mono le_sup_left W U)
+  InternalSec.sqtkGroup_mono (sqtk_secX h c hA21) (autSec_mono le_sup_left W U)
 
 theorem isA2_secA : IsA2 (autSec (L ⊔ A) W U) (autSec A W U) := by
   have hmapA := map_secHom_eq_autSec (L ⊔ A) c.hMW c.hMU (le_sup_right : A ≤ L ⊔ A)
@@ -393,7 +360,7 @@ omit [Finite V] h in
 theorem isIrrSec_secX (hlt : U < W)
     (hch : ∀ X : Subgroup V, L ⊔ A ≤ stabSub X → U ≤ X → X ≤ W → X = U ∨ X = W) :
     XMod.IsIrrSec ↥(autSec (L ⊔ A) W U) (⊥ : Subgroup (Sec W U)) ⊤ :=
-  isIrrSec_autSec hlt (fun J hJ hUJ hJW => hch J (fun x hx => mem_stabSub_of_inv (hJ x hx)
+  isIrrSec_autSec hlt (fun J hJ hUJ hJW => hch J (fun x hx => LocalAnalysis.RankThreeUC.mem_stabSub_of_inv (hJ x hx)
     (hJ x⁻¹ ((L ⊔ A).inv_mem hx))) hUJ hJW) c.hMW c.hMU
 
 theorem isIrrSec_secL_of_irrPlus
@@ -436,19 +403,19 @@ theorem b51Hyp_secY (hA21 : AsA21SQTKSection) {B : Subgroup (MulAut (Sec W U))}
   have hLq := isQuasisimple_secL h c
   have hBY : IsFFStarOffender Y B := ⟨le_sup_right, hB.2.1, hB.2.2.1, hB.2.2.2⟩
   have hJle : ffJ Y ≤ Y := iSup₂_le fun A' hA' => hA'.1
-  have hBJ : B ≤ ffJ Y := B6.le_ffJ hBY
+  have hBJ : B ≤ ffJ Y := B19.le_ffJ hBY
   have hJn : ∀ y ∈ Y, ∀ j ∈ ffJ Y, y * j * y⁻¹ ∈ ffJ Y := fun y hy j hj =>
     (Subgroup.mem_normalizer_iff.1 (B6.le_normalizer_ffJ Y hy) j).1 hj
   have hBn : ∀ b ∈ B, ∀ l ∈ Lb, b * l * b⁻¹ ∈ Lb := fun b hb l hl =>
     secX_conj h c (hYX (Subgroup.mem_sup_right hb)) hl
   have hLJ : Lb ≤ ffJ Y := by
-    have hq' := B1Red.isQuasisimple_to_open hLq
+    have hq' := LocalAnalysis.GLTheoremA.T263.DX.open_of_native hLq
     have hDnorm : ((ffJ Y ⊓ Lb).subgroupOf Lb).Normal := by
       refine ⟨fun x hx g => ?_⟩
       rw [Subgroup.mem_subgroupOf] at hx ⊢
       exact ⟨by simpa using hJn (g : MulAut (Sec W U)) (Subgroup.mem_sup_left g.2) x hx.1,
         by simpa using Lb.mul_mem (Lb.mul_mem g.2 hx.2) (Lb.inv_mem g.2)⟩
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq'
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq'
       ((ffJ Y ⊓ Lb).subgroupOf Lb) with hc' | htop
     · exfalso
       have hcen : ∀ z ∈ ffJ Y ⊓ Lb, ∀ l ∈ Lb, z * l = l * z := by
@@ -458,7 +425,7 @@ theorem b51Hyp_secY (hA21 : AsA21SQTKSection) {B : Subgroup (MulAut (Sec W U))}
         exact (congrArg Subtype.val this).symm
       have hBc : ∀ b ∈ B, ∀ l ∈ Lb, b * l = l * b := by
         intro b hb
-        refine commute_of_comm_central (commutator_L_perfect' hLq) (hBn b hb) hcen ?_
+        refine commute_of_comm_central (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hLq) (hBn b hb) hcen ?_
         intro l hl
         have h1 : ⁅b, l⁆ ∈ Lb := by
           rw [commutatorElement_def]
@@ -473,7 +440,7 @@ theorem b51Hyp_secY (hA21 : AsA21SQTKSection) {B : Subgroup (MulAut (Sec W U))}
       rw [eq_bot_iff]
       intro b hb
       obtain ⟨-, hodd⟩ := hd b (Subgroup.mem_sup_right hb) (hBc b hb)
-      exact Subgroup.mem_bot.2 (eq_one_of_pgroup_of_odd_orderOf hB.2.2.1.isPGroup hb hodd)
+      exact Subgroup.mem_bot.2 (eq_one_of_odd_of_mem hB.2.2.1.isPGroup hb hodd)
     · intro l hl
       have : (⟨l, hl⟩ : ↥Lb) ∈ (ffJ Y ⊓ Lb).subgroupOf Lb := by rw [htop]; trivial
       exact (Subgroup.mem_subgroupOf.1 this).1

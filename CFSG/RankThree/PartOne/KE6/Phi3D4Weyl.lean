@@ -78,6 +78,6 @@ theorem d4TrialityWeylType_of_conj {T : WeylGroup Tag.E6} {L : List (List ℤ)}
   rw [hβ'] at hok
   rw [← weylMatrix_mulVec, hLT, hok]
   exact congrArg d4Lat
-    (wordProd_smul (τ := Tag.D4) ent.2.2 (permLattice (d4RhoPerm ^ ent.2.1) β)).symm
+    (HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul' (τ := Tag.D4) ent.2.2 (permLattice (d4RhoPerm ^ ent.2.1) β)).symm
 
 end CFSG.RankThree.PartOne.KE6

@@ -19,10 +19,6 @@ section Comp
 variable
   {Ω : Type} [Field Ω] {Fr : Ω →+* Ω}
 
-theorem twLine_weyl_smul_neg (w : WeylGroup Tag.E6) (x : Fin Tag.E6.rank → ℤ) :
-    w • (-x) = -(w • x) := by
-  rw [← weylMatrix_mulVec, Matrix.mulVec_neg, weylMatrix_mulVec]
-
 theorem twLine_tw6W_conj_tw6Delta {w : WeylGroup Tag.E6} (h : w * e6T3W = e6T3W * w) :
     tw6W * tw6Delta w * tw6W⁻¹ = w := by
   rw [mul_inv_eq_iff_eq_mul]
@@ -103,7 +99,7 @@ theorem twLine_exists_fixed_of_lift [IsAlgClosed Ω] {q : ℕ} (hq : 2 ≤ q)
   · have hθt : tw6Theta Ω Fr t = t * (m⁻¹ * tw6Theta Ω Fr m)⁻¹ := by
       rw [← hte]
       group
-    have hcomm := twLine_torusGroup_comm t htH _ hzH
+    have hcomm := RankThree.PartOne.KE6.phi3_torusGroup_comm t htH _ hzH
     rw [map_mul, hθt]
     calc tw6Theta Ω Fr m * (t * (m⁻¹ * tw6Theta Ω Fr m)⁻¹) =
         m * ((m⁻¹ * tw6Theta Ω Fr m) * t) * (m⁻¹ * tw6Theta Ω Fr m)⁻¹ := by group

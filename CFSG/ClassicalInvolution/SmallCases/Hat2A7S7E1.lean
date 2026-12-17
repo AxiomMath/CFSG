@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7E0
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7SStd
 public import CFSG.ClassicalInvolution.Asc77.AscT7AEStand
 import CFSG.ClassicalInvolution.Q3.Q3T7EApp
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,10 +17,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 section Apply
 
 variable {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
-
-theorem centralizersSylowPairs_of_stdCent_a7 (hΩ : HypOmegaGen Ω) {K H : Subgroup G} {z : G}
-    (hz : IsUniqueInvolution K z) (h : StdCent Ω K H z) : CentralizersSylowPairs Ω K H :=
-  CFSG.ClassicalInvolution.Q3.Q3T7E.centralizersSylowPairs_of_stdCent3 hΩ hz h
 
 end Apply
 
@@ -62,7 +59,7 @@ theorem a7ThmE_apply (hE : A7ThmE) {K K' : Subgroup G} {z : G} (hst : Std2A7 Ω 
     (hstd : StdCent Ω K H z)
     (htrans : ∀ J ∈ dstarComp Ω K, ∃ h ∈ H, conjSub h K = J) : H = ⊤ := by
   obtain ⟨S, R, W, hS⟩ := exists_estandA7 hst hK' hne
-  exact hE G Ω K S R W H hS ⟨htrans, centralizersSylowPairs_of_stdCent_a7 hst.hyp hz hstd⟩
+  exact hE G Ω K S R W H hS ⟨htrans, Q3.Q3T7E.centralizersSylowPairs_of_stdCent3 hst.hyp hz hstd⟩
 
 end Datum
 

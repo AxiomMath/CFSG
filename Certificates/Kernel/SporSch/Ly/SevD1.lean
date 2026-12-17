@@ -153,7 +153,7 @@ theorem vals_getD {k : Nat} (hk : k < 92) (d : Array Nat) : LySv.VALS.getD k d =
 
 theorem str_of (k : Nat) (hk : k < hDag.size) (h0 : hDag[k]!.1 ≠ 0) :
     hDag[k]!.2.1 < k ∧ (hDag[k]!.1 ≠ 1 → hDag[k]!.2.2 < k) := by
-  have := (CFSG.Sporadic.Th.allIn_eq_true.1 dagStr) k (Nat.zero_le _) hk
+  have := (PK.mth_allIn_iff.1 dagStr) k (Nat.zero_le _) hk
   simp only [Bool.or_eq_true, beq_iff_eq, Bool.and_eq_true, decide_eq_true_eq] at this
   rcases this with h | ⟨h1, h2⟩
   · exact absurd h h0
@@ -187,7 +187,7 @@ theorem loc (k : Nat) (hk : k < hDag.size) :
 
 theorem dagLoc : dagLocalOK (fun j => LySv.RA[j]!) LySv.VALS = true := by
   unfold dagLocalOK
-  rw [CFSG.Sporadic.Th.allIn_eq_true]
+  rw [PK.mth_allIn_iff]
   intro k _ hk
   have e := loc k hk
   unfold stepv at e
@@ -208,7 +208,7 @@ theorem inv_step (k : Nat) (hk : k < 92) (h1 : hDag[k]!.1 = 1) :
 
 theorem dagInv : dagInvOK LySv.VALS = true := by
   unfold dagInvOK
-  rw [CFSG.Sporadic.Th.allIn_eq_true]
+  rw [PK.mth_allIn_iff]
   intro k _ hk
   have hk' : k < 92 := by rw [hsz] at hk; exact hk
   simp only []
@@ -222,11 +222,6 @@ theorem dagInv : dagInvOK LySv.VALS = true := by
 
 @[expose] noncomputable def stepF (vals : Array (Array Nat)) (e : Nat × Nat × Nat) : Array (Array Nat) :=
   vals.push (stepv RAg vals e)
-
-theorem getD_of {A : Array (Array Nat)} {j : Nat} (h : j < A.size) (d : Array Nat) :
-    A.getD j d = A[j]! := by
-  rw [Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem h, Option.getD_some,
-    getElem!_pos A j h]
 
 theorem dag_eq : dagArr RAg = LySv.VALS := by
   have hs : LySv.VALS.size = 92 := by decide +kernel

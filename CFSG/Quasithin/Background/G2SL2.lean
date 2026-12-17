@@ -48,6 +48,11 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -82,20 +87,17 @@ theorem natAct_apply (A : SL(2, F)) (w : Wm F) :
 
 @[expose] def e21 (c : F) : SL(2, F) := ⟨!![1, 0; c, 1], by simp [Matrix.det_fin_two]⟩
 
-theorem smul_eq_mulVec' (A : SL(2, F)) (w : Fin 2 → F) :
-    A • w = (A : Matrix (Fin 2) (Fin 2) F).mulVec w := rfl
-
 @[simp] theorem e12_coe (c : F) : (e12 c : Matrix (Fin 2) (Fin 2) F) = !![1, c; 0, 1] := rfl
 
 @[simp] theorem e21_coe (c : F) : (e21 c : Matrix (Fin 2) (Fin 2) F) = !![1, 0; c, 1] := rfl
 
 theorem e12_smul (c : F) (w : Fin 2 → F) : e12 c • w = ![w 0 + c * w 1, w 1] := by
-  rw [smul_eq_mulVec']
+  rw [slTwoAct_def]
   ext i
   fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 
 theorem e21_smul (c : F) (w : Fin 2 → F) : e21 c • w = ![w 0, w 1 + c * w 0] := by
-  rw [smul_eq_mulVec']
+  rw [slTwoAct_def]
   ext i
   fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, add_comm]
 
@@ -141,17 +143,6 @@ theorem normalizing_aux (ρ : MulAut (Wm F))
   · simp [fcoord, gcoord]
   · simp [h2, h3]
 
-theorem smul_vec (A : SL(2, F)) (u v : F) :
-    A • (![u, v] : Fin 2 → F) =
-      ![A.1 0 0 * u + A.1 0 1 * v, A.1 1 0 * u + A.1 1 1 * v] := by
-  rw [smul_eq_mulVec']
-  ext i
-  fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-
-theorem det_eq_one' (A : SL(2, F)) : A.1 0 0 * A.1 1 1 - A.1 0 1 * A.1 1 0 = 1 := by
-  have := A.2
-  rwa [Matrix.det_fin_two] at this
-
 theorem normalizing_coord (ρ : MulAut (Wm F))
     (ha : ∀ w : Wm F, Multiplicative.toAdd (ρ w) 1 = Multiplicative.toAdd w 1)
     (A A' : SL(2, F)) (hA : ∀ w : Wm F, ρ (natAct A w) = natAct A' (ρ w)) (x y : F) :
@@ -162,12 +153,12 @@ theorem normalizing_coord (ρ : MulAut (Wm F))
   have hL : Multiplicative.toAdd (ρ (natAct A (Multiplicative.ofAdd ![x, y]))) =
       ![fcoord ρ (A.1 0 0 * x + A.1 0 1 * y) + gcoord ρ (A.1 1 0 * x + A.1 1 1 * y),
         A.1 1 0 * x + A.1 1 1 * y] := by
-    rw [natAct_apply, toAdd_ofAdd, smul_vec]
+    rw [natAct_apply, toAdd_ofAdd, sl2_smul_vec]
     exact normalizing_aux ρ ha _ _
   have hR : Multiplicative.toAdd (natAct A' (ρ (Multiplicative.ofAdd ![x, y]))) =
       ![A'.1 0 0 * (fcoord ρ x + gcoord ρ y) + A'.1 0 1 * y,
         A'.1 1 0 * (fcoord ρ x + gcoord ρ y) + A'.1 1 1 * y] := by
-    rw [natAct_apply, toAdd_ofAdd, normalizing_aux ρ ha, smul_vec]
+    rw [natAct_apply, toAdd_ofAdd, normalizing_aux ρ ha, sl2_smul_vec]
   rw [hL, hR] at h
   have h2 := congrFun h 0
   have h3 := congrFun h 1
@@ -219,12 +210,6 @@ theorem fcoord_injective (ρ : MulAut (Wm F))
 
 variable [CharP F 2]
 
-theorem eq_one_of_pow_two_pow_eq_one {a : F} {k : ℕ} (h : a ^ 2 ^ k = 1) : a = 1 := by
-  have hp : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : (a - 1) ^ 2 ^ k = 0 := by
-    rw [sub_pow_char_pow (p := 2), h, one_pow, sub_self]
-  exact sub_eq_zero.1 ((pow_eq_zero_iff (by positivity)).1 h1)
-
 theorem normalizing_lemma (ρ : MulAut (Wm F))
     (ha : ∀ w : Wm F, Multiplicative.toAdd (ρ w) 1 = Multiplicative.toAdd w 1)
     (hb : ∀ A : SL(2, F), ∃ A' : SL(2, F), ∀ w : Wm F, ρ (natAct A w) = natAct A' (ρ w))
@@ -249,7 +234,7 @@ theorem normalizing_lemma (ρ : MulAut (Wm F))
       simp [h10] at h1
       exact h1.symm
     have h00 : A'.1 0 0 = 1 := by
-      have := det_eq_one' A'
+      have := entries_det A'
       rw [h10, h11] at this
       simpa using this
     have h2 := (h 0 y).1
@@ -295,7 +280,7 @@ theorem normalizing_lemma (ρ : MulAut (Wm F))
     rw [hk, MulAut.one_apply] at h1
     have h2 := congrFun (Multiplicative.ofAdd.injective h1) 0
     simp at h2
-    exact eq_one_of_pow_two_pow_eq_one h2.symm
+    exact sk_eq_one_of_pow_two_pow h2.symm
   have hg' : ∀ y, gcoord ρ y = gcoord ρ 1 * y := fun y => by
     rw [hg y, hg 1]
     ring
@@ -350,26 +335,9 @@ section Cardinality
 
 variable [Finite F]
 
-theorem card_SL2 : Nat.card SL(2, F) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  have : Fintype F := Fintype.ofFinite F
-  rw [Matrix.card_SL_field 2, Nat.card_eq_fintype_card]
-  simp only [Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one]
-  set q := Fintype.card F with hq
-  have hq1 : 1 < q := Fintype.one_lt_card
-  have h1 : q ^ 2 - q = q * (q - 1) := by
-    rw [Nat.mul_sub, mul_one, pow_two]
-  rw [h1]
-  exact Nat.div_eq_of_eq_mul_left (by omega) (by ring)
-
-theorem card_F_even [CharP F 2] : Even (Nat.card F) := by
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨n, -, hn⟩ := FiniteField.card F 2
-  rw [Nat.card_eq_fintype_card, hn]
-  exact (Nat.even_pow.2 ⟨even_two, n.pos.ne'⟩)
-
 theorem Rg_index_odd [CharP F 2] : ¬ 2 ∣ (Rg F).index := by
   have h := Subgroup.card_mul_index (Rg F)
-  rw [Rg_card, card_SL2] at h
+  rw [Rg_card, card_specialLinear_two] at h
   have hq : 0 < Nat.card F := Nat.card_pos
   have h2 : (Rg F).index = Nat.card F ^ 2 - 1 := by
     refine Nat.eq_of_mul_eq_mul_left hq ?_
@@ -419,7 +387,7 @@ theorem gen_identity (a b c d t : F) (hc : c ≠ 0) (hdet : a * d - b * c = 1) :
 theorem e12_mul_conj_e12 (A : SL(2, F)) (hA : A.1 1 0 ≠ 0) (t : F) :
     e12 (A.1 1 1 / A.1 1 0) * (A⁻¹ * e12 t * A) * e12 (A.1 1 1 / A.1 1 0) =
       e21 (t * A.1 1 0 ^ 2) := by
-  have hdet : A.1 0 0 * A.1 1 1 - A.1 0 1 * A.1 1 0 = 1 := det_eq_one' A
+  have hdet : A.1 0 0 * A.1 1 1 - A.1 0 1 * A.1 1 0 = 1 := entries_det A
   apply Subtype.ext
   have := gen_identity (A.1 0 0) (A.1 0 1) (A.1 1 0) (A.1 1 1) t hA hdet
   simp only [coe_mul, coe_inv, e12_coe, e21_coe]
@@ -483,7 +451,7 @@ theorem dgm_one : dgm (1 : Fˣ) = (1 : SL(2, F)) := by
 theorem dgm_inv (d : Fˣ) : (dgm d)⁻¹ = dgm d⁻¹ := (map_inv (dghom (F := F)) d).symm
 
 theorem dgm_smul (d : Fˣ) (w : Fin 2 → F) : dgm d • w = ![(d : F) * w 0, ((d⁻¹ : Fˣ) : F) * w 1] := by
-  rw [smul_eq_mulVec']
+  rw [slTwoAct_def]
   ext i
   fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
 
@@ -617,20 +585,6 @@ section Two
 
 variable [CharP F 2]
 
-omit [CharP F 2] in
-theorem eq_zero_or_one_of_card_two [Finite F] (hF : Nat.card F = 2) (x : F) : x = 0 ∨ x = 1 := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  by_contra h
-  push Not at h
-  have h3 : ({0, 1, x} : Finset F).card = 3 := by
-    have h01 : (0 : F) ≠ 1 := zero_ne_one
-    rw [Finset.card_insert_of_notMem, Finset.card_pair (Ne.symm h.2)]
-    simp [h01, Ne.symm h.1]
-  have := Finset.card_le_univ ({0, 1, x} : Finset F)
-  rw [h3, ← Nat.card_eq_fintype_card, hF] at this
-  omega
-
 @[expose] def c3 (F : Type*) [Field F] : SL(2, F) := e12 1 * e21 1
 
 omit [CharP F 2] in
@@ -659,7 +613,7 @@ theorem orderOf_c3 : orderOf (c3 F) = 3 := by
 
 omit [CharP F 2] in
 theorem card_SL2_of_card_two [Finite F] (hF : Nat.card F = 2) : Nat.card SL(2, F) = 6 := by
-  rw [card_SL2, hF]
+  rw [card_specialLinear_two, hF]
   norm_num
 
 theorem index_zpowers_c3 [Finite F] (hF : Nat.card F = 2) :
@@ -677,7 +631,7 @@ theorem e21_mul_self (b : F) : e21 b * e21 b = 1 := by
 
 theorem e21_mem_sup_of_card_two [Finite F] (hF : Nat.card F = 2) (s : F) :
     e21 s ∈ Subgroup.zpowers (c3 F) ⊔ Rg F := by
-  rcases eq_zero_or_one_of_card_two hF s with rfl | rfl
+  rcases eq_zero_or_eq_one_of_natCard_two hF s with rfl | rfl
   · have : e21 (0 : F) = 1 := by
       apply Subtype.ext
       ext i j
@@ -744,7 +698,7 @@ theorem commutator_eq_zpowers_c3 [Finite F] (hF : Nat.card F = 2) :
 theorem c3_smul (w : Fin 2 → F) : c3 F • w = ![w 1, w 0 + w 1] := by
   have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
   have h11 : (1 : F) + 1 = 0 := by linear_combination h2
-  rw [smul_eq_mulVec']
+  rw [slTwoAct_def]
   ext i
   fin_cases i <;> simp [c3_coe, Matrix.mulVec, dotProduct, Fin.sum_univ_two, h11]
 
@@ -768,8 +722,8 @@ theorem natAct_irreducible_two [Finite F] (hF : Nat.card F = 2) (X : Subgroup (W
   have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
   have h11 : (1 : F) + 1 = 0 := by linear_combination h2
   have he0 : Multiplicative.ofAdd ![(1 : F), 0] ∈ X ∧ Multiplicative.ofAdd ![(0 : F), 1] ∈ X := by
-    rcases eq_zero_or_one_of_card_two hF (Multiplicative.toAdd x 0) with h0 | h0 <;>
-      rcases eq_zero_or_one_of_card_two hF (Multiplicative.toAdd x 1) with h1 | h1
+    rcases eq_zero_or_eq_one_of_natCard_two hF (Multiplicative.toAdd x 0) with h0 | h0 <;>
+      rcases eq_zero_or_eq_one_of_natCard_two hF (Multiplicative.toAdd x 1) with h1 | h1
     · exfalso
       have hx1' : x = 1 := by
         rw [hxx, h0, h1]
@@ -805,7 +759,7 @@ theorem natAct_irreducible_two [Finite F] (hF : Nat.card F = 2) (X : Subgroup (W
   have h1' : (1 : F) ≠ 0 := one_ne_zero
   rw [hvv, hprod]
   refine X.mul_mem ?_ ?_
-  · rcases eq_zero_or_one_of_card_two hF (Multiplicative.toAdd v 0) with h0 | h0
+  · rcases eq_zero_or_eq_one_of_natCard_two hF (Multiplicative.toAdd v 0) with h0 | h0
     · rw [h0]
       have : (Multiplicative.ofAdd ![(0 : F), 0] : Wm F) = 1 := by
         apply Multiplicative.toAdd.injective
@@ -815,7 +769,7 @@ theorem natAct_irreducible_two [Finite F] (hF : Nat.card F = 2) (X : Subgroup (W
       exact X.one_mem
     · rw [h0]
       exact he0.1
-  · rcases eq_zero_or_one_of_card_two hF (Multiplicative.toAdd v 1) with h0 | h0
+  · rcases eq_zero_or_eq_one_of_natCard_two hF (Multiplicative.toAdd v 1) with h0 | h0
     · rw [h0]
       have : (Multiplicative.ofAdd ![(0 : F), 0] : Wm F) = 1 := by
         apply Multiplicative.toAdd.injective
@@ -831,16 +785,16 @@ theorem normalizing_lemma_two [Finite F] (hF : Nat.card F = 2) (ρ : MulAut (Wm 
     (ha : ∀ w : Wm F, Multiplicative.toAdd (ρ w) 1 = Multiplicative.toAdd w 1) :
     ∃ b : F, ∀ w : Wm F, ρ w = natAct (e12 b) w := by
   have hf1 : fcoord ρ 1 = 1 := by
-    rcases eq_zero_or_one_of_card_two hF (fcoord ρ 1) with h | h
+    rcases eq_zero_or_eq_one_of_natCard_two hF (fcoord ρ 1) with h | h
     · exfalso
       exact one_ne_zero (fcoord_injective ρ ha (h.trans (fcoord_zero ρ).symm))
     · exact h
   have hfx : ∀ x, fcoord ρ x = x := fun x => by
-    rcases eq_zero_or_one_of_card_two hF x with rfl | rfl
+    rcases eq_zero_or_eq_one_of_natCard_two hF x with rfl | rfl
     · exact fcoord_zero ρ
     · exact hf1
   have hgy : ∀ y, gcoord ρ y = gcoord ρ 1 * y := fun y => by
-    rcases eq_zero_or_one_of_card_two hF y with rfl | rfl
+    rcases eq_zero_or_eq_one_of_natCard_two hF y with rfl | rfl
     · rw [gcoord_zero, mul_zero]
     · rw [mul_one]
   refine ⟨gcoord ρ 1, fun w => ?_⟩
@@ -860,7 +814,7 @@ section Lines
 abbrev e0 (F : Type*) [Field F] : Fin 2 → F := Pi.single 0 1
 
 theorem smul_e0 (A : SL(2, F)) : A • e0 F = ![A.1 0 0, A.1 1 0] := by
-  rw [smul_eq_mulVec']
+  rw [slTwoAct_def]
   ext i
   fin_cases i <;> simp [Matrix.mulVec, dotProduct, Pi.single_apply]
 
@@ -907,7 +861,7 @@ theorem natAct_injective : Function.Injective (natAct : SL(2, F) →* MulAut (Wm
   ext i j
   have h1 := congrArg (fun ρ : MulAut (Wm F) => Multiplicative.toAdd (ρ (Multiplicative.ofAdd (Pi.single j 1)))) h
   have h2 := congrFun h1 i
-  simp only [natAct_apply, toAdd_ofAdd, smul_eq_mulVec'] at h2
+  simp only [natAct_apply, toAdd_ofAdd, CFSG.slTwoAct_def] at h2
   simpa [Matrix.mulVec, dotProduct, Pi.single_apply] using h2
 
 variable [Finite F] [CharP F 2]
@@ -950,11 +904,21 @@ theorem commutator_sup_Rg : commutator SL(2, F) ⊔ Rg F = ⊤ := by
   · rw [SL2.commutator_eq_top ha0 ha1]
     exact top_sup_eq _
 
-omit [Finite F] [CharP F 2] in
-theorem inv_lower_left (A : SL(2, F)) : (A⁻¹).1 1 0 = -A.1 1 0 := by
-  rw [Matrix.SpecialLinearGroup.coe_inv, Matrix.adjugate_fin_two]
-  simp
-
 end Extra
 
 end CFSG.Quasithin.SL2Model
+
+end
+
+namespace CFSG.Quasithin.SimsE2.E214N
+open scoped commutatorElement MatrixGroups
+open CFSG.Quasithin
+open SL2Model
+
+public theorem e12_mul_e21_ne {F : Type} [Field F] :
+    e12 (1 : F) * e21 1 ≠ e21 1 * e12 1 := by
+  intro h
+  have h00 := congrArg (fun A : SL(2, F) => (A : Matrix (Fin 2) (Fin 2) F) 0 0) h
+  simp [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two] at h00
+
+end CFSG.Quasithin.SimsE2.E214N

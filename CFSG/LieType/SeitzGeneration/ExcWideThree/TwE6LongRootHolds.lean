@@ -15,9 +15,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 section Holds
 
 
-theorem twE6LongRootParabolicStructure_holds : TwE6LongRootParabolicStructure :=
-  TwE6LongRoot.q1_holds
-
 theorem twE6LongRootIrreducible_holds : TwE6LongRootIrreducible := by
   intro K _ _ σ q hr hσ hK X Xm hpair M hXM hMQ hnorm
   exact irreducible_of_standard σ

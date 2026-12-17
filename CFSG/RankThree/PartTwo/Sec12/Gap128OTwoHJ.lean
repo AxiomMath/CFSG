@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec12.Item128BarProofStatements
 public import CFSG.RankThree.PartTwo.Sec12.Gap128OTwoHJTrivial
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -37,7 +38,7 @@ theorem gap128OTwoHJ :
     · refine ker_le_pCore_two_of_pRank_le_two π hπ hK h3 fun p hp hp3 => ?_
       have h1 := pRank_le_localRank_of_le_normalizer hp hO2 pCore_isPGroup
         (H := ⊤) (Subgroup.normalizer_eq_top (CFSG.pCore 2 X)).ge
-      rw [pRank_congr_mulEquiv hp.one_lt Subgroup.topEquiv] at h1
+      rw [ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv hp.one_lt Subgroup.topEquiv] at h1
       have h2 := hX.localRank_lt p hp hp3
       omega
   have heq : CFSG.pCore 2 X = θ := le_antisymm (hθO 2 Nat.prime_two (by norm_num)) hθ2

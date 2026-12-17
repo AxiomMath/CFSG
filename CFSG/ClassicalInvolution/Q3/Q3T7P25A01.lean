@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7P25A00
 public import CFSG.ClassicalInvolution.Q3.Q3T7F25L75
 public import CFSG.ClassicalInvolution.Asc77.AscT7BBasic
 public import CFSG.ClassicalInvolution.Q3.Q3CLNine3
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -165,11 +166,11 @@ noncomputable def muGroupConjEquiv [Finite G] (hΩ : HypOmegaMod Ω) (g : G) (W 
         show nquotConj g (conjSub_sup_OCW g W) (piG W m) ∈ _
         rw [nquotConj_piG g W hmN]
         refine piG_mem_muGroup ?_
-        rw [← conjSub_MGrp hΩ, ← conjSub_OCW, ← Asc77.conjSub_sup]
+        rw [← conjSub_MGrp hΩ, ← conjSub_OCW, ← Disconnected.AschTight.Sec7.conjSub_sup_eq]
         exact conj_mem_conjSub hm
       · intro hq
         obtain ⟨m', hm', rfl⟩ := mem_muGroup_iff.mp hq
-        rw [← conjSub_MGrp hΩ, ← conjSub_OCW, ← Asc77.conjSub_sup, mem_conjSub_iff] at hm'
+        rw [← conjSub_MGrp hΩ, ← conjSub_OCW, ← Disconnected.AschTight.Sec7.conjSub_sup_eq, mem_conjSub_iff] at hm'
         refine ⟨piG W (g⁻¹ * m' * g), piG_mem_muGroup hm', ?_⟩
         have hmN : g⁻¹ * m' * g ∈ Subgroup.normalizer (W : Set G) :=
           MGrp_sup_le_normalizer Ω W hm'
@@ -425,7 +426,7 @@ theorem exists_conj_of_sq_eq (hΩ : Uniform.HypOmegaModU (.sl2 3 1) Ω) {L : Sub
   set zL : ↥L := ⟨z, hz.mem⟩ with hzL
   have hzL2 : zL * zL = 1 := Subtype.ext hz.sq
   have hφz : φ zL = -1 := by
-    rcases sl2_sq_eq_one h2 (by rw [← map_mul, hzL2, map_one] : φ zL * φ zL = 1) with h | h
+    rcases sl2_eq_one_or_neg_one_of_mul_self h2 (by rw [← map_mul, hzL2, map_one] : φ zL * φ zL = 1) with h | h
     · exfalso
       have hmem : zL ∈ classicalInvolutionOddCore ↥L := (hφk zL).mp h
       have hdvd : orderOf zL ∣ Nat.card ↥(classicalInvolutionOddCore ↥L) :=
@@ -545,7 +546,7 @@ theorem exists_odd_normalizer_conj {Ω : Set (Subgroup G)} [Finite G]
         simp [conj_zpow]
       rw [this]
       exact U.zpow_mem hxU j
-    exact Subgroup.eq_of_le_of_card_ge hle (by rw [AscL62.natCard_conjSub, hU4, hV4])
+    exact Subgroup.eq_of_le_of_card_ge hle (by rw [NDB.NDBG.card_conjSub, hU4, hV4])
   have hRV : ∀ r ∈ R, conjSub r V = V := fun r hr =>
     conjSub_eq_of_natCard_eq_two_mul hVR (by omega) hr
   have hRU : ∀ r ∈ R, conjSub r U = U := fun r hr =>

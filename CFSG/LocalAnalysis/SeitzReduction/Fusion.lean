@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -27,18 +28,11 @@ theorem isConj_mul_conj_of_commute {τ z : G} (hτ : τ * τ = 1) (hz : z * z = 
     (hc : Commute z (τ * z * τ)) : IsConj τ (τ * (z * (τ * z * τ))) :=
   isConj_iff.2 ⟨z⁻¹, by rw [inv_inv, conj_eq_mul_conj_of_commute hτ hz hc]⟩
 
-theorem commute_of_forall_mul_self_eq_one {U : Subgroup G} (hU : ∀ u ∈ U, u * u = 1) {a b : G}
-    (ha : a ∈ U) (hb : b ∈ U) : Commute a b := by
-  show a * b = b * a
-  calc a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right (hU _ (U.mul_mem ha hb))).symm
-    _ = b * a := by
-      rw [mul_inv_rev, inv_eq_of_mul_eq_one_right (hU a ha), inv_eq_of_mul_eq_one_right (hU b hb)]
-
 theorem inv_mul_mul_eq_of_exponent_two {U : Subgroup G} (hU : ∀ u ∈ U, u * u = 1) {σ : G}
     (hσ : σ ∈ normalizer (U : Set G)) {v : G} (hv : v ∈ U) :
     v⁻¹ * σ * v = σ * (v * (σ⁻¹ * v * σ)) :=
   inv_mul_mul_eq_mul_mul_conj (hU v hv)
-    (commute_of_forall_mul_self_eq_one hU hv ((mem_normalizer_iff''.1 hσ v).1 hv))
+    (commute_of_mul_self hU hv ((mem_normalizer_iff''.1 hσ v).1 hv))
 
 theorem inv_mul_mul_eq_mul_mul_conj_of_involution {σ v : G} (hσ : σ * σ = 1) (hv : v * v = 1)
     (hc : Commute v (σ * v * σ⁻¹)) : v⁻¹ * σ * v = σ * (v * (σ * v * σ⁻¹)) := by
@@ -49,7 +43,7 @@ theorem inv_mul_mul_eq_of_exponent_two_of_involution {U : Subgroup G}
     (hU : ∀ u ∈ U, u * u = 1) {σ : G} (hσ : σ ∈ normalizer (U : Set G)) (hσσ : σ * σ = 1)
     {v : G} (hv : v ∈ U) : v⁻¹ * σ * v = σ * (v * (σ * v * σ⁻¹)) :=
   inv_mul_mul_eq_mul_mul_conj_of_involution hσσ (hU v hv)
-    (commute_of_forall_mul_self_eq_one hU hv ((mem_normalizer_iff.1 hσ v).1 hv))
+    (commute_of_mul_self hU hv ((mem_normalizer_iff.1 hσ v).1 hv))
 
 theorem isConj_mul_of_exponent_two {U : Subgroup G} (hU : ∀ u ∈ U, u * u = 1) {σ : G}
     (hσ : σ ∈ normalizer (U : Set G)) (hσσ : σ * σ = 1) {v : G} (hv : v ∈ U) :

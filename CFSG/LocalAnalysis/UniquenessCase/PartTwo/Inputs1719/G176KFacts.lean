@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3InspWalterHolds
 public import CFSG.ClassicalInvolution.ModelFacts.CommutingFundamentalTwG2D4
 public import CFSG.ClassicalInvolution.ModelFacts.FundamentalSL2Main
 public import CFSG.GroupTheory.CentralKernelOddDivisor
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -65,7 +66,7 @@ theorem K_G176FunOrder_holds : K_G176FunOrder := by
     have h1 := hg' (Pi.single i 1) (Or.inl ⟨1, i, by simp⟩)
     have hReq2 : R' = ((rankOne (modelUniv .G2 n p0 e hp0).D.rootGroup i).map
         (MulAut.conj (g * g')).toMonoidHom) := by
-      rw [hReq, ← h1, CFSG.LieType.Chevalley.map_conj_map_conj]
+      rw [hReq, ← h1, ct2_map_map]
       rfl
     obtain ⟨e0⟩ := g2_rankOne_equiv (K := GaloisField p0 e) i
     have eR : R' ≃* SL(2, GaloisField p0 e) :=
@@ -101,7 +102,7 @@ theorem K_G176FunOrder_holds : K_G176FunOrder := by
       have h1 := hg' (Pi.single i 1) (Or.inl ⟨1, i, by simp⟩)
       have hReq2 : R' = ((rankOne (modelUniv .trialityD4 n p0 e hp0).D.rootGroup i).map
           (MulAut.conj (g * g')).toMonoidHom) := by
-        rw [hReq, ← h1, CFSG.LieType.Chevalley.map_conj_map_conj]
+        rw [hReq, ← h1, ct2_map_map]
         rfl
       have hrq' : r ∣ p0 ^ e * ((p0 ^ e) ^ 2 - 1) := by
         rwa [hq] at hrq

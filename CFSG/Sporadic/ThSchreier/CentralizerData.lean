@@ -39,19 +39,13 @@ open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.Th.Max3 Pointwise
 
 @[expose] noncomputable def involT : J := transporterV⁻¹ * a * transporterV
 
-private theorem native_cent_lists :
-    centFixedIdx.length = 10200 ∧ centImageIdx.length = 120 ∧ centImageRows.length = 240 ∧
-    (∀ n ∈ centImageRows, n < 2 ^ 248) ∧ centOrbitPar.length = 819 ∧
-    centOrbitLab.length = 819 ∧ centOrbitEdges.length = 1638 :=
-  Certificates.certificate2309
-
 theorem ctuc_Th_centralizer_plane_data :
     planeY ⊆ planeX ∧ (∀ l ∈ transporterWord, l = 1 ∨ l = 2) ∧ planeStar ∈ planeX ∧
     planeStar = transporterV • planeWSet ∧ involT = transporterV⁻¹ * a * transporterV ∧
     centFixedIdx.length = 10200 ∧ centImageIdx.length = 120 ∧ centImageRows.length = 240 ∧
     (∀ n ∈ centImageRows, n < 2 ^ 248) ∧ centOrbitPar.length = 819 ∧
     centOrbitLab.length = 819 ∧ centOrbitEdges.length = 1638 := by
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := native_cent_lists
+  obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := Certificates.certificate2309
   exact ⟨fun P hP => hP.1, by decide, ⟨transporterV, rfl⟩, rfl, rfl, h1, h2, h3, h4, h5, h6, h7⟩
 
 end CFSG.Sporadic.ThSchreier

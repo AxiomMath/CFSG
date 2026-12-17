@@ -72,7 +72,7 @@ theorem card_eq_sixteen_of_irreducible {V Z L : Subgroup G}
     intro p hp
     rw [MonoidHom.mem_ker]
     exact SecRep.ρ_eq_one_of_normal_pgroup hChief hsecHyp s hPle hPgrp hPn p
-      ((CFSG.mem_openPCoreOf_iff p).mpr hp)
+      ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff p).mpr hp)
   let q : ↥L →* oTwoQuot ↥L := QuotientGroup.mk' (CFSG.pCore 2 ↥L)
   obtain ⟨e⟩ := hquot
   let eSL : Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 2 2) ≃*

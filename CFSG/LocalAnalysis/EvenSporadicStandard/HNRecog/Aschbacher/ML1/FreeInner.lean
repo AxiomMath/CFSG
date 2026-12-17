@@ -41,7 +41,7 @@ private theorem inner_free (u β : Module.End (ZMod 2) V) (hu : u ^ 2 = 1) (hβ5
       _ = U (β v) := mul_apply_eq_comp U β v).symm
   have hfix : ∀ x ∈ LinearMap.range U, β x = x → x = 0 := fun x _ hx => hβfree x hx
   have h4dvd : 4 ∣ finrank (ZMod 2) (LinearMap.range U) :=
-    four_dvd_finrank_of_fixedFree β hβ5 (LinearMap.range U) hstab hfix
+    Fpf.four_dvd_finrank_of_fixedFree_aux β hβ5 (LinearMap.range U) hstab hfix
   have hne_bot : LinearMap.range U ≠ ⊥ := by
     intro hbot
     have hU0 : U = 0 := LinearMap.range_eq_bot.mp hbot

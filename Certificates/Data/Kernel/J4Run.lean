@@ -278,15 +278,12 @@ structure MD where
   (andB (Nat.beq (runM d k MW (mkC (nat_lit 0) (nat_lit 1))) (mkC d.NF d.ND))
     (Nat.beq (runT d k MT (nat_lit 0)) (nat_lit 89))))))))))))
 
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem runK_append (k : KD) : ∀ (l1 l2 : List Nat) (x : Nat),
     runK k (List.append l1 l2) x = runK k l2 (runK k l1 x)
   | [], _, _ => rfl
   | C :: l1, l2, x => by
     change strictN (chunkK k C x) (runK k (List.append l1 l2)) = runK k l2 (strictN (chunkK k C x) (runK k l1))
-    rw [strictN_eq, strictN_eq]
+    rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
     exact runK_append k l1 l2 _
 
 theorem runM_append (d : MD) (k : KD) : ∀ (l1 l2 : List Nat) (x : Nat),
@@ -295,7 +292,7 @@ theorem runM_append (d : MD) (k : KD) : ∀ (l1 l2 : List Nat) (x : Nat),
   | C :: l1, l2, x => by
     change strictN (chunkM d k false C x) (runM d k (List.append l1 l2)) =
       runM d k l2 (strictN (chunkM d k false C x) (runM d k l1))
-    rw [strictN_eq, strictN_eq]
+    rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
     exact runM_append d k l1 l2 _
 
 theorem runT_append (d : MD) (k : KD) : ∀ (l1 l2 : List Nat) (x : Nat),
@@ -304,7 +301,7 @@ theorem runT_append (d : MD) (k : KD) : ∀ (l1 l2 : List Nat) (x : Nat),
   | C :: l1, l2, x => by
     change strictN (chunkM d k true C x) (runT d k (List.append l1 l2)) =
       runT d k l2 (strictN (chunkM d k true C x) (runT d k l1))
-    rw [strictN_eq, strictN_eq]
+    rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
     exact runT_append d k l1 l2 _
 
 theorem runF_append (k : KD) (D : Nat) : ∀ (l1 l2 : List Nat) (x : Nat),
@@ -315,7 +312,7 @@ theorem runF_append (k : KD) (D : Nat) : ∀ (l1 l2 : List Nat) (x : Nat),
         (runF k D (List.append l1 l2)) =
       runF k D l2 (strictN (forRun k.FT k.PT k.OT k.ND k.NOM D (Nat.shiftRight C (nat_lit 12))
         (Nat.land C (nat_lit 4095)) x) (runF k D l1))
-    rw [strictN_eq, strictN_eq]
+    rw [KS.Ord.strictN_eqO, KS.Ord.strictN_eqO]
     exact runF_append k D l1 l2 _
 
 theorem andB_intro {a b : Bool} (ha : a = true) (hb : b = true) : andB a b = true := by

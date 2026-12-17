@@ -2,6 +2,9 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Blueprint.SourceBinaryGolayCode
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -16,48 +19,11 @@ namespace G118
 
 variable {G : Type*} [Group G]
 
-theorem mem_sup_of_commute' {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G}
-    (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  have hN : A ≤ Subgroup.normalizer (B : Set G) := fun a ha => by
-    rw [Subgroup.mem_normalizer_iff]
-    intro h
-    constructor
-    · intro hh
-      have : a * h * a⁻¹ = h := by rw [hAB a ha h hh]; group
-      rw [this]
-      exact hh
-    · intro hh
-      have h1 : a⁻¹ * (a * h * a⁻¹) = (a * h * a⁻¹) * a⁻¹ := hAB a⁻¹ (A.inv_mem ha) _ hh
-      have h2 : h * a⁻¹ = a * h * a⁻¹ * a⁻¹ := by
-        have : a⁻¹ * (a * h * a⁻¹) = h * a⁻¹ := by group
-        rw [← this]
-        exact h1
-      have : h = a * h * a⁻¹ := by
-        calc h = (h * a⁻¹) * a := by group
-          _ = (a * h * a⁻¹ * a⁻¹) * a := by rw [h2]
-          _ = a * h * a⁻¹ := by group
-      rw [this]
-      exact hh
-  have hx' : x ∈ ((A ⊔ B : Subgroup G) : Set G) := hx
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right A B hN] at hx'
-  obtain ⟨a, ha, b, hb, rfl⟩ := hx'
-  exact ⟨a, ha, b, hb, rfl⟩
-
-theorem exists_max_card_subgroup [Finite G] (P : Subgroup G → Prop) (hP : P ⊥) :
-    ∃ A : Subgroup G, P A ∧ ∀ B : Subgroup G, P B → Nat.card B ≤ Nat.card A := by
-  classical
-  have : Finite (Subgroup G) :=
-    Finite.of_injective (SetLike.coe : Subgroup G → Set G) SetLike.coe_injective
-  have : Fintype (Subgroup G) := Fintype.ofFinite _
-  obtain ⟨A, hA, hmax⟩ := Finset.exists_max_image (Finset.univ.filter P)
-    (fun A : Subgroup G => Nat.card A) ⟨⊥, by simp [hP]⟩
-  exact ⟨A, (Finset.mem_filter.mp hA).2, fun B hB => hmax B (by simp [hB])⟩
-
 theorem exists_complement_of_isElemTwo [Finite G] {E F : Subgroup G}
     (hcomm : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (hsq : ∀ a ∈ E, a * a = 1) (hFE : F ≤ E) :
     ∃ C : Subgroup G, C ≤ E ∧ C ⊓ F = ⊥ ∧ C ⊔ F = E := by
   obtain ⟨C, ⟨hCE, hCF⟩, hmax⟩ :=
-    exists_max_card_subgroup (fun C : Subgroup G => C ≤ E ∧ C ⊓ F = ⊥) ⟨bot_le, bot_inf_eq F⟩
+    exists_max_card (fun C : Subgroup G => C ≤ E ∧ C ⊓ F = ⊥) ⟨bot_le, bot_inf_eq F⟩
   refine ⟨C, hCE, hCF, ?_⟩
   by_contra hne
   obtain ⟨e, heE, heCF⟩ : ∃ e ∈ E, e ∉ C ⊔ F := by
@@ -72,7 +38,7 @@ theorem exists_complement_of_isElemTwo [Finite G] {E F : Subgroup G}
   have hC'F : (C ⊔ Subgroup.zpowers e) ⊓ F = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hx1, hx2⟩
-    obtain ⟨c, hc, b, hb, rfl⟩ := mem_sup_of_commute' hcomm' hx1
+    obtain ⟨c, hc, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm' hx1
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     rcases Int.even_or_odd' k with ⟨n, rfl | rfl⟩
     · have h1 : e ^ (2 * n) = 1 := by

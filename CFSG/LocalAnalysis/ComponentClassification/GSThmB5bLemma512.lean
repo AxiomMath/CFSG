@@ -103,7 +103,7 @@ theorem index_two_structure (hB7 : EmbedsTQuotStatement)
     have hlt : zpowers b < zpowers h.a ⊔ zpowers b := by
       refine lt_of_le_of_ne le_sup_right fun he => h.toHyp52.a_not_mem_B ?_
       rw [hBb, he]
-      exact mem_sup_left (mem_zpowers _)
+      exact Subgroup.mem_sup_left (mem_zpowers _)
     have hc1 := Subgroup.card_lt_of_lt hlt
     rw [Nat.card_zpowers, hb2] at hc1
     have hc2 := Subgroup.card_dvd_of_le hle
@@ -168,7 +168,7 @@ theorem a_mem_commutator_of_index_two (hB7 : EmbedsTQuotStatement)
       rw [← this]; exact hbB
     · exfalso; apply hb1
       have hbx : b ∈ conjugate h.B h.x := by
-        rw [mem_conjugate_iff]
+        rw [SolAltLit.mem_conjugate_iff_conj]
         have : h.x * b * h.x⁻¹ = b := by
           calc h.x * b * h.x⁻¹ = h.x * (h.x⁻¹ * b * h.x) * h.x⁻¹ := by rw [h1]
             _ = b := by group

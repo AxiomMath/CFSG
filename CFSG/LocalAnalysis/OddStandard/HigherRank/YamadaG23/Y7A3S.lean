@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y7A3CA
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6Frat
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -27,7 +28,7 @@ theorem y7a_C1_le_cs (c : Ctx7 G L) (hH : F33Hyp c.s c.e) :
   have hconjA : ∀ x ∈ C1 c.e, ∀ y ∈ c.s.fr.A, x * y * x⁻¹ ∈ c.s.fr.A := by
     intro x hx y hy
     obtain ⟨a, ha, g, hg, rfl⟩ :=
-      CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.mem_sup_of_commute hAC hx
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAC hx
     have hgy : g * y = y * g := (hAC y hy g hg).symm
     have heq : a * g * y * (a * g)⁻¹ = a * y * a⁻¹ := by
       calc a * g * y * (a * g)⁻¹ = a * (g * y) * g⁻¹ * a⁻¹ := by group
@@ -38,7 +39,7 @@ theorem y7a_C1_le_cs (c : Ctx7 G L) (hH : F33Hyp c.s c.e) :
   have hcz : ∀ x ∈ C1 c.e, x * c.s.fr.z = c.s.fr.z * x := by
     intro x hx
     obtain ⟨a, ha, g, hg, rfl⟩ :=
-      CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.mem_sup_of_commute hAC hx
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAC hx
     have hgz : g * c.s.fr.z = c.s.fr.z * g := (hAC c.s.fr.z hzA g hg).symm
     calc a * g * c.s.fr.z = a * (g * c.s.fr.z) := by group
       _ = a * (c.s.fr.z * g) := by rw [hgz]
@@ -48,7 +49,7 @@ theorem y7a_C1_le_cs (c : Ctx7 G L) (hH : F33Hyp c.s c.e) :
   have hcomm : ∀ x ∈ C1 c.e, ∀ k ∈ c.s.fr.A, ⁅k, x⁆ ∈ c.s.fr.Z := by
     intro x hx k hk
     obtain ⟨a, ha, g, hg, rfl⟩ :=
-      CFSG.GH74.GLS.Stage1.Thm3.Sec7.A.mem_sup_of_commute hAC hx
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAC hx
     have hgk : g * k⁻¹ * g⁻¹ = k⁻¹ := by
       have hkg : k⁻¹ * g = g * k⁻¹ := hAC k⁻¹ (c.s.fr.A.inv_mem hk) g hg
       calc g * k⁻¹ * g⁻¹ = (k⁻¹ * g) * g⁻¹ := by rw [hkg]

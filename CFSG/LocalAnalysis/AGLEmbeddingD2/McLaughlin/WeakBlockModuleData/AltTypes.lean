@@ -6,7 +6,6 @@ public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockDefs
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.CGT.PushingUpLit.Statements
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockFactReductions
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeA3pSurvivor
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeChevTwo
@@ -24,7 +23,6 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.AltThreeRank
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GuestConj
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.PairPure
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ScalarTorus
-public import CFSG.LocalAnalysis.AGLEmbeddingD2.Survivor
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ThreePairStrong
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.ThreeStrong
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
@@ -49,7 +47,6 @@ public import CFSG.RankThree.PartOne.S10.ThetaContract
 public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.StronglyEmbedded
-public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_5_4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus

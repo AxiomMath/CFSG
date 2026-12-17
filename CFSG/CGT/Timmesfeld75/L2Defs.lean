@@ -4,6 +4,7 @@ public import CFSG.CGT.Timmesfeld75.CentralQuotient
 public import CFSG.CGT.Timmesfeld75.StdPair
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.DicksonBorelMatrices
 public import CFSG.CGT.Timmesfeld75.NormalClosure
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -15,14 +16,6 @@ open CFSG.Open
 section Entries
 
 variable {F : Type} [Field F]
-
-theorem sl2_det (g : SL(2, F)) : g 0 0 * g 1 1 - g 0 1 * g 1 0 = 1 := by
-  have h := g.2
-  rwa [Matrix.det_fin_two] at h
-
-theorem sl2_ext {g h : SL(2, F)} (h00 : g 0 0 = h 0 0) (h01 : g 0 1 = h 0 1)
-    (h10 : g 1 0 = h 1 0) (h11 : g 1 1 = h 1 1) : g = h :=
-  Matrix.SpecialLinearGroup.ext g h fun i j => by fin_cases i <;> fin_cases j <;> assumption
 
 theorem mul_apply_00 (g h : SL(2, F)) : (g * h) 0 0 = g 0 0 * h 0 0 + g 0 1 * h 1 0 := by
   simp [Matrix.mul_apply, Fin.sum_univ_two]
@@ -143,7 +136,7 @@ variable (F : Type) [Field F]
       ring
   inv_mem' := by
     rintro g ⟨hg10, hg00⟩
-    have hd := sl2_det g
+    have hd := det_two g
     rw [hg00, hg10] at hd
     refine ⟨?_, ?_⟩
     · show g⁻¹ 1 0 = 0
@@ -166,7 +159,7 @@ variable (F : Type) [Field F]
       ring
   inv_mem' := by
     rintro g ⟨hg01, hg00⟩
-    have hd := sl2_det g
+    have hd := det_two g
     rw [hg00, hg01] at hd
     refine ⟨?_, ?_⟩
     · show g⁻¹ 0 1 = 0
@@ -234,9 +227,9 @@ theorem torusElt_mem_torus (a : Fˣ) : (torusElt a : SL(2, F)) ∈ torus F :=
 
 theorem eq_utriElt_of_mem_utri {g : SL(2, F)} (hg : g ∈ utri F) : g = utriElt (g 0 1) := by
   obtain ⟨h10, h00⟩ := hg
-  have hd := sl2_det g
+  have hd := det_two g
   rw [h00, h10] at hd
-  refine sl2_ext ?_ ?_ ?_ ?_
+  refine SL_ext_entries ?_ ?_ ?_ ?_
   · rw [utriElt_apply_00, h00]
   · rw [utriElt_apply_01]
   · rw [utriElt_apply_10, h10]
@@ -248,9 +241,9 @@ theorem mem_utri_iff {g : SL(2, F)} : g ∈ utri F ↔ ∃ s, g = utriElt s :=
 
 theorem eq_ltriElt_of_mem_ltri {g : SL(2, F)} (hg : g ∈ ltri F) : g = ltriElt (g 1 0) := by
   obtain ⟨h01, h00⟩ := hg
-  have hd := sl2_det g
+  have hd := det_two g
   rw [h00, h01] at hd
-  refine sl2_ext ?_ ?_ ?_ ?_
+  refine SL_ext_entries ?_ ?_ ?_ ?_
   · rw [ltriElt_apply_00, h00]
   · rw [ltriElt_apply_01, h01]
   · rw [ltriElt_apply_10]
@@ -263,10 +256,10 @@ theorem mem_ltri_iff {g : SL(2, F)} : g ∈ ltri F ↔ ∃ t, g = ltriElt t :=
 theorem eq_torusElt_of_mem_torus {g : SL(2, F)} (hg : g ∈ torus F) :
     ∃ a : Fˣ, g = torusElt a := by
   obtain ⟨h01, h10⟩ := hg
-  have hd := sl2_det g
+  have hd := det_two g
   rw [h01, h10] at hd
   have hd' : g 0 0 * g 1 1 = 1 := by linear_combination hd
-  refine ⟨Units.mk0 (g 0 0) (left_ne_zero_of_mul_eq_one hd'), sl2_ext ?_ ?_ ?_ ?_⟩
+  refine ⟨Units.mk0 (g 0 0) (left_ne_zero_of_mul_eq_one hd'), SL_ext_entries ?_ ?_ ?_ ?_⟩
   · rw [torusElt_apply_00]
     rfl
   · rw [torusElt_apply_01, h01]
@@ -339,7 +332,7 @@ theorem conj_utriElt_apply_10 (g : SL(2, F)) (s : F) :
 theorem conj_utriElt_apply_00 (g : SL(2, F)) (s : F) :
     (g * utriElt s * g⁻¹) 0 0 = 1 - g 0 0 * g 1 0 * s := by
   sl2_simp
-  linear_combination sl2_det g
+  linear_combination det_two g
 
 theorem conj_utriElt_apply_01 (g : SL(2, F)) (s : F) :
     (g * utriElt s * g⁻¹) 0 1 = g 0 0 ^ 2 * s := by
@@ -349,7 +342,7 @@ theorem conj_utriElt_apply_01 (g : SL(2, F)) (s : F) :
 theorem conj_utriElt_apply_11 (g : SL(2, F)) (s : F) :
     (g * utriElt s * g⁻¹) 1 1 = 1 + g 0 0 * g 1 0 * s := by
   sl2_simp
-  linear_combination sl2_det g
+  linear_combination det_two g
 
 theorem conj_mem_utri_of_mem_borel {g : SL(2, F)} (hg : g ∈ borel F) {h : SL(2, F)}
     (hh : h ∈ utri F) : g * h * g⁻¹ ∈ utri F := by
@@ -365,7 +358,7 @@ theorem conj_mem_utri_of_mem_borel {g : SL(2, F)} (hg : g ∈ borel F) {h : SL(2
 
 theorem torusElt_mul_utriElt_mul_inv (a : Fˣ) (s : F) :
     torusElt a * utriElt s * (torusElt a)⁻¹ = utriElt ((a : F) ^ 2 * s) := by
-  apply sl2_ext
+  apply SL_ext_entries
   · rw [conj_utriElt_apply_00, utriElt_apply_00, torusElt_apply_10]
     ring
   · rw [conj_utriElt_apply_01, utriElt_apply_01, torusElt_apply_00]
@@ -389,7 +382,7 @@ theorem centralizer_utriElt [CharP F 2] {s : F} (hs : s ≠ 0) :
     have h11 : g 0 0 = g 1 1 := by
       have h1 : s * (g 0 0 - g 1 1) = 0 := by linear_combination h01
       exact sub_eq_zero.1 ((mul_eq_zero.1 h1).resolve_left hs)
-    have hd := sl2_det g
+    have hd := det_two g
     rw [h10, ← h11] at hd
     have hsq : g 0 0 ^ 2 = 1 := by linear_combination hd
     exact ⟨h10, CharTwo.sq_injective (by simpa using hsq)⟩
@@ -498,3 +491,102 @@ theorem eq_of_torusElt_conj_eq [CharP F 2] {s : F} (hs : s ≠ 0) {a b : Fˣ}
 end Borel
 
 end CFSG.CGT.Timmesfeld75
+
+end
+
+namespace CFSG.Quasithin.E1.RootLift
+open CFSG.CGT.Timmesfeld75
+open scoped MatrixGroups
+variable {F : Type} [Field F]
+
+public theorem borel_le_normalizer_utri : borel F ≤ Subgroup.normalizer (utri F : Set SL(2, F)) := by
+  intro g hg
+  rw [Subgroup.mem_normalizer_iff]
+  intro h
+  refine ⟨conj_mem_utri_of_mem_borel hg, fun hh => ?_⟩
+  have := conj_mem_utri_of_mem_borel (inv_mem hg) hh
+  simpa [mul_assoc] using this
+
+end CFSG.Quasithin.E1.RootLift
+
+namespace CFSG.Quasithin.Vol2.KGNat
+open CFSG.CGT.Timmesfeld75
+open scoped MatrixGroups
+variable {F : Type} [Field F] [Finite F] [CharP F 2]
+
+omit [Finite F] [CharP F 2] in
+public theorem borel_conj_utriElt {b : SL(2, F)} (hb : b ∈ borel F) (t : F) :
+    b * utriElt t * b⁻¹ = utriElt (b 0 0 ^ 2 * t) := by
+  have h := conj_mem_utri_of_mem_borel hb (utriElt_mem_utri t)
+  rw [eq_utriElt_of_mem_utri h, conj_utriElt_apply_01]
+
+end CFSG.Quasithin.Vol2.KGNat
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TorusQS
+open scoped MatrixGroups commutatorElement
+open CFSG.CGT.Timmesfeld75
+variable {F : Type} [Field F]
+
+public theorem utri_comm {a b : SL(2, F)} (ha : a ∈ utri F) (hb : b ∈ utri F) :
+    a * b = b * a := by
+  obtain ⟨s, rfl⟩ := mem_utri_iff.1 ha
+  obtain ⟨t, rfl⟩ := mem_utri_iff.1 hb
+  rw [← utriElt_add, ← utriElt_add, add_comm]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.TorusQS
+
+namespace CFSG.Quasithin.Stroth
+open CFSG.CGT.Timmesfeld75
+open scoped Matrix MatrixGroups Pointwise
+
+public theorem _root_.CFSG.RankThree.GF2n.Smith81.SL2Torus.wElt_conj_torusElt' {F : Type} [Field F] [CharP F 2] (a : Fˣ) :
+    (wElt : Matrix.SpecialLinearGroup (Fin 2) F) * torusElt a * wElt = torusElt a⁻¹ := by
+  apply SL_ext_entries
+  all_goals
+    sl2_simp
+    try rw [CharTwo.neg_eq]
+    simp [inv_inv]
+
+end CFSG.Quasithin.Stroth
+
+namespace CFSG.Quasithin.F112R.St84
+open Matrix
+open CFSG.CGT.Timmesfeld75
+open scoped MatrixGroups commutatorElement
+variable {F : Type} [Field F]
+
+public theorem ltriElt_mulVec (r : F) (w : Fin 2 → F) :
+    (ltriElt r : Matrix (Fin 2) (Fin 2) F) *ᵥ w = ![w 0, r * w 0 + w 1] := by
+  ext i
+  fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, ltriElt_apply_00,
+    ltriElt_apply_01, ltriElt_apply_10, ltriElt_apply_11]
+
+end CFSG.Quasithin.F112R.St84
+
+namespace CFSG.Quasithin.F112R.St84
+open Matrix
+open CFSG.CGT.Timmesfeld75
+open scoped MatrixGroups commutatorElement
+variable {F : Type} [Field F]
+
+public theorem utriElt_mulVec (r : F) (w : Fin 2 → F) :
+    (utriElt r : Matrix (Fin 2) (Fin 2) F) *ᵥ w = ![w 0 + r * w 1, w 1] := by
+  ext i
+  fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two, utriElt_apply_00,
+    utriElt_apply_01, utriElt_apply_10, utriElt_apply_11]
+
+end CFSG.Quasithin.F112R.St84
+
+namespace CFSG.Quasithin.Stroth
+open CFSG.CGT.Timmesfeld75
+open scoped Matrix MatrixGroups Pointwise
+
+public theorem wElt_mul_self {F : Type} [Field F] [CharP F 2] :
+    (wElt : Matrix.SpecialLinearGroup (Fin 2) F) * wElt = 1 := by
+  apply SL_ext_entries
+  all_goals
+    sl2_simp
+    try rw [CharTwo.neg_eq]
+    simp
+
+end CFSG.Quasithin.Stroth

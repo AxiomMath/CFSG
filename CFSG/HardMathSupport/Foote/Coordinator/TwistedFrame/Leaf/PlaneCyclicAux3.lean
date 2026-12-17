@@ -465,42 +465,6 @@ section General
 
 open Matrix CFSG.RankThree.Classical2 CFSG.RankThree.Classical.SteinbergBY
 
-theorem isCyclic_centralizer_of_injective_hom_gen {G H : Type*} [Group G] [Group H] (Λ : G →* H)
-    (hΛ : Function.Injective Λ) {p : ℕ}
-    (hH : ∀ x : H, orderOf x = p → IsCyclic ↥(Subgroup.centralizer ({x} : Set H))) {g : G}
-    (hg : orderOf g = p) : IsCyclic ↥(Subgroup.centralizer ({g} : Set G)) := by
-  have hc := hH (Λ g) (by rw [orderOf_injective Λ hΛ g, hg])
-  let φ : ↥(Subgroup.centralizer ({g} : Set G)) →*
-      ↥(Subgroup.centralizer ({Λ g} : Set H)) :=
-    (Λ.comp (Subgroup.centralizer ({g} : Set G)).subtype).codRestrict _ (by
-      rintro ⟨x, hx⟩
-      rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-      simp only [MonoidHom.comp_apply, Subgroup.coe_subtype]
-      exact hx.map Λ)
-  refine isCyclic_of_injective φ ?_
-  rintro ⟨x, hx⟩ ⟨y, hy⟩ h
-  apply Subtype.ext
-  exact hΛ (congrArg Subtype.val h)
-
-theorem isCyclic_centralizer_of_injective_hom_sl {G : Type*} [Group G] {F : Type*} [Field F]
-    [Fintype F] {ν p : ℕ} (hp : p.Prime) (hν : 2 ≤ ν)
-    (hord : orderOf ((Fintype.card F : ℕ) : ZMod p) = ν)
-    (Λ : G →* SL(ν, F)) (hΛ : Function.Injective Λ) {g : G} (hg : orderOf g = p) :
-    IsCyclic ↥(Subgroup.centralizer ({g} : Set G)) := by
-  have h1 : orderOf (Λ g) = p := by rw [orderOf_injective Λ hΛ g, hg]
-  have hc := isCyclic_centralizer_of_orderOf_eq F hp hν hord h1
-  let φ : ↥(Subgroup.centralizer ({g} : Set G)) →*
-      ↥(Subgroup.centralizer ({Λ g} : Set SL(ν, F))) :=
-    (Λ.comp (Subgroup.centralizer ({g} : Set G)).subtype).codRestrict _ (by
-      rintro ⟨x, hx⟩
-      rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-      simp only [MonoidHom.comp_apply, Subgroup.coe_subtype]
-      exact hx.map Λ)
-  refine isCyclic_of_injective φ ?_
-  rintro ⟨x, hx⟩ ⟨y, hy⟩ h
-  apply Subtype.ext
-  exact hΛ (congrArg Subtype.val h)
-
 variable {Ω : Type} [Field Ω] {ℓ f : ℕ} {k : Type} [Field k] [Algebra k Ω]
 
 local notation "M₃" => Matrix (Fin 3) (Fin 3) Ω
@@ -585,7 +549,7 @@ theorem exchange_cyclic {Q : Type*} [Group Q] (hℓ : ℓ.Prime) (hf : 1 ≤ f)
     have : Fintype k₂ := Fintype.ofFinite k₂
     have hFc : Fintype.card k₂ = (ℓ ^ f) ^ 2 := by rw [← Nat.card_eq_fintype_card]; exact hk₂card
     intro y hy
-    exact isCyclic_centralizer_of_injective_hom_sl hp (by norm_num : 2 ≤ 3)
+    exact isCyclic_centralizer_of_injective_hom hp (by norm_num : 2 ≤ 3)
       (by rw [hFc]; exact hord) Λ hΛ hy
 
 end General

@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.Recognition.JankoWongSec4Local
 public import CFSG.Sporadic.Recognition.JankoWongSec4Crd
 public import CFSG.Sporadic.Recognition.JankoWongLemma17d
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -150,12 +151,6 @@ theorem Ctx.z_mul_z : S.z * S.z = 1 := by rw [← pow_two]; exact Ctx.z_sq (S :=
 
 theorem Ctx.zN_conj : ∀ x ∈ c.OG, S.z * x * S.z⁻¹ ∈ c.OG := fun _ hx =>
   c.conj_mem_OG_of_mem_NG c.z_mem_NG hx
-
-omit [Finite G] in
-theorem zpow_eq_one_of_cube {x : G} (hx : x ^ 3 = 1) {p : ℤ} (hp : 3 ∣ p) : x ^ p = 1 := by
-  obtain ⟨m, rfl⟩ := hp
-  rw [zpow_mul]
-  simpa using congrArg (fun y => y ^ m) hx
 
 omit [Finite G] in
 theorem eq_one_of_mem_negSub {N : Subgroup G} {z w : G} {hN : ∀ x ∈ N, ∀ y ∈ N, x * y = y * x}

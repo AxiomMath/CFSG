@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Phan.PhanS9A1Act
+import CFSG.Mathlib.Algebra.Algebra.Field
 
 public section
 
@@ -16,7 +17,7 @@ variable {F K : Type} [Field F] [Field K] [Algebra F K]
 
 theorem comp_eq_zero (D : KDat F K) (h2 : (2 : F) ≠ 0) {r s : F}
     (h : algebraMap F K r + D.θ * algebraMap F K s = 0) : r = 0 ∧ s = 0 := by
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of h2
+  have h2K : (2 : K) ≠ 0 := CFSG.two_ne_zero_of h2
   have hτ := congrArg D.τ h
   rw [map_add, map_mul, D.tau_alg, D.tau_alg, D.tau_theta, map_zero] at hτ
   have hr : algebraMap F K r = 0 := by

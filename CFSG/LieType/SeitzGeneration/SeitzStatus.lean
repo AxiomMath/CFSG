@@ -23,7 +23,6 @@ public import CFSG.LieType.SeitzGeneration.ExcHighThree.F4Two
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.KillsRootF4
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.E6InF4FrameTransport
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.E6InF4TransportFacts
-public import CFSG.LieType.SeitzGeneration.ExcHighThree.E6Two
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6InF4AtTwo
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwKillsRoot
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.DiagParabolic
@@ -147,7 +146,6 @@ public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossSuzFaithful
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.LangFrame
 public import CFSG.Holt.Centralizer
 public import CFSG.LieType.Chevalley.GraphTwistedOuterTwoPart
-public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6Two
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.DiagTorus
 public import CFSG.LocalAnalysis.AGLEmbedding.CoverWeakGenData
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaModSound
@@ -165,10 +163,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.S
 public import CFSG.LocalAnalysis.GL83PartI.I_22_5.Setup
 public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.D14Normal
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E3OffenderB
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S152N11
@@ -213,6 +209,7 @@ public import Certificates.Certificate17951
 public import Certificates.Certificate8166
 import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6RegularCentralizer
 import Certificates.Data.E6DiagRegular
+public import Certificates.Certificate14946
 
 public section
 
@@ -291,14 +288,14 @@ theorem kFactSeitzRankTwo_of_openInputs (_h : SeitzRankTwoOpenInputs) : KFactSei
         (ExcHighThree.e6TwistedTransport_of_facts ExcHighThree.e6TransportLevi_holds
           ExcHighThree.e6TransportFrob_holds ExcHighThree.e6TransportBase_holds
           ExcHighThree.e6TransportTits_holds ExcHighThree.e6TransportSplit_holds)
-        ExcHighThree.E6Two.e6CloseAtTwo_holds)
+        CFSG.KC.F4PlanesE6.e6CloseAtTwo_kernel)
       (ExcHighThree.twE6HighInF4_one_of ExcHighThree.langPlaneKillsRoot_F4
         ExcHighThree.f4PureSplit_holds)
       (ExcHighThree.twE6HighInF4_two_of ExcHighThree.langPlaneKillsRoot_F4
         (ExcHighThree.twE6HighInF4_at_two_of
           (ExcHighThree.twHighPlaneContainedAtTwo_of_frame
             (ExcWideThree.twE6HeisFrameNormalizesR_of_fixedElt ExcWideThree.twE6HeisFrameFixedElt_holds))
-          ExcHighThree.TwE6Two.twCloseAtTwo_holds)
+          CFSG.KC.F4PlanesTw.twCloseAtTwo_kernel)
         (ExcHighThree.twHighPlaneContained_two_of_pieces
           (ExcHighThree.twHighIsotropic_two_of_frame
             (ExcWideThree.twE6HeisFrameNormalizesR_of_fixedElt ExcWideThree.twE6HeisFrameFixedElt_holds))
@@ -348,3 +345,116 @@ end Regular
 end Triality
 
 end CFSG.LieType.SeitzGeneration
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.I167
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Timmesfeld
+open CFSG.HardMathSupport.Timmesfeld.LangTorus
+
+public theorem exc_negRho_twE6 {ρ : Equiv.Perm (Fin Tag.E6.rank → ℤ)} {w : WeylGroup Tag.E6}
+    (hρ : ∀ γ, IsRoot Tag.E6 γ → ρ γ = w • permLattice e6Graph γ) :
+    ∃ u : WeylGroup Tag.E6, ∀ γ, IsRoot Tag.E6 γ → ρ γ = -(u • γ) := by
+  refine ⟨w * HardMathSupport.Lang.E6Descent.twE6W0, fun γ hγ => ?_⟩
+  rw [hρ γ hγ, mul_smul, HardMathSupport.Lang.E6Descent.twE6W0_smul, smul_neg, neg_neg]
+  rfl
+
+end CFSG.LocalAnalysis.GLTheoremA.I167
+
+namespace CFSG.StandardType.GGQ2Frame.ExcPlacement
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.StandardType.TableBExc.E6Three
+
+public theorem twIn_zetaVec_pow_three {L : Type} [Field L] {ζ : Lˣ} (hζ : ζ ^ 3 = 1)
+    (x : Fin Tag.E6.rank → ZMod 3) (i : Fin Tag.E6.rank) :
+    zetaVec ζ hζ x i ^ 3 = 1 := by
+  rw [zetaVec_apply, ← pow_mul, Nat.mul_comm, pow_mul, hζ, one_pow]
+
+end CFSG.StandardType.GGQ2Frame.ExcPlacement
+
+namespace CFSG.StandardType.LieKnownR2.ExcPos
+open CFSG.HardMathSupport.Timmesfeld.LangTorus
+
+public theorem pairTwo_norm {G : Type*} [Group G] {F : G →* G}
+    (P : CycFamily F 2) (y : P.S 0) : P.norm y = (y : G) * F y := by
+  classical
+  unfold CycFamily.norm CycFamily.mu
+  rw [MonoidHom.comp_apply, Subgroup.noncommPiCoprod_apply]
+  have hp := Finset.noncommProd_toFinset ([0, 1] : List (ZMod 2))
+    (fun k => (P.diag y k : G)) (by
+      intro j hj k hk hjk
+      exact P.comm j k hjk _ (P.diag y j).2 _ (P.diag y k).2) (by decide)
+  have hset : ([0, 1] : List (ZMod 2)).toFinset = Finset.univ := by
+    decide
+  rw [hset] at hp
+  rw [hp]
+  simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one]
+  rfl
+
+end CFSG.StandardType.LieKnownR2.ExcPos
+
+namespace CFSG.StandardType.E6Two
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+open scoped MatrixGroups commutatorElement
+
+public theorem fixedA3_frameRoots_eq_a2Roots
+    {τ : Tag} {σ : Fin 3 → Fin 3 → Fin τ.rank → ℤ}
+    {α β : Fin τ.rank → ℤ} (hadd : ∀ i j k, σ i j + σ j k = σ i k)
+    (hneg : ∀ i j, σ j i = -σ i j) (h01 : σ 0 1 = α) (h12 : σ 1 2 = β) :
+    frameRoots σ = a2Roots α β := by
+  have e02 : σ 0 2 = σ 0 1 + σ 1 2 := (hadd 0 1 2).symm
+  have e10 : σ 1 0 = -σ 0 1 := hneg 0 1
+  have e21 : σ 2 1 = -σ 1 2 := hneg 1 2
+  have e20 : σ 2 0 = -σ 0 2 := hneg 0 2
+  ext r
+  simp only [frameRoots, a2Roots, Set.mem_ofPred_eq, Set.mem_insert_iff,
+    Set.mem_singleton_iff]
+  constructor
+  · rintro ⟨i, j, hij, rfl⟩
+    fin_cases i <;> fin_cases j <;>
+      first | exact absurd rfl hij | simp [e02, e10, e21, e20, h01, h12]
+  · rintro (rfl | rfl | rfl | rfl | rfl | rfl)
+    · exact ⟨0, 1, by decide, h01.symm⟩
+    · exact ⟨1, 0, by decide, by rw [e10, h01]⟩
+    · exact ⟨1, 2, by decide, h12.symm⟩
+    · exact ⟨2, 1, by decide, by rw [e21, h12]⟩
+    · exact ⟨0, 2, by decide, by rw [e02, h01, h12]⟩
+    · exact ⟨2, 0, by decide, by rw [e20, e02, h01, h12]⟩
+
+end CFSG.StandardType.E6Two
+
+namespace CFSG.StandardType.E6Two
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Timmesfeld.CrossChar
+open Matrix
+open scoped MatrixGroups commutatorElement
+
+public theorem a2Solv_exists_a2Frame
+    {L : Type} [Field L] {α β : Fin Tag.E6.rank → ℤ} (h : IsA2Pair α β) :
+    ∃ (ψ : SL(3, L) →* ModGL Tag.E6 L) (σ : Fin 3 → Fin 3 → Fin Tag.E6.rank → ℤ),
+      CFSG.RankThree.PartOne.KF4.IsA2Frame ψ σ ∧ σ 0 1 = α ∧ σ 1 2 = β ∧
+        frameRoots σ = a2Roots α β := by
+  obtain ⟨v, h0, h2⟩ :=
+    CFSG.HardMathSupport.Timmesfeld.CrossChar.exists_weyl_a2Pair_E6 h
+  have hfr := (CFSG.HardMathSupport.Timmesfeld.CrossChar.e6_base_frame (L := L)).transport v
+  let σ : Fin 3 → Fin 3 → Fin Tag.E6.rank → ℤ := fun i j =>
+    v • CFSG.RankThree.E6.chainRoot CFSG.RankThree.E6.chain13 i j
+  have h01 : σ 0 1 = α := by
+    change v • CFSG.RankThree.E6.chainRoot CFSG.RankThree.E6.chain13 0 1 = α
+    rw [CFSG.HardMathSupport.Timmesfeld.CrossChar.e6_base_01, h0]
+  have h12 : σ 1 2 = β := by
+    change v • CFSG.RankThree.E6.chainRoot CFSG.RankThree.E6.chain13 1 2 = β
+    rw [CFSG.HardMathSupport.Timmesfeld.CrossChar.e6_base_12, h2]
+  have hroots : frameRoots σ = a2Roots α β :=
+    fixedA3_frameRoots_eq_a2Roots hfr.add hfr.neg h01 h12
+  exact ⟨_, σ, hfr, h01, h12, hroots⟩
+
+end CFSG.StandardType.E6Two

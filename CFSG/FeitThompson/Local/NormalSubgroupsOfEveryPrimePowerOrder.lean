@@ -38,7 +38,7 @@ theorem exists_normal_le_natCard_eq_pow_succ (hp : p.Prime) (hP : Nat.card P = p
     rwa [hf, QuotientGroup.ker_mk'] at h
   · have h2 : S.comap f ≤ L.comap f := Subgroup.comap_mono (le_trans hSle inf_le_left)
     rwa [hL, Subgroup.comap_map_eq_self (by rw [hf, QuotientGroup.ker_mk']; exact hRN)] at h2
-  · exact (normal_of_le_center (le_trans hSle inf_le_right)).comap f
+  · exact (Subgroup.normal_of_le_center (le_trans hSle inf_le_right)).comap f
   ·
     have hidx : (S.comap f).index = S.index := Subgroup.index_comap_of_surjective S hfsurj
     have h1 : (S.comap f).index * Nat.card (S.comap f) = Nat.card P := Subgroup.index_mul_card _

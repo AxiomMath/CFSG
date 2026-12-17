@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecAKB2
 public import CFSG.Quasithin.Vol2.KGNatSL3ParIn
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -12,22 +16,6 @@ open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open CFSG.Assembly.LowTwoRank (StatedSL specialLinearGroupEquivStatedSL)
 
 namespace PointStab
-
-theorem inv_conj_mem_of_pow {G : Type*} [Group G] {S : Subgroup G} {τ : G} {k : ℕ}
-    (hτ : τ ^ 2 ^ k = 1) (hS : ∀ x ∈ S, τ * x * τ⁻¹ ∈ S) : ∀ x ∈ S, τ⁻¹ * x * τ ∈ S := by
-  have hj : ∀ j : ℕ, ∀ x ∈ S, τ ^ j * x * (τ ^ j)⁻¹ ∈ S := by
-    intro j
-    induction j with
-    | zero => intro x hx; simpa using hx
-    | succ j ih =>
-      intro x hx
-      have h1 := hS _ (ih x hx)
-      rw [pow_succ', _root_.mul_inv_rev]
-      simpa only [mul_assoc] using h1
-  have h1 : τ ^ (2 ^ k - 1) = τ⁻¹ :=
-    eq_inv_of_mul_eq_one_left (by rw [← pow_succ, Nat.sub_add_cancel Nat.one_le_two_pow, hτ])
-  intro x hx
-  simpa only [h1, inv_inv] using hj (2 ^ k - 1) x hx
 
 section Low
 
@@ -42,10 +30,6 @@ theorem lowSL_mulVec (x : Fin 3 → K) :
   show !![(1 : K), 0, 0; 0, 1, 0; 0, 1, 1] *ᵥ x = _
   funext i
   fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
-
-theorem mulVec_apply3 (M : Matrix (Fin 3) (Fin 3) K) (x : Fin 3 → K) (i : Fin 3) :
-    (M *ᵥ x) i = M i 0 * x 0 + M i 1 * x 1 + M i 2 * x 2 := by
-  simp [Matrix.mulVec, dotProduct, Fin.sum_univ_three]
 
 end Low
 
@@ -121,7 +105,7 @@ theorem exists_uMat_of_centralizes (hSL : commutator (SpecialLinearGroup (Fin 2)
   have hsZ : ∀ z ∈ Z, τ z ∈ Z := fun z hz => (Ch11.SecA.mem_stabW.mp hτZ z).mp hz
   have hsZ' : ∀ z ∈ Z, τ⁻¹ z ∈ Z := fun z hz =>
     (Ch11.SecA.mem_stabW.mp hτZ _).mpr (by rwa [MulAut.apply_inv_self])
-  have hτP' := inv_conj_mem_of_pow hk hτP
+  have hτP' := conj_inv_mem hk hτP
   have hτU : τ ∈ Ch11.SecA.stabW (hf.pre (gmap g (flagSpace 3 K 1)).toAddSubgroup) := by
     refine Ch11.SecA.mem_stabW.mpr fun u => ⟨map_U1 hSL hf g hsZ hτP', fun hu => ?_⟩
     have h1 := map_U1 hSL hf g hsZ' (fun x hx => by rw [inv_inv]; exact hτP x hx) hu
@@ -138,7 +122,7 @@ theorem exists_uMat_of_centralizes (hSL : commutator (SpecialLinearGroup (Fin 2)
     rw [hyx', mul_inv_cancel_right]
   have he0 : (![1, 0, 0] : Fin 3 → K) ≠ 0 := fun h => one_ne_zero (congrFun h 0)
   obtain ⟨σ, hσ⟩ := hf.exists_semilinear (fun T hT => commutant_statedSL (by norm_num) T hT)
-    he0 τ hsZ hsZ' (inv_conj_mem_of_pow hk hτH)
+    he0 τ hsZ hsZ' (conj_inv_mem hk hτH)
   have hσid := sigma_eq_id_of_centralizes hSL hf g hsZ hτU hcomm hσ
   set T := hf.autMap τ hsZ with hTdef
   have hTf : ∀ w, T (f w) = f (τ w) := hf.autMap_apply τ hsZ
@@ -153,7 +137,7 @@ theorem exists_uMat_of_centralizes (hSL : commutator (SpecialLinearGroup (Fin 2)
       M *ᵥ (((g⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ f w) := by
     intro w
     rw [hMdef, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec, g_ginv_mulVec,
-      ← Matrix.toLin'_apply (LinearMap.toMatrix' TL), Matrix.toLin'_toMatrix']
+      ← Matrix.mulVecLin_apply (LinearMap.toMatrix' TL), LinearMap.mulVecLin_toMatrix']
     show _ = ((g⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ T (f w)
     rw [hTf]
   obtain ⟨w₀, hw₀⟩ := hf.surj ((g : Matrix (Fin 3) (Fin 3) K) *ᵥ ![1, 0, 0])
@@ -165,7 +149,7 @@ theorem exists_uMat_of_centralizes (hSL : commutator (SpecialLinearGroup (Fin 2)
   have hM0 : M 1 0 = 0 ∧ M 2 0 = 0 := by
     have hw₀U := (mem_U1_iff hf g w₀).mpr (by rw [hg₀]; simp)
     have h1 := (mem_U1_iff hf g _).mp ((Ch11.SecA.mem_stabW.mp hτU w₀).mp hw₀U)
-    rw [hM, hg₀, mulVec_apply3, mulVec_apply3] at h1
+    rw [hM, hg₀, mulVec_three, mulVec_three] at h1
     simpa using h1
   have hcommB : ∀ B : SpecialLinearGroup (Fin 3) K,
       (B : Matrix (Fin 3) (Fin 3) K) *ᵥ ![1, 0, 0] = ![1, 0, 0] → ∀ v : Fin 3 → K,
@@ -200,17 +184,17 @@ theorem exists_uMat_of_centralizes (hSL : commutator (SpecialLinearGroup (Fin 2)
     rwa [h1, eq_comm] at h2
   have c1 := hcommB (uSL 0 0 1) (uMat_mulVec_e0 0 0 1) ![0, 1, 0]
   have c2 := hcommB (uSL 0 0 1) (uMat_mulVec_e0 0 0 1) ![0, 0, 1]
-  have c3 := hcommB lowSL (by rw [lowSL_mulVec]; exact vec3_eq (by simp) (by simp) (by simp))
+  have c3 := hcommB lowSL (by rw [lowSL_mulVec]; exact vec3_ext (by simp) (by simp) (by simp))
     ![0, 1, 0]
   simp only [coe_uSL, uMat_mulVec, lowSL_mulVec] at c1 c2 c3
-  simp only [mulVec_apply3, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
+  simp only [mulVec_three, Matrix.cons_val_zero, Matrix.cons_val_one, Matrix.cons_val_two,
     Matrix.head_cons, Matrix.tail_cons] at c1 c2 c3
   have h21 : M 2 1 = 0 := by linear_combination c1
   have h22 : M 2 2 = M 1 1 := by linear_combination c2
   have h12 : M 1 2 = 0 := by linear_combination (-1 : K) * c3
   have hMe0 : M *ᵥ ![1, 0, 0] = M 0 0 • ![1, 0, 0] :=
-    vec3_eq (by simp [mulVec_apply3]) (by simp [mulVec_apply3, hM0.1])
-      (by simp [mulVec_apply3, hM0.2])
+    vec3_ext (by simp [mulVec_three]) (by simp [mulVec_three, hM0.1])
+      (by simp [mulVec_three, hM0.2])
   have hiter0 : ∀ j : ℕ, ((g⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ
       f ((τ ^ j) w₀) = M 0 0 ^ j • ![1, 0, 0] := by
     intro j
@@ -225,7 +209,7 @@ theorem exists_uMat_of_centralizes (hSL : commutator (SpecialLinearGroup (Fin 2)
     simp only [Pi.smul_apply, smul_eq_mul, Matrix.cons_val_zero, mul_one] at h1
     exact eq_one_of_pow_two_pow h1.symm
   have hMe1 : ∀ y : Fin 3 → K, (M *ᵥ y) 1 = M 1 1 * y 1 := fun y => by
-    rw [mulVec_apply3, hM0.1, h12]
+    rw [mulVec_three, hM0.1, h12]
     ring
   have hiter1 : ∀ j : ℕ, (((g⁻¹ : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) *ᵥ
       f ((τ ^ j) w₁)) 1 = M 1 1 ^ j := by

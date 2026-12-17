@@ -4,6 +4,11 @@ module
 public import CFSG.Sporadic.Co1.Module.OddConj
 public import CFSG.Monster.GMS.Facts.Co1OddPairs
 public import CFSG.Sporadic.Co1.Module.OddNativeBase
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 @[expose] public section
 
@@ -22,7 +27,7 @@ theorem oddType_conj (x r s : NativeSporadic.Co1) (k : Fin 3) :
   have h1 := orderOf_conj_pair x r s
   have h2 : (co1Fix (x * r * x⁻¹) ∩ co1Fix (x * s * x⁻¹)).ncard =
       (co1Fix r ∩ co1Fix s).ncard := ncard_fixInter_conj (Ω := Vec24) x r s
-  have h3 := card_centralizer_inf_conj x r s
+  have h3 := Monster.GMS.card_centralizer_inf_conj x r s
   fin_cases k <;> simp only [Co1OddType, h1, h2, h3]
 
 theorem oddType_unique {r s : NativeSporadic.Co1} {j k : Fin 3} (hj : Co1OddType r s j)
@@ -33,7 +38,7 @@ theorem oddType_unique {r s : NativeSporadic.Co1} {j k : Fin 3} (hj : Co1OddType
 theorem oddType_cent {r s z : NativeSporadic.Co1}
     (hz : z ∈ Subgroup.centralizer ({r} : Set NativeSporadic.Co1)) (k : Fin 3) :
     Co1OddType r (z * s * z⁻¹) k ↔ Co1OddType r s k := by
-  have hzr : z * r * z⁻¹ = r := conj_eq_of_mem_centralizer (G := NativeSporadic.Co1) hz
+  have hzr : z * r * z⁻¹ = r := conj_iota_eq (G := NativeSporadic.Co1) hz
   have := oddType_conj z r s k
   rwa [hzr] at this
 

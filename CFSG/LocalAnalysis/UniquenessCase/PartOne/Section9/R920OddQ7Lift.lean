@@ -61,7 +61,7 @@ theorem opp_inf_I9_le_pCoreOf (S : SliceCore D L D₃ Y H) :
   have hs := S.isSimpleGroup_bar2_opp
   have hHI : H ≤ normalizer (F09.I9 H : Set G) :=
     CFSG.RankThree.GroupTheory.SteinbergBM.le_normalizer_inSubgroup_pPrimeCore 3 H
-  have hXH : Opp 3 Y ≤ H := (opp_le 3 Y).trans S.Y_le_H
+  have hXH : Opp 3 Y ≤ H := (F09.opp_le_self 3 Y).trans S.Y_le_H
   set Q := CFSG.pCore 2 ↥(Opp 3 Y)
   set J : Subgroup ↥(Opp 3 Y) := (F09.I9 H).subgroupOf (Opp 3 Y) with hJ
   have hJn : J.Normal := ⟨fun x hx g => by
@@ -73,7 +73,7 @@ theorem opp_inf_I9_le_pCoreOf (S : SliceCore D L D₃ Y H) :
     have h1 : QuotientGroup.mk' Q ⟨x, hx.1⟩ ∈ J.map (QuotientGroup.mk' Q) :=
       ⟨_, Subgroup.mem_subgroupOf.mpr hx.2, rfl⟩
     rw [h, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    exact (CFSG.mem_openPCoreOf_iff (⟨x, hx.1⟩ : ↥(Opp 3 Y))).2 h1
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨x, hx.1⟩ : ↥(Opp 3 Y))).2 h1
   · exfalso
     have h1 : Nat.card (Bar2 (Opp 3 Y)) ∣ Nat.card J := by
       rw [← Subgroup.card_top (G := Bar2 (Opp 3 Y)), ← h]
@@ -109,7 +109,7 @@ variable {D : Data G} {L D₃ Y H : Subgroup G} {q : ℕ}
 theorem isL2Odd_bar2_xbar9 (S : Slice D L D₃ Y H q) (hq : q = 7) :
     IsL2Odd (Bar2 (xbar9 Y H)) 7 := by
   subst hq
-  have hXH : Opp 3 Y ≤ H := (opp_le 3 Y).trans S.Y_le_H
+  have hXH : Opp 3 Y ≤ H := (F09.opp_le_self 3 Y).trans S.Y_le_H
   have hle : F09.img9 H (Opp 3 Y) ≤ F09.img9 H (F09.L9 Y H) :=
     Subgroup.map_mono fun y hy => F09.opp_le_L9 Y H hy
   obtain ⟨e⟩ := CFSG.nonempty_quotient_pCore_equiv_of_surjective_of_isPGroup_ker (toImg9 hXH)
@@ -147,7 +147,7 @@ theorem exists_le_opp_card_eq_img9_eq (S : Slice D L D₃ Y H q) {p : ℕ} (hp :
     ∃ A : Subgroup G, A ≤ Opp 3 Y ∧ Nat.card A = Nat.card Qb ∧ F09.img9 H A = Qb := by
   have : Fact p.Prime := ⟨hp⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hXH : Opp 3 Y ≤ H := (opp_le 3 Y).trans S.Y_le_H
+  have hXH : Opp 3 Y ≤ H := (F09.opp_le_self 3 Y).trans S.Y_le_H
   set ψ := toImg9 hXH
   set Qc : Subgroup ↥(F09.img9 H (Opp 3 Y)) := Qb.subgroupOf (F09.img9 H (Opp 3 Y))
   have eQ : ↥Qc ≃* ↥Qb := Subgroup.subgroupOfEquivOfLe hQX
@@ -201,9 +201,9 @@ theorem normalizer_le_wbar9 (S : Slice D L D₃ Y H q)
   obtain ⟨A, hAX, hAc, hAD⟩ := S.exists_le_opp_card_eq_img9_eq Nat.prime_three (by norm_num)
     (IsPGroup.of_card (n := 1) (by rw [hDb, pow_one])) hDbX
   rw [hDb] at hAc
-  have hAH : A ≤ H := hAX.trans ((opp_le 3 Y).trans S.Y_le_H)
+  have hAH : A ≤ H := hAX.trans ((F09.opp_le_self 3 Y).trans S.Y_le_H)
   have hNA : normalizer (A : Set G) ≤ D.M :=
-    hN A (hAX.trans (opp_le 3 Y)) (by rw [hAc]; exact Nat.prime_three) (by rw [hAc]; decide)
+    hN A (hAX.trans (F09.opp_le_self 3 Y)) (by rw [hAc]; exact Nat.prime_three) (by rw [hAc]; decide)
   have hA3 : IsPGroup 3 (A.subgroupOf H) := IsPGroup.of_card (n := 1) (by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAH).toEquiv, hAc, pow_one])
   have hx : (xb : F09.Hbar9 H) ∈ normalizer ((F09.img9 H A : Subgroup (F09.Hbar9 H)) :

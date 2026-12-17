@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3L413Model
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Spin410b
+import CFSG.Shared.LieType.Universal.SpinOmega.Center
 
 public section
 
@@ -18,7 +19,7 @@ omit [Finite K] in
 theorem finrank_perp_frame_eight (fr : Frame (quadPlus 4 K)) :
     Module.finrank K fr.perp = 4 := by
   have h := finrank_perp_add_four fr
-  rw [finrank_V8] at h
+  rw [ClassicalInvolution.Q3.TL4.finrank_d4] at h
   omega
 
 theorem exists_conj_inv4_mul (hodd : Odd (Nat.card K)) {x : spinGroup (quadPlus 4 K)}
@@ -38,7 +39,7 @@ theorem exists_conj_inv4_mul (hodd : Odd (Nat.card K)) {x : spinGroup (quadPlus 
     rw [← map_mul, hxx, map_one]
   have hne : spinAction (quadPlus 4 K) x ≠ 1 := fun h => hxZ (ker_spinAction_le_center _ h)
   have hne' : ¬ ∀ v, spinAction (quadPlus 4 K) x v = -v := fun h => hxZ (by
-    rw [center_eq_scalarSpin]
+    rw [F3D4.spin_center_eq]
     exact mem_of_spinAction_eq_smul (c := -1) fun v => by rw [h v, neg_one_smul])
   have ha0 : Module.finrank K (minusSp (spinAction (quadPlus 4 K) x)) ≠ 0 := by
     intro h0
@@ -53,10 +54,10 @@ theorem exists_conj_inv4_mul (hodd : Odd (Nat.card K)) {x : spinGroup (quadPlus 
   have ha8 : Module.finrank K (minusSp (spinAction (quadPlus 4 K) x)) ≠ 8 := by
     intro h8
     have htop : minusSp (spinAction (quadPlus 4 K) x) = ⊤ :=
-      Submodule.eq_top_of_finrank_eq (by rw [h8, finrank_V8])
+      Submodule.eq_top_of_finrank_eq (by rw [h8, ClassicalInvolution.Q3.TL4.finrank_d4])
     exact hne' fun v => mem_minusSp.mp (htop ▸ Submodule.mem_top)
   have hle : Module.finrank K (minusSp (spinAction (quadPlus 4 K) x)) ≤ 8 :=
-    finrank_V8 (K := K) ▸ Submodule.finrank_le _
+    ClassicalInvolution.Q3.TL4.finrank_d4 (F := K) ▸ Submodule.finrank_le _
   have hdim : Module.finrank K (minusSp (spinAction (quadPlus 4 K) x)) = 4 := by
     obtain ⟨k, hk⟩ := h4dvd
     omega

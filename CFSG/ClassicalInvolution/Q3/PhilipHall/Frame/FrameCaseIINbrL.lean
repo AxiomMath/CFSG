@@ -5,6 +5,8 @@ import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseIINbrKL
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseIINbrSAlpha
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseIINbrSGlobal
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameCaseIINbrSP
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -62,7 +64,7 @@ theorem FrameIIHyp.exists_oddProd_conj_centralized (h : FrameIIHyp K J z t a g) 
       T ≤ Subgroup.centralizer ({q * u * q⁻¹} : Set G) := by
   have d := h.twin_facts
   have hTN : T ≤ Subgroup.normalizer ((K ⊔ conjSub a J : Subgroup G) : Set G) :=
-    fun x hx => T3CII.mem_normalizer_sup (hTK hx) (hTK' hx)
+    fun x hx => mem_normalizer_sup_of_mem (hTK hx) (hTK' hx)
   obtain ⟨P, hP, hTP₀⟩ := Asc77.exists_sylow_normalized hT2 hTN
   have hTP : ∀ x ∈ T, x ∈ Subgroup.normalizer (P : Set G) := fun x hx =>
     mem_normalizer_iff_conjSub_eq.mpr (hTP₀ x hx)
@@ -109,7 +111,7 @@ theorem frameNbrTwinSG_of_hyp51L (hL51 : FrameHyp51L) : FrameNbrTwinSG := by
   have d := h.twin_facts
   have hLΩ : L ∈ CoreAssembly.conjClass K := hL.1
   obtain ⟨-, hLK, T, hTR, hTL, hTN⟩ := id hL
-  have hTsyl : IsSylow2In T L := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hLΩ hTR hTL
+  have hTsyl : IsSylow2In T L := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hLΩ hTR hTL
   have hT2 : IsPGroup 2 T := hTsyl.2.1
   have h8 : 8 ≤ Nat.card T := Sec6Gen.eight_le_of_mem_RSet hΩ hTR
   obtain ⟨ℓ, hℓ⟩ := Sec6Gen.exists_uniqueInvolution hΩ hLΩ
@@ -117,7 +119,7 @@ theorem frameNbrTwinSG_of_hyp51L (hL51 : FrameHyp51L) : FrameNbrTwinSG := by
     rw [d.twins]; exact Or.inr rfl
   have hLK' : L ≠ conjSub a J := fun e => hLtw (e ▸ hK'tw)
   have hTC : T ≤ Subgroup.centralizer ({z} : Set G) :=
-    Sec6Gen.le_centralizer_of_le_normalizer' d.hz hTN
+    T3.le_centralizer_of_le_normalizer' d.hz hTN
   have hTK' : T ≤ Subgroup.normalizer ((conjSub a J : Subgroup G) : Set G) :=
     Sec6Gen.le_normalizer_of_le_centralizer hΩ d.mem' hLΩ hLK'.symm d.hz' hTL hT2 (by omega) hTC
   have hcK : ∀ x ∈ T, ∀ m ∈ K, ⁅x, m⁆ ∈ oddCoreOf K := fun x hx m hm =>
@@ -170,7 +172,7 @@ theorem frameNbrTwinSG_of_hyp51L (hL51 : FrameHyp51L) : FrameNbrTwinSG := by
     have h1 : conjSub q (alphaOf (Subgroup.closure ({z, u} : Set G))) =
         conjSub q (alphaOf (Subgroup.closure ({z, ℓ} : Set G))) := by
       rw [← hconj, he, hfix]
-    exact conjSub_injective q h1
+    exact BSC.BSD.conjSub_inj q h1
   have hconst : ∀ (J₁ J₂ : Subgroup G) (u₁ u₂ : G),
       AViol (CoreAssembly.conjClass K) K J₁ z u₁ → AViol (CoreAssembly.conjClass K) K J₂ z u₂ →
         alphaOf (Subgroup.closure ({z, u₁} : Set G)) =

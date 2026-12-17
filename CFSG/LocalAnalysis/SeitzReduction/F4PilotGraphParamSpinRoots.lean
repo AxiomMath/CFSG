@@ -75,9 +75,6 @@ theorem d4Embed_single_check :
     ∀ i : Fin 4, d4Embed (Pi.single i 1) = Pi.single (d4Node i) 1 := by
   decide
 
-theorem d4Embed_single (i : Fin 4) : d4Embed (Pi.single i 1) = Pi.single (d4Node i) 1 :=
-  d4Embed_single_check i
-
 theorem cartan_E6_d4Node_check : ∀ p : Fin 4 × Fin 4,
     Tag.cartan .E6 (d4Node p.1) (d4Node p.2) = cartanD 4 p.1 p.2 := by
   decide
@@ -96,7 +93,7 @@ theorem sum_cartan_E6_mul_d4Embed (i : Fin 4) (v : Fin 4 → ℤ) :
 
 theorem d4Embed_reflection (i : Fin 4) (v : Fin 4 → ℤ) :
     d4Embed (reflection (cartanD 4) i v) = reflect .E6 (d4Node i) (d4Embed v) := by
-  rw [reflection_apply, reflect, d4Embed_sub, d4Embed_smul, d4Embed_single,
+  rw [reflection_apply, reflect, d4Embed_sub, d4Embed_smul, CFSG.SeitzReduction.F4Pilot.d4Embed_single_check,
     sum_cartan_E6_mul_d4Embed]
 
 theorem isRoot_d4Embed {v : Fin 4 → ℤ} (hv : v ∈ roots (isFiniteType_cartanD 4) ∅) :
@@ -106,7 +103,7 @@ theorem isRoot_d4Embed {v : Fin 4 → ℤ} (hv : v ∈ roots (isFiniteType_carta
       (coxeterMatrix (isFiniteType_cartanD 4)).toCoxeterSystem.wordProd_surjective w
     induction ω with
     | nil =>
-      rw [CoxeterSystem.wordProd_nil, map_one, one_apply_eq_self, d4Embed_single]
+      rw [CoxeterSystem.wordProd_nil, map_one, one_apply_eq_self, CFSG.SeitzReduction.F4Pilot.d4Embed_single_check]
       exact IsRoot.basis _
     | cons j ω ih =>
       rw [CoxeterSystem.wordProd_cons, weylAction_mul_apply, weylAction_simple,

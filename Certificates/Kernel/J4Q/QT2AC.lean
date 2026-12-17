@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.J4Q.QT2A
 public import Certificates.Kernel.J4Q.QT2AData
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -39,7 +40,7 @@ theorem compV_enc : ∀ j < 12, (compV[j]!).wf = true ∧ v2N compV[j]! = getN 0
   have h := allR_spec cv_chk j hj
   rw [andB_eq, Bool.and_eq_true] at h
   refine ⟨wf_of_lt ?_, Nat.eq_of_beq_eq_true h.2⟩
-  exact lt_of_blt h.1
+  exact CFSG.lt_of_blt h.1
 
 theorem triv_eq {X : Array V2} {x : Nat} (hX : WfA X ∧ encR X = x) :
     trivOnComp X = trivK rm PM CVs x := by

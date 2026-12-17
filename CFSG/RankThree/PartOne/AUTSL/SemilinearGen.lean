@@ -21,7 +21,7 @@ theorem exists_relation_of_form (ρ : G →* Matrix ι ι K) (β : MulAut G) (A 
         (P : Matrix ι ι K') * (ρ (β g)).map (algebraMap K K') *
           ((P⁻¹ : GL ι K') : Matrix ι ι K') * A₃ =
           A₃ * Matrix.diagonal (fun i => d i ^ 2 ^ j) := by
-  obtain ⟨j, hj⟩ := exists_ringEquiv_eq_pow_two σ
+  obtain ⟨j, hj⟩ := Quasithin.RonanF13.ringEquiv_eq_frobenius σ
   have : ExpChar K' 2 := ExpChar.prime Nat.prime_two
   let ι' : K →+* K' := algebraMap K K'
   let σ' : K' →+* K' := iterateFrobenius K' 2 j

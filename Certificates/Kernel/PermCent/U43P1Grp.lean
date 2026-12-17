@@ -4,6 +4,7 @@ public import Certificates.Kernel.PermCent.U43P1Elt
 public import Certificates.Kernel.PermCent.U43P1Bind
 public import CFSG.Certificates.Kernel.P1Model.Conj
 public import Certificates.Kernel.PermCent.U43P1Tab
+import CFSG.Certificates.Kernel.Spor.RawAgree
 
 public section
 
@@ -34,7 +35,7 @@ theorem class_facts {ng N r : ℕ} {G GI T E D S : ℕ → ℕ}
   subst hng
   obtain ⟨c, hc, hreach, hcl', hinj⟩ := conjOrb_reps (g := fun k => psi (genX k)) (t := t)
     (by norm_num) hh (prep_psi_gen h0 h1) hcl htr hr ht baseL_lt hK
-  have hroot : ∃ i < N, c i = t := ⟨r, hr, prep_eq (hc r hr) ht⟩
+  have hroot : ∃ i < N, c i = t := ⟨r, hr, Suz27216.suzPrep_eq (hc r hr) ht⟩
   have hcard := card_inf_centralizer_of_reps (fun k => psi (genX k)) t c hreach hcl' hroot hinj
   have hall := exists_eq_conj_of_reps (fun k => psi (genX k)) t c hcl' hroot
   rw [closure_gen, card_range_psi'] at hcard

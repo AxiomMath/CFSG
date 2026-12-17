@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimUnitaryLie
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanBlockThreeFivesGroup
 import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusHubPrime
 import CFSG.ClassicalInvolution.Orders.Classical
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Adapters.LinearCatalogStated
 
 public section
 
@@ -54,7 +56,7 @@ theorem card_small_cases {X : Type} [Group X] (hS : IsSmallTwoOrG2 X) :
     obtain ⟨hp, hf⟩ : q.p = 7 ∧ q.exponent = 1 := by
       rw [TauCeti.PrimePower.card_def] at hq7
       exact (Nat.Prime.pow_eq_iff (by norm_num)).1 hq7
-    have hc := statedClassicalModel_of_typeA hv e
+    have hc := StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv e
     rw [hp, hf] at hc
     have := (CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two (by norm_num) hc).1 rfl
     rw [this]
@@ -203,7 +205,7 @@ theorem kFactCompParabThreeFives_small : KFactCompParabThreeFivesOn IsSmallTwoOr
           (QuotientGroup.quotientKerEquivOfSurjective φ hφ))
     refine ⟨ν.range, ?_, ?_, ?_⟩
     · rw [Nat.card_congr iso.toEquiv, hA5card]
-    · rw [← LeviBlock.map_center_mulEquiv iso.symm, hA5Z, Subgroup.map_bot]
+    · rw [← center_map_mulEquiv iso.symm, hA5Z, Subgroup.map_bot]
     · rintro a ⟨x, rfl⟩
       exact ⟨Subgroup.inclusion hJP x, x.2, rfl⟩
   choose A hAcard hAZ hAx using hstep
@@ -227,7 +229,7 @@ theorem kFactCompParabThreeFives_small : KFactCompParabThreeFivesOn IsSmallTwoOr
     exact Subgroup.index_dvd_of_le le_sup_right
   have h2 : Nat.card (↥P ⧸ Zp) ∣ Nat.card (↥L ⧸ Subgroup.center ↥L) := by
     have hZc : Nat.card (Subgroup.center ↥L) = Nat.card Z :=
-      LeviBlock.card_center_eq_card_inf_centralizer L
+      card_center_eq_card_inf_centralizer L
     have hZpc : Nat.card Zp = Nat.card Z :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZP).toEquiv
     have hP := Subgroup.card_eq_card_quotient_mul_card_subgroup Zp

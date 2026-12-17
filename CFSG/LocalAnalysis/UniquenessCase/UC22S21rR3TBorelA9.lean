@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21rR3TBorelBase
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -75,7 +76,7 @@ theorem uc22r3t_mk_mem_center_of_alt9 (D : Data G) {K₁ K : Subgroup G}
   refine uc22r3t_mem_center_of_layer_alt9 (Y := Bar2 K₁) (k := k)
     (uc22r3t_layer_bar2_eq_top D hK₁) (fun C => ?_) hr hr7 ?_
   · obtain ⟨e⟩ := uc22r3t_component_equiv D hK₁ hK hLK C
-    obtain ⟨f⟩ := uc22p20p_quotCenter_equiv e
+    obtain ⟨f⟩ := psimple_equiv e
     exact ⟨f.symm.trans eA⟩
   · rw [← map_pow, hy1, map_one]
 

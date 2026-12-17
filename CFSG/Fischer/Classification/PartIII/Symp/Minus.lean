@@ -6,6 +6,8 @@ public import CFSG.Fischer.Classification.PartIII.Symp.Gauss
 public import CFSG.Fischer.Classification.PartIII.Symp.Params
 public import CFSG.Fischer.Classification.PartIII.Symp.Prime
 public import CFSG.Fischer.Classification.PartIII.Symp.SymCount
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -46,7 +48,7 @@ theorem oModel_params [Finite H] {m : ℕ} {Q : QuadraticForm (ZMod 2) (Fin (2 *
   have hsymm : ∀ x y, B x y = B y x := fun x y => by
     rw [← hpol, ← hpol, QuadraticMap.polar_comm]
   have halt : ∀ x, B x x = 0 := fun x => by
-    rw [← hpol, QuadraticMap.polar_self, two_nsmul, zmod2_add_self]
+    rw [← hpol, QuadraticMap.polar_self, two_nsmul, two_add_self]
   have hnd' : ∀ x, (∀ y, B y x = 0) → x = 0 := fun x hx =>
     hnd x fun y => by rw [hpol, hsymm]; exact hx y
   have hP0 : ∀ v, Q v = 1 → v ≠ 0 := by

@@ -4,6 +4,9 @@ import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import Mathlib.GroupTheory.OrderOfElement
 public import CFSG.Certificates.Kernel.Spor.RawTreeDefs
 public import Certificates.Data.Kernel.Spor.GraphSep
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -11,15 +14,13 @@ namespace CFSG.KS.GraphSep
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.Monster.B.Co2
 
-theorem shl_one_eq (x : Nat) : Nat.shiftLeft (nat_lit 1) x = 2 ^ x := Nat.one_shiftLeft x
-
 theorem testBit_orFold (f : Nat → Nat) (k v : Nat) :
     ((List.range k).foldl (fun s i => Nat.lor s (Nat.shiftLeft (nat_lit 1) (f i)))
       (nat_lit 0)).testBit v = true ↔ ∃ i < k, f i = v := by
   induction k with
   | zero => simp
   | succ k ih =>
-    rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, shl_one_eq]
+    rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, bmS_shl]
     change (_ ||| 2 ^ f k).testBit v = true ↔ _
     rw [Nat.testBit_or, Nat.testBit_two_pow, Bool.or_eq_true, ih, decide_eq_true_iff]
     constructor
@@ -51,12 +52,6 @@ theorem testBit_andFold (g : Nat → Nat) (c init y : Nat) :
 
 theorem testBit_mask (n i : Nat) : (mask n).testBit i = decide (i < n) := by
   rw [Orb.mask_eq', Nat.testBit_two_pow_sub_one]
-
-theorem land_one_shr (z x : Nat) :
-    Nat.land (Nat.shiftRight z x) (nat_lit 1) = if z.testBit x then 1 else 0 := by
-  change (z >>> x) &&& 1 = _
-  rw [Nat.and_one_is_mod, Nat.testBit_eq_decide_div_mod_eq, Nat.shiftRight_eq_div_pow]
-  rcases Nat.mod_two_eq_zero_or_one (z / 2 ^ x) with h | h <;> simp [h]
 
 theorem listK_nbr {n w d v : Nat} {NB AL : Nat → Nat} (h : listK n w (mask w) d NB AL v = true) :
     ∀ u, (NB v).testBit u = true → u < n ∧ ∃ i < d, pg w (mask w) (AL v) i = u := by
@@ -118,7 +113,7 @@ theorem perm_fwd {n w d s : Nat} {NB AL : Nat → Nat}
       rw [e, unpack, getElem!_ofFn_nat _ x.2]
     obtain ⟨_, i, hi, e⟩ := listK_nbr (hL v v.2) u h
     have hv := hI v v.2
-    simp only [invK, Orb.strictB_eq, Orb.allN_iff, Orb.hasBit_eq] at hv
+    simp only [invK, Orb.strictB_eq, Orb.allN_iff, PK.hasBit_eq] at hv
     have := hv i hi
     rw [e] at this
     rw [hap, hap]
@@ -133,9 +128,9 @@ theorem wSet_bit {n w m e x y : Nat} {NB : Nat → Nat} {ORD : Nat} (hy : y < n)
       (NB (pg w m ORD (Nat.shiftRight e (nat_lit 1)))).testBit x) :
     (wSet n w m NB ORD e).testBit y = true := by
   unfold nbBit at he
-  rw [land_one_shr] at he
+  rw [fld_one_eq] at he
   unfold wSet
-  rw [Orb.strictN_eq, Orb.nIf_eq]
+  rw [QMdlK.strictN_q, KC.SlpM.chk_nIf]
   split
   · rename_i h1
     rw [hb]
@@ -202,7 +197,7 @@ theorem fix_of_refK {n w k : Nat} {NB WT : Nat → Nat} {ORD : Nat} {G : Equiv.P
       (Nat.land (WT k) (nat_lit 255)) (Nat.xor (mask n) (fixedK w (mask w) ORD k)) y.val).2
       ⟨hinit, hwit⟩
     beta_reduce at hbit
-    rw [hFe, shl_one_eq, Nat.testBit_two_pow] at hbit
+    rw [hFe, bmS_shl, Nat.testBit_two_pow] at hbit
     exact (of_decide_eq_true hbit).symm
 
 theorem graphSep_sound {n w kS nb BP d ORD : Nat} {PS NB AL WT : Nat → Nat}

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.CTU6.Model
 public import CFSG.LieType.CurtisTits.Unitary
 public import CFSG.RankThree.PartOne.CTP.SpinMinusEven
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,7 +15,7 @@ open Matrix CFSG.LieType CFSG.LieType.Universal CFSG.LieType.Universal.Unitary
 open CFSG.LieType.Steinberg (fixedSubfield card_fixedSubfield)
 open CFSG.ClassicalInvolution.WeakCT (NodeData LinearBlockStandardPair blk edgeUp
   rootedTree_edgeUp_last exists_frame_of_tree_short exists_levi_node exists_levi_of_model
-  exists_levi_orth weakCT_of_twisted_nodes commute_of_tv₂ tv_zero_one_one_ne_one)
+  exists_levi_orth weakCT_of_twisted_nodes commute_of_tv₂)
 open scoped MatrixGroups
 
 section Commute
@@ -146,7 +147,7 @@ theorem weakCT_unitary_six_even (hf : 2 ≤ f) {X : Type} [Group X] (U : Fin 3 �
     refine ⟨k0, ⟨rS0 _ hσ (CFSG.Timmesfeld.tv 0 1 1), up0 1⟩, ?_⟩
     rw [P0.ψp_eq 1]
     intro h
-    exact tv_zero_one_one_ne_one ((hρSU 0).1 (h.trans (map_one _).symm))
+    exact ClassicalInvolution.WeakCT.tv01_ne_one ((hρSU 0).1 (h.trans (map_one _).symm))
   have hadm : StatedLieAdmissible .PSU 6 2 f :=
     ⟨Nat.prime_two, by omega, by norm_num, fun h => by
       have := congrArg Prod.fst h

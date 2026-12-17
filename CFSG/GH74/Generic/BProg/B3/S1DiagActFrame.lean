@@ -14,7 +14,9 @@ variable {F : Type} [Field F]
 theorem toLin'_gl_mul (x y : GL (Fin 4) F) :
     Matrix.toLin' ((x * y : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) =
       Matrix.toLin' (x : Matrix (Fin 4) (Fin 4) F) * Matrix.toLin' (y : Matrix (Fin 4) (Fin 4) F) := by
-  rw [Units.val_mul, Matrix.toLin'_mul]
+  rw [Units.val_mul]
+  simp only [Matrix.toLin'_apply']
+  rw [Matrix.mulVecLin_mul]
   rfl
 
 @[expose] def cnt (s : Fin 4 → Bool) : ℕ := (Finset.univ.filter fun j => s j = true).card
@@ -73,7 +75,7 @@ theorem exists_eigenbasis (h2 : (2 : F) ≠ 0) (E : Subgroup (GL (Fin 4) F)) [Fi
     show f x ^ 2 = 1
     rw [sq]
     simp only [f]
-    rw [← toLin'_gl_mul, hsq x x.2, Units.val_one, Matrix.toLin'_one]
+    rw [← toLin'_gl_mul, hsq x x.2, Units.val_one, Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   obtain ⟨b, μ, hb⟩ :=
     CFSG.GH74.Filter.exists_basis_common_eigenvectors_of_sq_eq_one h2 f hfcomm hfsq
@@ -106,11 +108,13 @@ theorem sign_facts {E : Subgroup (GL (Fin 4) F)}
       ext i j
       by_cases hij : i = j
       · subst hij
-        simp [LinearMap.toMatrix_apply, hb]
-      · simp [LinearMap.toMatrix_apply, hb, hij]
+        rw [LinearMap.toMatrix_apply, hb]
+        simp
+      · rw [LinearMap.toMatrix_apply, hb]
+        simp [hij]
     have h2' := hdet x x.2
-    rw [← LinearMap.det_toLin' ((x : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F),
-      ← LinearMap.det_toMatrix b, h1, Matrix.det_diagonal, Fin.prod_univ_four] at h2'
+    rw [← Matrix.det_mulVecLin ((x : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F),
+      ← Matrix.toLin'_apply', ← LinearMap.det_toMatrix b, h1, Matrix.det_diagonal, Fin.prod_univ_four] at h2'
     exact h2'
 
 

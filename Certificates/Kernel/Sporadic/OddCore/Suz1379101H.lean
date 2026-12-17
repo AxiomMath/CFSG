@@ -2,6 +2,8 @@ module
 
 public import Certificates.Kernel.Sporadic.OddCore.Suz1379101G
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -110,7 +112,7 @@ theorem qCheck_ok : qCheck (rArrs ()) (qArrs ()) (cArrs ()) (rEnum ()) (idxR ())
     have ck : Cn (QT k) := CFSG.KS.Raw.Orb.allN_iff.1 cqT k hk
     rw [penumRec_eq]
     simp only
-    rw [ofFn_get _ hk]
+    rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk]
     simp only
     rw [comp_u ck ck, idT, beq_u (cpc ck ck) cE]
     exact CFSG.KS.Raw.Orb.allN_iff.1 k3 k hk

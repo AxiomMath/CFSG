@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.KC.EvenSymplecticFourRootAxisStructure
 public import CFSG.Quasithin.Background.A3ComponentsBasic
 public import CFSG.Quasithin.Background.TwoReduced
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -17,24 +20,6 @@ section Axis
 
 variable {G : Type*} [Group G] {K : Type} [Field K] {U A : Subgroup G} {s : SL₂ K →* G}
   {d : Kˣ →* G} {coord : K → G} {vec : G → Fin 2 → K}
-
-theorem axis_d_mem_N (hS : RootAxisStructure U A s d coord vec) (l : Kˣ) :
-    d l ∈ Subgroup.normalizer (U : Set G) := by
-  have := hS.ds_mem_N l 1
-  rwa [map_one, mul_one] at this
-
-theorem centralizer_conj_mem {n c : G} (hn : n ∈ Subgroup.normalizer (U : Set G))
-    (hc : c ∈ Subgroup.centralizer (U : Set G)) :
-    n * c * n⁻¹ ∈ Subgroup.centralizer (U : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro u hu
-  have hu' : n⁻¹ * u * n ∈ U := by
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem hn) u).mp hu
-    simpa using this
-  have := hc _ hu'
-  calc u * (n * c * n⁻¹) = n * ((n⁻¹ * u * n) * c) * n⁻¹ := by group
-    _ = n * (c * (n⁻¹ * u * n)) * n⁻¹ := by rw [this]
-    _ = n * c * n⁻¹ * u := by group
 
 theorem axis_exists_mul_d (hS : RootAxisStructure U A s d coord vec) {g : G}
     (hg : g ∈ Subgroup.normalizer (U : Set G)) :
@@ -64,10 +49,10 @@ theorem axis_commutator_normalizer_le (hS : RootAxisStructure U A s d coord vec)
     rw [commutatorElement_def]
     group
   rw [e3, e1, e2]
-  have hδ₁N := axis_d_mem_N hS l₁
-  have hδ₂N := axis_d_mem_N hS l₂
-  have h1 := centralizer_conj_mem hδ₁N hc₂
-  have h2 := centralizer_conj_mem hδ₂N hc₁
+  have hδ₁N := RankThree.PartOne.KCRootAxis.d_mem_N hS l₁
+  have hδ₂N := RankThree.PartOne.KCRootAxis.d_mem_N hS l₂
+  have h1 := conj_mem_centralizer_of_mem_normalizer hδ₁N hc₂
+  have h2 := conj_mem_centralizer_of_mem_normalizer hδ₂N hc₁
   have : c₁ * (δ₁ * c₂ * δ₁⁻¹) * (δ₁ * δ₂) * (c₂ * (δ₂ * c₁ * δ₂⁻¹) * (δ₁ * δ₂))⁻¹ =
       c₁ * (δ₁ * c₂ * δ₁⁻¹) * (c₂ * (δ₂ * c₁ * δ₂⁻¹))⁻¹ := by group
   rw [this]
@@ -143,24 +128,17 @@ theorem axis_exists_normalizer_conj [Finite K] [CharP K 2]
   obtain ⟨b, rfl⟩ := hS.coord_surj y hy
   have ha : a ≠ 0 := fun h => hx1 (by rw [h, h0])
   have hb : b ≠ 0 := fun h => hy1 (by rw [h, h0])
-  obtain ⟨r, hr⟩ := exists_sq_eq (b * a⁻¹)
+  obtain ⟨r, hr⟩ := exists_sq_K (b * a⁻¹)
   have hr0 : r ≠ 0 := by
     rintro rfl
     have : b * a⁻¹ = 0 := by rw [← hr]; ring
     exact mul_ne_zero hb (inv_ne_zero ha) this
   refine ⟨d (Units.mk0 r hr0), ?_, ?_⟩
   · rw [← hS.N_eq]
-    exact axis_d_mem_N hS _
+    exact RankThree.PartOne.KCRootAxis.d_mem_N hS _
   · rw [hS.d_coord]
     congr 1
     rw [Units.val_mk0, hr, mul_assoc, inv_mul_cancel₀ ha, mul_one]
-
-omit [Field K] in
-theorem unit_eq_one_of_sq_eq_one [Field K] [CharP K 2] {l : Kˣ} (h : (l : K) ^ 2 = 1) :
-    l = 1 := by
-  have h2 : (2 : K) = 0 := CharP.cast_eq_zero K 2
-  have h3 : ((l : K) - 1) ^ 2 = 0 := by linear_combination h + (1 - (l : K)) * h2
-  exact Units.ext (sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp h3))
 
 theorem axis_pCoreOf_centralizer_singleton [CharP K 2]
     (hS : RootAxisStructure U A s d coord vec) (hinj : Function.Injective coord)

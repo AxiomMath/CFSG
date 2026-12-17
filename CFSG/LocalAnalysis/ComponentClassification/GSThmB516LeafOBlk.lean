@@ -183,27 +183,6 @@ theorem commutator_refl_mulVec_ne (h2 : (2 : K) ≠ 0) {u : Fin d → K} (hu : b
     · exact mul_ne_zero hue (hw e) h0
   · exact hua h0
 
-theorem bil_add_left' (w x y z : Fin d → K) :
-    bil w (x + y) z = bil w x z + bil w y z := by
-  simp only [bil, add_dotProduct]
-
-theorem bil_add_right' (w x y z : Fin d → K) : bil w x (y + z) = bil w x y + bil w x z := by
-  simp only [bil, mulVec_add, dotProduct_add]
-
-theorem bil_single_single (w : Fin d → K) (a b : Fin d) :
-    bil w (Pi.single a 1) (Pi.single b 1) = if a = b then w a else 0 := by
-  rw [bil_eq_sum]
-  by_cases hab : a = b
-  · subst hab
-    rw [Finset.sum_eq_single a (fun i _ hi => by simp [hi]) (by simp)]
-    simp
-  · rw [ite_eq_right_iff.2 (fun h => absurd h hab), Finset.sum_eq_zero]
-    intro i _
-    by_cases hia : i = a
-    · subst hia
-      simp [hab]
-    · simp [hia]
-
 theorem eq_zero_of_fixed (h2 : (2 : K) ≠ 0) {I : Finset (Fin d)} (hNF : BlockNF w I)
     {v : Fin d → K} (hvI : ∀ i, i ∉ I → v i = 0)
     (hfix : ∀ g : GL (Fin d) K, g ∈ oBlock K hw I → (g : Matrix (Fin d) (Fin d) K) *ᵥ v = v) :
@@ -267,7 +246,7 @@ theorem eq_zero_of_fixed (h2 : (2 : K) ≠ 0) {I : Finset (Fin d)} (hNF : BlockN
       · simp [hae.symm, hbe.symm]
       · simp [hba.symm, hae]
       · have hwb : w b = w a := hI₀w b hb a ha
-        simp only [bil_add_left', bil_add_right', bil_single_single, ite_true,
+        simp only [QPUCl.bil_add_left, QPUCl.bil_add_right, bil_single_single, ite_true,
           hba, hba.symm, hae, hae.symm, hbe, hbe.symm, ite_false]
         rw [hwb, show w e = -w a by linear_combination hsum]
         intro h0
@@ -279,7 +258,7 @@ theorem eq_zero_of_fixed (h2 : (2 : K) ≠ 0) {I : Finset (Fin d)} (hNF : BlockN
         simp [hia, hie]
       · simp [hae.symm]
       · simp [hae]
-      · simp only [bil_add_left', bil_add_right', bil_single_single, ite_true,
+      · simp only [QPUCl.bil_add_left, QPUCl.bil_add_right, bil_single_single, ite_true,
           hae, hae.symm, ite_false]
         intro h0
         apply hsum

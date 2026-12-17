@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cLieOutCharTwo
 public import CFSG.LocalAnalysis.GLTheoremA.S8.Lemma84Inputs
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCatTypeDet
 public import CFSG.RankThree.PartTwo.KFacts.KS14Orders
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -94,7 +95,7 @@ section Cert
 theorem lieSOut_lieModel_sp6two {X : Type} [Group X] (hX : catalogIs X S9.isSp6two) :
     Blueprint.LieModel X .PSp 3 2 1 := by
   obtain ⟨q, hv, hq, ⟨e⟩⟩ := CFSG.LocalAnalysis.GLTheoremA.CatB.lieIndex_isSp6two hX
-  obtain ⟨h1, h2⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq Nat.prime_two
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two
     (s := 1) (by norm_num) (hq.trans (by norm_num))
   have hm := CFSG.HardMathSupport.Dickson.Sec6.blueprintLieModel_B 3 q hv h1 e
   rwa [h1, h2] at hm
@@ -102,7 +103,7 @@ theorem lieSOut_lieModel_sp6two {X : Type} [Group X] (hX : catalogIs X S9.isSp6t
 theorem lieSOut_lieModel_sp48 {X : Type} [Group X] (hX : catalogIs X S8.L84.isSp48) :
     Blueprint.LieModel X .PSp 2 2 3 := by
   obtain ⟨q, hv, hq, ⟨e⟩⟩ := lieSOut_lieIndex_isSp48 hX
-  obtain ⟨h1, h2⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq Nat.prime_two
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two
     (s := 3) (by norm_num) (hq.trans (by norm_num))
   have hm := CFSG.HardMathSupport.Dickson.Sec6.blueprintLieModel_B 2 q hv h1 e
   rwa [h1, h2] at hm

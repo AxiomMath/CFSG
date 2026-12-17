@@ -517,15 +517,10 @@ private noncomputable def spHom {σ : Equiv.Perm (Fin n ⊕ Fin n)} [CharP K 2] 
     rw [mat_ofSymplecticMat, map_mul, mat_ofSymplecticMat, mat_ofSymplecticMat]
     exact spPhi_mul hσ _ _)
 
-private theorem permMatrix_apply {ι : Type} [DecidableEq ι] (σ : Equiv.Perm ι) (i j : ι) :
-    Equiv.Perm.permMatrix K σ i j = if σ i = j then (1 : K) else 0 := by
-  simp only [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply, Equiv.toPEquiv_apply,
-    Option.mem_some_iff]
-
 private theorem permMatrix_eq_sp {σ : Equiv.Perm (Fin n ⊕ Fin n)} (hσ : σ * σ = 1) :
     sp K σ (fun _ => True) = Equiv.Perm.permMatrix K σ := by
   ext β α
-  rw [sp_apply, permMatrix_apply]
+  rw [sp_apply, ggTBJSpB_permMatrix_apply_of_perm]
   by_cases h : β = σ α
   · have h' : σ β = α := by rw [h, sigma_apply_apply hσ α]
     rw [ite_eq_left ⟨h, trivial⟩, ite_eq_left h']

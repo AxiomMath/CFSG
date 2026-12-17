@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Filter.ClassicalOdd.Basic
 public import CFSG.GH74.GLS.IVK.Proofs2.GHInvAltInv
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -13,16 +15,8 @@ section Q8Perm
 
 variable {Ω : Type}
 
-private theorem q8_ne_one (g : Q8) (hg : g ≠ 1) :
-    g = QuaternionGroup.a 2 ∨ g * g = QuaternionGroup.a 2 := by
-  revert g; decide
-
 private theorem q8_sq_one (g : Q8) (hg : g * g = 1) : g = 1 ∨ g = QuaternionGroup.a 2 := by
   revert g; decide
-
-private theorem q8_z_sq : (QuaternionGroup.a 2 : Q8) * QuaternionGroup.a 2 = 1 := by decide
-
-private theorem q8_z_ne : (QuaternionGroup.a 2 : Q8) ≠ 1 := by decide
 
 private theorem orbit_injective (B : Q8 →* Equiv.Perm Ω) {ω : Ω}
     (hω : B (QuaternionGroup.a 2) ω ≠ ω) : Function.Injective fun g : Q8 => B g ω := by
@@ -114,7 +108,7 @@ theorem perm_no_two_cent_q8 {Ω : Type} [Fintype Ω] [DecidableEq Ω] (hΩ : Fin
   obtain ⟨ω, hω⟩ : ∃ ω, B (QuaternionGroup.a 2) ω ≠ ω := by
     by_contra h
     push Not at h
-    refine q8_z_ne (hBinj ?_)
+    refine q8_ne (hBinj ?_)
     rw [map_one]
     exact Equiv.ext h
   have hinj := orbit_injective B hω
@@ -129,7 +123,7 @@ theorem perm_no_two_cent_q8 {Ω : Type} [Fintype Ω] [DecidableEq Ω] (hΩ : Fin
     intro g
     rw [mul_assoc, hvB, ← mul_assoc, huB, mul_assoc]
   have huvω : (u * v) ω = ω := by
-    rw [Equiv.Perm.mul_apply, hv', comm_apply huB, hu', ← Equiv.Perm.mul_apply, ← map_mul, q8_z_sq,
+    rw [Equiv.Perm.mul_apply, hv', comm_apply huB, hu', ← Equiv.Perm.mul_apply, ← map_mul, q8_a2_sq,
       map_one]
     rfl
   have h1 : u * v = 1 := eq_one_of_fix G hfix B hinj (G.mul_mem hu hv) huv2 huvB huvω
@@ -142,18 +136,18 @@ theorem alt_fix_eight {n : ℕ} (hn : n ≤ 11) :
     ∀ g ∈ alternatingGroup (Fin n), g * g = 1 →
       (∃ O : Finset (Fin n), O.card = 8 ∧ ∀ ω ∈ O, g ω = ω) → g = 1 := by
   intro g hg hgg ⟨O, hO, hOfix⟩
-  obtain ⟨hsupp, hsign⟩ := CFSG.GH74.GLS.IVK.GHInv.involution_cycle_data hgg
+  obtain ⟨hsupp, hsign⟩ := involution_cycle_data hgg
   rw [Equiv.Perm.mem_alternatingGroup, hsign] at hg
   have heven : Even g.cycleType.card := (neg_one_pow_eq_one_iff_even (by decide)).1 hg
-  have hdisj : Disjoint g.support O := by
+  have hdisj : Disjoint g.supportFinset O := by
     rw [Finset.disjoint_right]
     intro ω hω hs
-    exact (Equiv.Perm.mem_support.1 hs) (hOfix ω hω)
-  have hcard : g.support.card + O.card ≤ n := by
+    exact (Equiv.Perm.mem_supportFinset_iff.1 hs) (hOfix ω hω)
+  have hcard : g.supportFinset.card + O.card ≤ n := by
     rw [← Finset.card_union_of_disjoint hdisj]
-    simpa using Finset.card_le_univ (g.support ∪ O)
+    simpa using Finset.card_le_univ (g.supportFinset ∪ O)
   obtain ⟨k, hk⟩ := heven
-  have hsupp0 : g.support.card = 0 := by omega
-  rwa [Finset.card_eq_zero, Equiv.Perm.support_eq_empty_iff] at hsupp0
+  have hsupp0 : g.supportFinset.card = 0 := by omega
+  rwa [Finset.card_eq_zero, Equiv.Perm.supportFinset_eq_empty_iff] at hsupp0
 
 end CFSG.GH74.Generic.S1.Exo

@@ -51,25 +51,15 @@ public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.Sporadic.HeldB.Common
 public import Certificates.Certificate14953
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate8166
+import CFSG.Mathlib.Data.Nat.PrimeFin
+import CFSG.Shared.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG CFSG.Open CFSG.Open.StatedAPI CFSG.LocalAnalysis.ComponentInitial
-
-private theorem kitTame_card_primeFactors_two_three (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) :
-    (2 ^ a * 3 ^ b).primeFactors.card ≤ 2 := by
-  rw [Nat.primeFactors_mul (by positivity) (by positivity),
-    Nat.primeFactors_prime_pow ha Nat.prime_two, Nat.primeFactors_prime_pow hb Nat.prime_three]
-  exact (Finset.card_union_le _ _).trans (by simp)
-
-private theorem kitTame_isSolvable_of_card_two_three {G : Type*} [Group G] [Finite G] {a b : ℕ}
-    (ha : a ≠ 0) (hb : b ≠ 0) (h : Nat.card G = 2 ^ a * 3 ^ b) : Group.IsSolvable G :=
-  CFSG.LocalAnalysis.ComponentInitial.isSolvable_of_card_primeFactors_le_two
-    (h ▸ kitTame_card_primeFactors_two_three a b ha hb)
 
 private theorem kitTame_group_statedSp (s : ℕ) (K : Type) [Field K] [Finite K] :
     CFSG.IsQuasisimple ↥(commutator (StatedSp s K)) ∨ Group.IsSolvable (StatedSp s K) := by
@@ -99,7 +89,7 @@ private theorem kitTame_group_statedSp (s : ℕ) (K : Type) [Field K] [Finite K]
       rcases (show Nat.card K = 2 ∨ Nat.card K = 3 by omega) with hK | hK
       · rcases (show s = 1 ∨ s = 2 by have := h2 hK; omega) with rfl | rfl
         · right
-          refine kitTame_isSolvable_of_card_two_three (a := 1) (b := 1) (by norm_num) (by norm_num) ?_
+          refine HardMathSupport.Solomon.Coordinator.LieComp.isSolvable_of_card_two_three (a := 1) (b := 1) (by norm_num) (by norm_num) ?_
           rw [hcard, hK]
           norm_num [Finset.Icc_self]
         · left
@@ -116,7 +106,7 @@ private theorem kitTame_group_statedSp (s : ℕ) (K : Type) [Field K] [Finite K]
       · have hs1 : s = 1 := by have := h3 hK; omega
         subst hs1
         right
-        refine kitTame_isSolvable_of_card_two_three (a := 3) (b := 1) (by norm_num) (by norm_num) ?_
+        refine HardMathSupport.Solomon.Coordinator.LieComp.isSolvable_of_card_two_three (a := 3) (b := 1) (by norm_num) (by norm_num) ?_
         rw [hcard, hK]
         norm_num [Finset.Icc_self]
 

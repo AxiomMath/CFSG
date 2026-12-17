@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClOGenCases
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClOOddInner
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -48,7 +50,7 @@ theorem ClO.commute_of_congr_P (e : S ≃* T) {i : MulAut S} (P : MulAut T → P
       simpa [MulAut.congr_apply] using this
     have hso' : Odd (orderOf (e.symm s)) := by rwa [MulEquiv.orderOf_eq]
     refine ⟨_, hRc _ hs' hso' r hr, ?_⟩
-    rw [hφapp, map_mul, map_mul, map_inv, congr_conj, MulEquiv.apply_symm_apply, hφapp]
+    rw [hφapp, map_mul, map_mul, map_inv, congr_conj', MulEquiv.apply_symm_apply, hφapp]
   have hR'P : ∀ r ∈ R', P r := by
     rintro _ ⟨r, hr, rfl⟩
     exact hP r hr

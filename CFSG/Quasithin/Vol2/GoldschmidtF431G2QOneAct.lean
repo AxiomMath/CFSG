@@ -40,25 +40,6 @@ theorem comm_xr_Q1 (t α μ ν β γ : K) :
   · linear_combination (5 * α * t ^ 3 + β) * h2
   · linear_combination (4 * α ^ 2 * t ^ 3 + α * β + 6 * α * μ * t ^ 2 + γ + μ * ν) * h2
 
-theorem exists_ne_zero_one [Finite K] (hK : 4 ≤ Nat.card K) : ∃ ω : K, ω ≠ 0 ∧ ω ≠ 1 := by
-  classical
-  by_contra h
-  have h' : ∀ ω : K, ω ≠ 0 → ω = 1 := fun ω h0 => by
-    by_contra h1
-    exact h ⟨ω, h0, h1⟩
-  have hle : Nat.card K ≤ Nat.card Bool := by
-    refine Nat.card_le_card_of_injective (fun x : K => decide (x = 0)) ?_
-    intro x y hxy
-    by_cases hx : x = 0
-    · by_cases hy : y = 0
-      · rw [hx, hy]
-      · simp [hx, hy] at hxy
-    · by_cases hy : y = 0
-      · simp [hx, hy] at hxy
-      · rw [h' x hx, h' y hy]
-  simp at hle
-  omega
-
 theorem mem_V_of_comm_mem_Xc (hω : ∃ ω : K, ω ≠ 0 ∧ ω ≠ 1) {x : C K} (hx : x ∈ Q1 K)
     (h : ∀ s ∈ U K, ⁅s, x⁆ ∈ Xc K) : x ∈ V K := by
   obtain ⟨α, μ, ν, β, γ, rfl⟩ := mem_Q1_iff.1 hx

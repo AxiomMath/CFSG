@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.JonesParshallBasic
 public import CFSG.Quasithin.Background.A1cModuleDefs
+import CFSG.Mathlib.RepresentationTheory.Basic
 
 public section
 
@@ -21,19 +22,19 @@ variable {Γ : Type*} [Group Γ] {M Q : Type*} [AddCommGroup M] [Module (ZMod 2)
     (s : Q →ₗ[ZMod 2] M) (γ : Γ) : Q →ₗ[ZMod 2] M :=
   (ρ γ).comp (s.comp (ρQ γ⁻¹)) - s
 
-private theorem extTwist_apply (ρ : Representation (ZMod 2) Γ M) (ρQ : Representation (ZMod 2) Γ Q)
+public theorem extTwist_apply (ρ : Representation (ZMod 2) Γ M) (ρQ : Representation (ZMod 2) Γ Q)
     (s : Q →ₗ[ZMod 2] M) (γ : Γ) (x : Q) :
     extTwist ρ ρQ s γ x = ρ γ (s (ρQ γ⁻¹ x)) - s x := rfl
 
 variable (ρ : Representation (ZMod 2) Γ M) (ρQ : Representation (ZMod 2) Γ Q)
   (q : M →ₗ[ZMod 2] Q) (s : Q →ₗ[ZMod 2] M)
 
-private theorem q_extTwist (hqρ : ∀ γ m, q (ρ γ m) = ρQ γ (q m)) (hs : ∀ x, q (s x) = x) (γ : Γ) (x : Q) :
+public theorem q_extTwist (hqρ : ∀ γ m, q (ρ γ m) = ρQ γ (q m)) (hs : ∀ x, q (s x) = x) (γ : Γ) (x : Q) :
     q (extTwist ρ ρQ s γ x) = 0 := by
   rw [extTwist_apply, map_sub, hqρ, hs, hs, ← mul_apply_eq_comp, ← map_mul, mul_inv_cancel,
     map_one, one_apply_eq_self, sub_self]
 
-private theorem extTwist_mul (hqρ : ∀ γ m, q (ρ γ m) = ρQ γ (q m)) (hs : ∀ x, q (s x) = x)
+public theorem extTwist_mul (hqρ : ∀ γ m, q (ρ γ m) = ρQ γ (q m)) (hs : ∀ x, q (s x) = x)
     (hZ : ∀ γ, ∀ m, q m = 0 → ρ γ m = m) (γ δ : Γ) (x : Q) :
     extTwist ρ ρQ s (γ * δ) x = extTwist ρ ρQ s γ x + extTwist ρ ρQ s δ (ρQ γ⁻¹ x) := by
   have h1 := q_extTwist ρ ρQ q s hqρ hs δ (ρQ γ⁻¹ x)
@@ -53,7 +54,7 @@ private theorem extTwist_mul (hqρ : ∀ γ m, q (ρ γ m) = ρQ γ (q m)) (hs :
 @[expose] def extCocycle (ψ : M →ₗ[ZMod 2] ZMod 2) (γ : Γ) : Module.Dual (ZMod 2) Q :=
   ψ.comp (extTwist ρ ρQ s γ)
 
-private theorem extCocycle_mem (hqρ : ∀ γ m, q (ρ γ m) = ρQ γ (q m)) (hs : ∀ x, q (s x) = x)
+public theorem extCocycle_mem (hqρ : ∀ γ m, q (ρ γ m) = ρQ γ (q m)) (hs : ∀ x, q (s x) = x)
     (hZ : ∀ γ, ∀ m, q m = 0 → ρ γ m = m) (ψ : M →ₗ[ZMod 2] ZMod 2) :
     extCocycle ρ ρQ s ψ ∈ Z1 (Representation.dual ρQ) := by
   intro γ δ
@@ -72,11 +73,7 @@ private theorem extCocycle_smul (c : ZMod 2) (ψ : M →ₗ[ZMod 2] ZMod 2) (γ 
   ext x
   simp [extCocycle]
 
-private theorem rep_inv_apply (ρQ : Representation (ZMod 2) Γ Q) (γ : Γ) (y : Q) :
-    ρQ γ⁻¹ (ρQ γ y) = y := by
-  rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
-
-private theorem extCocycle_mem_B1 (hqρ : ∀ γ m, q (ρ γ m) = ρQ γ (q m)) (hs : ∀ x, q (s x) = x)
+public theorem extCocycle_mem_B1 (hqρ : ∀ γ m, q (ρ γ m) = ρQ γ (q m)) (hs : ∀ x, q (s x) = x)
     (hZ : ∀ γ, ∀ m, q m = 0 → ρ γ m = m)
     (hperf : ∀ ψ : M →ₗ[ZMod 2] ZMod 2, (∀ γ m, ψ (ρ γ m) = ψ m) → ψ = 0)
     (ψ : M →ₗ[ZMod 2] ZMod 2)

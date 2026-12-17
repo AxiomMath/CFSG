@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.A4Coprime
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.B2FactorizationBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -47,20 +49,6 @@ theorem conj_mul_inv_mem_of_relIndex_two {V B : Subgroup G} (_hBV : B ≤ V)
       · intro h
         exact absurd (by simpa [Subgroup.mem_subgroupOf] using h : v ∈ B) hvB
     exact Subgroup.mem_subgroupOf.mp hm
-
-omit [Finite G] in
-theorem mem_centralizer_sup_of {B B' : Subgroup G} {y : G}
-    (hB : y ∈ Subgroup.centralizer (B : Set G)) (hB' : y ∈ Subgroup.centralizer (B' : Set G)) :
-    y ∈ Subgroup.centralizer ((B ⊔ B' : Subgroup G) : Set G) := by
-  have hle : B ⊔ B' ≤ Subgroup.centralizer ({y} : Set G) := by
-    refine sup_le (fun b hb => ?_) (fun b hb => ?_)
-    · rw [Subgroup.mem_centralizer_singleton_iff]
-      exact Subgroup.mem_centralizer_iff.mp hB b hb
-    · rw [Subgroup.mem_centralizer_singleton_iff]
-      exact Subgroup.mem_centralizer_iff.mp hB' b hb
-  rw [Subgroup.mem_centralizer_iff]
-  intro b hb
-  exact Subgroup.mem_centralizer_singleton_iff.mp (hle hb)
 
 @[expose] def stabSeries (N B : Subgroup G) : Subgroup G where
   carrier := {x | x ∈ Subgroup.normalizer (N : Set G) ∧ x ∈ Subgroup.centralizer (B : Set G) ∧
@@ -116,16 +104,11 @@ theorem comm_mem_of_closure {N B : Subgroup G} {S : Set G} (hNS : N = Subgroup.c
     exact B.inv_mem ihn
 
 omit [Finite G] in
-theorem mem_normalizer_bot (x : G) : x ∈ Subgroup.normalizer ((⊥ : Subgroup G) : Set G) := by
-  rw [Subgroup.normalizer_eq_top]
-  exact Subgroup.mem_top x
-
-omit [Finite G] in
 theorem comm_eq_one_of_odd {B D : Subgroup G} (hBD : B ≤ D) (hD : IsPGroup 2 D) {y : G}
     (hy : Odd (orderOf y)) (h5 : ∀ d ∈ D, y * d * y⁻¹ * d⁻¹ ∈ B)
     (h6 : ∀ b ∈ B, y * b * y⁻¹ * b⁻¹ = 1) : ∀ d ∈ D, y * d * y⁻¹ * d⁻¹ = 1 := by
-  have h := A4.commutator_mem_of_series (N := ⊥) (B := B) (D := D) hy (mem_normalizer_bot y)
-    (fun d _ => mem_normalizer_bot d) hBD
+  have h := A4.commutator_mem_of_series (N := ⊥) (B := B) (D := D) hy (F112R.St84.mem_normalizer_bot_U4qExt y)
+    (fun d _ => F112R.St84.mem_normalizer_bot_U4qExt d) hBD
     (fun d hd => by
       obtain ⟨j, hj⟩ := hD ⟨d, hd⟩
       exact ⟨j, Subgroup.mem_bot.mpr (by simpa using congrArg Subtype.val hj)⟩)
@@ -159,8 +142,8 @@ theorem isPGroup_sup_of_quadratic {V V' : Subgroup G} (hV : IsElemAbelian 2 V)
     congrArg Subtype.val (hV'.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hsqV : ∀ v ∈ V, v * v = 1 := fun v hv => by rw [← sq]; exact hV.2 v hv
   have hsqV' : ∀ v ∈ V', v * v = 1 := fun v hv => by rw [← sq]; exact hV'.2 v hv
-  have hpV : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hV
-  have hpV' : IsPGroup 2 V' := B2F.isPGroup_of_isElemAbelian hV'
+  have hpV : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
+  have hpV' : IsPGroup 2 V' := G92.isPGroup_two_of_elem hV'
   have hUA₁ : U ≤ A₁ := inf_le_inf_left _ (Subgroup.centralizer_le_normalizer _)
   have hU₁A : U₁ ≤ A := inf_le_inf_left _ (Subgroup.centralizer_le_normalizer _)
   have hBN : B ≤ N := sup_le (hUA₁.trans le_sup_right) (hU₁A.trans le_sup_left)
@@ -184,8 +167,8 @@ theorem isPGroup_sup_of_quadratic {V V' : Subgroup G} (hV : IsElemAbelian 2 V)
     IsPGroup.to_sup_of_normal_right' (hpV'.to_le inf_le_left) (hpV.to_le inf_le_left) hAA₁
   have hNB : ∀ n ∈ N, n ∈ Subgroup.centralizer (B : Set G) := by
     have hle : N ≤ Subgroup.centralizer (B : Set G) := by
-      refine sup_le (fun a ha => QuadPair.mem_centralizer_sup_of ?_ ?_)
-        (fun a ha => QuadPair.mem_centralizer_sup_of ?_ ?_)
+      refine sup_le (fun a ha => mem_centralizer_sup ?_ ?_)
+        (fun a ha => mem_centralizer_sup ?_ ?_)
       · rw [Subgroup.mem_centralizer_iff]
         intro u hu
         exact (Subgroup.mem_centralizer_iff.mp hu.2 a ha.1).symm
@@ -215,7 +198,7 @@ theorem isPGroup_sup_of_quadratic {V V' : Subgroup G} (hV : IsElemAbelian 2 V)
   have hsupN : N = Subgroup.closure ((A : Set G) ∪ (A₁ : Set G)) := Subgroup.sup_eq_closure A A₁
   have hVS : V ≤ QuadPair.stabSeries N B := by
     intro v hv
-    refine hgen v (hsqV v hv) (QuadPair.mem_centralizer_sup_of ?_ ?_)
+    refine hgen v (hsqV v hv) (mem_centralizer_sup ?_ ?_)
       (QuadPair.comm_mem_of_closure hsupN hNB ?_)
     · rw [Subgroup.mem_centralizer_iff]
       intro u hu
@@ -237,7 +220,7 @@ theorem isPGroup_sup_of_quadratic {V V' : Subgroup G} (hV : IsElemAbelian 2 V)
         exact B.one_mem
   have hV'S : V' ≤ QuadPair.stabSeries N B := by
     intro v hv
-    refine hgen v (hsqV' v hv) (QuadPair.mem_centralizer_sup_of ?_ ?_)
+    refine hgen v (hsqV' v hv) (mem_centralizer_sup ?_ ?_)
       (QuadPair.comm_mem_of_closure hsupN hNB ?_)
     · rw [Subgroup.mem_centralizer_iff]
       intro u hu

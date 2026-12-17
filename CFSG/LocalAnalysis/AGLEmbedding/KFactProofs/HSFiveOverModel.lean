@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.HSFiveLocal
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.OverGood
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.HSFiveOver
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -181,7 +182,7 @@ theorem kFactHSFiveOver_of_model
     rw [card_hs100R]
     exact factorization_eq_of_pow_dvd Nat.prime_five (k := 3) (by norm_num) (by norm_num)
       (by norm_num)
-  rcases eq_or_eq_of_index_two hPB hBR hcard2 with hB | hB
+  rcases eq_or_eq_of_between hPB hBR hcard2 with hB | hB
   ·
     obtain ⟨X₂, hNX₂, hX₂B, hX₂N, hX₂top, hgood⟩ := exists_model_conj ι hinj hB hR₀P
       (by rw [hR₀, hfP]) R hNX hX₀top hX₀N
@@ -231,13 +232,5 @@ theorem wordVal_hsOAB_mem (w : List ℤ) : CFSG.AGLEmbedding.FusD2.wordVal hsOAB
     rcases hg with rfl | rfl
     · exact Subgroup.subset_closure (by simp)
     · exact Subgroup.subset_closure (by simp)) w
-
-theorem hsOR0_le_hs100P : hsOR0 ≤ hs100P := by
-  rw [hsOR0, Subgroup.closure_le]
-  intro g hg
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hg
-  rcases hg with rfl | rfl
-  · exact wordVal_hsOAB_mem _
-  · exact wordVal_hsOAB_mem _
 
 end CFSG.AGLEmbeddingD2

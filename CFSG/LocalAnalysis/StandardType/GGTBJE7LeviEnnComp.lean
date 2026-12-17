@@ -18,24 +18,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
     CharP (AlgebraicClosure K) 2 :=
   (Algebra.charP_iff (K := K) (L := AlgebraicClosure K) 2).symm.mpr inferInstance
 
-private theorem rationalRoots_eq_of_rho_pm
-    {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p₀ : ℕ}
-    (S : LangSetup τ L p₀) {a : Fin τ.rank → Lˣ}
-    (hρ : ∀ γ, IsRoot τ γ → S.ρ γ = γ ∨ S.ρ γ = -γ) (i : KernelComponent (rootCharHom a)) :
-    rationalRoots S.ρ (rootCharHom a) i = componentRoots (rootCharHom a) i := by
-  have hΨ := isRootComponent_componentRoots i
-  refine Set.Subset.antisymm ?_ fun γ hγ => ⟨0, γ, hγ, rfl⟩
-  rintro _ ⟨k, δ, hδ, rfl⟩
-  induction k with
-  | zero => exact hδ
-  | succ k ih =>
-    rw [Function.iterate_succ_apply']
-    rcases hρ _ (hΨ.isRoot _ ih) with h | h
-    · rw [h]
-      exact ih
-    · rw [h]
-      exact hΨ.neg_mem _ ih
-
 private theorem e7RootChar_frameDiag_eq_one {L : Type} [Field L] {p : ℕ} [NeZero p]
     {ζ : Lˣ} (hζ : ζ ^ p = 1) (s : Fin Tag.E7.rank → ZMod p) {γ : Fin Tag.E7.rank → ℤ}
     (hγ : ∑ j, (γ j : ZMod p) * ExcFrames.frameCoord Tag.E7 p s j = 0) :
@@ -176,15 +158,6 @@ private def e7RealizedWeyl {G : Type} [Group G] (p : ℕ) [NeZero p]
       _ = g⁻¹ * (g * ι₀ (Multiplicative.ofAdd (TableBExc.torusAct .E7 p a⁻¹ s)) * g⁻¹) * g := by
             rw [← hg' (TableBExc.torusAct .E7 p a⁻¹ s)]
       _ = ι₀ (Multiplicative.ofAdd (TableBExc.torusAct .E7 p a⁻¹ s)) := by group
-
-private theorem e7Monomial_conj_frameDiag_gen
-    {L : Type} [Field L] {p : ℕ} [NeZero p]
-    {ζ : Lˣ} (hζ : ζ ^ p = 1) {m : ModGL .E7 L} (hm : m ∈ monomialSubgroup .E7 L)
-    {w : WeylGroup .E7} (hmw : MapsRootLines m w) (s : Fin Tag.E7.rank → ZMod p) :
-    m * ExcFrames.frameDiag ζ hζ s * m⁻¹ =
-      ExcFrames.frameDiag ζ hζ (TableBExc.torusAct .E7 p w s) := by
-  rw [ExcFrames.frameDiag, TableBExc.E6Three.monomial_conj_rootDiagUnit_weylTuple hm hmw,
-    TableBExc.E6Three.weylTuple_zetaVec, ExcFrames.adAct_frameCoord, ExcFrames.frameDiag]
 
 private theorem e7RootSL2_mem_rationalComponent_of_path
     {L : Type} [Field L] [IsAlgClosed L] [CharP L 2] {p₀ : ℕ} (S : LangSetup .E7 L p₀)

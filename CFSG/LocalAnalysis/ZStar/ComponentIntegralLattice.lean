@@ -522,7 +522,7 @@ private theorem componentIntegralMatrix_intertwines
     _ = D.equiv (MonoidAlgebra.single g 1) i * componentBasisChange D i := by
       congr 1
       rw [componentRepresentation_apply]
-      exact LinearMap.toMatrix'_toLin' _
+      exact Matrix.toMatrix'_mulVecLin _
 
 theorem componentIntegralMatrix_conjugates
     (D : Decomposition G₀) (i : Fin D.blockCount) (g : G₀) :

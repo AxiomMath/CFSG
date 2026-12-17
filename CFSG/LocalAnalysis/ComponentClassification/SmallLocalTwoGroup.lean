@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SmallLocalTightEmbedding
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -10,14 +11,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_of_conj_mem [Finite G] {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq]
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  exact eq_of_le_of_card_ge hle (card_map_of_injective (MulAut.conj g).injective).ge
 
 theorem two_group_centralizer_enlargement {S : Type*} [Group S] [Finite S] (hS : IsPGroup 2 S)
     {P Q R : Subgroup S} [hPn : P.Normal] (hPQ : ¬ P ≤ Q) (hRn : (R.subgroupOf Q).Normal)
@@ -38,7 +31,7 @@ theorem two_group_centralizer_enlargement {S : Type*} [Group S] [Finite S] (hS :
     exact le_sup_left.trans h
   have : Group.IsNilpotent U := (hS.to_subgroup U).isNilpotent
   obtain ⟨n₀, hn₀N, hn₀Q⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent Q' hQ'top)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent Q' hQ'top)
   have hex : ∃ j : ℕ, n₀ ^ (2 ^ j) ∈ Q' := by
     obtain ⟨k, hk⟩ := (hS.to_subgroup U) n₀
     exact ⟨k, hk ▸ one_mem _⟩
@@ -72,7 +65,7 @@ theorem two_group_centralizer_enlargement {S : Type*} [Group S] [Finite S] (hS :
       group
     rw [e]
     exact hnQ1 _ (mul_mem (mul_mem (inv_mem hqQ) hx) hqQ)
-  have hwN : w ∈ normalizer (Q : Set S) := mem_normalizer_of_conj_mem hwconj
+  have hwN : w ∈ normalizer (Q : Set S) := mem_normalizer_of_forall hwconj
   have hwQ : w ∉ Q := by
     intro hwQ
     apply hnQ'
@@ -94,7 +87,7 @@ theorem two_group_centralizer_enlargement {S : Type*} [Group S] [Finite S] (hS :
     exact mem_inf.mpr ⟨by simpa using hPn.conj_mem x hxP w⁻¹, h1⟩
   have hRwT : conjugate R w ≤ T := by
     intro x hx
-    have h2 := hwT' _ (hRT (mem_conjugate_iff.mp hx))
+    have h2 := hwT' _ (hRT (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hx))
     have e : w⁻¹ * (w * x * w⁻¹) * w = x := by group
     rwa [e] at h2
   have hRcard : Nat.card T = 2 * Nat.card R := by
@@ -124,15 +117,15 @@ theorem two_group_centralizer_enlargement {S : Type*} [Group S] [Finite S] (hS :
   have hQK : ∀ q ∈ Q, ∀ x ∈ K, q * x * q⁻¹ ∈ K := by
     intro q hq x hx
     obtain ⟨hxR, hxRw⟩ := mem_inf.mp hx
-    refine mem_inf.mpr ⟨hRconj q hq x hxR, mem_conjugate_iff.mpr ?_⟩
+    refine mem_inf.mpr ⟨hRconj q hq x hxR, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mpr ?_⟩
     have e : w * (q * x * q⁻¹) * w⁻¹ =
         (w * q * w⁻¹) * (w * x * w⁻¹) * (w * q * w⁻¹)⁻¹ := by group
     rw [e]
-    exact hRconj _ (hwconj q hq) _ (mem_conjugate_iff.mp hxRw)
+    exact hRconj _ (hwconj q hq) _ (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hxRw)
   have hwK : ∀ x ∈ K, w * x * w⁻¹ ∈ K := by
     intro x hx
     obtain ⟨hxR, hxRw⟩ := mem_inf.mp hx
-    refine mem_inf.mpr ⟨mem_conjugate_iff.mp hxRw, mem_conjugate_iff.mpr ?_⟩
+    refine mem_inf.mpr ⟨GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hxRw, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mpr ?_⟩
     have e : w * (w * x * w⁻¹) * w⁻¹ = w ^ 2 * x * (w ^ 2)⁻¹ := by
       rw [pow_two]
       group
@@ -141,8 +134,8 @@ theorem two_group_centralizer_enlargement {S : Type*} [Group S] [Finite S] (hS :
   set H := Q ⊔ zpowers w with hH
   have hKH : K ≤ H := (inf_le_left.trans hRQ).trans le_sup_left
   have hHN : H ≤ normalizer (K : Set S) :=
-    sup_le (fun q hq => mem_normalizer_of_conj_mem (hQK q hq))
-      (zpowers_le.mpr (mem_normalizer_of_conj_mem hwK))
+    sup_le (fun q hq => mem_normalizer_of_forall (hQK q hq))
+      (zpowers_le.mpr (mem_normalizer_of_forall hwK))
   have hK'n : (K.subgroupOf H).Normal := (normal_subgroupOf_iff_le_normalizer hKH).mpr hHN
   have : Group.IsNilpotent H := (hS.to_subgroup H).isNilpotent
   have hK'ne : K.subgroupOf H ≠ ⊥ := by
@@ -172,6 +165,6 @@ theorem two_group_centralizer_enlargement {S : Type*} [Group S] [Finite S] (hS :
   · rw [orderOf_coe, orderOf_coe, hx]
   · refine lt_of_le_of_ne (le_sup_left.trans hHC) fun h => hwQ ?_
     rw [h]
-    exact hHC (mem_sup_right (mem_zpowers w))
+    exact hHC (Subgroup.mem_sup_right (mem_zpowers w))
 
 end CFSG.ComponentClassification.SmallLocal

@@ -8,7 +8,6 @@ public noncomputable section
 attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
   instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-attribute [-instance] CFSG.BenderSuzuki.PFAppendixIII.instFactNatPrimeTwo
 
 namespace CFSG.Monster.B.TwoA.Amalgam
 
@@ -130,7 +129,7 @@ theorem map_bE_symm
     (U.map (Par3.bE : Additive E3 →ₗ[ZMod 2] (Fin 3 → ZMod 2))).map
       (Par3.bE.symm : (Fin 3 → ZMod 2) →ₗ[ZMod 2] Additive E3) = U := by
   ext v
-  simp only [Submodule.mem_map, LinearEquiv.coe_coe]
+  simp only [Submodule.mem_map, LinearEquiv.coe_toLinearMap]
   constructor
   · rintro ⟨_, ⟨u, hu, rfl⟩, rfl⟩
     rwa [LinearEquiv.symm_apply_apply]
@@ -142,7 +141,7 @@ theorem map_bE_symm'
     (U.map (Par3.bE.symm : (Fin 3 → ZMod 2) →ₗ[ZMod 2] Additive E3)).map
       (Par3.bE : Additive E3 →ₗ[ZMod 2] (Fin 3 → ZMod 2)) = U := by
   ext v
-  simp only [Submodule.mem_map, LinearEquiv.coe_coe]
+  simp only [Submodule.mem_map, LinearEquiv.coe_toLinearMap]
   constructor
   · rintro ⟨_, ⟨u, hu, rfl⟩, rfl⟩
     rwa [LinearEquiv.apply_symm_apply]

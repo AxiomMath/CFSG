@@ -1010,3 +1010,30 @@ theorem S4_eq_tKernel (hK : Nat.card K = 2 ^ (2 * a + 1)) : S4 K a = tKernel K a
 end Level
 
 end CFSG.LocalAnalysis.EvenBN.TwoF4
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.TwoF4
+open Subgroup
+open scoped commutatorElement
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Ree
+open CFSG.LieType.Ree.ReeTag
+open CFSG.LieType.Ree.LargeReeInvolution
+variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
+
+public theorem fourCoordG_mem_rootV (hK : Nat.card K = 2 ^ (2 * a + 1)) {i : Idx} (hi : i.isSz = true)
+    (b c : K) : fourCoordG a i.fourIdx b c ∈ rootV K a i := by
+  have hci : i.center.isCenter = true := by
+    cases i <;> simp_all [Idx.isSz, Idx.center, Idx.isCenter]
+  have hf : i.center.fourIdx = i.fourIdx := by
+    cases i <;> simp_all [Idx.isSz, Idx.center, Idx.fourIdx]
+  rw [fourCoordG_eq_mul hK]
+  refine mul_mem ?_ ((rootV_center_le hK i).1 ?_)
+  · rw [← (rootElt_eq_coord i b).1 hi]
+    exact rootElt_mem_rootV _ _
+  · rw [← hf, ← (rootElt_eq_coord i.center c).2.1 hci]
+    exact rootElt_mem_rootV _ _
+
+end CFSG.LocalAnalysis.EvenBN.TwoF4

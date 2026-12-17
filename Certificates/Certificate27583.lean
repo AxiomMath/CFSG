@@ -5,6 +5,7 @@ public import Certificates.Kernel.EvenBN.K27583
 public import CFSG.Certificates.Kernel.EvenBN.BaseTwSound
 public import Certificates.Kernel.SporSch.Tits.Inv2266
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -47,23 +48,6 @@ theorem rep_of {Y : Nat} (cY : C Y)
   obtain ⟨-, -, -, r⟩ := canonK_facts cY
   exact rep_of_siftA bindsH permH TitsH.hl 5 0 rfl _ (fun i hi => by rw [unpack_getT hi]; exact r i hi) h
 
-theorem tw_eq {X P V W : Array Nat} {σ p ν ν' : Equiv.Perm (Fin 1755)} (hX : Rep 1755 X σ)
-    (hP : Rep 1755 P p) (hV : Rep 1755 V ν) (hW : Rep 1755 W ν')
-    (hrel : compA 1755 W P = compA 1755 P V) :
-    commA (compA 1755 X P) V = eqA 1755 (compA 1755 X W) (compA 1755 V X) := by
-  have hPV := rep_compA hP hV
-  rw [← hrel] at hPV
-  have e : ν' * p = p * ν := Rep.unique (rep_compA hW hP) hPV
-  unfold commA
-  rw [Bool.eq_iff_iff, eqA_iff (rep_compA (rep_compA hX hP) hV) (rep_compA hV (rep_compA hX hP)),
-    eqA_iff (rep_compA hX hW) (rep_compA hV hX)]
-  constructor
-  · intro h
-    have h' : σ * ν' * p = ν * σ * p := by rw [mul_assoc, e, ← mul_assoc, h, mul_assoc]
-    exact mul_right_cancel h'
-  · intro h
-    rw [mul_assoc, ← e, ← mul_assoc, h, mul_assoc]
-
 theorem pc_eq : Agrees TitsH.LR TitsH.TR
     (fun t0 t1 t2 t3 t4 => !CertificateChecks.KernelEvenBN.PC t0 t1 t2 t3 t4)
     (fun a => !pF a) := fun t0 t1 t2 t3 t4 htr => by
@@ -72,17 +56,17 @@ theorem pc_eq : Agrees TitsH.LR TitsH.TR
     obtain ⟨⟨a0, h0, rfl⟩, ⟨a1, h1, rfl⟩, ⟨a2, h2, rfl⟩, ⟨a3, h3, rfl⟩, ⟨a4, h4, rfl⟩⟩ := htr
     exact ⟨_, (tr5_rep bindsH permH TitsH.hl h0 h1 h2 h3 h4).1⟩
   obtain ⟨σ, hσ⟩ := rX
-  obtain ⟨hp1, -⟩ := rep_permOfArr (invEqK_sound (r := PiI) piPI).2
+  obtain ⟨hp1, -⟩ := rep_permOfArr (invEqK_sound (r := PiI) CertificateChecks.KernelEvenBN.piP).2
   have kv := fun i (hi : i ∈ fIdx) => List.all_eq_true.1 vpK i hi
   have hlt : ∀ i ∈ fIdx, i < 13 := by decide
   have e1 : (fIdx.all fun i => baseComm TitsH.BP 5 (gptR t0 t1 t2 t3 t4) (pgR (V i))) =
       commF (unpack 1755 11 (prod5K 1755 11 (mask 11) t0 t1 t2 t3 t4)) := by
     unfold commF
-    refine all_congr_mem fun i hi => ?_
+    refine CFSG.all_eq_of fun i hi => ?_
     have k := kv i hi
     simp only [Bool.and_eq_true] at k
     rw [vA_eq (hlt i hi), baseCommG_eq bindsH TitsH.head TitsH.hl (NS := 220) (CH := 8) (by norm_num)
-      TitsH.hs ndH htr (cV (hlt i hi)) (sH (cV (hlt i hi)) k.1.1.1)]
+      TitsH.hs TitsCentral.ndHc htr (cV (hlt i hi)) (sH (cV (hlt i hi)) k.1.1.1)]
   have e2 : (FL.any fun f => eqPts 1755 11 (mask 11) f t0 t1 t2 t3 t4) =
       (FL.map (unpack 1755 11)).any (eqA 1755 (unpack 1755 11 (prod5K 1755 11 (mask 11) t0 t1 t2 t3 t4))) :=
     (any_mapU fArrs_eq.2 fun f cf => (eqPts_sound k0 k1 k2 k3 k4 cf).symm).symm
@@ -90,7 +74,7 @@ theorem pc_eq : Agrees TitsH.LR TitsH.TR
       commF (compA 1755 (unpack 1755 11 (prod5K 1755 11 (mask 11) t0 t1 t2 t3 t4))
         CFSG.Quasithin.titsPiArr) := by
     unfold commF
-    refine all_congr_mem fun i hi => ?_
+    refine CFSG.all_eq_of fun i hi => ?_
     have k := kv i hi
     simp only [Bool.and_eq_true] at k
     obtain ⟨⟨⟨s1, s2⟩, c2⟩, b⟩ := k
@@ -100,7 +84,7 @@ theorem pc_eq : Agrees TitsH.LR TitsH.TR
     have hrel : compA 1755 (unpack 1755 11 (VP i)) (unpack 1755 11 Pi) =
         compA 1755 (unpack 1755 11 Pi) (unpack 1755 11 (V i)) := by
       rw [cmpU c2 cPi, cmpU cPi cv, Nat.eq_of_beq_eq_true b]
-    rw [baseTwG_eq bindsH TitsH.head TitsH.hl (NS := 220) (CH := 8) (by norm_num) TitsH.hs ndH htr
+    rw [baseTwG_eq bindsH TitsH.head TitsH.hl (NS := 220) (CH := 8) (by norm_num) TitsH.hs TitsCentral.ndHc htr
       c2 (sH c2 s2) cv (sH cv s1), vA_eq (hlt i hi), pi_eq, tw_eq hσ hp1 hν hν' hrel]
   unfold pF CertificateChecks.KernelEvenBN.PC
   dsimp only
@@ -118,8 +102,5 @@ end CertificateChecks.Batch27583
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate27583 : Certificates.TitsAschbacherE32.centFCheck () = true := by
-  exact CertificateChecks.Batch27583.tits_e32_cent_check_0
 
 end Certificates

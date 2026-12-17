@@ -45,7 +45,7 @@ theorem graph_lie_case (hGA : GriessAllModelsStatement) (hZ : OddCenterRest) (hT
   classical
   obtain ⟨hJ's, hJ'iso⟩ := hatOf_map_conj_symThree hJP htP hJs hJiso
   have : Group.IsPerfect ↥Y := ⟨hY.1⟩
-  have hodd : Odd (Nat.card (center ↥Y)) := ParabCensus.odd_card_center_of_pCoreOf_eq_bot hO
+  have hodd : Odd (Nat.card (center ↥Y)) := UniquenessCase.PartOne.Section8.odd_card_center_of_pCoreOf_two_eq_bot hO
   have hq4 : LieField d.1 < 4 := by
     by_contra hge
     obtain ⟨P'', hP'', -, hSyl, hsolv⟩ := hT1 A Y P (hatOf P J) hP hJiso hJs

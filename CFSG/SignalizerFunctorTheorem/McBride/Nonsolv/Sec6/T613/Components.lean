@@ -34,7 +34,7 @@ theorem simple_thetaOf
     (h : Counterexample p A θ) (hS : sSet p A θ 1 = ∅) :
     IsSimpleGroup (thetaOf θ A) ∧ ¬ IsMulCommutative (thetaOf θ A) := by
   obtain ⟨a, ha, ha1⟩ := h.exists_ne_one
-  obtain ⟨L, hL⟩ := lcal_nonempty h ha ha1
+  obtain ⟨L, hL⟩ := L68.lcal_apply_nonempty h ha ha1
   obtain ⟨e⟩ := nonempty_mulEquiv_thetaOf h hS ha ha1 hL
   obtain ⟨-, -, hs, hnc⟩ := mem_lcal_iff.mp hL
   exact ⟨e.isSimpleGroup, fun hc => hnc ((isMulCommutative_congr e).mp hc)⟩
@@ -75,7 +75,7 @@ theorem wreath
     (hF : F ∈ signalizerFunctorEk p 1 A) : ∃ K : Subgroup G,
       IsWreath (thetaOf θ F ⊔ A) K A F F ∧ Nonempty (↥K ≃* ↥(thetaOf θ A)) := by
   obtain ⟨a, ha, ha1, rfl⟩ := exists_zpowers_eq_of_mem_signalizerFunctorEk_one h.prime hF
-  obtain ⟨L, hL⟩ := lcal_nonempty h ha ha1
+  obtain ⟨L, hL⟩ := L68.lcal_apply_nonempty h ha ha1
   obtain ⟨e⟩ := nonempty_mulEquiv_thetaOf h hS ha ha1 hL
   refine ⟨L, ?_, ⟨e.symm⟩⟩
   rw [h.isFunctor.thetaOf_zpowers ha ha1]

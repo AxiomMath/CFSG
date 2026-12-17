@@ -19,7 +19,7 @@ theorem oddQuot_facts {J : Subgroup F} {t : F} (hJ : IsClassical2A7 ⊤ J t) :
   have e := QuotientGroup.quotientMulEquivOfEq (CatalogueBAlternating.primeCore_two_eq_oddCore ↥J)
   refine ⟨?_, ?_⟩
   · exact CatalogueBAlternating.quasisimple_iff_native.mpr
-      (Components.quasisimple_of_equiv e hJ.witness.1)
+      (Open.IsQuasisimple.of_mulEquiv e hJ.witness.1)
   · have h1 := CFSG.pPrimeCore_map_iso 2 e
     rw [CatalogueBAlternating.primeCore_two_eq_oddCore (↥J ⧸ componentClassificationOddCore ↥J),
       OddCore.quotient_corefree ↥J] at h1
@@ -64,7 +64,7 @@ theorem exists_trivial_action_lift {J : Subgroup F} {t z : F} (hJ : IsClassical2
   obtain ⟨L, hLfix, hLperf, hLmap, hLsub, hL2⟩ :=
     AscFusion.exists_perfect_lift_fixed σ hσσ hTperf hTfix hTnorm
   have hT : CFSG.IsQuasisimple ↥(⊤ : Subgroup (↥J ⧸ CFSG.pPrimeCore 2 ↥J)) :=
-    AscFusion.isQuasisimple_of_mulEquiv Subgroup.topEquiv hJq
+    IsQuasisimple.of_mulEquiv Subgroup.topEquiv hJq
   have hTcore : CFSG.pPrimeCore 2 ↥(⊤ : Subgroup (↥J ⧸ CFSG.pPrimeCore 2 ↥J)) = ⊥ := by
     have h1 := CFSG.pPrimeCore_map_iso 2
       (Subgroup.topEquiv : ↥(⊤ : Subgroup (↥J ⧸ CFSG.pPrimeCore 2 ↥J)) ≃* _)
@@ -82,7 +82,7 @@ theorem exists_trivial_action_lift {J : Subgroup F} {t z : F} (hJ : IsClassical2
     exact h2
   · rw [hJ₀, ← Subgroup.map_commutator, hLperf]
   · let e : ↥L ≃* ↥J₀ := L.equivMapOfInjective J.subtype J.subtype_injective
-    exact AscFusion.isQuasisimple_of_mulEquiv
+    exact IsQuasisimple.of_mulEquiv
       (QuotientGroup.congr (CFSG.pPrimeCore 2 ↥L) (CFSG.pPrimeCore 2 ↥J₀) e
         (CFSG.pPrimeCore_map_iso 2 e)).symm hLq
   · set C : Subgroup F := J ⊓ Subgroup.centralizer ({z} : Set F) with hC

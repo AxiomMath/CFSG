@@ -37,7 +37,7 @@ theorem local_of_star {P₂ : A5Pi (cj t L)} (hE : P₂.im (baum S) = Estd)
     intro hbot
     apply c.phi_ne hE hI
     have : s2Phi S L ≤ pCoreOf 2 (L ⊔ S₁) :=
-      le_pCoreOf_of_normalizes hφY (hYX.trans hXφ) c.phi_isPGroup
+      GroupTheory.le_pCoreOf_of_le_normalizer' hφY (hYX.trans hXφ) c.phi_isPGroup
     rw [hbot] at this
     exact le_bot_iff.1 this
   exact ⟨hS₁.2.1, hstar, hS₁Y.2.2, hpY⟩

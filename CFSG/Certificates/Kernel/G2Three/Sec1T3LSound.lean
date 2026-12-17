@@ -20,6 +20,7 @@ import Mathlib.Tactic.NormNum.Ordinal
 import Mathlib.Tactic.NormNum.Parity
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
+import CFSG.Init.Prelude
 
 public section
 
@@ -34,7 +35,7 @@ theorem listRecAnd_iff {α : Type} (f : α → Bool) : ∀ l : List α,
   | c :: l => by
     change bAnd(f c, List.rec (motive := fun _ => Bool) true (fun c _ ih => bAnd(f c, ih)) l) =
       true ↔ _
-    rw [bAnd_eq, Bool.and_eq_true, listRecAnd_iff f l, List.forall_mem_cons]
+    rw [C690.gcBA, Bool.and_eq_true, listRecAnd_iff f l, List.forall_mem_cons]
 
 theorem listHead_of (F : ℕ → Bool) : ∀ c : List ℕ,
     List.rec (motive := fun _ => Bool) false (fun _x _ _ => F _x) c = true →
@@ -83,7 +84,7 @@ theorem distB_spec : ∀ {ms : List ℕ}, distB ms = true → ms.Pairwise (· �
   | m :: ms, h => by
     change bAnd(List.rec (motive := fun _ => Bool) true (fun m' _ ih2 =>
       bAnd(not (Nat.beq m m'), ih2)) ms, distB ms) = true at h
-    rw [bAnd_eq, Bool.and_eq_true, listRecAnd_iff] at h
+    rw [C690.gcBA, Bool.and_eq_true, listRecAnd_iff] at h
     refine List.Pairwise.cons (fun m' hm' he => ?_) (distB_spec h.2)
     have := h.1 m' hm'
     rw [not'_eq, he, Nat.beq_refl] at this
@@ -98,7 +99,7 @@ theorem testBit_clsE_lt {P C V X y k : ℕ} (h : (clsE P C V X y).testBit k = tr
   have e : clsE P C V X y = Nat.rec (motive := fun _ => Nat) 0 (fun i acc =>
       nIf(hasB X i, Nat.lor acc (Nat.shiftLeft 1 (conjR (rowT P i) (rowT C (atR V i)) y)), acc))
       128 := by
-    simp only [clsE, strictN_eq]
+    simp only [clsE, KS.Ord.strictN_eqO]
   rw [e, recMask_bit] at h
   obtain ⟨i, -, -, rfl⟩ := h
   exact atR_lt _ _
@@ -135,11 +136,11 @@ theorem listsOK_sound {T I : ℕ} {cl : List (List ℕ)} (h : listsOK P C V T I 
       mset elt (lstM c) = {g | ∃ x ∈ mset elt T, x * elt (hdL c) * x⁻¹ = g}) ∧
     (∀ y ∈ mset elt I, ∃ c ∈ cl, y ∈ mset elt (lstM c)) ∧ (cl.map lstM).Pairwise (· ≠ ·) := by
   unfold listsOK at h
-  rw [bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true, listRecAnd_iff] at h
+  rw [C690.gcBA, C690.gcBA, Bool.and_eq_true, Bool.and_eq_true, listRecAnd_iff] at h
   obtain ⟨h1, h2, h3⟩ := h
   refine ⟨fun c hc => ?_, ?_, lstMs_eq cl ▸ distB_spec h3⟩
   · obtain ⟨hne, hF⟩ := listHead_of _ c (h1 c hc)
-    rw [bAnd_eq, Bool.and_eq_true] at hF
+    rw [C690.gcBA, Bool.and_eq_true] at hF
     have hlt : hdL c < 128 := by
       have := hF.1
       rw [hasB_eq] at this
@@ -163,10 +164,10 @@ theorem repsOK_sound {T I : ℕ} {rs : List ℕ} (hrs : ∀ r ∈ rs, r < 128)
     (∀ y ∈ mset elt I, ∃ r ∈ rs, ∃ x ∈ mset elt T, x * elt r * x⁻¹ = y) ∧
     (rs.map (clsE P C V T)).Pairwise (· ≠ ·) := by
   unfold repsOK at h
-  rw [bAnd_eq, Bool.and_eq_true, listRecAnd_iff] at h
+  rw [C690.gcBA, Bool.and_eq_true, listRecAnd_iff] at h
   obtain ⟨h1, h2⟩ := h
   dsimp only at h2
-  rw [bAnd_eq, Bool.and_eq_true, clsMs_eq] at h2
+  rw [C690.gcBA, Bool.and_eq_true, clsMs_eq] at h2
   refine ⟨fun r hr => (mem_mset_iff hR.inj (hrs r hr)).2 (h1 r hr), ?_, distB_spec h2.2⟩
   rintro _ ⟨i, hi, hb, rfl⟩
   rw [← Nat.eq_of_beq_eq_true h2.1, hasB_eq] at hb
@@ -190,9 +191,9 @@ theorem z2d8K_sound {X c g1 g2 R : ℕ} (hc : c < 128) (hg1 : g1 < 128) (hg2 : g
     ∃ φ : DihedralGroup 4 →* G, Function.Injective φ ∧
       Set.range φ = mset elt (closK C [g1, g2] R) := by
   unfold z2d8K at h
-  rw [bAnd_eq, Bool.and_eq_true, strictB_eq, strictB_eq] at h
+  rw [C690.gcBA, Bool.and_eq_true, strictB_eq, strictB_eq] at h
   obtain ⟨hcl, h⟩ := h
-  simp only [bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq, Bool.not_eq_true'] at h
+  simp only [C690.gcBA, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq, Bool.not_eq_true'] at h
   obtain ⟨h0, hq, hX, hn, hcen, hd8⟩ := h
   have hgs : ∀ g ∈ [g1, g2], g < 128 := by simp [hg1, hg2]
   set D := closK C [g1, g2] R

@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.H13.A5S1520b
 public import CFSG.Quasithin.H13.A6S4Reduced
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -12,11 +16,6 @@ open Equiv CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin
 section General
 
 variable {G : Type} [Group G]
-
-theorem oTwoRes_mono {X Y : Subgroup G} (h : X ≤ Y) : oTwoRes X ≤ oTwoRes Y := by
-  rw [oTwoRes, Subgroup.closure_le]
-  rintro y ⟨hy, m, hm, hym⟩
-  exact Subgroup.subset_closure ⟨h hy, m, hm, hym⟩
 
 theorem mem_o2Z_iff {L : Subgroup G} {y : G} :
     y ∈ o2Z L ↔ ∃ _ : y ∈ L, ∀ l ∈ L, y * l * y⁻¹ * l⁻¹ ∈ pCoreOf 2 L := by
@@ -30,7 +29,7 @@ theorem mem_o2Z_iff {L : Subgroup G} {y : G} :
     intro q
     obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective q
     have h1 : ((⟨y, hy⟩ * l * (⟨y, hy⟩ : ↥L)⁻¹ * l⁻¹ : ↥L) : ↥L ⧸ CFSG.pCore 2 ↥L) = 1 := by
-      rw [QuotientGroup.eq_one_iff, mem_pCore_iff]
+      rw [QuotientGroup.eq_one_iff, szN4_mem_pCore_iff]
       exact hc l l.2
     rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv,
       QuotientGroup.mk_inv] at h1
@@ -55,7 +54,7 @@ theorem l0_le_L : l0 L ≤ L := (oTwoRes_le _).trans o2Z_le_L
 omit [Finite G] in
 theorem normalizer_L_le_o2Z :
     Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (o2Z L : Set G) := by
-  refine A5.le_normalizer_of_forall_conj_mem fun g hg y hy => ?_
+  refine CFSG.le_normalizer_of_conj fun g hg y hy => ?_
   obtain ⟨hyL, hc⟩ := mem_o2Z_iff.1 hy
   have hgyL : g * y * g⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.mp hg y).mp hyL
   refine mem_o2Z_iff.2 ⟨hgyL, fun l hl => ?_⟩
@@ -76,7 +75,7 @@ theorem mem_pCoreOf_l0 {x : G} (hx : x ∈ l0 L) (hx2 : x ∈ pCoreOf 2 L) :
     x ∈ pCoreOf 2 (l0 L) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (inf_le_left :
-    l0 L ⊓ pCoreOf 2 L ≤ l0 L) (F7.le_normalizer_inf Subgroup.le_normalizer
+    l0 L ⊓ pCoreOf 2 L ≤ l0 L) (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
       ((l0_le_L (L := L)).trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L)))
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L).to_le inf_le_right) ⟨hx, hx2⟩
 
@@ -126,7 +125,7 @@ theorem exists_l0_c (h3 : Nat.card (Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)
     Subgroup.subset_closure ⟨hy₁Z, m, hm, by simpa using congrArg Subtype.val hy₁m⟩
   have hy₁3 : (y₁ : G) ^ 3 = 1 := by
     have h1 : ((y₁ ^ 3 : ↥L) : Q) = 1 := by rw [QuotientGroup.mk_pow, ← hη, hη3]
-    rw [QuotientGroup.eq_one_iff, mem_pCore_iff] at h1
+    rw [QuotientGroup.eq_one_iff, szN4_mem_pCore_iff] at h1
     obtain ⟨k, hk⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L ⟨_, h1⟩
     have hk' : ((y₁ : G) ^ 3) ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
     have hm' : ((y₁ : G) ^ 3) ^ m = 1 := by
@@ -138,13 +137,13 @@ theorem exists_l0_c (h3 : Nat.card (Subgroup.center (↥L ⧸ CFSG.pCore 2 ↥L)
       orderOf_eq_one_iff] at h2
     exact h2
   refine ⟨y₁, hy₁l0, hy₁3, fun h => hη1 ?_, fun x hx => ?_⟩
-  · rw [hη, QuotientGroup.eq_one_iff, mem_pCore_iff]
+  · rw [hη, QuotientGroup.eq_one_iff, szN4_mem_pCore_iff]
     exact h
   · obtain ⟨x', hx', rfl⟩ := hx
     have hx'Z : (x' : Q) ∈ Subgroup.zpowers η := hZ ▸ hx'
     have hmem : ∀ w : ↥L, (w : Q) = 1 → (w : G) ∈ pCoreOf 2 L := fun w hw =>
-      (mem_pCore_iff w).1 ((QuotientGroup.eq_one_iff _).1 hw)
-    rcases A5.eq_of_mem_zpowers_of_cube hη3 hx'Z with h | h | h
+      (szN4_mem_pCore_iff w).1 ((QuotientGroup.eq_one_iff _).1 hw)
+    rcases mem_zpowers_cases hη3 hx'Z with h | h | h
     · exact Or.inl (hmem x' h)
     · refine Or.inr (Or.inl (hmem (y₁ * y₁ * x') ?_))
       rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, h, ← hη, ← pow_three', hη3]
@@ -205,7 +204,7 @@ theorem o2Z_le_inf
 
 theorem l0_le_L1 : l0 L ≤ S.L1 := by
   show oTwoRes (o2Z L) ≤ oTwoRes (L ⊓ Subgroup.normalizer (fsuV1 T V : Set G))
-  exact oTwoRes_mono S.o2Z_le_inf
+  exact ASVolI.burnsideF4j_oTwoRes_mono S.o2Z_le_inf
 
 theorem normalizer_le_l0 :
     Subgroup.normalizer (V : Set G) ≤ Subgroup.normalizer (l0 L : Set G) :=

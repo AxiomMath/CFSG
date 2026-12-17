@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2Defs
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2FinE6Outer
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2FinE6Rank
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 

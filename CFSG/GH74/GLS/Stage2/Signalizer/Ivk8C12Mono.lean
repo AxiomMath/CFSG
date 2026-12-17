@@ -2,6 +2,7 @@ module
 
 public import Mathlib.LinearAlgebra.Matrix.Permutation
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -93,13 +94,6 @@ theorem det_mono_kperm (g : Fin 4) (ε : Fin 4 → K) : (mono (kperm g) ε).det 
 @[expose] def IsSgn (A : Matrix (Fin 4) (Fin 4) K) : Prop :=
   ∃ (g : Fin 4) (ε : Fin 4 → K), (∀ i, ε i = 1 ∨ ε i = -1) ∧ A = mono (kperm g) ε
 
-theorem pm_mul {a b : K} (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) :
-    a * b = 1 ∨ a * b = -1 := by
-  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> simp
-
-theorem pm_mul_self {a : K} (ha : a = 1 ∨ a = -1) : a * a = 1 := by
-  rcases ha with rfl | rfl <;> simp
-
 theorem IsSgn.mul {A B : Matrix (Fin 4) (Fin 4) K} (hA : IsSgn A) (hB : IsSgn B) :
     IsSgn (A * B) := by
   obtain ⟨g, ε, hε, rfl⟩ := hA
@@ -123,7 +117,7 @@ theorem IsSgn.inv {A : GL (Fin 4) K} (hA : IsSgn (A : Matrix (Fin 4) (Fin 4) K))
     have := congrArg (fun σ : Equiv.Perm (Fin 4) => σ k) (kperm_sq g)
     simpa using this
   simp only [hk]
-  exact pm_mul_self (hε k)
+  exact sq_sign (hε k)
 
 variable (K) in
 @[expose] def sgnGroup : Subgroup (GL (Fin 4) K) where
@@ -149,7 +143,7 @@ theorem sgn_pow_four {A : GL (Fin 4) K} (hA : A ∈ sgnGroup K) : A ^ 4 = 1 := b
     rw [mono_mul, mul_one, ← mono_one_eq]
     congr 1
     funext k
-    exact pm_mul_self (pm_mul (hε _) (hε _))
+    exact sq_sign (pm_mul (hε _) (hε _))
   have e4 : ∀ M : Matrix (Fin 4) (Fin 4) K, M ^ 4 = (M * M) * (M * M) := fun M => by
     simp only [pow_succ, pow_zero, one_mul, mul_assoc]
   rw [e4, h2, h4]
@@ -168,7 +162,7 @@ theorem isPGroup_sgnGroup : IsPGroup 2 ↥(sgnGroup K) := fun A =>
     rw [mono_mul, kperm_sq, ← mono_one_eq]
     congr 1
     funext k
-    exact pm_mul_self (hε _)
+    exact sq_sign (hε _)
   inv_val := by
     have hk : ∀ k, kperm g (kperm g k) = k := fun k => by
       have := congrArg (fun σ : Equiv.Perm (Fin 4) => σ k) (kperm_sq g)
@@ -177,7 +171,7 @@ theorem isPGroup_sgnGroup : IsPGroup 2 ↥(sgnGroup K) := fun A =>
     congr 1
     funext k
     simp only [hk]
-    exact pm_mul_self (hε k)
+    exact sq_sign (hε k)
 
 theorem coe_monoGL (g : Fin 4) (ε : Fin 4 → K) (hε : ∀ i, ε i = 1 ∨ ε i = -1) :
     ((monoGL g ε hε : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) = mono (kperm g) ε := rfl

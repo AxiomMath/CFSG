@@ -8,6 +8,8 @@ public import CFSG.Quasithin.AppendixH.H14.H142Group
 public import CFSG.CGT.Timmesfeld75.NodeAux
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNDefs
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNLift
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -25,7 +27,7 @@ theorem ne_bot_of_irred {S Y : Subgroup G} (h : IrredOnFrattiniQuot S Y) : Y ≠
 theorem exists_orderOf_three_twoResidual {K S Y : Subgroup G} (h : TwoPTwoIrred K S Y 3) :
     ∃ y ∈ twoResidual K, orderOf y = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨y, hy, hy3⟩ := exists_orderOf_eq_of_isPGroup h.sylowP.isPGroup (ne_bot_of_irred h.irred)
+  obtain ⟨y, hy, hy3⟩ := rcn_exists_orderOf_eq h.sylowP.isPGroup (ne_bot_of_irred h.irred)
   exact ⟨y, CFSG.Quasithin.F6.mem_twoResidual_of_odd (h.sylowP.le hy) (by rw [hy3]; decide), hy3⟩
 
 theorem le_twoResidual_of_isPGroup {K Y : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -63,7 +65,7 @@ theorem conj_le_centralizer_of_le_normalizer {V : Subgroup G} (hV : IsElemAbelia
     rw [Subgroup.mem_centralizer_iff]
     intro z hz
     rw [← hab] at hz
-    exact (commute_of_isElemAbelian (isElemAbelian_conjSubgroup' hV a) hz hx).eq
+    exact (commute_of_isElemAbelian (Quasithin.conjSubgroup_isElemAbelian hV a) hz hx).eq
 
 structure Ctx (V T N : Subgroup G) {X : Type} [Group X] [Finite X] (π : ↥N →* X)
     (Lb : Subgroup X) : Prop where
@@ -173,7 +175,7 @@ theorem exists_witness (h1 : ¬ normalizer (E3.wClos V 1 T : Set G) ≤ normaliz
     rwa [hW1conj] at this
   have hUT : conjSubgroup V h ≤ T := hUW1.trans (E3.wClos_le 1 T)
   have hUV : conjSubgroup V h ≠ V := fun heq => hhM (conjSubgroup_eq_iff_mem_normalizer.1 heq)
-  obtain ⟨v, hvV, hv1, hvT⟩ := RonanE628.exists_central_of_normalized c.isPGroup_T c.V_le_T
+  obtain ⟨v, hvV, hv1, hvT⟩ := exists_ne_one_mem_center c.isPGroup_T c.V_le_T
     c.V_ne_bot c.T_le_M
   have huU : h⁻¹ * v * h ∈ conjSubgroup V h := by
     rw [mem_conjSubgroup_iff]

@@ -45,24 +45,6 @@ theorem mulAutEquivGL_mulVec (n : ℕ) (α : MulAut (Multiplicative (Fin n → Z
 
 variable {W : Type*} [Group W]
 
-theorem nonempty_mulEquiv_of_elementary [Finite W] (hcomm : ∀ a b : W, a * b = b * a)
-    (hpow : ∀ a : W, a ^ p = 1) {n : ℕ} (hcard : Nat.card W = p ^ n) :
-    Nonempty (W ≃* Multiplicative (Fin n → ZMod p)) := by
-  let _ : CommGroup W := { (inferInstance : Group W) with mul_comm := hcomm }
-  let _ : Module (ZMod p) (Additive W) := AddCommGroup.zmodModule (n := p) fun x => by
-    rw [← ofMul_toMul x, ← ofMul_pow, hpow, ofMul_one]
-  have hF : Module.Finite (ZMod p) (Additive W) := Module.Finite.of_finite
-  have hFr : Module.Free (ZMod p) (Additive W) := Module.Free.of_divisionRing _ _
-  have h := @Module.natCard_eq_pow_finrank (ZMod p) (Additive W) _ _ _ hF
-  have hfin : Module.finrank (ZMod p) (Additive W) =
-      Module.finrank (ZMod p) (Fin n → ZMod p) := by
-    rw [Nat.card_zmod] at h
-    rw [Module.finrank_fin_fun]
-    exact Nat.pow_right_injective hp.out.two_le (h.symm.trans hcard)
-  exact ⟨AddEquiv.toMultiplicativeRight
-    (@LinearEquiv.ofFinrankEq (ZMod p) (Additive W) (Fin n → ZMod p) _ _ _ hFr _ _ _ _ hF _
-      hfin).toAddEquiv⟩
-
 noncomputable def elemAutEquivGL {n : ℕ} (e : W ≃* Multiplicative (Fin n → ZMod p)) :
     MulAut W ≃* GL (Fin n) (ZMod p) :=
   (MulAut.congr e).trans (mulAutEquivGL n)
@@ -88,7 +70,8 @@ theorem elemAutEquivGL_eq_neg_one_iff {n : ℕ} (e : W ≃* Multiplicative (Fin 
     rw [Units.val_neg, Units.val_one]
     apply Matrix.toLin'.injective
     refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.neg_mulVec, Matrix.one_mulVec]
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+      Matrix.neg_mulVec, Matrix.one_mulVec]
     obtain ⟨w, rfl⟩ : ∃ w, Multiplicative.toAdd (e w) = v :=
       ⟨e.symm (Multiplicative.ofAdd v), by simp⟩
     rw [elemAutEquivGL_mulVec, h, map_inv, toAdd_inv]
@@ -101,11 +84,37 @@ theorem card_GL_zmod (n : ℕ) :
     Nat.card (GL (Fin n) (ZMod p)) = ∏ i : Fin n, (p ^ n - p ^ (i : ℕ)) := by
   rw [Matrix.card_GL_field, ZMod.card]
 
-theorem GL_one_comm {R : Type*} [CommRing R] (a b : GL (Fin 1) R) : a * b = b * a := by
-  apply Units.ext
-  ext i j
-  fin_cases i
-  fin_cases j
-  simp [Matrix.mul_apply, mul_comm]
-
 end CFSG.SectionRank.Ccomm
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeUC.AGL81C
+
+public theorem card_GL_three_one : Nat.card (GL (Fin 1) (ZMod 3)) = 2 := by
+  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+  rw [CFSG.SectionRank.Ccomm.card_GL_zmod]
+  decide +kernel
+
+end CFSG.LocalAnalysis.RankThreeUC.AGL81C
+
+namespace CFSG.Quasithin.E6
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem exists_compl_of_le {V U₀ : Subgroup G} (hV : IsElemAbelian 2 V) (hU₀V : U₀ ≤ V) :
+    ∃ E : Subgroup G, E ≤ V ∧ U₀ ⊓ E = ⊥ ∧ U₀ ⊔ E = V := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have : IsElementaryAbelian 2 ↥V :=
+    { toIsMulCommutative := hV.1
+      exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x =>
+        Subtype.ext (hV.2 x x.2) }
+  obtain ⟨C, hC⟩ := IsElementaryAbelian.exists_isCompl 2 ↥V (U₀.subgroupOf V)
+  have hU₀ : (U₀.subgroupOf V).map V.subtype = U₀ := Subgroup.map_subgroupOf_eq_of_le hU₀V
+  refine ⟨C.map V.subtype, Subgroup.map_subtype_le C, ?_, ?_⟩
+  · rw [← hU₀, ← Subgroup.map_inf_eq _ _ V.subtype V.subtype_injective,
+      disjoint_iff.1 hC.disjoint, Subgroup.map_bot]
+  · rw [← hU₀, ← Subgroup.map_sup, codisjoint_iff.1 hC.codisjoint, Subgroup.map_top,
+      Subgroup.range_subtype]
+
+end CFSG.Quasithin.E6

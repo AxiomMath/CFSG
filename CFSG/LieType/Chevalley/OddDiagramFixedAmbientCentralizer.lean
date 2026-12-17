@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.Chevalley.LangFiniteRootCentralizer
 public import CFSG.LieType.Chevalley.GraphFixedFinitePerfect
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.Tactic.CancelDenoms.Core
 
 public noncomputable section
 
@@ -33,22 +35,6 @@ theorem list_prod_ofFn_pow_smul {L A : Type*} [CommSemiring L] [Semiring A] [Alg
     simp only [h]
     rw [list_prod_ofFn_pow_smul q (x ^ q) (fun j => e j.succ) (fun j => B j.succ),
       smul_mul_smul_comm, Fin.val_zero, pow_zero, pow_one, ← pow_mul, ← pow_add]
-
-theorem list_prod_ofFn_eq_of_ne_one {M : Type*} [Monoid M] :
-    ∀ {d : ℕ} (g : Fin d → M) (j : Fin d), (∀ j', j' ≠ j → g j' = 1) → (List.ofFn g).prod = g j
-  | 0, _, j, _ => j.elim0
-  | d + 1, g, j, h => by
-    rw [List.ofFn_succ, List.prod_cons]
-    cases j using Fin.cases with
-    | zero =>
-      rw [List.prod_eq_one, mul_one]
-      intro x hx
-      obtain ⟨j', rfl⟩ := (List.mem_ofFn' _ _).1 hx
-      exact h _ (Fin.succ_ne_zero j')
-    | succ j =>
-      rw [h 0 (Fin.succ_ne_zero j).symm, one_mul]
-      exact list_prod_ofFn_eq_of_ne_one (fun j' => g j'.succ) j fun j' hj' =>
-        h _ fun e => hj' (Fin.succ_injective _ e)
 
 theorem eq_zero_of_forall_sum_pow_smul_eq_zero {L E κ ι' : Type*} [Field L] [AddCommGroup E]
     [Module L E] [Fintype κ] [Fintype ι'] {N : κ → ℕ} (hN : Function.Injective N)

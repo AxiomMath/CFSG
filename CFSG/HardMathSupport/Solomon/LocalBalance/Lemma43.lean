@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma44
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,17 +13,6 @@ variable {G : Type*} [Group G]
 
 @[expose] def cBarB (p : ℕ) (B L : Subgroup G) : Subgroup G :=
   B ⊓ centralizerQuot L (GLAPPrimeCoreOf p L)
-
-theorem card_sup_eq_mul_of_commute {A F : Subgroup G} (hc : ∀ a ∈ A, ∀ f ∈ F, a * f = f * a)
-    (hd : A ⊓ F = ⊥) : Nat.card ↥(A ⊔ F) = Nat.card A * Nat.card F := by
-  have hcomm : ∀ (m : A) (n : F), Commute (A.subtype m) (F.subtype n) := fun m n => hc m m.2 n n.2
-  have hdisj : Disjoint A F := disjoint_iff.2 hd
-  have hinj : Function.Injective (MonoidHom.noncommCoprod A.subtype F.subtype hcomm) := by
-    rw [MonoidHom.noncommCoprod_injective]
-    exact ⟨A.subtype_injective, F.subtype_injective, by simpa using hdisj⟩
-  have hrange : (MonoidHom.noncommCoprod A.subtype F.subtype hcomm).range = A ⊔ F := by
-    rw [MonoidHom.noncommCoprod_range]; simp
-  rw [← hrange, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_prod]
 
 variable [Finite G]
 
@@ -72,15 +62,15 @@ theorem caseTwoFiveEvenGe5_of_lemmas (h43 : Lemma43) (h44 : Lemma44) : CaseTwoFi
   have hAB : cBarB 5 B L ≤ B := inf_le_left
   have hcardB : Nat.card B = 5 ^ m := hS.card_eq hB1
   have hAcard : Nat.card (cBarB 5 B L) = 5 ^ (m - 2) := by
-    have h1 := card_sup_eq_mul_of_commute (A := cBarB 5 B L) (F := B ⊓ L)
-      (fun a ha f hf => elemAbelian_comm hBel (hAB ha) ((inf_le_left : B ⊓ L ≤ B) hf)) hinf
+    have h1 := card_sup_of_comm (K := cBarB 5 B L) (N := B ⊓ L)
+      (fun a ha f hf => StandardType.a8nr_comm_of_mem hBel (hAB ha) ((inf_le_left : B ⊓ L ≤ B) hf)) hinf
     rw [hsup, hcardB, hFpl.2] at h1
     have h3 : (5 : ℕ) ^ m = 5 ^ (m - 2) * 5 ^ 2 := by rw [← pow_add]; congr 1; omega
     rw [h3] at h1
     exact (Nat.eq_of_mul_eq_mul_right (by norm_num) h1).symm
   have hDcard : Nat.card D = 5 ^ (m - 3) :=
     card_eq_of_index_eq hp hDA hDidx (by rw [show m - 3 + 1 = m - 2 by omega]; exact hAcard)
-  have hDel : IsElemAbelian 5 D := isElemAbelian_mono (isElemAbelian_mono hBel hAB) hDA
+  have hDel : IsElemAbelian 5 D := LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le (LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hBel hAB) hDA
   obtain ⟨D', hD'D, hD'el, hD'card⟩ := exists_le_isElemAbelian_card (p := 5) hDel (n := 2)
     (by rw [hDcard]; exact pow_dvd_pow 5 (by omega))
   refine ⟨D', ⟨hD'D.trans (hDA.trans hAB), hD'el, hD'card⟩, ?_⟩

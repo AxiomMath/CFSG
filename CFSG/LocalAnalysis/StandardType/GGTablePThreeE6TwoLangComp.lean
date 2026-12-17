@@ -2,7 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TwoDefs
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6RatLabel
-public import Certificates.Certificate707002
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6FrobAdd
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TwoRatLabelD
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TwoCentre
@@ -20,8 +19,8 @@ import CFSG.Quasithin.H13.NQTermLinearThreeTools
 import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TwoLangCompAdm
 import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TwoLangCompLabel
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcInnerLang
+import Certificates.Kernel.E6TT.Glue
 
 public section
 
@@ -87,7 +86,7 @@ theorem e6Two_lang_rationalComponents
       (∀ k : ℕ, (S.ρ : (Fin Tag.E6.rank → ℤ) → (Fin Tag.E6.rank → ℤ))^[k] '' Ψ ≠ Ψ') →
       E6SolvTwo S.ρ Ψ' :=
     fun Ψ' hΨ' hno => e6TwoLangComp_others S hq hT hap h1 i hQS huniq hker Ψ' hΨ' hno
-  have hTres := Certificates.certificate707002 S.ρ v (frobRootMap_map_add S.D S.frob)
+  have hTres := CertificateChecks.KernelE6TT.e6TableTTwo_kernel S.ρ v (frobRootMap_map_add S.D S.frob)
       (fun γ hγ => (S.frob.isRoot_iff γ).2 hγ) hadm.1 hvne Ψ hΨ hnotSolv hothers
   by_cases hW : E6CosetW S.ρ
   · obtain ⟨lab, hRL, hlab, hd⟩ :=

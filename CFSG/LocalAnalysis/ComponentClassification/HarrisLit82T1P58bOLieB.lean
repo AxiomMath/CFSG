@@ -10,11 +10,12 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51eOrthFa
 public import CFSG.LieType.Steinberg.CentralExt.POmegaOddMultiplier
 public import CFSG.LieType.Steinberg.CentralExt.PerfectCover
 public import Certificates.Kernel.ThCent.Leaves
-public import CFSG.Foundations
 public import CFSG.LieType.Steinberg.CentralExt.PSL2Multiplier
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBL2Reduction
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58bLift
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Seven
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUClOSign
 
 public noncomputable section
 
@@ -112,8 +113,8 @@ theorem finrank_ker_add_rank {σ : Type} [Fintype σ] [DecidableEq σ] {K : Type
       (spinAction Q s : (σ → K) →ₗ[K] σ → K) + LinearMap.id := by
     refine LinearMap.ext fun v => ?_
     simp only [Matrix.mulVecLin_apply, Matrix.add_mulVec, Matrix.one_mulVec, spinMatrix_mulVec,
-      LinearMap.add_apply, LinearEquiv.coe_coe, LinearMap.id_apply]
-  rw [Matrix.rank, hlin, add_comm, LinearMap.finrank_range_add_finrank_ker,
+      LinearMap.add_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply]
+  rw [← Matrix.finrank_range_mulVecLin, hlin, add_comm, LinearMap.finrank_range_add_finrank_ker,
     Module.finrank_fintype_fun_eq_card]
 
 theorem typeB_block {X : Type} [Group X] [Finite X] (hX : IsQuasisimple X) {p k : ℕ}
@@ -159,7 +160,7 @@ theorem typeB_block {X : Type} [Group X] [Finite X] (hX : IsQuasisimple X) {p k 
   have hcard : Nat.card (blockP K hw I) * 2 = p ^ k * ((p ^ k) ^ 2 - 1) := by
     have h1 := card_eq_card_pPrimeCore_mul (R := ↥(blockP K hw I))
     rw [Nat.card_congr eQ.toEquiv, hO, Subgroup.card_bot, one_mul] at h1
-    have hF2 : ringChar (GaloisField p k) ≠ 2 := ringChar_galoisField_ne_two hp2
+    have hF2 : ringChar (GaloisField p k) ≠ 2 := ClassicalInvolution.ModelFacts.ringChar_galoisField_ne_two hp2
     rw [h1, card_PSL_mul_two hF2, GorensteinWalter.sl2_card_formula, hcardF]
   rcases block_psl2_cases hw hK (Fact.out) hKc hIc h3 h5 hcard with ⟨h3', hkf⟩ | ⟨h4, -, -⟩
   · exact ⟨hkf, by rw [hrank, ← hIJ, h3']⟩
@@ -193,7 +194,7 @@ theorem harris82Lemma58bRowLie_POmegaOdd (hGA : TBLit.GriessMultipliersAllModels
     rw [Units.val_one, one_mulVec, Units.val_one, one_mul, hRQ]
   set θ := (coordinateOddWitnessEquiv K e).trans (oTransport 1 1 hS₁) with hθ
   obtain ⟨hzz, -, -⟩ := comps_of_config hX hp2 hcfg hL htL θ
-  obtain ⟨T, hT, hθT, hT2 | hT2⟩ := P51e.Orth.exists_lift_sq h2 (by omega) hR hzz
+  obtain ⟨T, hT, hθT, hT2 | hT2⟩ := GSThmB.QPUCl.exists_lift_sq h2 (by omega) hR hzz
   rotate_left
   · exfalso
     have hdet := det_eq_one_of_mem_commutator hT

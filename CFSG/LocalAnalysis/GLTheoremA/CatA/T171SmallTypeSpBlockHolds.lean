@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171SmallTypeSpMain
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165Sp6
 public import CFSG.LieType.BorelTits.HeldFlagSp
 public import CFSG.Walter.Bender1970.S2.PGroup
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -159,10 +160,10 @@ theorem spOneBlock_holds : SpOneBlock := by
   have hK6 : 6 ≤ Module.finrank (ZMod 2) (B.orthogonal
       (comSp (yA : SpV n ≃ₗ[ZMod 2] SpV n))) := by
     rw [LinearMap.BilinForm.finrank_orthogonal hBn]
-    rw [CFSG.LocalAnalysis.GLTheoremA.CatB.finrank_sp, hplane2]
+    rw [finrank_sp, hplane2]
     omega
   have hV2 : Module.finrank (ZMod 2) (SpV n) = 2 * n :=
-    CFSG.LocalAnalysis.GLTheoremA.CatB.finrank_sp n
+    finrank_sp n
   have hstdH : StdAt (A.subgroupOf H) yH :=
     stdAt_of_oneBlock hB hBn n (A.subgroupOf H) hAeH yH hyHA hyH3
       (comSp (yA : SpV n ≃ₗ[ZMod 2] SpV n)) hPnd rfl hfix hplane2 hK6 hV2

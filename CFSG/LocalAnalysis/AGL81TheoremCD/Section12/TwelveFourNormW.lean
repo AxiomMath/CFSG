@@ -36,7 +36,7 @@ private theorem mem_primeComplementCore_of_mem_pCoreOf_j15 {d : ℕ} (hdP : d.Pr
     (⟨n, hnY⟩ : ↥Y) ∈
       CFSG.RankThreeEvenClassification.Helpers.primeComplementCore (G := ↥Y) d :=
   pCore_two_le_primeComplementCore_j15 hdP hd2 Y
-    ((mem_pCore_two_iff_mem_pCoreOf ⟨n, hnY⟩).mpr hn)
+    ((Quasithin.szN4_mem_pCore_iff ⟨n, hnY⟩).mpr hn)
 
 private theorem cover_centralizer_of_witness_j15 {Y O W : Subgroup G}
     (hOY : O ≤ Y) (hOnormal : (O.subgroupOf Y).Normal)

@@ -62,17 +62,6 @@ theorem q8TwinDatum_subgroupOf {Δ : Set (Subgroup G)}
     exact Subtype.ext (hz.commute_of_mem (Subgroup.mem_subgroupOf.mp hw)).symm
   · exact isPGroup_two_quotient_subgroupOf K W (h.twoGroup K hK)
 
-theorem aEmpty_restrictFamily' {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω)
-    {P : Set (Subgroup G)} (hPΩ : P ⊆ Ω) {X K : Subgroup G} (hKX : K ≤ X) (hA : AEmpty Ω K) :
-    AEmpty (restrictFamily P X) (K.subgroupOf X) :=
-  CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Thm4Twin.aEmpty_restrict hΩ hPΩ hKX hA
-
-theorem aEmpty_conjClass_section' {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω)
-    {J : Subgroup G} (hJ : J ∈ Ω) (hA : AEmpty Ω J) {X : Subgroup G} (hJX : J ≤ X) :
-    AEmpty (CoreAssembly.conjClass (J.subgroupOf X)) (J.subgroupOf X) := by
-  rw [← PhilipHall.Frame.restrictFamily_conjFamily hJX]
-  exact aEmpty_restrictFamily' hΩ (PhilipHall.Frame.conjFamily_subset hΩ.conjInvariant hJ X) hJX hA
-
 theorem exists_secLift_or_exitR {n : ℕ} (hT : PhilipHall.Frame.Thm1RTwinLiftSetEBelow n)
     (hB : TightBelow n) (hG : Nat.card G < n) {Δ : Set (Subgroup G)}
     (h : PhilipHall.Frame.Thm4Twin.TwinT4Hyp 3 G Δ) (hno : NoInvO2 Δ) {K : Subgroup G}
@@ -98,7 +87,7 @@ theorem exists_secLift_or_exitR {n : ℕ} (hT : PhilipHall.Frame.Thm1RTwinLiftSe
     exact PhilipHall.Frame.hypOmegaGen_conjClass_section h.hyp hK hKW
   have hAR : AEmpty (CoreAssembly.conjClass (tightCore R)) (tightCore R) := by
     rw [htc]
-    exact aEmpty_conjClass_section' h.hyp hK (h.aEmpty K hK) hKW
+    exact PhilipHall.Frame.TwinExitPf11.aEmpty_conjClass_section_tight h.hyp hK (h.aEmpty K hK) hKW
   have hconj : ∀ g : ↥W, (conjSub g R).map W.subtype = conjSub (g : G) K := by
     intro g
     have hle : conjSub (g : G) K ≤ W := by

@@ -6,6 +6,8 @@ public import CFSG.Certificates.Kernel.SporSch.J4SSylowSound
 public import CFSG.Certificates.Kernel.Spor.Loops
 import CFSG.Certificates.Kernel.Common.Harness
 public import Certificates.Kernel.SporSch.J4S.NoCP
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -48,11 +50,6 @@ theorem span : allN 11 (fun j => Nat.beq (appK (J4E.T j) 4) (ent 11 J4NB j)) = t
 
 theorem inj : injK J4NB = true := by quickRfl
 
-theorem beq_ne {k : Nat} (h : 0 < k) : Nat.beq k 0 = false :=
-  Bool.eq_false_iff.2 fun e => by have := Nat.eq_of_beq_eq_true e; omega
-
-theorem lt_of_blt {a b : Nat} (h : Nat.blt a b = true) : a < b := Nat.le_of_ble_eq_true h
-
 theorem span_get {j : Nat} (hj : j < 11) :
     spanIdx[j]! < 1024 ∧ app11 elementColumns[spanIdx[j]!]! 4 = normalOrbitSpanBasis.toArray[j]! := by
   have hsz : normalOrbitSpanBasis.toArray.size = 11 := rfl
@@ -65,7 +62,7 @@ theorem span_get {j : Nat} (hj : j < 11) :
     rw [spanIdx, getElem!_pos _ j hj', Array.getElem_map,
       ← getElem!_pos normalOrbitSpanBasis.toArray j (by rw [hsz]; exact hj)]
   have hw : app11 elementColumns[j]! 4 = normalOrbitSpanBasis.toArray[j]! := by
-    rw [E_eq (by omega), app_eq, NB_get hj]
+    rw [E_eq (by omega), SporSch.C11.app_eq', NB_get hj]
     exact Nat.eq_of_beq_eq_true (allN_spec span j hj)
   rw [e1]
   cases hx : (List.range 1024).find? fun e =>
@@ -111,15 +108,15 @@ theorem facts : (∀ i < 4, wordCols (fiveGenWords[i]!) = generatorColumns[i]!) 
   · rw [E_eq he]
     refine ⟨(unpack11_bounded _).1, (unpack11_bounded _).2, fun he0 => ?_, fun i hi => ?_⟩
     · have h := allN_spec eltP e he
-      rw [beq_ne he0] at h
+      rw [CFSG.tree_ne he0] at h
       obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
       obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 h2
-      have l1 := lt_of_blt h1
-      have l2 := lt_of_blt h3
+      have l1 := CFSG.lt_of_blt h1
+      have l2 := CFSG.lt_of_blt h3
       rw [D_get he (by omega), D_get he (by omega), E_eq (by omega), GC_eq l2, comp_eq]
       exact ⟨l1, l2, (congrArg unpack11 (Nat.eq_of_beq_eq_true h4)).symm⟩
     · obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 (allN_spec (allN_spec eltR e he) i hi)
-      have l1 := lt_of_blt h1
+      have l1 := CFSG.lt_of_blt h1
       rw [R_get he hi, E_eq l1, GC_eq hi, comp_eq]
       exact ⟨l1, (congrArg unpack11 (Nat.eq_of_beq_eq_true h2)).symm⟩
   · rw [E_eq (by omega), E_eq he]
@@ -128,13 +125,13 @@ theorem facts : (∀ i < 4, wordCols (fiveGenWords[i]!) = generatorColumns[i]!) 
     exact Nat.eq_of_beq_eq_true ct0
   · obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 (allN_spec ct e he)
     rw [CT_eq, tabA_get he]
-    refine ⟨lt_of_blt h1, fun i hi => ?_⟩
+    refine ⟨CFSG.lt_of_blt h1, fun i hi => ?_⟩
     have hr := allN_spec (allN_spec eltR e he) i hi
-    have lr := lt_of_blt ((bAnd_iff _ _).1 hr).1
+    have lr := CFSG.lt_of_blt ((bAnd_iff _ _).1 hr).1
     rw [R_get he hi, tabA_get lr]
     exact Nat.eq_of_beq_eq_true (allN_spec h2 i hi)
   · obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 (allN_spec sq e he)
-    have l1 := lt_of_blt h1
+    have l1 := CFSG.lt_of_blt h1
     rw [SQ_eq, tabA_get he, E_eq l1, E_eq he, comp_eq]
     exact ⟨l1, (congrArg unpack11 (Nat.eq_of_beq_eq_true h2)).symm⟩
   · rw [E_eq he, unpack11, unpackW_get hj]

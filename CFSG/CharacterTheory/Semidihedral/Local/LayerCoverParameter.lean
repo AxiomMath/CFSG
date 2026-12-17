@@ -9,11 +9,6 @@ public section
 
 namespace CFSG.Semidihedral.Local
 
-theorem statedClassicalModel_PSL_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    {n p f : ℕ} (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel Y .PSL n p f) :
-    CFSG.Assembly.LowTwoRank.StatedClassicalModel X .PSL n p f :=
-  CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm h
-
 theorem not_isCyclic_sylow_of_mulEquiv {X Y : Type*} [Group X] [Group Y] [Finite X]
     (e : X ≃* Y) {p : ℕ} [Fact p.Prime] (h : ∀ U : Sylow p Y, ¬ IsCyclic U) (U : Sylow p X) :
     ¬ IsCyclic U := by
@@ -201,7 +196,7 @@ theorem centralizer_layer_cover_preserves_actual_local_parameter {C : Type} [Gro
   let e : J ≃* L := (MulEquiv.subgroupCongr hJ).trans e0
   refine ⟨hR, ι, hinj, hι, hrange, hJL, by rw [hJ]; exact hCΔ, ⟨e, fun _ => rfl⟩, ?_, ?_⟩
   · intro p f _ _ _ hmodel
-    exact statedClassicalModel_PSL_of_mulEquiv e hmodel
+    exact QuasithinUnique.Unc25Small.statedClassicalModel_psl_of_mulEquiv e hmodel
   · intro hncL
     exact not_isCyclic_sylow_of_mulEquiv e hncL
 

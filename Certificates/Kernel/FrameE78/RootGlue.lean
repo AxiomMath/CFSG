@@ -5,17 +5,13 @@ public import Certificates.Kernel.FrameE78.RootChecks
 public import CFSG.Certificates.Kernel.FrameE78.RootGlue
 import CFSG.Certificates.Kernel.Spor.PK.Basic
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
 namespace CFSG.KD.FrameE78
 
 open CFSG.KC.Enum CFSG.KC.OrbRow CFSG.KC.FrameE78 CFSG.KC.FrameE78.Refl
-
-private theorem tr_of7 {x : ℕ} {N : ℕ} {r : Bool}
-    (h : Bool.rec (motive := fun _ => Bool) false r (Nat.blt x N) = true) : x < N ∧ r = true := by
-  rw [CFSG.KS.PK.bAnd_eq, Bool.and_eq_true] at h
-  exact ⟨bltT.1 h.1, h.2⟩
 
 theorem root7_facts : ∀ x : Fin 7 → ZMod 3, RootP (Cm 7 C7) x := by
   have h := ch709548r7
@@ -29,8 +25,8 @@ theorem root7_facts : ∀ x : Fin 7 → ZMod 3, RootP (Cm 7 C7) x := by
     exacts [ch709548g7_0, ch709548g7_1, ch709548g7_2, ch709548g7_3, ch709548g7_4, ch709548g7_5,
       ch709548g7_6]
   · interval_cases t
-    exacts [tr_of7 ch709548t7_0, tr_of7 ch709548t7_1, tr_of7 ch709548t7_2, tr_of7 ch709548t7_3,
-      tr_of7 ch709548t7_4]
+    exacts [tr_of ch709548t7_0, tr_of ch709548t7_1, tr_of ch709548t7_2, tr_of ch709548t7_3,
+      tr_of ch709548t7_4]
   · interval_cases t
     exacts [ch709548x7_0, ch709548x7_1, ch709548x7_2, ch709548x7_3, ch709548x7_4]
   · interval_cases t

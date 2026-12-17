@@ -32,9 +32,6 @@ theorem facts_all :
 theorem cover_0 : coverOK 560 14 3920 fx fc fy (invLetter 7) ffi live 0 7840 = true := by
   decide +kernel
 
-theorem cover_all : coverOK 560 14 3920 fx fc fy (invLetter 7) ffi live 0 7840 = true := by
-  exact cover_0
-
 theorem liveCount_eq : liveCount live 560 = 560 := by
   decide +kernel
 

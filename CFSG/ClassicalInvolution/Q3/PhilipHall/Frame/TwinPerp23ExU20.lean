@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinLayer
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDimToolY1b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -53,7 +56,7 @@ theorem inf_cent_t_le_gamma2 (hc : P23Cfg n Y R S t K' W u e g) {s : Y}
   have hC := CoreData.of_S hc.std.perp.core
   have hz : IsUniqueInvolution (tightCore R) t := Inner.isUniqueInvolution_core hC.datum
   have hB := B_isElemAbelian hc
-  have hcomm := T7A.commutes_closure (comm_gen hc)
+  have hcomm := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm (comm_gen hc)
   have htB : t ∈ Subgroup.closure ({u * e, u, t} : Set Y) := Subgroup.subset_closure (by simp)
   have huB : u ∈ Subgroup.closure ({u * e, u, t} : Set Y) := T7K.u_mem_B t u e
   have hs2 : s * s = 1 := by
@@ -70,7 +73,7 @@ theorem inf_cent_t_le_gamma2 (hc : P23Cfg n Y R S t K' W u e g) {s : Y}
   rintro y ⟨hyY, hys⟩
   have hyt : t * y = y * t := (Subgroup.mem_centralizer_singleton_iff.mp hyY).symm
   have hys' : s * y = y * s := (Subgroup.mem_centralizer_singleton_iff.mp hys).symm
-  exact T7K.le_gamma2 hAB hA ⟨hyY, T7B.mem_centralizer_closure_pair hyt hys'⟩
+  exact T7K.le_gamma2 hAB hA ⟨hyY, mem_centralizer_closure_pair hyt hys'⟩
 
 theorem twin_le_gamma2_t (hc : P23Cfg n Y R S t K' W u e g) {L : Subgroup Y} (hLΩ : L ∈ Om R)
     (hzL : IsUniqueInvolution L t) {R₁ : Subgroup Y} (hR₁ : IsSylow2In R₁ L)

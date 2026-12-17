@@ -9,6 +9,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -82,29 +83,6 @@ theorem four_le_localRank_of_quotient {X : Subgroup G} (hQ : CFSG.Open.pCoreOf 2
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X) hX₄c hX₄e hX₄card hX₄N
 
 omit [Finite G] in
-theorem card_sup_zpowers [Finite G] (Y : Subgroup G) {y : G} (hy : orderOf y = 3) (hyY : y ∉ Y)
-    (hcomm : ∀ z ∈ Y, z * y = y * z) :
-    Nat.card (Y ⊔ Subgroup.zpowers y : Subgroup G) = Nat.card Y * 3 := by
-  have hYN : Y ≤ Subgroup.normalizer (Subgroup.zpowers y : Set G) := fun z hz =>
-    Sec12.mem_normalizer_zpowers_of_commute (hcomm z hz)
-  have h1 := Sec6.card_sup_mul_card_inf hYN
-  have hinf : Y ⊓ Subgroup.zpowers y = ⊥ := by
-    have hdvd : Nat.card (Y ⊓ Subgroup.zpowers y : Subgroup G) ∣ 3 := by
-      rw [← hy, ← Nat.card_zpowers]
-      exact Subgroup.card_dvd_of_le inf_le_right
-    rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h | h
-    · exact Subgroup.card_eq_one.mp h
-    · exfalso
-      have heq : Y ⊓ Subgroup.zpowers y = Subgroup.zpowers y :=
-        Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [h, Nat.card_zpowers, hy])
-      have hy' : y ∈ Y ⊓ Subgroup.zpowers y := by
-        rw [heq]
-        exact Subgroup.mem_zpowers y
-      exact hyY hy'.1
-  rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, hy] at h1
-  exact h1
-
-omit [Finite G] in
 theorem mem_pCoreOf_of_forall_comm_of_simple {J : Subgroup G}
     (hsimple : IsSimpleGroup (↥J ⧸ CFSG.pCore 2 ↥J))
     (hperf : Group.IsPerfect (↥J ⧸ CFSG.pCore 2 ↥J)) {y : G} (hy : y ∈ J)
@@ -124,7 +102,7 @@ theorem mem_pCoreOf_of_forall_comm_of_simple {J : Subgroup G}
     intro w
     obtain ⟨z, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥J) w
     have h1 : (⟨y, hy⟩ * z * (⟨y, hy⟩ : ↥J)⁻¹ * z⁻¹ : ↥J) ∈ CFSG.pCore 2 ↥J :=
-      (Sec18.mem_pCore_iff_mem_pCoreOf _).mpr (hc z z.2)
+      (Sec15.Push153.mem_pCore_iff_mem_pCoreOf _).mpr (hc z z.2)
     have h2 : π (⟨y, hy⟩ * z * (⟨y, hy⟩ : ↥J)⁻¹ * z⁻¹) = 1 := by
       rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
       exact h1
@@ -135,7 +113,7 @@ theorem mem_pCoreOf_of_forall_comm_of_simple {J : Subgroup G}
         _ = π z * π ⟨y, hy⟩ := by rw [h2, one_mul]
     exact h3.symm
   rw [hZ, Subgroup.mem_bot, hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hyc
-  exact (Sec18.mem_pCore_iff_mem_pCoreOf _).mp hyc
+  exact (Sec15.Push153.mem_pCore_iff_mem_pCoreOf _).mp hyc
 
 end Res7
 

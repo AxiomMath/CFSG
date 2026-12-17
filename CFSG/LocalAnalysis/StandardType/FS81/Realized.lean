@@ -191,3 +191,23 @@ theorem card_spSet_le (k : ℕ) (p : Equiv.Perm (Fin k) → (Fin k → ZMod 3) �
 end CFSG.StandardType.FrameRoute.FS81
 
 end
+
+namespace CFSG.StandardType.FrameRoute.FS81
+
+end CFSG.StandardType.FrameRoute.FS81
+
+namespace CFSG.StandardType.FrameRoute.FS81
+open CFSG.Open
+open scoped Matrix
+
+public theorem _root_.CFSG.StandardType.FrameRoute.FS81.Basis3.isElemAbelian_span {G : Type} [Group G] {k : ℕ} (B : Basis3 G k) :
+    IsElemAbelian 3 B.span := by
+  rw [Basis3.span]
+  refine IsElemAbelian.closure_of_commute ?_ ?_
+  · rintro a ⟨i, rfl⟩ b ⟨j, rfl⟩
+    exact (B.comm i j).eq
+  · rintro a ⟨i, rfl⟩
+    rw [← B.ord i]
+    exact pow_orderOf_eq_one (B.b i)
+
+end CFSG.StandardType.FrameRoute.FS81

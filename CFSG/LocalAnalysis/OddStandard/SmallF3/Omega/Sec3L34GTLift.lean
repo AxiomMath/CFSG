@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GTHullB
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PBase
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -16,7 +18,7 @@ theorem l34g_lift {A C : Type} [Group A] [Group C] [Finite A] (φ : A →* C)
     ∃ b₁ : A, φ b₁ = b ∧ IsI4PlusIn (⊤ : Subgroup A) b₁ := by
   classical
   obtain ⟨hb2, B, hbB, hBle, hBsub, hBSL⟩ := hb
-  have hbsq : b * b = 1 := sec63P_mul_self hb2
+  have hbsq : b * b = 1 := mul_self_eq_one_of_orderOf_eq_two hb2
   have hHle : l34g_oddHull φ B ≤ B.comap φ := l34g_oddHull_le φ B
   have hmap : (l34g_oddHull φ B).map φ = B := l34g_map_oddHull φ hφ hBSL
   have hodd : Odd (Nat.card ↥(l34g_oddHull φ B ⊓ φ.ker)) :=

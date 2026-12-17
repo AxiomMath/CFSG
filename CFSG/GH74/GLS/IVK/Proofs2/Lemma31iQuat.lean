@@ -38,6 +38,8 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
@@ -48,20 +50,6 @@ open QuaternionGroup
 namespace Lemma31iQuat
 
 variable {m : ℕ}
-
-theorem inv_a' (i : ZMod (2 * m)) : (a i : QuaternionGroup m)⁻¹ = a (-i) := by
-  apply inv_eq_of_mul_eq_one_right
-  rw [a_mul_a, add_neg_cancel, one_def]
-
-theorem inv_xa' (i : ZMod (2 * m)) :
-    (xa i : QuaternionGroup m)⁻¹ = xa ((m : ZMod (2 * m)) + i) := by
-  apply inv_eq_of_mul_eq_one_right
-  rw [xa_mul_xa]
-  have h2m : ((2 * m : ℕ) : ZMod (2 * m)) = 0 := ZMod.natCast_self _
-  have : (m : ZMod (2 * m)) + ((m : ZMod (2 * m)) + i) - i = ((2 * m : ℕ) : ZMod (2 * m)) := by
-    push_cast
-    ring
-  rw [this, h2m, one_def]
 
 theorem involution_eq (hm : m ≠ 0) (x : QuaternionGroup m) (hx : x * x = 1) (hx1 : x ≠ 1) :
     x = a (m : ZMod (2 * m)) := by
@@ -114,7 +102,7 @@ theorem exists_dj_quat (hm : 2 ≤ m) (q : QuaternionGroup m)
     refine ⟨a 1, xa 0, orderOf_a_one, ?_, ?_, ?_, ⟨i.val, ?_⟩⟩
     · rw [a_one_pow]
     · rw [xa_mul_xa]; simp
-    · rw [inv_xa', inv_a', xa_mul_a, xa_mul_xa]
+    · rw [inv_xa, inv_a, xa_mul_a, xa_mul_xa]
       congr 1
       have h2m : ((2 * m : ℕ) : ZMod (2 * m)) = 0 := ZMod.natCast_self _
       push_cast at h2m
@@ -122,7 +110,7 @@ theorem exists_dj_quat (hm : 2 ≤ m) (q : QuaternionGroup m)
     · rw [a_one_pow, ZMod.natCast_zmod_val]
   | xa i =>
     have h := hn (a 1)
-    rw [inv_a', a_mul_xa, xa_mul_a, xa_mul_a] at h
+    rw [inv_a, a_mul_xa, xa_mul_a, xa_mul_a] at h
     rcases h with h | h
     · exfalso
       have h1 := QuaternionGroup.xa.inj h
@@ -143,7 +131,7 @@ theorem exists_dj_quat (hm : 2 ≤ m) (q : QuaternionGroup m)
       · rw [xa_sq]
       · rw [a_mul_a]
         norm_num
-      · rw [inv_xa', inv_a', a_mul_xa, xa_mul_a]
+      · rw [inv_xa, inv_a, a_mul_xa, xa_mul_a]
         congr 1
         have h4 : (4 : ZMod (2 * 2)) = 0 := by decide
         push_cast

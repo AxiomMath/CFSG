@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Reduction
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeAmbientCentralizerGeneration
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -106,7 +107,7 @@ theorem gLAPPrimeCoreOf_centralizer_conj (g s : S) :
     (MulAut.conj g : S ≃* S).injective
   have hmap := map_glaPPrimeCoreOf_of_injective p (MulAut.conj g : S ≃* S).toMonoidHom hψ
     (Subgroup.centralizer ({s} : Set S))
-  have hc := map_inf_centralizer_of_injective (MulAut.conj g : S ≃* S).toMonoidHom hψ ⊤ s
+  have hc := map_inf_centralizer_singleton (MulAut.conj g : S ≃* S).toMonoidHom hψ ⊤ s
   rw [top_inf_eq, Subgroup.map_top_of_surjective _ (MulAut.conj g : S ≃* S).surjective,
     top_inf_eq] at hc
   rw [hc] at hmap
@@ -157,7 +158,7 @@ theorem planeCondP_of_sylow [Finite S] (hp : p.Prime) (T : Sylow p S) (Z : Subgr
   · intro a ha ha1
     obtain ⟨z, hz, rfl⟩ := Subgroup.mem_map.1 ha
     have hz1 : z ≠ 1 := fun e => ha1 (by rw [e, map_one])
-    have hc := map_inf_centralizer_of_injective ψ hψ ⊤ z
+    have hc := map_inf_centralizer_singleton ψ hψ ⊤ z
     rw [top_inf_eq, Subgroup.map_top_of_surjective _ (MulAut.conj g⁻¹ : S ≃* S).surjective,
       top_inf_eq] at hc
     rw [← hc]

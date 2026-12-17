@@ -34,7 +34,7 @@ theorem subgroup_class_member_inheritance {H : Subgroup G} {z : G}
   obtain ⟨k, hk⟩ := hrc
   have hkr : rightConjugateElem z (k : G) = r := hk
   have hdatum : InvolutionPointLocalEmbedding H r := by
-    have hl := local_point_datum_right_conjugate h (k : G)
+    have hl := ProperTwoGeneratedCore.LocalCriterionTripleSylow.local_embedding_right_conjugate h (k : G)
     rwa [minimalLocalFailure_point_right_conjugate H k k.2, hkr] at hl
   have hcentr : InvolutionPointCentralSylow r := by
     have hc := minimalLocalFailure_central_sylow_right_conjugate hcentral (k : G)
@@ -50,7 +50,7 @@ theorem subgroup_class_member_inheritance {H : Subgroup G} {z : G}
     · rintro ⟨hsD, hsY⟩
       obtain ⟨a, ha⟩ := subgroup_class_conjugate_mem_point hdatum S hrS hrcenter Y hrY
         (hDr.symm ▸ hsD) hsY
-      have hs'D : (a : G)⁻¹ * s * a ∈ involutionPointClass z := conj_mem_pointClass hsD a
+      have hs'D : (a : G)⁻¹ * s * a ∈ involutionPointClass z := ComponentClassification.AschbacherStrongEmbedding.class_conj_mem hsD a
       have hs'Y : (a : G)⁻¹ * s * a ∈ Y := Y.mul_mem (Y.mul_mem (Y.inv_mem a.2) hsY) a.2
       have hs'Q : (a : G)⁻¹ * s * a ∈ (Q : Set G) \ {1} := by
         rw [← class_inter_point h hQclass]
@@ -66,7 +66,7 @@ theorem subgroup_class_member_inheritance {H : Subgroup G} {z : G}
           rw [hy]
           group
     · rintro ⟨y, rfl⟩
-      refine ⟨conj_mem_pointClass hrD y, ?_⟩
+      refine ⟨ComponentClassification.AschbacherStrongEmbedding.class_conj_mem hrD y, ?_⟩
       exact Y.mul_mem (Y.mul_mem (Y.inv_mem y.2) hrY) y.2
   refine ⟨hlocal, hsylow hcentr, hDY, ?_⟩
   intro w hw

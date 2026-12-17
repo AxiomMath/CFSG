@@ -4,14 +4,10 @@ public import CFSG.LieType.SeitzGeneration.ExcWideThree.DiagParabolicTw
 public import CFSG.LocalAnalysis.StandardType.GGTwE6RootKillDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InComplement
 public import CFSG.RankThree.PartOne.TCX.ParabolicConj
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Rank1
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2Generic
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
-public import CFSG.ClassicalInvolution.Models.Transfer
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.Basic
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.D4Dichotomy
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.E6Isotropic
@@ -43,10 +39,8 @@ public import CFSG.LocalAnalysis.GL83PartI.I_22_5.Setup
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.General
 public import CFSG.Quasithin.Background.B216Quotient
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E3OffenderB
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S152N11
@@ -64,6 +58,8 @@ public import CFSG.SignalizerFunctorTheorem.CatalogBridge.StabilizerLift
 public import CFSG.Sporadic.J4.QT2LocProof
 public import Certificates.Certificate17002
 public import Certificates.Certificate17951
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
 
 public section
 
@@ -167,7 +163,7 @@ theorem exists_conj_mem_parabolic_sup_torus (K : Type) [Field K] [Finite K] (σ 
 theorem mapsLabelWt_rootDiag {τ : Tag} {K : Type} [Field K] (b : Fin τ.rank → Kˣ) :
     MapsLabelWt (rootDiag b : Module.End K (RootModule τ K)) id := by
   intro a c hac
-  rw [rootDiag_single, Finsupp.smul_apply, Finsupp.single_apply] at hac
+  rw [rootDiag_single, smul_apply, Finsupp.single_apply] at hac
   split_ifs at hac with h
   · rw [h]
     rfl
@@ -348,7 +344,7 @@ theorem baseChangeGL_commute_leviCochar {K L : Type} [Field K] [Field L] (ι : K
           (Subgroup.mem_inf.1 hg).1)
     · obtain ⟨b, -, rfl⟩ := (mem_twistedE6DiagGL_iff K σ).1 hg
       refine Subgroup.mem_comap.2 (Subgroup.mem_centralizer_singleton_iff.2 ?_)
-      rw [commute_iff_eq, leviCochar_apply, baseChangeGL_rootDiagUnit, ← rootDiagUnit_mul,
+      rw [commute_iff_eq, leviCochar_apply, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, ← rootDiagUnit_mul,
         ← rootDiagUnit_mul, mul_comm]
   exact Subgroup.mem_centralizer_singleton_iff.1 (Subgroup.mem_comap.1 (hle hm))
 
@@ -464,7 +460,7 @@ theorem leviSplitStep_holds : LeviSplitStep := by
     change (baseChangeGL ι h)⁻¹ * leviCochar (AlgebraicClosure K) J c *
       (baseChangeGL ι h)⁻¹⁻¹ ∈ adjointGroup TwistTag.E6.tag (AlgebraicClosure K)
     rw [inv_inv, leviCochar_apply]
-    exact mul_mem (mul_mem (inv_mem hhA) (rootDiagUnit_mem_adjointGroup_of_isAlgClosed _)) hhA
+    exact mul_mem (mul_mem (inv_mem hhA) (ExcFrames.rootDiagUnit_mem_adjointGroup _)) hhA
   ·
     change twistHom TwistTag.E6 (AlgebraicClosure K) Fr ((baseChangeGL ι h)⁻¹ *
       leviCochar (AlgebraicClosure K) J c * (baseChangeGL ι h)⁻¹⁻¹) = (baseChangeGL ι h)⁻¹ *

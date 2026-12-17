@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.AGL81I811CycDefs
 public import CFSG.LocalAnalysis.GLTheoremB.SchreierTools
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Sections
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -10,17 +15,11 @@ namespace CFSG.AGLEmbeddingD2.Tits.MsideParabolicEscape.I811
 
 variable {X : Type} [Group X]
 
-theorem map_conj_eq_of_mem_normalizer' {H : Subgroup X} {g : X}
-    (hg : g ∈ Subgroup.normalizer (H : Set X)) : H.map (MulAut.conj g).toMonoidHom = H := by
-  refine SetLike.coe_injective ?_
-  rw [Subgroup.coe_map]
-  exact Subgroup.mem_normalizer_iff_conj_image_eq.1 hg
-
 @[expose] noncomputable def conjAut {J : Subgroup X} {l : X}
     (hl : l ∈ Subgroup.normalizer (J : Set X)) :
     ↥J ≃* ↥J :=
   (MulEquiv.subgroupMap (MulAut.conj l) J).trans
-    (MulEquiv.subgroupCongr (map_conj_eq_of_mem_normalizer' hl))
+    (MulEquiv.subgroupCongr (map_conj_eq_self hl))
 
 theorem conjAut_coe {J : Subgroup X} {l : X} (hl : l ∈ Subgroup.normalizer (J : Set X))
     (x : J) :
@@ -374,37 +373,6 @@ theorem relIndex_sup_of_normal {J A Y : Subgroup X} (hAJ : A ≤ J) (hYJ : Y ≤
     _ = A.relIndex Y * (Y.relIndex A * Nat.card ↥(A ⊓ Y)) := by rw [← e4]; ring
 
 omit [Finite X] in
-theorem mem_normalizer_sup {A B : Subgroup X} {g : X} (hA : g ∈ Subgroup.normalizer (A : Set X))
-    (hB : g ∈ Subgroup.normalizer (B : Set X)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup X) : Set X) := by
-  rw [Subgroup.mem_normalizer_iff_conj_image_eq]
-  have h := congrArg (fun H : Subgroup X => (H : Set X))
-    (show (A ⊔ B).map (MulAut.conj g).toMonoidHom = A ⊔ B by
-      rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer' hA, map_conj_eq_of_mem_normalizer' hB])
-  simpa [Subgroup.coe_map] using h
-
-omit [Finite X] in
-theorem mem_normalizer_inf {A B : Subgroup X} {g : X} (hA : g ∈ Subgroup.normalizer (A : Set X))
-    (hB : g ∈ Subgroup.normalizer (B : Set X)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup X) : Set X) := by
-  rw [Subgroup.mem_normalizer_iff_conj_image_eq]
-  have h := congrArg (fun H : Subgroup X => (H : Set X))
-    (show (A ⊓ B).map (MulAut.conj g).toMonoidHom = A ⊓ B by
-      rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective, map_conj_eq_of_mem_normalizer' hA,
-        map_conj_eq_of_mem_normalizer' hB])
-  simpa [Subgroup.coe_map] using h
-
-omit [Finite X] in
-theorem mem_normalizer_commutator {A : Subgroup X} {g : X}
-    (hA : g ∈ Subgroup.normalizer (A : Set X)) :
-    g ∈ Subgroup.normalizer ((⁅A, A⁆ : Subgroup X) : Set X) := by
-  rw [Subgroup.mem_normalizer_iff_conj_image_eq]
-  have h := congrArg (fun H : Subgroup X => (H : Set X))
-    (show (⁅A, A⁆).map (MulAut.conj g).toMonoidHom = ⁅A, A⁆ by
-      rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer' hA])
-  simpa [Subgroup.coe_map] using h
-
-omit [Finite X] in
 theorem normal_subgroupOf_of_commutator_le {J Z : Subgroup X} (h : ⁅J, J⁆ ≤ Z) :
     (Z.subgroupOf J).Normal := by
   refine ⟨fun n hn g => ?_⟩
@@ -464,7 +432,7 @@ theorem not_two_dvd_relIndex_inf_of_perfect (hSz : KFactCoprimeThreeTwoPart)
   have hcJ : ⁅J, J⁆ ≤ J := Subgroup.commutator_le_self J
   have hYJ : Y ≤ J := sup_le hcJ hUJ
   have hLY : L₀ ≤ Subgroup.normalizer (Y : Set X) := fun l hl =>
-    mem_normalizer_sup (mem_normalizer_commutator (hLJ hl)) (hLU hl)
+    mem_normalizer_sup_of_mem (elemMod_normalizer_comm (hLJ hl)) (hLU hl)
   by_cases hYeq : Y = J
   · exfalso
     have hUn : (U.subgroupOf J).Normal :=
@@ -504,8 +472,8 @@ theorem not_two_dvd_relIndex_inf_of_perfect (hSz : KFactCoprimeThreeTwoPart)
       have : Nontrivial ((↥J ⧸ U.subgroupOf J) ⧸ N) := hsimple.toNontrivial
       exact Group.IsPerfect.not_isMulCommutative ((↥J ⧸ U.subgroupOf J) ⧸ N) inferInstance
     have hKE : CFSG.Open.IsKGroup (↥J ⧸ U.subgroupOf J) :=
-      CFSG.LocalAnalysis.GLTheoremB.isKGroup_quotient'
-        (CFSG.LocalAnalysis.GLTheoremB.isKGroup_subgroup' hK J) _
+      Open.IsKGroup.quotient
+        (Open.IsKGroup.subgroup hK J) _
     have hcat := isCatalogGroup_of_isKGroup_quotient hKE N hsimple hnab
     have hdvdE : Nat.card ((↥J ⧸ U.subgroupOf J) ⧸ N) ∣ Nat.card (↥J ⧸ U.subgroupOf J) :=
       Subgroup.card_quotient_dvd_card N
@@ -538,7 +506,7 @@ theorem not_two_dvd_relIndex_inf_of_perfect (hSz : KFactCoprimeThreeTwoPart)
     have : (Z.subgroupOf J).Normal := normal_subgroupOf_of_commutator_le hcZ
     have : (Y.subgroupOf J).Normal := normal_subgroupOf_of_commutator_le le_sup_left
     have hLZ : L₀ ≤ Subgroup.normalizer (Z : Set X) := fun l hl =>
-      mem_normalizer_sup (hLY hl) (mem_normalizer_inf (hLJ hl) (hLB hl))
+      mem_normalizer_sup_of_mem (hLY hl) (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hLJ hl) (hLB hl))
     have hZodd := not_two_dvd_relIndex_of_comm (J := J) (Z := Z) (L₀ := L₀) (A₀ := A₀) (U := U)
       hZJ (fun a ha b hb => hcZ (Subgroup.commutator_mem_commutator ha hb)) hLJ hLZ hAL hA3 hJ3
       (fun x hx => (le_sup_right : J ⊓ B₀ ≤ Z) ⟨hx.1, hC hx⟩) (le_sup_right.trans le_sup_left)

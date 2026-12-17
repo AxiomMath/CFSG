@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec19.Step1919O2
 import CFSG.RankThree.PartTwo.Sec19.Step199Proof
 import CFSG.RankThree.PartTwo.Sec19.Step1910O2Proof
 public import CFSG.RankThree.PartTwo.Sec19.Step1910Proof
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -15,14 +18,6 @@ open CFSG.RankThree.PartTwo.Late CFSG.RankThree.PartTwo.Sec13
 namespace Step1919Narrow
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem not_mem_pCoreOf_of_pow_three {K : Subgroup G} {x : G} (hx3 : x ^ 3 = 1)
-    (hx1 : x ≠ 1) : x ∉ CFSG.Open.pCoreOf 2 K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro hx
-  obtain ⟨j, hj⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K ⟨x, hx⟩
-  exact hx1 (eq_one_of_pow_two_pow_of_pow_three_pow (j := j) (k := 1)
-    (by simpa using congrArg Subtype.val hj) (by rw [pow_one]; exact hx3))
 
 omit [Finite G] in
 theorem not_mem_of_exists_not_mem {M K : Subgroup G} (hKM : K ≤ M) {z : G}
@@ -73,31 +68,6 @@ theorem conj_forall_mem {M K : Subgroup G} {b w : G} (hb : b ∈ M) (hwb : w * b
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M hb) _).mp (hw k hk)
 
 omit [Finite G] in
-theorem mem_normalizer_centralizer {X : Type*} [Group X] {S : Subgroup X} {g : X}
-    (hg : g ∈ Subgroup.normalizer (S : Set X)) :
-    g ∈ Subgroup.normalizer (Subgroup.centralizer (S : Set X) : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  simp only [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hh s hs
-    have hs' : g⁻¹ * s * g ∈ S := by
-      have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) s).mp hs
-      simpa using this
-    have h1 := hh _ hs'
-    calc s * (g * h * g⁻¹) = g * ((g⁻¹ * s * g) * h) * g⁻¹ := by group
-      _ = g * (h * (g⁻¹ * s * g)) * g⁻¹ := by rw [h1]
-      _ = g * h * g⁻¹ * s := by group
-  · intro hh s hs
-    have hs' : g * s * g⁻¹ ∈ S := (Subgroup.mem_normalizer_iff.mp hg s).mp hs
-    have h1 := hh _ hs'
-    have e1 : g * (s * h) * g⁻¹ = g * (h * s) * g⁻¹ := by
-      calc g * (s * h) * g⁻¹ = (g * s * g⁻¹) * (g * h * g⁻¹) := by group
-        _ = (g * h * g⁻¹) * (g * s * g⁻¹) := h1
-        _ = g * (h * s) * g⁻¹ := by group
-    exact mul_left_cancel (mul_right_cancel e1)
-
-omit [Finite G] in
 theorem mk_mem_normalizer_map {M J : Subgroup G} (b : M)
     (hb : (b : G) ∈ Subgroup.normalizer (J : Set G)) :
     QuotientGroup.mk' (CFSG.pCore 2 M) b ∈ Subgroup.normalizer
@@ -132,13 +102,13 @@ theorem exists_not_mem_of_not_mem_center {M J : Subgroup G} (hJM : J ∈ oTwoCom
     exact (hall g).symm
   refine ⟨g, g.2, fun h => hg ?_⟩
   have h2 : (z * g * z⁻¹ * g⁻¹ : J) ∈ CFSG.pCore 2 J := by
-    rw [Step1911EndProof.mem_pCore_iff]
+    rw [Quasithin.szN4_mem_pCore_iff]
     exact Step1910Proof.inf_pCoreOf_le hJM ⟨(z * g * z⁻¹ * g⁻¹ : J).2, h⟩
   have h3 : ((z * g * z⁻¹ * g⁻¹ : J) : J ⧸ CFSG.pCore 2 J) = 1 :=
     (QuotientGroup.eq_one_iff _).mpr h2
   rw [QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv,
     QuotientGroup.mk_inv] at h3
-  exact Step1910O2Proof.mul_comm_of_commutator_eq_one h3
+  exact Semidihedral.Local.mul_comm_of_mul_mul_inv_mul_inv_eq_one h3
 
 theorem pow_three_mem_of_mk {M J : Subgroup G} (hJM : J ∈ oTwoComponentsIn M) (z : J)
     (hz : (z : J ⧸ CFSG.pCore 2 J) ^ 3 = 1) : (z : G) ^ 3 ∈ CFSG.Open.pCoreOf 2 M := by
@@ -146,7 +116,7 @@ theorem pow_three_mem_of_mk {M J : Subgroup G} (hJM : J ∈ oTwoComponentsIn M) 
   have h1 : z ^ 3 ∈ CFSG.pCore 2 J := by
     rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_pow]
     exact hz
-  rw [Step1911EndProof.mem_pCore_iff] at h1
+  rw [Quasithin.szN4_mem_pCore_iff] at h1
   exact Sec18.pCoreOf_le_pCoreOf_of_mem_oTwoComponentsIn hJM (by simpa using h1)
 
 omit [Finite G] in
@@ -167,8 +137,8 @@ theorem map_conj_ne {J : Subgroup G} {e : G} (he3 : e ^ 3 = 1)
     exact Subgroup.mul_mem _ h2 h2
   · apply h1
     have h3 := congrArg (Subgroup.map (MulAut.conj e⁻¹).toMonoidHom) h
-    rw [Step199Proof.map_conj_map_conj, Step199Proof.map_conj_map_conj, inv_mul_cancel,
-      Step199Proof.map_conj_one, show e⁻¹ * (e * e) = e by group] at h3
+    rw [LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, inv_mul_cancel,
+      conj_map_one, show e⁻¹ * (e * e) = e by group] at h3
     exact h3
 
 end Step1919Narrow

@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds
 public import CFSG.Yardstones.Md0ec50421ce4.Definitions
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Mathlib.Analysis.Normed.Ring.Lemmas
 
 public section
 
@@ -29,13 +32,6 @@ theorem pow_dvd_div {q e R g : ℕ} (hg : Nat.Coprime q g) (hgd : g ∣ q ^ e * 
   have h1 : q ^ e ∣ g * (q ^ e * R / g) := ⟨R, hmul⟩
   exact (Nat.Coprime.pow_left e hg).dvd_of_dvd_mul_left h1
 
-theorem two_le_two_pow {f : ℕ} (hf : 1 ≤ f) : 2 ≤ 2 ^ f := by
-  calc 2 = 2 ^ 1 := by norm_num
-    _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-
-theorem card_two_pow {q : TauCeti.PrimePower} (hp : q.p = 2) : q.card = 2 ^ q.exponent := by
-  rw [TauCeti.PrimePower.card_def, hp]
-
 theorem tri_bounds {n f : ℕ} (hn : 1 ≤ n) (hf : 1 ≤ f) (hb : f * (n * (n + 1) / 2) ≤ 12) :
     n ≤ 4 ∧ f ≤ 12 := by
   constructor
@@ -60,7 +56,7 @@ theorem orderA_pow_dvd {n q : ℕ} (hn : 1 ≤ n) (hq2 : 2 ≤ q) :
     q ^ (n * (n + 1) / 2) ∣ orderA n q := by
   have hmem : 2 ∈ Icc 2 (n + 1) := by simp; omega
   have hGd : Nat.gcd (n + 1) (q - 1) ∣ q ^ (n * (n + 1) / 2) * ∏ i ∈ Icc 2 (n + 1), (q ^ i - 1) :=
-    Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans (sub_one_dvd_sq_sub_one q)).trans
+    Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q)).trans
       (Finset.dvd_prod_of_mem (fun i => q ^ i - 1) hmem)) _
   exact pow_dvd_div (coprime_of_dvd_sub_one hq2 (Nat.gcd_dvd_right _ _)) hGd
 
@@ -69,7 +65,7 @@ theorem orderTwistedA_pow_dvd {n q : ℕ} (hn : 1 ≤ n) (hq2 : 2 ≤ q) :
   have hmem : 2 ∈ Icc 2 (n + 1) := by simp; omega
   have hfac : q + 1 ∣ (fun i => if Even i then q ^ i - 1 else q ^ i + 1) 2 := by
     show q + 1 ∣ (if Even 2 then q ^ 2 - 1 else q ^ 2 + 1)
-    simpa using add_one_dvd_sq_sub_one q (by omega)
+    simpa using l154_dvd_sq_sub_one q (by omega)
   have hGd : Nat.gcd (n + 1) (q + 1) ∣ q ^ (n * (n + 1) / 2) *
       ∏ i ∈ Icc 2 (n + 1), (if Even i then q ^ i - 1 else q ^ i + 1) :=
     Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans hfac).trans
@@ -100,18 +96,6 @@ theorem orderTwistedD_pow_dvd {n q : ℕ} (hn : 1 ≤ n) :
   refine pow_dvd_div (coprime_of_dvd_pow_add_one hn (Nat.gcd_dvd_right _ _)) ?_
   exact Dvd.dvd.mul_left ((Nat.gcd_dvd_right _ _).trans (dvd_mul_right _ _)) _
 
-theorem orderG2_pow_dvd (q : ℕ) : q ^ 6 ∣ orderG2 q := by
-  unfold orderG2; simp only [mul_assoc]; exact dvd_mul_right _ _
-
-theorem orderTrialityD4_pow_dvd (q : ℕ) : q ^ 12 ∣ orderTrialityD4 q := by
-  unfold orderTrialityD4; simp only [mul_assoc]; exact dvd_mul_right _ _
-
-theorem orderSuzuki_pow_dvd (q : ℕ) : q ^ 2 ∣ orderSuzuki q := by
-  unfold orderSuzuki; simp only [mul_assoc]; exact dvd_mul_right _ _
-
-theorem orderF4_pow_dvd (q : ℕ) : q ^ 24 ∣ orderF4 q := by
-  unfold orderF4; simp only [mul_assoc]; exact dvd_mul_right _ _
-
 theorem orderTwistedF4_pow_dvd (q : ℕ) : q ^ 12 ∣ orderTwistedF4 q := by
   unfold orderTwistedF4; simp only [mul_assoc]; exact dvd_mul_right _ _
 
@@ -119,25 +103,22 @@ theorem orderE6_pow_dvd {q : ℕ} (hq2 : 2 ≤ q) : q ^ 36 ∣ orderE6 q := by
   unfold orderE6
   simp only [mul_assoc]
   refine pow_dvd_div (coprime_of_dvd_sub_one hq2 (Nat.gcd_dvd_right _ _)) ?_
-  exact Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans (sub_one_dvd_sq_sub_one q)).trans
+  exact Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q)).trans
     ((((((dvd_refl _).mul_left _).mul_left _).mul_left _).mul_left _).mul_left _)) _
 
 theorem orderTwistedE6_pow_dvd {q : ℕ} (hq2 : 2 ≤ q) : q ^ 36 ∣ orderTwistedE6 q := by
   unfold orderTwistedE6
   simp only [mul_assoc]
   refine pow_dvd_div (coprime_of_dvd_add_one (Nat.gcd_dvd_right _ _)) ?_
-  exact Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans (add_one_dvd_sq_sub_one q (by omega))).trans
+  exact Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans (l154_dvd_sq_sub_one q (by omega))).trans
     ((((((dvd_refl _).mul_left _).mul_left _).mul_left _).mul_left _).mul_left _)) _
 
 theorem orderE7_pow_dvd {q : ℕ} (hq2 : 2 ≤ q) : q ^ 63 ∣ orderE7 q := by
   unfold orderE7
   simp only [mul_assoc]
   refine pow_dvd_div (coprime_of_dvd_sub_one hq2 (Nat.gcd_dvd_right _ _)) ?_
-  exact Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans (sub_one_dvd_sq_sub_one q)).trans
+  exact Dvd.dvd.mul_left (((Nat.gcd_dvd_right _ _).trans (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q)).trans
     (((((((dvd_refl _).mul_left _).mul_left _).mul_left _).mul_left _).mul_left _).mul_left _)) _
-
-theorem orderE8_pow_dvd (q : ℕ) : q ^ 120 ∣ orderE8 q := by
-  unfold orderE8; simp only [mul_assoc]; exact dvd_mul_right _ _
 
 theorem gridA : ∀ n ∈ ([1, 2, 3, 4] : List ℕ),
     ∀ f ∈ ([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12] : List ℕ), orderA n (2 ^ f) ∣ N8 →
@@ -327,7 +308,7 @@ theorem chev2_index_good (d : TauCeti.LieTypeIndex) (hv : d.Valid) (hch : d.char
     decide +kernel
   | suzuki m =>
     have hdvd' : orderSuzuki (2 ^ (2 * m + 1)) ∣ N8 := hdvd
-    have hb := two_pow_pow_le ((orderSuzuki_pow_dvd (2 ^ (2 * m + 1))).trans hdvd')
+    have hb := two_pow_pow_le ((RankThree.PartTwo.Sec4.Ronan148L.sq_dvd_orderSuzuki (2 ^ (2 * m + 1))).trans hdvd')
     have hm2 : m ≤ 2 := by omega
     exact (gridSz m (by simp; omega) hdvd').elim
   | reeG2 m =>

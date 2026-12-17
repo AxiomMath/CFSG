@@ -3,6 +3,7 @@ module
 public import CFSG.OddTranspositions.PartThree.Eleven.Wong.CentDiag
 public import CFSG.OddTranspositions.PartThree.Eleven.Wong.CentSL5
 import CFSG.GH74.GLS.SP.GenOrder
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -37,15 +38,15 @@ theorem card_closure_pair {G : Type*} [Group G] {a b : G} (ha : orderOf a = 2)
   have hinf : zpowers a ⊓ zpowers b = ⊥ := by
     refine eq_bot_iff.mpr fun g hg => ?_
     obtain ⟨hga, hgb⟩ := mem_inf.mp hg
-    rcases (mem_zpowers_of_orderOf_eq_two hb).mp hgb with h | h
+    rcases (ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two hb).mp hgb with h | h
     · rw [h]
       exact one_mem _
-    · rcases (mem_zpowers_of_orderOf_eq_two ha).mp hga with h' | h'
+    · rcases (ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two ha).mp hga with h' | h'
       · rw [h']
         exact one_mem _
       · exact absurd (h.symm.trans h') hne
   rw [Set.insert_eq, Subgroup.closure_union, ← Subgroup.zpowers_eq_closure,
-    ← Subgroup.zpowers_eq_closure, CFSG.GH74.GLS.SP.card_sup_of_inf_eq_bot hle hinf,
+    ← Subgroup.zpowers_eq_closure, inv_card_sup hle hinf,
     Nat.card_zpowers, Nat.card_zpowers, ha, hb]
 
 theorem sq_eq_one_of_mem_closure {G : Type*} [Group G] {s : Set G}
@@ -201,11 +202,11 @@ private theorem centralizer_t_inf_v_eq_sup [Finite G] :
   refine le_antisymm (fun g hg => ?_) (sup_le (inf_le_inf_right _ ?_) ?_)
   · obtain ⟨hgt, hgv⟩ := mem_inf.mp hg
     rcases D.mem_centralizer_t_iff.mp hgt with ⟨x, y, rfl⟩ | ⟨x, y, rfl⟩
-    · exact mem_sup_left (mem_inf.mpr ⟨D.mem_K_iff.mpr ⟨x, y, rfl⟩, hgv⟩)
+    · exact Subgroup.mem_sup_left (mem_inf.mpr ⟨D.mem_K_iff.mpr ⟨x, y, rfl⟩, hgv⟩)
     · have h := mul_mem hgv (inv_mem D.u_mem_centralizer_v)
       rw [mul_inv_cancel_right] at h
-      exact mul_mem (mem_sup_left (mem_inf.mpr ⟨D.mem_K_iff.mpr ⟨x, y, rfl⟩, h⟩))
-        (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left (mem_inf.mpr ⟨D.mem_K_iff.mpr ⟨x, y, rfl⟩, h⟩))
+        (Subgroup.mem_sup_right (mem_zpowers _))
   · intro g hg
     obtain ⟨x, y, rfl⟩ := D.mem_K_iff.mp hg
     rw [D.mem_centralizer_t_iff]
@@ -221,11 +222,11 @@ theorem card_centralizer_t_inf_centralizer_v [Finite G] :
   have hinf : (D.K ⊓ centralizer {D.v}) ⊓ zpowers D.u = ⊥ := by
     refine eq_bot_iff.mpr fun g hg => ?_
     obtain ⟨hgK, hgu⟩ := mem_inf.mp hg
-    rcases (mem_zpowers_of_orderOf_eq_two D.orderOf_u).mp hgu with h | h
+    rcases (ComponentClassification.UnbalancedAltSeven.mem_zpowers_of_orderOf_eq_two D.orderOf_u).mp hgu with h | h
     · rw [h]
       exact one_mem _
     · exact absurd (h ▸ (mem_inf.mp hgK).1) D.u_not_mem
-  rw [D.centralizer_t_inf_v_eq_sup, CFSG.GH74.GLS.SP.card_sup_of_inf_eq_bot
+  rw [D.centralizer_t_inf_v_eq_sup, inv_card_sup
     (zpowers_le.mpr hN) hinf, D.card_K_inf_centralizer_v, Nat.card_zpowers, D.orderOf_u]
 
 theorem orderOf_v : orderOf D.v = 2 := by
@@ -265,7 +266,7 @@ theorem E_eq_sup : D.E = closure {D.t, D.u} ⊔ D.J := by
   rw [show D.E = closure {D.t, D.u, D.v, D.w} from rfl, show D.J = closure {D.v, D.w} from rfl,
     ← Subgroup.closure_union, Set.insert_union, Set.singleton_union]
 
-private theorem commute_gens_E {a b : G} (ha : a ∈ ({D.t, D.u, D.v, D.w} : Set G))
+public theorem commute_gens_E {a b : G} (ha : a ∈ ({D.t, D.u, D.v, D.w} : Set G))
     (hb : b ∈ ({D.t, D.u, D.v, D.w} : Set G)) : Commute a b := by
   have h : Commute D.t b ∧ Commute D.u b ∧ Commute D.v b ∧ Commute D.w b := by
     rcases hb with rfl | rfl | rfl | rfl
@@ -296,7 +297,7 @@ theorem card_E : Nat.card D.E = 16 := by
   have hJc := D.J_le_centralizer_closure_t_u
   have hinf : closure {D.t, D.u} ⊓ D.J = ⊥ :=
     eq_bot_iff.mpr ((inf_le_inf_left _ D.J_le_A).trans D.closure_t_u_inf_A.le)
-  rw [D.E_eq_sup, CFSG.GH74.GLS.SP.card_sup_of_inf_eq_bot
+  rw [D.E_eq_sup, inv_card_sup
     (fun g hg => centralizer_le_normalizer _ (hJc hg)) hinf,
     card_closure_pair D.orderOf_t D.orderOf_u D.t_commute_u D.u_ne_t, D.card_J]
 
@@ -347,7 +348,7 @@ theorem centralizer_t_u_v [Finite G] : centralizer ({D.t, D.u, D.v} : Set G) = D
   have hdv := mul_mem (inv_mem hcv) (hc D.v (by simp))
   rw [inv_mul_cancel_left] at hdv
   rw [D.E_eq_sup]
-  exact mul_mem (mem_sup_left hcm) (mem_sup_right (D.d_mem_J_of_mem_centralizer_v hdv))
+  exact mul_mem (Subgroup.mem_sup_left hcm) (Subgroup.mem_sup_right (D.d_mem_J_of_mem_centralizer_v hdv))
 
 end SwapData
 

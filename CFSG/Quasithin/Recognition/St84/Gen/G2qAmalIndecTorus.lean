@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Recognition.St84.Gen.G2qAmalIndecBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -10,21 +12,9 @@ open Matrix CFSG.Open CFSG.Quasithin CFSG.Quasithin.F1 CFSG.QuasithinUnique
 open CFSG.LieType.BorelTits CFSG.CGT.Timmesfeld75
 open scoped MatrixGroups commutatorElement
 
-private theorem conj_mem_of_mem_normalizer {G : Type*} [Group G] {K : Subgroup G} {g k : G}
-    (hg : g ∈ Subgroup.normalizer (K : Set G)) (hk : k ∈ K) : g * k * g⁻¹ ∈ K :=
-  (Subgroup.mem_normalizer_iff.mp hg k).mp hk
-
 variable {G : Type} [Group G] [Finite G] {L1 L2 S : Subgroup G} {f : ℕ}
 
 attribute [local instance] G2qCoord.field G2qCoord.fintype
-
-private theorem le_left_of_g2q (hH : Hyp111 L1 L2 S) (hD : G2qLocalData L1 L2 S f)
-    (h1 : IsL2Quot f (oTwoQuot ↥L1)) (h2 : IsL2Quot f (oTwoQuot ↥L2)) : S ≤ L1 :=
-  (hD.borelOf_inf_borelOf hH h1 h2).symm.le.trans (inf_le_left.trans (borelOf_le L1 S))
-
-private theorem le_right_of_g2q (hH : Hyp111 L1 L2 S) (hD : G2qLocalData L1 L2 S f)
-    (h1 : IsL2Quot f (oTwoQuot ↥L1)) (h2 : IsL2Quot f (oTwoQuot ↥L2)) : S ≤ L2 :=
-  (hD.borelOf_inf_borelOf hH h1 h2).symm.le.trans (inf_le_right.trans (borelOf_le L2 S))
 
 omit [Finite G] in
 theorem G2qCoord.alpha_eq_of_inv_mul_mem {L : Subgroup G} (c : G2qCoord L S f) {x y : G}
@@ -66,7 +56,7 @@ theorem G2qCoordRight.natSecVec_snd_eq_zero_of_mem_inf (hH : Hyp111 L1 L2 S)
     (hD.centerOf_pCoreOf_left_le_right hH h1 h2 (hD.commutator_mem_centerOf_left hx hy1))
   have h0 := (natSecVec_eq_zero_iff hβker (c.le_pCoreOf hW)).mpr hW
   have hc : x * y * x⁻¹ ∈ pCoreOf 2 L2 :=
-    conj_mem_of_mem_normalizer (le_normalizer_pCoreOf 2 L2 hxL2) hy2
+    uq_conj_mem (le_normalizer_pCoreOf 2 L2 hxL2) hy2
   rw [natSecVec_commutator hβeq ⟨x, hxL2⟩ hy2 hc, hxα] at h0
   have k := congrFun h0 0
   rw [Pi.sub_apply, utriElt_mulVec_apply_zero, one_mul] at k
@@ -107,9 +97,9 @@ theorem G2qLocalData.exists_conj_commutator_eq_mul (hD : G2qLocalData L1 L2 S f)
         z₁ * (h * (l * x * l⁻¹) * h⁻¹ * (l * x * l⁻¹)⁻¹) * z₂ := by
   have hk : (h * l * h⁻¹ * l⁻¹)⁻¹ ∈ pCoreOf 2 L1 := inv_mem ((mem_trivOTwoQuot.mp ht1).2 l hl)
   have hx' : l * x * l⁻¹ ∈ pCoreOf 2 L1 :=
-    conj_mem_of_mem_normalizer (le_normalizer_pCoreOf 2 L1 hl) hx
+    uq_conj_mem (le_normalizer_pCoreOf 2 L1 hl) hx
   have hφ : h * (l * x * l⁻¹) * h⁻¹ * (l * x * l⁻¹)⁻¹ ∈ pCoreOf 2 L1 :=
-    mul_mem (conj_mem_of_mem_normalizer hhQ hx') (inv_mem hx')
+    mul_mem (uq_conj_mem hhQ hx') (inv_mem hx')
   refine ⟨⁅(h * l * h⁻¹ * l⁻¹)⁻¹, h * (l * x * l⁻¹) * h⁻¹ * (l * x * l⁻¹)⁻¹⁆,
     hD.commutator_mem_centerOf_left hk hφ, ⁅(h * l * h⁻¹ * l⁻¹)⁻¹, l * x * l⁻¹⁆,
     hD.commutator_mem_centerOf_left hk hx', ?_⟩
@@ -126,23 +116,23 @@ private theorem conj_mul_inv_mem_W_of_triv (hH : Hyp111 L1 L2 S) (hD : G2qLocalD
   have hd : ∀ b ∈ pCoreOf 2 L2, h * b * h⁻¹ * b⁻¹ ∈ pCoreOf 2 L1 ∧
       h * b * h⁻¹ * b⁻¹ ∈ pCoreOf 2 L2 := fun b hb =>
     ⟨(mem_trivOTwoQuot.mp ht1).2 b (hSL1 (hH.pCoreOf_le_right hb)),
-      mul_mem (conj_mem_of_mem_normalizer hhQ hb) (inv_mem hb)⟩
+      mul_mem (uq_conj_mem hhQ hb) (inv_mem hb)⟩
   have hsnd : ∀ b ∈ pCoreOf 2 L2, natSecVec β (h * b * h⁻¹ * b⁻¹) 1 = 0 := fun b hb =>
     c.natSecVec_snd_eq_zero_of_mem_inf hH hD h1 h2 hβker hβeq (hd b hb).1 (hd b hb).2
   obtain ⟨l, hl⟩ := c.surj (ltriElt 1)
   have hlL : (l : G) ∈ L2 := l.2
   have hla : (l : G) * a * (l : G)⁻¹ ∈ pCoreOf 2 L2 :=
-    conj_mem_of_mem_normalizer (le_normalizer_pCoreOf 2 L2 hlL) ha
-  have hl'L : h * (l : G) * h⁻¹ ∈ L2 := conj_mem_of_mem_normalizer (mem_trivOTwoQuot.mp ht2).1 hlL
+    uq_conj_mem (le_normalizer_pCoreOf 2 L2 hlL) ha
+  have hl'L : h * (l : G) * h⁻¹ ∈ L2 := uq_conj_mem (mem_trivOTwoQuot.mp ht2).1 hlL
   have hαl' : c.α ⟨h * (l : G) * h⁻¹, hl'L⟩ = c.α l := by
     refine c.alpha_eq_of_inv_mul_mem hl'L hlL ?_
     have := (mem_trivOTwoQuot.mp ht2).2 (l : G)⁻¹ (inv_mem hlL)
     rwa [show (h * (l : G) * h⁻¹)⁻¹ * l = h * (l : G)⁻¹ * h⁻¹ * (l : G)⁻¹⁻¹ by group]
-  have hha : h * a * h⁻¹ ∈ pCoreOf 2 L2 := conj_mem_of_mem_normalizer hhQ ha
+  have hha : h * a * h⁻¹ ∈ pCoreOf 2 L2 := uq_conj_mem hhQ ha
   have hc1 : (h * (l : G) * h⁻¹) * (h * a * h⁻¹) * (h * (l : G) * h⁻¹)⁻¹ ∈ pCoreOf 2 L2 :=
-    conj_mem_of_mem_normalizer (le_normalizer_pCoreOf 2 L2 hl'L) hha
+    uq_conj_mem (le_normalizer_pCoreOf 2 L2 hl'L) hha
   have hc2 : (l : G) * a⁻¹ * (l : G)⁻¹ ∈ pCoreOf 2 L2 :=
-    conj_mem_of_mem_normalizer (le_normalizer_pCoreOf 2 L2 hlL) (inv_mem ha)
+    uq_conj_mem (le_normalizer_pCoreOf 2 L2 hlL) (inv_mem ha)
   have hv : natSecVec β (h * ((l : G) * a * (l : G)⁻¹) * h⁻¹ * ((l : G) * a * (l : G)⁻¹)⁻¹) =
       (c.α l : Matrix (Fin 2) (Fin 2) c.F) *ᵥ natSecVec β (h * a * h⁻¹ * a⁻¹) := by
     rw [show h * ((l : G) * a * (l : G)⁻¹) * h⁻¹ * ((l : G) * a * (l : G)⁻¹)⁻¹ =
@@ -202,7 +192,7 @@ private theorem eq_one_of_fixed_centerOf (c : G2qCoordRight L2 S f) {h : G}
   have hX : ∀ l ∈ L2, ∀ y ∈ {y : G | y ∈ centerOf (pCoreOf 2 L2) ∧ h * y * h⁻¹ = y},
       l * y * l⁻¹ ∈ {y : G | y ∈ centerOf (pCoreOf 2 L2) ∧ h * y * h⁻¹ = y} := by
     rintro l hl y ⟨hyZ, hyh⟩
-    have hlyZ : l * y * l⁻¹ ∈ centerOf (pCoreOf 2 L2) := conj_mem_of_mem_normalizer (hLZ hl) hyZ
+    have hlyZ : l * y * l⁻¹ ∈ centerOf (pCoreOf 2 L2) := uq_conj_mem (hLZ hl) hyZ
     refine ⟨hlyZ, ?_⟩
     have hk : h * l * h⁻¹ * l⁻¹ ∈ pCoreOf 2 L2 := (mem_trivOTwoQuot.mp ht2).2 l hl
     calc h * (l * y * l⁻¹) * h⁻¹ =
@@ -220,7 +210,7 @@ private theorem centralizes_of_centralizes_centerOf (c : G2qCoordRight L2 S f) {
   have hcW : ∀ w ∈ c.W, h * w * h⁻¹ = w := by
     intro w hw
     have hwQ := c.le_pCoreOf hw
-    have hhw : h * w * h⁻¹ ∈ c.W := conj_mem_of_mem_normalizer hhW hw
+    have hhw : h * w * h⁻¹ ∈ c.W := uq_conj_mem hhW hw
     have hy'Z : w⁻¹ * (h * w * h⁻¹) ∈ centerOf (pCoreOf 2 L2) := by
       refine mem_centerOf_of_forall_comm (mul_mem (inv_mem hwQ) (c.le_pCoreOf hhw)) fun a ha => ?_
       have e1 : ⁅h * w * h⁻¹, a⁆ = ⁅w, a⁆ := by
@@ -261,8 +251,8 @@ private theorem le_normalizer_W_of_fixed (hH : Hyp111 L1 L2 S) (hD : G2qLocalDat
       (mem_trivOTwoQuot.mp ht2).2 x (hSL2 (hH.pCoreOf_le_left hx))
     obtain ⟨m, hm⟩ := exists_pow_two_pow_eq_one_of_mem_pCoreOf hy2
     refine mem_of_conj_eq_mul_of_odd (x := x) hn hhn
-      (fun k hk => conj_mem_of_mem_normalizer hhW hk)
-      (fun k hk => conj_mem_of_mem_normalizer
+      (fun k hk => uq_conj_mem hhW hk)
+      (fun k hk => uq_conj_mem
         (c.normalizer_le_normalizer_W (Subgroup.le_normalizer (pCoreOf_le 2 L2 hy2))) hk)
       hm (hMN _ hy2) (by group)
   have hCW : ∀ w ∈ c.W, h * w * h⁻¹ = w → w = 1 := by
@@ -273,7 +263,7 @@ private theorem le_normalizer_W_of_fixed (hH : Hyp111 L1 L2 S) (hD : G2qLocalDat
     have h1' : ⁅w, a⁆ = 1 := hfix _ hZ (by rw [← hpair w hw a ha, hwh])
     exact (commutatorElement_eq_one_iff_mul_comm.mp h1').symm
   let φ : ↥c.W → ↥c.W := fun w => ⟨h * w * h⁻¹ * (w : G)⁻¹,
-    mul_mem (conj_mem_of_mem_normalizer hhW w.2) (inv_mem w.2)⟩
+    mul_mem (uq_conj_mem hhW w.2) (inv_mem w.2)⟩
   have hφinj : Function.Injective φ := by
     intro w₁ w₂ e
     have e' : h * (w₁ : G) * h⁻¹ * (w₁ : G)⁻¹ = h * w₂ * h⁻¹ * (w₂ : G)⁻¹ := congrArg Subtype.val e
@@ -286,12 +276,12 @@ private theorem le_normalizer_W_of_fixed (hH : Hyp111 L1 L2 S) (hD : G2qLocalDat
     have := hCW _ (mul_mem (inv_mem w₂.2) w₁.2) hu
     exact Subtype.ext (inv_mul_eq_one.mp this).symm
   have hφsurj := Finite.injective_iff_surjective.mp hφinj
-  refine le_normalizer_of_forall_conj_mem_of_mem fun l hl w hw => ?_
+  refine le_normalizer_of_forall_conj fun l hl w hw => ?_
   obtain ⟨w', hw'⟩ := hφsurj ⟨w, hw⟩
   have hw'e : w = h * w' * h⁻¹ * (w' : G)⁻¹ := (congrArg Subtype.val hw').symm
   obtain ⟨z₁, hz₁, z₂, hz₂, e⟩ := hD.exists_conj_commutator_eq_mul hl ht1 hhQ1 (hWQ1 w'.2)
   rw [hw'e, e]
-  exact mul_mem (mul_mem (hZ1W hz₁) (hφW _ (conj_mem_of_mem_normalizer
+  exact mul_mem (mul_mem (hZ1W hz₁) (hφW _ (uq_conj_mem
     (le_normalizer_pCoreOf 2 L1 hl) (hWQ1 w'.2)))) (hZ1W hz₂)
 
 theorem G2qLocalData.trivOTwoQuot_inf_trivOTwoQuot_eq_bot (hH : Hyp111 L1 L2 S)

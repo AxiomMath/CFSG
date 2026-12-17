@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk95M12
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk95J2
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4J3
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4M23
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -17,27 +19,20 @@ open Subgroup CFSG CFSG.ABGLocalTools CFSG.Blueprint CFSG.Sporadic.Th CFSG.Spora
   CFSG.ComponentClassification.OuterAutomorphisms
 open scoped commutatorElement
 
-theorem nu2_eq_of {n k : ℕ} (hn : n ≠ 0) (h1 : 2 ^ k ∣ n) (h2 : ¬ 2 ^ (k + 1) ∣ n) :
-    n.factorization 2 = k := by
-  apply le_antisymm
-  · by_contra hlt
-    exact h2 ((Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hn).2 (by omega))
-  · exact (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hn).1 h1
-
 theorem hN1920 : ∀ q : ℕ, 5 ≤ q → q * (q ^ 2 - 1) ∣ 1920 →
     ¬ (1920 : ℕ).factorization 2 ≤ (q * (q ^ 2 - 1)).factorization 2 + 3 := by
   intro q hq5 hd hle
-  have h1920 : (1920 : ℕ).factorization 2 = 7 := nu2_eq_of (by norm_num) (by norm_num) (by norm_num)
+  have h1920 : (1920 : ℕ).factorization 2 = 7 := factorization_two_eq (by norm_num) (by norm_num) (by norm_num)
   have hle' : q * (q ^ 2 - 1) ≤ 1920 := Nat.le_of_dvd (by norm_num) hd
   have hq : q ≤ 12 := by
     by_contra h
     push Not at h
-    have := sl2_card_mono (show 13 ≤ q by omega)
+    have := mul_sq_sub_one_mono (show 13 ≤ q by omega)
     norm_num at this
     omega
   interval_cases q
   · have h5 : (5 * (5 ^ 2 - 1) : ℕ).factorization 2 = 3 :=
-      nu2_eq_of (by norm_num) (by norm_num) (by norm_num)
+      factorization_two_eq (by norm_num) (by norm_num) (by norm_num)
     rw [h1920, h5] at hle
     omega
   all_goals (exfalso; norm_num at hd)
@@ -66,8 +61,8 @@ theorem ivk93w_m12 :
   · have hC := h.card_cent_of_model_class m12_model θ hg hgt
     have h1 := h.cent_two_part
     rw [hC, hJcard] at h1
-    have a1 : (240 : ℕ).factorization 2 = 4 := nu2_eq_of (by norm_num) (by norm_num) (by norm_num)
-    have a2 : (95040 : ℕ).factorization 2 = 6 := nu2_eq_of (by norm_num) (by norm_num) (by norm_num)
+    have a1 : (240 : ℕ).factorization 2 = 4 := factorization_two_eq (by norm_num) (by norm_num) (by norm_num)
+    have a2 : (95040 : ℕ).factorization 2 = 6 := factorization_two_eq (by norm_num) (by norm_num) (by norm_num)
     omega
   · have hcard : Nat.card ↥(centralizer ({x} : Set J)) = 192 := by
       rw [GHInv.card_centralizer_eq_centralizerIn blockGroup θ x]
@@ -93,8 +88,8 @@ theorem ivk93w_j2 :
   · have hC := h.card_cent_of_model_class j2_model θ hg hgt
     have h1 := h.cent_two_part
     rw [hC, hJcard] at h1
-    have a1 : (240 : ℕ).factorization 2 = 4 := nu2_eq_of (by norm_num) (by norm_num) (by norm_num)
-    have a2 : (604800 : ℕ).factorization 2 = 7 := nu2_eq_of (by norm_num) (by norm_num) (by norm_num)
+    have a1 : (240 : ℕ).factorization 2 = 4 := factorization_two_eq (by norm_num) (by norm_num) (by norm_num)
+    have a2 : (604800 : ℕ).factorization 2 = 7 := factorization_two_eq (by norm_num) (by norm_num) (by norm_num)
     omega
 
 theorem ivk93w_j3 :
@@ -164,7 +159,7 @@ theorem ivk93w_m23 :
     have hq14 : q ≤ 13 := by
       by_contra hlt
       push Not at hlt
-      have := sl2_card_mono (show 14 ≤ q by omega)
+      have := mul_sq_sub_one_mono (show 14 ≤ q by omega)
       norm_num at this
       omega
     have h5 := h.five

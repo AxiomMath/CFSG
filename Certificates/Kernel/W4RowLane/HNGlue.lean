@@ -152,7 +152,7 @@ theorem hn_inner : ∃ u g₁ g₂ h₁ h₂ : ↥JH, u ^ 2 = 1 ∧ u ≠ 1 ∧ 
       fun _ h => h⟩
   obtain ⟨mw, hk, hmw⟩ := kit_facts
   unfold chk at hk
-  rw [forceR_eq] at hk
+  rw [SporCovLane.HN.Rec.forceR_eq] at hk
   simp only [Bool.and_eq_true, Bool.not_eq_true'] at hk
   obtain ⟨⟨⟨⟨⟨hU2, hU1⟩, htr⟩, o1⟩, o2⟩, -⟩ := hk
   have ha : wE (fLn aJ bJ []) [0] = aJ := by simp [wE, fLn, f4]
@@ -180,7 +180,7 @@ theorem hn_outer :
   have hc := CFSG.KD.FamHNSeed.consts
   obtain ⟨mw, hk, hmw⟩ := kit_facts
   unfold chk at hk
-  rw [forceR_eq] at hk
+  rw [SporCovLane.HN.Rec.forceR_eq] at hk
   simp only [Bool.and_eq_true] at hk
   have o3 := hk.2
   let ρG : GL (Fin hnsData.d) (ZMod 5) →* Matrix (Fin 133) (Fin 133) (ZMod 5) :=

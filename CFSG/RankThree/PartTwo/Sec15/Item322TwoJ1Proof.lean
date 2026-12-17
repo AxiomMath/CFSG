@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Item322TwoJ1
 import CFSG.Quasithin.Background.SmithB45J2Main
 import CFSG.Quasithin.MS93.S38EAQuot
 import CFSG.RankThree.PartTwo.Sec3.TwoOfThreeNormal
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -80,7 +81,7 @@ theorem relIndex_center_le_of_relIndex_centralizer_le
   calc (Subgroup.center X).relIndex V = (Subgroup.center X ⊓ V).relIndex V :=
         (Subgroup.inf_relIndex_right _ _).symm
     _ ≤ (H ⊓ V).relIndex V :=
-        Subgroup.relIndex_le_of_le_left hHZ (relIndex_ne_zero_of_finite _ _)
+        Subgroup.relIndex_le_of_le_left hHZ (relIndex_ne_zero_of_finite' _ _)
     _ = H.relIndex V := Subgroup.inf_relIndex_right _ _
     _ ≤ b ^ 4 := hHle
 
@@ -301,8 +302,8 @@ private theorem module_equiv_and_element
     CFSG.Quasithin.MS93.S38EA.exists_irrSec_nonCent (X := L) (K := L) le_rfl hLperf
       (Nat.card W) ⊤ ⊥ (by simp) bot_le (fun _ _ _ _ => Subgroup.mem_top _)
       (fun _ _ w hw => by rw [Subgroup.mem_bot] at hw ⊢; rw [hw, map_one]) hnc
-  have hLW : L ≤ stabSub W' := B1.le_stabSub_of_invariant hirr.2.1
-  have hLN : L ≤ stabSub N' := B1.le_stabSub_of_invariant hirr.2.2.1
+  have hLW : L ≤ stabSub W' := Quasithin.le_stabSub_of_forall hirr.2.1
+  have hLN : L ≤ stabSub N' := Quasithin.le_stabSub_of_forall hirr.2.2.1
   have hfaith : L ⊓ centSec W' N' = ⊥ := inf_centSec_eq_bot_of_simple hLW hLN hnc'
   let L' : Subgroup (MulAut (Sec W' N')) := autSec L W' N'
   have hIrr : XMod.IsIrrSec ↥L' (⊥ : Subgroup (Sec W' N')) ⊤ :=
@@ -495,7 +496,7 @@ theorem eight_lt_relIndex_centralizer
     rw [Subgroup.relIndex_comap, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
   have hrel_le : (fixV (Subgroup.zpowers (ρ t))).relIndex (⊤ : Subgroup W) ≤
       (C.map φ).relIndex (⊤ : Subgroup W) :=
-    Subgroup.relIndex_le_of_le_left hC_le (relIndex_ne_zero_of_finite _ _)
+    Subgroup.relIndex_le_of_le_left hC_le (relIndex_ne_zero_of_finite' _ _)
   have h16 : 16 ≤ (Subgroup.centralizer ({t} : Set X)).relIndex V := by
     rw [← hrel_eq]
     exact hrel16.trans hrel_le
@@ -547,11 +548,11 @@ theorem item3_22TwoJ1_holds :
         (Subgroup.centralizer (A : Set X)).relIndex V :=
       Subgroup.relIndex_le_of_le_left
         (Subgroup.centralizer_le (Set.singleton_subset_iff.mpr ha))
-        (relIndex_ne_zero_of_finite _ _)
+        (relIndex_ne_zero_of_finite' _ _)
     have h2 : (Subgroup.centralizer (V : Set X)).relIndex A ≤ Q.relIndex A :=
-      Subgroup.relIndex_le_of_le_left hQV (relIndex_ne_zero_of_finite _ _)
+      Subgroup.relIndex_le_of_le_left hQV (relIndex_ne_zero_of_finite' _ _)
     have h3 : Q.relIndex A ≤ Q.relIndex R :=
-      Subgroup.relIndex_le_of_le_right hA.1 (relIndex_ne_zero_of_finite _ _)
+      Subgroup.relIndex_le_of_le_right hA.1 (relIndex_ne_zero_of_finite' _ _)
     rw [pow_one] at hstd
     have hle : (Subgroup.centralizer ({a} : Set X)).relIndex V ≤ 8 := by
       calc (Subgroup.centralizer ({a} : Set X)).relIndex V

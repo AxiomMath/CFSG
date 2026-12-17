@@ -53,7 +53,7 @@ theorem twinE4_of_exitSec (hS : Q8Section X Φ)
       obtain ⟨K₀, hK₀, J, hJ⟩ := hedge
       have h2R : IsPGroup 2 ↥(K.subgroupOf (⊤ : Subgroup X)) := (h2 K hK).comap_subtype
       unfold TightEdgeless
-      rw [tightCore_eq_self_of_isPGroup h2R]
+      rw [TA3.tightCore_eq_of_pGroup h2R]
       exact ExitE4.not_dEdgeless_top (h2 K hK) hΦ hK₀ hJ
     rcases hex with h | ⟨h, -⟩ | ⟨h, -⟩ | h
     · exact absurd h hnoW

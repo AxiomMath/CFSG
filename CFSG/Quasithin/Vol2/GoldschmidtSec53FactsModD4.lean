@@ -38,11 +38,6 @@ theorem perfectCore_subgroupOf_map {N : Subgroup G} (hN : N ≤ C) :
     (perfectCore (N.subgroupOf C)).map C.subtype = perfectCore N := by
   rw [← BA.perfectCore_map_inj C.subtype C.subtype_injective, Subgroup.map_subgroupOf_eq_of_le hN]
 
-theorem mem_perfectCore_subgroupOf {N : Subgroup G} (hN : N ≤ C) (x : C) :
-    x ∈ perfectCore (N.subgroupOf C) ↔ (x : G) ∈ perfectCore N := by
-  rw [← perfectCore_subgroupOf_map hN]
-  exact (Subgroup.mem_map_iff_mem C.subtype_injective).symm
-
 theorem mem_centerOf_subgroupOf_iff {N : Subgroup G} (hN : N ≤ C) (x : C) :
     x ∈ centerOf (perfectCore (N.subgroupOf C)) ↔ (x : G) ∈ centerOf (perfectCore N) := by
   set X := perfectCore (N.subgroupOf C) with hXdef
@@ -132,9 +127,9 @@ theorem lieFactsOf_core (hK4 : 4 ≤ Nat.card K) (hk4 : 4 ≤ Nat.card ↥(trial
     intro x hx
     exact Subgroup.mem_subgroupOf.2 (Subgroup.mem_inf.2 ⟨x.2, B1_le_normalizer_posUnipotent σ
       (Subgroup.mem_subgroupOf.1 hx)⟩)
-  · exact fun x hx => (mem_perfectCore_subgroupOf hP0C x).2
+  · exact fun x hx => (ReeF4.mem_perfectCore_subgroupOf hP0C x).2
       (posUnipotent_le_perfectCore_P0 σ hσ3 hK4 (Subgroup.mem_subgroupOf.1 hx))
-  · exact fun x hx => (mem_perfectCore_subgroupOf hP1C x).2
+  · exact fun x hx => (ReeF4.mem_perfectCore_subgroupOf hP1C x).2
       (posUnipotent_le_perfectCore_P1 σ hσ3 hk4 (Subgroup.mem_subgroupOf.1 hx))
 
 omit [CharP K 2] in

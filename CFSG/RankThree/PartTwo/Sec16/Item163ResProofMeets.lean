@@ -260,7 +260,7 @@ theorem exists_meetsY4_of_point148
   have hKY : K ≤ Y := (le_of_mem_thetaComponentsIn hK).trans inf_le_left
   have hKM : K ≤ Y ⊔ A := hKY.trans le_sup_left
   have hKp : Group.IsPerfect ↥K := isPerfect_of_mem_thetaComponentsIn hK
-  have hKq := Sec6.isQuasisimple_of_mem_thetaComponentsIn hK
+  have hKq := Sec18.quasisimple_of_mem_thetaComponentsIn hK
   have hsα : IsSimpleGroup ↥(img148 A Y K) := isSimpleGroup_img148_of_kType148 hS hkt
   obtain ⟨hθ, ⟨ψ⟩⟩ := Main148.theta_equiv_of_img148 hKM hKp hKq hsα (MulEquiv.refl _)
   have hs : IsSimpleGroup (↥K ⧸ aschbacherSolvableCore 3 ↥K) := ψ.isSimpleGroup

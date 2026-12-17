@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB41Main
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -35,7 +36,7 @@ theorem mem_O_of_odd {y : G}
     (hy : y ∈ centralizer ((R ⊔ zpowers t : Subgroup G) : Set G)) (hodd : Odd (orderOf y)) :
     y ∈ O := by
   rw [← S.O_sup] at hy
-  obtain ⟨o, ho, e, he, rfl⟩ := mem_sup_of_forall_comm (fun o ho _ he => S.O_comm ho he) hy
+  obtain ⟨o, ho, e, he, rfl⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (fun o ho _ he => S.O_comm ho he) hy
   have hcomm : Commute o e := S.O_comm ho he
   have h1 : o ^ (orderOf (o * e)) * e ^ (orderOf (o * e)) = 1 := by
     rw [← hcomm.mul_pow]
@@ -89,7 +90,7 @@ theorem conj_mem {x : G} (hx : x ∈ c.N) {q : G} (hq : q ∈ O₁ ⊓ c.Ninf) :
   refine mem_inf.mpr ⟨?_, prOf_conj_mem c.N hx hqN⟩
   have hqK : q ∈ centralizer (c.W : Set G) := hO.le_centralizer hqO
   have hxK : x * q * x⁻¹ ∈ centralizer (c.W : Set G) :=
-    (mem_set_normalizer_iff.mp (normalizer_le_normalizer_centralizer_W c.W hx) q).mp hqK
+    (mem_set_normalizer_iff.mp (normalizer_le_normalizer_CE c.W hx) q).mp hqK
   refine hO.of_odd _ hxK ?_
   rw [← (SemiconjBy.conj_mk x q).orderOf_eq]
   exact hO.odd_orderOf hqO

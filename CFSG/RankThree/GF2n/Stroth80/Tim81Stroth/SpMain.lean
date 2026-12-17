@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.Tim81Stroth.Main
 public import CFSG.RankThree.GF2n.Stroth80.Tim81Stroth.TI
+import CFSG.Shared.CGT.Timmesfeld75.Defs
 
 public section
 
@@ -36,21 +37,6 @@ theorem isElemAbelian_bar_Z0_subgroupOf_sp (h51 : Stroth51Statement)
     Assembly.IsElemAbelian 2
       ((VbarPrime M Q Z0).subgroupOf (bar M Q (H0 M Z)) : Subgroup (Hbar M Q Z)) :=
   (isElemAbelian_bar_Z0_sp h51 hA hc hs hZ0).subgroupOf (bar M Q (H0 M Z))
-
-theorem card_bar_Z0_sp (h51 : Stroth51Statement) (hA : Sec8AExistsStatement)
-    (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec8Hyp hc n t) {Z0 : Subgroup G}
-    (hZ0 : IsCentrePre Z0 (Rt M (LB M Q B) t) Q) :
-    Nat.card ↥(bar M Q Z0) = Nat.card Z := by
-  have ht : t ∈ LB M Q B := hs.toSec5.mem
-  have hQR : Q ≤ Rt M (LB M Q B) t := hc.Q_le_Rt ht
-  have hnorm : ∀ r ∈ Rt M (LB M Q B) t, ∀ y ∈ Q, r * y * r⁻¹ ∈ Q := fun r hr y hy =>
-    (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 (hc.Rt_le_M t hr)) y).mp hy
-  have hQZ0 : Q ≤ Z0 := IsCentrePre.Q_le hZ0 hQR hnorm
-  have hZ0M : Z0 ≤ M := (IsCentrePre.le hZ0).trans (hc.Rt_le_M t)
-  have hcard := bar_card_mul_card_of_le (M := M) (S := Z0) hQZ0 hZ0M
-  have hZ0card := sec86ZCard_of_51 h51 hA G M Q Z B hc n t hs Z0 hZ0
-  rw [hZ0card, Nat.mul_comm (Nat.card Q) (Nat.card Z)] at hcard
-  exact Nat.eq_of_mul_eq_mul_right Nat.card_pos hcard
 
 theorem four_le_card_bar_Z0_sp (h51 : Stroth51Statement) (hA : Sec8AExistsStatement)
     (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec8Hyp hc n t) {Z0 : Subgroup G}
@@ -203,7 +189,7 @@ theorem isTI_bar_Z0_mbar_sp (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec8Hyp h
         conjSubgroup (QuotientGroup.mk' (Q.subgroupOf M) m) (bar M Q Z0) := by
       rw [hyx]; exact x.2.2
     have hyconj : (y : G) ∈ conjSubgroup (m : G) Z0 :=
-      (mk_mem_conj_bar_iff_sec4 hQZ0 m y).mp hxc
+      (mk_mem_conj_bar_iff hQZ0 m y).mp hxc
     have huZ0 : (m : G)⁻¹ * (y : G) * (m : G) ∈ Z0 := by
       simpa [mem_conjSubgroup] using hyconj
     have huQ : (m : G)⁻¹ * (y : G) * (m : G) ∉ Q := by
@@ -221,10 +207,10 @@ theorem isTI_bar_Z0_mbar_sp (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec8Hyp h
         group
       rw [e]
       exact hyZ0
-    have hmconjG : conjSubgroup (m : G) Z0 = Z0 := conjSubgroup_eq_self_iff.mpr hmN
+    have hmconjG : conjSubgroup (m : G) Z0 = Z0 := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hmN
     have hsub : conjSubgroup (⟨m, m.2⟩ : ↥M) (Z0.subgroupOf M) = Z0.subgroupOf M := by
       apply Subgroup.map_injective M.subtype_injective
-      rw [← CFSG.GroupTheory.map_conjSubgroup, Subgroup.map_subgroupOf_eq_of_le
+      rw [← LocalAnalysis.WeakClosure81.TimTI.timti_map_conj75, Subgroup.map_subgroupOf_eq_of_le
         ((IsCentrePre.le hZ0).trans (hc.Rt_le_M t))]
       simpa using hmconjG
     have hmbar : conjSubgroup (QuotientGroup.mk' (Q.subgroupOf M) m) (bar M Q Z0) =
@@ -232,7 +218,7 @@ theorem isTI_bar_Z0_mbar_sp (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec8Hyp h
       change conjSubgroup (QuotientGroup.mk' (Q.subgroupOf M) ⟨m, m.2⟩)
         ((Z0.subgroupOf M).map (QuotientGroup.mk' (Q.subgroupOf M))) =
         (Z0.subgroupOf M).map (QuotientGroup.mk' (Q.subgroupOf M))
-      rw [CFSG.GroupTheory.map_conjSubgroup, hsub]
+      rw [LocalAnalysis.WeakClosure81.TimTI.timti_map_conj75, hsub]
     rw [hmbar, inf_idem]
 
 omit [Finite G] in
@@ -283,7 +269,7 @@ theorem not_weaklyClosed_bar_Z0_sp (h51 : Stroth51Statement) (hA : Sec8AExistsSt
         ≤ conjSubgroup xH ((bar M Q (LB M Q B)).subgroupOf (bar M Q (H0 M Z))) :=
           Subgroup.map_mono hVL
       _ = (bar M Q (LB M Q B)).subgroupOf (bar M Q (H0 M Z)) := by
-          rw [conjSubgroup_eq_self_iff]
+          rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
           exact hLbar_norm
   have hLBnorm : LB M Q B ≤ NormH0 M Z Z0 := by
     intro y hy
@@ -321,7 +307,7 @@ theorem not_weaklyClosed_bar_Z0_sp (h51 : Stroth51Statement) (hA : Sec8AExistsSt
         exact (Subgroup.mem_centralizer_iff.mp hz.2 q hq).symm⟩
   have hQN : Q ≤ NormH0 M Z Z0 := fun q hq =>
     Subgroup.mem_inf.mpr ⟨hQH hq, Z0.le_normalizer (hQZ0 hq)⟩
-  exact (mk_mem_bar_iff_sec4 hQN xM).mp hxbarNorm
+  exact (mk_mem_bar_iff hQN xM).mp hxbarNorm
 
 theorem exists_conj_le_CN_of_pCore_le_of_not_weaklyClosed_sp
     (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec8Hyp hc n t) {Z0 : Subgroup G}
@@ -382,7 +368,7 @@ theorem exists_conj_le_CN_of_pCore_le_of_not_weaklyClosed_sp
       simp only [mem_conjSubgroup, Subgroup.mem_subgroupOf]
       rfl
     rw [show bar M Q Z0 = (Z0.subgroupOf M).map (QuotientGroup.mk' (Q.subgroupOf M)) from rfl]
-    rw [CFSG.GroupTheory.map_conjSubgroup, hsub]
+    rw [LocalAnalysis.WeakClosure81.TimTI.timti_map_conj75, hsub]
     rfl
   have hconjEq : conjSubgroup x V =
       (bar M Q (conjSubgroup g Z0)).subgroupOf (bar M Q (H0 M Z)) := by
@@ -390,7 +376,7 @@ theorem exists_conj_le_CN_of_pCore_le_of_not_weaklyClosed_sp
       (bar M Q (H0 M Z)).subtype_injective
     calc (conjSubgroup x V).map (bar M Q (H0 M Z)).subtype
         = conjSubgroup (x : Mbar M Q) (V.map (bar M Q (H0 M Z)).subtype) :=
-          (CFSG.GroupTheory.map_conjSubgroup (bar M Q (H0 M Z)).subtype V x).symm
+          (LocalAnalysis.WeakClosure81.TimTI.timti_map_conj75 (bar M Q (H0 M Z)).subtype V x).symm
       _ = conjSubgroup (x : Mbar M Q) (bar M Q Z0) := by
           rw [Subgroup.map_subgroupOf_eq_of_le hbarZ0H]
       _ = bar M Q (conjSubgroup g Z0) := by
@@ -400,7 +386,7 @@ theorem exists_conj_le_CN_of_pCore_le_of_not_weaklyClosed_sp
             (bar M Q (H0 M Z)).subtype := by
           rw [Subgroup.map_subgroupOf_eq_of_le hbarconjH]
   have hCNH0 : hc.CN t ≤ H0 M Z := fun y hy => hc.Rt_le_H0 t (Ctx.mem_CN.mp hy).1
-  have hQCN : Q ≤ hc.CN t := sec8_Q_le_CN hc hs.toSec5.mem
+  have hQCN : Q ≤ hc.CN t := endgO_Q_le_CN hc hs.toSec5.mem
   have hbarCNH : bar M Q (hc.CN t) ≤ bar M Q (H0 M Z) :=
     Subgroup.map_mono (f := QuotientGroup.mk' (Q.subgroupOf M))
       (Subgroup.subgroupOf_mono M hCNH0)
@@ -417,7 +403,7 @@ theorem exists_conj_le_CN_of_pCore_le_of_not_weaklyClosed_sp
     have hzM : z ∈ M := conj_le_M hZ0M hgM hz
     have hmem : QuotientGroup.mk' (Q.subgroupOf M) ⟨z, hzM⟩ ∈ bar M Q (conjSubgroup g Z0) :=
       Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hz)
-    exact (mk_mem_bar_iff_sec4 hQCN ⟨z, hzM⟩).mp (hbarle hmem)
+    exact (mk_mem_bar_iff hQCN ⟨z, hzM⟩).mp (hbarle hmem)
   · intro heq
     apply hxne
     rw [hconjEq, heq]
@@ -489,7 +475,7 @@ theorem bar_Z0_subgroupOf_le_pCore_sp (h51 : Stroth51Statement) (hA : Sec8AExist
   have hVnorm : (V.subgroupOf M').Normal := Subgroup.normal_subgroupOf_of_le_normalizer hM'norm
   have hVsubp : IsPGroup 2 (V.subgroupOf M') := hVp.comap_subtype
   have hle : V.subgroupOf M' ≤ pCore 2 ↥M' :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hVnorm hVsubp
+    Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hVnorm hVsubp
   intro v hv
   exact Subgroup.mem_map.mpr ⟨⟨v, hVle hv⟩, hle (Subgroup.mem_subgroupOf.mpr hv), rfl⟩
 
@@ -524,7 +510,7 @@ theorem exists_isHMember_sp (hc : Ctx M Q Z B) {n : ℕ} {t : G}
   have hCNN : hc.CN t ≤ Subgroup.normalizer (LB M Q B : Set G) := by
     intro y hy
     have h := hc.CN_normalizes_conj_LB h35 hs.toSec5.mem (h := 1) (Subgroup.one_mem _) hy
-    rwa [conjSubgroup_one_sec4] at h
+    rwa [endgC_conj_one] at h
   have hCNL : bar M Q (hc.CN t) ≤ bar M Q (NormH0L M Z (LB M Q B)) :=
     Subgroup.map_mono (Subgroup.subgroupOf_mono M (fun y hy =>
       Subgroup.mem_inf.mpr ⟨hCNH0 hy, hCNN hy⟩))
@@ -582,7 +568,7 @@ theorem exists_isHMember_sp (hc : Ctx M Q Z B) {n : ℕ} {t : G}
         exact hbar
       rw [hLbot, Subgroup.card_bot] at hcard
       omega
-    have hle := CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup (p := 2)
+    have hle := Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup (p := 2)
       hLnormal hLp
     intro hbot
     have hLbot : L.subgroupOf Hw = ⊥ := by
@@ -618,7 +604,7 @@ theorem exists_isHMember_sp (hc : Ctx M Q Z B) {n : ℕ} {t : G}
           exact (Subgroup.mem_centralizer_iff.mp hz.2 q hq).symm⟩
     have hQN : Q ≤ NormH0 M Z Z0 := fun q hq =>
       Subgroup.mem_inf.mpr ⟨hQH hq, Z0.le_normalizer (hQZ0 hq)⟩
-    exact (mk_mem_bar_iff_sec4 hQN xM).mp hxbarNorm
+    exact (mk_mem_bar_iff hQN xM).mp hxbarNorm
   exact ⟨Hw, hO2, hPc, hnotle⟩
 
 end CFSG.RankThree.GF2n.Stroth80

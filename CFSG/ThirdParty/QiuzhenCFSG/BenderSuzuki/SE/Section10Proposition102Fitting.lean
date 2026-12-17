@@ -7,6 +7,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Core
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ChiefFactors.Proposition12
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.proposition_1_10
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
+import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_8.Linear
 
 namespace CFSG
 end CFSG
@@ -27,107 +28,12 @@ namespace CFSG.BenderSuzuki
 
 universe u
 
-/-- A finite nilpotent group is the internal direct product of its `p`-core
-and its `p'`-core. -/
-public theorem proposition102_nilpotent_internalDirectProduct_pCore_pPrimeCore
-    {Q : Type u} [Group Q] [Finite Q]
-    (p : ℕ) (hp : Nat.Prime p) (hnil : Group.IsNilpotent Q) :
-    Section2.IsInternalDirectProduct (⊤ : Subgroup Q)
-      (pCore p Q) (pPrimeCore p Q) := by
-  let : Fact p.Prime := ⟨hp⟩
-  have hsup : pCore p Q ⊔ pPrimeCore p Q = (⊤ : Subgroup Q) :=
-    top_unique (nilpotent_top_le_pCore_sup_pPrimeCore hnil)
-  have hcop : Nat.Coprime (Nat.card (pCore p Q))
-      (Nat.card (pPrimeCore p Q)) := by
-    obtain ⟨n, hn⟩ := (pCore_isPGroup (G := Q) (p := p)).exists_card_eq
-    rw [hn]
-    exact (pPrimeCore_coprime_card (G := Q) (p := p)).pow_left n
-  have hinf : pCore p Q ⊓ pPrimeCore p Q = ⊥ :=
-    (Disjoint.eq_bot (_root_.Subgroup.disjoint_of_coprime_natCard hcop))
-  refine
-    { left_le := le_top
-      right_le := le_top
-      commute := ?_
-      inf_eq_bot := hinf
-      mul_surjective := ?_ }
-  · intro x hx y hy
-    exact (Subgroup.commute_of_normal_of_disjoint
-      (pCore p Q) (pPrimeCore p Q)
-      (inferInstance : (pCore p Q).Normal)
-      (pPrimeCore_normal (G := Q) (p := p))
-      (disjoint_iff.mpr hinf) x y hx hy).eq
-  · intro q hq
-    have hqSup : q ∈ pCore p Q ⊔ pPrimeCore p Q := by
-      rw [hsup]
-      exact hq
-    rcases Subgroup.mem_sup_of_normal_right.mp hqSup with
-      ⟨x, hx, y, hy, hxy⟩
-    exact ⟨x, hx, y, hy, hxy.symm⟩
-
 /-- A normal nilpotent subgroup is contained in the Fitting subgroup. -/
 public theorem proposition102_normal_nilpotent_le_fitting
     {Q : Type u} [Group Q] {N : Subgroup Q}
     (hNnormal : N.Normal) (hNnil : Group.IsNilpotent N) :
     N ≤ fittingSubgroup Q := by
   exact le_sSup ⟨hNnormal, hNnil⟩
-
-/-- Transport an internal direct product from a subgroup to its ambient
-subgroup image. -/
-public theorem proposition102_internalDirectProduct_map_subtype_top
-    {G : Type u} [Group G] {C : Subgroup G} {H K : Subgroup C}
-    (h : Section2.IsInternalDirectProduct (⊤ : Subgroup C) H K) :
-    Section2.IsInternalDirectProduct C (H.map C.subtype) (K.map C.subtype) := by
-  refine
-    { left_le := ?_
-      right_le := ?_
-      commute := ?_
-      inf_eq_bot := ?_
-      mul_surjective := ?_ }
-  · intro x hx
-    rcases hx with ⟨h0, _hh0, rfl⟩
-    exact h0.property
-  · intro x hx
-    rcases hx with ⟨k0, _hk0, rfl⟩
-    exact k0.property
-  · intro x hx y hy
-    rcases hx with ⟨h0, hh0, rfl⟩
-    rcases hy with ⟨k0, hk0, rfl⟩
-    exact congrArg Subtype.val (h.commute h0 hh0 k0 hk0)
-  · apply le_antisymm
-    · intro x hx
-      rcases hx.1 with ⟨h0, hh0, hhx⟩
-      rcases hx.2 with ⟨k0, hk0, hkx⟩
-      have hhk : h0 = k0 := by
-        apply Subtype.ext
-        exact hhx.trans hkx.symm
-      have h0inf : h0 ∈ H ⊓ K := by
-        exact ⟨hh0, by simpa [hhk] using hk0⟩
-      have h0bot : h0 ∈ (⊥ : Subgroup C) := by
-        simpa [h.inf_eq_bot] using h0inf
-      have h0one : h0 = 1 := by simpa using h0bot
-      have hvalone : (h0 : G) = 1 := congrArg Subtype.val h0one
-      exact hhx.symm.trans hvalone
-    · exact bot_le
-  · intro c hc
-    rcases h.mul_surjective (⟨c, hc⟩ : C) trivial with
-      ⟨h0, hh0, k0, hk0, hck⟩
-    refine ⟨(h0 : G), ⟨h0, hh0, rfl⟩,
-      (k0 : G), ⟨k0, hk0, rfl⟩, ?_⟩
-    exact congrArg Subtype.val hck
-
-/-- A normal Sylow subgroup is the corresponding prime core. -/
-public theorem proposition102_normal_sylow_eq_pCore
-    {G : Type u} [Group G] [Finite G]
-    {r : ℕ} (hr : r.Prime) (P : Sylow r G)
-    (hPnormal : (P : Subgroup G).Normal) :
-    pCore r G = (P : Subgroup G) := by
-  let : Fact r.Prime := ⟨hr⟩
-  let : Unique (Sylow r G) := Sylow.unique_of_normal P hPnormal
-  apply le_antisymm
-  · obtain ⟨Q, hcoreQ⟩ :=
-      (pCore_isPGroup (p := r) (G := G)).exists_le_sylow
-    simpa [Subsingleton.elim Q P] using hcoreQ
-  · exact le_sSup ⟨hPnormal, P.isPGroup⟩
 
 /-- If `R` is a normal Sylow `r`-subgroup of `V`, the ambient Fitting
 subgroup of `V` splits internally as `R` times its `r'`-core. -/
@@ -169,16 +75,16 @@ public theorem proposition102_fitting_internalDirectProduct_of_normal_sylow
     exact subgroupOf_map_subtype_eq (SF : Subgroup F)
   have hSFnormal : (SF : Subgroup F).Normal :=
     Group.IsNilpotent.sylow_normal
-      (fittingSubgroupOf_isNilpotent V) r SF
+      (OddStandard.HigherRank.YamadaG23.litFit_nilpotent V) r SF
   have hpcore : pCore r F = R.subgroupOf F := by
-    exact (proposition102_normal_sylow_eq_pCore hr SF hSFnormal).trans
+    exact (lemma104_normal_sylow_eq_pCore hr SF hSFnormal).trans
       hRFsub.symm
   have hprod0 :=
-    proposition102_nilpotent_internalDirectProduct_pCore_pPrimeCore r hr
-      (fittingSubgroupOf_isNilpotent V)
+    External.nilpotent_internalDirectProduct_pCore_pPrimeCore r hr
+      (OddStandard.HigherRank.YamadaG23.litFit_nilpotent V)
   let QF : Subgroup F := pPrimeCore r F
   let Q : Subgroup X := QF.map F.subtype
-  have hprodX := proposition102_internalDirectProduct_map_subtype_top
+  have hprodX := Section9.internalDirectProduct_map_subtype_top_sec9
       (G := X) (C := F) hprod0
   refine ⟨Q, ?_, rfl⟩
   simpa [Q, F, hpcore, Subgroup.subgroupOf_map_subtype,
@@ -236,7 +142,7 @@ public theorem proposition102_commutator_eq_bot_of_coprime_centralizer
       ⟨x.2, hx_cent_R⟩
     exact hCR_le_CQ hxCR
   have htriv : ActsTrivially (A := Q) (G := S) :=
-    proposition_1_10 hnil hcop hC
+    actsTrivially_of_nilpotent_coprime_and_centralizer_fixedPointSubgroup hnil hcop hC
   exact commutator_eq_bot_of_actsTrivially_subgroup_conj S Q hQnormS htriv
 
 end CFSG.BenderSuzuki

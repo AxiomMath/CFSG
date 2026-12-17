@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.ElevenElevenSeven
 public import CFSG.LocalAnalysis.WeakClosure81.ElevenElevenNoExotic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -14,28 +16,6 @@ open scoped commutatorElement Pointwise
 open CFSG.QuasithinUnique.Lin2 (IsHallTwoPrimeOf ActsRegularlyOn nonIdentity)
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem exists_mul_eq_of_mem_sup_of_commute_elementwise {A B : Subgroup G}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {g : G}
-    (hg : g ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, g = a * b := by
-  have key : ∀ a ∈ A, ∀ h ∈ B, a * h * a⁻¹ ∈ B := by
-    intro a ha h hh
-    rw [hAB a ha h hh, mul_assoc, mul_inv_cancel, mul_one]
-    exact hh
-  have hle : A ≤ normalizer (B : Set G) := by
-    intro a ha
-    rw [mem_normalizer_iff]
-    intro h
-    refine ⟨fun hh => key a ha h hh, fun hh => ?_⟩
-    have h2 := key a⁻¹ (A.inv_mem ha) _ hh
-    have e : a⁻¹ * (a * h * a⁻¹) * a⁻¹⁻¹ = h := by group
-    rwa [e] at h2
-  have := Subgroup.coe_mul_of_left_le_normalizer_right A B hle
-  have hg' : g ∈ ((A ⊔ B : Subgroup G) : Set G) := hg
-  rw [this] at hg'
-  obtain ⟨a, ha, b, hb, rfl⟩ := hg'
-  exact ⟨a, ha, b, hb, rfl⟩
 
 theorem eleven11_mem_mul_of_central {M V Q U L X : Subgroup G}
     (hd : Eleven11Data M V Q U L X) (h8 : Nat.card V = 8) {z : G} (hzQ : z ∈ Q)
@@ -68,7 +48,7 @@ theorem eleven11_mem_mul_of_central {M V Q U L X : Subgroup G}
   obtain ⟨hle, -, -, -, -⟩ := eleven11_commutator_VX hd h8
   have hcomm : ∀ a ∈ ⁅V, X⁆, ∀ b ∈ blockZ L, a * b = b * a := fun a ha b hb =>
     eleven11_blockU_comm hd a (Subgroup.mem_inf.1 (hle ha)).2 b (blockZ_le_blockU L hb)
-  obtain ⟨l, hl, z', hz', rfl⟩ := exists_mul_eq_of_mem_sup_of_commute_elementwise hcomm hwt
+  obtain ⟨l, hl, z', hz', rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hwt
   have hz'P : z' ∈ Q ⊓ Subgroup.centralizer (L : Set G) :=
     Subgroup.mem_inf.2 ⟨eleven11_blockU_le_Q hd (blockZ_le_blockU L hz'), hz'.2⟩
   exact ⟨l, hl, z' * p, (Q ⊓ Subgroup.centralizer (L : Set G)).mul_mem hz'P hp, by group⟩
@@ -97,7 +77,7 @@ theorem eleven11_central_involution_mem
   have hEcard : Nat.card ↥(V ⊔ Subgroup.zpowers z) = 16 := by
     have hcomm : ∀ a ∈ V, ∀ b ∈ Subgroup.zpowers z, a * b = b * a := fun a ha b hb =>
       hEcomm a (Subgroup.mem_sup_left ha) b (Subgroup.mem_sup_right hb)
-    have hmul := B2F.card_sup_mul_card_inf_of_commute hcomm
+    have hmul := card_sup_mul_card_inf_of_comm hcomm
     have hbot : V ⊓ Subgroup.zpowers z = ⊥ := by
       rw [eq_bot_iff]
       intro x hx
@@ -151,7 +131,7 @@ theorem eleven11_central_involution_mem
         (Subgroup.mem_sup_right (Subgroup.mem_inf.2 ⟨hpE, hp⟩))
     have hcomm : ∀ a ∈ ⁅V, X' i⁆, ∀ b ∈ K i, a * b = b * a := fun a ha b hb =>
       hEcomm a (hlE ha) b (hKE hb)
-    have hmul := B2F.card_sup_mul_card_inf_of_commute hcomm
+    have hmul := card_sup_mul_card_inf_of_comm hcomm
     rw [hbot, Subgroup.card_bot, mul_one, hsup, hEcard, hcard] at hmul
     omega
   have hinf : ∀ i j, i ≠ j → K i ⊓ K j = ⊥ := by

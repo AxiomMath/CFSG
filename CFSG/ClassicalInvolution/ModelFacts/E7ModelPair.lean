@@ -61,6 +61,7 @@ public import CFSG.ClassicalInvolution.RouteD.LocalTwinBWeakNodes
 public import CFSG.ClassicalInvolution.RouteD.TypeEAdapt
 public import CFSG.ClassicalInvolution.RouteD.TypeEPatternTorGeom
 public import CFSG.ClassicalInvolution.RouteD.TypeEPatternToral
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -118,17 +119,6 @@ theorem εm_ker_le_center : (εm F).ker ≤ Subgroup.center ↥(e7Data_valid.min
   exact ker_le_center_of_isQuasisimple (isQuasisimple_e7 F) (exists_e7Isogeny_ne_one F)
     (MonoidHom.mem_ker.2 (Subtype.ext h1))
 
-omit [Finite F] in
-theorem mem_stdRankOne_adj_iff {γ : Fin (Tag.rank .E7) → ℤ} (hγ : IsRoot .E7 γ)
-    (r : ↥(adjointGroup .E7 F)) :
-    r ∈ stdRankOne (e7AdjDatum F) γ ↔ ∃ A : SL2 F, (r : ModGL .E7 F) = rootSL2 .E7 F γ A := by
-  have hb := subgroupOf_rootSubgroup_sup_eq (K := F) (rootOperatorFamily .E7) hγ
-  have hL := (exceptional_Lang_root_rank_one_torus_transport .E7 F hγ).1
-  change r ∈ rootGroup (rootOperatorFamily .E7) F γ ⊔
-    rootGroup (rootOperatorFamily .E7) F (-γ) ↔ _
-  rw [← hb, Subgroup.mem_subgroupOf, ← hL, rootRankOneGroup, MonoidHom.mem_range]
-  exact exists_congr fun A => eq_comm
-
 theorem map_stdRankOne_εm {γ : Fin (Tag.rank .E7) → ℤ} (hγ : IsRoot .E7 γ) :
     (stdRankOne (e7Datum F) γ).map (εm F) = rootRankOneGroup .E7 F γ := by
   have hmap : (stdRankOne (e7Datum F) γ).map (e7Isogeny F) = stdRankOne (e7AdjDatum F) γ := by
@@ -155,7 +145,7 @@ theorem map_stdRankOne_εm {γ : Fin (Tag.rank .E7) → ℤ} (hγ : IsRoot .E7 �
 
 theorem eq_of_map_εm_eq {R R' : Subgroup ↥(e7Data_valid.minGroup F)} (hR : ⁅R, R⁆ = R)
     (hR' : ⁅R', R'⁆ = R') (h : R.map (εm F) = R'.map (εm F)) : R = R' :=
-  eq_of_map_eq_of_isPerfect (εm F) εm_ker_le_center hR hR' h
+  StandardType.TableCRes.tcPerfect_eq_of_map_eq (εm F) εm_ker_le_center hR hR' h
 
 end Transfer
 
@@ -170,11 +160,6 @@ theorem map_conjSub (φ : G →* H) (g : G) (R : Subgroup G) :
   congr 1
   ext x
   simp [MulAut.conj_apply]
-
-theorem commutator_self_le (R : Subgroup G) : ⁅R, R⁆ ≤ R := by
-  refine Subgroup.commutator_le.2 fun a ha b hb => ?_
-  rw [commutatorElement_def]
-  exact R.mul_mem (R.mul_mem (R.mul_mem ha hb) (R.inv_mem ha)) (R.inv_mem hb)
 
 theorem conjSub_commutator (g : G) (R : Subgroup G) :
     ⁅conjSub g R, conjSub g R⁆ = conjSub g ⁅R, R⁆ := by
@@ -218,7 +203,7 @@ theorem e7_frame_core (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
   have hRθF : stdRankOne D₇ thetaE7 ∈ fundamentalSubgroups .E7 D₇ :=
     ⟨1, thetaE7, Or.inl hθ, (conjSub_one _).symm⟩
   have hperf : ∀ R ∈ fundamentalSubgroups .E7 D₇, ⁅R, R⁆ = R := fun R hR =>
-    le_antisymm (commutator_self_le R)
+    le_antisymm (sd_commutator_self_le R)
       (fundPerfect_core .E7 0 p f hp2 trivial hadm (by omega) R hR)
   obtain ⟨g, hg⟩ := hsingle _ hRθF R₂ hR₂
   have h2ne : (2 : GaloisField p f) ≠ 0 := Ring.two_ne_zero hF
@@ -244,7 +229,7 @@ theorem e7_frame_core (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     have h3 : ι₁ (uSL (-t)) = ι₁ (uSL t) := by
       rw [← hrconj_u t, mul_inv_eq_iff_eq_mul]
       exact hc
-    have h4 := uSL_injective_of_field (hι₁ h3)
+    have h4 := LeviE6.uSL_injective_E6 (hι₁ h3)
     have : (2 : GaloisField p f) * t = 0 := by linear_combination -h4
     exact (mul_eq_zero.1 this).resolve_left h2ne
   set Ψ : Multiplicative (GaloisField p f) →* ModGL .E7 (GaloisField p f) :=
@@ -306,13 +291,13 @@ theorem e7_frame_core (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f)
     have h3 : ι₁ (uSL (-1)) = ι₁ (uSL 1) := by
       rw [← hrconj_u 1, mul_inv_eq_iff_eq_mul]
       exact hcen.symm
-    have h4 := uSL_injective_of_field (hι₁ h3)
+    have h4 := LeviE6.uSL_injective_E6 (hι₁ h3)
     exact h2ne (by linear_combination -h4)
   set dθ := rootDiagUnit .E7 (thetaDiag thetaE7 (-1 : (GaloisField p f)ˣ)) with hdθdef
   have hdθ : dθ = rootSL2 .E7 (GaloisField p f) thetaE7 (HSL (-1)) :=
     (rootTorusSL2_thetaE7 (-1)).symm
   have hdθL : dθ ∈ rootRankOneGroup .E7 (GaloisField p f) thetaE7 := ⟨HSL (-1), hdθ.symm⟩
-  have hd2 : dθ * dθ = 1 := by rw [hdθ, ← map_mul, HSL_neg_one_mul_self, map_one]
+  have hd2 : dθ * dθ = 1 := by rw [hdθ, ← map_mul, HardMathSupport.Timmesfeld.Tables.Census.HSL_neg_one_sq, map_one]
   have hdne : dθ ≠ 1 := by
     rw [hdθdef, ← rootTorusSL2_thetaE7]
     exact rootTorusSL2_neg_one_ne_one hF thetaE7
@@ -419,14 +404,6 @@ section Main
 
 variable {p f : ℕ} [Fact p.Prime]
 
-theorem conjSub_inv_conjSub {G : Type} [Group G] (g : G) (S : Subgroup G) :
-    conjSub g⁻¹ (conjSub g S) = S := by
-  rw [← conjSub_mul, inv_mul_cancel, conjSub_one]
-
-theorem conjSub_conjSub_inv {G : Type} [Group G] (g : G) (S : Subgroup G) :
-    conjSub g (conjSub g⁻¹ S) = S := by
-  rw [← conjSub_mul, mul_inv_cancel, conjSub_one]
-
 theorem e7Idx_fin (a : Fin 7) : e7Idx (a : ℕ) = a := Fin.ext (Nat.mod_eq_of_lt a.2)
 
 theorem e7PairFrame_sc (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) :
@@ -474,7 +451,7 @@ theorem e7PairFrame_sc (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) :
   have hne' : stdRankOne (e7Datum (GaloisField p f)) thetaE7 ≠ conjSub g₁⁻¹ R₂ := by
     intro h
     apply hadj.1
-    rw [hg₁, h, conjSub_conjSub_inv]
+    rw [hg₁, h, Q3.Sec13.perpB_conj_conj_inv]
   have hnc' : ¬ Commutes (stdRankOne (e7Datum (GaloisField p f)) thetaE7) (conjSub g₁⁻¹ R₂) := by
     intro h
     apply hadj.2.1

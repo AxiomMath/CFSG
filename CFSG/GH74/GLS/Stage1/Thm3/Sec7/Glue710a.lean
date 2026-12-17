@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Basic
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Transport
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -72,7 +74,7 @@ theorem compat7_of_psi {G : Type} [Group G] {z : G} {X S P : Subgroup G} {t w : 
       exact Subtype.ext (hcomm g.1 g.2)
     rw [hZ'] at hmem
     obtain ⟨k, hk⟩ := mem_zpowers_iff.1 hmem
-    rcases B.zpow_of_sq_eq_one hz'2 k with h1 | h1
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hz'2 k with h1 | h1
     · exact absurd (hk.symm.trans h1) (hhom.ne_one hzS hz1)
     · exact hk.symm.trans h1
   intro u v hu hv hu2 hv2

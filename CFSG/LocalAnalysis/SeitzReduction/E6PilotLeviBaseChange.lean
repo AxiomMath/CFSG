@@ -55,7 +55,7 @@ theorem baseChangeGL_mem_rootSpan_a5LeviRoots (ι : K →+* M) (g : a5Levi K) :
 
 @[expose] noncomputable def a5LeviBaseChange (ι : K →+* M) : ↥(a5Levi K) →* ↥(a5Levi M) :=
   (((baseChangeGL ι).comp ((adjointGroup .E6 K).subtype.comp (a5Levi K).subtype)).codRestrict
-      (adjointGroup .E6 M) fun g => rootSpan_le_adjointGroup_E6 _
+      (adjointGroup .E6 M) fun g => RankThree.Lattice.e6RootSpan_le_adjointGroup _
         (baseChangeGL_mem_rootSpan_a5LeviRoots ι g)).codRestrict
     (a5Levi M) fun g => mem_a5Levi_iff.2 (baseChangeGL_mem_rootSpan_a5LeviRoots ι g)
 
@@ -184,7 +184,7 @@ theorem exists_baseChangeGL_eq_of_mem_rootSpan_a5LeviRoots {K₀ : Type} [Field 
     (hσ : ∀ x : K, σ (σ x) = x) {d : ModGL .E6 K} (hd : d ∈ rootSpan .E6 K a5LeviRoots)
     (hσd : baseChangeGL σ d = d) :
     ∃ d₀ ∈ rootSpan .E6 K₀ a5LeviRoots, baseChangeGL ι d₀ = d := by
-  have hdC : d ∈ adjointGroup .E6 K := rootSpan_le_adjointGroup_E6 _ hd
+  have hdC : d ∈ adjointGroup .E6 K := RankThree.Lattice.e6RootSpan_le_adjointGroup _ hd
   set d' : a5Levi K := ⟨⟨d, hdC⟩, mem_a5Levi_iff.2 hd⟩ with hd'
   have hfixd : d' ∈ (a5LeviBaseChange σ).eqLocus (MonoidHom.id _) :=
     Subtype.ext (Subtype.ext (by rw [coe_a5LeviBaseChange]; exact hσd))

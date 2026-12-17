@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFactsProofRee
 import CFSG.LieType.SteinbergBRParabolicResidualImage
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,31 +14,11 @@ namespace ReeF4ThreeLocalProof
 
 variable {Γ : Type} [Group Γ] [Finite Γ]
 
-omit [Finite Γ] in
-theorem centralizer_conj_eq_map (g y : Γ) :
-    Subgroup.centralizer ({g * y * g⁻¹} : Set Γ) =
-      (Subgroup.centralizer ({y} : Set Γ)).map (MulAut.conj g).toMonoidHom := by
-  ext x
-  simp only [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_map,
-    MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by group⟩
-    change (g⁻¹ * x * g) * y = y * (g⁻¹ * x * g)
-    have h1 : (g⁻¹ * x * g) * y = g⁻¹ * (x * (g * y * g⁻¹)) * g := by group
-    have h2 : y * (g⁻¹ * x * g) = g⁻¹ * ((g * y * g⁻¹) * x) * g := by group
-    rw [h1, h2, hx.eq]
-  · rintro ⟨u, hu, rfl⟩
-    change (g * u * g⁻¹) * (g * y * g⁻¹) = (g * y * g⁻¹) * (g * u * g⁻¹)
-    have h1 : g * u * g⁻¹ * (g * y * g⁻¹) = g * (u * y) * g⁻¹ := by group
-    have h2 : g * y * g⁻¹ * (g * u * g⁻¹) = g * (y * u) * g⁻¹ := by group
-    rw [h1, h2, hu.eq]
-
 theorem inSubgroup_perfectResidual_centralizer_conj (g y : Γ) :
     inSubgroup perfectResidual (Subgroup.centralizer ({g * y * g⁻¹} : Set Γ)) =
       (inSubgroup perfectResidual (Subgroup.centralizer ({y} : Set Γ))).map
         (MulAut.conj g).toMonoidHom := by
-  rw [centralizer_conj_eq_map]
+  rw [centralizer_conj_eq]
   exact (CFSG.LieType.SteinbergBR.BlockPar.map_perfectResidual_subgroup _ _).symm
 
 theorem isoSUThree_perfectResidual_centralizer_conj {q : ℕ} (g y : Γ)

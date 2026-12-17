@@ -36,9 +36,9 @@ theorem pairRoots_self_subset (hdiv : D.divisible = ∅) (k : Fin D.rank) :
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hγ ⊢
     rcases hγ with rfl | rfl
     · right
-      exact reflection_single_self (D.isFiniteType.apply_self k)
+      exact reflection_single_self (D.isFiniteType.isGeneralizedCartan.diag k)
     · left
-      rw [map_neg, reflection_single_self (D.isFiniteType.apply_self k), neg_neg]
+      rw [map_neg, reflection_single_self (D.isFiniteType.isGeneralizedCartan.diag k), neg_neg]
 
 theorem exists_sl2Levi (hE : Steinberg.ChevalleyExtras D F x C O) (hdiv : D.divisible = ∅)
     (k : Fin D.rank) :

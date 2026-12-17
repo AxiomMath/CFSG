@@ -7,6 +7,7 @@ public import CFSG.Timmesfeld.RankOne.SL2
 public import CFSG.LocalAnalysis.StandardType.GGFinModelRat
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.Defs
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -74,12 +75,6 @@ theorem rootGroup_inf_rootGroup_neg
     rootGroup_le_unip (-φ) (by simpa [φ] using hpos)
   exact eq_bot_iff.mpr ((inf_le_inf h1 h2).trans (unip_inf_unip_neg φ).le)
 
-private theorem sl2Upper_eq_u2' {k : Type} [Field k] (c : k) : sl2Upper c = u2 c :=
-  Subtype.ext (by rw [u2_coe]; rfl)
-
-private theorem sl2Lower_eq_l2' {k : Type} [Field k] (c : k) : sl2Lower c = l2 c :=
-  Subtype.ext (by rw [l2_coe]; rfl)
-
 section Cert
 
 theorem exists_selectedSL2Model_E8 :
@@ -97,25 +92,25 @@ theorem exists_selectedSL2Model_E8 :
     ext g
     constructor
     · rintro ⟨A, ⟨c, rfl⟩, rfl⟩
-      rw [sl2Upper_eq_u2', (hφ c).1]
+      rw [RankThree.PartOne.SEITZ6.sl2Upper_eq_u2, (hφ c).1]
       exact xPar_mem hγ _
     · intro hg
       obtain ⟨c, rfl⟩ := (mem_rootGroup_iff hγ g).1 hg
       refine ⟨sl2Upper ((ε₁ : GaloisField 2 1) * c), ⟨_, rfl⟩, ?_⟩
       change φ (sl2Upper _) = _
-      rw [sl2Upper_eq_u2', (hφ _).1, ← mul_assoc, hsq ε₁ hε₁, one_mul]
+      rw [RankThree.PartOne.SEITZ6.sl2Upper_eq_u2, (hφ _).1, ← mul_assoc, hsq ε₁ hε₁, one_mul]
   have hlow : (Subgroup.closure (Set.range (sl2Lower : GaloisField 2 1 → _))).map φ =
       rootGroup F (GaloisField 2 1) (-Pi.single 0 1) := by
     apply le_antisymm
     · rw [MonoidHom.map_closure, Subgroup.closure_le]
       rintro _ ⟨_, ⟨c, rfl⟩, rfl⟩
-      rw [sl2Lower_eq_l2', (hφ c).2]
+      rw [RankThree.PartOne.SEITZ6.sl2Lower_eq_l2, (hφ c).2]
       exact xPar_mem hγn _
     · intro g hg
       obtain ⟨c, rfl⟩ := (mem_rootGroup_iff hγn g).1 hg
       refine ⟨sl2Lower ((ε₂ : GaloisField 2 1) * c), Subgroup.subset_closure ⟨_, rfl⟩, ?_⟩
       change φ (sl2Lower _) = _
-      rw [sl2Lower_eq_l2', (hφ _).2, ← mul_assoc, hsq ε₂ hε₂, one_mul]
+      rw [RankThree.PartOne.SEITZ6.sl2Lower_eq_l2, (hφ _).2, ← mul_assoc, hsq ε₂ hε₂, one_mul]
   have hcard : ∀ {δ : Fin (Tag.rank .E8) → ℤ}, IsRoot Tag.E8 δ →
       Nat.card (rootGroup F (GaloisField 2 1) δ) = 2 := by
     intro δ hδ
@@ -155,7 +150,7 @@ theorem selected_of_member {t : StatedLieTag} {n f : ℕ} {L : Subgroup G}
               (ψ'.comp model'.phi).range := by
   have hι : Function.Injective (ψ₀.comp model'.phi) := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff,
-      ← CFSG.Timmesfeld.RankOne.center_SL2_eq_bot (GaloisField 2 1)]
+      ← center_sl_eq_bot (GaloisField 2 1)]
     intro A hA
     have hz : model'.phi A ∈ Subgroup.center (ggU t' n' 1).K := hker hA
     rw [Subgroup.mem_center_iff]

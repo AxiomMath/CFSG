@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Final.ModelMinusLin
 public import CFSG.GH74.GLS.Stage2.Final.ModelLUData
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -54,9 +55,6 @@ theorem exists_pow_pred_eq (hF : Nat.card F = (p ^ f) ^ 2) (hq : 1 ≤ p ^ f) {t
   obtain ⟨u, hu⟩ := this
   exact ⟨u, hu⟩
 
-omit [Field F] [Finite F] [CharP F p] in
-theorem hq_one (p f : ℕ) [Fact p.Prime] : 1 ≤ p ^ f := Nat.one_le_pow _ _ (Fact.out : p.Prime).pos
-
 omit [Finite F] [Fact p.Prime] [CharP F p] in
 theorem unit_alg (A B i : F) (hA : A ≠ 0) (hB : B ≠ 0) (hii : i * i = -1) (h2 : (2 : F) ≠ 0) :
     ((A + B⁻¹) / 2) * ((B + A⁻¹) / 2) + (i * (A - B⁻¹) / 2) * (i * (B - A⁻¹) / 2) = 1 := by
@@ -88,7 +86,7 @@ theorem exists_hilbert90 (δ : F) (hδ : unitaryInvolution F p f δ * δ = 1) :
     simp only [Units.val_pow_eq_pow_val, Units.val_mk0, Units.val_one]
     rw [pow_succ, ← hσ]
     exact hδ
-  obtain ⟨u, hu⟩ := exists_pow_pred_eq hF (hq_one p f) ht
+  obtain ⟨u, hu⟩ := exists_pow_pred_eq hF (one_le_prime_pow p f) ht
   refine ⟨(u : F), u.ne_zero, ?_⟩
   rw [hσ]
   have h1 : ((u : F)) ^ (p ^ f - 1) = δ := by
@@ -97,7 +95,7 @@ theorem exists_hilbert90 (δ : F) (hδ : unitaryInvolution F p f δ * δ = 1) :
   have h2 : ((u : F)) ^ (p ^ f) = (u : F) ^ (p ^ f - 1) * u := by
     rw [← pow_succ]
     congr 1
-    have := hq_one p f
+    have := one_le_prime_pow p f
     omega
   rw [h2, h1, mul_comm]
 

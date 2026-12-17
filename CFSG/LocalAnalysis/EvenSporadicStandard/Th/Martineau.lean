@@ -2,6 +2,8 @@ module
 
 public import Mathlib.LinearAlgebra.Transvection.Basic
 public import Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,37 +17,27 @@ def TransvEquivariant (β : V →ₗ[ZMod 2] V →ₗ[ZMod 2] V) : Prop :=
   ∀ (f : Dual (ZMod 2) V) (w : V), f w = 0 → ∀ u u' : V,
     β (u + f u • w) (u' + f u' • w) = β u u' + f (β u u') • w
 
-omit [Module (ZMod 2) V] in
-theorem zmod_two_eq_one_of_ne_zero {a : ZMod 2} (h : a ≠ 0) : a = 1 := by
-  revert a; decide
-
 theorem exists_dual_one_of_notMem {p : Submodule (ZMod 2) V} {v : V} (hv : v ∉ p) :
     ∃ f : Dual (ZMod 2) V, f v = 1 ∧ ∀ u ∈ p, f u = 0 := by
   have : Module.Free (ZMod 2) (V ⧸ p) := Module.Free.of_divisionRing (ZMod 2) (V ⧸ p)
   obtain ⟨f, hf, hp⟩ := exists_dual_map_eq_bot_of_notMem hv inferInstance
-  refine ⟨f, zmod_two_eq_one_of_ne_zero hf, fun u hu => ?_⟩
+  refine ⟨f, zmod_two_eq_one hf, fun u hu => ?_⟩
   have : f u ∈ p.map f := ⟨u, hu, rfl⟩
   rw [hp] at this
   exact this
-
-omit [Module (ZMod 2) V] in
-theorem zmod_two_add_self {R : Type*} [AddCommGroup R] [Module (ZMod 2) R] (v : R) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v]
-  have : (2 : ZMod 2) = 0 := by decide
-  rw [this, zero_smul]
 
 theorem coeff_eq_zero_of_indep {u v : V} (hu : u ≠ 0) (hv : v ∉ span (ZMod 2) {u}) {a b : ZMod 2}
     (h : a • u + b • v = 0) : a = 0 ∧ b = 0 := by
   have hb : b = 0 := by
     by_contra hb
-    have hb1 : b = 1 := zmod_two_eq_one_of_ne_zero hb
+    have hb1 : b = 1 := zmod_two_eq_one hb
     rw [hb1, one_smul] at h
     apply hv
     have : v = a • u := by
       have h2 : v = -(a • u) := by rw [eq_neg_iff_add_eq_zero, add_comm]; exact h
       rw [h2]
       have h3 : -(a • u) = a • u := by
-        rw [neg_eq_iff_add_eq_zero]; exact zmod_two_add_self _
+        rw [neg_eq_iff_add_eq_zero]; exact f2_add_self _
       exact h3
     rw [this]
     exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self u)
@@ -53,14 +45,14 @@ theorem coeff_eq_zero_of_indep {u v : V} (hu : u ≠ 0) (hv : v ∉ span (ZMod 2
   refine ⟨?_, hb⟩
   by_contra ha
   exact hu (by
-    have := zmod_two_eq_one_of_ne_zero ha
+    have := zmod_two_eq_one ha
     rwa [this, one_smul] at h)
 
 theorem not_mem_span_of_ne {x z : V} (hz : z ≠ 0)
     (h : x ∉ span (ZMod 2) {z}) : z ∉ span (ZMod 2) {x} := by
   intro hm
   obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 hm
-  have hc1 : c = 1 := zmod_two_eq_one_of_ne_zero (fun h0 => hz (by rw [← hc, h0, zero_smul]))
+  have hc1 : c = 1 := zmod_two_eq_one (fun h0 => hz (by rw [← hc, h0, zero_smul]))
   rw [hc1, one_smul] at hc
   apply h
   rw [hc]
@@ -114,7 +106,7 @@ theorem TransvEquivariant.offdiag {x y : V} {a b : ZMod 2} (hx : x ≠ 0)
   have hxy : x ∉ span (ZMod 2) {y} := by
     intro hm
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 hm
-    have hc1 : c = 1 := zmod_two_eq_one_of_ne_zero (fun h => hx (by rw [← hc, h, zero_smul]))
+    have hc1 : c = 1 := zmod_two_eq_one (fun h => hx (by rw [← hc, h, zero_smul]))
     apply hy
     rw [hc1, one_smul] at hc
     rw [hc]
@@ -167,7 +159,7 @@ theorem TransvEquivariant.diag_eq_zero [FiniteDimensional (ZMod 2) V]
   have hzy : z ∉ span (ZMod 2) {y} := by
     intro hm
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 hm
-    have hc1 : c = 1 := zmod_two_eq_one_of_ne_zero (fun h => hz (by rw [← hc, h, zero_smul]))
+    have hc1 : c = 1 := zmod_two_eq_one (fun h => hz (by rw [← hc, h, zero_smul]))
     rw [hc1, one_smul] at hc
     exact hyzx (by rw [hc]; exact Submodule.subset_span (by simp))
   obtain ⟨cz, hcz⟩ := hβ.exists_diag hz
@@ -180,7 +172,7 @@ theorem TransvEquivariant.diag_eq_zero [FiniteDimensional (ZMod 2) V]
     apply hyz
     have : y = -z := eq_neg_of_add_eq_zero_left h
     rw [this]
-    have h3 : -z = z := by rw [neg_eq_iff_add_eq_zero]; exact zmod_two_add_self _
+    have h3 : -z = z := by rw [neg_eq_iff_add_eq_zero]; exact f2_add_self _
     rw [h3]
     exact Submodule.mem_span_singleton_self z
   have hwx : y + z ∉ span (ZMod 2) {x} := by
@@ -190,7 +182,7 @@ theorem TransvEquivariant.diag_eq_zero [FiniteDimensional (ZMod 2) V]
     have h2 : y = c • x + z := by
       have : y = c • x - z := eq_sub_of_add_eq (by rw [← hc])
       rw [this, sub_eq_add_neg]
-      have h3 : -z = z := by rw [neg_eq_iff_add_eq_zero]; exact zmod_two_add_self _
+      have h3 : -z = z := by rw [neg_eq_iff_add_eq_zero]; exact f2_add_self _
       rw [h3]
     rw [h2]
     exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
@@ -202,7 +194,7 @@ theorem TransvEquivariant.diag_eq_zero [FiniteDimensional (ZMod 2) V]
     rw [hexp, hcy, hcz, hyz', hzy']
     calc cy • y + (cz • y + cy • z) + (cy • z + cz • y) + cz • z
         = cy • y + cz • z + ((cz • y + cz • y) + (cy • z + cy • z)) := by abel
-      _ = cy • y + cz • z := by rw [zmod_two_add_self, zmod_two_add_self, add_zero, add_zero]
+      _ = cy • y + cz • z := by rw [f2_add_self, f2_add_self, add_zero, add_zero]
   have h1 : (cw - cy) • y + (cw - cz) • z = 0 := by
     rw [sub_smul, sub_smul]
     have : cw • y + cw • z = cy • y + cz • z := by rw [← smul_add, ← hcw]; exact hww

@@ -11,19 +11,8 @@ open CFSG.Quasithin CFSG.Quasithin.JonesParshall MSP Matrix
 
 variable {F : Type} [Field F]
 
-theorem fixSp_eq_perp_commSp (Γ : Subgroup (Sp4 F)) : fixSp Γ = perp (commSp Γ) := by
-  refine le_antisymm (fun v hv => ?_) (perp_commSp_le_fixSp Γ)
-  rw [mem_perp]
-  intro w hw
-  have hle : commSp Γ ≤ LinearMap.ker ((form F).flip v) := by
-    refine commSp_le_iff.2 fun a ha x => ?_
-    rw [LinearMap.mem_ker]
-    change form F (mat a *ᵥ x - x) v = 0
-    rw [map_sub, LinearMap.sub_apply, ← form_mat a x v, hv a ha, sub_self]
-  exact hle hw
-
 theorem commSp_eq_perp_fixSp (Γ : Subgroup (Sp4 F)) : commSp Γ = perp (fixSp Γ) := by
-  rw [fixSp_eq_perp_commSp, perp_perp]
+  rw [S37.fixSp_eq_perp_commSp, perp_perp]
 
 theorem finrank_fixSp_le_three' {Γ : Subgroup (Sp4 F)} (hΓ : Γ ≠ ⊥) :
     Module.finrank F (fixSp Γ) ≤ 3 := by

@@ -210,7 +210,7 @@ theorem range_inf_sup_eq_range_uPiecePsi (hE' : ∀ i, i ∈ E ↔ π i ∈ E') 
     exact ⟨⟨a, ha⟩, by rw [uPiecePsi_apply, hb']⟩
   · rintro _ ⟨a, rfl⟩
     have hθa := uPieceTheta_mem_blockSpecialLinear h hC hE a.2
-    refine mem_inf.mpr ⟨?_, mul_mem (mem_sup_left a.2) (mem_sup_right hθa)⟩
+    refine mem_inf.mpr ⟨?_, mul_mem (Subgroup.mem_sup_left a.2) (Subgroup.mem_sup_right hθa)⟩
     rw [mem_range_gramSUToSL_iff_uPieceTheta h hC.mul_self, uPiecePsi_apply,
       map_mul, hθθ]
     exact (commute_blockSpecialLinear_of_disjoint hd a.2 hθa).eq.symm

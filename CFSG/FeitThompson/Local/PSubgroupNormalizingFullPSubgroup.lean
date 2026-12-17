@@ -3,6 +3,8 @@ module
 public import Mathlib.GroupTheory.Sylow
 import CFSG.FeitThompson.Foundations.ProductSubgroupsCardinality
 import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -15,15 +17,6 @@ namespace CFSG.FeitThompson
 
 variable {L : Type*} [Group L] {p : ℕ}
 
-theorem natCard_sup_mul_natCard_inf_of_le_normalizer {S T : Subgroup L}
-    (hTS : T ≤ normalizer (S : Set L)) :
-    Nat.card (S ⊔ T : Subgroup L) * Nat.card (S ⊓ T : Subgroup L) = Nat.card S * Nat.card T := by
-  have h : ((S ⊔ T : Subgroup L) : Set L) = (S : Set L) * (T : Set L) :=
-    Subgroup.coe_mul_of_right_le_normalizer_left S T hTS
-  have h2 : Nat.card (S ⊔ T : Subgroup L) = Nat.card ((S : Set L) * (T : Set L)) := by
-    simpa using Nat.card_congr (Set.equivOfEq h)
-  rw [h2, natCard_mul_mul_natCard_inf]
-
 theorem le_of_isPGroup_of_le_normalizer_of_natCard_eq [Finite L] (hp : p.Prime) {S T : Subgroup L}
     (hS : Nat.card S = p ^ (Nat.card L).factorization p) (hT : IsPGroup p T)
     (hTS : T ≤ normalizer (S : Set L)) : T ≤ S := by
@@ -31,7 +24,7 @@ theorem le_of_isPGroup_of_le_normalizer_of_natCard_eq [Finite L] (hp : p.Prime) 
   obtain ⟨n, hn⟩ := (IsPGroup.iff_card (p := p) (G := T)).1 hT
   have hdvd : Nat.card (S ⊔ T : Subgroup L) ∣ p ^ ((Nat.card L).factorization p + n) := by
     refine Dvd.intro (Nat.card (S ⊓ T : Subgroup L)) ?_
-    rw [pow_add, ← hS, ← hn, ← natCard_sup_mul_natCard_inf_of_le_normalizer hTS]
+    rw [pow_add, ← hS, ← hn, ← GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hTS]
   obtain ⟨k, hk, hcard⟩ := (Nat.dvd_prime_pow hp).1 hdvd
   have hLdvd : Nat.card (S ⊔ T : Subgroup L) ∣ Nat.card L :=
     ⟨Nat.card (Set.range fun g : L => g • ((S ⊔ T : Subgroup L) : Set L)),

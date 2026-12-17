@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec6.BThreeCensusTools
 public import CFSG.Sporadic.Schreier.RuAutInner
 public import Certificates.Certificate8038
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
 
 public section
 
@@ -13,22 +14,12 @@ open CFSG.Blueprint CFSG.Sporadic.RuSchreier CFSG.Monster.B.Co2 CFSG.Monster.B.C
   CFSG.Certificates CFSG.Certificates.Native
 open scoped commutatorElement
 
-theorem ruSyl_facts :
-    (∃ S : Subgroup (Equiv.Perm (Fin 4060)), S ≤ ruP ∧ Nat.card S = 27 ∧
-      ∀ g ∈ S, g ≠ 1 → ¬ 7 ∣ {p : Fin 4060 | g p = p}.ncard) ∧
-    (∃ w ∈ ruP, orderOf w = 7 ∧ ∀ p : Fin 4060, w p ≠ p) :=
-  Certificates.certificate8038
-
-theorem finite_ruP :
-    Finite ruP :=
-  Nat.finite_of_card_ne_zero (by rw [card_ruP]; norm_num)
-
 theorem exists_conj_mem_of_isPGroup
     {p n : ℕ} [Fact p.Prime]
     {Q : Subgroup (Equiv.Perm (Fin 4060))} (hQp : IsPGroup p (Q.subgroupOf ruP))
     (hQi : ¬ p ∣ (Q.subgroupOf ruP).index) {g : Equiv.Perm (Fin 4060)} (hg : g ∈ ruP)
     (hgo : orderOf g = p ^ n) : ∃ c ∈ ruP, c * g * c⁻¹ ∈ Q := by
-  have := finite_ruP
+  have := CFSG.Sporadic.RuSchreier.instFiniteSubtypePermFinOfNatNatMemSubgroupRuP
   set Q₁ : Sylow p ruP := hQp.toSylow hQi with hQ₁
   set g' : ruP := ⟨g, hg⟩ with hg'
   have hp : IsPGroup p (Subgroup.zpowers g') :=
@@ -79,7 +70,7 @@ theorem ne_of_orderOf_eq_seven
     {h : Equiv.Perm (Fin 4060)}
     (hh : h ∈ ruP) (h7 : orderOf h = 7) (p : Fin 4060) : h p ≠ p := by
   have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-  obtain ⟨-, w, hwP, hw7, hwfix⟩ := ruSyl_facts
+  obtain ⟨-, w, hwP, hw7, hwfix⟩ := Certificates.certificate8038
   have hWP : Subgroup.zpowers w ≤ ruP := (Subgroup.zpowers_le).2 hwP
   have hWcard : Nat.card ((Subgroup.zpowers w).subgroupOf ruP) = 7 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hWP).toEquiv, Nat.card_zpowers, hw7]
@@ -112,7 +103,7 @@ section Orders
 theorem not_seven_dvd_ncard_fixedPoints {g : Equiv.Perm (Fin 4060)} (hg : g ∈ ruP)
     (hg3 : orderOf g = 3) : ¬ 7 ∣ {p : Fin 4060 | g p = p}.ncard := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨⟨S₀, hS₀, hS27, hSfix⟩, -⟩ := ruSyl_facts
+  obtain ⟨⟨S₀, hS₀, hS27, hSfix⟩, -⟩ := Certificates.certificate8038
   have hScard : Nat.card (S₀.subgroupOf ruP) = 27 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hS₀).toEquiv, hS27]
   have hSp : IsPGroup 3 (S₀.subgroupOf ruP) := IsPGroup.of_card (n := 3) hScard
@@ -200,7 +191,7 @@ theorem threePrimeB3_ruP :
     subst ha1
     have h7 : 7 ∣ Nat.card C := (show 7 ∣ suzukiOrder 1 by decide).trans hdvd
     have : Fact (Nat.Prime 7) := ⟨by norm_num⟩
-    have := finite_ruP
+    have := CFSG.Sporadic.RuSchreier.instFiniteSubtypePermFinOfNatNatMemSubgroupRuP
     obtain ⟨h, hh⟩ := exists_prime_orderOf_dvd_card' 7 h7
     have hhC : MulAut.conj g (h : ruP) = h := (hC h).mp h.2
     rw [MulAut.conj_apply] at hhC

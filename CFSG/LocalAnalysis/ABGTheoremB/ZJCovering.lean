@@ -6,6 +6,11 @@ import CFSG.GroupTheory.ABGLocalTools.ZJFactorization
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.PStabilityReduction
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.LocalAnalysis.ABGTheoremB.Setting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Index_6
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.Gorenstein.Chapter8_2
 
 public section
 
@@ -20,62 +25,12 @@ section General
 
 variable {G : Type u} [Group G] [Finite G]
 
-private theorem zjc_mem_normalizer_of_conj_mem {J : Subgroup G} {g : G}
-    (h : ∀ y ∈ J, g * y * g⁻¹ ∈ J) : g ∈ Subgroup.normalizer (J : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  apply Subgroup.eq_of_le_of_card_ge
-  · rintro _ ⟨y, hy, rfl⟩
-    exact h y hy
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
-private theorem zjc_normalizer_le_normalizer_map {Y : Subgroup G} (A : Subgroup Y)
-    [hA : A.Characteristic] :
-    Subgroup.normalizer (Y : Set G) ≤
-      Subgroup.normalizer ((A.map Y.subtype : Subgroup G) : Set G) := by
-  intro g hg
-  apply zjc_mem_normalizer_of_conj_mem
-  rintro _ ⟨a, ha, rfl⟩
-  have hfix := hA.fixed (Subgroup.normalizerMonoidHom Y ⟨g, hg⟩)
-  have hmem : a ∈ Subgroup.comap (Subgroup.normalizerMonoidHom Y ⟨g, hg⟩).toMonoidHom A := by
-    rw [hfix]
-    exact ha
-  refine ⟨_, hmem, ?_⟩
-  change (((Subgroup.normalizerMonoidHom Y ⟨g, hg⟩) a : Y) : G) = g * a * g⁻¹
-  rw [Subgroup.normalizerMonoidHom_apply_apply_coe]
-
-private theorem zjc_thompsonCenter_subgroupOf_map {Y P : Subgroup G} (hPY : P ≤ Y) :
-    (thompsonCenter (G := Y) (P.subgroupOf Y)).map Y.subtype = thompsonCenter (G := G) P := by
-  have h1 := thompsonCenter_top_map_subtype (G := Y) (P.subgroupOf Y)
-  have h2 := thompsonCenter_top_map_subtype (G := G) P
-  have h3 := thompsonCenter_top_map_mulEquiv (G := P.subgroupOf Y)
-    (Subgroup.subgroupOfEquivOfLe hPY)
-  rw [← h1, ← h2, ← h3, Subgroup.map_map, Subgroup.map_map]
-  rfl
-
-omit [Finite G] in
-private theorem zjc_map_normalizer {Y : Subgroup G} (Q : Subgroup Y) :
-    (Subgroup.normalizer (Q : Set Y)).map Y.subtype =
-      Y ⊓ Subgroup.normalizer ((Q.map Y.subtype : Subgroup G) : Set G) := by
-  have hle : Q.map Y.subtype ≤ Y := Subgroup.map_subtype_le Q
-  have hQ : (Q.map Y.subtype).subgroupOf Y = Q :=
-    Subgroup.comap_map_eq_self_of_injective Y.subtype_injective Q
-  have h := Subgroup.subgroupOf_normalizer_eq hle
-  rw [hQ] at h
-  rw [← h, Subgroup.subgroupOf_map_subtype, inf_comm]
-
-private theorem zjc_hasAbelianSylowTwo_of_odd {H : Type*} [Group H] [Finite H]
-    (hH : Odd (Nat.card H)) : CFSG.BenderSuzuki.HasAbelianSylow 2 H := by
-  have hodd : Odd (Nat.card (⊤ : Subgroup H)) := by rwa [Subgroup.card_top]
-  have : Subsingleton (H ⧸ (⊤ : Subgroup H)) := QuotientGroup.subsingleton_quotient_top
-  exact CFSG.BenderSuzuki.hasAbelianSylowTwo_of_odd_normal_quotient_isMulCommutative ⊤ hodd
-    ⟨⟨fun _ _ => Subsingleton.elim _ _⟩⟩
-
 omit [Finite G] in
 private theorem zjc_le_of_le_sup_of_coprime {O A B : Subgroup G}
     (hA : A ≤ Subgroup.normalizer (O : Set G)) (hB : B ≤ Subgroup.normalizer (O : Set G))
     (hAB : A ≤ B ⊔ O) (hcop : Nat.Coprime (Nat.card A) (Nat.card B)) : A ≤ O := by
   have h1 : O.relIndex A ∣ O.relIndex B := by
-    rw [← relIndex_sup_right_of_le_normalizer hA, ← relIndex_sup_right_of_le_normalizer hB]
+    rw [← QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer hA, ← QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer hB]
     exact Dvd.intro _ (Subgroup.relIndex_mul_relIndex O (A ⊔ O) (B ⊔ O) le_sup_right
       (sup_le hAB le_sup_right))
   refine Subgroup.relIndex_eq_one.mp (Nat.eq_one_of_dvd_coprimes hcop ?_ ?_)
@@ -83,18 +38,6 @@ private theorem zjc_le_of_le_sup_of_coprime {O A B : Subgroup G}
   · exact h1.trans (Dvd.intro _ (Subgroup.relIndex_mul_card O B))
 
 variable {p : ℕ} [Fact p.Prime]
-
-omit [Finite G] [Fact p.Prime] in
-private theorem zjc_le_pPrimeCoreIn {X K : Subgroup G} (hXK : X ≤ K)
-    (hKX : K ≤ Subgroup.normalizer (X : Set G)) (hX : Nat.Coprime p (Nat.card X)) :
-    X ≤ pPrimeCoreIn p K := by
-  have hn : (X.subgroupOf K).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hXK).mpr hKX
-  have hc : Nat.Coprime p (Nat.card (X.subgroupOf K)) := by
-    rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hXK).toEquiv]
-  have hle : X.subgroupOf K ≤ CFSG.pPrimeCore p K := le_sSup ⟨hn, hc⟩
-  intro x hx
-  exact ⟨⟨x, hXK hx⟩, hle hx, rfl⟩
 
 private theorem zjc_coprime_card_pPrimeCoreIn (K : Subgroup G) :
     Nat.Coprime p (Nat.card (pPrimeCoreIn p K)) := by
@@ -115,7 +58,7 @@ private theorem zjc_zj_odd (hp : p ≠ 2) {X P : Subgroup G} (hX : Odd (Nat.card
   have hZJ := CFSG.G_theorem_8_2_11 (G := X) p hp hcore
     (isPConstrained_iff_pConstrainedGroup.mp (isPConstrained_of_isSolvable hsolv))
     (CFSG.BenderSuzuki.pStableGroup'_of_solvable_abelianSylowTwo hsolv
-      (zjc_hasAbelianSylowTwo_of_odd hX) ((Fact.out : p.Prime).eq_two_or_odd'.resolve_left hp)) S
+      (Setting.hasAbelianSylowTwo_of_odd hX) ((Fact.out : p.Prime).eq_two_or_odd'.resolve_left hp)) S
   set Z : Subgroup X := thompsonCenter (G := X) (S : Subgroup X) with hZ
   have hZp : IsPGroup p Z := S.isPGroup.to_le (thompsonCenter_le_self _)
   have hM : (CFSG.pPrimeCore p X ⊔ Z).Normal := by rwa [sup_comm]
@@ -133,14 +76,6 @@ private theorem zjc_zj_odd (hp : p ≠ 2) {X P : Subgroup G} (hX : Odd (Nat.card
     ← MonoidHom.range_eq_map, Subgroup.range_subtype] at h
   exact h
 
-private theorem zjc_isSylowOf_map_conj {Z X : Subgroup G} (hZ : IsSylowOf p Z X) {k : G}
-    (hk : k ∈ Subgroup.normalizer (X : Set G)) :
-    IsSylowOf p (Z.map (MulAut.conj k).toMonoidHom) X := by
-  apply isSylowOf_of_card
-  · rintro _ ⟨z, hz, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hk z).mp (hZ.le hz)
-  · rw [Subgroup.card_map_of_injective (MulAut.conj k).injective, hZ.card_eq]
-
 theorem zjCovering_sup (hp : p ≠ 2) {K O U B : Subgroup G} (hOK : O ≤ K)
     (hKO : K ≤ Subgroup.normalizer (O : Set G)) (hO : Odd (Nat.card O)) (hUK : U ≤ K)
     (hU : IsPGroup p U) (hUO : IsSylowOf p (U ⊓ O) O) (hB : B ≠ ⊥) (hBp : IsPGroup p B)
@@ -155,7 +90,7 @@ theorem zjCovering_sup (hp : p ≠ 2) {K O U B : Subgroup G} (hOK : O ≤ K)
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hU
     rw [hk]
     exact ((Fact.out : p.Prime).eq_two_or_odd'.resolve_left hp).pow
-  have hXodd : Odd (Nat.card X) := odd_card_sup_of_le_normalizer_of_odd hUN hO hUodd
+  have hXodd : Odd (Nat.card X) := ZStar.TransferReduction.odd_card_sup_of_le_normalizer hUN hO hUodd
   have hUX : IsSylowOf p U X := by
     rw [isSylowOf_iff]
     refine ⟨le_sup_right, hU, ?_⟩
@@ -178,7 +113,7 @@ theorem zjCovering_sup (hp : p ≠ 2) {K O U B : Subgroup G} (hOK : O ≤ K)
     rw [hk]
     exact (Nat.Coprime.pow_left k (zjc_coprime_card_pPrimeCoreIn X)).symm
   have hMOO : pPrimeCoreIn p X ≤ pPrimeCoreIn p O :=
-    zjc_le_pPrimeCoreIn hMO ((le_sup_left : O ≤ X).trans
+    V56.le_pPrimeCoreIn hMO ((le_sup_left : O ≤ X).trans
       (Subgroup.le_normalizer.trans (zjc_normalizer_le_normalizer_pPrimeCoreIn X)))
       (zjc_coprime_card_pPrimeCoreIn X)
   refine ⟨hXodd, hUX, le_antisymm (sup_le ((pPrimeCoreIn_le p O).trans le_sup_left)
@@ -198,9 +133,9 @@ theorem zjCovering_normalizer_le (hp : p ≠ 2) {K O U B : Subgroup G} (hOK : O 
   have hXK : O ⊔ U ≤ K := sup_le hOK hUK
   intro g hg
   obtain ⟨hgK, hgX⟩ := Subgroup.mem_inf.mp hg
-  obtain ⟨y, hy, hconj⟩ := hUX.exists_mem_conj (zjc_isSylowOf_map_conj hUX hgX)
+  obtain ⟨y, hy, hconj⟩ := hUX.exists_mem_conj (isSylowOf_map_conj' hUX hgX)
   have hc : y⁻¹ * g ∈ Subgroup.normalizer (U : Set G) := by
-    apply zjc_mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro u hu
     have h := (hconj (g * u * g⁻¹)).mp ⟨u, hu, rfl⟩
     rwa [show y⁻¹ * g * u * (y⁻¹ * g)⁻¹ = y⁻¹ * (g * u * g⁻¹) * y by group]
@@ -245,7 +180,7 @@ theorem zjCovering_upgrade (hp : p ≠ 2) {K O U B : Subgroup G} (hOK : O ≤ K)
     pPrimeCoreIn p K ⊔ (K ⊓ Subgroup.normalizer (thompsonCenter (G := G) U : Set G)) = K := by
   obtain ⟨-, -, hfac⟩ := zjCovering_sup hp hOK hKO hO hUK hU hUO hB hBp hBO hKB
   have hO' : pPrimeCoreIn p O ≤ pPrimeCoreIn p K :=
-    zjc_le_pPrimeCoreIn ((pPrimeCoreIn_le p O).trans hOK)
+    V56.le_pPrimeCoreIn ((pPrimeCoreIn_le p O).trans hOK)
       (hKO.trans (zjc_normalizer_le_normalizer_pPrimeCoreIn O)) (zjc_coprime_card_pPrimeCoreIn O)
   have hOle : O ≤ pPrimeCoreIn p K ⊔
       (K ⊓ Subgroup.normalizer (thompsonCenter (G := G) U : Set G)) := by

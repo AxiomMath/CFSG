@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer1.P34Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -47,9 +50,9 @@ theorem T0_le_M : T0 T ≤ ((P ⊔ Q) ⊔ zpowers f) ⊔ zpowers h := by
   refine (closure_le _).2 ?_
   rintro t ⟨htT, ht2⟩
   rcases c.kf_invol t htT ht2 with h1 | ⟨r, hr, rfl⟩
-  · exact mem_sup_left h1
-  · exact (((P ⊔ Q) ⊔ zpowers f) ⊔ zpowers h).mul_mem (mem_sup_left (mem_sup_left hr))
-      (mem_sup_right (mem_zpowers h))
+  · exact Subgroup.mem_sup_left h1
+  · exact (((P ⊔ Q) ⊔ zpowers f) ⊔ zpowers h).mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left hr))
+      (Subgroup.mem_sup_right (mem_zpowers h))
 
 theorem x_le_normalizer_P : zpowers x ≤ normalizer (P : Set X) := by
   rw [zpowers_le, Subgroup.mem_normalizer_iff]
@@ -84,8 +87,8 @@ theorem h_mem_normalizer_Rf :
     have hκ : h⁻¹ * f * h⁻¹⁻¹ * f⁻¹ ∈ P ⊔ Q := c.kf_abelian h⁻¹ (T.inv_mem c.h_mem) f c.f_mem
     have e : h⁻¹ * f * h = (h⁻¹ * f * h⁻¹⁻¹ * f⁻¹) * f := by group
     rw [e]
-    exact ((P ⊔ Q) ⊔ zpowers f).mul_mem (mem_sup_left hκ) (mem_sup_right (mem_zpowers f))
-  refine mem_normalizer_of_conj_le (fun y hy => ?_)
+    exact ((P ⊔ Q) ⊔ zpowers f).mul_mem (Subgroup.mem_sup_left hκ) (Subgroup.mem_sup_right (mem_zpowers f))
+  refine uc611_fus_mem_normalizer_of_conj_le (fun y hy => ?_)
   have hy' : y ∈ ((((P ⊔ Q) ⊔ zpowers f : Subgroup X)) : Set X) := hy
   rw [c.coe_Rf] at hy'
   obtain ⟨r, hr, ff, hff, rfl⟩ := hy'
@@ -98,7 +101,7 @@ theorem h_mem_normalizer_Rf :
   have hr' : h⁻¹ * r * h ∈ P ⊔ Q := by
     have := c.R_norm h⁻¹ (T.inv_mem c.h_mem) r hr
     simpa using this
-  exact ((P ⊔ Q) ⊔ zpowers f).mul_mem (mem_sup_left hr')
+  exact ((P ⊔ Q) ⊔ zpowers f).mul_mem (Subgroup.mem_sup_left hr')
     (((P ⊔ Q) ⊔ zpowers f).zpow_mem hhf k)
 
 theorem coe_M : (((((P ⊔ Q) ⊔ zpowers f) ⊔ zpowers h : Subgroup X)) : Set X) =

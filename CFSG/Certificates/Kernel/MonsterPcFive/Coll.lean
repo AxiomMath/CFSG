@@ -5,12 +5,13 @@ public import CFSG.Certificates.Kernel.BabyMonster.PcFive.Coll
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.KC.MonPcFive
 
-open CFSG.KC.BM.PcFive (pow_mod_five swap_assoc pow_pow_assoc conjInv conjInv_apply conj_pow_succ)
+open CFSG.KC.BM.PcFive (swap_assoc pow_pow_assoc conjInv conjInv_apply conj_pow_succ)
 
 variable {G : Type*} [Group G]
 
@@ -502,3 +503,11 @@ theorem PcHyp.psi_pow (H : PcHyp u2 u1 b x) (C : TabChecks) {v : V9} (hv : v.red
 end CFSG.KC.MonPcFive
 
 end
+
+namespace CFSG.KC.MonPcFive
+variable {G : Type*} [Group G]
+
+public theorem psi_r (u2 u1 : G) (b : Fin 6 → G) (x : G) (r : RV) : psi u2 u1 b x ⟨0, 0, r⟩ = nfR b x r := by
+  simp [psi]
+
+end CFSG.KC.MonPcFive

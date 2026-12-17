@@ -57,6 +57,7 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -83,15 +84,10 @@ variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Ω : Set (S
     IsClassicalMember p f N₂ n₂ → n₁ ≠ x → n₂ ≠ x → n₁ ≠ n₂ → n₁ * n₂ = x
 
 omit [Finite G] in
-theorem mul_comm_of_mem_centralizer {z x : G} (hx : x ∈ Subgroup.centralizer ({z} : Set G)) :
-    x * z = z * x :=
-  Subgroup.mem_centralizer_singleton_iff.mp hx
-
-omit [Finite G] in
 theorem mul_comm_of_mem_involutionOddCore {z o : G} (ho : o ∈ involutionOddCore z) :
     o * z = z * o := by
   obtain ⟨o', -, rfl⟩ := ho
-  exact mul_comm_of_mem_centralizer o'.2
+  exact commute_t_of_mem_C o'.2
 
 theorem eq_of_oddQuotMk_eq {z a b : G} (ha : a ∈ Subgroup.centralizer ({z} : Set G))
     (hb : b ∈ Subgroup.centralizer ({z} : Set G)) (ha2 : a * a = 1) (hb2 : b * b = 1)
@@ -121,7 +117,7 @@ theorem mul_eq_of_litO2 {z : G} (C : Asc77.XCtx p f Ω z)
   · exact absurd (eq_of_oddQuotMk_eq hc₁ hc₂ hs₁ hs₂ h (hL N₂ h₂ n₂ hn₂)) hne
   have hzn : z * n₂ ∈ Subgroup.centralizer ({z} : Set G) :=
     Subgroup.mul_mem _ (Asc77.XCtx.hzC z) hc₂
-  have hcomm : n₂ * z = z * n₂ := mul_comm_of_mem_centralizer hc₂
+  have hcomm : n₂ * z = z * n₂ := commute_t_of_mem_C hc₂
   have hs : z * n₂ * (z * n₂) = 1 := by
     calc z * n₂ * (z * n₂) = z * (n₂ * z) * n₂ := by group
       _ = z * z * (n₂ * n₂) := by rw [hcomm]; group
@@ -258,7 +254,7 @@ theorem false_of_litO2 [IsSimpleGroup G] (hnab : ∃ x y : G, x * y ≠ y * x) (
     obtain ⟨c, rfl⟩ := isConj_iff.mp hay
     exact hconjE c
   have hcomm : ({z, w} : Set G).Pairwise Commute := by
-    have hwz : Commute z w := (mul_comm_of_mem_centralizer hwC).symm
+    have hwz : Commute z w := (commute_t_of_mem_C hwC).symm
     intro a ha b hb _
     rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
     exacts [Commute.refl _, hwz, hwz.symm, Commute.refl _]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.ConditionalLinearAugmentationTwistsModel
 public import CFSG.CharacterTheory.Wreathed.ConditionalLinearAugmentationTwistsRows
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
 
 public noncomputable section
 
@@ -161,7 +162,7 @@ theorem conditional_actual_principal_linear_augmentation_twists_and_residual_tor
         ((basisH.representation θ).character 1 = (u : ℂ) * ((Nat.card F : ℂ) + 1) ∨
           (basisH.representation θ).character 1 = (u : ℂ) * ((Nat.card F : ℂ) - 1)) :=
     fun θ => compatibleModel_complete hn hp hpodd hdata hΦ hlam hΞ
-      (CFSG.BlockBasics.basis_character_mem_irr basisH θ)
+      (GL2Columns.label_mem_blocksIrr basisH θ)
   have hcast : ((2 ^ n : ℕ) : ℤ) = (2 : ℤ) ^ n := by push_cast; rfl
   have hπ : Function.Surjective π := centralizerOddCoreMap_surjective n S e
   have hblockN := block_inflation_of_regularRowCorrespondence hcorrN

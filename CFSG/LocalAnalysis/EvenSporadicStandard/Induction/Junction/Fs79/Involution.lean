@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Fs79.LtStep
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Fs79.Last
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.FS79Thm13Guarded
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,8 +23,8 @@ theorem conn_of_involution_at (h13 : FS79Thm13UseAt H) (hQ : Sol78RankOne) (hD :
   obtain ⟨M, hKM, hmax, -⟩ := HSStd.Zassenhaus.exists_maximalF_above (⟨t, ht, hK⟩ : InLF K)
   have hconn : LConn K M := by
     rcases hKM with rfl | hKM'
-    · exact LConn.refl (isPGroup_zpowers_of_orderOf_two ht) (by
-        rw [centralizer_zpowers_eq]
+    · exact LConn.refl (isPGroup_zpowers_of_two ht) (by
+        rw [centralizer_zpowers']
         exact hK)
     · exact transGen_ltF_conn hD hcor hkp hKM' hexc
   have hexcM : NotExc M := hconn.notExc hD hexc

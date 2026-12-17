@@ -2,6 +2,8 @@ module
 
 public import CFSG.Walter.W67.Section6.Core62J
 public import CFSG.Walter.W67.Section6.Core62I
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -78,7 +80,7 @@ theorem caseC_card_Q :
     rw [Subgroup.mem_centralizer_iff]
     intro b hb
     exact h.caseC_w_comm c hb
-  rw [h.caseC_eq_sup c hδ, card_sup_of_inf_eq_bot hwN (h.caseC_inf_w c), Nat.card_zpowers, hwo]
+  rw [h.caseC_eq_sup c hδ, ComponentClassification.AschbacherTheorem3.card_sup_of_le_normalizer hwN (h.caseC_inf_w c), Nat.card_zpowers, hwo]
 
 theorem caseC_plane [(P₁.subgroupOf S).Normal] : Huppert.Plane r (S ⧸ P₁.subgroupOf S) := by
   have hcard : Nat.card (S ⧸ P₁.subgroupOf S) = r ^ 2 := by
@@ -174,7 +176,7 @@ theorem caseC_normalizer_le (hScard : Nat.card S = r ^ (Nat.card G).factorizatio
     apply h.caseC_x₀ c
     calc x₀ * w = c₁ * w * x₀ := by rw [hc₁]; group
       _ = w * x₀ := by rw [h1, one_mul]
-  have hc₁o : orderOf c₁ = r := orderOf_eq_prime (IsT.pow_eq_one_of_mem_zpowers h.y₀_pow hc₁Y) hc₁1
+  have hc₁o : orderOf c₁ = r := orderOf_eq_prime (zpowers_pow_eq_one h.y₀_pow hc₁Y) hc₁1
   have hk : ((j : ℕ) : ZMod r) ≠ 1 := by
     intro hj1
     apply hm1
@@ -246,7 +248,7 @@ theorem caseC_normalizer_le (hScard : Nat.card S = r ^ (Nat.card G).factorizatio
     exact hd'o
   have hcomm' := GL2.comm_of_plane hpl he hf h.r_ne_two ρ hcop h2 hte htf hδe hδf hk hδo
   intro n hn
-  apply JT.mem_normalizer_of_conj_mem
+  apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
   intro q hq
   have hqS : q ∈ S := (Subgroup.mem_inf.mp hq).1
   have hnqS : n * q * n⁻¹ ∈ S := (Subgroup.mem_normalizer_iff.mp hn q).mp hqS
@@ -274,7 +276,7 @@ theorem caseC_normalizer_le (hScard : Nat.card S = r ^ (Nat.card G).factorizatio
     have h4 := (GL2.coords_unique hpl he hf h3).1
     have h5 : (2 : ZMod r) * a₀ = 0 := by rw [two_mul]; exact h4
     rcases mul_eq_zero.mp h5 with h6 | h6
-    · exact absurd h6 (GL2.two_ne_zero' h.r_ne_two)
+    · exact absurd h6 (two_ne_zero_of_ne_two h.r_ne_two)
     · exact h6
   rw [ha₀0, ZMod.val_zero, pow_zero, one_mul, hf_def, ← QuotientGroup.mk_pow, eq_comm, hmk] at hab
   simp only [SubgroupClass.coe_pow] at hab

@@ -5,21 +5,15 @@ public import CFSG.RankThree.PartTwo.Census.Sporadic.Centralizer
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Seed.Suz
 public import CFSG.Sporadic.SuzOddCore.SylowFusion
 public import CFSG.Sporadic.SuzOddCore.SmallModel
-public import Certificates.Certificate8163
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import Certificates.Kernel.Census.NC2.SuzFacts
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Census
 
 open CFSG.Blueprint CFSG.SectionRank CFSG.SectionRank.Native
-
-theorem suzNC2_check :
-    ∃ (t g x : NativeSporadic.Suz) (S : Subgroup NativeSporadic.Suz),
-      orderOf t = 2 ∧ S ≤ Subgroup.centralizer {t} ∧ Nat.card S = 2 ^ 9 ∧
-      g ∈ Subgroup.centralizer {t} ∧ x ∈ Subgroup.centralizer {t} ∧ x ≠ 1 ∧ Odd (orderOf x) ∧
-      (∀ s ∈ S ⊓ S.map (MulAut.conj g).toMonoidHom, x * s = s * x) ∧
-      7 ∣ Nat.card (Subgroup.centralizer ({t} : Set NativeSporadic.Suz)) :=
-  Certificates.certificate8163
 
 open CFSG.Sporadic.SuzOddCore in
 theorem card_centralizer_Suz_of_seven_dvd
@@ -29,7 +23,7 @@ theorem card_centralizer_Suz_of_seven_dvd
   have hcard : Nat.card (Subgroup.centralizer ({u} : Set NativeSporadic.Suz)) =
       Nat.card ↥(suzM ⊓ Subgroup.centralizer
         ({((suzEquivM u : suzM) : Equiv.Perm (Fin 1782))} : Set (Equiv.Perm (Fin 1782)))) := by
-    rw [@card_centralizer_mulEquiv NativeSporadic.Suz suzM Units.instGroup (Subgroup.toGroup _)
+    rw [@card_centralizer_congr NativeSporadic.Suz suzM Units.instGroup (Subgroup.toGroup _)
       suzEquivM u, card_centralizer_subgroup]
   have hg : orderOf ((suzEquivM u : suzM) : Equiv.Perm (Fin 1782)) = 2 := by
     rw [Subgroup.orderOf_coe, @MulEquiv.orderOf_eq NativeSporadic.Suz Units.instMonoid suzM _
@@ -49,9 +43,9 @@ theorem card_centralizer_Suz_of_seven_dvd
 
 theorem not_isCharTwoType_Suz :
     ¬ CFSG.Assembly.IsCharTwoType NativeSporadic.Suz :=
-  not_isCharTwoType_of_nc2Facts' suzNC2_check fun u hu hq => by
+  not_isCharTwoType_of_nc2Facts' CertificateChecks.KernelNC2.Suz.facts fun u hu hq => by
     rw [card_centralizer_Suz_of_seven_dvd hu hq,
-      factorization_two_of_eq (show 161280 = 2 ^ 9 * 315 by norm_num) (by norm_num)]
+      k32_factorization_two (show 161280 = 2 ^ 9 * 315 by norm_num) (by norm_num)]
 
 theorem excluded433_Suz :
     Excluded433 (.sporadic .Suz) :=

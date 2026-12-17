@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotPositionClass
 public import CFSG.RankThree.Chevalley.EvenPinnedRootSL2
 public import CFSG.LieType.Chevalley.ExceptionalESchreier
 public import CFSG.LieType.Chevalley.DiagramFixedModelSchreier
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -99,7 +100,7 @@ theorem exists_perfect_le_centralizer_of_oddDerivFrame [Finite K] [CharP K 2]
       (fun σ hσ => isRoot_of_oddDerivIsRootB (hFr σ hσ))
       (List.all_eq_true.2 (hFc γ (List.mem_append.2 hγ))) c fun _ => 1).eq
   refine ⟨(rootSpan τ K {γ | γ ∈ SA ∨ γ ∈ SP}).subgroupOf (adjointGroup τ K),
-    CFSG.SeitzReduction.commutator_subgroupOf_eq_self hsub
+    commutator_subgroupOf_self hsub
       (commutator_rootSpan_eq_self_of_oddDerivOK hq hD hcov hneg), ?_, ?_⟩
   · rw [mem_subgroupOf, htF]
     refine list_prod_mem fun x hx => ?_
@@ -329,25 +330,6 @@ theorem exists_perfect_le_centralizer_of_orderOf_eq_two_E8 [Finite K] [CharP K 2
   exact F4Pilot.exists_perfect_of_conj hP hsP hPc
 
 end Classes
-
-theorem exists_perfect_le_of_mulEquiv_of_forall {G : Type*} [Group G] {L : Subgroup G}
-    {C : Type*} [Group C] (e : L ≃* C)
-    (hC : ∀ w : C, orderOf w = 2 → ∃ P : Subgroup C, ⁅P, P⁆ = P ∧ w ∈ P ∧
-      P ≤ centralizer ({w} : Set C)) :
-    ∀ w ∈ L, orderOf w = 2 → ∃ P : Subgroup G, ⁅P, P⁆ = P ∧ w ∈ P ∧ P ≤ L ∧
-      P ≤ centralizer ({w} : Set G) := by
-  intro w hwL hw
-  set φ : C →* G := L.subtype.comp e.symm.toMonoidHom with hφdef
-  have hwC : orderOf (e ⟨w, hwL⟩) = 2 := by
-    rw [MulEquiv.orderOf_eq, orderOf_mk, hw]
-  obtain ⟨P, hP, hwP, hPc⟩ := hC _ hwC
-  have hφw : φ (e ⟨w, hwL⟩) = w := by simp [hφdef]
-  refine ⟨P.map φ, by rw [← map_commutator, hP], ⟨_, hwP, hφw⟩, ?_, ?_⟩
-  · rintro _ ⟨p, -, rfl⟩
-    exact (e.symm p).2
-  · rintro _ ⟨p, hp, rfl⟩
-    have h := mem_centralizer_singleton_iff.1 (hPc hp)
-    simpa [mem_centralizer_singleton_iff, hφw] using h.map φ
 
 theorem exists_perfect_le_of_mulEquiv_E8 {G : Type*} [Group G] {L : Subgroup G} {K : Type}
     [Field K] [Finite K] [CharP K 2] (hq : 4 ≤ Nat.card K) (e : L ≃* adjointGroup .E8 K) :

@@ -40,13 +40,13 @@ theorem coordinate_torus_of_given_frame (hp : p.Prime) (L : Γ →* G) (τ : Γ 
   have hζu : IsPrimitiveRoot (ζu : K) p := hζ
   have hroot : (fun i : Fin p => ((rootVec ζu i : Kˣ) : K)) = fun i : Fin p => ζ ^ (i : ℕ) :=
     funext fun i => by simp [rootVec, ζu]
-  have hAP : τ A = P * TauCeti.diagGL (rootVec ζu) * P⁻¹ := by
+  have hAP : τ A = P * Matrix.GeneralLinearGroup.diagonal (rootVec ζu) * P⁻¹ := by
     apply Units.ext
-    rw [Units.val_mul, Units.val_mul, TauCeti.diagGL_coe, hroot, hP]
-  have hWrel : W * TauCeti.diagGL (rootVec ζu) =
-      GeneralLinearGroup.scalar (Fin p) ζu⁻¹ * (TauCeti.diagGL (rootVec ζu) * W) := by
+    rw [Units.val_mul, Units.val_mul, Matrix.GeneralLinearGroup.coe_diagonal_apply, hroot, hP]
+  have hWrel : W * Matrix.GeneralLinearGroup.diagonal (rootVec ζu) =
+      GeneralLinearGroup.scalar (Fin p) ζu⁻¹ * (Matrix.GeneralLinearGroup.diagonal (rootVec ζu) * W) := by
     apply Units.ext
-    rw [Units.val_mul, Units.val_mul, Units.val_mul, TauCeti.diagGL_coe, hroot, hW,
+    rw [Units.val_mul, Units.val_mul, Units.val_mul, Matrix.GeneralLinearGroup.coe_diagonal_apply, hroot, hW,
       GeneralLinearGroup.coe_scalar, scalar_apply, ← smul_eq_diagonal_mul,
       Units.val_inv_eq_inv_val, Units.val_mk0]
   set J := (projHom τ).range

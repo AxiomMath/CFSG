@@ -13,14 +13,6 @@ private theorem ggL45Nt_centerQuotAut_mk_congr {K : Type*} [Group K] (a : MulAut
     (a x : K ⧸ Subgroup.center K) = (a y : K ⧸ Subgroup.center K) := by
   rw [← centerQuotAut_mk (H := K) a x, ← centerQuotAut_mk (H := K) a y, h]
 
-private theorem ggL45Nt_inducedAut_conj {K : Type*} [Group K] {R : Type} [Group R]
-    (θ : K ⧸ Subgroup.center K ≃* R) (k : K) :
-    ggInducedAut θ (MulAut.conj k) = MulAut.conj (θ (k : K ⧸ Subgroup.center K)) := by
-  ext r
-  obtain ⟨z, rfl⟩ := θ.surjective r
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective z
-  simp [ggInducedAut_apply, MulAut.conj_apply]
-
 theorem ggL45Nt_eq_one_of_forall_commute {K R : Type*} [Group K] [Group R] (hK : commutator K = ⊤)
     (θ : K ⧸ Subgroup.center K ≃* R) {r : R} (hr : ∀ s : R, s * r = r * s) : r = 1 := by
   have : Group.IsPerfect K := ⟨hK⟩

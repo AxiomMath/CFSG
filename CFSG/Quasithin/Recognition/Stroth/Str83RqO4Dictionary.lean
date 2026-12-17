@@ -8,6 +8,8 @@ import CFSG.Quasithin.Recognition.Stroth.Str83RqTorus
 import CFSG.Quasithin.Recognition.Stroth.Str86ZTwoChain
 import CFSG.RankThree.S4Free.StellmacherSzModule
 import CFSG.GroupTheory.DedekindNormalizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Quasithin.Recognition.Stroth.BenderH7
 
 public section
 
@@ -19,12 +21,6 @@ open CFSG.Quasithin.Stroth.G5 CFSG.LieType.BorelTits CFSG.GH74.Uniqueness.Bender
 variable {G : Type} [Group G] [Finite G]
 
 variable {L1 L2 S : Subgroup G}
-
-theorem Q1_le_S (hF : F112HypW L1 L2 S) : Q1 L1 L2 S ≤ S :=
-  F7.isSylowTwoOf_pCoreOf_le (f112_isSylowTwoOf_P1 hF)
-
-theorem Q2_le_S (hF : F112HypW L1 L2 S) : Q2 L1 L2 S ≤ S :=
-  F7.isSylowTwoOf_pCoreOf_le (f112_isSylowTwoOf_P2 hF)
 
 theorem S_eq_sup_left {a f : ℕ} (hfr : Frame L1 L2 S a f) :
     S = (S ⊓ L1) ⊔ Q1 L1 L2 S :=
@@ -483,7 +479,7 @@ private theorem eq_Q1_Q2_of_inf_le_pCoreOf {a f : ℕ}
   have hXQ2 : Q1 L1 L2 S ⊓ (S ⊓ L2) ≤ Q2 L1 L2 S := hX.trans hpCoreQ2
   have hmod : Q1 L1 L2 S ⊓ ((S ⊓ L2) ⊔ Q2 L1 L2 S) =
       (Q1 L1 L2 S ⊓ (S ⊓ L2)) ⊔ Q2 L1 L2 S := by
-    have h := CFSG.GroupTheory.inf_sup_eq_sup_inf_of_le_normalizer
+    have h := inf_sup_eq_sup_inf_of_le
       (S := Q2 L1 L2 S) (T := S ⊓ L2) (U := Q1 L1 L2 S) hQ hQ2NT
     rwa [sup_comm (Q2 L1 L2 S) (S ⊓ L2),
       sup_comm (Q2 L1 L2 S) (Q1 L1 L2 S ⊓ (S ⊓ L2))] at h
@@ -507,7 +503,7 @@ private theorem false_of_S_le_Q1 {a f : ℕ}
     have e2 : (pCoreOf 2 L1).subgroupOf L1 = pCore 2 ↥L1 := by
       ext x
       rw [Subgroup.mem_subgroupOf]
-      exact (F1.mem_pCore_iff_coe x).symm
+      exact (A38c8.mem_pCore_iff_coe' x).symm
     exact congrArg (fun K : Subgroup ↥L1 => K.index) e2
   have h2 : 2 ∣ (S ⊓ L1).relIndex L1 := by
     rw [hrel]
@@ -635,3 +631,44 @@ end Track
 end CFSG.Quasithin.Stroth.Rq
 
 end
+
+namespace CFSG.Quasithin.Stroth.Rq.Track
+open Subgroup
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {L1 : Subgroup G} {L2 : Subgroup G} {S : Subgroup G} (t : Track L1 L2 S)
+
+public theorem D1_ne_bot {a f : ℕ} (hfr : Frame L1 L2 S a f) :
+    t.D1 ≠ ⊥ := by
+  intro hbot
+  have h1 : Nat.card t.D1 = 1 := by
+    rw [hbot]
+    exact Subgroup.card_bot
+  rw [t.card_D1 hfr] at h1
+  have h8 : 8 ≤ 2 ^ (2 * a + 1) := by
+    calc 8 = 2 ^ 3 := by norm_num
+      _ ≤ 2 ^ (2 * a + 1) :=
+        Nat.pow_le_pow_right (by norm_num) (by have h := hfr.ha; omega)
+  omega
+
+end CFSG.Quasithin.Stroth.Rq.Track
+
+namespace CFSG.Quasithin.Stroth.Rq.Track
+open Subgroup
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {L1 : Subgroup G} {L2 : Subgroup G} {S : Subgroup G} (t : Track L1 L2 S)
+
+public theorem D2_ne_bot {a f : ℕ} (hfr : Frame L1 L2 S a f) :
+    t.D2 ≠ ⊥ := by
+  intro hbot
+  have h1 : Nat.card t.D2 = 1 := by
+    rw [hbot]
+    exact Subgroup.card_bot
+  rw [t.card_D2 hfr] at h1
+  have h4 : 4 ≤ 2 ^ f := by
+    calc 4 = 2 ^ 2 := by norm_num
+      _ ≤ 2 ^ f := pow_le_pow_right (by norm_num : 1 ≤ (2 : ℕ)) hfr.hf
+  omega
+
+end CFSG.Quasithin.Stroth.Rq.Track

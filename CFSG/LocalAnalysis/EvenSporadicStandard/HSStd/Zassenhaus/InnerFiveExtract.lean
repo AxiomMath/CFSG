@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.InnerConfig
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.AutA6Types
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -238,7 +239,7 @@ theorem exists_pgl29_involution {G : Type} [Group G] [Finite G] {L : Subgroup G}
     (Subgroup.equivMapOfInjective c.L₁ (MulAut.conj t).toMonoidHom
       (MulAut.conj t).injective).symm.trans e
   exact nonempty_mulEquiv_pgl29_of_type (conjSub t c.L₁ ⊔ zpowers (q : G)) (q : G)
-    (conjSub t c.L₁) le_sup_left e' (mem_sup_right (mem_zpowers _)) hqq hnot rfl hn hβfix hout
+    (conjSub t c.L₁) le_sup_left e' (Subgroup.mem_sup_right (mem_zpowers _)) hqq hnot rfl hn hβfix hout
 
 end InnerD8Config
 

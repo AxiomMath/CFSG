@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryModelPointStructure
 public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderSuzukiBorel
 public import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderLinearBorel
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -66,7 +68,7 @@ theorem exists_benderCore_psl2 [Finite K] {n : ℕ} (e : K ≃* PSL2BinaryMatrix
     have := pow_orderOf_eq_one w
     rw [hword, sq] at this
     exact this
-  have hwi : w⁻¹ = w := inv_eq_of_mul_self hww
+  have hwi : w⁻¹ = w := inv_eq_of_sq hww
   have hconj : conjugate (MulAction.stabilizer K
       (QuotientGroup.mk 1 : K ⧸ normalizer ((Q : Subgroup K) : Set K))) w =
       MulAction.stabilizer K β := by
@@ -142,7 +144,7 @@ theorem exists_benderCore_suzuki
     have := pow_orderOf_eq_one w
     rw [hword, sq] at this
     exact this
-  have hwi : w⁻¹ = w := inv_eq_of_mul_self hww
+  have hwi : w⁻¹ = w := inv_eq_of_sq hww
   have hconj : conjugate (MulAction.stabilizer K
       (QuotientGroup.mk 1 : K ⧸ normalizer ((Q : Subgroup K) : Set K))) w =
       MulAction.stabilizer K β := by
@@ -217,7 +219,7 @@ theorem benderCore_of_pointData {G Ω : Type*} [Group G] [Finite G] [MulAction G
     omega
   have hN : normalizer (U : Set G) = MulAction.stabilizer G α :=
     CFSG.BenderSuzuki.normalizer_eq_stabilizer_of_regular_compl U α hUle hUne hreg hnorm
-  have hwi : w⁻¹ = w := inv_eq_of_mul_self hw
+  have hwi : w⁻¹ = w := inv_eq_of_sq hw
   have hbor : borel U = MulAction.stabilizer G α := hN
   have hconj : conjugate (MulAction.stabilizer G α) w = MulAction.stabilizer G β := by
     unfold conjugate
@@ -325,7 +327,7 @@ theorem exists_benderCore_psu3_concrete {E : Type} [Field E] [Finite E] (J : Her
     have := pow_orderOf_eq_one w
     rw [hword, sq] at this
     exact this
-  have hwi : w⁻¹ = w := inv_eq_of_mul_self hww
+  have hwi : w⁻¹ = w := inv_eq_of_sq hww
   obtain ⟨-, C, hC, -, hCcard⟩ := hswap w hw1 hw2
   rw [hwi] at hC
   have hq : 1 < (2 ^ f) ^ 3 := Nat.one_lt_pow (by norm_num) (Nat.one_lt_two_pow (by omega))

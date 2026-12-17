@@ -102,7 +102,7 @@ public theorem component_le_componentLayerOf_of_isDGroup_of_centralizes_fitting
     exact fittingSubgroupOf_normal O (inferInstance : O.Normal)
   have hFOnil : Group.IsNilpotent FO := by
     dsimp [FO]
-    exact fittingSubgroupOf_isNilpotent O
+    exact OddStandard.HigherRank.YamadaG23.litFit_nilpotent O
   have hFOF : FO ≤ fittingSubgroup B :=
     le_sSup ⟨hFOnormal, hFOnil⟩
   have hNCFO : N ≤ Subgroup.centralizer (FO : Set B) :=

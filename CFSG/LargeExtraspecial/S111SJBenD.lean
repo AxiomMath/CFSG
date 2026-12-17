@@ -2,6 +2,9 @@ module
 
 public import CFSG.LargeExtraspecial.S111SJBenB
 public import CFSG.LargeExtraspecial.S111SIGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -25,17 +28,14 @@ theorem mem_fixedSpace {c : V ≃ₗ[ZMod 2] V} {v : V} : v ∈ fixedSpace c ↔
   rw [fixedSpace, LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.id_apply, sub_eq_zero]
   rfl
 
-theorem add_self_eq_zero_of_zmod2 (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
 theorem finrank_le_two_mul_fixedSpace [FiniteDimensional (ZMod 2) V] {c : V ≃ₗ[ZMod 2] V}
     (hc : ∀ v, c (c v) = v) : finrank (ZMod 2) V ≤ 2 * finrank (ZMod 2) (fixedSpace c) := by
   set f : V →ₗ[ZMod 2] V := (c : V →ₗ[ZMod 2] V) - LinearMap.id with hf
   have hff : ∀ v, f (f v) = 0 := by
     intro v
-    simp only [hf, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe, map_sub, hc]
+    simp only [hf, LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap, map_sub, hc]
     calc v - c v - (c v - v) = (v + v) - (c v + c v) := by abel
-      _ = 0 := by rw [add_self_eq_zero_of_zmod2, add_self_eq_zero_of_zmod2, sub_zero]
+      _ = 0 := by rw [add_self_V, add_self_V, sub_zero]
   have hle : LinearMap.range f ≤ LinearMap.ker f := by
     rintro _ ⟨v, rfl⟩
     exact hff v
@@ -129,7 +129,7 @@ theorem exists_gen_of_ne_bot [Finite X] [hOn : O.Normal] (C : LayerCfg E O L w �
     refine (Subgroup.eq_of_le_of_card_ge (zpowers_le.mpr hyO) ?_).symm
     rw [Nat.card_zpowers, hyo, hO3]
   refine ⟨y, hyO, hyo, hOy, fun x => ?_⟩
-  rcases eq_one_or_eq_or_eq_inv_of_orderOf_eq_three hyo
+  rcases eq_of_mem_zpowers_three hyo
     (hOy ▸ hOn.conj_mem y hyO x) with h | h | h
   · exfalso
     apply hy1'

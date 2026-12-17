@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.FiveStd.DiagGlue
 public import Certificates.Kernel.FiveStd.Syl
 public import CFSG.Certificates.Kernel.FiveStdKSylConjSound
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -92,7 +93,7 @@ theorem body_rep {A B : List E} {v0 : E} (hRF : RepFacts r A B v0) (hc : validE 
         (AOf (conjE c r)).all fun a => conjE v a == invE a) &&
       (InvOf (conjE c r)).all fun τ => eqL (CentOf (conjE c r))
         (prod2 (AOf (conjE c r)) [oneE, zE, τ, mulE zE τ]))) = true := by
-  have hfact : Fact (Nat.Prime 5) := fact5
+  have hfact : Fact (Nat.Prime 5) := CFSG.instFactPrimeFive
   have hM := Mat.model_ιF (F := ZMod 5)
   have hr := hRF.hr
   have hci := hM.valid_inv _ hc
@@ -303,7 +304,7 @@ theorem body_rep {A B : List E} {v0 : E} (hRF : RepFacts r A B v0) (hc : validE 
 
 theorem body_noinv {B : List E} (hNF : NoInvFacts r B) (hc : validE c = true) :
     (InvOf (conjE c r)).isEmpty = true := by
-  have hfact : Fact (Nat.Prime 5) := fact5
+  have hfact : Fact (Nat.Prime 5) := CFSG.instFactPrimeFive
   have hM := Mat.model_ιF (F := ZMod 5)
   have hr := hNF.hr
   have hci := hM.valid_inv _ hc
@@ -329,7 +330,7 @@ theorem r1_codes : (ppE (decE 29501) (decE 78797) 5 5).map codeE = ppK 29501 787
 
 theorem conj_rep {g : E} (hg : validE g = true) (h5 : ordE g = 5) :
     ∃ k < 3, ∃ c, validE c = true ∧ g = conjE c (decE (RP.getD k 0)) := by
-  have hfact : Fact (Nat.Prime 5) := fact5
+  have hfact : Fact (Nat.Prime 5) := CFSG.instFactPrimeFive
   have hM := Mat.model_ιF (F := ZMod 5)
   have hgen := (clsOK_spec (clsF_eq 0 ▸ cls_ok 0 (by norm_num))).1
   have hK := card_vSub hM (fun l => decE (f20 G l))

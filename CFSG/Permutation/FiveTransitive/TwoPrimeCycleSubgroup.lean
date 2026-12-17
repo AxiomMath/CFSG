@@ -24,12 +24,12 @@ theorem order_prime_cycle_type
   obtain ⟨k,hk⟩ := Equiv.Perm.cycleType_prime_order (σ := g) (by rwa [hgorder])
   have hsum := g.sum_cycleType
   rw [hk,Multiset.sum_replicate,nsmul_eq_mul,Nat.cast_id,hgorder] at hsum
-  have hle : g.support.card ≤ 2 * p + f := hcard ▸ Finset.card_le_univ g.support
+  have hle : g.supportFinset.card ≤ 2 * p + f := hcard ▸ Finset.card_le_univ g.supportFinset
   have hne : g ≠ 1 := by intro h; rw [h,orderOf_one] at hgorder; omega
   have hmin := HighDegreeManningSupport.degree_le_two_mul_support
     P (by omega) h5 hnotAlt u.property hne
   rw [hcard] at hmin
-  change 2 * p + f ≤ 2 * g.support.card at hmin
+  change 2 * p + f ≤ 2 * g.supportFinset.card at hmin
   have hlt : (k + 1) * p < 3 * p := by rw [hsum]; omega
   have hk3 : k + 1 < 3 := (Nat.mul_lt_mul_right hp.pos).mp hlt
   have hk2 : k + 1 = 2 := by

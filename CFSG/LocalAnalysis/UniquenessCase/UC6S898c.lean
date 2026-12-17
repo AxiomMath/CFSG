@@ -30,7 +30,7 @@ theorem normalizes_of_rank_lt_four {M L : Subgroup G} (hL : L ∈ calC M) {y : G
   have hr2 : r ≠ 2 := by omega
   let f : ℕ → MulAut G := fun i => MulAut.conj (y ^ i)
   have hM : ∀ i, M.map (f i).toMonoidHom = M := fun i =>
-    mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer (M.pow_mem hy i))
+    sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer (M.pow_mem hy i))
   have hLi : ∀ i, L.map (f i).toMonoidHom ∈ calC M := fun i => calC_map M (f i) (hM i) hL
   have hLM : L ≤ M := hL.1.le
   have hLiM : ∀ i, L.map (f i).toMonoidHom ≤ M := fun i => (hLi i).1.le
@@ -47,7 +47,7 @@ theorem normalizes_of_rank_lt_four {M L : Subgroup G} (hL : L ∈ calC M) {y : G
     rw [h1] at heq
     have h2 : L = L.map (f (j - i)).toMonoidHom :=
       Subgroup.map_injective (f i).injective heq
-    have hk : y ^ (j - i) ∈ normalizer (L : Set G) := mem_normalizer_iff_map_conj.2 h2.symm
+    have hk : y ^ (j - i) ∈ normalizer (L : Set G) := sz32b_mem_normalizer_iff_map.2 h2.symm
     have hk3 : 0 < j - i ∧ j - i < 4 := by omega
     have hcop : Nat.Coprime (j - i) r := by
       rw [Nat.coprime_comm]
@@ -87,7 +87,7 @@ theorem normalizes_of_rank_lt_four {M L : Subgroup G} (hL : L ∈ calC M) {y : G
     Finset.univ
   have hsum : (∑ i ∈ (Finset.univ : Finset (Fin 4)), (fun _ : Fin 4 => 1) i) = 4 := by simp
   rw [hsum] at hWcard
-  have h4 := le_pRank' hr (E := W.map M.subtype) (H := M) (Subgroup.map_subtype_le W)
+  have h4 := GLTheoremA.S11.y10xE_le_pRank hr (E := W.map M.subtype) (H := M) (Subgroup.map_subtype_le W)
     (hWel.map _) (by rw [Subgroup.card_map_of_injective M.subtype_injective, hWcard])
   omega
 

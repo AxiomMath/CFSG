@@ -7,6 +7,9 @@ public import Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic
 public import Mathlib.Tactic.NormNum.Abs
 public import Mathlib.Tactic.NormNum.DivMod
 public import Mathlib.Tactic.NormNum.OfScientific
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -95,22 +98,6 @@ theorem Frame311.map {q d : ℕ} {G G' : Type*} [Group G] [Group G'] (ψ : G ≃
     rw [this, Subgroup.card_map_of_injective hinj]
     exact h.card_cent
 
-theorem perm_fin_three_eq_one_or_eq_of_commute :
-    ∀ σ τ : Equiv.Perm (Fin 3), τ * τ = 1 → τ ≠ 1 → σ * τ = τ * σ → σ = 1 ∨ σ = τ := by
-  decide
-
-theorem mem_of_mul_self_mem_of_odd {G : Type*} [Group G] {F : Subgroup G} {x : G}
-    (hodd : Odd (orderOf x)) (hx2 : x * x ∈ F) : x ∈ F := by
-  obtain ⟨m, hm⟩ := hodd
-  have h1 : x = (x * x) ^ (m + 1) := by
-    have h2 : x ^ (2 * m + 1) = 1 := by rw [← hm]; exact pow_orderOf_eq_one x
-    calc x = x * x ^ (2 * m + 1) := by rw [h2, mul_one]
-      _ = (x * x) ^ (m + 1) := by
-        rw [← pow_two, ← pow_mul, ← pow_succ']
-        congr 1
-  rw [h1]
-  exact F.pow_mem hx2 (m + 1)
-
 theorem Frame311.mem_of_commute_of_odd {q d : ℕ} {G : Type*} [Group G] {F F₀ : Subgroup G} {t : G}
     (h : Frame311 q d F F₀ t) (hq : 0 < q) {x : G} (hx : x ∈ F₀) (ht : t ∈ F₀) (ht2 : t * t = 1)
     (hxt : x * t = t * x) (hodd : Odd (orderOf x)) : x ∈ F := by
@@ -142,7 +129,7 @@ theorem Frame311.mem_of_commute_of_odd {q d : ℕ} {G : Type*} [Group G] {F F₀
     rw [← map_mul, ← map_mul]
     exact congrArg π (Subtype.ext hxt)
   have hsq : (π ⟨x, hx⟩) * (π ⟨x, hx⟩) = 1 := by
-    rcases perm_fin_three_eq_one_or_eq_of_commute _ _ hπt2 hπt hπc with h1 | h1
+    rcases perm_three_eq_of_comm_inv _ _ hπt2 hπt hπc with h1 | h1
     · rw [h1, one_mul]
     · rw [h1, hπt2]
   have hx2 : x * x ∈ F := by
@@ -151,7 +138,7 @@ theorem Frame311.mem_of_commute_of_odd {q d : ℕ} {G : Type*} [Group G] {F F₀
       exact hsq
     rw [hπk, Subgroup.mem_subgroupOf] at this
     exact this
-  exact mem_of_mul_self_mem_of_odd hodd hx2
+  exact mem_of_mul_self_mem hodd hx2
 
 theorem Frame311.card_F₀ {q d : ℕ} {G : Type*} [Group G] {F F₀ : Subgroup G} {t : G}
     (h : Frame311 q d F F₀ t) [Finite F₀] : Nat.card F₀ = 6 * Nat.card F := by

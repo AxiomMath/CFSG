@@ -70,7 +70,7 @@ theorem K5_normal_cent (g : P8) (hg : g * (m₁ * m₂) = (m₁ * m₂) * g) (y 
 
 theorem formPerm_345_alt : (List.formPerm [3, 4, 5] : P8) ∈ alternatingGroup (Fin 8) := by
   have hd3 : (List.formPerm [3, 4, 5] : P8).IsThreeCycle :=
-    card_support_eq_three_iff.mp (by decide +kernel)
+    card_supportFinset_eq_three_iff.mp (by decide +kernel)
   exact Equiv.Perm.mem_alternatingGroup.2 hd3.sign
 
 theorem formPerm_34567_alt : (List.formPerm [3, 4, 5, 6, 7] : P8) ∈ alternatingGroup (Fin 8) :=
@@ -81,15 +81,6 @@ theorem formPerm_345_mem_K5 : (List.formPerm [3, 4, 5] : P8) ∈ K5 :=
 
 theorem formPerm_34567_mem_K5 : (List.formPerm [3, 4, 5, 6, 7] : P8) ∈ K5 :=
   Subgroup.mem_map.2 ⟨⟨_, formPerm_34567_alt⟩, (mem_a8Kb_iff _).2 ⟨by decide, by decide, by decide⟩, rfl⟩
-
-set_option maxRecDepth 200000 in
-set_option maxHeartbeats 4000000 in
-theorem centralizer_K5_cc (g : P8)
-    (h1 : g * (List.formPerm [3, 4, 5] : P8) = (List.formPerm [3, 4, 5] : P8) * g)
-    (h2 : g * (List.formPerm [3, 4, 5, 6, 7] : P8) = (List.formPerm [3, 4, 5, 6, 7] : P8) * g)
-    (h3 : g * (m₁ * m₂) = (m₁ * m₂) * g) :
-    g = 1 ∨ g = m₁ * m₂ ∨ g = (m₁ * m₂) ^ 2 :=
-  S3A4K.key g h1 h2 h3
 
 theorem orderOf_cc : orderOf (m₁ * m₂) = 3 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -147,7 +138,7 @@ theorem A6_O3'_centralizer_c (Y N : Subgroup P8)
     intro n hn
     have hnC : n * (m₁ * m₂) = (m₁ * m₂) * n :=
       Subgroup.mem_centralizer_singleton_iff.1 (hY₂ (hN hn))
-    rcases centralizer_K5_cc n (hcomm n hn _ formPerm_345_mem_K5)
+    rcases CFSG.RankThree.PartTwo.Sec21.FF84.S3A4K.key n (hcomm n hn _ formPerm_345_mem_K5)
       (hcomm n hn _ formPerm_34567_mem_K5) hnC with h | h | h
     · exact h
     · exfalso

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitEta
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -145,10 +146,10 @@ theorem rpElt_apply {a b : Fin r ⊕ Fin r} (h : coordIdx a ≠ coordIdx b) (t :
 
 theorem autMat_rpElt {a b : Fin r ⊕ Fin r} (h : coordIdx a ≠ coordIdx b) (t : K) :
     autMat (rpElt a b t) = 1 + t • rpMat K a b := by
-  rw [autMat_apply, ← LinearMap.toMatrix'_toLin' (1 + t • rpMat K a b)]
+  rw [autMat_apply, ← Matrix.toMatrix'_mulVecLin (1 + t • rpMat K a b)]
   congr 1
   refine LinearMap.ext fun v => funext fun x => ?_
-  rw [LinearEquiv.coe_coe, rpElt_apply h, Matrix.toLin'_apply, Matrix.add_mulVec,
+  rw [LinearEquiv.coe_toLinearMap, rpElt_apply h, Matrix.mulVecLin_apply, Matrix.add_mulVec,
     Matrix.one_mulVec, Matrix.smul_mulVec, rpMat, Matrix.sub_mulVec, single_mulVec,
     single_mulVec]
   simp only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Pi.single_apply,

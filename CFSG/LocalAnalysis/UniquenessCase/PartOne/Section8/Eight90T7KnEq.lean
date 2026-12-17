@@ -47,7 +47,7 @@ theorem r890_false_of_isQuasisimple_perfInter {G : Type} [Group G] [Finite G] {J
   have hQne : pCoreOf 2 X ≠ X := by
     intro hEq
     have : Group.IsPerfect ↥X := ⟨hQ.1⟩
-    have : Nontrivial ↥X := CFSG.LocalAnalysis.GLTheoremA.isQuasisimple_nontrivial hQ
+    have : Nontrivial ↥X := ComponentClassification.Quasisimple.nontrivial hQ
     have h2 : IsPGroup 2 ↥X := by
       rw [← hEq]
       exact CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X

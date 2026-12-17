@@ -43,7 +43,7 @@ theorem basePointsRepresentation_comp_pi_eq_smul
     {X : Type u} [Monoid X]
     (π : C →ₐc[k] MonoidAlgebra k X) (σ : MonoidAlgebra k X →ₐ[k] k)
     {χ : X} {v : V}
-    (hv : v ∈ TauCeti.DiagonalizableGroup.weightSpace V (π : C →ₗc[k] MonoidAlgebra k X) χ) :
+    (hv : v ∈ TauCeti.DiagonalizableGroup.weightSpace V π.toCoalgHom χ) :
     TauCeti.Comodule.basePointsRepresentation (H := C) V (toConv (σ.comp (π : C →ₐ[k] MonoidAlgebra k X))) v =
       σ (MonoidAlgebra.single χ 1) • v := by
   rw [TauCeti.Comodule.basePointsRepresentation_apply]
@@ -381,15 +381,15 @@ theorem mem_quotientPointsSubgroup_iff_exists_mapDomain
     let πa : M →ₐ[k] MonoidAlgebra k (Multiplicative (ULift.{u} (Fin n) →₀ ℤ)) := π
     have hsurj : Function.Surjective πa := hπ
     let e := Ideal.quotientKerAlgEquivOfSurjective hsurj
-    have hk : ∀ a ∈ RingHom.ker πa, s.ofConv a = 0 := fun a ha =>
+    have hk : ∀ a ∈ RingHom.ker (RingHomClass.toRingHom πa), s.ofConv a = 0 := fun a ha =>
       hs a ((hker a).mp (RingHom.mem_ker.mp ha))
-    let σ := (Ideal.Quotient.liftₐ (RingHom.ker πa) s.ofConv hk).comp e.symm.toAlgHom
+    let σ := (Ideal.Quotient.liftₐ (RingHom.ker (RingHomClass.toRingHom πa)) s.ofConv hk).comp e.symm.toAlgHom
     refine ⟨toConv σ, ?_⟩
     apply WithConv.ofConv_injective
     ext a
     rw [BialgHom.mapDomain_apply_apply]
-    change Ideal.Quotient.liftₐ (RingHom.ker πa) s.ofConv hk (e.symm (πa a)) = s.ofConv a
-    have he : e.symm (πa a) = Ideal.Quotient.mk (RingHom.ker πa) a := by
+    change Ideal.Quotient.liftₐ (RingHom.ker (RingHomClass.toRingHom πa)) s.ofConv hk (e.symm (πa a)) = s.ofConv a
+    have he : e.symm (πa a) = Ideal.Quotient.mk (RingHom.ker (RingHomClass.toRingHom πa)) a := by
       rw [AlgEquiv.symm_apply_eq]
       rfl
     rw [he]
@@ -423,24 +423,24 @@ theorem pointsMulEquiv_cocharacterOfAddHom_apply {n : ℕ} (i : ULift.{u} (Fin n
     TauCeti.SplitTorus.pointsMulEquiv
         (toConv (((TauCeti.laurentEval (R := k) v).comp
           (additiveToLaurentBialg (k := k) : MonoidAlgebra k (Multiplicative ℤ) →ₐ[k]
-            LaurentPolynomial k)).comp (characterMapAlg (k := k) (Finsupp.applyAddHom i)))) =
+            LaurentPolynomial k)).comp (characterMapAlg (k := k) (FunLike.evalAddMonoidHom (ULift (Fin n) →₀ ℤ) i)))) =
       Pi.mulSingle i v := by
   funext j
   apply Units.ext
   rw [TauCeti.SplitTorus.pointsMulEquiv_apply_coe, ofConv_toConv,
-    point_cocharacterOfAddHom_single, toAdd_ofAdd, Finsupp.applyAddHom_apply,
+    point_cocharacterOfAddHom_single, toAdd_ofAdd, FunLike.evalAddMonoidHom_apply,
     Finsupp.single_apply]
   by_cases hji : j = i
   · subst hji
     simp
-  · rw [ite_eq_right hji, Pi.mulSingle_eq_of_ne hji]
+  · rw [ite_eq_right (Ne.symm hji), Pi.mulSingle_eq_of_ne hji]
     simp
 
 theorem mapDomain_mem_of_pointsHom_mem {M : Type u} [CommRing M] [HopfAlgebra k M]
     {n : ℕ} (π : M →ₐc[k] MonoidAlgebra k (Multiplicative (ULift.{u} (Fin n) →₀ ℤ)))
     (H : Subgroup (WithConv (M →ₐ[k] k)))
     (hH : ∀ (i : ULift.{u} (Fin n)) (t : kˣ),
-      TauCeti.Cocharacter.pointsHom k (cocharacterOfAddHom (Finsupp.applyAddHom i) π) t ∈ H)
+      TauCeti.Cocharacter.pointsHom k (cocharacterOfAddHom (FunLike.evalAddMonoidHom (ULift (Fin n) →₀ ℤ) i) π) t ∈ H)
     (σ : WithConv (MonoidAlgebra k (Multiplicative (ULift.{u} (Fin n) →₀ ℤ)) →ₐ[k] k)) :
     BialgHom.mapDomain (A := k) π σ ∈ H := by
   classical
@@ -456,7 +456,8 @@ theorem mapDomain_mem_of_pointsHom_mem {M : Type u} [CommRing M] [HopfAlgebra k 
     have he : (TauCeti.SplitTorus.pointsMulEquiv (R := k) (A := k)).symm (Pi.mulSingle i v) =
         toConv (((TauCeti.laurentEval (R := k) v).comp
           (additiveToLaurentBialg (k := k) : MonoidAlgebra k (Multiplicative ℤ) →ₐ[k]
-            LaurentPolynomial k)).comp (characterMapAlg (k := k) (Finsupp.applyAddHom i))) := by
+            LaurentPolynomial k)).comp
+              (characterMapAlg (k := k) (FunLike.evalAddMonoidHom (ULift (Fin n) →₀ ℤ) i))) := by
       rw [MulEquiv.symm_apply_eq, pointsMulEquiv_cocharacterOfAddHom_apply]
     change BialgHom.mapDomain (A := k) π
       ((TauCeti.SplitTorus.pointsMulEquiv (R := k) (A := k)).symm (Pi.mulSingle i v)) ∈ H
@@ -503,15 +504,15 @@ theorem exists_cocharacter_pointsHom_mem_levi_le_centralizer [IsAlgClosed k]
   let : Module.Finite k E := hEfin
   let : DecidableEq X := Classical.decEq X
   let A : X → Submodule k E := fun χ =>
-    TauCeti.DiagonalizableGroup.weightSpace E (π : M →ₗc[k] MonoidAlgebra k X) χ
+    TauCeti.DiagonalizableGroup.weightSpace E π.toCoalgHom χ
   have hSfin : Set.Finite {χ : X | A χ ≠ ⊥} :=
     TauCeti.DiagonalizableGroup.finite_setOf_weightSpace_ne_bot (V := E)
-      (π := (π : M →ₗc[k] MonoidAlgebra k X))
+      (π := π.toCoalgHom)
   let S := {χ : X // A χ ≠ ⊥}
   let : Fintype S := hSfin.fintype
   let U : S → Submodule k E := fun χ => A χ.1
   have hA : DirectSum.IsInternal A :=
-    TauCeti.DiagonalizableGroup.isInternal_weightSpace E (π : M →ₗc[k] MonoidAlgebra k X)
+    TauCeti.DiagonalizableGroup.isInternal_weightSpace E π.toCoalgHom
   have hU : DirectSum.IsInternal U := by
     let _ : AddCommGroup E := Module.addCommMonoidToAddCommGroup k
     exact (DirectSum.isInternal_ne_bot_iff (R := k) (A := A)).mpr hA

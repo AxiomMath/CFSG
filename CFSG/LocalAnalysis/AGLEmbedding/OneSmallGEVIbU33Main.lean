@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalCount
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallBOneChar
 import CFSG.LocalAnalysis.AGLEmbedding.SurvivorBarM
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalAltSplit
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -188,7 +190,7 @@ theorem D1PhaseThree.false_of_u33_three_ib (h : D1PhaseThree p P M H R) (hp3 : p
     refine hK G M S L₁ h.isKGroup.1 h.asc81bHyp hL₁ (h.nineThree h93 hL₁)
       (h.nineThree_not_one h85 hD2 hL₁).1 (h.not_isSylowTwoOf_inf h85 hD2 hL₁) (hPL L₁ hL₁) zb
       hzL₁ hzb3 hzC₁ hVz hfix (barM M E₃) ((barM_mono hE₃R).trans hRA) ?_
-      (isElemAbelian_barM hE₃el) ?_
+      (isElemAbelian_barM_of_isElemAbelian hE₃el) ?_
     · rintro _ ⟨⟨e, heM⟩, he, rfl⟩
       rw [Subgroup.mem_centralizer_singleton_iff, hzb, commute_iff_eq, ← map_mul, ← map_mul]
       congr 1

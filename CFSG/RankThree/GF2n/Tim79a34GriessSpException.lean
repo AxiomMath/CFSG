@@ -10,6 +10,8 @@ public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.CoverUnique
 public import CFSG.Alternating.Multipliers.Small
 public import CFSG.CGT.PushingUpLit.CGT6.EmbModule.SL2Alt5
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotResidualHigherSLTwo
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -62,7 +64,7 @@ theorem card_ker_le_two_alternatingGroup_five
     (hcen : φ.ker ≤ Subgroup.center Γ) (hcom : φ.ker ≤ commutator Γ) :
     Nat.card φ.ker ≤ 2 := by
   have hperf : Group.IsPerfect (alternatingGroup (Fin 5)) :=
-    CFSG.Holt.H78.isPerfect_alternatingGroup (by norm_num)
+    alternating_isPerfect (by norm_num)
   have hM : Nat.card (hopfMultiplier (alternatingGroup (Fin 5))) ≤ 2 := by
     rw [(CFSG.Alternating.Multipliers.hopfMultiplier_alternatingGroup_five).2]
   exact card_ker_le_two_of_hopfMultiplier hperf.commutator_eq_top hM φ hφ hcen hcom
@@ -103,7 +105,7 @@ theorem exists_cover_statedSp_one_two :
   classical
   let S : Type := Matrix.SpecialLinearGroup (Fin 2) (ZMod 5)
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  have hcardS : Nat.card S = 120 := CFSG.CGT.PushingUpLit.CGT6.card_sl2_five'
+  have hcardS : Nat.card S = 120 := card_sl2_five
   have hcen : Nat.card (Subgroup.center S) = 2 :=
     CFSG.ClassicalInvolution.sl2_natCard_center (by rw [Nat.card_zmod]; norm_num)
   have hcardQ : Nat.card (S ⧸ Subgroup.center S) = 60 := by

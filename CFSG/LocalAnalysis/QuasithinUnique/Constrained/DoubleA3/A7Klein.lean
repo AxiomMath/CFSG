@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -94,10 +95,6 @@ theorem card_alt7D0 : Nat.card alt7D0 = 8 := by
     rw [← Fintype.card_coe]
     exact Fintype.card_congr (Equiv.subtypeEquivRight (fun p => by simp))
   rw [this, List.toFinset_card_of_nodup a7dl_nodup.1, a7dl_nodup.2]
-
-theorem card_alt7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
 
 theorem alt7_exists_conj_of_card_eight (D : Subgroup (alternatingGroup (Fin 7)))
     (hD : Nat.card D = 8) :

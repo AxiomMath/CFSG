@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieClD4Sit
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneD4Orth2
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -28,7 +31,7 @@ theorem ClO.d4_tri_false_of_ts {d : ℕ} {Q : QuadraticForm K (Fin d → K)}
   have hty : t * y = y * t := (h.comm y h.mem).symm
   have htW : (subStab Q W).map t.toMonoidHom = subStab Q W := by
     rw [htg, subStab_map_oκ hg1, hAW]
-  obtain ⟨L, hL⟩ := (h.geom y (ClSp.odd_orderOf_of_mem h.odd h.mem) h.move).exists_pt_of_ts_map
+  obtain ⟨L, hL⟩ := (h.geom y (ABGTheoremB.odd_orderOf_of_mem h.odd h.mem) h.move).exists_pt_of_ts_map
     hty hW htW
   rw [htg, subStab_map_oκ hg1] at hL
   obtain ⟨μ, hμ⟩ := similitude_of_pair hg1
@@ -56,7 +59,7 @@ theorem ClO.d4_pc_ns_false (hK : ringChar K ≠ 2) {c : K} (hc : ¬ IsSquare c)
   have hW := pc_ns_ts hR hαβ
   have hA2 : (g.val.left : Matrix (Fin (2 * 4)) (Fin (2 * 4)) K) * g.val.left = c • 1 := by
     rw [hgA, blkDiag_eq, blkDiagF_mul, jMat_mul_self, ← blkDiag_eq (c • 1), blkDiag_smul,
-      blkDiag_one']
+      Burgoyne.O.blkDiag_one]
   refine ClO.d4_tri_false_of_ts h hg1 rfl hW ?_ (fun v hv l => no_eigen_of_sq hA2 hc hv l)
   have hle : subPerm g.val.left (LinearMap.range (pcMap c α β)) ≤
       LinearMap.range (pcMap c α β) := by
@@ -106,7 +109,7 @@ theorem ClO.d4_orth2_false (hK : ringChar K ≠ 2) {c : K} (hc : ¬ IsSquare c)
   have hW := orth2_ts hc0 hw1 hl0 (by rw [hl, sq]) hαβ' hR
   have hA2 : (g.val.left : Matrix (Fin (2 * 4)) (Fin (2 * 4)) K) * g.val.left = c • 1 := by
     rw [hgA, blkDiag_eq, blkDiagF_mul, jMat_mul_self, ← blkDiag_eq (c • 1), blkDiag_smul,
-      blkDiag_one']
+      Burgoyne.O.blkDiag_one]
   refine ClO.d4_tri_false_of_ts h hg1 rfl hW ?_ (fun v hv l => no_eigen_of_sq hA2 hc hv l)
   have hle : subPerm g.val.left (LinearMap.range (o2Map (phiE c l⁻¹) α β)) ≤
       LinearMap.range (o2Map (phiE c l⁻¹) α β) := by

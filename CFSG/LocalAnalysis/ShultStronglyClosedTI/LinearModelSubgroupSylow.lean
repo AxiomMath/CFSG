@@ -61,7 +61,7 @@ variable {K : Type u} [Field K] [Finite K]
 theorem rootGroup_centralizer_eq {f : ℕ} (hcard : Nat.card K = 2 ^ f) {u : PSL2MatrixGroup K}
     (hu : u ∈ psl2UpperUnipotentSubgroup K) (hu1 : u ≠ 1) :
     Subgroup.centralizer ({u} : Set (PSL2MatrixGroup K)) = psl2UpperUnipotentSubgroup K := by
-  let : CharP K 2 := charP_two_of_card hcard
+  let : CharP K 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hcard
   let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨S, hS⟩ := exists_sylow_eq_rootGroup hcard
   refine le_antisymm ?_ ?_
@@ -150,7 +150,7 @@ theorem sylow_normalizer_complement_cyclic {f : ℕ} (hcard : Nat.card K = 2 ^ f
     (hWN : W ≤ Subgroup.normalizer (P : Set (PSL2MatrixGroup K)))
     (hWP : W ⊓ (P : Subgroup (PSL2MatrixGroup K)) = ⊥) :
     IsCyclic W ∧ Nat.card W ∣ Nat.card K - 1 := by
-  let : CharP K 2 := charP_two_of_card hcard
+  let : CharP K 2 := RankThree.GF2n.Stroth80.charP_two_of_card_eq_two_pow hcard
   let : IsCyclic (torus K) := torus_isCyclic
   obtain ⟨g, hg⟩ := exists_sylow_eq_conj_rootGroup hcard P
   let e : PSL2MatrixGroup K ≃* PSL2MatrixGroup K := MulAut.conj g

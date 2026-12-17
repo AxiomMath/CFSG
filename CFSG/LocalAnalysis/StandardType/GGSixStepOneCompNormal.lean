@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneCompDiag
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneCompCentre
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,7 +26,7 @@ theorem mem_normalizer_of_le_component {H Kd J : Subgroup G} {y : G} (hKd : IsCo
     CFSG.LocalAnalysis.ComponentInitial.conjSub_eq_of_mem_normalizer (Subgroup.le_normalizer hyH)
   rw [e] at h1
   rcases CFSG.LocalAnalysis.ComponentInitial.isComponentOf_eq_or_commute h1 hKd with h | h
-  · exact hn (mem_normalizer_of_map_conj_eq h)
+  · exact hn (mem_normalizer_of_map_conj_eq' h)
   · apply CFSG.LocalAnalysis.ComponentInitial.not_le_centralizer_self_of_isQuasisimple hJ
     have hJK' : J ≤ Kd.map (MulAut.conj y).toMonoidHom := by
       intro j hj
@@ -61,15 +64,6 @@ theorem ggClosure_pair_eq {p : ℕ} (hp : p.Prime) {D : Subgroup G} (hD : Nat.ca
       Subgroup.eq_of_le_of_card_ge hzC (by rw [hkC, hzcard, pow_one])
     exact heq ▸ hyC
   · exact Subgroup.eq_of_le_of_card_ge hCD (by rw [hD, hkC])
-
-omit [Finite G] in
-theorem ggCentralizer_closure_pair (d y : G) :
-    Subgroup.centralizer (Subgroup.closure ({d, y} : Set G) : Set G) =
-      Subgroup.centralizer {d} ⊓ Subgroup.centralizer {y} := by
-  rw [Subgroup.centralizer_closure]
-  ext g
-  simp only [Subgroup.mem_centralizer_iff, Set.mem_insert_iff, Set.mem_singleton_iff,
-    forall_eq_or_imp, forall_eq, Subgroup.mem_inf]
 
 end General
 
@@ -136,11 +130,11 @@ theorem ggSixLayerCDInput_of_layerCX (hlp : GGLayerPerfectInput) (hCX : GGSixLay
   have hlp' := hlp G t n f ψ _ hctx.presents hodd p hctx.prime hctx.ne_two (Subgroup.zpowers x)
     (hctx.d_isPGroup.to_le hxD) (fun a ha b hb => hctx.d_comm a (hxD ha) b (hxD hb))
     (hxD.trans hctx.d_le_ggM) (fun e he => hctx.d_innerDiag e (hxD he))
-  rw [ggCentralizer_zpowers_eq] at hlp'
+  rw [centralizer_zpowers'] at hlp'
   have hDx : Subgroup.centralizer (D : Set G) ≤ Subgroup.centralizer {x} :=
     Subgroup.centralizer_le (Set.singleton_subset_iff.mpr hctx.x_mem_d)
   have hKE := hlp' K (hK.1.trans (inf_le_inf_left _ hDx))
-    (commutator_self_eq_of_commutator_eq_top hK.2.2.1)
+    (commutator_self_eq_of_perfect hK.2.2.1)
   have hEL : LargeEvenLayer (ggG0 p B x L D J ⊓ Subgroup.centralizer {x}) ≤ L :=
     sSup_le fun K' hK' => (hCX G p B Bs x L D J t n f ψ hctx K' hK').le
   have hKL : K ≤ L ⊓ Subgroup.centralizer (D : Set G) :=
@@ -149,13 +143,13 @@ theorem ggSixLayerCDInput_of_layerCX (hlp : GGLayerPerfectInput) (hCX : GGSixLay
       ggG0 p B x L D J ⊓ Subgroup.centralizer (D : Set G) :=
     inf_le_inf_right _ (le_sup_left : L ≤ ggG0 p B x L D J)
   have hK' : IsComponentOf K (L ⊓ Subgroup.centralizer (D : Set G)) :=
-    CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hK hKL hLD
+    IsComponentOf.of_le_of_le hK hKL hLD
   rcases CFSG.LocalAnalysis.ComponentInitial.isComponentOf_eq_or_commute hK' hctx.j_comp with h | h
   · exact h
   · exfalso
     have hKJ : K ≤ J := by
       rw [hctx.stdSub.1.2.2.2.2.1]
-      exact le_largeEvenLayer hK'
+      exact ggLe_layer hK'
     exact CFSG.LocalAnalysis.ComponentInitial.not_le_centralizer_self_of_isQuasisimple hK.2.2
       ((Subgroup.commutator_eq_bot_iff_le_centralizer.mp h).trans (Subgroup.centralizer_le hKJ))
 
@@ -170,9 +164,9 @@ theorem GGSixCtxV2.components_centralizer_eq (hS : GGSchreierPerfectInput)
   intro K hK
   have hKG0 : K ≤ ggG0 p B x L D J :=
     hS G t n f ψ _ h.presents hodd K (hK.1.trans hC2)
-      (commutator_self_eq_of_commutator_eq_top hK.2.2.1)
+      (commutator_self_eq_of_perfect hK.2.2.1)
   exact hLD G p B Bs x L D J t n f ψ h hodd K
-    (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_of_le hK (le_inf hKG0 hK.1) inf_le_right)
+    (IsComponentOf.of_le_of_le hK (le_inf hKG0 hK.1) inf_le_right)
 
 theorem ggSixComponentsNormalInput_of_layer (hS : GGSchreierPerfectInput)
     (hLD : GGSixLayerCDInput) : GGSixComponentsNormalInput := by

@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.C3.Layer1.BkP89J2M12
 public import CFSG.GH74.GLS.C3.Layer1.BkP89J2Stmt
 public import CFSG.GH74.Orders.Sporadic
 public import CFSG.GH74.Orders.LieType
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -14,16 +15,6 @@ open Subgroup CFSG CFSG.ABGLocalTools CFSG.LocalCores CFSG.GH74.GLS CFSG.GH74.GL
 open scoped commutatorElement
 
 namespace CFSG.GH74.GLS.C3.Layer1.Bk.B810
-
-theorem factorization_two_pow_mul_odd {m : ℕ} (hm : Odd m) (k : ℕ) :
-    (2 ^ k * m).factorization 2 = k := by
-  have hm0 : m ≠ 0 := hm.pos.ne'
-  have h2 : m.factorization 2 = 0 := Nat.factorization_eq_zero_of_not_dvd (by
-    have := Nat.odd_iff.1 hm
-    omega)
-  rw [Nat.factorization_mul (by positivity) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, h2]
-  simp
 
 theorem card_of_shape_M12 {K : Type} [Group K] [Finite K]
     (h : Shape2M12 K) : Nat.card K = 2 ^ 7 * 1485 := by
@@ -136,9 +127,9 @@ theorem b_p810_J2_proved
   have hfact : (Nat.card K₀).factorization 2 = 7 := by
     rcases hshape₀ with h | h
     · rw [card_of_shape_M12 h]
-      exact factorization_two_pow_mul_odd (by decide) 7
+      exact two_pow_mul_odd_factorization (by decide) 7
     · rw [card_of_shape_Sz8 h]
-      exact factorization_two_pow_mul_odd (by decide) 7
+      exact two_pow_mul_odd_factorization (by decide) 7
   obtain ⟨g, hg⟩ := exists_conj_sylow_le hS hScard hfact
   have hK : IsComponent (K₀.map (MulAut.conj g).toMonoidHom) :=
     isComponent_map_mulEquiv (MulAut.conj g) hK₀

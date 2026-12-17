@@ -14,25 +14,6 @@ open scoped commutatorElement
 
 variable {Ω : Type} [Group Ω] [Finite Ω]
 
-omit [Finite Ω] in
-private theorem ker_le_center {p : ℕ} {S : Subgroup Ω} (hcore : GLAPPrimeCore p ↥S = ⊥) :
-    (chevQuotHom p S).ker ≤ Subgroup.center ↥S := by
-  intro x hx
-  rw [Subgroup.mem_center_iff]
-  intro s
-  have hx' : pQuotHom p S x ∈ Subgroup.center (PQuot p S) := by
-    rw [MonoidHom.mem_ker] at hx
-    have h : (QuotientGroup.mk' (Subgroup.center (PQuot p S))) (pQuotHom p S x) = 1 := hx
-    rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h
-  have hc : pQuotHom p S (s * x * s⁻¹ * x⁻¹) = 1 := by
-    rw [map_mul, map_mul, map_mul, map_inv, map_inv,
-      Subgroup.mem_center_iff.1 hx' (pQuotHom p S s)]
-    group
-  have hk : s * x * s⁻¹ * x⁻¹ ∈ (pQuotHom p S).ker := hc
-  rw [ker_pQuotHom, hcore, Subgroup.mem_bot] at hk
-  calc s * x = s * x * s⁻¹ * x⁻¹ * x * s := by group
-    _ = x * s := by rw [hk]; group
-
 theorem exists_involution_fixed {p : ℕ} {S E₁ : Subgroup Ω} (hcore : GLAPPrimeCore p ↥S = ⊥)
     (hne : GLAPLayer p (S ⊓ Subgroup.centralizer (E₁ : Set Ω)) ≠ ⊥) :
     ∃ t : PSimple p S, orderOf t = 2 ∧ ∀ (e : Ω) (he : e ∈ Subgroup.normalizer (S : Set Ω)),
@@ -57,7 +38,7 @@ theorem exists_involution_fixed {p : ℕ} {S E₁ : Subgroup Ω} (hcore : GLAPPr
     have hle : P.subgroupOf S ≤ (chevQuotHom p S).ker := by
       rw [← Subgroup.map_eq_bot_iff]
       exact hQbot
-    have hcen : P.subgroupOf S ≤ Subgroup.center ↥S := hle.trans (ker_le_center hcore)
+    have hcen : P.subgroupOf S ≤ Subgroup.center ↥S := hle.trans (ker_chevQuotHom_le_center' hcore)
     have hbot : ⁅P.subgroupOf S, P.subgroupOf S⁆ = ⊥ := by
       rw [eq_bot_iff, Subgroup.commutator_le]
       intro a ha b _

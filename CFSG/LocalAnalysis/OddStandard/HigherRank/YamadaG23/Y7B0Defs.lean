@@ -51,3 +51,20 @@ theorem B5Std.fact33 {c : Ctx7 G L} (hb : B5Std c) : c.e.Fact33 := fact33_of hb.
   X76 e ⊓ centralizerSection (M5 e) (V1 e)
 
 end CFSG.OddStandard.HigherRank.YamadaG23
+
+end
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.OddStandard.HigherRank.G2Three
+open CFSG.OddStandard.HigherRank.G2Three.Sec1
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+public theorem y7c_NLF_eq_JF {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
+    normIn L s.fr.F = JF s := by
+  have h := hH.hLF.fact18.2.2.2.2.2.2.1.1
+  rw [f3_zL_eq_bot hH, sup_bot_eq] at h
+  show normIn L s.fr.F = ⁅normIn L s.fr.F, normIn L s.fr.F⁆
+  exact h
+
+end CFSG.OddStandard.HigherRank.YamadaG23

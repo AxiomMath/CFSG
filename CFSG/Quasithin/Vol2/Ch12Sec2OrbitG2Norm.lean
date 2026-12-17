@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2OrbitG2
 public import CFSG.Quasithin.Vol2.Ch12Sec4Orbit
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
 
 public section
 
@@ -54,7 +56,7 @@ theorem g2WeylNormalizerOrbits : G2WeylNormalizerOrbits := by
       ∀ m ∈ (zornO0Model ⁅quasithinG2 K, quasithinG2 K⁆).sec,
         f ((zornO0Model ⁅quasithinG2 K, quasithinG2 K⁆).act γ m) = f m := by
     intro γ m _
-    exact zornClsD_g2 (derived_le _ γ.2) _
+    exact zornClsD_g2 (Subgroup.commutator_le_self _ γ.2) _
   have htrans : ∀ m ∈ (zornO0Model ⁅quasithinG2 K, quasithinG2 K⁆).sec,
       ∀ m' ∈ (zornO0Model ⁅quasithinG2 K, quasithinG2 K⁆).sec, f m = f m' →
         ∃ γ : (zornO0Model ⁅quasithinG2 K, quasithinG2 K⁆).Gam,
@@ -109,7 +111,7 @@ theorem g2WeylNormalizerOrbits : G2WeylNormalizerOrbits := by
     apply (horb _ _).1
     refine ⟨y * g * y⁻¹, (hy g).1 hg, ?_⟩
     simp
-  have h2 : (2 : K) = 0 := two_eq_zero_of_card_two hK2
+  have h2 : (2 : K) = 0 := HardMathSupport.Timmesfeld.CrossChar.two_eq_zero_of_card hK2
   have hc1 : c 1 = 0 := by
     have h := hc_mul 1 1
     rw [mul_one] at h
@@ -268,7 +270,7 @@ theorem g2WeylNormalizerOrbits : G2WeylNormalizerOrbits := by
       unfold zornClsD at h1
       rw [ite_eq_right h0, ite_eq_right h1'] at h1
       have hn : zornNorm (c (y u)) ≠ 0 := fun h => by rw [ite_eq_left h] at h1; omega
-      rcases eq_zero_or_one_of_card_two hK2 (zornNorm (c (y u))) with h | h
+      rcases eq_zero_or_eq_one_of_card hK2 (zornNorm (c (y u))) with h | h
       · exact absurd h hn
       · exact h
     have hcu : ∀ (a b : Fin 3 → K) (u u' : W), c u = zornUv a → c u' = zornUv b →

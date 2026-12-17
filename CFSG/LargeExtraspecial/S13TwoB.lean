@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S13TwoA
+import CFSG.Mathlib.NumberTheory.LucasPrimality
 
 public section
 
@@ -32,8 +33,8 @@ theorem span_pair_eq {u : S.Qt} (hu : u ∈ Fbar S g K) (hu0 : u ≠ 0) {k : S.O
     rintro _ ⟨i, rfl⟩
     fin_cases i
     · exact hu
-    · exact Hyp13.K_apply_mem_Fbar hk hu
-  have h2 := finrank_span_eq_card (linearIndependent_pair_zmod2 hu0 hku0 hne)
+    · exact apply_mem_Fbar_of_mem_K hk hu
+  have h2 := finrank_span_eq_card (linearIndependent_pair_zmod_two hu0 hku0 hne)
   simp only [Fintype.card_fin] at h2
   exact Submodule.eq_of_le_of_finrank_le hle (by rw [Y.finrank_Fbar, h2])
 

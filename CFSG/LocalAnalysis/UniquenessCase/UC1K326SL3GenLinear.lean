@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC1K326SL3GenZeta
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherOuterQuotients
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PerfectCentralAutomorphism
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -39,8 +40,8 @@ private theorem classify_linear (α : MulAut (SpecialLinearGroup (Fin 3) K)) (h�
   have hlift : ∀ γ : MulAut (SpecialLinearGroup (Fin 3) K),
       descendAut 3 K γ = descendAut 3 K α → α = γ := by
     intro γ hγ
-    apply CFSG.GorensteinWalter.perfect_central_automorphism_eq
-      (CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl)
+    apply perfect_central_automorphism_eq
+      (ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl)
     intro g
     rw [← scalars_eq_center, ← ker_proj, MonoidHom.mem_ker, map_mul, map_inv, mul_inv_eq_one,
       ← descendAut_proj, ← descendAut_proj, hγ]

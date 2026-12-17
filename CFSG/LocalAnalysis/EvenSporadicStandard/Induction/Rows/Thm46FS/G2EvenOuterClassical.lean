@@ -23,7 +23,7 @@ theorem false_of_isPComponent_of_simple {X : Type} [Group X] [Finite X] [IsSimpl
     (hP : IsPComponent 2 P) {n : ℕ} (hG : LieModel (P ⧸ Open.fusionZStar P) .G2 0 2 n) :
     False := by
   obtain ⟨E⟩ := GrSLit.nonempty_fusionZStar_equiv_of_simple_equiv (MulEquiv.refl X) hP
-  exact false_of_lieModel_G2_of_ne (LieType.CurtisTits.lieModel_of_mulEquiv E hG) ht hm
+  exact false_of_lieModel_G2_of_ne (LieModel.of_mulEquiv E hG) ht hm
 
 theorem false_of_isPComponent_classical {X : Type} [Group X] [Finite X] {P : Subgroup X}
     (hP : IsPComponent 2 P) {t : StatedLieTag} {m g : ℕ} (ht : t ∈ classicalTags)
@@ -31,7 +31,7 @@ theorem false_of_isPComponent_classical {X : Type} [Group X] [Finite X] {P : Sub
     False := by
   have : IsSimpleGroup P := LieModel.isSimpleGroup_of_mem_classicalTags ht hm
   obtain ⟨E⟩ := GrSLit.nonempty_fusionZStar_equiv_of_simple hP (MulEquiv.refl P)
-  refine false_of_lieModel_G2_of_ne (LieType.CurtisTits.lieModel_of_mulEquiv E hG) ?_ hm
+  refine false_of_lieModel_G2_of_ne (LieModel.of_mulEquiv E hG) ?_ hm
   rintro rfl
   exact absurd ht (by decide)
 

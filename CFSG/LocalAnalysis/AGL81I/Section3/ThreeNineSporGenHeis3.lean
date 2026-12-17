@@ -1,14 +1,15 @@
 module
 
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSporGenTh
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
 namespace CFSG.LocalAnalysis.AGL81I.Section3.SporGen.ThreeHeis
 
 open CFSG.Open
-open CFSG.LocalAnalysis.AGL81I.Section3.SporGen.ThFive (centGen_eq_top_of_map isElemAbelian_map
-  card_map)
+open CFSG.LocalAnalysis.AGL81I.Section3.SporGen.ThFive (centGen_eq_top_of_map card_map)
 
 @[ext] structure Heis where
   a : ZMod 3
@@ -96,9 +97,6 @@ end Heis
 section Model
 
 variable {G : Type*} [Group G] {x y z : G}
-
-theorem pow_mod_three {g : G} (hg : g ^ 3 = 1) (n : ℕ) : g ^ n = g ^ (n % 3) := by
-  conv_lhs => rw [← Nat.div_add_mod n 3, pow_add, pow_mul, hg, one_pow, one_mul]
 
 theorem pow_eq_pow_of_cast {g : G} (hg : g ^ 3 = 1) {m n : ℕ} (h : (m : ZMod 3) = n) :
     g ^ m = g ^ n := by
@@ -194,14 +192,6 @@ variable {G : Type*} [Group G] {x y z : G}
   toFun := nf x y z
   map_one' := by simp [nf]
   map_mul' := nf_mul hx hy hz hzx hzy hxy
-
-include hxy in
-theorem z_mem_closure : z ∈ Subgroup.closure ({x, y} : Set G) := by
-  have hz' : z = y⁻¹ * (x * y) * x⁻¹ := by rw [hxy]; group
-  rw [hz']
-  have hx' : x ∈ Subgroup.closure ({x, y} : Set G) := Subgroup.subset_closure (by simp)
-  have hy' : y ∈ Subgroup.closure ({x, y} : Set G) := Subgroup.subset_closure (by simp)
-  exact mul_mem (mul_mem (inv_mem hy') (mul_mem hx' hy')) (inv_mem hx')
 
 theorem range_nfHom :
     (nfHom hx hy hz hzx hzy hxy).range = Subgroup.closure ({x, y} : Set G) := by
@@ -429,7 +419,7 @@ theorem centGen_eq_top_of_le_closure
       have hv' : nf x y z v ∈ (nfHom hx hy hz hzx hzy hxy).range := ⟨v, rfl⟩
       rwa [range_nfHom] at hv'
   have hBab : IsElemAbelian 3 B := by
-    refine isElemAbelian_map ⟨isMulCommutative_closure hx hy hz hzx hzy hxy t, fun s hs => ?_⟩
+    refine UniquenessCase.PartTwo.s16e_core_isElemAbelian_map ⟨isMulCommutative_closure hx hy hz hzx hzy hxy t, fun s hs => ?_⟩
       (MulAut.conj w)
     obtain ⟨⟨a, b, c⟩, rfl⟩ : s ∈ (nfHom hx hy hz hzx hzy hxy).range := by
       rw [range_nfHom]; exact closure_le hxy t hs
@@ -488,7 +478,7 @@ theorem centGen_eq_top_of_heis (hcard : ¬ 3 ^ 4 ∣ Nat.card G)
     simpa [MulAut.smul_def, MulAut.conj_apply] using haT
   have hA' : centGen A' = ⊤ :=
     centGen_eq_top_of_le_closure hx hy hz hzx hzy hxy hz1 hF A' hA'P
-      (isElemAbelian_map hA (MulAut.conj g⁻¹)) (by rw [card_map, hAc])
+      (UniquenessCase.PartTwo.s16e_core_isElemAbelian_map hA (MulAut.conj g⁻¹)) (by rw [card_map, hAc])
   have hAA : A'.map (MulAut.conj g).toMonoidHom = A := by
     rw [Subgroup.map_map]
     convert Subgroup.map_id A

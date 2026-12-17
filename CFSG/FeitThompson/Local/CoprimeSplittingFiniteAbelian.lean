@@ -7,6 +7,7 @@ public import Mathlib.SetTheory.Cardinal.Finite
 import Mathlib.Tactic.Abel
 import CFSG.FeitThompson.Foundations.DivisionCoprimeToAbelianOrder
 public import Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.BigOperators.RingEquiv
 
 namespace CFSG.FeitThompson
 
@@ -20,20 +21,6 @@ open Finset
 section Ring
 
 variable {R : Type*} [Ring R] {x : R} {n : ℕ}
-
-theorem self_mul_geom_sum (hx : x ^ n = 1) :
-    x * ∑ i ∈ range n, x ^ i = ∑ i ∈ range n, x ^ i := by
-  have h1 : (∑ i ∈ range (n + 1), x ^ i) = (∑ i ∈ range n, x ^ (i + 1)) + x ^ 0 :=
-    Finset.sum_range_succ' _ _
-  have h2 : (∑ i ∈ range (n + 1), x ^ i) = (∑ i ∈ range n, x ^ i) + x ^ n :=
-    Finset.sum_range_succ _ _
-  have h3 : x * ∑ i ∈ range n, x ^ i = ∑ i ∈ range n, x ^ (i + 1) := by
-    rw [Finset.mul_sum]
-    exact Finset.sum_congr rfl fun i _ => (pow_succ' x i).symm
-  rw [h3]
-  have h4 := h1.symm.trans h2
-  rw [hx, pow_zero] at h4
-  exact add_right_cancel h4
 
 theorem pow_mul_geom_sum (hx : x ^ n = 1) (m : ℕ) :
     x ^ m * ∑ i ∈ range n, x ^ i = ∑ i ∈ range n, x ^ i := by

@@ -193,7 +193,7 @@ theorem uc45_K_eq_X (hCore : Core2) (hPair : PairX) (c : Pre45 p G D) : Kof G = 
     exact Subgroup.mem_map_of_mem (Kof G).subtype (Subgroup.mem_top (⟨x, hx⟩ : ↥(Kof G)))
   have hKleX : Kof G ≤ Xof G := by
     have htop : (⊤ : Subgroup ↥(Kof G)) ≤ CFSG.pCore 2 ↥(Kof G) :=
-      CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup inferInstance
+      Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup inferInstance
         (hK2.to_subgroup (⊤ : Subgroup ↥(Kof G)))
     calc Kof G = (⊤ : Subgroup ↥(Kof G)).map (Kof G).subtype := htopmap.symm
       _ ≤ (CFSG.pCore 2 ↥(Kof G)).map (Kof G).subtype := Subgroup.map_mono htop

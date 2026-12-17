@@ -66,7 +66,7 @@ theorem pi1_eq_one_iff (g : ↥(P1 L1 L2 S)) :
     pi1 L1 L2 S g = 1 ↔ (g : G) ∈ Q1 L1 L2 S := by
   show QuotientGroup.mk' (CFSG.Open.pCore 2 ↥(P1 L1 L2 S)) g = 1 ↔ _
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  exact F1.mem_pCore_iff_coe g
+  exact A38c8.mem_pCore_iff_coe' g
 
 omit F in
 theorem pi1_eq_iff (g h : ↥(P1 L1 L2 S)) :

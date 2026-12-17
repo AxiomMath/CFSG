@@ -102,7 +102,7 @@ theorem exists_addEquiv_of_finrank_eq_two (hσ : ∀ z, σ (σ z) = z)
       have h1 := finrank_span_singleton (K := K) hx₀0
       rw [h, finrank_top, hV] at h1
       exact absurd h1 (by norm_num)
-    obtain ⟨w, -, hw⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.2 hne)
+    obtain ⟨w, -, hw⟩ := exists_mem_notMem_of_lt (lt_top_iff_ne_top.2 hne)
     exact ⟨w, fun c hc => hw (Submodule.mem_span_singleton.2 ⟨c, hc⟩)⟩
   obtain ⟨β, hβ_eq⟩ : ∃ β, polar Q x₀ w = β := ⟨_, rfl⟩
   obtain ⟨γ, hγ_eq⟩ : ∃ γ, Q w = γ := ⟨_, rfl⟩

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Milestones.ASVolI.F429.aC2U4
 public import CFSG.Milestones.ASVolI.F429.aC5U5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public section
 
@@ -12,35 +15,6 @@ open CFSG.Open CFSG.ASVolI.ChF CFSG.Quasithin
 section Generic
 
 variable {E : Type} [Group E]
-
-theorem burnsideF429a_c2ab_of_hom {S T : Subgroup E} {Q : Type*} [Group Q] (π : E →* Q)
-    (hST : S ≤ T) (hker : ∀ r ∈ T, π r = 1 → r ∈ S) (hS1 : ∀ s ∈ S, π s = 1) {t₁ : E}
-    (ht₁T : t₁ ∈ T) (hgen : Subgroup.zpowers (π t₁) = T.map π)
-    (hord : t₁ ^ orderOf (π t₁) = 1) :
-    (∃ t ∈ T, T = Subgroup.zpowers t ⊔ S) ∧ ∃ H : Subgroup E, IsComplementIn H S T := by
-  have hpow : ∀ r ∈ T, ∃ n : ℤ, π t₁ ^ n = π r := fun r hr =>
-    Subgroup.mem_zpowers_iff.mp (by rw [hgen]; exact ⟨r, hr, rfl⟩)
-  have hsplit : ∀ r ∈ T, ∃ n : ℤ, r * t₁ ^ (-n) ∈ S ∧ r = r * t₁ ^ (-n) * t₁ ^ n := by
-    intro r hr
-    obtain ⟨n, hn⟩ := hpow r hr
-    refine ⟨n, hker _ (T.mul_mem hr (T.zpow_mem ht₁T _)) ?_, by group⟩
-    rw [map_mul, map_zpow, ← hn, ← zpow_add, add_neg_cancel, zpow_zero]
-  refine ⟨⟨t₁, ht₁T, le_antisymm ?_ (sup_le (Subgroup.zpowers_le.mpr ht₁T) hST)⟩,
-    ⟨Subgroup.zpowers t₁, hST, Subgroup.zpowers_le.mpr ht₁T, ?_, ?_⟩⟩
-  · intro r hr
-    obtain ⟨n, hnS, hn⟩ := hsplit r hr
-    have h := Subgroup.mul_mem_sup hnS (Subgroup.zpow_mem_zpowers t₁ n)
-    rw [← hn, sup_comm] at h
-    exact h
-  · rw [eq_bot_iff]
-    rintro x ⟨hxS, hxH⟩
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hxH
-    have h1 : π t₁ ^ n = 1 := by rw [← map_zpow]; exact hS1 _ hxS
-    obtain ⟨c, rfl⟩ := orderOf_dvd_iff_zpow_eq_one.mpr h1
-    rw [Subgroup.mem_bot, zpow_mul, zpow_natCast, hord, one_zpow]
-  · intro g hg
-    obtain ⟨n, hnS, hn⟩ := hsplit g hg
-    exact ⟨g * t₁ ^ (-n), hnS, t₁ ^ n, Subgroup.zpow_mem_zpowers t₁ n, hn.symm⟩
 
 end Generic
 
@@ -91,7 +65,7 @@ theorem burnsideF429a_U5_decomp (α : MulAut (hypPSU hK 2 1))
   obtain ⟨e, he, σ, ⟨τ, rfl⟩, rfl⟩ := u5_normal_form hK α hα
   have hDn : D0 hK ≤ Subgroup.normalizer (innB hK : Set (MulAut (hypPSU hK 2 1))) :=
     (D0_le_trivSub hK).trans (trivSub_le_normalizer_innB hK)
-  obtain ⟨a, ha, d, hd, rfl⟩ := burnsideF429a_exists_mul_eq_of_mem_sup hDn he
+  obtain ⟨a, ha, d, hd, rfl⟩ := sixK_mem_sup_factor hDn he
   obtain ⟨b, hb, rfl⟩ := ha
   obtain ⟨δ, rfl⟩ := hd
   obtain ⟨u', hu', t', ht', rfl⟩ := (borelBase_u5 hK).B_eq b hb
@@ -153,7 +127,7 @@ theorem burnsideF429a_U5_sylow_of_setup {f : ℕ} {E : Type} [Group E] {Gp M₁ 
     ChF.IsSylowOf 2 (pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂))) Gp := by
   set φ : hypPSU hK 2 1 →* E := Gp.subtype.comp Ψ.toMonoidHom with hφdef
   have hφ : Function.Injective φ := Gp.subtype_injective.comp Ψ.injective
-  have hGB : Gp ⊓ (M₁ ⊓ M₂) = (u5PtP hK ⊓ u5LnP hK).map φ := burnsideF429_inf_eq_map Ψ hB
+  have hGB : Gp ⊓ (M₁ ⊓ M₂) = (u5PtP hK ⊓ u5LnP hK).map φ := burnsideF4m_inf_eq_map Ψ hB
   have htop : (⊤ : Subgroup (hypPSU hK 2 1)).map φ = Gp := by
     ext x
     constructor
@@ -179,7 +153,7 @@ theorem burnsideF429a_c2ab_U5 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Sub
   set S := pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) with hSdef
   set φ : hypPSU hK 2 1 →* E := Gp.subtype.comp Ψ.toMonoidHom with hφdef
   have hφ : Function.Injective φ := Gp.subtype_injective.comp Ψ.injective
-  have hGB : Gp ⊓ (M₁ ⊓ M₂) = (u5PtP hK ⊓ u5LnP hK).map φ := burnsideF429_inf_eq_map Ψ hB
+  have hGB : Gp ⊓ (M₁ ⊓ M₂) = (u5PtP hK ⊓ u5LnP hK).map φ := burnsideF4m_inf_eq_map Ψ hB
   have hS : S = (hypProjUnitriangular hK 2 1).map φ := by
     rw [hSdef, hGB, CFSG.Quasithin.H13.U4Par.pCoreOf_map_of_inj hφ,
       burnsideF429a_U5_pCoreOf_borel]
@@ -230,7 +204,7 @@ theorem burnsideF429a_c2ab_U5 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Sub
     rw [hact_phi]
     exact burnsideF429a_U5_fp_conj hK z
   have : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   obtain ⟨σ₀, hσ₀⟩ := (Subgroup.isCyclic_iff_exists_zpowers_eq (T.map π)).mp inferInstance
   obtain ⟨t₀, ht₀T, rfl⟩ : σ₀ ∈ T.map π := by rw [← hσ₀]; exact Subgroup.mem_zpowers _
   obtain ⟨u, hu, x, hxd, hx⟩ := burnsideF429a_U5_decomp hK (act t₀) (hrN t₀ (hT.1 ht₀T))
@@ -246,7 +220,7 @@ theorem burnsideF429a_c2ab_U5 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Sub
   have hπx : π t₁ = (x : SemiGL (HypIndex 2 1) K).right := by
     show burnsideF429a_U5_fp hK (act t₁) = _
     rw [hact₁, burnsideF429a_U5_fp_Phi]
-  refine (burnsideF429a_c2ab_of_hom π hSB hker hS1 ht₁T (by rw [hπ₁, hσ₀]) ?_)
+  refine (burnsideF429_c2ab_of_hom π hSB hker hS1 ht₁T (by rw [hπ₁, hσ₀]) ?_)
   set n := orderOf (π t₁) with hn
   have hxn : ((x ^ n : Gam hK) : SemiGL (HypIndex 2 1) K).right = 1 := by
     rw [Subgroup.coe_pow, SemidirectProduct.rightHom_eq_right.symm, map_pow,

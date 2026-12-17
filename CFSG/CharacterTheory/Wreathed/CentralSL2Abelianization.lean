@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinear
 public import CFSG.CharacterTheory.Wreathed.CyclicCentralSL2Extension
 public import CFSG.CharacterTheory.Semidihedral.Principal.LinearTwistBlocks
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.ClassFunction
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 namespace CFSG.Wreathed.CentralSL2Abelianization
@@ -354,7 +356,7 @@ theorem matrixLayer_le_commutator (hb : b ≠ 1) :
 
 theorem fieldSubgroup_isCyclic [Finite F] : IsCyclic Sigma := by
   let : IsCyclic (F ≃+* F) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic F
+    fieldAut_isCyclic F
   infer_instance
 
 theorem commutator_le_matrixLayer [Finite F] :
@@ -874,11 +876,6 @@ theorem nonsquare_ne_one (b : Fˣ) (hb : ¬ IsSquare b) : b ≠ 1 := by
   rintro rfl
   exact hb IsSquare.one
 
-omit [Field F] in
-theorem finite_of_original_field_card (p f : ℕ) (hp : p.Prime)
-    (hcard : Nat.card F = p ^ f) : Finite F :=
-  Nat.finite_of_card_ne_zero (hcard.trans_ne (pow_ne_zero f hp.ne_zero))
-
 theorem central_SL2_model_derived_subgroup_and_linear_characters
     (p f : ℕ) (hp : p.Prime) (_hodd : Odd p) (_hf : 1 ≤ f)
     (hcard : Nat.card F = p ^ f) (b : Fˣ) (hb : ¬ IsSquare b)
@@ -912,7 +909,7 @@ theorem central_SL2_model_derived_subgroup_and_linear_characters
         Function.Injective (fun rs => (family rs).val) ∧
         Nat.card {chi : H → ℂ // CFSG.Theory.Character.IsLinearCharacter chi} =
           m * Nat.card Sigma) := by
-  let : Finite F := finite_of_original_field_card F p f hp hcard
+  let : Finite F := finite_field_of_card F p f hp hcard
   have hb1 := nonsquare_ne_one F b hb
   dsimp only
   refine ⟨matrixInclusion_injective F b m (by omega) heven Sigma hSigma,

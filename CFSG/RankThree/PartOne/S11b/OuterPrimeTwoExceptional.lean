@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogLargeReeModel
 import CFSG.LieType.Ree.SmallReeModelSchreier
 import CFSG.Sporadic.Schreier.TitsOuterTwo
 public import CFSG.LieType.Ree.Duality
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -25,26 +26,10 @@ open CFSG.LieType.Ree
 
 namespace OuterPrimeTwoExceptional
 
-theorem mul_comm_of_isCyclic {A : Type*} [Group A] [IsCyclic A] (a b : A) : a * b = b * a :=
-  (IsCyclic.isMulCommutative (α := A)).is_comm.comm a b
-
 theorem ringAut_comm {p n : ℕ} (hp : p.Prime) (K : Type*) [Field K] [Finite K]
     (hK : Nat.card K = p ^ n) (a b : RingAut K) : a * b = b * a := by
   have := (card_ringAut_and_isCyclic hp K hK).2
-  exact mul_comm_of_isCyclic a b
-
-theorem outer_comm_of_ker_eq_inner {C A : Type*} [Group C] [Group A] (Θ : MulAut C →* A)
-    (hA : ∀ a b : A, a * b = b * a) (hker : Θ.ker = inner C) :
-    ∀ x y : Outer C, x * y = y * x := by
-  have hle : inner C ≤ Θ.ker := hker.ge
-  have hΦker : (QuotientGroup.lift (inner C) Θ hle).ker = ⊥ := by
-    rw [QuotientGroup.ker_lift, hker, QuotientGroup.map_mk'_self]
-  have hinj : Function.Injective (QuotientGroup.lift (inner C) Θ hle) :=
-    (MonoidHom.ker_eq_bot_iff _).mp hΦker
-  intro x y
-  apply hinj
-  rw [map_mul, map_mul]
-  exact hA _ _
+  exact comm_of_isCyclic a b
 
 theorem quotient_ker_comm {G A : Type*} [Group G] [Group A] (Φ : G →* A)
     (hA : ∀ a b : A, a * b = b * a) (x y : G ⧸ Φ.ker) : x * y = y * x := by
@@ -70,7 +55,7 @@ theorem outerPrimeTwoTrivial_of_equiv_ker_eq_inner {S C A : Type} [Group S] [Fin
     (hker : Θ.ker = inner C) : OuterPrimeTwoTrivial S := by
   have : Finite C := Finite.of_equiv S e.toEquiv
   exact outerPrimeTwoTrivial_of_mulEquiv e
-    (outerPrimeTwoTrivial_of_abelian (outer_comm_of_ker_eq_inner Θ hA hker))
+    (outerPrimeTwoTrivial_of_abelian (ComponentClassification.RankTwoExceptional.outer_comm_of_ker_eq_inner Θ hA hker))
 
 theorem outerPrimeTwoTrivial_of_adjoint_E {S : Type} [Group S] [Finite S] {p f : ℕ}
     (hp : p.Prime) {τ : Tag} (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {r : ℕ} [Fact r.Prime]
@@ -178,10 +163,10 @@ theorem outerPrimeTwoTrivial_trialityD4 {S : Type} [Group S] [Finite S] {p f : �
   rcases eq_or_ne p 2 with rfl | hp2
   · obtain ⟨-, -, ⟨Θ, -, -, hker, -⟩, hcyc, -⟩ :=
       even_triality_exact_automorphism_normal_form hf K hK σ hσ
-    exact outerPrimeTwoTrivial_of_equiv_ker_eq_inner e Θ mul_comm_of_isCyclic hker
+    exact outerPrimeTwoTrivial_of_equiv_ker_eq_inner e Θ comm_of_isCyclic hker
   · obtain ⟨-, -, ⟨Θ, -, -, hker, -⟩, hcyc, -⟩ :=
       odd_triality_exact_automorphism_normal_form hp hp2 hf K hK σ hσ
-    exact outerPrimeTwoTrivial_of_equiv_ker_eq_inner e Θ mul_comm_of_isCyclic hker
+    exact outerPrimeTwoTrivial_of_equiv_ker_eq_inner e Θ comm_of_isCyclic hker
 
 theorem outerPrimeTwoTrivial_suzuki {S : Type} [Group S] [Finite S] {p f : ℕ}
     (h : SuzukiModel S p f) : OuterPrimeTwoTrivial S :=

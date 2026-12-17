@@ -56,3 +56,36 @@ theorem exists_elemAbelian_twistedE6_two
   simpa using h
 
 end CFSG.LieType.SeitzGeneration
+
+end
+
+namespace CFSG.HardMathSupport.Timmesfeld.CrossChar
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.SeitzGeneration
+open CFSG.RankThree.Lattice
+open scoped Matrix MatrixGroups
+set_option linter.unusedSectionVars false
+
+public theorem toMat_twE6TwoMat : toMat TwistTag.E6.tag.rank twE6TwoMat = -1 := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> rfl
+
+end CFSG.HardMathSupport.Timmesfeld.CrossChar
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure.ExcCross
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.RankThree.PartOne.KE
+open CFSG.LieType.SeitzGeneration
+open CFSG.RankThree.Lattice
+open scoped Matrix commutatorElement
+set_option linter.unusedSectionVars false
+
+public theorem e6Two_hv : ∀ x, ((coxeterSystem TwistTag.E6.tag).wordProd twE6TwoWord) • x =
+    toMat TwistTag.E6.tag.rank twE6TwoMat *ᵥ permLattice TwistTag.E6.perm x := fun x => by
+  rw [wordProd_smul_eq_wordMat_mulVec, twE6Two_wordMat, toMat_lmul, permLattice_E6_eq,
+    Matrix.mulVec_mulVec]
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosure.ExcCross

@@ -126,32 +126,6 @@ private theorem s16k_twistIso_transport {K L : Type} [Field K] [Field L] [Finite
         rw [MulEquiv.trans_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply]
       rw [hθ, hw]
 
-private theorem s16k_map_fixV_le {V : Type} [CommGroup V] {H : Subgroup (MulAut V)}
-    {s : MulAut V} (hs : s ∈ Subgroup.normalizer (H : Set (MulAut V))) :
-    (fixV H).map s.toMonoidHom ≤ fixV H := by
-  rintro w ⟨v, hv, rfl⟩
-  refine mem_fixV.2 fun x hx => ?_
-  have hconj : s * (s⁻¹ * x * s) * s⁻¹ = x := by group
-  have hxt : s⁻¹ * x * s ∈ H :=
-    (Subgroup.mem_normalizer_iff.1 hs (s⁻¹ * x * s)).2 (hconj.symm ▸ hx)
-  have h1 : x * s = s * (s⁻¹ * x * s) := by group
-  calc x (s v) = (x * s) v := rfl
-    _ = (s * (s⁻¹ * x * s)) v := by rw [h1]
-    _ = s ((s⁻¹ * x * s) v) := rfl
-    _ = s v := by rw [hv (s⁻¹ * x * s) hxt]
-
-private theorem s16k_map_fixV_eq {V : Type} [CommGroup V] {H : Subgroup (MulAut V)}
-    {s : MulAut V} (hs : s ∈ Subgroup.normalizer (H : Set (MulAut V))) :
-    (fixV H).map s.toMonoidHom = fixV H := by
-  refine le_antisymm (s16k_map_fixV_le hs) ?_
-  have hsin : s⁻¹ ∈ Subgroup.normalizer (H : Set (MulAut V)) := Subgroup.inv_mem _ hs
-  have hcomp : ((fixV H).map s⁻¹.toMonoidHom).map s.toMonoidHom = fixV H := by
-    rw [Subgroup.map_map]
-    have hone : s.toMonoidHom.comp s⁻¹.toMonoidHom = MonoidHom.id V := by ext v; simp
-    rw [hone, Subgroup.map_id]
-  calc fixV H = ((fixV H).map s⁻¹.toMonoidHom).map s.toMonoidHom := hcomp.symm
-    _ ≤ (fixV H).map s.toMonoidHom := Subgroup.map_mono (s16k_map_fixV_le hsin)
-
 private theorem s16k_secMapNat {K : Type} [Field K] [Finite K]
     {V : Type} [CommGroup V] {H : Subgroup (MulAut V)} {U Z : Subgroup V}
     {π : ↥(StatedOmega (StatedQuadPlus 4 K)) →* ↥H}
@@ -315,7 +289,7 @@ theorem s16k_tri8_inner (hOut : S16kOmega8OutInner) (h : S16gRowCtx D V₀ V L h
   have htH : t ∈ Subgroup.normalizer (lBar V₀ V hV L : Set (MulAut (Vtil V₀ V hV))) :=
     h.mBar_le_normalizer ht
   have hZt : (fixV (lBar V₀ V hV L)).map t.toMonoidHom = fixV (lBar V₀ V hV L) :=
-    s16k_map_fixV_eq htH
+    Quasithin.d321d_map_fixV htH
   have htHmap : (lBar V₀ V hV L).map (MulAut.conj t).toMonoidHom = lBar V₀ V hV L := by
     ext x
     rw [Subgroup.mem_map]

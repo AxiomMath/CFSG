@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.TwE6.TBInterfaces
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.CurtisE6.Copies
+import CFSG.Mathlib.Algebra.Ring.Int.Units
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -25,7 +26,7 @@ theorem canonMin_conj_xm (w : WeylGroup Tag.E6) {γ : Fin Tag.E6.rank → ℤ}
   obtain ⟨ω, hω, rfl⟩ := (coxeterSystem Tag.E6).exists_isReduced w
   have hcm : canonMin K ((coxeterSystem Tag.E6).wordProd ω) = CurtisE6.nProd K ω :=
     canonMin_wordProd hω
-  rw [hcm, wordProd_smul_foldr]
+  rw [hcm, CurtisExc.wordProd_smul']
   exact (CurtisE6.nProd_conj_xm hγ c ω).2
 
 theorem orbit_cases : ∀ a : Fin TwistTag.E6.foldedTag.rank,
@@ -103,16 +104,10 @@ theorem conj_orbit_prod (w : WeylGroup Tag.E6)
       exact ((hcomm _ hmem' _ hmem hne.symm _ _)).eq
     · exact absurd (hγinj (smul_left_cancel w (e0.trans e1.symm))) hne
 
-theorem single_injective {n : ℕ} : Function.Injective (fun i : Fin n => (Pi.single i 1 : Fin n → ℤ)) := by
-  intro i j h
-  by_contra hij
-  have := congrFun h i
-  simp [Ne.symm hij] at this
-
 theorem neg_single_injective {n : ℕ} :
     Function.Injective (fun i : Fin n => (-Pi.single i 1 : Fin n → ℤ)) := by
   intro i j h
-  exact single_injective (neg_injective h)
+  exact single_one_injective (neg_injective h)
 
 end Conj
 
@@ -138,7 +133,7 @@ theorem twCopiesNormalize_holds : TwCopiesNormalize hf K hK σ hσ := by
       ((MulAut.conj nG).toMonoidHom.comp (Rhat hf hK σ hσ a)) ?_ ?_ g
     · intro c
       obtain ⟨c', hc'⟩ := conj_orbit_prod σ a (w : WeylGroup TwistTag.E6.tag) (fun i => Pi.single i 1)
-        (fun i => isRoot_single Tag.E6 i) single_injective
+        (fun i => isRoot_single Tag.E6 i) single_one_injective
         (fun i hi j hj hij c d => by
           have := commute_slMin (K := K) hi hj hij (uSL c) (uSL d)
           have e1 : e6Data_valid.xm K (Pi.single i 1) c = slMin K i (uSL c) :=

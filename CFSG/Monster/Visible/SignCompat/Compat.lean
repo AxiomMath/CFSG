@@ -3,6 +3,8 @@ module
 public import CFSG.Monster.Visible.SignCompat.Conj
 public import CFSG.Monster.Visible.SignFixed
 import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Monster.Code.Bits
 
 public noncomputable section
 
@@ -16,24 +18,8 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.SpinLattice C
 
 namespace SignCompat
 
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-private theorem two_eq_zero' : (2 : ZMod 2) = 0 := rfl
-
 private theorem mem_L_add {u v : Fin 24 → ℤ} (hu : u ∈ codeLattice C) (hv : v ∈ codeLattice C) :
     u + v ∈ codeLattice C := (codeLatticeSubgroup allOnes_mem_C).add_mem hu hv
-
-private theorem mem_L_sub {u v : Fin 24 → ℤ} (hu : u ∈ codeLattice C) (hv : v ∈ codeLattice C) :
-    u - v ∈ codeLattice C := (codeLatticeSubgroup allOnes_mem_C).sub_mem hu hv
-
-private theorem mem_L_zsmul {u : Fin 24 → ℤ} (hu : u ∈ codeLattice C) (n : ℤ) :
-    n • u ∈ codeLattice C := (codeLatticeSubgroup allOnes_mem_C).zsmul_mem hu n
-
-private theorem cls_eq_of_eq_add' {x u w : Fin 24 → ℤ} (hx : x ∈ codeLattice C)
-    (hu : u ∈ codeLattice C) (hw : w ∈ codeLattice C) (h : x = u + (2 : ℤ) • w) :
-    cls x hx = cls u hu := by
-  have h2 : (2 : ℤ) • w ∈ codeLattice C := mem_L_zsmul hw 2
-  rw [cls_congr hx h, ← cls_add hu h2, cls_two_smul hw h2, add_zero]
 
 theorem cls_zero' (h : (0 : Fin 24 → ℤ) ∈ codeLattice C) : cls 0 h = 0 :=
   Submodule.Quotient.mk_zero _
@@ -70,7 +56,7 @@ theorem four_mem {v : Fin 24 → ZMod 2} (hv : Even (hammingNorm v)) :
       rfl
     rw [e]
     exact C.zero_mem
-  · rw [← Finset.mul_sum, sum_bitLift]
+  · rw [← Finset.mul_sum, sum_bitLift_eq]
     obtain ⟨m, hm⟩ := hv
     rw [hm]
     push_cast
@@ -84,12 +70,12 @@ theorem cls_four {v : Fin 24 → ZMod 2} (hv : Even (hammingNorm v)) :
     obtain ⟨m, hm⟩ := hv
     omega
   have hw : ((h / 2 : ℕ) : ℤ) • twoΩ - lamSum v ∈ codeLattice C :=
-    mem_L_sub (mem_L_zsmul twoΩ_mem _) (lamSum_mem v)
-  have hb : bitLift (h : ZMod 2) • twoΩ ∈ codeLattice C := mem_L_zsmul twoΩ_mem _
+    Griess.mem_L_sub (Griess.mem_L_zsmul twoΩ_mem _) (lamSum_mem v)
+  have hb : bitLift (h : ZMod 2) • twoΩ ∈ codeLattice C := Griess.mem_L_zsmul twoΩ_mem _
   have hx : lamSum v + bitLift (h : ZMod 2) • twoΩ ∈ codeLattice C := mem_L_add (lamSum_mem v) hb
   have hbit : bitLift (h : ZMod 2) = ((h % 2 : ℕ) : ℤ) := by
     rw [bitLift, ZMod.val_natCast]
-  rw [cls_eq_of_eq_add' (four_mem hv) hx hw ?_, ← cls_add (lamSum_mem v) hb,
+  rw [Griess.cls_eq_of_eq_add (four_mem hv) hx hw ?_, ← cls_add (lamSum_mem v) hb,
     cls_bitLift_smul _ twoΩ_mem hb]
   · rfl
   · funext k
@@ -120,8 +106,8 @@ theorem modTwoEnd_gO_lamX (a b : C) :
       ((fun k => 2 * bitLift ((a : Fin 24 → ZMod 2) k)) -
         (fun k => 4 * bitLift (((a : Fin 24 → ZMod 2) * (b : Fin 24 → ZMod 2)) k))) ∈
           codeLattice C :=
-    mem_L_zsmul (mem_L_sub (twoLift_mem' a) (four_mem hev)) _
-  rw [cls_eq_of_eq_add' _ (four_mem hev) hw ?_, cls_four hev, K_eq]
+    Griess.mem_L_zsmul (Griess.mem_L_sub (twoLift_mem' a) (four_mem hev)) _
+  rw [Griess.cls_eq_of_eq_add _ (four_mem hev) hw ?_, cls_four hev, K_eq]
   funext k
   simp only [Pi.add_apply, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, maskVec_apply, lamCode, Pint,
     Pi.mul_apply, bitLift_mul]
@@ -140,14 +126,14 @@ theorem modTwoEnd_gO_lamVec_single (a : C) (i : Fin 24) :
         (-lamSum (Pi.single i 1) - (8 : ℤ) • (Pi.single i (1 : ℤ) : Fin 24 → ℤ)) +
       (bitLift (P (a : Fin 24 → ZMod 2)) * bitLift ((a : Fin 24 → ZMod 2) i)) • twoΩ ∈
         codeLattice C :=
-    mem_L_add (mem_L_add (mem_L_zsmul (mem_L_sub (twoLift_mem' a) twoΩ_mem) _)
-      (mem_L_zsmul (mem_L_sub ((codeLatticeSubgroup allOnes_mem_C).neg_mem (lamSum_mem _)) h8) _))
-      (mem_L_zsmul twoΩ_mem _)
+    mem_L_add (mem_L_add (Griess.mem_L_zsmul (Griess.mem_L_sub (twoLift_mem' a) twoΩ_mem) _)
+      (Griess.mem_L_zsmul (Griess.mem_L_sub ((codeLatticeSubgroup allOnes_mem_C).neg_mem (lamSum_mem _)) h8) _))
+      (Griess.mem_L_zsmul twoΩ_mem _)
   have hb : bitLift (P (a : Fin 24 → ZMod 2) + (a : Fin 24 → ZMod 2) i) • twoΩ ∈ codeLattice C :=
-    mem_L_zsmul twoΩ_mem _
+    Griess.mem_L_zsmul twoΩ_mem _
   have hx : lamCode a + bitLift (P (a : Fin 24 → ZMod 2) + (a : Fin 24 → ZMod 2) i) • twoΩ ∈
       codeLattice C := mem_L_add (lamCode_mem a.2) hb
-  rw [cls_eq_of_eq_add' _ hx hw ?_, ← cls_add (lamCode_mem a.2) hb,
+  rw [Griess.cls_eq_of_eq_add _ hx hw ?_, ← cls_add (lamCode_mem a.2) hb,
     cls_bitLift_smul _ twoΩ_mem hb]
   · rfl
   · have hbl := bitLift_add' (P (a : Fin 24 → ZMod 2)) ((a : Fin 24 → ZMod 2) i)

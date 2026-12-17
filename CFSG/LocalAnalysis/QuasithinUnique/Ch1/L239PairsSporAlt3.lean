@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporNorm
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -13,26 +14,6 @@ namespace CFSG.QuasithinUnique.Vol2Native.L239
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 open scoped commutatorElement
-
-theorem card_evenWeight_three : Nat.card (evenWeight 3) = 4 := by
-  classical
-  have h : Nat.card (evenWeight 3) = Nat.card {x : Fin 3 → ZMod 2 // ∑ i, x i = 0} := by
-    apply Nat.card_congr
-    exact (Equiv.subtypeEquivRight (fun x => by simp [evenWeight, AddMonoidHom.mem_ker]))
-  rw [h, Nat.card_eq_fintype_card, Fintype.card_subtype]
-  decide
-
-theorem conj_mem_commutator {G : Type*} [Group G] {H₁ H₂ : Subgroup G} {g : G}
-    (h1 : g ∈ Subgroup.normalizer (H₁ : Set G)) (h2 : g ∈ Subgroup.normalizer (H₂ : Set G))
-    {x : G} (hx : x ∈ ⁅H₁, H₂⁆) : g * x * g⁻¹ ∈ ⁅H₁, H₂⁆ := by
-  have hmap : (⁅H₁, H₂⁆).map (MulAut.conj g).toMonoidHom ≤ ⁅H₁, H₂⁆ := by
-    rw [Subgroup.map_commutator]
-    refine Subgroup.commutator_mono ?_ ?_
-    · rintro _ ⟨y, hy, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.1 h1 y).1 hy
-    · rintro _ ⟨y, hy, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.1 h2 y).1 hy
-  exact hmap ⟨x, hx, rfl⟩
 
 theorem alt3_commutator_bound {G : Type*} [Group G] [Finite G] {K B : Subgroup G}
     (hB : IsChi0Block K B) (h3 : IsAltType B 3) {Q : Subgroup G} (hQK : Q ≤ K)
@@ -115,7 +96,7 @@ theorem alt3_commutator_bound {G : Type*} [Group G] [Finite G] {K B : Subgroup G
   have hbn : b ∈ Subgroup.normalizer (blockQ B : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 B hbB
   have hnorm : ∀ x ∈ blockU B, b * x * b⁻¹ ∈ blockU B := fun x hx =>
-    conj_mem_commutator hbn (Subgroup.le_normalizer hbB) hx
+    conj_mem_commutator_of_mem_normalizer_D4 hbn (Subgroup.le_normalizer hbB) hx
   have hb3 : b * b * b = 1 := by
     have := pow_orderOf_eq_one b
     rw [hord] at this
@@ -144,7 +125,7 @@ theorem alt3_commutator_bound {G : Type*} [Group G] [Finite G] {K B : Subgroup G
     have h1 := Nat.card_le_card_of_injective _ hinj
     have h2 : Nat.card (Multiplicative (evenWeight 3)) = 4 := by
       rw [Nat.card_congr Multiplicative.toAdd]
-      exact card_evenWeight_three
+      exact Quasithin.zb_card_evenWeight_three
     rwa [h2] at h1
   calc Nat.card ↥C ≤ Nat.card ↥V := Subgroup.card_le_of_le hCV
     _ = Nat.card (V.subgroupOf (blockU B)) :=

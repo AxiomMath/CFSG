@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC7P3ThreeKIBA6
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846h
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Conclusion76Three
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.PartOneThree
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -24,10 +25,10 @@ theorem r149L3P_dataOfSetup
     R149L3P (PartTwo.Three.dataOfSetup hS S) := by
   have hG3 := RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
   have hSE3 := PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3
-    CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    AGLEmbedding.kFactCatalogSchreier
     (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small hG3 PartOne.Section7.KIB3Small_holds)
   exact uc22s2112l3p_r149_of_sigmaStd
-    CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement UCK.k35w_holds
+    CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement UCK.k35w_holds
     PartOne.Section8.stronglyEmbeddedCentralFree_holds (UC6S846.sigmaStd_dataOfSetup hS S)
     (PartTwo.Three.r76Sig_dataOfSetup PartOne.Section7.SEFive.stronglyEmbeddedFive_holds hSE3 hS S)
     (PartTwo.Three.r6_3_dataOfSetup hS hUC hC S)

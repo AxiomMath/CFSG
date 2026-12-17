@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Solomon75LPlusCaseA
 public import CFSG.LocalAnalysis.OddStandard.Solomon75LPlusCaseB
 public import CFSG.ClassicalInvolution.LBalance.Main
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,11 +12,6 @@ namespace CFSG.OddStandard.Solomon75
 open Subgroup CFSG
 
 variable {G : Type} [Group G]
-
-theorem card_lt_of_lt' [Finite G] {B T : Subgroup G} (h : B < T) : Nat.card B < Nat.card T := by
-  by_contra hc
-  push Not at hc
-  exact h.ne (Subgroup.eq_of_le_of_card_ge h.le hc)
 
 theorem nPlus_balance_core [Finite G] (hG : pPrimeCore 2 G = ⊥) :
     ∀ (n : ℕ) (B : Subgroup G), IsPGroup 2 B → Nat.card G - Nat.card B = n →
@@ -31,7 +27,7 @@ theorem nPlus_balance_core [Finite G] (hG : pPrimeCore 2 G = ⊥) :
         exact hodd
       obtain ⟨T, hTp, hBT, hTK, hTn⟩ :=
         exists_two_subgroup_normalizing ((LPlus G ⊔ pCore 2 G) ⊔ B) B hB le_sup_right heven
-      have hlt : Nat.card B < Nat.card T := card_lt_of_lt' hBT
+      have hlt : Nat.card B < Nat.card T := r889_card_lt_of_lt hBT
       have hTG : Nat.card T ≤ Nat.card G := Subgroup.card_le_card_group T
       refine caseB (LPlus G ⊔ pCore 2 G) B T hTp hBT.le hTn hTK ?_
       intro d hd h2d

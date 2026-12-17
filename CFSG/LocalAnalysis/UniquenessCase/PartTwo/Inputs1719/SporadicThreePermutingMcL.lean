@@ -1,8 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.SporadicPermutesInvariant
-public import CFSG.Sporadic.SmallOddCore.McLIndexNine
 public import CFSG.Sporadic.Schreier.PairMcLFaithful
+import Certificates.Kernel.McLNine.Glue
 
 public section
 
@@ -16,7 +16,7 @@ theorem sporadicThreePermuting_McL
     ∃ E : Subgroup Y, E ≤ K ∧ E ≠ ⊥ ∧ IsPGroup 3 ↥E ∧ (∀ x ∈ E, x ^ 3 = 1) ∧
       ¬ IsCyclic ↥E ∧ CFSG.LocalAnalysis.UniquenessCase.UC22.Permutes E S := by
   obtain ⟨U, P, Q, hU, hUP, hP, hinv, hQP, hQ, hQ3⟩ :=
-    CFSG.Sporadic.SmallOddCore.mcl_index_nine_package
+    CertificateChecks.KernelSpor.McLNine.package744101
   exact exists_permutes_of_invariant_member hU hUP hP hinv hQP hQ hQ3
     (e.trans CFSG.Sporadic.Schreier.mclPermEquiv) hS
 

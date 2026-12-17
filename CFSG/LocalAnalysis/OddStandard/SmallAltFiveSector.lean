@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.SteinbergBNCyclicStandardOddCoreSplitting
 public import CFSG.LocalAnalysis.SteinbergBNCyclicStandardSylowEscape
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Open.StandardComponentRecognitionMilestoneDefs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -57,7 +60,7 @@ theorem sg_comm (hs : Sector L S t) : ∀ u ∈ sg L S, ∀ w ∈ sg L S, u * w 
 
 theorem eq_t_of_orderOf_eq_two [Finite G] (hs : Sector L S t) {u : G} (hu : u ∈ sg L S)
     (hu2 : orderOf u = 2) : u = t :=
-  CFSG.LocalAnalysis.eq_of_orderOf_eq_two_of_isCyclic_subgroup (isCyclic_sg hs) hu hs.t_mem hu2
+  LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic (isCyclic_sg hs) hu hs.t_mem hu2
     hs.t_order
 
 theorem sg_maximal {T : Subgroup G} (hTC : T ≤ centralizer (L : Set G)) (hT : IsPGroup 2 T)
@@ -86,17 +89,6 @@ theorem sg_le_centralizer_t (hs : Sector L S t) : sg L S ≤ centralizer ({t} : 
 theorem sg_le_normalizer : sg L S ≤ normalizer (L : Set G) :=
   sg_le_centralizer.trans (centralizer_le_normalizer _)
 
-theorem centralizer_normalized {m : G} (hm : m ∈ normalizer (L : Set G)) {c : G}
-    (hc : c ∈ centralizer (L : Set G)) : m * c * m⁻¹ ∈ centralizer (L : Set G) := by
-  rw [mem_centralizer_iff] at hc ⊢
-  intro l hl
-  have hl' : m⁻¹ * l * m⁻¹⁻¹ ∈ L := (mem_normalizer_iff.mp (inv_mem hm) l).mp hl
-  rw [inv_inv] at hl'
-  have h1 := hc _ hl'
-  calc l * (m * c * m⁻¹) = m * ((m⁻¹ * l * m) * c) * m⁻¹ := by group
-    _ = m * (c * (m⁻¹ * l * m)) * m⁻¹ := by rw [h1]
-    _ = m * c * m⁻¹ * l := by group
-
 theorem centralizer_t_facts [Finite G] (hs : Sector L S t) :
     centralizer ({t} : Set G) ≤ normalizer (L : Set G) ∧
       L ≤ centralizer ({t} : Set G) ∧
@@ -121,7 +113,7 @@ theorem oddKer_complement [Finite G] (hs : Sector L S t) :
       (oddKer L : Set G) * (sg L S : Set G) = centralizer (L : Set G) := by
   obtain ⟨-, hprodC, hinterC, ⟨-, hoddC, -, -⟩, -⟩ :=
     CFSG.cyclic_sylow_normal_odd_complement S hs.cyclic
-  rw [← CFSG.LocalAnalysis.oddCore_eq_pPrimeCore_two] at hprodC hinterC hoddC
+  rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two] at hprodC hinterC hoddC
   refine ⟨?_, ?_, ?_⟩
   · rw [show Nat.card (oddKer L) = Nat.card (CFSG.oddCore (centralizer (L : Set G))) from
       Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
@@ -145,7 +137,7 @@ theorem oddKer_complement [Finite G] (hs : Sector L S t) :
 theorem oddKer_normalized [Finite G] (hs : Sector L S t) {m : G}
     (hm : m ∈ normalizer (L : Set G)) {k : G} (hk : k ∈ oddKer L) : m * k * m⁻¹ ∈ oddKer L := by
   obtain ⟨-, -, -, -, hcharC⟩ := CFSG.cyclic_sylow_normal_odd_complement S hs.cyclic
-  rw [← CFSG.LocalAnalysis.oddCore_eq_pPrimeCore_two] at hcharC
+  rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two] at hcharC
   obtain ⟨c, hc, rfl⟩ := hk
   have hCnorm : ∀ m ∈ normalizer (L : Set G), ∀ c ∈ centralizer (L : Set G),
       m * c * m⁻¹ ∈ centralizer (L : Set G) := fun m hm c hc => centralizer_normalized hm hc

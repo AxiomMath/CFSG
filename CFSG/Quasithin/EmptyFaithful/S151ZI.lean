@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.A38cBasic
 public import CFSG.Quasithin.EmptyFaithful.T1515dB
 public import CFSG.Quasithin.EmptyFaithful.A38cOrders
 public import CFSG.Quasithin.EmptyFaithful.S151ZE
+import CFSG.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -39,7 +41,7 @@ theorem card_isPSL_two {X : Type} [Group X] {n : ℕ} (h : IsPSL n 2 1 X) :
 theorem a6NotA38Type_holds :
     A6NotA38Type := by
   intro G _ L ⟨α, hα, hk⟩ hA
-  have hc := card_quot_pCore_of_surjective α hα hk
+  have hc := SmithC27.card_quot_eq_of_surj α hα hk
   rw [card_alt 6 (by norm_num)] at hc
   have h360 : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 360 := by
     rw [hc]
@@ -50,7 +52,7 @@ theorem g2NotA38Type_holds :
     G2NotA38Type := by
   intro G _ L hL hA
   have h6048 : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 6048 :=
-    CFSG.Quasithin.H13.card_of_statedClassicalModel_psu_three_three hL
+    StatedAPI.card_of_statedClassicalModel_psu_three_three hL
   exact not_a38Order_6048 (h6048 ▸ a38Order_card hA)
 
 theorem l45NotA38Type_holds :
@@ -58,9 +60,9 @@ theorem l45NotA38Type_holds :
   intro G _ L hL hA
   have hc := a38Order_card hA
   rcases hL with h4 | h5
-  · rw [card_isPSL_two h4, card_statedSL_four_zmod1527d] at hc
+  · rw [card_isPSL_two h4, StatedAPI.card_statedSL_four_zmod_two] at hc
     exact not_a38Order_20160 hc
-  · rw [card_isPSL_two h5, card_statedSL_five_zmod1527d] at hc
+  · rw [card_isPSL_two h5, StatedAPI.card_statedSL_five_zmod_two] at hc
     exact not_a38Order_9999360 hc
 
 end CFSG.Quasithin

@@ -3,6 +3,9 @@ module
 public import CFSG.Certificates.Kernel.Misc.RuInvCov
 public import CFSG.Certificates.Kernel.Misc.RuInvHash
 public import CFSG.Certificates.Kernel.Spor.ClassOneH
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -87,8 +90,8 @@ theorem Enum.append {A B : Array Table} {X Y : Set G} (hA : Enum A X) (hB : Enum
       rw [append_get_right (by omega) hb] at h2
       obtain ⟨g1, hg1, r1⟩ := hA.mem a ha'
       obtain ⟨g2, hg2, r2⟩ := hB.mem (b - A.size) (by omega)
-      have e1 := CFSG.KS.ClassOne.rep_unique h1 r1
-      have e2 := CFSG.KS.ClassOne.rep_unique h2 r2
+      have e1 := EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique h1 r1
+      have e2 := EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique h2 r2
       subst e1
       subst e2
       exact (Set.disjoint_left.1 hXY hg1 hg2).elim
@@ -96,8 +99,8 @@ theorem Enum.append {A B : Array Table} {X Y : Set G} (hA : Enum A X) (hB : Enum
       rw [append_get_left hb'] at h2
       obtain ⟨g1, hg1, r1⟩ := hB.mem (a - A.size) (by omega)
       obtain ⟨g2, hg2, r2⟩ := hA.mem b hb'
-      have e1 := CFSG.KS.ClassOne.rep_unique h1 r1
-      have e2 := CFSG.KS.ClassOne.rep_unique h2 r2
+      have e1 := EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique h1 r1
+      have e2 := EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique h2 r2
       subst e1
       subst e2
       exact (Set.disjoint_left.1 hXY hg2 hg1).elim
@@ -248,9 +251,6 @@ theorem class_ok {y : G} (hy : PRep 4060 12 (E lo) y) {r : Table}
 
 end OneClass
 
-theorem beq_nat (a b : Nat) : (a == b) = Nat.beq a b :=
-  Bool.eq_iff_iff.2 ⟨fun h => Nat.beq_eq.mpr (beq_iff_eq.1 h), fun h => beq_iff_eq.2 (Nat.eq_of_beq_eq_true h)⟩
-
 section Cover
 
 variable {E V : Nat → Nat} {kS BP : Nat} {PS PSI LR TR TRI : Nat → Nat} {S : Array (Array ℕ)}
@@ -285,7 +285,7 @@ theorem cover_ok : all2 4060 (rawLevels 4060 S base) (fun t => !(ruIsInvolA t &&
     rw [Nat.blt_eq.mpr ha] at this
     exact this
   unfold covK at hca
-  simp only [strictB_eq'] at hca
+  simp only [CFSG.KS.PF.strictB_eqP] at hca
   rw [allN_iff] at hca
   have hca0 := hca 0 (by norm_num)
   rw [allN_iff] at hca0
@@ -310,7 +310,7 @@ theorem cover_ok : all2 4060 (rawLevels 4060 S base) (fun t => !(ruIsInvolA t &&
         · rfl
         · rw [eqA, allLt_iff] at e
           have := e x hx
-          rw [compA_get hx, idA_get hx, beq_iff_eq, hget x hx,
+          rw [CertificateChecks.KernelSpor.OddCore.compA_get hx, idA_get hx, beq_iff_eq, hget x hx,
             hget _ (by rw [← hget x hx, ht.apply hx]; exact Fin.isLt _)] at this
           exact absurd this hne
       rw [this, Bool.false_and]
@@ -322,10 +322,10 @@ theorem cover_ok : all2 4060 (rawLevels 4060 S base) (fun t => !(ruIsInvolA t &&
       unfold ruFixCount fixedList
       rw [List.filter_congr (q := fun x => Nat.beq (apP T0 (apP T1 x)) x) (fun x hx => by
         rw [List.mem_range] at hx
-        rw [hget x hx, beq_nat]), ← hcount]
+        rw [hget x hx, NatBuckets.beqN]), ← hcount]
       exact hcnt
     have : (ruFixCount t == 92) = false := by
-      rw [beq_nat]
+      rw [NatBuckets.beqN]
       cases e : Nat.beq (ruFixCount t) 92
       · rfl
       · exact absurd (Nat.eq_of_beq_eq_true e) hfix
@@ -415,9 +415,9 @@ theorem checkW_ok {a0 a1 : Array ℕ} {S : Array (Array ℕ)} {base : Array ℕ}
     rw [cG_size] at hl
     rcases (by omega : l = 0 ∨ l = 1) with rfl | rfl
     · rw [cG_get0, cGI_get0, show gam x0 x1 0 = x0 from ite_eq_left rfl]
-      exact ⟨rep_tblOfArr (by norm_num) rc0, rep_tblOfArr (by norm_num) (rep_invCand rc0)⟩
+      exact ⟨rep_tblOfArr (by norm_num) rc0, rep_tblOfArr (by norm_num) (CFSG.KS.Raw.rep_invCand rc0)⟩
     · rw [cG_get1, cGI_get1, show gam x0 x1 1 = x1 from ite_eq_right (by norm_num)]
-      exact ⟨rep_tblOfArr (by norm_num) rc1, rep_tblOfArr (by norm_num) (rep_invCand rc1)⟩
+      exact ⟨rep_tblOfArr (by norm_num) rc1, rep_tblOfArr (by norm_num) (CFSG.KS.Raw.rep_invCand rc1)⟩
   have hL : ∀ w : List ℤ, Letters2 w → CFSG.Sporadic.Th.Rep 4060 (repW a0 a1 w)
       (CFSG.Sporadic.Th.wordG (letG fun l => if l = 0 then x0 else x1) w) := fun w hw =>
     CFSG.Sporadic.Th.Rep.wordT (by norm_num) w (rep_letter hg hw)

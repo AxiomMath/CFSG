@@ -169,7 +169,7 @@ theorem nParam_le_two_of_isHS
     (hs_S_sylow hsLat_of_cert) sup_Y1_Y2
     (fun 𝒜 h => ⟨goodGam_levi5_of_unique ((hsCtx hsLat_of_cert).S_le_Y 1) unique_Y1 Y1_levi5 𝒜 h,
       goodGam_levi3_of_unique ((hsCtx hsLat_of_cert).S_le_Y 2) unique_Y2 Y2_levi3 𝒜 h⟩) hLn
-    (e₀.trans (seedEquiv hs_facts.toBaseFacts)) hTs hFT
+    (e₀.trans (seedEquiv CFSG.Sporadic.HS.hsFacts.toBaseFacts)) hTs hFT
 
 end Main
 

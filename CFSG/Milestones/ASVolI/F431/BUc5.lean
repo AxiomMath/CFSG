@@ -13,84 +13,6 @@ open Subgroup Matrix CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.Compone
 
 variable {f : ℕ} {K : Type} [Field K]
 
-theorem burnsideF4m_twoCentralizerV (h : UnitaryFieldData 2 f K)
-    (hZ : center (hypPSU h 2 1) = ⊥) (ρ : MulAut (hypPSU h 2 1))
-    (hρk : ∃ k : ℕ, ρ ^ 2 ^ k = 1) (hρ : ∀ w ∈ Vh h, ρ * w = w * ρ) : ρ ∈ Sh h := by
-  obtain ⟨k, hk⟩ := hρk
-  obtain ⟨x, hxL, hx, hE, hF⟩ := lam_lift_of_central hZ hρ
-  have hxk : x ^ 2 ^ k = 1 :=
-    Phi_injOn_Lam (pow_mem hxL _) (one_mem _) (by rw [map_pow, hx, hk, map_one])
-  have hzz : lmat x (.inr (.inl 0)) (.inr (.inl 0)) = 1 := by
-    have h1 : (psiL h ⟨x, hxL⟩) ^ 2 ^ k = 1 := by
-      rw [← map_pow]
-      have : (⟨x, hxL⟩ : Lam h) ^ 2 ^ k = 1 := Subtype.ext hxk
-      rw [this, map_one]
-    exact eq_one_of_pow_two_pow_eq_one h h1
-  obtain ⟨hxr, hxP, -⟩ := hxL
-  have hP1 : blkP (lmat x) = 1 := by
-    ext a b
-    fin_cases a; fin_cases b
-    exact hzz
-  have hA : lmat x = blk3 1 (blkX (lmat x)) (blkY (lmat x)) 1 (blkQ (lmat x)) 1 := by
-    have h1 := eq_blk3_of_para hxP
-    have hEA : blkA (lmat x) = 1 := hE
-    have hFD : blkD (lmat x) = 1 := hF
-    rwa [hEA, hFD, hP1] at h1
-  obtain ⟨ν, -, -, hgram⟩ := x.2
-  have hg' : ((lmat x).map h.bar)ᵀ * hypGram 2 1 K * lmat x = ν • hypGram 2 1 K := hgram
-  rw [hA] at hg'
-  have hν : ν = 1 := by
-    have e := congrFun (congrFun hg' (.inl 0)) (.inr (.inr 0))
-    simp [Fintype.sum_sum_type, Matrix.mul_apply, hypGram] at e
-    exact e.symm
-  have hgram' : ((blk3 1 (blkX (lmat x)) (blkY (lmat x)) 1 (blkQ (lmat x)) 1).map h.bar)ᵀ *
-      hypGram 2 1 K * blk3 1 (blkX (lmat x)) (blkY (lmat x)) 1 (blkQ (lmat x)) 1 =
-        hypGram 2 1 K := by
-    rw [hg', hν, one_smul]
-  rw [blk3_gram_iff] at hgram'
-  obtain ⟨-, -, hXQ, hYQ⟩ := hgram'
-  set X := blkX (lmat x)
-  set Y := blkY (lmat x)
-  set Q := blkQ (lmat x)
-  have hQ : Q = -(X.map h.bar)ᵀ := by
-    rw [Matrix.map_one _ (map_zero _) (map_one _), Matrix.transpose_one, Matrix.one_mul,
-      Matrix.mul_one] at hXQ
-    rw [eq_neg_iff_add_eq_zero, add_comm]
-    exact hXQ
-  set v : Fin 2 → K := fun i => X i 0 with hv
-  have hXv : X = replicateCol (Fin 1) v := by
-    ext i l
-    fin_cases l
-    rfl
-  have hQv : Q = replicateRow (Fin 1) fun j => -h.bar (v j) := by
-    ext l j
-    fin_cases l
-    rw [hQ]
-    simp [hv]
-  have hcon : Y + (Y.map h.bar)ᵀ = -vecMulVec v fun j => h.bar (v j) := by
-    have := h.charP
-    rw [Matrix.map_one _ (map_zero _) (map_one _), Matrix.transpose_one, Matrix.mul_one,
-      Matrix.one_mul] at hYQ
-    rw [hQv] at hYQ
-    ext i j
-    have e := congrFun (congrFun hYQ i) j
-    simp [Matrix.mul_apply, vecMulVec, h.bar_bar] at e ⊢
-    linear_combination e
-  have hAN : lmat x = oddUni h v Y := by
-    rw [hA, hXv, hQv]
-    rfl
-  obtain ⟨g, hg, hgm⟩ := exists_mem_Ssub hcon
-  have hxg : x = inlG g := by
-    apply Subtype.ext
-    apply SemidirectProduct.ext
-    · apply Units.ext
-      change lmat x = mat g
-      rw [hgm, hAN]
-    · rw [hxr]
-      rfl
-  rw [← hx, hxg, Phi_inlG]
-  exact ⟨g, hg, rfl⟩
-
 end CFSG.LocalAnalysis.EvenBN.U5
 
 namespace CFSG.Quasithin.H13.F431.Un.OL5
@@ -105,45 +27,6 @@ open Matrix Subgroup CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.Compone
 variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
 
 section Center
-
-include h in
-theorem burnsideF4m_center_T5 {K₀ : Subgroup (MulAut (hypPSU h 2 1))} (hinn : Pi h ≤ K₀)
-    {F₂ : Subgroup (K ≃+* K)}
-    (hT2 : IsPGroup 2 ↥(Ssd5 h (hypProjUnitriangular h 2 1) (fStab5_U h) F₂))
-    {w : MulAut (hypPSU h 2 1)} (hw : w ∈ Ssd5 h (hypProjUnitriangular h 2 1) (fStab5_U h) F₂)
-    (hc : ∀ y ∈ Ssd5 h (hypProjUnitriangular h 2 1) (fStab5_U h) F₂, y * w = w * y)
-    (hw1 : w ≠ 1) :
-    ∃ m ∈ K₀ ⊓ autStab (u5PtP h), m * cj5 h (z5Y h) * m⁻¹ = w := by
-  have hZ := u5_center_eq_bot h
-  have hinj := CFSG.RankThree.PartOne.U5K.Hyp.conj_injective hZ
-  obtain ⟨k, hk⟩ := hT2 ⟨w, hw⟩
-  have hk' : w ^ 2 ^ k = 1 := congrArg Subtype.val hk
-  have hVT : ∀ v ∈ Vh h, v ∈ Ssd5 h (hypProjUnitriangular h 2 1) (fStab5_U h) F₂ := by
-    intro v hv
-    have : v ∈ Ssd5 h (hypProjUnitriangular h 2 1) (fStab5_U h) ⊥ := by
-      rw [Ssd5_bot_eq_Uh]
-      exact Sh_le_Uh (Vh_le_Sh hv)
-    exact Ssd5_mono h le_rfl bot_le this
-  have hwS : w ∈ Sh h :=
-    burnsideF4m_twoCentralizerV h hZ w ⟨k, hk'⟩ (fun v hv => (hc v (hVT v hv)).symm)
-  obtain ⟨g, hg, rfl⟩ := hwS
-  set y : hypPSU h 2 1 := hypProj h 2 1 g with hy
-  have hyU : y ∈ hypProjUnitriangular h 2 1 := ⟨g, Ssub_le_Usub hg, rfl⟩
-  have hcomm : ∀ u ∈ hypProjUnitriangular h 2 1, u * y = y * u := by
-    intro u hu
-    have hcu : cj5 h u ∈ Ssd5 h (hypProjUnitriangular h 2 1) (fStab5_U h) F₂ :=
-      cj5_mem_Ssd5 h hu
-    have := hc _ hcu
-    apply hinj
-    rw [map_mul, map_mul]
-    exact this
-  have hy1 : y ≠ 1 := fun e => hw1 (by
-    change MulAut.conj y = 1
-    rw [e, map_one])
-  obtain ⟨b, hb, e⟩ := center_Y hyU hcomm hy1
-  refine ⟨cj5 h b, ⟨hinn ⟨b, rfl⟩, cj5_mem_autStab h hb.1⟩, ?_⟩
-  rw [← cj5_inv, ← cj5_mul, ← cj5_mul, e]
-  rfl
 
 end Center
 
@@ -329,21 +212,6 @@ theorem burnsideF4m_exists_normalized5 {K' : Subgroup (MulAut (hypPSU h 2 1))}
   refine ⟨g, hg, F₂, ?_⟩
   rw [← hT'eq]
   exact IsSylowTwoOf.map_equiv (MulAut.conj g) hT
-
-include h in
-theorem burnsideF4m_lab5_perm {g : MulAut (hypPSU h 2 1)}
-    (hg : g ∈ autStab (hypProjUnitriangular h 2 1)) :
-    ((u5PtP h).map g.toMonoidHom = u5PtP h ∧ (u5LnP h).map g.toMonoidHom = u5LnP h) ∨
-      ((u5PtP h).map g.toMonoidHom = u5LnP h ∧ (u5LnP h).map g.toMonoidHom = u5PtP h) := by
-  have hY := u5_yamStd (h := h)
-  have hne : (u5PtP h).map g.toMonoidHom ≠ (u5LnP h).map g.toMonoidHom := fun e =>
-    hY.ne (Subgroup.map_injective g.injective e)
-  rcases lab5_map_eq h hg hY.coatom₀ hY.le₀ with h1 | h1 <;>
-    rcases lab5_map_eq h hg hY.coatom₁ hY.le₁ with h2 | h2
-  · exact absurd (h1.trans h2.symm) hne
-  · exact Or.inl ⟨h1, h2⟩
-  · exact Or.inr ⟨h1, h2⟩
-  · exact absurd (h1.trans h2.symm) hne
 
 include h in
 theorem burnsideF4m_un5_exists_normalized2 {A' : LieAmalgamExt (hypPSU h 2 1)}

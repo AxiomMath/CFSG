@@ -5,6 +5,10 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeField
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeDiagLift
 import CFSG.RankThree.PartOne.KLC.D4OutCentral
 import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.OrthOdd
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,13 +17,6 @@ namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.InputsMisc7e
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 open scoped commutatorElement
-
-theorem mem_inner_of_congr {K C : Type*} [Group K] [Group C] (e : K ≃* C) {α : MulAut K}
-    (h : MulAut.congr e α ∈ inner C) : α ∈ inner K := by
-  rw [← CFSG.ComponentClassification.OuterAutomorphisms.inner_map_congr e] at h
-  obtain ⟨β, hβ, hβα⟩ := h
-  have hβα' : β = α := (MulAut.congr e).injective hβα
-  rwa [← hβα']
 
 @[expose] def E6InndiagSylowThree : Prop :=
   ∀ (K : Type) [Field K] [Finite K], 3 ∣ Nat.card K - 1 →
@@ -89,14 +86,14 @@ theorem resOddE6_of_inndiag (h : E6InndiagSylowThree) : InputsMisc7.ResOddE6 := 
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := nonempty_mulEquiv_adjointGroup Tag.E6 hm
   obtain ⟨Θ, -, -, hker, -, -⟩ :=
     ordinary_E_field_graph_quotient_and_involutions Tag.E6 (Or.inl rfl) F
-  have hZ := InputsMisc5.center_eq_bot_of_simple hs hnab
+  have hZ := center_eq_bot_of_simple' hs hnab
   let S : Sylow 3 K := ⟨P, hP.2.1, fun {Q} hQ hle => (hP.2.2 Q le_top hQ hle).le⟩
   have : Finite (RingAut F) :=
     Finite.of_injective (fun σ : F ≃+* F => (σ : F → F)) DFunLike.coe_injective
   have : NeZero (exactE Tag.E6) := ⟨(exactE_pos Tag.E6).ne'⟩
   have hG' : CFSG.HasNormalPComplement 3 (RingAut F × Multiplicative (ZMod (exactE Tag.E6))) :=
     InputsMisc7.hasNormalPComplement_of_isMulCommutative
-      ⟨⟨fun x y => Prod.ext (CFSG.RankThree.PartOne.OutStructure.ringAut_comm F _ _)
+      ⟨⟨fun x y => Prod.ext (ringAut_comm F _ _)
         (mul_comm _ _)⟩⟩
   refine InputsMisc7.hasNormalPComplement_fixerAut_of_hom hZ S
     (Θ.comp (MulAut.congr e).toMonoidHom) hG' fun α hαp hα1 hαfix => ?_
@@ -119,7 +116,7 @@ theorem resOddE6_of_inndiag (h : E6InndiagSylowThree) : InputsMisc7.ResOddE6 := 
     rintro _ ⟨y, hy, rfl⟩
     show e (α (e.symm (e y))) = e y
     rw [e.symm_apply_apply, hαfix y hy]
-  exact mem_inner_of_congr e (h F (by rw [hF]; exact h3) S' α' hmem hp' hfix')
+  exact ComponentClassification.GSThmB.CF23I.mem_inner_of_congr e (h F (by rw [hF]; exact h3) S' α' hmem hp' hfix')
 
 theorem resOddTwE6_of_inndiag (h : TwistedE6InndiagSylowThree) : InputsMisc7.ResOddTwE6 := by
   intro X _ _ hs hnab r f hch h3 P hP _
@@ -129,17 +126,17 @@ theorem resOddTwE6_of_inndiag (h : TwistedE6InndiagSylowThree) : InputsMisc7.Res
   obtain ⟨K, _, _, hcard, σ, hσ, ⟨e⟩⟩ := hm'
   obtain ⟨σ', hσ', -⟩ := finite_graph_field_parameter_fields .E6 hrp hf1 K hcard
   have hσσ' : σ'.toRingHom = σ := RingHom.ext fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ', hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ', hσ]
   subst hσσ'
   obtain ⟨-, -, -, -, -, -, -, -, ⟨Θ, -, -, hker, -, -, -⟩, -, -, -, ⟨E⟩, -⟩ :=
     twisted_E6_all_characteristic_exact_automorphism_normal_form hrp hf1 K hcard σ' hσ'
-  have hZ := InputsMisc5.center_eq_bot_of_simple hs hnab
+  have hZ := center_eq_bot_of_simple' hs hnab
   let S : Sylow 3 X := ⟨P, hP.2.1, fun {Q} hQ hle => (hP.2.2 Q le_top hQ hle).le⟩
   have : Finite (RingAut K) :=
     Finite.of_injective (fun τ : K ≃+* K => (τ : K → K)) DFunLike.coe_injective
   have hG' : CFSG.HasNormalPComplement 3 (RingAut K) :=
     InputsMisc7.hasNormalPComplement_of_isMulCommutative
-      ⟨⟨fun x y => CFSG.RankThree.PartOne.OutStructure.ringAut_comm K x y⟩⟩
+      ⟨⟨fun x y => ringAut_comm K x y⟩⟩
   let e' : X ≃* twistedE6RootGroup K σ' := e.trans E
   refine InputsMisc7.hasNormalPComplement_fixerAut_of_hom hZ S
     (Θ.comp (MulAut.congr e').toMonoidHom) hG' fun α hαp hα1 hαfix => ?_
@@ -156,7 +153,7 @@ theorem resOddTwE6_of_inndiag (h : TwistedE6InndiagSylowThree) : InputsMisc7.Res
     rintro _ ⟨y, hy, rfl⟩
     show e' (α (e'.symm (e' y))) = e' y
     rw [e'.symm_apply_apply, hαfix y hy]
-  exact mem_inner_of_congr e' (h r f hrp hf1 h3 K hcard σ' hσ' S' α' hmem hp' hfix')
+  exact ComponentClassification.GSThmB.CF23I.mem_inner_of_congr e' (h r f hrp hf1 h3 K hcard σ' hσ' S' α' hmem hp' hfix')
 
 open CFSG.HardMathSupport.Timmesfeld.CrossChar in
 theorem twistedE6InndiagSylowThree_of_E6 (h : E6InndiagSylowThree) : TwistedE6InndiagSylowThree := by
@@ -251,7 +248,7 @@ theorem twistedE6InndiagSylowThree_of_E6 (h : E6InndiagSylowThree) : TwistedE6In
   obtain ⟨c, hc⟩ := h K h3K S (αs ^ m) hβmem ⟨a, hβ3⟩ hβfix
   have hZ : Subgroup.center (adjointGroup Tag.E6 K) = ⊥ := center_adjointGroup_eq_bot
   have hca : c ^ 3 ^ a = 1 := by
-    apply InputsMisc5.conj_injective_of_center hZ
+    apply conj_inj_of_center_bot hZ
     rw [map_pow, hc, hβ3, map_one]
   have hcS : c ∈ (S : Subgroup (adjointGroup Tag.E6 K)) := by
     refine GL83.I710.mem_sylow_of_commute S ⟨a, hca⟩ fun y hy => ?_
@@ -445,7 +442,7 @@ theorem hasNormalPComplement_of_quotient_central {G : Type*} [Group G] [Finite G
     obtain ⟨k, hk⟩ := hr
     have hrk : (r : G) ^ p ^ k = 1 := by simpa using congrArg Subtype.val hk
     have h1 : QuotientGroup.mk' N (r : G) = 1 :=
-      InputsMisc5.eq_one_of_pow_of_coprime hMc r.2 (by rw [← map_pow, hrk, map_one])
+      eq_one_of_pow_of_coprime hMc r.2 (by rw [← map_pow, hrk, map_one])
     have hcen := hN _ ((QuotientGroup.eq_one_iff _).1 h1) ⟨k, hrk⟩
     rw [Subgroup.mem_center_iff]
     intro x
@@ -555,7 +552,7 @@ theorem resOddD4_of_noTriality (h : D4NoTrialitySylowThree) : InputsMisc7.ResOdd
   set e' := coordinatePlusWitnessEquiv K e with he'
   have hZ' : Subgroup.center (matrixProjectiveDerived (coordinateQuadPlus 4 K)) = ⊥ := by
     rw [← CFSG.ComponentClassification.OuterAutomorphisms.center_map_equiv e',
-      InputsMisc5.center_eq_bot_of_simple hs hnab, Subgroup.map_bot]
+      center_eq_bot_of_simple' hs hnab, Subgroup.map_bot]
   have hP' := InputsMisc5.fusionIsSylowIn_map_of_surjective
     (f := (e' : X →* matrixProjectiveDerived (coordinateQuadPlus 4 K))) e'.surjective hP
   let S : Sylow 3 (matrixProjectiveDerived (coordinateQuadPlus 4 K)) :=

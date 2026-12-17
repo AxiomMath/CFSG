@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecGenAsm
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -200,9 +201,6 @@ theorem RFRel.cocycle_of_family (hn : 11 ≤ n) (h : φ.IsPreWLift z ι)
   generalize t S'' T hS'' hT = d
   revert a b c d
   decide
-
-theorem conj_conj_of_sq {z : G} (hz : z * z = 1) (g : G) : z * (z * g * z⁻¹) * z⁻¹ = g :=
-  cjHom_cjHom hz true true g
 
 theorem exists_consistent_of_dichotomy (hn : 11 ≤ n) (h : φ.IsPreWLift z ι)
     (hdich : ∀ (S S' : Finset (Fin n)) (hS : S.card = 3) (hS' : S'.card = 3),

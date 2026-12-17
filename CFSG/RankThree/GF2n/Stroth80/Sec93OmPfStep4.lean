@@ -29,10 +29,10 @@ theorem n12Lemma4_of_notQB (h34 : Stroth34Statement) {G : Type} [Group G] [Finit
   have hrM : r ∈ M := hc.Rt_le_M t hr.mem
   have hcC : Ctx M Q Z (conjSubgroup r B) := hc.conj_of_mem hrM
   set V := Vt M (LB M Q B) B Z t with hV
-  have hZV : Z ≤ V := sec39_Z_le_Vt
+  have hZV : Z ≤ V := aux_Z_le_Vt
   have hVQ : V ≤ Q := hc.Vt_le_Q t
   have hBV : B ≤ V := by
-    have := sec39_conjB_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z) (t := t) M.one_mem
+    have := aux_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z) (t := t) M.one_mem
       (by rw [conjSubgroup_one]; exact ht)
     rwa [conjSubgroup_one] at this
   have hCV : conjSubgroup r B ≤ V := by
@@ -67,7 +67,7 @@ theorem n12Lemma4_of_notQB (h34 : Stroth34Statement) {G : Type} [Group G] [Finit
     obtain ⟨p, hpQ, hp⟩ := hcC.exists_conj_of_le_ZB (hcC.conj_of_mem hxM) hle
     have hpM : p ∈ M := hc.hyp.Q_normal.1 hpQ
     have hν : p⁻¹ * x ∈ Subgroup.normalizer ((conjSubgroup r B : Subgroup G) : Set G) := by
-      rw [← conjSubgroup_eq_self_iff, conjSubgroup_mul, ← hp, ← conjSubgroup_mul,
+      rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, conjSubgroup_mul, ← hp, ← conjSubgroup_mul,
         inv_mul_cancel, conjSubgroup_one]
     have haQ : a ∈ Q := ha.2.1
     have hνM : p⁻¹ * x ∈ M := M.mul_mem (M.inv_mem hpM) hxM

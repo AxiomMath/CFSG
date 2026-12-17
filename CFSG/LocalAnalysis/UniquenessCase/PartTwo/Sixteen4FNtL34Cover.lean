@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen4FNtTwoGen
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen4FNtL34Gen
 public import CFSG.Quasithin.Background.SmithB45Sp4Herm
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen4FNtL34CoverAux2
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 

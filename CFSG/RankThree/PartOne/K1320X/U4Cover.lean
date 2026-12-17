@@ -20,6 +20,8 @@ public import CFSG.RankThree.PartOne.S12.Sec136Pair
 public import CFSG.RankThree.PartOne.S12.Sec136Setup
 public import CFSG.Sporadic.ThSchreier.AutCore
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -51,20 +53,15 @@ theorem statedModel_psu_four_of_cover
     exact hQqs
   have hKcqs : IsQuasisimple ↥Kc :=
     (isQuasisimple_iff_of_surjective hKcperf (ε.subgroupMap Kc) hsurj hker).2 hQ'
-  obtain ⟨e₁⟩ := centerQuotientEquiv_of_surjective hKcperf (ε.subgroupMap Kc) hsurj hker
-  obtain ⟨e₂⟩ := exists_centerQuotient_mulEquiv (MulEquiv.subgroupCongr himg)
+  obtain ⟨e₁⟩ := Goldschmidt.G37.nonempty_centerQuotientEquiv hKcperf (ε.subgroupMap Kc) hsurj hker
+  obtain ⟨e₂⟩ := nonempty_center_quot_mulEquiv (MulEquiv.subgroupCongr himg)
   have hKcmodel : StatedClassicalModel (↥Kc ⧸ Subgroup.center ↥Kc) .PSU 4 2 f :=
-    Equivariance.statedClassicalModel_of_mulEquiv (e₁.trans e₂).symm hQmodel
+    Open.StatedAPI.statedClassicalModel_of_mulEquiv (e₁.trans e₂).symm hQmodel
   have hZKc : Subgroup.center ↥Kc = ⊥ :=
     psuFourEvenCenterTrivial_of_multipliers hGA ↥Kc f hf hKcqs hKcmodel
-  exact Equivariance.statedClassicalModel_of_mulEquiv eY.symm
-    (Equivariance.statedClassicalModel_of_mulEquiv
+  exact Open.StatedAPI.statedClassicalModel_of_mulEquiv eY.symm
+    (Open.StatedAPI.statedClassicalModel_of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq hZKc).trans QuotientGroup.quotientBot) hKcmodel)
-
-theorem isPerfect_sup_two {G : Type} [Group G] {H₁ H₂ : Subgroup G} (h₁ : Group.IsPerfect ↥H₁)
-    (h₂ : Group.IsPerfect ↥H₂) : Group.IsPerfect ↥(H₁ ⊔ H₂) := by
-  have := K1320.isPerfect_sup_three h₁ h₂ h₂
-  rwa [sup_assoc, sup_idem] at this
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {A : Subgroup G} {c : G} {L E : Subgroup G}
 
@@ -84,7 +81,7 @@ theorem row6_sup_model (hGA : CFSG.Open.GriessAllModelsStatement)
   have hK1L : kZero p E r₁ ≤ L :=
     hF13.kt_le L hF13.inZeroStar r₁ hr₁s hr₁L _ (K1320.kfKt_of_kfAt hKF₁).1
   have hperf : Group.IsPerfect ↥(kZero p E r₁ ⊔ Kt) :=
-    isPerfect_sup_two (S13K.isQuasisimple_of_model_psl_two hKF₁.2.1).1
+    isPerfect_sup (S13K.isQuasisimple_of_model_psl_two hKF₁.2.1).1
       (S13K.isQuasisimple_of_model_psl_two hKt.2.2.1).1
   refine statedModel_psu_four_of_cover hGA hK hf ε hε hq (sup_le hK1L hKtL) hperf ?_
   rw [Subgroup.subgroupOf_sup hK1L hKtL, Subgroup.map_sup, himg₁, himgKt, sup_comm,

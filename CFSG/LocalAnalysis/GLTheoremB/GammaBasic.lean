@@ -262,7 +262,7 @@ theorem sigmaStar_le_normalizer_sigmaOf (D : Subgroup G) :
   have : (CFSG.Open.pCore 2 ↥(sigmaStar D)).Characteristic :=
     CFSG.LieType.BorelTits.pCore_characteristic 2
   exact Subgroup.le_normalizer.trans
-    (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    (Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.Open.pCore 2 ↥(sigmaStar D)))
 
 theorem sigmaStar_le_normalizer_gammaD (D : Subgroup G) :
@@ -281,3 +281,89 @@ theorem gammaD_le_pCoreOf_normalizer_of_isCharIn_sigmaOf {D T₀ : Subgroup G}
   (gammaInf_le_gammaOne _).trans (gammaOne_le_pCoreOf_normalizer h0 h)
 
 end CFSG.LocalAnalysis.GLTheoremB
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.UniquenessMaximal
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem gLBConj_le_iff (g : G) (H T : Subgroup G) :
+    GLBConj g H ≤ T ↔ H ≤ GLBConj g⁻¹ T := by
+  constructor
+  · intro h
+    have := gLBConj_mono g⁻¹ h
+    rwa [gLBConj_inv_gLBConj] at this
+  · intro h
+    have := gLBConj_mono g h
+    rwa [gLBConj_gLBConj_inv] at this
+
+end CFSG.HardMathSupport.Solomon.UniquenessMaximal
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs141
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem mem_normalizer_sSup {𝒞 : Set (Subgroup G)} {b : G} (hb : ∀ X ∈ 𝒞, GLBConj b X ∈ 𝒞)
+    (hb' : ∀ X ∈ 𝒞, GLBConj b⁻¹ X ∈ 𝒞) :
+    b ∈ Subgroup.normalizer ((sSup 𝒞 : Subgroup G) : Set G) := by
+  rw [mem_normalizer_iff_gLBConj_eq]
+  refine le_antisymm ?_ ?_
+  · unfold GLBConj
+    rw [Subgroup.map_le_iff_le_comap]
+    refine sSup_le fun X hX => ?_
+    rw [← Subgroup.map_le_iff_le_comap]
+    exact le_sSup (hb X hX)
+  · refine sSup_le fun X hX => ?_
+    have e : GLBConj b (GLBConj b⁻¹ X) = X := by
+      rw [gLBConj_gLBConj, inv_mul_cancel, gLBConj_one]
+    rw [← e]
+    exact gLBConj_mono b (le_sSup (hb' X hX))
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs141
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem mem_normalizer_kstar {A0 K : Subgroup G} {x : G} (hx : x ∈ A0) :
+    x ∈ Subgroup.normalizer ((⨆ y ∈ A0, GLBConj y K : Subgroup G) : Set G) := by
+  have key : ∀ g ∈ A0, GLBConj g (⨆ y ∈ A0, GLBConj y K) ≤ ⨆ y ∈ A0, GLBConj y K := by
+    intro g hg
+    show (⨆ y ∈ A0, GLBConj y K).map (MulAut.conj g⁻¹).toMonoidHom ≤ _
+    rw [Subgroup.map_le_iff_le_comap]
+    refine iSup₂_le fun y hy => ?_
+    rw [← Subgroup.map_le_iff_le_comap]
+    show GLBConj g (GLBConj y K) ≤ _
+    rw [gLBConj_gLBConj]
+    exact le_iSup₂_of_le (y * g) (A0.mul_mem hy hg) le_rfl
+  rw [mem_normalizer_iff_gLBConj_eq]
+  refine le_antisymm (key x hx) ?_
+  have h1 := gLBConj_mono x (key x⁻¹ (A0.inv_mem hx))
+  rwa [gLBConj_gLBConj_inv] at h1
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Inputs2311
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims126b
+open CFSG.Open
+open CFSG.LocalAnalysis.GLTheoremB
+variable {G : Type} [Group G]
+
+public theorem mem_normalizer_iSup {ι : Sort*} (K : ι → Subgroup G) {g : G}
+    (hg : ∀ i, g ∈ Subgroup.normalizer ((K i : Subgroup G) : Set G)) :
+    g ∈ Subgroup.normalizer (((⨆ i, K i : Subgroup G)) : Set G) := by
+  rw [mem_normalizer_iff_gLBConj_eq]
+  unfold GLBConj
+  rw [Subgroup.map_iSup]
+  refine iSup_congr fun i => ?_
+  have := mem_normalizer_iff_gLBConj_eq.1 (hg i)
+  exact this
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims126b

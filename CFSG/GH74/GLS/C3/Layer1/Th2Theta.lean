@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.Th2SigStmt
 public import CFSG.GH74.GLS.C3.Layer1.BackConj
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -57,12 +58,6 @@ theorem mem_normalizer_of_cj_eq {H : Subgroup G} {g : G} (h : cj g H = H) :
   have h1 := mem_cj_iff g H (g * x * g⁻¹)
   rw [h, show g⁻¹ * (g * x * g⁻¹) * g = x by group] at h1
   exact h1.symm
-
-theorem pRank_two_eq_of_mulEquiv {A B : Type*} [Group A] [Group B] [Finite A] [Finite B]
-    (e : A ≃* B) : CFSG.pRank 2 A = CFSG.pRank 2 B := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.SectionRank.pRank_eq_open_pRank_top, CFSG.SectionRank.pRank_eq_open_pRank_top]
-  exact CFSG.SectionRank.pRank_top_eq_of_mulEquiv one_lt_two e
 
 theorem pRank_cj [Finite G] (g : G) (H : Subgroup G) : CFSG.pRank 2 ↥(cj g H) = CFSG.pRank 2 ↥H :=
   (pRank_two_eq_of_mulEquiv ((MulAut.conj g).subgroupMap H)).symm
@@ -189,31 +184,20 @@ theorem norm_le_of_theta_eq [Finite G] (ℓ : Th2Level) {A B : Subgroup G}
   apply mem_normalizer_of_cj_eq
   rw [← h, ← theta_cj, cj_eq_of_mem_normalizer hg]
 
-theorem exists_mul_of_mem_sup_of_commute {K L : Subgroup G}
-    (hcomm : ∀ k ∈ K, ∀ l ∈ L, k * l = l * k) {x : G} (hx : x ∈ K ⊔ L) :
-    ∃ k ∈ K, ∃ l ∈ L, x = k * l := by
-  have comm : ∀ (m : K) (n : L), Commute (K.subtype m) (L.subtype n) :=
-    fun m n => hcomm m m.2 n n.2
-  have hrange := MonoidHom.noncommCoprod_range K.subtype L.subtype comm
-  rw [Subgroup.range_subtype, Subgroup.range_subtype] at hrange
-  rw [← hrange] at hx
-  obtain ⟨⟨a, b⟩, rfl⟩ := hx
-  exact ⟨a, a.2, b, b.2, rfl⟩
-
 theorem isElementaryAbelian_sup {K L : Subgroup G} (hK : CFSG.IsElementaryAbelian 2 ↥K)
     (hL : CFSG.IsElementaryAbelian 2 ↥L) (hcomm : ∀ k ∈ K, ∀ l ∈ L, k * l = l * k) :
     CFSG.IsElementaryAbelian 2 ↥(K ⊔ L) := by
   obtain ⟨hKc, hKs⟩ := C3.Layer1.Back.forall_of_isElementaryAbelian hK
   obtain ⟨hLc, hLs⟩ := C3.Layer1.Back.forall_of_isElementaryAbelian hL
-  refine C3.Layer1.Back.isElementaryAbelian_of_forall (fun x hx y hy => ?_) fun x hx => ?_
-  · obtain ⟨k, hk, l, hl, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hx
-    obtain ⟨k', hk', l', hl', rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hy
+  refine Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun x hx y hy => ?_) fun x hx => ?_
+  · obtain ⟨k, hk, l, hl, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hx
+    obtain ⟨k', hk', l', hl', rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hy
     have h1 : Commute k k' := hKc k hk k' hk'
     have h2 : Commute l l' := hLc l hl l' hl'
     have h3 : Commute k l' := hcomm k hk l' hl'
     have h4 : Commute l k' := (hcomm k' hk' l hl).symm
     exact ((h1.mul_right h3).mul_left (h4.mul_right h2)).eq
-  · obtain ⟨k, hk, l, hl, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm hx
+  · obtain ⟨k, hk, l, hl, rfl⟩ := exists_mul_of_mem_sup_of_comm hcomm hx
     have hkl : Commute k l := hcomm k hk l hl
     have : (k * l) * (k * l) = (k * k) * (l * l) := by
       calc (k * l) * (k * l) = k * (l * k) * l := by group
@@ -228,7 +212,7 @@ theorem exists_elemAbelian_pRank [Finite G] (H : Subgroup G) :
   set S : Set ℕ := {r | ∃ A : Subgroup ↥H, CFSG.IsElementaryAbelian 2 ↥A ∧ Nat.card A = 2 ^ r}
     with hS
   have hbot : CFSG.IsElementaryAbelian 2 ↥(⊥ : Subgroup ↥H) :=
-    C3.Layer1.Back.isElementaryAbelian_of_forall (fun u hu v hv => by
+    Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun u hu v hv => by
         simp [Subgroup.mem_bot.1 hu, Subgroup.mem_bot.1 hv])
       (fun u hu => by simp [Subgroup.mem_bot.1 hu])
   have hne : S.Nonempty := ⟨0, ⊥, hbot, by simp⟩

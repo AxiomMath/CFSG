@@ -96,7 +96,7 @@ theorem s16h_e3_l3_central_conj_comm_rank_move
       · obtain ⟨w, hw, hgw⟩ := Subgroup.mem_map.mp hv.1
         rw [← hgw]
         simpa using hw
-      · rw [mem_fixV_zpowers_iff]
+      · rw [Quasithin.mem_fixV_zpowers_iff_apply]
         have hτfix : τ v = v := (mem_fixV.mp hv.2) τ (Subgroup.mem_zpowers τ)
         calc a (g⁻¹ v) = g⁻¹ (τ v) := (hconj v).symm
           _ = g⁻¹ v := by rw [hτfix]

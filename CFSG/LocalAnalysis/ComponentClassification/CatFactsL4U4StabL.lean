@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Blocks
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Cover
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBProjectiveQuadraticField
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagElation
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -42,19 +43,6 @@ variable (F) in
 
 variable (F) in
 @[expose] def J₀ : Subgroup (projectiveSL 4 F) := (S₀ F).map (proj 4 F)
-
-theorem coe_inv_eq {x : SpecialLinearGroup (Fin 4) F} {M : Matrix (Fin 4) (Fin 4) F}
-    (h : (x : Matrix (Fin 4) (Fin 4) F) * M = 1) :
-    ((x⁻¹ : SpecialLinearGroup (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) = M := by
-  have h1 : ((x⁻¹ : SpecialLinearGroup (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * x = 1 :=
-    congrArg (fun y : SpecialLinearGroup (Fin 4) F => (y : Matrix (Fin 4) (Fin 4) F))
-      (inv_mul_cancel x)
-  calc ((x⁻¹ : SpecialLinearGroup (Fin 4) F) : Matrix (Fin 4) (Fin 4) F)
-      = ((x⁻¹ : SpecialLinearGroup (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * (x * M) := by
-        rw [h, Matrix.mul_one]
-    _ = (((x⁻¹ : SpecialLinearGroup (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * x) * M :=
-        (Matrix.mul_assoc _ _ _).symm
-    _ = M := by rw [h1, Matrix.one_mul]
 
 theorem coe_slH_inv : ((slH⁻¹ : SpecialLinearGroup (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) = -hJ :=
   coe_inv_eq (by rw [Matrix.mul_neg]; exact neg_eq_iff_eq_neg.2 (hJ_mul_hJ (F := F)))

@@ -12,14 +12,6 @@ open CFSG.YGroups CFSG.Certificates.CosetEnumeration
 
 theorem yRels432_even : ∀ w ∈ yRels 4 3 2, w.length % 2 = 0 := by decide +kernel
 
-theorem evalWord_parity (w : List ℕ) :
-    evalWord (fun _ => Multiplicative.ofAdd (1 : ZMod 2)) w =
-      Multiplicative.ofAdd (w.length : ZMod 2) := by
-  induction w with
-  | nil => rfl
-  | cons c w ih =>
-    rw [evalWord_cons, ih, List.length_cons, Nat.cast_succ, ← ofAdd_add, add_comm]
-
 @[expose] noncomputable def par432 : YGroup 4 3 2 →* Multiplicative (ZMod 2) :=
   yModelHom (fun _ => Multiplicative.ofAdd 1) (by
     intro w hw
@@ -30,8 +22,8 @@ theorem evalWord_parity (w : List ℕ) :
 
 theorem par432_evalWord {w : List ℕ} (hw : ∀ c ∈ w, c < 10) :
     par432 (evalWord (yGen 4 3 2) w) = Multiplicative.ofAdd (w.length : ZMod 2) := by
-  rw [Y442Tw.evalWord_map_hom, ← evalWord_parity]
-  refine evalWord_congr fun c hc => ?_
+  rw [KC.B433Alt.omS_map_evalWord, ← evalWord_parity]
+  refine KC.B433Alt.omS_evalWord_congr fun c hc => ?_
   exact yModelHom_yGen (by simp only [ngen]; have := hw c hc; omega)
 
 theorem par432_F432 : par432 F432 = Multiplicative.ofAdd 1 := by

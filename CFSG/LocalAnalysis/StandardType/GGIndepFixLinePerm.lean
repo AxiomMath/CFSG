@@ -31,33 +31,6 @@ theorem ggFixLine_P_card {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     _ = N.factorial := hPerm
 
 
-private lemma l6kp_perm_normal_abelian_bot {N : ℕ} (hN : 5 ≤ N)
-    (H : Subgroup (Equiv.Perm (Fin N))) [H.Normal]
-    (hab : ∀ a ∈ H, ∀ b ∈ H, a * b = b * a) : H = ⊥ := by
-  by_contra hne
-  have hnt : Nontrivial ↥H := (Subgroup.nontrivial_iff_ne_bot H).mpr hne
-  have hle : alternatingGroup (Fin N) ≤ H :=
-    Equiv.Perm.alternatingGroup_le_of_normal (α := Fin N) (N := H) (by simpa using hN)
-      (inferInstance : Nontrivial ↥H)
-  have : Nontrivial (Fin N) := ⟨⟨0, by omega⟩, ⟨1, by omega⟩, by simp⟩
-  have hcomm : ⁅alternatingGroup (Fin N), alternatingGroup (Fin N)⁆ = ⊥ := by
-    rw [Subgroup.commutator_self_eq_bot_iff]
-    exact isMulCommutative_iff.mpr (fun (a b : ↥(alternatingGroup (Fin N))) =>
-      Subtype.ext (hab a.1 (hle a.2) b.1 (hle b.2)))
-  have hA : alternatingGroup (Fin N) = ⊥ := by
-    have h := commutator_alternatingGroup_eq_self (α := Fin N) (by simpa using hN)
-    rw [hcomm] at h
-    exact h.symm
-  have hfac : 120 ≤ N.factorial := by
-    have h := Nat.factorial_le hN
-    norm_num at h
-    exact h
-  have h2 := two_mul_nat_card_alternatingGroup (α := Fin N)
-  rw [hA] at h2
-  have hbot : Nat.card (⊥ : Subgroup (Equiv.Perm (Fin N))) = 1 := by simp
-  rw [hbot, Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin] at h2
-  omega
-
 theorem ggFixLine_P_abelian_normal_trivial {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {ι : Type} {h : Fin (N - 1) → V} {α : Fin (N - 1) → Module.Dual (ZMod p) V}
     {r : Fin (N - 1) → (V ≃ₗ[ZMod p] V)} {s : ι → (V ≃ₗ[ZMod p] V)} {x : V}
@@ -114,7 +87,7 @@ theorem ggFixLine_P_abelian_normal_trivial {p N : ℕ} [Fact p.Prime] {V : Type}
     apply hρ'inj
     rw [map_mul, map_mul]
     exact hK3ab (ρ' a) ha (ρ' b) hb
-  have hK2bot : K2 = ⊥ := l6kp_perm_normal_abelian_bot (N := N - 1 + 1)
+  have hK2bot : K2 = ⊥ := l04fD4_perm_normal_abelian_bot (N := N - 1 + 1)
     (show 5 ≤ N - 1 + 1 by omega) K2 hK2ab
   refine le_antisymm ?_ bot_le
   intro k hk

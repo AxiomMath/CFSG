@@ -200,7 +200,7 @@ theorem step155BalCompW_of_j2
           Subgroup.centralizer (B : Set G) ≤
             pPrimeCoreOf 3 (Subgroup.centralizer (B : Set G)) :=
         le_pPrimeCoreOf inf_le_right
-          (Late.le_normalizer_inf (hBd.trans (le_normalizer_pPrimeCoreOf 3 _))
+          (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (hBd.trans (le_normalizer_pPrimeCoreOf 3 _))
             Subgroup.le_normalizer)
           (Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
             (coprime_card_pPrimeCoreOf 3 _))

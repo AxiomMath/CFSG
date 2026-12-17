@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.S9A
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.A4Transport
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.S7F
 public import Certificates.Data.A5
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -77,15 +78,11 @@ theorem card_kleinV4 : Nat.card ↥kleinV4 = 4 := by
   rw [← Nat.card_eq_of_bijective f hf]
   simp
 
-theorem card_alt4 : Nat.card ↥(alternatingGroup (Fin 4)) = 12 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
-
 theorem isA4Block_alt4 : IsA4Block (alternatingGroup (Fin 4)) kleinV4 := by
   have hV4A : kleinV4 ≤ alternatingGroup (Fin 4) := fun σ hσ =>
     Perm.mem_alternatingGroup.mpr (v4_sign σ hσ)
   have hcA : cThree ∈ alternatingGroup (Fin 4) := Perm.mem_alternatingGroup.mpr cThree_sign
-  refine ⟨card_kleinV4, fun σ hσ => v4_sq σ hσ, fun a ha b hb => v4_comm a b ha hb, card_alt4,
+  refine ⟨card_kleinV4, fun σ hσ => v4_sq σ hσ, fun a ha b hb => v4_comm a b ha hb, card_alternatingGroup_four,
     ?_, cThree, hcA, cThree_order, ?_, ?_, ?_⟩
   · intro g hg hcomm
     exact alt4_center g (Perm.mem_alternatingGroup.mp hg) fun l hl =>

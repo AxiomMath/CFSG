@@ -35,15 +35,9 @@ theorem chain_ok :
   rw [words_eq]
   exact rawChainK_sound (chunks := 1) binds SAC.head SAC.hl (by decide) SAC.hs
 
-theorem eqA_self (t : Array Nat) : eqA 1782 t t = true := by
-  unfold eqA
-  rw [allLt_iff]
-  intro i _
-  exact beq_self_eq_true _
-
 theorem case_chain : CFSG.RankThree.PartOne.caseChainOK3 1782 (aStrong ()) aBase aWords
     (aStrong ())[0]! (aStrong ())[1]! (aStrong ())[2]! = true := by
-  rw [CFSG.RankThree.PartOne.caseChainOK3, chain_ok, eqA_self, eqA_self, eqA_self]
+  rw [CFSG.RankThree.PartOne.caseChainOK3, chain_ok, KernelSpor.SuzRKF.eqA_self, KernelSpor.SuzRKF.eqA_self, KernelSpor.SuzRKF.eqA_self]
   rfl
 
 theorem orbits : rawOrbitSizes 1782 (aStrong ()) aBase = [162, 56, 10, 9, 4, 3] := by

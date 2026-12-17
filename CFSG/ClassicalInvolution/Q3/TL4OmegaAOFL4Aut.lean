@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4OmegaAOFEven
 public import CFSG.ClassicalInvolution.Q3.TL4OmegaAOFSpLevi
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherGraphFieldInvolution
 public import CFSG.ClassicalInvolution.Q3.Q3MFO4Top
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -82,11 +83,11 @@ theorem oddCoreIn_fixed_of_outer_psl4 (hF : Nat.card F = 3) (hB : PSLSymStatemen
     (hSp : CFSG.Open.IsQuasisimple (StatedSp 2 F))
     (ρ : MulAut (projectiveSL 4 F)) (hρ2 : ρ * ρ = 1)
     (hout : ρ ∉ innSubgroup (projectiveSL 4 F)) : oddCoreIn (fixedSubgroup ρ) = ⊥ := by
-  have h2 : (2 : F) ≠ 0 := Q3MFOD.two_ne_zero_of_card_three hF
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_card_three hF
   have hSpZ := SpL.isPGroup_center_statedSp (n := 2) hF
   obtain ⟨-, hgen⟩ := automorphism_generation (K := F) (n := 4) (by norm_num)
   obtain ⟨A, σ, ε, hε, hρ⟩ := hgen ρ
-  have hσ := Q3MFO4.ringEquiv_eq_refl hF σ
+  have hσ := ringEquiv_eq_refl_of_card_three hF σ
   subst hσ
   have hσ1 : fieldAut 4 F (RingEquiv.refl F) = 1 := map_one _
   interval_cases ε
@@ -99,7 +100,7 @@ theorem oddCoreIn_fixed_of_outer_psl4 (hF : Nat.card F = 3) (hB : PSLSymStatemen
         (c : F) • (1 : Matrix (Fin 4) (Fin 4) F) := by
       rw [← hc, smul_one_eq_diagonal]
       rfl
-    rcases Q3MFOD.cases_of_card_three hF (c : F) with h0 | h1 | h1
+    rcases eq_zero_or_one_or_neg_one hF (c : F) with h0 | h1 | h1
     · exact absurd h0 c.ne_zero
     ·
       have hAA : A * A = 1 := by
@@ -174,7 +175,7 @@ theorem oddCoreIn_fixed_of_outer_psl4 (hF : Nat.card F = 3) (hB : PSLSymStatemen
             rw [← Matrix.mul_assoc, ← hcm]
         _ = (c : F) • (A : Matrix (Fin 4) (Fin 4) F)ᵀ := by
             rw [Matrix.smul_mul, Matrix.one_mul]
-    rcases Q3MFOD.cases_of_card_three hF (c : F) with h0 | h1 | h1
+    rcases eq_zero_or_one_or_neg_one hF (c : F) with h0 | h1 | h1
     · exact absurd h0 c.ne_zero
     ·
       refine hB A ?_
@@ -205,7 +206,7 @@ theorem outerFixedOddFree_psl4_of (hB : PSLSymStatement (GaloisField 3 1)) :
   obtain ⟨ψ, hψ, hker⟩ :=
     Upgrade.lieModelCentralCover _ 4 3 1 Nat.prime_three (by norm_num) hFT hadm S hS
   obtain ⟨hSq, -, -, -, -⟩ := Q3NM.centralQuotientData Nat.prime_three hFT hadm S ψ hψ hker
-  have hZ := center_eq_bot_of_isQuasisimple hSq
+  have hZ := LocalAnalysis.GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hSq
   have : Group.IsPerfect (modelUniv .PSL 4 3 1 Nat.prime_three).K :=
     ⟨((ModelFacts.modelClauseZero .PSL 4 3 1 Nat.prime_three hFT hadm).1).1⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩

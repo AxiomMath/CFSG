@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.BfsPinAlg
 public import CFSG.Certificates.Kernel.BfsPinBaseSound
 public import CFSG.Certificates.Kernel.BfsPinSetSound
 public import CFSG.Certificates.Kernel.LocalCompExcDerivSound
+import CFSG.Init.Prelude
 
 set_option maxRecDepth 400000
 
@@ -18,9 +19,6 @@ open CFSG.RankThree.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Mon
 open CFSG.EvenSporadicStandard.HSStd.FiveY CFSG.EvenSporadicStandard.HSStd.PumpTC7
 open CFSG.EvenSmallLie.Child3.SelL39
 open CFSG.KC.LocalComp.ExcDeriv (fixCntK fixCntK_eq)
-
-theorem and_of {a b : Bool} (h : (a && b) = true) : a = true ∧ b = true := by
-  simpa using h
 
 theorem nums' : U.ng = 6 ∧ U.N = 729 := by
   have h := nums
@@ -41,7 +39,7 @@ theorem fixCount_unpack (P : ℕ) : fixCount (unpack 182 8 P) = fixCntK 8 (mask 
     rfl
   rw [fixCount, e]
   refine List.countP_congr fun p hp => ?_
-  rw [unpack_get' (List.mem_range.1 hp)]
+  rw [SporSch.unpack_getT (List.mem_range.1 hp)]
   cases h : Nat.beq (pg 8 (mask 8) P p) p
   · have hne : pg 8 (mask 8) P p ≠ p := fun h' => by
       rw [h', Nat.beq_refl] at h
@@ -82,8 +80,8 @@ theorem uOK : enumOK 182 uGens tKeys uCert = true :=
 theorem g7_eq : g7 = unpack 182 8 g7P := (wordEqK_sound tS_binds permLT g7w).1
 
 theorem u3OK_true : u3OK = true := by
-  obtain ⟨hab, hfix7⟩ := and_of g7ok
-  obtain ⟨hperm7, hpow⟩ := and_of hab
+  obtain ⟨hab, hfix7⟩ := CFSG.and_of g7ok
+  obtain ⟨hperm7, hpow⟩ := CFSG.and_of hab
   have hpp7 : PP 182 8 g7P := PP_of_permOK sz hperm7
   have h1 : enumOKL 182 uGens tKeys uCert = true := enumOKL_of_enumOK uOK
   have h2 : (uCert.pts.size == 729) = true := by

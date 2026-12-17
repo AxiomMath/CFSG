@@ -4,6 +4,7 @@ public import CFSG.Assembly.OddCoreEliminationStatements
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.NormalFourExistence
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.NormalFourGeometry
 import CFSG.LocalAnalysis.SectionRank.Ccomm.PGroupBasics
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -19,22 +20,10 @@ theorem assembly_pRank_eq_open [Finite G] (p : ℕ) (H : Subgroup G) :
     pRank p H = CFSG.Open.pRank p H :=
   rfl
 
-theorem assembly_twoRank_eq_open (G : Type*) [Group G] [Finite G] :
-    twoRank G = CFSG.Open.twoRank G :=
-  rfl
-
 theorem isPerfect_of_commutator_eq_top (h : commutator G = ⊤) : Group.IsPerfect G :=
   Group.isPerfect_def.mpr h
 
-private theorem le_normalizer_map_subtype {S : Subgroup G} (V : Subgroup S) [V.Normal] :
-    S ≤ Subgroup.normalizer ((V.map S.subtype : Subgroup G) : Set G) := by
-  have h := Subgroup.le_normalizer_map (H := V) S.subtype
-  rwa [Subgroup.normalizer_eq_top, Subgroup.map_top, Subgroup.range_subtype] at h
-
 variable [Finite G]
-
-theorem pRank_sylow_eq_twoRank (S : Sylow 2 G) : pRank 2 (S : Subgroup G) = twoRank G :=
-  CFSG.ProperTwoGeneratedCore.sylow_two_rank_eq S
 
 private theorem pRank_eq_twoRank_subgroup (S : Subgroup G) :
     pRank 2 S = CFSG.Open.twoRank S :=
@@ -46,7 +35,7 @@ theorem exists_normal_four_of_three_le_pRank {S : Subgroup G} (hS : IsPGroup 2 S
       Nat.card V = 4 := by
   rw [pRank_eq_twoRank_subgroup] at h3
   obtain ⟨V, hVn, hV, hV4⟩ := CFSG.ProperTwoGeneratedCore.high_two_rank_normal_four S hS h3
-  refine ⟨V.map S.subtype, Subgroup.map_subtype_le V, le_normalizer_map_subtype V,
+  refine ⟨V.map S.subtype, Subgroup.map_subtype_le V, burnsideA315y_le_normalizer_map V,
     CFSG.LargeEvenClassification.Helpers.elementary_map V hV S.subtype, ?_⟩
   rw [Subgroup.card_map_of_injective S.subtype_injective, hV4]
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.MaxD2PermSound
 public import Certificates.Data.OverD2Perm
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public section
 
@@ -157,10 +159,6 @@ theorem card_closure_dcoset [Finite Q] {N : Subgroup Q} {g : Q} (hg : g ∉ N)
 
 end DoubleCosets
 
-theorem getElem!_map_apply_of_lt {α β : Type*} [Inhabited α] [Inhabited β] (f : α → β) (a : Array α)
-    {l : ℕ} (hl : l < a.size) : (a.map f)[l]! = f a[l]! := by
-  rw [getElem!_pos (a.map f) l (by simpa using hl), getElem!_pos a l hl, Array.getElem_map]
-
 section Perm
 
 variable {D : Data} {S : List (Equiv.Perm (Fin D.n))}
@@ -172,7 +170,7 @@ theorem Gsub_le_of_genOK (hlen : S.length = D.gT.size)
     (hgsL : ∀ j, TabRep (gs.getD j (idTab D.n)) (L.getD j 1))
     (hgiL : ∀ j, TabRep (gi.getD j (idTab D.n)) (L.getD j 1)⁻¹)
     (h : genOK D gs gi ws = true) : Gsub S ≤ H := by
-  simp only [genOK, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true] at h
+  simp only [genOK, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff] at h
   obtain ⟨-, hwords⟩ := h
   unfold Gsub
   rw [Subgroup.closure_le]
@@ -206,9 +204,9 @@ theorem overgroups_N {pairW : List (List ℤ)}
   have hN' := enum_N hgs hgi hN
   simp only [checkOverMax, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨hfp, hinvs⟩, hsum⟩, hdisj⟩, hgen⟩, hpair⟩ := h
-  simp only [dcDisjoint, allBelow_eq_true, Bool.or_eq_true, Bool.not_eq_true',
+  simp only [dcDisjoint, KS.BfsReplay.allBelow_iff, Bool.or_eq_true, Bool.not_eq_true',
     decide_eq_false_iff_not] at hdisj
-  simp only [genAfterOK, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true] at hgen
+  simp only [genAfterOK, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff] at hgen
   have hrsz : (repT D).size = D.repW.length + 1 := by simp [repT]
   have hrisz : (repI D).size = D.repW.length + 1 := by simp [repI, repT]
   have hrepT := repT_rep hgs hgi
@@ -292,7 +290,7 @@ theorem card_closure_of_closedOK
       {(repElts D S).getD i 1})) = D.nOrder + D.nOrder * D.nOrder / c := by
   have hN' := enum_N hgs hgi hN
   simp only [closedOK, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, Bool.not_eq_true',
-    allBelow_eq_true, Bool.or_eq_true, anyBelow_eq_true] at h
+    KS.BfsReplay.allBelow_iff, Bool.or_eq_true, KS.MaxD2.anyBelow_iff] at h
   obtain ⟨⟨⟨⟨⟨⟨hi0, hir⟩, hfp⟩, hinvs⟩, hc⟩, hnot⟩, hall⟩ := h
   have hrsz : (repT D).size = D.repW.length + 1 := by simp [repT]
   have hrisz : (repI D).size = D.repW.length + 1 := by simp [repI, repT]
@@ -320,7 +318,7 @@ theorem card_closure_of_closedOK
     · exact Or.inl ((mem_enum_iff hN' hy).1 ((memFp_iff hfp _).1 h1))
     · refine Or.inr ?_
       obtain ⟨a', ha', hla⟩ := hN'.exists_elt hl
-      rw [getElem!_map_apply_of_lt _ _ hl] at h2
+      rw [getElem!_map_of_lt _ _ hl] at h2
       have hz := ((hxi.comp hla).comp hy)
       have hzN := (mem_enum_iff hN' hz).1 ((memFp_iff hfp _).1 h2)
       refine ⟨a'⁻¹, (Nsub D S).inv_mem ha', g⁻¹ * a' * (g * m * g), hzN, ?_⟩

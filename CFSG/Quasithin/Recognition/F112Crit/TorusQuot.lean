@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Holt.PSL2Natural.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -51,9 +53,6 @@ theorem stabilizer_le_normalizer_unipotentRadical {a : Ω}
 
 variable [Finite Ω]
 
-private theorem exists_ne_ne (h3 : 3 ≤ Nat.card Ω) (a b : Ω) : ∃ c : Ω, c ≠ a ∧ c ≠ b :=
-  ENat.exists_ne_ne_of_three_le (by rw [ENat.card_eq_coe_natCard]; exact_mod_cast h3) a b
-
 variable (hS : IsSharplyThreeTransitive G Ω) (hodd : Odd (Nat.card Ω)) (h3 : 3 ≤ Nat.card Ω)
   (hU : ∃ (a₀ : Ω) (U : Subgroup G), (∀ u ∈ U, u • a₀ = a₀ ∧ u ^ 2 = 1) ∧
     ∀ b c, b ≠ a₀ → c ≠ a₀ → ∃ u ∈ U, u • b = c)
@@ -64,8 +63,8 @@ theorem normalizer_unipotentRadical_eq (a : Ω) :
   have hmem : ∀ g : G, g ∈ unipotentRadical G a ↔ g • a = a ∧ g ^ 2 = 1 := fun g =>
     hS.mem_unipotentRadical_iff hodd h3 hU
   refine le_antisymm (fun g hg => ?_) (stabilizer_le_normalizer_unipotentRadical hmem)
-  obtain ⟨b, hba, -⟩ := exists_ne_ne h3 a a
-  obtain ⟨c, hca, hcb⟩ := exists_ne_ne h3 a b
+  obtain ⟨b, hba, -⟩ := exists_ne_ne_of_three_le_card h3 a a
+  obtain ⟨c, hca, hcb⟩ := exists_ne_ne_of_three_le_card h3 a b
   obtain ⟨u, hu, -⟩ := hS.existsUnique_unipotentRadical_smul_eq hodd hmem hba hca
   have hu1 : (u : G) ≠ 1 := fun h => hcb (by
     rw [← hu, Subgroup.smul_def, h, one_smul])
@@ -98,7 +97,7 @@ theorem sylow_eq_unipotentRadical (P : Sylow 2 G) :
   have hUP : unipotentRadical G a ≤ P :=
     le_sup_right.trans (P.maximal_isPGroup.eq_of_le (hP.to_sup_of_normal_right' hU2 hnorm) le_sup_left).ge
   refine le_antisymm (fun g hg => ?_) hUP
-  obtain ⟨b, hba, -⟩ := exists_ne_ne h3 a a
+  obtain ⟨b, hba, -⟩ := exists_ne_ne_of_three_le_card h3 a a
   have hgb : g • b ≠ a := fun e => hba (smul_left_cancel g (e.trans (hPa g hg).symm))
   obtain ⟨u, hu, -⟩ := hS.existsUnique_unipotentRadical_smul_eq hodd hmem hgb hba
   have hxP : (u : G) * g ∈ (P : Subgroup G) := (P : Subgroup G).mul_mem (hUP u.2) hg
@@ -150,7 +149,7 @@ theorem isTorusQuot_of_mulEquiv {K F : Type*} [Group K] [Finite K] [Field F] [Fi
     (PSL2Natural.isSharplyThreeTransitive F).of_equivariant e.symm (Equiv.refl _)
       (fun g p => by rw [Equiv.refl_apply, Equiv.refl_apply, hsmul, MulEquiv.apply_symm_apply])
   have hcard := PSL2Natural.card_projectiveLine (F := F)
-  obtain ⟨m, hm⟩ := PSL2Natural.even_card (F := F)
+  obtain ⟨m, hm⟩ := card_F_even (F := F)
   have hpos : 0 < Nat.card F := Nat.card_pos
   have hodd : Odd (Nat.card (ℙ F (Fin 2 → F))) := ⟨m, by omega⟩
   have h3 : 3 ≤ Nat.card (ℙ F (Fin 2 → F)) := by omega

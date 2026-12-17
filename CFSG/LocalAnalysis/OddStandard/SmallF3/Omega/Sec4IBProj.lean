@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4IBSpin
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,10 +19,6 @@ variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMo
 
 private lemma sec4I_sum_ones : (∑ i : Fin 7, sec4IOnes i) = 1 := by
   decide
-
-private lemma sec4I_add_self_eq_zero (v : Fin 7 → ZMod 2) : v + v = 0 := by
-  funext i
-  exact (by decide : ∀ x : ZMod 2, x + x = 0) (v i)
 
 theorem sec4I_isEvenVec_zero : IsEvenVec (0 : Fin 7 → ZMod 2) := by
   simp [IsEvenVec]
@@ -116,15 +113,6 @@ theorem sec4I_vecWeight_cases {v : Fin 7 → ZMod 2} (hv : IsEvenVec v) (h0 : v 
   · right; left; omega
   · right; right; omega
 
-private lemma sec4I_sum_single (i : Fin 7) :
-    (∑ j : Fin 7, Pi.single i (1 : ZMod 2) j) = 1 := by
-  rw [Finset.sum_eq_single i]
-  · rw [Pi.single_eq_same]
-  · intro j _ hji
-    rw [Pi.single_eq_of_ne hji]
-  · intro hi
-    exact absurd (Finset.mem_univ i) hi
-
 theorem sec4I_perm_eq_one_of_fix (σ : Equiv.Perm (Fin 7))
     (h : ∀ v : Fin 7 → ZMod 2, IsEvenVec v → permVec σ v = v) : σ = 1 := by
   apply Equiv.ext
@@ -212,7 +200,7 @@ theorem sec4IPsi_eq_iff (fr : Sec4IFrame Q) (v w : Fin 7 → ZMod 2) :
       have hT : sec4IT fr (v + w) = sec4IT fr 0 := by rw [sec4IT_zero, h]
       have hvw : v + w = 0 := (sec4IMono_injective fr hT).2
       calc v = v + 0 := (add_zero v).symm
-        _ = v + (w + w) := by rw [sec4I_add_self_eq_zero w]
+        _ = v + (w + w) := by rw [fun_add_self_eq_zero w]
         _ = (v + w) + w := by abel
         _ = 0 + w := by rw [hvw]
         _ = w := zero_add w
@@ -220,17 +208,17 @@ theorem sec4IPsi_eq_iff (fr : Sec4IFrame Q) (v w : Fin 7 → ZMod 2) :
       have hT : sec4IT fr (v + w) = sec4IT fr sec4IOnes := by rw [sec4IT_ones, h]
       have hvw : v + w = sec4IOnes := (sec4IMono_injective fr hT).2
       calc v = v + 0 := (add_zero v).symm
-        _ = v + (w + w) := by rw [sec4I_add_self_eq_zero w]
+        _ = v + (w + w) := by rw [fun_add_self_eq_zero w]
         _ = (v + w) + w := by abel
         _ = sec4IOnes + w := by rw [hvw]
         _ = w + sec4IOnes := add_comm _ _
   · rintro (rfl | h)
     · left
-      rw [sec4I_add_self_eq_zero, sec4IT_zero]
+      rw [fun_add_self_eq_zero, sec4IT_zero]
     · right
       have hvw : (w + sec4IOnes) + w = sec4IOnes := by
         calc (w + sec4IOnes) + w = sec4IOnes + (w + w) := by abel
-          _ = sec4IOnes + 0 := by rw [sec4I_add_self_eq_zero w]
+          _ = sec4IOnes + 0 := by rw [fun_add_self_eq_zero w]
           _ = sec4IOnes := add_zero _
       rw [h, hvw, sec4IT_ones]
 

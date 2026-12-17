@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitC3H
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7StdOm8Tools
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitC3B
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitC3F
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -26,7 +30,7 @@ theorem transfer_conj {P : Type*} [Group P]
     rw [Subgroup.map_sup, MonoidHom.map_zpowers]
   let eJ : ↥(J ⊔ zpowers κ) ≃* ↥(J.map MulAut.conj ⊔ zpowers (MulAut.conj κ)) :=
     ((J ⊔ zpowers κ).equivMapOfInjective _ hinj).trans (MulEquiv.subgroupCongr hmap)
-  refine ⟨Sporadic.HeldB.center_eq_bot_of_mulEquiv eJ hcenter,
+  refine ⟨GorensteinWalter.center_eq_bot_of_mulEquiv eJ hcenter,
     fun h => hnot (mem_map_of_mem _ h), ?_⟩
   obtain ⟨A, hA, hAe, hAc⟩ := hE8
   refine ⟨A.comap MulAut.conj, ?_, isElemTwo_comap_of_injective hinj hAe, ?_⟩
@@ -87,14 +91,14 @@ theorem l4_case (Q : Subgroup G) (x : G) (p k m : ℕ) (hp : p.Prime) (hp2 : p �
   have hφ2 := phi_sq hxN e₀ hx2
   have hφ1 := phi_ne_one hxN e₀ hQ.1 hxC
   obtain ⟨hLs, hLna⟩ := GSThmB.Catalog7Std.Om8.simple_of_lieModel_psl_two hLm
-  have hLZ : center ↥(Lay Q x) = ⊥ := FooteLit.center_eq_bot_of_isSimpleGroup hLna
+  have hLZ : center ↥(Lay Q x) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hLna
   have hJφ := Jp_le_fixSub hxN e₀
   have hJ := isComponent_Jp hxN e₀ hLna
   have huniq : ∀ R : Subgroup (projectiveSL 4 F), R ≤ fixSub (phi hxN e₀) →
       IsComponent (R.subgroupOf (fixSub (phi hxN e₀))) → R ≤ Jp e₀ x :=
     fun R hR hRc => le_Jp_of_isComponent hxN e₀ hR hRc
   have hJm : Blueprint.LieModel ↥(Jp e₀ x) .PSL 2 p m :=
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (equivJp e₀ hLZ) hLm
+    Blueprint.LieModel.of_mulEquiv (equivJp e₀ hLZ) hLm
   obtain ⟨hm, hrow⟩ := rowS_or_rowO hp hp2 hk hF hφ2 hφ1 hJφ hJ huniq hJm
   refine ⟨hm, ?_⟩
   have hZ' : Nat.card ↥(center ↥Q) = 1 ∨ (Nat.card ↥(center ↥Q) = 2 ∧ 4 ∣ Nat.card F - 1) := by

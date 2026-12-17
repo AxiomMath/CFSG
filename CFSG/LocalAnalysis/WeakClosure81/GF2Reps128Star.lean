@@ -10,21 +10,6 @@ open CFSG.Quasithin CFSG.Open CFSG.LocalAnalysis.UniquenessCase.PartTwo Subgroup
 
 variable {W : Type} [CommGroup W]
 
-theorem commSub_map_conj (g : MulAut W) (A : Subgroup W) (X : Subgroup (MulAut W)) :
-    commSub (A.map g.toMonoidHom) (X.map (MulAut.conj g).toMonoidHom) =
-      (commSub A X).map g.toMonoidHom := by
-  unfold commSub
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext c
-  constructor
-  · rintro ⟨_, ⟨x, hx, rfl⟩, _, ⟨a, ha, rfl⟩, rfl⟩
-    refine ⟨x a * a⁻¹, ⟨x, hx, a, ha, rfl⟩, ?_⟩
-    simp [MulAut.conj_apply]
-  · rintro ⟨_, ⟨x, hx, a, ha, rfl⟩, rfl⟩
-    refine ⟨_, ⟨x, hx, rfl⟩, _, ⟨a, ha, rfl⟩, ?_⟩
-    simp [MulAut.conj_apply]
-
 theorem commSub_map_mk {X : Subgroup (MulAut W)} {C : Subgroup W} (hX : X ≤ stabSub C)
     (A : Subgroup W) :
     commSub (A.map (QuotientGroup.mk' C)) (autQuot X C) =
@@ -144,7 +129,7 @@ theorem conjSet_facts {Y L H X : Subgroup (MulAut W)} (hL : IsComponentOf L Y)
   obtain ⟨h1, -, -, -, -, -⟩ := h_facts hL hH
   have hXc : IsComponentOf X Y := by
     obtain ⟨n, hn, rfl⟩ := hX
-    exact isComponentOf_map_conj_of_mem hL hn
+    exact HardMathSupport.Solomon.Coordinator.isComponentOf_map_conj_crit hL hn
   have hXH : X ≤ H := by
     rw [hH]
     exact le_iSup₂_of_le X hX le_rfl

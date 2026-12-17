@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K45PairSpOrd3
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -36,9 +38,6 @@ structure A5Data (B : LinearMap.BilinForm (ZMod 2) W) (a b : W ≃ₗ[ZMod 2] W)
 
 variable {p₀ q₀ : W}
 
-theorem zmod2_eq_one_of_ne_zero {t : ZMod 2} (h : t ≠ 0) : t = 1 := by
-  revert t; decide
-
 theorem A5Data.a_q₀ (h : PairHyp B a b) (d : A5Data B a b p₀ q₀) : a q₀ = q₀ :=
   (fixed_iff_mem_orth h.nondeg h.ha.isom q₀).mpr
     (LinearMap.BilinForm.mem_orthogonal_iff.mpr d.hq₀P)
@@ -55,7 +54,7 @@ theorem A5Data.bil_one (h : PairHyp B a b) (d : A5Data B a b p₀ q₀) :
   have hQ := commSp_cases h.nondeg h.hb d.hq₀ d.hq₀0 q₁ hq₁
   rw [apply_sq_of_mem h.ha d.hp₀] at hP
   rw [apply_sq_of_mem h.hb d.hq₀] at hQ
-  apply zmod2_eq_one_of_ne_zero
+  apply zmod_two_eq_one
   intro h0
   apply hne
   rcases hP with rfl | rfl | rfl | rfl <;> rcases hQ with rfl | rfl | rfl | rfl <;>
@@ -155,7 +154,7 @@ theorem A5Data.span_a (h : PairHyp B a b) (d : A5Data B a b p₀ q₀) :
   have hP := apply_sq_of_mem h.ha d.hp₀
   have m : ∀ i, fiveW a b p₀ q₀ i ∈ Submodule.span (ZMod 2) (Set.range (fiveW a b p₀ q₀)) :=
     fun i => Submodule.subset_span ⟨i, rfl⟩
-  have c2 : ∀ x : W, x + x = 0 := fun x => add_self_eq_zero' x
+  have c2 : ∀ x : W, x + x = 0 := fun x => f2_add_self x
   intro x hx
   have hc := commSp_cases h.nondeg h.ha d.hp₀ d.hp₀0 x hx
   have e1 : p₀ = fiveW a b p₀ q₀ 0 + fiveW a b p₀ q₀ 1 := by
@@ -181,7 +180,7 @@ theorem A5Data.span_b (h : PairHyp B a b) (d : A5Data B a b p₀ q₀) :
   have hQ := apply_sq_of_mem h.hb d.hq₀
   have m : ∀ i, fiveW a b p₀ q₀ i ∈ Submodule.span (ZMod 2) (Set.range (fiveW a b p₀ q₀)) :=
     fun i => Submodule.subset_span ⟨i, rfl⟩
-  have c2 : ∀ x : W, x + x = 0 := fun x => add_self_eq_zero' x
+  have c2 : ∀ x : W, x + x = 0 := fun x => f2_add_self x
   intro x hx
   have hc := commSp_cases h.nondeg h.hb d.hq₀ d.hq₀0 x hx
   have e1 : q₀ = fiveW a b p₀ q₀ 3 + fiveW a b p₀ q₀ 4 := by

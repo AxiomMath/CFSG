@@ -83,7 +83,7 @@ theorem normalClosure_eq_top_of_nclWordsOK {m : ℕ} {gens : Array Tab}
     Subgroup.normalClosure ({x} : Set (genGroup m gens f)) = ⊤ := by
   set K := Subgroup.normalClosure ({x} : Set (genGroup m gens f))
   simp only [nclWordsOK, Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, beq_iff_eq,
-    allBelow_eq_true] at h
+    KS.BfsReplay.allBelow_iff] at h
   obtain ⟨hcs, hW⟩ := h
   have hY : ∀ i < cs.length, ∃ y : genGroup m gens f,
       y ∈ K ∧ TabRep (nclConjs m gens ginv xt cs)[i]! (y : Equiv.Perm (Fin m)) := by

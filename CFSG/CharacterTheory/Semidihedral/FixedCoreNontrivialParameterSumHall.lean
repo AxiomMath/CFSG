@@ -133,8 +133,8 @@ theorem coprime_relIndex_inf_torusH_of_coprime
     have h1 := Subgroup.orderOf_dvd_natCard R hyR
     exact hR.of_dvd_nat h1
   have hyK : (y : G) ∈ torusK G t s₀ := by
-    have h1 := mem_of_index_two_of_odd h.relIndex_K_H
-      (x := (⟨_, hyH⟩ : torusH G t s₀)) (by rwa [Subgroup.orderOf_mk])
+    have h1 := ABGTheoremB.mem_of_index_eq_two_of_odd h.relIndex_K_H
+      (h := (⟨_, hyH⟩ : torusH G t s₀)) (by rwa [Subgroup.orderOf_mk])
     exact Subgroup.mem_subgroupOf.mp h1
   set ybar := torusPsi φ ⟨_, hyH⟩ with hybar
   have hy1 : ybar ≠ 1 := by

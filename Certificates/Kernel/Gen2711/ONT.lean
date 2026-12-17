@@ -14,6 +14,7 @@ public import Certificates.Kernel.Gen2711.ONTS
 meta import Certificates.Data.Inputs2711eON
 meta import Certificates.Kernel.Gen2711.ONTW
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Mathlib.Data.List.Basic
 
 set_option maxRecDepth 400000
 set_option Elab.async false
@@ -92,6 +93,7 @@ theorem slp_ws : (runWS slpW (initW letL 64)).getD 27 none = some onGenData.wA �
     (runWS slpW (initW letL 64)).getD 28 none = some onGenData.wB := by
   decide +kernel
 
+set_option shiftLeft.threshold 131072 in
 theorem gen271102T_K :
     seedsLT lay A B ⟨onGenData.nregs, onGenData.prog, onGenData.facts⟩ 0 1 = true := by
   have hops : onGenData.prog.all (CFSG.SectionRank.Native.Op.lt 27) = true := by decide +kernel
@@ -185,7 +187,7 @@ theorem gen271102T_K :
     rw [(hWS.2 28 _ slp_ws.2).2]
     exact evalWL_congrW lay onGenData.wB fun x hx => hR1T x (wB_let x hx)
   have hfa : onGenData.facts.all (factL lay TM 27) = true := by
-    refine all_of_chunks (k := 1) (m := 122) (by decide +kernel) fun i hi => ?_
+    refine CFSG.all_of_groups (k := 1) (m := 122) (by decide +kernel) fun i hi => ?_
     by_cases h2 : i = 2
     · subst h2
       have e : (onGenData.facts.drop (2 * 1)).take 1 = [.eq [(0, 1)] onGenData.wA] := rfl

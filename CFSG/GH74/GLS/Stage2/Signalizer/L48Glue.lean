@@ -39,9 +39,9 @@ theorem ker_toHBar {z : G} {H : Subgroup G} (hz2 : z * z = 1) (hc : CentMod H z)
     have h2 : pPrimeCoreOf 2 (Cen z) ≤ pPrimeCoreOf 2 H :=
       L129.le_pPrimeCoreOf_of_normalized (Y := H) (D := pPrimeCoreOf 2 (Cen z)) (Y₀ := Cen z)
         ((L128.pPrimeCoreOf_le (Cen z)).trans h) h
-        (fun d hd => L129.odd_orderOf_of_mem_pPrimeCoreOf hd)
+        (fun d hd => LU.Local.odd_orderOf_pPrimeCoreOf hd)
         (fun y hy d hd => (Subgroup.mem_normalizer_iff.mp
-          (le_normalizer_pPrimeCoreOf (Cen z) hy) d).mp hd)
+          (Generic.BProg.B2.SD.TwoA7Geo.le_normalizer_pPrimeCoreOf' (Cen z) hy) d).mp hd)
         (fun y hy => by
           obtain ⟨c', hc', o, ho, hco⟩ := L128.exists_centralizer_mul hz2 hy (hc y hy)
           exact ⟨c', (Subgroup.mem_inf.mp hc').2, o, ho, hco⟩)

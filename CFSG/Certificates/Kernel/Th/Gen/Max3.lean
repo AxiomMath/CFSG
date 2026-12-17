@@ -2,7 +2,9 @@ module
 
 public import CFSG.Certificates.Kernel.Th.S.SeedS
 public import CFSG.Certificates.Kernel.Th.Gen.Wrap
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Tactic.NormNum.Inv
 public import Mathlib.Tactic.NormNum.Pow
 public import Mathlib.Tactic.SetLike
@@ -5632,3 +5634,18 @@ structure Max3Data where
 end CFSG.KC.Th.Gen
 
 end
+
+namespace CFSG.StandardType
+
+public theorem tw3m_not_three_dvd_add_one {n : ℕ} (h3 : 3 ∣ 2 ^ n - 1) :
+    ¬ 3 ∣ 2 ^ n + 1 := by
+  intro h
+  have hsub : (2 ^ n + 1) - (2 ^ n - 1) = 2 := by
+    have := Nat.one_le_two_pow (n := n)
+    omega
+  have hd : 3 ∣ 2 := by
+    have := Nat.dvd_sub h h3
+    rwa [hsub] at this
+  norm_num at hd
+
+end CFSG.StandardType

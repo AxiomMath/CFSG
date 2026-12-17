@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.SubgroupLists.LinearThreeFamily
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -50,26 +51,12 @@ theorem card_S35 : Nat.card S35 = 2 ^ (2 * 2 + 1) := by
   rw [← phi35_range, ← Nat.card_congr (MonoidHom.ofInjective phi35_injective).toEquiv, card_wreath]
   norm_num
 
-instance fact_prime_five : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-
-theorem card_SL35 : Nat.card SL(3, ZMod 5) = 372000 := by
-  have h := CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (K := ZMod 5) (n := 3)
-    (by norm_num)
-  rw [show Finset.Icc 2 3 = {2, 3} by decide, Finset.prod_pair (by norm_num), Nat.card_zmod] at h
-  exact h.trans (by norm_num)
-
-theorem center_SL35 : Subgroup.center SL(3, ZMod 5) = ⊥ := by
-  have h := CFSG.RankThree.SubgroupLists.card_center_sl3 (K := ZMod 5)
-  rw [Nat.card_zmod] at h
-  have h1 : Nat.card (Subgroup.center SL(3, ZMod 5)) = 1 := h.trans (by norm_num)
-  exact Subgroup.card_eq_one.mp h1
-
 theorem isPGroup_S35 : IsPGroup 2 S35 :=
   IsPGroup.of_card (n := 5) (by rw [card_S35])
 
 theorem not_two_dvd_index_S35 : ¬ 2 ∣ S35.index := by
   have h := S35.card_mul_index
-  rw [card_S35, card_SL35] at h
+  rw [card_S35, card_sl3_five] at h
   have : S35.index = 11625 := by omega
   rw [this]
   decide
@@ -86,21 +73,5 @@ theorem wg35 : WreathGenerators 2 (sylowS35 : Subgroup SL(3, ZMod 5)) u35 v35 s3
 
 theorem wreathModelHom_e35 : wreathModelHom sylowS35 e35 = phi35 :=
   wg35.modelHom_eq (by norm_num)
-
-theorem mem_normalizer_of_forall_conj_mem {G : Type*} [Group G] [Finite G] {H : Subgroup G} {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have hf : Function.Injective (fun y : H => (⟨g * y * g⁻¹, h y y.2⟩ : H)) := by
-    intro y z hyz
-    have h1 : g * (y : G) * g⁻¹ = g * (z : G) * g⁻¹ := congrArg Subtype.val hyz
-    apply Subtype.ext
-    simpa using h1
-  obtain ⟨y, hy⟩ := (Finite.injective_iff_surjective.mp hf) ⟨g * x * g⁻¹, hx⟩
-  have h2 : g * (y : G) * g⁻¹ = g * x * g⁻¹ := congrArg Subtype.val hy
-  have h3 : (y : G) = x := by simpa using h2
-  rw [← h3]
-  exact y.2
 
 end CFSG.Quasithin.RonanE114.Seven.L35

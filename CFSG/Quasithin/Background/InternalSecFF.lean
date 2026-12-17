@@ -104,7 +104,7 @@ theorem rkIdx_fixV_autSec_le (hV : ∀ v : V, v ^ 2 = 1) (A : Subgroup (MulAut V
     rkIdx (fixV (autSec A ⊤ C)) ≤ rkIdx (fixV A) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hV2 : IsPGroup 2 V := fun v => ⟨1, by simpa using hV v⟩
-  have hS2 : IsPGroup 2 (Sec ⊤ C) := fun s => ⟨1, by simpa using sec_sq_eq_one hV ⊤ C s⟩
+  have hS2 : IsPGroup 2 (Sec ⊤ C) := fun s => ⟨1, by simpa using CGT.PushingUpLit.BHS.sec_sq_eq_one' hV ⊤ C s⟩
   obtain ⟨m, hm⟩ := hV2.index (fixV A)
   obtain ⟨m', hm'⟩ := hS2.index (fixV (autSec A ⊤ C))
   have h1 := Subgroup.index_mul_card (fixV A)

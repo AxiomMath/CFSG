@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieU5Blk
 public import CFSG.GroupTheory.CenterlessInnerCentralizer
 public import CFSG.LieType.ChevTwo.OutDataGen
 public import CFSG.Quasithin.Vol2.F134J2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -31,7 +33,7 @@ theorem outTwoNilpConcl_su52 : CFSG.LieType.ChevTwo.OutTwoNilpConcl SU52 := by
 
 theorem oddCoreFact_three_M5 : OddCoreFact 3 M5 := by
   have hZ : Subgroup.center M5 = ⊥ := center_M5_eq_bot
-  have hinj := mulAutConj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   constructor
   · exact outTwoNilpConcl_of_mulEquiv equivM5 outTwoNilpConcl_su52
   · intro x hx
@@ -50,7 +52,7 @@ theorem oddCoreFact_three_M5 : OddCoreFact 3 M5 := by
       intro τ
       have h2 := card_gLAPPrimeCoreOf_map_of_injective (p := 3) (f := τ.toMonoidHom)
         (by simpa using τ.injective) (Subgroup.centralizer ({t} : Set M5))
-      rw [CFSG.centralizer_singleton_map τ t] at h2
+      rw [map_centralizer_singleton_eq τ t] at h2
       exact h2.symm
     rcases normal_form t ht3 with h1 | ⟨τ, h | h⟩ | ⟨τ, d, hd, hcnt⟩
     · subst h1
@@ -61,7 +63,7 @@ theorem oddCoreFact_three_M5 : OddCoreFact 3 M5 := by
       exact odd_card_centralizer_yM5
     · have hCinv : Subgroup.centralizer ({yM5⁻¹} : Set M5) =
           Subgroup.centralizer ({yM5} : Set M5) :=
-        CFSG.Quasithin.F134.centralizer_inv_singleton yM5
+        centralizer_inv_singleton yM5
       rw [htrans τ, h, hCinv]
       exact odd_card_centralizer_yM5
     · rw [htrans τ]

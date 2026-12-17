@@ -25,11 +25,6 @@ abbrev gS₃ (V H L : Subgroup G) (g h : G) : Subgroup G := sThree (gW V H L) g 
 
 variable {n : ℕ} {V V₁ L T H : Subgroup G}
 
-theorem lOne_le_L : lOne L V₁ ≤ L := (oTwoUpper_le _).trans inf_le_left
-
-theorem lOne_le_normalizer : lOne L V₁ ≤ Subgroup.normalizer (V₁ : Set G) :=
-  (oTwoUpper_le _).trans inf_le_right
-
 @[expose] noncomputable def rho (D : NatData3 n L (pCoreOf 2 (L ⊔ T)) V V₁) :
     ↥(lOne L V₁) →* SL(3, GaloisField 2 n) :=
   D.θ.comp (Subgroup.inclusion lOne_le_L)

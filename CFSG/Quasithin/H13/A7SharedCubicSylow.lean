@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.AlternatingCover
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.CentralSylowTransferDerived
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -23,17 +24,6 @@ theorem exists_inverter_sylowThreeAlt {n : ℕ} (hn : 6 ≤ n) :
   rw [MonoidHom.comp_apply, ← map_inv, ← map_mul, ← map_mul, ← map_inv]
   congr 1
   exact Subtype.ext (sixInv_conj (Multiplicative.toAdd v))
-
-theorem card_sylow_eq_of_card {G : Type*} [Group G] [Finite G] {p : ℕ} [hp : Fact p.Prime]
-    (S : Sylow p G) {a m : ℕ} (hG : Nat.card G = p ^ a * m) (hm : ¬ p ∣ m) :
-    Nat.card S = p ^ a := by
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    exact hm (dvd_zero p)
-  rw [Sylow.card_eq_multiplicity, hG,
-    Nat.factorization_mul (pow_ne_zero _ hp.out.ne_zero) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow hp.out, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
 
 theorem A7_alternating_six_seven_odd_cover_cubic_Sylow {n : ℕ} (hn : n = 6 ∨ n = 7) {E : Type*}
     [Group E] [Finite E] [Group.IsPerfect E] (π : E →* alternatingGroup (Fin n))
@@ -67,8 +57,8 @@ theorem A7_alternating_six_seven_odd_cover_cubic_Sylow {n : ℕ} (hn : n = 6 ∨
     have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 (by omega)
     rw [nat_card_alternatingGroup, Nat.card_fin] at hE
     rcases hn with rfl | rfl
-    · exact card_sylow_eq_of_card P (a := 3) (m := 40) (by rw [hE]; rfl) (by norm_num)
-    · exact card_sylow_eq_of_card P (a := 3) (m := 280) (by rw [hE]; rfl) (by norm_num)
+    · exact card_sylow_eq P (a := 3) (m := 40) (by rw [hE]; rfl) (by norm_num)
+    · exact card_sylow_eq P (a := 3) (m := 280) (by rw [hE]; rfl) (by norm_num)
   have hCP : C ≤ (P : Subgroup E) := hC3grp.le_sylow_of_normal P
   obtain ⟨Q0, hQ0⟩ := exists_sylow_eq_sylowThreeAlt hn6 hn8
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq (alternatingGroup (Fin n)) Q0 (P.mapSurjective hπ)

@@ -9,6 +9,7 @@ import CFSG.GroupTheory.HuppertProduct.ProductIndex
 import CFSG.GroupTheory.HuppertProduct.SmallQuotient
 import CFSG.GroupTheory.HuppertProduct.PGroupMho
 import CFSG.GroupTheory.HuppertProduct.RankBound
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -21,22 +22,6 @@ namespace KHupOdd
 open CFSG.GroupTheory.HuppertProduct
 
 variable {G : Type*} [Group G]
-
-theorem pow_mul_eq_of_commute {x y : G} (hy : Commute ⁅y, x⁆ y) (n : ℕ) :
-    y ^ n * x = ⁅y, x⁆ ^ n * x * y ^ n := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    have hyx : y * x = ⁅y, x⁆ * x * y := by rw [commutatorElement_def]; group
-    have hcy : ⁅y, x⁆ ^ n * y = y * ⁅y, x⁆ ^ n := (hy.pow_left n).eq
-    calc y ^ (n + 1) * x = y * (y ^ n * x) := by rw [pow_succ', mul_assoc]
-      _ = y * (⁅y, x⁆ ^ n * x * y ^ n) := by rw [ih]
-      _ = (y * ⁅y, x⁆ ^ n) * x * y ^ n := by simp only [mul_assoc]
-      _ = (⁅y, x⁆ ^ n * y) * x * y ^ n := by rw [hcy]
-      _ = ⁅y, x⁆ ^ n * (y * x) * y ^ n := by simp only [mul_assoc]
-      _ = ⁅y, x⁆ ^ n * (⁅y, x⁆ * x * y) * y ^ n := by rw [hyx]
-      _ = ⁅y, x⁆ ^ (n + 1) * x * y ^ (n + 1) := by
-        rw [pow_succ ⁅y, x⁆ n, pow_succ' y n]; simp only [mul_assoc]
 
 theorem mul_pow_of_commute {x y : G} (hx : Commute ⁅y, x⁆ x) (hy : Commute ⁅y, x⁆ y) (n : ℕ) :
     (x * y) ^ n = ⁅y, x⁆ ^ n.choose 2 * x ^ n * y ^ n := by

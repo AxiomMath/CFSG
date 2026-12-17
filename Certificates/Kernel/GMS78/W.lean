@@ -68,7 +68,7 @@ theorem hom {R : List (List (Nat × Bool))} {n : Nat} (hb : relsBounded R 9 = tr
       ∀ v ∈ R, (v.map fun x => Y (letM RG 9 x)).prod = 1 :=
   rels_sound (hnb := rfl) CFSG.KD.OrdRu.consts roots invs hb (relsAll_all hall hn)
 
-theorem inv_reg : ∀ g < 9, Y (RG (g + 1)) * Y (RG (9 + 1 + g)) = 1 := (hom RS_bd RS_all RS_len).1
+theorem inv_reg : ∀ g < 9, Y (RG (g + 1)) * Y (RG (9 + 1 + g)) = 1 := (hom RS_bd CertificateChecks.KernelGMS78.W.RS_c0 RS_len).1
 
 theorem mat_wordProd {x : ℕ → J Dt} {L0 : Nat} (hL : L0 ≤ 9)
     (hx : ∀ g < L0, mat Dt (x g) = Y (RG (g + 1))) :
@@ -226,8 +226,8 @@ theorem pi7Rels_hold : ∀ r ∈ pi7Rels, wordProd (img pi7RuSpec (seedG Dt))
   rcases List.mem_append.1 hc with hc | hc
   · rcases List.mem_append.1 hc with hc | hc
     · exact codes_rel RC_bd RC_all RC_len RC_bind c hc
-    · exact codes_rel RA_bd RA_all RA_len RA_bind c hc
-  · exact codes_rel RE_bd RE_all RE_len RE_bind c hc
+    · exact codes_rel RA_bd CertificateChecks.KernelGMS78.W.RA_c0 RA_len RA_bind c hc
+  · exact codes_rel RE_bd CertificateChecks.KernelGMS78.W.RE_c0 RE_len RE_bind c hc
 
 theorem imgG_eq {z : Int} (h : sgnLetK z ≠ badLet) :
     imgG pi7RuSpec (seedG Dt) z = if (sgnLetK z).2 then phi (sgnLetK z).1 else (phi (sgnLetK z).1)⁻¹ := by
@@ -259,7 +259,7 @@ theorem surj {i : ℕ} (hi : i < 2) :
     rw [Array.getElem!_eq_getD, Array.getD_eq_getD_getElem?, ← Array.getElem?_toList,
       ← List.getD_eq_getElem?_getD]
     rfl
-  have h1 := wordProd_phi_eq_one RS_bd RS_all RS_len hmem
+  have h1 := wordProd_phi_eq_one RS_bd CertificateChecks.KernelGMS78.W.RS_c0 RS_len hmem
   rw [wordProd_append] at h1
   rw [e, wordG_imgG w hbad]
   have h2 : wordProd phi [(i, false)] = (phi i)⁻¹ := by simp [wordProd]

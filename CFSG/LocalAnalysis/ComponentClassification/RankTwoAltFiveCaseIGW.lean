@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveCaseISylow
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltSmallCover
 public import CFSG.Sporadic.Recognition.JankoWongPSLNine
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,42 +16,6 @@ open Subgroup Equiv Equiv.Perm CFSG.Open CFSG.ABGLocalTools CFSG.GorensteinWalte
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem orderOf_ne_fifteen (σ : Perm (Fin 7)) : orderOf σ ≠ 15 := by
-  intro h
-  have hsum : σ.cycleType.sum ≤ 7 := by
-    rw [sum_cycleType]
-    exact (Finset.card_le_univ _).trans (by simp)
-  have hmem : ∀ n ∈ σ.cycleType, n = 3 ∨ n = 5 := by
-    intro n hn
-    have h2 := two_le_of_mem_cycleType hn
-    have hd : n ∣ 15 := h ▸ dvd_of_mem_cycleType hn
-    have hle : n ≤ 7 := (Multiset.le_sum_of_mem hn).trans hsum
-    interval_cases n <;> simp_all
-  have hlcm : σ.cycleType.lcm = 15 := by rw [lcm_cycleType, h]
-  by_cases h3 : 3 ∈ σ.cycleType
-  · by_cases h5 : 5 ∈ σ.cycleType
-    · obtain ⟨s, hs⟩ := Multiset.exists_cons_of_mem h3
-      rw [hs] at h5 hsum
-      have h5' : 5 ∈ s := by
-        rcases Multiset.mem_cons.mp h5 with h' | h'
-        · exact absurd h' (by norm_num)
-        · exact h'
-      have := Multiset.le_sum_of_mem h5'
-      rw [Multiset.sum_cons] at hsum
-      omega
-    · have hd : σ.cycleType.lcm ∣ 3 := Multiset.lcm_dvd.mpr fun n hn => by
-        rcases hmem n hn with rfl | rfl
-        · exact dvd_rfl
-        · exact absurd hn h5
-      rw [hlcm] at hd
-      norm_num at hd
-  · have hd : σ.cycleType.lcm ∣ 5 := Multiset.lcm_dvd.mpr fun n hn => by
-      rcases hmem n hn with rfl | rfl
-      · exact absurd hn h3
-      · exact dvd_rfl
-    rw [hlcm] at hd
-    norm_num at hd
 
 @[expose] def a7inv : alternatingGroup (Fin 7) :=
   ⟨swap 0 1 * swap 2 3, mem_alternatingGroup.mpr (by decide)⟩
@@ -198,7 +163,7 @@ theorem not_isPGroup_Hbar : ¬ IsPGroup 2 c.Hbar := by
   obtain ⟨k, hk⟩ := h2 (c.barOf c.B_le_H (c.ψB y0))
   have h3 : c.barOf c.B_le_H (c.ψB y0) ^ 3 = 1 := by
     rw [← map_pow, ← map_pow, ← orderOf_y0, pow_orderOf_eq_one, map_one, map_one]
-  have h1 := eq_one_of_pow_three h3 hk
+  have h1 := AS81.Sec2.eq_one_of_pow_three_of_pow_two_pow h3 hk
   have : y0 = 1 := c.ψB.injective (hinj (by rw [h1, map_one, map_one]))
   exact absurd this (by decide)
 

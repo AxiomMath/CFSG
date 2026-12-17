@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutGamma.LinesAll
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutGamma.OutHS
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutGamma.Perp3A
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.AutGamma.Stab
+import CFSG.Shared.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.Classes
 
 public section
 
@@ -40,7 +41,7 @@ theorem segevSection5_of_inputs [Finite G] [IsSimpleGroup G] (hF : IsF5Type a z)
       exact one_mem _
     · rw [h]
       exact ⟨a, rfl⟩
-  refine ⟨hinj, le_antisymm ?_ (commutator_le_of_index_le_two _ hidx)⟩
+  refine ⟨hinj, le_antisymm ?_ (OddStandard.SmallF3.HarrisU33.commutator_le_of_index_le_two _ hidx)⟩
   let T : Subgroup G := ⊤
   let T' : Subgroup (Gamma a ≃g Gamma a) := ⊤
   have hperf : ⁅T, T⁆ = T := by
@@ -66,6 +67,6 @@ theorem segevSection5_of_twoHSInterface
     SegevSection5 := by
   intro G _ _ _ a z hF hL
   exact segevSection5_of_inputs hF hL
-    (segevInputs_of_f5Local hF hL (not_isConj_of_isF5Type hI hF))
+    (segevInputs_of_f5Local hF hL (Section3.not_isConj_of_isF5Type' hI hF))
 
 end CFSG.EvenSporadicStandard.HNRecog.AutGamma

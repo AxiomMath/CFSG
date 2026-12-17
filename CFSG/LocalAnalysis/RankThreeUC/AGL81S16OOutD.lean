@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16OOutA
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16ONorm
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -41,7 +42,7 @@ theorem ell_formula (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) (t : F) :
     simp
   show (A : Matrix (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2) (Fin (3 - 1) ⊕ Fin (3 - 1) ⊕ Fin 2) F) *ᵥ x = _
   rw [hAx, eichler_apply hu hw, polar_e_right, polar_smul_right_eq, polar_f_right,
-    map_smul_eq_sq, quadMinus_single_inr idx1, mul_zero, zero_mul, add_zero, smul_smul,
+    ClassicalGroups.Orthogonal.map_smul_eq_sq, quadMinus_single_inr idx1, mul_zero, zero_mul, add_zero, smul_smul,
     sub_eq_add_neg, ← neg_smul, CharTwo.neg_eq]
   module
 

@@ -10,7 +10,7 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
 
 open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Seitz
   CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroups.UnitaryFlag
-  CFSG.RankThree.PartOne.KFU CFSG.RankThree.PartOne.KD4T
+  CFSG.RankThree.PartOne.KFU
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (primeFormUnitary)
 
 open CFSG.RankThree.PartOne.KCUnitaryModel (idGram)

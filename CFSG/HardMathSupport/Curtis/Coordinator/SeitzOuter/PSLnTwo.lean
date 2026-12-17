@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Curtis.Coordinator.SeitzOuter.PSLnFinal
 public import CFSG.LieType.SeitzGeneration.OuterLinearTwo
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -36,35 +37,10 @@ theorem not_exists_plane_psl2 {F : Type} [Field F] [Finite F] {ℓ f : ℕ} [Fac
   have h5 := (Fact.out : p.Prime).two_le
   nlinarith
 
-theorem seven_le_card_of_valid_A_one {q : TauCeti.PrimePower}
-    (hv : (TauCeti.LieTypeIndex.A 1 q).Valid) : 7 ≤ q.card := by
-  rw [TauCeti.LieTypeIndex.valid_iff, TauCeti.LieTypeIndex.inStandardRange_iff,
-    TauCeti.LieTypeIndex.isDuplicateRepresentative_iff] at hv
-  obtain ⟨⟨-, h4⟩, hdup⟩ := hv
-  have h4' := h4 rfl
-  have hne : q.card ≠ 4 ∧ q.card ≠ 5 := by
-    constructor <;> intro h <;> exact hdup (Or.inl ⟨rfl, by omega⟩)
-  have hne6 : q.card ≠ 6 := by
-    intro h6
-    rw [TauCeti.PrimePower.card_def] at h6
-    have hl : q.p ≤ 6 := h6 ▸ Nat.le_self_pow q.exponent_pos.ne' _
-    have he : q.exponent ≤ 2 := by
-      by_contra hlt
-      have : 2 ^ 3 ≤ q.p ^ q.exponent :=
-        (Nat.pow_le_pow_left q.prime_p.two_le 3).trans (Nat.pow_le_pow_right q.prime_p.pos (by omega))
-      omega
-    have hpr := q.prime_p
-    have hep := q.exponent_pos
-    generalize q.p = a at *
-    generalize q.exponent = b at *
-    interval_cases a <;> interval_cases b <;>
-      first | (norm_num at h6; done) | exact absurd hpr (by norm_num)
-  omega
-
 theorem kFactSeitzOuterCubeRankTwoAtPrime_A_one
     {q : TauCeti.PrimePower} (hv : (TauCeti.LieTypeIndex.A 1 q).Valid) {p : ℕ} [Fact p.Prime]
     (hexc : ¬ (p = 3 ∧ q.card = 8)) : KFactSeitzOuterCubeRankTwoAtPrime ⟨.A 1 q, hv⟩ p := by
-  refine kFactSeitzOuterCubeRankTwoAtPrime_of_fieldAutData_oddA fun hp2 hpd _ _ => ?_
+  refine AGLEmbedding.kFactSeitzOuterCubeRankTwoAtPrime_of_fieldAutData fun hp2 hpd _ _ => ?_
   have hp : p.Prime := Fact.out
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   have hpq : p ≠ q.p := by simpa using hpd

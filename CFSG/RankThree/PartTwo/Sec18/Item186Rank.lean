@@ -6,6 +6,8 @@ import CFSG.RankThree.PartTwo.Sec3.ThompsonFamilyG
 import CFSG.RankThree.PartTwo.KFacts.KS14MultCore
 import CFSG.RankThree.Theta.ThreeCoreComponentNormalization
 import CFSG.GroupTheory.PCore.OpenTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -35,7 +37,7 @@ theorem four_le_localRank_of_pair {M K J F F' : Subgroup G}
   set Q := CFSG.Open.pCoreOf 2 M with hQdef
   set N := CFSG.pCore 2 M with hN
   set π := QuotientGroup.mk' N with hπ
-  have hmemN : ∀ m : M, m ∈ N ↔ (m : G) ∈ Q := fun m => (CFSG.mem_openPCoreOf_iff m).symm
+  have hmemN : ∀ m : M, m ∈ N ↔ (m : G) ∈ Q := fun m => (Sec17.PropU.pu_mem_pCoreOf_iff m).symm
   have hπ1 : ∀ m : M, π m = 1 ↔ (m : G) ∈ Q := fun m => by
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, hmemN]
   have hN2 : IsPGroup 2 N := CFSG.pCore_isPGroup
@@ -91,7 +93,7 @@ theorem four_le_localRank_of_pair {M K J F F' : Subgroup G}
     rw [hF's, hcardmap _ hF'3, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hF'M).toEquiv]
   set V := Fs ⊔ F's with hV
   have hVcard : Nat.card V = Nat.card F * Nat.card F' := by
-    have h1 := Sec3.card_sup_mul_card_inf_of_commute hcomm
+    have h1 := card_sup_mul_card_inf_of_forall_commute hcomm
     rw [hinf, Subgroup.card_bot, mul_one, hFscard, hF'scard] at h1
     exact h1
   have hFF : ∀ a ∈ Fs, ∀ b ∈ Fs, a * b = b * a := by
@@ -117,7 +119,7 @@ theorem four_le_localRank_of_pair {M K J F F' : Subgroup G}
       · exact hF'F' a ha b hb
     intro a ha b hb
     rw [hVcl] at ha hb
-    exact KFacts.KS14.commute_of_mem_closure hT ha hb
+    exact closure_comm hT ha hb
   have hVe : ∀ v ∈ V, v ^ 3 = 1 := by
     intro v hv
     have hv' := hv

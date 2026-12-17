@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.SameFieldUnitaryCentralizers
 public import CFSG.CharacterTheory.Wreathed.SameFieldLinearRecognition
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -12,42 +13,6 @@ namespace CFSG.Wreathed.SameFieldUnitary
 
 open CFSG.Wreathed.CyclicCentralSL2Extension CFSG.Wreathed.CentralSL2
   CFSG.ComponentClassification.CatalogueSchreierLinearTwo
-
-theorem exists_quadratic_extension {F : Type} [Field F] [Fintype F] {b : Fˣ}
-    (hb : ¬ IsSquare b) :
-    ∃ (E : Type) (_ : Field E) (_ : Algebra F E) (_ : Module.Basis (Fin 2) F E) (y : Eˣ),
-      (y : E) * (y : E) ^ Nat.card F = -1 := by
-  set P : F[X] := X ^ 2 - C (b : F) with hP
-  have hdeg : P.natDegree = 2 := by rw [hP]; exact natDegree_X_pow_sub_C (b : F)
-  have hP0 : P ≠ 0 := by
-    intro h
-    rw [h, natDegree_zero] at hdeg
-    exact absurd hdeg (by norm_num)
-  have hroots : ∀ r : F, P.eval r ≠ 0 := by
-    intro r hr
-    apply hb
-    have : r ^ 2 = (b : F) := by
-      simp only [hP, eval_sub, eval_pow, eval_X, eval_C] at hr
-      exact sub_eq_zero.mp hr
-    have hr0 : r ≠ 0 := by
-      rintro rfl
-      exact b.ne_zero (by rw [← this]; ring)
-    exact ⟨Units.mk0 r hr0, Units.ext (by simp [← this, sq])⟩
-  have hirr : Irreducible P := by
-    rw [Polynomial.irreducible_iff_roots_eq_zero_of_degree_le_three]
-    · rw [Multiset.eq_zero_iff_forall_notMem]
-      intro r hr
-      exact hroots r ((mem_roots hP0).mp hr)
-    · rw [hdeg]
-    · rw [hdeg]; norm_num
-  have : Fact (Irreducible P) := ⟨hirr⟩
-  let pb := AdjoinRoot.powerBasis hP0
-  have hdim : pb.dim = 2 := by rw [AdjoinRoot.powerBasis_dim, hdeg]
-  let basis : Module.Basis (Fin 2) F (AdjoinRoot P) := pb.basis.reindex (finCongr hdim)
-  obtain ⟨y, hy⟩ := CFSG.Wreathed.CentralSL2.exists_norm_eq F (AdjoinRoot P) basis (-1)
-  refine ⟨AdjoinRoot P, inferInstance, inferInstance, basis, y, ?_⟩
-  rw [hy]
-  simp
 
 section NonsplitModel
 
@@ -97,7 +62,7 @@ theorem exists_nonsplit_conj_of_involution {p f : ℕ} (hp : p.Prime) (hpodd : O
       rw [this]
       exact Subgroup.inv_mem _ (Subgroup.pow_mem _ hα 2)
     rw [hAU, Subgroup.mem_bot, ← unipotentElement_zero F b m hm heven] at hU2
-    exact h2 (unipotentElement_injective hU2)
+    exact h2 (CentralSL2.unipotentElement_injective hU2)
   ·
     exfalso
     have hT : t ∈ splitTorus F b m hm heven := by rw [splitTorus_eq_comap]; exact ht
@@ -205,15 +170,6 @@ theorem mem_zpowers_of_odd (h2 : (2 : F) ≠ 0) (z : Eˣ)
 
 end NonsplitModel
 
-theorem eq_one_of_sq_eq_one_of_odd {X : Type*} [Group X] [Finite X] (hX : Odd (Nat.card X))
-    {g : X} (hg : g ^ 2 = 1) : g = 1 := by
-  have h1 : orderOf g ∣ 2 := orderOf_dvd_of_pow_eq_one hg
-  have h2 : Odd (orderOf g) := hX.of_dvd_nat (orderOf_dvd_natCard g)
-  rcases (Nat.dvd_prime Nat.prime_two).mp h1 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at h2
-    exact absurd h2 (by decide)
-
 open CFSG.Wreathed.ActualProjectiveLayer CFSG.Wreathed.OriginalStationarityCoverageCriterion
   CFSG.Wreathed.SmallerRecognitionOriginalField
 
@@ -246,7 +202,7 @@ theorem four_group_centralizer_data
   let _ : Fintype F := Fintype.ofFinite F
   have h2F : (2 : F) ≠ 0 := two_ne_zero_of_not_isSquare hb
   have hF3 : Nat.card F % 4 = 3 := by rw [hFcard]; exact hq3
-  obtain ⟨E, hE, hEalg, basis, yE, hyE⟩ := exists_quadratic_extension hb
+  obtain ⟨E, hE, hEalg, basis, yE, hyE⟩ := CentralSL2.exists_cuspidal_data hb
   obtain ⟨zE, hzE⟩ := exists_norm_eq F E basis b
   have hRodd : Odd (Nat.card (centralizerOddCore n S e)) := centralizerOddCore_card_odd n S e
   have hRcomm : ∀ a b : centralizerOddCore n S e, a * b = b * a := by
@@ -267,7 +223,7 @@ theorem four_group_centralizer_data
     intro ζ hζ
     have h1 : ζ ^ 2 = 1 := hΦinj (by rw [map_pow, hζ, map_one])
     have h2 : ζ.1 ^ 2 = 1 := by simpa using congrArg Prod.fst h1
-    exact ⟨eq_one_of_sq_eq_one_of_odd hRodd h2, by simpa using congrArg Prod.snd h1⟩
+    exact ⟨square_one_eq_one_of_odd_card hRodd h2, by simpa using congrArg Prod.snd h1⟩
   obtain ⟨ζ, hζ⟩ := hNΦ z hzN
   obtain ⟨hζ1, hi2⟩ := hinvol ζ (by rw [hζ]; exact hsq hzord)
   obtain ⟨ξ, hξ⟩ := hNΦ x hxN
@@ -474,7 +430,7 @@ theorem four_group_centralizer_data
   have hyord : orderOf y = 2 := TorusSplitting.actual_orderOf_swap S e
   obtain ⟨ry, yW, hyΨ⟩ := hΨN y hyN
   have hyinv : (ry, yW) ^ 2 = 1 := hΨinj (by rw [map_pow, hyΨ, hsq hyord, map_one])
-  have hry : ry = 1 := eq_one_of_sq_eq_one_of_odd hRodd (by simpa using congrArg Prod.fst hyinv)
+  have hry : ry = 1 := square_one_eq_one_of_odd_card hRodd (by simpa using congrArg Prod.fst hyinv)
   have hyW2 : yW * yW = 1 := by
     have := congrArg Prod.snd hyinv
     simpa [pow_two] using this

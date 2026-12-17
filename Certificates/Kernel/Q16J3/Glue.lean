@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.Q16Q16KSound
 public import CFSG.Certificates.Kernel.Q16Q16KRes
 public import CFSG.Certificates.Kernel.Census.E16Sound
 import all Certificates.Kernel.Q16J3.Checks
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -117,7 +118,7 @@ theorem q16J3_noQ16Q16 :
       exact List.mem_map.2 ⟨k, List.mem_range.2 hk', rfl⟩
     refine ⟨_, ⟨j3CentTbl (k + 1), List.mem_toArray.2 hm, rfl⟩, fun i => ?_⟩
     beta_reduce
-    rw [SP.map_get _ _ (by rw [q16J3_size'.1]; exact hk' : k < q16J3G.size)]
+    rw [CFSG.arr_map_get! _ _ (by rw [q16J3_size'.1]; exact hk' : k < q16J3G.size)]
     exact q16J3_gen hk' i
 
 end CertificateChecks.KernelQ16J3

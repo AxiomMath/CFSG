@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W19ElevenIdx
 public import CFSG.LocalAnalysis.WeakClosure81.W19GL3
 public import CFSG.LocalAnalysis.WeakClosure81.W19ElevenK
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -127,7 +128,7 @@ theorem exists_plane_Z193 (c : MinCex193 D V₀ V p X) (h162 : W3Thm162Gt2 G)
     · exact Subgroup.one_mem _
     · exact ⟨⟨_, hvZ⟩, hvI, rfl⟩
   · intro n hn
-    refine mem_normalizer_of_conj_mem_fin fun x hx => ?_
+    refine mem_normalizer_of_forall_conj_mem fun x hx => ?_
     obtain ⟨x₀, hx₀, rfl⟩ := Subgroup.mem_map.1 hx
     exact ⟨(⟨n, hn⟩ : ↥N) • x₀, hIinv ⟨n, hn⟩ x₀ hx₀, rfl⟩
   · refine ⟨g, g.2, fun h => hg1 (Subtype.ext (hfixM g h)), ?_⟩

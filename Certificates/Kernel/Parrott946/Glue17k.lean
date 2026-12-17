@@ -39,7 +39,7 @@ theorem orbRec_spec {f : ℕ} {Z rc : ℕ} {z : P45} (hz : PRep 45 6 Z z)
     (rc &&& 63) ∈ posF f ∧ wv17 (rc >>> 6) ∈ HN ∧
       wv17 (rc >>> 6) * z * (wv17 (rc >>> 6))⁻¹ = xI (rc &&& 63) := by
   unfold orbRec at h
-  rw [strictB_eq', strictB_eq'] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨hb, hf⟩, he⟩, hn⟩ := h
   have hj : rc &&& 63 < 43 := by
@@ -124,14 +124,14 @@ theorem orbit_t : conjClass HN t = invF 13 := by
       rw [← e, fixC_conj, fixC_t]
   · rintro ⟨j, hj, rfl⟩
     have ho := c17_orb.2.2.2.2.1
-    rw [strictB_eq', Bool.and_eq_true] at ho
+    rw [CFSG.KS.PF.strictB_eqP, Bool.and_eq_true] at ho
     obtain ⟨c, hc, e⟩ := rec_cover prep_t ho.1 t5R_k c17_orb.2.2.1 c17_orb.2.2.2.2.2.2.1
       card_posF13 j hj
     exact ⟨c, hc, e.symm⟩
 
 theorem rr_norm {i : ℕ} (hi : i = 0 ∨ i = 5 ∨ i = 6) : rr i ∈ NS := by
   have h := c17_ns
-  rw [strictB_eq'] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   simp only [Bool.and_eq_true] at h
   rcases hi with rfl | rfl | rfl
   · rw [rr_zero]

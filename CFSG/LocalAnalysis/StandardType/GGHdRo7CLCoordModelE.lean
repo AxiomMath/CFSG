@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGHdRo7CLCoordModelD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -19,11 +20,6 @@ noncomputable def hdRo7CLCoordAux_subgroupOfEquiv (Bs X : Subgroup G) :
   left_inv _x := Subtype.ext (Subtype.ext rfl)
   right_inv _x := Subtype.ext rfl
   map_mul' _x _y := Subtype.ext rfl
-
-omit [Finite G] in
-lemma hdRo7CLCoordAux_card_subgroupOf (Bs X : Subgroup G) :
-    Nat.card ↥((Bs ⊓ X).subgroupOf X) = Nat.card ↥(Bs ⊓ X) :=
-  Nat.card_congr (hdRo7CLCoordAux_subgroupOfEquiv Bs X).toEquiv
 
 @[expose] def hdRo7CLCoordAux_SignedData (p : ℕ) (Bs X : Subgroup G) : Prop :=
   ∃ (k : ℕ) (τ : (Fin k → Multiplicative (ZMod p)) →* ↥(Bs ⊓ X)),
@@ -48,7 +44,7 @@ lemma hdRo7CLCoordAux_signedData_of_signedEltSC {p : ℕ} {B Bs X : Subgroup G}
     (h : GGTorusSignedEltSC p ↥X) : hdRo7CLCoordAux_SignedData p Bs X := by
   have hEab' : IsElemAbelian p ((Bs ⊓ X).subgroupOf X) := hEab.subgroupOf X
   have h3' : p ^ 3 ≤ Nat.card ↥((Bs ⊓ X).subgroupOf X) := by
-    rw [hdRo7CLCoordAux_card_subgroupOf]; exact h3
+    rw [card_subgroupOf_inf]; exact h3
   have hsc : ∀ g : ↥X, (∀ e ∈ (Bs ⊓ X).subgroupOf X, g * e = e * g) → g ^ p = 1 →
       g ∈ (Bs ⊓ X).subgroupOf X := by
     intro g hgc hgp

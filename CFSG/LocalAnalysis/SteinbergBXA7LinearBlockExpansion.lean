@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergBVA7TransvectionCenters
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,7 +18,7 @@ variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
 theorem tv_sq {u : V} {f : Dual (ZMod 2) V} (hf : f u = 0) :
     (LinearMap.id + f.smulRight u) * (LinearMap.id + f.smulRight u) =
       (1 : Module.End (ZMod 2) V) := by
-  rw [id_add_smulRight_mul hf, BinaryTransvection.add_self_eq_zero, LinearMap.zero_smulRight,
+  rw [id_add_smulRight_mul hf, f2_add_self, LinearMap.zero_smulRight,
     add_zero]
   rfl
 
@@ -37,22 +40,10 @@ theorem tv_apply (u : V) (f : Dual (ZMod 2) V) (hf : f u = 0) (x : V) :
 theorem exists_functional {p : Submodule (ZMod 2) V} {x : V} (hx : x ∉ p) :
     ∃ f : Dual (ZMod 2) V, f x = 1 ∧ ∀ y ∈ p, f y = 0 := by
   obtain ⟨f, hfx, hf⟩ := p.exists_dual_map_eq_bot_of_notMem hx inferInstance
-  refine ⟨f, zmodTwo_eq_one_of_ne_zero hfx, fun y hy => ?_⟩
+  refine ⟨f, zmod_two_eq_one hfx, fun y hy => ?_⟩
   have h1 : f y ∈ p.map f := ⟨y, hy, rfl⟩
   rw [hf] at h1
   exact (Submodule.mem_bot _).mp h1
-
-theorem gl_inv_apply_apply (m : LinearMap.GeneralLinearGroup (ZMod 2) V) (x : V) :
-    ((m⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) : Module.End (ZMod 2) V)
-      ((m : Module.End (ZMod 2) V) x) = x := by
-  rw [← mul_apply_eq_comp, ← Units.val_mul, inv_mul_cancel, Units.val_one,
-    one_apply_eq_self]
-
-theorem gl_apply_inv_apply (m : LinearMap.GeneralLinearGroup (ZMod 2) V) (x : V) :
-    (m : Module.End (ZMod 2) V)
-      (((m⁻¹ : LinearMap.GeneralLinearGroup (ZMod 2) V) : Module.End (ZMod 2) V) x) = x := by
-  rw [← mul_apply_eq_comp, ← Units.val_mul, mul_inv_cancel, Units.val_one,
-    one_apply_eq_self]
 
 variable {N : Subgroup (LinearMap.GeneralLinearGroup (ZMod 2) V)}
 
@@ -100,7 +91,7 @@ theorem exists_transvection_not_preserving
     have h1 := hpres _ hx
     have h2 : (t : Module.End (ZMod 2) V) ((t : Module.End (ZMod 2) V) x) = x := by
       rw [← mul_apply_eq_comp, htuf, id_add_smulRight_mul hfu,
-        BinaryTransvection.add_self_eq_zero, LinearMap.zero_smulRight, add_zero, LinearMap.id_apply]
+        f2_add_self, LinearMap.zero_smulRight, add_zero, LinearMap.id_apply]
     rwa [h2] at h1
   rcases hirr S fun n hn u hu => (hle hn u).mp hu with h | h
   · exact hS0 h
@@ -159,7 +150,7 @@ theorem step_center [FiniteDimensional (ZMod 2) V]
     rw [htwg, LinearMap.add_apply, LinearMap.id_apply, LinearMap.smulRight_apply]
   have hgs : g s = 1 := by
     by_contra h
-    rw [zmodTwo_eq_zero_of_ne_one h, zero_smul, add_zero] at hts'
+    rw [eq_zero_of_ne_one h, zero_smul, add_zero] at hts'
     exact hts (by rw [hts']; exact hs)
   have hwS : w ∉ S := by
     intro hw
@@ -196,7 +187,7 @@ theorem step_center [FiniteDimensional (ZMod 2) V]
     obtain ⟨-, m, hm, hmf⟩ := hfwF
     refine ⟨hfC c hcC, n * m, mul_mem hn hm, ?_⟩
     rw [Units.val_mul, hnf, hmf, id_add_smulRight_mul_same hfw,
-      show v + w = c by rw [← hwvc, ← add_assoc, BinaryTransvection.add_self_eq_zero, zero_add]]
+      show v + w = c by rw [← hwvc, ← add_assoc, f2_add_self, zero_add]]
   refine ⟨c, hcC, hc0, ?_⟩
   have hphi : ∀ φ : Dual (ZMod 2) V, ∀ hφx : φ x = 0, (∀ y ∈ C, φ y = 0) →
       φ ∈ centerFunctionals N c := by
@@ -278,7 +269,7 @@ theorem step_lambda [FiniteDimensional (ZMod 2) V]
   have hkSF : kS ∈ centerFunctionals N u :=
     mem_centerFunctionals_of_block hL huS (by rw [hkS_S u huS]; exact hkF.1) hkS_C
   have hμS : ∀ s ∈ S, (k + kS) s = 0 := fun s hs => by
-    rw [LinearMap.add_apply, hkS_S s hs, BinaryTransvection.add_self_eq_zero]
+    rw [LinearMap.add_apply, hkS_S s hs, f2_add_self]
   refine ⟨k + kS, hμS, by rw [LinearMap.add_apply, hkc, hkS_C c hcC, add_zero], ?_⟩
   have hμu : k + kS ∈ centerFunctionals N u := (centerFunctionals N u).add_mem hkF hkSF
   intro s hs
@@ -320,7 +311,7 @@ theorem step_lambda [FiniteDimensional (ZMod 2) V]
   obtain ⟨-, m, hm, hmf⟩ := hμusF
   refine ⟨hμS s hs, n * m, mul_mem hn hm, ?_⟩
   rw [Units.val_mul, hnf, hmf, id_add_smulRight_mul_same hμus, ← add_assoc,
-    BinaryTransvection.add_self_eq_zero, zero_add]
+    f2_add_self, zero_add]
 
 theorem exists_mover {S C : Submodule (ZMod 2) V} (hSC : IsCompl S C) {c : V}
     (hcF : ∀ h : Dual (ZMod 2) V, (∀ y ∈ C, h y = 0) → h ∈ centerFunctionals N c)
@@ -348,7 +339,7 @@ theorem exists_mover {S C : Submodule (ZMod 2) V} (hSC : IsCompl S C) {c : V}
     rw [hn_apply, hy, zero_smul, add_zero]
   have hn_move : (n : Module.End (ZMod 2) V) (s₀ + c) = c := by
     rw [hn_apply, map_add, hμS s₀ hs₀, hμc, zero_add, one_smul, add_comm s₀ c, add_assoc,
-      BinaryTransvection.add_self_eq_zero, add_zero]
+      f2_add_self, add_zero]
   rcases (show ∀ b : ZMod 2, b = 0 ∨ b = 1 by decide) a with rfl | rfl
   · rw [zero_smul, add_zero] at hz0 ⊢
     obtain ⟨h, hhs, hhC⟩ := exists_functional (notMem_of_mem_of_ne_zero hSC hs₀ hz0)
@@ -391,7 +382,7 @@ theorem mem_of_fixes {S C : Submodule (ZMod 2) V} (hSC : IsCompl S C) (hL : Cont
       obtain ⟨a, rfl⟩ := Submodule.mem_span_singleton.mp hy
       rw [Units.val_mul, mul_apply_eq_comp, hm_apply, map_add, map_smul, hgC c hcC, h1,
         ← hxy, map_add, map_smul, hμS s' hs', hμc, smul_eq_mul, mul_one, zero_add, add_assoc,
-        BinaryTransvection.add_self_eq_zero, add_zero]
+        f2_add_self, add_zero]
       exact hs'
     · rw [Units.val_mul, mul_apply_eq_comp, hm_apply, hhC y hy, zero_smul, add_zero, hgC y hy]
   have h2 := mul_mem hℓ (inv_mem hm)
@@ -442,7 +433,7 @@ theorem enlarge_block [FiniteDimensional (ZMod 2) V]
     exact one_ne_zero h2
   · intro g hg hgC₁
     have hgc0 : (g : Module.End (ZMod 2) V) c ≠ 0 := fun h => hc0 (by
-      rw [← gl_inv_apply_apply g c, h, map_zero])
+      rw [← gl_inv_apply g c, h, map_zero])
     obtain ⟨n, hn, hnc, hnS, hnC⟩ := exists_mover hSC hcF hμS hμc hμF (hg c hc₁) hgc0
     have hfix : ∀ y ∈ C, ((n * g : LinearMap.GeneralLinearGroup (ZMod 2) V) :
         Module.End (ZMod 2) V) y = y := by

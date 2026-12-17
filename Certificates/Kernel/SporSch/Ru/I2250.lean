@@ -117,8 +117,6 @@ theorem p29 : bAnd(compEqK 4060 12 (mask 12) (4060 * 12) P01 A0 P010,
   quickRfl
 theorem pNC : bAnd(compEqK 4060 12 (mask 12) (4060 * 12) A1 A0 P10,
     neK 4060 12 (mask 12) (4060 * 12) P01 P10) = true := by quickRfl
-theorem cnt0 : Nat.beq (rcnt (RuSS.LR 0)) 2048 = true := by quickRfl
-theorem cnt1 : Nat.beq (rcnt (RuSS.LR 1)) 8 = true := by quickRfl
 theorem totOK : bAnd(Nat.beq (tot 0) 687, bAnd(Nat.beq (tot 1) 495, bAnd(Nat.beq (tot 2) 192,
     bAnd(Nat.beq (tot 3) 256, bAnd(Nat.beq (tot 4) 256, Nat.beq (tot 5) 256))))) = true := by
   quickRfl

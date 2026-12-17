@@ -21,8 +21,6 @@ theorem z3_pow : ∀ c : Z3, ∃ n : ℕ, c = Multiplicative.ofAdd (1 : ZMod 3) 
   · exact ⟨1, by simpa using h⟩
   · exact ⟨2, by simpa [sq] using h⟩
 
-theorem d8_r2_ne_one : (DihedralGroup.r 2 : DihedralGroup 4) ≠ 1 := by decide
-
 theorem card_hmodel : Nat.card HModel = 2880 := by
   rw [Nat.card_prod, Nat.card_prod, DihedralGroup.nat_card]
   have h3 : Nat.card Z3 = 3 := by

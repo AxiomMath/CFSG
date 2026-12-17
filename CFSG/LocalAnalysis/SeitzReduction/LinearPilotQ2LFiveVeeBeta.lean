@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveVeeField
 import all CFSG.Fischer.F4
 public import CFSG.RankThree.PartOne.AUTSL.Interface
+import CFSG.Mathlib.Algebra.Group.Hom.Defs
+import CFSG.Mathlib.Algebra.Group.Hom.End
 
 public section
 
@@ -32,8 +34,8 @@ theorem exists_coords_of_ringHom (hE : Nat.card E = 2 ^ 8) (φ : F4 →+* AddMon
     { toFun := ρ g
       map_add' := map_add (ρ g)
       map_smul' := fun a x => by
-        rw [RingHom.id_apply, hsmul, hsmul, ← addMonoidEnd_mul_apply, ← hφρ,
-          addMonoidEnd_mul_apply] }
+        rw [RingHom.id_apply, hsmul, hsmul, ← heis_end_mul_apply, ← hφρ,
+          heis_end_mul_apply] }
   have hL : ∀ g x, L g x = ρ g x := fun g x => rfl
   let Mm : SpecialLinearGroup (Fin 4) F4 → Matrix (Fin 4) (Fin 4) F4 :=
     fun g => LinearMap.toMatrix b b (L g)
@@ -43,7 +45,7 @@ theorem exists_coords_of_ringHom (hE : Nat.card E = 2 ^ 8) (φ : F4 →+* AddMon
     rw [← LinearMap.toMatrix_mul]
     congr 1
     ext x
-    rw [hL, map_mul, addMonoidEnd_mul_apply, mul_apply_eq_comp, hL, hL]
+    rw [hL, map_mul, heis_end_mul_apply, mul_apply_eq_comp, hL, hL]
   have hM1 : Mm 1 = 1 := by
     simp only [Mm]
     rw [← LinearMap.toMatrix_id b]
@@ -57,7 +59,7 @@ theorem exists_coords_of_ringHom (hE : Nat.card E = 2 ^ 8) (φ : F4 →+* AddMon
       map_mul' := fun g h => by rw [hMmul, det_mul] }
   have hdet : ∀ g, (Mm g).det = 1 := by
     intro g
-    have hperf := CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (n := 4)
+    have hperf := ClassicalModels.specialLinear_isPerfect_of_three_le (n := 4)
       (K := F4) (by norm_num)
     have hk : g ∈ dh.toHomUnits.ker := Group.Abelianization.commutator_le_ker dh.toHomUnits
       (hperf.commutator_eq_top ▸ Subgroup.mem_top g)
@@ -199,7 +201,7 @@ theorem exists_addEquiv_of_omega (h2 : ∀ x : E, x + x = 0) (hE : Nat.card E = 
         ∀ g e, β (ρ g e) =
           ((g⁻¹ : SpecialLinearGroup (Fin 4) F4) : Matrix (Fin 4) (Fin 4) F4)ᵀ *ᵥ β e) ∧
       ∀ e, β (τ e) = veeFrobHom ∘ β e := by
-  have h2E := addMonoidEnd_two_eq_zero h2
+  have h2E := two_eq_zero_end h2
   obtain ⟨φ, hφval, hφω⟩ := exists_ringHom_omega ω hω h2E
   have hωω : ω * ω = ω + 1 := by
     have h2' : (ω + 1) + (ω + 1) = 0 := by rw [← two_mul, h2E, zero_mul]
@@ -209,7 +211,7 @@ theorem exists_addEquiv_of_omega (h2 : ∀ x : E, x + x = 0) (hE : Nat.card E = 
   have hφρ : ∀ a g, φ a * ρ g = ρ g * φ a := by
     intro a g
     rw [hφval]
-    rcases f4_cases a with rfl | rfl | rfl | rfl
+    rcases ComponentClassification.AS81.OstromWagner.F4_cases a with rfl | rfl | rfl | rfl
     · rw [veeScalarFun_zero, zero_mul, mul_zero]
     · rw [veeScalarFun_one, one_mul, mul_one]
     · rw [veeScalarFun_omega]
@@ -218,7 +220,7 @@ theorem exists_addEquiv_of_omega (h2 : ∀ x : E, x + x = 0) (hE : Nat.card E = 
   have hτφ : ∀ a e, τ (φ a e) = φ (veeFrobHom a) (τ e) := by
     intro a e
     rw [hφval, hφval]
-    rcases f4_cases a with rfl | rfl | rfl | rfl
+    rcases ComponentClassification.AS81.OstromWagner.F4_cases a with rfl | rfl | rfl | rfl
     · rw [map_zero, veeScalarFun_zero]
       exact map_zero τ
     · rw [map_one, veeScalarFun_one]
@@ -229,7 +231,7 @@ theorem exists_addEquiv_of_omega (h2 : ∀ x : E, x + x = 0) (hE : Nat.card E = 
     · rw [veeScalarFun_omega_sq, show veeFrobHom (F4.ω * F4.ω) = F4.ω from by decide,
         veeScalarFun_omega]
       change τ (ω e + e) = ω (τ e)
-      rw [map_add, hτω, ← addMonoidEnd_mul_apply, hωω]
+      rw [map_add, hτω, ← heis_end_mul_apply, hωω]
       change ω (τ e) + τ e + τ e = ω (τ e)
       rw [add_assoc, h2 (τ e), add_zero]
   obtain ⟨c, M, hcφ, hcρ⟩ := exists_coords_of_ringHom hE φ ρ hφρ

@@ -21,7 +21,7 @@ theorem deltaSet_inter_nonempty_of_notMem_lambdaSet (h : Hyp G R) {A A₀ : Subg
   have hiso := h.noIsolated
   have hDR : D ∈ R := hD.1.1.1
   have hCR : C ∈ R := hC.1.1.1
-  rw [Set.nonempty_iff_ne_empty]
+  rw [← Set.ne_empty_iff_nonempty]
   intro hemp
   have hAD : A ∈ lambdaSet R D := mem_lambdaSet_comm hA hD.1
   have hAC : A ∈ lambdaSet R C := mem_lambdaSet_comm hA hC.1
@@ -153,7 +153,7 @@ theorem lambdaStar_inter_nonempty (hcl : LeviClosed R A A₀) {B C : Subgroup G}
   have hDR : D ∈ R := hD.1
   have hCΔ' : C ∈ leviSet R B D := by
     have := conjSub_mem_conjSet hCm m⁻¹
-    rwa [Plane.conjSub_conjSub_inv, ← leviSet_conjSub hR, hmB] at this
+    rwa [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv', ← leviSet_conjSub hR, hmB] at this
   have hAB : A ∈ lambdaSet R B := mem_lambdaSet_comm hA hB.1
   have hAs : A ∈ lambdaStar R B D := by
     refine ⟨hAB, hA, ?_⟩
@@ -186,7 +186,7 @@ theorem lambdaStar_inter_nonempty (hcl : LeviClosed R A A₀) {B C : Subgroup G}
     apply hAy
     have h2 : conjSub (conjSub A y) g = conjSub A g := h1.trans hgA.symm
     have h3 := congrArg (fun X => conjSub X g⁻¹) h2
-    simpa only [Plane.conjSub_conjSub_inv] using h3
+    simpa only [RankThree.PartOne.SEITZ3.conjSub_conjSub_inv'] using h3
   have hsAY : Special R A Y := special_of_not_commuting_of_mem_leviSet hS'.hyp hBR hAs hY
     fun hc => hAy (conjSub_of_forall_commute fun a ha => (hc a ha y hy).symm)
   obtain ⟨-, hAYA, -⟩ := commutator_mem_lambdaStar hS'.hyp hBR hS'.sec8.2 hD hAs hY hsAY

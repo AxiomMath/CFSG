@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.OmegaMinusCentBasic
 import CFSG.ClassicalGroups.Orthogonal.Restrict
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,7 +19,7 @@ theorem exists_mem_map_eq_one {W : Submodule (ZMod 2) V} (hW : PolarNondegOn Q W
   by_contra hcon
   push Not at hcon
   have hQ0 : ∀ w ∈ W, Q w = 0 := fun w hw => by
-    rcases zmod_two_cases (Q w) with h | h
+    rcases zmod2_cases (Q w) with h | h
     · exact h
     · exact absurd h (hcon w hw)
   apply hv0
@@ -36,7 +38,7 @@ theorem exists_aniso_pair_of_two_le [FiniteDimensional (ZMod 2) V] {W : Submodul
   push Not at hno
   have hno' : ∀ b ∈ W, polar Q a b = 1 → Q b = 0 := by
     intro b hb hab
-    rcases zmod_two_cases (Q b) with h | h
+    rcases zmod2_cases (Q b) with h | h
     · exact h
     · exact absurd hb (hno ⟨a, b, haQ, h, hab⟩ haW)
   have ha0 : a ≠ 0 := fun h => by
@@ -44,7 +46,7 @@ theorem exists_aniso_pair_of_two_le [FiniteDimensional (ZMod 2) V] {W : Submodul
     exact zero_ne_one haQ
   obtain ⟨b₀, hb₀W, hb₀⟩ := hW.exists_polar_ne_zero haW ha0
   have hb₀1 : polar Q a b₀ = 1 := by
-    rcases zmod_two_cases (polar Q a b₀) with h | h
+    rcases zmod2_cases (polar Q a b₀) with h | h
     · exact absurd h hb₀
     · exact h
   have hQb₀ : Q b₀ = 0 := hno' b₀ hb₀W hb₀1
@@ -53,7 +55,7 @@ theorem exists_aniso_pair_of_two_le [FiniteDimensional (ZMod 2) V] {W : Submodul
     have h1 : polar Q a (b₀ + u) = 1 := by rw [polar_add_right, hb₀1, hau, add_zero]
     have h2 := hno' (b₀ + u) (W.add_mem hb₀W hu) h1
     rw [QuadraticMap.map_add Q, hQb₀, zero_add] at h2
-    exact eq_of_add_eq_zero'' h2
+    exact zmod2_eq_of_add_eq_zero h2
   have hiso : ∀ u ∈ W, polar Q a u = 0 → ∀ u' ∈ W, polar Q a u' = 0 → polar Q u u' = 0 := by
     intro u hu hau u' hu' hau'
     have h3 : polar Q a (u + u') = 0 := by rw [polar_add_right, hau, hau', add_zero]
@@ -73,7 +75,7 @@ theorem exists_aniso_pair_of_two_le [FiniteDimensional (ZMod 2) V] {W : Submodul
   have hrange : LinearMap.range φ = ⊤ := by
     rw [LinearMap.range_eq_top]
     intro t
-    rcases zmod_two_cases t with rfl | rfl
+    rcases zmod2_cases t with rfl | rfl
     · exact ⟨0, map_zero φ⟩
     · exact ⟨⟨b₀, hb₀W⟩, by rw [hφapply]; exact hb₀1⟩
   have hdimT : finrank (ZMod 2) T + 1 = 2 * c := by
@@ -113,7 +115,7 @@ theorem exists_aniso_pairs_nondeg [FiniteDimensional (ZMod 2) V] :
           omega
         obtain ⟨a, haW, ha0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hW0
         have hQ1 : ∀ w ∈ W, w ≠ 0 → Q w = 1 := fun w hw hw0 => by
-          rcases zmod_two_cases (Q w) with h | h
+          rcases zmod2_cases (Q w) with h | h
           · exact absurd h (hex w hw hw0)
           · exact h
         have hnot : ¬ W ≤ Submodule.span (ZMod 2) {a} := by
@@ -122,11 +124,11 @@ theorem exists_aniso_pairs_nondeg [FiniteDimensional (ZMod 2) V] :
           have h2 : finrank (ZMod 2) (Submodule.span (ZMod 2) {a}) = 1 :=
             finrank_span_singleton ha0
           omega
-        obtain ⟨b, hbW, hbn⟩ := IsConcreteLE.not_le_iff_exists.1 hnot
+        obtain ⟨b, hbW, hbn⟩ := not_le_iff_exists_mem_notMem.1 hnot
         have hb0 : b ≠ 0 := fun h => hbn (h ▸ Submodule.zero_mem _)
         have hab0 : a + b ≠ 0 := fun h => by
           apply hbn
-          have : b = a := (eq_of_add_eq_zero' h).symm
+          have : b = a := (eq_of_add_eq_zero_V h).symm
           rw [this]
           exact Submodule.subset_span (Set.mem_singleton a)
         have hpol : polar Q a b = 1 := by

@@ -41,10 +41,10 @@ theorem lieModel_of_autCtx
     have hdvd' : orderOf f ∣ 2 ^ 1 := by rw [pow_one]; exact hdvd
     obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd'
     exact IsPGroup.of_card (n := m) (by rw [Nat.card_zpowers, hm])
-  obtain ⟨T, hT, hfT⟩ := A4.exists_isSylowTwoOf_ge (Subgroup.zpowers_le.mpr hfB) hfp
+  obtain ⟨T, hT, hfT⟩ := Loc442Q.exists_sylowTwo_ge (Subgroup.zpowers_le.mpr hfB) hfp
   have hfT' : f ∈ T := hfT (Subgroup.mem_zpowers f)
   have hTp : IsPGroup 2 ↥(T ⊓ cenOf f) := hT.2.1.to_le inf_le_left
-  obtain ⟨R, hR, hTR⟩ := A4.exists_isSylowTwoOf_ge (inf_le_right : T ⊓ cenOf f ≤ cenOf f) hTp
+  obtain ⟨R, hR, hTR⟩ := Loc442Q.exists_sylowTwo_ge (inf_le_right : T ⊓ cenOf f ≤ cenOf f) hTp
   have hconf := u42AutInv u42AutSylow (u42AutNotExtremal u42AutSylow u42AutFusion) u42AutFusionZ
     G M₁ M₂ z c T hT f hfT' hgood R hR hTR
   have h54 := u42AutF54 G M₁ M₂ z c T hT f hfT' hgood R hR hTR hconf

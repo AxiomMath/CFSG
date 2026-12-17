@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15F1L3Syl
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15F1Transport
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OddIndex.U3OddNormalizer
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.U3TwoAdic
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -124,7 +127,7 @@ theorem tSU_regular_of_orderOf (hq4 : (p ^ f) % 4 = 1) {μ : Fˣ} {i : ℕ} (hμ
     have := (multiplicity_dvd_iff_le hN).1 h1
     omega
   have hodd : ∀ N : ℕ, Odd N → padicValNat 2 N ≤ 1 := fun N h => by
-    rw [u3two_padic_of_odd h]; omega
+    rw [padicValNat_two_of_odd h]; omega
   have hq1 : (p ^ f) % 2 = 1 := by omega
   refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
   · have h' : μ = μ ^ (p ^ f - 1) := Units.ext h
@@ -269,20 +272,11 @@ end Key
 
 section Existence
 
-omit [Fact (Nat.Prime p)] [CharP F p] in
-theorem two_le_prime_pow_of_card' (hF : Nat.card F = (p ^ f) ^ 2) : 2 ≤ p ^ f := by
-  have h1 : 1 < Nat.card F := Finite.one_lt_card
-  rw [hF] at h1
-  by_contra h
-  have h2 : p ^ f ≤ 1 := by omega
-  have h3 : (p ^ f) ^ 2 ≤ 1 ^ 2 := Nat.pow_le_pow_left h2 2
-  omega
-
 omit [Fact p.Prime] [CharP F p] in
 theorem exists_unit_orderOf_padic (hF : Nat.card F = (p ^ f) ^ 2) :
     ∃ μ : Fˣ, orderOf μ = 2 ^ padicValNat 2 ((p ^ f) ^ 2 - 1) := by
   obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Fˣ)
-  have hq2 := two_le_prime_pow_of_card' hF
+  have hq2 := RankThreeTheoremC.WeakClosureHeis.psu_two_le hF
   have hgo : orderOf g = (p ^ f) ^ 2 - 1 := by
     rw [orderOf_eq_card_of_forall_mem_zpowers hg, Nat.card_units, hF]
   have hpos : 0 < (p ^ f) ^ 2 - 1 := by
@@ -304,7 +298,7 @@ theorem exists_isSylowOf_normalizer_le (hF : Nat.card F = (p ^ f) ^ 2) {ω : Fˣ
     (hω : orderOf ω = 3) (hq3 : (p ^ f) % 3 = 1) (hq4 : (p ^ f) % 4 = 1) :
     ∃ S₀ : Subgroup (SU (unitaryInvolution F p f) 3), IsSylowOf 2 S₀ ⊤ ∧ S₀ ≤ normA0 hF ω ∧
       Subgroup.normalizer (S₀ : Set (SU (unitaryInvolution F p f) 3)) ≤ normA0 hF ω := by
-  have hq2 := two_le_prime_pow_of_card' hF
+  have hq2 := RankThreeTheoremC.WeakClosureHeis.psu_two_le hF
   have hodd : Odd (p ^ f) := Nat.odd_iff.2 (by omega)
   obtain ⟨μ₀, hμ₀⟩ := exists_unit_orderOf_padic hF
   have hm3 : 3 ≤ padicValNat 2 ((p ^ f) ^ 2 - 1) := three_le_padic_sq_sub_one hq4 hq2
@@ -379,7 +373,7 @@ section Core
 
 theorem f1Core_SU3_of_mod4_one (hF : Nat.card F = (p ^ f) ^ 2) (hq3 : (p ^ f) % 3 = 1)
     (hq4 : (p ^ f) % 4 = 1) : F1Core (SU (unitaryInvolution F p f) 3) := by
-  have hq2 := two_le_prime_pow_of_card' hF
+  have hq2 := RankThreeTheoremC.WeakClosureHeis.psu_two_le hF
   have hF3 : 3 ∣ Nat.card Fˣ := by
     rw [Nat.card_units, hF]
     have h2 : (p ^ f) ^ 2 % 3 = 1 := by rw [Nat.pow_mod, hq3]

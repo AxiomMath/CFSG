@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78F514Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -11,13 +13,6 @@ open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ABGLocalTools CFSG.ComponentClassification.Foote5 CFSG.Quasithin
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem not_mem_of_odd_of_orderOf_two {K : Subgroup G} (hK : Odd (Nat.card K)) {x : G}
-    (hx : orderOf x = 2) : x ∉ K := fun hxK => by
-  have h1 := Subgroup.orderOf_dvd_natCard K hxK
-  rw [hx] at h1
-  exact (Nat.not_even_iff_odd.mpr hK) (even_iff_two_dvd.mpr h1)
 
 namespace Hyp
 
@@ -31,7 +26,7 @@ theorem type_𝕊 : Nonempty (𝕊 ≃* alternatingGroup (Fin 7)) ∨
   rcases H.sec5.sec4.footeFamilyType with ⟨⟨e₁⟩⟩ | ⟨p, f, hp, hp2, hf, -, hL⟩
   · exact Or.inl ⟨ε.symm.trans (e₀.trans e₁)⟩
   · exact Or.inr ⟨p, f, hp, hp2, hf,
-      CFSG.LieType.CurtisTits.lieModel_of_mulEquiv (ε.symm.trans e₀).symm hL⟩
+      Blueprint.LieModel.of_mulEquiv (ε.symm.trans e₀).symm hL⟩
 
 theorem orderOf_psi_t : orderOf (psi L ε ⟨t, H.sec5.tL⟩) = 2 := by
   apply orderOf_eq_prime
@@ -39,7 +34,7 @@ theorem orderOf_psi_t : orderOf (psi L ε ⟨t, H.sec5.tL⟩) = 2 := by
     rw [show (⟨t, H.sec5.tL⟩ * ⟨t, H.sec5.tL⟩ : ↥L) = 1 from Subtype.ext H.mul_self_t, map_one]
   · intro h1
     rw [psi_eq_one_iff] at h1
-    exact not_mem_of_odd_of_orderOf_two (odd_card_oddCoreIn L) H.sec5.t2 h1
+    exact OddStandard.Solomon75.sca_not_mem_odd (odd_card_oddCoreIn L) H.sec5.t2 h1
 
 theorem perfectCore_le_coreActionKernel {X : Subgroup G} (hXN : X ≤ normalizer (L : Set G))
     (hXt : ∀ x ∈ X, x * t = t * x) : perfectCore X ≤ coreActionKernel L := by
@@ -160,11 +155,11 @@ theorem isSolvable_CZ :
       rw [← hYs]
       exact ⟨y, hyY, by rw [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]⟩
     have hy'S : s * y * s⁻¹ ∈ S := by
-      have := Foote5.conj_mem_of_mem_normalizer (inv_mem H.s_mem_normalizer) hyS
+      have := conj_inv_mem_of_mem_normalizer (inv_mem H.s_mem_normalizer) hyS
       rwa [inv_inv] at this
     have hy'Q : s * y * s⁻¹ ∈ Q := by
       rw [← H.sec5.inf_coreActionKernel]; exact mem_inf.mpr ⟨hy'S, hY1 hy'⟩
-    have h1 : y ∈ Q ⊓ conjugate Q s := mem_inf.mpr ⟨hyQ, mem_conjugate_iff.mpr hy'Q⟩
+    have h1 : y ∈ Q ⊓ conjugate Q s := mem_inf.mpr ⟨hyQ, SolAltLit.mem_conjugate_iff_conj.mpr hy'Q⟩
     rwa [H.QQs] at h1
   have hYodd : Odd (Nat.card Y) := by
     have hsyl : IsSylowOf 2 (S ⊓ Y) Y := H.isSylowOf_S_CZ.inf_of_le_normalizer (perfectCore_le CZ)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.PSL2Table.Conjugacy
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -70,7 +71,7 @@ theorem nonsplitTorus_mul_comm {ν : F} {x y : PSL(2, F)} (hx : x ∈ nonsplitTo
   obtain ⟨B, ⟨hB1, hB2⟩, rfl⟩ := hy
   rw [← map_mul, ← map_mul]
   congr 1
-  apply SL_ext <;> simp only [mul_apply_SL, hA1, hA2, hB1, hB2] <;> ring
+  apply SL_ext_entries <;> simp only [sl_mul_apply, hA1, hA2, hB1, hB2] <;> ring
 
 theorem exists_of_mem_nonsplitTorus {ν : F} {x : PSL(2, F)} (hx : x ∈ nonsplitTorus ν)
     (hx1 : x ≠ 1) : ∃ C : SL(2, F), C ∈ nonsplitSL ν ∧
@@ -96,12 +97,12 @@ theorem exists_nonsplitWeyl (hF : ringChar F ≠ 2) {ν : F} (hν : ¬ IsSquare 
   ·
     have hconj := antiNS_conj hW (nonsplitSL ν).one_mem
     obtain ⟨hW1, hW2⟩ := hW
-    have hdet := det_entries W
+    have hdet := det_two W
     rw [hW1, hW2] at hdet
     rw [← map_mul]
     rw [mk_eq_one_iff]
     right
-    apply SL_ext <;> simp only [mul_apply_SL, neg_apply_SL, hW1, hW2,
+    apply SL_ext_entries <;> simp only [sl_mul_apply, neg_apply_SL, hW1, hW2,
       Matrix.SpecialLinearGroup.coe_one, Matrix.one_apply_eq, Matrix.one_apply_ne,
       ne_eq, zero_ne_one, not_false_eq_true, one_ne_zero, neg_zero]
     · linear_combination -hdet
@@ -152,7 +153,7 @@ theorem mem_unipotent_iff_exists (x : PSL(2, F)) :
   · rintro ⟨A, ⟨h10, h00, h11⟩, rfl⟩
     refine ⟨(A : Matrix (Fin 2) (Fin 2) F) 0 1, ?_⟩
     congr 1
-    apply SL_ext <;> simp [h10, h00, h11]
+    apply SL_ext_entries <;> simp [h10, h00, h11]
   · rintro ⟨t, rfl⟩
     exact ⟨unip t, unip_mem_unipSL t, rfl⟩
 
@@ -180,7 +181,7 @@ theorem unipotent_conj_mem_iff (h2 : (2 : F) ≠ 0) {x : PSL(2, F)} (hx : x ∈ 
 theorem borel_conj_unip {g : PSL(2, F)} (hg : g ∈ borel F) (t : F) :
     ∃ a : Fˣ, g * mk (unip t) * g⁻¹ = mk (unip ((a : F) ^ 2 * t)) := by
   obtain ⟨M, hM, rfl⟩ := hg
-  have hdet := det_entries M
+  have hdet := det_two M
   have hM : (M : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 := (mem_borelSL_iff M).mp hM
   rw [hM, mul_zero, sub_zero] at hdet
   have h0 : (M : Matrix (Fin 2) (Fin 2) F) 0 0 ≠ 0 := left_ne_zero_of_mul_eq_one hdet
@@ -229,7 +230,7 @@ theorem centralizer_mk_unip (h2 : (2 : F) ≠ 0) {t : F} (ht : t ≠ 0) :
       have : ((M : Matrix (Fin 2) (Fin 2) F) 0 0 ^ 2 - 1) * t = 0 := by
         linear_combination hconj
       exact sub_eq_zero.mp ((mul_eq_zero.mp this).resolve_right ht)
-    have hdet := det_entries M
+    have hdet := det_two M
     rw [hM, mul_zero, sub_zero] at hdet
     rw [mk_mem_unipotent_iff]
     refine ⟨hM, ?_⟩

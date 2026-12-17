@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.F48Small.Pack
 public import CFSG.Milestones.ASVolI.F48.Small.Eng
 public import CFSG.Certificates.Kernel.LocalQTBfsKSound
+import CFSG.Certificates.Kernel.Spor.PK.MiscBase
 
 public section
 
@@ -12,25 +13,12 @@ open CFSG.KC.Ord CFSG.KC.LQT.L CFSG.Quasithin CFSG.ASVolI
 
 def Small (l : List ℕ) : Prop := ∀ e ∈ l, e < 64
 
-theorem andB_eq (a b : Bool) : CFSG.KC.Ord.andB a b = (a && b) := by cases a <;> rfl
-
-theorem orB_eq (a b : Bool) : CFSG.KC.Ord.orB a b = (a || b) := by cases a <;> rfl
-
-theorem notB_eq (a : Bool) : CFSG.KC.Ord.notB a = !a := by cases a <;> rfl
-
-theorem allA_eq {α : Type} (l : List α) (f : α → Bool) : allA l f = l.all f := by
-  induction l with
-  | nil => rfl
-  | cons x l ih =>
-    change CFSG.KC.Ord.andB (f x) (allA l f) = _
-    rw [andB_eq, ih, List.all_cons]
-
 theorem anyA_eq {α : Type} (l : List α) (f : α → Bool) : anyA l f = l.any f := by
   induction l with
   | nil => rfl
   | cons x l ih =>
     change CFSG.KC.Ord.orB (f x) (anyA l f) = _
-    rw [orB_eq, ih, List.any_cons]
+    rw [KS.PK.orB_eq, ih, List.any_cons]
 
 theorem encL_nil : encL [] = 0 := rfl
 
@@ -38,11 +26,9 @@ theorem encL_cons (a : ℕ) (l : List ℕ) : encL (a :: l) = a + encL l * 64 := 
   change a + (encL l <<< 6) = _
   rw [Nat.shiftLeft_eq]
 
-theorem land63 (x : ℕ) : Nat.land x 63 = x % 64 := Nat.and_two_pow_sub_one_eq_mod x 6
-
 theorem pget_eq (p j : ℕ) : pget p j = p / 64 ^ j % 64 := by
   change Nat.land (Nat.shiftRight p (Nat.mul 6 j)) 63 = _
-  rw [land63]
+  rw [Rep4371X.land63]
   change (p >>> (6 * j)) % 64 = _
   rw [Nat.shiftRight_eq_div_pow, pow_mul]
   rfl
@@ -65,7 +51,7 @@ theorem pget_encL : ∀ (a : List ℕ), Small a → ∀ j, pget (encL a) j = a.g
 theorem pcomp_succ (p k q : ℕ) :
     pcomp p (k + 1) q = pget p (q % 64) + pcomp p k (q / 64) * 64 := by
   change pget p (Nat.land q 63) + (pcomp p k (q >>> 6) <<< 6) = _
-  rw [land63, Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow]
+  rw [Rep4371X.land63, Nat.shiftLeft_eq, Nat.shiftRight_eq_div_pow]
 
 theorem pcomp_encL (p : ℕ) : ∀ (b : List ℕ), Small b →
     pcomp p b.length (encL b) = encL (b.map (pget p))
@@ -109,7 +95,7 @@ theorem eqAt_iff (p q r s : ℕ) :
   | 0 => by simp [eqAt]
   | n + 1 => by
     change CFSG.KC.Ord.andB (Nat.beq (pget p (pget q n)) (pget r (pget s n))) (eqAt p q r s n) = true ↔ _
-    rw [andB_eq, Bool.and_eq_true, Nat.beq_eq, eqAt_iff p q r s n]
+    rw [KS.PK.andB_eq, Bool.and_eq_true, Nat.beq_eq, eqAt_iff p q r s n]
     constructor
     · rintro ⟨h1, h2⟩ i hi
       rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
@@ -117,11 +103,6 @@ theorem eqAt_iff (p q r s : ℕ) :
       · exact h1
     · intro h
       exact ⟨h n (by omega), fun i hi => h i (by omega)⟩
-
-theorem compL_getD {a b : List ℕ} {i : ℕ} (hi : i < b.length) :
-    (compL a b).getD i 0 = a.getD (b.getD i 0) 0 := by
-  simp only [compL, List.getD_eq_getElem _ _ hi,
-    List.getD_eq_getElem _ _ (by simpa using hi : i < (b.map _).length), List.getElem_map]
 
 theorem beq_compL {N : ℕ} {a b c d : List ℕ} (hb : b.length = N) (hd : d.length = N)
     (ha : Small a) (hb' : Small b) (hc : Small c) (hd' : Small d) :
@@ -291,14 +272,14 @@ theorem beq_getD_ev (h : LetOK N n LS LSi) (U : List (List (Fin n × Bool))) (k 
 theorem eNorm_ev (h : LetOK N n LS LSi) (K : List (List (Fin n × Bool))) (w : List (Fin n × Bool)) :
     burnsideF48s_eNorm (K.map (burnsideF48s_eEvL N LS LSi)) (burnsideF48s_eEvL N LS LSi w) =
       normK N (K.map (evK N (LS.map encL) (LSi.map encL))) (evK N (LS.map encL) (LSi.map encL) w) := by
-  simp only [burnsideF48s_eNorm, normK, allA_eq, anyA_eq, List.all_map, List.any_map,
+  simp only [burnsideF48s_eNorm, normK, LQT.BW.Pf.allA_eq, anyA_eq, List.all_map, List.any_map,
     Function.comp_def, beq_ev h]
 
 theorem eClosedW_ev (h : LetOK N n LS LSi) (W G : List (List (Fin n × Bool))) :
     burnsideF48s_eClosedW (W.map (burnsideF48s_eEvL N LS LSi)) (G.map (burnsideF48s_eEvL N LS LSi)) =
       closedK N (setT (W.map (evK N (LS.map encL) (LSi.map encL))))
         (W.map (evK N (LS.map encL) (LSi.map encL))) (G.map (evK N (LS.map encL) (LSi.map encL))) := by
-  simp only [burnsideF48s_eClosedW, closedK, allA_eq, List.all_map, Function.comp_def,
+  simp only [burnsideF48s_eClosedW, closedK, LQT.BW.Pf.allA_eq, List.all_map, Function.comp_def,
     contains_compL_ev h]
 
 theorem eClosed_ev (h : LetOK N n LS LSi) (W : List (List (Fin n × Bool))) (gs : List ℕ)
@@ -306,7 +287,7 @@ theorem eClosed_ev (h : LetOK N n LS LSi) (W : List (List (Fin n × Bool))) (gs 
     burnsideF48s_eClosed (W.map (burnsideF48s_eEvL N LS LSi)) LS gs =
       closedK N (setT (W.map (evK N (LS.map encL) (LSi.map encL))))
         (W.map (evK N (LS.map encL) (LSi.map encL))) (gs.map (getK (LS.map encL))) := by
-  simp only [burnsideF48s_eClosed, closedK, allA_eq, List.all_map, Function.comp_def]
+  simp only [burnsideF48s_eClosed, closedK, LQT.BW.Pf.allA_eq, List.all_map, Function.comp_def]
   apply List.all_congr rfl
   intro w
   have key : ∀ g ∈ gs, (W.map (burnsideF48s_eEvL N LS LSi)).contains
@@ -336,7 +317,7 @@ theorem eCandOK_ev (h : LetOK N n LS LSi) (P1 P2 K T U V W : List (List (Fin n �
         (K.map (evK N (LS.map encL) (LSi.map encL))) (T.map (evK N (LS.map encL) (LSi.map encL)))
         (uvwK (U.map (evK N (LS.map encL) (LSi.map encL))) (V.map (evK N (LS.map encL) (LSi.map encL)))
           (W.map (evK N (LS.map encL) (LSi.map encL))) U.length) := by
-  simp only [burnsideF48s_eCandOK, candK, uvwK, allA_eq, anyA_eq, orB_eq, notB_eq, andB_eq,
+  simp only [burnsideF48s_eCandOK, candK, uvwK, LQT.BW.Pf.allA_eq, anyA_eq, KS.PK.orB_eq, KS.PK.notB_eq, KS.PK.andB_eq,
     List.all_map, List.any_map, Function.comp_def, List.length_map, eNorm_ev h, Bool.or_assoc,
     Bool.and_assoc,
     contains_compL_ev h, contains_ev h, beq_getD_ev h]

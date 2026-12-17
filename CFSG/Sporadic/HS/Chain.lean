@@ -37,33 +37,8 @@ theorem regsG_mem (r : ℕ) : regsG D r ∈ Subgroup.closure ({r0 D, r1 D} : Set
   · exact Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
   · exact Subgroup.one_mem _
 
-theorem runSLPG_mem {G : Type*} [Group G] (K : Subgroup G) (prog : List Instr) :
-    ∀ regs : ℕ → G, (∀ r, regs r ∈ K) → ∀ r, runSLPG prog regs r ∈ K := by
-  induction prog with
-  | nil => intro regs h r; exact h r
-  | cons ins prog ih =>
-    intro regs h r
-    apply ih (stepG regs ins)
-    intro s
-    cases ins with
-    | mu i j k =>
-      simp only [stepG, Function.update_apply]
-      split_ifs
-      · exact K.mul_mem (h i) (h j)
-      · exact h s
-    | pwr e i k =>
-      simp only [stepG, Function.update_apply]
-      split_ifs
-      · exact K.pow_mem (h i) e
-      · exact h s
-    | iv i k =>
-      simp only [stepG, Function.update_apply]
-      split_ifs
-      · exact K.inv_mem (h i)
-      · exact h s
-
 theorem gs_mem (j : ℕ) : gs D j ∈ Subgroup.closure ({r0 D, r1 D} : Set (J D)) :=
-  runSLPG_mem _ D.prog (regsG D) (regsG_mem D) _
+  EvenSmallLie.Child3.SelK3.runSLPG_mem _ D.prog (regsG D) (regsG_mem D) _
 
 theorem lvl_zero_le : lvl D 0 ≤ Subgroup.closure ({r0 D, r1 D} : Set (J D)) := by
   unfold lvl levelGroup lettersGroup

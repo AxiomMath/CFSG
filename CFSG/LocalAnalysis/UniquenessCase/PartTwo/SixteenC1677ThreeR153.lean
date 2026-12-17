@@ -78,7 +78,7 @@ theorem s168e3_s2_153_3 {D : Data G} {V₀ V L : Subgroup G} {hV : IsElemAbelian
   have hodd : Odd (Nat.card ↥(lBar V₀ V hV L)) := by
     rw [hcard]
     decide
-  have hV1 : v1Sub D.M V₀ V hV L = V₀ := s16e_v1Sub_eq_of_odd D hV hodd
+  have hV1 : v1Sub D.M V₀ V hV L = V₀ := s16h_v1Sub_eq_of_odd_card_Z3 D hV hodd
   obtain ⟨g, hg⟩ := s16e_twoConj D c.std.h1217 hV c.setting c.ne hV1 hs
   have htop : rk ↥(⊤ : Subgroup (Vtil V₀ V hV)) = 4 := by
     have h2 := s16e_rk_top_eq_two_mul hg
@@ -98,9 +98,9 @@ theorem s168e3_s2_153_3 {D : Data G} {V₀ V L : Subgroup G} {hV : IsElemAbelian
         · exact hp2 rfl
         · exact hp3 rfl
         · norm_num at hpprime
-      have hlt := s168e3_pRank_lt_two_of_rk_le_four (s15_Infra_vtil_sq_eq_one V₀ V hV)
+      have hlt := s168e3_pRank_lt_two_of_rk_le_four (s15_LP_vtil_sq_eq_one V₀ V hV)
         (d := rk ↥(⊤ : Subgroup (Vtil V₀ V hV))) (by omega)
-        (s16e_card_eq_two_pow_rk_top (s15_Infra_vtil_sq_eq_one V₀ V hV)) hpprime hp5
+        (s16e_card_eq_two_pow_rk_top (s15_LP_vtil_sq_eq_one V₀ V hV)) hpprime hp5
         (Mbar D.M V₀ V hV)
       have h2 := c.two_le_pRank_mbar hp
       omega

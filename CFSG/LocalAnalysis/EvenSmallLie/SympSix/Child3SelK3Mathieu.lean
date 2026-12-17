@@ -1,11 +1,14 @@
 module
 
-public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelK3MathieuCheck
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelK3SporSpec
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelStar
 public import CFSG.Sporadic.Mathieu.M22
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.Sporadic.Schreier.M23Base
+import Certificates.Kernel.LocalComp.K3M22
+import Certificates.Kernel.LocalComp.K3M23
+import Certificates.Kernel.LocalComp.K3M24
+public import Certificates.Certificate3956
 
 public section
 
@@ -54,7 +57,7 @@ theorem k3_M22 : K3 CFSG.Blueprint.NativeSporadic.M22 :=
     (gG := fun l => if l = 0 then m22gA else m22gB) (pair_gens rep_m22TA rep_m22TB
       (Subgroup.subset_closure (Set.mem_insert _ _))
       (Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)))
-    m22K3_check (a := 2) (m := 49280) (by rw [card_M22]; norm_num) (by norm_num) rfl
+    CertificateChecks.KernelLC.K3.M22.check_m22 (a := 2) (m := 49280) (by rw [card_M22]; norm_num) (by norm_num) rfl
 
 theorem excluded_M22 : ExcludedSource (CFSG.Blueprint.NativeSporadic.Carrier .M22) :=
   false_of_k3 k3_M22
@@ -68,7 +71,7 @@ theorem k3_M23 : K3 CFSG.Blueprint.NativeSporadic.M23 :=
     (gG := fun l => if l = 0 then m23gA else m23gB) (pair_gens rep_m23TA rep_m23TB
       (Subgroup.subset_closure (Set.mem_insert _ _))
       (Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)))
-    m23K3_check (a := 2) (m := 1133440) (by rw [CFSG.Sporadic.Schreier.m23_card]; norm_num)
+    CertificateChecks.KernelLC.K3.M23.check_ok (a := 2) (m := 1133440) (by rw [CFSG.Sporadic.Schreier.m23_card]; norm_num)
     (by norm_num) rfl
 
 theorem excluded_M23 : ExcludedSource (CFSG.Blueprint.NativeSporadic.Carrier .M23) :=
@@ -83,7 +86,7 @@ theorem k3_M24 : K3 CFSG.Blueprint.NativeSporadic.M24 :=
     (gG := fun l => if l = 0 then m24gA else m24gB) (pair_gens rep_m24TA rep_m24TB
       (Subgroup.subset_closure (Set.mem_insert _ _))
       (Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)))
-    m24K3_check (a := 3) (m := 9067520) (by rw [card_M24]; norm_num) (by norm_num) rfl
+    CertificateChecks.KernelLC.K3.M24.check_ok (a := 3) (m := 9067520) (by rw [card_M24]; norm_num) (by norm_num) rfl
 
 theorem excluded_M24 : ExcludedSource (CFSG.Blueprint.NativeSporadic.Carrier .M24) :=
   false_of_k3 k3_M24

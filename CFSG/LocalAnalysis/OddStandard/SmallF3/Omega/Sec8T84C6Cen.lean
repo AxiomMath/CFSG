@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -144,12 +145,6 @@ private def torsion (P : Subgroup Γ) (hcomm : ∀ p ∈ P, ∀ q ∈ P, p * q =
 
 private lemma torsion_le (P : Subgroup Γ) (hcomm : ∀ p ∈ P, ∀ q ∈ P, p * q = q * p) (n : ℕ) :
     torsion P hcomm n ≤ P := fun _ h => h.1
-
-private lemma card_dvd_card_of_le {H K : Subgroup Γ} (h : H ≤ K) :
-    Nat.card ↥H ∣ Nat.card ↥K := by
-  have e := (Subgroup.subgroupOfEquivOfLe h).toEquiv
-  rw [← Nat.card_congr e]
-  exact Subgroup.card_subgroup_dvd_card _
 
 private lemma prime_dvd_card_torsion {P : Subgroup Γ} [Finite P]
     (hcomm : ∀ p ∈ P, ∀ q ∈ P, p * q = q * p) {n q k r : ℕ}

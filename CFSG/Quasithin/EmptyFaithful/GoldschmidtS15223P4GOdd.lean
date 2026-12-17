@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4GSL3
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4Facts
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4GCover
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -11,13 +15,6 @@ namespace CFSG.Quasithin
 open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
 
 namespace S15223P4.G
-
-theorem exists_two_pow_mul_three_pow_of_dvd {N a b : ℕ} (h : N ∣ 2 ^ a * 3 ^ b) :
-    ∃ x y : ℕ, N = 2 ^ x * 3 ^ y := by
-  obtain ⟨k₁, k₂, h1, h2, rfl⟩ := Nat.dvd_mul.mp h
-  obtain ⟨x, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  obtain ⟨y, -, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp h2
-  exact ⟨x, y, rfl⟩
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -57,7 +54,7 @@ theorem isSolvable_sup (c : P4Ctx T Mc M H B₀ I X) :
   have hAJ : A ≤ Subgroup.normalizer (J : Set G) := fun x hx =>
     Subgroup.inf_normalizer_le_normalizer_inf
       ⟨c.A_le_normalizer_K hx, Subgroup.le_normalizer (inf_le_right (a := sOf152 T Mc M B₀) hx)⟩
-  have hcard := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hAJ
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hAJ
   have hK : Nat.card ↥(oTwoUpper H) = Nat.card ↥(pCoreOf 2 (oTwoUpper H)) * 9 := by
     rw [card_eq_card_pCoreOf_mul_relIndex (oTwoUpper H), c.relIndex_K]
   obtain ⟨i, hi⟩ := IsPGroup.iff_card.mp (pCoreOf_isPGroup 2 (oTwoUpper H))
@@ -67,15 +64,15 @@ theorem isSolvable_sup (c : P4Ctx T Mc M H B₀ I X) :
     rw [hK, hi] at h
     have h9 : (2 : ℕ) ^ i * 3 ^ 2 = 2 ^ i * 9 := by norm_num
     rwa [h9]
-  obtain ⟨x, y, hxy⟩ := exists_two_pow_mul_three_pow_of_dvd hJK
+  obtain ⟨x, y, hxy⟩ := exists_eq_two_pow_mul_three_pow hJK
   have hdvd : Nat.card ↥(J ⊔ A) ∣ 2 ^ (x + a) * 3 ^ y := by
     have h1 : Nat.card ↥(J ⊔ A) ∣ Nat.card ↥J * Nat.card ↥A :=
       hcard ▸ Dvd.intro _ rfl
     rw [hxy, ha] at h1
     have h2 : 2 ^ x * 3 ^ y * 2 ^ a = 2 ^ (x + a) * 3 ^ y := by ring
     rwa [h2] at h1
-  obtain ⟨x', y', hxy'⟩ := exists_two_pow_mul_three_pow_of_dvd hdvd
-  exact E6.Spor.isSolvable_of_card_two_pow_mul_three_pow hxy'
+  obtain ⟨x', y', hxy'⟩ := exists_eq_two_pow_mul_three_pow hdvd
+  exact Vol2Native.A312L.isSolvable_of_card_two_three hxy'
 
 theorem false_of_odd (hcover : AsA36NoOddCover) (c : P4Ctx T Mc M H B₀ I X)
     {n : ℕ} (hn : 1 < n) (hodd : Odd n) {F : Type} [Field F] [Fintype F]
@@ -93,7 +90,7 @@ theorem false_of_odd (hcover : AsA36NoOddCover) (c : P4Ctx T Mc M H B₀ I X)
   set A := sOf152 T Mc M B₀ ⊓ X with hA
   have hXN := le_normalizer_V X M I
   have hAX : IsSylowTwoOf A X :=
-    S153D.isSylowTwoOf_inf_of_isSubnormal (subnormal_of_mem_cComp c.comp) c.sylow
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp c.comp) c.sylow
   have hJY : J ≤ J ⊔ A := le_sup_left
   have hAY : A ≤ J ⊔ A := le_sup_right
   have hYX : J ⊔ A ≤ X := sup_le inf_le_right inf_le_right
@@ -125,7 +122,7 @@ theorem false_of_odd (hcover : AsA36NoOddCover) (c : P4Ctx T Mc M H B₀ I X)
   have hupc : u ∈ pCoreOf 2 X := by
     rw [← hC]
     exact ⟨hu.2, hcentr⟩
-  exact hu1 (Subtype.ext (eq_one_of_isPGroup_two_of_pow_three (pCoreOf_isPGroup 2 X) hupc hu3))
+  exact hu1 (Subtype.ext (CFSG.eq_one_of_pow_three (pCoreOf_isPGroup 2 X) hupc hu3))
 
 end S15223P4.G
 

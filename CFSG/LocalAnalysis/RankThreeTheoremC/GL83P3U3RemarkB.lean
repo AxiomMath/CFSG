@@ -11,6 +11,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerRank
 import CFSG.GroupTheory.SteinbergBKOddNoncyclicRankTwo
 import CFSG.RankThree.PartOne.D4RC.Burnside
 import CFSG.Assembly.OddCoreElimination.CentralizerContainmentKernel
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -72,37 +75,6 @@ namespace Case2Data3
 variable {p : ℕ} {Y : Type} [Group Y] [Finite Y] {P T D F : Subgroup Y} {x : Y}
 
 
-omit [Finite Y] in
-private theorem mem_map_conj_iff (L : Subgroup Y) (g y : Y) :
-    y ∈ L.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ L := by
-  rw [Subgroup.mem_map_equiv]
-  simp [MulAut.conj_symm_apply]
-
-omit [Finite Y] in
-private theorem center_map_conj_ne_bot {L : Subgroup Y} (g : Y) (hc : center L ≠ ⊥) :
-    center (L.map (MulAut.conj g).toMonoidHom) ≠ ⊥ := by
-  obtain ⟨⟨⟨a, haL⟩, hac⟩, ha1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hc
-  have hcomm : ∀ b ∈ L, b * a = a * b := fun b hb =>
-    congrArg Subtype.val (mem_center_iff.mp hac ⟨b, hb⟩)
-  have hmem : g * a * g⁻¹ ∈ L.map (MulAut.conj g).toMonoidHom := by
-    rw [mem_map_conj_iff]
-    have e : g⁻¹ * (g * a * g⁻¹) * g = a := by group
-    rw [e]
-    exact haL
-  refine Subgroup.ne_bot_iff_exists_ne_one.mpr ⟨⟨⟨g * a * g⁻¹, hmem⟩, ?_⟩, ?_⟩
-  · rw [mem_center_iff]
-    rintro ⟨b, hb⟩
-    apply Subtype.ext
-    have hb' : g⁻¹ * b * g ∈ L := (mem_map_conj_iff L g b).mp hb
-    have h1 := hcomm _ hb'
-    show b * (g * a * g⁻¹) = g * a * g⁻¹ * b
-    calc b * (g * a * g⁻¹) = g * ((g⁻¹ * b * g) * a) * g⁻¹ := by group
-      _ = g * (a * (g⁻¹ * b * g)) * g⁻¹ := by rw [h1]
-      _ = g * a * g⁻¹ * b := by group
-  · intro e
-    have e1 : g * a * g⁻¹ = 1 := congrArg (fun z => z.1.1) e
-    exact ha1 (Subtype.ext (Subtype.ext (conj_eq_one_iff.mp e1)))
-
 theorem mem_of_cyclic_sylow (h : Case2Data3 p P T D F x) (hInn : KFactInnerAction)
     {L : Subgroup Y} (hL : IsComponentOf L ⊤) (hZ : center L = ⊥)
     (hcyc : ∀ S : Sylow p L, IsCyclic (S : Subgroup L)) : x ∈ L := by
@@ -154,7 +126,7 @@ theorem mem_of_cyclic_sylow (h : Case2Data3 p P T D F x) (hInn : KFactInnerActio
   have hrp : r ^ p = 1 := by
     have h1 : r ^ p * (r⁻¹ * x) ^ p = 1 := by
       rw [← hrc.mul_pow, mul_inv_cancel_left, hxp]
-    exact GL83Generic5MComp.eq_one_of_mem_of_mem_centralizer hZ (pow_mem hrQK.2 p)
+    exact thc_eq_one hZ (pow_mem hrQK.2 p)
       ((eq_inv_of_mul_eq_one_left h1) ▸ inv_mem (pow_mem hc p))
   have hro : orderOf r = p := by
     refine orderOf_eq_prime hrp fun hr1 => hxC ?_
@@ -231,7 +203,7 @@ theorem isCyclic_sylow_of_moved (h : Case2Data3 p P T D F x) {L : Subgroup Y}
     intro e he
     have h1 : e ∈ L := hBL he.1
     have h2 : e ∈ centralizer (L : Set Y) := hLL' (hB₂L he.2)
-    exact mem_bot.mpr (GL83Generic5MComp.eq_one_of_mem_of_mem_centralizer hZ h1 h2)
+    exact mem_bot.mpr (thc_eq_one hZ h1 h2)
   have hB₂el : IsElemAbelian p B₂ := by
     have := hBel.1
     refine ⟨⟨⟨fun a b => ?_⟩⟩, fun y hy => ?_⟩
@@ -262,7 +234,7 @@ theorem F_mem_normalizer (h : Case2Data3 p P T D F x) (hInn : KFactInnerAction)
   set L' : Subgroup Y := L.map (MulAut.conj f).toMonoidHom with hL'def
   have hL' : IsComponentOf L' ⊤ :=
     (CFSG.ComponentClassification.LocalComponents.equiv_iff (MulAut.conj f) L).mpr hL
-  have hmem' : ∀ y, y ∈ L' ↔ f⁻¹ * y * f ∈ L := fun y => mem_map_conj_iff L f y
+  have hmem' : ∀ y, y ∈ L' ↔ f⁻¹ * y * f ∈ L := fun y => gamma_le_of_le_lift_aux_mem_map_conj L f y
   have hne : L ≠ L' := by
     intro e
     apply hfN
@@ -277,7 +249,7 @@ theorem F_mem_normalizer (h : Case2Data3 p P T D F x) (hInn : KFactInnerAction)
     by_contra hc
     exact hne (h.eq_of_center_ne_bot hL hL' hc (center_map_conj_ne_bot f hc))
   have hinf : ∀ w, w ∈ L → w ∈ L' → w = 1 := fun w hwL hwL' =>
-    GL83Generic5MComp.eq_one_of_mem_of_mem_centralizer
+    thc_eq_one
       hZL hwL (mem_centralizer_iff.mpr fun g hg => hcomm g hg w hwL')
   have hxL : x ∈ L :=
     h.mem_of_cyclic_sylow hInn hL hZL (fun S => h.isCyclic_sylow_of_moved hL hZL hfN S)
@@ -302,12 +274,6 @@ private theorem kFactHeis_p {p : ℕ} (hp3 : p = 3) (h123 : KFactWeakClosureHeis
               A.map (MulAut.conj g).toMonoidHom ≠ A := by
   subst hp3
   exact h123
-
-private theorem false_isElemAbelian_zpowers {p : ℕ} {X : Type} [Group X] {g : X}
-    (hg : g ^ p = 1) : IsElemAbelian p (zpowers g) := by
-  refine ⟨inferInstance, fun y hy => ?_⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hg, one_zpow]
 
 namespace Case2Data3
 
@@ -586,32 +552,6 @@ theorem false_of_faithful (h : Case2Data3 p P T D F x) (h123 : KFactWeakClosureH
 end Case2Data3
 
 
-private theorem exists_mul_of_mem_sup {Y : Type} [Group Y] (A C : Subgroup Y)
-    (hcomm : ∀ a ∈ A, ∀ c ∈ C, a * c = c * a) :
-    ∀ v ∈ A ⊔ C, ∃ a ∈ A, ∃ c ∈ C, v = a * c := by
-  intro v hv
-  rw [Subgroup.sup_eq_closure] at hv
-  induction hv using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact ⟨x, hx, 1, C.one_mem, by simp⟩
-    · exact ⟨1, A.one_mem, x, hx, by simp⟩
-  | one => exact ⟨1, A.one_mem, 1, C.one_mem, by simp⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨a, ha, c, hc, rfl⟩ := hx
-    obtain ⟨a', ha', c', hc', rfl⟩ := hy
-    refine ⟨a * a', A.mul_mem ha ha', c * c', C.mul_mem hc hc', ?_⟩
-    have h1 := hcomm a' ha' c hc
-    calc a * c * (a' * c') = a * (c * a') * c' := by group
-      _ = a * (a' * c) * c' := by rw [← h1]
-      _ = a * a' * (c * c') := by group
-  | inv x _ hx =>
-    obtain ⟨a, ha, c, hc, rfl⟩ := hx
-    refine ⟨a⁻¹, A.inv_mem ha, c⁻¹, C.inv_mem hc, ?_⟩
-    have h1 := hcomm a ha c hc
-    calc (a * c)⁻¹ = (c * a)⁻¹ := by rw [h1]
-      _ = a⁻¹ * c⁻¹ := by group
-
 namespace Case2Data3
 
 variable {p : ℕ} {Y : Type} [Group Y] [Finite Y] {P T D F : Subgroup Y} {x : Y}
@@ -643,7 +583,7 @@ private theorem V_exp (h : Case2Data3 p P T D F x) : ∀ v ∈ T ⊔ zpowers x, 
     have := pow_orderOf_eq_one x
     rwa [h.pdata.x_ord] at this
   intro v hv
-  obtain ⟨t, ht, c, hc, rfl⟩ := exists_mul_of_mem_sup T (zpowers x) h.comm_T_zpowers v hv
+  obtain ⟨t, ht, c, hc, rfl⟩ := case2ab_core_exists_mul_of_mem_sup T (zpowers x) h.comm_T_zpowers v hv
   rw [Commute.mul_pow (h.comm_T_zpowers t ht c hc), h.pdata.T_exp t ht]
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc
   rw [one_mul, ← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hxp, one_zpow]
@@ -664,7 +604,7 @@ theorem eq_of_complements (h : Case2Data3 p P T D F x) {T' : Subgroup Y}
   have := h.fact
   have hcommV : ∀ v ∈ T ⊔ zpowers x, ∀ c ∈ zpowers x, v * c = c * v := by
     intro v hv c hc
-    obtain ⟨t, ht, c', hc', rfl⟩ := exists_mul_of_mem_sup T (zpowers x) h.comm_T_zpowers v hv
+    obtain ⟨t, ht, c', hc', rfl⟩ := case2ab_core_exists_mul_of_mem_sup T (zpowers x) h.comm_T_zpowers v hv
     have h2 : c' * c = c * c' := by
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc'
@@ -689,7 +629,7 @@ theorem eq_of_complements (h : Case2Data3 p P T D F x) {T' : Subgroup Y}
         intro q
         obtain ⟨v, rfl⟩ := QuotientGroup.mk_surjective q
         have hv : (v : Y) ∈ T' ⊔ zpowers x := by rw [hT'Λ']; exact v.2
-        obtain ⟨a, ha, c, hc, hvac⟩ := exists_mul_of_mem_sup T' (zpowers x)
+        obtain ⟨a, ha, c, hc, hvac⟩ := case2ab_core_exists_mul_of_mem_sup T' (zpowers x)
           (fun a ha c hc => hcommV a (hT'V ha) c hc) v hv
         refine ⟨⟨c, hc⟩, ?_⟩
         show (QuotientGroup.mk ⟨c, hXV c hc⟩ : (↥(T ⊔ zpowers x)) ⧸ T'.subgroupOf (T ⊔ zpowers x))
@@ -719,7 +659,7 @@ theorem eq_of_complements (h : Case2Data3 p P T D F x) {T' : Subgroup Y}
     refine le_antisymm ?_ hTT'
     intro a ha
     obtain ⟨t, ht, c, hc, rfl⟩ :=
-      exists_mul_of_mem_sup T (zpowers x) h.comm_T_zpowers a (hT'V ha)
+      case2ab_core_exists_mul_of_mem_sup T (zpowers x) h.comm_T_zpowers a (hT'V ha)
     have hc' : c ∈ T' := by
       have := T'.mul_mem (T'.inv_mem (hTT' ht)) ha
       simpa using this
@@ -826,27 +766,6 @@ end Case2Data3
 namespace Case2Data3
 
 variable {p : ℕ} {Y : Type} [Group Y] [Finite Y] {P T D F : Subgroup Y} {x : Y}
-
-omit [Finite Y] in
-private theorem cc_mem_zOf {z : Y} : z ∈ zOf T ↔ z ∈ T ∧ ∀ g ∈ T, g * z = z * g := by
-  unfold zOf
-  rw [Subgroup.mem_inf, Subgroup.mem_centralizer_iff]
-  rfl
-
-omit [Finite Y] in
-private theorem cc_conj_mem_centralizer {L : Subgroup Y} {g c : Y}
-    (hg : g ∈ normalizer (L : Set Y)) (hc : c ∈ centralizer (L : Set Y)) :
-    g * c * g⁻¹ ∈ centralizer (L : Set Y) := by
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro l hl
-  have hm : g⁻¹ * l * g ∈ (L : Set Y) := by
-    refine (Subgroup.mem_normalizer_iff.mp hg (g⁻¹ * l * g)).mpr ?_
-    rw [show g * (g⁻¹ * l * g) * g⁻¹ = l by group]
-    exact hl
-  have key := hc (g⁻¹ * l * g) hm
-  calc l * (g * c * g⁻¹) = g * ((g⁻¹ * l * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * l * g)) * g⁻¹ := by rw [key]
-    _ = g * c * g⁻¹ * l := by group
 
 private theorem cc_aux (h : Case2Data3 p P T D F x) {C : Subgroup Y} (hCle : C ≤ P)
     (hCP : ∀ q ∈ P, ∀ c ∈ C, q * c * q⁻¹ ∈ C) (hCF : ∀ f ∈ F, ∀ c ∈ C, f * c * f⁻¹ ∈ C)
@@ -993,10 +912,10 @@ theorem centralizer_cases (h : Case2Data3 p P T D F x) (hInn : KFactInnerAction)
   refine cc_aux (C := P ⊓ centralizer (L : Set Y)) h inf_le_left ?_ ?_ ?_ ?_
   · intro q hq c hc
     exact Subgroup.mem_inf.mpr ⟨P.mul_mem (P.mul_mem hq (Subgroup.mem_inf.mp hc).1) (P.inv_mem hq),
-      cc_conj_mem_centralizer (hPN hq) (Subgroup.mem_inf.mp hc).2⟩
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hPN hq) (Subgroup.mem_inf.mp hc).2⟩
   · intro f hf c hc
     exact Subgroup.mem_inf.mpr ⟨h.F_mem_normalizer_P f hf c (Subgroup.mem_inf.mp hc).1,
-      cc_conj_mem_centralizer (h.F_mem_normalizer hInn hL hf) (Subgroup.mem_inf.mp hc).2⟩
+      EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (h.F_mem_normalizer hInn hL hf) (Subgroup.mem_inf.mp hc).2⟩
   · intro hx
     apply h.not_le_centralizer_x hL
     intro l hl

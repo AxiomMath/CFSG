@@ -33,7 +33,7 @@ theorem ggFieldRankTransfer_of_bounds {τ : Tag} {K : Type} [Field K] [Finite K]
   · have hB1 : Nat.card B ≤ 1 := by simpa [h0] using hRank B hB
     have hBpos : 0 < Nat.card B := Nat.card_pos
     have hBone : Nat.card B = 1 := by omega
-    refine ⟨⊥, CFSG.Open.isElemAbelian_bot p, by simp, ?_⟩
+    refine ⟨⊥, LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux p, by simp, ?_⟩
     rw [hBone, Subgroup.card_bot, mul_one]
     exact hp.one_lt.le
   · have hm : 1 ≤ a := Nat.pos_of_ne_zero h0

@@ -103,7 +103,7 @@ theorem bFixOuterSquare : L34BFixOuterSquareFact := by
     refine Or.inr (Or.inl ⟨nfM l v, nfM_mem_aHat h hκ hv hvA, ?_, ?_⟩)
     · have hu := mulM_lt (mulM_lt hv (betaYM_lt ht hi hv)) hw0
       rw [show nf l kw a b = nfM l (kw, a, b) from rfl, u_nfM h ht hi hβr hv hw0, sq,
-        nfM_mul h hu hu, MonoidHom.mem_ker, q_nfM h (mulM_lt hu hu), hv2, wordPerm_tg_zero']
+        nfM_mul h hu hu, MonoidHom.mem_ker, q_nfM h (mulM_lt hu hu), hv2, CFSG.ComponentClassification.GrSLit.L34Facts.wordPerm_tg_zero]
     · have hu := mulM_lt (mulM_lt hv (betaYM_lt ht hi hv)) hw0
       rw [show nf l kw a b = nfM l (kw, a, b) from rfl, u_nfM h ht hi hβr hv hw0, sq,
         nfM_mul h hu hu, ← nfM_one]
@@ -119,7 +119,7 @@ theorem bFixOuterSquare : L34BFixOuterSquareFact := by
     rw [show nf l kv av bv = nfM l (kv, av, bv) from rfl,
       show nf l kw a b = nfM l (kw, a, b) from rfl, u_nfM h ht hi hβr hv0 hw0]
     refine ⟨?_, ?_, ?_⟩
-    · rw [MonoidHom.mem_ker, q_nfM h hu, hq0, wordPerm_tg_zero']
+    · rw [MonoidHom.mem_ker, q_nfM h hu, hq0, CFSG.ComponentClassification.GrSLit.L34Facts.wordPerm_tg_zero]
     · rw [sq, nfM_mul h hu hu, ← nfM_one]
       exact (eqKM_iff h hκ (mulM_lt hu hu) (by decide)).1 hsq
     · intro he
@@ -130,13 +130,5 @@ theorem bFixOuterSquare : L34BFixOuterSquareFact := by
 end CFSG.ComponentClassification.GrSLit.L34Facts.Real
 
 namespace CFSG.ComponentClassification.GrSLit
-
-theorem l34BFixExponentFact :
-    L34BFixExponentFact :=
-  L34Facts.Real.bFixExponent
-
-theorem l34BFixOuterSquareFact :
-    L34BFixOuterSquareFact :=
-  L34Facts.Real.bFixOuterSquare
 
 end CFSG.ComponentClassification.GrSLit

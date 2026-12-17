@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.ONPair.NQOvergroups
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ONPair.NQFacts
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ONPair.NQRelab
 import Mathlib.Tactic.FinCases
+import CFSG.Mathlib.Combinatorics.Quiver.Schreier
 
 public section
 

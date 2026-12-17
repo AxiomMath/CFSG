@@ -16,7 +16,6 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.ClassicalInvolution.QuaternionStructure
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -47,7 +46,6 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureConjugation
@@ -55,7 +53,6 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProper
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyData
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyProper
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B1MoreElevenD
 public import CFSG.Quasithin.Background.B1MoreElevenF
@@ -63,7 +60,6 @@ public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -94,7 +90,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
@@ -107,6 +102,9 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -199,7 +197,7 @@ theorem lieModel_range_sl {G : Type} [Group G] {k f : ℕ} {D' : Type} [Field D'
       rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hv w]
   have e := CFSG.LieType.CurtisTits.centerQuotientEquivOfSurjective ψ'.rangeRestrict
     ψ'.rangeRestrict_surjective (by rw [MonoidHom.ker_rangeRestrict]; exact hker) hZ
-  exact Or.inl ⟨by decide, statedClassicalModel_of_mulEquiv' e
+  exact Or.inl ⟨by decide, Open.StatedAPI.statedClassicalModel_of_mulEquiv e
     (CFSG.LieType.Universal.SpecialLinear.statedClassicalModel_center_quotient k D' hadm hD')⟩
 
 theorem ne_three_of_not_dvd {p f : ℕ} (hq1 : ¬ p ∣ 2 ^ f - 1) (hq2 : ¬ p ∣ 2 ^ f + 1) :
@@ -281,7 +279,7 @@ theorem not_ggNbrClauseFiveMarking_sl {G : Type} [Group G] [Finite G] {k : ℕ} 
             unfold MarkedModel at h
             rwa [hc] at h
           exact CFSG.SeitzReduction.RankOne.sl2EvenTypeDet _ f _ _ _ hL
-            (CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hX') hX'
+            (LieModel.admissible hX') hX'
         · have hX' : LieModel (↥ψ'.range ⧸ Subgroup.center ↥ψ'.range) (markTag lab)
               (markRank lab) 2 (markDeg lab) := by
             have h := hX

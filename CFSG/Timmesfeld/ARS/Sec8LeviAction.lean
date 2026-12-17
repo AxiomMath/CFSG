@@ -3,6 +3,7 @@ module
 public import CFSG.Timmesfeld.ARS.Sec8Sigma
 public import CFSG.Timmesfeld.ARS.Sec8Components
 public import CFSG.Timmesfeld.ARS.Sec8Projection
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 

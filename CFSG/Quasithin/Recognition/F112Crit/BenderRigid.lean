@@ -14,7 +14,10 @@ import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProperPair
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyData
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureSylowAssemblyProper
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureTwoCoreGrowthLinearFrobenius
-import CFSG.StronglyEmbedded.MatrixGroups.PSL2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -25,20 +28,6 @@ open CFSG.Open CFSG.GH74.Uniqueness.Bender
 section Aux
 
 variable {K : Type*} [Group K]
-
-private theorem autPow_apply_mem {H : Subgroup K} {σ : MulAut K} (hσ : ∀ x ∈ H, σ x ∈ H)
-    (m : ℕ) {x : K} (hx : x ∈ H) : (σ ^ m) x ∈ H := by
-  induction m with
-  | zero => simpa using hx
-  | succ m ih =>
-    rw [pow_succ', MulAut.mul_apply]
-    exact hσ _ ih
-
-private theorem autPow_apply_eq {σ : MulAut K} {x : K} (hx : σ x = x) (m : ℕ) :
-    (σ ^ m) x = x := by
-  induction m with
-  | zero => simp
-  | succ m ih => rw [pow_succ', MulAut.mul_apply, ih, hx]
 
 private theorem commutator_mem_rootCenter {Q : Subgroup K}
     (hsq : ∀ x ∈ Q, x * x ∈ rootCenter Q) {x y : K} (hx : x ∈ Q) (hy : y ∈ Q) :
@@ -89,7 +78,7 @@ private theorem aut_eq_one_of_eq_conj_cartan [Finite K] {q i e : ℕ} {P : Subgr
   rw [hZ, Subgroup.mem_bot] at h2
   have hodd : Odd (orderOf d₀) :=
     Odd.of_dvd_nat hc.odd_card_cartan (Subgroup.orderOf_dvd_natCard (cartan P t) hd₀)
-  have hd1 : d₀ = 1 := RonanF13.eq_one_of_odd_orderOf_of_pow' hodd h2
+  have hd1 : d₀ = 1 := eq_one_of_odd_orderOf hodd h2
   rw [hσc, hd1, map_one]
 
 end Aux
@@ -221,7 +210,7 @@ theorem BenderType.isRigidQuot {K : Type} [Group K] [Finite K]
   rigid := by
     intro P
     obtain ⟨t, hc⟩ := h.exists_benderCore P
-    have hti : t⁻¹ = t := inv_eq_of_mul_self hc.sq_eq_one
+    have hti : t⁻¹ = t := inv_eq_of_sq hc.sq_eq_one
     have : IsSimpleGroup K := h.isSimple
     have hne : borel (P : Subgroup K) ≠ ⊤ := by
       intro htop

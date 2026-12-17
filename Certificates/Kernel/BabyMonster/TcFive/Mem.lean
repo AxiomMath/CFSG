@@ -2,9 +2,6 @@ module
 
 public import Certificates.Kernel.BabyMonster.RegTabTwin
 public import Certificates.Kernel.BabyMonster.RegMem
-public import CFSG.Certificates.Kernel.BabyMonster.TcFive.All
-public import CFSG.Certificates.Kernel.BabyMonster.Five.All
-public import CFSG.Certificates.Kernel.BabyMonster.FiveA.All
 public import CFSG.Certificates.Kernel.BabyMonster.Seeds.Check0
 public import CFSG.Certificates.Kernel.BabyMonster.Seeds.Check2
 public import CFSG.Sporadic.Bridge.BTcData

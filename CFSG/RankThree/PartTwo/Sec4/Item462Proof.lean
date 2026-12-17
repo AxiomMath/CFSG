@@ -256,7 +256,7 @@ theorem item4_62_of (h45 : Item4_5) (h41 : Item4_1LargePrime)
   have hU2 : IsPGroup 2 U := IsPGroup.of_card (n := 2) (by rw [hU4]; norm_num)
   have hAU : A ≤ Subgroup.normalizer (U : Set G) := by
     rw [← hUA]
-    exact Sec6.le_normalizer_commutator_right U A
+    exact Subgroup.normalizer_commutator_ge_right U A
   have hUinv : U ∈ invariantPiSubgroups ⊤ A (piOf 2) :=
     (mem_invariantPiSubgroups_piOf_iff Nat.prime_two).mpr ⟨le_top, hU2, hAU⟩
   have hUcomm : ⁅A, U⁆ = U := by

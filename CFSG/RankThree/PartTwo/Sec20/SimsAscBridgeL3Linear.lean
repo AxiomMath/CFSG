@@ -3,24 +3,13 @@ module
 public import Mathlib.LinearAlgebra.Charpoly.Basic
 import CFSG.LieType.BorelTits.Flag
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.Defs
+import CFSG.Mathlib.Algebra.Ring.Nat
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec20
 
 namespace L3Linear
-
-theorem sub_one_pow_two_pow {R : Type*} [Ring R] (h2 : (2 : R) = 0) (x : R) (k : ℕ) :
-    (x - 1) ^ 2 ^ k = x ^ 2 ^ k - 1 := by
-  have h1 : (-1 : R) = 1 := by
-    rw [neg_eq_iff_add_eq_zero, one_add_one_eq_two, h2]
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [pow_succ, pow_mul, pow_mul, ih]
-    set y := x ^ 2 ^ k
-    have e : (y - 1) ^ 2 = y ^ 2 - 2 * y + 1 := by noncomm_ring
-    rw [e, h2, zero_mul, sub_zero, sub_eq_add_neg, h1]
 
 variable {F : Type*} [Field F] [CharP F 2]
 
@@ -102,10 +91,10 @@ variable (F) in
 @[expose] noncomputable def rho3 : SL(3, F) →* Module.End F (Fin 3 → F) where
   toFun g := Matrix.toLin' (g : Matrix (Fin 3) (Fin 3) F)
   map_one' := by
-    rw [Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_one]
+    rw [Matrix.SpecialLinearGroup.coe_one, Matrix.toLin'_apply', Matrix.mulVecLin_one]
     rfl
   map_mul' g h := by
-    rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin'_mul]
+    rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
     rfl
 
 omit [CharP F 2] in

@@ -29,7 +29,7 @@ theorem centralizes_of_normal_sup {U O : Subgroup X} {t w g : X} (hO : O.Normal)
       rw [h] at hordO
       exact (Nat.not_even_iff_odd.2 hOodd) (even_iff_two_dvd.2 hordO)
   have h1 : g⁻¹ * u * g ∈ U ⊔ O := by
-    have := hN.conj_mem u (mem_sup_left hu) g⁻¹
+    have := hN.conj_mem u (Subgroup.mem_sup_left hu) g⁻¹
     simpa using this
   obtain ⟨u₁, hu₁, o₁, ho₁, hdec⟩ : ∃ u₁ ∈ U, ∃ o₁ ∈ O, u₁ * o₁ = g⁻¹ * u * g := by
     have hset := Subgroup.mul_normal U O

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20zbb
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -78,23 +80,6 @@ section Generic
 
 variable {X : Type} [Group X]
 
-theorem uc22pwt_mem_normalizer_sup {S T : Subgroup X} {x : X} (hS : x ∈ normalizer (S : Set X))
-    (hT : x ∈ normalizer (T : Set X)) : x ∈ normalizer ((S ⊔ T : Subgroup X) : Set X) := by
-  have key : ∀ z : X, z ∈ normalizer (S : Set X) → z ∈ normalizer (T : Set X) →
-      ∀ y ∈ S ⊔ T, z * y * z⁻¹ ∈ S ⊔ T := by
-    intro z hzS hzT
-    have hle : S ⊔ T ≤ (S ⊔ T).comap (MulAut.conj z).toMonoidHom := by
-      refine sup_le (fun s hs => ?_) (fun t ht => ?_)
-      · exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.1 hzS s).1 hs)
-      · exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.1 hzT t).1 ht)
-    exact fun y hy => hle hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => key x hS hT y hy, fun hy => ?_⟩
-  have h1 := key x⁻¹ (inv_mem hS) (inv_mem hT) _ hy
-  have e : x⁻¹ * (x * y * x⁻¹) * x⁻¹⁻¹ = y := by group
-  rwa [e] at h1
-
 theorem uc22pwt_mem_normalizer_of_part {U A B : Subgroup X} (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a)
     (hUsplit : U ≤ (U ⊓ A) ⊔ (U ⊓ B)) {x : X} (hxA : x ∈ A)
     (hx : x ∈ normalizer ((U ⊓ A : Subgroup X) : Set X)) : x ∈ normalizer (U : Set X) := by
@@ -112,7 +97,7 @@ theorem uc22pwt_mem_normalizer_of_part {U A B : Subgroup X} (hcomm : ∀ a ∈ A
         exact mul_left_cancel h1
       rwa [e] at hy
   have hU : (U ⊓ A) ⊔ (U ⊓ B) = U := le_antisymm (sup_le inf_le_left inf_le_left) hUsplit
-  have := uc22pwt_mem_normalizer_sup hx hB
+  have := mem_normalizer_sup_of_mem hx hB
   rwa [hU] at this
 
 theorem uc22pwt_mem_normalizer_aut (φ : MulAut X) {S S' : Subgroup X}
@@ -424,7 +409,7 @@ theorem h'_norm : ρ τ h ∈ normalizer (U : Set X) :=
 omit [Finite X] in
 theorem inv_pow {g : Γ} (hg : g ∈ uc22pwtStab2 ρ A₁ A₂) (k : ℕ) :
     ρ g (h ^ k) ∈ zpowers (h ^ k) ⊔ (U ⊓ A₁) := by
-  obtain ⟨y, hy, u, hu, hyu⟩ := uc22pws_exists_mul_of_mem_sup
+  obtain ⟨y, hy, u, hu, hyu⟩ := mem_sup_decomp
     (Subgroup.zpowers_le.2 El.h_norm₁) (El.hinv g hg)
   obtain ⟨s, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
   obtain ⟨u', hu', hk⟩ := uc22pwt_pow_mul_mem El.h_norm₁ s hu k

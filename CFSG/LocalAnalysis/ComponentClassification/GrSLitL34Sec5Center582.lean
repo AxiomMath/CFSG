@@ -77,20 +77,20 @@ theorem exists_unbalancing_commutator
         rw [mul_assoc, ← mul_assoc t a t, ← hat]; group, ha2,
         show t * t = 1 by rw [← pow_two, ← hto, pow_orderOf_eq_one], one_mul]
     obtain ⟨-, u₁, hu₁, hu₁n⟩ := l34Lemma53_of_inputs hS hU hheld hSol hGW G L t S T hset a haS
-      hao haK (mem_sup_left (mem_inf.mp ha).2)
+      hao haK (Subgroup.mem_sup_left (mem_inf.mp ha).2)
     have hw' : w ∈ omegaOne (S ⊓ coreActionKernel L) := subset_closure
       ⟨mem_inf.mpr ⟨(mem_inf.mp (mem_inf.mp hw).1).1,
         zStarIn_le_coreActionKernel L (mem_inf.mp hw).2⟩, hw2⟩
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hu₁
     rcases hu₁ with rfl | rfl
-    · exact ⟨u₁, ⟨mem_sup_left ha, hao, hu₁n⟩, w, hw', hw1, hwc⟩
+    · exact ⟨u₁, ⟨Subgroup.mem_sup_left ha, hao, hu₁n⟩, w, hw', hw1, hwc⟩
     · have hcen : S ⊓ L ⊓ centralizer ({a * t} : Set G) =
           S ⊓ L ⊓ centralizer ({a} : Set G) := by
         ext s
         simp only [mem_inf, mem_centralizer_singleton_iff]
         exact ⟨fun ⟨h1, h2⟩ => ⟨h1, (commute_mul_iff (hZS s h1.1)).mp h2⟩,
           fun ⟨h1, h2⟩ => ⟨h1, (commute_mul_iff (hZS s h1.1)).mpr h2⟩⟩
-      refine ⟨a * t, ⟨mul_mem (mem_sup_left ha) (mem_sup_right (mem_zpowers t)), hato, hu₁n⟩,
+      refine ⟨a * t, ⟨mul_mem (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right (mem_zpowers t)), hato, hu₁n⟩,
         w, hw', hw1, ?_⟩
       rw [hcen]
       exact hwc

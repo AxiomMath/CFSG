@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwE6DeltaCenter
 public import CFSG.LocalAnalysis.StandardType.GGAssemblySixDefs
 public import CFSG.LocalAnalysis.StandardType.GGBstarDeltaUnitaryDesc
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -109,7 +111,7 @@ theorem bstar_data (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) {p : ℕ} (hp 
   by_cases h3 : p = 3
   · exact ⟨ggBstarBoundInn_of_R hp hZ (hB3 h3).1, Or.inr (hB3 h3).2⟩
   · exact ⟨ggBstarBoundInn_of_R hp hZ (hB h3), Or.inl (ggDeltaLocal_twE6 hn hK hp
-      (TableBU.ne_two_of_dvd_two_pow_add_one hn hpn) h3 _)⟩
+      (ne_two_of_dvd_two_pow_add_one hn hpn) h3 _)⟩
 
 theorem endNode_data (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) {p : ℕ} (hp : p.Prime)
     (hpn : p ∣ 2 ^ n + 1) (hT : GGTorusLift p (liftRank p) (RecipeR K n))
@@ -123,8 +125,8 @@ theorem endNode_data (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 2) {p : ℕ} (h
     refine ggEndNodeAdm_of_pow_eq_one (TableBUR.ggEndNodeAdm_of_eltAdm
       (fun φ hφ => ggOutdiagPrime_twE6 hn hK hp h3 φ hφ.1 hφ.2) hZ ?_ (hE h3))
     intro L' _ _ ψ hψ hker hperf
-    rw [TableBUR.ker_eq_center_of_surjective hψ hker hZ]
-    exact ggCenterPrime_twE6 hn hK hp (TableBU.ne_two_of_dvd_two_pow_add_one hn hpn) h3 L' ψ hψ
+    rw [ker_eq_center_of_surjective_of_center_eq_bot hψ hker hZ]
+    exact ggCenterPrime_twE6 hn hK hp (ne_two_of_dvd_two_pow_add_one hn hpn) h3 L' ψ hψ
       hker hperf
 
 end TwE6Delta

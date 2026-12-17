@@ -86,7 +86,7 @@ theorem ffCentCyclicSylow_M
     rw [hinf, Subgroup.card_bot, mul_one, hAel.2] at this
     rw [this]; norm_num
   have hAcen : A ≤ Cen b := fun a ha =>
-    Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_isElemAb hAel a ha b b_mem_A₁)
+    Subgroup.mem_centralizer_singleton_iff.mpr (S59.comm_elemAb hAel a ha b b_mem_A₁)
   have hQC : P' ⊔ A ≤ Cen b := sup_le (hP'L.trans hB.hyp.hLC) hAcen
   have hQdvd : Nat.card ↥(P' ⊔ A) ∣ 3 * 1451520 := by
     rw [← card_cen_b hB h0]; exact Subgroup.card_dvd_of_le hQC
@@ -143,7 +143,7 @@ theorem ffCentCyclicSylow_M
     have := congrArg (fun z : ↥(P : Subgroup ↥(CenS M)) => (((z : ↥(CenS M)) : G)))
       (hexp ⟨x, hx⟩)
     simpa using this
-  have hAcomm : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a := comm_of_isElemAb hAel
+  have hAcomm : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a := S59.comm_elemAb hAel
   have hmulset := Subgroup.coe_mul_of_left_le_normalizer_right P' A hnorm
   have hQmem : ∀ x ∈ P' ⊔ A, ∃ p ∈ P', ∃ a ∈ A, x = p * a := by
     intro x hx

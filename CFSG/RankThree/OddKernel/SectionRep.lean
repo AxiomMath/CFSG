@@ -100,7 +100,7 @@ theorem finrank_eq_of_trivial_factor [FiniteDimensional K W] {α : Y →* (W ≃
     {U U' : Submodule K W} (h : IsIrreducibleFactor α U U')
     (htriv : ∀ y, ∀ w ∈ U', α y w - w ∈ U) : finrank K U' = finrank K U + 1 := by
   obtain ⟨-, -, hlt, hirr⟩ := h
-  obtain ⟨w, hwU', hwU⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨w, hwU', hwU⟩ := exists_mem_notMem_of_lt hlt
   set X := U ⊔ Submodule.span K {w} with hX
   have hXinv : ∀ y, ∀ x ∈ X, α y x ∈ X := by
     intro y x hx
@@ -138,7 +138,7 @@ theorem finrank_inf_fixSpace_conj [FiniteDimensional K W] (α : Y →* (W ≃ₗ
   have hmap : (X ⊓ fixSpace (α t).toLinearMap).map (α g).toLinearMap =
       X ⊓ fixSpace (α (g * t * g⁻¹)).toLinearMap := by
     ext v
-    simp only [Submodule.mem_map, Submodule.mem_inf, mem_fixSpace, LinearEquiv.coe_coe]
+    simp only [Submodule.mem_map, Submodule.mem_inf, mem_fixSpace, LinearEquiv.coe_toLinearMap]
     constructor
     · rintro ⟨x, ⟨hx, hxt⟩, rfl⟩
       refine ⟨hX g x hx, ?_⟩

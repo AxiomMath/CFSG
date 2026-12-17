@@ -14,18 +14,18 @@ variable {α : Type*} [Fintype α] [DecidableEq α]
 
 theorem exists_conj_pow_support {c : Perm α} (hc : c.IsCycle) {m : ℕ}
     (hm : m.Coprime (orderOf c)) :
-    ∃ h : Perm α, h * c * h⁻¹ = c ^ m ∧ ∀ x ∉ c.support, h x = x := by
+    ∃ h : Perm α, h * c * h⁻¹ = c ^ m ∧ ∀ x ∉ c.supportFinset, h x = x := by
   have hcm : (c ^ m).IsCycle := hc.pow_iff.mpr hm
-  have hsupp : (c ^ m).support = c.support := support_pow_coprime hm
+  have hsupp : (c ^ m).supportFinset = c.supportFinset := supportFinset_pow_coprime hm
   obtain ⟨h₀, hh₀⟩ := isConj_iff.mp (hc.isConj hcm (by rw [hsupp]))
-  have hmap : c.support.map h₀.toEmbedding = c.support := by
-    rw [← support_conj, hh₀, hsupp]
-  have hmem : ∀ x, h₀ x ∈ c.support ↔ x ∈ c.support := by
+  have hmap : c.supportFinset.map h₀.toEmbedding = c.supportFinset := by
+    rw [← supportFinset_conj, hh₀, hsupp]
+  have hmem : ∀ x, h₀ x ∈ c.supportFinset ↔ x ∈ c.supportFinset := by
     intro x
     conv_lhs => rw [← hmap]
     exact Finset.mem_map' h₀.toEmbedding
   set h : Perm α := ofSubtype (h₀.subtypePerm hmem) with hh
-  have happ : ∀ x, h x = if x ∈ c.support then h₀ x else x := by
+  have happ : ∀ x, h x = if x ∈ c.supportFinset then h₀ x else x := by
     intro x
     split_ifs with hx
     · rw [hh, ofSubtype_apply_of_mem _ hx, subtypePerm_apply]
@@ -34,17 +34,17 @@ theorem exists_conj_pow_support {c : Perm α} (hc : c.IsCycle) {m : ℕ}
   refine ⟨h, ?_, fun x hx => by rw [happ, ite_eq_right hx]⟩
   ext x
   rw [Perm.mul_apply, Perm.mul_apply]
-  by_cases hx : x ∈ c.support
+  by_cases hx : x ∈ c.supportFinset
   ·
-    have hy : h₀⁻¹ x ∈ c.support := by
+    have hy : h₀⁻¹ x ∈ c.supportFinset := by
       rw [← hmem, hhi]; exact hx
     have hinv : h⁻¹ x = h₀⁻¹ x := by
       rw [Perm.inv_eq_iff_eq, happ, ite_eq_left hy, hhi]
-    have hcy : c (h₀⁻¹ x) ∈ c.support := apply_mem_support.mpr hy
+    have hcy : c (h₀⁻¹ x) ∈ c.supportFinset := apply_mem_supportFinset.mpr hy
     rw [hinv, happ, ite_eq_left hcy, ← hh₀, Perm.mul_apply, Perm.mul_apply]
   · have hinv : h⁻¹ x = x := by rw [Perm.inv_eq_iff_eq, happ, ite_eq_right hx]
-    have hcx : c x = x := notMem_support.mp hx
-    have hcmx : (c ^ m) x = x := by rw [← notMem_support, hsupp]; exact hx
+    have hcx : c x = x := notMem_supportFinset_iff.mp hx
+    have hcmx : (c ^ m) x = x := by rw [← notMem_supportFinset_iff, hsupp]; exact hx
     rw [hinv, hcx, happ, ite_eq_right hx, hcmx]
 
 omit [Fintype α] in

@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Recognition.St84.Sec5Step3
 public import CFSG.LocalAnalysis.EvenBN.Common.CoprimeQuotient
 import CFSG.Quasithin.Recognition.St84.Gen.Sec6Cover
 public import CFSG.Quasithin.EmptyFaithful.S146S3
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -58,7 +61,7 @@ private theorem Z_one_le_Qs_and_Q_zero (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)
   have hZ1K : Y.Z 1 ≤ Subgroup.centralizer (Y.K : Set G) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.mp h3
   have hZ1Q1 : Y.Z 1 ≤ Y.Q 1 := Y.Z_le_Q 1
-  have hZ1p : IsPGroup 2 (Y.Z 1) := (pCoreOf_isPGroup' (Y.Gi 1)).to_le hZ1Q1
+  have hZ1p : IsPGroup 2 (Y.Z 1) := (ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 1)).to_le hZ1Q1
   have hZ1G0 : Y.Z 1 ≤ Y.Gi 0 := by
     simpa using hZ1Q1.trans ((Y.Q_le_Gi_adj 1).trans inf_le_left)
   have hK : ⁅Y.Z 1, Y.K⁆ = ⊥ := h3
@@ -151,7 +154,7 @@ theorem Z_inf_Z_eq (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)
   have hZ1Z2 : Y.Z 1 ≤ Y.Z 2 := by
     obtain ⟨g, hgG1, hg02⟩ := Y.hyp.locTrans (Y.adj 0).symm (Y.adj 1)
     have hZ2 : Y.Z 2 = conjSub g (Y.Z 0) := Setup.Z_smul Y Y hg02
-    have hGi1 : conjSub g (Y.Gi 1) = Y.Gi 1 := conjSub_eq_of_mem hgG1
+    have hGi1 : conjSub g (Y.Gi 1) = Y.Gi 1 := F7.conjSub_eq_of_mem hgG1
     have hLconj : conjSub g (Y.L 1) = Y.L 1 := by
       rw [show Y.L 1 = oTwoPrime (Y.Gi 1) from rfl, conjSub_oTwoPrime, hGi1]
     have hconjZ1 : conjSub g (Y.Z 1) = Y.Z 1 := by
@@ -191,37 +194,6 @@ theorem Z_inf_Z_eq (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)
     Subgroup.centralizer_le (SetLike.coe_subset_coe.mpr hgen) hxcentA
   rw [h4]
   exact Subgroup.mem_inf.mpr ⟨hxL, hxcentL⟩
-
-private theorem centralizer_zpowers_eq_singleton {H : Type*} [Group H] (d : H) :
-    Subgroup.centralizer (Subgroup.zpowers d : Set H) = Subgroup.centralizer ({d} : Set H) := by
-  ext x
-  show (∀ h ∈ (Subgroup.zpowers d : Set H), h * x = x * h) ↔
-    (∀ h ∈ ({d} : Set H), h * x = x * h)
-  constructor
-  · intro h
-    simpa using h d (Subgroup.mem_zpowers d)
-  · intro h y hy
-    obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    exact (show Commute d x from h d (by simp)).zpow_left n
-
-private theorem map_centralizer_subgroupOf {H : Type*} [Group H] {A B : Subgroup H}
-    (hB : B ≤ A) :
-    (Subgroup.centralizer (B.subgroupOf A : Set ↥A)).map A.subtype =
-      Subgroup.centralizer (B : Set H) ⊓ A := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine Subgroup.mem_inf.mpr ⟨?_, y.2⟩
-    show ∀ b ∈ (B : Set H), b * (y : H) = (y : H) * b
-    intro b hb
-    have := hy ⟨b, hB hb⟩ (Subgroup.mem_subgroupOf.mpr hb)
-    exact congrArg Subtype.val this
-  · rintro ⟨hx1, hx2⟩
-    refine ⟨⟨x, hx2⟩, ?_, rfl⟩
-    show ∀ b ∈ (B.subgroupOf A : Set ↥A), b * (⟨x, hx2⟩ : ↥A) = (⟨x, hx2⟩ : ↥A) * b
-    intro b hb
-    apply Subtype.ext
-    exact hx1 b (Subgroup.mem_subgroupOf.mp hb)
 
 private theorem abelian_fitting_decomp_of_zpowers (Y : Setup Γ G) {X : Subgroup G} {d : G}
     (hdG : d ∈ Y.Gi 1) (hd3 : orderOf d = 3)
@@ -335,8 +307,8 @@ private theorem abelian_fitting_decomp_of_zpowers (Y : Setup Γ G) {X : Subgroup
     Subgroup.map_subgroupOf_eq_of_le hX
   have hCmap : (Subgroup.centralizer (S : Set ↥(Y.Gi 1))).map (Subgroup.subtype (Y.Gi 1))
       = Subgroup.centralizer ({d} : Set G) ⊓ Y.Gi 1 := by
-    rw [map_centralizer_subgroupOf (Subgroup.zpowers_le.mpr hdG),
-      centralizer_zpowers_eq_singleton]
+    rw [map_subtype_centralizer_subgroupOf_eq_inf (Subgroup.zpowers_le.mpr hdG),
+      centralizer_zpowers_om]
   have hMap : (M ⊓ Subgroup.centralizer (S : Set ↥(Y.Gi 1))).map (Subgroup.subtype (Y.Gi 1))
       = X ⊓ Subgroup.centralizer ({d} : Set G) := by
     rw [Subgroup.map_inf _ _ _ (Subtype.coe_injective), hMmap, hCmap]
@@ -362,7 +334,7 @@ private theorem Z_one_fitting_decomp (Y : Setup Γ G) (_H : Y.Sec5Hyp s n₀) {d
   have hZnorm : Subgroup.zpowers d ≤ Subgroup.normalizer (Y.Z 1 : Set G) := by
     rw [Subgroup.zpowers_le, Subgroup.mem_normalizer_iff_map_conj_eq]
     exact Y.Z_normal 1 d hdG
-  have hZ1p : IsPGroup 2 (Y.Z 1) := (pCoreOf_isPGroup' (Y.Gi 1)).to_le (Y.Z_le_Q 1)
+  have hZ1p : IsPGroup 2 (Y.Z 1) := (ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 1)).to_le (Y.Z_le_Q 1)
   exact abelian_fitting_decomp_of_zpowers (Y := Y) (X := Y.Z 1) (d := d) hdG hd3 hZnorm
     (Y.Z_le_Gi 1) hZ1p (fun x hx y hy => Y.Z_commute 1 x hx y hy)
 
@@ -377,7 +349,7 @@ private theorem conjSub_commutator_Z_one (Y : Setup Γ G) (_H : Y.Sec5Hyp s n₀
   change (⁅Y.Z 1, Subgroup.zpowers d⁆).map (MulAut.conj d).toMonoidHom = _
   rw [Subgroup.map_commutator]
   change ⁅conjSub d (Y.Z 1), conjSub d (Subgroup.zpowers d)⁆ = ⁅Y.Z 1, Subgroup.zpowers d⁆
-  rw [Y.Z_normal 1 d hdG, conjSub_eq_of_mem (Subgroup.mem_zpowers d)]
+  rw [Y.Z_normal 1 d hdG, F7.conjSub_eq_of_mem (Subgroup.mem_zpowers d)]
 
 private theorem commutator_Z_one_le_commutator_Qs (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)
     (h3 : Y.Zt 1 = ⊥) {d : G} :
@@ -392,7 +364,7 @@ private theorem commutator_Qs_inf_centralizer_eq_bot (Y : Setup Γ G) (H : Y.Sec
     refine Subgroup.zpowers_le.mpr ?_
     exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr (conjSub_Qs Y H hd)
   have hQsp : IsPGroup 2 (Y.Qs 1) :=
-    (pCoreOf_isPGroup' (Y.Gi 1)).to_le (inf_le_left : Y.Qs 1 ≤ Y.Q 1)
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 1)).to_le (inf_le_left : Y.Qs 1 ≤ Y.Q 1)
   have hQcomm : IsMulCommutative (Y.Qs 1) := (goldschmidt_small_apply Y H hd hd3).1
   have hQsab : ∀ x ∈ Y.Qs 1, ∀ y ∈ Y.Qs 1, x * y = y * x := by
     intro x hx y hy
@@ -632,7 +604,7 @@ private theorem card_centerOf_S_eq_two_mul (Y : Setup Γ G) (H : Y.Sec5Hyp s n�
     intro e he
     exact hnormA e (hEZ (Subgroup.mem_inf.mp he).1)
   have hCeq := Z_one_inf_centralizer_S_eq_sup Y H h3 hd hd3 hEcard hEZ hA ht htQ
-  have hcard := CFSG.LocalAnalysis.EvenBN.Common.card_sup_mul_card_inf_eq (A := A)
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := A)
     (B := E ⊓ Subgroup.centralizer ({t} : Set G)) hEnorm
   have hdisj' : A ⊓ (E ⊓ Subgroup.centralizer ({t} : Set G)) = ⊥ := by
     rw [← inf_assoc, hdisjZ]
@@ -646,10 +618,6 @@ private theorem card_centerOf_S_eq_two_mul (Y : Setup Γ G) (H : Y.Sec5Hyp s n�
   omega
 
 
-private theorem isSylowTwoOf_S_Gi_zero (Y : Setup Γ G) : IsSylowTwoOf Y.S (Y.Gi 0) := by
-  simpa [Setup.S, Setup.edgeSylow] using
-    isSylowTwoOf_of_edgeStab Y.hyp (Y.adj 0) (Y.isSylowTwoOf_edgeSylow 0)
-
 private theorem Zt_zero_eq_bot_of_le_centralizer (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀)
     (h : centerOf Y.S ≤ Subgroup.centralizer (Y.edgeSylow (-1) : Set G)) :
     Y.Zt 0 = ⊥ := by
@@ -658,7 +626,7 @@ private theorem Zt_zero_eq_bot_of_le_centralizer (Y : Setup Γ G) (H : Y.Sec5Hyp
     rw [← (center_S_le_Z Y H 0 (Or.inl rfl)).2]
     exact inf_le_right
   have hPleL0 : centerOf Y.S ≤ Y.L 0 := fun x hx =>
-    le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (Y.Gi 0)) (Y.Q_le_Gi 0)
+    le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 0)) (Y.Q_le_Gi 0)
       ((hPleZ0.trans (Y.Z_le_Q 0)) hx)
   have hPleZL0 : centerOf Y.S ≤ centerOf (Y.L 0) := by
     refine le_inf hPleL0 ?_
@@ -691,7 +659,7 @@ private theorem two_mul_card_le_card_sup_of_card_eq {P Q : Subgroup G} [Finite �
     [Finite ↥Q] (hQP : Q ≤ Subgroup.normalizer (P : Set G))
     (hcard : Nat.card ↥Q = Nat.card ↥P) (hne : P ≠ Q) :
     2 * Nat.card ↥P ≤ Nat.card ↥(P ⊔ Q) := by
-  have hcardPQ := CFSG.LocalAnalysis.EvenBN.Common.card_sup_mul_card_inf_eq
+  have hcardPQ := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (A := P) (B := Q) hQP
   have hproper : P ⊓ Q ≠ P := by
     intro hEq
@@ -983,7 +951,7 @@ private theorem card_mul_card_Z_zero_inf_centralizer_le (Y : Setup Γ G) (H : Y.
     have heq : q * p * q⁻¹ = p := by rw [hQsab q hqQs p hpQs]; group
     rw [heq]
     exact hp
-  have hcardC0C2 := CFSG.LocalAnalysis.EvenBN.Common.card_sup_mul_card_inf_eq
+  have hcardC0C2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (A := C0) (B := C2) hC2norm
   have hC0C2card : Nat.card ↥(C0 ⊔ C2) * Nat.card ↥(C0 ⊓ C2) =
       Nat.card ↥C0 * Nat.card ↥C0 := by
@@ -1059,7 +1027,7 @@ private theorem four_le_card_Qs_of_not_le (Y : Setup Γ G) (_H : Y.Sec5Hyp s n�
   have : Finite ↥(Y.Qs 1) := finite_of_le_stabilizer Y.hyp (α := Y.vert 1) (H := Y.Qs 1)
     ((inf_le_left : Y.Qs 1 ≤ Y.Q 1).trans (Y.Q_le_Gi 1))
   have hQsp : IsPGroup 2 (Y.Qs 1) :=
-    (pCoreOf_isPGroup' (Y.Gi 1)).to_le (inf_le_left : Y.Qs 1 ≤ Y.Q 1)
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 1)).to_le (inf_le_left : Y.Qs 1 ≤ Y.Q 1)
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hQsp
   have hQgt : 2 < Nat.card (Y.Qs 1) := Nat.lt_of_not_le hQ
   have hn2 : 2 ≤ n := by
@@ -1307,7 +1275,7 @@ private theorem sq_mem_centerOf_L_zero (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀) {
   intro z hz
   have hz2Z : z ^ 2 ∈ Y.Z 0 := (Y.Z 0).pow_mem hz 2
   have hz2L : z ^ 2 ∈ Y.L 0 :=
-    le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (Y.Gi 0)) (Y.Q_le_Gi 0) (Y.Z_le_Q 0 hz2Z)
+    le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 0)) (Y.Q_le_Gi 0) (Y.Z_le_Q 0 hz2Z)
   refine Subgroup.mem_inf.mpr ⟨hz2L, ?_⟩
   have hcent : Y.L 0 ≤ Subgroup.centralizer ({z ^ 2} : Set G) := by
     rw [hLS]
@@ -1491,7 +1459,7 @@ private theorem commutator_Zt_Zt_K_eq_bot (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀
   have hXQ : ⁅⁅Y.Zt 0, Y.Zt (r₀ : ℤ)⁆, Y.K⁆ ≤ Y.Q 0 :=
     hX_t0.trans ((Zt_le_Z Y 0).trans (Y.Z_le_Q 0))
   have hX2 : IsPGroup 2 ↥⁅⁅Y.Zt 0, Y.Zt (r₀ : ℤ)⁆, Y.K⁆ :=
-    (pCoreOf_isPGroup' (Y.Gi 0)).to_le hXQ
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 0)).to_le hXQ
   have hXarc := le_arcStab_of_le_Zt Y (X := ⁅⁅Y.Zt 0, Y.Zt (r₀ : ℤ)⁆, Y.K⁆) he heven hX_t0 hX_tr
   by_contra hXne
   have h3r : 3 * r₀ ≤ r := by
@@ -1584,7 +1552,7 @@ theorem s52_step6 (Y : Setup Γ G) (H : Y.Sec5Hyp s n₀) {r r₀ : ℕ}
   have hXQ : ⁅⁅Y.Zt 0, Y.Zt (r₀ : ℤ)⁆, Y.K⁆ ≤ Y.Q 0 :=
     hX_t0.trans ((Zt_le_Z Y 0).trans (Y.Z_le_Q 0))
   have hX2 : IsPGroup 2 ↥⁅⁅Y.Zt 0, Y.Zt (r₀ : ℤ)⁆, Y.K⁆ :=
-    (pCoreOf_isPGroup' (Y.Gi 0)).to_le hXQ
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup (Y.Gi 0)).to_le hXQ
   have hXfin : Finite ↥⁅⁅Y.Zt 0, Y.Zt (r₀ : ℤ)⁆, Y.K⁆ :=
     finite_of_le_stabilizer Y.hyp (H := ⁅⁅Y.Zt 0, Y.Zt (r₀ : ℤ)⁆, Y.K⁆)
       (hXQ.trans (Y.Q_le_Gi 0))

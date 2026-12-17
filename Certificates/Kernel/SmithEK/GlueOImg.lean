@@ -5,7 +5,6 @@ public import Certificates.Kernel.SmithEK.ChecksO
 public import Certificates.Kernel.Misc.TvTabs
 public import Certificates.Kernel.Misc.Lines
 public import Certificates.Kernel.Misc.T46
-public import Certificates.Certificate21263
 public import CFSG.Certificates.Kernel.Misc.XiTab
 public import CFSG.Certificates.Kernel.SmithL6KSound
 public import CFSG.LargeExtraspecial.SMod20UaCert
@@ -100,6 +99,6 @@ theorem reach46 : CFSG.SmithL6.K.Reach 891 46 (· == 0) (fun g j' j => allIn 0 2
     omega
   rw [edgeJ_eq c21262jp_0 (by rw [poJ_len.1]; exact hg) hJ] at he
   subst he
-  exact allIn_eq_true.2 fun m _ hm => (img46 hg hu).2 m hm
+  exact CFSG.KS.PK.mth_allIn_iff.2 fun m _ hm => (img46 hg hu).2 m hm
 
 end CertificateChecks.KernelSmithEK

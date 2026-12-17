@@ -113,3 +113,14 @@ instance (σ : Perm (Fin 6)) (b : Bool) : Decidable (DatumPremise σ b) := by
   infer_instance
 
 end CFSG.QuasithinUnique.Ch1.AltSix
+
+end
+
+namespace CFSG.KD.LQT.Six4099
+open Equiv
+open Equiv.Perm
+open CFSG.QuasithinUnique.Ch1.AltSix
+
+public theorem epsPerm_apply (σ : Perm (Fin 6)) (i : Fin 6) : epsPerm σ i = epsFun σ i := rfl
+
+end CFSG.KD.LQT.Six4099

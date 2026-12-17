@@ -4,41 +4,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bTable
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bZStar
 import CFSG.Adapters.StatedPSLTwo
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bBasic
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
 namespace CFSG.ComponentClassification.GSThmB
 
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
-
-theorem center_eq_bot_of_isSimpleGroup_of_isQuasisimple {G : Type*} [Group G] [IsSimpleGroup G]
-    (hq : IsQuasisimple G) : center G = ⊥ := by
-  rcases (inferInstance : (center G).Normal).eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    obtain ⟨-, -, a, b, hab⟩ := hq
-    apply hab
-    have : Subsingleton (G ⧸ center G) := by
-      rw [h]
-      exact QuotientGroup.subsingleton_quotient_top
-    exact Subsingleton.elim _ _
-
-theorem center_eq_bot_of_mulEquiv_alternating {G : Type*} [Group G] {n : ℕ} (hn : 4 ≤ n)
-    (e : G ≃* alternatingGroup (Fin n)) : center G = ⊥ := by
-  rw [eq_bot_iff]
-  intro y hy
-  have hcen : e y ∈ center (alternatingGroup (Fin n)) := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    obtain ⟨w, rfl⟩ := e.surjective z
-    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hy w]
-  rw [alternatingGroup.center_eq_bot (by simpa using hn)] at hcen
-  have : e y = e 1 := by rw [map_one]; exact mem_bot.mp hcen
-  exact mem_bot.mpr (e.injective this)
-
-theorem isSimpleGroup_of_lieModel_psl_two {X : Type} [Group X] {p f : ℕ}
-    (hL : Blueprint.LieModel X .PSL 2 p f) : IsSimpleGroup X :=
-  CFSG.Blueprint.LieModel.isSimpleGroup_psl_two hL
 
 namespace Hyp52
 
@@ -100,7 +73,7 @@ theorem not_suz (hB6 : SylowKernelStatement) (hCF : CFProp24c) :
   have hbot : ∀ y ∈ h.D ⊓ h.P, y = 1 := by
     intro y hy
     have hyx : y ∈ conjugate h.B h.x := by
-      rw [mem_conjugate_iff]
+      rw [SolAltLit.mem_conjugate_iff_conj]
       exact hDPB (h.conj_mem_D_inf_P h.x_mem hy)
     have := h.inf_conjugate_x ▸ mem_inf.mpr ⟨hDPB hy, hyx⟩
     exact mem_bot.mp this
@@ -132,7 +105,7 @@ theorem not_suz (hB6 : SylowKernelStatement) (hCF : CFProp24c) :
   have hmN : m ∈ normalizer (h.J : Set H) := (mem_inf.mp hm).2
   have hu : m⁻¹ * t' * m ∈ h.D ⊓ h.P := by
     have huS : m⁻¹ * t' * m ∈ h.S := hmS (by
-      rw [mem_conjugate_iff, show m * (m⁻¹ * t' * m) * m⁻¹ = t' by group]
+      rw [SolAltLit.mem_conjugate_iff_conj, show m * (m⁻¹ * t' * m) * m⁻¹ = t' by group]
       exact mem_zpowers t')
     refine mem_inf.mpr ⟨mem_inf.mpr ⟨huS, ?_⟩, mem_inf.mpr ⟨huS,
       GSThmB.conj_mem_coreActionKernel hmN ht'CJ⟩⟩
@@ -150,12 +123,12 @@ theorem center_eq_bot (hB1 : ConjFixStatement) (hB6 : SylowKernelStatement)
   have hq := h.isQuasisimple_J
   have lie : ∀ {p f : ℕ}, Blueprint.LieModel (OddBar h.J) .PSL 2 p f →
       center (OddBar h.J) = ⊥ := fun hL => by
-    have := isSimpleGroup_of_lieModel_psl_two hL
-    exact center_eq_bot_of_isSimpleGroup_of_isQuasisimple hq
+    have := Blueprint.LieModel.isSimpleGroup_psl_two hL
+    exact Quasithin.SmithD37.center_eq_bot_b hq
   rcases h.table hB1 hCF23 with ⟨n, hn, ⟨e⟩, -⟩ | ⟨hJ | hJ, -⟩ | h3 |
       ⟨p, f, -, -, -, hJ, -⟩ | ⟨p, f, -, -, -, -, hJ, -⟩ | ⟨p, f, -, -, -, -, hJ, -⟩ |
       ⟨p, f, -, -, -, hJ, -⟩
-  · exact center_eq_bot_of_mulEquiv_alternating (by omega) e
+  · exact center_eq_bot_of_mulEquiv_alt (by omega) e
   · exact lie hJ
   · exact lie hJ
   · exact absurd h3 (h.not_suz hB6 hCF24)

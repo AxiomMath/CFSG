@@ -109,13 +109,6 @@ theorem exists_involutive_section {n : ℕ} (hn : Odd n) {F : Type} [Field F] [F
     exact Subtype.ext_iff.1 (WeakSigGen.mul_self_eq_one_of_isElementaryAbelian hD d)
   exact Subgroup.disjoint_def.mp hTdis (T.mul_mem (e.symm d).2 (e.symm d).2) hk
 
-theorem slConjugation_toGL {n : ℕ} {F : Type} [Field F] (u g : SpecialLinearGroup (Fin n) F) :
-    CatalogueBHigherLinearAction.slConjugation n F (SpecialLinearGroup.toGL u) g = u * g * u⁻¹ := by
-  apply Subtype.ext
-  rw [LinearFlag.coe_slConjugation, Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
-    ← map_inv]
-  rfl
-
 end GenLocDiag
 
 section Diag
@@ -187,7 +180,7 @@ theorem exists_diag_lift_of_odd {n : ℕ} (hn : Odd n) {F : Type} [Field F] [Fin
   · ext y
     obtain ⟨h, rfl⟩ := LinearFlag.proj_surjective n F y
     change LinearFlag.conjAut n F (SpecialLinearGroup.toGL (σ d)) (LinearFlag.proj n F h) = _
-    rw [LinearFlag.conjAut_proj, GenLocDiag.slConjugation_toGL, MulAut.conj_apply, map_mul, map_mul,
+    rw [LinearFlag.conjAut_proj, ClassicalInvolution.Balance.StrongBalance.Linear.slConjugation_toGL, MulAut.conj_apply, map_mul, map_mul,
       map_inv, hσπ]
 
 end Diag

@@ -76,10 +76,10 @@ theorem mSet_conjSub {P M A : Subgroup (MulAut V)} {g : MulAut V} (hg : g ∈ P)
   constructor
   · rintro ⟨⟨p, hp, rfl⟩, hle⟩
     refine ⟨conjSub g⁻¹ (conjSub p M), ⟨⟨g⁻¹ * p, P.mul_mem (P.inv_mem hg) hp, ?_⟩, ?_⟩,
-      FourTwoTools.conjSub_conjSub_inv g _⟩
+      E1.conjSub_inv_right_cancel g _⟩
     · rw [conjSub_mul]
     · have := conjSub_mono g⁻¹ hle
-      rwa [FourTwoTools.conjSub_inv_conjSub] at this
+      rwa [E1.conjSub_inv_left_cancel] at this
   · rintro ⟨Y', ⟨⟨p, hp, rfl⟩, hle⟩, rfl⟩
     exact ⟨⟨g * p, P.mul_mem hg hp, by rw [conjSub_mul]⟩, conjSub_mono g hle⟩
 
@@ -91,34 +91,34 @@ theorem lamSet_conj {P : Subgroup (MulAut V)} {D : Set (Subgroup (MulAut V))}
   have hinv : ∀ X ∈ dInter D (conjSub g L), conjSub g⁻¹ X ∈ dInter D L := fun X hX =>
     ⟨h.conj_mem X hX.1 g⁻¹ (P.inv_mem hg), by
       have := conjSub_mono g⁻¹ hX.2
-      rwa [FourTwoTools.conjSub_inv_conjSub] at this⟩
+      rwa [E1.conjSub_inv_left_cancel] at this⟩
   have hΛ2' : ∀ X : Subgroup (MulAut V), X ∈ dInter D (conjSub g L) ↔
       IsSylowOf 2 X (conjSub g L) := by
     intro X
     constructor
     · intro hX
       have h2 := isSylowOf_conjSub ((hΛ2 _).1 (hinv X hX)) g
-      rwa [FourTwoTools.conjSub_conjSub_inv] at h2
+      rwa [E1.conjSub_inv_right_cancel] at h2
     · intro hX
       have h1 : IsSylowOf 2 (conjSub g⁻¹ X) L := by
         have := isSylowOf_conjSub hX g⁻¹
-        rwa [FourTwoTools.conjSub_inv_conjSub] at this
+        rwa [E1.conjSub_inv_left_cancel] at this
       have h2 := (hΛ2 _).2 h1
       refine ⟨?_, ?_⟩
       · have := h.conj_mem _ h2.1 g hg
-        rwa [FourTwoTools.conjSub_conjSub_inv] at this
+        rwa [E1.conjSub_inv_right_cancel] at this
       · have := conjSub_mono g h2.2
-        rwa [FourTwoTools.conjSub_conjSub_inv] at this
+        rwa [E1.conjSub_inv_right_cancel] at this
   refine ⟨Glauberman.map_conj_le hg hLP, ⟨n, hn1, hSL.conj_fixV g⟩, hΛ2', ?_⟩
   intro X hX Y hY hXY heq
   have hX' := hinv X hX
   have hY' := hinv Y hY
   refine hΛ3 _ hX' _ hY' (fun e => hXY ?_) ?_
-  · rw [← FourTwoTools.conjSub_conjSub_inv g X, e, FourTwoTools.conjSub_conjSub_inv]
+  · rw [← E1.conjSub_inv_right_cancel g X, e, E1.conjSub_inv_right_cancel]
   · have h1 : mSet P M X = conjSub g '' mSet P M (conjSub g⁻¹ X) := by
-      rw [← mSet_conjSub hg, FourTwoTools.conjSub_conjSub_inv]
+      rw [← mSet_conjSub hg, E1.conjSub_inv_right_cancel]
     have h2 : mSet P M Y = conjSub g '' mSet P M (conjSub g⁻¹ Y) := by
-      rw [← mSet_conjSub hg, FourTwoTools.conjSub_conjSub_inv]
+      rw [← mSet_conjSub hg, E1.conjSub_inv_right_cancel]
     rw [h1, h2] at heq
     exact (Set.image_injective.2 (FourTwoTools.conjSub_injective g)) heq
 

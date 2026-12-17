@@ -117,3 +117,9 @@ theorem std_swap_words :
 end CFSG.StandardType.TableCRes
 
 end
+
+namespace CFSG.StandardType.TableCRes
+
+public theorem std30_length : ∀ c ∈ std30, c.length = 5 := by decide
+
+end CFSG.StandardType.TableCRes

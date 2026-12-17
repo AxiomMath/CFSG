@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalCaseDCover
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.ComponentClassification.RankTwoClassicalSetup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -99,7 +103,7 @@ theorem exists_generic_or_eq (hc : Sec3 A R T g) (h117 : ClassicalPrimaryPerfect
         a ∈ normalizer (sec3V (rightConjugate T g⁻¹) (rightConjugate R g⁻¹) : Set G) := by
       intro a ha
       rw [hVeq₁]
-      refine mem_normalizer_sup (centralizer_le_normalizer _ ?_) (mem_inf.mp ha).2
+      refine mem_normalizer_sup_of_mem (centralizer_le_normalizer _ ?_) (mem_inf.mp ha).2
       rw [mem_centralizer_iff]
       intro r hr
       exact (mem_centralizer_iff.mp (hsw.sylowR.le hr) a (mem_inf.mp ha).1).symm
@@ -199,7 +203,7 @@ theorem exists_generic_or_eq (hc : Sec3 A R T g) (h117 : ClassicalPrimaryPerfect
   obtain ⟨huu, hww⟩ :=
     hS₁.ne_of_decomp hsw I.h32 I.h4 I.h34 ht ht' htt hτ hτ' hu hu' hw hw' he he'
   have hU₁ : U₁ ≤ rightConjugate (R ⊔ U) g⁻¹ ∨ U₁ ≤ rightConjugate (R ⊔ W) g⁻¹ := by
-    apply le_or_le_of_forall_mem_or
+    apply le_or_le_of_forall
     intro s hs
     by_cases hus : u * s = 1
     · have hu's : u' * s ≠ 1 := by
@@ -213,7 +217,7 @@ theorem exists_generic_or_eq (hc : Sec3 A R T g) (h117 : ClassicalPrimaryPerfect
       have h1 := hδU t ht τ hτ u hu w hw he a ha
       rwa [hav, show u⁻¹ * (u * s) = s by group] at h1
   have hW₁ : W₁ ≤ rightConjugate (R ⊔ U) g⁻¹ ∨ W₁ ≤ rightConjugate (R ⊔ W) g⁻¹ := by
-    apply le_or_le_of_forall_mem_or
+    apply le_or_le_of_forall
     intro s hs
     by_cases hws : w * s = 1
     · have hw's : w' * s ≠ 1 := by
@@ -236,7 +240,7 @@ theorem exists_generic_or_eq (hc : Sec3 A R T g) (h117 : ClassicalPrimaryPerfect
       have h1 := hmemc t ht a
       rwa [hconj, hR] at h1
     have h0 : u⁻¹ * v ∈ rightConjugate R g⁻¹ ⊓ (rightConjugate T g⁻¹ ⊔ U₁) := by
-      refine mem_inf.mpr ⟨?_, mem_sup_right (mul_mem (inv_mem hu) hv)⟩
+      refine mem_inf.mpr ⟨?_, Subgroup.mem_sup_right (mul_mem (inv_mem hu) hv)⟩
       rw [← hav, hidU t ht τ hτ u hu w hw he a ha]
       exact mul_mem (inv_mem ht) hat
     rw [hT₁inf, mem_bot] at h0
@@ -249,7 +253,7 @@ theorem exists_generic_or_eq (hc : Sec3 A R T g) (h117 : ClassicalPrimaryPerfect
       have h1 := hmemc t ht a
       rwa [hconj, hR] at h1
     have h0 : w⁻¹ * v ∈ rightConjugate R g⁻¹ ⊓ (rightConjugate T g⁻¹ ⊔ W₁) := by
-      refine mem_inf.mpr ⟨?_, mem_sup_right (mul_mem (inv_mem hw) hv)⟩
+      refine mem_inf.mpr ⟨?_, Subgroup.mem_sup_right (mul_mem (inv_mem hw) hv)⟩
       rw [← hav, hidW t ht τ hτ u hu w hw he a ha]
       exact mul_mem (inv_mem ht) hat
     rw [hT₁infW, mem_bot] at h0
@@ -292,7 +296,7 @@ theorem exists_generic_or_eq (hc : Sec3 A R T g) (h117 : ClassicalPrimaryPerfect
       intro h
       apply hzT
       have := congrArg (fun Q => rightConjugate Q g) h
-      simpa only [rightConjugate_inv_rightConjugate] using this
+      simpa only [Asc76.L28.rightConjugate_inv_cancel'] using this
     have h'' := hsw.of_le_centralizer hQC hQne
     have hgv : g * v * g⁻¹ ∈ rightConjugate (rightConjugate T g⁻¹) (g * w₀⁻¹ * z * g⁻¹) := by
       rw [hQe, mem_rightConjugate_iff, show g⁻¹ * (g * v * g⁻¹) * g⁻¹⁻¹ = v by group]
@@ -313,7 +317,7 @@ theorem exists_generic_or_eq (hc : Sec3 A R T g) (h117 : ClassicalPrimaryPerfect
     intro X₁ Y hX₁ hY hXQ v' hv'
     have hv'RY : v' ∈ R ⊔ Y := by
       have := (rightConjugate_le_rightConjugate_iff (x := g)).mpr hXQ hv'
-      rwa [rightConjugate_inv_rightConjugate] at this
+      rwa [Asc76.L28.rightConjugate_inv_cancel'] at this
     obtain ⟨x, hx, hne, hle⟩ := hmem Y (by rcases hX₁ with rfl | rfl <;> simp [hXQ])
     by_contra hv'Y
     have hv'1 : v' ≠ 1 := fun h => hv'Y (h ▸ one_mem _)
@@ -345,9 +349,9 @@ theorem exists_generic_or_eq (hc : Sec3 A R T g) (h117 : ClassicalPrimaryPerfect
     · exact (hcov W₁ W (Or.inr rfl) (Or.inr rfl) h).trans le_sup_right
   have hJ' : sec3V R T ⊓ rightConjugate A g ≤ sec3V R T ⊓ A := by
     have h2 : rightConjugate (jGroup A p₁) g = sec3V R T ⊓ rightConjugate A g := by
-      rw [← hS₁.inf_sec3V_eq hsw I.h32 I.h4 I.h34, hV₁, rightConjugate_inf,
-        rightConjugate_inv_rightConjugate]
-    rw [← h2, hS₁.diag.J_eq, rightConjugate_sup, hS.inf_sec3V_eq hc I.h32 I.h4 I.h34,
+      rw [← hS₁.inf_sec3V_eq hsw I.h32 I.h4 I.h34, hV₁, AschbacherTheorem3.rightConjugate_inf,
+        Asc76.L28.rightConjugate_inv_cancel']
+    rw [← h2, hS₁.diag.J_eq, AS81.rightConjugate_sup, hS.inf_sec3V_eq hc I.h32 I.h4 I.h34,
       hS.diag.J_eq]
     exact sup_le hU' hW'
   have hcard : Nat.card ↥(sec3V R T ⊓ A) = Nat.card ↥(sec3V R T ⊓ rightConjugate A g) := by
@@ -436,7 +440,7 @@ theorem false_of_case23_of_le (hc : Sec3 A R T g) (h117 : ClassicalPrimaryPerfec
     intro h
     apply hneq
     have h' := congrArg (fun Q => rightConjugate Q g) h
-    simp only [rightConjugate_inf, rightConjugate_inv_rightConjugate] at h'
+    simp only [AschbacherTheorem3.rightConjugate_inf, Asc76.L28.rightConjugate_inv_cancel'] at h'
     exact h'.symm
   have hkey : ∀ v ∈ sec3V R T, v ∉ rightConjugate A g → v ∈ A := by
     intro v hv hvA

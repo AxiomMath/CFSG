@@ -7,6 +7,9 @@ import CFSG.RankThree.PartTwo.Sec13.Item134SylowBarT
 import CFSG.RankThree.PartTwo.Sec14.Item147
 import CFSG.RankThree.PartTwo.Sec14.Item14Tools
 import CFSG.RankThree.PartOne.S12.Sec12FusSyl
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -32,7 +35,7 @@ theorem exists_mul_eq_of_mem_normalizer {A B : Subgroup G}
     fun hEab hBE x hx => Subgroup.mem_centralizer_iff.mpr fun y hy => hEab y (hBE hy) x hx
   have hAC : A ≤ C := hlecent hAab hBA
   have hAp : IsPGroup 3 A := fun x => ⟨1, Subtype.ext (by simpa using hA3 x x.2)⟩
-  obtain ⟨P, hP, hAP⟩ := Sec13.Item134SylowBarProof.exists_isSylowOf_le hAC hAp
+  obtain ⟨P, hP, hAP⟩ := Ronan148D.exists_isSylowOf_ge hAC hAp
   have hNC : P ⊓ Subgroup.normalizer (A : Set G) ≤ Subgroup.centralizer (A : Set G) := by
     rintro y ⟨hyP, hyN⟩
     obtain ⟨k, hk⟩ := hP.isPGroup ⟨y, hyP⟩
@@ -44,7 +47,7 @@ theorem exists_mul_eq_of_mem_normalizer {A B : Subgroup G}
     obtain ⟨y, hyP, hyE, hyN⟩ :=
       CFSG.RankThree.PartOne.Sec12Fus.exists_mem_normalizer_sdiff hEP hP.isPGroup hne
     apply hyE
-    refine ⟨hyP, Proof176Steps.mem_normalizer_of_map_le ?_⟩
+    refine ⟨hyP, mem_normalizer_of_map_le ?_⟩
     rintro _ ⟨a, ha, rfl⟩
     have hyaE : y * a * y⁻¹ ∈ P ⊓ Subgroup.normalizer (A : Set G) :=
       (Subgroup.mem_normalizer_iff.mp hyN a).mp ⟨hAP ha, Subgroup.le_normalizer ha⟩
@@ -53,7 +56,7 @@ theorem exists_mul_eq_of_mem_normalizer {A B : Subgroup G}
     rw [conj_pow, hA3 a ha, mul_one, mul_inv_cancel]
   have hPC : P ≤ Subgroup.centralizer (A : Set G) := fun y hy => hNC ⟨hy, hPN hy⟩
   set A' := A.map (MulAut.conj g).toMonoidHom with hA'
-  have hBg : B.map (MulAut.conj g).toMonoidHom = B := Late.map_conj_eq_of_mem_normalizer hg
+  have hBg : B.map (MulAut.conj g).toMonoidHom = B := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hg
   have hA'ab : ∀ x ∈ A', ∀ y ∈ A', x * y = y * x := by
     rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -64,7 +67,7 @@ theorem exists_mul_eq_of_mem_normalizer {A B : Subgroup G}
     exact Subgroup.map_mono hBA
   have hA'C : A' ≤ C := hlecent hA'ab hBA'
   have hA'p : IsPGroup 3 A' := hAp.map _
-  obtain ⟨Q, hQ, hA'Q⟩ := Sec13.Item134SylowBarProof.exists_isSylowOf_le hA'C hA'p
+  obtain ⟨Q, hQ, hA'Q⟩ := Ronan148D.exists_isSylowOf_ge hA'C hA'p
   obtain ⟨m, hmC, hQm⟩ := Sec13.Item134SylowBarProof.exists_conj_of_isSylowOf hP hQ
   have hle : A' ≤ A.map (MulAut.conj m).toMonoidHom := by
     intro x hx
@@ -92,7 +95,7 @@ theorem exists_mul_eq_of_mem_normalizer {A B : Subgroup G}
   refine Subgroup.mem_normalizer_iff_map_conj_eq.mpr ?_
   show A.map (MulAut.conj (m⁻¹ * g)).toMonoidHom = A
   rw [← Late.map_conj_map_conj, ← hA', heq, Late.map_conj_map_conj, inv_mul_cancel,
-    Late.map_conj_one]
+    LieType.Steinberg.map_conj_one]
 
 omit [Finite G] in
 theorem map_conj_oPrimeResidualOf (g : G) (X : Subgroup G) :
@@ -114,7 +117,7 @@ theorem map_conj_oPrimeResidualOf (g : G) (X : Subgroup G) :
 theorem map_conj_xb172 {A : Subgroup G} {w : G} (hw : w ∈ Subgroup.normalizer (A : Set G))
     (b : G) : (xb172 A b).map (MulAut.conj w).toMonoidHom = xb172 A (w * b * w⁻¹) := by
   rw [xb172, xb172, Subgroup.map_sup, map_pPrimeCoreOf 3 (MulAut.conj w),
-    map_conj_oPrimeResidualOf, Sec17.map_conj_delta hw, map_centralizer_singleton (MulAut.conj w) b]
+    map_conj_oPrimeResidualOf, Sec17.map_conj_delta hw, Wreathed.TwoCommutingComponentCover.centralizer_map_equiv (MulAut.conj w) b]
   rfl
 
 theorem le_normalizer_xb172 (h149 : Sec16.Item149S14) {A L : Subgroup G} {c : G}
@@ -125,7 +128,7 @@ theorem le_normalizer_xb172 (h149 : Sec16.Item149S14) {A L : Subgroup G} {c : G}
   have hAY : A ≤ Y := fun a ha => Subgroup.mem_centralizer_singleton_iff.mpr
     (congrArg Subtype.val (hA.1.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩))
   have hYs : Y ∈ scriptY A :=
-    ⟨Sec14.centralizer_singleton_ne_top hS.isSimpleGroup hS.nonabelian hb1,
+    ⟨AGLEmbedding.centralizer_singleton_ne_top hS.isSimpleGroup hS.nonabelian hb1,
       hAY.trans Subgroup.le_normalizer⟩
   obtain ⟨h1, h2, -⟩ := h149 G A c L hS Y hYs
   rw [← h1] at h2
@@ -133,6 +136,6 @@ theorem le_normalizer_xb172 (h149 : Sec16.Item149S14) {A L : Subgroup G} {c : G}
     (Subgroup.map_subtype_le _).trans (Sec14.delta_le Y)
   have hYR : Y ≤ Subgroup.normalizer (oPrimeResidualOf 3 (delta A (lB A) Y) : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hRY).mp h2
-  exact Sec14.le_normalizer_sup (le_normalizer_pPrimeCoreOf 3 Y) hYR
+  exact Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (le_normalizer_pPrimeCoreOf 3 Y) hYR
 
 end CFSG.RankThree.PartTwo.Sec17.Ronan172A

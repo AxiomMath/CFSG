@@ -4,7 +4,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846g
 import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
@@ -124,13 +123,13 @@ theorem uc22s217u38_pRank_of_cover {M L : Subgroup G} (hL : L ∈ calC M)
     4 ≤ Open.pRank 3 M := by
   classical
   have hSp : Group.IsPerfect S := Group.isPerfect_def.2 hS
-  obtain ⟨m, hmM, hmN⟩ := IsConcreteLE.not_le_iff_exists.1 hnN
+  obtain ⟨m, hmM, hmN⟩ := not_le_iff_exists_mem_notMem.1 hnN
   let f : MulAut G := MulAut.conj m
   have hM : M.map f.toMonoidHom = M :=
-    UC6S846.mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer hmM)
+    sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer hmM)
   have hL' : L.map f.toMonoidHom ∈ calC M := UC6S846.calC_map M f hM hL
   have hne : L ≠ L.map f.toMonoidHom := fun he =>
-    hmN (UC6S846.mem_normalizer_iff_map_conj.2 he.symm)
+    hmN (sz32b_mem_normalizer_iff_map.2 he.symm)
   have hLM : L ≤ M := hL.1.le
   have hL'M : L.map f.toMonoidHom ≤ M := hL'.1.le
   obtain ⟨hsn, hp, hqs, -⟩ := UC6S846.calC_subgroupOf hL
@@ -232,8 +231,8 @@ theorem uc22s217u38_pRank_of_cover {M L : Subgroup G} (hL : L ∈ calC M)
   have hQel : IsElemAbelian 3 Q :=
     UC6S846.isElemAbelian_of_disjoint_ker π Q hQdisj (by rw [hQmap]; exact hEel)
   have hQc : Nat.card Q = 3 ^ 4 := by
-    rw [← UC6S846.card_map_of_disjoint_ker π Q hQdisj, hQmap, hE81]
-  exact UC6S846.le_pRank' Nat.prime_three (E := Q.map M.subtype) (H := M)
+    rw [← RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π Q hQdisj, hQmap, hE81]
+  exact GLTheoremA.S11.y10xE_le_pRank Nat.prime_three (E := Q.map M.subtype) (H := M)
     (Subgroup.map_subtype_le Q) (hQel.map _)
     (by rw [Subgroup.card_map_of_injective M.subtype_injective, hQc])
 

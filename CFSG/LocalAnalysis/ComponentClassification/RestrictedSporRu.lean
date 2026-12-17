@@ -1,6 +1,19 @@
 module
 
-public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporRuCheck
+import Certificates.Kernel.LocalComp.Ru.ThreeW
+public import CFSG.GroupTheory.LocalCores.Fitting
+public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporRuData
+public meta import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporRuData
+public import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporWitness
+public meta import CFSG.LocalAnalysis.ComponentClassification.RestrictedSporWitness
+public import CFSG.Sporadic.Schreier.MathieuOddCoreModel
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreModel
+public import CFSG.Sporadic.Schreier.MathieuOddCoreWords
+public meta import CFSG.Sporadic.Schreier.MathieuOddCoreWords
+public import CFSG.Sporadic.Schreier.Outer
+public meta import CFSG.Sporadic.Schreier.Outer
+public import CFSG.Sporadic.Schreier.RuAutInner
+public meta import CFSG.Sporadic.Schreier.RuAutInner
 
 public section
 
@@ -49,7 +62,7 @@ theorem ruC_comps : CompsSatisfy ruC fun Y _ => ¬ 3 ∣ Nat.card Y := by
   have hq := (Rep.wordT hn ruQWord fun l _ => hL l).powT hn 60
   have hy := (Rep.wordT hn ruYWord fun l _ => hL l).powT hn 2
   exact compsSatisfy_of_threeWitnessOK_of_rep ruC hg hgen (ruC.pow_mem (hwmem _) _)
-    (ruC.pow_mem (hwmem _) _) hq hy ru_three_witness_check (by rw [card_ruC]; norm_num)
+    (ruC.pow_mem (hwmem _) _) hq hy CertificateChecks.KernelLC.RuW.three (by rw [card_ruC]; norm_num)
 
 theorem ru_centralizerIn_comps : ∀ u ∈ ruP, orderOf u = 2 →
     CompsSatisfy (centralizerIn ruP u) fun Y _ => ¬ 3 ∣ Nat.card Y := by

@@ -10,13 +10,6 @@ namespace CFSG.Quasithin.InternalSec
 
 open CFSG.Open
 
-theorem exists_noncomm_of_isQuasisimple {Q : Type*} [Group Q] (hq : CFSG.IsQuasisimple Q) :
-    ∃ a b : Q, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := hq.2.2
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  exact ⟨a', b', fun h => hab (by rw [← QuotientGroup.mk_mul, h, QuotientGroup.mk_mul])⟩
-
 section Irr
 
 variable {P : Type} [CommGroup P] {A : Subgroup (MulAut P)}
@@ -87,7 +80,7 @@ theorem isTwoReduced_of_irr [Finite P] (hP : ∀ p : P, p ^ 2 = 1)
     exact Subtype.ext (by simpa using hk')
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h2P : 2 ∣ Nat.card P := by
-    obtain ⟨x, -, hx⟩ := IsConcreteLE.exists_of_lt hirr.1
+    obtain ⟨x, -, hx⟩ := exists_mem_notMem_of_lt hirr.1
     have hx1 : x ≠ 1 := fun h => hx (by rw [h]; exact Subgroup.one_mem _)
     have hox : orderOf x = 2 := orderOf_eq_prime (hP x) hx1
     exact hox ▸ orderOf_dvd_natCard x

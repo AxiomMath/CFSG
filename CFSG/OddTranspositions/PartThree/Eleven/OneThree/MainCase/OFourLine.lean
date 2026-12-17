@@ -15,9 +15,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
 public import Certificates.Certificate43
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -39,7 +39,7 @@ private theorem N1_eq_bot_of_map_eq_bot {N₁ : Subgroup Yten}
         apply Subtype.ext
         show (n : PSigmaL225) * (n : PSigmaL225) = 1
         rw [h, ← map_mul, frob25_mul_self, map_one]
-      exact (CFSG.GroupTheory.pow_eq_self_of_odd_of_mul_self_eq_one hn2
+      exact (cbtPow_odd hn2
         (hN₁odd.of_dvd_nat (Subgroup.orderOf_dvd_natCard N₁ hn))).symm.trans
         (pow_orderOf_eq_one n)
   exact hn1

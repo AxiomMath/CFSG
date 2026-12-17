@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InnerCase
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Coprime
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4TypeU4
+import CFSG.Adapters.StatedPSLTwo
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -124,7 +126,7 @@ theorem cfRow516InnerFusion : CFRow516InnerFusion := by
     have : (⟨a₁, ha₁K⟩ : h.K) * ⟨a₁, ha₁K⟩ = 1 := Subtype.ext ha₁2'
     rw [this, QuotientGroup.mk_one]
   have hzbarJ : zbar ∈ imJB h := ⟨⟨z, hzK⟩, Subgroup.mem_subgroupOf.2 hzJB, rfl⟩
-  have hJs : IsSimpleGroup (OddBar h.J) := isSimpleGroup_of_lieModel_psl_two hJ
+  have hJs : IsSimpleGroup (OddBar h.J) := Blueprint.LieModel.isSimpleGroup_psl_two hJ
   have hJ2 : Even (Nat.card (OddBar h.J)) := by
     set zJ : OddBar h.J := QuotientGroup.mk ⟨z, hzJ⟩ with hzJdef
     have hzJ1 : zJ ≠ 1 := by

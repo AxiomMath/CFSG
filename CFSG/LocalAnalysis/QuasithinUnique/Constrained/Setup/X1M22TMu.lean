@@ -40,7 +40,7 @@ theorem muA_injective
       rw [Subgroup.mem_center_iff]
       intro z
       exact Subtype.ext (hc z z.2).symm
-    rw [m22_center_eq_bot', Subgroup.mem_bot] at hz
+    rw [Quasithin.H13.J4.center_M22, Subgroup.mem_bot] at hz
     have h1 : a = 1 := Subtype.ext_iff.1 hz
     exact Subtype.ext h1
   · exfalso
@@ -59,7 +59,7 @@ theorem muA_surjective
     ext h
     rfl
   · obtain ⟨g, hg, hαg⟩ := exists_eq_conj_of_outer NativeSporadic.M22 m22Delta
-      m22_delta_normalizes m22_delta_sq m22_center_eq_bot' m22_delta_outer m22_mulAut_card α hα
+      m22_delta_normalizes m22_delta_sq Quasithin.H13.J4.center_M22 m22_delta_outer m22_mulAut_card α hα
     have hgA : g * m22Delta ∈ m22A := by
       refine mem_m22A.2 (Or.inr ?_)
       have : m22Delta⁻¹ * (g * m22Delta) = m22Delta⁻¹ * g * m22Delta := by group

@@ -30,3 +30,25 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF79
   ∀ w g : alternatingGroup (Fin 5), orderOf w = 3 → g * w = w * g → g ∈ Subgroup.zpowers w
 
 end CFSG.RankThree.PartTwo.Sec21.FF79
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF79
+open CFSG
+open CFSG.RankThree.PartTwo.Sec21
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem exists_zpow_of_comm_A5 (hA5 : FF79KCentA5) {K : Subgroup G}
+    (e : K ≃* alternatingGroup (Fin 5)) {w k : G} (hw : w ∈ K) (hk : k ∈ K)
+    (ho : orderOf w = 3) (hc : k * w = w * k) : ∃ n : ℤ, k = w ^ n := by
+  have ho' : orderOf (e ⟨w, hw⟩) = 3 := by
+    rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk]; exact ho
+  have hc' : e ⟨k, hk⟩ * e ⟨w, hw⟩ = e ⟨w, hw⟩ * e ⟨k, hk⟩ := by
+    rw [← map_mul, ← map_mul]; congr 1; exact Subtype.ext hc
+  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp (hA5 _ _ ho' hc')
+  refine ⟨n, ?_⟩
+  have : (⟨k, hk⟩ : K) = (⟨w, hw⟩ : K) ^ n := e.injective (by rw [map_zpow]; exact hn.symm)
+  simpa using congrArg Subtype.val this
+
+end CFSG.RankThree.PartTwo.Sec21.FF79

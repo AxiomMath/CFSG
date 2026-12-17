@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch3Sec3Statements
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3317A
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 namespace CFSG.Quasithin.H13.L3317
@@ -25,7 +28,7 @@ theorem alt7_cases_F4 (h8 : Stmt3_3_8) (h10 : Stmt3_3_10) (h14 : Stmt3_3_14_F4)
   obtain ⟨hML, hMN⟩ := h14 G T M L D h
   have hTL : T ≤ Subgroup.normalizer (L : Set G) := h.TM.trans hMN
   have hc7 : Nat.card ↥(autOn L (vPlus L T)) = 2520 := by
-    rw [Nat.card_congr e.toEquiv, CFSG.Quasithin.H.A7.card_A7]
+    rw [Nat.card_congr e.toEquiv, card_alt7]
   obtain ⟨hab, hc⟩ := h8 G T M L D h
   refine ⟨hab, ?_⟩
   rcases hc with h1 | h2 | h3 | h4 | h5 | h6 | h7
@@ -39,7 +42,7 @@ theorem alt7_cases_F4 (h8 : Stmt3_3_8) (h10 : Stmt3_3_10) (h14 : Stmt3_3_14_F4)
     rcases h3 with ⟨⟨e5⟩, -⟩ | ⟨-, hnat⟩
     · rw [hML] at e5
       have := Nat.card_congr e5.toEquiv
-      rw [hc7, card_alt_five] at this
+      rw [hc7, card_alternatingGroup_fin_five] at this
       norm_num at this
     · rw [hML] at hnat
       exact Or.inl hnat
@@ -65,7 +68,7 @@ theorem alt7_cases_F4 (h8 : Stmt3_3_8) (h10 : Stmt3_3_10) (h14 : Stmt3_3_14_F4)
       omega
     · rw [hML] at e6
       have := Nat.card_congr e6.toEquiv
-      rw [hc7, card_alt_six] at this
+      rw [hc7, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at this
       norm_num at this
     · rw [hML] at eK
       have hcK := Nat.card_congr eK.toEquiv
@@ -110,9 +113,9 @@ theorem alt7_cases_F4 (h8 : Stmt3_3_8) (h10 : Stmt3_3_10) (h14 : Stmt3_3_14_F4)
     have hcS := Nat.card_congr eS.toEquiv
     rw [hc7] at hcS
     rcases hn with rfl | rfl
-    · rw [CFSG.QuasithinUnique.Bridge.card_sl4] at hcS
+    · rw [card_SL_four_two] at hcS
       norm_num at hcS
-    · rw [CFSG.QuasithinUnique.Bridge.card_sl5] at hcS
+    · rw [card_sl_five_zmod_two] at hcS
       norm_num at hcS
 
 end Cases

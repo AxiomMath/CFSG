@@ -40,6 +40,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -77,15 +79,9 @@ theorem singerConclusion_of_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* 
       exact (mem_normalizer_map_iff e F _).1 this
 
 
-theorem zpow_emod_three {G : Type*} [Group G] (x : G) (hx3 : x ^ 3 = 1) (n : ℤ) :
-    x ^ n = x ^ (n % 3) := by
-  have h3 : x ^ (3 : ℤ) = 1 := by exact_mod_cast hx3
-  conv_lhs => rw [← Int.emod_add_mul_ediv n 3]
-  rw [zpow_add, zpow_mul, h3, one_zpow, mul_one]
-
 theorem zpow_eq_one_of_dvd {G : Type*} [Group G] (x : G) (hx3 : x ^ 3 = 1) (n : ℤ)
     (h : 3 ∣ n) : x ^ n = 1 := by
-  rw [zpow_emod_three x hx3, Int.emod_eq_zero_of_dvd h, zpow_zero]
+  rw [aux_GrOmega_zpow_mod x hx3, Int.emod_eq_zero_of_dvd h, zpow_zero]
 
 theorem three_dvd_of_pair {G : Type*} [Group G] (x y : G) (hx3 : x ^ 3 = 1) (hy3 : y ^ 3 = 1)
     (hx1 : x ≠ 1) (hyx : y ∉ Subgroup.zpowers x) (a b : ℤ) (h : x ^ a * y ^ b = 1) :
@@ -95,7 +91,7 @@ theorem three_dvd_of_pair {G : Type*} [Group G] (x y : G) (hx3 : x ^ 3 = 1) (hy3
     by_contra hb
     have hmem : y ^ b ∈ Subgroup.zpowers x := by
       rw [hyb]; exact Subgroup.inv_mem _ (Subgroup.zpow_mem _ (Subgroup.mem_zpowers x) _)
-    rw [zpow_emod_three y hy3] at hmem
+    rw [aux_GrOmega_zpow_mod y hy3] at hmem
     have h2 : b % 3 = 1 ∨ b % 3 = 2 := by omega
     rcases h2 with h2 | h2
     · rw [h2, zpow_one] at hmem; exact hyx hmem
@@ -103,14 +99,14 @@ theorem three_dvd_of_pair {G : Type*} [Group G] (x y : G) (hx3 : x ^ 3 = 1) (hy3
       apply hyx
       have : y = (y ^ (2 : ℤ)) ^ (2 : ℤ) := by
         rw [← zpow_mul]
-        have h4 := zpow_emod_three y hy3 4
+        have h4 := aux_GrOmega_zpow_mod y hy3 4
         norm_num at h4
         simpa using h4.symm
       rw [this]; exact Subgroup.zpow_mem _ hmem _
   refine ⟨?_, hb⟩
   rw [zpow_eq_one_of_dvd y hy3 b hb, mul_one] at h
   by_contra ha
-  rw [zpow_emod_three x hx3] at h
+  rw [aux_GrOmega_zpow_mod x hx3] at h
   have h2 : a % 3 = 1 ∨ a % 3 = 2 := by omega
   rcases h2 with h2 | h2
   · rw [h2, zpow_one] at h; exact hx1 h
@@ -121,16 +117,11 @@ theorem three_dvd_of_pair {G : Type*} [Group G] (x y : G) (hx3 : x ^ 3 = 1) (hy3
     rw [← h5]
     exact_mod_cast hx3
 
-theorem pair_mul {G : Type*} [Group G] (x y : G) (hxy : x * y = y * x) (a b c d : ℤ) :
-    x ^ a * y ^ b * (x ^ c * y ^ d) = x ^ (a + c) * y ^ (b + d) := by
-  have hc : Commute x y := hxy
-  rw [((hc.zpow_zpow c b).symm).mul_mul_mul_comm, zpow_add, zpow_add]
-
 theorem pair_eq {G : Type*} [Group G] (x y : G) (hxy : x * y = y * x) (hx3 : x ^ 3 = 1)
     (hy3 : y ^ 3 = 1) (hx1 : x ≠ 1) (hyx : y ∉ Subgroup.zpowers x) (a b a' b' : ℤ)
     (h : x ^ a * y ^ b = x ^ a' * y ^ b') : 3 ∣ a - a' ∧ 3 ∣ b - b' := by
   have h2 : x ^ (a + -a') * y ^ (b + -b') = 1 := by
-    rw [← pair_mul x y hxy, h, pair_mul x y hxy]
+    rw [← aux_LinesH_prod_form2 x y hxy, h, aux_LinesH_prod_form2 x y hxy]
     simp
   obtain ⟨h3, h4⟩ := three_dvd_of_pair x y hx3 hy3 hx1 hyx _ _ h2
   exact ⟨by omega, by omega⟩
@@ -145,11 +136,7 @@ theorem conj_pair {G : Type*} [Group G] (x y c : G) (hxy : x * y = y * x)
     _ = x ^ i * y ^ (-i) * (x ^ j * y ^ j) := by
         rw [(hc.inv_right).mul_zpow, hc.mul_zpow, inv_zpow']
     _ = x ^ (i + j) * y ^ (j - i) := by
-        rw [pair_mul x y hxy]; congr 2; ring
-
-theorem conj_pow_succ {G : Type*} [Group G] (c a : G) (k : ℕ) :
-    c ^ (k + 1) * a * (c ^ (k + 1))⁻¹ = c * (c ^ k * a * (c ^ k)⁻¹) * c⁻¹ := by
-  rw [pow_succ']; group
+        rw [aux_LinesH_prod_form2 x y hxy]; congr 2; ring
 
 section
 variable {G : Type*} [Group G] (x y c : G) (hxy : x * y = y * x)
@@ -157,19 +144,19 @@ variable {G : Type*} [Group G] (x y c : G) (hxy : x * y = y * x)
 include hxy hcx hcy
 
 theorem conj_pow_two : c ^ 2 * (x ^ i * y ^ j) * (c ^ 2) ⁻¹ = x ^ (2 * j) * y ^ (-2 * i) := by
-  rw [show (2:ℕ) = 1 + 1 from rfl, conj_pow_succ, pow_one, conj_pair x y c hxy hcx hcy,
+  rw [show (2:ℕ) = 1 + 1 from rfl, conj_pow_succ', pow_one, conj_pair x y c hxy hcx hcy,
     conj_pair x y c hxy hcx hcy]
   congr 2 <;> ring
 
 theorem conj_pow_three : c ^ 3 * (x ^ i * y ^ j) * (c ^ 3) ⁻¹ =
     x ^ (2 * j - 2 * i) * y ^ (-2 * i - 2 * j) := by
-  rw [show (3:ℕ) = 2 + 1 from rfl, conj_pow_succ, conj_pow_two x y c hxy hcx hcy,
+  rw [show (3:ℕ) = 2 + 1 from rfl, conj_pow_succ', conj_pow_two x y c hxy hcx hcy,
     conj_pair x y c hxy hcx hcy]
   congr 2
   ring
 
 theorem conj_pow_four : c ^ 4 * (x ^ i * y ^ j) * (c ^ 4) ⁻¹ = x ^ (-4 * i) * y ^ (-4 * j) := by
-  rw [show (4:ℕ) = 3 + 1 from rfl, conj_pow_succ, conj_pow_three x y c hxy hcx hcy,
+  rw [show (4:ℕ) = 3 + 1 from rfl, conj_pow_succ', conj_pow_three x y c hxy hcx hcy,
     conj_pair x y c hxy hcx hcy]
   congr 2 <;> ring
 
@@ -223,7 +210,7 @@ theorem singerConclusion_of_action {G : Type*} [Group G] [Finite G] (E : Subgrou
     intro k
     induction k with
     | zero => intro a ha; simpa using ha
-    | succ k ih => intro a ha; rw [conj_pow_succ]; exact hfwd _ (ih a ha)
+    | succ k ih => intro a ha; rw [conj_pow_succ']; exact hfwd _ (ih a ha)
   have ha3 : ∀ a ∈ E, a ^ 3 = 1 := by
     intro a ha
     obtain ⟨i, j, rfl⟩ := hrep a ha
@@ -237,9 +224,9 @@ theorem singerConclusion_of_action {G : Type*} [Group G] [Finite G] (E : Subgrou
   have h4' : ∀ a ∈ E, c ^ 4 * a * (c ^ 4)⁻¹ = a ^ 2 := by
     intro a ha
     obtain ⟨i, j, rfl⟩ := hrep a ha
-    rw [conj_pow_four x y c hxy hcx hcy, pow_two, pair_mul x y hxy,
-      zpow_emod_three x hx3 (-4 * i), zpow_emod_three x hx3 (i + i),
-      zpow_emod_three y hy3 (-4 * j), zpow_emod_three y hy3 (j + j)]
+    rw [conj_pow_four x y c hxy hcx hcy, pow_two, aux_LinesH_prod_form2 x y hxy,
+      aux_GrOmega_zpow_mod x hx3 (-4 * i), aux_GrOmega_zpow_mod x hx3 (i + i),
+      aux_GrOmega_zpow_mod y hy3 (-4 * j), aux_GrOmega_zpow_mod y hy3 (j + j)]
     have e1 : (-4 * i) % 3 = (i + i) % 3 := by omega
     have e2 : (-4 * j) % 3 = (j + j) % 3 := by omega
     rw [e1, e2]

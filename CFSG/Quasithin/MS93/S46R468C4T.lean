@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S46R468LvA
 public import CFSG.Quasithin.MS93.S46SL2Sec
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -160,7 +162,7 @@ theorem map_eq_ln01_of_mem [Finite F] {A : SL3 F} (hA : A ∈ stabE0)
   have hlin : (Matrix.SpecialLinearGroup.toLin' A : (Fin 3 → F) →ₗ[F] (Fin 3 → F)) =
       Matrix.mulVecLin (A : Matrix (Fin 3) (Fin 3) F) := by
     refine LinearMap.ext fun v => ?_
-    rw [LinearEquiv.coe_coe, Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply,
+    rw [LinearEquiv.coe_toLinearMap, Matrix.SpecialLinearGroup.toLin'_apply,
       Matrix.mulVecLin_apply]
   refine Submodule.eq_of_le_of_finrank_eq hle ?_
   rw [← hlin, LinearEquiv.finrank_map_eq, hW, finrank_ln01]
@@ -215,7 +217,7 @@ theorem exists_closure_odd_map_eq_ln01 (h464 : I464) (h465 : I465) (c : Hyp46 M 
   have hsq : ∀ δ ρ : Vtx (puAmalgam c.pu.le), IsMVtx _ δ → (puAmalgam c.pu.le).treeGraph.Adj δ ρ →
       Nat.card ↥(Usup (puAmalgam c.pu.le) δ ρ) = Fintype.card F ^ 2 := fun δ ρ hδ hδρ =>
     (h465 G M T L F φ c δ ρ hδ hδρ).1
-  have : Finite ↥(stab (puAmalgam c.pu.le) x) := finite_stab c.pu hx
+  have : Finite ↥(stab (puAmalgam c.pu.le) x) := S310.finite_stab_of_isMVtx c.pu hx
   have : Finite ↥(ptL (puAmalgam c.pu.le) x ψ) :=
     Finite.of_injective _ (Subgroup.inclusion_injective (ptL_le_stab ψ))
   set W := fixN (natImage ψ (Qv (puAmalgam c.pu.le) ℓ)) with hWdef
@@ -286,7 +288,7 @@ theorem exists_closure_odd_smul (h464 : I464) (h465 : I465) (c : Hyp46 M T L φ)
     have h1 := usup_smul (puAmalgam c.pu.le) (k : (puAmalgam c.pu.le).Universal) x ℓ
     rwa [hkx] at h1
   rw [hU]
-  exact map_conj_eq_of_coord hψU (usup_le_uloc' c.pu hfull hx hxℓ)
-    (usup_le_uloc' c.pu hfull hx hxℓ') hm hm' ⟨k, hks⟩ hWW
+  exact map_conj_eq_of_coord hψU (S46.usup_le_uloc c.pu hfull hx hxℓ)
+    (S46.usup_le_uloc c.pu hfull hx hxℓ') hm hm' ⟨k, hks⟩ hWW
 
 end CFSG.Quasithin.MS93.S46R

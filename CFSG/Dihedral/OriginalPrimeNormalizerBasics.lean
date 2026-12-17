@@ -3,37 +3,13 @@ module
 public import CFSG.Dihedral.OriginalSylowControl
 public import CFSG.Dihedral.OriginalCentralizerOddCore
 import all CFSG.Dihedral.BlueprintDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
 namespace CFSG.DihedralBlueprint
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_mapped_center (P : Subgroup G) :
-    Subgroup.normalizer (P : Set G) ≤
-      Subgroup.normalizer ((Subgroup.center P).map P.subtype : Set G) := by
-  intro g hg
-  let a : MulAut P := P.normalizerMonoidHom ⟨g, hg⟩
-  have h := congrArg (Subgroup.map P.subtype) (Subgroup.map_center_eq a)
-  have hcomp : P.subtype.comp a.toMonoidHom =
-      (MulAut.conj g).toMonoidHom.comp P.subtype := by
-    ext x
-    exact Subgroup.normalizerMonoidHom_apply_apply_coe P ⟨g, hg⟩ x
-  simp only [Subgroup.map_map] at h
-  change (Subgroup.center P).map (P.subtype.comp a.toMonoidHom) =
-    (Subgroup.center P).map P.subtype at h
-  rw [hcomp, ← Subgroup.map_map] at h
-  exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr h
-
-theorem isSylowIn_ne_bot_of_dvd (p : ℕ) (hp : p.Prime) (P H : Subgroup G)
-    (hP : IsSylowIn p P H) (hdiv : p ∣ Nat.card H) : P ≠ ⊥ := by
-  let : Fact p.Prime := ⟨hp⟩
-  obtain ⟨Q, hQ⟩ := (isSylowIn_iff_exists_sylow p P H).mp hP
-  rw [← hQ]
-  exact fun hbot => Q.ne_bot_of_dvd_card hdiv
-    ((Subgroup.map_eq_bot_iff_of_injective (Q : Subgroup H) H.subtype_injective).mp hbot)
 
 namespace OriginalData
 

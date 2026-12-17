@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ResA5
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Basic
 
 public section
 
@@ -22,15 +23,6 @@ theorem exists_conj_threeCyc234 :
     ∀ a : Perm (Fin 5), a ^ 3 = 1 → a ≠ 1 → ∃ σ : Perm (Fin 5), σ * a * σ⁻¹ = threeCyc234 := by
   unfold threeCyc234
   decide +kernel
-
-theorem sign_eq_one_of_odd {n : ℕ} {σ : Perm (Fin n)} (h : Odd (orderOf σ)) :
-    Perm.sign σ = 1 := by
-  have h1 : Perm.sign σ ^ orderOf σ = 1 := by
-    rw [← map_pow, pow_orderOf_eq_one, map_one]
-  rcases Int.units_eq_one_or (Perm.sign σ) with h2 | h2
-  · exact h2
-  · rw [h2, h.neg_one_pow] at h1
-    exact absurd h1 (by decide)
 
 theorem mem_of_odd_mul {N X K : Subgroup G} (hNX : X ≤ Subgroup.normalizer (N : Set G))
     (hKX : K ≤ X) (hK2 : IsPGroup 2 K) {l k : G} (hl : l ∈ N) (hk : k ∈ K)

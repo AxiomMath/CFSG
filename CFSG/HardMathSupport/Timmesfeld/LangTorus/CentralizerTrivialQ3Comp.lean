@@ -48,7 +48,7 @@ theorem exists_odd_witness_of_simplyLaced {M : Type*} [CommGroup M]
       · rw [h]; exact ⟨-1, by norm_num⟩
       · exact absurd h hne0
       · rw [h]; exact ⟨0, by norm_num⟩
-    · rw [dotProduct_mulVec_eq_iform, dotProduct_mulVec_eq_iform, iform_self_eq_two hτ hγr]
+    · rw [dotProduct_mulVec_eq_iform, dotProduct_mulVec_eq_iform, StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hτ hγr]
       ring
   · exfalso
     push Not at hex

@@ -93,7 +93,7 @@ theorem four_le_pRank_three_of_three_conj {D : Data G} {L : Subgroup G} {n : ℕ
       refine Subgroup.disjoint_of_coprime_natCard ?_
       rw [hsub]
       exact (Nat.prime_three.coprime_iff_not_dvd.mpr hnotdvdKer).pow_left 2
-    rw [CFSG.LocalAnalysis.UniquenessCase.UC6S846.card_map_of_disjoint_ker π _ hdisj, hsub]
+    rw [RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π _ hdisj, hsub]
   have hcardEb₂ : Nat.card Eb₂ = 9 := by
     show Nat.card ((E₂.subgroupOf D.M).map π) = 9
     have hsub : Nat.card (E₂.subgroupOf D.M) = 9 :=
@@ -102,7 +102,7 @@ theorem four_le_pRank_three_of_three_conj {D : Data G} {L : Subgroup G} {n : ℕ
       refine Subgroup.disjoint_of_coprime_natCard ?_
       rw [hsub]
       exact (Nat.prime_three.coprime_iff_not_dvd.mpr hnotdvdKer).pow_left 2
-    rw [CFSG.LocalAnalysis.UniquenessCase.UC6S846.card_map_of_disjoint_ker π _ hdisj, hsub]
+    rw [RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π _ hdisj, hsub]
   have hcardEb₃ : Nat.card Eb₃ = 9 := by
     show Nat.card ((E₃.subgroupOf D.M).map π) = 9
     have hsub : Nat.card (E₃.subgroupOf D.M) = 9 :=
@@ -111,7 +111,7 @@ theorem four_le_pRank_three_of_three_conj {D : Data G} {L : Subgroup G} {n : ℕ
       refine Subgroup.disjoint_of_coprime_natCard ?_
       rw [hsub]
       exact (Nat.prime_three.coprime_iff_not_dvd.mpr hnotdvdKer).pow_left 2
-    rw [CFSG.LocalAnalysis.UniquenessCase.UC6S846.card_map_of_disjoint_ker π _ hdisj, hsub]
+    rw [RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π _ hdisj, hsub]
   have hEb₁el : IsElemAbelian 3 Eb₁ := CFSG.SectionRank.isElemAbelian_map (hE₁el.subgroupOf D.M) π
   have hEb₂el : IsElemAbelian 3 Eb₂ := CFSG.SectionRank.isElemAbelian_map (hE₂el.subgroupOf D.M) π
   have hEb₃el : IsElemAbelian 3 Eb₃ := CFSG.SectionRank.isElemAbelian_map (hE₃el.subgroupOf D.M) π

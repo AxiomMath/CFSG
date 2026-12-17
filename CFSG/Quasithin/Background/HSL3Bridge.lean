@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.HSL3Beta
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalLinearAut
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -28,7 +29,7 @@ theorem exists_eq_stdAut [Finite K] (α : MulAut (Matrix.SpecialLinearGroup (Fin
   have h2 : descendAut 3 K α = descendAut 3 K β := by
     rw [hθ, hβ, CFSG.QuasithinUnique.K1.descendAut_stdAut]
   have hperf : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := K) (n := 3) le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le (K := K) (n := 3) le_rfl
   have key : ∀ s, (β s)⁻¹ * α s ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 3) K) := by
     intro s
     have h1 := congrArg (fun f : MulAut (projectiveSL 3 K) => f (proj 3 K s)) h2

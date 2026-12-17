@@ -13,10 +13,6 @@ namespace Irr
 
 variable {G : Type} [Group G]
 
-private theorem conj_mem {N : Subgroup G} {g n : G} (hg : g ∈ Subgroup.normalizer (N : Set G))
-    (hn : n ∈ N) : g * n * g⁻¹ ∈ N :=
-  (Subgroup.mem_normalizer_iff.1 hg n).1 hn
-
 private theorem comm_mem {N : Subgroup G} {s s' y : G} (hy : y ∈ Subgroup.normalizer (N : Set G))
     (hys : y * s' = s' * y) (hn : s * s' ∈ N) : s * y * s⁻¹ * y⁻¹ ∈ N := by
   have e : s * y * s⁻¹ * y⁻¹ = (s * s') * (y * (s * s')⁻¹ * y⁻¹) := by
@@ -24,13 +20,13 @@ private theorem comm_mem {N : Subgroup G} {s s' y : G} (hy : y ∈ Subgroup.norm
       _ = s * (s' * y) * s'⁻¹ * s⁻¹ * y⁻¹ := by rw [hys]
       _ = (s * s') * (y * (s * s')⁻¹ * y⁻¹) := by group
   rw [e]
-  exact N.mul_mem hn (conj_mem hy (N.inv_mem hn))
+  exact N.mul_mem hn (OddStandard.SmallF3.Omega.normalizer_conj_mem hy (N.inv_mem hn))
 
 private theorem comm_mem_self {H : Subgroup G} {s y : G} (hy : y ∈ Subgroup.normalizer (H : Set G))
     (hs : s ∈ H) : s * y * s⁻¹ * y⁻¹ ∈ H := by
   have e : s * y * s⁻¹ * y⁻¹ = s * (y * s⁻¹ * y⁻¹) := by group
   rw [e]
-  exact H.mul_mem hs (conj_mem hy (H.inv_mem hs))
+  exact H.mul_mem hs (OddStandard.SmallF3.Omega.normalizer_conj_mem hy (H.inv_mem hs))
 
 theorem le_sup_blockU_of_mem {S Iz K K' N : Subgroup G} {c s s' : G} (BF : BlockFacts S Iz K c)
     (hcomm : ∀ a ∈ K, ∀ b ∈ K', a * b = b * a)
@@ -72,7 +68,7 @@ theorem irred_Rz_of {G : Type} [Group G] [Finite G] {I S Iz K₁ K₂ : Subgroup
   by_cases hNQ : N ≤ pCoreOf 2 I
   · exact Or.inl hNQ
   right
-  obtain ⟨n, hnN, hnQ⟩ := IsConcreteLE.not_le_iff_exists.1 hNQ
+  obtain ⟨n, hnN, hnQ⟩ := not_le_iff_exists_mem_notMem.1 hNQ
   obtain ⟨s₁, hs₁, s₂, hs₂, rfl⟩ := PG.R_decomp n (hNR hnN)
   have hs₁K : s₁ ∈ K₁ := (Subgroup.mem_inf.1 hs₁).2
   have hs₂K : s₂ ∈ K₂ := (Subgroup.mem_inf.1 hs₂).2
@@ -89,12 +85,12 @@ theorem irred_Rz_of {G : Type} [Group G] [Finite G] {I S Iz K₁ K₂ : Subgroup
         (le_sup_blockU_of_mem BF₂ (fun a ha b hb => (PG.comm b hb a ha).symm)
           (inf_le_right.trans hNn) hs₂ hs₁K hn h₂).trans (sup_le_sup_left PG.U₂_le_Q _)
       refine ⟨fun b hb => ?_, hB₂⟩
-      simpa [mul_assoc] using conj_mem (inv_mem ht) (hB₂ (PG.swap_B b hb))
+      simpa [mul_assoc] using OddStandard.SmallF3.Omega.normalizer_conj_mem (inv_mem ht) (hB₂ (PG.swap_B b hb))
     · have hB₁ : S ⊓ K₁ ≤ N ⊔ pCoreOf 2 I :=
         (le_sup_blockU_of_mem BF₁ PG.comm (inf_le_right.trans hNn) hs₁ hs₂K hnN h₁).trans
           (sup_le_sup_left PG.U₁_le_Q _)
       refine ⟨hB₁, fun b hb => ?_⟩
-      simpa [mul_assoc] using conj_mem ht (hB₁ (PG.swap_B' b hb))
+      simpa [mul_assoc] using OddStandard.SmallF3.Omega.normalizer_conj_mem ht (hB₁ (PG.swap_B' b hb))
   refine le_antisymm (sup_le hNR PG.Q_le_R) fun g hg => ?_
   obtain ⟨a, ha, b, hb, rfl⟩ := PG.R_decomp g hg
   exact mul_mem (hB.1 ha) (hB.2 hb)
@@ -107,7 +103,7 @@ theorem irred_E0_of {G : Type} [Group G] [Finite G] {I S Iz K₁ K₂ : Subgroup
   by_cases hNZ : N ≤ z0 Iz
   · exact Or.inl hNZ
   right
-  obtain ⟨n, hnN, hnZ⟩ := IsConcreteLE.not_le_iff_exists.1 hNZ
+  obtain ⟨n, hnN, hnZ⟩ := not_le_iff_exists_mem_notMem.1 hNZ
   have hE₁K : Esub K₁ Iz ≤ K₁ :=
     Subgroup.commutator_le_of_le (PG.U₁_le_B.trans inf_le_right) inf_le_left
   have hE₂K : Esub K₂ Iz ≤ K₂ :=
@@ -131,11 +127,11 @@ theorem irred_E0_of {G : Type} [Group G] [Finite G] {I S Iz K₁ K₂ : Subgroup
         Esub_le_of_mem BF₂ (fun a ha b hb => (PG.comm b hb a ha).symm) (inf_le_right.trans hNn)
           he₂ (hE₁K he₁) hn' h₂
       refine ⟨fun e he => ?_, hE₂⟩
-      simpa [mul_assoc] using conj_mem (inv_mem htN) (hE₂ (PG.swap_E e he))
+      simpa [mul_assoc] using OddStandard.SmallF3.Omega.normalizer_conj_mem (inv_mem htN) (hE₂ (PG.swap_E e he))
     · have hE₁ : Esub K₁ Iz ≤ N :=
         Esub_le_of_mem BF₁ PG.comm (inf_le_right.trans hNn) he₁ (hE₂K he₂) hnN h₁
       refine ⟨hE₁, fun e he => ?_⟩
-      simpa [mul_assoc] using conj_mem htN (hE₁ (PG.swap_E' e he))
+      simpa [mul_assoc] using OddStandard.SmallF3.Omega.normalizer_conj_mem htN (hE₁ (PG.swap_E' e he))
   exact sup_le (hE.1.trans le_sup_left) (hE.2.trans le_sup_left)
 
 end CFSG.Quasithin.X1469

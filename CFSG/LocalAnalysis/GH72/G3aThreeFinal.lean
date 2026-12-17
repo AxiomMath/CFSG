@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.GH72.G3a
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyP2
 public import CFSG.LocalAnalysis.GH72.G3bNine
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -87,7 +93,7 @@ private lemma exists_pairData (𝔖 : Sec3Setting G) : Nonempty (PairData 𝔖) 
           ({DihedralGroup.sr 0, DihedralGroup.sr 1} : Set (DihedralGroup (2 ^ a))) := by
         simp [cS, dS]
       rw [himg]
-      exact (CFSG.QuasithinUnique.Setup.Family.dihedral_two_reflections_generate (2 ^ a)).symm
+      exact (closure_sr_eq_top (2 ^ a)).symm
     have := congrArg (Subgroup.map (𝔖.S₂).subtype) htop
     simpa [Subgroup.map_top, MonoidHom.map_closure] using this
   have hzc : ∀ s ∈ 𝔖.S₂, s * (zS : G) = (zS : G) * s := by
@@ -132,15 +138,6 @@ private lemma exists_pairData (𝔖 : Sec3Setting G) : Nonempty (PairData 𝔖) 
     hze := by simp [zS] }
   exact ⟨P⟩
 
-omit [Finite G] in
-private lemma zpowers_two_eq {a x : G} (ha : orderOf a = 2) (hx : x ∈ Subgroup.zpowers a) :
-    x = 1 ∨ x = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  rw [← zpow_mod_orderOf, ha]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left; simp [h]
-  · right; simp [h]
-
 private lemma center_eq_sup (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S₁) (P : PairData 𝔖) :
     (𝔖.S : Subgroup G) ⊓ Subgroup.centralizer (𝔖.S : Set G) =
       𝔖.S₁ ⊔ Subgroup.zpowers P.z₂ := by
@@ -162,7 +159,7 @@ private lemma center_eq_sup (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S₁
       intro s hs
       exact P.hzc s hs
     have hzP' : P.z₂ = z := by
-      rcases zpowers_two_eq hzord hzP with h | h
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements hzord hzP with h | h
       · exact absurd h hz_ne
       · exact h
     rw [← hzP'] at hZ'
@@ -211,14 +208,14 @@ private lemma c_ne_one {𝔖 : Sec3Setting G} (P : PairData 𝔖) : P.c ≠ 1 :=
   have hsub : (⟨P.c, P.hc⟩ : ↥𝔖.S₂) = 1 := Subtype.ext h
   have h1 : DihedralGroup.sr (0 : ZMod (2 ^ P.a)) = 1 := by
     rw [← P.hce, hsub, map_one]
-  exact sr_ne_one' 0 h1
+  exact TauCeti.dihedralSr_ne_one 0 h1
 
 private lemma d_ne_one {𝔖 : Sec3Setting G} (P : PairData 𝔖) : P.d ≠ 1 := by
   intro h
   have hsub : (⟨P.d, P.hd⟩ : ↥𝔖.S₂) = 1 := Subtype.ext h
   have h1 : DihedralGroup.sr (1 : ZMod (2 ^ P.a)) = 1 := by
     rw [← P.hde, hsub, map_one]
-  exact sr_ne_one' 1 h1
+  exact TauCeti.dihedralSr_ne_one 1 h1
 
 private lemma z₂_ne_one {𝔖 : Sec3Setting G} (P : PairData 𝔖) : P.z₂ ≠ 1 := by
   intro h
@@ -250,7 +247,7 @@ private lemma center_S₂ (𝔖 : Sec3Setting G) (P : PairData 𝔖) :
     intro s hs
     exact P.hzc s hs
   have hzP' : P.z₂ = z := by
-    rcases zpowers_two_eq hzord hzP with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hzord hzP with h | h
     · exact absurd h (z₂_ne_one P)
     · exact h
   rw [← hzP'] at hZ'
@@ -314,7 +311,7 @@ private lemma z₂_eq_cd_pow (𝔖 : Sec3Setting G) (P : PairData 𝔖) :
   have h1 : P.e ((⟨P.c * P.d, hcd⟩ : ↥𝔖.S₂) ^ 2 ^ (P.a - 1)) =
       P.e ⟨P.z₂, P.hz⟩ := by
     rw [map_pow, cd_image P, DihedralGroup.r_one_pow, P.hze,
-      CFSG.CGT.Foote81L6.TStruct.zc_eq_r hk]
+      Bridge.zc_eq hk]
   have h2 := congrArg Subtype.val (P.e.injective h1)
   simpa using h2.symm
 
@@ -341,7 +338,7 @@ private lemma involution_in_R_mem_center (𝔖 : Sec3Setting G) (P : PairData �
     rw [← hk]
     exact (Commute.zpow_right (𝔖.decomp.comm ha hcdS₂) k).eq
   obtain ⟨x, hx, y, hy, rfl⟩ :=
-    (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm hcomm)).mp hvR
+    (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute hcomm)).mp hvR
   have hyS₂ : y ∈ 𝔖.S₂ := (Subgroup.zpowers_le.mpr hcdS₂) hy
   have hxy := (𝔖.decomp.mul_self_iff hx hyS₂).mp hv2
   have hy2 : y * y = 1 := hxy.2
@@ -380,7 +377,7 @@ private lemma involution_in_R_mem_center (𝔖 : Sec3Setting G) (P : PairData �
       exact (by cases hj)
   have hyz : y = P.z₂ := by
     have h1 : P.e ⟨y, hyS₂⟩ = P.e ⟨P.z₂, P.hz⟩ := by
-      rw [P.hze, hrot, ← zc_eq_r (le_trans (by norm_num : 1 ≤ 2) P.ha)]
+      rw [P.hze, hrot, ← Bridge.zc_eq (le_trans (by norm_num : 1 ≤ 2) P.ha)]
     exact congrArg Subtype.val (P.e.injective h1)
   rw [hyz]
   exact mul_mem (Subgroup.mem_sup_left hx)
@@ -431,49 +428,6 @@ private lemma Z_le_centralizer_S (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖
           rw [(Commute.zpow_left (𝔖.decomp.comm ha P.hz).symm k).eq]
       _ = P.z₂ ^ k * (a * b) := by group
 
-private lemma exists_conj_le_of_isSylowOf' {K P Q : Subgroup G}
-    (hP : IsSylowOf 2 P K) (hQK : Q ≤ K) (hQ : IsPGroup 2 Q) :
-    ∃ c ∈ K, ∀ q ∈ Q, c * q * c⁻¹ ∈ P := by
-  obtain ⟨P₀, hP₀⟩ := hP.exists_sylow_eq_subgroupOf
-  have hQ' : IsPGroup 2 (Q.subgroupOf K) := hQ.comap_subtype
-  obtain ⟨R, hR⟩ := hQ'.exists_le_sylow
-  obtain ⟨c, hc⟩ := MulAction.exists_smul_eq K R P₀
-  refine ⟨c, c.2, fun q hq => ?_⟩
-  have h1 : MulAut.conj c • (⟨q, hQK hq⟩ : K) ∈ MulAut.conj c • (R : Subgroup K) :=
-    smul_mem_pointwise_smul _ (MulAut.conj c) (R : Subgroup K) (hR (mem_subgroupOf.mpr hq))
-  rw [← Sylow.coe_subgroup_smul, hc, hP₀, mem_subgroupOf] at h1
-  simpa [MulAut.conj_apply] using h1
-
-private lemma exists_conj_extremal' {S : Subgroup G} (hS : IsPGroup 2 S) {u v h : G}
-    (hv : IsSylowOf 2 (S ⊓ Subgroup.centralizer ({v} : Set G))
-      (Subgroup.centralizer ({v} : Set G)))
-    (huv : h⁻¹ * v * h = u) :
-    ∃ g : G, g⁻¹ * u * g = v ∧
-      ∀ x ∈ S ⊓ Subgroup.centralizer ({u} : Set G),
-        g⁻¹ * x * g ∈ S ⊓ Subgroup.centralizer ({v} : Set G) := by
-  set P := S ⊓ Subgroup.centralizer ({u} : Set G)
-  set P' := P.map (MulAut.conj h).toMonoidHom
-  have hP'K : P' ≤ Subgroup.centralizer ({v} : Set G) := by
-    rintro _ ⟨x, hx, rfl⟩
-    have hxu : x * u = u * x := mem_centralizer_singleton_iff.mp (mem_inf.mp hx).2
-    rw [mem_centralizer_singleton_iff]
-    change h * x * h⁻¹ * v = v * (h * x * h⁻¹)
-    have hv' : v = h * u * h⁻¹ := by rw [← huv]; group
-    rw [hv']
-    calc h * x * h⁻¹ * (h * u * h⁻¹) = h * (x * u) * h⁻¹ := by group
-      _ = h * (u * x) * h⁻¹ := by rw [hxu]
-      _ = h * u * h⁻¹ * (h * x * h⁻¹) := by group
-  have hP' : IsPGroup 2 P' := (hS.to_le inf_le_left).map _
-  obtain ⟨c, hcK, hc⟩ := exists_conj_le_of_isSylowOf' hv hP'K hP'
-  refine ⟨h⁻¹ * c⁻¹, ?_, fun x hx => ?_⟩
-  · have hcv : c * v = v * c := mem_centralizer_singleton_iff.mp hcK
-    rw [← huv]
-    calc (h⁻¹ * c⁻¹)⁻¹ * (h⁻¹ * v * h) * (h⁻¹ * c⁻¹) = c * v * c⁻¹ := by group
-      _ = v := by rw [hcv]; group
-  · have hx' : h * x * h⁻¹ ∈ P' := ⟨x, hx, rfl⟩
-    have := hc (h * x * h⁻¹) hx'
-    rwa [show c * (h * x * h⁻¹) * c⁻¹ = (h⁻¹ * c⁻¹)⁻¹ * x * (h⁻¹ * c⁻¹) by group] at this
-
 private lemma exists_good_conj (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S₁) (P : PairData 𝔖)
     {t : G} (ht : t ∈ 𝔖.S₂) (htord : orderOf t = 2)
     (hfour : IsFourIn 𝔖.S₂ (Subgroup.zpowers t ⊔ Subgroup.zpowers P.z₂)) :
@@ -516,7 +470,7 @@ private lemma exists_good_conj (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S
   have huv : (x⁻¹)⁻¹ * v * x⁻¹ = t := by
     rw [hv_def]
     group
-  obtain ⟨g, hgc, hgmap⟩ := exists_conj_extremal'
+  obtain ⟨g, hgc, hgmap⟩ := exists_conj_extremal_poly
     (S := (𝔖.S : Subgroup G)) (u := t) (v := v) (h := x⁻¹) 𝔖.S.isPGroup hvSyl huv
   have hA'le : A.map (MulAut.conj g⁻¹).toMonoidHom ≤ (𝔖.S : Subgroup G) := by
     rintro _ ⟨z, hz, rfl⟩
@@ -528,7 +482,7 @@ private lemma exists_good_conj (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S
   have hA'16 : IsE16 (A.map (MulAut.conj g⁻¹).toMonoidHom) :=
     hA16.map _ (MulAut.conj g⁻¹).injective
   have hgg : (A.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = A := by
-    rw [CFSG.CGT.Foote81L6.TStruct.map_conj_map_conj, mul_inv_cancel, map_conj_one]
+    rw [CFSG.CGT.Foote81L6.TStruct.map_conj_map_conj, mul_inv_cancel, LieType.Steinberg.map_conj_one]
   obtain ⟨s, hsS, hsA⟩ :=
     lemma_3_1 𝔖 (A.map (MulAut.conj g⁻¹).toMonoidHom) A hA'le hAS hA'16 hA16 g hgg
   have hAfix : A.map (MulAut.conj (s * g⁻¹)).toMonoidHom = A := by
@@ -538,7 +492,7 @@ private lemma exists_good_conj (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S
     have h1 : (A.map (MulAut.conj (s * g⁻¹)).toMonoidHom).map
         (MulAut.conj (s * g⁻¹)⁻¹).toMonoidHom = A.map (MulAut.conj (s * g⁻¹)⁻¹).toMonoidHom := by
       rw [hAfix]
-    rw [CFSG.CGT.Foote81L6.TStruct.map_conj_map_conj, inv_mul_cancel, map_conj_one] at h1
+    rw [CFSG.CGT.Foote81L6.TStruct.map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one] at h1
     exact h1.symm
   refine ⟨s * g⁻¹, v, ?_, hvZ, hv2, hAfix, ?_⟩
   · have hstep : (s * g⁻¹) * t * (s * g⁻¹)⁻¹ = s * (g⁻¹ * t * g) * s⁻¹ := by
@@ -550,27 +504,6 @@ private lemma exists_good_conj (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S
     group
   · simpa [A] using hAfix'
 
-omit [Finite G] in
-private lemma map_centralizer_conj (S : Subgroup G) (h : G) :
-    (Subgroup.centralizer (S : Set G)).map (MulAut.conj h).toMonoidHom =
-      Subgroup.centralizer ((S.map (MulAut.conj h).toMonoidHom : Subgroup G) : Set G) := by
-  ext x
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    rw [Subgroup.mem_centralizer_iff] at hy ⊢
-    intro z hz
-    rcases hz with ⟨w, hw, rfl⟩
-    rw [← map_mul, ← map_mul]
-    exact congrArg _ (hy w hw)
-  · intro hx
-    refine ⟨(MulAut.conj h).symm x, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro z hz
-    have hcomm := hx ((MulAut.conj h) z) (Subgroup.mem_map_of_mem _ hz)
-    have hconj := congrArg ((MulAut.conj h).symm) hcomm
-    simpa [MulAut.conj_apply, mul_assoc] using hconj
-
 private lemma center_map_conj (𝔖 : Sec3Setting G) (_h₁ : IsKleinFour 𝔖.S₁) (_P : PairData 𝔖)
     (h : G) :
     ((𝔖.S : Subgroup G) ⊓ Subgroup.centralizer (𝔖.S : Set G)).map
@@ -580,7 +513,7 @@ private lemma center_map_conj (𝔖 : Sec3Setting G) (_h₁ : IsKleinFour 𝔖.S
           (((𝔖.S : Subgroup G).map (MulAut.conj h).toMonoidHom : Subgroup G) : Set G) := by
   rw [Subgroup.map_inf _ _ _ (MulAut.conj h).injective]
   congr 1
-  exact map_centralizer_conj (𝔖.S : Subgroup G) h
+  exact burnsideMag568_map_conj_centralizer (𝔖.S : Subgroup G) h
 
 private lemma two_element_normalizer_centralizes {S Z : Subgroup G}
     (hS : IsSylowOf 2 S ⊤)
@@ -616,7 +549,7 @@ private lemma two_element_normalizer_centralizes {S Z : Subgroup G}
     IsSylowOf.of_le hS hSN le_top
   have hyN' : Subgroup.zpowers y ≤ Subgroup.normalizer (Z : Set G) :=
     Subgroup.zpowers_le.mpr hyN
-  obtain ⟨c, hcN, hcS⟩ := exists_conj_le_of_isSylowOf' hSylN hyN' hy2
+  obtain ⟨c, hcN, hcS⟩ := exists_conj_le_of_isSylowOf_poly hSylN hyN' hy2
   have hycS : c * y * c⁻¹ ∈ S := hcS y (Subgroup.mem_zpowers y)
   have hSCZ : S ≤ Subgroup.centralizer (Z : Set G) := by
     intro s hs
@@ -669,7 +602,7 @@ private lemma exists_conj_c_z₂ (𝔖 : Sec3Setting G) (P : PairData 𝔖) :
       have hlhs : lhs = yS * ⟨P.c, P.hc⟩ * yS⁻¹ := by ext; rfl
       have hrhs : rhs = ⟨P.c, P.hc⟩ * ⟨P.z₂, P.hz⟩ := by ext; rfl
       simp only [hlhs, hrhs, map_mul, map_inv, hyD, P.hce, P.hze,
-        CFSG.CGT.Foote81L6.TStruct.zc_eq_r (le_trans (by norm_num : 1 ≤ 2) P.ha)]
+        Bridge.zc_eq (le_trans (by norm_num : 1 ≤ 2) P.ha)]
       show DihedralGroup.r (-(k : ZMod (2 ^ P.a))) * DihedralGroup.sr 0 *
           (DihedralGroup.r (-(k : ZMod (2 ^ P.a))))⁻¹ =
         DihedralGroup.sr 0 * DihedralGroup.r ((2 ^ (P.a - 1) : ℕ) : ZMod (2 ^ P.a))
@@ -698,7 +631,7 @@ private lemma exists_conj_c_z₂ (𝔖 : Sec3Setting G) (P : PairData 𝔖) :
       have hlhs : lhs = yS * ⟨P.d, P.hd⟩ * yS⁻¹ := by ext; rfl
       have hrhs : rhs = ⟨P.d, P.hd⟩ * ⟨P.z₂, P.hz⟩ := by ext; rfl
       simp only [hlhs, hrhs, map_mul, map_inv, hyD, P.hde, P.hze,
-        CFSG.CGT.Foote81L6.TStruct.zc_eq_r (le_trans (by norm_num : 1 ≤ 2) P.ha)]
+        Bridge.zc_eq (le_trans (by norm_num : 1 ≤ 2) P.ha)]
       show DihedralGroup.r (-(k : ZMod (2 ^ P.a))) * DihedralGroup.sr 1 *
           (DihedralGroup.r (-(k : ZMod (2 ^ P.a))))⁻¹ =
         DihedralGroup.sr 1 * DihedralGroup.r ((2 ^ (P.a - 1) : ℕ) : ZMod (2 ^ P.a))
@@ -729,7 +662,7 @@ private lemma card_Z (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S₁) (P : 
     rw [eq_bot_iff]
     intro x hx
     rw [Subgroup.mem_bot]
-    rcases zpowers_two_eq (orderOf_z₂ P) hx.2 with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements (orderOf_z₂ P) hx.2 with h | h
     · exact h
     · exfalso
       have hxbot : x ∈ 𝔖.S₁ ⊓ 𝔖.S₂ := ⟨hx.1, h ▸ P.hz⟩
@@ -740,7 +673,7 @@ private lemma card_Z (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S₁) (P : 
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hb
     rw [← hk]
     exact (Commute.zpow_right (𝔖.decomp.comm ha P.hz) k).eq
-  rw [CFSG.CGT.Foote81L6.card_sup_of_le_normalizer (le_normalizer_of_comm hcomm) hdisj,
+  rw [inv_card_sup (le_normalizer_of_elementwise_commute hcomm) hdisj,
     @IsKleinFour.card_four ↥𝔖.S₁ _ h₁, Nat.card_zpowers, orderOf_z₂ P]
 
 private lemma z₂_not_mem_Zstar (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖.S₁) (P : PairData 𝔖)
@@ -835,7 +768,7 @@ private lemma z₂_not_mem_Zstar (𝔖 : Sec3Setting G) (h₁ : IsKleinFour 𝔖
     have hzA : z ∈ S₁ ⊔ V := by
       simpa [hA] using hZstar_le_A hz
     obtain ⟨s, hs, v, hv, rfl⟩ :=
-      (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm hcommS₁V)).mp hzA
+      (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute hcommS₁V)).mp hzA
     have hyv : y * v * y⁻¹ ∈ V := hVmap ⟨v, hv, rfl⟩
     have hsZ : s ∈ Zstar := by
       have hsv : s = (s * v) * v⁻¹ := by group
@@ -883,7 +816,7 @@ private lemma exists_eps_of_mem (𝔖 : Sec3Setting G) (P : PairData 𝔖) {t w 
     exact 𝔖.decomp.comm ha ((sup_le (Subgroup.zpowers_le.mpr ht)
       (Subgroup.zpowers_le.mpr P.hz)) hb)
   obtain ⟨s, hsS₁, v, hvV, rfl⟩ :=
-    (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm hcommS₁V)).mp hwA
+    (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute hcommS₁V)).mp hwA
   have hcommV : ∀ a ∈ Subgroup.zpowers t, ∀ b ∈ Subgroup.zpowers P.z₂, a * b = b * a := by
     intro a ha b hb
     obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp ha
@@ -891,9 +824,9 @@ private lemma exists_eps_of_mem (𝔖 : Sec3Setting G) (P : PairData 𝔖) {t w 
     rw [← hi, ← hj]
     exact ((show Commute t P.z₂ from P.hzc t ht).zpow_zpow i j).eq
   obtain ⟨u, hu, r, hr, rfl⟩ :=
-    (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm hcommV)).mp hvV
-  rcases zpowers_two_eq htord hu with hu1 | hu1
-  · rcases zpowers_two_eq (orderOf_z₂ P) hr with hr1 | hr1
+    (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute hcommV)).mp hvV
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements htord hu with hu1 | hu1
+  · rcases ProperTwoGeneratedCore.involution_zpowers_elements (orderOf_z₂ P) hr with hr1 | hr1
     · exfalso
       apply hwZ
       rw [hu1, hr1, mul_one, mul_one]
@@ -903,7 +836,7 @@ private lemma exists_eps_of_mem (𝔖 : Sec3Setting G) (P : PairData 𝔖) {t w 
       rw [hu1, hr1, one_mul]
       exact (𝔖.S₁ ⊔ Subgroup.zpowers P.z₂).mul_mem
         (Subgroup.mem_sup_left hsS₁) (Subgroup.mem_sup_right (Subgroup.mem_zpowers P.z₂))
-  · rcases zpowers_two_eq (orderOf_z₂ P) hr with hr1 | hr1
+  · rcases ProperTwoGeneratedCore.involution_zpowers_elements (orderOf_z₂ P) hr with hr1 | hr1
     · refine ⟨s, hsS₁, Or.inl ?_⟩
       rw [hu1, hr1, mul_one]
       exact 𝔖.decomp.comm hsS₁ ht

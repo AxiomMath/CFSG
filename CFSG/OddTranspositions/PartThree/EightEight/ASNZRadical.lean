@@ -8,7 +8,6 @@ public import CFSG.Timmesfeld.Bridge.OddLocalDefs
 import CFSG.GroupTheory.ABGLocalTools.Constraint
 import CFSG.OddTranspositions.PartThree.EightEight.KOneRadical
 import CFSG.OddTranspositions.PartTwoSec6
-import CFSG.RankThree.PartTwo.Sec15.Sylow155R1OpenA7M22Lemma
 import CFSG.Timmesfeld.Bridge.Asc72ElemCompQuot
 import CFSG.Timmesfeld.Bridge.OddLocalRootCore
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
@@ -18,7 +17,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.propos
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import CFSG.Timmesfeld.Bridge.Asc72Triangle
 public import CFSG.Timmesfeld.Moufang.Three
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Special.TwoCore
 public import Certificates.Certificate43
 import CFSG.CGT.Timmesfeld75.Statements
@@ -29,6 +27,8 @@ import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakClosure
 import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderInvUnitary
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoBenderAutE4Unitary
 import CFSG.LocalAnalysis.ComponentClassification.RankTwoBenderONan
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -47,7 +47,7 @@ theorem pCore_two_le_center_of_commSet (hS : Setup X E) {s : X} (hs : s ∈ E)
   obtain ⟨a, ha, hqa⟩ : ∃ a ∈ E, ¬ Commute q a := by
     by_contra h
     push Not at h
-    exact hqcent (CFSG.Timmesfeld.Bridge.OddLocal.mem_center_of_commute_gen hS.gen h)
+    exact hqcent (mem_center_of_commute_gen hS.gen h)
   obtain ⟨hcomm, hbE, hbne, habO⟩ :=
     commute_conj_and_mul_mem_pCore_of_not_commute hS hqO ha hqa
   have hN := CFSG.pCore_normal (p := 2) (G := X)
@@ -84,7 +84,7 @@ theorem pCore_two_le_center_of_commSet (hS : Setup X E) {s : X} (hs : s ∈ E)
     rwa [heq] at h
   have hodd : Odd (orderOf (x' * b)) := hS.oddT.odd_of_not_commute hx'Δ.1 hbΔ.1 hx'b
   have h1 : (x' * b) ^ 2 = 1 :=
-    CFSG.RankThree.PartTwo.Sec15.eq_one_of_mem_of_odd_orderOf'
+    eq_one_of_odd_of_mem
       (CFSG.pCore_isPGroup (p := 2) (G := X)) hsq (hodd.of_dvd_nat (orderOf_pow_dvd 2))
   have h2 : orderOf (x' * b) = 1 := by
     rcases (Nat.dvd_prime Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one h1) with h | h
@@ -131,7 +131,7 @@ theorem normal_le_center_of_commSet (hS : Setup X E) {s τ : X} (hs : s ∈ E)
     calc n * s = n * s * n⁻¹ * n := by group
       _ = s * n := by rw [← hw]
   intro n hn
-  refine CFSG.Timmesfeld.Bridge.OddLocal.mem_center_of_commute_gen hS.gen fun e he => ?_
+  refine mem_center_of_commute_gen hS.gen fun e he => ?_
   obtain ⟨g, rfl⟩ := isConj_iff.mp (hS.isConj hs he)
   have h := (hNs _ (by simpa using hN.conj_mem n hn g⁻¹)).conj g
   simpa [mul_assoc] using h
@@ -142,7 +142,7 @@ theorem solvableRadical_eq_center_of_commSet [Finite X] (hS : Setup X E) {s τ :
     CFSG.solvableRadical X = Subgroup.center X :=
   le_antisymm (otg2_solvableRadical_le_center (pCore_two_le_center_of_commSet hS hs hD)
     (normal_le_center_of_commSet hS hs hτ hsτ (CFSG.oddCore_normal X)
-      CFSG.ABGLocalTools.odd_card_oddCore)) otg2_center_le_solvableRadical
+      GH74.GLS.SP.Local.zstar_odd_card_oddCore)) otg2_center_le_solvableRadical
 
 end CFSG.OddTranspositions.PartThree.EightEight
 

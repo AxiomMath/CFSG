@@ -13,6 +13,7 @@ import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L123aX
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12L122Yc
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109A1
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10S109KLPCtx
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -66,7 +67,7 @@ theorem z4o_exists_outer_involution (hp : Asc82Pre11) (hSp : Asc82FactSplit5) {G
     sec123_not_mem_sup hφ F.bdata.1 (fun l hl => hperm0.2.2.2.1 l hl) hcle.1.2 hcσ
       (Equiv.Perm.sign_swap (by decide : (0 : Fin 5) ≠ 1))
   have hc2 : c ^ 2 = 1 := by rw [sq]; exact hcc
-  obtain ⟨Q, hQ, hcQ⟩ := exists_isSylow2Of_ge (CFSG.Open.isElemAbelian_zpowers hc2).isPGroup
+  obtain ⟨Q, hQ, hcQ⟩ := sec68_exists_sylow_ge (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hc2).isPGroup
     (zpowers_le.mpr hcle.2)
   obtain ⟨a, haC, haQ⟩ := IsSylow2Of.exists_conj_mem hS hQ
   have hsS : a⁻¹ * c * a ∈ S := (haQ c).mp (hcQ (mem_zpowers c))
@@ -76,9 +77,9 @@ theorem z4o_exists_outer_involution (hp : Asc82Pre11) (hSp : Asc82FactSplit5) {G
   · intro hsK
     apply hcK
     have haN : a ∈ normalizer (L : Set G) := F.hCt haC
-    have h := sec10A_conj_sup (X := L) (Y := centralizer (L : Set G)) (c := a)
+    have h := keyRR_fwd (X := L) (X' := centralizer (L : Set G)) (f := a)
       (fun x hx => (Subgroup.mem_normalizer_iff.mp haN x).mp hx)
-      (fun x hx => kl_centralizer_conj haN hx) _ hsK
+      (fun x hx => EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer haN hx) _ hsK
     rwa [show a * (a⁻¹ * c * a) * a⁻¹ = c by group] at h
 
 theorem asc82StepZ4Out_of_noOuterInv (hp : Asc82Pre11) (hSp : Asc82FactSplit5)

@@ -70,11 +70,6 @@ abbrev Ipart (p : ℕ) (L : Subgroup G) (b : G) : Subgroup G := GLAPLayer p (L �
 
 abbrev Jpart (p : ℕ) (I : Subgroup G) (a : G) : Subgroup G := closureIn I (GLAPLayer p (cx a))
 
-theorem catalogIs_imp {S : Type} [Group S] {Q Q' : TauCeti.CFSGIndex → Prop} (hQ : ∀ i, Q i → Q' i)
-    (h : catalogIs S Q) : catalogIs S Q' := by
-  obtain ⟨i, hi, f⟩ := h
-  exact ⟨i, hQ i hi, f⟩
-
 @[expose] def indRel (p : ℕ) (L : Subgroup G) (g : G) : PQuot p L → PQuot p L → Prop :=
   fun q q' => ∃ l l' : ↥L, (QuotientGroup.mk l : PQuot p L) = q ∧ (QuotientGroup.mk l' : PQuot p L) = q' ∧
     (l' : G) = g⁻¹ * l * g
@@ -132,5 +127,110 @@ open Classical in
 end
 
 end S10
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA.K148Inner
+open CFSG.LocalAnalysis.GLTheoremA.S10 (twoPart)
+open scoped Matrix Pointwise
+
+public theorem twoPart_two_pow (k : ℕ) : twoPart (2 ^ k) = 2 ^ k := by
+  unfold twoPart
+  rw [Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
+
+end CFSG.LocalAnalysis.GLTheoremA.K148Inner
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.LocalAnalysis.GLTheoremA.S10
+open scoped commutatorElement
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.K155X.l154d4tp_twoPart_two_pow_mul_odd {a m : ℕ} (hm : Odd m) :
+    twoPart (2 ^ a * m) = 2 ^ a := by
+  unfold twoPart
+  congr 1
+  have hm0 : m ≠ 0 := hm.pos.ne'
+  have h2 : ¬ 2 ∣ m := by
+    rw [← even_iff_two_dvd]
+    exact Nat.not_even_iff_odd.2 hm
+  rw [Nat.factorization_mul (pow_ne_zero a two_ne_zero) hm0, add_apply,
+    Nat.factorization_eq_zero_of_not_dvd h2, add_zero, Nat.factorization_pow, smul_apply,
+    Nat.Prime.factorization_self Nat.prime_two, smul_eq_mul, mul_one]
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.LocalAnalysis.GLTheoremA.F151
+open CFSG.Open
+open CFSG.Yardstones.Md0ec50421ce4
+open CFSG.LocalAnalysis.GLTheoremA.S10
+open CFSG.LocalAnalysis.GLTheoremB
+
+public theorem exists_pSimple_equiv_map {p : ℕ} {A B : Type} [Group A] [Group B]
+    (φ : A ≃* B) (J : Subgroup A) :
+    ∃ ψ : PSimple p J ≃* PSimple p (J.map φ.toMonoidHom),
+      ∀ (y : A) (s s' : PSimple p J), indRelS p J y s s' →
+        indRelS p (J.map φ.toMonoidHom) (φ y) (ψ s) (ψ s') := by
+  classical
+  let e : ↥J ≃* ↥(J.map φ.toMonoidHom) :=
+    Subgroup.equivMapOfInjective J φ.toMonoidHom φ.injective
+  have he : ∀ j : ↥J, ((e j : ↥(J.map φ.toMonoidHom)) : B) = φ (j : A) :=
+    fun j => Subgroup.coe_equivMapOfInjective_apply J φ.toMonoidHom φ.injective j
+  have hcore : (GLAPPrimeCore p ↥J).map (↑e) =
+      GLAPPrimeCore p ↥(J.map φ.toMonoidHom) := by
+    exact glaPPrimeCore_map_iso p e
+  let ζ : PQuot p J ≃* PQuot p (J.map φ.toMonoidHom) :=
+    QuotientGroup.congr (GLAPPrimeCore p ↥J) (GLAPPrimeCore p ↥(J.map φ.toMonoidHom)) e hcore
+  let ψ : PSimple p J ≃* PSimple p (J.map φ.toMonoidHom) :=
+    QuotientGroup.congr (Subgroup.center (PQuot p J))
+      (Subgroup.center (PQuot p (J.map φ.toMonoidHom))) ζ
+      (by simpa using Subgroup.map_center_eq ζ)
+  have hζ : ∀ j : ↥J, ζ (QuotientGroup.mk j) = QuotientGroup.mk (e j) := fun j => rfl
+  have hψ : ∀ q : PQuot p J, ψ (QuotientGroup.mk q) = QuotientGroup.mk (ζ q) := fun q => rfl
+  refine ⟨ψ, ?_⟩
+  intro y s s' hs
+  obtain ⟨q, q', hq, rfl, rfl⟩ := hs
+  obtain ⟨l, l', hl, hl', hll⟩ := hq
+  refine ⟨ζ q, ζ q', ⟨e l, e l', ?_, ?_, ?_⟩, (hψ q).symm, (hψ q').symm⟩
+  · rw [← hl]; exact (hζ l).symm
+  · rw [← hl']; exact (hζ l').symm
+  · rw [he, he, hll]; simp
+
+end CFSG.LocalAnalysis.GLTheoremA.F151
+
+namespace CFSG.LocalAnalysis.GLTheoremA.T123CB
+open CFSG.LocalAnalysis.GLTheoremA
+open CFSG.LocalAnalysis.GLTheoremA.S10
+open scoped commutatorElement
+variable {Ω : Type} [Group Ω] [Finite Ω]
+
+omit [Finite Ω] in
+public theorem cs_zpowers (g : Ω) : cs (Subgroup.zpowers g) = cx g := by
+  rw [Subgroup.zpowers_eq_closure]
+  exact Subgroup.centralizer_closure {g}
+
+end CFSG.LocalAnalysis.GLTheoremA.T123CB
+
+namespace CFSG.LocalAnalysis.GLTheoremA.I2018
+open CFSG.LocalAnalysis.GLTheoremA.S10
+open scoped commutatorElement
+
+public theorem twoPart_le_of_dvd {a b : ℕ} (hb : b ≠ 0) (h : a ∣ b) : twoPart a ≤ twoPart b := by
+  unfold twoPart
+  apply Nat.pow_le_pow_right (by norm_num)
+  have ha : a ≠ 0 := by
+    rintro rfl
+    exact hb (zero_dvd_iff.1 h)
+  exact Finsupp.le_def.1 ((Nat.factorization_le_iff_dvd ha hb).2 h) 2
+
+end CFSG.LocalAnalysis.GLTheoremA.I2018
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.LocalAnalysis.GLTheoremA.S10
+open scoped commutatorElement
+
+public theorem twoPart_pow_mul_odd {f k m : ℕ} (hm : Odd m) :
+    twoPart ((2 ^ f) ^ k * m) = (2 ^ f) ^ k := by
+  rw [← pow_mul, K155X.l154d4tp_twoPart_two_pow_mul_odd hm, pow_mul]
 
 end CFSG.LocalAnalysis.GLTheoremA

@@ -49,7 +49,7 @@ theorem c56A5Case : C56A5Case := by
         have := hr.2
         rwa [hj] at this
       have ht1 : swap (0 : Fin 5) 1 ∈ C.P.im (conjR (blockU L) x) := by
-        rw [m.im_V C]; exact (mem_Estd _).2 t1_mem_Eset
+        rw [m.im_V C]; exact (mem_Estd _).2 A5.StdCfg.cert14951_swap_zero_one_mem_Eset
       obtain ⟨v, hv, hπ⟩ := (C.P.mem_im_pf hVN).1 ht1
       obtain ⟨hYmax, hYidx⟩ := m.Yv_isMax C hv hπ
       refine ⟨Yv S L v, hYidx, fun B' => ⟨fun hB' => ?_, fun hB' => ?_⟩⟩

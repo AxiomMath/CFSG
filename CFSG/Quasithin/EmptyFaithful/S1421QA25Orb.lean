@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S1421QA25Stab
 public import CFSG.Quasithin.Vol2.Ch1EightFourNum
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -220,7 +221,7 @@ theorem card_eq_sixty_four_of_isSylowTwoOf [Finite G] {A U : Subgroup G} (hU : I
   have h3 : 2 ^ k * (U.subgroupOf A).index = 2 ^ 6 * 315 := by
     rw [mul_comm, h1]
     norm_num
-  have h4 := two_pow_mul_odd_inj hodd (by decide) h3
+  have h4 := two_pow_mul_odd_eq hodd (by decide) h3
   rw [hk, h4.1]
   norm_num
 

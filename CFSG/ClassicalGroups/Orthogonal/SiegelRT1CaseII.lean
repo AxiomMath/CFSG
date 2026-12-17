@@ -14,23 +14,6 @@ section Generic
 
 variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V] {Qf : QuadraticForm K V}
 
-theorem movedSpace_one_eq_bot : movedSpace (1 : V ≃ₗ[K] V) = ⊥ := by
-  have h : ((1 : V ≃ₗ[K] V) : V →ₗ[K] V) - 1 = 0 := by
-    ext
-    simp
-  rw [movedSpace, h, LinearMap.range_zero]
-
-theorem movedSpace_mul_mul_inv (g s : V ≃ₗ[K] V) :
-    movedSpace (g * s * g⁻¹) = (movedSpace s).map (g : V →ₗ[K] V) := by
-  ext w
-  rw [mem_movedSpace_iff, Submodule.mem_map]
-  constructor
-  · rintro ⟨x, rfl⟩
-    exact ⟨s (g⁻¹ x) - g⁻¹ x, mem_movedSpace_iff.mpr ⟨_, rfl⟩, by simp [mul_apply_eq_comp]⟩
-  · rintro ⟨v, hv, rfl⟩
-    obtain ⟨y, rfl⟩ := mem_movedSpace_iff.mp hv
-    exact ⟨g y, by simp [mul_apply_eq_comp]⟩
-
 theorem polar_eq_zero_of_mem_iSup_of_pairwise {ι κ : Type*} {A : ι → Submodule K V}
     {B : κ → Submodule K V} (h : ∀ i j, ∀ x ∈ A i, ∀ y ∈ B j, polar Qf x y = 0) {x y : V}
     (hx : x ∈ ⨆ i, A i) (hy : y ∈ ⨆ j, B j) : polar Qf x y = 0 := by
@@ -104,10 +87,10 @@ theorem rootSpace_smul_of_ne_zero {r : K} (hr : r ≠ 0) (a : N) :
     (fun y => ⟨(r ^ 2)⁻¹ * y, by field_simp⟩) (axis hBN ρ a)
 
 theorem axis_zero_scalar (hBNnd : BN.Nondegenerate) (a : N) : axis hBN ρ a 0 = ⊥ := by
-  rw [axis, (Tsp_eq_one_iff hBN hBNnd a 0).mpr (Or.inr rfl), map_one, movedSpace_one_eq_bot]
+  rw [axis, (Tsp_eq_one_iff hBN hBNnd a 0).mpr (Or.inr rfl), map_one, OmegaSiegel.movedSpace_one_bot]
 
 theorem axis_zero_point (hBNnd : BN.Nondegenerate) (c : K) : axis hBN ρ 0 c = ⊥ := by
-  rw [axis, (Tsp_eq_one_iff hBN hBNnd 0 c).mpr (Or.inl rfl), map_one, movedSpace_one_eq_bot]
+  rw [axis, (Tsp_eq_one_iff hBN hBNnd 0 c).mpr (Or.inl rfl), map_one, OmegaSiegel.movedSpace_one_bot]
 
 theorem Tsp_app_self (b : N) (c : K) : (Tsp hBN b c).app b = b := by
   rw [Tsp_app, hBN.self_eq_zero, mul_zero, zero_smul, add_zero]

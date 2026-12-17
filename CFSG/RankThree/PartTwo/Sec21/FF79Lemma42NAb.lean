@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma42NAbStep
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma42NAbAct
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma42NAbGL
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
 
 public section
 
@@ -43,7 +44,7 @@ theorem nBase_abelian [Finite G] (h : NHyp Q L b) (hab : ∀ x ∈ Q, ∀ y ∈ 
   obtain ⟨φ⟩ := h.iso
   have : Finite L := Finite.of_equiv _ φ.symm.toEquiv
   have : IsSimpleGroup L := by
-    have := CFSG.ComponentClassification.GHarris.isSimpleGroup_GL32_gh
+    have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
     exact φ.isSimpleGroup
   have hZ := inf_centralizer_eq_bot hab hmin hnot
   let : CommGroup Q := { (inferInstance : Group Q) with

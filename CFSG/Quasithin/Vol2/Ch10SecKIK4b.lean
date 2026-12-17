@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecC9S5e
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -145,7 +146,7 @@ theorem commutator_le_or_eq [Finite G] {J X : Subgroup G}
     have hxL : x ∈ J := hNL hx
     have hmem : (QuotientGroup.mk' (CFSG.pCore 2 ↥J)) ⟨x, hxL⟩ ∈ Nbar := ⟨⟨x, hxL⟩, hx, rfl⟩
     rw [h, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hmem
-    exact (C1Pack.coe_mem_pCoreOf_iff J ⟨x, hxL⟩).2 hmem
+    exact (H13.U3.GC137.mem_pCoreOf_iff_gc J ⟨x, hxL⟩).2 hmem
   · have hall : ∀ x : ↥J, ∃ n ∈ ⁅J, X⁆.subgroupOf J, ∃ p ∈ CFSG.pCore 2 ↥J, x = n * p := by
       intro x
       have hx : QuotientGroup.mk' (CFSG.pCore 2 ↥J) x ∈ Nbar := by rw [h]; trivial

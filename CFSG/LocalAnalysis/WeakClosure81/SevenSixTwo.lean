@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.WeakClosure81.SevenSixTwoHall
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSixTwoMod
 public import CFSG.LocalAnalysis.WeakClosure81.SevenFour
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSixTwoQuot
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -17,44 +21,6 @@ variable {G : Type} [Group G] [Finite G]
 @[expose] def commOthers (V H E J A Y : Subgroup G) (v : G) : Subgroup G :=
   ⨆ d' ∈ dSetIn V H E J A, ⨆ (_ : d' ∈ Subgroup.normalizer (Y : Set G)),
     ⨆ (_ : v⁻¹ * d' ∉ J), ⁅Y, Subgroup.zpowers d'⁆
-
-omit [Finite G] in
-private theorem s762_zpow_eq_one_or_self_of_mul_self_eq_one {x : G} (hx : x * x = 1)
-    (n : ℤ) : x ^ n = 1 ∨ x ^ n = x := by
-  obtain ⟨k, hk | hk⟩ := Int.even_or_odd' n
-  · left
-    rw [hk, zpow_mul]
-    have h2 : x ^ (2 : ℤ) = 1 := by
-      rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast, pow_two, hx]
-    rw [h2, one_zpow]
-  · right
-    rw [hk, zpow_add, zpow_one, zpow_mul]
-    have h2 : x ^ (2 : ℤ) = 1 := by
-      rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast, pow_two, hx]
-    rw [h2, one_zpow, one_mul]
-
-omit [Finite G] in
-private theorem s762_mem_normalizer_commutator {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer (⁅A, B⁆ : Subgroup G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_commutator, hA, hB]
-
-omit [Finite G] in
-private theorem s762_mem_normalizer_inf {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  simp only [Subgroup.mem_inf, hA x, hB x]
-
-omit [Finite G] in
-private theorem s762_mem_normalizer_iSup {ι : Sort*} {F : ι → Subgroup G} {g : G}
-    (h : ∀ i, g ∈ Subgroup.normalizer (F i : Set G)) :
-    g ∈ Subgroup.normalizer ((⨆ i, F i : Subgroup G) : Set G) := by
-  simp_rw [Subgroup.mem_normalizer_iff_map_conj_eq] at h ⊢
-  rw [Subgroup.map_iSup]
-  exact iSup_congr h
 
 omit [Finite G] in
 private theorem s762_le_normalizer_iSup {ι : Sort*} {F : ι → Subgroup G} {Y : Subgroup G}
@@ -72,18 +38,18 @@ theorem Hyp76.commOthers_sup_iSub_centralizes (h : Hyp76 V H E J A X) {Y : Subgr
   have hIab : IsElemAbelian 2 (iSub V H E) :=
     seven_two_iSub_isElemAbelian_uncond h.isElemAbelian h.isTI h.isMulCommutative h.omega_le_H
   have hv2 : v * v = 1 :=
-    elemAbelian_mul_self (isElemAbelian_of_mem_omegaSet h.isElemAbelian hU) hv
+    Sporadic.Co2Heavy.mul_self_of_isElemAbelian (nineTwoA_isElemAbelian_of_mem_omegaSet h.isElemAbelian hU) hv
   have hcomm_le : ⁅iSub V H E, Subgroup.zpowers v⁆ ≤ U ⊓ iSub V H E := by
     rw [Subgroup.commutator_le]
     intro a ha t ht
     rw [Subgroup.mem_zpowers_iff] at ht
     obtain ⟨n, rfl⟩ := ht
-    rcases s762_zpow_eq_one_or_self_of_mul_self_eq_one hv2 n with h1 | hv'
+    rcases zpow_eq_one_or_eq hv2 n with h1 | hv'
     · rw [h1]
       simp [commutatorElement_def]
     · rw [hv']
       have hmem := commutator_mem_inf_iSub (V := U)
-        (isElemAbelian_of_mem_omegaSet h.isElemAbelian hU)
+        (nineTwoA_isElemAbelian_of_mem_omegaSet h.isElemAbelian hU)
         (isTI_of_mem_omegaSet hU h.isTI) h.isMulCommutative h.le_H h.normal_E
         (by rw [omegaSet_eq_of_mem hU]; exact h.omega_le_H)
         (by rw [omegaSet_eq_of_mem hU]; exact hU)
@@ -141,10 +107,10 @@ theorem Hyp76.normalizes_inf_commutator (h : Hyp76 V H E J A X) {Y : Subgroup G}
     exact Subgroup.normalizer_commutator_ge_left Y (Subgroup.zpowers d')
   have hv_N_B : v ∈ Subgroup.normalizer (commOthers V H E J A Y v : Set G) := by
     unfold commOthers
-    refine s762_mem_normalizer_iSup fun d' => ?_
-    refine s762_mem_normalizer_iSup fun hd' => ?_
-    refine s762_mem_normalizer_iSup fun hd'Y => ?_
-    refine s762_mem_normalizer_iSup fun hne => ?_
+    refine mem_normalizer_iSup_of_forall fun d' => ?_
+    refine mem_normalizer_iSup_of_forall fun hd' => ?_
+    refine mem_normalizer_iSup_of_forall fun hd'Y => ?_
+    refine mem_normalizer_iSup_of_forall fun hne => ?_
     obtain ⟨U', hU', hU'A, hd'U', -⟩ := hd'
     have hcomm := h.commute_of_le_sup hU hU' hUA hU'A v hv d' hd'U'
     have hv_N_z : v ∈ Subgroup.normalizer (Subgroup.zpowers d' : Set G) := by
@@ -152,7 +118,7 @@ theorem Hyp76.normalizes_inf_commutator (h : Hyp76 V H E J A X) {Y : Subgroup G}
         change MulAut.conj v d' = d'
         rw [MulAut.conj_apply, hcomm, mul_inv_cancel_right]
       rw [Subgroup.mem_normalizer_iff_map_conj_eq, MonoidHom.map_zpowers, hconj]
-    exact s762_mem_normalizer_commutator hvY hv_N_z
+    exact mem_normalizer_commutator_of_mem hvY hv_N_z
   have hY_N_W1 : Y ≤ Subgroup.normalizer
       ((⁅Y, Subgroup.zpowers v⁆ ⊔ iSub V H E : Subgroup G) : Set G) :=
     (le_inf (Subgroup.normalizer_commutator_ge_left Y (Subgroup.zpowers v)) hY_N_I).trans
@@ -168,8 +134,8 @@ theorem Hyp76.normalizes_inf_commutator (h : Hyp76 V H E J A X) {Y : Subgroup G}
   have hv_N_W2 : v ∈ Subgroup.normalizer
       ((commOthers V H E J A Y v ⊔ iSub V H E : Subgroup G) : Set G) :=
     (Subgroup.inf_normalizer_le_normalizer_sup _ _) ⟨hv_N_B, hv_N_I⟩
-  exact ⟨fun y hy => s762_mem_normalizer_inf (hY_N_W1 hy) (hY_N_W2 hy),
-    s762_mem_normalizer_inf hv_N_W1 hv_N_W2⟩
+  exact ⟨fun y hy => seven_twelve_root_mem_normalizer_inf (hY_N_W1 hy) (hY_N_W2 hy),
+    seven_twelve_root_mem_normalizer_inf hv_N_W1 hv_N_W2⟩
 
 theorem Hyp76.inf_commutator_le_iSub (h : Hyp76 V H E J A X)
     (hOK : CFSG.QuasithinUnique.oddCoreIn (kSub V H E) = ⊥) {Y : Subgroup G}
@@ -189,7 +155,7 @@ theorem Hyp76.inf_commutator_le_iSub (h : Hyp76 V H E J A X)
     (hY.le_X.trans h.X_le_H).trans hH_N_I
   have hvI : v ∈ Subgroup.normalizer (iSub V H E : Set G) :=
     hH_N_I (h.omega_le_H U hU hv)
-  have hYv_le_Y : ⁅Y, Subgroup.zpowers v⁆ ≤ Y := commutator_zpowers_le hvY
+  have hYv_le_Y : ⁅Y, Subgroup.zpowers v⁆ ≤ Y := commutator_zpowers_le_of_mem_normalizer hvY
   have hWY : (⁅Y, Subgroup.zpowers v⁆ ⊔ iSub V H E) ⊓
       (commOthers V H E J A Y v ⊔ iSub V H E) ≤ Y :=
     inf_le_left.trans (sup_le hYv_le_Y hY.iSub_le)
@@ -296,13 +262,13 @@ theorem Hyp76.inf_iSup_commModJ_le (h : Hyp76 V H E J A X)
   have hgd : g ∈ ⁅Y, Subgroup.zpowers v⁆ ⊔ J := by
     rw [← hcommD_eq]; exact hg.1
   have hgT : g ∈ commOthers V H E J A Y v ⊔ J := hT_le hg.2
-  have hYv_le_Y : ⁅Y, Subgroup.zpowers v⁆ ≤ Y := commutator_zpowers_le hvY
+  have hYv_le_Y : ⁅Y, Subgroup.zpowers v⁆ ≤ Y := commutator_zpowers_le_of_mem_normalizer hvY
   have hB_le_Y : commOthers V H E J A Y v ≤ Y := by
     unfold commOthers
     refine iSup₂_le fun d' hd' => ?_
     refine iSup_le fun hd'Y => ?_
     refine iSup_le fun hne => ?_
-    exact commutator_zpowers_le hd'Y
+    exact commutator_zpowers_le_of_mem_normalizer hd'Y
   have hP_N : ⁅Y, Subgroup.zpowers v⁆ ≤ Subgroup.normalizer (J : Set G) :=
     hYv_le_Y.trans hY_N
   have hB_N : commOthers V H E J A Y v ≤ Subgroup.normalizer (J : Set G) :=

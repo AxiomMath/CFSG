@@ -2,14 +2,15 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4FusionTwo
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_13
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
 namespace CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo
 
 open Subgroup
-
-theorem units_zmod_two_eq_one : ∀ u : (ZMod 2)ˣ, u = 1 := by decide
 
 theorem toGL_bijective_zmod_two :
     Function.Bijective (Matrix.SpecialLinearGroup.toGL :
@@ -21,18 +22,6 @@ theorem toGL_bijective_zmod_two :
     exact units_zmod_two_eq_one _
   obtain ⟨A, hA⟩ := hU
   exact ⟨A, hA⟩
-
-theorem center_SL_zmod_two : center (Matrix.SpecialLinearGroup (Fin 4) (ZMod 2)) = ⊥ := by
-  rw [eq_bot_iff]
-  intro A hA
-  obtain ⟨r, hr, hrA⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hA
-  rw [Fintype.card_fin] at hr
-  have key : ∀ r : ZMod 2, r ^ 4 = 1 → r = 1 := by decide
-  have hr1 : r = 1 := key r hr
-  rw [hr1] at hrA
-  refine mem_bot.2 (Subtype.ext ?_)
-  rw [← hrA]
-  simp
 
 theorem isSimpleGroup_mulAut_of_elemAb_sixteen {E : Type*} [Group E] [Finite E]
     (hc : ∀ a b : E, a * b = b * a) (hs : ∀ a : E, a * a = 1) (hcard : Nat.card E = 16) :

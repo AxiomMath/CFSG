@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_12Aux
 public import CFSG.Quasithin.Background.B2FactorizationR2
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.Elementary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Exponent
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -125,7 +130,7 @@ theorem Notation25.exists_four_subgroup (N : Notation25 hs) {t zK : G} (h : Lv25
     have hHUz : HU ≤ Subgroup.centralizer ({N.z} : Set G) := by
       intro x hx
       rw [Subgroup.mem_centralizer_singleton_iff]
-      rcases mem_closure_pair_of_involutions ht2 hzK2' hcomm hzcl with h1 | h1 | h1 | h1
+      rcases closure_pair_subset ht2 hzK2' hcomm hzcl with h1 | h1 | h1 | h1
       · rw [h1]; simp
       · rw [h1]; exact hcentt x hx
       · rw [h1]; exact hcent x hx

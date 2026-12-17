@@ -11,6 +11,9 @@ public import CFSG.Quasithin.Background.F1Models
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
 public import CFSG.Quasithin.Vol2.Ch7Setup
 public import CFSG.Quasithin.Vol2.Ch9L34Gam
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_2
 
 public section
 
@@ -32,15 +35,6 @@ theorem asf_V_basic {G : Type} [Group G] [Finite G] {T L I : Subgroup G} (hmod :
   · intro v hv
     have := hV.2 v hv
     simpa [pow_two] using this
-
-theorem asf_card_eq_relIndex_mul {G : Type} [Group G] {A B : Subgroup G} (h : A ≤ B) :
-    Nat.card ↥B = A.relIndex B * Nat.card ↥A := by
-  have h1 := Subgroup.card_mul_index (A.subgroupOf B)
-  have h2 : Nat.card ↥(A.subgroupOf B) = Nat.card ↥A :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
-  rw [h2] at h1
-  rw [← h1, mul_comm]
-  rfl
 
 theorem asf_card_of_mQuot_eq_four {G : Type} [Group G] [Finite G] {B₁ U V : Subgroup G}
     (hUB : U ≤ B₁) (hBV : B₁ ≤ V) (hV : IsPGroup 2 ↥V) (h : mQuot B₁ U = 4) :
@@ -95,7 +89,7 @@ theorem star_facts_of_cases {G : Type} [Group G] [Finite G] {H T M K : Subgroup 
     have hsolv : Group.IsSolvable ↥(K ⊓ kerIn M H) := solvable_kerIn_case1 hJ
     have hs : IsSimpleGroup ↥(E2.star M H K) := by
       rcases hcase with ⟨n, hn2, hPSLSz, hBor⟩ | ⟨p, hp, hp8, hL, hMK, h8⟩
-      · exact CFSG.Quasithin.isSimpleGroup_of_psl2_or_sz hPSLSz
+      · exact E2.isSimpleGroup_of_psl_or_sz hPSLSz
       · exact CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel_psl_two hL
     exact ⟨hs, nonab_of_simple_perfect hperf hs (starHom M H K hKH)
       (starHom_surjective M H K hKH), hsolv⟩

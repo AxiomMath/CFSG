@@ -14,24 +14,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-omit [Finite G] in
-private lemma y7a_V_ab_cen {A C0 V : Subgroup G} {a₁ b₁ a₂ b₂ z t d : G}
-    (h : Y7ACfg A C0 V a₁ b₁ a₂ b₂ z t d) : ∀ v ∈ V, ∀ w ∈ V, v * w = w * v := by
-  have hzd : Commute z d := y7a_d_cent h z (y7a_z_mem_A h)
-  have hpair : ({z, d} : Set G).Pairwise Commute := by
-    intro a ha b hb hab
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha hb
-    rcases ha with rfl | rfl <;> rcases hb with rfl | rfl
-    · exact absurd rfl hab
-    · exact hzd
-    · exact hzd.symm
-    · exact absurd rfl hab
-  have : IsMulCommutative ↥V := by
-    rw [h.hV]
-    exact Subgroup.isMulCommutative_closure hpair
-  intro v hv w hw
-  exact setLike_mul_comm hv hw
-
 theorem y7a_comm_t_AV (c : Ctx7 G L) (hH : F33Hyp c.s c.e) :
     ∀ m ∈ y7aX c, ⁅m, c.s.t⁆ ∈ AV1 c.e := by
   intro m hm

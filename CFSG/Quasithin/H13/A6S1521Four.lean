@@ -96,7 +96,7 @@ theorem nine_dvd_card_L1_hat (hhat : IsHatA6 L) :
   have hmemY : ∀ x (hx : x ∈ S.L1), π ⟨x, S.L1_le_L hx⟩ ∈ Y := fun x hx =>
     ⟨⟨x, S.L1_le_L hx⟩, Subgroup.mem_subgroupOf.mpr hx, rfl⟩
   have hπ1 : ∀ y : ↥L, π y = 1 ↔ (y : G) ∈ pCoreOf 2 L := fun y => by
-    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff]
+    rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, szN4_mem_pCore_iff]
   have h9 : 9 ∣ Nat.card Y := by
     refine nine_dvd_card_of_central (hmemY c hcL1) (hmemY _ htL1) ?_ ?_ ?_ ?_ ?_
     · exact S.mk_mem_center (y := ⟨c, hcL⟩) hcV

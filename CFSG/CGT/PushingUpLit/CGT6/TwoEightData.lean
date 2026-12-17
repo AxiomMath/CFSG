@@ -8,6 +8,7 @@ public import Mathlib.LinearAlgebra.BilinearForm.Properties
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.Tactic.NormNum.GCD
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -22,12 +23,6 @@ structure Data (F L : Type) [Field F] [AddCommGroup L] [Module F L] where
   Q_add : ∀ x y : L, Q (x + y) = Q x + Q y + B x y
 
 abbrev Wd (F L : Type) [Field F] [AddCommGroup L] [Module F L] : Type := F × L × F
-
-theorem add_self_L (F : Type) [Field F] [CharP F 2] {L : Type} [AddCommGroup L] [Module F L]
-    (x : L) : x + x = 0 := by
-  rw [← two_smul F x]
-  have : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  rw [this, zero_smul]
 
 section Basic
 
@@ -99,7 +94,7 @@ theorem lamFun_lamFun (x : L) (w : Wd F L) : lamFun D x (lamFun D x w) = w := by
   rcases w with ⟨p, y, s⟩
   refine Prod.ext rfl (Prod.ext ?_ ?_)
   · simp only [lamFun]
-    rw [add_assoc, add_self_L F (p • x), add_zero]
+    rw [add_assoc, vec_add_self F (p • x), add_zero]
   · simp only [lamFun, map_add, map_smul, smul_eq_mul, D.alt]
     have h2 : D.Q x * p + D.Q x * p = 0 := by
       rw [← two_mul]
@@ -114,8 +109,8 @@ theorem lamFun_lamFun (x : L) (w : Wd F L) : lamFun D x (lamFun D x w) = w := by
 @[expose] def sigPerm (x : L) : Equiv.Perm (Wd F L) where
   toFun := sigFun D x
   invFun := sigFun D x
-  left_inv w := by rw [sigFun_sigFun, add_self_L F, sigFun_zero]
-  right_inv w := by rw [sigFun_sigFun, add_self_L F, sigFun_zero]
+  left_inv w := by rw [sigFun_sigFun, vec_add_self F, sigFun_zero]
+  right_inv w := by rw [sigFun_sigFun, vec_add_self F, sigFun_zero]
 
 @[expose] def lamPerm (x : L) : Equiv.Perm (Wd F L) where
   toFun := lamFun D x
@@ -136,7 +131,7 @@ theorem sigPerm_zero : sigPerm D 0 = 1 := by
   exact sigFun_zero D w
 
 theorem sigPerm_inv (x : L) : (sigPerm D x)⁻¹ = sigPerm D x := by
-  rw [inv_eq_iff_mul_eq_one, sigPerm_mul, add_self_L F, sigPerm_zero]
+  rw [inv_eq_iff_mul_eq_one, sigPerm_mul, vec_add_self F, sigPerm_zero]
 
 @[expose] def S0 : Subgroup (Equiv.Perm (Wd F L)) where
   carrier := Set.range (sigPerm D)

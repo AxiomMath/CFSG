@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4P4IMod
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4P1Cen
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4P4USyl2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -125,7 +128,7 @@ theorem e9_exists_twoGroup_of_singular (S : Setting146 G T M) (hH : IsHTM T M H)
   have hHZ : H ≤ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) :=
     hHG.trans S.normalizer_Z.ge
   have hUK : uK T M H ≤ conjClosure (VZ T M) H :=
-    S145.commutator_le_of_le_normalizer (le_normalizer_conjClosure _ _)
+    commutator_le_left_of_le_normalizer (le_normalizer_conjClosure _ _)
   have hwU : w ∈ conjClosure (VZ T M) H := hUK hwK
   have hwH : w ∈ H := pCoreOf_le 2 H (h.conjClosure_Vp_le_pCoreOf hwU)
   have hw' : w ∈ uHi T M H (HLb (resBeta (rhoH h)) (resBeta (rhoH h)).range) := by

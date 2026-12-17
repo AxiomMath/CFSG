@@ -4,6 +4,7 @@ public import CFSG.LieType.Steinberg.Adjoint.Ops
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
+import CFSG.Mathlib.Algebra.Module.LinearMap.End
 
 public noncomputable section
 
@@ -23,10 +24,6 @@ theorem sRoot_sRoot (i : Fin τ.rank) (α : {v : Fin τ.rank → ℤ // IsRoot �
     sRoot i (sRoot i α) = α :=
   Subtype.ext (reflect_reflect τ i α.1)
 
-theorem reflect_add (i : Fin τ.rank) (u v : Fin τ.rank → ℤ) :
-    reflect τ i (u + v) = reflect τ i u + reflect τ i v := by
-  rw [← reflectHom_apply, ← reflectHom_apply, ← reflectHom_apply, map_add]
-
 theorem reflect_sub (i : Fin τ.rank) (u v : Fin τ.rank → ℤ) :
     reflect τ i (u - v) = reflect τ i u - reflect τ i v := by
   rw [← reflectHom_apply, ← reflectHom_apply, ← reflectHom_apply, map_sub]
@@ -39,15 +36,6 @@ theorem not_isRoot_single_add_single (j : Fin τ.rank) :
     ¬IsRoot τ (Pi.single j 1 + Pi.single j 1) := by
   rw [← two_smul ℤ, isRoot_smul_single_iff]
   omega
-
-theorem units_conj_comm {R M : Type*} [CommRing R] [AddCommGroup M] [Module R M]
-    (g : (Module.End R M)ˣ) (a b : Module.End R M) :
-    (g : Module.End R M) * (a * b - b * a) * ((g⁻¹ : (Module.End R M)ˣ) : Module.End R M) =
-      (g : Module.End R M) * a * ((g⁻¹ : (Module.End R M)ˣ) : Module.End R M) *
-          ((g : Module.End R M) * b * ((g⁻¹ : (Module.End R M)ˣ) : Module.End R M)) -
-        (g : Module.End R M) * b * ((g⁻¹ : (Module.End R M)ˣ) : Module.End R M) *
-          ((g : Module.End R M) * a * ((g⁻¹ : (Module.End R M)ˣ) : Module.End R M)) := by
-  simp only [mul_sub, sub_mul, mul_assoc, Units.inv_mul_cancel_left]
 
 open _root_.Classical in
 @[expose] def stringNorm (β γ : Fin τ.rank → ℤ) : ℕ :=

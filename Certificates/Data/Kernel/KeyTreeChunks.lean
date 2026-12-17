@@ -44,3 +44,11 @@ namespace CFSG.KC.KeyTree
 end CFSG.KC.KeyTree
 
 end
+
+namespace CFSG.KD.SmithD6
+open CFSG.KC.KeyTree
+
+public theorem strictKB_eq (y : Nat) (k : Nat → Bool) : strictKB y k = k y := by
+  cases y <;> rfl
+
+end CFSG.KD.SmithD6

@@ -3,9 +3,11 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Hering214KFourCert
 public import CFSG.RankThree.PartTwo.Sec21.Hering214KSporRest
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsFp
-public import Certificates.Certificate799200
-public import Certificates.Certificate799201
-public import Certificates.Certificate799202
+import Certificates.Kernel.MatCert.GlueHering
+import Certificates.Kernel.MatCert.GlueHeringFp
+public import CFSG.RankThree.PartTwo.Sec21.Hering214KFourHeData
+public import CFSG.RankThree.PartTwo.Sec21.Hering214KFourJ2Data
+public import CFSG.RankThree.PartTwo.Sec21.Hering214KFourRuData
 
 public section
 
@@ -40,7 +42,7 @@ theorem fourFacts_he : Four27Facts FourHe.cert 13 14 17 18 19 20 22 23 25 26 28 
       ⟨1, 1, by decide, by decide, mem_facts 53 rfl⟩, Or.inl ⟨0, mem_facts 54 rfl⟩⟩⟩
 
 theorem fourData27_he : FourData27 NativeSporadic.He :=
-  fourFacts_he.fourData27 (specP 7 50) Certificates.certificate799200
+  fourFacts_he.fourData27 (specP 7 50) CertificateChecks.KernelMC.fourHeMcert
 
 theorem fourFacts_j2 : Four27Facts FourJ2.cert 5 6 9 10 11 12 14 15 17 18 20 21 23 :=
   ⟨⟨0, ⟨mem_facts 0 rfl, mem_facts 1 rfl, mem_facts 2 rfl, mem_facts 3 rfl, mem_facts 4 rfl⟩⟩,
@@ -68,7 +70,7 @@ theorem fourFacts_j2 : Four27Facts FourJ2.cert 5 6 9 10 11 12 14 15 17 18 20 21 
       ⟨1, 0, by decide, by decide, mem_facts 53 rfl⟩, Or.inl ⟨0, mem_facts 54 rfl⟩⟩⟩
 
 theorem fourData27_j2 : FourData27 NativeSporadic.J2 :=
-  fourFacts_j2.fourData27 (specP 5 14) Certificates.certificate799201
+  fourFacts_j2.fourData27 (specP 5 14) CertificateChecks.KernelMC.fourJ2Mcert
 
 theorem fourFacts_ru : Four27Facts FourRu.cert 7 8 11 12 13 14 16 17 19 20 22 23 25 :=
   ⟨⟨0, ⟨mem_facts 0 rfl, mem_facts 1 rfl, mem_facts 2 rfl, mem_facts 3 rfl, mem_facts 4 rfl⟩⟩,
@@ -96,7 +98,7 @@ theorem fourFacts_ru : Four27Facts FourRu.cert 7 8 11 12 13 14 16 17 19 20 22 23
       ⟨0, 1, by decide, by decide, mem_facts 53 rfl⟩, Or.inl ⟨0, mem_facts 54 rfl⟩⟩⟩
 
 theorem fourData27_ru : FourData27 NativeSporadic.Ru :=
-  fourFacts_ru.fourData27 (spec2fr 28) Certificates.certificate799202
+  fourFacts_ru.fourData27 (spec2fr 28) CertificateChecks.KernelMC.fourRuMcert
 
 theorem fourDataRest :
     FourDataRest :=

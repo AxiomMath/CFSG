@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGPRankBoundsSUInner
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Model
 
 public section
 
@@ -149,12 +151,6 @@ section Outer
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-omit [CharP K 2] [Finite K] in
-theorem eq_of_ne_one_of_card_two {Q : Type*} [Group Q] (h : Nat.card Q = 2) {x y : Q}
-    (hx : x ≠ 1) (hy : y ≠ 1) : x = y := by
-  obtain ⟨z, -, hz⟩ := (Nat.card_eq_two_iff' (1 : Q)).mp h
-  rw [hz x hx, hz y hy]
-
 theorem false_of_suFive_outer (hK : Nat.card K = (2 ^ 1) ^ 2)
     (hOut : Nat.card (Outer (StatedSU 5 (2 ^ 1) K)) = 2)
     (α : MulAut (StatedSU 5 (2 ^ 1) K)) (hα : α ∉ inner (StatedSU 5 (2 ^ 1) K))
@@ -289,7 +285,7 @@ theorem false_of_suFive_outer (hK : Nat.card K = (2 ^ 1) ^ 2)
       rw [Matrix.mulVec_smul, hb x hx i, smul_smul]
     have h1 : b.repr ((x : Matrix (Fin 5) (Fin 5) L) *ᵥ w) c = b.repr w c * d x c := by
       rw [hxw, b.repr_sum_self]
-    rw [hw x hx, map_smul, Finsupp.smul_apply, smul_eq_mul] at h1
+    rw [hw x hx, map_smul, smul_apply, smul_eq_mul] at h1
     exact mul_right_cancel₀ hc (h1.trans (mul_comm _ _))
   have hinvchar : ∀ a, ∃ c, ∀ x ∈ EL, d x c = (d x a)⁻¹ := by
     intro a
@@ -353,7 +349,7 @@ theorem ggUFiveTwoOuterCentInput_holds : GGUFiveTwoOuterCentInput := by
   have : CharP K 2 := charP_two_of_card_four hK
   have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
   let e₁ : StatedProj (StatedSU 5 (2 ^ 1) K) ≃* StatedSU 5 (2 ^ 1) K :=
-    (QuotientGroup.quotientMulEquivOfEq (scalars_statedSU_five_eq_bot hK)).trans
+    (QuotientGroup.quotientMulEquivOfEq (LocalAnalysis.EvenBN.UnitaryFiveTwo.statedScalars_subgroupOf_eq_bot hK)).trans
       QuotientGroup.quotientBot
   set j : X ≃* StatedSU 5 (2 ^ 1) K := e.trans e₁
   have hOutS : Nat.card (Outer (StatedSU 5 (2 ^ 1) K)) = 2 :=

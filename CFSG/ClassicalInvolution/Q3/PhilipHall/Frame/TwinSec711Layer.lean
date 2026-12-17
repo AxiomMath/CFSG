@@ -35,13 +35,13 @@ theorem exists_adapted (hΩ : HypOmegaGen Ω) (hc2 : IsPGroup 2 (Subgroup.zpower
   set L := coreHull Ω u with hL
   have hWc2 : IsPGroup 2 ↥(W.subgroupOf C) := hW2.comap_of_injective C.subtype C.subtype_injective
   have hWcN : W.subgroupOf C ≤ Subgroup.normalizer (L : Set ↥C) := fun g _ =>
-    mem_normalizer_of_conjSub_eq (conjSub_coreHull hΩ hc2 g)
+    Sec13.e4_mem_normalizer_of_conjSub_eq (conjSub_coreHull hΩ hc2 g)
   obtain ⟨P, hP, hPinv⟩ := AscQuot.exists_sylow_normalized' hWc2 hWcN
   set PG : Subgroup G := P.map C.subtype with hPG
   have hPG2 : IsPGroup 2 ↥PG := hP.2.1.map C.subtype
   have hWPn : W ≤ Subgroup.normalizer (PG : Set G) := by
     intro w hw
-    refine mem_normalizer_of_conjSub_eq ?_
+    refine Sec13.e4_mem_normalizer_of_conjSub_eq ?_
     have h1 := conjSub_map C.subtype (⟨w, hWC hw⟩ : ↥C) P
     rw [hPinv ⟨w, hWC hw⟩ (Subgroup.mem_subgroupOf.mpr hw)] at h1
     exact h1

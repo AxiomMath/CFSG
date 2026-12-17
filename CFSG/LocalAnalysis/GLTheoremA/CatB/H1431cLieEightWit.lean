@@ -270,7 +270,7 @@ theorem lieSEight_wit27_statedProj_of_charP_two (K : Type) [Field K] [Finite K] 
   have h1 : x ∈ (CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.proj 4 K).ker := hx
   rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher.ker_proj] at h1
   have h2 := CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher.spScalars_le_center h1
-  rw [CFSG.HardMathSupport.Dickson.Bal207.center_statedSp_eq_bot_of_charP_two 4] at h2
+  rw [RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot 4] at h2
   exact h2
 
 end CFSG.LocalAnalysis.GLTheoremA.H1431c

@@ -1,39 +1,19 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.SU5Map
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Quaternion_2
 
 public section
 
 namespace CFSG.GH74.Uniqueness.SU.SU5
 
 open Subgroup
-
-theorem q8_sq : ∀ x : QuaternionGroup 2, x * x = 1 ∨ x * x = QuaternionGroup.a 2 := by
-  decide +kernel
-
-theorem q8_comm : ∀ x y : QuaternionGroup 2,
-    x * y * x⁻¹ * y⁻¹ = 1 ∨ x * y * x⁻¹ * y⁻¹ = QuaternionGroup.a 2 := by decide +kernel
-
-theorem q8_center : ∀ x : QuaternionGroup 2, (∀ y, x * y = y * x) →
-    x = 1 ∨ x = QuaternionGroup.a 2 := by decide +kernel
-
-theorem q8_ne : (QuaternionGroup.a 2 : QuaternionGroup 2) ≠ 1 := by decide +kernel
-
-theorem d8_sq : ∀ x : DihedralGroup 4, x * x = 1 ∨ x * x = DihedralGroup.r 2 := by decide +kernel
-
-theorem d8_comm : ∀ x y : DihedralGroup 4,
-    x * y * x⁻¹ * y⁻¹ = 1 ∨ x * y * x⁻¹ * y⁻¹ = DihedralGroup.r 2 := by decide +kernel
-
-theorem d8_center : ∀ x : DihedralGroup 4, (∀ y, x * y = y * x) →
-    x = 1 ∨ x = DihedralGroup.r 2 := by decide +kernel
-
-theorem d8_ne : (DihedralGroup.r 2 : DihedralGroup 4) ≠ 1 := by decide +kernel
-
-theorem card_q8 : Nat.card (QuaternionGroup 2) = 8 := by
-  rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
-
-theorem card_d8 : Nat.card (DihedralGroup 4) = 8 := by
-  rw [Nat.card_eq_fintype_card, DihedralGroup.card]
 
 section Generic
 
@@ -84,29 +64,6 @@ theorem exists_zeta {Q : Subgroup G} (e : Q ≃* K) (ζk : K) (hne : ζk ≠ 1)
       have : (⟨q, hq⟩ : Q) = e.symm ζk := by rw [← h, e.symm_apply_apply]
       exact congrArg Subtype.val this
 
-theorem mem_sup_of_commute {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {g : G}
-    (hg : g ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, a * b = g := by
-  have hle : A ≤ Subgroup.normalizer (B : Set G) := by
-    intro a ha
-    rw [Subgroup.mem_normalizer_iff]
-    intro b
-    constructor
-    · intro hb
-      have : a * b * a⁻¹ = b := by rw [hAB a ha b hb]; group
-      rw [this]; exact hb
-    · intro hb
-      have h1 : a⁻¹ * (a * b * a⁻¹) = (a * b * a⁻¹) * a⁻¹ := (hAB a⁻¹ (A.inv_mem ha) _ hb)
-      have : b = a * b * a⁻¹ := by
-        calc b = a⁻¹ * (a * b * a⁻¹) * a := by group
-          _ = (a * b * a⁻¹) * a⁻¹ * a := by rw [h1]
-          _ = a * b * a⁻¹ := by group
-      rw [this]; exact hb
-  have hset := Subgroup.coe_mul_of_left_le_normalizer_right A B hle
-  have hg' : g ∈ ((A ⊔ B : Subgroup G) : Set G) := hg
-  rw [hset] at hg'
-  obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.1 hg'
-  exact ⟨a, ha, b, hb, rfl⟩
-
 end Generic
 
 section CentralProduct
@@ -123,9 +80,9 @@ theorem IsQ8D8.facts [Finite G] {N : Subgroup G} (h : IsQ8D8 N) :
       (∀ n ∈ N, n * n = 1 ∨ n * n = ζ) := by
   obtain ⟨Q, D, ⟨eQ⟩, ⟨eD⟩, hcomm, hsup, hcard⟩ := h
   obtain ⟨ζq, hζqQ, hζq1, hQsq, -, hQcen⟩ :=
-    exists_zeta eQ (QuaternionGroup.a 2) q8_ne q8_sq q8_comm q8_center
+    exists_zeta eQ (QuaternionGroup.a 2) q8_ne RankThree.PartTwo.Sec18.Item187Proof.q8_sq q8_comm ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.WF.q8_central
   obtain ⟨ζd, hζdD, hζd1, hDsq, -, hDcen⟩ :=
-    exists_zeta eD (DihedralGroup.r 2) d8_ne d8_sq d8_comm d8_center
+    exists_zeta eD (DihedralGroup.r 2) r_two_ne_one dih_sq dih_comm dihedral_four_center
   have hQD1 : ∀ g ∈ Q ⊓ D, g = 1 ∨ g = ζq := fun g hg =>
     hQcen g hg.1 (fun q' hq' => (hcomm q' hq' g hg.2).symm)
   have hQD2 : ∀ g ∈ Q ⊓ D, g = 1 ∨ g = ζd := fun g hg =>
@@ -146,10 +103,10 @@ theorem IsQ8D8.facts [Finite G] {N : Subgroup G} (h : IsQ8D8 N) :
     · exact h
     · exact absurd (mul_eq_right.1 h) hζq1
   have hfac : ∀ n ∈ N, ∃ q ∈ Q, ∃ d ∈ D, q * d = n := fun n hn =>
-    mem_sup_of_commute hcomm (hsup ▸ hn)
+    mem_sup_of_comm hcomm (hsup ▸ hn)
   refine ⟨?_, ζq, hsup ▸ (Subgroup.mem_sup_left hζQD.1), hζq1, ?_, ?_⟩
-  · have h1 := card_sup_mul_card_inf_of_commute Q D hcomm
-    rw [hsup, hcard, Nat.card_congr eQ.toEquiv, Nat.card_congr eD.toEquiv, card_q8, card_d8] at h1
+  · have h1 := k3_card_sup_mul_card_inf Q D hcomm
+    rw [hsup, hcard, Nat.card_congr eQ.toEquiv, Nat.card_congr eD.toEquiv, card_quaternion_two, card_dihedral_four] at h1
     omega
   · intro n hn
     constructor

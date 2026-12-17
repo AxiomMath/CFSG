@@ -109,7 +109,7 @@ private theorem firstCase_cyclic_B_inter_M_normal_in_M
     exact (pPrimeCore_normal (p := 2) (G := ↥M)).conj_mem o0 ho0 ⟨m, hm⟩
   have hOnormalM : (O.subgroupOf M).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer (H := M) (N := O)
-      (le_normalizer_of_isNormalIn hOnorm)
+      (le_normalizer_of_isNormalIn_local hOnorm)
   simpa [hBMeqO] using hOnormalM
 
 /-- Ambient normalizer control: in the A₇ layer model the normalizer of
@@ -152,7 +152,7 @@ private theorem firstCase_cyclic_normalizer_B_inter_M_eq_M
     exact (pPrimeCore_normal (p := 2) (G := ↥M)).conj_mem o0 ho0 ⟨m, hm⟩
   have hOnormalM : (O.subgroupOf M).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer (H := M) (N := O)
-      (le_normalizer_of_isNormalIn hOnorm)
+      (le_normalizer_of_isNormalIn_local hOnorm)
   have hNOM : Subgroup.normalizer (O : Set G) = M :=
     normalizer_eq_of_nontrivial_normal_in_coatom
       (minimalCounterexample_isSimple hmin) hMmax hOleM hOne hOnormalM

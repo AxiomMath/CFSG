@@ -5,6 +5,9 @@ public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.Algebra.Order.Star.Int
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -88,7 +91,7 @@ theorem shape_sq_mem_sup (y : Y) : y * y ∈ S.I₁ ⊔ S.I₂ := by
     infer_instance
   have hy : y ∈ S.I₁ ⊔ S.I₂ ⊔ Subgroup.zpowers S.t := by rw [S.gen]; exact Subgroup.mem_top y
   obtain ⟨m, hm, k, hk, rfl⟩ := Subgroup.mem_sup_of_normal_left.mp hy
-  rcases mem_zpowers_of_sq S.t_sq hk with rfl | rfl
+  rcases zpowers_cases S.t_sq hk with rfl | rfl
   · rw [mul_one]; exact Subgroup.mul_mem _ hm hm
   · have : m * S.t * (m * S.t) = m * (S.t * m * S.t⁻¹) := by
       calc m * S.t * (m * S.t) = m * (S.t * m * S.t⁻¹) * (S.t * S.t) := by group
@@ -106,7 +109,7 @@ theorem shape_mem_sup_of_pow_eq_one {p : ℕ} (hp : Odd p) {y : Y} (hy : y ^ p =
 
 theorem shape_mem_range_fnHom_of_pow_eq_one {p : ℕ} (hp : Odd p) {y : Y} (hy : y ^ p = 1) :
     y ∈ S.fnHom.range := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute S.comm (shape_mem_sup_of_pow_eq_one S hp hy)
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' S.comm (shape_mem_sup_of_pow_eq_one S hp hy)
   refine ⟨(S.e₁ ⟨a, ha⟩, S.e₂ ⟨b, hb⟩), ?_⟩
   rw [S.fnHom_apply]
   simp
@@ -121,7 +124,7 @@ theorem shape_fnHom_eq_one {x : SL(2, F₁) × SL(2, F₂)} (hx : S.fnHom x = 1)
     rw [← S.inter]
     refine ⟨(S.e₁.symm A).2, ?_⟩
     rw [hab]; exact S.I₂.inv_mem (S.e₂.symm B).2
-  rcases mem_zpowers_of_sq S.z_sq hmem with h0 | h0
+  rcases zpowers_cases S.z_sq hmem with h0 | h0
   · left
     have hA : A = 1 := by
       have h1 : S.e₁.symm A = 1 := Subtype.ext h0
@@ -205,50 +208,13 @@ theorem shape_elemAb_card_le {Y : Type} [Group Y] {F₁ F₂ : Type} [Field F₁
     _ ≤ p * p := Nat.mul_le_mul hP₁ hP₂
     _ = p ^ 2 := (sq p).symm
 
-theorem shape_natCard_eq_mul {Y : Type} [Group Y] {F₁ F₂ : Type} [Field F₁] [Field F₂]
-    [Finite F₁] [Finite F₂] (S : Shape Y F₁ F₂) :
-    Nat.card Y = Nat.card SL(2, F₁) * Nat.card SL(2, F₂) := by
-  have h₁ := S.sq_scalar₁
-  have h₂ := S.sq_scalar₂
-  have hsurj := S.psi_surjective S.g₁ S.g₂ h₁ h₂ rfl rfl
-  have hker := S.ker_psi S.g₁ S.g₂ h₁ h₂ rfl rfl
-  have hrange : (S.psi S.g₁ S.g₂ h₁ h₂ rfl rfl).range = ⊤ := MonoidHom.range_eq_top.2 hsurj
-  have hk2 : Nat.card (S.psi S.g₁ S.g₂ h₁ h₂ rfl rfl).ker = 2 := by
-    rw [hker, Nat.card_zpowers]
-    refine orderOf_eq_prime ?_ ?_
-    · have hsq : ((-1 : SL(2, F₁)), (-1 : SL(2, F₂))) ^ 2 = 1 := by
-        rw [pow_two]
-        exact Prod.ext (by simp) (by simp)
-      show (SemidirectProduct.inl ((-1 : SL(2, F₁)), (-1 : SL(2, F₂))) :
-        Pgrp S.g₁ S.g₂ h₁ h₂) ^ 2 = 1
-      rw [← map_pow, hsq, map_one]
-    · intro h
-      have h' : ((-1 : SL(2, F₁)), (-1 : SL(2, F₂))) = 1 :=
-        SemidirectProduct.inl_injective (by rw [map_one]; exact h)
-      have h1 : (-1 : SL(2, F₁)) = 1 := congrArg Prod.fst h'
-      apply S.z_ne
-      have h2 := S.symm_neg_one₁
-      rw [h1, map_one] at h2
-      exact (congrArg Subtype.val h2).symm
-  have hcardP : Nat.card (Pgrp S.g₁ S.g₂ h₁ h₂) =
-      Nat.card SL(2, F₁) * Nat.card SL(2, F₂) * 2 := by
-    rw [Nat.card_congr SemidirectProduct.equivProd, Nat.card_prod, Nat.card_prod]
-    have : Nat.card ℤˣ = 2 := by
-      rw [Nat.card_eq_two_iff]
-      refine ⟨1, -1, by decide, Set.eq_univ_iff_forall.2 fun u => ?_⟩
-      rcases Int.units_eq_one_or u with rfl | rfl <;> simp
-    rw [this]
-  have h := Subgroup.card_ker_mul_card_range (S.psi S.g₁ S.g₂ h₁ h₂ rfl rfl)
-  rw [hk2, hrange, Subgroup.card_top, hcardP] at h
-  linarith
-
 theorem shape_card {Y : Type} [Group Y] {F₁ F₂ : Type} [Field F₁] [Field F₂] [Finite F₁]
     [Finite F₂] [Finite Y] (S : Shape Y F₁ F₂) (h₁ : Odd (Nat.card F₁))
     (h₂ : Odd (Nat.card F₂)) :
     Nat.card Y = Nat.card F₁ * (Nat.card F₁ ^ 2 - 1) * (Nat.card F₂ * (Nat.card F₂ ^ 2 - 1)) := by
   have _ := h₁
   have _ := h₂
-  rw [shape_natCard_eq_mul S, CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two,
+  rw [IVK.Proofs2.Ivk94.shape_card_eq S, CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two,
     CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two]
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Odd87

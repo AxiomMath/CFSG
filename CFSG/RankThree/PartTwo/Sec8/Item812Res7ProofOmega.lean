@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec8.Item812Res6ProofOccurs
 import CFSG.RankThree.PartTwo.Sec8.Item83ProofRee
 import CFSG.RankThree.PartTwo.Sec8.Item812Res2ProofXNormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -173,7 +174,7 @@ theorem pair89OmegaStd_of (h83 : Item83) (hC : Pair89OmegaCent) (hI : Pair89Gamm
     congrArg Subtype.val (h.mem_partTwoF.1.1.is_comm.comm ⟨u, hu⟩ ⟨v, hv⟩)
   refine ⟨x', d, m, { toHyp81 := h81, data83 := ?_, gTwo := hx'g }⟩
   exact
-    { le_normalizer := fun u hu => Item812Res2.mem_normalizer_zpowers_of_commute (hAc u hu e heA)
+    { le_normalizer := fun u hu => LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hAc u hu e heA)
       c_mem := heA
       a_mem := hx'A
       isElemAbelian := h.mem_partTwoF.1

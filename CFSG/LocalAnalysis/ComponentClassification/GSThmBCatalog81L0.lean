@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4F2Model
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallQ3
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog8Small
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81Conf
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -16,13 +17,6 @@ namespace L0Psp
 open CatFactsSp4 Matrix CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial
 open SymplecticHigher SymplecticFlag
 open scoped commutatorElement
-
-theorem commutator_self_of_perfect {G : Type*} [Group G] {L : Subgroup G}
-    (hL : Group.IsPerfect L) : ⁅L, L⁆ = L := by
-  have h := congrArg (Subgroup.map L.subtype) hL.commutator_eq_top
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-    Subgroup.range_subtype] at h
-  exact h
 
 variable {K : Type} [Field K]
 
@@ -41,20 +35,12 @@ theorem commutator_fixOf_le (θ : MulAut (StatedSp 2 K))
   refine ⟨⁅g, h⁆, ?_, map_commutatorElement _ _ _⟩
   exact fix_commutator (fun z hz => mem_center_of_mem_spScalars hz) θ.toMonoidHom hg hh
 
-theorem commutator_fixOf_eq (θ : MulAut (StatedSp 2 K))
-    {α : MulAut (StatedProj (StatedSp 2 K))} (hθα : ∀ g, α (proj 2 K g) = proj 2 K (θ g))
-    (hperf : Group.IsPerfect (fixOf θ)) :
-    ⁅fixOf α, fixOf α⁆ = (fixOf θ).map (proj 2 K) := by
-  refine le_antisymm (commutator_fixOf_le θ hθα) ?_
-  rw [← commutator_self_of_perfect hperf, Subgroup.map_commutator]
-  exact commutator_mono (map_fixOf_le θ hθα) (map_fixOf_le θ hθα)
-
 theorem card_L0_psp {K₀ : Type} [Group K₀] [Finite K₀] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hf : 1 ≤ f) (hK₀ : Blueprint.LieModel K₀ .PSp 2 p f) (α : MulAut K₀)
     (hα : Cat8.IsAdmQ K₀ (p ^ f) α) : Nat.card (Cat8.L0 K₀ α) = Cat8.ordL2 ((p ^ f) ^ 2) := by
   obtain ⟨-, -, K, _, _, hK, ⟨e⟩⟩ := GH74.Generic.lieModel_psp_data hK₀
   have hodd : Odd (Nat.card K) := odd_card_of_card_eq hp hp2 hK
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   obtain ⟨hsimp, u, w, huw⟩ := cfSec8Simple K₀ p f hp hp2 hf (Or.inl hK₀)
   have hc : ∀ z : K₀, z ∈ center K₀ → z = 1 := by
     intro z hz
@@ -98,7 +84,7 @@ theorem card_L0_psp {K₀ : Type} [Group K₀] [Finite K₀] {p f : ℕ} (hp : p
   have hθα : ∀ g, α' (proj 2 K g) = proj 2 K (conjSp 2 K A g) := fun g => by
     rw [hA, conjAut_proj]
   have hZ : ∀ z ∈ spScalars 2 K, conjSp 2 K A z = z := fun z hz => conjSp_scalar A hz
-  have heq := commutator_fixOf_eq (conjSp 2 K A) hθα hQ.1
+  have heq := Cat7E6.commutator_fix_eq_map (conjSp 2 K A) hθα hQ.1
   have hcardπ := card_map_fixOf_mul_two h2 (conjSp 2 K A) hZ
   rw [hcard] at hcardπ
   have hconj_inj : Function.Injective (MulAut.conj : K₀ →* MulAut K₀) :=

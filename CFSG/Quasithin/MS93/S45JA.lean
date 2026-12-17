@@ -2,6 +2,9 @@ module
 
 import CFSG.Quasithin.MS93.S45Phi1
 public import CFSG.Quasithin.MS93.S45RG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,16 +17,6 @@ open scoped commutatorElement Matrix
 section Group
 
 variable {𝔾 : Type*} [Group 𝔾]
-
-theorem eq_one_or_eq_of_card_two {C : Subgroup 𝔾} (hC : Nat.card C = 2) {x : 𝔾} (hxC : x ∈ C)
-    (hx : x ≠ 1) {y : 𝔾} (hyC : y ∈ C) : y = 1 ∨ y = x := by
-  obtain ⟨u, -, hu⟩ := (Nat.card_eq_two_iff' (1 : C)).1 hC
-  by_cases hy1 : y = 1
-  · exact Or.inl hy1
-  · right
-    have e1 : (⟨y, hyC⟩ : C) = u := hu _ fun h => hy1 (congrArg Subtype.val h)
-    have e2 : (⟨x, hxC⟩ : C) = u := hu _ fun h => hx (congrArg Subtype.val h)
-    exact congrArg Subtype.val (e1.trans e2.symm)
 
 theorem eq_one_of_mem_of_card_two {A B : Subgroup 𝔾} (hA : Nat.card A = 2) (hB : Nat.card B = 2)
     (hAB : A ≠ B) {x : 𝔾} (hxA : x ∈ A) (hxB : x ∈ B) : x = 1 := by
@@ -120,7 +113,7 @@ theorem mem_of_commutator_mem_of_not_le [Finite F] {K X Z A B : Subgroup 𝔾}
     (hxA : ∀ a : ↥K, (a : 𝔾) ∈ A → ⁅x, (a : 𝔾)⁆ ∈ Z)
     (hxB : ∀ b : ↥K, (b : 𝔾) ∈ B → ⁅x, (b : 𝔾)⁆ ∈ Z) : x ∈ Z := by
   rw [← (NatSec.ofIsSum hd).coord_eq_zero_iff hx]
-  obtain ⟨w, hwB, hwA⟩ := IsConcreteLE.not_le_iff_exists.mp hBA
+  obtain ⟨w, hwB, hwA⟩ := not_le_iff_exists_mem_notMem.mp hBA
   exact eq_zero_of_dot_eq_zero_of_not_mem hA2 hwA
     (coord_dot_eq_zero_of_commutator_mem hd hx hxA)
     (coord_dot_eq_zero_of_commutator_mem hd hx hxB w hwB)
@@ -233,20 +226,20 @@ theorem exists_decomp (hp : IsGoodPath _ p N) {x : ℕ} (hx : Even x) (h4 : 4 �
     rw [hHU, Usup, zv_of_isMVtx _ hα]
     exact Subgroup.commutator_mem_commutator hz ht
   have hVhQ : ⁅Vh, Qv (puAmalgam h.le) (p (x + 6))⁆ ≤ Hloc h.le L (p (x + 6)) :=
-    S45.commutator_sup_left_le (((c.vcirc_le_vv _).trans hVs).trans hHn) (hZs.trans hHn) le_rfl
+    CFSG.commutator_sup_le_of (((c.vcirc_le_vv _).trans hVs).trans hHn) (hZs.trans hHn) le_rfl
       (by rw [commutator_zm_qv _ h20 hγ]; exact bot_le)
   have hzV : z ∈ Vv (puAmalgam h.le) (p (x + 6)) :=
     c.zm_le_vv_of_le hα (by
       rw [hp.dist_eq' (i := x + 6) (j := x + 8) (by omega) (by omega)]; omega) hz
   have hBn : Vh ≤ Subgroup.normalizer (Bloc h.le L (p (x + 6)) : Set _) :=
     hVhs.trans (c.stab_le_normalizer_bloc _)
-  rw [← c.vhat_sup_bloc hγ, S45R.mem_sup_iff_mul_of_le_normalizer hBn] at hzV
+  rw [← c.vhat_sup_bloc hγ, mem_sup_iff_mul_of_le_normalizer hBn] at hzV
   obtain ⟨w, hw, b, hb, rfl⟩ := hzV
   have hbs : b ∈ stab (puAmalgam h.le) (p (x + 6)) := hVs (bloc_le_vv h _ hb)
   have hDQ : Dloc h.le L (p (x + 6)) ≤ Qv (puAmalgam h.le) (p (x + 6)) :=
     (h.puTrans_Dq hγ).le.trans inf_le_left
   have hbZD := S45R.Ctx.bloc_le_zm_sup_dloc c hp hx h4 hxN hb
-  rw [sup_comm, S45R.mem_sup_iff_mul_of_le_normalizer (hDQ.trans ((qv_le_stab _ _).trans hZn))]
+  rw [sup_comm, mem_sup_iff_mul_of_le_normalizer (hDQ.trans ((qv_le_stab _ _).trans hZn))]
     at hbZD
   obtain ⟨d, hd, z₁, hz₁, rfl⟩ := hbZD
   have hdL := ((h.puTrans_Dq hγ).le hd).2
@@ -268,7 +261,7 @@ theorem exists_decomp (hp : IsGoodPath _ p N) {x : ℕ} (hx : Even x) (h4 : 4 �
     rw [hz₁q]
     exact one_mem _
   refine ⟨w, hw, d, hdB, z₁, hz₁, rfl, hdL, fun g hg => ?_⟩
-  rw [stab_eq_ltil_sup_qv h c.full hγ, S45R.mem_sup_iff_mul_of_le_normalizer
+  rw [stab_eq_ltil_sup_qv h c.full hγ, mem_sup_iff_mul_of_le_normalizer
     ((ltil_le_stab h _).trans (stab_le_normalizer_qv _ _))] at hg
   obtain ⟨l, hl, q, hq, rfl⟩ := hg
   have hld : l * d = d * l := Subgroup.mem_centralizer_iff.mp hdL l hl

@@ -68,19 +68,6 @@ theorem commute_of_commutator_mem_center_self {F : Subgroup G} (hF : ⁅F, F⁆ 
 
 end Commute
 
-theorem fixedSubgroup_conj_eq {G : Type*} [Group G] (x : G) :
-    fixedSubgroup (MulAut.conj x) = centralizer ({x} : Set G) := by
-  ext g
-  rw [mem_centralizer_singleton_iff]
-  change MulAut.conj x g = g ↔ _
-  rw [MulAut.conj_apply]
-  constructor
-  · intro h
-    calc g * x = x * g * x⁻¹ * x := by rw [h]
-      _ = x * g := by group
-  · intro h
-    rw [← h, mul_inv_cancel_right]
-
 variable {K : Type} [Field K] {d : ℕ}
 
 theorem matrixProjectiveConjugationHom_linPair (Q : QuadraticForm K (Fin d → K))
@@ -158,7 +145,7 @@ theorem inner_lift [Finite K] (Q : QuadraticForm K (Fin d → K)) (W : matrixDer
     ⟨c, by rw [linPair_left, linPair_right, map_one, MulAut.one_apply]; exact hc⟩
   have hX' : CFSG.Assembly.IsComponentOf X (fixedSubgroup (matrixProjectiveConjugationHom Q
       (linPair W.val (matrixDerived_le_isometries Q W.2)))) := by
-    rw [matrixProjectiveConjugationHom_linPair, fixedSubgroup_conj_eq]
+    rw [matrixProjectiveConjugationHom_linPair, AschbacherComponentInvolution.fixed_conjugation_eq_centralizer]
     exact hX
   obtain ⟨-, hYm, hYmap, -⟩ := LocalAnalysis.ComponentInitial.lift_isComponentOf_fixed
     (π := matrixProjectiveProjection Q) (a := matrixDerivedConjugation Q _)
@@ -171,7 +158,7 @@ theorem inner_lift [Finite K] (Q : QuadraticForm K (Fin d → K)) (W : matrixDer
       (orthogonalOmega Q ⊓ commutant (coordinateSemilinearMap
         (linPair W.val (matrixDerived_le_isometries Q W.2)).val)) := by
     rw [← map_derivedLinear_fixed]
-    exact SymmetricLocal.isComponentOf_map_of_injective (derivedLinear Q) hJi hYm
+    exact StandardType.E6ThreeModel.isComponentOf_map_of_injective (derivedLinear Q) hJi hYm
   rw [commutant_linPair] at hYc1
   have hle : orthogonalOmega Q ⊓ CatalogueBProjectiveInvolution.operatorCentralizer
         (matrixLinearEquiv W.val).toLinearMap ≤

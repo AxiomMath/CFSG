@@ -42,7 +42,7 @@ theorem card_le_of_isElemAbelian
     rintro _ ⟨c, -, rfl⟩
     exact ⟨⟨c, RecipeExcLang.graphFixedRootGroup_le_twInndiag σ c.2⟩,
       RecipeExcLang.twConj_of_mem_C0 σ c⟩
-  have hc := CFSG.SeitzReduction.mulAut_conj_injective_of_center_eq_bot
+  have hc := conj_injective_of_center_bot
     (exceptional_fixed_center_trivial TwistTag.E6 K σ)
   have hYc : Nat.card Y = 3 ^ 6 :=
     (Subgroup.card_map_of_injective (K := E6) (f := MulAut.conj) hc).trans hE6card

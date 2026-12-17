@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralCentralizerBender
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.EscapingCaseTwoQuotient
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.TheoremC.BorelHold
 public import CFSG.GH74.Bender
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -28,7 +32,7 @@ theorem isConj_or_isConj_mul_escapingBar {H : Subgroup G} {x : G}
   have h : (c⁻¹ * a * c)⁻¹ * b ∈ Subgroup.zpowers (escapingBar x) := by
     rw [← QuotientGroup.eq, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv]
     exact hg
-  rcases Assembly.eq_one_or_eq_of_mem_zpowers hq.bar_order h with h1 | h1
+  rcases involution_zpowers_elements hq.bar_order h with h1 | h1
   · rw [inv_mul_eq_one] at h1
     exact Or.inl (isConj_iff.mpr ⟨c⁻¹, by rw [inv_inv, h1]⟩)
   · have hb' : b = c⁻¹ * a * c * escapingBar x := by rw [← h1, mul_inv_cancel_left]
@@ -65,7 +69,7 @@ theorem coreSetting_false_of_normal_component_mem
   have hSbar : (Sbar : Subgroup (EscapingQuotient z)) = escapingSylowImage S z := by
     rw [Sylow.coe_mapSurjective, Sylow.coe_subtype]
   have hSJ : (Sbar : Subgroup (EscapingQuotient z)) ≤ J :=
-    le_of_normal_of_odd_index hodd Sbar.isPGroup
+    le_of_isPGroup_of_odd_index hodd Sbar.isPGroup
   set Q : Sylow 2 J := Sbar.subtype hSJ with hQdef
   have hQmem : ∀ q : J, q ∈ (Q : Subgroup J) ↔
       (q : EscapingQuotient z) ∈ escapingSylowImage S z := by
@@ -80,13 +84,13 @@ theorem coreSetting_false_of_normal_component_mem
     rw [← Subgroup.mem_map_iff_mem J.subtype_injective, hcenter, Subgroup.coe_subtype]
     constructor
     · intro h
-      rcases Assembly.eq_one_or_eq_of_mem_zpowers hq.bar_order h with h1 | h1
+      rcases involution_zpowers_elements hq.bar_order h with h1 | h1
       · exact Or.inl (Subtype.ext h1)
       · exact Or.inr (Subtype.ext h1)
     · rintro (rfl | rfl)
       · exact Subgroup.one_mem _
       · exact Subgroup.mem_zpowers _
-  have hBF := benderBorelFactsHold _ (CFSG.GH74.isBenderGroup_of_fusionIsBenderGroup hB)
+  have hBF := benderBorelFactsHold _ (Timmesfeld.Bridge.isBenderGroup_of_fusionIsBenderGroup hB)
     (Q.mapSurjective (QuotientGroup.mk'_surjective (Subgroup.center J)))
   rw [Sylow.coe_mapSurjective] at hBF
   have hQ : ¬ (Q : Subgroup J) ≤ Subgroup.center J := by

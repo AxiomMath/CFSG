@@ -11,7 +11,6 @@ public import CFSG.Certificates.Kernel.Spor.VOrbSound
 public import CFSG.Certificates.Kernel.Spor.Loops
 public import CFSG.Certificates.Kernel.Spor.TabWords
 public import CFSG.Certificates.Kernel.Bounds.J3Alt.RelsTC
-public import Certificates.Certificate9119
 public import CFSG.Certificates.Kernel.Spor.F3R
 import CFSG.Certificates.Kernel.LocalCompSPCode
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
@@ -20,10 +19,14 @@ import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.IntervalCases
-public import CFSG.Certificates.Kernel.BfsPinSound
 public import CFSG.Certificates.Kernel.BfsPinUnpack
 public import Mathlib
 import CFSG.LocalAnalysis.ComponentInitial.Finkelstein1977Commuting
+import CFSG.Init.Prelude
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Certificates.Kernel.SporSch.F2PayRun
+import Certificates.Kernel.J3.Bridge
+public import TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
 
 public section
 
@@ -42,21 +45,12 @@ namespace CertificateChecks.KernelSpor.J3K
 open CFSG.KC.Enum CFSG.KS CFSG.KS.PEnum CFSG.KS.TBfs CFSG.KS.PC CFSG.KS.VO CFSG.KS.SC CFSG.KS.J3S
 open CFSG.Sporadic.J3.Native CFSG.Perm.Native CFSG.Sporadic.Th.Native
 
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem ap_ofFn {N : Nat} {f : Nat → Nat} {x : Nat} (hx : x < N) (hf : f x < 2 ^ 32) :
-    ap (Array.ofFn (n := N) fun i => UInt32.ofNat (f i.val)) x = f x := by
-  unfold ap
-  rw [getElem!_pos _ x (by simpa using hx), Array.getElem_ofFn, UInt32.toNat_ofNat']
-  exact Nat.mod_eq_of_lt hf
-
 theorem sl_spec {lo len n : Nat} {p : Nat → Bool}
     (h : allN len (fun d => strictB (Nat.add lo d) fun i => bIf(Nat.blt i n, p i, true)) = true) :
     ∀ i, lo ≤ i → i < lo + len → i < n → p i = true := by
   intro i h1 h2 h3
   have h' := allN_spec h (i - lo) (by omega)
-  rw [strictB_eq] at h'
+  rw [PackFld.strictB_eqP] at h'
   have e : Nat.add lo (i - lo) = i := by
     change lo + (i - lo) = i
     omega
@@ -120,10 +114,10 @@ theorem orb_eq : orbitSorted 80 CAJ CBJ 16561281922307987041 20520 = PTS ∧
       (pt_spec hi).2.2.2.2.1⟩) bfs_facts.1 bfs_facts.2.1 bfs_facts.2.2
 
 theorem ta_get {x : Nat} (hx : x < 20520) : ap TAt x = r32 TA x :=
-  ap_ofFn hx (by have := (pt_spec hx).2.1; omega)
+  J1K.ap_ofFn hx (by have := (pt_spec hx).2.1; omega)
 
 theorem tb_get {x : Nat} (hx : x < 20520) : ap TBt x = r32 TB x :=
-  ap_ofFn hx (by have := (pt_spec hx).2.2.1; omega)
+  J1K.ap_ofFn hx (by have := (pt_spec hx).2.2.1; omega)
 
 theorem pts_get {q : Nat} (hq : q < 20520) : PTS[q]! = PJ q := by
   rw [getElem!_pos _ q (by simpa using hq)]
@@ -203,7 +197,7 @@ theorem inv_spec {j x : Nat} (hj : j < 4) (hx : x < 20520) : LJ (2 * j) x < 2052
   unfold invK at h0
   have hj' : j < Nat.div 8 2 := by change j < 8 / 2; omega
   have h := allN_spec (allN_spec h0 j hj') x hx
-  rw [strictB_eq] at h
+  rw [PackFld.strictB_eqP] at h
   simp only [bAnd_iff, Nat.blt_eq, Nat.beq_eq] at h
   exact h
 
@@ -214,7 +208,7 @@ theorem word_sl {j x : Nat} (hj : j < 4) (hx : x < 20520) :
   have hs : 10 * j + x / 2052 < 40 := by omega
   have h := wordsAll (10 * j + x / 2052) hs
   unfold wordsSl at h
-  rw [strictB_eq, strictB_eq] at h
+  rw [PackFld.strictB_eqP, PackFld.strictB_eqP] at h
   have e1 : Nat.div (10 * j + x / 2052) 10 = j := by
     change (10 * j + x / 2052) / 10 = j
     omega
@@ -302,11 +296,11 @@ theorem rel_fix {r : Nat} (hr : r < 8)
     ∀ x < 20520, List.foldr letK x (CFSG.KC.J3A.rels.getD r []) = x := by
   have hb : (j3Data ()).basis.size = 80 := rfl
   refine word_fix_lin (d := 80) (P := PJ)
-    (inj_of_strict fun i hi => (pt_spec (by omega)).2.2.2.2.2 hi)
+    (CFSG.strict_inj fun i hi => (pt_spec (by omega)).2.2.2.2.2 hi)
     (fun x hx => (pt_spec hx).1) hact (fun l _ => FJ_lin l) basis_span fun j hj => ?_
   have hj' : j < (j3Data ()).basis.size := by omega
   have h := allN_spec (relAll r hr) j hj
-  rw [strictB_eq] at h
+  rw [PackFld.strictB_eqP] at h
   have hm : (j3Data ()).basis[j]! ∈ (j3Data ()).basis := by
     rw [getElem!_pos _ j hj']
     exact Array.getElem_mem hj'
@@ -443,7 +437,7 @@ theorem word_lin {j : Nat} (hj : j = 2 ∨ j = 3) {x : Nat} (hx : x < 20520) :
     rcases hj with rfl | rfl <;> rfl
   rw [e] at hs
   have hL : PJ (LJ (2 * j) x) = j3VecK (MWJ j) (PJ x) := Nat.eq_of_beq_eq_true hs
-  refine inj_of_strict (n := 20520) (P := PJ)
+  refine CFSG.strict_inj (n := 20520) (P := PJ)
     (fun i hi => (pt_spec (i := i) (by omega)).2.2.2.2.2 hi) _
     (inv_spec (by omega) hx).1 _ hT.1 ?_
   rw [hL, hT.2, hM]
@@ -506,7 +500,7 @@ theorem permTB : PermF 20520 (r32 TB) := by
 
 theorem card_le : Nat.card (Subgroup.closure (Set.range fun l : Fin 8 => permOfT 20520 LT8[l.val]!)) ≤
     ((List.range 2).map CNTJ).prod := by
-  have hf : Finite TauCeti.Sporadic.j3Presentation.Group := Certificates.certificate9119.1
+  have hf : Finite TauCeti.Sporadic.j3Presentation.Group := KernelJ3.j3.1
   have hP : TauCeti.Sporadic.j3Presentation.generatorCount = 2 :=
     TauCeti.Sporadic.j3Presentation_generatorCount
   set K := Subgroup.closure ({permF 20520 (r32 TA), permF 20520 (r32 TB)} :
@@ -541,7 +535,7 @@ theorem card_le : Nat.card (Subgroup.closure (Set.range fun l : Fin 8 => permOfT
   refine le_trans (card_letters_le (L := LJ) TauCeti.Sporadic.j3Presentation hP permTA permTB
     (fun x hx => ⟨(inv_facts hx).1, (inv_facts hx).2.1⟩)
     (fun x hx => ⟨(inv_facts hx).2.2.1, (inv_facts hx).2.2.2⟩) rels_spec letters_get.2 hmem) ?_
-  refine le_trans Certificates.certificate9119.2 ?_
+  refine le_trans KernelJ3.j3.2 ?_
   decide
 
 theorem chain_eq : chainTrees 20520 LT8 (j3Data ()).base =
@@ -570,7 +564,7 @@ theorem lv1_eq : levelLetters LT8 (j3Data ()).base 1 = (lvK LJ BJ 8 1).toArray :
   intro l hl
   have hl' : l < 8 := List.mem_range.1 hl
   have e : (j3Data ()).base[0]! = 0 := rfl
-  rw [e, letters_get.2 l hl' 0 (by norm_num), Bool.eq_iff_iff, CFSG.KLC.E8.allN_iff]
+  rw [e, letters_get.2 l hl' 0 (by norm_num), Bool.eq_iff_iff, Raw.Orb.allN_iff]
   simp [BJ]
 
 theorem lab_full {z : Nat} (hz : z < 20520) : r32 LBL z < 22 ∧
@@ -582,7 +576,7 @@ theorem lab_full {z : Nat} (hz : z < 20520) : r32 LBL z < 22 ∧
   unfold labSl at h
   have h' := sl_spec (lo := Nat.mul (z / 2052) 2052) (len := 2052) (n := 20520) h z (by
     simp only [Nat.mul_eq]; omega) (by simp only [Nat.mul_eq]; omega) hz
-  rw [strictB_eq] at h'
+  rw [PackFld.strictB_eqP] at h'
   simp only [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h'
   exact ⟨h'.1.1.1, h'.1.1.2, h'.1.2, h'.2⟩
 
@@ -642,7 +636,7 @@ theorem pos_word (q r : Nat) (hq : q < 6) (hr : r < 107) :
   have h := posWAll q hq
   unfold posWSl at h
   have h' := allN_spec h r hr
-  rw [strictB_eq] at h'
+  rw [PackFld.strictB_eqP] at h'
   exact h'
 
 theorem spos_none {l z : Nat} (hl : l < 22) (hz : z < 20520) (hne : r32 LBL z ≠ l) :
@@ -687,7 +681,7 @@ theorem j3hdK_of {n root cnt : Nat} {PTS POS PAR LAB : Nat → Nat}
   unfold tbfsHdK none32K
   simp only [bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq, Nat.beq_eq]
   refine ⟨h.cnt_pos, h.cnt_le, h.n_lt, h.root, h.par0, h.lab0, allN_iff.2 fun z hz => ?_⟩
-  rw [strictB_eq, bIf_eq]
+  rw [PackFld.strictB_eqP, bIf_eq]
   rcases h.pos z hz with h1 | ⟨h1, h2⟩
   · simp [h1]
   · have := h.cnt_le
@@ -747,12 +741,12 @@ theorem sub_ok : subChecks (j3Data ()) LT8 (levelLetters LT8 (j3Data ()).base 1)
 theorem rowsA_D : (j3Data ()).rowsA = RAL.toArray := by
   unfold Data.rowsA
   have e : (j3Data ()).seedA = String.ofList J3SeedA.chars := J3SeedA.eq
-  rw [e, payRun_eq, rowsA_eq]
+  rw [e, SporSch.F2P.payRun_rowsJ3, rowsA_eq]
 
 theorem rowsB_D : (j3Data ()).rowsB = RBL.toArray := by
   unfold Data.rowsB
   have e : (j3Data ()).seedB = String.ofList J3SeedB.chars := J3SeedB.eq
-  rw [e, payRun_eq, rowsB_eq]
+  rw [e, SporSch.F2P.payRun_rowsJ3, rowsB_eq]
 
 theorem orbit_ok : orbitChecks (j3Data ()) CAJ CBJ PTS TAt TBt = true := by
   unfold orbitChecks
@@ -792,3 +786,29 @@ theorem j3_cert : check (j3Data ()) 3 = true := by
 end CertificateChecks.KernelSpor.J3K
 
 end
+
+namespace CertificateChecks.KernelSchreierFam.J3CqBind
+open CFSG
+open CFSG.Sporadic.J3.Native
+open CertificateChecks.KernelSpor.J3K
+
+public theorem tB_D : (j3Data ()).tB = TBt := by
+  unfold Data.tB Data.pts Data.colsA Data.colsB
+  have hv : (j3Data ()).v0 = 16561281922307987041 := rfl
+  have hn : (j3Data ()).n = 20520 := rfl
+  rw [rowsA_D, rowsB_D, colsA_eq, colsB_eq, hv, hn, orb_eq.1, orb_eq.2.2]
+
+end CertificateChecks.KernelSchreierFam.J3CqBind
+
+namespace CertificateChecks.KernelSchreierFam.J3CqBind
+open CFSG
+open CFSG.Sporadic.J3.Native
+open CertificateChecks.KernelSpor.J3K
+
+public theorem tA_D : (j3Data ()).tA = TAt := by
+  unfold Data.tA Data.pts Data.colsA Data.colsB
+  have hv : (j3Data ()).v0 = 16561281922307987041 := rfl
+  have hn : (j3Data ()).n = 20520 := rfl
+  rw [rowsA_D, rowsB_D, colsA_eq, colsB_eq, hv, hn, orb_eq.1, orb_eq.2.1]
+
+end CertificateChecks.KernelSchreierFam.J3CqBind

@@ -15,6 +15,8 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2LocalLem522BotU4
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2LocalLem522D42Main
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2LocalLem522NeEqCartanFour
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch5Sec2LocalLem522NeEqThree
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
 
 public section
 
@@ -32,12 +34,12 @@ theorem stmt5_2_2_of_steps_F4
     (hTc : FactType513Aut) (hTp : FactType513Prime) : Stmt5_2_2C_F4 :=
   have hF5113 : FactF5113 := F5113.factF5113_holds
   have hL2 := stmt5_2_L2_of_F4 (stmt5_2_L2Gen_of_cat_F4 h510)
-  have hcart := stmt5_2_2_eq_cartan_of_F4 h510 a38ForSQTKCat_holds
+  have hcart := stmt5_2_2_eq_cartan_of_F4 h510 A7.a38ForSQTKCat_holds
     (stmt5_2_2_eq_cartan_rank2_of_F4 h510 NQCat.factL2LieParabolic_holds hL2
       )
   have hLie := stmt5_2_L2Lie_of_inputs_cat_F4 hU3 hRL h515 h510
   have hD42 := stmt5_2_2_eq_D42_of_F4 h510 h331 hR NQCat.factL2LieParabolic_holds hLie
-    Vol2Native.a37ForSQTKCat_proved a38ForSQTKCat_holds
+    Vol2Native.a37ForSQTKCat_proved A7.a38ForSQTKCat_holds
   have hlist : Stmt5_2_2_bot_list_F4 := stmt5_2_2_bot_list_of_F4
     (stmt5_2_2_bot_D4_of_F4 h510 h331 hR hLie) (stmt5_2_2_bot_J2_of_F4 h510 h331 hR)
     (stmt5_2_2_bot_U4_of_F4 h510 h331 hR)
@@ -46,19 +48,19 @@ theorem stmt5_2_2_of_steps_F4
       hDSB hDSC hlist)
     (stmt5_2_2_ne_of_F4 l2TorusFact h510 h331 hR hL2 hLie
       (stmt5_2_2_ne_core_of_F4 h510 h331 hR h432
-        (stmt5_2_2_ne_index_of_F4 h510 a38ForSQTKCat_holds NQCat.factL2LieParabolic_holds)
+        (stmt5_2_2_ne_index_of_F4 h510 A7.a38ForSQTKCat_holds NQCat.factL2LieParabolic_holds)
         (stmt5_2_2_ne_conj_of_F4 h510 h331 hR (theorem311Stmt_of_C58 hC58) h512
-          Vol2Native.a37ForSQTKCat_proved a38ForSQTKCat_holds NQCat.factL2LieParabolic_holds
+          Vol2Native.a37ForSQTKCat_proved A7.a38ForSQTKCat_holds NQCat.factL2LieParabolic_holds
           (stmt5_2_2_ne_conj_c2_of_F4 h510 h331 hR h432 h515 h5113 Vol2Native.a37ForSQTKCat_proved
-            a38ForSQTKCat_holds Vol2Native.a39ForSQTKCat_proved hc2))
+            A7.a38ForSQTKCat_holds Vol2Native.a39ForSQTKCat_proved hc2))
         (stmt5_2_2_ne_lt_of_F4 h510 h331 hR h515 h5113 Vol2Native.a37ForSQTKCat_proved
-          a38ForSQTKCat_holds Vol2Native.a39ForSQTKCat_proved)
+          A7.a38ForSQTKCat_holds Vol2Native.a39ForSQTKCat_proved)
         (stmt5_2_2_ne_eq_of_F4 h510 h331 hR NQCat.factL2LieParabolic_holds hLie
-          Vol2Native.a37ForSQTKCat_proved a38ForSQTKCat_holds Vol2Native.a39ForSQTKCat_proved
+          Vol2Native.a37ForSQTKCat_proved A7.a38ForSQTKCat_holds Vol2Native.a39ForSQTKCat_proved
           (stmt5_1_12_loc_of_F4 factMathieuOrders_holds hF314 a314NotLie2_holds hPar
             VolI.a36ForSQTK_holds (a312ForSQTK_of_cat h312c))
-          (stmt5_1_13_loc_lie_of Vol2Native.a37ForSQTKCat_proved a38ForSQTKCat_holds hF5113)
+          (stmt5_1_13_loc_lie_of Vol2Native.a37ForSQTKCat_proved A7.a38ForSQTKCat_holds hF5113)
           hD42 (stmt5_2_2_eq_three_of_F4 h510 h331 hR hL2 Vol2Native.a37ForSQTKCat_proved
-            a38ForSQTKCat_holds Vol2Native.a36ForSQTKCat_proved hTc hTp hcart) hcart)))
+            A7.a38ForSQTKCat_holds Vol2Native.a36ForSQTKCat_proved hTc hTp hcart) hcart)))
 
 end CFSG.Quasithin.H13

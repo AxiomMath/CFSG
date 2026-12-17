@@ -99,7 +99,7 @@ theorem burnsideC137_hatB
   have hR₀U : autOn (baum (pCoreOf 2 P) ⊔ pCoreOf 2 X) ⁅V, L⁆ ≤ autOn L ⁅V, L⁆ := by
     change autI hU (baum (pCoreOf 2 P) ⊔ pCoreOf 2 X) ≤ autI hU L
     rw [CFSG.Quasithin.autI_sup hU (hbR.trans (hRX.trans hXU)) hQN,
-      autI_eq_bot_of_le_centralizer hU (C124.pCoreOf_le_centralizer hredU), sup_bot_eq]
+      autI_eq_bot_of_le_centralizer hU (H13.U3.pCoreOf_le_centralizer_of_reduced hredU), sup_bot_eq]
     exact hSL
   have hR₀V : autOn (baum (pCoreOf 2 P) ⊔ pCoreOf 2 X) V ≤ autOn L V :=
     zf_autOn_le_of_centralizer_eq hred.2.1 hXU hR₀X hLX hCeq hR₀U
@@ -126,7 +126,7 @@ theorem burnsideC137_hatB
       Subgroup.card_map_of_injective (valHom_injective hU), hF16]
   have hE2 : IsE2 4 ↥(toG hU F) := by
     refine MS93.isE2_of_card (fun x y => Subtype.ext ?_) (fun x => Subtype.ext ?_) ?_
-    · exact B2F.isElemAbelian_comm hU (hEU x.2) (hEU y.2)
+    · exact LocalAnalysis.RankThreeTheoremC.parity_comm hU (hEU x.2) (hEU y.2)
     · have := hU.2 _ (hEU x.2)
       rw [sq] at this
       exact this
@@ -135,7 +135,7 @@ theorem burnsideC137_hatB
   have hOL : pCoreOf 2 L ≤ centralizer ((⁅V, L⁆ : Subgroup G) : Set G) :=
     (le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 L).trans hLX)
       (hn.trans (normalizer_le_normalizer_pCoreOf 2 L)) (pCoreOf_isPGroup 2 L)).trans
-      (C124.pCoreOf_le_centralizer hredU)
+      (H13.U3.pCoreOf_le_centralizer_of_reduced hredU)
   have hPJ : P ≤ normalizer (thompsonJ (pCoreOf 2 P) : Set G) :=
     (le_normalizer_pCoreOf 2 P).trans (normalizer_le_normalizer_thompsonJ _)
   have hPE : P ≤ normalizer ((toG hU F : Subgroup G) : Set G) :=

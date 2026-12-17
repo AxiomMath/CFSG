@@ -257,7 +257,7 @@ theorem UFrame.mBarGT_one (F : UFrame V₀ V hV L) (hS : Sect16 D V₀ V L hV) :
       constructor
       · rintro ⟨hv, hv0⟩
         change v ∈ preTil V₀ V hV (fixV (Subgroup.zpowers φ))
-        rw [mem_preTil_iff_of_mem V₀ V hV _ hv, mem_fixV_zpowers]
+        rw [mem_preTil_iff_of_mem V₀ V hV _ hv, ASVolI.ChH.mem_fixV_zpowers]
         change actTil V₀ V hV ⟨m, hms⟩ (mkTil V₀ V hV (IntMod.mk hV ⟨v, hv⟩)) =
           mkTil V₀ V hV (IntMod.mk hV ⟨v, hv⟩)
         rw [actTil_mk, mkTil_eq_iff, actStab_apply_val]
@@ -266,7 +266,7 @@ theorem UFrame.mBarGT_one (F : UFrame V₀ V hV L) (hS : Sect16 D V₀ V L hV) :
         have hv : v ∈ V := preTil_le V₀ V hV _ h
         refine ⟨hv, ?_⟩
         have h' : v ∈ preTil V₀ V hV (fixV (Subgroup.zpowers φ)) := h
-        rw [mem_preTil_iff_of_mem V₀ V hV _ hv, mem_fixV_zpowers] at h'
+        rw [mem_preTil_iff_of_mem V₀ V hV _ hv, ASVolI.ChH.mem_fixV_zpowers] at h'
         change actTil V₀ V hV ⟨m, hms⟩ (mkTil V₀ V hV (IntMod.mk hV ⟨v, hv⟩)) =
           mkTil V₀ V hV (IntMod.mk hV ⟨v, hv⟩) at h'
         rw [actTil_mk, mkTil_eq_iff, actStab_apply_val] at h'
@@ -278,7 +278,7 @@ theorem UFrame.mBarGT_one (F : UFrame V₀ V hV L) (hS : Sect16 D V₀ V L hV) :
       refine Nat.card_congr (Equiv.subtypeEquiv e ?_)
       intro w
       show w ∈ fixV (Subgroup.zpowers φ) ↔ F.rho φ (F.vec w) = F.vec w
-      rw [mem_fixV_zpowers, F.rho_vec, F.vec_injective.eq_iff]
+      rw [ASVolI.ChH.mem_fixV_zpowers, F.rho_vec, F.vec_injective.eq_iff]
     have hcentcard : Nat.card (centMod V₀ V m) =
         Nat.card V₀ * Nat.card (fixV (Subgroup.zpowers φ)) := by
       rw [hcent]

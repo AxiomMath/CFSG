@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7S4a
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog7Sp4b
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -33,13 +34,13 @@ theorem exists_D1_of_cf (hComp : CFSp4Comp) (hD : CFSp4D) {p f : ℕ} (hp : p.Pr
   have ht'1 : t' ≠ 1 := fun h => ht1 (congrArg Subtype.val h)
   have hJ0Lt : J₀ ≤ L ⊓ centralizer ({t} : Set X) := le_inf hJ0L hJ0t
   have hpc1 : IsPComponent 2 (J₀.subgroupOf (L ⊓ centralizer ({t} : Set X))) :=
-    UnbalancedCorr.isPComponent_subgroupOf_of_le hJ0Lt hYt hJ0pc
+    B5a.isPComponent_subgroupOf_of_le hJ0Lt hYt hJ0pc
   have hpc2 : IsPComponent 2 ((J₀.subgroupOf L).subgroupOf (centralizer ({t'} : Set ↥L))) := by
-    rw [← inf_centralizer_subgroupOf htL]
+    rw [← inf_centralizer_subgroupOf_eq htL]
     exact (UnbalancedCorr.isPComponent_subgroupOf_subgroupOf_iff' inf_le_left 2
       Nat.prime_two).mpr hpc1
   have hMt : J₀.subgroupOf L ≤ centralizer ({t'} : Set ↥L) := by
-    rw [← inf_centralizer_subgroupOf htL]
+    rw [← inf_centralizer_subgroupOf_eq htL]
     intro v hv
     exact mem_subgroupOf.mpr (hJ0Lt (mem_subgroupOf.mp hv))
   obtain ⟨hMbt, hMbpc⟩ := isPComponent_centralizer_map ht'2 hMt hpc2
@@ -59,7 +60,7 @@ theorem exists_D1_of_cf (hComp : CFSp4Comp) (hD : CFSp4D) {p f : ℕ} (hp : p.Pr
     rw [hZJ, mem_bot] at h1
     rw [mem_bot, ← ι.apply_symm_apply m, h1, map_one]
   have hSylL := hSL.subgroupOf (inf_le_left : L ⊓ centralizer ({t} : Set X) ≤ L)
-  rw [inf_centralizer_subgroupOf htL] at hSylL
+  rw [inf_centralizer_subgroupOf_eq htL] at hSylL
   obtain ⟨hRY, hR⟩ := hSylL
   obtain ⟨R', hR'⟩ := OddQuot.exists_sylow_map (QuotientGroup.mk' (pPrimeCore 2 ↥L)) hRY hR
   have hSylb : IsSylowIn (((S ⊓ L).subgroupOf L).map (QuotientGroup.mk' (pPrimeCore 2 ↥L)))

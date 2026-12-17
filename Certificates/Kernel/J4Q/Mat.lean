@@ -78,3 +78,21 @@ theorem matFacts : CFSG.Sporadic.J4.MatFacts :=
 end CertificateChecks.KernelJ4Q
 
 end
+
+namespace CertificateChecks.KernelJ4NP7850
+open CFSG.KC.J4Q
+open CFSG.KD.J4Q
+open CertificateChecks.KernelJ4Q
+
+public theorem rm_eq7850 : rm = 2 ^ 112 - 1 := (consts_c hK).2
+
+end CertificateChecks.KernelJ4NP7850
+
+namespace CertificateChecks.KernelSporSch.J4Form
+open CFSG.KC.J4Q
+open CFSG.KD.J4Q
+
+public theorem rowJ_lt (P r : Nat) : rowJ rm P r < 2 ^ 112 :=
+  Nat.lt_of_le_of_lt Nat.and_le_right (by decide)
+
+end CertificateChecks.KernelSporSch.J4Form

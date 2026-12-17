@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4Inner2
 public import CFSG.LocalAnalysis.ComponentClassification.GSLitIsoTarget
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -81,7 +82,7 @@ theorem exists_orderOf_eq_comm_of_isPGroup (hKa : conjugate h.K h.a = h.K) {A : 
     GSLit.mem_normalizer_fixedLayer (mem_coreActionKernel.mp (hAJ ht)).1 (hAB ht)
   have hAN : ∀ t ∈ A, ∀ n ∈ O, t * n * t⁻¹ ∈ O := by
     intro t ht n hn
-    have h1 := UnbalancedGS.normalizer_le_normalizer_map_of_characteristic JB (pPrimeCore 2 ↥JB)
+    have h1 := normalizer_le_normalizer_map_characteristic JB (pPrimeCore 2 ↥JB)
       (hAnorm t ht)
     exact (mem_normalizer_iff.mp h1 n).mp hn
   have hOJn : ∀ o ∈ OJ, ∀ j ∈ h.J, j * o * j⁻¹ ∈ OJ := by
@@ -209,7 +210,7 @@ theorem exists_orderOf_eq_comm_of_isPGroup' (hKa : conjugate h.K h.a = h.K) {A :
   have hAN : ∀ t ∈ A, ∀ n ∈ N, t * n * t⁻¹ ∈ N := by
     intro t ht n hn
     rw [hN, Subgroup.mem_inf] at hn ⊢
-    have h1 := UnbalancedGS.normalizer_le_normalizer_map_of_characteristic h.J
+    have h1 := normalizer_le_normalizer_map_characteristic h.J
       (pPrimeCore 2 ↥h.J) (hAnJ t ht)
     exact ⟨(mem_normalizer_iff.mp h1 n).mp hn.1,
       mul_mem (mul_mem (hAK ht) hn.2) (inv_mem (hAK ht))⟩
@@ -275,7 +276,7 @@ theorem exists_orderOf_eq_comm_of_isPGroup' (hKa : conjugate h.K h.a = h.K) {A :
     rw [SetLike.mem_coe, Subgroup.mem_subgroupOf, Subgroup.mem_inf]
     obtain ⟨hmK, hmJ⟩ := hm
     refine ⟨?_, mul_mem (mul_mem (hJBJ t.2) hmJ) (inv_mem (hJBJ t.2))⟩
-    have h1 := UnbalancedGS.normalizer_le_normalizer_map_of_characteristic h.K
+    have h1 := normalizer_le_normalizer_map_characteristic h.K
       (pPrimeCore 2 ↥h.K) (le_normalizer (hJBK t.2))
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     exact (mem_normalizer_iff.mp h1 _).mp hmK

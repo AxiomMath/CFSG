@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecAFacts12c
 public import CFSG.Quasithin.Vol2.KGNatSp4N13
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -14,11 +15,6 @@ open CFSG.LieType.Universal.Symplectic.SpExtras (mat mat_apply mat_injective)
 namespace C11P9B
 
 variable {K : Type} [Field K]
-
-theorem matrix_eq_of_mulVec_sp {A B : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K}
-    (h : ∀ x, A *ᵥ x = B *ᵥ x) : A = B :=
-  Matrix.toLin'.injective (LinearMap.ext fun x => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, h])
 
 theorem sq_eq_one_of_fix_spPlane [CharP K 2] {A : StatedSp 2 K}
     (hfix : ∀ x ∈ spPlane K, mat 2 K A *ᵥ x = x) : A ^ 2 = 1 := by

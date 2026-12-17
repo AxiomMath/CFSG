@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieU2
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLie
 import CFSG.LocalAnalysis.GLTheoremA.S4.Lemma49i
 import CFSG.HardMathSupport.Timmesfeld.Proving.OmegaPiGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -124,7 +125,7 @@ theorem isSolvable_centralizer_of_equiv (τ : M5 ≃* M5) (s : M5)
     (h : Group.IsSolvable ↥(Subgroup.centralizer {τ s})) :
     Group.IsSolvable ↥(Subgroup.centralizer {s}) := by
   have h' : Group.IsSolvable ↥((Subgroup.centralizer {s}).map τ.toMonoidHom) := by
-    rw [map_centralizer_equiv]
+    rw [lmap_centralizer]
     exact h
   have := h'
   let e := (Subgroup.centralizer {s}).equivMapOfInjective τ.toMonoidHom τ.injective
@@ -140,19 +141,11 @@ theorem isSimpleGroup_M5 : IsSimpleGroup M5 := by
       QuotientGroup.quotientBot
   exact projM5.symm.isSimpleGroup
 
-theorem kLevel_le_two_of_k2 {p : ℕ} {S : Type} [Group S] (h : catalogIs S (k2 p)) :
-    kLevel p S ≤ 2 := by
-  unfold kLevel
-  by_cases h1 : IsChevSimple p S
-  · rw [ite_eq_left h1]
-    norm_num
-  · rw [ite_eq_right h1, ite_eq_left h]
-
 theorem downLe_M5_of (hk : kLevel 3 M5 ≤ 2) : DownLe 3 2 M5 := by
   have := isSimpleGroup_M5
   intro α hα I hI
   obtain ⟨s, rfl⟩ := exists_conj_of_pow_three α hα
-  rw [fixSubgroup_conj_eq] at hI
+  rw [u42_fix_conj] at hI
   have hs3 : s ^ 3 = 1 := by
     apply eq_one_of_conj_eq_one
     rw [map_pow]
@@ -215,7 +208,7 @@ theorem kdLieRowU5Two_holds : KDLieRowU5Two := by
       (show (3 : ℕ) = 3 ∧ q.card = 2 from ⟨rfl, hq⟩), ⟨MulEquiv.refl _⟩⟩
   have hk : kLevel 3 M5 ≤ 2 := by
     rw [← kLevel_congr 3 e]
-    exact LevelLieU.kLevel_le_two_of_k2 hk2
+    exact lieRowL3_kLevel_le_two hk2
   exact downLe_of_mulEquiv e.symm (LevelLieU.downLe_M5_of hk)
 
 end CFSG.LocalAnalysis.GLTheoremA

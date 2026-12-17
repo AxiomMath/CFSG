@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim79a34SpRad
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,13 +12,6 @@ open scoped Matrix commutatorElement
 open CFSG CFSG.Open CFSG.Timmesfeld.ARS CFSG.Timmesfeld.ARS.CaseM
   CFSG.Timmesfeld.Transvection CFSG.Timmesfeld.Transvection.ModelRank
   CFSG.LieType.Universal.Symplectic
-
-theorem c8_zero_or_one {F : Type} [Field F] [CharP F 2] (hF : Nat.card F = 2) (c : F) :
-    c = 0 ∨ c = 1 := by
-  obtain ⟨y, -, hy⟩ := (Nat.card_eq_two_iff' (0 : F)).1 hF
-  by_cases hc : c = 0
-  · exact Or.inl hc
-  · exact Or.inr ((hy c hc).trans (hy 1 one_ne_zero).symm)
 
 theorem c8_exists_far {n : ℕ} {F : Type} [Field F] [CharP F 2] (hn : 3 ≤ n)
     {a x : Fin n ⊕ Fin n → F} (ha : a ≠ 0) (hax : spForm a x = 0) (hxa : ∀ c : F, x ≠ c • a) :
@@ -78,7 +73,7 @@ theorem c8_no_const_quad {n : ℕ} {F : Type} [Field F] [CharP F 2] (hn : 3 ≤ 
   have hwa : ∀ l : F, w ≠ l • a := fun l hl => hwcd l 0 (by rw [hl, zero_smul, add_zero])
   have huaw : ∀ l : F, u + w ≠ l • a := by
     intro l hl
-    exact hwcd l 1 (by linear_combination (norm := module) hl - vec_add_self u)
+    exact hwcd l 1 (by linear_combination (norm := module) hl - add_self_vec u)
   have huav : ∀ l : F, u + v ≠ l • a := by
     intro l hl
     have h1 : spForm u (u + v) = 1 := by
@@ -125,10 +120,6 @@ theorem C8Cong.add {n : ℕ} {F : Type} [Field F] {a x y x' y' : Fin n ⊕ Fin n
   rw [hc, hd, add_smul]
   abel
 
-theorem c8_spForm_comm_char2 {n : ℕ} {F : Type} [Field F] [CharP F 2]
-    (u v : Fin n ⊕ Fin n → F) : spForm v u = spForm u v := by
-  rw [spForm_comm, CharTwo.neg_eq]
-
 section Helpers
 
 variable {n : ℕ} {F : Type} [Field F] [CharP F 2]
@@ -150,9 +141,9 @@ theorem c8_gam_apply (x y u : Fin n ⊕ Fin n → F) :
 
 theorem c8_gam_x {x y : Fin n ⊕ Fin n → F} (hxy : spForm x y = 1) :
     (spTrans x 1 * spTrans y 1) *ᵥ x = y := by
-  have hyx : spForm y x = 1 := by rw [c8_spForm_comm_char2, hxy]
+  have hyx : spForm y x = 1 := by rw [tor_spForm_swap, hxy]
   rw [c8_gam_apply, hyx, hxy, spForm_self]
-  linear_combination (norm := module) vec_add_self x
+  linear_combination (norm := module) add_self_vec x
 
 omit [CharP F 2] in
 theorem c8_gam_y {x y : Fin n ⊕ Fin n → F} (hxy : spForm x y = 1) :
@@ -171,7 +162,7 @@ theorem c8_cycle {x y : Fin n ⊕ Fin n → F} (hxy : spForm x y = 1) (p : Fin n
         (spTrans x 1 * spTrans y 1) *ᵥ ((spTrans x 1 * spTrans y 1) *ᵥ p) =
       p + spForm x p • y + spForm y p • x := by
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have hyx : spForm y x = 1 := by rw [c8_spForm_comm_char2, hxy]
+  have hyx : spForm y x = 1 := by rw [tor_spForm_swap, hxy]
   have hq : (spTrans x 1 * spTrans y 1) *ᵥ p =
       p + spForm y p • y + (spForm x p + spForm y p) • x := by
     rw [c8_gam_apply, hxy, mul_one]
@@ -185,7 +176,7 @@ theorem c8_cycle {x y : Fin n ⊕ Fin n → F} (hxy : spForm x y = 1) (p : Fin n
     simp only [spForm_add_right, spForm_smul_right', spForm_self, hxy, mul_zero, mul_one, add_zero]
     linear_combination (spForm x p) * h2
   rw [c8_gam_apply x y q, e2, e1]
-  linear_combination (norm := module) vec_add_self q
+  linear_combination (norm := module) add_self_vec q
 
 theorem c8_cycle_cong (φ : (Fin n ⊕ Fin n → F) → (Fin n ⊕ Fin n → F)) {a x y : Fin n ⊕ Fin n → F}
     (hφadd : ∀ u u', spForm a u = 0 → spForm a u' = 0 → C8Cong a (φ (u + u')) (φ u + φ u'))
@@ -213,7 +204,7 @@ theorem c8_cycle_cong (φ : (Fin n ⊕ Fin n → F) → (Fin n ⊕ Fin n → F))
   refine ⟨c, ?_⟩
   have hcyc := c8_cycle hxy (φ x)
   linear_combination (norm := module)
-    hcyc - hc - vec_add_self ((spTrans x 1 * spTrans y 1) *ᵥ φ x + c • a)
+    hcyc - hc - add_self_vec ((spTrans x 1 * spTrans y 1) *ᵥ φ x + c • a)
 
 theorem c8_perp_scalar (φ : (Fin n ⊕ Fin n → F) → (Fin n ⊕ Fin n → F))
     {a x : Fin n ⊕ Fin n → F} (hn : 3 ≤ n) (ha : a ≠ 0) (hax : spForm a x = 0)
@@ -263,7 +254,7 @@ theorem c8_schur {n : ℕ} {F : Type} [Field F] [CharP F 2] (hn : 3 ≤ n)
     rw [add_zero] at h
     obtain ⟨c, hc⟩ := h
     refine ⟨c, ?_⟩
-    linear_combination (norm := module) hc + vec_add_self (φ 0)
+    linear_combination (norm := module) hc + add_self_vec (φ 0)
   have hφc : ∀ c : F, C8Cong a (φ (c • a)) 0 := by
     intro c
     rcases hz c with rfl | rfl
@@ -305,7 +296,7 @@ theorem c8_schur {n : ℕ} {F : Type} [Field F] [CharP F 2] (hn : 3 ≤ n)
         by_cases hzF : ∃ c : F, x₀ + u = c • a
         · obtain ⟨c, hc⟩ := hzF
           have hu' : u = x₀ + c • a := by
-            linear_combination (norm := module) hc - vec_add_self x₀
+            linear_combination (norm := module) hc - add_self_vec x₀
           have hφu : C8Cong a (φ u) (φ x₀ + φ (c • a)) := by
             have h := hφadd x₀ (c • a) hx₀a (hperp_smul c)
             rw [← hu'] at h

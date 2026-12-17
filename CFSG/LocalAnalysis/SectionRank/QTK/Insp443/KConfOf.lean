@@ -53,7 +53,7 @@ theorem kConf (h : Hyp G T M L B Tp VB K) (h37 : A37ForSQTK) (h38 : A38ForSQTK)
       exact Subgroup.mem_subgroupOf.mpr (VB_le_LB h (Subgroup.mem_subgroupOf.mp hx))
     exact le_pCoreOf 2 hNH (Subgroup.normal_subgroupOf_of_le_normalizer hLeNorm) hElemAb.isPGroup
   have hPcMap : (pCoreOf 2 L').map K.subtype = pCoreOf 2 LB := by
-    rw [← CFSG.Quasithin.H13.F431.AG.pCoreOf_map_injective K.subtype K.subtype_injective
+    rw [← ASVolI.burnsideB46_pCoreOf_map K.subtype K.subtype_injective
       (LB.subgroupOf K), Subgroup.map_subgroupOf_eq_of_le h.LB_le]
   have hPc_le : pCoreOf 2 L' ≤ Subgroup.centralizer (V' : Set ↥K) := by
     intro x hx
@@ -256,7 +256,7 @@ theorem kConf (h : Hyp G T M L B Tp VB K) (h37 : A37ForSQTK) (h38 : A38ForSQTK)
       exact hk
     have hk2 : k ≤ 2 := by
       have h1 : k ≤ CFSG.Open.pRank p (Subgroup.normalizer (P : Set G)) :=
-        le_pRank_of_isElemAbelian hp.one_lt hE'le hE'ab hk
+        LocalAnalysis.RankThreeTheoremC.le_pRank_of_isElemAbelian' hp.one_lt hE'le hE'ab hk
       have h2 : CFSG.Open.pRank p (Subgroup.normalizer (P : Set G)) ≤ 2 :=
         pRank_le_two_of_isTwoLocal h.setting.hyp.qtke hp hp2 ⟨P, hPne, hP2, rfl⟩
       exact h1.trans h2

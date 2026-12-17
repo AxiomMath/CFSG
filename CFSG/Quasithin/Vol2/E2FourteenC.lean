@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.E2FourteenB
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -99,7 +100,7 @@ theorem ASInputs.e2_14_orders
   have hcharI : CharTwo I := (ASInputs.e2_9C_members h hI).2 hchar
   have hIV : I ≠ V := by
     intro hIV
-    have hV2 : IsPGroup 2 ↥V := B6.isPGroup_of_isElemAbelian h.elem
+    have hV2 : IsPGroup 2 ↥V := G92.isPGroup_two_of_elem h.elem
     rw [← hIV] at hV2
     exact E2.not_isPGroup_of_isDihL2Sz hD (hV2.to_quotient _)
   obtain ⟨-, -, hAel, -, hnc, hCA⟩ := Ch3n.exists_cubic_of_pair hp hcharI hIV
@@ -127,7 +128,7 @@ theorem ASInputs.e2_14_orders
   have hS := E2.isSylowTwoOf_star_inf (M := M) hsyl
   obtain ⟨hcZ, -⟩ := E2.exists_conj_of_mem_center hk hY hS
   have hVB : B.relIndex V = 2 ^ k := by
-    rw [← hBk, ← E2.card_star_of_le hp.V_le, hVeq]
+    rw [← hBk, ← SimsE210.natCard_star_eq_relIndex hp.V_le, hVeq]
     exact hcZ
   have hVZ : Z.relIndex V = 2 ^ k * Z.relIndex B := by
     rw [← Subgroup.relIndex_mul_relIndex Z B V hZB inf_le_left, hVB, mul_comm]

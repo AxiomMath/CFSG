@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec14.Item148RankProofTenTools
 import CFSG.GroupTheory.PCore.PrimeSetCore
 import CFSG.Adapters.WholeGroupLayer
 import CFSG.ClassicalInvolution.Sp62Rec.Balance
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -177,7 +178,7 @@ theorem pCore_le_centralizer_img148 (hAY : A ≤ Subgroup.normalizer (Y : Set G)
     rw [hb3]
     exact Subgroup.one_mem _
   have hBbp : IsPGroup 3 Bb := by
-    refine isPGroup_three_of_pow148 fun x hx => ?_
+    refine isPGroup_three_of_pow_three fun x hx => ?_
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hα3, one_zpow]
   have hQB : ⁅Qb, Bb⁆ = ⊥ := by
@@ -301,7 +302,7 @@ theorem step148Core_of_layer (hLay : Core148Layer) : Step148Core := by
     exact sup_le hPcent hLcent
   have hQF : img148 A Y Q ≤ CFSG.pCore 3 M := by
     rw [← fittingSubgroup_quot148 hY.2 hA3]
-    refine le_trans ?_ (CFSG.Adapters.centralizer_generalizedFitting_le_fittingSubgroup M)
+    refine le_trans ?_ (Quasithin.G8.centralizer_generalizedFitting_le_fitting M)
     exact Subgroup.le_centralizer_iff.mp hFstar
   have hQcop : Nat.Coprime 3 (Nat.card (img148 A Y Q)) :=
     coprime_card_img148 (fun q hq => Subgroup.mem_sup_left (hQY hq).1)

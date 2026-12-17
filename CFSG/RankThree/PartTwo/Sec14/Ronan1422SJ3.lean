@@ -3,6 +3,11 @@ module
 public import CFSG.RankThree.PartTwo.Sec14.Ronan1422SExcl
 public import CFSG.RankThree.PartTwo.Sec14.Ronan1422SSyl
 public import CFSG.RankThree.PartTwo.Sec14.Ronan1422SS6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -12,32 +17,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.PartTwo
   CFSG.RankThree.PartTwo.Sec13 CFSG.RankThree.PartTwo.Late CFSG.GH74.GLS
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_centralizer_of_zpowers {c w : G}
-    (hw : w ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G)) :
-    w ∈ Subgroup.normalizer ((Subgroup.centralizer ({c} : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ v ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G), ∀ x ∈
-      Subgroup.centralizer ({c} : Set G), v * x * v⁻¹ ∈ Subgroup.centralizer ({c} : Set G) := by
-    intro v hv x hx
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-    have hvc : v⁻¹ * c * v⁻¹⁻¹ ∈ Subgroup.zpowers c :=
-      (Subgroup.mem_normalizer_iff.mp (inv_mem hv) c).mp (Subgroup.mem_zpowers c)
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hvc
-    rw [inv_inv] at hk
-    have hxk : c ^ k * x = x * c ^ k := ((Commute.zpow_left hx.symm k)).eq
-    calc v * x * v⁻¹ * c = v * x * (v⁻¹ * c * v) * v⁻¹ := by group
-      _ = v * x * c ^ k * v⁻¹ := by rw [hk]
-      _ = v * (c ^ k * x) * v⁻¹ := by rw [hxk]; group
-      _ = v * (v⁻¹ * c * v) * x * v⁻¹ := by rw [hk]; group
-      _ = c * (v * x * v⁻¹) := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact key w hw x
-  · intro hx
-    have := key w⁻¹ (inv_mem hw) _ hx
-    simpa [mul_assoc] using this
 
 section KP4
 
@@ -79,7 +58,7 @@ theorem card_A_inf_K (h : Cfg A c L R S J) :
       alternatingGroup.isSimpleGroup (by simp)
     have hZ6 : Subgroup.center (alternatingGroup (Fin 6)) = ⊥ := by
       have : Nontrivial (alternatingGroup (Fin 6)) := hsimple6.toNontrivial
-      obtain ⟨a, b, hab⟩ := Main148.exists_ne_comm_of_isPerfect isPerfect_alternatingGroup_six
+      obtain ⟨a, b, hab⟩ := exists_ne_comm_of_isPerfect CFSG.alternatingGroup_six_isPerfect
       rcases (Subgroup.center (alternatingGroup (Fin 6))).normal_of_characteristic.eq_bot_or_eq_top
         with h0 | h0
       · exact h0
@@ -197,10 +176,10 @@ theorem false_of_J3 (hKF : KF1422J3) (hGL : KF1422GL42) (h : Cfg A c L R S J)
   have hwL := h.pt.normalizer_zpowers_le hwc
   have hwM : w ∈ Subgroup.normalizer (S : Set G) := h.sup_A_eq ▸ hw
   have hwR : w ∈ Subgroup.normalizer (R : Set G) := by
-    have := mem_normalizer_inf hwM (mem_normalizer_centralizer_of_zpowers hwc)
+    have := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hwM (mem_normalizer_centralizer_of_mem_normalizer_zpowers hwc)
     rwa [h.pt.inf_centralizer_eq h.R_mem h.S_mem] at this
   have hwK : w ∈ Subgroup.normalizer (K : Set G) :=
-    mem_normalizer_inf hwL (mem_normalizer_normalizer hwR)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hwL (mem_normalizer_normalizer_of hwR)
   obtain ⟨-, f, hf, hker⟩ := h.pt.K_kp4 h.R_mem
   obtain ⟨hRe, hR16, -, hRB⟩ := h.pt.R_kp4 h.R_mem
   obtain ⟨hRL, -, hAR, -⟩ := h.pt.R_facts h.R_mem

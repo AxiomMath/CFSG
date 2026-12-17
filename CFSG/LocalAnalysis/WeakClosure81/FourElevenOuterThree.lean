@@ -14,7 +14,6 @@ public import CFSG.Assembly.OddCoreSpan
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
-public import CFSG.ClassicalGroups
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSixStructure
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierAlternatingSix
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
@@ -34,7 +33,6 @@ public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -49,7 +47,6 @@ public import CFSG.Quasithin.Background.B1MoreElevenE
 public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.Background.C2Basic
@@ -62,10 +59,9 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.Vol2.Ch11SecU1L3IU
 public import CFSG.Quasithin.Vol2.Ch11SecU1L3IV
 public import CFSG.Quasithin.Vol2.Ch1Local
-public import Certificates.Certificate8026Base
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -161,7 +157,7 @@ theorem nonempty_soForm_equiv_pgl2_three
   classical
   have hK : ringChar (ZMod 3) ≠ 2 := by rw [ZMod.ringChar_zmod_n]; decide
   have h2 : (2 : ZMod 3) ≠ 0 := Ring.two_ne_zero hK
-  have hodd : Odd (Nat.card (ZMod 3)) := odd_card_of_ringChar_ne_two _ hK
+  have hodd : Odd (Nat.card (ZMod 3)) := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic _ hK
   let Q : QuadraticForm (ZMod 3) (Fin 3 → ZMod 3) := matrixQuadraticForm R
   have hQnd : Q.polarBilin.Nondegenerate :=
     polarBilin_matrixQuadraticForm_nondegenerate hK R hRt

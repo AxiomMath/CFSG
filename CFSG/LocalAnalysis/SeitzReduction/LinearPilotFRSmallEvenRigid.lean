@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotFRSmallEven
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 

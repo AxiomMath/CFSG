@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.ThreeD4Parabo
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.ThreeD4TwoParabolicHolds
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.GF2RepsNoO2Normal
 public import CFSG.LocalAnalysis.WeakClosure81.FourFiveLayer.Holds
+import CFSG.Shared.Mathlib.Algebra.Pointwise.Stabilizer
 
 public section
 
@@ -15,55 +16,6 @@ open CFSG.Blueprint (LieModel)
 open CFSG.LocalAnalysis.WeakClosure81
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-omit [Finite W] in
-private lemma conj_map_subtype_trialityD4 (L : Subgroup (MulAut W)) (t : MulAut W)
-    (htN : t ∈ Subgroup.normalizer (L : Set (MulAut W))) (Z : Subgroup ↥L) :
-    (Z.map L.subtype).map (MulAut.conj t).toMonoidHom =
-      (Z.map (L.normalizerMonoidHom ⟨t, htN⟩).toMonoidHom).map L.subtype := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
-private lemma map_normalizerMonoidHom_subgroupOf_inf (T L : Subgroup (MulAut W)) (t : MulAut W)
-    (ht : t ∈ T) (htN : t ∈ Subgroup.normalizer (L : Set (MulAut W))) :
-    ((T ⊓ L).subgroupOf L).map (L.normalizerMonoidHom ⟨t, htN⟩).toMonoidHom =
-      (T ⊓ L).subgroupOf L := by
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · rintro _ ⟨x, hx, rfl⟩
-    have hx' : (x : MulAut W) ∈ T ⊓ L := Subgroup.mem_subgroupOf.mp hx
-    have hval : ((L.normalizerMonoidHom ⟨t, htN⟩ x : ↥L) : MulAut W) =
-        t * (x : MulAut W) * t⁻¹ :=
-      Subgroup.normalizerMonoidHom_apply_apply_coe L ⟨t, htN⟩ x
-    show (L.normalizerMonoidHom ⟨t, htN⟩ x : ↥L) ∈ (T ⊓ L).subgroupOf L
-    rw [Subgroup.mem_subgroupOf, hval]
-    exact ⟨T.mul_mem (T.mul_mem ht hx'.1) (T.inv_mem ht),
-      (Subgroup.mem_normalizer_iff.mp htN (x : MulAut W)).mp x.2⟩
-  · exact (Subgroup.card_map_of_injective
-      (f := (L.normalizerMonoidHom ⟨t, htN⟩).toMonoidHom) (MulEquiv.injective _)).ge
-
-private lemma map_conj_eq_of_invariant (T L : Subgroup (MulAut W)) (S : Subgroup ↥L)
-    (hSdef : S = (T ⊓ L).subgroupOf L) (Z : Subgroup ↥L)
-    (hZ : ∀ α : MulAut ↥L, S.map α.toMonoidHom = S → Z.map α.toMonoidHom = Z)
-    (t : MulAut W) (ht : t ∈ T)
-    (htN : t ∈ Subgroup.normalizer (L : Set (MulAut W))) :
-    (Z.map L.subtype).map (MulAut.conj t).toMonoidHom = Z.map L.subtype := by
-  rw [conj_map_subtype_trialityD4 L t htN Z]
-  have h := hZ _ (by rw [hSdef]; exact map_normalizerMonoidHom_subgroupOf_inf T L t ht htN)
-  rw [h]
-
-omit [Finite W] in
-private lemma nonempty_bar2_map_subtype (L : Subgroup (MulAut W)) (Z : Subgroup ↥L) :
-    Nonempty (Bar2 Z ≃* Bar2 (Z.map L.subtype)) := by
-  let e : ↥Z ≃* ↥(Z.map L.subtype) := Z.equivMapOfInjective L.subtype L.subtype_injective
-  exact ⟨QuotientGroup.congr (CFSG.pCore 2 ↥Z) (CFSG.pCore 2 ↥(Z.map L.subtype)) e
-    (CFSG.pCore_map_iso 2 e)⟩
-
-omit [Finite W] in
-private lemma isSylowIn_sup_of_le_trialityD4 {T Y : Subgroup (MulAut W)} (hsyl : IsSylowIn 2 T Y)
-    {K : Subgroup (MulAut W)} (hKY : K ≤ Y) : IsSylowIn 2 T (K ⊔ T) := by
-  refine ⟨le_sup_right, hsyl.2.1, fun h => hsyl.2.2 ?_⟩
-  rw [← Subgroup.relIndex_mul_relIndex T (K ⊔ T) Y le_sup_right (sup_le hKY hsyl.1)]
-  exact Dvd.dvd.mul_right h _
 
 private lemma bParam_le_of_pair_inFSq (hW : ∀ w : W, w ^ 2 = 1)
     {Y L T : Subgroup (MulAut W)} (hLT : L ⊔ T = Y) (hcomp : IsComponentOf L Y)
@@ -120,7 +72,7 @@ theorem bParam_le_four_mul_of_is3D4_of_kFacts
     rw [h1]
     exact hTL.2.2
   have hsylH : ∀ K : Subgroup (MulAut W), K ≤ Y → IsSylowIn 2 T (K ⊔ T) :=
-    fun K hKY => isSylowIn_sup_of_le_trialityD4 hsyl hKY
+    fun K hKY => isSylowIn_sup_of_le_of_isSylowIn hsyl hKY
   rcases Nat.lt_or_ge n 2 with hlt | hge
   ·
     have hn1 : 1 ≤ n := (CFSG.Blueprint.LieModel.admissible hD).2.1

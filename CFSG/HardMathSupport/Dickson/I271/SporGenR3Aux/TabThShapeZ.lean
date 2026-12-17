@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabThCensus
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.ConstrainedGen
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.ShapeRk
+import Certificates.Kernel.ThLocal.Glue
 
 public section
 
@@ -18,7 +19,7 @@ section Z
 theorem card_centralizer_zJ_dvd :
     Nat.card (Subgroup.centralizer ({ThCent.zJ} : Set ↥CFSG.Sporadic.Th.J)) ∣ 2 ^ 3 * 3 ^ 10 := by
   have : Finite ↥CFSG.Sporadic.Th.J := finite_J
-  obtain ⟨Q, hQ, -, hz3, hQz, ⟨u, hu, huz⟩, -⟩ := Certificates.certificate13650
+  obtain ⟨Q, hQ, -, hz3, hQz, ⟨u, hu, huz⟩, -⟩ := CertificateChecks.KernelThLocal.th_local13650
   set C := Subgroup.centralizer ({ThCent.zJ} : Set ↥CFSG.Sporadic.Th.J) with hCdef
   have hle : Nat.card C ≤ 472392 := Certificates.certificate13651
   have hQC : Q ≤ C := fun x hx => Subgroup.mem_centralizer_singleton_iff.2 (hQz x hx)

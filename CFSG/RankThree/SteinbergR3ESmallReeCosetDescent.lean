@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Ree.SmallReeOuterThreeKernel
 public import CFSG.LieType.Ree.G2ExceptionalCosetInvolutions
 public import CFSG.LieType.Chevalley.EvenCartanRootDiagonals
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -116,7 +117,7 @@ theorem adjointBaseChangeHom_finiteFrobeniusAut (ι₀ : k →+* K)
     Units.map (entrywiseHom (frobenius K ReeTag.G2.prime)) (baseChangeGL ι₀ (u : ModGL _ k))
   have hc : (frobenius K ReeTag.G2.prime).comp ι₀ = ι₀.comp (frobenius k ReeTag.G2.prime) :=
     RingHom.ext fun c => by simp only [RingHom.comp_apply, frobenius_def, map_pow]
-  rw [units_map_entrywiseHom_eq_baseChangeGL, units_map_entrywiseHom_eq_baseChangeGL,
+  rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
     baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, hc]
 
 theorem adjointBaseChangeHom_finiteFrobeniusAut_pow (ι₀ : k →+* K) (n : ℕ)
@@ -206,7 +207,7 @@ theorem fixed_reeGamma_eq_map {K : Type} [Field K] [Finite K] [CharP K ReeTag.G2
     rw [ReeTag.coe_reeGammaFieldAut]
     change Units.map (entrywiseHom σ.toRingHom) (baseChangeGL k.subtype v) =
       baseChangeGL k.subtype v
-    rw [units_map_entrywiseHom_eq_baseChangeGL, baseChangeGL_baseChangeGL,
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_baseChangeGL,
       show σ.toRingHom.comp k.subtype = k.subtype from RingHom.ext fun c => c.2]
 
 theorem exists_conj_eq_section_of_ker_isPGroup {O A : Type*} [Group O] [Finite O] [Group A]
@@ -262,7 +263,7 @@ theorem exists_conj_eq_section_of_ker_isPGroup {O A : Type*} [Group O] [Finite O
   have hfact : (Nat.card H).factorization p = 1 := by
     have hq : q.Prime := Fact.out
     rw [hHcard, hm, Nat.factorization_mul (pow_ne_zero _ hq.ne_zero) hp.ne_zero,
-      Finsupp.add_apply, Nat.factorization_pow, Finsupp.smul_apply,
+      add_apply, Nat.factorization_pow, smul_apply,
       Nat.factorization_eq_zero_of_not_dvd (fun h => hpq ((Nat.prime_dvd_prime_iff_eq hp hq).1 h)),
       smul_zero, zero_add, hp.factorization_self]
   have hcard1 : Nat.card ((Subgroup.zpowers x).subgroupOf H) =
@@ -317,7 +318,7 @@ theorem exists_conj_eq_of_lang {Γ M : Type*} [Group Γ] [Group M] (hZ : Subgrou
     ∃ δ : MulAut Γ, δ * (MulAut.conj x * F₀) * δ⁻¹ = F₀ := by
   classical
   have hβ' := hβ
-  rw [conj_mul_pow, hF₀p, mul_one] at hβ'
+  rw [conj_mul_pow_aut, hF₀p, mul_one] at hβ'
   generalize hNdef : ((List.range p).map fun i => (F₀ ^ i) x).prod = N at hβ'
   have hN1 : N = 1 := by
     have hc : N ∈ Subgroup.center Γ := by
@@ -357,7 +358,7 @@ theorem exists_conj_eq_of_lang {Γ M : Type*} [Group Γ] [Group M] (hZ : Subgrou
     rw [← hS₀iterate]
     exact mem_iterateFixedSubgroup.1 hR
   have hmap : e.range.map (MulAut.conj h).toMonoidHom = e.range :=
-    map_conj_eq_of_mem_normalizer (hnorm h hhS)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hnorm h hhS)
   let eΓ : Γ ≃* e.range := MonoidHom.ofInjective he
   have heΓ : ∀ g, (eΓ g : M) = e g := fun _ => rfl
   let δ : MulAut Γ := eΓ.trans ((mulAutRestrict _ (MulAut.conj h) hmap).trans eΓ.symm)
@@ -649,7 +650,7 @@ private theorem small_Ree_coset_descent_data {a : ℕ}
   set τh := ReeTag.G2.reeGammaFieldAut K a τ₀ with hτh
   set x' := ((List.range r).map fun i => (σh ^ i) x).prod with hx'
   have hβ₂ : (MulAut.conj x * σh) ^ r = MulAut.conj x' * τh := by
-    rw [conj_mul_pow, hτh, ← hr]
+    rw [conj_mul_pow_aut, hτh, ← hr]
     congr 1
     exact (map_pow (ReeTag.G2.reeGammaFieldAutHom K a) σ r).symm
   have hβ₂p : (MulAut.conj x' * τh) ^ p = 1 := by

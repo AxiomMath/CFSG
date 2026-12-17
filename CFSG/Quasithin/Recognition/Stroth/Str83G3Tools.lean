@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.E2SevenKG6
 public import CFSG.Quasithin.EmptyFaithful.S1421QNSSurv
 public import CFSG.Quasithin.Background.AutOnFixV
 public import CFSG.Quasithin.Recognition.Stroth.Str86LinearVertexDisplacement
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -43,7 +44,7 @@ theorem thompsonReplacement {R S V A : Subgroup G} (hRS : R ≤ S) (hVR : V ≤ 
     refine inf_le_inf_left V fun x hx => ?_
     exact Subgroup.mem_centralizer_iff.mpr fun y hy => (CFSG.Open.IsElemAbelian.comm hAea hy hx)
   have h1 : (V ⊓ Subgroup.centralizer (A : Set G)).relIndex V ≤ (V ⊓ A).relIndex V :=
-    Subgroup.relIndex_le_of_le_left hVCA (CFSG.Quasithin.D15Proof.relIndex_ne_zero _ _)
+    Subgroup.relIndex_le_of_le_left hVCA (relIndex_ne_zero_of_finite' _ _)
   have hsupcard : Nat.card (V ⊔ (A ⊓ R) : Subgroup G) * Nat.card (V ⊓ (A ⊓ R) : Subgroup G) =
       Nat.card V * Nat.card (A ⊓ R : Subgroup G) :=
     (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute V (A ⊓ R) hcomm').1
@@ -224,7 +225,7 @@ theorem not_isFFInt_of_disp_sub {G₁ T V : Subgroup G}
     exact Subgroup.centralizer_le (by rintro x rfl; exact htA)
   have hle1 : (V ⊓ Subgroup.centralizer ({t} : Set G)).relIndex V ≤
       (V ⊓ Subgroup.centralizer (A : Set G)).relIndex V :=
-    Subgroup.relIndex_le_of_le_left hCV (CFSG.Quasithin.D15Proof.relIndex_ne_zero _ _)
+    Subgroup.relIndex_le_of_le_left hCV (relIndex_ne_zero_of_finite' _ _)
   have hcardA : Nat.card B = (A ⊓ Subgroup.centralizer (V : Set G)).relIndex A := by
     rw [← haut, AutOn.card_autOn_eq_relIndex hAN]
   have hcardFix : Nat.card (fixV B) =
@@ -390,7 +391,7 @@ theorem centralizerMod_eq_pCoreOf_of_isL2Quot {H U L N : Subgroup G} {m : ℕ}
     centralizerMod L H N = pCoreOf 2 H := by
   classical
   have hsim : IsSimpleGroup (oTwoQuot ↥H) :=
-    CFSG.Quasithin.S1421NS.isSimpleGroup_of_isL2Quot hm2 hL2
+    Rq.Track.isSimpleGroup_oTwoQuot_of_isL2Quot hm2 hL2
   have hE : IsElemAbelian 2 (Ch3z.chiefMod L N) :=
     CFSG.Quasithin.isElemAbelian_chiefMod hstep hUH hU
   have hHL : H ≤ Subgroup.normalizer (L : Set G) := D14.le_normalizer_of_isNormalIn hstep.2.1
@@ -432,7 +433,7 @@ theorem centralizerMod_eq_pCoreOf_of_isL2Quot {H U L N : Subgroup G} {m : ℕ}
             rw [map_mul, map_inv, hyx, inv_mul_cancel]
           exact (QuotientGroup.eq_one_iff (N := CFSG.Open.pCore 2 ↥H)
             (x := y⁻¹ * (⟨x, hx⟩ : ↥H))).mp hq
-        exact (CFSG.mem_openPCoreOf_iff (y⁻¹ * (⟨x, hx⟩ : ↥H))).mpr h1
+        exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (y⁻¹ * (⟨x, hx⟩ : ↥H))).mpr h1
       have hxeq : x = (y : G) * ((y : G)⁻¹ * x) := by group
       rw [hxeq]
       exact K.mul_mem hyK (hRleC hdiff)
@@ -451,7 +452,7 @@ theorem centralizerMod_eq_pCoreOf_of_isL2Quot {H U L N : Subgroup G} {m : ℕ}
     have hkR : (⟨k, hkH⟩ : ↥H) ∈ CFSG.Open.pCore 2 ↥H :=
       (QuotientGroup.eq_one_iff (N := CFSG.Open.pCore 2 ↥H)
         (x := (⟨k, hkH⟩ : ↥H))).mp hz1
-    exact (CFSG.mem_openPCoreOf_iff (⟨k, hkH⟩ : ↥H)).mpr hkR
+    exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨k, hkH⟩ : ↥H)).mpr hkR
 
 omit [Finite G] in
 theorem relIndex_inf_pCoreOf_le_two_pow {H A : Subgroup G} {m : ℕ}
@@ -486,11 +487,11 @@ theorem relIndex_inf_pCoreOf_le_two_pow {H A : Subgroup G} {m : ℕ}
       (A ⊓ pCoreOf 2 H).relIndex A := by
     rw [← hsub, Subgroup.relIndex_subgroupOf hAH,
       ← Subgroup.inf_relIndex_right (pCoreOf 2 H) A, inf_comm]
-  have hcard := CFSG.Quasithin.Ch3E215M.card_map_eq_relIndex_ker φ (A.subgroupOf H)
+  have hcard := relIndex_ker_eq φ (A.subgroupOf H)
   rw [hker, hrel] at hcard
   set B : Subgroup SL(2, F) := (A.subgroupOf H).map φ with hBdef
   have hBe : IsElemAbelian 2 B :=
-    CFSG.Quasithin.Ch3E215M.isElemAbelian_map φ
+    HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map φ
       (CFSG.Open.IsElemAbelian.subgroupOf hAe H)
   have hBpg : IsPGroup 2 ↥B := hBe.isPGroup
   have hF : Nat.card F = 2 ^ m := GaloisField.card 2 m (by omega)
@@ -534,7 +535,7 @@ theorem l2_chiefStep_relIndex_ge {H V L N A : Subgroup G} {m : ℕ} (hm2 : 2 ≤
       (U := Subgroup.zpowers t) (U' := A) (Subgroup.zpowers_le.mpr htA)
   have hrel : (centralizerMod L N (Subgroup.zpowers t)).relIndex N ≤
       (centralizerMod L N A).relIndex N :=
-    Subgroup.relIndex_le_of_le_left hmono (CFSG.Quasithin.D15Proof.relIndex_ne_zero _ _)
+    Subgroup.relIndex_le_of_le_left hmono (relIndex_ne_zero_of_finite' _ _)
   have himg : (A ⊓ pCoreOf 2 H).relIndex A ≤ 2 ^ m :=
     relIndex_inf_pCoreOf_le_two_pow hm2 hL2 hAH hA
   exact himg.trans (hq.trans hrel)
@@ -561,7 +562,7 @@ theorem lemmaFF2_c_le_one {H V A : Subgroup G} {m c : ℕ} (hm2 : 2 ≤ m)
   classical
   have hVp : IsPGroup 2 ↥V := hV.isPGroup
   set k := (A ⊓ pCoreOf 2 H).relIndex A with hkdef
-  have hkpos : k ≠ 0 := CFSG.Quasithin.D15Proof.relIndex_ne_zero _ _
+  have hkpos : k ≠ 0 := relIndex_ne_zero_of_finite' _ _
   have hkne : k ≠ 1 := by
     intro hk1
     apply hAnR
@@ -622,7 +623,7 @@ theorem lemmaFF2_one_numeric {H V A : Subgroup G} {m : ℕ} (hm2 : 2 ≤ m)
   have hVp : IsPGroup 2 ↥V := hV.isPGroup
   obtain ⟨L, N, hstep, hnc⟩ := exists_noncentral_chiefStep_of_one hser rfl
   set k := (A ⊓ pCoreOf 2 H).relIndex A with hkdef
-  have hkpos : k ≠ 0 := CFSG.Quasithin.D15Proof.relIndex_ne_zero _ _
+  have hkpos : k ≠ 0 := relIndex_ne_zero_of_finite' _ _
   have hkne : k ≠ 1 := by
     intro hk1
     apply hAnR
@@ -678,7 +679,7 @@ theorem lemmaFF2_one_numeric {H V A : Subgroup G} {m : ℕ} (hm2 : 2 ≤ m)
       (U := Subgroup.zpowers t) (U' := A) (Subgroup.zpowers_le.mpr htA)
   have hrel : (centralizerMod L N (Subgroup.zpowers t)).relIndex N ≤
       (centralizerMod L N A).relIndex N :=
-    Subgroup.relIndex_le_of_le_left hmono (CFSG.Quasithin.D15Proof.relIndex_ne_zero _ _)
+    Subgroup.relIndex_le_of_le_left hmono (relIndex_ne_zero_of_finite' _ _)
   have hqk : 2 ^ m ≤ k := by
     rw [← hstep_eq_k]
     exact hq.trans hrel

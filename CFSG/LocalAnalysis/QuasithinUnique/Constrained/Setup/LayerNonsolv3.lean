@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerNonsolv2
 public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerParab3
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -210,7 +211,7 @@ theorem nonsolvable_layer (hQ : QuadBestOffendersNormalize k V) {H T M E : Subgr
         Subgroup.normalizer_eq_top_iff.2 hKn
       rw [this]
       exact le_top
-    obtain ⟨k, hk, t, ht, rfl⟩ := mem_sup_mul hTnorm hKT'
+    obtain ⟨k, hk, t, ht, rfl⟩ := exists_mul_of_sup hTnorm hKT'
     refine ⟨t, ht, ?_⟩
     have hX : CFSG.IsComponent (conjSub t L) := isComponent_map_mulEquiv (MulAut.conj t) hL
     have hkn : k ∈ Subgroup.normalizer (conjSub t L : Set ↥H) := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.U4ParModule
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -8,22 +9,6 @@ namespace CFSG.Quasithin.H13.U4Par
 
 open Matrix CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial
-
-theorem conj_mem_centerOf {Y : Type} [Group Y] {X : Subgroup Y} {x z : Y}
-    (hx : x ∈ Subgroup.normalizer (X : Set Y)) (hz : z ∈ centerOf X) :
-    x * z * x⁻¹ ∈ centerOf X := by
-  rw [centerOf, Subgroup.mem_inf] at hz ⊢
-  obtain ⟨hzX, hzC⟩ := hz
-  refine ⟨(Subgroup.mem_normalizer_iff.mp hx z).mp hzX, ?_⟩
-  rw [Subgroup.mem_centralizer_iff]
-  intro w hw
-  have hw' : x⁻¹ * w * x ∈ X := by
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hx) w).mp hw
-    simpa using this
-  have hc := Subgroup.mem_centralizer_iff.mp hzC _ hw'
-  calc w * (x * z * x⁻¹) = x * ((x⁻¹ * w * x) * z) * x⁻¹ := by group
-    _ = x * (z * (x⁻¹ * w * x)) * x⁻¹ := by rw [hc]
-    _ = x * z * x⁻¹ * w := by group
 
 variable {m : ℕ} {K : Type} [Field K] {h : UnitaryFieldData 2 m K}
 
@@ -307,7 +292,7 @@ theorem factU4ExtCenter_holds : FactU4ExtCenter := by
   obtain ⟨hfin, K, _, h, ψ, hψ, hidx, -, -, hcore, hO⟩ := recog_of hm (Or.inr hY) hpair hsp
   have hnorm : ψ.range.Normal := normal_of_index_le_two hidx
   have hZQ : centerOf (pCoreOf 2 (perfectCore M)) = (zRad h).map ψ := by
-    rw [hO, centerOf_map_of_inj hψ, centerOf_radQ]
+    rw [hO, ASVolI.burnsideC56_tr_centerOf hψ, centerOf_radQ]
   have htM : t ∈ Subgroup.normalizer (perfectCore M : Set Y) :=
     normalizer_le_normalizer_perfectCore M (Subgroup.le_normalizer ht)
   have htQ : t ∈ Subgroup.normalizer (pCoreOf 2 (perfectCore M) : Set Y) :=
@@ -329,7 +314,7 @@ theorem factU4ExtCenter_holds : FactU4ExtCenter := by
   have hZ : ∀ z ∈ zRad h, α z ∈ zRad h := by
     intro z hz
     rw [← Subgroup.mem_map_iff_mem hψ, hα, ← hZQ]
-    refine conj_mem_centerOf htQ ?_
+    refine F112R.St84.u4q_conj_mem_centerOf htQ ?_
     rw [hZQ]
     exact Subgroup.mem_map_of_mem ψ hz
   have hL : ∀ A, α (levHom h A) * (levHom h A)⁻¹ ∈ radQ h := by

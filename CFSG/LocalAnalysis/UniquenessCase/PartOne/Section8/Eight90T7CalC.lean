@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight90Defs
 import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 import CFSG.Assembly.ComponentFreeOddCores
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.FourteenEight.Shape
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -19,7 +20,7 @@ private theorem r890t7c_isQuasisimple_of_isSz {X : Type} [Group X] {n : ℕ} (h 
   have hc : Subgroup.center X = ⊥ :=
     CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.FourteenEight.center_eq_bot_of_isSz h
   refine ⟨?_, ?_⟩
-  · exact CFSG.Assembly.Dichotomy.commutator_eq_top_of_isSimpleGroup hnab
+  · exact commutator_eq_top_of_nonabelian hnab
   · exact MulEquiv.isSimpleGroup
       ((QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot)
 
@@ -29,7 +30,7 @@ theorem r890_perfInter_mem_calC {G : Type} [Group G] [Finite G] {J M N : Subgrou
   have hle : perfInter890 J N ≤ N ⊓ M :=
     le_inf (r890_perfInter_le_right J N) ((r890_perfInter_le_left J N).trans hJM)
   refine ⟨?_, ?_, ?_⟩
-  · exact CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf hle hnorm
+  · exact Quasithin.A3.subnormal_of_normal hle hnorm
   · exact r890_perfInter_perfect J N
   · exact r890t7c_isQuasisimple_of_isSz hSz
 

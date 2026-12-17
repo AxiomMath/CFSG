@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153PBa
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -118,7 +119,7 @@ theorem act_eq_one_iff (hP : Pts z zp u₀ u₀') (g : ↥(NV z zp)) :
       · exact h1
       · exact h2
       · show (g : G) * (z * zp) * (g : G)⁻¹ = z * zp
-        rw [conj_mul, h1, h2]
+        rw [conj_mul_eq_mul_conj, h1, h2]
     refine Equiv.ext fun i => ?_
     show fwd z zp (g : G) i = i
     unfold fwd
@@ -140,7 +141,7 @@ theorem fwd_u₀_one (hP : Pts z zp u₀ u₀') : fwd z zp u₀ 1 = 2 := by
 
 theorem fwd_u₀_two (hP : Pts z zp u₀ u₀') : fwd z zp u₀ 2 = 1 := by
   unfold fwd
-  rw [pt_two, conj_mul, hP.u₀_z, hP.u₀_zp, z_mul_zzp hP, lab_zp hP]
+  rw [pt_two, conj_mul_eq_mul_conj, hP.u₀_z, hP.u₀_zp, z_mul_zzp hP, lab_zp hP]
 
 theorem fwd_u₀'_zero (hP : Pts z zp u₀ u₀') : fwd z zp u₀' 0 = 2 := by
   unfold fwd
@@ -152,7 +153,7 @@ theorem fwd_u₀'_one (hP : Pts z zp u₀ u₀') : fwd z zp u₀' 1 = 1 := by
 
 theorem fwd_u₀'_two (hP : Pts z zp u₀ u₀') : fwd z zp u₀' 2 = 0 := by
   unfold fwd
-  rw [pt_two, conj_mul, hP.u₀'_z, hP.u₀'_zp, zzp_mul_zp hP, lab_z]
+  rw [pt_two, conj_mul_eq_mul_conj, hP.u₀'_z, hP.u₀'_zp, zzp_mul_zp hP, lab_z]
 
 theorem act_u₀ (hP : Pts z zp u₀ u₀') : act hP ⟨u₀, u₀_mem hP⟩ = Equiv.swap 1 2 := by
   have h0 : (Equiv.swap (1 : Fin 3) 2) 0 = 0 := by decide

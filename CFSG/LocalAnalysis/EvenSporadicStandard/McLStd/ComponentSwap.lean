@@ -235,9 +235,9 @@ theorem exists_hom_of_swapped_component {s : Y} (hs : s * s = 1) {K B : Subgroup
   have hKc : IsComponent (conjSub s K) := LocalCores.isComponent_map_mulEquiv (MulAut.conj s) hK
   have hne : (⟨K, hK⟩ : {N : Subgroup Y // IsComponent N}) ≠ ⟨conjSub s K, hKc⟩ :=
     fun h => hKs (congrArg Subtype.val h).symm
-  have hsupp : (compAct s).support = {⟨K, hK⟩, ⟨conjSub s K, hKc⟩} := by
+  have hsupp : (compAct s).supportFinset = {⟨K, hK⟩, ⟨conjSub s K, hKc⟩} := by
     ext N
-    rw [Equiv.Perm.mem_support, Finset.mem_insert, Finset.mem_singleton]
+    rw [Equiv.Perm.mem_supportFinset_iff, Finset.mem_insert, Finset.mem_singleton]
     constructor
     · intro hmoved
       have hmoved' : conjSub s N.1 ≠ N.1 := fun h => hmoved (Subtype.ext h)

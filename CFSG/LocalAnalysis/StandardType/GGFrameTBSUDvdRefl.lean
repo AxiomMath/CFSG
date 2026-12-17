@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyUCoord
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySpCoord
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
 public import CFSG.LocalAnalysis.StandardType.GGFrameModelNumSumZero
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
 
 public section
 
@@ -11,10 +13,6 @@ namespace CFSG.StandardType.FrameRoute
 
 open CFSG UCoord SpCoord
 open Multiplicative
-
-private lemma frameQP_pow_three (c : Multiplicative (ZMod 3)) : c ^ 3 = 1 := by
-  refine Multiplicative.toAdd.injective ?_
-  rw [toAdd_pow, toAdd_one, nsmul_eq_mul, ZMod.natCast_self, zero_mul]
 
 private lemma frameQP_involution_iff {d : ℕ} {M : Type*} [Group M]
     {Φ : Equiv.Perm (Fin d) →* MulAut M} (hinj : Function.Injective Φ)
@@ -58,7 +56,7 @@ private lemma frameQP_const_eq_one {d : ℕ} {σ : Equiv.Perm (Fin d)} (hσ2 : �
       rw [one_mul]
       exact h3.symm
     exact mul_right_cancel h3'
-  have hc3 : c ^ 3 = 1 := frameQP_pow_three c
+  have hc3 : c ^ 3 = 1 := pow_three_eq_one_of_multiplicative_zmod c
   have h : c ^ 3 = c := by
     calc c ^ 3 = c ^ 2 * c := by rw [pow_succ]
       _ = 1 * c := by rw [pow_two, hcc]
@@ -254,7 +252,7 @@ private theorem frameQP_card_range_coordDiffHom {d : ℕ} {i j : Fin d} (hij : i
     rw [h2]
     show Multiplicative.ofAdd (2 : ZMod 3) ≠ Multiplicative.ofAdd 0
     rw [Ne, Multiplicative.ofAdd.injective.eq_iff]
-    exact SpCoord.coord_two_ne_zero Nat.prime_three (by decide)
+    exact two_ne_zero_zmod Nat.prime_three (by decide)
   have hmem : δ w ∈ δ.range := ⟨w, rfl⟩
   have hcard_target : Nat.card (Multiplicative (ZMod 3)) = 3 := by
     rw [Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]

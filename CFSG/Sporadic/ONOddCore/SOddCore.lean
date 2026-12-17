@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSLSemilinearInvolution
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityPureGraph
 public import CFSG.Sporadic.ONOddCore.LocalAutOrders
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -13,10 +16,6 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 
 abbrev S3 : Type := LinearFlag.projectiveSL 3 PSL3Four.F4
-
-theorem card_F4 : Nat.card PSL3Four.F4 = 2 ^ 2 := by
-  rw [Nat.card_congr PSL3Four.F4.codeEquiv, Nat.card_fin]
-  norm_num
 
 theorem card_S3 :
     Nat.card S3 = 20160 := by
@@ -53,12 +52,6 @@ theorem conj_injective_S3 :
     Function.Injective (MulAut.conj : S3 →* MulAut S3) := by
   rw [← MonoidHom.ker_eq_bot_iff, conj_ker_eq_center, center_S3]
 
-theorem conj_apply_aut {G : Type*} [Group G] (γ : MulAut G) (s : G) :
-    MulAut.conj (γ s) = γ * MulAut.conj s * γ⁻¹ := by
-  ext y
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, MulAut.inv_apply,
-    MulEquiv.apply_symm_apply]
-
 theorem conj_mem_centralizer_iff
     (γ : MulAut S3) (s : S3) :
     MulAut.conj s ∈ Subgroup.centralizer {γ} ↔ γ s = s := by
@@ -66,10 +59,10 @@ theorem conj_mem_centralizer_iff
   constructor
   · intro h
     apply conj_injective_S3
-    rw [conj_apply_aut, ← h]
+    rw [conj_apply_eq, ← h]
     group
   · intro h
-    have h1 := conj_apply_aut γ s
+    have h1 := conj_apply_eq γ s
     rw [h] at h1
     calc MulAut.conj s * γ = γ * MulAut.conj s * γ⁻¹ * γ := by rw [← h1]
       _ = γ * MulAut.conj s := by group
@@ -97,10 +90,6 @@ theorem fixInnerHom_bijective
     fixedSubgroup γ ≃* (inner S3 ⊓ Subgroup.centralizer {γ} : Subgroup (MulAut S3)) :=
   MulEquiv.ofBijective _ (fixInnerHom_bijective γ)
 
-theorem fixedSubgroup_one {G : Type*} [Group G] : fixedSubgroup (1 : MulAut G) = ⊤ := by
-  ext x
-  exact ⟨fun _ => trivial, fun _ => rfl⟩
-
 open UnbalancedCatalog.EvenCatalog in
 theorem oddCore_fixed_S
     {γ : MulAut S3} (hγ : γ * γ = 1)
@@ -119,13 +108,13 @@ theorem oddCore_fixed_S
   ·
     obtain ⟨-, ⟨H, C, -, hHC, hC⟩, -⟩ :=
       UnitaryHigher.even_linear_pure_graph_involution_normal_forms (K := PSL3Four.F4) (by norm_num)
-        card_F4 (le_refl 3) A hγ2
+        CFSG.ComponentClassification.PSL3Four.natCard_F4' (le_refl 3) A hγ2
     have hC1 : (C : Matrix (Fin 3) (Fin 3) PSL3Four.F4) = 1 := by
       rcases hC with ⟨h, -⟩ | ⟨r, hr, -⟩
       · exact h
       · omega
     have hcan := (UnbalancedCatalog.even_linear_canonical_graph_symplectic_centralizers
-      (K := PSL3Four.F4) (by norm_num) card_F4 (le_refl 3) C (Or.inl hC1)).2.2.2.2.2.2
+      (K := PSL3Four.F4) (by norm_num) CFSG.ComponentClassification.PSL3Four.natCard_F4' (le_refl 3) C (Or.inl hC1)).2.2.2.2.2.2
       (Or.inr ⟨hC1, by decide⟩)
     rw [hHC]
     refine oddCore_eq_bot_of_mulEquiv (centralizerConjEquivMap (inner S3)
@@ -133,7 +122,7 @@ theorem oddCore_fixed_S
       (LinearFlag.conjAut 3 PSL3Four.F4 C * LinearFlag.dualAut 3 PSL3Four.F4)).symm ?_
     refine hcan.2 _ (inner_le_map_conj (le_refl _) _) ?_
     rintro ⟨-, hK2, -⟩
-    rw [card_F4] at hK2
+    rw [CFSG.ComponentClassification.PSL3Four.natCard_F4'] at hK2
     norm_num at hK2
   ·
     have hE : LinearFlag.conjAut 3 PSL3Four.F4 A *
@@ -142,6 +131,6 @@ theorem oddCore_fixed_S
       mul_mem (LinearFlag.linearAutGroup_le_semilinearAutGroup
         (LinearFlag.conjAut_mem_linearAutGroup A)) (LinearFlag.fieldAut_mem_semilinearAutGroup _)
     exact UnbalancedCatalog.even_linear_semilinear_involution_full_centralizer_odd_core
-      (le_refl 3) (by norm_num) card_F4 (le_refl _) hE hord
+      (le_refl 3) (by norm_num) CFSG.ComponentClassification.PSL3Four.natCard_F4' (le_refl _) hE hord
 
 end CFSG.Sporadic.ONOddCore

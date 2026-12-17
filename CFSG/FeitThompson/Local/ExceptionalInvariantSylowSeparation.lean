@@ -24,6 +24,9 @@ public import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
 public import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
 public import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 public import Mathlib
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -163,7 +166,7 @@ theorem FTS_exceptional_invariant_sylow_separation
     refine hQ₂notM ?_
     rw [← heq, conj_smul_eq_map_conj]
     have hkM : k ∈ M := hCAM (constrainedCentralizerCore_le_centralizer A hk)
-    exact le_trans (Subgroup.map_mono hQ₁M) (map_conj_eq_self (M.inv_mem hkM)).le
+    exact le_trans (Subgroup.map_mono hQ₁M) (map_conj_eq_self_of_mem_k (M.inv_mem hkM)).le
   refine ⟨?_, ?_⟩
   ·
     by_contra hne

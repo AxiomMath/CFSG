@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4CaseAA2
 public import CFSG.GH74.Uniqueness.Bender.FrameTorus
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4CaseABall
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -69,8 +70,8 @@ theorem caseA_even_Z_sup_Qy
     caseA_relIndex_Qy_caseAS_type2 hfr hx.type_two h01
   have hdiamond : (A ⊓ B).relIndex A = B.relIndex (A ⊔ B) := by
     rw [Subgroup.inf_relIndex_left]
-    exact (CFSG.ABGTheoremB.relIndex_sup_right_of_le_normalizer (hA_S.trans hN)).symm
-  obtain ⟨y, hyA0, hynotQ⟩ := IsConcreteLE.not_le_iff_exists.mp hx.not_le
+    exact (QuasithinUnique.C5.relIndex_sup_eq_of_le_normalizer (hA_S.trans hN)).symm
+  obtain ⟨y, hyA0, hynotQ⟩ := not_le_iff_exists_mem_notMem.mp hx.not_le
   have hyS : y ∈ caseAS (x b) (x (b - 1)) := by
     have hyQbm1 : y ∈ CosetGeom.Qy (x (b - 1)) :=
       hx.ball (x 0) (x (b - 1)) hx.type_two (le_of_eq hdist_0_bm1) hyA0
@@ -362,7 +363,7 @@ private theorem evenab_bad_contra
     rw [hZw]
     exact (caseA_Z_le_Z_of_adj hfr hc1v hc1adj).trans (hx.ball (x c) (x (c + 2)) hcv hcd2)
   obtain ⟨t, htZ, htQ⟩ :=
-    IsConcreteLE.not_le_iff_exists.mp (caseA_not_Z_le_Qy_start hfr hx hbe hb)
+    not_le_iff_exists_mem_notMem.mp (caseA_not_Z_le_Qy_start hfr hx hbe hb)
   have hE1 := caseA_even_Z_sup_Qy hfr hx hbe hb
   have htS : t ∈ caseAS (x 0) (x 1) := by
     rw [← hE1]

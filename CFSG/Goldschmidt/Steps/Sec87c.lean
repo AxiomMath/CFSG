@@ -6,6 +6,7 @@ import CFSG.Walter.Bender1970.S38.NotCyclic
 import CFSG.Quasithin.Background.A1cTransfer
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Goldschmidt.BasicG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -19,7 +20,7 @@ theorem three_le_pRank (hset : GoldSetting G S A) : 3 ≤ CFSG.Open.pRank 2 (S :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨B, -, hBel, hB8⟩ := hset.rank
   have hBp : IsPGroup 2 B := fun x => ⟨1, Subtype.ext (by simpa using hBel.2 _ x.2)⟩
-  obtain ⟨h, -, hh⟩ := Walter.exists_conj_le_sylow_of_isPGroup S le_top le_top hBp
+  obtain ⟨h, -, hh⟩ := ComponentClassification.GrSLit.GrS4.exists_conj_le_sylow S le_top le_top hBp
   have hle : conjSub h B ≤ S := fun z hz => by
     have := hh _ (mem_conjSub.mp hz)
     simpa [mul_assoc] using this
@@ -107,10 +108,10 @@ theorem exists_mem_normalizer_sylow (hset : GoldSetting G S A) (h4 : Nat.card A 
   obtain ⟨n, hn, hnc⟩ := exists_not_mem_centralizer hset h4
   obtain ⟨hca, -⟩ := conj_conj_eq_mul hset h4 hn hnc ha ha1
   obtain ⟨x, -, hxS, hxa⟩ := exists_conj_normalizer hset h4 (N := ⊤) le_top ha
-    (Subgroup.mem_top n⁻¹) (by simpa using conj_mem hn ha)
+    (Subgroup.mem_top n⁻¹) (by simpa using conj_mem_of_norm hn ha)
   refine ⟨x, hxS, ?_, ?_⟩
   · rw [hxa]
-    simpa using conj_mem hn ha
+    simpa using conj_mem_of_norm hn ha
   · rw [hxa]
     simpa using hca
 

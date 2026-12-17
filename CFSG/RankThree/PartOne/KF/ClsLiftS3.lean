@@ -3,6 +3,7 @@ module
 public import Mathlib.Tactic.Group
 public import Mathlib.Algebra.Group.Conj
 public import Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -19,10 +20,6 @@ theorem comm_mem_ker {π : G →* H} {x y : G} (hxy : π x * π y = π y * π x)
   simp only [map_mul, map_inv]
   rw [hxy]
   group
-
-theorem eq_one_of_pow_two_three {c : G} (h2 : c ^ 2 = 1) (h3 : c ^ 3 = 1) : c = 1 := by
-  have h : c * c ^ 2 = c ^ 3 := (pow_succ' c 2).symm
-  rwa [h2, h3, mul_one] at h
 
 theorem sq_eq_one_of_eq_inv {c : G} (h : c = c⁻¹) : c ^ 2 = 1 := by
   rw [pow_two]
@@ -61,7 +58,7 @@ theorem CentralThree.commute_of_sq (h : CentralThree π) {x y : G}
       _ = c⁻¹ * x * (y * y) := by simp only [mul_assoc]
       _ = c⁻¹ * x := by rw [← pow_two, hy, mul_one]
   have e4 : c = c⁻¹ := mul_right_cancel (e2.symm.trans e3)
-  have hc1 : c = 1 := eq_one_of_pow_two_three (sq_eq_one_of_eq_inv e4) hc3
+  have hc1 : c = 1 := eq_one_of_sq_of_cube (sq_eq_one_of_eq_inv e4) hc3
   rw [hxy', hc1, one_mul]
 
 theorem CentralThree.pow_three_eq_one (h : CentralThree π) {x s : G} (hx : π x ^ 3 = 1)
@@ -84,7 +81,7 @@ theorem CentralThree.pow_three_eq_one (h : CentralThree π) {x s : G} (hx : π x
   have e3 : (s * x * s⁻¹) ^ 3 = c⁻¹ := by
     have hcomm : Commute z x⁻¹ := (hzc x⁻¹).symm
     rw [e1, hcomm.mul_pow, hz3, one_mul, inv_pow, ← hc]
-  have hc1 : c = 1 := eq_one_of_pow_two_three (sq_eq_one_of_eq_inv (e2.symm.trans e3)) hc3
+  have hc1 : c = 1 := eq_one_of_sq_of_cube (sq_eq_one_of_eq_inv (e2.symm.trans e3)) hc3
   rw [← hc]
   exact hc1
 
@@ -130,7 +127,7 @@ theorem CentralThree.commute_of_inv (h : CentralThree π) {x y s : G}
         _ = z * (c * (y * x⁻¹)) := by rw [mul_assoc]
     exact mul_left_cancel e7
   have e8 : c = c⁻¹ := (mul_right_cancel (e3.symm.trans e6)).symm
-  have hc1 : c = 1 := eq_one_of_pow_two_three (sq_eq_one_of_eq_inv e8) hc3
+  have hc1 : c = 1 := eq_one_of_sq_of_cube (sq_eq_one_of_eq_inv e8) hc3
   rw [hxy', hc1, one_mul]
 
 end CFSG.RankThree.PartOne.KFU

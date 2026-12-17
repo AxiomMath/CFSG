@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.MaxD2.Sound
 public import Std.Tactic.BVDecide.Normalize.Bool
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -43,7 +45,7 @@ theorem rep_get (H : HypsM D K) {i : Nat} (hi : i < K.nr) : (repT D)[i]! = unpac
     simp [repT]
   rw [e, getElem!_pos _ i (by rw [← e, hs]; exact hi)]
   rcases i with _ | j
-  · simp [H.hR0, H.hDn, id_u H.hn]
+  · simp [H.hR0, H.hDn, PEnum.idTab_unpack H.hn]
   · have hj : j < D.repW.length := by rw [H.hRn] at hi; omega
     simp only [List.getElem_toArray, List.getElem_cons_succ, List.getElem_map]
     rw [← getElem!_pos D.repW j hj]
@@ -60,10 +62,10 @@ theorem repi_size (H : HypsM D K) : (repI D).size = K.nr := by simp [repI, rep_s
 
 theorem nT_get (H : HypsM D K) {i : Nat} (hi : i < K.cnt) :
     (nEnum D).tabs[i]! = unpack K.n K.w (K.NT i) := by
-  rw [(nEnum_eq H).1, rec_get hi]
+  rw [(nEnum_eq H).1, KD.LQT.TL.penumRec_get hi]
 
 theorem nT_size (H : HypsM D K) : (nEnum D).tabs.size = K.cnt := by
-  rw [(nEnum_eq H).1, rec_size]
+  rw [(nEnum_eq H).1, KD.LQT.TL.penumRec_size]
 
 theorem fp_inj (H : HypsM D K) :
     ∀ a < (nEnum D).tabs.size, ∀ b < (nEnum D).tabs.size,
@@ -108,8 +110,8 @@ theorem conjCount_eq (H : HypsM D K) {i : Nat} (hi : i < K.nr) :
         (unpack K.n K.w (K.REP 0)) = unpack K.n K.w (K.NT k) := by
       rw [nT_get H hk]
       refine tab_ext (comp_size _ _) (size_u _) fun x hx => ?_
-      rw [comp_get hx, H.hR0, get_u hx, pidn_get hn hx, comp_get hx, get_u hx,
-        get_u (canon_lt (nt_canon H hk) hx), hqid _ (canon_lt (nt_canon H hk) hx)]
+      rw [KC.SuzI301Lin.comp_get hx, H.hR0, SporSch.unpack_getT hx, pidn_get hn hx, KC.SuzI301Lin.comp_get hx, SporSch.unpack_getT hx,
+        SporSch.unpack_getT (canon_lt (nt_canon H hk) hx), hqid _ (canon_lt (nt_canon H hk) hx)]
     rw [e, memN_iff H (nt_canon H hk)]
     exact ⟨k, hk, rfl⟩
   · rw [ite_eq_right h0, ← H.hCnt i (Nat.pos_of_ne_zero h0) hi]
@@ -127,10 +129,6 @@ theorem conjCount_eq (H : HypsM D K) {i : Nat} (hi : i < K.nr) :
     rw [nT_get H hk, comp_u hr.2 ha, comp_u (cc hr.2 ha) hr.1, Bool.eq_iff_iff,
       memN_iff H (cc (cc hr.2 ha) hr.1), hspec, beq_iff_eq]
 
-theorem foldl_congr_range {f g : Nat → Nat → Nat} {m : Nat} (h : ∀ s, ∀ i < m, f s i = g s i)
-    (s : Nat) : (List.range m).foldl f s = (List.range m).foldl g s :=
-  List.foldl_ext f g s fun a b hb => h a b (List.mem_range.1 hb)
-
 theorem dcSum_of (H : HypsM D K) :
     dcSum D.n D.nOrder D.fpPts (indexOf ((nEnum D).tabs.map (fpTab D.fpPts)))
       ((nEnum D).tabs.map (fpTab D.fpPts)) (nEnum D).tabs (repT D) (repI D) = D.gOrder := by
@@ -145,15 +143,15 @@ theorem dcDisjoint_of (H : HypsM D K) :
   have hn := H.hn
   have hLP := enum_facts hn H.hNh H.hNp H.hNI H.hL
   unfold dcDisjoint
-  rw [allBelow_iff']
+  rw [BfsReplay.allBelow_iff]
   intro i hi
-  rw [allBelow_iff']
+  rw [BfsReplay.allBelow_iff]
   intro j hj
   rw [rep_size H] at hi hj
   rw [Bool.or_eq_true]
   by_cases hij : i < j
   · right
-    rw [allBelow_iff']
+    rw [BfsReplay.allBelow_iff]
     intro k hk
     rw [nT_size H] at hk
     have hri := rep_perm H hi
@@ -195,11 +193,11 @@ theorem dcGenerate_of (H : HypsM D K) : dcGenerate D (repT D) (repI D) = true :=
   have hs : (nGens D).size = K.kN := (ngens H).1
   unfold dcGenerate
   simp only [Bool.and_eq_true, beq_iff_eq]
-  refine ⟨H.hGl, allBelow_iff'.2 fun i hi => ?_⟩
+  refine ⟨H.hGl, BfsReplay.allBelow_iff.2 fun i hi => ?_⟩
   have hi1 : i + 1 < K.nr := by rw [H.hRn]; omega
   obtain ⟨hl, hw⟩ := H.hGen i hi
   simp only [Bool.and_eq_true, beq_iff_eq]
-  refine ⟨by rw [hl, H.hGs], allBelow_iff'.2 fun j hj => ?_⟩
+  refine ⟨by rw [hl, H.hGs], BfsReplay.allBelow_iff.2 fun j hj => ?_⟩
   rw [H.hGs] at hj
   have hgi : nGensI D ++ #[(repI D)[i + 1]!] =
       (nGens D ++ #[(repT D)[i + 1]!]).map (invTab D.n) := by
@@ -227,7 +225,7 @@ theorem checkMax_of (H : HypsM D K) : checkMax D = true := by
   refine ⟨⟨⟨⟨fpOK_of (fp_inj H), ?_⟩, dcSum_of H⟩, dcDisjoint_of H⟩, dcGenerate_of H⟩
   unfold invsOK
   simp only [Bool.and_eq_true, beq_iff_eq]
-  refine ⟨by rw [repi_size H, rep_size H], allBelow_iff'.2 fun k hk => ?_⟩
+  refine ⟨by rw [repi_size H, rep_size H], BfsReplay.allBelow_iff.2 fun k hk => ?_⟩
   rw [rep_size H] at hk
   rw [repi_get H hk, rep_get H hk, H.hDn, inv_comp (H.hRi k hk)]
   simp [size_u]

@@ -8,20 +8,20 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.Module
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.ComplementTransfer
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section1.proposition_4_c
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82
 public import Certificates.Certificate43
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -31,18 +31,6 @@ open CFSG.Open Matrix
 
 variable {K : Type} [Field K]
 
-private theorem exists_pow_two_eq [Finite K] [CharP K 2] {q : ℕ} (hK : Nat.card K = q ^ 2) :
-    ∃ a : ℕ, q = 2 ^ a := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨p, hpchar, n, hprime, hcard⟩ := FiniteField.card' K
-  have hp2 : p = 2 := CharP.eq K hpchar ‹CharP K 2›
-  subst hp2
-  have hdvd : q ∣ 2 ^ (n : ℕ) := by
-    rw [← hcard, ← Nat.card_eq_fintype_card, hK]
-    exact ⟨q, by ring⟩
-  obtain ⟨a, -, hq⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
-  exact ⟨a, hq⟩
-
 private theorem exists_add_pow_eq_one [Finite K] [CharP K 2] {q a : ℕ} (hq : q = 2 ^ a)
     (hK : Nat.card K = q ^ 2) : ∃ s : K, s ^ q + s = 1 := by
   classical
@@ -51,7 +39,7 @@ private theorem exists_add_pow_eq_one [Finite K] [CharP K 2] {q a : ℕ} (hq : q
     have h1 : 1 < Nat.card K := Finite.one_lt_card
     rw [hK] at h1
     nlinarith
-  have hq1 : ¬ (1 = q) := by omega
+  have hq1 : ¬ (q = 1) := by omega
   have hf : (Polynomial.X ^ q + Polynomial.X : Polynomial K) ≠ 0 := by
     intro h
     have hc := congrArg (fun p : Polynomial K => p.coeff q) h

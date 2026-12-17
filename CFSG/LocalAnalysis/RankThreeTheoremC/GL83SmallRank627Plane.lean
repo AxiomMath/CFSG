@@ -16,22 +16,6 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem mem_map_conj_inv_iff (H : Subgroup G) (k w : G) :
-    w ∈ H.map (MulAut.conj k⁻¹).toMonoidHom ↔ k * w * k⁻¹ ∈ H := by
-  rw [mem_map_equiv, MulAut.conj_symm_apply, inv_inv]
-
-omit [Finite G] in
-private theorem le_normalizer_inf_of_le {A K L : Subgroup G} (hK : A ≤ normalizer (K : Set G))
-    (hL : A ≤ normalizer (L : Set G)) : A ≤ normalizer ((K ⊓ L : Subgroup G) : Set G) := by
-  intro a ha
-  rw [mem_normalizer_iff]
-  intro n
-  have h1 := mem_normalizer_iff.mp (hK ha) n
-  have h2 := mem_normalizer_iff.mp (hL ha) n
-  simp only [mem_inf] at h1 h2 ⊢
-  rw [h1, h2]
-
-omit [Finite G] in
 private theorem le_normalizer_map_conj_inv {B S : Subgroup G} {h : G}
     (hhB : h ∈ normalizer (B : Set G)) (hBS : B ≤ normalizer (S : Set G)) :
     B ≤ normalizer ((S.map (MulAut.conj h⁻¹).toMonoidHom : Subgroup G) : Set G) := by
@@ -78,12 +62,12 @@ private theorem le_of_plane_of_point (hS : Setting G) (hU0 : FullCoreLocal G)
     mem_centralizer_singleton_iff.mpr
       (congrArg Subtype.val (hB.isElemAbelian.1.is_comm.comm ⟨b, hb⟩ ⟨y, hyB⟩))
   have hBS : zpowers x₁ ⊔ zpowers z ≤ normalizer (S : Set G) :=
-    le_normalizer_inf_of_le (hBH.trans (localGroup_le_normalizer_pCoreOf 2 H))
+    Quasithin.St84.Setup.s46sp4q_le_normalizer_inf (hBH.trans (localGroup_le_normalizer_pCoreOf 2 H))
       (hBy.trans le_normalizer)
   have hS'M : S.map (MulAut.conj h⁻¹).toMonoidHom ≤ M :=
     le_of_covering hS hsit hsolv hx₁ hz hcov (hS2.map _)
       (fun v hv => mem_centralizer_of_conj_mem_centralizer hhy
-        (((mem_map_conj_inv_iff S h v).mp hv).2))
+        (((GH74.GLS.Stage2.Signalizer.L48.mem_map_conj_inv S h v).mp hv).2))
       (le_normalizer_map_conj_inv hhB hBS)
   have hSM : S ≤ M :=
     (conjugate_subgroup_le_iff_of_conjugator_mem S M h⁻¹ (inv_mem (hPM hhP))).1 hS'M
@@ -106,15 +90,15 @@ theorem le_of_plane_of_prop627 (hS : Setting G) (hU0 : FullCoreLocal G) (hD2 : T
     twoLocal_map_automorphism H hH _
   have hBH₁ : zpowers x₁ ⊔ zpowers z ≤ H.map (MulAut.conj g⁻¹).toMonoidHom := by
     refine sup_le ?_ ?_
-    · rw [zpowers_le, mem_map_conj_inv_iff]
+    · rw [zpowers_le, GH74.GLS.Stage2.Signalizer.L48.mem_map_conj_inv]
       have hmem : g * x₁ * g⁻¹ ∈ zpowers x := by
         rw [hg]
         exact mem_map_of_mem _ (mem_zpowers x₁)
       exact (le_sup_left.trans hBH) hmem
-    · rw [zpowers_le, mem_map_conj_inv_iff]
+    · rw [zpowers_le, GH74.GLS.Stage2.Signalizer.L48.mem_map_conj_inv]
       have hgz : g * z = z * g := mem_centralizer_iff.mp hz.centralizes g hgP
       rw [hgz, mul_assoc, mul_inv_cancel, mul_one]
-      exact hBH (mem_sup_right (mem_zpowers z))
+      exact hBH (Subgroup.mem_sup_right (mem_zpowers z))
   have hH₁M := le_of_plane_of_point hS hU0 hD2 h627 h614 hsit hsolv e hx₁ hz hT hH₁ hBH₁
   exact (conjugate_subgroup_le_iff_of_conjugator_mem H M g⁻¹ (inv_mem (hPM hgP))).1 hH₁M
 

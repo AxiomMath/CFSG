@@ -7,6 +7,7 @@ import CFSG.RankThree.GF2n.Stroth78.Sec2Seventeen
 public import CFSG.RankThree.GF2n.Stroth78.Sec3Comp
 public import CFSG.RankThree.GF2n.Stroth78.Sec3Lbar
 public import CFSG.RankThree.GF2n.Stroth78.Sec3Setup
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   instCommGroupOfIsSimpleGroupOfIsNilpotent
@@ -348,7 +349,7 @@ theorem Sec3Hyp.qS_eq_zero_of_mem_commSpace_of_fix {S : Setting z E F} {a g : G}
   let : Module (ZMod 2) (Additive (Group.Abelianization F)) := modAbF S
   by_contra hq0
   have hq1 : qS S u = 1 := by
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_cases (qS S u) with h1 | h1
+    rcases zmod2_cases (qS S u) with h1 | h1
     · exact absurd h1 hq0
     · exact h1
   obtain ⟨c, hcQ, hcCa, -, -, hconjct⟩ :=

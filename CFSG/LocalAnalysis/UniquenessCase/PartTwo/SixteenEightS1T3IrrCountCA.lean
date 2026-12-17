@@ -13,7 +13,7 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 variable {W : Type} [CommGroup W] [Finite W] {L : Subgroup (MulAut W)}
 
 omit [Finite W] in
-private theorem s16t3_mem_irrSet_iff' (I : Subgroup W) :
+public theorem s16t3_mem_irrSet_iff' (I : Subgroup W) :
     I ∈ irrSet L ↔ I ∈ IrrPlus L (⊤ : Subgroup W) := by
   rw [irrSet, Set.mem_ofPred_eq, mem_irrPlus_top_iff]
   constructor
@@ -23,14 +23,6 @@ private theorem s16t3_mem_irrSet_iff' (I : Subgroup W) :
     refine ⟨hcomm, hlt, hstab, fun x hx w hw => ⟨hstab x hx w hw.1, ?_⟩, hirr⟩
     rw [mem_fixV.1 hw.2 x hx]
     exact hw.2
-
-omit [Finite W] in
-private theorem s16t3_perfect_of_quasisimple (hq : CFSG.Open.IsQuasisimple ↥L) :
-    ⁅L, L⁆ = L := by
-  have htop : commutator ↥L = ⊤ := hq.1
-  have hmap := congrArg (Subgroup.map (L.subtype : ↥L →* MulAut W)) htop
-  rw [commutator_def, Subgroup.map_commutator, Subgroup.map_top, L.range_subtype] at hmap
-  exact hmap
 
 @[instance_reducible] private noncomputable def s16t3_qact (W : Type) [CommGroup W] (L : Subgroup (MulAut W)) :
     MulDistribMulAction ↥(Subgroup.normalizer (L : Set (MulAut W)))
@@ -111,24 +103,6 @@ private theorem s16t3_commOf_eq_of_isIrr (hq : CFSG.Open.IsQuasisimple ↥L)
   · exact h
 
 omit [Finite W] in
-private theorem s16t3_stableUnder_commSub {J : Subgroup W} (_hJ : StableUnder L J) :
-    StableUnder L (commSub J L) := by
-  intro l hl i hi
-  unfold commSub at hi ⊢
-  induction hi using Subgroup.closure_induction with
-  | mem c hc =>
-    obtain ⟨x, hx, w, hw, rfl⟩ := hc
-    have e : l (x w * w⁻¹) = ((l * x) w * w⁻¹) * (l w * w⁻¹)⁻¹ := by
-      simp only [map_mul, map_inv, MulAut.mul_apply]
-      group
-    rw [e]
-    exact mul_mem (Subgroup.subset_closure ⟨l * x, L.mul_mem hl hx, w, hw, rfl⟩)
-      (inv_mem (Subgroup.subset_closure ⟨l, hl, w, hw, rfl⟩))
-  | one => rw [map_one]; exact one_mem _
-  | mul a b _ _ ha hb => rw [map_mul]; exact mul_mem ha hb
-  | inv a _ ha => rw [map_inv]; exact inv_mem ha
-
-omit [Finite W] in
 theorem s16t3_commSub_mem_irrSet_of_natural (hq : CFSG.Open.IsQuasisimple ↥L)
     {I : Subgroup W} (hZI : fixV L ≤ I) (hnat : SumOfNatShape L I (fixV L) 1) :
     commSub I L ∈ irrSet L ∧ SumOfNatShape L (commSub I L) (commSub I L ⊓ fixV L) 1 ∧
@@ -166,19 +140,19 @@ theorem s16t3_summands (h : SumOfNatShape L (⊤ : Subgroup W) (fixV L) 3) :
   rcases hcases with ⟨hS, hsum⟩ | ⟨hS, hsum⟩ | ⟨hS, hsum⟩ | ⟨hS, hsum⟩ | ⟨hS, hsum⟩
   · obtain ⟨I, hZI, hind, hsup, hN⟩ := hsum
     exact ⟨I, hZI, hind, hsup, fun i =>
-      ⟨n, Or.inl ⟨hS, s16t3_sumOfNat_singleton (hZI i) (hN i)⟩⟩⟩
+      ⟨n, Or.inl ⟨hS, s16h_H5_sumOfNat_one (hZI i) (hN i)⟩⟩⟩
   · obtain ⟨I, hZI, hind, hsup, hN⟩ := hsum
     exact ⟨I, hZI, hind, hsup, fun i =>
-      ⟨n, Or.inr (Or.inl ⟨hS, s16t3_sumOfNat_singleton (hZI i) (hN i)⟩)⟩⟩
+      ⟨n, Or.inr (Or.inl ⟨hS, s16h_H5_sumOfNat_one (hZI i) (hN i)⟩)⟩⟩
   · obtain ⟨I, hZI, hind, hsup, hN⟩ := hsum
     exact ⟨I, hZI, hind, hsup, fun i =>
-      ⟨n, Or.inr (Or.inr (Or.inl ⟨hS, s16t3_sumOfNat_singleton (hZI i) (hN i)⟩))⟩⟩
+      ⟨n, Or.inr (Or.inr (Or.inl ⟨hS, s16h_H5_sumOfNat_one (hZI i) (hN i)⟩))⟩⟩
   · obtain ⟨I, hZI, hind, hsup, hN⟩ := hsum
     exact ⟨I, hZI, hind, hsup, fun i =>
-      ⟨n, Or.inr (Or.inr (Or.inr (Or.inl ⟨hS, s16t3_sumOfNat_singleton (hZI i) (hN i)⟩)))⟩⟩
+      ⟨n, Or.inr (Or.inr (Or.inr (Or.inl ⟨hS, s16h_H5_sumOfNat_one (hZI i) (hN i)⟩)))⟩⟩
   · obtain ⟨I, hZI, hind, hsup, hN⟩ := hsum
     exact ⟨I, hZI, hind, hsup, fun i =>
-      ⟨n, Or.inr (Or.inr (Or.inr (Or.inr ⟨hS, s16t3_sumOfNat_singleton (hZI i) (hN i)⟩)))⟩⟩
+      ⟨n, Or.inr (Or.inr (Or.inr (Or.inr ⟨hS, s16h_H5_sumOfNat_one (hZI i) (hN i)⟩)))⟩⟩
 
 omit [Finite W] in
 theorem s16t3_isIrr_tilde_of_mem_irrSet (_hq : CFSG.Open.IsQuasisimple ↥L)

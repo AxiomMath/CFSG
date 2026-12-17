@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.CharTwoInheritance
 public import CFSG.LocalAnalysis.RankTwoShapes.AlperinFusion
 public import CFSG.LocalAnalysis.ComponentClassification.OddCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -16,46 +21,12 @@ section OddCore
 
 variable {G : Type*} [Group G]
 
-private theorem oddCoreIn_le (H : Subgroup G) : oddCoreIn H ≤ H :=
-  Subgroup.map_subtype_le _
-
-private theorem le_normalizer_map_subtype (H : Subgroup G) (K : Subgroup H) [K.Normal] :
-    H ≤ Subgroup.normalizer ((K.map H.subtype : Subgroup G) : Set G) := by
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    exact ⟨⟨h, hh⟩ * k * ⟨h, hh⟩⁻¹, Subgroup.Normal.conj_mem (H := K) k hk ⟨h, hh⟩, rfl⟩
-  · rintro ⟨k, hk, hkg⟩
-    refine ⟨⟨h, hh⟩⁻¹ * k * ⟨h, hh⟩, ?_, ?_⟩
-    · have := Subgroup.Normal.conj_mem (H := K) k hk ⟨h, hh⟩⁻¹
-      simpa using this
-    · simp only [Subgroup.subtype_apply, Subgroup.coe_mul, Subgroup.coe_inv] at hkg ⊢
-      rw [hkg]
-      group
-
-private theorem le_normalizer_oddCoreIn (H : Subgroup G) :
-    H ≤ Subgroup.normalizer (oddCoreIn H : Set G) :=
-  le_normalizer_map_subtype H (fusionOddCore H)
-
 private theorem odd_card_oddCoreIn [Finite G] (H : Subgroup G) :
     Odd (Nat.card (oddCoreIn H)) := by
   rw [oddCoreIn, Nat.card_congr ((fusionOddCore H).equivMapOfInjective H.subtype
     H.subtype_injective).toEquiv.symm]
   exact CFSG.ComponentClassification.OddCore.odd_card_sSup _ (Set.toFinite _)
     (fun _ hmem => hmem.1) (fun _ hmem => hmem.2)
-
-private theorem le_oddCoreIn {H K : Subgroup G} (hKH : K ≤ H)
-    (hnorm : H ≤ Subgroup.normalizer (K : Set G)) (hodd : Odd (Nat.card K)) :
-    K ≤ oddCoreIn H := by
-  have hnormal : (K.subgroupOf H).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hKH).mpr hnorm
-  have hodd' : Odd (Nat.card (K.subgroupOf H)) := by
-    rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKH).toEquiv]
-  have hle : K.subgroupOf H ≤ fusionOddCore H := le_sSup ⟨hnormal, hodd'⟩
-  intro k hk
-  exact ⟨⟨k, hKH hk⟩, hle hk, rfl⟩
 
 private theorem oddCoreIn_inf_eq_bot [Finite G] {Q : Subgroup G} (hQ : IsPGroup 2 Q)
     (H : Subgroup G) : oddCoreIn H ⊓ Q = ⊥ := by
@@ -71,10 +42,10 @@ private theorem oddCoreIn_le_centralizer [Finite G] {Q : Subgroup G} (hQ : IsPGr
   intro r hr
   rw [Subgroup.mem_centralizer_iff]
   intro q hq
-  have hr' : r ∈ Subgroup.normalizer (Q : Set G) := oddCoreIn_le _ hr
+  have hr' : r ∈ Subgroup.normalizer (Q : Set G) := Quasithin.E3.oddCoreIn_le _ hr
   have hq' : q ∈ Subgroup.normalizer (Q : Set G) := Subgroup.le_normalizer hq
   have h1 : q * r * q⁻¹ ∈ oddCoreIn (Subgroup.normalizer (Q : Set G)) :=
-    (Subgroup.mem_normalizer_iff.mp (le_normalizer_oddCoreIn _ hq') r).mp hr
+    (Subgroup.mem_normalizer_iff.mp (Quasithin.E3.le_normalizer_oddCoreIn _ hq') r).mp hr
   have h2 : q * r * q⁻¹ * r⁻¹ ∈ oddCoreIn (Subgroup.normalizer (Q : Set G)) :=
     Subgroup.mul_mem _ h1 (Subgroup.inv_mem _ hr)
   have h3 : q * r * q⁻¹ * r⁻¹ ∈ Q := by
@@ -92,64 +63,11 @@ section Normalizers
 
 variable {G : Type*} [Group G]
 
-private theorem le_normalizer_sup {N X Y : Subgroup G} (hX : N ≤ Subgroup.normalizer (X : Set G))
-    (hY : N ≤ Subgroup.normalizer (Y : Set G)) :
-    N ≤ Subgroup.normalizer ((X ⊔ Y : Subgroup G) : Set G) := by
-  have key : ∀ n ∈ N, ∀ y ∈ X ⊔ Y, n * y * n⁻¹ ∈ X ⊔ Y := by
-    intro n hn
-    have hle : X ⊔ Y ≤ (X ⊔ Y).comap (MulAut.conj n).toMonoidHom := by
-      refine sup_le (fun x hx => ?_) (fun y hy => ?_)
-      · exact (le_sup_left : X ≤ X ⊔ Y) ((Subgroup.mem_normalizer_iff.mp (hX hn) x).mp hx)
-      · exact (le_sup_right : Y ≤ X ⊔ Y) ((Subgroup.mem_normalizer_iff.mp (hY hn) y).mp hy)
-    intro y hy
-    exact hle hy
-  intro n hn
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨key n hn y, fun h => ?_⟩
-  have := key n⁻¹ (N.inv_mem hn) _ h
-  simpa [mul_assoc] using this
-
 end Normalizers
 
 section Finite
 
 variable {G : Type*} [Group G] [Finite G]
-
-private theorem exists_mem_conj_mem_of_coprime_relIndex {p : ℕ} [Fact p.Prime]
-    {R A B : Subgroup G} (hAp : IsPGroup p A) (hA : Nat.Coprime p (A.relIndex R))
-    (hBR : B ≤ R) (hBp : IsPGroup p B) :
-    ∃ r ∈ R, ∀ y ∈ B, r⁻¹ * y * r ∈ A := by
-  let SA : Sylow p R := (hAp.comap_subtype (K := R)).toSylow
-    ((Nat.Prime.coprime_iff_not_dvd Fact.out).1 hA)
-  obtain ⟨X, hX⟩ := (hBp.comap_subtype (K := R)).exists_le_sylow
-  obtain ⟨r, hr⟩ := MulAction.exists_smul_eq R X SA
-  refine ⟨((r⁻¹ : R) : G), (r⁻¹ : R).2, fun y hy => ?_⟩
-  have hmem : MulAut.conj r • (⟨y, hBR hy⟩ : R) ∈ ((r • X : Sylow p R) : Subgroup R) := by
-    rw [Sylow.coe_subgroup_smul]
-    exact Subgroup.smul_mem_pointwise_smul _ _ _
-      (hX (show (⟨y, hBR hy⟩ : R) ∈ B.comap R.subtype from hy))
-  rw [hr] at hmem
-  have hA' : ((MulAut.conj r • (⟨y, hBR hy⟩ : R) : R) : G) ∈ A := hmem
-  simpa [MulAut.smul_def, MulAut.conj_apply] using hA'
-
-private theorem relIndex_dvd_relIndex_of_le_normalizer {T R N : Subgroup G}
-    (hTN : T ≤ N) (hRN : R ≤ N) (hNR : N ≤ (Subgroup.normalizer (R : Set G))) :
-    T.relIndex R ∣ T.relIndex N := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer (hTN.trans hNR)
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer (hTN.trans hNR)
-  have hsecond : R.relIndex T = R.relIndex (T ⊔ R) :=
-    Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient T R
-      (hTN.trans hNR)).toEquiv
-  have e1 := Subgroup.relIndex_mul_relIndex (R ⊓ T) T N inf_le_right hTN
-  have e2 := Subgroup.relIndex_mul_relIndex (R ⊓ T) R N inf_le_left hRN
-  have e3 := Subgroup.relIndex_mul_relIndex R (T ⊔ R) N le_sup_right (sup_le hTN hRN)
-  rw [Subgroup.inf_relIndex_right] at e1
-  rw [Subgroup.inf_relIndex_left] at e2
-  have hne : R.relIndex T ≠ 0 := Subgroup.index_ne_zero_of_finite
-  refine ⟨(T ⊔ R).relIndex N, Nat.eq_of_mul_eq_mul_left (Nat.pos_of_ne_zero hne) ?_⟩
-  rw [e1, ← e2, ← e3, hsecond]
-  ring
 
 private theorem exists_subgroup_odd_elements {Γ : Type*} [Group Γ] [Finite Γ] (P : Subgroup Γ)
     (hP : IsPGroup 2 P) (hcentral : P ≤ Subgroup.center Γ) (hodd : ¬ 2 ∣ P.index) :
@@ -235,7 +153,7 @@ private theorem le_sup_oddCoreIn_of_central_two {C N Z : Subgroup G} (hCN : C �
       have := MulEquiv.orderOf_eq (MulAut.conj n) y
       simpa [MulAut.conj_apply] using this
     rw [hmemK', hmemK', ← hnC y, hord]
-  have hKR : K' ≤ oddCoreIn N := le_oddCoreIn (hK'C.trans hCN) hnorm hK'odd
+  have hKR : K' ≤ oddCoreIn N := Quasithin.SBd14.le_oddCoreIn_of_normalizer (hK'C.trans hCN) hnorm hK'odd
   intro c hc
   have hc' : (⟨c, hc⟩ : C) ∈ Z.subgroupOf C ⊔ K := by rw [hPK]; exact Subgroup.mem_top _
   have : c ∈ (Z.subgroupOf C ⊔ K).map C.subtype := ⟨⟨c, hc⟩, hc', rfl⟩
@@ -285,12 +203,6 @@ end Finite
 section Sylow
 
 variable {G : Type*} [Group G]
-
-theorem isPGroup_zpowers_of_pow_eq_one {x : G} {k : ℕ} (h : x ^ 2 ^ k = 1) :
-    IsPGroup 2 (Subgroup.zpowers x) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one h)
-  exact IsPGroup.of_card (n := i) (by rw [Nat.card_zpowers]; exact hi)
 
 private theorem coprime_relIndex_of_isSylowTwoOf {T M : Subgroup G} (hT : IsSylowTwoOf T ⊤)
     (hTM : T ≤ M) : Nat.Coprime 2 (T.relIndex M) := by
@@ -344,7 +256,7 @@ theorem isAGMember_of_isAlperinSubgroup {T Q : Subgroup G} (hT : IsSylowTwoOf T 
     exact (Subgroup.mem_centralizer_iff.mp hc z (hCT ⟨hz.2, hz.1⟩)).symm
   have hoddIdx : ¬ 2 ∣ ((T ⊓ Subgroup.centralizer (Q : Set G)).subgroupOf
       (Subgroup.centralizer (Q : Set G))).index := by
-    have hdvd := BenderStart.relIndex_dvd_relIndex_of_le_normalizer
+    have hdvd := relIndex_dvd_relIndex_of_le_normalizer
       (T := T ⊓ Subgroup.normalizer (Q : Set G)) inf_le_right hCN hNC
     have heq : (T ⊓ Subgroup.normalizer (Q : Set G)).relIndex
         (Subgroup.centralizer (Q : Set G)) =
@@ -378,14 +290,14 @@ theorem isAGMember_of_isAlperinSubgroup {T Q : Subgroup G} (hT : IsSylowTwoOf T 
       sup_le Subgroup.le_normalizer hCN
     have hNA : Subgroup.normalizer (Q : Set G) ≤
         Subgroup.normalizer ((Q ⊔ Subgroup.centralizer (Q : Set G) : Subgroup G) : Set G) :=
-      BenderStart.le_normalizer_sup le_rfl hNC
+      le_normalizer_sup' le_rfl hNC
     have hRA : oddCoreIn (Subgroup.normalizer (Q : Set G)) ≤
         Q ⊔ Subgroup.centralizer (Q : Set G) :=
       hRC.trans le_sup_right
     obtain ⟨k, hk⟩ := BenderStart.exists_relIndex_eq_two_pow hQ'N hAN hNA
       (fun x hx' => (hx x hx').imp fun k hk => hRA hk)
     have heq := hrad (Q' ⊔ (Q ⊔ Subgroup.centralizer (Q : Set G))) le_sup_right
-      (sup_le hQ'N hAN) (BenderStart.le_normalizer_sup hNQ' hNA) ⟨k, hk⟩
+      (sup_le hQ'N hAN) (le_normalizer_sup' hNQ' hNA) ⟨k, hk⟩
     have hQ'A : Q' ≤ Q ⊔ Subgroup.centralizer (Q : Set G) := le_sup_left.trans heq.le
     exact hQ'A.trans (sup_le le_sup_right hCRQ)
   exact ⟨hQT, hQ1, ⟨inf_le_right, hTp.to_inf_left,
@@ -401,7 +313,7 @@ theorem IsAGMember.center_le {T D : Subgroup G} (hT : IsSylowTwoOf T ⊤) (hD : 
     intro d hd
     exact Subgroup.mem_centralizer_iff.mp hz.2 d (hDT hd)
   have hRN : oddCoreIn (Subgroup.normalizer (D : Set G)) ≤ Subgroup.normalizer (D : Set G) :=
-    BenderStart.oddCoreIn_le _
+    Quasithin.E3.oddCoreIn_le _
   have hzRD : z ∈ ((oddCoreIn (Subgroup.normalizer (D : Set G)) : Set G) * (D : Set G)) := by
     rw [← Subgroup.coe_mul_of_left_le_normalizer_right _ _ hRN]
     exact hCD hzC
@@ -502,9 +414,9 @@ theorem exists_conj_eq_of_ag {T M : Subgroup G} (hT : IsSylowTwoOf T ⊤) (hTM :
     rw [this, hk]
     group
   obtain ⟨m₁, hm₁, h₁⟩ := BenderStart.exists_mem_conj_mem_of_isSylowTwoOf hT hTM
-    (Subgroup.zpowers_le.2 hx) (BenderStart.isPGroup_zpowers_of_pow_eq_one hk)
+    (Subgroup.zpowers_le.2 hx) (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hk)
   obtain ⟨m₂, hm₂, h₂⟩ := BenderStart.exists_mem_conj_mem_of_isSylowTwoOf hT hTM
-    (Subgroup.zpowers_le.2 hxg) (BenderStart.isPGroup_zpowers_of_pow_eq_one hy2)
+    (Subgroup.zpowers_le.2 hxg) (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hy2)
   have hx₁ : m₁⁻¹ * x * m₁ ∈ T := h₁ x (Subgroup.mem_zpowers x)
   have hy₁ : m₂⁻¹ * (g⁻¹ * x * g) * m₂ ∈ T := h₂ _ (Subgroup.mem_zpowers _)
   have hconj : (m₁⁻¹ * g * m₂)⁻¹ * (m₁⁻¹ * x * m₁) * (m₁⁻¹ * g * m₂) ∈ T := by

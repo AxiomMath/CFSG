@@ -9,6 +9,8 @@ import CFSG.LocalAnalysis.SectionRank.AmbientRank
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811Centre
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811ModelTransport
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811ModelUnpack
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -62,7 +64,7 @@ theorem k7Sp6Planes_holds :
   obtain ⟨-, -, -, -, hm⟩ := h
   obtain ⟨K, _, _, _, hK, hK3, ⟨e⟩⟩ := ModelUnpack.exists_model_of_lieModel_psp (by decide) hm
   have hs := isCubeRootBlock_cubeRootBlockStd
-    (ModelUnpack.three_ne_zero_of_charP (K := K) Nat.prime_two (by decide))
+    (od_three_ne_zero_of_charP (K := K) Nat.prime_two (by decide))
   have := Fact.mk hp
   have hN3 := ModelUnpack.not_dvd_card_scalars_statedSp (n := 3) (K := K) (by norm_num)
     Nat.prime_three (by norm_num)

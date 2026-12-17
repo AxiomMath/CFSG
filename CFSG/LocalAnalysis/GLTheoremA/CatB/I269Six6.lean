@@ -27,7 +27,7 @@ theorem Zs_central {z : M6} (hz : z ∈ Zs) (x : M6) : z * x = x * z := by
 
 theorem scalar_mem_M6 (c : F4ˣ) :
     Matrix.GeneralLinearGroup.scalar (Fin 6) c ∈ CFSG.Open.StatedSU 6 (2 ^ 1) F4 := by
-  have h3 : (c : F4) ^ 3 = 1 := f4_cube _ (Units.ne_zero c)
+  have h3 : (c : F4) ^ 3 = 1 := Monster.B.Classical.ThreePlane.cube_eq_one _ (Units.ne_zero c)
   apply CFSG.LocalAnalysis.GLTheoremA.LevelLieU.mem_statedSU_of 6
   · rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.det_diagonal]
     rw [Finset.prod_const, Finset.card_univ, Fintype.card_fin, show (6 : ℕ) = 3 * 2 from rfl,
@@ -122,7 +122,7 @@ theorem Zs_cube {z : M6} (hz : z ∈ Zs) : z ^ 3 = 1 := by
   apply Subtype.ext
   show (z : GL (Fin 6) F4) ^ 3 = 1
   rw [hc, ← map_pow]
-  have : c ^ 3 = 1 := Units.ext (by simpa using f4_cube _ (Units.ne_zero c))
+  have : c ^ 3 = 1 := Units.ext (by simpa using Monster.B.Classical.ThreePlane.cube_eq_one _ (Units.ne_zero c))
   rw [this, map_one]
 
 variable {Ē : Subgroup S6}

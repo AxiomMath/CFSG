@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscSCH13
 public import CFSG.ClassicalInvolution.Asc77.AscSCH03
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -144,7 +145,7 @@ theorem statedSp_two_perfect_ker_eq_bot_defining [Finite F] {f : ℕ} (hF : Nat.
       (leviSpU_liftPair_eq_one hπ hC hCp) (leviUnipotent_le_range hx) (leviUnipotent_le_range hy))
     a hacop ?_ ?_ ?_ ?_
   · rw [ha]
-    exact mem_normalizer_of_conj_mem fun x hx => leviSp_conj_mem_siegelRadicalSp _ hx
+    exact mem_normalizer_of_forall fun x hx => leviSp_conj_mem_siegelRadicalSp _ hx
   · intro v hv
     rw [ha]
     obtain ⟨A, -, rfl⟩ := hv

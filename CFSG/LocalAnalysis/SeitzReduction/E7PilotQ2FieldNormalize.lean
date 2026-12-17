@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotQ2FieldLift
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotQ2SwapMain
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotFieldNormalizeAutMain
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -37,7 +38,7 @@ theorem eqLocus_leviEntrywiseEquiv_high_of_charTwo :
       have h1 := congrArg (fun z : E7Neighbour.high.levi K => ((z : adjointGroup .E7 K) :
         ModGL .E7 K)) hd'
       simp only [coe_leviEntrywiseEquiv] at h1
-      rw [← CFSG.RankThree.Chevalley.units_map_entrywiseHom_eq_baseChangeGL_self] at h1
+      rw [← HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL] at h1
       exact h1
     rw [E8Pilot.eqLocus_entrywiseAdjointAut_E7 ι
       (F4Pilot.apply_eq_iff_mem_range_fixSubfield_subtype σ)] at hfixC
@@ -151,7 +152,7 @@ theorem exists_mulEquiv_levi_high_nonsplit_E7_eq (hσ : orderOf σ = 2)
   have hεr : ε.range = perfectCore (MonoidHom.eqLocus
       ((centralizerPerfectCore X).normalizerMonoidHom ⟨t, hN⟩).toMonoidHom (MonoidHom.id _)) := by
     apply map_injective (centralizerPerfectCore X).subtype_injective
-    rw [CFSG.Quasithin.map_perfectCore, F4Pilot.map_eqLocus_normalizerMonoidHom hN, hfix,
+    rw [CFSG.Quasithin.map_perfectCore, map_eqLocus_normalizerMonoidHom_eq hN, hfix,
       hεrange]
   obtain ⟨ψ', hψ'⟩ := exists_mulEquiv_leviInclusion_high_eq_of_normalization
     (normalizationProperty_leviInclusion_high_of_orderOf σ hσ) ψ₀ hθθ ε hεinj hεr

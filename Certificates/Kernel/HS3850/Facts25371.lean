@@ -7,6 +7,9 @@ public import CFSG.Certificates.Kernel.L34KSnd.Tab
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.Kernel.Misc.RuInvHash
 public import CFSG.Certificates.Kernel.Spor.ClassOneH
+import CFSG.Shared.Certificates.Kernel.LocalQT.SV.C4126TB
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.MulHGlue_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19HSAutNodesCheckInputs
 
 public section
 
@@ -26,7 +29,7 @@ theorem pg_lt {P i : Nat} (hP : Cn P) (hi : i < 3850) : img P i < 3850 :=
   CFSG.KC.L34KSnd.canon_lt hP hi
 
 theorem get_unp {P i : Nat} (_hP : Cn P) (hi : i < 3850) : (unpack 3850 12 P)[i]! = img P i :=
-  CFSG.KD.LQT.HO.unpack_getD hi
+  SporSch.unpack_getT hi
 
 theorem allBelow_congr {n : Nat} {f g : Nat → Bool} (h : ∀ i < n, f i = g i) :
     allBelow n f = allBelow n g := by
@@ -46,8 +49,6 @@ theorem pts_beq {P Q : Nat} (hP : Cn P) (hQ : Cn Q) :
     rw [e]
     exact beq_self_eq_true _
 
-theorem img_idn {i : Nat} (hi : i < 3850) : img idn i = i := CFSG.KC.L34KSnd.pg_pidn' (by decide) hi
-
 theorem commPt_eq {X G : Nat} (hX : Cn X) (hG : Cn G) :
     commPt 3850 (unpack 3850 12 X) (unpack 3850 12 G) = cmK X G := by
   unfold commPt cmK
@@ -62,7 +63,7 @@ theorem sqPt_eq {X : Nat} (hX : Cn X) : sqPt 3850 (unpack 3850 12 X) = sqK X := 
   rw [← pts_beq (cn_pc hX hX) cIdn]
   apply allBelow_congr
   intro i hi'
-  rw [get_unp hX hi', get_unp hX (pg_lt hX hi'), img_pc' hX hi', img_idn hi']
+  rw [get_unp hX hi', get_unp hX (pg_lt hX hi'), img_pc' hX hi', CertificateChecks.KernelHS3850.UT.img_idn hi']
 
 theorem commPt2_eq {W X G : Nat} (hW : Cn W) (hX : Cn X) (hG : Cn G) :
     commPt2 3850 (unpack 3850 12 W) (unpack 3850 12 X) (unpack 3850 12 G) = cmK (pc W X) G := by
@@ -84,7 +85,7 @@ theorem sqPt2_eq {W X : Nat} (hW : Cn W) (hX : Cn X) :
   intro i hi'
   rw [get_unp hX hi', get_unp hW (pg_lt hX hi'), get_unp hX (pg_lt hW (pg_lt hX hi')),
     get_unp hW (pg_lt hX (pg_lt hW (pg_lt hX hi'))), img_pc' hWX hi', img_pc' hW hi',
-    img_pc' hW (pg_lt hW (pg_lt hX hi')), img_idn hi']
+    img_pc' hW (pg_lt hW (pg_lt hX hi')), CertificateChecks.KernelHS3850.UT.img_idn hi']
 
 theorem facts_eq {k : Nat} (hk : k < 2) : natArr (factsTbl k) = unpack 3850 12 (FT.F k) := by
   have h := CFSG.KC.Misc.HexFlat.hexT_sound FT.all (by norm_num) k hk
@@ -113,7 +114,7 @@ theorem ok_parts : Cn (FT.F 0) ∧ Cn (pinvS 3850 12 (mask 12) (FT.F 0)) ∧
     wfoldR qPerf [0, 0, 0, 0, 0, 0] = HC.F 5 ∧
     foldN 7680 (fun x c => nIf(t0Idx.elem x, Nat.succ c, c)) 0 = 2 := by
   have h := ok25371
-  rw [CFSG.KS.PEnum.strictB_app'] at h
+  rw [KC.C690.gcSB] at h
   simp only [bAnd_iff] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19,
     h20, h21, h22, h23, h24⟩ := h
@@ -158,16 +159,9 @@ theorem sqAt_eq {W G0 G1 X : Nat} {gs : Array Tab} (hW : Cn W) (h0 : Cn G0) (h1 
   rw [all_two hgs, all_two hgs, commPt_eq hX h0, commPt_eq hX h1, sqPt_eq hX,
     commPt2_eq hW hX h0, commPt2_eq hW hX h1, sqPt2_eq hW hX]
   unfold sqAt
-  rw [CFSG.KS.PEnum.strictB_app']
+  rw [KC.C690.gcSB]
   cases cmK X G0 <;> cases cmK X G1 <;> cases sqK X <;> cases cmK (pc W X) G0 <;>
     cases cmK (pc W X) G1 <;> cases sqK (pc W X) <;> rfl
-
-theorem c1Tabs_eq : hsC1Tabs = CFSG.QuasithinUnique.Id2519.HSAut.gensA0 := by
-  unfold hsC1Tabs CFSG.QuasithinUnique.Id2519.HSAut.gensA0
-  apply Array.ext (by simp)
-  intro i h1 _
-  have hi : i < 2 := by simpa using h1
-  interval_cases i <;> simp
 
 theorem c1Enum_eq : hsC1Enum = penumRec 3850 12 CFSG.KD.LQT.HN.A.cnt CFSG.KD.LQT.HN.A.T
     CFSG.KD.LQT.HN.A.PL := by
@@ -259,7 +253,7 @@ theorem sqAtQ_eq {W G0 G1 X : Nat} (hW : Cn W) (hX : Cn X) (h0 : Cn G0) (h1 : Cn
   have k0 := cmP2_of hW hX h0
   have k1 := cmP2_of hW hX h1
   unfold sqAtQ sqAt
-  rw [CFSG.KS.PEnum.strictB_app', CFSG.KS.PEnum.strictB_app', cmQ_eq hX h0, cmQ_eq hX h1]
+  rw [KC.C690.gcSB, KC.C690.gcSB, cmQ_eq hX h0, cmQ_eq hX h1]
   revert k0 k1
   cases cmK (pc W X) G0 <;> cases cmK (pc W X) G1 <;> cases cmP2 W X G0 <;>
     cases cmP2 W X G1 <;> cases cmK X G0 <;> cases cmK X G1 <;> cases sqK X <;>
@@ -269,7 +263,7 @@ theorem ptFQ_eq {i : Nat} (hi : i < 7680) :
     ptFQ (FT.F 0) (lc1 0) (lc1 1) oc0K oc1K (ET0.G 0) (ET0.G 1) (ET0.G 2) i = ptF i := by
   have hx := canonA (i := i) (by rw [cnt_A]; exact hi)
   unfold ptFQ ptF
-  rw [CFSG.KS.PEnum.strictB_app', CFSG.KS.PEnum.strictB_app',
+  rw [KC.C690.gcSB, KC.C690.gcSB,
     sqAtQ_eq ok_parts.1 hx (lc1_parts (j := 0) (by norm_num)).2 (lc1_parts (j := 1) (by norm_num)).2,
     sqAtQ_eq ok_parts.1 hx oc_cn.1 oc_cn.2, cmQ_eq hx (et0G_cn (j := 0) (by norm_num)),
     cmQ_eq hx (et0G_cn (j := 1) (by norm_num)), cmQ_eq hx (et0G_cn (j := 2) (by norm_num))]
@@ -278,7 +272,7 @@ theorem ptF_of {i : Nat} (hi : i < 7680) : ptF i = true := by
   have hs : i / 256 < 30 := by omega
   have hq := EFq.all (i / 256) hs
   unfold ckFq at hq
-  simp only [CFSG.KS.PEnum.strictB_app'] at hq
+  simp only [KC.C690.gcSB] at hq
   have hc := CFSG.KS.Raw.Orb.allN_iff.1 hq (i / 32 % 8) (Nat.mod_lt _ (by omega))
   have e8 : Nat.add (Nat.mul (i / 256) 8) (i / 32 % 8) = i / 32 := by
     change i / 256 * 8 + i / 32 % 8 = i / 32
@@ -289,7 +283,7 @@ theorem ptF_of {i : Nat} (hi : i < 7680) : ptF i = true := by
   have e : Nat.add (Nat.mul (i / 32) 32) (i % 32) = i := by
     change i / 32 * 32 + i % 32 = i
     omega
-  rw [CFSG.KS.PEnum.strictB_app', e] at h
+  rw [KC.C690.gcSB, e] at h
   have hb : Nat.blt i 7680 = true := Nat.blt_eq.mpr hi
   rw [hb] at h
   rw [← ptFQ_eq hi]
@@ -302,7 +296,7 @@ theorem ptF_parts {i : Nat} (hi : i < 7680) :
         cmK (CFSG.KD.LQT.HN.A.T i) (ET0.G 2))) = t0Idx.elem i := by
   have h := ptF_of hi
   unfold ptF at h
-  rw [CFSG.KS.PEnum.strictB_app'] at h
+  rw [KC.C690.gcSB] at h
   obtain ⟨h1, h2, h3⟩ := (by simpa only [bAnd_iff] using h :
     sqAt (FT.F 0) (lc1 0) (lc1 1) (CFSG.KD.LQT.HN.A.T i) = true ∧
       sqAt (FT.F 0) oc0K oc1K (CFSG.KD.LQT.HN.A.T i) = true ∧ _)
@@ -377,7 +371,7 @@ theorem u2bOK_true : u2bOK = true := by
     simp only [CFSG.KD.LQT.HO.wfoldR_cons']
     rfl
   unfold u2bOK
-  rw [w5.1, w3.1, wab.1, idTab_idn, beq_pc' w5.2 cIdn, beq_pc' w3.2 cIdn, v5, v3, e5, e3, hInv_eq, facts_eq (k := 1) (by norm_num), comp_pc' ci wab.2,
+  rw [w5.1, w3.1, wab.1, CFSG.KD.LQT.HN.idTab_eq, beq_pc' w5.2 cIdn, beq_pc' w3.2 cIdn, v5, v3, e5, e3, hInv_eq, facts_eq (k := 1) (by norm_num), comp_pc' ci wab.2,
     comp_pc' (cn_pc ci wab.2) c1, (cent_parts (k := 5) (by norm_num)).1,
     beq_pc' (cn_pc (cn_pc ci wab.2) c1) (cent_parts (k := 5) (by norm_num)).2, vab, eab,
     Nat.beq_refl]
@@ -473,14 +467,14 @@ theorem sift_false_of_fix {T : Table} {Z ZI : Nat} (hz : natArr T = unpack 3850 
       have htl' : t < 4 := htl
       have hbt : CFSG.Sporadic.Schreier.PairHS.baseArr[t]! = t := by interval_cases t <;> rfl
       apply Fin.ext
-      rw [← hr.apply hb, CFSG.KS.Raw.Orb.unpack_get hb]
+      rw [← hr.apply hb, SporSch.unpack_getT hb]
       have := Nat.eq_of_beq_eq_true (allN_spec hfix t htl')
       change pg 12 (mask 12) Z CFSG.Sporadic.Schreier.PairHS.baseArr[t]! =
         CFSG.Sporadic.Schreier.PairHS.baseArr[t]!
       rw [hbt]
       exact this
     have h5 := hr.apply (i := 5) (by norm_num)
-    rw [h1, CFSG.KS.Raw.Orb.unpack_get (by norm_num)] at h5
+    rw [h1, SporSch.unpack_getT (by norm_num)] at h5
     have h55 : img Z 5 = 5 := h5
     rw [h55, Nat.beq_refl] at hmove
     exact absurd hmove (by decide)
@@ -505,19 +499,19 @@ theorem tablesOK_true : tablesOK = true := by
     sift_false_of_fix (facts_eq (k := 0) (by norm_num)) i0 hfix hmove
   have szu : hsSift (compT 3850 (factsTbl 0) hsOuterTbl) = true := by
     refine sift_true_of_word (X := pc (FT.F 0) (HC.F 0)) (by decide) ?_ ezu
-    rw [facts_tab (k := 0) (by norm_num), hsOuterTbl, cent_tab (k := 0) (by norm_num),
+    rw [facts_tab (k := 0) (by norm_num), hsOuterTbl, LQT.TB.cent_tab (k := 0) (by norm_num),
       compT_pc c0 cu, natArr_tabT (cn_pc c0 cu)]
   have s1 : hsSift (factsTbl 1) = true := sift_true_of_word (by decide)
     (facts_eq (k := 1) (by norm_num)) eh
-  rw [s0, szu, s1, hsOuterTbl, cperm (k := 0) (by norm_num), cperm (k := 5) (by norm_num),
+  rw [s0, szu, s1, hsOuterTbl, CertificateChecks.KernelSporSch.HS72.permOK_T (k := 0) (by norm_num), CertificateChecks.KernelSporSch.HS72.permOK_T (k := 5) (by norm_num),
     facts_eq (k := 1) (by norm_num), CFSG.KC.L34KSnd.invTab_eq_of_pcomp c1 ci1 e1,
     CFSG.KC.L34KSnd.comp_inv_of_pcomp c1 ci1 e1, facts_tab (k := 0) (by norm_num),
     facts_tab (k := 1) (by norm_num), permOK_unpack c0 i0, permOK_unpack c1 iH,
-    cent_tab (k := 5) (by norm_num), commTT_unpack c0 c5]
+    LQT.TB.cent_tab (k := 5) (by norm_num), commTT_unpack c0 c5]
   have hcm : Nat.beq (pcomp 3850 12 (mask 12) (FT.F 0) (HC.F 5))
       (pcomp 3850 12 (mask 12) (HC.F 5) (FT.F 0)) = true := cm
   rw [hcm]
-  simp [CFSG.KS.PEnum.unpack_size]
+  simp [SporSch.RuOrbKS.unpack_sizeR]
 
 end Sift
 

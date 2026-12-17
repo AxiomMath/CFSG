@@ -44,7 +44,7 @@ theorem sq_add_self_add_one_ne_zero {F : Type} [Field F] [Finite F] (hq : Nat.ca
   have hx1 : x = 1 := cube_eq_one_imp hq hx3
   subst hx1
   have h3 : (3 : F) = 0 := by linear_combination h
-  have hc : ((Fintype.card F : ℕ) : F) = 0 := FiniteField.cast_card_eq_zero F
+  have hc : ((Fintype.card F : ℕ) : F) = 0 := Nat.cast_card_eq_zero F
   have hk : Fintype.card F = 3 * (Fintype.card F / 3) + 2 := by omega
   rw [hk] at hc
   push_cast at hc

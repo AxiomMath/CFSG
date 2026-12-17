@@ -6,6 +6,7 @@ public import CFSG.Quasithin.H13.L32NQ8Pow
 public import CFSG.Quasithin.EmptyFaithful.S143UA
 public import CFSG.ClassicalInvolution.Q3.Q3T6AutInn
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -109,7 +110,7 @@ private theorem x₂_pow_two : x₂ * x₂ = zM := by
     _ = uM * zM * uM⁻¹ := by rw [← pow_two, x₁_pow_two]
     _ = zM := zM_conj_uM
 
-private theorem ω₂_pow_three : ω₂ ^ 3 = 1 := by
+public theorem ω₂_pow_three : ω₂ ^ 3 = 1 := by
   calc ω₂ ^ 3 = (uM * ω₁ * uM⁻¹) ^ 3 := by rw [ω₂]
     _ = uM * ω₁ ^ 3 * uM⁻¹ := by
           rw [show uM * ω₁ * uM⁻¹ = (MulAut.conj uM) ω₁ by rw [MulAut.conj_apply]]
@@ -506,7 +507,7 @@ private theorem card_inf_H₁_H₂ (hiso : Nonempty (↥H₁ ≃* SL(2, ZMod 3))
     intro y hy
     exact hcomm y hy x hx.2
   have hle' : H₁ ⊓ H₂ ≤ (Subgroup.center H₁).map H₁.subtype := by
-    rw [← CFSG.GroupTheory.inf_centralizer_eq_map_center H₁]
+    rw [← inf_centralizer_self_eq H₁]
     exact hle
   have hcardMap : Nat.card ↥((Subgroup.center H₁).map H₁.subtype) = 2 := by
     rw [Subgroup.card_map_of_injective H₁.subtype_injective, hcard_center]

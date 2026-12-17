@@ -3,21 +3,13 @@ module
 public import CFSG.Sporadic.Schreier.RuCheckCenters
 public import CFSG.Sporadic.Schreier.RuLocalRes
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
+import Certificates.Kernel.SporSch.Ru.C2248P
 
 public noncomputable section
 
 namespace CFSG.Sporadic.RuSchreier
 
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certificates.Native
-
-theorem nat_any_iff' {n : ℕ} {p : ℕ → Bool} :
-    (Nat.any n fun i _ => p i) = true ↔ ∃ i < n, p i = true := by
-  rw [Nat.any_eq_finRange_any, List.any_eq_true]
-  constructor
-  · rintro ⟨⟨i, hi⟩, -, h⟩
-    exact ⟨i, hi, h⟩
-  · rintro ⟨i, hi, h⟩
-    exact ⟨⟨i, hi⟩, List.mem_finRange _, h⟩
 
 theorem conj_closed {G : Type*} [Group G] {X : Set G} (hX : X.Finite) {Y : Set G}
     (h : ∀ g ∈ Y, ∀ x ∈ X, g * x * g⁻¹ ∈ X) :
@@ -42,12 +34,12 @@ theorem conj_closed {G : Type*} [Group G] {X : Set G} (hX : X.Finite) {Y : Set G
 
 theorem rep_ruEElt
     {i : ℕ} (hi : i < 7) : Rep 4060 ruEArr[i]! (ruEElt i) :=
-  (rep_permOfArr (ruE_check.2.2.2.2.1 i hi)).1
+  (rep_permOfArr (CertificateChecks.KernelSporSch.RuCt.eFacts.2.2.2.2.1 i hi)).1
 
 theorem ruEElt_zero :
     ruEElt 0 = ruZ := by
   have h := rep_ruEElt (i := 0) (by norm_num)
-  rw [ruE_check.2.2.2.1] at h
+  rw [CertificateChecks.KernelSporSch.RuCt.eFacts.2.2.2.1] at h
   exact h.unique rep_ruZ
 
 theorem rep_ruNGensA :
@@ -86,7 +78,7 @@ theorem ruEElt_conj :
     intro hi
     rcases Nat.eq_zero_or_pos i with rfl | hpos
     · exact ⟨1, ruN.one_mem, by rw [ruEElt_zero]; group⟩
-    · obtain ⟨hp, hg, he⟩ := ruE_check.2.2.2.2.2.1 i hpos hi
+    · obtain ⟨hp, hg, he⟩ := CertificateChecks.KernelSporSch.RuCt.eFacts.2.2.2.2.2.1 i hpos hi
       obtain ⟨m, hm, hme⟩ := ih _ hp (by omega)
       have := eq_of_eqA (rep_ruEElt hi) (rep_ruConjA hg (rep_ruEElt (by omega))) he
       refine ⟨[ruNs0, ruNs1].getD ruEGen[i]! 1 * m, ruN.mul_mem (ruNGen_mem hg) hm, ?_⟩
@@ -111,7 +103,7 @@ theorem ruN_conj_ruZ
       · exact ⟨0, by norm_num, rfl⟩
       · exact ⟨1, by norm_num, rfl⟩
     obtain ⟨k, hk, rfl⟩ := hg'
-    obtain ⟨j, hj, hje⟩ := ruE_check.2.2.2.2.2.2.1 i hi k hk
+    obtain ⟨j, hj, hje⟩ := CertificateChecks.KernelSporSch.RuCt.eFacts.2.2.2.2.2.2.1 i hi k hk
     exact ⟨j, hj, (eq_of_eqA (rep_ruConjA hk (rep_ruEElt hi)) (rep_ruEElt hj) hje).symm⟩
   exact conj_closed ruEList_finite hcl m hm ruZ ⟨0, by norm_num, ruEElt_zero⟩
 
@@ -128,18 +120,18 @@ theorem ruE_eq :
     · exact Or.inr (ruEElt_conj i hi)
 
 theorem ruEElt_sq {i : ℕ} (hi : i < 7) : ruEElt i * ruEElt i = 1 :=
-  eq_of_eqA (rep_compA (rep_ruEElt hi) (rep_ruEElt hi)) rep_idA (ruE_check.2.2.2.2.2.2.2.2.2.1 i hi)
+  eq_of_eqA (rep_compA (rep_ruEElt hi) (rep_ruEElt hi)) rep_idA (CertificateChecks.KernelSporSch.RuCt.eFacts.2.2.2.2.2.2.2.2.2.1 i hi)
 
 theorem ruEElt_ne_one
     {i : ℕ} (hi : i < 7) : ruEElt i ≠ 1 := fun h => by
-  have := ruE_check.2.2.2.2.2.2.2.2.1 i hi
+  have := CertificateChecks.KernelSporSch.RuCt.eFacts.2.2.2.2.2.2.2.2.1 i hi
   rw [(eqA_iff (rep_ruEElt hi) rep_idA).2 h] at this
   exact Bool.noConfusion this
 
 theorem ruEElt_inj
     {i j : ℕ} (hi : i < 7) (hj : j < 7) (h : ruEElt i = ruEElt j) : i = j := by
   by_contra hne
-  have := ruE_check.2.2.2.2.2.2.2.1 i hi j hj hne
+  have := CertificateChecks.KernelSporSch.RuCt.eFacts.2.2.2.2.2.2.2.1 i hi j hj hne
   rw [(eqA_iff (rep_ruEElt hi) (rep_ruEElt hj)).2 h] at this
   exact Bool.noConfusion this
 
@@ -148,14 +140,14 @@ theorem ruEElt_mul_mem {i j : ℕ} (hi : i < 7) (hj : j < 7) :
   by_cases hij : i = j
   · subst hij
     exact Or.inl (ruEElt_sq hi)
-  · obtain ⟨k, hk, he⟩ := ruE_check.2.2.2.2.2.2.2.2.2.2.1 i hi j hj hij
+  · obtain ⟨k, hk, he⟩ := CertificateChecks.KernelSporSch.RuCt.eFacts.2.2.2.2.2.2.2.2.2.2.1 i hi j hj hij
     exact Or.inr ⟨k, hk, (eq_of_eqA (rep_compA (rep_ruEElt hi) (rep_ruEElt hj))
       (rep_ruEElt hk) he).symm⟩
 
 theorem ruEElt_comm {i j : ℕ} (hi : i < 7) (hj : j < 7) :
     ruEElt i * ruEElt j = ruEElt j * ruEElt i :=
   eq_of_eqA (rep_compA (rep_ruEElt hi) (rep_ruEElt hj)) (rep_compA (rep_ruEElt hj) (rep_ruEElt hi))
-    (ruE_check.2.2.2.2.2.2.2.2.2.2.2.1 i hi j hj)
+    (CertificateChecks.KernelSporSch.RuCt.eFacts.2.2.2.2.2.2.2.2.2.2.2.1 i hi j hj)
 
 theorem ruE_mul_mem
     {a b : Equiv.Perm (Fin 4060)} (ha : a ∈ ({1} ∪ ruEList : Set _))

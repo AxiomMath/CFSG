@@ -93,17 +93,4 @@ private theorem lemma_6_3_of_qd_involved {p : ℕ} [Fact p.Prime] (hpodd : p ≠
   · exact lemma_6_3_forward_of_qd_involved hbridge
   · exact lemma_6_3_backward hpodd
 
-/-- Glauberman's Lemma 6.3 ([6], §6, p. 1122): for an odd prime `p` and a finite group
-`G`, `Qd(p)` is not involved in `G` if and only if every subquotient of `G` is
-`p`-stable.  The forward direction (a) ⟹ (b) restricted to `G` itself is the input
-needed to apply Theorem A in `GorensteinWalter.Section2.Basic.lemma_2_4` (`Ĥ` is
-`p`-stable because `Qd(p)` is not involved in it).  The proof is fully transcribed in
-`refs/glauberman-p-stable.tex` L1664–L1793 (minimal non-`p`-stable subquotient is
-isomorphic to `Qd(p)`). -/
-public theorem lemma_6_3 {p : ℕ} [Fact p.Prime] (hpodd : p ≠ 2) {G : Type*} [Group G]
-    [Finite G] :
-    (¬ Involved (Qd p) G) ↔
-      ∀ (K : Subgroup G) (N : Subgroup K) [_hN : N.Normal], pStable p (K ⧸ N) := by
-  exact lemma6_3 hpodd
-
 end CFSG.Glauberman

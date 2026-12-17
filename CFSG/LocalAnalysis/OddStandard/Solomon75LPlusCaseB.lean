@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75LPlusStepSplit
 public import CFSG.ClassicalInvolution.LBalance.Proof.Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -12,27 +15,6 @@ open Subgroup CFSG
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_centralizer {B : Subgroup G} {g : G} (hg : g ∈ normalizer (B : Set G)) :
-    g ∈ normalizer (centralizer (B : Set G) : Set G) := by
-  have key : ∀ g ∈ normalizer (B : Set G), ∀ x ∈ centralizer (B : Set G),
-      g * x * g⁻¹ ∈ centralizer (B : Set G) := by
-    intro g hg x hx
-    rw [Subgroup.mem_centralizer_iff]
-    intro b hb
-    have hb' : g⁻¹ * b * g ∈ B := by
-      have := (mem_normalizer_iff.mp ((normalizer (B : Set G)).inv_mem hg) b).mp hb
-      simpa using this
-    have h1 := Subgroup.mem_centralizer_iff.mp hx _ hb'
-    calc b * (g * x * g⁻¹) = g * ((g⁻¹ * b * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * b * g)) * g⁻¹ := by rw [h1]
-      _ = g * x * g⁻¹ * b := by group
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨key g hg x, fun h => ?_⟩
-  have := key g⁻¹ ((normalizer (B : Set G)).inv_mem hg) _ h
-  have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-  rwa [e] at this
 
 theorem mem_normalizer_map_subtype (Y : Subgroup G) (P : Subgroup ↥Y) {g : G}
     (hg : g ∈ normalizer (Y : Set G))
@@ -50,18 +32,6 @@ theorem mem_normalizer_map_subtype (Y : Subgroup G) (P : Subgroup ↥Y) {g : G}
     rw [this]
     exact hy'
 
-theorem mem_iff_of_map_eq {A : Type} [Group A] (P : Subgroup A) (α : MulAut A)
-    (h : P.map α.toMonoidHom = P) (x : A) : α x ∈ P ↔ x ∈ P := by
-  constructor
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨z, hz, hzx⟩ := hx
-    have : z = x := α.injective hzx
-    rwa [← this]
-  · intro hx
-    have : α x ∈ P.map α.toMonoidHom := ⟨x, hx, rfl⟩
-    rwa [h] at this
-
 theorem caseB [Finite G] (M : Subgroup G) [M.Normal] (B T : Subgroup G) (hT : IsPGroup 2 T)
     (hBT : B ≤ T) (hTn : T ≤ normalizer (B : Set G)) (hTM : T ≤ M ⊔ B)
     (IH : ∀ d ∈ NPlusIn (centralizer (T : Set G)), TwoElt d → d ∈ M) :
@@ -70,7 +40,7 @@ theorem caseB [Finite G] (M : Subgroup G) [M.Normal] (B T : Subgroup G) (hT : Is
   have h2 : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Y : Subgroup G := centralizer (B : Set G) with hY
   have hNY : ∀ g ∈ normalizer (B : Set G), g ∈ normalizer (Y : Set G) :=
-    fun g hg => mem_normalizer_centralizer hg
+    fun g hg => mem_normalizer_centralizer_of_mem_normalizer hg
   let c : ∀ g : G, g ∈ normalizer (B : Set G) → MulAut ↥Y :=
     fun g hg => Y.normalizerMonoidHom ⟨g, hNY g hg⟩
   have hc : ∀ (g : G) (hg : g ∈ normalizer (B : Set G)) (y : ↥Y),
@@ -103,7 +73,7 @@ theorem caseB [Finite G] (M : Subgroup G) [M.Normal] (B T : Subgroup G) (hT : Is
         rwa [NPlus_map_aut] at this
       exact (NPlus ↥Y).mul_mem ((NPlus ↥Y).inv_mem hz) h1
     · show (((z⁻¹ * c g (hTn hg) z : ↥Y)) : G) ∈ M
-      obtain ⟨m, hm, b, hb, hmb⟩ := (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing M B
+      obtain ⟨m, hm, b, hb, hmb⟩ := (mem_sup_of_normalizing M B
         Subgroup.le_normalizer_of_normal g).mp (hTM hg)
       have hbz : b * (z : G) = (z : G) * b := Subgroup.mem_centralizer_iff.mp z.2 b hb
       have e1 : (((z⁻¹ * c g (hTn hg) z : ↥Y)) : G) = (z : G)⁻¹ * (g * (z : G) * g⁻¹) := rfl

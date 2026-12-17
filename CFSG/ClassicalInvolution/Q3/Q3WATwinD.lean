@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3WACore
 public import CFSG.ClassicalInvolution.Q3.Q3WSimply
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -30,7 +32,7 @@ theorem pow_four_of_mem_center_spinPlus {n : ℕ} (hn : 3 ≤ n) {K : Type} [Fie
   obtain ⟨v₀, hv₀⟩ := exists_map_ne_zero_of_hypPair _ (plusPair K (⟨0, by omega⟩ : Fin n))
   have hc2 : c * c = 1 := by
     have h := map_spinAction (quadPlus n K) z v₀
-    rw [hc, map_smul_eq_sq] at h
+    rw [hc, ClassicalGroups.Orthogonal.map_smul_eq_sq] at h
     have h' : (c ^ 2 - 1) * (quadPlus n K) v₀ = 0 := by rw [sub_mul, h, one_mul, sub_self]
     linear_combination (mul_eq_zero.mp h').resolve_right hv₀
   have hzz : z * z ∈ (spinAction (quadPlus n K)).ker := by
@@ -70,7 +72,7 @@ theorem exists_theta_plusDatum3 {n : ℕ} (hn : 6 ≤ n) {F : Type} [Field F] [F
   have hLle : ∀ k, L k ≤ X := fun k => le_iSup L k
   obtain ⟨Ψ, hsurj, hker, -, -, -, hnodes⟩ := weakCT3_spinPlus (n := n - 2) hadm hn3' hF
     (X := ↥X) (fun k => (L k).subgroupOf X)
-    (CFSG.ClassicalInvolution.Generic.iSup_subgroupOf_self L)
+    (iSup_subgroupOf_self L)
     (fun i j hij h1 h2 a ha b hb => by
       have hc : cartanD n (nodeD (n := n) (by omega) i) (nodeD (n := n) (by omega) j) = 0 := by
         refine (CFSG.Timmesfeld.LevisSpin.cartanD_of_not_edgeD ?_ ?_ ?_).1
@@ -83,7 +85,7 @@ theorem exists_theta_plusDatum3 {n : ℕ} (hn : 6 ≤ n) {F : Type} [Field F] [F
     (fun i j hij => by
       obtain ⟨W, hW⟩ := standardPair_plusDatum_edge (F := F) hn3 ((edgeD_shift (by omega)).mp hij)
       have hWle : W ≤ X :=
-        (linearBlockStandardPair_le_sup hW).trans (sup_le (hLle i) (hLle j))
+        (RouteD.linearBlockStandardPair_le_sup' hW).trans (sup_le (hLle i) (hLle j))
       exact ⟨W.subgroupOf X, CFSG.ClassicalInvolution.Generic.linearBlockStandardPair_subgroupOf
         hWle hW⟩)
   refine ⟨X.subtype.comp Ψ, ?_, ?_, ?_⟩

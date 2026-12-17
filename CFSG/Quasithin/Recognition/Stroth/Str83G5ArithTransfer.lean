@@ -15,10 +15,6 @@ namespace CFSG.Quasithin.Stroth.G5
 
 variable {n : ℕ}
 
-theorem sgn_false : sgn (n := n) false = 1 := rfl
-
-theorem sgn_true : sgn (n := n) true = -1 := rfl
-
 theorem contrib_eq_map (k₀ m₀ : ZMod (2 ^ n - 1)) (b : Bool) (l : ℤ) (d : ℕ) :
     Pattern.contrib k₀ m₀ (sgn b) l d = (labContrib b l d).map (Lab.val k₀ m₀) := by
   unfold Pattern.contrib labContrib

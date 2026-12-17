@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafInputs
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -19,19 +20,11 @@ private theorem e16_arith_pow_two_mul_mod_eight {q : ℕ} (hq : q % 4 = 1) (k : 
   rw [pow_mul, Nat.pow_mod, e16_arith_sq_mod_eight hq, one_pow]
   norm_num
 
-private theorem e16_arith_eight_dvd_pow_two_mul {q : ℕ} (hq : q % 4 = 1) (k : ℕ) :
-    8 ∣ q ^ (2 * k) - 1 := by
-  have := e16_arith_pow_two_mul_mod_eight hq k
-  omega
-
-private theorem e16_arith_eight_dvd_two {q : ℕ} (hq : q % 4 = 1) : 8 ∣ q ^ 2 - 1 :=
-  e16_arith_eight_dvd_pow_two_mul hq 1
-
 private theorem e16_arith_eight_dvd_six {q : ℕ} (hq : q % 4 = 1) : 8 ∣ q ^ 6 - 1 :=
-  e16_arith_eight_dvd_pow_two_mul hq 3
+  e16_arith_eight_dvd_sq_sub_one hq 3
 
 private theorem e16_arith_eight_dvd_eight {q : ℕ} (hq : q % 4 = 1) : 8 ∣ q ^ 8 - 1 :=
-  e16_arith_eight_dvd_pow_two_mul hq 4
+  e16_arith_eight_dvd_sq_sub_one hq 4
 
 private theorem e16_arith_two_pow_five_dvd_mul {a b : ℕ} (ha : 8 ∣ a) (hb : 8 ∣ b) :
     2 ^ 5 ∣ a * b := by
@@ -42,10 +35,6 @@ private theorem e16_arith_two_pow_five_mul_two_dvd_mul {a b : ℕ} (ha : 8 ∣ a
     2 ^ 5 * 2 ∣ a * b := by
   have h : 2 ^ 5 * 2 ∣ 8 * 8 := ⟨1, by norm_num⟩
   exact Nat.dvd_trans h (mul_dvd_mul ha hb)
-
-private theorem e16_arith_sub_one_dvd_sq_sub_one (q : ℕ) : q - 1 ∣ q ^ 2 - 1 := by
-  have := Nat.sub_dvd_pow_sub_pow q 1 2
-  rwa [one_pow] at this
 
 private theorem e16_arith_mul_dvd_of_dvd_three {g N : ℕ} (hg : g ∣ 3) (h2 : 2 ^ 5 ∣ N)
     (hgN : g ∣ N) : 2 ^ 5 * g ∣ N :=
@@ -90,7 +79,7 @@ theorem e16_arith_E6 {n q : ℕ} (hq : q % 4 = 1) :
   have hgN : Nat.gcd 3 (q - 1) ∣ lieOrderNumerator .E6 n q := by
     rw [hN]
     exact Nat.dvd_trans (Nat.dvd_trans (Nat.gcd_dvd_right 3 (q - 1))
-      (e16_arith_sub_one_dvd_sq_sub_one q)) (Dvd.dvd.mul_left (dvd_mul_left _ _) _)
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q)) (Dvd.dvd.mul_left (dvd_mul_left _ _) _)
   rw [hd]
   exact e16_arith_mul_dvd_of_dvd_three (Nat.gcd_dvd_left 3 (q - 1)) h2 hgN
 

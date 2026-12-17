@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Curtis.UnitaryLevi.BlockIbVoidCore
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.LiftAct
 public import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockToralCensusDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -52,43 +54,6 @@ section Data
 
 variable {Y : Type} [Group Y] [Finite Y] {Lb Pb D : Subgroup Y} {x : Y}
 
-omit [Finite Y] in
-private theorem exists_mul_of_mem_sup_commute' {A B : Subgroup Y}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : Y} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let P : Subgroup Y :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', mul_mem ha ha', b * b', mul_mem hb hb', ?_⟩
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [hAB a' ha' b hb]
-          _ = a * a' * (b * b') := by group
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, inv_mem ha, b⁻¹, inv_mem hb, ?_⟩
-        rw [mul_inv_rev, ← hAB a⁻¹ (inv_mem ha) b⁻¹ (inv_mem hb)] }
-  have hle : A ⊔ B ≤ P := sup_le (fun a ha => ⟨a, ha, 1, one_mem _, by simp⟩)
-    (fun b hb => ⟨1, one_mem _, b, hb, by simp⟩)
-  exact hle hx
-
-omit [Finite Y] in
-private theorem le_normalizer_centralizer (Lb : Subgroup Y) :
-    Lb ≤ Subgroup.normalizer (Subgroup.centralizer (Lb : Set Y) : Set Y) := by
-  have key : ∀ g ∈ Lb, ∀ c, c ∈ Subgroup.centralizer (Lb : Set Y) → g * c * g⁻¹ ∈
-      Subgroup.centralizer (Lb : Set Y) := by
-    intro g hg c hc
-    have : g * c * g⁻¹ = c := by
-      rw [Subgroup.mem_centralizer_iff.mp hc g hg]; group
-    rwa [this]
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨fun hh => key g hg h hh, fun hh => ?_⟩
-  have := key g⁻¹ (Lb.inv_mem hg) _ hh
-  simpa [mul_assoc] using this
-
 theorem ne_borel_of_blockIb (hP : BlockIbParab Lb Pb) (hD : BlockIbData Lb Pb D x) :
     ∀ T : Subgroup Y, IsSylowTwoOf T Lb → Pb ≠ Lb ⊓ Subgroup.normalizer (T : Set Y) := by
   intro T hT hPT
@@ -96,7 +61,7 @@ theorem ne_borel_of_blockIb (hP : BlockIbParab Lb Pb) (hD : BlockIbData Lb Pb D 
     rw [hPT]; exact isSolvable_borel hT
   have hPL : Pb ≤ Lb := hP.parab.1
   have hDC : D ≤ Subgroup.centralizer (Lb : Set Y) :=
-    le_of_perfect_of_isSolvable (hPL.trans (le_normalizer_centralizer Lb)) hsol hD.Dperf hD.Dle
+    le_of_perfect_of_isSolvable (hPL.trans (le_normalizer_cent Lb)) hsol hD.Dperf hD.Dle
   exact hD.hxC (hDC hD.hx)
 
 theorem compParab_of_blockIb (hP : BlockIbParab Lb Pb) (hD : BlockIbData Lb Pb D x)
@@ -110,7 +75,7 @@ theorem exists_inner_three (hP : BlockIbParab Lb Pb) (hD : BlockIbData Lb Pb D x
   have hPL : Pb ≤ Lb := hP.parab.1
   have hcomm : ∀ a ∈ Pb, ∀ b ∈ Subgroup.centralizer (Lb : Set Y), a * b = b * a :=
     fun a ha b hb => Subgroup.mem_centralizer_iff.mp hb a (hPL ha)
-  obtain ⟨p, hp, c, hc, hxpc⟩ := exists_mul_of_mem_sup_commute' hcomm (hD.Dle hD.hx)
+  obtain ⟨p, hp, c, hc, hxpc⟩ := exists_mul_of_mem_sup_of_comm hcomm (hD.Dle hD.hx)
   have hpc : Commute p c := hcomm p hp c hc
   have hp3 : p ^ 3 * c ^ 3 = 1 := by
     rw [← hpc.mul_pow, ← hxpc]; exact hD.hx3

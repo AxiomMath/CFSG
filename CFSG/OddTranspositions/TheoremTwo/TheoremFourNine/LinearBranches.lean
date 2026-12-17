@@ -6,6 +6,7 @@ public import CFSG.GH74.GLS.SP.Local.SPLTabL2
 public import CFSG.OddTranspositions.TheoremTwo.TheoremFourNine.FiniteA5
 public import CFSG.OddTranspositions.TheoremTwo.TheoremFourNine.Recognition
 public import CFSG.OddTranspositions.TheoremTwo.TheoremFourNine.SylowSixteen
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_3
 
 public section
 
@@ -115,16 +116,6 @@ theorem index_le_two_of_commutator_le {D : Set G} (hS : CFSG.Timmesfeld.Bridge.A
   rw [h1]
   nlinarith
 
-theorem three_le_of_isOddPrimePower {q : ℕ} (hq : IsOddPrimePower q) : 3 ≤ q := by
-  obtain ⟨p, n, hp, hpo, hn, rfl⟩ := hq
-  have : 3 ≤ p := by
-    rcases hp.eq_two_or_odd' with h | h
-    · exact absurd (h ▸ hpo) (by decide)
-    · obtain ⟨k, hk⟩ := h; have := hp.two_le; omega
-  calc 3 ≤ p := this
-    _ = p ^ 1 := (pow_one p).symm
-    _ ≤ p ^ n := Nat.pow_le_pow_right hp.pos hn
-
 theorem isOddPrimePower_of_sq {F : Type} [Field F] [Finite F] {q : ℕ}
     (hq : IsOddPrimePower q) (h : Nat.card F ^ 2 = q) : IsOddPrimePower (Nat.card F) := by
   classical
@@ -149,7 +140,7 @@ theorem card_le_120_of_pgl2 {C : Type} [Group C] [Finite C] {F₀ : Type} [Field
     have : IsSimpleGroup (PSL2 F₀) := Matrix.ProjectiveSpecialLinearGroup.rank_two_simple (by omega)
     exact eJ.isSimpleGroup
   have hXJ : X ≤ J := by
-    rw [← CFSG.GH74.Generic.S45.a5_perfect eX, Subgroup.commutator_le]
+    rw [← Quasithin.C124.YL.H6.commutator_eq_self_of_equiv_alt_five eX, Subgroup.commutator_le]
     intro x _ y _
     rw [commutatorElement_def]
     exact commutatorElement_mem_of_index_two hJ2 x y
@@ -214,7 +205,7 @@ theorem Config.eq_of_normal_psl2 (hQ : Config D u w v z a K₁ S') {L N₀ : Sub
   have h60 : 60 ∣ Nat.card N₀ := by
     have := Subgroup.card_dvd_of_le hK₁N₀; rwa [Nat.card_congr eK.toEquiv, h60K] at this
   have hK3 : 3 < Nat.card K := by
-    rcases eq_or_lt_of_le (three_le_of_isOddPrimePower hK) with h | h
+    rcases eq_or_lt_of_le (ABGTheoremB.TotallyInverted.OmnibusDConjugacyQD.three_le_of_isOddPrimePower hK) with h | h
     · exfalso
       rw [Nat.card_congr eN.toEquiv, psl2_card_formula K hK, ← h] at h60
       norm_num at h60
@@ -282,7 +273,7 @@ theorem Config.eq_of_normal_psl2 (hQ : Config D u w v z a K₁ S') {L N₀ : Sub
       set q := Nat.card F₀ with hq
       have hCcard : Nat.card C = 2 * (q * (q ^ 2 - 1) / 2) := by
         rw [← J.index_mul_card, hJ2, Nat.card_congr eJ.toEquiv, psl2_card_formula F₀ hF₀odd]
-      have hq3 := three_le_of_isOddPrimePower hF₀odd
+      have hq3 := ABGTheoremB.TotallyInverted.OmnibusDConjugacyQD.three_le_of_isOddPrimePower hF₀odd
       have hqodd : Odd q := by obtain ⟨p, n, hp, hpo, -, h⟩ := hF₀odd; rw [h]; exact hpo.pow
       have hq3' : 3 < q := by
         rcases eq_or_lt_of_le hq3 with h | h

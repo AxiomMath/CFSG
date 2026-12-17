@@ -28,7 +28,7 @@ theorem TightStd.toTightBranch (h : TightStd p f K z) : TightStdDelta p f K z :=
 theorem normEq_of_tightBranch (ht : TightBranch p f K z) :
     Subgroup.normalizer (K : Set G) = Subgroup.centralizer ({z} : Set G) := by
   have hz := ht.branch.member
-  have hKC : K ≤ Subgroup.centralizer ({z} : Set G) := isSubnormal_le hz.subnormal
+  have hKC : K ≤ Subgroup.centralizer ({z} : Set G) := IsSubnormal.le hz.subnormal
   let Q : Sylow 2 K := Classical.choice Sylow.nonempty
   have hU : UniqueInvolutionNormal K z :=
     uniqueInvolutionNormal_of_edgeless hz.orderOf_eq_two hz.mem hKC ht.control ht.edgeless Q

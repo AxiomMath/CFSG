@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.CSide.Setup
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.CSide.GrpShapeA
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.CSide.GrpShapeB
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.OfMulEquivAux
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 @[expose] public section
 
@@ -17,12 +19,6 @@ open Subgroup CFSG.EvenSporadicStandard.HNRecog.Fpf CFSG.EvenSporadicStandard.HN
 
 variable {C : Type} [Group C] {Q : Subgroup C} [hQn : Q.Normal]
   [Module (ZMod 2) (Additive (Group.Abelianization Q))]
-
-private theorem cs_isConj_orderOf_eq {G : Type*} [Group G] {x y : G} (h : IsConj x y) :
-    orderOf x = orderOf y := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  rw [← hc, ← MulAut.conj_apply]
-  exact ((MulAut.conj c).orderOf_eq x).symm
 
 private noncomputable def cs_centralizerEquiv (S : CSideSetup C Q) {σ : C}
     (hσL : σ ∈ commutator C) :
@@ -77,7 +73,7 @@ theorem CSideSetup.shape_conj (S : CSideSetup C Q) {p : ℕ} (hp : p = 3 ∨ p =
     (hc : IsConj (S.θ ⟨σ, hσL⟩).1 (S.θ ⟨σ, hσL⟩).2) :
     IsShapeZpWrTwo p ↥(Subgroup.centralizer ({(σ : C ⧸ Q)} : Set (C ⧸ Q))) := by
   have hge : orderOf (S.θ ⟨σ, hσL⟩).1 = orderOf (S.θ ⟨σ, hσL⟩).2 :=
-    cs_isConj_orderOf_eq hc
+    Section3.orderOf_eq_of_isConj_five hc
   have hx : orderOf (S.θ ⟨σ, hσL⟩).1 = p := by
     rw [← hg, Prod.orderOf, hge, Nat.lcm_self]
   have hy : orderOf (S.θ ⟨σ, hσL⟩).2 = p := by rw [← hge]; exact hx

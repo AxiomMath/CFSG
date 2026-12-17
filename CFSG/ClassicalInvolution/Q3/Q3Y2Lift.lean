@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Balance.BootstrapGeneration
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -8,7 +9,7 @@ namespace CFSG.ClassicalInvolution.Q3.Q3Y2
 
 open CFSG.Open CFSG.ClassicalInvolution
 open CFSG.ClassicalInvolution.Balance (oddCoreIn)
-open CFSG.ClassicalInvolution.Balance.Bootstrap (map_inf_centralizer_eq isPGroup_two_of_sq_eq_one)
+open CFSG.ClassicalInvolution.Balance.Bootstrap (map_inf_centralizer_eq)
 
 section Lift
 
@@ -35,7 +36,7 @@ theorem centralizer_mk_le {f : G} (hf : f ∈ Y) (hf2 : f * f = 1)
     rw [← zpow_add, ← two_mul, zpow_mul, zpow_two, hsq, one_zpow]
   have hnorm : E ≤ Subgroup.normalizer ((⊤ : Subgroup ↥Y) : Set ↥Y) := fun x _ =>
     (Subgroup.mem_normalizer_iff).mpr fun h => by simp
-  have key := map_inf_centralizer_eq π (odd_card_ker_mk Y) E ⊤ (isPGroup_two_of_sq_eq_one hE2)
+  have key := map_inf_centralizer_eq π (odd_card_ker_mk Y) E ⊤ (isPGroup_two_of_sq hE2)
     hnorm
   have hqmem : q ∈ (⊤ : Subgroup ↥Y).map π ⊓ Subgroup.centralizer (E.map π : Set _) := by
     refine ⟨?_, Subgroup.mem_centralizer_iff.mpr ?_⟩

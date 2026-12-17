@@ -2,6 +2,10 @@ module
 
 public import CFSG.LargeExtraspecial.AS35YFHub
 public import CFSG.LargeExtraspecial.S12InspFamDO
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
 
 public section
 
@@ -38,7 +42,7 @@ theorem asc_exists_orth_mulEquiv {X : Type*} [Group X] {D : Set X} {m : ℕ}
     ⟨φ.trans (((toLinEquiv (Fin (2 * m)) (ZMod 2)).subgroupMap _).trans
       (MulEquiv.subgroupCongr hmap)), fun x => rfl⟩
   exact ⟨ψ, v, hv, fun x => by
-    rw [hψ, hφt, toLinEquiv_orthTransvectionGL, reflect_apply_of_map_eq_one hv]⟩
+    rw [hψ, hφt, toLinEquiv_orthTransvectionGL, LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hv]⟩
 
 section Generic
 
@@ -66,8 +70,8 @@ theorem asc_false_of_orth_ge_four_gen
   have : Finite (perp Q v y ≃ₗ[ZMod 2] perp Q v y) :=
     Finite.of_injective _ DFunLike.coe_injective
   have hns : ¬ Group.IsSolvable
-      (LinearMap.BilinForm.isometryGroup ((bil Q).restrict (perp Q v y))) := by
-    refine s12_not_isSolvable_of_simple ?_
+      (LinearMap.isometryGroup ((bil Q).restrict (perp Q v y))) := by
+    refine not_isSolvable_of_simple ?_
     rw [card_isometryGroup_two _ hB' hnd' hdim]
     exact S12InspO.not_prime_card_sp (by omega)
   have hker : ∀ k ∈ (rho hQ hv hyv _ ht').ker, ∀ x, k * x = x * k := fun k hk =>
@@ -114,9 +118,9 @@ theorem asc_false_of_orth_six_gen
     exact S12InspO.mul_comm_of_eq_one_or_eq
       (S12InspO.rho_ker_eq hQ hv hyv _ ht' (MonoidHom.mem_ker.mpr hk))
   obtain ⟨σ', hσ', hker'⟩ := S12InspO.exists_commutator_hom σ hcomm6 hker
-  have := S12InspO.isSimpleGroup_alternatingGroup_six
+  have := isSimpleGroup_alt6
   exact asc_false_of_centralizer_commutator_hom_simple_equiv hub h𝒜 ψ
-    S12InspO.not_isSolvable_alternatingGroup_six σ' hσ' hker'
+    not_isSolvable_alt_six σ' hσ' hker'
 
 end Generic
 

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S12Cent2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -177,10 +180,10 @@ theorem PA11.exists_PA12_of_wj (hb : PAB G L t E W z) (a : PA11 L t E z) (h : a.
   have hwtj : (t * w * t⁻¹) * j = j * (t * w * t⁻¹) :=
     (mem_centralizer_iff.1 (a.K₁_K₁t hjK) _ (conj_mem_conjSub hwK))
   have hHeq : conjSub t a.X ⊓ Cen j = conjSub t a.X := by
-    refine eq_of_card_nine (X := conjSub t a.X) (by rw [card_conjSub]; exact a.X_card)
-      inf_le_left (y := t * a.x * t⁻¹) (z := t * w * t⁻¹) ?_ ?_ ?_ ?_
+    refine eq_of_card_nine (E := conjSub t a.X) (by rw [card_conjSub]; exact a.X_card)
+      inf_le_left (a := t * a.x * t⁻¹) (b := t * w * t⁻¹) ?_ ?_ ?_ ?_
     · exact Subgroup.mem_inf.2 ⟨hxtX, mem_Cen.2 hjxt.symm⟩
-    · rw [orderOf_conj_eq]; exact a.x_ord
+    · rw [Monster.GMS.orderOf_conj_aux]; exact a.x_ord
     · exact Subgroup.mem_inf.2 ⟨hwtX, mem_Cen.2 hwtj⟩
     · intro hm
       obtain ⟨n, hn⟩ := mem_zpowers_iff.1 hm

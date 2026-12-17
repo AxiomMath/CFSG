@@ -153,9 +153,9 @@ theorem linearCell_of_checks (hσ : sigInvK = true)
     obtain ⟨k, hkl, hkc⟩ := twist_index lam c hlam0 hc
     have hG : (g : V7 →ₗ[ZMod 3] V7) = twL k := by
       apply ext_e0_hvec
-      · rw [LinearEquiv.coe_coe, hge0, twL_e0, hkl]
+      · rw [LinearEquiv.coe_toLinearMap, hge0, twL_e0, hkl]
       · intro i
-        rw [LinearEquiv.coe_coe, hgcor, twL_hvec, hkc]
+        rw [LinearEquiv.coe_toLinearMap, hgcor, twL_hvec, hkc]
     have hk : (k : Nat) < 4 := k.isLt
     obtain ⟨y, hy, μ, hμ, hℓy⟩ := eq_smul_decV_line hℓD hℓ0
     have hfixy : ∀ ρ ∈ Aℓ, ρ (decV y) = decV y := by

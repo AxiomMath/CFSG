@@ -3,6 +3,7 @@ module
 public import Mathlib
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S25N4
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S25Nu5
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
 
 public section
 
@@ -19,8 +20,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open CFSG.ClassicalInvolution.Asc77.T3
 open CFSG.ClassicalInvolution.Hat2A7M.Asc77.T7F2 (Hyp25T)
 open scoped MatrixGroups commutatorElement
-
-instance : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
 
 section Models
 
@@ -99,7 +98,7 @@ theorem a7_false_of_ff5 (h11 : A7C25_11) (hyp : Hyp25A7 Ω K K' W S R R' z t u�
     ⟨y, hyR', hy4, hya, hmem y (h.hR'syl.1 hyR') (Subgroup.mem_centralizer_singleton_iff.mpr hya)
       (IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, hy4]; norm_num))⟩
   have hlt : Nat.card ↥(Subgroup.centralizer ({a} : Set G)) < Nat.card G :=
-    fs_card_centralizer_lt (exists_noncomm_of_swap h) ha1
+    card_centralizer_lt (exists_noncomm_of_swap h) ha1
   have hIH : CITBelowU 5 1 (Nat.card G) :=
     (citBelowT_iff_citBelowU hp h5 _).mp (h.hs.stand.below5 1 (by norm_num))
   rcases fs_typed hp h5 hIH h hat hzA hL hy hlt with hz | h5' | h6'

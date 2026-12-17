@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.KFacts.K72SLPiIdent
 import CFSG.RankThree.PartTwo.KFacts.AutKindsUnique
 import CFSG.RankThree.PartTwo.KFacts.K72OutL3
 import CFSG.LocalAnalysis.ComponentInitial.QTNQRLinearUnitaryOuterDerivedLinear
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -19,13 +20,6 @@ open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (glAut)
 open Matrix
 
 section Comm
-
-theorem map_mem_commutator {G H : Type*} [Group G] [Group H] (f : G →* H) {g : G}
-    (hg : g ∈ commutator G) : f g ∈ commutator H := by
-  have h1 : f g ∈ (commutator G).map f := ⟨g, hg, rfl⟩
-  rw [commutator_def, Subgroup.map_commutator] at h1
-  rw [commutator_def]
-  exact Subgroup.commutator_mono le_top le_top h1
 
 theorem conj_mem_commutator {S : Type*} [Group S] [Group.IsPerfect S] (s : S) :
     MulAut.conj s ∈ commutator (MulAut S) := by
@@ -91,21 +85,16 @@ theorem slConjugation_diagUnits_mem_commutator [Finite K] [CharP K 2] (d : Kˣ) 
   rwa [slFieldAut_mul_slConjugation_mul_inv, frobGL_diagUnits_frobenius, ← map_inv, ← map_mul,
     mul_inv_cancel_right] at h
 
-theorem det_diagUnits (d : Kˣ) : Matrix.GeneralLinearGroup.det (diagUnits d 1 1) = d := by
-  apply Units.ext
-  rw [Matrix.GeneralLinearGroup.val_det_apply, coe_diagUnits, det_diagonal, Fin.prod_univ_three]
-  simp
-
 theorem det_diagUnits_inv_mul (A : GL (Fin 3) K) :
     (((diagUnits (Matrix.GeneralLinearGroup.det A) 1 1)⁻¹ * A : GL (Fin 3) K) :
       Matrix (Fin 3) (Fin 3) K).det = 1 := by
-  rw [← Matrix.GeneralLinearGroup.val_det_apply, map_mul, map_inv, det_diagUnits, inv_mul_cancel,
+  rw [← Matrix.GeneralLinearGroup.val_det_apply, map_mul, map_inv, LocalAnalysis.RankThreeTheoremC.SL3E27.det_diagUnits_one_one, inv_mul_cancel,
     Units.val_one]
 
 theorem slConjugation_mem_commutator [Finite K] [CharP K 2] (A : GL (Fin 3) K) :
     slConjugation 3 K A ∈ commutator (MulAut (SpecialLinearGroup (Fin 3) K)) := by
   have : Group.IsPerfect (SpecialLinearGroup (Fin 3) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
   set D := diagUnits (Matrix.GeneralLinearGroup.det A) 1 1 with hD
   set S : SpecialLinearGroup (Fin 3) K := ⟨((D⁻¹ * A : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K),
     det_diagUnits_inv_mul A⟩ with hSdef
@@ -133,16 +122,6 @@ theorem commutator_le_psuConj_range (h : UnitaryFieldData p f K) (hq2 : 2 < p ^ 
   rw [commutatorElement_def]
   exact commutator_mem_psuConj_range h hq2 σ τ
 
-theorem suField_mul_suConj_mul_inv (h : UnitaryFieldData p f K) (σ : K ≃+* K)
-    (A : unitaryIsom3 h) :
-    suField h σ * suConj h A * (suField h σ)⁻¹ =
-      suConj h ⟨glAut σ A, glAut_mem_unitaryIsom3 σ A.2⟩ := by
-  refine MulEquiv.ext fun g => Subtype.ext ?_
-  rw [← map_inv, MulAut.mul_apply, MulAut.mul_apply, coe_suField, coe_suConj, coe_suField,
-    coe_suConj, map_mul, map_mul, map_inv, ← MulAut.mul_apply, mul_inv_cancel, MulAut.one_apply,
-    Subgroup.coe_inv, map_inv]
-  rfl
-
 theorem suConj_diagUnits_mem_commutator [CharP K 2] (h : UnitaryFieldData p f K) {d : Kˣ}
     (hD : diagUnits d 1 1 ∈ unitaryIsom3 h) :
     suConj h ⟨diagUnits d 1 1, hD⟩ ∈ commutator (MulAut (unitarySU p f K 3)) := by
@@ -154,7 +133,7 @@ theorem suConj_diagUnits_mem_commutator [CharP K 2] (h : UnitaryFieldData p f K)
     change glAut (frobeniusEquiv K 2) (diagUnits d 1 1) * (diagUnits d 1 1)⁻¹ = diagUnits d 1 1
     rw [glAut_eq_frobGL, frobGL_diagUnits_frobenius, mul_inv_cancel_right]
   have hc := mul_mul_inv_mul_inv_mem_commutator (suField h (frobeniusEquiv K 2)) (suConj h D)
-  rwa [suField_mul_suConj_mul_inv, ← map_inv, ← map_mul, heq] at hc
+  rwa [LocalAnalysis.RankThreeTheoremC.SL3LiftUnitaryField.suField_mul_suConj_mul_inv, ← map_inv, ← map_mul, heq] at hc
 
 theorem suConj_mem_commutator [CharP K 2] (h : UnitaryFieldData p f K) (hq2 : 2 < p ^ f)
     (A : unitaryIsom3 h) : suConj h A ∈ commutator (MulAut (unitarySU p f K 3)) := by

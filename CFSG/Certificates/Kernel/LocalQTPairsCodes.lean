@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.LocalQT.Pairs
 public import CFSG.Certificates.Kernel.LocalQTEvalZKProved
 public import CFSG.Certificates.Kernel.LocalQTTab2KSound
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporM12CheckInputs
+import CFSG.Init.Prelude
+import CFSG.Init.Core
 
 public section
 
@@ -34,7 +36,7 @@ theorem memL_cX (L : List X12) (x : X12) : memL (cX x) (L.map cX) = decide (x �
   rw [Bool.eq_iff_iff, memL_iff, mem_map_cX, decide_eq_true_iff]
 
 theorem comm_cX (x y : X12) : P.comm 12 (cX x) (cX y) = (x * y == y * x) := by
-  rw [Bool.eq_iff_iff, P.comm, cX_mul, cX_mul, P.beq_iff, beq_iff_eq]
+  rw [Bool.eq_iff_iff, P.comm, cX_mul, cX_mul, beq_eq_true, beq_iff_eq]
   exact ⟨cX_inj, fun h => h ▸ rfl⟩
 
 theorem enc_inj {x y : X12} (h : enc x = enc y) : x = y := by
@@ -259,7 +261,7 @@ theorem sortN_perm (l : List ℕ) : (sortN l).Perm l := by
     induction m with
     | zero =>
       change (List.map (fun x => [x]) l).flatten.Perm l
-      rw [T2.flatten_singletonsT]
+      rw [flatten_singletons]
     | succ m ih => exact (T2.passGoT_perm _ none).trans ih
   exact key 17
 

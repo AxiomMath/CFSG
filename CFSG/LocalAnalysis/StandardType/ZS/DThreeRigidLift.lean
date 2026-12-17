@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.ZS.ReflQuotient
 public import CFSG.Fischer.Classification.Orthogonal3.Model
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -127,7 +128,7 @@ private theorem zlf_commute_iff_B {B : LinearMap.BilinForm (ZMod 3) U}
             rw [LinearMap.BilinForm.smul_right]
         _ = ((B a b * B x a) * B a b) • a := by rw [smul_smul]
         _ = B x a • a := by
-              rw [mul_comm (B a b) (B x a), mul_assoc, F3.mul_self_of_ne_zero hc0]
+              rw [mul_comm (B a b) (B x a), mul_assoc, sign_sq hc0]
               simp
     refine hst (LinearEquiv.ext fun x => ?_)
     rw [hs x, ht x, hba, hfix x]
@@ -219,9 +220,9 @@ private theorem zlf_adjust_root {m : ℕ} {f : LinearMap.BilinForm (ZMod 3) (Fin
         by_contra h
         exact hi (huniq i i₀ h hi₀))
     have hεε : (f (y i₀) v * B (u i₀) a) * (f (y i₀) v * B (u i₀) a) = 1 := by
-      rw [mul_mul_mul_comm, F3.mul_self_of_ne_zero hi₀, F3.mul_self_of_ne_zero hBne, mul_one]
+      rw [mul_mul_mul_comm, sign_sq hi₀, sign_sq hBne, mul_one]
     have hεx : (f (y i₀) v * B (u i₀) a) * B (u i₀) a = f (y i₀) v := by
-      rw [mul_assoc, F3.mul_self_of_ne_zero hBne, mul_one]
+      rw [mul_assoc, sign_sq hBne, mul_one]
     refine ⟨(f (y i₀) v * B (u i₀) a) • a, ?_, ?_, ?_⟩
     · have h1 : B ((f (y i₀) v * B (u i₀) a) • a) ((f (y i₀) v * B (u i₀) a) • a) =
           (f (y i₀) v * B (u i₀) a) * (f (y i₀) v * B (u i₀) a) * B a a := by

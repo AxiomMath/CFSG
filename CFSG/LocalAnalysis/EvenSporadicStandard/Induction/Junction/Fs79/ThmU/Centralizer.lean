@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Fs79.ThmU.Swap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -11,11 +15,6 @@ open Subgroup CFSG.EvenSporadicStandard.Solomon78 CFSG.EvenSporadicStandard.Indu
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_of_centralizes {M : Subgroup G} {g : G} (hg : ∀ m ∈ M, g * m = m * g) :
-    g ∈ normalizer (M : Set G) :=
-  Subgroup.centralizer_le_normalizer (M : Set G)
-    (Subgroup.mem_centralizer_iff.2 fun m hm => (hg m hm).symm)
 
 namespace SwapConfig
 
@@ -40,7 +39,7 @@ theorem relIndex_normalizer_eq_two [Finite G] (h : SwapConfig B x y M) {P : Subg
   have hxbP : x * b ∈ P := P.mul_mem hxP hbP
   have hsupp : cj b M = M ∨ cj b M = cj x M :=
     h.cj_mem_support (Subgroup.mem_centralizer_singleton_iff.1 (hPy hbP)) (hPB b hbP)
-  have hmap : cj (x * b) M = cj x (cj b M) := (map_conj_map_conj M b x).symm
+  have hmap : cj (x * b) M = cj x (cj b M) := (LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj M b x).symm
   have hpx : x * b ∈ P ⊓ normalizer (M : Set G) ↔ x * b ∈ normalizer (M : Set G) :=
     ⟨fun hh => hh.2, fun hh => ⟨hxbP, hh⟩⟩
   have hpb : b ∈ P ⊓ normalizer (M : Set G) ↔ b ∈ normalizer (M : Set G) :=
@@ -61,8 +60,8 @@ theorem not_alt3 [Finite G] {B M N L : Subgroup G} {x y r : G} (hxy : x * y = y 
     (hSr : SwapConfig B x r N) (hL : IsCompIn L (centralizer ({r} : Set G)))
     (hML : ¬ ∀ m ∈ M, ∀ l ∈ L, m * l = l * m) (hLy : cj y L ≠ L) (hMle : M ≤ L ⊔ cj y L)
     (hcard : Nat.card M = Nat.card L) : False := by
-  have hxx : x * x = 1 := mul_self_eq_one_of_orderOf hSy.x_ord
-  have hyy : y * y = 1 := mul_self_eq_one_of_orderOf hSy.y_ord
+  have hxx : x * x = 1 := mul_self_eq_one_of_orderOf_eq_two hSy.x_ord
+  have hyy : y * y = 1 := mul_self_eq_one_of_orderOf_eq_two hSy.y_ord
   have hxX : x ∈ centralizer ({r} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.2 hxr
   have hyX : y ∈ centralizer ({r} : Set G) :=
@@ -165,10 +164,6 @@ theorem not_alt3 [Finite G] {B M N L : Subgroup G} {x y r : G} (hxy : x * y = y 
         · exact absurd (h.trans hLcN.symm) hLy
       exact hcaseA.2 (hxL.trans hy.symm)
 
-theorem isCompIn_nine7 {M X : Subgroup G} (h : IsCompIn M X) :
-    CFSG.CGT.PushingUpLit.CGT6.Nine7.IsCompIn M X :=
-  ⟨h.1, h.2.2, h.isQuasisimple.1.commutator_eq_top, h.isQuasisimple.2.1⟩
-
 theorem involution_bad_and_isCompIn [Finite G] (hLB : LayerBalanceAt G)
     (hglaub : GlaubermanSimplePerfect) {B : Subgroup G} (hB : MaximalF B) {x y : G}
     {M : Subgroup G} (hx : GoodInv B x) (hS : SwapConfig B x y M) (hM : MaximalF M) {r : G}
@@ -176,7 +171,7 @@ theorem involution_bad_and_isCompIn [Finite G] (hLB : LayerBalanceAt G)
     (hrM : ∀ m ∈ M, r * m = m * r) :
     BadInv B r ∧ IsCompIn M (centralizer ({r} : Set G)) ∧
       IsCompIn (cj x M) (centralizer ({r} : Set G)) := by
-  have hyy : y * y = 1 := mul_self_eq_one_of_orderOf hS.y_ord
+  have hyy : y * y = 1 := mul_self_eq_one_of_orderOf_eq_two hS.y_ord
   have hMr : M ≤ centralizer ({r} : Set G) := fun m hm =>
     Subgroup.mem_centralizer_singleton_iff.2 (hrM m hm).symm
   have hxX : x ∈ centralizer ({r} : Set G) :=
@@ -216,7 +211,7 @@ theorem involution_bad_and_isCompIn [Finite G] (hLB : LayerBalanceAt G)
       hglaub (↥L ⧸ Subgroup.center ↥L) hX hev S K hK' hfix
   have htrich :=
     CFSG.CGT.PushingUpLit.CGT6.Nine7.lemma_2_7_two_amb (H := centralizer ({r} : Set G))
-      (t := y) hyX hS.y_ord (isCompIn_nine7 hK) (isCompIn_nine7 hL) hglaubAt
+      (t := y) hyX hS.y_ord (isCompIn_nine7_aux hK) (isCompIn_nine7_aux hL) hglaubAt
   have hMX : IsCompIn M (centralizer ({r} : Set G)) := by
     rcases htrich with hbot | hMle | ⟨hLyconj, hMcomm⟩
     · have hcommML : ∀ m ∈ M, ∀ l ∈ L, m * l = l * m := by

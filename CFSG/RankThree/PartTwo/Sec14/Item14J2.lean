@@ -9,6 +9,11 @@ import CFSG.CharacterTheory.Semidihedral.Local.CoprimeCentralizerQuotient
 import CFSG.RankThree.GroupTheory.SteinbergBYHyperplaneResidual
 import CFSG.RankThree.PartOne.S10.EmbeddingFixedResidual
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -17,19 +22,6 @@ namespace CFSG.RankThree.PartTwo.Sec14
 section J2
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem map_subtype_center_eq (P : Subgroup X) :
-    (Subgroup.center ↥P).map P.subtype = P ⊓ Subgroup.centralizer (P : Set X) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨y.2, Subgroup.mem_centralizer_iff.mpr fun z hz => ?_⟩
-    have := Subgroup.mem_center_iff.mp hy ⟨z, hz⟩
-    exact congrArg Subtype.val this
-  · rintro ⟨hxP, hxC⟩
-    refine ⟨⟨x, hxP⟩, Subgroup.mem_center_iff.mpr fun z => Subtype.ext ?_, rfl⟩
-    exact Subgroup.mem_centralizer_iff.mp hxC z z.2
 
 theorem j2_sylow_facts (h415 : Sec4.Item4_15)
     (hX : Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.J2)) (P : Sylow 3 X) :
@@ -43,14 +35,8 @@ theorem j2_sylow_facts (h415 : Sec4.Item4_15)
         (alternatingGroup (Fin 6)) (Multiplicative (ZMod 3)) := by
   obtain ⟨⟨hHeis, -⟩, -, ⟨hwc, hext, -⟩, -⟩ := h415 X hX P _ rfl _ rfl
   refine ⟨?_, hwc, hext⟩
-  rw [← map_subtype_center_eq, Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
+  rw [← map_center, Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
   exact hHeis.1.2.2.2
-
-omit [Finite X] in
-theorem coe_sylow_smul_eq_map {p : ℕ} (P : Sylow p X) (g : X) :
-    ((g • P : Sylow p X) : Subgroup X) = (P : Subgroup X).map (MulAut.conj g).toMonoidHom := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.pointwise_smul_def]
-  rfl
 
 theorem j2_zpowers_eq (h415 : Sec4.Item4_15)
     (hX : Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.J2)) (P : Sylow 3 X) {z : X}
@@ -80,7 +66,7 @@ theorem j2_zpowers_eq (h415 : Sec4.Item4_15)
     rw [← hg, coe_sylow_smul_eq_map]
   have hZ'Z : Z' = conjugate Z g⁻¹ := by
     rw [hZ', hP', conjugate, inv_inv, hZ, Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective,
-      map_conj_centralizer]
+      burnsideMag568_map_conj_centralizer]
   have hle : conjugate Z g⁻¹ ≤ P := by
     rw [← hZ'Z, ← hzeq]
     exact Subgroup.zpowers_le.mpr hzP
@@ -97,38 +83,6 @@ theorem j2_zpowers_eq_of_mem (h415 : Sec4.Item4_15)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨P, hEP⟩ := hE.exists_le_sylow
   rw [j2_zpowers_eq h415 hX P h₁ (hEP h₁E) hz₁, j2_zpowers_eq h415 hX P h₂ (hEP h₂E) hz₂]
-
-theorem alternatingGroup_six_isPerfect : Group.IsPerfect (alternatingGroup (Fin 6)) := by
-  have hs : IsSimpleGroup (alternatingGroup (Fin 6)) :=
-    alternatingGroup.isSimpleGroup (by norm_num)
-  have hc : Subgroup.center (alternatingGroup (Fin 6)) = ⊥ :=
-    alternatingGroup.center_eq_bot (by norm_num)
-  refine ⟨?_⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator (alternatingGroup (Fin 6)))
-    with h | h
-  · exfalso
-    have htop : (⊤ : Subgroup (alternatingGroup (Fin 6))) ≤
-        Subgroup.centralizer ((⊤ : Subgroup (alternatingGroup (Fin 6))) : Set _) := by
-      rw [← Subgroup.commutator_eq_bot_iff_le_centralizer]
-      exact h
-    rw [Subgroup.coe_top, Subgroup.centralizer_univ, hc, top_le_iff] at htop
-    have : Nontrivial (alternatingGroup (Fin 6)) := hs.toNontrivial
-    exact (bot_ne_top htop).elim
-  · exact h
-
-theorem center_eq_bot_of_mulEquiv_alternating_six {Q : Type*} [Group Q]
-    (e : Q ≃* alternatingGroup (Fin 6)) : Subgroup.center Q = ⊥ := by
-  have hc : Subgroup.center (alternatingGroup (Fin 6)) = ⊥ :=
-    alternatingGroup.center_eq_bot (by norm_num)
-  refine eq_bot_iff.mpr fun x hx => ?_
-  have hex : e x ∈ Subgroup.center (alternatingGroup (Fin 6)) := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    obtain ⟨y', rfl⟩ := e.surjective y
-    rw [← map_mul, ← map_mul, (Subgroup.mem_center_iff.mp hx y')]
-  rw [hc, Subgroup.mem_bot] at hex
-  rw [Subgroup.mem_bot]
-  exact e.injective (by rw [hex, map_one])
 
 theorem j2_centralizer_residual_quasisimple (h415 : Sec4.Item4_15)
     (hX : Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.J2)) {z : X} (hz1 : z ≠ 1)
@@ -186,7 +140,7 @@ theorem j2_centralizer_residual_quasisimple (h415 : Sec4.Item4_15)
       intro q
       obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective N q
       rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp (hZTc hxZ) y]
-    rw [center_eq_bot_of_mulEquiv_alternating_six e₂, Subgroup.mem_bot,
+    rw [center_eq_bot_six e₂, Subgroup.mem_bot,
       QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hcen
     exact hxN hcen
   have hNc : N ≤ Subgroup.center ↥C := hNZ ▸ hZTc
@@ -245,7 +199,7 @@ theorem isQuasisimple_quotient_theta_of_surjective {J Q : Type*} [Group J] [Grou
   have hqo : CFSG.Open.IsQuasisimple Q :=
     (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr hQ
   have hMc : M ≤ Subgroup.center Q := by
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hqo M with h | h
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hqo M with h | h
     · exact h
     · exfalso
       have hsol : Group.IsSolvable ↥M := by
@@ -398,7 +352,7 @@ theorem center_sylow_eq_zpowers_of_j2 (h415 : Sec4.Item4_15)
     omega
   set SG := (S : Subgroup ↥L).map L.subtype
   have hmap : (Subgroup.center ↥SG).map SG.subtype = ZS.map L.subtype := by
-    rw [map_subtype_center_eq]
+    rw [map_center]
     ext x
     constructor
     · rintro ⟨⟨s, hs, rfl⟩, hxC⟩
@@ -428,7 +382,7 @@ theorem aschbacherSolvableCore_eq_pCore_two
       (Subgroup.normal_of_characteristic θ).map π (QuotientGroup.mk'_surjective O)
     have hqo : CFSG.Open.IsQuasisimple (↥L ⧸ O) :=
       (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr hq
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hqo (θ.map π)
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hqo (θ.map π)
       with h | h
     · rw [hc] at h
       have h' := le_bot_iff.mp h
@@ -480,7 +434,7 @@ theorem residual_inf_centralizer_quasisimple (h415 : Sec4.Item4_15)
       J'.map L.subtype := by
     rw [hJ', CFSG.RankThree.GroupTheory.SteinbergBY.map_inSubgroup_perfectResidual_of_injective
       L.subtype L.subtype_injective, hCL,
-      CFSG.RankThree.GroupTheory.SteinbergBY.map_subtype_centralizer_singleton]
+      map_subtype_centralizer]
   obtain ⟨S, hdS, hSd⟩ := hc
   have hd3 : IsPGroup 3 (Subgroup.zpowers d') := S.isPGroup.to_le (Subgroup.zpowers_le.mpr hdS)
   have hO3 : ¬ 3 ∣ Nat.card O := by
@@ -575,9 +529,9 @@ theorem exists_mem_thetaComponentsAt_of_residual {b d : G} (hbd : b * d = d * b)
   set Z₁ := Subgroup.centralizer ({d₁} : Set ↥C₁) with hZ₁
   set Z₂ := Subgroup.centralizer ({x} : Set ↥C₂) with hZ₂
   have hZ₁map : Z₁.map C₁.subtype = C₁ ⊓ C₂ :=
-    CFSG.RankThree.GroupTheory.SteinbergBY.map_subtype_centralizer_singleton C₁ d₁
+    map_subtype_centralizer C₁ d₁
   have hZ₂map : Z₂.map C₂.subtype = C₂ ⊓ C₁ :=
-    CFSG.RankThree.GroupTheory.SteinbergBY.map_subtype_centralizer_singleton C₂ x
+    map_subtype_centralizer C₂ x
   have hZ : Z₁.map C₁.subtype = Z₂.map C₂.subtype := by rw [hZ₁map, hZ₂map, inf_comm]
   obtain ⟨hWC, hW₀⟩ := CFSG.RankThree.PartOne.mem_thetaComponentsAt_iff.mp hW
   have hJW : J ≤ W ⊓ C₂ := Subgroup.map_subtype_le _
@@ -665,3 +619,32 @@ theorem exists_mem_thetaComponentsAt_le_residual (h48 : Sec4.Item4_8) {A : Subgr
 end Lift
 
 end CFSG.RankThree.PartTwo.Sec14
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec14.Res6Order
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open scoped Pointwise
+variable {X : Type} [Group X] [Finite X]
+
+public theorem card_normalizer_center (h415 : Sec4.Item4_15)
+    (hX : Nonempty (X ≃* CFSG.Blueprint.NativeSporadic.J2)) (P : Sylow 3 X) :
+    Nat.card (Subgroup.normalizer
+      (((P : Subgroup X) ⊓ Subgroup.centralizer ((P : Subgroup X) : Set X) : Subgroup X) :
+        Set X)) = 2160 := by
+  obtain ⟨-, -, ⟨-, -, ⟨eN⟩⟩, -⟩ := h415 X hX P _ rfl _ rfl
+  set Z := (P : Subgroup X) ⊓ Subgroup.centralizer ((P : Subgroup X) : Set X) with hZdef
+  have hZ3 : Nat.card Z = 3 := (j2_sylow_facts h415 hX P).1
+  have hPGL : Nat.card (Matrix.ProjGenLinGroup (Fin 2) (GaloisField 3 2)) = 720 := by
+    have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
+    have h := CFSG.GorensteinWalter.pgl2_card_formula (GaloisField 3 2)
+    rw [GaloisField.card 3 2 (by norm_num)] at h
+    rw [h]
+    norm_num
+  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup
+    (Z.subgroupOf (Subgroup.normalizer (Z : Set X))), Nat.card_congr eN.toEquiv, hPGL,
+    Nat.card_congr (Subgroup.subgroupOfEquivOfLe Subgroup.le_normalizer).toEquiv, hZ3]
+
+end CFSG.RankThree.PartTwo.Sec14.Res6Order

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.E0.Support
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -8,8 +9,6 @@ namespace CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.E0
 
 open CFSG.RankThree.PartTwo CFSG.QuasithinUnique CFSG.HardMathSupport.Cooperstein.Coordinator
   CFSG.HardMathSupport.Cooperstein.AlternatingGeometry Equiv Equiv.Perm
-
-theorem zmod_two_cases' (a : ZMod 2) : a = 0 ∨ a = 1 := by revert a; decide
 
 theorem heart_supported_pair {N : ℕ} (hN : Even N) {a b r : Fin N} (hab : a ≠ b) (hra : r ≠ a)
     (hrb : r ≠ b) (v : altHeart N)
@@ -62,7 +61,7 @@ theorem heart_supported_pair {N : ℕ} (hN : Even N) {a b r : Fin N} (hab : a �
       · subst hjb
         simp [hra, hrb, hja, hab']
       · simp [hja, hjb, hconst j hja hjb, hra, hrb]
-  rcases zmod_two_cases' ((x : Fin N → ZMod 2) a - (x : Fin N → ZMod 2) r) with h0 | h1
+  rcases zmod2_cases ((x : Fin N → ZMod 2) a - (x : Fin N → ZMod 2) r) with h0 | h1
   · left
     apply altHeartCoord_injective r
     ext j

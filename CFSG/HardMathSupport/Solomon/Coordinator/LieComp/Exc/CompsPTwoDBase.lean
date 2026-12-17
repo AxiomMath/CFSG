@@ -50,19 +50,13 @@ theorem iform_lift (b : Fin n → Fin τ.rank → ℤ) {M : Matrix (Fin n) (Fin 
   rw [hM]
   ring
 
-theorem corootPair_eq_iform {u : Fin τ.rank → ℤ} (hu : IsRoot τ u) (h2 : iform u u = 2)
-    (v : Fin τ.rank → ℤ) : corootPair u v = iform u v := by
-  have h := corootPair_mul hu v
-  rw [h2] at h
-  omega
-
 theorem lift_coordReflect (b : Fin n → Fin τ.rank → ℤ) {M : Matrix (Fin n) (Fin n) ℤ}
     (hM : ∀ i j, iform (b i) (b j) = M i j) (hroot : ∀ i, IsRoot τ (b i))
     (hdiag : ∀ i, M i i = 2) (i : Fin n) (x : Fin n → ℤ) :
     lift b (coordReflect M i x) = rootReflection (b i) • lift b x := by
   have h2 : iform (b i) (b i) = 2 := by rw [hM, hdiag]
   have hpair : corootPair (b i) (lift b x) = ∑ j, M i j * x j := by
-    rw [corootPair_eq_iform (hroot i) h2, lift, iform_sum_smul_right]
+    rw [StandardType.LangRat.langRatCI_corootPair_eq_iform (hroot i) h2, lift, iform_sum_smul_right]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [hM]
     ring
@@ -86,7 +80,7 @@ theorem exists_weyl_base_transport (hΨ : IsRootComponent Ψ) (e : simpleRoots �
       rw [lift_sub, hxy, sub_self]
       exact iform_self_eq_zero_of_zero
     rw [iform_lift b hbM, ← hform] at h0
-    have h1 := eq_zero_of_iform_self_eq_zero h0
+    have h1 := StandardType.TableCRes.vec_eq_zero_of_iform_self_eq_zero h0
     have hz : rootLift e (x - y) = rootLift e 0 := by rw [h1, rootLift_zero']
     exact sub_eq_zero.1 (rootLift_injective hΨ e hz)
   have hmemΨ : ∀ x, IsOrbitRoot M x → lift b x ∈ Ψ := by
@@ -162,7 +156,7 @@ theorem exists_weyl_base_transport (hΨ : IsRootComponent Ψ) (e : simpleRoots �
     intro i j
     have h1 := he (e.symm (π0 i)) (e.symm (π0 j))
     rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply] at h1
-    rw [← h1, hπ0e, hπ0e, corootPair_eq_iform, iform_smul, hbM]
+    rw [← h1, hπ0e, hπ0e, StandardType.LangRat.langRatCI_corootPair_eq_iform, iform_smul, hbM]
     · exact hΨ.isRoot _ (hwinv i)
     · rw [iform_smul, hbM, hdiag]
   have hπ0inj : Function.Injective π0 := by

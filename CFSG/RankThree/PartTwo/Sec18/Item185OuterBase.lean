@@ -30,38 +30,18 @@ section Transport
 
 variable {G H : Type} [Group G] [Group H]
 
-private theorem commute_of_isElemAbelian {p : ℕ} {E : Subgroup H} (hE : IsElemAbelian p E)
-    {a b : H} (ha : a ∈ E) (hb : b ∈ E) : a * b = b * a :=
-  congrArg Subtype.val (hE.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-
-private theorem isElemAbelian_of_le {p : ℕ} {E F : Subgroup H} (hE : IsElemAbelian p E)
-    (hF : F ≤ E) : IsElemAbelian p F :=
-  ⟨⟨⟨fun a b => Subtype.ext (commute_of_isElemAbelian hE (hF a.2) (hF b.2))⟩⟩,
-    fun x hx => hE.2 x (hF hx)⟩
-
-private theorem isElemAbelian_map_of_hom {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E)
-    (f : G →* H) : IsElemAbelian p (E.map f) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun a ha => ?_⟩
-  · obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.mp a.2
-    obtain ⟨y, hy, hyb⟩ := Subgroup.mem_map.mp b.2
-    apply Subtype.ext
-    simp only [Subgroup.coe_mul]
-    rw [← hxa, ← hyb, ← map_mul, ← map_mul, commute_of_isElemAbelian hE hx hy]
-  · obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.mp ha
-    rw [← hxa, ← map_pow, hE.2 x hx, map_one]
-
-private theorem isElemAbelian_comap_of_injective {f : G →* H} (hf : Function.Injective f)
+public theorem isElemAbelian_comap_of_injective {f : G →* H} (hf : Function.Injective f)
     {E : Subgroup H} (hE : IsElemAbelian 3 E) : IsElemAbelian 3 (E.comap f) := by
   refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
   · apply Subtype.ext
     apply hf
     simp only [Subgroup.coe_mul, map_mul]
-    exact commute_of_isElemAbelian hE (Subgroup.mem_comap.mp a.2) (Subgroup.mem_comap.mp b.2)
+    exact LocalAnalysis.RankThreeUC.S15.tiPair_comm hE (Subgroup.mem_comap.mp a.2) (Subgroup.mem_comap.mp b.2)
   · apply hf
     rw [map_pow, map_one]
     exact hE.2 (f x) (Subgroup.mem_comap.mp hx)
 
-private theorem card_le_map_of_injective {f : G →* H} (hf : Function.Injective f) {P : Subgroup G}
+public theorem card_le_map_of_injective {f : G →* H} (hf : Function.Injective f) {P : Subgroup G}
     {n : ℕ} (hP : ∀ E ≤ P, IsElemAbelian 3 E → Nat.card E ≤ n) :
     ∀ E ≤ P.map f, IsElemAbelian 3 E → Nat.card E ≤ n := by
   intro E hE hEa
@@ -78,7 +58,7 @@ private theorem card_le_map_of_injective {f : G →* H} (hf : Function.Injective
   rw [hcard]
   exact hP _ hle (isElemAbelian_comap_of_injective hf hEa)
 
-private theorem isSylowOf_map_of_hom {G' : Type} [Group G'] [Finite G] {p : ℕ} [Fact p.Prime]
+public theorem isSylowOf_map_of_hom {G' : Type} [Group G'] [Finite G] {p : ℕ} [Fact p.Prime]
     (φ : G →* G') {P K : Subgroup G} (h : IsSylowOf p P K) :
     IsSylowOf p (P.map φ) (K.map φ) := by
   obtain ⟨Q, rfl⟩ := h
@@ -86,58 +66,11 @@ private theorem isSylowOf_map_of_hom {G' : Type} [Group G'] [Finite G] {p : ℕ}
   rw [Sylow.coe_mapSurjective, Subgroup.map_map, Subgroup.map_map]
   rfl
 
-private theorem dichotomy_map_of_injective {φ : G →* H} (hφ : Function.Injective φ)
-    {P A B : Subgroup G} {c : G}
-    (hd : (∀ x ∈ P, x * c = c * x) ∨
-      ((∀ x ∈ P, (∀ a ∈ A, x * a = a * x) → x ∈ A) ∧
-        ∀ b ∈ B, ∃ x ∈ P ⊓ Subgroup.centralizer (B : Set G), x * c * x⁻¹ = b * c)) :
-    (∀ x ∈ P.map φ, x * φ c = φ c * x) ∨
-      ((∀ x ∈ P.map φ, (∀ a ∈ A.map φ, x * a = a * x) → x ∈ A.map φ) ∧
-        ∀ b ∈ B.map φ, ∃ x ∈ P.map φ ⊓ Subgroup.centralizer ((B.map φ : Subgroup H) : Set H),
-          x * φ c * x⁻¹ = b * φ c) := by
-  rcases hd with h1 | ⟨h2, h3⟩
-  · left
-    rintro _ ⟨y, hy, rfl⟩
-    rw [← map_mul, ← map_mul, h1 y hy]
-  · right
-    refine ⟨?_, ?_⟩
-    · rintro _ ⟨y, hy, rfl⟩ hcomm
-      have hyA : y ∈ A := h2 y hy (fun a ha => hφ (by
-        have := hcomm (φ a) (Subgroup.mem_map_of_mem φ ha)
-        simpa only [map_mul] using this))
-      exact Subgroup.mem_map_of_mem φ hyA
-    · intro b hb
-      obtain ⟨b', hb', rfl⟩ := Subgroup.mem_map.mp hb
-      obtain ⟨x, ⟨hxP, hxC⟩, hxc⟩ := h3 b' hb'
-      refine ⟨φ x, Subgroup.mem_inf.mpr ⟨Subgroup.mem_map_of_mem φ hxP, ?_⟩, ?_⟩
-      · rw [Subgroup.mem_centralizer_iff]
-        intro h hh
-        have hh' : h ∈ B.map φ := hh
-        obtain ⟨b'', hb'', rfl⟩ := Subgroup.mem_map.mp hh'
-        have hc := Subgroup.mem_centralizer_iff.mp hxC b'' hb''
-        rw [← map_mul, ← map_mul, hc]
-      · have := congrArg φ hxc
-        simpa only [map_mul, map_inv] using this
-
 end Transport
 
 section CenterQuot
 
 variable {X : Type} [Group X]
-
-private theorem conj_eq_one_iff_mem_center (x : X) :
-    MulAut.conj x = 1 ↔ x ∈ Subgroup.center X := by
-  rw [Subgroup.mem_center_iff]
-  constructor
-  · intro h g
-    have hg : MulAut.conj x g = g := by rw [h, MulAut.one_apply]
-    rw [MulAut.conj_apply] at hg
-    calc g * x = x * g * x⁻¹ * x := by rw [hg]
-      _ = x * g := by group
-  · intro h
-    ext g
-    rw [MulAut.conj_apply, MulAut.one_apply, ← h g]
-    group
 
 private theorem map_innerAut_centerQuotAut :
     (innerAut X).map (Sec19.SimsC198.centerQuotAut X) = innerAut (X ⧸ Subgroup.center X) := by
@@ -154,7 +87,7 @@ private theorem map_innerAut_centerQuotAut :
     exact Subgroup.mem_map.mpr
       ⟨MulAut.conj x, MonoidHom.mem_range.mpr ⟨x, rfl⟩, Sec19.SimsC198.centerQuotAut_conj x⟩
 
-private theorem mem_fixedSubgroup_iff (σ : MulAut X) (x : X) :
+public theorem mem_fixedSubgroup_iff (σ : MulAut X) (x : X) :
     x ∈ fixedSubgroup σ ↔ σ x = x := Iff.rfl
 
 private theorem fixed_conj_mem (c : MulAut X) {y : X}
@@ -281,7 +214,7 @@ theorem OuterData.quotient (hX : RankHyp X) {P A B : Subgroup (MulAut X)} {c : M
         rw [Subgroup.map_sup, hinn] at h1
         exact h1
       card_le := card_le_map_of_injective hinj h.card_le
-      isElemAbelian := isElemAbelian_map_of_hom h.isElemAbelian _
+      isElemAbelian := Sec21.Hering214Even.evenTheta_isElemAbelian_map h.isElemAbelian _
       card_A := by rw [Subgroup.card_map_of_injective hinj]; exact h.card_A
       le_P := Subgroup.map_mono h.le_P
       le_B := Subgroup.map_mono h.le_B
@@ -330,7 +263,7 @@ private theorem outerData_map_congr {S T : Type} [Group S] [Group T] [Finite S] 
         rw [Subgroup.map_sup, hinn] at h1
         exact h1
       card_le := card_le_map_of_injective hinj h.card_le
-      isElemAbelian := isElemAbelian_map_of_hom h.isElemAbelian _
+      isElemAbelian := Sec21.Hering214Even.evenTheta_isElemAbelian_map h.isElemAbelian _
       card_A := by rw [Subgroup.card_map_of_injective hinj]; exact h.card_A
       le_P := Subgroup.map_mono h.le_P
       le_B := Subgroup.map_mono h.le_B
@@ -373,10 +306,6 @@ theorem noOuterData_of_not_three_dvd_outer {S : Type} [Group S] [Finite S]
   have hord : orderOf (QuotientGroup.mk c : Outer S) = 3 := orderOf_eq_prime hq3 hq1
   exact h (hord ▸ orderOf_dvd_natCard _)
 
-theorem not_three_dvd_outer_of_mulEquiv {S T : Type} [Group S] [Group T] (e : S ≃* T)
-    (h : ¬ 3 ∣ Nat.card (Outer T)) : ¬ 3 ∣ Nat.card (Outer S) := by
-  rwa [Nat.card_congr (OuterAutomorphisms.equivalence e).toEquiv]
-
 @[expose] def NoOmega (S : Type) [Group S] : Prop :=
   ∀ σ : MulAut S, σ ∉ innerAut S → σ ^ 3 = 1 → ∀ B : Subgroup S, IsElemAbelian 3 B →
     Nat.card B = 9 → B ≤ oTwoThreeFixed σ → False
@@ -388,7 +317,7 @@ theorem NoOmega.of_mulEquiv {S T : Type} [Group S] [Group T] [Finite S] [Finite 
   have hinn : (innerAut S).map (MulAut.congr e).toMonoidHom = innerAut T :=
     CFSG.ComponentClassification.OuterAutomorphisms.inner_map_congr e
   refine h (MulAut.congr e σ) ?_ ?_ (B.map e.toMonoidHom)
-    (isElemAbelian_map_of_hom hB e.toMonoidHom) ?_ ?_
+    (Sec21.Hering214Even.evenTheta_isElemAbelian_map hB e.toMonoidHom) ?_ ?_
   · intro hm
     apply hσ
     exact (Subgroup.mem_map_iff_mem hinj).mp (by rw [hinn]; exact hm)
@@ -410,7 +339,7 @@ theorem noOuterData_of_noOmega {S : Type} [Group S] [Finite S] (hZ : Subgroup.ce
     intro x hx
     have hxZ : x ∈ (⊥ : Subgroup S) := by
       rw [← hZ]
-      exact (conj_eq_one_iff_mem_center x).mp hx
+      exact (mulAut_conj_eq_one_iff x).mp hx
     exact Subgroup.mem_bot.mp hxZ
   have hBle : B ≤ (MulAut.conj : S →* MulAut S).range := hd.le_inner
   have hB'map : (B.comap (MulAut.conj : S →* MulAut S)).map (MulAut.conj : S →* MulAut S) = B :=
@@ -428,7 +357,7 @@ theorem noOuterData_of_noOmega {S : Type} [Group S] [Finite S] (hZ : Subgroup.ce
     rw [hox] at ho
     exact ho
   exact h c hd.outer hc3 _ (isElemAbelian_comap_of_injective hκ
-    (isElemAbelian_of_le hd.isElemAbelian hd.le_B)) hcardB' hsub
+    (LocalAnalysis.GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hd.isElemAbelian hd.le_B)) hcardB' hsub
 
 theorem OuterCase.of_autNoE27 {P : (S : Type) → [Group S] → Prop}
     (h : ∀ (S : Type) [Group S] [Finite S], P S → AutNoE27 S) : OuterCase P :=
@@ -462,5 +391,29 @@ theorem noOmega_of_fixed_facts {S : Type} [Group S] [Finite S]
     have hdvd := Subgroup.card_dvd_of_le hBH
     rw [hBc] at hdvd
     exact hdvd
+
+end CFSG.RankThree.PartTwo.Sec18.Item185Proof
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec18.Item185Proof
+
+public theorem fixedSubgroup_conj_eq {S : Type} [Group S] (g τ : MulAut S) :
+    fixedSubgroup (g * τ * g⁻¹) = (fixedSubgroup τ).map (MulEquiv.toMonoidHom g) := by
+  ext y
+  rw [mem_fixedSubgroup_iff, Subgroup.mem_map]
+  constructor
+  · intro hy
+    rw [MulAut.mul_apply, MulAut.mul_apply] at hy
+    refine ⟨g⁻¹ y, ?_, ?_⟩
+    · rw [mem_fixedSubgroup_iff]
+      apply MulEquiv.injective g
+      rw [hy, MulAut.apply_inv_self _ g]
+    · exact MulAut.apply_inv_self _ g y
+  · rintro ⟨x, hx, rfl⟩
+    rw [mem_fixedSubgroup_iff] at hx
+    rw [MulAut.mul_apply, MulAut.mul_apply]
+    show g (τ (g⁻¹ (g x))) = g x
+    rw [MulAut.inv_apply_self _ g, hx]
 
 end CFSG.RankThree.PartTwo.Sec18.Item185Proof

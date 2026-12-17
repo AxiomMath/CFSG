@@ -63,12 +63,12 @@ theorem exists_rep_not_mem_dComp (hs : Std8 p f Ω K J S R T W z t)
   have hK : K ∈ Ω := hs.stand.mem
   have c := T8.ctxOf (T8.partIHyp_of_std8 hs) hs.hW.1
   obtain ⟨K₁, hK₁d, J₁, hJ₁, hJ₁n⟩ := exists_boundary_of_dComp_ne hp hq hΩ hK hne
-  have hK₁ : K₁ ∈ Ω := mem_of_mem_dComp' hK hK₁d
+  have hK₁ : K₁ ∈ Ω := T7A.mem_of_mem_dComp hK hK₁d
   obtain ⟨g, ρ, σ, hρ, hσ⟩ := c.exists_conj_reps_of_mem_omegaStarNbr hK₁ hJ₁
   have h1 : ρ.K ∈ dComp Ω K := hcon ρ
   have h2 : σ.K ∈ dComp Ω K := hcon σ
   have h3 : σ.K ∈ dComp Ω ρ.K := by
-    rw [T8.dComp_eq_of_mem hK h1]
+    rw [T7A.dComp_eq_of_mem hK h1]
     exact h2
   rw [hρ, hσ] at h3
   have h4 := mem_dComp_conjSub hΩ.conjInvariant h3 g⁻¹
@@ -117,7 +117,7 @@ theorem exists_frameData (hs : Std8 p f Ω K J S R T W z t) (hμ : MuIsoWylD4 Ω
   have hnt : ∀ M ∈ Ω, ∀ M' ∈ twinSet Ω M, M' = M := fun M hM =>
     T8.noTwins_of_mem hΩ.conjInvariant hs.stand.trans hs.noTwins hM
   refine ⟨⟨ρ, zz, h0, h1, hz, ?_, ?_, hne, hadj, hclos, frame_prod_eq_one c hnc ρ hne hadj hz,
-    ?_, fun i => mem_W_of_uniqueInvolution c (ρ i) (hz i)⟩⟩
+    ?_, fun i => Ctx.mem_W_of_isUniqueInvolution c (ρ i) (hz i)⟩⟩
   · exact (hz 0).eq (by rw [h0]; exact hs.hz)
   · exact (hz 1).eq (by rw [h1]; exact hs.ht)
   · intro i j hij heq

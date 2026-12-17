@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Recognition.F4Fusion
 public import CFSG.Quasithin.Background.F7Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -120,32 +124,6 @@ section Sylow
 
 variable {X : Type*} [Group X] [Finite X]
 
-theorem exists_mem_normalizer_not_mem_of_isPGroup {Q P : Subgroup X} (hP : IsPGroup 2 P)
-    (hQP : Q ≤ P) (hne : Q ≠ P) : ∃ t ∈ P, t ∈ Subgroup.normalizer (Q : Set X) ∧ t ∉ Q := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hlt : Q.subgroupOf P < ⊤ := by
-    refine lt_of_le_of_ne le_top fun h => hne ?_
-    exact le_antisymm hQP (Subgroup.subgroupOf_eq_top.mp h)
-  have hgrow := Group.normalizerCondition_of_isNilpotent (G := P) _ hlt
-  obtain ⟨t, htN, htQ⟩ := IsConcreteLE.exists_of_lt hgrow
-  rw [← Subgroup.subgroupOf_normalizer_eq hQP, Subgroup.mem_subgroupOf] at htN
-  exact ⟨t, t.2, htN, fun h => htQ (Subgroup.mem_subgroupOf.mpr h)⟩
-
-theorem eq_of_isSylowTwoOf_of_isPGroup {K P N : Subgroup X} (hP : IsSylowTwoOf P K)
-    (hPN : P ≤ N) (hNK : N ≤ K) (hN : IsPGroup 2 N) : N = P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h := F7.isSylowTwoOf_mono_right hP hPN hNK
-  obtain ⟨n, hn⟩ := hN.index (P.subgroupOf N)
-  have h1 : (P.subgroupOf N).index = 1 := by
-    rcases Nat.eq_zero_or_pos n with rfl | hpos
-    · simpa using hn
-    · exact absurd (hn ▸ dvd_pow_self 2 hpos.ne') h.2.2
-  have h2 := Subgroup.index_eq_one.mp h1
-  refine le_antisymm (fun x hx => ?_) hPN
-  have : (⟨x, hx⟩ : N) ∈ P.subgroupOf N := by rw [h2]; trivial
-  exact this
-
 end Sylow
 
 section Lemma433
@@ -186,7 +164,7 @@ theorem F431Lie.lemma_F433 (D : F431Lie T M1 M2 z t) (C : F431Comp M1 M2 b1 b2)
     rw [Subgroup.relIndex_top_right, h]
     exact S.not_dvd_index
   obtain ⟨n, hnS, hnN, hnP⟩ :=
-    exists_mem_normalizer_not_mem_of_isPGroup S.isPGroup hPS hPneS
+    exists_mem_normalizer_sub S.isPGroup hPS hPneS
   set N : Subgroup M := P ⊔ Subgroup.zpowers n with hN
   have hNS : N ≤ S := sup_le hPS (Subgroup.zpowers_le.2 hnS)
   have hNp : IsPGroup 2 N := S.isPGroup.to_le hNS
@@ -287,7 +265,7 @@ theorem F431Lie.lemma_F433 (D : F431Lie T M1 M2 z t) (C : F431Comp M1 M2 b1 b2)
   have hNle : N ≤ b1.range := fun x hx => hCw (by
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact hwN x hx)
-  have hNeq := eq_of_isSylowTwoOf_of_isPGroup hSylM1 hPN hNle hNp
+  have hNeq := H13.BenC.eq_of_isSylowTwoOf hSylM1 hPN hNle hNp
   exact hnP (hNeq ▸ hnN')
 
 end Lemma433
@@ -295,51 +273,6 @@ end Lemma433
 section Involutions
 
 variable {X : Type*} [Group X]
-
-theorem normalizer_zpowers_eq_centralizer {z : X} (hz : orderOf z = 2) :
-    Subgroup.normalizer (Subgroup.zpowers z : Set X) = Subgroup.centralizer ({z} : Set X) := by
-  have hz1 : z ≠ 1 := by
-    intro h
-    rw [h, orderOf_one] at hz
-    omega
-  have hmem : ∀ x ∈ Subgroup.zpowers z, x = 1 ∨ x = z := by
-    intro x hx
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rw [← zpow_mod_orderOf, hz]
-    have : k % ((2 : ℕ) : ℤ) = 0 ∨ k % ((2 : ℕ) : ℤ) = 1 := by omega
-    rcases this with h | h <;> rw [h] <;> simp
-  ext g
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h
-    have h1 : g * z * g⁻¹ ∈ Subgroup.zpowers z := (h z).mp (Subgroup.mem_zpowers z)
-    have hk' : g * z * g⁻¹ = z := by
-      rcases hmem _ h1 with h2 | h2
-      · exfalso
-        apply hz1
-        have : z = g⁻¹ * (g * z * g⁻¹) * g := by group
-        rw [this, h2]
-        group
-      · exact h2
-    calc g * z = (g * z * g⁻¹) * g := by group
-      _ = z * g := by rw [hk']
-  · intro h x
-    have hc : g * z * g⁻¹ = z := by rw [h]; group
-    have hc' : g⁻¹ * z * g = z := by
-      rw [mul_assoc, ← h, ← mul_assoc, inv_mul_cancel, one_mul]
-    constructor
-    · intro hx
-      obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hx
-      refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
-      rw [← hk, ← conj_zpow, hc]
-    · intro hx
-      obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hx
-      refine Subgroup.mem_zpowers_iff.mpr ⟨k, ?_⟩
-      have hx' : x = g⁻¹ * (g * x * g⁻¹) * g := by group
-      rw [hx', ← hk]
-      have := conj_zpow (a := g⁻¹) (b := z) (i := k)
-      rw [inv_inv, hc'] at this
-      exact this
 
 theorem zpowers_involution_ti {z : X} (hz : orderOf z = 2) (g : X)
     (h : Subgroup.zpowers z ⊓ conjSub g (Subgroup.zpowers z) ≠ ⊥) :
@@ -443,7 +376,7 @@ theorem exists_conj_mem_of_isSylowTwoOf_involution {K : Subgroup Mb} (hK : IsSyl
     rw [pow_one]
     exact hord ▸ pow_orderOf_eq_one u
   have hp : IsPGroup 2 (Subgroup.zpowers u) :=
-    BenderStart.isPGroup_zpowers_of_pow_eq_one (k := 1) h2
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) h2
   obtain ⟨x, hx, hle⟩ := F7.isSylowTwoOf_exists_conj_le hK (Subgroup.zpowers_le.2 hu) hp
   exact ⟨x, hx, mem_conjSub.mp (hle (Subgroup.mem_zpowers u))⟩
 
@@ -458,7 +391,7 @@ theorem F431Lie.fusion_in (D : F431Lie T M1 M2 z t) (C : F431Comp M1 M2 b1 b2)
   have hxi : IsConj x (m⁻¹ * x * m) := isConj_iff.mpr ⟨m⁻¹, by simp⟩
   have hio : orderOf (m⁻¹ * x * m) = 2 := by
     rw [← hxo]
-    exact (CFSG.ShultStronglyClosedTI.InvolutionCounting.orderOf_eq_of_isConj hxi).symm
+    exact (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hxi).symm
   have hone : amalgamMap b1 b2 1 = 1 := by
     have h11 : amalgamMap b1 b2 (1 * 1) = amalgamMap b1 b2 1 * amalgamMap b1 b2 1 :=
       hmul 1 K.one_mem 1 K.one_mem
@@ -501,7 +434,7 @@ theorem F431Lie.lemma_F443 (D : F431Lie T M1 M2 z t) (C : F431Comp M1 M2 b1 b2)
       rw [pow_one]
       exact hx ▸ pow_orderOf_eq_one x
     have hp : IsPGroup 2 (Subgroup.zpowers x) :=
-      BenderStart.isPGroup_zpowers_of_pow_eq_one (k := 1) h2
+      GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) h2
     obtain ⟨g, -, hg⟩ := F7.isSylowTwoOf_exists_conj_le hSyl (le_top : Subgroup.zpowers x ≤ ⊤) hp
     obtain ⟨y, hyT, hyx⟩ := Subgroup.mem_map.mp (mem_conjSub.mp (hg (Subgroup.mem_zpowers x)))
     have hxy : IsConj x (b1 y) := by
@@ -509,7 +442,7 @@ theorem F431Lie.lemma_F443 (D : F431Lie T M1 M2 z t) (C : F431Comp M1 M2 b1 b2)
       exact isConj_iff.mpr ⟨g⁻¹, by simp⟩
     have hyo : orderOf (y : Mb) = 2 := by
       rw [Subgroup.orderOf_coe, ← orderOf_injective b1 C.inj₁ y,
-        ← CFSG.ShultStronglyClosedTI.InvolutionCounting.orderOf_eq_of_isConj hxy]
+        ← EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hxy]
       exact hx
     have hyT' : (y : Mb) ∈ T := hyT
     have hφy : amalgamMap b1 b2 (y : Mb) = b1 y := amalgamMap_of_mem₁ b1 b2 y.2
@@ -574,16 +507,21 @@ section NonFusion
 variable {Mb : Type u} [Group Mb] {M : Type v} [Group M] [Finite M]
   {T M1 M2 : Subgroup Mb} {z t : Mb} {b1 : M1 →* M} {b2 : M2 →* M}
 
-theorem card_centralizer_eq_of_isConj {a b : M} (h : IsConj a b) :
-    Nat.card (Subgroup.centralizer ({a} : Set M)) = Nat.card (Subgroup.centralizer ({b} : Set M)) := by
-  have h1 := CFSG.ShultStronglyClosedTI.InvolutionCounting.card_centralizer_mul_card_conjugatesOf a
-  have h2 := CFSG.ShultStronglyClosedTI.InvolutionCounting.card_centralizer_mul_card_conjugatesOf b
-  rw [isConj_iff_conjugatesOf_eq.mp h] at h1
-  have hpos : 0 < Nat.card (conjugatesOf b) := by
-    rw [Nat.card_pos_iff]
-    exact ⟨⟨⟨b, mem_conjugatesOf_self⟩⟩, inferInstance⟩
-  exact Nat.eq_of_mul_eq_mul_right hpos (h1.trans h2.symm)
-
 end NonFusion
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.Loc442Q
+open CFSG.Quasithin
+universe u v
+variable {Mb : Type u} [Group Mb] [Finite Mb] {M : Type v} [Group M] [Finite M] {M1 : Subgroup Mb} {M2 : Subgroup Mb} {b1 : M1 →* M} {b2 : M2 →* M}
+
+omit [Finite Mb] [Finite M] in
+public theorem orderOf_phi_of_mem₁ (C : F431Comp M1 M2 b1 b2) {i : Mb} (hi : i ∈ M1) :
+    orderOf (amalgamMap b1 b2 i) = orderOf i := by
+  rw [amalgamMap_of_mem₁ b1 b2 hi, orderOf_injective b1 C.inj₁]
+  exact (Subgroup.orderOf_coe (⟨i, hi⟩ : M1)).symm
+
+end CFSG.Quasithin.Loc442Q

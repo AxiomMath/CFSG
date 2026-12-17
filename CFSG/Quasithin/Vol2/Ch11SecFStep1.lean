@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecFBasic
 public import CFSG.Quasithin.Vol2.Ch11SecD556B
 public import CFSG.Quasithin.Vol2.Ch11SecFFacts
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -46,9 +47,9 @@ theorem commutator_fsuV_le (hF : Sp4Facts) (h1102 : Stmt11_0_2) (h1141 : Stmt11_
   have hKYO : K ⊔ Y ≤ Subgroup.normalizer (pCoreOf 2 (K ⊔ Y) : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _
   have hOK : pCoreOf 2 K ≤ pCoreOf 2 (K ⊔ Y) :=
-    pCoreOf_le_pCoreOf_of_le_normalizer le_sup_left (hKY.trans hG₁K)
+    S1549D.pCoreOf_le_pCoreOf_of_normalizes le_sup_left (hKY.trans hG₁K)
   have hOY : pCoreOf 2 Y ≤ pCoreOf 2 (K ⊔ Y) :=
-    pCoreOf_le_pCoreOf_of_le_normalizer le_sup_right (hKY.trans hG₁Y)
+    S1549D.pCoreOf_le_pCoreOf_of_normalizes le_sup_right (hKY.trans hG₁Y)
   exact commutator_sup_right_le (le_sup_left.trans hKYO) (le_sup_right.trans hKYO)
     (hVK.trans hOK) (hVY.trans hOY)
 
@@ -60,7 +61,7 @@ theorem fsuV_le_pCoreOf_normalizer (hF : Sp4Facts) (h1102 : Stmt11_0_2) (h1103 :
       sectionCentralizer (KOf L V₁ V₁) (pCoreOf 2 (KOf L V₁ V₁))) ≤
       Subgroup.normalizer (V₁ : Set G) :=
     sup_le (kOf_le_normalizer_V₁ L V₁) (Y_le_normalizer_V₁ L V₁)
-  refine le_pCoreOf_of_commutator_le hKY (fun g hg => SecD.le_normalizer_sup
+  refine le_pCoreOf_of_commutator_le hKY (fun g hg => Ch4.CentK.le_normalizer_sup_centKU5
       (SecD.normalizer_le_normalizer_kOf L V₁ V₁) (SecD.normalizer_le_normalizer_Y L V₁) hg)
     ((SecA.fsuV_le_T h).trans (SecA.IsVi.le_normalizer hV₁)) (SecA.isPGroup_fsuV h)
     (inf_normalizer_V₁_le_normalizer_fsuV h1103 h hV₁) inf_le_right

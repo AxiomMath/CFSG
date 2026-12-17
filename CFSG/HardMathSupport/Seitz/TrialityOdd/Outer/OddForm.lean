@@ -262,10 +262,10 @@ theorem jFormO_hVec_left (i : Fin d4.rank) (x : RootModule d4 K) :
   | zero => simp
   | add x y hx hy =>
     rw [map_add, hx, hy]
-    simp only [Finsupp.add_apply, mul_add, Finset.sum_add_distrib]
+    simp only [add_apply, mul_add, Finset.sum_add_distrib]
   | single b r =>
     rw [← Finsupp.smul_single_one b r, map_smul]
-    simp only [Finsupp.smul_apply, smul_eq_mul]
+    simp only [smul_apply, smul_eq_mul]
     have : hVec d4 K i = Finsupp.single (Sum.inl i : Label d4) 1 := rfl
     rw [this, jFormO_single]
     rcases b with j' | δ

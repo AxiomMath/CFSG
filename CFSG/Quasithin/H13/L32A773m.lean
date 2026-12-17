@@ -107,7 +107,7 @@ theorem exists_theta_chi : ∃ (θ : ↥L →* H6.Γ)
   have hχA64 : Nat.card ↥χA = 64 := by
     rw [hχA, ← Subgroup.relIndex_ker, hχk, Subgroup.relIndex_subgroupOf hAS]
     have hVA : V ≤ sL T L V ⊓ pCoreOf 2 (hz T V) :=
-      le_inf v_le_sL (v_le_fsuU.trans fun u hu => (Subgroup.mem_inf.mp (C.fsuU_le_CU hu)).1)
+      le_inf v_le_sL (L1447.V_le_U.trans fun u hu => (Subgroup.mem_inf.mp (C.fsuU_le_CU hu)).1)
     have h1 := Subgroup.relIndex_mul_card V (sL T L V ⊓ pCoreOf 2 (hz T V))
     rw [inf_eq_left.mpr hVA, C.card_v, C.card_sL_inf_QH] at h1
     omega
@@ -142,7 +142,7 @@ theorem exists_theta_chi : ∃ (θ : ↥L →* H6.Γ)
   have hχU4 : Nat.card ↥χU = 4 := by
     rw [hχU, ← Subgroup.relIndex_ker, hχk, Subgroup.relIndex_subgroupOf hUS]
     have h1 := Subgroup.relIndex_mul_card V (fsuU T V)
-    rw [inf_eq_left.mpr v_le_fsuU, C.card_v, C.card_fsuU] at h1
+    rw [inf_eq_left.mpr L1447.V_le_U, C.card_v, C.card_fsuU] at h1
     omega
   set Cm : Set (Multiplicative (Matrix (Fin 3) (Fin 3) (ZMod 2))) :=
     {x | (Multiplicative.toAdd x).trace = 0 ∧ IsStC (Multiplicative.toAdd x)} with hCm
@@ -216,7 +216,7 @@ theorem comm_mem_fsuU_QH {b a : G} (hb : b ∈ pCoreOf 2 (hz T V))
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     group
   rw [e]
-  exact mul_mem hu (v_le_fsuU hk)
+  exact mul_mem hu (L1447.V_le_U hk)
 
 end Ctx73
 

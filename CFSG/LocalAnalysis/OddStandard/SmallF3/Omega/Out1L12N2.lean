@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Out1L12N1
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -35,7 +36,7 @@ private theorem aor_l12_coord_mul_t {t u : S} (h : L12Coord S t u) :
       have h1 : (u * t) * t⁻¹ ∈ Subgroup.zpowers (u * t) :=
         Subgroup.mul_mem _ (Subgroup.mem_zpowers _) (Subgroup.inv_mem _ htmem)
       simpa [mul_assoc] using h1
-    rcases aor_l12_zpowers_four (u := u * t) (v := u) hord hu_mem h.ord_u with hc | hc
+    rcases eq_or_eq_inv_of_orderOf_four (u := u * t) (x := u) hord hu_mem h.ord_u with hc | hc
     · exact h.t_ne_one (mul_left_cancel (a := u) (by simpa using hc.symm))
     · apply h.t_ne_z
       have huu : u * u = t := by

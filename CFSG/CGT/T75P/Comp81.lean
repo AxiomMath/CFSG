@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.T75P.RankOne81
 public import CFSG.CGT.T75Q.CentU
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -43,15 +44,6 @@ theorem Std81.T₁_le_ugen (s : Std81 T T₁) : T₁ ≤ ugen T := by
 
 theorem Std81.Uc_le_ugen (s : Std81 T T₁) : Uc T T₁ ≤ ugen T :=
   sup_le (hSub_le_ugen s.hc (by norm_num)) s.T₁_le_ugen
-
-theorem center_eq_bot_of_simple [IsSimpleGroup G] (hna : ∃ a b : G, a * b ≠ b * a) :
-    Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    have : a ∈ Subgroup.center G := by rw [h]; exact Subgroup.mem_top a
-    exact hab (Subgroup.mem_center_iff.1 this b).symm
 
 @[expose] def Yc (T : Subgroup G) (c : G) : Subgroup G :=
   Subgroup.closure {d | d ∈ classD T ∧ c * d = d * c}
@@ -103,7 +95,7 @@ theorem Std81.goodY_Yc [IsSimpleGroup G] (s : Std81 T T₁) {c : G}
       rw [Subgroup.mem_center_iff]
       intro g
       exact (Yc_comm (htop ▸ Subgroup.mem_top g)).symm
-    rw [center_eq_bot_of_simple s.hc.hy.nonab, Subgroup.mem_bot] at hcen
+    rw [center_eq_bot_of_nonabelian s.hc.hy.nonab, Subgroup.mem_bot] at hcen
     exact hc1 hcen
   · refine (Subgroup.closure_le _).2 ?_
     intro d hd

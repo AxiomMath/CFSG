@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.PMScalar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -15,14 +17,6 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Q3
 section Normalizer
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_inf_of_mem {A B : Subgroup G} {y : G}
-    (hA : y ∈ Subgroup.normalizer (A : Set G)) (hB : y ∈ Subgroup.normalizer (B : Set G)) :
-    y ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro h
-  simp only [Subgroup.mem_inf]
-  rw [hA h, hB h]
 
 private theorem pmFus_mem_normalizer_conjSub {D : Subgroup G} {n y : G}
     (hy : y ∈ Subgroup.normalizer (D : Set G)) :
@@ -50,14 +44,14 @@ theorem exists_conj_eq_of_comm_one {J : Subgroup G} (hJ : J ∈ CoreAssembly.con
   have hΩ := hd.tight.hypGen
   have hI := hd.tight.isUniqueInvolution
   have hK := CoreAssembly.mem_conjClass_self K
-  have hw2 : IsPGroup 2 (Subgroup.zpowers w) := S19T.isPGroup_zpowers_of_orderOf_four hw4
+  have hw2 : IsPGroup 2 (Subgroup.zpowers w) := isPGroup_zpowers_of_orderOf_four hw4
   obtain ⟨V₀, hV₀, hwV₀⟩ := IsSylow2In.exists_ge hw2
     (Subgroup.zpowers_le.mpr ⟨hwJ, Subgroup.mem_centralizer_singleton_iff.mpr hwz⟩ :
       Subgroup.zpowers w ≤ J ⊓ Subgroup.centralizer ({z} : Set G))
   have h4 : 4 ≤ Nat.card ↥V₀ := by
     calc 4 = Nat.card (Subgroup.zpowers w) := by rw [Nat.card_zpowers, hw4]
       _ ≤ Nat.card ↥V₀ := Subgroup.card_le_of_le hwV₀
-  have hsV₀ : s ∈ V₀ := S1911.mem_of_le_member hJs (hV₀.1.trans inf_le_left) hV₀.2.1 (by omega)
+  have hsV₀ : s ∈ V₀ := AscL62.mem_of_uniqueInvolution_of_pGroup hJs (hV₀.1.trans inf_le_left) hV₀.2.1 (by omega)
   have hJK : J ≠ K := by
     intro h
     rw [h] at hJs
@@ -76,7 +70,7 @@ theorem exists_conj_eq_of_comm_one {J : Subgroup G} (hJ : J ∈ CoreAssembly.con
           (hV₀.1.trans inf_le_left))
   obtain ⟨c, hcz, hcV₀⟩ := exists_conj_le_of_sylow_le S hd.hSz (hV₀.1.trans inf_le_right) hV₀.2.1
   have hcz' : c * z = z * c := Subgroup.mem_centralizer_singleton_iff.mp hcz
-  have hU' := S19B.conjSub_mem_USet hΩ.conjInvariant hV3 c
+  have hU' := USet.conj hΩ.conjInvariant hV3 c
   have hU'J : conjSub c V₀ ≤ conjSub c J := conjSub_mono (hV₀.1.trans inf_le_left)
   rcases hd.invol_eq_or_of_mem_USet hU' hcV₀ (hΩ.conjInvariant c J hJ) hU'J (hJs.conj c) with
     h | h | h
@@ -149,9 +143,9 @@ theorem actsPM_of_conj (hr : 4 ≤ r) {x y f : G} (hft : f * t * f⁻¹ = z) (hy
   have hV'K : conjSub c⁻¹ V ≤ K := by
     have h := conjSub_mono (n := c⁻¹) hVL
     rwa [hc, conjSub_inv_conjSub] at h
-  have hV'c : IsCyclic ↥(conjSub c⁻¹ V) := isCyclic_conjSub hd.isCyclic_V c⁻¹
+  have hV'c : IsCyclic ↥(conjSub c⁻¹ V) := Asc77.isCyclic_conjSub hd.isCyclic_V c⁻¹
   have hV'n : Nat.card ↥(conjSub c⁻¹ V) = 2 ^ (r - 1) :=
-    (natCard_conjSub V c⁻¹).trans hd.natCard_V
+    (Asc77.natCard_conjSub V c⁻¹).trans hd.natCard_V
   have hact : ActsPM (conjSub c⁻¹ V) (c⁻¹ * y * c) := by
     have h := (actsPM_conjSub_iff V c⁻¹ y).mpr (hd.actsPM_V_of_actsPM_inf hyz hyt hyW hyU)
     rwa [inv_inv] at h
@@ -247,7 +241,7 @@ theorem not_actsPM_conj (hr : 4 ≤ r) {x : G} (hxS : x ∈ (S : Subgroup G)) (h
       calc b' * b' = y₀⁻¹ * (b * b) * y₀ := by rw [hb'def]; group
         _ = 1 := by rw [hb2]; group
     have hb'P : IsPGroup 2 (Subgroup.zpowers b') :=
-      (S19Q.isPGroup_zpowers_iff_exists_pow _).mpr ⟨1, by rw [pow_one, sq, hb'2]⟩
+      (isPGroup_zpowers_iff _).mpr ⟨1, by rw [pow_one, sq, hb'2]⟩
     obtain ⟨h, ⟨hhz, hht⟩, hhW⟩ := hd.exists_conj_mem_normalizer hb'z hb't hb'P
     have hyz : h⁻¹ * b' * h ∈ Subgroup.centralizer ({z} : Set G) :=
       Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hhz) hb'z) hhz

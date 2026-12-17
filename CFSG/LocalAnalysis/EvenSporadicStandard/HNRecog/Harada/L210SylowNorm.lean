@@ -31,7 +31,7 @@ theorem exists_sylow_of_maximal_two_subgroup {N P : Subgroup X} (hP : IsPGroup 2
   have hnc : NormalizerCondition (T : Subgroup X) := by
     have : Group.IsNilpotent (↑T : Subgroup X) := T.isPGroup.isNilpotent
     exact Group.normalizerCondition_of_isNilpotent
-  obtain ⟨y, hyNorm, hyNotP'⟩ := IsConcreteLE.exists_of_lt (hnc P' hP'lt)
+  obtain ⟨y, hyNorm, hyNotP'⟩ := exists_mem_notMem_of_lt (hnc P' hP'lt)
   have hyNormX : (y : X) ∈ normalizer (P : Set X) := by
     have hy : y ∈ (normalizer (P : Set X)).subgroupOf (T : Subgroup X) := by
       rw [Subgroup.subgroupOf_normalizer_eq hPT]

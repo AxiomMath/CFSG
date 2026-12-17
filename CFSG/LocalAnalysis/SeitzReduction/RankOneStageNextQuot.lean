@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneStage
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
 
 public section
 
@@ -12,10 +13,6 @@ open Subgroup CFSG.LocalAnalysis CFSG.ABGLocalTools
 section ElemAb
 
 variable {G : Type*} [Group G]
-
-theorem isElementaryAbelian_two_of_forall {A : Subgroup G}
-    (hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x) (hsq : ∀ x ∈ A, x * x = 1) :
-    IsElementaryAbelian 2 A := CFSG.IsElementaryAbelian.two_of_forall_mul_self hcomm hsq
 
 theorem normalizer_le_centralizer_of_card_eq_two [Finite G] {R : Subgroup G}
     (hR : Nat.card R = 2) : normalizer (R : Set G) ≤ centralizer (R : Set G) := by
@@ -181,7 +178,7 @@ theorem stageMk_mem_centralizer_iff (hK : K ≤ normalizer (U : Set D))
 theorem isElementaryAbelian_stageImg (hK : K ≤ normalizer (U : Set D))
     (hsq : ∀ x ∈ K, x * x ∈ U) (hcomm : ∀ x ∈ K, ∀ y ∈ K, x * y * x⁻¹ * y⁻¹ ∈ U) :
     IsElementaryAbelian 2 (stageImg U K) := by
-  refine isElementaryAbelian_two_of_forall (fun a ha b hb => ?_) fun a ha => ?_
+  refine IsElementaryAbelian.two_of_forall_mul_self (fun a ha b hb => ?_) fun a ha => ?_
   · obtain ⟨y, hy, rfl⟩ := exists_of_mem_stageImg hb
     obtain ⟨x, hx, rfl⟩ := exists_of_mem_stageImg ha
     have h1 := (stageMk_mem_centralizer_iff hK x).mpr (fun z hz => hcomm x hx z hz)

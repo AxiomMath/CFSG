@@ -1,7 +1,8 @@
 module
 
-public import Certificates.Certificate24550
 public import CFSG.Sporadic.Co1.Cover.Iota
+import Certificates.Kernel.Co1Cover.Bridge24550
+public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoCo1.OrbitInputs
 
 public section
 
@@ -171,18 +172,18 @@ theorem toVecD_mem_orbit_of_mem_pts
 
 theorem orbit_xC_card :
     (Set.range fun p : PM24 => rho p (toVecD 11 eMaskC)).ncard = 1288 :=
-  ncard_orbit_of_check11 Certificates.certificate24550.1
+  ncard_orbit_of_check11 CertificateChecks.KernelCo1Cover.ECore.facts24550.1
 
 theorem orbit_xA_card :
     (Set.range fun p : PM24 => rho p (toVecD 11 eMaskA)).ncard = 759 :=
-  ncard_orbit_of_check11 Certificates.certificate24550.2.1
+  ncard_orbit_of_check11 CertificateChecks.KernelCo1Cover.ECore.facts24550.2.1
 
 theorem orbit_cover
     (w : Fin 11 → ZMod 2) (hw : w ≠ 0) :
     w ∈ (Set.range fun p : PM24 => rho p (toVecD 11 eMaskA)) ∨
       w ∈ (Set.range fun p : PM24 => rho p (toVecD 11 eMaskC)) := by
   obtain ⟨m, hm, rfl⟩ := CFSG.Sporadic.Co1.Cover.exists_toVecD w
-  have h := Certificates.certificate24550.2.2
+  have h := CertificateChecks.KernelCo1Cover.ECore.facts24550.2.2
   simp only [coverCheck11, List.all_eq_true, List.mem_range, Bool.or_eq_true, beq_iff_eq,
     Array.contains_iff_mem] at h
   have hm0 : m ≠ 0 := by
@@ -190,8 +191,8 @@ theorem orbit_cover
     exact hw (toVecD_zero 11)
   rcases h m hm with (h0 | hC) | hA
   · exact absurd h0 hm0
-  · exact Or.inr (toVecD_mem_orbit_of_mem_pts Certificates.certificate24550.1 hC)
-  · exact Or.inl (toVecD_mem_orbit_of_mem_pts Certificates.certificate24550.2.1 hA)
+  · exact Or.inr (toVecD_mem_orbit_of_mem_pts CertificateChecks.KernelCo1Cover.ECore.facts24550.1 hC)
+  · exact Or.inl (toVecD_mem_orbit_of_mem_pts CertificateChecks.KernelCo1Cover.ECore.facts24550.2.1 hA)
 
 theorem card_stab_mul_ncard_orbit
     (x : Fin 11 → ZMod 2) :

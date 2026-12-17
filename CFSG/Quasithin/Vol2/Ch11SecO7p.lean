@@ -5,6 +5,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch11SecO7g
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -14,15 +15,6 @@ open CFSG.Open CFSG.Blueprint
 
 @[expose] def Profile (N A u : ℕ) : Prop :=
   N = 2 ^ A * u ∧ Odd u ∧ 3 ∣ u ∧ 315 ≤ u ∧ 4 * u < (2 ^ A) ^ 2
-
-theorem three_dvd_sq_sub_one (n : ℕ) : 3 ∣ (2 ^ n) ^ 2 - 1 := by
-  have h := Nat.sub_one_dvd_pow_sub_one 4 n
-  rw [← pow_mul, mul_comm, pow_mul]
-  exact h
-
-theorem four_le_two_pow {n : ℕ} (hn : 2 ≤ n) : 4 ≤ 2 ^ n :=
-  calc 4 = 2 ^ 2 := rfl
-    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
 
 theorem four_mul_lt {s a b c : ℕ} (hs : 2 ≤ s)
     (h : 4 * (s ^ a * s ^ b) ≤ (s ^ c) ^ 2) : 4 * ((s ^ a - 1) * (s ^ b - 1)) < (s ^ c) ^ 2 := by

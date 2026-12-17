@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04I117F
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04D4FCore
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.RankThree.PartOne.KC.OrthogonalSubfieldBY
 
 public noncomputable section
 
@@ -18,20 +21,11 @@ open CFSG.RankThree.PartOne.KCOrthogonalSubfield (IsExtension fieldAutT fieldPai
   subfieldDerivedImage coordinateQuadPlus_fieldAut coordinateQuadPlus_isExtension incl fieldAutT_fixes_J)
 open CFSG.GroupTheory.SteinbergBK (semilinearFixedSubfield)
 open CFSG.HardMathSupport.Timmesfeld.DFour
-open CFSG.HardMathSupport.Timmesfeld.ComponentBalance (isElemAbelian_of_forall)
 local notation "Inn" => CFSG.ComponentClassification.OuterAutomorphisms.inner
-
-theorem isElemAbelian_map_inj {A B : Type} [Group A] [Group B] {p : ℕ} (f : A →* B)
-    {E : Subgroup A} (hE : IsElemAbelian p E) : IsElemAbelian p (E.map f) := by
-  refine isElemAbelian_of_forall ?_ ?_
-  · rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
-    rw [← map_mul, ← map_mul, isElemAbelian_commute hE hx hy]
-  · rintro _ ⟨x, hx, rfl⟩
-    rw [← map_pow, hE.2 x hx, map_one]
 
 theorem d4FieldFour_of (h2 : D4FourRank) : D4FieldFour := by
   intro K _ _ r f hr hr2 hr3 hK y hyE hyI hy3
-  have hf : 1 ≤ f := one_le_of_card_field hK
+  have hf : 1 ≤ f := one_le_of_card_eq_pow hK
   let e0 : D4Model K ≃* StatedProj (StatedOmega (StatedQuadPlus 4 K)) :=
     (statedProjectiveReindexEquiv (plusIndexEquiv 4) (quadPlus 4 K) (coe_quadPlus 4 K)).symm
   have hm : StatedClassicalModel (D4Model K) .POmegaPlus 4 r f :=
@@ -71,7 +65,7 @@ theorem d4FieldFour_of (h2 : D4FourRank) : D4FieldFour := by
     ⟨hr, Nat.div_pos (Nat.le_of_dvd hf hpf) (by norm_num), le_rfl⟩
   obtain ⟨⟨hinj, -, -⟩, -⟩ := (orthPlus_subfield_any hadm Nat.prime_three (by norm_num) K
     (semilinearFixedSubfield U.val.right) hcardk hK' U.val.right hordσ hσk).2
-  have hΘy := d4_congr_eq_fieldAutT (coordinatePlusWitnessEquiv K e0) Θ y U hUκ g' hg'l hg'r hΘ
+  have hΘy := SignalizerFunctorTheorem.CatalogBridge.congr_eq_fieldAutT (coordinatePlusWitnessEquiv K e0) Θ y U hUκ g' hg'l hg'r hΘ
     (coordinateQuadPlus_fieldAut 4 U.val.right)
   set k := semilinearFixedSubfield U.val.right with hk
   set ψ : D4Model K ≃* D4Model K := (coordinatePlusWitnessEquiv K e0).trans Θ with hψ
@@ -90,7 +84,7 @@ theorem d4FieldFour_of (h2 : D4FourRank) : D4FieldFour := by
       hext hσk ht
   have hz₁ : χ (ι₁ z₀) = ι₁ z₀ := hfixJ _ ⟨z₀, rfl⟩
   refine ⟨(F₀.map ι₁).map ψ.symm.toMonoidHom, ψ.symm (ι₁ z₀),
-    isElemAbelian_map_equiv ψ.symm (isElemAbelian_map_inj ι₁ hF₀), ?_, ?_, ?_, ?_, ?_, ?_⟩
+    T123CB.isElemAbelian_map ψ.symm (S9.l94t_isElemAbelian_map ι₁ hF₀), ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective ψ.symm.injective, Subgroup.card_map_of_injective hinj]
     exact hF₀c
   · rw [← map_pow, ← map_pow, hz₀2, map_one, map_one]

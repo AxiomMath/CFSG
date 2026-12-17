@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.CGT6M.FiveHeisNF
 public import Mathlib.Data.ZMod.QuotientGroup
 public import Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -122,31 +124,6 @@ theorem exists_inv_mul_mem_of_relIndex_le {H R N : Subgroup U} (hRN : R ≤ N)
   refine ⟨r, r.2, ?_⟩
   simpa using hq
 
-omit [Finite U] in
-theorem exists_mul_pow_eq {R : Subgroup U} {r t : U} (hr : r ∈ R)
-    (ht : t ∈ Subgroup.normalizer (R : Set U)) (n : ℕ) : ∃ r' ∈ R, (r * t) ^ n = r' * t ^ n := by
-  induction n with
-  | zero => exact ⟨1, R.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨r', hr', e⟩ := ih
-    have htn : t ^ n * r * (t ^ n)⁻¹ ∈ R :=
-      (Subgroup.mem_normalizer_iff.mp (Subgroup.pow_mem _ ht n) r).mp hr
-    refine ⟨r' * (t ^ n * r * (t ^ n)⁻¹), R.mul_mem hr' htn, ?_⟩
-    rw [pow_succ, e, pow_succ]
-    group
-
-omit [Finite U] in
-theorem conj_pow_eq_pow {s a : U} {k : ℕ} (h : s * a * s⁻¹ = a ^ k) (n : ℕ) :
-    s ^ n * a * (s ^ n)⁻¹ = a ^ (k ^ n) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    calc s ^ (n + 1) * a * (s ^ (n + 1))⁻¹ = s * (s ^ n * a * (s ^ n)⁻¹) * s⁻¹ := by
-          rw [pow_succ']
-          group
-      _ = (s * a * s⁻¹) ^ (k ^ n) := by rw [ih, conj_pow]
-      _ = a ^ (k ^ (n + 1)) := by rw [h, ← pow_mul, pow_succ', mul_comm]
-
 theorem pow_four_mod_five : ∀ k : Fin 5, k ≠ 0 → (k : ℕ) ^ 4 % 5 = 1 := by decide
 
 theorem card_ne_5040 (hs : IsSimpleGroup U) (hU : Nat.card U = 126000) {R Z : Subgroup U}
@@ -209,7 +186,7 @@ theorem card_ne_5040 (hs : IsSimpleGroup U) (hU : Nat.card U = 126000) {R Z : Su
   have hsN : s ∈ Subgroup.normalizer (R : Set U) :=
     Subgroup.mul_mem _ (Subgroup.inv_mem _ (Subgroup.le_normalizer hr)) htR
   have hs4 : ∀ b ∈ R, s ^ 4 * b * (s ^ 4)⁻¹ * b ∈ Z := by
-    obtain ⟨r', hr', e⟩ := exists_mul_pow_eq (R.inv_mem hr) htR 4
+    obtain ⟨r', hr', e⟩ := mul_pow_mem_of_normalizes (R.inv_mem hr) htR 4
     intro b hb
     set w := t ^ 4 * b * (t ^ 4)⁻¹ * b with hw
     have hwZ : w ∈ Z := hinv b hb
@@ -257,7 +234,7 @@ theorem card_ne_5040 (hs : IsSimpleGroup U) (hU : Nat.card U = 126000) {R Z : Su
     calc a = s⁻¹ * (s * a * s⁻¹) * s := by group
       _ = 1 := by rw [hsak]; group
   have hs4a : s ^ 4 * a * (s ^ 4)⁻¹ = a := by
-    rw [conj_pow_eq_pow hsak 4, pow_eq_pow_mod _ ha5, pow_four_mod_five k hk0, pow_one]
+    rw [conj_pow_eq hsak 4, pow_eq_pow_mod _ ha5, pow_four_mod_five k hk0, pow_one]
   have ha2Z : a * a ∈ Z := by
     have := hs4 a haHR.2
     rwa [hs4a] at this

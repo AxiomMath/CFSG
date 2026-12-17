@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.HSType17d
 public import CFSG.Quasithin.Recognition.HSTypeL12j
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -180,7 +181,7 @@ theorem exists_conj_mem_CHt [Finite G] (h : HSSetting z V) {t : G} (htK : t ∈ 
   refine ⟨c, c.2, fun x hx => ?_⟩
   have hxP : (⟨x, hEC hx⟩ : ↥C) ∈ P := hP (Subgroup.mem_subgroupOf.mpr hx)
   have hmem : c * ⟨x, hEC hx⟩ * c⁻¹ ∈ c • P := by
-    rw [mem_smul_sylow', show c⁻¹ * (c * ⟨x, hEC hx⟩ * c⁻¹) * c = ⟨x, hEC hx⟩ by group]
+    rw [mem_smul_sylow_iff_inv_mul_mul_mem, show c⁻¹ * (c * ⟨x, hEC hx⟩ * c⁻¹) * c = ⟨x, hEC hx⟩ by group]
     exact hxP
   rw [hc] at hmem
   have hmem' : c * ⟨x, hEC hx⟩ * c⁻¹ ∈ T.subgroupOf C := hmem

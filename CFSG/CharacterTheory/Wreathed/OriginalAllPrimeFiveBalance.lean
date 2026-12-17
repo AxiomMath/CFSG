@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.OriginalAllPrimeFiveCentralizer
 public import CFSG.CharacterTheory.Wreathed.FourPointConnectedGraphSupport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -97,7 +98,7 @@ theorem involutionOddCore_original_x (n : ℕ) (S : Sylow 2 G) (e : S ≃* Wreat
       (centralizerOddCore n S e).map (involutionCentralizer n S e).subtype := by
   change (CFSG.pPrimeCore 2 (involutionCentralizer n S e)).map _ =
     (CFSG.oddCore (involutionCentralizer n S e)).map _
-  rw [weakClosure_oddCore_eq_pPrimeCore]
+  rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
   rfl
 
 theorem odd_mem_involutionOddCore_original_x
@@ -169,7 +170,7 @@ theorem exists_balance_subgroup
     inf_le_right, ?_, ?_⟩
   · intro w hw
     obtain ⟨hwR, hwg⟩ := Subgroup.mem_inf.mp hw
-    rw [← CFSG.BlockBasics.centralizer_zpowers_eq_centralizer_singleton] at hwg
+    rw [← centralizer_zpowers_om] at hwg
     exact ⟨centralizerOddCore_inf_centralizer_le hnonab n hn S e hfour hmodel ht htN
       ⟨hwR, hCt hwg⟩, hwg⟩
   · intro h hh w hw

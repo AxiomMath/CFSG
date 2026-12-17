@@ -328,7 +328,7 @@ theorem r880J4_of_r880J4G {G : Type} [Group G] [Finite G]
           ((hYE.trans hEQ).trans hQL) hYcard hf₁ hf₁C
           (Subgroup.centralizer_le_normalizer _
             ((hzQ.trans (Subgroup.centralizer_le (hYE.trans hEQ))) (Subgroup.mem_zpowers _)))
-    refine ⟨(CFSG.HardMathSupport.Solomon.Proving.normalizer_le_glbCore (p := 3) (k := 1) hXE
+    refine ⟨(GLTheoremB.MovingAround.Lemma1210.normalizer_le_GLBCore' (p := 3) (k := 1) hXE
       ?_).trans hΓ, ?_⟩
     · exact CFSG.SectionRank.le_pRank (p := 3) (by norm_num) le_rfl
         (CFSG.GroupTheory.isElemAbelian_of_card_prime hXcard) (by rw [hXcard, pow_one])

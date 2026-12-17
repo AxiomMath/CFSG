@@ -25,7 +25,7 @@ theorem card_barM_inf_dvd_seventyTwo_of_twelveCtx
   have : IsSimpleGroup G := h.cstar.simple
   have hphase : TwoLocalPhaseThree M H := h.twoLocalPhaseThree
   have hMtop : M ≠ ⊤ :=
-    CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top h.cstar.nonab M h.maxLocal.1
+    RankThreeEvenClassification.Helpers.twoLocal_ne_top h.cstar.nonab M h.maxLocal.1
   have hK : CFSG.Open.IsKGroup ↥M :=
     CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper h.cstar.kProper hMtop
   have h85 : CFSG.AGLEmbedding.Asc81bEightFive :=
@@ -97,7 +97,7 @@ theorem center_barM_le_barM_inf_of_twelveCtx
   have : IsSimpleGroup G := h.cstar.simple
   have hphase : TwoLocalPhaseThree M H := h.twoLocalPhaseThree
   have hMtop : M ≠ ⊤ :=
-    CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top h.cstar.nonab M h.maxLocal.1
+    RankThreeEvenClassification.Helpers.twoLocal_ne_top h.cstar.nonab M h.maxLocal.1
   have hK : CFSG.Open.IsKGroup ↥M :=
     CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper h.cstar.kProper hMtop
   have hA : Asc81bHyp M (pCoreOf 2 H) := hphase.asc81bHyp

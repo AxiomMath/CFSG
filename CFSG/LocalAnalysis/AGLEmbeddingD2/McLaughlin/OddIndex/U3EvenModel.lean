@@ -14,11 +14,6 @@ namespace CFSG.AGLEmbeddingD2.McLaughlin.OddIndex
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.Models TauCeti
   CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData
 
-theorem statedClassicalModel_of_lieModel' {G : Type} [Group G]
-    {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {n p f : ℕ} (hn : n ≠ 0) (h : LieModel G t n p f) :
-    CFSG.Assembly.LowTwoRank.StatedClassicalModel G t n p f :=
-  CFSG.Models.LieModel.statedClassicalModel_of_ne_zero hn h
-
 theorem overgroupL32Odd_of_twistedA_even (K : Type) [Group K] [Finite K]
     (d : TauCeti.ValidLieTypeIndex) (q : TauCeti.PrimePower) (hq2 : q.p = 2)
     (hq3 : q.card % 3 = 1) (hd : d.1 = .twistedA 2 q)
@@ -34,7 +29,7 @@ theorem overgroupL32Odd_of_twistedA_even (K : Type) [Group K] [Finite K]
   have hf : ValidLieTypeIndex.fieldExponent ⟨.twistedA 2 q, hv⟩ = q.exponent :=
     LieTypeIndex.fieldExponent_twistedA 2 q
   have hmodel : CFSG.Assembly.LowTwoRank.StatedClassicalModel K .PSU 3 q.p q.exponent := by
-    have := statedClassicalModel_of_lieModel' (by omega) (lieModel_twistedA 2 q hv e)
+    have := LieModel.statedClassicalModel_of_ne_zero (by omega) (lieModel_twistedA 2 q hv e)
     rwa [hc, hf] at this
   rw [hq2] at hmodel
   have hcard : q.card = 2 ^ q.exponent := by

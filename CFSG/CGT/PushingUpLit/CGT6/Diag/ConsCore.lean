@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.Diag.ConsPair
 public import CFSG.CGT.PushingUpLit.CGT6.Diag.ConsRestrict
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -28,7 +30,7 @@ theorem diagModCore_of (hsel : DiagMod_sel) (hs2 : DiagMod_s2) (hb : DiagBoundSL
       have : s = g⁻¹ * (g * s * g⁻¹) * g := by group
       rw [this, h1]
       group
-    · rw [orderOf_conj_eq]
+    · rw [Monster.GMS.orderOf_conj_aux]
       exact hsodd
   obtain ⟨y, ⟨hyY, hy1, hyodd⟩, w, hwW, hyw⟩ := (hsel V hV K K' Y t h W hW).1 S hSY hgen
   obtain ⟨hinf, hcardW⟩ := (hsel V hV K K' Y t h W hW).2 y hyY ⟨w, hwW, hyw⟩
@@ -39,7 +41,7 @@ theorem diagModCore_of (hsel : DiagMod_sel) (hs2 : DiagMod_s2) (hb : DiagBoundSL
   have hle : commV (Subgroup.zpowers y) ≤ W ⊔ diagImg y W :=
     commV_zpowers_le_sup hinf hcomm_card
   obtain ⟨k, hk, hyk⟩ := (h.Y_mem y).mp hyY
-  have hk₀ : t * k * t⁻¹ ∈ K' := conj_mem_K' h.toDiagPre hk
+  have hk₀ : t * k * t⁻¹ ∈ K' := Diag.S2.conj_mem h.toDiagPre hk
   have hcomm₀ : ∀ x ∈ K, x * (t * k * t⁻¹) = (t * k * t⁻¹) * x :=
     fun x hx => h.comm x hx _ hk₀
   have hyimg : diagImg y W = diagImg (t * k * t⁻¹) W := by

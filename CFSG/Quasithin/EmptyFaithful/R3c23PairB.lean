@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.R3c23Def
 import CFSG.Quasithin.Background.G64RealizeSec
 import CFSG.Quasithin.Background.G64Realize
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -14,26 +18,9 @@ open CFSG.Assembly.LowTwoRank
 
 section Orders
 
-private theorem pairB_card_statedSL_two {F : Type} [Field F] [Finite F] :
-    Nat.card ↥(StatedSL 2 F) = Nat.card F * (Nat.card F ^ 2 - 1) :=
-  CFSG.Open.StatedAPI.card_statedSL_two F
-
-private theorem pairB_card_statedSL_three {F : Type} [Field F] [Finite F] :
-    Nat.card ↥(StatedSL 3 F) =
-      Nat.card F ^ 3 * ((Nat.card F ^ 2 - 1) * (Nat.card F ^ 3 - 1)) :=
-  CFSG.Open.StatedAPI.card_statedSL_three F
-
-private theorem pairB_card_statedSL_two_pow {F : Type} [Field F] [Finite F] {n : ℕ}
-    (hF : Nat.card F = 2 ^ n) : Nat.card ↥(StatedSL 2 F) = 2 ^ n * (2 ^ (2 * n) - 1) := by
-  rw [pairB_card_statedSL_two, hF, pow_mul' 2 2 n]
-
-private theorem pairB_card_statedSL_three_two {K : Type} [Field K] [Finite K]
-    (h : Nat.card K = 2) : Nat.card ↥(StatedSL 3 K) = 168 :=
-  CFSG.Open.StatedAPI.card_statedSL_three_of_card_eq_two h
-
 private theorem pairB_card_statedSL_three_ge {F : Type} [Field F] [Finite F] :
     168 ≤ Nat.card ↥(StatedSL 3 F) := by
-  rw [pairB_card_statedSL_three]
+  rw [card_statedSL_three1527d]
   have hq : 2 ≤ Nat.card F := Finite.one_lt_card
   generalize Nat.card F = q at hq ⊢
   have h2 : 4 ≤ q ^ 2 := by
@@ -46,37 +33,17 @@ private theorem pairB_card_statedSL_three_ge {F : Type} [Field F] [Finite F] :
     _ ≤ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) :=
       Nat.mul_le_mul h3 (Nat.mul_le_mul (by omega) (by omega))
 
-private theorem pairB_card_perm_five : Nat.card (Equiv.Perm (Fin 5)) = 120 := by
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  decide
-
 end Orders
 
 section Arith
 
-private theorem pairB_two_pow_mul_odd_inj {a b u w : ℕ} (hu : Odd u) (hw : Odd w)
-    (h : 2 ^ a * u = 2 ^ b * w) : a = b := by
-  have hu' : ¬ 2 ∣ u := by rw [← even_iff_two_dvd]; exact Nat.not_even_iff_odd.2 hu
-  have hw' : ¬ 2 ∣ w := by rw [← even_iff_two_dvd]; exact Nat.not_even_iff_odd.2 hw
-  have h1 : padicValNat 2 (2 ^ a * u) = a := by
-    rw [Nat.padicValNat_def, multiplicity_base_pow_mul (by norm_num : 1 < 2) hu.pos.ne',
-      multiplicity_eq_zero_of_not_dvd hu', zero_add]
-  have h2 : padicValNat 2 (2 ^ b * w) = b := by
-    rw [Nat.padicValNat_def, multiplicity_base_pow_mul (by norm_num : 1 < 2) hw.pos.ne',
-      multiplicity_eq_zero_of_not_dvd hw', zero_add]
-  rw [← h1, ← h2, h]
-
-private theorem pairB_odd_two_pow_sub_one {k : ℕ} (hk : 0 < k) : Odd (2 ^ k - 1) := by
-  have h : Even (2 ^ k) := (Nat.even_pow' hk.ne').mpr even_two
-  exact Nat.Even.sub_odd Nat.one_le_two_pow h odd_one
-
 private theorem pairB_arith_psl2 {m n : ℕ} (hm : 1 ≤ m) (hn : 1 ≤ n)
     (h : 2 ^ n * (2 ^ (2 * n) - 1) = 2 ^ (3 * m) * ((2 ^ (2 * m) - 1) * (2 ^ (3 * m) - 1))) :
     False := by
-  have hu : Odd (2 ^ (2 * n) - 1) := pairB_odd_two_pow_sub_one (by omega)
+  have hu : Odd (2 ^ (2 * n) - 1) := Timmesfeld.Orders.odd_two_pow_sub_one (by omega)
   have hw : Odd ((2 ^ (2 * m) - 1) * (2 ^ (3 * m) - 1)) :=
-    (pairB_odd_two_pow_sub_one (by omega)).mul (pairB_odd_two_pow_sub_one (by omega))
-  have hn3 : n = 3 * m := pairB_two_pow_mul_odd_inj hu hw h
+    (Timmesfeld.Orders.odd_two_pow_sub_one (by omega)).mul (Timmesfeld.Orders.odd_two_pow_sub_one (by omega))
+  have hn3 : n = 3 * m := eq_of_pow_mul_odd hu hw h
   subst hn3
   have hpos : 0 < 2 ^ (3 * m) := by positivity
   have h2 : 2 ^ (2 * (3 * m)) - 1 = (2 ^ (2 * m) - 1) * (2 ^ (3 * m) - 1) :=
@@ -124,32 +91,16 @@ section Realize
 
 variable {V : Type} [CommGroup V]
 
-private theorem pairB_card_eq_of_nat_realizes {ι : Type} [Fintype ι] [DecidableEq ι] {F : Type}
-    [Field F] {Γ : Subgroup (Matrix.GeneralLinearGroup ι F)} {L : Subgroup (MulAut V)}
-    {U Z : Subgroup V} (h : (FFModel.nat Γ).Realizes L U Z) : Nat.card ↥L = Nat.card ↥Γ := by
-  obtain ⟨π, hπ⟩ := h
-  exact (Nat.card_congr (Equiv.ofBijective π
-    ⟨G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful Γ) hπ, hπ.1⟩)).symm
-
 private theorem pairB_card_eq_of_perm_five {G : Subgroup (MulAut V)}
     (e : Nonempty (↥G ≃* Equiv.Perm (Fin 5))) : Nat.card ↥G = 120 := by
   obtain ⟨e⟩ := e
   rw [Nat.card_congr e.toEquiv]
-  exact pairB_card_perm_five
+  exact card_perm_five
 
 private theorem pairB_card_of_lin2Cover {L : Type} [Group L] (hK : Lin2Cover L) :
     ∃ n : ℕ, 2 ≤ n ∧ Nat.card L = 2 ^ n * (2 ^ (2 * n) - 1) := by
   obtain ⟨F, _, _, n, hn, hF, ⟨e⟩⟩ := hK
   exact ⟨n, hn, by rw [Nat.card_congr e.toEquiv]; exact pairB_card_statedSL_two_pow hF⟩
-
-private theorem pairB_not_isPerfect_perm_five : ¬ Group.IsPerfect (Equiv.Perm (Fin 5)) := by
-  intro h
-  have h1 : commutator (Equiv.Perm (Fin 5)) ≤ alternatingGroup (Fin 5) :=
-    alternatingGroup.commutator_perm_le
-  rw [h.commutator_eq_top] at h1
-  have h2 : Equiv.swap (0 : Fin 5) 1 ∈ alternatingGroup (Fin 5) := h1 (Subgroup.mem_top _)
-  rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_swap (by decide)] at h2
-  exact absurd h2 (by decide)
 
 end Realize
 
@@ -161,12 +112,12 @@ private theorem pairB_sym5_false_of_perfect [Group.IsPerfect ↥L] {U Z : Subgro
     (h : SymmetricNatural L U Z 5) : False := by
   obtain ⟨π, hπ⟩ := h
   have hinj : Function.Injective π :=
-    G64.RealizesVia.injective_of_faithful' (G64.symDn_faithful (by norm_num)) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (G64.symDn_faithful (by norm_num)) hπ
   have hP : Group.IsPerfect (FFModel.symDn 5).Gam :=
     Group.IsPerfect.ofSurjective
       (f := (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).symm.toMonoidHom)
       (MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).symm.surjective
-  exact pairB_not_isPerfect_perm_five hP
+  exact not_isPerfect_perm_five hP
 
 private theorem pairB_lin2_false_of_sl3 (hK : Lin2Cover ↥L) {F : Type} [Field F] [Finite F]
     {m : ℕ} (hm : Nat.card F = 2 ^ m) {U Z : Subgroup V}
@@ -179,7 +130,7 @@ private theorem pairB_lin2_false_of_sl3 (hK : Lin2Cover ↥L) {F : Type} [Field 
     rw [pow_zero] at hm
     omega
   have hLc : Nat.card ↥L = (2 ^ m) ^ 3 * (((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 3 - 1)) := by
-    rw [pairB_card_eq_of_nat_realizes h, pairB_card_statedSL_three, hm]
+    rw [pairB_card_eq_of_nat_realizes h, card_statedSL_three1527d, hm]
   refine pairB_arith_psl2 (m := m) (n := n) hm1 (by omega) ?_
   rw [← hn, hLc, pow_mul' 2 3 m, pow_mul' 2 2 m]
 
@@ -189,7 +140,7 @@ private theorem pairB_lin2_false_of_sl3_two (hK : Lin2Cover ↥L)
   obtain ⟨e⟩ := e
   have h1 : Nat.card ↥L = 168 := by
     rw [Nat.card_congr e.toEquiv]
-    exact pairB_card_statedSL_three_two (Nat.card_zmod 2)
+    exact H13.A6.A6B51.card_statedSL_three_of_two (Nat.card_zmod 2)
   exact (pairB_two_pow_mul_ne n).2 (hn.symm.trans h1)
 
 theorem pairB_piece_of_self {W C : Subgroup V} (hperf : Group.IsPerfect ↥L) (hK : Lin2Cover ↥L)
@@ -230,7 +181,7 @@ theorem pairB_piece_of_sym {W C : Subgroup V} {G : Subgroup (MulAut V)}
     obtain ⟨e'⟩ := e'
     have h1 : Nat.card ↥G = 168 := by
       rw [Nat.card_congr e'.toEquiv]
-      exact pairB_card_statedSL_three_two (Nat.card_zmod 2)
+      exact H13.A6.A6B51.card_statedSL_three_of_two (Nat.card_zmod 2)
     omega
 
 end Excl

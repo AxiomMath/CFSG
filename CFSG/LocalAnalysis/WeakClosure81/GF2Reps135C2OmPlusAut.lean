@@ -130,15 +130,6 @@ theorem omPlusAut_finrank_commSpace_swapLin {n : ℕ} (F : Type) [Field F] (i₀
     (Submodule.span_singleton_le_iff_mem e _).mpr he_mem
   rw [le_antisymm hle hspan, finrank_span_singleton he_ne]
 
-theorem omPlusAut_glFieldEquiv_refl {ι : Type} [Fintype ι] [DecidableEq ι] {F : Type} [Field F]
-    (g : GL ι F) :
-    CFSG.ComponentClassification.CatalogueBHigherLinearField.glFieldEquiv
-      ι (RingEquiv.refl F) g = g := by
-  apply Units.ext
-  ext i j
-  exact CFSG.ComponentClassification.CatalogueBHigherLinearField.glFieldEquiv_entry
-    ι (RingEquiv.refl F) g i j
-
 private theorem omPlusAut_apply_eq_of_conj {n : ℕ} {F : Type} [Field F] [CharP F 2]
     (hn3 : 3 ≤ n) {α : MulAut (spinGroup (quadPlus n F))}
     {E : spinGroup (quadPlus n F) ≃*
@@ -193,7 +184,7 @@ private theorem omPlusAut_inner_case {n : ℕ} {F : Type} [Field F] [CharP F 2]
     apply (omPlusAutGlLin (Fin n ⊕ Fin n) F).injective
     rw [omPlusAutGlLin_spinMatrix, hh]
   have hy : (y : GL (Fin n ⊕ Fin n) F) = spinMatrix (quadPlus n F) (h * g * h⁻¹) := by
-    rw [hyval, hφ, omPlusAut_glFieldEquiv_refl, ← hAeq, ← map_inv, ← map_mul, ← map_mul]
+    rw [hyval, hφ, ClassicalInvolution.ModelFacts.Orth15.glFieldEquiv_refl, ← hAeq, ← map_inv, ← map_mul, ← map_mul]
   exact omPlusAut_apply_eq_of_conj hn3 hE hβ hy hybeta
 
 private theorem omPlusAut_graph_case {n : ℕ} {F : Type} [Field F] [CharP F 2]
@@ -226,7 +217,7 @@ private theorem omPlusAut_graph_case {n : ℕ} {F : Type} [Field F] [CharP F 2]
         = A * CFSG.ComponentClassification.CatalogueBHigherLinearField.glFieldEquiv
             (Fin n ⊕ Fin n) φ (spinMatrix (quadPlus n F) g) * A⁻¹ := hyval
       _ = A * spinMatrix (quadPlus n F) g * A⁻¹ := by
-            rw [hφ, omPlusAut_glFieldEquiv_refl]
+            rw [hφ, ClassicalInvolution.ModelFacts.Orth15.glFieldEquiv_refl]
       _ = (spinMatrix (quadPlus n F) h * R) * spinMatrix (quadPlus n F) g *
             (spinMatrix (quadPlus n F) h * R)⁻¹ := by rw [hAeq]
       _ = spinMatrix (quadPlus n F) h * (R * spinMatrix (quadPlus n F) g * R) *

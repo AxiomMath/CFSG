@@ -12,6 +12,7 @@ public import CFSG.Certificates.Kernel.LocalQT.RunF3Sound
 import Certificates.Kernel.LocalComp.LayF3Cuts
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaWordDefs
 meta import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.AlphaWordDefs
+import CFSG.Shared.Certificates.Kernel.TcGen.Fi23
 
 set_option maxRecDepth 400000
 set_option Elab.async false
@@ -42,8 +43,6 @@ open CFSG.KC.OpsLayF3
   factsL lay (W.SL.getD 4 []) fi23Nregs (fi23Mod.modFactsW 3 fi23Tops) 1 i
 
 theorem init : eqL (W.SL.getD 0 []) (initR lay A B fi23Nregs) = true := by quickRfl
-
-theorem f3good : Good lay 16 := ⟨lay_ok, rfl, by decide, by decide⟩
 
 theorem f3p0_0 :
     runV (ctxOf lay 16) ((((fi23Prog.drop (0 * 200)).take 200).drop 0).take (49 - 0))

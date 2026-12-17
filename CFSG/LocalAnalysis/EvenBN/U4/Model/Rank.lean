@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -248,18 +249,6 @@ theorem card_P_inf_centralizer_le {x : GL (Fin 4) K} (hx : x ∈ miyamotoP h)
       field_simp
       linear_combination -e2
 
-theorem le_or_le_of_forall_mem_or_mem {G : Type*} [Group G] {A B E : Subgroup G}
-    (hE : ∀ x ∈ E, x ∈ A ∨ x ∈ B) : E ≤ A ∨ E ≤ B := by
-  by_contra hne
-  rw [not_or] at hne
-  obtain ⟨x, hxE, hxA⟩ := Set.not_subset.1 hne.1
-  obtain ⟨y, hyE, hyB⟩ := Set.not_subset.1 hne.2
-  have hxB := (hE x hxE).resolve_left hxA
-  have hyA := (hE y hyE).resolve_right hyB
-  rcases hE (x * y) (mul_mem hxE hyE) with hxy | hxy
-  · exact hxA (by simpa using mul_mem hxy (inv_mem hyA))
-  · exact hyB (by simpa using mul_mem (inv_mem hxB) hxy)
-
 theorem trace_eq_zero_of_mem_Z2_of_commute {a c d c'' d'' : K}
     (hcomm : miyamotoXGL h 0 0 c'' d'' * miyamotoXGL h a 0 c d =
       miyamotoXGL h a 0 c d * miyamotoXGL h 0 0 c'' d'') :
@@ -358,7 +347,7 @@ theorem card_le_of_commute_of_not_le_A1 {B : Subgroup (GL (Fin 4) K)} (hB : B �
       ⟨hB hy, mem_centralizer_singleton_iff.2 (hcomm x hxB y hy).symm⟩
     exact (card_le_of_le hle).trans (card_P_inf_centralizer_le h (hB hxB) hxA1 hxA2)
   · push Not at hx
-    rcases le_or_le_of_forall_mem_or_mem (A := miyamotoA1 h) (B := miyamotoA2 h) (E := B)
+    rcases le_or_le_of_forall_mem (A := miyamotoA1 h) (B := miyamotoA2 h) (E := B)
       (fun x hxB => or_iff_not_imp_left.2 (hx x hxB)) with hle | hle
     · exact absurd hle hBA
     · exact card_le_of_le_A2 h hle hcomm hBA

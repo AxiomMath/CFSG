@@ -340,7 +340,7 @@ theorem struct_model (D : DceStructData) (h : dceStructChk D = true)
         (mat (tabB D (cosetOrder D')) k))
       (fun k hk k' hk' he => hinj k hk k' hk' (mEl_inj (hst k hk).1 (hst k' hk').1 he))
       (fun k hk => ⟨hφN _, (hst k hk).2⟩)
-    rw [Subgroup.mem_inf, mem_map_conj_inv] at hs
+    rw [Subgroup.mem_inf, ProperTwoGeneratedCore.RankOnePair.mem_map_conj_inv_iff] at hs
     obtain ⟨j, hj, hje⟩ := hex s hs.1 hs.2
     rw [gm D' hD0] at hj
     exact ⟨j, hj, hje⟩

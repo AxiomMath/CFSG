@@ -42,12 +42,12 @@ theorem exists_mul_of_mem_inf_centralizer (h113 : ASInputs.AS_C_1_13)
     rw [this, hxu', hu₂def, hc₂def]
     group
   have hu₂ : u₂ ∈ CFSG.conjugate (fsuUL T L I) t := by
-    rw [mem_conjugate_iff']
+    rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     simpa [hu₂def, mul_assoc] using hu'
   have hc₂ : c₂ ∈ Subgroup.centralizer (CFSG.conjugate L t : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro l hl
-    have hl' := mem_conjugate_iff'.mp hl
+    have hl' := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hl
     have h1 := Subgroup.mem_centralizer_iff.mp hc'.2 _ hl'
     calc l * c₂ = t⁻¹ * ((t * l * t⁻¹) * c') * t := by rw [hc₂def]; group
       _ = t⁻¹ * (c' * (t * l * t⁻¹)) * t := by rw [h1]
@@ -55,7 +55,7 @@ theorem exists_mul_of_mem_inf_centralizer (h113 : ASInputs.AS_C_1_13)
   have hVL : fsuUL T L I ≤ fsuVM T L I := SecA.fsuUL_le_fsuVM T L I
   have hV₂ : CFSG.conjugate (fsuUL T L I) t ≤ fsuVM T L I :=
     SecA.conjugate_fsuUL_le (SecA.le_fsuM T L ht)
-  have hcomm : u * u₂ = u₂ * u := SecA.comm_of_mem_fsuVM hyp (hVL hu) (hV₂ hu₂)
+  have hcomm : u * u₂ = u₂ * u := SecC.fsuVM_comm hyp (hVL hu) (hV₂ hu₂)
   obtain ⟨_, -, -, ha, -⟩ := hyp.three
   have hu₁C : u ∈ Subgroup.centralizer (CFSG.conjugate L t : Set G) := (ha t ht htn).2.2 hu
   have hu₂C : u₂ ∈ Subgroup.centralizer (L : Set G) :=
@@ -109,11 +109,6 @@ theorem eq_of_mul_eq_mul (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38F
   calc v = v' * (v'⁻¹ * v) := by group
     _ = v' := by rw [this, mul_one]
 
-omit [Finite G] in
-theorem omegaOneCenterOf_le_centerOf (X : Subgroup G) :
-    omegaOneCenterOf X ≤ X ⊓ Subgroup.centralizer (X : Set G) :=
-  (Subgroup.closure_le _).mpr fun _ hx => hx.1
-
 theorem exists_mul_of_mem_omegaOneCenterOf (h113 : ASInputs.AS_C_1_13)
     (h37 : Vol2Native.A37ForSQTKCat) (h38 : Vol2Native.A38ForSQTKCat)
     (h3228 : Ch10.TmpL6_3_2_2_eight) (hyp : Hyp10 G T L I) (h2 : Ch10.Case10_1_1Two T L I)
@@ -122,7 +117,7 @@ theorem exists_mul_of_mem_omegaOneCenterOf (h113 : ASInputs.AS_C_1_13)
     (he : e ∈ omegaOneCenterOf (baum T)) :
     ∃ v ∈ fsuVM T L I, ∃ c ∈ T ⊓ Subgroup.centralizer (fsuL0 T L : Set G), e = v * c ∧
       v ∈ Subgroup.centralizer (baum T : Set G) := by
-  have he' := omegaOneCenterOf_le_centerOf (baum T) he
+  have he' := LocalAnalysis.UniquenessCase.PartOne.Section8.k90upc_omegaOneCenter_le_center (baum T) he
   have heT : e ∈ T := he'.1.1
   have heV : e ∈ Subgroup.centralizer (fsuVM T L I : Set G) := Subgroup.centralizer_le hVS he'.2
   obtain ⟨v, hv, c, hc, rfl⟩ :=

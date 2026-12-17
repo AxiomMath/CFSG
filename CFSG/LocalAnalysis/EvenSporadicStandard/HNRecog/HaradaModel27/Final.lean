@@ -4,9 +4,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.S25.Main
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel.Facts2P
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel27.Assembly
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel27.FactsAllP
-public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.HaradaModel27.LiftTrue
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Model.Unique
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.Facts
+import Certificates.Kernel.HN1408.Lift441531F
 
 public section
 
@@ -25,7 +25,7 @@ theorem haradaInterfaceAll_holds : Harada.S25.HaradaInterfaceAll :=
     (fun h => card_P1408 (hsCtx_of_isHSCover h.toIsHSCover))
     (fun hP hF hE => ⟨_, _, _, _, _, _, _, _, _, _, _, _,
       haradaFactsAll_P (haradaFacts2_P (twoHSFacts_P1408 hP hF hE) hE hF.normal)
-        (cent3Facts_P hP) hP liftOK_true⟩)
+        (cent3Facts_P hP) hP KD.HN1408.Lift.facts441531⟩)
 
 theorem setting25Exists_holds (hGH : GH73.GH73TheoremA64K) : Harada.Setting25Exists :=
   Harada.S25.setting25Exists_of_interfaceAll haradaInterfaceAll_holds hGH

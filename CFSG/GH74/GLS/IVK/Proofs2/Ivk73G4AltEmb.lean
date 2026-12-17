@@ -23,7 +23,7 @@ theorem exists_perm_embedding (hn : 7 ≤ n)
     e.symm.trans ((MulAut.conjNormal x).trans e)
   have hex : ∀ x : N, ∃ σ : Perm (Fin n), ∀ g : alternatingGroup (Fin n),
       ((φ x g : alternatingGroup (Fin n)) : Perm (Fin n)) = σ * (g : Perm (Fin n)) * σ⁻¹ :=
-    fun x => CFSG.Milestones.alternating_automorphism_permutation (Or.inr hn) (φ x)
+    fun x => AlternatingAutomorphism.exists_perm_conj_of_degree_eq_five_or_seven_le (Or.inr hn) (φ x)
   choose σ hσ using hex
   have huniq : ∀ s t : Perm (Fin n), (∀ g : alternatingGroup (Fin n),
       s * (g : Perm (Fin n)) * s⁻¹ = t * (g : Perm (Fin n)) * t⁻¹) → s = t := by

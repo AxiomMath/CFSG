@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem7B
 public import CFSG.Quasithin.Vol2.Ch6Sec2Residuals
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem7A
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Quasithin.Vol2.Ch6Sec1Lem10
 
 public section
 
@@ -26,7 +29,7 @@ theorem exists_frame_sylow_ch62 (h331 : Stmt3_3_1) (h6110 : Stmt6_1_10) {g₀ : 
         (M ⊓ Subgroup.normalizer
           ((V ⊓ Subgroup.centralizer (conjSubgroup V g : Set G) : Subgroup G) : Set G)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian
   set U₁ := V ⊓ Subgroup.centralizer (conjSubgroup V g₀ : Set G) with hU₁
   have hU₁V : U₁ ≤ V := inf_le_left
   obtain ⟨-, hm2, -⟩ := h.frame627 h331 h6110 hVT hnc
@@ -92,7 +95,7 @@ theorem false_of_frame627 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stmt6_1_
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hV := h.toHyp611.isElemAbelian
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hV
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
   obtain ⟨-, hm2, -, -, -, -, hBg⟩ := h.frame627 h331 h6110 hVT hnc
   obtain ⟨A, hA⟩ : ∃ A : Subgroup G, conjSubgroup V g = A := ⟨_, rfl⟩
   obtain ⟨U, hU⟩ : ∃ U : Subgroup G, V ⊓ Subgroup.centralizer (A : Set G) = U := ⟨_, rfl⟩
@@ -132,7 +135,7 @@ theorem false_of_frame627 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stmt6_1_
     have h2 := UH.mul_mem (hVUH hv) h1
     simpa [mul_assoc] using h2
   have hUHB : UH ≤ Subgroup.centralizer ((⁅V, A⁆ : Subgroup G) : Set G) := fun u hu =>
-    Subgroup.mem_centralizer_iff.mpr fun b hb => B2F.isElemAbelian_comm hUHel (hBUH hb) hu
+    Subgroup.mem_centralizer_iff.mpr fun b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hUHel (hBUH hb) hu
   have hNB : Subgroup.normalizer ((⁅V, A⁆ : Subgroup G) : Set G) ≤
       Subgroup.normalizer (A : Set G) := by
     rw [hBg, ← conjSubgroup_normalizer, ← hA, ← conjSubgroup_normalizer]
@@ -148,7 +151,7 @@ theorem false_of_frame627 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stmt6_1_
   have hTgA : IsSylowIn 2 (conjSubgroup T g) (Subgroup.normalizer (A : Set G)) :=
     E6.isSylowIn_of_le hTgtop hTA le_top
   obtain ⟨x, hxA, hxUH⟩ := F7.isSylowTwoOf_exists_conj_le hTgA hUHN
-    (B2F.isPGroup_of_isElemAbelian hUHel)
+    (G92.isPGroup_two_of_elem hUHel)
   set g' := g * x⁻¹ with hg'
   have hAg' : conjSubgroup V g' = A := by
     rw [hg', ← conjSubgroup_conjSubgroup, hA]
@@ -166,7 +169,7 @@ theorem false_of_frame627 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stmt6_1_
   have hBA : ⁅V, A⁆ ≤ A := by
     rw [hB', ← hAg']
     exact conjSubgroup_mono_left g' inf_le_left
-  have hBcard : Nat.card (⁅V, A⁆ : Subgroup G) = 4 := by rw [hB', card_conjSubgroup, h.card_ZS_four]
+  have hBcard : Nat.card (⁅V, A⁆ : Subgroup G) = 4 := by rw [hB', S153E.card_conjSubgroup153, h.card_ZS_four]
   have hUHS : UH ≤ conjSubgroup (ch6S T L V) g' := by
     intro u hu
     rw [conjSubgroup_inf, conjSubgroup_centralizer, ← hB']
@@ -210,7 +213,7 @@ theorem false_of_frame627 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stmt6_1_
     have hCV : C ≤ Subgroup.normalizer (V : Set G) := by
       refine le_trans (fun c hc => ?_) (Subgroup.centralizer_le_normalizer (V : Set G))
       exact Subgroup.mem_centralizer_iff.mpr fun v hv =>
-        B2F.isElemAbelian_comm hUHel (hVUH hv) hc.1
+        LocalAnalysis.RankThreeTheoremC.parity_comm hUHel (hVUH hv) hc.1
     have h1 := card_sup_mul_card_inf_ch62 hCV
     have hVC : V ⊓ C = U := by
       rw [← hU, hC, ← inf_assoc, inf_of_le_left hVUH]
@@ -228,7 +231,7 @@ theorem false_of_frame627 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stmt6_1_
   have hU0 : ∀ U₀ : Subgroup G, UH ⊓ Subgroup.centralizer (A : Set G) < U₀ → U₀ ≤ UH →
       A ⊓ Subgroup.centralizer (U₀ : Set G) = ⁅V, A⁆ := by
     intro U₀ hlt hle
-    obtain ⟨u₀, hu₀, hu₀C⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨u₀, hu₀, hu₀C⟩ := exists_mem_notMem_of_lt hlt
     obtain ⟨v, hv, c, hc, rfl⟩ := hdec u₀ (hle hu₀)
     have hvC : v ∉ Subgroup.centralizer (A : Set G) := fun hvC' =>
       hu₀C ⟨hle hu₀, Subgroup.mul_mem _ hvC' hc.2⟩
@@ -248,7 +251,7 @@ theorem false_of_frame627 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stmt6_1_
       exact hC3 v hv hvC a ha h3
     · intro b hb
       refine ⟨hBA hb, Subgroup.mem_centralizer_iff.mpr fun y hy => ?_⟩
-      exact B2F.isElemAbelian_comm hUHel (hle hy) (hBUH hb)
+      exact LocalAnalysis.RankThreeTheoremC.parity_comm hUHel (hle hy) (hBUH hb)
   have hNAV : A ⊓ Subgroup.normalizer (V : Set G) = ⁅V, A⁆ := by
     apply le_antisymm
     · rintro a ⟨ha, haN⟩
@@ -287,7 +290,7 @@ theorem false_of_frame627 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stmt6_1_
     · intro b hb
       refine ⟨hBA hb, mem_centralizerMod.mpr ⟨hAH (hBA hb), ?_, fun u hu => ?_⟩⟩
       · exact Subgroup.centralizer_le_normalizer _ (hAH (hBA hb))
-      · rw [B2F.isElemAbelian_comm hUHel (hBUH hb) hu, mul_inv_cancel_right, mul_inv_cancel]
+      · rw [LocalAnalysis.RankThreeTheoremC.parity_comm hUHel (hBUH hb) hu, mul_inv_cancel_right, mul_inv_cancel]
         exact U.one_mem
   set LU := oTwoUpper (L ⊓ Subgroup.normalizer (U : Set G)) with hLUdef
   have h3dvd : 3 ∣ Nat.card LU := ⟨_, hLU3⟩
@@ -323,7 +326,7 @@ theorem false_of_frame627 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stmt6_1_
       have := Subgroup.commutator_mem_commutator hw (Subgroup.mem_zpowers d)
       rwa [commutatorElement_def] at this
   have hdUH : d ∈ Subgroup.normalizer (UH : Set G) :=
-    mem_normalizer_conjClosure_ch62 hdV (mem_normalizer_centralizer_ch62 hdLN.2)
+    mem_normalizer_conjClosure_ch62 hdV (mem_normalizer_centralizer_of_mem_normalizer hdLN.2)
   have hclaim : ∀ K : Subgroup G, K ≤ H → A ≤ K →
       (∀ k ∈ K, ∀ d' ∈ D, k * d' * k⁻¹ * d'⁻¹ ∈
         centralizerMod U (Subgroup.normalizer (U : Set G)) UH) →
@@ -338,7 +341,7 @@ theorem false_of_frame627 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stmt6_1_
 
 theorem wClos_le_Q_ch62 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stmt6_1_5)
     (h6110 : Stmt6_1_10) (hE612 : Ch6InE612) (hRes : Res627FF) : wClos V 0 T ≤ ch6Q T V := by
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian
   refine wClos_le_of_forall fun X hX => ?_
   obtain ⟨hXT, g₀, hXg, hm0⟩ := hX
   have hXeq : X = conjSubgroup V g₀ :=

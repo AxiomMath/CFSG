@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.TrialityTwo.SevenBasis
+import CFSG.Mathlib.Algebra.Module.Submodule.Map
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -38,12 +41,6 @@ theorem polar_e₀_f₀ : polar Q (F.b (.inl 0)) (F.b (.inr 0)) = 1 :=
   (F.polar_lr 0 0).trans (ite_eq_left rfl)
 
 end Frame
-
-theorem pow_apply_mem {W : Submodule K V} (hW : ∀ x ∈ W, t x ∈ W) (n : ℕ) {x : V} (hx : x ∈ W) :
-    (t ^ n) x ∈ W := by
-  induction n with
-  | zero => simpa using hx
-  | succ n ih => rw [pow_succ', mul_apply_eq_comp]; exact hW _ ih
 
 theorem projC_apply_mem_of_inv {W : Submodule K V} (hW : ∀ x ∈ W, t x ∈ W) {x : V} (hx : x ∈ W) :
     projC t x ∈ W := by
@@ -129,7 +126,7 @@ theorem eq_span_of_fixed_point {W : Submodule K V} (h1 : finrank K W = 1)
   rw [hWx, Submodule.mem_span_singleton] at htx
   obtain ⟨c, hc⟩ := htx
   have hfix : t x = x := by
-    rcases eq_zero_or_eq_one_of_card hK c with rfl | rfl
+    rcases eq_zero_or_eq_one_of_card_eq_two hK c with rfl | rfl
     · exfalso
       apply hx0
       have : (t ^ 7) x = x := by rw [h7, one_apply_eq_self]
@@ -162,7 +159,7 @@ theorem eq_of_fixed_solid {W : Submodule K V} (h4 : finrank K W = 4)
     have h₁ : F.w₁ ∈ W ⊓ fixC t := by rw [heq]; exact F.mem_C₁
     have h₂ : F.w₂ ∈ W ⊓ fixC t := by rw [heq]; exact F.mem_C₂
     have := hs _ (add_mem h₁.1 h₂.1)
-    rw [map_add_pair_eq_one (F.Q_b _) (F.Q_b _) F.polar_w] at this
+    rw [orth_Q_add_ef (F.Q_b _) (F.Q_b _) F.polar_w] at this
     exact one_ne_zero this
   have hinv₁ : ∀ x ∈ W ⊓ spU₁ t, t x ∈ W ⊓ spU₁ t :=
     fun x hx => ⟨hinv x hx.1, apply_mem_spU₁ hx.2⟩

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Orders.LieType
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
 public import CFSG.GH74.GLS.C3.Layer1.BackStmt
+import CFSG.Adapters.StatedPSLTwoNine
 
 public section
 
@@ -18,7 +19,7 @@ theorem nonempty_alt5_of_hasL2Model5
   obtain ⟨p, f, hp, hf, hP, hL⟩ := h
   obtain ⟨rfl, rfl⟩ := (Nat.Prime.pow_eq_iff (by norm_num : Nat.Prime 5)).1 hP
   exact CFSG.QuasithinUnique.Setup.Family.alternating_five_of_model_five
-    (CFSG.GH74.statedClassicalModel_of_lieModel (by norm_num) hL)
+    (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL)
 
 theorem nonempty_alt6_of_hasL2Model9 {K : Type} [Group K] (h : HasL2Model K (fun r => r = 9)) :
     Nonempty (K ≃* alternatingGroup (Fin 6)) := by
@@ -33,8 +34,8 @@ theorem nonempty_alt6_of_hasL2Model9 {K : Type} [Group K] (h : HasL2Model K (fun
     have : (3 : ℕ) ^ f = 3 ^ 2 := by rw [hP]; norm_num
     exact Nat.pow_right_injective (by norm_num : 2 ≤ 3) this
   subst hf2
-  exact CFSG.QuasithinUnique.Setup.Family.alternating_six_of_model_nine
-    (CFSG.GH74.statedClassicalModel_of_lieModel (by norm_num) hL)
+  exact Open.StatedAPI.nonempty_mulEquiv_alternating_six_of_psl_two_nine
+    (Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hL)
 
 variable {x : G} {K L M T Q : Subgroup G}
 

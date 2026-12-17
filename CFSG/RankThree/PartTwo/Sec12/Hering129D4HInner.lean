@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartTwo.Sec12.Hering129D4HDefs
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KInner
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KH5
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -54,12 +57,12 @@ theorem exists_innerAct [Yh.Normal] (hZ : Subgroup.center ↥Yh = ⊥) (hB : Bh 
     exact le_top
   let ρ : ↥Yh →* MulAut ↥Yh := MulAut.conj
   have hinj : Function.Injective ρ := fun a b h =>
-    Hering129KInner.eq_of_conj_eq_conj hZ h
+    eq_of_conj_eq_conj hZ h
   let α : ↥(Yh ⊔ Bh) →* MulAut ↥Yh :=
     Yh.normalizerMonoidHom.comp (Subgroup.inclusion hN)
   have hα : ∀ (g : ↥(Yh ⊔ Bh)) (u : ↥Yh),
       ((α g u : ↥Yh) : P) = (g : P) * (u : P) * (g : P)⁻¹ := fun g u =>
-    Sec4.normalizerMonoidHom_apply_coe (hN g.2) u
+    StandardType.GGRootNorm.coe_normalizerMonoidHom (hN g.2) u
   have hrange : ∀ g : ↥(Yh ⊔ Bh), α g ∈ ρ.range := by
     intro g
     obtain ⟨y, hy⟩ := mem_innerSub.mp (hle g.2)
@@ -86,7 +89,7 @@ namespace Act
 theorem eq_of_inner (a : Act Yh Bh) (hZ : Subgroup.center ↥Yh = ⊥) {g : ↥(Yh ⊔ Bh)}
     {y : ↥Yh} (h : ∀ u : ↥Yh, (g : P) * (u : P) * (g : P)⁻¹ = ((y * u * y⁻¹ : ↥Yh) : P)) :
     a.ψ g = y := by
-  apply Hering129KInner.eq_of_conj_eq_conj hZ
+  apply eq_of_conj_eq_conj hZ
   ext u
   rw [MulAut.conj_apply, MulAut.conj_apply, ← a.conj g u, h u]
 
@@ -128,7 +131,7 @@ theorem card_zpowers_sup_le {a b : G} (hab : a * b = b * a) (ha : a ^ 3 = 1) (hb
     have hj : 0 ≤ j % 3 := Int.emod_nonneg _ (by norm_num)
     refine ⟨(⟨(i % 3).toNat, by omega⟩, ⟨(j % 3).toNat, by omega⟩), Subtype.ext ?_⟩
     show a ^ ((i % 3).toNat) * b ^ ((j % 3).toNat) = a ^ i * b ^ j
-    rw [Sec4.zpow_emod_three ha i, Sec4.zpow_emod_three hb j, ← zpow_natCast, ← zpow_natCast,
+    rw [zpow_emod_three ha i, zpow_emod_three hb j, ← zpow_natCast, ← zpow_natCast,
       Int.toNat_of_nonneg hi, Int.toNat_of_nonneg hj]
   have := Nat.card_le_card_of_surjective f hf
   simpa using this
@@ -247,7 +250,7 @@ theorem Act.apply_mem_of_gens (a : Act Yh Bh) (hZ : Subgroup.center ↥Yh = ⊥)
 
 theorem mem_of_zpow_mem {K : Type} [Group K] {y : K} (hy3 : y ^ 3 = 1) {F : Subgroup K} {i : ℤ}
     (hi : y ^ i ∈ F) (h3 : i % 3 ≠ 0) : y ∈ F := by
-  rw [Sec4.zpow_emod_three hy3 i] at hi
+  rw [zpow_emod_three hy3 i] at hi
   have h : i % 3 = 1 ∨ i % 3 = 2 := by omega
   rcases h with h | h
   · rw [h, zpow_one] at hi
@@ -299,7 +302,7 @@ theorem hessConcl_of_hessF [Yh.Normal] (hD : HessData Yh Bh xh bh ch)
     Subgroup.mem_map.mpr ⟨c, hcF, rfl⟩, ?_, ?_, ?_, ?_, ?_, ?_⟩
   ·
     intro β hβ
-    apply Hering129KH4.mem_normalizer_of_forall_mem
+    apply mem_normalizer_of_forall_mem
     intro f' hf'
     obtain ⟨f, hf, rfl⟩ := Subgroup.mem_map.mp hf'
     have h1 := a.conj ⟨β, Subgroup.mem_sup_right hβ⟩ f
@@ -323,7 +326,7 @@ theorem hessConcl_of_hessF [Yh.Normal] (hD : HessData Yh Bh xh bh ch)
         by_contra hne
         exact hyF (mem_of_zpow_mem hy3 hyi hne)
       have hyi1 : y ^ i = 1 := by
-        rw [Sec4.zpow_emod_three hy3 i, hi, zpow_zero]
+        rw [zpow_emod_three hy3 i, hi, zpow_zero]
       have hfc : f = c ^ j := by rw [hij, hyi1, one_mul]
       rw [hfc, ← hmapz]
       exact Subgroup.mem_map.mpr ⟨_, Subgroup.zpow_mem_zpowers c j, rfl⟩
@@ -355,7 +358,7 @@ theorem hessConcl_of_hessF [Yh.Normal] (hD : HessData Yh Bh xh bh ch)
     have hf1 : f ≠ 1 := fun h => hne (by rw [h]; simp)
     obtain ⟨n, hn, hnc⟩ := htrans f hf hf1
     refine ⟨(n : P), ⟨n.2, ?_⟩, congrArg Subtype.val hnc⟩
-    apply Hering129KH4.mem_normalizer_of_forall_mem
+    apply mem_normalizer_of_forall_mem
     intro f'' hf''
     obtain ⟨g, hg, rfl⟩ := Subgroup.mem_map.mp hf''
     exact Subgroup.mem_map.mpr ⟨_, (Subgroup.mem_normalizer_iff.mp hn g).mp hg, rfl⟩

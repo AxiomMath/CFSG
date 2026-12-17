@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.I1430LieOutDefs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ChevTwoOutRee
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cLieOutCharTwo
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -18,8 +19,7 @@ open CFSG CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.Blueprint CFSG.Blueprint.
 open CFSG.HardMathSupport.Dickson.Sec6.I923
 open CFSG.LocalAnalysis.GLTheoremA.I1431C2 (reeGamma_F4_simple_model
   nonempty_fixSubgroup_reeGammaFieldAut_equiv exists_conj_mul_reeGammaFieldAut_of_not_inner
-  reeTitsModel_of_lieModel_twistedF4 exists_equiv_reeGamma_F4
-  not_three_dvd_card_of_lieModel_suzuki card_eq_of_lieModel_tits
+  exists_equiv_reeGamma_F4 not_three_dvd_card_of_lieModel_suzuki card_eq_of_lieModel_tits
   not_mem_range_conj_of_not_mem_innAutDerived)
 
 open CFSG.HardMathSupport.Dickson.Sec6 (FamReeF4 FamSz FamTits)
@@ -53,7 +53,7 @@ theorem typeLayer_reeGammaFieldAut_F4W (hD : LieSOutTypeW T tm tf tN) {a b : ℕ
     obtain ⟨cc⟩ := nonempty_commutator_mulEquiv eC
     have : Nontrivial titsD := titsD_simple.toNontrivial
     exact typeLayer_of_fixed_commutator_equiv _ (cc.trans c) titsD_simple
-      (exists_noncomm_of_center_bot titsD_center) fun h => by
+      (exists_ne_comm_of_center_eq_bot titsD_center) fun h => by
         have h1 := hD.card_eq h
         rw [card_titsD] at h1
         exact hD.ord.ne_17971200 (by omega)
@@ -71,7 +71,7 @@ theorem typeLayer_reeGamma_F4W (hD : LieSOutTypeW T tm tf tN) {a : ℕ} (ha : 1 
   obtain ⟨g, hg⟩ := CFSG.RankThree.PartOne.RF4.largeRee_fieldAut_coset_conj a hK Nat.prime_three
     β hβord β' hβ3 ⟨x, hxβ⟩
   obtain ⟨b, hbp, hbcard, hfix⟩ :=
-    largeRee_fixed_data_of_odd hK Nat.prime_three (by norm_num) β hβord
+    SignalizerFunctorTheorem.CatalogBridge.largeRee_fixed_data_odd hK Nat.prime_three (by norm_num) β hβord
   refine typeLayer_of_conj_pow (r := 1) (j := 1) (δ := (MulAut.conj g)⁻¹) (by simp) ?_
     (typeLayer_reeGammaFieldAut_F4W hD F β hbcard hfix)
   rw [pow_one, hg]
@@ -82,7 +82,7 @@ theorem lieSOut_reeF4W (hD : LieSOutTypeW T tm tf tN) : TypeOuterAt T Pc FamReeF
   cases d with
   | reeF4 m =>
     exfalso
-    have hR := reeTitsModel_of_lieModel_twistedF4
+    have hR := UniquenessCase.PartTwo.Inputs1719.UC410.reeTitsModel_of_lieModel_twistedF4'
       (CFSG.HardMathSupport.Dickson.Sec6.blueprintLieModel_reeF4 m hv e)
     have hm1 : 1 ≤ m := by
       have h := ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1

@@ -1,7 +1,8 @@
 module
 
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A520h
-public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A520iS331
+public import CFSG.Quasithin.H13.L32A520i
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -103,7 +104,7 @@ theorem D_le_c0_F4 : dT T L V H Y ≤ c0 H Y := fun _ hd => C.c1_inf_le_c0_F4 hd
 
 theorem D_sylow_c1_F4 : fusionIsSylowIn 2 (dT T L V H Y) (c1 T L V H Y) :=
   fusionIsSylowIn_inf_of_le_normalizer' (fusionIsSylowIn_of_isSylowTwoOf
-    (isSylowTwoOf_of_quasithinIsSylowTwo C.S.hyp.fsu.sylow C.TH_F4)) (c1_le_H_F4 T L V H Y) C.H_le_N_c1_F4
+    (isSylowTwoOf_of_isSylowTwo C.S.hyp.fsu.sylow C.TH_F4)) (c1_le_H T L V H Y) C.H_le_N_c1_F4
 
 theorem D_sylow_c0_F4 : fusionIsSylowIn 2 (dT T L V H Y) (c0 H Y) :=
   ⟨C.D_le_c0_F4, C.D_sylow_c1_F4.2.1, fun P hP hPp hDP =>
@@ -129,12 +130,12 @@ theorem T_le_N_g1_F4 : T ≤ Subgroup.normalizer ((g1 T L V H Y : Subgroup G) : 
     ⟨C.H_le_N_c1_F4 (C.TH_F4 ht), Subgroup.le_normalizer (C.T_le_N_D_F4 ht)⟩
 
 theorem g1_le_N_c0_F4 : g1 T L V H Y ≤ Subgroup.normalizer ((c0 H Y : Subgroup G) : Set G) :=
-  fun _ hg => C.H_le_N_c0_F4 (c1_le_H_F4 T L V H Y hg.1)
+  fun _ hg => C.H_le_N_c0_F4 (c1_le_H T L V H Y hg.1)
 
 theorem exists_g1_three_F4 : ∃ r ∈ g1 T L V H Y, r ∉ c0 H Y ∧ ∃ n : ℕ, r ^ 3 ^ n = 1 := by
   obtain ⟨y, hy1, hy0, n, hyn⟩ := C.exists_c1_not_c0_F4
   obtain ⟨c, hc, hcy⟩ :=
-    exists_mul_mem_normalizer C.D_sylow_c0_F4 (C.H_le_N_c0_F4 (c1_le_H_F4 T L V H Y hy1))
+    exists_mul_mem_normalizer C.D_sylow_c0_F4 (C.H_le_N_c0_F4 (c1_le_H T L V H Y hy1))
   set g := c⁻¹ * y with hgdef
   have hg1 : g ∈ g1 T L V H Y :=
     ⟨(c1 T L V H Y).mul_mem ((c1 T L V H Y).inv_mem (C.c0_le_c1_F4 hc)) hy1, hcy⟩
@@ -142,7 +143,7 @@ theorem exists_g1_three_F4 : ∃ r ∈ g1 T L V H Y, r ∉ c0 H Y ∧ ∃ n : �
     rw [show y = c * g by rw [hgdef]; group]
     exact mul_mem hc h)
   have hgn : g ^ 3 ^ n ∈ c0 H Y := by
-    have key := mul_pow_mem_of_mem (inv_mem hc) (C.H_le_N_c0_F4 (c1_le_H_F4 T L V H Y hy1)) (3 ^ n)
+    have key := mul_pow_mem_of_mem (inv_mem hc) (C.H_le_N_c0_F4 (c1_le_H T L V H Y hy1)) (3 ^ n)
     rw [hyn, inv_one, mul_one] at key
     exact key
   set o := orderOf g with ho
@@ -224,7 +225,7 @@ theorem exists_R1_F4 : ∃ R₁ : Subgroup G, fusionIsSylowIn 3 R₁ (g1 T L V H
   refine ⟨conjSub g R₀, hR₁, ?_, ?_, ?_⟩
   · rw [← hX₀g g hg]
     exact hTX
-  · rw [← hX₀g g hg, ← conjSub_eq_iff.mpr (C.HY (c1_le_H_F4 T L V H Y hg.1))]
+  · rw [← hX₀g g hg, ← conjSub_eq_iff.mpr (C.HY (c1_le_H T L V H Y hg.1))]
     exact Subgroup.map_mono hYX₀
   · intro hle
     obtain ⟨r, hr1, hr0, n, hrn⟩ := C.exists_g1_three_F4

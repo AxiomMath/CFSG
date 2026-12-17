@@ -23,11 +23,11 @@ theorem card_of_lieModel_Sp44 {Y : Type} [Group Y] (h : Blueprint.LieModel Y .PS
 theorem sp44 : CF23InnerFusionFor fun Y _ => Blueprint.LieModel Y .PSp 2 2 2 := by
   intro G _ _ N hN hC hY α J hα hJN hJα hJ _ hsmall hZ _
   have := hN
-  have hst := RestrictedStd.statedClassicalModel_of_lieModel (by decide) hY
+  have hst := HarrisLit.T1.F3FG.lieModel_classical (by decide) hY
   obtain ⟨⟨-, he, hr, hne⟩, K, _, _, hK, ⟨φ⟩⟩ := hst
   have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two he hK
   have hs : IsSimpleGroup ↥N := (LieType.Simplicity.fam_classical_converse ↥N
-    ⟨.PSp, 2, 2, 2, RestrictedStd.statedClassicalModel_of_lieModel (by decide) hY⟩).2.2
+    ⟨.PSp, 2, 2, 2, HarrisLit.T1.F3FG.lieModel_classical (by decide) hY⟩).2.2
   have hnab : ∃ x y : ↥N, x * y ≠ y * x := by
     by_contra hc
     push Not at hc
@@ -38,13 +38,13 @@ theorem sp44 : CF23InnerFusionFor fun Y _ => Blueprint.LieModel Y .PSp 2 2 2 := 
   have hJc : Assembly.IsComponentOf J (centralizer ({α} : Set G)) :=
     (LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hJα).2 hJ
   have hLCW : Assembly.IsComponentOf J (N ⊓ centralizer ({α} : Set G)) :=
-    isComponentOf_of_le hJc (le_inf hJN hJc.1) inf_le_right
+    Assembly.IsComponentOf.of_le_of_le hJc (le_inf hJN hJc.1) inf_le_right
   obtain ⟨p', f', hp'2, hsrc⟩ : ∃ p f : ℕ, p ≠ 2 ∧
       (StatedClassicalModel (↥J ⧸ center ↥J) .PSL 2 p f ∨
         Nonempty (↥J ⧸ center ↥J ≃* alternatingGroup (Fin 7)) ∨
         StatedClassicalModel (↥J ⧸ center ↥J) .PSL 3 2 2) := by
     rcases hsmall with ⟨p', f', -, hp'2, -, -, hm'⟩ | h7
-    · exact ⟨p', f', hp'2, Or.inl (RestrictedStd.statedClassicalModel_of_lieModel_PSL hm')⟩
+    · exact ⟨p', f', hp'2, Or.inl (GH74.Generic.BProg.B2.T4.T4OutCore.stated_PSL hm')⟩
     · exact ⟨3, 1, by decide, Or.inr (Or.inl h7)⟩
   have hre : ¬ (2 = 2 ∧ 2 = 1) := by omega
   obtain ⟨ρ, hρinj, hρW, -, g, σ, hσ, hρa⟩ :=

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Census228Spor.Presented
 public import CFSG.RankThree.PartTwo.KFacts.K426J3
 public import CFSG.RankThree.Native.ONTripleA6
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import Certificates.Kernel.CosetW.Assembly
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -83,11 +86,11 @@ theorem j3tD_liftRels : ∀ w ∈ j3tLiftRels, evalW j3tD w = 1 := by
 
 theorem nonempty_mulEquiv_D_alt6 :
     Nonempty (closure (Set.range j3tD) ≃* alternatingGroup (Fin 6)) := by
-  obtain ⟨hfin, hcard⟩ := card_le_of_cyclicCheckC j3tLiftRels [2] (by norm_num) j3t_lift_check
+  obtain ⟨hfin, hcard⟩ := card_le_of_cyclicCheckC j3tLiftRels [2] (by norm_num) CertificateChecks.CosetW.proof8059
   have hD := j3t_derived.2
   have hA : Nat.card (closure (Set.range a6gen)) = 360 := by
     rw [closure_a6gen]
-    have := card_alt_six
+    have := ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
     rw [← this]
     exact Nat.card_congr (Subgroup.topEquiv (G := alternatingGroup (Fin 6))).toEquiv
   obtain ⟨e⟩ := nonempty_mulEquiv_of_presented j3tD a6gen j3tLiftRels j3tD_liftRels a6_rels hfin

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Recognition.Kleidman.F204.O2Alg
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -58,11 +60,11 @@ theorem fixed_eq_zero_of_order_five {V : Type*} [AddCommGroup V] [Module (ZMod 2
     · simp only [map_add]
       rw [hx5v v]
       abel
-    · simp only [map_add, sub_eq_add']
-      have h1 := add_self_eq_zero (x v)
-      have h2 := add_self_eq_zero (x (x v))
-      have h3 := add_self_eq_zero (x (x (x v)))
-      have h4 := add_self_eq_zero (x (x (x (x v))))
+    · simp only [map_add, e_sub]
+      have h1 := f2_add_self (x v)
+      have h2 := f2_add_self (x (x v))
+      have h3 := f2_add_self (x (x (x v)))
+      have h4 := f2_add_self (x (x (x (x v))))
       calc v = v + ((x v + x v) + (x (x v) + x (x v)) + (x (x (x v)) + x (x (x v))) +
             (x (x (x (x v))) + x (x (x (x v))))) := by rw [h1, h2, h3, h4]; simp
         _ = _ := by abel
@@ -70,7 +72,7 @@ theorem fixed_eq_zero_of_order_five {V : Type*} [AddCommGroup V] [Module (ZMod 2
     intro c hcx hcW
     obtain ⟨u, rfl⟩ := hWmem' c hcW
     have h1 : x (x u - u) = x u - u := hcx
-    simp only [sub_eq_add', map_add] at h1
+    simp only [e_sub, map_add] at h1
     have h2 : x (x u) = u := by
       have h3 : x (x u) + x u = u + x u := by rw [h1, add_comm]
       exact add_right_cancel h3

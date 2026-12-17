@@ -47,7 +47,6 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
@@ -82,7 +81,7 @@ private theorem par_eJ_mem_TDot (J : Finset (Fin 6)) (hJ : J ⊆ Iset) (he : Eve
     exact Subgroup.mem_sup_left hQ
   exact Subgroup.mem_sup_left hS
 
-private theorem par_sgn_swap_mul_swap (a b c d : Fin 5) (hab : a ≠ b) (hcd : c ≠ d) :
+public theorem par_sgn_swap_mul_swap (a b c d : Fin 5) (hab : a ≠ b) (hcd : c ≠ d) :
     monoSgn (Equiv.swap a b * Equiv.swap c d) = 1 := by
   unfold monoSgn
   rw [Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hab, Equiv.Perm.sign_swap hcd]

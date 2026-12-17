@@ -101,7 +101,7 @@ theorem SL3Split.le_L_of_offender (hA21 : AsA21SQTKSection) (hB42 : AsB42)
   have hBoff : IsFFStarOffender (L ⊔ B) B := ⟨le_sup_right, hBne, hBel, hB.2.2.2⟩
   have hB' := isFFStarOffender_autSec_bot hBoff (sup_le hLJ hBJ) hfB
   rcases b42_trichotomy hA21 hB42 hV h sB hirr hB' with h2 | h9 | hbig
-  · have h1 := B6.le_ffJ hB'
+  · have h1 := B19.le_ffJ hB'
     rw [h2.1] at h1
     exact le_of_autSec_le sB.hMW sB.hMU hfaith le_sup_left le_sup_right h1
   · exact (false_of_b42Case9 hA36 h sB s.hK eL h9).elim

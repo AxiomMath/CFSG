@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.FiveOneTrans
 public import CFSG.LocalAnalysis.WeakClosure81.FiveNorm
 public import CFSG.LocalAnalysis.WeakClosure81.FiveDefs
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -73,7 +74,7 @@ theorem five_one_max {H M A : Subgroup G} (h : Sec5Hyp H M A) (hM : IsMaxSubgrou
     have hkN : k ≤ (Nat.card ↥(M ⊓ N)).factorization 2 := hkL.trans (hNmax L hL)
     have hle : Nat.card X ≤ Nat.card S := by
       rw [hk, hScard]
-      exact pow_le_pow_right' (by norm_num) hkN
+      exact pow_le_pow_right (by norm_num) hkN
     exact (not_le_of_gt hcardlt) hle
   show H = J
   refine le_antisymm ?_ ?_
@@ -116,7 +117,7 @@ theorem five_one_max {H M A : Subgroup G} (h : Sec5Hyp H M A) (hM : IsMaxSubgrou
         have hsupH : N ⊔ M ≤ H := sup_le hNmaxH hMH
         have hsup : N ⊔ M = H := hM.eq_of_lt_of_le hMlt hsupH
         have hoddMN : Odd (M.relIndex N) := by
-          rw [← A4.relIndex_sup_eq_of_le_normalizer' (D := M) (T := N) hnorm, hsup]
+          rw [← relIndex_sup_of_le_normalizer_ctl (D := M) (T := N) hnorm, hsup]
           exact h.odd_relIndex
         exact hcase hoddMN
       obtain ⟨R, hR_syl, hSR⟩ := exists_isSylowIn_ge 2 hSM hS2

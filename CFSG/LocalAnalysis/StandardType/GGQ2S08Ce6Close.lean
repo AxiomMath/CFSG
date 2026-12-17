@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.StandardType.GGDepED4LowCells
 public import CFSG.LocalAnalysis.StandardType.GGDepED4L58RowDefs
 public import CFSG.LocalAnalysis.StandardType.GGDepED4ReadDefs
 public import CFSG.LocalAnalysis.StandardType.GGDepELLowCheck2
+import Certificates.Kernel.DELK.Glue
 
 public section
 
@@ -41,12 +42,12 @@ theorem ggQ2s08_ce6_L (hIn : GGQ2S08Ce6In) {G : Type} [Group G]
     [Finite G] {B Bs : Subgroup G} {x y : G} {L D J K : Subgroup G}
     (hH : GGResHyp 3 B Bs x L D J y K) (hI1 : GGQTwoI1 Bs D J)
     (hrowL : GGResRowAt ggRowTwoNodeSmallJD 3 J L) (hxL : x ∉ L) : False := by
-  have hcells := ggDepED4LowCells_holds
+  have hcells := KD.DELK.cells
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
   have hrowL0 := hrowL
   obtain ⟨labJ, labX, hJΛ, hXΛ, hJl, hXl, hrowSmall, htagD⟩ := hrowL
   have hrow2 : ggRowTwoNode 3 labJ labX := hrowSmall.1
-  obtain ⟨hrank, -, hXtag⟩ := ggQ2s08_ce6_rowD4 hrow2 htagD
+  obtain ⟨hrank, -, hXtag⟩ := l05nRL_row_D4 hrow2 htagD
   obtain ⟨hcardL, hJcard, hRG, hXL, hJ192, hLd⟩ := hIn.hLoc G B Bs x L D J y K hH L x
     (Or.inl ⟨rfl, rfl⟩) labJ labX hJΛ hXΛ hJl hXl hrow2 hXtag
   have hle6 := ggQ2s08_ce6_card_le_six hIn.hRig hIn.hD hIn.hLift hIn.hQ1 hH hI1 hJΛ hJl hrow2 hXtag
@@ -67,7 +68,7 @@ theorem ggQ2s08_ce6_L (hIn : GGQ2S08Ce6In) {G : Type} [Group G]
       (by rw [h6]; norm_num)
   · obtain ⟨labJ2, labK2, hJΛ2, hKΛ2, hJl2, hKl2, hrowK2⟩ :=
       ggDepED4_row_small_of_row hIn.hRig hrowL0 hKrow
-    obtain ⟨-, -, hKtag⟩ := ggQ2s08_ce6_rowD4 hrowK2.1.1 hrowK2.2
+    obtain ⟨-, -, hKtag⟩ := l05nRL_row_D4 hrowK2.1.1 hrowK2.2
     obtain ⟨-, -, -, hXK, -, hKd⟩ := hIn.hLoc G B Bs x L D J y K hH K y (Or.inr ⟨rfl, rfl⟩)
       labJ2 labK2 hJΛ2 hKΛ2 hJl2 hKl2 hrowK2.1.1 hKtag
     exact ggDepED4_false_two_L hcells hIn.hFix hIn.hFixK hIn.hPZ hH hxL rfl (Or.inl h6) hJΛ hXΛ
@@ -77,12 +78,12 @@ theorem ggQ2s08_ce6_K (hIn : GGQ2S08Ce6In) {G : Type} [Group G]
     [Finite G] {B Bs : Subgroup G} {x y : G} {L D J K : Subgroup G}
     (hH : GGResHyp 3 B Bs x L D J y K) (hI1 : GGQTwoI1 Bs D J)
     (hrowK : GGResRowAt ggRowTwoNodeSmallJD 3 J K) (hyK : y ∉ K) : False := by
-  have hcells := ggDepED4LowCells_holds
+  have hcells := KD.DELK.cells
   have hp2 : (3 : ℕ) ≠ 2 := by norm_num
   have hrowK0 := hrowK
   obtain ⟨labJ, labX, hJΛ, hXΛ, hJl, hXl, hrowSmall, htagD⟩ := hrowK
   have hrow2 : ggRowTwoNode 3 labJ labX := hrowSmall.1
-  obtain ⟨hrank, -, hXtag⟩ := ggQ2s08_ce6_rowD4 hrow2 htagD
+  obtain ⟨hrank, -, hXtag⟩ := l05nRL_row_D4 hrow2 htagD
   obtain ⟨hcardK, hJcard, hRG, hXK, hJ192, hKd⟩ := hIn.hLoc G B Bs x L D J y K hH K y
     (Or.inr ⟨rfl, rfl⟩) labJ labX hJΛ hXΛ hJl hXl hrow2 hXtag
   have hle6 := ggQ2s08_ce6_card_le_six hIn.hRig hIn.hD hIn.hLift hIn.hQ1 hH hI1 hJΛ hJl hrow2 hXtag
@@ -101,7 +102,7 @@ theorem ggQ2s08_ce6_K (hIn : GGQ2S08Ce6In) {G : Type} [Group G]
       (by rw [h6]; norm_num)
   · obtain ⟨labJ2, labL2, hJΛ2, hLΛ2, hJl2, hLl2, hrowL2⟩ :=
       ggDepED4_row_small_of_row hIn.hRig hrowK0 hLrow
-    obtain ⟨-, -, hLtag⟩ := ggQ2s08_ce6_rowD4 hrowL2.1.1 hrowL2.2
+    obtain ⟨-, -, hLtag⟩ := l05nRL_row_D4 hrowL2.1.1 hrowL2.2
     obtain ⟨-, -, -, hXL, -, hLd⟩ := hIn.hLoc G B Bs x L D J y K hH L x (Or.inl ⟨rfl, rfl⟩)
       labJ2 labL2 hJΛ2 hLΛ2 hJl2 hLl2 hrowL2.1.1 hLtag
     exact ggDepED4_false_two_K hcells hIn.hFix hIn.hFixK hIn.hPZ hH hyK rfl h6 hJΛ hXΛ hJl hXl

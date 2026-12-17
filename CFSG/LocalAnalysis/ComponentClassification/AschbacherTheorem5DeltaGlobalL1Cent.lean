@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Delta
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3FourEightBenderCase
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3SixLift
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveQuasi
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -34,7 +35,7 @@ theorem le_normalizer_of_iSup {m : ℕ} {K : Fin m → Subgroup X}
 omit [Group X] in
 theorem not_comm_of_component {X : Type} [Group X] {K : Subgroup X} (hK : IsComponentOf K ⊤)
     (hab : ∀ x ∈ K, ∀ y ∈ K, x * y = y * x) : False := by
-  apply SectionSix.component_ne_bot hK
+  apply LocalAnalysis.GLTheoremA.H1420.ne_bot_of_isComponentOf_top hK
   have hc : commutator K = ⊥ := by
     rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
     intro x _
@@ -188,7 +189,7 @@ theorem centralizes_sylow_of_bender {G T S : Subgroup X} {m : ℕ} {K : Fin m �
   have hTPB : ∀ t ∈ T, ∀ p ∈ S ⊓ B, t * p = p * t := by
     intro t ht p hp
     have htK : t ∈ E ⊔ B := hdec ▸ FourEight.le_conjugateClosure G T ht
-    obtain ⟨e, he, ℓ, hℓ, rfl, hcm⟩ := FourEight.mem_sup_iff_of_le_centralizer hEC htK
+    obtain ⟨e, he, ℓ, hℓ, rfl, hcm⟩ := mem_sup_iff_of_le_centralizer hEC htK
     have hℓS : ℓ ∈ S := by
       have h1 := S.mul_mem (S.inv_mem (hES he)) (h.le ht)
       rwa [← mul_assoc, inv_mul_cancel, one_mul] at h1

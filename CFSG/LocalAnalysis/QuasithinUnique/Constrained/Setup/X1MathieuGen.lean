@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1PermCheck
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -68,7 +69,7 @@ theorem SylowData.of_mul_mem {S : Type} [Group S] [Finite S] {a m : ℕ} {Rl : L
     (hlen : Rl.length = 2 ^ a) (hnd : Rl.Nodup) (h1 : (1 : S) ∈ Rl)
     (hmul : ∀ x ∈ Rl, ∀ y ∈ Rl, x * y ∈ Rl) (hpow : ∀ x ∈ Rl, x ^ (2 ^ a) = 1)
     (hcard : Nat.card S = 2 ^ a * m) (hodd : Odd m) : SylowData S a m Rl :=
-  ⟨hlen, hnd, hpow, hcard, hodd, exists_subgroup_of_list Rl h1 hmul⟩
+  ⟨hlen, hnd, hpow, hcard, hodd, subgroupOfList_exists Rl h1 hmul⟩
 
 theorem SylowData.of_gens {S : Type} [Group S] [Finite S] {a m : ℕ} {Rl : List S}
     (rg : List S) (hlen : Rl.length = 2 ^ a) (hnd : Rl.Nodup) (h1 : (1 : S) ∈ Rl)

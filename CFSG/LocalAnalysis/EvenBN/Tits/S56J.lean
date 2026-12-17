@@ -38,7 +38,7 @@ theorem s56J_lift_commutator {x y : Equiv.Perm (Fin 1755)} (hx : x ∈ titsD) (h
 theorem s56J_lift_mem_zpowers
     {x : Equiv.Perm (Fin 1755)} (hx : x ∈ zpowers titsZ) :
     d.lift x ∈ zpowers d.z := by
-  rcases (Model.mem_zpowers_of_orderOf_two orderOf_titsZ).1 hx with rfl | rfl
+  rcases (Subgroup.mem_zpowers_iff_of_orderOf_eq_two orderOf_titsZ).1 hx with rfl | rfl
   · rw [d.lift_one]
     exact one_mem _
   · rw [d.lift_titsZ]
@@ -254,3 +254,19 @@ end X5
 end Data
 
 end CFSG.LocalAnalysis.EvenBN.Tits
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.Tits.N.KappaA
+open Subgroup
+open CFSG.Sporadic.Schreier.Tits
+open CFSG.LocalAnalysis.EvenBN.Tits
+open CFSG.LocalAnalysis.EvenBN.Tits.Model
+set_option linter.unusedSectionVars false
+variable {G : Type} [Group G] [Finite G] {d : Data G}
+
+public theorem pv9_mem_F (d : Data G) : d.pv 9 ∈ d.F :=
+  Data.mem_liftSub.2 ⟨Model.parrottV 9, Model.parrottV_mem_parrottF (by simp),
+    Model.parrottF_le_titsD (Model.parrottV_mem_parrottF (by simp)), rfl⟩
+
+end CFSG.LocalAnalysis.EvenBN.Tits.N.KappaA

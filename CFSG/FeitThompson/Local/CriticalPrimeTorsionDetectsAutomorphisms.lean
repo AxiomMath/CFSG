@@ -6,6 +6,8 @@ import CFSG.FeitThompson.Foundations.MinimalNormalInFittingCenter
 import CFSG.FeitThompson.Local.CentralFrattiniPowerHomomorphism
 import CFSG.FeitThompson.Local.PointwiseStabilizerSelfCentralizingPGroup
 import CFSG.FeitThompson.Local.PrimePowerHomTorsionDetectsAutomorphisms
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson
 
@@ -19,7 +21,7 @@ variable {p : ℕ} {P : Type*} [Group P]
 theorem centralizer_eq_map_center_iff_centralizer_le (C : Subgroup P) :
     Subgroup.centralizer (C : Set P) = (Subgroup.center C).map C.subtype ↔
       Subgroup.centralizer (C : Set P) ≤ C := by
-  rw [map_center_subtype_eq_inf_centralizer]
+  rw [center_map_subtype_eq_inf_centralizer]
   refine ⟨fun h => h ▸ inf_le_left, fun h => le_antisymm (le_inf h le_rfl) inf_le_right⟩
 
 theorem mem_fixingSubgroup_pow_eq_one_iff {C : Subgroup P} {a : MulAut P} :

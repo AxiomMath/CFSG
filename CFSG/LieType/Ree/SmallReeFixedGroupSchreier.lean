@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Ree.SmallReeBorelCosetAction
 public import CFSG.LieType.Ree.SmallReeFrattini
 public import CFSG.LieType.Ree.SmallReeSylowTorusSchreier
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public noncomputable section
 
@@ -15,13 +16,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 section Transport
 
 variable {P Q : Type*} [Group P] [Group Q] {K : Type*} [Field K]
-
-theorem map_frattini_mulEquiv (ι : P ≃* Q) : (frattini P).map ι.toMonoidHom = frattini Q := by
-  refine le_antisymm ?_ fun x hx => ?_
-  · rw [Subgroup.map_le_iff_le_comap]
-    exact frattini_le_comap_frattini_of_surjective ι.surjective
-  · have h := frattini_le_comap_frattini_of_surjective (φ := ι.symm.toMonoidHom) ι.symm.surjective
-    exact ⟨ι.symm x, h hx, by simp⟩
 
 theorem frattini_eq_comap_mulEquiv (ι : P ≃* Q) :
     frattini P = (frattini Q).comap ι.toMonoidHom := by

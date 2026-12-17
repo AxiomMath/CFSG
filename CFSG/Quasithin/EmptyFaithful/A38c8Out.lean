@@ -11,21 +11,6 @@ namespace CFSG.Quasithin.A38c8
 open CFSG.Open CFSG.QuasithinUnique
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 
-theorem le_inner_of_isPGroup_two_odd {H : Type*} [Group H] (hodd : Odd (Nat.card (Outer H)))
-    (P : Subgroup (MulAut H)) (hP : IsPGroup 2 P) : P ≤ inner H := by
-  intro x hx
-  obtain ⟨k, hk⟩ := hP ⟨x, hx⟩
-  have hk' : x ^ 2 ^ k = 1 := by
-    simpa using congrArg Subtype.val hk
-  have h1 : orderOf (x : Outer H) ∣ 2 ^ k :=
-    orderOf_dvd_of_pow_eq_one (by rw [← QuotientGroup.mk_pow, hk', QuotientGroup.mk_one])
-  have hcop : Nat.Coprime (2 ^ k) (Nat.card (Outer H)) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.2 hodd)
-  have h3 : orderOf (x : Outer H) = 1 :=
-    Nat.eq_one_of_dvd_coprimes hcop h1 (orderOf_dvd_natCard _)
-  rw [orderOf_eq_one_iff] at h3
-  exact (QuotientGroup.eq_one_iff x).1 h3
-
 theorem exists_inner_of_odd_outer {Y : Type*} [Group Y] {N : Subgroup Y} [N.Normal]
     (hodd : Odd (Nat.card (Outer ↥N))) {t : Y} {a : ℕ} (ht : t ^ 2 ^ a = 1) :
     ∃ n ∈ N, ∀ x ∈ N, t * x * t⁻¹ = n * x * n⁻¹ := by
@@ -36,7 +21,7 @@ theorem exists_inner_of_odd_outer {Y : Type*} [Group Y] {N : Subgroup Y} [N.Norm
     refine ⟨a, Subtype.ext ?_⟩
     change (α ^ i) ^ 2 ^ a = 1
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hα, one_zpow]
-  obtain ⟨j, hj⟩ := le_inner_of_isPGroup_two_odd hodd _ hP (Subgroup.mem_zpowers α)
+  obtain ⟨j, hj⟩ := ProperTwoGeneratedCore.HighRankPair.le_inner_of_isPGroup_two hodd _ hP (Subgroup.mem_zpowers α)
   refine ⟨(j : Y), j.2, fun x hx => ?_⟩
   have h := congrArg Subtype.val (DFunLike.congr_fun hj ⟨x, hx⟩)
   simp [α, MulAut.conjNormal_apply] at h

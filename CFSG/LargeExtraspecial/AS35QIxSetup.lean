@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.AS35QIxCoord
 public import CFSG.LargeExtraspecial.AS35QThXb
 public import CFSG.LargeExtraspecial.AS35TMain
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -68,7 +69,7 @@ theorem mem_zpowers_of_central {H : Type*} [Group H] [Finite H] {X : Subgroup H}
     exact Subtype.ext (hw x x.2).symm
   have hle : zpowers ζ₀ ≤ Z := (zpowers_le).mpr (hmemZ ζ₀ hζ₀X hζ₀c)
   have heq : zpowers ζ₀ = Z := Subgroup.eq_of_le_of_card_ge hle (by
-    rw [hZcard, Nat.card_zpowers, AS35V.orderOf_eq_three_of_pow hζ₀3 hζ₀1])
+    rw [hZcard, Nat.card_zpowers, orderOf_eq_three hζ₀3 hζ₀1])
   rw [heq]
   exact hmemZ c hcX hc
 
@@ -123,8 +124,8 @@ theorem exists_ixSetup {S : Setting G} (hS : S.SixHyp) (hth : S.Asc512Thomas) :
       exact Subgroup.mem_zpowers_iff.mpr ⟨k, by rw [← hk]; simp⟩
   have hCH : AS35QTh.CoordHyp S.q (a : S.Qt ≃ₗ[ZMod 2] S.Qt).toLinearMap
       (b : S.Qt ≃ₗ[ZMod 2] S.Qt).toLinearMap (ζ : S.Qt ≃ₗ[ZMod 2] S.Qt).toLinearMap :=
-    { qζ := fun v => AS35QTh.q_apply ζ v
-      qa := fun v => AS35QTh.q_apply a v
+    { qζ := fun v => GF2Type.Smith1979.W4O83.q_apply_O ζ v
+      qa := fun v => GF2Type.Smith1979.W4O83.q_apply_O a v
       ζa := fun v => by
         have := congrArg (fun s : S.O => (s : S.Qt ≃ₗ[ZMod 2] S.Qt) v) (hζc a ha)
         exact this

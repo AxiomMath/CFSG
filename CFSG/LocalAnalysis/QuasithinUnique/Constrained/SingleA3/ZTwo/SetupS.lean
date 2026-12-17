@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.SingleA3.ZTwo.Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -23,13 +25,11 @@ theorem y_ne_one : y ≠ 1 := by
   rw [e, orderOf_one] at this
   omega
 
-theorem R_le_S : R ≤ S := h.R_le
-
 theorem R_le_normalizer_zpowers_y : R ≤ normalizer ((zpowers y : Subgroup G) : Set G) :=
-  fun r hr => mem_normalizer_zpowers_of_comm (h.y_comm r (h.R_le hr))
+  fun r hr => CGT.Hall82.Setting.normalizer_zpowers_of_commute (h.y_comm r (h.R_le hr))
 
 theorem mem_S_iff {s : G} : s ∈ S ↔ ∃ r ∈ R, s = r ∨ s = r * y := by
-  rw [h.S_eq, A3Dich.mem_sup_iff_of_le_normalizer h.R_le_normalizer_zpowers_y]
+  rw [h.S_eq, mem_sup_iff_mul_of_le_normalizer h.R_le_normalizer_zpowers_y]
   constructor
   · rintro ⟨a, ha, b, hb, rfl⟩
     rcases (ZTwoAux.mem_zpowers_iff_of_sq_eq_one h.y_sq).mp hb with rfl | rfl
@@ -175,7 +175,7 @@ theorem y_conj : x⁻¹ * y * x = z * y := by
   · exact absurd e (h.y_not_conj_z hd x)
   · exfalso
     apply h.x_not_mem
-    refine h.N_y x h.x_mem (mem_normalizer_zpowers_of_comm ?_)
+    refine h.N_y x h.x_mem (CGT.Hall82.Setting.normalizer_zpowers_of_commute ?_)
     calc x * y = x * (x⁻¹ * y * x) := by rw [e]
       _ = y * x := by group
   · exact e

@@ -26,7 +26,7 @@ theorem inEFor_pgl2_of_coatom_q
     (hcoat : ∀ {z : PGL2 K}, orderOf z = 2 → z ∈ commutator (PGL2 K) →
       IsCoatom (Subgroup.centralizer ({z} : Set (PGL2 K)))) :
     InEFor 1 ⊤ T := by
-  have := e22pl2pgl_finite K
+  have := LocalAnalysis.EvenBN.Tits.I21L.pglP_finite K
   have hcard3 : 3 < Nat.card K := by omega
   have hcomm : commutator (PGL2 K) = pslRange K :=
     pgl2_commutator_eq_psl2_range_of_card_gt_three K hodd hcard3

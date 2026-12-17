@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Bridges1
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Bridges2
 public import CFSG.LocalAnalysis.GLTheoremA.S4.StepTools
+import CFSG.Shared.LocalAnalysis.GLTheoremA.S4.StepTools
 
 public section
 
@@ -24,14 +25,9 @@ theorem Iof_eq_sSup (p : ℕ) (M D : Subgroup G) : Iof p M D = sSup (summands p 
   rw [sSup_eq_iSup]
   rfl
 
-theorem isSubnormal_Iof {p : ℕ} (hp : p.Prime) (M D : Subgroup G) :
-    IsSubnormal (Iof p M D) M := by
-  rw [Iof_eq_sSup]
-  exact CFSG.LocalAnalysis.GLTheoremA.isSubnormal_sSup_glaPComponent hp _ fun _ h => h.1
-
 theorem glaPComponent_of_Iof {p : ℕ} (hp : p.Prime) {M D L : Subgroup G}
     (hL : GLAPComponent p (Iof p M D) L) : GLAPComponent p M L :=
-  CFSG.LocalAnalysis.GLTheoremA.glaPComponent_of_isSubnormal' hp (isSubnormal_Iof hp M D) hL
+  CFSG.LocalAnalysis.GLTheoremA.glaPComponent_of_isSubnormal' hp (Claims135.isSubnormal_Iof hp M D) hL
 
 theorem mem_summands_of_Iof {p : ℕ} (hp : p.Prime) {M D L : Subgroup G}
     (hL : GLAPComponent p (Iof p M D) L) : L ∈ summands p M D :=

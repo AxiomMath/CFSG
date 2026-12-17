@@ -44,7 +44,7 @@ theorem conjSubgroup_xOf_eq_of_conj_eq {V H : Subgroup G} {b y : G}
     rw [heq]
     exact Tim79a.le_xOf (Tim79a.conjSubgroup_mem_omegaOf (H := H) (H.mul_mem hmem hy))
   refine Subgroup.eq_of_le_of_card_ge hle ?_
-  rw [← hmap, card_conjSubgroup]
+  rw [← hmap, Stroth80.natCard_conjSubgroup]
 
 theorem mem_normalizer_kOf_of_conj_eq {V H : Subgroup G} {b y : G}
     (hbH : conjSubgroup b H = H) (hy : y ∈ H) (hby : conjSubgroup b V = conjSubgroup y V) :
@@ -181,7 +181,7 @@ private theorem imgK_conj_image_sq_eq_one_and_card (h : RootHyp M V)
     rw [show b * utriElt t * b⁻¹ * (b * utriElt t * b⁻¹) =
       b * (utriElt t * utriElt t) * b⁻¹ by group,
       utriElt_mul_self, mul_one, mul_inv_cancel]
-  · rw [hA'eq, card_conjSubgroup, card_utri, Nat.card_eq_fintype_card]
+  · rw [hA'eq, Stroth80.natCard_conjSubgroup, card_utri, Nat.card_eq_fintype_card]
 
 private theorem imgK_Pc_image_ne_imgK_conj_image (h : RootHyp M V)
     (hS : Sec45Shape M V H h₀) {F : Type} [Field F] [Fintype F] [CharP F 2]
@@ -266,7 +266,7 @@ private theorem hBarConj_eq_one_of_fix_Pc (h : RootHyp M V) (hS : Sec45Shape M V
   have huV : u ∈ Subgroup.normalizer (V : Set G) := h.toHyp.le_normalizer huM
   have huK : u ∈ Subgroup.normalizer (kOf V H : Set G) :=
     mem_normalizer_kOf_of_conj_eq (mem_normalizer_iff_conjSubgroup_eq.mp huH) H.one_mem
-      (by rw [conjSubgroup_one]; exact conjSubgroup_eq_self_iff.mpr huV)
+      (by rw [conjSubgroup_one]; exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr huV)
   exact ⟨huH, huK, hBarConj_eq_one_of_mem_normalizer h hS huP huPc huH huK⟩
 
 theorem Sec45Shape.commutator_mem_kOf_of_fix_Pc (h : RootHyp M V)

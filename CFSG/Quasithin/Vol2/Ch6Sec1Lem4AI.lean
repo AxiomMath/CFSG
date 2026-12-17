@@ -7,6 +7,10 @@ public import CFSG.Quasithin.EmptyFaithful.T1515Der5Fit
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem3
 public import CFSG.Quasithin.Background.E3Offender
 public import CFSG.Quasithin.Background.HDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -19,32 +23,6 @@ open CFSG.Quasithin.E3
 open scoped IsMulCommutative commutatorElement MatrixGroups Matrix
 
 variable {G : Type} [Group G] [Finite G] {T M L V : Subgroup G}
-
-theorem relIndex_sup_eq_inf_ch6 {H K : Subgroup G} (hK : H ≤ Subgroup.normalizer (K : Set G)) :
-    H.relIndex (H ⊔ K) = (H ⊓ K).relIndex K := by
-  have hKrel : K.relIndex (H ⊔ K) = K.relIndex H := by
-    have := Subgroup.normal_subgroupOf_of_le_normalizer hK
-    have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hK
-    exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient H K hK).toEquiv.symm
-  have hmul : (H ⊓ K).relIndex H * H.relIndex (H ⊔ K) =
-      (H ⊓ K).relIndex K * (H ⊓ K).relIndex H := by
-    calc (H ⊓ K).relIndex H * H.relIndex (H ⊔ K) = (H ⊓ K).relIndex (H ⊔ K) :=
-          Subgroup.relIndex_mul_relIndex _ _ _ inf_le_left le_sup_left
-      _ = (H ⊓ K).relIndex K * K.relIndex (H ⊔ K) :=
-          (Subgroup.relIndex_mul_relIndex _ _ _ inf_le_right le_sup_right).symm
-      _ = (H ⊓ K).relIndex K * (H ⊓ K).relIndex H := by
-          rw [hKrel, Subgroup.inf_relIndex_left]
-  have hpos : 0 < (H ⊓ K).relIndex H :=
-    Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite (H := (H ⊓ K).subgroupOf H))
-  exact Nat.eq_of_mul_eq_mul_left hpos (by rw [hmul, mul_comm])
-
-theorem exists_isHStar_le_ch6 {M X : Subgroup G} (hX : InH T X) (hXM : ¬ X ≤ M) :
-    ∃ H : Subgroup G, IsHStar T M H ∧ H ≤ X := by
-  obtain ⟨H, ⟨hHH, hHM, hHX⟩, hmin⟩ :=
-    (Set.toFinite {Y : Subgroup G | InH T Y ∧ ¬ Y ≤ M ∧ Y ≤ X}).exists_minimal
-      ⟨X, hX, hXM, le_rfl⟩
-  exact ⟨H, ⟨hHH, hHM, fun Y hY hYH hYM =>
-    le_antisymm hYH (hmin ⟨hY, hYM, hYH.trans hHX⟩ hYH)⟩, hHX⟩
 
 theorem mem_normalizer_of_prop121_ch6 (hP : CFSG.QuasithinUnique.Id2519.Prop121Three)
     (hs : IsSimpleGroup G) (hnab : ∃ a b : G, a * b ≠ b * a)
@@ -128,29 +106,6 @@ theorem mem_normalizer_of_prop121_ch6 (hP : CFSG.QuasithinUnique.Id2519.Prop121T
   rw [this]
   exact Subgroup.pow_mem _ hxx 3
 
-omit [Finite G] in
-theorem oTwoUpper_le_of_normal_sup_ch6 {H N S : Subgroup G} (hNH : N ≤ H)
-    (hN : (N.subgroupOf H).Normal) (hS : IsPGroup 2 S) (hSH : S ≤ H) (hH : H ≤ N ⊔ S) :
-    oTwoUpper H ≤ N := by
-  refine oTwoUpper_le_of_pow_mem fun x hx => ?_
-  have hsup : N.subgroupOf H ⊔ S.subgroupOf H = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup hNH hSH]
-    exact Subgroup.subgroupOf_eq_top.mpr hH
-  have hx' : (⟨x, hx⟩ : ↥H) ∈ N.subgroupOf H ⊔ S.subgroupOf H := by
-    rw [hsup]
-    exact Subgroup.mem_top _
-  obtain ⟨n, hn, s, hs, hns⟩ := Subgroup.mem_sup_of_normal_left.mp hx'
-  have hS' : IsPGroup 2 (S.subgroupOf H) := hS.of_equiv (Subgroup.subgroupOfEquivOfLe hSH).symm
-  obtain ⟨k, hk⟩ := hS' ⟨s, hs⟩
-  refine ⟨k, ?_⟩
-  have hs1 : s ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have h1 : (QuotientGroup.mk (⟨x, hx⟩ : ↥H) : ↥H ⧸ N.subgroupOf H) = QuotientGroup.mk s := by
-    rw [← hns, QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff n).mpr hn, one_mul]
-  have h2 : (QuotientGroup.mk ((⟨x, hx⟩ : ↥H) ^ 2 ^ k) : ↥H ⧸ N.subgroupOf H) = 1 := by
-    rw [QuotientGroup.mk_pow, h1, ← QuotientGroup.mk_pow, hs1, QuotientGroup.mk_one]
-  rw [QuotientGroup.eq_one_iff] at h2
-  simpa using Subgroup.mem_subgroupOf.mp h2
-
 theorem le_normalizer_conjClosure_ch6 {X K T : Subgroup G}
     (hXK : X ≤ Subgroup.normalizer (K : Set G)) (hTX : T ≤ Subgroup.normalizer (X : Set G)) :
     X ≤ Subgroup.normalizer (conjClosure K T : Set G) := by
@@ -176,7 +131,7 @@ theorem le_normalizer_conjClosure_ch6 {X K T : Subgroup G}
     | inv a _ iha =>
       have := (conjClosure K T).inv_mem iha
       simpa [mul_assoc] using this
-  exact mem_normalizer_of_conj_mem (key x hx)
+  exact mem_normalizer_of_forall_conj_mem (key x hx)
 
 theorem le_of_not_le_normalizer_inf_ch6 {X K₀ : Subgroup G}
     (hXN : X ≤ Subgroup.normalizer (K₀ : Set G)) (hTX : T ≤ Subgroup.normalizer (X : Set G))
@@ -186,7 +141,7 @@ theorem le_of_not_le_normalizer_inf_ch6 {X K₀ : Subgroup G}
     intro hle
     apply hnot
     intro x hx
-    refine mem_normalizer_of_conj_mem fun p hp => ?_
+    refine mem_normalizer_of_forall_conj_mem fun p hp => ?_
     have hxp : x * p * x⁻¹ ∈ K₀ :=
       (Subgroup.mem_normalizer_iff.mp (hXN hx) p).mp hp.2
     have hpx : p * x⁻¹ * p⁻¹ ∈ X :=
@@ -203,7 +158,7 @@ theorem le_of_not_le_normalizer_inf_ch6 {X K₀ : Subgroup G}
   have hXK : X ⊓ K₀ ≤ X := inf_le_left
   have hXKn : ((X ⊓ K₀).subgroupOf X).Normal := by
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer hXK).mpr fun x hx => ?_
-    exact mem_normalizer_inf_ch6 (Subgroup.le_normalizer hx) (hXN hx)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hx) (hXN hx)
   have hsup : X ≤ (X ⊓ K₀) ⊔ (X ⊓ T) := by
     set R := (X ⊓ K₀) ⊔ (X ⊓ T) with hR
     have hPR : X ⊓ T ≤ R := le_sup_right
@@ -304,7 +259,7 @@ theorem thompsonJk_one_le_ch6 (hH11 : Ch6InH11) (h : Hyp611 G T M L V 4)
   have hTLN : T ⊓ L ≤ Subgroup.normalizer
       ((T ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) := by
     intro x hx
-    exact mem_normalizer_inf_ch6 (Subgroup.le_normalizer hx.1)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hx.1)
       (F7.normalizer_le_normalizer_centralizer _ (h.T_le_normalizer hx.1))
   have hSL' : ∀ A : Subgroup G, A ≤ S → autI hV A ≤ autI hV L := by
     intro A hAS φ hφ
@@ -325,9 +280,9 @@ theorem thompsonJk_one_le_ch6 (hH11 : Ch6InH11) (h : Hyp611 G T M L V 4)
   refine le_inf hAS ?_
   intro x hxA
   by_contra hxC
-  obtain ⟨E, hES, hEe, hEc⟩ := H.exists_isElemAbelian_card_pRank S
+  obtain ⟨E, hES, hEe, hEc⟩ := ComponentClassification.TwoRankTransport.witness S
   have hAE := hAmax E hES hEe
-  have hAle := H.card_le_two_pow_pRank hAS hAe
+  have hAle := LocalAnalysis.EvenBN.TrialityD4.card_le_two_pow_pRank hAS hAe
   obtain ⟨k, hk⟩ := H.exists_card_eq_two_pow_of_isElemAbelian hAe
   set m := CFSG.Open.pRank 2 S with hm
   have hkm : k ≤ m := by
@@ -353,8 +308,8 @@ theorem thompsonJk_one_le_ch6 (hH11 : Ch6InH11) (h : Hyp611 G T M L V 4)
   obtain ⟨-, -, h3⟩ := hH _ hĀM hĀ1 hĀe
   have h2 := h3 (hSL' A hAS)
   rw [E3.rk_autI_eq_mQuot hV hAN, E3.rkIdx_fixV_autI hV hAN] at h2
-  have hA2 : IsPGroup 2 A := B2F.isPGroup_of_isElemAbelian hAe
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hV
+  have hA2 : IsPGroup 2 A := G92.isPGroup_two_of_elem hAe
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
   rw [E3.relIndex_eq_two_pow hA2 (A ⊓ Subgroup.centralizer (V : Set G)),
     E3.card_eq_two_pow_mul hV2
       (inf_le_left : V ⊓ Subgroup.centralizer (A : Set G) ≤ V)] at hB24
@@ -376,7 +331,7 @@ theorem normalizer_le_and_isUniqueM_ch6 (h432 : Stmt4_3_2) (h : Hyp611 G T M L V
     Subgroup.normalizer (V : Set G) ≤ M ∧
       IsUniqueM (Subgroup.normalizer (ch6Q T V : Set G)) M := by
   have hU := h.isUniqueM h432
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian h.isElemAbelian
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem h.isElemAbelian
   have hQ := h.centralizer_eq
   have hQ1 : ch6Q T V ≠ ⊥ := by rw [hQ]; exact h.maximal.1.2.2.2
   have hQ2 : IsPGroup 2 (ch6Q T V) := h.sylow.1.to_le inf_le_left
@@ -396,7 +351,7 @@ theorem oTwoFIn_le_ch6 (h432 : Stmt4_3_2) (hH11 : Ch6InH11) (h : Hyp611 G T M L 
   have hV := h.isElemAbelian
   have hVQ : V ≤ ch6Q T V := fun v hv =>
     ⟨h.le_T hv, Subgroup.mem_centralizer_iff.mpr fun w hw =>
-      (B2F.isElemAbelian_comm hV hw hv)⟩
+      (LocalAnalysis.RankThreeTheoremC.parity_comm hV hw hv)⟩
   have hVS : V ≤ S := hVQ.trans hQS
   have hJ := h.thompsonJk_one_le_ch6 hH11 horth hVS hST hSL
   have hSM₁ : S ≤ M₁ := (CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans hXT
@@ -428,7 +383,7 @@ theorem oTwoFIn_le_ch6 (h432 : Stmt4_3_2) (hH11 : Ch6InH11) (h : Hyp611 G T M L 
     exact fun h2 => (Nat.not_even_iff_odd.mpr h1) (even_iff_two_dvd.mpr h2)
   have hSyl : IsSylowIn 2 S (S ⊔ K) := by
     refine ⟨le_sup_left, hS2, fun h2 => hodd ?_⟩
-    rw [relIndex_sup_eq_inf_ch6 hSK] at h2
+    rw [relIndex_sup_eq_relIndex_inf_of_normalizes hSK] at h2
     exact h2.trans (Subgroup.relIndex_dvd_of_le_left K hPK)
   have hsolv : Group.IsSolvable ↥(S ⊔ K) := by
     rw [sup_comm]

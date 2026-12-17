@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.ZS.ExcMatricesRefl
 public import CFSG.LocalAnalysis.StandardType.ZS.PrimExtBond
 public import CFSG.LocalAnalysis.StandardType.ZS.PrimExtH3Eta
 public import CFSG.LocalAnalysis.StandardType.ZS.PrimExtMatrices
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -129,10 +131,10 @@ private theorem toMatrix_unitsSMul_mul_diagonal {m : ℕ} (f : Module.Basis (Fin
   rw [map_sum]
   simp only [map_smul]
   rw [map_sum]
-  simp only [map_smul, _root_.Finsupp.coe_finsetSum, Finset.sum_apply]
+  simp only [map_smul, FunLike.coe_sum, Finset.sum_apply]
   apply Finset.sum_congr rfl
   intro x _
-  simp [Pi.smul_apply, smul_eq_mul, mul_comm]
+  simp [smul_eq_mul, mul_comm]
 
 private theorem toMatrix_unitsSMul_conj {m : ℕ} (f : Module.Basis (Fin (m + 1)) K V)
     (w : Fin (m + 1) → Kˣ) (g : V ≃ₗ[K] V) :
@@ -435,7 +437,7 @@ private theorem h3ReflMat_7 {α : ZMod p} (hα : α ^ 2 = α + 1) (h2 : (2 : ZMo
   exact blockSucc_one_sub_vecMulVec _ _
 
 
-private theorem isUnit_diagSignMat_det_four (i : Fin 4) :
+public theorem isUnit_diagSignMat_det_four (i : Fin 4) :
     IsUnit (diagSignMat i : Matrix (Fin 4) (Fin 4) (ZMod p)).det := by
   rw [show (diagSignMat i : Matrix (Fin 4) (Fin 4) (ZMod p)).det = -1 by
     simp [diagSignMat, Matrix.det_diagonal]]
@@ -462,16 +464,6 @@ private theorem isUnit_blockSucc_h3BlockMat_det {α : ZMod p} (hα : α ^ 2 = α
 private theorem blockSucc_h3BlockMat_mem_h3Mats (α : ZMod p) :
     (Matrix.blockSucc (h3BlockMat α) : Matrix (Fin 4) (Fin 4) (ZMod p)) ∈ h3Mats α :=
   ⟨h3BlockMat α, by simp [h3BlockMats], rfl⟩
-
-private theorem toMatrix_mul_three (f : Module.Basis (Fin 4) (ZMod p) U)
-    (a b c : U ≃ₗ[ZMod p] U) :
-    LinearMap.toMatrix f f ((a * b * c : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) =
-      LinearMap.toMatrix f f (a : U →ₗ[ZMod p] U) *
-        LinearMap.toMatrix f f (b : U →ₗ[ZMod p] U) *
-        LinearMap.toMatrix f f (c : U →ₗ[ZMod p] U) := by
-  rw [show ((a * b * c : U ≃ₗ[ZMod p] U) : U →ₗ[ZMod p] U) =
-      (a : U →ₗ[ZMod p] U) * (b : U →ₗ[ZMod p] U) * (c : U →ₗ[ZMod p] U) from rfl]
-  simp only [LinearMap.toMatrix_mul]
 
 private theorem toMatrix_mul_five (f : Module.Basis (Fin 4) (ZMod p) U)
     (a b c d e : U ≃ₗ[ZMod p] U) :
@@ -822,13 +814,6 @@ private theorem alpha_ne_two {α : ZMod p} (hα : α ^ 2 = α + 1) : α ≠ 2 :=
   intro h; rw [h] at hα
   exact one_ne_zero (by linear_combination hα)
 
-private theorem two_ne_zero_of_sq_eq_add_one {α : ZMod p} (hα : α ^ 2 = α + 1) :
-    (2 : ZMod p) ≠ 0 := by
-  have hp2 : p ≠ 2 := by
-    rintro rfl
-    exact (by decide +revert : ∀ x : ZMod 2, x ^ 2 ≠ x + 1) α hα
-  exact ZMod.prime_ne_zero p 2 hp2
-
 private theorem h4CandCoroot_one_ne_zero {α : ZMod p} (hα : α ^ 2 = α + 1) (k : Fin 3) :
     h4CandCoroot α k 1 ≠ 0 := by
   have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_sq_eq_add_one hα
@@ -1050,17 +1035,11 @@ theorem exists_toMatrix_unitsSMul_eq_h4CandMat {α : ZMod p} (hα : α ^ 2 = α 
     (h4Cand_conj_rho k w hρ0 hκ1 hρ3 h11 h12 hw0 hw1 hw2 hw3)
     (h4Cand_conj_kappa k w hκ0 hc1 hr3 h11 h21 hκ3ρ3 hw0 hw1 hw2 hw3)
 
-private theorem isUnit_det_diagSignMat_four (i : Fin 4) :
-    IsUnit (diagSignMat i : Matrix (Fin 4) (Fin 4) (ZMod p)).det := by
-  rw [show (diagSignMat i : Matrix (Fin 4) (Fin 4) (ZMod p)).det = -1 by
-    simp [diagSignMat, Matrix.det_diagonal]]
-  exact isUnit_iff_ne_zero.mpr (by norm_num)
-
 private theorem exists_mem_of_diagSignMat {α : ZMod p} (f' : Module.Basis (Fin 4) (ZMod p) U)
     {G : Subgroup (U ≃ₗ[ZMod p] U)} (hH' : basisClosure f' (h3Mats α) ≤ G) (i : Fin 3) :
     ∃ d ∈ G, LinearMap.toMatrix f' f' (d : U →ₗ[ZMod p] U) = diagSignMat (Fin.castSucc i) := by
   have hdet : IsUnit (diagSignMat (Fin.castSucc i) : Matrix (Fin 4) (Fin 4) (ZMod p)).det :=
-    isUnit_det_diagSignMat_four _
+    isUnit_diagSignMat_det_four _
   have hmem : (diagSignMat (Fin.castSucc i) : Matrix (Fin 4) (Fin 4) (ZMod p)) ∈ h3Mats α := by
     refine ⟨diagSignMat i, ?_, ?_⟩
     · fin_cases i <;> simp [h3BlockMats]

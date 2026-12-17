@@ -193,11 +193,6 @@ theorem mat_e₂_conj_x₄ {x : SU52} {a b : F4} (hx : mat x = x₄Mat a b) :
   rw [mat_mul, mat_mul, mat_e₂SU, hx, e₂_conj_x₄Mat, Matrix.mul_assoc, ← mat_e₂SU, ← mat_mul,
     mul_inv_cancel, mat_one, Matrix.mul_one]
 
-theorem exists_valid (a : F4) : ∃ b : F4, a * bar a = b + bar b := by
-  revert a
-  simp only [bar_apply]
-  decide
-
 theorem F4_eq_of_add_eq_zero : ∀ a b : F4, 0 = a + b → b = a := by decide
 
 theorem omega_mul_add (c : F4) : F4.ω * (F4.ω * c) + F4.ω * c = c := by
@@ -216,7 +211,7 @@ theorem exists_commutator_e₂_x₁ {g : SU52} (hg : g ∈ X₁sub) :
     rw [commutatorElement_def]
     exact mul_mem hcx (inv_mem (x₁SU_mem _ _ _))
   have hX₁S : ∀ y ∈ X₁sub, y ∈ Ssub := fun y hy =>
-    mem_sup_left (mem_sup_left (mem_sup_left hy))
+    Subgroup.mem_sup_left (Subgroup.mem_sup_left (Subgroup.mem_sup_left hy))
   have hk21 : mat ⁅e₂SU, x⁆ 2 1 = c := by
     rw [commutatorElement_def, mat_mul_two_one (hX₁S _ hcx) (hX₁S _ (inv_mem (x₁SU_mem _ _ _))),
       mat_e₂_conj_x₁ hxm, mat_inv_of_x₁ hxm]
@@ -233,7 +228,7 @@ theorem exists_commutator_e₂_x₁ {g : SU52} (hg : g ∈ X₁sub) :
     rw [this]
     exact CharTwo.add_self_eq_zero c
   subst ha'
-  exact mem_sup_left (mem_sup_left ⟨0, b', rfl, hm⟩)
+  exact Subgroup.mem_sup_left (Subgroup.mem_sup_left ⟨0, b', rfl, hm⟩)
 
 theorem exists_commutator_e₂_x₄ {g : SU52} (hg : g ∈ X₄sub) :
     ∃ x ∈ X₄sub, ⁅e₂SU, x⁆⁻¹ * g ∈ Fsub := by
@@ -246,7 +241,7 @@ theorem exists_commutator_e₂_x₄ {g : SU52} (hg : g ∈ X₄sub) :
   have hk : ⁅e₂SU, x⁆ ∈ X₄sub := by
     rw [commutatorElement_def]
     exact mul_mem hcx (inv_mem (x₄SU_mem _ _ _))
-  have hX₄S : ∀ y ∈ X₄sub, y ∈ Ssub := fun y hy => mem_sup_right hy
+  have hX₄S : ∀ y ∈ X₄sub, y ∈ Ssub := fun y hy => Subgroup.mem_sup_right hy
   have h21 : ∀ y ∈ X₄sub, mat y 2 1 = 0 := fun y hy => by
     obtain ⟨a, b, h⟩ := mem_X₄sub.1 hy
     rw [h]
@@ -274,12 +269,12 @@ theorem exists_commutator_e₂_x₄ {g : SU52} (hg : g ∈ X₄sub) :
     rw [this]
     exact CharTwo.add_self_eq_zero c
   subst ha'
-  exact mem_sup_right ⟨0, b', rfl, hm⟩
+  exact Subgroup.mem_sup_right ⟨0, b', rfl, hm⟩
 
 theorem A₂sub_le_commutator :
     A₂sub ≤ ⁅zpowers e₂SU ⊔ A₂sub, zpowers e₂SU ⊔ A₂sub⁆ := by
   set E := zpowers e₂SU ⊔ A₂sub with hE
-  have he₂ : e₂SU ∈ E := mem_sup_left (mem_zpowers _)
+  have he₂ : e₂SU ∈ E := Subgroup.mem_sup_left (mem_zpowers _)
   have hA : A₂sub ≤ E := le_sup_right
   have hF : Fsub ≤ ⁅E, E⁆ := by
     rw [← closure_genFSU, closure_le]
@@ -297,7 +292,7 @@ theorem A₂sub_le_commutator :
     have : g = ⁅e₂SU, x⁆ * (⁅e₂SU, x⁆⁻¹ * g) := by group
     rw [this]
     exact mul_mem (commutator_mem_commutator he₂ (hA (X₄sub_le_A₂sub hx))) (hF hz)
-  have hX₃ : X₃sub ≤ ⁅E, E⁆ := fun g hg => hF (mem_sup_left (mem_sup_right hg))
+  have hX₃ : X₃sub ≤ ⁅E, E⁆ := fun g hg => hF (Subgroup.mem_sup_left (Subgroup.mem_sup_right hg))
   exact sup_le (sup_le hX₁ hX₃) hX₄
 
 theorem commutator_mem_A₂sub_of_comm_Fsub {g h : SU52} (hg : ∀ z ∈ Fsub, g * z = z * g)

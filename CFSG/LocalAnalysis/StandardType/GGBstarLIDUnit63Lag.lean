@@ -146,7 +146,7 @@ variable [Finite K] {G : Subgroup (GL (Fin 6) K)} {R : Submodule K (Fin 6 → K)
     (hRG : ∀ x ∈ G, ∀ v ∈ R, (x : Matrix (Fin 6) (Fin 6) K) *ᵥ v ∈ R) :
     ↥G →* Module.End K R where
   toFun x := LinearMap.restrict (Matrix.toLin' ((x : GL (Fin 6) K) : Matrix (Fin 6) (Fin 6) K))
-    (fun v hv => by rw [Matrix.toLin'_apply]; exact hRG x x.2 v hv)
+    (fun v hv => by rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]; exact hRG x x.2 v hv)
   map_one' := by
     ext v
     simp

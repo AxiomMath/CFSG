@@ -9,8 +9,6 @@ namespace CFSG.KC.BfsPin
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KS.Raw
 
-theorem strictN_app (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
 @[expose] noncomputable def runRec (n w m ng : Nat) (G T E : Nat → Nat) (N r : Nat) : Nat → Nat :=
   Nat.rec (motive := fun _ => Nat → Nat) (fun c => c)
     (fun r ih c => strictN (nIf(Nat.blt (Nat.sub (Nat.sub N r) (nat_lit 1)) c,
@@ -20,13 +18,13 @@ theorem runRec_succ {n w m ng : Nat} {G T E : Nat → Nat} (N r c : Nat) :
     runRec n w m ng G T E N (r + 1) c =
       runRec n w m ng G T E N r (nIf(Nat.blt (Nat.sub (Nat.sub N r) (nat_lit 1)) c,
         pointStep n w m ng G T E (Nat.sub (Nat.sub N r) (nat_lit 1)) c, nat_lit 0)) :=
-  strictN_app _ _
+  QMdlK.strictN_q _ _
 
 theorem runF_succ {n w m ng : Nat} {G T E : Nat → Nat} (len lo c : Nat) :
     runF n w m ng G T E (len + 1) lo c =
       runF n w m ng G T E len (Nat.succ lo) (nIf(Nat.blt lo c, pointStep n w m ng G T E lo c,
         nat_lit 0)) :=
-  strictN_app _ _
+  QMdlK.strictN_q _ _
 
 theorem runK_rec {n w m ng : Nat} {G T E : Nat → Nat} (N : Nat) : ∀ r, r ≤ N → ∀ c,
     runRec n w m ng G T E N r c = runF n w m ng G T E r (N - r) c

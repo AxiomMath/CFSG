@@ -37,6 +37,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -45,16 +46,6 @@ namespace CFSG.Quasithin
 open scoped commutatorElement
 
 namespace S143W
-
-theorem prime_dvd_720 {p : ℕ} (hp : p.Prime) (h : p ∣ 720) : p = 2 ∨ p = 3 ∨ p = 5 := by
-  have h720 : (720 : ℕ) = 2 ^ 4 * 3 ^ 2 * 5 := by norm_num
-  rw [h720] at h
-  rcases (Nat.Prime.dvd_mul hp).mp h with h1 | h1
-  · rcases (Nat.Prime.dvd_mul hp).mp h1 with h2 | h2
-    · exact Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h2))
-    · exact Or.inr (Or.inl ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp
-        (hp.dvd_of_dvd_pow h2)))
-  · exact Or.inr (Or.inr ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_five).mp h1))
 
 theorem exists_normal_nine_of_solvable {Γ : Type*} [Group Γ] [Finite Γ] [Group.IsSolvable Γ]
     (hO2 : ∀ N : Subgroup Γ, N.Normal → IsPGroup 2 N → N = ⊥) (hdvd : Nat.card Γ ∣ 720)
@@ -126,7 +117,7 @@ theorem exists_normal_nine_of_solvable {Γ : Type*} [Group Γ] [Finite Γ] [Grou
   obtain ⟨n, hn⟩ := hpgrp.exists_card_eq
   have hN₀d : Nat.card N₀ ∣ 720 := (Subgroup.card_subgroup_dvd_card N₀).trans hdvd
   have hpd720 : p ∣ 720 := hpd.trans hN₀d
-  rcases prime_dvd_720 hp hpd720 with rfl | rfl | rfl
+  rcases prime_eq_two_three_or_five hp hpd720 with rfl | rfl | rfl
   · exact absurd (hO2 N₀ hN₀n hpgrp) hN₀1
   ·
     obtain _ | _ | _ | n := n

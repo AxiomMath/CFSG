@@ -264,7 +264,7 @@ theorem actual_q_square_sub_one_twoPart
   have hsub : Nat.card F ^ 2 - 1 ≠ 0 := by
     have hpow := Nat.one_lt_pow (by decide : 2 ≠ 0) hpos
     omega
-  rw [Nat.factorization_mul (Nat.card_pos.ne') hsub, Finsupp.add_apply,
+  rw [Nat.factorization_mul (Nat.card_pos.ne') hsub, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hodd.not_two_dvd_nat, zero_add] at h
   exact h
 
@@ -351,22 +351,12 @@ theorem actual_quotient_sylow_inter_layer
   exact (Subgroup.eq_of_le_of_card_ge (le_inf hYleP hYleM) (hcard.trans hYcard.symm).le).symm
 
 omit [IsSimpleGroup G] in
-theorem actual_quotient_wreath_value
-    (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n))
-    (w : Wreath (2 ^ n)) :
-    wreathModelHom (centralizerOddCoreSylow n hn S e)
-      (centralizerOddCoreCoordinates n hn S e) w =
-      centralizerOddCoreMap n S e
-        (wreathModelHom (centralizerSylow n hn S e) (centralizerCoordinates n hn S e) w) :=
-  centralizerOddCoreModelHom_apply n hn S e w
-
-omit [IsSimpleGroup G] in
 theorem actual_quotient_involution_value
     (n : ℕ) (hn : 2 ≤ n) (S : Sylow 2 G) (e : S ≃* Wreath (2 ^ n)) :
     wreathModelHom (centralizerOddCoreSylow n hn S e)
       (centralizerOddCoreCoordinates n hn S e) (Original.x (2 ^ n)) =
       centralizerOddCoreMap n S e (centralInvolution n S e) := by
-  rw [actual_quotient_wreath_value, centralizerModelHom_x]
+  rw [centralizerOddCoreModelHom_apply, centralizerModelHom_x]
 
 omit [IsSimpleGroup G] in
 theorem actual_quotient_generator_order
@@ -395,7 +385,7 @@ theorem actualPhi_kernel_center_data
   refine ⟨centralizerFullCenterImage_eq_modelCenter n hn S e, ?_,
     centralizerOddCoreQuotient_center_eq_fullCenterImage n hn S e, inferInstance,
     centralizerFullCenterImage_card n hn S e⟩
-  rw [centralizerFullCenterImage_eq_zpowers, ← actual_quotient_wreath_value]
+  rw [centralizerFullCenterImage_eq_zpowers, ← centralizerOddCoreModelHom_apply]
 
 theorem actual_layer_component_data
     (hnonab : ∃ a b : G, a * b ≠ b * a)
@@ -486,7 +476,7 @@ theorem actual_central_cover_inputs
   have hqodd : Odd (Nat.card F) := hcard ▸ (hp.odd_of_ne_two hpodd).pow
   refine ⟨hodd, hdvd, hlinear, actual_layer_map_eq_special n hn S e theta rho hextends,
     actual_layer_index_in_range n hn S e theta rho hrho hextends, hindex,
-    actual_quotient_wreath_value n hn S e, actual_layer_normal hnonab n hn S e hfour,
+    centralizerOddCoreModelHom_apply n hn S e, actual_layer_normal hnonab n hn S e hfour,
     actual_quotient_sylow_inter_layer hnonab n hn S e hfour,
     hA.trans (centralizerFullCenterImage_eq_modelCenter n hn S e),
     hA ▸ centralizerFullCenterImage_card n hn S e,

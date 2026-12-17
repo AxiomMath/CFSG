@@ -40,22 +40,11 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
 namespace CFSG.Quasithin.RonanF95
-
-private theorem conj_zpow_aux {Γ : Type*} [Group Γ] {a b : Γ} (ha : a * a = 1) (hb : b * b = 1)
-    (k : ℤ) : a * (a * b) ^ k = (a * b) ^ (-k) * a := by
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have h1 : a * (a * b) * a⁻¹ = (a * b)⁻¹ := by
-    rw [mul_inv_rev, ha', hb', ← mul_assoc a a b, ha, one_mul]
-  have h3 := conj_zpow (a := a) (b := a * b) (i := k)
-  rw [h1, inv_zpow', ha'] at h3
-  calc a * (a * b) ^ k = a * (a * b) ^ k * (a * a) := by rw [ha, mul_one]
-    _ = (a * (a * b) ^ k * a) * a := (mul_assoc _ _ _).symm
-    _ = (a * b) ^ (-k) * a := by rw [← h3]
 
 private def zpowZMod {Γ : Type*} [Group Γ] {m : ℕ} (ρ : Γ) (i : ZMod m) : Γ :=
   ρ ^ (i.val : ℤ)
@@ -76,7 +65,7 @@ theorem nonempty_mulEquiv_dihedral {Γ : Type*} [Group Γ] {a b : Γ} {m : ℕ} 
   have hconj : ∀ k : ℤ, a * ρ ^ k = ρ ^ (-k) * a := by
     intro k
     rw [← hρ]
-    exact conj_zpow_aux ha hb k
+    exact inv_mul_zpow ha hb k
   have hzm : ∀ y : ℤ, ρ ^ y = ρ ^ (y % (m : ℤ)) := by
     intro y
     have h := zpow_mod_orderOf ρ y

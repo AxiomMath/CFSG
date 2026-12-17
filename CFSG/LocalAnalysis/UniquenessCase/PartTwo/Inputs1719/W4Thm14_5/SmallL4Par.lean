@@ -16,6 +16,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22SP207LinFlag
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListFlag5
 public import CFSG.Adapters.SpecialLinearPerfect
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22S20
 
 public section
 
@@ -317,7 +318,7 @@ theorem nParam_eq_of_lieModel_psl4_parabolic {G : Type} [Group G] [Finite G]
     (hpar : IsParabolicTwo ↥L (P.subgroupOf L)) (hinf : Hinf P ≠ ⊥) (hN : NParam (Hinf P) n)
     (hn : 2 < n) : n = e := by
   obtain ⟨⟨-, he1, -⟩, K, _, _, hK, ⟨φ⟩⟩ := hS.statedClassicalModel (by decide)
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hc : Subgroup.center (Matrix.SpecialLinearGroup (Fin 4) K) = ⊥ := by
     rw [← LinearFlag.scalars_eq_center, eq_bot_iff]
     rintro A ⟨c, hc, hA⟩

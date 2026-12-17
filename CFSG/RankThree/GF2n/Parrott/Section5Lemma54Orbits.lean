@@ -8,6 +8,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.GF2n.Parrott.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -880,17 +882,6 @@ private lemma block_one_ne_singleton {W N : Subgroup G} {O : Fin 7 → Finset G}
   obtain ⟨n, hnN, hnH⟩ := hk
   exact hnH (hNH hnN)
 
-omit [Finite G] [DecidableEq G] in
-private lemma conj_mem_closure_of_conj_mem {S : Set G} {K : Subgroup G} {n : G}
-    (hn : ∀ x ∈ S, n * x * n⁻¹ ∈ K) {x : G} (hx : x ∈ Subgroup.closure S) :
-    n * x * n⁻¹ ∈ K := by
-  have hmap : (Subgroup.closure S).map (MulAut.conj n).toMonoidHom ≤ K := by
-    rw [MonoidHom.map_closure]
-    exact (Subgroup.closure_le (K := K)).mpr (by
-      rintro y ⟨x, hx, rfl⟩
-      simpa [MulAut.conj_apply] using hn x hx)
-  exact hmap (Subgroup.mem_map.mpr ⟨x, hx, by simp [MulAut.conj_apply]⟩)
-
 omit [Finite G] in
 private lemma mem_J_of_mem_biUnion_of_subset {O : Fin 7 → Finset G} {s : Finset (Fin 7)}
     (hJ : ∀ i : Fin 7, (i : ℕ) < 4 → ∀ a ∈ O i, a ∈ J z)
@@ -1041,7 +1032,7 @@ private lemma block_one_subset_of_blocks_two_three {W N : Subgroup G} {O : Fin 7
     have hz₁cl : z₁ ∈ Subgroup.closure ((O 2 : Set G) ∪ (O 3 : Set G)) := by
       rw [← hJW_eq]
       exact hz₁JW
-    exact conj_mem_closure_of_conj_mem (fun y hy => hmaps y hy n hn) hz₁cl
+    exact StandardType.GGFF.Setting.conj_mem_closure (fun y hy => hmaps y hy n hn) hz₁cl
   intro i hi
   have hi4 : (i : ℕ) < 4 := by
     by_contra h
@@ -1156,45 +1147,6 @@ private lemma blk_divisibility {W N : Subgroup G} {O : Fin 7 → Finset G}
   rw [h1, h2]
   exact block_divisibility hORB hINV hCARD ha
 
-private lemma blk_span_two {W N : Subgroup G} {O : Fin 7 → Finset G}
-    (hOW : ∀ i, ∀ a ∈ O i, a ∈ W ∧ a ≠ 1)
-    (hcover : ∀ a ∈ W, a ≠ 1 → ∃ i, a ∈ O i)
-    (hORB : ∀ i, ∀ a ∈ O i, ∀ b ∈ O i, ∃ c ∈ N ⊓ H z, c * a * c⁻¹ = b)
-    (hCARD : ∀ i, (O i).card = lemma54Sizes i)
-    (hN : N ≤ normalizer (W : Set G))
-    (hJ : ∀ i : Fin 7, (i : ℕ) < 4 → ∀ a ∈ O i, a ∈ J z)
-    (hnJ : ∀ i : Fin 7, 4 ≤ (i : ℕ) → ∀ a ∈ O i, a ∉ J z)
-    (hO0 : O 0 = {z}) (hO2z : ∀ a ∈ O 2, a * z ∈ O 2) :
-    blockOf N O 2 ⊆ {2, 3} → blockOf N O 0 ⊆ {0, 1, 2, 3} :=
-  fun hsub => span_block_two hOW hcover hORB hCARD hN hJ hnJ hO0 hO2z hsub
-
-private lemma blk_span_three {W N : Subgroup G} {O : Fin 7 → Finset G}
-    (hOW : ∀ i, ∀ a ∈ O i, a ∈ W ∧ a ≠ 1)
-    (hcover : ∀ a ∈ W, a ≠ 1 → ∃ i, a ∈ O i)
-    (hORB : ∀ i, ∀ a ∈ O i, ∀ b ∈ O i, ∃ c ∈ N ⊓ H z, c * a * c⁻¹ = b)
-    (hCARD : ∀ i, (O i).card = lemma54Sizes i)
-    (hN : N ≤ normalizer (W : Set G))
-    (hJ : ∀ i : Fin 7, (i : ℕ) < 4 → ∀ a ∈ O i, a ∈ J z)
-    (hnJ : ∀ i : Fin 7, 4 ≤ (i : ℕ) → ∀ a ∈ O i, a ∉ J z)
-    (hO0 : O 0 = {z}) (hO3z : ∀ a ∈ O 3, a * z ∈ O 3) :
-    blockOf N O 3 ⊆ {2, 3} → blockOf N O 0 ⊆ {0, 1, 2, 3} :=
-  fun hsub => span_block_three hOW hcover hORB hCARD hN hJ hnJ hO0 hO3z hsub
-
-private lemma blk_JW {W N : Subgroup G} {O : Fin 7 → Finset G} {z₁ : G}
-    (hOW : ∀ i, ∀ a ∈ O i, a ∈ W ∧ a ≠ 1)
-    (hcover : ∀ a ∈ W, a ≠ 1 → ∃ i, a ∈ O i)
-    (hORB : ∀ i, ∀ a ∈ O i, ∀ b ∈ O i, ∃ c ∈ N ⊓ H z, c * a * c⁻¹ = b)
-    (hCARD : ∀ i, (O i).card = lemma54Sizes i)
-    (hN : N ≤ normalizer (W : Set G))
-    (hJ : ∀ i : Fin 7, (i : ℕ) < 4 → ∀ a ∈ O i, a ∈ J z)
-    (hnJ : ∀ i : Fin 7, 4 ≤ (i : ℕ) → ∀ a ∈ O i, a ∉ J z)
-    (hO1 : O 1 = {z₁, z₁ * z})
-    (hgen : J z ⊓ W ≤ closure ((O 2 : Set G) ∪ (O 3 : Set G))) :
-    blockOf N O 2 ⊆ {0, 1, 2, 3} → blockOf N O 3 ⊆ {0, 1, 2, 3} →
-      blockOf N O 1 ⊆ {0, 1, 2, 3} :=
-  fun h2sub h3sub =>
-    block_one_subset_of_blocks_two_three hOW hcover hORB hCARD hN hJ hnJ hO1 hgen h2sub h3sub
-
 private lemma blk_hypotheses {W N : Subgroup G} {O : Fin 7 → Finset G} {z₁ : G}
     (hN : N ≤ normalizer (W : Set G))
     (hWab : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a) (hW2 : ∀ a ∈ W, a * a = 1)
@@ -1236,9 +1188,9 @@ private lemma blk_hypotheses {W N : Subgroup G} {O : Fin 7 → Finset G} {z₁ :
   · exact blk_three_not_mem_one hORB hCARD hO1 hz₁j
   · exact blk_one_ne_singleton hOW hcover hORB hN hWab hW2 hO0 hO1 hk
   · exact blk_divisibility hOW hcover hORB hINV hDISJ hCARD hN hO0
-  · exact blk_span_two hOW hcover hORB hCARD hN hJ hnJ hO0 hO2z
-  · exact blk_span_three hOW hcover hORB hCARD hN hJ hnJ hO0 hO3z
-  · exact blk_JW hOW hcover hORB hCARD hN hJ hnJ hO1 hgen
+  · exact span_block_two hOW hcover hORB hCARD hN hJ hnJ hO0 hO2z
+  · exact span_block_three hOW hcover hORB hCARD hN hJ hnJ hO0 hO3z
+  · exact block_one_subset_of_blocks_two_three hOW hcover hORB hCARD hN hJ hnJ hO1 hgen
 
 private lemma lemma54_conj_four {_W N : Subgroup G} {O : Fin 7 → Finset G}
     (hORB : ∀ i, ∀ a ∈ O i, ∀ b ∈ O i, ∃ c ∈ N ⊓ H z, c * a * c⁻¹ = b)
@@ -1380,23 +1332,6 @@ private lemma le_centralizer_of_orbit_subset {N Q : Subgroup G} {x z₁ : G}
     _ = y * q := by rw [show q * x * q⁻¹ = y by simpa using hqmem]
     _ = x * q := by rw [← hxy]
 
-omit [Finite G] [DecidableEq G] in
-private lemma le_centralizer_mul {Q : Subgroup G} {a b : G}
-    (ha : Q ≤ Subgroup.centralizer ({a} : Set G))
-    (hb : Q ≤ Subgroup.centralizer ({b} : Set G)) :
-    Q ≤ Subgroup.centralizer ({a * b} : Set G) := by
-  intro q hq
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  have hqa : q * a = a * q :=
-    Subgroup.mem_centralizer_singleton_iff.mp (ha hq)
-  have hqb : q * b = b * q :=
-    Subgroup.mem_centralizer_singleton_iff.mp (hb hq)
-  calc q * (a * b) = (q * a) * b := by group
-    _ = (a * q) * b := by rw [hqa]
-    _ = a * (q * b) := by group
-    _ = a * (b * q) := by rw [hqb]
-    _ = (a * b) * q := by group
-
 omit [DecidableEq G] in
 private lemma seven_dvd_of_isSylow_le_inf_centralizer {N Q : Subgroup G}
     (hQ : IsSylowOf 7 Q N) (hQC : Q ≤ N ⊓ Subgroup.centralizer ({z} : Set G))
@@ -1454,7 +1389,7 @@ private lemma blk_seven {W N : Subgroup G} {O : Fin 7 → Finset G} {z₁ : G}
     le_centralizer_of_orbit_subset hQp (hz₁z_orb ▸ hmono (z₁ * z)) hS1le
   have hQcent : Q ≤ Subgroup.centralizer ({z} : Set G) := by
     rw [z_eq_z1_mul_z1z (W := W) (z := z) (z₁ := z₁) hW2 hz₁W]
-    exact le_centralizer_mul hcent1 hcent2
+    exact ClassicalInvolution.RouteD.TWT4.le_centralizer_mul hcent1 hcent2
   have hQC : Q ≤ N ⊓ Subgroup.centralizer ({z} : Set G) :=
     fun q hq => Subgroup.mem_inf.mpr ⟨hQle hq, hQcent hq⟩
   have hrel : (N ⊓ Subgroup.centralizer ({z} : Set G)).relIndex N = 21 := by

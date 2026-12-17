@@ -11,16 +11,6 @@ namespace CFSG.StandardType.SporadicShape
 
 open CFSG CFSG.StandardType CFSG.Assembly
 
-private theorem gk1_isQuasisimple_of_equiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : CFSG.Assembly.IsQuasisimple A) : CFSG.Assembly.IsQuasisimple B := by
-  obtain ⟨hp, hs⟩ := h
-  have hc : (Subgroup.center A).map (e : A →* B) = Subgroup.center B :=
-    Subgroup.map_center_eq e
-  let e' := QuotientGroup.congr _ _ e hc
-  refine ⟨?_, e'.symm.isSimpleGroup⟩
-  rw [_root_.commutator_def] at hp ⊢
-  rw [← Subgroup.map_top_of_surjective (e : A →* B) e.surjective, ← Subgroup.map_commutator, hp]
-
 theorem ggSporK_noComponent_of_noPComponent {W : Type} [Group W] [Finite W] (p : ℕ)
     {X : Subgroup W} (h1 : LargeEvenPPrimeCore p ↥X = ⊥)
     (h2 : ∀ C : Subgroup W, ¬ LargeEvenPComponent p X C) :
@@ -42,12 +32,12 @@ theorem ggSporK_noComponent_of_noPComponent {W : Type} [Group W] [Finite W] (p :
     have hsub : IsSubnormal (J.subgroupOf X) ⊤ :=
       IsSubnormal.of_mathlib ((IsSubnormal.iff_subgroupOf hJ.1).mp hJ.2.1)
     have hqs : CFSG.Assembly.IsQuasisimple ↥(J.subgroupOf X) :=
-      gk1_isQuasisimple_of_equiv (Subgroup.subgroupOfEquivOfLe hJ.1).symm hJ.2.2
+      ggIsQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hJ.1).symm hJ.2.2
     have hcomp : IsComponentOf (J.subgroupOf X) (⊤ : Subgroup ↥X) := ⟨le_top, hsub, hqs⟩
     have key : IsComponentOf ((J.subgroupOf X).map Φ.toMonoidHom)
         ((⊤ : Subgroup ↥X).map Φ.toMonoidHom) :=
       ⟨Subgroup.map_mono hcomp.1, hcomp.2.1.map Φ.toMonoidHom,
-        gk1_isQuasisimple_of_equiv ((J.subgroupOf X).equivMapOfInjective Φ.toMonoidHom Φ.injective)
+        ggIsQuasisimple_of_mulEquiv ((J.subgroupOf X).equivMapOfInjective Φ.toMonoidHom Φ.injective)
           hcomp.2.2⟩
     rw [Subgroup.map_top_of_surjective Φ.toMonoidHom Φ.surjective] at key
     exact key
@@ -129,15 +119,9 @@ theorem ggSporK_pPrimeCore_eq_bot {W : Type} [Group W] [Finite W] {p : ℕ}
     pPrimeCore_eq_bot_of_centralizers hyp.1.2.2.1 hyp.1.2.2.2.1 hR hER hCe
   exact (Subgroup.map_eq_bot_iff_of_injective N H.subtype_injective).mp hRbot
 
-private theorem gk1_isComponentOf_map_mulEquiv {G G' : Type*} [Group G] [Group G'] (φ : G ≃* G')
-    {K C : Subgroup G} (h : IsComponentOf K C) :
-    IsComponentOf (K.map φ.toMonoidHom) (C.map φ.toMonoidHom) :=
-  ⟨Subgroup.map_mono h.1, h.2.1.map φ.toMonoidHom,
-    gk1_isQuasisimple_of_equiv (K.equivMapOfInjective φ.toMonoidHom φ.injective) h.2.2⟩
-
 private theorem gk1_isComponentOf_map_subtype {W : Type*} [Group W] {H : Subgroup W}
     {A : Subgroup ↥H} (h : IsComponentOf A ⊤) : IsComponentOf (A.map H.subtype) H := by
-  refine ⟨?_, ?_, gk1_isQuasisimple_of_equiv (A.equivMapOfInjective H.subtype H.subtype_injective)
+  refine ⟨?_, ?_, ggIsQuasisimple_of_mulEquiv (A.equivMapOfInjective H.subtype H.subtype_injective)
     h.2.2⟩
   · exact Subgroup.map_subtype_le A
   · have := h.2.1.map H.subtype

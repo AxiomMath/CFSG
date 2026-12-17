@@ -9,13 +9,6 @@ namespace CFSG.StandardType.GGHalf
 
 open CFSG.LieType.Universal.SpecialLinear Matrix
 
-private theorem slLower2Hom_transvection' {m : ℕ} {i j : Fin (m + 1)} (hij : i ≠ j) (c : F2) :
-    slLower2Hom m (SpecialLinearGroup.transvection hij c) =
-      SpecialLinearGroup.transvection
-        ((Fin.succ_injective _).ne ((Fin.succ_injective _).ne hij)) c := by
-  rw [slLower2Hom, MonoidHom.comp_apply, slLowerBlockHom_transvection,
-    slLowerBlockHom_transvection]
-
 private theorem two_le_val_of_ne_zero_one {m : ℕ} {x : Fin (m + 1 + 1 + 1)}
     (hx0 : x ≠ 0) (hx1 : x ≠ 1) : 2 ≤ x.val := by
   have h0 : x.val ≠ 0 := fun hv => hx0 (Fin.ext (by simpa [Fin.val_zero] using hv))
@@ -64,7 +57,7 @@ private theorem levi_comm_single {m : ℕ}
       Matrix.single p.succ.succ q.succ.succ (1 : F2) *
         (g : Matrix (Fin (m + 1 + 1 + 1)) (Fin (m + 1 + 1 + 1)) F2) := by
   have hs := hlevi (SpecialLinearGroup.transvection hpq (1 : F2))
-  rw [slLower2Hom_transvection' hpq (1 : F2)] at hs
+  rw [slLower2Hom_transvection hpq (1 : F2)] at hs
   have hm := congrArg Subtype.val hs
   simp only [Matrix.SpecialLinearGroup.coe_mul] at hm
   rw [Matrix.SpecialLinearGroup.transvection_coe] at hm
@@ -117,18 +110,6 @@ private theorem levi_diag {m : ℕ}
   have h := levi_col hlevi hpq p.succ.succ
   simpa using h
 
-private theorem coe_omegaBlock_eq' (n : ℕ) (k : Fin n) :
-    ((omegaBlock n k : SpecialLinearGroup (Fin (n + 1)) F2) :
-        Matrix (Fin (n + 1)) (Fin (n + 1)) F2) =
-      signedPerm (Equiv.swap k.castSucc k.succ) (1 : Fin (n + 1) → F2) +
-        Matrix.single k.succ k.succ (1 : F2) := by
-  rw [omegaBlock, Matrix.SpecialLinearGroup.coe_mul, ← slPerm_swap_castSucc_succ gf2_two k,
-    coe_slPerm, Matrix.SpecialLinearGroup.transvection_coe, Matrix.mul_add, Matrix.mul_one,
-    signedPerm_mul_single]
-  congr 1
-  rw [Equiv.swap_apply_left]
-  simp
-
 private theorem omegaBlock_zero_apply (m : ℕ) (x y : Fin (m + 1 + 1 + 1)) :
     ((omegaBlock (m + 1 + 1) ⟨0, by omega⟩ :
         SpecialLinearGroup (Fin (m + 1 + 1 + 1)) F2) :
@@ -136,7 +117,7 @@ private theorem omegaBlock_zero_apply (m : ℕ) (x y : Fin (m + 1 + 1 + 1)) :
       (if x = Equiv.swap (0 : Fin (m + 1 + 1 + 1)) 1 y then 1 else 0) +
         (if 1 = x ∧ 1 = y then 1 else 0) := by
   have hk : (⟨0, by omega⟩ : Fin (m + 1 + 1)) = 0 := Fin.ext rfl
-  rw [coe_omegaBlock_eq' (m + 1 + 1) ⟨0, by omega⟩, hk]
+  rw [coe_omegaBlock_eq (m + 1 + 1) ⟨0, by omega⟩, hk]
   simp only [Matrix.add_apply, signedPerm_apply, Matrix.single_apply, Fin.castSucc_zero,
     Fin.succ_zero_eq_one, Pi.one_apply]
 

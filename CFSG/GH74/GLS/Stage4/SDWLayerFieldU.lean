@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Lemma41aU3
 public import CFSG.GH74.GLS.Stage4.SDWLayerAbs
 public import CFSG.GH74.GLS.Stage4.T2CentSL
 public import CFSG.LieType.Steinberg.CentralExt.SUTwo
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -18,24 +21,6 @@ namespace CFSG.GH74.GLS.Stage4.Rest.FieldU3
 section Cover
 
 variable {Γ C : Type} [Group Γ] [Group C]
-
-theorem sdwU_card_comap [Finite Γ] (ψ : Γ →* C) (hψ : Function.Surjective ψ) (K : Subgroup C) :
-    Nat.card (K.comap ψ) = Nat.card K * Nat.card ψ.ker := by
-  have : Finite C := Finite.of_surjective ψ hψ
-  have h1 := Subgroup.card_mul_index (K.comap ψ)
-  have h2 := Subgroup.card_mul_index K
-  have h3 : (K.comap ψ).index = K.index := Subgroup.index_comap_of_surjective K hψ
-  have h5 := Subgroup.card_mul_index ψ.ker
-  have h4 : Nat.card ψ.range = Nat.card C := by
-    rw [MonoidHom.range_eq_top_of_surjective ψ hψ, Subgroup.card_top]
-  rw [Subgroup.index_ker, h4] at h5
-  rw [h3] at h1
-  have hpos : 0 < K.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  apply Nat.eq_of_mul_eq_mul_right hpos
-  calc Nat.card (K.comap ψ) * K.index = Nat.card Γ := h1
-    _ = Nat.card ψ.ker * Nat.card C := h5.symm
-    _ = Nat.card ψ.ker * (Nat.card K * K.index) := by rw [h2]
-    _ = Nat.card K * Nat.card ψ.ker * K.index := by ring
 
 theorem sdwU_comap_perfect (ψ : Γ →* C) (hψ : Function.Surjective ψ) (K : Subgroup C)
     (hK : ⁅K, K⁆ = K) : ⁅K.comap ψ, K.comap ψ⁆ ⊔ ψ.ker = K.comap ψ := by
@@ -128,7 +113,7 @@ theorem sdwU_hq (S : Subgroup Γ) (hperf : Group.IsPerfect ↥S)
   have hN : (T.subgroupOf S).Normal := ⟨fun n hn g => by
     rw [Subgroup.mem_subgroupOf] at hn ⊢
     exact hTn g g.2 n hn⟩
-  rcases t2C_normal_le_center_or_top hperf hs (T.subgroupOf S) with hc | htop
+  rcases normal_le_center_or_eq_top' hperf hs (T.subgroupOf S) with hc | htop
   · left
     intro t ht s hs'
     have h1 : (⟨t, hTS ht⟩ : ↥S) ∈ T.subgroupOf S := ht
@@ -261,19 +246,6 @@ theorem sdwU_eq_three_of_le {q : ℕ} (hodd : Odd q) (h3 : 3 ≤ q) (h : q * (q 
   have : 5 * 24 ≤ q * (q ^ 2 - 1) := Nat.mul_le_mul h5 (by omega)
   omega
 
-theorem sdwU_eq_of_mul_sq_sub_one {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b)
-    (h : a * (a ^ 2 - 1) = b * (b ^ 2 - 1)) : a = b := by
-  have ha2 : 1 ≤ a ^ 2 := Nat.one_le_pow _ _ ha
-  have hb2 : 1 ≤ b ^ 2 := Nat.one_le_pow _ _ hb
-  zify [ha2, hb2] at h
-  have h0 : ((a : ℤ) - b) * ((a : ℤ) ^ 2 + a * b + b ^ 2 - 1) = 0 := by linear_combination h
-  rcases mul_eq_zero.1 h0 with h1 | h1
-  · omega
-  · exfalso
-    have ha' : (1 : ℤ) ≤ a := by exact_mod_cast ha
-    have hb' : (1 : ℤ) ≤ b := by exact_mod_cast hb
-    nlinarith
-
 section SU2
 
 variable {F : Type} [Field F] [Finite F] {r f : ℕ} [Fact r.Prime] [CharP F r]
@@ -309,10 +281,6 @@ theorem sdwU_mem_ker_iff (h : UnitaryFieldData p f F) (A : ↥(GU2Stated (p ^ f)
     apply Units.ext
     simpa [sdwUDet, Matrix.GeneralLinearGroup.val_det_apply] using hd
 
-theorem sdwU_statedSU_le (h : UnitaryFieldData p f F) :
-    StatedSU 2 (p ^ f) F ≤ GU2Stated (p ^ f) F := fun _ hA =>
-  (Lemma41aU3.mem_GU2Stated_iff h).2 ((mem_unitarySU_iff h).1 hA).2
-
 theorem sdwU_ker_eq (h : UnitaryFieldData p f F) :
     (sdwUDet (p ^ f) F).ker = (StatedSU 2 (p ^ f) F).subgroupOf (GU2Stated (p ^ f) F) := by
   ext A
@@ -328,7 +296,7 @@ theorem sdwU_exists_ker_equiv (h : UnitaryFieldData p f F) :
   obtain ⟨e⟩ := sdwU_nonempty_sl2_mulEquiv_statedSU_two (F := F) (r := p) (f := f) hF
   exact ⟨↥(fixedSubfield F p f), inferInstance, inferInstance, card_fixedSubfield hF,
     ⟨((MulEquiv.subgroupCongr (sdwU_ker_eq h)).trans
-      (Subgroup.subgroupOfEquivOfLe (sdwU_statedSU_le h))).trans e.symm⟩⟩
+      (Subgroup.subgroupOfEquivOfLe (ComponentClassification.HarrisLit.L3U3.statedSU_two_le_GU2 h))).trans e.symm⟩⟩
 
 theorem sdwU_card_range_det_le (h : UnitaryFieldData p f F) :
     Nat.card (sdwUDet (p ^ f) F).range ≤ p ^ f + 1 := by
@@ -468,6 +436,6 @@ theorem field_eq_of_component_U3 {E : Type} [Group E] [Finite E] {p' f p n : ℕ
         exact Subgroup.isPerfect_iff.1 this
       have hcard := sdwU_card_eq_perfect ψ hψs _ hNS hab hperf hq hC K' hKperf hKnc
       rw [hKcard, hSk] at hcard
-      exact sdwU_eq_of_mul_sq_sub_one (by omega) (by omega) hcard.symm
+      exact eq_of_mul_sq_sub_one_eq (by omega) (by omega) hcard.symm
 
 end CFSG.GH74.GLS.Stage4.Rest

@@ -177,7 +177,7 @@ theorem isChiefFactor_sectionRep (ρ : G →* LGL 2 V) (W₁ W₂ : Submodule (Z
     (hcf : IsChiefFactor ρ W₁ W₂) :
     IsChiefFactor (sectionRep ρ W₁ W₂ hcf.2.1 hcf.2.2.1) ⊤ ⊥ := by
   obtain ⟨hw₂w₁, hW₁, hW₂, hmin⟩ := hcf
-  obtain ⟨hw₂le, w, hw, hwnot⟩ := IsConcreteLE.lt_iff_le_and_exists.mp hw₂w₁
+  obtain ⟨hw₂le, w, hw, hwnot⟩ := lt_iff_le_and_exists_mem_notMem.mp hw₂w₁
   have hne : (⊤ : Submodule (ZMod 2) (SecMod W₁ W₂)) ≠ ⊥ := by
     intro h
     have hxU : (Submodule.Quotient.mk (⟨w, hw⟩ : ↥W₁) : SecMod W₁ W₂) ∈

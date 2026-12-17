@@ -57,7 +57,7 @@ theorem uni_outer_shape (hf : f = 1 ∨ f = 3) (hn : 4 ≤ n) (h3 : ¬ 3 ∣ n)
     (Subgroup.equivMapOfInjective (fieldFixedPSU h n τ) _ hβi).symm.isSimpleGroup
   have hLC : L = (fieldFixedPSU h n τ).map (primeFormConjHom h (oneGram F n) M).toMonoidHom := by
     rcases hL.2.1.eq_bot_or_eq_of_isSimpleGroup hCs with hb | he
-    · have := excU62_nontrivial_of_isQuasisimple hL.2.2
+    · have := ComponentClassification.Quasisimple.nontrivial hL.2.2
       exact absurd hb ((Subgroup.nontrivial_iff_ne_bot L).1 inferInstance)
     · exact he
   have h₀ : UnitaryFieldData 2 (f / 3) (CFSG.LieType.Chevalley.fixSubfield τ) :=

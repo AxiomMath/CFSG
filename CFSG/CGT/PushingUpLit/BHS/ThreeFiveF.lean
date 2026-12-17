@@ -54,7 +54,7 @@ theorem ker_eq_bot_of_card_eq
   have hC := card_wMod_inf_le (ρ := ρ) (T := T) (A := A)
   have hkey := h.card_ker_mul_le
   have hA : Nat.card A = Nat.card (A.map f) * Nat.card K :=
-    (B1More.card_map_mul_card_inf_ker A f).symm
+    (S143.card_map_mul_card_inf_ker_of_hom A f).symm
   have heq : Nat.card A * Nat.card ↥(W ⊓ F) = Nat.card K * Nat.card W := by
     refine le_antisymm ?_ hkey
     calc Nat.card A * Nat.card ↥(W ⊓ F)
@@ -103,7 +103,7 @@ theorem ker_eq_bot_of_card_eq
   have hsupeq : W ⊔ F = ⊤ := by
     have := Subgroup.eq_of_le_of_card_ge hsup hfix.le
     rw [this, hK0]
-    exact B1.fixV_bot
+    exact S146zU.UF0.fixV_bot
   refine ⟨hKbot, hsupeq, ?_⟩
   rw [hKbot, Subgroup.card_bot, hsupeq] at hKsup
   rw [one_mul] at hKsup

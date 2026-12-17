@@ -114,3 +114,46 @@ theorem coordinatePGLAction_injective (K : Type u) [Field K] [Finite K] :
 end
 
 end CFSG.ComponentClassification.CatalogueSchreierLinearTwo
+
+end
+
+namespace CFSG.Walter.W67.Borel5
+open scoped MatrixGroups
+open CFSG.GorensteinWalter
+variable {F : Type} [Field F]
+
+public theorem unip_fixed_iff {y : F} (hy : y ≠ 0) (pt : PSL2ProjectiveLine F) :
+    psl2QuotientMap F (sl2UpperUnipotent y) • pt = pt ↔ pt = psl2ProjectiveInfinity F := by
+  constructor
+  · induction pt using Projectivization.ind with
+    | h v hv =>
+        intro hfix
+        rw [psl2QuotientMap_smul, Projectivization.smul_mk,
+          Projectivization.mk_eq_mk_iff] at hfix
+        obtain ⟨a, ha⟩ := hfix
+        have hUv : sl2UpperUnipotent y • v = ![v 0 + y * v 1, v 1] := by
+          change Matrix.mulVec (sl2UpperUnipotent y).val v = _
+          ext i
+          fin_cases i <;>
+            simp [sl2UpperUnipotent, Matrix.mulVec, Matrix.vecHead, Matrix.vecTail]
+        rw [hUv] at ha
+        by_cases hv1 : v 1 = 0
+        · rw [psl2ProjectiveInfinity, Projectivization.mk_eq_mk_iff']
+          refine ⟨v 0, ?_⟩
+          ext i
+          fin_cases i <;> simp [hv1]
+        · have ha1 : (a : F) = 1 := by
+            apply mul_right_cancel₀ hv1
+            simpa [Units.smul_def] using congrFun ha 1
+          have h0 : v 0 = v 0 + y * v 1 := by
+            simpa [Units.smul_def, ha1] using congrFun ha 0
+          have : y * v 1 = 0 := by
+            have := congrArg (fun z => z - v 0) h0
+            simpa using this.symm
+          exact absurd this (mul_ne_zero hy hv1)
+  · rintro rfl
+    have hu : psl2QuotientMap F (sl2UpperUnipotent y) ∈ psl2UpperUnipotentSubgroup F :=
+      (mem_psl2UpperUnipotentSubgroup_iff _).2 ⟨y, rfl⟩
+    exact MulAction.mem_stabilizer_iff.mp (psl2UpperUnipotent_le_borel hu)
+
+end CFSG.Walter.W67.Borel5

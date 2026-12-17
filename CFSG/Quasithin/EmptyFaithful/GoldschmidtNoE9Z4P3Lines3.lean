@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtNoE9Z4P3Lines2
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -57,7 +58,7 @@ theorem odd_order_eq_one {K T0 T N : Subgroup Y} (h9 : Nat.card K = 9)
     have hcop : Nat.Coprime (2 ^ k) 3 := Nat.Coprime.pow_left k (by norm_num)
     have hz1 : y * y = 1 := by
       simpa [hcop.gcd_eq_one] using pow_gcd_eq_one.mpr ⟨hk', hz3⟩
-    exact hy1 (eq_one_of_eq_inv hy3' (mul_eq_one_iff_eq_inv.mp hz1))
+    exact hy1 (eq_one_of_eq_inv_of_pow_three hy3' (mul_eq_one_iff_eq_inv.mp hz1))
   ·
     let E : Subgroup Y := Subgroup.closure ((K : Set Y) ∪ {y})
     have hEc : IsMulCommutative E := Subgroup.isMulCommutative_closure (by
@@ -84,7 +85,7 @@ theorem odd_order_eq_one {K T0 T N : Subgroup Y} (h9 : Nat.card K = 9)
         have huv : Commute u v := setLike_mul_comm (s := E) hu hv
         rw [huv.mul_pow, ihu, ihv, one_mul]
       | inv u hu ihu => rw [inv_pow, ihu, inv_one]
-    have hEel : IsElemAbelian 3 E := F7.isElemAbelian_iff.mpr
+    have hEel : IsElemAbelian 3 E := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mpr
       ⟨fun u hu v hv => setLike_mul_comm (s := E) hu hv, hE3⟩
     have hKE : K ≤ E := fun k hk => Subgroup.subset_closure (Or.inl hk)
     have hyE : y ∈ E := Subgroup.subset_closure (Or.inr rfl)

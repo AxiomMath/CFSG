@@ -13,16 +13,12 @@ open CFSG.Fischer CFSG.LieType.BorelTits CFSG.LieType.Universal.Unitary
 
 noncomputable abbrev conj4 : F4 ≃+* F4 := unitaryInvolution F4 2 1
 
-theorem card_F4 : Nat.card F4 = (2 ^ 1) ^ 2 := by
-  rw [Nat.card_eq_fintype_card, F4.card]
-  norm_num
-
 theorem conj4_apply (x : F4) : conj4 x = x ^ 2 := by
   rw [unitaryInvolution_apply]
   norm_num
 
 theorem isUnitaryInvolution_conj4 : IsUnitaryInvolution conj4 :=
-  isUnitaryInvolution_unitaryInvolution (p := 2) (f := 1) card_F4
+  isUnitaryInvolution_unitaryInvolution (p := 2) (f := 1) Quasithin.H13.Ch9.L34N.card_F4_eq
 
 @[expose] def hermF {n : ℕ} (x y : Fin n → F4) : F4 := ∑ i, x i ^ 2 * y i
 
@@ -110,8 +106,6 @@ theorem InM.smul {M : Subgroup (SUid conj4 n)} {a : Fin n → F4} (h : InM M a)
     {g : SUid conj4 n} (hg : g ∈ M) : InM M (g • a) := by
   obtain ⟨t, ht, hta⟩ := h
   exact ⟨g * t * g⁻¹, M.mul_mem (M.mul_mem hg ht) (M.inv_mem hg), conj_smul_of_tv g t hta⟩
-
-theorem norm_one4 : ∀ c : F4, c ≠ 0 → c ^ 2 * c = 1 := by decide +kernel
 
 theorem InM.scale {M : Subgroup (SUid conj4 n)} {a : Fin n → F4} (h : InM M a) {c : F4}
     (hc : c ≠ 0) : InM M (c • a) := by

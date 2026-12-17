@@ -7,6 +7,7 @@ public import CFSG.RankThree.Literature.FSmithOrthogonal
 public import CFSG.RankThree.OrthogonalInvolutions.Witt
 public import CFSG.ClassicalGroups.Orthogonal.Matrix
 public import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -346,10 +347,10 @@ theorem exists_orth_model_of_isRow {G : Type} [Group G] {K : Subgroup G} {r : Ro
     refine ⟨Fin 6 ⊕ Fin 6 ⊕ Fin 2, inferInstance, inferInstance,
       CFSG.LieType.Universal.Spin.quadMinus 7 (ZMod 2) 1 1, ?_, ?_, ?_, ?_⟩
     · exact CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_quadMinus_of_finite 7 (ZMod 2)
-        (CFSG.LieType.ChevTwo.hirr_one_one)
+        (omHirrZ)
     · simp [Row.n]
     · exact ⟨fun h => absurd h (CFSG.GroupTheory.WeirSylow.not_isPlusType_quadMinus (by norm_num)
-          CFSG.LieType.ChevTwo.hirr_one_one), fun h => absurd h (by simp only [Row.n]; decide)⟩
+          omHirrZ), fun h => absurd h (by simp only [Row.n]; decide)⟩
     · exact ⟨e.trans (CFSG.LieType.ChevTwo.statedOmegaEquivDerived
         (Q := StatedQuadMinus 7 (ZMod 2) 1 1)
         (q := CFSG.LieType.Universal.Spin.quadMinus 7 (ZMod 2) 1 1)

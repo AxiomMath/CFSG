@@ -161,17 +161,10 @@ theorem g2Act_kerElt (α β γ p q' a b c d e f : F) :
   rw [g2Act_y12q, g2Act_x0q]
   refine q6_congr ?_ ?_ ?_ ?_ ?_ ?_ <;> ring
 
-omit [CharP F 2] in
-theorem q6_add' (a b c d e f a' b' c' d' e' f' : F) :
-    q6 a b c d e f + q6 a' b' c' d' e' f' =
-      q6 (a + a') (b + b') (c + c') (d + d') (e + e') (f + f') := by
-  funext j
-  rcases j with j | j <;> fin_cases j <;> rfl
-
 @[expose] def q6Hom (f₀ f₁ f₂ f₃ f₄ f₅ : (Fin 3 → F) →+ F) : (Fin 3 → F) →+ (Ix3 → F) where
   toFun t := q6 (f₀ t) (f₁ t) (f₂ t) (f₃ t) (f₄ t) (f₅ t)
   map_zero' := by simp only [map_zero, q6_zero]
-  map_add' t t' := by simp only [map_add, q6_add']
+  map_add' t t' := by simp only [map_add, JonesParshall.q6_add]
 
 omit [CharP F 2] in
 theorem q6Hom_apply (f₀ f₁ f₂ f₃ f₄ f₅ : (Fin 3 → F) →+ F) (t : Fin 3 → F) :
@@ -329,7 +322,7 @@ theorem levi1Mat_eq_one_of_comm [Finite F] {y : ↥(cayleyGroup F)} (hy : y ∈ 
       refine absurd hc (not_lt.mpr (card_le_of_three (commQ y) (x₁ := eu 0 1)
         (x₂ := g2Act y v - v) (x₃ := g2Act y z - z) (fun a b c => ?_) (fun a b c habc => ?_)))
       · refine mem_commQ.mpr ⟨a • z₀ + b • v + c • z, ?_⟩
-        rw [map_add, map_add, g2Act_smul, g2Act_smul, g2Act_smul, ← hz₀]
+        rw [map_add, map_add, JonesParshall.g2Act_smul, JonesParshall.g2Act_smul, JonesParshall.g2Act_smul, ← hz₀]
         simp only [smul_sub]
         abel
       · have hc0 : c = 0 := by

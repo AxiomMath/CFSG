@@ -19,3 +19,18 @@ theorem lie_model_linear_four_two_iff (Q : Type) [Group Q] :
     (CFSG.GH74.Exceptional.statedProjStatedSLEquivOfCardTwo h2 4).symm)
 
 end CFSG.ComponentClassification.SymmetricLocal
+
+end
+
+namespace CFSG.Quasithin.P134
+open CFSG.Open
+open CFSG.Blueprint
+
+public theorem statedClassicalModel_of_alternating_eight {X : Type} [Group X]
+    (h : Nonempty (X ≃* alternatingGroup (Fin 8))) : StatedClassicalModel X .PSL 4 2 1 := by
+  rcases (CFSG.ComponentClassification.SymmetricLocal.lie_model_linear_four_two_iff X).mpr h with
+    ⟨-, hc⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩
+  · exact hc
+  all_goals exact absurd ht (by decide)
+
+end CFSG.Quasithin.P134

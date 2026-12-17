@@ -21,7 +21,7 @@ theorem wGroup_eq_of_not_stronglyIsolated {a x : G} {J S W : Subgroup G}
     gwTwoBalanced_of_locallyTwoBalanced solomonCommutingCoreInput hset.1.2.2.2.2.2.1
   obtain ⟨-, hU3, hL34, -, hSyl, -, -⟩ := id hset
   obtain ⟨ha2, -, -, hJa, hJc, -, -⟩ := hU3
-  have hJper : ⁅J, J⁆ = J := UnbalancedCorr.commutator_eq_of_isPComponent hJa hJc
+  have hJper : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hJc
   have hT : IsSylowTwoIn (S ⊓ J) J := GrS4.isSylowTwoIn_inf hSyl
   have hS2 : IsPGroup 2 S := GrS4.isPGroup_of_isSylowTwoIn hSyl
   have key : ∀ n : ℕ, ∀ F : Subgroup G, F ≤ S → IsEightGroup F →
@@ -77,9 +77,9 @@ theorem wGroup_eq_of_not_stronglyIsolated {a x : G} {J S W : Subgroup G}
         have hsE₁ : s ∉ E₁ := fun h => hsn (hEK h)
         obtain ⟨hE', hE'c⟩ := GrS4.isElemTwo_sup_zpowers hE₁e hss hsE₁
           (fun e he => (hsc e (hEK he)).symm)
-        have hs'E₁ : s' ∉ E₁ := fun h => hs'n (mem_sup_left h)
+        have hs'E₁ : s' ∉ E₁ := fun h => hs'n (Subgroup.mem_sup_left h)
         obtain ⟨hF', hF'c⟩ := GrS4.isElemTwo_sup_zpowers hE₁e hs's hs'E₁
-          (fun e he => (hs'c e (mem_sup_left he)).symm)
+          (fun e he => (hs'c e (Subgroup.mem_sup_left he)).symm)
         have hE'8 : 8 ≤ Nat.card ↥(E₁ ⊔ zpowers s) := by omega
         have hF'8 : 8 ≤ Nat.card ↥(E₁ ⊔ zpowers s') := by omega
         have hFS₁ : E₁ ⊔ zpowers s' ≤ S ⊓ withKernel J :=
@@ -95,7 +95,7 @@ theorem wGroup_eq_of_not_stronglyIsolated {a x : G} {J S W : Subgroup G}
           intro u hu v hv
           have hle' : E₁ ⊔ zpowers s' ≤ centralizer ({u} : Set G) := by
             refine sup_le (fun w hw => mem_centralizer_singleton_iff.mpr ?_) (zpowers_le.mpr ?_)
-            · exact hE'.1 w (mem_sup_left hw) u hu
+            · exact hE'.1 w (Subgroup.mem_sup_left hw) u hu
             · exact mem_centralizer_singleton_iff.mpr (hs'c u hu)
           exact (mem_centralizer_singleton_iff.mp (hle' hv)).symm
         rw [wGroup_eq_of_commute hGW (hF.1.isAbelianTwoOfRank hF.2.ge)

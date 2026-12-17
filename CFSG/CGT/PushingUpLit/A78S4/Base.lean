@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.A78S4.H1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -24,7 +26,7 @@ theorem mem_Z_iff {v : G} (hv : v ∈ V) :
       v * (m * j * m⁻¹) = m * j * m⁻¹ * v := by
   constructor
   · intro hz m hm j hj
-    have hmj : m * j * m⁻¹ ∈ L₁ := conj_mem_of_mem_normalizer (P.nl₁ hm) (P.side₁.J_le_L hj)
+    have hmj : m * j * m⁻¹ ∈ L₁ := conj_mem_of_mem_normalizer' (P.nl₁ hm) (P.side₁.J_le_L hj)
     exact (Subgroup.mem_centralizer_iff.1 (P.side₁.Z_cent hz) _ hmj).symm
   · intro hc
     by_contra hvZ
@@ -342,9 +344,9 @@ theorem le_normalizer_T : ∀ s ∈ S, ∀ t ∈ T, s * t * s⁻¹ ∈ T := by
     rw [hR, Subgroup.mem_subgroupOf]
     constructor
     · intro hx t ht
-      exact conj_mem_of_mem_normalizer hx.2 ht
+      exact conj_mem_of_mem_normalizer' hx.2 ht
     · intro hx
-      exact ⟨x.2, mem_normalizer_of_conj_le hx⟩
+      exact ⟨x.2, od_mem_normalizer_of_conj_subset hx⟩
   by_contra hcon
   push Not at hcon
   obtain ⟨s, hs, t, ht, hst⟩ := hcon
@@ -355,7 +357,7 @@ theorem le_normalizer_T : ∀ s ∈ S, ∀ t ∈ T, s * t * s⁻¹ ∈ T := by
   have hSp : IsPGroup 2 ↥S := hS
   have : Group.IsNilpotent ↥S := hSp.isNilpotent
   have hlt := Group.normalizerCondition_of_isNilpotent R hRtop
-  obtain ⟨x, hxN, hxR⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨x, hxN, hxR⟩ := exists_mem_notMem_of_lt hlt
   apply hxR
   rw [hRmem]
   refine P.mem_normalizer_T hZ hsyl₁ hTS hS x.2 fun r hr hrT => ?_

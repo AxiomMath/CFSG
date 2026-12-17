@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.SeitzGeneration.ClassicalAssemblyClosed
 public import CFSG.LieType.SeitzGeneration.UnitaryHeisCoreMain
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelL39Out
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -95,7 +96,7 @@ theorem planeCentGen_projectiveSL
       have := hz (e₁.symm g)
       have h5 := congrArg e₁ this
       simpa using h5.symm
-    rw [CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot hn3, Subgroup.mem_bot] at hc
+    rw [SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' hn3, Subgroup.mem_bot] at hc
     have : y⁻¹ * x = 1 := e₁.injective (by rw [hc, map_one])
     exact (inv_mul_eq_one.mp this).symm
   have hel : IsElemAbelian p (A.map (MulAut.conj : Cat d₀ →* MulAut (Cat d₀))) :=

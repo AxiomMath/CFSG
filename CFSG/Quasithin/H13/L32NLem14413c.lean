@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32NLem1444a
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneAbsInst
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -11,50 +12,7 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin
 
 variable {G : Type} [Group G]
 
-theorem map_conj_eq_of_mem_normalizer {K : Subgroup G} {t : G}
-    (ht : t ∈ Subgroup.normalizer (K : Set G)) :
-    K.map (MulAut.conj t).toMonoidHom = K := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp ht y).mp hy
-  · intro hx
-    refine ⟨t⁻¹ * x * t, ?_, by simp [MulAut.conj_apply, mul_assoc]⟩
-    have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ ht) x).mp hx
-    simpa using this
-
 variable [Finite G]
-
-theorem mem_normalizer_commutator {A B : Subgroup G} {t : G}
-    (hA : t ∈ Subgroup.normalizer (A : Set G)) (hB : t ∈ Subgroup.normalizer (B : Set G)) :
-    t ∈ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  have h := Subgroup.map_commutator A B (MulAut.conj t).toMonoidHom
-  rw [map_conj_eq_of_mem_normalizer hA, map_conj_eq_of_mem_normalizer hB] at h
-  refine Subgroup.mem_normalizer_fintype fun x hx => ?_
-  have : (MulAut.conj t).toMonoidHom x ∈ (⁅A, B⁆ : Subgroup G).map (MulAut.conj t).toMonoidHom :=
-    ⟨x, hx, rfl⟩
-  rw [h] at this
-  simpa [MulAut.conj_apply] using this
-
-theorem exists_central_of_normalized {P N : Subgroup G} (hP : IsPGroup 2 P) (hNP : N ≤ P)
-    (hPN : P ≤ Subgroup.normalizer (N : Set G)) (hN : N ≠ ⊥) :
-    ∃ w ∈ N, w ≠ 1 ∧ ∀ p ∈ P, p * w = w * p := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent ↥P := hP.isNilpotent
-  have : (N.subgroupOf P).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hNP).mpr hPN
-  have hne : N.subgroupOf P ≠ ⊥ := by
-    intro h
-    apply hN
-    rw [eq_bot_iff]
-    intro x hx
-    have hx' : (⟨x, hNP hx⟩ : ↥P) ∈ N.subgroupOf P := hx
-    rw [h] at hx'
-    have := congrArg Subtype.val (Subgroup.mem_bot.mp hx')
-    simpa using this
-  obtain ⟨⟨w, hwN, hwZ⟩, hw1⟩ :=
-    (Subgroup.ne_bot_iff_exists_ne_one).mp (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  refine ⟨w, hwN, fun h => hw1 (Subtype.ext (Subtype.ext h)), fun p hp => ?_⟩
-  exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hwZ ⟨p, hp⟩)
 
 theorem fsuV1_le_commutator {T V V₂ X : Subgroup G} (hzU : centerOf (fsuU T V) = fsuV1 T V)
     (hUT : fsuU T V ≤ T) (hT2 : IsPGroup 2 T) (hTV₂ : T ≤ Subgroup.normalizer (V₂ : Set G))
@@ -64,7 +22,7 @@ theorem fsuV1_le_commutator {T V V₂ X : Subgroup G} (hzU : centerOf (fsuU T V)
   have hne : ⁅V₂, X⁆ ≠ ⊥ := fun h => by
     rw [h, Subgroup.card_bot] at hVX
     omega
-  obtain ⟨w, hw, hw1, hwT⟩ := exists_central_of_normalized hT2 (hVXU.trans hUT)
+  obtain ⟨w, hw, hw1, hwT⟩ := L32A.exists_ne_one_mem_center hT2 (hVXU.trans hUT)
     (fun t ht => mem_normalizer_commutator (hTV₂ ht) (hTX ht)) hne
   have hwV₁ : w ∈ fsuV1 T V := by
     rw [← hzU]

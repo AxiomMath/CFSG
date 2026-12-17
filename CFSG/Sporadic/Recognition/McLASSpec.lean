@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.Recognition.McLASInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -69,7 +71,7 @@ theorem elemOK_spec {P : Subgroup (Equiv.Perm (Fin n))} {pg pgInv : Array Table}
     exact hc
   have hCnodup := nodup_of_hkeysDistinct (forall₂_tablePerm hCrep) hCdist
   have hKcard : r.centOrder ≤ Nat.card K := by
-    have := length_le_card_of_nodup hCnodup fun x hx => by
+    have := card_ge_of_nodup hCnodup fun x hx => by
       obtain ⟨k, hk, rfl⟩ := mem_map_tablePerm hCrep hx
       exact hCmem k hk
     rwa [List.length_map, Array.length_toList, hCsize] at this
@@ -124,21 +126,8 @@ theorem elemRowsOK_spec {P : Subgroup (Equiv.Perm (Fin n))} {pg pgInv : Array Ta
   obtain ⟨hinv, hrows⟩ := h
   have hpgi : ∀ l < pg.size, Rep n pgInv[l]! (gg l)⁻¹ := by
     intro l hl
-    exact Rep.inv_of_invOK (hD.rep l hl) (allIn_eq_true.1 hinv l (Nat.zero_le _) hl)
+    exact Rep.inv_of_invOK (hD.rep l hl) (KS.PK.mth_allIn_iff.1 hinv l (Nat.zero_le _) hl)
   exact fun r hr => elemOK_spec hD hP hpgi hp (hrows r hr)
-
-theorem mem_of_nodup_of_ncard_le {S : Set (Equiv.Perm (Fin n))} {L : List (Equiv.Perm (Fin n))}
-    (hL : L.Nodup) (hS : ∀ x ∈ L, x ∈ S) (hlen : S.ncard ≤ L.length) : ∀ y ∈ S, y ∈ L := by
-  classical
-  have hsub : (L.toFinset : Set (Equiv.Perm (Fin n))) ⊆ S := fun x hx =>
-    hS x (List.mem_toFinset.mp hx)
-  have hcard : S.ncard ≤ (L.toFinset : Set (Equiv.Perm (Fin n))).ncard := by
-    rw [Set.ncard_coe_finset, List.toFinset_card_of_nodup hL]
-    exact hlen
-  have heq := Set.eq_of_subset_of_ncard_le hsub hcard (Set.toFinite _)
-  intro y hy
-  have : y ∈ (L.toFinset : Set (Equiv.Perm (Fin n))) := by rw [heq]; exact hy
-  exact List.mem_toFinset.mp this
 
 theorem conjClosure_cover {P : Subgroup (Equiv.Perm (Fin n))} {pg pgInv : Array Table}
     {gg : ℕ → Equiv.Perm (Fin n)} {sift : Table → Bool} (hD : GroupData n P pg gg sift)

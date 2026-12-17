@@ -10,16 +10,15 @@ import CFSG.LocalAnalysis.SectionRank.AmbientRank
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Foundations.KCoreOpen
 public import CFSG.LieType.Simplicity.Suzuki
+import CFSG.Shared.Foundations.Catalog
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_2
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
-
-private theorem c8h_openIsKGroup {X : Type} [Group X] (h : CFSG.IsKGroup X) :
-    CFSG.Open.IsKGroup X :=
-  fun K L _ _ hsimple _ => h K (L.subgroupOf K) hsimple
 
 private lemma c8h_sz_facts {X : Type} [Group X] {n : ℕ} (hn : UC22.IsSz X n)
     (hq : CFSG.Open.IsQuasisimple X) :
@@ -67,11 +66,11 @@ private theorem c8h_component_isSz {Γ : Type} [Group Γ] [Finite Γ] (hK : CFSG
     obtain ⟨-, hdvd⟩ := h
     rw [Subgroup.card_top] at hdvd
     exact h3I (hdvd.trans (Subgroup.card_dvd_of_le hJI))
-  have hK' : CFSG.Open.IsKGroup Γ := c8h_openIsKGroup hK
+  have hK' : CFSG.Open.IsKGroup Γ := CGT.PushingUpLit.CGT6.openIsKGroup_of_isKGroup hK
   have hKJ : CFSG.Open.IsKGroup ↥J := hK'.subgroup J
   obtain ⟨n, hn⟩ := hSz ↥J hKJ hJ.2.2 h3J
   have hbot : CFSG.pCore 2 ↥J = ⊥ := by
-    have hle := CFSG.Quasithin.H13.NQCat.map_pCore_le_pCore_of_isSubnormal' (p := 2) hJsn
+    have hle := LyonsUnitaryFour.map_pCore_le_pCore_of_isSubnormal (p := 2) hJsn
     rw [h2, le_bot_iff] at hle
     exact (Subgroup.map_eq_bot_iff_of_injective (CFSG.pCore 2 ↥J) J.subtype_injective).1 hle
   exact ⟨n, CFSG.Blueprint.LieModel.of_mulEquiv
@@ -104,9 +103,9 @@ theorem c8h_layer_components {Γ : Type} [Group Γ] [Finite Γ] (hK : IsKGroup �
       c8h_coe_not_mem_centerOf hc₂ (by rw [hx₂]; norm_num)
     have hc₃' : (x₃ : Γ) ∉ centerOf J₃ :=
       c8h_coe_not_mem_centerOf hc₃ (by rw [hx₃]; norm_num)
-    have hcomm₁₂ := CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne h₁ h₂ h12
-    have hcomm₁₃ := CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne h₁ h₃ h13
-    have hcomm₂₃ := CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne h₂ h₃ h23
+    have hcomm₁₂ := s15_semiBot_commute_of_isComponentOf_ne h₁ h₂ h12
+    have hcomm₁₃ := s15_semiBot_commute_of_isComponentOf_ne h₁ h₃ h13
+    have hcomm₂₃ := s15_semiBot_commute_of_isComponentOf_ne h₂ h₃ h23
     have h3 := CFSG.Quasithin.C2Eleven.three_le_pRank (p := 5) (H := ⊤) (by norm_num)
       hcomm₁₂ hcomm₁₃ hcomm₂₃ le_top le_top le_top
       x₁.2 x₂.2 x₃.2 ho₁ ho₂ ho₃ hc₁' hc₂' hc₃'

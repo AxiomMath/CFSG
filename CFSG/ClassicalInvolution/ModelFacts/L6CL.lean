@@ -8,15 +8,7 @@ import CFSG.ClassicalInvolution.RouteD.TypeABridge
 import CFSG.ClassicalInvolution.Models.LinearFrames.Frame
 import CFSG.ClassicalInvolution.Models.LinearPairs.RootSL2
 public import CFSG.LieType.Steinberg.CentralExt.Families
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Steinberg.G2
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBLinearDescentFixedBasis
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldFixedSubfieldCard
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
@@ -36,7 +28,6 @@ import CFSG.LocalAnalysis.LargeEvenClassification.CyclicCongruenceCut
 import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageCompletion
 import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
-import CFSG.LocalAnalysis.SignalizerFunctor
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OrderThreeNormalizer
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2PSLRangeCentralizer
@@ -48,12 +39,9 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationT
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-import Certificates.Certificate1
 import Certificates.Certificate10
 import Certificates.Certificate11
 import Certificates.Certificate12
-import Certificates.Certificate2
 import Certificates.Certificate3
 import Certificates.Certificate4
 import Certificates.Certificate42
@@ -63,6 +51,22 @@ import Certificates.Certificate6
 import Certificates.Certificate7
 import Certificates.Certificate8
 import Certificates.Certificate9
+import CFSG.Mathlib.Algebra.Ring.Parity
+public import CFSG.LieType.Steinberg.G2.Perfect
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -90,7 +94,7 @@ theorem gf_facts (p e : ℕ) [Fact p.Prime] (he : e ≠ 0) (h4 : p ^ e % 4 = 3) 
     by_contra hne
     have := (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.even_and_eq_pow_of_involution_prime
       (Fact.out : p.Prime) (Nat.one_le_iff_ne_zero.mpr he) hF hne hσσ).1
-    exact (Nat.not_even_iff_odd.mpr (s26_odd_of_pow_mod_four h4)) this
+    exact (Nat.not_even_iff_odd.mpr (odd_of_pow_mod_four_eq_three h4)) this
 
 theorem aut164L4 (p : ℕ) [Fact p.Prime] : Aut164L4 p := by
   intro e hadm h4 Y _ ψ hker hsurj β hβ
@@ -105,7 +109,7 @@ theorem aut164L4 (p : ℕ) [Fact p.Prime] : Aut164L4 p := by
   obtain ⟨α, hα⟩ := LinearAut.exists_mulEquiv_lift (p := p) (by norm_num : 1 ≤ 4) ψ hsurj hker β
   have hαα : α * α = 1 := by
     have hperf : Group.IsPerfect SL(4, GaloisField p e) :=
-      CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (by norm_num)
+      ClassicalModels.specialLinear_isPerfect_of_three_le (by norm_num)
     have := UnitaryAut.hom_eq_of_central_ker_perfect hker (α * α).toMonoidHom
       (1 : MulAut SL(4, GaloisField p e)).toMonoidHom (fun x => by
         show ψ (α (α x)) = ψ x

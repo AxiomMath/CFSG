@@ -21,8 +21,4 @@ theorem deg_le_permDeg (hK : oStar H = ⊤) : deg H ≤ permDeg H := by
   rw [Nat.card_eq_fintype_card, Fintype.card_fin] at h
   exact h
 
-theorem deg_add (hK : oStar H = ⊤) (N : Subgroup H) [N.Normal] :
-    deg H = deg N + deg (H ⧸ N) :=
-  Deg.deg_add_of_oStar hK N
-
 end CFSG.SignalizerFunctorTheorem.McBride.Near

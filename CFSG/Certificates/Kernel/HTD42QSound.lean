@@ -15,12 +15,6 @@ open CFSG.AGLEmbedding.ChevOuter (Pr frobArr frobPow getD_frobArr rep_wordP)
 
 theorem encQ_mk (A : Array GF8) (j : Nat) : encQ (A, j) = (packA A, j) := rfl
 
-theorem qrec_and (x y : Bool) : Bool.rec (motive := fun _ => Bool) false y x = (x && y) := by
-  cases x <;> rfl
-
-theorem qrec_or (x r : Bool) : Bool.rec (motive := fun _ => Bool) r true x = (x || r) := by
-  cases x <;> rfl
-
 theorem qrec_imp (x y : Bool) : Bool.rec (motive := fun _ => Bool) true y x = (!x || y) := by
   cases x <;> rfl
 
@@ -40,7 +34,7 @@ theorem qrec_any {α : Type} (p : α → Bool) (L : List α) :
   | nil => rfl
   | cons a L ih =>
     rw [List.any_cons, ← ih]
-    exact qrec_or _ _
+    exact ASVolI.H16.SxPack.rec_or _ _
 
 theorem eqQ_eq (a b : Nat × Nat) : eqQ a b = (Nat.beq a.1 b.1 && Nat.beq a.2 b.2) :=
   qrec_and _ _

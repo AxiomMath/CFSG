@@ -5,6 +5,7 @@ public import CFSG.Certificates.SchreierChainData
 public import Mathlib.Data.Fintype.Card
 public import Mathlib.Data.Fintype.EquivFin
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Array
 
 public noncomputable section
 
@@ -55,22 +56,12 @@ variable {n : ℕ}
 @[expose] def PRep (n : ℕ) (t : Array ℕ) (g : Equiv.Perm (Fin n)) : Prop :=
   ∀ x : Fin n, t[(x : ℕ)]! = g x
 
-theorem getElem!_ofFn_nat {m : ℕ} (f : Fin m → ℕ) {i : ℕ} (hi : i < m) :
-    (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos (Array.ofFn f) i (by simpa using hi), Array.getElem_ofFn]
-
-theorem pcomp_get {t u : Array ℕ} {i : ℕ} (hi : i < n) : (pcomp n t u)[i]! = t[u[i]!]! := by
-  rw [pcomp, getElem!_ofFn_nat _ hi]
-
-theorem pid_get {i : ℕ} (hi : i < n) : (pid n)[i]! = i := by
-  rw [pid, getElem!_ofFn_nat _ hi]
-
 theorem prep_pcomp {t u : Array ℕ} {g h : Equiv.Perm (Fin n)} (ht : PRep n t g)
     (hu : PRep n u h) : PRep n (pcomp n t u) (g * h) := fun x => by
-  rw [pcomp_get x.2, hu x, ht (h x), Equiv.Perm.mul_apply]
+  rw [KS.PW.pcomp_get' x.2, hu x, ht (h x), Equiv.Perm.mul_apply]
 
 theorem prep_pid : PRep n (pid n) 1 := fun x => by
-  rw [pid_get x.2]
+  rw [KS.PW.pid_get' x.2]
   rfl
 
 theorem PRep.apply {t : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : PRep n t g) {i : ℕ}
@@ -184,3 +175,110 @@ theorem prep_pword {S Sinv : Array (Array ℕ)} {gs : ℕ → Equiv.Perm (Fin n)
       exact prep_pcomp hlet ih
 
 end CFSG.ONSchreier
+
+end
+
+namespace CFSG.KS.CBF
+
+public theorem _root_.CFSG.KS.BfsL.push_eq' {a : Array Nat} {v : Nat} : (a.push v)[a.size]! = v := by
+  rw [getElem!_pos _ a.size (by simp), Array.getElem_push_eq]
+
+end CFSG.KS.CBF
+
+namespace CFSG.EvenSporadicStandard.Solomon78
+open CFSG.ONSchreier
+open CFSG.ONSchreier.Native
+
+public theorem plettersOK_iff {j : ℕ} {w : List ℤ} :
+    plettersOK j w = true ↔ ∀ l ∈ w, l ≠ 0 ∧ l.natAbs ≤ j := by
+  simp [plettersOK, List.all_eq_true]
+
+end CFSG.EvenSporadicStandard.Solomon78
+
+namespace CFSG.Sporadic.HNOddCore
+open CFSG.ONSchreier
+open CFSG.ONSchreier.Native
+open Equiv
+
+public theorem prep_of_peq_left {n : ℕ} {t u : Array ℕ} {g : Perm (Fin n)} (h : peq n t u = true)
+    (ht : PRep n t g) : PRep n u g := fun x => by
+  have := allBelowN_spec h x.2
+  rw [beq_iff_eq] at this
+  rw [← this, ht x]
+
+end CFSG.Sporadic.HNOddCore
+
+namespace CertificateChecks.KernelSporSch.HNPt2108
+open CFSG.ONSchreier.Native
+set_option maxRecDepth 400000
+
+public theorem allBelowN_eq (n : Nat) (p : Nat → Bool) : allBelowN n p = (List.range n).all p := by
+  apply Bool.eq_iff_iff.2
+  rw [CFSG.ONSchreier.allBelowN_iff, List.all_eq_true]
+  simp [List.mem_range]
+
+end CertificateChecks.KernelSporSch.HNPt2108
+
+namespace CFSG.KS.HNArr
+open CFSG.ONSchreier.Native
+
+public theorem peq_refl (n : ℕ) (a : Array ℕ) : peq n a a = true :=
+  CFSG.ONSchreier.allBelowN_iff.2 fun _ _ => beq_self_eq_true _
+
+end CFSG.KS.HNArr
+
+namespace CFSG.KC.G23F48
+
+public theorem onPermOfArr_eq {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)}
+    (h : CFSG.ONSchreier.PRep n t g) : CFSG.ONSchreier.permOfArr n t = g := by
+  have hc : (∀ i < n, t[i]! < n) ∧ ∀ i < n, ∀ j < n, t[i]! = t[j]! → i = j := by
+    refine ⟨fun i hi => ?_, fun i hi j hj hij => ?_⟩
+    · rw [h.apply hi]
+      exact (g _).2
+    · rw [h.apply hi, h.apply hj] at hij
+      exact congrArg Fin.val (g.injective (Fin.ext hij))
+  have ht : CFSG.ONSchreier.PRep n t (CFSG.ONSchreier.permOfArr n t) := fun x => by
+    rw [CFSG.ONSchreier.permOfArr, dite_eq_left hc]
+    rfl
+  exact ht.unique h
+
+end CFSG.KC.G23F48
+
+namespace CFSG.RankThree.PartTwo.Sec4.Res417Five.G23
+
+public theorem getD_map_range {α : Type} (f : ℕ → α) (n : ℕ) (d : α) {i : ℕ} (hi : i < n) :
+    ((List.range n).map f).getD i d = f i := by
+  rw [List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_map, List.getElem_range]
+
+end CFSG.RankThree.PartTwo.Sec4.Res417Five.G23
+
+namespace CFSG.KS.CH.GKS
+open CFSG.KS
+open CFSG.KS.CH
+open CFSG.ONSchreier.Native
+
+public theorem parBelow_ofG {m chunks : Nat} {p : Nat → Bool} (h : ∀ i < m, p i = true) :
+    parBelow m chunks p = true := by
+  unfold parBelow
+  rw [List.all_eq_true]
+  intro t ht
+  simp only [List.mem_map, List.mem_range] at ht
+  obtain ⟨c, -, rfl⟩ := ht
+  change allBelowN (m / chunks + 1)
+    (fun k => !(decide (c * (m / chunks + 1) + k < m)) || p (c * (m / chunks + 1) + k)) = true
+  rw [allBelowN_iff']
+  intro k _
+  by_cases hk : c * (m / chunks + 1) + k < m
+  · simp [hk, h _ hk]
+  · simp [hk]
+
+end CFSG.KS.CH.GKS
+
+namespace CertificateChecks.Batch8071
+
+public theorem rep2 (A : Array (List Int)) {j : Nat} (hj : j < 2) :
+    (Array.replicate 2 ([] : List Int) ++ A)[j]! = [] := by
+  rw [getElem!_pos _ j (by simp; omega), Array.getElem_append_left (by simp; omega)]
+  simp
+
+end CertificateChecks.Batch8071

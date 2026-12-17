@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNi
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineBFive
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineCStmt
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -103,14 +106,14 @@ theorem commutator_mem_of_fiveUseC {g : G} (hAT : conjSubgroup V g ≤ T) {Hb Rb
   have hHW : H ≤ normalizer (E3.wClos V 1 (liftSub ψ Rb) : Set G) :=
     (liftSub_le_normalizer hF.R_norm).trans (E3.normalizer_le_normalizer_wClos _)
   have hHY : H ≤ normalizer (Y : Set G) := fun n hn =>
-    mem_normalizer_inf (Subgroup.le_normalizer hn) (mem_normalizer_centralizer (hHW hn))
+    seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hn) (CFSG.mem_normalizer_centralizer_of_mem (hHW hn))
   have hYA : Y ≤ normalizer (A : Set G) :=
     inf_le_right.trans (c.centralizer_wClos_le_normalizer hAT hF.idx)
   have hYAR : Y ⊓ A ≤ liftSub ψ Rb := by
     have h1 : Y ⊓ A ≤ pCoreOf 2 Y :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-        (E1.le_normalizer_inf_of_le_normalizer hYA)
-        ((isElemAbelian_conjSubgroup' c.elem g).isPGroup.to_le inf_le_right)
+        (le_normalizer_inf_self hYA)
+        ((Quasithin.conjSubgroup_isElemAbelian c.elem g).isPGroup.to_le inf_le_right)
     have h2 : pCoreOf 2 Y ≤ pCoreOf 2 H :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
         ((CFSG.LieType.BorelTits.pCoreOf_le 2 Y).trans inf_le_left)
@@ -136,7 +139,7 @@ theorem inf_centralizer_wClos_le {g : G} (hAT : conjSubgroup V g ≤ T) {Hb Rb :
   have hHW : H ≤ normalizer (E3.wClos V 1 (liftSub ψ Rb) : Set G) :=
     (liftSub_le_normalizer hF.R_norm).trans (E3.normalizer_le_normalizer_wClos _)
   have hHY : H ≤ normalizer (Y : Set G) := fun n hn =>
-    mem_normalizer_inf (Subgroup.le_normalizer hn) (mem_normalizer_centralizer (hHW hn))
+    seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hn) (CFSG.mem_normalizer_centralizer_of_mem (hHW hn))
   have hAV : conjSubgroup V g ≠ V := fun hAV => NGW.not_le_of_relIndex_eq_two hF.idx (by
     rw [hAV]
     exact (barSub_le_iff (c.V_le_T.trans c.TN)).2 (c.V_le_Q.trans (pCoreOf_le_liftSub c.ker Rb)))
@@ -183,7 +186,7 @@ theorem not_le_centralizer_cClos {U : Subgroup G} {u : G} (w : Witness V T U u) 
   have hHC : H ≤ normalizer (E3.cClos V 1 (liftSub ψ Rb) : Set G) :=
     (liftSub_le_normalizer hF.R_norm).trans (E3.normalizer_le_normalizer_cClos _)
   have hHD : H ≤ normalizer (D : Set G) := fun n hn =>
-    mem_normalizer_inf (Subgroup.le_normalizer hn) (mem_normalizer_centralizer (hHC hn))
+    seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hn) (CFSG.mem_normalizer_centralizer_of_mem (hHC hn))
   obtain ⟨y, hy, hy3⟩ := hF.cD (barSub ψ D)
     (by rw [← hHb]; exact barSub_mono inf_le_left)
     (by rw [← hHb]; exact barSub_le_normalizer hHD)

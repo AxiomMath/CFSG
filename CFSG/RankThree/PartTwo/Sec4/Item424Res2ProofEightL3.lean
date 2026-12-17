@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item424Res2ProofSeven
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res2ProofCharThree
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -149,7 +151,7 @@ theorem eq_zero_of_conj_mem_zpowers {a₀ b₀ : K} (ha : a₀ ≠ 0) (hb : b₀
     (h : uSL 1 0 0 * uSL (s * a₀) (s * b₀) c * (uSL (1 : K) 0 0)⁻¹ ∈
       Subgroup.zpowers (uSL (s * a₀) (s * b₀) c)) : s = 0 := by
   rw [uSL_one_conj] at h
-  rcases eq_of_mem_zpowers_of_pow_three (uSL_pow_three _ _ _) h with h1 | h1 | h1
+  rcases mem_zpowers_cube (uSL_pow_three _ _ _) h with h1 | h1 | h1
   · rw [← uSL_zero] at h1
     exact (mul_eq_zero.mp (uSL_inj h1).1).resolve_right ha
   · have h2 : s * b₀ = 0 := by linear_combination (uSL_inj h1).2.2

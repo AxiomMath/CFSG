@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2BigX2
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2BigX4
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2BigX1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -86,7 +87,7 @@ theorem Z2SetR.false_of_Ry_cent_a (hs : Z2SetR r n R S t J u R₀ T₀ P) (hr : 
     rw [hVc]
     exact Nat.pow_lt_pow_right (by norm_num) (by omega)
   have hyu : y ≠ u := hs.ne_u_of_natCard_lt hr hL hyL hV hVlt
-  rcases mem_closure_pair_cases hs.t2 hs.u2 hs.tu_comm hyE with h | h | h | h
+  rcases mem_closure_pair_of_comm hs.t2 hs.u2 hs.tu_comm hyE with h | h | h | h
   · exact hyL.ne_one h
   · exact hyt h
   · exact hyu h

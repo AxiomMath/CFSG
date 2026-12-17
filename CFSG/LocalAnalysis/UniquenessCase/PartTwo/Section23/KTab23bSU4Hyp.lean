@@ -5,6 +5,8 @@ public import CFSG.Quasithin.H13.U4ParLineQuot
 public import CFSG.LocalAnalysis.WeakClosure81.W15SixC
 import CFSG.GroupTheory.PerfectTwoQuotient
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KTab23bSL3Natural
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22S20
 
 public section
 
@@ -359,7 +361,7 @@ theorem overgroups_BH_conj {s : ↥(hypH h)} {A : Subgroup ↥(hypH h)}
       simp [MulAut.conj_apply, mul_assoc]
     rwa [Subgroup.map_map, hcomp, Subgroup.map_id] at h1
   have hAeq : A = A'.map (MulAut.conj s).toMonoidHom :=
-    (CFSG.QuasithinUnique.map_equiv_map_equiv_symm (MulAut.conj s) A).symm
+    (map_equiv_map_equiv_symm (MulAut.conj s) A).symm
   rcases overgroups_BH h hBA' with hB | hP | hP2 | hTop
   · left
     rw [hAeq, hB]
@@ -452,7 +454,7 @@ theorem su4HypLine_holds (K : Type) [Field K] [Finite K] (a : ℕ)
   have ha' : a' = a := by omega
   subst a'
   have hS_syl : IsSylowTwoOf (S : Subgroup ↥(hypH h)) ⊤ :=
-    CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow S
+    H13.L32A.C.SkPf.isSylowTwoOf_sylow S
   have hUH_syl : IsSylowTwoOf (hypUH h) ⊤ := by
     have hmap := isSylowTwoOf_map (isSylowTwoOf_hypUnitriangular h) (hypEH h).toMonoidHom
     rwa [Subgroup.map_top_of_surjective _ (hypEH h).surjective] at hmap
@@ -480,7 +482,7 @@ theorem su4HypLine_holds (K : Type) [Field K] [Finite K] (a : ℕ)
       MonoidHom.comp_assoc, ← hypPi_eq_subtype_comp, ← Subgroup.map_map]
     change fixV ((hypU h).map (MulAut.conj (s : MulAut (HypV (K := K)))).toMonoidHom) =
       (subMul (hypFlag h 2 0 1)).map (s : MulAut (HypV (K := K))).toMonoidHom
-    rw [fixV_map_conj, fixV_hypU]
+    rw [H13.fixV_conj627, fixV_hypU]
   have hPℓ_eq : Pℓ = (hypPH h).map (MulAut.conj s).toMonoidHom := by
     dsimp [Pℓ]
     rw [hℓ_sub, stabilizer_map_conj_subgroup (hypH h) s (subMul (hypFlag h 2 0 1))]
@@ -514,7 +516,7 @@ theorem su4HypLine_holds (K : Type) [Field K] [Finite K] (a : ℕ)
   have hℓ_map (t : MulAut (HypV (K := K))) (ht : t ∈ Tstar) :
       ℓ.map t.toMonoidHom = ℓ := by
     rw [hℓ_fix]
-    have hfix := fixV_map_conj SH t
+    have hfix := H13.fixV_conj627 SH t
     rw [hSH_map_conj t ht] at hfix
     exact hfix.symm
   have hPℓ_t (t : MulAut (HypV (K := K))) (ht : t ∈ Tstar) :
@@ -698,7 +700,7 @@ theorem su4HypLine_holds (K : Type) [Field K] [Finite K] (a : ℕ)
   have hQgood : Good Q := ⟨hQ_par, hQ_S, hQ_Tinv, hQ_not_le_Pℓ⟩
   obtain ⟨S', hS'_par⟩ := hmin.1.1
   have hS'_syl : IsSylowTwoOf (S' : Subgroup ↥(hypH h)) ⊤ :=
-    CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow S'
+    H13.L32A.C.SkPf.isSylowTwoOf_sylow S'
   have hS'_le : (S' : Subgroup ↥(hypH h)) ≤ Pstar :=
     (Subgroup.le_normalizer.trans hS'_par)
   have hS'_sylP : IsSylowTwoOf (S' : Subgroup ↥(hypH h)) Pstar :=

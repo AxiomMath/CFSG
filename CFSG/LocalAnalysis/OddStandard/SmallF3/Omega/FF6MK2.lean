@@ -17,20 +17,6 @@ open Subgroup
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-omit [FiniteDimensional (ZMod 3) V] in
-private theorem ff6m_piOrth_mul_t_eq_blockHom {t : OGroup Q} (htt : t * t = 1) :
-    (piOrth Q * t : OGroup Q) =
-      blockHom htt (piOrth (Q.restrict (fixSp t)), 1) := by
-  have h1 := blockHom_piOrth_piOrth htt
-  have h2 := blockHom_one_piOrth htt
-  calc piOrth Q * t
-      = blockHom htt (piOrth (Q.restrict (fixSp t)), piOrth (Q.restrict (commSp t))) *
-          blockHom htt (1, piOrth (Q.restrict (commSp t))) := by rw [h1, h2]
-    _ = blockHom htt ((piOrth (Q.restrict (fixSp t)), piOrth (Q.restrict (commSp t))) *
-          (1, piOrth (Q.restrict (commSp t)))) := (map_mul _ _ _).symm
-    _ = blockHom htt (piOrth (Q.restrict (fixSp t)), 1) := by
-          rw [Prod.mk_mul_mk, mul_one, piOrth_mul_self]
-
 theorem ff6m_K2_layerModel (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V = 6)
     (hsgn : quadSign Q = -1)
     {x : ProjSim Q} (hx : KM2 x) : LayerModel ↥(ffFix hQ (by omega) x) .PSp 2 1 := by
@@ -139,7 +125,7 @@ theorem ff6m_K2_cover (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V =
     exact map_one (blockHom htt)
   have hptw : piOrth Q * t * wv = blockHom htt (r, 1) := by
     show piOrth Q * t * blockHom htt (a', 1) = blockHom htt (r, 1)
-    rw [ff6m_piOrth_mul_t_eq_blockHom htt, ← map_mul]
+    rw [piOrth_mul_t_eq_blockHom htt, ← map_mul]
     congr 1
     refine Prod.ext ?_ ?_
     · simp only [Prod.mk_mul_mk, mul_one]

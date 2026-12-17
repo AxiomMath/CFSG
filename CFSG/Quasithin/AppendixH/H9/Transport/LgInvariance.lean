@@ -13,21 +13,6 @@ section Generic
 
 variable {V : Type*} [CommGroup V]
 
-theorem map_eq_self_of_mem_stabSub {g : MulAut V} {U : Subgroup V} (hg : g ∈ stabSub U) :
-    U.map (g : MulAut V).toMonoidHom = U := by
-  ext x
-  rw [Subgroup.mem_map_equiv]
-  have h := hg (g.symm x)
-  rw [MulEquiv.apply_symm_apply] at h
-  exact h.symm
-
-theorem inv_apply_apply (g : MulAut V) (v : V) : (g⁻¹ : MulAut V) (g v) = v :=
-  g.symm_apply_apply v
-
-theorem conjAut_inv_conjAut (g : MulAut V) (A : Subgroup (MulAut V)) :
-    conjAut g⁻¹ (conjAut g A) = A := by
-  rw [← conjAut_mul, inv_mul_cancel, conjAut_one]
-
 theorem map_zpowers_sup_zpowers_aut (g : MulAut V) (v₁ v₂ : V) :
     (Subgroup.zpowers v₁ ⊔ Subgroup.zpowers v₂).map (g : MulAut V).toMonoidHom =
       Subgroup.zpowers (g v₁) ⊔ Subgroup.zpowers (g v₂) := by

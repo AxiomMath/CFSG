@@ -60,7 +60,7 @@ theorem ivk93m12_mcl :
 
 theorem ivk93m12_ly :
     Ivk93M12Empty (fun X _ => NativeSporadic.IsSporadic X .Ly) :=
-  Ivk93M12FSpor.empty_of_card (a := 8) (m := 202207730484375) CFSG.Sporadic.Ly.card_Ly
+  Ivk93M12FSpor.empty_of_card (a := 8) (m := 202207730484375) CFSG.Sporadic.Ly.card_Ly'
     (by decide) (by norm_num) (by norm_num) (by norm_num) (by norm_num)
 
 end CFSG.GH74.GLS.IVK.Proofs2

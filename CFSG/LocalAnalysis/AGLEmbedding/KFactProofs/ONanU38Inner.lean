@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanU38Y9
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanU38Frame
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -33,7 +34,7 @@ theorem deltaGU_eq_one_of_suConj_eq_one {h : GU} (hh : suConj hU h = 1) : deltaG
     exact h.2
   have h9 := pow_nine_of_scalar_mem_GU hGU
   apply Units.ext
-  rw [coe_deltaGU, ← hc, det_scalar_three, ← pow_mul, Units.val_one]
+  rw [coe_deltaGU, ← hc, det_scalar_val, ← pow_mul, Units.val_one]
   exact h9
 
 theorem scalar_mem_GU {c : GF64ˣ} (hc : (c : GF64) ^ 9 = 1) :
@@ -81,7 +82,7 @@ theorem exists_conj_of_delta_eq_one (h : GU) (hδ : deltaGU h = 1) :
   have hAcoe : (A : GL (Fin 3) GF64) = (h : GL (Fin 3) GF64) *
       (Matrix.GeneralLinearGroup.scalar (Fin 3) cu)⁻¹ := rfl
   have hdetA : ((A : GL (Fin 3) GF64) : Matrix (Fin 3) (Fin 3) GF64).det = 1 := by
-    rw [hAcoe, Units.val_mul, Matrix.det_mul, ← map_inv, det_scalar_three]
+    rw [hAcoe, Units.val_mul, Matrix.det_mul, ← map_inv, det_scalar_val]
     have hcu3 : ((cu⁻¹ : GF64ˣ) : GF64) ^ 3 = (((h : GL (Fin 3) GF64) :
         Matrix (Fin 3) (Fin 3) GF64).det)⁻¹ := by
       rw [Units.val_inv_eq_inv_val, inv_pow, hcu, Units.val_mk0, hc]

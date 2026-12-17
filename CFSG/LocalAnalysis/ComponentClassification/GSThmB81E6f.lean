@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81E6c
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81E6n
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -98,7 +100,7 @@ theorem false_of_field (T : Sylow 2 H) (hTW : (T : Subgroup H) ≤ h.W) (hBT : h
       have h1 := (mem_inf.mp (hQ0 hψT (mem_inf.mpr ⟨hr₀T, r₀.2⟩))).2
       rw [show η * η = (r₀ : H) * (ψ * r₀ * ψ⁻¹) * (ψ * ψ) by rw [hη]; group]
       exact mul_mem (mul_mem r₀.2 h1) (mem_inf.mp hψ2).2
-    rcases mem_zpowers_two d.b_ord (d.B_eq ▸ hB) with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements d.b_ord (d.B_eq ▸ hB) with h1 | h1
     · exact h1
     · exact absurd (h1 ▸ hM) hbM
   set E'' : Subgroup ↥h.M3 := E.comap H₁.kloc.rho ⊓ (R : Subgroup ↥h.M3) with hE''
@@ -182,7 +184,7 @@ theorem T_mod_Q0_cyclic (T : Sylow 2 H) (hTW : (T : Subgroup H) ≤ h.W) (hBT : 
       t ∈ Q₀ ∨ t * d.b ∈ Q₀ := by
     intro t ht hψ
     obtain ⟨r, hr, hrb⟩ := exists_mem_T_M3 T hTW hBT R hR ht hψ
-    rcases mem_zpowers_two d.b_ord (d.B_eq ▸ hrb) with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements d.b_ord (d.B_eq ▸ hrb) with h1 | h1
     · left
       rw [← inv_mul_eq_one.mp h1]
       exact hr

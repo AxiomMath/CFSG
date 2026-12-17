@@ -10,6 +10,8 @@ import CFSG.LocalAnalysis.WeakClosure81.Asc80BOddPOmegaLin
 import CFSG.LocalAnalysis.WeakClosure81.Asc80BOddPOmegaLoc
 import CFSG.RankThree.Classical.SteinbergBYOrthogonalGates
 import CFSG.RankThree.GF2n.Stroth80.FieldAut
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -312,7 +314,7 @@ private lemma right_eq_one_of_no_stable
       ext x
       exact congrFun h x)
   have hcycAut : IsCyclic (K ≃+* K) :=
-    CFSG.RankThree.GF2n.Stroth80.isCyclic_ringEquiv K
+    isCyclic_ringEquiv K
   have hrangeCard : Nat.card ψE.range ≤ 2 :=
     @card_range_le_two_of_sq_eq_one _ (K ≃+* K) _ _ hfintypeAut hcycAut ψE hψE2
   have hrangeNeBot : ψE.range ≠ ⊥ := by

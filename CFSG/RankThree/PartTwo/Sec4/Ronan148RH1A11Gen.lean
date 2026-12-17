@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148RH2Inner
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148SCenter
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429Rows
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -18,13 +19,6 @@ section Gen
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem card_sup_of_commute_of_inf {H K : Subgroup G}
-    (hc : ∀ x ∈ H, ∀ y ∈ K, x * y = y * x) (hinf : H ⊓ K = ⊥) :
-    Nat.card ↥(H ⊔ K) = Nat.card H * Nat.card K := by
-  have h := (CFSG.GroupTheory.card_sup_mul_card_inf_of_commute H K hc).1
-  rw [hinf, Subgroup.card_bot, mul_one] at h
-  exact h
-
 theorem eq_one_of_mem_centralizer_of_partTwo (hEF : partTwoE G = partTwoF G)
     {L F F' : Subgroup G} (hZ : ∀ x ∈ L, x ∈ Subgroup.centralizer (L : Set G) → x = 1)
     (hF'L : F' ≤ L) (hFF' : F ≤ F') (hF : CFSG.Assembly.IsElemAbelian 3 F)
@@ -34,7 +28,7 @@ theorem eq_one_of_mem_centralizer_of_partTwo (hEF : partTwoE G = partTwoF G)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   by_contra hw1
   have hW : CFSG.Assembly.IsElemAbelian 3 (Subgroup.zpowers w) :=
-    CFSG.RankThree.PartTwo.Sec13.isElemAbelian_zpowers hw3
+    Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hw3
   have hWc : Nat.card (Subgroup.zpowers w) = 3 := by
     rw [Nat.card_zpowers, orderOf_eq_prime hw3 hw1]
   have hWC : Subgroup.zpowers w ≤ Subgroup.centralizer (L : Set G) :=

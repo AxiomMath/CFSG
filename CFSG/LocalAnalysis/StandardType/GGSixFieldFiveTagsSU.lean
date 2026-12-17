@@ -26,7 +26,7 @@ theorem isCoreFamily_su_sub (h : UnitaryFieldData 2 f K) {A : Subgroup (GL (Fin 
   have hSdet : ∀ c, S c ≤ H₀ := by
     intro c
     refine le_inf (hS.1 c) ?_
-    rw [← LayerFacts.ggCommutator_eq_of_isQuasisimple (hS.2.2.1 c)]
+    rw [← HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self (hS.2.2.1 c)]
     exact (Subgroup.commutator_mono le_top le_top).trans (Group.Abelianization.commutator_le_ker _)
   have hS0 := hS.mono inf_le_left hSdet
   have hdet : ∀ g : GL (Fin n) K, g ∈ (Matrix.GeneralLinearGroup.det).ker ↔
@@ -226,7 +226,7 @@ theorem fieldFive_su {K : Type} [Field K] {n : ℕ} {G : Type} [Group G] [Finite
   have hFD' := isCoreFamily_su_sub h hFD
   rw [← centralizer_inducedMatrices_eq h (by omega) hnq hker hDu hA₁ hA₂] at hFD'
   have hJG : IsComponentOf J (ψ.range ⊓ Subgroup.centralizer (D : Set G)) := by
-    have h1 := CFSG.LocalAnalysis.ComponentInitial.assembly_isSubnormal_inf hL.2.1
+    have h1 := IsSubnormal.inf hL.2.1
       (Subgroup.centralizer (D : Set G))
     have h2 : ψ.range ⊓ Subgroup.centralizer {x} ⊓ Subgroup.centralizer (D : Set G) =
         ψ.range ⊓ Subgroup.centralizer (D : Set G) := by
@@ -337,7 +337,7 @@ theorem fieldFive_su {K : Type} [Field K] {n : ℕ} {G : Type} [Group G] [Finite
         LinNonsplit.eq_one_of_mul_scalar_sub_one hα1 (by rw [coe_coordHom]; exact h2)
       exact coordHom_injOn hτ hπ (Subgroup.mem_inf.mp hγ).2 (Subgroup.one_mem _)
         (by rw [hg1, map_one])
-    obtain ⟨a₁, a₂, haa⟩ := LayerFacts.exists_mul_ne_of_isQuasisimple hSq
+    obtain ⟨a₁, a₂, haa⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hSq
     have h1 : a₁ = 1 := by
       obtain ⟨γ, hγ, hγa⟩ := a₁.2
       apply Subtype.ext

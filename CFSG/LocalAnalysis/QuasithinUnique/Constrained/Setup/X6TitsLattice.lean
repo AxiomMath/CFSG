@@ -1,9 +1,12 @@
 module
 
-public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6TitsLatticeCore
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Tits
 public import CFSG.Sporadic.Schreier.TitsOuter
 public import CFSG.GroupActions.IndexFiveTwoSolvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.LocalQT.Tits4139.Overgroups
+public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6TitsLatticeCoreBase
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6TitsLatticeCoreBase
 
 public noncomputable section
 
@@ -26,14 +29,14 @@ theorem titsFlagStab_le_line
 theorem index_flag_line
     : (titsFlagStab.subgroupOf titsLineStab).index = 3 := by
   have h := Subgroup.card_mul_index (titsFlagStab.subgroupOf titsLineStab)
-  rw [card_subgroupOf_le titsFlagStab_le_line, card_titsFlagStab, card_titsLineStab] at h
+  rw [natCard_subgroupOf titsFlagStab_le_line, card_titsFlagStab, card_titsLineStab] at h
   have h' : 2048 * (titsFlagStab.subgroupOf titsLineStab).index = 2048 * 3 := by omega
   exact Nat.eq_of_mul_eq_mul_left (by norm_num) h'
 
 theorem isPGroup_flagStab_sub
     {P : Subgroup titsD} (h : titsFlagStab ≤ P) :
     IsPGroup 2 (titsFlagStab.subgroupOf P) :=
-  IsPGroup.of_card (n := 11) (by rw [card_subgroupOf_le h, card_titsFlagStab]; norm_num)
+  IsPGroup.of_card (n := 11) (by rw [natCard_subgroupOf h, card_titsFlagStab]; norm_num)
 
 theorem solvable_titsPointStab
     : Group.IsSolvable titsPointStab :=
@@ -45,22 +48,9 @@ theorem solvable_titsLineStab
   index_three_two_subgroup_solvable _ (isPGroup_flagStab_sub titsFlagStab_le_line)
     index_flag_line
 
-theorem isSylowTwoOf_flagStab
-    : CFSG.QuasithinUnique.IsSylowTwoOf titsFlagStab ⊤ := by
-  have h8 : Nat.card titsFlagStab = 2 ^ 11 := by rw [card_titsFlagStab]; norm_num
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine ⟨le_top, IsPGroup.of_card h8, ?_⟩
-  rw [show (titsFlagStab.subgroupOf ⊤).index = titsFlagStab.index from
-    Subgroup.relIndex_top_right titsFlagStab, titsFlagStab_index]
-  decide
-
 section Transfer
 
 variable {X Y : Type} [Group X] [Group Y]
-
-theorem card_comap_equiv (ψ : X ≃* Y) (K : Subgroup Y) :
-    Nat.card (K.comap ψ.toMonoidHom) = Nat.card K := by
-  rw [Subgroup.comap_equiv_eq_map_symm', Subgroup.card_map_of_injective ψ.symm.injective]
 
 theorem solvable_comap_equiv (ψ : X ≃* Y) (K : Subgroup Y) (h : Group.IsSolvable K) :
     Group.IsSolvable (K.comap ψ.toMonoidHom) := by
@@ -92,22 +82,6 @@ theorem lattice_comap (ψ : X ≃* Y) {S₀ H₀ N₀ : Subgroup Y}
 
 end Transfer
 
-theorem exists_conj_sylow {Y : Type} [Group Y] [Finite Y] {S U : Subgroup Y} (hS : IsPGroup 2 S)
-    (hSi : ¬ 2 ∣ S.index) (hU : IsPGroup 2 U) (hUi : ¬ 2 ∣ U.index) :
-    ∃ m : Y, ∀ x : Y, x ∈ U ↔ m⁻¹ * x * m ∈ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let S' : Sylow 2 Y := hS.toSylow hSi
-  let U' : Sylow 2 Y := hU.toSylow hUi
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Y S' U'
-  refine ⟨g, fun x => ?_⟩
-  have hU' : (U : Subgroup Y) = MulAut.conj g • (S : Subgroup Y) := by
-    have h1 : ((g • S' : Sylow 2 Y) : Subgroup Y) = MulAut.conj g • (S' : Subgroup Y) :=
-      Sylow.coe_subgroup_smul
-    rw [hg] at h1
-    exact h1
-  rw [hU', Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  rfl
-
 end TitsLat
 
 theorem titsSylowOvergroupLattice
@@ -128,7 +102,7 @@ theorem titsSylowOvergroupLattice
     have h3 : (U.map e.toMonoidHom).index = U.index := Subgroup.index_map_equiv U e
     rw [h3]
     exact hUi
-  obtain ⟨m, hm⟩ := exists_conj_sylow hS2 hSi hU' hU'i
+  obtain ⟨m, hm⟩ := Fin257.exists_conj_sylow hS2 hSi hU' hU'i
   let ψ : X ≃* titsD := e.trans (MulAut.conj m⁻¹)
   have hUψ : titsFlagStab.comap ψ.toMonoidHom = U := by
     ext x
@@ -148,7 +122,7 @@ theorem titsSylowOvergroupLattice
   · rw [card_comap_equiv, card_titsLineStab]
   · intro M hM
     rw [← hUψ] at hM ⊢
-    exact lattice_comap ψ tits_overgroups M hM
+    exact lattice_comap ψ CertificateChecks.KernelLocalQT.Tits4139.overgroups M hM
   · exact solvable_comap_equiv ψ _ solvable_titsPointStab
   · exact solvable_comap_equiv ψ _ solvable_titsLineStab
 

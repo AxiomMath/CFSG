@@ -1,6 +1,12 @@
 module
 
 public import CFSG.GH74.GLS.SP.Local.SPLL34b
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,10 +16,6 @@ open CFSG.GH74.GLS.Stage4.Hex CFSG.GH74.GLS.IVK.L2Torus
 open scoped Pointwise commutatorElement
 
 namespace CFSG.GH74.GLS.SP.Local
-
-theorem conjHom_apply {G : Type} [Group G] (h x : G) :
-    (MulAut.conj h).toMonoidHom x = h * x * h⁻¹ := by
-  simp [MulAut.conj_apply]
 
 theorem eq_sl2U_of_mem_upperSub {F : Type} [Field F] {x : SL2m F} (hx : x ∈ SL2Root.upperSub F) :
     ∃ s : F, x = sl2U s := by
@@ -90,7 +92,7 @@ theorem exists_V_plus (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1)
     let kk : ↥D.K₁ := ⟨a, h3.X₁_le ha⟩
     obtain ⟨s, hs'⟩ := eq_sl2U_of_mem_upperSub ((hE1 kk).mp ha)
     have h1' : ε (hk * kk * hk⁻¹) = ε kk⁻¹ := by
-      rw [map_mul, map_mul, map_inv, map_inv, hhk, hs', sl2D_conj_sl2U, sl2U_inv']
+      rw [map_mul, map_mul, map_inv, map_inv, hhk, hs', sl2D_conj_sl2U, Stage4.SL2.sl2U_inv]
       congr 1
       have : ((Units.mk0 r hr0 : Fˣ) : F) ^ 2 = -1 := by
         rw [Units.val_mk0, sq]; exact hr.symm
@@ -130,7 +132,7 @@ theorem exists_V_plus (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1)
       rw [← hY₁eq] at hy
       obtain ⟨y₀, hy₀, rfl⟩ := hy
       have := hg y₀ hy₀
-      have e : ((MulAut.conj h).toMonoidHom y₀) = h * y₀ * h⁻¹ := conjHom_apply h y₀
+      have e : ((MulAut.conj h).toMonoidHom y₀) = h * y₀ * h⁻¹ := conj_hom_apply h y₀
       rw [e]
       calc h * y₀ * h⁻¹ * g = h * (y₀ * (h⁻¹ * g * h)) * h⁻¹ := by group
         _ = h * ((h⁻¹ * g * h) * y₀) * h⁻¹ := by rw [this]
@@ -141,30 +143,30 @@ theorem exists_V_plus (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1)
     constructor
     · intro hg
       refine ⟨h⁻¹ * g * h, hg, ?_⟩
-      rw [conjHom_apply]; group
+      rw [conj_hom_apply]; group
     · rintro ⟨g₀, hg₀, rfl⟩
-      have e : h⁻¹ * ((MulAut.conj h).toMonoidHom g₀) * h = g₀ := by rw [conjHom_apply]; group
+      have e : h⁻¹ * ((MulAut.conj h).toMonoidHom g₀) * h = g₀ := by rw [conj_hom_apply]; group
       rw [e]; exact hg₀
   obtain ⟨k, hk₀⟩ := card_eq_pow_two_mul D.C₀ V₀ D.T₀ hV₀C hV₀n (T0_pgroup D hs hc) hV₀T
   refine ⟨V₀.map (MulAut.conj h).toMonoidHom, ?_, ?_, ?_, ?_, ?_⟩
   · rintro _ ⟨v₀, hv₀, rfl⟩
     rw [hC]
-    have e : h⁻¹ * ((MulAut.conj h).toMonoidHom v₀) * h = v₀ := by rw [conjHom_apply]; group
+    have e : h⁻¹ * ((MulAut.conj h).toMonoidHom v₀) * h = v₀ := by rw [conj_hom_apply]; group
     rw [e]; exact hV₀C hv₀
   · rintro g hg _ ⟨v₀, hv₀, rfl⟩
     have hg' : h⁻¹ * g * h ∈ D.C₀ := (hC g).mp hg
     refine ⟨(h⁻¹ * g * h) * v₀ * (h⁻¹ * g * h)⁻¹, hV₀n _ hg' v₀ hv₀, ?_⟩
-    rw [conjHom_apply, conjHom_apply]
+    rw [conj_hom_apply, conj_hom_apply]
     group
   · rw [Subgroup.card_map_of_injective (MulAut.conj h).injective]; exact hV₀odd
   · intro g hg hodd
     have hg' : h⁻¹ * g * h ∈ D.C₀ := (hC g).mp hg
     have hodd' : Odd (orderOf (h⁻¹ * g * h)) := by
-      have := orderOf_conj' h⁻¹ g
+      have := ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq h⁻¹ g
       simp only [inv_inv] at this
       rw [this]; exact hodd
     refine ⟨h⁻¹ * g * h, hV₀all _ hg' hodd', ?_⟩
-    rw [conjHom_apply]; group
+    rw [conj_hom_apply]; group
   · refine ⟨k, ?_⟩
     rw [hC₁eq, Subgroup.card_map_of_injective (MulAut.conj h).injective,
       Subgroup.card_map_of_injective (MulAut.conj h).injective]
@@ -178,7 +180,7 @@ theorem t_not_mem_K (hs : SPLSetup D.toSPLNot0) : D.t ∉ D.K := by
 
 theorem K_normalizes (hs : SPLSetup D.toSPLNot0) {g : G} (hg : g ∈ D.K) :
     (∀ k ∈ D.K₁, g * k * g⁻¹ ∈ D.K₁) ∧ (∀ k ∈ D.K₂, g * k * g⁻¹ ∈ D.K₂) := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hs.comps.comm hg
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hs.comps.comm hg
   constructor
   · intro k hk
     have e : a * b * k * (a * b)⁻¹ = a * k * a⁻¹ := by
@@ -259,7 +261,7 @@ theorem inv_X₁_false (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1) (h
   let κk : ↥D.K₁ := ⟨κ, hκ⟩
   have h' : κk * u₀ * κk⁻¹ = u₀⁻¹ := Subtype.ext h
   have h2 := congrArg ε h'
-  rw [map_mul, map_mul, map_inv, map_inv, hu₀, sl2U_inv'] at h2
+  rw [map_mul, map_mul, map_inv, map_inv, hu₀, Stage4.SL2.sl2U_inv] at h2
   obtain ⟨-, hsq⟩ := conj_sl2U_form h2
   have hsq' : IsSquare (-1 : F) := ⟨(ε κk).1 0 0, by rw [← sq]; exact hsq.symm⟩
   rw [FiniteField.isSquare_neg_one_iff] at hsq'
@@ -301,7 +303,7 @@ theorem two_elem_cen (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1)
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left h) (Subgroup.mem_sup_right (mem_zpowers _))
   have hFN : ∀ y ∈ D.F, ∀ x ∈ D.K ⊔ zpowers D.t, y * x * y⁻¹ ∈ D.K ⊔ zpowers D.t := by
     intro y hy x hx
-    obtain ⟨κ, hκ, τ, hτ, rfl⟩ := mem_sup_of_le_normalizer hKt hx
+    obtain ⟨κ, hκ, τ, hτ, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hKt hx
     have hyt : y * D.t = D.t * y := mem_centralizer_singleton_iff.mp (hc.F_eq hy)
     have hyτ : y * τ * y⁻¹ = τ := by
       obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hτ
@@ -320,7 +322,7 @@ theorem two_elem_cen (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1)
     mem_of_mul_of_coprime_orders (D.K ⊔ zpowers D.t) hksN (hFN y hyF) hdec
       (pow_orderOf_eq_one y) hgm
       (Nat.Coprime.pow_right m (Nat.coprime_two_right.mpr (F_odd D.toSPLNot0 hyF)))
-  obtain ⟨κ, hκK, τ, hτ, hgκτ⟩ := mem_sup_of_le_normalizer hKt hgN
+  obtain ⟨κ, hκK, τ, hτ, hgκτ⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hKt hgN
   obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hτ
   have ht2 : D.t ^ (2 : ℤ) = 1 := by rw [zpow_two, htt]
   rcases Int.even_or_odd' i with ⟨k', rfl | rfl⟩
@@ -366,7 +368,7 @@ theorem two_elem_cen (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D.toSPLNot1)
         _ = g * y⁻¹ * g⁻¹ := by rw [hty]
         _ = y⁻¹ := by rw [hcy]; group
     have hκK : κ ∈ D.K := hκK
-    obtain ⟨κ₁, hκ₁, κ₂, hκ₂, hκ12⟩ := mem_sup_of_commute hs.comps.comm hκK
+    obtain ⟨κ₁, hκ₁, κ₂, hκ₂, hκ12⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hs.comps.comm hκK
     have hinvc : ∀ y ∈ D.Y₁, (κ₁ * κ₂) * y * (κ₁ * κ₂)⁻¹ = y⁻¹ := by
       intro y hy; rw [← hκ12]; exact hκinv y hy
     have hX₁inv := comp_inverts D hs h3 hκ₁ hκ₂ hinvc

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.InvariantFusion
 public import CFSG.LocalAnalysis.SignalizerFunctor.NormalPrimeSupplements
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -28,20 +29,6 @@ theorem sylow_supplement_lift (prime : ℕ) (prime_prime : prime.Prime)
         (supplement_index_dvd_normal_card normal supplement whole)))
   have pgroup : IsPGroup prime embedded := sylow.isPGroup.map supplement.subtype
   exact ⟨pgroup.toSylow index_not_dvd, IsPGroup.toSylow_coe _ _⟩
-
-omit [Finite GroupType] in
-theorem normalized_subgroup_invariant_subgroup (actor parent subgroup : Subgroup GroupType)
-    (parent_normalized : actor ≤ Subgroup.normalizer (parent : Set GroupType))
-    (subgroup_normalized : actor ≤ Subgroup.normalizer (subgroup : Set GroupType)) :
-    let _action := conjugationAction actor parent parent_normalized
-    ∀ actorElement : actor, ∀ element ∈ subgroup.subgroupOf parent,
-      actorElement • element ∈ subgroup.subgroupOf parent := by
-  let _action := conjugationAction actor parent parent_normalized
-  change ∀ actorElement : actor, ∀ element ∈ subgroup.subgroupOf parent,
-    actorElement • element ∈ subgroup.subgroupOf parent
-  intro actorElement element member
-  exact Subgroup.le_normalizer_iff.mp subgroup_normalized actorElement.val actorElement.property
-    element.val member
 
 omit [Finite GroupType] in
 theorem invariant_subgroup_sylow_fixed (actor parent : Subgroup GroupType)
@@ -92,7 +79,7 @@ theorem invariant_prime_subgroup_into_coprime_supplement
   have supplement_coprime : Nat.Coprime prime (Nat.card (supplement.subgroupOf parent)) :=
     coprime.of_dvd_right (supplement.subgroupOf parent).card_subgroup_dvd_card
   let internalSupplement := supplement.subgroupOf parent
-  have supplement_invariant := normalized_subgroup_invariant_subgroup actor parent supplement
+  have supplement_invariant := normalized_subgroupOf_invariant actor parent supplement
     parent_normalized supplement_normalized
   let _supplementAction := invariantSubgroupAction internalSupplement supplement_invariant
   obtain ⟨supplementSylow, supplement_fixed⟩ := invariant_sylow_exists prime groupPrime
@@ -115,7 +102,7 @@ theorem invariant_prime_subgroup_into_coprime_supplement
     change ((actorElement • supplementSylow : Sylow groupPrime internalSupplement) :
       Subgroup internalSupplement).map internalSupplement.subtype = _
     rw [supplement_fixed]
-  have target_invariant := normalized_subgroup_invariant_subgroup actor parent target
+  have target_invariant := normalized_subgroupOf_invariant actor parent target
     parent_normalized target_normalized
   have internal_pgroup : IsPGroup groupPrime (target.subgroupOf parent) :=
     pgroup.of_equiv (Subgroup.subgroupOfEquivOfLe target_le).symm

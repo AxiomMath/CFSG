@@ -2,6 +2,15 @@ module
 
 public import CFSG.CGT.PushingUpLit.T2KSW.CenW
 public import CFSG.CGT.PushingUpLit.T2KSW.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -13,77 +22,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {L M T : Subgroup G} {n : ℕ}
 
 namespace Aux
-
-omit [Finite G] in
-theorem mem_normalizer_inf {A B : Subgroup G} {m : G}
-    (hA : m ∈ Subgroup.normalizer (A : Set G)) (hB : m ∈ Subgroup.normalizer (B : Set G)) :
-    m ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  simp only [Subgroup.mem_inf, Subgroup.mem_normalizer_iff.1 hA y,
-    Subgroup.mem_normalizer_iff.1 hB y]
-
-omit [Finite G] in
-theorem card_sup_mul_card_inf_of_normal (A L : Subgroup G) [L.Normal] :
-    Nat.card (A ⊔ L : Subgroup G) * Nat.card (A ⊓ L : Subgroup G) = Nat.card A * Nat.card L := by
-  have h1 := Subgroup.relIndex_mul_card (H := L) (K := A ⊔ L)
-  have h2 := Subgroup.relIndex_mul_card (H := L) (K := A)
-  rw [Subgroup.relIndex_sup_right, inf_of_le_left (le_sup_right : L ≤ A ⊔ L)] at h1
-  rw [inf_comm] at h2
-  rw [← h1, ← h2]
-  ring
-
-omit [Finite G] in
-theorem card_sup_mul_card_inf_of_le_normalizer {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  set N := Subgroup.normalizer (A : Set G)
-  have hAN : A ≤ N := Subgroup.le_normalizer
-  have : (A.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have h := card_sup_mul_card_inf_of_normal (B.subgroupOf N) (A.subgroupOf N)
-  have hc : ∀ X : Subgroup G, X ≤ N → Nat.card (X.subgroupOf N) = Nat.card X := fun X hX =>
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hX).toEquiv
-  have hsup : B.subgroupOf N ⊔ A.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    rw [sup_comm]
-    exact (Subgroup.subgroupOf_sup hAN hB).symm
-  have hinf : B.subgroupOf N ⊓ A.subgroupOf N = (A ⊓ B).subgroupOf N := by
-    rw [inf_comm]
-    exact Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hinf, hc _ (sup_le hAN hB), hc _ (inf_le_left.trans hAN), hc A hAN, hc B hB] at h
-  rw [h, mul_comm]
-
-omit [Finite G] in
-theorem mem_sup_iff_mul {A B : Subgroup G} (hA : A ≤ Subgroup.normalizer (B : Set G)) {x : G} :
-    x ∈ A ⊔ B ↔ ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  have := Subgroup.coe_mul_of_left_le_normalizer_right A B hA
-  rw [← SetLike.mem_coe, this]
-  constructor
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact ⟨a, ha, b, hb, rfl⟩
-  · rintro ⟨a, ha, b, hb, rfl⟩
-    exact ⟨a, ha, b, hb, rfl⟩
-
-omit [Finite G] in
-theorem mem_normalizer_sup {A B : Subgroup G} {m : G}
-    (hA : m ∈ Subgroup.normalizer (A : Set G)) (hB : m ∈ Subgroup.normalizer (B : Set G)) :
-    m ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have key : ∀ m : G, m ∈ Subgroup.normalizer (A : Set G) → m ∈ Subgroup.normalizer (B : Set G) →
-      ∀ y ∈ A ⊔ B, m * y * m⁻¹ ∈ A ⊔ B := by
-    intro m hA hB
-    have : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj m).toMonoidHom := by
-      refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-      · exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.1 hA a).1 ha)
-      · exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.1 hB b).1 hb)
-    exact fun y hy => this hy
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨key m hA hB y, fun hy => ?_⟩
-  have := key m⁻¹ (Subgroup.inv_mem _ hA) (Subgroup.inv_mem _ hB) _ hy
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
-theorem comm_mem_subgroup {H : Subgroup G} {a b : G} (ha : a ∈ H) (hb : b ∈ H) : ⁅a, b⁆ ∈ H :=
-  H.mul_mem (H.mul_mem (H.mul_mem ha hb) (H.inv_mem ha)) (H.inv_mem hb)
 
 end Aux
 
@@ -104,23 +42,23 @@ theorem Rl_le_L : Rl L T ≤ L := inf_le_right
 omit [Finite G] in
 theorem mem_normalizer_centralizer_of_le (hMN : M ≤ Subgroup.normalizer (L : Set G)) {m : G}
     (hm : m ∈ M) : m ∈ Subgroup.normalizer (Subgroup.centralizer (L : Set G) : Set G) :=
-  mem_normalizer_centralizer (hMN hm)
+  LocalAnalysis.WeakClosure81.mem_normalizer_centralizer_of_mem_normalizer_set (hMN hm)
 
 omit [Finite G] in
 theorem mem_normalizer_Dc (hMN : M ≤ Subgroup.normalizer (L : Set G)) {m : G} (hm : m ∈ M)
     (hmT : m ∈ Subgroup.normalizer (T : Set G)) : m ∈ Subgroup.normalizer (Dc L T : Set G) :=
-  mem_normalizer_inf hmT (mem_normalizer_centralizer
+  LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hmT (LocalAnalysis.WeakClosure81.mem_normalizer_centralizer_of_mem_normalizer_set
     (NatBlock.le_normalizer_blockU_of_le hMN hm))
 
 omit [Finite G] in
 theorem mem_normalizer_Ec (hMN : M ≤ Subgroup.normalizer (L : Set G)) {m : G} (hm : m ∈ M)
     (hmT : m ∈ Subgroup.normalizer (T : Set G)) : m ∈ Subgroup.normalizer (Ec L T : Set G) :=
-  mem_normalizer_inf hmT (mem_normalizer_centralizer_of_le hMN hm)
+  LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hmT (mem_normalizer_centralizer_of_le hMN hm)
 
 omit [Finite G] in
 theorem mem_normalizer_Rl (hMN : M ≤ Subgroup.normalizer (L : Set G)) {m : G} (hm : m ∈ M)
     (hmT : m ∈ Subgroup.normalizer (T : Set G)) : m ∈ Subgroup.normalizer (Rl L T : Set G) :=
-  mem_normalizer_inf hmT (hMN hm)
+  LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hmT (hMN hm)
 
 omit [Finite G] in
 theorem le_normalizer_Dc (hMN : M ≤ Subgroup.normalizer (L : Set G)) (hTM : T ≤ M) :
@@ -186,7 +124,7 @@ theorem Dc_sq_mem_Ec (h : NatBlock L n) (hMN : M ≤ Subgroup.normalizer (L : Se
 theorem Dc_comm_mem_Ec (h : NatBlock L n) (hMN : M ≤ Subgroup.normalizer (L : Set G))
     (hT : CFSG.ABGLocalTools.IsSylowOf 2 T M) {d d' : G} (hd : d ∈ Dc L T) (hd' : d' ∈ Dc L T) :
     ⁅d, d'⁆ ∈ Ec L T :=
-  ⟨comm_mem_subgroup hd.1 hd'.1,
+  ⟨comm_mem_T hd.1 hd'.1,
     h.comm_mem_centralizer hMN ⟨hT.le hd.1, hd.2⟩ ⟨hT.le hd'.1, hd'.2⟩⟩
 
 theorem card_Dc_le (h : NatBlock L n) (hLM : L ≤ M) (hMN : M ≤ Subgroup.normalizer (L : Set G))
@@ -202,7 +140,7 @@ theorem card_Dc_le (h : NatBlock L n) (hLM : L ≤ M) (hMN : M ≤ Subgroup.norm
   have key : (C ⊔ blockU L) ⊓ Dc L T = Ec L T ⊔ blockU L := by
     apply le_antisymm
     · rintro x ⟨hxK, hxD⟩
-      obtain ⟨c, hc, v, hv, rfl⟩ := (mem_sup_iff_mul hCN).1 hxK
+      obtain ⟨c, hc, v, hv, rfl⟩ := (OddStandard.HigherRank.YamadaG23.mem_sup_exists_mul_of_le_normalizer_aux hCN).1 hxK
       have hvT : v ∈ T := NatBlock.blockU_le_sylow hLM hMN hT hv
       have hcT : c ∈ T := by
         have := T.mul_mem hxD.1 (T.inv_mem hvT)
@@ -232,7 +170,7 @@ theorem Rl_inf_Dc (h : NatBlock L n) (hLM : L ≤ M) (hMN : M ≤ Subgroup.norma
     rw [← h.inf_centralizer_blockU]
     exact ⟨hxL, hxC⟩
   · intro w hw
-    exact ⟨⟨NatBlock.oTwoIn_le_sylow hLM hMN hT hw, oTwoIn_le L hw⟩,
+    exact ⟨⟨NatBlock.oTwoIn_le_sylow hLM hMN hT hw, SixThree.oTwoIn_le L hw⟩,
       oTwoIn_le_Dc h hLM hMN hT hw⟩
 
 theorem L_inf_cenW (h : NatBlock L n) (hLM : L ≤ M) : L ⊓ cenW L M = oTwoIn L := by
@@ -249,11 +187,11 @@ theorem L_inf_cenW (h : NatBlock L n) (hLM : L ≤ M) : L ⊓ cenW L M = oTwoIn 
       have h2 : D.φ ⁅(⟨l, hl⟩ : ↥L), l'⁆ = 1 := (D.φ_ker _).2 hmem
       rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm] at h2
       exact h2.symm
-    rw [sl2_center_eq_bot, Subgroup.mem_bot] at h1
+    rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot, Subgroup.mem_bot] at h1
     exact (D.φ_ker ⟨l, hl⟩).1 h1
   · intro w hw
-    refine ⟨oTwoIn_le L hw, mem_cenW.2 ⟨hLM (oTwoIn_le L hw),
-      Subgroup.le_normalizer (oTwoIn_le L hw), fun l hl => ?_⟩⟩
+    refine ⟨SixThree.oTwoIn_le L hw, mem_cenW.2 ⟨hLM (SixThree.oTwoIn_le L hw),
+      Subgroup.le_normalizer (SixThree.oTwoIn_le L hw), fun l hl => ?_⟩⟩
     have e : ⁅w, l⁆ = w * (l * w⁻¹ * l⁻¹) := by simp [commutatorElement_def, mul_assoc]
     rw [e]
     exact mul_mem hw (conj_mem_oTwoIn (Subgroup.le_normalizer hl) (inv_mem hw))
@@ -270,14 +208,14 @@ theorem card_Rl (h : NatBlock L n) (hLM : L ≤ M) (hMN : M ≤ Subgroup.normali
     exact D.φ_ker l
   have hWcard : Nat.card D.φ.ker = Nat.card (oTwoIn L) := by
     rw [hker]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (oTwoIn_le L)).toEquiv
+    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe (SixThree.oTwoIn_le L)).toEquiv
   have hLcard : Nat.card (oTwoIn L) * (2 ^ n * ((2 ^ n) ^ 2 - 1)) = Nat.card L := by
     have h1 := Subgroup.card_ker_mul_card_of_surjective D.φ_surj
-    rw [hWcard, CFSG.CGT.PushingUpLit.T2K.card_sl2_field, GaloisField.card 2 n hn] at h1
+    rw [hWcard, card_specialLinearGroup_two, GaloisField.card 2 n hn] at h1
     exact h1
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1 (isPGroup_oTwoIn L)
+  obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1 (SixThree.isPGroup_oTwoIn L)
   have hodd : ¬ 2 ∣ (2 ^ n) ^ 2 - 1 :=
-    Nat.two_dvd_ne_zero.2 (Nat.odd_iff.1 (odd_sq_two_pow_sub_one (by omega : 1 ≤ n)))
+    Nat.two_dvd_ne_zero.2 (Nat.odd_iff.1 (StandardType.l02qu6_odd_card_sub_one (by omega : 1 ≤ n)))
   have h4 : 4 ≤ (2 ^ n) ^ 2 := by
     have : 2 ≤ 2 ^ n := by
       calc 2 = 2 ^ 1 := by norm_num
@@ -285,8 +223,8 @@ theorem card_Rl (h : NatBlock L n) (hLM : L ≤ M) (hMN : M ≤ Subgroup.normali
     nlinarith
   have hfact : (Nat.card L).factorization 2 = k + n := by
     rw [← hLcard, hk, Nat.factorization_mul (by positivity)
-      (Nat.mul_ne_zero (by positivity) (by omega)), Finsupp.add_apply,
-      Nat.factorization_mul (by positivity) (by omega), Finsupp.add_apply,
+      (Nat.mul_ne_zero (by positivity) (by omega)), add_apply,
+      Nat.factorization_mul (by positivity) (by omega), add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Nat.Prime.factorization_pow Nat.prime_two,
       Finsupp.single_eq_same, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hodd]
     omega
@@ -297,7 +235,7 @@ theorem card_sup_Rl_Dc (h : NatBlock L n) (hLM : L ≤ M) (hMN : M ≤ Subgroup.
     Nat.card ↥(Rl L T ⊔ Dc L T) * Nat.card (oTwoIn L) = Nat.card (Dc L T) * Nat.card (Rl L T) := by
   have hRn : Rl L T ≤ Subgroup.normalizer (Dc L T : Set G) :=
     Rl_le_T.trans (le_normalizer_Dc hMN hT.le)
-  have hRD := card_sup_mul_card_inf_of_le_normalizer hRn
+  have hRD := GroupTheory.card_sup_mul_card_inf_of_normalizes hRn
   rw [inf_comm, Rl_inf_Dc h hLM hMN hT, sup_comm] at hRD
   exact hRD
 
@@ -323,7 +261,7 @@ theorem inf_sup_cenW (h : NatBlock L n) (hLM : L ≤ M) (hMN : M ≤ Subgroup.no
   have hRDK : Rl L T ⊔ Dc L T ≤ L ⊔ cenW L M :=
     sup_le_sup Rl_le_L (hDeq ▸ inf_le_right)
   have hRDT : Rl L T ⊔ Dc L T ≤ T := sup_le Rl_le_T Dc_le_T
-  have hKcard := card_sup_mul_card_inf_of_le_normalizer hCN
+  have hKcard := GroupTheory.card_sup_mul_card_inf_of_normalizes hCN
   rw [L_inf_cenW h hLM] at hKcard
   have hRD := card_sup_Rl_Dc h hLM hMN hT
   have hR1 := Subgroup.relIndex_mul_card (H := Rl L T) (K := L)
@@ -382,7 +320,7 @@ theorem Qc_eq_Dc_sup (h : NatBlock L n) (hMN : M ≤ Subgroup.normalizer (L : Se
   have hsyl := isSylowOf_Dc hMN hT
   have hodd : ¬ 2 ∣ (Dc L T).relIndex Q := (CFSG.ABGLocalTools.isSylowOf_iff.1 hsyl).2.2
   have hCn : Q ≤ Subgroup.normalizer (C : Set G) := fun q hq =>
-    mem_normalizer_inf (Subgroup.le_normalizer hq.1) (mem_normalizer_centralizer (hMN hq.1))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hq.1) (LocalAnalysis.WeakClosure81.mem_normalizer_centralizer_of_mem_normalizer_set (hMN hq.1))
   have hnorm : (C.subgroupOf Q).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hCQ).2 hCn
   have h2grp : IsPGroup 2 (↥Q ⧸ C.subgroupOf Q) := by

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Tim78S4RootCase2
 public import CFSG.RankThree.GF2n.Tim78S43
 public import CFSG.RankThree.GF2n.Tim78S4RootReduce
+import CFSG.Shared.CGT.Timmesfeld75.Defs
 
 public section
 

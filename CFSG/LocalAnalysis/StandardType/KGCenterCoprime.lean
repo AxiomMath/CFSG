@@ -36,7 +36,7 @@ theorem not_dvd_card_center_of_torsBound_eq_one
         (Q := fun R' _ _ _ => Nonempty (K ⧸ Subgroup.center K ≃* R'))
         (by
           rintro R _ I F ⟨e⟩
-          exact nonabelian_of_mulEquiv e ⟨a, b, hab⟩)
+          exact exists_noncomm_of_mulEquiv' e ⟨a, b, hab⟩)
         hl)
     have hM : MarkedModel lab (K ⧸ Subgroup.center K) := MarkedModel.of_mulEquiv e.symm hm
     obtain ⟨-, hT⟩ := CFSG.Milestones.cl_lit_griess_schur_multipliers_all_native_models _ _ _ _ _ hM

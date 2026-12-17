@@ -136,31 +136,6 @@ theorem mem_centralizer_of_mem_centralizer_rootSpan
     subgroup_le_centralizer_of_le_orbitSpan D ρ hρ hΨ hK hyF hΨC hk
   rwa [Subgroup.mem_centralizer_singleton_iff] at hKc
 
-theorem card_range_le_of_ker_le
-    {B U V : Type*} [Group B] [Finite B] [Group U] [Group V]
-    (γ : B →* U) (δ : B →* V) (hker : γ.ker ≤ δ.ker) :
-    Nat.card δ.range ≤ Nat.card γ.range := by
-  have : Finite (B ⧸ γ.ker) :=
-    Finite.of_surjective (QuotientGroup.mk' γ.ker) (QuotientGroup.mk'_surjective γ.ker)
-  have hψ : (QuotientGroup.lift γ.ker δ hker).range = δ.range := by
-    ext v
-    constructor
-    · intro hv
-      obtain ⟨q, rfl⟩ := MonoidHom.mem_range.mp hv
-      obtain ⟨b, rfl⟩ := QuotientGroup.mk'_surjective γ.ker q
-      exact MonoidHom.mem_range.mpr
-        ⟨b, (QuotientGroup.lift_mk' (N := γ.ker) (φ := δ) hker b).symm⟩
-    · intro hv
-      obtain ⟨b, hb⟩ := MonoidHom.mem_range.mp hv
-      exact MonoidHom.mem_range.mpr
-        ⟨QuotientGroup.mk' γ.ker b,
-          (QuotientGroup.lift_mk' (N := γ.ker) (φ := δ) hker b).trans hb⟩
-  calc
-    Nat.card δ.range = Nat.card (QuotientGroup.lift γ.ker δ hker).range := by rw [hψ]
-    _ ≤ Nat.card (B ⧸ γ.ker) := Finite.card_range_le (QuotientGroup.lift γ.ker δ hker)
-    _ = Nat.card γ.range :=
-      Nat.card_congr (QuotientGroup.quotientKerEquivRange γ).toEquiv
-
 end CFSG.StandardType.F4ExplicitPos.OrbitKernel
 
 end

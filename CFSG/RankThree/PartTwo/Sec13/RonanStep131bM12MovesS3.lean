@@ -7,6 +7,9 @@ import CFSG.RankThree.PartTwo.Sec13.Item13ResProofTypes
 import CFSG.RankThree.PartTwo.Sec13.Item131Facts
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.RankThree.PartTwo.Sec13.RonanStep131bM12MovesPlan
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -23,7 +26,7 @@ theorem commutes_of_mem_sup_thetaQuotCentralizer {G : Type} [Group G] [Finite G]
   have hEle := hCfg.hEle
   have hL := hD.mem_thetaComponentsAt
   have hc3 : c ^ 3 = 1 := by rw [← hD.orderOf_eq]; exact pow_orderOf_eq_one c
-  have hZ3 : ∀ z ∈ Subgroup.zpowers c, z ^ 3 = 1 := (Item131bProof.isElemAbelian_zpowers hc3).2
+  have hZ3 : ∀ z ∈ Subgroup.zpowers c, z ^ 3 = 1 := (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hc3).2
   set H := Subgroup.normalizer (Subgroup.zpowers c : Set G) with hHdef
   set θH := aschbacherSolvableCore 3 H with hθH
   obtain ⟨π, p, f, K, _, ⟨D⟩⟩ := exists_sLTwoData hSL2
@@ -53,7 +56,7 @@ theorem commutes_of_mem_sup_thetaQuotCentralizer {G : Type} [Group G] [Finite G]
     rw [hφv z, ← hl'w]
     exact (Res2Proof.mk_commute_of_mem_thetaQuotCentralizer hL (x := ⟨z, hLAH z.2⟩) (l := l')
       hz (Subgroup.mem_subgroupOf.mp hl')).symm
-  obtain ⟨l, hlL, d, hdC, hald⟩ := exists_mul_of_mem_sup
+  obtain ⟨l, hlL, d, hdC, hald⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer
     (fun d hd => (Sec6.mem_thetaQuotCentralizer_iff.mp hd).1) haLC
   have hdeq : d = l⁻¹ * a := by rw [hald]; group
   have hdLA : d ∈ L ⊔ A := by
@@ -89,7 +92,7 @@ theorem commutes_of_mem_sup_thetaQuotCentralizer {G : Type} [Group G] [Finite G]
   have hpow : (⟨(g' : G), hLAH g'.2⟩ : H) ^ 3 ^ 1 = 1 := by
     apply Subtype.ext
     simpa [hg'val] using hZ3 _ hgmem
-  have hg1 : (⟨(g' : G), hLAH g'.2⟩ : H) = 1 := eq_one_of_mem_of_pow_three_pow hθ3 h5 hpow
+  have hg1 : (⟨(g' : G), hLAH g'.2⟩ : H) = 1 := eq_one_of_mem_of_pow hθ3 h5 hpow
   simpa [hg'val] using congrArg Subtype.val hg1
 
 theorem s3_holds : S3 := by

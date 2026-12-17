@@ -239,7 +239,7 @@ private noncomputable def genA (K : Type) [Field K] (m : ℕ) [NeZero m] :
     GL (Fin m ⊕ Fin m) K :=
   TauCeti.GLSymplectic.ofSymplecticGroup (Fin m) K
     ⟨Matrix.fromBlocks 1 (Matrix.single (0 : Fin m) 0 (1 : K)) 0 1,
-      SymplecticGroup.fromBlocks_upper_mem (by simp)⟩
+      SymplecticGroup.fromBlocks_upper_mem_iff.mpr (by simp)⟩
 
 private lemma genA_mat_blocks (K : Type) [Field K] (m : ℕ) [NeZero m] :
     ((genA K m : GL (Fin m ⊕ Fin m) K) : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) =
@@ -298,7 +298,7 @@ private noncomputable def genB (K : Type) [Field K] (m : ℕ) [NeZero m] (j : Fi
   TauCeti.GLSymplectic.ofSymplecticGroup (Fin m) K
     ⟨Matrix.fromBlocks 1
         (Matrix.single (0 : Fin m) j (1 : K) + Matrix.single j (0 : Fin m) (1 : K)) 0 1,
-      SymplecticGroup.fromBlocks_upper_mem (by
+      SymplecticGroup.fromBlocks_upper_mem_iff.mpr (by
         rw [Matrix.transpose_add, Matrix.transpose_single, Matrix.transpose_single]
         abel)⟩
 
@@ -377,7 +377,7 @@ private noncomputable def genC (K : Type) [Field K] (m : ℕ) [NeZero m] (j : Fi
   TauCeti.GLSymplectic.ofSymplecticGroup (Fin m) K
     ⟨Matrix.fromBlocks (1 + Matrix.single (0 : Fin m) j (1 : K)) 0 0
         (1 - Matrix.single j (0 : Fin m) (1 : K)),
-      SymplecticGroup.fromBlocks_diagonal_mem (genC_block K m j hj)⟩
+      SymplecticGroup.fromBlocks_diagonal_mem_iff.mpr (genC_block K m j hj)⟩
 
 private lemma genC_mat_blocks (K : Type) [Field K] (m : ℕ) [NeZero m] (j : Fin m)
     (hj : j ≠ 0) :

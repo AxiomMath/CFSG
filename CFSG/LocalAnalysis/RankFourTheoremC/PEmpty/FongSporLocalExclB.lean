@@ -3,25 +3,19 @@ module
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocalExclA
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.CoxeterFi24
 public import CFSG.LocalAnalysis.SectionRank.QTK.Spor
-public import CFSG.RankThree.PartOne.TCB.BabyRoute
 public import CFSG.Sporadic.Bridge.Fi24Surj
 public import CFSG.Sporadic.Bridge.Y322Central
 public import CFSG.Sporadic.Bridge.Y443Relabel
 public import CFSG.YGroups.Y443.Native.EdgeNoncomm
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Sporadic.Presentation
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+public import CFSG.Sporadic.Bridge.BBound
 
 public section
 
 namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.FongSporLocal
 
 open CFSG.Open Subgroup
-
-theorem nonab_of_simple_not_prime {G : Type} [Group G] [IsSimpleGroup G]
-    (hp : ¬ (Nat.card G).Prime) : ∃ a b : G, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  let : CommGroup G := { ‹Group G› with mul_comm := fun a b => h a b }
-  exact hp (CommGroup.is_simple_iff_prime_card.mp ‹IsSimpleGroup G›)
 
 theorem false_of_Fi22
     {A : Type} [Group A] [Finite A]
@@ -85,7 +79,7 @@ theorem false_of_Fi24Prime
     intro hp
     have h2 := hp.eq_one_or_self_of_dvd 2 (by norm_num)
     norm_num at h2
-  have hnonab : ∃ a b : ↥L, a * b ≠ b * a := nonab_of_simple_not_prime hnp
+  have hnonab : ∃ a b : ↥L, a * b ≠ b * a := exists_noncomm_of_simple_not_prime hnp
   have h4 : 4 ≤ CFSG.Assembly.RankThreeEven.localRank 3 ↥L := by
     refine CFSG.RankThree.PartTwo.Census.four_le_localRank_three_of_coxeter fi24CoxeterEdges
       fi24AutomorphismCoxeterMatrix (fun i j => ?_)
@@ -106,7 +100,7 @@ theorem false_of_B
     (hloc : ∀ U : Subgroup A, U ≤ L → U ≠ ⊥ → IsPGroup 2 U →
       CFSG.Open.pRank 3 (normalizer (U : Set A) ⊓ L) ≤ 3) : False := by
   obtain ⟨e⟩ := hL
-  obtain ⟨f⟩ := CFSG.RankThree.PartOne.TCB.nonempty_mulEquiv_B
+  obtain ⟨f⟩ := CFSG.Sporadic.Bridge.B.nonempty_mulEquiv
   have hg : ↥L ≃* CFSG.Blueprint.NativeSporadic.B := e.trans f.symm
   have : Finite CFSG.Blueprint.NativeSporadic.B := Finite.of_equiv ↥L hg.toEquiv
   have hT : CFSG.Assembly.RankThreeEven.localRank 3 ↥L =

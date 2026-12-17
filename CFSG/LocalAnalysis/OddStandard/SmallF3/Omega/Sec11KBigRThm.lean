@@ -36,7 +36,7 @@ theorem s900_witness_of_semidihedral [Finite G] {X P : Subgroup G} {n : ℕ} (hn
   obtain ⟨J, hJE, hJn, hw, S', hS'⟩ :=
     CFSG.ClassicalInvolution.exists_witness_of_not_isPGroup (oTwoRes X) S
       (s900_sylow_quaternion hgen h2 huniq S) (s900_not_isPGroup_quot hgen h2)
-  have hEH : oTwoRes X ≤ centralizer ({z} : Set G) := (sec11c_oTwoRes_le X).trans hXH
+  have hEH : oTwoRes X ≤ centralizer ({z} : Set G) := (PspFrame.oTwoRes_le X).trans hXH
   have hEn : ((oTwoRes X).subgroupOf (centralizer ({z} : Set G))).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hEH]
     intro e h he hh

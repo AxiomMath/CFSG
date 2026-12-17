@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -26,27 +30,6 @@ structure CoverData {C P : Type} [Group C] [Group P] (φ : C →* P) (D : Subgro
 section Simple
 
 variable {K : Type*} [Group K] [IsSimpleGroup K]
-
-theorem center_eq_bot_of_simple_noncomm (h : ∃ a b : K, a * b ≠ b * a) :
-    center K = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center K) with h0 | h0
-  · exact h0
-  · obtain ⟨a, b, hab⟩ := h
-    exact absurd (mem_center_iff.1 (h0 ▸ mem_top b) a) hab
-
-theorem isPerfect_of_simple_noncomm (h : ∃ a b : K, a * b ≠ b * a) :
-    Group.IsPerfect K := by
-  rw [Group.isPerfect_def]
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator K) with h0 | h0
-  · exfalso
-    obtain ⟨x, y, hxy⟩ := h
-    apply hxy
-    have hmem : ⁅x, y⁆ ∈ commutator K := by
-      rw [_root_.commutator_def]
-      exact commutator_mem_commutator (mem_top x) (mem_top y)
-    rw [h0, mem_bot] at hmem
-    exact commutatorElement_eq_one_iff_mul_comm.mp hmem
-  · exact h0
 
 end Simple
 
@@ -95,7 +78,7 @@ theorem commutator_comap_sup_ker (hd : CoverData φ D t) :
     ⁅D.comap φ, D.comap φ⁆ ⊔ φ.ker = D.comap φ := by
   have := hd.simple
   have hperf : ⁅D, D⁆ = D :=
-    Subgroup.isPerfect_iff.1 (isPerfect_of_simple_noncomm hd.noncomm)
+    Subgroup.isPerfect_iff.1 (Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup hd.noncomm)
   rw [← Subgroup.comap_map_eq, Subgroup.map_commutator, hd.map_comap, hperf]
 
 theorem commutator_comap (hd : CoverData φ D t) (hw : ∃ x ∈ D.comap φ, x ^ 2 = t) :
@@ -127,7 +110,7 @@ theorem center_comap (hd : CoverData φ D t) :
       obtain ⟨g, hgE, hg⟩ := hd.exists_mem_comap d.2
       have h2 := congrArg (fun x : D.comap φ => φ (x : C)) (mem_center_iff.1 hc ⟨g, hgE⟩)
       exact Subtype.ext (by simpa [hg] using h2)
-    rw [center_eq_bot_of_simple_noncomm hd.noncomm, mem_bot] at hcD
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hd.noncomm, mem_bot] at hcD
     exact congrArg Subtype.val hcD
   · intro hk
     rw [mem_center_iff]

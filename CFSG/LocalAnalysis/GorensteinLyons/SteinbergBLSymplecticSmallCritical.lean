@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GroupTheory.SteinbergBYSymplecticCritical
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXSmallKernelFiltrations
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -19,13 +21,6 @@ variable {P : Type*} [Group P]
     ∃ E : Subgroup P, IsExtraspecialPGroup 2 E ∧ Nat.card E = 2 ^ (1 + 2 * w) ∧
       E ⊔ (center D).map D.subtype = ⊤ ∧ ⁅E, (center D).map D.subtype⁆ = ⊥ ∧
       E ⊓ (center D).map D.subtype = zpowers z ∧ (center E).map E.subtype = zpowers z
-
-theorem sq_eq_one_of_mem_zpowers {z x : P} (hz : orderOf z = 2) (hx : x ∈ zpowers z) :
-    x ^ 2 = 1 := by
-  rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hz hx with rfl | rfl
-  · exact one_pow 2
-  · rw [← hz]
-    exact pow_orderOf_eq_one _
 
 theorem commutator_mem_of_sq_mem {N : Subgroup P} (hN : N ≤ center P)
     (hsq : ∀ x : P, x ^ 2 ∈ N) (x y : P) : ⁅x, y⁆ ∈ N := by
@@ -52,7 +47,7 @@ theorem isExtraspecialPGroup_of_sq_mem [Finite P] (hP : IsPGroup 2 P) {z : P}
       fun hx g _ => (mem_center_iff.mp (hzp hx) g).symm⟩)
     (fun x _ y _ => commutator_mem_of_sq_mem hzp hsq x y) (fun x _ => hsq x)
     ⟨x, mem_top x, y, mem_top y, hxy⟩).1
-  exact isExtraspecialPGroup_congr_mulEquiv topEquiv h
+  exact RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv topEquiv h
 
 theorem criticalCentralProduct_consequences [Finite P] (hP : IsPGroup 2 P) {D : Subgroup P}
     {z : P} (hz : orderOf z = 2)
@@ -95,7 +90,7 @@ theorem criticalCentralProduct_consequences [Finite P] (hP : IsPGroup 2 P) {D : 
   have hcomm : ∀ x y : P, ⁅x, y⁆ ∈ zpowers z := commutator_mem_of_sq_mem hzp hsq
   have h4 : ∀ g : P, g ^ 4 = 1 := fun g => by
     rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul]
-    exact sq_eq_one_of_mem_zpowers hz (hsq g)
+    exact ComponentClassification.EvenPump.sq_eq_one_of_mem_zpowers hz (hsq g)
   have hcom : commutator P = zpowers z := by
     apply le_antisymm
     · rw [_root_.commutator_def, commutator_le]
@@ -279,7 +274,7 @@ theorem symplectic_small_critical_center_structure [Finite P] [Nontrivial P]
           rw [conj_pow, ha2, mem_center_iff.mp hzc g, mul_inv_cancel_right]
         have hsq1 : (g * a * g⁻¹ * a⁻¹) ^ 2 = 1 := by
           rw [((hZab _ hy _ haZ).inv_right).mul_pow, hy2, inv_pow, ha2, mul_inv_cancel]
-        rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hz
+        rcases ProperTwoGeneratedCore.involution_zpowers_elements hz
           (hinv _ (mul_mem hy (inv_mem haZ)) hsq1) with h1 | h1
         · left
           have hga : g * a * g⁻¹ = a := mul_inv_eq_one.mp h1
@@ -340,7 +335,7 @@ theorem symplectic_small_critical_center_structure [Finite P] [Nontrivial P]
       exact mul_mem (hEsq e he) (hRsq r hr)
     have h4P : ∀ g : P, g ^ 4 = 1 := fun g => by
       rw [show (4 : ℕ) = 2 * 2 from rfl, pow_mul]
-      exact sq_eq_one_of_mem_zpowers hz (hsq g)
+      exact ComponentClassification.EvenPump.sq_eq_one_of_mem_zpowers hz (hsq g)
     have htri : (IsCyclic P ∧ (Nat.card P = 2 ∨ Nat.card P = 4)) ∨ IsExtraspecialPGroup 2 P ∨
         ∃ w, IsCriticalCentralProduct D z w := by
       by_cases hRC : R ≤ centralizer (Z : Set P)
@@ -375,7 +370,7 @@ theorem symplectic_small_critical_center_structure [Finite P] [Nontrivial P]
               rw [hZz, ← hEZi]
               exact inf_le_left
             have hEtop : E = ⊤ := by rw [← hER, hRZ', sup_eq_left.mpr hZE]
-            exact isExtraspecialPGroup_congr_mulEquiv
+            exact RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
               ((MulEquiv.subgroupCongr hEtop).trans topEquiv) hEx
           ·
             right
@@ -388,7 +383,7 @@ theorem symplectic_small_critical_center_structure [Finite P] [Nontrivial P]
       ·
         right
         left
-        obtain ⟨r, -, hrc⟩ := IsConcreteLE.not_le_iff_exists.mp hRC
+        obtain ⟨r, -, hrc⟩ := not_le_iff_exists_mem_notMem.mp hRC
         have hrinv : ∀ x ∈ Z, r * x * r⁻¹ = x⁻¹ := (hact r).resolve_left hrc
         apply isExtraspecialPGroup_of_sq_mem hP hz hzc hsq
         · intro x hx

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGD4OddCentLLocal
 public import CFSG.LocalAnalysis.StandardType.GGD4OddCentJLevel
 public import CFSG.LocalAnalysis.StandardType.GGD4OddCentTwE6
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -40,7 +41,7 @@ theorem ggD4OddCent_not_fixed_of_classical (hLTs : GGLieSU3FixedInput)
   have hJL : J ≤ L := le_of_stdSub_left hDJ
   have hloc := ggD4OddCent_lLocal hI hDJ hD hyB hNL
   set e := Subgroup.subgroupOfEquivOfLe hJL with he
-  have hZ' : Subgroup.center ↥(J.subgroupOf L) ≠ ⊥ := fun h => hZ (center_eq_bot_of_mulEquiv e.symm h)
+  have hZ' : Subgroup.center ↥(J.subgroupOf L) ≠ ⊥ := fun h => hZ (GorensteinWalter.center_eq_bot_of_mulEquiv e.symm h)
   have hJA2' : LargeEvenMarking ↥(J.subgroupOf L) fun lab _ _ _ _ _ =>
       GGLabelA2 lab ∧ lab.tag = .twA :=
     largeEvenMarking_congr e (fun _ _ _ _ _ _ h => h) hJA2

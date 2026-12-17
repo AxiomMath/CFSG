@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Certificates.Kernel.LocalQTBaseSProved
+import CFSG.Init.Core
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.K1.SporadicBaseNative
 
 public section
 
@@ -40,10 +42,10 @@ theorem baseSK_rep {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat)
     rw [Nat.div_add_mod'] at this
     dsimp only at this
     have h2 : CFSG.KC.Ord.andB (Nat.ble 2 (2 + q)) (Nat.blt (2 + q) (Nat.add (lenA prog) 2)) = true := by
-      rw [andB_eq, Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq, lenA_eq, Nat.add_eq]
+      rw [Misc.E6Std.andB_eq', Bool.and_eq_true, Nat.ble_eq, Nat.blt_eq, lenA_eq, Nat.add_eq]
       constructor <;> omega
-    have := impB_true this h2
-    rw [P.beq_iff, nthP_eq, show Nat.sub (2 + q) 2 = q by rw [Nat.sub_eq]; omega] at this
+    have := PH.impB_true this h2
+    rw [beq_eq_true, PPC.nthP_eq, show Nat.sub (2 + q) 2 = q by rw [Nat.sub_eq]; omega] at this
     exact this
   refine ⟨?_, ?_⟩
   · rw [slpTabsA, foldl_slpStepA_size]
@@ -53,12 +55,12 @@ theorem baseSK_rep {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat)
     apply slpTF_rep prog #[ta.toArray, tb.toArray]
     · intro j hj
       rcases j with _ | _ | j
-      · rw [P.beq_iff.1 hTF0]
+      · rw [beq_eq_true.1 hTF0]
         exact rep_codeK hw hta
-      · rw [P.beq_iff.1 hTF1]
+      · rw [beq_eq_true.1 hTF1]
         exact rep_codeK hw htb
       · simp at hj
-    · exact slpOKK_spec' prog 2 hso
+    · exact PP.slpOKK_spec prog 2 hso
     · intro q hq
       exact hnodes q hq
 

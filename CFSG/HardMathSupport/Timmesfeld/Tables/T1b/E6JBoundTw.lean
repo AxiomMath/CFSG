@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.E6JBound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -34,7 +36,7 @@ theorem exists_eq_rootDiagUnit_compatDiag (hσ : Function.Surjective σ)
   have hC : (graphFixedRootGroup t K σ).map
       (MulAut.conj (canonicalRep (coxeterSystem t.tag) K w₀)).toMonoidHom =
         graphFixedRootGroup t K σ :=
-    map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer hn)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer hn)
   have e : graphFixedRootGroup t K σ ⊓
       Subgroup.normalizer (graphFixedNegUnipotent t K σ : Set (ModGL t.tag K)) =
         (graphFixedRootBorel t K σ).map
@@ -208,7 +210,7 @@ theorem rootDiagAutHom_twIncl
             (MulAut.conj g₂ * compatDiagAutHom TwistTag.E6 K σ.toRingHom u₂) =
           MulAut.conj g₁ * (compatDiagAutHom TwistTag.E6 K σ.toRingHom u₁ * MulAut.conj g₂) *
             compatDiagAutHom TwistTag.E6 K σ.toRingHom u₂ := by group
-        _ = _ := by rw [mulAut_mul_conj]; group
+        _ = _ := by rw [aut_mul_conj]; group
     rw [twExtFun_eq σ _ hαβ, twExtFun_eq σ α h₁, twExtFun_eq σ β h₂]
     unfold twExt
     rw [map_mul, map_mul, twDiag_mul, map_mul, ← rootDiagAutHom_twIncl]
@@ -219,7 +221,7 @@ theorem rootDiagAutHom_twIncl
           (MulAut.conj (rootDiagAutHom Tag.E6 K (twDiag σ u₁) (twIncl σ g₂)) *
             rootDiagAutHom Tag.E6 K (twDiag σ u₁)) *
           rootDiagAutHom Tag.E6 K (twDiag σ u₂) := by group
-      _ = _ := by rw [← mulAut_mul_conj]; group
+      _ = _ := by rw [← aut_mul_conj]; group
 
 theorem twExtHom_apply (α : twJ σ) {g : twistedE6RootGroup K σ}
     {u : (a : Fin TwistTag.E6.foldedTag.rank) → (orbitField TwistTag.E6 K σ.toRingHom a)ˣ}
@@ -255,7 +257,7 @@ theorem e6JBoundTw : E6JBoundTw := by
     σ _
   have h3K : 3 ∣ Nat.card K - 1 := by
     rw [hK]
-    exact three_dvd_sq_sub_one h3
+    exact dvd_sq_sub_one_of_add h3
   have hJ := e6JBoundUntw K h3K
   have : Finite (ModGL TwistTag.E6.tag K) := finite_modGL
   calc CFSG.Open.pRank 3 (twistedE6Inn K σ ⊔ twistedE6Diag K σ) =

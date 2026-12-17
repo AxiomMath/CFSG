@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.M23Std.XbarCentralizer
 import CFSG.Walter.Cited.OddQuotient
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -15,7 +16,7 @@ open Subgroup CFSG.Open CFSG.EvenSporadicStandard.M24Std CFSG.EvenSporadicStanda
 
 theorem fusionOddCore_z2s6 :
     fusionOddCore (Multiplicative (ZMod 2) × Equiv.Perm (Fin 6)) = ⊥ :=
-  CResH4.normal_z2s6_eq_bot_of_odd _ inferInstance (natCard_fusionOddCore_odd _)
+  CResH4.normal_z2s6_eq_bot_of_odd _ inferInstance (CGT.Timmesfeld75.odd_card_fusionOddCore _)
 
 variable {G : Type} [Group G] [Finite G] {z : G}
 
@@ -46,7 +47,7 @@ theorem inf_fusionOddCore_centralizer_eq_bot
         (K := (fusionOddCore G ⊓ centralizer ({z} : Set G)).subgroupOf
           (centralizer ({z} : Set G))), Subgroup.subgroupOf_map_subtype, inf_assoc, inf_idem]
     rw [h1]
-    exact Odd.of_dvd_nat (natCard_fusionOddCore_odd G) (Subgroup.card_dvd_of_le inf_le_left)
+    exact Odd.of_dvd_nat (CGT.Timmesfeld75.odd_card_fusionOddCore G) (Subgroup.card_dvd_of_le inf_le_left)
   have hle := le_fusionOddCore_of_odd (X := ↥(centralizer ({z} : Set G))) hodd
   rw [fusionOddCore_centralizer_eq_bot hC, le_bot_iff] at hle
   rw [eq_bot_iff]
@@ -86,7 +87,7 @@ theorem centralizerMk_bijective (hz : orderOf z = 2)
     exact Subtype.ext this
   · intro y
     have hy := CFSG.Walter.Suzuki.centralizer_mk_le_map (fusionOddCore G)
-      (natCard_fusionOddCore_odd G) htt y.2
+      (CGT.Timmesfeld75.odd_card_fusionOddCore G) htt y.2
     obtain ⟨c, hc, hcy⟩ := hy
     exact ⟨⟨c, hc⟩, Subtype.ext hcy⟩
 

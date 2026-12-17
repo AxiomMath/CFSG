@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseThree3A9Rank
 import CFSG.LocalAnalysis.AGLEmbedding.BlockInnerNormalizer
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoReeAux
 public import CFSG.LocalAnalysis.ComponentClassification.LocalComponents
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -19,7 +21,7 @@ theorem false_of_three_le_pRank_barM (hrank : evenRank G = 3) (h3 : 3 ∈ rankTh
     False := by
   have h8 := pRank_barM_le (q := 7) (by norm_num) (by norm_num) M L hLM
   have h9 := local_pRank_le_localRank 7 (by norm_num) M hM
-  have h10 := rankThreeLocalRank_lt_three_of_sigmaA_three hrank h3 (q := 7) (by norm_num)
+  have h10 := UniquenessCase.PartTwo.s16c1_rankThreeLocalRank_lt_three hrank h3 (q := 7) (by norm_num)
     (by norm_num)
   have h11 := pRank_mono 7 (by norm_num) hLM
   omega
@@ -79,7 +81,7 @@ theorem false_of_two_blocks (hrank : evenRank G = 3) (h3 : 3 ∈ rankThreeSigmaA
     refine le_inf inf_le_left fun y hy => ?_
     exact Subgroup.mem_centralizer_iff.mpr fun h hh => hcomm h hh y (hE₂ hy.2)
   have hcard : Nat.card (E₁ ⊔ E₂ : Subgroup (↥M ⧸ CFSG.pCore 2 ↥M)) = 7 ^ 4 := by
-    have h := card_sup_mul_card_inf_eq_of_le_normalizer hN
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
     rw [hinf, Subgroup.card_bot, hc₁, hc₂, mul_one] at h
     rw [h]
     norm_num

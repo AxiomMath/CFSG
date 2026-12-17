@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.Stroth.Str86XOne
 public import CFSG.Quasithin.Background.HFL3Lift
 public import CFSG.GroupTheory.CommutingProductFixedSubgroup
 public import CFSG.Quasithin.SteinbergCBTwistedField
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -79,7 +80,7 @@ private theorem binaryNaturalSU3_eq_one_of_twoElement_centralizer
     have h2 : c ^ (2 ^ n) = 1 := by
       have := congrFun h1 0
       simpa using this
-    exact CFSG.Quasithin.H.L3Nine.eq_one_of_pow_two_pow h2
+    exact eq_one_of_pow_two_pow h2
   have hf'one : f' = 1 := by
     apply CFSG.Quasithin.H.toAddMap_injective
     intro v
@@ -169,7 +170,7 @@ theorem str86NF_unitary {L1 L2 S : Subgroup G} {k : ℕ}
   have hZcomm : ∀ z ∈ Z1 L1 L2 S, ∀ q ∈ Q1 L1 L2 S, z * q = q * z := by
     intro z hz q hq
     exact (Subgroup.mem_centralizer_iff.mp
-      ((CFSG.Quasithin.A4.omegaOneCenterOf_le_centerOf (Q1 L1 L2 S)).trans
+      ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (Q1 L1 L2 S)).trans
         (CFSG.Quasithin.A4.centerOf_le_centralizer (Q1 L1 L2 S)) hz) q hq).symm
   have hact'_q_one : ∀ (k' : ↥H') (hk' : (k' : G) ∈ Q1 L1 L2 S),
       act' k' = 1 := by
@@ -293,7 +294,7 @@ theorem str86NF_unitary {L1 L2 S : Subgroup G} {k : ℕ}
               group
           _ = ⁅⁅g, u⁆ * u, ⁅g, v⁆ * v⁆ := by rw [hzu_eq, hzv_eq]
           _ = ⁅⁅g, u⁆, ⁅g, v⁆⁆ * ⁅u, v⁆ :=
-              CFSG.GroupTheory.commutatorElement_mul_of_commute hZcomm hzu hzv hu hv
+              commutatorElement_mul_ch615 hZcomm hzu hzv hu hv
           _ = 1 * ⁅u, v⁆ := by
               rw [commutatorElement_eq_one_iff_mul_comm.mpr
                 (hZcomm _ hzu _ (hZ1Q1 hzv))]

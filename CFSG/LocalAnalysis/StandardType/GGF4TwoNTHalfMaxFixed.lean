@@ -321,14 +321,6 @@ private theorem isRoot_RV : ∀ r, r < 48 → IsRoot .F4 (RV r) := by
       rw [← h2]
       exact IsRoot.reflect _ h1
 
-private theorem wordProd_smul' (ω : List (Fin Tag.F4.rank)) (v : Fin Tag.F4.rank → ℤ) :
-    (coxeterSystem .F4).wordProd ω • v = ω.foldr (reflect .F4) v := by
-  induction ω with
-  | nil => simp
-  | cons i ω ih =>
-    rw [CoxeterSystem.wordProd_cons, mul_smul, ih, simple_smul]
-    rfl
-
 private theorem closure_facts :
     (bitset keys).testBit (0 + 48 * 1 + 2304 * 2 + 110592 * 3) = true ∧
     ∀ k ∈ keys, k < 48 ^ 4 ∧ ∀ g < 4, (bitset keys).testBit (succKey g k) = true := by
@@ -378,7 +370,7 @@ theorem halfMaxFixedRoot_F4_three : HalfMaxFixedRoot .F4 3 := by
   have hW : ∀ i a : Fin Tag.F4.rank,
       weylMatrix ((coxeterSystem .F4).wordProd ω) i a = ent k i.val a.val := by
     intro i a
-    rw [weylMatrix_apply, wordProd_smul', hcol a]
+    rw [weylMatrix_apply, GGFinModel.G5.g5_wordProd_smul_foldr, hcol a]
     rfl
   set M := weylMatrix ((coxeterSystem .F4).wordProd ω) with hM
   set N : Matrix (Fin Tag.F4.rank) (Fin Tag.F4.rank) (ZMod 3) := modMat 3 M with hN

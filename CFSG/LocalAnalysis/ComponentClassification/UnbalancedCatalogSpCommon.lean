@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogEvenCore
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenSymplecticNormalForm
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -16,16 +18,6 @@ namespace SpChain
 section OddCore
 
 variable {M : Type*} [Group M]
-
-theorem eq_one_of_odd_orderOf {x : M} (hodd : Odd (orderOf x)) {k : ℕ} (hk : x ^ 2 ^ k = 1) :
-    x = 1 :=
-  orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes
-    (Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr hodd)) dvd_rfl
-    (orderOf_dvd_of_pow_eq_one hk))
-
-theorem odd_orderOf_of_mem {X : Subgroup M} (hX : Odd (Nat.card X)) {x : M} (hx : x ∈ X) :
-    Odd (orderOf x) :=
-  Odd.of_dvd_nat hX (Subgroup.orderOf_dvd_natCard X hx)
 
 theorem eq_bot_of_oddCore_eq_bot {N X : Subgroup M} (hN : CFSG.oddCore N = ⊥) (hXN : X ≤ N)
     (hXn : ∀ n ∈ N, ∀ x ∈ X, n * x * n⁻¹ ∈ X) (hodd : Odd (Nat.card X)) : X = ⊥ := by
@@ -49,7 +41,7 @@ theorem eq_bot_of_isPGroup_two {N X : Subgroup M} (hN : IsPGroup 2 N) (hXN : X �
   intro x hx
   obtain ⟨k, hk⟩ := hN ⟨x, hXN hx⟩
   rw [Subgroup.mem_bot]
-  refine eq_one_of_odd_orderOf (odd_orderOf_of_mem hodd hx) (k := k) ?_
+  refine eq_one_of_odd_orderOf (ABGTheoremB.odd_orderOf_of_mem hodd hx) (n := k) ?_
   have h1 := congrArg Subtype.val hk
   simpa using h1
 
@@ -89,7 +81,7 @@ theorem oddCore_eq_bot_of_centralizer {C N : Subgroup M} [Finite C] (hNC : N ≤
   rw [Subgroup.mem_bot]
   have hq₁ : (q : M) ∈ Q₁ := ⟨q, hq, rfl⟩
   obtain ⟨k, hk⟩ := hcent q q.2 (hcomm q hq₁)
-  exact Subtype.ext (eq_one_of_odd_orderOf (odd_orderOf_of_mem hQ₁odd hq₁) hk)
+  exact Subtype.ext (eq_one_of_odd_orderOf (ABGTheoremB.odd_orderOf_of_mem hQ₁odd hq₁) hk)
 
 theorem oddCore_eq_bot_of_le {A B : Subgroup M} (hAB : A ≤ B) [Finite B]
     (hA : CFSG.oddCore A = ⊥) (hmem : ∀ x ∈ CFSG.oddCore B, (x : M) ∈ A) :
@@ -111,20 +103,6 @@ theorem oddCore_eq_bot_of_le {A B : Subgroup M} (hAB : A ≤ B) [Finite B]
   rw [hQ₁bot, Subgroup.mem_bot] at h1
   exact Subgroup.mem_bot.mpr (Subtype.ext h1)
 
-theorem mem_of_odd_orderOf_of_index_le_two [Finite M] {E : Subgroup M} [E.Normal]
-    (hE : E.index ≤ 2) {x : M} (hx : Odd (orderOf x)) : x ∈ E := by
-  have h1 : orderOf (QuotientGroup.mk' E x) ∣ E.index := by
-    rw [Subgroup.index_eq_card]
-    exact orderOf_dvd_natCard _
-  have h2 : orderOf (QuotientGroup.mk' E x) ∣ orderOf x := orderOf_map_dvd _ x
-  have hpos : 0 < E.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
-  have hle : orderOf (QuotientGroup.mk' E x) ≤ 2 := (Nat.le_of_dvd hpos h1).trans hE
-  have hpos' : 0 < orderOf (QuotientGroup.mk' E x) := orderOf_pos _
-  obtain ⟨m, hm⟩ := Odd.of_dvd_nat hx h2
-  have h3 : orderOf (QuotientGroup.mk' E x) = 1 := by omega
-  rw [orderOf_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h3
-  exact h3
-
 theorem oddCore_eq_bot_of_index_le_two [Finite M] {E : Subgroup M} [E.Normal]
     (hE : E.index ≤ 2) {H : Subgroup M} {t : M}
     (h₀ : CFSG.oddCore ↥(H ⊓ E ⊓ Subgroup.centralizer {t}) = ⊥) :
@@ -135,29 +113,14 @@ theorem oddCore_eq_bot_of_index_le_two [Finite M] {E : Subgroup M} [E.Normal]
     exact Odd.of_dvd_nat EvenCatalog.odd_card_oddCore (Subgroup.orderOf_dvd_natCard _ hx)
   obtain ⟨hxH, hxC⟩ := Subgroup.mem_inf.mp x.2
   exact Subgroup.mem_inf.mpr ⟨Subgroup.mem_inf.mpr ⟨hxH,
-    mem_of_odd_orderOf_of_index_le_two hE hodd⟩, hxC⟩
-
-theorem map_centralizer_of_injective {X : Type*} [Group X] {ρ : X →* M}
-    (hρ : Function.Injective ρ) (z : X) :
-    (Subgroup.centralizer ({z} : Set X)).map ρ =
-      ρ.range ⊓ Subgroup.centralizer ({ρ z} : Set M) := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    have hx' := Subgroup.mem_centralizer_singleton_iff.mp hx
-    refine Subgroup.mem_inf.mpr ⟨⟨x, rfl⟩, Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-    exact hx'.map ρ
-  · intro hy
-    obtain ⟨⟨x, rfl⟩, hc⟩ := Subgroup.mem_inf.mp hy
-    have hc' := Subgroup.mem_centralizer_singleton_iff.mp hc
-    exact ⟨x, Subgroup.mem_centralizer_singleton_iff.mpr (hc'.of_map hρ), rfl⟩
+    mem_of_index_le_two hE hodd⟩, hxC⟩
 
 @[expose] def centralizerEquivOfInjective {X : Type*} [Group X] {ρ : X →* M}
     (hρ : Function.Injective ρ) (z : X) :
     ↥(Subgroup.centralizer ({z} : Set X)) ≃*
       ↥(ρ.range ⊓ Subgroup.centralizer ({ρ z} : Set M)) :=
   ((Subgroup.centralizer ({z} : Set X)).equivMapOfInjective ρ hρ).trans
-    (MulEquiv.subgroupCongr (map_centralizer_of_injective hρ z))
+    (MulEquiv.subgroupCongr (map_centralizer_singleton_of_injective' hρ z))
 
 theorem oddCore_centralizer_eq_bot_iff {X : Type*} [Group X] {ρ : X →* M}
     (hρ : Function.Injective ρ) (z : X) :

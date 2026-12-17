@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Q3.TA3SmallDefs
 public import CFSG.ClassicalInvolution.OrderForm
 public import CFSG.Adapters.GeneralizedFitting
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -12,7 +14,7 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution
 open scoped commutatorElement
 
 instance fstarCenter_normal (Y : Type) [Group Y] : (fstarCenter Y).Normal := by
-  have hFn : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have hFn : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   refine ⟨fun z hz y => ?_⟩
   obtain ⟨c, hc'', rfl⟩ := hz
   have hc' : c ∈ Subgroup.center ↥(genFittingFStar Y) := hc''
@@ -70,22 +72,6 @@ theorem twoSubgroupsFourGenerated_of_surjective {A B : Type*} [Group A] [Group B
     obtain ⟨q, hq, hqp⟩ := hmem
     exact ⟨(q : A), ⟨q, hq, rfl⟩, congrArg Subtype.val hqp⟩
 
-theorem exists_ne_comm_of_commutator_eq_top {K : Type*} [Group K] [Nontrivial K]
-    (h : commutator K = ⊤) : ∃ a b : K, a * b ≠ b * a := by
-  by_contra hab
-  push Not at hab
-  have hcomm : commutator K = ⊥ := by
-    rw [_root_.commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro x _
-    rw [Subgroup.mem_centralizer_iff]
-    intro y _
-    exact hab y x
-  obtain ⟨x, y, hxy⟩ := exists_pair_ne K
-  have h1 : ∀ z : K, z = 1 := fun z => by
-    have : z ∈ commutator K := by rw [h]; exact Subgroup.mem_top z
-    rwa [hcomm, Subgroup.mem_bot] at this
-  exact hxy ((h1 x).trans (h1 y).symm)
-
 section Quotient
 
 variable (Y : Type) [Group Y]
@@ -115,7 +101,7 @@ theorem exists_ne_comm_fstarBar (hQ : TightFStarQuasisimple Y) :
   have hperf : commutator (↥(genFittingFStar Y) ⧸ Subgroup.center ↥(genFittingFStar Y)) = ⊤ := by
     rw [_root_.commutator_def, ← Subgroup.map_top_of_surjective _ hs, ← Subgroup.map_commutator,
       ← _root_.commutator_def, hQ.1, Subgroup.map_top_of_surjective _ hs]
-  obtain ⟨a, b, hab⟩ := exists_ne_comm_of_commutator_eq_top hperf
+  obtain ⟨a, b, hab⟩ := exists_mul_ne_of_perfect hperf
   exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
 
 variable [Finite Y]
@@ -174,7 +160,7 @@ theorem genFittingFStar_quotient_fstarCenter (hQ : TightFStarQuasisimple Y)
     genFittingFStar (Y ⧸ fstarCenter Y) =
       (genFittingFStar Y).map (QuotientGroup.mk' (fstarCenter Y)) := by
   have : ((genFittingFStar Y).map (QuotientGroup.mk' (fstarCenter Y))).Normal :=
-    (genFittingFStar_normal Y).map _ (QuotientGroup.mk'_surjective _)
+    (Quasithin.G11.SzG11S.B5b.fstar_normal Y).map _ (QuotientGroup.mk'_surjective _)
   have := isSimpleGroup_fstarBar Y hQ
   exact genFittingFStar_eq_of_normal_simple _ (exists_ne_comm_fstarBar Y hQ)
     (centralizer_fstarBar_eq_bot Y hQ hNc)

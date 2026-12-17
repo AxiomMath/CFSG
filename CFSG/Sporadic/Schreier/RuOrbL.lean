@@ -3,8 +3,6 @@ module
 
 public import CFSG.Sporadic.Schreier.RuOrbLBase
 
-public import CFSG.Sporadic.Schreier.RuCheckOrbLA
-public import CFSG.Sporadic.Schreier.RuCheckOrbLB
 public import CFSG.Sporadic.Schreier.RuCheckBasicInputs
 public import CFSG.Sporadic.Schreier.RuCheckChainsInputs
 public import CFSG.Sporadic.Schreier.RuCheckLInputs
@@ -17,7 +15,9 @@ public import CFSG.Sporadic.Schreier.RuCheckOrbLBInputs
 public meta import CFSG.Sporadic.Schreier.RuOrbLDefs
 public import CFSG.Sporadic.Schreier.RuCheckTreeInputs
 public import CFSG.Sporadic.Schreier.RuWitArrays
-public import Certificates.Certificate2254Base
+import Certificates.Kernel.SporSch.Ru.LA2254Facts
+import Certificates.Kernel.SporSch.Ru.LB2255P
+public import Certificates.Certificate2254
 
 public noncomputable section
 
@@ -29,18 +29,13 @@ open scoped Pointwise
 theorem ruZL_comm
     {i : ℕ} (hi : i < 3)
     {l : Equiv.Perm (Fin 4060)} (hl : l ∈ ruL) : ruZL i * l = l * ruZL i :=
-  (Subgroup.mem_centralizer_iff.1 (ruOrbLA_check.1 i hi) l hl).symm
-
-theorem ruOrb_disjoint
-    {k k' : ℕ} (hk : k < 19)
-    (hk' : k' < 19) (h : k ≠ k') : Disjoint (ruOrb k) (ruOrb k') :=
-  ruOrbLA_check.2 k hk k' hk' h
+  (Subgroup.mem_centralizer_iff.1 (Certificates.certificate2254.1 i hi) l hl).symm
 
 theorem card_ruL_centralizer_rep
     {k : ℕ} (hk : k < 19) :
     Nat.card (ruL ⊓ Subgroup.centralizer {ruRepZ k} : Subgroup _) = ruCentCounts.getD k 0 := by
   rw [card_inf_centralizer_eq, ruL_card_of_count (p := fun l => ruCommTest l (ruRepZA k))
-    fun t g ht => ruCommTest_iff ht (rep_ruRepZ k), ← ruOrbLB_check.1, getD_map_range 0 hk]
+    fun t g ht => ruCommTest_iff ht (rep_ruRepZ k), ← CertificateChecks.KernelSporSch.RuLB.facts.1, getD_map_range 0 hk]
   rfl
 
 theorem ncard_ruOrb
@@ -61,7 +56,7 @@ theorem ruZP_eq_iUnion :
     exact ruOrb_sub k ht
   · have hdisj : (↑(Finset.range 19) : Set ℕ).PairwiseDisjoint ruOrb := by
       intro i hi j hj hij
-      exact ruOrb_disjoint (Finset.mem_range.1 hi) (Finset.mem_range.1 hj) hij
+      exact CertificateChecks.KernelSporSch.RuLA.ruOrb_disjoint (Finset.mem_range.1 hi) (Finset.mem_range.1 hj) hij
     have hU := (Finset.finite_toSet (Finset.range 19)).ncard_biUnion
       (fun _ _ => Set.toFinite _) hdisj
     rw [finsum_mem_coe_finset] at hU
@@ -77,7 +72,7 @@ theorem ruRep_ord14
     {k : ℕ} (hk : k < 19) :
     orderOf (ruA0 * ruRepZ k) = 14 ↔ k ∈ ruSpecial := by
   rw [← ruOrd14_iff (rep_compA rep_ruA0 (rep_ruRepZ k))]
-  have h := congrArg (fun l => l.getD k false) ruOrbLB_check.2.1
+  have h := congrArg (fun l => l.getD k false) CertificateChecks.KernelSporSch.RuLB.facts.2.1
   simp only [getD_map_range false hk] at h
   rw [h]
   interval_cases k <;> decide

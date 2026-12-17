@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.C124BlockA
 public import CFSG.Quasithin.Vol2.Ch1Comm
+import CFSG.Mathlib.GroupTheory.PGroup
 
 set_option linter.unusedSectionVars false
 
@@ -53,7 +54,7 @@ theorem le_normalizer_of_prod {X T L : Subgroup G} (hT : IsSylowTwoOf T X)
     let φ : ↥L' →* ↥B ⧸ L.subgroupOf B :=
       (QuotientGroup.mk' (L.subgroupOf B)).comp (Subgroup.inclusion hL'B)
     have hker : φ.ker = ⊤ :=
-      noTwoQuot_of_perfect hperf φ.ker
+      noTwoQuotient_of_perfect hperf φ.ker
         (h2.of_injective (QuotientGroup.kerLift φ) (QuotientGroup.kerLift_injective φ))
     have hle : L' ≤ L := by
       intro x hx
@@ -65,7 +66,7 @@ theorem le_normalizer_of_prod {X T L : Subgroup G} (hT : IsSylowTwoOf T X)
     have heq : L' = L := by
       refine Subgroup.eq_of_le_of_card_ge hle ?_
       rw [hL', Subgroup.card_map_of_injective (MulAut.conj t).injective]
-    exact A38.map_conj_eq_iff.1 heq
+    exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.1 heq
   intro x hx
   obtain ⟨l, hl, t, ht, rfl⟩ := hprod x hx
   exact Subgroup.mul_mem _ (Subgroup.le_normalizer hl) (key t ht)

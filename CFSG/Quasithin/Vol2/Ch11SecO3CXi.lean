@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecO1J
 public import CFSG.Quasithin.Vol2.Ch11SecB21Cent
 public import CFSG.Quasithin.Vol2.Ch11SecFOblCX
 public import CFSG.Quasithin.Vol2.Ch11SecO3CXd
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -87,7 +88,7 @@ theorem obl11_5_7Sp4CX_of (hF : Sp4Facts) (hN : SecA.NatFacts) (h1102 : Stmt11_0
     (fun _ hh h1 => O3CX.mem_centralizer_of_conjV_eq_one hh h1)
     (fun _ hh δ l hδ hl => hNW (O3CX.mem_normalizer_of_eigen hf (SecA.IsVi.le_fsuV hV₁) hV₁g' hh
       hδ (by rw [← hg']; exact hl)))
-    hFr.wC hyV (mem_normalizer_centralizer' hyV) hyγ hβ hu
+    hFr.wC hyV (mem_normalizer_centralizer_of_mem_normalizer hyV) hyγ hβ hu
   obtain ⟨hτV, hτρ⟩ := hτ a
   set β := Matrix.toBilin' (spJ K) (mat 2 K (g * x') *ᵥ vec4 1 0 0 0)
     (mat 2 K γ⁻¹ *ᵥ (mat 2 K (g * x') *ᵥ vec4 1 0 0 0)) with hβdef
@@ -117,7 +118,7 @@ theorem obl11_5_7Sp4CX_of (hF : Sp4Facts) (hN : SecA.NatFacts) (h1102 : Stmt11_0
     rw [mem_conjSubgroup_iff] at h2
     rw [← conjSubgroup_normalizer, mem_conjSubgroup_iff]
     exact hNW h2
-  have hxn := O3CX.norm_of (hNW (hXinf hxX).1.2) hxW' (mem_normalizer_centralizer' hxV)
+  have hxn := O3CX.norm_of (hNW (hXinf hxX).1.2) hxW' (mem_normalizer_centralizer_of_mem_normalizer hxV)
   have hzn := O3CX.norm_of (hFr.cW hzC) (hFr.cW' hzC) (Subgroup.le_normalizer hzC)
   intro q hq
   have hxq : x * q * x⁻¹ = q := by

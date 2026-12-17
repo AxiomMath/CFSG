@@ -9,6 +9,8 @@ namespace CertificateChecks.KernelNC2.ON
 
 open CFSG.Blueprint
 
+set_option maxRecDepth 100000 in
+set_option shiftLeft.threshold 131072 in
 theorem facts : ∃ (t g x : NativeSporadic.ON) (S : Subgroup NativeSporadic.ON),
     orderOf t = 2 ∧ S ≤ Subgroup.centralizer {t} ∧ Nat.card S = 2 ^ 9 ∧
     g ∈ Subgroup.centralizer {t} ∧ x ∈ Subgroup.centralizer {t} ∧ x ≠ 1 ∧ Odd (orderOf x) ∧

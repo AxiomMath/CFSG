@@ -17,7 +17,7 @@ namespace EndB
 theorem factorization_card_R :
     (Nat.card R).factorization 2 = 8 := by
   rw [card_R, show (1209600 : ℕ) = 2 ^ 8 * 4725 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.prime_two.factorization_pow, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 

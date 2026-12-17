@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormRealization
 public import CFSG.Monster.B.TwoA.Sp8.Par1
 public import Certificates.Certificate16005
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -242,7 +244,7 @@ theorem eq_one_of_forall_commute (g : PSU62)
   rw [kappaU_mk] at hk
   induction ε using Multiplicative.rec with
   | ofAdd ε =>
-  rcases zmod2_cases' ε with rfl | rfl
+  rcases zmod2_cases ε with rfl | rfl
   · have h0 : frobHomI (Multiplicative.ofAdd 0) = 1 := map_one _
     rw [h0, mul_one] at hk
     have hn : n ∈ Subgroup.center (unitaryPSU hF4 6) := by
@@ -407,7 +409,7 @@ theorem kappaU_selfNormalizing (α : MulAut (unitaryPSU hF4 6))
   obtain ⟨s, hs⟩ := QuotientGroup.mk_surjective (psuEquiv l')
   induction ε' using Multiplicative.rec with
   | ofAdd ε' =>
-  rcases zmod2_cases' ε' with rfl | rfl
+  rcases zmod2_cases ε' with rfl | rfl
   · exfalso
     have h0 : MulAut.congr psuEquiv (frobHomI (Multiplicative.ofAdd 0)) = 1 := by
       rw [show frobHomI (Multiplicative.ofAdd (0 : ZMod 2)) = 1 from map_one _, map_one]
@@ -437,25 +439,16 @@ theorem PSU62_mulAut_eq_conj
   mulAut_eq_conj_of_selfNormalizing SemidirectProduct.inl SemidirectProduct.inl_injective kappaU
     inl_kappaU exists_inl_eq eq_one_of_forall_commute kappaU_selfNormalizing τ
 
-theorem mulAut_eq_conj_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (h : ∀ τ : MulAut H, ∃ g, τ = MulAut.conj g) (τ : MulAut G) : ∃ g, τ = MulAut.conj g := by
-  obtain ⟨g, hg⟩ := h (MulAut.congr e τ)
-  refine ⟨e.symm g, MulEquiv.ext fun x => e.injective ?_⟩
-  have h1 := congrArg (fun σ : MulAut H => σ (e x)) hg
-  simp only [MulAut.congr_apply, MulEquiv.trans_apply, MulEquiv.symm_apply_apply,
-    MulAut.conj_apply] at h1
-  rw [h1, MulAut.conj_apply, map_mul, map_mul, map_inv, MulEquiv.apply_symm_apply]
-
 theorem p1Quot_mulAut_eq_conj
     (τ : MulAut (CFSG.Monster.B.TwoA.Sp8.P1 ⧸ CFSG.Monster.B.TwoA.Sp8.N1.subgroupOf
       CFSG.Monster.B.TwoA.Sp8.P1)) : ∃ g, τ = MulAut.conj g := by
   obtain ⟨e⟩ := CFSG.Monster.B.TwoA.Sp8.nonempty_p1Quot_PSU62
-  exact mulAut_eq_conj_of_mulEquiv e PSU62_mulAut_eq_conj τ
+  exact allInner_of_mulEquiv e PSU62_mulAut_eq_conj τ
 
 theorem Usig_mulAut_eq_conj
     (τ : MulAut Usig) : ∃ g, τ = MulAut.conj g := by
   obtain ⟨e⟩ := CFSG.Monster.B.TwoA.Sp8.nonempty_p1Quot_PSU62
-  exact mulAut_eq_conj_of_mulEquiv (CFSG.Monster.B.TwoA.Sp8.p1QuotEquiv.symm.trans e)
+  exact allInner_of_mulEquiv (CFSG.Monster.B.TwoA.Sp8.p1QuotEquiv.symm.trans e)
     PSU62_mulAut_eq_conj τ
 
 end CFSG.Monster.B.GSide

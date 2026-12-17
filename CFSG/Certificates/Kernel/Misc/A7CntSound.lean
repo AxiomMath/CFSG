@@ -4,6 +4,11 @@ public import Certificates.Data.Kernel.Misc.A7Cnt
 public import CFSG.Certificates.Kernel.Misc.A7NatSound
 public import CFSG.Certificates.Kernel.BalanceSC.Parts
 public import Certificates.Data.A7Fano
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -44,11 +49,7 @@ theorem img_fin (σ : Perm (Fin 7)) (i : Fin 7) : img (code σ) i = σ i := img_
 
 theorem img_lit (σ : Perm (Fin 7)) (a b : ℕ) (ha : a < 7) (hb : b < 7) :
     Nat.beq (img (code σ) a) b = true ↔ σ ⟨a, ha⟩ = ⟨b, hb⟩ := by
-  rw [beq_iff, Fin.ext_iff, ← img_fin]
-
-theorem sign_conj' (g y : Perm (Fin 7)) : Perm.sign (g * y * g⁻¹) = Perm.sign y := by
-  rw [Perm.sign_mul, Perm.sign_mul, Perm.sign_inv, mul_comm (Perm.sign g), mul_assoc,
-    Int.units_mul_self, mul_one]
+  rw [beq_eq_true, Fin.ext_iff, ← img_fin]
 
 theorem cnt_eq {f : ℕ → Bool} {p : Perm (Fin 7) → Prop} [DecidablePred p]
     (hf : ∀ σ, f (code σ) = true ↔ p σ) : cntP 7 f = (univ.filter p).card := by
@@ -70,7 +71,7 @@ theorem k2_eq : k2 = (univ.filter fun σ : Perm (Fin 7) =>
   refine cnt_eq fun σ => ?_
   rw [andB_iff, allN_fin, even_code h7, and_comm]
   refine and_congr_right' (forall_congr' fun i => ?_)
-  rw [iffB_iff, blt_iff, blt_iff, img_fin]
+  rw [iffB_iff, blt_eq_true, blt_eq_true, img_fin]
 
 theorem k3_eq : k3 = (univ.filter fun σ : Perm (Fin 7) => Perm.sign σ = 1 ∧ σ 4 = 4).card := by
   unfold k3
@@ -107,7 +108,7 @@ theorem card_cent_conj (g x : Perm (Fin 7)) :
   · intro y hy
     simp only [mem_filter, mem_univ, true_and] at hy ⊢
     refine ⟨?_, ?_⟩
-    · have := sign_conj' g⁻¹ y
+    · have := sign_conj g⁻¹ y
       rw [inv_inv] at this
       rw [this, hy.1]
     · have := congrArg (fun z => g⁻¹ * z * g) hy.2
@@ -115,7 +116,7 @@ theorem card_cent_conj (g x : Perm (Fin 7)) :
   · intro y hy
     simp only [mem_filter, mem_univ, true_and] at hy ⊢
     refine ⟨?_, ?_⟩
-    · rw [sign_conj', hy.1]
+    · rw [sign_conj, hy.1]
     · have := congrArg (fun z => g * z * g⁻¹) hy.2
       simpa [mul_assoc] using this
   · intro y _
@@ -137,20 +138,20 @@ theorem cent_card (hi : invK = true) (hc : centK = 24) (x : Perm (Fin 7)) (hx : 
   rw [impB_iff, andB_iff, andB_iff, notB_iff, even_code h7, beq_one, code_mul h7, beq_one,
     anyL_iff] at h
   obtain ⟨e, -, he⟩ := h ⟨hx, h1, h2⟩
-  rw [andB_iff, letB_eq, andB_iff] at he
+  rw [andB_iff, Misc.E6Std.letB_eq', andB_iff] at he
   replace he := he.2
   obtain ⟨g, hg⟩ := exists_of_permK he.1
   rw [← hg, x2C_eq, conj_code h7, beq_code h7] at he
   rw [← he.2, card_cent_conj, ← centK_eq, hc]
 
-theorem bitJ_eq (m i : ℕ) : bitJ m i = m.testBit i := bit_eq m i
+theorem bitJ_eq (m i : ℕ) : bitJ m i = m.testBit i := CoPair.blt_land_shiftLeft m i
 
 theorem testBit_imgM (σ : Perm (Fin 7)) (m v : ℕ) :
     (imgM (code σ) m).testBit v = true ↔ ∃ i : Fin 7, m.testBit i = true ∧ (σ i : ℕ) = v := by
   unfold imgM
   change ((Nat.rec (motive := fun _ => ℕ) 0 (fun i acc => Nat.lor acc (Nat.shiftLeft 1
     (Bool.rec (motive := fun _ => ℕ) 31 (img (code σ) i) (bitJ m i)))) 7) &&& 127).testBit v = true ↔ _
-  rw [Nat.testBit_and, Bool.and_eq_true, testBit_fold,
+  rw [Nat.testBit_and, Bool.and_eq_true, mem_orRec,
     show (127 : ℕ) = 2 ^ 7 - 1 from rfl, Nat.testBit_two_pow_sub_one, decide_eq_true_iff]
   constructor
   · rintro ⟨⟨i, hi, hf⟩, hv⟩
@@ -200,12 +201,12 @@ theorem presB_iff {P : Finset (Finset (Fin 7))} {M : List ℕ} (hP : P.image fma
       intro L' hL'
       obtain ⟨L, hL, rfl⟩ := Finset.mem_smul_finset.1 hL'
       have := h (fmask L) ((hmem L).1 hL)
-      rw [letB_eq, memL_iff, imgM_fmask] at this
+      rw [Misc.E6Std.letB_eq', memL_iff, imgM_fmask] at this
       exact (hmem _).2 this
     exact eq_of_subset_of_card_le hsub (by rw [Finset.card_smul_finset])
   · intro h m hm
     obtain ⟨L, hL, rfl⟩ := hM m hm
-    rw [letB_eq, memL_iff, imgM_fmask, ← hmem]
+    rw [Misc.E6Std.letB_eq', memL_iff, imgM_fmask, ← hmem]
     exact h ▸ Finset.smul_mem_smul_finset hL
 
 open CFSG.KC.BalanceSC in
@@ -242,9 +243,9 @@ theorem c1_of (h : c1K = true) (hh : hLK = true) (g : Perm (Fin 7)) (hg : Perm.s
     rw [allL_iff] at hh
     obtain ⟨i, hi⟩ := (anyN_fin _ _).1 (hh c hc)
     obtain ⟨j, hj⟩ := (anyN_fin _ _).1 hi
-    rw [beq_iff, cycC_eq, dblC_eq, code_pow h7, code_pow h7, code_mul h7] at hj
+    rw [beq_eq_true, cycC_eq, dblC_eq, code_pow h7, code_pow h7, code_mul h7] at hj
     subst hj
-    rw [letB_eq, code_mul h7, pent, andB_iff, notB_iff, p5_code, beq_one, beq_one, ← mul_assoc] at hp
+    rw [Misc.E6Std.letB_eq', code_mul h7, pent, andB_iff, notB_iff, p5_code, beq_one, beq_one, ← mul_assoc] at hp
     exact ⟨i, j, hp⟩
 
 theorem stK_eq {P : Finset (Finset (Fin 7))} {M : List ℕ} (hP : P.image CFSG.KC.BalanceSC.fmask =
@@ -268,7 +269,7 @@ theorem reps_of (h : repK = true) : (∀ i, Perm.sign (reps1 i) = 1) ∧
   have hinj := List.nodup_ofFn.1 (rL_eq ▸ nodupL_iff rL hnd)
   have hne : code (reps1 i) ≠ code (reps1 j) := fun e => hij (hinj e)
   have := (allL_iff _ _).1 (hp _ (mem_rL i)) _ (mem_rL j)
-  rw [impB_iff, notB_iff, beq_iff, notB_iff, code_inv h7, code_mul h7, pres1] at this
+  rw [impB_iff, notB_iff, beq_eq_true, notB_iff, code_inv h7, code_mul h7, pres1] at this
   exact this hne
 
 theorem countP_ofFn {m : ℕ} (f : Fin m → ℕ) (p : ℕ → Bool) :
@@ -293,7 +294,7 @@ theorem fix_of (hr : repK = true) (h : fxK = true) (j : Fin 15) (hj : j ≠ 0) :
     rw [← reps1_zero]
     exact fun e => hj (hinj e)
   have hk := ht _ (mem_rL j)
-  rw [impB_iff, notB_iff, beq_iff] at hk
+  rw [impB_iff, notB_iff, beq_eq_true] at hk
   have hk := hk hne
   rw [Nat.ble_eq, cntL_eq, ← rL_eq, countP_ofFn] at hk
   refine le_trans ?_ hk
@@ -322,7 +323,7 @@ theorem normCount_conj (h σ : Perm (Fin 7)) : normCount (h * σ * h⁻¹) = nor
   · intro g hg
     simp only [mem_filter, mem_univ, true_and] at hg ⊢
     refine ⟨?_, ?_⟩
-    · have := sign_conj' h⁻¹ g
+    · have := sign_conj h⁻¹ g
       rw [inv_inv] at this
       rw [this, hg.1]
     · rcases hg.2 with e | e
@@ -335,7 +336,7 @@ theorem normCount_conj (h σ : Perm (Fin 7)) : normCount (h * σ * h⁻¹) = nor
   · intro g hg
     simp only [mem_filter, mem_univ, true_and] at hg ⊢
     refine ⟨?_, ?_⟩
-    · rw [sign_conj', hg.1]
+    · rw [sign_conj, hg.1]
     · rcases hg.2 with e | e
       · left
         have := congrArg (fun z => h * z * h⁻¹) e
@@ -351,7 +352,7 @@ theorem normCount_conj (h σ : Perm (Fin 7)) : normCount (h * σ * h⁻¹) = nor
 theorem normK_eq : normK = normCount x3 := by
   unfold normK normCount
   refine cnt_eq fun g => ?_
-  rw [andB_iff, even_code h7, letB_eq, orB_iff, x3C_eq, x3iC_eq, code_mul h7, code_mul h7,
+  rw [andB_iff, even_code h7, Misc.E6Std.letB_eq', orB_iff, x3C_eq, x3iC_eq, code_mul h7, code_mul h7,
     code_mul h7, beq_code h7, beq_code h7, mul_inv_eq_iff_eq_mul, mul_inv_eq_iff_eq_mul]
 
 theorem norm_of (h : normK = 72) (σ : Perm (Fin 7)) (hσ : σ.cycleType = {3}) :

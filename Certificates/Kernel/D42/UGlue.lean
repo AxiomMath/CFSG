@@ -4,6 +4,7 @@ public import Certificates.Kernel.D42.PGlue
 public import Certificates.Kernel.D42.PUKU0
 public import Certificates.Kernel.D42.PUKU1
 import CFSG.Certificates.Kernel.BfsPinAlg
+import CFSG.Shared.Certificates.Kernel.Spor.MulHSound
 
 public section
 
@@ -45,7 +46,7 @@ theorem pTabs {j : Nat} (hj : j < 2) {G GI GJ : Nat → Nat} (hgen : genP G GI G
     omega
   rw [getElem!_pos _ l (by simpa [pGens_len j hj] using hl), List.getElem_toArray]
   simp only [pGens, List.getElem_map]
-  rw [autW_eq (hlet _ (List.getElem_mem hlen)), arrTable_unpack9, (hg l hl).2.1,
+  rw [autW_eq (hlet _ (List.getElem_mem hlen)), CertificateChecks.KernelD42Tri.arrTable_unpack, (hg l hl).2.1,
     List.getD_eq_getElem _ _ hlen]
 
 @[expose] noncomputable def cgList (j : Nat) : List Table :=
@@ -72,7 +73,7 @@ theorem cg_tab {j : Nat} (hj : j < 2) {m : Nat} (hm : m < (cgList j).length) :
     rw [cgList_len hj] at hm
     exact hm
   simp only [cgList]
-  rw [List.getElem_map, omegaW_eq (centGens_let hj _ (List.getElem_mem hm')), arrTable_unpack9, cgK,
+  rw [List.getElem_map, omegaW_eq (centGens_let hj _ (List.getElem_mem hm')), CertificateChecks.KernelD42Tri.arrTable_unpack, cgK,
     List.getD_eq_getElem _ _ hm']
 
 theorem cgTbls_get {j : Nat} (hj : j < 2)
@@ -173,7 +174,7 @@ theorem u_of {j : Nat} (hj : j < 2) {k cnt : Nat}
     unfold canonK at hcn
     simp only [bAnd_iff] at hcn
     unfold siftOmega omegaLevels
-    rw [natArr_tabT hc, siftK_eq chainOmP.1 (perm_of_head chainOmP.2.1) chainOmP.2.2.1 rfl
+    rw [natArr_tabT hc, siftK_eq chainOmP.1 (KC.O8.perm_head chainOmP.2.1) chainOmP.2.2.1 rfl
       (Nat.eq_of_beq_eq_true hcn.2.1) hcn.2.2]
     exact (hg r hr).2.2.2
   · rw [ez, commTT_unpack hc hzc]

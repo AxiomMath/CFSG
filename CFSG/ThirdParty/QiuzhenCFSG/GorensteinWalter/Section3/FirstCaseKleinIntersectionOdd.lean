@@ -72,7 +72,7 @@ public theorem firstCase_klein_intersection_odd_of_index_six
     have := (Subgroup.map_eq_bot_iff (pCore 2 (↥D))).mp hmapbot
     rw [hker] at this
     exact this
-  have hVklein : IsKleinFour V := firstCase_klein_V_klein c hklein
+  have hVklein : IsKleinFour V := twoCoreOf_isKleinFour_of_centralizerStructure c hklein
   have hVcentU : V ≤ Subgroup.centralizer (c.U : Set G) := by
     have h26 := theorem_2_6 hmin c
     simpa [V, h26.1] using twoCoreOf_centralizes_oddCoreOf c.Hhat

@@ -8,6 +8,10 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62wPlaneRank
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62wSylowX
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62yLemma629
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -66,7 +70,7 @@ theorem facts630 (hS : Setting G) {P : Sylow 3 G} {M : Subgroup G} {x z : G} {T 
   have : Fact (Nat.Prime 3) := ⟨hp⟩
   have : Fact f.Prime := ⟨hfp⟩
   have hf3 : f ≠ 3 := sr629_ne_prime hp hfp x hfD
-  have hfive : 5 ≤ f := sr629_five_le hfp hf2 hf3
+  have hfive : 5 ≤ f := Nat.Prime.five_le_of_ne_two_of_ne_three hfp hf2 hf3
   obtain ⟨-, -, hlr, hFe, hF4, -⟩ := h29
   obtain ⟨-, -, -, hfit⟩ := h28
   have hFne : smallRankF 3 f x ≠ ⊥ := by
@@ -87,9 +91,9 @@ theorem facts630 (hS : Setting G) {P : Sylow 3 G} {M : Subgroup G} {x z : G} {T 
       (mem_centralizer_iff.mp hf.central.centralizes x hf.point.mem).symm
   have hCN : ∀ g ∈ centralizer ({x} : Set G),
       g ∈ normalizer (centralizer (smallRankF 3 f x : Set G) : Set G) := fun g hg =>
-    sr630c_mem_normalizer_centralizer (sr629_centralizer_le_normalizer_F (f := f) hp x hg)
+    mem_normalizer_centralizer_of_mem_normalizer (sr629_centralizer_le_normalizer_F (f := f) hp x hg)
   have hCzM : centralizer ({z} : Set G) ≤ M :=
-    (sr628_centralizer_le_normalizer_zpowers z).trans (hf.normalizer_zpowers_le hS)
+    (ggCentralizer_le_normalizer_zpowers z).trans (hf.normalizer_zpowers_le hS)
   have hzCF : z ∉ centralizer (smallRankF 3 f x : Set G) := by
     intro hz
     apply hFne
@@ -147,18 +151,6 @@ open CFSG.Open CFSG.ABGLocalTools Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem r10a22_q8_central :
-    ∀ q : QuaternionGroup 2, (∀ r : QuaternionGroup 2, r * q = q * r) →
-      q = 1 ∨ q = QuaternionGroup.a 2 := by
-  decide
-
-private theorem r10a22_q8_a2_ne_one : (QuaternionGroup.a 2 : QuaternionGroup 2) ≠ 1 := by
-  decide
-
-private theorem r10a22_q8_a2_central :
-    ∀ r : QuaternionGroup 2, r * QuaternionGroup.a 2 = QuaternionGroup.a 2 * r := by
-  decide
-
 omit [Finite G] in
 private theorem r10a22_center_unique (R : Subgroup G) (e : ↥R ≃* QuaternionGroup 2) :
     ∃ y : G, y ∈ smallRankCenter R ∧ y ≠ 1 ∧ ∀ w ∈ smallRankCenter R, w ≠ 1 → w = y := by
@@ -167,10 +159,10 @@ private theorem r10a22_center_unique (R : Subgroup G) (e : ↥R ≃* QuaternionG
     intro k
     apply e.injective
     rw [map_mul, map_mul, hu, MulEquiv.apply_symm_apply]
-    exact r10a22_q8_a2_central (e k)
+    exact q8_a_two_comm (e k)
   have hu1 : u ≠ 1 := by
     intro h
-    apply r10a22_q8_a2_ne_one
+    apply q8_ne
     rw [← MulEquiv.apply_symm_apply e (QuaternionGroup.a 2), ← hu, h, map_one]
   refine ⟨(u : G), ⟨u.2, mem_centralizer_iff.mpr fun h hh => ?_⟩,
     fun h => hu1 (Subtype.ext h), ?_⟩
@@ -186,7 +178,7 @@ private theorem r10a22_center_unique (R : Subgroup G) (e : ↥R ≃* QuaternionG
       intro r
       obtain ⟨s, rfl⟩ := e.surjective r
       rw [← map_mul, ← map_mul, hkcomm s]
-    rcases r10a22_q8_central (e k) hec with h | h
+    rcases q8_center (e k) hec with h | h
     · exfalso
       apply hw1
       rw [show k = 1 from e.injective (h.trans (map_one e).symm), Subgroup.coe_one]
@@ -465,12 +457,6 @@ private theorem r10a24_commutator_le_of_normalizes {S : Subgroup G} {z : G}
   rw [commutatorElement_def]
   exact mul_mem has (inv_mem hs)
 
-omit [Finite G] in
-private theorem r10a24_pow_eq_pow_mod {x : G} (hx3 : x ^ 3 = 1) (m : ℕ) :
-    x ^ m = x ^ (m % 3) := by
-  conv_lhs => rw [← Nat.div_add_mod m 3]
-  rw [pow_add, pow_mul, hx3, one_pow, one_mul]
-
 theorem sylow_inf_centralizer_eq_plane (hS : Setting G) {P : Sylow 3 G} {M : Subgroup G}
     {x z : G} {T : Subgroup G}
     (hf : Prop627Failure G 3 P M x z T)
@@ -546,7 +532,7 @@ theorem sylow_inf_centralizer_eq_plane (hS : Setting G) {P : Sylow 3 G} {M : Sub
     exact mem_centralizer_singleton_iff.mp (hBc hh)
   have hg3ne : g ^ 3 ≠ 1 := fun h1 => hgB (hpl.mem_of_mem_centralizer g hgCB h1)
   obtain ⟨n, hxn⟩ := (Submonoid.mem_powers_iff _ _).mp (mem_powers_iff_mem_zpowers.mpr hg3x)
-  have hred : ∀ m : ℕ, x ^ m = x ^ (m % 3) := fun m => r10a24_pow_eq_pow_mod hx3 m
+  have hred : ∀ m : ℕ, x ^ m = x ^ (m % 3) := fun m => y_pow_eq hx3 m
   have hn3 : n % 3 ≠ 0 := by
     intro h0
     apply hg3ne
@@ -566,35 +552,6 @@ open CFSG.Open CFSG.ABGLocalTools Subgroup
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem r10a25_mem_normalizer_centralizer {H : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (H : Set G)) : g ∈ normalizer (centralizer (H : Set G) : Set G) := by
-  have key : ∀ g ∈ normalizer (H : Set G), ∀ c ∈ centralizer (H : Set G),
-      g * c * g⁻¹ ∈ centralizer (H : Set G) := by
-    intro g hg c hc
-    rw [mem_centralizer_iff]
-    intro h hh
-    have hh' : g⁻¹ * h * g ∈ H := by
-      have := (mem_set_normalizer_iff.mp (inv_mem hg) h).mp hh
-      simpa using this
-    have hc' : g⁻¹ * h * g * c = c * (g⁻¹ * h * g) := mem_centralizer_iff.mp hc _ hh'
-    calc h * (g * c * g⁻¹) = g * (g⁻¹ * h * g * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * h * g)) * g⁻¹ := by rw [hc']
-      _ = g * c * g⁻¹ * h := by group
-  rw [mem_set_normalizer_iff]
-  intro c
-  refine ⟨key g hg c, fun hc => ?_⟩
-  have := key g⁻¹ (inv_mem hg) _ hc
-  simpa [mul_assoc] using this
-
-omit [Finite G] in
-private theorem r10a25_exists_sylow_le [Finite G] {p : ℕ} [Fact p.Prime] {B H : Subgroup G}
-    (hBH : B ≤ H) (hB : IsPGroup p B) : ∃ W : Subgroup G, IsSylowOf p W H ∧ B ≤ W := by
-  have hB' : IsPGroup p (B.subgroupOf H) := hB.comap_subtype
-  obtain ⟨S, hS⟩ := hB'.exists_le_sylow
-  refine ⟨(S : Subgroup H).map H.subtype, ⟨S, rfl⟩, fun b hb => ?_⟩
-  exact ⟨⟨b, hBH hb⟩, hS (show (⟨b, hBH hb⟩ : H) ∈ B.subgroupOf H from hb), rfl⟩
-
 private theorem r10a25_core {F : Subgroup G} {x z : G} (hxC : x ∈ centralizer (F : Set G))
     (hzN : z ∈ normalizer (F : Set G)) (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1)
     (hxsyl : IsSylowOf 3 (zpowers x) (centralizer (F : Set G)))
@@ -604,9 +561,9 @@ private theorem r10a25_core {F : Subgroup G} {x z : G} (hxC : x ∈ centralizer 
     Subgroup.centralizer_le_normalizer _
   have hBN : zpowers x ⊔ zpowers z ≤ normalizer (F : Set G) :=
     sup_le (zpowers_le.mpr (hCN hxC)) (zpowers_le.mpr hzN)
-  obtain ⟨W, hW, hBW⟩ := r10a25_exists_sylow_le hBN hBC.isPGroup
+  obtain ⟨W, hW, hBW⟩ := sr630e_exists_isSylowOf_le hBN hBC.isPGroup
   have hNC : normalizer (F : Set G) ≤ normalizer (centralizer (F : Set G) : Set G) :=
-    fun g hg => r10a25_mem_normalizer_centralizer hg
+    fun g hg => mem_normalizer_centralizer_of_mem_normalizer hg
   have hWC : IsSylowOf 3 (W ⊓ centralizer (F : Set G)) (centralizer (F : Set G)) :=
     hW.inf_of_le_normalizer hCN hNC
   have hcardX : Nat.card (zpowers x) = 3 := by
@@ -678,7 +635,7 @@ theorem mem_normalizer_S0 {P : Sylow 3 G} {M : Subgroup G} {x z : G} {T : Subgro
     CFSG.RankThreeEvenClassification.Helpers.pCoreOf_normal_subgroupOf 2 M M le_rfl
       (by rw [Subgroup.subgroupOf_self]; infer_instance)
   have hMN : M ≤ normalizer ((pCoreOf 2 M : Subgroup G) : Set G) :=
-    le_normalizer_of_normal_subgroupOf (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 M)
+    le_normalizer_of_normal_subgroupOf (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 M)
   have hEq : (smallRankS x T ⊓ pCoreOf 2 M : Subgroup G) =
       centralizer ({x} : Set G) ⊓ pCoreOf 2 M := by
     unfold smallRankS
@@ -719,15 +676,6 @@ open CFSG.Open CFSG.ABGLocalTools Subgroup
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-private theorem r10a26_le_normalizer_pCoreOf (M : Subgroup G) :
-    M ≤ normalizer (pCoreOf 2 M : Set G) := by
-  have hnorm : ((pCoreOf 2 M).subgroupOf M).Normal :=
-    CFSG.RankThreeEvenClassification.Helpers.pCoreOf_normal_subgroupOf 2 M M le_rfl
-      (by rw [Subgroup.subgroupOf_self]; infer_instance)
-  exact le_normalizer_of_normal_subgroupOf
-    (CFSG.RankThreeEvenClassification.Helpers.pCoreOf_le 2 M)
-
-omit [Finite G] in
 private theorem r10a26_S0_eq (x : G) (T M : Subgroup G) (hQT : pCoreOf 2 M ≤ T) :
     smallRankS x T ⊓ pCoreOf 2 M = pCoreOf 2 M ⊓ centralizer ({x} : Set G) := by
   unfold smallRankS
@@ -744,7 +692,7 @@ private theorem r10a26_normal_S0 (x : G) (T M : Subgroup G) (hSM : smallRankS x 
     ((smallRankS x T ⊓ pCoreOf 2 M).subgroupOf (smallRankS x T)).Normal := by
   have hSN : smallRankS x T ≤ normalizer ((smallRankS x T ⊓ pCoreOf 2 M : Subgroup G) : Set G) :=
     fun s hs => inf_normalizer_le_normalizer_inf
-      (Subgroup.mem_inf.mpr ⟨le_normalizer hs, r10a26_le_normalizer_pCoreOf M (hSM hs)⟩)
+      (Subgroup.mem_inf.mpr ⟨le_normalizer hs, AGLEmbeddingD2.le_normalizer_twoCore M (hSM hs)⟩)
   exact (normal_subgroupOf_iff_le_normalizer inf_le_left).mpr hSN
 
 omit [Finite G] in
@@ -778,7 +726,7 @@ theorem mem_centralizer_S0_of_coprime (_hS : Setting G) (hOut : KFactOutQ8Quater
   have hgnorm : g ∈ normalizer ((smallRankS x T ⊓ pCoreOf 2 M : Subgroup G) : Set G) := by
     rw [r10a26_S0_eq x T M hQT]
     exact inf_normalizer_le_normalizer_inf
-      (Subgroup.mem_inf.mpr ⟨r10a26_le_normalizer_pCoreOf M hgM, le_normalizer hgC⟩)
+      (Subgroup.mem_inf.mpr ⟨AGLEmbeddingD2.le_normalizer_twoCore M hgM, le_normalizer hgC⟩)
   exact hOut G (smallRankS x T) (smallRankS x T ⊓ pCoreOf 2 M) (smallRankR x z T) n hQ
     inf_le_left (r10a26_normal_S0 x T M hSM) hRS₀ hR g hgnorm hcop
 

@@ -193,7 +193,7 @@ theorem exists_hyp_map {K F : Type} [Field K] [Fintype K] [CharP K 2] [Field F] 
     intro e e'
     funext i
     show ιD (b.repr (e + e') i) = ιD (b.repr e i) + ιD (b.repr e' i)
-    rw [b.repr.map_add, Finsupp.add_apply, ιD.map_add]
+    rw [b.repr.map_add, add_apply, ιD.map_add]
   have hθ₀smul : ∀ (c : K) e, θ₀ (c • e) = algebraMap K F c • θ₀ e := by
     intro c e
     funext i

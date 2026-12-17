@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.SchurComplement
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SchurComplement
 
 public section
 
@@ -23,18 +24,10 @@ theorem exists_ne_zero_dot_eq_zero {n m : ℕ} (hmn : m < n) (A : Fin m → Fin 
   have hFx : F x = 0 := LinearMap.mem_ker.mp hxker
   exact congrFun hFx i
 
-theorem one_add_vecMulVec_mulVec {n : ℕ} (w θ x : Fin n → K) :
-    (1 + vecMulVec w θ).mulVec x = x + (θ ⬝ᵥ x) • w := by
-  rw [Matrix.add_mulVec, Matrix.one_mulVec, Matrix.vecMulVec_mulVec]
-  simp
-
-theorem det_one_add_vecMulVec {n : ℕ} (w θ : Fin n → K) : (1 + vecMulVec w θ).det = 1 + θ ⬝ᵥ w := by
-  rw [vecMulVec_eq Unit, det_one_add_replicateCol_mul_replicateRow]
-
 theorem exists_gl_one_add_vecMulVec (w θ : Fin 6 → K) (h : θ ⬝ᵥ w = 0) :
     ∃ σ : GL (Fin 6) K, (σ : Matrix (Fin 6) (Fin 6) K) = 1 + vecMulVec w θ := by
   have hdet : (1 + vecMulVec w θ).det ≠ 0 := by
-    rw [det_one_add_vecMulVec, h, add_zero]
+    rw [ComponentClassification.UnbalancedCatalog.EvenLinearSL.det_one_add_vecMulVec, h, add_zero]
     exact one_ne_zero
   exact ⟨Matrix.GeneralLinearGroup.mkOfDetNeZero _ hdet, rfl⟩
 

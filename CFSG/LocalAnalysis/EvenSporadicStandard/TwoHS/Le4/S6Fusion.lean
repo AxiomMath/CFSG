@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S6Core
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.S6Struct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -42,9 +45,9 @@ theorem sq_eq_of_orderOf_eq_four (H : FourHyp G L f) {c : G} (hc : c ∈ central
 theorem eq_one_or_eq_sq_of_mem {a : G} (H : FourHyp G L f) (haL : a ∈ L)
     (haC : a ∈ centralizer (L : Set G)) : a = 1 ∨ a = f ^ 2 := by
   have hmem : a ∈ (center L).map L.subtype := by
-    rw [map_center_eq_inf_centralizer]; exact ⟨haL, haC⟩
+    rw [center_map_subtype_eq_inf_centralizer]; exact ⟨haL, haC⟩
   rw [H.zent] at hmem
-  exact eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two H.orderOf_sq hmem
+  exact ProperTwoGeneratedCore.involution_zpowers_elements H.orderOf_sq hmem
 
 theorem sq_mem (H : FourHyp G L f) : f ^ 2 ∈ L := by
   obtain ⟨τ, -, hτ⟩ := H.exists_center_gen
@@ -145,7 +148,7 @@ theorem isTight_conj (H : FourHyp G L f) {s : G} (g : G)
       exact mul_mem hz (inv_mem hf2C)
     apply hucen
     have hmem : (u : G) ∈ (center L).map L.subtype := by
-      rw [map_center_eq_inf_centralizer]; exact ⟨u.2, by rw [hu]; exact hs2C⟩
+      rw [center_map_subtype_eq_inf_centralizer]; exact ⟨u.2, by rw [hu]; exact hs2C⟩
     obtain ⟨u₀, hu₀, hu₀e⟩ := hmem
     have : u₀ = u := Subtype.ext hu₀e
     rwa [this] at hu₀
@@ -309,7 +312,7 @@ theorem centralizer_sq_eq_sup (H : FourHyp G L f) {y : G} (hyf : y * f * y⁻¹ 
     (centralizer ({f ^ 2} : Set G)) hMK hKN
   have hne : (L ⊔ zpowers f).relIndex ((L ⊔ zpowers f) ⊔ zpowers y) ≠ 1 := by
     intro h1
-    exact hynot (Subgroup.relIndex_eq_one.1 h1 (mem_sup_right (mem_zpowers y)))
+    exact hynot (Subgroup.relIndex_eq_one.1 h1 (Subgroup.mem_sup_right (mem_zpowers y)))
   have h2 : ((L ⊔ zpowers f) ⊔ zpowers y).relIndex (centralizer ({f ^ 2} : Set G)) = 1 := by
     set a := (L ⊔ zpowers f).relIndex ((L ⊔ zpowers f) ⊔ zpowers y) with ha
     set b := ((L ⊔ zpowers f) ⊔ zpowers y).relIndex (centralizer ({f ^ 2} : Set G)) with hb

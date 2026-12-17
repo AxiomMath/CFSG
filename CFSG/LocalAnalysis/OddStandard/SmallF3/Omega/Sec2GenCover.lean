@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2TrComp
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2Pocket
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -82,25 +83,6 @@ theorem isSL23Mod_comap [Finite A] [Finite P] (h : OddCentralCover ρ) {K : Subg
 
 end OddCentralCover
 
-theorem commutatorElement_mul_central {A : Type*} [Group A] (a b n : A) (hn : n ∈ center A) :
-    ⁅a * n, b⁆ = ⁅a, b⁆ := by
-  have h1 : n * b * n⁻¹ = b := by
-    rw [mul_inv_eq_iff_eq_mul]
-    exact (Subgroup.mem_center_iff.mp hn b).symm
-  calc ⁅a * n, b⁆ = a * (n * b * n⁻¹) * a⁻¹ * b⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [h1]
-    _ = ⁅a, b⁆ := (commutatorElement_def a b).symm
-
-theorem commutatorElement_mul_central_right {A : Type*} [Group A] (a b n : A)
-    (hn : n ∈ center A) : ⁅a, b * n⁆ = ⁅a, b⁆ := by
-  have h1 : n * a⁻¹ = a⁻¹ * n := (Subgroup.mem_center_iff.mp hn a⁻¹).symm
-  calc ⁅a, b * n⁆ = a * b * (n * a⁻¹) * n⁻¹ * b⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = a * b * (a⁻¹ * n) * n⁻¹ * b⁻¹ := by rw [h1]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-    _ = ⁅a, b⁆ := (commutatorElement_def a b).symm
-
 theorem eq_top_of_map_eq_top {A P : Type*} [Group A] [Group P] (ρ : A →* P)
     (hker : ρ.ker ≤ center A) (hperf : commutator A = ⊤) {M : Subgroup A}
     (hM : ⊤ ≤ M.map ρ) : M = ⊤ := by
@@ -114,7 +96,7 @@ theorem eq_top_of_map_eq_top {A P : Type*} [Group A] [Group P] (ρ : A →* P)
     intro g₁ _ g₂ _
     obtain ⟨m₁, hm₁, n₁, hn₁, rfl⟩ := hlift g₁
     obtain ⟨m₂, hm₂, n₂, hn₂, rfl⟩ := hlift g₂
-    rw [commutatorElement_mul_central _ _ _ hn₁, commutatorElement_mul_central_right _ _ _ hn₂,
+    rw [ggComm_mul_central_left _ _ _ hn₁, commutatorElement_mul_of_mem_center _ _ _ hn₂,
       commutatorElement_def]
     exact mul_mem (mul_mem (mul_mem hm₁ hm₂) (inv_mem hm₁)) (inv_mem hm₂)
   rw [hperf] at hcomm

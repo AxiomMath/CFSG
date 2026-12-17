@@ -98,8 +98,8 @@ theorem commutator_zm_vv_ne_bot (hC : CentHyp 𝔛) (hb : 4 < critDist 𝔛)
     rw [hV₁def, map_conj_conjCl_zm h, hgα]
   have hV₁le : V₁ ≤ conjCl (stab 𝔛 ν) (ZM 𝔛 α) ⊔ V := by
     have e : (V₁ ⊔ V).map (MulAut.conj g).toMonoidHom = V₁ ⊔ V :=
-      map_conj_eq_of_mem_normalizer (hN hg)
-    rw [Subgroup.map_sup, hV₁g, map_conj_eq_of_mem_normalizer (hVn hg)] at e
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hN hg)
+    rw [Subgroup.map_sup, hV₁g, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hVn hg)] at e
     rw [e]
     exact le_sup_left
   have hZδV : ZM 𝔛 δ ≤ Vv 𝔛 δ := zm_le_vv h hδ
@@ -119,14 +119,14 @@ theorem commutator_zm_vv_ne_bot (hC : CentHyp 𝔛) (hb : 4 < critDist 𝔛)
     rwa [hgeoγδ] at this
   have hZn : stab 𝔛 γ ≤ Subgroup.normalizer (ZM 𝔛 γ : Set 𝔘) := stab_le_normalizer_zm _ γ
   have hdν : (puAmalgam h.le).treeGraph.dist α ν = 2 := by
-    rw [hνdef, ← hgα, dist_smul, hdγ]
+    rw [hνdef, ← hgα, PU.dist_smul, hdγ]
   have hV₁gs : conjCl (stab 𝔛 ν) (ZM 𝔛 α) ≤ stab 𝔛 γ := by
     refine iSup₂_le fun k hk => ?_
     rw [← zm_smul]
-    refine zm_le_stab_of_dist_le _ ((isMVtx_smul _ k α).mpr hα) hb0 ?_
+    refine zm_le_stab_of_dist_le _ ((PU.isMVtx_smul _ k α).mpr hα) hb0 ?_
     have hkν : k • ν = ν := (mem_stab _).mp hk
     have h1 : (puAmalgam h.le).treeGraph.dist (k • α) ν = 2 := by
-      have e := dist_smul _ k α ν
+      have e := PU.dist_smul _ k α ν
       rw [hkν] at e
       rw [e, hdν]
     have := dist_triangle 𝔛 (k • α) ν γ
@@ -136,10 +136,10 @@ theorem commutator_zm_vv_ne_bot (hC : CentHyp 𝔛) (hb : 4 < critDist 𝔛)
   have hVs : V ≤ stab 𝔛 γ := by
     refine iSup₂_le fun k hk => ?_
     rw [← zm_smul]
-    refine zm_le_stab_of_dist_le _ ((isMVtx_smul _ k γ).mpr hγ) hb0 ?_
+    refine zm_le_stab_of_dist_le _ ((PU.isMVtx_smul _ k γ).mpr hγ) hb0 ?_
     have hkα : k • α = α := (mem_stab _).mp hk
     have h1 : (puAmalgam h.le).treeGraph.dist (k • γ) α = 2 := by
-      have e := dist_smul _ k γ α
+      have e := PU.dist_smul _ k γ α
       rw [hkα] at e
       rw [e, tdist_comm, hdγ]
     have := dist_triangle 𝔛 (k • γ) α γ
@@ -159,9 +159,9 @@ theorem commutator_zm_vv_ne_bot (hC : CentHyp 𝔛) (hb : 4 < critDist 𝔛)
     rw [← zm_smul, ← Subgroup.commutator_eq_bot_iff_le_centralizer]
     exact hall k hk
   have hkν : k • ν = ν := (mem_stab _).mp hk
-  have hkαM : IsMVtx 𝔛 (k • α) := (isMVtx_smul _ k α).mpr hα
+  have hkαM : IsMVtx 𝔛 (k • α) := (PU.isMVtx_smul _ k α).mpr hα
   have hdkα : (puAmalgam h.le).treeGraph.dist (k • α) ν = 2 := by
-    have e := dist_smul _ k α ν
+    have e := PU.dist_smul _ k α ν
     rw [hkν] at e
     rw [e, hdν]
   have hδ₁ν : (puAmalgam h.le).treeGraph.Adj (geo 𝔛 α δ 1) ν := by
@@ -192,7 +192,7 @@ theorem commutator_zm_vv_ne_bot (hC : CentHyp 𝔛) (hb : 4 < critDist 𝔛)
   rw [← hgeo] at h43
   intro hbot
   apply h43
-  have hνM : IsMVtx 𝔛 ν := (isMVtx_smul _ g γ).mpr hγ
+  have hνM : IsMVtx 𝔛 ν := (PU.isMVtx_smul _ g γ).mpr hγ
   have hVδ₁ : Vv 𝔛 δ ≤ Qv 𝔛 (geo 𝔛 α δ 1) := vv_le_qv_of_dist h hδ (by
     rw [tdist_comm, hdδ₁δ]; omega)
   refine le_qv_of_le_centralizer _ hC hνM hδ₁ν.symm hVδ₁ ?_

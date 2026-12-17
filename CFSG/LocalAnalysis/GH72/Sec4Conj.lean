@@ -2,6 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.GH72.G3a
 public import CFSG.LocalAnalysis.GH72.Sec4Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_3
 
 public section
 
@@ -14,19 +21,6 @@ namespace G4b
 section Transport
 
 variable {G G' : Type*} [Group G] [Group G']
-
-theorem map_centralizer (φ : G ≃* G') (H : Subgroup G) :
-    (centralizer (H : Set G)).map φ.toMonoidHom =
-      centralizer ((H.map φ.toMonoidHom : Subgroup G') : Set G') := by
-  ext y
-  rw [mem_map_equiv, mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · rintro h _ ⟨x, hx, rfl⟩
-    apply φ.symm.injective
-    simpa using h x hx
-  · intro h x hx
-    have := congrArg φ.symm (h (φ x) ⟨x, hx, rfl⟩)
-    simpa using this
 
 theorem map_C (φ : G ≃* G') (a : G) : (C a).map φ.toMonoidHom = C (φ a) := by
   ext y
@@ -43,32 +37,6 @@ theorem map_sInf_equiv (e : G ≃* G') (s : Set (Subgroup G)) :
   rw [MulEquiv.coe_mapSubgroup] at h
   rw [h, sInf_image]
 
-theorem map_sSup_equiv (e : G ≃* G') (s : Set (Subgroup G)) :
-    (sSup s).map e.toMonoidHom = sSup ((fun N : Subgroup G => N.map e.toMonoidHom) '' s) := by
-  have h := OrderIso.map_sSup e.mapSubgroup s
-  rw [MulEquiv.coe_mapSubgroup] at h
-  rw [h, sSup_image]
-
-theorem map_map_symm (e : G ≃* G') (N : Subgroup G') :
-    (N.map e.symm.toMonoidHom).map e.toMonoidHom = N := by
-  rw [map_map]
-  convert map_id N
-  ext x
-  simp
-
-theorem map_oddCore {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
-    (CFSG.oddCore X).map e.toMonoidHom = CFSG.oddCore Y := by
-  rw [CFSG.oddCore, CFSG.oddCore, map_sSup_equiv]
-  congr 1
-  ext N
-  simp only [Set.mem_image, Set.mem_ofPred_eq]
-  constructor
-  · rintro ⟨N', ⟨hN', hodd⟩, rfl⟩
-    exact ⟨hN'.map _ e.surjective, by rwa [card_map_of_injective e.injective]⟩
-  · rintro ⟨hN, hodd⟩
-    refine ⟨N.map e.symm.toMonoidHom, ⟨hN.map _ e.symm.surjective, ?_⟩, map_map_symm e N⟩
-    rwa [card_map_of_injective e.symm.injective]
-
 theorem comp_subtype_eq (φ : G ≃* G') (H : Subgroup G) :
     φ.toMonoidHom.comp H.subtype =
       (H.map φ.toMonoidHom).subtype.comp
@@ -80,7 +48,7 @@ theorem map_O (φ : G ≃* G') (H : Subgroup G) :
     (O H).map φ.toMonoidHom = O (H.map φ.toMonoidHom) := by
   rw [O, O, map_map, comp_subtype_eq, ← map_map]
   congr 1
-  exact map_oddCore (H.equivMapOfInjective φ.toMonoidHom φ.injective)
+  exact ComponentClassification.AschbacherTheorem3.map_oddCore_equiv (H.equivMapOfInjective φ.toMonoidHom φ.injective)
 
 theorem image_normal_two_pow_index {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
     (fun N : Subgroup X => N.map e.toMonoidHom) ''
@@ -93,55 +61,12 @@ theorem image_normal_two_pow_index {X Y : Type*} [Group X] [Group Y] (e : X ≃*
     exact ⟨hN'.map _ e.surjective, n, (index_map_equiv N' e).trans hn⟩
   · rintro ⟨hN, n, hn⟩
     exact ⟨N.map e.symm.toMonoidHom, ⟨hN.map _ e.symm.surjective, n,
-      (index_map_equiv N e.symm).trans hn⟩, map_map_symm e N⟩
+      (index_map_equiv N e.symm).trans hn⟩, map_symm_map' e N⟩
 
 theorem map_O2 (φ : G ≃* G') (H : Subgroup G) :
     (O2 H).map φ.toMonoidHom = O2 (H.map φ.toMonoidHom) := by
   rw [O2, O2, CFSG.GorensteinWalter.twoResidualOf, CFSG.GorensteinWalter.twoResidualOf, map_map,
     comp_subtype_eq, ← map_map, map_sInf_equiv, image_normal_two_pow_index]
-
-theorem mem_map_conj {H : Subgroup G} {g x : G} :
-    x ∈ H.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ H := by
-  rw [mem_map_equiv, MulAut.conj_symm_apply]
-
-theorem conj_mem_map_conj {H : Subgroup G} {g x : G} (hx : x ∈ H) :
-    g * x * g⁻¹ ∈ H.map (MulAut.conj g).toMonoidHom :=
-  ⟨x, hx, rfl⟩
-
-theorem map_conj_map_conj (H : Subgroup G) (g h : G) :
-    (H.map (MulAut.conj g).toMonoidHom).map (MulAut.conj h).toMonoidHom =
-      H.map (MulAut.conj (h * g)).toMonoidHom := by
-  rw [map_map]
-  congr 1
-  ext x
-  simp [mul_assoc]
-
-theorem map_conj_one (H : Subgroup G) : H.map (MulAut.conj (1 : G)).toMonoidHom = H := by
-  convert map_id H
-  ext x
-  simp
-
-theorem map_conj_map_conj_inv (H : Subgroup G) (g : G) :
-    (H.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = H := by
-  rw [map_conj_map_conj, mul_inv_cancel, map_conj_one]
-
-theorem map_conj_le_map_conj_iff {H K : Subgroup G} (g : G) :
-    H.map (MulAut.conj g).toMonoidHom ≤ K.map (MulAut.conj g).toMonoidHom ↔ H ≤ K :=
-  map_le_map_iff_of_injective (MulAut.conj g).injective
-
-theorem map_conj_le_iff {H K : Subgroup G} (g : G) :
-    H.map (MulAut.conj g).toMonoidHom ≤ K ↔ H ≤ K.map (MulAut.conj g⁻¹).toMonoidHom := by
-  rw [← map_conj_le_map_conj_iff g⁻¹, CFSG.GH72.map_conj_inv_map_conj]
-
-theorem mem_normalizer_of_conj_mem {H : Subgroup G} {n : G} (h₁ : ∀ h ∈ H, n * h * n⁻¹ ∈ H)
-    (h₂ : ∀ h ∈ H, n⁻¹ * h * n ∈ H) : n ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff]
-  intro h
-  constructor
-  · exact h₁ h
-  · intro hh
-    have := h₂ _ hh
-    simpa [mul_assoc] using this
 
 theorem IsMaxInvIn.map {p : ℕ} {A H P : Subgroup G} (hP : IsMaxInvIn p A H P) (φ : G ≃* G') :
     IsMaxInvIn p (A.map φ.toMonoidHom) (H.map φ.toMonoidHom) (P.map φ.toMonoidHom) := by
@@ -162,7 +87,7 @@ theorem IsMaxInvIn.map {p : ℕ} {A H P : Subgroup G} (hP : IsMaxInvIn p A H P) 
         rwa [map_map, show φ.symm.toMonoidHom.comp φ.toMonoidHom = MonoidHom.id G by
           ext; simp, map_id] at this
     rw [← hQ']
-    exact (map_map_symm φ Q).symm
+    exact (map_symm_map' φ Q).symm
 
 theorem IsE16.map {E : Subgroup G} (hE : IsE16 E) (φ : G ≃* G') : IsE16 (E.map φ.toMonoidHom) := by
   obtain ⟨⟨hc, h2⟩, h16⟩ := hE
@@ -227,12 +152,6 @@ theorem S₁_le_centralizer_S₂ : 𝔖.S₁ ≤ centralizer (𝔖.S₂ : Set G)
   intro y hy
   exact (mem_centralizer_iff.1 (𝔖.decomp.commute hy) x hx).symm
 
-theorem S_le_C_z₂ : (𝔖.S : Subgroup G) ≤ C 𝔖.z₂ := by
-  rw [← 𝔖.decomp.sup_eq]
-  refine sup_le (fun y hy => ?_) 𝔖.hz₂.2.2
-  rw [mem_centralizer_singleton_iff]
-  exact (mem_centralizer_iff.1 ((S₁_le_centralizer_S₂ 𝔖) hy) _ 𝔖.hz₂.1).symm
-
 variable {A : Subgroup G}
 
 theorem X_le_A : 𝔖.X A ≤ A := inf_le_left
@@ -261,7 +180,7 @@ theorem z₁_mem_X : 𝔖.z₁ ∈ 𝔖.X A :=
     𝔖.hz₁.1⟩
 
 theorem z₂_mem_Y : 𝔖.z₂ ∈ 𝔖.Y A :=
-  ⟨(dd_e16_split _ _ _ 𝔖.decomp A hAS hA).2.2.2 _ ((S₂_le_S 𝔖) 𝔖.hz₂.1) (S_le_C_z₂ 𝔖) 𝔖.hz₂.2.1,
+  ⟨(dd_e16_split _ _ _ 𝔖.decomp A hAS hA).2.2.2 _ ((S₂_le_S 𝔖) 𝔖.hz₂.1) (Sec4Setting.S_le_C_z₂ 𝔖) 𝔖.hz₂.2.1,
     𝔖.hz₂.1⟩
 
 theorem normalizer_le_normalizer_X : normalizer (A : Set G) ≤ normalizer (𝔖.X A : Set G) := by
@@ -275,7 +194,7 @@ theorem normalizer_le_normalizer_X : normalizer (A : Set G) ≤ normalizer (𝔖
     · exact (mem_S₁_of_isConj 𝔖) hh.2 (hAS hnh) (orderOf_eq_two_of_isE16 hA hh.1 h1)
         (isConj_iff.2 ⟨n, rfl⟩)
   intro n hn
-  exact mem_normalizer_of_conj_mem (key n hn) (fun h hh => by
+  exact mem_normalizer_of_both (key n hn) (fun h hh => by
     simpa using key n⁻¹ (inv_mem hn) h hh)
 
 theorem normalizer_le_normalizer_Y : normalizer (A : Set G) ≤ normalizer (𝔖.Y A : Set G) := by
@@ -289,7 +208,7 @@ theorem normalizer_le_normalizer_Y : normalizer (A : Set G) ≤ normalizer (𝔖
     · exact (mem_S₂_of_isConj 𝔖) hh.2 (hAS hnh) (orderOf_eq_two_of_isE16 hA hh.1 h1)
         (isConj_iff.2 ⟨n, rfl⟩)
   intro n hn
-  exact mem_normalizer_of_conj_mem (key n hn) (fun h hh => by
+  exact mem_normalizer_of_both (key n hn) (fun h hh => by
     simpa using key n⁻¹ (inv_mem hn) h hh)
 
 end Fusion
@@ -304,22 +223,13 @@ theorem map_centralizer_core {G' : Type*} [Group G'] (φ : G ≃* G') (Z : Subgr
       ⁅O2 (centralizer ((Z.map φ.toMonoidHom : Subgroup G') : Set G')),
           O2 (centralizer ((Z.map φ.toMonoidHom : Subgroup G') : Set G'))⁆ ⊔
         O (centralizer ((Z.map φ.toMonoidHom : Subgroup G') : Set G')) := by
-  rw [Subgroup.map_sup, map_commutator, map_O2, map_O, map_centralizer]
-
-theorem mem_normalizer_iff_map_conj_eq' {H : Subgroup G} {g : G} :
-    g ∈ normalizer (H : Set G) ↔ H.map (MulAut.conj g).toMonoidHom = H :=
-  mem_normalizer_iff_map_conj_eq
-
-theorem mem_normalizer_centralizer {Z : Subgroup G} {n : G} (hn : n ∈ normalizer (Z : Set G)) :
-    n ∈ normalizer (centralizer (Z : Set G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq'] at hn ⊢
-  rw [map_centralizer, hn]
+  rw [Subgroup.map_sup, map_commutator, map_O2, map_O, map_centralizer_of_equiv]
 
 theorem mem_normalizer_centralizer_core {Z : Subgroup G} {n : G}
     (hn : n ∈ normalizer (Z : Set G)) :
     n ∈ normalizer ((⁅O2 (centralizer (Z : Set G)), O2 (centralizer (Z : Set G))⁆ ⊔
       O (centralizer (Z : Set G)) : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_map_conj_eq'] at hn ⊢
+  rw [mem_normalizer_iff_map] at hn ⊢
   rw [map_centralizer_core, hn]
 
 end Automorphisms
@@ -327,12 +237,6 @@ end Automorphisms
 section Sylow
 
 variable {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-
-theorem isSylowOf_of_sylow_le (P : Sylow p G) {K : Subgroup G} (hPK : (P : Subgroup G) ≤ K) :
-    ABGLocalTools.IsSylowOf p P K := by
-  rw [ABGLocalTools.isSylowOf_iff]
-  refine ⟨hPK, P.isPGroup, fun h => P.not_dvd_index (h.trans ?_)⟩
-  exact relIndex_dvd_index_of_le hPK
 
 end Sylow
 
@@ -349,7 +253,7 @@ theorem exists_mem_normalizer_conj_eq {z t : G} (hzS : (𝔖.S : Subgroup G) ≤
   have hAC : A ≤ C t := fun a ha => mem_centralizer_singleton_iff.2 (comm_of_isE16 hA ha ht)
   set P : Subgroup G := (𝔖.S : Subgroup G).map (MulAut.conj k).toMonoidHom with hP
   have hPC : ABGLocalTools.IsSylowOf 2 P (C t) := by
-    have h := isSylowOf_map_hom (isSylowOf_of_sylow_le 𝔖.S hzS) (MulAut.conj k).toMonoidHom
+    have h := isSylowOf_map_hom (Quasithin.F134.LieF4.isSylowOf_of_sylow 𝔖.S hzS) (MulAut.conj k).toMonoidHom
     rwa [map_C, MulAut.conj_apply, hk] at h
   have hA2 : IsPGroup 2 A := by
     refine IsPGroup.of_card (n := 4) ?_
@@ -367,18 +271,18 @@ theorem exists_mem_normalizer_conj_eq {z t : G} (hzS : (𝔖.S : Subgroup G) ≤
       _ = t := by rw [hk, hct]
   have hAg : A ≤ (𝔖.S : Subgroup G).map (MulAut.conj g).toMonoidHom := by
     intro a ha
-    rw [mem_map_conj]
+    rw [mem_map_conj_iff']
     have h1 : c * a * c⁻¹ ∈ P := hcA ⟨a, ha, rfl⟩
-    rw [hP, mem_map_conj] at h1
+    rw [hP, mem_map_conj_iff'] at h1
     simpa [hg, mul_assoc] using h1
   set A' : Subgroup G := A.map (MulAut.conj g⁻¹).toMonoidHom with hA'
   have hA'S : A' ≤ 𝔖.S := by
-    rw [hA', map_conj_le_iff, inv_inv]
+    rw [hA', Quasithin.MS93.map_conj_le_iff, inv_inv]
     exact hAg
   have hA'E : IsE16 A' := IsE16.map hA (MulAut.conj g⁻¹)
   obtain ⟨s, hs, hsA⟩ := Sec3Setting.lemma_3_1 𝔖.toSec3Setting A A' hAS hA'S hA hA'E g⁻¹ rfl
   refine ⟨g * s, ?_, ?_⟩
-  · rw [mem_normalizer_iff_map_conj_eq', ← map_conj_map_conj, hsA, hA', map_conj_map_conj_inv]
+  · rw [mem_normalizer_iff_map, ← Subgroup.map_conj_map_conj, hsA, hA', conj_inv_conj]
   · have hsz : s * z * s⁻¹ = z := by
       have := mem_centralizer_singleton_iff.1 (hzS hs)
       calc s * z * s⁻¹ = (s * z) * s⁻¹ := rfl
@@ -394,14 +298,14 @@ theorem exists_mem_normalizer_conj_eq_of_mem_X {x : G} (hx : x ∈ 𝔖.X A) (hx
 
 theorem exists_mem_normalizer_conj_eq_of_mem_Y {y : G} (hy : y ∈ 𝔖.Y A) (hy1 : y ≠ 1) :
     ∃ n ∈ normalizer (A : Set G), n * 𝔖.z₂ * n⁻¹ = y :=
-  exists_mem_normalizer_conj_eq 𝔖 hAS hA (S_le_C_z₂ 𝔖) hy.1
+  exists_mem_normalizer_conj_eq 𝔖 hAS hA (Sec4Setting.S_le_C_z₂ 𝔖) hy.1
     (𝔖.fusion.conj₂ _ 𝔖.hz₂.1 y hy.2 𝔖.hz₂.2.1 (orderOf_eq_two_of_isE16 hA hy.1 hy1))
 
 theorem normalizer_le_normalizer_M : normalizer (A : Set G) ≤ normalizer (𝔖.M A : Set G) :=
-  fun _ hn => mem_normalizer_centralizer (normalizer_le_normalizer_X 𝔖 hAS hA hn)
+  fun _ hn => mem_normalizer_centralizer_of_mem (normalizer_le_normalizer_X 𝔖 hAS hA hn)
 
 theorem normalizer_le_normalizer_N : normalizer (A : Set G) ≤ normalizer (𝔖.N A : Set G) :=
-  fun _ hn => mem_normalizer_centralizer (normalizer_le_normalizer_Y 𝔖 hAS hA hn)
+  fun _ hn => mem_normalizer_centralizer_of_mem (normalizer_le_normalizer_Y 𝔖 hAS hA hn)
 
 theorem normalizer_le_normalizer_M₀ : normalizer (A : Set G) ≤ normalizer (𝔖.M₀ A : Set G) :=
   fun _ hn => mem_normalizer_centralizer_core (normalizer_le_normalizer_X 𝔖 hAS hA hn)
@@ -443,7 +347,7 @@ theorem remark_4_6 :
         rcases hT with rfl | rfl
         exacts [S₁_le_S 𝔖, S₂_le_S 𝔖]
       ext a
-      simp only [mem_inf, mem_map_conj]
+      simp only [mem_inf, mem_map_conj_iff']
       refine ⟨fun ⟨haA, haT⟩ => ⟨haA, ?_⟩, fun ⟨haA, haT⟩ => ⟨haA, ?_⟩⟩
       · by_cases ha1 : a = 1
         · rw [ha1]
@@ -455,7 +359,7 @@ theorem remark_4_6 :
       · by_cases ha1 : a = 1
         · rw [ha1]
           simp
-        · have hS := (mem_map_conj).1 (hAg haA)
+        · have hS := (mem_map_conj_iff').1 (hAg haA)
           exact hmem haT hS (orderOf_eq_two_of_isE16 hA haA ha1)
             (isConj_iff.2 ⟨g⁻¹, by group⟩)
     exact ⟨key (Or.inl rfl), key (Or.inr rfl)⟩
@@ -466,3 +370,15 @@ theorem remark_4_6 :
 end Sec4Setting
 
 end CFSG.GH72
+
+end
+
+namespace CFSG.GH72.Sec4Setting
+open Subgroup
+variable {G : Type} [Group G] [Finite G] {A : Subgroup G}
+
+omit [Finite G] in
+public theorem A_le_C (hA : IsE16 A) {t : G} (ht : t ∈ A) : A ≤ C t := fun _ ha =>
+  mem_centralizer_singleton_iff.mpr (G4b.comm_of_isE16 hA ha ht)
+
+end CFSG.GH72.Sec4Setting

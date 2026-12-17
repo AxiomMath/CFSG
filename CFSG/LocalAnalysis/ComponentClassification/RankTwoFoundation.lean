@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.Asc76YLemma42
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76S5Final
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoOddLieFinal
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4EndGame
+import CFSG.Shared.Goldschmidt.Final
 
 public section
 

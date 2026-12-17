@@ -12,11 +12,6 @@ namespace CFSG.OddStandard
 
 open Subgroup CFSG.Open CFSG.Blueprint CFSG.Blueprint.NativeSporadic
 
-theorem oddLieType_of_lieModel_of_ne_two {G : Type} [Group G]
-    {τ : Assembly.LowTwoRank.StatedLieTag} {n p k : ℕ} (h : LieModel G τ n p k) (hp : p.Prime)
-    (hp2 : p ≠ 2) : OddLieType G :=
-  ⟨τ, n, p, k, hp, hp2, CFSG.Blueprint.LieModel.admissible h, h⟩
-
 theorem exists_intrinsic_twoComponent {G : Type} [Group G] [Finite G] {L : Subgroup G}
     (hL : standardComponentIsStandard L) (hev : Even (Nat.card (center L))) :
     ∃ z : G, orderOf z = 2 ∧ z ∈ L ∧ L ≤ centralizer ({z} : Set G) ∧

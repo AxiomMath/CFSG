@@ -86,7 +86,7 @@ theorem s15k_six_om6 {S : Type} [Group S] (h : IsOmegaMinus S 6 1) :
   let e' : S ≃* CFSG.ClassicalGroups.UnitaryFlag.hypSU hU 2 0 :=
     e.trans (CFSG.ClassicalGroups.UnitaryFlag.hypTransport hU hR).symm
   have hcard : Nat.card (CFSG.ClassicalGroups.UnitaryFlag.hypSU hU 2 0) = 25920 := by
-    rw [CFSG.GH74.GLS.Stage2.Signalizer.Odd87.card_hypSU_four hU]
+    rw [K330Cfg.k330c_card_hypSU_four hU]
     norm_num
   have hS : Nat.card S = 25920 := (Nat.card_congr e'.toEquiv).trans hcard
   refine ⟨hS, ?_⟩

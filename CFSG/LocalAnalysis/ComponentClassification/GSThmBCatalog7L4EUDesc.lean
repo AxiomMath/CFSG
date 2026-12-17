@@ -59,7 +59,7 @@ theorem det_sq_of_split_descent (hp2 : p ≠ 2) {A : Matrix (Fin 4) (Fin 4) K} {
     (hψ : ∀ v, CatalogueBOrthogonalDescent.originalQuadratic B' v = (ψ v).det) :
     ∃ u : K, h.norm u = 1 ∧ A.det = u ^ 2 := by
   classical
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2 : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have h2₀ : (2 : h.fixedField) ≠ 0 := fun h0 => h2 (by
     have h1 := congrArg h.fixedField.subtype h0
     rwa [map_ofNat, map_zero] at h1)

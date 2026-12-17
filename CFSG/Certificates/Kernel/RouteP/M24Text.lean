@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.RouteP.M24Text
 public import Certificates.Data.RouteP.M24Defect
 public import CFSG.Certificates.Kernel.RouteP.TextSlp
 public import CFSG.Certificates.Kernel.RouteP.TextSplit
+import CFSG.Init.Data.String.Bootstrap
 
 public section
 
@@ -79,13 +80,6 @@ theorem splitSepL_two (a c : Char) (cs : List Char) :
     (by simp only [List.length_cons, List.length_nil]; omega)]
   simp
 
-theorem foldl_congr_mem {α β : Type} (f g : β → α → β) :
-    ∀ (l : List α) (y : β), (∀ x ∈ l, ∀ y, f y x = g y x) → l.foldl f y = l.foldl g y
-  | [], _, _ => rfl
-  | x :: l, y, h => by
-    rw [List.foldl_cons, List.foldl_cons, h x (by simp) y,
-      foldl_congr_mem f g l _ fun z hz => h z (by simp [hz])]
-
 theorem foldl_toArray {α β : Type} (F : Array β → α → Array β) (G : List β → α → List β) :
     ∀ (l : List α) (y : List β), (∀ x ∈ l, ∀ y : List β, F y.toArray x = (G y x).toArray) →
       l.foldl F y.toArray = (l.foldl G y).toArray
@@ -117,7 +111,7 @@ theorem tok_eq {t : List Char} (h : (t.isEmpty || digitsL t) = true) :
 theorem parseNats_ofList {l : List Char} (h : natsOKL l = true) :
     parseNats (String.ofList l) = natsL l := by
   unfold parseNats natsL
-  rw [sp_eq, splitOn_ofList, ← splitK_eq]
+  rw [space_eq, splitOn_ofList, ← splitK_eq]
   exact filterMap_congr' _ _ _ _ fun t ht => tok_eq (List.all_eq_true.1 h t ht)
 
 theorem parseWord_ofList (b : List Char) : parseWord (String.ofList b) = m24WordL b := by
@@ -133,7 +127,7 @@ theorem treeTab_ofList {cs : List Char} (e : treeText = String.ofList cs)
   unfold treeOKL at h
   have hl' := List.all_eq_true.1 h l hl
   unfold treeStepL
-  rw [sp_eq, splitOn_ofList, ← splitK_eq]
+  rw [space_eq, splitOn_ofList, ← splitK_eq]
   generalize splitK ' ' l = ts at hl' ⊢
   rcases ts with _ | ⟨u, _ | ⟨v, _ | ⟨b, _ | ⟨w, ts⟩⟩⟩⟩
   · rfl

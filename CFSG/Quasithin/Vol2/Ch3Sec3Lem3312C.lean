@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3312B
 public import CFSG.Quasithin.Vol2.Ch3Sec3KGSylow
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,23 +13,10 @@ open scoped Pointwise commutatorElement
 
 namespace L3312
 
-theorem eq_one_of_odd_of_mem {X : Type} [Group X] {S : Subgroup X} (hS : IsPGroup 2 ↥S) {d : X}
-    (hdS : d ∈ S) (hodd : Odd (orderOf d)) : d = 1 := by
-  obtain ⟨k, hk⟩ := hS ⟨d, hdS⟩
-  have h1 : d ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one h1)
-  rcases i with _ | i
-  · rw [pow_zero] at hi
-    exact orderOf_eq_one_iff.mp hi
-  · exfalso
-    obtain ⟨m, hm⟩ := hodd
-    rw [hi, pow_succ] at hm
-    omega
-
 theorem AutSylowSelfNorm.oddNorm {Q : Type} [Group Q] (h : AutSylowSelfNorm Q) (B : Subgroup Q) :
     OddNorm Q B := by
   intro A S hA hS _ d hd hodd
-  rw [eq_one_of_odd_of_mem hS.2.1 (h A S hA hS hd) hodd]
+  rw [F53Push.eq_one_of_odd_of_mem hS.2.1 (h A S hA hS hd) hodd]
   exact Subgroup.one_mem _
 
 theorem oddNorm_top (Q : Type) [Group Q] : OddNorm Q ⊤ := by

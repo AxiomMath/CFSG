@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL3T43
 public import CFSG.ClassicalInvolution.Q3.TL4Mdl117Brg
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -146,10 +147,6 @@ theorem orderOf_mkQ_embW (c : Fin k ↪ Fin n) (hc : ∃ x, x ∉ Set.range c) (
       exact absurd this (by show (0 : ZMod 2) ≠ 1; decide)
   exact orderOf_injective _ hinj w
 
-theorem memLC_eq' (ι : Fin 4 ↪ Fin n) (b : Bool) :
-    memLC (ι 0) (ι 1) (ι 2) (ι 3) b = (if b then kList else kStarList).map (embed ι) :=
-  TL4.Mdl117.memLC_eq ι b
-
 theorem mem_localList_iff (b : Bool) (a : Wr 4) :
     a ∈ (if b then kList else kStarList) ↔ a ∈ (bif b then kQ else kQStar) := by
   cases b <;> rfl
@@ -198,7 +195,7 @@ theorem exists_memBar_eq_memLC (e : Fin 4 ↪ Fin n) (α : Finset (Fin n)) (h : 
         exact ⟨false, by rw [hc₂, h2]⟩
   obtain ⟨b', hb'⟩ := hperm
   refine ⟨b', fun x => ?_⟩
-  rw [mem_memBar_iff', memLC_eq' e b']
+  rw [mem_memBar_iff', CFSG.ClassicalInvolution.Q3.TL4.Mdl117.memLC_eq e b']
   constructor
   · rintro ⟨a, ha, rfl⟩
     rw [← hb'] at ha
@@ -218,19 +215,19 @@ theorem conj_mem_memLC (e : Fin 4 ↪ Fin n) (σ : Equiv.Perm (Fin n)) (b : Bool
     (hx : x ∈ memLC (e 0) (e 1) (e 2) (e 3) b) :
     ofPerm σ * x * (ofPerm σ)⁻¹ ∈
       memLC (σ (e 0)) (σ (e 1)) (σ (e 2)) (σ (e 3)) b := by
-  rw [memLC_eq'] at hx
+  rw [CFSG.ClassicalInvolution.Q3.TL4.Mdl117.memLC_eq] at hx
   obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hx
-  have := memLC_eq' (e.trans σ.toEmbedding) b
+  have := CFSG.ClassicalInvolution.Q3.TL4.Mdl117.memLC_eq (e.trans σ.toEmbedding) b
   simp only [Function.Embedding.trans_apply, Equiv.coe_toEmbedding] at this
-  rw [this, ofPerm_conj_embed_trans]
+  rw [this, PhilipHall.Frame.TwinThinPf.conj_perm_embed]
   exact List.mem_map.mpr ⟨a, ha, rfl⟩
 
 theorem embW_mem_memLC (c : Fin k ↪ Fin n) (ι : Fin 4 ↪ Fin k) (b : Bool) {x : Wr k}
     (hx : x ∈ memLC (ι 0) (ι 1) (ι 2) (ι 3) b) :
     embW c x ∈ memLC (c (ι 0)) (c (ι 1)) (c (ι 2)) (c (ι 3)) b := by
-  rw [memLC_eq'] at hx
+  rw [CFSG.ClassicalInvolution.Q3.TL4.Mdl117.memLC_eq] at hx
   obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hx
-  have := memLC_eq' (ι.trans c) b
+  have := CFSG.ClassicalInvolution.Q3.TL4.Mdl117.memLC_eq (ι.trans c) b
   simp only [Function.Embedding.trans_apply] at this
   rw [this, embW_embed]
   exact List.mem_map.mpr ⟨a, ha, rfl⟩
@@ -238,12 +235,12 @@ theorem embW_mem_memLC (c : Fin k ↪ Fin n) (ι : Fin 4 ↪ Fin k) (b : Bool) {
 theorem mem_memLC_embW {c : Fin k ↪ Fin n} {ι : Fin 4 ↪ Fin k} {b : Bool} {y : Wr n}
     (hy : y ∈ memLC (c (ι 0)) (c (ι 1)) (c (ι 2)) (c (ι 3)) b) :
     ∃ x ∈ memLC (ι 0) (ι 1) (ι 2) (ι 3) b, embW c x = y := by
-  have := memLC_eq' (ι.trans c) b
+  have := CFSG.ClassicalInvolution.Q3.TL4.Mdl117.memLC_eq (ι.trans c) b
   simp only [Function.Embedding.trans_apply] at this
   rw [this] at hy
   obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hy
   refine ⟨embed ι a, ?_, embW_embed c ι a⟩
-  rw [memLC_eq']
+  rw [CFSG.ClassicalInvolution.Q3.TL4.Mdl117.memLC_eq]
   exact List.mem_map.mpr ⟨a, ha, rfl⟩
 
 theorem conf₃ : ∃ b ∈ [true, false], ∃ b' ∈ [true, false], ∃ x ∈ memLC (0 : Fin 8) 1 2 3 b,
@@ -266,7 +263,7 @@ theorem eq_one_of_pow_five_of_perm {w : Wr n} (h5 : w ^ 5 = 1)
     refine Wr.ext (funext fun i => ?_) ?_
     · show w.vec i + w.vec (w.perm.symm i) = 0
       rw [hp1]
-      exact zmod_two_add_self _
+      exact zmod2_add_self _
     · show w.perm * w.perm = 1
       rw [hp1, mul_one]
   calc w = w ^ 5 * ((w * w) * (w * w))⁻¹ := by group

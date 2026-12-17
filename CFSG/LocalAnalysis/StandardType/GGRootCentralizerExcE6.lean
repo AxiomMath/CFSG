@@ -10,6 +10,8 @@ public import CFSG.LieType.Chevalley.RootPairCommonField
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 public import CFSG.LieType.Steinberg.CentralExt.F4E8Multiplier
 public import CFSG.LocalAnalysis.ComponentInitial.CentralCoverAbelian
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -126,7 +128,7 @@ theorem exists_param_E6 {G : Type*} [Group G] (ψ : e6Data_valid.minGroup K →*
     rw [hcN, mul_inv_cancel_right]
   rw [hy', map_mul, hginn, hκc, MonoidHom.comp_apply, map_inv (rootDiagAutHom .E6 K),
     MulEquiv.coe_toMonoidHom, map_inv (MulAut.congr Θ), inv_inv]
-  have hn := (RootCentExc.normal_range_mulAutConj (M := ψ.range)).conj_mem _
+  have hn := (mulAut_conj_range_normal (K := ψ.range)).conj_mem _
     ⟨(⟨g, hg⟩ : ψ.range)⁻¹, rfl⟩ (MulAut.congr Θ (rootDiagAutHom .E6 K a))⁻¹
   rwa [inv_inv] at hn
 
@@ -167,7 +169,7 @@ theorem ggRootCentralizerCyclicTag_E6 : GGRootCentralizerCyclicTag .E6 := by
     (fun y hy => RootCentExc.exists_param_E6 ψ hker hπker (hY hy).1 (hYd y hy))
   obtain ⟨c₀, hc₀⟩ := RootCentExc.rootDiagAutHom_mem_range_of_mem_torus ht
   refine ⟨AutSt.modelEquiv ψ (e6Isogeny _) (e6Isogeny_surjective _) hπker c₀, ?_⟩
-  have h1 := AutSt.congr_conj (AutSt.modelEquiv ψ (e6Isogeny _) (e6Isogeny_surjective _) hπker) c₀
+  have h1 := congr_conj_eq (AutSt.modelEquiv ψ (e6Isogeny _) (e6Isogeny_surjective _) hπker) c₀
   rw [hc₀] at h1
   exact h1.symm
 

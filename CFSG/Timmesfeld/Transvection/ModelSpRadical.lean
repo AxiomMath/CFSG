@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Timmesfeld.Transvection.ModelRadical
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -95,7 +96,7 @@ theorem exists_param_of_mem_spRad {n : ℕ} {F : Type} [Field F] [CharP F 2]
   have hv₀a : spForm v₀ a = 1 := by rw [spForm_comm, CharTwo.neg_eq, hv₀]
   obtain ⟨w, hw⟩ : ∃ w, w = SpExtras.mat n F x *ᵥ v₀ + v₀ := ⟨_, rfl⟩
   have hxv₀ : SpExtras.mat n F x *ᵥ v₀ = w + v₀ := by
-    rw [hw, add_assoc, vec_add_self, add_zero]
+    rw [hw, add_assoc, add_self_vec, add_zero]
   have haw : spForm a w = 0 := by
     have h := spForm_mat_mulVec x a v₀
     rw [hxa] at h
@@ -104,7 +105,7 @@ theorem exists_param_of_mem_spRad {n : ℕ} {F : Type} [Field F] [CharP F 2]
   refine ⟨w, spForm w v₀, haw, fun v => ?_⟩
   obtain ⟨u, hu⟩ : ∃ u, u = v + spForm a v • v₀ := ⟨_, rfl⟩
   have hv : v = u + spForm a v • v₀ := by
-    rw [hu, add_assoc, vec_add_self, add_zero]
+    rw [hu, add_assoc, add_self_vec, add_zero]
   have hau : spForm a u = 0 := by
     rw [hu, spForm_add_right, spForm_smul_right', hv₀, mul_one, CharTwo.add_self_eq_zero]
   obtain ⟨c, hc⟩ := hxu u hau
@@ -133,3 +134,29 @@ theorem spRadCommStmt_holds {n : ℕ} {F : Type} [Field F] [CharP F 2] : SpRadCo
 end ModelRank
 
 end CFSG.Timmesfeld.Transvection
+
+end
+
+namespace CFSG.RankThree.GF2n.Tim79a
+open scoped Matrix
+open CFSG
+open CFSG.Timmesfeld.ARS
+open CFSG.Timmesfeld.ARS.CaseM
+open CFSG.Timmesfeld.Transvection
+open CFSG.Timmesfeld.Transvection.ModelRank
+variable {n : ℕ} {F : Type} [Field F]
+
+public theorem schur_exists_outside {a : Fin n ⊕ Fin n → F} (hn : 2 ≤ n) (ha : a ≠ 0) :
+    ∃ w : Fin n ⊕ Fin n → F, spForm a w = 0 ∧ ∀ c : F, w ≠ c • a := by
+  obtain ⟨b, hb⟩ := exists_spForm_eq_one ha
+  have hba : spForm b a = -1 := by rw [spForm_comm, hb]
+  obtain ⟨w, hw0, hw⟩ := exists_ne_zero_forall_spForm_eq_zero ![a, b]
+    (by rw [Fintype.card_fin]; omega)
+  have hwb : spForm b w = 0 := hw 1
+  refine ⟨w, hw 0, fun c hc => ?_⟩
+  rw [hc, spForm_smul_right', hba] at hwb
+  have hc0 : c = 0 := by linear_combination (-1 : F) * hwb
+  apply hw0
+  rw [hc, hc0, zero_smul]
+
+end CFSG.RankThree.GF2n.Tim79a

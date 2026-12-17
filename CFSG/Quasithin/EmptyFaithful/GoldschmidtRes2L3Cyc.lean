@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRes2L3Two
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRes2L3Dih
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRes2L3Cases
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -92,8 +93,8 @@ theorem oddComm_of_case_two_cyclic [Finite G] {K T N K0 : Subgroup G}
     sup_le (fun x hx => le_normalizer_pCoreOf 2 K (hK0K hx)) Subgroup.le_normalizer
   obtain ⟨c, hc⟩ := hcyc
   intro a ha hoa b hb hob
-  have haK0 : a ∈ K0 := odd_mem_of_sup hsyl.2.1 hTK (hKK0 ▸ hNK ha) hoa
-  have hbK0 : b ∈ K0 := odd_mem_of_sup hsyl.2.1 hTK (hKK0 ▸ hNK hb) hob
+  have haK0 : a ∈ K0 := odd_mem_of_mem_sup_normalizer hsyl.2.1 hTK (hKK0 ▸ hNK ha) hoa
+  have hbK0 : b ∈ K0 := odd_mem_of_mem_sup_normalizer hsyl.2.1 hTK (hKK0 ▸ hNK hb) hob
   obtain ⟨i, hi⟩ := hc a ⟨ha, haK0⟩ hoa
   obtain ⟨l, hl⟩ := hc b ⟨hb, hbK0⟩ hob
   exact hQN (comm_mem_of_cyclic_lift hWQ (fun j hj => ((hker j).mp hj).1)

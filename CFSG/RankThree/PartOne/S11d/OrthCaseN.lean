@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.S11d.OrthCaseH
 public import CFSG.RankThree.PartOne.S11d.PSUModel
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -29,7 +30,7 @@ theorem nonsplit_quasisimple_dicksonDerived (hd : finrank K W = 4 ∨ finrank K 
   have : Nontrivial W := Module.nontrivial_of_finrank_pos (R := K) (by omega)
   refine ⟨?_, fun g hg => mem_orthDerived_of_dicksonHom_eq_one hR hidx hg⟩
   have := hs
-  exact isQuasisimple_of_simple_nonabelian hna
+  exact HardMathSupport.Timmesfeld.CrossChar.isQuasisimple_of_simple_nonabelian hna
 
 end Extraction
 

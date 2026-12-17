@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.ReeOrder.WardLocal.Borel
 public import CFSG.Walter.ReeOrder.WardLocal.P1
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -68,24 +69,6 @@ theorem IV_RR {ρ b : G} (hρ : ρ ∈ RR S) (hρ1 : ρ ≠ 1)
     _ = S.κ g * S.J * b'⁻¹ * (S.κ g)⁻¹ := by rw [hJb']; group
     _ = S.J * (S.κ g * b'⁻¹ * (S.κ g)⁻¹) := by rw [hg1]; group
 
-omit [Fintype G] in
-theorem mem_normalizer_of_conj_mem {X : Type*} [Group X] [Finite X] {H : Subgroup X} {y : X}
-    (hy : ∀ h ∈ H, y * h * y⁻¹ ∈ H) : y ∈ Subgroup.normalizer (H : Set X) := by
-  have hle : H.map (MulAut.conj y).toMonoidHom ≤ H := by
-    rintro _ ⟨h, hh, rfl⟩; exact hy h hh
-  have hcard : Nat.card (H.map (MulAut.conj y).toMonoidHom) = Nat.card H :=
-    Subgroup.card_map_of_injective (MulAut.conj y).injective
-  have heq := Subgroup.eq_of_le_of_card_ge hle (le_of_eq hcard.symm)
-  rw [Subgroup.mem_normalizer_iff]
-  intro g
-  refine ⟨hy g, fun hg => ?_⟩
-  rw [← heq] at hg
-  obtain ⟨h, hh, hhg⟩ := hg
-  have : h = g := by
-    have := congrArg (fun t => y⁻¹ * t * y) hhg
-    simpa [MulAut.conj_apply, mul_assoc] using this
-  exact this ▸ hh
-
 variable [CharP K 3] (hcT : Nat.card (Subgroup.centralizer ({TT S} : Set G)) ∣ 2 * q ^ 2)
 
 omit [CharP K 3] in
@@ -140,7 +123,7 @@ theorem commute_of_normalizes {n ρ : G} (hn : n ∈ Subgroup.normalizer (PP1 S 
     obtain ⟨c', hc'⟩ := mem_FF.mp h3
     exact ⟨c', S.κ_inj hc'⟩
   have hyN : y ∈ Subgroup.normalizer ((pslE K : Subgroup PSL(2, K)) : Set PSL(2, K)) :=
-    mem_normalizer_of_conj_mem (fun h hh => by
+    mem_normalizer_of_forall (fun h hh => by
       obtain ⟨c, rfl⟩ := mem_pslE_iff.mp hh; exact hyF c)
   obtain ⟨c, j, hcj⟩ := exists_of_mem_normalizer hKq hyN
   obtain ⟨i, rfl⟩ := mem_RR.mp hρ

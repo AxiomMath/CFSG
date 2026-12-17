@@ -4,6 +4,11 @@ public import CFSG.Blueprint.Catalog
 import CFSG.GH74.KGroups.CoverEven
 import CFSG.SignalizerFunctorTheorem.CatalogBridge.NearPSU3
 import CFSG.Walter.PSL2Facts.Even
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -11,43 +16,11 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC22.InS3
 
 open CFSG.Blueprint (LieModel)
 
-private lemma zmod_eq_one_of_dvd_sub_one {p a : ℕ} (h : p ∣ a - 1) (ha : 1 ≤ a) :
-    (a : ZMod p) = 1 := by
-  have h0 : ((a - 1 : ℕ) : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff (a - 1) p).mpr h
-  rw [Nat.cast_sub ha, Nat.cast_one, sub_eq_zero] at h0
-  exact h0
-
 private lemma zmod_eq_neg_one_of_dvd_add_one {p a : ℕ} (h : p ∣ a + 1) :
     (a : ZMod p) = -1 := by
   have h0 : ((a + 1 : ℕ) : ZMod p) = 0 := (ZMod.natCast_eq_zero_iff (a + 1) p).mpr h
   rw [Nat.cast_add, Nat.cast_one] at h0
   exact eq_neg_of_add_eq_zero_left h0
-
-private lemma two_pow_eq_one_of_dvd_sub_one {p k : ℕ} (h : p ∣ 2 ^ k - 1) :
-    (2 : ZMod p) ^ k = 1 := by
-  have h1 : 1 ≤ 2 ^ k := Nat.one_le_two_pow
-  have h2 := zmod_eq_one_of_dvd_sub_one h h1
-  simpa [Nat.cast_pow] using h2
-
-private lemma two_pow_eq_neg_one_of_dvd_add_one {p k : ℕ} (h : p ∣ 2 ^ k + 1) :
-    (2 : ZMod p) ^ k = -1 := by
-  have h2 := zmod_eq_neg_one_of_dvd_add_one h
-  simpa [Nat.cast_pow] using h2
-
-private lemma not_three_dvd_two_pow (a : ℕ) : ¬ (3 : ℕ) ∣ 2 ^ a := by
-  intro h
-  have h32 : (3 : ℕ) ∣ 2 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h
-  omega
-
-private lemma two_eq_neg_one_zmod_three : (2 : ZMod 3) = -1 := by
-  decide
-
-private lemma orderOf_two_zmod_three : orderOf (2 : ZMod 3) = 2 := by
-  rw [orderOf_eq_iff (by norm_num : 0 < 2)]
-  refine ⟨by decide, ?_⟩
-  intro k hk2 hk0
-  interval_cases k
-  decide
 
 private lemma two_pow_eq_neg_one_iff {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     (hn : ∃ a : ℕ, n = 2 ^ a) :
@@ -138,34 +111,6 @@ private lemma orderOf_eq_two_mul_of_pow_eq_neg_one {p n : ℕ} (hp : p.Prime) (h
   have hs1 : s = 1 := Nat.dvd_one.mp hs
   simpa [hs1] using hd
 
-private lemma two_le_of_lieModel_psu3 {X : Type} [Group X] {m : ℕ}
-    (h : LieModel X .PSU 3 2 m) : 2 ≤ m := by
-  have hadm := h.admissible
-  simp only [CFSG.Open.StatedLieAdmissible] at hadm
-  obtain ⟨-, hm1, -, hmne⟩ := hadm
-  have hmne2 : 2 ^ m ≠ 2 := by
-    intro h0
-    exact hmne (by rw [h0])
-  have hm_ne_one : m ≠ 1 := by
-    intro h0
-    subst h0
-    exact hmne2 (by norm_num)
-  omega
-
-private lemma two_le_of_lieModel_psl2 {X : Type} [Group X] {m : ℕ}
-    (h : LieModel X .PSL 2 2 m) : 2 ≤ m := by
-  have hadm := h.admissible
-  simp only [CFSG.Open.StatedLieAdmissible] at hadm
-  obtain ⟨-, hm1, -, hmne, -⟩ := hadm
-  have hmne2 : 2 ^ m ≠ 2 := by
-    intro h0
-    exact hmne (by rw [h0])
-  have hm_ne_one : m ≠ 1 := by
-    intro h0
-    subst h0
-    exact hmne2 (by norm_num)
-  omega
-
 theorem k337_holds :
     ∀ p : ℕ, p.Prime → p ≠ 2 → ∀ n m : ℕ, (∃ a : ℕ, n = 2 ^ a) → (∃ b : ℕ, m = 2 ^ b) →
       (∀ t : ℕ, Odd t →
@@ -189,7 +134,7 @@ theorem k337_holds :
     have hm2 : 2 ≤ m := two_le_of_lieModel_psu3 hX
     by_cases hp3 : p = 3
     · subst hp3
-      rw [two_eq_neg_one_zmod_three]
+      rw [pkF_two]
       exact Even.neg_one_pow ⟨m, by ring⟩
     · have hm1 : 1 ≤ m := by omega
       obtain ⟨e⟩ := CFSG.GH74.KGroups.equiv_psu3_of_lieModel_even hm2 hX
@@ -202,9 +147,9 @@ theorem k337_holds :
       rcases hcases with h2m | h2m | h3m
       · have hpdvd2 : p ∣ 2 := hp.dvd_of_dvd_pow h2m
         exact absurd ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp hpdvd2) hp2
-      · exact two_pow_eq_one_of_dvd_sub_one h2m
+      · exact pow_eq_one_of_dvd h2m
       · have hneg : (2 : ZMod p) ^ (3 * m) = -1 :=
-          two_pow_eq_neg_one_of_dvd_add_one h3m
+          two_pow_eq_neg_one_zmod h3m
         have hiff := two_pow_eq_neg_one_iff hp hp2 hm 3 (by norm_num : Odd 3)
         obtain ⟨s, hs, hd⟩ := hiff.mp hneg
         have hd1 := orderOf_eq_two_mul_of_pow_eq_neg_one hp hp2 hn h1
@@ -265,7 +210,7 @@ theorem k337_holds :
         Nat.card_congr e.toEquiv
       have hpdvd' : p ∣ Nat.card (CFSG.Theory.Comparator.PSL2Model m) := hcard ▸ hpdvd
       rw [CFSG.Theory.Comparator.PSL2Model,
-        CFSG.Walter.psl2_even_card (f := m) (by omega)] at hpdvd'
+        EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (f := m) (by omega)] at hpdvd'
       have hp_not_dvd : ¬ p ∣ 2 ^ m := by
         intro h2
         have h32 : p ∣ 2 := hp.dvd_of_dvd_pow h2
@@ -279,7 +224,7 @@ theorem k337_holds :
           ring
         rwa [hcast] at hsq
       have hpow1 : (2 : ZMod p) ^ (2 * m) = 1 :=
-        two_pow_eq_one_of_dvd_sub_one hsq'
+        pow_eq_one_of_dvd hsq'
       have hdvd : orderOf (2 : ZMod p) ∣ 2 * m :=
         orderOf_dvd_iff_pow_eq_one.mpr hpow1
       have h3dvd2m : 3 ∣ 2 * m := by
@@ -306,7 +251,7 @@ theorem k337_holds :
         exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp hpdvd2)
       · exfalso
         have hpow1 : (2 : ZMod p) ^ (2 * m) = 1 :=
-          two_pow_eq_one_of_dvd_sub_one h2m
+          pow_eq_one_of_dvd h2m
         have hdvd : orderOf (2 : ZMod p) ∣ 2 * m :=
           orderOf_dvd_iff_pow_eq_one.mpr hpow1
         have h3dvd2m : 3 ∣ 2 * m := by
@@ -319,7 +264,7 @@ theorem k337_holds :
         obtain ⟨b, rfl⟩ := hm
         exact not_three_dvd_two_pow b h3m
       · have hneg : (2 : ZMod p) ^ (3 * m) = -1 :=
-          two_pow_eq_neg_one_of_dvd_add_one h3m
+          two_pow_eq_neg_one_zmod h3m
         have hiff := two_pow_eq_neg_one_iff hp hp2 hm 3 (by norm_num : Odd 3)
         obtain ⟨s', hs', hd'⟩ := hiff.mp hneg
         have h2eq' : 2 * (3 * n) = 2 * (m * s') := by
@@ -361,7 +306,7 @@ theorem k337_holds :
       exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp hpdvd2)
     · exfalso
       have hpow1 : (2 : ZMod p) ^ (2 * n) = 1 :=
-        two_pow_eq_one_of_dvd_sub_one h2n
+        pow_eq_one_of_dvd h2n
       have hdvd : orderOf (2 : ZMod p) ∣ 2 * n :=
         orderOf_dvd_iff_pow_eq_one.mpr hpow1
       obtain ⟨a, rfl⟩ := hn
@@ -388,7 +333,7 @@ theorem k337_holds :
       exact hp.not_dvd_one hp1
     · exfalso
       have hneg : (2 : ZMod p) ^ (3 * n) = -1 :=
-        two_pow_eq_neg_one_of_dvd_add_one h3n
+        two_pow_eq_neg_one_zmod h3n
       have hiff := two_pow_eq_neg_one_iff hp hp2 hn 3 (by norm_num : Odd 3)
       obtain ⟨s, hs, hd⟩ := hiff.mp hneg
       have heven : Even (orderOf (2 : ZMod p)) := by

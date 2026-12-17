@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.L3YC.L3YCHeisExtra
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.L3YC.L3YCClassIIRows
 public import CFSG.RankThree.PartOne.S11b.Sec109SylowTransport
+import CFSG.Adapters.StatedSLTwoField
 
 public section
 
@@ -37,7 +38,7 @@ theorem l5_config_middle_or_other {K P P₀ : Subgroup Y} (hK5 : IsPSL 5 2 1 ↥
         g⁻¹ * ψ ⟨p, hP₀P.trans hpar.1 p.2⟩ * g =
           SpecialLinearGroup.transvection hc.ne (1 : ZMod 2)) := by
   classical
-  obtain ⟨ψ⟩ := CFSG.RankThree.PartOne.Sec109.exists_mulEquiv_sl_two hK5
+  obtain ⟨ψ⟩ := StatedAPI.nonempty_mulEquiv_specialLinear_zmod_two_of_psl hK5
   have hP₀K : P₀ ≤ K := hP₀P.trans hpar.1
   obtain ⟨g, a, hamn, α, hprop, hαs, hker, hblk, hcross⟩ :=
     exists_config (K := K) (P := P) (P₀ := P₀) (n := 5) (m := 3) (by norm_num) (by norm_num)
@@ -75,10 +76,10 @@ theorem l5_config_middle_or_other {K P P₀ : Subgroup Y} (hK5 : IsPSL 5 2 1 ↥
 theorem ne_of_L5 {K P B : Subgroup Y} (hK5 : IsPSL 5 2 1 ↥K) (hBP : B = perfectCore P)
     (hB3 : IsPSL 3 2 1 (ModO2 B)) : P ≠ K := by
   intro hPK
-  obtain ⟨e⟩ := CFSG.RankThree.PartOne.Sec109.exists_mulEquiv_sl_two hK5
+  obtain ⟨e⟩ := StatedAPI.nonempty_mulEquiv_specialLinear_zmod_two_of_psl hK5
   have hperf : Group.IsPerfect ↥K := by
     have : Group.IsPerfect (SpecialLinearGroup (Fin 5) (ZMod 2)) :=
-      CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := ZMod 2) (n := 5)
+      ClassicalModels.specialLinear_isPerfect_of_three_le (K := ZMod 2) (n := 5)
         (by norm_num)
     exact Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
   have hKK : ⁅K, K⁆ = K := Subgroup.isPerfect_iff.mp hperf
@@ -89,7 +90,7 @@ theorem ne_of_L5 {K P B : Subgroup Y} (hK5 : IsPSL 5 2 1 ↥K) (hBP : B = perfec
   have h1 : Nat.card ↥B = Nat.card (ModO2 B) * Nat.card (CFSG.pCore 2 ↥B) :=
     Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.pCore 2 ↥B)
   obtain ⟨a, ha⟩ := (IsPGroup.iff_card.mp (CFSG.pCore_isPGroup (G := ↥B) (p := 2)))
-  rw [card_L32 hB3, ha, hBK, hcardK] at h1
+  rw [S153H.card_psl_three_two hB3, ha, hBK, hcardK] at h1
   have h5 : 5 ∣ 2 ^ a := by
     have : 2 ^ a = 59520 := by omega
     rw [this]; norm_num

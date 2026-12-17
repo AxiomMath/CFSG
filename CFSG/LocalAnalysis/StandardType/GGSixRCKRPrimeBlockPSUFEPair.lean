@@ -12,17 +12,6 @@ namespace CFSG.StandardType.RCKRP
 open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem CFSG.StandardType
   CFSG.StandardType.S2MathFi1035Pos CFSG.StandardType.RCKC1 CFSG.StandardType.ClassicalPosition
 
-private lemma rckRPfu_transpose_map_antidiag {F : Type} [Field F] (σ : F →+* F) (n : ℕ) :
-    Matrix.transpose ((Unitary.antidiag n : Matrix (Fin n) (Fin n) F).map σ) =
-      Unitary.antidiag n := by
-  ext i j
-  simp only [Matrix.transpose_apply, Matrix.map_apply, Unitary.antidiag, Matrix.of_apply]
-  by_cases h : i = Fin.rev j
-  · have h' : j = Fin.rev i := by rw [h, Fin.rev_rev]
-    rw [ite_eq_left h, ite_eq_left h', map_one]
-  · have h' : j ≠ Fin.rev i := fun hh => h (by rw [hh, Fin.rev_rev])
-    rw [ite_eq_right h, ite_eq_right h', map_zero]
-
 private lemma rckRPfu_isometry {F : Type} [Field F] {σ : F ≃+* F} {n : ℕ} {x : GL (Fin n) F}
     (hx : x ∈ Unitary.SU σ n) :
     Matrix.transpose ((x : Matrix (Fin n) (Fin n) F).map σ.toRingHom) * Unitary.antidiag n *
@@ -78,10 +67,10 @@ theorem rckRP_flaggedModel_PSU_fieldExtPair
   have hG : IsUnit
       (Unitary.antidiag n : Matrix (Fin n) (Fin n) (GaloisField 2 (2 * (g + 1)))).det :=
     isUnit_iff_ne_zero.mpr (Unitary.det_antidiag_ne_zero n)
-  have hGh := rckRPfu_transpose_map_antidiag
+  have hGh := ClassicalPosition.bmSDU_antidiag_herm
     (CFSG.LieType.BorelTits.unitaryInvolution (GaloisField 2 (2 * (g + 1))) 2 (g + 1)).toRingHom
     (F := GaloisField 2 (2 * (g + 1))) n
-  obtain ⟨he₁, he₂⟩ := Geo.mul_formAdj_eq_zero_of_dualPair _ hσ hG hGh
+  obtain ⟨he₁, he₂⟩ := Geo.gDP_mul_formAdj_eq_zero _ hσ hG hGh
     (fun s hs => hSU s hs) hS he hpair
   obtain ⟨K, hKf, hKa, hKfin, W, hWac, hWF, hWK, hTower, hWfd, eW, φ, hcard, hφ, hφc, hact,
       hcomm⟩ := exists_blockAction_dualPair_PSU hc hSU hS hodd hε he hdeg hpair
@@ -148,10 +137,10 @@ theorem rckRP_modelBig_PSU_fieldExtPair
   have hG : IsUnit
       (Unitary.antidiag n : Matrix (Fin n) (Fin n) (GaloisField 2 (2 * (g + 1)))).det :=
     isUnit_iff_ne_zero.mpr (Unitary.det_antidiag_ne_zero n)
-  have hGh := rckRPfu_transpose_map_antidiag
+  have hGh := ClassicalPosition.bmSDU_antidiag_herm
     (CFSG.LieType.BorelTits.unitaryInvolution (GaloisField 2 (2 * (g + 1))) 2 (g + 1)).toRingHom
     (F := GaloisField 2 (2 * (g + 1))) n
-  obtain ⟨he₁, he₂⟩ := Geo.mul_formAdj_eq_zero_of_dualPair _ hσ hG hGh
+  obtain ⟨he₁, he₂⟩ := Geo.gDP_mul_formAdj_eq_zero _ hσ hG hGh
     (fun s hs => hSU s hs) hS he hpair
   obtain ⟨K, hKf, hKa, hKfin, W, hWac, hWF, hWK, hTower, hWfd, eW, φ, hcard, hφ, hφc, hact,
       hcomm⟩ := exists_blockAction_dualPair_PSU hc hSU hS hodd hε he hdeg hpair

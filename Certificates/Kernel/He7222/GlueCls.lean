@@ -27,7 +27,7 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KC.OrbRow CFSG.KC.HeChain CFSG.KS.Ra
   (tupL rec0 8 (getLs a0RT cl)).prod
 
 theorem a0_len0 : (a0Tl 0).length = 105 := by
-  rw [← lenS_eq]
+  rw [← CFSG.KC.OrbRow.cent_lenS]
   exact Nat.eq_of_beq_eq_true (show Nat.beq (lenS a0T0) 105 = true by quickRfl)
 
 theorem a0_inv : ∀ t < 8,
@@ -109,7 +109,7 @@ theorem prep_t1 :
   (tupL rec1 7 (getLs t1RT cl)).prod
 
 theorem t1_len0 : (t1Tl 0).length = 42 := by
-  rw [← lenS_eq]
+  rw [← CFSG.KC.OrbRow.cent_lenS]
   exact Nat.eq_of_beq_eq_true (show Nat.beq (lenS t1T0) 42 = true by quickRfl)
 
 theorem t1_inv : ∀ t < 7,

@@ -27,7 +27,7 @@ open CFSG.RankThree.PartOne.KCSpComm CFSG.RankThree.PartOne
 @[expose] def f4SpGroup_mulEquiv_sympFour {k : Type} [Field k] [Finite k] (hk : Nat.card k = 2) :
     f4SpGroup k ≃* sympFour :=
   (f4SpGroup_mulEquiv_statedSp k).trans
-    ((statedProjEquivOfBot (StatedSp 2 k) (statedScalars_eq_bot hk)).symm.trans
+    ((statedProjEquivOfBot (StatedSp 2 k) (LocalAnalysis.RankThreeTheoremC.KFactProofs.statedScalars_eq_bot_of_card_two hk)).symm.trans
       (statedProjEquivSympFour hk))
 
 theorem f4SpGroup_center_eq_one {L : Type} [Field L] [CharP L 2] (M : f4SpGroup L)

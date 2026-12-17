@@ -209,3 +209,35 @@ theorem sl2_sylow_borel (K : Type) [Field K] [Finite K] [CharP K 2] (hK : 4 ≤ 
     exact hnotP (eq_top_iff.mpr fun x _ => mem_of_uU_lU hu hl x)
 
 end CFSG.Quasithin.S151S4
+
+end
+
+namespace CFSG.Quasithin.GoldMLA
+
+public theorem center_eq_bot_of_isPSL {X : Type} [Group X] {n : ℕ} (h : IsPSL 2 2 n X) :
+    Subgroup.center X = ⊥ := by
+  obtain ⟨K, hF, hfin, hchar, hcard, ⟨e⟩⟩ := S151S4.exists_equiv_sl2 h
+  rw [eq_bot_iff]
+  intro x hx
+  have h1 : e x ∈ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) := by
+    rw [Subgroup.mem_center_iff]
+    intro g
+    obtain ⟨y, rfl⟩ := e.surjective g
+    rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hx y]
+  rw [S151S4.center_sl2_eq_bot K, Subgroup.mem_bot] at h1
+  rw [Subgroup.mem_bot]
+  exact e.injective (by simpa using h1)
+
+end CFSG.Quasithin.GoldMLA
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG
+open CFSG.Quasithin.S151S4
+open Subgroup
+open scoped Pointwise commutatorElement
+
+public theorem dD_mem_Bsub {K : Type} [Field K] (a : K) (ha : a ≠ 0) : dD a ha ∈ Bsub K := by
+  rw [mem_Bsub]
+  simp [dD]
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22

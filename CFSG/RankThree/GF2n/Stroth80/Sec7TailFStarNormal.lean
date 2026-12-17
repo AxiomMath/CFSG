@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth80.Sec7TailTIConfig
 public import CFSG.GroupTheory.Fitting.MulEquiv
 public import CFSG.LocalAnalysis.SteinbergBQGeneralizedFittingSubnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -23,24 +24,6 @@ theorem map_generalizedFitting_subgroupOf {X : Type*} [Group X] {M L : Subgroup 
   rw [← CFSG.WholeGroup.generalizedFitting_map_mulEquiv (Subgroup.subgroupOfEquivOfLe hML),
     Subgroup.map_map, Subgroup.map_map]
   congr 1
-
-theorem mem_normalizer_map_of_normal {X : Type*} [Group X] {H : Subgroup X} (Q : Subgroup H)
-    [hQ : Q.Normal] {h : X} (hh : h ∈ H) :
-    h ∈ Subgroup.normalizer ((Q.map H.subtype : Subgroup X) : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    obtain ⟨q, hq, rfl⟩ := Subgroup.mem_map.mp hx
-    exact Subgroup.mem_map.mpr ⟨⟨h, hh⟩ * q * (⟨h, hh⟩ : H)⁻¹, hQ.conj_mem q hq _, rfl⟩
-  · intro hx
-    obtain ⟨q, hq, hqx⟩ := Subgroup.mem_map.mp hx
-    have hq' : (q : X) = h * x * h⁻¹ := hqx
-    refine Subgroup.mem_map.mpr
-      ⟨⟨h⁻¹, H.inv_mem hh⟩ * q * (⟨h⁻¹, H.inv_mem hh⟩ : H)⁻¹, hQ.conj_mem q hq _, ?_⟩
-    show h⁻¹ * (q : X) * h⁻¹⁻¹ = x
-    rw [hq']
-    group
 
 theorem normal_eq_bot_of_fstar {X : Type*} [Group X] [Finite X] {H V N C : Subgroup X}
     (hCH : ∀ h ∈ H, h ∈ Subgroup.normalizer (C : Set X)) (hCHle : C ≤ H) (hCK : C ≤ NormIn H V)

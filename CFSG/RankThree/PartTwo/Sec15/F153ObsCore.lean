@@ -2,6 +2,8 @@ module
 
 public import CFSG.Assembly.OrderReductions.FixedPointLifting
 public import CFSG.RankThree.PartTwo.Sec14.Item14Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -354,12 +356,6 @@ end ObsStep1b
 
 section ObsE81
 
-private lemma commute_of_commutator_eq_bot {G : Type*} [Group G] {H₁ H₂ : Subgroup G}
-    (h : ⁅H₁, H₂⁆ = ⊥) {g k : G} (hg : g ∈ H₁) (hk : k ∈ H₂) : Commute g k := by
-  have h1 : g ∈ Subgroup.centralizer (H₂ : Set G) :=
-    (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h) hg
-  exact (Subgroup.mem_centralizer_iff.mp h1 k hk).symm
-
 theorem card_closure_eq_eightyOne {Q : Type*} [Group Q] [Finite Q] (K : Fin 4 → Subgroup Q)
     (hcomm : ∀ i j, i ≠ j → ⁅K i, K j⁆ = ⊥) (x : Fin 4 → Q) (hxK : ∀ i, x i ∈ K i)
     (hx3 : ∀ i, orderOf (x i) = 3)
@@ -385,7 +381,7 @@ theorem card_closure_eq_eightyOne {Q : Type*} [Group Q] [Finite Q] (K : Fin 4 �
   have hfcomm : Pairwise fun i j : Fin 4 =>
       ∀ a b : Multiplicative (ZMod 3), Commute (f i a) (f j b) := by
     intro i j hij a b
-    exact commute_of_commutator_eq_bot (hcomm i j hij) (hfK i a) (hfK j b)
+    exact commute_of_comm (hcomm i j hij) (hfK i a) (hfK j b)
   obtain ⟨Φ, hΦ⟩ : ∃ Φ : (Fin 4 → Multiplicative (ZMod 3)) →* Q,
       ∀ (i : Fin 4) (a : Multiplicative (ZMod 3)), Φ (Pi.mulSingle i a) = f i a :=
     ⟨MonoidHom.noncommPiCoprod f hfcomm, fun i a => by simp⟩
@@ -441,7 +437,7 @@ theorem card_closure_eq_eightyOne {Q : Type*} [Group Q] [Finite Q] (K : Fin 4 �
       intro i a hij
       rw [Subgroup.mem_centralizer_iff]
       intro k hk
-      exact (commute_of_commutator_eq_bot (hcomm i j hij) (hfK i a) hk).symm.eq
+      exact (commute_of_comm (hcomm i j hij) (hfK i a) hk).symm.eq
     have hw := hprod (Subgroup.centralizer ((K j : Subgroup Q) : Set Q)) (Finset.univ.erase j) e
       (fun i hi => hfZ i (e i) (Finset.ne_of_mem_erase hi))
     have hfj : f j (e j) ∈ Subgroup.centralizer ((K j : Subgroup Q) : Set Q) := by
@@ -613,10 +609,6 @@ theorem normal_map_of_le_normalizer (N X Y : Subgroup M) [N.Normal] (hYX : Y ≤
   rintro h k ⟨y, hy, rfl⟩ ⟨x, hx, rfl⟩
   exact ⟨x * y * x⁻¹, ((Subgroup.mem_normalizer_iff.mp (hXY hx)) y).mp hy, by simp⟩
 
-theorem card_map_conj {Q : Type*} [Group Q] (K : Subgroup Q) (g : Q) :
-    Nat.card (K.map (MulAut.conj g).toMonoidHom) = Nat.card K :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
 theorem commute_of_conj_ne (N X Y : Subgroup M) [N.Normal] (hN : (Nat.card N).Coprime 3)
     [X.Normal] (hYX : Y ≤ X) (hXY : X ≤ Subgroup.normalizer (Y : Set M))
     (hY3 : Y = CFSG.GH74.GLS.oPrimeResidualOf 3 Y)
@@ -676,15 +668,6 @@ theorem conj_eq_of_mem_centralizer (N X Y A : Subgroup M) [N.Normal] (hN : (Nat.
     simpa using h1
   exact this.symm
 
-omit [Finite M] in
-theorem map_conj_map_conj (Y : Subgroup M) (a b : M) :
-    (Y.map (MulAut.conj b).toMonoidHom).map (MulAut.conj a).toMonoidHom =
-      Y.map (MulAut.conj (a * b)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext y
-  simp [MulAut.conj_apply, mul_assoc]
-
 theorem false_of_four_conj (N X Y : Subgroup M) [N.Normal] (hN : (Nat.card N).Coprime 3)
     [X.Normal] (hYX : Y ≤ X) (hXY : X ≤ Subgroup.normalizer (Y : Set M))
     (hY3 : Y = CFSG.GH74.GLS.oPrimeResidualOf 3 Y)
@@ -726,7 +709,7 @@ theorem false_of_four_conj (N X Y : Subgroup M) [N.Normal] (hN : (Nat.card N).Co
           = (Y.map (MulAut.conj ((s i)⁻¹ * s j)).toMonoidHom).map (MulAut.conj (s i)).toMonoidHom := by
             rw [heq]
         _ = Y.map (MulAut.conj (s j)).toMonoidHom := by
-            rw [map_conj_map_conj, mul_inv_cancel_left]
+            rw [szz_map_conj_mul, mul_inv_cancel_left]
     have h := commute_of_conj_ne N X Y hN hYX hXY hY3 hK ((s i)⁻¹ * s j) hne
     have h2 := congrArg (Subgroup.map (c i).toMonoidHom) h
     rw [Subgroup.map_commutator, Subgroup.map_bot] at h2
@@ -752,31 +735,13 @@ theorem false_of_four_conj (N X Y : Subgroup M) [N.Normal] (hN : (Nat.card N).Co
   omega
 
 omit [Finite M] in
-theorem mem_normalizer_of_map_conj_eq {Y : Subgroup M} {g : M}
-    (h : Y.map (MulAut.conj g).toMonoidHom = Y) : g ∈ Subgroup.normalizer (Y : Set M) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  constructor
-  · intro hz
-    rw [← h]
-    exact ⟨z, hz, rfl⟩
-  · intro hz
-    rw [← h] at hz
-    obtain ⟨w, hw, hwz⟩ := hz
-    have : w = z := by
-      have := (MulAut.conj g).injective (a₁ := w) (a₂ := z)
-      apply this
-      simpa [MulAut.conj_apply] using hwz
-    exact this ▸ hw
-
-omit [Finite M] in
 theorem map_conj_eq_iff_mem {Y : Subgroup M} (a b : M) :
     Y.map (MulAut.conj a).toMonoidHom = Y.map (MulAut.conj b).toMonoidHom ↔
       b⁻¹ * a ∈ Subgroup.normalizer (Y : Set M) := by
   constructor
   · intro h
-    apply mem_normalizer_of_map_conj_eq
-    rw [← map_conj_map_conj, h, map_conj_map_conj, inv_mul_cancel]
+    apply mem_normalizer_of_map_conj_eq'
+    rw [← szz_map_conj_mul, h, szz_map_conj_mul, inv_mul_cancel]
     ext z; simp
   · intro h
     have hY : Y.map (MulAut.conj (b⁻¹ * a)).toMonoidHom = Y := by
@@ -790,7 +755,7 @@ theorem map_conj_eq_iff_mem {Y : Subgroup M} (a b : M) :
         simpa [mul_assoc] using this.mp hz
     calc Y.map (MulAut.conj a).toMonoidHom
         = (Y.map (MulAut.conj (b⁻¹ * a)).toMonoidHom).map (MulAut.conj b).toMonoidHom := by
-          rw [map_conj_map_conj, mul_inv_cancel_left]
+          rw [szz_map_conj_mul, mul_inv_cancel_left]
       _ = Y.map (MulAut.conj b).toMonoidHom := by rw [hY]
 
 theorem normalizes_of_coprime_invariant (N X Y A R : Subgroup M) [N.Normal]
@@ -865,7 +830,7 @@ theorem normalizes_of_coprime_invariant (N X Y A R : Subgroup M) [N.Normal]
       exists_centralizing_not_mem_of_index_two R R₀ A hR hA3 hAR hAR₀
         inf_le_left h2
     apply hgR₀
-    refine Subgroup.mem_inf.mpr ⟨hgR, mem_normalizer_of_map_conj_eq ?_⟩
+    refine Subgroup.mem_inf.mpr ⟨hgR, mem_normalizer_of_map_conj_eq' ?_⟩
     exact conj_eq_of_mem_centralizer N X Y A hN hYX hXY hY3 hK y hyA hyK hyZ g hgA
   have hpos : R₀.relIndex R ≠ 0 := Subgroup.index_ne_zero_of_finite
   have h1 : R₀.relIndex R = 1 := by omega

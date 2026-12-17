@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.SevenInvolutionWreathLawGraph
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

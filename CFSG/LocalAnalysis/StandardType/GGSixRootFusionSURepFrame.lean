@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeLift
 public import CFSG.LocalAnalysis.StandardType.GGSixRootFusionSLRepNoSingle
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -131,17 +133,6 @@ theorem conjU_one (h : UnitaryFieldData 2 f F) (s : ↥(unitarySU 2 f F n)) :
 @[expose] noncomputable def swapU (h : UnitaryFieldData 2 f F) (i j : Fin n) :
     ↥(unitarySU 2 f F n) :=
   ⟨permGL (Equiv.swap i j), TableBUE.permGL_swap_mem h i j⟩
-
-theorem exists_ne_ne (hn : 3 ≤ n) (i j : Fin n) : ∃ k : Fin n, k ≠ i ∧ k ≠ j := by
-  have key : ∀ a b : ℕ, ∃ k : Fin n, (k : ℕ) ≠ a ∧ (k : ℕ) ≠ b := by
-    intro a b
-    by_cases h0 : 0 ≠ a ∧ 0 ≠ b
-    · exact ⟨⟨0, by omega⟩, h0.1, h0.2⟩
-    by_cases h1 : 1 ≠ a ∧ 1 ≠ b
-    · exact ⟨⟨1, by omega⟩, h1.1, h1.2⟩
-    · exact ⟨⟨2, by omega⟩, by simp only; omega, by simp only; omega⟩
-  obtain ⟨k, hk1, hk2⟩ := key i j
-  exact ⟨k, fun h => hk1 (by rw [h]), fun h => hk2 (by rw [h])⟩
 
 theorem ggFrameKer_of_ker_le_center [Finite F] (hF : Nat.card F = (2 ^ f) ^ 2) (hn : 3 ≤ n)
     (hnq : (n, 2 ^ f) ≠ (3, 2)) {φ : ↥(unitarySU 2 f F n) →* G}
@@ -313,7 +304,7 @@ theorem card_le_of_frameU [Finite F] {p : ℕ} (hp : p.Prime) (hpF : p ∣ Nat.c
       rw [(hτ x).apply h, (hτ y).apply h, conjU_eq_of_ratio h (hτ x).1 (hτ y).1 hrat])
   calc Nat.card X ≤ Nat.card (↥Sᶜ → rootsOfUnity p F) := Nat.card_le_card_of_injective r hr
     _ = p ^ Sᶜ.card := by
-      rw [Nat.card_fun, TypeA.card_rootsOfUnity_of_dvd hp hpF, Nat.card_eq_fintype_card,
+      rw [Nat.card_fun, card_rootsOfUnity_prime hp hpF, Nat.card_eq_fintype_card,
         Fintype.card_coe]
 
 @[expose] def GGFrameSingleU (φ : ↥(unitarySU 2 f F n) →* G) (b : G) : Prop :=
@@ -379,7 +370,7 @@ theorem card_le_of_frameU_of_not_single [Finite F] {p : ℕ} (hp : p.Prime)
     rw [(hτ x).apply h, conjU_eq_of_ratio h (hτ x).1 (fun i => by simp) hrat, conjU_one]
     simp
   have hcod : Nat.card (↥Sᶜ → rootsOfUnity p F) = p ^ Sᶜ.card := by
-    rw [Nat.card_fun, TypeA.card_rootsOfUnity_of_dvd hp hpF, Nat.card_eq_fintype_card,
+    rw [Nat.card_fun, card_rootsOfUnity_prime hp hpF, Nat.card_eq_fintype_card,
       Fintype.card_coe]
   have hcardR : Nat.card R.range = Nat.card X := by
     rw [← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv]

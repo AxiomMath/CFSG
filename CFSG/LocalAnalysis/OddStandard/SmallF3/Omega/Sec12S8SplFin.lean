@@ -13,32 +13,6 @@ abbrev S8A5 : Type := ↥(alternatingGroup (Fin 5))
 instance s8DecEven : DecidablePred (IsEvenVec : (Fin 5 → ZMod 2) → Prop) := fun v => by
   unfold IsEvenVec; infer_instance
 
-theorem s8_permVec_mul (σ τ : Equiv.Perm (Fin 5)) (v : Fin 5 → ZMod 2) :
-    permVec (σ * τ) v = permVec σ (permVec τ v) := rfl
-
-theorem s8_permVec_one (v : Fin 5 → ZMod 2) : permVec 1 v = v := rfl
-
-theorem s8_add_self (v : Fin 5 → ZMod 2) : v + v = 0 := by
-  funext i
-  show v i + v i = 0
-  generalize v i = x
-  revert x
-  decide
-
-theorem s8_isEvenVec_zero : IsEvenVec (0 : Fin 5 → ZMod 2) := by
-  simp [IsEvenVec]
-
-theorem s8_isEvenVec_add {v w : Fin 5 → ZMod 2} (hv : IsEvenVec v) (hw : IsEvenVec w) :
-    IsEvenVec (v + w) := by
-  unfold IsEvenVec at *
-  simp [Finset.sum_add_distrib, hv, hw]
-
-theorem s8_isEvenVec_permVec (σ : Equiv.Perm (Fin 5)) {v : Fin 5 → ZMod 2} (hv : IsEvenVec v) :
-    IsEvenVec (permVec σ v) := by
-  unfold IsEvenVec permVec at *
-  rw [show (∑ i, (v ∘ ⇑σ.symm) i) = ∑ i, v i from Equiv.sum_comp σ.symm v]
-  exact hv
-
 theorem s8_fin_faithful (a : S8A5)
     (h : ∀ v : Fin 5 → ZMod 2, IsEvenVec v → permVec (a : Equiv.Perm (Fin 5)) v = v) :
     a = 1 := by
@@ -55,7 +29,7 @@ theorem s8_fin_sum2 (u : Fin 5 → ZMod 2) (hu : IsEvenVec u) :
       u = (permVec (a₁ : Equiv.Perm (Fin 5)) w₁ + w₁) +
         (permVec (a₂ : Equiv.Perm (Fin 5)) w₂ + w₂) := by
   obtain ⟨a₁, w₁, hw₁, hu₁⟩ := s8_fin_sum1 u hu
-  refine ⟨a₁, 1, w₁, 0, hw₁, s8_isEvenVec_zero, ?_⟩
+  refine ⟨a₁, 1, w₁, 0, hw₁, kl_even_zero, ?_⟩
   rw [hu₁, OneMemClass.coe_one, s8_permVec_one, add_zero, add_zero]
 
 theorem s8_fin_irred (u w : Fin 5 → ZMod 2) (hu : IsEvenVec u) (hw : IsEvenVec w) (h0 : u ≠ 0) :
@@ -98,26 +72,6 @@ theorem s8_fin_free_ab' (r : Fin 5 → ZMod 2) (hr : IsEvenVec r) (ha : permVec 
     ∃ z : Fin 5 → ZMod 2, IsEvenVec z ∧ permVec s8Pb z = z ∧ r = z + permVec s8Pa z := by
   revert r hr ha hb
   decide +kernel
-
-theorem s8_mem_sup_of_commute {X : Type} [Group X] {A B : Subgroup X}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : X} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let P : Subgroup X :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', mul_mem ha ha', b * b', mul_mem hb hb', ?_⟩
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [hAB a' ha' b hb]
-          _ = a * a' * (b * b') := by group
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, inv_mem ha, b⁻¹, inv_mem hb, ?_⟩
-        rw [mul_inv_rev, ← hAB a⁻¹ (inv_mem ha) b⁻¹ (inv_mem hb)] }
-  have hle : A ⊔ B ≤ P := sup_le (fun a ha => ⟨a, ha, 1, one_mem _, by simp⟩)
-    (fun b hb => ⟨1, one_mem _, b, hb, by simp⟩)
-  exact hle hx
 
 @[expose] def s8Klein {G : Type} [Group G] (a b : G) (ha2 : a * a = 1) (hb2 : b * b = 1)
     (hab : a * b = b * a) : Subgroup G where

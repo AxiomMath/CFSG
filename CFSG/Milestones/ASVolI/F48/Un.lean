@@ -823,7 +823,7 @@ open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam CFSG.Quasithin.RankTwoAmalgam.
 theorem burnsideF48_concl_U4 (hF : F_4_5) (hcompat : ChF.NativeChartCompatibilityGoal)
     {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
     (hyp : ChF.HypF_4_4 .U4 p f Gp M₁ M₂) (hq : 3 ≤ p ^ f) : ChF.F48Concl .U4 p f Gp M₁ M₂ := by
-  have hP := burnsideF48_parabolics_of_compat hcompat hyp
+  have hP := burnsideF4j_parabolics hcompat hyp
   have hp := ChF.burnsideF4a_prime_of_isGenLie hyp.model
   have hm := burnsideF48_three_le_m .U4
   have hL : ChF.GLKind.U4.IsLie :=
@@ -837,7 +837,7 @@ open CFSG.Quasithin CFSG.Quasithin.RankTwoAmalgam CFSG.Quasithin.RankTwoAmalgam.
 theorem burnsideF48_concl_U5 (hF : F_4_5) (hcompat : ChF.NativeChartCompatibilityGoal)
     {p f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subgroup E}
     (hyp : ChF.HypF_4_4 .U5 p f Gp M₁ M₂) (hq : 3 ≤ p ^ f) : ChF.F48Concl .U5 p f Gp M₁ M₂ := by
-  have hP := burnsideF48_parabolics_of_compat hcompat hyp
+  have hP := burnsideF4j_parabolics hcompat hyp
   have hp := ChF.burnsideF4a_prime_of_isGenLie hyp.model
   have hm := burnsideF48_three_le_m .U5
   have hL : ChF.GLKind.U5.IsLie :=

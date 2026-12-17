@@ -4,6 +4,8 @@ import CFSG.GroupTheory.PCore.OpenTransport
 public import CFSG.Quasithin.EmptyFaithful.S1421QA15N1
 public import CFSG.Quasithin.Vol2.Ch12Sec5K1List
 public import CFSG.Quasithin.Vol2.Ch12Sec5KG
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -23,7 +25,7 @@ theorem not_sup_le (h1222 : Stmt12_2_2) (F : Frame125 T L V) (hH : Hyp125 G T L 
   have hKN : K₁ ≤ Subgroup.normalizer (li L F.V1 : Set G) :=
     S125K6.le_normalizer_li (le_sup_left.trans hle) hKG
   have hsub : IsSubnormal (li L F.V1) (Subgroup.normalizer (F.V1 : Set G)) :=
-    A3.subnormal_trans (A3.subnormal_of_normal hLK.le
+    LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' (A3.subnormal_of_normal hLK.le
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hLK.le).2 hKN)) hK.2.2.1
   exact hK.2.2.2 _ hLK (S125K1.l1_mem_lFamily h1222 F hH).1 (S125K6.commutator_li L _) hsub
 
@@ -65,7 +67,7 @@ theorem false_of_solvable (h6 : Lemma12_5_6) (h7 : Lemma12_5_7) (h10 : Lemma12_5
   have hV₁O : F.V1 ≤ pCoreOf 2 H :=
     LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 (hV₁T.trans hTH) hHG hV₁2
   have hInH : InH T H := ⟨hTH, fun hb => S125.V1_ne_bot F (le_bot_iff.1 (hb ▸ hV₁O))⟩
-  obtain ⟨H₁, hH₁, hle⟩ := L1295.exists_isHStar_le hInH hHM
+  obtain ⟨H₁, hH₁, hle⟩ := A5.exists_isHStar_le' hInH hHM
   have h1 := S125.one_lt_nParam_of h6 h7 h10 hH F hH₁
   have hs₁ : Group.IsSolvable ↥H₁ :=
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hle)
@@ -86,7 +88,7 @@ variable {K₁ Y : Subgroup G}
     have h1 := ha k hk
     have h2 := hb k hk
     have hO : (a : G) ∈ Subgroup.normalizer (pCoreOf 2 K₁ : Set G) :=
-      S125Fin.normalizer_le_normalizer_pCoreOf K₁ (hY a.2)
+      RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf K₁ (hY a.2)
     have h3 := (Subgroup.mem_normalizer_iff.mp hO _).mp h2
     have e : ((a * b : ↥Y) : G) * k * ((a * b : ↥Y) : G)⁻¹ * k⁻¹ =
         ((a : G) * ((b : G) * k * (b : G)⁻¹ * k⁻¹) * (a : G)⁻¹) *
@@ -113,10 +115,6 @@ variable {K₁ Y : Subgroup G}
     exact Subgroup.inv_mem _ h1
 
 omit [Finite G] in
-theorem mem_pCore_iff (x : ↥K₁) : x ∈ CFSG.pCore 2 ↥K₁ ↔ (x : G) ∈ pCoreOf 2 K₁ :=
-  (CFSG.mem_openPCoreOf_iff x).symm
-
-omit [Finite G] in
 theorem cMod_normal (hY : Y ≤ Subgroup.normalizer (K₁ : Set G)) : (cMod K₁ Y hY).Normal := by
   refine ⟨fun y hy g k hk => ?_⟩
   have hgN : (g : G)⁻¹ ∈ Subgroup.normalizer (K₁ : Set G) := Subgroup.inv_mem _ (hY g.2)
@@ -125,7 +123,7 @@ theorem cMod_normal (hY : Y ≤ Subgroup.normalizer (K₁ : Set G)) : (cMod K₁
     simpa using this
   have h1 := hy _ hgk
   have hO : (g : G) ∈ Subgroup.normalizer (pCoreOf 2 K₁ : Set G) :=
-    S125Fin.normalizer_le_normalizer_pCoreOf K₁ (hY g.2)
+    RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf K₁ (hY g.2)
   have h2 := (Subgroup.mem_normalizer_iff.mp hO _).mp h1
   have e : ((g * y * g⁻¹ : ↥Y) : G) * k * ((g * y * g⁻¹ : ↥Y) : G)⁻¹ * k⁻¹ =
       (g : G) * ((y : G) * ((g : G)⁻¹ * k * (g : G)) * (y : G)⁻¹ *
@@ -145,7 +143,7 @@ theorem mem_pCoreOf_of_mem_cMod (hY : Y ≤ Subgroup.normalizer (K₁ : Set G))
     intro z
     obtain ⟨k, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥K₁) z
     rw [← map_mul, ← map_mul, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
-      mem_pCore_iff]
+      szN4_mem_pCore_iff]
     have h1 := hy k k.2
     have e : (((k * ⟨(y : G), hyK⟩)⁻¹ * (⟨(y : G), hyK⟩ * k) : ↥K₁) : G) =
         (k : G)⁻¹ * ((y : G)⁻¹ * ((y : G) * (k : G) * (y : G)⁻¹ * (k : G)⁻¹) * (y : G)) *
@@ -154,13 +152,13 @@ theorem mem_pCoreOf_of_mem_cMod (hY : Y ≤ Subgroup.normalizer (K₁ : Set G))
       group
     rw [e]
     have hyN : (y : G)⁻¹ ∈ Subgroup.normalizer (pCoreOf 2 K₁ : Set G) :=
-      Subgroup.inv_mem _ (S125Fin.normalizer_le_normalizer_pCoreOf K₁ (hY y.2))
+      Subgroup.inv_mem _ (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf K₁ (hY y.2))
     have h2 := (Subgroup.mem_normalizer_iff.mp hyN _).mp h1
     have hkN : (k : G)⁻¹ ∈ Subgroup.normalizer (pCoreOf 2 K₁ : Set G) :=
       Subgroup.inv_mem _ (LieType.BorelTits.le_normalizer_pCoreOf 2 K₁ k.2)
     have h3 := (Subgroup.mem_normalizer_iff.mp hkN _).mp h2
     simpa using h3
-  rw [hZ, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, mem_pCore_iff] at hc
+  rw [hZ, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, szN4_mem_pCore_iff] at hc
   exact hc
 
 omit [Finite G] in
@@ -255,7 +253,7 @@ theorem exists_solvable_of_gamma {Q : Type} [Group Q]
   have hker : φ.ker = CFSG.pCore 2 ↥K₁ := by
     ext x
     rw [MonoidHom.mem_ker, hφ, MonoidHom.comp_apply, hπ, QuotientGroup.mk'_apply,
-      QuotientGroup.eq_one_iff, mem_pCore_iff]
+      QuotientGroup.eq_one_iff, szN4_mem_pCore_iff]
     exact ⟨fun hx => mem_pCoreOf_of_mem_cMod hYN hZ hx x.2,
       fun hx => mem_cMod_of_mem_pCoreOf hYN hx⟩
   let eK₀ : (↥K₁ ⧸ CFSG.pCore 2 ↥K₁) ≃* ↥K₀ :=
@@ -293,7 +291,7 @@ theorem exists_solvable_of_gamma {Q : Type} [Group Q]
     rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff, ← map_pow]
     exact ⟨y ^ 2 ^ n, hn, rfl⟩
   have hSY : QuasithinUnique.IsSylowTwoOf T (K₁ ⊔ T) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hH.hyp.sylow le_sup_right
+    isSylowTwoOf_of_isSylowTwo hH.hyp.sylow le_sup_right
   have hS := isSylowTwoOf_top_map_of_surjective (isSylowTwoOf_top_subgroupOf hSY) π hπs
   have h27 := hγ (↥(K₁ ⊔ T) ⧸ C) K₀ ⟨eK₀.symm.trans e⟩ hcent hX2 _ hS
   by_contra hno
@@ -360,7 +358,7 @@ theorem exists_solvable_of_l52 (hS3 : S3OvergroupFact) (h1222 : Stmt12_2_2)
   have hTK : T ≤ Subgroup.normalizer (K₁ : Set G) := (S125L2G.T_le_V F hf.T_le).1.trans hK₁n
   have hYN : K₁ ⊔ T ≤ Subgroup.normalizer (K₁ : Set G) := sup_le Subgroup.le_normalizer hTK
   have hSY : QuasithinUnique.IsSylowTwoOf T (K₁ ⊔ T) :=
-    isSylowTwoOf_of_quasithinIsSylowTwo hH.hyp.sylow le_sup_right
+    isSylowTwoOf_of_isSylowTwo hH.hyp.sylow le_sup_right
   have hTL₁ := S125K1.T_le_normalizer_l1 h1222 F hH
   obtain ⟨eL⟩ := S125Fin.lOne_quot_equiv h1222 hH (lemma12_5_2_of h1222 G T L V F hH) hTL₁
   have hL₁M : li L F.V1 ≤ Subgroup.normalizer (L : Set G) :=

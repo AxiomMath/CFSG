@@ -6,6 +6,7 @@ public import CFSG.LieType.Chevalley.ParabolicRadicalNormalizer
 public import CFSG.LieType.Chevalley.EvenOddCentralizerRadicalKempf
 public import CFSG.LieType.Chevalley.ChevalleySplitBN
 public import CFSG.LieType.ChevTwo.OppositeFixedExcBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,46 +16,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Open CF
   CFSG.LieType.ChevTwo CFSG.LieType.Chevalley.EvenOddRadical
 
 set_option linter.unusedSectionVars false
-
-theorem mem_normalizer_subgroupOf_iff {G : Type*} [Group G] {C Q : Subgroup G} (hQ : Q ≤ C)
-    (x : C) :
-    x ∈ Subgroup.normalizer ((Q.subgroupOf C : Subgroup C) : Set C) ↔
-      (x : G) ∈ Subgroup.normalizer (Q : Set G) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h y
-    constructor
-    · intro hy
-      have h1 := (h ⟨y, hQ hy⟩).1 (Subgroup.mem_subgroupOf.2 hy)
-      exact Subgroup.mem_subgroupOf.1 h1
-    · intro hy
-      have hyC : y ∈ C := by
-        have h2 : (x : G)⁻¹ * ((x : G) * y * (x : G)⁻¹) * (x : G) ∈ C :=
-          C.mul_mem (C.mul_mem (C.inv_mem x.2) (hQ hy)) x.2
-        have h3 : (x : G)⁻¹ * ((x : G) * y * (x : G)⁻¹) * (x : G) = y := by group
-        rwa [h3] at h2
-      have h1 : (⟨y, hyC⟩ : C) ∈ Q.subgroupOf C := by
-        refine (h ⟨y, hyC⟩).2 ?_
-        exact Subgroup.mem_subgroupOf.2 hy
-      exact Subgroup.mem_subgroupOf.1 h1
-  · intro h y
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-    exact h (y : G)
-
-theorem mem_normalizer_map_subtype' {G : Type*} [Group G] {K' : Subgroup G} {Q : Subgroup K'}
-    {x : K'} (hx : x ∈ Subgroup.normalizer (Q : Set K')) :
-    (x : G) ∈ Subgroup.normalizer ((Q.map K'.subtype : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hx ⊢
-  intro h
-  constructor
-  · rintro ⟨q, hq, rfl⟩
-    exact ⟨x * q * x⁻¹, (hx q).1 hq, rfl⟩
-  · rintro ⟨q', hq', hq'e⟩
-    refine ⟨x⁻¹ * q' * x, (hx _).2 (by rw [show x * (x⁻¹ * q' * x) * x⁻¹ = q' by group]; exact hq'), ?_⟩
-    have h1 : (q' : G) = (x : G) * h * (x : G)⁻¹ := hq'e
-    change ((x⁻¹ * q' * x : K') : G) = h
-    rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, h1]
-    group
 
 section Tag
 
@@ -69,15 +30,11 @@ variable (τ : Tag) (K : Type) [Field K]
 
 variable {τ K}
 
-theorem parabolicRadical_le_adjointGroup' (J : Set (Fin τ.rank)) :
-    parabolicRadical τ K J ≤ adjointGroup τ K :=
-  (parabolicRadical_le_posUnipotent J).trans posUnipotent_le_adjointGroup
-
 theorem normalizer_radTag (J : Set (Fin τ.rank)) :
     Subgroup.normalizer ((radTag τ K J : Subgroup ↥(adjointGroup τ K)) : Set ↥(adjointGroup τ K)) =
       parTag τ K J := by
   ext x
-  rw [radTag, mem_normalizer_subgroupOf_iff (parabolicRadical_le_adjointGroup' J) x, parTag,
+  rw [radTag, mem_normalizer_subgroupOf_iff_coe_mem (parabolicRadical_le_adjointGroup' J) x, parTag,
     Subgroup.mem_subgroupOf]
   have h := (Chevalley_Borel_overgroups_and_radical_normalizers τ K).2 J
   constructor
@@ -129,7 +86,7 @@ theorem exists_std_position [Finite K] [CharP K 2] {R : Subgroup ↥(adjointGrou
       Set ↥(adjointGroup τ K)) := (normalizer_radTag J).ge
   have hN : ∀ x ∈ Subgroup.normalizer (R : Set ↥(adjointGroup τ K)),
       (⟨g, hg⟩ : ↥(adjointGroup τ K))⁻¹ * x * ⟨g, hg⟩ ∈ parTag τ K J := fun x hx =>
-    Subgroup.mem_subgroupOf.2 (hP x x.2 (mem_normalizer_map_subtype' hx))
+    Subgroup.mem_subgroupOf.2 (hP x x.2 (coe_mem_normalizer_map hx))
   have hQ : ∀ q ∈ R, (⟨g, hg⟩ : ↥(adjointGroup τ K))⁻¹ * q * ⟨g, hg⟩ ∈ radTag τ K J :=
     fun q hq => Subgroup.mem_subgroupOf.2 (hQJ q ⟨q, hq, rfl⟩)
   obtain ⟨hQ', hNQ⟩ := std_position (⟨g, hg⟩ : ↥(adjointGroup τ K)) hc (isPGroup_radTag J) hPJ hN hQ
@@ -221,12 +178,6 @@ theorem closure_parTag_eq_top (hrank : 2 ≤ τ.rank) :
   have : y = x := Subtype.ext hyx
   rw [← this]
   exact hy
-
-theorem exists_sylow_posUnipotent [Finite K] [CharP K 2] :
-    ∃ P : Sylow 2 ↥(adjointGroup τ K),
-      (P : Subgroup ↥(adjointGroup τ K)) = (posUnipotent τ K).subgroupOf (adjointGroup τ K) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact (RootWeightDatum.ordinary (K := K) τ).exists_sylow_eq_unipotent 2
 
 theorem radicalGen_posUnipotent [Finite K] [CharP K 2] (hrank : 2 ≤ τ.rank) :
     RadicalGen 2 ↥(adjointGroup τ K) ((posUnipotent τ K).subgroupOf (adjointGroup τ K)) := by

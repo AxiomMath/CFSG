@@ -8,6 +8,8 @@ public import CFSG.LieType.SteinbergBRBinaryLinearSylow
 public import CFSG.LieType.SteinbergBROddSylowCore
 public import CFSG.Quasithin.Background.F420Orders
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieAlt
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -51,9 +53,9 @@ theorem normalizer_inf_le_of_isPGroup_outer {G : Type*} [Group G] [Finite G]
   have hxyz : x = y * z := by
     rw [hy, hz, ← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, ← zpow_add, hb, zpow_one]
   have hz2 : z ^ 2 ^ a = 1 := by
-    rw [hz, KGHe.zpow_pow_comm', ← pow_mul, mul_comm, hxn, one_zpow]
+    rw [hz, zpow_pow_comm', ← pow_mul, mul_comm, hxn, one_zpow]
   have hym : y ^ m = 1 := by
-    rw [hy, KGHe.zpow_pow_comm', ← pow_mul, hxn, one_zpow]
+    rw [hy, zpow_pow_comm', ← pow_mul, hxn, one_zpow]
   have hzS : z ∈ S := KGHe.mem_of_mem_normalizer_of_pow hS (A.zpow_mem (A.pow_mem hxA _) _)
     (Subgroup.zpow_mem _ (Subgroup.pow_mem _ hxN _) _) hz2
   have hyN : y ∈ Subgroup.normalizer (S : Set (MulAut G)) :=
@@ -95,7 +97,7 @@ theorem selfNormalizing_of_exists {G : Type*} [Group G] [Finite G]
 theorem autSylowSelfNorm_of {Q : Type} [Group Q] [Finite Q] (hZ : Subgroup.center Q = ⊥)
     (hex : ∃ P₀ : Sylow 2 Q, Subgroup.normalizer (P₀ : Set Q) = P₀)
     (hout : IsPGroup 2 (Outer Q)) : AutSylowSelfNorm Q := fun _ _ hA hS =>
-  normalizer_inf_le_of_isPGroup_outer (KG68.conj_injective_of_center hZ)
+  normalizer_inf_le_of_isPGroup_outer (conj_inj_of_center_bot hZ)
     (selfNormalizing_of_exists hex) hout hA hS
 
 theorem isPGroup_outer_of_dvd_two {G : Type*} [Group G] (h : Nat.card (Outer G) ∣ 2) :

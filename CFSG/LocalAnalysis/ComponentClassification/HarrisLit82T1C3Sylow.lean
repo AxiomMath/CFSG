@@ -17,34 +17,19 @@ theorem isSylowIn_iff_isSylowOf {P K : Subgroup X} :
   rw [isSylowOf_iff]
   rfl
 
-omit [Finite X] in
-theorem exists_isSylowOf_le {K B : Subgroup X} (hBK : B ≤ K) (hB : IsPGroup 2 B) :
-    ∃ P : Subgroup X, IsSylowOf 2 P K ∧ B ≤ P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨S, hS⟩ := (hB.comap_of_injective K.subtype K.subtype_injective :
-    IsPGroup 2 (B.subgroupOf K)).exists_le_sylow
-  exact ⟨(S : Subgroup ↥K).map K.subtype, ⟨S, rfl⟩, fun b hb => ⟨⟨b, hBK hb⟩, hS hb, rfl⟩⟩
-
 theorem IsSylowOf.card_le {P K B : Subgroup X} (hP : IsSylowOf 2 P K) (hBK : B ≤ K)
     (hB : IsPGroup 2 B) : Nat.card B ≤ Nat.card P := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P', hP', hBP'⟩ := exists_isSylowOf_le hBK hB
+  obtain ⟨P', hP', hBP'⟩ := EvenSporTransfer.exists_isSylowOf_ge hBK hB
   rw [hP.card_eq, ← hP'.card_eq]
   exact Subgroup.card_le_of_le hBP'
 
 theorem IsSylowOf.exists_conj_le {P K B : Subgroup X} (hP : IsSylowOf 2 P K) (hBK : B ≤ K)
     (hB : IsPGroup 2 B) : ∃ k ∈ K, ∀ x ∈ B, k⁻¹ * x * k ∈ P := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P', hP', hBP'⟩ := exists_isSylowOf_le hBK hB
+  obtain ⟨P', hP', hBP'⟩ := EvenSporTransfer.exists_isSylowOf_ge hBK hB
   obtain ⟨k, hk, hk'⟩ := hP.exists_mem_conj hP'
   exact ⟨k, hk, fun x hx => (hk' x).mp (hBP' hx)⟩
-
-theorem isPGroup_zpowers_of_pow {c : X} {n : ℕ} (hcn : c ^ 2 ^ n = 1) :
-    IsPGroup 2 (zpowers c) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [IsPGroup.iff_card, Nat.card_zpowers]
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hcn)
-  exact ⟨k, hk⟩
 
 theorem IsSylowOf.mem_of_central {P K : Subgroup X} (hP : IsSylowOf 2 P K) {c : X} (hcK : c ∈ K)
     (hc : ∀ k ∈ K, k * c = c * k) {n : ℕ} (hcn : c ^ 2 ^ n = 1) : c ∈ P := by
@@ -65,22 +50,11 @@ theorem IsSylowOf.mem_of_central {P K : Subgroup X} (hP : IsSylowOf 2 P K) {c : 
         exact mul_mem (mul_mem (inv_mem hcK) h1) hcK
       rwa [← hc x hxK, mul_inv_cancel_right] at hx
   have hsup : IsPGroup 2 ↥(P ⊔ zpowers c) :=
-    IsPGroup.to_sup_of_normal_left' hP.isPGroup (isPGroup_zpowers_of_pow hcn) hcN
+    IsPGroup.to_sup_of_normal_left' hP.isPGroup (Quasithin.B2F.isPGroup_zpowers hcn) hcN
   have hle : P ⊔ zpowers c ≤ K := sup_le hPK (zpowers_le.mpr hcK)
   have heq := hP.eq_of_le le_sup_left hle hsup
   rw [← heq]
-  exact mem_sup_right (mem_zpowers c)
-
-omit [Finite X] in
-theorem eq_one_of_two_pow_of_odd {N : Subgroup X} (hN : Odd (Nat.card N)) {x : X} (hxN : x ∈ N)
-    {n : ℕ} (hxn : x ^ 2 ^ n = 1) : x = 1 := by
-  have h1 : orderOf x ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hxn
-  have h2 : orderOf x ∣ Nat.card N := by
-    rw [← Subgroup.orderOf_mk x hxN]
-    exact orderOf_dvd_natCard _
-  have hcop : Nat.Coprime (2 ^ n) (Nat.card N) :=
-    Nat.Coprime.pow_left n (Nat.coprime_two_left.mpr hN)
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd (Nat.Coprime.coprime_dvd_left h1 hcop) h2)
+  exact Subgroup.mem_sup_right (mem_zpowers c)
 
 theorem card_le_two_mul_inf {R Q : Subgroup X} {c : X} (hcQ : ∀ q ∈ Q, c⁻¹ * q * c ∈ Q)
     (hR : ∀ r ∈ R, r ∈ Q ∨ r * c⁻¹ ∈ Q) : Nat.card R ≤ 2 * Nat.card ↥(R ⊓ Q) := by

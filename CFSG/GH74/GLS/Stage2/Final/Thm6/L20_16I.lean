@@ -128,11 +128,11 @@ theorem I_struct (h : Stage1Pair G z S q L₁ L₂) (hK : CompData z K₁ K₂ L
   have hδI : ∀ a : ↥K₁, δ a ∈ I := fun a => diag_le_layer hK.quasi₁ hK.comm hy2 hs₁ hs₂ ⟨a, rfl⟩
   let d' : ↥K₁ →* ↥I := δ.codRestrict I hδI
   have hd'val : ∀ a : ↥K₁, ((d' a : ↥I) : G) = (a : G) * (y * a * y⁻¹) := fun a => rfl
-  have hIKK : I ≤ K₁ ⊔ K₂ := (Em_le _).trans inf_le_left
+  have hIKK : I ≤ K₁ ⊔ K₂ := (Bender.Thm1.Em_le _).trans inf_le_left
   have hIy : ∀ p ∈ I, y * p * y⁻¹ = p := by
     intro p hp
     have h1 : p ∈ centralizer ({y} : Set G) :=
-      (inf_le_right : (K₁ ⊔ K₂) ⊓ centralizer ({y} : Set G) ≤ _) (Em_le _ hp)
+      (inf_le_right : (K₁ ⊔ K₂) ⊓ centralizer ({y} : Set G) ≤ _) (Bender.Thm1.Em_le _ hp)
     have h2 := Subgroup.mem_centralizer_singleton_iff.mp h1
     calc y * p * y⁻¹ = (y * p) * y⁻¹ := rfl
       _ = (p * y) * y⁻¹ := by rw [← h2]
@@ -195,7 +195,7 @@ theorem I_struct (h : Stage1Pair G z S q L₁ L₂) (hK : CompData z K₁ K₂ L
     · have : Odd (orderOf ((d' a : ↥I) : G)) := by
         obtain ⟨b, hb, hbe⟩ := hAmem
         rw [← hbe]
-        have := odd_orderOf_of_mem_pPrimeCore hb
+        have := IVK.Proofs2.Ivk93M12.odd_orderOf_of_mem_pPrimeCore' hb
         rwa [← Subgroup.orderOf_coe] at this
       rwa [Subgroup.orderOf_coe] at this
 

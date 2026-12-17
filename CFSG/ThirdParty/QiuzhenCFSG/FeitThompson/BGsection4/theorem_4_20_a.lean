@@ -17,41 +17,6 @@ section Main
 
 open scoped FixedPoints
 
-private theorem CFSG.chiefFactor_isPFactor_of_solvable
-    {G : Type*} [Group G] [Finite G] (hsolv : Group.IsSolvable G) (cf : ChiefFactor G) :
-    ∃ p : ℕ, p.Prime ∧ cf.IsPFactor p := by
-  classical
-  have : Group.IsSolvable G := hsolv
-  have : cf.V.Normal := cf.isChief.normal_K
-  let π : G →* G ⧸ cf.V := QuotientGroup.mk' cf.V
-  let Uq : Subgroup (G ⧸ cf.V) := cf.U.map π
-  have hmin := chiefFactor_quotient_minimal (G := G) cf
-  have hUq_min :
-      Uq.Normal ∧ Uq ≠ ⊥ ∧
-        (∀ K : Subgroup (G ⧸ cf.V), K.Normal → K ≤ Uq → K ≠ ⊥ → K = Uq) := by
-    simpa [π, Uq] using hmin
-  have : Uq.Normal := hUq_min.1
-  have : IsMinimalNormal Uq := {
-    minimal := by
-      intro K _ hKU
-      by_cases hK : K = ⊥
-      · exact Or.inl hK
-      · exact Or.inr (hUq_min.2.2 K inferInstance hKU hK)
-  }
-  have : Group.IsSolvable (G ⧸ cf.V) := by infer_instance
-  have : Group.IsSolvable Uq := by infer_instance
-  obtain ⟨p, hp, hUq_elem⟩ :=
-    minimalNormal_solvable_exists_isElementaryAbelian (G := G ⧸ cf.V) (M := Uq)
-  have : Fact p.Prime := ⟨hp⟩
-  have hUq_p : IsPGroup p Uq := by
-    let : IsElementaryAbelian p Uq := hUq_elem
-    exact IsElementaryAbelian.isPGroup p Uq
-  let : (cf.V.subgroupOf cf.U).Normal :=
-    Subgroup.Normal.subgroupOf (G := G) (hH := cf.isChief.normal_K) cf.U
-  let e : cf.U ⧸ cf.V.subgroupOf cf.U ≃* Uq :=
-    quotientSubgroupRangeEquiv cf.U cf.V
-  exact ⟨p, hp, hUq_p.of_equiv e.symm⟩
-
 private theorem CFSG.derivedSubgroup_isNilpotent_of_groupRank_le_two
     {G : Type*} [Group G] [Finite G]
     (hsolv : Group.IsSolvable G) (hodd : Odd (Nat.card G)) (hrank : groupRank G ≤ 2) :
@@ -64,7 +29,7 @@ private theorem CFSG.derivedSubgroup_isNilpotent_of_groupRank_le_two
         D ≤ ⨅ cf : ChiefFactor G, centralizerOfChiefFactor (G := G) D cf := by
       refine le_iInf (fun cf => ?_)
       obtain ⟨p, hp, hcf_p⟩ :=
-        chiefFactor_isPFactor_of_solvable (G := G) hsolv cf
+        CFSG.chiefFactor_isPFactor_of_solvable (G := G) hsolv cf
       let : Fact p.Prime := ⟨hp⟩
       have hprimeRank : primeRank p (⊤ : Subgroup G) ≤ 2 := by
         have hleG : primeRank p G ≤ 2 :=
@@ -89,7 +54,7 @@ private theorem CFSG.derivedSubgroup_isNilpotent_of_groupRank_le_two
   have hFit_le_D : fittingSubgroupOf (G := G) D ≤ D := fittingSubgroupOf_le (G := G) D
   have hFit_eq_D : fittingSubgroupOf (G := G) D = D := le_antisymm hFit_le_D hD_le_fittingOfD
   have hFit_nil : Group.IsNilpotent (fittingSubgroupOf (G := G) D) :=
-    fittingSubgroupOf_isNilpotent (G := G) D
+    OddStandard.HigherRank.YamadaG23.litFit_nilpotent (Γ := G) D
   exact Group.nilpotent_of_mulEquiv
     (G := fittingSubgroupOf (G := G) D) (G' := D) (MulEquiv.subgroupCongr hFit_eq_D)
 
@@ -117,7 +82,7 @@ public theorem CFSG.theorem_4_20_a {G : Type*} [Group G] [Finite G]
         have hcf_le_F : cf.U ≤ F := by
           exact hcf_le_fitD.trans (fittingSubgroupOf_le_fittingSubgroup (G := G) D inferInstance)
         obtain ⟨p, hp, hcf_p⟩ :=
-          chiefFactor_isPFactor_of_solvable (G := G) hsolv cf
+          CFSG.chiefFactor_isPFactor_of_solvable (G := G) hsolv cf
         let : Fact p.Prime := ⟨hp⟩
         have hprimeRank : primeRank p F ≤ 2 := by
           exact (primeRank_le_groupRank (R := F) hp).trans hF
@@ -138,7 +103,7 @@ public theorem CFSG.theorem_4_20_a {G : Type*} [Group G] [Finite G]
     have hFit_le_D : fittingSubgroupOf (G := G) D ≤ D := fittingSubgroupOf_le (G := G) D
     have hFit_eq_D : fittingSubgroupOf (G := G) D = D := le_antisymm hFit_le_D hD_le_fittingOfD
     have hFit_nil : Group.IsNilpotent (fittingSubgroupOf (G := G) D) :=
-      fittingSubgroupOf_isNilpotent (G := G) D
+      OddStandard.HigherRank.YamadaG23.litFit_nilpotent (Γ := G) D
     exact Group.nilpotent_of_mulEquiv
       (G := fittingSubgroupOf (G := G) D) (G' := D) (MulEquiv.subgroupCongr hFit_eq_D)
 

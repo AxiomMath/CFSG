@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Background.S1567Y
 public import CFSG.Quasithin.Background.S1567Q
 public import CFSG.Quasithin.Background.S1567Z3
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Conj
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -30,9 +34,6 @@ theorem mulAut_conj_inv {E : Type*} [Group E] [IsKleinFour E] (a b : MulAut E) (
   exact perm3_inv_of_involution (e a) (e b) (fun h' => ha1 (e.injective (by rw [h', map_one])))
     (by rw [← map_pow, ha3, map_one]) (fun h' => hb1 (e.injective (by rw [h', map_one])))
     (by rw [← map_pow, hb2, map_one])
-
-theorem relIndex_pos_of_finite67 {G : Type*} [Group G] [Finite G] (H K : Subgroup G) : 0 < H.relIndex K :=
-  Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
 
 end General
 
@@ -95,7 +96,7 @@ theorem normalizer_le_normalizer_VE67 (T M E : Subgroup G) :
 theorem VZ_le_normalizer_E (k : Ctx67 G T Mc M V₁ V₂ E t) :
     VZ T M ≤ Subgroup.normalizer (E : Set G) := fun _ hv =>
   Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun _ he =>
-    (F7.isElemAbelian_comm k.c.hyp.elemAbelian (k.L.le_V he) hv))
+    (StandardType.a8nr_comm_of_mem k.c.hyp.elemAbelian (k.L.le_V he) hv))
 
 theorem VE67_le_normalizer_E (k : Ctx67 G T Mc M V₁ V₂ E t) :
     VE67 T M E ≤ Subgroup.normalizer (E : Set G) := by
@@ -124,7 +125,7 @@ theorem VE67_commutator_YE (h113 : StageLemma14113) (k : Ctx67 G T Mc M V₁ V�
     ⁅VE67 T M E, YE153 Mc M E⁆ = VE67 T M E := by
   have hYE : YE153 Mc M E ≤ Subgroup.normalizer (E : Set G) := (oTwoUpper_le _).trans inf_le_right
   apply le_antisymm
-  · exact commutator_le_of_le_normalizer (hYE.trans (normalizer_le_normalizer_VE67 T M E))
+  · exact commutator_le_left_of_le_normalizer (hYE.trans (normalizer_le_normalizer_VE67 T M E))
   · have hVN : VZ T M ≤ ⁅VE67 T M E, YE153 Mc M E⁆ := by
       have h1 := (Y_facts h113 k.c k.L).1
       calc VZ T M = ⁅VZ T M, YE153 Mc M E⁆ := h1.symm
@@ -132,7 +133,7 @@ theorem VE67_commutator_YE (h113 : StageLemma14113) (k : Ctx67 G T Mc M V₁ V�
     have hNorm : Subgroup.normalizer (E : Set G) ≤
         Subgroup.normalizer ((⁅VE67 T M E, YE153 Mc M E⁆ : Subgroup G) : Set G) := by
       intro g hg
-      rw [← conjSubgroup_eq_iff_mem_normalizer, CFSG.QuasithinUnique.C5.conjSubgroup_commutator,
+      rw [← conjSubgroup_eq_iff_mem_normalizer, E3.conjSubgroup_commutator,
         conjSubgroup_eq_iff_mem_normalizer.mpr (normalizer_le_normalizer_VE67 T M E hg),
         conjSubgroup_eq_iff_mem_normalizer.mpr (normalizer_le_normalizer_YE h113 k hg)]
     exact conjClosure_le fun g hg z hz => (Subgroup.mem_normalizer_iff.mp (hNorm hg) z).mp (hVN hz)
@@ -477,12 +478,12 @@ theorem exists_eps_sigma (h113 : StageLemma14113) (k : Ctx67 G T Mc M V₁ V₂ 
       _ = 1 := hε3
   have hcomm : conjAct E ⟨τ, hτN⟩ * conjAct E ⟨y, hyN⟩ =
       (conjAct E ⟨y, hyN⟩)⁻¹ * conjAct E ⟨τ, hτN⟩ := mul_inv_eq_iff_eq_mul.mp hrel
-  refine ⟨y, hyYE, conjAct E ⟨y, hyN⟩, conjAct E ⟨τ, hτN⟩, fun e => conjAct_apply_coe''' E _ e,
-    fun e => conjAct_apply_coe''' E _ e, fun e => ?_, ⟨⟨e₁, he₁E⟩, fun h => hye₁ ?_⟩, fun e => ?_⟩
+  refine ⟨y, hyYE, conjAct E ⟨y, hyN⟩, conjAct E ⟨τ, hτN⟩, fun e => AutOn.coe_conjAct_apply E _ e,
+    fun e => AutOn.coe_conjAct_apply E _ e, fun e => ?_, ⟨⟨e₁, he₁E⟩, fun h => hye₁ ?_⟩, fun e => ?_⟩
   · have := congrArg (fun φ : MulAut ↥E => φ e) hε3
     simpa [pow_succ, MulAut.mul_apply] using this
   · have := congrArg Subtype.val h
-    simpa [conjAct_apply_coe'''] using this
+    simpa [AutOn.coe_conjAct_apply] using this
   · have := congrArg (fun φ : MulAut ↥E => φ e) hcomm
     simp only [MulAut.mul_apply] at this
     rw [this, hinv]
@@ -694,14 +695,14 @@ theorem step67_count (h113 : StageLemma14113)
     inf_le_inf_left _ (Subgroup.centralizer_le inf_le_left)
   have h3 : (V ⊓ Subgroup.centralizer (K : Set G)).relIndex V ≤
       (V ⊓ Subgroup.centralizer (A : Set G)).relIndex V :=
-    Nat.le_of_dvd (relIndex_pos_of_finite67 _ _) (Subgroup.relIndex_dvd_of_le_left V hle)
+    Nat.le_of_dvd (relIndex_pos_of_finite _ _) (Subgroup.relIndex_dvd_of_le_left V hle)
   have h4 := Subgroup.relIndex_mul_card (V ⊓ Subgroup.centralizer (A : Set G)) V
   rw [inf_eq_left.mpr (inf_le_left : V ⊓ Subgroup.centralizer (A : Set G) ≤ V)] at h4
   have h4' : (V ⊓ Subgroup.centralizer (A : Set G)).relIndex V *
       Nat.card ↥(V ⊓ Subgroup.centralizer (A : Set G)) = Nat.card V := by
     simpa [inf_assoc] using h4
   have hcpos : 0 < Nat.card ↥(V ⊓ Subgroup.centralizer (A : Set G)) := Nat.card_pos
-  have hi2pos : 0 < D.relIndex K := relIndex_pos_of_finite67 _ _
+  have hi2pos : 0 < D.relIndex K := relIndex_pos_of_finite _ _
   set N := (V ⊓ Subgroup.centralizer (A : Set G)).relIndex V with hN
   set c := Nat.card ↥(V ⊓ Subgroup.centralizer (A : Set G)) with hc
   set i₁ := K.relIndex A with hi₁
@@ -734,10 +735,10 @@ theorem not_thompsonJ_TE_le_K167 (h113 : StageLemma14113) (k : Ctx67 G T Mc M V�
   have hGEI' : Subgroup.normalizer (E : Set G) ≤ Subgroup.normalizer (I' : Set G) := by
     rw [k.r66.GE_eq]
     refine sup_le (sup_le ?_ ?_) (le_normalizer_conjClosure _ _)
-    · refine le_normalizer_conjClosure_of_le (K := YE153 Mc M E) (fun y hy => hYJ ?_)
+    · refine le_normalizer_conjClosure_of_le15129 (K := YE153 Mc M E) (fun y hy => hYJ ?_)
         (fun y hy => normalizer_le_normalizer_CE E (hYE hy))
       exact ((oTwoUpper_le _).trans inf_le_left) hy
-    · exact le_normalizer_conjClosure_of_le hTJ
+    · exact le_normalizer_conjClosure_of_le15129 hTJ
         (fun y hy => normalizer_le_normalizer_CE E hy.2)
   have hsyl : IsSylowTwoOf (TE153 T E ⊓ I') I' :=
     A4.isSylowTwoOf_inf_normal k.r2.sylow_GE hI'GE hGEI'

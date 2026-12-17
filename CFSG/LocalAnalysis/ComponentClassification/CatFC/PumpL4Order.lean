@@ -3,6 +3,13 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.CrossCharEven
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourAlternatingExclusion
 public import CFSG.LocalAnalysis.SeitzReduction.CrossCharOdd
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafInputs
 
 public section
 
@@ -39,40 +46,20 @@ theorem cofL4_lt {Q : ℕ} (hQ : 1 ≤ Q) : cofL4 Q < Q ^ 9 := by
     _ < Q ^ 2 * Q ^ 3 * Q ^ 4 := Nat.mul_lt_mul'' (Nat.mul_lt_mul'' h2 h3) h4
     _ = Q ^ 9 := by ring
 
-theorem two_le_two_pow {f : ℕ} (hf : 1 ≤ f) : 2 ≤ 2 ^ f :=
-  calc 2 = 2 ^ 1 := by norm_num
-    _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-
-theorem even_two_pow {f : ℕ} (hf : 1 ≤ f) : Even (2 ^ f) :=
-  Nat.even_pow.mpr ⟨even_two, by omega⟩
-
 theorem odd_cofL4 {Q : ℕ} (hQ : Even Q) (hQ2 : 2 ≤ Q) : Odd (cofL4 Q) := by
   have h : ∀ k, 1 ≤ k → Odd (Q ^ k - 1) := fun k hk =>
     Nat.Even.sub_odd (Nat.one_le_pow _ _ (by omega)) (hQ.pow_of_ne_zero (by omega)) odd_one
   exact ((h 2 (by norm_num)).mul (h 3 (by norm_num))).mul (h 4 (by norm_num))
 
-theorem gcd_two_pow_eq_one {k x : ℕ} (hx : Odd x) : Nat.gcd (2 ^ k) x = 1 :=
-  Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hx)
-
 theorem lieOrderNumerator_psl_four (Q : ℕ) :
     lieOrderNumerator .PSL 4 Q = Q ^ 6 * cofL4 Q := by
   simp [lieOrderNumerator, cofL4, Finset.prod_Icc_succ_top]
-
-theorem lieOrderDivisor_psl_four {g : ℕ} (hg : 1 ≤ g) : lieOrderDivisor .PSL 4 (2 ^ g) = 1 := by
-  show Nat.gcd 4 (2 ^ g - 1) = 1
-  have hodd : Odd (2 ^ g - 1) :=
-    Nat.Even.sub_odd (Nat.one_le_pow _ _ (by norm_num)) (even_two_pow hg) odd_one
-  simpa using gcd_two_pow_eq_one (k := 2) hodd
 
 theorem lieOrderDivisor_psp_two {f : ℕ} (hf : 1 ≤ f) : lieOrderDivisor .PSp 2 (2 ^ f) = 1 := by
   show Nat.gcd 2 (2 ^ f - 1) = 1
   have hodd : Odd (2 ^ f - 1) :=
     Nat.Even.sub_odd (Nat.one_le_pow _ _ (by norm_num)) (even_two_pow hf) odd_one
-  simpa using gcd_two_pow_eq_one (k := 1) hodd
-
-theorem lieOrderDivisor_psu_four {f : ℕ} (hf : 1 ≤ f) : lieOrderDivisor .PSU 4 (2 ^ f) = 1 := by
-  show Nat.gcd 4 (2 ^ f + 1) = 1
-  simpa using gcd_two_pow_eq_one (k := 2) (even_two_pow hf).add_one
+  simpa using gcd_two_pow_eq_one (a := 1) hodd
 
 theorem cof_psl_two (q : ℕ) : lieOrderCofactor .PSL 2 q = q ^ 2 - 1 := by
   simp [lieOrderCofactor]
@@ -296,7 +283,7 @@ theorem core {t : StatedLieTag} {n f g : ℕ} (hadm : StatedLieAdmissible t n 2 
         (prod_Icc_two_sub_one_lt hq1 hn).le
       refine false_of_size hq hqN ?_ hC hmC hD hm
       show 2 * (n * (n - 1) / 2 + n - 1) + 2 ≤ 3 * (n * (n - 1) / 2)
-      have h2N := two_mul_tri n
+      have h2N := two_mul_choose n
       have h4 : n * 4 ≤ n * (n - 1) := Nat.mul_le_mul_left n (by omega)
       omega
   case PSU =>
@@ -318,7 +305,7 @@ theorem core {t : StatedLieTag} {n f g : ℕ} (hadm : StatedLieAdmissible t n 2 
         (prod_psu_lt hq (by omega)).le
       refine false_of_size hq hqN ?_ hC hmC hD hm
       show 2 * (n * (n - 1) / 2 + n - 1) + 2 ≤ 3 * (n * (n - 1) / 2)
-      have h2N := two_mul_tri n
+      have h2N := two_mul_choose n
       have h4 : n * 4 ≤ n * (n - 1) := Nat.mul_le_mul_left n (by omega)
       omega
   case PSp =>
@@ -354,7 +341,7 @@ theorem core {t : StatedLieTag} {n f g : ℕ} (hadm : StatedLieAdmissible t n 2 
     obtain ⟨-, -, hn⟩ := hadm
     exfalso
     have hP := prod_Icc_one_sub_one_lt hq1 (by omega : 1 ≤ n - 1)
-    have hX : (2 ^ f) ^ n + 1 ≤ (2 ^ f) ^ (n + 1) := pow_add_one_le_pow_succ hq n
+    have hX : (2 ^ f) ^ n + 1 ≤ (2 ^ f) ^ (n + 1) := pow_add_one_le hq n
     have hC : lieOrderCofactor .POmegaMinus n (2 ^ f) ≤
         (2 ^ f) ^ (n + 1 + (n - 1) * (n - 1 + 1)) := by
       rw [pow_add]
@@ -426,10 +413,10 @@ theorem core {t : StatedLieTag} {n f g : ℕ} (hadm : StatedLieAdmissible t n 2 
           ≤ q ^ 12 * q ^ 10 * q ^ 8 * q ^ 6 * q ^ 6 * q ^ 2 := by
             gcongr
             · exact Nat.sub_le _ _
-            · exact pow_add_one_le_pow_succ hq 9
+            · exact pow_add_one_le hq 9
             · exact Nat.sub_le _ _
             · exact Nat.sub_le _ _
-            · exact pow_add_one_le_pow_succ hq 5
+            · exact pow_add_one_le hq 5
             · exact Nat.sub_le _ _
         _ = q ^ 44 := by ring
     exact false_of_size hq hqN (by simp [lieSylowExponent]) hC hmC hD hm
@@ -440,9 +427,9 @@ theorem core {t : StatedLieTag} {n f g : ℕ} (hadm : StatedLieAdmissible t n 2 
       show (q ^ 8 + q ^ 4 + 1) * (q ^ 6 - 1) * (q ^ 2 - 1) ≤ q ^ 17
       have h8 : q ^ 8 + q ^ 4 + 1 ≤ q ^ 9 := by
         have h4 : q ^ 4 + 1 ≤ q ^ 8 := by
-          have : q ^ 4 + 1 ≤ q ^ 5 := pow_add_one_le_pow_succ hq 4
+          have : q ^ 4 + 1 ≤ q ^ 5 := pow_add_one_le hq 4
           exact this.trans (Nat.pow_le_pow_right (by omega) (by norm_num))
-        have : q ^ 8 + 1 ≤ q ^ 9 := pow_add_one_le_pow_succ hq 8
+        have : q ^ 8 + 1 ≤ q ^ 9 := pow_add_one_le hq 8
         nlinarith [Nat.one_le_pow 8 q (by omega)]
       calc (q ^ 8 + q ^ 4 + 1) * (q ^ 6 - 1) * (q ^ 2 - 1) ≤ q ^ 9 * q ^ 6 * q ^ 2 := by
             gcongr <;> exact Nat.sub_le _ _
@@ -464,9 +451,9 @@ theorem core {t : StatedLieTag} {n f g : ℕ} (hadm : StatedLieAdmissible t n 2 
       show (q ^ 6 + 1) * (q ^ 4 - 1) * (q ^ 3 + 1) * (q - 1) ≤ q ^ 16
       calc (q ^ 6 + 1) * (q ^ 4 - 1) * (q ^ 3 + 1) * (q - 1) ≤ q ^ 7 * q ^ 4 * q ^ 4 * q := by
             gcongr
-            · exact pow_add_one_le_pow_succ hq 6
+            · exact pow_add_one_le hq 6
             · exact Nat.sub_le _ _
-            · exact pow_add_one_le_pow_succ hq 3
+            · exact pow_add_one_le hq 3
             · exact Nat.sub_le _ _
         _ = q ^ 16 := by ring
     exact false_of_size hq hqN (by simp [lieSylowExponent]) hC hmC hD hm
@@ -492,13 +479,7 @@ theorem eq_psl_four_of_lieModel_two_of_two_le (hO : LieOrderFormulasInput) {Y : 
 theorem eq_psl_four_of_lieModel_two (hO : LieOrderFormulasInput) {Y : Type} [Group Y]
     {t : StatedLieTag} {n f : ℕ} (hadm : StatedLieAdmissible t n 2 f) (hY : LieModel Y t n 2 f)
     {i : ℕ} (hi : 1 ≤ i) (hL : LieModel Y .PSL 4 2 (2 ^ i)) : t = .PSL ∧ n = 4 ∧ f = 2 ^ i :=
-  eq_psl_four_of_lieModel_two_of_two_le hO hadm hY (L4Order.two_le_two_pow hi) hL
-
-theorem card_alternatingGroup_fin_eight : Nat.card (alternatingGroup (Fin 8)) = 20160 := by
-  have h2 := two_mul_nat_card_alternatingGroup (α := Fin 8)
-  simp only [Nat.card_perm, Nat.card_fin] at h2
-  have h8 : Nat.factorial 8 = 40320 := by decide
-  omega
+  eq_psl_four_of_lieModel_two_of_two_le hO hadm hY (two_le_two_pow hi) hL
 
 theorem eq_psl_four_one_of_lieModel_two_of_alt8
     (hO : LieOrderFormulasInput) {Y : Type} [Group Y]
@@ -506,7 +487,7 @@ theorem eq_psl_four_one_of_lieModel_two_of_alt8
     (hA : Nonempty (Y ≃* alternatingGroup (Fin 8))) : t = .PSL ∧ n = 4 ∧ f = 1 := by
   obtain ⟨e⟩ := hA
   have hcard : Nat.card Y = 20160 := by
-    rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_eight]
+    rw [Nat.card_congr e.toEquiv, card_alt8]
   obtain ⟨-, hM, -⟩ := hO Y t n 2 f hadm hY
   rw [hcard] at hM
   have hT := ordProj_two_eq_of_two hadm hM

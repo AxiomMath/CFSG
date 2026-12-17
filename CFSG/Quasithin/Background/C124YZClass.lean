@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.C124YZCount
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 set_option linter.unusedSectionVars false
 
@@ -83,7 +84,7 @@ theorem isSwapGroup_of_card_ge (hsq : ∀ b ∈ B, b * b = 1)
   have h3 := card_fixAct_core_le B (isPGroup_two_of_sq hsq) hodd
   have h4 := one_le_card_orbQ B hodd
   have h5 := card_orbQ_le B
-  rw [card_coreMod hodd.pos] at h
+  rw [CGT.PushingUpLit.CGT6.nrec_card_coreMod hodd.pos] at h
   have hB : 2 ^ (m - Fintype.card (OrbQ B)) ≤ Nat.card B := by
     have : 2 ^ (m - Fintype.card (OrbQ B)) * 2 ^ (Fintype.card (OrbQ B) - 1) ≤
         Nat.card B * 2 ^ (Fintype.card (OrbQ B) - 1) := by

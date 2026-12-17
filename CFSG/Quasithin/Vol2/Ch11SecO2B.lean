@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecO2A
 public import CFSG.Quasithin.Vol2.Ch11SecFFacts
 public import CFSG.Quasithin.Vol2.Ch11SecFFacts2
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -26,12 +27,6 @@ theorem commutatorElement_eq_inv {V : Subgroup G} {x : G}
   simp only [Subgroup.coe_mul, Subgroup.coe_inv, SecA.conjV_apply_coe, commutatorElement_def]
   group
 
-theorem mul_comm_of_commutator_eq_bot {U P : Subgroup G} (h : ⁅U, P⁆ = ⊥) {p : G} (hp : p ∈ P) :
-    ∀ u ∈ U, p * u = u * p := fun u hu => by
-  have h1 : ⁅u, p⁆ ∈ ⁅U, P⁆ := Subgroup.commutator_mem_commutator hu hp
-  rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
-  exact h1.symm
-
 end O2
 
 open O2 in
@@ -42,7 +37,7 @@ theorem factSp4Z_holds : FactSp4Z := by
   rw [Subgroup.commutator_le]
   intro v hv p hp
   obtain ⟨c, hc⟩ := exists_trv_of_r1 hS hK hπ hf hV₁ (hV₁g V₁ hV₁) (hV₃g V₃ hV₃) (hP hp)
-    (mul_comm_of_commutator_eq_bot hPV₃ hp)
+    (StandardType.SmallExc.E6Node.commute_of_commutator_eq_bot hPV₃ hp)
   rw [commutatorElement_eq_inv (r1_le hS hV₁ (hP hp)).1.1.1 ⟨v, hv⟩]
   refine V₁.inv_mem ((mem_v1_iff (hV₁g V₁ hV₁) _).mpr
     ⟨c * Matrix.toBilin' (spJ K) (f ⟨v, hv⟩) (mat 2 K g *ᵥ vec4 1 0 0 0), ?_⟩)
@@ -56,7 +51,7 @@ theorem factSp4ZCent_holds : FactSp4ZCent := by
   rw [Subgroup.commutator_le]
   intro p hp l hl
   obtain ⟨c, hc⟩ := exists_trv_of_r1 hS hK hπ hf hV₁ (hV₁g V₁ hV₁) (hV₃g V₃ hV₃) (hP hp)
-    (mul_comm_of_commutator_eq_bot hPV₃ hp)
+    (StandardType.SmallExc.E6Node.commute_of_commutator_eq_bot hPV₃ hp)
   obtain ⟨δ, hδ, hδy⟩ := exists_act_l1 hS hK hπ hf hV₁ (hV₁g V₁ hV₁) hl
   have hpV := (r1_le hS hV₁ (hP hp)).1.1.1
   have hlV := l1_le_normalizer hS V₁ hl
@@ -108,18 +103,18 @@ theorem factSp4V3R1_holds : FactSp4V3R1 := by
   obtain ⟨y, hy, hyq⟩ := KA.exists_pCore_of_mem hf g (KA.qSp_mem_pCoreOf hK4 0 1)
   have hmem : psiSp π g (qSp 0 1 0) ∈ autOn (pCoreOf 2 (LOf L V₁)) (fsuV T I) := by
     rw [← pCoreOf_p1_eq hS hV₁, hV₁g V₁ hV₁, ← hyq]
-    exact (KA.mem_pCoreOf_iff' _ y).mpr hy
+    exact (S1421NS.val_mem_pCoreOf_two_iff_mem_pCore_two _ y).mpr hy
   obtain ⟨r, hr, hrV, hreq⟩ := SecA.mem_autOn_iff.mp hmem
   obtain ⟨u₀, hu₀⟩ := hf.surj (mat 2 K g *ᵥ vec4 0 0 0 1)
   have hu₀V₃ : (u₀ : G) ∈ V₃ := by
     rw [mem_v3_iff (hV₃g V₃ hV₃), hu₀, spB_mat, toBilin'_spJ_apply]
     simp [vec4, Fin.sum_univ_two]
-  have h1 := mul_comm_of_commutator_eq_bot hbot hr (u₀ : G) hu₀V₃
+  have h1 := StandardType.SmallExc.E6Node.commute_of_commutator_eq_bot hbot hr (u₀ : G) hu₀V₃
   have h2 : SecA.conjV (fsuV T I) r hrV u₀ = u₀ :=
     Subtype.ext (by rw [SecA.conjV_apply_coe, h1, mul_inv_cancel_right])
   rw [← hreq] at h2
   have h3 := congrArg f h2
-  rw [psiSp_apply, hf.act4, KA.gconj_mulVec_sp, hu₀, mat_inv_mulVec, qSp_mulVec] at h3
+  rw [psiSp_apply, hf.act4, SecA.C11P9B.mat_conj_mulVec, hu₀, mat_inv_mulVec, qSp_mulVec] at h3
   have h4 := congrArg (fun x => mat 2 K g⁻¹ *ᵥ x) h3
   simp only [mat_inv_mulVec] at h4
   have h5 := congrFun h4 (.inl 0)

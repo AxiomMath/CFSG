@@ -25,7 +25,7 @@ theorem mem_iterFixed {V : Type*} [AddCommGroup V] [Module K V] {r : ℕ}
     {T : Fin r → V ≃ₗ[K] V} {i : ℕ} {v : V} :
     v ∈ iterFixed T i ↔ ∀ j : Fin r, (j : ℕ) < i → T j v = v := by
   simp only [iterFixed, Submodule.mem_iInf, LinearMap.mem_ker, LinearMap.sub_apply,
-    one_apply_eq_self, sub_eq_zero, Subtype.forall, LinearEquiv.coe_coe]
+    one_apply_eq_self, sub_eq_zero, Subtype.forall, LinearEquiv.coe_toLinearMap]
 
 omit [CharP K 2] in
 theorem iterFixed_zero {V : Type*} [AddCommGroup V] [Module K V] {r : ℕ}

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93PGLType
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Cfg2
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -55,7 +56,7 @@ theorem Ivk93Cfg2.five_le_of_equiv_sl2 {J : Type} [Group J] [Finite J] {x : J} {
   have h1 : Nat.card ↥L₁ = Nat.card F * (Nat.card F ^ 2 - 1) := by
     rw [← Nat.card_congr e.toEquiv, CFSG.SL2MinimalFaithful.card_specialLinearGroup_fin_two F]
   have h2 := h.card_ge₁
-  have h3 := sl2_card_mono (show Nat.card F ≤ 4 by omega)
+  have h3 := mul_sq_sub_one_mono (show Nat.card F ≤ 4 by omega)
   norm_num at h3
   omega
 

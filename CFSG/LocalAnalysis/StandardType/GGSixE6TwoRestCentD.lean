@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixE6TwoComponent
 public import CFSG.LocalAnalysis.StandardType.GGSixE6TwoCent
 public import CFSG.LocalAnalysis.StandardType.GGSixE6TwoJEq
 public import CFSG.LocalAnalysis.StandardType.GGHalfFiveCentralizes
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -14,49 +16,6 @@ namespace CFSG.StandardType.GGSixE6Two
 open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Open CFSG.SeitzReduction
   CFSG.StandardType.GGHalf CFSG.Timmesfeld.LieEmbed CFSG.LieType.Steinberg.Adjoint
   CFSG.LieType.Universal.SpecialLinear
-
-private theorem e6cd_omegaBlock_eq_transvections (n : ℕ) (k : Fin n) :
-    omegaBlock n k =
-      Matrix.SpecialLinearGroup.transvection
-          ((show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne) (1 : F2) *
-        Matrix.SpecialLinearGroup.transvection
-          (((show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne).symm) (1 : F2) := by
-  rw [omegaBlock, CFSG.LieType.Universal.SpecialLinear.weylRep]
-  have hneg : (-1 : F2) = 1 := by rw [CharTwo.neg_eq]
-  rw [hneg]
-  set x : Matrix.SpecialLinearGroup (Fin (n + 1)) F2 :=
-    Matrix.SpecialLinearGroup.transvection
-      ((show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne) (1 : F2)
-  set y : Matrix.SpecialLinearGroup (Fin (n + 1)) F2 :=
-    Matrix.SpecialLinearGroup.transvection
-      (((show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne).symm) (1 : F2)
-  have hxx : x * x = 1 := by
-    have h := Matrix.SpecialLinearGroup.transvection_mul_neg
-      (hij := (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne) (b := (1 : F2))
-    rw [hneg] at h
-    exact h
-  calc x * y * x * x = x * y * (x * x) := by group
-    _ = x * y := by rw [hxx, mul_one]
-
-private theorem e6cd_exists_mul_of_mem_sup {G : Type*} [Group G] {H K : Subgroup G}
-    (hcomm : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {g : G} (hg : g ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, h * k = g := by
-  let S : Subgroup G :=
-    { carrier := {g | ∃ h ∈ H, ∃ k ∈ K, h * k = g}
-      one_mem' := ⟨1, H.one_mem, 1, K.one_mem, by rw [one_mul]⟩
-      mul_mem' := by
-        rintro _ _ ⟨h1, h1H, k1, k1K, rfl⟩ ⟨h2, h2H, k2, k2K, rfl⟩
-        refine ⟨h1 * h2, H.mul_mem h1H h2H, k1 * k2, K.mul_mem k1K k2K, ?_⟩
-        rw [show (h1 * k1) * (h2 * k2) = h1 * (k1 * h2) * k2 by group,
-          ← hcomm h2 h2H k1 k1K,
-          show h1 * (h2 * k1) * k2 = (h1 * h2) * (k1 * k2) by group]
-      inv_mem' := by
-        rintro _ ⟨h, hH, k, kK, rfl⟩
-        exact ⟨h⁻¹, H.inv_mem hH, k⁻¹, K.inv_mem kK, by
-          rw [mul_inv_rev, (hcomm h⁻¹ (H.inv_mem hH) k⁻¹ (K.inv_mem kK)).symm]⟩ }
-  have hHS : H ≤ S := fun h hh => ⟨h, hh, 1, K.one_mem, by rw [mul_one]⟩
-  have hKS : K ≤ S := fun k hk => ⟨1, H.one_mem, k, hk, by rw [one_mul]⟩
-  exact (sup_le hHS hKS) hg
 
 private theorem e6cd_zeta5_eq_omegaBlocks :
     zeta5 = omegaBlock 5 0 * omegaBlock 5 2 * omegaBlock 5 4 := rfl
@@ -76,23 +35,18 @@ private theorem e6cd_wOmegaE_eq :
   have hz1'' : (Fin.succ (4 : Fin 5) : Fin 6) = blk 2 1 := by
     apply Fin.ext; simp [blk, Fin.succ]
   have h0 : cOmegaE 0 = E6Pilot.slToAdjointE6 F2 (omegaBlock 5 0) := by
-    rw [cOmegaE, e6cd_omegaBlock_eq_transvections, map_mul,
+    rw [cOmegaE, GGHalf.omegaBlock_eq_xy, map_mul,
       E6Pilot.slToAdjointE6_transvection, E6Pilot.slToAdjointE6_transvection, hz0, hz1]
     rfl
   have h1 : cOmegaE 1 = E6Pilot.slToAdjointE6 F2 (omegaBlock 5 2) := by
-    rw [cOmegaE, e6cd_omegaBlock_eq_transvections, map_mul,
+    rw [cOmegaE, GGHalf.omegaBlock_eq_xy, map_mul,
       E6Pilot.slToAdjointE6_transvection, E6Pilot.slToAdjointE6_transvection, hz0', hz1']
     rfl
   have h2 : cOmegaE 2 = E6Pilot.slToAdjointE6 F2 (omegaBlock 5 4) := by
-    rw [cOmegaE, e6cd_omegaBlock_eq_transvections, map_mul,
+    rw [cOmegaE, GGHalf.omegaBlock_eq_xy, map_mul,
       E6Pilot.slToAdjointE6_transvection, E6Pilot.slToAdjointE6_transvection, hz0'', hz1'']
     rfl
   rw [wOmegaE, h0, h1, h2, ← map_mul, ← map_mul, e6cd_zeta5_eq_omegaBlocks]
-
-private theorem e6cd_omegaScalar_coe :
-    (omegaScalar : Matrix (Fin 3) (Fin 3) F4) = Matrix.scalar (Fin 3) f4Omega := by
-  rw [omegaScalar, Units.coe_map]
-  rfl
 
 private theorem e6cd_omegaScalar_eq_scalar :
     omegaScalar = Matrix.GeneralLinearGroup.scalar (Fin 3) (Units.mk0 f4Omega f4Omega_ne_zero) := by
@@ -106,62 +60,6 @@ private theorem e6cd_zeta5_mem_sl3four : zeta5 ∈ sl3four := by
   rw [e6cd_omegaScalar_eq_scalar, Matrix.GeneralLinearGroup.det_scalar]
   ext
   simp [Units.val_mk0, f4Omega_pow_three]
-
-private theorem e6cd_scalar_of_commute_transvections
-    {A : Matrix (Fin 3) (Fin 3) F4}
-    (h : ∀ i j : Fin 3, i ≠ j → A * (1 + Matrix.single i j (1 : F4)) =
-      (1 + Matrix.single i j (1 : F4)) * A) :
-    ∃ a : F4, A = Matrix.scalar (Fin 3) a := by
-  have hmul : ∀ i j : Fin 3, i ≠ j →
-      A * Matrix.single i j (1 : F4) = Matrix.single i j (1 : F4) * A := by
-    intro i j hij
-    have hh := h i j hij
-    rw [Matrix.mul_add, Matrix.mul_one, Matrix.add_mul, Matrix.one_mul] at hh
-    exact add_left_cancel hh
-  have key : ∀ i j : Fin 3, i ≠ j → A i i = A j j ∧ (∀ k, k ≠ i → A k i = 0) := by
-    intro i j hij
-    have h' := hmul i j hij
-    constructor
-    · have hL : (A * Matrix.single i j (1 : F4)) i j = A i i := by
-        rw [Matrix.mul_apply, Finset.sum_eq_single i]
-        · simp
-        · intro m _ hm; simp [Ne.symm hm]
-        · intro hi; exact absurd (Finset.mem_univ i) hi
-      have hR : (Matrix.single i j (1 : F4) * A) i j = A j j := by
-        rw [Matrix.mul_apply, Finset.sum_eq_single j]
-        · simp
-        · intro m _ hm; simp [Ne.symm hm]
-        · intro hj; exact absurd (Finset.mem_univ j) hj
-      have := congr_fun (congr_fun h' i) j
-      rwa [hL, hR] at this
-    · intro k hk
-      have hL : (A * Matrix.single i j (1 : F4)) k j = A k i := by
-        rw [Matrix.mul_apply, Finset.sum_eq_single i]
-        · simp
-        · intro m _ hm; simp [Ne.symm hm]
-        · intro hi; exact absurd (Finset.mem_univ i) hi
-      have hR : (Matrix.single i j (1 : F4) * A) k j = 0 := by
-        rw [Matrix.mul_apply]
-        apply Finset.sum_eq_zero
-        intro m _
-        have : Matrix.single i j (1 : F4) k m = 0 := by
-          simp [Ne.symm hk]
-        rw [this, zero_mul]
-      have := congr_fun (congr_fun h' k) j
-      rwa [hL, hR] at this
-  have hd : A 0 0 = A 1 1 := (key 0 1 (by decide)).1
-  have hd' : A 1 1 = A 2 2 := (key 1 2 (by decide)).1
-  have hz10 : A 1 0 = 0 := (key 0 1 (by decide)).2 1 (by decide)
-  have hz20 : A 2 0 = 0 := (key 0 1 (by decide)).2 2 (by decide)
-  have hz01 : A 0 1 = 0 := (key 1 2 (by decide)).2 0 (by decide)
-  have hz21 : A 2 1 = 0 := (key 1 2 (by decide)).2 2 (by decide)
-  have hz02 : A 0 2 = 0 := (key 2 0 (by decide)).2 0 (by decide)
-  have hz12 : A 1 2 = 0 := (key 2 0 (by decide)).2 1 (by decide)
-  refine ⟨A 0 0, ?_⟩
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.scalar_apply, hd, hd', hz10, hz20, hz01, hz21,
-      hz02, hz12]
 
 private theorem e6cd_commutant_sl3four (M : Matrix.SpecialLinearGroup (Fin 6) F2)
     (hM : ∀ s ∈ sl3four, M * s = s * M) : M ∈ Subgroup.zpowers zeta5 := by
@@ -183,7 +81,7 @@ private theorem e6cd_commutant_sl3four (M : Matrix.SpecialLinearGroup (Fin 6) F2
     simp only [Matrix.SpecialLinearGroup.coe_mul, coe_resGL, coe_resSL,
       Matrix.SpecialLinearGroup.transvection_coe] at hh'
     rwa [← map_mul, ← map_mul] at hh'
-  obtain ⟨a, ha⟩ := e6cd_scalar_of_commute_transvections hAc
+  obtain ⟨a, ha⟩ := GGHalf.scalar_of_commute_transvections hAc
   have ha_ne : a ≠ 0 := by
     intro h0
     have hg0 : (g : Matrix (Fin 3) (Fin 3) F4) = 0 := by
@@ -201,7 +99,7 @@ private theorem e6cd_commutant_sl3four (M : Matrix.SpecialLinearGroup (Fin 6) F2
     · exact ⟨2, by rw [hω2]⟩
   have hg_eq : g = omegaScalar ^ k := by
     apply Units.ext
-    rw [ha, hk, Units.val_pow_eq_pow_val, e6cd_omegaScalar_coe]
+    rw [ha, hk, Units.val_pow_eq_pow_val, GGHalf.omegaScalar_coe']
     exact map_pow (Matrix.scalar (Fin 3)) f4Omega k
   refine Subgroup.mem_zpowers_iff.mpr ⟨(k : ℤ), ?_⟩
   rw [zpow_natCast, hg_eq, map_pow, ← zeta5_eq]
@@ -220,13 +118,13 @@ private theorem e6cd_zeta5_ne_one : zeta5 ≠ 1 := by
     apply hω1
     have hval := congrArg
       (fun u : Matrix.GeneralLinearGroup (Fin 3) F4 => (u : Matrix (Fin 3) (Fin 3) F4) 0 0) h1
-    simpa [e6cd_omegaScalar_coe, Matrix.scalar_apply, Matrix.one_apply] using hval
+    simpa [GGHalf.omegaScalar_coe', Matrix.scalar_apply, Matrix.one_apply] using hval
   apply homega_ne
   apply resGL_injective 3
   rw [← zeta5_eq]
   simpa using h
 
-private theorem e6cd_wOmegaE_mem_lE :
+public theorem e6cd_wOmegaE_mem_lE :
     wOmegaE ∈ lE := by
   rw [e6cd_wOmegaE_eq, lE, ← E6Pilot.range_slToAdjointE6]
   exact ⟨zeta5, rfl⟩
@@ -278,7 +176,7 @@ private theorem e6cd_wOmegaE_mem_centralizer_zE :
 
 private theorem e6cd_omegaScalar_pow_three : omegaScalar ^ 3 = 1 := by
   apply Units.ext
-  rw [Units.val_pow_eq_pow_val, e6cd_omegaScalar_coe, ← map_pow, f4Omega_pow_three, map_one,
+  rw [Units.val_pow_eq_pow_val, GGHalf.omegaScalar_coe', ← map_pow, f4Omega_pow_three, map_one,
     Units.val_one]
 
 private theorem e6cd_zeta5_pow_three : zeta5 ^ 3 = 1 := by
@@ -304,7 +202,7 @@ theorem centralizer_zE_inf_centralizer_jE :
     have hcomm : ∀ h ∈ Subgroup.zpowers zE, ∀ k ∈ lE, h * k = k * h := by
       intro h hh k hk
       exact ((Subgroup.mem_centralizer_iff.mp (centralizer_zE.2.2 hh)) k hk).symm
-    obtain ⟨a, ha, b, hb, hab⟩ := e6cd_exists_mul_of_mem_sup hcomm hg'
+    obtain ⟨a, ha, b, hb, hab⟩ := mem_sup_of_comm hcomm hg'
     have ha_cent : a ∈ Subgroup.centralizer (jE : Set EC) :=
       Subgroup.zpowers_le.mpr e6cd_zE_mem_centralizer_jE ha
     have hb_inf : b ∈ lE ⊓ Subgroup.centralizer (jE : Set EC) := by

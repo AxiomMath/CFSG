@@ -124,7 +124,7 @@ theorem rho_Dg_ne_one (h12813 : Lemma12_8_13) {T L V V₁ V₂ : Subgroup G}
     ∃ d ∈ CFSG.conjugate (zU128 V V₁) g, ∃ hd : d ∈ Subgroup.normalizer (u128 V V₁ : Set G),
       D.ρ ⟨d, hd⟩ ≠ 1 := by
   have hnot := (h12813 G T L V 4 V₁ V₂ hs g hgP hgN).2.2.1 hlt
-  rw [_root_.IsConcreteLE.le_iff] at hnot
+  rw [_root_.IsMemLE.le_iff_mem_imp_mem] at hnot
   push Not at hnot
   obtain ⟨d, hd, hdC⟩ := hnot
   have hdN : d ∈ Subgroup.normalizer (u128 V V₁ : Set G) := le_normalizer_conjClosure V _ (hDgN1 d hd)

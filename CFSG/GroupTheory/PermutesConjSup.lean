@@ -1,7 +1,7 @@
 module
 
 public import TauCeti.Algebra.Group.Subgroup.Map
-public import TauCeti.GroupTheory.PGroup
+public import TauCeti.GroupTheory.PGroup.Basic
 
 public section
 

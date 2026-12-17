@@ -172,7 +172,7 @@ theorem burnsideF4m_SpGSetup_out_false (hres : oTwoRes (⊤ : Subgroup G) = ⊤)
     exact hf1 (congrArg Subtype.val (hb (this.trans (map_one b1).symm)))
   have hso : orderOf s = 2 := orderOf_eq_prime hs2 hs1
   obtain ⟨i, hiI, -, hiφ⟩ := O.exists_conj S.comp hsS hso
-  have hiT : i ∈ T := (mem_centerOf_iff.mp (O.I_center i hiI)).1
+  have hiT : i ∈ T := (A1c.mem_centerOf_iff.mp (O.I_center i hiI)).1
   have hiN : i ∈ N1 := O.T_le₁ hiT
   rw [amalgamMap_of_mem₁ b1 b2 hiN, amalgamMap_of_mem₁ b1 b2 hsN] at hiφ
   obtain ⟨c, hc⟩ := isConj_iff.mp hiφ
@@ -188,7 +188,7 @@ theorem burnsideF4m_SpGSetup_out_false (hres : oTwoRes (⊤ : Subgroup G) = ⊤)
     show b1 ⟨t, htN⟩ ∈ Subgroup.centralizer ({u} : Set G)
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact (commute_iff_of_injective hb hiN htN).mpr
-      ((mem_centerOf_iff.mp (O.I_center i hiI)).2 t htT)
+      ((A1c.mem_centerOf_iff.mp (O.I_center i hiI)).2 t htT)
   have h1 : Nat.card (subImg b1 T) ≤ twoPart (Subgroup.centralizer ({u} : Set G)) :=
     card_le_twoPart hTg_le hSyl.2.1
   have h2 : twoPart (Subgroup.centralizer ({u} : Set G)) =
@@ -199,7 +199,7 @@ theorem burnsideF4m_SpGSetup_out_false (hres : oTwoRes (⊤ : Subgroup G) = ⊤)
       twoPart (Subgroup.centralizer ({b1 ⟨f, hfN1⟩} : Set G)) := hTfSyl.card_eq
   have h4 : Nat.card (spTf T f) < Nat.card T := by
     refine Subgroup.card_lt_of_lt (lt_of_le_of_ne inf_le_left fun h => O.f_not_central ?_)
-    rw [mem_centerOf_iff]
+    rw [A1c.mem_centerOf_iff]
     refine ⟨hfT, fun t ht => ?_⟩
     have : t ∈ spTf T f := by
       rw [h]
@@ -260,7 +260,7 @@ theorem burnsideF4m_SpGSetup_out_false4 [Finite Mb] [Finite G] {i0 i1 : Mb}
     exact hf1 (congrArg Subtype.val (hb (this.trans (map_one b1).symm)))
   have hso : orderOf s = 2 := orderOf_eq_prime hs2 hs1
   obtain ⟨i, hiI, -, hiφ⟩ := hC.exists_conj S.comp hsS hso
-  have hiT : i ∈ T := (mem_centerOf_iff.mp (hC.I_center i hiI)).1
+  have hiT : i ∈ T := (A1c.mem_centerOf_iff.mp (hC.I_center i hiI)).1
   have hiN : i ∈ N1 := hC.T_le₁ hiT
   rw [amalgamMap_of_mem₁ b1 b2 hiN, amalgamMap_of_mem₁ b1 b2 hsN] at hiφ
   obtain ⟨c, hc⟩ := isConj_iff.mp hiφ
@@ -276,7 +276,7 @@ theorem burnsideF4m_SpGSetup_out_false4 [Finite Mb] [Finite G] {i0 i1 : Mb}
     show b1 ⟨t, htN⟩ ∈ Subgroup.centralizer ({u} : Set G)
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact (commute_iff_of_injective hb hiN htN).mpr
-      ((mem_centerOf_iff.mp (hC.I_center i hiI)).2 t htT)
+      ((A1c.mem_centerOf_iff.mp (hC.I_center i hiI)).2 t htT)
   have h1 : Nat.card (subImg b1 T) ≤ twoPart (Subgroup.centralizer ({u} : Set G)) :=
     card_le_twoPart hTg_le hSyl.2.1
   have h2 : twoPart (Subgroup.centralizer ({u} : Set G)) =
@@ -287,7 +287,7 @@ theorem burnsideF4m_SpGSetup_out_false4 [Finite Mb] [Finite G] {i0 i1 : Mb}
       twoPart (Subgroup.centralizer ({b1 ⟨f, hfN1⟩} : Set G)) := hTfSyl.card_eq
   have h4 : Nat.card (spTf T f) < Nat.card T := by
     refine Subgroup.card_lt_of_lt (lt_of_le_of_ne inf_le_left fun h => hC.f_not_central ?_)
-    rw [mem_centerOf_iff]
+    rw [A1c.mem_centerOf_iff]
     refine ⟨hfT, fun t ht => ?_⟩
     have : t ∈ spTf T f := by
       rw [h]

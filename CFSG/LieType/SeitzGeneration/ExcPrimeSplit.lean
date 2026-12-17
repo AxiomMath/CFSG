@@ -1,20 +1,13 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.RegimesExcFamilies
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.LieType.SeitzGeneration
 
 open CFSG.Open CFSG.AGLEmbeddingD2
-
-theorem PrimeRange.eq_three_or_five_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : p = 3 ∨ 5 ≤ p := by
-  have h2 := hp.two_le
-  rcases (by omega : p = 3 ∨ p = 4 ∨ 5 ≤ p) with h | h | h
-  · exact Or.inl h
-  · subst h
-    exact absurd hp (by norm_num)
-  · exact Or.inr h
 
 @[expose] def PrimeRange.three : TauCeti.LieTypeIndex → ℕ → Prop := fun _ p => p = 3
 
@@ -62,7 +55,7 @@ theorem SeitzExcAnisotropicFor.of_three_geFive {P : TauCeti.LieTypeIndex → Pro
     (h₅ : SeitzExcAnisotropicForAt P PrimeRange.geFive) : SeitzExcAnisotropicFor P :=
   seitzExcAnisotropicFor_iff_at.mpr
     (SeitzExcAnisotropicForAt.union
-      (fun _ _ hp hp2 _ => PrimeRange.eq_three_or_five_le hp hp2) h₃ h₅)
+      (fun _ _ hp hp2 _ => StandardType.tw3f_prime_three_or_five_le hp hp2) h₃ h₅)
 
 @[expose] def SeitzExcOuterNarrowForAt (P : TauCeti.LieTypeIndex → Prop)
     (Q : TauCeti.LieTypeIndex → ℕ → Prop) : Prop :=
@@ -103,6 +96,6 @@ theorem SeitzExcOuterNarrowFor.of_three_geFive {P : TauCeti.LieTypeIndex → Pro
     (h₅ : SeitzExcOuterNarrowForAt P PrimeRange.geFive) : SeitzExcOuterNarrowFor P :=
   seitzExcOuterNarrowFor_iff_at.mpr
     (SeitzExcOuterNarrowForAt.union
-      (fun _ _ hp hp2 _ => PrimeRange.eq_three_or_five_le hp hp2) h₃ h₅)
+      (fun _ _ hp hp2 _ => StandardType.tw3f_prime_three_or_five_le hp hp2) h₃ h₅)
 
 end CFSG.LieType.SeitzGeneration

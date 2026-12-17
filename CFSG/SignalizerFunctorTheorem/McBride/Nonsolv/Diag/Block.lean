@@ -2,24 +2,14 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Subdirect
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec5.L514.Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
 namespace CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Diag
 
 variable {G : Type*} [Group G]
-
-theorem map_conj_one (J : Subgroup G) : J.map (MulAut.conj (1 : G)).toMonoidHom = J := by
-  ext x
-  simp
-
-theorem mem_normalizer_of_map_conj_eq {J : Subgroup G} {g g' : G}
-    (h : J.map (MulAut.conj g).toMonoidHom = J.map (MulAut.conj g').toMonoidHom) :
-    g'⁻¹ * g ∈ Subgroup.normalizer (J : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  have h1 := L514.map_conj_map_conj J g g'⁻¹
-  rw [h, L514.map_conj_map_conj_inv] at h1
-  exact h1.symm
 
 theorem conj_mem_sSup_diff_map_iff {S : Set (Subgroup G)} {c : G}
     (hc : ∀ J ∈ S, J.map (MulAut.conj c).toMonoidHom ∈ S)
@@ -29,7 +19,7 @@ theorem conj_mem_sSup_diff_map_iff {S : Set (Subgroup G)} {c : G}
   · intro h
     have h1 := IsDirectProduct.map_conj_sSup_diff_le (S := S) c⁻¹
       (J.map (MulAut.conj c).toMonoidHom) hc'
-    rw [L514.map_conj_map_conj_inv] at h1
+    rw [conj_conj_inv] at h1
     have h2 := h1 ⟨_, h, rfl⟩
     simpa [mul_assoc] using h2
   · intro h
@@ -46,7 +36,7 @@ theorem sSup_inf_sSup_diff_le {S T : Set (Subgroup G)} {K : Subgroup G}
   intro z hz
   obtain ⟨hzT, hzS⟩ := Subgroup.mem_inf.mp hz
   rw [hT] at hzT
-  obtain ⟨j, hj, l, hl, rfl⟩ := (mem_sup_iff_of_commute fun x hx y hy =>
+  obtain ⟨j, hj, l, hl, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute fun x hx y hy =>
     hK.commute_sSup_diff hJS x hx y (sSup_le_sSup hsub hy)).mp hzT
   have hjS : j ∈ sSup (S \ {J}) := by
     have := mul_mem hzS (inv_mem (sSup_le_sSup hsub hl))
@@ -58,24 +48,12 @@ theorem sSup_inf_sSup_diff_le {S T : Set (Subgroup G)} {K : Subgroup G}
   rw [hj1, one_mul]
   exact hl
 
-theorem projIn_singleton_le (J X : Subgroup G) : projIn {J} J X ≤ X := by
-  refine (Subgroup.closure_le X).mpr ?_
-  rintro j ⟨-, l, hl, hjl⟩
-  have hl1 : l = 1 := by
-    rw [Set.sdiff_self, sSup_empty, Subgroup.mem_bot] at hl
-    exact hl
-  simpa [hl1] using hjl
-
-theorem projIn_mono {S : Set (Subgroup G)} (J : Subgroup G) {X Y : Subgroup G} (h : X ≤ Y) :
-    projIn S J X ≤ projIn S J Y :=
-  proj_mono h
-
 theorem exists_mul_mem_of_projIn_eq [Finite G] {S : Set (Subgroup G)} {K C : Subgroup G}
     (hK : IsDirectProduct S K) {J : Subgroup G} (hJ : J ∈ S) (hC : projIn S J C = J) {y : G}
     (hy : y ∈ K) : ∃ c ∈ C, c⁻¹ * y ∈ sSup (S \ {J}) := by
   have hpair := hK.isDirectPair hJ
   have hy' : y ∈ J ⊔ sSup (S \ {J}) := hpair.sup_eq ▸ hy
-  obtain ⟨j, hj, l, hl, rfl⟩ := (mem_sup_iff_of_commute hpair.commute).mp hy'
+  obtain ⟨j, hj, l, hl, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute hpair.commute).mp hy'
   have hj' : j ∈ projIn S J C := by
     rw [hC]
     exact hj
@@ -131,7 +109,7 @@ theorem mem_sSup_diff_of_mem_block {S : Set (Subgroup G)} {K Y : Subgroup G}
   have hy' : y ∈ (Y ⊓ sSup T) ⊔ sSup (((fun T => Y ⊓ sSup T) '' P) \ {Y ⊓ sSup T}) := by
     rw [(hdp.isDirectPair hD).sup_eq]
     exact hy
-  obtain ⟨d, hd, e, he, rfl⟩ := (mem_sup_iff_of_commute (hdp.commute_sSup_diff hD)).mp hy'
+  obtain ⟨d, hd, e, he, rfl⟩ := (OddTranspositions.PartThree.DerivedShared.mem_sup_of_commute (hdp.commute_sSup_diff hD)).mp hy'
   have heJ : e ∈ sSup (S \ {J}) :=
     sSup_le_sSup (Set.sdiff_subset_sdiff_right (Set.singleton_subset_iff.mpr hJ)) (hrest he)
   have heJ' : e ∈ sSup (S \ {J'}) :=
@@ -159,7 +137,7 @@ theorem exists_le_or_sameBlock [Finite G] {K Y : Subgroup G} (hK : IsSemisimple 
     subst hT
     have h1 := ((hdiag _ hTP).2 J₀ (Set.mem_singleton J₀)).2
     calc J₀ = projIn {J₀} J₀ (Y ⊓ sSup {J₀}) := h1.symm
-      _ ≤ Y ⊓ sSup {J₀} := projIn_singleton_le _ _
+      _ ≤ Y ⊓ sSup {J₀} := Near.Sec6Gen.projIn_singleton_le _ _
       _ ≤ Y := inf_le_left
   · right
     obtain ⟨J₁, hJ₁T, hne⟩ : ∃ J₁ ∈ T, J₁ ≠ J₀ := by
@@ -203,7 +181,7 @@ theorem le_centralizer_of_forall_sameBlock [Finite G] {S : Set (Subgroup G)} {K 
     intro J hJ
     have h1 := key _ (ha' J hJ)
     have h2 : (J.map (MulAut.conj a⁻¹).toMonoidHom).map (MulAut.conj a).toMonoidHom = J := by
-      simpa using L514.map_conj_map_conj_inv J a⁻¹
+      simpa using conj_conj_inv J a⁻¹
     rwa [h2] at h1
   have hwK : y⁻¹ * (a * y * a⁻¹) ∈ K := mul_mem (inv_mem hyK) hayK
   have hw1 : y⁻¹ * (a * y * a⁻¹) = 1 := by

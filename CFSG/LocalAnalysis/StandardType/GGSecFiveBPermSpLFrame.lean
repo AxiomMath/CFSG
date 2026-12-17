@@ -360,11 +360,6 @@ private theorem prod_pair_diag {F : Type} [Field F] {N : ℕ} {c d : Fin N} (hcd
   rw [h1, ite_eq_left rfl, Units.val_inv_eq_inv_val]
   exact mul_inv_cancel₀ (Units.ne_zero ζ)
 
-private theorem coe_blockSL2_matrix {F : Type} [Field F] {m : ℕ} (a : Fin m) (A : SL(2, F)) :
-    ((blockSL2 F m a A : Matrix (Fin (m + 1)) (Fin (m + 1)) F)) =
-      CFSG.ClassicalInvolution.Phan.blockMat (m + 1) a.val (A : Matrix (Fin 2) (Fin 2) F) :=
-  rfl
-
 private theorem isDiag_blockSL2_torusHom {F : Type} [Field F] {m : ℕ} (a : Fin m) (ζ : Fˣ) :
     ((blockSL2 F m a (CFSG.ClassicalInvolution.WeakCT.torusHom F ζ) : Matrix (Fin (m + 1)) (Fin (m + 1)) F)).IsDiag := by
   classical

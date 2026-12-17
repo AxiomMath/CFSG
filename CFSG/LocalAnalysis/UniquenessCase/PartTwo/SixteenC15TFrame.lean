@@ -11,15 +11,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s16c15t_irr_inf_or_le {W : Type*} [CommGroup W] {A : Subgroup (MulAut W)}
-    {I X : Subgroup W} (hI : IsIrrOn A I ⊥) (hX : StableUnder A X) :
-    I ⊓ X = ⊥ ∨ I ≤ X := by
-  have hstable : StableUnder A (I ⊓ X) := fun a ha u hu =>
-    ⟨hI.2.1 a ha u hu.1, hX a ha u hu.2⟩
-  rcases hI.2.2.2 (I ⊓ X) hstable bot_le inf_le_left with h | h
-  · exact Or.inl h
-  · exact Or.inr (le_of_inf_eq h)
-
 theorem s16c15t_frame (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 2 V}
     (hC : Counterex16 D ⊥ V L hV) (hS : Case168_2Small D ⊥ V hV L)
     {J₀ J₁ : Subgroup (Vtil ⊥ V hV)}
@@ -34,7 +25,7 @@ theorem s16c15t_frame (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 2 V}
   classical
   obtain ⟨F, π, hFinj, hrange, hact, hπ2, htrans⟩ := s16c167_irr_three D hC hS
   have hfixL : fixV (lBar ⊥ V hV L) = ⊥ := s16c167_cfg2_fix D hS.case168_2
-  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   have hirr : ∀ i : Fin 3, IsIrrOn (lBar ⊥ V hV L) (F i) ⊥ := by
     intro i
     have hi : F i ∈ irrSet (lBar ⊥ V hV L) := by

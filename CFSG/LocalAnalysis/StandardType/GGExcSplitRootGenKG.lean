@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerF4
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerRestExc
 public import CFSG.LocalAnalysis.StandardType.GGStdSubIOneProperRestExc
 public import CFSG.LocalAnalysis.StandardType.GGTableBF4
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 

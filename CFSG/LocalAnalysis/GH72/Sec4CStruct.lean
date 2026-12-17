@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.GH72.Sec4C
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -17,20 +22,6 @@ variable {X : Type*} [Group X]
 theorem normal_of_top_le_normalizer {K : Subgroup X} (h : ⊤ ≤ normalizer (K : Set X)) :
     K.Normal :=
   normalizer_eq_top_iff.mp (top_le_iff.mp h)
-
-theorem commutator_le_left_of_le_normalizer {K L : Subgroup X} (h : L ≤ normalizer (K : Set X)) :
-    ⁅K, L⁆ ≤ K := by
-  rw [commutator_comm]
-  exact le_normalizer_iff_commutator_le_right.mp h
-
-theorem commutator_le_right_of_le_normalizer {K L : Subgroup X} (h : K ≤ normalizer (L : Set X)) :
-    ⁅K, L⁆ ≤ L :=
-  le_normalizer_iff_commutator_le_right.mp h
-
-theorem le_normalizer_commutator_right (K L : Subgroup X) :
-    L ≤ normalizer ((⁅K, L⁆ : Subgroup X) : Set X) := by
-  rw [commutator_comm]
-  exact normalizer_commutator_ge_left L K
 
 theorem commutator_eq_bot_of_isCyclic {K : Subgroup X} (hK : IsCyclic K) : ⁅K, K⁆ = ⊥ := by
   rw [commutator_eq_bot_iff_le_centralizer]
@@ -60,7 +51,7 @@ theorem isKleinFour_bar {H V : Subgroup G} (hVH : V ≤ H) (hV : IsKleinFour V) 
     have hx' : (x : H) ∈ CFSG.oddCore H := by
       rw [← QuotientGroup.ker_mk' (CFSG.oddCore H), MonoidHom.mem_ker]
       exact hx
-    have hbot := inf_eq_bot_of_odd_of_isPGroup (CFSG.ABGLocalTools.odd_card_oddCore (H := H))
+    have hbot := LargeExtraspecial.S4.inf_eq_bot_of_odd_of_isPGroup (GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := H))
       hV'2
     have : (x : H) ∈ CFSG.oddCore H ⊓ V' := ⟨hx', x.2⟩
     rw [hbot, mem_bot] at this
@@ -102,14 +93,14 @@ theorem commutator_normal_of_sup (hRF' : bar H R ⊔ F = ⊤)
   rw [← hRF']
   refine sup_le ?_ (normalizer_commutator_ge_left F F)
   refine le_trans ?_ (centralizer_le_normalizer _)
-  exact (le_centralizer_iff.mp hFR).trans (centralizer_le (commutator_le_of_le le_rfl le_rfl))
+  exact (le_centralizer_iff.mp hFR).trans (centralizer_le (Subgroup.commutator_le_of_le le_rfl le_rfl))
 
 theorem index_eq_card_bar (hRF : bar H R ⊓ F = ⊥) (hRF' : bar H R ⊔ F = ⊤)
     (hFR : F ≤ centralizer (bar H R : Set (Bar H))) : F.index = Nat.card (bar H R) := by
   have := bar_normal_of_sup hRF' hFR
   have h1 : Nat.card (Bar H) = Nat.card (bar H R) * Nat.card F := by
     rw [← card_top (G := Bar H), ← hRF']
-    exact CFSG.CGT.Foote81L6.card_sup_of_le_normalizer (le_normalizer_of_normal) hRF
+    exact inv_card_sup (le_normalizer_of_normal) hRF
   have h2 := card_mul_index F
   have hpos : 0 < Nat.card F := Nat.card_pos
   rw [h1, mul_comm (Nat.card (bar H R))] at h2
@@ -150,10 +141,10 @@ theorem odd_relIndex_bar (hRF : bar H R ⊓ F = ⊥) (hRF' : bar H R ⊔ F = ⊤
     exact le_trans (inf_le_inf_left _ hTF) hRF.le
   have hcS : Nat.card (Sb : Subgroup (Bar H)) = Nat.card (bar H R) * Nat.card (bar H T) := by
     rw [hSb]
-    exact CFSG.CGT.Foote81L6.card_sup_of_le_normalizer le_normalizer_of_normal hRT
+    exact inv_card_sup le_normalizer_of_normal hRT
   have hcX : Nat.card (Bar H) = Nat.card (bar H R) * Nat.card F := by
     rw [← card_top (G := Bar H), ← hRF']
-    exact CFSG.CGT.Foote81L6.card_sup_of_le_normalizer le_normalizer_of_normal hRF
+    exact inv_card_sup le_normalizer_of_normal hRF
   have hidx : ¬ 2 ∣ (Sb : Subgroup (Bar H)).index := Sb.not_dvd_index
   have h1 := card_mul_index (Sb : Subgroup (Bar H))
   rw [hcS, hcX] at h1
@@ -178,7 +169,7 @@ theorem bar_O2_eq (hR : IsPGroup 2 R) (hRF : bar H R ⊓ F = ⊥) (hRF' : bar H 
     bar H (O2 H) = F := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hFn := normal_of_sup hRF' hFR
-  have hLF : ⁅F, F⁆ ≤ F := commutator_le_of_le le_rfl le_rfl
+  have hLF : ⁅F, F⁆ ≤ F := Subgroup.commutator_le_of_le le_rfl le_rfl
   have hTF : bar H T ≤ F := hTL.trans hLF
   apply le_antisymm
   ·
@@ -190,13 +181,13 @@ theorem bar_O2_eq (hR : IsPGroup 2 R) (hRF : bar H R ⊓ F = ⊥) (hRF' : bar H 
       rw [hFp, subgroupOf, comap_map_eq_self_of_injective H.subtype_injective]
     have hnorm : H ≤ normalizer (Fp : Set G) := by
       have : (F.comap (QuotientGroup.mk' (CFSG.oddCore H))).Normal := hFn.comap _
-      exact CFSG.ABGLocalTools.le_normalizer_map_subtype H _
+      exact le_normalizer_map_subtype' H _
     have hidx : Fp.relIndex H = Nat.card (bar H R) := by
       rw [relIndex, hsub, index_comap_of_surjective _ (QuotientGroup.mk'_surjective _),
         index_eq_card_bar hRF hRF' hFR]
     obtain ⟨n, hn⟩ := (isPGroup_bar (H := H) hR).exists_card_eq
     have hle := O2_le_of_relIndex hFpH hnorm (n := n) (hidx.trans hn)
-    calc bar H (O2 H) ≤ bar H Fp := bar_mono hle
+    calc bar H (O2 H) ≤ bar H Fp := G4b.bar_mono hle
       _ = F := by
         rw [bar, hsub, map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective _)]
   ·
@@ -234,7 +225,7 @@ theorem isPGroup_inf_centralizer (hRF : bar H R ⊓ F = ⊥) (hRF' : bar H R ⊔
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hFn := normal_of_sup hRF' hFR
   have hLn := commutator_normal_of_sup hRF' hFR
-  have hLF : ⁅F, F⁆ ≤ F := commutator_le_of_le le_rfl le_rfl
+  have hLF : ⁅F, F⁆ ≤ F := Subgroup.commutator_le_of_le le_rfl le_rfl
   have hTF : bar H T ≤ F := hTL.trans hLF
   have hRH : R ≤ H := hSRT ▸ hSH |> fun h => le_sup_left.trans h
   have hTH : T ≤ H := hSRT ▸ hSH |> fun h => le_sup_right.trans h
@@ -271,7 +262,7 @@ theorem eq_bot_of_odd_le_centralizer (hR : IsPGroup 2 R) (hRF : bar H R ⊓ F = 
     (hEL : E ≤ centralizer ((⁅F, F⁆ : Subgroup (Bar H)) : Set (Bar H))) : E = ⊥ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hRn := bar_normal_of_sup hRF' hFR
-  have hLF : ⁅F, F⁆ ≤ F := commutator_le_of_le le_rfl le_rfl
+  have hLF : ⁅F, F⁆ ≤ F := Subgroup.commutator_le_of_le le_rfl le_rfl
   set T₀ := F ⊓ centralizer ((⁅F, F⁆ : Subgroup (Bar H)) : Set (Bar H)) with hT₀
   have hT₀2 : IsPGroup 2 T₀ := isPGroup_inf_centralizer S hSRT hSH hRF hRF' hFR hTL
   have hRL : bar H R ≤ centralizer ((⁅F, F⁆ : Subgroup (Bar H)) : Set (Bar H)) :=
@@ -287,7 +278,7 @@ theorem eq_bot_of_odd_le_centralizer (hR : IsPGroup 2 R) (hRF : bar H R ⊓ F = 
     exact mul_mem_sup hr ⟨hf, hfc⟩
   have h2 : IsPGroup 2 (bar H R ⊔ T₀ : Subgroup (Bar H)) :=
     (isPGroup_bar hR).to_sup_of_normal_left hT₀2
-  have hbot := inf_eq_bot_of_odd_of_isPGroup hE h2
+  have hbot := LargeExtraspecial.S4.inf_eq_bot_of_odd_of_isPGroup hE h2
   rwa [inf_eq_left.mpr hle] at hbot
 
 include hSRT hSH in
@@ -300,20 +291,20 @@ theorem le_O_of_covers (hR : IsPGroup 2 R) (hRF : bar H R ⊓ F = ⊥) (hRF' : b
   have hLn := commutator_normal_of_sup hRF' hFR
   have hLK : ⁅F, F⁆ ≤ bar H K := by
     rw [← bar_commutator_O2_eq S hSRT hSH hR hRF hRF' hFR hTL, ← bar_sup_O hKH]
-    exact bar_mono hcov
+    exact G4b.bar_mono hcov
   have hLD : ⁅F, F⁆ ≤ normalizer (bar H D : Set (Bar H)) :=
     hLK.trans (bar_le_normalizer hKD)
   have hDL : bar H D ≤ normalizer ((⁅F, F⁆ : Subgroup (Bar H)) : Set (Bar H)) := by
     rw [normalizer_eq_top]
     exact le_top
   set N := ⁅bar H D, ⁅F, F⁆⁆ with hN
-  have hNL : N ≤ ⁅F, F⁆ := commutator_le_right_of_le_normalizer hDL
-  have hND : N ≤ bar H D := commutator_le_left_of_le_normalizer hLD
-  have hNodd : Odd (Nat.card N) := odd_card_of_le hND (odd_card_bar hD)
-  have hNbot : N = ⊥ := hLs N hNL (le_normalizer_commutator_right _ _) hNodd
+  have hNL : N ≤ ⁅F, F⁆ := commutator_le_of_le_normalizer_right hDL
+  have hND : N ≤ bar H D := comm_le_of_le_normalizer hLD
+  have hNodd : Odd (Nat.card N) := odd_card_of_le hND (G4b.odd_card_bar hD)
+  have hNbot : N = ⊥ := hLs N hNL (Subgroup.normalizer_commutator_ge_right _ _) hNodd
   have hDc : bar H D ≤ centralizer ((⁅F, F⁆ : Subgroup (Bar H)) : Set (Bar H)) :=
     commutator_eq_bot_iff_le_centralizer.mp hNbot
-  have hDbot := eq_bot_of_odd_le_centralizer S hSRT hSH hR hRF hRF' hFR hTL (odd_card_bar hD) hDc
+  have hDbot := eq_bot_of_odd_le_centralizer S hSRT hSH hR hRF hRF' hFR hTL (G4b.odd_card_bar hD) hDc
   exact (bar_eq_bot_iff hDH).mp hDbot
 
 theorem commutator_le_O_of_le_R (hR : IsPGroup 2 R) (hRF' : bar H R ⊔ F = ⊤)
@@ -322,12 +313,12 @@ theorem commutator_le_O_of_le_R (hR : IsPGroup 2 R) (hRF' : bar H R ⊔ F = ⊤)
     ⁅D, X'⁆ ≤ O H := by
   have hRn := bar_normal_of_sup hRF' hFR
   have hXH : X' ≤ H := hXR.trans hRH
-  rw [← bar_eq_bot_iff (commutator_le_of_le hDH hXH), bar_commutator hDH hXH]
+  rw [← bar_eq_bot_iff (Subgroup.commutator_le_of_le hDH hXH), bar_commutator hDH hXH]
   have h1 : ⁅bar H D, bar H X'⁆ ≤ bar H D :=
-    commutator_le_left_of_le_normalizer (bar_le_normalizer hXD)
+    comm_le_of_le_normalizer (bar_le_normalizer hXD)
   have h2 : ⁅bar H D, bar H X'⁆ ≤ bar H R :=
-    (commutator_mono le_rfl (bar_mono hXR)).trans (commutator_le_right _ _)
-  have h3 := inf_eq_bot_of_odd_of_isPGroup (odd_card_bar hD) (isPGroup_bar (H := H) hR)
+    (commutator_mono le_rfl (G4b.bar_mono hXR)).trans (commutator_le_right _ _)
+  have h3 := LargeExtraspecial.S4.inf_eq_bot_of_odd_of_isPGroup (G4b.odd_card_bar hD) (isPGroup_bar (H := H) hR)
   rw [eq_bot_iff, ← h3]
   exact le_inf h1 h2
 
@@ -340,15 +331,15 @@ theorem commutator_commutator_le_O (hRF' : bar H R ⊔ F = ⊤)
     ⁅⁅D, Y'⁆, ⁅D, Y'⁆⁆ ≤ O H := by
   have hLn := commutator_normal_of_sup hRF' hFR
   have hYH : Y' ≤ H := hYT.trans hTH
-  have hDY : ⁅D, Y'⁆ ≤ H := commutator_le_of_le hDH hYH
-  rw [← bar_eq_bot_iff (commutator_le_of_le hDY hDY), bar_commutator hDY hDY,
+  have hDY : ⁅D, Y'⁆ ≤ H := Subgroup.commutator_le_of_le hDH hYH
+  rw [← bar_eq_bot_iff (Subgroup.commutator_le_of_le hDY hDY), bar_commutator hDY hDY,
     bar_commutator hDH hYH]
   set K := ⁅bar H D, bar H Y'⁆ with hK
-  have h1 : K ≤ bar H D := commutator_le_left_of_le_normalizer (bar_le_normalizer hYD)
+  have h1 : K ≤ bar H D := comm_le_of_le_normalizer (bar_le_normalizer hYD)
   have h2 : K ≤ ⁅F, F⁆ :=
-    (commutator_mono le_rfl ((bar_mono hYT).trans hTL)).trans (commutator_le_right _ _)
-  have h3 : bar H Y' ≤ normalizer (K : Set (Bar H)) := le_normalizer_commutator_right _ _
-  exact commutator_eq_bot_of_isCyclic (hcyc K h2 (odd_card_of_le h1 (odd_card_bar hD)) h3)
+    (commutator_mono le_rfl ((G4b.bar_mono hYT).trans hTL)).trans (commutator_le_right _ _)
+  have h3 : bar H Y' ≤ normalizer (K : Set (Bar H)) := Subgroup.normalizer_commutator_ge_right _ _
+  exact commutator_eq_bot_of_isCyclic (hcyc K h2 (odd_card_of_le h1 (G4b.odd_card_bar hD)) h3)
 
 end Structure
 

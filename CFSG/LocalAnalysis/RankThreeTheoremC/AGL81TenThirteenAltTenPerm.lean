@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -9,19 +10,11 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen.AltTen
 
 open Equiv Equiv.Perm
 
-theorem perm_apply_inv (f : Perm (Fin 10)) (x : Fin 10) : f (f⁻¹ x) = x := by
-  rw [Perm.coe_inv]
-  exact f.apply_symm_apply x
-
-theorem perm_inv_apply (f : Perm (Fin 10)) (x : Fin 10) : f⁻¹ (f x) = x := by
-  rw [Perm.coe_inv]
-  exact f.symm_apply_apply x
-
 theorem sign_eq_neg_one_of_involution {τ : Perm (Fin 10)} (h2 : τ ^ 2 = 1)
     (hfix : ∀ x, τ x ≠ x) : Perm.sign τ = -1 := by
-  have hsupp : τ.support = Finset.univ := by
+  have hsupp : τ.supportFinset = Finset.univ := by
     ext x
-    simp [mem_support, hfix x]
+    simp [mem_supportFinset_iff, hfix x]
   have hall : ∀ n ∈ τ.cycleType, n = 2 := by
     intro n hn
     have h1 := two_le_of_mem_cycleType hn
@@ -101,8 +94,8 @@ theorem false_of_sq_eq_mul {B : Finset (Fin 10)} {g i c : Perm (Fin 10)}
   exact absurd hsg (by decide)
 
 theorem apply_mem_support_of_commute {c γ : Perm (Fin 10)} (h : Commute c γ) {z : Fin 10}
-    (hz : z ∈ γ.support) : c z ∈ γ.support := by
-  rw [mem_support] at hz ⊢
+    (hz : z ∈ γ.supportFinset) : c z ∈ γ.supportFinset := by
+  rw [mem_supportFinset_iff] at hz ⊢
   intro h1
   apply hz
   apply c.injective
@@ -144,7 +137,7 @@ theorem fix_of_commute_range {B : Finset (Fin 10)} (hB : B.card = 5) {c : Perm (
     rw [alternatingGroup.mem_range_ofSubtype_iff]
     exact hγs ▸ hsB
   have hcom := hc _ hγr
-  have hxs : x ∈ γ.support := by rw [hγs]; exact Finset.mem_insert_self x t
+  have hxs : x ∈ γ.supportFinset := by rw [hγs]; exact Finset.mem_insert_self x t
   have := apply_mem_support_of_commute hcom hxs
   rw [hγs] at this
   exact hys this

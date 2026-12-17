@@ -3,7 +3,10 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434L34
 import CFSG.Quasithin.SteinbergCBAlternatingAut
 import CFSG.RankThree.Asc83Table.E27
-import CFSG.Permutation.AlternatingAutomorphism
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 

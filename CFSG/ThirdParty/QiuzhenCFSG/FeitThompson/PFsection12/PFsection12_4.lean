@@ -151,7 +151,7 @@ public theorem theorem_12_2_b
       Theory.Character.IsVirtualCharacter φ := by
     intro φ hφ
     exact Section5.isVirtualCharacter_of_isCharacter
-      (isCharacter_of_isIrreducibleCharacterOnGroup
+      (Section1.isCharacter_of_isIrreducibleCharacterOnGroup
         (constituentFamily_irreducible_of_parts hsets hmem hφ))
   have h52bAll : Section5.hypothesis_5_2_b_statement SXall τ :=
     hypothesis_5_2_b_of_dadeTransformDefinedOnFamily

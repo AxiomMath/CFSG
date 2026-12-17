@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95L97Sigma3Defs
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+public import Mathlib.Order.CompletePartialOrder
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_11
 
 public section
 
@@ -96,11 +100,6 @@ theorem pow_eq_one_of_mul_famRest {I : Finset (Subgroup 𝔄)} (hI : IsSigma3Fam
   rw [inf_famRest hI hL] at h4
   simpa using h4
 
-theorem sl22_order_three :
-    ∀ x y : Matrix.SpecialLinearGroup (Fin 2) (ZMod 2),
-      x ^ 3 = 1 → x ≠ 1 → y ^ 3 = 1 → y ≠ 1 → y = x ∨ y = x⁻¹ := by
-  decide
-
 theorem order_three_cases {I : Finset (Subgroup 𝔄)} (hI : IsSigma3Family I) {L : Subgroup 𝔄}
     (hL : L ∈ I) {x y : 𝔄} (hx : x ∈ L) (hy : y ∈ L) (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1)
     (hy3 : y ^ 3 = 1) (hy1 : y ≠ 1) : y = x ∨ y = x⁻¹ := by
@@ -109,19 +108,13 @@ theorem order_three_cases {I : Finset (Subgroup 𝔄)} (hI : IsSigma3Family I) {
   have hy3' : (⟨y, hy⟩ : L) ^ 3 = 1 := Subtype.ext (by simpa using hy3)
   have hx1' : (⟨x, hx⟩ : L) ≠ 1 := fun h => hx1 (congrArg Subtype.val h)
   have hy1' : (⟨y, hy⟩ : L) ≠ 1 := fun h => hy1 (congrArg Subtype.val h)
-  rcases sl22_order_three (φ ⟨x, hx⟩) (φ ⟨y, hy⟩) (by rw [← map_pow, hx3', map_one])
+  rcases sl2_three_eq (φ ⟨x, hx⟩) (φ ⟨y, hy⟩) (by rw [← map_pow, hx3', map_one])
       (by simpa using hx1') (by rw [← map_pow, hy3', map_one]) (by simpa using hy1') with h | h
   · left
     exact congrArg Subtype.val (φ.injective h)
   · right
     have h' : φ ⟨y, hy⟩ = φ (⟨x, hx⟩⁻¹) := by rw [map_inv]; exact h
     exact congrArg Subtype.val (φ.injective h')
-
-theorem eq_one_of_pow_three_two_pow {x : 𝔄} (h3 : x ^ 3 = 1) {k : ℕ} (h2 : x ^ (2 ^ k) = 1) :
-    x = 1 := by
-  have h1 : x ^ Nat.gcd 3 (2 ^ k) = 1 := pow_gcd_eq_one.2 ⟨h3, h2⟩
-  have hg : Nat.gcd 3 (2 ^ k) = 1 := Nat.Coprime.pow_right k (by norm_num)
-  simpa [hg] using h1
 
 theorem eq_of_mul_inv_two_pow {I : Finset (Subgroup 𝔄)} (hI : IsSigma3Family I)
     {L : Subgroup 𝔄} (hL : L ∈ I) {a m : 𝔄} (ha : a ∈ L) (hm : m ∈ L) (ha3 : a ^ 3 = 1)
@@ -135,7 +128,7 @@ theorem eq_of_mul_inv_two_pow {I : Finset (Subgroup 𝔄)} (hI : IsSigma3Family 
       calc a⁻¹ * a⁻¹ = a⁻¹ * a⁻¹ * a ^ 3 := by rw [ha3, mul_one]
         _ = a := by group
     rw [h2] at hk
-    exact ha1 (eq_one_of_pow_three_two_pow ha3 hk)
+    exact ha1 (eq_one_of_pow_three_of_pow_two ha3 hk)
 
 theorem step_move {I : Finset (Subgroup 𝔄)} (hI : IsSigma3Family I) {L M : Subgroup 𝔄}
     (hL : L ∈ I) (hM : M ∈ I) (hML : M ≠ L) {h a u : 𝔄} (haL : a ∈ L)
@@ -151,7 +144,7 @@ theorem step_move {I : Finset (Subgroup 𝔄)} (hI : IsSigma3Family I) {L M : Su
   rw [heq] at hk
   have h1 := pow_eq_one_of_mul_famRest hI hM hha hr hk
   have h3 : (h * a * h⁻¹) ^ 3 = 1 := by rw [conj_pow, ha3]; group
-  have h4 : h * a * h⁻¹ = 1 := eq_one_of_pow_three_two_pow h3 h1
+  have h4 : h * a * h⁻¹ = 1 := eq_one_of_pow_three_of_pow_two h3 h1
   exact ha1 ((conj_eq_one_iff h a).1 h4)
 
 theorem step_stay {I : Finset (Subgroup 𝔄)} (hI : IsSigma3Family I) {L : Subgroup 𝔄}

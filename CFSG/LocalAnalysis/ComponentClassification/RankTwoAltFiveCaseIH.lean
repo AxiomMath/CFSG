@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveCaseINormal
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltSevenQuot
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -25,20 +27,6 @@ theorem p0_mul_self : ∀ k ∈ (1 :: p0inv), k * k = 1 := by decide
 theorem eq_of_commute_y0 : ∀ σ : Perm (Fin 5), σ * (y0 : Perm (Fin 5)) = y0 * σ →
     Perm.sign σ = 1 → σ = 1 ∨ σ = y0 ∨ σ = (y0 : Perm (Fin 5)) * y0 := by
   decide +kernel
-
-theorem eq_one_of_pow_three {M : Type*} [Monoid M] {σ : M} {k : ℕ} (h3 : σ ^ 3 = 1)
-    (hk : σ ^ 2 ^ k = 1) : σ = 1 := by
-  have h1 := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h3) (orderOf_dvd_of_pow_eq_one hk)
-  rwa [(Nat.Coprime.pow_right k (by norm_num : Nat.Coprime 3 2)).gcd_eq_one, Nat.dvd_one,
-    orderOf_eq_one_iff] at h1
-
-theorem sign_eq_one_of_pow {σ : Perm (Fin 5)} {m : ℕ} (hm : Odd m) (h : σ ^ m = 1) :
-    Perm.sign σ = 1 := by
-  have h2 : Perm.sign σ ^ m = 1 := by rw [← map_pow, h, map_one]
-  rcases Int.units_eq_one_or (Perm.sign σ) with h1 | h1
-  · exact h1
-  · rw [h1, hm.neg_one_pow] at h2
-    exact absurd h2 (by decide)
 
 omit [Finite G] in
 theorem mul_self_of_map_P0 {M Q : Subgroup G} (ψ : A5 ≃* M)
@@ -155,7 +143,7 @@ theorem x_conj_w : c.x * c.w * c.x⁻¹ = c.w⁻¹ := by
     ← map_mul, x0_conj_y0, map_inv, Subgroup.coe_inv]
 
 theorem x_mem_normalizer : c.x ∈ normalizer (c.H : Set G) := by
-  refine RankTwoAlt.mem_normalizer_of_conj_le fun k hk => ?_
+  refine mem_normalizer_of_forall fun k hk => ?_
   rw [H, mem_centralizer_singleton_iff] at hk ⊢
   have h0 : c.x * c.w⁻¹ * c.x⁻¹ = c.w := by
     rw [show c.x * c.w⁻¹ * c.x⁻¹ = (c.x * c.w * c.x⁻¹)⁻¹ by group, c.x_conj_w, inv_inv]
@@ -256,7 +244,7 @@ theorem odd_card_O : Odd (Nat.card c.O) := by
 
 theorem O_le_centralizer : c.O ≤ centralizer (B : Set G) := by
   have hRN : R ≤ normalizer (c.O : Set G) :=
-    c.R_le_H.trans (CFSG.ABGLocalTools.le_normalizer_map_subtype c.H _)
+    c.R_le_H.trans (le_normalizer_map_subtype' c.H _)
   have hgen := CFSG.RankThreeEvenClassification.Helpers.coprime_centralizer_generation_of_plane 2
     Nat.prime_two R c.O (fun r => Subtype.ext (by
       rw [Subgroup.coe_pow, sq, Subgroup.coe_one]

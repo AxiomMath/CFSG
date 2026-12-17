@@ -13,12 +13,6 @@ open scoped Matrix
 
 def parStep (y j acc : Nat) : Nat := Nat.xor acc (Nat.land (Nat.shiftRight y j) 1)
 
-theorem bit_one (y j : Nat) : Nat.land (Nat.shiftRight y j) 1 = if y.testBit j then 1 else 0 := by
-  change (y >>> j) &&& 1 = _
-  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-  rw [Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (y / 2 ^ j) with h | h <;> simp [h]
-
 def colStep (c : Nat → Bool) (i acc : Nat) : Nat :=
   Bool.rec (motive := fun _ => Nat) acc (Nat.lor acc (Nat.shiftLeft 1 i)) (c i)
 
@@ -84,9 +78,6 @@ theorem v4_lt' (a b : Nat) : (v4OfNat a).lt (v4OfNat b) = Nat.blt (a % 2 ^ 256) 
   apply Bool.eq_iff_iff.2
   rw [V4.lt_iff, v4OfNat_toNat, v4OfNat_toNat, Nat.blt_eq]
 
-theorem strictN_eq' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
 theorem lor_shift_mod {x y : Nat} (hx : x < 2 ^ 256) :
     Nat.lor x (Nat.shiftLeft y 256) % 2 ^ 256 = x ∧ Nat.lor x (Nat.shiftLeft y 256) / 2 ^ 256 = y := by
   have e : Nat.lor x (Nat.shiftLeft y 256) = x + 2 ^ 256 * y := by
@@ -126,7 +117,7 @@ theorem canonN_sound_proved {a b : Nat} (ha : a < 2 ^ 248) (hb : b < 2 ^ 248) :
   have la2 := lor_shift_mod (y := Nat.xor a b) (h256 ha)
   have lb2 := lor_shift_mod (y := Nat.xor a b) (h256 hb)
   unfold canon canonN
-  simp only [strictN_eq']
+  simp only [QMdlK.strictN_q]
   rw [v4OfNat_xor ha hb]
   generalize Nat.xor a b = s at ms ls1 ls2 la2 lb2
   cases h1 : Nat.blt b a <;> cases h2 : Nat.blt a b <;> cases h3 : Nat.blt s a <;>

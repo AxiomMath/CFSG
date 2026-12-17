@@ -6,18 +6,12 @@ public section
 
 namespace CFSG.KC.FixBoundK
 
-theorem fbkM_bAnd {a b : Bool} (h : Bool.rec (motive := fun _ => Bool) false b a = true) :
-    a = true ∧ b = true := by
-  cases a
-  · exact absurd h Bool.false_ne_true
-  · exact ⟨rfl, h⟩
-
 theorem fbkM_allS {α : Type} {f : α → Bool} {l : List α} (h : allS f l = true) :
     ∀ y ∈ l, f y = true := by
   induction l with
   | nil => intro y hy; cases hy
   | cons x xs ih =>
-    obtain ⟨hx, hxs⟩ := fbkM_bAnd h
+    obtain ⟨hx, hxs⟩ := KS.SporSch.Pf.band_t h
     intro y hy
     rcases List.mem_cons.1 hy with rfl | hy
     · exact hx
@@ -34,17 +28,17 @@ theorem memberK_spec {r : Nat} {F bs Mws : List Nat} {full A sF : Nat} {fs : Lis
       dualS (appS Mws (selS F sF)) fs 0 = true ∧
       popS F A * 2 ^ r * 2048 * popS F (zS bs A full) ≤
         16384 * 2 ^ lenS (appS Mws (selS F sF)) := by
-  obtain ⟨h1, h2⟩ := fbkM_bAnd h
-  obtain ⟨h2, h3⟩ := fbkM_bAnd h2
-  obtain ⟨h3, h4⟩ := fbkM_bAnd h3
+  obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
+  obtain ⟨h2, h3⟩ := KS.SporSch.Pf.band_t h2
+  obtain ⟨h3, h4⟩ := KS.SporSch.Pf.band_t h3
   exact ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2, h3, Nat.le_of_ble_eq_true h4⟩
 
 theorem omegaK_spec {r : Nat} {F Mws : List Nat} {full sF : Nat} {fs : List Nat}
     (h : omegaK r F Mws full sF fs = true) :
     sF &&& full = sF ∧ dualS (appS Mws (selS F sF)) fs 0 = true ∧
       2 * 2 ^ r * 2048 * lenS F ≤ 16384 * 2 ^ lenS (appS Mws (selS F sF)) := by
-  obtain ⟨h1, h2⟩ := fbkM_bAnd h
-  obtain ⟨h2, h3⟩ := fbkM_bAnd h2
+  obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
+  obtain ⟨h2, h3⟩ := KS.SporSch.Pf.band_t h2
   exact ⟨Nat.eq_of_beq_eq_true h1, h2, Nat.le_of_ble_eq_true h3⟩
 
 theorem fixRep_spec {p : Rep} {gens : List (List Nat)} {x : FixD} (h : fixRep p gens x = true) :
@@ -53,15 +47,15 @@ theorem fixRep_spec {p : Rep} {gens : List (List Nat)} {x : FixD} (h : fixRep p 
       dualS x.1 x.2.1 0 = true ∧ spanChk x.1 p.2.1 0 = true ∧
       (∀ l ∈ x.2.2.2, ∀ f ∈ l, par24 f = 0) ∧ ysChk gens x.2.2.2 x.2.2.1 0 = true ∧
       mwsRem gens p.2.2.2.1 = [] ∧ basicsOK x.1 p.2.2.1 = true := by
-  obtain ⟨h1, h2⟩ := fbkM_bAnd h
-  obtain ⟨h2, h3⟩ := fbkM_bAnd h2
-  obtain ⟨h3, h4⟩ := fbkM_bAnd h3
-  obtain ⟨h4, h5⟩ := fbkM_bAnd h4
-  obtain ⟨h5, h6⟩ := fbkM_bAnd h5
-  obtain ⟨h6, h7⟩ := fbkM_bAnd h6
-  obtain ⟨h7, h8⟩ := fbkM_bAnd h7
-  obtain ⟨h8, h9⟩ := fbkM_bAnd h8
-  obtain ⟨h9, h10⟩ := fbkM_bAnd h9
+  obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
+  obtain ⟨h2, h3⟩ := KS.SporSch.Pf.band_t h2
+  obtain ⟨h3, h4⟩ := KS.SporSch.Pf.band_t h3
+  obtain ⟨h4, h5⟩ := KS.SporSch.Pf.band_t h4
+  obtain ⟨h5, h6⟩ := KS.SporSch.Pf.band_t h5
+  obtain ⟨h6, h7⟩ := KS.SporSch.Pf.band_t h6
+  obtain ⟨h7, h8⟩ := KS.SporSch.Pf.band_t h7
+  obtain ⟨h8, h9⟩ := KS.SporSch.Pf.band_t h8
+  obtain ⟨h9, h10⟩ := KS.SporSch.Pf.band_t h9
   refine ⟨Nat.eq_of_beq_eq_true h1, Nat.eq_of_beq_eq_true h2,
     fun y hy => Nat.eq_of_beq_eq_true (fbkM_allS h3 y hy),
     fun g hg => fbkM_allS (fbkM_allS h4 g hg), h5, h6,

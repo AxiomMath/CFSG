@@ -5,6 +5,7 @@ public import CFSG.LieType.SeitzGeneration.ExcCatModels
 public import CFSG.LieType.SeitzGeneration.ExtSeitzG2Odd
 public import CFSG.RankThree.PartOne.CTP.SeitzFineExc
 public import CFSG.RankThree.PartOne.SEITZ3.EvenFromMax
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 

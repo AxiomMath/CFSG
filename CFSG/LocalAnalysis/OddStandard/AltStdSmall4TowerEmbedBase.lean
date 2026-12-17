@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4WF9Aff
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4GL62Defs
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4HbarPsi
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -61,8 +63,8 @@ include hc
 
 theorem psi_normAct_z (hzN : z ∈ normalizer (T : Set G)) :
     Ψ (AltStdBal.normAct T ⟨z, hzN⟩) = GL62.z₀ := by
-  refine Units.ext (Matrix.toLin'.injective (LinearMap.ext fun x => ?_))
-  rw [Matrix.toLin'_apply, Matrix.toLin'_apply]
+  refine Units.ext (Matrix.mulVecLin_injective (LinearMap.ext fun x => ?_))
+  rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   apply cT6_injective hc
   rw [← conj_cT6 hΨ, GL62.z0_mulVec']
   show z * cT (GL62.fst x) (GL62.snd x) * z⁻¹ =
@@ -135,30 +137,6 @@ end Conj
 
 section Two
 
-private theorem le_normalizer_centralizer {X : Subgroup G} (hXN : X ≤ normalizer (T : Set G)) :
-    X ≤ normalizer (centralizer (T : Set G) : Set G) := by
-  intro x hx
-  rw [mem_normalizer_iff]
-  intro c
-  have hxN := hXN hx
-  constructor
-  · intro hc'
-    rw [mem_centralizer_iff]
-    intro t ht
-    have h1 : x⁻¹ * t * x ∈ T := (mem_normalizer_iff''.1 hxN t).1 ht
-    have h2 := mem_centralizer_iff.1 hc' _ h1
-    calc t * (x * c * x⁻¹) = x * ((x⁻¹ * t * x) * c) * x⁻¹ := by group
-      _ = x * (c * (x⁻¹ * t * x)) * x⁻¹ := by rw [h2]
-      _ = x * c * x⁻¹ * t := by group
-  · intro hc'
-    rw [mem_centralizer_iff]
-    intro t ht
-    have h1 : x * t * x⁻¹ ∈ T := (mem_normalizer_iff.1 hxN t).1 ht
-    have h2 := mem_centralizer_iff.1 hc' _ h1
-    calc t * c = x⁻¹ * ((x * t * x⁻¹) * (x * c * x⁻¹)) * x := by group
-      _ = x⁻¹ * ((x * c * x⁻¹) * (x * t * x⁻¹)) * x := by rw [h2]
-      _ = c * t := by group
-
 variable [Finite G] {Ψ : MulAut T ≃* GL (Fin 6) (ZMod 2)}
 
 theorem exists_compl_two {X : Subgroup G} (hXN : X ≤ normalizer (T : Set G)) (hzX : z ∈ X)
@@ -176,7 +154,7 @@ theorem exists_compl_two {X : Subgroup G} (hXN : X ≤ normalizer (T : Set G)) (
   set ρ : N →* GL (Fin 6) (ZMod 2) := Ψ.toMonoidHom.comp (AltStdBal.normAct T) with hρ
   set XS : Subgroup N := X.subgroupOf N ⊓ S.comap ρ with hXS
   set zN : N := ⟨z, hzN⟩ with hzNdef
-  have hCnorm := le_normalizer_centralizer hXN
+  have hCnorm := le_normalizer_centralizer_of_le hXN
   have hsurj : ∀ s ∈ S, ∃ x ∈ XS, ρ x = s := by
     intro s hs
     obtain ⟨_, ⟨g, rfl⟩, hg⟩ := hSH hs
@@ -184,7 +162,7 @@ theorem exists_compl_two {X : Subgroup G} (hXN : X ≤ normalizer (T : Set G)) (
       rw [sup_comm]
       exact hcov g.2
     obtain ⟨c, hc, x, hx, hcx⟩ :=
-      (WF9.mem_sup_iff_of_le_normalizer hCnorm).1 hgXC
+      (mem_sup_of_le_normalizer_he_kz hCnorm).1 hgXC
     have hcN : c ∈ N := centralizer_le_normalizer _ hc
     have hxN : x ∈ N := hXN hx
     have hρc : AltStdBal.normAct T ⟨c, hcN⟩ = 1 := by
@@ -250,7 +228,7 @@ theorem card_hbar_eq_of_compl {X : Subgroup G} (hXN : X ≤ normalizer (T : Set 
     (hXC : X ⊓ centralizer (T : Set G) = ⊥)
     (hcov : normalizer (T : Set G) ≤ X ⊔ centralizer (T : Set G)) :
     Nat.card (Hbar T) = Nat.card X := by
-  have hCnorm := le_normalizer_centralizer hXN
+  have hCnorm := le_normalizer_centralizer_of_le hXN
   have hker : ∀ g : normalizer (T : Set G), AltStdBal.normAct T g = 1 ↔
       (g : G) ∈ centralizer (T : Set G) := fun g => mem_ker_normAct_iff g
   let f : X → Hbar T := fun x => ⟨AltStdBal.normAct T ⟨x, hXN x.2⟩, ⟨_, rfl⟩⟩
@@ -267,7 +245,7 @@ theorem card_hbar_eq_of_compl {X : Subgroup G} (hXN : X ≤ normalizer (T : Set 
       exact Subtype.ext h2
     · rintro ⟨_, ⟨g, rfl⟩⟩
       have hg : (g : G) ∈ centralizer (T : Set G) ⊔ X := by rw [sup_comm]; exact hcov g.2
-      obtain ⟨c, hc, x, hx, hcx⟩ := (WF9.mem_sup_iff_of_le_normalizer hCnorm).1 hg
+      obtain ⟨c, hc, x, hx, hcx⟩ := (mem_sup_of_le_normalizer_he_kz hCnorm).1 hg
       have hcN : c ∈ normalizer (T : Set G) := centralizer_le_normalizer _ hc
       refine ⟨⟨x, hx⟩, Subtype.ext ?_⟩
       have hgcx : g = ⟨c, hcN⟩ * ⟨x, hXN hx⟩ := Subtype.ext hcx.symm

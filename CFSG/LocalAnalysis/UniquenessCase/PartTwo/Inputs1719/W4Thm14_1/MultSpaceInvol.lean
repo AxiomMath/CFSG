@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_1.MultSpaceSemisimple
 public import CFSG.Quasithin.Background.FixVZPowersMem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -28,25 +29,13 @@ private noncomputable def complDecomp (C D : Subgroup W) (hsup : C ⊔ D = ⊤) 
     hd := e.choose_spec.2.choose_spec.1
     hx := e.choose_spec.2.choose_spec.2 }
 
-private theorem eq_of_mul_eq_mul_of_inf_eq_bot {C D : Subgroup W} (hCD : C ⊓ D = ⊥)
-    {c c' d d' : W} (hc : c ∈ C) (hc' : c' ∈ C) (hd : d ∈ D) (hd' : d' ∈ D)
-    (h : c * d = c' * d') : c = c' ∧ d = d' := by
-  have h1 : c'⁻¹ * c = d' * d⁻¹ := by
-    rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, ← h, mul_inv_cancel_right]
-  have h2 : c'⁻¹ * c ∈ C ⊓ D :=
-    ⟨C.mul_mem (C.inv_mem hc') hc, h1 ▸ D.mul_mem hd' (D.inv_mem hd)⟩
-  rw [hCD, Subgroup.mem_bot, inv_mul_eq_one] at h2
-  refine ⟨h2.symm, ?_⟩
-  rw [h2] at h
-  exact mul_left_cancel h
-
 private noncomputable def projD (C D : Subgroup W) (hCD : C ⊓ D = ⊥) (hsup : C ⊔ D = ⊤) :
     W →* ↥D where
   toFun x := ⟨(complDecomp C D hsup x).d, (complDecomp C D hsup x).hd⟩
   map_one' := by
     apply Subtype.ext
     have h := (complDecomp C D hsup 1).hx
-    exact (eq_of_mul_eq_mul_of_inf_eq_bot hCD (complDecomp C D hsup 1).hc
+    exact (eq_of_mul_eq_of_disjoint hCD (complDecomp C D hsup 1).hc
       (Subgroup.one_mem C) (complDecomp C D hsup 1).hd (Subgroup.one_mem D)
       (by simpa using h)).2
   map_mul' x y := by
@@ -61,7 +50,7 @@ private noncomputable def projD (C D : Subgroup W) (hCD : C ⊓ D = ⊥) (hsup :
           = ((complDecomp C D hsup x).c * (complDecomp C D hsup x).d) *
             ((complDecomp C D hsup y).c * (complDecomp C D hsup y).d) := by ac_rfl
         _ = x * y := by rw [hx, hy]
-    exact (eq_of_mul_eq_mul_of_inf_eq_bot hCD (complDecomp C D hsup (x * y)).hc
+    exact (eq_of_mul_eq_of_disjoint hCD (complDecomp C D hsup (x * y)).hc
       (C.mul_mem (complDecomp C D hsup x).hc (complDecomp C D hsup y).hc)
       (complDecomp C D hsup (x * y)).hd
       (D.mul_mem (complDecomp C D hsup x).hd (complDecomp C D hsup y).hd)
@@ -69,20 +58,6 @@ private noncomputable def projD (C D : Subgroup W) (hCD : C ⊓ D = ⊥) (hsup :
 
 private theorem coe_projD (C D : Subgroup W) (hCD : C ⊓ D = ⊥) (hsup : C ⊔ D = ⊤) (x : W) :
     ((projD C D hCD hsup x : ↥D) : W) = (complDecomp C D hsup x).d := rfl
-
-private theorem mul_inv_mem_fixV_zpowers_of_sq (hW : ∀ w : W, w ^ 2 = 1) {b : MulAut W}
-    (hb2 : b ^ 2 = 1) (d : W) : b d * d⁻¹ ∈ fixV (Subgroup.zpowers b) := by
-  rw [mem_fixV_zpowers_iff_apply]
-  have hbb : b (b d) = d := by
-    have h : b * b = 1 := by rw [← pow_two, hb2]
-    calc b (b d) = (b * b) d := (MulAut.mul_apply W b b d).symm
-      _ = d := by rw [h]; rfl
-  have hd : d⁻¹ = d := inv_eq_of_mul_eq_one_right (by simpa only [pow_two] using hW d)
-  have hB : (b d)⁻¹ = b d :=
-    inv_eq_of_mul_eq_one_right (by simpa only [pow_two] using hW (b d))
-  calc b (b d * d⁻¹) = b (b d) * b (d⁻¹) := map_mul b _ _
-    _ = d * (b d)⁻¹ := by rw [hbb, map_inv]
-    _ = b d * d⁻¹ := by rw [hd, hB, mul_comm]
 
 private theorem apply_eq_self_complDecomp_d_of_mem_fixV_zpowers_mul {C D : Subgroup W}
     (hCD : C ⊓ D = ⊥) (hsup : C ⊔ D = ⊤) {a b : MulAut W}
@@ -112,7 +87,7 @@ private theorem apply_eq_self_complDecomp_d_of_mem_fixV_zpowers_mul {C D : Subgr
       _ = a (b x) := hxF.symm
       _ = a (p.c * (b p.d * p.d⁻¹) * p.d) := by rw [hbx]
       _ = a (p.c * (b p.d * p.d⁻¹)) * a p.d := map_mul a _ _
-  exact (eq_of_mul_eq_mul_of_inf_eq_bot hCD hpC haC hpD haD heq).2.symm
+  exact (eq_of_mul_eq_of_disjoint hCD hpC haC hpD haD heq).2.symm
 
 private theorem mem_inf_fixV_zpowers_of_projD_eq_one {C D : Subgroup W}
     (hCD : C ⊓ D = ⊥) (hsup : C ⊔ D = ⊤) {a b : MulAut W}

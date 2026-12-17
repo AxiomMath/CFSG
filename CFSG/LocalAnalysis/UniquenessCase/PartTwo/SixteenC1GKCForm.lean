@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1G44Trans
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -42,9 +43,6 @@ private theorem s16c1c_f_toAdd {W : Type} [CommGroup W] (β : W ≃* Multiplicat
     s16c1c_f β (Multiplicative.toAdd (β x)) = x := by
   simp [s16c1c_f]
 
-private theorem s16c1c_finrank_V₀ : Module.finrank (ZMod 2) V₀ = 6 :=
-  Module.finrank_fin_fun (ZMod 2)
-
 private theorem s16c1c_qModel_vec1 : qModel true (vec 1) = 0 := by
   rw [qModel_vec]; decide
 
@@ -69,7 +67,6 @@ private theorem s16c1c_qModel_vec7 : qModel true (vec 7) = 1 := by
 private theorem s16c1c_qModel_zero : qModel true (0 : V₀) = 0 := by
   rw [qModel_true, qMinus_apply]; simp
 
-private theorem s16c1c_vec1_ne : (vec 1 : V₀) ≠ 0 := by decide
 private theorem s16c1c_vec2_ne : (vec 2 : V₀) ≠ 0 := by decide
 private theorem s16c1c_vec3_ne : (vec 3 : V₀) ≠ 0 := by decide
 private theorem s16c1c_vec4_ne : (vec 4 : V₀) ≠ 0 := by decide
@@ -98,7 +95,7 @@ private theorem s16c1c_Q0_const {W : Type} [CommGroup W] {H : Subgroup (MulAut W
     (hQH : QuadInvariant Q H) {v v' : V₀} (hv : v ≠ 0) (hv' : v' ≠ 0)
     (h : qModel true v = qModel true v') :
     Q (s16c1c_f β v) = Q (s16c1c_f β v') := by
-  have h5 : 5 ≤ Module.finrank (ZMod 2) V₀ := by rw [s16c1c_finrank_V₀]; norm_num
+  have h5 : 5 ≤ Module.finrank (ZMod 2) V₀ := by rw [s16c1_finrank_V₀]; norm_num
   obtain ⟨g, hg, hgv⟩ := exists_mem_omegaGroup_apply_eq (V := V₀) (Q := qModel true)
     (qModel_nondegenerate true) h5 hv hv' h
   rw [← hgv]
@@ -108,7 +105,7 @@ private theorem s16c1c_Q0_sing {W : Type} [CommGroup W] {H : Subgroup (MulAut W)
     {β : W ≃* Multiplicative V₀} (hβ : IsOmegaModel H β) {Q : W → ZMod 2}
     (hQH : QuadInvariant Q H) {v : V₀} (hv : v ≠ 0) (hq : qModel true v = 0) :
     Q (s16c1c_f β v) = Q (s16c1c_f β (vec 1)) :=
-  s16c1c_Q0_const hβ hQH hv s16c1c_vec1_ne (by rw [hq, s16c1c_qModel_vec1])
+  s16c1c_Q0_const hβ hQH hv s16c1_vec_one_ne_zero (by rw [hq, s16c1c_qModel_vec1])
 
 private theorem s16c1c_Q0_nonsing {W : Type} [CommGroup W] {H : Subgroup (MulAut W)}
     {β : W ≃* Multiplicative V₀} (hβ : IsOmegaModel H β) {Q : W → ZMod 2}
@@ -148,13 +145,13 @@ theorem s16c1c_form_eq {W : Type} [CommGroup W] {H : Subgroup (MulAut W)}
   rw [hprod12, hprod1, hprod14, hprod24] at hkey
   rw [hv7, hv3, hv4, hv5, hv1, hv6, hv2] at hkey
   have hs0 : s = 0 := by
-    rcases zmod2_eq_zero_or_eq_one s with h | h
+    rcases zmod2_cases s with h | h
     · exact h
-    · rcases zmod2_eq_zero_or_eq_one t with h' | h'
+    · rcases zmod2_cases t with h' | h'
       · rw [h, h'] at hkey; exact absurd hkey (by decide)
       · rw [h, h'] at hkey; exact absurd hkey (by decide)
   have ht1 : t = 1 := by
-    rcases zmod2_eq_zero_or_eq_one t with ht0 | ht1
+    rcases zmod2_cases t with ht0 | ht1
     · exfalso
       have hQ0 : ∀ v : V₀, Q (s16c1c_f β v) = 0 := by
         intro v
@@ -162,7 +159,7 @@ theorem s16c1c_form_eq {W : Type} [CommGroup W] {H : Subgroup (MulAut W)}
         · by_cases hv0 : v = 0
           · subst hv0
             rw [s16c1c_f_zero β]
-            exact s16c1G44_quadF2_one_of hQ.1
+            exact quadF2_one hQ.1
           · rw [s16c1c_Q0_sing hβ hQH hv0 hq, hs.symm, hs0]
         · have hv0 : v ≠ 0 := by
             rintro rfl
@@ -171,7 +168,7 @@ theorem s16c1c_form_eq {W : Type} [CommGroup W] {H : Subgroup (MulAut W)}
           rw [s16c1c_Q0_nonsing hβ hQH hv0 hq, ht.symm, ht0]
       have hfa : s16c1c_f β (vec 1) ≠ 1 := by
         intro h
-        apply s16c1c_vec1_ne
+        apply s16c1_vec_one_ne_zero
         apply s16c1c_f_injective β
         rw [h, s16c1c_f_zero β]
       obtain ⟨y, hy⟩ := hQ.2 (s16c1c_f β (vec 1)) hfa
@@ -187,7 +184,7 @@ theorem s16c1c_form_eq {W : Type} [CommGroup W] {H : Subgroup (MulAut W)}
     · by_cases hv0 : v = 0
       · subst hv0
         rw [s16c1c_f_zero β, hq]
-        exact s16c1G44_quadF2_one_of hQ.1
+        exact quadF2_one hQ.1
       · rw [s16c1c_Q0_sing hβ hQH hv0 hq, hs.symm, hs0, hq]
     · have hv0 : v ≠ 0 := by
         rintro rfl
@@ -212,7 +209,7 @@ theorem s16c1c_formSing {W : Type} [CommGroup W] {H : Subgroup (MulAut W)}
 theorem s16c1c_mem_O_of_mem_normalizer {W : Type} [CommGroup W] {H : Subgroup (MulAut W)}
     {β : W ≃* Multiplicative V₀} (hβ : IsOmegaModel H β) {g : V₀ ≃ₗ[ZMod 2] V₀}
     (hg : s16c1G_kappa β g ∈ normalizer (H : Set (MulAut W))) : g ∈ O₀ true := by
-  apply mem_orthogonalGroup_of_normalizes (hV := s16c1c_finrank_V₀) (qModel_nondegenerate true)
+  apply mem_orthogonalGroup_of_normalizes (hV := s16c1_finrank_V₀) (qModel_nondegenerate true)
   intro x hx
   have hxH : s16c1G_kappa β x ∈ H := (s16c1G_mem_H_iff hβ _).2 ⟨x, hx, rfl⟩
   have hmem : s16c1G_kappa β g * s16c1G_kappa β x * (s16c1G_kappa β g)⁻¹ ∈ H :=

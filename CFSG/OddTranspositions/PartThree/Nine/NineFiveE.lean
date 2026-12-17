@@ -576,18 +576,6 @@ theorem eq_one_or_eq_d_of_mul_self_eq_one (h87 : Theorem8_7)
   exact false_of_commSet_inter_subsingleton h87 hC h3.1 hH.solv rfl hm rfl hj hk hlam
     (subsingleton_commSet_inter_of_involution hC hH h3 hf hf2 hf1 hfu)
 
-private theorem conj_injective_of_center_eq_bot {K : Type} [Group K]
-    (h : Subgroup.center K = ⊥) : Function.Injective (MulAut.conj : K →* MulAut K) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hgZ : g ∈ Subgroup.center K := Subgroup.mem_center_iff.mpr fun x => by
-    have hx := congrArg (fun φ : MulAut K => φ x) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at hx
-    calc x * g = g * x * g⁻¹ * g := by rw [hx]
-      _ = g * x := by group
-  rw [h, Subgroup.mem_bot] at hgZ
-  exact hgZ
-
 private theorem exists_mem_centralizer_closure_mul_self_eq (hC : HypothesisC D)
     (h3 : Conclusion9_3 D hC) {f : G} (hf : f ∈ Subgroup.centralizer (Halpha D hC.alpha : Set G))
     (hff : f * f = hC.d) {p : G} (hp : p ∈ D) :
@@ -619,7 +607,7 @@ private theorem exists_mem_sylow_act_eq_conj (hC : HypothesisC D)
   obtain ⟨s, hs, hseq⟩ := hB.exists_mem_eq_conj_of_sq_eq_conj S
     (act_mem_autCentralizer hC hH h3 hB S hp hpS hfp (mem_centralizer_d hC hp hfp))
     (hc.center_of_involution _ (le_borel _ hpS) (orderOf_bar hC h3 hp)) hp1 hsq
-  refine ⟨s, hs, hseq, conj_injective_of_center_eq_bot hB.center_eq_bot ?_⟩
+  refine ⟨s, hs, hseq, conj_inj_of_center_bot hB.center_eq_bot ?_⟩
   rw [map_pow, ← hseq, hsq]
 
 private theorem orderOf_eq_four_of_sq_eq_bar (hC : HypothesisC D) (h3 : Conclusion9_3 D hC)
@@ -664,7 +652,7 @@ private theorem commute_conj_of_act_eq_conj (hC : HypothesisC D)
     exact h
   have h := hkey.eq
   rw [← map_mul, ← map_mul] at h
-  exact conj_injective_of_center_eq_bot hB.center_eq_bot h
+  exact conj_inj_of_center_bot hB.center_eq_bot h
 
 theorem mul_self_ne_d_of_mem_centralizer_Halpha
     (hC : HypothesisC D) (hH : Th91Hyp D hC) (h3 : Conclusion9_3 D hC) {f : G}

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.CoverCent.Main
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -30,7 +31,7 @@ theorem cover46_cases {X : Type} [Group X] [Finite X] (hlist : IsList46 X) (hX :
     fun hn => alternatingGroup.center_eq_bot (by simpa using hn)
   have hZM22 : Subgroup.center Blueprint.NativeSporadic.M22 = ⊥ := by
     have := CFSG.Sporadic.Mathieu.fam_m22_simplicity.2.2
-    exact Item426.center_eq_bot_of_isSimpleGroup (by rw [Item426.card_M22]; norm_num)
+    exact EvenSporadicStandard.HSStd.Zassenhaus.ONan.center_eq_bot_of_isSimpleGroup_of_not_prime_card (by rw [Sporadic.Mathieu.card_M22]; norm_num)
   rcases hlist with ⟨p, e, _, -, -, ⟨e1⟩⟩ |
       ⟨p, e, _, hp3, he1, -, hSL | ⟨⟨e1⟩⟩ | ⟨⟨e1⟩⟩⟩ |
       ⟨p, _, hp3, hG2' | ⟨⟨e1⟩⟩ | ⟨-, ⟨e1⟩⟩ | ⟨-, ⟨e1⟩⟩⟩ |

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.St1Thm7
 public import CFSG.GH74.Generic.ComponentBranches
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -14,16 +15,12 @@ section Central
 
 variable {F : Type} [Field F]
 
-theorem scalar_neg_one_val {ι : Type} [Fintype ι] [DecidableEq ι] :
-    (((Matrix.GeneralLinearGroup.scalar ι (-1 : Fˣ) : GL ι F)) : Matrix ι ι F) = -1 := by
-  rw [Matrix.GeneralLinearGroup.coe_scalar, Units.val_neg, Units.val_one, map_neg, map_one]
-
 theorem scalar_neg_one_mem_SL {n : ℕ} (hn : Even n) :
     Matrix.GeneralLinearGroup.scalar (Fin n) (-1 : Fˣ) ∈ StatedSL n F := by
   apply Subgroup.subset_closure
   show (((Matrix.GeneralLinearGroup.scalar (Fin n) (-1 : Fˣ) : GL (Fin n) F)) :
     Matrix (Fin n) (Fin n) F).det = 1
-  rw [scalar_neg_one_val, Matrix.det_neg, Matrix.det_one, Fintype.card_fin, hn.neg_one_pow]
+  rw [glScalar_neg_one, Matrix.det_neg, Matrix.det_one, Fintype.card_fin, hn.neg_one_pow]
   simp
 
 theorem scalar_neg_one_mem_SU (q : ℕ) (hq : Odd q) :
@@ -32,13 +29,13 @@ theorem scalar_neg_one_mem_SU (q : ℕ) (hq : Odd q) :
   refine ⟨?_, ?_⟩
   · show (((Matrix.GeneralLinearGroup.scalar (Fin 4) (-1 : Fˣ) : GL (Fin 4) F)) :
       Matrix (Fin 4) (Fin 4) F).det = 1
-    rw [scalar_neg_one_val, Matrix.det_neg, Matrix.det_one, Fintype.card_fin]
+    rw [glScalar_neg_one, Matrix.det_neg, Matrix.det_one, Fintype.card_fin]
     norm_num
   · show ((((Matrix.GeneralLinearGroup.scalar (Fin 4) (-1 : Fˣ) : GL (Fin 4) F)) :
         Matrix (Fin 4) (Fin 4) F).map (· ^ q))ᵀ *
       (((Matrix.GeneralLinearGroup.scalar (Fin 4) (-1 : Fˣ) : GL (Fin 4) F)) :
         Matrix (Fin 4) (Fin 4) F) = 1
-    rw [scalar_neg_one_val]
+    rw [glScalar_neg_one]
     have hmap : ((-1 : Matrix (Fin 4) (Fin 4) F).map (· ^ q)) = -1 := by
       ext i j
       by_cases hij : i = j
@@ -55,7 +52,7 @@ theorem scalar_neg_one_mem_Sp (n : ℕ) :
       Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F)ᵀ * Matrix.fromBlocks 0 1 (-1) 0 *
     (((Matrix.GeneralLinearGroup.scalar (Fin n ⊕ Fin n) (-1 : Fˣ) : GL (Fin n ⊕ Fin n) F)) :
       Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) F) = Matrix.fromBlocks 0 1 (-1) 0
-  rw [scalar_neg_one_val]
+  rw [glScalar_neg_one]
   simp
 
 theorem false_of_center_bot_of_equiv {K : Type} [Group K] (hc : center K = ⊥) {ι : Type}
@@ -139,7 +136,7 @@ theorem b_inC2_L29
   obtain ⟨p, f, hp, hf, h9, hL⟩ := hL29
   obtain ⟨hfin, -, hs⟩ := CFSG.LieType.Catalog.lieModel_finite_simple K _ _ p f hL
   have hq : IsQuasisimple K := hU2.1
-  have hc : center K = ⊥ := center_eq_bot_of_simple_quasisimple hs hq
+  have hc : center K = ⊥ := Quasithin.H13.A5.center_eq_bot_of_isSimple_of_isQuasisimple hs hq
   have hp2 : pCore 2 K = ⊥ := pCore_eq_bot_of_simple hs hc
   refine ⟨hq, hc.trans hp2.symm, ?_, ?_⟩
   · have e : K ⧸ center K ≃* K :=

@@ -43,20 +43,20 @@ theorem alternatingGroup_le
     exact hh
   have hprime : Nat.Prime (orderOf r.val) := by rw [hg]; norm_num
   obtain ⟨m,hm⟩ := Equiv.Perm.cycleType_prime_order hprime
-  have hsupport : r.val.support.card = 3 * r.val.cycleType.card := by
+  have hsupport : r.val.supportFinset.card = 3 * r.val.cycleType.card := by
     rw [← r.val.sum_cycleType,hm,hg]
     simp [Nat.mul_comm]
     omega
-  have hfixed : Fintype.card (Function.fixedPoints r.val) = 28 - r.val.support.card := by
+  have hfixed : Fintype.card (Function.fixedPoints r.val) = 28 - r.val.supportFinset.card := by
     rw [Equiv.Perm.card_fixedPoints,r.val.sum_cycleType,hcard]
-  have hsle := Finset.card_le_univ r.val.support
+  have hsle := Finset.card_le_univ r.val.supportFinset
   rw [hcard] at hsle
   have hexp : ∀ a b : Fin 5 → X, Function.Injective a → Function.Injective b →
       ∃ g : P, ∀ i, g • a i = b i := by
     intro a b ha hb
     obtain ⟨g,hg⟩ := h5.exists_smul_eq (⟨a,ha⟩ : Fin 5 ↪ X) ⟨b,hb⟩
     exact ⟨g,fun i => DFunLike.congr_fun hg i⟩
-  by_cases hsmall : r.val.support.card ≤ 18
+  by_cases hsmall : r.val.supportFinset.card ≤ 18
   · exact Degree28WitnessClosure.alternatingGroup_le_of_order_three_support_le_eighteen
       hcard P hexp s hs S hScard r.val r.property hg hsmall
   · have hf : Fintype.card (Function.fixedPoints r.val) = 7 := by omega

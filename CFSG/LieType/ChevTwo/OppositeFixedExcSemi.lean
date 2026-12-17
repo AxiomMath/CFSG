@@ -123,7 +123,7 @@ theorem trK_ringAut (σ : RingAut K) (z : K) : trK (σ z) = trK z := by
   have e : (σ.toRingHom.comp (algebraMap (ZMod (ringChar K)) K)) =
       algebraMap (ZMod (ringChar K)) K := RingHom.ext_zmod _ _
   let e' : K ≃ₐ[ZMod (ringChar K)] K :=
-    AlgEquiv.ofRingEquiv (f := σ) (fun x => congrArg (fun f => f x) e)
+    AlgEquiv.ofCommutes (e := σ) (fun x => congrArg (fun f => f x) e)
   have h := Algebra.trace_eq_of_algEquiv e' z
   simp only [trK]
   exact congrArg _ h

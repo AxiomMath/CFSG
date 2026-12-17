@@ -26,44 +26,6 @@ variable {W : Type} [CommGroup W] [Finite W]
 @[expose] def s15TwoCoreTrivial (A : Subgroup (MulAut W)) : Prop :=
   ∀ P : Subgroup ↥A, P.Normal → IsPGroup 2 ↥P → P = ⊥
 
-omit [Finite W] in
-private lemma s15_Three_commSub_sup_le (U V : Subgroup W) (X : Subgroup (MulAut W)) :
-    commSub (U ⊔ V) X ≤ commSub U X ⊔ commSub V X := by
-  rw [commSub, Subgroup.closure_le]
-  rintro _ ⟨x, hx, w, hw, rfl⟩
-  obtain ⟨u, hu, v, hv, hwv⟩ := Subgroup.mem_sup.1 hw
-  rw [← hwv]
-  have h1 : x (u * v) * (u * v)⁻¹ = (x u * u⁻¹) * (x v * v⁻¹) := by
-    rw [map_mul, mul_inv_rev]
-    calc x u * x v * (v⁻¹ * u⁻¹)
-        = x u * x v * (u⁻¹ * v⁻¹) := by rw [mul_comm (v⁻¹) (u⁻¹)]
-      _ = x u * (x v * (u⁻¹ * v⁻¹)) := by rw [mul_assoc]
-      _ = x u * (u⁻¹ * (x v * v⁻¹)) := by
-            rw [← mul_assoc (x v) (u⁻¹) (v⁻¹), mul_comm (x v) (u⁻¹), mul_assoc]
-      _ = (x u * u⁻¹) * (x v * v⁻¹) := by rw [← mul_assoc]
-  rw [h1]
-  have hgen : x u * u⁻¹ ∈ commSub U X := Subgroup.subset_closure ⟨x, hx, u, hu, rfl⟩
-  have hgenv : x v * v⁻¹ ∈ commSub V X := Subgroup.subset_closure ⟨x, hx, v, hv, rfl⟩
-  exact (commSub U X ⊔ commSub V X).mul_mem (Subgroup.mem_sup_left hgen)
-    (Subgroup.mem_sup_right hgenv)
-
-omit [Finite W] in
-private lemma s15_Three_commSub_top_stable {X : Subgroup (MulAut W)} {g : MulAut W}
-    (hg : ∀ θ ∈ X, g * θ * g⁻¹ ∈ X) {r : W} (hr : r ∈ commSub (⊤ : Subgroup W) X) :
-    g r ∈ commSub (⊤ : Subgroup W) X := by
-  induction hr using Subgroup.closure_induction with
-  | mem x hx =>
-    obtain ⟨θ, hθ, w, -, rfl⟩ := hx
-    refine Subgroup.subset_closure ⟨g * θ * g⁻¹, hg θ hθ, g w, Subgroup.mem_top _, ?_⟩
-    simp [MulAut.mul_apply]
-  | one => simp
-  | mul x y _ _ hx hy =>
-    rw [map_mul]
-    exact mul_mem hx hy
-  | inv x _ hx =>
-    rw [map_inv]
-    exact inv_mem hx
-
 theorem s15_Three_transv_cases (hW : ∀ w : W, w ^ 2 = 1) {t : MulAut W}
     (ht : InducesTransvection t ⊤) :
     ∃ c : W, c ≠ 1 ∧ t c = c ∧ (∀ u : W, t u = u ∨ t u = u * c) ∧
@@ -143,40 +105,6 @@ theorem s15_Three_exists_irr_le {A : Subgroup (MulAut W)} {X : Subgroup W}
       have hJset : J ∈ F := ⟨hJstab, hJ, hJY.trans hYX⟩
       have hcard : Nat.card Y ≤ Nat.card J := hYmin J hJset
       exact Subgroup.eq_of_le_of_card_ge hJY hcard
-
-omit [Finite W] in
-theorem s15_Three_stableUnder_sSup {A : Subgroup (MulAut W)} {F : Set (Subgroup W)}
-    (hF : ∀ X ∈ F, StableUnder A X) : StableUnder A (sSup F) := by
-  intro φ hφ u hu
-  rw [sSup_eq_iSup'] at hu ⊢
-  refine Subgroup.iSup_induction (fun Y : F => (Y : Subgroup W))
-    (C := fun z => φ z ∈ ⨆ Y : F, (Y : Subgroup W)) hu ?_ ?_ ?_
-  · intro Y uY huY
-    exact Subgroup.mem_iSup_of_mem Y (hF Y Y.2 φ hφ uY huY)
-  · rw [map_one]
-    exact Subgroup.one_mem _
-  · intro x y hx hy
-    rw [map_mul]
-    exact mul_mem hx hy
-
-omit [Finite W] in
-theorem s15_Three_stableUnder_sup {A : Subgroup (MulAut W)} {X Y : Subgroup W}
-    (hX : StableUnder A X) (hY : StableUnder A Y) : StableUnder A (X ⊔ Y) := by
-  intro φ hφ u hu
-  rw [Subgroup.sup_eq_closure] at hu ⊢
-  refine Subgroup.closure_induction
-    (p := fun z _ => φ z ∈ Subgroup.closure ((X : Set W) ∪ (Y : Set W))) ?_ ?_ ?_ ?_ hu
-  · rintro z (hz | hz)
-    · exact Subgroup.subset_closure (Or.inl (hX φ hφ z hz))
-    · exact Subgroup.subset_closure (Or.inr (hY φ hφ z hz))
-  · rw [map_one]
-    exact Subgroup.one_mem _
-  · intro x y _ _ hx hy
-    rw [map_mul]
-    exact mul_mem hx hy
-  · intro x _ hx
-    rw [map_inv]
-    exact inv_mem hx
 
 theorem s15_Three_sSup_irr_le {A : Subgroup (MulAut W)} (hsemi : s15Semisimple A)
     {X : Subgroup W} (hX : StableUnder A X) :
@@ -421,7 +349,7 @@ theorem s15_Three_split (hW : ∀ w : W, w ^ 2 = 1) {A : Subgroup (MulAut W)} {t
   have hRStop : R ⊔ S = ⊤ := by
     by_contra hne
     obtain ⟨X', hX'stab, hX'disj, hX'sup⟩ :=
-      hsemi (R ⊔ S) (s15_Three_stableUnder_sup hR.2.1 hSstab)
+      hsemi (R ⊔ S) (WeakClosure81.GF2Reps136.w1369_stableUnder_sup hR.2.1 hSstab)
     by_cases hX' : X' = ⊥
     · rw [hX', sup_bot_eq] at hX'sup
       exact hne hX'sup
@@ -478,28 +406,6 @@ theorem s15_Three_split (hW : ∀ w : W, w ^ 2 = 1) {A : Subgroup (MulAut W)} {t
   exact ⟨R, S, hR, hRA, hRtstab, hSstab, hRS, hRStop, hSfix, hRt, hmult⟩
 
 omit [Finite W] in
-private lemma s15_Three_commSub_map_conj (U : Subgroup W) (Y : Subgroup (MulAut W))
-    (α : MulAut W) :
-    commSub (U.map α.toMonoidHom) (Y.map (MulAut.conj α).toMonoidHom) =
-      (commSub U Y).map α.toMonoidHom := by
-  unfold commSub
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext c
-  constructor
-  · rintro ⟨x, hx, w, hw, rfl⟩
-    obtain ⟨x₀, hx₀, rfl⟩ := hx
-    obtain ⟨w₀, hw₀, rfl⟩ := hw
-    refine ⟨x₀ w₀ * w₀⁻¹, ⟨x₀, hx₀, w₀, hw₀, rfl⟩, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, MulAut.mul_apply,
-      MulAut.inv_apply_self, map_mul, map_inv]
-  · rintro ⟨s, hs, rfl⟩
-    obtain ⟨x₀, hx₀, w₀, hw₀, rfl⟩ := hs
-    refine ⟨MulAut.conj α x₀, ⟨x₀, hx₀, rfl⟩, α w₀, ⟨w₀, hw₀, rfl⟩, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, MulAut.mul_apply,
-      MulAut.inv_apply_self, map_mul, map_inv]
-
-omit [Finite W] in
 private lemma s15_Three_map_sSup_eq (α : MulAut W) (F : Set (Subgroup W)) :
     (sSup F).map α.toMonoidHom = sSup ((Subgroup.map α.toMonoidHom) '' F) := by
   rw [sSup_eq_iSup' F, Subgroup.map_iSup, sSup_eq_iSup']
@@ -512,26 +418,6 @@ private lemma s15_Three_map_sSup_eq (α : MulAut W) (F : Set (Subgroup W)) :
     obtain ⟨I, hI, hJ⟩ := J.2
     rw [← hJ]
     exact le_iSup_of_le ⟨I, hI⟩ le_rfl
-
-omit [Finite W] in
-theorem s15_Three_commSub_conj (n : MulAut W) (X : Subgroup (MulAut W)) :
-    commSub ⊤ (X.map (MulAut.conj n).toMonoidHom) = (commSub ⊤ X).map n.toMonoidHom := by
-  unfold commSub
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext c
-  constructor
-  · rintro ⟨x, hx, w, -, rfl⟩
-    obtain ⟨x₀, hx₀, rfl⟩ := hx
-    refine ⟨x₀ (n⁻¹ w) * (n⁻¹ w)⁻¹, ⟨x₀, hx₀, n⁻¹ w, trivial, rfl⟩, ?_⟩
-    change n (x₀ (n⁻¹ w) * (n⁻¹ w)⁻¹) = (MulAut.conj n x₀) w * w⁻¹
-    simp only [MulAut.conj_apply, MulAut.mul_apply, MulAut.apply_inv_self, map_mul, map_inv]
-  · rintro ⟨s, hs, rfl⟩
-    obtain ⟨x₀, hx₀, v, -, rfl⟩ := hs
-    refine ⟨MulAut.conj n x₀, ⟨x₀, hx₀, rfl⟩, n v, trivial, ?_⟩
-    change (MulAut.conj n x₀) (n v) * (n v)⁻¹ = n (x₀ v * v⁻¹)
-    simp only [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_apply_self,
-      map_mul, map_inv]
 
 omit [Finite W] in
 theorem s15_Three_secIso_trivial {A X : Subgroup (MulAut W)} (hXA : X ≤ A) {I I' : Subgroup W}
@@ -849,7 +735,7 @@ theorem s15_Three_sSup_conj :
       (commSub_le_of_invariant fun b hb r hr => hR.2.1 b (hBA hb) r hr) h1
   have hcommC : commSub (R.map n.toMonoidHom) (B.map (MulAut.conj n).toMonoidHom) =
       R.map n.toMonoidHom := by
-    rw [s15_Three_commSub_map_conj R B n, hcommRB]
+    rw [c23a_commSub_map R B n, hcommRB]
   have hbot : commSub (R.map n.toMonoidHom) (B.map (MulAut.conj n).toMonoidHom) = ⊥ :=
     commSub_eq_bot_iff.mpr (fun u hu c hc => htrivR c hc u hu)
   rw [hcommC] at hbot
@@ -1118,9 +1004,9 @@ theorem s15_Three_assemble (_hW : ∀ w : W, w ^ 2 = 1) {A N : Subgroup (MulAut 
       ext Z
       constructor
       · rintro ⟨n, hn, rfl⟩
-        exact ⟨n, hn, by rw [s15_Three_commSub_conj n B, hBR]⟩
+        exact ⟨n, hn, by rw [s16c167_commSub_top_conj n B, hBR]⟩
       · rintro ⟨n, hn, rfl⟩
-        exact ⟨n, hn, by rw [s15_Three_commSub_conj n B, hBR]⟩
+        exact ⟨n, hn, by rw [s16c167_commSub_top_conj n B, hBR]⟩
     rw [hset]
     exact s15_Three_indep hNA hR hRS hmult
   · have hset : {Z : Subgroup W | ∃ n ∈ N,
@@ -1129,9 +1015,9 @@ theorem s15_Three_assemble (_hW : ∀ w : W, w ^ 2 = 1) {A N : Subgroup (MulAut 
       ext Z
       constructor
       · rintro ⟨n, hn, rfl⟩
-        exact ⟨n, hn, by rw [s15_Three_commSub_conj n B, hBR]⟩
+        exact ⟨n, hn, by rw [s16c167_commSub_top_conj n B, hBR]⟩
       · rintro ⟨n, hn, rfl⟩
-        exact ⟨n, hn, by rw [s15_Three_commSub_conj n B, hBR]⟩
+        exact ⟨n, hn, by rw [s16c167_commSub_top_conj n B, hBR]⟩
     rw [hset]
     exact s15_Three_sSup_conj hNA hsemi htrans hR hRS' hmult hBA hBS hBR
 

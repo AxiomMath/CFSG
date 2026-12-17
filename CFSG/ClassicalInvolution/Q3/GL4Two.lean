@@ -4,6 +4,7 @@ public import Mathlib.RepresentationTheory.Basic
 public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Algebra.Module.ZMod
+import CFSG.Mathlib.Data.Multiset.Fintype
 
 public section
 
@@ -17,10 +18,6 @@ theorem natCard_generalLinearGroup {N : Type*} [AddCommGroup N] [Module (ZMod 2)
   let b := Module.finBasisOfFinrankEq (ZMod 2) N rfl
   rw [← Nat.card_congr (Matrix.GeneralLinearGroup.toLin' b).toEquiv, Matrix.card_GL_field,
     ZMod.card]
-
-theorem prod_dvd_of_le_four {n : ℕ} (hn : n ≤ 4) :
-    ∏ i : Fin n, (2 ^ n - 2 ^ (i : ℕ)) ∣ 20160 := by
-  interval_cases n <;> decide +kernel
 
 theorem prod_dvd_of_le_two {n : ℕ} (hn : n ≤ 2) : ∏ i : Fin n, (2 ^ n - 2 ^ (i : ℕ)) ∣ 6 := by
   interval_cases n <;> decide +kernel

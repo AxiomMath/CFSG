@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GH74.GLS.TwoThin.Basic
 public import CFSG.GH74.Generic.BProg.B1.PilotS3Facts
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -18,13 +19,10 @@ theorem sl23_comm_of_pow_eight :
     ∀ g : SL(2, ZMod 3), g ^ 8 = 1 → ∃ a b : SL(2, ZMod 3), g = a * b * a⁻¹ * b⁻¹ := by
   decide
 
-theorem sl23_pow_twelve : ∀ g : SL(2, ZMod 3), g ^ 12 = 1 := by
-  decide
-
 theorem sl23_pow_eight_of_two {g : SL(2, ZMod 3)} (h : ∃ k : ℕ, g ^ (2 ^ k) = 1) : g ^ 8 = 1 := by
   obtain ⟨k, hk⟩ := h
   have h1 : orderOf g ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  have h2 : orderOf g ∣ 12 := orderOf_dvd_of_pow_eq_one (sl23_pow_twelve g)
+  have h2 : orderOf g ∣ 12 := orderOf_dvd_of_pow_eq_one (sl2_three_pow_twelve g)
   obtain ⟨j, hj, hoj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h1
   have hj2 : j ≤ 2 := by
     by_contra hj3
@@ -125,7 +123,7 @@ theorem mem_of_isSolv2CompIn {F : Type} [Field F] [Finite F] {u : X} {J H X₀ I
   have hoO : (o : X) ∈ pPrimeCoreOf 2 X₀ := ⟨o, ho, rfl⟩
   have hON : pPrimeCoreOf 2 X₀ ≤ normalizer (J : Set X) := by
     intro g hg
-    have hgH : g ∈ H := hX₀ (TwoThin.pPrimeCoreOf_le X₀ hg)
+    have hgH : g ∈ H := hX₀ (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le X₀ hg)
     have hn := hS.normal
     rw [Subgroup.mem_normalizer_iff]
     intro j
@@ -141,7 +139,7 @@ theorem mem_of_isSolv2CompIn {F : Type} [Field F] [Finite F] {u : X} {J H X₀ I
         group
       rw [← e]
       exact Subgroup.mem_subgroupOf.1 this
-  refine mem_of_two_of_mul_odd hON (TwoThin.card_pPrimeCoreOf_odd X₀) hcJ hoO ?_ h2
+  refine mem_of_two_of_mul_odd hON (Stage2.Signalizer.L52Two.odd_card_O X₀) hcJ hoO ?_ h2
   rw [ho']
   simp
 

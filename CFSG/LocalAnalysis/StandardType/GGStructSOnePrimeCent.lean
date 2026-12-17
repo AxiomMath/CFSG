@@ -144,6 +144,8 @@ public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.GroupTheory.ConjActionModPCore
 public import CFSG.LieType.ChevTwo.Layered
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -205,14 +207,6 @@ private theorem le_normalizer_iSup {S : Type} [Group S] {ι : Type*} (A : ι →
   rw [← MulAut.conj_apply x y]
   exact hiff.symm
 
-private theorem commutator_le_of_le_normalizer {S : Type} [Group S] {H K : Subgroup S}
-    (h : K ≤ Subgroup.normalizer (H : Set S)) : ⁅H, K⁆ ≤ H := by
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  have hyx : y * x⁻¹ * y⁻¹ ∈ H := (Subgroup.mem_normalizer_iff.mp (h hy) x⁻¹).mp (H.inv_mem hx)
-  have hxy : x * (y * x⁻¹ * y⁻¹) ∈ H := H.mul_mem hx hyx
-  simpa [commutatorElement_def, mul_assoc] using hxy
-
 theorem eq_sSup_components_of_perfect_isSubnormal {S : Type} [Group S] [Finite S]
     {W P : Subgroup S} (hP : CFSG.Open.IsSubnormal P W) (hperf : ⁅P, P⁆ = P)
     (hPL : P ≤ CFSG.Open.GLALayer W) :
@@ -269,7 +263,7 @@ theorem eq_sSup_components_of_perfect_isSubnormal {S : Type} [Group S] [Finite S
     refine CFSG.Walter.commutator_sSup_le 𝒜 P P₁ (fun K hK => ?_) (fun K hK => ?_)
     · have hKN : P ≤ Subgroup.normalizer (K : Set S) :=
         hPL.trans (GLALayer_le_normalizer_of_isComponentOf hK.1)
-      exact (commutator_le_of_le_normalizer hKN).trans (le_sSup hK)
+      exact (commutator_le_left_of_le_normalizer hKN).trans (le_sSup hK)
     · have hfac : ∀ K' : 𝒜, K ≤ Subgroup.normalizer (((K' : Subgroup S)) : Set S) := fun K' => by
         have hK'c : CFSG.Open.IsComponentOf (K' : Subgroup S) W := by
           have h := K'.2
@@ -664,7 +658,7 @@ theorem isChevSimple_of_ggInvolCentTyped
       obtain ⟨w, rfl⟩ := qK_surj y
       show qK w * qK z = qK z * qK w
       rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz w]
-    rw [CFSG.SignalizerFunctorTheorem.CatalogBridge.center_eq_bot_of_isSimpleGroup_of_noncomm
+    rw [sd_center_eq_bot_of_simple
       hsimp hnc, Subgroup.mem_bot] at hcent
     exact hcent
   have hker_eq : qK.ker = Subgroup.center ↥K := le_antisymm hMKle hZle
@@ -673,7 +667,7 @@ theorem isChevSimple_of_ggInvolCentTyped
       (QuotientGroup.quotientKerEquivOfSurjective qK qK_surj)
   have htypes : CFSG.LocalAnalysis.GLTheoremA.I142N.CPlus
       (↥K ⧸ Subgroup.center ↥K) := hTypes K hKW
-  exact CFSG.LieType.ChevTwo.isChevSimple_of_mulEquiv hiso.symm
+  exact LocalAnalysis.GLTheoremA.chev_isChevSimple_of_mulEquiv hiso.symm
     (CFSG.LocalAnalysis.GLTheoremA.I142T.isChevSimple_of_cplus htypes)
 
 section Marking
@@ -694,7 +688,7 @@ theorem isChevSimple_two_of_largeEvenMarking_of_isSimpleGroup {G : Type} [Group 
     rw [hM.1] at hbot
     exact top_ne_bot hbot
   have hcenter : Subgroup.center G = ⊥ :=
-    CFSG.SignalizerFunctorTheorem.CatalogBridge.center_eq_bot_of_isSimpleGroup_of_noncomm hG hnc
+    sd_center_eq_bot_of_simple hG hnc
   exact CFSG.LocalAnalysis.GLTheoremB.MovingAround.Lemma1315b.isChevSimple_two_of_isChevTwo
     (isChevTwo_of_largeEvenMarking_of_center_eq_bot hM hcenter)
 

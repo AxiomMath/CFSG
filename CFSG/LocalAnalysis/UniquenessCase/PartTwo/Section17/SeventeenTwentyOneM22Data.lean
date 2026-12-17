@@ -277,7 +277,7 @@ theorem gap17_21_M22Module_of {D : Data G} {V₀ V : Subgroup G} {hV : Hyp125 D 
 theorem card_mulAut_carrier_m22_dvd :
     Nat.card (MulAut (CFSG.Blueprint.NativeSporadic.Carrier .M22)) ∣ 887040 := by
   have hM22 : Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .M22) = 443520 :=
-    CFSG.Sporadic.Schreier.m22_card
+    CFSG.Sporadic.Mathieu.card_M22
   have hle : Nat.card (MulAut (CFSG.Blueprint.NativeSporadic.Carrier .M22)) ≤
       2 * Nat.card (CFSG.Blueprint.NativeSporadic.Carrier .M22) :=
     CFSG.Sporadic.Schreier.m22_mulAut_card
@@ -299,7 +299,7 @@ theorem card_mulAut_carrier_m22_dvd :
       calc x * g = (g * x * g⁻¹) * g := by rw [h]
         _ = g * x := by group
     have hbot : Subgroup.center (CFSG.Blueprint.NativeSporadic.Carrier .M22) = ⊥ :=
-      CFSG.Sporadic.Schreier.m22_center_eq_bot'
+      H13.J4.center_M22
     rw [hbot] at hcent
     simpa using hcent
   obtain ⟨k, hk⟩ := hdvd
@@ -459,7 +459,7 @@ theorem card_vzero_le_four_of_hexad {D : Data G} {V₀ V : Subgroup G} (hV : Hyp
     hX₁perm, hX₂perm, hEsub, hXsubM⟩ := hPair L c hspor
   have hEp : IsPGroup 3 ↥E := hEel.isPGroup
   have hEnc : ¬ IsCyclic ↥E :=
-    CFSG.HardMathSupport.Solomon.Coordinator.YS08.not_isCyclic_of_elemAbelian_nine hEel hEcard
+    s15_Three_not_isCyclic_card9 hEel hEcard
   have hΓE : rankThreeGamma 1 3 E ≤ D.M :=
     ElevenNine.gamma_le_of_stronglyEmbedded D Nat.prime_three hsp3 hEM hEp
   have hUE : UniqueMax D.M E :=

@@ -75,16 +75,6 @@ private theorem q2cFNX3_jShift21Inv_i1 (w : Fin 2 → K) :
     jShift21Inv K f (q2cFNX3_i1 w) = sgv K f 2 w :=
   q2cFNX3_jShift21Inv_i1_nat w
 
-private theorem q2cFNX3_jShift21Inv_add (v v' : Fin 3 → K) :
-    jShift21Inv K f (v + v') = jShift21Inv K f v + jShift21Inv K f v' := by
-  funext k
-  fin_cases k <;> simp [jShift21Inv, map_add]
-
-private theorem q2cFNX3_jShift21Inv_eq_zero {v : Fin 3 → K} (hv : v ∈ Vsub 3 1) :
-    jShift21Inv K f v = 0 := by
-  funext k
-  fin_cases k <;> simp [jShift21Inv, hv 1 (by norm_num), hv 2 (by norm_num)]
-
 omit [Finite K] [CharP K 2] in
 private theorem q2cFNX3_E2_eq {x : FlagK K 3} (hx : x ∈ refSet K 3 [0, 1, 3]) :
     x.E 2 = Vsub 3 1 ⊔ (q2cFNX3_A2 x).map q2cFNX3_i1 := by
@@ -112,13 +102,6 @@ private theorem q2cFNX3_A2_flagAct {g : GL (Fin 3) K} (hg : StabV 3 [0, 1, 3] g)
     q2cFNX3_A2 (flagAct g x) = (q2cFNX3_A2 x).map (q2cFNX3_m1 g) := by
   rw [q2cFNX3_A2, q2cFNX3_flagAct_E2 hg hx]
   exact map_blkOut_sup_map_blkIn q2cFA2_isCut_013 (b := 1) (by decide) _
-
-private theorem q2cFNX3_psi_mem (hK : Nat.card K = (2 ^ f) ^ 2)
-    {c : FlagK K 3 × FlagK K 2} (hc : c.1 ∈ refSet K 3 [0, 1, 3]) :
-    (psiA2A1 hK c).1 ∈ refSet K 3 [0, 1, 3] := by
-  unfold psiA2A1
-  rw [dite_eq_left hc]
-  exact (Classical.choose_spec (exists_psiA2A1 hK hc)).1
 
 private theorem q2cFNX3_psi_fst_E2 (hK : Nat.card K = (2 ^ f) ^ 2)
     {c : FlagK K 3 × FlagK K 2} (hc : c.1 ∈ refSet K 3 [0, 1, 3]) :
@@ -164,7 +147,7 @@ private theorem q2cFNX3_psi_snd_E1 (hK : Nat.card K = (2 ^ f) ^ 2)
       rcases Submodule.mem_sup.mp hu with ⟨a, ha, b, hb, rfl⟩
       obtain ⟨w, hw, rfl⟩ := Submodule.mem_map.mp hb
       refine ⟨w, hw, ?_⟩
-      rw [q2cFNX3_jShift21Inv_add, q2cFNX3_jShift21Inv_eq_zero ha, q2cFNX3_jShift21Inv_i1,
+      rw [q2cFA2_jShift21Inv_add, q2cFA2_jShift21Inv_eq_zero_of_mem_Vsub ha, q2cFNX3_jShift21Inv_i1,
         zero_add]
     · rintro ⟨w, hw, rfl⟩
       exact ⟨q2cFNX3_i1 w, Submodule.mem_sup_right (Submodule.mem_map_of_mem hw),
@@ -185,9 +168,9 @@ private theorem q2cFNX3_psiM2_A1 (hK : Nat.card K = (2 ^ f) ^ 2) {M₁ : GL (Fin
       (sgS K f 2 ((sgS K f 2 (q2cFNX3_A1 c)).map (q2cFNX3_m1 M₁))).map
         (glLin M₂).toLinearMap := by
   have hc1 : flagAct M₁ (psiA2A1 hK c).1 ∈ refSet K 3 [0, 1, 3] :=
-    StabV.flagAct_mem_refSet hM₁ (q2cFNX3_psi_mem hK hc)
+    StabV.flagAct_mem_refSet hM₁ (q2cFA2_psi_mem hK hc)
   rw [flagAct, flagMap_E, q2cFNX3_psi_snd_E1 hK hc1,
-    q2cFNX3_A2_flagAct hM₁ (q2cFNX3_psi_mem hK hc), q2cFNX3_A2_psi hK hc]
+    q2cFNX3_A2_flagAct hM₁ (q2cFA2_psi_mem hK hc), q2cFNX3_A2_psi hK hc]
 
 private theorem q2cFNX3_hinv_A1 (hK : Nat.card K = (2 ^ f) ^ 2) {M₁ : GL (Fin 3) K}
     (hM₁ : StabV 3 [0, 1, 3] M₁) (M₂ : GL (Fin 2) K)
@@ -213,7 +196,7 @@ private theorem q2cFNX3_hinv_A2 (hK : Nat.card K = (2 ^ f) ^ 2) {M₁ : GL (Fin 
     {c : FlagK K 3 × FlagK K 2} (hc : c.1 ∈ refSet K 3 [0, 1, 3]) :
     (sgS K f 2 ((q2cFNX3_A2 c.1).map (q2cFNX3_m1 M₁))).map
         (glLin M₂).toLinearMap = sgS K f 2 (q2cFNX3_A2 c.1) := by
-  have hc'' : (psiA2A1 hK c).1 ∈ refSet K 3 [0, 1, 3] := q2cFNX3_psi_mem hK hc
+  have hc'' : (psiA2A1 hK c).1 ∈ refSet K 3 [0, 1, 3] := q2cFA2_psi_mem hK hc
   have h := q2cFNX3_hinv_A1 hK hM₁ M₂ hinv hc''
   rw [show q2cFNX3_A1 (psiA2A1 hK c) = sgS K f 2 (q2cFNX3_A2 c.1) from
     q2cFNX3_psi_snd_E1 hK hc] at h
@@ -261,7 +244,7 @@ theorem exists_normalForm_psiA2A1 (hK : Nat.card K = (2 ^ f) ^ 2) {M₁ : GL (Fi
   have hA1c' : q2cFNX3_A1 (flagAct e₁⁻¹ c.1, c.2) = q2cFNX3_A1 c := rfl
   refine Prod.ext ?_ ?_
   · have hwR : (psiA2A1 hK (flagAct e₁⁻¹ c.1, c.2)).1 ∈ refSet K 3 [0, 1, 3] :=
-      q2cFNX3_psi_mem hK hc'
+      q2cFA2_psi_mem hK hc'
     have hyR : flagAct M₁ (psiA2A1 hK (flagAct e₁⁻¹ c.1, c.2)).1 ∈ refSet K 3 [0, 1, 3] :=
       StabV.flagAct_mem_refSet hM₁ hwR
     have hvR : flagAct e₁ (flagAct M₁ (psiA2A1 hK (flagAct e₁⁻¹ c.1, c.2)).1) ∈
@@ -272,7 +255,7 @@ theorem exists_normalForm_psiA2A1 (hK : Nat.card K = (2 ^ f) ^ 2) {M₁ : GL (Fi
     · rw [show (flagAct e₁ (flagAct M₁ (psiA2A1 hK (flagAct e₁⁻¹ c.1, c.2)).1)).E 1 =
           Vsub 3 1 from by simpa using hvR 1 (by decide),
         show (psiA2A1 hK c).1.E 1 = Vsub 3 1 from
-          by simpa using (q2cFNX3_psi_mem hK hc) 1 (by decide)]
+          by simpa using (q2cFA2_psi_mem hK hc) 1 (by decide)]
     · have hA2mid : q2cFNX3_A2 (flagAct M₁ (psiA2A1 hK (flagAct e₁⁻¹ c.1, c.2)).1) =
           (sgS K f 2 (q2cFNX3_A1 c)).map D := by
         rw [q2cFNX3_A2_flagAct hM₁ hwR, q2cFNX3_A2_psi hK hc', hA1c']

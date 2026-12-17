@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.C2Six
 public import CFSG.Quasithin.Vol2.Ch1Prop121
 public import CFSG.Quasithin.Vol2.Ch1Faithful
 public import CFSG.Quasithin.H13.A6S4L0
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -17,32 +18,6 @@ open scoped commutatorElement
 namespace A6O2F
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_pCoreOf_of_mem_oTwoFIn {H : Subgroup G} {y : G} (hy : y ∈ oTwoFIn H) {n : ℕ}
-    (hyn : y ^ 2 ^ n = 1) : y ∈ pCoreOf 2 H := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hyH, hF⟩ := mem_oTwoFIn.mp hy
-  set F := CFSG.fittingSubgroup (↥H ⧸ CFSG.pCore 2 ↥H) with hFdef
-  set yF : ↥F := ⟨QuotientGroup.mk (⟨y, hyH⟩ : ↥H), hF⟩ with hyF
-  have hyF2 : yF ^ 2 ^ n = 1 := by
-    apply Subtype.ext
-    show (QuotientGroup.mk (⟨y, hyH⟩ : ↥H) : ↥H ⧸ CFSG.pCore 2 ↥H) ^ 2 ^ n = 1
-    rw [← QuotientGroup.mk_pow]
-    have : (⟨y, hyH⟩ : ↥H) ^ 2 ^ n = 1 := Subtype.ext (by simpa using hyn)
-    rw [this, QuotientGroup.mk_one]
-  have hP : IsPGroup 2 (Subgroup.zpowers yF) := by
-    rintro ⟨g, hg⟩
-    obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
-    refine ⟨n, Subtype.ext ?_⟩
-    show (yF ^ m) ^ 2 ^ n = 1
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hyF2, one_zpow]
-  obtain ⟨Q, hQ⟩ := hP.exists_le_sylow
-  have hmem : (yF : ↥H ⧸ CFSG.pCore 2 ↥H) ∈ (Q : Subgroup ↥F).map F.subtype :=
-    ⟨yF, hQ (Subgroup.mem_zpowers yF), rfl⟩
-  have h1 := Sylow.map_le_pCore (inferInstance : F.Normal) inferInstance 2 Q hmem
-  rw [CFSG.ABGLocalTools.pCore_quotient_pCore_eq_bot, Subgroup.mem_bot] at h1
-  have h2 : (⟨y, hyH⟩ : ↥H) ∈ CFSG.pCore 2 ↥H := (QuotientGroup.eq_one_iff _).mp h1
-  exact mem_pCore_two_iff.mp h2
 
 theorem mem_sup_of_decomp {X Q Y : Subgroup G} {y : G} (hy : y ∈ Y)
     (hodd : ∀ x ∈ Y, ∀ m : ℕ, Odd m → x ^ m = 1 → x ∈ X)
@@ -79,7 +54,7 @@ theorem mem_of_mk_mem {H A : Subgroup G} (hQA : pCoreOf 2 H ≤ A) {x : ↥H}
     rw [← QuotientGroup.eq_one_iff, QuotientGroup.mk_mul, QuotientGroup.mk_inv]
     rw [QuotientGroup.mk'_apply] at hax
     rw [hax, inv_mul_cancel]
-  have h2 : ((a⁻¹ * x : ↥H) : G) ∈ A := hQA (mem_pCore_two_iff.mp h1)
+  have h2 : ((a⁻¹ * x : ↥H) : G) ∈ A := hQA (KGFFZ.mem_pCore_iff'.mp h1)
   have e : (x : G) = (a : G) * ((a⁻¹ * x : ↥H) : G) := by
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     group
@@ -100,7 +75,7 @@ theorem exists_mem_normalizer {H A : Subgroup G} (hQA : pCoreOf 2 H ≤ A)
     obtain ⟨heH, heF⟩ := mem_oTwoFIn.mp he
     have h1 : (⟨π ⟨e, heH⟩, heF⟩ : ↥F) ∈ Ab := by rw [htop]; exact Subgroup.mem_top _
     exact mem_of_mk_mem hQA (x := ⟨e, heH⟩) h1
-  obtain ⟨f, hfN, hfA⟩ := IsConcreteLE.exists_of_lt
+  obtain ⟨f, hfN, hfA⟩ := exists_mem_notMem_of_lt
     (Group.normalizerCondition_of_isNilpotent Ab (lt_top_iff_ne_top.mpr hAbtop))
   obtain ⟨⟨y, hyH⟩, hyf⟩ := QuotientGroup.mk_surjective (f : ↥H ⧸ CFSG.pCore 2 ↥H)
   have hyF : π ⟨y, hyH⟩ ∈ F := by rw [hπ, QuotientGroup.mk'_apply, hyf]; exact f.2
@@ -142,23 +117,6 @@ theorem exists_mem_normalizer {H A : Subgroup G} (hQA : pCoreOf 2 H ≤ A)
       simp only [Subgroup.coe_inv, inv_inv] at this
       have e : y⁻¹ * (y * a * y⁻¹) * y = a := by group
       rwa [e] at this
-
-omit [Finite G] in
-theorem perfect_conjClosure {K X : Subgroup G} (hK : ⁅K, K⁆ = K) :
-    ⁅conjClosure K X, conjClosure K X⁆ = conjClosure K X := by
-  refine le_antisymm (Subgroup.commutator_le.mpr fun a ha b hb => ?_)
-    (conjClosure_le fun h hh k hk => ?_)
-  · rw [commutatorElement_def]
-    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ ha hb)
-      (Subgroup.inv_mem _ ha)) (Subgroup.inv_mem _ hb)
-  · set Kh := K.map (MulAut.conj h).toMonoidHom with hKh_def
-    have hKh : Kh ≤ conjClosure K X := by
-      rintro _ ⟨k', hk', rfl⟩
-      exact mem_conjClosure hh hk'
-    have hperf : ⁅Kh, Kh⁆ = Kh := by rw [hKh_def, ← Subgroup.map_commutator, hK]
-    have hmem : h * k * h⁻¹ ∈ Kh := ⟨k, hk, rfl⟩
-    rw [← hperf] at hmem
-    exact Subgroup.commutator_mono hKh hKh hmem
 
 @[expose] def A4L : List (Perm (Fin 6)) :=
   K4L ++ K4L.map (fun σ => swap 0 1 * swap 1 2 * σ) ++
@@ -233,14 +191,6 @@ theorem perfect_le_ker_of_A4 {N Y : Subgroup G} (hY : ⁅Y, Y⁆ = Y) (hYN : Y �
   obtain ⟨_, hy2⟩ := h2 hy
   exact hy2
 
-theorem eq_bot_of_perfect_le {A P : Subgroup G} (hA : Group.IsSolvable ↥A) (hP : ⁅P, P⁆ = P)
-    (hPA : P ≤ A) : P = ⊥ := by
-  have : Group.IsSolvable ↥P :=
-    Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hPA)
-      (Subgroup.inclusion_injective hPA)
-  rw [← perfectCore_eq_self_of_perfect hP]
-  exact (isSolvable_iff_perfectCore_eq_bot P).mp this
-
 end A6O2F
 
 namespace Setting4
@@ -291,7 +241,7 @@ theorem lem13812_two (h139 : Stmt13_3_9) {H : Subgroup G}
     · intro y hy
       exact A6O2F.mem_sup_of_decomp hy
         (fun x hx m hm hxm => Subgroup.subset_closure ⟨hx, m, hm, hxm⟩)
-        (fun x hx n hxn => A6O2F.mem_pCoreOf_of_mem_oTwoFIn hx.1 hxn)
+        (fun x hx n hxn => C2Six.mem_pCoreOf_of_pow_eq_one hx.1 hxn)
     · exact sup_le (oTwoRes_le _) (le_inf hQE (hQT.trans hTM))
   have hXN : ∀ K : Subgroup G, K ≤ Subgroup.normalizer ((X ⊔ Q : Subgroup G) : Set G) →
       K ≤ Subgroup.normalizer (X : Set G) := by
@@ -379,7 +329,7 @@ theorem lem13812_one (h139 : Stmt13_3_9) (h37 : A37ForSQTK)
       H.mul_mem (H.mul_mem (hTH ht) (hKH hk)) (H.inv_mem (hTH ht))
     have hYM : Y ≤ M := conjClosure_le fun t ht k hk =>
       M.mul_mem (M.mul_mem (hTM ht) (hKM hk)) (M.inv_mem (hTM ht))
-    have hYperf : ⁅Y, Y⁆ = Y := A6O2F.perfect_conjClosure (perfect_of_mem_cComp hK)
+    have hYperf : ⁅Y, Y⁆ = Y := L827X.LBCaseBGlue2.conjClosure_commutator_glue2 (perfect_of_mem_cComp hK)
     have hYres : oTwoRes Y = Y := by
       rw [oTwoRes_eq_oTwoUpper]
       exact (eq_oTwoUpper_of_perfect hYperf).symm

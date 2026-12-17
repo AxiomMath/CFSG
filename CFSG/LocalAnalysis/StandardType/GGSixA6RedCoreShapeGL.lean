@@ -11,13 +11,6 @@ namespace CFSG.StandardType.A6Red.CoreShape
 
 open Matrix CFSG.StandardType.LayerCores
 
-private theorem hasCoreLie_of_isSolvable {G : Type} [Group G] {U : Subgroup G}
-    (hU : Group.IsSolvable U) : HasCoreLie U := by
-  obtain ⟨k, hk⟩ := exists_ggDer_eq_bot hU
-  refine ⟨⊥, bot_le, fun u _ s hs => ?_, ⟨k, hk.le⟩, Or.inl rfl⟩
-  rw [Subgroup.mem_bot.mp hs, mul_one, mul_inv_cancel]
-  exact Subgroup.one_mem _
-
 theorem gga6CharTwoLie_SL_toGL_range {E : Type} [Field E] [Finite E] [CharP E 2] (m : ℕ)
     (hg : 2 ≤ m ∧ (3 ≤ m ∨ ∃ s : Finset E, s.card = 4)) :
     GGA6CharTwoLie ↥(Matrix.SpecialLinearGroup.toGL :

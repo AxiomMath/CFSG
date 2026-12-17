@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs12b
 import CFSG.LocalAnalysis.WeakClosure81.EightSeven
 import CFSG.Goldschmidt.Steps.Sec82Tools
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22p
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -37,8 +39,8 @@ theorem wClos_le_centralizer (D : Data G) {U₀ U₁ U₂ : Subgroup G} (hU₀ :
     have hxU₀ : x ∈ U₀ := hU ▸ (le_sup_left : U₁ ≤ U₁ ⊔ U₂) hx
     exact congrArg Subtype.val (hU₀.2.2.2.1.is_comm.comm ⟨y, hy⟩ ⟨x, hxU₀⟩)
   · have hA : IsElemAbelian 2 (conjSubgroup U₁ g) := E3.isElemAbelian_conjSubgroup hU₁.2.2.2 g
-    have hATI : IsTI (conjSubgroup U₁ g) := isTI_conjSubgroup_quasithin hTI₁ g
-    have hcardA : Nat.card (conjSubgroup U₁ g) = Nat.card U₁ := E3.card_conjSubgroup U₁ g
+    have hATI : IsTI (conjSubgroup U₁ g) := WeakClosure81.isTI_conj hTI₁ g
+    have hcardA : Nat.card (conjSubgroup U₁ g) = Nat.card U₁ := S153E.card_conjSubgroup153 U₁ g
     have h1 : conjSubgroup U₁ g ≤ centralizer (U₁ : Set G) :=
       TwelveFourteen.le_centralizer_of_isTI hA hU₁.2.2.2 hATI (hAM.trans hU₁.2.2.1)
         (TwelveFourteen.conjSubgroup_inf_self_eq_bot D hU₁ hTI₁ hg) hcardA.ge
@@ -58,7 +60,7 @@ theorem normalizer_wClos_le (D : Data G) (h61 : UC6.R6_1 D) {p : ℕ} (hp : p �
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hpP : p.Prime := (D.sig_prime p hp).1
   have hKM : D.M ⊓ centralizer (U₀ : Set G) ≤ D.M := inf_le_left
-  have hMK := uc22p22nc_le_normalizer_inf_centralizer hU₀.2.2.1
+  have hMK := normalizer_inf_centralizer hU₀.2.2.1
   have hS : CFSG.ABGLocalTools.IsSylowOf 2 (D.T ⊓ centralizer (U₀ : Set G))
       (D.M ⊓ centralizer (U₀ : Set G)) := by
     have h := D.sylowM.inf_of_le_normalizer hKM hMK
@@ -106,7 +108,7 @@ theorem rk_le_k (D : Data G) (h126 : R126 D) (h861 : W3Lem86_1 G) {H₀ U : Subg
   have hHE : E1.InE D.k H₀ := h126 H₀ hH₀
   have hTH : D.T ≤ H₀ ⊓ normalizer (U : Set G) := le_inf hH.1 (hNU ▸ D.sylowM.le)
   have hT : IsSylowIn 2 D.T (H₀ ⊓ normalizer (U : Set G)) := TwelveShort.isSylowIn_of_le D hTH
-  have hUT : U ≤ D.T := uc22p22p_le_T_of_inCalV D hU
+  have hUT : U ≤ D.T := UC22.uc22p22na_le_T_of_inCalV D hU
   have hcalH : IsCalH U H₀ := by
     refine ⟨hUT.trans hH.1, hH.2.2, ?_⟩
     have hS := TwelveShort.isSylowIn_of_le D hH.1
@@ -148,9 +150,9 @@ theorem false_of_isTI (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (h611 : U
   have hWC := TwelveFourteen.wClos_le_centralizer D hU₀ hU₁ hU₂ hU hTI₁ hcard h2
   obtain ⟨hNW, X₀, hX₀M, hX₀p, hX₀c, hX₀W⟩ :=
     TwelveFourteen.normalizer_wClos_le D h61 hp hU₀ hU₁ hWC hmp
-  obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp (uc22p22e_isPGroup_of_elem hU₁.2.2.2)
-  obtain ⟨b, hb⟩ := IsPGroup.iff_card.mp (uc22p22e_isPGroup_of_elem hU₂.2.2.2)
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (uc22p22e_isPGroup_of_elem hU₀.2.2.2)
+  obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hU₁.2.2.2)
+  obtain ⟨b, hb⟩ := IsPGroup.iff_card.mp (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hU₂.2.2.2)
+  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hU₀.2.2.2)
   have hrka : rk ↥U₁ = a := by
     rw [rk, ha, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
   have hk2 : D.k ≤ 2 := by
@@ -184,7 +186,7 @@ theorem false_of_isTI (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (h611 : U
       omega
   have hU₀card : Nat.card U₀ ≤ Nat.card U₁ * Nat.card U₂ := by
     rw [hU]
-    exact CFSG.Goldschmidt.Sec82.card_sup_le_mul_of_le_normalizer (hU₁.2.1.trans hU₂.2.2.1)
+    exact card_sup_le_mul_of_le_normalizer (hU₁.2.1.trans hU₂.2.2.1)
   have hba : b ≤ a := by
     rw [ha, hb] at hcard
     exact (Nat.pow_le_pow_iff_right (by norm_num)).1 hcard

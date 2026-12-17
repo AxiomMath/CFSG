@@ -16,6 +16,8 @@ import CFSG.Quasithin.MS93.FFOrders
 import CFSG.RankThree.PartTwo.Sec8.Item8ModelProofOrders
 public import CFSG.LieType.Ree.Duality
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S20
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22S20
 
 public section
 
@@ -45,7 +47,7 @@ theorem eq_of_nParamSingle_of_isSz {X : Type} [Group X] [Finite X] {k j : ℕ}
       ring
     obtain ⟨r, hr, hmr⟩ := (profile_ordSuzuki (f := 2 * b + 1) (by omega)).two
     obtain ⟨s, hs, hms⟩ := (profile_ordSuzuki (f := 2 * a + 1) (by omega)).two
-    have := eq_of_two_pow_mul_odd hr hs (hmr.symm.trans (hcard'.symm.trans (hcard.trans hms)))
+    have := eq_of_pow_mul_odd hr hs (hmr.symm.trans (hcard'.symm.trans (hcard.trans hms)))
     omega
   · exact (FourteenEight.not_lieModel_psl_two_of_isSz hSz hL2).elim
   · exact (FourteenEight.not_isSU3_of_isSz hSz hSU3).elim
@@ -115,7 +117,7 @@ theorem nParam_eq_of_twistedF4_parabolic
   obtain ⟨a, K, _, _, _, ha, hea, -, -⟩ := exists_mulEquiv_largeRee_model hR
   obtain ⟨S, hSN⟩ := hpar
   have hU : CFSG.QuasithinUnique.IsSylowTwoOf (S : Subgroup ↥L) ⊤ :=
-    CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow S
+    H13.L32A.C.SkPf.isSylowTwoOf_sylow S
   obtain ⟨Pj, hRT, hSL, hSz⟩ := CFSG.Quasithin.CLG2.rankTwoParG_f4_labelled (f := e) hR hU
   have hparA : IsParabolic2 (⊤ : Subgroup ↥L) (P.subgroupOf L) :=
     ⟨le_top, S, hU, inf_le_right.trans hSN⟩

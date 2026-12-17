@@ -5,6 +5,8 @@ public import CFSG.Monster.Existence.Compat.Triangles
 public import CFSG.Monster.Existence.Compat.Orbits
 public import CFSG.Monster.Existence.Compat.Sp8
 public import CFSG.Monster.Existence.Compat.U62
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -65,7 +67,7 @@ theorem monsterTwoAGraphData_of_isTwoAGraphData (F : TwoAFacts) {a z : G} (ha : 
     exact ⟨i, hi.trans (hβc i).symm⟩
   · exact hc1.trans (hβc 1).symm
   · exact hc2.trans (hβc 2).symm
-  · exact fun i => (orderOf_eq_of_isConj (hβc i)).trans ((hcord i).trans rfl)
+  · exact fun i => (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class (hβc i)).trans ((hcord i).trans rfl)
   · exact fun i => hasShape_of_twoPointShape F _ i
       (hshape a (β i) i (IsConj.refl a) (hβa i) (hβc i))
   ·

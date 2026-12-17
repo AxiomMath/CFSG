@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2BigDefs
 public import CFSG.ClassicalInvolution.Q3.TL4MF163Psl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -18,42 +19,6 @@ section Act
 
 variable {G : Type} [Group G]
 
-theorem eq_one_of_mem_oddCoreOf [Finite G] {Λ : Subgroup G} {y : G}
-    (hy : y ∈ oddCoreOf Λ) {k : ℕ} (hk : y ^ 2 ^ k = 1) : y = 1 := by
-  obtain ⟨hyΛ, hyO⟩ := mem_oddCoreOf_iff.mp hy
-  have hodd : Odd (orderOf y) := by
-    have h1 := orderOf_dvd_natCard (⟨⟨y, hyΛ⟩, hyO⟩ : ↥(classicalInvolutionOddCore ↥Λ))
-    rw [Subgroup.orderOf_mk, Subgroup.orderOf_mk] at h1
-    exact (CFSG.ComponentClassification.OddCore.odd_card ↥Λ).of_dvd_nat h1
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one hk)
-  have hj0 : j = 0 := by
-    by_contra h
-    rw [hj] at hodd
-    exact Nat.not_even_iff_odd.2 hodd (Nat.even_pow.2 ⟨even_two, h⟩)
-  rw [hj0, pow_zero, orderOf_eq_one_iff] at hj
-  exact hj
-
-theorem eq_one_of_mem_oddCoreOf_of_mul_self [Finite G] {Λ : Subgroup G} {y : G}
-    (hy : y ∈ oddCoreOf Λ) (hy2 : y * y = 1) : y = 1 :=
-  eq_one_of_mem_oddCoreOf hy (k := 1) (by rw [pow_one, pow_two]; exact hy2)
-
-theorem exists_pow_two_pow_eq_one {P : Sylow 2 G} {y : G} (hy : y ∈ (P : Subgroup G)) :
-    ∃ k : ℕ, y ^ 2 ^ k = 1 := by
-  obtain ⟨k, hk⟩ := P.isPGroup ⟨y, hy⟩
-  exact ⟨k, by simpa using congrArg Subtype.val hk⟩
-
-theorem exists_pow_involution {x : G} {k : ℕ} (hk : x ^ 2 ^ k = 1) (hx : x ≠ 1) :
-    ∃ m : ℕ, x ^ m * x ^ m = 1 ∧ x ^ m ≠ 1 := by
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one hk)
-  have hj0 : j ≠ 0 := by
-    rintro rfl
-    rw [pow_zero, orderOf_eq_one_iff] at hj
-    exact hx hj
-  refine ⟨2 ^ (j - 1), ?_, pow_ne_one_of_lt_orderOf (by positivity)
-    (by rw [hj]; exact Nat.pow_lt_pow_right (by norm_num) (by omega))⟩
-  rw [← pow_add, ← two_mul, ← pow_succ', Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.mpr hj0),
-    ← hj, pow_orderOf_eq_one]
-
 theorem comm_of_actsTriv [Finite G] {P : Sylow 2 G} {Λ : Subgroup G} {x r : G}
     (hx : x ∈ (P : Subgroup G)) (hr : r ∈ (P : Subgroup G)) (hrΛ : r ∈ Λ) (h : ActsTriv Λ x) :
     x * r = r * x := by
@@ -64,78 +29,6 @@ theorem comm_of_actsTriv [Finite G] {P : Sylow 2 G} {Λ : Subgroup G} {x r : G}
   have h1 : x * r * x⁻¹ * r⁻¹ = 1 := eq_one_of_mem_oddCoreOf (h r hrΛ) hk
   calc x * r = x * r * x⁻¹ * r⁻¹ * (r * x) := by group
     _ = r * x := by rw [h1, one_mul]
-
-theorem actsTriv_mul {Λ : Subgroup G} {x y : G}
-    (hxN : x ∈ Subgroup.normalizer (Λ : Set G)) (hx : ActsTriv Λ x) (hy : ActsTriv Λ y) :
-    ActsTriv Λ (x * y) := by
-  intro z hz
-  have hxO := mem_normalizer_oddCore_of_mem_normalizer hxN
-  have h1 : x * (y * z * y⁻¹ * z⁻¹) * x⁻¹ ∈ oddCoreOf Λ :=
-    (Subgroup.mem_normalizer_iff.mp hxO _).mp (hy z hz)
-  have h2 := (oddCoreOf Λ).mul_mem h1 (hx z hz)
-  have e : x * (y * z * y⁻¹ * z⁻¹) * x⁻¹ * (x * z * x⁻¹ * z⁻¹) =
-      x * y * z * (x * y)⁻¹ * z⁻¹ := by
-    group
-  rwa [e] at h2
-
-theorem actsTriv_pow {Λ : Subgroup G} {x : G} (hxN : x ∈ Subgroup.normalizer (Λ : Set G))
-    (hx : ActsTriv Λ x) (m : ℕ) : ActsTriv Λ (x ^ m) := by
-  induction m with
-  | zero =>
-    intro z _
-    simp
-  | succ m ih =>
-    rw [pow_succ]
-    exact actsTriv_mul (Subgroup.pow_mem _ hxN m) ih hx
-
-theorem actsTriv_mul_of_comm {Λ : Subgroup G} {x c : G} (hc : ∀ y ∈ Λ, c * y = y * c)
-    (h : ActsTriv Λ x) : ActsTriv Λ (x * c) := by
-  intro y hy
-  have e : x * c * y * (x * c)⁻¹ * y⁻¹ = x * y * x⁻¹ * y⁻¹ := by
-    calc x * c * y * (x * c)⁻¹ * y⁻¹ = x * (c * y) * c⁻¹ * x⁻¹ * y⁻¹ := by group
-      _ = x * (y * c) * c⁻¹ * x⁻¹ * y⁻¹ := by rw [hc y hy]
-      _ = x * y * x⁻¹ * y⁻¹ := by group
-  rw [e]
-  exact h y hy
-
-theorem actsTriv_mul_of_actsLike {Λ : Subgroup G} {x w : G} (hwΛ : w ∈ Λ)
-    (hw2 : w * w = 1) (h : ActsLike Λ x w) : ActsTriv Λ (x * w) := by
-  intro y hy
-  have h1 := h _ (Λ.mul_mem (Λ.mul_mem hwΛ hy) (Λ.inv_mem hwΛ))
-  have e1 : w * (w * y * w⁻¹) * w⁻¹ = y := by
-    calc w * (w * y * w⁻¹) * w⁻¹ = (w * w) * y * (w * w)⁻¹ := by group
-      _ = y := by rw [hw2]; group
-  rw [e1] at h1
-  have e2 : x * (w * y * w⁻¹) * x⁻¹ * y⁻¹ = x * w * y * (x * w)⁻¹ * y⁻¹ := by group
-  rwa [e2] at h1
-
-theorem actsTriv_conjSub_iff {Λ : Subgroup G} {g y : G} :
-    ActsTriv (conjSub g Λ) y ↔ ActsTriv Λ (g⁻¹ * y * g) := by
-  constructor
-  · intro h z hz
-    have h1 := h _ (Generic.conj_mem_conjSub (n := g) hz)
-    rw [Thompson.oddCoreOf_conjSub_eq, mem_conjSub_iff] at h1
-    have e : g⁻¹ * (y * (g * z * g⁻¹) * y⁻¹ * (g * z * g⁻¹)⁻¹) * g =
-        g⁻¹ * y * g * z * (g⁻¹ * y * g)⁻¹ * z⁻¹ := by
-      group
-    rwa [e] at h1
-  · intro h z hz
-    rw [mem_conjSub_iff] at hz
-    rw [Thompson.oddCoreOf_conjSub_eq, mem_conjSub_iff]
-    have e : g⁻¹ * (y * z * y⁻¹ * z⁻¹) * g =
-        g⁻¹ * y * g * (g⁻¹ * z * g) * (g⁻¹ * y * g)⁻¹ * (g⁻¹ * z * g)⁻¹ := by
-      group
-    rw [e]
-    exact h _ hz
-
-theorem mem_normalizer_of_conj {H Λ : Subgroup G}
-    (h : ∀ c ∈ H, ∀ y ∈ Λ, c * y * c⁻¹ ∈ Λ) {x : G} (hx : x ∈ H) :
-    x ∈ Subgroup.normalizer (Λ : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h x hx y hy, fun hy => ?_⟩
-  have h1 := h x⁻¹ (H.inv_mem hx) _ hy
-  rwa [show x⁻¹ * (x * y * x⁻¹) * x⁻¹⁻¹ = y by group] at h1
 
 theorem mul_inv_mem_oddCoreOf_of_mk_eq {Λ : Subgroup G} {a b : G} (ha : a ∈ Λ)
     (hb : b ∈ Λ) (h : (QuotientGroup.mk ⟨a, ha⟩ : ↥Λ ⧸ classicalInvolutionOddCore ↥Λ) =
@@ -212,14 +105,14 @@ theorem Z2SetR.conj_mem_R₀ (hs : Z2SetR r n R S t J u R₀ T₀ P) {x : Y}
 theorem Z2SetR.mem_normalizer_linkLayer (hs : Z2SetR r n R S t J u R₀ T₀ P) {x : Y}
     (hx : x ∈ Subgroup.centralizer ({t} : Set Y)) :
     x ∈ Subgroup.normalizer (linkLayer R t : Set Y) :=
-  mem_normalizer_of_conj (H := Subgroup.centralizer ({t} : Set Y))
+  GH74.GLS.C3.Layer1.U1a.mem_normalizer_of_norm (M := Subgroup.centralizer ({t} : Set Y))
     (fun _ hc _ hy => conj_mem_linkLayer hs.large hc hy) hx
 
 theorem Z2SetR.mem_normalizer_linkLayerAt (hs : Z2SetR r n R S t J u R₀ T₀ P) {x : Y}
     (hx : x ∈ Subgroup.centralizer ({u} : Set Y)) :
     x ∈ Subgroup.normalizer
       (linkLayerAt (CoreAssembly.conjClass (tightCore R)) J u : Set Y) := by
-  refine mem_normalizer_of_conj (H := Subgroup.centralizer ({u} : Set Y)) (fun c hc y hy => ?_) hx
+  refine GH74.GLS.C3.Layer1.U1a.mem_normalizer_of_norm (M := Subgroup.centralizer ({u} : Set Y)) (fun c hc y hy => ?_) hx
   have hcJ : conjSub c J = J := mem_normalizer_iff_conjSub_eq.mp
     ((TightLargeHypR.typeRFam hs.large).tight J hs.hJ.1 u hs.hu hc)
   exact conj_mem_linkLayerAt hs.large.datum.hypOmegaGen.conjInvariant hc hcJ hy
@@ -293,7 +186,7 @@ theorem Z2SetR.not_actsTriv_t (hs : Z2SetR r n R S t J u R₀ T₀ P) :
   obtain ⟨g, -, -, hΛ⟩ := hs.exists_linkLayerAt_eq
   have htΛ := hs.R₀_le_linkLayerAt hs.t_mem_R₀
   rw [hΛ, mem_conjSub_iff] at htΛ
-  rw [hΛ, actsTriv_conjSub_iff] at h
+  rw [hΛ, Z2W.actsTriv_conjSub_iff] at h
   have h2 : g⁻¹ * t * g * (g⁻¹ * t * g) = 1 := by
     calc g⁻¹ * t * g * (g⁻¹ * t * g) = g⁻¹ * (t * t) * g := by group
       _ = 1 := by rw [ht.sq]; group
@@ -313,7 +206,7 @@ theorem Z2SetR.eq_one_of_actsTriv (hs : Z2SetR r n R S t J u R₀ T₀ P) {x : Y
     comm_of_actsTriv hxP (hs.hR₀P hr) (hs.R₀_le_linkLayerAt hr) hux
   obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one hxP
   by_contra hx1
-  obtain ⟨m, hm2, hm1⟩ := exists_pow_involution hk hx1
+  obtain ⟨m, hm2, hm1⟩ := Z2W.exists_pow_involution hk hx1
   have hwt : x ^ m * t = t * x ^ m :=
     Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.pow_mem _ hxt m)
   have hwu : x ^ m * u = u * x ^ m :=
@@ -329,7 +222,7 @@ theorem Z2SetR.eq_one_of_actsTriv (hs : Z2SetR r n R S t J u R₀ T₀ P) {x : Y
     actsTriv_pow (hs.mem_normalizer_linkLayer hxt) htx m
   have hwΛu : ActsTriv (linkLayerAt (CoreAssembly.conjClass (tightCore R)) J u) (x ^ m) :=
     actsTriv_pow (hs.mem_normalizer_linkLayerAt hxu) hux m
-  rcases Asc77.T8.mem_closure_pair_involutions ht.sq hs.hu.sq hs.comm_t_u hwE with h | h | h | h
+  rcases mem_closure_pair_of_comm ht.sq hs.hu.sq hs.comm_t_u hwE with h | h | h | h
   · exact hm1 h
   · rw [h] at hwΛu
     exact hs.not_actsTriv_t hwΛu
@@ -342,7 +235,7 @@ theorem Z2SetR.eq_one_of_actsTriv (hs : Z2SetR r n R S t J u R₀ T₀ P) {x : Y
       calc t⁻¹ * y = t⁻¹ * (y * t) * t⁻¹ := by group
         _ = t⁻¹ * (t * y) * t⁻¹ := by rw [h1]
         _ = y * t⁻¹ := by group
-    have h1 := actsTriv_mul_of_comm htΛ hwΛt
+    have h1 := Z2W.actsTriv_mul_of_comm htΛ hwΛt
     rw [mul_inv_cancel_right] at h1
     exact hs.not_actsTriv_u h1
 

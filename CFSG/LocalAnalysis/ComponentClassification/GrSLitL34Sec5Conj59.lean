@@ -35,8 +35,8 @@ theorem eq_of_isPComponent_centralizer_t
     hto hKt hKp htype
   rw [hK, gsFixedLayer_eq_of_le hLt hLpt hLt]
   apply le_antisymm
-  · exact iSup₂_le fun g hg => (conjugate_eq_self (hCN hg)).le
-  · exact le_iSup₂_of_le 1 (one_mem _) (conjugate_one L).ge
+  · exact iSup₂_le fun g hg => (CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer (hCN hg)).le
+  · exact le_iSup₂_of_le 1 (one_mem _) (LiteratureLocal.conjugate_one' L).ge
 
 theorem oddIn_inf_centralizer_le_of_conj
     (hS : SchreierFor Blueprint.Catalog)
@@ -69,16 +69,16 @@ theorem oddIn_inf_centralizer_le_of_conj
   have hT := gsUnbalancingTriple_of_not_le hSol hto hs2 hts hK₁s hK₁p hYD hK₁n
   have htypes := hbase.2.2.2.2.2.2.2 s t K₁ hT
   obtain ⟨h1, h2⟩ := GSThmB.Six.isPComponent_conjugate hK₁s hK₁p n⁻¹
-  rw [conjugate_centralizer_singleton, show n⁻¹⁻¹ * s * n⁻¹ = t by rw [hs]; group] at h1 h2
+  rw [ASVolI.burnsideJ410_conj_centralizer, show n⁻¹⁻¹ * s * n⁻¹ = t by rw [hs]; group] at h1 h2
   have hK₁L := eq_of_isPComponent_centralizer_t hS hU hheld hSol hGW hMax hL34 hset h1 h2
     (types_conjugate n⁻¹ htypes)
   have hK₁eq : K₁ = conjugate L n := by
-    rw [← hK₁L, conjugate_conjugate, inv_mul_cancel, conjugate_one]
+    rw [← hK₁L, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, LiteratureLocal.conjugate_one']
   have htype₁ : IsL34Type (K₁ ⧸ Open.fusionZStar K₁) := by
     rw [hK₁eq]
     let e : ↥L ≃* ↥(conjugate L n) :=
       L.equivMapOfInjective (MulAut.conj n⁻¹).toMonoidHom (MulAut.conj n⁻¹).injective
-    exact LieType.CurtisTits.lieModel_of_mulEquiv
+    exact Blueprint.LieModel.of_mulEquiv
       (FooteLit.nonempty_quotient_fusionZStar_equiv e).some htypeL
   have hRt : S ⊓ K₁ ≤ centralizer ({t} : Set G) := fun y hy =>
     mem_centralizer_singleton_iff.mpr (hZS y (mem_inf.mp hy).1)
@@ -95,7 +95,7 @@ theorem oddIn_inf_centralizer_le_of_conj
     exact Dvd.dvd.mul_right (by norm_num) _
   have hge := sixtyFour_le_card_of_isSylowTwoIn hS₀ h64
   have hcard : Nat.card ↥(S ⊓ K₁) = Nat.card ↥(S ⊓ L) := by
-    have hconjS : conjugate S n = S := conjugate_eq_self hnS
+    have hconjS : conjugate S n = S := CGT.PushingUpLit.CGT6.Nine7.conjugate_eq_of_mem_normalizer hnS
     have heqR : S ⊓ conjugate L n = conjugate (S ⊓ L) n := by
       calc S ⊓ conjugate L n = conjugate S n ⊓ conjugate L n := by rw [hconjS]
         _ = conjugate (S ⊓ L) n :=

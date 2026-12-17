@@ -20,9 +20,9 @@ theorem sec8_outer_inter (hD' : Sec8DPrimeStatement) (h53 : Stroth53Statement)
     Vt M (LB M Q B) B Z t ⊓ conjSubgroup g (Vt M (LB M Q B) B Z t) = Z := by
   have ht : t ∈ LB M Q B := h.hs.toSec5.mem
   have hZV : Z ≤ Vt M (LB M Q B) B Z t ⊓ conjSubgroup g (Vt M (LB M Q B) B Z t) := by
-    refine le_inf sec39_Z_le_Vt ?_
+    refine le_inf aux_Z_le_Vt ?_
     have h1 : conjSubgroup g Z ≤ conjSubgroup g (Vt M (LB M Q B) B Z t) :=
-      Subgroup.map_mono sec39_Z_le_Vt
+      Subgroup.map_mono aux_Z_le_Vt
     rwa [hc.conj_Z_eq h.hg] at h1
   refine le_antisymm ?_ hZV
   by_contra hne

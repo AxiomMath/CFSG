@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.LieEmbed.UnitaryWitt
+import CFSG.Mathlib.Data.Matrix.Mul
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -207,17 +209,6 @@ section Finite
 
 variable {F : Type} [Field F] [Finite F] {p f : ℕ} [hp : Fact p.Prime] [CharP F p]
 
-omit hp [CharP F p] in
-theorem two_le_pow_of_card (hF : Nat.card F = (p ^ f) ^ 2) : 2 ≤ p ^ f := by
-  have h1 : 1 < Nat.card F := Finite.one_lt_card
-  rw [hF] at h1
-  by_contra h
-  have h2 : p ^ f ≤ 1 := by omega
-  have h3 : (p ^ f) ^ 2 ≤ 1 := by
-    calc (p ^ f) ^ 2 ≤ 1 ^ 2 := Nat.pow_le_pow_left h2 2
-      _ = 1 := one_pow 2
-  omega
-
 theorem exists_sigma_mul_self_eq (hF : Nat.card F = (p ^ f) ^ 2) {d : F}
     (hd : unitaryInvolution F p f d = d) : ∃ l : F, unitaryInvolution F p f l * l = d := by
   classical
@@ -229,7 +220,7 @@ theorem exists_sigma_mul_self_eq (hF : Nat.card F = (p ^ f) ^ 2) {d : F}
     have : Fintype F := Fintype.ofFinite F
     rw [Nat.card_eq_fintype_card, Fintype.card_units, ← Nat.card_eq_fintype_card, hF]
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 (hg (Units.mk0 d hd0))
-  have hq2 := two_le_pow_of_card hF
+  have hq2 := LocalAnalysis.RankThreeTheoremC.WeakClosureHeis.psu_two_le hF
   set q := p ^ f with hq
   have hσ : ∀ x : F, unitaryInvolution F p f x = x ^ q := fun x => unitaryInvolution_apply F p f x
   have hdq : (Units.mk0 d hd0) ^ (q - 1) = 1 := by
@@ -324,7 +315,7 @@ theorem exists_su_mulVec_of_gram (hF : Nat.card F = (p ^ f) ^ 2) {n : ℕ} [NeZe
   have hg0 : g0 ∈ SU σ n := mem_SU.2 ⟨hdet', hgram'⟩
   refine ⟨⟨g0, hg0⟩, l, hl0, fun a => ?_⟩
   change C' *ᵥ Pi.single a 1 = _
-  rw [hC', ← mulVec_mulVec, hD, diagonal_mulVec_single, mulVec_smul]
+  rw [hC', ← mulVec_mulVec, hD, singerU_diagonal_mulVec_single, mulVec_smul]
   congr 1
   funext x
   simp [hC, mulVec, dotProduct, Pi.single_apply]

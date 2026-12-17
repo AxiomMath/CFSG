@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallBOneChar
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoReeAux
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallBZeroFusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -111,7 +114,7 @@ theorem false_of_centralizes_nine {P R T E : Subgroup G} {z y : G} (hP : IsPGrou
         exact R.mul_mem (R.mul_mem (R.inv_mem (hTR ht)) (hER hh)) (hTR ht)
       have : t * h * t⁻¹ = h := by rw [hRcomm t (hTR ht) h hhR]; group
       rw [← this]; exact hh
-  have hcardET := card_sup_mul_card_inf_eq_of_le_normalizer hTE
+  have hcardET := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hTE
   have hsup : Nat.card (E ⊔ T : Subgroup G) ≤ 27 :=
     (Subgroup.card_le_of_le (sup_le hER hTR)).trans hRcard.le
   obtain ⟨e, ⟨heE, heT⟩, he1⟩ : ∃ e ∈ (E ⊓ T : Subgroup G), e ≠ 1 := by
@@ -276,7 +279,7 @@ theorem false_of_frame {P R T : Subgroup G} {z : G} (hP : IsPGroup 3 P) (hRP : R
         rw [← this]
         exact hr'
     have hR'R : R' ≤ Subgroup.normalizer (R : Set G) := hR'N.trans inf_le_right
-    have hc := card_sup_mul_card_inf_eq_of_le_normalizer hR'R
+    have hc := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hR'R
     have hsup : Nat.card (R ⊔ R' : Subgroup G) ≤ 81 :=
       (Subgroup.card_le_of_le (sup_le hRN hR'N)).trans hNcard
     have hE : 9 ≤ Nat.card (R ⊓ R' : Subgroup G) := by

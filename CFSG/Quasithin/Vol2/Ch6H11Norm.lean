@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB45L2Row
 public import CFSG.Quasithin.Vol2.Ch9H11Norm
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -11,9 +12,9 @@ namespace CFSG.Quasithin.H13.H11M
 
 open CFSG.Quasithin (fixV mem_fixV rk rkIdx frobPow hermSub)
 open CFSG.Quasithin.JonesParshall (hermA mem_hermA sig sig_apply frobPow_eq_map hermA_apply
-  frobPow_mul frobPow_transpose frobPow_frobPow twist_mem)
-open CFSG.Quasithin.H13.H11P (Mat uu dd ww ul coe_uu coe_dd coe_ww coe_ul coe_inv_mul
-  coe_mul_inv eq_one_of_sq_eq_one exists_conj_of_hom)
+  frobPow_mul frobPow_frobPow twist_mem)
+open CFSG.Quasithin.H13.H11P (Mat uu dd ww ul coe_uu coe_dd coe_ww coe_ul coe_inv_mul coe_mul_inv
+  exists_conj_of_hom)
 open CFSG.RankThree.PartOne.KCRootAxis (SL₂ slFieldAut slFieldAut_apply)
 open scoped Matrix
 

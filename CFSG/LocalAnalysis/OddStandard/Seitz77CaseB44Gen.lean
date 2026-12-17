@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB44Qmax
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -11,10 +14,6 @@ open Subgroup CFSG.Open CFSG.ABGLocalTools CFSG.OddStandard.Seitz77.CaseB45
 open scoped commutatorElement
 
 section Abstract
-
-theorem card_map_mul_card_ker_inf {M N : Type*} [Group M] [Group N] (f : M →* N)
-    (S : Subgroup M) : Nat.card (S.map f) * Nat.card (f.ker ⊓ S : Subgroup M) = Nat.card S := by
-  rw [← Subgroup.relIndex_ker f (K := S), Subgroup.relIndex_mul_card]
 
 theorem sup_cs_ker_eq_top {M : Type*} [Group M] [Finite M] (π : M →* alternatingGroup (Fin 5))
     {A Y : Subgroup M} (hYA : Y ≤ A) (hY4 : Nat.card Y = 4) (hYk : Y ⊓ π.ker = ⊥)
@@ -45,7 +44,7 @@ theorem sup_cs_ker_eq_top {M : Type*} [Group M] [Finite M] (π : M →* alternat
   have hle2 : cs (π m) (Y.map π) ≤ (A ⊔ cs m Y).map π := by
     intro x hx
     obtain ⟨y, hy, hyx⟩ := mem_cs.1 hx
-    refine ⟨m * y * m⁻¹, mem_sup_right (mem_cs_iff.2 hy), ?_⟩
+    refine ⟨m * y * m⁻¹, Subgroup.mem_sup_right (mem_cs_iff.2 hy), ?_⟩
     rw [map_mul, map_mul, map_inv, hyx]
     group
   have htop : (A ⊔ cs m Y).map π = ⊤ :=
@@ -70,7 +69,7 @@ theorem eq_of_forall_mul_central {G : Type} [Group G] {M H : Subgroup G} (hM : �
       have hz1 : ⁅z, z'⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.mpr (hzc z' hz')
       rw [commutator_mul_of_comm (hzc u (hHM hu)) (hzc v (hHM hv)) (hzc' u (hHM hu))
         (hzc' v (hHM hv)), hz1, mul_one]
-      exact commutator_self_le H (commutator_mem_commutator hu hv)
+      exact sd_commutator_self_le H (commutator_mem_commutator hu hv)
 
 end Abstract
 
@@ -102,8 +101,8 @@ theorem CaseB.Factors.exists_central_decomp (F : c.Factors M₁ M₂) (hZ : c.Od
       ⟨hO₁norm x hx q hq.1, c.Ninf.mul_mem (c.Ninf.mul_mem hx hq.2) (c.Ninf.inv_mem hx)⟩)
       hodd o ⟨ho, hoN⟩ n hn
   have hwF : w ∈ (c.W ⊓ M₁) ⊔ (c.W ⊓ M₂) := by rw [F.W_eq]; exact hw
-  obtain ⟨f₁, hf₁, f₂, hf₂, hw12⟩ := mem_sup_of_forall_comm (O := c.W ⊓ M₁) (E := c.W ⊓ M₂)
-    (fun x hx y hy => comm_of_isElemAbelian_two c.W_elem hx.1 hy.1) hwF
+  obtain ⟨f₁, hf₁, f₂, hf₂, hw12⟩ := LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := c.W ⊓ M₁) (C := c.W ⊓ M₂)
+    (fun x hx y hy => LocalAnalysis.RankThreeTheoremC.parity_comm c.W_elem hx.1 hy.1) hwF
   refine ⟨f₁, hf₁, f₂ * o, ?_, fun n hn => ?_, ?_⟩
   · have : f₂ * o = f₁⁻¹ * k := by rw [hk, hw12]; group
     rw [this]
@@ -153,7 +152,7 @@ theorem CaseB.Factors.exists_mul_ker (F : c.Factors M₁ M₂)
       have hxk : x ∈ π.ker := by
         rw [MonoidHom.mem_ker, hπk, mem_centralizer_iff]
         intro w hw
-        exact comm_of_isElemAbelian_two c.W_elem hw (mem_subgroupOf.1 hx).1
+        exact LocalAnalysis.RankThreeTheoremC.parity_comm c.W_elem hw (mem_subgroupOf.1 hx).1
       exact ⟨hxk, mem_subgroupOf.2 (hXA (mem_subgroupOf.1 hx))⟩
     have h3 : 16 ≤ Nat.card ↥(π.ker ⊓ A₁.subgroupOf M₁) := by
       calc 16 = Nat.card ↥(c.W ⊓ M₁) := F.card₁.symm
@@ -188,9 +187,9 @@ theorem CaseB.Factors.exists_mul_ker (F : c.Factors M₁ M₂)
   obtain ⟨h, hh, hhk⟩ := key ⟨x, hx⟩
   have hle : A₁.subgroupOf M₁ ⊔ cs (⟨m, hm⟩ : ↥M₁) (Y.subgroupOf M₁) ≤
       (A₁ ⊔ cs m Y).subgroupOf M₁ := by
-    refine sup_le (fun a ha => mem_subgroupOf.2 (mem_sup_left (mem_subgroupOf.1 ha))) ?_
+    refine sup_le (fun a ha => mem_subgroupOf.2 (Subgroup.mem_sup_left (mem_subgroupOf.1 ha))) ?_
     intro y hy
-    exact mem_subgroupOf.2 (mem_sup_right (mem_cs.2 (mem_subgroupOf.1 (mem_cs.1 hy))))
+    exact mem_subgroupOf.2 (Subgroup.mem_sup_right (mem_cs.2 (mem_subgroupOf.1 (mem_cs.1 hy))))
   exact ⟨(h : G), mem_subgroupOf.1 (hle hh), (hπk _).1 (MonoidHom.mem_ker.1 hhk)⟩
 
 theorem CaseB.Factors.eq_sup_cs_of_moves (F : c.Factors M₁ M₂) (hZ : c.OddCoreCentral)
@@ -213,7 +212,7 @@ theorem CaseB.Factors.eq_sup_cs_of_moves (F : c.Factors M₁ M₂) (hZ : c.OddCo
   have hhM : h ∈ M₁ := hHM hh
   obtain ⟨x', hx', z, hz, hzc, hkz⟩ :=
     F.exists_central_decomp hZ (M₁.mul_mem (M₁.inv_mem hhM) hx) hk
-  refine ⟨h * x', (A₁ ⊔ cs m Y).mul_mem hh (mem_sup_left (hXA hx')), z, hz, hzc, ?_⟩
+  refine ⟨h * x', (A₁ ⊔ cs m Y).mul_mem hh (Subgroup.mem_sup_left (hXA hx')), z, hz, hzc, ?_⟩
   calc x = h * (h⁻¹ * x) := by group
     _ = h * (x' * z) := by rw [hkz]
     _ = h * x' * z := by group

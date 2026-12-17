@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Schreier.MathieuOddCoreClasses
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -14,11 +15,11 @@ theorem eq_of_commT {x y : Table} {xg yg : Equiv.Perm (Fin n)} (hx : Rep n x xg)
     (hy : Rep n y yg) (h : commT n x y = true) : xg * yg = yg * xg := by
   have h1 := Rep.compT hx hy
   have h2 := Rep.compT hy hx
-  exact rep_unique h1 (rep_of_tblEq h2 h)
+  exact EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique h1 (rep_of_tblEq h2 h)
 
 theorem eq_one_of_tblEq_idT (hn : n < 2 ^ 32) {x : Table} {xg : Equiv.Perm (Fin n)}
     (hx : Rep n x xg) (h : tblEq n x (idT n) = true) : xg = 1 :=
-  rep_unique hx (rep_of_tblEq (Rep.idT hn) h)
+  EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hx (rep_of_tblEq (Rep.idT hn) h)
 
 @[expose] def allTables (Q : RawSchreierDatum n) : List Table :=
   filterProducts n allTrue (levelTables Q) (idT n) []
@@ -31,24 +32,6 @@ theorem forall₂_allTables (hn : n < 2 ^ 32) (Q : RawSchreierDatum n) :
   simp only [one_mul, List.map_id', List.append_nil, decide_true, List.filter_true] at h
   exact h
 
-theorem exists_mem_of_forall₂_left {α β : Type*} {S : α → β → Prop} :
-    ∀ {l : List α} {m : List β}, List.Forall₂ S l m → ∀ b ∈ m, ∃ a ∈ l, S a b
-  | _, _, .nil, b, hb => absurd hb (List.not_mem_nil)
-  | a :: _, _ :: _, .cons hab h, b, hb => by
-    rcases List.mem_cons.1 hb with rfl | hb
-    · exact ⟨a, List.mem_cons_self, hab⟩
-    · obtain ⟨a', ha', h'⟩ := exists_mem_of_forall₂_left h b hb
-      exact ⟨a', List.mem_cons_of_mem _ ha', h'⟩
-
-theorem exists_mem_of_forall₂_right {α β : Type*} {S : α → β → Prop} :
-    ∀ {l : List α} {m : List β}, List.Forall₂ S l m → ∀ a ∈ l, ∃ b ∈ m, S a b
-  | _, _, .nil, a, ha => absurd ha (List.not_mem_nil)
-  | _ :: _, b :: _, .cons hab h, a, ha => by
-    rcases List.mem_cons.1 ha with rfl | ha
-    · exact ⟨b, List.mem_cons_self, hab⟩
-    · obtain ⟨b', hb', h'⟩ := exists_mem_of_forall₂_right h a ha
-      exact ⟨b', List.mem_cons_of_mem _ hb', h'⟩
-
 theorem oddWitness_of_oddWitnessOK (hn : n < 2 ^ 32) (Q : RawSchreierDatum n)
     (hQ : ValidSchreier Q) {m : ℕ} (h : oddWitnessOK n m (allTables Q) = true) :
     OddWitness Q.originalSubgroup m := by
@@ -56,7 +39,7 @@ theorem oddWitness_of_oddWitnessOK (hn : n < 2 ^ 32) (Q : RawSchreierDatum n)
   have hmem : ∀ g, g ∈ (enumeration Q).reverse ↔ g ∈ Q.originalSubgroup := fun g => by
     rw [List.mem_reverse, mem_enumeration_iff Q hQ]
   intro x hx hx1 hxm
-  obtain ⟨X, hX, hXx⟩ := exists_mem_of_forall₂_left hA x ((hmem x).2 hx)
+  obtain ⟨X, hX, hXx⟩ := forall₂_mem_right hA x ((hmem x).2 hx)
   have hall := (List.all_eq_true.1 h) X hX
   simp only [Bool.or_eq_true, Bool.not_eq_true', List.any_eq_true, Bool.and_eq_true] at hall
   rcases hall with ((hid | hpow) | ⟨H, hH, hinv, hne⟩) | ⟨H₁, hH₁, hinv₁, H₂, hH₂, hinv₂, hne⟩
@@ -65,7 +48,7 @@ theorem oddWitness_of_oddWitnessOK (hn : n < 2 ^ 32) (Q : RawSchreierDatum n)
       (by simpa using hxm)
     rw [this] at hpow
     exact absurd hpow.symm Bool.false_ne_true
-  · obtain ⟨hg, hhg, hHh⟩ := exists_mem_of_forall₂_right hA H hH
+  · obtain ⟨hg, hhg, hHh⟩ := forall₂_mem_left hA H hH
     have hHi := Rep.inv_of_invOK hHh hinv
     refine Or.inl ⟨hg, (hmem hg).1 hhg, fun heq => ?_⟩
     have hw : List.Forall₂ (Rep n) [X, H, X, invT n H] [x, hg, x, hg⁻¹] :=
@@ -74,8 +57,8 @@ theorem oddWitness_of_oddWitnessOK (hn : n < 2 ^ 32) (Q : RawSchreierDatum n)
       simpa only [List.prod_cons, List.prod_nil, mul_one, mul_assoc] using heq)
     rw [this] at hne
     exact Bool.false_ne_true hne.symm
-  · obtain ⟨hg₁, hhg₁, hH₁h⟩ := exists_mem_of_forall₂_right hA H₁ hH₁
-    obtain ⟨hg₂, hhg₂, hH₂h⟩ := exists_mem_of_forall₂_right hA H₂ hH₂
+  · obtain ⟨hg₁, hhg₁, hH₁h⟩ := forall₂_mem_left hA H₁ hH₁
+    obtain ⟨hg₂, hhg₂, hH₂h⟩ := forall₂_mem_left hA H₂ hH₂
     have hH₁i := Rep.inv_of_invOK hH₁h hinv₁
     have hH₂i := Rep.inv_of_invOK hH₂h hinv₂
     refine Or.inr ⟨hg₁, (hmem hg₁).1 hhg₁, hg₂, (hmem hg₂).1 hhg₂, fun heq => ?_⟩
@@ -226,3 +209,74 @@ theorem closure_le_centralizerIn (hn : n < 2 ^ 32) {H : Subgroup (Equiv.Perm (Fi
   exact eq_of_commT (rep_toTable hn g) (rep_toTable hn r) (List.all_eq_true.1 hc g hg)
 
 end CFSG.Sporadic.Schreier
+
+end
+
+namespace CFSG.Quasithin.H13.S126C
+open CFSG.Sporadic.Schreier
+
+public theorem _root_.CFSG.OddStandard.Solomon75.natCard_centralizer_subtype {G : Type*} [Group G] (H : Subgroup G) (t : H) :
+    Nat.card (Subgroup.centralizer ({t} : Set H)) = Nat.card (centralizerIn H (t : G)) := by
+  rw [← map_centralizer_subtype, Subgroup.card_map_of_injective H.subtype_injective]
+
+end CFSG.Quasithin.H13.S126C
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open CFSG.Sporadic.Schreier
+
+public theorem lit_card_fixSub {M : Type*} [Group M] (N : Subgroup M) (α : MulAut N) (u : M)
+    (hα : ∀ h : N, (α h : M) = u * h * u⁻¹) :
+    Nat.card ↥(fixSub α) = Nat.card ↥(centralizerIn N u) := by
+  rw [← map_fixSub_conjOn N α u hα, Subgroup.card_map_of_injective N.subtype_injective]
+
+end CFSG.OddStandard.HigherRank.YamadaG23
+
+namespace CFSG.ComponentClassification.J2Cover.External
+open Subgroup
+open CFSG.Sporadic.Schreier
+
+public theorem fixSub_conj {G : Type*} [Group G] (α γ : MulAut G) :
+    fixSub (α * γ * α⁻¹) = (fixSub γ).map α.toMonoidHom := by
+  ext g
+  rw [Subgroup.mem_map_equiv, mem_fixSub, mem_fixSub]
+  simp only [MulAut.mul_apply, MulAut.inv_def]
+  constructor
+  · intro h
+    apply α.injective
+    rw [MulEquiv.apply_symm_apply, h]
+  · intro h
+    rw [h, MulEquiv.apply_symm_apply]
+
+end CFSG.ComponentClassification.J2Cover.External
+
+namespace CFSG.LocalAnalysis.GLTheoremA.CatB
+variable {S : Type*} [Group S]
+
+public theorem _root_.CFSG.ComponentClassification.GSThmB.Cov.fixSub_conj (u : S) :
+    CFSG.Sporadic.Schreier.fixSub (MulAut.conj u) = Subgroup.centralizer ({u} : Set S) := by
+  ext x
+  rw [CFSG.Sporadic.Schreier.mem_fixSub, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff]
+  constructor
+  · intro h
+    exact (mul_inv_eq_iff_eq_mul.1 h).symm
+  · intro h
+    exact mul_inv_eq_iff_eq_mul.2 h.symm
+
+end CFSG.LocalAnalysis.GLTheoremA.CatB
+
+namespace CFSG.OddStandard
+open CFSG.Sporadic.Th
+open CFSG.Sporadic.Th.Native
+open CFSG.Sporadic.Schreier
+open CFSG.Sporadic.Schreier.Native
+variable {n : ℕ}
+
+public theorem commT_iff {X Y : Table} {xg yg : Equiv.Perm (Fin n)} (hX : Rep n X xg) (hY : Rep n Y yg) :
+    commT n X Y = true ↔ xg * yg = yg * xg := by
+  refine ⟨eq_of_commT hX hY, fun h => ?_⟩
+  have h1 := Rep.compT hX hY
+  have h2 := Rep.compT hY hX
+  rw [h] at h1
+  exact tblEq_iff.2 fun i hi => (h1 i hi).trans (h2 i hi).symm
+
+end CFSG.OddStandard

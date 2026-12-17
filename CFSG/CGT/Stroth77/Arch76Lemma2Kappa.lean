@@ -30,9 +30,6 @@ theorem lin_basis (v : Co) : lin (1, 0, 0) (0, 1, 0) (0, 0, 1) v = v := by
 
 theorem lin_basis' (v : Co) : lin (1, 0, 0) X0 Y0 v = v := lin_basis v
 
-theorem fρ_fρ_fρ (v : Co) : fρ (fρ (fρ v)) = v := by
-  revert v; decide
-
 theorem fuv_fuv (v : Co) : fuv (fuv v) = v := by revert v; decide
 theorem ft_ft (v : Co) : ft (ft v) = v := by revert v; decide
 theorem fu_fu (v : Co) : fu (fu v) = v := by revert v; decide

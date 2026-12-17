@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5DeltaLocalNineTools
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,7 +24,7 @@ theorem inf_orbitProduct_eq_bot (hC : Counterexample G D r Abar) {g : G}
     (hY2 : IsPGroup 2 Y)
     (hYm : Y ≤ orbitProduct (rightConjugate D g) (conjFactors D Abar g) {j | j ≠ m}) :
     Y ⊓ aschbacherThm5Preimage D (Abar a) = ⊥ := by
-  obtain ⟨b, hba⟩ := Strong.exists_ne_index (two_le hC) a
+  obtain ⟨b, hba⟩ := exists_ne_of_two_le (two_le hC) a
   have hC' := hC.conj g
   rw [eq_bot_iff]
   intro t ht
@@ -115,7 +117,7 @@ theorem part_two (hC : Counterexample G D r Abar) {g : G}
       calc R < S := hRlt
         _ = (S ⊔ X) ⊓ S := (inf_eq_right.mpr le_sup_left).symm
         _ = R := by rw [← h, hRXS]
-    obtain ⟨y, hyW, hyN, hyRX, -⟩ := exists_sq_mem_of_lt hSX2 hRXlt
+    obtain ⟨y, hyW, hyN, hyRX, -⟩ := exists_a_of_lt hSX2 hRXlt
     have hy' : y ∈ ((S ⊔ X : Subgroup G) : Set G) := hyW
     rw [Subgroup.coe_mul_of_right_le_normalizer_left S X hXS] at hy'
     obtain ⟨s, hs, x₀, hx₀, rfl⟩ := Set.mem_mul.mp hy'
@@ -131,7 +133,7 @@ theorem part_two (hC : Counterexample G D r Abar) {g : G}
     have hRN₀ : R < S ⊓ Subgroup.normalizer ((R ⊔ X : Subgroup G) : Set G) :=
       lt_of_le_of_ne (le_inf hRS (le_sup_left.trans Subgroup.le_normalizer)) fun h =>
         hsR (h ▸ ⟨hs, hsN⟩)
-    obtain ⟨x, hxN₀, -, hxR, hxx⟩ := exists_sq_mem_of_lt hN₀2 hRN₀
+    obtain ⟨x, hxN₀, -, hxR, hxx⟩ := exists_a_of_lt hN₀2 hRN₀
     have hxS : x ∈ S := hxN₀.1
     have hXx : rightConjugate X x ≤ R ⊔ X := by
       rw [← (rightConjugate_eq_self_iff _ x).mpr hxN₀.2]

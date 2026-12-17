@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiPartitionBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -30,7 +31,7 @@ theorem szUT_mul_t (ht2 : t ^ 2 = 1) (htT : t ∉ T₁) {y : G} (hy : y ∈ T₁
 
 theorem szUT_eq (ht2 : t ^ 2 = 1) (htT : t ∉ T₁) {y z : G} (hy : y ∈ T₁) (hz : z ∈ zpowers t) :
     szUT T₁ t u (y * z) = u y := by
-  rcases mem_zpowers_involution_eq_one_or_eq ht2 hz with rfl | rfl
+  rcases mem_zpowers_of_sq ht2 hz with rfl | rfl
   · rw [mul_one, szUT_of_mem hy]
   · exact szUT_mul_t ht2 htT hy
 
@@ -38,7 +39,7 @@ theorem mem_szA₁_of_mem_sup_zpowers (ht : t ∈ centralizer (T₁ : Set G)) (h
     (htT : t ∉ T₁) {x : G} (hx : x ∈ T₁) (hxA : x ∈ szA₁ T₁ ⊔ zpowers t) : x ∈ szA₁ T₁ := by
   have htA : t ∈ centralizer (szA₁ T₁ : Set G) := centralizer_le (szA₁_le T₁) ht
   obtain ⟨b, hb, z, hz, rfl⟩ := exists_mul_eq_of_mem_sup_zpowers htA hxA
-  rcases mem_zpowers_involution_eq_one_or_eq ht2 hz with rfl | rfl
+  rcases mem_zpowers_of_sq ht2 hz with rfl | rfl
   · rwa [mul_one]
   · exfalso
     apply htT
@@ -85,7 +86,7 @@ theorem SzRootCoords.sq_mem_and_v_sq [CharP K 2] (hc : SzRootCoords T₁ a d u v
   obtain ⟨y, hy, z, hz, rfl⟩ := exists_mul_eq_of_mem_sup_zpowers ht hw
   have hyz : Commute y z := commute_of_mem_zpowers hz (mem_centralizer_iff.mp ht y hy)
   have hz2 : z ^ 2 = 1 := by
-    rcases mem_zpowers_involution_eq_one_or_eq ht2 hz with rfl | rfl
+    rcases mem_zpowers_of_sq ht2 hz with rfl | rfl
     · exact one_pow 2
     · exact ht2
   rw [hyz.mul_pow, hz2, mul_one, szUT_eq ht2 htT hy hz]
@@ -108,8 +109,8 @@ theorem SzRootCoords.exists_addAut_conj [CharP K 2] (hc : SzRootCoords T₁ a d 
     have hb : (x (u y))⁻¹ * y ∈ szA₁ T₁ := hc.inv_mul_mem_szA₁_of_u_eq ha hK hxT hy hxu
     have e : n * y * n⁻¹ = (n * x (u y) * n⁻¹) * (n * ((x (u y))⁻¹ * y) * n⁻¹) := by group
     have hbA : n * ((x (u y))⁻¹ * y) * n⁻¹ ∈ szA₁ T₁ ⊔ zpowers t :=
-      (mem_normalizer_iff.mp hnA _).mp (mem_sup_left hb)
-    rw [e, hc.szUT_mul ht ht2 htT (hconjT _ (mem_sup_left hxT)) (hTA hbA),
+      (mem_normalizer_iff.mp hnA _).mp (Subgroup.mem_sup_left hb)
+    rw [e, hc.szUT_mul ht ht2 htT (hconjT _ (Subgroup.mem_sup_left hxT)) (hTA hbA),
       hc.szUT_eq_zero_of_mem ha hK ht ht2 htT hbA, add_zero]
   have hadd : ∀ α β : K, F (α + β) = F α + F β := by
     intro α β
@@ -118,13 +119,13 @@ theorem SzRootCoords.exists_addAut_conj [CharP K 2] (hc : SzRootCoords T₁ a d 
     have h1 := hFu _ (mul_mem hαT hβT)
     rw [(hc.mul _ hαT _ hβT).1, hαu, hβu] at h1
     rw [← h1, show n * (x α * x β) * n⁻¹ = (n * x α * n⁻¹) * (n * x β * n⁻¹) by group,
-      hc.szUT_mul ht ht2 htT (hconjT _ (mem_sup_left hαT)) (hconjT _ (mem_sup_left hβT))]
+      hc.szUT_mul ht ht2 htT (hconjT _ (Subgroup.mem_sup_left hαT)) (hconjT _ (Subgroup.mem_sup_left hβT))]
   let F' : K →+ K := AddMonoidHom.mk' F hadd
   have hinj : Function.Injective F' := by
     refine (injective_iff_map_eq_zero F').mpr fun α hα => ?_
     obtain ⟨hαT, hαu, -⟩ := hx α
     have h1 : n * x α * n⁻¹ ∈ szA₁ T₁ ⊔ zpowers t :=
-      hc.mem_of_szUT_eq_zero ha hK ht ht2 htT (hconjT _ (mem_sup_left hαT)) hα
+      hc.mem_of_szUT_eq_zero ha hK ht ht2 htT (hconjT _ (Subgroup.mem_sup_left hαT)) hα
     have h2 : x α ∈ szA₁ T₁ ⊔ zpowers t := by
       have h3 := (mem_normalizer_iff''.mp hnA _).mp h1
       rwa [show n⁻¹ * (n * x α * n⁻¹) * n = x α by group] at h3

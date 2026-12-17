@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.LocalAnalysis.RankTwoShapes.AlperinFusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -11,24 +12,6 @@ open CFSG.ABGLocalTools CFSG.RankTwoShapes
 
 variable {G : Type*} [Group G]
 
-private theorem mem_map_conj_inv_iff {H : Subgroup G} {g y : G} :
-    y ∈ H.map (MulAut.conj g⁻¹).toMonoidHom ↔ g * y * g⁻¹ ∈ H := by
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    simpa [mul_assoc] using hx
-  · intro hy
-    exact ⟨g * y * g⁻¹, hy, by simp [mul_assoc]⟩
-
-private theorem map_conj_eq_of_pointwise {P : Subgroup G} {a b : G}
-    (hab : ∀ x ∈ P, a * x * a⁻¹ = b * x * b⁻¹) :
-    P.map (MulAut.conj a).toMonoidHom = P.map (MulAut.conj b).toMonoidHom := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨x, hx, by simpa using (hab x hx).symm⟩
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨x, hx, by simpa using hab x hx⟩
-
 theorem exists_moving_step_subgroup {p : ℕ} {S P : Subgroup G} {c : G}
     (h : AlperinDecomposition p S P c) (hc : P.map (MulAut.conj c⁻¹).toMonoidHom ≠ P) :
     ∃ Q : Subgroup G, IsAlperinSubgroup p S Q ∧ P ≤ Q ∧
@@ -37,15 +20,15 @@ theorem exists_moving_step_subgroup {p : ℕ} {S P : Subgroup G} {c : G}
   | one =>
     refine absurd ?_ hc
     ext y
-    rw [mem_map_conj_inv_iff]
+    rw [mem_conjMap]
     simp
   | @step c n Q _ hQ hPQ hn ih =>
     by_cases hcP : P.map (MulAut.conj c⁻¹).toMonoidHom = P
     · refine ⟨Q, hQ, hcP ▸ hPQ, n, hn, fun hnP => hc ?_⟩
       ext y
-      rw [mem_map_conj_inv_iff]
+      rw [mem_conjMap]
       have h1 : ∀ z, z ∈ P ↔ c * z * c⁻¹ ∈ P := fun z => by
-        rw [← mem_map_conj_inv_iff, hcP]
+        rw [← mem_conjMap, hcP]
       rw [show (c * n) * y * (c * n)⁻¹ = c * (n * y * n⁻¹) * c⁻¹ by group, ← h1]
       exact (Subgroup.mem_normalizer_iff.1 hnP y).symm
     · exact ih hcP
@@ -71,7 +54,7 @@ theorem exists_good_Q [Finite G] (T E : Subgroup G) (hT : IsSylowOf 2 T ⊤) (hE
   rw [hS] at hc
   have hcE : E.map (MulAut.conj c⁻¹).toMonoidHom ≠ E := by
     have hpt : E.map (MulAut.conj c⁻¹).toMonoidHom = E.map (MulAut.conj g).toMonoidHom := by
-      apply map_conj_eq_of_pointwise
+      apply Foote81L6.TStruct.map_conj_eq_of_agree
       intro x hx
       have := hcg x hx
       rw [inv_inv] at this

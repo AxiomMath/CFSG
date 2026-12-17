@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Statements.Sec9b
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,28 +28,9 @@ theorem coe_comapSylow {p : ℕ} (e : H ≃* H') (S : Sylow p H') :
     (comapSylow e S : Subgroup H) = (S : Subgroup H').comap e.toMonoidHom :=
   rfl
 
-theorem centralizer_comap (e : H ≃* H') (z : H) :
-    (centralizer ({e z} : Set H')).comap e.toMonoidHom = centralizer ({z} : Set H) := by
-  ext x
-  simp only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom, Subgroup.mem_centralizer_iff,
-    Set.mem_singleton_iff, forall_eq]
-  rw [← map_mul, ← map_mul, e.injective.eq_iff]
-
-theorem oPrimeResidualOf_eq_closure {G : Type} [Group G] (p : ℕ) (X : Subgroup G) :
-    oPrimeResidualOf p X = Subgroup.closure {x : G | x ∈ X ∧ ∃ k : ℕ, x ^ p ^ k = 1} := by
-  unfold oPrimeResidualOf oPrimeResidual
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext x
-  constructor
-  · rintro ⟨y, ⟨k, hk⟩, rfl⟩
-    exact ⟨y.2, k, by simpa using congrArg Subtype.val hk⟩
-  · rintro ⟨hx, k, hk⟩
-    exact ⟨⟨x, hx⟩, ⟨k, Subtype.ext (by simpa using hk)⟩, rfl⟩
-
 theorem oPrimeResidualOf_comap (e : H ≃* H') (p : ℕ) (K : Subgroup H') :
     oPrimeResidualOf p (K.comap e.toMonoidHom) = (oPrimeResidualOf p K).comap e.toMonoidHom := by
-  rw [oPrimeResidualOf_eq_closure, oPrimeResidualOf_eq_closure,
+  rw [t2C_oPrimeResidualOf_eq_closure, t2C_oPrimeResidualOf_eq_closure,
     Subgroup.comap_equiv_eq_map_symm' e (Subgroup.closure _), MonoidHom.map_closure]
   congr 1
   ext x
@@ -72,31 +54,17 @@ theorem isInvolutionCentralizerOfModel_of_mulEquiv {X Y : Type} [Group X] [Group
   obtain ⟨M, _, z', hM, ho, ⟨ψ⟩⟩ := h
   exact ⟨M, inferInstance, z', hM, ho, ⟨φ.trans ψ⟩⟩
 
-theorem isElementaryAbelian_of_mulEquiv {p : ℕ} {A B : Type*} [Group A] [Group B] (φ : A ≃* B)
-    (h : IsElementaryAbelian p B) : IsElementaryAbelian p A :=
-  CFSG.IsElementaryAbelian.of_mulEquiv φ.symm h
-
-theorem mem_map_subtype_center {G : Type} [Group G] (T : Subgroup G) (x : G) :
-    x ∈ (center ↥T).map T.subtype ↔ x ∈ T ∧ ∀ s ∈ T, s * x = x * s := by
-  constructor
-  · rintro ⟨⟨y, hy⟩, hyc, rfl⟩
-    refine ⟨hy, fun s hs => ?_⟩
-    have := Subgroup.mem_center_iff.mp hyc ⟨s, hs⟩
-    simpa using congrArg Subtype.val this
-  · rintro ⟨hx, hc⟩
-    exact ⟨⟨x, hx⟩, Subgroup.mem_center_iff.mpr fun g => Subtype.ext (hc g g.2), rfl⟩
-
 theorem zpowers_eq_center_comap (e : H ≃* H') (S : Subgroup H') (z : H)
     (h : zpowers (e z) = (center ↥S).map S.subtype) :
     zpowers z = (center ↥(S.comap e.toMonoidHom)).map (S.comap e.toMonoidHom).subtype := by
   ext x
-  rw [mem_map_subtype_center]
+  rw [k1471r3_main_ctr_iff]
   have hx : x ∈ zpowers z ↔ e x ∈ zpowers (e z) := by
     have h1 : (zpowers z).map e.toMonoidHom = zpowers (e z) :=
       MonoidHom.map_zpowers e.toMonoidHom z
     rw [← h1]
     exact (Subgroup.mem_map_iff_mem e.injective).symm
-  rw [hx, h, mem_map_subtype_center]
+  rw [hx, h, k1471r3_main_ctr_iff]
   simp only [Subgroup.mem_comap, MulEquiv.coe_toMonoidHom]
   constructor
   · rintro ⟨hxS, hc⟩
@@ -120,7 +88,7 @@ theorem hyp94Loc_of_mulEquiv {H H' : Type} [Group H] [Group H'] (e : H ≃* H') 
   · exact Subgroup.zpowers_le.mpr (Subgroup.mem_comap.mpr (Subgroup.zpowers_le.mp hzU))
   · rw [coe_comapSylow]
     exact Subgroup.comap_mono hUS
-  · exact ⟨isElementaryAbelian_of_mulEquiv (comapEquiv e U₀) hFour.1,
+  · exact ⟨Quasithin.H13.NQBlock.isElementaryAbelian_of_mulEquiv_symm (comapEquiv e U₀) hFour.1,
       (Nat.card_congr (comapEquiv e U₀).toEquiv).trans hFour.2⟩
   · exact isInvolutionCentralizerOfModel_of_mulEquiv
       (nonempty_mulEquiv_oPrimeResidual_centralizer e z).some hCent

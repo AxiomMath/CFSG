@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.StandardType.GGE6DepConjAssembly
 public import CFSG.LocalAnalysis.StandardType.GGE6DepModelIndep
 public import CFSG.LocalAnalysis.StandardType.GGE6DepKRefl
 public import CFSG.LocalAnalysis.StandardType.GGE6DepKMatrix
+import CFSG.Shared.LocalAnalysis.StandardType.GGE6DepModelActs
 
 public section
 
@@ -45,7 +46,7 @@ theorem ggE6DepPerpXNotInL_of_zl (hRig : GGLabelRigidInput) (hM : GGE6DepModelKn
     rw [hKgen]
     exact Subgroup.subset_closure (Or.inr rfl)
   have hKfix : ∀ φ ∈ ggAutomizer K Bs, φ ⟨y, hyBs⟩ = ⟨y, hyBs⟩ :=
-    ggAutomizer_fix_of_centralizes hyBs hKy
+    ggResII_automizer_fix hyBs hKy
   have hyC : y ∈ Subgroup.centralizer (K : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro k hk
@@ -140,11 +141,11 @@ theorem ggE6DepPerpXNotInL_of_zl (hRig : GGLabelRigidInput) (hM : GGE6DepModelKn
     · left
       have h4 := actsPow _ _ hm 2
       rw [h2] at h4
-      exact actsAs_inj h4 (ActsAs.one ι)
+      exact E6Dep.actsAs_eq_of h4 (ActsAs.one ι)
     · right
       have h4 := actsPow _ _ hm 3
       rw [h3] at h4
-      exact actsAs_inj h4 (ActsAs.one ι)
+      exact E6Dep.actsAs_eq_of h4 (ActsAs.one ι)
   have hrκ : r.mulVec ZL.kappa = ZL.kappa := ZL.zl_core b g r yv hgW hgR hgen hrR hy hgy hpair
   have hxfix : ggAutomizer K Bs ≤ MulAction.stabilizer (MulAut ↥Bs) (⟨x, hxBs⟩ : ↥Bs) := by
     rw [hKgen, Subgroup.closure_le]

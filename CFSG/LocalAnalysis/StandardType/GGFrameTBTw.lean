@@ -13,6 +13,7 @@ import CFSG.LocalAnalysis.StandardType.GGKGForkLinNsB
 import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyOrthTorus
 import CFSG.LocalAnalysis.AGLEmbedding.BlockParabThreeLeviTransfer
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabPrimeTwo
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 

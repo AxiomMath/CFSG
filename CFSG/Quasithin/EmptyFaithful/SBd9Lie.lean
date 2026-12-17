@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SBd9LieB
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalLinear
 public import CFSG.Quasithin.EmptyFaithful.SBd9LieDef
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Setting
 
 public section
 
@@ -10,15 +11,6 @@ namespace CFSG.Quasithin.SBd9
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag CFSG.Quasithin
-
-theorem centerOf_eq_map {G : Type} [Group G] (L : Subgroup G) :
-    centerOf L = (Subgroup.center ↥L).map L.subtype := by
-  ext x
-  constructor
-  · intro hx
-    exact ⟨⟨x, hx.1⟩, (mem_centerOf_iff (x := ⟨x, hx.1⟩)).mp hx, rfl⟩
-  · rintro ⟨y, hy, rfl⟩
-    exact mem_centerOf_iff.mpr hy
 
 theorem lieL3_of_psl {G : Type} [Group G] [Finite G] {L Q : Subgroup G} {n : ℕ} (hn : 2 ≤ n)
     (hq : CFSG.IsQuasisimple ↥L) (hZ : centerOf L = CFSG.Open.pCoreOf 2 L)
@@ -48,7 +40,7 @@ theorem lieL3_of_psl {G : Type} [Group G] [Finite G] {L Q : Subgroup G} {n : ℕ
     exact h1.of_equiv ((Subgroup.center ↥L).equivMapOfInjective L.subtype L.subtype_injective).symm
   have hT : IsSylowTwoOf ((Q.subgroupOf L).map ρ₀) ⊤ :=
     isSylowTwoOf_top_map_of_surjective (isSylowTwoOf_top_subgroupOf hQ) ρ₀ hsurj₀
-  obtain ⟨φ, hφ⟩ := SzN2.exists_mulEquiv_map_eq isSylowTwoOf_projUnitriangular hT
+  obtain ⟨φ, hφ⟩ := SzN2.exists_mulEquiv_map_eq Vol2.Ch11.SecS.C11P9A.isSylowTwoOf_projU hT
   have hmod : IsBorelModel L Q (φ.toMonoidHom.comp ρ₀) :=
     { surj := φ.surjective.comp hsurj₀
       ker_eq := by rw [MonoidHom.ker_comp_of_injective _ _ φ.injective, hker₀]

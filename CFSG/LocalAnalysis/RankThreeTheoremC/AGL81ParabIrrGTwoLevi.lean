@@ -5,6 +5,9 @@ import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusNodeEscape
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrG2
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockGTwoBlock
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommGTwoModel
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Open.LocalVocabulary
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -34,12 +37,12 @@ theorem parabLeviData (h4 : 4 ≤ Nat.card K) {A : Subgroup (adjointGroup .G2 K)
   have hUA : U ≤ A := CFSG.AGLEmbedding.LeviBlock.posUnipotentExcept_le_of_borel_le hBA i
   have hAU := CFSG.AGLEmbedding.LeviBlock.le_normalizer_posUnipotentExcept_of_negIndices_eq hB
     hBA hI
-  have hUO : U ≤ O := le_pCoreOf hUA
+  have hUO : U ≤ O := ASVolI.burnsideI22P7_le_pCoreOf hUA
     (fun a ha n hn => (Subgroup.mem_normalizer_iff.1 (hAU ha) n).1 hn)
     (CFSG.AGLEmbedding.LeviBlock.isPGroup_posUnipotentExcept hB i)
   have hMO : M ⊓ O = ⊥ := CFSG.AGLEmbedding.LeviBlock.inf_eq_bot_of_simple_of_isPGroup hnc
-    (fun m hm => Subgroup.mem_normalizer_fintype fun o ho => conj_mem_pCoreOf (hMA hm) ho)
-    (isPGroup_pCoreOf A)
+    (fun m hm => Subgroup.mem_normalizer_fintype fun o ho => EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj (hMA hm) ho)
+    (ASVolI.burnsideI23x_pCoreOf_isPGroup A)
   have hTA : T ≤ A := (le_sup_left (b := posUnipotent (g2Datum K))).trans hBA
   have hTM : T ≤ Subgroup.normalizer (M : Set (adjointGroup .G2 K)) :=
     iSup_torus_le_normalizer_rankOne hB.ct i
@@ -47,7 +50,7 @@ theorem parabLeviData (h4 : 4 ≤ Nat.card K) {A : Subgroup (adjointGroup .G2 K)
     CFSG.AGLEmbedding.ToralCensus.iSup_torus_le_normalizer_posUnipotentExcept hB.ct i
   have hTN : T ≤ Subgroup.normalizer ((M ⊔ U : Subgroup (adjointGroup .G2 K)) :
       Set (adjointGroup .G2 K)) := fun t ht =>
-    CFSG.AGLEmbedding.ParabAutIrr.mem_normalizer_sup (hTM ht) (hTU ht)
+    i183_mem_normalizer_sup (hTM ht) (hTU ht)
   have hMU : M ≤ Subgroup.normalizer (U : Set (adjointGroup .G2 K)) :=
     rankOne_le_normalizer_posUnipotentExcept hB.ct hB.extras i
   have hZ : Subgroup.center ↥M = ⊥ := by
@@ -59,7 +62,7 @@ theorem parabLeviData (h4 : 4 ≤ Nat.card K) {A : Subgroup (adjointGroup .G2 K)
     { L_le := hMA
       U_le := hUO
       T_le := hTA
-      O_norm := fun a ha o ho => conj_mem_pCoreOf ha ho
+      O_norm := fun a ha o ho => EvenSporadicStandard.HSStd.Zassenhaus.PartA.s6_pCoreOf_conj ha ho
       U_norm := fun a ha u hu => (Subgroup.mem_normalizer_iff.1 (hAU ha) u).1 hu
       T_norm := fun t ht m hm => (Subgroup.mem_normalizer_iff.1 (hTM ht) m).1 hm
       L_inf_O := fun x hx hxO => ?_

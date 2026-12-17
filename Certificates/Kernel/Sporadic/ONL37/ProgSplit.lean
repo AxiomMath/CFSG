@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.Common.Harness
 meta import all CFSG.Certificates.Kernel.Common.Harness
 public meta import CFSG.Certificates.Kernel.Common.Benes
 meta import all CFSG.Certificates.Kernel.Common.Benes
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 set_option maxRecDepth 400000
 set_option maxHeartbeats 0
@@ -152,7 +153,7 @@ theorem sopA_of {L0 H0 CM0 RM0 ONE0 : Nat} {m3 : Nat → Nat → Nat → Nat →
     (hr : CFSG.KS.ONC.runS (m3 L0 H0 CM0 RM0) (v3 L0 H0) ONE0 VI fin prog (init, true) = true) :
     sopA L0 H0 CM0 RM0 ONE0 m3 v3 init VI fin prog = true := by
   unfold sopA
-  simp only [strictB_eq']
+  simp only [CFSG.KS.PackFld.strictB_eqP]
   rw [hi, hr]
 
 theorem sopK_of {init : List Nat} {VI : Nat → Nat} {fin : List Nat × Bool → Bool}

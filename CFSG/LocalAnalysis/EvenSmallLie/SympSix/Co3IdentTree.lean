@@ -8,13 +8,6 @@ namespace CFSG.EvenSmallLie.SympSix.Co3Ident
 
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
 
-theorem Rep.of_eqA {n : ℕ} {t u : Array ℕ} {g : Equiv.Perm (Fin n)} (hu : Rep n u g)
-    (h : eqA n t u = true) : Rep n t g := by
-  intro x
-  have h1 := allLt_spec h x.2
-  rw [beq_iff_eq] at h1
-  rw [h1, hu x]
-
 @[expose] def prodA (n : ℕ) (G : Array (Array ℕ)) : List ℕ → Array ℕ
   | [] => idA n
   | i :: w => compA n G[i]! (prodA n G w)
@@ -166,3 +159,15 @@ theorem eq_of_rep_of_keysOK {n : ℕ} {pts : List ℕ} (hpts : ∀ q ∈ pts, q 
     rw [hgi.apply (hpts q hq), hgj.apply (hpts q hq)])
 
 end CFSG.EvenSmallLie.SympSix.Co3Ident
+
+end
+
+namespace CFSG.KC.Co3Bfs
+open CFSG.Monster.B.Co2.Native
+
+public theorem _root_.CFSG.KC.E3.compA_get3 (t u : Array ℕ) {p : ℕ} (hp : p < 276) :
+    (compA 276 t u)[p]! = t[u[p]!]! := by
+  unfold compA
+  rw [getElem!_pos _ p (by rw [Array.size_ofFn]; exact hp), Array.getElem_ofFn]
+
+end CFSG.KC.Co3Bfs

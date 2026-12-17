@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S151TBDef
 public import CFSG.Quasithin.H13.L1332Inputs
 public import CFSG.Quasithin.Vol2.Ch10SecAShapeCard
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Adapters.StatedClassicalUnitaryOrders
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -14,26 +18,6 @@ variable {G : Type} [Group G]
 
 namespace Typ
 
-theorem mem_center_of_map_mem_center {Q X : Type*} [Group Q] [Group X] [Group.IsPerfect Q]
-    (π : Q →* X) (hk : π.ker ≤ Subgroup.center Q) {q : Q} (hq : π q ∈ Subgroup.center X) :
-    q ∈ Subgroup.center Q := by
-  have h2 : q ∈ Subgroup.upperCentralSeries Q (1 + 1) := by
-    rw [Subgroup.mem_upperCentralSeries_succ_iff]
-    intro y
-    rw [Subgroup.upperCentralSeries_one]
-    apply hk
-    rw [MonoidHom.mem_ker, map_commutatorElement]
-    exact commutatorElement_eq_one_iff_mul_comm.mpr (Subgroup.mem_center_iff.mp hq (π y)).symm
-  rwa [Group.IsPerfect.upperCentralSeries_eq_center Q (by norm_num : 1 + 1 ≠ 0)] at h2
-
-theorem map_mem_center_of_surjective {Q X : Type*} [Group Q] [Group X] (π : Q →* X)
-    (hπ : Function.Surjective π) {q : Q} (hq : q ∈ Subgroup.center Q) :
-    π q ∈ Subgroup.center X := by
-  rw [Subgroup.mem_center_iff]
-  intro x
-  obtain ⟨y, rfl⟩ := hπ x
-  rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hq y]
-
 theorem card_quotient_center_eq {Q X : Type*} [Group Q] [Group X] [Group.IsPerfect Q]
     (π : Q →* X) (hπ : Function.Surjective π) (hk : π.ker ≤ Subgroup.center Q) :
     Nat.card (X ⧸ Subgroup.center X) = Nat.card (Q ⧸ Subgroup.center Q) := by
@@ -44,7 +28,7 @@ theorem card_quotient_center_eq {Q X : Type*} [Group Q] [Group X] [Group.IsPerfe
     rw [MonoidHom.mem_ker]
     change (QuotientGroup.mk (π q) : X ⧸ Subgroup.center X) = 1 ↔ _
     rw [QuotientGroup.eq_one_iff]
-    exact ⟨mem_center_of_map_mem_center π hk, map_mem_center_of_surjective π hπ⟩
+    exact ⟨mem_center_of_map_mem_center π hk, map_mem_center_of_surj π hπ⟩
   exact (Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective f hf).toEquiv.symm).trans
     (Nat.card_congr (QuotientGroup.quotientMulEquivOfEq hker).toEquiv)
 
@@ -53,7 +37,7 @@ theorem card_center_dvd_of_surjective {Q X : Type*} [Group Q] [Group X] [Group.I
     Nat.card (Subgroup.center X) ∣ Nat.card (Subgroup.center Q) := by
   let g : Subgroup.center Q →* Subgroup.center X :=
     (π.comp (Subgroup.center Q).subtype).codRestrict (Subgroup.center X)
-      (fun z => map_mem_center_of_surjective π hπ z.2)
+      (fun z => map_mem_center_of_surj π hπ z.2)
   have hg : Function.Surjective g := by
     intro y
     obtain ⟨q, hq⟩ := hπ y
@@ -62,15 +46,11 @@ theorem card_center_dvd_of_surjective {Q X : Type*} [Group Q] [Group X] [Group.I
     exact ⟨⟨q, hqc⟩, Subtype.ext hq⟩
   exact Subgroup.card_dvd_of_surjective hg
 
-theorem le_pCore_of_isPGroup {K : Type*} [Group K] {M : Subgroup K} [M.Normal]
-    (hM : IsPGroup 2 M) : M ≤ CFSG.pCore 2 K :=
-  le_sSup ⟨inferInstance, hM⟩
-
 theorem eq_bot_of_isPGroup_quotient_pCore {K : Type*} [Group K]
     (N : Subgroup (K ⧸ CFSG.pCore 2 K)) [N.Normal] (hN : IsPGroup 2 N) : N = ⊥ := by
   have hM : IsPGroup 2 (N.comap (QuotientGroup.mk' (CFSG.pCore 2 K))) :=
     hN.comap_of_ker_isPGroup _ (by rw [QuotientGroup.ker_mk']; exact CFSG.pCore_isPGroup)
-  have hle := le_pCore_of_isPGroup hM
+  have hle := J4Fam.le_pCore_two hM
   rw [eq_bot_iff]
   intro n hn
   obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective n
@@ -117,7 +97,7 @@ theorem card_quotient_center_of_listD' {L : Subgroup G} (h : ListD' L) :
     decide
   · right
     right
-    exact CFSG.Quasithin.H13.card_of_statedClassicalModel_psu_three_three h
+    exact Open.StatedAPI.card_of_statedClassicalModel_psu_three_three h
 
 theorem ne_odd_mul_of_two_pow_dvd {N : ℕ} (hN : 2 ^ 6 ∣ N) {z m : ℕ} (hz : Odd z)
     (hm : m = 2520 ∨ m = 360 ∨ m = 6048) : N ≠ z * m := by
@@ -236,8 +216,8 @@ theorem listD'_false_of_sl3 {L : Subgroup G} [Finite G] (hq : CFSG.IsQuasisimple
     ¬ ListD' L := by
   refine listD'_false_of_epi_card hq ψ hψ hO2 hker fun z m hz hm => ?_
   have hFn : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hF]
-  rw [CFSG.Quasithin.Vol2.Ch10.SecA.card_statedSL,
-    CFSG.Quasithin.Vol2.Ch10.SecA.card_SL_three_pow hFn]
+  rw [Open.StatedAPI.card_statedSL,
+    Vol2.Ch11.SecC.B51.card_SL3_eq_pow hFn]
   by_cases h2 : 2 ≤ n
   · exact Typ.ne_odd_mul_of_two_pow_dvd (Dvd.dvd.mul_right (pow_dvd_pow 2 (by omega)) _) hz hm
   · obtain rfl : n = 1 := by omega
@@ -249,8 +229,8 @@ theorem listD'_false_of_sl4 {L : Subgroup G} [Finite G] (hq : CFSG.IsQuasisimple
     (hker : ∀ x : ↥L, ψ x = 1 → (QuotientGroup.mk x : LStar L) ∈ Subgroup.center (LStar L)) :
     ¬ ListD' L := by
   refine listD'_false_of_epi_card hq ψ hψ hO2 hker fun z m hz hm => ?_
-  rw [CFSG.Quasithin.Vol2.Ch10.SecA.card_statedSL,
-    CFSG.Quasithin.Vol2.Ch10.SecA.card_SL_four_of_two (Nat.card_zmod 2)]
+  rw [Open.StatedAPI.card_statedSL,
+    card_sl_four (Nat.card_zmod 2)]
   exact Typ.ne_odd_mul_of_two_pow_dvd (by norm_num) hz hm
 
 theorem listD'_false_of_sl5 {L : Subgroup G} [Finite G] (hq : CFSG.IsQuasisimple (LStar L))
@@ -259,8 +239,8 @@ theorem listD'_false_of_sl5 {L : Subgroup G} [Finite G] (hq : CFSG.IsQuasisimple
     (hker : ∀ x : ↥L, ψ x = 1 → (QuotientGroup.mk x : LStar L) ∈ Subgroup.center (LStar L)) :
     ¬ ListD' L := by
   refine listD'_false_of_epi_card hq ψ hψ hO2 hker fun z m hz hm => ?_
-  rw [CFSG.Quasithin.Vol2.Ch10.SecA.card_statedSL,
-    CFSG.Quasithin.Vol2.Ch10.SecA.card_SL_five_of_two (Nat.card_zmod 2)]
+  rw [Open.StatedAPI.card_statedSL,
+    card_sl_five (Nat.card_zmod 2)]
   exact Typ.ne_odd_mul_of_two_pow_dvd (by norm_num) hz hm
 
 end CFSG.Quasithin.S151TB

@@ -84,22 +84,6 @@ theorem exists_decomp_of_inner {G : Type*} [Group G] {T L : Subgroup G}
       _ = l⁻¹ * t * x := by group
   exact ⟨l, hl, l⁻¹ * t, ⟨T.mul_mem (T.inv_mem hl.1) ht, hc⟩, by group⟩
 
-theorem isCyclic_of_rank_le_one {X : Type*} [Group X] [Finite X] (h : Group.rank X ≤ 1) :
-    IsCyclic X := by
-  obtain ⟨S, hS, hcl⟩ := Group.rank_spec (G := X)
-  have hcard : S.card ≤ 1 := hS ▸ h
-  rcases Finset.card_le_one_iff_subset_singleton.mp hcard with ⟨g, hg⟩
-  refine ⟨⟨g, fun x => ?_⟩⟩
-  have hx : x ∈ Subgroup.closure (S : Set X) := by rw [hcl]; trivial
-  have hsub : Subgroup.closure (S : Set X) ≤ Subgroup.zpowers g := by
-    rw [Subgroup.closure_le]
-    intro y hy
-    have := hg hy
-    rw [Finset.mem_singleton] at this
-    rw [this]
-    exact Subgroup.mem_zpowers g
-  exact hsub hx
-
 theorem cyclic_pow_two_eq_one {X : Type*} [Group X] [Finite X] [IsCyclic X] {z c : X}
     (hz2 : z ^ 2 = 1) (hz1 : z ≠ 1) (hc2 : c ^ 2 = 1) : c = 1 ∨ c = z := by
   classical
@@ -122,9 +106,6 @@ theorem cyclic_pow_two_eq_one {X : Type*} [Group X] [Finite X] [IsCyclic X] {z c
     · simp [Ne.symm hz1, Ne.symm hc1]
   have := Finset.card_le_card hsub
   omega
-
-theorem cyclic_mul_comm {X : Type*} [Group X] [IsCyclic X] (a b : X) : a * b = b * a :=
-  (IsCyclic.commGroup (α := X)).mul_comm a b
 
 
 theorem rank_le_one_of_gen4 {G : Type} [Group G] [Finite G] (hG : CFSG.GH74.Gen4 G)

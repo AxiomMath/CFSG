@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Steinberg.CentralExt.HalfSpaceLift
 public import CFSG.LieType.Steinberg.CentralExt.BorelIndex
 public import CFSG.CharacterTheory.Semidihedral.CentralTransferSplitting
+import CFSG.Mathlib.Basic.Finite.Defs
 
 public section
 
@@ -36,7 +37,7 @@ theorem injOn_posUnipotent_lift (hcen : π.ker ≤ Subgroup.center E) (hD : D.di
     (hT : ∀ j, ∀ γ ∈ posRoots D, ∀ c, tor j * X γ c * (tor j)⁻¹ = X γ (χ j γ * c))
     (hsep : ∀ a ∈ posRoots D, ∀ b ∈ posRoots D, a ≠ b → ∃ j, χ j a = 1 ∧ χ j b ≠ 1) :
     Set.InjOn π ((⨆ γ ∈ posRoots D, chevRoot X γ : Subgroup E) : Set E) := by
-  obtain ⟨L, hnd, hmem, hs⟩ := exists_sorted_list (S := posRoots D)
+  obtain ⟨L, hnd, hmem, hs⟩ := exists_nodup_sorted (S := posRoots D)
     ((RootSystem.ofCartan D.isFiniteType D.divisible).finite_roots.subset fun _ h => h.1) ht
   have hsub : (⨆ γ ∈ posRoots D, chevRoot X γ) = ⨆ v ∈ L, chevRoot X v := by
     simp only [← hmem]

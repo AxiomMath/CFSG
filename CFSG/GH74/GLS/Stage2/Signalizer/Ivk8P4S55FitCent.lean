@@ -18,7 +18,7 @@ theorem pCore_two_le_centralizer (T : Sylow 2 Γ) {p : ℕ} [Fact p.Prime] {P : 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   intro x hx
   rw [Subgroup.mem_centralizer_singleton_iff]
-  have hxT : x ∈ (T : Subgroup Γ) := fitting_pCore_le_sylow T hx
+  have hxT : x ∈ (T : Subgroup Γ) := BenderSuzuki.External.hkt_pCore_le_sylow T hx
   have hxP : x * a * x⁻¹ ∈ P := (mem_normalizer_iff.mp (hTP hxT) a).mp ha
   have hc1 : x * a * x⁻¹ * a⁻¹ ∈ P := P.mul_mem hxP (P.inv_mem ha)
   have hc2 : x * a * x⁻¹ * a⁻¹ ∈ pCore 2 Γ := by

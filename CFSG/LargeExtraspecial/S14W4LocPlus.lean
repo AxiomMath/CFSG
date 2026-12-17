@@ -2,6 +2,9 @@ module
 
 public import CFSG.LargeExtraspecial.S14W4LocNoA2
 public import CFSG.LargeExtraspecial.S14W4LocRed
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -35,14 +38,14 @@ theorem map_Lbar_le_omega (hM8 : WeaklyClosedE8Stmt) (A : Act T R π)
   refine (hM8 hV hq (H := f.range) (E := Lb.map f) ?_ ?_ (map_le_range f Lb) ?_ ?_ ?_ ?_).2
   · intro x hx
     obtain ⟨r, -, rfl⟩ := Subgroup.mem_map.mp (hR.ge hx)
-    exact ⟨⟨T.ρ r, ρ_mem_Mbar r⟩, πbar_ρ A.Q_le_ker r⟩
+    exact ⟨⟨T.ρ r, GLR.Config.ρ_mem_Mbar r⟩, πbar_ρ A.Q_le_ker r⟩
   · rw [MonoidHom.range_eq_map]
     exact map_πbar_le A.Q_le_ker hO ⊤
   · rw [card_map_πbar A hcard hL Lb hLb2, hcardLb]
   · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
     rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (Lbar_comm T haQ (Subgroup.mem_subgroupOf.mp ha)
+    exact Subtype.ext (Setting.Lbar_comm T haQ (Subgroup.mem_subgroupOf.mp ha)
       (Subgroup.mem_subgroupOf.mp hb))
   · rintro _ ⟨a, ha, rfl⟩
     rw [← map_pow]
@@ -51,9 +54,9 @@ theorem map_Lbar_le_omega (hM8 : WeaklyClosedE8Stmt) (A : Act T R π)
       exact mul_self_of_mem_Lbar T haQ (Subgroup.mem_subgroupOf.mp ha))
     rw [h2, map_one]
   · rintro _ ⟨x, rfl⟩ hle
-    rw [← map_conj_map]
+    rw [← Timmesfeld.RankOne.map_map_conj]
     refine map_conj_eq_of_weaklyClosed f hf hLb2 (weaklyClosed_Lbar C) x fun a ha => ?_
-    exact hle (by rw [← map_conj_map]; exact Subgroup.mem_map_of_mem f ha)
+    exact hle (by rw [← Timmesfeld.RankOne.map_map_conj]; exact Subgroup.mem_map_of_mem f ha)
 
 theorem Lbar_mapsTo (hM8 : WeaklyClosedE8Stmt) (A : Act T R π)
     (hcard : Nat.card T.Qt = 2 ^ 8) (hL : Lat T R) [FiniteDimensional (ZMod 2) V]
@@ -68,7 +71,7 @@ theorem Lbar_mapsTo (hM8 : WeaklyClosedE8Stmt) (A : Act T R π)
   have hLM := T.Lbar_le_Mbar g₀
   obtain ⟨k, hk⟩ := MonoidHom.mem_range.mp (hLM hℓ)
   subst hk
-  have h1 : πbar T π A.Q_le_ker ⟨T.ρ k, ρ_mem_Mbar k⟩ ∈ omegaGroup q hq :=
+  have h1 : πbar T π A.Q_le_ker ⟨T.ρ k, GLR.Config.ρ_mem_Mbar k⟩ ∈ omegaGroup q hq :=
     map_Lbar_le_omega hM8 A hcard hL hV hq hR hO haQ C hw
       (Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hℓ))
   rw [πbar_ρ] at h1
@@ -121,7 +124,7 @@ theorem false_of_cons311_plus (hM8 : WeaklyClosedE8Stmt) (A : Act T R π)
   have hone : ∀ a : ZMod 2, a • T.cl (g₀ * T.z * g₀⁻¹) ≠ 0 →
       a • T.cl (g₀ * T.z * g₀⁻¹) = T.cl (g₀ * T.z * g₀⁻¹) := by
     intro a ha
-    rcases CFSG.RankThree.Literature.FSmith.zmod2_cases a with rfl | rfl
+    rcases zmod2_cases a with rfl | rfl
     · exact absurd (zero_smul _ _) ha
     · exact one_smul _ _
   have hu : T.cl (g₀ * T.z * g₀⁻¹) ∈ W₁ ⊓ W₂ :=

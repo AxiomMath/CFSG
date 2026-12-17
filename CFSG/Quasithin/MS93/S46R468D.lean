@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.MS93.S46R468C4
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -28,7 +30,7 @@ theorem inf_zloc_ne_bot_of_le_pt_sup (h464 : I464) (h465 : I465) (c : Hyp46 M T 
   have hfull : IsSL3Full M T L := isSL3Full_iff_exists_via.mpr ⟨F, _, _, φ, c.via⟩
   have hb0 : 0 < critDist (puAmalgam c.pu.le) := by have := c.b4; omega
   obtain ⟨β₁, hγβ₁, hne₁, hPe⟩ := hP
-  have hPU : P ≤ Uloc c.pu.le L γ := hPe ▸ inf_le_left.trans (usup_le_uloc' c.pu hfull hγ hγβ)
+  have hPU : P ≤ Uloc c.pu.le L γ := hPe ▸ inf_le_left.trans (S46.usup_le_uloc c.pu hfull hγ hγβ)
   have hPc : Nat.card ↥P = Fintype.card F := by
     rw [hPe]; exact card_usup_inf_usup h464 h465 c hγ hγβ hγβ₁ (Ne.symm hne₁)
   have hZs : ZM (puAmalgam c.pu.le) γ ≤ stab _ γ := (zm_le_qv_self _ hγ hb0).trans (qv_le_stab _ γ)
@@ -37,7 +39,7 @@ theorem inf_zloc_ne_bot_of_le_pt_sup (h464 : I464) (h465 : I465) (c : Hyp46 M T 
   have hPs : P ≤ stab (puAmalgam c.pu.le) γ := hPU.trans (puTrans_le_stab c.pu.le _ γ)
   have hZc : Zloc c.pu.le L γ ≤ Subgroup.centralizer (stab (puAmalgam c.pu.le) γ : Set _) :=
     zloc_le_centralizer_stab c.pu hfull hγ
-  have : Finite ↥(stab (puAmalgam c.pu.le) γ) := finite_stab c.pu hγ
+  have : Finite ↥(stab (puAmalgam c.pu.le) γ) := S310.finite_stab_of_isMVtx c.pu hγ
   have : Finite ↥(P ⊔ Zloc c.pu.le L γ) :=
     Finite.of_injective _ (Subgroup.inclusion_injective (sup_le hPs hZls))
   have : Finite ↥(Zloc c.pu.le L γ) := Finite.of_injective _ (Subgroup.inclusion_injective hZls)
@@ -92,7 +94,7 @@ theorem exists_degW_of_le_pt_sup' (h464 : I464) (h465 : I465) (h467 : I467)
     intro g hg z hz v hv
     have hzB := hle' hz
     have hgB : g * z⁻¹ * g⁻¹ ∈ Bloc c.pu.le L α :=
-      (Subgroup.mem_normalizer_iff.mp (stab_le_normalizer_bloc c.pu α hg.1) _).mp
+      (Subgroup.mem_normalizer_iff.mp (S46.stab_le_normalizer_bloc₀ c.pu α hg.1) _).mp
         (Subgroup.inv_mem _ hzB)
     have hcB : ⁅z, g⁆ ∈ Bloc c.pu.le L α := by
       have e : ⁅z, g⁆ = z * (g * z⁻¹ * g⁻¹) := by rw [commutatorElement_def]; group

@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.Sec6.I923Fam.D4Aux.Model
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34OddAux.Layer
 public import CFSG.HardMathSupport.Lang.E6Descent.OuterFixed27D4AmbientFixed
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -16,15 +17,6 @@ open CFSG.HardMathSupport.Dickson.Sec6 CFSG.HardMathSupport.Dickson.Sec6.I923
 open CFSG.HardMathSupport.Lang.E6Descent (twistedEntrywiseAut)
 
 set_option linter.unusedSectionVars false
-
-theorem three_le_pow_of_odd_prime {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hf : 1 ≤ f) :
-    3 ≤ ℓ ^ f := by
-  have h3 : 3 ≤ ℓ := by
-    have := hℓ.two_le
-    omega
-  calc 3 ≤ ℓ := h3
-    _ = ℓ ^ 1 := (pow_one ℓ).symm
-    _ ≤ ℓ ^ f := Nat.pow_le_pow_right hℓ.pos hf
 
 theorem lt_card_triD4 {q : ℕ} (hq : 3 ≤ q) :
     20160 < q ^ 12 * (q ^ 2 - 1) * (q ^ 6 - 1) * (q ^ 8 + q ^ 4 + 1) := by
@@ -72,9 +64,9 @@ theorem noL34Layer_twistedEntrywiseAut_D4_one {ℓ d : ℕ} (hℓ : ℓ.Prime) (
       have := congrArg e h
       rwa [map_mul, map_mul, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply] at this)⟩
   refine noL34Layer_of_fixed_equiv _ (MulEquiv.refl _) inferInstance hnab' fun hT => ?_
-  have h1 := card_eq_of_isLThreeFour (IsLThreeFour.of_mulEquiv e hT)
+  have h1 := card_eq_of_isLThreeFour (I28_8.isLThreeFour_of_equiv e hT)
   rw [hcard] at h1
-  have h2 := lt_card_triD4 (three_le_pow_of_odd_prime hℓ hℓ2 hd)
+  have h2 := lt_card_triD4 (three_le_prime_pow hℓ hℓ2 hd)
   omega
 
 theorem noL34Layer_twistedEntrywiseAut_D4 {ℓ d : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hd : 1 ≤ d)

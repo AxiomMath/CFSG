@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L56PartB
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -83,7 +84,7 @@ theorem commutes_of_commutator_le {T : Subgroup G} (hT2 : IsPGroup 2 T)
     hVc d (hDV hd) z (blockZ_le_blockU J hz)
   have hNn : ∀ g ∈ J, ∀ n ∈ D ⊔ blockZ J, g * n * g⁻¹ ∈ D ⊔ blockZ J := by
     intro g hg n hn
-    obtain ⟨d, hd, z, hz, rfl⟩ := (mem_sup_iff_of_commute hDZ).1 hn
+    obtain ⟨d, hd, z, hz, rfl⟩ := (reduce_mem_sup_of_commute hDZ).1 hn
     have e : g * (d * z) * g⁻¹ = (g * d * g⁻¹) * z := by
       calc g * (d * z) * g⁻¹ = (g * d * g⁻¹) * (g * z * g⁻¹) := by group
         _ = (g * d * g⁻¹) * z := by rw [hZJ g hg z hz]
@@ -123,7 +124,7 @@ theorem commutes_of_commutator_le {T : Subgroup G} (hT2 : IsPGroup 2 T)
       have hle : ⁅blockU J, J⁆ ≤ D := by
         refine Subgroup.commutator_le.2 fun v hv j hj => ?_
         rw [← hN] at hv
-        obtain ⟨d, hd, z, hz, rfl⟩ := (mem_sup_iff_of_commute hDZ).1 hv
+        obtain ⟨d, hd, z, hz, rfl⟩ := (reduce_mem_sup_of_commute hDZ).1 hv
         have hzj' : j * z = z * j := Subgroup.mem_centralizer_iff.1 (Subgroup.mem_inf.1 hz).2 j hj
         have hzj : z * j * z⁻¹ = j := by
           rw [← hzj']

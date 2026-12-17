@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec18.Item18ResProofTwoSub
 public import CFSG.RankThree.PartTwo.Sec18.Item183OneProof
 import CFSG.RankThree.PartTwo.Sec18.Item181ThreeProof
 public import CFSG.RankThree.PartTwo.Sec18.Rem187
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP
+import CFSG.Shared.GroupTheory.PerfectResidualNodes
 
 public section
 
@@ -53,7 +55,7 @@ theorem false_of_mem_scriptH
   have hLp : ⁅L, L⁆ = L := commutator_eq_of_mem_oTwoComponentsIn hL
   have hHL : H ≤ Subgroup.normalizer (L : Set G) := by
     rw [hLeq]
-    exact le_normalizer_inSubgroup_perfectResidual H
+    exact Sec6.le_normalizer_residual H
   have hLM : ¬ L ≤ M := by
     rw [hLeq]
     exact perfectResidual_not_le_of_mem_scriptH h hH
@@ -165,7 +167,7 @@ theorem false_of_mem_scriptH
   have hON : CFSG.Open.pCoreOf 2 N ≤ H₀ := hle.trans (by rw [hNM']; exact hTH₀)
   obtain ⟨Q, hQ1, hQ2, hNQ⟩ := hN.1
   have hF : CFSG.generalizedFitting H₀ = CFSG.pCore 2 H₀ :=
-    Item183NMProof.generalizedFitting_eq_of_pCoreOf_le h.charTwoType ⟨Q, hQ1, hQ2, hNQ⟩ hH₀N
+    Sec20.generalizedFitting_eq_of_pCoreOf_le h.charTwoType ⟨Q, hQ1, hQ2, hNQ⟩ hH₀N
       hON
   obtain ⟨⟨C, hCchar, hC1, hH₀C⟩, -⟩ := h1813 G A M h H₀ hH₀mem hF
   set C' := C.map (CFSG.Open.pCoreOf 2 (H₀ ⊓ M)).subtype with hC'
@@ -174,7 +176,7 @@ theorem false_of_mem_scriptH
     have hMO : M ≤ Subgroup.normalizer (CFSG.Open.pCoreOf 2 (H₀ ⊓ M) : Set G) := by
       rw [← hRdef, hRT]
       exact hMT.ge
-    exact hMO.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic C)
+    exact hMO.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map C)
   have hC'1 : C' ≠ ⊥ := fun hb =>
     hC1 ((Subgroup.map_eq_bot_iff_of_injective C (Subgroup.subtype_injective _)).mp hb)
   have hC'2 : IsPGroup 2 C' :=

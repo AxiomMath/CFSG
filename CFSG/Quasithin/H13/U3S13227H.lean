@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.H13.U3S13226
 public import CFSG.Quasithin.H13.A6Set14
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -15,7 +20,7 @@ variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
 
 theorem s134_pCoreOf_L_le (S : A6.Setting134 G T L V) :
     pCoreOf 2 L ≤ centralizer (V : Set G) :=
-  (A6.pCoreOf_le_pCoreOf_sup S.T_le_NL).trans (s134_pCoreOf_LT_le S)
+  (pCoreOf_le_pCoreOf_sup_of_le S.T_le_NL).trans (s134_pCoreOf_LT_le S)
 
 theorem s134_centralizer_le_o2Z (S : A6.Setting134 G T L V) :
     L ⊓ centralizer (V : Set G) ≤ o2Z L :=
@@ -185,10 +190,10 @@ theorem s134_hatPlus_le (S : A6.Setting134 G T L V) (hhat : IsHatA6 L)
         have hc := s134_hat_mk_comm S hhat (a := ⟨y₁, hy₁L⟩) (b := ⟨y₂, hy₂L⟩)
           (fKcomm _ _ (hρXK y₁ h1K) (hρXK y₂ h2K)) (fKsq _ (hρXK y₁ h1K))
         have h1 : ((⟨y₁, hy₁L⟩ * ⟨y₁, hy₁L⟩ : ↥L) : ↥L ⧸ CFSG.pCore 2 ↥L) = 1 := by
-          rw [QuotientGroup.eq_one_iff, mem_pCore_iff]
+          rw [QuotientGroup.eq_one_iff, szN4_mem_pCore_iff]
           exact h1O
         have h2 : ((⟨y₂, hy₂L⟩ * ⟨y₂, hy₂L⟩ : ↥L) : ↥L ⧸ CFSG.pCore 2 ↥L) = 1 := by
-          rw [QuotientGroup.eq_one_iff, mem_pCore_iff]
+          rw [QuotientGroup.eq_one_iff, szN4_mem_pCore_iff]
           exact h2O
         rw [QuotientGroup.mk_mul] at h1 h2
         have h : ((⟨y₁, hy₁L⟩ * ⟨y₂, hy₂L⟩ * (⟨y₁, hy₁L⟩ * ⟨y₂, hy₂L⟩) : ↥L) :
@@ -203,7 +208,7 @@ theorem s134_hatPlus_le (S : A6.Setting134 G T L V) (hhat : IsHatA6 L)
                   (((⟨y₂, hy₂L⟩ : ↥L) : ↥L ⧸ CFSG.pCore 2 ↥L) * (⟨y₂, hy₂L⟩ : ↥L)) := by
                 rw [← hc]; group
             _ = 1 := by rw [h1, h2, one_mul]
-        rw [QuotientGroup.eq_one_iff, mem_pCore_iff] at h
+        rw [QuotientGroup.eq_one_iff, szN4_mem_pCore_iff] at h
         exact h
       inv_mem' := by
         rintro y ⟨hK, hO⟩
@@ -215,7 +220,7 @@ theorem s134_hatPlus_le (S : A6.Setting134 G T L V) (hhat : IsHatA6 L)
     intro y hyK hyO
     have hle : E2 ≤ O := by
       refine le_pCoreOf_of_le_normalizer 2 (fun y hy => hy.1.1) ?_ ?_
-      · refine normalizes_of_conj_mem fun l hl y hy => ⟨?_, ?_⟩
+      · refine le_normalizer_of_conj fun l hl y hy => ⟨?_, ?_⟩
         · obtain ⟨⟨hyX, hyN, hyK'⟩, -⟩ := hy
           refine hmemXK _ (X.mul_mem (X.mul_mem hl hyX) (X.inv_mem hl)) ?_
           have : (⟨l * y * l⁻¹, hXN (X.mul_mem (X.mul_mem hl hyX) (X.inv_mem hl))⟩ :
@@ -280,7 +285,7 @@ theorem s134_hatPlus_le (S : A6.Setting134 G T L V) (hhat : IsHatA6 L)
     suffices h6 : Xq ^ 6 = 1 by
       have h : ((⟨x, hxL⟩ ^ 6 : ↥L) : ↥L ⧸ CFSG.pCore 2 ↥L) = 1 := by
         rw [QuotientGroup.mk_pow, ← hXq, h6]
-      rw [QuotientGroup.eq_one_iff, mem_pCore_iff] at h
+      rw [QuotientGroup.eq_one_iff, szN4_mem_pCore_iff] at h
       have e : x ^ 3 * x ^ 3 = x ^ 6 := by rw [← pow_add]
       rw [e]
       simpa using h
@@ -497,7 +502,7 @@ theorem mem_pCoreOf_of_K4 {x : ↥(normalizer (V : Set G))} (hx : (x : G) ∈ Lp
     rw [pow_succ', pow_mul, hk']
   have hKL : K ≤ Lp := fun y hy => hy.1
   refine LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hKL ?_ hKp ⟨hx, x.2, hK⟩
-  refine A5.le_normalizer_of_forall_conj_mem fun l hl y hy => ?_
+  refine CFSG.le_normalizer_of_conj fun l hl y hy => ?_
   obtain ⟨hyL, hyN, hyK⟩ := hy
   have hlN := P.le_NV hl
   have hN : l * y * l⁻¹ ∈ normalizer (V : Set G) :=
@@ -510,7 +515,7 @@ theorem mem_pCoreOf_of_K4 {x : ↥(normalizer (V : Set G))} (hx : (x : G) ∈ Lp
   exact S14.K4_norm _ ⟨h4, h5⟩ _ hyK
 
 theorem pCoreOf_le_T : pCoreOf 2 Lp ≤ T :=
-  (A6.pCoreOf_le_pCoreOf_sup P.T_le).trans (pCoreOf_le_of_sylow S.h13.sylow le_sup_right)
+  (pCoreOf_le_pCoreOf_sup_of_le P.T_le).trans (pCoreOf_le_of_sylow S.h13.sylow le_sup_right)
 
 theorem sup_inf_centralizer_le_T : (Lp ⊔ T) ⊓ centralizer (V : Set G) ≤ T := by
   rintro x ⟨hx, hxC⟩
@@ -536,7 +541,7 @@ theorem sup_inf_centralizer_le_T : (Lp ⊔ T) ⊓ centralizer (V : Set G) ≤ T 
 theorem pCoreOf_eq_r1Of : pCoreOf 2 (Lp ⊔ T) = r1Of T L V := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hsyl : IsSylowTwoOf T (Lp ⊔ T) := A5.isSylowTwoOf_of_le S.h13.sylow le_sup_right
-  have hOT : pCoreOf 2 (Lp ⊔ T) ≤ T := pCoreOf_two_le_of_isSylowTwoOf hsyl
+  have hOT : pCoreOf 2 (Lp ⊔ T) ≤ T := F53Push.pCoreOf_le_of_sylow hsyl
   have hPN : Lp ⊔ T ≤ normalizer (V : Set G) := sup_le P.le_NV S.frame.T_le
   have hP1 : ∀ x ∈ Lp ⊔ T, ∀ hx : x ∈ normalizer (V : Set G), InP1 (S.frame.ρ ⟨x, hx⟩) := by
     intro x hx hxN
@@ -610,7 +615,7 @@ theorem pCoreOf_eq_r1Of : pCoreOf 2 (Lp ⊔ T) = r1Of T L V := by
     have hKO : K ≤ pCoreOf 2 (Lp ⊔ T) := by
       have hKL : K ≤ Lp ⊔ T := fun y hy => hy.1
       refine LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hKL ?_ hKp
-      refine A5.le_normalizer_of_forall_conj_mem fun l hl y hy => ?_
+      refine CFSG.le_normalizer_of_conj fun l hl y hy => ?_
       obtain ⟨hyP, hyN, hyK⟩ := hy
       have hlN := hPN hl
       have hN : l * y * l⁻¹ ∈ normalizer (V : Set G) := mul_mem (mul_mem hlN hyN) (inv_mem hlN)

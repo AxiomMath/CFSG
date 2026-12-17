@@ -131,7 +131,7 @@ theorem commutator_mem_blockQ_of_lin2 [Finite G] {X U₂ : Subgroup G} {n : ℕ}
     have : (⟨k, hk⟩ : ↥X) ^ 3 = 1 := Subtype.ext hk3
     rw [this, map_one]
   have hκ1 : α' ⟨k, hk⟩ ≠ 1 := fun h =>
-    hkQ ((mem_blockQ_iff_pCore ⟨k, hk⟩).mpr ((hα'ker _).mp h))
+    hkQ ((Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff ⟨k, hk⟩).mpr ((hα'ker _).mp h))
   have hκ : φ (α' ⟨k, hk⟩) = α' ⟨k, hk⟩ := by
     rw [hφ, hσfix ⟨k, hk⟩ hkz]
   have hall := eq_id_of_fixes_sl2U φ hφinj hu hκ3 hκ1 hκ
@@ -140,7 +140,7 @@ theorem commutator_mem_blockQ_of_lin2 [Finite G] {X U₂ : Subgroup G} {n : ℕ}
   have h2 : σ ⟨l, hl⟩ * ⟨l, hl⟩⁻¹ ∈ CFSG.pCore 2 ↥X := by
     rw [← hα'ker, map_mul, map_inv, h1]
     group
-  have h3 := (mem_blockQ_iff_pCore (σ ⟨l, hl⟩ * ⟨l, hl⟩⁻¹)).mpr h2
+  have h3 := (Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff (σ ⟨l, hl⟩ * ⟨l, hl⟩⁻¹)).mpr h2
   simpa [hσ] using h3
 
 end CFSG.Quasithin.S15223

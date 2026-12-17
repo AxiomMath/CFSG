@@ -71,7 +71,7 @@ theorem Ctx.orthLe_of_card_Spure (hc : Ctx M Q Z B) {n : ℕ} (hw : Width Q Z n)
     have hbot : conjSubgroup m B = ⊥ := (Subgroup.eq_bot_iff_forall _).mpr hcon
     obtain ⟨g, hg⟩ := hc.conj
     have h1 : Nat.card (conjSubgroup m B) = Nat.card Z := by
-      rw [card_conjSubgroup, hg, card_conjSubgroup]
+      rw [natCard_conjSubgroup, hg, natCard_conjSubgroup]
     have h4 := hc.hyp.q4
     rw [hbot, Subgroup.card_bot] at h1
     omega
@@ -277,7 +277,7 @@ theorem Ctx.conj_le_sup_Z_of_orthLe (hc : Ctx M Q Z B) (hO : OrthLe M B) {m : G}
     intro hle
     apply hnot
     have : conjSubgroup m₂ (conjSubgroup m B) ≤ conjSubgroup m₂ (B ⊔ Z) := by
-      rwa [conjSubgroup_sup', hc.conj_Z_eq hm₂]
+      rwa [Tim77.conjSubgroup_sup_t77, hc.conj_Z_eq hm₂]
     exact (Subgroup.map_le_map_iff_of_injective (MulAut.conj m₂).injective).mp this
   have := hB₂.orthLe_comm_conj_of_not_le (hO.conj hm₂) hk hcomm₂ hnot₂
     (M.mul_mem hm₁ (M.inv_mem hm₂))

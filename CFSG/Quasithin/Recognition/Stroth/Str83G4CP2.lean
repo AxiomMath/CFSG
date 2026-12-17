@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4CP
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 

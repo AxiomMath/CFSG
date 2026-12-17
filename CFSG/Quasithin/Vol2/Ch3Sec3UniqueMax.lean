@@ -4,6 +4,12 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Comp
 public import CFSG.Quasithin.Background.F1Rank
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedImage
 public import CFSG.Quasithin.Vol2.Ch3Sec3StatementsB
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -43,48 +49,6 @@ theorem le_sup_of_two_pow {X K S : Subgroup Ω} (hKX : K ≤ X)
   exact hj
 
 omit [Finite Ω] in
-theorem mem_normalizer_subgroupOf_iff {K P : Subgroup Ω} (hPK : P ≤ K) (k : ↥K) :
-    k ∈ Subgroup.normalizer ((P.subgroupOf K : Subgroup ↥K) : Set ↥K) ↔
-      (k : Ω) ∈ Subgroup.normalizer (P : Set Ω) := by
-  rw [Subgroup.mem_normalizer_iff, Subgroup.mem_normalizer_iff]
-  constructor
-  · intro h x
-    by_cases hx : x ∈ K
-    · have := h ⟨x, hx⟩
-      simpa [Subgroup.mem_subgroupOf] using this
-    · have hx' : (k : Ω) * x * (k : Ω)⁻¹ ∉ K := by
-        intro hk
-        apply hx
-        have := K.mul_mem (K.mul_mem (K.inv_mem k.2) hk) k.2
-        simpa [mul_assoc] using this
-      exact ⟨fun h1 => absurd (hPK h1) hx, fun h1 => absurd (hPK h1) hx'⟩
-  · intro h x
-    have := h x
-    simpa [Subgroup.mem_subgroupOf] using this
-
-omit [Finite Ω] in
-theorem le_normalizer_of_commute {A B : Subgroup Ω} (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    B ≤ Subgroup.normalizer (A : Set Ω) := by
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  constructor
-  · intro ha
-    have e : b * a * b⁻¹ = a := by
-      rw [← h a ha b hb]
-      group
-    rw [e]
-    exact ha
-  · intro hx
-    have e := h _ hx b hb
-    have : a = b * a * b⁻¹ := by
-      calc a = b⁻¹ * ((b * a * b⁻¹) * b) := by group
-        _ = b⁻¹ * (b * (b * a * b⁻¹)) := by rw [e]
-        _ = b * a * b⁻¹ := by group
-    rw [this]
-    exact hx
-
-omit [Finite Ω] in
 theorem rankOne_of_isRankOneSylow {K P : Subgroup Ω} (hK : IsRankOneSylow ↥K)
     (hP : IsSylowTwoOf P K) :
     K ⊓ Subgroup.normalizer (P : Set Ω) ≠ K ∧
@@ -95,7 +59,7 @@ theorem rankOne_of_isRankOneSylow {K P : Subgroup Ω} (hK : IsRankOneSylow ↥K)
   refine ⟨fun heq => hne ?_, fun Y hPY hYK hYne => ?_⟩
   · rw [eq_top_iff]
     intro k _
-    rw [mem_normalizer_subgroupOf_iff hP.1]
+    rw [kg7One_mem_normalizer_iff hP.1]
     have : (k : Ω) ∈ K ⊓ Subgroup.normalizer (P : Set Ω) := by
       rw [heq]
       exact k.2
@@ -111,7 +75,7 @@ theorem rankOne_of_isRankOneSylow {K P : Subgroup Ω} (hK : IsRankOneSylow ↥K)
     intro y hy
     have h1 := hmax (Y.subgroupOf K) hle hYne' (Subgroup.mem_subgroupOf.mpr hy :
       (⟨y, hYK hy⟩ : ↥K) ∈ Y.subgroupOf K)
-    exact (mem_normalizer_subgroupOf_iff hP.1 ⟨y, hYK hy⟩).mp h1
+    exact (kg7One_mem_normalizer_iff hP.1 ⟨y, hYK hy⟩).mp h1
 
 theorem isSylowTwoOf_inf_of_normal {X K S : Subgroup Ω} (hKX : K ≤ X)
     (hXK : X ≤ Subgroup.normalizer (K : Set Ω)) (hS : IsSylowTwoOf S X) :
@@ -127,7 +91,7 @@ theorem le_normalizer_of_rankOne {X K S : Subgroup Ω} (hKX : K ≤ X)
   obtain ⟨hne, hmax⟩ := rankOne_of_isRankOneSylow hK (isSylowTwoOf_inf_of_normal hKX hXK hS)
   have hXKS := le_sup_of_two_pow hKX hXK h2 hS
   have hSN : S ≤ Subgroup.normalizer ((S ⊓ K : Subgroup Ω) : Set Ω) := fun s hs =>
-    mem_normalizer_inf (Subgroup.le_normalizer hs) (hXK (hS.1 hs))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hs) (hXK (hS.1 hs))
   refine ⟨fun heq => hne ?_, fun Y hSY hYX hYne => ?_⟩
   · refine le_antisymm inf_le_left (le_inf le_rfl fun k hk => ?_)
     have : k ∈ X ⊓ Subgroup.normalizer ((S ⊓ K : Subgroup Ω) : Set Ω) := by
@@ -150,23 +114,6 @@ theorem le_normalizer_of_rankOne {X K S : Subgroup Ω} (hKX : K ≤ X)
     have := Y.mul_mem hy (Y.inv_mem (hSY hs))
     simpa using this
   exact Subgroup.mul_mem _ (hYKN ⟨hkY, hk⟩) (hSN hs)
-
-omit [Finite Ω] in
-theorem mem_normalizer_of_map_conj_eq {B : Subgroup Ω} {s : Ω}
-    (h : B.map (MulAut.conj s).toMonoidHom = B) : s ∈ Subgroup.normalizer (B : Set Ω) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  constructor
-  · intro hb
-    rw [← h]
-    exact ⟨b, hb, rfl⟩
-  · intro hb
-    rw [← h] at hb
-    obtain ⟨b', hb', he⟩ := hb
-    have : b' = b := by
-      have he' : s * b' * s⁻¹ = s * b * s⁻¹ := he
-      simpa using he'
-    exact this ▸ hb'
 
 omit [Finite Ω] in
 theorem map_conj_inf_of_mem {S K : Subgroup Ω} {s : Ω} (hs : s ∈ S) :
@@ -257,9 +204,9 @@ theorem le_normalizer_of_rankOne_prod {X K K₁ K₂ S : Subgroup Ω} (hKX : K �
   have hK₁K : K₁ ≤ K := hK ▸ le_sup_left
   have hK₂K : K₂ ≤ K := hK ▸ le_sup_right
   have hc' : ∀ a ∈ K₂, ∀ b ∈ K₁, a * b = b * a := fun a ha b hb => (hc b hb a ha).symm
-  have hK₂N₁ : K₂ ≤ Subgroup.normalizer (K₁ : Set Ω) := le_normalizer_of_commute hc
+  have hK₂N₁ : K₂ ≤ Subgroup.normalizer (K₁ : Set Ω) := LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hc
   have hKn₁ : K ≤ Subgroup.normalizer (K₁ : Set Ω) := hK ▸ sup_le Subgroup.le_normalizer hK₂N₁
-  have hK₁N₂ : K₁ ≤ Subgroup.normalizer (K₂ : Set Ω) := le_normalizer_of_commute hc'
+  have hK₁N₂ : K₁ ≤ Subgroup.normalizer (K₂ : Set Ω) := LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hc'
   have hKn₂ : K ≤ Subgroup.normalizer (K₂ : Set Ω) := hK ▸ sup_le hK₁N₂ Subgroup.le_normalizer
   have hSK := isSylowTwoOf_inf_of_normal hKX hXK hS
   have hS₁ : IsSylowTwoOf P₁ K₁ := by
@@ -273,7 +220,7 @@ theorem le_normalizer_of_rankOne_prod {X K K₁ K₂ S : Subgroup Ω} (hKX : K �
   have hXKS := le_sup_of_two_pow hKX hXK h2 hS
   have hSP : S ≤ Subgroup.normalizer (P : Set Ω) := by
     intro s hs
-    apply mem_normalizer_of_map_conj_eq
+    apply mem_normalizer_of_map_conj_eq_self
     rw [hPdef, Subgroup.map_sup, map_conj_inf_of_mem hs, map_conj_inf_of_mem hs]
     rcases hperm s hs with ⟨h₁, h₂⟩ | ⟨h₁, h₂⟩
     · rw [h₁, h₂]
@@ -281,7 +228,7 @@ theorem le_normalizer_of_rankOne_prod {X K K₁ K₂ S : Subgroup Ω} (hKX : K �
   have hPK₁ : P ⊓ K₁ ≤ P₁ := by
     rintro x ⟨hxP, hxK⟩
     have hP₂N : P₂ ≤ Subgroup.normalizer (P₁ : Set Ω) :=
-      le_normalizer_of_commute fun a ha b hb => hc a ha.2 b hb.2
+      LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun a ha b hb => hc a ha.2 b hb.2
     have hx' : x ∈ (P₁ : Set Ω) * (P₂ : Set Ω) := by
       rw [← Subgroup.coe_mul_of_right_le_normalizer_left P₁ P₂ hP₂N]
       exact hxP
@@ -304,7 +251,7 @@ theorem le_normalizer_of_rankOne_prod {X K K₁ K₂ S : Subgroup Ω} (hKX : K �
         rw [heq]
         exact hKX (hK₁K hk)
       exact this.2
-    have hk' := mem_normalizer_inf hkP (Subgroup.le_normalizer hk)
+    have hk' := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hkP (Subgroup.le_normalizer hk)
     have heq' : P ⊓ K₁ = P₁ := le_antisymm hPK₁ (le_inf le_sup_left inf_le_right)
     rwa [heq'] at hk'
   obtain ⟨s₀, hs₀, hs₀K⟩ := hswap
@@ -389,9 +336,9 @@ theorem le_normalizer_of_rankOne_prod {X K K₁ K₂ S : Subgroup Ω} (hKX : K �
     rw [← hs₀K', ← hYs]
     exact Subgroup.map_mono hK₂Y
   have hcentP₂ : ∀ a ∈ K₁, a ∈ Subgroup.normalizer (P₂ : Set Ω) := fun a ha =>
-    le_normalizer_of_commute (A := P₂) (B := K₁) (fun b hb a ha => hc' b hb.2 a ha) ha
+    LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm (A := P₂) (B := K₁) (fun b hb a ha => hc' b hb.2 a ha) ha
   have hcentP₁ : ∀ b ∈ K₂, b ∈ Subgroup.normalizer (P₁ : Set Ω) := fun b hb =>
-    le_normalizer_of_commute (A := P₁) (B := K₂) (fun a ha b hb => hc a ha.2 b hb) hb
+    LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm (A := P₁) (B := K₂) (fun a ha b hb => hc a ha.2 b hb) hb
   have hYKP : ∀ y ∈ Y, y ∈ K → y ∈ Subgroup.normalizer (P : Set Ω) := by
     intro y hy hyK
     rw [hK] at hyK
@@ -401,8 +348,8 @@ theorem le_normalizer_of_rankOne_prod {X K K₁ K₂ S : Subgroup Ω} (hKX : K �
     obtain ⟨a, ha, b, hb, rfl⟩ := hy'
     have haQ : a ∈ Q₁ := ⟨ha, b, hb, hy⟩
     have hbQ : b ∈ Q₂ := ⟨hb, a, ha, by rw [← hc a ha b hb]; exact hy⟩
-    exact Subgroup.mul_mem _ (mem_normalizer_sup (hQ₁ haQ) (hcentP₂ a ha))
-      (mem_normalizer_sup (hcentP₁ b hb) (hQ₂ hbQ))
+    exact Subgroup.mul_mem _ (mem_normalizer_sup_of_mem (hQ₁ haQ) (hcentP₂ a ha))
+      (mem_normalizer_sup_of_mem (hcentP₁ b hb) (hQ₂ hbQ))
   intro y hy
   refine ⟨hYX hy, ?_⟩
   have hy' : y ∈ (K : Set Ω) * (S : Set Ω) := by
@@ -440,7 +387,7 @@ theorem oTwoPhi_le_of_isMaxSubgroupIn {H N : Subgroup G} (hN : IsMaxSubgroupIn H
       have : π ⟨h, hh⟩ ∈ (N.subgroupOf H).map π := htop ▸ Subgroup.mem_top _
       obtain ⟨n, hn, he⟩ := this
       exact hmem n ⟨h, hh⟩ (Subgroup.mem_subgroupOf.mp hn) he
-    · obtain ⟨q, hqK, hqN⟩ := IsConcreteLE.exists_of_lt hK
+    · obtain ⟨q, hqK, hqN⟩ := exists_mem_notMem_of_lt hK
       obtain ⟨h, rfl⟩ := QuotientGroup.mk'_surjective P q
       have hhN : (h : G) ∉ N := fun hh => hqN ⟨h, Subgroup.mem_subgroupOf.mpr hh, rfl⟩
       set K' := (K.comap π).map H.subtype with hK'
@@ -480,7 +427,7 @@ theorem exists_isUniqueMaxOver_of_autOn {H T V : Subgroup G} {B : Subgroup (MulA
     refine hmemN c hc.1 ?_
     have : conjAct V ⟨c, hHV hc.1⟩ = 1 := by
       ext v
-      rw [CFSG.QuasithinUnique.Setup.coe_conjAct_apply, MulAut.one_apply]
+      rw [F95gens_conjAct_apply, MulAut.one_apply]
       have h := Subgroup.mem_centralizer_iff.mp hc.2 (v : G) v.2
       change c * (v : G) * c⁻¹ = v
       rw [← h, mul_inv_cancel_right]
@@ -498,7 +445,7 @@ theorem exists_isUniqueMaxOver_of_autOn {H T V : Subgroup G} {B : Subgroup (MulA
     have hc : (y : G)⁻¹ * h ∈ H ⊓ Subgroup.centralizer (V : Set G) := by
       refine ⟨H.mul_mem (H.inv_mem (hYH hyY)) hh, Subgroup.mem_centralizer_iff.mpr fun v hv => ?_⟩
       have h1 := congrArg (fun φ : MulAut ↥V => ((φ ⟨v, hv⟩ : ↥V) : G)) hyh
-      simp only [CFSG.QuasithinUnique.Setup.coe_conjAct_apply] at h1
+      simp only [F95gens_conjAct_apply] at h1
       calc v * ((y : G)⁻¹ * h) = (y : G)⁻¹ * ((y : G) * v * (y : G)⁻¹) * h := by group
         _ = (y : G)⁻¹ * (h * v * h⁻¹) * h := by rw [h1]
         _ = (y : G)⁻¹ * h * v := by group

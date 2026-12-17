@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec7KeyD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -19,7 +20,7 @@ theorem inf_W_of_mem_DSet (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) (h611 : EtaM
   have hRsyl := isSylow2In_of_mem_RSet_of_le hp hΩ hR.1 hJ hRJ
   have h8 := hΩ.eight_le_of_mem_RSet hp hR.1
   obtain ⟨η, hη, hWη⟩ := id hW
-  obtain ⟨S₁, hS₁⟩ := (IsPGroup.to_sup_of_normal_right' (isPGroup_of_mem_RSet hR.1)
+  obtain ⟨S₁, hS₁⟩ := (IsPGroup.to_sup_of_normal_right' (isPGroup_of_mem_rSet hR.1)
     (isPGroup_of_mem_WSet hW) hR.2).exists_le_sylow
   have hJS₁ : 2 < Nat.card ↥(J ⊓ (S₁ : Subgroup G)) := by
     have := Subgroup.card_le_of_le (le_inf hRJ (le_sup_left.trans hS₁))
@@ -79,7 +80,7 @@ theorem mem_of_commute_of_index_two (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) {R
       _ = _ := hk.symm
   obtain ⟨a, ha, b, hb, hab⟩ := (hΩ.isQuatSub_of_mem_RSet hp hR).exists_not_commute
   rw [← heq] at ha hb
-  have hcomm := sup_zpowers_le_centralizer (fun y hy w hw => commute_of_isCyclic hC hy hw) hx
+  have hcomm := sup_zpowers_le_centralizer (fun y hy w hw => mul_comm_of_isCyclic hC hy hw) hx
   exact hab ((Subgroup.mem_centralizer_iff.mp (hcomm hb)) a ha)
 
 omit [Finite G] in

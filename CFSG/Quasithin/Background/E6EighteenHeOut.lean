@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.E6EighteenHeInner
 public import CFSG.Quasithin.Background.E6EighteenE
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -70,7 +71,7 @@ theorem relIndex_inf_centralizer_le_two_of_isHeQuot
     have huu : ρ u * ρ u = 1 := by
       rw [← map_mul, show u * u = 1 from Subtype.ext (hP2 u u.2), map_one]
     have hxx : x * x = 1 := by
-      apply Id2519.conj_injective_of_center_bot hZ
+      apply conj_injective_of_center_bot hZ
       rw [map_mul, hx, huu, map_one]
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hord : orderOf x = 2 := orderOf_eq_prime (by rw [pow_two, hxx]) hx1

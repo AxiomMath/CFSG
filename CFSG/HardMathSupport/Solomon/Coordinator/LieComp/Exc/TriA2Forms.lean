@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Defs
 import all CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.TriA2Defs
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -52,85 +53,69 @@ theorem fP1_eq (c : K) : fP1 σ hσ c = xa 0 c * xa 1 (σ c) * xa 3 (σ (σ c)) 
 theorem fM1_eq (c : K) : fM1 σ hσ c = xa 4 c * xa 6 (σ c) * xa 10 (σ (σ c)) := by
   rw [fM1_eq_xOuter, xOuter_neg_one]
 
-private theorem sl2Upper_add' {F : Type*} [Field F] (a b : F) :
-    sl2Upper (a + b) = sl2Upper a * sl2Upper b := by
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper, coe_sl2Upper, coe_sl2Upper]
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, add_comm]
-
-private theorem sl2Lower_add' {F : Type*} [Field F] (a b : F) :
-    sl2Lower (a + b) = sl2Lower a * sl2Lower b := by
-  ext i j
-  rw [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Lower, coe_sl2Lower, coe_sl2Lower]
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, add_comm]
-
 theorem fP1_add (c c' : K) : fP1 σ hσ (c + c') = fP1 σ hσ c * fP1 σ hσ c' := by
   unfold fP1
-  rw [sl2Upper_add', map_mul]
+  rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.sl2Upper_add', map_mul]
 
 theorem fM1_add (c c' : K) : fM1 σ hσ (c + c') = fM1 σ hσ c * fM1 σ hσ c' := by
   unfold fM1
-  rw [sl2Lower_add', map_mul]
+  rw [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.sl2Lower_add', map_mul]
 
 variable (μ : Kˣ)
 
-private theorem conj3 {G : Type*} [Group G] (A B C x : G) :
-    A * B * C * x * (A * B * C)⁻¹ = A * (B * (C * x * C⁻¹) * B⁻¹) * A⁻¹ := by
-  group
-
 private theorem W1_conj_5 (u : K) : W1 K * xa 5 u * (W1 K)⁻¹ = xa 15 (-u) := by
   unfold W1
-  rw [conj3, w4c_3_5, w4c_1_13, w4c_0_19]
+  rw [conj_mul_mul_mul, w4c_3_5, w4c_1_13, w4c_0_19]
   simp only [Units.val_one, inv_one, one_mul]
 
 private theorem W1_conj_7 (u : K) : W1 K * xa 7 u * (W1 K)⁻¹ = xa 13 (-u) := by
   unfold W1
-  rw [conj3, w4c_3_7, w4c_1_15, w4c_0_9]
+  rw [conj_mul_mul_mul, w4c_3_7, w4c_1_15, w4c_0_9]
   simp only [Units.val_one, inv_one, one_mul]
 
 private theorem W1_conj_9 (u : K) : W1 K * xa 9 u * (W1 K)⁻¹ = xa 12 u := by
   unfold W1
-  rw [conj3, w4c_3_9, w4c_1_2, w4c_0_7]
+  rw [conj_mul_mul_mul, w4c_3_9, w4c_1_2, w4c_0_7]
   simp only [Units.val_one, inv_one, one_mul, neg_neg]
 
 private theorem W1_conj_11 (u : K) : W1 K * xa 11 u * (W1 K)⁻¹ = xa 20 (-u) := by
   unfold W1
-  rw [conj3, w4c_3_11, w4c_1_18, w4c_0_21]
+  rw [conj_mul_mul_mul, w4c_3_11, w4c_1_18, w4c_0_21]
   simp only [Units.val_one, inv_one, one_mul]
 
 private theorem W1_conj_14 (u : K) : W1 K * xa 14 u * (W1 K)⁻¹ = xa 18 (-u) := by
   unfold W1
-  rw [conj3, w4c_3_14, w4c_1_20, w4c_0_16]
+  rw [conj_mul_mul_mul, w4c_3_14, w4c_1_20, w4c_0_16]
   simp only [Units.val_one, inv_one, one_mul]
 
 private theorem W1_conj_16 (u : K) : W1 K * xa 16 u * (W1 K)⁻¹ = xa 17 u := by
   unfold W1
-  rw [conj3, w4c_3_16, w4c_1_8, w4c_0_14]
+  rw [conj_mul_mul_mul, w4c_3_16, w4c_1_8, w4c_0_14]
   simp only [Units.val_one, inv_one, one_mul, neg_neg]
 
 theorem fP2_eq (c : K) : fP2 σ hσ μ c =
     xa 5 ((μ : K) * c) * xa 7 (σ ((μ : K) * c)) * xa 9 (-σ (σ ((μ : K) * c))) := by
   unfold fP2 W0
-  rw [fP1_eq, conj_triple, w4c_2_0, w4c_2_1, w4c_2_3]
+  rw [fP1_eq, conj_mul3, w4c_2_0, w4c_2_1, w4c_2_3]
   simp only [Units.val_one, one_mul]
 
 theorem fM2_eq (c : K) : fM2 σ hσ μ c =
     xa 11 (((μ⁻¹ : Kˣ) : K) * c) * xa 14 (σ (((μ⁻¹ : Kˣ) : K) * c)) *
       xa 16 (-σ (σ (((μ⁻¹ : Kˣ) : K) * c))) := by
   unfold fM2 W0
-  rw [fM1_eq, conj_triple, w4c_2_4, w4c_2_6, w4c_2_10]
+  rw [fM1_eq, conj_mul3, w4c_2_4, w4c_2_6, w4c_2_10]
   simp only [Units.val_one, inv_one, one_mul]
 
 theorem fP3_eq (c : K) : fP3 σ hσ μ c =
     xa 15 (-((μ : K) * c)) * xa 13 (-σ ((μ : K) * c)) * xa 12 (-σ (σ ((μ : K) * c))) := by
   unfold fP3
-  rw [fP2_eq, conj_triple, W1_conj_5, W1_conj_7, W1_conj_9]
+  rw [fP2_eq, conj_mul3, W1_conj_5, W1_conj_7, W1_conj_9]
 
 theorem fM3_eq (c : K) : fM3 σ hσ μ c =
     xa 20 (-(((μ⁻¹ : Kˣ) : K) * c)) * xa 18 (-σ (((μ⁻¹ : Kˣ) : K) * c)) *
       xa 17 (-σ (σ (((μ⁻¹ : Kˣ) : K) * c))) := by
   unfold fM3
-  rw [fM2_eq, conj_triple, W1_conj_11, W1_conj_14, W1_conj_16]
+  rw [fM2_eq, conj_mul3, W1_conj_11, W1_conj_14, W1_conj_16]
 
 theorem fP2_add (c c' : K) : fP2 σ hσ μ (c + c') = fP2 σ hσ μ c * fP2 σ hσ μ c' := by
   unfold fP2
@@ -152,18 +137,6 @@ theorem fM3_add (c c' : K) : fM3 σ hσ μ (c + c') = fM3 σ hσ μ c * fM3 σ h
   rw [fM2_add]
   group
 
-private theorem map_upper' (F : Subfield K) (c : F) :
-    Matrix.SpecialLinearGroup.map F.subtype (sl2Upper c) = sl2Upper (c : K) :=
-  Subtype.ext (by
-    ext p q
-    fin_cases p <;> fin_cases q <;> simp [coe_sl2Upper])
-
-private theorem map_lower' (F : Subfield K) (c : F) :
-    Matrix.SpecialLinearGroup.map F.subtype (sl2Lower c) = sl2Lower (c : K) :=
-  Subtype.ext (by
-    ext p q
-    fin_cases p <;> fin_cases q <;> simp [coe_sl2Lower])
-
 private theorem coe_psiMu (F : Subfield K) (g : Matrix.SpecialLinearGroup (Fin 2) F) :
     ((psiMu μ F g : Matrix.SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) =
       psiMat μ F g := rfl
@@ -173,24 +146,24 @@ private theorem psiMu_upper (F : Subfield K) (c : F) :
   apply Subtype.ext
   rw [coe_psiMu]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [psiMat, coe_sl2Upper]
+  fin_cases i <;> fin_cases j <;> simp [psiMat, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
 
 private theorem psiMu_lower (F : Subfield K) (c : F) :
     psiMu μ F (sl2Lower c) = sl2Lower (((μ⁻¹ : Kˣ) : K) * (c : K)) := by
   apply Subtype.ext
   rw [coe_psiMu]
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [psiMat, coe_sl2Lower]
+  fin_cases i <;> fin_cases j <;> simp [psiMat, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
 
 theorem theta1_upper (F : Subfield K) (c : F) :
     theta1 σ hσ F (sl2Upper c) = fP1 σ hσ (c : K) := by
   unfold theta1 fP1
-  rw [MonoidHom.comp_apply, map_upper']
+  rw [MonoidHom.comp_apply, GH74.GLS.Stage2.Bender.Thm1.a2sl_map_upper]
 
 theorem theta1_lower (F : Subfield K) (c : F) :
     theta1 σ hσ F (sl2Lower c) = fM1 σ hσ (c : K) := by
   unfold theta1 fM1
-  rw [MonoidHom.comp_apply, map_lower']
+  rw [MonoidHom.comp_apply, GH74.GLS.Stage2.Bender.Thm1.a2sl_map_lower]
 
 theorem theta2_upper (F : Subfield K) (c : F) :
     theta2 σ hσ μ F (sl2Upper c) = fP2 σ hσ μ (c : K) := by
@@ -252,5 +225,23 @@ theorem theta2_w (F : Subfield K) : theta2 σ hσ μ F (wSL2 F) = Wtil2 σ μ :=
   unfold theta2 Wtil2
   simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
   rw [e, slSh_wMu]
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Steinberg.TwistedD4
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K]
+
+public theorem conj_three_xa {g : adjointGroup d4 K} {a b c a' b' c' : ℕ} {x y z x' y' z' : K}
+    (ha : g * xa a x * g⁻¹ = xa a' x') (hb : g * xa b y * g⁻¹ = xa b' y')
+    (hc : g * xa c z * g⁻¹ = xa c' z') :
+    g * (xa a x * xa b y * xa c z) * g⁻¹ = xa a' x' * xa b' y' * xa c' z' := by
+  rw [conj_mul3, ha, hb, hc]
 
 end CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2

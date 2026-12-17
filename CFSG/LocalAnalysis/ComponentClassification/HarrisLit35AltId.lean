@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35AltLarge
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma47Lift
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitN36LieInputs
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalSmallStandardSource
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -35,7 +37,7 @@ theorem lieModel_hat (h : Config G p w v L K) {m : ℕ}
     Blueprint.LieModel ↥(hatOf K L) .PSL 2 p k := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hLeq, hT5⟩ := h.map_hat_eq_altOn e' hππ hmemC
-  set T := π.supportᶜ with hTdef
+  set T := π.supportFinsetᶜ with hTdef
   have hs : IsSimpleGroup ↥(altOn T) := isSimpleGroup_altOn T hT5
   let eL : ↥(hatOf K L) ≃* ↥(altOn T) :=
     ((hatOf K L).equivMapOfInjective _ (iota_injective e')).trans (MulEquiv.subgroupCongr hLeq)
@@ -69,7 +71,7 @@ theorem lieModel_hat (h : Config G p w v L K) {m : ℕ}
     (AssemblyBPredicates.isQuasisimple_iff_open _).mp
       ((AssemblyBPredicates.isQuasisimple_iff_native _).mpr hQq)
   have hker : ψ.ker = center (↥L ⧸ pPrimeCore 2 ↥L) := by
-    rcases Quasisimple.normal_le_center_or_eq_top hQo ψ.ker with hc | ht
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hQo ψ.ker with hc | ht
     · have hdvd : Nat.card ↥ψ.ker ∣ 2 := by
         have h0 := Subgroup.card_dvd_of_le hc
         rwa [hQZ] at h0
@@ -78,7 +80,7 @@ theorem lieModel_hat (h : Config G p w v L K) {m : ℕ}
         have hinj : Function.Injective ψ := by
           rw [← MonoidHom.ker_eq_bot_iff]
           exact Subgroup.eq_bot_of_card_eq _ h1
-        have hZ := CatLeaf.center_eq_bot_of_simple hnab
+        have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
         let e₀ := MulEquiv.ofBijective ψ ⟨hinj, hψ⟩
         have h3 : (center (↥L ⧸ pPrimeCore 2 ↥L)).map e₀.toMonoidHom = center ↥(hatOf K L) :=
           Subgroup.map_center_eq e₀
@@ -99,16 +101,16 @@ theorem lieModel_hat (h : Config G p w v L K) {m : ℕ}
   let e₂ : (↥L ⧸ pPrimeCore 2 ↥L) ⧸ center (↥L ⧸ pPrimeCore 2 ↥L) ≃* ↥(hatOf K L) :=
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective ψ hψ)
-  exact GSThmB.OddQuot.lieModel_of_equiv e₂ hQm
+  exact Blueprint.LieModel.of_mulEquiv e₂ hQm
 
 theorem params (h : Config G p w v L K) {m : ℕ}
     (e' : (↥K ⧸ pPrimeCore 2 ↥K) ⧸ center (↥K ⧸ pPrimeCore 2 ↥K) ≃* alternatingGroup (Fin m))
     {π : Perm (Fin m)} (hππ : π * π = 1) (hmemC : ∀ y, y ∈ fixedPoints (quotAut h.tau) ↔
       (e' y : Perm (Fin m)) * π = π * (e' y : Perm (Fin m))) {k : ℕ} (hk : 1 ≤ k)
     (hs5 : 5 ≤ p ^ k) (hLsl : IsSLTwoOver (p ^ k) (↥L ⧸ pPrimeCore 2 ↥L)) :
-    ((π.supportᶜ).card = 5 ∧ p = 5 ∧ k = 1) ∨ ((π.supportᶜ).card = 6 ∧ p = 3 ∧ k = 2) := by
+    ((π.supportFinsetᶜ).card = 5 ∧ p = 5 ∧ k = 1) ∨ ((π.supportFinsetᶜ).card = 6 ∧ p = 3 ∧ k = 2) := by
   obtain ⟨hLeq, hT5⟩ := h.map_hat_eq_altOn e' hππ hmemC
-  set T := π.supportᶜ with hTdef
+  set T := π.supportFinsetᶜ with hTdef
   have hlie := h.lieModel_hat e' hππ hmemC hk hs5 hLsl
   let eL : ↥(hatOf K L) ≃* alternatingGroup ↥T :=
     (((hatOf K L).equivMapOfInjective _ (iota_injective e')).trans

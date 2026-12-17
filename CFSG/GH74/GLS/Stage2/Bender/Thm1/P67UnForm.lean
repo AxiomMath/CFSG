@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherSemilinearData
 public import CFSG.GH74.GLS.Stage2.OddAut.CoprimeCrit
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -79,8 +80,8 @@ theorem B_act (x : gramSU h G) (v w : ι → K) :
 theorem act_ext {x y : gramSU h G} (hxy : ∀ v, act x v = act y v) : x = y := by
   apply Subtype.ext
   apply Units.ext
-  exact Matrix.toLin'.injective (LinearMap.ext fun v => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply]; exact hxy v)
+  exact Matrix.mulVecLin_injective (LinearMap.ext fun v => by
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]; exact hxy v)
 
 @[expose] def orthU (h : UnitaryFieldData p f K) (G : Matrix ι ι K) (E : Submodule K (ι → K)) :
     Submodule K (ι → K) where
@@ -171,10 +172,6 @@ section QEp
 variable {p f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData p f K} {ι : Type} [Fintype ι]
   [DecidableEq ι] {G : Matrix ι ι K}
 
-theorem pow_succ_mulVec (N : Matrix ι ι K) (k : ℕ) (v : ι → K) :
-    N ^ (k + 1) *ᵥ v = N *ᵥ (N ^ k *ᵥ v) := by
-  rw [pow_succ', ← Matrix.mulVec_mulVec]
-
 theorem mx_sub_one_mulVec (x : gramSU h G) (v : ι → K) :
     (mx (x : GL ι K) - 1) *ᵥ v = act x v - v := by
   rw [Matrix.sub_mulVec, Matrix.one_mulVec]
@@ -187,7 +184,7 @@ theorem InQ.pow_eq_one [Nonempty ι] (hG : HermGram h G) {E : Submodule K (ι �
   have hNv : ∀ v, N *ᵥ v = act x v - v := fun v => mx_sub_one_mulVec x v
   have h3 : N ^ 3 = 0 := by
     by_contra hne
-    obtain ⟨v, hv⟩ := exists_mulVec_ne_zero hne
+    obtain ⟨v, hv⟩ := ggA6cs_exists_mulVec_ne_zero hne
     apply hv
     have hv1 : N *ᵥ v ∈ E := by rw [hNv]; exact hx.1 v
     have hv2 : N *ᵥ (N *ᵥ v) ∈ orthU h G E := by rw [hNv]; exact hx.2 _ hv1

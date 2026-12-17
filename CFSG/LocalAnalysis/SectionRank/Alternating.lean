@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.CentralLift
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.SectionRank
 open CFSG.Open Equiv
 
 variable {n : ℕ}
-
-theorem threeCycle_apply_of_ne {α : Type*} [DecidableEq α] {a b c x : α} (ha : x ≠ a)
-    (hb : x ≠ b) (hc : x ≠ c) : (swap a b * swap a c) x = x := by
-  rw [Perm.mul_apply, swap_apply_of_ne_of_ne ha hc, swap_apply_of_ne_of_ne ha hb]
 
 abbrev blk (hn : 9 ≤ n) (k j : Fin 3) : Fin n := ⟨3 * k + j, by omega⟩
 
@@ -160,3 +157,19 @@ theorem pRank_alternating_le_two (hn : n ≤ 8) {p : ℕ} (hp : p.Prime) (hp2 : 
   interval_cases p <;> simp_all (config := { decide := true })
 
 end CFSG.SectionRank
+
+end
+
+namespace CFSG.StandardType
+
+public theorem range_conj_map_congr {R R' : Type*} [Group R] [Group R'] (e : R ≃* R') :
+    (MulAut.conj : R →* MulAut R).range.map (MulAut.congr e).toMonoidHom =
+      (MulAut.conj : R' →* MulAut R').range := by
+  apply le_antisymm
+  · rintro y ⟨z, ⟨r, rfl⟩, rfl⟩
+    exact ⟨e r, (congr_conj_eq e r).symm⟩
+  · rintro y ⟨r, rfl⟩
+    exact ⟨MulAut.conj (e.symm r), ⟨e.symm r, rfl⟩, by
+      simpa using congr_conj_eq e (e.symm r)⟩
+
+end CFSG.StandardType

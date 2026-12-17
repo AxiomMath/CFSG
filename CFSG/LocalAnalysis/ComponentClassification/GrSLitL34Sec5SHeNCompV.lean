@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeKMUW
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeKMURDiagR
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SHeThird
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafAlt
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -34,7 +35,7 @@ theorem isPComponent_of_center (hS : SchreierFor Blueprint.Catalog)
     rintro rfl
     rw [orderOf_one] at hv2
     norm_num at hv2
-  have hvtop := HeKC.centralizer_ne_top hsimp hnab hv1
+  have hvtop := asm_centralizer_ne_top hsimp hnab hv1
   obtain ⟨htype, z₁, hz₁, z₂, hz₂, hs₁, hs₂, hn₁, hn₂, hz, hcz⟩ :=
     HeKMC.type_and_pair hset ha hLa hLc hu hMu hMp hne hfix hc
   obtain ⟨hMN, -, -, hMq, -⟩ := diag_data ha hLa hu hMu hMp hne hfix hc
@@ -43,7 +44,7 @@ theorem isPComponent_of_center (hS : SchreierFor Blueprint.Catalog)
   have hMuv : M ≤ centralizer ({u} : Set X) ⊓ centralizer ({v} : Set X) := le_inf hMu hMv
   have huv : u * v = v * u := (mem_centralizer_singleton_iff.mp (hMu hvM)).symm
   obtain ⟨N, hNv, hNp, hMNc, hMNcp, hle, -, heq⟩ := HeK.exists_pump hS hK hu.2.1 huv hvtop hMuv
-    (UnbalancedCorr.isPComponent_subgroupOf_of_le hMuv inf_le_left hMp)
+    (GSThmB.B5a.isPComponent_subgroupOf_of_le hMuv inf_le_left hMp)
   by_cases hNc : conjugate N u = N
   · have hNN : N ⊔ conjugate N u = N := by rw [hNc, sup_idem]
     have hMNc' : M ≤ N ⊓ centralizer ({u} : Set X) := hNN ▸ hMNc

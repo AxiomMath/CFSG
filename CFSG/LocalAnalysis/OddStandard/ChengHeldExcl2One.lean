@@ -77,7 +77,7 @@ theorem sq_mem_zpowers_q_of_central_W (hα1 : α = 1) {w : G} (hw : w ∈ K.c.W)
     exact one_mem _
 
 theorem W_le_P : K.c.W ≤ centralizer (K.c.V : Set G) := fun _ hw =>
-  K.qwSub_le_centralizer_V (mem_sup_right hw)
+  K.qwSub_le_centralizer_V (Subgroup.mem_sup_right hw)
 
 theorem zpowers_q_le_zpowers_t : zpowers d.q ≤ zpowers K.c.t :=
   Subgroup.zpowers_le.2 (by rw [K.c.q_eq]; exact pow_mem (mem_zpowers _) 2)
@@ -257,7 +257,7 @@ theorem isConj_q_pi_of_field_one (hα1 : α = 1) {z : G} (hzX : z ∈ d.X) (hzQS
       group
     rw [e]
     exact K.c.sq_mem_QS K.hα K.h K.hP K.hQ hsX
-  obtain ⟨-, hπ2⟩ := K.fuse_aux hzX hzQS hg₀ hgX (d.S_le_X hxS) (mem_sup_right hxS) hxz hx2 hx1 hx'
+  obtain ⟨-, hπ2⟩ := K.fuse_aux hzX hzQS hg₀ hgX (d.S_le_X hxS) (Subgroup.mem_sup_right hxS) hxz hx2 hx1 hx'
   have h1 : K.c.tau * z = z * (K.c.pi * K.c.tau) := mul_eq_of_cj_eq hzτ
   have h2 : z * K.c.tau = (K.c.pi * K.c.tau) * z := by
     calc z * K.c.tau = z * K.c.tau * (z * z) := by rw [hz2, mul_one]

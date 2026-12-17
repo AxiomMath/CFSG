@@ -10,6 +10,7 @@ public import CFSG.Certificates.Kernel.Spor.PrimSound
 public import CFSG.Monster.B.Co2.PermArr
 public import CFSG.Sporadic.Schreier.PairJ3CertInputs
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Shared.Certificates.Kernel.SporSch.PairJ3.Tab
 
 public section
 
@@ -23,10 +24,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.SporSch
 open CFSG.Sporadic.Schreier CFSG.Sporadic.Schreier.PairF2 CFSG.Monster.B.Co2
 open CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
 open CertificateChecks.KernelSporSch
-
-theorem andT {a b : Bool} (ha : a = true) (hb : b = true) : (a && b) = true := by
-  rw [ha, hb]
-  rfl
 
 theorem with_of (bytes : ByteArray) (S : Array (Array Nat))
     (R : List (List Nat) × List (Nat × List (Nat × Nat × Nat))) (hR : j3StabData = R)
@@ -46,14 +43,8 @@ theorem with_of (bytes : ByteArray) (S : Array (Array Nat))
     j3CertOKWith bytes S = true := by
   unfold j3CertOKWith j3Monomials
   rewrite [j3StabOrbits_def, j3Merges_def, hR]
-  exact andT (andT (andT (andT (andT (andT (andT (andT (andT (andT (andT h1 h2) h3) h4) h5) h6)
+  exact Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro (Bool.and_intro h1 h2) h3) h4) h5) h6)
     h7) h8) h9) h10) h11) h12
-
-theorem arr_eq (j : Nat) (hj : j < 5) : j3StrongArrs[j]! = unpack 6156 13 (PJ3.S j) := by
-  have h := hexTabK_sound PJ3Check.tab j hj
-  rewrite [← PJ3Text.eq] at h
-  rewrite [j3StrongArrs, getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn]
-  exact h
 
 theorem inv_eq (l : Nat) (hl : l < 5) :
     (rawInvs 6156 j3StrongArrs)[l]! = unpack 6156 13 (PJ3.SI l) := by
@@ -79,14 +70,6 @@ theorem inv_lt : decide (j3InvWord < 2 ^ 3240) = true := by
 theorem stab_eq : j3StabData = PJ3St.R := by
   rewrite [j3StabData, PJ3St.eq, tokK_sound PJ3Cert.tok, PJ3Enc.parse_encOM]
   rfl
-
-theorem forms_of (h : Le70Str j3FormsHex) :
-    allLt 6156 (fun r => decide (hexAt j3FormsHex.toUTF8 (810 * r) 810 < 2 ^ 3240)) = true := by
-  rewrite [allLt_iff]
-  intro r _
-  have h' := h.hexAt_lt (810 * r) 810
-  rewrite [(by norm_num : 4 * 810 = 3240)] at h'
-  exact decide_eq_true h'
 
 theorem certOK_of_forms
     (hF : allLt 6156 (fun r => decide (hexAt j3FormsHex.toUTF8 (810 * r) 810 < 2 ^ 3240)) = true) :

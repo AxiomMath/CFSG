@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Defs
 public import CFSG.RankThree.PartOne.K1214.Basic
 public import CFSG.Quasithin.H13.NQCatC2Prod
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -12,40 +14,6 @@ namespace CFSG.Quasithin.H13.NQCat.C2
 open CFSG.QuasithinUnique
 
 variable {A : Type} [Group A] {Q₁ Q₂ : Subgroup A}
-
-theorem le_normalizer_of_forall_comm {X Y : Subgroup A}
-    (hc : ∀ a ∈ X, ∀ b ∈ Y, a * b = b * a) : Y ≤ Subgroup.normalizer (X : Set A) := by
-  intro b hb
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  constructor
-  · intro ha
-    rw [← hc a ha b hb, mul_inv_cancel_right]
-    exact ha
-  · intro ha
-    have := hc _ ha b hb
-    have e : a = b * a * b⁻¹ := by
-      calc a = b⁻¹ * (b * a * b⁻¹ * b) := by group
-        _ = b⁻¹ * (b * (b * a * b⁻¹)) := by rw [this]
-        _ = b * a * b⁻¹ := by group
-    rw [e]
-    exact ha
-
-theorem mem_normalizer_of_conj_mem' [Finite A] {H : Subgroup A} {g : A}
-    (hg : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set A) := by
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact hg x hx
-  have heq : H.map (MulAut.conj g).toMonoidHom = H := Subgroup.eq_of_le_of_card_ge hle
-    (Subgroup.card_map_of_injective (MulAut.conj g).injective).ge
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨hg x, fun hx => ?_⟩
-  rw [← heq] at hx
-  obtain ⟨y, hy, hye⟩ := hx
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hye
-  have : y = x := by simpa using hye
-  rwa [← this]
 
 theorem CommPair.mono (h : CommPair Q₁ Q₂) {Y₁ Y₂ : Subgroup A} (h₁ : Y₁ ≤ Q₁) (h₂ : Y₂ ≤ Q₂) :
     CommPair Y₁ Y₂ :=
@@ -195,7 +163,7 @@ theorem CommPair.perm_img₂ {T D : Subgroup A} (hTQ : T ≤ Q₁ ⊔ Q₂) (hDQ
 theorem CommPair.mem_normalizer_img₁ [Finite A] {X : Subgroup A} {c₁ c₂ : A} (hc₁ : c₁ ∈ Q₁)
     (hc₂ : c₂ ∈ Q₂) (hcX : c₁ * c₂ ∈ Subgroup.normalizer (X : Set A)) :
     c₁ ∈ Subgroup.normalizer (h.img₁ X : Set A) := by
-  apply mem_normalizer_of_conj_mem'
+  apply mem_normalizer_of_forall_conj_mem
   intro a ha
   obtain ⟨b, hb, hab⟩ := h.exists_of_mem_img₁ ha
   have haQ : a ∈ Q₁ := h.img₁_le X ha
@@ -215,7 +183,7 @@ theorem CommPair.mem_normalizer_img₁ [Finite A] {X : Subgroup A} {c₁ c₂ : 
 theorem CommPair.mem_normalizer_img₂ [Finite A] {X : Subgroup A} {c₁ c₂ : A} (hc₁ : c₁ ∈ Q₁)
     (hc₂ : c₂ ∈ Q₂) (hcX : c₁ * c₂ ∈ Subgroup.normalizer (X : Set A)) :
     c₂ ∈ Subgroup.normalizer (h.img₂ X : Set A) := by
-  apply mem_normalizer_of_conj_mem'
+  apply mem_normalizer_of_forall_conj_mem
   intro b hb
   obtain ⟨a, ha, hab⟩ := h.exists_of_mem_img₂ hb
   have hbQ : b ∈ Q₂ := h.img₂_le X hb
@@ -242,7 +210,7 @@ theorem CommPair.img_le_of_sylow {P : Subgroup A} (hP : IsSylowTwoOf P (Y₁ ⊔
   have hP2 : IsPGroup 2 ↥(P.subgroupOf (Q₁ ⊔ Q₂)) := hP.2.1.comap_subtype
   have hX2 : IsPGroup 2 ↥(h.img₁ P ⊔ h.img₂ P) :=
     (hP2.map h.pr1).to_sup_of_normal_left' (hP2.map h.pr2)
-      (le_normalizer_of_forall_comm fun a ha b hb => h.comm a (h.img₁_le P ha) b (h.img₂_le P hb))
+      (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun a ha b hb => h.comm a (h.img₁_le P ha) b (h.img₂_le P hb))
   have hXY : h.img₁ P ⊔ h.img₂ P ≤ Y₁ ⊔ Y₂ :=
     sup_le_sup (h.img₁_le_of_le h₁ h₂ hP.1) (h.img₂_le_of_le h₁ h₂ hP.1)
   have hPX : P ≤ h.img₁ P ⊔ h.img₂ P := by
@@ -278,7 +246,7 @@ theorem CommPair.isSylowTwoOf_inf₁ {P : Subgroup A} (hP : IsSylowTwoOf P (Y₁
     (hP.2.1.to_le inf_le_left)
   have hX2 : IsPGroup 2 ↥(S₁ ⊔ (P ⊓ Y₂)) :=
     hS₁.2.1.to_sup_of_normal_left' (hP.2.1.to_le inf_le_left)
-      (le_normalizer_of_forall_comm fun a ha b hb => h.comm a (h₁ (hS₁.1 ha)) b (h₂ hb.2))
+      (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun a ha b hb => h.comm a (h₁ (hS₁.1 ha)) b (h₂ hb.2))
   have hXY : S₁ ⊔ (P ⊓ Y₂) ≤ Y₁ ⊔ Y₂ := sup_le_sup hS₁.1 inf_le_right
   have hPX : P ≤ S₁ ⊔ (P ⊓ Y₂) :=
     (h.eq_sup_of_sylow h₁ h₂ hP).le.trans (sup_le_sup_right hS₁le _)
@@ -292,7 +260,7 @@ theorem CommPair.isSylowTwoOf_inf₂ {P : Subgroup A} (hP : IsSylowTwoOf P (Y₁
     (hP.2.1.to_le inf_le_left)
   have hX2 : IsPGroup 2 ↥((P ⊓ Y₁) ⊔ S₂) :=
     (hP.2.1.to_le inf_le_left).to_sup_of_normal_left' hS₂.2.1
-      (le_normalizer_of_forall_comm fun a ha b hb => h.comm a (h₁ ha.2) b (h₂ (hS₂.1 hb)))
+      (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm fun a ha b hb => h.comm a (h₁ ha.2) b (h₂ (hS₂.1 hb)))
   have hXY : (P ⊓ Y₁) ⊔ S₂ ≤ Y₁ ⊔ Y₂ := sup_le_sup inf_le_right hS₂.1
   have hPX : P ≤ (P ⊓ Y₁) ⊔ S₂ :=
     (h.eq_sup_of_sylow h₁ h₂ hP).le.trans (sup_le_sup_left hS₂le _)
@@ -313,7 +281,7 @@ theorem le_of_isHallTwoPrimeOf [Finite A] {B M X : Subgroup A} (hB : Lin2.IsHall
   obtain ⟨hBM, hBo, k, hk⟩ := hB
   have hM : Nat.card M = 2 ^ k * Nat.card B := by
     rw [← hk, ← Subgroup.relIndex_mul_card B _, inf_eq_left.mpr hBM]
-  have hsup := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hBX
+  have hsup := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hBX
   have hodd : Odd (Nat.card ↥(X ⊔ B)) := by
     have h1 : Nat.card ↥(X ⊔ B) ∣ Nat.card X * Nat.card B := ⟨_, hsup.symm⟩
     exact Odd.of_dvd_nat (hX.mul hBo) h1

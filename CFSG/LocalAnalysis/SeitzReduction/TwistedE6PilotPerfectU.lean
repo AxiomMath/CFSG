@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotPerfectBasic
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotCentralizerU
+import CFSG.Mathlib.Algebra.CharP.Lemmas
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -34,10 +36,10 @@ theorem commute_xy_two_four (a b : K) :
   refine ⟨(commute_xUnit_two_four a b).1, ?_, ?_, (commute_xUnit_two_four a b).2⟩
   · rw [← pinnedX_neg_single, ← pinnedX_single]
     exact classD4_commute_pinnedX E6Pilot.e6_simplyLaced (IsRoot.neg r2) r4
-      (by rw [iform_neg_left, h0]; norm_num) a b
+      (by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, h0]; norm_num) a b
   · rw [← pinnedX_single, ← pinnedX_neg_single]
     exact classD4_commute_pinnedX E6Pilot.e6_simplyLaced r2 (IsRoot.neg r4)
-      (by rw [iform_neg_right, h0]; norm_num) a b
+      (by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, h0]; norm_num) a b
 
 theorem commute_weylElt_two_four (s t : Kˣ) : Commute (weylElt .E6 K 2 s) (weylElt .E6 K 4 t) := by
   rw [CFSG.Blueprint.Chevalley.weylElt_eq_xUnit_mul, CFSG.Blueprint.Chevalley.weylElt_eq_xUnit_mul]
@@ -203,16 +205,16 @@ theorem zpow_ne_one_of_goodExp {K : Type} [Field K] [CharP K 2] {u : Kˣ} (hu : 
     (hm : GoodExp m) : u ^ m ≠ 1 := by
   obtain ⟨hm0, hm4, hm3⟩ := hm
   by_cases h2 : |m| ≤ 2
-  · exact zpow_ne_one_of_abs_le_two_of_charTwo hu hm0 h2
+  · exact zpow_ne_one_of_abs_le_two hu hm0 h2
   · have h3 : m ≠ 3 := fun h => hm3 (by rw [h]; norm_num)
     have h3' : m ≠ -3 := fun h => hm3 (by rw [h]; norm_num)
     have hm' : m = 4 ∨ m = -4 := by rw [abs_le] at hm4; rw [abs_le] at h2; omega
     have hu2 : u ^ (2 : ℤ) ≠ 1 :=
-      zpow_ne_one_of_abs_le_two_of_charTwo hu (by norm_num) (by norm_num)
+      zpow_ne_one_of_abs_le_two hu (by norm_num) (by norm_num)
     have hu4 : u ^ (4 : ℤ) ≠ 1 := by
       have e : u ^ (4 : ℤ) = (u ^ (2 : ℤ)) ^ (2 : ℤ) := by rw [← zpow_mul]; norm_num
       rw [e]
-      exact zpow_ne_one_of_abs_le_two_of_charTwo hu2 (by norm_num) (by norm_num)
+      exact zpow_ne_one_of_abs_le_two hu2 (by norm_num) (by norm_num)
     rcases hm' with rfl | rfl
     · exact hu4
     · rw [zpow_neg, ne_eq, inv_eq_one]; exact hu4
@@ -250,7 +252,7 @@ theorem commute_of_mem_parabolicRadical_nodes16 [Finite K] [CharP K 2] {v : ModG
   have h1 : (⟨v, hQA hv⟩ : adjointGroup .E6 K) ∈
       perfectCore (centralizer ({E6Pilot.e6ASRep K 1} : Set (adjointGroup .E6 K))) := by
     rw [perfectCore_centralizer_e6ASRep_one]
-    exact mem_sup_left (mem_subgroupOf.2 hv)
+    exact Subgroup.mem_sup_left (mem_subgroupOf.2 hv)
   have h2 := perfectCore_le _ h1
   rw [mem_centralizer_subtype_iff] at h2
   change v ∈ centralizer ({twistedE6ClassU K} : Set (ModGL TwistTag.E6.tag K))
@@ -322,7 +324,7 @@ theorem uRadical_le_perfectCore [CharP K 2] (hf : 2 ≤ f) (hk : Nat.card k = 2 
     have hbC : rootDiagUnit TwistTag.E6.tag b ∈ C₀ := (mem_inf.1 hbmem).2
     have hbchar : ∀ β ∈ TwistTag.E6.diagramOrbit α, rootChar b β ≠ 1 := by
       intro β hβ
-      rw [diagramOrbit_eq_pair_twistedE6Classes, Finset.mem_insert, Finset.mem_singleton] at hβ
+      rw [C2E6Std.RelativeRoots.diagramOrbit_eq_pair, Finset.mem_insert, Finset.mem_singleton] at hβ
       rw [hb, rootChar_twistedE6TorusTuple_of_fixed _ i hlσ]
       rcases hβ with rfl | rfl
       · exact zpow_ne_one_of_goodExp hl1 hgood

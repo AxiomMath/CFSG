@@ -4,7 +4,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourAutomorphisms
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallL34Out
 import all CFSG.LocalAnalysis.ComponentClassification.PSL3FourActionData
-public import Certificates.Certificate2022
 public import CFSG.LinearAlgebra.LinearGroups.LinearTwo
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwo
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueUStatement
@@ -17,6 +16,7 @@ public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter1section3.Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFchapter2.Basic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -28,13 +28,6 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87L34Out
 local notation "Perm42" => Equiv.Perm (Fin 42)
 
 @[expose] def NN : Subgroup Perm42 := S ⊔ zpowers g₄
-
-theorem g₄_pow_three : g₄ ^ 3 = 1 := by
-  have h : dGL ^ 3 = 1 := by
-    apply Units.ext
-    decide
-  unfold g₄
-  rw [← map_pow, h, map_one]
 
 theorem g₅_conj_g₄ : g₅ * g₄ * g₅⁻¹ = g₄⁻¹ := by
   have h := rho_frob (B := dGL) (B' := dGL⁻¹) (by decide) (by decide)
@@ -50,18 +43,16 @@ theorem g₆_conj_g₄ : g₆ * g₄ * g₆⁻¹ = g₄⁻¹ := by
   rw [e, map_inv] at h
   exact h.symm
 
-theorem g₅_comm_g₆ : g₅ * g₆ = g₆ * g₅ := Equiv.ext fun i => by revert i; decide
-
 theorem sq_of_mem_closure_g56 {z : Perm42} (hz : z ∈ closure ({g₅, g₆} : Set Perm42)) :
     z * z = 1 := by
   have key : z * z = 1 ∧ Commute z g₅ ∧ Commute z g₆ := by
     induction hz using Subgroup.closure_induction with
     | mem x hx =>
       rcases hx with rfl | hx
-      · exact ⟨g₅_mul_g₅, Commute.refl _, g₅_comm_g₆⟩
+      · exact ⟨g₅_mul_g₅, Commute.refl _, OddStandard.ChengHeld.H3.g₅_g₆⟩
       · have hx' : x = g₆ := hx
         subst hx'
-        exact ⟨g₆_mul_g₆, g₅_comm_g₆.symm, Commute.refl _⟩
+        exact ⟨g₆_mul_g₆, OddStandard.ChengHeld.H3.g₅_g₆.symm, Commute.refl _⟩
     | one => exact ⟨mul_one 1, Commute.one_left _, Commute.one_left _⟩
     | mul x y hx hy ihx ihy =>
       obtain ⟨hx2, hx5, hx6⟩ := ihx
@@ -247,7 +238,7 @@ end Model
 theorem diag_closure {A : Type} [Group A] (J : Subgroup A) [J.Normal]
     (hJ : LieModel ↥J .PSL 3 2 2) (X : Subgroup A) (hX : Nat.card ↥X = 3) :
     (J ⊔ centralizer (J : Set A) ⊔ X).Normal := by
-  obtain ⟨ψ⟩ := CFSG.ComponentClassification.CatFactsSmall.nonempty_equiv_psl34_of_lieModel hJ
+  obtain ⟨ψ⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel hJ
   obtain ⟨eR, -, hinn⟩ := full_automorphism_action
   let Φ : A →* ↥R :=
     eR.symm.toMonoidHom.comp ((MulAut.congr ψ).toMonoidHom.comp MulAut.conjNormal)

@@ -14,28 +14,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.AlgebraicGroups.SeminaireExp3
 
 namespace CFSG.LieType.AlgebraicGroups
 
-theorem isDomainImage_pinnedXCurve {τ : Tag} {k : Type} [Field k]
-    [IsAlgClosed k]
-    (α : Fin τ.rank → ℤ) :
-    SeminaireExp3.IsDomainImage k
-      (SeminaireExp3.ZariskiGL.pt '' (modGLZariski τ k '' Set.range (pinnedX τ k α))) := by
-  have hbc : ∀ z : Polynomial k →ₐ[k] k,
-      z.comp (unitCo k (wordUnit τ (Polynomial k)
-          (pinnedWord τ (Polynomial k) α Polynomial.X))) =
-        (modGLPoint τ k (pinnedX τ k α (z Polynomial.X))).ofConv := fun z => by
-    rw [comp_unitCo_wordUnit, mapWord_pinnedWord, wordUnit_pinnedWord]
-    rfl
-  refine ⟨Polynomial k, inferInstance, inferInstance, inferInstance, inferInstance,
-    unitCo k (wordUnit τ (Polynomial k) (pinnedWord τ (Polynomial k) α Polynomial.X)), ?_⟩
-  ext y
-  constructor
-  · rintro ⟨_, ⟨_, ⟨c, rfl⟩, rfl⟩, rfl⟩
-    refine ⟨Polynomial.aeval c, ?_⟩
-    show (Polynomial.aeval c).comp _ = _
-    rw [hbc, Polynomial.aeval_X, pt_modGLZariski]
-  · rintro ⟨z, rfl⟩
-    exact ⟨_, ⟨_, ⟨z Polynomial.X, rfl⟩, rfl⟩, by rw [pt_modGLZariski]; exact (hbc z).symm⟩
-
 theorem isConnectedAlgebraicSubgroup_rootSpan {τ : Tag} {k : Type} [Field k]
     [IsAlgClosed k] (S : Set (Fin τ.rank → ℤ)) :
     IsConnectedAlgebraicSubgroup k ((rootSpan τ k S).map (modGLPoint τ k).toMonoidHom) := by

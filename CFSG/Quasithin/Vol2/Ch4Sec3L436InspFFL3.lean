@@ -5,6 +5,8 @@ public import CFSG.LinearAlgebra.SL2MinimalFaithfulZsigmondy
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7aResidual
 public import CFSG.RankThree.PartOne.S11d.PSLRank
 public import CFSG.Timmesfeld.Orders.Bang
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_3
 
 public section
 
@@ -40,25 +42,6 @@ theorem card_modEq_card_fixed {W : Type*} [Finite W] (σ : Equiv.Perm W) {p : �
 section SL3
 
 variable {F : Type} [Field F] [Finite F]
-
-theorem card_sl3 :
-    Nat.card (SpecialLinearGroup (Fin 3) F) =
-      Nat.card F ^ 3 * ((Nat.card F ^ 2 - 1) * (Nat.card F ^ 3 - 1)) := by
-  have := Fintype.ofFinite F
-  have hq : 2 ≤ Fintype.card F := Fintype.one_lt_card
-  rw [Matrix.card_SL_field, Fin.prod_univ_three, Nat.card_eq_fintype_card]
-  simp only [Fin.val_zero, Fin.val_one, Fin.val_two, pow_zero, pow_one]
-  set q := Fintype.card F
-  have h1 : 1 ≤ q := by omega
-  have h2 : q ≤ q ^ 3 := Nat.le_self_pow (by norm_num) q
-  have h3 : q ^ 2 ≤ q ^ 3 := Nat.pow_le_pow_right (by omega) (by norm_num)
-  have h4 : 1 ≤ q ^ 3 := Nat.one_le_pow _ _ (by omega)
-  have h5 : 1 ≤ q ^ 2 := Nat.one_le_pow _ _ (by omega)
-  have e : (q ^ 3 - 1) * (q ^ 3 - q) * (q ^ 3 - q ^ 2) =
-      (q - 1) * (q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1))) := by
-    zify [h1, h2, h3, h4, h5]
-    ring
-  rw [e, Nat.mul_div_cancel_left _ (by omega)]
 
 @[expose] def fixSub (R : Subgroup (SpecialLinearGroup (Fin 3) F)) : Submodule F (Fin 3 → F) where
   carrier := {v | ∀ r ∈ R, (r : Matrix (Fin 3) (Fin 3) F) *ᵥ v = v}
@@ -280,7 +263,7 @@ theorem two_le_pRank_sl3 {p : ℕ} (hp : p.Prime) (hpF : p ∣ Nat.card F - 1) :
     (by rw [Nat.card_units]; exact hpF)
   set Θ := CFSG.RankThree.PartOne.torusTwoHom (n := 3) le_rfl F with hΘ
   have hωp : ω ^ p = 1 := by rw [← hω]; exact pow_orderOf_eq_one ω
-  refine CFSG.RankThree.PartOne.two_le_pRank_of_two_elements hp (e₁ := Θ (ω, 1))
+  refine two_le_pRank_of_commute_independent hp (e₁ := Θ (ω, 1))
     (e₂ := Θ (1, ω)) ((Commute.all (ω, 1) (1, ω)).map Θ) ?_ ?_ ?_
   · rw [← map_pow]
     have : ((ω, 1) : Fˣ × Fˣ) ^ p = 1 := by ext <;> simp [hωp]
@@ -484,7 +467,7 @@ theorem false_of_sl3 {G : Type} [Group G] [Finite G] {L K : Subgroup G} {n m p :
     refine ⟨r, hrdvd, hprim, ?_⟩
     have hcardL : Nat.card ↥L =
         Nat.card F ^ 3 * ((Nat.card F ^ 2 - 1) * (Nat.card F ^ 3 - 1)) := by
-      rw [Nat.card_congr ψ.toEquiv, card_sl3]
+      rw [Nat.card_congr ψ.toEquiv, card_SL_three]
     have hdvd : r ∣ Nat.card ↥L := by
       have h4 : (4 : ℕ) ^ n = 2 ^ (2 * n) := by rw [pow_mul]; norm_num
       have h1 : r ∣ 2 ^ n * (4 ^ n - 1) := Dvd.dvd.mul_left (by rwa [h4]) _

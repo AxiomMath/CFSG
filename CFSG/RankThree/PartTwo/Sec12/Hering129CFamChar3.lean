@@ -28,94 +28,6 @@ section Constrained
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalBalance
 
-private theorem commute_zpowers_of_mem_fixSub {S : Type} [Group S] {s c : S}
-    (hc : c ∈ Lemma510Ns.fixSub (MulAut.conj s)) {h : S} (hh : h ∈ Subgroup.zpowers s) :
-    c * h = h * c := by
-  have hcs : Commute c s := by
-    have := Lemma510Ns.mem_fixSub.1 hc
-    rw [MulAut.conj_apply] at this
-    show c * s = s * c
-    calc c * s = (s * c * s⁻¹) * s := by rw [this]
-      _ = s * c := by group
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
-  exact (hcs.zpow_right k).eq
-
-private theorem fixSub_le_normalizer_zpowers {S : Type} [Group S] (s : S) :
-    Lemma510Ns.fixSub (MulAut.conj s) ≤ Subgroup.normalizer (Subgroup.zpowers s : Set S) := by
-  intro c hc
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  have hcomm : ∀ {x : S}, x ∈ Subgroup.zpowers s → c * x * c⁻¹ = x := fun {x} hx => by
-    rw [commute_zpowers_of_mem_fixSub hc hx]
-    group
-  constructor
-  · intro hh
-    rw [hcomm hh]
-    exact hh
-  · intro hh
-    have e := hcomm hh
-    have hy : h = c * h * c⁻¹ := by
-      calc h = c⁻¹ * (c * h * c⁻¹) * c := by group
-        _ = c⁻¹ * (c * (c * h * c⁻¹) * c⁻¹) * c := by rw [e]
-        _ = c * h * c⁻¹ := by group
-    rw [hy]
-    exact hh
-
-private theorem conj_mem_fixSub_of_mem_normalizer {S : Type} [Group S] {s n c : S}
-    (hn : n ∈ Subgroup.normalizer (Subgroup.zpowers s : Set S))
-    (hc : c ∈ Lemma510Ns.fixSub (MulAut.conj s)) :
-    n * c * n⁻¹ ∈ Lemma510Ns.fixSub (MulAut.conj s) := by
-  have ht : n⁻¹ * s * n ∈ Subgroup.zpowers s := by
-    have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hn) s).1 (Subgroup.mem_zpowers s)
-    simpa using this
-  have hct := commute_zpowers_of_mem_fixSub hc ht
-  rw [Lemma510Ns.mem_fixSub, MulAut.conj_apply]
-  generalize hT : n⁻¹ * s * n = t at ht hct
-  have hs : s = n * t * n⁻¹ := by
-    rw [← hT]
-    group
-  rw [hs]
-  calc n * t * n⁻¹ * (n * c * n⁻¹) * (n * t * n⁻¹)⁻¹ = n * (t * c * t⁻¹) * n⁻¹ := by group
-    _ = n * (c * t * t⁻¹) * n⁻¹ := by rw [← hct]
-    _ = n * c * n⁻¹ := by group
-
-private theorem gLAPPrimeCore_three_eq_bot {G : Type*} [Group G] [Finite G] (N : Subgroup G)
-    (hcen : ∀ h ∈ N, (∀ r ∈ pCoreOf 3 N, h * r = r * h) → h ∈ pCoreOf 3 N) :
-    GLAPPrimeCore 3 ↥N = ⊥ := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  show CFSG.pPrimeCore 3 ↥N = ⊥
-  rw [CFSG.pPrimeCore_eq_bot_iff]
-  intro K hKn hKc
-  have hBn : (CFSG.pCore 3 ↥N).Normal := CFSG.pCore_normal
-  have hBp : IsPGroup 3 (CFSG.pCore 3 ↥N) := CFSG.pCore_isPGroup
-  have hdisj : K ⊓ CFSG.pCore 3 ↥N = ⊥ := by
-    apply (Subgroup.disjoint_of_coprime_natCard ?_).eq_bot
-    obtain ⟨n, hn⟩ := hBp.exists_card_eq
-    rw [hn]
-    exact Nat.Coprime.pow_right _ hKc.symm
-  rw [eq_bot_iff]
-  intro k hk
-  have hcomm : ∀ b ∈ CFSG.pCore 3 ↥N, k * b = b * k := by
-    intro b hb
-    have h1 : k * b * k⁻¹ * b⁻¹ ∈ K ⊓ CFSG.pCore 3 ↥N := by
-      refine ⟨?_, ?_⟩
-      · have h2 := hKn.conj_mem k⁻¹ (K.inv_mem hk) b
-        have h3 : k * b * k⁻¹ * b⁻¹ = k * (b * k⁻¹ * b⁻¹) := by group
-        rw [h3]
-        exact K.mul_mem hk h2
-      · exact (CFSG.pCore 3 ↥N).mul_mem (hBn.conj_mem b hb k) ((CFSG.pCore 3 ↥N).inv_mem hb)
-    rw [hdisj, Subgroup.mem_bot] at h1
-    calc k * b = (k * b * k⁻¹ * b⁻¹) * (b * k) := by group
-      _ = b * k := by rw [h1, one_mul]
-  have hmem := hcen k k.2 (by
-    rintro r ⟨b, hb, rfl⟩
-    exact congrArg Subtype.val (hcomm b hb))
-  obtain ⟨b, hb, hbk⟩ := hmem
-  have hbk' : b = k := Subtype.ext hbk
-  rw [hbk'] at hb
-  have hkb : k ∈ K ⊓ CFSG.pCore 3 ↥N := ⟨hk, hb⟩
-  rwa [hdisj] at hkb
-
 end Constrained
 
 section Char3
@@ -144,11 +56,11 @@ theorem census_false_of_char3 (hD : Census129 c a I X f) (hs : IsSimpleGroup Q)
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hD.orderOf_c]; norm_num)
   have hcen := YS08.LieQ.lieQConstrainedInner_three_holds Q hs hna hS (Subgroup.zpowers c) hQ1 hQ3
   set N : Subgroup Q := Subgroup.normalizer (Subgroup.zpowers c : Set Q) with hN
-  have hCN : Lemma510Ns.fixSub (MulAut.conj c) ≤ N := fixSub_le_normalizer_zpowers c
+  have hCN : Lemma510Ns.fixSub (MulAut.conj c) ≤ N := LieComp.fixSub_conj_le_normalizer_zpowers c
   have hCnorm : ((Lemma510Ns.fixSub (MulAut.conj c)).subgroupOf N).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hCN]
     intro x n hx hn
-    exact conj_mem_fixSub_of_mem_normalizer hn hx
+    exact LieComp.conj_mem_fixSub_conj_of_mem_normalizer hn hx
   have hfix : Sec4.autFix (MulAut.conj c) = Subgroup.centralizer ({c} : Set Q) :=
     Sec4.RonanK429.RowV.autFix_conj_eq_centralizer c
   have hIC : I ≤ Sec4.autFix (MulAut.conj c) := hfix ▸ hD.le_centralizer
@@ -159,11 +71,11 @@ theorem census_false_of_char3 (hD : Census129 c a I X f) (hs : IsSimpleGroup Q)
     rw [← Sec4.Ronan148L.autFix_eq_fixSub]
     exact hIC
   have hsubC : IsSubnormal I (Lemma510Ns.fixSub (MulAut.conj c)) :=
-    Sec4.Ronan148L.open_isSubnormal_of_subgroupOf hIC' (by
+    AGLEmbeddingD2.Tits.GN516.isSubnormal_of_mathlib hIC' (by
       rw [← Sec4.Ronan148L.autFix_eq_fixSub]
       exact hsnC)
   have hsubN : IsSubnormal I N := hsubC.trans (IsSubnormal.step hCN hCnorm (IsSubnormal.refl N))
-  have hbotN : GLAPPrimeCore 3 ↥N = ⊥ := gLAPPrimeCore_three_eq_bot N hcen
+  have hbotN : GLAPPrimeCore 3 ↥N = ⊥ := LieComp.gLAPPrimeCore_three_eq_bot_of_constrained N hcen
   have hbotNof : GLAPPrimeCoreOf 3 N = ⊥ := by
     show (GLAPPrimeCore 3 ↥N).map N.subtype = ⊥
     rw [hbotN, Subgroup.map_bot]
@@ -197,7 +109,7 @@ theorem isChevOfChar_three_projSL_three_nine : IsChevOfChar 3 (projSL 3 (GaloisF
     Sec4.Ronan148L.valid_A (by norm_num) (fun h => absurd h (by norm_num)) fun _ => by
       simp only [TauCeti.PrimePower.card_def]
       norm_num
-  exact ⟨⟨_, hv⟩, YS08.isChevIndexOfChar_of_lieIndexChar_eq (by simp [lieIndexChar]),
+  exact ⟨⟨_, hv⟩, LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.isChevIndexOfChar_of_lieIndexChar' (by simp [lieIndexChar]),
     ⟨(Census.typeAGroupEquivProjSL 2 ⟨3, 2, Fact.out, by norm_num⟩ hv).symm⟩⟩
 
 theorem isChevOfChar_three_projSU_three_nine : IsChevOfChar 3 (projSU 3 3 2) := by
@@ -206,7 +118,7 @@ theorem isChevOfChar_three_projSU_three_nine : IsChevOfChar 3 (projSU 3 3 2) := 
     Sec4.Ronan148L.valid_twistedA le_rfl fun _ => by
       simp only [TauCeti.PrimePower.card_def]
       norm_num
-  exact ⟨⟨_, hv⟩, YS08.isChevIndexOfChar_of_lieIndexChar_eq (by simp [lieIndexChar]),
+  exact ⟨⟨_, hv⟩, LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.isChevIndexOfChar_of_lieIndexChar' (by simp [lieIndexChar]),
     ⟨(Census.typeTwistedAGroupEquivProjSU 2 ⟨3, 2, Fact.out, by norm_num⟩ hv).symm⟩⟩
 
 theorem isChevOfChar_three_projSL_four_three : IsChevOfChar 3 (projSL 4 (GaloisField 3 1)) := by
@@ -215,7 +127,7 @@ theorem isChevOfChar_three_projSL_four_three : IsChevOfChar 3 (projSL 4 (GaloisF
     Sec4.Ronan148L.valid_A (by norm_num) (fun h => absurd h (by norm_num)) fun _ => by
       simp only [TauCeti.PrimePower.card_def]
       norm_num
-  exact ⟨⟨_, hv⟩, YS08.isChevIndexOfChar_of_lieIndexChar_eq (by simp [lieIndexChar]),
+  exact ⟨⟨_, hv⟩, LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3.isChevIndexOfChar_of_lieIndexChar' (by simp [lieIndexChar]),
     ⟨(Census.typeAGroupEquivProjSL 3 ⟨3, 1, Fact.out, Nat.one_pos⟩ hv).symm⟩⟩
 
 end Groups

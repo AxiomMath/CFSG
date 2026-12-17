@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.OrderFifteen.CoreFree
 public import CFSG.Quasithin.Background.B2FactorizationResidual
 public import CFSG.Quasithin.Vol2.Ch4Sec2Lem424N
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore_2
 
 public section
 
@@ -46,11 +49,6 @@ theorem pCore_eq_bot_of_isComponent (hO2 : pCoreOf 2 (⊤ : Subgroup H) = ⊥) {
   have h1 := CFSG.LyonsUnitaryFour.map_pCore_le_pCore_of_isSubnormal (p := 2) hK.2
   rw [← le_bot_iff, ← Subgroup.map_le_map_iff_of_injective K.subtype_injective, Subgroup.map_bot]
   exact h1.trans (pCore_le_pCoreOf_top.trans hO2.le)
-
-omit [Finite H] in
-theorem pCoreOf_eq_bot_of_pCore {K : Subgroup H} (hK : CFSG.pCore 2 ↥K = ⊥) : pCoreOf 2 K = ⊥ := by
-  unfold pCoreOf
-  rw [hK, Subgroup.map_bot]
 
 theorem not_le_of_commutator_ne_bot {V L S M : Subgroup H} (hc : LocConf H V L S M)
     {K : Subgroup H} (hO2K : pCoreOf 2 K = ⊥) (hVK : V ≤ Subgroup.normalizer (K : Set H))

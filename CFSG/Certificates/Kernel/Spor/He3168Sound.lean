@@ -5,6 +5,10 @@ public import CFSG.Certificates.Kernel.Spor.HeVOrb
 public import Certificates.Data.Kernel.He3168K
 public import Certificates.Data.CFSGNative.He.Certificate
 import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -12,24 +16,6 @@ namespace CFSG.KS.HeSub
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.PEnum CFSG.KS.PC CFSG.KS.TBfs CFSG.Perm.Native
   CFSG.Sporadic.Th.Native CFSG.Sporadic.He.Native
-
-theorem set!_get' {α : Type} [Inhabited α] {a : Array α} {i j : Nat} {v : α} (hj : j < a.size) :
-    (a.set! i v)[j]! = if i = j then v else a[j]! := by
-  rw [Array.set!_eq_setIfInBounds, getElem!_pos _ j (by simp; omega), getElem!_pos a j hj]
-  by_cases e : i = j
-  · subst e
-    simp
-  · rw [Array.getElem_setIfInBounds_ne hj e]
-    simp [e]
-
-theorem fold_range'_ind {β : Type} (f : β → Nat → β) (P : Nat → β → Prop) (m : Nat) (b : β)
-    (h0 : P 0 b) (h : ∀ j < m, ∀ b, P j b → P (j + 1) (f b j)) :
-    P m ((List.range' 0 m).foldl f b) := by
-  induction m with
-  | zero => simpa using h0
-  | succ m ih =>
-    rw [List.range'_concat, List.foldl_append]
-    simpa using h m (by omega) _ (ih fun j hj b hb => h j (by omega) b hb)
 
 theorem labelsOf_eq (S : Array Tree) :
     labelsOf S = (List.range' 0 S.size).foldl (fun labs j =>
@@ -81,12 +67,6 @@ theorem labelsOf_get {k : Nat} {S : Array Tree} {CNT : Nat → Nat} {PT : Nat �
         obtain ⟨-, q, hq1, h2⟩ := hz p hp
         exact Or.inr ⟨e, q, by rw [← e]; exact hq1, by rw [← e]; exact h2⟩)
   exact ⟨this.1, fun p hp => this.2 p hp (hz p hp).1⟩
-
-theorem pts_ap {n cnt : Nat} {PTS POS PAR LAB : Nat → Nat} {i : Nat} (hi : i < cnt) :
-    ap (tbfsRec n cnt PTS POS PAR LAB).pts i = r32 PTS i := ap_ofFn hi
-
-theorem pos_ap {n cnt : Nat} {PTS POS PAR LAB : Nat → Nat} {z : Nat} (hz : z < n) :
-    ap (tbfsRec n cnt PTS POS PAR LAB).pos z = r32 POS z := ap_ofFn hz
 
 theorem subRoots_size : subRoots.size = 7 := rfl
 
@@ -160,14 +140,14 @@ theorem heSub_sound {NL : Nat} {letters : Array Table} {lv : Array Nat}
       intro t ht
       rw [hSj j hj] at ht ⊢
       have ht' : t < SCNT j := by simpa [tbfsRec] using ht
-      rw [pts_ap ht', hlab _ ((hR j hj).pt t ht').lt, hq j hj t ht']
+      rw [CertificateChecks.KernelSpor.ONC.rec_pts_ap ht', hlab _ ((hR j hj).pt t ht').lt, hq j hj t ht']
       simp
   · rw [allIn_iff]
     intro p hp
     obtain ⟨h1, h2, h3⟩ := hz p hp
     rw [hlab p hp, hSj _ h1]
     simp only [Bool.and_eq_true, decide_eq_true_eq, inTreeB, beq_iff_eq]
-    rw [pos_ap hp, pts_ap h2, h3]
+    rw [CertificateChecks.KernelSpor.ONC.rec_pos_ap hp, CertificateChecks.KernelSpor.ONC.rec_pts_ap h2, h3]
     simp [tbfsRec, h1, h2]
 
 open CFSG.KS.SporSch.LyM CFSG.KS.HeVO in
@@ -182,7 +162,7 @@ theorem colsMat_eq {Q : Nat} {vs : Array (Array Nat)} {c : Nat → Nat}
   funext t
   rw [hv t t.isLt]
   unfold keyOf
-  rw [ofFn_get! _ i.isLt, land_eq, Nat.and_two_pow_sub_one_eq_mod]
+  rw [GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ i.isLt, raw_land, Nat.and_two_pow_sub_one_eq_mod]
   change c t / 2 ^ (12 * i.val) % 2 ^ 12 = Q >>> (600 * i.val + 12 * t.val) % 2 ^ 12
   rw [Nat.shiftRight_eq_div_pow]
   have e := Nat.eq_of_beq_eq_true (allN_spec (hcol t t.isLt) i i.isLt)

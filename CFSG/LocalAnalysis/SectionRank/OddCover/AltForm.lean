@@ -3,6 +3,7 @@ module
 public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.Algebra.Algebra.ZMod
 public import Mathlib.Algebra.CharP.CharAndCard
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
 
 public section
 
@@ -41,15 +42,6 @@ theorem nsmul_nsmul_of_biadd (b : K → K → W) (hadd₁ : ∀ x x' y, b (x + x
       rw [zero_smul, zero_smul, h]
     | succ n ih => rw [succ_nsmul, hadd₂, ih, succ_nsmul]
   rw [hl, hr, smul_smul]
-
-theorem exists_sq_add_sq [Fintype K] (hK : Fintype.card K % 2 = 1) (x : K) :
-    ∃ a c : K, a ^ 2 + c ^ 2 = x := by
-  obtain ⟨a, c, h⟩ := FiniteField.exists_root_sum_quadratic (R := K)
-    (f := Polynomial.X ^ 2) (g := Polynomial.X ^ 2 - Polynomial.C x)
-    (Polynomial.degree_X_pow 2) (Polynomial.degree_X_pow_sub_C (by norm_num) x) hK
-  refine ⟨a, c, ?_⟩
-  simp only [Polynomial.eval_pow, Polynomial.eval_X, Polynomial.eval_sub, Polynomial.eval_C] at h
-  linear_combination h
 
 theorem not_dvd_two_mul_pow_add_one {p f n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 2 ≤ f)
     (hn : n < f) (h9 : p ^ f ≠ 9) : ¬ p ^ f - 1 ∣ 2 * (p ^ n + 1) := by
@@ -125,7 +117,7 @@ theorem square_invariant_alternating_eq_zero {p f : ℕ} [hp : Fact p.Prime] (hp
     fun α β α' β' h h' u v => by rw [add_mul, add_mul, hadd₁, hadd₂, h, h']
   have hall : ∀ α : K, ∃ β, Partner α β := by
     intro α
-    obtain ⟨a, c, hac⟩ := exists_sq_add_sq hodd α
+    obtain ⟨a, c, hac⟩ := exists_sq_add_sq' hodd α
     have hpart : ∀ a : K, ∃ β, Partner (a ^ 2) β := fun a => by
       by_cases ha : a = 0
       · exact ⟨0, by rw [ha, zero_pow two_ne_zero]; exact hzero⟩
@@ -179,3 +171,101 @@ theorem square_invariant_alternating_eq_zero {p f : ℕ} [hp : Fact p.Prime] (hp
   exact not_dvd_two_mul_pow_add_one hp.out hp2 hf (hfin ▸ n.isLt) h9 hdvd
 
 end CFSG.SectionRank.OddCover
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3
+open scoped MatrixGroups
+
+public theorem neg_one_ne_one_SL (F : Type) [Field F] (hp2 : ringChar F ≠ 2) :
+    (-1 : SL(2, F)) ≠ 1 := by
+  intro h
+  apply Ring.neg_one_ne_one_of_char_ne_two hp2
+  have h00 := congrArg (fun M : SL(2, F) => (M : Matrix (Fin 2) (Fin 2) F) 0 0) h
+  simpa using h00
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3
+
+namespace CFSG.StandardType.ClassicalPosition
+
+end CFSG.StandardType.ClassicalPosition
+
+namespace CFSG
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.S267.Gen.neg_one_ne_one_of_card_pow {K : Type} [Field K] [Finite K] {p m : ℕ} (hp : p.Prime)
+    (hp2 : p ≠ 2) (hK : Nat.card K = p ^ m) : (-1 : K) ≠ 1 := by
+  have : Fact p.Prime := ⟨hp⟩
+  have : Fintype K := Fintype.ofFinite K
+  have hc : CharP K p :=
+    charP_of_card_eq_prime_pow (f := m) (by rw [← Nat.card_eq_fintype_card, hK])
+  intro h
+  have h2 : (2 : K) = 0 := by
+    have : (1 : K) + 1 = 0 := by
+      nth_rewrite 2 [← h]
+      simp
+    simpa [one_add_one_eq_two] using this
+  have : ((2 : ℕ) : K) = 0 := by exact_mod_cast h2
+  have hd := (CharP.cast_eq_zero_iff K p 2).1 this
+  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 hd)
+
+end CFSG
+
+namespace CFSG
+
+public theorem two_eq_zero_of_natCard_pow {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n) :
+    (2 : K) = 0 := by
+  have := Fintype.ofFinite K
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have : CharP K 2 := charP_of_card_eq_prime_pow (f := n) (by rw [← Nat.card_eq_fintype_card, hK])
+  exact_mod_cast CharP.cast_eq_zero K 2
+
+end CFSG
+
+namespace CFSG
+
+public theorem k328dpso_mu_sq_ne_one {E : Type} [Field E] {ω : E}
+    (hω : ω ^ 2 + ω + 1 = 0) (hω1 : ω ≠ 1) : ω ^ 2 ≠ 1 := by
+  intro h
+  have hfac : (ω - 1) * (ω + 1) = 0 := by linear_combination h
+  rcases mul_eq_zero.mp hfac with h1 | h1
+  · exact hω1 (sub_eq_zero.mp h1)
+  · have hωeq : ω = -1 := by linear_combination h1
+    rw [hωeq] at hω
+    norm_num at hω
+
+end CFSG
+
+namespace CFSG.RankThree.PartOne.KFU
+open Matrix
+variable {K : Type} [Field K] [CharP K 2]
+
+public theorem _root_.CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KPLeviSub.card_center_SL_two : Nat.card (Subgroup.center (SpecialLinearGroup (Fin 2) K)) = 1 := by
+  rw [Nat.card_eq_one_iff_unique]
+  refine ⟨⟨fun a b => ?_⟩, ⟨1⟩⟩
+  have hbot : ∀ z : ↥(Subgroup.center (SpecialLinearGroup (Fin 2) K)), z = 1 := by
+    intro z
+    obtain ⟨r, hr, hrz⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 z.2
+    rw [Fintype.card_fin] at hr
+    have hr1 : r = 1 := by
+      have h2 : (r - 1) ^ 2 = 0 := by
+        have : (r - 1) ^ 2 = r ^ 2 - 2 * r + 1 := by ring
+        rw [this, hr, CharTwo.two_eq_zero, zero_mul, sub_zero]
+        exact CharTwo.add_self_eq_zero 1
+      exact sub_eq_zero.1 (pow_eq_zero_iff two_ne_zero |>.1 h2)
+    apply Subtype.ext
+    apply Subtype.ext
+    rw [← hrz, hr1]
+    simp
+  exact (hbot a).trans (hbot b).symm
+
+end CFSG.RankThree.PartOne.KFU
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieComp.OmegaAux.A
+
+public theorem ringChar_eq_of_card {E : Type} [Field E] [Fintype E] {a b : ℕ} (ha : a.Prime)
+    (h : Fintype.card E = a ^ b) : ringChar E = a := by
+  have : Fact a.Prime := ⟨ha⟩
+  have : CharP E a := charP_of_card_eq_prime_pow h
+  exact ringChar.eq E a
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieComp.OmegaAux.A

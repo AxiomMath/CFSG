@@ -12,7 +12,6 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LocalAnalysis.ComponentClassification.BlockCentralSylowEquality
 public import CFSG.LocalAnalysis.ComponentClassification.BlockFourFactorSupport
 public import CFSG.LocalAnalysis.ComponentClassification.BlockLargeProductInvolutions
@@ -44,7 +43,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpWedg
 public import CFSG.LocalAnalysis.ComponentInitial.LayerComponentOrbit
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalStandardFormsRegular
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.CentralInvolutionStructure
@@ -99,31 +97,17 @@ public import CFSG.Sporadic.SmallOddCore.CheckSpec
 public import CFSG.StronglyEmbedded
 public import CFSG.Walter.Defs
 public import CFSG.YGroups.Y322Central
-public import Certificates.Certificate1
 public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
 public import Certificates.Certificate119
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate122
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
-public import Certificates.Certificate2267
 public import Certificates.Certificate2326
 public import Certificates.Certificate3006
 public import Certificates.Certificate3008
@@ -132,11 +116,21 @@ public import Certificates.Certificate3077
 public import Certificates.Certificate3082
 public import Certificates.Certificate3083
 public import Certificates.Certificate3951
-public import Certificates.Certificate8026Base
 public import Certificates.Certificate9130
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.GroupTheory.PGroup
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+public import Certificates.Certificate2264
+public meta import Certificates.Certificate2264
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -234,7 +228,7 @@ theorem kerIn_eq_pCoreOf_of_L27
       orderOf_dvd_iff_pow_eq_one.1 ((orderOf_dvd_natCard _).trans hdvd)
     have := congrArg Subtype.val h2
     simpa [pow_two] using this
-  have hQT : pCoreOf 2 H ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hmp.isSylow
+  have hQT : pCoreOf 2 H ≤ T := pCoreOf_le_of_isSylowTwoOf hmp.isSylow
   have hker_triv : ∀ (k : ↥H) (hk : k ∈ K'), E2P.starMap M H k = 1 → π₁ k = 1 := by
     intro k hk hk1
     have hy : (⟨π₁ k, k, hk, rfl⟩ : ↥Kb) ∈ π.ker := by
@@ -252,7 +246,7 @@ theorem kerIn_eq_pCoreOf_of_L27
       have : k ∈ (E2P.starMap M H).ker := hk1
       rw [E2P.ker_starMap] at this
       exact Subgroup.mem_subgroupOf.1 this
-    obtain ⟨m, hm⟩ := E2.exists_pow_two_pow_eq_one hmp.isSylow.2.1 (hQT hkk)
+    obtain ⟨m, hm⟩ := exists_pow_two_pow_eq_one hmp.isSylow.2.1 (hQT hkk)
     have hk2 : (k : G) ^ 2 ^ (m + 1) = 1 := by
       calc (k : G) ^ 2 ^ (m + 1) = ((k : G) * k) ^ 2 ^ m := by rw [pow_succ', pow_mul, pow_two]
         _ = 1 := hm

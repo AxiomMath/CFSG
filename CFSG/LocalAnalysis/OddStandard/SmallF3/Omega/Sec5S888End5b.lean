@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888YGold
 public import CFSG.GH74.GLS.C3.Layer1.Th2P412GoldY
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -97,7 +98,7 @@ theorem four_le_card_inf_component (hN11b : S_N11b) {Y : Type} [Group Y] [Finite
   have hDcomm' : IsMulCommutative (D : Subgroup Y) :=
     ⟨⟨fun x y => Subtype.ext (hDcomm x x.2 y y.2)⟩⟩
   have hΩcomm : IsMulCommutative (Omega1 (D : Subgroup Y)) :=
-    GoldY.isMulCommutative_of_le (CFSG.Goldschmidt.GoldType.omega1_le (D : Subgroup Y)) hDcomm'
+    abelian_of_le (CFSG.Goldschmidt.GoldType.omega1_le (D : Subgroup Y)) hDcomm'
   have h4 : 4 ≤ Nat.card (Omega1 (TQ : Subgroup (↥J ⧸ Subgroup.center ↥J))) :=
     (hN11b _ htype TQ (hcomm hΩcomm)).1
   rw [hcardΩ] at h4

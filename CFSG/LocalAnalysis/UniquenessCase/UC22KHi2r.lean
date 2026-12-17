@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22ue
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22ul
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22xf
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -29,7 +30,7 @@ noncomputable abbrev fStar (D : Data G) : Subgroup (Bar2 D.M) :=
   ((CFSG.fittingSubgroup ↥(cStar D)).map (cStar D).subtype) ⊔ ((CFSG.layer ↥(cStar D)).map (cStar D).subtype)
 
 theorem cStar_normal (D : Data G) : (cStar D).Normal :=
-  uc22p22u_barImage_normal (uc22p22u_normalizes_cent (P22x.uc22p22xf_hV D))
+  uc22p22u_barImage_normal (normalizer_inf_centralizer (P22x.uc22p22xf_hV D))
 
 theorem layer_cStar_normal (D : Data G) : ((CFSG.layer ↥(cStar D)).map (cStar D).subtype).Normal := by
   have := cStar_normal D
@@ -44,13 +45,13 @@ theorem fStar_normal (D : Data G) : (fStar D).Normal := by
 
 theorem centralizer_fStar_normal (D : Data G) : (centralizer (fStar D : Set (Bar2 D.M))).Normal := by
   have := fStar_normal D
-  exact uc22p21c_normal_centralizer (fStar D)
+  exact normal_centralizer_of_normal (fStar D)
 
 end P22k2
 
 open P22k2
 
-theorem rad118_le_M (D : Data G) : rad118 D ≤ D.M := uc22p21c_barPreimage_le _ _
+theorem rad118_le_M (D : Data G) : rad118 D ≤ D.M := PartTwo.s13_barPreimage_le _ _
 
 theorem pCoreOf_le_rad118 (D : Data G) : pCoreOf 2 D.M ≤ rad118 D := by
   intro x hx
@@ -117,7 +118,7 @@ theorem rad118_lift (D : Data G) (h118U : C118 D ⊥ D.U) :
     rw [map_mul, hq1, mul_one]
     exact hc'
   have hnorm : D.M ≤ normalizer ((D.M ⊓ centralizer (D.U : Set G) : Subgroup G) : Set G) :=
-    uc22p22u_normalizes_cent (P22x.uc22p22xf_hV D)
+    normalizer_inf_centralizer (P22x.uc22p22xf_hV D)
   have hcc : ((q⁻¹ * c₀ * q : ↥D.M) : G) ∈ D.M ⊓ centralizer (D.U : Set G) := by
     have h1 := (Subgroup.mem_normalizer_iff.1 (hnorm (q⁻¹ : ↥D.M).2) (c₀ : G)).1 hc₀
     simpa [mul_assoc] using h1

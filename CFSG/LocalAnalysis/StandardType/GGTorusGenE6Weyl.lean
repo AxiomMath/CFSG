@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTorusGenE6Defs
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL48TBBridge
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL48TBPosition
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -92,7 +93,7 @@ theorem weylLift_mem_normalizer_twE6
     {T : Subgroup L'} {w : Fin 6 → L'}
     (hT : GGE6ThreeStrongWitness (ggQuotHom θ).ker (ggGamma L' hE).range T w) (i : Fin 6) :
     ((w i : L') : M) ∈ Subgroup.normalizer (E : Set M) := by
-  apply TableBBridge.mem_normalizer_of_conj_mem
+  apply CFSG.mem_normalizer_of_forall_conj_mem
   intro e he
   have hmemA : ggGamma L' hE ⟨e, he⟩ ∈ (ggGamma L' hE).range := ⟨⟨e, he⟩, rfl⟩
   obtain ⟨hmemT, hpow3⟩ := hT.2.2.2.1 i (ggGamma L' hE ⟨e, he⟩) hmemA

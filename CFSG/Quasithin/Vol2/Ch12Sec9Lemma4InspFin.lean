@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4Red
 public import CFSG.Quasithin.Vol2.Ch12Sec9Lemma4Insp
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -12,7 +13,7 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin
 theorem g112Inspect1294_of
     (hSeven : G112ConclSeven) : G112Inspect1294 := by
   intro V _ _ _ B Γ v₁ W X X₀ hG111 hsqtk hfix Q _ ψ hQ hψΓ hΓψ hne
-  have := L1294I.finite_glv (V := V)
+  have := finite_gl (V := V)
   have hA : ¬ IsList1293Two Q := fun h2 => by
     obtain ⟨hbig, h7, h3⟩ := L1294Q.list2 h2 hne
     exact L1294I.false_of_list2 hG111 hfix hψΓ hΓψ hne hbig h7 h3

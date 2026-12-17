@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RNW
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RNConj
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RNUniq
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RH
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -72,10 +73,10 @@ theorem sigma_norm_W {s : G} (hS : S16Gen S s z t) {σ : G} (hσ2 : σ * σ = 1)
       refine sup_le (fun d hd => ?_) (fun e he => ?_)
       · show (MulAut.conj σ).toMonoidHom d ∈ Dsub s z ⊔ E
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-        exact mem_sup_left (OuterS16Ctx.sigma_norm_D hS hσz hσs d hd)
+        exact Subgroup.mem_sup_left (OuterS16Ctx.sigma_norm_D hS hσz hσs d hd)
       · show (MulAut.conj σ).toMonoidHom e ∈ Dsub s z ⊔ E
         simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-        exact mem_sup_right ((mem_normalizer_iff.1 hσE e).1 he)
+        exact Subgroup.mem_sup_right ((mem_normalizer_iff.1 hσE e).1 he)
     intro w hw
     have := hle hw
     simpa [MulAut.conj_apply] using this
@@ -120,12 +121,12 @@ theorem sigma_not_mem_W {s : G} (hS : S16Gen S s z t) {σ : G} (hσz : σ * z = 
   · apply hσL
     rw [h1, one_mul] at hde
     rw [hde]
-    exact mem_sup_left (hELL he)
+    exact Subgroup.mem_sup_left (hELL he)
   · exact hnz (h1 ▸ hd)
   · apply hσL
     rw [h1] at hde
     rw [hde]
-    exact mem_sup_left (L.mul_mem (hELL htE) (hELL he))
+    exact Subgroup.mem_sup_left (L.mul_mem (hELL htE) (hELL he))
   · apply hnz
     have h2 : t⁻¹ * d ∈ Dsub s z := mul_mem (inv_mem htD) hd
     have h3 : t⁻¹ * d = z := by rw [h1]; group
@@ -209,9 +210,9 @@ theorem fusion_in_normW {s : G} (hS : S16Gen S s z t) {σ : G} (hσ2 : σ * σ =
         _ = d := by rw [hσ2, hσi, hσ2]; group
     rwa [h2] at h1
   set S₀ : Subgroup G := D0 ⊔ zpowers σ with hS₀def
-  have hS₀2 : IsPGroup 2 S₀ := hD02.to_sup_of_normal_left' (isPGroup_zpowers_of_sq hσ2) hσnorm
+  have hS₀2 : IsPGroup 2 S₀ := hD02.to_sup_of_normal_left' (isPGroup_zpowers_of_mul_self hσ2) hσnorm
   have hS₀C : S₀ ≤ centralizer (E0 : Set G) := sup_le hD0C (zpowers_le.2 hσC)
-  have hσS₀ : σ ∈ S₀ := mem_sup_right (mem_zpowers σ)
+  have hσS₀ : σ ∈ S₀ := Subgroup.mem_sup_right (mem_zpowers σ)
   have hS₀card : Nat.card ↥S₀ = 16 := by
     have hle16 : Nat.card ↥S₀ ≤ 16 := by
       rw [← hS₁card]

@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Transfer
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,17 +21,6 @@ theorem NoPerfectTripleCover.noPerfectCentralCover {G : Type*} [Group G]
   fun E _ π hπ hE _ => h E π hπ hE
 
 open scoped commutatorElement IsMulCommutative
-
-private theorem commutatorElement_mul_central {G : Type*} [Group G] (x y : G) {c d : G}
-    (hc : c ∈ Subgroup.center G) (hd : d ∈ Subgroup.center G) : ⁅x * c, y * d⁆ = ⁅x, y⁆ := by
-  have hc' : ∀ g : G, c * g * c⁻¹ = g := fun g => by
-    rw [← Subgroup.mem_center_iff.1 hc g, mul_inv_cancel_right]
-  have hd' : ∀ g : G, d * g * d⁻¹ = g := fun g => by
-    rw [← Subgroup.mem_center_iff.1 hd g, mul_inv_cancel_right]
-  calc ⁅x * c, y * d⁆ = x * (c * (y * d) * c⁻¹) * x⁻¹ * d⁻¹ * y⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = x * y * (d * x⁻¹ * d⁻¹) * y⁻¹ := by rw [hc']; group
-    _ = ⁅x, y⁆ := by rw [hd', commutatorElement_def]
 
 theorem ker_inf_commutator_eq_bot {X : Type} {Q : Type*} [Group X] [Group Q]
     [Group.IsPerfect Q] {p : ℕ} (hp : p.Prime) (hQ : NoPerfectCentralCover p Q) (ψ : X →* Q)
@@ -62,7 +52,7 @@ theorem ker_inf_commutator_eq_bot {X : Type} {Q : Type*} [Group X] [Group Q]
     intro a _ b _
     obtain ⟨y, hy, hya⟩ := hdec a
     obtain ⟨y', hy', hyb⟩ := hdec b
-    have e := commutatorElement_mul_central y y' (hc hya) (hc hyb)
+    have e := comm_mul_central y y' (hc hya) (hc hyb)
     rw [mul_inv_cancel_left, mul_inv_cancel_left] at e
     rw [e]
     exact Subgroup.commutator_mem_commutator hy hy'

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec4G2OffTwo
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -25,17 +26,12 @@ theorem claim_transport {M M' : Type} [CommGroup M] [CommGroup M'] (e : M ≃* M
     hne ((Subgroup.map_eq_bot_iff_of_injective _ hinj).1 h)
   have hff' : Nat.card M' ≤ Nat.card (B.map (MulAut.congr e).toMonoidHom) *
       Nat.card (fixV (B.map (MulAut.congr e).toMonoidHom)) := by
-    rw [Subgroup.card_map_of_injective hinj, fixV_map_congr,
+    rw [Subgroup.card_map_of_injective hinj, H11P.fixV_map_congr,
       Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective, ← Nat.card_congr e.toEquiv]
     exact hff
   have h := h' _ hle hne' (isElemAbelian2_map_congr e hea) hff'
-  rw [commV_map_congr, fixV_map_congr] at h
+  rw [commV_map_congr, H11P.fixV_map_congr] at h
   exact Subgroup.map_injective (f := e.toMonoidHom) e.injective h
-
-theorem congr_eq_conj {M : Type} [CommGroup M] (x a : MulAut M) :
-    MulAut.congr x a = x * a * x⁻¹ := by
-  ext m
-  rfl
 
 section Two
 
@@ -82,10 +78,10 @@ theorem claim_of_sylow {M : Type} [CommGroup M] (ρ : ↥(quasithinG2 (ZMod 2)) 
   have hcardB : Nat.card B₁ = Nat.card Bh := by
     rw [hB₁def, Subgroup.card_map_of_injective hcinj, ← hB₀, Subgroup.card_map_of_injective hρ]
   have hfix : Nat.card (fixV (B₁.map ρ)) = Nat.card (fixV Bh) := by
-    rw [hmap, fixV_map_congr,
+    rw [hmap, H11P.fixV_map_congr,
       Subgroup.card_map_of_injective (f := (ρ g).toMonoidHom) (ρ g).injective]
   have h := hS B₁ hB₁S hB₁ne hB₁c hB₁2 (by rw [hcardB, hfix]; exact hff)
-  rw [hmap, commV_map_congr, fixV_map_congr] at h
+  rw [hmap, commV_map_congr, H11P.fixV_map_congr] at h
   exact Subgroup.map_injective (f := (ρ g).toMonoidHom) (ρ g).injective h
 
 theorem offenderClaim_two_O : OffenderClaim (g2OAct (ZMod 2)).range :=
@@ -269,7 +265,7 @@ theorem congr_modOEquivK_symm (g : ↥(quasithinG2 K)) :
   ext v
   obtain ⟨u, rfl⟩ := (modOEquivK hK).symm.surjective v
   apply (modOEquivK hK).injective
-  rw [congr_apply_eq, MulEquiv.apply_symm_apply, modOEquivK_act, MulEquiv.apply_symm_apply]
+  rw [spinAt_congr_apply, MulEquiv.apply_symm_apply, modOEquivK_act, MulEquiv.apply_symm_apply]
 
 omit [Finite K] in
 theorem congr_modQEquivK_symm (g : ↥(quasithinG2 K)) :
@@ -278,7 +274,7 @@ theorem congr_modQEquivK_symm (g : ↥(quasithinG2 K)) :
   ext v
   obtain ⟨u, rfl⟩ := (modQEquivK hK).symm.surjective v
   apply (modQEquivK hK).injective
-  rw [congr_apply_eq, MulEquiv.apply_symm_apply, modQEquivK_act, MulEquiv.apply_symm_apply]
+  rw [spinAt_congr_apply, MulEquiv.apply_symm_apply, modQEquivK_act, MulEquiv.apply_symm_apply]
 
 end Field
 

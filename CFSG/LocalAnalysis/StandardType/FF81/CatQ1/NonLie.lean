@@ -43,12 +43,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -91,7 +88,7 @@ private theorem exists_conj_of_card_outer_not_three_dvd {K G : Type*} [Group K] 
     refine (QuotientGroup.eq_one_iff α).1 ?_
     simpa [q] using hq_one
   have hβ_inner : β ∈ inner K :=
-    CFSG.HardMathSupport.Lang.Coordinator.congr_mem_inner_iff e β |>.1 hα_inner
+    HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e β |>.1 hα_inner
   obtain ⟨k, hk⟩ := hβ_inner
   exact ⟨k, hk.symm⟩
 

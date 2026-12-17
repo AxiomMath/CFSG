@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoExceptionalCo1HoltFreeEleven
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltFiveQbarComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -98,7 +99,7 @@ theorem isEmpty_componentIndex_of_eleven
         right_inv := fun _ => rfl }
   have hCτ : ∀ x ∈ C, (σ ^ 120) x ∈ C := by
     intro x hx
-    refine ⟨pow_apply_mem hσA 120 hx.1, mem_centralizer_iff.mpr fun y hy => ?_⟩
+    refine ⟨autPow_apply_mem hσA 120 hx.1, mem_centralizer_iff.mpr fun y hy => ?_⟩
     obtain ⟨y', hy', rfl⟩ := hτ' y hy
     rw [← map_mul, ← map_mul, mem_centralizer_iff.mp hx.2 y' hy']
   have hCu : C ≤ zpowers u := by
@@ -132,7 +133,7 @@ theorem isEmpty_componentIndex_of_eleven
     omega
   have hWK : ∀ e ∈ A, e * σ e ∈ K.1 := by
     rcases eleven_invariant_of_pow hA2 hAc σ hσA hσ11 hu h120 (inf_le_left : A ⊓ K.1 ≤ A)
-        (fun x hx => ⟨pow_apply_mem hσA 120 hx.1, hτ x hx.2⟩) with h | h
+        (fun x hx => ⟨autPow_apply_mem hσA 120 hx.1, hτ x hx.2⟩) with h | h
     · exfalso
       have h1 := Subgroup.card_le_of_le h
       rw [hcardu] at h1
@@ -180,7 +181,7 @@ theorem isEmpty_componentIndex_of_eleven
     exact mul_mem hpS h1
   have hAΩ : ∀ x : K.1, (x : Y) ∈ A → (QuotientGroup.mk x : K.1 ⧸ center K.1) ∈ Ω := by
     intro x hx
-    refine GoldType.mem_omega1 ?_ ?_
+    refine G310.mem_omega1 ?_ ?_
     · rw [hTLcoe]
       refine ⟨x, ?_, rfl⟩
       have hxS : (x : Y) ∈ (Sb : Subgroup Y) ⊓ K.1 := ⟨hAS hx, x.2⟩

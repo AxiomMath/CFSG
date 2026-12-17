@@ -29,9 +29,4 @@ theorem card_dvd_card_mul_of_stabilizer_le {H X : Type*} [Group H] [MulAction H 
   rw [orbitRel.Quotient.orbit_mk, ← hos, mul_comm]
   exact mul_dvd_mul_right hdvd _
 
-theorem card_dvd_of_stabilizer_eq_bot {H X : Type*} [Group H] [MulAction H X] [Finite H]
-    [Finite X] (hfree : ∀ x : X, stabilizer H x = ⊥) : Nat.card H ∣ Nat.card X := by
-  have := card_dvd_card_mul_of_stabilizer_le (⊥ : Subgroup H) (fun x => (hfree x).le)
-  simpa [Subgroup.card_bot] using this
-
 end CFSG.UnitaryThreeRecognition

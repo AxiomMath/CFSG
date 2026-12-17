@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Tools
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Props
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1Pumpdown
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T23Tools
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S74Reduce
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public noncomputable section
 
@@ -38,7 +42,7 @@ theorem mem_centralizerResidual_of_two_pow {K : Subgroup X} {t : X}
     have hat : a ∈ centralizer ({t} : Set X) := (mem_inf.mp ha).2
     refine mem_inf.mpr ⟨?_, mul_mem (mul_mem hct hat) (inv_mem hct)⟩
     have hcN : c ∈ normalizer (((pPrimeCore 2 ↥K).map K.subtype : Subgroup X) : Set X) :=
-      UnbalancedGS.normalizer_le_normalizer_map_of_characteristic K (pPrimeCore 2 ↥K)
+      normalizer_le_normalizer_map_characteristic K (pPrimeCore 2 ↥K)
         (le_normalizer hc.1)
     exact (mem_normalizer_iff.mp hcN a).mp (mem_inf.mp ha).1
   have hOodd : Odd (Nat.card ↥(O.subgroupOf C)) := by
@@ -46,7 +50,7 @@ theorem mem_centralizerResidual_of_two_pow {K : Subgroup X} {t : X}
     have hdvd : Nat.card ↥O ∣ Nat.card ↥((pPrimeCore 2 ↥K).map K.subtype) :=
       Subgroup.card_dvd_of_le inf_le_left
     rw [Subgroup.card_map_of_injective K.subtype_injective] at hdvd
-    exact (odd_card_pPrimeCore_two ↥K).of_dvd_nat hdvd
+    exact (OddStandard.ThmC.O2.A8.oc_odd_card ↥K).of_dvd_nat hdvd
   have hJC : J ≤ C := centralizerResidual_le
   have hJn : (J.subgroupOf C).Normal :=
     (normal_subgroupOf_iff_le_normalizer hJC).mpr le_normalizer_centralizerResidual
@@ -55,8 +59,8 @@ theorem mem_centralizerResidual_of_two_pow {K : Subgroup X} {t : X}
     have hw : (⟨w, hwC⟩ : ↥C) = ⟨(j : X), hjC⟩ * ⟨(j : X)⁻¹ * w, mul_mem (inv_mem hjC) hwC⟩ :=
       Subtype.ext (by simp)
     rw [hw]
-    exact mul_mem (mem_sup_left (show (⟨(j : X), hjC⟩ : ↥C) ∈ J.subgroupOf C from j.2))
-      (mem_sup_right (show (⟨(j : X)⁻¹ * w, _⟩ : ↥C) ∈ O.subgroupOf C from
+    exact mul_mem (Subgroup.mem_sup_left (show (⟨(j : X), hjC⟩ : ↥C) ∈ J.subgroupOf C from j.2))
+      (Subgroup.mem_sup_right (show (⟨(j : X)⁻¹ * w, _⟩ : ↥C) ∈ O.subgroupOf C from
         mem_inf.mpr ⟨ho, mul_mem (inv_mem (mem_inf.mp hjC).2) hwt⟩))
   have hNA : O.subgroupOf C ≤ normalizer ((J.subgroupOf C : Subgroup ↥C) : Set ↥C) := by
     rw [normalizer_eq_top_iff.mpr hJn]
@@ -74,7 +78,7 @@ theorem isTwoComponentIn_map_bar {t : X} (ht : orderOf t = 2) {J : Subgroup X}
   set π := QuotientGroup.mk' (pPrimeCore 2 X)
   set C := centralizer ({t} : Set X)
   have htt : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
-  have hodd := odd_card_pPrimeCore_two X
+  have hodd := OddStandard.ThmC.O2.A8.oc_odd_card X
   have hCmap : C.map π = centralizer {(QuotientGroup.mk t : X ⧸ pPrimeCore 2 X)} :=
     map_centralizer_eq hodd htt
   set C' := centralizer ({(QuotientGroup.mk t : X ⧸ pPrimeCore 2 X)} : Set (X ⧸ pPrimeCore 2 X))
@@ -142,7 +146,7 @@ theorem false_of_lemma51e (h51e : Harris82Lemma51e) {Y : Type} [Group Y] [Finite
   obtain ⟨eZ⟩ := L35.nonempty_fusionZStar_quotient_equiv Y
   have hchY : IsSimpleChevalleyOver p ((Y ⧸ pPrimeCore 2 Y) ⧸ center (Y ⧸ pPrimeCore 2 Y)) := by
     obtain ⟨τ, n, f, hm⟩ := hch
-    exact ⟨τ, n, f, GSThmB.OddQuot.lieModel_of_equiv eZ hm⟩
+    exact ⟨τ, n, f, Blueprint.LieModel.of_mulEquiv eZ hm⟩
   have hπ1 : ∀ y : Y, π y = 1 ↔ ρ y ∈ center (Y ⧸ pPrimeCore 2 Y) := fun y =>
     QuotientGroup.eq_one_iff (ρ y)
   have htt : t * t = 1 := by rw [← sq, ← ht, pow_orderOf_eq_one]
@@ -150,7 +154,7 @@ theorem false_of_lemma51e (h51e : Harris82Lemma51e) {Y : Type} [Group Y] [Finite
     apply orderOf_eq_prime
     · rw [← map_pow, sq, htt, map_one]
     · exact fun h1 => htZ ((hπ1 t).mp h1)
-  have hOJ := odd_card_pPrimeCore_two ↥J
+  have hOJ := OddStandard.ThmC.O2.A8.oc_odd_card ↥J
   have htJc : (⟨t, htJ⟩ : ↥J) ∈ center ↥J := mem_center_of_le_centralizer hJ.1 htJ
   have ht' : orderOf (⟨t, htJ⟩ : ↥J) = 2 := by rw [Subgroup.orderOf_mk]; exact ht
   have htbar1 : (QuotientGroup.mk (⟨t, htJ⟩ : ↥J) : ↥J ⧸ pPrimeCore 2 ↥J) ≠ 1 := fun h1 => by
@@ -192,7 +196,7 @@ theorem false_of_lemma51e (h51e : Harris82Lemma51e) {Y : Type} [Group Y] [Finite
       rw [QuotientGroup.mk'_apply, h1, orderOf_one] at h2
       exact absurd h2 (by norm_num)
     have hZ2 : Nat.card ↥(center (↥J ⧸ pPrimeCore 2 ↥J)) = 2 := hcov.2.1
-    have hxt := T23.eq_of_ne_one_of_card_two hZ2 (a := ⟨_, hxc⟩) (b := ⟨_, htbarc⟩)
+    have hxt := eq_of_ne_one_of_card_two hZ2 (a := ⟨_, hxc⟩) (b := ⟨_, htbarc⟩)
       (fun h => hx1 (congrArg Subtype.val h)) (fun h => htbar1 (congrArg Subtype.val h))
     have hxt' : (QuotientGroup.mk x : ↥J ⧸ pPrimeCore 2 ↥J) = QuotientGroup.mk ⟨t, htJ⟩ :=
       congrArg Subtype.val hxt
@@ -221,7 +225,7 @@ theorem false_of_lemma51e (h51e : Harris82Lemma51e) {Y : Type} [Group Y] [Finite
     have hc' : c * t = t * c := mem_centralizer_singleton_iff.mp hc
     change π c ∈ centralizer ({π t} : Set _)
     rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, hc']
-  have hCρ : C.map ρ = centralizer {ρ t} := map_centralizer_eq (odd_card_pPrimeCore_two Y) htt
+  have hCρ : C.map ρ = centralizer {ρ t} := map_centralizer_eq (OddStandard.ThmC.O2.A8.oc_odd_card Y) htt
   have hC0n : ((C.map π).subgroupOf Ct).Normal := by
     rw [normal_subgroupOf_iff hC0]
     rintro _ b ⟨c, hc, rfl⟩ hb
@@ -268,7 +272,7 @@ theorem false_of_lemma51e (h51e : Harris82Lemma51e) {Y : Type} [Group Y] [Finite
   have hγn : γ.range.Normal := by rw [hγr]; exact hC0n
   have hJle : Jt ≤ Ct := (map_mono hJ.1).trans hC0
   have hsub : (Jt.subgroupOf Ct).IsSubnormal := by
-    have h1 := isSubnormal_map_of_range_normal γ hγn hJ.2.1
+    have h1 := isSubnormal_map_of_normal_range γ hγn hJ.2.1
     convert h1 using 1
     ext ⟨y, hy⟩
     constructor
@@ -277,6 +281,6 @@ theorem false_of_lemma51e (h51e : Harris82Lemma51e) {Y : Type} [Group Y] [Finite
     · rintro ⟨c, hc, hcy⟩
       exact ⟨c, hc, congrArg Subtype.val hcy⟩
   exact h51e _ p hp hp2 hchY (π t) hπt Jt ⟨hJle, hsub, hJq⟩ ⟨t, htJ, rfl⟩ r h5
-    (isCoverOf_of_mulEquiv eJ hcov)
+    (S74.isCoverOf_congr eJ hcov)
 
 end CFSG.ComponentClassification.HarrisLit.T1

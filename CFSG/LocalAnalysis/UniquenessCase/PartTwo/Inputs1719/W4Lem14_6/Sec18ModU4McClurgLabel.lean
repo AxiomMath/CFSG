@@ -371,10 +371,6 @@ theorem dim_eq_fourteen_of_single101 {n : ℕ} {l : Lbl n} {i₀ : Fin n}
   unfold Lbl.dim
   exact key.trans h14
 
-private lemma locM_eq_one_iff_aux (x y z : Bool) :
-    locM x y z = 1 ↔ x = false ∧ y = false ∧ z = false := by
-  cases x <;> cases y <;> cases z <;> decide
-
 private lemma locM_eq_fourteen_iff (x y z : Bool) :
     locM x y z = 14 ↔ x = true ∧ y = false ∧ z = true := by
   cases x <;> cases y <;> cases z <;> decide
@@ -416,6 +412,6 @@ theorem single101_of_dim_eq_fourteen {n : ℕ} {l : Lbl n} (h : l.dim = 14) :
     rw [hR] at hdvd'
     exact Nat.dvd_one.1 hdvd'
   obtain ⟨ha, hb, hc⟩ := (locM_eq_fourteen_iff _ _ _).1 h14
-  exact ⟨i₀, fun i hi => (locM_eq_one_iff_aux _ _ _).1 (hone i hi), ha, hb, hc⟩
+  exact ⟨i₀, fun i hi => (Lbl.locM_eq_one_iff _ _ _).1 (hone i hi), ha, hb, hc⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Lem14_6.McClurg

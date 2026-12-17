@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossFamBCDFam
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -21,7 +22,7 @@ theorem isMulCommutative_of_isPGroup_GL_index {K : Type} [Field K] [Finite K] {�
   let ψ : GL ι K ≃* (Module.End K (ι → K))ˣ := Matrix.GeneralLinearGroup.toLin
   have h1 : IsPGroup p (P.map ψ.toMonoidHom) := hP.map ψ.toMonoidHom
   have hfr : Module.finrank K (ι → K) = Fintype.card ι := Module.finrank_fintype_fun_eq_card K
-  exact isMulCommutative_of_map_injective ψ.toMonoidHom ψ.injective
+  exact isMulCommutative_of_map ψ.toMonoidHom ψ.injective
     (isMulCommutative_of_isPGroup_GL (V := ι → K) hp2 hpK he hpe (by rw [hfr]; exact hne) h1)
 
 theorem crossAtOn_of_ambient {d : TauCeti.ValidLieTypeIndex} {q : TauCeti.PrimePower}
@@ -51,7 +52,7 @@ theorem crossAtOn_of_ambient {d : TauCeti.ValidLieTypeIndex} {q : TauCeti.PrimeP
       isMulCommutative_of_isPGroup_GL_index hp2 hpK he hpe hne' hP
     exact isMulCommutative_sylow_of_mulEquiv e'
       (fun R => isMulCommutative_sylow_quotient _
-        (fun P hP => isMulCommutative_of_map_injective H.subtype H.subtype_injective
+        (fun P hP => isMulCommutative_of_map H.subtype H.subtype_injective
           (hGL _ (hP.map _))) R) P
   refine ⟨fun p hp hp5 hS hdp L _ _ hs hiso hn h2 P => core L p hp hp5 hS hdp hiso P,
     fun p hp hp5 hS hdp L _ _ hs hiso hn h3 y hy => ?_⟩

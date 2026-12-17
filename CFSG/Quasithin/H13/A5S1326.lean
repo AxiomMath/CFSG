@@ -5,6 +5,11 @@ public import CFSG.Quasithin.Background.B2FactorizationBridge
 public import CFSG.Quasithin.Background.Equivariance
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Alt
 public import CFSG.Quasithin.H13.A5S135
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.PCore.Transport
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -87,68 +92,20 @@ section General
 
 variable {G : Type} [Group G]
 
-theorem openPCore_eq_pCore' (p : ℕ) (X : Type*) [Group X] :
-    CFSG.Open.pCore p X = CFSG.pCore p X := (CFSG.pCore_eq_open X p).symm
-
-theorem map_conj_centralizer_singleton (a h : G) :
-    (Subgroup.centralizer ({a} : Set G)).map (MulAut.conj h).toMonoidHom =
-      Subgroup.centralizer ({h * a * h⁻¹} : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨c, hc, rfl⟩
-    have hc' : c ∈ Subgroup.centralizer ({a} : Set G) := hc
-    rw [Subgroup.mem_centralizer_singleton_iff] at hc'
-    show h * c * h⁻¹ ∈ Subgroup.centralizer ({h * a * h⁻¹} : Set G)
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    have hc := hc'
-    calc h * c * h⁻¹ * (h * a * h⁻¹) = h * (c * a) * h⁻¹ := by group
-      _ = h * (a * c) * h⁻¹ := by rw [hc]
-      _ = h * a * h⁻¹ * (h * c * h⁻¹) := by group
-  · intro hx
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx
-    refine ⟨h⁻¹ * x * h, ?_, ?_⟩
-    · show h⁻¹ * x * h ∈ Subgroup.centralizer ({a} : Set G)
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      calc h⁻¹ * x * h * a = h⁻¹ * (x * (h * a * h⁻¹)) * h := by group
-        _ = h⁻¹ * ((h * a * h⁻¹) * x) * h := by rw [hx]
-        _ = a * (h⁻¹ * x * h) := by group
-    · show h * (h⁻¹ * x * h) * h⁻¹ = x
-      group
-
-theorem card_map_conj (h : G) (H : Subgroup G) :
-    Nat.card (H.map (MulAut.conj h).toMonoidHom) = Nat.card H :=
-  Subgroup.card_map_of_injective (f := (MulAut.conj h).toMonoidHom) (MulAut.conj h).injective
-
 variable [Finite G]
-
-theorem card_eq_of_isSylowTwoOf {S S' H : Subgroup G} (hS : IsSylowTwoOf S H)
-    (hS' : IsSylowTwoOf S' H) : Nat.card S = Nat.card S' := by
-  obtain ⟨h, -, hconj⟩ := A4.exists_conj_of_isSylowTwoOf hS hS'
-  have : S' = S.map (MulAut.conj h).toMonoidHom := by
-    ext x
-    rw [hconj x]
-    constructor
-    · intro hx
-      exact ⟨h⁻¹ * x * h, hx, by show h * (h⁻¹ * x * h) * h⁻¹ = x; group⟩
-    · rintro ⟨y, hy, rfl⟩
-      have e : h⁻¹ * (h * y * h⁻¹) * h = y := by group
-      show h⁻¹ * (h * y * h⁻¹) * h ∈ S
-      rw [e]
-      exact hy
-  rw [this, card_map_conj]
 
 theorem card_mul_le_of_isMaxElemAbelian {T V A : Subgroup G} (hV : IsElemAbelian 2 V)
     (hVT : V ≤ T) (hA : IsMaxElemAbelian T A) :
     Nat.card V * Nat.card ↥(A ⊓ Subgroup.centralizer (V : Set G)) ≤
       Nat.card A * Nat.card ↥(V ⊓ Subgroup.centralizer (A : Set G)) := by
   have hK : IsElemAbelian 2 (A ⊓ Subgroup.centralizer (V : Set G)) :=
-    B2F.isElemAbelian_mono inf_le_left hA.2.1
+    Fan86.Sigma3.elem_mono inf_le_left hA.2.1
   have hcomm : ∀ k ∈ A ⊓ Subgroup.centralizer (V : Set G), ∀ v ∈ V, k * v = v * k :=
     fun k hk v hv => (Subgroup.mem_centralizer_iff.mp hk.2 v hv).symm
   have hD := B2F.isElemAbelian_sup_of_commute hK hV hcomm
   have hDT : (A ⊓ Subgroup.centralizer (V : Set G)) ⊔ V ≤ T :=
     sup_le (inf_le_left.trans hA.1) hVT
-  have hcard := B2F.card_sup_mul_card_inf_of_commute hcomm
+  have hcard := card_sup_mul_card_inf_of_comm hcomm
   have hle := hA.2.2 _ hDT hD
   have hinf : Nat.card ↥((A ⊓ Subgroup.centralizer (V : Set G)) ⊓ V) ≤
       Nat.card ↥(V ⊓ Subgroup.centralizer (A : Set G)) := by
@@ -156,7 +113,7 @@ theorem card_mul_le_of_isMaxElemAbelian {T V A : Subgroup G} (hV : IsElemAbelian
     show x ∈ Subgroup.centralizer (A : Set G)
     rw [Subgroup.mem_centralizer_iff]
     intro a ha
-    exact B2F.isElemAbelian_comm hA.2.1 ha hx.1.1
+    exact LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 ha hx.1.1
   calc Nat.card V * Nat.card ↥(A ⊓ Subgroup.centralizer (V : Set G))
       = Nat.card ↥(A ⊓ Subgroup.centralizer (V : Set G)) * Nat.card V := mul_comm _ _
     _ = Nat.card ↥((A ⊓ Subgroup.centralizer (V : Set G)) ⊔ V) *
@@ -220,7 +177,7 @@ theorem rho_props_of_isMaxElemAbelian {A : Subgroup G} (hA : IsMaxElemAbelian T 
     rw [this, map_one]
   · rw [← map_mul, ← map_mul]
     congr 1
-    exact Subtype.ext (B2F.isElemAbelian_comm hA.2.1 hb hc)
+    exact Subtype.ext (LocalAnalysis.RankThreeTheoremC.parity_comm hA.2.1 hb hc)
 
 theorem ker_rho_restrict {A : Subgroup G} (hAN : A ≤ Subgroup.normalizer (V : Set G)) :
     (S.frame.ρ.comp (Subgroup.inclusion hAN)).ker =
@@ -237,7 +194,7 @@ theorem le_centralizer_V2_of_isMaxElemAbelian {A : Subgroup G} (hA : IsMaxElemAb
     A ≤ Subgroup.centralizer (S.V2 : Set G) := by
   have hAN : A ≤ Subgroup.normalizer (V : Set G) := hA.1.trans S.frame.T_le
   by_contra hA2
-  obtain ⟨a, haA, ha⟩ := IsConcreteLE.not_le_iff_exists.1 hA2
+  obtain ⟨a, haA, ha⟩ := not_le_iff_exists_mem_notMem.1 hA2
   have hra : ¬ FixW2 (S.frame.ρ ⟨a, hAN haA⟩) := fun h =>
     ha ((S.mem_centralizer_V2_iff ⟨a, hAN haA⟩).2 h)
   have hpa := S.rho_props_of_isMaxElemAbelian hA haA haA
@@ -363,7 +320,7 @@ theorem baum_le_centralizer_V2 : baum T ≤ Subgroup.centralizer (S.V2 : Set G) 
 
 theorem lieModel_L : LieModel (↥L ⧸ CFSG.pCore 2 ↥L) .PSL 2 2 2 := by
   obtain ⟨φ, hφ, hker⟩ := S.a5
-  have hk : φ.ker = CFSG.pCore 2 ↥L := hker.trans (openPCore_eq_pCore' 2 ↥L)
+  have hk : φ.ker = CFSG.pCore 2 ↥L := hker.trans (Open.pCore_eq_pCore 2 ↥L)
   exact Or.inl ⟨by decide,
     CFSG.QuasithinUnique.Ch1.statedClassicalModel_psl_two_four_of_alternating_five
       _ ⟨(QuotientGroup.quotientMulEquivOfEq hk.symm).trans
@@ -436,7 +393,7 @@ theorem isSylowTwoOf_centralizer
     exact (Subgroup.mem_centralizer_iff.mp (S.baum_le_centralizer_V2 hx) v hv).symm
   have hBeq : baum T = baum (T ⊓ Subgroup.centralizer ({v} : Set G)) :=
     baum_eq_of_le hBTv inf_le_left
-  obtain ⟨P, hP, hTvP⟩ := A4.exists_isSylowTwoOf_ge
+  obtain ⟨P, hP, hTvP⟩ := Loc442Q.exists_sylowTwo_ge
     (inf_le_right : T ⊓ Subgroup.centralizer ({v} : Set G) ≤ Subgroup.centralizer ({v} : Set G))
     (S.isPGroup_T.to_le inf_le_left)
   suffices hPT : P ≤ T ⊓ Subgroup.centralizer ({v} : Set G) by
@@ -444,7 +401,7 @@ theorem isSylowTwoOf_centralizer
     exact hP
   by_contra hPT
   obtain ⟨x, hxP, hxTv, hxN⟩ :=
-    exists_mem_normalizer_not_mem hP.2.1 (lt_of_le_of_ne hTvP fun h => hPT h.ge)
+    exists_mem_normalizer_of_lt hP.2.1 (lt_of_le_of_ne hTvP fun h => hPT h.ge)
   have hxB : x ∈ Subgroup.normalizer (baum T : Set G) := by
     rw [hBeq]
     exact normalizer_le_normalizer_baum _ hxN
@@ -618,9 +575,9 @@ theorem isSing_of_conj
       _ = S.z * t := by rw [this]
   have hS2 := isSylowTwoOf_map_conj (isSylowTwoOf_of_le S.h13.sylow hTz)
     ((l' : G) * g * (l : G)⁻¹)
-  rw [map_conj_centralizer_singleton, hhz] at hS2
-  have hcard := card_eq_of_isSylowTwoOf hS1 hS2
-  rw [card_map_conj] at hcard
+  rw [map_centralizer_singleton_conj, hhz] at hS2
+  have hcard := AGLEmbeddingD2.Tits.MsidePrelim.card_eq_of_isSylowTwoOf hS1 hS2
+  rw [F53.card_map_conj] at hcard
   have hTeq : T ⊓ Subgroup.centralizer ({(l' : G) * w * (l' : G)⁻¹} : Set G) = T :=
     Subgroup.eq_of_le_of_card_ge inf_le_left hcard.ge
   apply hw'1
@@ -640,5 +597,71 @@ theorem input1326Two_of
   refine S.isSing_of_conj h1222 h517 (g := g⁻¹) (v := w) (w := v) ?_ hw
   rw [← hgvw]
   group
+
+end CFSG.Quasithin.H13.A5
+
+end
+
+namespace CFSG.Quasithin.H13.A5
+open CFSG.Open
+open CFSG.QuasithinUnique
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G]
+
+public theorem inf_centralizer_eq_bot_of {T Y : Subgroup G} (hT : IsPGroup 2 T)
+    (hTY : T ≤ Subgroup.normalizer (Y : Set G))
+    (h : quasithinOmegaOneCenter T ⊓ Subgroup.centralizer (Y : Set G) = ⊥) :
+    T ⊓ Subgroup.centralizer (Y : Set G) = ⊥ := by
+  set N := T ⊓ Subgroup.centralizer (Y : Set G) with hNdef
+  have hNT : N ≤ T := inf_le_left
+  have hn : (N.subgroupOf T).Normal := by
+    refine (Subgroup.normal_subgroupOf_iff_le_normalizer hNT).mpr fun t ht => ?_
+    refine r5e_mem_normalizer_of_conj (fun x hx => ?_) fun x hx => ?_
+    · refine ⟨T.mul_mem (T.mul_mem ht hx.1) (T.inv_mem ht), ?_⟩
+      exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hTY ht) hx.2
+    · refine ⟨T.mul_mem (T.mul_mem (T.inv_mem ht) hx.1) ht, ?_⟩
+      have := EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (Subgroup.inv_mem _ (hTY ht)) hx.2
+      rwa [inv_inv] at this
+  by_contra hne
+  have hne' : N.subgroupOf T ≠ ⊥ := by
+    intro h'
+    apply hne
+    rw [eq_bot_iff]
+    intro x hx
+    have : (⟨x, hNT hx⟩ : ↥T) ∈ N.subgroupOf T := hx
+    rw [h', Subgroup.mem_bot] at this
+    exact Subgroup.mem_bot.mpr (congrArg Subtype.val this)
+  have : Group.IsNilpotent ↥T := hT.isNilpotent
+  have hW := Group.IsNilpotent.inf_center_ne_bot_of_normal (H := N.subgroupOf T) hne'
+  have hWp : IsPGroup 2 ↥(N.subgroupOf T ⊓ Subgroup.center ↥T) := hT.to_subgroup _
+  obtain ⟨w, hw2⟩ : ∃ w : ↥(N.subgroupOf T ⊓ Subgroup.center ↥T), orderOf w = 2 := by
+    have h1 : 1 < Nat.card ↥(N.subgroupOf T ⊓ Subgroup.center ↥T) :=
+      (Subgroup.one_lt_card_iff_ne_bot _).mpr hW
+    obtain ⟨k, hk⟩ := hWp.exists_card_eq
+    have hk0 : k ≠ 0 := by
+      rintro rfl
+      rw [hk, pow_zero] at h1
+      exact lt_irrefl _ h1
+    exact exists_prime_orderOf_dvd_card' 2 (by rw [hk]; exact dvd_pow_self 2 hk0)
+  have hw1 : ((w : ↥T) : G) ≠ 1 := by
+    intro h'
+    have : w = 1 := Subtype.ext (Subtype.ext h')
+    rw [this, orderOf_one] at hw2
+    exact absurd hw2 (by norm_num)
+  have hwsq : ((w : ↥T) : G) ^ 2 = 1 := by
+    have h1 : w ^ 2 = 1 := hw2 ▸ pow_orderOf_eq_one w
+    have h2 := congrArg (fun x : ↥(N.subgroupOf T ⊓ Subgroup.center ↥T) => ((x : ↥T) : G)) h1
+    simpa using h2
+  have hwN : ((w : ↥T) : G) ∈ N := Subgroup.mem_subgroupOf.mp (Subgroup.mem_inf.mp w.2).1
+  have hwZ : ((w : ↥T) : G) ∈ quasithinOmegaOneCenter T := by
+    refine mem_quasithinOmegaOneCenter_iff.mpr ⟨(w : ↥T).2, ?_, hwsq⟩
+    rw [Subgroup.mem_centralizer_iff]
+    intro t ht
+    exact congrArg Subtype.val
+      (Subgroup.mem_center_iff.mp (Subgroup.mem_inf.mp w.2).2 ⟨t, ht⟩)
+  have hmem : ((w : ↥T) : G) ∈ quasithinOmegaOneCenter T ⊓ Subgroup.centralizer (Y : Set G) :=
+    ⟨hwZ, hwN.2⟩
+  rw [h, Subgroup.mem_bot] at hmem
+  exact hw1 hmem
 
 end CFSG.Quasithin.H13.A5

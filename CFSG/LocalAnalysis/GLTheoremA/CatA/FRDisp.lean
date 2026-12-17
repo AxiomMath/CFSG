@@ -51,7 +51,7 @@ theorem recUnitary_sub {rank n : ℕ} (hrank : 2 ≤ rank) (hn : 1 ≤ n) {p : �
     LargeEvenRecipeUnitary (rank + 1) (2 ^ n)
       (fun R _ I F => Q R I F ∧ SubCond p ⟨.twA, rank, n⟩ R I F) := by
   obtain ⟨K, hF, hfin, hK, hQ⟩ := h
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (f := 2 * n)
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2 * n)
     (by rw [hK, ← pow_mul, mul_comm])
   refine ⟨K, hF, hfin, hK, hQ, fun _ _ _ f hf hord => ?_⟩
   obtain ⟨h1, D, h2, h3⟩ := subBody_unitary (by omega) hn hK hp hp2 ∅ f hf hord
@@ -108,7 +108,7 @@ theorem recTwD3_sub {n : ℕ} (hn : 1 ≤ n) {p : ℕ} (hp : p.Prime) (hp2 : p �
     (h : LargeEvenRecipeUnitary 4 (2 ^ n) Q) :
     LargeEvenRecipeUnitary 4 (2 ^ n) (fun R _ I F => Q R I F ∧ SubCond p ⟨.twD, 3, n⟩ R I F) := by
   obtain ⟨K, hF, hfin, hK, hQ⟩ := h
-  have : CharP K 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (f := 2 * n)
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2 * n)
     (by rw [hK, ← pow_mul, mul_comm])
   refine ⟨K, hF, hfin, hK, hQ, fun _ _ _ f hf hord => ?_⟩
   obtain ⟨h1, D, h2, h3⟩ := subBody_unitary (d := 4) (by omega) hn hK hp hp2 ∅ f hf hord

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.OddStandard.ChengHeldModelStruct4
 public import CFSG.Certificates.Kernel.Spor.PEnumSound
 import CFSG.Certificates.Kernel.L34KSnd.Tab
 public import CFSG.LocalAnalysis.OddStandard.ChengHeldModelMk
+import CFSG.Shared.Certificates.Kernel.Spor.RawSiftK
 
 public section
 
@@ -19,15 +20,6 @@ open CFSG.KLie.CT (andB orB notB)
 open Subgroup
 
 variable {n w : ℕ}
-
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem tabRep_pcomp {x y : ℕ} {a b : Equiv.Perm (Fin n)} (hx : canonK n w (mask w) (n * w) x = true)
-    (hy : canonK n w (mask w) (n * w) y = true) (ha : TabRep (unpack n w x) a)
-    (hb : TabRep (unpack n w y) b) : TabRep (unpack n w (pcomp n w (mask w) x y)) (a * b) := by
-  rw [← comp_unpack' hx hy]
-  exact ha.comp hb
 
 theorem beq_iff_perm {x y : ℕ} {a b : Equiv.Perm (Fin n)}
     (hx : canonK n w (mask w) (n * w) x = true) (hy : canonK n w (mask w) (n * w) y = true)
@@ -62,12 +54,12 @@ theorem exclXiM_of_centSqK (hd : RegData n gens E p) (hgs : gens.size = 7)
     unfold secV
     rw [← hpt 0 (hj7 0 (by omega)), ← hpt 1 (hj7 1 (by omega)), ← hpt 2 (hj7 2 (by omega)),
       ← R.pt_pow, ← R.pt_mul]
-    exact S4Aux.set_cl3 R _ _ _
+    exact Struct2Aux.set3 R _ _ _
   have nV : (secV M).size = M.N := by
     unfold secV
     rw [← hpt 0 (hj7 0 (by omega)), ← hpt 1 (hj7 1 (by omega)), ← hpt 2 (hj7 2 (by omega)),
       ← R.pt_pow, ← R.pt_mul]
-    exact S4Aux.size_cl3 R _ _ _
+    exact Struct2Aux.size3 R _ _ _
   have eW := S4Aux.set_cent_of R nV eV
   have nW := Rep.cent_size (M := M) (secV M)
   have eZ : R.set (secZ M) = (zpowers (x 0) : Set ↥(permGroup n p gens.size)) := by
@@ -105,7 +97,7 @@ theorem exclXiM_of_centSqK (hd : RegData n gens E p) (hgs : gens.size = 7)
     obtain ⟨i, hi, hti⟩ := hrec h
     have hci := hT i hi
     have hk := allN_spec hc i hi
-    rw [strictB_eq, orB_iff, notB_iff] at hk
+    rw [CFSG.KS.PF.strictB_eqP, Sporadic.Co1.Module.Odd.orB73, U45.notB45] at hk
     have hcomm' : ∀ c ∈ [pcomp n w (mask w) (G 0) (G 0), G 1, pcomp n w (mask w) (G 0) (G 2), G 6],
         commP n w (T i) c = true := by
       intro c hc'
@@ -146,7 +138,7 @@ theorem exclXiM_of_centSqK (hd : RegData n gens E p) (hgs : gens.size = 7)
       rw [zpow_natCast, Subgroup.coe_pow, hx 0 (hj7 0 (by omega)), Subgroup.coe_mul, e]
     simp only [List.mem_cons, List.mem_nil_iff, or_false] at hz
     rcases hz with rfl | rfl | rfl | rfl
-    · exact hpow 0 (canon_pidn hsz) (by rw [pow_zero, ← idTab_unpack' hsz]; exact TabRep.idTab) hzb
+    · exact hpow 0 (canon_pidn hsz) (by rw [pow_zero, ← PEnum.idTab_unpack hsz]; exact TabRep.idTab) hzb
     · exact hpow 1 c0 (by rw [pow_one]; exact g0) hzb
     · exact hpow 2 c00 (by rw [pow_two]; exact g00) hzb
     · exact hpow 3 (canonK_pcomp c00 c0)

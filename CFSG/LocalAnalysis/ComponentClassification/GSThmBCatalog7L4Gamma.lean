@@ -15,13 +15,6 @@ open CFSG.ComponentClassification.Burgoyne.PSL (graphLift toGL_graphLift conjAut
 
 variable {k : Type} [Field k]
 
-theorem sl_ext {n : ℕ} {A B : SpecialLinearGroup (Fin n) k}
-    (h : (A : Matrix (Fin n) (Fin n) k) = (B : Matrix (Fin n) (Fin n) k)) : A = B :=
-  Subtype.ext h
-
-theorem det_jj : (jj : Matrix (Fin 2) (Fin 2) k).det = 1 := by
-  simp [jj, Matrix.det_fin_two]
-
 theorem jj_mul_jj : (jj : Matrix (Fin 2) (Fin 2) k) * jj = -1 := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [jj, Matrix.mul_apply, Fin.sum_univ_two]
@@ -36,7 +29,7 @@ theorem jj_mul_inv_transpose (U : SpecialLinearGroup (Fin 2) k) :
 @[expose] def gramM (d : k) : Matrix (Fin 4) (Fin 4) k := bd (d • jj) jj
 
 theorem det_gramM (d : k) : (gramM d).det = d ^ 2 := by
-  rw [gramM, det_bd, det_smul, Fintype.card_fin, det_jj, mul_one, mul_one]
+  rw [gramM, det_bd, det_smul, Fintype.card_fin, CatFactsL4U4.StabU.det_jj, mul_one, mul_one]
 
 @[expose] def gramGL {d : k} (hd : d ≠ 0) : GL (Fin 4) k :=
   GeneralLinearGroup.mkOfDetNeZero (gramM d) (by rw [det_gramM]; exact pow_ne_zero 2 hd)

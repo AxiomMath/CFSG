@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGResJTwA5Sylow
 public import CFSG.LocalAnalysis.StandardType.GGNbrBalance
 import CFSG.GroupTheory.ConjTransport
 import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKD291NilpGrp
+import CFSG.Shared.HardMathSupport.Timmesfeld.ComponentBalance.CoprimeOmega
 
 public section
 

@@ -11,6 +11,9 @@ public import CFSG.RankThree.SteinbergR3ELinearRegularUnipotent
 public import CFSG.RankThree.PartOne.KC.LinearCommutatorOdd
 public import CFSG.RankThree.PartOne.KC.LinearDegreeFive
 public import CFSG.RankThree.PartOne.KC.PlaneReductionGeneral
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
 
 public section
 
@@ -20,7 +23,7 @@ open CFSG CFSG.Assembly
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 open Matrix
 
-private theorem ggL45NtRecLin_isPElt_congr {p : ℕ} {G H : Type*} [Monoid G] [Monoid H]
+public theorem ggL45NtRecLin_isPElt_congr {p : ℕ} {G H : Type*} [Monoid G] [Monoid H]
     (e : G ≃* H) {u : G} (h : GGL45IsPElt p u) : GGL45IsPElt p (e u) := by
   obtain ⟨k, hk⟩ := h
   exact ⟨k, by rw [← map_pow, hk, map_one]⟩
@@ -39,12 +42,12 @@ private theorem ggL45NtRecLin_inner_of_isPElt {n : ℕ} {K : Type} [Field K] [Fi
   have h1 : conjAut n K (g ^ p ^ k) = 1 := by rw [map_pow, hk]
   obtain ⟨c, hc⟩ := CFSG.RankThree.PartOne.KCLinComm.conjAut_eq_one_iff hn (g ^ p ^ k) |>.mp h1
   have hdet : (Matrix.GeneralLinearGroup.det g) ^ (p ^ k) = c ^ n := by
-    rw [← map_pow, ← hc, CFSG.RankThree.PartOne.KCLinPlane.det_scalar_gl_units]
-  obtain ⟨u, hu⟩ := CFSG.RankThree.PartOne.KCLinPlane.exists_pow_eq_of_pow_eq
+    rw [← map_pow, ← hc, ggK1Al_det_scalar_units]
+  obtain ⟨u, hu⟩ := exists_pow_eq_of_pow_eq
     (m := Nat.card K - 1) (fun x : Kˣ => by rw [← Nat.card_units]; exact pow_card_eq_one') hcop hdet
   have hdet' : Matrix.GeneralLinearGroup.det
       (GeneralLinearGroup.scalar (Fin n) u⁻¹ * g) = 1 := by
-    rw [map_mul, CFSG.RankThree.PartOne.KCLinPlane.det_scalar_gl_units, ← hu, inv_pow,
+    rw [map_mul, ggK1Al_det_scalar_units, ← hu, inv_pow,
       inv_mul_cancel]
   have hrange : GeneralLinearGroup.scalar (Fin n) u⁻¹ * g ∈
       (SpecialLinearGroup.toGL : SpecialLinearGroup (Fin n) K →* GL (Fin n) K).range := by
@@ -58,7 +61,7 @@ private theorem ggL45NtRecLin_inner_of_isPElt {n : ℕ} {K : Type} [Field K] [Fi
   rw [← CFSG.RankThree.PartOne.KCLinComm.map_toGL_range_eq_conj_range]
   exact ⟨_, hrange, rfl⟩
 
-private theorem ggL45NtRecLin_centerPrime_of_centerCoprime {p : ℕ} {R : Type} [Group R]
+public theorem ggL45NtRecLin_centerPrime_of_centerCoprime {p : ℕ} {R : Type} [Group R]
     (h : GGCenterCoprime p R) (hZ : Subgroup.center R = ⊥) : GGCenterPrime p R := by
   intro L' _ _ ψ hψ hker hperf hdvd
   have hZle : Subgroup.center L' ≤ ψ.ker := by
@@ -84,7 +87,7 @@ private theorem ggL45NtRecLin_centerPrime_recipe {d p : ℕ} {K : Type} [Field K
     GGCenterPrime p (LargeEvenProj (LargeEvenSLGroup (Fin d) K)) :=
   ggCenterPrime_of_mulEquiv (TypeA.recipeEquiv d K)
     (ggL45NtRecLin_centerPrime_psl hp ((Nat.Prime.coprime_iff_not_dvd hp).mpr hpd) hsec
-      (CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot (n := d) (k := K) hd))
+      (SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' (n := d) (K := K) hd))
 
 private theorem ggL45NtRecLin_slHasSections {d n : ℕ} {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2 ^ n) (hgen : 5 ≤ d ∨ (d = 3 ∧ 3 ≤ n) ∨ (d = 4 ∧ 2 ≤ n)) :
@@ -126,7 +129,7 @@ private theorem ggL45NtRecLin_rec {d p : ℕ} {K : Type} [Field K] [Finite K]
       (ggL45NtRecLin_isPElt_congr (MulAut.congr (TypeA.recipeEquiv d K)) hup)
     obtain ⟨r', hr'⟩ := hinner
     refine ⟨(TypeA.recipeEquiv d K).symm r', (MulAut.congr (TypeA.recipeEquiv d K)).injective ?_⟩
-    rw [mulAut_congr_conj, MulEquiv.apply_symm_apply]
+    rw [congr_conj_eq, MulEquiv.apply_symm_apply]
     exact hr'.symm
 
 theorem ggL45NtRecOn_lin :

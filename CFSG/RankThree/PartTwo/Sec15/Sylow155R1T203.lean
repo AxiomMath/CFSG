@@ -12,6 +12,9 @@ public import CFSG.RankThree.PartTwo.KFacts.KS14MultCore
 public import CFSG.RankThree.PartTwo.Sec15.Item153ClaimsTools
 public import CFSG.RankThree.PartTwo.Sec15.Item155R2ProofCases
 public import CFSG.Sporadic.Mathieu.M22
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -108,7 +111,7 @@ theorem le_normalizer_of_faithful {A : Subgroup G} {c : G} {L : Subgroup G}
     rw [hF's, hcardmap _ (hF3.map κ),
       Subgroup.card_map_of_injective (f := κ) (MulAut.conj g).injective, hF₁card]
   have hVcard : Nat.card ↥(Fs ⊔ F's) = 81 := by
-    have h1 := Sec3.card_sup_mul_card_inf_of_commute hcomm
+    have h1 := card_sup_mul_card_inf_of_forall_commute hcomm
     rw [hinf, Subgroup.card_bot, mul_one, hFscard, hF'scard] at h1
     omega
   have hFF : ∀ a ∈ Fs, ∀ b ∈ Fs, a * b = b * a := by
@@ -134,7 +137,7 @@ theorem le_normalizer_of_faithful {A : Subgroup G} {c : G} {L : Subgroup G}
       · exact hF'F' a ha b hb
     intro a ha b hb
     rw [hVcl] at ha hb
-    exact KFacts.KS14.commute_of_mem_closure hT ha hb
+    exact closure_comm hT ha hb
   have hVe : ∀ v ∈ Fs ⊔ F's, v ^ 3 = 1 := by
     intro v hv
     rw [hVcl] at hv
@@ -236,7 +239,7 @@ theorem exists_faithful_e9 {M L : Subgroup G} (hLM : L ≤ M)
       rw [← QuotientGroup.ker_mk' θL]
       exact hcen
     have h3 : r ^ 3 = 1 := by simpa using congrArg Subtype.val (hRe ⟨r, hr⟩)
-    rw [eq_one_of_mem_of_pow_three hθL3 hrθ h3, map_one]
+    rw [eq_one_of_pow_three_of_not_dvd hθL3 hrθ h3, map_one]
 
 theorem le_normalizer_x_of_le {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec14Std G A c L)
     {X K Y M T P : Subgroup G} (hC : Ctx155 A X K Y M T) (hE : End155N A X K Y M T P)

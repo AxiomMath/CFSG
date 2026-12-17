@@ -51,7 +51,7 @@ theorem mem_normalizer_T46
   a₁ := ⟨j1, uA_le_T46 j1_mem⟩
   a₂ := ⟨j2, uA_le_T46 j2_mem⟩
   a₃ := ⟨j3, uA_le_T46 j3_mem⟩
-  card_Q := card_T46_eq
+  card_Q := CFSG.Fischer.card_T46
   card_A := (card_subgroupOf_T46 uA_le_T46).trans (card_uA.trans (by norm_num))
   A_comm x hx y hy := Subtype.ext (uA_comm _ hx _ hy)
   A_sq x hx := Subtype.ext (by simpa using uA_sq _ hx)

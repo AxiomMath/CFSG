@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.FourPointOrderFourSupport
 public import CFSG.CharacterTheory.Wreathed.ConditionalCompatibleModelData
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public noncomputable section
 
@@ -13,13 +14,9 @@ open CFSG.Wreathed.FourPointOrderFour
 
 open scoped Classical
 
-theorem eq_of_sign_eq_one_of_sq_eq_one : ∀ σ : Perm (Fin 4), Perm.sign σ = 1 → σ ^ 2 = 1 →
-    σ = 1 ∨ σ = swap 0 1 * swap 2 3 ∨ σ = swap 0 2 * swap 1 3 ∨ σ = swap 0 3 * swap 1 2 := by
-  decide
-
 theorem mem_fourKlein_of_sign_eq_one_of_sq_eq_one {σ : Perm (Fin 4)} (hs : Perm.sign σ = 1)
     (hsq : σ ^ 2 = 1) : σ ∈ fourKlein :=
-  (mem_fourKlein σ).mpr (eq_of_sign_eq_one_of_sq_eq_one σ hs hsq)
+  (mem_fourKlein σ).mpr (sq_eq_one_cases σ hs hsq)
 
 variable {G : Type} [Group G] [Finite G]
 

@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Step47Code
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Cz2
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Q47Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -39,7 +43,7 @@ theorem img_le_oV (K : Subgroup G) : c.img hs K ≤ oV := by
 theorem img_le_normalizer {K L : Subgroup G} (hKL : K ≤ normalizer (L : Set G)) :
     c.img hs K ≤ normalizer (c.img hs L : Set (Equiv.Perm (Fin 64))) := by
   rintro _ ⟨k, hk, rfl⟩
-  refine mem_normalizer_of_map_conj_le ?_
+  refine mem_normalizer_of_map_le ?_
   rintro _ ⟨_, ⟨l, hl, rfl⟩, rfl⟩
   simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
   rw [← map_inv, ← map_mul, ← map_mul]
@@ -56,7 +60,7 @@ theorem card_img [Finite G] (hnd : nondegCheck = true)
     Nat.card K =
       Nat.card (K ⊓ (Q ⊔ AS76b.oddCoreIn (normalizer (Q : Set G))) : Subgroup G) *
         Nat.card (c.img hs K) := by
-  have h := card_eq_card_inf_ker_mul_card_map (c.rho hs) (K.subgroupOf (normalizer (Q : Set G)))
+  have h := card_eq_mul_card_map (c.rho hs) (K.subgroupOf (normalizer (Q : Set G)))
   have e : K.subgroupOf (normalizer (Q : Set G)) ⊓ (c.rho hs).ker =
       (K ⊓ (Q ⊔ AS76b.oddCoreIn (normalizer (Q : Set G)))).subgroupOf
         (normalizer (Q : Set G)) := by

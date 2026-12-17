@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoHexDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualToolsAux
 import CFSG.Fischer.Classification.Recognition.PSU6
 import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 

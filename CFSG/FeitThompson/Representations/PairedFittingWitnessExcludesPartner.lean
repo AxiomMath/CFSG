@@ -7,6 +7,9 @@ import CFSG.FeitThompson.Representations.TypeIIIToVCoherenceFrobeniusPartner
 import CFSG.FeitThompson.Representations.DadeMapRestrictsInductionTI
 import CFSG.FeitThompson.Local.SplitPrimeKernelFreeComplement
 public import CFSG.FeitThompson.Representations.TypePOrientedCoreFamily
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -316,7 +319,7 @@ private theorem exists_fittingInducedImage_aux
       cfInner (OrientedCoreFamily.ambRow h1 h2 hσ hP (j : Irr ↥W₂))
         (OrientedCoreFamily.ambRow h1 h2 hσ hP (j : Irr ↥W₂)) = (Nat.card ↥W₁ : ℂ) := by
     intro j
-    rw [OrientedCoreFamily.ambRow_def, hP.cfInner_self_primeTIrow hσ', natCard_subgroupOf_eq h1]
+    rw [OrientedCoreFamily.ambRow_def, hP.cfInner_self_primeTIrow hσ', LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le h1]
   have horth : ∀ j k : {j : Irr ↥W₂ // j ≠ principalIrr ↥W₂}, j ≠ k →
       cfInner (OrientedCoreFamily.ambRow h1 h2 hσ hP (j : Irr ↥W₂))
         (OrientedCoreFamily.ambRow h1 h2 hσ hP (k : Irr ↥W₂)) = 0 := by
@@ -340,7 +343,7 @@ private theorem exists_fittingInducedImage_aux
       rfl hf
   have hdeg := fun j => hdegT _ (hMT j)
   obtain ⟨ωM, hωM, hcol⟩ := OrientedCoreFamily.exists_isCyclicTIIsometry_prodCharEtaColSum_eq
-    (OrientedCoreFamily.map_subgroupOf_sup h1 h2) (Subgroup.map_subgroupOf_eq_of_le h1)
+    (map_sup_subgroupOf h1 h2) (Subgroup.map_subgroupOf_eq_of_le h1)
     (Subgroup.map_subgroupOf_eq_of_le h2) hW
     (hP.isCyclicTIPair_map_subtype (OrientedCoreFamily.setOf_conj_eq_of_isCyclicTIPair h1 h2 hW)
       (OrientedCoreFamily.inter_eq_empty_of_isCyclicTIPair h1 h2 hW)) _hω

@@ -2,6 +2,11 @@ module
 
 public import CFSG.GroupTheory.TransferOrderFourStmt
 public import CFSG.GroupTheory.TransferOrderFourCount
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -102,7 +107,7 @@ theorem transfer_eq_prod (hk : orderOf k = 4) (ψ : T →* A) :
       else if k ^ 2 • q.out = q.out then extOne ψ (q.out.out⁻¹ * k ^ 2 * q.out.out) else 1 := by
     intro q
     rw [← extOne_of_mem (QuotientGroup.out_conj_pow_minimalPeriod_mem T k q.out)]
-    have h4 := (minimalPeriod_dvd_iff k q.out 4).mpr (by rw [pow_four_eq_one hk, one_smul])
+    have h4 := (minimalPeriod_dvd_iff k q.out 4).mpr (by rw [pow_four_eq_one_of_orderOf_eq_four hk, one_smul])
     have h1 := minimalPeriod_dvd_iff k q.out 1
     have h2 := minimalPeriod_dvd_iff k q.out 2
     generalize Function.minimalPeriod (k • ·) q.out = n at h4 h1 h2 ⊢
@@ -114,7 +119,7 @@ theorem transfer_eq_prod (hk : orderOf k = 4) (ψ : T →* A) :
         rcases hn with rfl | rfl
         · exact absurd (by simpa using h1.mp (dvd_refl 1)) hc1
         · rw [ite_eq_left hc2]
-      · rw [ite_eq_right hc2, nat_eq_four_of_dvd h4 (fun h => hc2 (h2.mp h)), pow_four_eq_one hk,
+      · rw [ite_eq_right hc2, nat_eq_four_of_dvd h4 (fun h => hc2 (h2.mp h)), pow_four_eq_one_of_orderOf_eq_four hk,
           mul_one, inv_mul_cancel, extOne_of_mem T.one_mem]
         exact map_one ψ
   rw [Finset.prod_congr rfl (fun q _ => key q), Finset.prod_ite, Finset.prod_ite,
@@ -359,9 +364,9 @@ theorem Core.prod_two (h : Core k T) (hC1 : C1 ψ k) :
     · simp only [hg]
       rw [extOne_of_mem hm, ← map_pow]
       have : (⟨_, hm⟩ : T) ^ 2 = 1 := Subtype.ext (by
-        have e : (k ^ 2) ^ 2 = 1 := by rw [← pow_mul]; exact pow_four_eq_one h.order
+        have e : (k ^ 2) ^ 2 = 1 := by rw [← pow_mul]; exact pow_four_eq_one_of_orderOf_eq_four h.order
         show (q.out.out⁻¹ * k ^ 2 * q.out.out) ^ 2 = 1
-        rw [inv_mul_mul_pow, e]
+        rw [Wreathed.BrauerWong.inv_conj_pow, e]
         group)
       rw [this, map_one]
     · simp only [hg]

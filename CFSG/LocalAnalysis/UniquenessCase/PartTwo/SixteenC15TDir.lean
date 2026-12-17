@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2TwentyOdd
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem s16c15t_perm_fin_three_centralizer_cube :
-    ∀ g h : Equiv.Perm (Fin 3), g ^ 3 = 1 → g ≠ 1 → h * g = g * h → h ^ 3 = 1 := by
-  decide
 
 theorem s16c15t_mem_right_of_commute_oddBar (D : Data G) {V L : Subgroup G}
     {hV : IsElemAbelian 2 V} (h2 : Case168_2 D ⊥ V hV L)

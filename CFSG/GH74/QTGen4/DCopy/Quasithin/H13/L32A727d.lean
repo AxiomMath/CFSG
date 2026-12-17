@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.L32A727d
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A705a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A727a
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32ASk6
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
+import CFSG.Shared.Quasithin.Vol2.Ch1ModO2
 
 public section
 
@@ -125,7 +128,7 @@ theorem false_of_A_F4 (S : Setting147 G T L V H) (h1222 : Stmt12_2_2_F4) (h1332 
       obtain ⟨k, hk⟩ := pow_mem_of_isPGroup hP3 ha
       refine ⟨k, Subtype.ext ?_⟩
       have h1 : a ^ 3 ^ k ∈ CFSG.pCore 2 ↥H0 := by
-        rw [← mem_pCoreOf_iff]
+        rw [← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523]
         simpa using hQ0 hk
       simp only [Subgroup.coe_pow, Subgroup.coe_one]
       rw [← map_pow]
@@ -145,10 +148,10 @@ theorem false_of_A_F4 (S : Setting147 G T L V H) (h1222 : Stmt12_2_2_F4) (h1332 
       have hq : (xc ^ n)⁻¹ * ⟨a, haH⟩ ∈ CFSG.pCore 2 ↥H := by
         rw [← QuotientGroup.eq]
         exact hn'
-      rw [← mem_pCoreOf_iff] at hq
+      rw [← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523] at hq
       have hq0 : ((⟨xc, le_sup_left (a := pre H P) hxcP⟩ : ↥H0) ^ n)⁻¹ * a ∈
           CFSG.pCore 2 ↥H0 := by
-        rw [← mem_pCoreOf_iff]
+        rw [← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523]
         simpa using hQ0 hq
       refine ⟨n, ?_⟩
       show QuotientGroup.mk' (CFSG.pCore 2 ↥H0) _ ^ n = _
@@ -156,13 +159,13 @@ theorem false_of_A_F4 (S : Setting147 G T L V H) (h1222 : Stmt12_2_2_F4) (h1332 
       exact QuotientGroup.eq.mpr hq0
     have hTop : (⊤ : Subgroup (↥H0 ⧸ CFSG.pCore 2 ↥H0)) ≤ P' ⊔ modO2Image H0 T := by
       exact (modO2Image_self (H := H0)).symm.le.trans
-        (modO2Image_sup (H := H0) le_sup_left le_sup_right).le
+        (modO2Image_sup (H₀ := H0) le_sup_left le_sup_right).le
     have hT2 : IsPGroup 2 ↥(modO2Image H0 T) := isPGroup_modO2Image S.hyp.fsu.sylow.1
     have hTP' : modO2Image H0 T ≤ Subgroup.normalizer (P' : Set (↥H0 ⧸ CFSG.pCore 2 ↥H0)) :=
-      modO2Image_le_normalizer' (hTH.trans (le_normalizer_pre CFSG.pCore_normal))
+      L1293.modO2Image_le_normalizer (hTH.trans (le_normalizer_pre CFSG.pCore_normal))
     have hO : oTwoUpper (⊤ : Subgroup (↥H0 ⧸ CFSG.pCore 2 ↥H0)) ≤ P' :=
       oTwoUpper_le_of_pow_mem fun x hx =>
-        exists_pow_mem_of_mem_sup_two hT2 hTP' (hTop hx)
+        exists_two_pow_mem_of_mem_sup hT2 hTP' (hTop hx)
     exact ⟨Subgroup.isCyclic_of_le (hO.trans hP'c), hP'3.to_le hO⟩
 
   obtain ⟨c, hcP⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := ↥P)
@@ -194,7 +197,7 @@ theorem false_of_A_F4 (S : Setting147 G T L V H) (h1222 : Stmt12_2_2_F4) (h1332 
     have h1 : QuotientGroup.mk' (CFSG.pCore 2 ↥H) (x ^ 9) = 1 := by
       rw [map_pow, hx, ← hgo, pow_orderOf_eq_one]
     exact (QuotientGroup.eq_one_iff _).mp h1
-  rw [← mem_pCoreOf_iff] at hx9
+  rw [← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523] at hx9
   obtain ⟨j, hj⟩ := (pCoreOf_isPGroup 2 H) ⟨_, hx9⟩
   have hj' : ((x : G) ^ 9) ^ 2 ^ j = 1 := by simpa using congrArg Subtype.val hj
   set y : ↥H := x ^ 2 ^ j with hy
@@ -222,7 +225,7 @@ theorem false_of_A_F4 (S : Setting147 G T L V H) (h1222 : Stmt12_2_2_F4) (h1332 
 
   obtain ⟨l, hl, hle⟩ := mem_modO2Image'.mp hy3K
   have hq : l⁻¹ * y ^ 3 ∈ CFSG.pCore 2 ↥H := QuotientGroup.eq.mp hle
-  rw [← mem_pCoreOf_iff] at hq
+  rw [← RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523] at hq
   set q : G := ((l⁻¹ * y ^ 3 : ↥H) : G) with hqdef
   have hqV : q ∈ Subgroup.normalizer (V : Set G) :=
     hMod.2.2.1 (Subgroup.mem_sup_right (pCoreOf_le_of_le S.hyp hTH hq))
@@ -264,7 +267,7 @@ theorem false_of_A_F4 (S : Setting147 G T L V H) (h1222 : Stmt12_2_2_F4) (h1332 
     have h1 : ((l ^ 2 ^ m : ↥H) : G) ∈ pCoreOf 2 H := by
       rw [← Setting147.inf_O2H S hHL] at h
       simpa using h.1
-    rw [mem_pCoreOf_iff, ← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_pow,
+    rw [RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523, ← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_pow,
       hle] at h1
     have h2 := orderOf_dvd_of_pow_eq_one h1
     rw [hy3o] at h2

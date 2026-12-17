@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec6NotNormalLocal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -80,7 +82,7 @@ theorem commutator_inf_K_eq (h3 : Sec3 G L T) {f : ℕ} (hf : 2 ≤ f)
   have hCN : C ≤ normalizer ((gmsA L T : Subgroup G) : Set G) :=
     hCle.trans inf_le_normalizer_gmsA
   have hdecomp : ∀ a ∈ T ⊓ L, ∃ c ∈ C, ∃ z ∈ gmsA L T, c * z = a := fun a ha =>
-    CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hCN (hTCA ha)
+    gmh_exists_mul_of_mem_sup hCN (hTCA ha)
   have hcomm : ⁅T ⊓ L, T ⊓ L⁆ ≤ C := by
     rw [commutator_le]
     intro a ha b hb
@@ -140,14 +142,14 @@ theorem pow_mem_centralizer_of_mem_K (h3 : Sec3 G L T) {f : ℕ} (hf : 2 ≤ f)
       exact ⟨⟨x, hP.le x.2⟩, x.2, rfl⟩
   have hRp : IsPGroup 2 (unitaryCoverRoot J hJ) := hS ▸ S.isPGroup
   have hPZ : P' ⊓ center L = ⊥ :=
-    AschbacherTightEmbedding.two_subgroup_of_odd_eq_bot _ (center L) hP'.to_inf_left hZ
+    two_in_odd_eq_bot _ (center L) hP'.to_inf_left hZ
       inf_le_right
   have hinjP : ∀ p ∈ P', ρ p = 1 → p = 1 := fun p hp h1 => by
     have : p ∈ P' ⊓ center L := mem_inf.mpr ⟨hp, hker ▸ MonoidHom.mem_ker.mpr h1⟩
     rwa [hPZ, mem_bot] at this
   have hkH : k ∈ L ⊓ normalizer (P : Set G) ⊓ centralizer ((gmsA L T : Subgroup G) : Set G) := by
     rw [← hKH]
-    exact mem_sup_right hk
+    exact Subgroup.mem_sup_right hk
   obtain ⟨hkLN, hkC⟩ := mem_inf.mp hkH
   obtain ⟨hkL, hkN⟩ := mem_inf.mp hkLN
   set k' : L := ⟨k, hkL⟩ with hk'def
@@ -404,7 +406,7 @@ theorem mem_centralizer_of_isPGroup_four (h3 : Sec3 G L T) (e : rankTwoQuot L �
     set E := zpowers x ⊔ T₁ with hEdef
     have hE2 : IsPGroup 2 E := IsPGroup.to_sup_of_normal_right' hx hT₁2 (zpowers_le.mpr hxN)
     have hT₁E : T₁ ≤ E := le_sup_right
-    have hxE : x ∈ E := mem_sup_left (mem_zpowers x)
+    have hxE : x ∈ E := Subgroup.mem_sup_left (mem_zpowers x)
     have hAE : A₁ ≤ E := hAT.trans hT₁E
     have hxAN : x ∈ normalizer (A₁ : Set G) := by
       have hle : A₁.map (MulAut.conj x).toMonoidHom ≤ A₁ := by
@@ -503,7 +505,7 @@ theorem mem_normalizer_T₁_of_mem_normalizer
     intro c hc k hk
     have hkH : k ∈ L ⊓ normalizer (T₁ : Set G) ⊓ centralizer ((gmsA L T : Subgroup G) : Set G) := by
       rw [← hKH]
-      exact mem_sup_right hk
+      exact Subgroup.mem_sup_right hk
     obtain ⟨hkLN, hkC⟩ := mem_inf.mp hkH
     obtain ⟨hkL, hkN⟩ := mem_inf.mp hkLN
     have hck : c * k * c⁻¹ ∈ T₁ ⊔ K := by
@@ -519,7 +521,7 @@ theorem mem_normalizer_T₁_of_mem_normalizer
           _ = c * k * c⁻¹ * (c * a * c⁻¹) := by group
           _ = c * k * c⁻¹ * a := by rw [hca]; group
     rw [commutatorElement_def]
-    exact mul_mem hck (inv_mem (mem_sup_right hk))
+    exact mul_mem hck (inv_mem (Subgroup.mem_sup_right hk))
   have hT₁C : T₁ ≤ centralizer (W : Set G) := (Subgroup.le_centralizer_iff).mp hWT
   have hT₁H : T₁ ≤ H :=
     (commutator_inf_K_eq h3 hf e hKL hKo hKH).symm.le.trans (Subgroup.commutator_mono hT₁C le_rfl)

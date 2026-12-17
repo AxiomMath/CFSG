@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLemma112ClassA
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -45,15 +46,16 @@ private lemma ggQ2xKDf_complEquiv_val {n : ℕ} (p : Fin n) (i : Fin (n-1)) :
       (if (i:ℕ) < (p:ℕ) then (i:ℕ) else (i:ℕ)+1) := rfl
 
 private lemma ggQ2xKDf_D_shift {n : ℕ} (hn : 4 ≤ n) (i j : Fin (n-1)) :
-    CartanMatrix.D n ⟨(i:ℕ)+1, by omega⟩ ⟨(j:ℕ)+1, by omega⟩ =
-      CartanMatrix.D (n-1) i j := by
-  simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+    (CartanMatrix.D n).submatrix Fin.rev Fin.rev ⟨(i:ℕ)+1, by omega⟩ ⟨(j:ℕ)+1, by omega⟩ =
+      (CartanMatrix.D (n-1)).submatrix Fin.rev Fin.rev i j := by
+  simp only [D_apply']
   split_ifs <;> omega
 
 private lemma ggQ2xKDf_D_zero_entry {n : ℕ} (hn : 4 ≤ n) (p : Fin n)
     (hp : (p:ℕ) = 0) (i j : Fin (n-1)) :
-    CartanMatrix.D n (ggQ2xKDf_complEquiv p i) (ggQ2xKDf_complEquiv p j) =
-      CartanMatrix.D (n-1) i j := by
+    (CartanMatrix.D n).submatrix Fin.rev Fin.rev (ggQ2xKDf_complEquiv p i)
+        (ggQ2xKDf_complEquiv p j) =
+      (CartanMatrix.D (n-1)).submatrix Fin.rev Fin.rev i j := by
   have h1 : ((ggQ2xKDf_complEquiv p i : Fin n)) =
       ⟨(i:ℕ)+1, by omega⟩ := by
     apply Fin.ext
@@ -68,9 +70,10 @@ private lemma ggQ2xKDf_D_zero_entry {n : ℕ} (hn : 4 ≤ n) (p : Fin n)
 
 private lemma ggQ2xKDf_D_fork {n : ℕ} (hn : 4 ≤ n) (p : Fin n)
     (hp : (p:ℕ) = n-2 ∨ (p:ℕ) = n-1) (i j : Fin (n-1)) :
-    CartanMatrix.D n (ggQ2xKDf_complEquiv p i) (ggQ2xKDf_complEquiv p j) =
+    (CartanMatrix.D n).submatrix Fin.rev Fin.rev (ggQ2xKDf_complEquiv p i)
+        (ggQ2xKDf_complEquiv p j) =
       CartanMatrix.A (n-1) i j := by
-  rw [CartanMatrix.D, CartanMatrix.A]
+  rw [D_apply', CartanMatrix.A]
   simp only [Matrix.of_apply]
   by_cases hij : i = j
   · subst hij
@@ -79,7 +82,8 @@ private lemma ggQ2xKDf_D_fork {n : ℕ} (hn : 4 ≤ n) (p : Fin n)
         (ggQ2xKDf_complEquiv p j : Fin n)) := by
       intro hh
       exact hij ((ggQ2xKDf_complEquiv p).injective (Subtype.ext hh))
-    simp only [ite_eq_right hij, ite_eq_right hne, ggQ2xKDf_complEquiv_val]
+    simp only [ite_eq_right hij, 
+      ggQ2xKDf_complEquiv_val]
     split_ifs <;> omega
 
 private lemma ggQ2xKDf_A_finCongr {m m' : ℕ} (h : m = m') (i j : Fin m) :
@@ -130,24 +134,24 @@ private lemma ggQ2xKDf_det_zero_of_ne {n m : ℕ} (p : Fin n)
 
 private lemma ggQ2xKDf_D_left {n : ℕ} (hn : 4 ≤ n) (i : Fin n)
     (h1 : 1 ≤ (i:ℕ)) (h2 : (i:ℕ) + 2 < n) :
-    CartanMatrix.D n i ⟨(i:ℕ)-1, by omega⟩ = -1 := by
-  simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+    (CartanMatrix.D n).submatrix Fin.rev Fin.rev i ⟨(i:ℕ)-1, by omega⟩ = -1 := by
+  simp only [D_apply']
   split_ifs <;> omega
 
 private lemma ggQ2xKDf_D_right {n : ℕ} (hn : 4 ≤ n) (i : Fin n)
     (h : (i:ℕ) + 3 < n) :
-    CartanMatrix.D n i ⟨(i:ℕ)+1, by omega⟩ = -1 := by
-  simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff,
+    (CartanMatrix.D n).submatrix Fin.rev Fin.rev i ⟨(i:ℕ)+1, by omega⟩ = -1 := by
+  simp only [D_apply', 
     true_and]
   split_ifs <;> omega
 
 private lemma ggQ2xKDf_D_fork_n2 {n : ℕ} (hn : 4 ≤ n) :
-    CartanMatrix.D n ⟨n-3, by omega⟩ ⟨n-2, by omega⟩ = -1 := by
-  simp only [CartanMatrix.D, Matrix.of_apply, Fin.ext_iff]
+    (CartanMatrix.D n).submatrix Fin.rev Fin.rev ⟨n-3, by omega⟩ ⟨n-2, by omega⟩ = -1 := by
+  simp only [D_apply']
   split_ifs <;> omega
 
 private lemma ggQ2xKDf_leaf_D {n : ℕ} (hn : 4 ≤ n) (a₀ : Fin n)
-    (h : ∃! c, c ≠ a₀ ∧ CartanMatrix.D n a₀ c ≠ 0) :
+    (h : ∃! c, c ≠ a₀ ∧ (CartanMatrix.D n).submatrix Fin.rev Fin.rev a₀ c ≠ 0) :
     (a₀:ℕ) = 0 ∨ (a₀:ℕ) = n-2 ∨ (a₀:ℕ) = n-1 := by
   obtain ⟨c, hc, huniq⟩ := h
   by_contra hnot
@@ -161,7 +165,7 @@ private lemma ggQ2xKDf_leaf_D {n : ℕ} (hn : 4 ≤ n) (a₀ : Fin n)
     have hv := congrArg Fin.val hh
     simp only [c1] at hv
     omega
-  have hc1D : CartanMatrix.D n a₀ c1 ≠ 0 := by
+  have hc1D : (CartanMatrix.D n).submatrix Fin.rev Fin.rev a₀ c1 ≠ 0 := by
     have hd := ggQ2xKDf_D_left hn a₀ hi0 h2
     rw [hd]
     norm_num
@@ -172,7 +176,7 @@ private lemma ggQ2xKDf_leaf_D {n : ℕ} (hn : 4 ≤ n) (a₀ : Fin n)
       have hv := congrArg Fin.val hh
       simp only [c2] at hv
       omega
-    have hc2D : CartanMatrix.D n a₀ c2 ≠ 0 := by
+    have hc2D : (CartanMatrix.D n).submatrix Fin.rev Fin.rev a₀ c2 ≠ 0 := by
       have hd := ggQ2xKDf_D_right hn a₀ hlt
       rw [hd]
       norm_num
@@ -189,7 +193,7 @@ private lemma ggQ2xKDf_leaf_D {n : ℕ} (hn : 4 ≤ n) (a₀ : Fin n)
       have hv := congrArg Fin.val hh
       simp only [c2] at hv
       omega
-    have hc2D : CartanMatrix.D n a₀ c2 ≠ 0 := by
+    have hc2D : (CartanMatrix.D n).submatrix Fin.rev Fin.rev a₀ c2 ≠ 0 := by
       have hae : a₀ = (⟨n-3, by omega⟩ : Fin n) := Fin.ext hi_eq
       have hd := ggQ2xKDf_D_fork_n2 hn
       rw [hae]
@@ -206,22 +210,25 @@ private lemma ggQ2xKDf_leaf_D {n : ℕ} (hn : 4 ≤ n) (a₀ : Fin n)
 private lemma ggQ2xKDf_contra_D {n : ℕ} (hn : 4 ≤ n) (p : Fin n) (hp : (p:ℕ) = 0) :
     ¬ ∃ κ : {i : Fin n // i ≠ p} → ZMod 3, κ ≠ 0 ∧
       ∀ i : {i : Fin n // i ≠ p}, ∑ j : {j : Fin n // j ≠ p},
-        ((CartanMatrix.D n i j : ℤ) : ZMod 3) * κ j = 0 := by
+        (((CartanMatrix.D n).submatrix Fin.rev Fin.rev i j : ℤ) : ZMod 3) * κ j = 0 := by
   rintro ⟨κ, hκne, hκ⟩
   let Cm : Matrix {i : Fin n // i ≠ p} {i : Fin n // i ≠ p} (ZMod 3) :=
-    fun i j => ((CartanMatrix.D n i j : ℤ) : ZMod 3)
+    fun i j => (((CartanMatrix.D n).submatrix Fin.rev Fin.rev i j : ℤ) : ZMod 3)
   have hκ' : ∀ i, ∑ j, Cm i j * κ j = 0 := hκ
   let e := ggQ2xKDf_complEquiv p
   let M : Matrix (Fin (n-1)) (Fin (n-1)) (ZMod 3) :=
-    (CartanMatrix.D (n-1)).map (Int.castRingHom (ZMod 3))
+    ((CartanMatrix.D (n-1)).submatrix Fin.rev Fin.rev).map (Int.castRingHom (ZMod 3))
   have hM : ∀ i j, M i j = Cm (e i) (e j) := by
     intro i j
-    rw [show M i j = (((CartanMatrix.D (n-1)) i j : ℤ) : ZMod 3) from rfl,
+    rw [show M i j =
+        ((((CartanMatrix.D (n-1)).submatrix Fin.rev Fin.rev) i j : ℤ) : ZMod 3) from rfl,
       ← ggQ2xKDf_D_zero_entry hn p hp i j]
   have hdet : M.det ≠ 0 := by
-    have h1 : M.det = (((CartanMatrix.D (n-1)).det : ℤ) : ZMod 3) :=
-      (Int.cast_det (CartanMatrix.D (n-1))).symm
-    rw [h1, CartanMatrix.D_det (by omega)]
+    have h1 : M.det = ((((CartanMatrix.D (n-1)).submatrix Fin.rev Fin.rev).det : ℤ) : ZMod 3) :=
+      (Int.cast_det ((CartanMatrix.D (n-1)).submatrix Fin.rev Fin.rev)).symm
+    rw [h1, show (CartanMatrix.D (n-1)).submatrix Fin.rev Fin.rev =
+        (CartanMatrix.D (n-1)).submatrix Fin.revPerm Fin.revPerm from rfl,
+      Matrix.det_submatrix_equiv_self, CartanMatrix.D_det (by omega)]
     decide
   exact hκne (ggQ2xKDf_kernel_zero_of_det p M Cm e hM κ hκ' hdet)
 
@@ -229,12 +236,13 @@ private lemma ggQ2xKDf_fork_concl {n : ℕ} (hn : 4 ≤ n) (p : Fin n)
     (hp : (p:ℕ) = n-2 ∨ (p:ℕ) = n-1)
     (hker : ∃ κ : {i : Fin n // i ≠ p} → ZMod 3, κ ≠ 0 ∧
       ∀ i : {i : Fin n // i ≠ p}, ∑ j : {j : Fin n // j ≠ p},
-        ((CartanMatrix.D n i j : ℤ) : ZMod 3) * κ j = 0) :
+        (((CartanMatrix.D n).submatrix Fin.rev Fin.rev i j : ℤ) : ZMod 3) * κ j = 0) :
     ∃ k : ℕ, 2 ≤ k ∧ ∃ e : Fin (3 * k - 1) ≃ {i : Fin n // i ≠ p},
-      ∀ i j, CartanMatrix.D n (e i) (e j) = CartanMatrix.A (3 * k - 1) i j := by
+      ∀ i j, (CartanMatrix.D n).submatrix Fin.rev Fin.rev (e i) (e j) = CartanMatrix.A
+          (3 * k - 1) i j := by
   obtain ⟨κ, hκne, hκ⟩ := hker
   let Cm : Matrix {i : Fin n // i ≠ p} {i : Fin n // i ≠ p} (ZMod 3) :=
-    fun i j => ((CartanMatrix.D n i j : ℤ) : ZMod 3)
+    fun i j => (((CartanMatrix.D n).submatrix Fin.rev Fin.rev i j : ℤ) : ZMod 3)
   have hκ' : ∀ i, ∑ j, Cm i j * κ j = 0 := hκ
   let e₀ := ggQ2xKDf_complEquiv p
   let M : Matrix (Fin (n-1)) (Fin (n-1)) (ZMod 3) :=
@@ -260,14 +268,14 @@ private lemma ggQ2xKDf_fork_concl {n : ℕ} (hn : 4 ≤ n) (p : Fin n)
   have hEq : 3 * k - 1 = n - 1 := by omega
   refine ⟨k, hk2, (finCongr hEq).trans e₀, ?_⟩
   intro i j
-  change CartanMatrix.D n (e₀ (finCongr hEq i)) (e₀ (finCongr hEq j)) =
+  change (CartanMatrix.D n).submatrix Fin.rev Fin.rev (e₀ (finCongr hEq i)) (e₀ (finCongr hEq j)) =
     CartanMatrix.A (3 * k - 1) i j
   rw [ggQ2xKDf_D_fork hn p hp]
   exact ggQ2xKDf_A_finCongr hEq i j
 
 theorem ggQ2xKD_class_D {n : ℕ} (hn : 4 ≤ n) (a₀ : Fin n)
-    (h : ggQ2xKD_ClassHyp n (CartanMatrix.D n) a₀) :
-    ggQ2xKD_ClassConcl n (CartanMatrix.D n) a₀ := by
+    (h : ggQ2xKD_ClassHyp n ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) a₀) :
+    ggQ2xKD_ClassConcl n ((CartanMatrix.D n).submatrix Fin.rev Fin.rev) a₀ := by
   have hcases : (a₀:ℕ) = 0 ∨ (a₀:ℕ) = n-2 ∨ (a₀:ℕ) = n-1 :=
     ggQ2xKDf_leaf_D hn a₀ h.1
   rcases hcases with h0 | h2 | h1

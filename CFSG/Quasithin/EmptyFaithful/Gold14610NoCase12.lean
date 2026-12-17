@@ -83,7 +83,7 @@ theorem gold14610NoCase12_proved : Gold14610NoCase12 := by
           (inferInstance : (Pb.comap (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥I))).Normal).conj_mem
             y hy ⟨g, hg⟩, rfl⟩
       have hI₁N : i1Of1469 T M I ≤ Subgroup.normalizer (P : Set G) := fun g hg =>
-        B6.mem_normalizer_of_forall_mem (hnorm g (hI₁ hg)) fun z hz => by
+        r5e_mem_normalizer_of_conj (hnorm g (hI₁ hg)) fun z hz => by
           simpa using hnorm g⁻¹ (I.inv_mem (hI₁ hg)) z hz
       have hc3 := hF.c3 P hPI hI₁N
       have hc3' : (lI T M I).subgroupOf I ≤ Pb.comap (QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥I)) ∨

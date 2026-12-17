@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.S10.CatDistinct
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -39,7 +40,7 @@ theorem orderTwistedA_five_two_pow_injective {s r : ℕ} (hs : 1 ≤ s) (hr : 1 
       _ = (A * gr) * gs := (mul_assoc _ _ _).symm
       _ = (2 ^ (r * 15) * Pr) * gs := by rw [h2']
       _ = 2 ^ (r * 15) * (Pr * gs) := mul_assoc _ _ _
-  have hEq := (two_pow_mul_odd_inj (hPs.mul hgr) (hPr.mul hgs) hmul).1
+  have hEq := (two_pow_mul_odd_eq (hPs.mul hgr) (hPr.mul hgs) hmul).1
   omega
 
 end CFSG.LocalAnalysis.GLTheoremA

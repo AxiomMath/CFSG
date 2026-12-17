@@ -20,7 +20,7 @@ theorem fiCgK_conj {m3 : Nat → Nat → Nat → Nat → Nat → Nat → Nat →
           (nz one) [a, b] prog ps ne) = true) :
     CFSG.KC.SlpRel.slpRelK strictB (m3 (nat_lit 253) (nat_lit 64009) lo₀ ci₀ rm₀) one₀ Nat.beq
       (nz one₀) [mt (nat_lit 0), mt (nat_lit 1)] prog ps ne = true := by
-  simp only [strictB_eq] at h
+  simp only [CFSG.KC.C690.gcSB] at h
   exact h
 
 theorem pa_length : 2 + pa.length ≤ Nat.add r1 3 := by decide +kernel
@@ -52,7 +52,7 @@ theorem fi23_cg_of_seeds (hφ : Function.Injective φ) {gA gB : G}
   obtain ⟨hp, hn⟩ := slpRelK_sound (Rep := Fi23Rep φ) (frc := strictB)
     (mul := CFSG.KC.Ord.mul3s (nat_lit 253) (nat_lit 64009) LO CI RM) (one := ONE) (eq := Nat.beq)
     (nz := fiNeOne ONE) (init := [MT 0, MT 1]) (gens := [gA, gB])
-    (fun _ _ _ _ hX hY => fi23Rep_mul hX hY) fi23Rep_one strictB_eq
+    (fun _ _ _ _ hX hY => fi23Rep_mul hX hY) fi23Rep_one CFSG.KC.C690.gcSB
     (fun _ _ _ _ hX hY e => hφ (by rw [← hX.2, ← hY.2, Nat.eq_of_beq_eq_true e]))
     (fun _ _ hX hz => fiNeOne_spec hX hz) (fi23_hinit hA hB) hc
   have hsplit : slpG prog [gA, gB] = slpG pb (slpG pa [gA, gB]) := slpG_append pa pb _

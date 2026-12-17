@@ -102,7 +102,7 @@ theorem Sec6Hyp.commutator_mem_B (H : S.Sec6Hyp T₁) {g h : X} (hg : g ∈ T₁
       have hle : S.data.T ⊔ zpowers c ≤ T₁ := sup_le H.le (zpowers_le.mpr hcT₁)
       have heq := S.eq_T_of_le' (H.isPGroup.to_le hle) le_sup_left
         (sup_le S.data.T_le_centralizer (zpowers_le.mpr hcCt))
-      exact heq ▸ mem_sup_right (mem_zpowers c)
+      exact heq ▸ Subgroup.mem_sup_right (mem_zpowers c)
     rcases I.yi_or with hy | hy
     · have := S.mem_E_of_commute (Or.inl rfl) hct (fun e he => by
         have h1 := (mem_centralizer_iff.mp hcC) e (by rw [Inst.E, hy]; exact he)
@@ -160,7 +160,7 @@ theorem Sec6Hyp.commutator_mem (H : S.Sec6Hyp T₁) {g h : X} (hg : g ∈ T₁) 
   have hbE : b ∈ I.E := by
     have := S.B_le_T hbB
     have hbE' : b ∈ S.E (S.x * S.y) := by
-      rw [S.E_eq_B_sup]; exact mem_sup_left hbB
+      rw [S.E_eq_B_sup]; exact Subgroup.mem_sup_left hbB
     exact hbE'
   obtain ⟨w, hw⟩ := I.eq_wV hbE
   have hwB : I.wV w ∈ S.B := hw ▸ hbB

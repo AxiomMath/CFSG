@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.GoldschmidtF431AGMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -9,48 +10,6 @@ namespace CFSG.Quasithin.H13.F431.AG
 open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin CFSG.LieType.BorelTits
 
 variable {D K : Type*} [Group D] [Group K] (ι : D →* K)
-
-theorem pCoreOf_map_injective (hι : Function.Injective ι) (L : Subgroup D) :
-    pCoreOf 2 (L.map ι) = (pCoreOf 2 L).map ι := by
-  unfold pCoreOf
-  let e : ↥L ≃* ↥(L.map ι) := L.equivMapOfInjective ι hι
-  rw [← map_pCore_mulEquiv 2 e, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
-theorem mem_normalizer_map_iff (hι : Function.Injective ι) (L : Subgroup D) (d : D) :
-    ι d ∈ Subgroup.normalizer ((L.map ι : Subgroup K) : Set K) ↔
-      d ∈ Subgroup.normalizer (L : Set D) := by
-  simp only [Subgroup.mem_normalizer_iff]
-  constructor
-  · intro H x
-    have := H (ι x)
-    rwa [← map_mul, ← map_inv, ← map_mul, Subgroup.mem_map_iff_mem hι,
-      Subgroup.mem_map_iff_mem hι] at this
-  · intro H h
-    by_cases hh : h ∈ ι.range
-    · obtain ⟨x, rfl⟩ := hh
-      rw [← map_mul, ← map_inv, ← map_mul, Subgroup.mem_map_iff_mem hι,
-        Subgroup.mem_map_iff_mem hι]
-      exact H x
-    · have h1 : h ∉ L.map ι := fun hm => hh (Subgroup.map_le_range ι L hm)
-      have h2 : ι d * h * (ι d)⁻¹ ∉ L.map ι := by
-        intro hm
-        apply hh
-        have := ι.range.mul_mem (ι.range.mul_mem (ι.range.inv_mem ⟨d, rfl⟩)
-          (Subgroup.map_le_range ι L hm)) ⟨d, rfl⟩
-        simpa [mul_assoc] using this
-      exact ⟨fun a => absurd a h1, fun a => absurd a h2⟩
-
-theorem range_inf_normalizer_eq (hι : Function.Injective ι) (L : Subgroup D) :
-    ι.range ⊓ Subgroup.normalizer ((L.map ι : Subgroup K) : Set K) =
-      (Subgroup.normalizer (L : Set D)).map ι := by
-  ext x
-  constructor
-  · intro hx
-    obtain ⟨⟨d, rfl⟩, hn⟩ := Subgroup.mem_inf.mp hx
-    exact ⟨d, (mem_normalizer_map_iff ι hι L d).mp hn, rfl⟩
-  · rintro ⟨d, hd, rfl⟩
-    exact Subgroup.mem_inf.mpr ⟨⟨d, rfl⟩, (mem_normalizer_map_iff ι hι L d).mpr hd⟩
 
 theorem isSylowTwoOf_map_sylow [Finite D] (hι : Function.Injective ι) (S₀ : Sylow 2 D) :
     IsSylowTwoOf ((S₀ : Subgroup D).map ι) ι.range := by
@@ -89,9 +48,9 @@ theorem borelTitsIn_of_holds [Finite D] (hι : Function.Injective ι) (h : Holds
     exact Subgroup.map_injective hι hP
   · rw [hAn]
     exact Subgroup.map_mono hN
-  · rw [hAn, pCoreOf_map_injective ι hι, pCoreOf_map_injective ι hι]
+  · rw [hAn, ASVolI.burnsideB46_pCoreOf_map ι hι, ASVolI.burnsideB46_pCoreOf_map ι hι]
     exact Subgroup.map_mono hcore
-  · rw [← hAeq, pCoreOf_map_injective ι hι]
+  · rw [← hAeq, ASVolI.burnsideB46_pCoreOf_map ι hι]
     exact Subgroup.map_mono hU
   · rw [hSn]
     exact Subgroup.map_mono hS

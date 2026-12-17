@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S7Data
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -23,12 +24,12 @@ theorem PA5.s7_Vsub_ub_eq (hb : PAB G L t E W z) (a : PA5 L t E z) :
     apply le_antisymm
     · refine sup_le le_sup_left ?_
       rw [zpowers_le]
-      exact mul_mem (mem_sup_left (mem_zpowers t)) (mem_sup_right (mem_zpowers a.u))
+      exact mul_mem (Subgroup.mem_sup_left (mem_zpowers t)) (Subgroup.mem_sup_right (mem_zpowers a.u))
     · refine sup_le le_sup_left ?_
       rw [zpowers_le]
       have h1 : a.u = t * (t * a.u) := by rw [← mul_assoc, htt, one_mul]
       have h2 : t * (t * a.u) ∈ zpowers t ⊔ zpowers (t * a.u) :=
-        mul_mem (mem_sup_left (mem_zpowers t)) (mem_sup_right (mem_zpowers _))
+        mul_mem (Subgroup.mem_sup_left (mem_zpowers t)) (Subgroup.mem_sup_right (mem_zpowers _))
       rwa [← h1] at h2
 
 theorem PA5.s7_cent_cent_t_mem_V' (hb : PAB G L t E W z) (a : PA5 L t E z) {g : G}
@@ -61,9 +62,9 @@ theorem PA5.s7_mem_F₀_of_sig (hb : PAB G L t E W z) (a : PA5 L t E z) (hd : a.
     exact e.symm
   have hvV := a.s7_cent_cent_t_mem_V' hb hvJ hvt
   have hwv : w = a.u₁ * (a.u₁ * w) := by rw [← mul_assoc, hsq, one_mul]
-  have hu₁F : a.u₁ ∈ a.F₀ := by rw [hF₀]; exact mem_sup_right (mem_zpowers _)
+  have hu₁F : a.u₁ ∈ a.F₀ := by rw [hF₀]; exact Subgroup.mem_sup_right (mem_zpowers _)
   have hubF := a.s7_ub_mem_F₀ hb
-  rcases (S5.mem_V_iff htt hub2 hubt.symm).1 hvV with hv | hv | hv | hv
+  rcases (mem_V_iff htt hub2 hubt.symm).1 hvV with hv | hv | hv | hv
   · rw [hwv, hv, mul_one]; exact hu₁F
   · exfalso
     rw [hwv, hv] at hw2
@@ -178,7 +179,7 @@ theorem PA5.s7_odd_cent_F₀ (hb : PAB G L t E W z) (a : PA5 L t E z) {g : G} (h
     obtain ⟨hsq1, hc, ht1, hne1, hne2⟩ := a.s7_d8_facts hb hd
     have hu₁F : a.u₁ ∈ a.F₀ := by
       obtain ⟨-, -, -, -, hF₀, -, -⟩ := a.d8_props hd
-      rw [hF₀]; exact mem_sup_right (mem_zpowers _)
+      rw [hF₀]; exact Subgroup.mem_sup_right (mem_zpowers _)
     have hconj : g * a.u₁ * g⁻¹ ∈ a.F₀ := (hnorm a.u₁).1 hu₁F
     have hcg : g⁻¹ * a.ub * g = a.ub := by
       calc g⁻¹ * a.ub * g = g⁻¹ * (a.ub * g) := mul_assoc _ _ _

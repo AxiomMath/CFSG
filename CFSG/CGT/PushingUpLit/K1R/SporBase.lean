@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.K1R.Defs
 public import CFSG.LocalAnalysis.EvenBN.GMSK.CatSporadicBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -24,7 +26,7 @@ theorem innerRoot_setup {D : Type} [Group D] [Finite D] (hD : IsSimpleGroup D) {
   obtain ⟨φ⟩ := hSK
   have hSL : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) K) := sl2_isSimple hn hK
   have hSs : IsSimpleGroup S := φ.isSimpleGroup
-  obtain ⟨a, b, hab⟩ := CFSG.LocalAnalysis.EvenBN.GMSK.sl2_exists_mul_ne (K := K)
+  obtain ⟨a, b, hab⟩ := exists_mul_ne_SL_two (k := K)
   have hSnab : ∃ x y : S, x * y ≠ y * x :=
     ⟨φ.symm a, φ.symm b, fun h' => hab (by
       simpa only [map_mul, MulEquiv.apply_symm_apply] using congrArg φ h')⟩
@@ -33,7 +35,7 @@ theorem innerRoot_setup {D : Type} [Group D] [Finite D] (hD : IsSimpleGroup D) {
     exact ⟨x, y, fun h' => hxy (Subtype.ext (by simpa only [coe_mul] using h'))⟩
   have hZD : center D = ⊥ := (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hDnab).2
   obtain ⟨t, ht, rfl⟩ := exists_involution_of_mem_inner hZD hα hin
-  have hC := Sporadic.eqLocus_conj t
+  have hC := eqLocus_conj t
   have hSt : S ≤ centralizer ({t} : Set D) := hC ▸ hSα
   have hSnt : (S.subgroupOf (centralizer ({t} : Set D))).Normal := by
     have := hSn
@@ -62,7 +64,7 @@ theorem inner_false_of_comps {D : Type} [Group D] [Finite D] (hD : IsSimpleGroup
     (hCQ : ∀ t : D, orderOf t = 2 → CompsSatisfy (centralizer ({t} : Set D)) Q) : False := by
   obtain ⟨φ⟩ := hSK
   obtain ⟨t, ht, rfl, hcomp, -, -, -, -⟩ := innerRoot_setup hD hn hK hα hin hSα hSn ⟨φ⟩
-  have hSt : S ≤ centralizer ({t} : Set D) := (Sporadic.eqLocus_conj t) ▸ hSα
+  have hSt : S ≤ centralizer ({t} : Set D) := (eqLocus_conj t) ▸ hSα
   exact hQSL (hQ _ _ (φ.symm.trans (Subgroup.subgroupOfEquivOfLe hSt).symm) (hCQ t ht _ hcomp))
 
 theorem sporadicInner_of_comps {s : TauCeti.SporadicName} {Qi : (Y : Type) → [Group Y] → Prop}

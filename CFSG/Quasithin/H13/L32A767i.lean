@@ -4,6 +4,8 @@ public import CFSG.Quasithin.H13.L32A770n
 public import CFSG.Quasithin.Background.E3Weak
 public import CFSG.Quasithin.H13.L32A764d
 public import CFSG.Quasithin.H13.U3L15Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Quasithin.Background.F7Basic
 
 public section
 
@@ -13,12 +15,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits
 open CFSG.Quasithin.CosetGeom
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
-
-omit [Finite G] in
-theorem conjSubgroup_eq_conjSub_inv (A : Subgroup G) (g : G) :
-    conjSubgroup A g = conjSub g⁻¹ A := by
-  ext x
-  rw [mem_conjSubgroup_iff, mem_conjSub, inv_inv]
 
 theorem centralizer_le_normalizer_conjSub
     (h672 : ∀ F : Subgroup G, F ≤ V → Nat.card F = 4 → ∀ g : G, F ≤ conjSub g V →
@@ -32,7 +28,7 @@ theorem centralizer_le_normalizer_conjSub
     have := hA hx
     rw [mem_conjSub] at this
     simpa [mul_assoc] using this
-  have hF4 : Nat.card (conjSub g⁻¹ A) = 4 := by rw [card_conjSub, hA4]
+  have hF4 : Nat.card (conjSub g⁻¹ A) = 4 := by rw [Loc442Q.card_conjSub_eq, hA4]
   have hFc : conjSub g⁻¹ A ≤ conjSub (g⁻¹ * c * g) V := by
     intro x hx
     rw [mem_conjSub, inv_inv] at hx
@@ -75,11 +71,11 @@ theorem conjSub_le_centralizer_of_le_R1 (h : Hyp147 G T L V) (hMod : StmtL32NMod
   have hRT : R ≤ T :=
     EscapingLocal.pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_of_le h le_sup_right)
   have hTH := T_le_hz h h63
-  have hP8 : Nat.card P = 8 := by rw [hP, card_conjSub, hV8]
+  have hP8 : Nat.card P = 8 := by rw [hP, Loc442Q.card_conjSub_eq, hV8]
   have hPc : ∀ a ∈ P, ∀ b ∈ P, a * b = b * a := by
     intro a ha b hb
     rw [hP, mem_conjSub] at ha hb
-    have := F7.isElemAbelian_comm hVel ha hb
+    have := StandardType.a8nr_comm_of_mem hVel ha hb
     calc a * b = g * ((g⁻¹ * a * g) * (g⁻¹ * b * g)) * g⁻¹ := by group
       _ = g * ((g⁻¹ * b * g) * (g⁻¹ * a * g)) * g⁻¹ := by rw [this]
       _ = b * a := by group
@@ -103,7 +99,7 @@ theorem conjSub_le_centralizer_of_le_R1 (h : Hyp147 G T L V) (hMod : StmtL32NMod
               ((a : G) * v * (a : G)⁻¹ * v⁻¹) := by group
           _ = _ := by
             rw [e]
-            exact F7.isElemAbelian_comm hVel ((inf_le_left : fsuV1 T V ≤ V) (hφ b b.2))
+            exact StandardType.a8nr_comm_of_mem hVel ((inf_le_left : fsuV1 T V ≤ V) (hφ b b.2))
               ((inf_le_left : fsuV1 T V ≤ V) (hφ a a.2))) }
   have hφ1 : φ ⟨p, hp⟩ ≠ 1 := by
     intro h1
@@ -163,9 +159,9 @@ theorem wClos_R1_le (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14_7_
   refine E3.wClos_le_of_forall fun A hA => ?_
   obtain ⟨hAR, g, hAg, hm⟩ := hA
   have hAeq : A = conjSubgroup V g :=
-    (E3.mQuot_eq_zero_iff (E3.isPGroup_conjSubgroup (B2F.isPGroup_of_isElemAbelian hVel) g)
+    (E3.mQuot_eq_zero_iff (E3.isPGroup_conjSubgroup (G92.isPGroup_two_of_elem hVel) g)
       hAg).1 hm
-  rw [hAeq, conjSubgroup_eq_conjSub_inv] at hAR ⊢
+  rw [hAeq, S126L26.conjSubgroup_eq] at hAR ⊢
   rw [← hF.cT]
   exact le_inf (hAR.trans hRT) (conjSub_le_centralizer_of_le_R1 h hMod h63 hF h672 hAR)
 

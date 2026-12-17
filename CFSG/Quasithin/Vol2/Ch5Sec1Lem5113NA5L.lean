@@ -185,19 +185,19 @@ theorem not_le_normalizer_thompsonJ_of_s5 {T L W D : Subgroup G} (hL : ⁅L, L�
   have hLW : L ≤ Subgroup.normalizer (W : Set G) := le_sup_left.trans hN
   have hTW : T ≤ Subgroup.normalizer (W : Set G) := le_sup_right.trans hN
   have hπi : Function.Injective π :=
-    G64.RealizesVia.injective_of_faithful' (G64.symDn_faithful (by norm_num)) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (G64.symDn_faithful (by norm_num)) hπ
   have hπs : Function.Surjective π := hπ.1
   have hKX : (autOn L W) ≤ (autOn (L ⊔ T) W) := A4.autOn_mono le_sup_left
   have hK0 : (autOn L W) ≠ ⊥ := by
     intro hb
     have hX : autOn (L ⊔ T) W = autOn T W := by
-      rw [autOn_sup_eq_sup hLW hTW, hb, bot_sup_eq]
+      rw [autOn_sup_eq_sup_autOn hLW hTW, hb, bot_sup_eq]
     have h2 : IsPGroup 2 ↥(autOn (L ⊔ T) W) := by
       rw [hX]
       exact autOn_isPGroup hT2
     exact not_isPGroup_of_symDn hπ h2
   have hKeq := eq_map_alternatingGroup hπs hKX (autOn_sup_le_normalizer_autOn hTL)
-    (autOn_perfect hL hLW) hK0
+    (Sec1211Nq.autOn_perfect hL hLW) hK0
   have hcomm : commV (autOn L W) = ⊤ := by
     rw [commV_autOn_eq1527d hLW, hcommW, Subgroup.subgroupOf_self]
   have hfix : fixV (autOn L W) = ⊥ := by

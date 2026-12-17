@@ -2,6 +2,9 @@ module
 
 public import CFSG.Walter.ReeOrder.JT.Section4IA
 public import CFSG.Walter.ReeOrder.JT.Section7ZA
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
 
 public section
 
@@ -67,10 +70,10 @@ theorem nonempty_l46Data :
     norm_num at this
   have ht₁t₁ : c.t₁ * c.t₁ = 1 := by rw [← pow_two, ← c.orderOf_t₁, pow_orderOf_eq_one]
   have ht₂t₂ : t₂ * t₂ = 1 := by rw [← pow_two, ← ht₂, pow_orderOf_eq_one]
-  have ht₁N : c.t₁ ∈ N₀ := mem_normalizer_zpowers_of_commute c.comm.symm
+  have ht₁N : c.t₁ ∈ N₀ := normalizer_zpowers_of_commute c.comm.symm
   have ht₂μ : t₂ * c.μ * t₂⁻¹ = c.μ⁻¹ := hinvL c.μ hμL
   have ht₂N : t₂ ∈ N₀ := by
-    refine mem_normalizer_of_conj_mem fun z hz => ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun z hz => ?_
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
     rw [← conj_zpow, ht₂μ, inv_zpow']
     exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers _) _
@@ -177,7 +180,7 @@ theorem nonempty_l46Data :
     have hcop : Nat.Coprime 4 (orderOf y) := by
       rw [show (4 : ℕ) = 2 ^ 2 by norm_num]
       exact Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr hyodd)
-    exact ⟨⟨y, hyN⟩, mem_of_pow_mem_of_coprime h4 h1 hcop, rfl⟩
+    exact ⟨⟨y, hyN⟩, mem_of_coprime_pow_pow h4 h1 hcop, rfl⟩
   refine ⟨⟨L, t₂, MG, hLc, hLcard', hμL, hLt₁, ht₂, ht₂t₁, ht₂ne, hinvL,
     Subgroup.map_subtype_le _, ?_, hMGcard ▸ hModd, hmem, ?_⟩⟩
   · intro n hn

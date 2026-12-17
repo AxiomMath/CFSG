@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13F4A
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13FourE
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsKernel
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13F4D2Aux2
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.DefsModule_3
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Defs_4
 
 public section
 
@@ -57,10 +59,10 @@ theorem s134b_caseB_data {Y K : Subgroup (MulAut W)} {t : MulAut W} (F : S134Fra
   have hMstab : StableUnder (f4d2_E x x') (commSub ⊤ (f4d2_E x x')) :=
     fun e he v hv => CFSG.Quasithin.Asc81c.commSub_stable' he hv
   have hME : commSub (commSub ⊤ (f4d2_E x x')) (f4d2_E x x') = commSub ⊤ (f4d2_E x x') :=
-    CFSG.Quasithin.Asc81c.commSub_commSub_eq' hW2' hEodd
+    EmptyFaithfulMultiple.L15412.commSub_commSub_eq hW2' hEodd
   have hMfix : commSub ⊤ (f4d2_E x x') ⊓ fixV (f4d2_E x x') = ⊥ := by
     rw [inf_comm]
-    exact CFSG.Quasithin.Asc81c.fixV_inf_commSub_eq_bot' hW2' hEodd
+    exact EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW2' hEodd
   have hdecomp := inf_fixV_hyperplane_decomposition hW2' Nat.prime_seven (by norm_num)
     (f4d2_E x x') hEelem hMstab hME
   have hdec : iSupIndep (fun D : hyperplanes 7 (f4d2_E x x') => hypPart (f4d2_E x x') D) :=
@@ -167,7 +169,7 @@ theorem s134b_caseB_data {Y K : Subgroup (MulAut W)} {t : MulAut W} (F : S134Fra
         rw [Nat.card_zpowers, hx7]; norm_num
       have hcop : commSub (commSub ⊤ (Subgroup.zpowers x)) (Subgroup.zpowers x) =
           commSub ⊤ (Subgroup.zpowers x) :=
-        CFSG.Quasithin.Asc81c.commSub_commSub_eq' hW2' hXodd
+        EmptyFaithfulMultiple.L15412.commSub_commSub_eq hW2' hXodd
       calc commSub ⊤ (Subgroup.zpowers x)
           = commSub (commSub ⊤ (Subgroup.zpowers x)) (Subgroup.zpowers x) := hcop.symm
         _ ≤ commSub (commSub ⊤ (f4d2_E x x')) (Subgroup.zpowers x) :=
@@ -207,7 +209,7 @@ theorem s134b_caseB_data {Y K : Subgroup (MulAut W)} {t : MulAut W} (F : S134Fra
         rw [map_inv]
         exact (commSub ⊤ (Subgroup.zpowers x)).inv_mem ha
     have hB_le : commSub ⊤ (Subgroup.zpowers x) ≤ fixV (S134Conj t K) := by
-      have : IsSimpleGroup ↥(S134Conj t K) := s134b_isSimpleGroup_of_isL3 F.l3'
+      have : IsSimpleGroup ↥(S134Conj t K) := PartTwo.s168e3_isSimpleGroup_of_isL3 F.l3'
       have hx'1 : x' ≠ 1 := by intro h; rw [h] at hx'7; simp at hx'7
       exact s134b_le_fixV_of_normalClosure (K := S134Conj t K) inferInstance hx'mem hx'1
         hStabK' hWx_le
@@ -218,7 +220,7 @@ theorem s134b_caseB_data {Y K : Subgroup (MulAut W)} {t : MulAut W} (F : S134Fra
       have hcomm_ab : a * b = b * a := F.comm a ha b hb
       rw [← MulAut.mul_apply, ← hcomm_ab, MulAut.mul_apply, hv b hb]
     have hK_le : commSub ⊤ K ≤ fixV (S134Conj t K) := by
-      have : IsSimpleGroup ↥K := s134b_isSimpleGroup_of_isL3 F.l3
+      have : IsSimpleGroup ↥K := PartTwo.s168e3_isSimpleGroup_of_isL3 F.l3
       have hx1 : x ≠ 1 := by intro h; rw [h] at hx7; simp at hx7
       exact s134b_commSub_le_of_normalClosure (K := K) inferInstance hx hx1 hStabFix hB_le
     have hx1 : x ≠ 1 := by intro h; rw [h] at hx7; simp at hx7

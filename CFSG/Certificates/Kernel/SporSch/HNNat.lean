@@ -3,6 +3,7 @@ module
 
 public import CFSG.Sporadic.HNSchreier.LocalCheckInputs
 public import CFSG.Certificates.Kernel.SporSch.HNArr
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -10,9 +11,6 @@ namespace CFSG.KS.HNNat
 
 open CFSG.Sporadic.HNSchreier CFSG.Sporadic.HNSchreier.Native CFSG.ONSchreier.Native
 open CFSG.KS.PW CFSG.KS.TW CFSG.KS.HNArr
-
-theorem peq_maps {n : ℕ} {t u : Array ℕ} (h : ∀ x < n, t[x]! = u[x]!) : peq n t u = true :=
-  CFSG.ONSchreier.allBelowN_iff.2 fun x hx => by rw [h x hx]; exact beq_self_eq_true _
 
 theorem strongOK_maps {n s : ℕ} {S : Array (Array ℕ)} {W : Array (List ℤ)} {F FI : ℕ → ℕ → ℕ}
     {a0 a1 : Array ℕ} (hsz : S.size = s) (hWs : W.size = s) (h2 : 2 ≤ s)
@@ -28,8 +26,8 @@ theorem strongOK_maps {n s : ℕ} {S : Array (Array ℕ)} {W : Array (List ℤ)}
   unfold strongOK
   simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq]
   refine ⟨⟨⟨⟨⟨h2.trans_eq hWs.symm, hsz.trans hWs.symm⟩,
-    peq_maps fun x hx => by rw [hS 0 (by omega) x hx, h0 x hx]⟩,
-    peq_maps fun x hx => by rw [hS 1 (by omega) x hx, h1 x hx]⟩, ?_⟩, ?_⟩
+    CertificateChecks.KernelSpor.ON.peq_of fun x hx => by rw [hS 0 (by omega) x hx, h0 x hx]⟩,
+    CertificateChecks.KernelSpor.ON.peq_of fun x hx => by rw [hS 1 (by omega) x hx, h1 x hx]⟩, ?_⟩, ?_⟩
   · refine CFSG.ONSchreier.allBelowN_iff.2 fun j hj => CFSG.ONSchreier.allBelowN_iff.2
       fun x hx => ?_
     rw [hsz] at hj
@@ -42,7 +40,7 @@ theorem strongOK_maps {n s : ℕ} {S : Array (Array ℕ)} {W : Array (List ℤ)}
     · obtain ⟨hl, hf⟩ := hW j h hj
       have hl' : ∀ l ∈ W[j]!, l ≠ 0 ∧ l.natAbs ≤ s := fun l hm =>
         ⟨(hl l hm).1, by have := (hl l hm).2; omega⟩
-      rw [plettersOK_iff.2 hl, peq_maps fun x hx => by
+      rw [EvenSporadicStandard.Solomon78.plettersOK_iff.2 hl, CertificateChecks.KernelSpor.ON.peq_of fun x hx => by
         rw [hS j hj x hx, (pword_get hL _ hl' x hx).1, hf x hx]]
       simp
 
@@ -70,7 +68,7 @@ theorem natS_get : natS.size = 17 ∧ ∀ j < 17, natS[j]! = Array.ofFn (n := 12
       · exact arr_ext hs2 fun x hx => (h01 x hx).2) hW (fun j hj x hx => hinv j hj x hx)
 
 theorem natS_pt {j x : ℕ} (hj : j < 17) (hx : x < 12) : (natS[j]!)[x]! = natF j x := by
-  rw [natS_get.2 j hj, ofFn_get' hx]
+  rw [natS_get.2 j hj, ofFnGet hx]
 
 theorem natSi_pt {j x : ℕ} (hj : j < 17) (hx : x < 12) : ((pinvs 12 natS)[j]!)[x]! = natFI j x := by
   rw [pinvs_get (by rw [natS_get.1]; exact hj), natS_get.2 j hj]

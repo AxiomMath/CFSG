@@ -1,13 +1,14 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.Coordinates
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.KDType
 
 open CFSG.Wreathed (Wreath element coordinateEquiv element_injective element_base_mul
-  element_swap_mul element_base_pow element_zero element_right swap_exponent_cases)
+  element_swap_mul element_base_pow element_zero element_right)
 
 @[expose] def wreathBaseSub (m : ℕ) : Subgroup (Wreath m) :=
   (RegularWreathProduct.rightHom : Wreath m →* Multiplicative (ZMod 2)).ker
@@ -15,27 +16,11 @@ open CFSG.Wreathed (Wreath element coordinateEquiv element_injective element_bas
 theorem mem_wreathBaseSub {m : ℕ} (y : Wreath m) : y ∈ wreathBaseSub m ↔ y.right = 1 :=
   Iff.rfl
 
-theorem exists_element {m : ℕ} (y : Wreath m) : ∃ a b : ZMod m, ∃ e : ZMod 2,
-    y = element m a b e := by
-  obtain ⟨⟨a, b, e⟩, rfl⟩ := (coordinateEquiv m).symm.surjective y
-  exact ⟨a, b, e, rfl⟩
-
-theorem element_eq_iff {m : ℕ} {a b c d : ZMod m} {e f : ZMod 2} :
-    element m a b e = element m c d f ↔ a = c ∧ b = d ∧ e = f := by
-  constructor
-  · intro h
-    have h' : (fun x : ZMod m × ZMod m × ZMod 2 => element m x.1 x.2.1 x.2.2) (a, b, e) =
-        (fun x : ZMod m × ZMod m × ZMod 2 => element m x.1 x.2.1 x.2.2) (c, d, f) := h
-    have := element_injective m h'
-    simpa only [Prod.mk.injEq] using this
-  · rintro ⟨rfl, rfl, rfl⟩
-    rfl
-
 theorem exists_element_base {m : ℕ} {y : Wreath m} (hy : y ∈ wreathBaseSub m) :
     ∃ a b : ZMod m, y = element m a b 0 := by
   obtain ⟨a, b, e, rfl⟩ := exists_element y
   rw [mem_wreathBaseSub, element_right] at hy
-  rcases swap_exponent_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · exact ⟨a, b, rfl⟩
   · exfalso
     have h : (Multiplicative.ofAdd (1 : ZMod 2) : Multiplicative (ZMod 2)) = 1 := hy
@@ -101,7 +86,7 @@ theorem halfCoord_of_two_mul_eq_zero {n : ℕ} (hn : 1 ≤ n) {x : ZMod (2 ^ n)}
 theorem base_two_torsion_mem {n : ℕ} (hn : 1 ≤ n) {y : Wreath (2 ^ n)}
     (hy : y ∈ wreathBaseSub (2 ^ n)) (hy2 : y ^ 2 = 1) : y ∈ wreathT1 n := by
   obtain ⟨a, b, rfl⟩ := exists_element_base hy
-  rw [element_base_pow, ← element_zero, element_eq_iff] at hy2
+  rw [element_base_pow, ← element_zero, Wreathed.OriginalAllPrime.IVFacts.element_eq_element_iff] at hy2
   obtain ⟨ha, hb, -⟩ := hy2
   simp only [nsmul_eq_mul, Nat.cast_ofNat] at ha hb
   obtain ⟨i, hi⟩ := halfCoord_of_two_mul_eq_zero hn ha
@@ -116,18 +101,18 @@ theorem base_commute_two_torsion_mem {n : ℕ} (hn : 1 ≤ n) {y t : Wreath (2 ^
   obtain ⟨a, b, rfl⟩ := exists_element_base hy
   obtain ⟨c, d, e, rfl⟩ := exists_element t
   have he : e = 1 := by
-    rcases swap_exponent_cases e with rfl | rfl
+    rcases zmod2_cases e with rfl | rfl
     · exact absurd ((mem_wreathBaseSub _).mpr (by simp)) ht
     · rfl
   subst he
-  rw [element_base_mul, element_swap_mul, element_eq_iff] at hcomm
+  rw [element_base_mul, element_swap_mul, Wreathed.OriginalAllPrime.IVFacts.element_eq_element_iff] at hcomm
   obtain ⟨h1, -, -⟩ := hcomm
   have hab : a = b := by
     have h1' := h1
     rw [add_comm c b] at h1'
     exact add_right_cancel h1'
   subst hab
-  rw [element_base_pow, ← element_zero, element_eq_iff] at hy2
+  rw [element_base_pow, ← element_zero, Wreathed.OriginalAllPrime.IVFacts.element_eq_element_iff] at hy2
   obtain ⟨ha, -, -⟩ := hy2
   simp only [nsmul_eq_mul, Nat.cast_ofNat] at ha
   obtain ⟨i, hi⟩ := halfCoord_of_two_mul_eq_zero hn ha

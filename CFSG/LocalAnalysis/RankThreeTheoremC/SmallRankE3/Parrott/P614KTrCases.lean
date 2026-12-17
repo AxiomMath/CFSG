@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57Sp4
 import CFSG.HardMathSupport.Solomon.Coordinator.McLTypeFactsOrth
 import CFSG.HardMathSupport.Solomon.Coordinator.McLTypeFactsSL
 import CFSG.HardMathSupport.Solomon.Coordinator.McLTypeFactsSp
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -49,7 +52,7 @@ theorem not_statedSL {n : ℕ} (hn : 2 ≤ n) (e : G ≃* ↥(StatedSL n (ZMod 2
   rcases Nat.lt_or_ge n 3 with h | h
   · obtain rfl : n = 2 := by omega
     have hG : Nat.card G = 6 := by
-      rw [Nat.card_congr e.toEquiv, ← Nat.card_congr (mcltf_SLEquiv 2).toEquiv, mcltf_card_SL22]
+      rw [Nat.card_congr e.toEquiv, ← Nat.card_congr (mcltf_SLEquiv 2).toEquiv, Quasithin.FFC.card_sl2_two]
     have hK : Nat.card K = 3 := by
       have hmul := K.card_mul_index
       rw [hKi, hG] at hmul
@@ -121,9 +124,9 @@ open CFSG.GroupTheory.WeirSylow CFSG.Quasithin.G11 CFSG.Quasithin.G11.P4InspOrth
 theorem nonempty_orthogonalGroup_quadMinus_two_equiv_perm :
     Nonempty (↥(TauCeti.QuadraticMap.orthogonalGroup (quadMinus (1 + 1) (ZMod 2) 1 1)) ≃*
       Equiv.Perm (Fin 5)) := by
-  have hQ := nondegenerate_polarBilin_quadMinus_of_finite (1 + 1) (ZMod 2) mcltf_irr
+  have hQ := nondegenerate_polarBilin_quadMinus_of_finite (1 + 1) (ZMod 2) omHirrZ
   have hdim := mcltf_finrank_quadMinus (m := 1 + 1) (by norm_num)
-  have hminus := not_isPlusType_quadMinus (n := 1 + 1) (K := ZMod 2) (by norm_num) mcltf_irr
+  have hminus := not_isPlusType_quadMinus (n := 1 + 1) (K := ZMod 2) (by norm_num) omHirrZ
   obtain ⟨e⟩ := nonempty_isometry_of_isPlusType_iff (n := 2) hQ
     (p4insporth_nondegenerate_quad p4insporth_symplectic5 (p4insporth_qN_add 5)) hdim
     (by rw [finrank_permCore_five]) (iff_of_false hminus p4insporth_not_plus5)

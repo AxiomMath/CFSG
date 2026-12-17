@@ -5,6 +5,13 @@ public import CFSG.Quasithin.Background.B5NonB
 public import CFSG.Quasithin.Vol2.Ch10SecKIK4d
 public import CFSG.Quasithin.Vol2.Ch10SecKIK4e
 public import CFSG.Quasithin.Vol2.Ch3Sec3UniqueMax
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Foundations.Basic_3
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -51,22 +58,22 @@ theorem factK4_of (h51 : AsB51) (h42 : AsB42) : FactK4 := by
   have h2 : ∀ h ∈ H, ∃ e : ℕ, h ^ 2 ^ e ∈ J := by
     rw [← hJR]
     exact InternalSec.two_of_sup hRsyl.2.1 hRJ
-  have hSQ : SQTKGroup ↥J := B5.sqtk_of_le hSQH hJH
+  have hSQ : SQTKGroup ↥J := InternalSec.sqtkGroup_mono hSQH hJH
   have hJperf : ⁅J, J⁆ = J := perfect_of_mem_cComp hJcomp
   have hLperf : ⁅L, L⁆ = L := perfect_of_mem_cComp hLfam
   have hJsimple : IsSimpleGroup (↥J ⧸ CFSG.pCore 2 ↥J) := by
     have := alternatingGroup.isSimpleGroup (α := Fin 7) (by simp)
     exact (quotEquiv α hαs hαk).isSimpleGroup
   have hJq' : CFSG.IsQuasisimple (↥J ⧸ CFSG.pCore 2 ↥J) :=
-    CFSG.LocalCores.isQuasisimple_of_mulEquiv (quotEquiv α hαs hαk).symm isQuasisimple_alt7
+    CFSG.LocalCores.isQuasisimple_of_mulEquiv (quotEquiv α hαs hαk).symm EmptyFaithfulMultiple.F618Comp.isQuasisimple_alternating_seven
   have hZ := center_autI_eq_bot hV hJN hCJ α hαs hαk
-  have hO := pCoreOf_le_centralizer hred hJH hHJ
+  have hO := Ch11.SecB.pCoreOf_le_centralizer_of_isTwoReducedIn hred hJH hHJ
   have hJthom := commutator_thompsonJ_eq hV hred hRsyl.1 hHJ h2 hZ hO hJperf hJsimple hJRV
   have : IsMulCommutative ↥V := hV.1
   have hperfV : commutator ↥(autOn J V) = ⊤ := hJq.1
   obtain ⟨W, hW⟩ : ∃ W : Subgroup Γ, W = ⁅V, J⁆ := ⟨_, rfl⟩
-  have hWV : W ≤ V := hW ▸ commutator_le_left hJN
-  have hWe : IsElemAbelian 2 W := isElemAbelian_of_le hWV hV
+  have hWV : W ≤ V := hW ▸ burnsideC121_commutator_le hJN
+  have hWe : IsElemAbelian 2 W := HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le hWV hV
   have : IsMulCommutative ↥W := hWe.1
   have hJW : ¬ J ≤ Subgroup.centralizer (W : Set Γ) := hW ▸ not_le_centralizer_commutator hV hJN
     hperfV hJV
@@ -99,7 +106,7 @@ theorem factK4_of (h51 : AsB51) (h42 : AsB42) : FactK4 := by
     · exfalso
       have hcard6 : Nat.card ↥W = 2 ^ 6 := hcardW.trans (index_of_altType hAlt)
       have hL168 : Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = 168 :=
-        (Nat.card_congr eL.toEquiv).trans SecA.card_SL_three_zmod_two
+        (Nat.card_congr eL.toEquiv).trans E9P2.FinL3.card_sl3
       obtain ⟨k, hk⟩ := C10KH.card_autOn_eq hLNW hLperf hLsimple hLW
       rw [hL168] at hk
       have hk0 : k = 0 := by
@@ -126,7 +133,7 @@ theorem factK4_of (h51 : AsB51) (h42 : AsB42) : FactK4 := by
       obtain ⟨ha, hb⟩ := case_b2 π hR hinj hJF hXW hJNW hSJ hLJ hRL hLperf hLsimple hLW hL60
       refine ⟨fun v hv => ha v ?_, fun y hy hy3 => ?_⟩
       · rw [hWVeq]
-        exact commutator_le_left (hLJ.trans hJN) hv
+        exact burnsideC121_commutator_le (hLJ.trans hJN) hv
       · have := hb y hy hy3
         rwa [hWVeq] at this
     ·

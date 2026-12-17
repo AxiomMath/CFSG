@@ -3,17 +3,12 @@ module
 public import CFSG.LocalAnalysis.StandardType.FF81.PropOne.AStar
 public import CFSG.LocalAnalysis.StandardType.FF81.PropOne.QSylowW
 public import CFSG.Mathlib.GroupTheory.InvolutionFrattini
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 @[expose] public section
 
 namespace CFSG.StandardType.FF81.PropOne
-
-private theorem mem_sup_iff_of_le_normalizer {G : Type*} [Group G] {H K : Subgroup G}
-    (hK : K ≤ Subgroup.normalizer (H : Set G)) {g : G} :
-    g ∈ H ⊔ K ↔ ∃ x ∈ H, ∃ y ∈ K, g = x * y := by
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left H K hK, Set.mem_mul]
-  exact ⟨fun ⟨x, hx, y, hy, hxy⟩ => ⟨x, hx, y, hy, hxy.symm⟩,
-    fun ⟨x, hx, y, hy, hxy⟩ => ⟨x, hx, y, hy, hxy.symm⟩⟩
 
 private theorem conj_mem_closure_of_cyclic {G : Type*} [Group G] {z : Fin 3 → G} {d : G}
     {σ : Fin 3 → Fin 3} (hσ : ∀ i, d * z i * d⁻¹ = z (σ i)) :
@@ -31,35 +26,6 @@ private theorem conj_mem_closure_of_cyclic {G : Type*} [Group G] {z : Fin 3 → 
   | inv y _ ihy =>
       rw [show d * y⁻¹ * d⁻¹ = (d * y * d⁻¹)⁻¹ by group]
       exact inv_mem ihy
-
-private theorem card_sup_of_le_normalizer {G : Type*} [Group G] {H K : Subgroup G}
-    (hK : K ≤ Subgroup.normalizer (H : Set G)) (hi : H ⊓ K = ⊥) :
-    Nat.card ↥(H ⊔ K) = Nat.card H * Nat.card K := by
-  let f : ↥H × ↥K → ↥(H ⊔ K) := fun p =>
-    ⟨(p.1 : G) * p.2, mul_mem (Subgroup.mem_sup_left p.1.2) (Subgroup.mem_sup_right p.2.2)⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨x, y⟩ ⟨x', y'⟩ hxy
-      have h1 : ((x : G) * y) = x' * y' := congrArg Subtype.val hxy
-      have h2 : (x' : G)⁻¹ * x = y' * (y : G)⁻¹ := by
-        calc (x' : G)⁻¹ * x = (x' : G)⁻¹ * (x * y) * (y : G)⁻¹ := by group
-          _ = (x' : G)⁻¹ * (x' * y') * (y : G)⁻¹ := by rw [h1]
-          _ = y' * (y : G)⁻¹ := by group
-      have hmem : (x' : G)⁻¹ * x ∈ H ⊓ K :=
-        Subgroup.mem_inf.2 ⟨mul_mem (inv_mem x'.2) x.2,
-          h2 ▸ mul_mem y'.2 (inv_mem y.2)⟩
-      rw [hi, Subgroup.mem_bot] at hmem
-      have hx : (x : G) = x' := by
-        rw [← mul_inv_cancel_left (x' : G) x, hmem, mul_one]
-      have hy : (y : G) = y' := by
-        rw [hx] at h1
-        exact mul_left_cancel h1
-      simp only [Prod.mk.injEq]
-      exact ⟨Subtype.ext hx, Subtype.ext hy⟩
-    · rintro ⟨g, hg⟩
-      obtain ⟨x, hx, y, hy, rfl⟩ := (mem_sup_iff_of_le_normalizer hK).1 hg
-      exact ⟨(⟨x, hx⟩, ⟨y, hy⟩), rfl⟩
-  rw [← Nat.card_prod, Nat.card_congr (Equiv.ofBijective f hf)]
 
 theorem maximal_in_normalizer {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} {L : Subgroup G}
     {z : Fin 3 → ↥L} (h : Counterexample G n b L z) {B₂ A : Subgroup G} {τ c : G}
@@ -207,7 +173,7 @@ theorem maximal_in_normalizer {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} 
           _ = x * (g⁻¹ * τ * g * τ⁻¹) := by rw [hux]
       exact hxu.symm
     obtain ⟨y, hyC, w, hwcen, hgw⟩ :=
-      CFSG.InvolutionFrattini.exists_mul_centralizer_of_conj_mem_coset C₂
+      ZStarModular.exists_mul_centralizer_of_conj_mem_coset_aux C₂
         (odd_cen_b2 h hB₂) hτc.tau_sq huC
     have hwN : w ∈ N₂ := by
       have hw : w = g * y⁻¹ := by rw [hgw]; group
@@ -291,7 +257,7 @@ theorem maximal_in_normalizer {G : Type} [Group G] [Finite G] {n : ℕ} {b : G} 
     exact Nat.pow_le_pow_right (by norm_num : 0 < 3) hj_le
   have hPcard : Nat.card P₀ = Nat.card A * Nat.card Q := by
     dsimp only [P₀]
-    exact card_sup_of_le_normalizer hQnormA hAQ
+    exact inv_card_sup hQnormA hAQ
   have hRcard_le : Nat.card R ≤ Nat.card P₀ := by
     rw [hcardR, hPcard]
     exact Nat.mul_le_mul_left _ h_range_le_Q

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Leaves
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -67,36 +68,6 @@ section Prop121
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem le_pCoreOf_two_of_normal {C N : Subgroup G} (hNC : N ≤ C)
-    (hn : ∀ c ∈ C, ∀ x ∈ N, c * x * c⁻¹ ∈ N) (hN : IsPGroup 2 ↥N) : N ≤ pCoreOf 2 C := by
-  have hN'n : (N.subgroupOf C).Normal := ⟨fun n hn' g => Subgroup.mem_subgroupOf.2 (by
-    have := hn (g : G) g.2 (n : G) (Subgroup.mem_subgroupOf.1 hn')
-    simpa using this)⟩
-  have hN'p : IsPGroup 2 ↥(N.subgroupOf C) := fun x => by
-    obtain ⟨k, hk⟩ := hN ⟨x.1, Subgroup.mem_subgroupOf.1 x.2⟩
-    exact ⟨k, Subtype.ext (Subtype.ext (by simpa using congrArg Subtype.val hk))⟩
-  have hle : N.subgroupOf C ≤ CFSG.pCore 2 ↥C := le_sSup ⟨hN'n, hN'p⟩
-  intro x hx
-  exact ⟨⟨x, hNC hx⟩, hle (Subgroup.mem_subgroupOf.2 hx), rfl⟩
-
-omit [Finite G] in
-private theorem conj_mem_centralizer_singleton {a c x : G} (hc : c ∈ Subgroup.centralizer ({a} : Set G))
-    (hx : x ∈ Subgroup.centralizer ({a} : Set G)) :
-    c * x * c⁻¹ ∈ Subgroup.centralizer ({a} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at hc hx ⊢
-  have hc' : c⁻¹ * a = a * c⁻¹ := by
-    calc c⁻¹ * a = c⁻¹ * (a * c) * c⁻¹ := by group
-      _ = c⁻¹ * (c * a) * c⁻¹ := by rw [hc]
-      _ = a * c⁻¹ := by group
-  calc c * x * c⁻¹ * a = c * x * (c⁻¹ * a) := by group
-    _ = c * x * (a * c⁻¹) := by rw [hc']
-    _ = c * (x * a) * c⁻¹ := by group
-    _ = c * (a * x) * c⁻¹ := by rw [hx]
-    _ = c * a * x * c⁻¹ := by group
-    _ = a * c * x * c⁻¹ := by rw [hc]
-    _ = a * (c * x * c⁻¹) := by group
-
 theorem prop121_cor_of (hc : Prop121_of_cexStatement) : Prop121_corStatement := by
   intro G _ _ m p B M E A h a ha ha1
   have h121 : pCoreOf 2 (alphaOf p M ⊓ Cg a) ≤ pCoreOf 2 (Cg a) := by
@@ -116,10 +87,10 @@ theorem prop121_cor_of (hc : Prop121_of_cexStatement) : Prop121_corStatement := 
     have hcM : c ∈ M := hαM hc'.1
     have hnorm : c ∈ Subgroup.normalizer ((pCoreOf 2 M : Subgroup G) : Set G) :=
       le_normalizer_pCoreOf 2 M hcM
-    refine ⟨?_, conj_mem_centralizer_singleton hc'.2 hx.2⟩
+    refine ⟨?_, l2c_conj_mem_cent hc'.2 hx.2⟩
     exact (Subgroup.mem_normalizer_iff.1 hnorm x).1 hx.1
   have hcore : pCoreOf 2 M ⊓ Cg a ≤ pCoreOf 2 (alphaOf p M ⊓ Cg a) :=
-    le_pCoreOf_two_of_normal hNH hcN hNp
+    OddStandard.SmallF3.FritzII.fzc_le_pCoreOf_two hNH hcN hNp
   exact hcore.trans h121
 
 end Prop121
@@ -127,15 +98,6 @@ end Prop121
 section Conj
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem card_gLBConj' (y : G) (H : Subgroup G) : Nat.card (GLBConj y H) = Nat.card H := by
-  unfold GLBConj
-  exact Subgroup.card_map_of_injective (MulAut.conj y⁻¹).injective
-
-omit [Finite G] in
-private theorem gLBConj_fix_of_mem' {M : Subgroup G} {y : G} (hy : y ∈ M) : GLBConj y M = M :=
-  gLBConj_eq_of_mem_normalizer (Subgroup.le_normalizer hy)
 
 omit [Finite G] in
 private theorem gLBConj_le_iff' (g : G) {X Y : Subgroup G} :
@@ -176,7 +138,7 @@ private theorem sl_gLBConj {p : ℕ} {B L : Subgroup G} {b : G}
     IsStronglyLocallyOneBalanced p (GLBConj g B) (g⁻¹ * b * g) (GLBConj g L) := by
   intro S hS hcop hBS
   have hSS : S = GLBConj g (GLBConj g⁻¹ S) := (gLBConj_gLBConj_inv g S).symm
-  have hcard : Nat.card (GLBConj g⁻¹ S) = Nat.card S := card_gLBConj' g⁻¹ S
+  have hcard : Nat.card (GLBConj g⁻¹ S) = Nat.card S := Lemma1112b.card_glbConj g⁻¹ S
   have hN : GLBConj g⁻¹ (Subgroup.normalizer (GLBConj g L : Set G)) =
       Subgroup.normalizer (L : Set G) := by
     rw [gLBConj_normalizer g⁻¹ (GLBConj g L), gLBConj_inv_gLBConj]
@@ -250,7 +212,7 @@ private theorem lambdaStarGroup_gLBConj_le {p : ℕ} {B M : Subgroup G} {y : G} 
         exact le_iSup₂_of_le (f := fun c _ => ⨆ (_ : c ≠ 1), lambdaStar p B c) (y * b' * y⁻¹) hb
           (le_iSup_of_le hne' le_rfl)
     _ ≤ GLBConj y M := gLBConj_mono y hB
-    _ = M := gLBConj_fix_of_mem' hy
+    _ = M := GLTheoremA.I155X.glbConj_eq_self_of_mem hy
 
 private theorem glbCore_gLBConj_le {p : ℕ} (hp : 1 < p) (k : ℕ) (H : Subgroup G) (g : G) :
     GLBCore p k (GLBConj g H) ≤ GLBConj g (GLBCore p k H) := by
@@ -303,7 +265,7 @@ private theorem isBmax_gLBConj {p : ℕ} {B : Subgroup G} (g : G) (hB : GLAIsBma
   obtain ⟨hE, hcard, U, hU, hUp, hBN⟩ := hB
   refine ⟨CFSG.SectionRank.isElemAbelian_map hE _, ?_, GLBConj g U,
     fun h => hU ((gLBConj_eq_bot_iff g U).1 h), ?_, ?_⟩
-  · rw [card_gLBConj']
+  · rw [Lemma1112b.card_glbConj]
     exact hcard
   · unfold GLBConj
     exact hUp.map (MulAut.conj g⁻¹).toMonoidHom
@@ -314,7 +276,7 @@ private theorem isBOneMax_gLBConj' {p : ℕ} {B : Subgroup G} (g : G) (hB : IsBO
     IsBOneMax p (GLBConj g B) := by
   obtain ⟨hBmax, D, hDB, hD, hev⟩ := hB
   refine ⟨isBmax_gLBConj g hBmax, GLBConj g D, gLBConj_mono g hDB, isPPlane_gLBConj g hD, ?_⟩
-  rw [gladelta_gLBConj, card_gLBConj']
+  rw [gladelta_gLBConj, Lemma1112b.card_glbConj]
   exact hev
 
 end Conj
@@ -326,6 +288,6 @@ theorem sec10Fails_conj_of (hconj : IsUniquenessTwoLocal_conjStatement) : Sec10F
     h.notB, h.notStar⟩
   · exact lambdaStarGroup_gLBConj_le hy h.pre.2.1
   · exact (glbCore_gLBConj_le hp1 3 B y).trans ((gLBConj_mono y h.pre.2.2).trans
-      (gLBConj_fix_of_mem' hy).le)
+      (GLTheoremA.I155X.glbConj_eq_self_of_mem hy).le)
 
 end CFSG.LocalAnalysis.GLTheoremB.MovingAround

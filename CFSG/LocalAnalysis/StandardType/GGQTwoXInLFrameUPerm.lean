@@ -282,7 +282,7 @@ private theorem ggQTUp_permGL_inv_conj_diagHom (σ : Equiv.Perm (Fin (n + 1)))
   have h := CFSG.RankThree.Classical2.permGL_mul_diagHom_mul_inv (K := K) σ⁻¹ d
   rw [map_inv] at h
   have hd : (d ∘ ⇑(Equiv.symm σ⁻¹)) = fun i => d (σ i) := rfl
-  simpa [hd] using h
+  simpa [hd, Function.comp_def] using h
 
 private theorem ggQTUp_erase_map (σ : Equiv.Perm (Fin (n + 1))) {j₀ j₁ : Fin (n + 1)}
     (hj : σ j₁ = j₀) :

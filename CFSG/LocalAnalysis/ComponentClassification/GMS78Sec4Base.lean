@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec4Prelim
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -40,7 +41,7 @@ theorem exists_mul_eq (hE : Sec4Base L T U₁) {x : G}
     (hx : x ∈ U₁ ⊔ (T ⊓ centralizer (L : Set G))) :
     ∃ u ∈ U₁, ∃ t ∈ T ⊓ centralizer (L : Set G), u * t = x := by
   obtain ⟨t, ht, u, hu, rfl⟩ :=
-    CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hE.T₀_le_normalizer (by rwa [sup_comm] at hx)
+    gmh_exists_mul_of_mem_sup hE.T₀_le_normalizer (by rwa [sup_comm] at hx)
   exact ⟨t * u * t⁻¹, hE.conj_mem ht hu, t, ht, by group⟩
 
 theorem V_le (hE : Sec4Base L T U₁) :
@@ -89,7 +90,7 @@ theorem centralizer_eq_of_mem_V (hE : Sec4Base L T U₁) {v : G} (hv : v ∈ gms
 
 theorem card_T₀_le [Finite G] (hE : Sec4Base L T U₁) (hlt : gmsA L T < U₁) :
     Nat.card (T ⊓ centralizer (L : Set G) : Subgroup G) ≤ Nat.card (gmsA L T) := by
-  obtain ⟨u, huU, huA⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨u, huU, huA⟩ := exists_mem_notMem_of_lt hlt
   let φ : (T ⊓ centralizer (L : Set G) : Subgroup G) → gmsA L T := fun t =>
     ⟨t * u * (t : G)⁻¹ * u⁻¹, hE.comm_mem t t.2 u huU⟩
   refine Nat.card_le_card_of_injective φ fun t t' htt' => ?_
@@ -145,7 +146,7 @@ omit [Finite G] in
 theorem exists_mul_eq_S₀ (hE : Sec4Base L T U₁) {x : G} (hx : x ∈ U₁ ⊔ T) :
     ∃ u ∈ U₁, ∃ w ∈ T, u * w = x := by
   obtain ⟨w, hw, u, hu, rfl⟩ :=
-    CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hE.le_normalizer (by rwa [sup_comm] at hx)
+    gmh_exists_mul_of_mem_sup hE.le_normalizer (by rwa [sup_comm] at hx)
   exact ⟨w * u * w⁻¹, (mem_normalizer_iff.mp (hE.le_normalizer hw) u).mp hu, w, hw, by group⟩
 
 theorem mul_mem_W_iff (hE : Sec4Base L T U₁)
@@ -155,7 +156,7 @@ theorem mul_mem_W_iff (hE : Sec4Base L T U₁)
   constructor
   · intro hx
     have hwW : w ∈ U₁ ⊔ (T ⊓ centralizer (L : Set G)) := by
-      simpa using mul_mem (mem_sup_left (inv_mem hu)) hx
+      simpa using mul_mem (Subgroup.mem_sup_left (inv_mem hu)) hx
     obtain ⟨u', hu', t, ht, hut⟩ := hE.exists_mul_eq hwW
     have hu'T : u' ∈ U₁ ⊓ T := by
       refine mem_inf.mpr ⟨hu', ?_⟩
@@ -164,9 +165,9 @@ theorem mul_mem_W_iff (hE : Sec4Base L T U₁)
       exact mul_mem hw (inv_mem (mem_inf.mp ht).1)
     rw [hE.inf_T h hf e] at hu'T
     rw [← hut]
-    exact mul_mem (mem_sup_left hu'T) (mem_sup_right ht)
+    exact mul_mem (Subgroup.mem_sup_left hu'T) (Subgroup.mem_sup_right ht)
   · intro hwV
-    exact mul_mem (mem_sup_left hu) (hE.V_le hwV)
+    exact mul_mem (Subgroup.mem_sup_left hu) (hE.V_le hwV)
 
 theorem sq_mem_A (hE : Sec4Base L T U₁) (h : Sec3 G L T)
     (hf : 3 ≤ f) (e : rankTwoQuot L ≃* PSL(2, GaloisField 2 f)) {u w : G} (hu : u ∈ U₁)
@@ -206,16 +207,16 @@ theorem mul_mem_W (hE : Sec4Base L T U₁) (h : Sec3 G L T)
   rw [hE.mul_mem_W_iff h hf e hu₂ hw₂] at h₂W
   have hs₁ := hE.sq_mem_A h hf e hu₁ hw₁ h₁₁
   have hs₂ := hE.sq_mem_A h hf e hu₂ hw₂ h₂₂
-  have hmul := h.mul_inv_mem_V hf e hw₁ hw₂ h₁W h₂W (mem_sup_left hs₁) (mem_sup_left hs₂)
+  have hmul := h.mul_inv_mem_V hf e hw₁ hw₂ h₁W h₂W (Subgroup.mem_sup_left hs₁) (Subgroup.mem_sup_left hs₂)
   have hw : w₁ * w₂ ∈ gmsV L T := by
     have : w₁ * w₂ = w₁ * w₂⁻¹ * (w₂ * w₂) := by group
     rw [this]
-    exact mul_mem hmul (mem_sup_left hs₂)
+    exact mul_mem hmul (Subgroup.mem_sup_left hs₂)
   have hu : u₁ * (w₁ * u₂ * w₁⁻¹) ∈ U₁ :=
     mul_mem hu₁ ((mem_normalizer_iff.mp (hE.le_normalizer hw₁) u₂).mp hu₂)
   have : u₁ * w₁ * (u₂ * w₂) = u₁ * (w₁ * u₂ * w₁⁻¹) * (w₁ * w₂) := by group
   rw [this]
-  exact mul_mem (mem_sup_left hu) (hE.V_le hw)
+  exact mul_mem (Subgroup.mem_sup_left hu) (hE.V_le hw)
 
 theorem card_le_two_mul (hE : Sec4Base L T U₁)
     (h : Sec3 G L T) (hf : 3 ≤ f) (e : rankTwoQuot L ≃* PSL(2, GaloisField 2 f))
@@ -252,7 +253,7 @@ theorem card_sq_le_of_involution (hE : Sec4Base L T U₁)
         _ = u * (w * a) := by rw [h1]
         _ = u * w * a := by group
   rw [heq]
-  exact h.card_sq_le hf e hX hw hxW (mem_sup_left hs)
+  exact h.card_sq_le hf e hX hw hxW (Subgroup.mem_sup_left hs)
 
 end Sec4Base
 

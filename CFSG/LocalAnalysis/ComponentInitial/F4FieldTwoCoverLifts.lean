@@ -2,6 +2,11 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverRoots
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -14,19 +19,6 @@ section Identities
 
 variable {G : Type*} [Group G]
 
-theorem conj_eq_of_mem_center' {z : G} (hz : z ∈ center G) (g : G) : g * z * g⁻¹ = z := by
-  rw [Subgroup.mem_center_iff.mp hz g, mul_inv_cancel_right]
-
-theorem commutatorElement_mul_right_of_mem_center {a b c : G} (hz : ⁅a, c⁆ ∈ center G) :
-    ⁅a, b * c⁆ = ⁅a, b⁆ * ⁅a, c⁆ := by
-  rw [show ⁅a, b * c⁆ = ⁅a, b⁆ * (b * ⁅a, c⁆ * b⁻¹) by simp only [commutatorElement_def]; group,
-    conj_eq_of_mem_center' hz]
-
-theorem commutatorElement_mul_left_of_mem_center {a b c : G} (hz : ⁅b, c⁆ ∈ center G) :
-    ⁅a * b, c⁆ = ⁅b, c⁆ * ⁅a, c⁆ := by
-  rw [show ⁅a * b, c⁆ = a * ⁅b, c⁆ * a⁻¹ * ⁅a, c⁆ by simp only [commutatorElement_def]; group,
-    conj_eq_of_mem_center' hz]
-
 theorem conj_commutatorElement_of_mul_self {a : G} (ha : a * a = 1) (b : G) :
     a * ⁅a, b⁆ * a⁻¹ = ⁅a, b⁆⁻¹ := by
   refine mul_eq_one_iff_eq_inv.mp ?_
@@ -34,13 +26,6 @@ theorem conj_commutatorElement_of_mul_self {a : G} (ha : a * a = 1) (b : G) :
         simp only [commutatorElement_def]
         group
     _ = 1 := by rw [ha, inv_one, mul_one, one_mul, mul_inv_cancel]
-
-theorem mul_self_of_mul_self_of_commute {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) : a * b * (a * b) = 1 := by
-  calc a * b * (a * b) = a * (b * a) * b := by group
-    _ = a * (a * b) * b := by rw [hab]
-    _ = (a * a) * (b * b) := by group
-    _ = 1 := by rw [ha, hb, one_mul]
 
 end Identities
 
@@ -83,11 +68,6 @@ theorem LiftsCommute.of_mul_right {u v w : X} (h : LiftsCommute η u (v * w))
     exact mul_left_cancel h3
 
 include hC in
-theorem commutatorElement_lift_eq {a a' b b' : E} (ha : η a = η a') (hb : η b = η b') :
-    ⁅a, b⁆ = ⁅a', b'⁆ :=
-  LinearCover.HeisenbergRoots.commutatorElement_eq_of_map_eq η (fun _ hz => hC hz) ha hb
-
-include hC in
 theorem commutatorElement_mem_center_of_commute {a b : E} (hab : η a * η b = η b * η a) :
     ⁅a, b⁆ ∈ center E :=
   hC (by
@@ -114,8 +94,8 @@ theorem liftsCommute_of_conj_eq_mul {u v w g : X} (huw : u * w = w * u)
   have hz : ⁅a, c⁆ ∈ center E :=
     commutatorElement_mem_center_of_commute hC (by rw [ha, hc]; exact huw)
   have e1 : ⁅a, c⁆ = ⁅a, b * c⁆ := by
-    rw [← conj_eq_of_mem_center' hz t, conjugate_commutatorElement]
-    refine commutatorElement_lift_eq hC ?_ ?_
+    rw [← conj_central hz t, conjugate_commutatorElement]
+    refine NonsplitCatalog.comm_eq_of_map_eq hC ?_ ?_
     · rw [map_mul, map_mul, map_inv, ht, ha, hgu]
     · rw [map_mul, map_mul, map_inv, ht, hc, hgw, map_mul, hb, hc]
   rw [commutatorElement_mul_right_of_mem_center hz] at e1
@@ -136,7 +116,7 @@ theorem exists_lift_mul_self_of_conj_eq_mul {u w g : X} (hw : w * w = 1)
   have hpr := huw p r hp hr
   have h1 : t * r * t⁻¹ * (t * r * t⁻¹) = r * r := by
     rw [show t * r * t⁻¹ * (t * r * t⁻¹) = t * (r * r) * t⁻¹ by group,
-      conj_eq_of_mem_center' hr2]
+      conj_central hr2]
   have h2 : t * r * t⁻¹ = c * (p * r) := by
     rw [hcdef]
     group
@@ -192,7 +172,7 @@ theorem commutatorElement_mem_kerSq_of_commute {a b : E} (hab : η a * η b = η
   have h1 : ⁅a * a, b⁆ = 1 := by
     rw [commutatorElement_def, ← Subgroup.mem_center_iff.mp hz b]
     group
-  rw [commutatorElement_mul_left_of_mem_center hk] at h1
+  rw [GLTheoremA.H301.commutatorElement_mul_left_of_central hk] at h1
   exact h1
 
 include hC in
@@ -251,7 +231,7 @@ theorem commutatorElement_mul_inv_mem_kerSq_of_mul {u v γ δ : X} {yu yv yγ y�
     rw [← hkdef, ← hku, mul_inv_cancel_right] at h1
     rw [← mul_eq_one_iff_eq_inv.mpr h1]
   have hγδ2 : yγ * yδ * (yγ * yδ) = 1 :=
-    mul_self_of_mul_self_of_commute hγ2 hδ2 (hγδ yγ yδ hyγ hyδ)
+    mul_mul_self_eq_one hγ2 hδ2 (hγδ yγ yδ hyγ hyδ)
   have hcy := Subgroup.mem_center_iff.mp hc (yγ * yδ)
   calc c * c = c * c * (yγ * yδ * (yγ * yδ)) := by rw [hγδ2, mul_one]
     _ = c * (c * (yγ * yδ)) * (yγ * yδ) := by group

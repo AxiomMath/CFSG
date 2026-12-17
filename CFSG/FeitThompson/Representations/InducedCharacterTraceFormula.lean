@@ -208,7 +208,7 @@ noncomputable def coindEquivPi : Representation.coindV S.subtype ρ ≃ₗ[ℂ] 
     ext x
     change ρ (subgroupPart S x) (f.1 (Quotient.out (Quotient.mk _ x))) = f.1 x
     conv_rhs => rw [← subgroupPart_mul_out (S := S) x]
-    exact ((Representation.mem_coindV _ _ _).mp f.2 (subgroupPart S x) _).symm
+    exact (Representation.mem_coindV.mp f.2 (subgroupPart S x) _).symm
   right_inv u := by
     ext q
     change ρ (subgroupPart S (Quotient.out q)) (u (Quotient.mk _ (Quotient.out q))) = u q

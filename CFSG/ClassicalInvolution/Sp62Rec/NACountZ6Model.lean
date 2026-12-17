@@ -2,7 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Sp62Rec.NACountZ6Defs
 public import CFSG.ClassicalInvolution.Sp62Rec.NACountZ6Enum
-public import Certificates.Certificate550104
+import Certificates.Kernel.Misc.YamakiLbar.Final
+public import Certificates.Data.Z6NACount
 
 public section
 
@@ -12,11 +13,11 @@ open CFSG.ClassicalInvolution.Solomon73.Yamaki CFSG.Open Z6NA
 
 section Checks
 
-theorem z6LbarCheck_holds : z6LbarCheck () = true := Certificates.certificate550104.1
+theorem z6LbarCheck_holds : z6LbarCheck () = true := KD.YamakiLbar.cert550104_ok.1
 
-theorem z6OrbCheck_holds : z6OrbCheck () = true := Certificates.certificate550104.2.1
+theorem z6OrbCheck_holds : z6OrbCheck () = true := KD.YamakiLbar.cert550104_ok.2.1
 
-theorem z6NormCheck_holds : z6NormCheck () = true := Certificates.certificate550104.2.2
+theorem z6NormCheck_holds : z6NormCheck () = true := KD.YamakiLbar.cert550104_ok.2.2
 
 end Checks
 
@@ -295,14 +296,12 @@ theorem code_a0GenEl {j : ℕ} (hj : j < (gA0 ()).size) :
     code ((a0GenEl j : ↥A0) : StatedSp 3 (ZMod 2)) = (gA0 ())[j]! := by
   rw [a0GenEl, dite_eq_left hj, gA0_get j hj]
 
-theorem size_gA0' : (gA0 ()).size = 6 := size_gA0
-
 theorem a0El_tree {k : ℕ} (hk : k < 64) (hk0 : k ≠ 0) :
     ((enumA0 ()).parent[k]! < k ∧ (enumA0 ()).gen[k]! < 6) ∧
       a0El k = a0El ((enumA0 ()).parent[k]!) * a0GenEl ((enumA0 ()).gen[k]!) := by
   rcases (treeOK_spec treeOK_enumA0).2 k (size_enumA0 ▸ hk) with h | ⟨hp, hg, he⟩
   · exact absurd h hk0
-  · have hg6 : (enumA0 ()).gen[k]! < 6 := size_gA0' ▸ hg
+  · have hg6 : (enumA0 ()).gen[k]! < 6 := CFSG.KC.YamakiA0.size_gA0 ▸ hg
     refine ⟨⟨hp, hg6⟩, ?_⟩
     apply Subtype.ext
     apply code_injective
@@ -369,7 +368,7 @@ theorem z6Img_get (mul T : Array (Array ℕ)) (v : ℕ) {j : ℕ} (hj : j < 6) :
   interval_cases j <;> rfl
 
 theorem a0Pos_a0GenEl {j : ℕ} (hj : j < 6) : a0Pos (a0GenEl j) = (z6BPos ())[j]! := by
-  have hj' : j < (gA0 ()).size := size_gA0' ▸ hj
+  have hj' : j < (gA0 ()).size := CFSG.KC.YamakiA0.size_gA0 ▸ hj
   have hb : (z6BPos ())[j]! = z6Pos (enumA0 ()) (gA0 ())[j]! := by
     have h1 : j < ((gA0 ()).map fun t => z6Pos (enumA0 ()) t).size := by simpa using hj'
     rw [z6BPos]
@@ -393,7 +392,7 @@ theorem a0GenEl_eq_prod {j : ℕ} (hj : j < 6) :
     a0GenEl j = ((z6J.getD j []).map oEl).prod := by
   apply a0Pos_injective
   obtain ⟨hImg, hJlt⟩ := z6OrbCheck_spec
-  have hJ : z6J.getD j [] ∈ z6J := getD_mem (by rw [show z6J.length = 6 from rfl]; exact hj)
+  have hJ : z6J.getD j [] ∈ z6J := KS.Fi22Gen.getD_mem (by rw [show z6J.length = 6 from rfl]; exact hj)
   rw [a0Pos_list_prod oEl (fun m => ((z6EnumL ()).elems[m]!)[z6Beta]!) _
     (fun m hm => a0Pos_oEl (hJlt _ hJ m hm)), a0Pos_a0GenEl hj, ← hImg, z6Img_get _ _ _ hj]
 
@@ -401,7 +400,7 @@ theorem img_eq {g : MulAut ↥A0} {T : Array (Array ℕ)} {v : ℕ}
     (hT : ∀ m < 168, T[m]! = autArr (g * lEl m * g⁻¹)) (hv : v = (autArr g)[z6Beta]!) {j : ℕ}
     (hj : j < 6) : (z6Img (z6MulTab ()) T v)[j]! = a0Pos (g (a0GenEl j)) := by
   obtain ⟨-, hJlt⟩ := z6OrbCheck_spec
-  have hJ : z6J.getD j [] ∈ z6J := getD_mem (by rw [show z6J.length = 6 from rfl]; exact hj)
+  have hJ : z6J.getD j [] ∈ z6J := KS.Fi22Gen.getD_mem (by rw [show z6J.length = 6 from rfl]; exact hj)
   rw [z6Img_get _ _ _ hj, a0GenEl_eq_prod hj, map_list_prod, List.map_map]
   symm
   refine (a0Pos_list_prod (fun m => g (oEl m)) (fun m => (T[m]!)[v]!) _ fun m hm => ?_)

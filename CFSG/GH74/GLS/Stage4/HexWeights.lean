@@ -12,12 +12,6 @@ section Scalars
 
 variable {F : Type*} [Field F]
 
-theorem sl2D_mul_sl2U (t : Fˣ) (c : F) : sl2D t * sl2U c = sl2U ((t : F) ^ 2 * c) * sl2D t := by
-  apply sl2_ext
-  have ht : (t : F) ≠ 0 := t.ne_zero
-  simp [Matrix.SpecialLinearGroup.coe_mul]
-  field_simp
-
 theorem ringHom_eq_id_of_sq (hF2 : (2 : F) ≠ 0) (σ : F →+* F) (h : ∀ t, σ t ^ 2 = t ^ 2) (t : F) :
     σ t = t := by
   have key : ∀ x, σ x = x ∨ σ x = -x := fun x => by
@@ -121,34 +115,29 @@ open CFSG.GH74.GLS.SP CFSG.GH74.BNPair
 variable {G : Type} [Group G] {H : Subgroup G} {r₁ r₂ : G} {U : Subgroup G}
   {root : ℤ → Subgroup G} (R : RGD2 6 H r₁ r₂ U root)
 
-theorem mem_iff_conj_of_conjBy {m : G} {A B : Subgroup G} (h : conjBy m⁻¹ A = B) (x : G) :
-    x ∈ A ↔ m * x * m⁻¹ ∈ B := by
-  rw [← h, mem_conjBy_iff]
-  simp [mul_assoc]
-
 include R in
 theorem RGD2.mem_iff_r₂ {i : ℤ} (h1 : 1 ≤ i) (h5 : i ≤ 5) (x : G) :
     x ∈ root i ↔ r₂ * x * r₂⁻¹ ∈ root (6 - i) := by
   have := (R.act₂.2.2 i h1 (by exact_mod_cast h5)).1
-  exact mem_iff_conj_of_conjBy (by simpa using this) x
+  exact iff_of_conjBy (by simpa using this) x
 
 include R in
 theorem RGD2.mem_iff_r₂_neg {i : ℤ} (h1 : 1 ≤ i) (h5 : i ≤ 5) (x : G) :
     x ∈ root (-i) ↔ r₂ * x * r₂⁻¹ ∈ root (-(6 - i)) := by
   have := (R.act₂.2.2 i h1 (by exact_mod_cast h5)).2
-  exact mem_iff_conj_of_conjBy (by simpa using this) x
+  exact iff_of_conjBy (by simpa using this) x
 
 include R in
 theorem RGD2.mem_iff_r₁ {i : ℤ} (h2 : 2 ≤ i) (h6 : i ≤ 6) (x : G) :
     x ∈ root i ↔ r₁ * x * r₁⁻¹ ∈ root (8 - i) := by
   have := (R.act₁.2.2 i h2 (by exact_mod_cast h6)).1
-  exact mem_iff_conj_of_conjBy (by simpa using this) x
+  exact iff_of_conjBy (by simpa using this) x
 
 include R in
 theorem RGD2.mem_iff_r₁_neg {i : ℤ} (h2 : 2 ≤ i) (h6 : i ≤ 6) (x : G) :
     x ∈ root (-i) ↔ r₁ * x * r₁⁻¹ ∈ root (-(8 - i)) := by
   have := (R.act₁.2.2 i h2 (by exact_mod_cast h6)).2
-  exact mem_iff_conj_of_conjBy (by simpa using this) x
+  exact iff_of_conjBy (by simpa using this) x
 
 end Actions
 

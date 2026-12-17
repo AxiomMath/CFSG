@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CommutingComponentFamily
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -52,7 +53,7 @@ theorem mem_iff {G : Type*} [Group G] (acting first second : Subgroup G) (actor 
 theorem pair_normalizes_product {G : Type*} [Group G] (acting first second : Subgroup G) :
     (stabilizer acting first second).map acting.subtype ≤ Subgroup.normalizer ((first ⊔ second : Subgroup G) : Set G) := by
   rintro actor ⟨lift, hlift, rfl⟩
-  apply (CommutingComponentFamily.normalizer_iff_conjugate_eq _ lift.val).mpr
+  apply (mem_normalizer_iff_map_eq _ lift.val).mpr
   have hpairs := (mem_iff acting first second lift).mp hlift
   have hsup := congrArg (fun subgroups : Set (Subgroup G) => sSup subgroups) hpairs
   simp only [sSup_pair] at hsup
@@ -72,11 +73,11 @@ theorem normalized {G : Type*} [Group G] (acting first second actors : Subgroup 
   refine ⟨⟨actor * lift.val * actor⁻¹, hconjugateActing⟩, ?_, rfl⟩
   apply (mem_iff acting first second _).mpr
   have hpairs := (mem_iff acting first second lift).mp hlift
-  have hfirstEq := (CommutingComponentFamily.normalizer_iff_conjugate_eq first actor).mp (hfirst hactor)
-  have hsecondEq := (CommutingComponentFamily.normalizer_iff_conjugate_eq second actor).mp (hsecond hactor)
-  have hfirstInv := (CommutingComponentFamily.normalizer_iff_conjugate_eq first actor⁻¹).mp
+  have hfirstEq := (mem_normalizer_iff_map_eq first actor).mp (hfirst hactor)
+  have hsecondEq := (mem_normalizer_iff_map_eq second actor).mp (hsecond hactor)
+  have hfirstInv := (mem_normalizer_iff_map_eq first actor⁻¹).mp
     ((Subgroup.normalizer _).inv_mem (hfirst hactor))
-  have hsecondInv := (CommutingComponentFamily.normalizer_iff_conjugate_eq second actor⁻¹).mp
+  have hsecondInv := (mem_normalizer_iff_map_eq second actor⁻¹).mp
     ((Subgroup.normalizer _).inv_mem (hsecond hactor))
   have hmapped := congrArg (fun subgroups : Set (Subgroup G) =>
     (fun subgroup : Subgroup G => subgroup.map (MulAut.conj actor).toMonoidHom) '' subgroups) hpairs

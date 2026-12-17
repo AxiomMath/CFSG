@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.B.Fischer.InducedChecks
 public import Certificates.Certificate16023
+import Certificates.Kernel.MonsterB.Ind3034.Final
 
 public section
 
@@ -36,11 +37,6 @@ theorem RepArr.mul
   rw [e]
   exact ⟨h2, by rw [e2, e1, mul_smul]⟩
 
-theorem genBinv_spec :
-    ∀ t : Fin 22, ((psiHom (m22gB⁻¹ : Equiv.Perm (Fin 22)) (coordAt t : Fin 24)) : ℕ) =
-      genBinv t + 2 :=
-  Certificates.certificate16023.1
-
 theorem letterPos_spec (z : ℤ) : ∀ t : Fin 22,
     ((psiHom (letterM22 z : CFSG.Blueprint.NativeSporadic.M22) (coordAt t : Fin 24)) : ℕ) =
       letterPos z t + 2 := by
@@ -52,7 +48,7 @@ theorem letterPos_spec (z : ℤ) : ∀ t : Fin 22,
     exact genA_spec t
   · exact genB_spec t
   · rw [Subgroup.coe_inv]
-    exact genBinv_spec t
+    exact CertificateChecks.Batch16023.genBinv_spec_0 t
 
 theorem letterPos_lt (z : ℤ) : ∀ t : Fin 22, letterPos z t < 22 := by
   intro t
@@ -180,7 +176,7 @@ theorem kappa_spec
 theorem repArr_gen_X
     {g : ℕ} (hg : g < 2) {n : ℕ} (h22 : n < 22) :
     (indM22Gen g)[n]! < 3510 ∧ decY (indM22Gen g)[n]! = kF (genAB g) • decY n := by
-  have e := check_X g hg n h22
+  have e := KC.Ind3034.check_X g hg n h22
   have hlt : genAB' g n < 22 := genAB'_lt g ⟨n, h22⟩
   refine ⟨by rw [e]; omega, ?_⟩
   rw [e, decY_lt22 hlt, decY_lt22 h22, (smul_mk (genAB g) 1 0 0 _ 0).1,
@@ -189,8 +185,8 @@ theorem repArr_gen_X
 theorem repArr_gen_W
     {g : ℕ} (hg : g < 2) {u : ℕ} (hu : u < 1024) :
     (indM22Gen g)[22 + u]! < 3510 ∧ decY (indM22Gen g)[22 + u]! = kF (genAB g) • decY (22 + u) := by
-  have e := check_W g hg u hu
-  have hlt := linW_lt g hg u hu
+  have e := KC.Ind3034.check_W g hg u hu
+  have hlt := CertificateChecks.Batch16010.linW_lt_5 g hg u hu
   refine ⟨by rw [e]; omega, ?_⟩
   rw [e, decY_W hlt, decY_W hu, (smul_mk (genAB g) 1 0 (wv u) (coordAt 0) 0).2.1, rhoW_wv hg hu]
 
@@ -205,7 +201,7 @@ theorem repArr_gen_Z
   generalize hxdef : dCert.pts[p]! = x at hext hval
   have hxv : dValid x = true := hxdef ▸ arrCertOK_valid dCert_ok hp
   have hmem : dDec x ∈ D := hxdef ▸ dCert_pts_mem_D hp
-  have hαlt : x[22 + q]! < 32 := hxdef ▸ check_D_snd p (by rw [← dCert_size]; exact hp) q hq
+  have hαlt : x[22 + q]! < 32 := hxdef ▸ KC.Ind3034.check_D p (by rw [← dCert_size]; exact hp) q hq
   refine ⟨by rw [hval q hq]; omega, ?_⟩
   rw [hval q hq, decY_Z hj hαlt, decY_Z hi hq,
     (smul_mk (genAB g) (hRep i) 0 0 (coordAt 0) (qv q)).2.2.1]
@@ -262,14 +258,14 @@ theorem trans_shift
     U₀.mkQ (rhoW (hRep i)⁻¹ (wv (2 ^ t))) = qv (zShift t i) := by
   rw [rhoW_hRep_inv_wv i hi, ← qmk_apply, qv, qmk_eq_iff, ← vecOf_xor,
     vecOf_mem_K₀B_iff (Nat.xor_lt_two_pow (wordMask_lt _ (spreadW_lt _)) (spreadQ_lt _))]
-  exact check_shift t ht i hi
+  exact KC.Ind3034.check_S t ht i hi
 
 @[expose] noncomputable def wBasis
     (t : ℕ) : F₀ := wF (wv (2 ^ t))
 
 theorem repArr_trans
     {t : ℕ} (ht : t < 10) : RepArr (wBasis t) (indTransGen t) := by
-  obtain ⟨hX, hW, hZ⟩ := check_T t ht
+  obtain ⟨hX, hW, hZ⟩ := KC.Ind3034.check_T t ht
   intro n hn
   rcases Nat.lt_or_ge n 22 with h22 | h22
   · refine ⟨by rw [hX n h22]; omega, ?_⟩

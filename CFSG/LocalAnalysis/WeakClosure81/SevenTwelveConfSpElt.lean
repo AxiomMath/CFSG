@@ -24,9 +24,6 @@ variable {k : ℕ} {F : Type} [Field F]
 @[expose] noncomputable def spConfY (e f : Fin k ⊕ Fin k → F) (c : F) : ↥(StatedSp k F) :=
   spConfN e f c * spConfT e * spConfU f * spConfT e
 
-private theorem spConf_form_self (x : Fin k ⊕ Fin k → F) : spForm k F x x = 0 :=
-  (spForm_isAlt (r := k) (K := F)).self_eq_zero x
-
 private theorem spConf_form_f_e {e f : Fin k ⊕ Fin k → F} [CharP F 2]
     (hef : spForm k F e f = 1) : spForm k F f e = 1 := by
   have h := (spForm_isAlt (r := k) (K := F)).neg_eq e f
@@ -47,18 +44,18 @@ private theorem spConf_f_ne_zero {e f : Fin k ⊕ Fin k → F} (hef : spForm k F
 
 private theorem spConf_form_e_cef {e f : Fin k ⊕ Fin k → F} {c : F}
     (hef : spForm k F e f = 1) : spForm k F e (c • e + f) = 1 := by
-  rw [map_add, map_smul, spConf_form_self, hef, smul_zero, zero_add]
+  rw [map_add, map_smul, ClassicalInvolution.ModelFacts.TG3.form_self_zero, hef, smul_zero, zero_add]
 
 private theorem spConf_form_f_cef {e f : Fin k ⊕ Fin k → F} {c : F} [CharP F 2]
     (hef : spForm k F e f = 1) : spForm k F f (c • e + f) = c := by
-  rw [map_add, map_smul, spConf_form_self, spConf_form_f_e hef, add_zero, smul_eq_mul, mul_one]
+  rw [map_add, map_smul, ClassicalInvolution.ModelFacts.TG3.form_self_zero, spConf_form_f_e hef, add_zero, smul_eq_mul, mul_one]
 
 private theorem spConf_form_f_ce {e f : Fin k ⊕ Fin k → F} {c : F} [CharP F 2]
     (hef : spForm k F e f = 1) : spForm k F f (c • e) = c := by
   rw [map_smul, spConf_form_f_e hef, smul_eq_mul, mul_one]
 
 private theorem spConfT_apply_e {e : Fin k ⊕ Fin k → F} : spEnd (spConfT e) e = e := by
-  rw [spConfT, spEnd_spTransvection, spConf_form_self, mul_zero, zero_smul, add_zero]
+  rw [spConfT, spEnd_spTransvection, ClassicalInvolution.ModelFacts.TG3.form_self_zero, mul_zero, zero_smul, add_zero]
 
 private theorem spConfT_apply_f {e f : Fin k ⊕ Fin k → F} [CharP F 2]
     (hef : spForm k F e f = 1) : spEnd (spConfT e) f = f + e := by
@@ -69,7 +66,7 @@ private theorem spConfU_apply_e {e f : Fin k ⊕ Fin k → F} (hef : spForm k F 
   rw [spConfU, spEnd_spTransvection, hef, mul_one, one_smul]
 
 private theorem spConfU_apply_f {f : Fin k ⊕ Fin k → F} : spEnd (spConfU f) f = f := by
-  rw [spConfU, spEnd_spTransvection, spConf_form_self, mul_zero, zero_smul, add_zero]
+  rw [spConfU, spEnd_spTransvection, ClassicalInvolution.ModelFacts.TG3.form_self_zero, mul_zero, zero_smul, add_zero]
 
 private theorem spConf_add_self {x : Fin k ⊕ Fin k → F} [CharP F 2] : x + x = 0 := by
   rw [← two_smul F x, CharTwo.two_eq_zero, zero_smul]
@@ -100,15 +97,8 @@ private theorem spConfTUT_apply_f {e f : Fin k ⊕ Fin k → F} [CharP F 2]
 
 variable (e f : Fin k ⊕ Fin k → F) (c : F)
 
-theorem spConf_transvection_mul (u : Fin k ⊕ Fin k → F) (s s' : F) :
-    spTransvection u s * spTransvection u s' = spTransvection u (s + s') := by
-  apply spLin_injective
-  rw [map_mul, spLin_spTransvection, spLin_spTransvection, spLin_spTransvection,
-    CFSG.ClassicalGroups.Alternating.symplecticTransvection_mul
-      (spForm_isAlt (r := k) (K := F)) u s s']
-
 theorem spConfT_mul_self [CharP F 2] : spConfT e * spConfT e = 1 := by
-  rw [spConfT, spConf_transvection_mul, CharTwo.add_self_eq_zero]
+  rw [spConfT, SpSeitz.spTransvection_mul_same, CharTwo.add_self_eq_zero]
   exact borel86_spn_spTransvection_param_zero e
 
 variable {e f c}
@@ -202,7 +192,7 @@ theorem spConf_zech [CharP F 2] (hef : spForm k F e f = 1) (hc : c ≠ 0) {j : �
   have hL : spConfY e f c * spConfT e * (spConfY e f c)⁻¹ * (spConfT e)⁻¹ =
       spTransvection e (c * c + 1) := by
     rw [spConfT, spTransvection_conj, hy, spTransvection_smul, mul_one,
-      spTransvection_inv, spConf_transvection_mul, CharTwo.neg_eq]
+      spTransvection_inv, SpSeitz.spTransvection_mul_same, CharTwo.neg_eq]
   have hR : spConfY e f c ^ j * spConfT e * (spConfY e f c ^ j)⁻¹ =
       spTransvection e (c * c + 1) := by
     rw [spConfT, spTransvection_conj, spConfY_pow_apply_e hef hc j,
@@ -259,7 +249,7 @@ theorem spConf_comm_ytn [CharP F 2] (hef : spForm k F e f = 1) (hc : c ≠ 0) :
   rw [spEnd_mul, mul_apply_eq_comp, spEnd_mul, mul_apply_eq_comp,
     (spConfN_apply hef hc).2] at hf
   have hL : spEnd (spTransvection (c • e) 1) (c • e) = c • e := by
-    rw [spEnd_spTransvection, spConf_form_self, mul_zero, zero_smul, add_zero]
+    rw [spEnd_spTransvection, ClassicalInvolution.ModelFacts.TG3.form_self_zero, mul_zero, zero_smul, add_zero]
   have hR : spEnd (spConfN e f c) (spEnd (spTransvection (c • e) 1) f) =
       c • e + c • f := by
     rw [spEnd_spTransvection, spConf_form_f_ce hef, one_mul, smul_smul, map_add, map_smul,

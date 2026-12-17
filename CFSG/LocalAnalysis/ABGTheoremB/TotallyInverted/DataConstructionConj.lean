@@ -14,15 +14,15 @@ variable {G : Type} [Group G] {σ : Setting G} {a : G}
 
 theorem conjSub_pow_T (haN : a ∈ Subgroup.normalizer (σ.T : Set G)) (n : ℕ) :
     conjSub (a ^ n) σ.T = σ.T :=
-  conjSub_eq_self_of_mem (pow_mem haN n)
+  Omnibus.conjSub_eq_self (pow_mem haN n)
 
 theorem conjSub_pow_C (haN : a ∈ Subgroup.normalizer (σ.T : Set G)) (n : ℕ) :
     conjSub (a ^ n) σ.C = σ.C :=
-  conjSub_eq_self_of_mem (normalizer_T_le_M (pow_mem haN n))
+  Omnibus.conjSub_eq_self (normalizer_T_le_M (pow_mem haN n))
 
 theorem conjSub_pow_inv_C (haN : a ∈ Subgroup.normalizer (σ.T : Set G)) (n : ℕ) :
     conjSub (a ^ n)⁻¹ σ.C = σ.C :=
-  conjSub_eq_self_of_mem (normalizer_T_le_M (inv_mem (pow_mem haN n)))
+  Omnibus.conjSub_eq_self (normalizer_T_le_M (inv_mem (pow_mem haN n)))
 
 theorem xs_inverts_Ps_zero {r : ℕ}
     (hinv : ∀ u ∈ σ.Ps r 0, σ.x₂ * u * σ.x₂⁻¹ = u⁻¹) {k : Fin 3} (hk : k ≠ 0) {v : G}
@@ -64,12 +64,12 @@ theorem conjSub_conjSub_pow {X : Subgroup G} (hCX : σ.C ≤ Subgroup.normalizer
   · rfl
   · rfl
   · show conjSub (a ^ 3) X = conjSub (a ^ 0) X
-    rw [pow_zero, conjSub_one, conjSub_eq_self_of_mem (hCX (pow_three_mem_C hcyc))]
+    rw [pow_zero, Semidihedral.AllPrime.fi_conjSub_one, Omnibus.conjSub_eq_self (hCX (pow_three_mem_C hcyc))]
 
 theorem Ps_abelian {r : ℕ} (hab : ∀ u ∈ σ.Ps r 0, ∀ v ∈ σ.Ps r 0, u * v = v * u) (i : Fin 3) :
     ∀ u ∈ σ.Ps r i, ∀ v ∈ σ.Ps r i, u * v = v * u := by
   intro u hu v hv
-  rw [← conjSub_pow_Ps hcyc r i, mem_conjSub_iff] at hu hv
+  rw [← conjSub_pow_Ps hcyc r i, Omnibus.mem_conjSub] at hu hv
   have h := hab _ hu _ hv
   calc u * v = a ^ (i : ℕ) * ((a ^ (i : ℕ))⁻¹ * u * a ^ (i : ℕ) *
         ((a ^ (i : ℕ))⁻¹ * v * a ^ (i : ℕ))) * (a ^ (i : ℕ))⁻¹ := by group
@@ -80,7 +80,7 @@ theorem Ps_abelian {r : ℕ} (hab : ∀ u ∈ σ.Ps r 0, ∀ v ∈ σ.Ps r 0, u 
 theorem Ps_inverted {r : ℕ}
     (hinv : ∀ u ∈ σ.Ps r 0, σ.x₂ * u * σ.x₂⁻¹ = u⁻¹) (i j : Fin 3) (hji : j ≠ i) {u : G}
     (hu : u ∈ σ.Ps r i) : σ.xs j * u * (σ.xs j)⁻¹ = u⁻¹ := by
-  rw [← conjSub_pow_Ps hcyc r i, mem_conjSub_iff] at hu
+  rw [← conjSub_pow_Ps hcyc r i, Omnibus.mem_conjSub] at hu
   have hj : σ.xs j = a ^ (i : ℕ) * σ.xs (j - i) * (a ^ (i : ℕ))⁻¹ := by
     rw [pow_conj_xs hcyc, sub_add_cancel]
   have h := xs_inverts_Ps_zero hinv (sub_ne_zero.mpr hji) hu
@@ -120,21 +120,21 @@ theorem QPair.conj_cases {r : ℕ} {J Q Qs : Subgroup G} (hQ : QPair σ r J Q Qs
     rcases hY (conjSub g⁻¹ X) (le_conjSub_iff.mp hXY) (le_normalizer_conjSub_of_eq hginv hCX)
       with h | h
     · left
-      rw [← conjSub_conjSub_inv g X, h, conjSub_bot]
+      rw [← conjSub_conjSub_inv g X, h, Conjugacy.conjSub_bot]
     · right
       rw [← conjSub_conjSub_inv g X, h]
-  refine ⟨(conjSub_injective g).ne hne, by rw [card_conjSub, hcQ], by rw [card_conjSub, hcQs],
-    by rw [hJeq, conjSub_sup], ⟨g * z * g⁻¹, conj_mem_conjSub hzD, ?_⟩, ?_, hirr' hirr,
+  refine ⟨(conjSub_injective g).ne hne, by rw [Conjugacy.card_conjSub, hcQ], by rw [Conjugacy.card_conjSub, hcQs],
+    by rw [hJeq, Conjugacy.conjSub_sup], ⟨g * z * g⁻¹, Omnibus.conj_mem_conjSub hzD, ?_⟩, ?_, hirr' hirr,
     hirr' hirrs, ?_, ?_⟩
   · rw [conjSub_conjSub, show g * z * g⁻¹ * g = g * z by group, ← conjSub_conjSub, hz]
   · intro X hXJ hX hCX
-    rcases hQ.cover (conjSub g⁻¹ X) (le_conjSub_iff.mp hXJ) (isPGroup_conjSub hX _)
+    rcases hQ.cover (conjSub g⁻¹ X) (le_conjSub_iff.mp hXJ) (Conjugacy.isPGroup_conjSub hX _)
       (le_normalizer_conjSub_of_eq hginv hCX) with h | h
     · exact Or.inl (le_conjSub_iff.mpr h)
     · exact Or.inr (le_conjSub_iff.mpr h)
   · rw [← conjSub_centralizer]
-    exact conjSub_mono (hQ.le.trans hJP)
+    exact Conjugacy.conjSub_mono (hQ.le.trans hJP)
   · rw [← conjSub_centralizer]
-    exact conjSub_mono (hQ.le_s.trans hJP)
+    exact Conjugacy.conjSub_mono (hQ.le_s.trans hJP)
 
 end CFSG.ABGTheoremB.TotallyInverted.DataConstruction

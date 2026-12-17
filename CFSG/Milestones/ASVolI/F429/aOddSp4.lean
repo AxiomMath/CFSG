@@ -167,7 +167,7 @@ theorem burnsideF429a_two_le_Sp4 {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : 
   obtain ⟨marking, h1, h2⟩ := burnsideF4g_marking (c := .Sp4) hyp.toHypF_4_4g
   obtain ⟨e, he⟩ := burnsideF4gSpOne_parabolic_eq marking
   have hK : Nat.card marking.field = 2 ^ f := by simpa using marking.field_card
-  have : CharP marking.field 2 := burnsideF4gSp_charP_of_card hK
+  have : CharP marking.field 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have e0 := he false
   have e1 := he true
   simp only [Bool.false_eq_true, ite_false, ite_true] at e0 e1

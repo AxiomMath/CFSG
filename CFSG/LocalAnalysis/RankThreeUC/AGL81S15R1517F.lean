@@ -5,6 +5,12 @@ public import CFSG.LocalAnalysis.AGL81TheoremCD.Section15.OraclesAt
 import CFSG.LocalAnalysis.RankThreeUC.AGL81S15R1511D
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.OrdinaryProofs.QuasisimpleSolvableNormal
 public import CFSG.LocalAnalysis.AGL81TheoremCD.Section15.Ctx
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.CharacterTheory.Semidihedral.LocalPrimeFailureSupport
+import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.ConjugacyBasic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_3
 
 public section
 
@@ -24,31 +30,6 @@ section GLevel
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem normalizer_le_of_caseA_aux1 (M : Subgroup G) (D : Subgroup ↥M) :
-    (Subgroup.centralizer (D : Set ↥M)).map M.subtype =
-      M ⊓ Subgroup.centralizer ((D.map M.subtype : Subgroup G) : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine Subgroup.mem_inf.mpr ⟨y.2, ?_⟩
-    rw [Subgroup.mem_centralizer_iff]
-    rintro _ ⟨d, hd, rfl⟩
-    exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hy d hd)
-  · intro hx
-    obtain ⟨hxM, hx⟩ := Subgroup.mem_inf.mp hx
-    refine ⟨⟨x, hxM⟩, ?_, rfl⟩
-    show (⟨x, hxM⟩ : ↥M) ∈ Subgroup.centralizer (D : Set ↥M)
-    rw [Subgroup.mem_centralizer_iff]
-    intro d hd
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hx _ ⟨d, hd, rfl⟩)
-
-theorem normalizer_le_of_caseA_aux2 (V : Type) [Group V] [Finite V] (h : Nat.card V ≤ 4) :
-    Group.IsSolvable (MulAut V) := by
-  have := Equiv.Perm.isSolvable h
-  exact Group.isSolvable_of_isSolvable_injective (f := MulAut.toPerm V) (fun a b hab =>
-    MulEquiv.ext fun x => congrArg (fun σ : Equiv.Perm V => σ x) hab)
-
 theorem normalizer_le_of_caseA_gen {M : Subgroup G} (hO : O812sixAt G M) {p : ℕ}
     (hp : p ∈ sigmaM G M) (hp5 : 5 ≤ p) {D : Subgroup ↥M} (hD : CaseA1517 p D) :
     Subgroup.normalizer ((D.map M.subtype : Subgroup G) : Set G) ≤ M := by
@@ -63,8 +44,8 @@ theorem normalizer_le_of_caseA_gen {M : Subgroup G} (hO : O812sixAt G M) {p : �
     rw [h, Subgroup.card_bot] at hcardF
     omega
   have hAut : Group.IsSolvable (MulAut ↥(D.map M.subtype)) :=
-    normalizer_le_of_caseA_aux2 _ (by rw [hcardF]; norm_num)
-  have hC := normalizer_le_of_caseA_aux1 M D
+    mulAut_solvable_of_card_le_four _ (by rw [hcardF]; norm_num)
+  have hC := transfer_centralizer_aux1 M D
   have hrk : 2 ≤ CFSG.Open.pRank p
       (M ⊓ Subgroup.centralizer ((D.map M.subtype : Subgroup G) : Set G)) := by
     rw [← hC]
@@ -80,16 +61,6 @@ theorem normalizer_le_of_caseA_gen {M : Subgroup G} (hO : O812sixAt G M) {p : �
     exact isPSolvable_of_mulEquiv e.symm hB
   exact hO p hp hp5 _ (Subgroup.map_subtype_le D) hF3 hFne hAut hrk hns
 
-theorem gamma_two_le_of_out_aux1 {Q : Subgroup G} (hQ : 2 ≤ CFSG.Open.pRank 3 Q) :
-    ∃ E ≤ Q, IsElemAbelian 3 E ∧ Nat.card E = 9 := by
-  obtain ⟨E, hEQ, hE, hcard⟩ := CFSG.SectionRank.exists_pRank (by norm_num : 1 < 3) Q
-  have hdvd : 3 ^ 2 ∣ Nat.card E := hcard ▸ pow_dvd_pow 3 hQ
-  obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime (G := E) 3 hdvd
-  have hle : K.map E.subtype ≤ E := Subgroup.map_subtype_le K
-  refine ⟨K.map E.subtype, hle.trans hEQ, CFSG.Open.IsElemAbelian.mono hE hle, ?_⟩
-  rw [Subgroup.card_map_of_injective E.subtype_injective, hK]
-  norm_num
-
 theorem gamma_two_le_of_out_gen {M T : Subgroup G} {T₁ T₂ : Subgroup ↥M}
     (ctx : S15CtxGen G M T T₁ T₂) {p : ℕ} (hp : p ∈ sigmaM G M) (hout : Out1517 ↥M p)
     (hA : ∀ D : Subgroup ↥M, CaseA1517 p D →
@@ -102,7 +73,7 @@ theorem gamma_two_le_of_out_gen {M T : Subgroup G} {T₁ T₂ : Subgroup ↥M}
   rintro N ⟨Q, hQR, hQ2, rfl⟩
   intro g hg
   by_contra hgM
-  obtain ⟨E, hEQ, hE, hE9⟩ := gamma_two_le_of_out_aux1 hQ2
+  obtain ⟨E, hEQ, hE, hE9⟩ := pRank_normalizer_le_one_aux_order9 hQ2
   have hEM : E ≤ M := hEQ.trans (hQR.trans hR.le)
   have hE'9 : Nat.card (E.subgroupOf M) = 9 := by
     rw [← hE9]
@@ -158,38 +129,16 @@ theorem gamma_two_le_of_out_gen {M T : Subgroup G} {T₁ T₂ : Subgroup ↥M}
     rw [Nat.card_zpowers, hxord]
   exact (ctx.strong p hp).2.2 g hgM hdvd
 
-omit [Finite G] in
-theorem isStronglyPEmbedded_three_of_normalizers_aux0 {p : ℕ} [Fact p.Prime] {U K : Subgroup G}
-    (hUK : U ≤ K) (hU : IsPGroup p U) :
-    ∃ P : Subgroup G, CFSG.ABGLocalTools.IsSylowOf p P K ∧ U ≤ P := by
-  obtain ⟨Q, hUQ⟩ := (hU.comap_subtype (K := K)).exists_le_sylow
-  exact ⟨(Q : Subgroup K).map K.subtype, ⟨Q, rfl⟩, fun x hx => ⟨⟨x, hUK hx⟩, hUQ hx, rfl⟩⟩
-
-theorem isStronglyPEmbedded_three_of_normalizers_aux1 {p : ℕ} [Fact p.Prime] {U Q : Subgroup G}
-    (hQ : IsPGroup p Q) (hUQ : U < Q) : U < Q ⊓ Subgroup.normalizer (U : Set G) := by
-  have : Group.IsNilpotent Q := hQ.isNilpotent
-  have hproper : U.subgroupOf Q < ⊤ := by
-    apply lt_top_iff_ne_top.mpr
-    intro heq
-    exact (not_le_of_gt hUQ) (Subgroup.subgroupOf_eq_top.mp heq)
-  have hgrowth := Group.normalizerCondition_of_isNilpotent (G := Q) (U.subgroupOf Q) hproper
-  have hmapgrowth := Subgroup.map_subtype_lt_map_subtype.mpr hgrowth
-  rw [Subgroup.map_subgroupOf_eq_of_le hUQ.le] at hmapgrowth
-  have hnormalizer : (Subgroup.normalizer (U.subgroupOf Q : Set Q)).map Q.subtype =
-      Q ⊓ Subgroup.normalizer (U : Set G) := by
-    rw [← Subgroup.subgroupOf_normalizer_eq hUQ.le, Subgroup.subgroupOf_map_subtype, inf_comm]
-  rwa [hnormalizer] at hmapgrowth
-
 theorem isStronglyPEmbedded_three_of_normalizers_aux2 {p : ℕ} [Fact p.Prime] {P K A : Subgroup G}
     (hP : CFSG.ABGLocalTools.IsSylowOf p P K) (hN : Subgroup.normalizer (P : Set G) ≤ K)
     (hKA : K ≤ A) : CFSG.ABGLocalTools.IsSylowOf p P A := by
   obtain ⟨P₁, hP₁, hle⟩ :=
-    isStronglyPEmbedded_three_of_normalizers_aux0 (hP.le.trans hKA) hP.isPGroup
+    GH74.Uniqueness.stage2_exists_isSylowOf_ge (hP.le.trans hKA) hP.isPGroup
   by_cases heq : P = P₁
   · rw [heq]
     exact hP₁
   · exfalso
-    have hlt := isStronglyPEmbedded_three_of_normalizers_aux1 hP₁.isPGroup (lt_of_le_of_ne hle heq)
+    have hlt := fail614_lt_inf_normalizer hP₁.isPGroup (lt_of_le_of_ne hle heq)
     have hQK : P₁ ⊓ Subgroup.normalizer (P : Set G) ≤ K := inf_le_right.trans hN
     exact hlt.ne' (hP.eq_of_le hlt.le hQK hP₁.isPGroup.to_inf_left)
 
@@ -272,17 +221,6 @@ theorem isStronglyPEmbedded_three_of_normalizers {M : Subgroup G} (hM : M ≠ �
   have hgM : g * m ∈ M := hNPM hgm
   exact hg (by simpa using M.mul_mem hgM (M.inv_mem hmM))
 
-omit [Finite G] in
-theorem normalizer_le_of_card_three_aux1 (M : Subgroup G) (D : Subgroup ↥M) :
-    (Subgroup.normalizer (D : Set ↥M)).map M.subtype =
-      M ⊓ Subgroup.normalizer ((D.map M.subtype : Subgroup G) : Set G) := by
-  have hsub : (D.map M.subtype).subgroupOf M = D :=
-    Subgroup.comap_map_eq_self_of_injective M.subtype_injective D
-  have h := Subgroup.subgroupOf_normalizer_eq (H := D.map M.subtype) (N := M)
-    (Subgroup.map_subtype_le D)
-  rw [hsub] at h
-  rw [← h, Subgroup.subgroupOf_map_subtype, inf_comm]
-
 theorem normalizer_le_of_card_three_gen {M T : Subgroup G} {T₁ T₂ : Subgroup ↥M}
     (hO812 : O812sixAt G M) (hO1517 : O1517bAt G M)
     (ctx : S15CtxGen G M T T₁ T₂) {p : ℕ}
@@ -300,7 +238,7 @@ theorem normalizer_le_of_card_three_gen {M T : Subgroup G} {T₁ T₂ : Subgroup
       rw [Subgroup.card_map_of_injective M.subtype_injective, hD]
     have hdvd : p ∣ Nat.card
         ↥(M ⊓ Subgroup.centralizer ((D.map M.subtype : Subgroup G) : Set G)) := by
-      rw [← normalizer_le_of_caseA_aux1, Subgroup.card_map_of_injective M.subtype_injective]
+      rw [← transfer_centralizer_aux1, Subgroup.card_map_of_injective M.subtype_injective]
       exact hout.dvd D hD
     obtain ⟨P, hP⟩ := CFSG.ABGLocalTools.exists_isSylowOf 3
       (M ⊓ Subgroup.normalizer ((D.map M.subtype : Subgroup G) : Set G))
@@ -413,7 +351,7 @@ theorem strong_three_of_out1517_gen {M T : Subgroup G} {T₁ T₂ : Subgroup ↥
   refine isStronglyPEmbedded_three_of_normalizers (ctx.strong p hp).1 h3 ?_
   intro U hUM hUne hU3
   by_cases h2 : 2 ≤ CFSG.Open.pRank 3 U
-  · obtain ⟨R, hR, hUR⟩ := isStronglyPEmbedded_three_of_normalizers_aux0 hUM hU3
+  · obtain ⟨R, hR, hUR⟩ := GH74.Uniqueness.stage2_exists_isSylowOf_ge hUM hU3
     have hΓ : CFSG.Open.rankThreeGamma 2 3 R ≤ M :=
       gamma_two_le_of_out_gen ctx hp hout
         (fun D hD => normalizer_le_of_caseA_gen hO812 hp hp5 hD) hR

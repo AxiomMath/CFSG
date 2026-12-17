@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.L3YC.L3YCSelfNormZ2
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.L3YC.InnerSplit
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.L3YC.L3YCT6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -18,11 +22,6 @@ noncomputable def glEquivZ2 (hF : Fintype.card F = 2) :
     Matrix.GeneralLinearGroup (Fin 3) F ≃* G3 :=
   haveI : CharP F 2 := charP_of_card_eq_prime (p := 2) hF
   Units.mapEquiv (RingEquiv.mapMatrix (ZMod.ringEquiv F hF).symm).toMulEquiv
-
-theorem card_gl3 (hF : Fintype.card F = 2) :
-    Nat.card (Matrix.GeneralLinearGroup (Fin 3) F) = 168 := by
-  rw [Nat.card_congr (glEquivZ2 hF).toEquiv]
-  exact CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.card_GL_three_two
 
 theorem selfNormalizing_gl3 (hF : Fintype.card F = 2)
     (P : Subgroup (Matrix.GeneralLinearGroup (Fin 3) F)) (hP : Nat.card P = 8)
@@ -71,7 +70,7 @@ theorem pu_hself {L S : Subgroup G} {F : Type} [Field F] [Fintype F] (hF : Finty
   have hQ2 : Nat.card Q = 8 := by
     obtain ⟨k, hk, hkQ⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hQdvd
     have h168 : Nat.card Q * Q.index = 168 := by
-      rw [Subgroup.card_mul_index, card_gl3 hF]
+      rw [Subgroup.card_mul_index, card_GL3_two hF]
     have hpos : 0 < Q.index := Nat.pos_of_ne_zero Subgroup.index_ne_zero_of_finite
     rw [hkQ] at h168
     have hk7 : k < 8 := by
@@ -168,13 +167,13 @@ theorem pu_S_split {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ Yp I L : Su
   have hS1 : Sgp153 T V₁ ≤ Subgroup.normalizer (pCoreOf 2 (L ⊔ Sgp153 T V₁) : Set G) :=
     fun s hs => le_normalizer_pCoreOf 2 (L ⊔ Sgp153 T V₁) (Subgroup.mem_sup_right hs)
   have hSQ : Sgp153 T V₁ ≤ Subgroup.normalizer (c134Q (L ⊔ Sgp153 T V₁) L : Set G) :=
-    MS93.le_normalizer_commutator_of hS1 hSL
+    le_normalizer_commutator_of hS1 hSL
   have hSZ : Sgp153 T V₁ ≤
       Subgroup.normalizer (centerOf (c134Q (L ⊔ Sgp153 T V₁) L) : Set G) := fun s hs =>
-    mem_normalizer_inf (hSQ hs) (normalizer_le_normalizer_centralizer _ (hSQ hs))
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hSQ hs) (normalizer_le_normalizer_CE _ (hSQ hs))
   have hSU : Sgp153 T V₁ ≤
       Subgroup.normalizer (⁅centerOf (c134Q (L ⊔ Sgp153 T V₁) L), L⁆ : Subgroup G) :=
-    MS93.le_normalizer_commutator_of hSZ hSL
+    le_normalizer_commutator_of hSZ hSL
   exact pu_split_generic hF α hα hnat hSL hSU hQsyl
 
 end Setting

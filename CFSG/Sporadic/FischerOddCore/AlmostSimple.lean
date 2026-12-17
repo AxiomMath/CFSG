@@ -19,11 +19,6 @@ theorem oddCore_eq_bot_of_le {G : Type*} [Group G] [Finite G] (M : Subgroup G)
   rw [hM, le_bot_iff, Subgroup.subgroupOf_eq_bot] at h
   exact disjoint_self.1 (h.mono_right hle)
 
-theorem odd_orderOf_of_mem_oddCore {G : Type*} [Group G] [Finite G] {x : G}
-    (hx : x ∈ CFSG.oddCore G) : Odd (orderOf x) := by
-  have h := Subgroup.orderOf_dvd_natCard (CFSG.oddCore G) hx
-  exact Odd.of_dvd_nat odd_card_oddCore h
-
 variable {X : Type*} [Group X] {S : Subgroup X} [S.Normal] {Q : Type*} [Group Q]
 
 @[expose] def conjTransport (θ : S ≃* Q) : X →* MulAut Q where
@@ -79,18 +74,6 @@ theorem centralizer_eq_bot_of_center_eq_bot {F : Subgroup X}
   rw [hZ, Subgroup.mem_bot] at hz
   rw [Subgroup.mem_bot]
   exact congrArg Subtype.val hz
-
-theorem center_eq_bot_of_mulEquiv {G H : Type*} [Group G] [Group H] (e : G ≃* H)
-    (hH : Subgroup.center H = ⊥) : Subgroup.center G = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have : e z ∈ Subgroup.center H := by
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro h
-    rw [← e.apply_symm_apply h, ← map_mul, ← map_mul, hz]
-  rw [hH, Subgroup.mem_bot, MulEquiv.map_eq_one_iff] at this
-  rw [Subgroup.mem_bot]
-  exact this
 
 theorem centralizer_generalizedFitting_eq_bot_of_center [Finite X]
     (hZ : Subgroup.center (CFSG.generalizedFitting X) = ⊥) :

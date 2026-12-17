@@ -16,14 +16,10 @@ public import CFSG.CGT.Timmesfeld75.Statements
 public import CFSG.Holt.Centralizer
 public import CFSG.LocalAnalysis.AGLEmbedding.AThreePLiftAux
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieCompetitor
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieNormalClosure
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34Ph6
@@ -79,6 +75,9 @@ public import CFSG.RankThree.PartTwo.Sec19.Item194Used
 public import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 public import CFSG.RankThree.PartTwo.Sec4.T444.Statement
 public import CFSG.StronglyEmbedded.BenderNormalSeries
+import CFSG.Mathlib.Algebra.Group.Equiv.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Equiv.Defs
 
 public section
 
@@ -142,35 +141,6 @@ theorem kFactNineThreeOutPClosed_of
       (Finite.of_surjective (Prod.fst (β := (TauCeti.CFSGIndex.lie d).Group))
         Prod.fst_surjective))
 
-private theorem nonabelian_of_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    (h : ∃ a b : B, a * b ≠ b * a) : ∃ a b : A, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := h
-  exact ⟨e.symm a, e.symm b, fun hc => hab (by simpa using congrArg e hc)⟩
-
-private theorem psl2_nonabelian' {F : Type} [Field F] [Finite F] (h4 : 4 ≤ Nat.card F) :
-    ∃ a b : Matrix.ProjectiveSpecialLinearGroup (Fin 2) F, a * b ≠ b * a := by
-  have hF : ∃ a : F, a ≠ 0 ∧ a ^ 2 ≠ 1 := by
-    obtain ⟨x, hx⟩ : IsCyclic Fˣ := by infer_instance
-    refine ⟨x, Units.ne_zero x, fun h ↦ ?_⟩
-    grw [Nat.card_eq_card_units_add_one F, ← orderOf_eq_card_of_forall_mem_zpowers hx,
-      orderOf_le_of_pow_eq_one zero_lt_two (Units.ext <| by simpa using h)] at h4
-    omega
-  by_contra hcomm
-  have hc : ∀ a b : Matrix.ProjectiveSpecialLinearGroup (Fin 2) F, a * b = b * a :=
-    fun a b => by_contra fun h => hcomm ⟨a, b, h⟩
-  have htop := SL2Simple.PSL_commutator_eq_top hF
-  have hbot : commutator (Matrix.ProjectiveSpecialLinearGroup (Fin 2) F) = ⊥ := by
-    rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro x _
-    rw [Subgroup.mem_centralizer_iff]
-    intro y _
-    exact hc y x
-  obtain ⟨a, ha⟩ := exists_ne (1 : Matrix.ProjectiveSpecialLinearGroup (Fin 2) F)
-  have hmem : a ∈ commutator (Matrix.ProjectiveSpecialLinearGroup (Fin 2) F) :=
-    htop ▸ Subgroup.mem_top a
-  rw [hbot, Subgroup.mem_bot] at hmem
-  exact ha hmem
-
 theorem nonabelian_of_isNineThreeProductIndex {p : ℕ} {d : TauCeti.ValidLieTypeIndex}
     (hd : IsNineThreeProductIndex p d) :
     ∃ a b : (TauCeti.CFSGIndex.lie d).Group, a * b ≠ b * a := by
@@ -183,7 +153,7 @@ theorem nonabelian_of_isNineThreeProductIndex {p : ℕ} {d : TauCeti.ValidLieTyp
       rw [GaloisField.card q.p q.exponent q.exponent_pos.ne', hqp, hqe]
       norm_num
     exact nonabelian_of_mulEquiv (CFSG.ClassicalModels.linearCatalogCandidateEquivPSL 1 q hv)
-      (psl2_nonabelian' h4)
+      (psl2_nonabelian h4)
   · dsimp only at hdq
     subst hdq
     exact nonabelian_of_mulEquiv (CFSG.BenderSuzuki.Catalog.groupEquivSuzukiMatrixGroup hv)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Permutation.FiveTransitive.Degree24SevenTransferCases
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -27,7 +28,7 @@ private theorem rSix_seven_normalizer_arithmetic
         hSeven hcDvd with
     rfl | rfl | rfl | rfl
   all_goals
-    rcases divisor_six_cases hrDvd with
+    rcases eq_of_dvd_six hrDvd with
       rfl | rfl | rfl | rfl
   all_goals
     rcases hCases with rfl | rfl
@@ -89,7 +90,7 @@ theorem rSix_sylowSeven_local_data
     huOrderRaw.trans hScard
   have hSupport :
       (((((u : S) : H) : P) :
-          Equiv.Perm X).support.card = 14) :=
+          Equiv.Perm X).supportFinset.card = 14) :=
     order_seven_mem_five_stabilizer_support_eq_fourteen
       X P hcard h5 hnotAlt s hs (u : H) (by
         calc

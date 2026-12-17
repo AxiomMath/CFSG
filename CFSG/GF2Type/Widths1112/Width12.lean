@@ -24,7 +24,7 @@ theorem factorization_two_card_co1 :
     (Nat.card NativeSporadic.Co1).factorization 2 = 21 := by
   rw [CFSG.Sporadic.Co1.card_Co1,
     show (4157776806543360000 : ℕ) = 2 ^ 21 * 1982582476875 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 

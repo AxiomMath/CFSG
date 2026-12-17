@@ -3,6 +3,8 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LargeExtraspecial.S6Pkg
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -41,7 +43,7 @@ theorem cl_mem_of_invariant (H : Hyp4 S g) {X : Subgroup S.O} (hLX : S.Lbar g �
   have hwF : w ∈ fixSub S (S.Lbar g) := (mem_fixSub S).mpr fun l hl => hfix ⟨l, hl⟩
   rw [H.fixSub_eq] at hwF
   obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hwF
-  rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
   · exact absurd (zero_smul _ _) hw0
   · rwa [one_smul] at hw
 
@@ -71,7 +73,7 @@ theorem fix_Ut_of_normal (H : Hyp4 S g) {X : Subgroup S.O} (hLX : S.Lbar g ≤ X
     have h2 := congrArg (x : S.Qt ≃ₗ[ZMod 2] S.Qt) h1
     rwa [apply_inv_apply_O] at h2
   have hne : Ut S g X ⊓ fixSub S P ≠ ⊥ := by
-    have hU0 : Ut S g X ≠ ⊥ := fun h0 => cl_conj_z_ne_zero S H.conj_mem H.conj_ne
+    have hU0 : Ut S g X ≠ ⊥ := fun h0 => Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne
       ((Submodule.mem_bot _).mp (h0 ▸ cl_mem_Ut X))
     obtain ⟨w, hw, hw0, hfix⟩ := exists_fixed_ne_zero hP2 (S.O.subtype.comp P.subtype)
       (fun x u hu => apply_mem_Ut (hPX x.2) hu) hU0
@@ -89,7 +91,7 @@ theorem cl_mem_commSpace_of_mem_Lbar (H : Hyp4 S g) (C : Cons311 S g) {κ : S.O}
   by_contra hna
   have hfix : ∀ p ∈ S.clSub (S.QG ⊓ S.Qa g), (κ : S.Qt ≃ₗ[ZMod 2] S.Qt) p = p := by
     intro p hp
-    rcases mem_span_cl_iff.mp (Lbar_apply_sub_mem_span' H.conj_mem hp hκL) with h0 | h0
+    rcases mem_span_singleton_iff.mp (Lbar_apply_sub_mem_span' H.conj_mem hp hκL) with h0 | h0
     · exact sub_eq_zero.mp h0
     · exact absurd (h0 ▸ sub_mem_commSpace _ p) hna
   have hK : zpowers κ ≤ S.Lbar g := (zpowers_le).mpr hκL
@@ -163,7 +165,7 @@ theorem polar_eq_zero_of_mem_Ut (H : Hyp4 S g) (C : Cons311 S g) {X : Subgroup S
       rw [polarBilin_apply_apply, polar_comm]
       exact hperp y hy
     rw [h0, Submodule.mem_bot] at hmem
-    exact cl_conj_z_ne_zero S H.conj_mem H.conj_ne hmem
+    exact Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne hmem
   have hle := Ut_le_of_invariant H hLX hRinv hR0
   have hvR := Submodule.mem_inf.mp (hle hv)
   have := (LinearMap.BilinForm.mem_orthogonal_iff.mp hvR.2) u hu

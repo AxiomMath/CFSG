@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.B4L3Coord
 public import CFSG.Quasithin.Background.B4ModelsLie
+import CFSG.Mathlib.LinearAlgebra.ExteriorAlgebra.Basic
 
 public noncomputable section
 
@@ -51,7 +52,7 @@ theorem wedgeCoord_map4 (g : Matrix (Fin 4) (Fin 4) K) (x : ⋀[K]^2 (Fin 4 → 
       exteriorPower.map_apply_ιMulti, Matrix.mulVecLin_apply]
     rw [wedgeCoord4_ιMulti]
     simp only [mulVec, dotProduct, Fin.sum_univ_succ, Fin.sum_univ_zero, wedgeCoord4_ιMulti,
-      Function.comp_apply, Matrix.toLin'_apply]
+      Function.comp_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     fin_cases k <;> simp [wedgeMat4, pr4] <;> ring
   exact LinearMap.congr_fun h x
 
@@ -71,10 +72,6 @@ theorem wedgeCoord4_surjective : Function.Surjective (wedgeCoord4 (K := K)) := b
   simp only [map_smul, wedgeCoord4_basis]
   funext l
   simp [Finset.sum_apply, Pi.single_apply]
-
-theorem finrank_wedge4 : Module.finrank K (⋀[K]^2 (Fin 4 → K)) = 6 := by
-  rw [exteriorPower.finrank_eq, Module.finrank_fin_fun]
-  rfl
 
 theorem wedgeCoord4_bijective : Function.Bijective (wedgeCoord4 (K := K)) := by
   have h : Module.finrank K (⋀[K]^2 (Fin 4 → K)) = Module.finrank K (Fin 6 → K) := by

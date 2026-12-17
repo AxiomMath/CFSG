@@ -15,6 +15,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.CartanSylowAbelianHo
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S2114Defs
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21b
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Inst
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -91,7 +92,7 @@ theorem s21_14R3U_setup4_of_residuals (hGA : GriessAllModelsStatement) (hS : Sta
     show CFSG.LocalAnalysis.RankThreeUC.kParam S.M = 1
     rw [CFSG.LocalAnalysis.RankThreeUC.kParam, ite_eq_left hSE]
   have hodd : Odd c.n := u4p_odd_n _ Ch hH c hSE
-  have hBT := u4x_B0_le_normalizer c hodd
+  have hBT := Ctx21.B0_le_normalizer c hodd
   have hthin : ¬ F08.Thin8 L := fun h => by
     have := h 3 Nat.prime_three (by norm_num)
     omega
@@ -121,7 +122,7 @@ theorem s21_14R3U_setup4_of_residuals (hGA : GriessAllModelsStatement) (hS : Sta
     rw [← Subgroup.orderOf_coe, h, orderOf_one] at hb
     exact hr.ne_one hb.symm
   have h2f := uc22s2114r3u_dvd_of_borel hL
-    (uc22p2214_isSylowOf_inf (UC6.dataOfSetup4 hS hU S).sylowM hL.1) hm hXm (hBL b.2)
+    (ABGLocalTools.IsSylowOf.inf_of_isSubnormal (UC6.dataOfSetup4 hS hU S).sylowM hL.1) hm hXm (hBL b.2)
     (hBT b.2) hr hr7 hrf hbr hb1
   have hrq : r ∣ 2 ^ f - 1 :=
     (uc22s2114_dvd_two_pow_gcd_sub_one (d := f) (f := 2) hodd ⟨1, rfl⟩ hrn

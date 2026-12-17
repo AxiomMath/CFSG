@@ -73,7 +73,7 @@ theorem two_pow_dvd_card_sp4 {Γ : Type} [Group Γ] {K : Subgroup Γ} {F : Type}
 theorem two_pow_dvd_card_g2 {Γ : Type} [Group Γ] {K : Subgroup Γ} {F : Type} [Field F]
     [Finite F] {n : ℕ} (hF : Nat.card F = 2 ^ n) (e : ↥K ≃* ↥(quasithinG2 F)) :
     2 ^ (n * 6) ∣ Nat.card ↥K := by
-  have : CharP F 2 := CFSG.Quasithin.B42G2Id.charP_two_of_card hF
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   rw [Nat.card_congr e.toEquiv, CFSG.QuasithinUnique.Bridge.Alt57Model.quasithinG2_eq_cayleyGroup,
     CFSG.Quasithin.Vol2.KGNat.card_cayleyGroup, hF, ← pow_mul]
   exact dvd_mul_right _ _
@@ -89,7 +89,7 @@ theorem false_of_lieFam
     (hT₀N : T₀ ≤ Subgroup.normalizer (B : Set Γ))
     (hBiso : quasithinO2QuotientIso B ↥(alternatingGroup (Fin 6))) : False := by
   rcases hfam with ⟨n, F, _, _, hn, hF, ⟨e⟩⟩ | ⟨n, F, _, _, hn, -, hF, ⟨e⟩⟩
-  · have : CharP F 2 := CFSG.Quasithin.B42G2Id.charP_two_of_card hF
+  · have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
     exact false_of_model e (fun B' W' h1 h2 h3 h4 => false_of_normalizes_sp4 h1 h2 h3 h4)
       hKY hYK hT hBK hT₀T hT₀4 hT₀N hBiso (by omega) (two_pow_dvd_card_sp4 hF e)
   · exact false_of_model e (fun B' W' h1 h2 h3 h4 => false_of_normalizes_g2 hF hn h1 h2 h3 h4)

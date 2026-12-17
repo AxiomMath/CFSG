@@ -6,6 +6,9 @@ public import CFSG.Timmesfeld.Special.TwoCore
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2ShortTransport
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2OddCenter
 public import CFSG.Mathlib.GroupTheory.CardTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Basic
 
 public section
 
@@ -16,7 +19,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
   CFSG.LieType.Steinberg CFSG.LieType.CurtisTits CFSG.LieType.HighestRoot
 open CFSG.ComponentClassification.RankTwoOddLie (CenterPPrime)
 open CFSG.ClassicalInvolution.ModelFacts (IsIrreducible)
-open CFSG.GroupTheory (eq_one_or_eq_of_mem_of_card_eq_two)
 
 open scoped commutatorElement
 
@@ -230,7 +232,7 @@ theorem rckCollinearVia_of_long {M : LieUniversal} [Finite M.K] {n : Fin M.D.ran
     have hodd' : Odd (Nat.card ↥(Rr ⊓ φ.ker)) :=
       Odd.of_dvd_nat hodd (Subgroup.card_dvd_of_le inf_le_right)
     rw [← Subgroup.card_eq_one]
-    exact CFSG.Timmesfeld.Special.eq_one_of_odd_of_dvd_two_pow hodd' hdvd
+    exact Quasithin.SBc15.L3.odd_dvd_two_pow hodd' hdvd
   obtain ⟨x, hxRr, hxr⟩ := Subgroup.mem_map.mp (hRmap ▸ hr)
   have hxne : x ≠ 1 := by
     intro h
@@ -316,7 +318,7 @@ theorem rckCollinearVia_of_long {M : LieUniversal} [Finite M.K] {n : Fin M.D.ran
     rwa [hφrange, hxr] at h
   have hcentRr : pCoreOf 2 (Subgroup.normalizer (Rr : Set M.K)) ≤
       Subgroup.centralizer (Rr : Set M.K) := by
-    refine (GGRootNorm.pCoreOf_le (Subgroup.normalizer (Rr : Set M.K))).trans ?_
+    refine (rckGL1_pCoreOf_le (Subgroup.normalizer (Rr : Set M.K))).trans ?_
     intro k hk
     rw [Subgroup.mem_centralizer_iff]
     intro s hs

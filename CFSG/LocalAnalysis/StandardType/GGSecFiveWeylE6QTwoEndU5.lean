@@ -382,7 +382,7 @@ private theorem e6QTwoU5_linearIndependent
     rw [hdet_eq, CartanMatrix.A_det]
     show (5 : ZMod 3) ≠ 0
     exact h5
-  exact ⟨hdet, linearIndependent_of_det_ne_zero h4 α4 hdet⟩
+  exact ⟨hdet, alg_linearIndependent_of_det_ne_zero h4 α4 hdet⟩
 
 private theorem e6QTwoU5_vx_not_mem
     {V : Type} [AddCommGroup V] [Module (ZMod 3) V]
@@ -497,12 +497,12 @@ private theorem e6QTwoU5_ker_card
         (ggLin (p := 3) ι ((ψ : ↥St) : MulAut ↥Bs)).toLinearMap := by
       refine LinearMap.ext_on hspan ?_
       rintro y (⟨i, rfl⟩ | hy)
-      · simp only [LinearEquiv.coe_coe]
+      · simp only [LinearEquiv.coe_toLinearMap]
         rw [hscalar _ φ.2 i, hscalar _ ψ.2 i]
         exact congrArg (· • h4 i) h
       · rw [Set.mem_singleton_iff] at hy
         subst hy
-        simp only [LinearEquiv.coe_coe]
+        simp only [LinearEquiv.coe_toLinearMap]
         rw [hfix0, hfix0]
     exact Subtype.ext (Subtype.ext
       (ggLin_injective ι (LinearEquiv.toLinearMap_injective hlin)))

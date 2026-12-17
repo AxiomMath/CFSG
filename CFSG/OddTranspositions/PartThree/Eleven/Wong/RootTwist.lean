@@ -12,14 +12,7 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] (D : RootData G)
 
-private lemma hM_mul_thetaM_mul_inv (a : ZMod 5) :
-    hM * thetaM a * hM⁻¹ = thetaM (-a) := by
-  revert a
-  decide
-
 private lemma hM_mul_cM_mul_inv : hM * cM * hM⁻¹ = -cM := by decide
-
-private lemma cM_mul_thetaM_one_cube : (cM * thetaM 1) ^ 3 = 1 := by decide
 
 private lemma twist_apply (x : SL5) :
     D.twist x = D.c2⁻¹ * D.y⁻¹ * D.h2 * D.d x * D.h2⁻¹ * D.y * D.c2 := by

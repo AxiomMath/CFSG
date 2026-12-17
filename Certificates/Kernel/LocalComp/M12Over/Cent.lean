@@ -5,6 +5,7 @@ public import Certificates.Kernel.LocalComp.M12End.Facts
 import CFSG.Certificates.Kernel.Common.Harness
 import all Init.Data.Nat.Fold
 import all Init.Data.Range.Basic
+import CFSG.Shared.Certificates.Kernel.Common.Harness
 
 public section
 

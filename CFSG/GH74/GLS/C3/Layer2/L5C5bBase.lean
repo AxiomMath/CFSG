@@ -27,11 +27,6 @@ namespace CFSG.GH74.GLS.C3.Layer2.L5
 open Equiv Perm Subgroup CFSG.GH74.GLS.C3.Prop121 CFSG.GH74.GLS.C3.Layer2
   CFSG.GH74.GLS.C3.Layer2.Model
 
-theorem getD_of_lt {α : Type*} {l : List α} {i : Nat} {d : α} (h : i < l.length) :
-    l.getD i d = l[i] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
-  rfl
-
 theorem getD_of_ge {α : Type*} {l : List α} {i : Nat} {d : α} (h : l.length ≤ i) :
     l.getD i d = d := by
   rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none h]

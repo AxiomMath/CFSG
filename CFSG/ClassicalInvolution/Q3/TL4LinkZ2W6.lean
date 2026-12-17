@@ -97,13 +97,13 @@ private theorem exists_sylow_lift_of_fixed {G : Type} [Group G] [Finite G] {Ω :
       rw [← secImg_conjSub_eq_map hcl hs]
       exact secImg_mem (XMem.conj' hcl hM₀ hs)
     exact eq_of_isSylow2In_le hΦ hMb hmem hQb fun y hy => ⟨y, hQb.1 hy, hfix y hy⟩
-  have hs2' : IsPGroup 2 (Subgroup.zpowers s) := Balance.isPGroup_zpowers_of_mul_self_eq_one hs2
+  have hs2' : IsPGroup 2 (Subgroup.zpowers s) := RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hs2
   have hVN : Subgroup.zpowers s ≤ Subgroup.normalizer (oddCoreOf (layerY Ω x) : Set G) :=
     Subgroup.zpowers_le.mpr (mem_normalizer_oddCore_of_mem_normalizer hsY)
   have hperm : ∀ v ∈ Subgroup.zpowers s, ∃ m ∈ oddCoreOf (layerY Ω x),
       conjSub v M₀ = conjSub m M₀ := by
     intro v hv
-    rcases Balance.Bootstrap.mem_zpowers_involution hs2 hv with rfl | rfl
+    rcases OddStandard.SmallF3.Omega.mem_zpowers_two hs2 hv with rfl | rfl
     · exact ⟨1, (oddCoreOf _).one_mem, rfl⟩
     · have himg : secImg Ω x M₀ = secImg Ω x (conjSub v M₀) := by
         rw [secImg_conjSub_eq_map hcl hs, hMσ]
@@ -408,7 +408,7 @@ theorem std8_twinSProp3 (h4 : Thm4RBelow 3 n) (hs : TightStd8R 3 n R S t J P R�
         _ = 1 := by rw [hs.hz.sq, hs.ht.sq, mul_one]
     exact hne1 (eq_one_of_isPGroup_of_mem_odd
       (CFSG.ComponentClassification.OddCore.odd_card _) hmem
-      (Balance.isPGroup_zpowers_of_mul_self_eq_one hsq))
+      (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hsq))
   have hne : x ≠ x' := by
     intro e
     apply hab1

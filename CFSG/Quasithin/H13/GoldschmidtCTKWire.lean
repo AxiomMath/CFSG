@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.GoldschmidtCTK
 public import CFSG.Quasithin.H13.GoldschmidtCTKHolds
 public import CFSG.Quasithin.H13.A6S1514G248
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeLocalNormal
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
 
 public section
 

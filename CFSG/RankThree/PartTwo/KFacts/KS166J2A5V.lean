@@ -5,6 +5,8 @@ public import Certificates.Certificate919242
 import CFSG.GroupTheory.InvolutionPair
 import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
 import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -47,7 +49,7 @@ private theorem VJ_eq_closure :
 theorem card_V :
     Nat.card VJ = 4 := by
   rw [VJ_eq_closure]
-  exact CFSG.GroupTheory.card_closure_pair_eq_four v1_sq v2_sq v12_comm v1_ne_one v2_ne_one
+  exact w183k3_card_closure_pair v1_sq v2_sq v12_comm v1_ne_one v2_ne_one
     v1_ne_v2
 
 theorem mem_E0_of_commute
@@ -81,7 +83,7 @@ theorem VJ_inf_centralizer_z :
 
 theorem zJ_mem_normalizer_VJ :
     zJ ∈ normalizer (VJ : Set GJ) := by
-  refine mem_normalizer_of_conj_mem fun v hv => ?_
+  refine mem_normalizer_of_forall fun v hv => ?_
   have hz : zJ ∈ centralizer ({xJ} : Set GJ) := by
     rw [mem_centralizer_singleton_iff, z_eq]
     exact z_comm_x.eq
@@ -170,7 +172,7 @@ theorem mem_centralizer_VJ_of_inv
   have hchk : (!(isInvolA s && eqA 315 (powArr 315 (compA 315 xArr s) 5) (idA 315)) ||
       (commA s v1Arr && commA s v2Arr)) = true := by
     simpa [ks166InvCheck, hs] using
-      allLt_spec Certificates.certificate919242 hk
+      allLt_spec CertificateChecks.KernelMisc.J2Fam.ks166 hk
   rw [hInv, h5A, Bool.and_true, Bool.not_true, Bool.false_or, Bool.and_eq_true] at hchk
   obtain ⟨hc1, hc2⟩ := hchk
   have hcomm1 : Commute t v1J := commute_of_commA hrs rep_v1 hc1

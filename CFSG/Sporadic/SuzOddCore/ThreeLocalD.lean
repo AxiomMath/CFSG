@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Sporadic.SuzOddCore.ThreeLocalC
+import Certificates.Kernel.Sporadic.OddCore.Suz2289
+import Certificates.Kernel.Sporadic.OddCore.Suz2295
 
 public noncomputable section
 
@@ -242,8 +244,8 @@ theorem rep_suzFusionG : Rep 22880 fusionTransArr suzFusionG := by
       · exact i0
       · exact i1
   exact key _ _ _ _ _ _ rep_suzA0 rep_suzA1
-    (rep_inv_of_isInvA rep_suzA0 (Bool.and_eq_true_iff.1 (arrays_check.1 0 (by norm_num))).2)
-    (rep_inv_of_isInvA rep_suzA1 (Bool.and_eq_true_iff.1 (arrays_check.1 1 (by norm_num))).2)
+    (rep_inv_of_isInvA rep_suzA0 (Bool.and_eq_true_iff.1 (CertificateChecks.KernelSpor.OddCore.arrays.1 0 (by norm_num))).2)
+    (rep_inv_of_isInvA rep_suzA1 (Bool.and_eq_true_iff.1 (CertificateChecks.KernelSpor.OddCore.arrays.1 1 (by norm_num))).2)
 
 theorem suzFusionG_mem : suzFusionG ∈ suzP := by
   refine evalWord_mem (fun h => ?_) _
@@ -341,7 +343,7 @@ theorem normWords_letters
   rw [List.getD_eq_getElem?_getD]
   cases hh : normWords[k]? with
   | none => rfl
-  | some w => exact graphArrays_check.2.2.2.2.2.2.2.2.2.2.2.1 w (List.mem_of_getElem? hh)
+  | some w => exact CertificateChecks.KernelSpor.OddCore.facts2295.2.2.2.2.2.2.2.2.2.2.2.1 w (List.mem_of_getElem? hh)
 
 theorem rep_normWordPerm
     (k : ℕ) : Rep 280 (normWordArr k) (normWordPerm k) := by

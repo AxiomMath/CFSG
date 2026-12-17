@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Std3
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Defs
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Stmt
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -18,14 +21,6 @@ open CosetGeom F53
 namespace S35.TB23
 
 variable {G : Type} [Group G] [Finite G] {H M S : Subgroup G}
-
-omit [Finite G] in
-theorem le_normalizer_of_conj {X E : Subgroup G} (h : ∀ g ∈ X, ∀ x ∈ E, g * x * g⁻¹ ∈ E) :
-    X ≤ Subgroup.normalizer (E : Set G) := fun g hg =>
-  Subgroup.mem_normalizer_iff.mpr fun x =>
-    ⟨fun hx => h g hg x hx, fun hx => by
-      have := h g⁻¹ (X.inv_mem hg) _ hx
-      simpa [mul_assoc] using this⟩
 
 omit [Finite G] in
 @[expose] def Nst (X V : Subgroup G) (hX : X ≤ Subgroup.normalizer (V : Set G)) (r : G) :
@@ -56,55 +51,9 @@ omit [Finite G] in
 theorem Nst_le {X V : Subgroup G} {hX : X ≤ Subgroup.normalizer (V : Set G)} {r : G} :
     Nst X V hX r ≤ X := fun _ hg => hg.1
 
-theorem relIndex_sup_eq {N K : Subgroup G} (hK : N ≤ Subgroup.normalizer (K : Set G)) :
-    N.relIndex (N ⊔ K) = (N ⊓ K).relIndex K := by
-  have hKrel : K.relIndex (N ⊔ K) = (N ⊓ K).relIndex N := by
-    let NG : Subgroup G := Subgroup.normalizer (K : Set G)
-    have hHleNG : N ≤ NG := hK
-    have hKleNG : K ≤ NG := Subgroup.le_normalizer
-    have hHKleNG : N ⊔ K ≤ NG := sup_le hHleNG hKleNG
-    let : (K.subgroupOf NG).Normal :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer (H := K) (K := NG) hKleNG).2 le_rfl
-    calc
-      K.relIndex (N ⊔ K)
-          = (K.subgroupOf NG).relIndex ((N ⊔ K).subgroupOf NG) :=
-            (Subgroup.relIndex_subgroupOf (H := K) (K := N ⊔ K) (L := NG) hHKleNG).symm
-      _ = (K.subgroupOf NG).relIndex ((N.subgroupOf NG) ⊔ (K.subgroupOf NG)) := by
-            rw [Subgroup.subgroupOf_sup (A := N) (A' := K) (B := NG) hHleNG hKleNG]
-      _ = ((N.subgroupOf NG) ⊓ (K.subgroupOf NG)).relIndex (N.subgroupOf NG) := by
-            calc
-              (K.subgroupOf NG).relIndex ((N.subgroupOf NG) ⊔ (K.subgroupOf NG))
-                  = (K.subgroupOf NG).relIndex (N.subgroupOf NG) :=
-                    Subgroup.relIndex_sup_right (H := N.subgroupOf NG) (K := K.subgroupOf NG)
-              _ = ((N.subgroupOf NG) ⊓ (K.subgroupOf NG)).relIndex (N.subgroupOf NG) :=
-                    (Subgroup.inf_relIndex_left (H := N.subgroupOf NG)
-                      (K := K.subgroupOf NG)).symm
-      _ = ((N ⊓ K).subgroupOf NG).relIndex (N.subgroupOf NG) := by
-            rw [show (N.subgroupOf NG) ⊓ (K.subgroupOf NG) = (N ⊓ K).subgroupOf NG by
-              ext x
-              simp [Subgroup.mem_subgroupOf]]
-      _ = (N ⊓ K).relIndex N :=
-            Subgroup.relIndex_subgroupOf (H := N ⊓ K) (K := N) (L := NG) hHleNG
-  have hmul :
-      (N ⊓ K).relIndex N * N.relIndex (N ⊔ K) = (N ⊓ K).relIndex K * (N ⊓ K).relIndex N := by
-    calc
-      (N ⊓ K).relIndex N * N.relIndex (N ⊔ K) = (N ⊓ K).relIndex (N ⊔ K) :=
-        Subgroup.relIndex_mul_relIndex (H := N ⊓ K) (K := N) (L := N ⊔ K)
-          inf_le_left le_sup_left
-      _ = (N ⊓ K).relIndex K * K.relIndex (N ⊔ K) :=
-        (Subgroup.relIndex_mul_relIndex (H := N ⊓ K) (K := K) (L := N ⊔ K)
-          inf_le_right le_sup_right).symm
-      _ = (N ⊓ K).relIndex K * (N ⊓ K).relIndex N := by rw [hKrel]
-  have hpos : 0 < (N ⊓ K).relIndex N :=
-    Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite (H := (N ⊓ K).subgroupOf N))
-  have hmul' : (N ⊓ K).relIndex N * N.relIndex (N ⊔ K) =
-      (N ⊓ K).relIndex N * (N ⊓ K).relIndex K := by
-    simpa [Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc] using hmul
-  exact Nat.eq_of_mul_eq_mul_left hpos hmul'
-
 theorem relIndex_le_of_sup {N K P T : Subgroup G} (hK : N ≤ Subgroup.normalizer (K : Set G))
     (hT : N ⊔ K = T) (hP : P ≤ N ⊓ K) : N.relIndex T ≤ P.relIndex K := by
-  rw [← hT, relIndex_sup_eq hK]
+  rw [← hT, relIndex_sup_eq_relIndex_inf_of_normalizes hK]
   exact Subgroup.relIndex_le_of_le_left hP (Subgroup.index_ne_zero_of_finite)
 
 theorem false_of_Lr (hS : Sit H M S) (hII : CaseII H M) (h6b : Claim6b H M)
@@ -151,7 +100,7 @@ theorem false_of_Lr (hS : Sit H M S) (hII : CaseII H M) (h6b : Claim6b H M)
     rw [commutatorElement_def]
     exact hx.2.2 l hl
   have hEn : stab γ ≤ Subgroup.normalizer (E : Set G) := by
-    refine le_normalizer_of_conj fun g hg x hx => ?_
+    refine CFSG.le_normalizer_of_conj fun g hg x hx => ?_
     obtain ⟨hxW, hxN, hxL⟩ := hx
     refine ⟨(Subgroup.mem_normalizer_iff.mp (Std.Wb_normal γ hg) x).mp hxW,
       (Subgroup.normalizer (Vn γ : Set G)).mul_mem

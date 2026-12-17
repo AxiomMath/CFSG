@@ -4,6 +4,8 @@ public import CFSG.Timmesfeld.Orders.ClassicalUnitaryThree
 public import CFSG.RankThree.GF2n.Smith81.TiRecognition
 public import CFSG.Timmesfeld.CorollaryBOutcome
 public import CFSG.Timmesfeld.CorollaryBQuot
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 public section
 
@@ -16,9 +18,9 @@ theorem factorization_ordA_two {f : ℕ} (hf : 1 ≤ f) :
   set q := 2 ^ f with hq
   have hq1 : 1 ≤ q := Nat.one_le_two_pow
   have h2 : Odd (q ^ 2 - 1) := by
-    simpa [hq] using odd_two_pow_pow_sub_one (f := f) (n := 2) hf (by norm_num)
+    simpa [hq] using odd_pow_sub_one_two_pow (n := f) (j := 2) hf (by norm_num)
   have h3 : Odd (q ^ 3 - 1) := by
-    simpa [hq] using odd_two_pow_pow_sub_one (f := f) (n := 3) hf (by norm_num)
+    simpa [hq] using odd_pow_sub_one_two_pow (n := f) (j := 3) hf (by norm_num)
   have hP : Odd ((q ^ 2 - 1) * (q ^ 3 - 1)) := h2.mul h3
   have hg : Nat.gcd 3 (q - 1) ∣ (q ^ 2 - 1) * (q ^ 3 - 1) := by
     refine Dvd.dvd.mul_right ?_ _
@@ -41,10 +43,10 @@ theorem factorization_ordG2_two {f : ℕ} (hf : 1 ≤ f) :
     (ordG2 (2 ^ f)).factorization 2 = 6 * f := by
   set q := 2 ^ f with hq
   have h6 : Odd (q ^ 6 - 1) := by
-    simpa [hq] using odd_two_pow_pow_sub_one (f := f) (n := 6) hf (by norm_num)
+    simpa [hq] using odd_pow_sub_one_two_pow (n := f) (j := 6) hf (by norm_num)
   have h2 : Odd (q ^ 2 - 1) := by
-    simpa [hq] using odd_two_pow_pow_sub_one (f := f) (n := 2) hf (by norm_num)
-  refine factorization_two_eq_of_odd (m := (q ^ 6 - 1) * (q ^ 2 - 1)) ?_ (h6.mul h2)
+    simpa [hq] using odd_pow_sub_one_two_pow (n := f) (j := 2) hf (by norm_num)
+  refine factorization_two_eq_of_odd (u := (q ^ 6 - 1) * (q ^ 2 - 1)) ?_ (h6.mul h2)
   unfold ordG2
   rw [hq, ← pow_mul, mul_comm f 6]
   ring
@@ -53,15 +55,15 @@ theorem factorization_ordTrialityD4_two {f : ℕ} (hf : 1 ≤ f) :
     (ordTrialityD4 (2 ^ f)).factorization 2 = 12 * f := by
   set q := 2 ^ f with hq
   have h6 : Odd (q ^ 6 - 1) := by
-    simpa [hq] using odd_two_pow_pow_sub_one (f := f) (n := 6) hf (by norm_num)
+    simpa [hq] using odd_pow_sub_one_two_pow (n := f) (j := 6) hf (by norm_num)
   have h2 : Odd (q ^ 2 - 1) := by
-    simpa [hq] using odd_two_pow_pow_sub_one (f := f) (n := 2) hf (by norm_num)
+    simpa [hq] using odd_pow_sub_one_two_pow (n := f) (j := 2) hf (by norm_num)
   have h8 : Odd (q ^ 8 + q ^ 4 + 1) := by
     have e8 : 2 ∣ q ^ 8 := dvd_pow (dvd_pow_self 2 (by omega)) (by norm_num)
     have e4 : 2 ∣ q ^ 4 := dvd_pow (dvd_pow_self 2 (by omega)) (by norm_num)
     rw [Nat.odd_iff]
     omega
-  refine factorization_two_eq_of_odd (m := (q ^ 8 + q ^ 4 + 1) * ((q ^ 6 - 1) * (q ^ 2 - 1)))
+  refine factorization_two_eq_of_odd (u := (q ^ 8 + q ^ 4 + 1) * ((q ^ 6 - 1) * (q ^ 2 - 1)))
     ?_ (h8.mul (h6.mul h2))
   unfold ordTrialityD4
   rw [hq, ← pow_mul, mul_comm f 12]
@@ -74,7 +76,7 @@ theorem factorization_psu_three_three {Y : Type} [Group Y]
   rw [Nat.card_congr e.toEquiv]
   have hg : Nat.gcd 3 (3 ^ 1 + 1) = 1 := by norm_num
   rw [hg, mul_one] at hcard
-  exact factorization_two_eq_of_odd (k := 5) (m := 189) (by rw [hcard]; norm_num) (by decide)
+  exact factorization_two_eq_of_odd (a := 5) (u := 189) (by rw [hcard]; norm_num) (by decide)
 
 theorem tiLieOrders_holds : TiLieOrders := by
   refine ⟨?_, ?_, ?_, fun Y _ hL => factorization_psu_three_three hL⟩

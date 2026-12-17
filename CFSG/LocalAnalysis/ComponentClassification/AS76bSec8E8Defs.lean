@@ -54,12 +54,6 @@ theorem e8WordU_map :
     oddDerivE8UFrame.map (fun σ => e8WordU.foldr (reflect .E8) σ) = e8FrameU := by
   decide +kernel
 
-theorem isRoot_foldr_reflect {τ : Tag} (ω : List (Fin τ.rank)) {σ : Fin τ.rank → ℤ}
-    (hσ : IsRoot τ σ) : IsRoot τ (ω.foldr (reflect τ) σ) := by
-  induction ω with
-  | nil => exact hσ
-  | cons j ω ih => exact IsRoot.reflect j ih
-
 theorem frameProdConj_word
     {τ : Tag} {K : Type} [Field K] [CharP K 2]
     (ω : List (Fin τ.rank)) {F : List (Fin τ.rank → ℤ)} (hF : ∀ σ ∈ F, IsRoot τ σ) :
@@ -75,7 +69,7 @@ theorem frameProdConj_word
     have hF' : ∀ σ ∈ F.map (fun σ => ω.foldr (reflect τ) σ), IsRoot τ σ := by
       intro σ hσ
       obtain ⟨ρ, hρ, rfl⟩ := List.mem_map.1 hσ
-      exact isRoot_foldr_reflect ω (hF ρ hρ)
+      exact RankThree.Chevalley.sixTorus_isRoot_foldr ω (hF ρ hρ)
     have h₂ := frameProdConj_map_reflect (K := K) i hF'
     rw [List.map_map] at h₂
     exact (ih hF).trans h₂

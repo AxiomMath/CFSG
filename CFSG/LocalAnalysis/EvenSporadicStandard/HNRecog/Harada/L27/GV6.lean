@@ -10,24 +10,9 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Harada.L27
 
 open CFSG.EvenSporadicStandard.HNRecog.HaradaLA
 
-private theorem v6_add_self (v : V6) : v + v = 0 := by
-  funext i
-  exact CharTwo.add_self_eq_zero (v i)
-
 private theorem v6_neg (v : V6) : -v = v := by
   funext i
   exact CharTwo.neg_eq (v i)
-
-private theorem v6_eq_of_add_eq_zero {a b : V6} (h : a + b = 0) : a = b := by
-  calc a = a + 0 := (add_zero a).symm
-    _ = a + (b + b) := by rw [v6_add_self b, add_zero]
-    _ = (a + b) + b := by rw [add_assoc]
-    _ = 0 + b := by rw [h]
-    _ = b := zero_add b
-
-private theorem bil_zero_right (x : V6) : bil x 0 = 0 := by simp [bil]
-
-private theorem bil_zero_left (x : V6) : bil 0 x = 0 := by simp [bil]
 
 theorem V6_fixed_zv_perp {g : Equiv.Perm V6} (hg : IsAddPerm g) (h5 : g ^ 5 = 1) (h1 : g ≠ 1)
     {zv vv : V6} (hz : g zv = zv) (hv : g vv = vv) (hzv : bil vv zv = 1) {u : V6}
@@ -115,12 +100,12 @@ theorem V6_fixed_zv_perp {g : Equiv.Perm V6} (hg : IsAddPerm g) (h5 : g ^ 5 = 1)
   have hcardS : Nat.card S = 4 := hcardS2.resolve_right hne64
   have hzv_ne_zero : zv ≠ 0 := by
     intro h
-    have hb : bil vv zv = 0 := by rw [h, bil_zero_right]
+    have hb : bil vv zv = 0 := by rw [h, HaradaLA.bil_zero_right]
     rw [hzv] at hb
     exact one_ne_zero hb
   have hvv_ne_zero : vv ≠ 0 := by
     intro h
-    rw [h, bil_zero_left] at hzv
+    rw [h, HaradaLA.bil_zero_left] at hzv
     exact zero_ne_one hzv
   have hvv_ne_zv : vv ≠ zv := by
     intro h

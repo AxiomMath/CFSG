@@ -78,12 +78,8 @@ theorem altLift5_apply_of_ge (σ : alternatingGroup (Fin 5)) {j : Fin 7} (hj : 5
 theorem altLift5_mem (σ : alternatingGroup (Fin 5)) : altLift5 σ ∈ altFive :=
   ⟨altLift5_apply_of_ge σ (by decide), altLift5_apply_of_ge σ (by decide)⟩
 
-theorem card_filter_alt_five : (Finset.univ.filter fun σ : Perm (Fin 7) =>
-    sign σ = 1 ∧ σ 5 = 5 ∧ σ 6 = 6).card = 60 :=
-  A7SignCountK.card_sign_fix56
-
 theorem nat_card_altFive : Nat.card altFive = 60 := by
-  rw [← card_filter_alt_five, ← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
+  rw [← CFSG.Quasithin.H13.A7SignCountK.card_sign_fix56, ← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
   refine Nat.card_congr ⟨fun x => ⟨(x : alternatingGroup (Fin 7)), ?_⟩,
     fun x => ⟨⟨(x : Perm (Fin 7)), mem_alternatingGroup.2 (x.2).1⟩, (x.2).2⟩,
     fun x => rfl, fun x => rfl⟩

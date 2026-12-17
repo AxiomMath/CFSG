@@ -10,28 +10,6 @@ namespace CFSG.Quasithin.D35ValChk
 
 open Matrix
 
-private theorem expand_kid : expand kid = idm := by decide
-
-private theorem toM_expand_kid : toM (expand kid) = 1 := by
-  rw [expand_kid, toM_idm]
-
-private theorem kid_lt : kid < 2 ^ 18 := by decide
-
-private theorem toM_expand_kmul {a b : Nat} (ha : a < 2 ^ 18) (hb : b < 2 ^ 18) :
-    toM (expand (kmul a b)) = toM (expand a) * toM (expand b) := by
-  rw [expand_kmul ha hb, toM_bmul]
-
-private theorem code_inj {a b : Nat} (ha : a < 2 ^ 18) (hb : b < 2 ^ 18)
-    (h : toM (expand a) = toM (expand b)) : a = b :=
-  expand_inj ha hb (toM_inj (expand_lt a) (expand_lt b) h)
-
-private theorem isScalK_iff (m : Nat) : isScalK m = true ↔ m = kid ∨ m = kom ∨ m = kom2 := by
-  unfold isScalK
-  simp [Nat.beq_eq, or_assoc]
-
-private theorem scal_lt {c : Nat} (h : isScalK c = true) : c < 2 ^ 18 := by
-  rcases (isScalK_iff c).mp h with rfl | rfl | rfl <;> decide
-
 private def mat (g : G0) : Matrix (Fin 6) (Fin 6) (ZMod 2) :=
   ((g : Matrix.GeneralLinearGroup (Fin 6) (ZMod 2)) : Matrix (Fin 6) (Fin 6) (ZMod 2))
 

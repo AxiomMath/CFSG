@@ -106,7 +106,7 @@ theorem card_lt_of_tau {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n) {A L :
       have : a ^ 2 = 1 := Subtype.ext (by rw [Subgroup.coe_pow]; exact hA.2 a a.2)
       rw [this, map_one]
   have hB1 : B ≠ ⊥ := by
-    obtain ⟨a, haA, haC⟩ := IsConcreteLE.not_le_iff_exists.1 hB
+    obtain ⟨a, haA, haC⟩ := not_le_iff_exists_mem_notMem.1 hB
     intro hbot
     have hmem : ξ ⟨a, haA⟩ ∈ B := ⟨_, rfl⟩
     rw [hbot, Subgroup.mem_bot, hξ] at hmem
@@ -174,7 +174,7 @@ theorem card_lt_of_tau {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n) {A L :
     rw [hker]
     exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hK0A).toEquiv
   have hcardA : Nat.card ↥B * Nat.card ↥ξ.ker = Nat.card ↥A := by
-    have := B1More.card_map_mul_card_inf_ker (⊤ : Subgroup ↥A) ξ
+    have := S143.card_map_mul_card_inf_ker_of_hom (⊤ : Subgroup ↥A) ξ
     rwa [← MonoidHom.range_eq_map, top_inf_eq, Subgroup.card_top] at this
   rw [hfixcard, hcardV] at h2
   rw [← hcardA, ← hcardK]

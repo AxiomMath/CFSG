@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4QGen
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
 
 public section
 
@@ -28,32 +29,6 @@ theorem exists_sum_sq_eq_one [Finite F] (hF : ringChar F ≠ 2) {c m : F} (hc : 
   simp at hab
   linear_combination hab
 
-theorem isCompl_ker_sq_one {V : Type*} [AddCommGroup V] [Module F V] (h2 : (2 : F) ≠ 0)
-    {f : Module.End F V} (hf : f * f = 1) :
-    IsCompl (LinearMap.ker (f - 1)) (LinearMap.ker (f + 1)) := by
-  have hf' : ∀ v, f (f v) = v := fun v => by
-    have := congrArg (fun g : Module.End F V => g v) hf
-    simpa using this
-  constructor
-  · rw [Submodule.disjoint_def]
-    intro v h1 h2'
-    rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at h1
-    rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self] at h2'
-    rw [h1] at h2'
-    have : (2 : F) • v = 0 := by rw [two_smul]; exact h2'
-    exact (smul_eq_zero.1 this).resolve_left h2
-  · rw [codisjoint_iff, eq_top_iff]
-    intro v _
-    have hv : v = (2 : F)⁻¹ • (v + f v) + (2 : F)⁻¹ • (v - f v) := by
-      rw [← smul_add, add_add_sub_cancel, ← two_smul F v, smul_smul, inv_mul_cancel₀ h2, one_smul]
-    rw [hv]
-    refine Submodule.add_mem_sup ?_ ?_
-    · rw [LinearMap.mem_ker, LinearMap.sub_apply, one_apply_eq_self, map_smul, map_add, hf',
-        sub_eq_zero, add_comm]
-    · rw [LinearMap.mem_ker, LinearMap.add_apply, one_apply_eq_self, map_smul, map_sub, hf',
-        ← smul_add]
-      simp
-
 
 theorem exists_two_indep (h2 : (2 : F) ≠ 0) {ℓ w : Matrix (Fin 4) (Fin 4) F} (hℓ : ℓ * ℓ = 1)
     (hw : IsUnit w) (hwℓ : w * ℓ = -(ℓ * w)) :
@@ -62,7 +37,7 @@ theorem exists_two_indep (h2 : (2 : F) ≠ 0) {ℓ w : Matrix (Fin 4) (Fin 4) F}
   set f : Module.End F (Fin 4 → F) := Matrix.toLin' ℓ with hf
   set g : Module.End F (Fin 4 → F) := Matrix.toLin' w with hg
   have hff : f * f = 1 := by
-    rw [hf, Module.End.mul_eq_comp, ← Matrix.toLin'_mul, hℓ, Matrix.toLin'_one]; rfl
+    rw [hf, Module.End.mul_eq_comp, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hℓ, Matrix.mulVecLin_one]; rfl
   have hgf : ∀ u, g (f u) = -f (g u) := fun u => by
     have := congrArg (fun A : Matrix (Fin 4) (Fin 4) F => A *ᵥ u) hwℓ
     simp only [Matrix.neg_mulVec, ← Matrix.mulVec_mulVec] at this

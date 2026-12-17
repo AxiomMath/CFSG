@@ -326,3 +326,12 @@ theorem charsEq_sound : ∀ {a b : List Char}, charsEq a b = true → a = b
 end CFSG.KC.G13
 
 end
+
+namespace CFSG.KC.Co1P
+open CFSG.KC.G13
+
+public theorem splitOn_comma (cs : List Char) :
+    (String.ofList cs).splitOn "," = (cs.splitOn ',').map String.ofList :=
+  splitOn_one "," ',' rfl rfl (by decide) rfl (by decide) cs
+
+end CFSG.KC.Co1P

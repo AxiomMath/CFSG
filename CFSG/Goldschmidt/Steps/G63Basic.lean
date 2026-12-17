@@ -7,6 +7,12 @@ import CFSG.Goldschmidt.Steps.G62Basic
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 import CFSG.Walter.Bender1970.S3.CoreExchangeRank
 public import CFSG.Goldschmidt.StatementsG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Goldschmidt.BasicG
+import CFSG.Shared.Walter.Bender1970.S3.FStar
 
 public section
 
@@ -25,7 +31,7 @@ theorem isNormalIn_of_le_normalizer {K H : Subgroup G} (hKH : K ≤ H)
 
 omit [Finite G] in
 theorem fstarZero_isNormalIn (H : Subgroup G) : IsNormalIn (fstarZero H) H :=
-  isNormalIn_of_le_normalizer ((G62.fstarZero_le H).trans (generalizedFittingSubgroupOf_le H))
+  isNormalIn_of_le_normalizer ((G55.fstarZero_le H).trans (generalizedFittingSubgroupOf_le H))
     (G62.le_normalizer_fstarZero H)
 
 theorem qCoreOf_fstarZero_isNormalIn (H : Subgroup G) (p : ℕ) :
@@ -37,15 +43,15 @@ theorem qCoreOf_fstarZero_le (H : Subgroup G) (p : ℕ) :
     qCoreOf (fstarZero H) p ≤ qCoreOf H p :=
   le_qCoreOf_of_normal_isPGroup H _ p (qCoreOf_fstarZero_isNormalIn H p).1
     ((Subgroup.normal_subgroupOf_iff_le_normalizer (qCoreOf_fstarZero_isNormalIn H p).1).mpr
-      (le_normalizer_of_isNormalIn (qCoreOf_fstarZero_isNormalIn H p)))
+      (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_fstarZero_isNormalIn H p)))
     (qCoreOf_isPGroup _ p)
 
 theorem inf_fstarZero_le_qCoreOf (H : Subgroup G) (p : ℕ) :
     qCoreOf H p ⊓ fstarZero H ≤ qCoreOf (fstarZero H) p := by
   refine le_qCoreOf_of_normal_isPGroup (fstarZero H) _ p inf_le_right
     ((Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right).mpr fun x hx =>
-      mem_normalizer_inf
-        (le_normalizer_of_isNormalIn (qCoreOf_normal_in H p) ((fstarZero_isNormalIn H).1 hx))
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf
+        (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H p) ((fstarZero_isNormalIn H).1 hx))
         (Subgroup.le_normalizer hx)) ((qCoreOf_isPGroup H p).to_le inf_le_left)
 
 @[expose] noncomputable def qCoreCompl (H : Subgroup G) (p : ℕ) : Subgroup G :=
@@ -67,30 +73,6 @@ theorem qCoreCompl_le_centralizer (H : Subgroup G) {p : ℕ} (hp : p.Prime) :
   rintro _ ⟨q, hq, hqp, rfl⟩
   exact qCoreOf_centralizer_of_ne H hp hq (Ne.symm hqp)
 
-omit [Finite G] in
-theorem commutatorElement_mul_mul_of_commute {u₁ u₂ n₁ n₂ : G} (h₁₁ : Commute u₁ n₁)
-    (h₁₂ : Commute u₁ n₂) (h₂₁ : Commute u₂ n₁) (h₂₂ : Commute u₂ n₂) :
-    ⁅u₁ * n₁, u₂ * n₂⁆ = ⁅u₁, u₂⁆ * ⁅n₁, n₂⁆ := by
-  set z := ⁅n₁, n₂⁆ with hz
-  have h3 : Commute u₁ z := by
-    rw [hz, commutatorElement_def]
-    exact ((h₁₁.mul_right h₁₂).mul_right h₁₁.inv_right).mul_right h₁₂.inv_right
-  have h4 : Commute u₂ z := by
-    rw [hz, commutatorElement_def]
-    exact ((h₂₁.mul_right h₂₂).mul_right h₂₁.inv_right).mul_right h₂₂.inv_right
-  have k1 : n₁ * u₂ * n₁⁻¹ = u₂ := by rw [h₂₁.eq.symm]; group
-  have k2 : n₁ * n₂ * n₁⁻¹ = z * n₂ := by rw [hz, commutatorElement_def]; group
-  have k3 : u₁ * z * u₁⁻¹ = z := by rw [h3.eq]; group
-  have k4 : u₁ * n₂ * u₁⁻¹ = n₂ := by rw [h₁₂.eq]; group
-  have k5 : z * u₂⁻¹ = u₂⁻¹ * z := (h4.symm.inv_right).eq
-  calc ⁅u₁ * n₁, u₂ * n₂⁆
-      = u₁ * ((n₁ * u₂ * n₁⁻¹) * (n₁ * n₂ * n₁⁻¹)) * u₁⁻¹ * n₂⁻¹ * u₂⁻¹ := by
-        rw [commutatorElement_def]; group
-    _ = (u₁ * u₂ * u₁⁻¹) * (u₁ * z * u₁⁻¹) * (u₁ * n₂ * u₁⁻¹) * n₂⁻¹ * u₂⁻¹ := by
-        rw [k1, k2]; group
-    _ = (u₁ * u₂ * u₁⁻¹) * (z * u₂⁻¹) := by rw [k3, k4]; group
-    _ = ⁅u₁, u₂⁆ * z := by rw [k5, commutatorElement_def]; group
-
 theorem commutator_fitting_le_centralizer (H : Subgroup G) {p : ℕ} (hp : p.Prime)
     {X : Subgroup G} (hX : X ≤ qCoreOf H p)
     (hXc : ⁅qCoreOf H p, qCoreOf H p⁆ ≤ Subgroup.centralizer (X : Set G)) :
@@ -106,11 +88,11 @@ theorem commutator_fitting_le_centralizer (H : Subgroup G) {p : ℕ} (hp : p.Pri
     hPN.trans (Subgroup.centralizer_le_normalizer _)
   rw [Subgroup.commutator_le]
   intro f₁ hf₁ f₂ hf₂
-  obtain ⟨u₁, hu₁, n₁, hn₁, rfl⟩ := mem_sup_of_le_normalizer hPNN (hFle hf₁)
-  obtain ⟨u₂, hu₂, n₂, hn₂, rfl⟩ := mem_sup_of_le_normalizer hPNN (hFle hf₂)
+  obtain ⟨u₁, hu₁, n₁, hn₁, rfl⟩ := gmh_exists_mul_of_mem_sup hPNN (hFle hf₁)
+  obtain ⟨u₂, hu₂, n₂, hn₂, rfl⟩ := gmh_exists_mul_of_mem_sup hPNN (hFle hf₂)
   have hc : ∀ u ∈ P, ∀ n ∈ N, Commute u n := fun u hu n hn =>
     (Subgroup.mem_centralizer_iff.mp (hNP hn)) u hu
-  rw [commutatorElement_mul_mul_of_commute (hc u₁ hu₁ n₁ hn₁) (hc u₁ hu₁ n₂ hn₂)
+  rw [EvenSporadicStandard.Induction.commutator_mul_of_commute (hc u₁ hu₁ n₁ hn₁) (hc u₁ hu₁ n₂ hn₂)
     (hc u₂ hu₂ n₁ hn₁) (hc u₂ hu₂ n₂ hn₂)]
   refine Subgroup.mul_mem _ (hXc (Subgroup.commutator_mem_commutator hu₁ hu₂)) (hNX ?_)
   rw [commutatorElement_def]
@@ -130,7 +112,7 @@ theorem le_qCoreOf_fstarZero (H : Subgroup G) {p : ℕ} (hp : p.Prime) {X : Subg
 theorem center_qCoreOf_le_qCoreOf_fstarZero (H : Subgroup G) {p : ℕ} (hp : p.Prime) :
     qCoreOf H p ⊓ Subgroup.centralizer (qCoreOf H p : Set G) ≤ qCoreOf (fstarZero H) p :=
   le_qCoreOf_fstarZero H hp inf_le_left
-    ((Bender35.commutator_self_le _).trans (Subgroup.le_centralizer_iff.mp inf_le_right))
+    ((sd_commutator_self_le _).trans (Subgroup.le_centralizer_iff.mp inf_le_right))
 
 theorem le_and_isSubnormal_of_le_qCoreOf {K X : Subgroup G} {p : ℕ} (hp : p.Prime)
     (hX : X ≤ qCoreOf K p) : X ≤ K ∧ (X.subgroupOf K).IsSubnormal := by
@@ -139,11 +121,6 @@ theorem le_and_isSubnormal_of_le_qCoreOf {K X : Subgroup G} {p : ℕ} (hp : p.Pr
   refine ⟨hX.trans hn.1, isSubnormal_subgroupOf_trans hX ?_
     (isSubnormal_subgroupOf_of_isNormalIn hn)⟩
   exact isSubnormal_of_nilpotent (qCoreOf_isPGroup K p).isNilpotent _ hX
-
-omit [Finite G] in
-theorem isCyclic_of_le {H K : Subgroup G} (hK : IsCyclic K) (hHK : H ≤ K) : IsCyclic H := by
-  have : IsCyclic (H.subgroupOf K) := Subgroup.isCyclic _
-  exact (Subgroup.subgroupOfEquivOfLe hHK).isCyclic.mp this
 
 theorem isCyclic_of_card_le {P : Subgroup G} {p : ℕ} (hp : p.Prime) (hPp : IsPGroup p P)
     (hcard : Nat.card P ≤ p) : IsCyclic P := by
@@ -170,9 +147,9 @@ theorem sup_zpowers_isElemAbelian {x z : G} {p : ℕ} (hp : p.Prime) (hxp : x ^ 
   have hxo : orderOf x = p := orderOf_eq_prime hxp hx1
   have hxzc : Subgroup.zpowers x ≤
       Subgroup.centralizer ((Subgroup.zpowers z : Subgroup G) : Set G) := by
-    rw [centralizer_zpowers_eq', Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
+    rw [centralizer_zpowers_om, Subgroup.zpowers_le, Subgroup.mem_centralizer_singleton_iff]
     exact hcomm
-  refine ⟨isElemAbelian_sup (isElemAbelian_zpowers hxp) (isElemAbelian_zpowers hzp) hxzc, ?_⟩
+  refine ⟨isElemAbelian_sup (Quasithin.He15.isElemAbelian_zpowers hxp) (Quasithin.He15.isElemAbelian_zpowers hzp) hxzc, ?_⟩
   have hdisj : Disjoint (Subgroup.zpowers z) (Subgroup.zpowers x) := by
     rw [disjoint_iff]
     set I := Subgroup.zpowers z ⊓ Subgroup.zpowers x with hI
@@ -243,11 +220,6 @@ theorem commute_of_mem (hG : GoldSetting G S A) {a b : G} (ha : a ∈ A) (hb : b
     a * b = b * a :=
   congrArg Subtype.val (hG.elem.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
 
-theorem le_of_mem_benderM (hG : GoldSetting G S A) {a : G} (ha : a ∈ A) {H : Subgroup G}
-    (hH : H ∈ benderM a) : A ≤ H := fun _ hb =>
-  centralizer_le_of_mem_benderM hH
-    (Subgroup.mem_centralizer_singleton_iff.mpr (commute_of_mem hG hb ha))
-
 theorem exists_sstar (hG : GoldSetting G S A) {H : Subgroup G} (hH : H ≠ ⊤) :
     ∃ A' : Subgroup G, IsSStarIn H A' ∧ CFSG.Open.IsElemAbelian 2 A' ∧ A ⊓ H ≤ A' := by
   obtain ⟨g, hg, hS⟩ := hG.sstar H hH
@@ -273,7 +245,7 @@ theorem commutator_qCoreOf_eq_bot_of_mem_two {H : Subgroup G} {p : ℕ} (hp : p.
   have haH : a ∈ H := (qCoreOf_normal_in H 2).1 ha
   have h1 : ⁅qCoreOf H p, Subgroup.zpowers a⁆ ≤ qCoreOf H p :=
     commutator_zpowers_le_of_mem_normalizer
-      (le_normalizer_of_isNormalIn (qCoreOf_normal_in H p) haH)
+      (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in H p) haH)
   have h2 : ⁅qCoreOf H p, Subgroup.zpowers a⁆ ≤ qCoreOf H 2 := by
     rw [Subgroup.commutator_le]
     intro u hu g hg
@@ -352,7 +324,7 @@ theorem commutator_pResidual_eq_bot (M : Subgroup G) {p : ℕ} (hp : p.Prime) {X
   refine commutator_eq_bot_of_pResidual hp hKK hXR hRB hXB (hBp.to_le inf_le_right) ?_
   have hKBn : ((K ⊓ B).subgroupOf K).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr fun k hk =>
-      mem_normalizer_inf (Subgroup.le_normalizer hk) (hRB hk)
+      LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hk) (hRB hk)
   have h1 : K ⊓ B ≤ qCoreOf K p :=
     le_qCoreOf_of_normal_isPGroup K (K ⊓ B) p inf_le_left hKBn (hBp.to_le inf_le_right)
   have hOKn : IsNormalIn (qCoreOf K p) M :=
@@ -360,7 +332,7 @@ theorem commutator_pResidual_eq_bot (M : Subgroup G) {p : ℕ} (hp : p.Prime) {X
   have h2 : qCoreOf K p ≤ qCoreOf M p :=
     le_qCoreOf_of_normal_isPGroup M (qCoreOf K p) p hOKn.1
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hOKn.1).mpr
-        (le_normalizer_of_isNormalIn hOKn)) (qCoreOf_isPGroup K p)
+        (GorensteinWalter.le_normalizer_of_isNormalIn_local hOKn)) (qCoreOf_isPGroup K p)
   exact (h1.trans h2).trans (Subgroup.le_centralizer_iff.mp hKQ)
 
 end CFSG.Goldschmidt.G63

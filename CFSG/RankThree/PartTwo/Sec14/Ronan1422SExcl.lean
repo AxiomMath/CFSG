@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan1422SCK
 public import CFSG.RankThree.PartTwo.Sec14.Ronan1422SLift
 import CFSG.Models.PGLOrders
 public import CFSG.RankThree.PartTwo.Sec14.Ronan1422SDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -28,18 +32,6 @@ theorem innerOn148_of_inner {X : Subgroup G} {g : G}
   refine ⟨s, s.2, fun y hy => ?_⟩
   have := congrArg (fun α : MulAut ↥X => ((α ⟨y, hy⟩ : ↥X) : G)) hs
   simpa using this
-
-omit [Finite G] in
-theorem map_conj_eq_of_mem_normalizer1422 {X : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (X : Set G)) : X.map (MulAut.conj g).toMonoidHom = X := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg y).mp hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, ?_, by simp [mul_assoc]⟩
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) x).mp hx
-    simpa [mul_assoc] using this
 
 section KP4
 
@@ -75,13 +67,13 @@ theorem not_le_centralizer (h : Cfg A c L R S J)
       alternatingGroup.isSimpleGroup (by simp)
     have hnc : ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a := by
       have : Nontrivial (alternatingGroup (Fin 6)) := hsimple6.toNontrivial
-      exact Main148.exists_ne_comm_of_isPerfect isPerfect_alternatingGroup_six
+      exact exists_ne_comm_of_isPerfect CFSG.alternatingGroup_six_isPerfect
     exact CFSG.LocalCores.isQuasisimple_of_mulEquiv φ.symm
       (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnc).1
   have hKc : IsComponent ((img148 A M K).subgroupOf (img148 A M J)) :=
     ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKL).symm hKq,
       hKsub⟩
-  have htop := Sec4.Ronan431.eq_top_of_isComponent hJq hKc
+  have htop := Stage2.Local.Prop28.isComponent_eq_top_of_isQuasisimple hJq hKc
   apply hne
   rw [← h.card_K_bar, ← Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKL).toEquiv, htop,
     Subgroup.card_top]
@@ -229,7 +221,7 @@ theorem false_of_A9Sp6 (hKF : KF1422A9Sp6) (h : Cfg A c L R S J)
     rw [← hwn]
     exact img148_le_normalizer hwB (mem_img148_iff.mpr ⟨w, hw, Subgroup.mem_zpowers w, rfl⟩)
   apply hnD
-  apply map_conj_eq_of_mem_normalizer1422
+  apply map_conj_eq_self
   rw [Subgroup.mem_normalizer_iff]
   intro x
   rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]

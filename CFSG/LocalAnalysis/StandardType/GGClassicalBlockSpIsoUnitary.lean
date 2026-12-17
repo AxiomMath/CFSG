@@ -10,6 +10,10 @@ public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeModel
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeOrbits
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.ToLin
+import CFSG.Shared.RankThree.Classical.SteinbergBJSymplecticCrossPrimeBlocks
 
 public section
 
@@ -56,7 +60,7 @@ private lemma ggJS2_isPrimIdemIn_map_toLin {K : Type} [Field K] {ι : Type} [Fin
     · left; rw [h, map_zero]
     · right; exact congrArg (Matrix.toLinAlgEquiv' (R := K) (n := ι)) h
 
-private lemma ggJS2_eq_primaryProjection_of_adjoin {K V : Type} [Field K] [AddCommGroup V]
+public lemma ggJS2_eq_primaryProjection_of_adjoin {K V : Type} [Field K] [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] {x : Module.End K V}
     (hsq : Squarefree (minpoly K x)) {e : Module.End K V}
     (heA : e ∈ Algebra.adjoin K ({x} : Set (Module.End K V)))
@@ -193,8 +197,8 @@ private lemma ggJS2_toBilin_adj (n : ℕ) (K : Type) [Field K]
     (Matrix.toBilin' (ggJS2_J n K)) (Matrix.toLin' a x) y =
       (Matrix.toBilin' (ggJS2_J n K)) x
         (Matrix.toLin' (formAdj (RingHom.id K) (ggJS2_J n K) a) y) := by
-  rw [Matrix.toBilin'_apply', Matrix.toBilin'_apply', Matrix.toLin'_apply, Matrix.toLin'_apply,
-    formAdj]
+  rw [Matrix.toBilin'_apply', Matrix.toBilin'_apply', Matrix.toLin'_apply', Matrix.toLin'_apply',
+    Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, formAdj]
   rw [show a.map (RingHom.id K) = a from by ext i j; rfl]
   have h1 : (ggJS2_J n K)⁻¹ *ᵥ (Matrix.transpose a *ᵥ ((ggJS2_J n K) *ᵥ y)) =
       ((ggJS2_J n K)⁻¹ * Matrix.transpose a * ggJS2_J n K) *ᵥ y := by
@@ -218,23 +222,7 @@ private lemma ggJS2_formAdj_eq_adj {K : Type} [Field K] [CharP K 2] {n : ℕ}
   intro v w
   exact ggJS2_toBilin_adj n K a v w
 
-private lemma ggJS2_toLinAlgEquiv'_eq_toLin' {K : Type} [Field K] {ι : Type}
-    [Fintype ι] [DecidableEq ι] (M : Matrix ι ι K) :
-    Matrix.toLinAlgEquiv' M = Matrix.toLin' M := by
-  apply LinearMap.ext
-  intro v
-  rw [Matrix.toLinAlgEquiv'_apply, Matrix.toLin'_apply]
-
-private lemma ggJS2_primaryProjection_mul_eq_zero {K V : Type} [Field K] [AddCommGroup V]
-    [Module K V] [FiniteDimensional K V] {x : Module.End K V} (hsq : Squarefree (minpoly K x))
-    {a b : K[X]} (ha : a ∈ primaryFactors x) (hb : b ∈ primaryFactors x) (hab : a ≠ b) :
-    primaryProjection x a * primaryProjection x b = 0 := by
-  apply LinearMap.ext
-  intro v
-  rw [mul_apply_eq_comp, LinearMap.zero_apply]
-  exact primaryProjection_of_mem_ne hsq ha hb (Ne.symm hab) (primaryProjection_mem hsq hb v)
-
-private lemma ggJS2_primaryProjection_ne_zero {K V : Type} [Field K] [AddCommGroup V]
+public lemma ggJS2_primaryProjection_ne_zero {K V : Type} [Field K] [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] {x : Module.End K V} (hsq : Squarefree (minpoly K x))
     {a : K[X]} (ha : a ∈ primaryFactors x) : primaryProjection x a ≠ 0 := by
   intro h0
@@ -266,7 +254,7 @@ lemma ggJS2_reciprocal_of_selfDual {K : Type} [Field K] [Fintype K] [CharP K 2] 
         (Matrix.fromBlocks 0 1 (-1) 0 : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) ε) =
         Matrix.toLinAlgEquiv' ε := by rw [hε.2.2.2.1]
     rw [ggJS2_formAdj_eq_adj b hb H ε] at h
-    rw [ggJS2_toLinAlgEquiv'_eq_toLin', hae] at h
+    rw [ggOmegaBlk_toLinAlgEquiv'_eq_toLin', hae] at h
     exact h
   have hp : primaryProjection (spEnd ⟨b, hb⟩) (reciprocalPolynomial a) =
       primaryProjection (spEnd ⟨b, hb⟩) a := by
@@ -276,12 +264,6 @@ lemma ggJS2_reciprocal_of_selfDual {K : Type} [Field K] [Fintype K] [CharP K 2] 
   have hzero := ggJS2_primaryProjection_mul_eq_zero hsq ha (H.reciprocal_mem ha) (Ne.symm hne)
   rw [hp, primaryProjection_mul_self hsq ha] at hzero
   exact ggJS2_primaryProjection_ne_zero hsq ha hzero
-
-lemma ggJS2_toLin'_eq_toLinAlgEquiv' {K : Type} [Field K] {ι : Type} [Fintype ι]
-    [DecidableEq ι] (M : Matrix ι ι K) :
-    (Matrix.toLin' M : (ι → K) →ₗ[K] ι → K) = Matrix.toLinAlgEquiv' M := by
-  ext v
-  rfl
 
 lemma ggJS2_exists_primaryProjection {K : Type} [Field K] [Fintype K] [CharP K 2] {n : ℕ}
     (b : GL (Fin n ⊕ Fin n) K) (hb : b ∈ StatedSp n K) (hodd : Odd (orderOf b))
@@ -348,19 +330,6 @@ lemma ggJS2_GUFull_eq_primeFormUnitary {E : Type} [Field E] {m p f Q : ℕ}
     rw [idGram, Units.val_one, Matrix.mul_one] at hA'
     rwa [hmap] at hA'
 
-private lemma ggJS2_mem_glFixing_iff {K : Type} [Field K] {ι : Type} [Fintype ι]
-    [DecidableEq ι] (u : GL ι K) (P : Matrix ι ι K) :
-    u ∈ glFixing P ↔
-      ∀ v, Matrix.toLin' (u : Matrix ι ι K) (Matrix.toLin' P v) = Matrix.toLin' P v := by
-  constructor
-  · intro h v
-    rw [← Matrix.toLin'_mul_apply (u : Matrix ι ι K) P v, h]
-  · intro h
-    apply Matrix.toLin'.injective
-    apply LinearMap.ext
-    intro v
-    rw [Matrix.toLin'_mul_apply, h v]
-
 private lemma ggJS2_one_sub_primaryProjection_eq_sum
     {K V : Type} [Field K] [AddCommGroup V] [Module K V] [FiniteDimensional K V]
     {x : Module.End K V} (hsq : Squarefree (minpoly K x)) {a : K[X]}
@@ -398,17 +367,18 @@ lemma ggJS2_glBlockCentralizer_eq_spSupported
   have hsubε : Matrix.toLin' (1 - ε) = 1 - Matrix.toLin' ε := by
     apply LinearMap.ext
     intro v
-    rw [Matrix.toLin'_apply, Matrix.sub_mulVec, Matrix.one_mulVec, LinearMap.sub_apply,
-      one_apply_eq_self, Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.sub_mulVec, Matrix.one_mulVec,
+      LinearMap.sub_apply, one_apply_eq_self, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
+
   have hQ : Matrix.toLin' (1 - ε) = ∑ c ∈ S, primaryProjection (spEnd β) c := by
-    rw [hsubε, ← ggJS2_toLinAlgEquiv'_eq_toLin' ε, hae]
+    rw [hsubε, ← ggOmegaBlk_toLinAlgEquiv'_eq_toLin' ε, hae]
     exact hsum
   ext g
   have hspEnd : spEnd g = Matrix.toLin'
       ((g : GL (Fin n ⊕ Fin n) K) : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) := by
     apply LinearMap.ext
     intro v
-    rw [Matrix.toLin'_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply]
     rfl
   have hcenter : (g : GL (Fin n ⊕ Fin n) K) ∈
       Subgroup.centralizer ({(b : GL (Fin n ⊕ Fin n) K)} : Set (GL (Fin n ⊕ Fin n) K)) ↔
@@ -458,133 +428,6 @@ lemma ggJS2_glBlockCentralizer_eq_spSupported
     have hcF : c ∈ primaryFactors (spEnd β) := Finset.mem_of_mem_erase hcS
     have hca : c ≠ a := (Finset.mem_erase.mp hcS).1
     exact hfixK c hcF (by simp [hca]) _ (primaryProjection_mem hsq hcF v)
-
-private lemma ggJS2_squarefree_minpoly_spEnd {K : Type} [Field K] [CharP K 2] {n : ℕ}
-    (b : StatedSp n K) (hodd : Odd (orderOf b)) :
-    Squarefree (minpoly K (spEnd b)) := by
-  classical
-  have hb1 : b ^ orderOf b = 1 := pow_orderOf_eq_one b
-  have hoK : ((orderOf b : ℕ) : K) ≠ 0 := by
-    intro h
-    exact hodd.not_two_dvd_nat ((CharP.cast_eq_zero_iff K 2 (orderOf b)).mp h)
-  have hsqp : Squarefree (Polynomial.X ^ orderOf b - 1 : Polynomial K) := by
-    have h := Polynomial.separable_X_pow_sub_C (1 : K) hoK one_ne_zero
-    simpa using h.squarefree
-  refine squarefree_minpoly_of_aeval_eq_zero hsqp ?_
-  rw [map_sub, map_pow, aeval_X, map_one, sub_eq_zero]
-  change (((spLin n K b : LinearMap.GeneralLinearGroup K (Fin n ⊕ Fin n → K))) :
-      Module.End K (Fin n ⊕ Fin n → K)) ^ orderOf b = 1
-  rw [← Units.val_pow_eq_pow_val, ← map_pow, hb1, map_one, Units.val_one]
-
-private lemma ggJS2_blockDegree_eq_natDegree {K : Type} [Field K] [CharP K 2] {n : ℕ}
-    (β : StatedSp n K) (hodd : Odd (orderOf β))
-    {a : K[X]} (ha : a ∈ primaryFactors (spEnd β))
-    {e : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K}
-    (hae : Matrix.toLinAlgEquiv' e = primaryProjection (spEnd β) a) :
-    blockDegree (Algebra.adjoin K (Units.val '' ({(β : GL (Fin n ⊕ Fin n) K)} :
-      Set (GL (Fin n ⊕ Fin n) K)))) e = a.natDegree := by
-  classical
-  have : Fact (Irreducible a) := ⟨irreducible_of_mem_primaryFactors ha⟩
-  have hsq : Squarefree (minpoly K (spEnd β)) := ggJS2_squarefree_minpoly_spEnd β hodd
-  let bm : Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K := (β : GL (Fin n ⊕ Fin n) K)
-  let A : Subalgebra K (Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K) :=
-    Algebra.adjoin K (Units.val '' ({(β : GL (Fin n ⊕ Fin n) K)} : Set (GL (Fin n ⊕ Fin n) K)))
-  let x : Module.End K (Fin n ⊕ Fin n → K) := spEnd β
-  let P : Module.End K (Fin n ⊕ Fin n → K) := primaryProjection x a
-  let εa : K[X] := primaryIdempotent x a
-  let T : K[X] →ₗ[K] Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K :=
-    (LinearMap.mulRight K e).comp (aeval bm).toLinearMap
-  have hT : ∀ f : K[X], T f = aeval bm f * e := by
-    intro f
-    change (LinearMap.mulRight K e) (aeval bm f) = aeval bm f * e
-    exact LinearMap.mulRight_apply K e (aeval bm f)
-  have hA : A = Algebra.adjoin K ({bm} : Set (Matrix (Fin n ⊕ Fin n) (Fin n ⊕ Fin n) K)) := by
-    change Algebra.adjoin K (Units.val '' ({(β : GL (Fin n ⊕ Fin n) K)} :
-      Set (GL (Fin n ⊕ Fin n) K))) = _
-    rw [Set.image_singleton]
-  have hφβ : Matrix.toLinAlgEquiv' bm = x := by
-    rw [ggJS2_toLinAlgEquiv'_eq_toLin']
-    apply LinearMap.ext
-    intro v
-    rw [Matrix.toLin'_apply]
-    exact (spEnd_apply β v).symm
-  have hTφ : ∀ f : K[X], Matrix.toLinAlgEquiv' (T f) = aeval x f * P := by
-    intro f
-    rw [hT f, map_mul, hae, ← aeval_algHom_apply, hφβ]
-  have hmul_iff : ∀ f : K[X], minpoly K x ∣ f * εa ↔ a ∣ f := by
-    intro f
-    constructor
-    · intro h
-      have h1 : a ∣ f * εa := dvd_trans (mem_primaryFactors.mp ha).2.2 h
-      have h2 : a ∣ f * (1 - εa) := by
-        convert dvd_mul_of_dvd_right (dvd_neg.mpr (primaryIdempotent_spec hsq ha).1) f
-          using 1
-        ring
-      have h3 : a ∣ f * εa + f * (1 - εa) := dvd_add h1 h2
-      convert h3 using 1
-      ring
-    · intro h
-      obtain ⟨g, rfl⟩ := h
-      rw [show a * g * εa = g * (a * εa) by ring]
-      exact dvd_mul_of_dvd_right (primaryIdempotent_spec hsq ha).2.2 g
-  have habs : ∀ f : K[X], T f = 0 ↔ a ∣ f := by
-    intro f
-    constructor
-    · intro hf
-      have hφ : aeval x f * P = 0 := by
-        have h := hTφ f
-        rw [hf, map_zero] at h
-        exact h.symm
-      have hmem : aeval x (f * εa) = 0 := by
-        rw [aeval_mul]
-        change aeval x f * primaryProjection x a = 0
-        exact hφ
-      exact (hmul_iff f).1 (minpoly.dvd K x hmem)
-    · intro hf
-      obtain ⟨g, rfl⟩ := hf
-      have hdvd : minpoly K x ∣ (a * g) * εa := by
-        rw [show (a * g) * εa = g * (a * εa) by ring]
-        exact dvd_mul_of_dvd_right (primaryIdempotent_spec hsq ha).2.2 g
-      have hzero : aeval x ((a * g) * εa) = 0 := by
-        obtain ⟨q, hq⟩ := hdvd
-        rw [hq, map_mul, minpoly.aeval, zero_mul]
-      have hφ : aeval x (a * g) * P = 0 := by
-        rw [show P = aeval x εa from rfl, ← aeval_mul]
-        exact hzero
-      apply Matrix.toLinAlgEquiv'.injective
-      rw [hTφ (a * g), hφ, map_zero]
-  have hker : LinearMap.ker T = (Ideal.span {a}).restrictScalars K := by
-    ext f
-    rw [LinearMap.mem_ker]
-    change T f = 0 ↔ f ∈ Ideal.span {a}
-    rw [Ideal.mem_span_singleton]
-    exact habs f
-  have hrange : LinearMap.range T =
-      (Subalgebra.toSubmodule A).map (LinearMap.mulRight K e) := by
-    ext y
-    constructor
-    · rintro ⟨f, rfl⟩
-      refine ⟨aeval bm f, ?_, ?_⟩
-      · rw [hA]
-        change aeval bm f ∈ Algebra.adjoin K ({bm} : Set (Matrix (Fin n ⊕ Fin n)
-          (Fin n ⊕ Fin n) K))
-        rw [Algebra.adjoin_singleton_eq_range_aeval]
-        exact ⟨f, rfl⟩
-      · rw [hT f]
-        exact LinearMap.mulRight_apply K e (aeval bm f)
-    · rintro ⟨z, hz, rfl⟩
-      rw [hA, Algebra.adjoin_singleton_eq_range_aeval] at hz
-      obtain ⟨f, rfl⟩ := hz
-      refine ⟨f, ?_⟩
-      rw [hT f]
-      exact (LinearMap.mulRight_apply K e (aeval bm f)).symm
-  have hdeg : blockDegree A e = a.natDegree := by
-    show Module.finrank K ((Subalgebra.toSubmodule A).map (LinearMap.mulRight K e)) =
-      a.natDegree
-    rw [← hrange, ← (LinearMap.quotKerEquivRange T).finrank_eq, hker]
-    show Module.finrank K (AdjoinRoot a) = a.natDegree
-    exact finrank_adjoinRoot
-  exact hdeg
 
 lemma ggJS2_sesqUnitaryGroup_mulEquiv_primeForm
     {E W : Type} [Field E] [AddCommGroup W] [Module E W] {m : ℕ}
@@ -653,7 +496,7 @@ theorem blockGroup_iso_Sp_unitary {K : Type} [Field K] [Fintype K] [CharP K 2] {
   obtain ⟨a, ha, hae'⟩ := ggJS2_exists_primaryProjection b hb hodd hp
   have hrec : reciprocalPolynomial a = a := ggJS2_reciprocal_of_selfDual b hb hodd hε ha hae'
   have haeAlg : Matrix.toLinAlgEquiv' ε = primaryProjection (spEnd β) a := by
-    rw [ggJS2_toLinAlgEquiv'_eq_toLin']
+    rw [ggOmegaBlk_toLinAlgEquiv'_eq_toLin']
     exact hae'
   have hane1 : a ≠ X - 1 := by
     intro ha1
@@ -696,9 +539,9 @@ theorem blockGroup_iso_Sp_unitary {K : Type} [Field K] [Fintype K] [CharP K 2] {
       apply AdjoinRoot.mk_eq_zero.mp
       rw [map_sub, AdjoinRoot.mk_X, map_one, hroot1, sub_self]
     exact hane1 (eq_of_monic_of_associated (monic_of_mem_primaryFactors ha)
-      CFSG.RankThree.Classical.monic_X_sub_one
+      monic_X_sub_one
       ((irreducible_of_mem_primaryFactors ha).associated_of_dvd
-        CFSG.RankThree.Classical.irreducible_X_sub_one hdvdX))
+        irreducible_X_sub_one hdvdX))
   have : Fact (Irreducible a) := ⟨irreducible_of_mem_primaryFactors ha⟩
   have h0 : a.coeff 0 ≠ 0 := H.coeff_zero_ne ha
   obtain ⟨d, hd, hσd⟩ := exists_rootInv_eq_pow h0 hrec hsq2
@@ -726,7 +569,7 @@ theorem blockGroup_iso_Sp_unitary {K : Type} [Field K] [Fintype K] [CharP K 2] {
     rw [hrange, finrank_primaryComponent (spEnd β) a, han]
   have hblockDegree : blockDegree (Algebra.adjoin K
       (Units.val '' ({b} : Set (GL (Fin n ⊕ Fin n) K)))) ε = 2 * d := by
-    rw [ggJS2_blockDegree_eq_natDegree β hoddβ ha haeAlg]
+    rw [ggJS1_blockDegree_eq_natDegree β hoddβ ha haeAlg]
     exact han
   have hsub : glBlockCentralizer (StatedSp n K).subtype ({b} : Set (GL (Fin n ⊕ Fin n) K)) ε =
       spSupported β {a} := ggJS2_glBlockCentralizer_eq_spSupported b hb hodd ha haeAlg

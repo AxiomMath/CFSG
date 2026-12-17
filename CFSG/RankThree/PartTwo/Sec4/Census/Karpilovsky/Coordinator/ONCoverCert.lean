@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.TripleC
 public import Certificates.Certificate291371
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.PrimaryCells
 public import Certificates.Certificate24320
+import CFSG.Shared.RankThree.PerfectCover.HopfFormula
 
 public section
 
@@ -26,7 +27,7 @@ theorem card_hopfMultiplier_of_mulEquiv_le_three
       Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier Y) ≤ 3 := by
   have h : Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier Y) =
       Nat.card (CFSG.RankThree.PerfectCover.hopfMultiplier CFSG.Sporadic.ON.J) :=
-    card_hopfMultiplier_eq_of_mulEquiv e
+    OddStandard.ONanRec.B2.card_hopfMultiplier_congr e
   have h' := card_hopfMultiplier_J_le_three_of_certificate
   exact h ▸ h'
 

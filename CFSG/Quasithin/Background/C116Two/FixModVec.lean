@@ -4,6 +4,7 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C1Blocks
 public import CFSG.Quasithin.EmptyFaithful.S14111
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -30,11 +31,6 @@ theorem two_dvd_index_subgroupOf {U Z : Subgroup G} (hU2 : IsPGroup 2 U) (hZU : 
     exact hne (Subgroup.index_eq_one.mp (by rw [hn, pow_zero]))
   rw [hn]
   exact dvd_pow_self 2 hn0
-
-omit [Finite G] in
-theorem conj_mem_of_mem_normalizer {N : Subgroup G} {j : G}
-    (hj : j ∈ Subgroup.normalizer (N : Set G)) {x : G} (hx : x ∈ N) : j * x * j⁻¹ ∈ N :=
-  (Subgroup.mem_normalizer_iff.mp hj x).mp hx
 
 theorem exists_fixedCoset_ne {U Z J : Subgroup G} (hU2 : IsPGroup 2 U) (hZU : Z < U)
     (hJ2 : IsPGroup 2 J) (hUn : ∀ j ∈ J, ∀ x ∈ U, j * x * j⁻¹ ∈ U)
@@ -88,9 +84,9 @@ theorem exists_fixMod_ne {H L J : Subgroup G} (hL : IsChiBlock H L) (hJ2 : IsPGr
     ∃ u ∈ blockU L, u ∉ blockZ L ∧ ∀ _j ∈ J, ⁅u, _j⁆ ∈ blockZ L :=
   exists_fixedCoset_ne (CFSG.QuasithinUnique.C1.isPGroup_blockU hL.1.1)
     hL.1.1.2.2.2.2.1 hJ2
-    (fun _j hj _ hx => conj_mem_of_mem_normalizer
+    (fun _j hj _ hx => conj_mem_of_normalizer
       (CFSG.QuasithinUnique.C1.mem_normalizer_blockU (hJN hj)) hx)
-    (fun _j hj _ hx => conj_mem_of_mem_normalizer
+    (fun _j hj _ hx => conj_mem_of_normalizer
       (CFSG.QuasithinUnique.C1.mem_normalizer_blockZ (hJN hj)) hx)
 
 end CFSG.Quasithin.C116Two

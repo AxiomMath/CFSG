@@ -24,7 +24,7 @@ theorem exists_closure_four_of_le_H {P : Subgroup X} (hP : P ≤ centralizer ({t
     (hP2 : IsPGroup 2 P) : ∃ s : Finset X, s.card ≤ 4 ∧ closure (s : Set X) = P := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨Q, hQ, hPQ⟩ := exists_isSylowOf_ge hP2 hP
+  obtain ⟨Q, hQ, hPQ⟩ := RankThree.PartTwo.Sec13.F135Last.exists_sylowOf_ge hP2 hP
   obtain ⟨k, -, hk⟩ := hD.hs.sylow.exists_mem_conj hQ
   have hPS : P.map (MulAut.conj k⁻¹).toMonoidHom ≤ S := by
     rintro _ ⟨x, hx, rfl⟩
@@ -90,7 +90,7 @@ theorem exists_closure_four_alphaF {P : Subgroup (MBar z₁)}
   let a : ↥F := ⟨α, hD.alpha_mem_F⟩
   let π := QuotientGroup.mk' (pPrimeCore 2 ↥F)
   have ha2 : a * a = 1 := Subtype.ext hD.alpha_mul_alpha
-  have hodd : Odd (Nat.card (pPrimeCore 2 ↥F)) := GSThmB.OddQuot.odd_card_pPrimeCore
+  have hodd : Odd (Nat.card (pPrimeCore 2 ↥F)) := Burgoyne.C.odd_card_pPrimeCore
   have hCmap : (centralizer ({a} : Set ↥F)).map π = centralizer {π a} :=
     map_centralizer_eq hodd ha2
   have hP' : P ≤ (centralizer ({a} : Set ↥F)).map π := by

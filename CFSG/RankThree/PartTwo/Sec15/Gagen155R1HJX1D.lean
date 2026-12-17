@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec14.Notation
 public import CFSG.RankThree.PartTwo.Late.Defs
 public import CFSG.LinearAlgebra.CoprimeActions.CoprimePGroupFixedCoset
 public import CFSG.GroupTheory.WielandtProductBasic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,14 +13,6 @@ namespace CFSG.RankThree.PartTwo.Sec15.Gagen155R1HJX1
 open CFSG CFSG.RankThree.PartTwo CFSG.RankThree.PartTwo.Sec14 CFSG.GH74.GLS
 
 variable {G : Type} [Group G]
-
-theorem isPGroup_zpowers_of_cube_eq_one {a : G} (ha : a ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers a) := by
-  have hcard : Nat.card ↥(Subgroup.zpowers a) = orderOf a := Nat.card_zpowers a
-  have hdvd : orderOf a ∣ 3 := orderOf_dvd_of_pow_eq_one ha
-  rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [hcard, h]; simp)
-  · exact IsPGroup.of_card (n := 1) (by rw [hcard, h]; simp)
 
 @[expose] def conjTrivialOnQuotient (K O : Subgroup G) (hOK : O ≤ K) : Subgroup G where
   carrier := {g | g ∈ Subgroup.normalizer (K : Set G) ∧
@@ -104,7 +97,7 @@ theorem exists_fixed_mul_inv_mem_pPrimeCoreOf {K Q : Subgroup G} {a : G}
   have hρ_apply : ∀ (b : ↥(Subgroup.zpowers a)) (y : ↥Q),
       ((ρ b) y : G) = (b : G) * (y : G) * (b : G)⁻¹ :=
     conjAutK_apply_coe Q (Subgroup.zpowers a) (Subgroup.zpowers_le.mpr haQ)
-  have hBp : IsPGroup 3 ↥(Subgroup.zpowers a) := isPGroup_zpowers_of_cube_eq_one ha3
+  have hBp : IsPGroup 3 ↥(Subgroup.zpowers a) := isPGroup_three_zpowers ha3
   have hRnorm : (O.subgroupOf Q).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer (hQK.trans (le_normalizer_pPrimeCoreOf 3 K))
   have hRrho : ∀ (b : ↥(Subgroup.zpowers a)), ∀ r ∈ O.subgroupOf Q,

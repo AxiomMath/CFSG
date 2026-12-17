@@ -35,9 +35,9 @@ theorem le_of_normalClosure_two {Q L Y R N J : Subgroup G} (hQS : Q ≤ L ⊓ Y)
     rw [e]
     exact (L ⊓ Y).mul_mem (hQS (hcomm y hy _ hw)) hw
   have hJS : ∀ y ∈ J, conjSubgroup y (L ⊓ Y) = L ⊓ Y := fun y hy =>
-    Subgroup.eq_of_le_of_card_ge (hJle y hy) (by rw [card_conjSubgroup])
+    Subgroup.eq_of_le_of_card_ge (hJle y hy) (by rw [natCard_conjSubgroup])
   have hRN : ∀ h ∈ R, conjSubgroup h N = N := fun h hh =>
-    conjSubgroup_eq_self_iff.mpr (Subgroup.mem_normalizer_fintype fun x hx => hNn h hh x hx)
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.mem_normalizer_fintype fun x hx => hNn h hh x hx)
   have hpiece : ∀ h ∈ R, ∃ n ∈ N, conjSubgroup h L ⊓ N = conjSubgroup n (L ⊓ Y) := by
     intro h hh
     obtain ⟨y, hyJ, hyN⟩ := hgen h⁻¹ (R.inv_mem hh)
@@ -61,7 +61,7 @@ theorem le_of_normalClosure_two {Q L Y R N J : Subgroup G} (hQS : Q ≤ L ⊓ Y)
   have hle : ⨆ (n : G) (_ : n ∈ N), conjSubgroup n (L ⊓ Y) ≤ X := by
     refine iSup₂_le fun n hn => ?_
     calc conjSubgroup n (L ⊓ Y) ≤ conjSubgroup n X := Subgroup.map_mono hSX
-      _ = X := conjSubgroup_eq_self_iff.mpr (hNX hn)
+      _ = X := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hNX hn)
   exact absurd (hNC.trans hle) hXN.not_ge
 
 end S94F
@@ -167,7 +167,7 @@ theorem le_finrank_imgSub (h34 : Stroth34Statement) (hc : Ctx M Q Z B) {n : ℕ}
   have h35 := (stroth_3_5 h34 hc hs.width hs.n_gt hs.noA2 hs.gen).2.1
   have hVU := (hc.Vt_eq_Ut_and_Wt_eq_Q1_of_not_le_QB h35 hs.mem hs.notQ hnot).1
   have hcardM := M₀.card_eq (hc.Vt_le_Q u)
-    (sec39_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := u))
+    (aux_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := u))
   have hfin : Nat.card (M₀.img (Vt M (LB M Q B) B Z u)) =
       Nat.card ↥(imgSub M₀ (Vt M (LB M Q B) B Z u) hS) :=
     Nat.card_congr (Equiv.subtypeEquivRight fun v => mem_imgSub.symm)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6InnerTwoShadow
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.TwE6InnerTwoDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -14,41 +16,6 @@ open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 section Groups
 
 variable {G : Type*} [Group G]
-
-private theorem twE6CI_pow_mod {x : G} (hx : x ^ 3 = 1) (m : ℕ) : x ^ m = x ^ (m % 3) := by
-  conv_lhs => rw [← Nat.mod_add_div m 3, pow_add, pow_mul, hx, one_pow, mul_one]
-
-private theorem twE6CI_mul_pows {a b : G} (hab : Commute a b) (i j k l : ℕ) :
-    a ^ i * b ^ j * (a ^ k * b ^ l) = a ^ (i + k) * b ^ (j + l) := by
-  have e : b ^ j * a ^ k = a ^ k * b ^ j := ((hab.pow_pow k j).eq).symm
-  calc a ^ i * b ^ j * (a ^ k * b ^ l) = a ^ i * (b ^ j * a ^ k) * b ^ l := by
-        simp only [mul_assoc]
-    _ = a ^ i * (a ^ k * b ^ j) * b ^ l := by rw [e]
-    _ = a ^ (i + k) * b ^ (j + l) := by simp only [pow_add, mul_assoc]
-
-theorem exists_pow_mul_pow_of_mem_closure_pair_of_pow_three {a b : G} (hab : Commute a b)
-    (ha : a ^ 3 = 1) (hb : b ^ 3 = 1) {z : G} (hz : z ∈ Subgroup.closure {a, b}) :
-    ∃ i j : ℕ, i < 3 ∧ j < 3 ∧ z = a ^ i * b ^ j := by
-  have key : ∃ i j : ℕ, z = a ^ i * b ^ j := by
-    induction hz using Subgroup.closure_induction with
-    | mem x hx =>
-      simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-      rcases hx with rfl | rfl
-      · exact ⟨1, 0, by rw [pow_one, pow_zero, mul_one]⟩
-      · exact ⟨0, 1, by rw [pow_one, pow_zero, one_mul]⟩
-    | one => exact ⟨0, 0, by rw [pow_zero, pow_zero, mul_one]⟩
-    | mul x y _ _ hx hy =>
-      obtain ⟨i, j, rfl⟩ := hx
-      obtain ⟨k, l, rfl⟩ := hy
-      exact ⟨i + k, j + l, twE6CI_mul_pows hab i j k l⟩
-    | inv x _ hx =>
-      obtain ⟨i, j, rfl⟩ := hx
-      refine ⟨2 * i, 2 * j, inv_eq_of_mul_eq_one_right ?_⟩
-      rw [twE6CI_mul_pows hab, show i + 2 * i = 3 * i by ring, show j + 2 * j = 3 * j by ring,
-        pow_mul, pow_mul, ha, hb, one_pow, one_pow, mul_one]
-  obtain ⟨i, j, rfl⟩ := key
-  exact ⟨i % 3, j % 3, Nat.mod_lt _ (by norm_num), Nat.mod_lt _ (by norm_num),
-    by rw [← twE6CI_pow_mod ha, ← twE6CI_pow_mod hb]⟩
 
 theorem card_le_nine_of_forall_eq_pow_mul_pow {H : Subgroup G} {a b : G}
     (h : ∀ z ∈ H, ∃ i j : ℕ, i < 3 ∧ j < 3 ∧ z = a ^ i * b ^ j) : Nat.card H ≤ 9 := by
@@ -67,10 +34,6 @@ theorem card_le_nine_of_forall_eq_pow_mul_pow {H : Subgroup G} {a b : G}
     _ ≤ Nat.card (F : Set G) := Nat.card_mono F.finite_toSet hsub
     _ = F.card := Nat.card_eq_finsetCard F
     _ ≤ 9 := hF9
-
-private theorem twE6CI_dvd_27 {n : ℕ} (h : n ∣ 3 ^ 3) : n = 1 ∨ n = 3 ∨ n = 9 ∨ n = 27 := by
-  obtain ⟨m, hm, rfl⟩ := (Nat.dvd_prime_pow Nat.prime_three).1 h
-  interval_cases m <;> simp
 
 private theorem twE6CI_card_lt {E H₁ H₂ : Subgroup G} [Finite E] (h₂ : H₂ ≤ E) (h : H₁ ≤ H₂)
     (hne : H₁ ≠ H₂) : Nat.card H₁ < Nat.card H₂ := by
@@ -94,8 +57,8 @@ private theorem twE6CI_nine_le_card_pair {E : Subgroup G} (hc : Nat.card E = 3 ^
       have hmem : a ∈ Subgroup.closure ({a} : Set G) := Subgroup.subset_closure rfl
       rw [Subgroup.card_eq_one.1 h] at hmem
       exact hmem)
-  have d1 := twE6CI_dvd_27 (hc ▸ Subgroup.card_dvd_of_le h1)
-  have d2 := twE6CI_dvd_27 (hc ▸ Subgroup.card_dvd_of_le h2)
+  have d1 := eq_of_dvd_twentySeven (hc ▸ Subgroup.card_dvd_of_le h1)
+  have d2 := eq_of_dvd_twentySeven (hc ▸ Subgroup.card_dvd_of_le h2)
   have lt12 := twE6CI_card_lt h2 l12 n12
   omega
 
@@ -113,7 +76,7 @@ theorem closure_three_eq_of_card_eq {E : Subgroup G} (hc : Nat.card E = 3 ^ 3) {
     hcab (h ▸ Subgroup.subset_closure
       (Set.mem_insert_of_mem a (Set.mem_insert_of_mem b (Set.mem_singleton c))))
   have c2 := twE6CI_nine_le_card_pair hc ha hb ha1 hba
-  have d3 := twE6CI_dvd_27 (hc ▸ Subgroup.card_dvd_of_le h3)
+  have d3 := eq_of_dvd_twentySeven (hc ▸ Subgroup.card_dvd_of_le h3)
   have lt23 := twE6CI_card_lt h3 l23 n23
   have h27 : Nat.card (Subgroup.closure {a, b, c}) = 3 ^ 3 := by omega
   exact Subgroup.eq_of_le_of_card_ge h3 (by rw [h27, hc])
@@ -143,32 +106,16 @@ theorem rootDiagUnit_apply_rootVec_eq_self_iff {τ : Tag} {L : Type} [Field L]
   · intro h
     rw [CFSG.LieType.Chevalley.rootVec_eq_single hγ] at h
     have h' := congrArg (fun m : RootModule τ L => m (Sum.inr ⟨γ, hγ⟩)) h
-    simp only [Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h'
+    simp only [smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h'
     exact Units.ext h'
   · intro h
     rw [h, Units.val_one, one_smul]
 
-private theorem twE6CI_rootDiagUnit_pow {τ : Tag} {L : Type} [Field L] (a : Fin τ.rank → Lˣ)
-    (n : ℕ) : rootDiagUnit τ a ^ n = rootDiagUnit τ (a ^ n) := by
-  induction n with
-  | zero => exact Units.ext (by rw [pow_zero, pow_zero]; exact rootDiag_one.symm)
-  | succ n ih =>
-    refine Units.ext ?_
-    rw [pow_succ, ih, Units.val_mul]
-    change rootDiag (a ^ n) * rootDiag a = rootDiag (a ^ (n + 1))
-    rw [rootDiag_mul_rootDiag, pow_succ]
-
-private theorem twE6CI_rootChar_pow {τ : Tag} {L : Type} [Field L] (a : Fin τ.rank → Lˣ)
-    (n : ℕ) (γ : Fin τ.rank → ℤ) : rootChar (a ^ n) γ = rootChar a γ ^ n := by
-  simp only [rootChar, Pi.pow_apply, ← Finset.prod_pow]
-  refine Finset.prod_congr rfl fun i _ => ?_
-  rw [← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul, mul_comm]
-
 theorem rootChar_pow_three_of_rootDiagUnit {τ : Tag} {L : Type} [Field L]
     {a : Fin τ.rank → Lˣ} (h : rootDiagUnit τ a ^ 3 = 1) {γ : Fin τ.rank → ℤ}
     (hγ : IsRoot τ γ) : rootChar a γ ^ 3 = 1 := by
-  rw [← twE6CI_rootChar_pow, ← rootDiagUnit_apply_rootVec_eq_self_iff _ hγ,
-    ← twE6CI_rootDiagUnit_pow, h, Units.val_one, one_apply_eq_self]
+  rw [← LieType.Chevalley.rootChar_pow, ← rootDiagUnit_apply_rootVec_eq_self_iff _ hγ,
+    ← LieType.Chevalley.rootDiagUnit_pow, h, Units.val_one, one_apply_eq_self]
 
 end Diagonal
 
@@ -258,7 +205,7 @@ theorem twE6All24PlaneIn_of_closure_pair {E₀ : Subgroup (twistedE6RootGroup K 
     exact hay i
   · have e : a ^ i * y ^ 2 = (a ^ (2 * i) * y)⁻¹ := by
       refine eq_inv_of_mul_eq_one_left ?_
-      have h := twE6CI_mul_pows hab i 2 (2 * i) 1
+      have h := pow_pair_mul hab i 2 (2 * i) 1
       rw [pow_one] at h
       rw [h, show i + 2 * i = 3 * i by ring, pow_mul, ha3, one_pow, one_mul]
       exact hy3

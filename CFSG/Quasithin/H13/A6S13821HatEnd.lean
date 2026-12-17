@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.A6S13824h
 public import CFSG.Quasithin.H13.A6S13822c
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -14,12 +16,6 @@ open scoped commutatorElement
 namespace HatEnd
 
 variable {G : Type} [Group G]
-
-theorem relIndex_sup_of_le_normalizer {A B : Subgroup G}
-    (h : A ≤ Subgroup.normalizer (B : Set G)) : B.relIndex (A ⊔ B) = B.relIndex A := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient A B h).toEquiv.symm
 
 variable {T V L V₁ Vp H : Subgroup G}
 
@@ -54,8 +50,8 @@ theorem centralizerMod_conjSub (hF : HypF91 T V L V₁ Vp H) {c : G} (hc : c ∈
     (X : Subgroup G) :
     centralizerMod V₁ (conjClosure Vp H) (conjSub c X) =
       conjSub c (centralizerMod V₁ (conjClosure Vp H) X) := by
-  rw [conjSub_centralizerMod, F7.conjSub_eq_of_mem_normalizer (hF.H_normalizes_V₁ hc),
-    F7.conjSub_eq_of_mem_normalizer (le_normalizer_conjClosure Vp H hc)]
+  rw [conjSub_centralizerMod, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hF.H_normalizes_V₁ hc),
+    SzVB.OddAux.conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure Vp H hc)]
 
 end HatEnd
 
@@ -106,8 +102,8 @@ theorem false_of_R_four
   have hVγH : Vγ ≤ H := hF.Vγ_le_H s
   have hUγVγ : Uγ ≤ Vγ := hF.Uγ_le_Vγ
   have hUγH : Uγ ≤ H := hF.Uγ_le_H s
-  have hVγ2 : IsPGroup 2 Vγ := isPGroup_of_isElemAbelian hF.isElemAbelian_Vγ
-  have hUγ2 : IsPGroup 2 Uγ := isPGroup_of_isElemAbelian hF.isElemAbelian_Uγ
+  have hVγ2 : IsPGroup 2 Vγ := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.isElemAbelian_Vγ
+  have hUγ2 : IsPGroup 2 Uγ := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.isElemAbelian_Uγ
   have hDQ : Dγ = Uγ ⊓ Q := hF.Dγ_eq_inf_pCoreOf s
   have hQeq : Q = centralizerMod V₁ H U := hF1.pCoreOf_eq_centralizerMod
   have hfill : ∀ Z : Subgroup G, Z ≤ R → IsPGroup 2 Z → 2 ≤ mIdx Z (Z ⊓ Q) →
@@ -115,10 +111,10 @@ theorem false_of_R_four
     intro Z hZR hZ2 hZm
     have hZH : Z ≤ H := hZR.trans hRH
     have hidx : Q.relIndex (Z ⊔ Q) = 2 ^ mIdx Z (Z ⊓ Q) := by
-      rw [HatEnd.relIndex_sup_of_le_normalizer (hZH.trans hHQ), ← Subgroup.inf_relIndex_left Z Q,
+      rw [relIndex_sup_right_of_le_normalizer (hZH.trans hHQ), ← Subgroup.inf_relIndex_left Z Q,
         HypF98.relIndex_eq_two_pow_mIdx hZ2]
     have hmul := Subgroup.relIndex_mul_relIndex _ _ _ (le_sup_right : Q ≤ Z ⊔ Q) (sup_le hZR hQR)
-    have hj : 0 < (Z ⊔ Q).relIndex R := Nat.pos_of_ne_zero (relIndex_ne_zero' _ _)
+    have hj : 0 < (Z ⊔ Q).relIndex R := Nat.pos_of_ne_zero (Stroth.s1_relIndex_ne_zero _ _)
     have h4 : 2 ^ mIdx Z (Z ⊓ Q) * (Z ⊔ Q).relIndex R ≤ 4 := by
       rw [← hidx, hmul]
       exact hR4
@@ -132,7 +128,7 @@ theorem false_of_R_four
       norm_num at h4
       omega
     exact Subgroup.relIndex_eq_one.mp h1
-  have hcQ : conjSub c Q = Q := F7.conjSub_eq_of_mem_normalizer (hHQ hcH)
+  have hcQ : conjSub c Q = Q := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hHQ hcH)
   have hY2 : IsPGroup 2 (conjSub c Vγ) := isPGroup_conjSub hVγ2
   have hmY : mIdx (conjSub c Vγ) (conjSub c Vγ ⊓ Q) = mIdx Vγ (Vγ ⊓ Q) := by
     have h1 := F9.mIdx_conjSub c Vγ (Vγ ⊓ Q)
@@ -144,12 +140,12 @@ theorem false_of_R_four
       rw [← hYQ, HatEnd.centralizerMod_sup_pCoreOf hF1 (hcR.trans hRH),
         HatEnd.centralizerMod_conjSub hF1 hcH]
     have h2 := F9.mIdx_conjSub c U (centralizerMod V₁ U Vγ)
-    rw [F7.conjSub_eq_of_mem_normalizer (hHU hcH), ← h1] at h2
+    rw [SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hHU hcH), ← h1] at h2
     rw [← h2]
     exact hRC
   have hmono : mIdx Uγ Dγ ≤ 2 := by
     rw [hDQ]
-    have h1 := Subgroup.relIndex_le_of_le_right hUγVγ (relIndex_ne_zero' Q Vγ)
+    have h1 := Subgroup.relIndex_le_of_le_right hUγVγ (Stroth.s1_relIndex_ne_zero Q Vγ)
     rw [← Subgroup.inf_relIndex_left Uγ Q, ← Subgroup.inf_relIndex_left Vγ Q,
       HypF98.relIndex_eq_two_pow_mIdx hUγ2, HypF98.relIndex_eq_two_pow_mIdx hVγ2, hm2] at h1
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp h1
@@ -166,12 +162,12 @@ theorem false_of_R_four
   have hUγQ : Uγ ≤ Subgroup.normalizer (Q : Set G) := hUγH.trans hHQ
   have hVγQ : Vγ ≤ Subgroup.normalizer (Q : Set G) := hVγH.trans hHQ
   have hiV : Q.relIndex (Vγ ⊔ Q) = 4 := by
-    rw [HatEnd.relIndex_sup_of_le_normalizer hVγQ, ← Subgroup.inf_relIndex_left Vγ Q,
+    rw [relIndex_sup_right_of_le_normalizer hVγQ, ← Subgroup.inf_relIndex_left Vγ Q,
       HypF98.relIndex_eq_two_pow_mIdx hVγ2, hm2]
     norm_num
   rcases (show mIdx Uγ Dγ = 1 ∨ mIdx Uγ Dγ = 2 by omega) with hm1 | hm2'
   ·
-    obtain ⟨x, hxU, hxD⟩ := IsConcreteLE.exists_of_lt hDγ
+    obtain ⟨x, hxU, hxD⟩ := exists_mem_notMem_of_lt hDγ
     have hCH := S.relIndex_CH_le hS hH s hm1 hxU hxD
     set CH := U ⊓ Subgroup.centralizer (Uγ : Set G) with hCHdef
     have hDHU : DH.relIndex U ≤ 2 := by
@@ -180,7 +176,7 @@ theorem false_of_R_four
         _ = 2 := by norm_num
     have hCHU : CH.relIndex U ≤ 4 := by
       have h1 : CH.relIndex U ≤ (CH ⊓ DH).relIndex U :=
-        Subgroup.relIndex_le_of_le_left inf_le_left (relIndex_ne_zero' _ _)
+        Subgroup.relIndex_le_of_le_left inf_le_left (Stroth.s1_relIndex_ne_zero _ _)
       have h2 : (CH ⊓ DH).relIndex DH * DH.relIndex U = (CH ⊓ DH).relIndex U :=
         Subgroup.relIndex_mul_relIndex _ _ _ inf_le_right (centralizerMod_le_left _ _ _)
       rw [Subgroup.inf_relIndex_right] at h2
@@ -188,7 +184,7 @@ theorem false_of_R_four
         _ = CH.relIndex DH * DH.relIndex U := h2.symm
         _ ≤ 2 * 2 := Nat.mul_le_mul hCH hDHU
     have hiU : Q.relIndex (Uγ ⊔ Q) = 2 := by
-      rw [HatEnd.relIndex_sup_of_le_normalizer hUγQ, ← Subgroup.inf_relIndex_left Uγ Q,
+      rw [relIndex_sup_right_of_le_normalizer hUγQ, ← Subgroup.inf_relIndex_left Uγ Q,
         HypF98.relIndex_eq_two_pow_mIdx hUγ2, ← hDQ, hm1, pow_one]
     have hUVQ : Uγ ⊔ Q ≤ Vγ ⊔ Q := sup_le_sup_right hUγVγ Q
     have hi2 : (Uγ ⊔ Q).relIndex (Vγ ⊔ Q) = 2 := by
@@ -309,7 +305,7 @@ theorem false_of_R_four
     omega
   ·
     have hiU : Q.relIndex (Uγ ⊔ Q) = 4 := by
-      rw [HatEnd.relIndex_sup_of_le_normalizer hUγQ, ← Subgroup.inf_relIndex_left Uγ Q,
+      rw [relIndex_sup_right_of_le_normalizer hUγQ, ← Subgroup.inf_relIndex_left Uγ Q,
         HypF98.relIndex_eq_two_pow_mIdx hUγ2, ← hDQ, hm2']
       norm_num
     have hUQ : Uγ ⊔ Q = Vγ ⊔ Q := by

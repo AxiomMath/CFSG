@@ -14,6 +14,7 @@ import CFSG.HardMathSupport.Dickson.BMRows.RowsM
 import CFSG.HardMathSupport.Dickson.BMRows.Types
 import CFSG.HardMathSupport.Dickson.BMRows.TypesLie80640
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Chev2SporRows
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 

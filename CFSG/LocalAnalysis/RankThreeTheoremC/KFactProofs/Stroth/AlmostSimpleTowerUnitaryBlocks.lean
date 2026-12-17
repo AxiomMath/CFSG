@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleTowerBlocks
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,46 +12,11 @@ open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 
 section Fixed
 
-theorem exists_fixed_orderOf_eq_prime {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    (φ : MulAut G) (hφ : φ ^ p = 1) (hdvd : p ∣ Nat.card G) :
-    ∃ g : G, orderOf g = p ∧ φ g = g := by
-  classical
-  have := Fintype.ofFinite G
-  let σ : Equiv.Perm G := MulAut.toPerm G φ
-  have hσ : σ ^ p ^ 1 = 1 := by
-    rw [pow_one]
-    have : σ ^ p = MulAut.toPerm G (φ ^ p) := (map_pow (MulAut.toPerm G) φ p).symm
-    rw [this, hφ, map_one]
-  have hmod := Equiv.Perm.card_compl_support_modEq hσ
-  let H : Subgroup G := MonoidHom.eqLocus (φ : G →* G) (MonoidHom.id G)
-  have hHcard : Nat.card H = (Equiv.Perm.support σ)ᶜ.card := by
-    rw [Nat.card_eq_fintype_card]
-    refine (Fintype.card_congr ?_).trans (Fintype.card_coe _)
-    refine Equiv.subtypeEquivRight fun g => ?_
-    rw [Finset.mem_compl, Equiv.Perm.mem_support, not_not]
-    exact Iff.rfl
-  have hdvdH : p ∣ Nat.card H := by
-    have h1 : Nat.card H ≡ Nat.card G [MOD p] := by
-      rw [hHcard, Nat.card_eq_fintype_card]
-      exact hmod
-    exact (Nat.modEq_zero_iff_dvd.1 (h1.trans (Nat.modEq_zero_iff_dvd.2 hdvd)))
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := H) p hdvdH
-  refine ⟨(g : G), ?_, g.2⟩
-  rw [← hg]
-  exact Subgroup.orderOf_coe g
-
 end Fixed
 
 section Blocks
 
 variable {ℓ f : ℕ} {K : Type} [Field K] {e r n : ℕ} {ι : Type} [Fintype ι] [DecidableEq ι]
-
-theorem isPrimeFormGram_one' {n : ℕ} : IsPrimeFormGram (1 : GL (Fin n) K) := by
-  refine ⟨by rw [Units.val_one, transpose_one], fun i j => ?_⟩
-  rw [Units.val_one, Matrix.one_apply]
-  split_ifs
-  · exact one_mem _
-  · exact zero_mem _
 
 theorem blkMat_barTranspose_mul (hU : UnitaryFieldData ℓ f K) (σ : (Fin e × ι) ⊕ Fin r ≃ Fin n)
     (X : ι → Matrix (Fin e) (Fin e) K) (hX : ∀ t, ((X t).map hU.bar)ᵀ * X t = 1) :
@@ -175,14 +141,14 @@ theorem exists_two_indep_fixed_unitary (hU : UnitaryFieldData ℓ f K) {p e n : 
     ∃ x₁ x₂ : primeFormP hU ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K),
       Commute x₁ x₂ ∧ x₁ ^ p = 1 ∧ x₂ ^ p = 1 ∧
       (∀ i j : ℤ, x₁ ^ i * x₂ ^ j = 1 → (p : ℤ) ∣ i ∧ (p : ℤ) ∣ j) ∧
-      primeFormFieldHom hU (isPrimeFormGram_one' (n := n)) τ x₁ = x₁ ∧
-      primeFormFieldHom hU (isPrimeFormGram_one' (n := n)) τ x₂ = x₂ := by
+      primeFormFieldHom hU (RankThree.PartOne.KCUnitaryModel.isPrimeFormGram_idGram (n := n)) τ x₁ = x₁ ∧
+      primeFormFieldHom hU (RankThree.PartOne.KCUnitaryModel.isPrimeFormGram_idGram (n := n)) τ x₂ = x₂ := by
   classical
   have : Fact p.Prime := ⟨hp⟩
   have : Finite K := hU.finite
   have hfin : Finite (gramSU hU (1 : Matrix (Fin e) (Fin e) K)) := inferInstance
   obtain ⟨g, hg, hgτ⟩ := exists_fixed_orderOf_eq_prime
-    (fldSU hU (isPrimeFormGram_one' (n := e)) τ)
+    (fldSU hU (RankThree.PartOne.KCUnitaryModel.isPrimeFormGram_idGram (n := e)) τ)
     (by rw [← map_pow, hτ, map_one]) hdvd
   let σ₂ : (Fin e × Fin 2) ⊕ Fin (n - 2 * e) ≃ Fin n :=
     (Equiv.sumCongr finProdFinEquiv (Equiv.refl _)).trans
@@ -198,7 +164,7 @@ theorem exists_two_indep_fixed_unitary (hU : UnitaryFieldData ℓ f K) {p e n : 
     have := congrArg (fun x : gramSU hU (1 : Matrix (Fin e) (Fin e) K) =>
       ((x : GL (Fin e) K) : Matrix (Fin e) (Fin e) K)) hgτ
     exact this
-  have hfix : ∀ t : Fin 2, primeFormFieldSU hU (isPrimeFormGram_one' (n := n)) τ
+  have hfix : ∀ t : Fin 2, primeFormFieldSU hU (RankThree.PartOne.KCUnitaryModel.isPrimeFormGram_idGram (n := n)) τ
       (blkSU hU σ₂ (Pi.mulSingle t g)) = blkSU hU σ₂ (Pi.mulSingle t g) := by
     intro t
     apply Subtype.ext
@@ -215,10 +181,10 @@ theorem exists_two_indep_fixed_unitary (hU : UnitaryFieldData ℓ f K) {p e n : 
     · simp only [Pi.mulSingle_eq_of_ne hst]
       change (1 : Matrix (Fin e) (Fin e) K).map τ = 1
       exact Matrix.map_one _ (map_zero τ) (map_one τ)
-  have hfld : ∀ t : Fin 2, primeFormFieldHom hU (isPrimeFormGram_one' (n := n)) τ
+  have hfld : ∀ t : Fin 2, primeFormFieldHom hU (RankThree.PartOne.KCUnitaryModel.isPrimeFormGram_idGram (n := n)) τ
       (π (blkSU hU σ₂ (Pi.mulSingle t g))) = π (blkSU hU σ₂ (Pi.mulSingle t g)) := by
     intro t
-    change primeFormFieldAut hU (isPrimeFormGram_one' (n := n)) τ
+    change primeFormFieldAut hU (RankThree.PartOne.KCUnitaryModel.isPrimeFormGram_idGram (n := n)) τ
       ((blkSU hU σ₂ (Pi.mulSingle t g) : gramSU hU _ ) : primeFormP hU _) = _
     rw [primeFormFieldAut_mk, hfix t]
     rfl

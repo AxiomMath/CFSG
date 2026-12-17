@@ -2,6 +2,10 @@ module
 
 public import CFSG.Walter.ReeOrder.WardLocal.Class3
 public import CFSG.Walter.ReeOrder.WardLocal.Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,9 +18,6 @@ open CFSG CFSG.Walter.Ward CFSG.Walter.JT CFSG.SmallDefect
 section General
 
 variable {G : Type} [Group G]
-
-theorem map_commutator_subtype (H : Subgroup G) : (commutator H).map H.subtype = ⁅H, H⁆ := by
-  rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 theorem conj_smul_commutator (g : G) (A B : Subgroup G) :
     MulAut.conj g • ⁅A, B⁆ = ⁅MulAut.conj g • A, MulAut.conj g • B⁆ := by
@@ -266,7 +267,7 @@ theorem ward_two
       congr 2
       group
     refine ⟨?_, hC, ?_⟩
-    · rw [← orderOf_conj' g x]
+    · rw [← orderOf_kconj g x]
       exact B.orderOf_outer hq hK hG hP1P hPc hPn hN1c hm hx0 hx0P1
     · rw [hC]
       exact inf_eq_right.mpr (sup_le (Subgroup.zpowers_le.mpr hx) hZle)
@@ -303,7 +304,7 @@ theorem ward_two
       symm
       refine sup_eq_normalizer ?_ ?_ ?_
       · intro w hw
-        rw [Block.mem_normalizer_Q hQ]
+        rw [mem_normalizer_Q hQ]
         exact WW_le_normalizer hq hK hcT hG hA hC1 hP1P hPc hPn hN1c ((hWmem w).mp hw)
       · rw [card_sylow3 hq hG P, card_conj_smul, card_WW hq hK]; exact coprime_q3 hq
       · rw [B.card_normalizer_Q_eq hq hK hG hP1P hPc hPn hN1c hQ, card_sylow3 hq hG P,
@@ -356,7 +357,7 @@ theorem ward_two
       have hR0 := (hWmem R).mp hR
       obtain ⟨k', hk', hodd⟩ := Block.q_half hq
       have hRodd : Odd (orderOf (g⁻¹ * R * g)) := by
-        rw [orderOf_conj', hRo, show (h.q - 1) / 2 = k' by omega]; exact hodd
+        rw [orderOf_kconj, hRo, show (h.q - 1) / 2 = k' by omega]; exact hodd
       have hRR : g⁻¹ * R * g ∈ RR S := mem_RR_of_mem_WW hR0 hRodd
       have hR''0 : g⁻¹ * R'' * g ∈ RR S :=
         (Subgroup.zpowers_le.mpr hRR) (conj_mem_zpowers hR'')

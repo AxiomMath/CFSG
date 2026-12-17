@@ -36,7 +36,7 @@ theorem card_natImage_zm_of_lt {α α' : Vtx (puAmalgam h.le)}
   obtain ⟨-, -, hw1, hwf, hf2, -, h7, h8, h9⟩ := crit_dims h hφ hC hc hψ hψ'
   have hlt := relIndex_zm_lt_of_lt h hφ hC hc hS
   rw [relIndex_zm_comm h hφ hC hc, h7] at hlt
-  have hq2 := two_le_card_field (F := F)
+  have hq2 := RankThree.GF2n.Stroth80.Sp6NoEmb.two_le_card (F := F)
   rw [← Nat.card_eq_fintype_card] at hlt hq2 ⊢
   have hf : 3 - Module.finrank F (fixN (natImage ψ (ZM (puAmalgam h.le) α'))) = 1 := by
     have : 3 - Module.finrank F (fixN (natImage ψ (ZM (puAmalgam h.le) α'))) < 2 :=
@@ -63,7 +63,7 @@ theorem critR_eq_critR_of_card {α α' α'' : Vtx (puAmalgam h.le)}
     rw [hgeo]; exact hS
   obtain ⟨hE1, hR1, -, -⟩ := card_natImage_zm_of_lt h hφ hC hc hS hψ
   obtain ⟨hE2, hR2, -, -⟩ := card_natImage_zm_of_lt h hφ hC hc' hS' hψ
-  have hq2 := two_le_card_field (F := F)
+  have hq2 := RankThree.GF2n.Stroth80.Sp6NoEmb.two_le_card (F := F)
   have hw1 : Module.finrank F (commN (natImage ψ (ZM (puAmalgam h.le) α'))) = 1 := by
     rw [h2] at hR1
     exact (Nat.pow_right_injective hq2 (hR1.symm.trans (pow_one _).symm))
@@ -216,7 +216,7 @@ theorem critR_le_zloc_of_card_sq (hb4 : critDist (puAmalgam h.le) = 4)
   have hN := ms23_step4 (puAmalgam h.le) h20 (by omega) hC hG hαβ hAT hAc hc rfl hZ
   have hAZγ : A ≤ ZM (puAmalgam h.le) γ := hAZ.trans (zh_le_zm _ hβγ.symm)
   have hAQ : A ≤ Qv (puAmalgam h.le) γ := hAZγ.trans (zm_le_qv_self _ hγ hb0)
-  have hUn := stab_le_normalizer_puTrans h.le (S4A.Uq_normal h) γ
+  have hUn := stab_le_normalizer_puTrans h.le (S36.Uq_normal h) γ
   have hYn : stab (puAmalgam h.le) γ ≤
       Subgroup.normalizer ((A ⊓ Uloc h.le L γ : Subgroup _) : Set (puAmalgam h.le).Universal) :=
     (le_inf hN hUn).trans Subgroup.inf_normalizer_le_normalizer_inf

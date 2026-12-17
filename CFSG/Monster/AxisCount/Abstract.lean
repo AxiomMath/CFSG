@@ -4,6 +4,7 @@ public import Mathlib.GroupTheory.DoubleCoset
 public import Mathlib.GroupTheory.IndexNormal
 public import Mathlib.Algebra.BigOperators.Ring.Finset
 import Mathlib.Tactic.Group
+import CFSG.Mathlib.GroupTheory.Perm.DomMulAct
 
 public section
 
@@ -114,11 +115,6 @@ theorem card_filter_smul (x : X) (P : X → Prop) :
   rw [Nat.card_congr h1, Nat.card_congr (QuotientGroup.preimageMkEquivSubgroupProdSet s t),
     Nat.card_prod, Nat.card_congr h2, mul_comm]
 
-theorem card_orbit_mul_card_stabilizer (x : X) :
-    Nat.card (orbit K x) * Nat.card (stabilizer K x) = Nat.card K := by
-  rw [mul_comm, ← Subgroup.card_mul_index (stabilizer K x), MulAction.index_stabilizer,
-    Nat.card_coe_set_eq]
-
 end Orbit
 
 section Constructing
@@ -131,19 +127,6 @@ theorem relIndex_eq_two_of_card_eq {N' N : Subgroup G} [Finite N] (hle : N' ≤ 
   have h := Subgroup.relIndex_mul_card N' N
   rw [inf_of_le_left hle, hcard] at h
   exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h
-
-theorem conj_inv_mem_of_conj_mem {N' : Subgroup G} [Finite N'] {τ : G}
-    (h : ∀ n ∈ N', τ * n * τ⁻¹ ∈ N') : ∀ n ∈ N', τ⁻¹ * n * τ ∈ N' := by
-  have hf : Function.Injective (fun n : N' => (⟨τ * n * τ⁻¹, h n n.2⟩ : N')) := by
-    intro x y hxy
-    have h' : τ * (x : G) * τ⁻¹ = τ * (y : G) * τ⁻¹ := congrArg Subtype.val hxy
-    exact Subtype.ext (by simpa using h')
-  intro n hn
-  obtain ⟨m, hm⟩ := Finite.injective_iff_surjective.1 hf ⟨n, hn⟩
-  have hm' : τ * (m : G) * τ⁻¹ = n := congrArg Subtype.val hm
-  have : τ⁻¹ * n * τ = m := by rw [← hm']; group
-  rw [this]
-  exact m.2
 
 theorem subset_iUnion_doubleCoset_of_card_eq {ι : Type*} [Fintype ι] {H N U : Subgroup G}
     [Finite H] (hN : N ≤ H) (hU : U ≤ H) {h : ι → G} (hh : ∀ r, h r ∈ H)
@@ -474,7 +457,7 @@ theorem L_eq [Finite S.H] {l : ℕ} (h : 2 * Nat.card S.H = Nat.card S.N * l) : 
 
 theorem card_orb_mul_card_stabilizer (i : I) :
     Nat.card (S.orb i) * Nat.card (stabilizer S.H (S.v i)) = Nat.card S.H :=
-  card_orbit_mul_card_stabilizer (K := S.H) (S.v i)
+  card_orbit_mul_card_stabilizer (G := S.H) (S.v i)
 
 end Cardinalities
 

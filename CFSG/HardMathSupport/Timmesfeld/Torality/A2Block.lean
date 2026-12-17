@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.Torality.PeelBlock
 public import CFSG.RankThree.PartOne.KF4.A2Frame
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.PlanesToralWeyl
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -57,33 +58,12 @@ section SL2
 
 variable {K : Type} [Field K]
 
-theorem nSL_eq_uSL_vSL_uSL (c : Kˣ) :
-    nSL c = uSL (c : K) * vSL (-((c⁻¹ : Kˣ) : K)) * uSL (c : K) := by
-  have hc : (c : K) ≠ 0 := c.ne_zero
-  refine SL2_ext ?_ ?_ ?_ ?_ <;>
-    simp [nSL, Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two, coe_uSL,
-      coe_vSL, hc]
-
 theorem WSL_mul_uSL_one : (WSL : SL2 K) * uSL 1 = vSL (-1) * WSL := by
   refine SL2_ext ?_ ?_ ?_ ?_ <;>
     simp [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two, coe_uSL, coe_vSL,
       coe_WSL]
 
-theorem WSL_eq_uSL_vSL_uSL' : (WSL : SL2 K) = uSL 1 * vSL (-1) * uSL 1 := by
-  refine SL2_ext ?_ ?_ ?_ ?_ <;>
-    simp [Matrix.SpecialLinearGroup.coe_mul, Matrix.mul_apply, Fin.sum_univ_two, coe_uSL, coe_vSL,
-      coe_WSL]
-
 end SL2
-
-theorem three_ne_zero_of_ringChar_ne_three {L : Type} [Field L] (h : ringChar L ≠ 3) :
-    (3 : L) ≠ 0 := by
-  intro h0
-  have h1 : ringChar L ∣ 3 := (CharP.cast_eq_zero_iff L (ringChar L) 3).1 (by exact_mod_cast h0)
-  rcases CharP.char_is_prime_or_zero L (ringChar L) with hp | hp
-  · exact h ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 h1)
-  · rw [hp] at h1
-    exact absurd (Nat.eq_zero_of_zero_dvd h1) (by norm_num)
 
 section Frame
 
@@ -129,7 +109,7 @@ theorem frame_wSL3 {ρ : SL(3, L) →* ModGL τ L} {σ : Fin 3 → Fin 3 → Fin
       tvSL j i hji (-m) * (tvSL i j hij l * tvSL j i hji (-m) * tvSL i j hij l) := by
     apply hfr.injective
     have h1 := congrArg (rootSL2 τ L (σ i j)) (WSL_mul_uSL_one (K := L))
-    rw [WSL_eq_uSL_vSL_uSL' (K := L)] at h1
+    rw [LieType.Chevalley.WSL_eq_uSL_mul_vSL_mul_uSL (L := L)] at h1
     simp only [map_mul, hRu, hRv, mul_one, mul_neg] at h1
     simp only [map_mul]
     exact h1
@@ -147,7 +127,7 @@ theorem frame_wSL3 {ρ : SL(3, L) →* ModGL τ L} {σ : Fin 3 → Fin 3 → Fin
       congr 2
       simp [hc, hm_eq, hl0]
     rw [wSL3, map_mul, map_mul, e1, e2, rootWeylSL2, ← map_mul, ← map_mul,
-      ← nSL_eq_uSL_vSL_uSL]
+      ← Seitz.G2Anisotropic.UnitaryEmbedding.nSL_eq_uvu]
   obtain ⟨h, hq⟩ := (exceptional_Lang_root_rank_one_torus_transport τ L hα).2.2.1 c
   refine ⟨by rw [hw]; exact h, ?_⟩
   have e : (⟨ρ (wSL3 i j hij), by rw [hw]; exact h⟩ : monomialSubgroup τ L) =
@@ -201,7 +181,7 @@ theorem a2BlockAt_of_frame [IsAlgClosed L] (hL : ringChar L ≠ 3)
       (by rw [hdeg]; norm_num)
     have hω' : ω ^ 2 + ω + 1 = 0 := by simpa [Polynomial.IsRoot, Polynomial.eval_add] using hω
     have hcox : ρ (wSL3 0 1 h01) * ρ (wSL3 1 2 h12) = ρ coxSL3 := (map_mul ρ _ _).symm
-    obtain ⟨g, h, hh, t₁, ht₁, -, he⟩ := peel_block hω' (three_ne_zero_of_ringChar_ne_three hL) ρ
+    obtain ⟨g, h, hh, t₁, ht₁, -, he⟩ := peel_block hω' (three_ne_zero_of_ringChar hL) ρ
       (fun b => ⟨fun i => rootChar b (σ i 0), fun A => hfr.torus b A⟩) hfr.diag
       (a := -1) (b := -1) (c := 1) (by norm_num) coxSL3 (Or.inl coe_coxSL3) (t := t) (u := 1) ht
       (fun A => by simp)

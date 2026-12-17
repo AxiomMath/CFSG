@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Background.SmithD37Mat
 public import CFSG.Quasithin.Background.SmithD37Base
 public import CFSG.Quasithin.Background.F918L4
 public import CFSG.Quasithin.Background.B5NonSQTK
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_3
 
 public section
 
@@ -43,7 +44,7 @@ theorem core_concl
     · exact Or.inl (omega4_of_dim_two Mm hC.a38 hC.swap.a38)
   · obtain ⟨hd3, hq2, hL⟩ := big_case hC Mm hd
     subst hd3
-    have h₁ := natCard_of_isPSL_two_seven hL
+    have h₁ := Stellmacher.CD.L3YC.card_psl_two_seven hL
     have h₂ : Nat.card ↥L₂ = 168 := by
       rw [← h₁]
       exact (Nat.card_congr hC.equiv.toEquiv).symm

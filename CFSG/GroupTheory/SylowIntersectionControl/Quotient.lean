@@ -10,6 +10,8 @@ import Mathlib.Order.CompletePartialOrder
 import Mathlib.Tactic.ENatToNat
 import Mathlib.Tactic.Monotonicity.Lemmas
 import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -19,16 +21,6 @@ open Subgroup CFSG.ABGLocalTools
 open scoped Pointwise
 
 variable {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-
-omit [Finite G] in
-private lemma map_conj_map_conj_quo {S : Subgroup G} {a b : G} :
-    (S.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      S.map (MulAut.conj (b * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext y
-  simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  group
 
 private lemma isSylowOf_map_quo {G' : Type*} [Group G'] {φ : G →* G'} {S K : Subgroup G}
     (h : IsSylowOf p S K) :
@@ -43,16 +35,6 @@ private lemma isSylowOf_map_top_quo {G' : Type*} [Group G'] {φ : G →* G'}
     IsSylowOf p (S.map φ) ⊤ := by
   have h := isSylowOf_map_quo (φ := φ) hS
   rwa [Subgroup.map_top_of_surjective φ hφ] at h
-
-private lemma isSylowOf_of_le_of_not_dvd_relIndex_quo {Q X K : Subgroup G}
-    (hQ : IsSylowOf p Q X) (hXK : X ≤ K) (hX : ¬ p ∣ X.relIndex K) :
-    IsSylowOf p Q K := by
-  rw [isSylowOf_iff] at hQ ⊢
-  obtain ⟨hQX, hQp, hQidx⟩ := hQ
-  refine ⟨hQX.trans hXK, hQp, ?_⟩
-  intro hdvd
-  rw [← Subgroup.relIndex_mul_relIndex (H := Q) (K := X) (L := K) hQX hXK] at hdvd
-  exact (Nat.Prime.dvd_mul Fact.out).mp hdvd |>.elim hQidx hX
 
 omit [Finite G] in
 private lemma sup_inf_eq_inf_sup_quo {S O C : Subgroup G} [O.Normal] (hOC : O ≤ C) :
@@ -188,7 +170,7 @@ private lemma exists_mul_normalizer_quo {G' : Type*} [Group G'] {φ : G →* G'}
   obtain ⟨o, ho, hoQ⟩ := exists_conj_mem_of_le_sup_quo (O := φ.ker) hS
     (hS.isPGroup.map (MulAut.conj k).toMonoidHom) hle
   have hok : S.map (MulAut.conj (o * k)).toMonoidHom ≤ S := by
-    rw [← map_conj_map_conj_quo (S := S) (a := k) (b := o)]
+    rw [← map_conj_map_conj_quo (R := S) (a := k) (b := o)]
     rintro x ⟨y, hy, rfl⟩
     exact hoQ y hy
   have heq : S.map (MulAut.conj (o * k)).toMonoidHom = S :=
@@ -205,7 +187,7 @@ private lemma exists_le_mem_comap_quo {G' : Type*} [Group G'] [Finite G'] {φ : 
   obtain ⟨X, hX⟩ := hne
   obtain ⟨Q, hQ⟩ := exists_isSylowOf p X
   have hQtop : IsSylowOf p Q ⊤ :=
-    isSylowOf_of_le_of_not_dvd_relIndex_quo (G := G') hQ le_top (by
+    GH72.G5a.isSylowOf_of_not_dvd_relIndex (H := G') hQ le_top (by
       rw [Subgroup.relIndex_top_right]
       exact hind X hX)
   have hStop : IsSylowOf p (S.map φ) ⊤ := isSylowOf_map_top_quo hφ hS
@@ -264,10 +246,6 @@ private lemma map_subtype_map_conj_quo {K : Subgroup G} {A : Subgroup K} {x : K}
   rw [Subgroup.map_map, Subgroup.map_map]
   congr 1
 
-omit [Finite G] in
-private lemma map_subtype_top_quo (K : Subgroup G) : (⊤ : Subgroup K).map K.subtype = K := by
-  rw [← Subgroup.top_subgroupOf (H := K), Subgroup.subgroupOf_map_subtype, top_inf_eq]
-
 private lemma sylowConjLink_map_subtype_quo {K : Subgroup G} {𝓕 : Set (Subgroup K)}
     {A B D : Subgroup K} (h : SylowConjLink p 𝓕 ⊤ D A B) :
     SylowConjLink p ((fun X => X.map K.subtype) '' 𝓕) K (D.map K.subtype)
@@ -275,10 +253,10 @@ private lemma sylowConjLink_map_subtype_quo {K : Subgroup G} {𝓕 : Set (Subgro
   obtain ⟨hA, hB, X, hXA, hXB, hD, x, hxX, hAB⟩ := h
   have hAmap : IsSylowOf p (A.map K.subtype) K := by
     have h := (isSylowOf_map_subtype_iff K (A := A) (B := ⊤)).mpr hA
-    rwa [map_subtype_top_quo K] at h
+    rwa [LieType.Chevalley.RootWeightDatum.top_map_subtype_eq K] at h
   have hBmap : IsSylowOf p (B.map K.subtype) K := by
     have h := (isSylowOf_map_subtype_iff K (A := B) (B := ⊤)).mpr hB
-    rwa [map_subtype_top_quo K] at h
+    rwa [LieType.Chevalley.RootWeightDatum.top_map_subtype_eq K] at h
   have hXmapA : X.map K.subtype ∈
       sylowMembers p ((fun X => X.map K.subtype) '' 𝓕) (A.map K.subtype) := by
     refine ⟨⟨X, hXA.1, rfl⟩, ?_⟩
@@ -483,9 +461,9 @@ theorem ControlsSylowIntersections.map_subtype {K : Subgroup G} {𝓕 : Set (Sub
   have hT₀map : T₀.map K.subtype = T := by
     rw [hT₀, Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hT.le]
   have hS₀syl : IsSylowOf p S₀ ⊤ :=
-    (isSylowOf_map_subtype_iff K (A := S₀) (B := ⊤)).mp (by rwa [hS₀map, map_subtype_top_quo K])
+    (isSylowOf_map_subtype_iff K (A := S₀) (B := ⊤)).mp (by rwa [hS₀map, LieType.Chevalley.RootWeightDatum.top_map_subtype_eq K])
   have hT₀syl : IsSylowOf p T₀ ⊤ :=
-    (isSylowOf_map_subtype_iff K (A := T₀) (B := ⊤)).mp (by rwa [hT₀map, map_subtype_top_quo K])
+    (isSylowOf_map_subtype_iff K (A := T₀) (B := ⊤)).mp (by rwa [hT₀map, LieType.Chevalley.RootWeightDatum.top_map_subtype_eq K])
   have hST₀ : S₀ ≠ T₀ := fun hEq => hST (by rw [← hS₀map, ← hT₀map, hEq])
   have hD : (S₀ ⊓ T₀).map K.subtype = S ⊓ T := by
     rw [Subgroup.map_inf S₀ T₀ K.subtype K.subtype_injective, hS₀map, hT₀map]

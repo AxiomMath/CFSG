@@ -163,19 +163,6 @@ theorem omegaGen_restrictFamily_layerHull (Y : Subgroup G) :
         (Subgroup.map_subgroupOf_eq_of_le hLY₀).symm
     _ ≤ _ := Subgroup.map_mono hmem
 
-theorem omegaGen_quotFamily_of_gen {H : Type} [Group H] (Λ : Set (Subgroup H)) (N : Subgroup H)
-    [N.Normal] (h : omegaGen Λ = ⊤) : omegaGen (quotFamily Λ N) = ⊤ := by
-  have hle : omegaGen Λ ≤ (omegaGen (quotFamily Λ N)).comap (QuotientGroup.mk' N) := by
-    refine iSup₂_le fun L hL => ?_
-    exact (Subgroup.le_comap_map _ L).trans
-      (Subgroup.comap_mono (le_omegaGen (map_mem_quotFamily hL)))
-  rw [h, top_le_iff] at hle
-  refine eq_top_iff.mpr fun x _ => ?_
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk'_surjective N x
-  have hg : g ∈ (omegaGen (quotFamily Λ N)).comap (QuotientGroup.mk' N) := by
-    rw [hle]; exact Subgroup.mem_top g
-  exact hg
-
 theorem genSection_layerHull (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω)
     (hA : ∀ L ∈ Ω, AEmpty Ω L) (Y : Subgroup G) :
     GenSection p f (oddQuotientFamily (restrictFamily Ω (layerHull Ω Y))) := by
@@ -191,7 +178,7 @@ theorem genSection_layerHull (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMo
   exact
     { hyp := hΛ'
       oddCore := CFSG.ComponentClassification.OddCore.quotient_corefree ↥Y₀
-      gen := omegaGen_quotFamily_of_gen _ N₀ (omegaGen_restrictFamily_layerHull Y)
+      gen := omegaGen_quotFamily_eq_top _ N₀ (omegaGen_restrictFamily_layerHull Y)
       aEmpty := aEmpty_quotFamily hp hq hΛ hΛ' hN₀odd hΛA }
 
 theorem sectionLie_of_thm6' {n : ℕ} (h6 : Thm6SectBelow' p f n) (hp : p ≠ 2) (hq : 5 ≤ p ^ f)

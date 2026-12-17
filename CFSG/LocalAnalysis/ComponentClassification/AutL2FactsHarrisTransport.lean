@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsHarrisBase
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsShape
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFieldAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 

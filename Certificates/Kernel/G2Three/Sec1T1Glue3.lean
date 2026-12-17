@@ -130,13 +130,13 @@ theorem conj_Z {k x : G} (hk : k ∈ g23H m) : x ∈ (frameOf m).Z ↔ k * x * k
   have hc' : k * (frameOf m).z * k⁻¹ = (frameOf m).z := by rw [hc, mul_inv_cancel_right]
   constructor
   · intro hx
-    rcases Z_elem1 m hx with rfl | rfl
+    rcases T5Glue.Z_elem m hx with rfl | rfl
     · rw [mul_one, mul_inv_cancel]
       exact one_mem _
     · rw [hc']
       exact hx
   · intro hx
-    rcases Z_elem1 m hx with h | h
+    rcases T5Glue.Z_elem m hx with h | h
     · have : x = 1 := by
         have e : x = k⁻¹ * (k * x * k⁻¹) * k := by group
         rw [e, h]
@@ -249,7 +249,7 @@ theorem orbit_Q {X : Subgroup G} {TX K V W E : ℕ → ℕ} {a : ℕ}
     have h11 := enc_uE1 m (i := 11) (by norm_num)
     rw [uE1_seven] at h7
     rw [uE1_z] at h11
-    rcases Z_elem1 m hxZ with rfl | rfl
+    rcases T5Glue.Z_elem m hxZ with rfl | rfl
     · exact mul_ne_of_MULP hx h7 h7 h7 (hn q hq).1 rfl
     · exact mul_ne_of_MULP hx h7 h11 h7 (hn q hq).2 rfl
   obtain ⟨iz, hiz, hizE⟩ := htab.2 _ hzX
@@ -258,7 +258,7 @@ theorem orbit_Q {X : Subgroup G} {TX K V W E : ℕ → ℕ} {a : ℕ}
     exact enc_one m.ρ
   have hiz0 : iz ≠ 0 := by
     rintro rfl
-    exact z_ne_one m (enc_unique m.inj hizE henc0)
+    exact T5Glue.z_ne m (enc_unique m.inj hizE henc0)
   have hcover := cover_of_mono (mono_of mono (by norm_num)) (ltK_at lW (by norm_num)) {0, iz}
     (by
       intro j hj
@@ -457,7 +457,7 @@ theorem orbit3 : IsOrbitMod (T0 m) (frameOf m).Z (((frameOf m).A : Set G) \
       exact ⟨Q1_le_K1 m hxQ, Q2_le_K2 m (hxy ▸ hyQ)⟩
     rw [← e] at hjl
     simp only [Finset.mem_insert, Finset.mem_singleton]
-    rcases Z_elem1 m hxZ with rfl | rfl
+    rcases T5Glue.Z_elem m hxZ with rfl | rfl
     · rw [← e]
       exact Or.inl (hinjA _ hjl 0 (by norm_num) (enc_inj hyA (hxy ▸ henc0)))
     · rw [← e]

@@ -10,6 +10,7 @@ import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.Sec15.Item1423ProofTools
 import CFSG.RankThree.PartTwo.Sec4.Census.Lift46
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ThetaRankThree
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -49,13 +50,6 @@ open CFSG.Assembly.RankThreeEven (projSL)
 namespace Res6GenL3
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem centralizer_le_normalizer_zpowers' (c : G) :
-    Subgroup.centralizer ({c} : Set G) ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) := by
-  refine le_trans (fun x hx => ?_) (Subgroup.centralizer_le_normalizer _)
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  exact hx
 
 theorem autThetaQuot_eq_map_conj {A L : Subgroup G} {c : G} (h : Sec14Std G A c L)
     (hAc : A = Subgroup.zpowers c ⊔ (A ⊓ L)) :
@@ -115,7 +109,7 @@ theorem range_conj_le_autThetaQuot {A L : Subgroup G} {c : G} (h : Sec14Std G A 
   rintro _ ⟨x, rfl⟩
   obtain ⟨l, rfl⟩ := QuotientGroup.mk_surjective x
   refine Sec4.mem_autThetaQuot_iff.mpr ⟨l, L.le_normalizer l.2,
-    centralizer_le_normalizer_zpowers' c (hLc l.2), ?_⟩
+    ggCentralizer_le_normalizer_zpowers c (hLc l.2), ?_⟩
   ext q
   induction q using QuotientGroup.induction_on with
   | H m =>
@@ -153,7 +147,7 @@ theorem step142LowerGenL3_of
   have hD := h.toSec13Data
   have hspor := Sec13.sporadicModels131
   have hLq : CFSG.IsQuasisimple (↥L ⧸ aschbacherSolvableCore 3 ↥L) :=
-    Sec15.Proof1423.isQuasisimple_of_mem_thetaComponentsIn1423
+    Sec18.quasisimple_of_mem_thetaComponentsIn
       (M := Subgroup.centralizer ({c} : Set G)) hD.mem_thetaComponentsAt
   have hLp : Group.IsPerfect (↥L ⧸ aschbacherSolvableCore 3 ↥L) := hLq.1
   have : Nontrivial (↥L ⧸ aschbacherSolvableCore 3 ↥L) := LocalCores.isQuasisimple_nontrivial hLq
@@ -192,7 +186,7 @@ theorem step142LowerGenL3_of
       have hEe : CFSG.Assembly.IsElemAbelian 3 Ebar := by
         rw [hEbar, hEq]
         exact CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 π (A.subgroupOf L)
-          (CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_subgroupOf 3 A L
+          (SignalizerFunctor.Helpers.elementary_abelian_subgroupOf 3 A L
             hD.isElemAbelian)
       have hpt : ∀ z ∈ Ebar, z ≠ 1 → ∃ y ∈ A ⊓ L, y ≠ 1 ∧ ∃ hyL : y ∈ L, π ⟨y, hyL⟩ = z := by
         rintro z ⟨y', hy', rfl⟩ hz1

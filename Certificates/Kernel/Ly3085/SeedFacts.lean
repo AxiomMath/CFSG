@@ -63,7 +63,7 @@ theorem form_of {X : ℕ} (hX : LCanon 12 111 111 X)
   obtain ⟨cT, eT⟩ := SB2.fTr_sound hX
   have m1 := fmul cT cF
   have m2 := fmul m1.1 hX
-  rw [← fl_eq, ← eT, ← m1.2, ← m2.2, beq_eq h]
+  rw [← fl_eq, ← eT, ← m1.2, ← m2.2, Nat.eq_of_beq_eq_true h]
 
 theorem seedFacts : LySeed where
   mA_sq := by
@@ -71,7 +71,7 @@ theorem seedFacts : LySeed where
     rwa [pow_two] at h
   mB_pow := CertificateChecks.KernelLy.sB_pow
   mX_pow := by
-    rw [← (xPow_facts 67).2, beq_eq CFSG.KD.LyOm.x67, one_facts.2]
+    rw [← (xPow_facts 67).2, Nat.eq_of_beq_eq_true CFSG.KD.LyOm.x67, one_facts.2]
   form_A := by
     have h := form_of cA CFSG.KD.LyOm.formA
     rwa [bigM_A] at h

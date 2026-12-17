@@ -4,6 +4,7 @@ public import Certificates.Kernel.TcGen.Fi23
 public import CFSG.Certificates.Kernel.OpsLayMcertSound
 public import CFSG.Certificates.Kernel.OpsLayTabSound
 public import Certificates.Kernel.TcGen.F3Glue
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -66,12 +67,12 @@ theorem cpSplit :
   eq_of_opsEqB (by decide +kernel)
 
 theorem tcAll : tcFs.all (factL lay (T.SL.getD 6 []) Fi23Three.tcNregs) = true :=
-  all_of_chunks (m := 50) (k := 5) (by decide +kernel) fun i hi =>
+  CFSG.all_of_groups (m := 50) (k := 5) (by decide +kernel) fun i hi =>
     factsL_of_L1 lay_ok rfl decA decB LA_eq LB_eq (by decide +kernel) (run_of_symP tcSym)
       (K := List.range Fi23Three.tcNregs) (by decide +kernel) (tcFa_all i hi)
 
 theorem cpAll : cpFs.all (factL lay (C.SL.getD 5 []) Fi23Three.cpNregs) = true :=
-  all_of_chunks (m := 30) (k := 5) (by decide +kernel) fun i hi =>
+  CFSG.all_of_groups (m := 30) (k := 5) (by decide +kernel) fun i hi =>
     factsL_of_L1 lay_ok rfl decA decB LA_eq LB_eq (by decide +kernel) (run_of_symP cpSym)
       (K := List.range Fi23Three.cpNregs) (by decide +kernel) (cpFa_all i hi)
 

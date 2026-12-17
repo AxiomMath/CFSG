@@ -12,7 +12,7 @@ namespace CertificateChecks.KernelSpor.ONS
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.TW CFSG.KS.ONLin CFSG.ONSchreier CFSG.ONSchreier.Native
   CFSG.Sporadic.ON.Native CFSG.RankThree.Native
-open CertificateChecks.KernelSpor.ON (TT UU allBelowN_iff')
+open CertificateChecks.KernelSpor.ON (TT UU)
 open CertificateChecks.KernelSpor.ON3 (LetM invW letM_invW)
 open CertificateChecks.KernelSpor.ON8 (L onP)
 
@@ -118,7 +118,7 @@ theorem trans_check {r : Nat} (hr : r < 5) : onSevenTransCheck r = true := by
     (Lin.comp (lin_Wl h3) (lin_WW hw))
     (fun i hi => by
       rw [pcomp_get hi, pow_get (lin_Wr hr) (fun i hi => repArr_get hr hi) _ i hi,
-        arr_get hw (lt_of_L (lin_iter (lin_Wr hr) _) hi)])
+        arr_get hw (ON8.lt_of_L (lin_iter (lin_Wr hr) _) hi)])
     (fun i hi => by rw [pcomp_get hi, arr_get hw hi, lineArr_get h3 (WW_lt hi)]) h4
 
 @[expose] def wa : List Int := onSevenSylowWords.getD 0 []
@@ -183,7 +183,7 @@ theorem kernel_check : onSevenKernelCheck = true := by
   have lB := lin_WW let_wb
   have lH := lin_WW let_wh
   have lHi := lin_WW (letM_invW let_wh)
-  have zl : ∀ i < 245520, Zq i < 245520 := fun i hi => lt_of_L lin_Zq hi
+  have zl : ∀ i < 245520, Zq i < 245520 := fun i hi => ON8.lt_of_L lin_Zq hi
   unfold onSevenKernelCheck
   simp only [Bool.and_eq_true, Bool.not_eq_true']
   have hH : pisInv 245520 onSevenHArr (pinvCand 245520 onSevenHArr) = true := by
@@ -200,7 +200,7 @@ theorem kernel_check : onSevenKernelCheck = true := by
     rw [Bool.eq_false_iff]
     intro hp
     have e : ∀ i < 245520, Zq i = i := fun i hi => by
-      have := allBelowN_iff'.1 hp i hi
+      have := CH.allBelowN_iff'.1 hp i hi
       rw [beq_iff_eq, z_get hi, CFSG.KS.PW.pid_get' hi] at this
       exact this
     have : onP Zq (fun x => x) = true := by
@@ -220,17 +220,17 @@ theorem kernel_check : onSevenKernelCheck = true := by
       (fun i hi => by rw [h_eq, qa_eq]; exact conj_get let_wh ha (fun _ h => WW_lt h) hi)
       (fun i hi => ?_) hha
     rw [qa_eq, qb_eq, pcomp_get hi, pow_get lin_Zq (fun i hi => z_get hi) 3 i hi,
-      pcomp_get (lt_of_L (lin_iter lin_Zq 3) hi),
-      pow_get lB hb 0 _ (lt_of_L (lin_iter lin_Zq 3) hi),
-      pow_get lA ha 6 _ (lt_of_L (lin_iter lB 0) (lt_of_L (lin_iter lin_Zq 3) hi))]
+      pcomp_get (ON8.lt_of_L (lin_iter lin_Zq 3) hi),
+      pow_get lB hb 0 _ (ON8.lt_of_L (lin_iter lin_Zq 3) hi),
+      pow_get lA ha 6 _ (ON8.lt_of_L (lin_iter lB 0) (ON8.lt_of_L (lin_iter lin_Zq 3) hi))]
   · refine peq_of_onP (Lin.comp lH (Lin.comp lB lHi))
       (Lin.comp (lin_iter lA 0) (Lin.comp (lin_iter lB 6) (lin_iter lin_Zq 2)))
       (fun i hi => by rw [h_eq, qb_eq]; exact conj_get let_wh hb (fun _ h => WW_lt h) hi)
       (fun i hi => ?_) hhb
     rw [qa_eq, qb_eq, pcomp_get hi, pow_get lin_Zq (fun i hi => z_get hi) 2 i hi,
-      pcomp_get (lt_of_L (lin_iter lin_Zq 2) hi),
-      pow_get lB hb 6 _ (lt_of_L (lin_iter lin_Zq 2) hi),
-      pow_get lA ha 0 _ (lt_of_L (lin_iter lB 6) (lt_of_L (lin_iter lin_Zq 2) hi))]
+      pcomp_get (ON8.lt_of_L (lin_iter lin_Zq 2) hi),
+      pow_get lB hb 6 _ (ON8.lt_of_L (lin_iter lin_Zq 2) hi),
+      pow_get lA ha 0 _ (ON8.lt_of_L (lin_iter lB 6) (ON8.lt_of_L (lin_iter lin_Zq 2) hi))]
   · exact peq_of_onP (Lin.comp lH (Lin.comp lin_Zq lHi)) (lin_iter lin_Zq 1)
       (fun i hi => by rw [h_eq]; exact conj_get let_wh (fun i hi => z_get hi) zl hi)
       (fun i hi => pow_get lin_Zq (fun i hi => z_get hi) 1 i hi) hhz

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.StandardType.GGPGLTorality
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoTableBReduce
 public import CFSG.LocalAnalysis.StandardType.GGTableBBstar
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseTableBIrred
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -79,7 +80,7 @@ theorem recipeLinear_rank_le {d N p : ℕ} (hp : p.Prime) (hpN : p ∣ N - 1)
       omega
     · exact h0
   have hpK : p ∣ Nat.card K - 1 := by rw [hK]; exact hpN
-  have hp2 : p ≠ 2 := TypeA.prime_ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
   have hI : ∀ φ ∈ LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSLGroup (Fin d) K)) Set.univ,
       MulAut.congr (TypeA.recipeEquiv d K) φ ∈ Set.range (conjAut d K) := fun _ hφ =>
     TypeA.congr_recipeEquiv_mem hφ

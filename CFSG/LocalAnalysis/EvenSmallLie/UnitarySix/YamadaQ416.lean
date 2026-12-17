@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaQMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -127,14 +132,14 @@ theorem D₁_le_actTriv
     · rintro _ ⟨a, ha, x, hx, rfl⟩
       obtain ⟨y, hy, hθy⟩ := h.exists_conjG_V₂_theta hQ hx
       have hyM : y ∈ M := hEM (h.conjG_V₂_le_E₁ hQ hB hV hy)
-      have haM : a ∈ normalizer (M : Set G) := mem_normalizer_inf (h.A₃_le_normalizer_D₁ ha)
-        (mem_normalizer_of_conj_mem fun z hz => h.A₃_conj_mem_actTriv ha hz)
-      refine ⟨mem_sup_left (h.A₃_conj_X₁_mem_A₁ h4 ha hx), a * y * a⁻¹,
+      have haM : a ∈ normalizer (M : Set G) := mem_normalizer_inf_of_mem (h.A₃_le_normalizer_D₁ ha)
+        (mem_normalizer_of_forall fun z hz => h.A₃_conj_mem_actTriv ha hz)
+      refine ⟨Subgroup.mem_sup_left (h.A₃_conj_X₁_mem_A₁ h4 ha hx), a * y * a⁻¹,
         (mem_normalizer_iff.mp haM y).mp hyM, ?_⟩
       rw [theta_conj_of_comm (h.A₃_comm_t ha), hθy]
     · intro v hv
-      exact ⟨mem_sup_right hv, 1, one_mem _, by
-        rw [h.theta_one, cls_one, (cls_eq_one_iff (mem_sup_right hv)).mpr hv]⟩
+      exact ⟨Subgroup.mem_sup_right hv, 1, one_mem _, by
+        rw [h.theta_one, cls_one, (cls_eq_one_iff (Subgroup.mem_sup_right hv)).mpr hv]⟩
   intro u hu
   obtain ⟨-, w, hw, hwu⟩ := hT (h.crossed_D₁ hB hV hu)
   have hD : u * w⁻¹ ∈ d.D₁ := mul_mem hu (inv_mem hw.1)
@@ -188,7 +193,7 @@ theorem D₂_le_normalizer_D₁
     intro k ⟨hk₁, hk₂⟩
     have hkt : k * d.t = d.t * k := h.comm_of_mem_L (h.K₁_le_L hk₁)
     have hkD₁ : k ∈ normalizer (d.D₁ : Set G) := Hyp.XV_le_normalizer_D₁ (h.K₁_le_XV hk₁)
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     rintro _ ⟨x, ⟨n, rfl⟩, rfl⟩
     have hn2 := mem_inf.mp n.2
     have hn : k * (n : G) * k⁻¹ ∈ N₂ :=
@@ -269,15 +274,15 @@ theorem D₁_cent_le_D₂ {u : G} (hu : u ∈ d.D₁)
     set w := y₁ * y₂ with hw
     have hwD : w ∈ d.D₁ ⊓ d.D₂ := mul_mem hy₁D hy₂D
     have hU : ∀ {z : G}, z ∈ d.D₁ → z ∈ d.U₁ := fun hz => h.D₁_le_U₁ hB hV hz
-    have hb₁A : b₁ ∈ d.AV := mem_sup_left (h.Z₂S_le_A₁ hb₁)
+    have hb₁A : b₁ ∈ d.AV := Subgroup.mem_sup_left (h.Z₂S_le_A₁ hb₁)
     have hb₂A : d.w₂ * b₂' * d.w₂⁻¹ ∈ d.AV := by
       have hmem : d.w₂ * b₂' * d.w₂⁻¹ ∈ d.A₁ :=
         (mem_normalizer_iff.mp (h.X_le_normalizer_A₁ (h.K₁_le_X hB.w₂_mem_K₁)) b₂').mp
           (h.Z₂S_le_A₁ hb₂')
-      exact mem_sup_left hmem
+      exact Subgroup.mem_sup_left hmem
     have c1 : d.cls (d.theta u) = d.cls b₁ * d.cls (d.w₂ * b₂' * d.w₂⁻¹) := by
-      rw [← hav, cls_mul (mem_sup_left ha) (mem_sup_right hv),
-        (cls_eq_one_iff (mem_sup_right hv)).mpr hv, mul_one, cls_mul hb₁A hb₂A]
+      rw [← hav, cls_mul (Subgroup.mem_sup_left ha) (Subgroup.mem_sup_right hv),
+        (cls_eq_one_iff (Subgroup.mem_sup_right hv)).mpr hv, mul_one, cls_mul hb₁A hb₂A]
     have c2 : d.cls (d.theta w) = d.cls b₁ * d.cls (d.w₂ * b₂' * d.w₂⁻¹) := by
       rw [hw, h.cls_theta_mul (hU hy₁D.1) (hU hy₂D.1), hθy₂]
       simp only [Data.theta] at hθ₁ ⊢
@@ -306,7 +311,7 @@ theorem D₁_le_normalizer_D₂
     d.D₁ ≤ normalizer (d.D₂ : Set G) := by
   have hD₂ := h.D₂_le_normalizer_D₁ hB hC hV hQ h4 hLQ
   intro x hx
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro y hy
   have hc1 : x * y * x⁻¹ * y⁻¹ ∈ d.D₁ := by
     have : x * y * x⁻¹ * y⁻¹ = x * (y * x⁻¹ * y⁻¹) := by group
@@ -315,7 +320,7 @@ theorem D₁_le_normalizer_D₂
   have hyc : y ∈ centralizer ((d.D₁ ⊓ d.D₂ : Subgroup G) : Set G) :=
     mem_centralizer_iff.mpr fun z hz => h.D₂_comm hB hz.2 hy
   have hxyc : x * y * x⁻¹ ∈ centralizer ((d.D₁ ⊓ d.D₂ : Subgroup G) : Set G) :=
-    conj_mem_centralizer (h.D₁_le_normalizer_inf hB hC hV hx) hyc
+    conj_mem_centralizer_of_mem_normalizer (h.D₁_le_normalizer_inf hB hC hV hx) hyc
   have hcc : x * y * x⁻¹ * y⁻¹ ∈ centralizer ((d.A₁ ⊓ d.A₂ : Subgroup G) : Set G) := by
     have h1 := Subgroup.mul_mem _ hxyc (Subgroup.inv_mem _ hyc)
     exact mem_centralizer_iff.mpr fun z hz => (mem_centralizer_iff.mp h1) z
@@ -329,7 +334,7 @@ include hB in
 theorem exists_D₂_theta {c : G} (hc : c ∈ d.A₂) : ∃ y ∈ d.D₂, d.theta y = c := by
   obtain ⟨x, hx, hxt⟩ := h.C₂_conj c hc
   have hct : c * d.t = d.t * c := h.comm_of_mem_L (h.A₂_le_L hc)
-  rw [h.C₂_eq_D₂_t hB, mem_sup_zpowers_of_normalizer h.t_mem_normalizer_D₂
+  rw [h.C₂_eq_D₂_t hB, mem_sup_zpowers_of_sq_mem h.t_mem_normalizer_D₂
     (by rw [h.t_sq]; exact one_mem _), h.t_inv] at hx
   rcases hx with hx | hx
   · exact ⟨x, hx, by rw [Data.theta, hxt, mul_assoc, h.t_sq, mul_one]⟩

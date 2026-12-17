@@ -13,19 +13,6 @@ open Subgroup CFSG.Open CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem centOverO2_le_normalizer (X L : Subgroup G) :
-    F08.CentOverO2 X L ≤ normalizer (L : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-  · rw [Subgroup.map_le_iff_le_comap]
-    intro l hl
-    rw [Subgroup.mem_comap]
-    have hmem := L.mul_mem
-      (CFSG.LieType.BorelTits.pCoreOf_le 2 L ((mem_centOverO2_iff.mp hx).2 l hl)) hl
-    simpa [MulAut.conj_apply, mul_assoc] using hmem
-  · rw [Subgroup.card_map_of_injective (MulAut.conj x).injective]
-
 theorem le_normalizer_of_isSylowOf_centOverO2 {X L R : Subgroup G} (hLX : L ≤ X)
     (hR : CFSG.ABGLocalTools.IsSylowOf 2 R (F08.CentOverO2 X L)) :
     L ≤ normalizer (R : Set G) := by
@@ -37,7 +24,7 @@ theorem le_normalizer_of_isSylowOf_centOverO2 {X L R : Subgroup G} (hLX : L ≤ 
   have hQC : Q ≤ C := by
     rw [hC]
     intro u hu
-    rw [mem_centOverO2_iff]
+    rw [UC410.mem_centOverO2_iff_uc410]
     refine ⟨hLX (hQL hu), fun l hl => ?_⟩
     have hlu : l * u⁻¹ * l⁻¹ ∈ Q := (Subgroup.mem_normalizer_iff.1
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L hl) u⁻¹).1 (Q.inv_mem hu)
@@ -67,7 +54,7 @@ theorem le_normalizer_of_isSylowOf_centOverO2 {X L R : Subgroup G} (hLX : L ≤ 
     rw [Subgroup.mem_comap]
     have hcomm : r * l⁻¹ * r⁻¹ * l ∈ Q := by
       rw [hC] at hRC
-      have h := (mem_centOverO2_iff.mp (hRC hr)).2 l⁻¹ (L.inv_mem hl)
+      have h := (UC410.mem_centOverO2_iff_uc410.mp (hRC hr)).2 l⁻¹ (L.inv_mem hl)
       simpa [hQ] using h
     have hconj : l * (r * l⁻¹ * r⁻¹ * l) * l⁻¹ ∈ Q :=
       (Subgroup.mem_normalizer_iff.1
@@ -104,7 +91,7 @@ theorem le_centOverO2_of_le_normalizer {X L R : Subgroup G} (hL : L ∈ calC X)
     exact ⟨L.mul_mem (L.mul_mem l.2 hx.1) (L.inv_mem l.2),
       (Subgroup.mem_normalizer_iff.1 (hLR l.2) (x : G)).1 hx.2⟩
   intro r hr
-  rw [mem_centOverO2_iff]
+  rw [UC410.mem_centOverO2_iff_uc410]
   refine ⟨hRX hr, fun l hl => ?_⟩
   refine hcore ⟨?_, ?_⟩
   · exact L.mul_mem ((Subgroup.mem_normalizer_iff.1 (hRL hr) l).1 hl) (L.inv_mem hl)

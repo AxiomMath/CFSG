@@ -22,7 +22,7 @@ theorem ff6m_N2_layerModel (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3
   rw [projOrthToProjSim_toProj]
   obtain ⟨hLie, hΩ, hπ, hcases⟩ := ff6m_N2_core hQ hdim hsgn hp
   have hfix : fixSub (simAct Q (orthToSim Q p)) = centralizer ({p} : Set (OGroup Q)) :=
-    fixSub_simAct_orthToSim p
+    ff_fixSub_orthToSim p
   have hCC : ⁅centralizer ({p} : Set (OGroup Q)), centralizer ({p} : Set (OGroup Q))⁆ ≤
       centralizer ({p} : Set (OGroup Q)) := by
     rw [Subgroup.commutator_le]

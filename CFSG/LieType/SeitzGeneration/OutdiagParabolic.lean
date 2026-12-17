@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.OuterLinearWide
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -62,27 +63,6 @@ section Maschke
 
 variable {F : Type*} [Field F] {n : ℕ}
 
-theorem exists_invariant_compl_gl [Finite F] {H : Subgroup (GL (Fin n) F)}
-    (hH : (Nat.card H : F) ≠ 0) {W : Submodule F (Fin n → F)}
-    (hW : ∀ x ∈ H, ∀ w ∈ W, (x : Matrix (Fin n) (Fin n) F).mulVec w ∈ W) :
-    ∃ W' : Submodule F (Fin n → F), IsCompl W W' ∧
-      ∀ x ∈ H, ∀ w ∈ W', (x : Matrix (Fin n) (Fin n) F).mulVec w ∈ W' := by
-  have : NeZero (Nat.card H : F) := ⟨hH⟩
-  let ρ : Representation F H (Fin n → F) :=
-    { toFun := fun h => Matrix.toLin' (((h : GL (Fin n) F)) : Matrix (Fin n) (Fin n) F)
-      map_one' := LinearMap.ext fun v => by simp
-      map_mul' := fun a b => LinearMap.ext fun v => by
-        simp [Matrix.toLin'_mul] }
-  let σ : Subrepresentation ρ := ⟨W, fun g v hv => hW g g.2 v hv⟩
-  obtain ⟨σ', hσ'⟩ := exists_isCompl σ
-  refine ⟨σ'.toSubmodule, ⟨?_, ?_⟩, fun x hx w hw => σ'.apply_mem_toSubmodule ⟨x, hx⟩ hw⟩
-  · rw [disjoint_iff]
-    have := congrArg Subrepresentation.toSubmodule (disjoint_iff.1 hσ'.1)
-    exact this
-  · rw [codisjoint_iff]
-    have := congrArg Subrepresentation.toSubmodule (codisjoint_iff.1 hσ'.2)
-    exact this
-
 end Maschke
 
 section Order
@@ -113,7 +93,7 @@ theorem card_comap_conjAut_ne_zero (hn : 3 ≤ n) {p : ℕ} (hp : p.Prime) (hpF 
   · have h4 : ℓ ∣ Nat.card F := by
       let := Fintype.ofFinite F
       rw [Nat.card_eq_fintype_card]
-      exact (CharP.cast_eq_zero_iff F ℓ _).1 (FiniteField.cast_card_eq_zero F)
+      exact (CharP.cast_eq_zero_iff F ℓ _).1 (Nat.cast_card_eq_zero F)
     rw [Nat.card_eq_card_units_add_one F] at h4
     exact hℓp.one_lt.ne' (Nat.dvd_one.1 ((Nat.dvd_add_right h3).1 h4))
 
@@ -230,7 +210,7 @@ theorem outdiagReduciblePlanes_holds : OutdiagReduciblePlanes := by
   obtain ⟨W, hW0, hWt, hWE⟩ := hred
   obtain ⟨hE1, hc, hlin, -⟩ := hE
   have hn3 : 3 ≤ n := by omega
-  obtain ⟨W', hcompl, hW'H⟩ := exists_invariant_compl_gl (H := E.comap (conjAut n F))
+  obtain ⟨W', hcompl, hW'H⟩ := exists_invariant_compl_gl (G := E.comap (conjAut n F))
     (card_comap_conjAut_ne_zero hn3 hp hpF hE1) (W := W)
     (fun x hx w hw => hWE x (Subgroup.mem_comap.1 hx) w hw)
   have hW'E : LiftStable E W' := fun A hA w hw => hW'H A (Subgroup.mem_comap.2 hA) w hw

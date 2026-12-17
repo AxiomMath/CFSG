@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5TwoCen
 public import CFSG.LocalAnalysis.OddStandard.Solomon75CoreGamma
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5Mirror
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5TwoNtwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Cyclic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.GLS.Basic_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -17,44 +22,14 @@ open scoped commutatorElement
 variable {X : Type} [Group X] [Finite X] {n : ℕ} {z : X}
   {S : Sylow 2 ↥(normalizer ((zpowers z : Subgroup X) : Set X))}
 
-omit [Finite X] in
-private theorem odd_card_sup_of_le_normalizer' {H N : Subgroup X}
-    (hHN : H ≤ normalizer (N : Set X)) (hH : Odd (Nat.card H)) (hN : Odd (Nat.card N)) :
-    Odd (Nat.card (H ⊔ N : Subgroup X)) := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hHN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hHN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient H N hHN
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (H ⊔ N)),
-    ← Nat.card_congr e.toEquiv,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_sup_right : N ≤ H ⊔ N)).toEquiv]
-  exact (Odd.of_dvd_nat hH (Subgroup.card_quotient_dvd_card _)).mul hN
-
-omit [Finite X] in
-private theorem card_sup_mul_card_inf {H N : Subgroup X} (hHN : H ≤ normalizer (N : Set X)) :
-    Nat.card (H ⊔ N : Subgroup X) * Nat.card (H ⊓ N : Subgroup X) =
-      Nat.card H * Nat.card N := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hHN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hHN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient H N hHN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (H ⊔ N))
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf H)
-  rw [← Nat.card_congr e.toEquiv,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (le_sup_right : N ≤ H ⊔ N)).toEquiv] at h1
-  have h3 : Nat.card (N.subgroupOf H) = Nat.card (H ⊓ N : Subgroup X) := by
-    rw [← Subgroup.card_map_of_injective H.subtype_injective (f := _),
-      Subgroup.subgroupOf_map_subtype, inf_comm]
-  rw [h3] at h2
-  rw [h1, h2]
-  ring
-
 private theorem exists_conj_le_of_le_sup {C O Q : Subgroup X} (hCO : C ≤ normalizer (O : Set X))
     (hodd : Odd (Nat.card O)) (hQ : IsPGroup 2 ↥Q) (hQle : Q ≤ C ⊔ O) :
     ∃ o ∈ O, ∀ x ∈ Q, o * x * o⁻¹ ∈ C := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P, hP⟩ := exists_isSylowOf 2 C
   have hPR : IsSylowOf 2 P (C ⊔ O) := isSylowOf_sup hP hCO hodd
-  obtain ⟨k, hk, hkQ⟩ := exists_conj_le_sylow' hPR hQle hQ
-  obtain ⟨c, hc, o, ho, rfl⟩ := exists_mul_of_mem_sup hCO hk
+  obtain ⟨k, hk, hkQ⟩ := ComponentClassification.GHarris.exists_conj_le_of_isSylowOf hPR hQle hQ
+  obtain ⟨c, hc, o, ho, rfl⟩ := mem_sup_decomp hCO hk
   refine ⟨o, ho, fun x hx => ?_⟩
   have h1 := hkQ x hx
   have h2 : o * x * o⁻¹ = c⁻¹ * (c * o * x * (c * o)⁻¹) * c := by group
@@ -96,7 +71,7 @@ private theorem inf_le_oddCoreOf_of_normalizes {K O : Subgroup X} (hodd : Odd (N
   refine le_oddCoreOf_of_normalized inf_le_right ?_
     (Odd.of_dvd_nat hodd (Subgroup.card_dvd_of_le inf_le_left))
   intro k hk
-  exact mem_normalizer_inf (hKO hk) (Subgroup.le_normalizer hk)
+  exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hKO hk) (Subgroup.le_normalizer hk)
 
 private theorem oddCoreOf_K0_le {O : Subgroup X}
     (hOc : oddCoreOf (centralizer ({z} : Set X)) ≤ O) :
@@ -124,7 +99,7 @@ private theorem comm_conj_mem {O : Subgroup X} {a w o : X} (ha : a ∈ normalize
 private theorem exists_conj_eq_of_zpowers {W : Subgroup X} {a b : X} (ha2 : orderOf a = 2)
     (hb2 : orderOf b = 2) (ha : IsSylowTwoIn W (zpowers a)) (hb : IsSylowTwoIn W (zpowers b)) :
     ∃ y ∈ W, b = y * a * y⁻¹ := by
-  obtain ⟨y, hy, hyq⟩ := exists_conj_of_isSylowTwoIn ha hb
+  obtain ⟨y, hy, hyq⟩ := IsSylowTwoIn.exists_conj_eq ha hb
   refine ⟨y, hy, ?_⟩
   have hmem : b ∈ (zpowers a).map (MulAut.conj y).toMonoidHom := hyq ▸ Subgroup.mem_zpowers b
   rw [MonoidHom.map_zpowers] at hmem
@@ -148,8 +123,8 @@ private theorem comm_oddCore_of_comm_hull {O A : Subgroup X} (hodd : Odd (Nat.ca
     have hK : ⁅a, v⁆ ∈ K0 X n (centralizer ({z} : Set X)) := by
       have e : ⁅a, v⁆ = a * (v * a⁻¹ * v⁻¹) := by simp only [commutatorElement_def]; group
       rw [e]
-      exact Subgroup.mul_mem _ (comp_le_K0 hA ha)
-        (conj_mem_K0 n (Subgroup.le_normalizer hvC) (Subgroup.inv_mem _ (comp_le_K0 hA ha)))
+      exact Subgroup.mul_mem _ (sca_le_K0 hA ha)
+        (conj_mem_K0 n (Subgroup.le_normalizer hvC) (Subgroup.inv_mem _ (sca_le_K0 hA ha)))
     exact inf_le_oddCoreOf_of_normalizes hodd (fun k hk => hCO (K0_le n _ hk)) ⟨hcomm a ha, hK⟩
   exact (normalizes_of_comm hA (Subgroup.le_normalizer hvC) hnC).2
 
@@ -162,7 +137,7 @@ theorem oddHull_sup_core (_h : Sec5Data X n z (zpowers z) S) {O : Subgroup X}
     exact odd_card_sup_of_le_normalizer' ((oddCoreOf_le _).trans hCO)
       (odd_card_oddCoreOf _) hodd
   · intro c hc
-    exact mem_normalizer_sup (hCO hc) (le_normalizer_oddCoreOf _ hc)
+    exact mem_normalizer_sup_of_mem (hCO hc) (le_normalizer_oddCoreOf _ hc)
   · intro b hb
     exact (hcomp b hb).trans (sup_le_sup_right le_sup_left _)
 
@@ -199,7 +174,7 @@ theorem cen_le_of_oddHull (h : Sec5Data X n z (zpowers z) S) (hne : TwoComps X n
   have hgen := CoreAux.le_iSup_inf_cen_of_four hE hE4 hEN (odd_card_oddCoreOf _)
   have hN : oddCoreOf (centralizer ({w} : Set X)) ≤ O ⊔ centralizer ({z} : Set X) := by
     refine hgen.trans (iSup₂_le fun a ha => iSup_le fun ha1 => inf_le_right.trans ?_)
-    have ha2 : a * a = 1 := AhatData.sq_of_isElemAbelian hE a ha
+    have ha2 : a * a = 1 := Quasithin.elemAbelian_sq hE a ha
     have hao : orderOf a = 2 := orderOf_eq_prime (by rw [pow_two]; exact ha2) ha1
     exact cen_le_hull_of_involution h hO hA hA' hA'ne (hEA ha) hao
   exact (cen_eq_oddCoreOf_sup_of_comm h hA hw2 hwC hcomm).le.trans
@@ -219,7 +194,7 @@ theorem pPrimeCoreOf_hull_K0 (_h : Sec5Data X n z (zpowers z) S) {O : Subgroup X
   have hxD : x ∈ K ⊔ O := by
     rw [sup_comm]
     exact oddCoreOf_le (O ⊔ K) hx
-  obtain ⟨k, hk, o, ho, rfl⟩ := exists_mul_of_mem_sup hKO hxD
+  obtain ⟨k, hk, o, ho, rfl⟩ := mem_sup_decomp hKO hxD
   have hkR : k ∈ pPrimeCoreOf 2 (O ⊔ K) := by
     have : k = (k * o) * o⁻¹ := by group
     rw [this]
@@ -247,7 +222,7 @@ theorem normalizer_hull_K0 (h : Sec5Data X n z (zpowers z) S) {O : Subgroup X}
   have hzC : z ∈ C := Subgroup.mem_centralizer_singleton_iff.2 rfl
   have hzD : z ∈ D := Subgroup.mem_sup_right hzK.1
   have hCD : C ≤ normalizer (D : Set X) := fun c hc =>
-    mem_normalizer_sup (hCO hc) (Sec5Data.le_normalizer_K0 X n C hc)
+    mem_normalizer_sup_of_mem (hCO hc) (Sec5Data.le_normalizer_K0 X n C hc)
   apply le_antisymm
   swap
   · exact sup_le (fun o ho => Subgroup.le_normalizer (Subgroup.mem_sup_left ho)) hCD
@@ -258,7 +233,7 @@ theorem normalizer_hull_K0 (h : Sec5Data X n z (zpowers z) S) {O : Subgroup X}
     · intro d hd
       rw [hD4]
       have hd' : d ∈ K ⊔ O := by rw [sup_comm]; exact hd
-      obtain ⟨k₁, hk₁, o, ho, rfl⟩ := exists_mul_of_mem_sup hKO hd'
+      obtain ⟨k₁, hk₁, o, ho, rfl⟩ := mem_sup_decomp hKO hd'
       have e : ⁅k₁ * o, z⁆ = (k₁ * ⁅o, z⁆ * k₁⁻¹) * ⁅k₁, z⁆ := by
         simp only [commutatorElement_def]; group
       rw [e]
@@ -273,9 +248,9 @@ theorem normalizer_hull_K0 (h : Sec5Data X n z (zpowers z) S) {O : Subgroup X}
     intro x hx
     obtain ⟨hxD, -, -, hxc⟩ := hx
     have hxD' : x ∈ K ⊔ O := by rw [sup_comm]; exact hxD
-    obtain ⟨k, hk, o, ho, rfl⟩ := exists_mul_of_mem_sup hKO hxD'
+    obtain ⟨k, hk, o, ho, rfl⟩ := mem_sup_decomp hKO hxD'
     have hkz : k ∈ zStar K := by
-      refine ⟨hk, Subgroup.le_normalizer hk, mem_normalizer_pPrimeCoreOf_of_mem hk, fun d hd => ?_⟩
+      refine ⟨hk, Subgroup.le_normalizer hk, Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hk, fun d hd => ?_⟩
       have h1 : ⁅d, k * o⁆ ∈ pPrimeCoreOf 2 D := hxc d (Subgroup.mem_sup_right hd)
       rw [hD4] at h1
       have e : ⁅d, k⁆ = ⁅d, k * o⁆ * (k * ⁅d, o⁆ * k⁻¹)⁻¹ := by
@@ -376,8 +351,8 @@ theorem mem_of_conj_cen_le_hull (h : Sec5Data X n z (zpowers z) S) (hne : TwoCom
       _ = Nat.card (oddCoreOf (centralizer ({z} : Set X))) := hcardOw
       _ ≤ Nat.card (centralizer ({z} : Set X) ⊓ O : Subgroup X) :=
           Subgroup.card_le_of_le (le_inf (oddCoreOf_le _) hOc)
-  have e1 := card_sup_mul_card_inf hCO
-  have e2 := card_sup_mul_card_inf hCwn
+  have e1 := nfCard_sup_mul_card_inf hCO
+  have e2 := nfCard_sup_mul_card_inf hCwn
   have hpos : 0 < Nat.card (centralizer ({w} : Set X) ⊓ O : Subgroup X) := Nat.card_pos
   have hcard : Nat.card (centralizer ({z} : Set X) ⊔ O : Subgroup X) ≤
       Nat.card (centralizer ({w} : Set X) ⊔ O : Subgroup X) := by
@@ -401,7 +376,7 @@ theorem mem_of_conj_cen_le_hull (h : Sec5Data X n z (zpowers z) S) (hne : TwoCom
     have ha' : a ∈ centralizer ({w} : Set X) ⊔ O := by
       rw [hCwO, sup_comm]
       exact ha
-    obtain ⟨c, hc, o, ho, rfl⟩ := exists_mul_of_mem_sup hCwn ha'
+    obtain ⟨c, hc, o, ho, rfl⟩ := mem_sup_decomp hCwn ha'
     have hcw : c * w = w * c := Subgroup.mem_centralizer_singleton_iff.1 hc
     have hcw' : c⁻¹ * w⁻¹ = w⁻¹ * c⁻¹ := by
       have : (c * w)⁻¹ = (w * c)⁻¹ := by rw [hcw]
@@ -576,7 +551,7 @@ private theorem mem_hull_of_comm_sylow (h : Sec5Data X n z (zpowers z) S) {O : S
   have heq : P.map (MulAut.conj (s * k)⁻¹).toMonoidHom = P :=
     Subgroup.eq_of_le_of_card_ge hle
       (Subgroup.card_map_of_injective (MulAut.conj (s * k)⁻¹).injective).symm.le
-  have hskn : (s * k)⁻¹ ∈ normalizer (P : Set X) := mem_normalizer_of_map_conj_eq heq
+  have hskn : (s * k)⁻¹ ∈ normalizer (P : Set X) := Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq heq
   have hsk : s * k ∈ normalizer (P : Set X) := by simpa using Subgroup.inv_mem _ hskn
   have hskC : s * k ∈ C := hNP hsk
   have : s = (s * k) * k⁻¹ := by group
@@ -673,7 +648,7 @@ theorem hull_hyp_i (h : Sec5Data X n z (zpowers z) S) (hne : TwoComps X n z)
   have heqO : O.map (MulAut.conj t⁻¹).toMonoidHom = O :=
     Subgroup.eq_of_le_of_card_ge hmapO
       (Subgroup.card_map_of_injective (MulAut.conj t⁻¹).injective).symm.le
-  have htO : t⁻¹ ∈ normalizer (O : Set X) := mem_normalizer_of_map_conj_eq heqO
+  have htO : t⁻¹ ∈ normalizer (O : Set X) := Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq heqO
   have hk' : (t⁻¹) ^ 2 ^ k = 1 := by rw [inv_pow, hk, inv_one]
   have hcov : ∀ a ∈ A, ∃ x ∈ (A ⊔ O) ⊓ centralizer ({t} : Set X), ∃ o ∈ O, a = x * o := by
     intro a ha
@@ -710,7 +685,7 @@ private theorem eq_of_le_sup_odd {H A A' O : Subgroup X} (hA : Sec5Comp X n H A)
     hOK (comm_mem_of_ne hA hA' (Ne.symm hne) a ha b hb)
   have hall : ∀ a' ∈ A', ∀ b' ∈ A', ⁅a', b'⁆ ∈ O := by
     intro a' ha' b' hb'
-    obtain ⟨a₂, ha₂, o₂, ho₂, rfl⟩ := exists_mul_of_mem_sup hAN (hle hb')
+    obtain ⟨a₂, ha₂, o₂, ho₂, rfl⟩ := mem_sup_decomp hAN (hle hb')
     have e : ⁅a', a₂ * o₂⁆ = ⁅a', a₂⁆ * (a₂ * ⁅a', o₂⁆ * a₂⁻¹) := by
       simp only [commutatorElement_def]; group
     rw [e]
@@ -780,7 +755,7 @@ theorem false_of_oddHull (h5 : ComponentClassification.GSThmB.AschbacherTheorem5
   let e : Fin r ≃ 𝒜 := (Finite.equivFin 𝒜).symm
   let Mi : Fin r → Subgroup X := fun i => (e i).1
   have hMi : ∀ i, Sec5Comp X n C (Mi i) := fun i => (e i).2
-  have hMiK : ∀ i, Mi i ≤ K := fun i => comp_le_K0 (hMi i)
+  have hMiK : ∀ i, Mi i ≤ K := fun i => sca_le_K0 (hMi i)
   have hMiD : ∀ i, Mi i ≤ D := fun i => (hMiK i).trans le_sup_right
   have hMinj : ∀ i j, Mi i = Mi j → i = j := fun i j hij =>
     e.injective (Subtype.ext hij)
@@ -834,7 +809,7 @@ theorem false_of_oddHull (h5 : ComponentClassification.GSThmB.AschbacherTheorem5
     intro x hx i
     rw [hDN] at hx
     have hx' : x ∈ C ⊔ O' := by rw [sup_comm]; exact hx
-    obtain ⟨c, hc, o, ho, rfl⟩ := exists_mul_of_mem_sup hCO hx'
+    obtain ⟨c, hc, o, ho, rfl⟩ := mem_sup_decomp hCO hx'
     have hA' := Sec5Comp.map_conj (hMi i) (Subgroup.le_normalizer hc)
     refine ⟨e.symm ⟨_, hA'⟩, ?_⟩
     rw [hpre, hpre]
@@ -860,7 +835,7 @@ theorem false_of_oddHull (h5 : ComponentClassification.GSThmB.AschbacherTheorem5
     rw [hDN]
     have ht1 : t ≠ 1 := fun e' => htZ (e' ▸ one_mem _)
     unfold CFSG.Open.aschbacherThm5Centralizes at hti htj
-    rw [core_eq, hDO, hpre] at hti htj
+    rw [PU3.Thm5.core_eq, hDO, hpre] at hti htj
     exact hull_hyp_i h hne2 hO' hOc (hMi i) (hMi j) ht2 ht1 hti htj
   have hii : ∀ (i : Fin r) (g : X) (Xs : Subgroup X),
       Xs ≤ (normalizer (D : Set X)).map (MulAut.conj g⁻¹).toMonoidHom →
@@ -869,7 +844,7 @@ theorem false_of_oddHull (h5 : ComponentClassification.GSThmB.AschbacherTheorem5
       g ∈ normalizer (D : Set X) := by
     intro i g Xs hX hcover
     rw [hDN] at hX ⊢
-    rw [core_eq, hDO, hpre] at hcover
+    rw [PU3.Thm5.core_eq, hDO, hpre] at hcover
     exact hull_hyp_ii h hne2 hO' hOc (hMi i) hX fun a ha => hcover a (Subgroup.mem_sup_left ha)
   have hH : normalizer (D : Set X) ≠ ⊤ := by
     rw [hDN]
@@ -879,7 +854,7 @@ theorem false_of_oddHull (h5 : ComponentClassification.GSThmB.AschbacherTheorem5
       ⟨fun w hw g => (Subgroup.mem_normalizer_iff.1 (hsup (htop ▸ Subgroup.mem_top g)) w).1 hw⟩
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal O' with hbot | htop'
     · rw [hbot, bot_sup_eq] at htop
-      exact centralizer_ne_top_of_involution h.cex.nonabelian h.orderOf_z htop
+      exact centralizer_ne_top_of_simple h.cex.nonabelian h.orderOf_z htop
     · have hcard : Nat.card O' = Nat.card X := by
         rw [htop']
         exact Subgroup.card_top

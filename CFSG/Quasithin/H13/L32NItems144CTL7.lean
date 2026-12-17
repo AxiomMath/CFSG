@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.H13.L32NItems144CTL6
 public import CFSG.Quasithin.Vol2.Ch1Lem125
 public import CFSG.Quasithin.Vol2.Ch12Sec2Action
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -16,18 +19,6 @@ open L1444
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem card_map_conj (X : Subgroup G) (h : G) :
-    Nat.card ↥(X.map (MulAut.conj h).toMonoidHom) = Nat.card X :=
-  Subgroup.card_map_of_injective (MulAut.conj h).injective
-
-omit [Finite G] in
-theorem relIndex_sup_eq_of_le_normalizer {A B : Subgroup G}
-    (h : A ≤ Subgroup.normalizer (B : Set G)) : B.relIndex (A ⊔ B) = B.relIndex A := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient A B h).toEquiv.symm
-
 section Setup
 
 variable {T L V V₂ : Subgroup G} {g : G} {D : HatModelU (fsuU T V)} {Q₁ Q₂ : Subgroup G}
@@ -40,10 +31,10 @@ theorem card_inf_R {σ h : G} (hσW : σ ∈ CFSG.conjugate (l32nW T V V₂) g)
     Nat.card ↥(L.map (MulAut.conj h).toMonoidHom ⊓
       (pCoreOf 2 (l32nH T V) ⊔ Subgroup.zpowers σ)) = 2 ^ 6 := by
   have hL₀c : Nat.card ↥(L.map (MulAut.conj h).toMonoidHom) = 1344 := by
-    rw [card_map_conj, S.cardL]
+    rw [card_map_mulAutConj, S.cardL]
   have h64 : Nat.card ↥((fsuU T V ⊔ CFSG.conjugate (l32nW T V V₂) g).map
       (MulAut.conj h).toMonoidHom) = 2 ^ 6 := by
-    rw [card_map_conj, S.card_UWg]
+    rw [card_map_mulAutConj, S.card_UWg]
     norm_num
   have hle : (fsuU T V ⊔ CFSG.conjugate (l32nW T V V₂) g).map (MulAut.conj h).toMonoidHom ≤
       L.map (MulAut.conj h).toMonoidHom ⊓ (pCoreOf 2 (l32nH T V) ⊔ Subgroup.zpowers σ) :=
@@ -70,14 +61,14 @@ theorem isSylowTwoOf_R {σ h : G} (hσW : σ ∈ CFSG.conjugate (l32nW T V V₂)
     QuasithinUnique.IsSylowTwoOf (pCoreOf 2 (l32nH T V) ⊔ Subgroup.zpowers σ)
       (L.map (MulAut.conj h).toMonoidHom ⊔ (pCoreOf 2 (l32nH T V) ⊔ Subgroup.zpowers σ)) := by
   have hL₀c : Nat.card ↥(L.map (MulAut.conj h).toMonoidHom) = 1344 := by
-    rw [card_map_conj, S.cardL]
+    rw [card_map_mulAutConj, S.cardL]
   have hinf := card_inf_R S hσW hσQ hσ2 hhH hσh hσT
   have hRN := R_le_normalizer S hσT hhH hσh
   have hRT : pCoreOf 2 (l32nH T V) ⊔ Subgroup.zpowers σ ≤ T :=
     sup_le S.QT (Subgroup.zpowers_le.mpr hσT)
   set R := pCoreOf 2 (l32nH T V) ⊔ Subgroup.zpowers σ
   set L₀ := L.map (MulAut.conj h).toMonoidHom
-  have h1 : L₀.relIndex (R ⊔ L₀) = L₀.relIndex R := relIndex_sup_eq_of_le_normalizer hRN
+  have h1 : L₀.relIndex (R ⊔ L₀) = L₀.relIndex R := relIndex_sup_right_of_le_normalizer hRN
   have h2 := Subgroup.relIndex_mul_card L₀ (R ⊔ L₀)
   rw [inf_eq_left.mpr le_sup_right, h1, hL₀c] at h2
   have h3 := Subgroup.relIndex_mul_card L₀ R
@@ -118,22 +109,11 @@ theorem isLocal_R {σ h : G} (hσW : σ ∈ CFSG.conjugate (l32nW T V V₂) g)
       (hV2.map _)
   have hV1 : V.map (MulAut.conj h).toMonoidHom ≠ ⊥ := by
     intro hb
-    have h8 := card_map_conj V h
+    have h8 := card_map_mulAutConj V h
     rw [hb, Subgroup.card_bot, S.card8] at h8
     exact absurd h8 (by norm_num)
   exact isLocal_of_mem_cComp_of_sylow (isSylowTwoOf_R S hσW hσQ hσ2 hhH hσh hσT)
     (fun hb => hV1 (le_bot_iff.mp (hb ▸ hVO))) hC
-
-omit [Finite G] S in
-theorem mem_pCoreOf_centralizer {t : G} (ht : IsPGroup 2 ↥(Subgroup.zpowers t)) :
-    t ∈ pCoreOf 2 (Subgroup.centralizer ({t} : Set G)) := by
-  refine le_pCoreOf_of_le_normalizer 2 (Subgroup.zpowers_le.mpr ?_) (fun x hx => ?_) ht
-    (Subgroup.mem_zpowers t)
-  · exact Subgroup.mem_centralizer_singleton_iff.mpr rfl
-  · have hc : Commute x t := Subgroup.mem_centralizer_singleton_iff.mp hx
-    refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun y hy => ?_)
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    exact (hc.zpow_right k).symm.eq
 
 theorem exists_cComp (h37 : A37ForSQTK) (h39 : A39ForSQTK) (hRest : Lemma14323Rest)
     {σ h t : G} (hσW : σ ∈ CFSG.conjugate (l32nW T V V₂) g) (hσQ : σ ∉ pCoreOf 2 (l32nH T V))
@@ -143,11 +123,11 @@ theorem exists_cComp (h37 : A37ForSQTK) (h39 : A39ForSQTK) (hRest : Lemma14323Re
     ∃ K₀ ∈ cComp (Subgroup.centralizer ({t} : Set G)), L.map (MulAut.conj h).toMonoidHom ≤ K₀ := by
   have hTX : T ≤ Subgroup.centralizer ({t} : Set G) := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp htZ x hx)
-  have hTS := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTX
+  have hTS := isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTX
   have htp : IsPGroup 2 ↥(Subgroup.zpowers t) :=
     S.hyp.fsu.sylow.1.to_le (Subgroup.zpowers_le.mpr htT)
   have hO : pCoreOf 2 (Subgroup.centralizer ({t} : Set G)) ≠ ⊥ := fun hb =>
-    ht1 (by have := mem_pCoreOf_centralizer htp; rwa [hb, Subgroup.mem_bot] at this)
+    ht1 (by have := Vol2.Ch10.SecB.mem_pCoreOf_centralizer htp; rwa [hb, Subgroup.mem_bot] at this)
   exact lemma_1_2_5_exists S.hyp.fsu.qtke S.hyp.fsu.simple S.hyp.fsu.nonabelian h37 h39 hO hTS
     (sup_le S.QT (Subgroup.zpowers_le.mpr hσT)) (relIndex_R_le S hRest hσT hσQ)
     (isLocal_R S hσW hσQ hσ2 hhH hσh hσT) htL

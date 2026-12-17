@@ -4,6 +4,7 @@ public import Certificates.Kernel.HeOrb.Checks
 public import CFSG.Certificates.Kernel.Spor.HeVOrb
 import CFSG.Certificates.Kernel.Spor.VOrbSound
 public import CFSG.Certificates.Kernel.SporSch.LyMatSound
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -24,7 +25,7 @@ theorem cRM_eq : cRM = 2 ^ 600 - 1 := by
 
 set_option exponentiation.threshold 600 in
 theorem fld600 (Y o : Nat) : Nat.land (Nat.shiftRight Y o) cRM = Y / 2 ^ o % 2 ^ 600 := by
-  rw [cRM_eq, land_eq, Nat.and_two_pow_sub_one_eq_mod]
+  rw [cRM_eq, raw_land, Nat.and_two_pow_sub_one_eq_mod]
   change Y >>> o % 2 ^ 600 = _
   rw [Nat.shiftRight_eq_div_pow]
 
@@ -35,7 +36,7 @@ theorem code_eq (i : Nat) : code PT i = PT (i / 32) / 2 ^ (600 * (i % 32)) % 2 ^
     change 0 + i >>> 5 = _
     rw [Nat.zero_add, Nat.shiftRight_eq_div_pow]
   have e2 : Nat.land i 31 = i % 32 := by
-    rw [land_eq]
+    rw [raw_land]
     exact Nat.and_two_pow_sub_one_eq_mod i 5
   rw [e1, e2]
   rfl
@@ -52,11 +53,11 @@ theorem mat_parts : constsOK 7 12 600 50 8 cL cH cCM cRM cONE cLV cHV = true ∧
 
 theorem matA_eq : matA () = unpackL 50 12 600 (payRunP 7 50 12 600 SA.chars 0 0 0) := by
   have e : matA () = rowsOf 7 50 seedA := rfl
-  rw [e, SA.eq, payRunP_eq (w := 12) (S := 600) _ (by norm_num) (by norm_num) (by norm_num)]
+  rw [e, SA.eq, CFSG.KS.SporSch.LyM.payRunP_eqL (w := 12) (S := 600) _ (by norm_num) (by norm_num) (by norm_num)]
 
 theorem matB_eq : matB () = unpackL 50 12 600 (payRunP 7 50 12 600 SB.chars 0 0 0) := by
   have e : matB () = rowsOf 7 50 seedB := rfl
-  rw [e, SB.eq, payRunP_eq (w := 12) (S := 600) _ (by norm_num) (by norm_num) (by norm_num)]
+  rw [e, SB.eq, CFSG.KS.SporSch.LyM.payRunP_eqL (w := 12) (S := 600) _ (by norm_num) (by norm_num) (by norm_num)]
 
 theorem trA : ∀ i < 50, ∀ j < 50, ((unpackL 50 12 600 TA)[i]!)[j]! = ((matA ())[j]!)[i]! := by
   rw [matA_eq]
@@ -76,7 +77,7 @@ theorem img {X TX : Nat} {M : Array (Array Nat)} (hX : vldH X = true) (hT : vldH
     (htr : ∀ i < 50, ∀ j < 50, ((unpackL 50 12 600 TX)[i]!)[j]! = (M[j]!)[i]!) {r : Nat}
     (hr : r < 50) :
     mulVec 7 50 M (unpackL 50 12 600 X)[r]! = keyOf 50 12 (rowF (mulH X TX) r) := by
-  rw [← mulM_tr htr hr, (mulR_eq mat_parts.1 (vld_eq hX) (vld_eq hT)).1,
+  rw [← mulM_tr htr hr, (CFSG.KS.SporSch.LyM.mulR_eqL mat_parts.1 (vld_eq hX) (vld_eq hT)).1,
     unpackL_row (by norm_num) hr]
   unfold rowF
   rw [fld600]

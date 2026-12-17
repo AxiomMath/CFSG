@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2OddCoreBasic
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2OddCoreTransport
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma41aU3
+import CFSG.Mathlib.CategoryTheory.Preadditive.Mat
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_13
 
 public section
 
@@ -52,15 +54,6 @@ theorem unitary_entries (h : UnitaryFieldData 3 1 F) {M : Matrix (Fin 2) (Fin 2)
   · simpa [Matrix.mul_apply, Fin.sum_univ_two, Matrix.map_apply, hb] using
       congrFun (congrFun hu 1) 1
 
-theorem three_eq_zero_of_unitaryFieldData (h : UnitaryFieldData 3 1 F) : (3 : F) = 0 := by
-  have := h.charP
-  exact_mod_cast CharP.cast_eq_zero F 3
-
-theorem two_ne_zero_of_unitaryFieldData (h : UnitaryFieldData 3 1 F) : (2 : F) ≠ 0 := by
-  intro h2
-  have h3 := three_eq_zero_of_unitaryFieldData h
-  exact one_ne_zero (show (1 : F) = 0 by linear_combination h3 - h2)
-
 theorem pow_four_eq_one_of_commute_diag (h : UnitaryFieldData 3 1 F) {M : Matrix (Fin 2) (Fin 2) F}
     (hu : (M.map h.bar)ᵀ * M = 1) (hc : M * !![1, 0; 0, -1] = !![1, 0; 0, -1] * M) :
     M ^ 4 = 1 := by
@@ -87,7 +80,7 @@ theorem pow_four_eq_one_of_commute_swap (h : UnitaryFieldData 3 1 F) {M : Matrix
     (hu : (M.map h.bar)ᵀ * M = 1) (hc : M * !![0, 1; 1, 0] = !![0, 1; 1, 0] * M) :
     M ^ 4 = 1 := by
   obtain ⟨hU1, hU2, -, -⟩ := unitary_entries h hu
-  have h3 := three_eq_zero_of_unitaryFieldData h
+  have h3 := RankThree.PartOne.SLB4B.RadicalU.three_eq_zero_of_data h
   rw [Matrix.eta_fin_two M, Matrix.mul_fin_two, Matrix.mul_fin_two, fin_two_eq_iff] at hc
   obtain ⟨hc00, hc01, -, -⟩ := hc
   have hz : M 1 0 = M 0 1 := by linear_combination -hc00
@@ -105,7 +98,7 @@ theorem pow_four_eq_one_of_commute_rot (h : UnitaryFieldData 3 1 F) {M : Matrix 
     (hu : (M.map h.bar)ᵀ * M = 1) (hc : M * !![0, 1; -1, 0] = !![0, 1; -1, 0] * M) :
     M ^ 4 = 1 := by
   obtain ⟨hU1, hU2, -, -⟩ := unitary_entries h hu
-  have h3 := three_eq_zero_of_unitaryFieldData h
+  have h3 := RankThree.PartOne.SLB4B.RadicalU.three_eq_zero_of_data h
   rw [Matrix.eta_fin_two M, Matrix.mul_fin_two, Matrix.mul_fin_two, fin_two_eq_iff] at hc
   obtain ⟨hc00, hc01, -, -⟩ := hc
   have hz : M 1 0 = -M 0 1 := by linear_combination -hc00
@@ -130,11 +123,6 @@ theorem diag_mul_self :
   rw [Matrix.mul_fin_two, Matrix.one_fin_two, fin_two_eq_iff]
   refine ⟨?_, ?_, ?_, ?_⟩ <;> ring
 
-theorem swap_mul_self :
-    (!![0, 1; 1, 0] : Matrix (Fin 2) (Fin 2) F) * !![0, 1; 1, 0] = 1 := by
-  rw [Matrix.mul_fin_two, Matrix.one_fin_two, fin_two_eq_iff]
-  refine ⟨?_, ?_, ?_, ?_⟩ <;> ring
-
 theorem unitary_diag (h : UnitaryFieldData 3 1 F) :
     ((!![1, 0; 0, -1] : Matrix (Fin 2) (Fin 2) F).map h.bar)ᵀ * !![1, 0; 0, -1] = 1 := by
   have e : ((!![1, 0; 0, -1] : Matrix (Fin 2) (Fin 2) F).map h.bar)ᵀ = !![1, 0; 0, -1] := by
@@ -149,7 +137,7 @@ theorem unitary_swap (h : UnitaryFieldData 3 1 F) :
     ext i j
     fin_cases i <;> fin_cases j <;> simp
   rw [e]
-  exact swap_mul_self
+  exact swap2_mul_self
 
 @[expose] def gl2OfSq (M : Matrix (Fin 2) (Fin 2) F) (h : M * M = 1) :
     Matrix.GeneralLinearGroup (Fin 2) F :=
@@ -175,7 +163,7 @@ theorem oddCore_gu2_eq_bot [Finite F] (hF : Nat.card F = 9) :
   have h : UnitaryFieldData 3 1 F := ⟨Nat.prime_three, le_rfl, by rw [hF]; norm_num⟩
   let a : ↥(GU2Stated (3 ^ 1) F) := ⟨gl2OfSq !![1, 0; 0, -1] diag_mul_self,
     (Lemma41aU3.mem_GU2Stated_iff h).mpr (unitary_diag h)⟩
-  let b : ↥(GU2Stated (3 ^ 1) F) := ⟨gl2OfSq !![0, 1; 1, 0] swap_mul_self,
+  let b : ↥(GU2Stated (3 ^ 1) F) := ⟨gl2OfSq !![0, 1; 1, 0] swap2_mul_self,
     (Lemma41aU3.mem_GU2Stated_iff h).mpr (unitary_swap h)⟩
   have hab : ((a * b : ↥(GU2Stated (3 ^ 1) F)) : Matrix.GeneralLinearGroup (Fin 2) F).val =
       !![0, 1; -1, 0] := by
@@ -183,7 +171,7 @@ theorem oddCore_gu2_eq_bot [Finite F] (hF : Nat.card F = 9) :
     rw [Matrix.mul_fin_two, fin_two_eq_iff]
     refine ⟨?_, ?_, ?_, ?_⟩ <;> ring
   refine oddCore_eq_bot_of_three_involutions (a := a) (b := b)
-    (Subtype.ext (Units.ext diag_mul_self)) (Subtype.ext (Units.ext swap_mul_self)) ?_ ?_ ?_
+    (Subtype.ext (Units.ext diag_mul_self)) (Subtype.ext (Units.ext swap2_mul_self)) ?_ ?_ ?_
   · refine oddCore_eq_bot_of_isPGroup_two (isPGroup_two_centralizer_of_pow_eq_one 2 fun g hg => ?_)
     exact pow_eq_one_of_matrix g (pow_four_eq_one_of_commute_diag h
       ((Lemma41aU3.mem_GU2Stated_iff h).mp g.2) (matrix_commute hg))

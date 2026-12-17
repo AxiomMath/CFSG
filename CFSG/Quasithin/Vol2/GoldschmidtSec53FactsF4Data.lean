@@ -43,7 +43,7 @@ theorem f4_center (hK : Nat.card K = 2 ^ (2 * a + 1)) :
 theorem f4_sylow : IsSylowTwoOf (𝒰) ⊤ := by
   obtain ⟨w₀, hw₀, -⟩ := weyl_longest_element F4.tag
   obtain ⟨P, hP⟩ := (large_Ree_Sylow_opposition F4 a K w₀ hw₀).1
-  have h := isSylowTwoOf_top_of_sylow (show Sylow 2 ↥Γ₄ from P)
+  have h := L32A.C.SkPf.isSylowTwoOf_sylow (show Sylow 2 ↥Γ₄ from P)
   rwa [show ((show Sylow 2 ↥Γ₄ from P) : Subgroup ↥Γ₄) = 𝒰 from hP] at h
 
 theorem f4_H_comm : ∀ x ∈ ℋ, ∀ y ∈ ℋ, x * y = y * x := by

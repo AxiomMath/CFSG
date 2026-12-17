@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.L5U5.ModelsPairs
 public import CFSG.ClassicalInvolution.Phan.Standard
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -16,21 +17,6 @@ section Transport
 
 variable {F : Type} [Field F] [Finite F] {p f : ℕ} [Fact p.Prime] [CharP F p]
 
-theorem unitaryBlockStandardPair_map' {X Y : Type} [Group X] [Group Y] {W U V : Subgroup X}
-    (h : Phan.UnitaryBlockStandardPair F p f W U V) (φ : X →* Y) (hφ : Function.Injective φ) :
-    Phan.UnitaryBlockStandardPair F p f (W.map φ) (U.map φ) (V.map φ) := by
-  obtain ⟨θ, c, hrange, hker, h'⟩ := h
-  refine ⟨φ.comp θ, c, ?_, ?_, ?_⟩
-  · rw [MonoidHom.range_comp, hrange]
-  · rwa [MonoidHom.ker_comp_of_injective θ φ hφ]
-  · rcases h' with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · left
-      rw [← Subgroup.map_map, ← Subgroup.map_map, h1, h2]
-      exact ⟨rfl, rfl⟩
-    · right
-      rw [← Subgroup.map_map, ← Subgroup.map_map, h1, h2]
-      exact ⟨rfl, rfl⟩
-
 theorem weakPhanA_map_equiv {X Y : Type} [Group X] [Group Y] {n : ℕ}
     {U : Fin n → Subgroup X} {W : Fin n → Fin n → Subgroup X}
     (h : Phan.WeakPhanA F p f n U W) (e : X ≃* Y) :
@@ -44,7 +30,7 @@ theorem weakPhanA_map_equiv {X Y : Type} [Group X] [Group Y] {n : ℕ}
     rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom]
     rw [← map_mul, ← map_mul, h.comm i j hij x hx y hy]
-  pair i j hj := unitaryBlockStandardPair_map' (h.pair i j hj) e.toMonoidHom e.injective
+  pair i j hj := Models.unitaryBlockStandardPair_map (h.pair i j hj) e.toMonoidHom e.injective
   gen := by
     rw [← Subgroup.map_iSup, h.gen]
     exact Subgroup.map_top_of_surjective _ e.surjective
@@ -148,7 +134,7 @@ theorem negSu_mul_self : negSu hF * negSu hF = 1 :=
     rw [neg_mul_neg, one_mul])
 
 theorem negSu_ne_one (h2 : (2 : F) ≠ 0) : negSu hF ≠ 1 := fun h =>
-  ModelData.neg_one_ne_one_gl2 h2 (congrArg Subtype.val h)
+  neg_one_ne_one_gl2 h2 (congrArg Subtype.val h)
 
 theorem orderOf_negSu (h2 : (2 : F) ≠ 0) : orderOf (negSu hF) = 2 :=
   orderOf_eq_prime (by rw [sq]; exact negSu_mul_self hF) (negSu_ne_one hF h2)
@@ -193,7 +179,7 @@ theorem exists_system_uni {K : Type} [Group K] (hq : p ^ f % 4 = 1)
   have hodd : Odd (Nat.card F) := by
     rw [hF]
     exact (Nat.odd_iff.2 (by omega : p ^ f % 2 = 1)).pow
-  have h2 := two_ne_zero_of_odd_card (F := F) hodd
+  have h2 := Models.two_ne_zero_of_odd_natCard (F := F) hodd
   obtain ⟨e2⟩ := nonempty_sl2_equiv_uni_H2 hF
   have hfr := isFrame_of_model (ModelData.uni hF) h2 e e2
   let Φ : Phan.Su F p f 4 ≃* K := (suEquiv hF 4).trans e.symm

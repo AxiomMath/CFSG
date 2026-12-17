@@ -14,12 +14,12 @@ open CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.Misc.GLM CFSG.KC.L52I CFSG.SectionRank.QT
 
 @[expose] noncomputable def x7G : G := gD (D.x7p.getD 1 0)
 
-theorem x7_unit : unitK (D.x7p.getD 1 0) = true := (and2 ch725109y0).1
+theorem x7_unit : unitK (D.x7p.getD 1 0) = true := (CFSG.KS.Mat3.andB_true3 ch725109y0).1
 
 theorem mcode_x7 : mcode ((x7G : G) : Mat) = D.x7p.getD 1 0 := mcode_gD x7_unit
 
 theorem rep_x7 : Rep 31 x7T (glPerm x7G) := by
-  have h := (and2 ch725109y0).2
+  have h := (CFSG.KS.Mat3.andB_true3 ch725109y0).2
   rw [← mcode_x7] at h
   exact rep_of_tabK h
 
@@ -34,11 +34,11 @@ theorem x7Pairs_rep {j : ℕ} (hj : j < 7) : ∃ ab ∈ x7Pairs (invT 31 x7T),
 
 theorem x7_codes {j : ℕ} (hj : j ≤ 6) : D.x7p.getD j 0 = mcode ((x7G ^ j : G) : Mat) ∧
     D.x7q.getD j 0 = mcode ((x7G⁻¹ ^ j : G) : Mat) := by
-  obtain ⟨h1, h2⟩ := and2 ch725109x0
-  obtain ⟨h2, h3⟩ := and2 h2
-  obtain ⟨-, h4⟩ := and2 h3
-  obtain ⟨hq7, h5⟩ := and2 h4
-  obtain ⟨h5, -⟩ := and2 h5
+  obtain ⟨h1, h2⟩ := CFSG.KS.Mat3.andB_true3 ch725109x0
+  obtain ⟨h2, h3⟩ := CFSG.KS.Mat3.andB_true3 h2
+  obtain ⟨-, h4⟩ := CFSG.KS.Mat3.andB_true3 h3
+  obtain ⟨hq7, h5⟩ := CFSG.KS.Mat3.andB_true3 h4
+  obtain ⟨h5, -⟩ := CFSG.KS.Mat3.andB_true3 h5
   have hq7' : D.x7q.length = 7 := Nat.eq_of_beq_eq_true hq7
   refine pow_codes (m := 6) (Nat.eq_of_beq_eq_true h1) (fun j hj => Nat.eq_of_beq_eq_true
     ((allK_iff _ _).mp h2 j (List.mem_range.mpr hj))) mcode_x7
@@ -58,13 +58,13 @@ theorem sOf {k z w : ℕ} (hzw : D.k1zw.getD k (0, 0) = (z, w)) (hv : ch725109v 
       (x7Pairs (invT 31 x7T)) T = false := by
   unfold ch725109v at hv
   rw [hzw] at hv
-  obtain ⟨v1, v2⟩ := and2 hv
-  obtain ⟨v2, v3⟩ := and2 v2
-  obtain ⟨-, k2⟩ := and2 hk
-  obtain ⟨-, k3⟩ := and2 k2
-  obtain ⟨k3, -⟩ := and2 k3
-  obtain ⟨z1, -⟩ := and2 hz
-  obtain ⟨w1, -⟩ := and2 hw
+  obtain ⟨v1, v2⟩ := CFSG.KS.Mat3.andB_true3 hv
+  obtain ⟨v2, v3⟩ := CFSG.KS.Mat3.andB_true3 v2
+  obtain ⟨-, k2⟩ := CFSG.KS.Mat3.andB_true3 hk
+  obtain ⟨-, k3⟩ := CFSG.KS.Mat3.andB_true3 k2
+  obtain ⟨k3, -⟩ := CFSG.KS.Mat3.andB_true3 k3
+  obtain ⟨z1, -⟩ := CFSG.KS.Mat3.andB_true3 hz
+  obtain ⟨w1, -⟩ := CFSG.KS.Mat3.andB_true3 hw
   rw [listBeq_iff] at z1 w1
   have ht' : tabsK (D.zB.getD z []) (e16.getD z []) = true := ht
   refine sTestS_false (zc := D.zB.getD z []) (wc := List.append (D.a0B.getD w []) (D.a1B.getD w []))
@@ -72,13 +72,13 @@ theorem sOf {k z w : ℕ} (hzw : D.k1zw.getD k (0, 0) = (z, w)) (hv : ch725109v 
     (by rw [Nat.eq_of_beq_eq_true k3, Nat.eq_of_beq_eq_true v2]) (fun c hc => ?_) x7G
     (by rw [hl.1, hl.2]) (fun j hj => ?_) h hT
   · have hc' := (allK_iff _ _).mp v3 c hc
-    obtain ⟨c1, c2⟩ := and2 hc'
-    obtain ⟨c2, c3⟩ := and2 c2
+    obtain ⟨c1, c2⟩ := CFSG.KS.Mat3.andB_true3 hc'
+    obtain ⟨c2, c3⟩ := CFSG.KS.Mat3.andB_true3 c2
     refine ⟨c1, fun b hb => (commK_iff c b).mp ((allK_iff _ _).mp c2 b hb), ?_⟩
     rw [z1, w1]
-    rcases orB_true.mp c3 with c3 | c3
-    · exact Or.inl (notB_true.mp c3)
-    · rcases orB_true.mp c3 with c3 | c3
+    rcases CFSG.KS.SlpPc.slw_or.mp c3 with c3 | c3
+    · exact Or.inl (CFSG.KS.SlpPc.slw_not.mp c3)
+    · rcases CFSG.KS.SlpPc.slw_or.mp c3 with c3 | c3
       · exact Or.inr (Or.inl ((memK_iff _ _).mp c3))
       · exact Or.inr (Or.inr ((memK_iff _ _).mp c3))
   · rw [hl.1] at hj
@@ -86,10 +86,10 @@ theorem sOf {k z w : ℕ} (hzw : D.k1zw.getD k (0, 0) = (z, w)) (hv : ch725109v 
     exact ⟨hp, hq', x7Pairs_rep hj⟩
 
 theorem x7_lengths : D.x7p.length = 7 ∧ D.x7q.length = 7 := by
-  obtain ⟨-, h2⟩ := and2 ch725109x0
-  obtain ⟨-, h3⟩ := and2 h2
-  obtain ⟨hp, h4⟩ := and2 h3
-  obtain ⟨hq, -⟩ := and2 h4
+  obtain ⟨-, h2⟩ := CFSG.KS.Mat3.andB_true3 ch725109x0
+  obtain ⟨-, h3⟩ := CFSG.KS.Mat3.andB_true3 h2
+  obtain ⟨hp, h4⟩ := CFSG.KS.Mat3.andB_true3 h3
+  obtain ⟨hq, -⟩ := CFSG.KS.Mat3.andB_true3 h4
   exact ⟨Nat.eq_of_beq_eq_true hp, Nat.eq_of_beq_eq_true hq⟩
 
 theorem k1_sTest (h : G) {T : Table} (hT : Rep 31 T (glPerm h)) :

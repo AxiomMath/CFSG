@@ -85,7 +85,7 @@ theorem exists_order_four_of_hasL2Model_seven {L : Type} [Group L]
     (h : HasL2Model L (fun q => q = 7)) (hinv : ∃ v : L, orderOf v = 2) :
     ∃ x : L, orderOf x = 4 := by
   obtain ⟨p, f, hp, hf, hq, hL⟩ := h
-  obtain ⟨-, F, hFfield, hFfin, hF, ⟨e⟩⟩ := CFSG.GH74.Generic.stated_of_lieModel_PSL hL
+  obtain ⟨-, F, hFfield, hFfin, hF, ⟨e⟩⟩ := BProg.B2.T4.T4OutCore.stated_PSL hL
   have : Fact p.Prime := ⟨hp⟩
   let e' : L ≃* PSL(2, F) := e.trans (projectiveSpecialLinearGroupEquivStatedProj 2 F).symm
   have hodd : Odd p := by

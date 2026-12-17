@@ -2,6 +2,7 @@
 module
 
 public import Certificates.Kernel.Parrott946.Glue17l
+import CFSG.Certificates.Kernel.Spor.RawAgree
 
 set_option maxRecDepth 400000
 
@@ -84,10 +85,10 @@ theorem maskSet_mul {m : ℕ} (hc : closedK 45 6 D17.I m (pidn 45 6) = true) {x 
     prep_pc (xI_spec ha).1 (xI_spec hb).1
   rcases inMaskK_spec h with e | ⟨j, hj, hbj, e⟩
   · rw [e] at hp
-    exact mem_maskSet.2 (Or.inl (prep_eq hp prep_pid))
+    exact mem_maskSet.2 (Or.inl (Suz27216.suzPrep_eq hp KernelA45.prep_pid))
   · rw [len_I] at hj
     rw [← e, ← iE_eq hj] at hp
-    exact mem_maskSet.2 (Or.inr ⟨j, hj, hbj, prep_eq hp (xI_spec hj).1⟩)
+    exact mem_maskSet.2 (Or.inr ⟨j, hj, hbj, Suz27216.suzPrep_eq hp (xI_spec hj).1⟩)
 
 open Classical in
 @[expose] noncomputable def jOf (x : P45) : ℕ :=
@@ -133,9 +134,6 @@ theorem span_dup {l : List P45} (hl : l.length = 4) (hinv : ∀ x ∈ l, x * x =
   have : 2 ^ l.dedup.length ≤ 2 ^ 3 := Nat.pow_le_pow_right (by norm_num) hd
   omega
 
-theorem lane_sym {a b : ℕ} (ha : a < 43) (hb : b < 43) (h : xI a * xI b = xI b * xI a) :
-    bitB (lane 43 D17.CMT a) b = true := bit_of_comm ha hb h
-
 theorem e16_in_t0 : e16Check () = true := by
   classical
   unfold e16Check
@@ -164,7 +162,7 @@ theorem e16_in_t0 : e16Check () = true := by
           rw [(hpx i).2, (hpx j).2, e]
         exact Fin.ext ((hnd.getElem_inj_iff).1 e')
       obtain ⟨m, hm, hbits⟩ := cliqueK_spec' c17_clique hp (fun i => (hpx i).1) fun i j hij => by
-        refine lane_sym (hpx i).1 (hpx j).1 ?_
+        refine bit_of_comm (hpx i).1 (hpx j).1 ?_
         rw [← (hpx i).2, ← (hpx j).2]
         exact hcomm _ (List.getElem_mem _) _ (List.getElem_mem _)
       have hinm : ∀ x ∈ l, ∃ j < 43, bitB m j = true ∧ x = xI j := by
@@ -202,7 +200,7 @@ theorem e16_in_t0 : e16Check () = true := by
       have m6 := c17_masks.2.2.2.2.2.2.1
       have m7 := c17_masks.2.2.2.2.2.2.2.1
       have hcl := c17_masks.2.2.2.2.2.2.2.2
-      rw [strictB_eq'] at hcl
+      rw [CFSG.KS.PF.strictB_eqP] at hcl
       simp only [Bool.and_eq_true] at hcl
       rw [Slist, E3list, E1list, E2list, tabList_eq, tabList_eq, tabList_eq, tabList_eq,
         tabList_eq, tabList_eq, tabList_eq, tabList_eq, gens_eq.1, gens_eq.2.1, gens_eq.2.2.1,

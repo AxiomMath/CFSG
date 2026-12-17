@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -14,11 +15,6 @@ structure IsTwoThree (Y : Subgroup G) (c : G) : Prop where
   normalizes : c ∈ Subgroup.normalizer (Y : Set G)
   generated : ⁅Y, Subgroup.zpowers c⁆ = Y
 
-theorem mem_map_conj_iff (Y : Subgroup G) (g x : G) :
-    x ∈ Y.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ Y := by
-  rw [Subgroup.mem_map_equiv]
-  simp [MulAut.conj_symm_apply]
-
 theorem IsTwoThree.map_conj {Y : Subgroup G} {c : G} (h : IsTwoThree Y c) (g : G) :
     IsTwoThree (Y.map (MulAut.conj g).toMonoidHom) (g * c * g⁻¹) := by
   have hf : Function.Injective (MulAut.conj g).toMonoidHom := (MulAut.conj g).injective
@@ -28,7 +24,7 @@ theorem IsTwoThree.map_conj {Y : Subgroup G} {c : G} (h : IsTwoThree Y c) (g : G
     simpa [MulAut.conj_apply, h.order_three] using this
   · rw [Subgroup.mem_normalizer_iff]
     intro x
-    rw [mem_map_conj_iff, mem_map_conj_iff]
+    rw [ffTorus_mem_map_conj_iff, ffTorus_mem_map_conj_iff]
     have hc := (Subgroup.mem_normalizer_iff.mp h.normalizes) (g⁻¹ * x * g)
     have e : g⁻¹ * (g * c * g⁻¹ * x * (g * c * g⁻¹)⁻¹) * g = c * (g⁻¹ * x * g) * c⁻¹ := by
       group

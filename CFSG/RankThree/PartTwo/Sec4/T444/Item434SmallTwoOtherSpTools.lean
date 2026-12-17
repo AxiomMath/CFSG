@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherKit
 public import CFSG.RankThree.PartOne.KC.SymplecticFullCentralizerTransvection
 import CFSG.RankThree.PartOne.CTP.SeitzSpClosure
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.RankThree.PartOne.KC.SymplecticFullCentralizerTransvection
 
 public section
 
@@ -18,56 +20,25 @@ variable {r : ℕ} {K : Type} [Field K]
 @[expose] def IsSpCenter (H : Subgroup (StatedSp r K)) (v : Fin r ⊕ Fin r → K) : Prop :=
   ∀ t : K, spTransvection v t ∈ H
 
-theorem spForm_spEnd_spEnd (g : StatedSp r K) (y z : Fin r ⊕ Fin r → K) :
-    spForm r K (spEnd g y) (spEnd g z) = spForm r K y z :=
-  mem_sesqUnitaryGroup.mp (spLin_mem g) y z
-
-theorem spEnd_spEnd_inv_apply (g : StatedSp r K) (y : Fin r ⊕ Fin r → K) :
-    spEnd g (spEnd g⁻¹ y) = y := by
-  rw [← mul_apply_eq_comp, ← spEnd_mul, mul_inv_cancel, spEnd_one, one_apply_eq_self]
-
-theorem conj_spTransvection (g : StatedSp r K) (v : Fin r ⊕ Fin r → K) (t : K) :
-    g * spTransvection v t * g⁻¹ = spTransvection (spEnd g v) t :=
-  CFSG.RankThree.PartOne.CTP.spTransvection_conj g v t
-
-theorem spTransvection_zero_eq_one (t : K) :
-    spTransvection (0 : Fin r ⊕ Fin r → K) t = 1 := by
-  apply spLin_injective
-  rw [map_one]
-  refine Units.ext (LinearMap.ext fun y => ?_)
-  change spEnd (spTransvection 0 t) y = y
-  rw [spEnd_spTransvection]
-  simp
-
-theorem spTransvection_smul_eq (c : K) (v : Fin r ⊕ Fin r → K) (t : K) :
-    spTransvection (c • v) t = spTransvection v (c * c * t) := by
-  apply spLin_injective
-  refine Units.ext (LinearMap.ext fun y => ?_)
-  change spEnd (spTransvection (c • v) t) y = spEnd (spTransvection v (c * c * t)) y
-  rw [spEnd_spTransvection, spEnd_spTransvection, map_smul, smul_smul]
-  congr 2
-  simp only [smul_eq_mul]
-  ring
-
 theorem commute_spTransvection_of_fixed {x : StatedSp r K} {u : Fin r ⊕ Fin r → K}
     (hu : spEnd x u = u) (t : K) : x * spTransvection u t = spTransvection u t * x := by
-  have h := conj_spTransvection x u t
+  have h := PartOne.CTP.spTransvection_conj x u t
   rw [hu] at h
   exact mul_inv_eq_iff_eq_mul.mp h
 
 variable {H : Subgroup (StatedSp r K)} {v a b : Fin r ⊕ Fin r → K}
 
 theorem isSpCenter_zero : IsSpCenter H (0 : Fin r ⊕ Fin r → K) := fun t => by
-  rw [spTransvection_zero_eq_one]
+  rw [PartOne.CTP.spTransvection_zero]
   exact H.one_mem
 
 theorem IsSpCenter.map (hv : IsSpCenter H v) {g : StatedSp r K} (hg : g ∈ H) :
     IsSpCenter H (spEnd g v) := fun t => by
-  rw [← conj_spTransvection]
+  rw [← PartOne.CTP.spTransvection_conj]
   exact H.mul_mem (H.mul_mem hg (hv t)) (H.inv_mem hg)
 
 theorem IsSpCenter.smul (hv : IsSpCenter H v) (c : K) : IsSpCenter H (c • v) := fun t => by
-  rw [spTransvection_smul_eq]
+  rw [PartOne.CTP.spTransvection_smul]
   exact hv _
 
 theorem IsSpCenter.add (ha : IsSpCenter H a) (hb : IsSpCenter H b)
@@ -122,13 +93,8 @@ theorem exists_mem_fixing_eq (hnd : ((spForm r K).restrict U).Nondegenerate)
 
 end Transitivity
 
-theorem closure_spTransvections_eq_top :
-    Subgroup.closure {g : StatedSp r K | ∃ (v : Fin r ⊕ Fin r → K) (t : K),
-      g = spTransvection v t} = ⊤ :=
-  CFSG.RankThree.PartOne.CTP.closure_spTransvection_eq_top
-
 theorem eq_top_of_isSpCenter (h : ∀ v, IsSpCenter H v) : H = ⊤ := by
-  rw [eq_top_iff, ← closure_spTransvections_eq_top (r := r) (K := K)]
+  rw [eq_top_iff, ← PartOne.CTP.closure_spTransvection_eq_top (r := r) (K := K)]
   refine (Subgroup.closure_le H).2 ?_
   rintro _ ⟨v, t, rfl⟩
   exact h v t
@@ -348,7 +314,7 @@ theorem torusHom_mul_spShortRoot {t : Fin r → Kˣ} {i j : Fin r} (hij : i ≠ 
   rw [SymplecticTorusWeyl.torusHom, MonoidHom.comp_apply, spShortRoot, ← map_mul, ← map_mul]
   congr 1
   apply Units.ext
-  rw [Units.val_mul, Units.val_mul, TauCeti.diagGL_coe, Matrix.GeneralLinearGroup.val_transvection]
+  rw [Units.val_mul, Units.val_mul, Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.GeneralLinearGroup.val_transvection]
   ext a b
   rw [Matrix.diagonal_mul, Matrix.mul_diagonal]
   simp only [Matrix.transvection, Matrix.add_apply, Matrix.one_apply, Matrix.single_apply]
@@ -366,22 +332,15 @@ section GF4
 
 variable {r : ℕ}
 
-theorem card_units_gf4 : Nat.card (GaloisField 2 2)ˣ = 3 := by
-  classical
-  have := Fintype.ofFinite (GaloisField 2 2)
-  rw [Nat.card_eq_fintype_card, Fintype.card_units, ← Nat.card_eq_fintype_card,
-    GaloisField.card 2 2 (by norm_num)]
-  norm_num
-
 theorem units_gf4_pow_three (u : (GaloisField 2 2)ˣ) : u ^ 3 = 1 := by
-  rw [← card_units_gf4]
+  rw [← Quasithin.F112R.St84.Sp44.card_units_galoisField]
   exact pow_card_eq_one'
 
 theorem card_torus_gf4 :
     Nat.card (SymplecticTorusWeyl.torus r (GaloisField 2 2)) = 3 ^ r := by
   rw [SymplecticTorusWeyl.torus, MonoidHom.range_eq_map,
     Subgroup.card_map_of_injective SymplecticTorusWeyl.torusHom_injective, Subgroup.card_top,
-    Nat.card_fun, card_units_gf4, Nat.card_fin]
+    Nat.card_fun, Quasithin.F112R.St84.Sp44.card_units_galoisField, Nat.card_fin]
 
 theorem isElemAbelian_torus_gf4 :
     CFSG.Assembly.IsElemAbelian 3 (SymplecticTorusWeyl.torus r (GaloisField 2 2)) := by
@@ -404,7 +363,7 @@ theorem three_mul_card_map_ker {φ : (Fin r → (GaloisField 2 2)ˣ) →* (Galoi
     SymplecticTorusWeyl.torus, MonoidHom.range_eq_map,
     Subgroup.card_map_of_injective SymplecticTorusWeyl.torusHom_injective, Subgroup.card_top,
     ← Subgroup.card_mul_index φ.ker, Subgroup.index_ker, MonoidHom.range_eq_top.mpr hφ,
-    Subgroup.card_top, card_units_gf4, mul_comm]
+    Subgroup.card_top, Quasithin.F112R.St84.Sp44.card_units_galoisField, mul_comm]
 
 theorem spTransvection_inl_mem_hyperCent (i : Fin r) (c : GaloisField 2 2) :
     spTransvection (Pi.single (Sum.inl i) 1) c ∈

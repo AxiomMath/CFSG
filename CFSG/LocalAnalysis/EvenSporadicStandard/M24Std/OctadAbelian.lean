@@ -121,13 +121,4 @@ theorem abelian_of_sq_eq {Y : Subgroup G} {phi : G → G}
       _ = y * (y * y') * y' := by group
   exact (mul_left_cancel (mul_right_cancel h2)).symm
 
-theorem abelian_of_sq_eq_one {Y : Subgroup G} (hsq : ∀ y ∈ Y, y * y = 1) :
-    ∀ y ∈ Y, ∀ y' ∈ Y, y * y' = y' * y := by
-  intro y hy y' hy'
-  have e1 : y⁻¹ = y := inv_eq_of_mul_eq_one_right (hsq y hy)
-  have e2 : y'⁻¹ = y' := inv_eq_of_mul_eq_one_right (hsq y' hy')
-  have e3 : (y * y')⁻¹ = y * y' := inv_eq_of_mul_eq_one_right (hsq _ (Y.mul_mem hy hy'))
-  calc y * y' = (y * y')⁻¹ := e3.symm
-    _ = y' * y := by rw [mul_inv_rev, e1, e2]
-
 end CFSG.EvenSporadicStandard.M24Std.Octad

@@ -7,6 +7,9 @@ import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
 public import CFSG.LieType.Steinberg.CentralExt.Model
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Defs
 public import CFSG.LocalAnalysis.SeitzReduction.SeitzBranches
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.StronglyEmbedded.BenderUnitaryBorel
 
 public section
 
@@ -15,8 +18,7 @@ namespace CFSG.SeitzReduction.RankOne
 open CFSG.Blueprint
 open CFSG.CGT.Timmesfeld75 (Goldschmidt1974 odd_card_goldschmidtOddCore
   goldschmidt1974_of_milestone)
-open CFSG.QuasithinUnique.Lin2 (exists_fusionBenderBorel_of_fusionIsBenderGroup
-  false_of_benderBorel)
+open CFSG.QuasithinUnique.Lin2 (false_of_benderBorel)
 open scoped MatrixGroups
 
 theorem false_of_goldschmidtSimpleType {X : Type} [Group X] [Finite X]
@@ -24,7 +26,7 @@ theorem false_of_goldschmidtSimpleType {X : Type} [Group X] [Finite X]
     (hU : U ≠ ⊥) (hU2 : IsPGroup 2 U) (hY : Y ≤ Subgroup.normalizer (U : Set X))
     (hYns : ¬ Group.IsSolvable Y) : False := by
   have hbender : CFSG.Open.fusionIsBenderGroup X → False := fun hB => by
-    obtain ⟨q, k, hq⟩ := exists_fusionBenderBorel_of_fusionIsBenderGroup hB
+    obtain ⟨q, k, hq⟩ := ComponentClassification.AS76b.exists_fusionBenderBorel hB
     exact false_of_benderBorel hq hU hU2 hY hYns
   unfold CFSG.Open.goldschmidtSimpleType at hX
   rcases hX with ⟨f, hf, ⟨e⟩⟩ | ⟨a, ha, ⟨e⟩⟩ | ⟨f, hf, ⟨e⟩⟩ |
@@ -37,7 +39,7 @@ theorem false_of_goldschmidtSimpleType {X : Type} [Group X] [Finite X]
       rintro rfl
       exact (Nat.not_even_iff_odd.mpr hodd) even_two
     obtain ⟨k, hk, hkeq⟩ :=
-      CFSG.ComponentClassification.AschbacherTheorem3.FourEight.psl2_card_two_part h8
+      psl2_card_two_part h8
     have h1 := CFSG.Glauberman.Dickson.MaxUp.card_psl2_galoisField (p := p) (m := f) hp2
       (by omega)
     have hcardX : Nat.card X = 4 * k := by
@@ -56,24 +58,6 @@ theorem false_of_goldschmidtSimpleType {X : Type} [Group X] [Finite X]
     rw [Nat.card_congr e.toEquiv,
       CFSG.ComponentClassification.AschbacherTheorem3.FourEight.card_goldschmidtJ1] at h16
     omega
-
-theorem isQuasisimple_and_center_eq_bot_of_isSimpleGroup {B : Type*} [Group B] [IsSimpleGroup B]
-    (hna : ∃ a b : B, a * b ≠ b * a) :
-    CFSG.Open.IsQuasisimple B ∧ Subgroup.center B = ⊥ := by
-  obtain ⟨a, b, hab⟩ := hna
-  have hZ : Subgroup.center B = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center B) with h | h
-    · exact h
-    · exact absurd (Subgroup.mem_center_iff.mp (by rw [h]; exact Subgroup.mem_top b) a) hab
-  have hP : commutator B = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator B) with h | h
-    · refine absurd ?_ hab
-      rw [← commutatorElement_eq_one_iff_mul_comm, ← Subgroup.mem_bot, ← h, commutator_def]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    · exact h
-  let e : B ⧸ Subgroup.center B ≃* B :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  exact ⟨⟨hP, e.isSimpleGroup⟩, hZ⟩
 
 theorem goldschmidtSimpleType_of_isSimpleGroup (hGold : Goldschmidt1974) {X : Type} [Group X]
     [Finite X] [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a) (S : Sylow 2 X)
@@ -124,7 +108,7 @@ theorem goldschmidtSimpleType_of_isSimpleGroup (hGold : Goldschmidt1974) {X : Ty
   let eZ : (↥(⊤ : Subgroup (↥M ⧸ CFSG.Open.goldschmidtOddCore ↥M)) ⧸
       Subgroup.center ↥(⊤ : Subgroup (↥M ⧸ CFSG.Open.goldschmidtOddCore ↥M))) ≃* X :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans eT
-  exact CFSG.ComponentClassification.AschbacherTheorem3.goldschmidtSimpleType_of_mulEquiv eZ.symm
+  exact ComponentClassification.AschbacherTheorem5.DeltaGlobal.goldschmidtSimpleType_of_equiv eZ.symm
     (hc ⊤ hcomp)
 
 theorem exists_fusionBenderBorel_of_seitzRankOne {X : Type} [Group X] [Finite X]
@@ -132,7 +116,7 @@ theorem exists_fusionBenderBorel_of_seitzRankOne {X : Type} [Group X] [Finite X]
   rcases h with ⟨f, hf, hm⟩ | ⟨f, hf, hm⟩ | ⟨f, hm⟩
   ·
     obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ :=
-      CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hm
+      ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hm
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     let e' : X ≃* PSL(2, GaloisField 2 f) :=
       e.trans (CFSG.ClassicalModels.statedLinearModelEquivGaloisPSL K 2 2 f (by omega) hK)
@@ -144,7 +128,7 @@ theorem exists_fusionBenderBorel_of_seitzRankOne {X : Type} [Group X] [Finite X]
       _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
   ·
     obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ :=
-      CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hm
+      ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hm
     have hcard : Nat.card K = 2 ^ (2 * f) := by rw [hK, ← pow_mul, mul_comm]
     let e' : X ≃* CFSG.Open.GLAProj (CFSG.Open.GLASUGroup (Fin 3) K (2 ^ f)) := e
     let e'' : X ≃* CFSG.Open.PSU3 2 f :=
@@ -195,7 +179,7 @@ theorem exists_involution_centralizer_of_even {G : Type*} [Group G] [Finite G] {
     (heven : Even (Nat.card (Subgroup.centralizer (L : Set G))))
     (hZ : Subgroup.center L = ⊥) :
     ∃ t : G, orderOf t = 2 ∧ t ∈ Subgroup.centralizer (L : Set G) ∧ t ∉ L := by
-  obtain ⟨c, hcC, hc⟩ := StandardSubgroupAPI.exists_mem_orderOf_eq_two_of_even heven
+  obtain ⟨c, hcC, hc⟩ := exists_involution_mem_of_even heven
   refine ⟨c, hc, hcC, fun hcL => ?_⟩
   have hmem : (⟨c, hcL⟩ : L) ∈ Subgroup.center L := by
     rw [Subgroup.mem_center_iff]

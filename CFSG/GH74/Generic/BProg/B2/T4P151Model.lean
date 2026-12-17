@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B2.T4B3aModels
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GH74.GLS.C3.Layer1.Back112Omega
 
 public section
 
@@ -72,7 +75,7 @@ open scoped Classical in
 theorem eq_sgnOn_filter (h2 : (2 : F) ≠ 0) {ε : Fin 5 → F} (hε : ∀ i, ε i * ε i = 1) :
     ε = sgnOn (Finset.univ.filter fun i => ε i = -1) := by
   funext i
-  rcases eq_one_or_neg_one (hε i) with h | h
+  rcases sign_cases (hε i) with h | h
   · have hne : ε i ≠ -1 := by
       rw [h]
       intro h'
@@ -92,7 +95,7 @@ theorem filter_mem_stdPats (h2 : (2 : F) ≠ 0) {ε : Fin 5 → F} (hε : ∀ i,
     linear_combination h'
   · have h := hdet
     rw [eq_sgnOn_filter h2 hε, prod_sgnOn] at h
-    exact (neg_one_pow_eq_one_iff_even (neg_one_ne_one h2)).1 h
+    exact (neg_one_pow_eq_one_iff_even (neg_one_ne_one_of_two h2)).1 h
 
 theorem exists_perm_pair {i j : Fin 5} (hij : i ≠ j) (hi4 : i ≠ 4) (hj4 : j ≠ 4) :
     ∃ σ : Equiv.Perm (Fin 5), σ 4 = 4 ∧ σ i = 0 ∧ σ j = 1 := by
@@ -122,7 +125,7 @@ variable {P : Type} [Group P]
 theorem isCompIn_conj (g : P) {v : P} {L : Subgroup P} (hL : IsCompIn (centralizer ({v} : Set P)) L) :
     IsCompIn (centralizer ({g * v * g⁻¹} : Set P)) (L.map (MulAut.conj g).toMonoidHom) := by
   have h := isCompIn_map (MulAut.conj g) hL
-  rwa [centralizer_map_mulEquiv, MulAut.conj_apply] at h
+  rwa [lmap_centralizer, MulAut.conj_apply] at h
 
 theorem comm_of_conj_comm (g : P) {L : Subgroup P} {w : P}
     (h : ∀ l ∈ L.map (MulAut.conj g).toMonoidHom, g * w * g⁻¹ * l = l * (g * w * g⁻¹)) :
@@ -138,84 +141,6 @@ theorem comm_of_conj_comm (g : P) {L : Subgroup P} {w : P}
 theorem conj_mem_map (g : P) {L : Subgroup P} {w : P} (hw : w ∈ L) :
     g * w * g⁻¹ ∈ L.map (MulAut.conj g).toMonoidHom :=
   ⟨w, hw, by simp [MulAut.conj_apply]⟩
-
-theorem ea_sq {E : Subgroup P} (hE : CFSG.IsElementaryAbelian 2 ↥E) {e : P} (he : e ∈ E) : e * e = 1 := by
-  have := WeakSigGen.mul_self_eq_one_of_isElementaryAbelian hE ⟨e, he⟩
-  exact congrArg Subtype.val this
-
-theorem ea_comm {E : Subgroup P} (hE : CFSG.IsElementaryAbelian 2 ↥E) {e f : P} (he : e ∈ E) (hf : f ∈ E) :
-    e * f = f * e :=
-  congrArg Subtype.val ((hE.toIsMulCommutative.is_comm).comm ⟨e, he⟩ ⟨f, hf⟩)
-
-theorem mem_sup_zpowers_comm {E : Subgroup P} {v : P} (hvv : v * v = 1) (hvc : ∀ e ∈ E, e * v = v * e)
-    {g : P} (hg : g ∈ E ⊔ zpowers v) : ∃ e ∈ E, g = e ∨ g = e * v := by
-  let S : Subgroup P :=
-    { carrier := {g | ∃ e ∈ E, g = e ∨ g = e * v}
-      mul_mem' := by
-        intro a b ha hb
-        obtain ⟨e, he, hae⟩ := ha
-        obtain ⟨f, hf, hbf⟩ := hb
-        refine ⟨e * f, E.mul_mem he hf, ?_⟩
-        rcases hae with hae | hae <;> rcases hbf with hbf | hbf <;> rw [hae, hbf]
-        · exact Or.inl rfl
-        · exact Or.inr (by group)
-        · refine Or.inr ?_
-          calc e * v * f = e * (v * f) := by group
-            _ = e * (f * v) := by rw [hvc f hf]
-            _ = e * f * v := by group
-        · refine Or.inl ?_
-          calc e * v * (f * v) = e * (v * f) * v := by group
-            _ = e * (f * v) * v := by rw [hvc f hf]
-            _ = e * f * (v * v) := by group
-            _ = e * f := by rw [hvv, mul_one]
-      one_mem' := ⟨1, E.one_mem, Or.inl rfl⟩
-      inv_mem' := by
-        intro a ha
-        obtain ⟨e, he, hae⟩ := ha
-        refine ⟨e⁻¹, E.inv_mem he, ?_⟩
-        rcases hae with hae | hae <;> rw [hae]
-        · exact Or.inl rfl
-        · refine Or.inr ?_
-          have hv' : v⁻¹ = v := inv_eq_of_mul_eq_one_right hvv
-          rw [_root_.mul_inv_rev, hv']
-          exact (hvc e⁻¹ (E.inv_mem he)).symm }
-  have hle : E ⊔ zpowers v ≤ S := by
-    refine sup_le (fun e he => ⟨e, he, Or.inl rfl⟩) ((Subgroup.zpowers_le).2 ⟨1, E.one_mem, Or.inr (by simp)⟩)
-  exact hle hg
-
-theorem isElementaryAbelian_sup_zpowers_comm {E : Subgroup P} (hE : CFSG.IsElementaryAbelian 2 ↥E) {v : P}
-    (hvv : v * v = 1) (hvc : ∀ e ∈ E, e * v = v * e) : CFSG.IsElementaryAbelian 2 ↥(E ⊔ zpowers v) := by
-  refine WeakSigGen.isElementaryAbelian_of_forall ?_ ?_
-  · intro g hg h hh
-    obtain ⟨e, he, hge⟩ := mem_sup_zpowers_comm hvv hvc hg
-    obtain ⟨f, hf, hhf⟩ := mem_sup_zpowers_comm hvv hvc hh
-    rcases hge with hge | hge <;> rcases hhf with hhf | hhf <;> rw [hge, hhf]
-    · exact ea_comm hE he hf
-    · calc e * (f * v) = (e * f) * v := by group
-        _ = (f * e) * v := by rw [ea_comm hE he hf]
-        _ = f * (e * v) := by group
-        _ = f * (v * e) := by rw [hvc e he]
-        _ = f * v * e := by group
-    · calc e * v * f = e * (v * f) := by group
-        _ = e * (f * v) := by rw [hvc f hf]
-        _ = (e * f) * v := by group
-        _ = (f * e) * v := by rw [ea_comm hE he hf]
-        _ = f * (e * v) := by group
-    · calc e * v * (f * v) = e * (v * f) * v := by group
-        _ = e * (f * v) * v := by rw [hvc f hf]
-        _ = (e * f) * (v * v) := by group
-        _ = (f * e) * (v * v) := by rw [ea_comm hE he hf]
-        _ = f * (e * v) * v := by group
-        _ = f * (v * e) * v := by rw [hvc e he]
-        _ = f * v * (e * v) := by group
-  · intro g hg
-    obtain ⟨e, he, hge⟩ := mem_sup_zpowers_comm hvv hvc hg
-    rcases hge with hge | hge <;> rw [hge]
-    · exact ea_sq hE he
-    · calc e * v * (e * v) = e * (v * e) * v := by group
-        _ = e * (e * v) * v := by rw [hvc e he]
-        _ = (e * e) * (v * v) := by group
-        _ = 1 := by rw [ea_sq hE he, hvv, one_mul]
 
 end Conj
 
@@ -283,11 +208,6 @@ section Concl
 
 variable {J J' : Type} [Group J] [Group J']
 
-theorem isL3Odd_equiv {K K' : Type} [Group K] [Group K'] (e : K ≃* K') (h : IsL3Odd K) : IsL3Odd K' := by
-  obtain ⟨p, f, hp, hp2, h | h⟩ := h
-  · exact ⟨p, f, hp, hp2, Or.inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h)⟩
-  · exact ⟨p, f, hp, hp2, Or.inr (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h)⟩
-
 @[expose] def IsL3OddSD (K : Type) [Group K] : Prop :=
   ∃ p f : ℕ, p.Prime ∧ p ≠ 2 ∧
     ((p ^ f % 4 = 3 ∧ CFSG.Blueprint.LieModel K .PSL 3 p f) ∨ (p ^ f % 4 = 1 ∧ CFSG.Blueprint.LieModel K .PSU 3 p f))
@@ -299,8 +219,8 @@ theorem IsL3OddSD.isL3Odd {K : Type} [Group K] (h : IsL3OddSD K) : IsL3Odd K := 
 
 theorem isL3OddSD_equiv {K K' : Type} [Group K] [Group K'] (e : K ≃* K') (h : IsL3OddSD K) : IsL3OddSD K' := by
   obtain ⟨p, f, hp, hp2, ⟨h4, h⟩ | ⟨h4, h⟩⟩ := h
-  · exact ⟨p, f, hp, hp2, Or.inl ⟨h4, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h⟩⟩
-  · exact ⟨p, f, hp, hp2, Or.inr ⟨h4, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h⟩⟩
+  · exact ⟨p, f, hp, hp2, Or.inl ⟨h4, Blueprint.LieModel.of_mulEquiv e h⟩⟩
+  · exact ⟨p, f, hp, hp2, Or.inr ⟨h4, Blueprint.LieModel.of_mulEquiv e h⟩⟩
 
 theorem isL3OddSD_center_map (φ : J ≃* J') {I : Subgroup J} (h : IsL3OddSD (↥I ⧸ center ↥I)) :
     IsL3OddSD (↥(I.map φ.toMonoidHom) ⧸ center ↥(I.map φ.toMonoidHom)) :=
@@ -337,8 +257,8 @@ theorem P151Concl.of_mulEquiv (φ : J ≃* J') {v a : J} {A : Subgroup J}
   · rw [conj_symm_apply φ hφv, hg₁]
   · rw [conj_symm_apply φ hφv, hg₂, map_mul, hφa]
   · have h1 := isCompIn_map φ.symm hI'
-    rwa [Subgroup.map_inf_eq _ _ φ.symm.toMonoidHom φ.symm.injective, centralizer_map_mulEquiv,
-      centralizer_map_mulEquiv, hφa] at h1
+    rwa [Subgroup.map_inf_eq _ _ φ.symm.toMonoidHom φ.symm.injective, lmap_centralizer,
+      lmap_centralizer, hφa] at h1
   · rintro z ⟨z', hz', rfl⟩ hzc hzz
     have hz'c : ∀ l ∈ I', z' * l = l * z' := by
       intro l hl
@@ -378,26 +298,16 @@ theorem P151Concl.of_mulEquiv (φ : J ≃* J') {v a : J} {A : Subgroup J}
     CFSG.IsElementaryAbelian 2 ↥A → Nat.card ↥A = 8 → A ≤ L →
     ∀ a ∈ A, a ≠ 1 → a ≠ v → P151Concl v A a
 
-theorem isElementaryAbelian_map (φ : J ≃* J') {A : Subgroup J} (hA : CFSG.IsElementaryAbelian 2 ↥A) :
-    CFSG.IsElementaryAbelian 2 ↥(A.map φ.toMonoidHom) := by
-  refine WeakSigGen.isElementaryAbelian_of_forall ?_ ?_
-  · rintro _ ⟨u, hu, rfl⟩ _ ⟨w, hw, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ← map_mul, ea_comm hA hu hw]
-  · rintro _ ⟨u, hu, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom]
-    rw [← map_mul, ea_sq hA hu, map_one]
-
 theorem P151Fact.of_mulEquiv (φ : J ≃* J') (h : P151Fact J') : P151Fact J := by
   intro v L A hvv hv1 hL hZ hA hA8 hAL a haA ha1 hav
   apply P151Concl.of_mulEquiv φ
   obtain ⟨z₀, hz₀⟩ := hZ
   refine h (φ v) (L.map φ.toMonoidHom) (A.map φ.toMonoidHom) (by rw [← map_mul, hvv, map_one]) ?_ ?_
-    ⟨φ z₀, ?_⟩ (isElementaryAbelian_map φ hA) ?_ (Subgroup.map_mono hAL) (φ a) ⟨a, haA, rfl⟩ ?_ ?_
+    ⟨φ z₀, ?_⟩ (FixFourS3.isElementaryAbelian_map_equiv φ hA) ?_ (Subgroup.map_mono hAL) (φ a) ⟨a, haA, rfl⟩ ?_ ?_
   · intro h1
     exact hv1 (φ.injective (by rw [h1, map_one]))
   · have := isCompIn_map φ hL
-    rwa [centralizer_map_mulEquiv] at this
+    rwa [lmap_centralizer] at this
   · rintro _ ⟨z, hz, rfl⟩ hzc hzz
     have hzc' : ∀ l ∈ L, z * l = l * z := by
       intro l hl
@@ -639,7 +549,7 @@ theorem false_of_two_mem [Finite P] {L : Subgroup P}
   set X := centralizer ({t} : Set ↥S) with hX
   have hC : centralizer ({π t} : Set P) = (π.comp X.subtype).range := by
     rw [M.centralizer_proj (M.sgnS_sq _ _ _), MonoidHom.range_comp, Subgroup.range_subtype]
-  have hq := isQuasisimple_of_isCompIn hL
+  have hq := Stage2.Signalizer.Ivk8.K0.quasisimple_of_isCompIn hL
   have hperf : ⁅L, L⁆ = L := Subgroup.isPerfect_iff.mp hq.1
   set ψ : ↥X →* Fˣ := (Matrix.detMonoidHom.comp (M.blk2Hom X le_rfl)).toHomUnits with hψ
   have h1 : L ≤ ψ.ker.map (π.comp X.subtype) :=
@@ -691,7 +601,7 @@ theorem eq_blk_of_four [Finite P] {L : Subgroup P}
   set X := centralizer ({t} : Set ↥S) with hX
   have hC : centralizer ({π t} : Set P) = (π.comp X.subtype).range := by
     rw [M.centralizer_proj (M.sgnS_sq _ _ _), MonoidHom.range_comp, Subgroup.range_subtype]
-  have hq := isQuasisimple_of_isCompIn hL
+  have hq := Stage2.Signalizer.Ivk8.K0.quasisimple_of_isCompIn hL
   have hperf : ⁅L, L⁆ = L := Subgroup.isPerfect_iff.mp hq.1
   have hLB : L ≤ blkP S π (Finset.univ.erase 4) := by
     have h1 := le_map_ker_of_perfect (π.comp X.subtype) (M.entryHom 4) (by rw [← hC]; exact hL.1) hperf
@@ -1156,7 +1066,7 @@ theorem pattern01_of_mem [Finite P] {L : Subgroup P}
   set X := centralizer ({t} : Set ↥S) with hX
   have hC : centralizer ({π t} : Set P) = (π.comp X.subtype).range := by
     rw [M.centralizer_proj (M.sgnS_sq _ _ _), MonoidHom.range_comp, Subgroup.range_subtype]
-  have hq := isQuasisimple_of_isCompIn hL
+  have hq := Stage2.Signalizer.Ivk8.K0.quasisimple_of_isCompIn hL
   have hperf : ⁅L, L⁆ = L := Subgroup.isPerfect_iff.mp hq.1
   set ψ : ↥X →* Fˣ := (Matrix.detMonoidHom.comp (M.blk2Hom X le_rfl)).toHomUnits with hψ
   have h1 : L ≤ ψ.ker.map (π.comp X.subtype) :=
@@ -1193,7 +1103,7 @@ theorem exists_coord [Finite P] {v : P} (hvv : v * v = 1) (hv1 : v ≠ 1) {L E :
         g * e * g⁻¹ = π (M.sgnS ε hε hdet) := by
   have hvc : ∀ e ∈ E, e * v = v * e := fun e he =>
     Subgroup.mem_centralizer_singleton_iff.1 (hL.1 (hEL he))
-  obtain ⟨g, k, hk, hgv, hgE'⟩ := M.exists_conj_std_E (isElementaryAbelian_sup_zpowers_comm hE hvv hvc)
+  obtain ⟨g, k, hk, hgv, hgE'⟩ := M.exists_conj_std_E (C3.Layer1.Back.sup_zpowers_isElementaryAbelian hE hvv hvc)
     (Subgroup.mem_sup_right (Subgroup.mem_zpowers v)) hv1
   have hgE : ∀ e ∈ E, ∃ (ε : Fin 5 → F) (hε : ∀ i, ε i * ε i = 1) (hdet : ∏ i, ε i = 1),
       g * e * g⁻¹ = π (M.sgnS ε hε hdet) := fun e he => hgE' e (Subgroup.mem_sup_left he)
@@ -1227,7 +1137,7 @@ theorem exists_coord [Finite P] {v : P} (hvv : v * v = 1) (hv1 : v ≠ 1) {L E :
         · simp [h01]
         · have h := hdet
           rw [eq_sgnOn_filter M.two hε, prod_sgnOn] at h
-          exact (neg_one_pow_eq_one_iff_even (neg_one_ne_one M.two)).1 h
+          exact (neg_one_pow_eq_one_iff_even (neg_one_ne_one_of_two M.two)).1 h
       refine ⟨_, hD𝒟, ?_⟩
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
       rw [he']
@@ -1268,7 +1178,7 @@ theorem exists_coord [Finite P] {v : P} (hvv : v * v = 1) (hv1 : v ≠ 1) {L E :
       intro D hD h2 h0
       refine M.sgnS_ne_one' _ _ (i := 2) (j := 0) ?_
       rw [sgnOn_apply_mem h2, sgnOn_apply_not_mem h0]
-      exact neg_one_ne_one M.two
+      exact neg_one_ne_one_of_two M.two
     by_cases hz : π (M.sgnS (sgnOn {2, 3}) (sgnOn_sq _) (h𝒟 {2, 3} (by decide))) = z₁
     · refine hfalse {2, 4} (by decide) (by decide) (hne1 {2, 4} (by decide) (by decide) (by decide)) ?_
       intro h
@@ -1477,7 +1387,7 @@ theorem frame5_projectiveSL {F : Type} [Field F] [Finite F] {p f : ℕ} (hp : p.
     let e₁ := φ.trans (CFSG.SeitzReduction.LinearPilot.reindexSpecialLinear (K := F) (finCongr hI))
     let e₂ := (CFSG.ComponentClassification.UnbalancingLocal.centerQuotientCongr e₁).trans
       (projectiveSpecialLinearGroupEquivStatedProj 3 F)
-    refine ⟨p, f, hp, hp2, Or.inl ⟨h4, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e₂.symm ?_⟩⟩
+    refine ⟨p, f, hp, hp2, Or.inl ⟨h4, LieModel.of_mulEquiv e₂.symm ?_⟩⟩
     exact Or.inl ⟨by decide, ⟨hp, hf, by norm_num, by simp, by simp⟩, F, inferInstance, inferInstance, hFc,
       ⟨MulEquiv.refl _⟩⟩
 
@@ -1488,7 +1398,7 @@ theorem sgnGL_mem_formU {K : Type} [Field K] {p f : ℕ} (h : UnitaryFieldData p
     Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
   congr 1
   funext i
-  rcases eq_one_or_neg_one (hε i) with hi | hi
+  rcases sign_cases (hε i) with hi | hi
   · rw [hi, map_one, mul_one]
   · rw [hi, map_neg, map_one, neg_mul_neg, mul_one]
 
@@ -1535,17 +1445,17 @@ theorem frame5_statedSU {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prim
       (CFSG.SeitzReduction.UnitaryPilot.blockSU h I)).symm.trans φ
     let e₂ := (CFSG.ComponentClassification.UnbalancingLocal.centerQuotientCongr e₁).trans
       (QuotientGroup.quotientMulEquivOfEq hcen)
-    refine ⟨p, f, hp, hp2, Or.inr ⟨h4, CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e₂.symm ?_⟩⟩
+    refine ⟨p, f, hp, hp2, Or.inr ⟨h4, LieModel.of_mulEquiv e₂.symm ?_⟩⟩
     exact Or.inl ⟨by decide, ⟨hp, hf, le_rfl, hnq⟩, K, inferInstance, inferInstance, hK, ⟨MulEquiv.refl _⟩⟩
 
 theorem p151Fact_of_puL5 {J : Type} [Group J] (hJ : B2.PuL5 J) : P151Fact J := by
   obtain ⟨p, f, hp, hp2, hf, ⟨h4, hm⟩ | ⟨h4, hm⟩⟩ := hJ
-  · obtain ⟨⟨hprime, hf', -⟩, F, _, _, hF, ⟨e⟩⟩ := GenLocL5Out.stated_PSL hm
+  · obtain ⟨⟨hprime, hf', -⟩, F, _, _, hF, ⟨e⟩⟩ := T4OutCore.stated_PSL hm
     let ψ : J ≃* LinearFlag.projectiveSL 5 F :=
       e.trans ((projectiveSpecialLinearGroupEquivStatedProj 5 F).symm.trans
         (LinearCover.projectiveSpecialLinearEquivProjectiveSL 5 F))
     exact P151Fact.of_mulEquiv ψ (frame5_projectiveSL hprime hp2 hf' hF h4).p151Fact
-  · obtain ⟨⟨hprime, hf', -⟩, K, _, _, hK, ⟨e⟩⟩ := GenLocL5Out.stated_PSU hm
+  · obtain ⟨⟨hprime, hf', -⟩, K, _, _, hK, ⟨e⟩⟩ := T4OutCore.stated_PSU hm
     exact P151Fact.of_mulEquiv e (frame5_statedSU hprime hp2 hf' hK h4).p151Fact
 
 end Models

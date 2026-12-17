@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTwE6ThreeA2BlockTwist
 public import CFSG.Quasithin.Vol2.F134LieOddMatrix
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public noncomputable section
 
@@ -203,7 +204,7 @@ theorem mem_torusGroup_of_mem_rootSpan_commute_diag {Ω : Type} [Field Ω]
       (B : Matrix (Fin 3) (Fin 3) Ω)) hAcomm
     simpa [coe_diagSL3] using h
   exact hfr.diag A (fun i j hij => by
-    exact offDiag_eq_zero_of_commute_diagonal hmat
+    exact CFSG.entry_eq_zero_of_commute_diagonal hmat
       (fun h => hdist i j hij (Units.ext h)))
 
 theorem exists_torus_lang {Ω : Type} [Field Ω] [IsAlgClosed Ω] {Fr : Ω →+* Ω} {q : ℕ}

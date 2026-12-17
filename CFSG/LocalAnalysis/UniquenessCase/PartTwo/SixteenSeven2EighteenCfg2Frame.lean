@@ -121,31 +121,6 @@ theorem s16c167_cfg2_disj [Finite W] {X L : Subgroup (MulAut W)} {J₀ J₁ : Su
       (le_of_eq (Subgroup.card_map_of_injective (f := x.toMonoidHom)
         (MulEquiv.injective x)))).symm
 
-theorem s16c167_commV_stable {Y : Subgroup (MulAut W)} {t : MulAut W}
-    (hc : ∀ y ∈ Y, y * t = t * y) : StableUnder Y (commSub ⊤ (Subgroup.zpowers t)) := by
-  intro y hy u hu
-  refine Subgroup.closure_induction
-    (p := fun c _ => y c ∈ commSub ⊤ (Subgroup.zpowers t)) ?_ ?_ ?_ ?_ hu
-  · rintro c ⟨x, hx, w, -, rfl⟩
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    have hcomm : y * (t ^ k) = (t ^ k) * y := (Commute.zpow_right (hc y hy) k).eq
-    have h1 : y ((t ^ k) w * w⁻¹) = (t ^ k) (y w) * (y w)⁻¹ := by
-      rw [map_mul, map_inv]
-      have h2 := congrArg (fun f : MulAut W => f w) hcomm
-      rw [MulAut.mul_apply, MulAut.mul_apply] at h2
-      rw [h2]
-    rw [h1]
-    exact Subgroup.subset_closure
-      ⟨t ^ k, (Subgroup.zpowers t).zpow_mem (Subgroup.mem_zpowers t) k, y w, trivial, rfl⟩
-  · rw [map_one]
-    exact Subgroup.one_mem _
-  · intro a b _ _ ha hb
-    rw [map_mul]
-    exact Subgroup.mul_mem _ ha hb
-  · intro a _ ha
-    rw [map_inv]
-    exact Subgroup.inv_mem _ ha
-
 theorem s16c167_cfg2_cent_of_fix [Finite W] {X L : Subgroup (MulAut W)} {J₀ J₁ : Subgroup W}
     (F : Cfg2Setting X L J₀ J₁) {U : Subgroup W} (hU : StableUnder L U) (hU0 : U ≠ ⊥)
     {t : MulAut W} (ht : t ∈ X) (hUt : U ≤ fixV (Subgroup.zpowers t)) :
@@ -215,5 +190,44 @@ theorem s16c167_cfg2_cent_of_fix [Finite W] {X L : Subgroup (MulAut W)} {J₀ J�
   have htl : t * l * t⁻¹ = l := mul_inv_eq_one.mp hc1
   calc l * t = (t * l * t⁻¹) * t := by rw [htl]
     _ = t * l := by group
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+public theorem s16e_two_isIrrOn_of_mem {W : Type} [CommGroup W] {X L : Subgroup (MulAut W)}
+    {J₀ J₁ : Subgroup W} (F : Cfg2Setting X L J₀ J₁) {I : Subgroup W}
+    (hI : I ∈ irrSet L) : IsIrrOn L I ⊥ := by
+  obtain ⟨-, hirr⟩ := hI
+  rwa [F.fix, inf_bot_eq] at hirr
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
+open CFSG.Quasithin
+open Subgroup
+
+public theorem s16e_two_map_mem_irrSet {W : Type} [CommGroup W] {X L : Subgroup (MulAut W)}
+    {J₀ J₁ : Subgroup W} (F : Cfg2Setting X L J₀ J₁) {x : MulAut W} (hx : x ∈ X)
+    {I : Subgroup W} (hI : I ∈ irrSet L) : I.map x.toMonoidHom ∈ irrSet L := by
+  obtain ⟨hIcomm, hIirr⟩ := hI
+  rw [F.fix, inf_bot_eq] at hIirr
+  unfold irrSet
+  change commSub (I.map x.toMonoidHom) L = I.map x.toMonoidHom ∧
+    IsIrrOn L (I.map x.toMonoidHom) ((I.map x.toMonoidHom) ⊓ fixV L)
+  rw [F.fix, inf_bot_eq]
+  refine ⟨?_, ?_⟩
+  · rw [← F.norm x hx, s16e_two_commSub_map_conj x I L, hIcomm]
+  · have hn : ∀ a ∈ L, x * a * x⁻¹ ∈ L := by
+      intro a ha
+      have h := Subgroup.mem_map_of_mem (MulAut.conj x).toMonoidHom ha
+      rwa [F.norm x hx] at h
+    have hni : ∀ a ∈ L, x⁻¹ * a * x ∈ L := by
+      intro a ha
+      have h := Subgroup.mem_map_of_mem (MulAut.conj x⁻¹).toMonoidHom ha
+      rwa [F.norm x⁻¹ (X.inv_mem hx)] at h
+    exact s16e_two_isIrrOn_map hn hni hIirr
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

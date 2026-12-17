@@ -208,10 +208,10 @@ theorem conj_map_slOn012_of_three_le (hm : 3 ≤ m) :
         exact GGHalfCtx.sigmaPerm_apply_four hm
   have hU : slOn (m + 1 + 1 + 1) ({0, 1, 2} : Set (Fin (m + 1 + 1 + 1))) =
       (slOn (m + 1) ({0, 1, 2} : Set (Fin (m + 1)))).map (slUpper2Hom m) := by
-    rw [← hcastU, ← slUpper2Hom_map_slOn]
+    rw [← hcastU, ← GGHalf.slUpper2Hom_map_slOn_aux]
   have hL : slOn (m + 1 + 1 + 1) ({2, 3, 4} : Set (Fin (m + 1 + 1 + 1))) =
       (slOn (m + 1) ({0, 1, 2} : Set (Fin (m + 1)))).map (slLower2Hom m) := by
-    rw [← hcastL, ← slLower2Hom_map_slOn]
+    rw [← hcastL, ← GGHalf.slLower2Hom_map_slOn_aux]
   have hUpper : (slOn (m + 1 + 1 + 1) ({0, 1, 2} : Set (Fin (m + 1 + 1 + 1)))).map φ₂ =
       (slOn (m + 1 + 1 + 1) ({2, 3, 4} : Set (Fin (m + 1 + 1 + 1)))).map φ₁ := by
     rw [hU, hL]

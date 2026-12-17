@@ -7,6 +7,11 @@ public import CFSG.LieType.SeitzGeneration.ExcHigh.E7SplitTorus
 public import CFSG.LieType.SeitzGeneration.ExcHigh.E7TorusFrame
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294K29ExcRankLang
 public import CFSG.RankThree.Chevalley.SteinbergBNF4Block
+import CFSG.Mathlib.Algebra.CharP.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public noncomputable section
 
@@ -301,53 +306,6 @@ end Sylow
 
 section Generators
 
-theorem exists_two_gen_of_card_sq' {G : Type*} [Group G] {p : ℕ} (hp : p.Prime)
-    (F : Subgroup G) (hF : Nat.card F = p ^ 2) (hexp : ∀ x ∈ F, x ^ p = 1) :
-    ∃ x1 ∈ F, ∃ x2 ∈ F, F = Subgroup.closure {x1, x2} := by
-  classical
-  have : Fact p.Prime := ⟨hp⟩
-  have : Finite F := Nat.finite_of_card_ne_zero (by rw [hF]; exact pow_ne_zero 2 hp.ne_zero)
-  have hp12 : p < p ^ 2 := by nlinarith [hp.one_lt]
-  obtain ⟨x1, hx1F, hx1⟩ : ∃ x ∈ F, x ≠ 1 := by
-    by_contra hcon
-    push Not at hcon
-    have hbot : F = ⊥ := (Subgroup.eq_bot_iff_forall F).2 hcon
-    rw [hbot, Subgroup.card_bot] at hF
-    have : 1 < p ^ 2 := Nat.one_lt_pow two_ne_zero hp.one_lt
-    omega
-  have hord : orderOf x1 = p := orderOf_eq_prime (hexp x1 hx1F) hx1
-  have : Finite (Subgroup.zpowers x1) :=
-    Nat.finite_of_card_ne_zero (by rw [Nat.card_zpowers, hord]; exact hp.ne_zero)
-  obtain ⟨x2, hx2F, hx2⟩ : ∃ x2 ∈ F, x2 ∉ Subgroup.zpowers x1 := by
-    by_contra hcon
-    push Not at hcon
-    have hle := Subgroup.card_le_of_le (show F ≤ Subgroup.zpowers x1 from fun x hx => hcon x hx)
-    rw [hF, Nat.card_zpowers, hord] at hle
-    omega
-  refine ⟨x1, hx1F, x2, hx2F, ?_⟩
-  set C := Subgroup.closure ({x1, x2} : Set G) with hCdef
-  have hCF : C ≤ F := by
-    refine (Subgroup.closure_le _).2 ?_
-    rintro _ (rfl | rfl)
-    · exact hx1F
-    · exact hx2F
-  have hZC : Subgroup.zpowers x1 ≤ C :=
-    (Subgroup.zpowers_le).2 (Subgroup.subset_closure (Or.inl rfl))
-  have hx2C : x2 ∈ C := Subgroup.subset_closure (Or.inr rfl)
-  have hlt : Subgroup.zpowers x1 < C := lt_of_le_of_ne hZC fun h => hx2 (h ▸ hx2C)
-  have : Finite C := Finite.of_injective (Subgroup.inclusion hCF) (Subgroup.inclusion_injective _)
-  have h1 := Subgroup.card_lt_of_lt hlt
-  rw [Nat.card_zpowers, hord] at h1
-  have h2 : Nat.card C ∣ p ^ 2 := hF ▸ Subgroup.card_dvd_of_le hCF
-  obtain ⟨k, hk, hkC⟩ := (Nat.dvd_prime_pow hp).1 h2
-  rw [hkC] at h1
-  have hk2 : k = 2 := by
-    have hk1 : 1 < k := by
-      have h1' : p ^ 1 < p ^ k := by rwa [pow_one]
-      exact (Nat.pow_lt_pow_iff_right hp.one_lt).1 h1'
-    omega
-  exact (Subgroup.eq_of_le_of_card_ge hCF (by rw [hF, hkC, hk2])).symm
-
 theorem exists_three_gen_of_card_cube {G : Type*} [Group G] {p : ℕ} (hp : p.Prime)
     (E : Subgroup G) (hE : Nat.card E = p ^ 3) (hexp : ∀ x ∈ E, x ^ p = 1) :
     ∃ x1 ∈ E, ∃ x2 ∈ E, ∃ x3 ∈ E, E = Subgroup.closure {x1, x2, x3} := by
@@ -364,7 +322,7 @@ theorem exists_three_gen_of_card_cube {G : Type*} [Group G] {p : ℕ} (hp : p.Pr
     rw [hFdef, Subgroup.card_map_of_injective E.subtype_injective]
     exact hF'
   obtain ⟨x1, hx1, x2, hx2, hF⟩ :=
-    exists_two_gen_of_card_sq' hp F hFc (fun x hx => hexp x (hFE hx))
+    exists_two_gen_of_card_sq hp F hFc (fun x hx => hexp x (hFE hx))
   have hp23 : p ^ 2 < p ^ 3 := Nat.pow_lt_pow_right hp.one_lt (by norm_num)
   have : Finite F := Nat.finite_of_card_ne_zero (by rw [hFc]; exact pow_ne_zero 2 hp.ne_zero)
   obtain ⟨x3, hx3E, hx3F⟩ : ∃ x3 ∈ E, x3 ∉ F := by
@@ -447,7 +405,7 @@ theorem exists_conj_le_monomial_familyCentralizer_bar {L : Type} [Field L] [IsAl
     funext j
     exact Units.ext rfl
   have hda : ∀ i, baseChangeGL ι' (rootDiagUnit τ (a' i)) = rootDiagUnit τ (a i) := fun i => by
-    rw [baseChangeGL_rootDiagUnit, ha' i]
+    rw [SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, ha' i]
   set B' := B.comap (baseChangeGL ι') with hB'
   have hB'C : B' ≤ familyCentralizer τ K₁ a' := by
     intro y hy
@@ -530,7 +488,7 @@ theorem exists_conj_le_torusGroup_of_cube {p : ℕ} [hp : Fact p.Prime]
       c * x * c⁻¹ = rootDiagUnit τ a → ∀ i, a i ^ p = 1 := by
     intro c x hx a hca
     have h : rootDiagUnit τ (a ^ p) = rootDiagUnit τ 1 := by
-      rw [rootDiagUnit_pow', rootDiagUnit_one, ← hca, conj_pow_eq_one' c (hexp x hx)]
+      rw [StandardType.SmallExcC12.rootDiagUnit_pow_eq, rootDiagUnit_one, ← hca, conj_pow_eq_one' c (hexp x hx)]
     intro i
     have := congrFun (CFSG.LieType.Chevalley.rootDiagUnit_injective h) i
     simpa using this
@@ -747,7 +705,7 @@ theorem cubesToralBar_E7_seven : CubesToralBar Tag.E7 7 := by
     monomialToralAt_seven_of_chainBlock (fun _ hγ => iform_self_E7 hγ)
       (chainBlockToral_E7_six_of_transitive a6ChainTransitive_E7)
   obtain ⟨C, hC, hCA⟩ := exists_conj_le_torusGroup_of_cube hmon hℓ
-    (isAlgebraic_zmod_algebraicClosure_of_finite K ℓ)
+    (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K ℓ)
     (fun a ha => (rootCharStabilizerSubgroup_eq_kernelReflectionGroup_E7_seven a ha).le)
     (fun a ha w hw => closure_rootReflection_familyKernel_le a
       (e7SevenPlaneWeyl_holds (AlgebraicClosure K) a ha w hw))
@@ -832,7 +790,7 @@ theorem langToralCube_of_bar {p : ℕ} (hp : p.Prime) (hbar : CubesToralBar τ p
       congr 1
       rw [← hf]
       exact FiniteField.pow_card c
-    rw [entrywiseFrobGL, CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL,
+    rw [entrywiseFrobGL, Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       CFSG.LieType.Chevalley.baseChangeGL_baseChangeGL, hcomp]
   have hFix' : ∀ x : A, entrywiseFrobGL τ L ℓ (f : ℕ) (φ x) = φ x := fun x => hFix (x : ModGL τ K)
   have hn : ∀ x : A, (g⁻¹ * entrywiseFrobGL τ L ℓ (f : ℕ) g) *
@@ -899,7 +857,7 @@ theorem image_neg_familyKernel' {L : Type} [Field L] [IsAlgClosed L] {ι : Type}
     (hw0 : ∀ u : Fin Tag.E7.rank → ℤ, w0 • u = -u) :
     (fun α => w0 • α) '' familyKernel (τ := Tag.E7) a = familyKernel (τ := Tag.E7) a := by
   have hneg : ∀ β ∈ familyKernel (τ := Tag.E7) a, -β ∈ familyKernel (τ := Tag.E7) a :=
-    fun β hβ => ⟨IsRoot.neg hβ.1, fun i => by rw [rootChar_neg_eq_inv, hβ.2 i, inv_one]⟩
+    fun β hβ => ⟨IsRoot.neg hβ.1, fun i => by rw [ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, hβ.2 i, inv_one]⟩
   ext β
   constructor
   · rintro ⟨α, hα, rfl⟩
@@ -1007,13 +965,13 @@ theorem e7_conj_into_frame_seven_cube {K : Type} [Field K] [Finite K] (hpq : 7 �
   have hzC := mem_familyCentralizer.1
     (familyGroup_le_familyCentralizer (K := AlgebraicClosure K) a hz)
   have hzG : z ∈ adjointGroup Tag.E7 (AlgebraicClosure K) := hzC.1
-  have hz1 : z * ψ x1 = ψ x1 * z := comm_of_conj_eq (by
+  have hz1 : z * ψ x1 = ψ x1 * z := eq_of_conj_eq (by
     rw [ha1]
     exact hzC.2 0)
-  have hz2 : z * ψ x2 = ψ x2 * z := comm_of_conj_eq (by
+  have hz2 : z * ψ x2 = ψ x2 * z := eq_of_conj_eq (by
     rw [ha2]
     exact hzC.2 1)
-  have hz3 : z * ψ x3 = ψ x3 * z := comm_of_conj_eq (by
+  have hz3 : z * ψ x3 = ψ x3 * z := eq_of_conj_eq (by
     rw [ha3]
     exact hzC.2 2)
   have hzS : ∀ t ∈ E₀.map ψ, z * t = t * z := by
@@ -1158,7 +1116,7 @@ theorem e8_conj_into_frame_five_of_d8 (hpq : 5 ∣ Nat.card K + 1)
   have hp5p : (5 : ℕ).Prime := Nat.prime_five
   have hord := orderOf_eq_two_of_dvd_add_one hp5p (by norm_num) hpq
   have hpK : ¬ 5 ∣ Nat.card K := not_dvd_card_of_dvd_add_one hp5p hpq
-  have hpq1 := not_dvd_pred_of_dvd_add_one hp5p (by norm_num) hpq
+  have hpq1 := not_dvd_card_sub_one hp5p (by norm_num) hpq
   have : Fintype K := Fintype.ofFinite K
   obtain ⟨m, hℓ, hm⟩ := FiniteField.card K (ringChar K)
   have hK : Nat.card K = ringChar K ^ (m : ℕ) := by rw [Nat.card_eq_fintype_card]; exact hm
@@ -1247,7 +1205,7 @@ theorem e8_conj_into_frame_five_of_d8 (hpq : 5 ∣ Nat.card K + 1)
     refine normalizesRGroup_of_map_conj g ⟨U.map Ψ, hV0, hUp.map Ψ, ?_⟩
     rintro ε hε
     obtain ⟨e, he, rfl⟩ := hlift ε hε
-    rw [← map_conj_map Ψ e U, hUn e he]
+    rw [← k330c_map_conj_map Ψ e U, hUn e he]
   have hfr : ∃ x : spinGroup (Spin.quadPlus 8 K), ∀ e ∈ E',
       x * e * x⁻¹ ∈ spinFrameGroup 8 K hn3 ιstd := by
     rcases Nat.even_or_odd (Nat.card K) with hev | hodd
@@ -1283,7 +1241,7 @@ theorem hyperGen_adjoint_E8_two_five (K : Type) [Field K] [Finite K] (hpq : 5 �
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   obtain ⟨Ψ, hker, hrange⟩ := exists_psi_D8_E8_of_family (exists_e8D8_family K)
   have hpq1 : ¬ 5 ∣ Nat.card K - 1 :=
-    not_dvd_pred_of_dvd_add_one Nat.prime_five (by norm_num) hpq
+    not_dvd_card_sub_one Nat.prime_five (by norm_num) hpq
   exact hyperGen_of_two_conj (⨆ k, e8D8Chain K k) (e8FrameGroup K) (weylWordElt .E8 K e8Word)
     e8FrameGroup_le_d8 e8FrameGroup_le_conj_d8
     (fun M hX hn => eq_top_of_e8D8Chain_le_of_conj_le M hX hn)

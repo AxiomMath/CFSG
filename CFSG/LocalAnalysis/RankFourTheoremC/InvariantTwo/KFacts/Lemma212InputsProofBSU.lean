@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma212In
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma212InputsProofAutSL
 import CFSG.ClassicalGroups.Unitary.Finite
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.Lemma212InputsProofCoverSU
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -72,7 +73,7 @@ theorem outDiag_of_unitary {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     intro x y
     set γ := x * y * x⁻¹ * y⁻¹ with hγ
     have h1 : ψ γ = 1 := by
-      rw [hγ, map_mul, map_mul, map_mul, map_inv, map_inv, l212in_ringAut_comm (ψ x) (ψ y),
+      rw [hγ, map_mul, map_mul, map_mul, map_inv, map_inv, GLTheoremA.commute_ringEquiv (ψ x) (ψ y),
         mul_inv_cancel_right, mul_inv_cancel]
     obtain ⟨B, hB, hrep⟩ := (hψ γ).1
     refine ⟨⟨B, (mem_Uid_iff _ _ _).2 hB⟩, ?_⟩
@@ -103,7 +104,7 @@ theorem outDiag_of_unitary {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     refine ⟨⟨z, (mem_rootsOfUnity _ _).2 hzu⟩, ?_⟩
     apply Subtype.ext
     show GeneralLinearGroup.det (B : GL (Fin n) K) = z ^ n
-    rw [hz, l212in_det_scalar]
+    rw [hz, det_scalar_GL]
   ·
     rintro B ⟨c, hc⟩
     have hc' : GeneralLinearGroup.det (B : GL (Fin n) K) = (c : Kˣ) ^ n := congrArg Subtype.val hc
@@ -118,7 +119,7 @@ theorem outDiag_of_unitary {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
       refine mem_SUid.2 ⟨?_, (mem_Uid_iff _ _ _).1 hB'U⟩
       have hdet : GeneralLinearGroup.det ((B : GL (Fin n) K) *
           (GeneralLinearGroup.scalar (Fin n) (c : Kˣ))⁻¹) = 1 := by
-        rw [map_mul, map_inv, l212in_det_scalar, hc', mul_inv_cancel]
+        rw [map_mul, map_inv, det_scalar_GL, hc', mul_inv_cancel]
       rw [← GeneralLinearGroup.val_det_apply, hdet, Units.val_one]
     refine ⟨QuotientGroup.mk ⟨_, hB'S⟩, ?_⟩
     ext z

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.SporTables3b
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256b
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1310
 import all CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1310
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -55,10 +58,10 @@ theorem input14_13Spor_of_inputK (h : InputSporDownChevK) : Input14_13SporK := b
       (Claims1116.isChevSimple_congr eJ hchev)
     refine ⟨mem_normalizer_iff_gLBConj_eq.1 haN, ?_⟩
     rcases hlist with ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩ | ⟨h1, h2, h3⟩
-    · exact Or.inl ⟨h1, h2, Claims1116b.isLpType_congr eJ h3⟩
-    · exact Or.inr (Or.inl ⟨h1, h2, Claims1116b.isLpType_congr eJ h3⟩)
-    · exact Or.inr (Or.inr (Or.inl ⟨h1, h2, Claims1116b.isLpType_congr eJ h3⟩))
-    · exact Or.inr (Or.inr (Or.inr ⟨h1, h2, Claims1116b.isLpType_congr eJ h3⟩))
+    · exact Or.inl ⟨h1, h2, Lemma1315b.isLpType_of_equiv eJ h3⟩
+    · exact Or.inr (Or.inl ⟨h1, h2, Lemma1315b.isLpType_of_equiv eJ h3⟩)
+    · exact Or.inr (Or.inr (Or.inl ⟨h1, h2, Lemma1315b.isLpType_of_equiv eJ h3⟩))
+    · exact Or.inr (Or.inr (Or.inr ⟨h1, h2, Lemma1315b.isLpType_of_equiv eJ h3⟩))
   · exfalso
     obtain ⟨e2⟩ := he2
     have := hsimple
@@ -66,9 +69,9 @@ theorem input14_13Spor_of_inputK (h : InputSporDownChevK) : Input14_13SporK := b
       CFSG.LocalAnalysis.GLTheoremA.glaPPrimeCore_pSimple_eq_bot hp hJ1
     have hT := Claims1116b.glaPComponent_top_fixSubgroup_one hnonab hO
     have hT' : GLAPComponent p (⊤ : Subgroup (PSimple p J1)) ⊤ := by
-      rw [Claims1116b.fixSubgroup_one_eq_top] at hT
+      rw [GLTheoremA.kdc_fixSubgroup_one] at hT
       exact hT
-    obtain ⟨e3⟩ := CFSG.LocalAnalysis.GLTheoremA.chevQ_pSimple_top_equiv hp hnonab hT'
+    obtain ⟨e3⟩ := GLTheoremA.rtd_nonempty_pSimple_equiv_top hp hnonab hT'
     exact (h _ hsimple hnonab p hp hp2 s hs hK 1 (one_pow p) ⊤ hT q hq hq2 hqp
       (Claims1116.isChevSimple_congr (e2.trans e3.symm) hchev)).1 rfl
 
@@ -127,7 +130,7 @@ theorem prop1116_spor_of_inputsK (hSpor : Input14_13SporK) (hAut : Claims1116.In
     exact P.notIv ⟨rfl, h104vi P.toSec11.toSec10Fails P.pair hE3,
       hField P.hK P.hq.1 P.hq.2.1 P.hq.2.2 P.hchev
         (inf_le_right.trans (Claims1116.le_cg_of_elemAbelian hAel P.ha.1))
-        (Claims1116.isElemAbelian_of_le hAel inf_le_right) P.he.1 P.he.2 P.hJ0 P.hJ0K hL33⟩
+        (l1110_isElemAbelian_of_le hAel inf_le_right) P.he.1 P.he.2 P.hJ0 P.hJ0K hL33⟩
 
 end SporDown
 
@@ -224,7 +227,7 @@ theorem type_splitK (hnl : Prop1116Design.InputAltNotLie)
       · exact Or.inr (Or.inr (Or.inl ⟨f⟩))
     · exfalso
       have h168 := Prop1116Design.card_statedProj_two_seven h7
-      rw [Nat.card_congr eI.toEquiv, Inputs256b.card_alt5] at h168
+      rw [Nat.card_congr eI.toEquiv, card_alternatingGroup_fin_five] at h168
       omega
     · omega
     · omega
@@ -284,7 +287,7 @@ theorem good2319_of_pumpup_alt5K (hnl : Prop1116Design.InputAltNotLie)
       rcases hs with rfl | rfl <;> revert hpair <;> decide
     · exfalso
       have h168 := Prop1116Design.card_statedProj_two_seven h7
-      rw [Nat.card_congr eI.toEquiv, Inputs256b.card_alt5] at h168
+      rw [Nat.card_congr eI.toEquiv, card_alternatingGroup_fin_five] at h168
       omega
     · omega
     · omega
@@ -515,10 +518,10 @@ theorem tfam_le_MK (c : Claims1310.Cfg' G m B M L0 L L0b d b u0) (hI183 : Prop11
     simp [Cg2, Cg, Subgroup.mem_centralizer_iff]
   have hsn : CFSG.Open.IsSubnormal (L ⊓ Cg u) (Cg2 d u) := by
     rw [hDeq]
-    exact isSubnormal_inf c.hLc.2.1 (Cg u)
+    exact IsSubnormal.inf c.hLc.2.1 (Cg u)
   have hK0' : GLAPComponent 3 (Cg2 d u) K0 :=
     CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.glaPComponent_up Nat.prime_three hK0c
-      (by rw [hDeq]; exact inf_le_inf_right _ c.hLc.1) (isSubnormal_trans' hK0c.2.1 hsn)
+      (by rw [hDeq]; exact inf_le_inf_right _ c.hLc.1) (GLTheoremA.I142N.isSubnormal_trans' hK0c.2.1 hsn)
   obtain ⟨hAC, hP⟩ := hS2 _ (c.barAut_mem_A u hu) hne _ hmem
   have hiso : barOf 3 K0 ≃* barOf 3 (barX 3 L K0) :=
     Prop115.barOfIso (p := 3) (hK0c.1.trans inf_le_left)
@@ -548,7 +551,7 @@ theorem false_of_inputsK (c : Claims1310.Cfg' G m B M L0 L L0b d b u0) (hI25 : I
   have hJT : c.Jstar S ≤ M ⊓ Cg d := le_inf hJM (hJL.trans c.hLc.1)
   set Y1 : Subgroup G := c.Jstar S ⊓ L0 with hY1
   have hY1sn : CFSG.Open.IsSubnormal Y1 (c.Jstar S) := by
-    have h := isSubnormal_inf c.hL0M.2.1 (c.Jstar S)
+    have h := IsSubnormal.inf c.hL0M.2.1 (c.Jstar S)
     rw [inf_eq_right.2 hJT] at h
     have e : Y1 = L0 ⊓ c.Jstar S := inf_comm _ _
     rw [e]
@@ -615,7 +618,7 @@ theorem prop1310_a5_of_MK (h1312 : Lemma1312Statement) (h1313 : Lemma1313Stateme
   have hdb : d * b = b * d := Subgroup.mem_centralizer_iff.1 hbC d (Set.mem_singleton d)
   have hdu0 : d * u0 = u0 * d :=
     Subgroup.mem_centralizer_iff.1 (hU.2.1 hu0U) d (Set.mem_singleton d)
-  have hbu0 : b * u0 = u0 * b := elemAbelian_comm hUel hbU hu0U
+  have hbu0 : b * u0 = u0 * b := StandardType.a8nr_comm_of_mem hUel hbU hu0U
   obtain ⟨S0, hS0, -, hEq⟩ := Lemma1311.pComp_piLayer_summand Nat.prime_three h.hL0
   have hL0N : GLAPComponent 3 (Istar 3 M D ⊓ Cg d) L0 := by
     rw [hEq]
@@ -690,12 +693,12 @@ theorem inputSporDownChev_of_rowsK
   have : Fact p.Prime := ⟨hp⟩
   have hα1 : α ≠ 1 := by
     rintro rfl
-    rw [Claims1116b.fixSubgroup_one_eq_top] at hI
-    obtain ⟨f⟩ := CFSG.LocalAnalysis.GLTheoremA.chevQ_pSimple_top_equiv hp hnc hI
+    rw [GLTheoremA.kdc_fixSubgroup_one] at hI
+    obtain ⟨f⟩ := GLTheoremA.rtd_nonempty_pSimple_equiv_top hp hnc hI
     exact Claims1116c.not_isChevSimple_of_isSporType (Claims1116.isSporType_congr f.symm hs) hq hq2 hchev
   refine ⟨hα1, ?_⟩
   obtain ⟨x, rfl, hxp⟩ := CFSG.HardMathSupport.Solomon.Coordinator.exists_conj_of_pow hp hp2
-    (Claims1116b.center_eq_bot_of_simple hnc)
+    (center_eq_bot_of_nonabelian hnc)
     (CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds S hS hnc s hs) α hα
   have hx1 : x ≠ 1 := by
     rintro rfl
@@ -777,12 +780,12 @@ theorem inputSporDownChev3_of_rowsK
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hα1 : α ≠ 1 := by
     rintro rfl
-    rw [Claims1116b.fixSubgroup_one_eq_top] at hI
-    obtain ⟨f⟩ := CFSG.LocalAnalysis.GLTheoremA.chevQ_pSimple_top_equiv Nat.prime_three hnc hI
+    rw [GLTheoremA.kdc_fixSubgroup_one] at hI
+    obtain ⟨f⟩ := GLTheoremA.rtd_nonempty_pSimple_equiv_top Nat.prime_three hnc hI
     exact Claims1116c.not_isChevSimple_of_isSporType (Claims1116.isSporType_congr f.symm hs) hq hq2 hchev
   refine ⟨hα1, ?_⟩
   obtain ⟨x, rfl, hxp⟩ := CFSG.HardMathSupport.Solomon.Coordinator.exists_conj_of_pow Nat.prime_three
-    (by norm_num) (Claims1116b.center_eq_bot_of_simple hnc)
+    (by norm_num) (center_eq_bot_of_nonabelian hnc)
     (CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds S hS hnc s hs) α hα
   have hx1 : x ≠ 1 := by
     rintro rfl
@@ -831,7 +834,7 @@ theorem input25_6A5NonAlt_of_residualsK
   input25_6A5NonAlt_of_factsK AltFacts4.inputAltNotLie_holds
     (fun r => PumpDefChar.kdChevDownQ_odd Nat.prime_three (by norm_num) r) hSD
     CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     (CFSG.HardMathSupport.Timmesfeld.Tables.Census.offPair_carrier
       CFSG.HardMathSupport.Timmesfeld.Coordinator.sporadicBMData_holds)
     CrossCharOdd.input3_3_OddChar_holds hGen hGen5 h2

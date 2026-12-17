@@ -195,7 +195,7 @@ theorem sD_conj_XL_alpha (c : K) :
 theorem neg_mem_Psi0_of_pr {β : Rt} (hβ : β ∈ Perp) (hpr : pr (a0 : Fin e7Data.d) β = -1) :
     -β ∈ Psi0 := by
   refine mem_Psi0.2 ⟨neg_mem_Perp hβ, ?_⟩
-  rw [← pr_a0_eq (neg_mem_Perp hβ), pr_neg0, hpr]
+  rw [← pr_a0_eq (neg_mem_Perp hβ), S81Z.pr_neg, hpr]
   norm_num
 
 theorem pr_zero_root : pr (a0 : Fin e7Data.d) (0 : Rt) = 0 := by
@@ -242,7 +242,7 @@ theorem XL_mem_of_pr_neg (H : Subgroup ↥(LamG K)) (hP : PΛ K ≤ H) (hs : sD 
         rw [← hδ']
         exact neg_mem_Perp (mem_Psi0.1 hδmem).1
       have hβ'pr : pr (a0 : Fin e7Data.d) (β + Pi.single i 1) = -1 := by
-        rw [pr_add0, hpr, hγpr]
+        rw [S81Z.pr_add, hpr, hγpr]
         norm_num
       have hβ'ht : ht (-(β + Pi.single i 1)) ≤ n := by
         have e : -(β + Pi.single i 1 : Rt) = -β - Pi.single i 1 := by abel
@@ -251,7 +251,7 @@ theorem XL_mem_of_pr_neg (H : Subgroup ↥(LamG K)) (hP : PΛ K ≤ H) (hs : sD 
         omega
       have ih' := ih (β + Pi.single i 1) hβ'P hβ'pr hβ'ht c
       have hα : XL (-(Pi.single i 1 : Rt)) (neg_mem_Perp hγP) 1 ∈ H :=
-        hP (XL_mem_PΛ _ (Or.inl (by rw [pr_neg0, hγpr, neg_zero])) 1)
+        hP (XL_mem_PΛ _ (Or.inl (by rw [S81Z.pr_neg, hγpr, neg_zero])) 1)
       have hβ0 : β ≠ 0 := by
         intro h0
         rw [h0, pr_zero_root] at hpr
@@ -264,7 +264,7 @@ theorem XL_mem_of_pr_neg (H : Subgroup ↥(LamG K)) (hP : PΛ K ≤ H) (hs : sD 
           ↥(LamG K)) = XL β hβ c := by
         apply Subtype.ext
         show ⁅xE (β + Pi.single i 1) c, xE (-(Pi.single i 1 : Rt)) 1⁆ = xE β c
-        rw [comm_xE (perp_iff.1 hβ'P).1 (isRoot_neg hγroot) hne c 1,
+        rw [comm_xE (perp_iff.1 hβ'P).1 (GF2Type.SmithTypeE.E8.F.isRoot_neg hγroot) hne c 1,
           ite_eq_left (by rw [hsum]; exact (perp_iff.1 hβ).1), hsum, mul_one]
       rw [← hcomm, commutatorElement_def]
       exact mul_mem (mul_mem (mul_mem ih' hα) (inv_mem ih')) (inv_mem hα)

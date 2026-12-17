@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGQ2PrimeRhoT
 public import CFSG.LocalAnalysis.StandardType.GGQ2PrimeX101CoverGroup
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.HypA2Leaves.A2lCenter
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -73,7 +75,7 @@ theorem exists_lieModel_inf_centralizer_of_rhoT
     obtain ⟨c, hc, hcp⟩ := hθc p hp
     obtain ⟨d, hd, hdq⟩ := hθc q hq
     rw [map_commutatorElement, hcp, hdq]
-    exact x101Cover_commutator_central hc hd
+    exact commutatorElement_center_mul hc hd
   obtain ⟨P, hPdef⟩ : ∃ P : Subgroup ↥L, P = C₀.comap ψ := ⟨_, rfl⟩
   have hmemP : ∀ l : ↥L, l ∈ P ↔ ψ l ∈ C₀ := fun l => by rw [hPdef]; exact Iff.rfl
   have hPmap : P.map ψ = C₀ := by
@@ -99,7 +101,7 @@ theorem exists_lieModel_inf_centralizer_of_rhoT
     refine Subgroup.commutator_le.2 fun p hp q hq => ?_
     obtain ⟨x, hx, c, hc, rfl⟩ := hdecomp p hp
     obtain ⟨y, hy, d, hd, rfl⟩ := hdecomp q hq
-    rw [x101Cover_commutator_central hc hd]
+    rw [commutatorElement_center_mul hc hd]
     exact Subgroup.commutator_mem_commutator hx hy
   have hXlcomm : ⁅Xl, Xl⁆ = Xl := by
     apply le_antisymm
@@ -138,12 +140,12 @@ theorem exists_lieModel_inf_centralizer_of_rhoT
   have eK : ↥Xl ⧸ Subgroup.center ↥Xl ≃* ↥C₀ :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans
       (QuotientGroup.quotientKerEquivOfSurjective Ψ hΨsurj)
-  obtain ⟨a, b, hab⟩ := x101Cover_exists_noncomm (H := ↥C₀) hZC
+  obtain ⟨a, b, hab⟩ := exists_mul_ne_of_center_eq_bot (Y := ↥C₀) hZC
   have hQS : CFSG.IsQuasisimple ↥Xl :=
     ⟨Group.IsPerfect.mk hXlperf, eK.isSimpleGroup,
       ⟨eK.symm a, eK.symm b, fun h => hab (by simpa using congrArg eK h)⟩⟩
   have hQL : CFSG.Blueprint.LieModel (↥Xl ⧸ Subgroup.center ↥Xl) .PSU 5 2 1 :=
-    Or.inl ⟨by decide, x101Cover_classical_of_mulEquiv eK hC'⟩
+    Or.inl ⟨by decide, LocalAnalysis.AGL81I.Section3.SporCent.statedClassicalModel_psu_of_mulEquiv eK hC'⟩
   have hZ0 : Subgroup.center ↥Xl = ⊥ :=
     CFSG.OddStandard.SmallF3.HypA2Leaves.a2l_center_eq_bot_psu52 hQS hQL
   have hΨinj : Function.Injective Ψ := (MonoidHom.ker_eq_bot_iff Ψ).1 (hZ.symm.trans hZ0)
@@ -158,7 +160,7 @@ theorem exists_lieModel_inf_centralizer_of_rhoT
       congrArg Subtype.val (hθcomm p q ((hmemP p).1 hp) ((hmemP q).1 hq))
     rw [hθ, mul_inv_eq_iff_eq_mul] at hc
     exact hc.symm
-  refine ⟨Xl.map L.subtype, ⟨hC.1, Or.inl (x101Cover_classical_of_mulEquiv eX hC')⟩,
+  refine ⟨Xl.map L.subtype, ⟨hC.1, Or.inl (LocalAnalysis.AGL81I.Section3.SporCent.statedClassicalModel_psu_of_mulEquiv eX hC')⟩,
     ?_, ?_, ?_⟩
   · intro g hg
     obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.1 hg

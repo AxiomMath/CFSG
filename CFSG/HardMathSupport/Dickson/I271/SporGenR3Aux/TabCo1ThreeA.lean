@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1Dag
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1ThreeBound
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabCo1ThreeASuz
 public import Certificates.Certificate17620
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Certificates.Kernel.Co1B.C17620
 
 public section
 
@@ -48,11 +50,6 @@ theorem rels_words_eq_suz :
     (rels ()).map (List.map relLetter) =
       CFSG.HardMathSupport.Dickson.I271.TabCo1ThreeA.relsS := by
   decide
-
-theorem pow_three_of_mem_zpowers {G : Type} [Group G] {x : G} (hx : x ^ 3 = 1) {c : G}
-    (hc : c ∈ Subgroup.zpowers x) : c ^ 3 = 1 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
 
 end Words
 
@@ -176,7 +173,7 @@ theorem suz_centralizer_data {G : Type} [Group G] [Finite G] (A : Subgroup G) (x
     rw [hcen'] at hcz
     have hcZs : c ∈ Zs := (hZ'mem _).1 hcz
     rw [hZs] at hcZs
-    exact pow_three_of_mem_zpowers hx3 hcZs
+    exact zpowers_cube hx3 hcZs
 
 end Abstract
 
@@ -201,7 +198,7 @@ theorem threeA_data
       (∀ c ∈ Subgroup.centralizer ({x} : Set GL24) ⊓ GA, (∀ l ∈ J, l * c = c * l) → c ^ 3 = 1) ∧
       Nat.card (↥J ⧸ Subgroup.center ↥J) = 448345497600 ∧
       Nonempty ((↥J ⧸ Subgroup.center ↥J) ≃* TauCeti.SporadicName.Suz.Group) := by
-  have h := (Certificates.certificate17620 : threeACheck () = true)
+  have h := (CertificateChecks.KernelCo1B.Bound17620.c17620 : threeACheck () = true)
   simp only [threeACheck, Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, bne_iff_ne, ne_eq,
     decide_eq_true_eq, and_assoc, List.all_eq_true] at h
   obtain ⟨hD, hwx, hw1, hxr, hx1, hx3, hcm, hxu, hxw, hw01, hw10, hg01, hrels, hcomm, hb1,

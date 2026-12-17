@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312J2Frat
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312J2Perf
 public import CFSG.Quasithin.Background.A3StructureDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,22 +27,6 @@ theorem isExt_of_perfect_card_1920 {Y : Type} [Group Y] [Finite Y] (hY : Nat.car
   exact ⟨Q, inferInstance, ⟨hext, by rw [hQ]; norm_num⟩,
     nonempty_mulEquiv_alt5_of_perfect hperfq hq⟩
 
-theorem map_centralizer_subgroupOf {G : Type} [Group G] {C Q : Subgroup G} (hQC : Q ≤ C) :
-    (Subgroup.centralizer (Q.subgroupOf C : Set ↥C)).map C.subtype =
-      C ⊓ Subgroup.centralizer (Q : Set G) := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.coe_subtype,
-    Subgroup.mem_centralizer_iff]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    refine ⟨z.2, fun q hq => ?_⟩
-    have := hz ⟨q, hQC hq⟩ (by rw [SetLike.mem_coe, Subgroup.mem_subgroupOf]; exact hq)
-    exact congrArg Subtype.val this
-  · rintro ⟨hyC, hy⟩
-    refine ⟨⟨y, hyC⟩, fun h hh => ?_, rfl⟩
-    rw [SetLike.mem_coe, Subgroup.mem_subgroupOf] at hh
-    exact Subtype.ext (hy (h : G) hh)
-
 theorem isExt_of_subgroup_data {G : Type} [Group G] {C Q : Subgroup G} (hC : Nat.card C = 1920)
     (hperf : ⁅C, C⁆ = C) (hQC : Q ≤ C) (hCQ : C ≤ Subgroup.normalizer (Q : Set G))
     (hQ : Nat.card Q = 32) (hcent : Nat.card ↥(C ⊓ Subgroup.centralizer (Q : Set G)) = 2) :
@@ -50,7 +35,7 @@ theorem isExt_of_subgroup_data {G : Type} [Group G] {C Q : Subgroup G} (hC : Nat
   have hn : (Q.subgroupOf C).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hQC).mpr hCQ
   refine isExt_of_perfect_card_1920 hC (Subgroup.isPerfect_iff.mpr hperf) (Q.subgroupOf C) ?_ ?_
   · rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQC).toEquiv, hQ]
-  · rw [← Subgroup.card_map_of_injective C.subtype_injective, map_centralizer_subgroupOf hQC,
+  · rw [← Subgroup.card_map_of_injective C.subtype_injective, map_subtype_centralizer_of_subgroupOf hQC,
       hcent]
 
 end CFSG.Quasithin.A312J2

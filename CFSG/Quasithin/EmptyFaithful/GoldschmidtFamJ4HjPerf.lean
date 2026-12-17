@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312M24Tab
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporJ4Quot
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocDef
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -52,10 +54,10 @@ theorem isPGroup_ker_fHj : IsPGroup 2 fHj.ker := by
 theorem isPerfect_G24 : Group.IsPerfect G24 := by
   have hs : IsSimpleGroup G24 := CFSG.Sporadic.Mathieu.fam_m24_simplicity.2.2
   have hna : ∃ a b : G24, a * b ≠ b * a := by
-    refine nonabelian_of_card_not_prime (S := G24) ?_
+    refine exists_noncomm_of_simple_not_prime (S := G24) ?_
     rw [show Nat.card G24 = 244823040 from CFSG.Sporadic.Mathieu.card_M24]
     norm_num
-  exact Group.isPerfect_def.mpr (commutator_eq_top_of_simple hna)
+  exact Group.isPerfect_def.mpr (commutator_eq_top_of_nonabelian hna)
 
 @[expose] def commWit : List (List ℕ) :=
   [[4, 32, 64, 256], [1, 4, 32, 64, 256], [4, 64, 256, 512], [1, 16, 32, 64, 128],
@@ -75,9 +77,9 @@ theorem eta_comm_mem_commutator (c : ℕ) :
   have h1 : XJ 1 * eta uJ 11 c * (XJ 1)⁻¹ = eta uJ 11 (act 1 c) := hX_all hM one_mem_letters c
   have h2 : (eta uJ 11 c)⁻¹ = eta uJ 11 c :=
     inv_eq_of_mul_eq_one_right (by
-      rw [eta_mul_eta hM _ _, Nat.xor_self, eta_zero])
+      rw [J4Seven.eta_mul_eta' hM _ _, Nat.xor_self, eta_zero])
   have h3 : ⁅XJ 1, eta uJ 11 c⁆ = eta uJ 11 (act 1 c ^^^ c) := by
-    rw [commutatorElement_def, h1, h2, eta_mul_eta hM _ _]
+    rw [commutatorElement_def, h1, h2, J4Seven.eta_mul_eta' hM _ _]
   rw [← h3]
   exact Subgroup.commutator_mem_commutator (XJ_mem one_mem_letters)
     (Eg_le_Hj (eta_mem_Eg 11 le_rfl c))
@@ -94,7 +96,7 @@ theorem Eg_le_commutator : Eg uJ 11 ≤ ⁅Hj, Hj⁆ := by
       exact Subgroup.one_mem _
     | cons c L ih =>
       simp only [List.foldr_cons]
-      rw [← eta_mul_eta hM _ _]
+      rw [← J4Seven.eta_mul_eta' hM _ _]
       exact Subgroup.mul_mem _ (eta_comm_mem_commutator c) ih
   rw [Eg, Subgroup.closure_le]
   rintro _ ⟨j, hj, rfl⟩
@@ -127,5 +129,21 @@ theorem isPerfect_Hj : Group.IsPerfect ↥Hj := by
   exact Group.isPerfect_def.2 hKtop
 
 end
+
+end CFSG.Quasithin.J4Fam
+
+end
+
+namespace CFSG.Quasithin.J4Fam
+open CFSG.Quasithin
+open CFSG.Quasithin.A312M24
+
+public theorem isQuasisimple_G24 : CFSG.IsQuasisimple G24 := by
+  have hs : IsSimpleGroup G24 := CFSG.Sporadic.Mathieu.fam_m24_simplicity.2.2
+  have hna : ∃ a b : G24, a * b ≠ b * a := by
+    refine exists_noncomm_of_simple_not_prime (S := G24) ?_
+    rw [show Nat.card G24 = 244823040 from CFSG.Sporadic.Mathieu.card_M24]
+    norm_num
+  exact (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hna).1
 
 end CFSG.Quasithin.J4Fam

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A6S1372L76N3j
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1354
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A6S1372L76N3i
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -84,13 +85,13 @@ theorem C3Hom.exists_c2_F4 (h13314 : Stmt13_3_14_F4)
   by_contra hcon
   push Not at hcon
   have hTH : T ≤ H := le_sup_right.trans hH.1.1
-  have hTs : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow hTH
+  have hTs : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.h13.sylow hTH
   have hg1 : g1 T V = S.G1 := S.normalizer_V1
   have hTG1 : T ≤ g1 T V := hg1 ▸ hTH.trans hH.2.1
 
   have h9 := (S.lemma13_5_4_F4 h13314 h13315 (L₁Of L S.V2) (fun h => absurd h hhat)
     (fun _ => rfl)).2.2.2.2.2.2.2.2
-  obtain ⟨q₀, hq₀G, hq₀C⟩ := IsConcreteLE.not_le_iff_exists.1 h9
+  obtain ⟨q₀, hq₀G, hq₀C⟩ := not_le_iff_exists_mem_notMem.1 h9
   have hq₀T : q₀ ∈ T := pCoreOf_le_of_sylow S.h13.sylow hTG1 hq₀G
   have hq₀Q : q₀ ∈ pCoreOf 2 H := by
     rw [hg1] at hq₀G
@@ -146,7 +147,7 @@ theorem C3Hom.exists_c2_F4 (h13314 : Stmt13_3_14_F4)
     rintro _ ⟨t, ht, rfl⟩
     have ht' : (t : G) ∈ T ⊓ K := ht
     exact hTR t ht'.1
-  have hsyl := S153D.isSylowTwoOf_inf_of_isSubnormal (subnormal_of_mem_cComp hK) hTs
+  have hsyl := L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hK) hTs
   have hdvd := (Subgroup.index_dvd_of_le hle).trans
     (Subgroup.index_map_dvd ((T ⊓ K).subgroupOf K) hφK)
   rw [A6L76N3.index_R] at hdvd

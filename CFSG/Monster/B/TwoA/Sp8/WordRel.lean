@@ -86,21 +86,9 @@ theorem thetaEquiv_signPair_mem_Jstar {a : ℕ} (h : Model.conjYN a rStarN = rSt
   have hq : conjQ (signPair a) rStar = rStar := by
     rw [B.rStar_eq]
     exact (conjQ_sign_toQ a rStarN).trans (congrArg pauliQ h)
-  have hconj := Short.thetaEquiv_conj_rhoEquiv (signPair a) rStar
+  have hconj := Visible.thetaEquiv_conj_rhoEquiv (signPair a) rStar
   rw [hq, mul_inv_eq_iff_eq_mul] at hconj
   exact hconj
-
-private theorem signProd_fst (as : List ℕ) :
-    (((signProd as).1.1 : GL SpinIdx ℚ) : Matrix SpinIdx SpinIdx ℚ) =
-      (as.map fun a => Ymat ⟨toC a, 0⟩).prod := by
-  induction as with
-  | nil => rfl
-  | cons a as ih =>
-    have ih' : (((List.map signPair as).prod : Pvis).1.1 : GL SpinIdx ℚ) =
-        (as.map fun a => Ymat ⟨toC a, 0⟩).prod := by
-      simpa only [signProd] using ih
-    simp only [signProd, List.map_cons, List.prod_cons, Subgroup.coe_mul, Prod.fst_mul,
-      Units.val_mul, signPair, coe_YU, ih']
 
 private theorem eYsN_aux (as : List ℕ) (s : Bool) (η : Bool) (c : ℕ) :
     sgn (boolZ s) • (Evec η c ᵥ* (as.map fun a => Ymat ⟨toC a, 0⟩).prod) =
@@ -139,7 +127,7 @@ theorem theta_signProd_keyVec_W (as : List ℕ) (ha : wFixN (xorCodes as) = true
     rw [signProd_snd, mat_gO]
     rfl
   rw [hsnd, wvec_vecMul_gmat (xorCodes as) (wFixN_testBit ha), eYsN_smul_Evec]
-  rw [tensor_smul_left, tensor_smul_right, smul_smul, Griess.inW_smul]
+  rw [tensor_smul_left, tensor_smul_right, smul_smul, Griess.inW_smul']
   rw [keyVec_W, boolZ_xor, sgn_add]
 
 private theorem wFixN_signCodesOf : ∀ j < 11, wFixN (xorCodes (signCodesOf j)) = true := by
@@ -176,13 +164,6 @@ private theorem rhoEquiv_keyVec_W (q : Model.Pauli) (η : Bool) (c : ℕ) :
         keyVec (Model.Key.W (Model.ePauliN q η c).2.1 (Model.ePauliN q η c).2.2) := by
   rw [keyAct_pauli_sound q (Model.Key.W η c), keyActPauli_W q η c, interp_signedTerm]
 
-private theorem pcC_eq {y : Model.Pauli}
-    (h : pauliQ y ∈ Subgroup.centralizer {rStar}) :
-    pcC y = ⟨rhoEquiv (pauliQ y), rhoEquiv_mem_Cgen h⟩ := by
-  change (if h : pauliQ y ∈ Subgroup.centralizer {rStar} then
-    (⟨rhoEquiv (pauliQ y), rhoEquiv_mem_Cgen h⟩ : Cgen) else 1) = _
-  rw [dite_eq_left h]
-
 theorem toC_keyVec_W
     {ℓ : XLetter} (hℓ : ℓ.ok = true) (η : Bool) (c : ℕ) :
     (ℓ.toC : SpaceB ≃ₗ[ℚ] SpaceB) (keyVec (Model.Key.W η c)) =
@@ -198,7 +179,7 @@ theorem toC_keyVec_W
       rw [B.rStar_eq, Commute, SemiconjBy, ← pauliQ_mul, ← pauliQ_mul]
       exact congrArg pauliQ (by simpa only [rStarN] using h)
     change (pcC q : SpaceB ≃ₗ[ℚ] SpaceB) (keyVec (Model.Key.W η c)) = _
-    rw [pcC_eq hmem]
+    rw [ComponentClassification.RankTwoSporadic.B.TwoDFix.pcC_of_mem hmem]
     change (rhoEquiv (pauliQ q)) (keyVec (Model.Key.W η c)) = _
     rw [rhoEquiv_keyVec_W q η c]
     simp only [XLetter.actW]
@@ -307,28 +288,22 @@ private theorem conjQ_mem_centralizer {p : Pvis} {q : Q}
     _ = conjQ p rStar * conjQ p q := map_mul _ _ _
     _ = rStar * conjQ p q := by rw [hp]
 
-private theorem conjQ_eq_rStar_of_mem_Jstar {p : Pvis} (hp : thetaEquiv p ∈ Jstar) :
-    conjQ p rStar = rStar := by
-  apply rhoEquiv_injective
-  rw [← Short.thetaEquiv_conj_rhoEquiv]
-  exact mul_inv_eq_iff_eq_mul.2 (Subgroup.mem_centralizer_singleton_iff.1 hp.2)
-
 private theorem pcC_conj_pvis {p : Pvis} (hp : thetaEquiv p ∈ Jstar) {y : Model.Pauli}
     (hy : pauliQ y ∈ Subgroup.centralizer {rStar}) {y' : Model.Pauli}
     (hq' : pauliQ y' = conjQ p (pauliQ y)) :
     pauliQ y' ∈ Subgroup.centralizer {rStar} ∧
       (⟨thetaEquiv p, Jstar_le_Cgen hp⟩ : Cgen) * pcC y *
           (⟨thetaEquiv p, Jstar_le_Cgen hp⟩ : Cgen)⁻¹ = pcC y' := by
-  have hp' : conjQ p rStar = rStar := conjQ_eq_rStar_of_mem_Jstar hp
+  have hp' : conjQ p rStar = rStar := conjQ_rStar_of_mem_Jstar hp
   have hy' : pauliQ y' ∈ Subgroup.centralizer {rStar} := by
     rw [hq']
     exact conjQ_mem_centralizer hp' hy
   refine ⟨hy', ?_⟩
-  rw [pcC_eq hy, pcC_eq hy']
+  rw [ComponentClassification.RankTwoSporadic.B.TwoDFix.pcC_of_mem hy, ComponentClassification.RankTwoSporadic.B.TwoDFix.pcC_of_mem hy']
   apply Subtype.ext
   show thetaEquiv p * rhoEquiv (pauliQ y) * (thetaEquiv p)⁻¹ = rhoEquiv (pauliQ y')
   rw [hq']
-  exact Short.thetaEquiv_conj_rhoEquiv p (pauliQ y)
+  exact Visible.thetaEquiv_conj_rhoEquiv p (pauliQ y)
 
 private theorem pcD_rStarN : pcD rStarN = 1 := by
   have hstar : pauliQ rStarN = rStar := by rw [rStarN, ← B.rStar_eq]
@@ -336,7 +311,7 @@ private theorem pcD_rStarN : pcD rStarN = 1 := by
     rw [hstar]
     exact Subgroup.mem_centralizer_singleton_iff.2 rfl
   have hc : pcC rStarN = tStarC := by
-    rw [pcC_eq hmem]
+    rw [ComponentClassification.RankTwoSporadic.B.TwoDFix.pcC_of_mem hmem]
     apply Subtype.ext
     show rhoEquiv (pauliQ rStarN) = tStar
     rw [hstar]
@@ -403,7 +378,7 @@ private theorem letter_conj_pcD {ℓ : XLetter} (hℓ : ℓ.ok = true) {y : Mode
     have hmem := (pcC_conj_pvis hpJ hy (y' := Model.conjPauliN q y)
       (conjQ_rhoPair_toQ q y).symm).1
     have hpcq : pcC q = ⟨thetaEquiv (rhoPair (pauliQ q)), Jstar_le_Cgen hpJ⟩ := by
-      rw [pcC_eq hq]
+      rw [ComponentClassification.RankTwoSporadic.B.TwoDFix.pcC_of_mem hq]
       exact Subtype.ext rfl
     refine ⟨hmem, ?_⟩
     change iotaD (kappa (pcC q)) * pcD y * (iotaD (kappa (pcC q)))⁻¹ =

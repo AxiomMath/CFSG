@@ -15,12 +15,6 @@ open Polynomial Module QuadraticMap CFSG.RankThree.PartOne CFSG.RankThree.PartOn
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [FiniteDimensional (ZMod 2) V]
   {Q : QuadraticForm (ZMod 2) V}
 
-private theorem comp_cases_orthDerived_aux1 {G G' : Type} [Group G] [Group G'] (φ : G →* G')
-    (hφ : Function.Injective φ) {L K : Subgroup G} (h : CFSG.Open.IsComponentOf L K) :
-    CFSG.Open.IsComponentOf (L.map φ) (K.map φ) :=
-  ⟨Subgroup.map_mono h.1, CFSG.Open.IsSubnormal.map φ h.2.1,
-    CFSG.Open.IsQuasisimple.of_mulEquiv (Subgroup.equivMapOfInjective L φ hφ).symm h.2.2⟩
-
 theorem comp_cases_orthDerived (hQ : (QuadraticMap.polarBilin Q).Nondegenerate)
     {x : ↥(orthDerived Q)} (hx3 : orderOf x = 3) {L : Subgroup ↥(orthDerived Q)}
     (hL : CFSG.Open.IsComponentOf L (Subgroup.centralizer ({x} : Set ↥(orthDerived Q)))) :

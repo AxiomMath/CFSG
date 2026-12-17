@@ -7,6 +7,11 @@ import CFSG.GroupTheory.ConjKerCenter
 import CFSG.GroupTheory.MulAutCongr
 public import Mathlib.GroupTheory.Subgroup.Simple
 public import Mathlib.Tactic.Group
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -15,11 +20,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81.Asch6
 open CFSG.GH74.Uniqueness.Bender
 
 variable {X X' : Type*} [Group X] [Group X']
-
-private lemma mul_conj_eq (β : MulAut X) (y : X) :
-    β * MulAut.conj y = MulAut.conj (β y) * β := by
-  ext z
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
 
 theorem FourGenWith.fourGen {H : Subgroup X} {B : Subgroup (MulAut X)} {β : MulAut X} {x : X}
     (hH : H ≤ commY B β) (h : FourGenWith H β x) : FourGen B β x := by
@@ -35,7 +35,7 @@ theorem orderOf_congr_mul_conj (e : X ≃* X') (β : MulAut X) (x : X) :
   have h : MulAut.congr e (β * (MulAut.conj x * β * (MulAut.conj x)⁻¹)) =
       MulAut.congr e β * (MulAut.conj (e x) * MulAut.congr e β *
         (MulAut.conj (e x))⁻¹) := by
-    simp [map_mul, map_inv, CFSG.mulAut_congr_conj e x]
+    simp [map_mul, map_inv, congr_conj_eq e x]
   rw [← h, MulEquiv.orderOf_eq]
 
 theorem mul_conj_mul_conj_inv {β : MulAut X} (hβ : β * β = 1) (x : X) :
@@ -48,12 +48,6 @@ theorem mul_conj_mul_conj_inv {β : MulAut X} (hβ : β * β = 1) (x : X) :
   simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply,
     MulAut.conj_symm_apply, map_mul, map_inv, mul_inv_rev, inv_inv, hβ']
 
-theorem conj_mul_mul_conj_inv (β : MulAut X) (k : X) :
-    MulAut.conj k * β * (MulAut.conj k)⁻¹ = MulAut.conj (k * (β k)⁻¹) * β := by
-  ext y
-  simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply,
-    MulAut.conj_symm_apply, map_mul, map_inv, mul_inv_rev, inv_inv]
-
 theorem fourGenWith_of (hZ : Subgroup.center X = ⊥) {β : MulAut X} (hβ : β * β = 1)
     {H : Subgroup X} {x k : X}
     (hk : k * (β k)⁻¹ = β ((β x * x⁻¹) ^ (orderOf (β x * x⁻¹) / 2)))
@@ -62,7 +56,7 @@ theorem fourGenWith_of (hZ : Subgroup.center X = ⊥) {β : MulAut X} (hβ : β 
   let β' : MulAut X := MulAut.conj x * β * (MulAut.conj x)⁻¹
   have hw : β * β' = MulAut.conj w := mul_conj_mul_conj_inv hβ x
   have hconj_inj : Function.Injective (MulAut.conj : X →* MulAut X) := by
-    rw [← MonoidHom.ker_eq_bot_iff, CFSG.GroupTheory.ker_conj_eq_center, hZ]
+    rw [← MonoidHom.ker_eq_bot_iff, UniquenessCase.PartOne.Section8.ker_conj, hZ]
   have hord : orderOf (β * β') = orderOf w := by
     rw [hw]
     exact orderOf_injective (MulAut.conj : X →* MulAut X) hconj_inj w
@@ -74,7 +68,7 @@ theorem fourGenWith_of (hZ : Subgroup.center X = ⊥) {β : MulAut X} (hβ : β 
       = MulAut.conj (k * (β k)⁻¹) * β := conj_mul_mul_conj_inv β k
     _ = MulAut.conj (β (w ^ (orderOf w / 2))) * β := by rw [hkw]
     _ = β * MulAut.conj (w ^ (orderOf w / 2)) :=
-          (mul_conj_eq β (w ^ (orderOf w / 2))).symm
+          (aut_mul_conj β (w ^ (orderOf w / 2))).symm
     _ = β * (MulAut.conj w) ^ (orderOf w / 2) := by
           rw [← map_pow (MulAut.conj : X →* MulAut X) w (orderOf w / 2)]
     _ = β * (β * β') ^ (orderOf (β * β') / 2) := by rw [hord, hw]
@@ -100,7 +94,7 @@ theorem commY_le_autFixed {B : Subgroup (MulAut X)} {β : MulAut X} (hB2 : ∀ b
   rw [commY, Subgroup.closure_le]
   rintro w ⟨y, hy, b, hb, rfl⟩
   change β (y * (b y)⁻¹) = y * (b y)⁻¹
-  have hcomm : β * b = b * β := CFSG.commute_of_sq_eq_one (by rw [pow_two]; exact hB2 β hβ)
+  have hcomm : β * b = b * β := mul_comm_of_sq (by rw [pow_two]; exact hB2 β hβ)
     (by rw [pow_two]; exact hB2 b hb) (by rw [pow_two]; exact hB2 (β * b) (mul_mem hβ hb))
   have hbfix : β (b y) = b y := by
     have h := congrArg (fun f : MulAut X => f y) hcomm

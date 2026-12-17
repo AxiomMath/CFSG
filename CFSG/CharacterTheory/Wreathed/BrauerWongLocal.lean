@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -21,28 +22,8 @@ theorem eq_of_normalizer_inf_le [Finite G] {p : ℕ} [Fact p.Prime] {B P : Subgr
   let : Group.IsNilpotent P := hP.isNilpotent
   have hgrow := Group.normalizerCondition_of_isNilpotent (G := P) _ hlt
   rw [← Subgroup.subgroupOf_normalizer_eq hBP] at hgrow
-  obtain ⟨x, hxN, hxB⟩ := IsConcreteLE.exists_of_lt hgrow
+  obtain ⟨x, hxN, hxB⟩ := exists_mem_notMem_of_lt hgrow
   exact hxB (hN ⟨hxN, x.property⟩)
-
-theorem mem_normalizer_of_conj_mem [Finite G] {B : Subgroup G} {y : G}
-    (h : ∀ b ∈ B, y * b * y⁻¹ ∈ B) : y ∈ Subgroup.normalizer (B : Set G) := by
-  let f : B → B := fun b => ⟨y * b * y⁻¹, h b b.property⟩
-  have hf : Function.Injective f := by
-    intro a b hab
-    apply Subtype.ext
-    have h' : y * a * y⁻¹ = y * b * y⁻¹ := congrArg Subtype.val hab
-    simpa using h'
-  have hs : Function.Surjective f := Finite.injective_iff_surjective.mp hf
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · exact h x
-  · intro hx
-    obtain ⟨b, hb⟩ := hs ⟨y * x * y⁻¹, hx⟩
-    have h' : y * b * y⁻¹ = y * x * y⁻¹ := congrArg Subtype.val hb
-    have hbx : (b : G) = x := by simpa using h'
-    rw [← hbx]
-    exact b.property
 
 theorem exists_conj_mem_sylow [Finite G] {p : ℕ} [Fact p.Prime] (T : Sylow p G)
     {M : Subgroup G} (hM : IsPGroup p M) :
@@ -77,7 +58,7 @@ theorem exists_mem_mul_mem_normalizer [Finite G] {p : ℕ} [Fact p.Prime] {K : S
   have hMp : IsPGroup p M := (T.isPGroup.map K.subtype).map _
   obtain ⟨c, hcK, hc⟩ := exists_conj_mem_sylow_in T hMK hMp
   have hy : (g * c)⁻¹ ∈ Subgroup.normalizer (B : Set G) := by
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro b hb
     have h := hc (g⁻¹ * b * g) ⟨b, hb, by simp⟩
     have heq : c⁻¹ * (g⁻¹ * b * g) * c = (g * c)⁻¹ * b * (g * c)⁻¹⁻¹ := by group

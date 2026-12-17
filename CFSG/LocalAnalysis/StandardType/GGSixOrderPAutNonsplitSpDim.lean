@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutNonsplitSpCount
 public import CFSG.LocalAnalysis.StandardType.GGSixOrderPAutNonsplitSUDim
 public import CFSG.RankThree.PartOne.KC.AlternatingSymplecticBasis
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
+import CFSG.Shared.Mathlib.Algebra.Polynomial.AlgebraMap
 
 public section
 
@@ -130,7 +132,7 @@ theorem dualPoly_eq_self_of_even {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {g : K
     (he : Even (OrdPNS.ordQ K p)) : dualPoly (RingHom.id K) g = g := by
   have : Fact p.Prime := ⟨hp⟩
   have hpK : (p : K) ≠ 0 := by
-    rw [natCast_odd_eq_one (hp.odd_of_ne_two hp2)]
+    rw [cast_odd_eq_one (hp.odd_of_ne_two hp2)]
     exact one_ne_zero
   obtain ⟨k, hk⟩ := he
   have hepos := OrdPNS.ordQ_pos (K := K) hp hpK
@@ -170,7 +172,7 @@ theorem nondegOn_inf_selfDual' (H : UnitaryPrimaryData σ B x) {g : K[X]}
   refine hU m hm.2 fun u hu => ?_
   rw [eq_sum_primaryProjection H.squarefree u, map_sum, LinearMap.sum_apply]
   refine Finset.sum_eq_zero fun b hb => ?_
-  have hbU : primaryProjection (x : Module.End K V) b u ∈ U := aeval_mem_of_inv hUx _ hu
+  have hbU : primaryProjection (x : Module.End K V) b u ∈ U := SpNS.aeval_mem_of_forall_mem hUx _ hu
   by_cases hbg : b = g
   · subst hbg
     exact hn _ ⟨primaryProjection_mem H.squarefree hb u, hbU⟩
@@ -191,7 +193,7 @@ theorem exists_pair_vec' (H : UnitaryPrimaryData σ B x) {g : K[X]}
     exact hw0 (hnd w hwU fun u hu' => by rw [← H.symm.eq w u, hcon u hu', map_zero])
   have hg' := dualPoly_mem_primaryFactors H hg
   refine ⟨⟨primaryProjection (x : Module.End K V) (dualPoly σ g) u,
-    primaryProjection_mem H.squarefree hg' u⟩, aeval_mem_of_inv hinv _ huU, fun h0 => hu ?_⟩
+    primaryProjection_mem H.squarefree hg' u⟩, SpNS.aeval_mem_of_forall_mem hinv _ huU, fun h0 => hu ?_⟩
   rw [eq_sum_primaryProjection H.squarefree u, map_sum,
     Finset.sum_eq_single (dualPoly σ g)]
   · exact h0
@@ -229,7 +231,7 @@ theorem unitaryPrimaryData_glin (hB : B.IsSymm) (hBsep : ∀ v, (∀ w, B v w = 
   isom := hyB
   squarefree := by
     have hpK : (p : K) ≠ 0 := by
-      rw [natCast_odd_eq_one (hp.odd_of_ne_two hp2)]
+      rw [cast_odd_eq_one (hp.odd_of_ne_two hp2)]
       exact one_ne_zero
     refine squarefree_minpoly_of_aeval_eq_zero (p := X ^ p - 1) ?_ ?_
     · have := (separable_X_pow_sub_C (1 : K) hpK one_ne_zero).squarefree
@@ -241,7 +243,7 @@ theorem lcm_dvd_finrank_grng (hB : B.IsSymm) (hBalt : ∀ v, B v v = 0)
     {y : GL (Fin d) K} (hyB : ∀ v w, B (glin y v) (glin y w) = B v w) (hyp : y ^ p = 1) :
     Nat.lcm 2 (OrdPNS.ordQ K p) ∣ finrank K (grng y) := by
   have hpK : (p : K) ≠ 0 := by
-    rw [natCast_odd_eq_one (hp.odd_of_ne_two hp2)]
+    rw [cast_odd_eq_one (hp.odd_of_ne_two hp2)]
     exact one_ne_zero
   have hlinp : glin y ^ p = 1 := by rw [← glin_pow, hyp, glin_one]
   have hnd : NondegOn B (grng y) := nondegOn_range hB hBsep hyB (hp.odd_of_ne_two hp2) hlinp
@@ -266,7 +268,7 @@ theorem finrank_le_lcm_of_minimal (hB : B.IsSymm) (hBsep : ∀ v, (∀ w, B v w 
     finrank K U ≤ Nat.lcm 2 (OrdPNS.ordQ K p) := by
   classical
   have hpK : (p : K) ≠ 0 := by
-    rw [natCast_odd_eq_one (hp.odd_of_ne_two hp2)]
+    rw [cast_odd_eq_one (hp.odd_of_ne_two hp2)]
     exact one_ne_zero
   have hp1 : 1 ≤ p := hp.one_lt.le
   set x := toUnitGL y with hx

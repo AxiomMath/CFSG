@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec21.Item223CensusProofClassical
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.RankThree.PartTwo.Sec4.Item424ProofKFacts
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -64,11 +65,11 @@ theorem kF418ModelOn_two : KF418ModelOn (fun X _ => Sec4.IsList46Two X) := by
       let φ' : MulAut X →* MulAut (projectiveSL 3 F) :=
         (descendAut 3 F).comp (MulAut.congr e').toMonoidHom
       have hφ' : Function.Injective φ' :=
-        Sec4.descendAut_three_injective.comp (MulAut.congr e').injective
+        Quasithin.F6.G22M12Ident.descendAut_injective_three.comp (MulAut.congr e').injective
       refine exists_bound_of_hom φ' hφ' (linearAutGroup 3 F) ?_ ?_ ?_
       · intro x
         simp only [φ', MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
-        rw [KFacts.congr_mulAutConj, KFacts.descendAut_conj]
+        rw [congr_mulAutConj, KFacts.descendAut_conj]
         exact KFacts.innAut_le_linearAutGroup 3 F ⟨_, rfl⟩
       · intro σ hσ
         exact pow_three_mem_linearAutGroup Fact.out (by omega) hF (by omega)
@@ -95,7 +96,7 @@ theorem kF418ModelOn_two : KF418ModelOn (fun X _ => Sec4.IsList46Two X) := by
       refine exists_bound_of_hom φ' hφ' (KFacts.psuConj hU).range ?_ ?_ ?_
       · intro x
         simp only [φ', MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom]
-        rw [KFacts.congr_mulAutConj, KFacts.centerDescend_conj, KFacts.congr_mulAutConj]
+        rw [congr_mulAutConj, KFacts.centerDescend_conj, congr_mulAutConj]
         exact (KFacts.stdPinnedPSU3 hU).inn_le ⟨_, rfl⟩
       · intro σ hσ
         exact pow_three_mem_psuConj_range hq (by omega) (α := φ' σ)
@@ -110,7 +111,7 @@ theorem kF418ModelOn_two : KF418ModelOn (fun X _ => Sec4.IsList46Two X) := by
     refine exists_bound_of_hom (MulAut.congr e').toMonoidHom (MulAut.congr e').injective
       (linearAutGroup 3 F) ?_ ?_ ?_
     · intro x
-      rw [MulEquiv.coe_toMonoidHom, KFacts.congr_mulAutConj]
+      rw [MulEquiv.coe_toMonoidHom, congr_mulAutConj]
       exact KFacts.innAut_le_linearAutGroup 3 F ⟨e' x, rfl⟩
     · intro σ hσ
       exact pow_three_mem_linearAutGroup Fact.out (by omega) hFcard (by omega)
@@ -131,7 +132,7 @@ theorem kF418ModelOn_two : KF418ModelOn (fun X _ => Sec4.IsList46Two X) := by
     refine exists_bound_of_hom (MulAut.congr e').toMonoidHom (MulAut.congr e').injective
       (KFacts.psuConj hU).range ?_ ?_ ?_
     · intro x
-      rw [MulEquiv.coe_toMonoidHom, KFacts.congr_mulAutConj]
+      rw [MulEquiv.coe_toMonoidHom, congr_mulAutConj]
       exact (KFacts.stdPinnedPSU3 hU).inn_le ⟨e' x, rfl⟩
     · intro σ hσ
       exact pow_three_mem_psuConj_range hq (by omega) (α := MulAut.congr e' σ)

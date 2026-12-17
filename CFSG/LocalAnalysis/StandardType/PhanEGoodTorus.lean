@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.PhanEStdFamily
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -16,20 +17,6 @@ variable {K : Type} [Group K] {D : UniversalRootDatum K} {n : Fin D.rank → K}
   {G : Type} [Group G] {ρ : G →* K} (hρ : Function.Injective ρ) (hρr : ρ.range = stdFix F n₀)
   {Kf : Type} [Field Kf] [Finite Kf] {f : ℕ} [CharP Kf 2] (κ : Kf ≃+* L.Fld)
   (hκ : ∀ c, κ (unitaryInvolution Kf 2 f c) = L.θ (κ c))
-
-omit [Finite Kf] [CharP Kf 2] in
-theorem hmbGood_units_map_symm (a : L.Fldˣ) :
-    Units.map κ.toMonoidHom (Units.map κ.symm.toMonoidHom a) = a := by
-  ext
-  simp
-
-theorem hmbGood_suToSL_torusTwo (u : normOne (unitaryInvolution Kf 2 f)) :
-    suToSL (f := f) κ 2 (torusTwo (unitaryInvolution Kf 2 f) u) =
-      WeakCT.torusHom L.Fld (Units.map κ.toMonoidHom (u : Kfˣ)) := by
-  apply Subtype.ext
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [coe_suToSL, coe_torusTwo, WeakCT.coe_torusHom, Matrix.map_apply]
 
 include hκ in
 theorem hmbGood_normOne_units_map_symm {s : L.Fldˣ}
@@ -63,20 +50,10 @@ theorem hmbGood_exists_torusTwo_of_suToSL_torusHom {a : Su Kf 2 f 2} {s : L.Fld�
   refine ⟨u, ?_, ?_⟩
   · apply suToSL_injective (f := f) κ 2
     have huu : Units.map κ.toMonoidHom (u : Kfˣ) = s := Units.ext (by simp [u])
-    rw [hmbGood_suToSL_torusTwo, huu]
+    rw [hmbFam_suToSL_torusTwo, huu]
     exact hA.symm
   · show κ ((u : Kfˣ) : Kf) = (s : L.Fld)
     simp [u]
-
-theorem hmbGood_mem_normalizer_of_conj_eq {G : Type*} [Group G] {H : Subgroup G} {g : G}
-    (h : ∀ z ∈ H, g * z * g⁻¹ = z) : g ∈ Subgroup.normalizer (H : Set G) :=
-  Subgroup.centralizer_le_normalizer _
-    ((Subgroup.mem_centralizer_iff).2 fun z hz => by
-      have hz' := h z hz
-      have hcomm : g * z = z * g := by
-        have := congrArg (· * g) hz'
-        simpa [mul_assoc] using this
-      exact hcomm.symm)
 
 theorem hmbGood_normalizes_sl2
     (hct : IsCTGroupDatum (coxeterMatrix D.isFiniteType).toCoxeterSystem
@@ -125,7 +102,7 @@ theorem hmbGood_normalizer_blk_zero_upper
     (hext : SteinbergExtras D n H) {i j : Fin D.rank}
     (h2 : coxeterMatrix D.isFiniteType j i = 2) (B : SL(2, L.Fld)) :
     L.ε j B ∈ Subgroup.normalizer (D.rootGroup (Pi.single i 1 : Fin D.rank → ℤ) : Set K) :=
-  hmbGood_mem_normalizer_of_conj_eq fun w hw => by
+  mem_normalizer_of_forall_conj_eq fun w hw => by
     obtain ⟨d, rfl⟩ := (L.upper i).ge hw
     rw [(L.ε_commute hext h2 B (sl2Upper d)).eq]
     group
@@ -135,7 +112,7 @@ theorem hmbGood_normalizer_blk_zero_lower
     (h2 : coxeterMatrix D.isFiniteType j i = 2) (B : SL(2, L.Fld)) :
     L.ε j B ∈
       Subgroup.normalizer (D.rootGroup (-(Pi.single i 1) : Fin D.rank → ℤ) : Set K) :=
-  hmbGood_mem_normalizer_of_conj_eq fun w hw => by
+  mem_normalizer_of_forall_conj_eq fun w hw => by
     obtain ⟨d, rfl⟩ := (L.lower i).ge hw
     rw [(L.ε_commute hext h2 B (sl2Lower d)).eq]
     group

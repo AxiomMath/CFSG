@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius.MSide
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic5BorelSolv
 public import CFSG.FeitThompson.OddOrderTheorem
 import CFSG.SignalizerFunctorTheorem.Inheritance.TransportA.Fitting
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -49,26 +50,6 @@ theorem fr_solvable_inf_normalizer [Fact p.Prime] (hG : FrobGlobal G) (hl : Frob
     (by omega) e hU inf_le_right (fr_inf_normalizer_le hG hl)
 
 omit [Finite G] in
-theorem frN_normalizer_centralizer_le (H : Subgroup G) :
-    normalizer (H : Set G) ≤ normalizer ((centralizer (H : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ normalizer (H : Set G), ∀ c ∈ centralizer (H : Set G),
-      g * c * g⁻¹ ∈ centralizer (H : Set G) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_iff] at hc ⊢
-    intro h hh
-    have hh' : g⁻¹ * h * g ∈ (H : Set G) := (mem_normalizer_iff''.mp hg h).mp hh
-    have hcomm := hc _ hh'
-    calc h * (g * c * g⁻¹) = g * ((g⁻¹ * h * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * h * g)) * g⁻¹ := by rw [hcomm]
-      _ = g * c * g⁻¹ * h := by group
-  intro g hg
-  rw [mem_normalizer_iff]
-  intro c
-  refine ⟨key g hg c, fun hc => ?_⟩
-  have h := key g⁻¹ (inv_mem hg) _ hc
-  simpa [mul_assoc] using h
-
-omit [Finite G] in
 theorem frN_normalizer_layer_le (H : Subgroup G) :
     normalizer (H : Set G) ≤ normalizer ((CFSG.Open.GLBLayer H : Subgroup G) : Set G) := by
   have hmap : ∀ (e : G ≃* G) (K : Subgroup G),
@@ -104,6 +85,6 @@ theorem fr_normalizer_sylow_le [Fact p.Prime] (_hG : FrobGlobal G) (hl : FrobLoc
     unfold CFSG.Open.GLBConj at hfix
     simpa using hfix
   exact frN_normalizer_layer_le (centralizer ((zpowers x : Subgroup G) : Set G))
-    (frN_normalizer_centralizer_le (zpowers x) hgZ)
+    (normalizer_le_normalizer_CE (zpowers x) hgZ)
 
 end CFSG.LocalAnalysis.RankFourTheoremC.PPointFrobenius

@@ -2,17 +2,13 @@ module
 
 public import CFSG.Timmesfeld.Bridge.RootStructQD
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.Timmesfeld
 
 variable {Γ : Type*} [Group Γ]
-
-theorem orderOf_mul_comm_aux (x y : Γ) : orderOf (y * x) = orderOf (x * y) := by
-  have e : y * x = x⁻¹ * (x * y) * x⁻¹⁻¹ := by group
-  rw [e]
-  exact (SemiconjBy.orderOf_eq x⁻¹ (show x⁻¹ * (x * y) = x⁻¹ * (x * y) * x⁻¹⁻¹ * x⁻¹ by group)).symm
 
 theorem exists_conj_or_conj_mul_of_odd_partner [Finite Γ] {D : Set Γ}
     (hD : IsRootInvolutionSet D) (hN : ∀ g x : Γ, x ∈ D → g * x * g⁻¹ ∈ D)
@@ -26,7 +22,7 @@ theorem exists_conj_or_conj_mul_of_odd_partner [Finite Γ] {D : Set Γ}
   have hn1 : orderOf (a * c) ≠ 1 := fun h => hac1 (orderOf_eq_one_iff.mp h)
   have hnc : ¬ Commute a c := by
     intro hcm
-    have hsq : (a * c) ^ 2 = 1 := (commute_iff_mul_sq_eq_one ha2 hc2).1 hcm
+    have hsq : (a * c) ^ 2 = 1 := (commute_iff_sq_eq_one ha2 hc2).1 hcm
     have h2 : orderOf (a * c) ∣ 2 := orderOf_dvd_of_pow_eq_one hsq
     rcases (Nat.dvd_prime Nat.prime_two).1 h2 with h | h
     · exact hn1 h
@@ -36,7 +32,7 @@ theorem exists_conj_or_conj_mul_of_odd_partner [Finite Γ] {D : Set Γ}
   ·
     exfalso
     have hbc : b * c = c * b :=
-      ((commute_iff_mul_sq_eq_one hb2 hc2).2 (by rw [← hm]; exact pow_orderOf_eq_one _)).eq
+      ((commute_iff_sq_eq_one hb2 hc2).2 (by rw [← hm]; exact pow_orderOf_eq_one _)).eq
     have hbt : Commute b (a * c) := by
       show b * (a * c) = (a * c) * b
       calc b * (a * c) = (b * a) * c := by rw [mul_assoc]
@@ -87,7 +83,7 @@ theorem exists_conj_or_conj_mul_of_odd_partner [Finite Γ] {D : Set Γ}
       omega
   ·
     right
-    have h4 : orderOf (c * b) = 4 := by rw [orderOf_mul_comm_aux]; exact hm
+    have h4 : orderOf (c * b) = 4 := by rw [orderOf_mul_comm']; exact hm
     obtain ⟨x, hxD, -, -, -, hx⟩ :=
       Bridge.exists_conj_eq_mul_of_odd_special hD hN ha hcD hb hnc hoddc h4
         (show Commute a b from hc) habD

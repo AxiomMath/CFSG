@@ -23,31 +23,6 @@ theorem mem_barX_iff {p : ℕ} {X K : Subgroup G} {z : ↥X ⧸ GLAPPrimeCore p 
   · rintro ⟨x, hx, rfl⟩
     exact ⟨x, (Subgroup.mem_subgroupOf).2 hx, rfl⟩
 
-theorem barX_gLBConj_le (p : ℕ) {C : Subgroup G} {j : G} (hj : j ∈ C) (T : Subgroup G) :
-    barX p C (GLBConj j T) ≤
-      GLBConj (QuotientGroup.mk' (GLAPPrimeCore p ↥C) ⟨j, hj⟩) (barX p C T) := by
-  rintro _ ⟨c, hc, rfl⟩
-  have hc' : (c : G) ∈ GLBConj j T := (Subgroup.mem_subgroupOf).1 hc
-  rw [mem_gLBConj, ← map_inv, ← map_mul, ← map_mul]
-  refine ⟨⟨j, hj⟩ * c * ⟨j, hj⟩⁻¹, ?_, rfl⟩
-  show (⟨j, hj⟩ * c * ⟨j, hj⟩⁻¹ : ↥C) ∈ T.subgroupOf C
-  rw [Subgroup.mem_subgroupOf]
-  simpa using mem_gLBConj.1 hc'
-
-theorem barX_gLBConj_of_mem (p : ℕ) {M : Subgroup G} {g : G} (hg : g ∈ M) (K : Subgroup G) :
-    barX p M (GLBConj g K) =
-      GLBConj (QuotientGroup.mk' (GLAPPrimeCore p ↥M) ⟨g, hg⟩) (barX p M K) := by
-  refine le_antisymm (barX_gLBConj_le p hg K) ?_
-  have h := barX_gLBConj_le p (M.inv_mem hg) (GLBConj g K)
-  rw [gLBConj_inv_gLBConj] at h
-  have h2 := gLBConj_mono (QuotientGroup.mk' (GLAPPrimeCore p ↥M) ⟨g, hg⟩) h
-  have e : QuotientGroup.mk' (GLAPPrimeCore p ↥M) (⟨g⁻¹, M.inv_mem hg⟩ : ↥M) =
-      (QuotientGroup.mk' (GLAPPrimeCore p ↥M) ⟨g, hg⟩)⁻¹ := by
-    rw [← map_inv]
-    rfl
-  rw [e, gLBConj_gLBConj_inv] at h2
-  exact h2
-
 variable [Finite G]
 
 theorem gLBConj_X_of_mem {X : Subgroup G} {g : G} (hg : g ∈ X) : GLBConj g X = X :=
@@ -88,7 +63,7 @@ theorem le_normalizer_of_ne {p : ℕ} {X K K' : Subgroup G} (hK : GLAPComponent 
       rw [e]; exact hz
   have hK'g : GLAPComponent p X (GLBConj g K') := comp_conj hK' hgX
   have hbar' : barX p X (GLBConj g K') = barX p X K' := by
-    rw [barX_gLBConj_of_mem p hgX K', hconj]
+    rw [Timmesfeld.ComponentBalance.i113g_barX_gLBConj_eq p hgX K', hconj]
   exact mem_normalizer_iff_gLBConj_eq.2 (glaPComponent_unique hK'g hK' hbar')
 
 end CFSG.HardMathSupport.Solomon.UniquenessMaximal

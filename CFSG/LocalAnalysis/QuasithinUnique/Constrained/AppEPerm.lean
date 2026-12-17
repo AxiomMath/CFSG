@@ -7,6 +7,9 @@ public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Klein
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -58,7 +61,7 @@ theorem normal_le_or_eq_lin2 {L : Subgroup G} (hL : IsShort2 L) {n : ℕ} (hn : 
       exact Subgroup.mem_bot.1 this
     have h2 : (⟨w, hwL⟩ : ↥L) ∈ CFSG.pCore 2 ↥L := by
       rw [← hαk]; exact h1
-    exact (C56.mem_blockQ_iff _).2 h2
+    exact (Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff _).2 h2
   · right
     refine le_antisymm hWL fun l hl => ?_
     have hP2 : IsPGroup 2 ↥(CFSG.pCore 2 ↥L) := CFSG.pCore_isPGroup
@@ -99,7 +102,7 @@ theorem mem_blockQ_of_comm_lin2 {L : Subgroup G} {n : ℕ} (hn : 2 ≤ n) (hlin 
     have hy : y.1 ∈ L := y.2
     have h1 := h y hy
     have h2 : (⟨a * y * a⁻¹ * y⁻¹, L.mul_mem (L.mul_mem (L.mul_mem ha hy) (L.inv_mem ha)) (L.inv_mem hy)⟩ :
-        ↥L) ∈ CFSG.pCore 2 ↥L := (C56.mem_blockQ_iff _).1 h1
+        ↥L) ∈ CFSG.pCore 2 ↥L := (Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff _).1 h1
     rw [← hαk, MonoidHom.mem_ker] at h2
     have h3 : α ⟨a, ha⟩ * α y * (α ⟨a, ha⟩)⁻¹ * (α y)⁻¹ = 1 := by
       rw [← map_inv, ← map_inv, ← map_mul, ← map_mul, ← map_mul]
@@ -107,10 +110,10 @@ theorem mem_blockQ_of_comm_lin2 {L : Subgroup G} {n : ℕ} (hn : 2 ≤ n) (hlin 
     calc α y * α ⟨a, ha⟩ = (α ⟨a, ha⟩ * α y * (α ⟨a, ha⟩)⁻¹ * (α y)⁻¹) * (α y * α ⟨a, ha⟩) := by
           rw [h3, one_mul]
       _ = α ⟨a, ha⟩ * α y := by group
-  rw [CFSG.Walter.sl2_center_eq_bot_of_charTwo] at hc
+  rw [ShultStronglyClosedTI.linearCover_sl_center_eq_bot] at hc
   have h1 : α ⟨a, ha⟩ = 1 := Subgroup.mem_bot.1 hc
   have h2 : (⟨a, ha⟩ : ↥L) ∈ CFSG.pCore 2 ↥L := by rw [← hαk]; exact h1
-  exact (C56.mem_blockQ_iff _).2 h2
+  exact (Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff _).2 h2
 
 omit [Finite G] in
 theorem three_dvd_card_lin2 {L : Subgroup G} {n : ℕ} (hlin : IsLin2Type L n) :
@@ -163,7 +166,7 @@ theorem conjR_cases_generic {L L₂ N : Subgroup G} (hcomm : ∀ a ∈ L, ∀ b 
     exact (Subgroup.eq_of_le_of_card_ge hLN (by rw [hcard, hcard₂])).symm
   exfalso
   have hLN : L ≤ normalizer (L₂ : Set G) :=
-    C5.le_normalizer_of_commute (fun u hu a ha => hcomm u hu a ha)
+    shift_le_normalizer_of_comm (fun u hu a ha => hcomm u hu a ha)
   have hpow : ∀ x ∈ N, ∃ k : ℕ, x ^ (2 ^ k) = 1 := by
     intro x hx
     have hxK : x ∈ L ⊔ L₂ := hNK hx

@@ -11,8 +11,6 @@ namespace CertificateChecks.KernelIvk8McLWt
 open CFSG.KC.Enum CFSG.KC.YoshQ CFSG.KC.Ivk8N CFSG.Sporadic.Recognition.McLAS
   CertificateChecks.KernelSpor CFSG.KS.MulH CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
 
-theorem dims : Dims 275 9 := ⟨by decide, by decide, by decide, by decide⟩
-
 theorem cnt_eq : McLTwoS.cnt = 128 := McLTwo.base.2.2.2.2.1
 
 theorem enum_eq : sylTwoEnum = (hRec 275 9 McLTwoS.cnt McLTwoS.T McLTwoS.PL).1 := by
@@ -50,19 +48,19 @@ theorem letter_eq {z : Int} (hz : z ≠ 0 ∧ z.natAbs ≤ 6) :
   · have e : z.toNat - 1 = z.natAbs - 1 := by omega
     rw [ite_eq_left h, ite_eq_left h, wtElem_eq hi, e, gs_getD hi]
   · have e : (-z).toNat - 1 = z.natAbs - 1 := by omega
-    rw [ite_eq_right h, ite_eq_right h, wtElem_eq hi, invT_tabN' dims, e, gis_getD hi]
+    rw [ite_eq_right h, ite_eq_right h, wtElem_eq hi, invT_tabN' KernelIvk8McL.dims, e, gis_getD hi]
 
 theorem wordT_eq : ∀ wd : List Int, (∀ l ∈ wd, l ≠ 0 ∧ l.natAbs ≤ 6) →
     wordT 275 wtLetterT wd = tabN 275 9 (evalN 275 9 wtGs wtGis wd)
   | [], _ => by
     simp only [wordT, List.foldr_nil, CFSG.KC.Ivk8N.evalN]
-    exact idT_tabN' dims
+    exact idT_tabN' KernelIvk8McL.dims
   | l :: wd, h => by
     have ih := wordT_eq wd fun l' hl' => h l' (List.mem_cons_of_mem _ hl')
     have e : wordT 275 wtLetterT (l :: wd) =
         (wordT 275 wtLetterT wd).map (fun t => (wtLetterT l)[t.toNat]!) := rfl
     rw [e, map_eq_compT' (n := 275) (by rw [ih, size_tabN]), ih,
-      letter_eq (h l List.mem_cons_self), compT_tabN' dims, CFSG.KC.Ivk8N.evalN]
+      letter_eq (h l List.mem_cons_self), compT_tabN' KernelIvk8McL.dims, CFSG.KC.Ivk8N.evalN]
 
 theorem rels_letters : ∀ r ∈ wtRels, ∀ l ∈ r.1 ++ r.2, l ≠ 0 ∧ l.natAbs ≤ 6 := by
   decide +kernel
@@ -74,10 +72,10 @@ theorem wtCheck_true : wtCheck = true := by
   unfold wtCheck
   simp only [Bool.and_eq_true]
   refine ⟨⟨⟨⟨rfl, ?_⟩, ?_⟩, ?_⟩, ?_⟩
-  · refine allIn_eq_true.2 fun i _ hi => ?_
+  · refine CFSG.KS.PK.mth_allIn_iff.2 fun i _ hi => ?_
     rw [enum_size]
     exact decide_eq_true (idx_lt hi)
-  · refine allIn_eq_true.2 fun i _ hi => ?_
+  · refine CFSG.KS.PK.mth_allIn_iff.2 fun i _ hi => ?_
     have hk : wtIdx[i]! < sylTwoEnum.size := by
       rw [enum_size]
       exact idx_lt hi
@@ -88,7 +86,7 @@ theorem wtCheck_true : wtCheck = true := by
   · rw [List.all_eq_true]
     intro r hr
     rw [wordT_eq r.1 fun l hl => rels_letters r hr l (List.mem_append_left _ hl),
-      wordT_eq r.2 fun l hl => rels_letters r hr l (List.mem_append_right _ hl), beq_tabN dims]
+      wordT_eq r.2 fun l hl => rels_letters r hr l (List.mem_append_right _ hl), beq_tabN KernelIvk8McL.dims]
     exact List.all_eq_true.1 wtRelsN_ok r hr
   · rw [List.all_eq_true]
     intro r hr

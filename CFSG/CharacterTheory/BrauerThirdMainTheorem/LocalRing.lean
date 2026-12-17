@@ -16,61 +16,6 @@ theorem one_not_mem (m : Ideal BlocksAlgInt) (hm : m.IsMaximal) :
     (1 : BlocksAlgInt) ∉ m := by
   exact fun hone => hm.ne_top (Ideal.eq_top_of_isUnit_mem m hone isUnit_one)
 
-theorem denominator_ne_zero (m : Ideal BlocksAlgInt) {denominator : BlocksAlgInt}
-    (hdenominator : denominator ∉ m) : (denominator : ℂ) ≠ 0 := by
-  intro hzero
-  apply hdenominator
-  have : denominator = 0 := Subtype.ext hzero
-  simpa only [this] using m.zero_mem
-
-theorem localRing_of_algInt (m : Ideal BlocksAlgInt) (hm : m.IsMaximal)
-    (value : BlocksAlgInt) : (value : ℂ) ∈ BlocksLocalRing m := by
-  exact ⟨value, 1, one_not_mem m hm, by simp⟩
-
-theorem localRing_zero (m : Ideal BlocksAlgInt) (hm : m.IsMaximal) :
-    (0 : ℂ) ∈ BlocksLocalRing m := by
-  simpa using localRing_of_algInt m hm 0
-
-theorem localRing_one (m : Ideal BlocksAlgInt) (hm : m.IsMaximal) :
-    (1 : ℂ) ∈ BlocksLocalRing m := by
-  simpa using localRing_of_algInt m hm 1
-
-theorem localRing_neg (m : Ideal BlocksAlgInt) {value : ℂ}
-    (hvalue : value ∈ BlocksLocalRing m) : -value ∈ BlocksLocalRing m := by
-  obtain ⟨numerator, denominator, hdenominator, rfl⟩ := hvalue
-  exact ⟨-numerator, denominator, hdenominator, by simp [neg_div]⟩
-
-theorem localRing_add (m : Ideal BlocksAlgInt) (hm : m.IsMaximal) {left right : ℂ}
-    (hleft : left ∈ BlocksLocalRing m) (hright : right ∈ BlocksLocalRing m) :
-    left + right ∈ BlocksLocalRing m := by
-  obtain ⟨numLeft, denLeft, hdenLeft, rfl⟩ := hleft
-  obtain ⟨numRight, denRight, hdenRight, rfl⟩ := hright
-  refine ⟨numLeft * denRight + numRight * denLeft, denLeft * denRight,
-    fun hproduct => ?_, ?_⟩
-  · exact (hm.isPrime.mem_or_mem hproduct).elim hdenLeft hdenRight
-  · change (numLeft : ℂ) / denLeft + (numRight : ℂ) / denRight =
-      ((numLeft : ℂ) * denRight + (numRight : ℂ) * denLeft) /
-        ((denLeft : ℂ) * denRight)
-    simpa only [mul_comm] using
-      div_add_div (numLeft : ℂ) (numRight : ℂ)
-        (denominator_ne_zero m hdenLeft) (denominator_ne_zero m hdenRight)
-
-theorem localRing_mul (m : Ideal BlocksAlgInt) (hm : m.IsMaximal) {left right : ℂ}
-    (hleft : left ∈ BlocksLocalRing m) (hright : right ∈ BlocksLocalRing m) :
-    left * right ∈ BlocksLocalRing m := by
-  obtain ⟨numLeft, denLeft, hdenLeft, rfl⟩ := hleft
-  obtain ⟨numRight, denRight, hdenRight, rfl⟩ := hright
-  refine ⟨numLeft * numRight, denLeft * denRight, fun hproduct => ?_, ?_⟩
-  · exact (hm.isPrime.mem_or_mem hproduct).elim hdenLeft hdenRight
-  · change (numLeft : ℂ) / denLeft * ((numRight : ℂ) / denRight) =
-      ((numLeft : ℂ) * numRight) / ((denLeft : ℂ) * denRight)
-    exact div_mul_div_comm _ _ _ _
-
-theorem localRing_sub (m : Ideal BlocksAlgInt) (hm : m.IsMaximal) {left right : ℂ}
-    (hleft : left ∈ BlocksLocalRing m) (hright : right ∈ BlocksLocalRing m) :
-    left - right ∈ BlocksLocalRing m := by
-  simpa only [sub_eq_add_neg] using localRing_add m hm hleft (localRing_neg m hright)
-
 theorem localMaxIdeal_subset (m : Ideal BlocksAlgInt) :
     BlocksLocalMaxIdeal m ⊆ BlocksLocalRing m := by
   rintro value ⟨numerator, denominator, _, hdenominator, hvalue⟩
@@ -131,18 +76,6 @@ theorem localMaxIdeal_trans (m : Ideal BlocksAlgInt) (hm : m.IsMaximal)
   convert localMaxIdeal_add m hm hleft hright using 1
   ring
 
-theorem localRing_sum (m : Ideal BlocksAlgInt) (hm : m.IsMaximal) {index : Type*}
-    (indices : Finset index) (values : index → ℂ)
-    (hvalues : ∀ entry ∈ indices, values entry ∈ BlocksLocalRing m) :
-    (∑ entry ∈ indices, values entry) ∈ BlocksLocalRing m := by
-  classical
-  induction indices using Finset.induction_on with
-  | empty => simpa using localRing_zero m hm
-  | @insert entry indices hentry hinduction =>
-      rw [Finset.sum_insert hentry]
-      exact localRing_add m hm (hvalues entry (Finset.mem_insert_self entry indices))
-        (hinduction (fun other hother => hvalues other (Finset.mem_insert_of_mem hother)))
-
 theorem localMaxIdeal_sum (m : Ideal BlocksAlgInt) (hm : m.IsMaximal) {index : Type*}
     (indices : Finset index) (values : index → ℂ)
     (hvalues : ∀ entry ∈ indices, values entry ∈ BlocksLocalMaxIdeal m) :
@@ -201,5 +134,15 @@ theorem common_denominator (m : Ideal BlocksAlgInt) (hm : m.IsMaximal) {index : 
           ((oldDenominator : ℂ) * newDenominator) * values other
         rw [hcoefficient]
         ring
+
+end CFSG.BrauerThirdMainTheorem.Helpers
+
+end
+
+namespace CFSG.BrauerThirdMainTheorem.Helpers
+
+public theorem localRing_natCast (m : Ideal BlocksAlgInt) (hm : m.IsMaximal) (number : ℕ) :
+    (number : ℂ) ∈ BlocksLocalRing m := by
+  simpa only [SubringClass.coe_natCast] using BlockSectionOrthogonality.Helpers.algebraicInteger_mem_localRing m hm (number : BlocksAlgInt)
 
 end CFSG.BrauerThirdMainTheorem.Helpers

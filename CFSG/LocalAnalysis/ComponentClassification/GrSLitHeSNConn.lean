@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSNMove
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PerfectSubgroupLeTwoResidual
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -12,21 +16,6 @@ open CFSG Subgroup CFSG.Sporadic.HeldB CFSG.ComponentClassification.UnbalancedLa
 open scoped commutatorElement
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem mem_twoResidualOf_top' [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a) (a : X) :
-    a ∈ GorensteinWalter.twoResidualOf (⊤ : Subgroup X) := by
-  have hcomm : ⁅(⊤ : Subgroup X), (⊤ : Subgroup X)⁆ = (⊤ : Subgroup X) := by
-    rcases (Subgroup.commutator_normal (⊤ : Subgroup X) ⊤).eq_bot_or_eq_top with h | h
-    · exfalso
-      obtain ⟨x, y, hxy⟩ := hnab
-      apply hxy
-      have h1 : ⁅x, y⁆ ∈ ⁅(⊤ : Subgroup X), (⊤ : Subgroup X)⁆ :=
-        Subgroup.commutator_mem_commutator (mem_top x) (mem_top y)
-      rw [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
-      exact h1
-    · exact h
-  have hperf : Group.IsPerfect ↥(⊤ : Subgroup X) := Subgroup.isPerfect_iff.mpr hcomm
-  exact GorensteinWalter.perfect_subgroup_le_twoResidualOf ⊤ ⊤ le_rfl hperf (mem_top a)
 
 namespace Setting
 
@@ -40,7 +29,7 @@ theorem card_inf_eq_of_isSylow
     Nat.card ↥(T ⊓ K) = 1024 := by
   have h1 := HeNormal.card_inf_eq_of_normal e₁ (le_inf h.le_normalizer le_normalizer)
     inf_le_right hT₁
-  rwa [HeDiag.inf_normalizer_inf] at h1
+  rwa [inf_normalizer_inf] at h1
 
 section Conn
 
@@ -83,7 +72,7 @@ theorem exists_conn_of_not_le (hMax : MaximalTwoComponentInputHe)
       have h1 := card_le_of_le hFT
       rw [hb, card_bot, hF8] at h1
       omega
-    obtain ⟨z, hzT, hz2, hzc⟩ := exists_central_involution hT2 le_rfl le_normalizer hTne
+    obtain ⟨z, hzT, hz2, hzc⟩ := exists_involution_center hT2 le_rfl le_normalizer hTne
     have hzz : z * z = 1 := by rw [← pow_two, ← hz2, pow_orderOf_eq_one]
     have hzK : z ∈ normalizer (K : Set X) :=
       ((h.centralizer_le_normalizer hMax).trans h.normalizer_L_le)
@@ -113,11 +102,11 @@ theorem exists_conn_of_not_le (hMax : MaximalTwoComponentInputHe)
       orderOf_eq_prime (by rw [pow_two]; exact hFe.2 d hdF) fun h1 => hdc (h1 ▸ one_mem _)
     have hF₂F : zpowers c ⊔ zpowers d ≤ F := sup_le (zpowers_le.mpr hcF) (zpowers_le.mpr hdF)
     have hF₂4 : Nat.card ↥(zpowers c ⊔ zpowers d) = 4 := by
-      rw [card_sup_zpowers hd2 hdc (GrSLit.mem_normalizer_of_commute fun x hx =>
+      rw [card_sup_zpowers hd2 hdc (normalizer_of_commute fun x hx =>
         hFe.1 d hdF x (zpowers_le.mpr hcF hx)), Nat.card_zpowers, hc2]
     have hzF₂ : z ∉ zpowers c ⊔ zpowers d := fun hz => hzF (hF₂F hz)
     have hF''8 : Nat.card ↥(zpowers c ⊔ zpowers d ⊔ zpowers z) = 8 := by
-      rw [card_sup_zpowers hz2 hzF₂ (GrSLit.mem_normalizer_of_commute fun x hx =>
+      rw [card_sup_zpowers hz2 hzF₂ (normalizer_of_commute fun x hx =>
         (hzc x (hFT (hF₂F hx))).symm), hF₂4]
     have hF''e : IsElemTwo (zpowers c ⊔ zpowers d ⊔ zpowers z) :=
       (hFe.mono hF₂F).sup (isElemTwo_zpowers hzz) fun x hx y hy => by
@@ -126,9 +115,9 @@ theorem exists_conn_of_not_le (hMax : MaximalTwoComponentInputHe)
     have hF''T : zpowers c ⊔ zpowers d ⊔ zpowers z ≤ T :=
       sup_le (hF₂F.trans hFT) (zpowers_le.mpr hzT)
     have hF''K : ¬ zpowers c ⊔ zpowers d ⊔ zpowers z ≤ normalizer (K : Set X) := fun hle =>
-      hcK (hle (mem_sup_left (mem_sup_left (mem_zpowers c))))
+      hcK (hle (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers c))))
     have hz₀ : z ∈ (zpowers c ⊔ zpowers d ⊔ zpowers z) ⊓ normalizer (K : Set X) :=
-      mem_inf.mpr ⟨mem_sup_right (mem_zpowers z), hzK⟩
+      mem_inf.mpr ⟨Subgroup.mem_sup_right (mem_zpowers z), hzK⟩
     have hdvd'' : Nat.card ↥((zpowers c ⊔ zpowers d ⊔ zpowers z) ⊓ normalizer (K : Set X)) ∣
         8 := hF''8 ▸ card_dvd_of_le inf_le_left
     have hne8'' :
@@ -174,7 +163,7 @@ theorem isThreeConnected (hMax : MaximalTwoComponentInputHe) (h64 : HeldSylowEle
   obtain ⟨e₁⟩ := h.heldK
   have h1024 := h.card_inf_eq_of_isSylow e₁ hT₁
   have h1024' : Nat.card ↥(T ⊓ normalizer (K : Set X) ⊓ K) = 1024 := by
-    rw [HeDiag.inf_normalizer_inf]; exact h1024
+    rw [inf_normalizer_inf]; exact h1024
   have h3₁ := HeNormal.isThreeConnected_of_normal e₁ h64 hOut (hT2.to_le inf_le_left)
     inf_le_right h1024'
   obtain ⟨E, hET, -, hEe, hE64⟩ :=
@@ -203,13 +192,13 @@ theorem three_le_pRank_centralizer (e₁ : K ⧸ pPrimeCore 2 ↥K ≃* Blueprin
     3 ≤ pRank 2 ↥(T ⊓ centralizer ({t} : Set X)) := by
   have hT₁2 : IsPGroup 2 ↥(T ⊓ normalizer (K : Set X)) := hT2.to_le inf_le_left
   have h1024' : Nat.card ↥(T ⊓ normalizer (K : Set X) ⊓ K) = 1024 := by
-    rw [HeDiag.inf_normalizer_inf]; exact h1024
+    rw [inf_normalizer_inf]; exact h1024
   by_cases htK : t ∈ normalizer (K : Set X)
   · obtain ⟨F, hFS, hFC, hFe, hF8⟩ := HeDiag.exists_eight_fixed e₁ h64 hOut
       (inf_le_right : T ⊓ normalizer (K : Set X) ≤ _) hT₁2 h1024' (mem_inf.mpr ⟨htT, htK⟩) htt
     exact three_le_pRank_of_le hFe (by omega)
       (le_inf (hFS.trans (inf_le_left.trans inf_le_left)) hFC)
-  · have hKt : conjugate K t ≠ K := fun e => htK (mem_normalizer_of_conjugate_eq e)
+  · have hKt : conjugate K t ≠ K := fun e => htK (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq e)
     obtain ⟨hY, hinj, hψT⟩ := h.doubleHom_facts e₁ hT2 hTM htT hKt
     obtain ⟨E, hET, -, hEe, hE64⟩ :=
       exists_elem_sixtyFour e₁ h64 inf_le_right (hT2.to_le inf_le_left) h1024

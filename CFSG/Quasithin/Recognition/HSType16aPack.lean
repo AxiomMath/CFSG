@@ -3,14 +3,13 @@ module
 public import CFSG.Quasithin.Recognition.HSType15a
 public import CFSG.Quasithin.H13.L32AC50aPack
 public import CFSG.Permutation.FinPackInv
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
 namespace CFSG.Quasithin.HSType.Pack16a
 
 open Equiv CFSG.Permutation.FinPack CFSG.Quasithin.H13.L32A.C.Alt7Pack
-
-theorem h6 : (6 : ℕ) ≤ 16 := by norm_num
 
 @[expose] def actF (f : Fin 6 → Fin 6) (v : SpV) : SpV :=
   v 0 • (duadPt (f 0) + duadPt (f 1)) + v 1 • (duadPt (f 1) + duadPt (f 2)) +
@@ -44,7 +43,7 @@ theorem h6 : (6 : ℕ) ≤ 16 := by norm_num
 theorem mem_lamS_K : ∀ σ : Perm (Fin 6), σ ∈ lamS ↔ memK (enc σ) lamC = true := by
   have hc := card_lamS
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype] at hc
-  refine mem_iff_count h6 (· ∈ lamS) lamP (fun σ => ?_) lamC (by decide +kernel)
+  refine mem_iff_count six_le (· ∈ lamS) lamP (fun σ => ?_) lamC (by decide +kernel)
     (le_of_eq_of_le hc (by decide +kernel))
   rw [lamP, decide_eq_true_iff]
   exact mem_lamS_iff_basis σ
@@ -52,7 +51,7 @@ theorem mem_lamS_K : ∀ σ : Perm (Fin 6), σ ∈ lamS ↔ memK (enc σ) lamC =
 theorem mem_stabS_K : ∀ σ : Perm (Fin 6), σ ∈ stabS ↔ memK (enc σ) stabC = true := by
   have hc := card_stabS
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype] at hc
-  refine mem_iff_count h6 (· ∈ stabS) stabP (fun σ => ?_) stabC (by decide +kernel)
+  refine mem_iff_count six_le (· ∈ stabS) stabP (fun σ => ?_) stabC (by decide +kernel)
     (le_of_eq_of_le hc (by decide +kernel))
   rw [stabP, decide_eq_true_iff]
   exact Iff.rfl
@@ -60,7 +59,7 @@ theorem mem_stabS_K : ∀ σ : Perm (Fin 6), σ ∈ stabS ↔ memK (enc σ) stab
 theorem mem_fixS_K : ∀ σ : Perm (Fin 6), σ ∈ fixS ↔ memK (enc σ) fixC = true := by
   have hc := card_fixS
   rw [Nat.card_eq_fintype_card, Fintype.card_subtype] at hc
-  refine mem_iff_count h6 (· ∈ fixS) fixP (fun σ => ?_) fixC (by decide +kernel)
+  refine mem_iff_count six_le (· ∈ fixS) fixP (fun σ => ?_) fixC (by decide +kernel)
     (le_of_eq_of_le hc (by decide +kernel))
   rw [fixP, decide_eq_true_iff]
   exact Iff.rfl
@@ -90,7 +89,7 @@ theorem enc_βS : enc βS = betaC := by decide +kernel
 theorem enc_σS0 : enc σS0 = sigmaC := by decide +kernel
 
 theorem enc_σS0_inv : enc σS0⁻¹ = sigmaInvC := by
-  rw [enc_inv_invCK h6, enc_σS0]
+  rw [enc_inv_invCK six_le, enc_σS0]
   decide +kernel
 
 @[expose] def evenInvC : List ℕ := [3298320, 5509170, 1061460]
@@ -106,22 +105,22 @@ theorem enc_σS0_inv : enc σS0⁻¹ = sigmaInvC := by
 
 theorem normK_iff (ρ : Perm (Fin 6)) :
     (ρ * αS * ρ⁻¹ ∈ lamS ∧ ρ * βS * ρ⁻¹ ∈ lamS) ↔ normK (enc ρ) = true := by
-  rw [mem_lamS_K, mem_lamS_K, enc_mul h6, enc_mul h6, enc_mul h6, enc_mul h6, enc_inv_invCK h6,
+  rw [mem_lamS_K, mem_lamS_K, enc_mul six_le, enc_mul six_le, enc_mul six_le, enc_mul six_le, enc_inv_invCK six_le,
     enc_αS, enc_βS, normK, normK2, Bool.and_eq_true]
 
 @[expose] noncomputable def invertsK (c : ℕ) : Bool :=
   Nat.beq (mulK 6 (mulK 6 c sigmaC) (invCK 6 c)) sigmaInvC
 
 theorem invertsK_iff (ρ : Perm (Fin 6)) : invertsK (enc ρ) = true ↔ ρ * σS0 * ρ⁻¹ = σS0⁻¹ := by
-  rw [invertsK, ← enc_σS0, ← enc_σS0_inv, ← enc_inv_invCK h6, ← enc_mul h6, ← enc_mul h6,
-    beq_enc_iff h6]
+  rw [invertsK, ← enc_σS0, ← enc_σS0_inv, ← enc_inv_invCK six_le, ← enc_mul six_le, ← enc_mul six_le,
+    beq_enc_iff six_le]
 
 theorem invertsK_of (ρ : Perm (Fin 6)) (h : ρ * σS0 * ρ⁻¹ = σS0⁻¹) : invertsK (enc ρ) = true :=
   (invertsK_iff ρ).2 h
 
 theorem involK_iff (ρ : Perm (Fin 6)) :
     Nat.beq (mulK 6 (enc ρ) (enc ρ)) one6 = true ↔ ρ * ρ = 1 := by
-  rw [← enc_mul h6, ← enc_one6, beq_enc_iff h6]
+  rw [← enc_mul six_le, ← enc_one6, beq_enc_iff six_le]
 
 theorem involK_of (ρ : Perm (Fin 6)) (h : ρ * ρ = 1) :
     Nat.beq (mulK 6 (enc ρ) (enc ρ)) one6 = true :=
@@ -138,7 +137,7 @@ theorem not_mem_of_K {p : Perm (Fin 6) → Prop} {L : List ℕ}
 theorem fpf_of_K (σ : Perm (Fin 6)) (h : fpfK (enc σ) = true) : ∀ x, σ x ≠ x := by
   intro x hx
   have h1 := allLtK_iff.1 h x x.isLt
-  rw [rd_enc h6 σ x, hx, Nat.beq_refl] at h1
+  rw [rd_enc six_le σ x, hx, Nat.beq_refl] at h1
   exact absurd h1 (by decide)
 
 @[expose] noncomputable def q7 (c : ℕ) : Bool :=
@@ -175,7 +174,7 @@ theorem ellC_ok : allK (fun c => memK c stabC && normK c && normK (invCK 6 c)) e
 
 theorem pow3K_of (ρ : Perm (Fin 6)) (h : ρ ^ 3 = 1) :
     Nat.beq (powK 6 one6 (enc ρ) 3) one6 = true := by
-  rw [← enc_one6, ← enc_pow h6, h, Nat.beq_refl]
+  rw [← enc_one6, ← enc_pow six_le, h, Nat.beq_refl]
 
 @[expose] noncomputable def q1 (c : ℕ) : Bool :=
   inLam0 c || normK c || memK (powK 6 one6 c 3) fixC || evenK 6 c

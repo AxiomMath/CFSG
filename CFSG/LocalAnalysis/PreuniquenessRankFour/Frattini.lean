@@ -1,37 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.Helpers
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
 namespace CFSG.PreuniquenessRankFour.Helpers
 
 universe u
-
-theorem normal_coatom_quotient_isSimpleGroup
-    {source : Type u} [Group source]
-    (maximal : Subgroup source) [maximal.Normal] (hmaximal : IsCoatom maximal) :
-    IsSimpleGroup (source ⧸ maximal) := by
-  let : Nontrivial (source ⧸ maximal) := QuotientGroup.nontrivial_iff.mpr hmaximal.ne_top
-  constructor
-  intro subgroup hnormal
-  have hcontained : maximal ≤ subgroup.comap (QuotientGroup.mk' maximal) := by
-    intro element helement
-    change (QuotientGroup.mk' maximal) element ∈ subgroup
-    rw [show (QuotientGroup.mk' maximal) element = 1 from
-      (QuotientGroup.eq_one_iff element).mpr helement]
-    exact subgroup.one_mem
-  by_cases hequal : subgroup.comap (QuotientGroup.mk' maximal) = maximal
-  · left
-    apply Subgroup.comap_injective (QuotientGroup.mk'_surjective maximal)
-    rw [hequal]
-    ext element
-    exact (QuotientGroup.eq_one_iff element).symm
-  · right
-    have htop : subgroup.comap (QuotientGroup.mk' maximal) = ⊤ :=
-      hmaximal.lt_iff.mp (lt_of_le_of_ne hcontained (Ne.symm hequal))
-    apply Subgroup.comap_injective (QuotientGroup.mk'_surjective maximal)
-    rw [htop, Subgroup.comap_top]
 
 theorem pGroup_coatom_quotient_card
     {source : Type u} [Group source] [Finite source]
@@ -46,7 +22,7 @@ theorem pGroup_coatom_quotient_card
   let : maximal.Normal := Subgroup.NormalizerCondition.normal_of_coatom maximal
     Group.normalizerCondition_of_isNilpotent hmaximal
   let : IsSimpleGroup (source ⧸ maximal) :=
-    normal_coatom_quotient_isSimpleGroup maximal hmaximal
+    quotient_simple_of_coatom maximal hmaximal
   have hquotient := hgroup.to_quotient maximal
   let : IsMulCommutative (source ⧸ maximal) :=
     ⟨⟨pGroup_commutative_of_simple prime (Fact.out) hquotient⟩⟩
@@ -84,7 +60,7 @@ theorem pGroup_commutator_le_frattini
   let : maximal.Normal := Subgroup.NormalizerCondition.normal_of_coatom maximal
     Group.normalizerCondition_of_isNilpotent hmaximal
   let : IsSimpleGroup (source ⧸ maximal) :=
-    normal_coatom_quotient_isSimpleGroup maximal hmaximal
+    quotient_simple_of_coatom maximal hmaximal
   apply Subgroup.Normal.quotient_commutative_iff_commutator_le.mp
   exact IsMulCommutative.of_comm
     (pGroup_commutative_of_simple prime Fact.out (hgroup.to_quotient maximal))

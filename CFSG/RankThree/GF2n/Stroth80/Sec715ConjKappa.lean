@@ -21,7 +21,7 @@ theorem nondegenerate_polarBilin_comp {K V W : Type*} [Field K] [AddCommGroup V]
     (f : V ≃ₗ[K] W) : (polarBilin (Qf.comp (f : V →ₗ[K] W))).Nondegenerate := by
   have key : ∀ x y : V, polarBilin (Qf.comp (f : V →ₗ[K] W)) x y = polarBilin Qf (f x) (f y) := by
     intro x y
-    simp only [polarBilin_apply_apply, polar, QuadraticMap.comp_apply, LinearEquiv.coe_coe,
+    simp only [polarBilin_apply_apply, polar, QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap,
       map_add]
   refine ⟨fun x hx => f.injective ?_, fun y hy => f.injective ?_⟩
   · rw [map_zero]
@@ -267,7 +267,7 @@ theorem Ctx.sec715_kappa (hLS : S715L.Sec715LayerSplitStatement) (h34 : Stroth34
       intro r' hr' v
       have hrR : (r' : Mbar M Q) ∈ bar M Q (Rt M (LB M Q B) t) := Subgroup.mem_subgroupOf.mp hr'
       have hv' : (v : M₀.E) ∈ hc.VtSub hS.model t := hTt1 ▸ v.2
-      simp only [QuadraticMap.comp_apply, LinearEquiv.coe_coe, he₈, LinearEquiv.trans_apply]
+      simp only [QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap, he₈, LinearEquiv.trans_apply]
       have h1 : LinearEquiv.ofEq _ _ hTt1 ⟨S715L.hAct hS r' v, hRV r' hr' v v.2⟩ =
           ⟨(ρ ((⟨(r' : Mbar M Q), hrR⟩ : ↥(bar M Q (Rt M (LB M Q B) t))) : Mbar M Q)).toAdd
             ((⟨(v : M₀.E), hv'⟩ : ↥(hc.VtSub hS.model t)) : M₀.E),

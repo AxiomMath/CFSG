@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.SP.Local.SPLWt1
 public import CFSG.GH74.GLS.SP.Local.SPLSet
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -52,7 +55,7 @@ theorem spl3X_of_sl2 (D : SPLNot3 G) (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D
   obtain ⟨k, -, hqk⟩ := hs.q_pow
   have hHX : Normalizes D.H X := by
     intro h hh x hx
-    obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute (H₁_H₂_comm D hs h1) hh
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (H₁_H₂_comm D hs h1) hh
     have hbx : b * x = x * b := (hs.comps.comm x (hXK hx) b (H₂_le_K₂ D hs h1 hb)).symm
     have e : a * b * x * (a * b)⁻¹ = a * x * a⁻¹ := by
       calc a * b * x * (a * b)⁻¹ = a * (b * x) * b⁻¹ * a⁻¹ := by group
@@ -135,7 +138,7 @@ theorem spl3X_of_sl2 (D : SPLNot3 G) (hs : SPLSetup D.toSPLNot0) (h1 : SPL2Set D
     { X₁_le := hX₁ ▸ hXK
       X₁'_le := hX₁' ▸ conjBy_le_of_mem h1.w₁_mem hXK
       X₁_card := hX₁ ▸ hXc
-      X₁'_card := by rw [hX₁', card_conjBy]; exact hXc
+      X₁'_card := by rw [hX₁', Stage4.Rest.card_conjBy']; exact hXc
       X₁_eab := hX₁ ▸ hXe
       X₁'_eab := hX₁' ▸ isEAb_conjBy hXe _
       X₁_ne := by rw [hX₁, hX₁']; exact hXne

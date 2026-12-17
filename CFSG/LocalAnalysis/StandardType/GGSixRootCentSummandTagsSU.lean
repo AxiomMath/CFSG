@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummandStructPSL
 public import CFSG.LieType.Steinberg.CentralExt.SUTwo
 public import CFSG.LieType.Steinberg.CentralExt.SUThreeOrder
 public import CFSG.LieType.Universal.Unitary.Clause0
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_4
 
 public section
 
@@ -213,7 +215,7 @@ theorem mem_suRad_sup_of_corner {x : SU σ (k + 2)}
   have hr : (iotaHom Bsu)⁻¹ * x ∈ suRad σ k := mem_suRad.mpr ⟨hrC, hrcorner, hrmid⟩
   have hxe : x = iotaHom Bsu * ((iotaHom Bsu)⁻¹ * x) := by rw [mul_inv_cancel_left]
   rw [hxe]
-  exact mul_mem (mem_sup_right ⟨Bsu, rfl⟩) (mem_sup_left hr)
+  exact mul_mem (Subgroup.mem_sup_right ⟨Bsu, rfl⟩) (Subgroup.mem_sup_left hr)
 
 theorem corner_norm {x : SU σ (k + 2)}
     (hx : x ∈ centralizer ({ggInvSU σ (k + 2) 1} : Set (SU σ (k + 2)))) :
@@ -280,11 +282,6 @@ theorem ker_comp_iotaHom_le {σ : F ≃+* F} (ψ : SU σ (k + 2) →* G)
   rw [map_mul, map_mul]
   exact mem_center_iff.mp hιB (iotaHom B')
 
-omit [Finite F] [CharP F 2] in
-theorem perm_three_center : ∀ z : Equiv.Perm (Fin 3),
-    (∀ g : Equiv.Perm (Fin 3), g * z = z * g) → z = 1 := by
-  decide +kernel
-
 theorem exists_equiv_sl2 (hF : Nat.card F = (2 ^ f) ^ 2) :
     Nonempty (Matrix.SpecialLinearGroup (Fin 2)
         (CFSG.LieType.Steinberg.fixedSubfield F 2 f) ≃* SU (unitaryInvolution F 2 f) 2) ∧
@@ -307,7 +304,7 @@ theorem isQuasisimple_su (hF : Nat.card F = (2 ^ f) ^ 2)
 theorem nonempty_su2_equiv_perm (hF : Nat.card F = (2 ^ f) ^ 2) (hq : 2 ^ f = 2) :
     Nonempty (SU (unitaryInvolution F 2 f) 2 ≃* Equiv.Perm (Fin 3)) := by
   obtain ⟨⟨e⟩, hcard⟩ := exists_equiv_sl2 hF
-  obtain ⟨e3⟩ := RCSPSL.nonempty_sl2_equiv_perm (F := CFSG.LieType.Steinberg.fixedSubfield F 2 f)
+  obtain ⟨e3⟩ := LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.Lin.nonempty_mulEquiv_perm_three_of_card_two (K := CFSG.LieType.Steinberg.fixedSubfield F 2 f)
     (by rw [hcard, hq])
   exact ⟨e.symm.trans e3⟩
 
@@ -370,7 +367,7 @@ theorem derivedAt_su (hF : Nat.card F = (2 ^ f) ^ 2) {p : ℕ} (hp : p.Prime) (h
       rw [map_pow]
       simpa using congrArg Subtype.val hj
     have hc := hkerι h1
-    have hc' : e (B ^ 2 ^ j) = 1 := perm_three_center _ fun g => by
+    have hc' : e (B ^ 2 ^ j) = 1 := perm_fin_three_central_eq_one _ fun g => by
       obtain ⟨g', rfl⟩ := e.surjective g
       rw [← map_mul, ← map_mul, mem_center_iff.mp hc g']
     exact e.injective (by rw [hc', map_one])

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.SmithB45MatIndM23Gen
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -82,7 +83,7 @@ theorem m23_exists_std
       mul_apply_eq_comp]
   have hsurj := indMap_surjective ρ closure_m23g hirr m23t ψ hK hψ0 (by norm_num)
   have hflag : m23FlagOK i = true := by
-    obtain ⟨-, h0, h1, h2⟩ := m23_ind_checks
+    obtain ⟨-, h0, h1, h2⟩ := Certificates.certificate260430
     interval_cases i
     · exact h0
     · exact h1

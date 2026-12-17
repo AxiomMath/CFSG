@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS.SymNatBasic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -49,10 +51,6 @@ theorem vcoord_prod (S : Finset (Fin n)) (f : Fin n → ↥(coreMod n)) (j : Fin
   induction S using Finset.induction_on with
   | empty => simp [vcoord_one]
   | insert a S ha ih => rw [Finset.prod_insert ha, Finset.sum_insert ha, vcoord_mul, ih]
-
-theorem zmod_two_eq_ite (x : ZMod 2) : x = if x = 1 then 1 else 0 := by
-  revert x
-  decide
 
 theorem even_card_support (d : ↥(coreMod n)) :
     Even (Finset.univ.filter (fun i => vcoord d i = 1)).card := by
@@ -106,23 +104,6 @@ theorem closure_uvec (hn : Odd n) : Subgroup.closure (Set.range (uvec hn)) = ⊤
 @[expose] def altOrb (n : ℕ) (d : ↥(coreMod n)) : Set ↥(coreMod n) :=
   {w | ∃ σ ∈ alternatingGroup (Fin n), w = coreAct n σ d}
 
-theorem exists_alt_apply_eq (h3 : 3 ≤ n) (i j : Fin n) :
-    ∃ σ ∈ alternatingGroup (Fin n), σ i = j := by
-  by_cases hij : i = j
-  · exact ⟨1, Subgroup.one_mem _, by simp [hij]⟩
-  have hcard : ({i, j} : Finset (Fin n)).card < (Finset.univ : Finset (Fin n)).card := by
-    have h2 : ({i, j} : Finset (Fin n)).card ≤ 2 := Finset.card_le_two
-    simp only [Finset.card_univ, Fintype.card_fin]
-    omega
-  obtain ⟨k, -, hk⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
-  refine ⟨Equiv.swap i k * Equiv.swap i j, ?_, ?_⟩
-  · rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul,
-      Equiv.Perm.sign_swap (fun h => hk.1 h.symm), Equiv.Perm.sign_swap hij]
-    decide
-  · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left,
-      Equiv.swap_apply_of_ne_of_ne (Ne.symm hij) (fun h => hk.2 h.symm)]
-
 theorem altOrb_uvec (hn : Odd n) (h3 : 3 ≤ n) (i : Fin n) :
     altOrb n (uvec hn i) = Set.range (uvec hn) := by
   ext w
@@ -130,7 +111,7 @@ theorem altOrb_uvec (hn : Odd n) (h3 : 3 ≤ n) (i : Fin n) :
   · rintro ⟨σ, -, rfl⟩
     exact ⟨σ i, (coreAct_uvec hn σ i).symm⟩
   · rintro ⟨j, rfl⟩
-    obtain ⟨σ, hσ, hσi⟩ := exists_alt_apply_eq h3 i j
+    obtain ⟨σ, hσ, hσi⟩ := exists_alt_map h3 i j
     exact ⟨σ, hσ, by rw [coreAct_uvec, hσi]⟩
 
 theorem ncard_range_uvec (hn : Odd n) : (Set.range (uvec hn)).ncard = n := by

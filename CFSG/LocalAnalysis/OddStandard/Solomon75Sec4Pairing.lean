@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75AhatDataLift
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,43 +29,10 @@ theorem eq_top_of_index_le_two_of_closure_odd {G : Type*} [Group G] [Finite G] {
     have := Subgroup.pow_index_mem Y (g ^ (m + 1))
     rwa [h2] at this
 
-theorem commutator_three_cycles {α : Type*} [DecidableEq α] {a b c d : α}
-    (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
-    ⁅swap a b * swap b c, swap a b * swap b d⁆ = swap a b * swap c d := by
-  have := hab.symm
-  have := hac.symm
-  have := had.symm
-  have := hbc.symm
-  have := hbd.symm
-  have := hcd.symm
-  ext x
-  rw [commutatorElement_def]
-  simp only [mul_inv_rev, swap_inv, Perm.mul_apply]
-  by_cases hx1 : x = a
-  · subst hx1
-    simp [swap_apply_def, *]
-  by_cases hx2 : x = b
-  · subst hx2
-    simp [swap_apply_def, *]
-  by_cases hx3 : x = c
-  · subst hx3
-    simp [swap_apply_def, *]
-  by_cases hx4 : x = d
-  · subst hx4
-    simp [swap_apply_def, *]
-  simp [swap_apply_def, *]
-
 theorem sign_swap_mul_swap_of_ne {α : Type*} [DecidableEq α] [Fintype α] {a b c : α}
     (hab : a ≠ b) (hbc : b ≠ c) : sign (swap a b * swap b c) = 1 := by
   rw [Perm.sign_mul, Perm.sign_swap hab, Perm.sign_swap hbc]
   decide
-
-theorem mul_swap_comm_of_fixed {α : Type*} [DecidableEq α] {σ : Perm α} {a b : α}
-    (ha : σ a = a) (hb : σ b = b) : σ * swap a b = swap a b * σ := by
-  have h : σ * swap a b * σ⁻¹ = swap a b := by
-    rw [← swap_apply_apply, ha, hb]
-  calc σ * swap a b = σ * swap a b * σ⁻¹ * σ := by group
-    _ = swap a b * σ := by rw [h]
 
 namespace AhatData
 
@@ -192,9 +161,9 @@ theorem CoverSetup.Induces.apply_eq_of_dbl_fixed {C : CoverSetup n K} {α : MulA
     (hx : C.ρ x = swap a b * swap c d) : α x = x := by
   obtain ⟨u, hu⟩ := C.exists_ρ_eq (sign_swap_mul_swap_of_ne hab hbc)
   obtain ⟨v, hv⟩ := C.exists_ρ_eq (sign_swap_mul_swap_of_ne hab hbd)
-  have hσab := mul_swap_comm_of_fixed ha hb
-  have hσbc := mul_swap_comm_of_fixed hb hc
-  have hσbd := mul_swap_comm_of_fixed hb hd
+  have hσab := swap_comm_of_fixed ha hb
+  have hσbc := swap_comm_of_fixed hb hc
+  have hσbd := swap_comm_of_fixed hb hd
   have hσu : C.ρ u * σ = σ * C.ρ u := by
     rw [hu, mul_assoc, ← hσbc, ← mul_assoc, ← hσab, mul_assoc]
   have hσv : C.ρ v * σ = σ * C.ρ v := by
@@ -209,12 +178,12 @@ theorem CoverSetup.Induces.apply_eq_of_dbl_fixed {C : CoverSetup n K} {α : MulA
     rw [mem_center_iff.1 hcv v, hc₂]; group
   set x' := ⁅u, v⁆ with hx'
   have hρx' : C.ρ x' = C.ρ x := by
-    rw [hx', map_commutatorElement, hu, hv, hx, commutator_three_cycles hab hac had hbc hbd hcd]
+    rw [hx', map_commutatorElement, hu, hv, hx, comm_three_cycles hab hac had hbc hbd hcd]
   have hwc : x'⁻¹ * x ∈ center K := by
     rw [← C.ρ_eq_one_iff, map_mul, map_inv, hρx', inv_mul_cancel]
   have hαx' : α x' = x' := by
     rw [hx', map_commutatorElement, hαu, hαv]
-    exact CFSG.SectionRank.commutatorElement_mul_mem_center u v hcu hcv
+    exact comm_mul_central u v hcu hcv
   have hαw : α (x'⁻¹ * x) = x'⁻¹ * x := by
     have hρw : C.ρ (α (x'⁻¹ * x)) = 1 := by
       rw [h.map_ρ, (C.ρ_eq_one_iff).2 hwc]; group
@@ -270,5 +239,44 @@ theorem CoverSetup.Induces.apply_eq_of_dbl_swapped {C : CoverSetup n K} {α : Mu
     _ = x := by rw [key]; group
 
 end AhatData
+
+end CFSG.OddStandard.Solomon75
+
+end
+
+namespace CFSG.OddStandard.Solomon75
+open Subgroup
+open CFSG
+open scoped commutatorElement
+
+public theorem cn_induces_one_eq {n : ℕ} {K : Type} [Group K] {C : AhatData.CoverSetup n K}
+    {α : MulAut K} (h : C.Induces α 1) : α = 1 := by
+  have hz : ∀ x : K, x⁻¹ * α x ∈ center K := by
+    intro x
+    rw [← C.ρ_eq_one_iff, map_mul, map_inv, h.map_ρ x]
+    simp
+  have hcomm : ∀ x y : K, α ⁅x, y⁆ = ⁅x, y⁆ := by
+    intro x y
+    set c₁ := x⁻¹ * α x with hc₁
+    set c₂ := y⁻¹ * α y with hc₂
+    have e1 : α x = x * c₁ := by rw [hc₁, mul_inv_cancel_left]
+    have e2 : α y = y * c₂ := by rw [hc₂, mul_inv_cancel_left]
+    have k1 : c₁ * (y * c₂) * c₁⁻¹ = y * c₂ := by
+      rw [← (Subgroup.mem_center_iff.1 (hz x) (y * c₂)), mul_inv_cancel_right]
+    have k2 : c₂ * x⁻¹ * c₂⁻¹ = x⁻¹ := by
+      rw [← (Subgroup.mem_center_iff.1 (hz y) x⁻¹), mul_inv_cancel_right]
+    rw [map_commutatorElement, e1, e2]
+    simp only [commutatorElement_def, mul_inv_rev]
+    calc x * c₁ * (y * c₂) * (c₁⁻¹ * x⁻¹) * (c₂⁻¹ * y⁻¹)
+        = x * (c₁ * (y * c₂) * c₁⁻¹) * x⁻¹ * (c₂⁻¹ * y⁻¹) := by group
+      _ = x * (y * c₂) * x⁻¹ * (c₂⁻¹ * y⁻¹) := by rw [k1]
+      _ = x * y * (c₂ * x⁻¹ * c₂⁻¹) * y⁻¹ := by group
+      _ = x * y * x⁻¹ * y⁻¹ := by rw [k2]
+  have htop : (⊤ : Subgroup K) ≤ AhatData.fixSub α := by
+    rw [← Group.isPerfect_def.1 C.hX.1.1, commutator_def, Subgroup.commutator_le]
+    intro x _ y _
+    exact hcomm x y
+  ext x
+  exact htop (Subgroup.mem_top x)
 
 end CFSG.OddStandard.Solomon75

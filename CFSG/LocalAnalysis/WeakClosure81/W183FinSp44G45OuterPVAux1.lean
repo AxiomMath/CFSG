@@ -152,23 +152,18 @@ theorem w183finSp44pv_oneE_gmulE {x : El} (hx : validB x = true) : gmulE oneE x 
   apply autOf_inj (validB_gmulE validB_oneE hx) hx
   rw [autOf_gmulE validB_oneE hx, autOf_oneE, one_mul]
 
-theorem w183finSp44pv_valid_conjE {g x : El} (hg : validB g = true) (hx : validB x = true) :
-    validB (conjE g x) = true := by
-  unfold conjE
-  exact validB_gmulE hg (validB_gmulE hx (validB_invE hg))
-
 theorem w183finSp44pv_conjE_gmulE {g a b : El} (hg : validB g = true) (ha : validB a = true)
     (hb : validB b = true) : gmulE (conjE g a) (conjE g b) = conjE g (gmulE a b) := by
-  have hga := w183finSp44pv_valid_conjE hg ha
-  have hgb := w183finSp44pv_valid_conjE hg hb
+  have hga := CFSG.LocalAnalysis.WeakClosure81.Sp44.validB_conjE hg ha
+  have hgb := CFSG.LocalAnalysis.WeakClosure81.Sp44.validB_conjE hg hb
   have hgab : validB (gmulE a b) = true := validB_gmulE ha hb
-  apply autOf_inj (validB_gmulE hga hgb) (w183finSp44pv_valid_conjE hg hgab)
+  apply autOf_inj (validB_gmulE hga hgb) (CFSG.LocalAnalysis.WeakClosure81.Sp44.validB_conjE hg hgab)
   rw [autOf_gmulE hga hgb, autOf_conjE hg ha, autOf_conjE hg hb, autOf_conjE hg hgab,
     autOf_gmulE ha hb]
   group
 
 theorem w183finSp44pv_conjE_oneE {g : El} (hg : validB g = true) : conjE g oneE = oneE := by
-  apply autOf_inj (w183finSp44pv_valid_conjE hg validB_oneE) validB_oneE
+  apply autOf_inj (CFSG.LocalAnalysis.WeakClosure81.Sp44.validB_conjE hg validB_oneE) validB_oneE
   rw [autOf_conjE hg validB_oneE, autOf_oneE, mul_one, mul_inv_cancel]
 
 theorem w183finSp44pv_checkTree_valid {gensX T : List El} {par : List (Nat × Nat)}
@@ -377,14 +372,14 @@ theorem w183finSp44pv_mem_normalizer_iff {Ry : List El} {r : El}
     have : autOf (conjE r s) ∈ Subgroup.closure (autOf '' {x | x ∈ Ry}) := by
       rw [autOf_conjE hr (hvalRy s hs), ← MulAut.conj_apply]
       exact hmem'
-    exact (hRyI _ (w183finSp44pv_valid_conjE hr (hvalRy s hs))).mp this
+    exact (hRyI _ (CFSG.LocalAnalysis.WeakClosure81.Sp44.validB_conjE hr (hvalRy s hs))).mp this
   · intro h
     have hmap : (Subgroup.closure (autOf '' {x | x ∈ Ry})).map
         (MulAut.conj (autOf r)).toMonoidHom ≤ Subgroup.closure (autOf '' {x | x ∈ Ry}) := by
       rw [MonoidHom.map_closure, Subgroup.closure_le]
       rintro α ⟨β, ⟨s, hs, rfl⟩, rfl⟩
       have hmem : autOf (conjE r s) ∈ Subgroup.closure (autOf '' {x | x ∈ Ry}) :=
-        (hRyI _ (w183finSp44pv_valid_conjE hr (hvalRy s hs))).mpr (h s hs)
+        (hRyI _ (CFSG.LocalAnalysis.WeakClosure81.Sp44.validB_conjE hr (hvalRy s hs))).mpr (h s hs)
       rw [autOf_conjE hr (hvalRy s hs), ← MulAut.conj_apply] at hmem
       exact hmem
     exact Subgroup.eq_of_le_of_card_ge hmap (by
@@ -467,10 +462,6 @@ theorem w183finSp44pv_card_of_iff {A : Subgroup (MulAut S4)} {R : List El}
   have hcard : Nat.card A = Nat.card ↥R.toFinset :=
     (Nat.card_congr (Equiv.ofBijective f hf)).symm
   rw [hcard, Nat.card_eq_fintype_card, Fintype.card_coe, List.toFinset_card_of_nodup hRnodup]
-
-theorem w183finSp44pv_card_subgroupOf {G : Type} [Group G] {H K : Subgroup G} (h : H ≤ K) :
-    Nat.card ↥(H.subgroupOf K) = Nat.card ↥H :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
 
 end CFSG.LocalAnalysis.WeakClosure81.Sp44
 

@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
 public import CFSG.Walter.PSL2Facts.Odd
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public noncomputable section
 
@@ -21,7 +22,7 @@ theorem natCard_ringEquiv_le {K : Type} [Field K] [Finite K] {p m : ℕ} (hp : p
   let : Algebra (ZMod p) K := ZMod.algebra K p
   have : FiniteDimensional (ZMod p) K := Module.Finite.of_finite
   let e : (K ≃+* K) ≃ (K ≃ₐ[ZMod p] K) :=
-    { toFun := fun σ => AlgEquiv.ofRingEquiv (f := σ) (fun x => by
+    { toFun := fun σ => AlgEquiv.ofCommutes (e := σ) (fun x => by
         have h : (σ.toRingHom.comp (algebraMap (ZMod p) K) : ZMod p →+* K) =
             algebraMap (ZMod p) K := RingHom.ext_zmod _ _
         exact DFunLike.congr_fun h x)
@@ -80,28 +81,6 @@ theorem psl2_aut_mem_inner {K : Type} [Field K] [Finite K] {p m r : ℕ} (hp : p
     RankThree.PartOne.OutStructure.mem_of_pow_mem_of_index_le_three _ hidx hr hr3 hgr
   exact ⟨y, by rw [← hy', pgl2InnerAutPSL2_toPGL]⟩
 
-theorem prime_dvd_card_ON {p : ℕ} (hp : p.Prime) (h : p ∣ 460815505920) :
-    p = 2 ∨ p = 3 ∨ p = 5 ∨ p = 7 ∨ p = 11 ∨ p = 19 ∨ p = 31 := by
-  rw [show (460815505920 : ℕ) = 2 ^ 9 * 3 ^ 4 * 5 * 7 ^ 3 * 11 * 19 * 31 by norm_num] at h
-  have hq : ∀ {q : ℕ}, q.Prime → ∀ {k : ℕ}, p ∣ q ^ k → p = q := fun hq _ hk =>
-    (Nat.prime_dvd_prime_iff_eq hp hq).1 (hp.dvd_of_dvd_pow hk)
-  rcases (Nat.Prime.dvd_mul hp).1 h with h | h
-  · rcases (Nat.Prime.dvd_mul hp).1 h with h | h
-    · rcases (Nat.Prime.dvd_mul hp).1 h with h | h
-      · rcases (Nat.Prime.dvd_mul hp).1 h with h | h
-        · rcases (Nat.Prime.dvd_mul hp).1 h with h | h
-          · rcases (Nat.Prime.dvd_mul hp).1 h with h | h
-            · exact Or.inl (hq Nat.prime_two h)
-            · exact Or.inr (Or.inl (hq (by norm_num) h))
-          · exact Or.inr (Or.inr (Or.inl (hq (by norm_num) (k := 1) (by rwa [pow_one]))))
-        · exact Or.inr (Or.inr (Or.inr (Or.inl (hq (by norm_num) h))))
-      · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-          (hq (by norm_num) (k := 1) (by rwa [pow_one]))))))
-    · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-        (hq (by norm_num) (k := 1) (by rwa [pow_one])))))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-      (hq (by norm_num) (k := 1) (by rwa [pow_one])))))))
-
 theorem on_q_cases {p m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hm : 1 ≤ m)
     (h16 : 16 ∣ (p ^ m) ^ 2 - 1) (hdvd : p ^ m * ((p ^ m) ^ 2 - 1) / 2 ∣ 460815505920) :
     p ^ m = 7 ∨ p ^ m = 9 ∨ p ^ m = 31 := by
@@ -116,7 +95,7 @@ theorem on_q_cases {p m : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hm : 1 ≤ m)
   have hbound : ∀ e : ℕ, ¬ p ^ (e + 1) ∣ 460815505920 → m ≤ e := fun e he => by
     by_contra hlt
     exact he ((pow_dvd_pow p (by omega)).trans hqd)
-  rcases prime_dvd_card_ON hp hpd with rfl | rfl | rfl | rfl | rfl | rfl | rfl
+  rcases prime_dvd_onan hp hpd with rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · exact absurd rfl hp2
   · have := hbound 4 (by norm_num)
     interval_cases m <;> revert h16 hdvd <;> norm_num

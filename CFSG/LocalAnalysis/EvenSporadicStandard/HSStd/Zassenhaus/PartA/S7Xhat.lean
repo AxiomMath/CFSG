@@ -6,6 +6,13 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S7D
 public import CFSG.Sporadic.SmallOddCore.HSAut
 public import CFSG.Sporadic.Schreier.PairHSFaithful
 public import Mathlib.GroupTheory.Transfer
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -18,34 +25,11 @@ local notation "A6" => alternatingGroup (Fin 6)
 
 section HS
 
-theorem card_mulAut_of_isSporadic_hs
-    {N : Type} [Group N] (h : IsSporadic N .HS) : Nat.card (MulAut N) = 88704000 := by
-  obtain ⟨e⟩ := h
-  obtain ⟨-, -, -, -, hc⟩ := CFSG.Sporadic.SmallOddCore.hs_full_automorphism_model
-  have e2 : N ≃* CFSG.Sporadic.Schreier.hsP := e.trans CFSG.Sporadic.Schreier.hsPermEquiv
-  rw [Nat.card_congr (MulAut.congr e2).toEquiv]
-  exact hc
-
 end HS
 
 section Action
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem ker_conjNormal_eq (N : Subgroup X) [N.Normal] :
-    (MulAut.conjNormal : X →* MulAut N).ker = centralizer (N : Set X) := by
-  ext x
-  rw [MonoidHom.mem_ker, mem_centralizer_iff]
-  constructor
-  · intro h n hn
-    have h1 := congrArg (fun f : MulAut N => ((f ⟨n, hn⟩ : N) : X)) h
-    simp only [MulAut.one_apply] at h1
-    exact (mul_inv_eq_iff_eq_mul.1 h1).symm
-  · intro h
-    ext ⟨n, hn⟩
-    simp only [MulAut.one_apply]
-    exact mul_inv_eq_iff_eq_mul.2 (h n hn).symm
 
 theorem card_dvd_card_centralizer_mul (N : Subgroup X) [N.Normal] :
     Nat.card X ∣ Nat.card (centralizer (N : Set X)) * Nat.card (MulAut N) := by
@@ -188,7 +172,7 @@ theorem card_eq_two_of_cent_le (hO : Open.fusionOddCore X = ⊥) {t : X} (ht : o
     by_contra hev
     rw [Nat.not_odd_iff_even] at hev
     exact hKodd (even_iff_two_dvd.1 hev)
-  have hle := le_fusionOddCore_of_odd' hK'odd
+  have hle := M23Std.le_fusionOddCore_of_odd hK'odd
   rw [hO] at hle
   have hKbot : K = ⊥ := by
     rw [eq_bot_iff]
@@ -236,7 +220,7 @@ omit [Finite X] in
 theorem lhat_equiv
     (e : ↥(centralizer ({t} : Set X)) ≃* Multiplicative (ZMod 2) × MulAut A6) :
     Nonempty (↥(centralizerDerived t) ≃* A6) := by
-  have := isSimple_alt6
+  have := isSimpleGroup_alt6
   have f1 : ↥(centralizerDerived t) ≃* ↥(_root_.commutator ↥(centralizer ({t} : Set X))) :=
     (Subgroup.equivMapOfInjective (_root_.commutator ↥(centralizer ({t} : Set X)))
       (centralizer ({t} : Set X)).subtype (centralizer ({t} : Set X)).subtype_injective).symm
@@ -250,7 +234,7 @@ theorem lhat_equiv
   have f4 := (Subgroup.equivMapOfInjective innA6
     (MonoidHom.inr (Multiplicative (ZMod 2)) (MulAut A6)) hinr).symm
   have f5 : ↥innA6 ≃* A6 :=
-    (MonoidHom.ofInjective (conj_injective_of_simple alt6_nonabelian)).symm
+    (MonoidHom.ofInjective (conj_injective_of_simple LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian)).symm
   exact ⟨(((f1.trans f2).trans f3).trans f4).trans f5⟩
 
 omit [Finite X] in
@@ -334,7 +318,7 @@ theorem harris_cases
       obtain ⟨n, hn0⟩ := hz
       have hn : t ^ n = b := hn0
       rw [← hn]
-      have hsq : t * t = 1 := mul_self_of_orderOf_two ht
+      have hsq : t * t = 1 := mul_self_eq_one_of_orderOf_eq_two ht
       have hmod : t ^ n = t ^ (n % 2) := by
         conv_lhs => rw [← Int.emod_add_mul_ediv n 2, zpow_add, zpow_mul]
         have : t ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hsq

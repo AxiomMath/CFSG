@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.Thm3
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.Goldschmidt.Final
 
 public section
 
@@ -15,18 +17,9 @@ open CFSG.ComponentClassification.AschbacherTheorem3 (Thm3Conclusion Theorem3Sta
 open CFSG.SignalizerFunctor.Helpers (relativeWeakClosure subgroup_le_relative_weak_closure
   relative_weak_closure_le)
 open CFSG.ComponentClassification.Asc76.Lemma22 (card_relativeNormalizer relativeNormalizer_sup_inf)
-open CFSG.ComponentClassification.AschbacherTheorem5.SectionSix (tightlyEmbedded_subgroupOf_iff)
 open scoped MatrixGroups
 
 variable {G : Type} [Group G]
-
-private theorem isSylowOf_self_two [Finite G] {P : Subgroup G} (hP : IsPGroup 2 P) :
-    IsSylowOf 2 P P := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hP
-  refine isSylowOf_of_card le_rfl ?_
-  rw [hk, Nat.Prime.factorization_pow Nat.prime_two]
-  simp
 
 private theorem nontrivial_psl2 {K : Type*} [Field K] [CharP K 2] : Nontrivial PSL(2, K) := by
   let e := CFSG.Walter.psl2MulEquivSL2OfCharTwo (K := K)
@@ -76,7 +69,7 @@ theorem thm3_abstract (h3 : Theorem3Statement) (hR : IsPGroup 2 R) (hT : IsPGrou
     rw [hn]
     exact (Nat.even_pow.mpr ⟨even_two, hn0⟩)
   have htight : TightlyEmbedded (T.subgroupOf (R ⊔ T)) := by
-    refine (tightlyEmbedded_subgroupOf_iff le_sup_right).mpr ⟨heven, fun g hg hgN => ?_⟩
+    refine (StandardSubgroupAPI.tightlyEmbedded_subgroupOf_iff le_sup_right).mpr ⟨heven, fun g hg hgN => ?_⟩
     have hbot : T ⊓ rightConjugate T g = ⊥ := by
       by_contra hne
       exact hgN ((rightConjugate_eq_self_iff T g).mp (hTI g hg hne))

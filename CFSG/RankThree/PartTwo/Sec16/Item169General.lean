@@ -21,9 +21,6 @@ variable {G : Type} [Group G] [Finite G]
 theorem card_projSL_three_four : Nat.card (projSL 3 (GaloisField 2 2)) = 20160 :=
   CFSG.PGLModel.card_projSL_three_four
 
-theorem card_projSU_three_five : Nat.card (projSU 3 5 1) = 126000 :=
-  CFSG.PGLModel.card_projSU_three_five
-
 theorem l34_not_a7_not_u35 {X : Type} [Group X]
     (hX : Nonempty (X ≃* projSL 3 (GaloisField 2 2))) :
     IsEmpty (X ≃* alternatingGroup (Fin 7)) ∧
@@ -35,7 +32,7 @@ theorem l34_not_a7_not_u35 {X : Type} [Group X]
     rw [hX, KFacts.KS14.card_alternatingGroup_five_seven_ten.2.1] at h
     norm_num at h
   · have h := Nat.card_congr f.toEquiv
-    rw [hX, card_projSU_three_five] at h
+    rw [hX, CFSG.PGLModel.card_projSU_three_five] at h
     norm_num at h
 
 theorem rank3II_16_9_2_of {A : Subgroup G} {c : G} {L : Subgroup G} (h : Sec15R G A c L)

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item223RankResProofChar
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -13,21 +14,6 @@ section Eigen
 variable {L : Type*} [Field L] {ι : Type*} [Fintype ι] [DecidableEq ι]
 variable {E : Subgroup (GL ι L)} {b : Module.Basis ι L (ι → L)} {d : GL ι L → ι → L}
 
-theorem repr_mulVec_eigen (hb : ∀ x ∈ E, ∀ a, (x : Matrix ι ι L) *ᵥ b a = d x a • b a)
-    {x : GL ι L} (hx : x ∈ E) (v : ι → L) (a : ι) :
-    b.repr ((x : Matrix ι ι L) *ᵥ v) a = d x a * b.repr v a := by
-  have h : (b.coord a).comp (Matrix.toLin' (x : Matrix ι ι L)) = d x a • b.coord a := by
-    refine b.ext fun a' => ?_
-    rw [LinearMap.comp_apply, Matrix.toLin'_apply, hb x hx a', LinearMap.smul_apply, map_smul]
-    simp only [Module.Basis.coord_apply, Module.Basis.repr_self, smul_eq_mul,
-      Finsupp.single_apply]
-    split_ifs with haa
-    · rw [haa]
-    · simp
-  have := LinearMap.congr_fun h v
-  rwa [LinearMap.comp_apply, Matrix.toLin'_apply, LinearMap.smul_apply, Module.Basis.coord_apply,
-    Module.Basis.coord_apply, smul_eq_mul] at this
-
 theorem exists_index_of_eigen (hb : ∀ x ∈ E, ∀ a, (x : Matrix ι ι L) *ᵥ b a = d x a • b a)
     {u : ι → L} (hu : u ≠ 0) {c : GL ι L → L}
     (hc : ∀ x ∈ E, (x : Matrix ι ι L) *ᵥ u = c x • u) : ∃ e, ∀ x ∈ E, d x e = c x := by
@@ -39,7 +25,7 @@ theorem exists_index_of_eigen (hb : ∀ x ∈ E, ∀ a, (x : Matrix ι ι L) *�
     simp [h]
   refine ⟨e, fun x hx => ?_⟩
   have h1 := repr_mulVec_eigen hb hx u e
-  rw [hc x hx, map_smul, Finsupp.smul_apply, smul_eq_mul] at h1
+  rw [hc x hx, map_smul, smul_apply, smul_eq_mul] at h1
   exact (mul_right_cancel₀ he h1).symm
 
 omit [DecidableEq ι] in

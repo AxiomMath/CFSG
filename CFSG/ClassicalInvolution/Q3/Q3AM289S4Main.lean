@@ -44,7 +44,7 @@ theorem pspS4Leaf_of_leaves (hV : S4VertexModelLeaf) (hL : S4LinkModelLeaf) : Ps
   have huK' : IsUniqueInvolution K' (z * t) := h.uniq_K'
   have hKJ : K ∈ omegaNbr Ω J := Q3CL.T3.omegaNbr_symm l6_2 hΩ hK hJ.1 hJ
   have hKz : K ≤ Subgroup.centralizer ({z} : Set G) := fun u hu =>
-    Subgroup.mem_centralizer_singleton_iff.mpr (isUniqueInvolution_comm hz hu)
+    Subgroup.mem_centralizer_singleton_iff.mpr (Sec13.e15i_central hz hu)
   have hYC : nbrLayer Ω K z ≤ Subgroup.centralizer ({z} : Set G) := nbrLayer_le_centralizer Ω K z
   obtain ⟨hzY, J₁, J₂, hJ₁, hJ₂, -, hcomm₁₂, a₁, b₂, ha₁, hb₂, hab₁₂, hzne, -⟩ :=
     h.exists_layerPair
@@ -244,7 +244,7 @@ theorem pspS4Leaf_of_leaves (hV : S4VertexModelLeaf) (hL : S4LinkModelLeaf) : Ps
     (by rw [hπzts]; exact hD'u)
   obtain ⟨L, hL, hLs, -, -⟩ := hax.nbr
   have hB : IsElemAbelian 2 (Subgroup.closure ({z, t, s} : Set G)) :=
-    T8T.isElemAbelian_closure_three hz2 ht2 hs2 hzt hzs hst
+    ConnectedA2.isElemAbelian_closure_triple hz2 ht2 hs2 hzt hzs hst
   have hBtq : Subgroup.closure ({z, t, s} : Set G) ≤ trivialOnQuot K := by
     rw [Subgroup.closure_le]
     intro x hx

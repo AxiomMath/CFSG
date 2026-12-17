@@ -24,12 +24,12 @@ theorem e6_27_unbarred (hPT : ParabolicTorusFact) {T M V U : Subgroup G} (h : Hy
   have hCVU : Subgroup.centralizer (V : Set G) ≤ Subgroup.centralizer (U : Set G) :=
     Subgroup.centralizer_le hUV
   have hQCMU : Q ≤ CMU := le_inf (inf_le_left.trans h.inM.2) (inf_le_right.trans hCVU)
-  obtain ⟨S, hS, hQS⟩ := A4.exists_isSylowTwoOf_ge hQCMU (h.isPGroup_Q)
+  obtain ⟨S, hS, hQS⟩ := Loc442Q.exists_sylowTwo_ge hQCMU (h.isPGroup_Q)
   have hCN : CMU ≤ Subgroup.normalizer (V : Set G) := inf_centralizer_le_normalizer_of_le h hU1 hUV
   have hSMV : S ≤ MV := le_inf (hS.1.trans inf_le_left) (hS.1.trans hCN)
   have hTMV : IsSylowTwoOf T MV :=
     A4.isSylowTwoOf_mono h.isSylowIn_normalizer (le_inf h.inM.2 h.normal) inf_le_right
-  obtain ⟨T', hT', hST'⟩ := A4.exists_isSylowTwoOf_ge hSMV hS.2.1
+  obtain ⟨T', hT', hST'⟩ := Loc442Q.exists_sylowTwo_ge hSMV hS.2.1
   obtain ⟨g, hgMV, hgT⟩ := B6.isSylowTwoOf_exists_conj hTMV hT'
   have hT'syl : quasithinIsSylowTwo T' := by
     refine ⟨hT'.2.1, ?_⟩
@@ -77,7 +77,7 @@ theorem e6_27_unbarred (hPT : ParabolicTorusFact) {T M V U : Subgroup G} (h : Hy
         (hST'.trans' le_rfl)) inf_le_right |>.trans (by rw [← hT'Q])))
     have hJ1 : thompsonJ S ≠ ⊥ := thompsonJ_ne_bot (hVQ.trans hQS) h.isElemAbelian h.ne_bot
     have hNJ := normalizer_thompsonJ_le h.isUniqueM_normalizer_Q hJQ hQS hS2 hJ1
-    exact fun x hx => hNJ (E5.mem_normalizer_of_cjSub_eq (cjSub_thompsonJ hx))
+    exact fun x hx => hNJ (S152S.mem_normalizer_of_cjSub_eq_self (cjSub_thompsonJ hx))
   have hSM : S ≤ M := hS.1.trans inf_le_left
   have hSK : IsSylowTwoOf S (Subgroup.centralizer (U : Set G)) :=
     isSylowTwoOf_of_normalizer_le hS (hS.1.trans inf_le_right) hSM hNS

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.TopDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathA3Sel
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathGate2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -15,19 +18,6 @@ open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.Setup
 section Transport
 
 variable {G : Type} [Group G] [Finite G] {S P V : Subgroup G}
-
-omit [Finite G] in
-theorem charTwo_top_of_charTwo (hP : CharTwo P) : CharTwo (⊤ : Subgroup ↥P) := by
-  intro x hx
-  rw [CFSG.Quasithin.B6.pCoreOf_top] at hx ⊢
-  have hxc : (x : G) ∈ Subgroup.centralizer ((CFSG.Open.pCoreOf 2 P : Subgroup G) : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    rintro _ ⟨q, hq, rfl⟩
-    have := Subgroup.mem_centralizer_iff.mp hx.2 q hq
-    exact congrArg Subtype.val this
-  obtain ⟨y, hy, hyx⟩ := hP ⟨x.2, hxc⟩
-  have : y = x := Subtype.ext hyx
-  rwa [this] at hy
 
 omit [Finite G] in
 theorem noCharNormal_top_of (hSP : S ≤ P)
@@ -46,7 +36,7 @@ theorem noCharNormal_top_of (hSP : S ≤ P)
   have hCsub : C.subgroupOf P = C' := Subgroup.comap_map_eq_self_of_injective P.subtype_injective C'
   have hchar : (C.subgroupOf S).Characteristic := by
     let e : ↥(S.subgroupOf P) ≃* ↥S := Subgroup.subgroupOfEquivOfLe hSP
-    have h1 := characteristic_map_mulEquiv e hC'char
+    have h1 := characteristic_map_equiv e hC'char
     have h2 : (C'.subgroupOf (S.subgroupOf P)).map e.toMonoidHom = C.subgroupOf S := by
       ext x
       constructor
@@ -68,34 +58,6 @@ theorem noCharNormal_top_of (hSP : S ≤ P)
   refine hno C hCne hCR hchar ?_
   rw [← Subgroup.normal_subgroupOf_iff_le_normalizer hCP, hCsub]
   exact hnor
-
-omit [Finite G] in
-theorem isTwoReducedIn_top_of (hV : IsTwoReducedIn P V) :
-    IsTwoReducedIn (⊤ : Subgroup ↥P) (V.subgroupOf P) := by
-  have hVP : V ≤ P := hV.1
-  have hVn : (V.subgroupOf P).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hVP).2 hV.2.1
-  refine ⟨le_top, top_le_iff.mpr (Subgroup.normalizer_eq_top_iff.mpr hVn), ?_, ?_⟩
-  · have hel := hV.2.2.1
-    have := hel.1
-    refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => Subtype.ext ?_⟩
-    · exact setLike_mul_comm (Subgroup.mem_subgroupOf.mp a.2) (Subgroup.mem_subgroupOf.mp b.2)
-    · have := hel.2 _ (Subgroup.mem_subgroupOf.mp hx)
-      simpa using this
-  · intro D' _ hDn hDpow
-    have hDnormal : D'.Normal := Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp hDn)
-    have hD₀P : D'.map P.subtype ≤ P := BlueprintB2.map_subtype_le_self D'
-    have hD₀N : P ≤ Subgroup.normalizer ((D'.map P.subtype : Subgroup G) : Set G) := by
-      rw [← Subgroup.normal_subgroupOf_iff_le_normalizer hD₀P,
-        BlueprintB2.subgroupOf_map_subtype_self]
-      exact hDnormal
-    have hres := hV.2.2.2 (D'.map P.subtype) hD₀P hD₀N (by
-      rintro _ ⟨d, hd, rfl⟩
-      obtain ⟨k, hk⟩ := hDpow d hd
-      refine ⟨k, ?_⟩
-      have := (BlueprintB2.mem_centralizer_subgroupOf_iff hVP (d ^ 2 ^ k)).mp hk
-      simpa using this)
-    intro d hd
-    exact (BlueprintB2.mem_centralizer_subgroupOf_iff hVP d).mpr (hres ⟨d, hd, rfl⟩)
 
 omit [Finite G] in
 theorem solvable_autOn_top (hV : P ≤ Subgroup.normalizer (V : Set G)) (hVP : V ≤ P)
@@ -126,10 +88,10 @@ theorem gateHyp_of_pushUpObstruction (h : PushUpObstruction S P)
   obtain ⟨hSI, hIP, hmaxI⟩ := uniqueMaxOver_spec h.minParabolic
   have hSP : S ≤ P := h.sylow.1
   have hVP : Top.reducedModule S P ≤ P := hR.reduced.1
-  refine GateHyp.of_noChar (Layer.isSylowTwoOf_subgroupOf_top' h.sylow)
+  refine GateHyp.of_noChar (Quasithin.isSylowTwoOf_subgroupOf_top'' h.sylow)
     (fun hn => h.minParabolic.2.1 ((Subgroup.normal_subgroupOf_iff_le_normalizer hSP).mp hn))
     (fun x hx => Subgroup.mem_subgroupOf.mpr (hSI (Subgroup.mem_subgroupOf.mp hx))) ?_ ?_
-    (noCharNormal_top_of hSP h.noCharNormal) (isTwoReducedIn_top_of hR.reduced) ?_
+    (noCharNormal_top_of hSP h.noCharNormal) (C58.isTwoReducedIn_top_subgroupOf hR.reduced) ?_
     (solvable_autOn_top hR.le_normalizer hVP hsolv)
   · refine lt_top_iff_ne_top.mpr fun htop => ?_
     have hPK : P ≤ uniqueMaxOver S P := fun x hx =>
@@ -141,7 +103,7 @@ theorem gateHyp_of_pushUpObstruction (h : PushUpObstruction S P)
       have := Subgroup.map_mono (f := P.subtype) hRY
       rwa [Subgroup.map_subgroupOf_eq_of_le hSP] at this
     have hYP : Y.map P.subtype < P := by
-      refine lt_of_le_of_ne (BlueprintB2.map_subtype_le_self Y) fun heq => ?_
+      refine lt_of_le_of_ne (Subgroup.map_subtype_le Y) fun heq => ?_
       apply (lt_top_iff_ne_top.mp hY)
       refine top_unique fun x _ => ?_
       have hx : (x : G) ∈ Y.map P.subtype := by rw [heq]; exact x.2
@@ -153,7 +115,7 @@ theorem gateHyp_of_pushUpObstruction (h : PushUpObstruction S P)
   · intro htop
     apply hR.not_le_centralizer
     intro y hy
-    exact (BlueprintB2.mem_centralizer_subgroupOf_iff hVP ⟨y, hy⟩).mp (htop (Subgroup.mem_top _))
+    exact (mem_centralizer_subgroupOf_iff_coe_mem hVP ⟨y, hy⟩).mp (htop (Subgroup.mem_top _))
 
 end Transport
 

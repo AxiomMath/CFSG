@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartOne.KC.OrthogonalSupportCharts
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotPlusEightLeviBasic
 public import CFSG.ClassicalGroups.SpecialLinear.TvModLinAlg
 public import CFSG.ClassicalGroups.Orthogonal.UnitaryOmega.Blocks
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -255,17 +256,6 @@ private theorem orthogonal_coordPlane_of_ne (E : QuadExt F K (unitaryInvolution 
   exact polar_coordPlane_plane (LinearEquiv.refl F ((F × F) × (Fin n → K)))
     (normHypForm_apply_coord E n) hij hx hy
 
-private theorem supportedDerived_coordSupport_le_omega
-    (E : QuadExt F K (unitaryInvolution K 2 f)) (n : ℕ) (S : Finset (Fin n)) :
-    supportedDerived (normHypForm E n)
-      (coordSupport (LinearEquiv.refl F ((F × F) × (Fin n → K))) S) ≤ normOmega E n := by
-  classical
-  haveI : FiniteDimensional F K := finiteDimensional_of_quadExt E
-  exact supportedDerived_le_orthDerived_of_regular
-    (coordSupport_nondegenerate (LinearEquiv.refl F ((F × F) × (Fin n → K)))
-      (normHypForm_apply_coord E n) (normHypForm_polarBilin_nondegenerate E n)
-      (normQuad_polarBilin_nondegenerate E) S)
-
 private theorem supportedDerived_coordPlane_sup_le_omega
     (E : QuadExt F K (unitaryInvolution K 2 f)) (n : ℕ) (S : Finset (Fin n)) :
     supportedDerived (normHypForm E n)
@@ -339,47 +329,6 @@ private theorem commutatorElement_apply_eq_self_of_commute_on
   exact LinearEquiv.apply_symm_apply h u
 
 omit [Finite K] [CharP K 2] in
-private theorem sub_one_mapsTo_of_fixedFree
-    (hX : (polarBilin (Q.comp X.subtype)).Nondegenerate)
-    {ρ g : V ≃ₗ[K] V} (hρ : ρ ∈ supportedDerived Q X)
-    (hρfix : ∀ z ∈ X, ρ z = z → z = 0) (hgcomm : Commute g ρ) :
-    ∀ x ∈ X, g x ∈ X := by
-  classical
-  have hXr : PolarNondegOn Q X := polarNondegOn_of_nondegenerate hX
-  have hdisp : ∀ x : V, ρ x - x ∈ X := by
-    intro x
-    obtain ⟨w, hw, p, hp, hwpx⟩ := suppExists_add_of_isCompl (isCompl_suppPerp hXr) x
-    have hρp : ρ p = p := supportedDerived_apply_perp hρ hp
-    have hx : ρ x - x = ρ w - w := by
-      rw [← hwpx, map_add, hρp]
-      abel
-    rw [hx]
-    exact Submodule.sub_mem X (supportedDerived_apply_mem hρ hw) hw
-  let d : X →ₗ[K] X :=
-    ((ρ : V →ₗ[K] V) - 1).restrict (p := X) (q := X) fun x _ => hdisp x
-  have hdker : ∀ x : X, d x = 0 → x = 0 := by
-    intro x hx
-    have hval : ρ (x : V) - (x : V) = 0 := by
-      have h := congrArg Subtype.val hx
-      simpa [d] using h
-    exact Subtype.ext (hρfix (x : V) x.2 (sub_eq_zero.mp hval))
-  have hdinj : Function.Injective d := by
-    intro x y hxy
-    exact sub_eq_zero.mp (hdker (x - y) (by rw [map_sub, hxy, sub_self]))
-  have hdsurj : Function.Surjective d := LinearMap.surjective_of_injective hdinj
-  intro w hw
-  obtain ⟨y, hy⟩ := hdsurj ⟨w, hw⟩
-  have hyval : ρ (y : V) - (y : V) = w := by
-    have h := congrArg Subtype.val hy
-    simpa [d] using h
-  have hρcomm : g (ρ (y : V)) = ρ (g (y : V)) :=
-    congrArg (fun e : V ≃ₗ[K] V => e (y : V)) hgcomm.eq
-  have hstep : g w = ρ (g (y : V)) - g (y : V) := by
-    rw [← hyval, map_sub, hρcomm]
-  rw [hstep]
-  exact hdisp (g (y : V))
-
-omit [Finite K] [CharP K 2] in
 private theorem suppPerp_eq_sup_suppPerp_sup
     {A B : Submodule K V}
     (hA : (polarBilin (Q.comp A.subtype)).Nondegenerate)
@@ -394,7 +343,7 @@ private theorem suppPerp_eq_sup_suppPerp_sup
   have hcompl : IsCompl (A ⊔ B) (suppPerp Q (A ⊔ B)) := isCompl_suppPerp hMr
   refine le_antisymm ?_ ?_
   · intro v hv
-    obtain ⟨m, hm, z, hz, rfl⟩ := suppExists_add_of_isCompl hcompl v
+    obtain ⟨m, hm, z, hz, rfl⟩ := exists_add_eq_of_isCompl hcompl v
     obtain ⟨a, ha, b, hb, rfl⟩ := Submodule.mem_sup.mp hm
     have ha0 : a = 0 := by
       have h := hA.1 ⟨a, ha⟩ fun w => by
@@ -425,7 +374,7 @@ private theorem fixedSpace_supportedDerived_eq
   intro v hv
   rw [← suppPerp_eq_sup_suppPerp_sup hX hY hXY]
   obtain ⟨x, hx, w, hw, rfl⟩ :=
-    suppExists_add_of_isCompl (isCompl_suppPerp (polarNondegOn_of_nondegenerate hX)) v
+    exists_add_eq_of_isCompl (isCompl_suppPerp (polarNondegOn_of_nondegenerate hX)) v
   have hxfix : ∀ s ∈ supportedDerived Q X, s x = x := by
     intro s hs
     have h1 := hv s hs
@@ -454,7 +403,7 @@ private theorem centralizer_mapsTo_sup
     apply CFSG.ClassicalGroups.Orthogonal.eq_zero_of_polar_eq_zero hQ
     intro v
     obtain ⟨m, hm, z', hz', rfl⟩ :=
-      suppExists_add_of_isCompl (isCompl_suppPerp hMr) v
+      exists_add_eq_of_isCompl (isCompl_suppPerp hMr) v
     rw [polar_add_right, polar_comm, mem_suppPerp.mp hz m hm, hzp z' hz', add_zero]
   intro g hg y hy
   have hgyfix : ∀ s ∈ supportedDerived Q X, s (g y) = g y := by
@@ -538,9 +487,9 @@ private theorem commute_on_of_fixedFree
     (hv : ∀ s ∈ supportedDerived Q X, Commute v s) :
     ∀ x ∈ X, u (v x) = v (u x) := by
   have hupres : ∀ x ∈ X, u x ∈ X :=
-    sub_one_mapsTo_of_fixedFree hX hρ hρfix (hu ρ hρ)
+    RankThree.PartOne.KCOrthogonal.apply_mem_of_commute_fixedFree_supported hX hρ hρfix (hu ρ hρ)
   have hvpres : ∀ x ∈ X, v x ∈ X :=
-    sub_one_mapsTo_of_fixedFree hX hρ hρfix (hv ρ hρ)
+    RankThree.PartOne.KCOrthogonal.apply_mem_of_commute_fixedFree_supported hX hρ hρfix (hv ρ hρ)
   have hρpres : ∀ x ∈ X, ρ x ∈ X := fun x hx => supportedDerived_apply_mem hρ hx
   let uX : Module.End K X := (u : V →ₗ[K] V).restrict (p := X) (q := X) hupres
   let vX : Module.End K X := (v : V →ₗ[K] V).restrict (p := X) (q := X) hvpres
@@ -1164,7 +1113,7 @@ theorem commutator_centralizer_normBlock_empty_inf_pair (hq : 4 ≤ Nat.card F) 
   have hB : supportedDerived Q (W ⊔ Y) ≤ G := by
     have hblock : W ⊔ Y = coordSupport (LinearEquiv.refl F V) S := rfl
     rw [hblock]
-    exact supportedDerived_coordSupport_le_omega E n S
+    exact supportedDerived_coordSupport_le E n S
   have hP : supportedDerived Q Y ≤ G := supportedDerived_le_orthDerived_of_regular hYnd
   have htarget := commutator_centralizer_subgroupOf_eq (G := G) hA hB hP hmain
   have hAblock : normBlock E n ∅ = (supportedDerived Q W).subgroupOf G := by

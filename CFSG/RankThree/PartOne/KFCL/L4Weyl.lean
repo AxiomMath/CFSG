@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KFCL.L4Block
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -103,20 +104,16 @@ theorem cj_mem_hypSub_iff (σ : Equiv.Perm (Fin 4)) (x : SL(4, K)) (s : Finset (
     exact h (σ a) (Finset.mem_map_equiv.2 (by simpa using ha)) (σ b)
       (Finset.mem_map_equiv.2 (by simpa using hb))
 
-theorem mem_map_conj_iff {Γ : Type*} [Group Γ] {H : Subgroup Γ} {w x : Γ} :
-    x ∈ H.map (MulAut.conj w).toMonoidHom ↔ w⁻¹ * x * w ∈ H := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
-
 theorem map_conj_pairBlock (σ : Equiv.Perm (Fin 4)) (s : Finset (Fin 4)) :
     (pairBlock K s).map (MulAut.conj (permSL K σ)).toMonoidHom = pairBlock K (s.map σ.toEmbedding) := by
   ext x
-  rw [mem_map_conj_iff]
+  rw [mem_map_conj_iff']
   exact cj_mem_pairBlock_iff σ x s
 
 theorem map_conj_hypSub (σ : Equiv.Perm (Fin 4)) (s : Finset (Fin 4)) :
     (hypSub p K s).map (MulAut.conj (permSL K σ)).toMonoidHom = hypSub p K (s.map σ.toEmbedding) := by
   ext x
-  rw [mem_map_conj_iff]
+  rw [mem_map_conj_iff']
   exact cj_mem_hypSub_iff σ x s
 
 theorem permSL_mem_normalizer_torus (σ : Equiv.Perm (Fin 4)) :

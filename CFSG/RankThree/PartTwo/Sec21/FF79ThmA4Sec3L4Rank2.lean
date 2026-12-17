@@ -16,15 +16,6 @@ section Abstract
 
 variable {G : Type} [Group G]
 
-theorem rank2_elem_intro {p : ℕ} {S : Subgroup G} (hc : ∀ x ∈ S, ∀ y ∈ S, x * y = y * x)
-    (hp : ∀ x ∈ S, x ^ p = 1) : IsElementaryAbelian p S := by
-  refine { is_comm := ⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩, exponent_dvd_p := ?_ }
-  exact Monoid.exponent_dvd_iff_forall_pow_eq_one.2 fun x => Subtype.ext (hp x x.2)
-
-theorem rank2_elem_comm {p : ℕ} {S : Subgroup G} (h : IsElementaryAbelian p S) :
-    ∀ x ∈ S, ∀ y ∈ S, x * y = y * x := fun x hx y hy =>
-  congrArg Subtype.val (h.toIsMulCommutative.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-
 theorem rank2_elemAb_sup [Finite G] {p k l : ℕ} {X Y : Subgroup G} (hX : IsElemAb p k X)
     (hY : IsElemAb p l Y) (hc : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) (hi : X ⊓ Y = ⊥) :
     IsElemAb p (k + l) (X ⊔ Y) := by
@@ -81,46 +72,6 @@ end Abstract
 section Lift
 
 variable {C : Type} [Group C] [Finite C]
-
-theorem rank2_lift_T (Q : Subgroup C) [Q.Normal] (hQ : Nat.Coprime 3 (Nat.card Q))
-    (T : Subgroup (C ⧸ Q)) {k : ℕ} (hT : IsElemAb 3 k T) :
-    ∃ T' : Subgroup C, IsElemAb 3 k T' ∧ T'.map (QuotientGroup.mk' Q) = T ∧ T' ⊓ Q = ⊥ := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have := hT.1
-  have hT3 : IsPGroup 3 T := IsElementaryAbelian.isPGroup 3 T
-  have h1 : IsPGroup 3 (Subgroup.zpowers (1 : C)) := by
-    refine IsPGroup.of_card (n := 0) ?_
-    rw [Nat.card_zpowers]; simp
-  obtain ⟨T', hT'D, -, hT'3, hcard, hmap⟩ := sylow_lift_pgroup Q hQ T hT3
-    (T.comap (QuotientGroup.mk' Q))
-    (fun t ht => by
-      obtain ⟨c, rfl⟩ := QuotientGroup.mk_surjective t
-      exact ⟨c, ht, rfl⟩)
-    (fun c hc => hc) 1 (Subgroup.one_mem _) h1
-  have hinf : T' ⊓ Q = ⊥ := by
-    rw [eq_bot_iff]
-    rintro x ⟨hxT, hxQ⟩
-    exact (Subgroup.mem_bot).2 (eq_one_of_pgroup_of_coprime hT'3 hQ hxT hxQ)
-  have hTmem : ∀ x ∈ T', (QuotientGroup.mk x : C ⧸ Q) ∈ T := fun x hx => hT'D hx
-  have hcomm : ∀ x ∈ T', ∀ y ∈ T', x * y = y * x := by
-    intro x hx y hy
-    have hxy : (QuotientGroup.mk (x * y * (y * x)⁻¹) : C ⧸ Q) = 1 := by
-      have := rank2_elem_comm hT.1 _ (hTmem x hx) _ (hTmem y hy)
-      simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv, this, mul_inv_cancel]
-    have hQm : x * y * (y * x)⁻¹ ∈ Q := (QuotientGroup.eq_one_iff _).1 hxy
-    have hTm : x * y * (y * x)⁻¹ ∈ T' :=
-      T'.mul_mem (T'.mul_mem hx hy) (T'.inv_mem (T'.mul_mem hy hx))
-    have : x * y * (y * x)⁻¹ = 1 :=
-      (Subgroup.mem_bot).1 (hinf ▸ (⟨hTm, hQm⟩ : _ ∈ T' ⊓ Q))
-    exact mul_inv_eq_one.1 this
-  have hpow : ∀ x ∈ T', x ^ 3 = 1 := by
-    intro x hx
-    have hx3 : (QuotientGroup.mk (x ^ 3) : C ⧸ Q) = 1 := by
-      rw [QuotientGroup.mk_pow]
-      exact elemPow_eq_one_of_isElementaryAbelian (A := T) _ (hTmem x hx)
-    have hQm : x ^ 3 ∈ Q := (QuotientGroup.eq_one_iff _).1 hx3
-    exact (Subgroup.mem_bot).1 (hinf ▸ (⟨T'.pow_mem hx 3, hQm⟩ : _ ∈ T' ⊓ Q))
-  exact ⟨T', ⟨rank2_elem_intro hcomm hpow, hcard.trans hT.2⟩, hmap, hinf⟩
 
 theorem rank2_lift (Q : Subgroup C) [Q.Normal] (hQ : Nat.Coprime 3 (Nat.card Q))
     (P T : Subgroup (C ⧸ Q)) (hP : IsPGroup 2 P) (hPne : P ≠ ⊥) (hT : IsElemAb 3 2 T)

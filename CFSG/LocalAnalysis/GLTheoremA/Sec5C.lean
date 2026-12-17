@@ -26,7 +26,7 @@ theorem lemma54 {p : ℕ} (hc : Sec5Ctx G p) (h51 : Prop51At G p) (h113 : I113Us
   have hBCx : B ≤ Subgroup.centralizer ({x} : Set G) := isElemAbelian_le_centralizer hB.1 hxB
   obtain ⟨A, hA, hBA, -, hdecA, hAnc⟩ := h113 B x K hB hxS.2.1 hK hBK
   have hxK : x ∈ centModSubgroup p K := by
-    refine centMod_iff.1 (centMod_of_mem_centralizer ?_)
+    refine centMod_iff.1 (Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer ?_)
     rw [Subgroup.mem_centralizer_iff]
     intro k hk
     exact Subgroup.mem_centralizer_singleton_iff.1 (hK.1 hk)

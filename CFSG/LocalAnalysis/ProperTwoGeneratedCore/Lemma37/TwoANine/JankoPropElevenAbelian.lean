@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropElevenCentralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -21,7 +22,7 @@ theorem card_N_inf_centralizer_le [Finite G] (p7 : JankoProp7 fr) (p10 : JankoPr
     Nat.card (fr.N ⊓ centralizer ({x} : Set G) : Subgroup G) ≤ 3 ^ 5 := by
   have hle : fr.N ⊓ centralizer ({x} : Set G) ≤ normalizer (fr.M : Set G) :=
     inf_le_left.trans (N_le_centralizer_P₁.trans centralizer_P₁_le_normalizer_M)
-  have h := card_sup_mul_card_inf hle
+  have h := nfCard_sup_mul_card_inf hle
   rw [N_inf_centralizer_inf_M p7 p10 hz hx hxM, card_ZN p7 p10 hz, p10.card_M] at h
   have hsup : Nat.card (fr.N ⊓ centralizer ({x} : Set G) ⊔ fr.M : Subgroup G) ≤ 3 ^ 7 :=
     card_N p10 ▸ Subgroup.card_le_of_le (sup_le inf_le_left M_le_N)
@@ -61,7 +62,7 @@ theorem card_zpowers_sup_ZN [Finite G] (p7 : JankoProp7 fr) (p10 : JankoProp10 f
   have hle : zpowers x ≤ normalizer (fr.ZN : Set G) := zpowers_le.mpr
     (centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun _ hh =>
       (comm_of_mem_ZN hh hx).symm))
-  have h := card_sup_mul_card_inf hle
+  have h := nfCard_sup_mul_card_inf hle
   have h3 : Nat.card (zpowers x) = 3 := by rw [Nat.card_zpowers, hord]
   have hbot : zpowers x ⊓ fr.ZN = ⊥ := by
     have hdvd := Subgroup.card_dvd_of_le (inf_le_left : zpowers x ⊓ fr.ZN ≤ zpowers x)
@@ -104,7 +105,7 @@ theorem comm_of_mem_N_inf_centralizer [Finite G] (p7 : JankoProp7 fr) (p10 : Jan
         have heq : B₀ = B₁ := Subgroup.eq_of_le_of_card_ge le_sup_left
           (by rw [h, card_zpowers_sup_ZN p7 p10 hz hx hxM])
         rw [heq]
-        exact mem_sup_right (mem_zpowers y))
+        exact Subgroup.mem_sup_right (mem_zpowers y))
       obtain ⟨k, hk, hk'⟩ := (Nat.dvd_prime_pow Nat.prime_three).mp hdvd
       rw [hk'] at h81 hne
       have hk4 : 4 ≤ k := (Nat.pow_dvd_pow_iff_le_right (by norm_num)).mp h81

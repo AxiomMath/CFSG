@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.CentralQuotient
 public import CFSG.RankThree.PartOne.KC.SymplecticInnerPlaneAlt6
 import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
+import CFSG.Mathlib.Data.Nat.PrimeFin
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
 
 public section
 
@@ -20,13 +23,8 @@ private def dsub (H : Subgroup G) : ℕ → Subgroup G
   | 0 => H
   | n + 1 => ⁅dsub H n, dsub H n⁆
 
-private theorem commutator_le_self' (K : Subgroup G) : ⁅K, K⁆ ≤ K := by
-  refine Subgroup.commutator_le.mpr fun a ha b hb => ?_
-  rw [commutatorElement_def]
-  exact K.mul_mem (K.mul_mem (K.mul_mem ha hb) (K.inv_mem ha)) (K.inv_mem hb)
-
 private theorem dsub_anti (H : Subgroup G) : Antitone (dsub H) :=
-  antitone_nat_of_succ_le fun n => commutator_le_self' (dsub H n)
+  antitone_nat_of_succ_le fun n => Subgroup.commutator_le_self (dsub H n)
 
 private theorem dsub_le_self (H : Subgroup G) (n : ℕ) : dsub H n ≤ H := dsub_anti H (Nat.zero_le n)
 
@@ -47,7 +45,7 @@ private theorem dsub_iSup {ι : Type*} (A : ι → Subgroup G)
     exact CFSG.RankThree.PartOne.KCUnitary.commutator_iSup_commuting (fun i => dsub (A i) n)
       (fun i j hij a ha b hb => hc i j hij a (dsub_le_self _ n ha) b (dsub_le_self _ n hb))
 
-private theorem isSolvable_quotient_of_orbit_family {ι : Type*} [Finite ι] (A : ι → Subgroup G)
+public theorem isSolvable_quotient_of_orbit_family {ι : Type*} [Finite ι] (A : ι → Subgroup G)
     (hc : ∀ i j, i ≠ j → ∀ a ∈ A i, ∀ b ∈ A j, Commute a b) (P : ι → Prop)
     (hP : ∀ i, ¬ P i → Group.IsSolvable ↥(A i)) {C N : Subgroup G} (hCA : ⨆ i, A i = C)
     (hN : ∀ i, P i → ⁅A i, A i⁆ ≤ N) [(N.subgroupOf C).Normal] :
@@ -81,23 +79,6 @@ section Assembly
 
 variable {X T : Type*} [Group X] [Group T]
 
-private theorem fixSubgroup_conj_eq_centralizer (x : X) :
-    fixSubgroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set X) := by
-  ext g
-  rw [mem_fixSubgroup, MulAut.conj_apply, mul_inv_eq_iff_eq_mul,
-    Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨fun h => h.symm, fun h => h.symm⟩
-
-private theorem conj_mem_iSup' {ι : Type*} {C : Subgroup X} (F : ι → Subgroup X)
-    (hF : ∀ i, ∀ c ∈ C, ∀ g ∈ F i, c * g * c⁻¹ ∈ F i) :
-    ∀ c ∈ C, ∀ g ∈ ⨆ i, F i, c * g * c⁻¹ ∈ ⨆ i, F i := by
-  intro c hc g hg
-  refine Subgroup.iSup_induction F (C := fun x => c * x * c⁻¹ ∈ ⨆ i, F i) hg
-    (fun i x hx => Subgroup.mem_iSup_of_mem i (hF i c hc x hx)) (by simp) fun x y hx hy => ?_
-  have e : c * (x * y) * c⁻¹ = (c * x * c⁻¹) * (c * y * c⁻¹) := by group
-  rw [e]
-  exact Subgroup.mul_mem _ hx hy
-
 theorem perfectInLayer_conj_of_orbit_family (π : X →* T) (hπ : Function.Surjective π)
     (hker : π.ker ≤ Subgroup.center X) (x : X) {ι : Type*} [Finite ι] (A : ι → Subgroup X)
     (hc : ∀ i j, i ≠ j → ∀ a ∈ A i, ∀ b ∈ A j, Commute a b)
@@ -106,7 +87,7 @@ theorem perfectInLayer_conj_of_orbit_family (π : X →* T) (hπ : Function.Surj
     PerfectInLayer (MulAut.conj (π x)) := by
   classical
   have hfix : ⨆ i, A i = fixSubgroup (MulAut.conj x) := by
-    rw [hjoin, fixSubgroup_conj_eq_centralizer]
+    rw [hjoin, b3Lie_fixSubgroup_conj]
   have hnormA : ∀ i, ∀ c ∈ ⨆ j, A j, ∀ g ∈ A i, c * g * c⁻¹ ∈ A i := by
     intro i c hc'
     refine Subgroup.iSup_induction A (C := fun c => ∀ g ∈ A i, c * g * c⁻¹ ∈ A i) hc' ?_ ?_ ?_
@@ -134,7 +115,7 @@ theorem perfectInLayer_conj_of_orbit_family (π : X →* T) (hπ : Function.Surj
   let F : {i : ι // CFSG.IsQuasisimple ↥⁅A i, A i⁆} → Subgroup X := fun i => ⁅A i.1, A i.1⁆
   have hFn : ∀ i, ∀ c ∈ fixSubgroup (MulAut.conj x), ∀ g ∈ F i, c * g * c⁻¹ ∈ F i :=
     fun i c hc' g hg => hnormD i.1 c (hfix ▸ hc') g hg
-  have hNn := conj_mem_iSup' (C := fixSubgroup (MulAut.conj x)) F hFn
+  have hNn := conj_mem_iSup_c2 (A := fixSubgroup (MulAut.conj x)) F hFn
   have : ((⨆ i, F i).subgroupOf (fixSubgroup (MulAut.conj x))).Normal := by
     refine ⟨fun n hn g => ?_⟩
     rw [Subgroup.mem_subgroupOf] at hn ⊢
@@ -146,7 +127,7 @@ theorem perfectInLayer_conj_of_orbit_family (π : X →* T) (hπ : Function.Surj
     exact le_iSup F ⟨i, hi⟩
   refine perfectInLayer_of_centralQuotient π hπ hker (MulAut.conj x) (MulAut.conj (π x))
     (fun g => by simp [MulAut.conj_apply]) F
-    (fun i => (commutator_le_self' _).trans ((le_iSup A i.1).trans hfix.le)) hFn (fun i => i.2)
+    (fun i => (Subgroup.commutator_le_self _).trans ((le_iSup A i.1).trans hfix.le)) hFn (fun i => i.2)
     (QuotientGroup.mk' ((⨆ i, F i).subgroupOf (fixSubgroup (MulAut.conj x)))) fun g hg => ?_
   rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf] at hg
 
@@ -205,16 +186,6 @@ private theorem isTame_subgroup {X : Type*} [Group X] {H : Subgroup X} (h : IsTa
     CFSG.IsQuasisimple ↥⁅H, H⁆ ∨ Group.IsSolvable ↥H :=
   h.imp (isQuasisimple_commutator_subgroup_iff H).mp id
 
-private theorem card_primeFactors_two_three (a b : ℕ) (ha : a ≠ 0) (hb : b ≠ 0) :
-    (2 ^ a * 3 ^ b).primeFactors.card ≤ 2 := by
-  rw [Nat.primeFactors_mul (by positivity) (by positivity),
-    Nat.primeFactors_prime_pow ha Nat.prime_two, Nat.primeFactors_prime_pow hb Nat.prime_three]
-  exact (Finset.card_union_le _ _).trans (by simp)
-
-private theorem isSolvable_of_card_two_three {G : Type*} [Group G] [Finite G] {a b : ℕ}
-    (ha : a ≠ 0) (hb : b ≠ 0) (h : Nat.card G = 2 ^ a * 3 ^ b) : Group.IsSolvable G :=
-  isSolvable_of_card_primeFactors_le_two (h ▸ card_primeFactors_two_three a b ha hb)
-
 private theorem isTame_generalLinearGroup {E W : Type*} [Field E] [AddCommGroup W] [Module E W]
     [FiniteDimensional E W] (h4 : ∃ s : Finset E, s.card = 4) :
     IsTame (LinearMap.GeneralLinearGroup E W) := by
@@ -226,15 +197,6 @@ private theorem isTame_generalLinearGroup {E W : Type*} [Field E] [AddCommGroup 
     rw [Units.val_mul, Units.val_mul]
     exact (CFSG.RankThree.PartOne.KCUnitary.End_commute_of_finrank_le_one (by omega) _ _).eq
 
-private theorem finite_generalLinearGroup {ℓ f' : ℕ} {E : Type} [Field E]
-    (hE : UnitaryFieldData ℓ f' E) {W : Type*} [AddCommGroup W] [Module E W]
-    [FiniteDimensional E W] : Finite (LinearMap.GeneralLinearGroup E W) := by
-  have := hE.finite
-  have : Finite W := Module.finite_of_finite E
-  have : Finite (Module.End E W) :=
-    Finite.of_injective _ (DFunLike.coe_injective (F := W →ₗ[E] W))
-  exact Finite.of_injective _ Units.val_injective
-
 private theorem isTame_sesqUnitaryGroup {ℓ f' : ℕ} {E : Type} [Field E]
     (hE : UnitaryFieldData ℓ f' E) {W : Type*} [AddCommGroup W] [Module E W]
     [FiniteDimensional E W] {Hf : W →ₛₗ[hE.bar] W →ₗ[E] E} (hHf : Hf.IsSymm)
@@ -242,7 +204,7 @@ private theorem isTame_sesqUnitaryGroup {ℓ f' : ℕ} {E : Type} [Field E]
   have hq2 : 2 ≤ ℓ ^ f' := by
     have := Nat.one_lt_pow (by have := hE.one_le; omega : f' ≠ 0) hE.prime.one_lt
     omega
-  have := finite_generalLinearGroup hE (W := W)
+  have := StandardType.kitTame_finite_generalLinearGroup hE (W := W)
   by_cases hm : 2 ≤ Module.finrank E W
   · obtain ⟨hcard, -, -, -, hker, -⟩ := CFSG.LinearGroups.unitary_full_group_order hE hHf hHfl
       rfl (by omega : 1 ≤ Module.finrank E W)
@@ -271,19 +233,19 @@ private theorem isTame_sesqUnitaryGroup {ℓ f' : ℕ} {E : Type} [Field E]
         have e : ((2 : ℕ) : ℤ) ^ (2 * (2 - 1) / 2) *
             ∏ i ∈ Finset.Icc 1 2, (((2 : ℕ) : ℤ) ^ i - (-1) ^ i) = 18 := by decide +kernel
         have h18 : Nat.card ↥(sesqUnitaryGroup Hf) = 18 := by exact_mod_cast hcard.trans e
-        exact isSolvable_of_card_two_three (a := 1) (b := 2) (by norm_num) (by norm_num)
+        exact LieComp.isSolvable_of_card_two_three (a := 1) (b := 2) (by norm_num) (by norm_num)
           (by rw [h18]; norm_num)
       · rw [hm2, hQ] at hcard
         have e : ((3 : ℕ) : ℤ) ^ (2 * (2 - 1) / 2) *
             ∏ i ∈ Finset.Icc 1 2, (((3 : ℕ) : ℤ) ^ i - (-1) ^ i) = 96 := by decide +kernel
         have h96 : Nat.card ↥(sesqUnitaryGroup Hf) = 96 := by exact_mod_cast hcard.trans e
-        exact isSolvable_of_card_two_three (a := 5) (b := 1) (by norm_num) (by norm_num)
+        exact LieComp.isSolvable_of_card_two_three (a := 5) (b := 1) (by norm_num) (by norm_num)
           (by rw [h96]; norm_num)
       · rw [hm3, hQ] at hcard
         have e : ((2 : ℕ) : ℤ) ^ (3 * (3 - 1) / 2) *
             ∏ i ∈ Finset.Icc 1 3, (((2 : ℕ) : ℤ) ^ i - (-1) ^ i) = 648 := by decide +kernel
         have h648 : Nat.card ↥(sesqUnitaryGroup Hf) = 648 := by exact_mod_cast hcard.trans e
-        exact isSolvable_of_card_two_three (a := 3) (b := 4) (by norm_num) (by norm_num)
+        exact LieComp.isSolvable_of_card_two_three (a := 3) (b := 4) (by norm_num) (by norm_num)
           (by rw [h648]; norm_num)
   · right
     refine Group.isSolvable_of_comm fun a b => Subtype.ext (Units.ext ?_)
@@ -311,7 +273,7 @@ private theorem isTame_statedSp {s : ℕ} (hs : 1 ≤ s) {K : Type} [Field K] [F
     rcases (show Nat.card K = 2 ∨ Nat.card K = 3 by omega) with hK | hK
     · rcases (show s = 1 ∨ s = 2 by have := h2 hK; omega) with rfl | rfl
       · right
-        refine isSolvable_of_card_two_three (a := 1) (b := 1) (by norm_num) (by norm_num) ?_
+        refine LieComp.isSolvable_of_card_two_three (a := 1) (b := 1) (by norm_num) (by norm_num) ?_
         rw [hcard, hK]
         norm_num [Finset.Icc_self]
       · left
@@ -328,7 +290,7 @@ private theorem isTame_statedSp {s : ℕ} (hs : 1 ≤ s) {K : Type} [Field K] [F
     · have hs1 : s = 1 := by have := h3 hK; omega
       subst hs1
       right
-      refine isSolvable_of_card_two_three (a := 3) (b := 1) (by norm_num) (by norm_num) ?_
+      refine LieComp.isSolvable_of_card_two_three (a := 3) (b := 1) (by norm_num) (by norm_num) ?_
       rw [hcard, hK]
       norm_num [Finset.Icc_self]
 
@@ -364,7 +326,7 @@ private theorem exists_finset_card_four_of_paired {ℓ f p : ℕ} (hp3 : 3 ≤ p
     rw [hP.card_field]
     omega
   have : Finite (AdjoinRoot (h : K[X])) := Nat.finite_of_card_ne_zero (by omega)
-  exact exists_finset_card_four_of_card hcard
+  exact exists_finset_card_four_of_le hcard
 
 private theorem isTame_spSupported_of_factor [Finite K] {ℓ f p : ℕ} (hp3 : 3 ≤ p) (hq : 2 ≤ ℓ ^ f)
     {x : StatedSp r K} {a : StatedProj (StatedSp r K)}

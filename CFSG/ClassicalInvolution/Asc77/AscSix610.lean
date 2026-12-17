@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscSix69
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -10,25 +12,6 @@ open CFSG.Open CFSG.ClassicalInvolution.Generic
 
 variable {G : Type} [Group G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
 
-theorem inv_mul_mem_of_not_mem_of_card_two_mul [Finite G] {V R : Subgroup G} (hVR : V ≤ R)
-    (hcard : Nat.card R = 2 * Nat.card V) {b c : G} (hb : b ∈ R) (hc : c ∈ R) (hbV : b ∉ V)
-    (hcV : c ∉ V) : b⁻¹ * c ∈ V := by
-  have h1 := Subgroup.relIndex_mul_card V R
-  rw [inf_eq_left.mpr hVR, hcard] at h1
-  have hV0 : 0 < Nat.card V := Nat.card_pos
-  have hidx : V.relIndex R = 2 := Nat.eq_of_mul_eq_mul_right hV0 h1
-  obtain ⟨a₀, ha₀, hx⟩ := Subgroup.relIndex_eq_two_iff'.mp hidx
-  have h2 : a₀ * b ∈ V := by
-    rcases hx b hb with h | h
-    · exact h.1
-    · exact absurd h.1 hbV
-  have h3 : a₀ * c ∈ V := by
-    rcases hx c hc with h | h
-    · exact h.1
-    · exact absurd h.1 hcV
-  have := V.mul_mem (V.inv_mem h2) h3
-  simpa [mul_assoc] using this
-
 theorem conj_mem_of_card_two_mul [Finite G] {V R : Subgroup G} (hVR : V ≤ R)
     (hcard : Nat.card R = 2 * Nat.card V) {r v : G} (hr : r ∈ R) (hv : v ∈ V) :
     r * v * r⁻¹ ∈ V := by
@@ -36,7 +19,7 @@ theorem conj_mem_of_card_two_mul [Finite G] {V R : Subgroup G} (hVR : V ≤ R)
   · exact V.mul_mem (V.mul_mem hrV hv) (V.inv_mem hrV)
   · by_contra hn
     have hmem : r * v * r⁻¹ ∈ R := R.mul_mem (R.mul_mem hr (hVR hv)) (R.inv_mem hr)
-    have h1 := inv_mul_mem_of_not_mem_of_card_two_mul hVR hcard hmem hr hn hrV
+    have h1 := OddStandard.Harada75.inv_mul_mem_of_card hVR hcard hmem hr hn hrV
     have h2 : r * v⁻¹ ∈ V := by
       have e : (r * v * r⁻¹)⁻¹ * r = r * v⁻¹ := by group
       rwa [e] at h1
@@ -64,7 +47,7 @@ theorem inv_conj_mem_of_card_two_mul [Finite G] {V R : Subgroup G} (hVR : V ≤ 
       have : r = (a * (a⁻¹ * r * a)) * a⁻¹ := by group
       rw [this, h1]
       simpa using hc
-    exact inv_mul_mem_of_not_mem_of_card_two_mul hVR hcard hr hcR hrV hcV
+    exact OddStandard.Harada75.inv_mul_mem_of_card hVR hcard hr hcR hrV hcV
 
 theorem mem_of_isUniqueInvolution_of_isPGroup [Finite G] {K A : Subgroup G} {z : G}
     (hz : IsUniqueInvolution K z) (hAK : A ≤ K) (hA : IsPGroup 2 A) (h2 : 2 ≤ Nat.card A) :
@@ -182,7 +165,7 @@ theorem eta_acts_of_cyc66 [Finite G] (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : Hy
     obtain ⟨R₁, hR₁, hTR₁⟩ := IsSylow2In.exists_ge hT2 (inf_le_left : J ⊓ (S : Subgroup G) ≤ J)
     have hR₁card : Nat.card R₁ = 2 * Nat.card U := by rw [← hcard, hR₁.natCard_eq hR₀J]
     have hUT : U ≤ J ⊓ (S : Subgroup G) := le_inf hUJ hUS
-    rcases eq_or_eq_of_natCard_eq_two_mul hUT hTR₁ hR₁card with hT | hT
+    rcases eq_or_eq_of_between hUT hTR₁ hR₁card with hT | hT
     ·
       obtain ⟨V₀, hV₀η, hV₀J⟩ := exists_mem_of_mem_etaSet hp hΩ hηS' hJ ⟨hU, hUS⟩ hUJ
       have hV₀U : V₀ ∈ USet Ω := (hηS'.1 hV₀η).1

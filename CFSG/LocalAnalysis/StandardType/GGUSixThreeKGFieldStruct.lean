@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGUSixThreeKGFieldNorm
 public import CFSG.LocalAnalysis.StandardType.GGUSixThreeKGFieldHom
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitarySixThreeCases
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -17,23 +18,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
   CFSG.StandardType.TableBUE CFSG.StandardType.TableBUD CFSG.Assembly CFSG.StandardType
 
 variable {K : Type} [Field K] {n : ℕ}
-
-private theorem mul_pow_of_comm_scalar {G : Type*} [Group G] {x y c : G}
-    (hc : ∀ g : G, c * g = g * c) (h : x * y = c * (y * x)) (m : ℕ) :
-    x * y ^ m = c ^ m * (y ^ m * x) := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    calc x * y ^ (m + 1) = x * (y ^ m * y) := by rw [pow_succ]
-      _ = (x * y ^ m) * y := by group
-      _ = (c ^ m * (y ^ m * x)) * y := by rw [ih]
-      _ = c ^ m * (y ^ m * (x * y)) := by group
-      _ = c ^ m * (y ^ m * (c * (y * x))) := by rw [h]
-      _ = c ^ m * ((y ^ m * c) * (y * x)) := by group
-      _ = c ^ m * ((c * y ^ m) * (y * x)) := by rw [← hc (y ^ m)]
-      _ = (c ^ m * c) * (y ^ m * (y * x)) := by group
-      _ = (c ^ m * c) * ((y ^ m * y) * x) := by group
-      _ = c ^ (m + 1) * (y ^ (m + 1) * x) := by rw [← pow_succ, ← pow_succ]
 
 private theorem mul_scalar_mul {G : Type*} [Group G] (s g h : G)
     (hs : ∀ z : G, s * z = z * s) : g * (s * h) = s * (g * h) := by
@@ -82,7 +66,7 @@ private theorem direct_key {G : Type*} [Group G] (X N M stZ c : G) (k : ℕ)
     X * (stZ * N * M ^ k) = c ^ k * ((stZ * N * M ^ k) * X) := by
   have hcpow : ∀ g : G, c ^ k * g = g * c ^ k :=
     fun g => ((show Commute c g from hc g).pow_left k).eq
-  have hpow : X * M ^ k = c ^ k * (M ^ k * X) := mul_pow_of_comm_scalar hc hXM k
+  have hpow : X * M ^ k = c ^ k * (M ^ k * X) := mul_pow_comm_central hc hXM k
   have h1 : X * (stZ * (N * M ^ k)) = stZ * (X * (N * M ^ k)) :=
     mul_scalar_mul stZ X (N * M ^ k) hstZ
   have h2 : X * (N * M ^ k) = N * (X * M ^ k) := by

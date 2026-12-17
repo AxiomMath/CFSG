@@ -5,6 +5,10 @@ public import CFSG.GH74.GLS.Stage2.Local.Closed
 public import CFSG.GH74.GLS.Stage2.Local.Lemma23d
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Der615
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.TailAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -30,13 +34,13 @@ structure TailCtx (z : G) (k : Kind) (S M : Subgroup G) (p : ℕ) (Q : Subgroup 
 variable {z : G} {k : Kind} {S M : Subgroup G} {p : ℕ} {Q : Subgroup G}
 
 theorem TailCtx.mQ (h : TailCtx z k S M p Q) : M ≤ normalizer (Q : Set G) :=
-  le_normalizer_QP (le_normalizer_Op p M) h.qp
+  le_normalizer_QP (Thm2.le_normalizer_Op' p M) h.qp
 
 theorem TailCtx.comm_Z (h : TailCtx z k S M p Q) :
     ⁅M, M⁆ ≤ centralizer ((zOf (Op p M) : Subgroup G) : Set G) := by
   refine commutator_le_centralizer_of_cyclic h.zCyc fun m hm => ?_
-  have hP := le_normalizer_Op p M hm
-  exact mem_normalizer_inf hP (mem_normalizer_centralizer hP)
+  have hP := Thm2.le_normalizer_Op' p M hm
+  exact mem_normalizer_inf_of hP (mem_normalizer_centralizer_of hP)
 
 theorem TailCtx.comm_E (h : TailCtx z k S M p Q) :
     ⁅M, M⁆ ≤ centralizer ((Ep p M : Subgroup G) : Set G) :=
@@ -59,12 +63,12 @@ theorem TailCtx.eq_one_of_actsTriv (h : TailCtx z k S M p Q) {b : G} (hbK : b �
     (hb : b * b = 1) (hT : ActsTriv Q b) : b = 1 := by
   have hC := h.ctx
   have hp := hC.prime
-  have hbM : b ∈ M := commutator_le_left_of_normalizes Subgroup.le_normalizer hbK
+  have hbM : b ∈ M := commutator_le_left_of_le_normalizer Subgroup.le_normalizer hbK
   have hQP : Q ≤ Op p M := h.qp.1
   have hexp : ∀ x ∈ Q, x ^ p = 1 := h.qp.2.2.1
   obtain ⟨u, huQ, hc⟩ := exists_inner_of_extraspecial_gen hp h.extra hexp (h.mQ hbM) hT
   have huP : u ∈ Op p M := hQP huQ
-  have hcM : u⁻¹ * b ∈ M := M.mul_mem (M.inv_mem (Op_le p M huP)) hbM
+  have hcM : u⁻¹ * b ∈ M := M.mul_mem (M.inv_mem (Thm2.Op_le' p M huP)) hbM
   have hcZ : ∀ a ∈ zOf (Op p M), (u⁻¹ * b) * a = a * (u⁻¹ * b) := fun a ha =>
     commute_inv_mul (Subgroup.mem_centralizer_iff.mp ha.2 u huP)
       (Subgroup.mem_centralizer_iff.mp (h.comm_Z hbK) a ha).symm
@@ -91,7 +95,7 @@ theorem TailCtx.eq_one_of_actsTriv (h : TailCtx z k S M p Q) {b : G} (hbK : b �
 theorem TailCtx.actsInv (h : TailCtx z k S M p Q) {b : G} (hbK : b ∈ ⁅M, M⁆) (hb : b * b = 1)
     (hb1 : b ≠ 1) : ActsInv Q b := by
   have hC := h.ctx
-  have hbM : b ∈ M := commutator_le_left_of_normalizes Subgroup.le_normalizer hbK
+  have hbM : b ∈ M := commutator_le_left_of_le_normalizer Subgroup.le_normalizer hbK
   have hZ : zOf Q ≤ Cen b := by
     intro c hc
     have hcP : c ∈ zOf (Op p M) := zOf_le_zOf_of_eq_sup h.qp.1 h.sup hc
@@ -112,7 +116,7 @@ theorem TailCtx.key (h : TailCtx z k S M p Q) {b₁ b₂ : G} (h₁ : b₁ ∈ �
   refine Or.inr (Or.inr ?_)
   have hI₁ := h.actsInv h₁ hb₁ e₁
   have hI₂ := h.actsInv h₂ hb₂ e₂
-  have hbM₂ : b₂ ∈ M := commutator_le_left_of_normalizes Subgroup.le_normalizer h₂
+  have hbM₂ : b₂ ∈ M := commutator_le_left_of_le_normalizer Subgroup.le_normalizer h₂
   have hT : ActsTriv Q (b₁ * b₂) := actsTriv_mul (h.mQ hbM₂) hI₁ hI₂
   have hK : b₁ * b₂ ∈ ⁅M, M⁆ := (⁅M, M⁆).mul_mem h₁ h₂
   have hsq : (b₁ * b₂) * (b₁ * b₂) = 1 := by

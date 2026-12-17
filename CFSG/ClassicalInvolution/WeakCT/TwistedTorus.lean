@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Models.TwistedPairs.Centralizer
 public import CFSG.ClassicalInvolution.WeakCT.TwistedFrame
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -56,7 +58,7 @@ theorem torus_agree_abstract (hK : 3 ≤ Nat.card K) (t : Fin 2) {θ₂ : SL(3, 
     T = (Ds K t).map θ₂ := by
   fin_cases t
   ·
-    have hker := ker_comp_mulEquiv_le_center h₂ (MulAut.conj (swapSL : SL(3, K)))
+    have hker := Phan.ker_comp_mulEquiv_le_center h₂ (MulAut.conj (swapSL : SL(3, K)))
     have := torus_agree_abstract_one hK hker (T := T) (A := A)
       (by rw [show B23 K = Bs K 1 from rfl, map_flip_Bs]; exact hTM) hAT
       (by

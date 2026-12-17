@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.LyonsUnitaryFour.Cyclotomic.FrobeniusResidue
 import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.Induction
 public import Mathlib.RepresentationTheory.Character
 public import Mathlib.RingTheory.WittVector.IsPoly
+import CFSG.Mathlib.Analysis.InnerProductSpace.Rayleigh
+import CFSG.Shared.Mathlib.LinearAlgebra.Semisimple
 
 public section
 
@@ -26,7 +28,7 @@ theorem trace_pow_mem_adjoin [NeZero N] (hζ : IsPrimitiveRoot ζ N) {f : Module
   rw [CFSG.Theory.Representation.trace_pow_eq_sum_eigenvalues (NeZero.ne N) hf]
   refine sum_mem fun μ _ => mul_mem (pow_mem (mem_adjoin_of_pow_eq_one hζ ?_) j)
     (IntermediateField.natCast_mem _ _)
-  exact CFSG.Theory.Representation.eigenvalue_pow_eq_one_of_pow_eq_one hf μ.property
+  exact eigenvalue_pow_eq_one_of_pow_eq_one hf μ.property
 
 theorem trace_mem_adjoin [NeZero N] (hζ : IsPrimitiveRoot ζ N) {f : Module.End ℂ V}
     (hf : f ^ N = 1) : LinearMap.trace ℂ V f ∈ ℚ⟮ζ⟯ := by
@@ -39,7 +41,7 @@ theorem galois_trace_eq [NeZero N] (hζ : IsPrimitiveRoot ζ N) {σ : ℚ⟮ζ�
   classical
   let : Fintype f.Eigenvalues := Fintype.ofFinite _
   have hroot : ∀ μ : f.Eigenvalues, (μ : ℂ) ^ N = 1 := fun μ =>
-    CFSG.Theory.Representation.eigenvalue_pow_eq_one_of_pow_eq_one hf μ.property
+    eigenvalue_pow_eq_one_of_pow_eq_one hf μ.property
   let S : ℚ⟮ζ⟯ := ∑ μ : f.Eigenvalues,
     (⟨(μ : ℂ), mem_adjoin_of_pow_eq_one hζ (hroot μ)⟩ : ℚ⟮ζ⟯) *
       (Module.finrank ℂ (f.eigenspace (μ : ℂ)) : ℚ⟮ζ⟯)

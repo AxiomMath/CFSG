@@ -113,18 +113,18 @@ theorem pPrimeCoreOf_centralizer_inter_alternating
     · exact CS.mul_mem (CS.mul_mem hk hh.1) (CS.inv_mem hk)
     · exact (inferInstance : (alternatingGroup (Fin 7)).Normal).conj_mem h hh.2 k
   have hle1 : pPrimeCoreOf 2 CA ≤ pPrimeCoreOf 2 CS :=
-    CFSG.GH74.GLS.Stage2.Bender.Thm2.L102.pPrimeCoreOf_le_of_subnormalIn hCA_le
+    Generic.BProg.B3.SolvLiftQuasi.pPrimeCoreOf_le_of_subnormalIn hCA_le
       hnorm.isSubnormal
   have hOS_le_CA : pPrimeCoreOf 2 CS ≤ CA := by
-    refine le_inf (TwoThin.pPrimeCoreOf_le CS) ?_
+    refine le_inf (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le CS) ?_
     intro x hx
     exact mem_alternatingGroup_of_odd_orderOf
-      (CFSG.GH74.GLS.Balance.SolvComp.odd_orderOf_of_mem_pPrimeCoreOf hx)
+      (LU.Local.odd_orderOf_pPrimeCoreOf hx)
   have hnormOS : ∀ c ∈ CA, ∀ n ∈ pPrimeCoreOf 2 CS, c * n * c⁻¹ ∈ pPrimeCoreOf 2 CS :=
     fun c hc n hn => TwoThin.pPrimeCoreOf_normalized CS hc.1 hn
   have hle2 : pPrimeCoreOf 2 CS ≤ pPrimeCoreOf 2 CA :=
     CFSG.GH74.GLS.Stage1.Thm3.Sec4.le_pPrimeCoreOf' hOS_le_CA hnormOS
-      (TwoThin.card_pPrimeCoreOf_odd CS)
+      (Stage2.Signalizer.L52Two.odd_card_O CS)
   exact le_antisymm (by simpa [CS, CA] using hle2) (by simpa [CS, CA] using hle1)
 
 omit [Finite G] in

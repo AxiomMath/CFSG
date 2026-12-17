@@ -15,6 +15,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.KleinFourCentralize
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section3.CyclicTwoCorePInfPg
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PrimeOrderSubgroupIntersection
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 namespace CFSG
 end CFSG
@@ -85,7 +86,7 @@ public theorem firstCase_klein_restrictionSeven_exact
           u0 hu0 (⟨h, hh⟩ : c.H)
     have hSleH : (c.S : Subgroup G) ≤ c.H := centralizerSetup_S_le_H c
     have hSnormU : (c.S : Subgroup G) ≤ Subgroup.normalizer (c.U : Set G) :=
-      hSleH.trans (le_normalizer_of_isNormalIn hUnorm)
+      hSleH.trans (le_normalizer_of_isNormalIn_local hUnorm)
     have hUcop : Nat.Coprime 2 (Nat.card c.U) := by
       change Nat.Coprime 2 (Nat.card (oddCoreOf c.H))
       rw [show Nat.card (oddCoreOf c.H) = Nat.card (pPrimeCore 2 c.H) by
@@ -489,7 +490,7 @@ public theorem firstCase_klein_restrictionSeven_exact
       have hUXdisj : Disjoint c.U X := by
         apply (disjoint_iff_inf_le).2
         intro z hz
-        have hInf := firstCase_klein_inverted_subgroup_inf_VU_eq_bot
+        have hInf := probe_X_inf_B_bot
           hmin c hfirst hklein hy hyH hXle hXinv
         have hzbot : z ∈ (⊥ : Subgroup G) := by
           rw [← hInf]
@@ -539,7 +540,7 @@ public theorem firstCase_klein_restrictionSeven_exact
       have hVgKlein : IsKleinFour Vg := by
         change IsKleinFour ((twoCoreOf c.Hhat).map (MulAut.conj g⁻¹).toMonoidHom)
         exact isKleinFour_map_mulEquiv (twoCoreOf c.Hhat)
-          (firstCase_klein_V_klein c hklein) (MulAut.conj g⁻¹)
+          (twoCoreOf_isKleinFour_of_centralizerStructure c hklein) (MulAut.conj g⁻¹)
       have hVgcard : Nat.card Vg = 4 := hVgKlein.card_four
       have hVgleA' : Vg ≤ A' := by
         dsimp [Vg, A']
@@ -564,7 +565,7 @@ public theorem firstCase_klein_restrictionSeven_exact
               (g⁻¹ * a0 * g) * (g⁻¹ * v0 * g) *
                 (g⁻¹ * a0 * g)⁻¹ by group)
       have hE_le_normVg : E ≤ Subgroup.normalizer (Vg : Set G) := by
-        exact (inf_le_right : E ≤ A').trans (le_normalizer_of_isNormalIn hVgnormA')
+        exact (inf_le_right : E ≤ A').trans (le_normalizer_of_isNormalIn_local hVgnormA')
       have hEVg_bot : E ⊓ Vg = ⊥ := by
         apply le_bot_iff.mp
         intro z hz
@@ -639,12 +640,12 @@ public theorem firstCase_klein_restrictionSeven_exact
       have hEcard : Nat.card E = 18 := by omega
       have hVne : twoCoreOf c.Hhat ≠ ⊥ := by
         intro hbot
-        have hfour := (firstCase_klein_V_klein c hklein).card_four
+        have hfour := (twoCoreOf_isKleinFour_of_centralizerStructure c hklein).card_four
         rw [hbot] at hfour
         simp at hfour
       have hUne : c.U ≠ ⊥ := (lemma_2_2 hmin c).2
       have hNormU : Subgroup.normalizer (c.U : Set G) = c.Hhat :=
-        theorem26_normalizer_U_eq_Hhat hmin c hVne hUne
+        branch_one_normalizer_U_eq_Hhat hmin c hVne hUne
       have hNormMap : conjugateSubgroup (Subgroup.normalizer (X : Set G)) g = c.Hhat := by
         change (Subgroup.normalizer (X : Set G)).map
           (MulAut.conj g).toMonoidHom = _
@@ -949,7 +950,7 @@ public theorem firstCase_klein_restrictionSeven_exact
             (⟨a, ha⟩ : A')
         exact Subgroup.mem_subgroupOf.mp hconj
       have hVg_normO : Vg ≤ Subgroup.normalizer (O : Set G) :=
-        hVgleA'.trans (le_normalizer_of_isNormalIn hOnormalA')
+        hVgleA'.trans (le_normalizer_of_isNormalIn_local hOnormalA')
       let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       have hVgP : IsPGroup 2 (↥Vg) := by
         apply IsPGroup.of_card (n := 2)
@@ -1223,7 +1224,7 @@ public theorem firstCase_klein_restrictionSeven_N_eq_bot
           u0 hu0 (⟨h, hh⟩ : c.H)
     have hSleH : (c.S : Subgroup G) ≤ c.H := centralizerSetup_S_le_H c
     have hSnormU : (c.S : Subgroup G) ≤ Subgroup.normalizer (c.U : Set G) :=
-      hSleH.trans (le_normalizer_of_isNormalIn hUnorm)
+      hSleH.trans (le_normalizer_of_isNormalIn_local hUnorm)
     have hUcop : Nat.Coprime 2 (Nat.card c.U) := by
       change Nat.Coprime 2 (Nat.card (oddCoreOf c.H))
       rw [show Nat.card (oddCoreOf c.H) = Nat.card (pPrimeCore 2 c.H) by
@@ -1353,7 +1354,7 @@ public theorem firstCase_klein_restrictionSeven_N_eq_bot
     have hUXdisj : Disjoint c.U X := by
       apply (disjoint_iff_inf_le).2
       intro z hz
-      have hInf := firstCase_klein_inverted_subgroup_inf_VU_eq_bot
+      have hInf := probe_X_inf_B_bot
         hmin c hfirst hklein hy hyH hXle hXinv
       have hzbot : z ∈ (⊥ : Subgroup G) := by
         rw [← hInf]
@@ -1403,7 +1404,7 @@ public theorem firstCase_klein_restrictionSeven_N_eq_bot
     have hVgKlein : IsKleinFour Vg := by
       change IsKleinFour ((twoCoreOf c.Hhat).map (MulAut.conj g⁻¹).toMonoidHom)
       exact isKleinFour_map_mulEquiv (twoCoreOf c.Hhat)
-        (firstCase_klein_V_klein c hklein) (MulAut.conj g⁻¹)
+        (twoCoreOf_isKleinFour_of_centralizerStructure c hklein) (MulAut.conj g⁻¹)
     have hVgcard : Nat.card Vg = 4 := hVgKlein.card_four
     have hVgleA' : Vg ≤ A' := by
       dsimp [Vg, A']
@@ -1428,7 +1429,7 @@ public theorem firstCase_klein_restrictionSeven_N_eq_bot
             (g⁻¹ * a0 * g) * (g⁻¹ * v0 * g) *
               (g⁻¹ * a0 * g)⁻¹ by group)
     have hE_le_normVg : E ≤ Subgroup.normalizer (Vg : Set G) := by
-      exact (inf_le_right : E ≤ A').trans (le_normalizer_of_isNormalIn hVgnormA')
+      exact (inf_le_right : E ≤ A').trans (le_normalizer_of_isNormalIn_local hVgnormA')
     have hEVg_bot : E ⊓ Vg = ⊥ := by
       apply le_bot_iff.mp
       intro z hz
@@ -1503,12 +1504,12 @@ public theorem firstCase_klein_restrictionSeven_N_eq_bot
     have hEcard : Nat.card E = 18 := by omega
     have hVne : twoCoreOf c.Hhat ≠ ⊥ := by
       intro hbot
-      have hfour := (firstCase_klein_V_klein c hklein).card_four
+      have hfour := (twoCoreOf_isKleinFour_of_centralizerStructure c hklein).card_four
       rw [hbot] at hfour
       simp at hfour
     have hUne : c.U ≠ ⊥ := (lemma_2_2 hmin c).2
     have hNormU : Subgroup.normalizer (c.U : Set G) = c.Hhat :=
-      theorem26_normalizer_U_eq_Hhat hmin c hVne hUne
+      branch_one_normalizer_U_eq_Hhat hmin c hVne hUne
     have hNormMap : conjugateSubgroup (Subgroup.normalizer (X : Set G)) g = c.Hhat := by
       change (Subgroup.normalizer (X : Set G)).map
         (MulAut.conj g).toMonoidHom = _
@@ -1813,7 +1814,7 @@ public theorem firstCase_klein_restrictionSeven_N_eq_bot
           (⟨a, ha⟩ : A')
       exact Subgroup.mem_subgroupOf.mp hconj
     have hVg_normO : Vg ≤ Subgroup.normalizer (O : Set G) :=
-      hVgleA'.trans (le_normalizer_of_isNormalIn hOnormalA')
+      hVgleA'.trans (le_normalizer_of_isNormalIn_local hOnormalA')
     let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hVgP : IsPGroup 2 (↥Vg) := by
       apply IsPGroup.of_card (n := 2)

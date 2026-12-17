@@ -11,6 +11,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.SubnormalSymThreeDetermined
 import CFSG.LocalAnalysis.AGLEmbedding.SUPairInvolution
 public import CFSG.GH74.QTGen4.Leaves.F112.PSU32Model
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TwelveNotLeGraphProd
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -73,7 +75,7 @@ private theorem BlockCond.of_isQuasisimple {X : Type} [Group X] [Finite X]
 
 private theorem BlockCond.perm_three : BlockCond (Equiv.Perm (Fin 3)) :=
   ⟨Prod.pCore_two_perm_three, fun _ _ ⟨f⟩ =>
-    SymThree.eq_top_of_card_le_six (le_of_eq SymThree.card_perm_fin_three) f⟩
+    SymThree.eq_top_of_card_le_six (le_of_eq card_perm_three) f⟩
 
 open CFSG.GH74.QTGen4.Leaves.F112 KFactProofs.SUThreeTwoShape in
 private theorem BlockCond.statedSU {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4) :
@@ -111,7 +113,7 @@ private theorem BlockCond.statedSU {K : Type} [Field K] [Finite K] (hK : Nat.car
     rw [mat_mul, mat_mul, hsc]
     exact (Matrix.scalar_commute _ (fun r => Commute.all _ r) (mat t)).eq.symm
   rw [hat, mul_inv_cancel_right] at hta
-  refine ha1 (SUPair.eq_one_of_cube_of_sq ha3 ?_)
+  refine ha1 (eq_one_of_cube_of_sq ha3 ?_)
   rw [sq]
   nth_rewrite 2 [hta]
   exact mul_inv_cancel a
@@ -171,7 +173,7 @@ private theorem exists_mulSingle_eq_of_blockCond {ι : Type} [Fintype ι] [Decid
   have hs1i : s i ≠ 1 := by
     intro h
     rw [h, one_mul, inv_one, mul_one] at hinvi
-    refine hai (SUPair.eq_one_of_cube_of_sq ha3i ?_)
+    refine hai (eq_one_of_cube_of_sq ha3i ?_)
     rw [sq]
     nth_rewrite 2 [hinvi]
     exact mul_inv_cancel _
@@ -223,7 +225,7 @@ private theorem exists_mulSingle_eq_of_blockCond {ι : Type} [Fintype ι] [Decid
   have : Finite X := Sym.finite_symThree ⟨e₀⟩
   have hAcard : Nat.card A = 6 := by
     rw [hA, Subgroup.card_map_of_injective (Pi.mulSingle_injective i), Subgroup.card_top,
-      SymThree.card_eq_six_of_mulEquiv e]
+      card_six_of_equiv e]
   exact Subgroup.eq_of_le_of_card_ge hle (by rw [hAcard, Sym.card_symThree ⟨e₀⟩])
 
 private theorem symThreePairs_pi_of_blockCond {ι : Type} [Fintype ι] [DecidableEq ι] {G : ι → Type}

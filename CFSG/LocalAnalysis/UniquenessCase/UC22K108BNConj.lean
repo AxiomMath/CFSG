@@ -19,10 +19,10 @@ theorem uc22k108bn_exists_conj_split {X : Type} [Group X] [Finite X] {B N : Subg
   obtain ⟨U₀, hU₀B, hU₀n, hU₀p, hU₀i, -, hU₀H, -⟩ := hBN.split
   have hsyl₀ : CFSG.QuasithinUnique.IsSylowTwoOf U₀ ⊤ := by
     simpa [IsPGroup.toSylow_coe] using
-      CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow (hU₀p.toSylow hU₀i)
+      Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow (hU₀p.toSylow hU₀i)
   have hsyl : CFSG.QuasithinUnique.IsSylowTwoOf U ⊤ := by
     simpa [IsPGroup.toSylow_coe] using
-      CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow (hUp.toSylow hUi)
+      Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow (hUp.toSylow hUi)
   obtain ⟨c, -, hc⟩ := hsyl₀.exists_conj hsyl
   have hfinj : Function.Injective (MulAut.conj c).toMonoidHom := (MulAut.conj c).injective
   have hBN' : IsSplitBNPair 2 (B.map (MulAut.conj c).toMonoidHom)

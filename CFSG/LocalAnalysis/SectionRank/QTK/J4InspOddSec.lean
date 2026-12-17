@@ -46,7 +46,7 @@ theorem two_pow_nine_le_card_frattini (hFM : FaithfulL34ModDim) {L : Type} [Grou
     have hx : x ∈ Q := frattini_kernel_le Q hQ hperf hsimp hnt x ha
     exact (QuotientGroup.eq_one_iff x).mpr hx
   have hPSLX : CFSG.Quasithin.IsPSL 3 2 2 ↥ψ.range :=
-    isPSL_of_mulEquiv (MonoidHom.ofInjective hinj) hPSL
+    Quasithin.IsPSL.of_mulEquiv (MonoidHom.ofInjective hinj) hPSL
   exact hFM (↥Q ⧸ frattini ↥Q) hexp ψ.range hPSLX
 
 theorem odd_branch_false_of_sectional (hSec : OddCharSectionalTwoRankQTK) (hFM : FaithfulL34ModDim)

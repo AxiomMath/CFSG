@@ -117,7 +117,7 @@ theorem cartan_eq_comap
   refine ⟨h.benderCore Q ht2' htB, ?_⟩
   ext x
   rw [Bender.cartan, mem_inf, ← hQ, Bender.mem_conjugate_iff_mul_inv, mem_comap, mem_comap,
-    mem_comap, mem_inf, mem_conjugate_iff]
+    mem_comap, mem_inf, Bender.mem_conjugate_iff_mul_inv]
   rfl
 
 end Sec164

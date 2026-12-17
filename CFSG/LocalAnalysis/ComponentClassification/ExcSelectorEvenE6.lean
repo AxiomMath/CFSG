@@ -98,7 +98,7 @@ theorem graph_noSmall {f : ℕ} (hf : 1 ≤ f) (hk : Nat.card k = 2 ^ f) {P t : 
       rw [h, orderOf_one] at hord
       exact absurd hord (by decide)
     have hsq : (e ⟨t, htJ⟩) ^ 2 = 1 := by rw [← hord]; exact pow_orderOf_eq_one _
-    rw [← fixedSubgroup_conj] at hL''
+    rw [← AschbacherComponentInvolution.fixed_conjugation_eq_centralizer] at hL''
     exact not_isComponentOf_fixedSubgroup_conj (RootWeightDatum.ordinary Tag.F4) hne hsq L'' hL''
 
 end Graph
@@ -113,7 +113,7 @@ theorem not_smallType_of_derived {G : Type} [Group G] {C J : Subgroup G} {α β 
     {L : Subgroup C} (hL : Assembly.IsComponentOf L (fixedSubgroup α)) : ¬ SmallType L := by
   have eJ : J.subgroupOf C ≃* J := Subgroup.subgroupOfEquivOfLe hJC
   have : IsSimpleGroup (J.subgroupOf C) := (MulEquiv.isSimpleGroup_congr eJ).2 inferInstance
-  have hL' := isComponentOf_map_of_equiv ψ hL
+  have hL' := StandardType.ClassicalPosition.bmstm_isComponentOf_map ψ hL
   rw [hψ] at hL'
   have heq := eq_of_isComponentOf_of_commutator_eq hder hL'
   have e : L ≃* J := (L.equivMapOfInjective ψ.toMonoidHom ψ.injective).trans

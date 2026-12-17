@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S12LinAlg
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -185,7 +186,7 @@ theorem fixSpace_eq_bot_or_isReducible12 {g : G} (haQ : g * S.z * g⁻¹ ∈ S.Q
   · exact Or.inl hb
   · right
     refine ⟨fixSpace (z : S.Qt ≃ₗ[ZMod 2] S.Qt), hb, fun ht' => hz1 ?_, fun m v hv => ?_⟩
-    · refine Subtype.ext (OrthoF2.eq_one_of_forall_apply_eq fun v => ?_)
+    · refine Subtype.ext (eq_one_of_forall_apply_eq fun v => ?_)
       have : v ∈ fixSpace (z : S.Qt ≃ₗ[ZMod 2] S.Qt) := ht' ▸ Submodule.mem_top
       exact mem_fixSpace.mp this
     · have hm : S.ρ m ∈ S.Mbar := ⟨m, rfl⟩

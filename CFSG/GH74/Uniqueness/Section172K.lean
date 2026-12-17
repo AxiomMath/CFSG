@@ -4,6 +4,7 @@ public import CFSG.GH74.Uniqueness.Section161
 public import CFSG.GH74.Uniqueness.Section12BenderDict
 public import CFSG.GH74.Uniqueness.Section12Stmts
 public import CFSG.GH74.Uniqueness.Section171Invol
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -18,14 +19,6 @@ section Klein
 
 variable {X : Type} [Group X]
 
-omit [Group X] in
-theorem klein_sq {G : Type} [Group G] {t u : G} (ht : t * t = 1) (hu : u * u = 1)
-    (htu : t * u = u * t) : (t * u) * (t * u) = 1 := by
-  calc (t * u) * (t * u) = t * (u * t) * u := by group
-    _ = t * (t * u) * u := by rw [← htu]
-    _ = (t * t) * (u * u) := by group
-    _ = 1 := by rw [ht, hu, one_mul]
-
 def klein (t u : X) (ht : t * t = 1) (hu : u * u = 1) (htu : t * u = u * t) : Subgroup X where
   carrier := {x | x = 1 ∨ x = t ∨ x = u ∨ x = t * u}
   one_mem' := Or.inl rfl
@@ -34,7 +27,7 @@ def klein (t u : X) (ht : t * t = 1) (hu : u * u = 1) (htu : t * u = u * t) : Su
     have h3 : u * (t * u) = t := by rw [htu, ← mul_assoc, hu, one_mul]
     have h4 : (t * u) * t = u := by rw [htu, mul_assoc, ht, mul_one]
     have h5 : (t * u) * u = t := by rw [mul_assoc, hu, mul_one]
-    have h6 : (t * u) * (t * u) = 1 := klein_sq ht hu htu
+    have h6 : (t * u) * (t * u) = 1 := mul_self_of_commute ht hu htu
     have htu' : u * t = t * u := htu.symm
     intro a b ha hb
     simp only [Set.mem_ofPred_eq] at ha hb ⊢
@@ -43,7 +36,7 @@ def klein (t u : X) (ht : t * t = 1) (hu : u * u = 1) (htu : t * u = u * t) : Su
   inv_mem' := by
     have ht' : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
     have hu' : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu
-    have htu' : (t * u)⁻¹ = t * u := inv_eq_of_mul_eq_one_right (klein_sq ht hu htu)
+    have htu' : (t * u)⁻¹ = t * u := inv_eq_of_mul_eq_one_right (mul_self_of_commute ht hu htu)
     intro a ha
     simp only [Set.mem_ofPred_eq] at ha ⊢
     rcases ha with rfl | rfl | rfl | rfl <;> simp [ht', hu', htu']
@@ -91,10 +84,6 @@ theorem kGrp_le_pPrimeCoreIn (hZ : IsInvariantInvolutionSet Z) {t : X} (ht : t �
   have hTO : zpowers t ≤ normalizer (pPrimeCoreIn (M ⊓ conjugate M t) : Set X) :=
     zpowers_le.mpr (mem_normalizer_pPrimeCoreIn (mem_normalizer_inf_conjugate ht2))
   exact Subgroup.le_normalizer_iff_commutator_le_right.mp hTO
-
-theorem kGrp_le_D (hZ : IsInvariantInvolutionSet Z) {t : X} (ht : t ∈ Z) :
-    kGrp M t ≤ M ⊓ conjugate M t :=
-  (kGrp_le_pPrimeCoreIn hZ ht).trans (pPrimeCoreIn_le _)
 
 omit [Finite X] in
 theorem conj_mem_kGrp {t g : X} (hgt : g * t = t * g)
@@ -213,7 +202,7 @@ theorem ZDSetup.exists_not_comm_of_tu
     · rw [h]
       exact hu2
     · rw [h]
-      exact klein_sq ht2 hu2 htu
+      exact mul_self_of_commute ht2 hu2 htu
   have hKt := commutator_zpowers_kGrp M S.invariant c.ht
   have hWN : W ≤ normalizer (kGrp M c.t : Set X) := by
     intro w hw

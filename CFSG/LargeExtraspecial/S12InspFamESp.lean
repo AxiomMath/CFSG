@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.S12InspFamESpCore
 public import CFSG.LargeExtraspecial.S12InspFamESpOut
 public import CFSG.LargeExtraspecial.S12InspFamSix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,7 +20,7 @@ theorem s12_apply_apply_eq_of_commute {V : Type*} [AddCommGroup V] [Module (ZMod
     {x y : V ≃ₗ[ZMod 2] V} (hxW : ∀ w ∈ W, x w ∈ W) (hyW : ∀ w ∈ W, y w ∈ W)
     (hx2 : ∀ w, x (x w) = w) (hxy : ∀ w, x (y w) = y (x w))
     (hx1 : ∃ w ∈ W, x w ≠ w) (hy1 : ∃ w ∈ W, y w ≠ w) : ∀ w ∈ W, x (y w) = w := by
-  have hadd : ∀ u : V, u + u = 0 := OrthoF2.vec_add_self
+  have hadd : ∀ u : V, u + u = 0 := f2_add_self
   obtain ⟨w₀, hw₀, hxw₀⟩ := hx1
   set p := x w₀ + w₀ with hpdef
   have hpW : p ∈ W := W.add_mem (hxW _ hw₀) hw₀
@@ -67,13 +69,6 @@ theorem s12_apply_apply_eq_of_commute {V : Type*} [AddCommGroup V] [Module (ZMod
   · rw [h, hyp, hxp]
   · rw [h, hyw₀, hx2]
   · rw [h, map_add, hyp, hyw₀, map_add, hxp, hx2]
-
-theorem s12_mem_normalizer_comap {H K : Type*} [Group H] [Group K] (ψ : H →* K)
-    {A : Subgroup K} {n : H} (hn : ψ n ∈ normalizer (A : Set K)) :
-    n ∈ normalizer ((A.comap ψ : Subgroup H) : Set H) := by
-  refine mem_normalizer_iff.mpr fun ℓ => ?_
-  rw [Subgroup.mem_comap, Subgroup.mem_comap, map_mul, map_mul, map_inv]
-  exact mem_normalizer_iff.mp hn (ψ ℓ)
 
 namespace Setting
 
@@ -152,7 +147,7 @@ theorem s12FuseCert_of_sp {g : G} (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S
     have hfix := (mem_fixSub12.mp ((hmemN n).mp hn)) _ haW
     have hnN := (mem_normalizer_Lbar_iff_fix haQ hne (by omega) hnM).mpr hfix
     rw [hLdef]
-    exact s12_mem_normalizer_comap ψ hnN
+    exact mem_normalizer_comap ψ hnN
   have hcommL : ∀ {x y : S.O}, x ∈ S.Lbar g → y ∈ S.Lbar g → x * y = y * x := fun hx hy =>
     congrArg Subtype.val ((S.isElementaryAbelian_Lbar haQ).is_comm.comm ⟨_, hx⟩ ⟨_, hy⟩)
   have hLC : L ≤ centralizer {T} := fun ℓ hℓ => by

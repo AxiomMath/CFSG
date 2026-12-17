@@ -48,9 +48,6 @@ theorem facts_all :
 theorem cover_0 : coverOK 3218 6 10305 fx fc fy (invLetter 3) ffi live 0 19308 = true := by
   decide +kernel
 
-theorem cover_all : coverOK 3218 6 10305 fx fc fy (invLetter 3) ffi live 0 19308 = true := by
-  exact cover_0
-
 theorem live_zero : live 0 = true := by
   decide +kernel
 

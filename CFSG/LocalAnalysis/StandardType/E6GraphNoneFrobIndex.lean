@@ -101,7 +101,7 @@ private theorem twE6_compat_pigeonhole {K : Type} [Field K] [Finite K] {q : ℕ}
     {ι : Type} [Fintype ι] (hι : 3 < Fintype.card ι) (b : ι → Fin 6 → Kˣ)
     (hb : ∀ i, b i ∈ TwE6.compat σ) :
     ∃ i j, i ≠ j ∧ (b i)⁻¹ * b j ∈ TwE6.torus₀ σ := by
-  have hσσ := TwE6.sigma_sigma hK hσ
+  have hσσ := LieType.Steinberg.CentralExt.TwistedE6Closed.theta_theta_of_card hK hσ
   choose x hx using fun i => TwE6.exists_mul_edge_inv_mem hq hK hσ (hb i)
   obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := Kˣ)
   choose n hn using fun i => Subgroup.mem_zpowers_iff.mp (hg (x i))

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.IVK.Lifted.SL2Aut
 public import CFSG.GH74.GLS.IVK.Lifted.TwoA7
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -31,14 +32,6 @@ theorem sl_or_a7 {Q : Type} [Group Q] (hQ : IsSL2Or2A7 Q) :
     exact h7
 
 variable {Q : Type} [Group Q] [Finite Q]
-
-omit [Finite Q] in
-theorem conj_eq_one_of_mem_center {c : Q} (hc : c ∈ Subgroup.center Q) : MulAut.conj c = 1 := by
-  ext x
-  rw [MulAut.conj_apply, MulAut.one_apply]
-  have := Subgroup.mem_center_iff.1 hc x
-  calc c * x * c⁻¹ = x * c * c⁻¹ := by rw [← this]
-    _ = x := mul_inv_cancel_right x c
 
 theorem dict_inner (h2A7 : II4_2A7) (hQ : IsSL2Or2A7 Q) (c : Q)
     (hc : IsFAutomorphism Q (MulAut.conj c)) : c ∈ Subgroup.center Q := by

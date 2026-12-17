@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
 import CFSG.Quasithin.Background.Equivariance
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -16,7 +17,7 @@ theorem l43_card_commutator_conj {X M : Subgroup G} (hMX : M ≤ normalizer (X :
     (hm : m ∈ M) :
     Nat.card (⁅X, zpowers (m * u * m⁻¹)⁆ : Subgroup G) =
       Nat.card (⁅X, zpowers u⁆ : Subgroup G) := by
-  have hX : X.map (MulAut.conj m).toMonoidHom = X := map_conj_eq_of_mem_normalizer (hMX hm)
+  have hX : X.map (MulAut.conj m).toMonoidHom = X := map_conj_eq_of_mem_normalizer' (hMX hm)
   have hz : (zpowers u).map (MulAut.conj m).toMonoidHom = zpowers (m * u * m⁻¹) := by
     rw [MonoidHom.map_zpowers]
     rfl

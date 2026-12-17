@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneClassicalLinearInnerSupply
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public noncomputable section
 
@@ -51,7 +52,7 @@ theorem exists_mulVec_eq_smul_of_fix_dualAut [Finite K] (hn : 3 ≤ n) {A : GL (
     calc (A : Matrix (Fin n) (Fin n) K) * (1 - vecMulVec φa φx)
         = (A : Matrix (Fin n) (Fin n) K) * (1 - vecMulVec φa φx) *
           (((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * A) := by
-          rw [inv_mul_self_val, Matrix.mul_one]
+          rw [unit_inv_mul, Matrix.mul_one]
       _ = (A : Matrix (Fin n) (Fin n) K) * (1 - vecMulVec φa φx) *
           ((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * A := by
           simp only [Matrix.mul_assoc]
@@ -138,9 +139,9 @@ theorem conjAut_sq_eq_one_of_mulVec [CharP K 2] {A : GL (Fin n) K} {κ : K} (hκ
   set u : Kˣ := Units.mk0 κ hκ with hu
   have hAsq : A * A = GeneralLinearGroup.scalar (Fin n) (u * u) := by
     apply Units.ext
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     refine LinearMap.ext fun v => ?_
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Units.val_mul, ← mulVec_mulVec, hAA,
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Units.val_mul, ← mulVec_mulVec, hAA,
       GeneralLinearGroup.coe_scalar, scalar_apply]
     ext i
     simp [mulVec_diagonal, hu]
@@ -273,7 +274,7 @@ theorem false_of_fix_dualAut [Finite K] (hn : 3 ≤ n) {i j k : Fin ℓ} (hjk : 
   rw [hc, zero_smul] at hc₁
   have hφa : (fun l => φ (dualVec b (.inl i) l)) = 0 := by
     have := congrArg (((A⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ ·) hc₁
-    simpa only [mulVec_mulVec, inv_mul_self_val, one_mulVec, mulVec_zero] using this
+    simpa only [mulVec_mulVec, unit_inv_mul, one_mulVec, mulVec_zero] using this
   have ha0 : dualVec b (.inl i) = 0 := by
     funext l
     have := congrFun hφa l

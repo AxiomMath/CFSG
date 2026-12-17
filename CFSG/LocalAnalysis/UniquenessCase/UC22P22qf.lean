@@ -184,7 +184,7 @@ theorem uc22p22q_exists_fixed_involution {V : Subgroup G} {t : G} (ht : t ^ 2 = 
     simp only [pow_one]
     rw [sq]
     exact key x
-  have hmod := Equiv.Perm.card_compl_support_modEq (p := 2) (n := 1) hσ
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := 2) (n := 1) hσ
   have hcardV : Fintype.card ↥V % 2 = 0 := by
     rw [← Nat.card_eq_fintype_card]
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1 hV
@@ -194,19 +194,19 @@ theorem uc22p22q_exists_fixed_involution {V : Subgroup G} {t : G} (ht : t ^ 2 = 
     rw [hk]
     obtain ⟨j, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hk0
     simp [pow_succ]
-  have hcard2 : 2 ≤ (σ.supportᶜ).card := by
-    have h1 : (σ.supportᶜ).card % 2 = 0 := by
+  have hcard2 : 2 ≤ (σ.supportFinsetᶜ).card := by
+    have h1 : (σ.supportFinsetᶜ).card % 2 = 0 := by
       have := hmod
       unfold Nat.ModEq at this
       omega
-    have h2 : 0 < (σ.supportᶜ).card := by
+    have h2 : 0 < (σ.supportFinsetᶜ).card := by
       refine Finset.card_pos.2 ⟨1, ?_⟩
-      simp [Equiv.Perm.mem_support, σ]
+      simp [Equiv.Perm.mem_supportFinset_iff, σ]
     omega
   obtain ⟨x, hx, y, hy, hxy⟩ := Finset.one_lt_card.1 hcard2
-  have hfix : ∀ z ∈ σ.supportᶜ, (t * (z : G) * t⁻¹) = z := by
+  have hfix : ∀ z ∈ σ.supportFinsetᶜ, (t * (z : G) * t⁻¹) = z := by
     intro z hz
-    have : σ z = z := by simpa [Equiv.Perm.mem_support] using hz
+    have : σ z = z := by simpa [Equiv.Perm.mem_supportFinset_iff] using hz
     exact congrArg Subtype.val this
   by_cases hx1 : x = 1
   · refine ⟨y, y.2, fun h => hxy ?_, hfix y hy⟩
@@ -293,18 +293,18 @@ theorem uc22p22q_fix_of_card_lt {p : ℕ} (hp : p.Prime) {W : Subgroup G} {x : G
     ext w
     rw [pow_one, hσ p w, hx]
     simp
-  have hmod := Equiv.Perm.card_compl_support_modEq (p := p) (n := 1) hσp
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := p) (n := 1) hσp
   unfold Nat.ModEq at hmod
   have hcardW : Fintype.card ↥W < p := by rwa [← Nat.card_eq_fintype_card]
-  have hle : (σ.supportᶜ).card ≤ Fintype.card ↥W := Finset.card_le_univ _
-  have heq : (σ.supportᶜ).card = Fintype.card ↥W := by
+  have hle : (σ.supportFinsetᶜ).card ≤ Fintype.card ↥W := Finset.card_le_univ _
+  have heq : (σ.supportFinsetᶜ).card = Fintype.card ↥W := by
     rw [Nat.mod_eq_of_lt (hle.trans_lt hcardW), Nat.mod_eq_of_lt hcardW] at hmod
     exact hmod
-  have huniv : σ.supportᶜ = Finset.univ := Finset.eq_univ_of_card _ heq
+  have huniv : σ.supportFinsetᶜ = Finset.univ := Finset.eq_univ_of_card _ heq
   intro w hw
   have : σ ⟨w, hw⟩ = ⟨w, hw⟩ := by
-    have hmem : (⟨w, hw⟩ : ↥W) ∈ σ.supportᶜ := by rw [huniv]; exact Finset.mem_univ _
-    simpa [Equiv.Perm.mem_support] using hmem
+    have hmem : (⟨w, hw⟩ : ↥W) ∈ σ.supportFinsetᶜ := by rw [huniv]; exact Finset.mem_univ _
+    simpa [Equiv.Perm.mem_supportFinset_iff] using hmem
   exact congrArg Subtype.val this
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22

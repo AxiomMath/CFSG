@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.MB3.Triple
 public import CFSG.RankThree.PartOne.MB3.Independent
 public import CFSG.RankThree.PartOne.MB3.Orbit
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -37,32 +38,32 @@ theorem Triple.mem_normalizer_U₃_zero (T : Triple K x) (hUK : U ≤ K) {g : G}
     (hgU : g ∈ Subgroup.normalizer (U : Set G)) :
     g ∈ Subgroup.normalizer ((U₃ U x : Subgroup G) : Set G) :=
   mem_normalizer_U₃ hgU
-    (mem_normalizer_of_commute fun n hn => T.c01 g hg n (Subgroup.map_mono hUK hn))
-    (mem_normalizer_of_commute fun n hn =>
+    (sec35_mem_normalizer_of_comm fun n hn => T.c01 g hg n (Subgroup.map_mono hUK hn))
+    (sec35_mem_normalizer_of_comm fun n hn =>
       T.c02 g hg n (Subgroup.map_mono (Subgroup.map_mono hUK) hn))
 
 theorem Triple.mem_normalizer_U₃_one (T : Triple K x) (hUK : U ≤ K) {g : G}
     (hg : g ∈ conjBy x K)
     (hgU : g ∈ Subgroup.normalizer ((conjBy x U : Subgroup G) : Set G)) :
     g ∈ Subgroup.normalizer ((U₃ U x : Subgroup G) : Set G) :=
-  mem_normalizer_U₃ (mem_normalizer_of_commute fun n hn => (T.c01 n (hUK hn) g hg).symm) hgU
-    (mem_normalizer_of_commute fun n hn =>
+  mem_normalizer_U₃ (sec35_mem_normalizer_of_comm fun n hn => (T.c01 n (hUK hn) g hg).symm) hgU
+    (sec35_mem_normalizer_of_comm fun n hn =>
       T.c12 g hg n (Subgroup.map_mono (Subgroup.map_mono hUK) hn))
 
 theorem Triple.mem_normalizer_U₃_two (T : Triple K x) (hUK : U ≤ K) {g : G}
     (hg : g ∈ conjBy x (conjBy x K))
     (hgU : g ∈ Subgroup.normalizer ((conjBy x (conjBy x U) : Subgroup G) : Set G)) :
     g ∈ Subgroup.normalizer ((U₃ U x : Subgroup G) : Set G) :=
-  mem_normalizer_U₃ (mem_normalizer_of_commute fun n hn => (T.c02 n (hUK hn) g hg).symm)
-    (mem_normalizer_of_commute fun n hn =>
+  mem_normalizer_U₃ (sec35_mem_normalizer_of_comm fun n hn => (T.c02 n (hUK hn) g hg).symm)
+    (sec35_mem_normalizer_of_comm fun n hn =>
       (T.c12 n (Subgroup.map_mono hUK hn) g hg).symm) hgU
 
 theorem mem_normalizer_U₃_of_commute (hUK : U ≤ K) {g : G} (h0 : ∀ k ∈ K, g * k = k * g)
     (h1 : ∀ k ∈ conjBy x K, g * k = k * g) (h2 : ∀ k ∈ conjBy x (conjBy x K), g * k = k * g) :
     g ∈ Subgroup.normalizer ((U₃ U x : Subgroup G) : Set G) :=
-  mem_normalizer_U₃ (mem_normalizer_of_commute fun n hn => h0 n (hUK hn))
-    (mem_normalizer_of_commute fun n hn => h1 n (Subgroup.map_mono hUK hn))
-    (mem_normalizer_of_commute fun n hn =>
+  mem_normalizer_U₃ (sec35_mem_normalizer_of_comm fun n hn => h0 n (hUK hn))
+    (sec35_mem_normalizer_of_comm fun n hn => h1 n (Subgroup.map_mono hUK hn))
+    (sec35_mem_normalizer_of_comm fun n hn =>
       h2 n (Subgroup.map_mono (Subgroup.map_mono hUK) hn))
 
 end Normalizers

@@ -35,8 +35,8 @@ theorem card_inf_fixV_eq {a : MulAut (StdMod ι K)} {F : Subgroup (MulAut (StdMo
       left_inv := fun x => rfl
       right_inv := fun v => rfl }
   · exact congrArg Multiplicative.toAdd (x.2.2 y hy)
-  · exact congrArg Multiplicative.toAdd (mem_fixV_zpowers_iff.mp x.2.1)
-  · exact mem_fixV_zpowers_iff.mpr (congrArg Multiplicative.ofAdd v.2.2)
+  · exact congrArg Multiplicative.toAdd (mem_fixV_zpowers_iff_apply.mp x.2.1)
+  · exact mem_fixV_zpowers_iff_apply.mpr (congrArg Multiplicative.ofAdd v.2.2)
   · exact fun y hy => congrArg Multiplicative.ofAdd (v.2.1 y hy)
 
 omit [Fintype ι] in
@@ -68,11 +68,11 @@ theorem card_mul_card_fix_le [Finite K] [CharP K 2] {n : ℕ} (hn : 1 ≤ n)
   obtain ⟨b, hb⟩ := exists_basis_fixed_of_semilinear hn hK ha hord (by rw [sq]; exact ha2)
   set W := fixV (Subgroup.zpowers a) with hW
   have hmemW : ∀ v : ι → K, Multiplicative.ofAdd v ∈ W ↔ toAddMap a v = v := fun v =>
-    mem_fixV_zpowers_iff.trans ⟨fun h => congrArg Multiplicative.toAdd h,
+    mem_fixV_zpowers_iff_apply.trans ⟨fun h => congrArg Multiplicative.toAdd h,
       fun h => congrArg Multiplicative.ofAdd h⟩
   have hEW : E₀ ≤ stabSub W := by
-    refine B1.le_stabSub_of_invariant fun x hx w hw => ?_
-    rw [hW, mem_fixV_zpowers_iff] at hw ⊢
+    refine le_stabSub_of_forall fun x hx w hw => ?_
+    rw [hW, mem_fixV_zpowers_iff_apply] at hw ⊢
     change (a * x) w = x w
     rw [← hcomm x hx]
     change x (a w) = x w

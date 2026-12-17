@@ -8,6 +8,7 @@ public import CFSG.Quasithin.Background.F918J3
 public import CFSG.Quasithin.Background.F918D2
 public import CFSG.Quasithin.Background.InternalSecB4
 public import CFSG.Quasithin.Background.InternalSecReal
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -27,7 +28,7 @@ theorem d36t_hN (hL38 : D3L38) (n : D36Norm M Mp T L V t) :
   · exact Subgroup.mem_normalizer_iff_map_conj_eq.mpr h
   · exfalso
     have h1 := commSub_conjBy z V L
-    rw [d36t_commSub_V hL38 n, mem_stabSub_iff_map_eq.mp hzV] at h1
+    rw [d36t_commSub_V hL38 n, StabLat.mem_stabSub_iff_map.mp hzV] at h1
     have h2 : conjBy z L = conjAutSub t L := h
     rw [h2] at h1
     have h3 : commSub V (conjAutSub t L) = ⊥ :=
@@ -36,7 +37,7 @@ theorem d36t_hN (hL38 : D3L38) (n : D36Norm M Mp T L V t) :
     exact d36t_V_not_le_fixV n (by rw [← h1]; exact bot_le)
 
 theorem d36t_faithful_V [IsSimpleGroup ↥L] (n : D36Norm M Mp T L V t) : L ⊓ centSub V = ⊥ :=
-  inf_centSub_eq_bot_of_simple (insp5a_le_stabSub n.std.hyp) (d36t_exists_ne n)
+  inf_centSub_eq_bot_of_simple (insp5a_le_stabSub n.std.hyp) (nontrivM6 n)
 
 theorem d36t_qsec [IsSimpleGroup ↥L] (hL38 : D3L38) (n : D36Norm M Mp T L V t) :
     InternalSec.QSec (autSub (Mp ⊔ T) V) (autSub L V) ((V ⊓ fixV Mp).subgroupOf V) := by
@@ -45,9 +46,9 @@ theorem d36t_qsec [IsSimpleGroup ↥L] (hL38 : D3L38) (n : D36Norm M Mp T L V t)
   have hLs : L ≤ stabSub V := insp5a_le_stabSub hD
   have hact := insp5a_sec_act hD n.Mp_eq n.triv hN
   have hns : ¬ Group.IsSolvable ↥L := not_isSolvable_of_mem_cComp hD.comp
-  have hne : autSub L V ≠ ⊥ := autSub_ne_bot_of_exists hLs le_rfl (d36t_exists_ne n)
+  have hne : autSub L V ≠ ⊥ := autSub_ne_bot_of_exists hLs le_rfl (nontrivM6 n)
   have hle : autSub L V ≤ autSub (Mp ⊔ T) V :=
-    autSub_mono ((insp5a_sec_L_le_Mp hD).trans le_sup_left) V
+    autSub_mono ((n1_L_le_Mp hD).trans le_sup_left) V
   have hstab := insp5a_sec_stab hD
   have hfix := insp5a_sec_fix hD
   have hO2 : pCoreOf 2 (autSub L V) = ⊥ := pCoreOf_autSub_eq_bot_of_isSimple hLs hns hne
@@ -92,15 +93,6 @@ end Data
 
 section Main
 
-omit [Finite W] in
-theorem sec_sq_eq_one_d36t {Y : Type} [CommGroup Y] (hY : ∀ y : Y, y ^ 2 = 1) (A C : Subgroup Y) :
-    ∀ q : Sec A C, q ^ 2 = 1 := by
-  intro q
-  induction q using QuotientGroup.induction_on with
-  | H a =>
-    rw [← QuotientGroup.mk_pow, show a ^ 2 = 1 from Subtype.ext (by simpa using hY a),
-      QuotientGroup.mk_one]
-
 theorem d36t_card_fixV_le_two
     [IsSimpleGroup ↥L] (hB42 : AsB42)
     (hA21 : AsA21SQTKSection) (hL38 : D3L38) (n : D36Norm M Mp T L V t) {x : MulAut W}
@@ -114,7 +106,7 @@ theorem d36t_card_fixV_le_two
   have hQ := d36t_qsec hL38 n
   have hS := d36t_sqtk hA21 n
   have hb4 := hQ.b4Hyp hexp hS
-  have hsv := sec_sq_eq_one_d36t hexp (⊤ : Subgroup ↥V) ((V ⊓ fixV Mp).subgroupOf V)
+  have hsv := CGT.PushingUpLit.BHS.sec_sq_eq_one' hexp (⊤ : Subgroup ↥V) ((V ⊓ fixV Mp).subgroupOf V)
   have hLs : L ≤ stabSub V := insp5a_le_stabSub hD
   set X := autSub (Mp ⊔ T) V with hX
   set C := (V ⊓ fixV Mp).subgroupOf V with hC
@@ -159,7 +151,7 @@ theorem d36t_card_fixV_le_two
       rcases hF5 a a.2 v₀ hv₀ with h | h | h
       · exact absurd h ha
       · exact absurd h hv₀x
-      · rw [comm_mul_d36t] at h
+      · rw [comm_mul] at h
         have h1 : mk (δ a) * c = 1 := by
           rw [hc, ← hmk_mul]
           exact (hmk_one _).mpr ⟨(δ a * δ ⟨v₀, hv₀⟩).2, h⟩

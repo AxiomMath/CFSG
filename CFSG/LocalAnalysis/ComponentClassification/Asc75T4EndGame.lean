@@ -2,6 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4EndGASeven
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoOddLieL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -67,7 +75,7 @@ theorem false_of_psl2
   set O := pPrimeCore 2 G with hO
   set π := QuotientGroup.mk' O with hπ
   set H := normalizer (Q : Set G) with hH
-  have hOodd : Odd (Nat.card O) := odd_card_pPrimeCore
+  have hOodd : Odd (Nat.card O) := GH74.GLS.Stage2.Signalizer.Odd87.SubAbs.pPrimeCore_odd
   set Xb := (L₀.comap π ⊓ H).map π with hXb
   have hXL : Xb ≤ L₀ := map_le_iff_le_comap.mpr inf_le_left
   have hXH : Xb ≤ H.map π := map_mono inf_le_right
@@ -97,7 +105,7 @@ theorem false_of_psl2
   have : IsSimpleGroup (PSL2 K') := Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4
   have hL₀s : IsSimpleGroup L₀ := e₀.isSimpleGroup
   obtain ⟨E, hEK, hE2, hE4⟩ := hE.main.four
-  have hEp : IsPGroup 2 E := isPGroup_of_sq_eq_one hE2
+  have hEp : IsPGroup 2 E := AGLEmbeddingD2.Tits.GN516.isPGroup_two_of_sq hE2
   have hinj : Set.InjOn π E := fun u hu v hv h =>
     AschbacherToolkit.quotient_injective_on_of_isPGroup O hOodd hEp hu hv h
   set U := E.map π with hU
@@ -105,8 +113,8 @@ theorem false_of_psl2
     rintro _ ⟨z, hz, rfl⟩
     rw [← map_pow, hE2 z hz, map_one]
   have hUfour : AschbacherKnownGroup.IsFourGroup U := by
-    refine ⟨⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, hU2⟩, by rw [card_map_of_injOn π hinj, hE4]⟩
-    exact mul_comm_of_sq_eq_one hU2 a.2 b.2
+    refine ⟨⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, hU2⟩, by rw [RankThree.PartTwo.Sec13.card_map_eq_of_injOn π hinj, hE4]⟩
+    exact FooteLit.commute_of_sq_eq_one hU2 a.2 b.2
   have hjoin : AschbacherKnownGroup.centralizerJoin U L₀ ≤ H.map π := by
     unfold AschbacherKnownGroup.centralizerJoin
     refine iSup_le fun u => iSup_le fun hu => iSup_le fun hu1 => ?_
@@ -115,19 +123,19 @@ theorem false_of_psl2
     have hzo : orderOf z = 2 := orderOf_eq_prime (hE2 z hzE) hz1
     refine inf_le_right.trans ?_
     rw [AschbacherToolkit.centralizer_quotient_odd O hOodd z hzo]
-    exact map_mono (centralizer_le_of_involution hE.main.tight
+    exact map_mono (StandardSubgroupAPI.centralizer_le_normalizer_of_mem_of_orderOf_eq_two hE.main.tight
       (twoPrimeLayerIn_le Q (hEK hzE)) hzo)
   have hgen : ¬ L₀ ≤ AschbacherKnownGroup.centralizerJoin U L₀ := fun h =>
     hLH (h.trans hjoin)
   have hq : CFSG.Open.IsQuasisimple L₀ :=
-    RankTwoOddLie.isQuasisimple_of_mulEquiv e₀.symm (RankTwoOddLie.isQuasisimple_psl2 h4)
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e₀.symm (RankTwoOddLie.isQuasisimple_psl2 h4)
   have hZ : center L₀ = ⊥ := RankTwoOddLie.center_eq_bot_of_psl2 h4 e₀
   have hdP : AschbacherKnownGroup.HasDihedralSylowTwo (PSL2 K') :=
     RankTwoOddLie.hasDihedralSylowTwo_of_gw (psl2_odd_hasDihedralSylowTwo_model _ hK')
   set eZ : L₀ ⧸ center L₀ ≃* L₀ :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot with heZ
   have hd : AschbacherKnownGroup.HasDihedralSylowTwo (L₀ ⧸ center L₀) :=
-    RankTwoOddLie.hasDihedralSylowTwo_of_mulEquiv' (eZ.trans e₀).symm hdP
+    CGT.PushingUpLit.SolKAb.hasDihedralSylowTwo_transfer (eZ.trans e₀).symm hdP
   have hz : (Nat.card (center L₀)).factorization 2 ≤ 1 := by
     rw [hZ, Subgroup.card_bot, Nat.factorization_one]
     simp
@@ -167,7 +175,7 @@ theorem false_of_psl2
   have hXs : Xs ≠ ⊤ := fun h => hLH ((subgroupOf_eq_top.mp h).trans hXH)
   have hfac := card_dvd_factorial_index_of_isSimpleGroup hL₀s hXs
   have hmul := Xs.index_mul_card
-  have hXscard : Nat.card Xs = Nat.card Xb := by rw [card_subgroupOf, inf_eq_left.mpr hXL]
+  have hXscard : Nat.card Xs = Nat.card Xb := by rw [Monster.B.TwoA.Fischer.natCard_subgroupOf, inf_eq_left.mpr hXL]
   rw [hXscard] at hmul
   exact small_arith hn hmul h120 hfac fun h => hXs (index_eq_one.mp h)
 

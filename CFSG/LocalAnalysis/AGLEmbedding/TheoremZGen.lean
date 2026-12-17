@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.SurvivorTheoremZ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -23,7 +24,7 @@ theorem D1PhaseThree.false_of_normal_of_unique (h : D1PhaseThree p P M H R) {D J
   have hT1 : T ≠ ⊥ := fun hbot => twoLocal_pCoreOf_ne_bot H h.maxTwoLocal_H.1
     (le_bot_iff.mp (hbot ▸ hST))
   have hJT : J ≤ Subgroup.normalizer (T : Set G) := by
-    refine le_normalizer_of_forall_mul_mul_inv_mem fun j hj t ht => ?_
+    refine le_normalizer_of_forall_conj fun j hj t ht => ?_
     have hc := hNJ (Subgroup.commutator_mem_commutator ((GLBPrimeCore p H).inv_mem (hTN ht)) hj)
     rw [commutatorElement_def, inv_inv] at hc
     have e : j * t * j⁻¹ = t * (t⁻¹ * j * t * j⁻¹) := by group
@@ -124,7 +125,7 @@ theorem D1PhaseThree.false_of_normal_inf_le_sup_of (h : D1PhaseThree p P M H R)
       hQcore (h.charTwo.1 ⟨hDM hx.1, Subgroup.centralizer_le hQcore hx.2⟩)
     obtain ⟨Y, hYD, hYsub, hYX, -⟩ := hCGT G D T hK hchar ⟨hTN.trans hND, hT2, hTD⟩ hne
     exact hD2 G h.glob M Y h.maxTwoLocal_M (hYD.trans hDM)
-      (isSubnormal_of_isSubnormal_of_normal hYsub hDM
+      (StandardType.TableCRes.isSubnormal_of_normal_trans hYsub hDM
         ((Subgroup.normal_subgroupOf_iff_le_normalizer hDM).mpr hMD)) hYX
   have hDH' : D ≤ H :=
     calc D = cgsIn D T := hcgs.symm
@@ -152,7 +153,7 @@ theorem D1PhaseThree.false_of_normal_of_unique_of (h : D1PhaseThree p P M H R)
   have hT1 : T ≠ ⊥ := fun hbot => twoLocal_pCoreOf_ne_bot H h.maxTwoLocal_H.1
     (le_bot_iff.mp (hbot ▸ hST))
   have hJT : J ≤ Subgroup.normalizer (T : Set G) := by
-    refine le_normalizer_of_forall_mul_mul_inv_mem fun j hj t ht => ?_
+    refine le_normalizer_of_forall_conj fun j hj t ht => ?_
     have hc := hNJ (Subgroup.commutator_mem_commutator (N₁.inv_mem (hTN ht)) hj)
     rw [commutatorElement_def, inv_inv] at hc
     have e : j * t * j⁻¹ = t * (t⁻¹ * j * t * j⁻¹) := by group

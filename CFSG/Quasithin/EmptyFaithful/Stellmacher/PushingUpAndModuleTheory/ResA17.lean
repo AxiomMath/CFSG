@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ResA14
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ResA13
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -69,7 +71,7 @@ theorem pCoreOf_T (eT : ↥T ≃* Perm (Fin 4)) : pCoreOf 2 T = (klein4).map (ta
 theorem normalizer_C (hS : SFourC U T C) : U ≤ Subgroup.normalizer (C : Set G) := by
   have key : ∀ g ∈ U, ∀ y ∈ C, g * y * g⁻¹ ∈ C := by
     intro g hg y hy
-    obtain ⟨t, ht, z, hz, rfl⟩ := mem_sup_of_commute hS.comm (hS.sup ▸ hg)
+    obtain ⟨t, ht, z, hz, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hS.comm (hS.sup ▸ hg)
     have hzy : z * y * z⁻¹ ∈ C := C.mul_mem (C.mul_mem hz hy) (C.inv_mem hz)
     have h1 := hS.comm t ht _ hzy
     have e : t * z * y * (t * z)⁻¹ = z * y * z⁻¹ := by
@@ -123,7 +125,7 @@ theorem A2 (hA : F53Amalgam H M S) (h : ConfR δ μ U) {T C : Subgroup G} (hS : 
       rw [← map_pow, (mem_klein4.mp hw).1, map_one]
   · apply le_antisymm
     · intro x hx
-      obtain ⟨t, ht, z, hz, rfl⟩ := mem_sup_of_commute hS.comm (hS.sup ▸ h.hQ hx)
+      obtain ⟨t, ht, z, hz, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hS.comm (hS.sup ▸ h.hQ hx)
       have hzP : z ∈ Qv μ := hCP hz
       have htP : t ∈ Qv μ := by
         have := (Qv μ).mul_mem hx ((Qv μ).inv_mem hzP)
@@ -197,7 +199,7 @@ theorem A2 (hA : F53Amalgam H M S) (h : ConfR δ μ U) {T C : Subgroup G} (hS : 
   · apply le_antisymm
     · rintro x ⟨hxP, hxC⟩
       have hxU : x ∈ U := h.hQ hxP
-      obtain ⟨t, ht, z, hz, rfl⟩ := mem_sup_of_commute hS.comm (hS.sup ▸ hxU)
+      obtain ⟨t, ht, z, hz, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hS.comm (hS.sup ▸ hxU)
       have htC : ∀ v ∈ pCoreOf 2 T, v * t = t * v := by
         intro v hv
         have hvT : v ∈ T := CFSG.LieType.BorelTits.pCoreOf_le 2 T hv

@@ -167,7 +167,7 @@ theorem claim1721SCommL3_of
   have hTL : T ≤ Subgroup.normalizer (L : Set G) := hT.le.trans hCL
   have hT3 : IsPGroup 3 T := hT.isPGroup
   have hTH : T ≤ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    hT.le.trans (centralizer_singleton_le_normalizer_zpowers c)
+    hT.le.trans (ggCentralizer_le_normalizer_zpowers c)
   have hΩ1 := mem_of_pow_three_of_item1511 hs (h1511 G A c L Y₀ hs) hL (hMeets G A c L Y₀ hs)
     hT3 hTH hAT
   have hZ : Subgroup.center (↥L ⧸ aschbacherSolvableCore 3 ↥L) = ⊥ :=

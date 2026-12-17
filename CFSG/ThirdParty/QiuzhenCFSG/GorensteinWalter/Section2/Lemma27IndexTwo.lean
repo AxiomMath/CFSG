@@ -10,6 +10,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.PreambleHSU
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralCore
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralUniqueCentralInvolution
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralNormalSubgroup
+import CFSG.Mathlib.GroupTheory.Sylow
 
 namespace CFSG
 end CFSG
@@ -35,38 +36,6 @@ open scoped Pointwise
 
 /-! ## The `t ∈ O²(M)` branch: trichotomy infrastructure -/
 
-/-- A Sylow `2`-subgroup lies in every normal odd-index subgroup (generic
-version of `Theorem26Core.sylow_le_of_normal_odd_index_local`, kept local to
-avoid the `Theorem26 → Lemma22 → ... → Lemma27Infra` import cycle). -/
-public theorem sylow_le_of_normal_odd_index_local_27
-    {Q : Type u} [Group Q] [Finite Q]
-    (L : Subgroup Q) (hLnormal : L.Normal) (hLindex : Odd L.index)
-    (P : Sylow 2 Q) : (P : Subgroup Q) ≤ L := by
-  let : L.Normal := hLnormal
-  let pi : Q →* Q ⧸ L := QuotientGroup.mk' L
-  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hmapP : IsPGroup 2 ((P : Subgroup Q).map pi) :=
-    P.isPGroup.map pi
-  rcases IsPGroup.iff_card.mp hmapP with ⟨n, hn⟩
-  have hcard_dvd : Nat.card ((P : Subgroup Q).map pi) ∣ Nat.card (Q ⧸ L) :=
-    Subgroup.card_subgroup_dvd_card ((P : Subgroup Q).map pi)
-  have hquot_odd : Odd (Nat.card (Q ⧸ L)) := by
-    simpa only [Subgroup.index_eq_card] using hLindex
-  cases n with
-  | zero =>
-      have hmap_bot : (P : Subgroup Q).map pi = ⊥ := by
-        exact Subgroup.eq_bot_of_card_eq
-          ((P : Subgroup Q).map pi) (by simpa using hn)
-      have hle_ker : (P : Subgroup Q) ≤ pi.ker :=
-        (Subgroup.map_eq_bot_iff (H := (P : Subgroup Q)) (f := pi)).mp hmap_bot
-      simpa [pi, QuotientGroup.ker_mk'] using hle_ker
-  | succ n =>
-      have htwo_dvd_map : 2 ∣ Nat.card ((P : Subgroup Q).map pi) := by
-        rw [hn]
-        exact dvd_pow_self 2 (Nat.succ_ne_zero n)
-      exact False.elim
-        (hquot_odd.not_two_dvd_nat (htwo_dvd_map.trans hcard_dvd))
-
 /-- An involution of `M` lies in every normal subgroup of odd index, because
 that subgroup contains a Sylow `2`-subgroup of `M` containing the involution. -/
 public theorem t_mem_N_map_of_index_odd
@@ -84,7 +53,7 @@ public theorem t_mem_N_map_of_index_odd
     simp [Nat.card_zpowers, hord]
   obtain ⟨P, hTleP⟩ := IsPGroup.exists_le_sylow (G := ↥M) (p := 2) htp
   have hPleN : (P : Subgroup (↥M)) ≤ N :=
-    sylow_le_of_normal_odd_index_local_27 N hN hodd P
+    sylow_le_of_normal_odd_index_local N hN hodd P
   exact Subgroup.mem_map.mpr
     ⟨tM, hPleN (hTleP (Subgroup.mem_zpowers tM)), rfl⟩
 

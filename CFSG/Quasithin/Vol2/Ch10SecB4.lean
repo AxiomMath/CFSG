@@ -117,7 +117,7 @@ theorem kof_cases
           (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L') hxP hx1)
       have hL'tK : CFSG.conjugate L' t' ≤ conjClosure X H := by
         intro y hy
-        rw [SecA.mem_conjugate_iff] at hy
+        rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hy
         have := (Subgroup.mem_normalizer_iff.mp (hKn (H.inv_mem (hTH ht'T))) _).mp (hL'K hy)
         simpa [mul_assoc] using this
       refine ⟨L', t', ht'T, hL', ht'n, le_antisymm (hKle.trans hsup.le) (sup_le hL'K hL'tK), ?_⟩

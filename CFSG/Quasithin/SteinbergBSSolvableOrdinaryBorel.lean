@@ -113,7 +113,7 @@ theorem solvable_ordinary_posUnipotent_overgroups_le_borelGroup
       · rintro _ ⟨x, ⟨c, hc⟩, rfl⟩
         change (x : ModGL τ K) ∈ M
         rw [hc]
-        exact hUM (xUnit_mem_posUnipotent i c)
+        exact hUM (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent i c)
       · rintro _ ⟨y, ⟨c, hc⟩, rfl⟩
         change (y : ModGL τ K) ∈ M
         rw [hc]

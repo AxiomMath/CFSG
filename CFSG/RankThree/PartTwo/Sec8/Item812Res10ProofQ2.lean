@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec8.Item812Res2ProofGen
 import CFSG.RankThree.PartTwo.Sec11.Item113
 import CFSG.RankThree.PartTwo.Sec6.Item612
 import CFSG.RankThree.PartTwo.Late.Transitivity
+import CFSG.RankThree.PartTwo.Sec11.RFacts
+import CFSG.Shared.Models.PGLOrders
 
 public section
 
@@ -75,9 +77,9 @@ theorem factorization_card_X {A : Subgroup G} {c : G} {L : Subgroup G} {a b : G}
   obtain ⟨-, -, h3, -⟩ := solvable_prime_complement_core_characterization
     (H := X) Nat.prime_three
   have hQ : Nat.card (X ⧸ aschbacherSolvableCore 3 X) = 1056706560 := by
-    rw [Nat.card_congr h.item89_X.some.toEquiv, Item812Res2.card_projSp_two_three]
+    rw [Nat.card_congr h.item89_X.some.toEquiv, PGLModel.card_projSp_two_eight]
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (aschbacherSolvableCore 3 X), hQ,
-    Nat.factorization_mul (by norm_num) Nat.card_pos.ne', Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) Nat.card_pos.ne', add_apply,
     factorization_card_sp48_three, Nat.factorization_eq_zero_of_not_dvd h3, add_zero]
 
 end Item812Res10
@@ -103,7 +105,7 @@ theorem fin812Q2Card_of (h45 : Sec4.Item4_5) : Fin812Q2Card := by
       rw [injective_iff_map_eq_one]
       intro y hy
       rw [hφ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hy
-      exact Subtype.ext (eq_one_of_mem_theta hQ.2.1 y.2.1 ⟨_, hy, rfl⟩)
+      exact Subtype.ext (Sec11.eq_one_of_mem_R_of_mem_theta hQ.2.1 y.2.1 ⟨_, hy, rfl⟩)
     have hp : IsPGroup 3 φ.range :=
       (hQ.2.1.to_le inf_le_left).of_surjective φ.rangeRestrict φ.rangeRestrict_surjective
     obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hp
@@ -146,7 +148,7 @@ theorem fin812Q2Card_of (h45 : Sec4.Item4_5) : Fin812Q2Card := by
       simpa [hψ] using this
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
     have h2 : ((y : X) : G) = 1 :=
-      eq_one_of_mem_theta hP'p ⟨(y : X), y.2, rfl⟩ ⟨_, h1, rfl⟩
+      Sec11.eq_one_of_mem_R_of_mem_theta hP'p ⟨(y : X), y.2, rfl⟩ ⟨_, h1, rfl⟩
     exact Subtype.ext (Subtype.ext h2)
   have hψcard : Nat.card ψ.range = 81 := by
     rw [← hP81, ← Nat.card_congr (MonoidHom.ofInjective hψinj).toEquiv]
@@ -178,7 +180,7 @@ theorem fin812Q2Card_of (h45 : Sec4.Item4_5) : Fin812Q2Card := by
       hQb X hXb
   have hQC : Q ≤ Subgroup.normalizer
       ((X ⊓ Subgroup.centralizer (sec8B A X : Set G) : Subgroup G) : Set G) :=
-    Late.le_normalizer_inf hQN (hQ.1.trans Subgroup.le_normalizer)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hQN (hQ.1.trans Subgroup.le_normalizer)
   have hlow := card_le_card_inf_of_isMaxPSub hQ inf_le_right hQC hP'p (le_inf hPX hPB)
   have hle : Nat.card (Q ⊓ (X ⊓ Subgroup.centralizer (sec8B A X : Set G)) : Subgroup G) ≤
       Nat.card (Q ⊓ X : Subgroup G) :=

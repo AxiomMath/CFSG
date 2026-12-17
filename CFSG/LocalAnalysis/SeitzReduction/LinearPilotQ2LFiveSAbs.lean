@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveWOne
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -12,32 +17,6 @@ open Subgroup
 variable {G : Type*} [Group G]
 
 section Helpers
-
-theorem conj_conj_of_mul_self {t : G} (ht : t * t = 1) (a : G) :
-    t * (t * a * t⁻¹) * t⁻¹ = a := by
-  calc t * (t * a * t⁻¹) * t⁻¹ = (t * t) * a * (t * t)⁻¹ := by group
-    _ = a := by rw [ht, inv_one, one_mul, mul_one]
-
-theorem mem_normalizer_of_mul_self_of_conj_mem {H : Subgroup G} {g : G} (hg : g * g = 1)
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ normalizer (H : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have h1 := h _ hx
-  rwa [conj_conj_of_mul_self hg x] at h1
-
-variable [Finite G] in
-theorem two_mul_card_le_of_lt {H H' : Subgroup G} (h : H < H') :
-    2 * Nat.card H ≤ Nat.card H' := by
-  have hdvd : Nat.card H ∣ Nat.card H' := Subgroup.card_dvd_of_le h.le
-  have hlt : Nat.card H < Nat.card H' := Subgroup.card_lt_of_lt h
-  obtain ⟨k, hk⟩ := hdvd
-  have hpos : 0 < Nat.card H := Nat.card_pos
-  have hk2 : 2 ≤ k := by
-    by_contra hk2
-    interval_cases k <;> simp_all
-  rw [hk, mul_comm]
-  exact Nat.mul_le_mul_left _ hk2
 
 end Helpers
 
@@ -58,32 +37,6 @@ theorem card_le_card_inf_mul_of_tcomm_mem [Finite G] {W B : Subgroup G} {s : G}
   rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange φ).toEquiv, hker] at hW'
   rw [hW', mul_comm]
   exact Nat.mul_le_mul_left _ (Subgroup.card_le_card_group φ.range)
-
-theorem card_sup_mul_card_inf_of_le_normalizer_sOne {A B : Subgroup G}
-    (hB : B ≤ normalizer (A : Set G)) :
-    Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G) = Nat.card A * Nat.card B := by
-  set N := normalizer (A : Set G)
-  have hAN : A ≤ N := le_normalizer
-  have : (A.subgroupOf N).Normal := normal_in_normalizer
-  have h1 := relIndex_mul_card (H := A.subgroupOf N) (K := B.subgroupOf N ⊔ A.subgroupOf N)
-  have h2 := relIndex_mul_card (H := A.subgroupOf N) (K := B.subgroupOf N)
-  rw [relIndex_sup_right, inf_of_le_left (le_sup_right : A.subgroupOf N ≤ _)] at h1
-  have hc : ∀ X : Subgroup G, X ≤ N → Nat.card (X.subgroupOf N) = Nat.card X := fun X hX =>
-    Nat.card_congr (subgroupOfEquivOfLe hX).toEquiv
-  have hsup : B.subgroupOf N ⊔ A.subgroupOf N = (A ⊔ B).subgroupOf N := by
-    rw [sup_comm]
-    exact (subgroupOf_sup hAN hB).symm
-  have hinf : A.subgroupOf N ⊓ B.subgroupOf N = (A ⊓ B).subgroupOf N :=
-    Subgroup.ext fun _ => Iff.rfl
-  rw [hsup, hc _ (sup_le hAN hB)] at h1
-  rw [hinf, hc _ (inf_le_left.trans hAN), hc B hB] at h2
-  rw [hc A hAN] at h1
-  calc Nat.card (A ⊔ B : Subgroup G) * Nat.card (A ⊓ B : Subgroup G)
-      = ((A.subgroupOf N).relIndex (B.subgroupOf N) * Nat.card A) *
-          Nat.card (A ⊓ B : Subgroup G) := by rw [h1]
-    _ = Nat.card A * ((A.subgroupOf N).relIndex (B.subgroupOf N) *
-          Nat.card (A ⊓ B : Subgroup G)) := by ring
-    _ = Nat.card A * Nat.card B := by rw [h2]
 
 end Comm
 
@@ -112,24 +65,6 @@ theorem exists_isPGroup_lt_of_card_lt {p : ℕ} [Fact p.Prime] {R S P : Subgroup
   rw [← heq] at h1
   omega
 
-omit [Finite G] in
-theorem mem_normalizer_of_mem_normalizer_subgroupOf_sOne {S Q : Subgroup G} (hSQ : S ≤ Q)
-    {g : Q} (hg : g ∈ normalizer ((S.subgroupOf Q : Subgroup Q) : Set Q)) :
-    (g : G) ∈ normalizer (S : Set G) := by
-  rw [mem_normalizer_iff] at hg ⊢
-  intro x
-  constructor
-  · intro hx
-    have h := (hg ⟨x, hSQ hx⟩).1 (mem_subgroupOf.2 hx)
-    exact mem_subgroupOf.1 h
-  · intro hx
-    have hxQ : x ∈ Q := by
-      have h1 : (g : G)⁻¹ * ((g : G) * x * (g : G)⁻¹) * g ∈ Q :=
-        Q.mul_mem (Q.mul_mem (Q.inv_mem g.2) (hSQ hx)) g.2
-      rwa [show (g : G)⁻¹ * ((g : G) * x * (g : G)⁻¹) * g = x by group] at h1
-    have h := (hg ⟨x, hxQ⟩).2 (mem_subgroupOf.2 hx)
-    exact mem_subgroupOf.1 h
-
 theorem false_of_isPGroup_lt {W V S Q R₀ : Subgroup G} {t : G}
     (hW : ∀ w ∈ W, w * w = 1) (hWV : Nat.card W = Nat.card V ^ 2) (ht : t * t = 1)
     (hWS : W ≤ S) (hSN : S ≤ normalizer (W : Set G)) (htS : t ∈ S)
@@ -143,7 +78,7 @@ theorem false_of_isPGroup_lt {W V S Q R₀ : Subgroup G} {t : G}
       Nat.card (W ⊓ centralizer ({s} : Set G) : Subgroup G) ≤ Nat.card V) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hWc : ∀ v ∈ W, ∀ w ∈ W, v * w = w * v := fun v hv w hw =>
-    mul_comm_of_forall_mul_self_eq_one hW hv hw
+    comm_of_sq hW hv hw
   have hnil : Group.IsNilpotent Q := hQ.isNilpotent
   have hlt : S.subgroupOf Q < ⊤ := by
     rw [lt_top_iff_ne_top]
@@ -153,12 +88,12 @@ theorem false_of_isPGroup_lt {W V S Q R₀ : Subgroup G} {t : G}
     have h1 : (⟨x, hx⟩ : Q) ∈ S.subgroupOf Q := htop ▸ mem_top _
     exact mem_subgroupOf.1 h1
   obtain ⟨g₀, hg₀N, hg₀S⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   set g : G := (g₀ : G) with hg
   have hgQ : g ∈ Q := g₀.2
   have hgS : g ∉ S := fun h => hg₀S (mem_subgroupOf.2 h)
   have hgNS : g ∈ normalizer (S : Set G) :=
-    mem_normalizer_of_mem_normalizer_subgroupOf_sOne hSQ.le hg₀N
+    AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hSQ.le hg₀N
   have hgconj : ∀ x ∈ S, g⁻¹ * x * g ∈ S := by
     intro x hx
     have h1 := (mem_normalizer_iff.1 hgNS (g⁻¹ * x * g)).2
@@ -239,7 +174,7 @@ theorem false_of_isPGroup_lt {W V S Q R₀ : Subgroup G} {t : G}
       exact hw
   have hP := hmax (S ⊔ zpowers g) (hQ.to_le (sup_le hSQ.le ((zpowers_le).2 hgQ))) le_sup_left
     (sup_le hSN ((zpowers_le).2 hgW))
-  exact hgS (hP ▸ mem_sup_right (mem_zpowers g))
+  exact hgS (hP ▸ Subgroup.mem_sup_right (mem_zpowers g))
 
 end Sylow
 
@@ -287,7 +222,7 @@ theorem exists_isPGroup_sup_normalizer {C T S' : Subgroup G} (hT : IsPGroup 2 T)
     exact Subgroup.card_le_of_le hQ₁
   refine ⟨Q ⊔ T, IsPGroup.to_sup_of_normal_left' hQp hT hTQ, sup_le (hQC.trans le_sup_left)
     le_sup_right, ?_⟩
-  have h1 := card_sup_mul_card_inf_of_le_normalizer_sOne hTQ
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hTQ
   have h2 : Nat.card (Q ⊓ T : Subgroup G) ≤ Nat.card (C ⊓ T : Subgroup G) :=
     Subgroup.card_le_of_le (inf_le_inf_right T hQC)
   calc Nat.card S' * Nat.card T ≤ Nat.card Q * Nat.card T := Nat.mul_le_mul_right _ hS'Q
@@ -310,7 +245,7 @@ theorem card_inf_centralizer_mul_le_card_mul {W B : Subgroup G} {t h : G}
         Nat.card (W ⊓ centralizer ({t} : Set G) ⊓ centralizer ({h} : Set G) ⊓ B :
           Subgroup G) := by
   have hWc : ∀ v ∈ W, ∀ w ∈ W, v * w = w * v := fun v hv w hw =>
-    mul_comm_of_forall_mul_self_eq_one hW hv hw
+    comm_of_sq hW hv hw
   have hhi : h⁻¹ = h := inv_eq_of_mul_eq_one_right hh
   have hconj : ∀ w, w ∈ centralizer ({h * t} : Set G) → t * w * t⁻¹ = h⁻¹ * w * h := by
     intro w hw
@@ -374,7 +309,7 @@ theorem card_mul_card_le_sq_of_inv {W : Subgroup G} {x y : G} (hW : ∀ w ∈ W,
     Nat.card W * Nat.card (W ⊓ centralizer ({y} : Set G) : Subgroup G) ≤
       Nat.card (W ⊓ centralizer ({x} : Set G) : Subgroup G) ^ 2 := by
   have hWc : ∀ v ∈ W, ∀ w ∈ W, v * w = w * v := fun v hv w hw =>
-    mul_comm_of_forall_mul_self_eq_one hW hv hw
+    comm_of_sq hW hv hw
   have hyy : y * y = y⁻¹ := by
     rw [eq_inv_iff_mul_eq_one, ← hy, pow_three, mul_assoc]
   have hAB : ∀ a ∈ W, x * a * x⁻¹ * a⁻¹ ∈ W ⊓ centralizer ({x} : Set G) := fun a ha =>
@@ -473,7 +408,7 @@ theorem card_mul_card_le_sq_of_inv {W : Subgroup G} {x y : G} (hW : ∀ w ∈ W,
     have h1 := hWc a (Subgroup.mem_inf.1 ha).1 m (Subgroup.mem_inf.1 (hMC hm)).1
     rw [h1, mul_inv_cancel_right]
     exact hm
-  have h1 := card_sup_mul_card_inf_of_le_normalizer_sOne hcommM
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hcommM
   rw [hMy, Subgroup.card_bot, mul_one] at h1
   have h2 : Nat.card (M ⊔ (W ⊓ centralizer ({y} : Set G)) : Subgroup G) ≤
       Nat.card (W ⊓ centralizer ({x} : Set G) : Subgroup G) :=

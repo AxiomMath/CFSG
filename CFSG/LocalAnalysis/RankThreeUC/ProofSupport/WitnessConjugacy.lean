@@ -5,6 +5,7 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.RankThreeUC.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -17,11 +18,6 @@ namespace WitnessConjugacy
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers CFSG.LocalAnalysis.RankThreeUC
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem map_symm_map (e : MulAut G) (H : Subgroup G) :
-    (H.map e.symm.toMonoidHom).map e.toMonoidHom = H := by
-  simpa using map_automorphism_symm_map H e.symm
 
 theorem map_eq (hS : Standing G) {p : ℕ} (hpA : p ∈ rankThreeSigmaA G)
     {P Q : Sylow p G} {M N : Subgroup G} (hwM : IsWitness p P M) (hwN : IsWitness p Q N)
@@ -45,7 +41,7 @@ theorem map_eq (hS : Standing G) {p : ℕ} (hpA : p ∈ rankThreeSigmaA G)
     have := Subgroup.map_mono (f := e.symm.toMonoidHom) hN'M
     rwa [map_automorphism_symm_map] at this
   have h2 := hwN.maxLocal.2 _ (twoLocal_map_automorphism M hwM.maxLocal.1 e.symm) h1
-  rw [← h2, map_symm_map]
+  rw [← h2, map_symm_map_mulAut]
 
 end WitnessConjugacy
 

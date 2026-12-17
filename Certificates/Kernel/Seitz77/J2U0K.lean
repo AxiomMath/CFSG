@@ -5,6 +5,7 @@ public import Certificates.Kernel.J2Cover.AutChains
 public import Certificates.Kernel.Sporadic.OddCore.MulHGlue
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Sporadic.SmallOddCore.ClassSimple
+import CFSG.Shared.Certificates.Kernel.Spor.MulHSound
 
 public section
 
@@ -38,11 +39,6 @@ theorem p1 : invEqK 315 9 (mask 9) (315 * 9) (C2B.S 1) (C2B.SI 1) = true :=
   allN_spec c2B_perm 1 (by norm_num)
 
 theorem pU : invEqK 315 9 (mask 9) (315 * 9) U U = true := by quickRfl
-
-theorem arrTable_unpack (X : Nat) : arrTable 315 (unpack 315 9 X) = tabT (unpack 315 9 X) := by
-  apply Array.ext (by simp [arrTable, tabT, unpack])
-  intro i h1 h2
-  simp [arrTable, tabT, unpack]
 
 theorem gens_eq :
     c2BGens = [tabT (unpack 315 9 (C2B.S 0)), tabT (unpack 315 9 (C2B.S 1))] := by

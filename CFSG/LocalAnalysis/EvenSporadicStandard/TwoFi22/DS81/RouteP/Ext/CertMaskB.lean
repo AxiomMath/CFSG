@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Ext.MaskDual
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,14 +11,6 @@ open CFSG.Monster.Code CFSG.Quasithin.H.Mathieu Certificates.RouteP.M24Defect
 
 @[expose] def dz (d : ℕ → ℕ) (κ : ℕ) : ZMod 2 :=
   if (d (κ / 11)).testBit (κ % 11) then 1 else 0
-
-private theorem list_range_toFinset (n : ℕ) : (List.range n).toFinset = Finset.range n := by
-  ext a
-  simp
-
-private theorem list_sum_range (n : ℕ) (g : ℕ → ZMod 2) :
-    ((List.range n).map g).sum = ∑ i ∈ Finset.range n, g i := by
-  rw [← List.sum_toFinset g (List.nodup_range (n := n)), list_range_toFinset]
 
 private theorem list_filter_map_sum {α M : Type*} [AddCommMonoid M] [DecidableEq α]
     (l : List α) (hnd : l.Nodup) (p : α → Bool) (g : α → M) :
@@ -49,7 +42,7 @@ theorem pair_row_eq (f : List ℕ) (d : ℕ → ℕ) :
     ((List.range 7).map fun i => bp (f[i]!) (d i)).sum =
       ∑ κ ∈ Finset.range 77, (if fbit f κ = true then (1 : ZMod 2) else 0) * dz d κ := by
   have hAB : ((List.range 7).map fun i => bp (f[i]!) (d i)).sum =
-      ∑ i ∈ Finset.range 7, bp (f[i]!) (d i) := list_sum_range 7 _
+      ∑ i ∈ Finset.range 7, bp (f[i]!) (d i) := list_sum_map_range 7 _
   have hBC : (∑ i ∈ Finset.range 7, bp (f[i]!) (d i)) =
       ∑ i ∈ Finset.range 7, ∑ c ∈ Finset.range 11,
         (if (f[i]!).testBit c then (1 : ZMod 2) else 0) *
@@ -147,7 +140,7 @@ theorem exists_lam_of_bezout (Fs : List (List ℕ)) (S : List (ℕ × ℕ)) (T :
     simp only [Function.comp_def]
     rw [list_filter_map_sum (List.range 67) (List.nodup_range (n := 67))
       (fun r => fbit Fs[r]! κ) (fun r => bvec 11 ((T[r]!)[i]!))]
-    rw [list_range_toFinset]
+    rw [List.toFinset_range]
     refine Finset.sum_congr rfl fun r _ => ?_
     simp only [ite_one_smul]
   have hXsum : (∑ κ ∈ Finset.range 77, dz d κ • bvec 11 (X κ)) = 0 := by
@@ -177,7 +170,7 @@ theorem exists_lam_of_bezout (Fs : List (List ℕ)) (S : List (ℕ × ℕ)) (T :
     simp only [Function.comp_def]
     rw [list_filter_map_sum (List.range 77) (List.nodup_range (n := 77))
       (fun κ => (d (κ / 11)).testBit (κ % 11)) (fun κ => bvec 11 (lamApply (S[κ]!) i))]
-    rw [list_range_toFinset]
+    rw [List.toFinset_range]
     refine Finset.sum_congr rfl fun κ _ => ?_
     simp only [dz, ite_one_smul]
   have h1 : bvec 11 (d i) = ∑ κ ∈ Finset.range 77, dz d κ • bvec 11 (unitMask κ i) :=

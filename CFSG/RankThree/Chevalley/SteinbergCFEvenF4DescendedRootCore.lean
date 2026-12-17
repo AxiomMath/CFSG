@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
 public import CFSG.RankThree.PartOne.KC.PlaneReduction
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -136,22 +138,6 @@ theorem card_core_dvd_of_fixes_descended {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card
   have h := Subgroup.card_dvd_of_le hle
   rwa [Subgroup.card_map_of_injective hβinj] at h
 
-theorem apply_mem_derived_centralizer {C : Type*} [Group C] {η : MulAut C} {x : C}
-    (hη : η x = x) {r : C}
-    (hr : r ∈ ⁅centralizer ({x} : Set C), centralizer ({x} : Set C)⁆) :
-    η r ∈ ⁅centralizer ({x} : Set C), centralizer ({x} : Set C)⁆ := by
-  have hY : (centralizer ({x} : Set C)).map η.toMonoidHom = centralizer ({x} : Set C) := by
-    rw [CFSG.RankThree.PartOne.map_centralizer_singleton_mulEquiv, hη]
-  have h1 : η r ∈ ⁅centralizer ({x} : Set C), centralizer ({x} : Set C)⁆.map η.toMonoidHom :=
-    ⟨r, hr, rfl⟩
-  rwa [Subgroup.map_commutator, hY] at h1
-
-theorem derived_centralizer_le {C : Type*} [Group C] (x : C) :
-    ⁅centralizer ({x} : Set C), centralizer ({x} : Set C)⁆ ≤ centralizer ({x} : Set C) :=
-  Subgroup.commutator_le.2 fun u hu v hv => by
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem hu hv) (inv_mem hu)) (inv_mem hv)
-
 
 theorem even_F4_descended_root_layer_centralizer_local_core_odd {f : ℕ} (hf : 1 ≤ f)
     (K : Type) [Field K] (hK : Nat.card K = 2 ^ f) {p : ℕ} (hp : p.Prime)
@@ -181,7 +167,7 @@ theorem even_F4_descended_root_layer_centralizer_local_core_odd {f : ℕ} (hf : 
       Function.Injective (MulAut.conj : adjointGroup .F4 K →* MulAut (adjointGroup .F4 K)) :=
     mulAut_conj_injective_of_center_eq_bot center_adjointGroup_eq_bot
   have hfixR := aschbacherSolvableCore_fixes_of_layer_eq_top hinj hp hB x
-    (derived_centralizer_le x) (fun η hη r hr => apply_mem_derived_centralizer hη hr) hRL
+    (derivedCentralizer_le x) (fun η hη r hr => HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.apply_mem_derivedCentralizer hη hr) hRL
   exact hodd.of_dvd_nat (card_core_dvd_of_fixes_descended hf hK B hB x _ R₀ M ι hg hα P hRg
     hfixR fun s hs r hr => hfixR s hs r (hR₀ hr))
 
@@ -273,7 +259,7 @@ theorem even_F4_central_derived_layer_and_descended_root_local_core_odd {f : ℕ
   set D := centralizer ({x} : Set (adjointGroup .F4 K)) with hD
   set R := (⁅D, D⁆ : Subgroup (adjointGroup .F4 K)) with hR
   have hfixR := aschbacherSolvableCore_fixes_of_layer_eq_top hinj hp hB x
-    (derived_centralizer_le x) (fun η hη r hr => apply_mem_derived_centralizer hη hr) hRL
+    (derivedCentralizer_le x) (fun η hη r hr => HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.apply_mem_derivedCentralizer hη hr) hRL
   have hfixx : ∀ s ∈ inSubgroup (aschbacherSolvableCore p)
       (centralizer ({(⟨MulAut.conj x, hB ⟨x, rfl⟩⟩ : B)} : Set B)),
       (s : MulAut (adjointGroup .F4 K)) x = x := by
@@ -303,7 +289,7 @@ theorem even_F4_central_derived_layer_and_descended_root_local_core_odd {f : ℕ
       have hconj : (MulAut.conj u⁻¹) x = x := by
         rw [MulAut.conj_apply, (mem_centralizer_singleton_iff.1 (inv_mem hu)), mul_inv_cancel_right]
       have hr' : u⁻¹ * r * u ∈ R := by
-        have := apply_mem_derived_centralizer hconj hr
+        have := HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.apply_mem_derivedCentralizer hconj hr
         rwa [MulAut.conj_apply, inv_inv] at this
       have h1 : η (u⁻¹ * r * u) = u⁻¹ * r * u := hη ▸ hfixR s hs _ hr'
       have h2 : η r = r := hη ▸ hfixR s hs r hr

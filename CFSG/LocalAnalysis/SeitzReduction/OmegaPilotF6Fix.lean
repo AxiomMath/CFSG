@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotF6Card
+import CFSG.Mathlib.Algebra.EuclideanDomain.Field
 
 public section
 
@@ -55,7 +56,7 @@ theorem fixSpace_comap_pairTorusOf (h : IsHypCoord Q a b) (hq : 3 ≤ Nat.card K
     rw [torusLin_apply_right h.ne] at hb
     refine ⟨?_, ?_⟩
     · have : ((c₀ : K) - 1) * v a = 0 := by linear_combination ha
-      exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr (units_val_ne_one hc₀))
+      exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr (val_ne_one hc₀))
     · have : (((c₀⁻¹ : Kˣ) : K) - 1) * v b = 0 := by linear_combination hb
       exact (mul_eq_zero.mp this).resolve_left (sub_ne_zero.mpr (units_inv_val_ne_one hc₀))
   · intro hv g hg

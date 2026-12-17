@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.TableVIIProof.CoverBasic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -11,18 +13,6 @@ open CFSG.EvenSporadicStandard.HNRecog Equiv
 open scoped commutatorElement
 
 variable {Y : Type*} [Group Y] [Finite Y] {w : Y} {π : Y →* Perm (Fin 5)}
-
-private lemma tableVII_coverperf_commutator_mul_left_of_central {G : Type*} [Group G] {z s t : G}
-    (hz : ∀ x : G, z * x = x * z) : ⁅z * s, t⁆ = ⁅s, t⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul,
-    commutatorElement_eq_one_iff_mul_comm.mpr (hz t), mul_one]
-  rw [hz ⁅s, t⁆, mul_assoc, mul_inv_cancel, mul_one]
-
-private lemma tableVII_coverperf_commutator_mul_right_of_central {G : Type*} [Group G] {t z s : G}
-    (hz : ∀ x : G, z * x = x * z) : ⁅t, z * s⁆ = ⁅t, s⁆ := by
-  rw [commutatorElement_mul_right_eq_mul_conj,
-    commutatorElement_eq_one_iff_mul_comm.mpr (hz t).symm, one_mul]
-  rw [hz ⁅t, s⁆, mul_assoc, mul_inv_cancel, mul_one]
 
 omit [Finite Y] in
 theorem tableVII_cover_no_compl (hC : TableVIICover Y w π) (K : Subgroup Y)
@@ -85,8 +75,8 @@ theorem tableVII_cover_no_compl (hC : TableVIICover Y w π) (K : Subgroup Y)
     rw [Subgroup.normal_mul (N := Subgroup.zpowers w) (H := K)] at hu hv
     obtain ⟨a, ha, k, hk, rfl⟩ := Set.mem_mul.mp hu
     obtain ⟨b, hb, k', hk', rfl⟩ := Set.mem_mul.mp hv
-    rw [tableVII_coverperf_commutator_mul_left_of_central (hcen a ha),
-      tableVII_coverperf_commutator_mul_right_of_central (hcen b hb)]
+    rw [commutatorElement_central_mul_left_ch615 (hcen a ha),
+      commutator_mul_right_of_central (hcen b hb)]
     exact hKperf_le (Subgroup.commutator_mem_commutator hk hk')
   have hKeq : K = ⁅commutator Y, commutator Y⁆ := by
     refine le_antisymm ?_ hcomm_comm_le
@@ -100,7 +90,7 @@ theorem tableVII_cover_no_compl (hC : TableVIICover Y w π) (K : Subgroup Y)
           Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv
       _ = Nat.card (K.map π) := by rw [MonoidHom.domRestrict_range]
       _ = Nat.card (alternatingGroup (Fin 5)) := by rw [hKmap]
-      _ = 60 := tableVII_perm_card_alternating
+      _ = 60 := card_alternatingGroup_fin_five
   have : K.Normal := hKnormal
   have hqcard : Nat.card (Y ⧸ K) = 4 := by
     have h := (Subgroup.card_eq_card_quotient_mul_card_subgroup K).symm

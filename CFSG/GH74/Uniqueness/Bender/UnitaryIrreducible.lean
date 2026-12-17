@@ -201,7 +201,7 @@ theorem unitary_torus_fixedPointFree (f : ℕ) (hcard : Nat.card E = (2 ^ f) ^ 2
     rw [hconj, map_mul, map_inv]
   rw [hcomm, mem_rootCenter_unitaryCoverRoot_iff J hJ f hcard hfixed] at hdx
   obtain ⟨z₂, hz₂, hz₂eq⟩ := hdx
-  have hz₂' : z₂ = hermitianTorusAction J k z * z⁻¹ := CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ hz₂eq
+  have hz₂' : z₂ = hermitianTorusAction J k z * z⁻¹ := BenderSuzuki.Converse.hUPSU_injective J hJ hz₂eq
   have h0 : (hermitianTorusAction J k z * z⁻¹).1.1 = 0 := by rw [← hz₂']; exact hz₂
   have h1 : (hermitianTorusAction J k z * z⁻¹).1.1 =
       ((unitaryCoverScalar J k : Eˣ) : E) * z.1.1 - z.1.1 := by

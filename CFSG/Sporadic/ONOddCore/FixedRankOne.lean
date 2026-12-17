@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.ONOddCore.SylowEight
 public import CFSG.LocalAnalysis.ComponentInitial.CharacteristicEightFixed
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport
 
 public noncomputable section
 
@@ -10,10 +11,6 @@ namespace CFSG.Sporadic.ONOddCore
 
 open CFSG.ONSchreier CFSG.Blueprint
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-
-theorem isElementaryAbelian_of_mulEquiv {p : ℕ} {A B : Type*} [Group A] [Group B] (e : A ≃* B)
-    [hB : CFSG.IsElementaryAbelian p B] : CFSG.IsElementaryAbelian p A :=
-  CFSG.IsElementaryAbelian.of_mulEquiv e.symm inferInstance
 
 abbrev sylT :
     Subgroup Pv := (onTSylow : Subgroup Pv)
@@ -42,7 +39,7 @@ theorem omegaS_map :
 theorem omegaS_elementary :
     CFSG.IsElementaryAbelian 2 omegaS := by
   have := omegaP_elementary
-  exact isElementaryAbelian_of_mulEquiv omegaSEquiv
+  exact GH74.GLS.IVK.Proofs2.isElementaryAbelian_of_mulEquiv omegaSEquiv
 
 theorem card_omegaS :
     Nat.card omegaS = 8 := by

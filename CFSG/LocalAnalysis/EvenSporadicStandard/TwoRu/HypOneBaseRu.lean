@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoRu.HypOneBase
 public import CFSG.Sporadic.Schreier.RuLGroup
 public import CFSG.Sporadic.Schreier.RuLocalFacts
+import Certificates.Kernel.SporSch.Ru.CNFacts
+import Certificates.Kernel.SporSch.Ru.LWit
 
 public section
 
@@ -11,19 +13,9 @@ namespace CFSG.EvenSporadicStandard.TwoRu.HypOne
 open CFSG.Sporadic.Th CFSG.Sporadic.Th.Native CFSG.Sporadic.RuSchreier CFSG.Certificates
 open CFSG.ComponentClassification.M12Cover
 
-theorem eq_one_of_fix_base {n : ℕ} {Q : RawSchreierDatum n} (hQ : ValidSchreier Q)
-    {g : Equiv.Perm (Fin n)} (hg : g ∈ Q.originalSubgroup) (hfix : ∀ b ∈ Q.base.toList, g b = b) :
-    g = 1 := by
-  have hmem : g ∈ Q.levelSubgroup Q.baseCount := by
-    rw [Q.mem_levelSubgroup_iff hQ Q.baseCount le_rfl]
-    refine ⟨hg, fun b hb => hfix b ?_⟩
-    rwa [List.take_of_length_le (by simp)] at hb
-  rw [Q.levelSubgroup_terminal_eq_bot hQ] at hmem
-  exact hmem
-
 theorem fourClassesLarge_ruC_of_base
     (hC : fourBaseC = true) : FourClassesLarge ruC := by
-  have h := ruChainC_check.1
+  have h := CertificateChecks.KernelSporSch.RuCNF.factsC.1
   refine fourClassesLarge_of_baseOK (by norm_num) ruC
     (gg := fun l => CFSG.Monster.B.Co2.permOfArr 4060 (ruField4060 1)[l]!) (fun l hl => ?_)
     (by norm_num) (by norm_num) hC (fun g hg hfix => ?_)
@@ -51,7 +43,7 @@ theorem fourClassesLarge_ruC_of_base
 
 theorem fourClassesLarge_ruL_of_base
     (hL : fourBaseL = true) : FourClassesLarge ruL := by
-  have h := ruL_check.1
+  have h := CertificateChecks.KernelSporSch.RuLW.facts.1
   refine fourClassesLarge_of_baseOK (by norm_num) ruL
     (gg := fun l => CFSG.Monster.B.Co2.permOfArr 4060 (ruField4060 5)[l]!) (fun l hl => ?_)
     (by norm_num) (by norm_num) hL (fun g hg hfix => ?_)

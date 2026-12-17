@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec21.Item223Rank2ProofCliff
 public import CFSG.Adapters.TauCetiExceptional.EvenD4
 import all TauCeti.LinearAlgebra.RootSystem.SimplyConnectedRootDatum.D.TripledWeight.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -142,18 +143,12 @@ end BlockHom
 
 section Kernel
 
-theorem eq_one_of_sq_eq_one_of_charTwo {L : Type*} [Field L] [CharP L 2] {x : L}
-    (h : x ^ 2 = 1) : x = 1 := by
-  have h2' : (2 : L) = 0 := CharP.cast_eq_zero L 2
-  have h2 : (x - 1) ^ 2 = 0 := by linear_combination h - (x - 1) * h2' 
-  exact sub_eq_zero.1 (pow_eq_zero_iff (by norm_num) |>.1 h2)
-
 theorem eq_one_of_pow_sixteen_eq_one_of_charTwo {L : Type*} [Field L] [CharP L 2] {x : L}
     (h : x ^ 16 = 1) : x = 1 := by
   have h4 : x ^ 16 = ((x ^ 2) ^ 2) ^ 2 ^ 2 := by ring
   rw [h4] at h
-  exact eq_one_of_sq_eq_one_of_charTwo (eq_one_of_sq_eq_one_of_charTwo
-    (eq_one_of_sq_eq_one_of_charTwo (eq_one_of_sq_eq_one_of_charTwo (by rw [← h]; ring))))
+  exact gmb_eq_one_of_sq_eq_one (gmb_eq_one_of_sq_eq_one
+    (gmb_eq_one_of_sq_eq_one (gmb_eq_one_of_sq_eq_one (by rw [← h]; ring))))
 
 theorem pushDown_injective (L : Type) [Field L] [CharP L 2] :
     Function.Injective (d4PushDown L).π := by
@@ -221,7 +216,7 @@ theorem pushDown_injective (L : Type) [Field L] [CharP L 2] :
     rw [h0, zero_pow (by norm_num), mul_zero, zero_mul] at hdet
     exact zero_ne_one hdet
   have hc0 : c 0 = 1 := by
-    refine eq_one_of_sq_eq_one_of_charTwo ?_
+    refine gmb_eq_one_of_sq_eq_one ?_
     have : c 1 = c 0 ^ 2 * c 1 := by
       calc c 1 = c 0 * c 2 := h1
         _ = c 0 * (c 0 * c 1) := by rw [h2]

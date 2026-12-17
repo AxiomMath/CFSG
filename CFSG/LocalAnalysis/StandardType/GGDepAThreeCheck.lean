@@ -301,7 +301,7 @@ theorem ggDepAThreeCheck_core {p N : ℕ} [Fact p.Prime] (hp : 3 ≤ p) (hpN : p
           (List.all_eq_true.mp hvalid (((b.val, c0.val, mi, ni) : ℕ × ℕ × ℕ × ℕ), wits) hentry)
           w hwmem
       obtain ⟨g, hgmem, hgtv⟩ :=
-        ggDepANWitTest_sound (by omega : p ≠ 2) hN w hwvalid
+        l05nNC_main (by omega : p ≠ 2) hN w hwvalid
           (ggDepANHaParam p N b.val c0.val ((p - ni) % p) (s % p) (t % p))
           (ggDepANAaParam p N b.val c0.val ((p - mi) % p) (u % p) (v % p))
           hlenH hlenA hdotN hwtest
@@ -322,5 +322,44 @@ theorem ggDepAThree_cells9_of_check (data : GGDepANData)
   · exact hwit
   · obtain ⟨hl, al, r, hrmem, -⟩ := hsurv
     simp at hrmem
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType
+
+public lemma cs6_key_append (p : ℕ) (a : List ℕ) (x : ℕ) :
+    ggDepAThreeKey p (a ++ [x]) = ggDepAThreeKey p a * p + x % p := by
+  simp only [ggDepAThreeKey, List.foldl_append, List.foldl_cons, List.foldl_nil]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public lemma lr7ec_cartan_cast (j i : Fin 6) :
+    ((ggDepAThreeE6Res 3 j.val i.val : Nat) : ZMod 3) =
+      ((CartanMatrix.E 6 j i : ℤ) : ZMod 3) := by
+  fin_cases i <;> fin_cases j <;> decide
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public lemma cs6_key_mod (p : ℕ) (a : List ℕ) :
+    ggDepAThreeKey p a = ggDepAThreeKey p (a.map (· % p)) := by
+  induction a using List.reverseRecOn with
+  | nil => rfl
+  | append_singleton a x ih =>
+      rw [List.map_append, List.map_cons, List.map_nil, cs6_key_append, cs6_key_append, ih,
+        Nat.mod_mod]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public lemma cs6_key_congr {p : ℕ} {a b : List ℕ} (h : a.map (· % p) = b.map (· % p)) :
+    ggDepAThreeKey p a = ggDepAThreeKey p b := by
+  rw [cs6_key_mod p a, cs6_key_mod p b, h]
 
 end CFSG.StandardType

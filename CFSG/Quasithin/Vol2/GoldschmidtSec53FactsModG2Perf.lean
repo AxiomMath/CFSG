@@ -48,10 +48,6 @@ theorem commutator_le_perfectCore {P Q : Subgroup G} (hQP : Q ≤ P) :
   rw [commutatorElement_def]
   exact mul_mem ((Subgroup.mem_normalizer_iff.mp hn x).mp hx) (inv_mem hx)
 
-theorem comm_mul_right' (g a b : G) : ⁅g, a * b⁆ = ⁅g, a⁆ * (a * ⁅g, b⁆ * a⁻¹) := by
-  simp only [commutatorElement_def]
-  group
-
 end Sub
 
 variable {K : Type} [Field K] [CharP K 2]
@@ -71,14 +67,6 @@ theorem conj_torus (i : Fin Tag.G2.rank) {β : Fin Tag.G2.rank → ℤ} (hβ : I
   rw [add_mul, one_mul, add_assoc, _root_.CharTwo.add_self_eq_zero, add_zero]
 
 theorem isRoot_rB : IsRoot Tag.G2 rB := (isRoot_pos_iff.2 (by simp)).1
-
-theorem isRoot_rC : IsRoot Tag.G2 rC := (isRoot_pos_iff.2 (by simp)).1
-
-theorem add_one_ne_zero {a : K} (ha : a ≠ 1) : a + 1 ≠ 0 := by
-  intro h
-  apply ha
-  calc a = a + 1 + 1 := by rw [add_assoc, _root_.CharTwo.add_self_eq_zero, add_zero]
-    _ = 1 := by rw [h, zero_add]
 
 section Perf
 

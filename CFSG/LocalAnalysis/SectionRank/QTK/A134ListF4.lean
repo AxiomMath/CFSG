@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.SectionRank.LargeRee.SLTwo
 import CFSG.LocalAnalysis.SectionRank.LargeRee.Torus
 import CFSG.LocalAnalysis.SectionRank.LargeReeCover
 import CFSG.RankThree.Chevalley.OddRankOneExceptionalModel
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLOuter
 public import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -74,7 +77,7 @@ theorem isSubnormal_map_fixedH
     rintro _ ⟨g, hg, rfl⟩
     refine ⟨⟨_, rfl⟩, hB ⟨_, rfl⟩, mem_centralizer_singleton_iff.2 ?_⟩
     have h1 : t * conjProjH H g * t⁻¹ = conjProjH H g := by
-      rw [MonoidHom.comp_apply, mul_conj_mul_inv, hφ, hF1 g hg]
+      rw [MonoidHom.comp_apply, Fischer.mul_conj_mul_inv, hφ, hF1 g hg]
     calc conjProjH H g * t = t * conjProjH H g * t⁻¹ * t := by rw [h1]
       _ = t * conjProjH H g := by group
   have hnF : ∀ c ∈ Inn ⊓ C, ∀ x ∈ F.map (conjProjH H), c * x * c⁻¹ ∈ F.map (conjProjH H) := by
@@ -85,7 +88,7 @@ theorem isSubnormal_map_fixedH
       have h0 : t * MulAut.conj (projH H h) * t⁻¹ = MulAut.conj (projH H h) := by
         have : MulAut.conj (projH H h) * t = t * MulAut.conj (projH H h) := hct'
         rw [← this, mul_inv_cancel_right]
-      rwa [mul_conj_mul_inv] at h0
+      rwa [Fischer.mul_conj_mul_inv] at h0
     have h2 : projH H h = projH H (φ h) := by rw [← hφ]; exact (hinj h1).symm
     refine ⟨h * g * h⁻¹, hF2 h (projH_eq_projH_iff.1 h2) g hg, ?_⟩
     simp only [map_mul, map_inv]
@@ -103,9 +106,9 @@ theorem commute_oddCoreIn_of_fixedH [Finite (StatedProj H)]
     (hq : IsQuasisimple (F.map (conjProjH H))) {y : MulAut (StatedProj H)}
     (hy : y ∈ oddCoreIn B t) {g : H} (hg : g ∈ F) : y (projH H g) = projH H g := by
   obtain ⟨hle, hs⟩ := isSubnormal_map_fixedH hinj hB φ hφ hF1 hF2
-  have h := commute_of_mem_pPrimeCore hle hq hs (even_card_of_isQuasisimple hq) hy ⟨g, hg, rfl⟩
+  have h := commute_of_mem_pPrimeCore hle hq hs (GH74.GLS.Prop27.even_card_of_quasisimple hq) hy ⟨g, hg, rfl⟩
   apply hinj
-  rw [← mul_conj_mul_inv]
+  rw [← Fischer.mul_conj_mul_inv]
   change y * conjProjH H g * y⁻¹ = conjProjH H g
   rw [h, mul_inv_cancel_right]
 
@@ -136,7 +139,7 @@ theorem lift_eq_of_commutator_eq {y : MulAut (StatedProj H)} (ψ : H →* H)
     intro a ha b hb
     change ψ ⁅a, b⁆ = ⁅a, b⁆
     rw [map_commutatorElement, ← mul_inv_cancel_left a (ψ a), ← mul_inv_cancel_left b (ψ b)]
-    exact commutatorElement_mul_mem_center a b (hz a ha) (hz b hb)
+    exact comm_mul_central a b (hz a ha) (hz b hb)
   exact hle (hF.symm ▸ hg)
 
 theorem fix_unipotent_family_matrix {N : Matrix ι ι K} {a b : ι} (hab : N a b ≠ 0)

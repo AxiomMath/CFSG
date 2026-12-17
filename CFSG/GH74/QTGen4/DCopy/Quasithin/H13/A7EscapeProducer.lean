@@ -8,6 +8,8 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A7KLocal
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A7Offender
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A7EscapeLocalS331
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A7NaturalLocal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -81,7 +83,7 @@ theorem A7_escaping_local_action_data_of_hyp1223_F4
     obtain ⟨u, rfl⟩ := exists_word_of_mem_sevenP hσP
     exact ⟨u, hσ⟩
 
-  obtain ⟨e, he⟩ := exists_vec_eq ψ vecFour_mem
+  obtain ⟨e, he⟩ := exists_vec_eq ψ CertificateChecks.Batch17011.vecFour_mem_1
   obtain ⟨e₂, he₂⟩ := exists_vec_eq ψ vecTwo_mem
   have heZ : (e : G) ∈ Z := mem_omegaOneCenter_of_fixed h.le_T ψ hTP' h.T_le fun g hg => by
     rw [he]
@@ -120,7 +122,7 @@ theorem A7_escaping_local_action_data_of_hyp1223_F4
 
   obtain ⟨v₀, hv₀1, hv₀M⟩ := A7NatConfig.exists_escape_F4 h12213 hyp hA7
   have hesc : ¬ centralizer ({(e : G)} : Set G) ≤ normalizer (L : Set G) :=
-    h.centralizer_not_le_of_weight_four hv₀1 hv₀M (by rw [he]; exact hammingNorm_vecFour)
+    h.centralizer_not_le_of_weight_four hv₀1 hv₀M (by rw [he]; exact CertificateChecks.Batch17011.hammingNorm_vecFour_0)
   obtain ⟨H, hH, hHe, hHs⟩ := exists_hStar_le_centralizer Ts heT heTc he1 hsolv hesc
   obtain ⟨hLie, hKmax, -, hA5sum, hred, -⟩ :=
     A7_escape_oTwoUpper_local_F4 h1227 Ts hyp hCZ hH hHs hsolv
@@ -135,7 +137,7 @@ theorem A7_escaping_local_action_data_of_hyp1223_F4
       alternatingGroup.isSimpleGroup (by simp)
     have := eK.isSimpleGroup
     refine (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup ?_).1
-    obtain ⟨a, b, hab⟩ := alternating_five_nonabelian
+    obtain ⟨a, b, hab⟩ := RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
     refine ⟨eK.symm a, eK.symm b, fun h1 => hab ?_⟩
     have h2 := congrArg eK h1
     simpa using h2

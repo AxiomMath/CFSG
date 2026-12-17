@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.Generic.BProg.B2.ListedG5
 public import CFSG.GH74.Generic.S3.L3ClassC2T2
 public import CFSG.Timmesfeld.Orders.Classical
+import CFSG.Mathlib.Algebra.EuclideanDomain.Int
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Open.Defs_3
 
 public section
 
@@ -29,7 +33,7 @@ theorem ordA_one_ne_of_pow {p f a b N q' : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (
     (hN0 : 0 < N) (hq' : Odd q') : ordA 1 q' ≠ N := by
   intro hEq
   have h2N : 2 * N = q' * (q' ^ 2 - 1) := by
-    rw [← hEq]; exact Generic.S3.L3Ord.two_mul_ordA_one hq'
+    rw [← hEq]; exact ComponentClassification.CatFactsL4U4.two_mul_ordA_one hq'
   have hq1 : 1 ≤ q' := hq'.pos
   have hsq : q' ^ 2 - 1 = (q' - 1) * (q' + 1) := by
     obtain ⟨m, rfl⟩ : ∃ m, q' = m + 1 := ⟨q' - 1, by omega⟩
@@ -69,48 +73,6 @@ theorem ordA_one_ne_of_pow {p f a b N q' : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (
 
 @[expose] def BigOrder (N : ℕ) : Prop :=
   (50232960 < N ∨ N = 42456960) ∧ ∀ q' : ℕ, Odd q' → ordA 1 q' ≠ N
-
-theorem toNat_even {q i : ℕ} (hq : 1 ≤ q) (hi : Even i) :
-    ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat = q ^ i - 1 := by
-  rw [hi.neg_one_pow]
-  have : 1 ≤ q ^ i := Nat.one_le_pow _ _ hq
-  have e : ((q : ℤ) ^ i - 1) = ((q ^ i - 1 : ℕ) : ℤ) := by push_cast [Nat.cast_sub this]; ring
-  rw [e]; exact Int.toNat_natCast _
-
-theorem toNat_odd {q i : ℕ} (hi : Odd i) : ((q : ℤ) ^ i - (-1 : ℤ) ^ i).toNat = q ^ i + 1 := by
-  rw [hi.neg_one_pow]
-  have e : ((q : ℤ) ^ i - -1) = ((q ^ i + 1 : ℕ) : ℤ) := by push_cast; ring
-  rw [e]; exact Int.toNat_natCast _
-
-theorem ordA_four_eq (q : ℕ) :
-    ordA 4 q = q ^ 10 * ((q ^ 2 - 1) * (q ^ 3 - 1) * (q ^ 4 - 1) * (q ^ 5 - 1)) / Nat.gcd 5 (q - 1) := by
-  unfold ordA
-  rw [show 4 * (4 + 1) / 2 = 10 by rfl, show Finset.Icc 2 (4 + 1) = {2, 3, 4, 5} by rfl]
-  simp [Finset.prod_insert, mul_assoc]
-
-theorem ordA_three_eq (q : ℕ) :
-    ordA 3 q = q ^ 6 * ((q ^ 2 - 1) * (q ^ 3 - 1) * (q ^ 4 - 1)) / Nat.gcd 4 (q - 1) := by
-  unfold ordA
-  rw [show 3 * (3 + 1) / 2 = 6 by rfl, show Finset.Icc 2 (3 + 1) = {2, 3, 4} by rfl]
-  simp [Finset.prod_insert, mul_assoc]
-
-theorem ordTwistedA_four_eq {q : ℕ} (hq : 1 ≤ q) :
-    ordTwistedA 4 q =
-      q ^ 10 * ((q ^ 2 - 1) * (q ^ 3 + 1) * (q ^ 4 - 1) * (q ^ 5 + 1)) / Nat.gcd 5 (q + 1) := by
-  unfold ordTwistedA
-  rw [show 4 * (4 + 1) / 2 = 10 by rfl, show Finset.Icc 2 (4 + 1) = {2, 3, 4, 5} by rfl]
-  rw [Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_insert (by decide),
-    Finset.prod_singleton]
-  rw [toNat_even hq (by decide), toNat_odd (by decide), toNat_even hq (by decide), toNat_odd (by decide)]
-  simp [mul_assoc]
-
-theorem ordTwistedA_three_eq {q : ℕ} (hq : 1 ≤ q) :
-    ordTwistedA 3 q = q ^ 6 * ((q ^ 2 - 1) * (q ^ 3 + 1) * (q ^ 4 - 1)) / Nat.gcd 4 (q + 1) := by
-  unfold ordTwistedA
-  rw [show 3 * (3 + 1) / 2 = 6 by rfl, show Finset.Icc 2 (3 + 1) = {2, 3, 4} by rfl]
-  rw [Finset.prod_insert (by decide), Finset.prod_insert (by decide), Finset.prod_singleton]
-  rw [toNat_even hq (by decide), toNat_odd (by decide), toNat_even hq (by decide)]
-  simp [mul_assoc]
 
 theorem coprime_gcd {p f n c : ℕ} (hp : p.Prime) (hf : 1 ≤ f) :
     Nat.Coprime ((p ^ f) ^ c) (Nat.gcd n (p ^ f - 1)) ∧ Nat.Coprime ((p ^ f) ^ c) (Nat.gcd n (p ^ f + 1)) := by
@@ -163,14 +125,9 @@ theorem bigOrder_of_mul {p f c d N g P k L : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       _ ≤ N * k := h1
   exact Nat.lt_of_mul_lt_mul_right h2
 
-theorem three_le_pow {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) : 3 ≤ p ^ f := by
-  have h2 := hp.two_le
-  have : p ≤ p ^ f := Nat.le_self_pow (by omega) p
-  omega
-
 theorem bigOrder_psl5 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) :
     BigOrder (ordA 4 (p ^ f)) := by
-  have h3 := three_le_pow hp hp2 hf
+  have h3 := three_le_prime_pow hp hp2 hf
   set q := p ^ f with hq
   have h2 : 9 ≤ q ^ 2 := le_trans (by norm_num) (Nat.pow_le_pow_left h3 2)
   have h3' : 27 ≤ q ^ 3 := le_trans (by norm_num) (Nat.pow_le_pow_left h3 3)
@@ -193,7 +150,7 @@ theorem bigOrder_psl5 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) 
 
 theorem bigOrder_psu5 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) :
     BigOrder (ordTwistedA 4 (p ^ f)) := by
-  have h3 := three_le_pow hp hp2 hf
+  have h3 := three_le_prime_pow hp hp2 hf
   set q := p ^ f with hq
   have h2 : 9 ≤ q ^ 2 := le_trans (by norm_num) (Nat.pow_le_pow_left h3 2)
   have h3' : 27 ≤ q ^ 3 := le_trans (by norm_num) (Nat.pow_le_pow_left h3 3)
@@ -224,7 +181,7 @@ theorem bigOrder_psu5 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) 
 
 theorem bigOrder_psl4 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (h5 : 5 ≤ p ^ f) :
     BigOrder (ordA 3 (p ^ f)) := by
-  have h3 := three_le_pow hp hp2 hf
+  have h3 := three_le_prime_pow hp hp2 hf
   set q := p ^ f with hq
   have h2 : 25 ≤ q ^ 2 := le_trans (by norm_num) (Nat.pow_le_pow_left h5 2)
   have h3' : 125 ≤ q ^ 3 := le_trans (by norm_num) (Nat.pow_le_pow_left h5 3)
@@ -235,7 +192,7 @@ theorem bigOrder_psl4 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) 
     ((Nat.gcd_dvd_right _ _).trans (dvd_sq_sub_one q).1).trans
       (Dvd.dvd.mul_left (Dvd.dvd.mul_right (Dvd.dvd.mul_right dvd_rfl _) _) _)
   have hmul : ordA 3 q * Nat.gcd 4 (q - 1) = q ^ 6 * P := by
-    rw [ordA_three_eq]; exact Nat.div_mul_cancel hg
+    rw [LocalAnalysis.EvenBN.UnitaryFiveTwo.Gomi1P.gomiOddD_ordA_three_eq]; exact Nat.div_mul_cancel hg
   have hPlow : 24 * 124 * 624 ≤ P := by
     rw [hP]; gcongr <;> omega
   refine bigOrder_of_mul (c := 6) (d := 9) (k := 4) (L := 15625 * (24 * 124 * 624)) hp hp2 h3
@@ -246,7 +203,7 @@ theorem bigOrder_psl4 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) 
 
 theorem bigOrder_psu4 {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (h5 : 5 ≤ p ^ f) :
     BigOrder (ordTwistedA 3 (p ^ f)) := by
-  have h3 := three_le_pow hp hp2 hf
+  have h3 := three_le_prime_pow hp hp2 hf
   set q := p ^ f with hq
   have h2 : 25 ≤ q ^ 2 := le_trans (by norm_num) (Nat.pow_le_pow_left h5 2)
   have h3' : 125 ≤ q ^ 3 := le_trans (by norm_num) (Nat.pow_le_pow_left h5 3)
@@ -290,7 +247,7 @@ theorem card_le_of_evenLieType
     {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup S) (hnab : ∃ a b : S, a * b ≠ b * a)
     (hE : EvenLieType S) (hgen : Gen4 S) : Nat.card S ≤ 62400 := by
   have hPSU : ∀ {n f : ℕ}, n ≠ 0 → LieModel S .PSU n 2 f → Nat.card S = ordTwistedA (n - 1) (2 ^ f) :=
-    fun hn h => (Timmesfeld.card_statedClassicalModel_two (statedClassicalModel_of_lieModel hn h)).2.1 rfl
+    fun hn h => (Timmesfeld.card_statedClassicalModel_two (LieModel.statedClassicalModel_of_ne_zero hn h)).2.1 rfl
   rcases E2.evenLieRankFour S hs hnab hE hgen with
     hA5 | hL27 | hL28 | hSz | h216 | h34 | h42 | hU34 | hU42
   · rcases hA5 with he | h | h
@@ -341,7 +298,7 @@ theorem simpleInC2_cases
   · exact small _ (card_of_lieModel_PSL (n := 4) (by norm_num) hL43) (by decide) (by decide)
   · exact small _ (card_of_lieModel_PSU (n := 4) (by norm_num) (by norm_num) hU43) (by decide) (by decide)
   · exact small _ (card_of_lieModel_G2 (p := 3) (by norm_num) hG23) (by decide) (by decide)
-  · exact small _ (card_eq_of_isSporadic (s := .M11) Sporadic.Mathieu.card_M11 hM11) (by norm_num)
+  · exact small _ (EvenSporadicStandard.Induction.Fi.card_of_isSporadic (s := .M11) Sporadic.Mathieu.card_M11 hM11) (by norm_num)
       (by norm_num)
   · exact small _ (card_of_isSporadic_M12 hM12) (by norm_num) (by norm_num)
   · exact small _ (card_of_isSporadic_M22 hM22) (by norm_num) (by norm_num)
@@ -398,7 +355,7 @@ theorem not_inC2_not_inT2_of_bigOrder
 
 theorem bigOrder_of_puL3sq {J : Type} [Group J] [Finite J] (h : PuL3sq J) : BigOrder (Nat.card J) := by
   obtain ⟨p, f, hp, hp2, hf, hL⟩ := h
-  have h3 := three_le_pow hp hp2 hf
+  have h3 := three_le_prime_pow hp hp2 hf
   have hQ : p ^ (2 * f) = (p ^ f) ^ 2 := by rw [mul_comm, pow_mul]
   have h9 : 9 ≤ p ^ (2 * f) := by rw [hQ]; exact le_trans (by norm_num) (Nat.pow_le_pow_left h3 2)
   obtain ⟨-, h2, h3'⟩ := Generic.S3.l3_card_bounds (t := .PSL) (Or.inl rfl) hp hp2 (by omega) hL

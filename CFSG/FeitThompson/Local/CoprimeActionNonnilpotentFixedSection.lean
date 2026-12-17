@@ -6,6 +6,9 @@ public import CFSG.FeitThompson.Foundations.CoprimeActionFittingFaithful
 import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 import CFSG.FeitThompson.Local.CoprimeActionSelfCentralizingFixedPGroup
 import CFSG.FeitThompson.OddOrder.CoprimeNilpotentSubgroupsCommute
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.SemidirectProduct
+import CFSG.Shared.FeitThompson.Local.QuadraticActionsDescendSections
 
 public section
 
@@ -17,16 +20,6 @@ namespace CFSG.FeitThompson
 open SemidirectProduct Subgroup
 
 variable {H Q : Type*} [Group H] [Group Q] {ρ : Q →* MulAut H} {M : Subgroup H}
-
-theorem apply_inv_apply (ρ : Q →* MulAut H) (q : Q) (v : H) : ρ q (ρ q⁻¹ v) = v := by
-  rw [← MulAut.mul_apply, ← map_mul, mul_inv_cancel, map_one, MulAut.one_apply]
-
-theorem isInvariantSubgroup_of_forall_apply_mem (h : ∀ q : Q, ∀ v ∈ M, ρ q v ∈ M) :
-    IsInvariantSubgroup ρ M := by
-  refine isInvariantSubgroup_iff_forall_map_eq.2 fun q => le_antisymm ?_ fun v hv => ?_
-  · rintro x ⟨v, hv, rfl⟩
-    exact h q v hv
-  · exact ⟨ρ q⁻¹ v, h q⁻¹ v hv, apply_inv_apply ρ q v⟩
 
 theorem IsInvariantSubgroup.apply_mem_iff (hM : IsInvariantSubgroup ρ M) (q : Q) {v : H} :
     ρ q v ∈ M ↔ v ∈ M := by
@@ -40,7 +33,7 @@ theorem IsInvariantSubgroup.normalizer (hM : IsInvariantSubgroup ρ M) :
   rw [Subgroup.mem_normalizer_iff]
   intro h
   have key : ρ q n * h * (ρ q n)⁻¹ = ρ q (n * ρ q⁻¹ h * n⁻¹) := by
-    rw [map_mul, map_mul, apply_inv_apply, map_inv]
+    rw [map_mul, map_mul, rho_rho_inv_apply, map_inv]
   rw [key, hM.apply_mem_iff, ← Subgroup.mem_normalizer_iff.1 hn (ρ q⁻¹ h), hM.apply_mem_iff]
 
 theorem isInvariantSubgroup_fixedPoints_range (ρ : Q →* MulAut H) :

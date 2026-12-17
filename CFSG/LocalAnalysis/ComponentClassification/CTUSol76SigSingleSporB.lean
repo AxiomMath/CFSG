@@ -128,7 +128,7 @@ theorem singleComponentCleanAt_Ly :
   refine singleComponentCleanAt_of_primePow 7 1 fun T _ _ hT hP =>
     ⟨fun y K hy2 hK hq _ => ?_, ?_⟩
   · obtain ⟨hCq, -, ⟨eA⟩⟩ := Sporadic.LySchreier.involution_centralizers_quasisimple hP y hy2
-    have htop := RestrictedStd.Spor.eq_top_of_isComponent_of_isQuasisimple hCq
+    have htop := OddSelector.eq_top_of_isComponent_quasisimple hCq
       (isComponent_subgroupOf_of_isTwoComponentIn hK hq)
     have hKC : K = centralizer ({y} : Set T) := by
       refine le_antisymm hK.1 fun g hg => ?_
@@ -141,7 +141,7 @@ theorem singleComponentCleanAt_Ly :
   · obtain ⟨e⟩ := hP
     rw [Nat.card_congr e.toEquiv]
     change ¬ 7 ^ (2 * 1) ∣ Nat.card Blueprint.NativeSporadic.Ly
-    rw [Sporadic.Ly.card_Ly]
+    rw [CFSG.Sporadic.Ly.card_Ly']
     norm_num
 
 end CFSG.ComponentClassification.Sol76.Sig

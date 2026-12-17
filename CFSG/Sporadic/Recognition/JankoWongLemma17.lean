@@ -126,8 +126,6 @@ theorem odd_card_MG : Odd (Nat.card c.MG) := by
   rw [c.card_MG]
   exact CFSG.DisconnectedInvolutionGraph.Helpers.oddCore_odd
 
-theorem a_mem_Kg' : (c.a : G) ∈ c.Kg := c.a_mem_Kg
-
 theorem IsW.le_Kg
     {W : Subgroup G} (hW : c.IsW W) : W ≤ c.Kg := fun w hw =>
   Subgroup.mem_centralizer_singleton_iff.mpr (hW.comm_a w hw)

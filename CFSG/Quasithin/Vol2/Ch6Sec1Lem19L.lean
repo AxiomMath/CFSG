@@ -2,6 +2,13 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem19T
 public import CFSG.Quasithin.Vol2.Ch6GL32Parab
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.GH74.M12.HypGroup
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -11,12 +18,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.Quasithin.E3
 open scoped IsMulCommutative commutatorElement
 
 namespace L619
-
-theorem le_normalizer_of_forall_conj {Γ : Type*} [Group Γ] {H X : Subgroup Γ}
-    (h : ∀ g ∈ X, ∀ x ∈ H, g * x * g⁻¹ ∈ H) : X ≤ Subgroup.normalizer (H : Set Γ) :=
-  fun g hg => Subgroup.mem_normalizer_iff.mpr fun x => ⟨h g hg x, fun hx => by
-    have := h g⁻¹ (X.inv_mem hg) _ hx
-    simpa [mul_assoc] using this⟩
 
 theorem isPGroup_ker_comp {A B C : Type*} [Group A] [Group B] [Group C] {p : ℕ} (θ : A →* B)
     (ρ : B →* C) (hθ : IsPGroup p θ.ker) (hρ : IsPGroup p ρ.ker) :
@@ -52,8 +53,8 @@ theorem threePartTop_eq_top_of_simple {Kt : Type*} [Group Kt] [Finite Kt] [IsSim
   · exact h
 
 theorem threePartTop_GL32 : threePartTop (GL (Fin 3) (ZMod 2)) = ⊤ := by
-  have : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := isSimpleGroup_GL32
-  exact threePartTop_eq_top_of_simple (by rw [card_GL32]; norm_num)
+  have : IsSimpleGroup (GL (Fin 3) (ZMod 2)) := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
+  exact threePartTop_eq_top_of_simple (by rw [card_GL_three_two]; norm_num)
 
 section ConjIn
 
@@ -256,14 +257,14 @@ theorem parabolic_of_gl3 (h : Hyp6116 G T M L V n) (h432 : Stmt4_3_2)
     rw [Subsingleton.elim j 0]
   rw [hK0] at hK
   obtain ⟨eK⟩ := hK
-  have hcardK : Nat.card K = 168 := by rw [Nat.card_congr eK.toEquiv, L619.card_GL32]
+  have hcardK : Nat.card K = 168 := by rw [Nat.card_congr eK.toEquiv, card_GL_three_two]
   have h3 : 3 ∣ Nat.card ↥K := by rw [hcardK]; norm_num
   have : IsSimpleGroup ↥K := by
-    have := L619.isSimpleGroup_GL32
+    have := ProperTwoGeneratedCore.CosetNormalizerSinger.isSimpleGroup_GL_three_zmod_two
     exact eK.isSimpleGroup
   have hZK : Subgroup.center ↥K = ⊥ := by
     have := Subgroup.map_center_eq eK
-    rw [CFSG.QuasithinUnique.Setup.Family.center_GL32,
+    rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Campbell.lie2_center_GL32,
       Subgroup.map_eq_bot_iff_of_injective _ eK.injective] at this
     exact this
   have hK3 : L619.threePartTop ↥K = ⊤ := L619.threePartTop_eq_top_of_simple h3
@@ -333,13 +334,13 @@ theorem parabolic_of_gl3 (h : Hyp6116 G T M L V n) (h432 : Stmt4_3_2)
   have hTS' : ∀ t ∈ T', t ∈ Subgroup.normalizer (S' : Set G) := fun t ht =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer ht, hd.T'_le_I ht⟩
   have hTR : ∀ t ∈ T', t ∈ Subgroup.normalizer ((P ⊔ S' : Subgroup G) : Set G) := fun t ht =>
-    L619.mem_normalizer_sup
+    b5_mem_normalizer_sup
       (le_normalizer_conjClosure _ _ (Subgroup.mem_sup_right ht : t ∈ I ⊔ T'))
       (hTS' t ht)
   have hDR : ∀ d ∈ D', d ∈ Subgroup.normalizer ((P ⊔ S' : Subgroup G) : Set G) :=
     fun d hdD => by
       rw [← heq]
-      exact L619.mem_normalizer_sup (hDA hdD) (hd.D'_le_S' hdD)
+      exact b5_mem_normalizer_sup (hDA hdD) (hd.D'_le_S' hdD)
   have hβconj : ∀ (g : ↥NW) (hgR : (g : G) ∈ Subgroup.normalizer ((P ⊔ S' : Subgroup G) : Set G))
       (x : ↥(P ⊔ S')), ψ₁ (L619.conjIn hgR x) = β g * ψ₁ x * (β g)⁻¹ := by
     intro g hgR x
@@ -349,7 +350,7 @@ theorem parabolic_of_gl3 (h : Hyp6116 G T M L V n) (h432 : Stmt4_3_2)
     rw [e, map_mul, map_mul, map_inv]
     rfl
   have hXT : (T'.subgroupOf NW).map β ≤ Subgroup.normalizer (U : Set ↥K) := by
-    refine L619.le_normalizer_of_forall_conj fun k hk u hu => ?_
+    refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun k hk u hu => ?_
     obtain ⟨t', ht', rfl⟩ := hk
     obtain ⟨s, hs, rfl⟩ := hu
     have ht'' : (t' : G) ∈ T' := Subgroup.mem_subgroupOf.mp ht'
@@ -368,7 +369,7 @@ theorem parabolic_of_gl3 (h : Hyp6116 G T M L V n) (h432 : Stmt4_3_2)
         rintro _ ⟨_, ⟨w, -, rfl⟩, rfl⟩
         exact (Subgroup.mem_normalizer_iff.mp hdR w).mp w.2
       have hRNn : P ⊔ S' ≤ Subgroup.normalizer (N : Set G) := by
-        refine L619.le_normalizer_of_forall_conj fun r hr v hv => ?_
+        refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun r hr v hv => ?_
         obtain ⟨_, ⟨w, hw, rfl⟩, rfl⟩ := hv
         have hr' : d⁻¹ * r * d ∈ P ⊔ S' := by
           have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hdR) r).mp hr
@@ -419,7 +420,7 @@ theorem parabolic_of_gl3 (h : Hyp6116 G T M L V n) (h432 : Stmt4_3_2)
     exact c.not_le_M h h432 ((conjClosure_mono le_rfl hY.I_le).trans
       fun x hx => sup_le (hall 0) (hall 1) (hsup x hx))
   obtain ⟨ρ, hρs, hρk⟩ := hρ j
-  obtain ⟨e₂⟩ := L619.nonempty_gl2_mulEquiv_perm3'
+  obtain ⟨e₂⟩ := GL4.nonempty_gl2_mulEquiv_perm3
   have hPjI : Pj j ≤ I := (hPjR j).trans hRI
   refine ⟨Pj j, hPjI, hTPj j, hDPj j, hjM, ?_, ?_⟩
   · have heqS : T' ⊓ Pj j = S' :=

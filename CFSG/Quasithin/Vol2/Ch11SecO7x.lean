@@ -11,11 +11,6 @@ open CFSG.Open CFSG.Blueprint
 
 variable {Y : Type} [Group Y] [Finite Y] {B : Subgroup Y} {X : Type} [Group X]
 
-theorem card_of_isAlt5 {Q : Type} [Group Q] (h : IsAlt 5 Q) : Nat.card Q = 60 := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
 omit [Finite Y] in
 theorem card_dvd_B (e : ModO2 B ≃* X) : Nat.card X ∣ Nat.card ↥B :=
   (Nat.card_congr e.toEquiv).symm ▸ Subgroup.card_quotient_dvd_card _

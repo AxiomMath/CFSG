@@ -2,10 +2,13 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherSpTools
 public import CFSG.RankThree.PartOne.KC.SymplecticFullCentralizerTransvection
-public import CFSG.Permutation.AlternatingAutomorphism
 public import CFSG.RankThree.PartOne.KC.UnitaryCrossPrimeLinear
 public import CFSG.RankThree.PartOne.KC.UnitaryPrimaryAlgebra
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoOtherDefs
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 
@@ -70,7 +73,7 @@ theorem mem_of_forall_Q_eq_one [Finite F] [CharP F 2] (hF : 2 < Nat.card F) (g :
   have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
   have hadd : ∀ x y, D (x + y) = D x + D y := by
     intro x y
-    simp only [hD, map_add, hQ.add, spForm_spEnd_spEnd]
+    simp only [hD, map_add, hQ.add, RankThree.PartOne.CTP.spEnd_isometry]
     linear_combination (spForm k F x y) * h2
   have hsmul : ∀ (c : F) x, D (c • x) = c ^ 2 * D x := by
     intro c x
@@ -141,7 +144,7 @@ theorem normalizer_spOrthSubgroup [Finite F] [CharP F 2] (hF : 2 < Nat.card F) :
     rw [hQ.spTransvection_mem_iff hv0, hv]
     linear_combination h2
   have h1 := (Subgroup.mem_normalizer_iff.mp hg _).mp hmem
-  rw [conj_spTransvection] at h1
+  rw [RankThree.PartOne.CTP.spTransvection_conj] at h1
   have hgv0 : spEnd g v ≠ 0 := fun h => hv0 (by
     have := congrArg (spEnd g⁻¹) h
     rwa [← mul_apply_eq_comp, ← spEnd_mul, inv_mul_cancel, spEnd_one, one_apply_eq_self,

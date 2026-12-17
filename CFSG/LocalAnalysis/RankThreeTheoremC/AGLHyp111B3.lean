@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3Central3BInnerSplit
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGLHyp111DataBridge
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -25,7 +26,7 @@ theorem le_centralizer_of_noTwo_of_normal (hNo2 : KFactCaseTwoNoTwo) {L : Subgro
     simp
   have hVn : MulAut.conj (⟨t, htL⟩ : L) ∈ Subgroup.normalizer (V : Set (MulAut L)) := by
     rw [← hconj]
-    apply mem_normalizer_of_conj_map_le
+    apply mem_normalizer_of_map_conj_le
     rintro _ ⟨_, ⟨u, hu, rfl⟩, rfl⟩
     refine ⟨t * u * t⁻¹, (Subgroup.mem_normalizer_iff.mp htU u).mp hu, ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul, map_inv]
@@ -128,7 +129,7 @@ theorem le_centralizer_of_aut {L : Subgroup Y} [L.Normal] {T : Subgroup Y} (_hTL
       ext k
       simp
     rw [← hconj]
-    apply mem_normalizer_of_conj_map_le
+    apply mem_normalizer_of_map_conj_le
     rintro _ ⟨_, ⟨u, hu, rfl⟩, rfl⟩
     refine ⟨(x : Y) * u * (x : Y)⁻¹, (Subgroup.mem_normalizer_iff.mp (hTU hx) u).mp hu, ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, map_mul, map_inv]

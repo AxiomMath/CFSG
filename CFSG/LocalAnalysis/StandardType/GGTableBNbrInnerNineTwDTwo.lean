@@ -31,7 +31,7 @@ theorem card_lt_cube_pgl_two_of_card_four {p : ℕ} (hK : Nat.card K = 4) (hp : 
     exact (Subgroup.card_dvd_of_le hle).trans (Subgroup.card_range_dvd (conjAut 2 K))
   have := Fact.mk hp
   have : Finite X := Subtype.finite
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp (TableB.isPGroup_of_isElemAbelian hX)
+  obtain ⟨k, hk⟩ := (IsPGroup.iff_card).mp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hX)
   rw [hk] at hdvd ⊢
   have hk3 : k < 3 := by
     by_contra hk3

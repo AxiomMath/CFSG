@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.OrthogonalInvolutions.Dickson
 public import CFSG.ClassicalGroups.Orthogonal.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -119,7 +120,7 @@ theorem mul_self_eq_one_of_finrank_commSpace_eq_one (hQ : Q.polarBilin.Nondegene
     have hE1 := hpol v₀ c
     have htv₀ : t v₀ = v₀ + c := by rw [hc]; abel
     rw [htv₀, htc, QuadraticMap.polar_add_left, QuadraticMap.polar_smul_right,
-      QuadraticMap.polar_smul_right, polar_self_eq_two_mul, smul_eq_mul, smul_eq_mul] at hE1
+      QuadraticMap.polar_smul_right, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, smul_eq_mul, smul_eq_mul] at hE1
     have hpv : polar Q v₀ c = -Q c := by linear_combination hE3
     rw [hpv] at hE1
     have h3 : Q c * (1 + s₁ + 1) = 0 := by linear_combination hE1

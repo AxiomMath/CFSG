@@ -15,6 +15,10 @@ import CFSG.LocalAnalysis.StandardType.GGTypeAFarPComp
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeModel
 import CFSG.LocalAnalysis.SteinbergSFSingleCommRootStandardClosure
 import CFSG.LocalAnalysis.ComponentInitial.EscapingNotAlternating
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.MeasureTheory.MeasurableSpace.Constructions
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -94,18 +98,6 @@ private theorem range_plane_complement (π : Fin 4 ≃ Fin 4) (i : Fin 3) :
       change π (i.succAbove l).succ = x
       rw [hl, hu, π.apply_symm_apply]⟩
 
-private theorem coord_ne_one_of_axis {G : Type} [Group G] {p n : ℕ} {Bs : Subgroup G}
-    (eta : ↥Bs ≃* (Fin n → Multiplicative (ZMod p))) (b : ↥Bs) (hb : b ≠ 1)
-    (i : Fin n) (hoff : ∀ k, k ≠ i → eta b k = 1) : eta b i ≠ 1 := by
-  intro hi
-  apply hb
-  apply (MulEquiv.map_eq_one_iff eta).mp
-  funext k
-  by_cases hki : k = i
-  · subst k
-    exact hi
-  · exact hoff k hki
-
 private theorem exists_fin3_succ_eq_of_apply_zero_eq {π : Fin 4 ≃ Fin 4} {i0 j : Fin 4}
     (hπ0 : π 0 = i0) (hj0 : j ≠ i0) : ∃ i : Fin 3, π i.succ = j := by
   have hjnonzero : π.symm j ≠ 0 := by
@@ -148,7 +140,7 @@ theorem GGConfig.J_eq_blockComm_and_exists_range_spEmbed
   have hyaxis : eta ⟨y, hyBs⟩ j ≠ 1 :=
     coord_ne_one_of_axis eta ⟨y, hyBs⟩ (fun h => hy1 (congrArg Subtype.val h)) j hyoff
   have hpair : Subgroup.closure ({x, y} : Set G) = Subgroup.zpowers x ⊔ Subgroup.zpowers y :=
-    closure_pair_eq_sup x y
+    ClassicalInvolution.Disconnected.AschTight.closure_pair_eq_sup_zpowers x y
   have hD : D = ggBsCoordZeroOn Bs eta ({i0, j} : Set (Fin 4))ᶜ :=
     hnb.2.1.trans (hpair.trans
       (ggBsCoordZeroOn_pair_compl_eq_sup_zpowers eta hxBs hyBs hj0.symm
@@ -196,7 +188,7 @@ private theorem component_longRoot_image_of_component_range
     (ht : ∀ i, i ≠ k → t i ≠ 1) (hd : κ (diagSp F n t) = d) :
     IsComponentOf ((longRootSp2 F n k).map κ)
       (Subgroup.centralizer {d} ⊓ Subgroup.centralizer {e}) := by
-  have hQ := isComponentOf_map_of_injective κ hκ (native_longRoot_component hF t k hk ht)
+  have hQ := E6ThreeModel.isComponentOf_map_of_injective κ hκ (native_longRoot_component hF t k hk ht)
   rw [CFSG.LocalAnalysis.ComponentInitial.map_centralizer_singleton_of_injective hκ, hd] at hQ
   have hs := hM.2.1.inf (Subgroup.centralizer {d})
   rw [inf_comm (Subgroup.centralizer {e})] at hs
@@ -212,7 +204,7 @@ private theorem component_longRoot_image_of_original
     IsComponentOf (((longRootSp2 F n k).map κ).map (MulAut.conj g).toMonoidHom)
       (Subgroup.centralizer {d} ⊓ Subgroup.centralizer {g * x * g⁻¹}) := by
   let κ₁ := (MulAut.conj g).toMonoidHom.comp κ
-  have hM := isComponentOf_map_of_injective (MulAut.conj g).toMonoidHom
+  have hM := E6ThreeModel.isComponentOf_map_of_injective (MulAut.conj g).toMonoidHom
     (MulAut.conj g).injective hL
   rw [CFSG.LocalAnalysis.ComponentInitial.map_centralizer_singleton_of_injective
     (MulAut.conj g).injective] at hM

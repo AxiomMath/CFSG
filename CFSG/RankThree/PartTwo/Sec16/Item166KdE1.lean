@@ -7,6 +7,8 @@ import CFSG.GroupTheory.CoprimeSectionStability
 import CFSG.GroupTheory.PerfectResidualNodes
 public import CFSG.RankThree.GroupTheory.SteinbergCEMutualSupplementResidual
 public import CFSG.RankThree.PartTwo.Sec16.Item166ThetaCompY
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.RankThree.PartTwo.Sec16.Item166CtrLB
 
 public section
 
@@ -38,60 +40,6 @@ private def centModE (Q K : Subgroup G) : Subgroup G where
       group
     rw [h2]
     exact h1
-
-omit [Finite G] in
-private theorem commutator_mem_of_mem_normalizer {Q : Subgroup G} {g x : G}
-    (hg : g ∈ Subgroup.normalizer (Q : Set G)) (hx : x ∈ Q) : ⁅g, x⁆ ∈ Q := by
-  have h1 : g * x * g⁻¹ ∈ Q := (Subgroup.mem_normalizer_iff.mp hg x).mp hx
-  have h2 : ⁅g, x⁆ = (g * x * g⁻¹) * x⁻¹ := by rw [commutatorElement_def]
-  rw [h2]
-  exact Q.mul_mem h1 (Q.inv_mem hx)
-
-omit [Finite G] in
-private theorem commutator_mem_of_mem_normalizer' {Q : Subgroup G} {g x : G}
-    (hg : g ∈ Subgroup.normalizer (Q : Set G)) (hx : x ∈ Q) : ⁅x, g⁆ ∈ Q := by
-  have h1 : ⁅x, g⁆ = ⁅g, x⁆⁻¹ := by
-    simp only [commutatorElement_def]
-    group
-  rw [h1]
-  exact Q.inv_mem (commutator_mem_of_mem_normalizer hg hx)
-
-omit [Finite G] in
-private theorem mem_normalizer_inSubgroup_perfectResidual' {K : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer (inSubgroup perfectResidual K : Set G) :=
-  CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic (perfectResidual ↥K) hg
-
-private theorem theta_lB_eq_pCore_two' (h : Sec17Std G A c L Y₀)
-    (hJ : Nonempty (↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* CFSG.Blueprint.NativeSporadic.J2))
-    {d : G} (hdA : d ∈ A) (hd1 : d ≠ 1) (hdc : IsThreeCentralIn L d) :
-    aschbacherSolvableCore 3 ↥(lB A (Subgroup.closure {c, d})) =
-      CFSG.pCore 2 ↥(lB A (Subgroup.closure {c, d})) := by
-  set J := lB A (Subgroup.closure {c, d}) with hJdef
-  have : Group.IsPerfect ↥J := by
-    rw [hJdef, Ctr166.lB_closure_eq_residual h hJ hdA hd1 hdc]
-    exact Item148HJ.residual_isPerfect L d
-  have htc : Sec4.IsTripleCover (↥J ⧸ CFSG.pCore 2 ↥J) (alternatingGroup (Fin 6)) :=
-    Ctr166.isTripleCover_lB h.toSec14Std (Ctr166.isHyperplane_closure_cd h hJ hdA hd1 hdc)
-      (Ctr166.isLBConfig_closure_cd_of_threeCentral h hJ hdc)
-  obtain ⟨-, -, hθ3, -, -, -, hθO⟩ :=
-    solvable_prime_complement_core_characterization (H := ↥J) Nat.prime_three
-  set Q := CFSG.pCore 2 ↥J
-  have : Q.Normal := CFSG.pCore_normal
-  have hO2θ : Q ≤ aschbacherSolvableCore 3 ↥J := hθO 2 Nat.prime_two (by norm_num)
-  have hθn : (aschbacherSolvableCore 3 ↥J).Normal := aschbacherSolvableCore_normal 3 ↥J
-  let f := QuotientGroup.mk' Q
-  have hf : Function.Surjective f := QuotientGroup.mk'_surjective Q
-  have hZn : ((aschbacherSolvableCore 3 ↥J).map f).Normal := hθn.map f hf
-  have hZ3 : ¬ 3 ∣ Nat.card ((aschbacherSolvableCore 3 ↥J).map f) := fun h3 =>
-    hθ3 (h3.trans (Subgroup.card_map_dvd _ f))
-  have hZbot : (aschbacherSolvableCore 3 ↥J).map f = ⊥ :=
-    ThetaCompY.eq_bot_of_normal_of_not_three_dvd (T := ↥J ⧸ Q)
-      (N := (aschbacherSolvableCore 3 ↥J).map f) htc hZ3
-  have hθle : aschbacherSolvableCore 3 ↥J ≤ Q := by
-    rw [← QuotientGroup.ker_mk' Q]
-    exact (Subgroup.map_eq_bot_iff (f := f) _).mp hZbot
-  exact le_antisymm hθle hO2θ
 
 theorem le_normalizer_of_mem_centralizer_theta (h : Sec17Std G A c L Y₀)
     (hJ : Nonempty (↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* CFSG.Blueprint.NativeSporadic.J2))
@@ -126,28 +74,28 @@ theorem le_normalizer_of_mem_centralizer_theta (h : Sec17Std G A c L Y₀)
     exact Subgroup.inf_normalizer_le_normalizer_inf
       ⟨Sec6.le_normalizer_theta K (hJK hl), Subgroup.le_normalizer (hJc hl)⟩
   have hTs : Group.IsSolvable ↥T := by
-    have := (Sec6.theta_solvable_and_not_dvd K).1
+    have := (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime K).1
     exact Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion inf_le_left)
       (Subgroup.inclusion_injective _)
   have hΘs : Group.IsSolvable ↥Θc :=
-    (Sec6.theta_solvable_and_not_dvd (Subgroup.centralizer ({c} : Set G))).1
+    (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime (Subgroup.centralizer ({c} : Set G))).1
   have hTΘ : T ≤ Subgroup.normalizer (Θc : Set G) :=
     inf_le_right.trans (Sec6.le_normalizer_theta _)
   have hVs : Group.IsSolvable ↥(Θc ⊔ T) :=
-    CFSG.RankThree.GroupTheory.isSolvable_sup_of_le_normalizer hTΘ hΘs hTs
+    Sec6.isSolvable_sup_of_le_normalizer hTΘ hΘs hTs
   have hθL : inSubgroup (aschbacherSolvableCore 3) L ≤ Θc := Sec21.theta_le_theta_centralizer hL
   intro t ht
   rw [Subgroup.mem_normalizer_iff_map_conj_eq]
   by_contra hne
   set L' := L.map (MulAut.conj t).toMonoidHom
-  have hL' : L' ∈ thetaComponentsAt 3 c := Sec6.map_conj_mem_thetaComponentsAt ht.2 hL
+  have hL' : L' ∈ thetaComponentsAt 3 c := Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer ht.2 hL
   have hc : ⁅L, L'⁆ ≤ inSubgroup (aschbacherSolvableCore 3) L :=
     (le_normalizer_and_commutator_le_of_ne hL hL' (Ne.symm hne)).2
   have hJV : J ≤ Θc ⊔ T := by
     have hJJ : ⁅J, J⁆ = J := Subgroup.commutator_eq_self
     rw [← hJJ, Subgroup.commutator_le]
     intro l₁ hl₁ l₂ hl₂
-    have hs : ⁅l₂, t⁆ ∈ T := commutator_mem_of_mem_normalizer (hJT hl₂) ht
+    have hs : ⁅l₂, t⁆ ∈ T := r65l_commutator_mem_right (hJT hl₂) ht
     have hu : t * l₂ * t⁻¹ ∈ L' := ⟨l₂, hJL hl₂, by simp [MulAut.conj_apply]⟩
     have hl₂e : l₂ = ⁅l₂, t⁆ * (t * l₂ * t⁻¹) := by
       rw [commutatorElement_def]
@@ -158,7 +106,7 @@ theorem le_normalizer_of_mem_centralizer_theta (h : Sec17Std G A c L Y₀)
       group
     rw [hcomm]
     refine Subgroup.mul_mem _ (Subgroup.mem_sup_right
-      (commutator_mem_of_mem_normalizer (hJT hl₁) hs)) (Subgroup.mem_sup_left ?_)
+      (r65l_commutator_mem_right (hJT hl₁) hs)) (Subgroup.mem_sup_left ?_)
     have hm : ⁅l₁, t * l₂ * t⁻¹⁆ ∈ Θc :=
       hθL (hc (Subgroup.commutator_mem_commutator (hJL hl₁) hu))
     exact (Subgroup.mem_normalizer_iff.mp (hTΘ hs) _).mp hm
@@ -205,7 +153,7 @@ theorem commutator_lB_le_of_forall_commutator_mem (h : Sec17Std G A c L Y₀)
       refine mem_normalizer_inSubgroup_perfectResidual'
         (Subgroup.inf_normalizer_le_normalizer_inf ⟨hTL hxT, ?_⟩)
       exact Subgroup.le_normalizer (hKd (Sec6.theta_le K (hMθ hxM)))
-    have h1 : ⁅x, l⁆ ∈ J := commutator_mem_of_mem_normalizer hxJN hl
+    have h1 : ⁅x, l⁆ ∈ J := r65l_commutator_mem_right hxJN hl
     have h2 : ⁅x, l⁆ ∈ M := commutator_mem_of_mem_normalizer' (hJM hl) hxM
     have h3 : ⁅x, l⁆ ∈ inSubgroup (aschbacherSolvableCore 3) J := by
       rw [← hJθ]
@@ -236,11 +184,11 @@ theorem commutator_lB_le_of_forall_commutator_mem (h : Sec17Std G A c L Y₀)
     rw [Nat.card_zpowers]
     have hord : orderOf c ∣ 3 := orderOf_dvd_of_pow_eq_one hc3
     have h3M : ¬ 3 ∣ Nat.card ↥M := fun h3 =>
-      (Sec6.theta_solvable_and_not_dvd K).2 (h3.trans (Subgroup.card_dvd_of_le hMθ))
+      (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime K).2 (h3.trans (Subgroup.card_dvd_of_le hMθ))
     exact Nat.Coprime.coprime_dvd_left hord
       ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr h3M)
   have hMs : Group.IsSolvable ↥M := by
-    have := (Sec6.theta_solvable_and_not_dvd K).1
+    have := (Sec4.Item422Proof.inSubgroup_theta_solvable_coprime K).1
     exact Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hMθ)
       (Subgroup.inclusion_injective _)
   rw [Subgroup.commutator_le]

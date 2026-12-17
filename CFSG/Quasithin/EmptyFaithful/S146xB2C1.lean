@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146xB2Cmp
 public import CFSG.GroupTheory.PRankCoprimeQuotient
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -25,7 +27,7 @@ theorem star_cjSub_eq_map_conj {I Iz K : Subgroup G} {t : G} (ht : t ∈ I) :
       (E2.star Iz I K).map
         (MulAut.conj (QuotientGroup.mk' ((kerIn Iz I).subgroupOf I) ⟨t, ht⟩)).toMonoidHom := by
   ext y
-  rw [mem_map_conj_toMonoidHom_iff]
+  rw [mem_conj_map]
   constructor
   · rintro ⟨z, hz, rfl⟩
     refine ⟨⟨t, ht⟩⁻¹ * z * ⟨t, ht⟩, ?_, ?_⟩
@@ -94,7 +96,7 @@ theorem e22_case_one_b_false {I S Iz K A : Subgroup G}
     have h2 := hSQ.2 3 Nat.prime_three (by norm_num)
     exact h1 ▸ h2
   have hK₁sub : K₁.IsSubnormal :=
-    Quasithin.A3.subnormal_top_iff.mp (Quasithin.A3.subnormal_top_map (QuotientGroup.mk'_surjective _)
+    IsSubnormal.top_iff.mp (Quasithin.A3.subnormal_top_map (QuotientGroup.mk'_surjective _)
       (subnormal_of_mem_cComp (subgroupOf_mem_cComp hK)))
   have hne : K₁ ≠ K₂ := by
     intro h
@@ -122,13 +124,13 @@ theorem e22_case_one_b_false {I S Iz K A : Subgroup G}
     have hx : x ∈ (K₁ ⊔ K₂) ⊔ T := by
       have : x ∈ K₁ ⊔ T := hX ▸ Subgroup.mem_top x
       exact (sup_le_sup_right le_sup_left T) this
-    exact exists_pow_mem_of_mem_sup_two hT2 hTN hx
+    exact exists_two_pow_mem_of_mem_sup hT2 hTN hx
   have hp2' : p ≠ 2 := hp2
   have hpsl₂ : IsPSL 2 p 1 ↥K₂ := isPSL_two_of_mulEquiv (mapConjEquiv K₁ τ).symm hpsl
   have hc₁ : CFSG.IsComponent K₁ := isComponent_of_isPSL_two hp hp2 hpsl hK₁sub
   have hc₂ : CFSG.IsComponent K₂ :=
     isComponent_of_isPSL_two hp hp2 hpsl₂ (isSubnormal_map_conj hK₁sub τ)
-  have hcomm := mul_comm_of_isComponent_ne hc₁ hc₂ hne
+  have hcomm := RankThree.GF2n.Stroth80.comm_of_ne_component hc₁ hc₂ hne
   have hC : ∀ x ∈ T, x ∈ Subgroup.centralizer (K₁ : Set (E2.StarQuot Iz I)) →
       x ∈ Subgroup.centralizer (K₂ : Set (E2.StarQuot Iz I)) → x = 1 := by
     intro x _ hx₁ hx₂
@@ -165,11 +167,11 @@ theorem e22_case_one_b_false {I S Iz K A : Subgroup G}
     have hb₀' : (b₀ : G) ∈ A := hb₀
     show ((s₀ : G) * (b₀ : G) * (s₀ : G)⁻¹ : G) ∈ A
     exact (Subgroup.mem_normalizer_iff.mp (hSA hs₀') (b₀ : G)).mp hb₀'
-  have hBel : IsElemAbelian 2 B := isElemAbelian_map_two π (isElemAbelian_subgroupOf_two hAel)
+  have hBel : IsElemAbelian 2 B := KC.FixBoundK.isElemAbelian_map π (RankThree.GF2n.Stroth80.recog_isElemAbelian_subgroupOf hAel)
   have hB2 : ∀ b ∈ B, b ^ 2 = 1 := hBel.2
   have hAJ : ∀ x ∈ A, x ∈ kerIn Iz I → x ∈ pCoreOf 2 I := fun x _ hx => hker ▸ hx
   have hBcard : 16 ≤ Nat.card B :=
-    (sixteen_le_relIndex_of_mIdx (isPGroup_of_isElemAbelian hAel) h4).trans
+    (sixteen_le_relIndex_of_mIdx (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hAel) h4).trans
       (relIndex_le_card_star hAI hAJ)
   have h8' : Nat.card B ≤ 8 :=
     card_le_eight_of_two_psl2_factors hp7 hF e₁ e₂ hT2 hτT rfl hT₀N hidx hC h16 hBT hBn hB2

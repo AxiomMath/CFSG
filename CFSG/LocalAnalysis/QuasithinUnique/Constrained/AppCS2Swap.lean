@@ -28,7 +28,7 @@ theorem conjJoin_conjR (X : Subgroup G) {t : G} (ht : t ∈ S) :
       rw [map_conj_eq_conjR]
       exact conjSubgroup_conjSubgroup X t (s : G)⁻¹
     rw [e]
-    exact conjR_le_conjJoin' (S.mul_mem ht (S.inv_mem s.2))
+    exact YG.DoubleA3.conjR_le_conjJoin' (S.mul_mem ht (S.inv_mem s.2))
   · refine iSup_le fun s => ?_
     have e : X.map (MulAut.conj (s : G)).toMonoidHom =
         conjR (conjR X t) (t⁻¹ * (s : G)⁻¹) := by
@@ -37,7 +37,7 @@ theorem conjJoin_conjR (X : Subgroup G) {t : G} (ht : t ∈ S) :
       rw [conjSubgroup_conjSubgroup]
       simp
     rw [e]
-    exact conjR_le_conjJoin' (S.mul_mem (S.inv_mem ht) (S.inv_mem s.2))
+    exact YG.DoubleA3.conjR_le_conjJoin' (S.mul_mem (S.inv_mem ht) (S.inv_mem s.2))
 
 omit [Finite G] in
 theorem conjR_thompsonJ {g : G} (hg : g ∈ S) : conjR (thompsonJ S) g = thompsonJ S :=
@@ -78,7 +78,7 @@ theorem swap_cs : ConstrainedSetting G T M H S (conjR L t) where
     exact h1
   thompson := by
     have h1 : conjSubgroup (thompsonJ S) t = thompsonJ S := conjR_thompsonJ D.ht
-    have h2 := C5.conjSubgroup_commutator L (thompsonJ S) t
+    have h2 := E3.conjSubgroup_commutator L (thompsonJ S) t
     rw [h1, D.hcs.thompson] at h2
     exact h2.symm
   eq_join := by
@@ -105,30 +105,30 @@ theorem swap : Dbl T M H S (conjR L t) t⁻¹ where
 theorem conjR_blockU_cases {g : G} (hg : g ∈ S) :
     conjR (blockU L) g = blockU L ∨ conjR (blockU L) g = blockU2 L t := by
   rcases D.conjR_cases hg with h | h
-  · left; rw [← blockU_conjR, h]
+  · left; rw [← YG.DoubleA3.blockU_conjR, h]
   · right
     show conjR (blockU L) g = conjR (blockU L) t
-    rw [← blockU_conjR, ← blockU_conjR, h]
+    rw [← YG.DoubleA3.blockU_conjR, ← YG.DoubleA3.blockU_conjR, h]
 
 theorem conjR_blockU_of_mem {g : G} (hg : g ∈ s2SI S L) :
     conjR (blockU L) g = blockU L ∧ conjR (blockU2 L t) g = blockU2 L t := by
-  have h1 : conjR L g = L := mem_normalizer_iff_conjR.1 hg.2
+  have h1 : conjR L g = L := DoubleA3.mem_normalizer_iff_conjR_eq.1 hg.2
   have h2 : conjR (conjR L t) g = conjR L t :=
-    mem_normalizer_iff_conjR.1 (D.s2SI_le_normalizer_L₂ hg)
+    DoubleA3.mem_normalizer_iff_conjR_eq.1 (D.s2SI_le_normalizer_L₂ hg)
   refine ⟨?_, ?_⟩
-  · rw [← blockU_conjR, h1]
+  · rw [← YG.DoubleA3.blockU_conjR, h1]
   · show conjR (conjR (blockU L) t) g = conjR (blockU L) t
-    rw [← blockU_conjR, ← blockU_conjR, h2]
+    rw [← YG.DoubleA3.blockU_conjR, ← YG.DoubleA3.blockU_conjR, h2]
 
 theorem conjR_blockU_of_not_mem {g : G} (hg : g ∈ S) (hn : g ∉ normalizer (L : Set G)) :
     conjR (blockU L) g = blockU2 L t ∧ conjR (blockU2 L t) g = blockU L := by
   rcases D.conjR_L₂_cases hg with h | h
-  · exact absurd (mem_normalizer_iff_conjR.2 h.1) hn
+  · exact absurd (DoubleA3.mem_normalizer_iff_conjR_eq.2 h.1) hn
   · refine ⟨?_, ?_⟩
     · show conjR (blockU L) g = conjR (blockU L) t
-      rw [← blockU_conjR, ← blockU_conjR, h.1]
+      rw [← YG.DoubleA3.blockU_conjR, ← YG.DoubleA3.blockU_conjR, h.1]
     · show conjR (conjR (blockU L) t) g = blockU L
-      rw [← blockU_conjR, ← blockU_conjR, h.2]
+      rw [← YG.DoubleA3.blockU_conjR, ← YG.DoubleA3.blockU_conjR, h.2]
 
 end Dbl
 

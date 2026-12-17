@@ -31,9 +31,12 @@ import CFSG.Certificates.Kernel.Spor.PackWord
 import CFSG.Certificates.Kernel.Spor.PrimSound
 import CFSG.Certificates.Kernel.BfsPinAlg
 import CFSG.Sporadic.Schreier.TitsCert
-import CFSG.Sporadic.Schreier.TitsCertCheck
 import CFSG.Sporadic.Schreier.TitsChain
 import Certificates.Kernel.Misc.Tits.K0Chain7050
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Shared.Certificates.Kernel.Misc.Tits.K0D7050
+import CFSG.Shared.Quasithin.Recognition.RuRank3Tits13Inputs
+import CFSG.Shared.Sporadic.Schreier.TitsCert
 
 @[expose] public section
 
@@ -45,17 +48,13 @@ open scoped MatrixGroups
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim
 open CertificateChecks.KernelMisc CertificateChecks.KernelMisc.Tits7050
 open CertificateChecks.KernelSpor.Tits2264 CertificateChecks.KernelSporSch
-open CFSG.KS.Raw.Orb (bIf_eq unpack_get)
+open CFSG.KS.Raw.Orb (bIf_eq)
 
 namespace CertificateChecks.Batch7050
 
 private abbrev Cn (p : Nat) : Prop := canonK 1755 11 (mask 11) (1755 * 11) p = true
 
-private theorem szOK' : szOK 1755 11 = true := by decide
-
-private theorem cId : Cn (pidn 1755 11) := (CFSG.KC.BfsPin.PP.id szOK').1
-
-private theorem idA_eq' : idA 1755 = unpack 1755 11 (pidn 1755 11) := CFSG.KC.BfsPin.idA_eq szOK'
+private theorem cId : Cn (pidn 1755 11) := (CFSG.KC.BfsPin.PP.id KernelEvenBN.szOK1755).1
 
 private theorem cmp {p q : Nat} (hp : Cn p) (hq : Cn q) :
     compA 1755 (unpack 1755 11 p) (unpack 1755 11 q) = unpack 1755 11 (pc p q) :=
@@ -70,7 +69,7 @@ private theorem eqU {p q : Nat} (hp : Cn p) (hq : Cn q) :
 
 private theorem powU {p : Nat} (hp : Cn p) :
     ∀ k, powArr 1755 (unpack 1755 11 p) k = unpack 1755 11 (pw p k) ∧ Cn (pw p k)
-  | 0 => ⟨idA_eq', cId⟩
+  | 0 => ⟨TitsCentral.id_eq, cId⟩
   | k + 1 => by
     obtain ⟨h1, h2⟩ := powU hp k
     refine ⟨?_, cmpC hp h2⟩
@@ -79,22 +78,15 @@ private theorem powU {p : Nat} (hp : Cn p) :
 
 private theorem cOf {P : Nat} (h : permC P = true) : Cn P := (permC_spec h).2.1
 
-private theorem invU {P : Nat} (h : permC P = true) :
-    invCand 1755 (unpack 1755 11 P) = unpack 1755 11 (pinvS 1755 11 (mask 11) P) :=
-  CFSG.KC.BfsPin.invCand_unpack (permC_spec h).1
-
 private theorem perms4 : permC Aux = true ∧ permC Y = true ∧ permC X = true ∧ permC TitsT = true := by
   obtain ⟨h1, h⟩ := (bAnd_iff (permC Aux) _).1 perms
   obtain ⟨h2, h⟩ := (bAnd_iff (permC Y) _).1 h
   obtain ⟨h3, h4⟩ := (bAnd_iff (permC X) (permC TitsT)).1 h
   exact ⟨h1, h2, h3, h4⟩
 
-private theorem pAux : permC Aux = true := perms4.1
 private theorem pY : permC Y = true := perms4.2.1
-private theorem pX : permC X = true := perms4.2.2.1
 private theorem pT : permC TitsT = true := perms4.2.2.2
 private theorem pR {i : Nat} (hi : i < 30) : permC (R i) = true := allN_spec permR i hi
-private theorem pK {j : Nat} (hj : j < 5) : permC (TK.F j) = true := allN_spec permK j hj
 
 private theorem aux_eq : titsAuxArr = unpack 1755 11 Aux := KernelEvenBN.aux_eq
 
@@ -104,11 +96,6 @@ private theorem y_eq : titsY12Arr = unpack 1755 11 Y := by
   change hexTable 3 1755 (1755 * 0) titsY12Text = _
   rw [TY.eq]
   exact CFSG.KC.Misc.HexFlat.hexTable_sound TY.all 0 (by norm_num)
-
-private theorem x_eq : titsX13Arr = unpack 1755 11 X := by
-  change hexTable 3 1755 (1755 * 0) titsX13Text = _
-  rw [TX.eq]
-  exact CFSG.KC.Misc.HexFlat.hexTable_sound TX.all 0 (by norm_num)
 
 private theorem r_eq {i : Nat} (hi : i < 30) : titsRepArr i = unpack 1755 11 (R i) := by
   change hexTable 3 1755 (1755 * i) titsRepsText = _
@@ -121,12 +108,6 @@ private theorem k_eq {j : Nat} (hj : j < 5) : titsK0Strong[j]! = unpack 1755 11 
   rw [TK.eq]
   exact CFSG.KC.Misc.HexFlat.hexTable_sound TK.all j hj
 
-private theorem T_le : T ≤ titsA := by
-  unfold T
-  rw [Subgroup.closure_le]
-  rintro _ ⟨j, rfl⟩
-  exact titsD_le_titsA (titsT_mem_titsD (i := j.val) (by omega))
-
 private theorem t_mem : t ∈ titsA := by
   have e : t = titsGen 1 := by
     rw [titsGen, gen_eq (by norm_num)]
@@ -134,23 +115,15 @@ private theorem t_mem : t ∈ titsA := by
   rw [e]
   exact titsGen_mem_titsA (by norm_num)
 
-private theorem inA_of_mem {P : Nat} (hP : permC P = true)
-    (hm : permOfArr 1755 (unpack 1755 11 P) ∈ titsA) : inTitsA (unpack 1755 11 P) = true := by
-  rw [← titsQA_original] at hm
-  exact (siftA_iff_mem_ofArrays (n := 1755) (hn := by norm_num) (hk := by
-      rw [titsAmbientArrs_size]; norm_num) (hb := by decide) (chunks := 4)
-    titsChains_check.2.2.2.2.2.1 (by norm_num) titsChains_check.2.2.2.2.2.2.2.2.1
-    (rep_of hP).1).2 hm
-
 private theorem inA_of_D {P : Nat} (hP : permC P = true) (hs : siftD P = true) :
     inTitsA (unpack 1755 11 P) = true :=
-  inA_of_mem hP (T_le (mem_T hs hP))
+  E7043.inA_of_mem hP (T_le (mem_T hs hP))
 
 private theorem inA_of_a {P : Nat} (hP : permC P = true)
     (hs : bAnd(siftD (pc P (GI 1)), permC (pc P (GI 1))) = true) :
     inTitsA (unpack 1755 11 P) = true := by
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 hs
-  refine inA_of_mem hP ?_
+  refine E7043.inA_of_mem hP ?_
   have hm := mem_T h1 h2
   rw [pc, perm_mul hP TitsPi.permGI h2] at hm
   have hinv : permOfArr 1755 (unpack 1755 11 (GI 1)) = t⁻¹ :=
@@ -161,7 +134,7 @@ private theorem inA_of_a {P : Nat} (hP : permC P = true)
 
 private theorem notD_of {P : Nat} (hP : permC P = true) (hs : siftD P = false) :
     inTitsD (unpack 1755 11 P) = false :=
-  CFSG.KS.Raw.Orb.siftA_false_of_K bindsD permD KernelSpor.TitsD.hl szOK'
+  CFSG.KS.Raw.Orb.siftA_false_of_K bindsD permD KernelSpor.TitsD.hl KernelEvenBN.szOK1755
     (hiOf (permC_spec hP).2.1) (range_of_permOK (permC_spec hP).1) hs
 
 private theorem yl_spec {k : Nat} (hk : k < 12) :
@@ -173,12 +146,12 @@ private theorem yl_spec {k : Nat} (hk : k < 12) :
   have e1 : powArr 1755 titsY12Arr k = unpack 1755 11 (CFSG.KS.Mathieu.nget YL k) := by
     rw [y_eq, (powU (cOf pY) k).1, Nat.eq_of_beq_eq_true h1]
   refine ⟨e1, ?_, h4⟩
-  rw [e1, invU h4, Nat.eq_of_beq_eq_true h3]
+  rw [e1, E7043.invU h4, Nat.eq_of_beq_eq_true h3]
 
 private theorem isInvol_eq {P : Nat} (hP : Cn P) :
     isInvolA (unpack 1755 11 P) = (Nat.beq (pc P P) (pidn 1755 11) && !Nat.beq P (pidn 1755 11)) := by
   unfold isInvolA
-  rw [cmp hP hP, idA_eq', eqU (cmpC hP hP) cId, eqU hP cId]
+  rw [cmp hP hP, TitsCentral.id_eq, eqU (cmpC hP hP) cId, eqU hP cId]
 
 private theorem clsK_sound {P w : Nat} (hP : Cn P) (h : clsK P w = true) :
     classOK (unpack 1755 11 P) = true := by
@@ -241,7 +214,7 @@ private theorem clsK_sound {P w : Nat} (hP : Cn P) (h : clsK P w = true) :
         rw [allLt_iff] at hq
         have := hq x hx
         have hpx := (CFSG.KS.PF.canon_facts hP).2.2.2 x hx
-        rw [beq_iff_eq, compA_get hx, unpack_get hx, unpack_get hpx, idA_get hx] at this
+        rw [beq_iff_eq, KernelSpor.OddCore.compA_get hx, SporSch.unpack_getT hx, SporSch.unpack_getT hpx, idA_get hx] at this
         exact hne this
     · rw [isInvol_eq hP, Nat.eq_of_beq_eq_true e1, Nat.beq_refl]
       simp
@@ -253,8 +226,8 @@ private theorem cls2_sound {k w : Nat} (hk : Cn (KernelEvenBN.PN k)) (h : cls2 k
   rw [strictB_eq] at h
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
   rw [strictB_eq] at h2
-  rw [Bool.and_eq_true, aux_eq, cmp (cOf pAux) hk]
-  exact ⟨clsK_sound hk h1, clsK_sound (cmpC (cOf pAux) hk) h2⟩
+  rw [Bool.and_eq_true, aux_eq, cmp (cOf Tits7050.permAuxC) hk]
+  exact ⟨clsK_sound hk h1, clsK_sound (cmpC (cOf Tits7050.permAuxC) hk) h2⟩
 
 private theorem chkL_spec {W : Nat → Nat} : ∀ (l : List Nat) (j : Nat), chkL W l j = true →
     ∀ m (hm : m < l.length), cls2 l[m] (W (j + m)) = true
@@ -295,7 +268,7 @@ private theorem cls_all : ∀ m (hm : m < KernelEvenBN.CNtC.length),
     exacts [s0, s1, s2, s3, s4, s5, s6, s7, s8, s9, s10, s11]
   exact slice_spec (s := m / 128) (hs _ (by omega)) (by omega) (by omega) hm
 
-private theorem cnt_ok : (titsCNt.all fun c => classOK c && classOK (compA 1755 titsAuxArr c)) = true := by
+public theorem cnt_ok : (titsCNt.all fun c => classOK c && classOK (compA 1755 titsAuxArr c)) = true := by
   rw [KernelEvenBN.cnt_eq, List.all_map, List.all_eq_true]
   intro k hk
   obtain ⟨m, hm, rfl⟩ := List.getElem_of_mem hk
@@ -308,22 +281,18 @@ private theorem bindsK : Binds 1755 11 TitsK0.S 5 3 TitsK0.BP titsK0Strong (ruBa
   · rw [Nat.eq_of_beq_eq_true (allN_spec kB t ht)]
     interval_cases t <;> rfl
 
-private theorem permsK :
-    allN 5 (fun j => permOK 1755 11 (mask 11) (1755 * 11) (TitsK0.S j) (TitsK0.SI j)) = true :=
-  (CFSG.KS.Raw.Orb.head_facts TitsK0.head).1
-
 private theorem k0_chain : ruChainOK 1755 titsK0Strong 3 5 [0, 12, 1] titsK0Words = true :=
   rawChainK_sound bindsK TitsK0.head TitsK0.hl (by decide) TitsK0.hs
 
 private theorem k0_orbits : rawOrbitSizes 1755 titsK0Strong (ruBaseArr 1755 [0, 12, 1]) = [975, 4, 2] := by
-  rw [rawOrbitSizesK_sound bindsK permsK TitsK0.hl]
+  rw [rawOrbitSizesK_sound bindsK E7043.permsK TitsK0.hl]
   decide +kernel
 
 private theorem good_sift {i : Nat} (hi : i < 30)
     (h : siftK 1755 11 (mask 11) (1755 * 11) (pidn 1755 11) TitsK0.LR TitsK0.TRI TitsK0.BP 3 0 (R i) =
       true) : inTitsK0 (titsRepArr i) = true := by
   rw [r_eq hi]
-  exact siftK_soundR bindsK permsK TitsK0.hl rfl (hiOf (permC_spec (pR hi)).2.1)
+  exact siftK_soundR bindsK E7043.permsK TitsK0.hl rfl (hiOf (permC_spec (pR hi)).2.1)
     (range_of_permOK (permC_spec (pR hi)).1) h
 
 private theorem badL {i : Nat} (hi : i < 30) :
@@ -349,7 +318,7 @@ private theorem badP {i : Nat} (hi : i < 30) :
     allN 3 (fun j => permOK 1755 11 (mask 11) (1755 * 11) (PSb i j) (PSIb i j)) = true := by
   refine CFSG.KS.PackFld.allN_of_forall fun j hj => ?_
   interval_cases j
-  · exact (permC_spec pX).1
+  · exact (permC_spec Tits7050.permXC).1
   · exact (permC_spec pT).1
   · exact (permC_spec (pR hi)).1
 
@@ -365,7 +334,7 @@ private theorem bad_ok {i : Nat} (hi : i < 30) (h : badK i = true) : badOK i = t
       eqA 1755 (powArr 1755 (badWordArr i) e) (idA 1755) = false := by
     intro e' he
     have hb : badWordArr i = unpack 1755 11 (bw i) := e
-    rw [hb, (powU hc e').1, idA_eq', eqU (powU hc e').2 cId]
+    rw [hb, (powU hc e').1, TitsCentral.id_eq, eqU (powU hc e').2 cId]
     unfold neId at he
     cases hq : Nat.beq (pw (bw i) e') (pidn 1755 11)
     · rfl
@@ -390,7 +359,7 @@ private theorem reps_ok : (allLt 30 fun i => if titsRepGood.getD i false then in
     simp only [hg] at b
     exact bad_ok hi b
 
-private theorem titsCls_check_0 :
+public theorem titsCls_check_0 :
     isInvA 1755 titsAuxArr (invCand 1755 titsAuxArr) = true ∧ inTitsA titsAuxArr = true ∧
       inTitsD titsAuxArr = false ∧
       eqA 1755 (compA 1755 titsAuxArr titsTArr) (compA 1755 titsTArr titsAuxArr) = true ∧
@@ -412,19 +381,19 @@ private theorem titsCls_check_0 :
       isInvA 1755 titsTArr (invCand 1755 titsTArr) = true ∧
       eqA 1755 (compA 1755 (compA 1755 (compA 1755 titsTArr titsX13Arr) titsTArr) titsX13Arr)
         (idA 1755) = true := by
-  have cA := cOf pAux
+  have cA := cOf Tits7050.permAuxC
   have cY := cOf pY
-  have cX := cOf pX
+  have cX := cOf Tits7050.permXC
   have cT := cOf pT
   have k0 := (bAnd_iff (Nat.beq (TK.F 0) X) (Nat.beq (TK.F 1) TitsT)).1 k0X
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, cnt_ok, ?_, rfl, rfl, reps_ok, k0_chain, k0_orbits,
     ?_, ?_, ?_, ?_, ?_⟩
   · rw [aux_eq]
-    exact isInv_of pAux
+    exact isInv_of Tits7050.permAuxC
   · rw [aux_eq]
-    exact inA_of_a pAux auxA
+    exact inA_of_a Tits7050.permAuxC auxA
   · rw [aux_eq]
-    exact notD_of pAux auxD
+    exact notD_of Tits7050.permAuxC auxD
   · rw [aux_eq, t_eq, cmp cA cT, cmp cT cA, eqU (cmpC cA cT) (cmpC cT cA)]
     exact auxT
   · rw [y_eq]
@@ -448,10 +417,10 @@ private theorem titsCls_check_0 :
   · rw [k_eq (by norm_num), x_eq, Nat.eq_of_beq_eq_true k0.1, eqU cX cX, Nat.beq_refl]
   · rw [k_eq (by norm_num), t_eq, Nat.eq_of_beq_eq_true k0.2, eqU cT cT, Nat.beq_refl]
   · rw [k_eq (by norm_num)]
-    exact inA_of_D (pK (by norm_num)) k2A
+    exact inA_of_D (E7043.pK (by norm_num)) k2A
   · rw [t_eq]
     exact isInv_of pT
-  · rw [t_eq, x_eq, cmp cT cX, cmp (cmpC cT cX) cT, cmp (cmpC (cmpC cT cX) cT) cX, idA_eq',
+  · rw [t_eq, x_eq, cmp cT cX, cmp (cmpC cT cX) cT, cmp (cmpC (cmpC cT cX) cT) cX, TitsCentral.id_eq,
       eqU (cmpC (cmpC (cmpC cT cX) cT) cX) cId]
     exact tX
 

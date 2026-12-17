@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Vol2.KGFactC31NatSec
 public import CFSG.Quasithin.Vol2.KGFactC31Blk
 public import CFSG.Quasithin.Vol2.KGFactC31E8
 public import CFSG.Quasithin.Vol2.KGFactC31M24Nor
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -19,7 +22,7 @@ theorem not_isPGroup_sl3 : ¬ IsPGroup 2 ↥(CFSG.Assembly.LowTwoRank.StatedSL 3
   intro h
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp h
-  rw [E8.card_statedSL3] at hk
+  rw [StatedAPI.card_statedSL_three_zmod_two] at hk
   have h3 : 3 ∣ 2 ^ k := hk ▸ (by norm_num : 3 ∣ 168)
   have := (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3)
   omega
@@ -50,7 +53,7 @@ theorem mem_of_sylow {p : ℕ} [hp : Fact p.Prime] {N M₀ : Subgroup A} {x y : 
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, Subgroup.coe_one] at this
     calc y = (g : A) * ((g : A)⁻¹ * y * g) * (g : A)⁻¹ := by group
       _ = 1 := by rw [this]; group
-  have hxz := mem_zpowers_of_prime hp.out hox hg hz1
+  have hxz := mem_zpowers_of_ne_one' hp.out hox hg hz1
   have hzM : ((g⁻¹ * y' * g : ↥N) : A) ∈ M₀ := by
     have hgN := hnorm (Subgroup.inv_mem N g.2)
     have := (Subgroup.mem_normalizer_iff.mp hgN y).mp hy
@@ -73,7 +76,7 @@ theorem concl_q
     rw [hR, hf.map_normalizer]
   have hN5 : eNorm basis_u5 ≤ Subgroup.normalizer (Qg : Set G₀) := by
     rw [← cent_u5]
-    exact normalizer_le_normalizer_centralizer _
+    exact normalizer_le_normalizer_CE _
   have hNqN : Nq.map f ≤ Subgroup.normalizer (R : Set A) := by
     rw [hNQ]
     exact Subgroup.map_mono (Nq_le.trans hN5)
@@ -131,7 +134,7 @@ theorem concl_q
     have h1 := card_range_eq hEtM₀ (E16.eNHom hvA hM₀N) hker₀
     rw [hEtc, hcM₀] at h1
     rw [← MonoidHom.range_eq_top]
-    exact Subgroup.eq_top_of_card_eq _ (by rw [E8.card_statedSL3]; omega)
+    exact Subgroup.eq_top_of_card_eq _ (by rw [StatedAPI.card_statedSL_three_zmod_two]; omega)
   have : IsSimpleGroup ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 2)) := E8.isSimpleGroup_statedSL3
   have hEt2 : IsPGroup 2 ↥((eSub basis_et).map f) :=
     IsPGroup.of_card (n := 6) (by rw [hEtc]; norm_num)

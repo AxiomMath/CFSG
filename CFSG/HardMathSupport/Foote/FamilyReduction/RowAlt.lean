@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Foote.FamilyReduction.Transport
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB516LeafAltS
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.LocalAnalysis.ComponentInitial.LocalBMaximalPropagation
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -38,7 +39,7 @@ theorem not_comp5_alternating {Q : Type} [Group Q] {n : ℕ} (hn : 5 ≤ n)
   intro h
   obtain ⟨α, hα, K, hK, ⟨eK⟩⟩ := Comp5.congr e h
   have hK2 : IsPComponent 2 K :=
-    CFSG.LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hK
+    GH74.E2.isPComponent_two_of_component hK
   have hα2 : α * α = 1 := by
     have : α ^ 2 = 1 := by rw [← hα]; exact pow_orderOf_eq_one α
     rwa [sq] at this

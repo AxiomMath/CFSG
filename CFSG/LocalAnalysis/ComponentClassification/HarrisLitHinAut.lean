@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitHinBasic
 public import CFSG.LocalAnalysis.ComponentInitial.SolvableCoreComponents
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -11,35 +13,16 @@ open CFSG Subgroup
 
 variable {Y : Type} [Group Y]
 
-theorem conj_apply_eq (τ : MulAut Y) (y : Y) :
-    MulAut.conj (τ y) = τ * MulAut.conj y * τ⁻¹ := by
-  ext x
-  simp [MulAut.conj_apply, MulAut.mul_apply]
-
-theorem conj_injective_of_center (hZ : center Y = ⊥) :
-    Function.Injective (MulAut.conj : Y →* MulAut Y) := by
-  intro a b hab
-  have hc : a⁻¹ * b ∈ center Y := by
-    rw [mem_center_iff]
-    intro g
-    have h1 := congrArg (fun φ : MulAut Y => φ g) hab
-    simp only [MulAut.conj_apply] at h1
-    calc g * (a⁻¹ * b) = a⁻¹ * (a * g * a⁻¹) * b := by group
-      _ = a⁻¹ * (b * g * b⁻¹) * b := by rw [h1]
-      _ = a⁻¹ * b * g := by group
-  rw [hZ, mem_bot, inv_mul_eq_one] at hc
-  exact hc
-
 theorem conj_mem_centralizer_iff (hZ : center Y = ⊥) (τ : MulAut Y) (y : Y) :
     MulAut.conj y ∈ centralizer ({τ} : Set (MulAut Y)) ↔ y ∈ fixedPoints τ := by
   rw [mem_centralizer_singleton_iff, mem_fixedPoints]
   constructor
   · intro h
     have h1 : MulAut.conj (τ y) = MulAut.conj y := by
-      rw [conj_apply_eq, ← h, mul_inv_cancel_right]
-    exact conj_injective_of_center hZ h1
+      rw [StandardType.conj_apply_mulAut, ← h, mul_inv_cancel_right]
+    exact conj_inj_of_center_bot hZ h1
   · intro h
-    have h1 := conj_apply_eq τ y
+    have h1 := StandardType.conj_apply_mulAut τ y
     rw [h] at h1
     calc MulAut.conj y * τ = (τ * MulAut.conj y * τ⁻¹) * τ := by rw [← h1]
       _ = τ * MulAut.conj y := by group
@@ -78,7 +61,7 @@ theorem isComponentOf_map_conj_layer [Finite Y] (hZ : center Y = ⊥) {τ : MulA
   have hsn : Assembly.IsSubnormal L' CA :=
     .step (le_inf hL'W hL'CA) hn1 (.step inf_le_right hn2 (.refl CA))
   have hs := isSimpleGroup_pLayer hL
-  let eL' : ↥L ≃* ↥L' := L.equivMapOfInjective _ (conj_injective_of_center hZ)
+  let eL' : ↥L ≃* ↥L' := L.equivMapOfInjective _ (conj_inj_of_center_bot hZ)
   let e : ↥(pLayer ↥C 2) ≃* ↥L' := (layerInEquiv C).symm.trans eL'
   have hq : IsQuasisimple ↥L' :=
     LocalCores.isQuasisimple_of_mulEquiv e
@@ -101,7 +84,7 @@ theorem isPComponent_map_conj_layer [Finite Y] (hZ : center Y = ⊥) {τ : MulAu
   have hcard : Nat.card ↥(L'.subgroupOf CA) = Nat.card ↥(GSThmB.layerIn (fixedPoints τ)) := by
     rw [Nat.card_congr (subgroupOfEquivOfLe hcomp.1).toEquiv]
     exact (Nat.card_congr ((GSThmB.layerIn (fixedPoints τ)).equivMapOfInjective _
-      (conj_injective_of_center hZ)).toEquiv).symm
+      (conj_inj_of_center_bot hZ)).toEquiv).symm
   have h2 : 2 ∣ Nat.card ↥(L'.subgroupOf CA) := by
     rw [hcard]
     exact even_iff_two_dvd.mp (even_card_of_lieModel_psl2 hp2 hL)

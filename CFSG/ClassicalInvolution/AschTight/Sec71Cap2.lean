@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec71Cap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -11,16 +14,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
   {W R K T J : Subgroup G} {u r z v t j : G}
-
-theorem mem_normalizer_UV {u v g : G}
-    (hu : g * u * g⁻¹ ∈ Subgroup.zpowers u ⊔ Subgroup.zpowers v)
-    (hv : g * v * g⁻¹ ∈ Subgroup.zpowers u ⊔ Subgroup.zpowers v) :
-    g ∈ Subgroup.normalizer ((Subgroup.zpowers u ⊔ Subgroup.zpowers v : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff_conjSub_eq]
-  refine Sec7.conjSub_eq_of_le_self ?_
-  rw [conjSub, Subgroup.map_sup, ← conjSub, ← conjSub, AscL62.conjSub_zpowers_eq,
-    AscL62.conjSub_zpowers_eq]
-  exact sup_le (Subgroup.zpowers_le.mpr hu) (Subgroup.zpowers_le.mpr hv)
 
 omit [Finite G] in
 theorem u_mem_Y₀ (u v : G) (W : Subgroup G) :
@@ -52,7 +45,7 @@ theorem cap_case_one (hΩ : HypOmegaMod p f Ω) (hd : DData Ω W R K u r z)
   have hVU : Subgroup.zpowers v = Subgroup.zpowers u := hd'.inf_eq.symm.trans hd.inf_eq
   have hrN : r ∈ Subgroup.normalizer
       ((Subgroup.zpowers u ⊔ Subgroup.zpowers v ⊔ OCW W : Subgroup G) : Set G) := by
-    refine mem_normalizer_Y₀ hd.r_normW (mem_normalizer_UV ?_ ?_)
+    refine mem_normalizer_Y₀ hd.r_normW (mem_normalizer_of_conj_gens ?_ ?_)
     · rw [hd.conj_u]
       exact Subgroup.mem_sup_left (Subgroup.inv_mem _ (Subgroup.mem_zpowers u))
     · have hv : v ∈ Subgroup.zpowers u := hVU ▸ Subgroup.mem_zpowers v
@@ -81,10 +74,10 @@ theorem cap_case_one (hΩ : HypOmegaMod p f Ω) (hd : DData Ω W R K u r z)
     rcases hs with (hsR | hsT) | hsX
     · exact hRstep x hx s (Or.inl (Or.inl hsR))
     · have hsK : s ∈ K ⊓ Subgroup.normalizer (W : Set G) := ⟨hd'.le hsT, hd'.memD.2 hsT⟩
-      obtain ⟨ρ, hρ, c, hc, rfl⟩ := exists_mul_of_mem_sup hRX (hd.inf_normalizer_le hΩ hsK)
+      obtain ⟨ρ, hρ, c, hc, rfl⟩ := mem_sup_decomp hRX (hd.inf_normalizer_le hΩ hsK)
       obtain ⟨y, hy, x', hx', he⟩ := hRstep x hx ρ (Or.inl (Or.inl hρ))
       refine ⟨y * (x' * c * x'⁻¹), Subgroup.mul_mem _ hy
-        (conj_mem_of_mem_normalizer (hFN x' hx') (Subgroup.mem_sup_right hc)), x', hx', ?_⟩
+        (conj_mem_of_mem_normalizer' (hFN x' hx') (Subgroup.mem_sup_right hc)), x', hx', ?_⟩
       calc x * (ρ * c) = (x * ρ) * c := by group
         _ = y * x' * c := by rw [he]
         _ = y * (x' * c * x'⁻¹) * x' := by group
@@ -109,11 +102,11 @@ theorem cap_case_two (hd : DData Ω W R K u r z) (hd' : DData Ω W T J v t j)
   have hW1 : ∀ {a b : G}, a ∈ W → b ∈ Subgroup.normalizer (W : Set G) →
       a * b * a⁻¹ * b⁻¹ ∈ W := fun {a b} ha hb => by
     have h : a * (b * a⁻¹ * b⁻¹) ∈ W :=
-      W.mul_mem ha (conj_mem_of_mem_normalizer hb (W.inv_mem ha))
+      W.mul_mem ha (conj_mem_of_mem_normalizer' hb (W.inv_mem ha))
     simpa [mul_assoc] using h
   have hW2' : ∀ {a b : G}, a ∈ Subgroup.normalizer (W : Set G) → b ∈ W →
       a * b * a⁻¹ * b⁻¹ ∈ W := fun {a b} ha hb =>
-    W.mul_mem (conj_mem_of_mem_normalizer ha hb) (W.inv_mem hb)
+    W.mul_mem (conj_mem_of_mem_normalizer' ha hb) (W.inv_mem hb)
   have hut : u * t = t * u :=
     comm_of_mem_OCW hW2 (hcomm u huR t hd'.r_mem) (hW1 hd.u_memW hd'.r_normW)
   have hrv : r * v = v * r :=
@@ -122,14 +115,14 @@ theorem cap_case_two (hd : DData Ω W R K u r z) (hd' : DData Ω W T J v t j)
   have hrv' : r * v * r⁻¹ = v := by rw [hrv]; group
   have hrN : r ∈ Subgroup.normalizer
       ((Subgroup.zpowers u ⊔ Subgroup.zpowers v ⊔ OCW W : Subgroup G) : Set G) := by
-    refine mem_normalizer_Y₀ hd.r_normW (mem_normalizer_UV ?_ ?_)
+    refine mem_normalizer_Y₀ hd.r_normW (mem_normalizer_of_conj_gens ?_ ?_)
     · rw [hd.conj_u]
       exact Subgroup.mem_sup_left (Subgroup.inv_mem _ (Subgroup.mem_zpowers u))
     · rw [hrv']
       exact Subgroup.mem_sup_right (Subgroup.mem_zpowers v)
   have htN : t ∈ Subgroup.normalizer
       ((Subgroup.zpowers u ⊔ Subgroup.zpowers v ⊔ OCW W : Subgroup G) : Set G) := by
-    refine mem_normalizer_Y₀ hd'.r_normW (mem_normalizer_UV ?_ ?_)
+    refine mem_normalizer_Y₀ hd'.r_normW (mem_normalizer_of_conj_gens ?_ ?_)
     · rw [htu]
       exact Subgroup.mem_sup_left (Subgroup.mem_zpowers u)
     · rw [hd'.conj_u]
@@ -156,7 +149,7 @@ theorem cap_case_two (hd : DData Ω W R K u r z) (hd' : DData Ω W T J v t j)
     · exact ⟨z, U_le_Y₀ u v W hd.z_mem, 1, by simp [hF], by rw [hd.sq_r, mul_one]⟩
     · exact ⟨t * r * t⁻¹ * r⁻¹, hX hc, r * t, by simp [hF], by group⟩
     · refine ⟨r * (t * r * t⁻¹ * r⁻¹) * r⁻¹ * z, Y₀.mul_mem
-        (conj_mem_of_mem_normalizer hrN (hX hc)) (U_le_Y₀ u v W hd.z_mem), t, by simp [hF], ?_⟩
+        (conj_mem_of_mem_normalizer' hrN (hX hc)) (U_le_Y₀ u v W hd.z_mem), t, by simp [hF], ?_⟩
       rw [← hd.sq_r]
       group
   have ht : ∀ x ∈ F, ∃ y ∈ Y₀, ∃ x' ∈ F, x * t = y * x' := by
@@ -166,7 +159,7 @@ theorem cap_case_two (hd : DData Ω W R K u r z) (hd' : DData Ω W T J v t j)
     · exact ⟨1, Y₀.one_mem, t, by simp [hF], by group⟩
     · exact ⟨1, Y₀.one_mem, r * t, by simp [hF], by group⟩
     · exact ⟨j, V_le_Y₀ u v W hd'.z_mem, 1, by simp [hF], by rw [hd'.sq_r, mul_one]⟩
-    · refine ⟨r * j * r⁻¹, conj_mem_of_mem_normalizer hrN (V_le_Y₀ u v W hd'.z_mem), r,
+    · refine ⟨r * j * r⁻¹, conj_mem_of_mem_normalizer' hrN (V_le_Y₀ u v W hd'.z_mem), r,
         by simp [hF], ?_⟩
       rw [← hd'.sq_r]
       group

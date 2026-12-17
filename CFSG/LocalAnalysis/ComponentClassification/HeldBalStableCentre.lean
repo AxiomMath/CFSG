@@ -15,6 +15,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsECMult
 import CFSG.HardMathSupport.Foote.FamilyReduction.ClassicalFive
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeGS36
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeZEnd
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 
@@ -48,8 +51,8 @@ theorem centreTwoPartLe_two_of_classical (hGA : TBLit.GriessMultipliersAllModels
   intro L _ _ hq he T
   obtain ⟨e⟩ := he
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hmodel : LieModel (L ⧸ center L) τ n 2 f := LieType.CurtisTits.lieModel_of_mulEquiv e.symm hX
-  have hadm := LieType.Steinberg.CentralExt.GriessNative.admissible_of_lieModel hmodel
+  have hmodel : LieModel (L ⧸ center L) τ n 2 f := LieModel.of_mulEquiv e.symm hX
+  have hadm := LieModel.admissible hmodel
   have hdvd := L34Facts.EvenCover.card_center_dvd_tableOrder hq
     (L34Facts.EvenCover.griessRow_of_classical hGA hmodel hτ)
   have hT := (Subgroup.card_subgroup_dvd_card (T : Subgroup (center L))).trans hdvd
@@ -85,7 +88,7 @@ theorem centreRow_of_evenLie
         ⟨hq, hPc.choose_spec.2.1⟩
     · rcases hU with ho | ⟨n, -, h7, hA⟩ | hL | hH
       · exact absurd hL34 (not_held_not_L34_of_properFixedComponent_oddLie
-          gls3OddLieAutComponentsInput_holds CatLeafProof.lieOrderFormulasInput hna ho h).2
+          SeitzReduction.gls3OddLieAutComponentsInput CatLeafProof.lieOrderFormulasInput hna ho h).2
       · obtain ⟨θ⟩ := hA
         exact absurd hL34 (not_isL34Type_of_properFixedComponent_alternating (by omega) θ h)
       · exact (L34PF.false_of_isL34Type_self h hL34 hL).elim
@@ -102,7 +105,7 @@ theorem centreRow_of_evenLie
         obtain ⟨eP⟩ := nonempty_fusionZStar_equiv_of_mulEquiv' (subgroupOfEquivOfLe h.2.1).symm
         have hL' : IsL34Type (↥(P.subgroupOf (fixedSubgroup σ)) ⧸
             Open.fusionZStar ↥(P.subgroupOf (fixedSubgroup σ))) :=
-          LieType.CurtisTits.lieModel_of_mulEquiv eP hL34
+          LieModel.of_mulEquiv eP hL34
         rcases hexc with ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩ | ⟨rfl, rfl, rfl⟩
         · exact evenLieExcOuterL34Input_holds S .POmegaPlus 4 1 (by simp) hm σ hσ2 hout _
             h.2.2.1 hL'
@@ -115,17 +118,17 @@ theorem centreRow_of_evenLie
           exact L34PF.dvd_card_of_isL34Type hL34
         have hs := L34PF.isSimpleGroup_of_classical_outer hτ hadm hm hσ2 hout h.2.2.1 hd
         have : IsSimpleGroup P := eP.symm.isSimpleGroup
-        have hnaP : ∃ a b : P, a * b ≠ b * a := HeldBalSpor.exists_mul_ne_mul_of_four_dvd
+        have hnaP : ∃ a b : P, a * b ≠ b * a := exists_ne_comm_of_simple
           ((show 4 ∣ 20160 by norm_num).trans (L34PF.dvd_card_of_isL34Type hL34))
         refine Or.inr (Or.inl ⟨?_, centreTwoPartLe_two_of_classical hGA hτ hm hexc⟩)
-        rw [center_eq_bot_of_simple hnaP, Subgroup.card_bot]
+        rw [center_eq_bot_of_nonabelian hnaP, Subgroup.card_bot]
     · exfalso
       have hτ' : τ ≠ .PSL ∧ τ ≠ .PSU ∧ τ ≠ .PSp ∧ τ ≠ .POmegaOdd ∧ τ ≠ .POmegaPlus ∧
           τ ≠ .POmegaMinus := by
         refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩ <;> rintro rfl <;> exact hτ (by decide)
       obtain ⟨eP⟩ := nonempty_fusionZStar_equiv_of_mulEquiv' (subgroupOfEquivOfLe h.2.1).symm
       exact L34R.not_isL34Type_outer_nonclassical CatLeafProof.lieOrderFormulasInput hτ' hadm
-        hm hσ2 hout h.2.2.1 (LieType.CurtisTits.lieModel_of_mulEquiv eP hL34)
+        hm hσ2 hout h.2.2.1 (LieModel.of_mulEquiv eP hL34)
 
 section Rows
 
@@ -137,8 +140,8 @@ theorem l34CentreRows_holds : L34CentreRows := by
   · obtain ⟨θ⟩ := hA
     exact absurd hL34 (not_isL34Type_of_properFixedComponent_alternating hn θ h)
   · exact absurd hL34 (not_held_not_L34_of_properFixedComponent_oddLie
-      gls3OddLieAutComponentsInput_holds CatLeafProof.lieOrderFormulasInput hna ho h).2
-  · exact centreRow_of_evenLie HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+      SeitzReduction.gls3OddLieAutComponentsInput CatLeafProof.lieOrderFormulasInput hna ho h).2
+  · exact centreRow_of_evenLie CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
       hna he h hL34
   · rcases HeldBalSpor.sporadicL34ComponentsInput_holds S hs hsp σ P h hL34 with
       ⟨hSuz, hZP⟩ | ⟨-, hZP4⟩ | hHe

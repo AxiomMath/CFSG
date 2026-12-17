@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallExcC5Count
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -24,7 +27,7 @@ theorem false_of_count (θ : L' ≃* G0) (hZ : Subgroup.center G0 = ⊥)
     (hsmall : GGStdSubSmallHyp p A a₀)
     (hcount : ∀ B : Subgroup G0, IsElemAbelian p B → Nat.card B = Nat.card A →
       NormalizesTwoGroup B → ∀ x ∈ B, x ≠ 1 → NodeCount p B x) : False := by
-  have hinj := conj_injective_of_center_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   set Θ : MulAut L' ≃* MulAut G0 := MulAut.congr θ with hΘ
   set B : Subgroup G0 := (A.map Θ.toMonoidHom).comap (MulAut.conj : G0 →* MulAut G0) with hB
   have hmemB : ∀ s : G0, s ∈ B ↔ ∃ a ∈ A, Θ a = MulAut.conj s := by
@@ -103,7 +106,7 @@ theorem false_of_count (θ : L' ≃* G0) (hZ : Subgroup.center G0 = ⊥)
   have hcomp' : IsComponentOf (LargeEvenLayer (Subgroup.centralizer ({r₀} : Set G0)))
       (Subgroup.centralizer ({r₀} : Set G0)) := by
     rw [hlayer, ← hfix]
-    exact isComponentOf_map_of_injective _ θ.injective hcomp
+    exact E6ThreeModel.isComponentOf_map_of_injective _ θ.injective hcomp
   have hcent' : ∀ s ∈ B, ((∀ j ∈ LargeEvenLayer (Subgroup.centralizer ({r₀} : Set G0)),
       s * j = j * s) ↔ s ∈ Subgroup.zpowers r₀) := by
     intro s hs
@@ -137,7 +140,7 @@ theorem false_of_count (θ : L' ≃* G0) (hZ : Subgroup.center G0 = ⊥)
       Nat.card (B ⊓ LargeEvenLayer (Subgroup.centralizer ({r₀} : Set G0)) : Subgroup G0) :=
     Subgroup.card_map_of_injective θ.symm.injective
   have hEel : IsElemAbelian p E :=
-    TableB.isElemAbelian_map (isElemAbelian_of_le' hBel inf_le_left) _
+    TableB.isElemAbelian_map (HardMathSupport.Solomon.Coordinator.Generation228.reduce_isElemAbelian_mono hBel inf_le_left) _
   have hEle : E ≤ LargeEvenLayer (ggFix a₀) := by
     rintro _ ⟨y, hy, rfl⟩
     have h1 := hy.2

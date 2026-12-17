@@ -153,24 +153,6 @@ theorem conjV_mem_Fsub_sigma1Nine (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)}
   rw [← Fsub_map_conjV_eq (z := z) (D := D) h hJ0 g]
   exact Subgroup.mem_map_of_mem _ hv
 
-theorem conjV_mem_Wsub_sigma1Nine (h : Tim79a.ParrottHyp z) {σ₂ : ↥(H z)}
-    (hσ₂ : orderOf σ₂ = 3)
-    (hq₂ : qH D σ₂ = (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup))
-    (hcomm : Commute (sigma1Nine (z := z) D) σ₂)
-    (hEq : centralizerJ (sigma1Nine (z := z) D) = centralizerJ σ₂) (g : ↥(H z))
-    {v : QuotientV.V z} (hv : v ∈ Wsub h (sigma1Nine D)) :
-    conjV h g v ∈ Wsub h (sigma1Nine D) := by
-  change v ∈ ((⁅(Subgroup.zpowers (sigma1Nine (z := z) D)).map (H z).subtype, J z⁆).subgroupOf
-    (J z)).map (QuotientV.pi z) at hv
-  change conjV h g v ∈ ((⁅(Subgroup.zpowers (sigma1Nine (z := z) D)).map (H z).subtype,
-    J z⁆).subgroupOf (J z)).map (QuotientV.pi z)
-  obtain ⟨x, hx, rfl⟩ := Subgroup.mem_map.mp hv
-  rw [conjV_mk]
-  refine Subgroup.mem_map_of_mem _ ?_
-  rw [Subgroup.mem_subgroupOf, conjJ'_apply_coe]
-  exact commutator_sigma1Nine_conj_mem (z := z) (D := D) h hEq hσ₂ hq₂ hcomm.eq.symm g x
-    (Subgroup.mem_subgroupOf.mp hx)
-
 theorem card_Wsub_sigma1Nine (h : Tim79a.ParrottHyp z) :
     Nat.card ↥(Wsub h (sigma1Nine D)) = 64 := by
   let : CommGroup (QuotientV.V z) := commGroupV h
@@ -208,7 +190,7 @@ theorem card_autFixedSubgroup_conjV_eq_mul (h : Tim79a.ParrottHyp z) {σ₂ : �
     have hfix := mem_autFixedSubgroup.mp hv
     rw [map_mul] at hfix
     have hTf := conjV_mem_Fsub_sigma1Nine (z := z) D h hσ₂ hq₂ hEq g hf
-    have hTw := conjV_mem_Wsub_sigma1Nine (z := z) D h hσ₂ hq₂ hcomm hEq g hw
+    have hTw := conjV_mem_Wsub (z := z) D h hσ₂ hq₂ hcomm hEq g hw
     have hm : conjV h g f * f⁻¹ ∈ Fsub (z := z) (sigma1Nine D) ⊓ Wsub h (sigma1Nine D) := by
       refine Subgroup.mem_inf.mpr ⟨(Fsub (z := z) (sigma1Nine D)).mul_mem hTf
         ((Fsub (z := z) (sigma1Nine D)).inv_mem hf), ?_⟩
@@ -253,7 +235,7 @@ theorem conjV_sigma1Nine_ne_one (h : Tim79a.ParrottHyp z) :
 theorem qH_eq_one_of_conjV_eq_one (h : Tim79a.ParrottHyp z) {g : ↥(H z)}
     (hgQ : qH D g ∈ QP45.originalSubgroup.subgroupOf QA45.originalSubgroup)
     (hg : conjV h g = 1) : qH D g = 1 := by
-  have : IsSimpleGroup QP45.originalSubgroup := isSimpleGroup_QP45_of_model
+  have : IsSimpleGroup QP45.originalSubgroup := CFSG.HardMathSupport.Dickson.I271.isSimpleGroup_QP45
   let φ : ↥QP45.originalSubgroup →* MulAut (QuotientV.V z) :=
     (actionA h).comp ((D.toQA45 (z := z) (hN := hN)).symm.toMonoidHom.comp
       (Subgroup.inclusion QP45_le_QA45))
@@ -421,7 +403,7 @@ theorem card_Wsub_inf_autFixedSubgroup_of_orderOf_eq_five (h : Tim79a.ParrottHyp
   have hFfix : ∀ v ∈ Fsub (z := z) (sigma1Nine D), conjV h b v = v := fun v hv =>
     conjV_eq_self_of_mem_Fsub_of_qH_mem_QP45 (z := z) D h hσ₂ hq₂ hEq hbQ hv
   have hWinv : ∀ v ∈ Wsub h (sigma1Nine D), conjV h b v ∈ Wsub h (sigma1Nine D) := fun v hv =>
-    conjV_mem_Wsub_sigma1Nine (z := z) D h hσ₂ hq₂ hcomm hEq b hv
+    conjV_mem_Wsub (z := z) D h hσ₂ hq₂ hcomm hEq b hv
   have hmod := card_modEq_card_inf_autFixedSubgroup hT5 hWinv
   rw [card_Wsub_sigma1Nine (z := z) D h] at hmod
   have hdvd : Nat.card ↥(Wsub h (sigma1Nine D) ⊓ autFixedSubgroup (conjV h b)) ∣ 2 ^ 6 := by
@@ -674,7 +656,7 @@ theorem card_Wsub_inf_autFixedSubgroup_mul_inv_eq_four (h : Tim79a.ParrottHyp z)
   have hC := card_centralizer_eq_card_inf_centerIn_mul_card_fixedBy h hcop
   rw [← card_autFixedSubgroup_conjV_eq_card_fixedBy h σ] at hC
   have hZσ : conjZ z σ = 1 := by
-    rw [hσdef, map_mul, map_inv, conjZ_sigma1Nine h D, conjZ_eq_one_of_qH_eq_sigma2 D h hq₂,
+    rw [hσdef, map_mul, map_inv, conjZ_sigma1Nine h D, conjZ_sigma2_of_qH D h hq₂,
       inv_one, mul_one]
   have hCZ : Subgroup.centralizer ({(σ : G)} : Set G) ⊓ centerIn (J z) = centerIn (J z) :=
     inf_eq_right.mpr (centerIn_le_centralizer_of_conjZ_eq_one (z := z) hZσ)
@@ -711,7 +693,7 @@ theorem card_Wsub_inf_autFixedSubgroup_mul_inv_eq_four (h : Tim79a.ParrottHyp z)
   have hσ3' : conjV h σ ^ 3 ^ 1 = 1 := by
     rw [pow_one, ← map_pow, ← hσ3, pow_orderOf_eq_one, map_one]
   have hmod := card_modEq_card_inf_autFixedSubgroup hσ3'
-    (fun v hv => conjV_mem_Wsub_sigma1Nine (z := z) D h hσ₂ hq₂ hcomm hEq σ hv)
+    (fun v hv => conjV_mem_Wsub (z := z) D h hσ₂ hq₂ hcomm hEq σ hv)
   rw [card_Wsub_sigma1Nine (z := z) D h] at hmod
   have hdvd : Nat.card U ∣ 2 ^ 6 := by
     rw [show (2 : ℕ) ^ 6 = 64 by norm_num, ← card_Wsub_sigma1Nine (z := z) D h]
@@ -762,16 +744,16 @@ theorem card_Wsub_inf_autFixedSubgroup_conjV_eq_eight (h : Tim79a.ParrottHyp z)
   set uA : QA45.originalSubgroup := ⟨u, u_mem_A⟩ with huAdef
   set vA : QA45.originalSubgroup := ⟨v, v_mem_A⟩ with hvAdef
   set tA : QA45.originalSubgroup := ⟨t, t_mem_A⟩ with htAdef
-  have htt : tA * tA = 1 := Subtype.ext t_sq
-  have huu : uA * uA = 1 := Subtype.ext u_sq
-  have hvv : vA * vA = 1 := Subtype.ext v_sq
-  have hut : Commute tA uA := Subtype.ext t_commute_u
-  have hvt : Commute tA vA := Subtype.ext t_commute_v
-  have huv : Commute uA vA := Subtype.ext u_commute_v
+  have htt : tA * tA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.t_sq
+  have huu : uA * uA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.u_sq
+  have hvv : vA * vA = 1 := Subtype.ext CertificateChecks.Parrott946.Alg.v_sq
+  have hut : Commute tA uA := Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_u
+  have hvt : Commute tA vA := Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_v
+  have huv : Commute uA vA := Subtype.ext CertificateChecks.Parrott946.Alg.u_commute_v
   have ht1 : Commute tA (⟨sigma1, sigma1_mem_A⟩ : QA45.originalSubgroup) :=
-    Subtype.ext t_commute_sigma1
+    Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_sigma1
   have ht2 : Commute tA (⟨sigma2, sigma2_mem_A⟩ : QA45.originalSubgroup) :=
-    Subtype.ext t_commute_sigma2
+    Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_sigma2
   have htuv : Commute tA (uA * vA) := hut.mul_right hvt
   have huv2 : (uA * vA) * (uA * vA) = 1 := by
     rw [Commute.mul_mul_mul_comm huv.symm uA vA, huu, hvv, one_mul]
@@ -815,7 +797,7 @@ theorem card_Wsub_inf_autFixedSubgroup_conjV_eq_eight (h : Tim79a.ParrottHyp z)
   have hgts : conjV h g = conjV h tH * conjV h sH := by
     rw [htgs, mul_assoc, hss, mul_one]
   have hWinv : ∀ k : ↥(H z), ∀ w ∈ W, conjV h k w ∈ W := fun k w hw =>
-    conjV_mem_Wsub_sigma1Nine (z := z) D h hσ₂ hq₂ hcomm hEq k hw
+    conjV_mem_Wsub (z := z) D h hσ₂ hq₂ hcomm hEq k hw
   have hUinv : ∀ k : ↥(H z), conjV h k * conjV h σ = conjV h σ * conjV h k →
       ∀ w ∈ U, conjV h k w ∈ U := by
     rintro k hk w ⟨hwW, hwσ⟩
@@ -1040,7 +1022,7 @@ theorem card_Wsub_inf_autFixedSubgroup_conjV_eq_eight (h : Tim79a.ParrottHyp z)
       rfl
     have hq1 := qH_eq_one_of_conjV_eq_one (z := z) D h htQP hT1
     rw [htq] at hq1
-    exact t_ne_one (congrArg Subtype.val hq1)
+    exact CertificateChecks.Parrott946.Alg.t_ne_one (congrArg Subtype.val hq1)
   · exact absurd hmod3 (by decide)
 
 end FiveAndUVT

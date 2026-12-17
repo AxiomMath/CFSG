@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.St84.Sp44Frame
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bSylow
 public import CFSG.RankThree.PartOne.KC.EvenSymplecticFourRootAxisGood
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
 
 public section
 
@@ -23,16 +24,6 @@ variable {G : Type} [Group G] [Finite G]
 omit [CharP F 2] in
 theorem card_units_of_card_four (hF : Fintype.card F = 4) : Fintype.card Fˣ = 3 := by
   rw [Fintype.card_units, hF]
-
-omit [DecidableEq F] [CharP F 2] in
-theorem pow_four_eq_self (hF : Fintype.card F = 4) (x : F) : x ^ 4 = x := by
-  have h := FiniteField.pow_card (K := F) x
-  rwa [hF] at h
-
-omit [DecidableEq F] [CharP F 2] in
-theorem pow_three_eq_one (hF : Fintype.card F = 4) {x : F} (hx : x ≠ 0) : x ^ 3 = 1 := by
-  have h := FiniteField.pow_card_sub_one_eq_one (K := F) x hx
-  rwa [hF] at h
 
 omit [DecidableEq F] in
 theorem exists_sq_eq (_hF : Fintype.card F = 4) (x : F) : ∃ y : F, y ^ 2 = x := by
@@ -65,18 +56,8 @@ section Main
 variable {Q Z K : Subgroup G} {τ : G}
 
 omit [Finite G] in
-theorem mul_comm_mem_Q (hQe : IsElemAbelian 2 Q) (x y : ↥Q) : x * y = y * x :=
-  hQe.1.is_comm.comm x y
-
-omit [Finite G] in
-theorem mul_self_mem_Q (hQe : IsElemAbelian 2 Q) (x : ↥Q) : x * x = 1 := by
-  have h : (x : G) ^ 2 = 1 := hQe.2 x x.2
-  rw [pow_two] at h
-  exact Subtype.ext h
-
-omit [Finite G] in
 theorem inv_eq_self_mem_Q (hQe : IsElemAbelian 2 Q) (x : ↥Q) : x⁻¹ = x :=
-  inv_eq_of_mul_eq_one_right (mul_self_mem_Q hQe x)
+  inv_eq_of_mul_eq_one_right (LocalAnalysis.UniquenessCase.PartTwo.Small.s1667_kgl2_mul_self_eq_one hQe x)
 
 @[expose] def betaAdd (β : ↥Q →* Multiplicative (Fin 2 → F)) (q : ↥Q) : Fin 2 → F :=
   Multiplicative.toAdd (β q)
@@ -594,7 +575,7 @@ theorem units_mul_self_inv_val (hF : Fintype.card F = 4) (l : Fˣ) :
     ring
   rw [h]
   calc ((l : F) ^ 2) ^ 2 = (l : F) ^ 4 := by ring
-    _ = (l : F) := pow_four_eq_self hF _
+    _ = (l : F) := H13.Ch4.B414.pow_four_eq hF _
 
 omit [CharP F 2] in
 theorem diagSL_mulVec_four (hF : Fintype.card F = 4) (l : Fˣ) (v : Fin 2 → F) :
@@ -717,7 +698,7 @@ theorem normHom_eq_self_of_mem_Z (hF : Fintype.card F = 4) {z : ↥Q}
   rw [show normHom D.elem D.norm_Q (hElt α hF) z =
     z * conjHom D.norm_Q (hElt α hF) z * conjHom D.norm_Q ((hElt α hF) ^ 2) z from rfl,
     conjHom_eq_self_of_mem_Z D hF hz, conjHom_eq_self_of_mem_Z D hF hz]
-  rw [mul_self_mem_Q D.elem z, one_mul]
+  rw [LocalAnalysis.UniquenessCase.PartTwo.Small.s1667_kgl2_mul_self_eq_one D.elem z, one_mul]
 
 omit [Finite G] [CharP F 2] in
 theorem Q1_inf_Z (hF : Fintype.card F = 4) :
@@ -743,7 +724,7 @@ theorem Q1_beta_surj (hF : Fintype.card F = 4) (a : F) :
     · rw [Subgroup.mem_subgroupOf]
       exact Subgroup.mul_mem _ hcC (Z_le_Cplus D.cent_Z D.le_Z hN)
     · rw [MonoidHom.mem_ker, map_mul,
-        normHom_eq_self_of_mem_Z D hF hN, mul_self_mem_Q D.elem]
+        normHom_eq_self_of_mem_Z D hF hN, LocalAnalysis.UniquenessCase.PartTwo.Small.s1667_kgl2_mul_self_eq_one D.elem]
   · rw [betaAdd_mul, hcβ, betaAdd_normHom_zero D hF]
     ext i
     fin_cases i <;> simp
@@ -911,7 +892,7 @@ theorem units_inv_mul_inv (hF : Fintype.card F = 4) (μ : Fˣ) : μ⁻¹ * μ⁻
   apply Units.ext
   simp only [Units.val_mul, units_inv_eq_sq hF]
   calc ((μ : Fˣ) : F) ^ 2 * ((μ : Fˣ) : F) ^ 2 = ((μ : Fˣ) : F) ^ 4 := by ring
-    _ = ((μ : Fˣ) : F) := pow_four_eq_self hF _
+    _ = ((μ : Fˣ) : F) := H13.Ch4.B414.pow_four_eq hF _
 
 omit [CharP F 2] in
 theorem mu0_inv_mul_inv (hF : Fintype.card F = 4) : (mu0 hF)⁻¹ * (mu0 hF)⁻¹ = mu0 hF :=

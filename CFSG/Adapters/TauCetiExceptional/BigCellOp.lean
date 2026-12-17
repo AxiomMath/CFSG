@@ -148,7 +148,7 @@ theorem natMat_rootDiagUnit
   ext i j
   rw [natMat_apply]
   change FourGroupChevalley.rootDiag a _ _ = _
-  rw [FourGroupChevalley.rootDiag_single, Finsupp.smul_apply, charDiag, Matrix.diagonal_apply,
+  rw [FourGroupChevalley.rootDiag_single, smul_apply, charDiag, Matrix.diagonal_apply,
     Finsupp.single_apply, smul_eq_mul]
   by_cases hij : i = j
   · subst hij
@@ -156,7 +156,7 @@ theorem natMat_rootDiagUnit
     rfl
   · have hne : (posEquiv τ).symm j ≠ (posEquiv τ).symm i := fun e => hij
       ((posEquiv τ).symm.injective e).symm
-    rw [ite_eq_right hne, ite_eq_right hij, mul_zero]
+    rw [ite_eq_right hne.symm, ite_eq_right hij, mul_zero]
 
 @[expose] def bigCellMat
     (cm : Fin (nPos τ) → R) (a : Fin τ.rank → Rˣ) (cp : Fin (nPos τ) → R) :

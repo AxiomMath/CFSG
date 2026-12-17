@@ -8,6 +8,10 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3InspA312Tools
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3316B
 public import CFSG.Quasithin.H13.A7Nat1233Mod
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3316A
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -37,12 +41,6 @@ theorem injective_of_odd_of_hopf {S E : Type} [Group S] [Group E] [Finite S] [Fi
       exact absurd hodd (by decide)
   rw [← MonoidHom.ker_eq_bot_iff]
   exact Subgroup.eq_bot_of_card_eq _ h1
-
-theorem card_hopfMultiplier_congr {S S' : Type} [Group S] [Group S'] (e : S ≃* S') :
-    Nat.card (hopfMultiplier S) = Nat.card (hopfMultiplier S') := by
-  rw [← Nat.card_congr (hopfMultiplierEquivGriess S).toEquiv,
-    ← Nat.card_congr (hopfMultiplierEquivGriess S').toEquiv,
-    Nat.card_congr (CFSG.LieType.Steinberg.CentralExt.griessHopfMultiplierCongr e).toEquiv]
 
 theorem card_hopfMultiplier_alt5 :
     Nat.card (hopfMultiplier (alternatingGroup (Fin 5))) = 2 :=
@@ -199,14 +197,6 @@ open CFSG.Open hiding StatedSL StatedSp StatedProj
 open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 open scoped IsMulCommutative
 
-theorem card_alt_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  rfl
-
-theorem card_alt_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  rfl
-
 theorem le_normalizer_vPlus (h : Hyp331 G T M L D) :
     L ≤ Subgroup.normalizer (vPlus L T : Set G) :=
   le_sup_left.trans (Hyp331.vPlus_reduced h.toSetup331).2.2.2.1
@@ -219,7 +209,7 @@ theorem alt7_cases (h8 : Stmt3_3_8) (h10 : Stmt3_3_10) (h14 : Stmt3_3_14)
   obtain ⟨hML, hMN⟩ := h14 G T M L D h
   have hTL : T ≤ Subgroup.normalizer (L : Set G) := h.TM.trans hMN
   have hc7 : Nat.card ↥(autOn L (vPlus L T)) = 2520 := by
-    rw [Nat.card_congr e.toEquiv, CFSG.Quasithin.H.A7.card_A7]
+    rw [Nat.card_congr e.toEquiv, card_alt7]
   obtain ⟨hab, hc⟩ := h8 G T M L D h
   refine ⟨hab, ?_⟩
   rcases hc with h1 | h2 | h3 | h4 | h5 | h6 | h7
@@ -233,7 +223,7 @@ theorem alt7_cases (h8 : Stmt3_3_8) (h10 : Stmt3_3_10) (h14 : Stmt3_3_14)
     rcases h3 with ⟨⟨e5⟩, -⟩ | ⟨-, hnat⟩
     · rw [hML] at e5
       have := Nat.card_congr e5.toEquiv
-      rw [hc7, card_alt_five] at this
+      rw [hc7, card_alternatingGroup_fin_five] at this
       norm_num at this
     · rw [hML] at hnat
       exact Or.inl hnat
@@ -259,7 +249,7 @@ theorem alt7_cases (h8 : Stmt3_3_8) (h10 : Stmt3_3_10) (h14 : Stmt3_3_14)
       omega
     · rw [hML] at e6
       have := Nat.card_congr e6.toEquiv
-      rw [hc7, card_alt_six] at this
+      rw [hc7, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at this
       norm_num at this
     · rw [hML] at eK
       have hcK := Nat.card_congr eK.toEquiv
@@ -304,9 +294,9 @@ theorem alt7_cases (h8 : Stmt3_3_8) (h10 : Stmt3_3_10) (h14 : Stmt3_3_14)
     have hcS := Nat.card_congr eS.toEquiv
     rw [hc7] at hcS
     rcases hn with rfl | rfl
-    · rw [CFSG.QuasithinUnique.Bridge.card_sl4] at hcS
+    · rw [card_SL_four_two] at hcS
       norm_num at hcS
-    · rw [CFSG.QuasithinUnique.Bridge.card_sl5] at hcS
+    · rw [card_sl_five_zmod_two] at hcS
       norm_num at hcS
 
 theorem mem_lFamilyOf_of_hopf (h : Hyp331 G T M L D)
@@ -333,12 +323,6 @@ end Cases
 section CommV
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_commutator {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅H, K⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hH hK ⊢
-  rw [Subgroup.map_commutator, hH, hK]
 
 @[expose] noncomputable def autOnEquiv {L V W : Subgroup G}
     (hLV : L ≤ Subgroup.normalizer (V : Set G)) (hLW : L ≤ Subgroup.normalizer (W : Set G))
@@ -374,12 +358,12 @@ theorem commV_le_vPlus (h : Hyp331 G T M L D) : ⁅vPlus L T, L⁆ ≤ vPlus L T
 
 theorem le_normalizer_commV (h : Hyp331 G T M L D) :
     L ≤ Subgroup.normalizer ((⁅vPlus L T, L⁆ : Subgroup G) : Set G) := fun _ hl =>
-  mem_normalizer_commutator (le_normalizer_vPlus h hl) (Subgroup.le_normalizer hl)
+  mem_normalizer_commutator_of_mem (le_normalizer_vPlus h hl) (Subgroup.le_normalizer hl)
 
 omit [Finite G] in
 theorem T_le_normalizer_commV (hTL : T ≤ Subgroup.normalizer (L : Set G)) :
     T ≤ Subgroup.normalizer ((⁅vPlus L T, L⁆ : Subgroup G) : Set G) := fun _ ht =>
-  mem_normalizer_commutator (Hyp331.le_normalizer_vPlus L T ht) (hTL ht)
+  mem_normalizer_commutator_of_mem (Hyp331.le_normalizer_vPlus L T ht) (hTL ht)
 
 theorem inf_centralizer_commV (h : Hyp331 G T M L D) (hML : mPlus L T = L) :
     L ⊓ Subgroup.centralizer ((⁅vPlus L T, L⁆ : Subgroup G) : Set G) =
@@ -403,3 +387,28 @@ theorem inf_centralizer_commV (h : Hyp331 G T M L D) (hML : mPlus L T = L) :
 end CommV
 
 end CFSG.Quasithin.H13.L3317
+
+end
+
+namespace CFSG.StandardType.ClassicalPosition.NbrLeaf
+
+public theorem nbrpmmx_stdSylow_eq_upperUnipotent {F : Type*} [Field F] :
+    CFSG.Quasithin.SL2Sylow.stdSylow F = CFSG.Timmesfeld.upperUnipotent F := by
+  ext g
+  rw [CFSG.Quasithin.SL2Sylow.mem_stdSylow,
+    CFSG.Timmesfeld.RankOne.mem_upperUnipotent_iff]
+  constructor
+  · rintro ⟨t, rfl⟩
+    exact ⟨t, by
+      apply ext_entries <;>
+        simp [CFSG.Quasithin.SL2Sylow.upperElt_00, CFSG.Quasithin.SL2Sylow.upperElt_01,
+          CFSG.Quasithin.SL2Sylow.upperElt_10, CFSG.Quasithin.SL2Sylow.upperElt_11,
+          CFSG.Timmesfeld.RankOne.upperElt]⟩
+  · rintro ⟨t, rfl⟩
+    exact ⟨t, by
+      apply ext_entries <;>
+        simp [CFSG.Quasithin.SL2Sylow.upperElt_00, CFSG.Quasithin.SL2Sylow.upperElt_01,
+          CFSG.Quasithin.SL2Sylow.upperElt_10, CFSG.Quasithin.SL2Sylow.upperElt_11,
+          CFSG.Timmesfeld.RankOne.upperElt]⟩
+
+end CFSG.StandardType.ClassicalPosition.NbrLeaf

@@ -74,13 +74,13 @@ theorem card_modEq_card_fix [Finite V] (a : MulAut V) {p : ℕ} [Fact p.Prime] (
     rw [pow_one, Equiv.Perm.subtypePerm_pow]
     ext x
     simp [hσ]
-  have h1 := Equiv.Perm.card_compl_support_modEq hτ
+  have h1 := Equiv.Perm.card_compl_supportFinset_modEq hτ
   have h2 : Nat.card ((fixSub a).subgroupOf W) =
-      (Equiv.Perm.support ((MulAut.toPerm V a).subtypePerm hW'))ᶜ.card := by
+      (Equiv.Perm.supportFinset ((MulAut.toPerm V a).subtypePerm hW'))ᶜ.card := by
     rw [← Nat.card_eq_finsetCard]
     apply Nat.card_congr
     refine Equiv.subtypeEquivRight fun w => ?_
-    rw [mem_subgroupOf, Finset.mem_compl, Equiv.Perm.mem_support, not_not, mem_fixSub,
+    rw [mem_subgroupOf, Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not, mem_fixSub,
       Subtype.ext_iff, Equiv.Perm.subtypePerm_apply]
     rfl
   rw [h2, Nat.card_eq_fintype_card]

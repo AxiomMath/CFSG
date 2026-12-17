@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Defs
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBXSymplecticCentralProduct
 public import CFSG.RankThree.PartOne.S9.OddCore.TorsionBridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -14,21 +16,17 @@ section Dihedral
 
 variable {T : Type*} [Group T] {k : ℕ} [NeZero k] {w s : T}
 
-theorem pow_val_add_of_pow_eq_one (hw : w ^ k = 1) (i j : ZMod k) :
-    w ^ (i + j).val = w ^ i.val * w ^ j.val := by
-  rw [ZMod.val_add, ← pow_eq_pow_mod _ hw, pow_add]
-
 theorem pow_val_mul_eq_of_conj (hw : w ^ k = 1) (hs : s * w * s⁻¹ = w⁻¹) (i : ZMod k) :
     w ^ i.val * s = s * w ^ (-i).val := by
   have h : s * w ^ (-i).val * s⁻¹ = w ^ i.val := by
     rw [← conj_pow, hs, inv_pow]
     refine inv_eq_of_mul_eq_one_right ?_
-    rw [← pow_val_add_of_pow_eq_one hw, neg_add_cancel, ZMod.val_zero, pow_zero]
+    rw [← RankThree.PartTwo.Sec4.Census.pow_val_add_of_pow_eq_one hw, neg_add_cancel, ZMod.val_zero, pow_zero]
   rw [← h, inv_mul_cancel_right]
 
 theorem pow_val_mul_mul_pow_val (hw : w ^ k = 1) (hs : s * w * s⁻¹ = w⁻¹) (i j : ZMod k) :
     w ^ i.val * (s * w ^ j.val) = s * w ^ (j - i).val := by
-  rw [← mul_assoc, pow_val_mul_eq_of_conj hw hs, mul_assoc, ← pow_val_add_of_pow_eq_one hw,
+  rw [← mul_assoc, pow_val_mul_eq_of_conj hw hs, mul_assoc, ← RankThree.PartTwo.Sec4.Census.pow_val_add_of_pow_eq_one hw,
     neg_add_eq_sub]
 
 theorem mul_pow_val_mul_mul_pow_val (hw : w ^ k = 1) (hs : s * w * s⁻¹ = w⁻¹) (i j : ZMod k) :
@@ -45,10 +43,10 @@ theorem mul_pow_val_mul_mul_pow_val (hw : w ^ k = 1) (hs : s * w * s⁻¹ = w⁻
     rw [ZMod.val_zero, pow_zero]
   map_mul' := by
     rintro (i | i) (j | j)
-    · exact pow_val_add_of_pow_eq_one hw i j
+    · exact RankThree.PartTwo.Sec4.Census.pow_val_add_of_pow_eq_one hw i j
     · exact (pow_val_mul_mul_pow_val hw hsw i j).symm
     · change s * w ^ (i + j).val = s * w ^ i.val * w ^ j.val
-      rw [mul_assoc, pow_val_add_of_pow_eq_one hw]
+      rw [mul_assoc, RankThree.PartTwo.Sec4.Census.pow_val_add_of_pow_eq_one hw]
     · change w ^ (j - i).val = s * w ^ i.val * (s * w ^ j.val)
       rw [mul_pow_val_mul_mul_pow_val hw hsw, hs, one_mul]
 
@@ -195,18 +193,6 @@ theorem mem_centerIn' {K : Subgroup H} {x : H} :
     x ∈ centerIn K ↔ x ∈ K ∧ ∀ y ∈ K, x * y = y * x := by
   simp only [centerIn, mem_inf, mem_centralizer_iff]
   exact and_congr_right fun _ => forall₂_congr fun _ _ => eq_comm
-
-theorem le_or_le_of_forall_mem_or_mem {V E F : Subgroup H} (h : ∀ x ∈ V, x ∈ E ∨ x ∈ F) :
-    V ≤ E ∨ V ≤ F := by
-  by_contra hc
-  obtain ⟨hVE, hVF⟩ := not_or.mp hc
-  obtain ⟨a, haV, haE⟩ := IsConcreteLE.not_le_iff_exists.mp hVE
-  obtain ⟨b, hbV, hbF⟩ := IsConcreteLE.not_le_iff_exists.mp hVF
-  have haF : a ∈ F := (h a haV).resolve_left haE
-  have hbE : b ∈ E := (h b hbV).resolve_right hbF
-  rcases h (a * b) (V.mul_mem haV hbV) with hab | hab
-  · exact haE (by simpa using E.mul_mem hab (E.inv_mem hbE))
-  · exact hbF (by simpa using F.mul_mem (F.inv_mem haF) hab)
 
 namespace SylFacts
 
@@ -358,7 +344,7 @@ theorem uniqE' [Finite H] (hf : SylFacts X Q E F U z r s k) {V : Subgroup H} (hV
     have hle := Set.ncard_le_ncard hsubV
     have h64 : (V : Set H).ncard = 64 := hcard
     omega
-  rcases le_or_le_of_forall_mem_or_mem hsub with h | h
+  rcases le_or_le_of_forall hsub with h | h
   · exact Or.inl (Subgroup.eq_of_le_of_card_ge h (by rw [hcard, hf.cardE]))
   · exact Or.inr (Subgroup.eq_of_le_of_card_ge h (by rw [hcard, hf.cardF]))
 
@@ -582,7 +568,7 @@ theorem SylModel.map (hm : SylModel X Q E F U z k) (f : ↥X →* G) (hf : Funct
   cardU := by rw [card_trS hf (hm.UQ.trans hm.QX), hm.cardU]
   order_z := by rw [orderOf_injective f hf, Subgroup.orderOf_mk, hm.order_z]
   extraspecial :=
-    CFSG.RankThree.PartOne.Torsion37.isExtraspecialPGroup_of_mulEquiv
+    RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
       ((subgroupOfEquivOfLe hm.QX).symm.trans ((Q.subgroupOf X).equivMapOfInjective f hf))
       hm.extraspecial
   center_Q := by rw [centerIn_trS hf hm.QX, hm.center_Q, trS_zpowers]

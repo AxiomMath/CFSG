@@ -5,6 +5,7 @@ public import Certificates.Kernel.Co2Census.CCDefs
 public import CFSG.Sporadic.Co2Smith.CRep
 public import Certificates.Kernel.Co2Census.S0Cent
 public import Certificates.Kernel.Co2Census.S0Inv
+import CFSG.Mathlib.Data.Finset.Card
 
 public section
 
@@ -62,9 +63,9 @@ theorem fib_cc_eq {QK : ℕ → ℕ}
   rw [fib_elt (elt := cE) exists_cE (fun e e' n n' he he' hn hn' h => cE_injOn he he' hn hn' h)
     piC_cE _ hn]
   unfold fcC
-  rw [strictN_eq', strictN_eq']
+  rw [CFSG.KC.F2W.strictN_eq, CFSG.KC.F2W.strictN_eq]
   by_cases hs : s0Cond n nr nc comm = true
-  · rw [ite_eq_left hs, strictN_eq', length_filter_range]
+  · rw [ite_eq_left hs, CFSG.KC.F2W.strictN_eq, CFSG.len_filter_range]
     apply congrArg Finset.card
     apply Finset.filter_congr
     intro e he

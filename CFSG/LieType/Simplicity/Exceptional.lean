@@ -2,7 +2,7 @@ module
 
 public import CFSG.LieType.CurtisTits.Exceptional
 public import CFSG.LieType.Steinberg.Adjoint.Perfect
-public import CFSG.LieType.Steinberg.G2
+public import CFSG.LieType.Steinberg.G2.Perfect
 
 public section
 
@@ -140,3 +140,29 @@ theorem fam_2e6_simplicity
   exact ⟨inferInstance, this⟩
 
 end CFSG.LieType.Simplicity
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.G2
+open CFSG.Blueprint
+variable {X : Type} [Group X] {m : ℕ} {x : ℕ}
+
+public theorem isSimpleGroup_of_lieModel_G2
+    (hX : LieModel X .G2 m 2 x) : IsSimpleGroup X :=
+  (CFSG.LieType.Simplicity.fam_g2_simplicity X 2 x
+    (hX.chevalleyExceptionalModel (by decide))).2
+
+end CFSG.LocalAnalysis.EvenBN.G2
+
+namespace CFSG.HardMathSupport.Dickson.Sec6.I923
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open Subgroup
+variable (K : Type) [Field K] [Finite K]
+
+public theorem commutator_adjointGroup_e6 : commutator (adjointGroup Tag.E6 K) = ⊤ := by
+  have : Group.IsPerfect (adjointGroup Tag.E6 K) :=
+    (CFSG.LieType.Simplicity.isQuasisimple_adjointGroup_e6 K).1
+  exact Group.IsPerfect.commutator_eq_top
+
+end CFSG.HardMathSupport.Dickson.Sec6.I923

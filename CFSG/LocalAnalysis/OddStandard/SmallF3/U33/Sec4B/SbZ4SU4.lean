@@ -29,7 +29,7 @@ theorem mem_Q_of_comm_comm (htau : ∀ a ∈ ctxQ t tau x₁ x₂ rho, tau * a *
     rwa [hV.comm_v₁ hg.toZ4Pre] at hc
   have hsO : s ∈ ctxO t tau x₁ x₂ := hg.mem_O_of_comm_y hs hy
   have h₁ : s * (x₂ * x₁⁻¹) = (x₂ * x₁⁻¹) * s := by
-    have hc := h lam CFSG.OddStandard.SmallF3.HarrisU33.Z4Pre.lam_mem_U x₁ hx₁U
+    have hc := h lam L34Z.lam_mem_U x₁ hx₁U
     have hcomm : z4Comm lam x₁ = x₂ * x₁⁻¹ := by
       unfold z4Comm
       rw [hg.lam_conj_x₁]
@@ -48,7 +48,7 @@ theorem mem_ctxNQ_of_normalizes_U (htau : ∀ a ∈ ctxQ t tau x₁ x₂ rho, ta
     (hn : ∀ x ∈ ctxU t tau x₁ x₂ lam, n * x * n⁻¹ ∈ ctxU t tau x₁ x₂ lam) :
     n ∈ ctxNQ t tau x₁ x₂ rho := by
   have hnU : n ∈ normalizer ((ctxU t tau x₁ x₂ lam : Subgroup G) : Set G) :=
-    S4A.mem_normalizer_of_conj_mem hn
+    HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem hn
   have hn' : ∀ x ∈ ctxU t tau x₁ x₂ lam, n⁻¹ * x * n ∈ ctxU t tau x₁ x₂ lam := by
     intro x hx
     have hiff := (Subgroup.mem_normalizer_iff.mp (inv_mem hnU)) x
@@ -73,7 +73,7 @@ theorem mem_ctxNQ_of_normalizes_U (htau : ∀ a ∈ ctxQ t tau x₁ x₂ rho, ta
       _ = n * (c * q) * n⁻¹ := by rw [hqc]
       _ = (n * c * n⁻¹) * (n * q * n⁻¹) := by group
   unfold ctxNQ
-  exact S4A.mem_normalizer_of_conj_mem hQ
+  exact HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem hQ
 
 end Z4Good
 

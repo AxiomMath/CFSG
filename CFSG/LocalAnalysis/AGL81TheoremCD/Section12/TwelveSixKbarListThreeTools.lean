@@ -17,14 +17,6 @@ namespace CFSG.LocalAnalysis.AGL81TheoremCD.Section12.KbarListThree
 open CFSG.Open Subgroup CFSG.ComponentClassification.OuterAutomorphisms
 open CFSG.LocalAnalysis.RankThreeUC.AGL81C (IsSLType)
 
-theorem center_eq_bot_of_quasisimple {K S : Type} [Group K] [Group S] (hq : CFSG.IsQuasisimple K)
-    (e : K ⧸ center K ≃* S) : center S = ⊥ := by
-  obtain ⟨-, hs, a, b, hab⟩ := hq
-  have h : center (K ⧸ center K) = ⊥ :=
-    (IsSimpleGroup.eq_bot_or_eq_top_of_normal _).resolve_right fun ht =>
-      hab (mem_center_iff.mp (ht ▸ mem_top b) a)
-  rw [← Subgroup.map_center_eq e, h, Subgroup.map_bot]
-
 theorem false_of_pRank_mulAut_le_two {S : Type} [Group S] [Finite S]
     (h : CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut S)) ≤ 2) {V : Subgroup (MulAut S)}
     (hV : IsElemAbelian 3 V) (hc : Nat.card V = 27) : False := by
@@ -37,7 +29,7 @@ theorem false_of_le_inner {S : Type} [Group S] [Finite S] (hZ : center S = ⊥)
     (hr : CFSG.Open.pRank 3 (⊤ : Subgroup S) ≤ 2) {V : Subgroup (MulAut S)}
     (hV : IsElemAbelian 3 V) (hc : Nat.card V = 27)
     (hVI : V ≤ (MulAut.conj : S →* MulAut S).range) : False := by
-  have hinj := CFSG.RankThree.PartTwo.Sec4.RonanK429.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hmap : (V.comap (MulAut.conj : S →* MulAut S)).map MulAut.conj = V :=
     map_comap_eq_self hVI
   have hP : IsElemAbelian 3 (V.comap (MulAut.conj : S →* MulAut S)) := hV.comap hinj

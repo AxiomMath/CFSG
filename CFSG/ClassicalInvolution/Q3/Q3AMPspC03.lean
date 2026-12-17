@@ -68,10 +68,10 @@ theorem pspVertexC_proved : PspVertexCLeaf := by
       (hax.comm₂₃ t hax.z_mem₂ t₃ hax.mem₃) ?_ hB (closure_triple_swap z t _)
     calc t₁ * t₂ * t₃ = (t₂ * t₁) * t₃ := by rw [hc12]
       _ = t₂ * (t₁ * t₃) := mul_assoc _ _ _
-  · have hzt₁ : z * t₁ = t₁ * z := (isUniqueInvolution_comm hax.uniq₁ ht₁K).symm
+  · have hzt₁ : z * t₁ = t₁ * z := (Sec13.e15i_central hax.uniq₁ ht₁K).symm
     have htt₁ : t * t₁ = t₁ * t := (hax.comm₁₂ t₁ hax.mem₁ t hax.z_mem₂).symm
     have hzt₂ : z * t₂ = t₂ * z := hax.comm₁₂ z hax.z_mem₁ t₂ hax.mem₂
-    have htt₂ : t * t₂ = t₂ * t := (isUniqueInvolution_comm hax.uniq₂ ht₂J).symm
+    have htt₂ : t * t₂ = t₂ * t := (Sec13.e15i_central hax.uniq₂ ht₂J).symm
     have hac : z ≠ z * t := fun h => ht1 (mul_left_cancel (a := z) (by rw [mul_one]; exact h.symm))
     refine hyp51At_vertex_of_edges hnab hBelow eKK'.symm eJK'.symm s3 c1.symm c2.symm rfl hac
       ht₃K' ht₁K ht₂J ?_ ?_ ?_ hB (closure_triple_mul t _ hz₁sq).symm

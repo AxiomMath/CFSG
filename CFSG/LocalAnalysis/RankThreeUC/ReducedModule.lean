@@ -3,6 +3,10 @@ module
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoreEmbedding
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_3
 
 public section
 
@@ -11,16 +15,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC
 open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem exists_mem_normalizer_not_mem {p : ℕ} [Fact p.Prime] {S T : Subgroup G}
-    (hS : IsPGroup p S) (hTS : T < S) : ∃ x ∈ S, x ∈ normalizer (T : Set G) ∧ x ∉ T := by
-  have : Group.IsNilpotent S := hS.isNilpotent
-  have hlt : T.subgroupOf S < ⊤ :=
-    lt_top_iff_ne_top.mpr fun h => hTS.not_ge (subgroupOf_eq_top.mp h)
-  obtain ⟨x, hx, hxT⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
-  rw [← subgroupOf_normalizer_eq hTS.le] at hx
-  exact ⟨x, x.2, hx, hxT⟩
 
 theorem ne_bot_of_isSylowOf_two {M T : Subgroup G} (hM : IsTwoLocal M)
     (hT : CFSG.ABGLocalTools.IsSylowOf 2 T M) : T ≠ ⊥ := by
@@ -31,32 +25,6 @@ theorem ne_bot_of_isSylowOf_two {M T : Subgroup G} (hM : IsTwoLocal M)
   have h2M : 2 ∣ Nat.card M := h2R.trans (card_dvd_of_le (hRM ▸ le_normalizer : R ≤ M))
   have h := (CFSG.ABGLocalTools.isSylowOf_iff.mp hT).2.2
   exact h (by rwa [relIndex_bot_left])
-
-theorem isSylowOf_top_of_normalizer_le {p : ℕ} [Fact p.Prime] {M T : Subgroup G}
-    (hT : CFSG.ABGLocalTools.IsSylowOf p T M) (hN : normalizer (T : Set G) ≤ M) :
-    CFSG.ABGLocalTools.IsSylowOf p T ⊤ := by
-  obtain ⟨S, hTS⟩ := hT.isPGroup.exists_le_sylow
-  have hST : (S : Subgroup G) ≤ T := by
-    by_contra hne
-    obtain ⟨x, hxS, hxN, hxT⟩ :=
-      exists_mem_normalizer_not_mem S.isPGroup (lt_of_le_not_ge hTS hne)
-    have hQ := hT.eq_of_le (le_inf hTS Subgroup.le_normalizer) (inf_le_right.trans hN)
-      S.isPGroup.to_inf_left
-    exact hxT (hQ ▸ ⟨hxS, hxN⟩)
-  rw [CFSG.ABGLocalTools.isSylowOf_iff]
-  refine ⟨le_top, hT.isPGroup, ?_⟩
-  rw [Subgroup.relIndex_top_right, le_antisymm hTS hST]
-  exact S.not_dvd_index
-
-omit [Finite G] in
-private theorem conj_mem_centralizer {Y : Subgroup G} {g c : G} (hg : g ∈ normalizer (Y : Set G))
-    (hc : c ∈ centralizer (Y : Set G)) : g * c * g⁻¹ ∈ centralizer (Y : Set G) := by
-  rw [mem_centralizer_iff]
-  intro y hy
-  have h := hc _ ((mem_normalizer_iff''.mp hg y).mp hy)
-  calc y * (g * c * g⁻¹) = g * (g⁻¹ * y * g * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * y * g)) * g⁻¹ := by rw [h]
-    _ = g * c * g⁻¹ * y := by group
 
 theorem iSup_conj_le_pCoreOf_inf_centralizer (hchar : IsCharTwoType G) {M T X : Subgroup G}
     (hM : IsTwoLocal M) (hT : CFSG.ABGLocalTools.IsSylowOf 2 T M) (hXT : X ≤ T)
@@ -72,7 +40,7 @@ theorem iSup_conj_le_pCoreOf_inf_centralizer (hchar : IsCharTwoType G) {M T X : 
     charTwo_local_centralizing_subgroup_le_core hchar M hM X (hXT.trans hT.le) hXC
   refine iSup_le fun m => ?_
   rintro _ ⟨x, hx, rfl⟩
-  exact ⟨(mem_normalizer_iff.mp (hMQ m.2) x).mp (hXQ hx), conj_mem_centralizer (hMQ m.2) (hXC hx)⟩
+  exact ⟨(mem_normalizer_iff.mp (hMQ m.2) x).mp (hXQ hx), EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hMQ m.2) (hXC hx)⟩
 
 omit [Finite G] in
 private theorem conj_mem_iSup_conj (M X : Subgroup G) {n : G} (hn : n ∈ M) {y : G}
@@ -114,19 +82,6 @@ theorem isElemAbelian_iSup_conj (hchar : IsCharTwoType G) {M T X : Subgroup G}
   · have hab : Commute a b := hcomm a ha.1 b hb.1
     exact ⟨mul_mem ha.1 hb.1, by rw [hab.mul_pow, ha.2, hb.2, one_mul]⟩
 
-private theorem exists_conj_mem_of_isSylowOf {p : ℕ} [Fact p.Prime] {M T S : Subgroup G}
-    (hT : CFSG.ABGLocalTools.IsSylowOf p T M) (hS : IsPGroup p S) (hSM : S ≤ M) :
-    ∃ g ∈ M, ∀ s ∈ S, g * s * g⁻¹ ∈ T := by
-  obtain ⟨T', rfl⟩ := hT
-  obtain ⟨P, hP⟩ := (hS.comap_subtype (K := M)).exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq M P T'
-  refine ⟨g, g.2, fun s hs => ?_⟩
-  have h2 : (MulAut.conj g) ⟨s, hSM hs⟩ ∈ ((g • P : Sylow p M) : Subgroup M) := by
-    rw [sylow_conjugate_eq_map]
-    exact Subgroup.mem_map_of_mem _ (hP hs)
-  rw [hg] at h2
-  exact ⟨_, h2, rfl⟩
-
 theorem le_centralizer_iSup_conj {M T X R : Subgroup G}
     (hT : CFSG.ABGLocalTools.IsSylowOf 2 T M) (hXZ : X ≤ centralizer (T : Set G))
     (hRM : R ≤ M) (hMR : M ≤ normalizer (R : Set G))
@@ -138,7 +93,7 @@ theorem le_centralizer_iSup_conj {M T X R : Subgroup G}
     mem_iSup_of_mem (⟨m, hm⟩ : M) ⟨x, hx, rfl⟩
   let N : Subgroup R := (centralizer (Y : Set G)).subgroupOf R
   have hNnormal : N.Normal :=
-    ⟨fun n hn g => conj_mem_centralizer (le_normalizer_iSup_conj M X (hRM g.2)) hn⟩
+    ⟨fun n hn g => EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (le_normalizer_iSup_conj M X (hRM g.2)) hn⟩
   have hquot : IsPGroup 2 (R ⧸ N) := by
     intro q
     obtain ⟨r, rfl⟩ := QuotientGroup.mk_surjective q
@@ -190,3 +145,9 @@ theorem le_centralizer_iSup_conj {M T X R : Subgroup G}
   exact le_centralizer_iff.mpr hRY
 
 end CFSG.LocalAnalysis.RankThreeUC
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeUC.S15
+
+end CFSG.LocalAnalysis.RankThreeUC.S15

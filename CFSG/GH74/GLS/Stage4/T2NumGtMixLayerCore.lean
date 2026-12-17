@@ -137,7 +137,7 @@ theorem exists_J_core_mix (hL : SDWreathedLayer) (hL3 : LU.Local.L3Cover)
   have hSL₂ : HasSL2Model ↥N.K₂ (fun q => q = p ^ n) :=
     ⟨F₂, inferInstance, hSet.finite₂, hSet.card₂.trans hn,
       ⟨e₂.trans (specialLinearGroupEquivStatedSL 2 F₂)⟩⟩
-  have hK' := hasSL2Model_subgroupOf hK₂X hSL₂
+  have hK' := hasSL2Model_subgroupOf' hK₂X hSL₂
   have hCK' : ∀ c : ↥X, c * z' = z' * c → ∀ k ∈ N.K₂.subgroupOf X, c * k * c⁻¹ ∈ N.K₂.subgroupOf X :=
     fun c hc k hk => (t2Ctx_all_normKW hSet hRem hLocW rfl rfl rfl rfl rfl (congrArg Subtype.val hc)).2
       (k : G) hk

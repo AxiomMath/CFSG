@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Common.FreeSeries
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.CommutatorMap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -11,16 +13,6 @@ open Subgroup CFSG.LocalAnalysis.ComponentInitial
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem eq_one_or_eq_of_mem_zpowers {t s : G} (ht : t * t = 1) (hs : s ∈ zpowers t) :
-    s = 1 ∨ s = t := by
-  obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hs
-  have h2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two, ht]
-  rcases Int.even_or_odd n with ⟨m, rfl⟩ | ⟨m, rfl⟩
-  · left
-    rw [← two_mul, zpow_mul, h2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
 
 structure FreeSeries (t : G) {r : ℕ} (V : Fin (r + 1) → Subgroup G) : Prop where
   bot : V 0 = ⊥
@@ -67,7 +59,7 @@ theorem fixed_eq_range (h : FreeSeries t V) (ht : t * t = 1) (i : Fin r)
     have hk := (sectionRightConj_mk_eq_iff (h.mem_normalizer i.succ)
       (h.mem_normalizer i.castSucc) k).mp hq
     obtain ⟨y, hy, hky⟩ := h.exists_commutator i k k.2 hk
-    have hyt : t⁻¹ * y * t ∈ V i.succ := inv_mul_mul_mem_of_mem_normalizer (h.mem_normalizer _) hy
+    have hyt : t⁻¹ * y * t ∈ V i.succ := Quasithin.Asc94.conj_mem_of_normalizer (h.mem_normalizer _) hy
     refine ⟨QuotientGroup.mk ⟨y, hy⟩, ?_⟩
     beta_reduce
     rw [sectionRightConj_mk (h.mem_normalizer i.succ) (h.mem_normalizer i.castSucc) ⟨y, hy⟩
@@ -107,7 +99,7 @@ theorem involution_coset_eq (h : FreeSeries t V) (ht : orderOf t = 2) :
     exact h.exists_conj_eq ht2 _ hy hx2
   · rintro ⟨y, hy, rfl⟩
     refine ⟨⟨t⁻¹ * y⁻¹ * t * y,
-      mul_mem (inv_mul_mul_mem_of_mem_normalizer (h.mem_normalizer _) (inv_mem hy)) hy,
+      mul_mem (Quasithin.Asc94.conj_mem_of_normalizer (h.mem_normalizer _) (inv_mem hy)) hy,
       by group⟩, ?_⟩
     have h1 := MulEquiv.orderOf_eq (MulAut.conj y⁻¹) t
     rw [MulAut.conj_apply, inv_inv] at h1
@@ -135,11 +127,11 @@ theorem sectionCentralizer_eq [Finite G] (h : FreeSeries t V) (ht : t * t = 1) :
         _ = t * (g * x⁻¹) := by group
     have hg : g = (g * x⁻¹) * x := by group
     rw [hg]
-    exact mul_mem (mem_sup_right hc) (mem_sup_left hx)
+    exact mul_mem (Subgroup.mem_sup_right hc) (Subgroup.mem_sup_left hx)
   · refine sup_le (fun x hx => ?_) (fun c hc => ?_)
     · rw [mem_sectionCentralizer_zpowers_sup_iff htX]
       exact ⟨Subgroup.le_normalizer hx,
-        mul_mem (inv_mul_mul_mem_of_mem_normalizer htX (inv_mem hx)) hx⟩
+        mul_mem (Quasithin.Asc94.conj_mem_of_normalizer htX (inv_mem hx)) hx⟩
     · rw [mem_sectionCentralizer_zpowers_sup_iff htX]
       refine ⟨hc.1, ?_⟩
       have hct : c * t = t * c := mem_centralizer_singleton_iff.mp hc.2

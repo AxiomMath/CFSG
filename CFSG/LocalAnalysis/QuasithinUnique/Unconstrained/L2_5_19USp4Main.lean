@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19USp4Aut
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19TabBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdInputs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -57,10 +58,6 @@ section AutCent
 open CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial
 open CFSG.QuasithinUnique.Id2519.Tab
 
-theorem card_alt_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  decide
-
 theorem tabAutCentSp4 : TabAutCentSp4 := by
   intro G _ _ X K t hXq ht ht2 hcomm hK hpat Y hYn hYc
   obtain ⟨F, _, _, _, hF, ⟨θ⟩⟩ := sp4_model hpat
@@ -71,7 +68,7 @@ theorem tabAutCentSp4 : TabAutCentSp4 := by
     rw [hZ]
     exact (MonoidHom.ker_eq_bot_iff π).mpr θ.injective
   have hKle : K ≤ X ⊓ Subgroup.centralizer ({t} : Set G) :=
-    hK.le.trans (perfectResidualOf_le _)
+    hK.le.trans (OddStandard.Seitz77.prOf_le _)
   have hKX : K ≤ X := hKle.trans inf_le_left
   have hKC : ∀ x ∈ K, x * t = t * x := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mp (hKle hx).2
@@ -82,7 +79,7 @@ theorem tabAutCentSp4 : TabAutCentSp4 := by
       Subgroup.card_map_of_injective θ.injective
     have h2 : Nat.card (K.subgroupOf X) = Nat.card K :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKX).toEquiv
-    have h3 : Nat.card K = 360 := (Nat.card_congr e.toEquiv).trans card_alt_six
+    have h3 : Nat.card K = 360 := (Nat.card_congr e.toEquiv).trans CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
     rw [h1, h2, h3]
   have hτ2 := quotAct_mul_self π hπ hker ht ht2
   have hτ1 := quotAct_ne_one π hπ hker ht hXq hcomm
@@ -171,7 +168,7 @@ theorem tabConjSp4 : TabConjSp4 := by
     rw [hZ]
     exact (MonoidHom.ker_eq_bot_iff π).mpr θ.injective
   have hKle : K ≤ X ⊓ Subgroup.centralizer ({t} : Set G) :=
-    hK.le.trans (perfectResidualOf_le _)
+    hK.le.trans (OddStandard.Seitz77.prOf_le _)
   have hKX : K ≤ X := hKle.trans inf_le_left
   have hKC : ∀ x ∈ K, x * t = t * x := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mp (hKle hx).2
@@ -182,7 +179,7 @@ theorem tabConjSp4 : TabConjSp4 := by
       Subgroup.card_map_of_injective θ.injective
     have h2 : Nat.card (K.subgroupOf X) = Nat.card K :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKX).toEquiv
-    have h3 : Nat.card K = 360 := (Nat.card_congr e.toEquiv).trans card_alt_six
+    have h3 : Nat.card K = 360 := (Nat.card_congr e.toEquiv).trans CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
     rw [h1, h2, h3]
   set τ := quotAct π hπ hker ht with hτdef
   have hτ2 : τ * τ = 1 := quotAct_mul_self π hπ hker ht ht2

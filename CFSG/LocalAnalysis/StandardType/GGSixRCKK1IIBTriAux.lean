@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKK1IIModel
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKK1IIpIso
 public import CFSG.LieType.Steinberg.CentralExt.TrialityClosed
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,13 +13,6 @@ namespace CFSG.StandardType.RCKK1II
 open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem CFSG.StandardType
   CFSG.StandardType.S2MathFi1035Pos CFSG.StandardType.RCKC1 CFSG.StandardType.RCKRP
   CFSG.StandardType.LieOddCover CFSG.Open
-
-private theorem rckTri_orderOf_eq_two {G : Type*} [Group G] {x : G} (hx1 : x ≠ 1)
-    (hx2 : x * x = 1) : orderOf x = 2 := by
-  have hdvd : orderOf x ∣ 2 := orderOf_dvd_iff_pow_eq_one.mpr (by rw [pow_two]; exact hx2)
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-  · exact absurd (orderOf_eq_one_iff.mp h) hx1
-  · exact h
 
 theorem rckRowIIAtTri_of_modelPair
     (F : Type) [Field F] [Finite F] (σ : F →+* F) (hF : TriField F σ 1)
@@ -58,7 +53,7 @@ theorem rckRowIIAtTri_of_modelPair
   obtain ⟨β, x, V, hβ, hlong, hroot, hx2, hx1, hData⟩ := hPair
   have hxroot : x ∈ (triD4Universal F σ).D.rootGroup β := by
     rw [hroot]; exact Subgroup.mem_zpowers x
-  have hxord : orderOf x = 2 := rckTri_orderOf_eq_two hx1 hx2
+  have hxord : orderOf x = 2 := GH74.GLS.SP.Local.orderOf_two_of hx1 hx2
   have hDataQ : RCKK1Data (miso (e x)) ((V.map e.toMonoidHom).map miso.toMonoidHom) :=
     CFSG.StandardType.RCKK1IIp.rckK1Data_map miso
       (CFSG.StandardType.RCKK1IIp.rckK1Data_map e hData)

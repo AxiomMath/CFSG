@@ -3,6 +3,12 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Statements
 public import CFSG.GH74.GLS.Stage1.Thm2.Recip.Core
 public import CFSG.GH74.GLS.TwoThin.Rank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -14,24 +20,6 @@ open scoped commutatorElement
 section Involutions
 
 variable {G : Type*} [Group G]
-
-theorem mul_self_eq_one_of_orderOf_eq_two {a : G} (h : orderOf a = 2) : a * a = 1 := by
-  have := pow_orderOf_eq_one a
-  rwa [h, pow_two] at this
-
-theorem ne_one_of_orderOf_eq_two {a : G} (h : orderOf a = 2) : a ≠ 1 := by
-  rintro rfl
-  simp at h
-
-theorem orderOf_eq_two_of_mul_self_eq_one {a : G} (h : a * a = 1) (h1 : a ≠ 1) : orderOf a = 2 :=
-  orderOf_eq_prime (by rw [pow_two]; exact h) h1
-
-theorem orderOf_conj_eq (g a : G) : orderOf (g * a * g⁻¹) = orderOf a := by
-  have := (MulAut.conj g).orderOf_eq a
-  simpa [MulAut.conj_apply] using this
-
-theorem inv_eq_self_of_mul_self_eq_one {a : G} (h : a * a = 1) : a⁻¹ = a :=
-  inv_eq_of_mul_eq_one_right h
 
 end Involutions
 
@@ -62,7 +50,7 @@ theorem mem_of_isSylow2In_of_central {G : Type*} [Group G] [Finite G] {S H : Sub
     apply Subtype.ext
     simp only [pow_one]
     rw [Subgroup.coe_pow, Subgroup.coe_one]
-    rcases eq_one_or_eq_of_mem_zpowers hx'sq g.2 with h | h <;> rw [h]
+    rcases mem_zpowers_involution hx'sq g.2 with h | h <;> rw [h]
     · simp
     · rw [pow_two, hx'sq]
   have hle : N ≤ (P : Subgroup ↥H) := hNp.le_sylow_of_normal P
@@ -74,55 +62,13 @@ section TwoRank
 
 variable {G : Type*} [Group G]
 
-theorem isElemAbelian_closure_pair {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b = b * a) : CFSG.Open.IsElemAbelian 2 (Subgroup.closure ({a, b} : Set G)) := by
-  have hcomm : IsMulCommutative (Subgroup.closure ({a, b} : Set G)) :=
-    Subgroup.isMulCommutative_closure (by
-      intro x hx y hy _
-      rcases hx with rfl | hx <;> rcases hy with rfl | hy
-      · exact Commute.refl _
-      · rw [Set.mem_singleton_iff.mp hy]; exact hab
-      · rw [Set.mem_singleton_iff.mp hx]; exact hab.symm
-      · rw [Set.mem_singleton_iff.mp hx, Set.mem_singleton_iff.mp hy])
-  refine ⟨hcomm, fun x hx => ?_⟩
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with rfl | hy
-    · rw [sq]; exact ha
-    · rw [Set.mem_singleton_iff.mp hy, sq]; exact hb
-  | one => simp
-  | mul y z hy' hz' hy hz =>
-    have hc : y * z = z * y := by
-      have h := hcomm.is_comm.comm (⟨y, hy'⟩ : Subgroup.closure ({a, b} : Set G)) ⟨z, hz'⟩
-      exact congrArg Subtype.val h
-    rw [sq] at hy hz ⊢
-    calc y * z * (y * z) = y * (z * y) * z := by group
-      _ = y * (y * z) * z := by rw [← hc]
-      _ = (y * y) * (z * z) := by group
-      _ = 1 := by rw [hy, hz, one_mul]
-  | inv y _ hy => rw [inv_pow, hy, inv_one]
-
-theorem three_le_card_of_distinct [Finite G] {E : Subgroup G} {a b : G} (haE : a ∈ E) (hbE : b ∈ E)
-    (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hne : a ≠ b) : 3 ≤ Nat.card E := by
-  have hsub : ({1, a, b} : Set G) ⊆ (E : Set G) := by
-    intro x hx
-    rcases hx with rfl | rfl | rfl
-    · exact E.one_mem
-    · exact haE
-    · exact hbE
-  have h3 : ({1, a, b} : Set G).ncard = 3 :=
-    Set.ncard_eq_three.2 ⟨1, a, b, ha1.symm, hb1.symm, hne, rfl⟩
-  have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
-  have h2 : Nat.card E = (E : Set G).ncard := Nat.card_coe_set_eq (E : Set G)
-  omega
-
 variable [Finite G]
 
 theorem two_le_pRank_of_pair {H : Subgroup G} {a b : G} (ha : a * a = 1) (hb : b * b = 1)
     (hab : a * b = b * a) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hne : a ≠ b) (haH : a ∈ H)
     (hbH : b ∈ H) : 2 ≤ CFSG.Open.pRank 2 H := by
   set E := Subgroup.closure ({a, b} : Set G) with hE
-  have hEel : CFSG.Open.IsElemAbelian 2 E := isElemAbelian_closure_pair ha hb hab
+  have hEel : CFSG.Open.IsElemAbelian 2 E := LocalAnalysis.WeakClosure81.Sp44.w183finSp44_isElemAbelian_closure_pair ha hb hab
   have haE : a ∈ E := Subgroup.subset_closure (by simp)
   have hbE : b ∈ E := Subgroup.subset_closure (by simp)
   have hEH : E ≤ H := (Subgroup.closure_le _).2 (by
@@ -134,7 +80,7 @@ theorem two_le_pRank_of_pair {H : Subgroup G} {a b : G} (ha : a * a = 1) (hb : b
     apply Subtype.ext
     simpa using hEel.2 x x.2⟩
   obtain ⟨n, hn⟩ := IsPGroup.iff_card.1 hpg
-  have h3 : 3 ≤ Nat.card E := three_le_card_of_distinct haE hbE ha1 hb1 hne
+  have h3 : 3 ≤ Nat.card E := three_le_card_of_ne haE hbE ha1 hb1 hne
   have hn2 : 2 ≤ n := by
     by_contra hlt
     push Not at hlt
@@ -151,9 +97,9 @@ variable {G : Type} [Group G] [Finite G]
 theorem eq_of_pRank_one {K : Subgroup G} (hr : pRank 2 ↥K = 1) {a b : G} (ha : a ∈ K) (hb : b ∈ K)
     (ha2 : orderOf a = 2) (hb2 : orderOf b = 2) (hab : a * b = b * a) : a = b := by
   by_contra hne
-  have h := two_le_pRank_of_pair (mul_self_eq_one_of_orderOf_eq_two ha2)
-    (mul_self_eq_one_of_orderOf_eq_two hb2) hab (ne_one_of_orderOf_eq_two ha2)
-    (ne_one_of_orderOf_eq_two hb2) hne ha hb
+  have h := two_le_pRank_of_pair (mul_self_of_orderOf_eq_two ha2)
+    (mul_self_of_orderOf_eq_two hb2) hab (fendel_ne_one ha2)
+    (fendel_ne_one hb2) hne ha hb
   rw [← TwoThin.pRank_two_subgroup_eq_open K, hr] at h
   omega
 
@@ -196,7 +142,7 @@ theorem normalizer_le_centralizer (h : IsIntrinsic t K) (ht : orderOf t = 2) :
     normalizer (K : Set G) ≤ centralizer ({t} : Set G) := by
   intro n hn
   have h1 : n * t * n⁻¹ ∈ K := (mem_normalizer_iff.mp hn t).mp h.2.2
-  have h2 : orderOf (n * t * n⁻¹) = 2 := by rw [orderOf_conj_eq]; exact ht
+  have h2 : orderOf (n * t * n⁻¹) = 2 := by rw [Monster.GMS.orderOf_conj_aux]; exact ht
   have h3 := h.eq_of_involution ht h1 h2
   rw [mem_centralizer_singleton_iff]
   calc n * t = n * t * n⁻¹ * n := by group
@@ -205,7 +151,7 @@ theorem normalizer_le_centralizer (h : IsIntrinsic t K) (ht : orderOf t = 2) :
 theorem mem_sylow (h : IsIntrinsic t K) (ht : orderOf t = 2) {S : Subgroup G}
     (hS : IsSylow2In S K) : t ∈ S :=
   mem_of_isSylow2In_of_central hS h.2.2 (fun _ hk => (h.comm_of_mem hk).symm)
-    (mul_self_eq_one_of_orderOf_eq_two ht)
+    (mul_self_of_orderOf_eq_two ht)
 
 end IsIntrinsic
 

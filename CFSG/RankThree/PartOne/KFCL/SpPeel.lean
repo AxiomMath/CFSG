@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.KFCL.SpClasses
 public import CFSG.RankThree.PartOne.KFCL.SpOrbit
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -15,10 +17,6 @@ open scoped MatrixGroups commutatorElement Classical
 variable {K : Type} [Field K] {p : ℕ}
 
 section Tau
-
-theorem sumCongr_mem_Hp {n : ℕ} (π : Equiv.Perm (Fin n)) : Equiv.sumCongr π π ∈ Hp n := by
-  intro a
-  rcases a with i | i <;> rfl
 
 theorem swap_mem_Hp {n : ℕ} (k : Fin n) : Equiv.swap (Sum.inl k) (Sum.inr k) ∈ Hp n := by
   intro a
@@ -40,39 +38,28 @@ theorem swap_mem_Hp {n : ℕ} (k : Fin n) : Equiv.swap (Sum.inl k) (Sum.inr k) �
         rfl
       rw [Equiv.swap_apply_of_ne_of_ne h3 h4, Equiv.swap_apply_of_ne_of_ne h1 h2]
 
-theorem exists_perm_pair' {α : Type*} [DecidableEq α] {a b c d : α} (hab : a ≠ b) (hcd : c ≠ d) :
-    ∃ σ : Equiv.Perm α, σ a = c ∧ σ b = d := by
-  have hbc : Equiv.swap a c b ≠ c := by
-    intro h
-    have : Equiv.swap a c b = Equiv.swap a c a := by rw [h, Equiv.swap_apply_left]
-    exact hab (Equiv.injective _ this).symm
-  refine ⟨Equiv.swap (Equiv.swap a c b) d * Equiv.swap a c, ?_, ?_⟩
-  · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
-    exact Equiv.swap_apply_of_ne_of_ne hbc.symm hcd
-  · rw [Equiv.Perm.mul_apply, Equiv.swap_apply_left]
-
 theorem exists_tau (a b : Fin 3 ⊕ Fin 3) (hab : a ≠ b) (hb : b ≠ par a) :
     ∃ τ ∈ Hp 3, τ (Sum.inl 0) = a ∧ τ (Sum.inl 1) = b := by
   rcases a with i | i <;> rcases b with j | j
   · have hij : i ≠ j := fun h => hab (by rw [h])
-    obtain ⟨π, h0, h1⟩ := exists_perm_pair' (show (0 : Fin 3) ≠ 1 by decide) hij
+    obtain ⟨π, h0, h1⟩ := exists_perm_two (show (0 : Fin 3) ≠ 1 by decide) hij
     exact ⟨Equiv.sumCongr π π, sumCongr_mem_Hp π, by simp [h0], by simp [h1]⟩
   · have hij : i ≠ j := fun h => hb (by rw [h]; rfl)
-    obtain ⟨π, h0, h1⟩ := exists_perm_pair' (show (0 : Fin 3) ≠ 1 by decide) hij
+    obtain ⟨π, h0, h1⟩ := exists_perm_two (show (0 : Fin 3) ≠ 1 by decide) hij
     refine ⟨Equiv.swap (Sum.inl j) (Sum.inr j) * Equiv.sumCongr π π,
       (Hp 3).mul_mem (swap_mem_Hp j) (sumCongr_mem_Hp π), ?_, ?_⟩
     · simp only [Equiv.Perm.mul_apply, Equiv.sumCongr_apply, Sum.map_inl, h0]
       exact Equiv.swap_apply_of_ne_of_ne (by simpa using hij) (by simp)
     · simp [h1]
   · have hij : i ≠ j := fun h => hb (by rw [h]; rfl)
-    obtain ⟨π, h0, h1⟩ := exists_perm_pair' (show (0 : Fin 3) ≠ 1 by decide) hij
+    obtain ⟨π, h0, h1⟩ := exists_perm_two (show (0 : Fin 3) ≠ 1 by decide) hij
     refine ⟨Equiv.swap (Sum.inl i) (Sum.inr i) * Equiv.sumCongr π π,
       (Hp 3).mul_mem (swap_mem_Hp i) (sumCongr_mem_Hp π), ?_, ?_⟩
     · simp [h0]
     · simp only [Equiv.Perm.mul_apply, Equiv.sumCongr_apply, Sum.map_inl, h1]
       exact Equiv.swap_apply_of_ne_of_ne (by simpa using hij.symm) (by simp)
   · have hij : i ≠ j := fun h => hab (by rw [h])
-    obtain ⟨π, h0, h1⟩ := exists_perm_pair' (show (0 : Fin 3) ≠ 1 by decide) hij
+    obtain ⟨π, h0, h1⟩ := exists_perm_two (show (0 : Fin 3) ≠ 1 by decide) hij
     refine ⟨Equiv.swap (Sum.inl j) (Sum.inr j) * (Equiv.swap (Sum.inl i) (Sum.inr i) *
       Equiv.sumCongr π π),
       (Hp 3).mul_mem (swap_mem_Hp j) ((Hp 3).mul_mem (swap_mem_Hp i) (sumCongr_mem_Hp π)), ?_, ?_⟩

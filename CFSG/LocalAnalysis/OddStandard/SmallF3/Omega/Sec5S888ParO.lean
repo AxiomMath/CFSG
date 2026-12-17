@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5S888ParC
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -8,31 +10,17 @@ namespace CFSG.OddStandard.SmallF3.Omega
 
 variable {G : Type} [Group G] {K : Fin 4 → Subgroup G} {z : G}
 
-private lemma s888_mem_conjugate_iff {Y : Type*} [Group Y] {A : Subgroup Y} {g x : Y} :
-    x ∈ CFSG.conjugate A g ↔ g * x * g⁻¹ ∈ A := by
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    have h : g * (g⁻¹ * a * g) * g⁻¹ = a := by group
-    simpa [h] using ha
-  · intro h
-    exact ⟨g * x * g⁻¹, h, by simp [mul_assoc]⟩
-
 private lemma s888_conj_mem_iff {Y : Type*} [Group Y] {A : Subgroup Y} {g x : Y}
     (h : CFSG.conjugate A g = A) : g⁻¹ * x * g ∈ A ↔ x ∈ A := by
   constructor
   · intro hx
     rw [← h] at hx
-    have h' := s888_mem_conjugate_iff.mp hx
+    have h' := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hx
     rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group] at h'
   · intro hx
     rw [← h]
-    exact s888_mem_conjugate_iff.mpr (by
+    exact GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mpr (by
       rwa [show g * (g⁻¹ * x * g) * g⁻¹ = x by group])
-
-private lemma s888_mem_twoCoreIn_iff [Finite G] (hq : Sec5B517Quad K z) (i : Fin 4) {u : G} :
-    u ∈ twoCoreIn (K i) ↔ u ∈ K i ∧ u ^ 4 = 1 := by
-  rw [twoCoreIn_eq_inf hq i]
-  exact mem_inf_K_iff hq i
 
 private lemma s888_not_parNt_apply {g : G} {i : Fin 4} (h : ¬ ParNt K z g i) {q : G}
     (hq : q ∈ twoCoreIn (K i)) :
@@ -40,18 +28,6 @@ private lemma s888_not_parNt_apply {g : G} {i : Fin 4} (h : ¬ ParNt K z g i) {q
   by_contra hc
   push Not at hc
   exact h ⟨q, hq, hc.1, hc.2⟩
-
-private lemma s888_inv_conj_z {g : G} (hgz : g * z = z * g) : g⁻¹ * z * g = z := by
-  calc g⁻¹ * z * g = g⁻¹ * (z * g) := by group
-    _ = g⁻¹ * (g * z) := by rw [← hgz]
-    _ = z := by group
-
-private lemma s888_conj_inj {k x y : G} (h : k * x * k⁻¹ = k * y * k⁻¹) : x = y := by
-  have h' : k * x = k * y := by
-    calc k * x = (k * x * k⁻¹) * k := by group
-      _ = (k * y * k⁻¹) * k := by rw [h]
-      _ = k * y := by group
-  exact mul_left_cancel h'
 
 private lemma s888_cancel_conj {k a b : G} (hzk : z * k = k * z) (_hz2 : z * z = 1)
     (h : k * a * k⁻¹ = k * b * k⁻¹ ∨ k * a * k⁻¹ = (k * b * k⁻¹) * z) :
@@ -68,21 +44,9 @@ private lemma s888_cancel_conj {k a b : G} (hzk : z * k = k * z) (_hz2 : z * z =
         _ = k * (b * z) * k⁻¹ := by group
     exact s888_conj_inj (h.trans hkb)
 
-private lemma s888_commute_z_mul {a b : G} (ha : z * a = a * z) (hb : z * b = b * z) :
-    z * (a * b) = (a * b) * z := by
-  calc z * (a * b) = (z * a) * b := by rw [mul_assoc]
-    _ = (a * z) * b := by rw [ha]
-    _ = a * (z * b) := by rw [mul_assoc]
-    _ = a * (b * z) := by rw [hb]
-    _ = (a * b) * z := by rw [mul_assoc]
-
-private lemma s888_commute_z_inv {a : G} (ha : z * a = a * z) : z * a⁻¹ = a⁻¹ * z := by
-  have hc : Commute z a := (commute_iff_eq z a).mpr ha
-  exact hc.inv_right.eq
-
 private lemma s888_conj_mul_z_cancel {u X : G} (hz2 : z * z = 1) (hzu : z * u = u * z) :
     u * (X * z) * u⁻¹ * z = u * X * u⁻¹ := by
-  have hzu' : z * u⁻¹ = u⁻¹ * z := s888_commute_z_inv hzu
+  have hzu' : z * u⁻¹ = u⁻¹ * z := comm_inv hzu
   calc u * (X * z) * u⁻¹ * z = u * X * (z * u⁻¹) * z := by group
     _ = u * X * (u⁻¹ * z) * z := by rw [hzu']
     _ = u * X * u⁻¹ * (z * z) := by group
@@ -102,14 +66,14 @@ private lemma s888_not_nt_not_out [Finite G] (hq : Sec5B517Quad K z) (i : Fin 4)
   have hz2 : z * z = 1 := hq.z_sq
   have hy_mod : ∀ q ∈ K i, q ^ 4 = 1 → y * q * y⁻¹ = q ∨ y * q * y⁻¹ = q * z := by
     intro q hqK hq4
-    have hqmem : q ∈ twoCoreIn (K i) := (s888_mem_twoCoreIn_iff hq i).mpr ⟨hqK, hq4⟩
+    have hqmem : q ∈ twoCoreIn (K i) := (s888parC_mem_core hq i).mpr ⟨hqK, hq4⟩
     have hq1 : g⁻¹ * q * g = q ∨ g⁻¹ * q * g = q * z := s888_not_parNt_apply hNT hqmem
     have hkqK : k * q * k⁻¹ ∈ K i :=
       (K i).mul_mem ((K i).mul_mem hk hqK) ((K i).inv_mem hk)
     have hkq4 : (k * q * k⁻¹) ^ 4 = 1 := by rw [conj_pow, hq4]; simp
     have hq2 : g⁻¹ * (k * q * k⁻¹) * g = k * q * k⁻¹ ∨
         g⁻¹ * (k * q * k⁻¹) * g = (k * q * k⁻¹) * z :=
-      s888_not_parNt_apply hNT ((s888_mem_twoCoreIn_iff hq i).mpr ⟨hkqK, hkq4⟩)
+      s888_not_parNt_apply hNT ((s888parC_mem_core hq i).mpr ⟨hkqK, hkq4⟩)
     have hbase : g⁻¹ * (k * q * k⁻¹) * g =
         (g⁻¹ * k * g) * (g⁻¹ * q * g) * (g⁻¹ * k * g)⁻¹ := by group
     rcases hq1 with hq1 | hq1
@@ -125,8 +89,8 @@ private lemma s888_not_nt_not_out [Finite G] (hq : Sec5B517Quad K z) (i : Fin 4)
         · exact Or.inr (by rw [← hL]; exact h)
       exact s888_cancel_conj hzk hz2 hstep
     · have hzky : z * (k * y) = (k * y) * z :=
-        s888_commute_z_mul hzk (hq.z_comm hyK)
-      have hzkyinv : z * (k * y)⁻¹ = (k * y)⁻¹ * z := s888_commute_z_inv hzky
+        comm_mul_of hzk (hq.z_comm hyK)
+      have hzkyinv : z * (k * y)⁻¹ = (k * y)⁻¹ * z := comm_inv hzky
       have hL : g⁻¹ * (k * q * k⁻¹) * g = (k * (y * q * y⁻¹) * k⁻¹) * z := by
         calc g⁻¹ * (k * q * k⁻¹) * g =
             (g⁻¹ * k * g) * (g⁻¹ * q * g) * (g⁻¹ * k * g)⁻¹ := hbase
@@ -159,7 +123,7 @@ private lemma s888_not_nt_not_out [Finite G] (hq : Sec5B517Quad K z) (i : Fin 4)
     have e : g⁻¹ * k * g * k⁻¹ = k * y * k⁻¹ := by rw [hky']
     rw [e, conj_pow, hy4]
     simp
-  exact (s888_mem_twoCoreIn_iff hq i).mpr ⟨hmem, h4⟩
+  exact (s888parC_mem_core hq i).mpr ⟨hmem, h4⟩
 
 private lemma s888_not_out_not_nt [Finite G] (hq : Sec5B517Quad K z) (i : Fin 4) {g : G}
     (hgz : g * z = z * g) (hgK : CFSG.conjugate (K i) g = K i)
@@ -168,9 +132,9 @@ private lemma s888_not_out_not_nt [Finite G] (hq : Sec5B517Quad K z) (i : Fin 4)
     (hOUT : ∀ k ∈ K i, g⁻¹ * k * g * k⁻¹ ∈ twoCoreIn (K i)) :
     ¬ ParNt K z g i := by
   rintro ⟨q, hqmem, hqne1, hqne2⟩
-  have hqK : q ∈ K i := ((s888_mem_twoCoreIn_iff hq i).mp hqmem).1
-  have hq4 : q ^ 4 = 1 := ((s888_mem_twoCoreIn_iff hq i).mp hqmem).2
-  have hgz' : g⁻¹ * z * g = z := s888_inv_conj_z hgz
+  have hqK : q ∈ K i := ((s888parC_mem_core hq i).mp hqmem).1
+  have hq4 : q ^ 4 = 1 := ((s888parC_mem_core hq i).mp hqmem).2
+  have hgz' : g⁻¹ * z * g = z := fus_inv_mul_eq_of_comm hgz
   rcases hq.sq_of_pow4 hqK hq4 with hsq | hsq
   · rcases hq.eq_of_sq hqK hsq with h1 | hz
     · exact hqne1 (by rw [h1]; simp)
@@ -192,8 +156,8 @@ private lemma s888_not_out_not_nt [Finite G] (hq : Sec5B517Quad K z) (i : Fin 4)
     have hkkK : k * k ∈ K i := (K i).mul_mem hk hk
     set u : G := g⁻¹ * k * g * k⁻¹ with hu_def
     have hu : u ∈ twoCoreIn (K i) := by rw [hu_def]; exact hOUT k hk
-    have huK : u ∈ K i := ((s888_mem_twoCoreIn_iff hq i).mp hu).1
-    have hu4 : u ^ 4 = 1 := ((s888_mem_twoCoreIn_iff hq i).mp hu).2
+    have huK : u ∈ K i := ((s888parC_mem_core hq i).mp hu).1
+    have hu4 : u ^ 4 = 1 := ((s888parC_mem_core hq i).mp hu).2
     have hgk : g⁻¹ * k * g = u * k := by rw [hu_def]; group
     set X : G := (k * k) * q * (k * k)⁻¹ with hX_def
     have hXK : X ∈ K i := by
@@ -218,7 +182,7 @@ private lemma s888_not_out_not_nt [Finite G] (hq : Sec5B517Quad K z) (i : Fin 4)
           _ = (u * k) * (g⁻¹ * q * g) * (u * k)⁻¹ := by rw [hgk]
           _ = u * (k * (g⁻¹ * q * g) * k⁻¹) * u⁻¹ := by group
           _ = u * X * u⁻¹ := by rw [hkb]
-      · have hzkinv : z * k⁻¹ = k⁻¹ * z := s888_commute_z_inv (hq.z_comm hk)
+      · have hzkinv : z * k⁻¹ = k⁻¹ * z := comm_inv (hq.z_comm hk)
         have hkb : k * (g⁻¹ * q * g) * k⁻¹ = X * z := by
           rw [hb, hX_def]
           calc k * ((k * q * k⁻¹) * z) * k⁻¹ = k * (k * q * k⁻¹) * (z * k⁻¹) := by

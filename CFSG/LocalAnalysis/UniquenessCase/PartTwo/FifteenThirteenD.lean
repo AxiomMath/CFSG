@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveShort
 public import CFSG.LocalAnalysis.WeakClosure81.SixNine
 public import CFSG.LocalAnalysis.WeakClosure81.SixThirteenConj
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -13,16 +14,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem conjSubgroup_inv_le_iff (B M : Subgroup G) (g : G) :
-    conjSubgroup B g⁻¹ ≤ M ↔ B ≤ conjSubgroup M g :=
-  (E3.le_conjSubgroup_iff_inv_le g).symm
-
-omit [Finite G] in
-private theorem conjSub_eq_conjSubgroup_inv (h : G) (A : Subgroup G) :
-    CFSG.Quasithin.A1b.conjSub h A = conjSubgroup A h⁻¹ := by
-  rw [CFSG.Quasithin.A1b.conjSub, conjSubgroup, inv_inv]
 
 omit [Finite G] in
 private theorem twoFirst_conj {n : ℕ} {M V : Subgroup G} (y g : G) :
@@ -101,7 +92,7 @@ private theorem inCalO2_conj {n : ℕ} {M V₀ V : Subgroup G} (y g : G) :
       ¬ IsPGroup 2 (V ⊔ conjSubgroup V g : Subgroup G) := by
     have hsup : conjSubgroup V y ⊔ conjSubgroup (conjSubgroup V y) (y⁻¹ * g * y) =
         conjSubgroup (V ⊔ conjSubgroup V g) y := by
-      rw [hVg, conjSubgroup_sup]
+      rw [hVg, WeakClosure81.nineThree_conj_sup]
     rw [hsup]
     constructor
     · intro h hP
@@ -149,7 +140,7 @@ theorem s15_Thirteen_exists_A_K (D : Data G) (h126 : R126 D) {V₀ V : Subgroup 
     · refine E3.wClos_le_of_forall fun A hA => ?_
       obtain ⟨hAT, g, hAg, hmg⟩ := hA
       have hVg2 : IsPGroup 2 (conjSubgroup V g) :=
-        E3.isPGroup_conjSubgroup (B2F.isPGroup_of_isElemAbelian hV) g
+        E3.isPGroup_conjSubgroup (G92.isPGroup_two_of_elem hV) g
       have hAeq : A = conjSubgroup V g := (E3.mQuot_eq_zero_iff hVg2 hAg).1 hmg
       rw [hAeq]
       refine le_iSup₂_of_le (conjSubgroup V g) ⟨g, rfl, (hAeq ▸ hAT).trans hTH₀⟩ ?_
@@ -191,7 +182,7 @@ private theorem six_nine_two_core_of_isE {M V H S A K : Subgroup G}
     ∃ g ∈ K, InCalO2 n M ⊥ V g := by
   obtain ⟨hAS, x, hAx, hmx⟩ := hA
   have hAi : E3.mQuot V A ≤ i := (E3.mQuot_conj_eq hV hAV hAx).trans_le hmx.le
-  have hAab : IsElemAbelian 2 A := B2F.isElemAbelian_mono hAV hV
+  have hAab : IsElemAbelian 2 A := Fan86.Sigma3.elem_mono hAV hV
   have hAK : A ≤ K := (E3.card_le_of_isE hS hAS hAab hK).1
   have hijk : i + k ≤ n := by omega
   set Q := E3.cClos V n (pCoreOf 2 K) with hQ
@@ -219,11 +210,11 @@ private theorem six_nine_two_core_of_isE {M V H S A K : Subgroup G}
     apply hEne
     rw [Subgroup.commutator_comm]
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.2 hQA
-  have hBab : IsElemAbelian 2 B := B2F.isElemAbelian_mono inf_le_left hAab
-  have hB2 : IsPGroup 2 B := B2F.isPGroup_of_isElemAbelian hBab
+  have hBab : IsElemAbelian 2 B := Fan86.Sigma3.elem_mono inf_le_left hAab
+  have hB2 : IsPGroup 2 B := G92.isPGroup_two_of_elem hBab
   have hBAm : E3.mQuot A B ≤ k := by
     obtain ⟨-, hcard⟩ := E3.card_le_of_isE hS hAS hAab hK
-    have hA2 : IsPGroup 2 A := B2F.isPGroup_of_isElemAbelian hAab
+    have hA2 : IsPGroup 2 A := G92.isPGroup_two_of_elem hAab
     have e := E3.card_eq_two_pow_mul hA2 (inf_le_left : B ≤ A)
     rw [e] at hcard
     have := Nat.le_of_mul_le_mul_right hcard Nat.card_pos
@@ -252,7 +243,7 @@ private theorem six_nine_two_core_of_isE {M V H S A K : Subgroup G}
       simp only [commutatorElement_def]; group
     rw [e]
     exact V.mul_mem hv h2
-  have hA2 : IsPGroup 2 A := B2F.isPGroup_of_isElemAbelian hAab
+  have hA2 : IsPGroup 2 A := G92.isPGroup_two_of_elem hAab
   obtain ⟨g, hgK, hgnon2⟩ := exists_not_isPGroup_sup_conj_of_not_le_pCore hAK hA2 hAne
   have hWnorm : K ≤ Subgroup.normalizer (W : Set G) := by
     rw [hW]
@@ -300,14 +291,14 @@ private theorem six_nine_two_core_of_isE {M V H S A K : Subgroup G}
     exact ((Subgroup.mem_centralizer_iff.1 (heC_of_Q (hE_le_Q he)) b (hBginv_le_W hb))).symm
   have hBg_le_M : conjSubgroup B g ≤ M := hBg_le_CGE.trans hCGE
   have hBginv_le_M : conjSubgroup B g⁻¹ ≤ M := hBginv_le_CGE.trans hCGE
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hV
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
   have hnotVg : ¬ conjSubgroup V g ≤ M :=
     not_conjSubgroup_le_normalizer_of_not_isPGroup hV2 hAV hM hgnon2
   have hnotVMg : ¬ V ≤ conjSubgroup M g :=
     not_le_conjSubgroup_of_not_isPGroup hV2 hAV hMnorm hgnon2
-  have hB_le_Mg : B ≤ conjSubgroup M g := (conjSubgroup_inv_le_iff B M g).1 hBginv_le_M
+  have hB_le_Mg : B ≤ conjSubgroup M g := (WeakClosure81.conjSubgroup_inv_le_iff B M g).1 hBginv_le_M
   have hE_le_Mg : ⁅A, Q⁆ ≤ conjSubgroup M g :=
-    (conjSubgroup_inv_le_iff (⁅A, Q⁆) M g).1 hEginv_le_M
+    (WeakClosure81.conjSubgroup_inv_le_iff (⁅A, Q⁆) M g).1 hEginv_le_M
   have hmVg : E3.mQuot V (conjSubgroup M g) ≤ n :=
     (le_of_eq (mQuot_inf_left V (conjSubgroup M g)).symm).trans
       ((E3.mQuot_mono (le_inf (inf_le_left.trans hAV) hB_le_Mg)).trans hmB)
@@ -322,9 +313,9 @@ private theorem six_nine_two_core_of_isE {M V H S A K : Subgroup G}
     · intro h; exact absurd rfl h
     · intro h; exact absurd rfl h
   have hrkB : rk ↥V = E3.mQuot V B + rk ↥B := by
-    have h := E3.card_eq_two_pow_mul (B2F.isPGroup_of_isElemAbelian hV)
+    have h := E3.card_eq_two_pow_mul (G92.isPGroup_two_of_elem hV)
       (inf_le_left.trans hAV : B ≤ V)
-    rw [card_eq_two_pow_of_isPGroup (B2F.isPGroup_of_isElemAbelian hV),
+    rw [card_eq_two_pow_of_isPGroup (G92.isPGroup_two_of_elem hV),
       card_eq_two_pow_of_isPGroup hB2, ← pow_add] at h
     exact Nat.pow_right_injective (le_refl 2) h
   have hTwoFirst : TwoFirst n M V g := by
@@ -361,11 +352,11 @@ private theorem six_nine_two_core_of_isE {M V H S A K : Subgroup G}
       have h1 : rk ↥(conjSubgroup V g) = E3.mQuot (conjSubgroup V g) (conjSubgroup B g) +
           rk ↥(conjSubgroup B g) := by
         have h := E3.card_eq_two_pow_mul
-          (E3.isPGroup_conjSubgroup (B2F.isPGroup_of_isElemAbelian hV) g)
+          (E3.isPGroup_conjSubgroup (G92.isPGroup_two_of_elem hV) g)
           (E3.conjSubgroup_mono_left g (inf_le_left.trans hAV) :
             conjSubgroup B g ≤ conjSubgroup V g)
         rw [card_eq_two_pow_of_isPGroup
-          (E3.isPGroup_conjSubgroup (B2F.isPGroup_of_isElemAbelian hV) g),
+          (E3.isPGroup_conjSubgroup (G92.isPGroup_two_of_elem hV) g),
           card_eq_two_pow_of_isPGroup hBg2, ← pow_add] at h
         exact Nat.pow_right_injective (le_refl 2) h
       rw [E3.rk_conjSubgroup] at h1
@@ -464,7 +455,7 @@ theorem conjSubgroup_inf_ne_bot_of_mQuot_le {n : ℕ} {M V₀ V : Subgroup G} {g
     (V₀ := conjSubgroup V₀ g) (V := conjSubgroup V g) (g := g⁻¹)
     (E3.isPGroup_conjSubgroup hV g) (by rw [← E3.conjSubgroup_normalizer, hMnorm])
     (by rw [← E3.conjSubgroup_normalizer]; exact E3.conjSubgroup_mono_left g hV₀M)
-    (E3.isPGroup_conjSubgroup hV₀ g) (fun h0 => hV₀ne (conjSubgroup_eq_bot_iff.1 h0))
+    (E3.isPGroup_conjSubgroup hV₀ g) (fun h0 => hV₀ne (Vol2.Ch11.SecB.conjSubgroup_eq_bot_iff.1 h0))
     (by rwa [E3.rParam_conj]) (by rwa [conjSubgroup_conjSubgroup_inv])
   rwa [conjSubgroup_conjSubgroup_inv] at h
 
@@ -498,7 +489,7 @@ theorem s15_Thirteen_six_nine (D : Data G) {V₀ V : Subgroup G} (h : Hyp125 D V
   obtain ⟨hAS, x, hAx, hmx⟩ := hA
   have hVx : IsElemAbelian 2 (conjSubgroup V x) := E3.isElemAbelian_conjSubgroup hV x
   have hAeq : A = conjSubgroup V x := by
-    have hVx2 : IsPGroup 2 (conjSubgroup V x) := B2F.isPGroup_of_isElemAbelian hVx
+    have hVx2 : IsPGroup 2 (conjSubgroup V x) := G92.isPGroup_two_of_elem hVx
     exact (E3.mQuot_eq_zero_iff hVx2 hAx).1 hmx
   have hMne : D.M ≠ ⊤ := by
     obtain ⟨H₀, hH₀, -⟩ := h.2
@@ -510,7 +501,7 @@ theorem s15_Thirteen_six_nine (D : Data G) {V₀ V : Subgroup G} (h : Hyp125 D V
       rw [hz1]
       exact Subgroup.one_mem _)
   have hrkV : E3.rParam V ≤ (rk ↥V : ℕ∞) := by
-    rw [← CFSG.LocalAnalysis.WeakClosure81.mQuot_bot V]
+    rw [← WeakClosure81.nineStep6b_mQuot_bot V]
     refine E3.rParam_le_mQuot (bot_le : (⊥ : Subgroup G) ≤ V) ?_
     rw [hcentbot, Hyp125.normalizer_eq h]
     exact fun htop => hMne (top_le_iff.1 htop)
@@ -542,8 +533,8 @@ theorem s15_Thirteen_six_nine (D : Data G) {V₀ V : Subgroup G} (h : Hyp125 D V
       exact hg
     exact (inCalO2_conj x (x * g * x⁻¹)).1 hg'
   obtain ⟨X, g, hX, hg⟩ := hbot
-  exact ⟨X, g, hX, (inCalO2_iff_inCalO2_bot (B2F.isPGroup_of_isElemAbelian hV)
+  exact ⟨X, g, hX, (inCalO2_iff_inCalO2_bot (G92.isPGroup_two_of_elem hV)
     (Hyp125.normalizer_eq h) h.pairFacts.le_normalizer₀
-    (B2F.isPGroup_of_isElemAbelian h.pairFacts.elemAbelian₀) hr).2 hg⟩
+    (G92.isPGroup_two_of_elem h.pairFacts.elemAbelian₀) hr).2 hg⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

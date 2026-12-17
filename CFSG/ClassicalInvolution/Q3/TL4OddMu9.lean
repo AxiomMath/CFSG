@@ -47,12 +47,12 @@ theorem hyp51_of_three_vertices {t u w : G} (ht : t * t = 1) (hu : u * u = 1)
   have huw : u * w = w * u := DeltaClosure.comm_of_mem_elemAbelian hE
     (Subgroup.subset_closure (by simp)) (Subgroup.subset_closure (by simp))
   rcases mem_closure_three_cases hw2 htw huw hc with h | ⟨e, he, rfl⟩
-  · rcases T3CII.closure_pair_cases ht hu htu h with rfl | rfl | rfl | rfl
+  · rcases TypeCSetup.mem_closure_pair ht hu htu h with rfl | rfl | rfl | rfl
     · exact absurd rfl hc1
     · exact vt
     · exact vu
     · exact vtu
-  · rcases T3CII.closure_pair_cases ht hu htu he with rfl | rfl | rfl | rfl
+  · rcases TypeCSetup.mem_closure_pair ht hu htu he with rfl | rfl | rfl | rfl
     · rwa [one_mul]
     · exact vtw
     · exact vuw
@@ -148,7 +148,7 @@ theorem StarFrameAt.not_mem_closure (hL : TightLargeHypR r n Y R S t)
     (hF : StarFrameAt R t J K'' u w) : w ∉ Subgroup.closure ({t, u} : Set Y) := by
   have ht := hL.datum.isUniqueInvolution_core
   intro hmem
-  rcases T3CII.closure_pair_cases ht.sq hF.invJ.sq (hF.comm_tu hL) hmem with h | h | h | h
+  rcases TypeCSetup.mem_closure_pair ht.sq hF.invJ.sq (hF.comm_tu hL) hmem with h | h | h | h
   · exact hF.invK.ne_one h
   · exact hF.memK.2.1 (eq_core_of_isUniqueInvolution hL hF.memK.1 (h ▸ hF.invK))
   · exact hF.star.2.1 (noTwins_of_large hL J hF.memJ.1 K'' ⟨hF.memK.1, u, hF.invJ, h ▸ hF.invK⟩)
@@ -156,7 +156,7 @@ theorem StarFrameAt.not_mem_closure (hL : TightLargeHypR r n Y R S t)
 
 theorem StarFrameAt.isElemAbelian (hL : TightLargeHypR r n Y R S t)
     (hF : StarFrameAt R t J K'' u w) : IsElemAbelian 2 (Subgroup.closure ({t, u, w} : Set Y)) :=
-  T8T.isElemAbelian_closure_three hL.datum.isUniqueInvolution_core.sq hF.invJ.sq hF.invK.sq
+  ConnectedA2.isElemAbelian_closure_triple hL.datum.isUniqueInvolution_core.sq hF.invJ.sq hF.invK.sq
     (hF.comm_tu hL) (hF.comm_tw hL) (hF.comm_uw hL)
 
 theorem StarFrameAt.natCard (hL : TightLargeHypR r n Y R S t) (hF : StarFrameAt R t J K'' u w) :

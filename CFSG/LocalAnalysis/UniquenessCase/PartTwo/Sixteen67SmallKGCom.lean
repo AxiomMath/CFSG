@@ -1,31 +1,13 @@
 module
 
 public import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Small
 
 open CFSG.Open Subgroup
-
-theorem s1667_kg_conjNormal_injective {Q : Type} [Group Q] (J : Subgroup Q) [J.Normal]
-    (hC : centralizer (J : Set Q) = ⊥) :
-    Function.Injective (MulAut.conjNormal : Q →* MulAut ↥J) := by
-  rw [injective_iff_map_eq_one]
-  intro q hq
-  have hcomm : q ∈ centralizer (J : Set Q) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro j hj
-    have h2 : q * j * q⁻¹ = j := by
-      have hh : ((MulAut.conjNormal q ⟨j, hj⟩ : ↥J) : Q) = ((1 : MulAut ↥J) ⟨j, hj⟩ : Q) :=
-        congrArg (fun y : ↥J => (y : Q)) (DFunLike.congr_fun hq ⟨j, hj⟩)
-      rw [MulAut.conjNormal_apply q ⟨j, hj⟩] at hh
-      simpa [MulAut.one_apply] using hh
-    have h3 : q * j = j * q := by
-      have hh : (q * j * q⁻¹) * q = j * q := congrArg (· * q) h2
-      simpa [mul_assoc] using hh
-    exact h3.symm
-  exact Subgroup.mem_bot.mp (hC ▸ hcomm)
 
 theorem s1667_kg_mem_iff_conjNormal_mem_range {Q : Type} [Group Q] (J : Subgroup Q) [J.Normal]
     (hC : centralizer (J : Set Q) = ⊥) (q : Q) :
@@ -36,40 +18,9 @@ theorem s1667_kg_mem_iff_conjNormal_mem_range {Q : Type} [Group Q] (J : Subgroup
   · intro hq
     obtain ⟨j, hj⟩ := MonoidHom.mem_range.mp hq
     have hqj : (j : Q) = q :=
-      s1667_kg_conjNormal_injective J hC (by rw [MulAut.conjNormal_val, hj])
+      conjNormal_injective_of_centralizer_eq_bot J hC (by rw [MulAut.conjNormal_val, hj])
     rw [← hqj]
     exact j.2
-
-theorem s1667_kg_mem_normalizer_zpowers_of_inv {Q : Type} [Group Q] {x s : Q}
-    (hsx : s * x * s⁻¹ = x⁻¹) : s ∈ normalizer ((zpowers x : Subgroup Q) : Set Q) := by
-  have h1 : s * x⁻¹ * s⁻¹ = x := by
-    have := congrArg (·⁻¹) hsx
-    simpa [mul_assoc] using this
-  have hinv : s⁻¹ * x * s = x⁻¹ := by
-    calc s⁻¹ * x * s = s⁻¹ * (s * x⁻¹ * s⁻¹) * s := by rw [h1]
-      _ = x⁻¹ := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    obtain ⟨n, hn⟩ := mem_zpowers_iff.mp hh
-    refine mem_zpowers_iff.mpr ⟨-n, ?_⟩
-    rw [← hn, ← conj_zpow, hsx, zpow_neg, ← inv_zpow]
-  · intro hh
-    obtain ⟨n, hn⟩ := mem_zpowers_iff.mp hh
-    refine mem_zpowers_iff.mpr ⟨-n, ?_⟩
-    have h3 : h = s⁻¹ * (s * h * s⁻¹) * s := by group
-    have h2 : s⁻¹ * x ^ n * s = (s⁻¹ * x * s) ^ n := by
-      have := conj_zpow (a := s⁻¹) (b := x) (i := n)
-      simpa using this.symm
-    rw [h3, ← hn, h2, hinv, inv_zpow, zpow_neg]
-
-theorem s1667_kg_mem_normalizer_zpowers_of_mem_centralizer {Q : Type} [Group Q] {x t : Q}
-    (ht : t ∈ centralizer ({x} : Set Q)) : t ∈ normalizer ((zpowers x : Subgroup Q) : Set Q) := by
-  have h : t ∈ centralizer ((zpowers x : Subgroup Q) : Set Q) := by
-    rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-    exact ht
-  exact Subgroup.centralizer_le_normalizer _ h
 
 theorem s1667_kg_four_dvd_card {Q : Type} [Group Q] [Finite Q] {A : Subgroup Q}
     (hA : IsElemAbelian 2 A) (h4 : 4 ≤ Nat.card A) : 4 ∣ Nat.card A := by
@@ -86,24 +37,6 @@ theorem s1667_kg_four_dvd_card {Q : Type} [Group Q] [Finite Q] {A : Subgroup Q}
   rw [show (4 : ℕ) = 2 ^ 2 by norm_num, ← pow_add]
   congr 1
   omega
-
-theorem s1667_kg_card_le_two_of_le_cyclic {Q : Type} [Group Q] [Finite Q] {Z B : Subgroup Q}
-    (hZ : IsCyclic ↥Z) (hB : B ≤ Z) (hE : IsElemAbelian 2 B) : Nat.card B ≤ 2 := by
-  have : IsCyclic (B.subgroupOf Z) := Subgroup.isCyclic _
-  have : IsCyclic ↥B :=
-    isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe hB).toMonoidHom
-      (Subgroup.subgroupOfEquivOfLe hB).surjective
-  obtain ⟨b, hb⟩ := IsCyclic.exists_generator (α := ↥B)
-  have hb2 : b ^ 2 = 1 := Subtype.ext (by simpa using hE.2 (b : Q) b.2)
-  rw [← orderOf_eq_card_of_forall_mem_zpowers hb]
-  exact Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one hb2)
-
-theorem s1667_kg_exists_generator {Q : Type} [Group Q] {T : Subgroup Q} (hT : IsCyclic ↥T) :
-    ∃ g ∈ T, ∀ t ∈ T, t ∈ zpowers g := by
-  obtain ⟨g, hg⟩ := hT.exists_generator
-  refine ⟨g, g.2, fun t ht => ?_⟩
-  obtain ⟨n, hn⟩ := mem_zpowers_iff.mp (hg ⟨t, ht⟩)
-  exact mem_zpowers_iff.mpr ⟨n, by simpa using congrArg Subtype.val hn⟩
 
 theorem s1667_kg_sq_comm_of_cyclic {Q : Type} [Group Q] (J : Subgroup Q) [J.Normal] {x g : Q}
     (hgJ : g ∈ J) (hgx : g ∈ centralizer ({x} : Set Q))

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.Orth.OrthL1
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -10,33 +12,6 @@ namespace CFSG.CGT.PushingUpLit.Orth
 open Equiv
 
 variable {G : Type*} [Group G] {M Q : Subgroup G}
-
-theorem exists_mem_normalizer_of_lt' [Finite G] {V W : Subgroup G} (hW : IsPGroup 2 W)
-    (hVW : V < W) : ∃ w ∈ W, w ∉ V ∧ w ∈ Subgroup.normalizer (V : Set G) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Group.IsNilpotent W := hW.isNilpotent
-  have hlt : V.subgroupOf W < ⊤ := by
-    refine lt_of_le_of_ne le_top fun h => hVW.ne (le_antisymm hVW.le ?_)
-    intro w hw
-    have : (⟨w, hw⟩ : W) ∈ V.subgroupOf W := by rw [h]; exact Subgroup.mem_top _
-    exact Subgroup.mem_subgroupOf.mp this
-  obtain ⟨w, hwN, hwV⟩ := IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
-  refine ⟨w, w.2, fun h => hwV (Subgroup.mem_subgroupOf.mpr h), ?_⟩
-  rw [Subgroup.mem_normalizer_iff]
-  intro r
-  constructor
-  · intro hr
-    have := (Subgroup.mem_normalizer_iff.mp hwN ⟨r, hVW.le hr⟩).mp
-      (Subgroup.mem_subgroupOf.mpr hr)
-    exact Subgroup.mem_subgroupOf.mp this
-  · intro hr
-    have hrW : r ∈ W := by
-      have h1 : (w : G) * r * (w : G)⁻¹ ∈ W := hVW.le hr
-      have : r = (w : G)⁻¹ * ((w : G) * r * (w : G)⁻¹) * w := by group
-      rw [this]
-      exact W.mul_mem (W.mul_mem (W.inv_mem w.2) h1) w.2
-    have := (Subgroup.mem_normalizer_iff.mp hwN ⟨r, hrW⟩).mpr (Subgroup.mem_subgroupOf.mpr hr)
-    exact Subgroup.mem_subgroupOf.mp this
 
 def prodSub (K P T : Subgroup G) (hP : ∀ k ∈ K, ∀ p ∈ P, k * p * k⁻¹ ∈ P) (hT : T ≤ K) :
     Subgroup G where
@@ -306,7 +281,7 @@ theorem centralizer_le_M_of_conj {v w : Vec5} {m : G} (hm : m ∈ M) (h : m * C.
     Subgroup.centralizer ({C.elt w} : Set G) ≤ M := by
   intro x hx
   have h1 : m⁻¹ * x * m ∈ Subgroup.centralizer ({C.elt v} : Set G) := by
-    apply mem_centralizer_of_conj_eq
+    apply Monster.GMS.mem_centralizer_of_conj_eq
     have hx' := Subgroup.mem_centralizer_iff.1 hx (C.elt w) (Set.mem_singleton _)
     calc m⁻¹ * x * m * C.elt v * (m⁻¹ * x * m)⁻¹
         = m⁻¹ * (x * (m * C.elt v * m⁻¹) * x⁻¹) * m := by group

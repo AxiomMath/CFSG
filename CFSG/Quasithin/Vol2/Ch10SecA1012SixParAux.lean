@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecASL2OverAux
 public import CFSG.Quasithin.Vol2.Ch10SecAShapeCard
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -27,7 +31,7 @@ theorem eq_of_isSylowTwoOf_le {Q : Type*} [Group Q] [Finite Q] {P R : Subgroup Q
     exact Subgroup.card_subgroup_dvd_card R
   obtain ⟨b, hb⟩ := IsPGroup.iff_card.mp hP2
   rw [ha, hb] at hRd
-  have hab := le_of_two_pow_dvd hodd hRd
+  have hab := StandardType.ggAKFG_le_of_two_pow_dvd hodd hRd
   refine Subgroup.eq_of_le_of_card_ge hPR ?_
   rw [ha, hb]
   exact Nat.pow_le_pow_right (by norm_num) hab
@@ -75,10 +79,10 @@ theorem exists_SL_two_of_cases12
     · exfalso
       subst hf
       rw [Nat.card_congr e.toEquiv, CFSG.LieType.Ree.suzuki_order hK] at h60
-      exact three_not_dvd_card_suzuki a (h60 ▸ (by norm_num : 3 ∣ 60))
+      exact not_three_dvd_suzuki_order a (h60 ▸ (by norm_num : 3 ∣ 60))
     · exfalso
       obtain ⟨e⟩ := he
-      rw [Nat.card_congr e.toEquiv, card_SL_three_zmod_two] at h60
+      rw [Nat.card_congr e.toEquiv, E9P2.FinL3.card_sl3] at h60
       norm_num at h60
 
 end CFSG.Quasithin.Vol2.Ch10.SecA

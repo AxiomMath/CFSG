@@ -253,3 +253,152 @@ variable (τ : Tag) (R : Type*) [CommRing R]
   rootSpan τ R {α | IsRoot τ α ∧ height α < 0}
 
 end CFSG.Blueprint.Chevalley
+
+end
+
+namespace CFSG.Quasithin.SmithCurtis.Chev
+open CFSG.Blueprint.Chevalley
+open scoped Pointwise
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem rootSpan_singleton
+    (α : Fin τ.rank → ℤ) :
+    rootSpan τ K {α} = rootSubgroup τ K α := by
+  simp [rootSpan]
+
+end CFSG.Quasithin.SmithCurtis.Chev
+
+namespace CFSG.SeitzReduction.E8Pilot
+open Subgroup
+open CFSG.Blueprint.Chevalley
+variable {K : Type} [Field K]
+
+public theorem rootSpan_mono_E8 {S T : Set (Fin (Tag.rank .E8) → ℤ)} (h : S ⊆ T) :
+    rootSpan .E8 K S ≤ rootSpan .E8 K T :=
+  iSup₂_le fun α hα => le_iSup₂_of_le (f := fun α (_ : α ∈ T) => rootSubgroup .E8 K α) α (h hα)
+    le_rfl
+
+end CFSG.SeitzReduction.E8Pilot
+
+namespace CFSG.SeitzReduction.E7Pilot
+open Subgroup
+open CFSG.Blueprint.Chevalley
+open scoped commutatorElement Pointwise
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K]
+
+public theorem rootSpan_pair_E7 (γ : Fin (Tag.rank .E7) → ℤ) :
+    rootSpan .E7 K {γ, -γ} = rootSubgroup .E7 K γ ⊔ rootSubgroup .E7 K (-γ) := by
+  simp only [rootSpan]
+  exact iSup_pair
+
+end CFSG.SeitzReduction.E7Pilot
+
+namespace CFSG.Blueprint.Chevalley
+open scoped Nat
+variable (τ : Tag)
+
+public theorem pinnedSign_eq (α : Fin τ.rank → ℤ) :
+    (pinnedData τ α).2.2 = 1 ∨ (pinnedData τ α).2.2 = -1 := by
+  unfold pinnedData
+  split_ifs <;> simp
+
+end CFSG.Blueprint.Chevalley
+
+namespace CFSG.StandardType.GGOppRadExc
+open CFSG.Blueprint.Chevalley
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem _root_.CFSG.Quasithin.SmithCurtis.Chev.rootSubgroup_le_posUnipotent' {α : Fin τ.rank → ℤ} (hα : IsRoot τ α)
+    (hpos : 0 < height α) : rootSubgroup τ K α ≤ posUnipotent τ K :=
+  le_biSup (rootSubgroup τ K) (show α ∈ {α | IsRoot τ α ∧ 0 < height α} from ⟨hα, hpos⟩)
+
+end CFSG.StandardType.GGOppRadExc
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open scoped Matrix
+set_option linter.unusedSectionVars false
+variable {Ω : Type} [Field Ω]
+
+public theorem twLine_rootSpan_mono {S T : Set (Fin Tag.E6.rank → ℤ)} (h : S ⊆ T) :
+    rootSpan Tag.E6 Ω S ≤ rootSpan Tag.E6 Ω T :=
+  iSup₂_le fun α hα => le_iSup₂_of_le α (h hα) le_rfl
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three
+
+namespace CFSG.ComponentClassification.RankTwoExceptional.E7Sec8
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open Subgroup
+
+public theorem rootSpan_le_of_subset_e7
+    {τ : Tag} {R : Type} [CommRing R] {S T : Set (Fin τ.rank → ℤ)} (h : S ⊆ T) :
+    rootSpan τ R S ≤ rootSpan τ R T :=
+  biSup_mono h
+
+end CFSG.ComponentClassification.RankTwoExceptional.E7Sec8
+
+namespace CFSG.StandardType.FrameRoute.FS81
+open CFSG.Blueprint.Chevalley
+
+public theorem _root_.CFSG.StandardType.GGSixE6Two.e6TwoT31_rootSpan_pair {τ : Tag} {K : Type} [Field K]
+    (a b : Fin τ.rank → ℤ) :
+    rootSpan τ K ({a, b} : Set (Fin τ.rank → ℤ)) = rootSubgroup τ K a ⊔ rootSubgroup τ K b := by
+  simp only [rootSpan]
+  exact iSup_pair
+
+end CFSG.StandardType.FrameRoute.FS81
+
+namespace CFSG.ComponentClassification.Foote5.OddLieCore.Exc
+open CFSG
+open Subgroup
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+variable {τ : Tag} {K : Type} [Field K]
+
+public theorem rootSpan_empty :
+    rootSpan τ K (∅ : Set (Fin τ.rank → ℤ)) = ⊥ := by
+  simp [rootSpan]
+
+end CFSG.ComponentClassification.Foote5.OddLieCore.Exc
+
+namespace CFSG.SeitzReduction
+open CFSG.Blueprint.Chevalley
+variable {K : Type} [Field K]
+
+public theorem classDescent_rootSpan_mono
+    {τ : Tag} {S T : Set (Fin τ.rank → ℤ)} (h : S ⊆ T) : rootSpan τ K S ≤ rootSpan τ K T :=
+  iSup₂_le fun α hα => le_iSup₂_of_le α (h hα) le_rfl
+
+end CFSG.SeitzReduction
+
+namespace CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+set_option linter.unusedSectionVars false
+variable {τ : Tag} {K : Type} [Field K]
+
+end CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis
+
+namespace CFSG.LieType.Chevalley
+open CFSG.Blueprint.Chevalley
+
+public theorem _root_.CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem
+    {τ : Tag} {K : Type} [Field K] {S : Set (Fin τ.rank → ℤ)}
+    {α : Fin τ.rank → ℤ} (hα : α ∈ S) : rootSubgroup τ K α ≤ rootSpan τ K S :=
+  le_iSup₂_of_le α hα le_rfl
+
+end CFSG.LieType.Chevalley
+
+namespace CFSG.StandardType.FrameRoute.FS81
+open CFSG.Blueprint.Chevalley
+
+public theorem _root_.CFSG.RankThree.PartOne.KE.rootSpan_union_eq {τ : Tag} {K : Type} [Field K]
+    (S T : Set (Fin τ.rank → ℤ)) :
+    rootSpan τ K (S ∪ T) = rootSpan τ K S ⊔ rootSpan τ K T := by
+  simp only [rootSpan]
+  exact iSup_union
+
+end CFSG.StandardType.FrameRoute.FS81

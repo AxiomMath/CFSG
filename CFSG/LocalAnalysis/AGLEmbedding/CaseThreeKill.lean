@@ -156,7 +156,7 @@ theorem false_of_caseThreeKFact_of_red {G : Type} [Group G] [Finite G] {p : ℕ}
     exact congrArg Subtype.val h1
   have hnot := not_le_of_le_sup_centralizer hred hnc hCp hRK
   obtain ⟨T₀, hT₀⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal Rbar
-    (ComponentClassification.Components.mathlib_subnormal_of_chain hK.2.1
+    (IsSubnormal.mathlib hK.2.1
       Subgroup.IsSubnormal.top)
   have hS1 : Subgroup.center K = ⊥ → Open.pRank p (T₀ : Subgroup K) ≤ 2 → False := by
     intro hZ hT2

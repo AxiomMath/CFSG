@@ -26,7 +26,7 @@ theorem oddCore_sl2_eq_bot_odd [Finite F] (h2 : (2 : F) ≠ 0) :
   have hne2 : Nat.card F ≠ 2 := by
     intro h
     apply h2
-    have := FiniteField.cast_card_eq_zero F
+    have := Nat.cast_card_eq_zero F
     rw [← Nat.card_eq_fintype_card, h] at this
     exact_mod_cast this
   have h3 : Nat.card F = 3 := by omega
@@ -75,7 +75,7 @@ theorem eq_one_of_mem_longRoot_of_mem_center {R : Subgroup SL(4, F)} {i : SL(4, 
   rw [← scalars_eq_center] at hxZ
   obtain ⟨c, -, hc⟩ := mem_scalars.mp hxZ
   have e := congrFun (congrFun hc 3) 3
-  rw [coe_blockSL, blockMat_four_zero] at e
+  rw [coe_blockSL, ModelFacts.L6C.blockMat_four_zero] at e
   simp at e
   apply Subtype.ext
   rw [hc, Matrix.SpecialLinearGroup.coe_one, ← e]

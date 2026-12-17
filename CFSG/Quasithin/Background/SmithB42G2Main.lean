@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.SmithB42G2Nat
 public import CFSG.Quasithin.Background.SmithB42Families
 public import CFSG.Quasithin.Background.SmithB51LnB42
 public import CFSG.Quasithin.Background.B3Q
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -12,9 +13,6 @@ namespace CFSG.Quasithin
 
 open CFSG.Open CFSG.Quasithin.JonesParshall CFSG.Quasithin.Vol2.KGNat
   CFSG.Quasithin.Vol2.Ch11.G2Q8 CFSG.Quasithin.B42G2
-
-theorem B42G2.padicValNat_two_pow (k : ℕ) : padicValNat 2 (2 ^ k) = k := by
-  exact Nat.padicValNat_def.trans (Nat.multiplicity_prime_pow k)
 
 theorem asB42G2Even_holds (hGM : GM04G2EvenFFNatural) : AsB42G2Even := by
   intro V _ _ hV G L hHyp hP A hA
@@ -26,13 +24,13 @@ theorem asB42G2Even_holds (hGM : GM04G2EvenFFNatural) : AsB42G2Even := by
   have hff : ∀ B, IsFFStarOffender G B → Nat.card V ≤ Nat.card B * Nat.card (fixV B) := by
     intro B hB
     have h := hB.2.2.2 ⊥ bot_le
-    rwa [Subgroup.card_bot, one_mul, B1.fixV_bot, Subgroup.card_top] at h
+    rwa [Subgroup.card_bot, one_mul, S146zU.UF0.fixV_bot, Subgroup.card_top] at h
   have hnat := hGM V hV L f hf2 hZ hmodel hirr A (hA.1.trans hGN) hA.2.1 hA.2.2.1 (hff A hA)
   obtain ⟨K, _, _, hK, hreal⟩ := hnat
   have : CharP K 2 := charP_two_of_card (by omega) hK
-  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one (two_lt_card hK hf2)
+  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one (two_lt_card_of_card_eq_two_pow hK hf2)
   have heq : ⁅quasithinG2 K, quasithinG2 K⁆ = quasithinG2 K :=
-    (g2Derived_eq hc0 hc1).trans
+    (Vol2.KGNat.commutator_quasithinG2_eq hc0 hc1).trans
       CFSG.QuasithinUnique.Bridge.Alt57Model.quasithinG2_eq_cayleyGroup.symm
   have hreal' : (FFModel.zornQ ⁅quasithinG2 K, quasithinG2 K⁆).Realizes L ⊤ ⊥ := by
     rw [heq]

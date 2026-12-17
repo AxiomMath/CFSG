@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76T13L32Set
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -15,7 +16,7 @@ variable {G : Type} [Group G] [Finite G]
 omit [Finite G] in
 theorem inv_mul_mul_mem_oddCoreIn {D : Subgroup G} {o v : G} (ho : o ∈ oddCoreIn D)
     (hv : v ∈ D) : v⁻¹ * o * v ∈ oddCoreIn D := by
-  have h := (mem_normalizer_iff.mp (le_normalizer_map_subtype' (pPrimeCore 2 ↥D) (inv_mem hv))
+  have h := (mem_normalizer_iff.mp (LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype (pPrimeCore 2 ↥D) (inv_mem hv))
     o).mp ho
   rwa [inv_inv] at h
 
@@ -62,7 +63,7 @@ theorem kStarKernel_le_normalizer {N K₀ : Subgroup G} (hK₀ : K₀ ∈ kStarC
       rw [commutatorElement_def]
       exact mul_mem (mul_mem (mul_mem ha hc) (inv_mem ha)) (inv_mem hc)
     exact oddCoreIn_inf_le hK₀D (mem_inf.mpr ⟨h3, h4⟩)
-  have hperf : ⁅K₀, K₀⁆ = K₀ := UnbalancedCorr.commutator_eq_of_isPComponent hK₀.1.1 hK₀.1.2
+  have hperf : ⁅K₀, K₀⁆ = K₀ := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hK₀.1.1 hK₀.1.2
   obtain ⟨t, htK, ht2⟩ := exists_orderOf_eq_two_of_pRank
     ((by norm_num : 1 ≤ 2).trans (two_le_pRank_of_mem_solomonKStar hK₀.2))
   have htK' : t ∈ ⁅K₀, K₀⁆ := by rw [hperf]; exact htK
@@ -122,7 +123,7 @@ theorem relIndex_normalizer_le_two {Y A₁ A₂ : Subgroup G} (hA : A₁ ≠ A�
   by_cases hle : Y ≤ normalizer (A₁ : Set G)
   · rw [relIndex_eq_one.mpr hle]
     norm_num
-  obtain ⟨a, haY, haN⟩ := IsConcreteLE.not_le_iff_exists.mp hle
+  obtain ⟨a, haY, haN⟩ := not_le_iff_exists_mem_notMem.mp hle
   have hmul : ∀ (g h : G) (A : Subgroup G), A.map (MulAut.conj (g * h)).toMonoidHom =
       (A.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom := by
     intro g h A

@@ -82,7 +82,7 @@ open _root_.Classical in
 theorem torusRootChar_eq_of_apply {h : ModGL τ K} {α : Fin τ.rank → ℤ} (hα : IsRoot τ α)
     {c : K} (hc : (h : Module.End K (RootModule τ K)) (rootVec τ K α) = c • rootVec τ K α) :
     torusRootChar h α = c := by
-  rw [torusRootChar, dite_eq_left hα, hc, rootVec_eq_single_of_isRoot hα, Finsupp.smul_apply,
+  rw [torusRootChar, dite_eq_left hα, hc, Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα, smul_apply,
     Finsupp.single_eq_same, smul_eq_mul, mul_one]
 
 theorem torusRootChar_of_not_isRoot (h : ModGL τ K) {α : Fin τ.rank → ℤ} (hα : ¬ IsRoot τ α) :
@@ -233,10 +233,25 @@ theorem supportedTorusHom_eq_one_iff
         _ = ∏ i, (∏ j : J, a j ^ τ.cartan j i) ^ α i :=
             Finset.prod_congr rfl fun i _ => Finset.prod_zpow _ _ _
         _ = 1 := by simp only [h, one_zpow, Finset.prod_const_one]
-    refine Units.ext (rootModule_end_ext (fun k => ?_) (fun α hα => ?_))
+    refine Units.ext (Blueprint.Chevalley.end_ext (fun k => ?_) (fun α hα => ?_))
     · rw [Units.val_one, one_apply_eq_self]
       exact (torusGroup_le_diagonalGroup hH).1 k
     · rw [apply_rootVec_of_mem_torusGroup hH hα, torusRootChar_supportedTorusHom J a hα, hprod,
         Units.val_one, one_smul, Units.val_one, one_apply_eq_self]
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E8Lift
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+
+public theorem torusGroup_le_supportedTorus_univ {τ : Tag} {L : Type} [Field L] :
+    torusGroup τ L ≤ supportedTorus τ L Set.univ := by
+  rw [supportedTorus_eq_subsystemTorus]
+  refine (Subgroup.closure_le _).2 ?_
+  rintro _ ⟨⟨i, t⟩, rfl⟩
+  exact Subgroup.subset_closure ⟨i, Set.mem_univ _, t, rfl⟩
+
+end CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E8Lift

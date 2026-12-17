@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
 import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import CFSG.Adapters.LinearCatalog
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -240,13 +241,6 @@ theorem s2019FactClassical_of_on (h : ∀ F, S2019FactClassicalOn F) : S2019Fact
   exact h F p q hp hp2 hq hq2 hqp Ω S B D J hSn hSq hSp
     ⟨.lie ⟨d, hv⟩, ⟨hchar, hF, hA1⟩, he⟩ hBel hSB hrank
 
-theorem eq_three_or_five_le {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) : q = 3 ∨ 5 ≤ q := by
-  have h2 := hq.two_le
-  have h4 : q ≠ 4 := by
-    rintro rfl
-    exact absurd hq (by norm_num)
-  omega
-
 theorem s2019FactClassicalOn_linear (hI5 : S2019LinInner (5 ≤ ·)) (hI3 : S2019LinInner (· = 3))
     (hO : S2019LinOuter) : S2019FactClassicalOn .linear := by
   intro p q hp hp2 hq hq2 hqp Ω _ _ S B D J hSn hSq hSp hcat hBel hSB hrank
@@ -284,7 +278,7 @@ theorem s2019FactClassicalOn_linear (hI5 : S2019LinInner (5 ≤ ·)) (hI3 : S201
       rw [map_one, mul_one, map_pow, ← hA, hβp]
     obtain ⟨-, c, hc⟩ := LinearFlag.eq_one_of_conjAut_mul_fieldAut_eq_one (by omega) (A ^ p) 1 h1
     rw [hA]
-    rcases eq_three_or_five_le hq hq2 with h3 | h5
+    rcases StandardType.tw3f_prime_three_or_five_le hq hq2 with h3 | h5
     · exact hI3 p Q.p hp hp2 hq hq2 hqp h3 F (m + 1) A c hc.symm
     · exact hI5 p Q.p hp hp2 hq hq2 hqp h5 F (m + 1) A c hc.symm
   · push Not at hinn
@@ -335,7 +329,7 @@ theorem s2019FactClassicalOn_unitary (hI5 : S2019UniInner (5 ≤ ·)) (hI3 : S20
     have hc' : (A : GL (Fin (m + 1)) K) ^ p = Matrix.GeneralLinearGroup.scalar (Fin (m + 1)) c := by
       rw [← hc, Subgroup.coe_pow]
     rw [hA]
-    rcases eq_three_or_five_le hq hq2 with h3 | h5
+    rcases StandardType.tw3f_prime_three_or_five_le hq hq2 with h3 | h5
     · exact hI3 p Q.p hp hp2 hq hq2 hqp h3 Q.exponent K h (m + 1) A c hc'
     · exact hI5 p Q.p hp hp2 hq hq2 hqp h5 Q.exponent K h (m + 1) A c hc'
   · push Not at hinn

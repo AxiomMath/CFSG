@@ -16,6 +16,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.RankThree.PartOne.S11d.PlaneCases
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -41,19 +42,6 @@ open CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.RankThree.PartOne.OutStructure
   | .twistedG2, _, _, _ => True
   | .twistedF4, _, _, _ => True
   | .Tits, _, _, _ => True
-
-theorem five_le_of_three_lt {p : ℕ} (hp : p.Prime) (h : 3 < p) : 5 ≤ p := by
-  by_contra h5
-  have : p = 4 := by omega
-  subst this
-  norm_num at hp
-
-theorem three_lt_of_ne {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) : 3 < p := by
-  have := hp.two_le
-  have h4 : p ≠ 4 := by
-    rintro rfl
-    norm_num at hp
-  omega
 
 theorem outPChain_of_lieModel
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X : Type} [Group X] [Finite X]
@@ -89,7 +77,7 @@ theorem outPChain_of_lieModel
       have hn4 : 4 ≤ n := hc.1.2.2
       by_cases hn : n = 4
       · subst hn
-        have h5 := five_le_of_three_lt hp (h rfl)
+        have h5 := five_le_of_prime hp (h rfl)
         by_cases hr : r = 2
         · subst hr
           exact outPChain_POmegaPlus_four hp (h rfl) hc

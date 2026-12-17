@@ -14,7 +14,18 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageCompletion
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
-public import CFSG.LocalAnalysis.SignalizerFunctor
+import CFSG.Mathlib.GroupTheory.PGroup
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -33,7 +44,7 @@ theorem range_eq_bot_of_le_odd {H Y : Type} [Group H] [Finite H] [Group Y] [Fini
     apply sSup_le
     intro P hP x hx
     rw [MonoidHom.mem_ker]
-    exact eq_one_of_mem_of_odd (hP.map g) hU (mem_map_of_mem g hx) (hgU ⟨x, rfl⟩)
+    exact eq_one_of_pgroup_of_odd (hP.map g) hU (mem_map_of_mem g hx) (hgU ⟨x, rfl⟩)
   rw [eq_bot_iff]
   rintro _ ⟨x, rfl⟩
   have hx : x ∈ g.ker := hker ▸ mem_top x

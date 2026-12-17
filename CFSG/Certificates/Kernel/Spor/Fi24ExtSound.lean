@@ -3,23 +3,15 @@ module
 public import Certificates.Data.Kernel.Spor.Fi24Ext
 public import CFSG.Certificates.Kernel.Spor.Fi24FixSound
 public import CFSG.Certificates.Kernel.Spor.Mat3Sound
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
 namespace CFSG.KC.Fi24ExtS
 
 open CFSG.KC.Loop CFSG.KC.LceS CFSG.KC.Fi24FixK CFSG.KC.Fi24FixS CFSG.KC.Fi24Ext CFSG.KS.Mat3
-
-theorem letB_eq' (v : ℕ) (k : ℕ → Bool) : letB v k = k v := by cases v <;> rfl
-
-theorem strictN_eq' (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by cases y <;> rfl
-
-theorem andB_iff' {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> decide
-
-theorem nrec_eq (a b : ℕ) (c : Bool) :
-    Bool.rec (motive := fun _ => ℕ) a b c = if c = true then b else a := by
-  cases c <;> rfl
 
 theorem digV_eq (CT : ℕ → ℕ) (c0 w : ℕ) (id : Bool) (i j : ℕ) :
     digV CT c0 w id i j = if j < c0 then (if id = true ∧ i = j then 1 else 0)
@@ -28,8 +20,8 @@ theorem digV_eq (CT : ℕ → ℕ) (c0 w : ℕ) (id : Bool) (i j : ℕ) :
   unfold digV
   have ht : ∀ x t, trit x (Nat.mod t 4) = x / 3 ^ (t % 4) % 3 :=
     fun x t => trit_eq x _ (Nat.mod_lt t (by decide))
-  rw [nrec_eq, nrec_eq, nrec_eq, strictN_eq', ht]
-  simp only [Nat.blt_eq, andB_iff', Nat.beq_eq]
+  rw [nrec_eq, nrec_eq, nrec_eq, KS.Ord.strictN_eqO, ht]
+  simp only [Nat.blt_eq, KDenseP.rpAnd, Nat.beq_eq]
   rfl
 
 theorem digRowsOK_spec {P1 P2 : ℕ} {CT : ℕ → ℕ} {c0 w : ℕ} {id : Bool} {lo m hi : ℕ}
@@ -39,7 +31,7 @@ theorem digRowsOK_spec {P1 P2 : ℕ} {CT : ℕ → ℕ} {c0 w : ℕ} {id : Bool}
         P2.testBit (781 * i + j) = decide (digV CT c0 w id i j = 2) := by
   intro i hi1 hi2 j hj
   have h1 := allBelow_spec h hm (i - lo) (by omega)
-  simp only [letB_eq'] at h1
+  simp only [KS.Fi24Net.letB_eq'] at h1
   have e : Nat.add lo (i - lo) = i := by change lo + (i - lo) = i; omega
   rw [e] at h1
   have h2 := allBelow_spec h1 (by decide) j hj
@@ -51,7 +43,7 @@ theorem zeroFromOK_spec {P1 P2 r : ℕ} (h : zeroFromOK P1 P2 r = true) :
     ∀ t, 781 * r ≤ t → P1.testBit t = false ∧ P2.testBit t = false := by
   intro t ht
   unfold zeroFromOK at h
-  rw [andB_iff', Nat.beq_eq, Nat.beq_eq] at h
+  rw [KDenseP.rpAnd, Nat.beq_eq, Nat.beq_eq] at h
   have key : ∀ P : ℕ, Nat.shiftRight P (Nat.mul 781 r) = 0 → P.testBit t = false := by
     intro P hP
     have := congrArg (fun z => Nat.testBit z (t - 781 * r)) hP
@@ -60,7 +52,7 @@ theorem zeroFromOK_spec {P1 P2 r : ℕ} (h : zeroFromOK P1 P2 r = true) :
     rwa [Nat.testBit_shiftRight, Nat.add_sub_cancel' ht] at this
   exact ⟨key P1 h.1, key P2 h.2⟩
 
-theorem RS_eq : RS = 2 ^ 253 - 1 := pow_sub_one_eq 253
+theorem RS_eq : RS = 2 ^ 253 - 1 := KDenseP.ListAux.M_eq 253
 
 theorem shr_land_zero {Z L N s t : ℕ} (hL : L = 2 ^ N - 1)
     (h : Nat.shiftRight (Nat.land Z L) s = 0) (hst : s ≤ t) (htN : t < N) : Z.testBit t = false := by
@@ -82,11 +74,11 @@ theorem padOK_spec {X Z : ℕ} (h : padOK X Z = true) : ∀ i < 781, ∀ j < 781
         (decide (i < 253 ∧ j < 253) && X.testBit (64009 + (253 * i + j))) := by
   intro i hi j hj
   unfold padOK at h
-  rw [andB_iff', andB_iff', andB_iff', Nat.beq_eq, Nat.beq_eq, Nat.beq_eq] at h
+  rw [KDenseP.rpAnd, KDenseP.rpAnd, KDenseP.rpAnd, Nat.beq_eq, Nat.beq_eq, Nat.beq_eq] at h
   obtain ⟨hrows, hz1, hz2, -⟩ := h
   by_cases hi' : i < 253
   · have hr := allBelow_spec hrows (by decide) i hi'
-    rw [andB_iff', Nat.beq_eq, Nat.beq_eq] at hr
+    rw [KDenseP.rpAnd, Nat.beq_eq, Nat.beq_eq] at hr
     obtain ⟨r1, r2⟩ := hr
     have b1 := congrArg (fun z => Nat.testBit z j) r1
     have b2 := congrArg (fun z => Nat.testBit z j) r2
@@ -112,7 +104,10 @@ theorem padOK_spec {X Z : ℕ} (h : padOK X Z = true) : ∀ i < 781, ∀ j < 781
     change (Z >>> 807554).testBit (781 * i + j - 197593) = false at c2
     rw [Nat.testBit_shiftRight, show 807554 + (781 * i + j - 197593) = 609961 + (781 * i + j) by
       omega] at c2
-    exact ⟨shr_land_zero (pow_sub_one_eq 609961) hz1 (by change 197593 ≤ _; omega) (by omega), c2⟩
+    refine ⟨shr_land_zero (N := 609961) ?_ hz1 ?_ ?_, c2⟩
+    · rw [KDenseP.ListAux.M_eq]
+    · change 197593 ≤ _; omega
+    · omega
 
 theorem mat3_pad {X Z : ℕ} (h : padOK X Z = true) (i j : Fin 781) :
     mat3 781 609961 Z i j =
@@ -124,16 +119,6 @@ theorem mat3_pad {X Z : ℕ} (h : padOK X Z = true) (i j : Fin 781) :
   · rw [dite_eq_left hij, decide_eq_true hij, Bool.true_and, Bool.true_and]
   · rw [dite_eq_right hij, decide_eq_false hij, Bool.false_and, Bool.false_and]
     rfl
-
-theorem add_tbl : ∀ x1 x2 y1 y2 : Bool, (x1 && x2) = false → (y1 && y2) = false →
-    (((x2 || y2) ^^ ((x1 || y2) ^^ (x2 || y1))) && ((x1 || y1) ^^ ((x1 || y2) ^^ (x2 || y1)))) =
-        false ∧
-      bv ((x2 || y2) ^^ ((x1 || y2) ^^ (x2 || y1))) ((x1 || y1) ^^ ((x1 || y2) ^^ (x2 || y1))) =
-        bv x1 x2 + bv y1 y2 := by
-  decide
-
-theorem lt_of_bits {z N : ℕ} (h : ∀ t, N ≤ t → z.testBit t = false) : z < 2 ^ N :=
-  Nat.lt_pow_two_of_testBit _ h
 
 theorem addM3_sound {d N X Y : ℕ} (hN : N = d * d) (hX : Canon3 N X) (hY : Canon3 N Y) :
     Canon3 N (addM3 N (2 ^ N - 1) X Y) ∧
@@ -212,7 +197,7 @@ theorem addM3_sound {d N X Y : ℕ} (hN : N = d * d) (hX : Canon3 N X) (hY : Can
     · rw [decide_eq_false (by omega), Bool.false_and, Bool.false_or, decide_eq_true (by omega),
         Bool.true_and, hz2N _ (by omega)]
   · funext i j
-    have hp : d * i.val + j.val < N := hN ▸ idx_lt3 i.isLt j.isLt
+    have hp : d * i.val + j.val < N := hN ▸ lt_mul_of_lt i.isLt j.isLt
     change bv _ _ = bv _ _ + bv _ _
     rw [hsum, hsum, decide_eq_true hp, Bool.true_and, decide_eq_false (by omega), Bool.false_and,
       Bool.or_false, decide_eq_false (by omega), Bool.false_and, Bool.false_or,

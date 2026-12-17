@@ -24,14 +24,12 @@ theorem wT_of {D : Certificates.MaxD2Perm.Data} {K : Pk} (H : Hyps D K) {wd : Li
   rw [H.hDn]
   exact wordT_u ⟨H.hGs, H.hGb⟩ H.hGp h
 
-theorem sz : szOK 1755 11 = true := by quickRfl
-
-theorem id_u : idTab 1755 = unpack 1755 11 (pidn 1755 11) := CFSG.KC.BfsPin.idA_eq sz
+theorem id_u : idTab 1755 = unpack 1755 11 (pidn 1755 11) := CFSG.KC.BfsPin.idA_eq CertificateChecks.KernelEvenBN.szOK1755
 
 theorem ne_id {r : Nat} (hc : canonK 1755 11 (mask 11) (1755 * 11) r = true)
     (hn : Bool.not (Nat.beq r (pidn 1755 11)) = true) :
     (unpack 1755 11 r == unpack 1755 11 (pidn 1755 11)) = false := by
-  have hpi := (CFSG.KC.BfsPin.PP.id (n := 1755) (w := 11) sz).1
+  have hpi := (CFSG.KC.BfsPin.PP.id (n := 1755) (w := 11) CertificateChecks.KernelEvenBN.szOK1755).1
   cases e : (unpack 1755 11 r == unpack 1755 11 (pidn 1755 11))
   · rfl
   · have e1 := beq_iff_eq.1 e

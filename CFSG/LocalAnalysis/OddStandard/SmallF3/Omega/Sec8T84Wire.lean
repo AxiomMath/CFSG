@@ -72,6 +72,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L310CStar
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L311Main
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L39
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Shapes
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 
@@ -124,7 +125,7 @@ theorem sec8T84Base_of_leaves
   have hCIT := CFSG.Yardstones.M50b1bb4a7c08.citInputs_of_slots
   have hCITModels := CFSG.CGT.PushingUpLit.SolKNA.classicalInvolutionTheoremModels_of_citInputs hCIT
   have hCI := CFSG.EvenSporadicStandard.M12Std.Rbc.ci_of_cit hCITModels
-  have hCL1 := CFSG.ComponentClassification.CatLeafProof.gls3OddLieAutComponentsInput_holds
+  have hCL1 := SeitzReduction.gls3OddLieAutComponentsInput
   have hCorIII := asc82CorIII_of hCI hCL1
   have hFactPocketComp := asc82FactPocketComp_of_core hCoreKGA
   have hFactPocketLift := asc82FactPocketLift_of_core hCoreKGB

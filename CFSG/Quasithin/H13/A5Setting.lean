@@ -149,7 +149,7 @@ theorem isTwoLocal_NV : IsTwoLocal (Subgroup.normalizer (V : Set G)) := by
   simp at hcard
 
 theorem NV_le_M : Subgroup.normalizer (V : Set G) ≤ Subgroup.normalizer (L : Set G) := by
-  obtain ⟨M', hM', hM'le⟩ := exists_maxTwoLocal_ge S.isTwoLocal_NV
+  obtain ⟨M', hM', hM'le⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal S.isTwoLocal_NV
   have h := S.uniqueM.2 M' ⟨hM', S.reduced.2.1.trans hM'le⟩
   exact h ▸ hM'le
 
@@ -454,7 +454,7 @@ theorem irred_V3 (W : Subgroup G) (h1 : S.V1 ≤ W) (h3 : W ≤ S.V3)
   · exact Or.inl (le_antisymm hW h1)
   right
   refine le_antisymm h3 fun x hx => ?_
-  obtain ⟨w, hwW, hwV1⟩ := IsConcreteLE.not_le_iff_exists.1 hW
+  obtain ⟨w, hwW, hwV1⟩ := not_le_iff_exists_mem_notMem.1 hW
   have hwV : w ∈ V := S.V3_le_V (h3 hwW)
   have hxV : x ∈ V := S.V3_le_V hx
   obtain ⟨_, hy3⟩ := S.mem_pre.1 (h3 hwW)
@@ -491,3 +491,27 @@ theorem irred_V3 (W : Subgroup G) (h1 : S.V1 ≤ W) (h3 : W ≤ S.V3)
 end Setting
 
 end CFSG.Quasithin.H13.A5
+
+end
+
+namespace CFSG.GH74.QTGen4.U42.Setting
+open CFSG.Quasithin
+open CFSG.Quasithin.A5Model
+open CFSG.Quasithin.H13
+open CFSG.Quasithin.H13.A5
+variable {G : Type} [Group G] [Finite G] {T : Subgroup G} {L : Subgroup G} {V : Subgroup G} (S : A5.Setting G T L V)
+
+public theorem _root_.CFSG.Quasithin.H13.A5.Setting.eq_mul_conj_of_psi (g : ↥(Subgroup.normalizer (V : Set G))) {v : G} (hv : v ∈ V)
+    {u₀ : W5} (h : S.frame.ψ ⟨v, hv⟩ = u₀ * pact (S.frame.ρ g) u₀) :
+    v = (S.frame.ψ.symm u₀ : G) * ((g : G) * (S.frame.ψ.symm u₀ : G) * (g : G)⁻¹) := by
+  have hmem : (g : G) * (S.frame.ψ.symm u₀ : G) * (g : G)⁻¹ ∈ V :=
+    (Subgroup.mem_normalizer_iff.mp g.2 _).mp (S.frame.ψ.symm u₀).2
+  have h2 : S.frame.ψ ⟨(g : G) * (S.frame.ψ.symm u₀ : G) * (g : G)⁻¹, hmem⟩ =
+      pact (S.frame.ρ g) u₀ := by
+    rw [S.psi_conj, MulEquiv.apply_symm_apply]
+  have h3 : S.frame.ψ (S.frame.ψ.symm u₀ *
+      ⟨(g : G) * (S.frame.ψ.symm u₀ : G) * (g : G)⁻¹, hmem⟩) = S.frame.ψ ⟨v, hv⟩ := by
+    rw [map_mul, h2, MulEquiv.apply_symm_apply, h]
+  exact (congrArg Subtype.val (S.frame.ψ.injective h3)).symm
+
+end CFSG.GH74.QTGen4.U42.Setting

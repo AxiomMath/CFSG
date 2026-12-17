@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphPiecesLinear
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotLeviSp6
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
 public import CFSG.LocalAnalysis.ComponentClassification.FixedCommutingProduct
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Logic.Equiv.Fin.Basic
 
 public section
 
@@ -213,9 +215,6 @@ variable {F : Type} [Field F]
     Matrix (Fin 7) (Fin 7) F :=
   Matrix.reindexAlgEquiv F F finSumFinEquiv (fromBlocks M 0 0 (1 : Matrix (Fin 1) (Fin 1) F))
 
-theorem sp6ToSL_symm_six : (finSumFinEquiv.symm (6 : Fin 7) : Fin 6 ⊕ Fin 1) = Sum.inr 0 :=
-  finSumFinEquiv_symm_last
-
 @[simp] theorem sp6ToSLBlockMat_castSucc_castSucc (M : Matrix (Fin 6) (Fin 6) F) (i j : Fin 6) :
     sp6ToSLBlockMat M i.castSucc j.castSucc = M i j := by
   rw [sp6ToSLBlockMat, Matrix.coe_reindexAlgEquiv, reindex_apply, submatrix_apply,
@@ -396,9 +395,6 @@ theorem sp6ToSL_mul_transpose_eq {n : ℕ} {C G G' : Matrix (Fin n) (Fin n) F} (
     _ = G * (C * Gᵀ * C) * C := by simp only [Matrix.mul_assoc]
     _ = C := by rw [h1, hGG', Matrix.one_mul]
 
-theorem sp6ToSL_eq_one_of_sq_eq_one [CharP F 2] {x : F} (h : x ^ 2 = 1) : x = 1 :=
-  CharTwo.sq_injective (h.trans (one_pow 2).symm)
-
 theorem sp6ToSL7_mem_range_iff [CharP F 2] (g : SpecialLinearGroup (Fin 7) F) :
     g ∈ (sp6ToSL7 (F := F)).range ↔
       (g : Matrix (Fin 7) (Fin 7) F)ᵀ * gram7 F * (g : Matrix (Fin 7) (Fin 7) F) = gram7 F := by
@@ -423,7 +419,7 @@ theorem sp6ToSL7_mem_range_iff [CharP F 2] (g : SpecialLinearGroup (Fin 7) F) :
     have hcorner : G 6 6 = 1 := by
       have hq := sp6ToSL_quad7 G 6
       rw [h, sp6ToSL_gram7_six] at hq
-      exact sp6ToSL_eq_one_of_sq_eq_one hq.symm
+      exact eq_one_of_sq_eq_one hq.symm
     set G₆ : Matrix (Fin 6) (Fin 6) F := G.submatrix Fin.castSucc Fin.castSucc with hG₆
     have hblk : G = sp6ToSLBlockMat G₆ := by
       apply sp6ToSL_matrix_ext7

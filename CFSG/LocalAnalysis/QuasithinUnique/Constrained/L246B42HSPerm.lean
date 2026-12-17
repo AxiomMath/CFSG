@@ -1,7 +1,28 @@
 module
 
-public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42HSCheck
 public import CFSG.Sporadic.SmallOddCore.HS
+import Certificates.Kernel.LocalQT.SV.C4126
+public import CFSG.Foundations.Catalog
+public meta import CFSG.Foundations.Catalog
+public meta import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
+public meta import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
+public meta import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
+public meta import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
+public meta import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
+public meta import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42HSCheckInputs
+public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42HSData
+public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42HSData
+public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeSylArr
+public meta import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1HeSylArr
+public meta import CFSG.LocalAnalysis.SectionRank.SQT
+public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
+public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
+public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
+public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
+public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
+public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+public import CFSG.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -25,7 +46,7 @@ theorem hsGen0_eq : hsGen 0 = permOfArr 3850 hsA0A := by simp [hsGen, hsStrongPe
 theorem hsGen1_eq : hsGen 1 = permOfArr 3850 hsA1A := by simp [hsGen, hsStrongPerm, hsA1A]
 
 theorem pRep_hsA0P : PRep 3850 hsA0P (hsGen 0) := by
-  have h := rep_permOfArr hs_perm_check.1
+  have h := rep_permOfArr KD.LQT.C4126.perm.1
   refine ⟨?_, ?_⟩
   · rw [hsA0P_fst, hsGen0_eq]
     exact h.1
@@ -33,7 +54,7 @@ theorem pRep_hsA0P : PRep 3850 hsA0P (hsGen 0) := by
     exact h.2
 
 theorem pRep_hsA1P : PRep 3850 hsA1P (hsGen 1) := by
-  have h := rep_permOfArr hs_perm_check.2.1
+  have h := rep_permOfArr KD.LQT.C4126.perm.2.1
   refine ⟨?_, ?_⟩
   · rw [hsA1P_fst, hsGen1_eq]
     exact h.1
@@ -76,20 +97,20 @@ theorem regIn_hsSylGens
   simp only [hsSylGens, List.mem_cons, List.not_mem_nil, or_false] at hr
   rcases hr with rfl | rfl | rfl | rfl
   · exact ⟨tp 3850 (hsCentTbl 1), hsub (hsSylGens_mem 1 (by simp)),
-      pRep_hsSP (hs_perm_check.2.2 1 (by simp))⟩
+      pRep_hsSP (KD.LQT.C4126.perm.2.2 1 (by simp))⟩
   · exact ⟨tp 3850 (hsCentTbl 2), hsub (hsSylGens_mem 2 (by simp)),
-      pRep_hsSP (hs_perm_check.2.2 2 (by simp))⟩
+      pRep_hsSP (KD.LQT.C4126.perm.2.2 2 (by simp))⟩
   · exact ⟨tp 3850 (hsCentTbl 3), hsub (hsSylGens_mem 3 (by simp)),
-      pRep_hsSP (hs_perm_check.2.2 3 (by simp))⟩
+      pRep_hsSP (KD.LQT.C4126.perm.2.2 3 (by simp))⟩
   · exact ⟨tp 3850 (hsCentTbl 4), hsub (hsSylGens_mem 4 (by simp)),
-      pRep_hsSP (hs_perm_check.2.2 4 (by simp))⟩
+      pRep_hsSP (KD.LQT.C4126.perm.2.2 4 (by simp))⟩
 
 theorem hs_rank_R
     : ∀ B : Subgroup ↥hsR, (∀ x ∈ B, ∀ y ∈ B, x * y = y * x) →
     (∀ x ∈ B, x * x = 1) → Nat.card B ≤ 2 ^ 6 :=
   sylVerify_sound (N := 1024) (a := 10) (m := 86625) (by norm_num)
     (by rw [hs_normalizing_model.2.2.2.2.2.2.2.2.1]; norm_num) (by decide) regIn_hsSylGens
-    hs_syl_check
+    KD.LQT.C4126.syl
 
 @[expose] def GenP (k : ℕ) (x : Equiv.Perm (Fin 3850)) : Prop :=
   ∃ gs : List (Equiv.Perm (Fin 3850)), gs.length = k ∧ (∀ g ∈ gs, g ∈ hsP) ∧
@@ -167,17 +188,17 @@ theorem hs_gen_all
   have hsq := rows_sq r hr
   rcases rows_cases r hr with ⟨hrep, -⟩ | ⟨hrep, -⟩ | ⟨hrep, -⟩ | ⟨hrep, -⟩
   · rw [hrep] at hsq hxg
-    exact (GenP.transfer hg hxg (gen_of_check (pRep_hsTP (hs_perm_check.2.2 5 (by simp)) hsq)
-      (k := 3) (by decide) hs_conj0_check)).mono
+    exact (GenP.transfer hg hxg (gen_of_check (pRep_hsTP (KD.LQT.C4126.perm.2.2 5 (by simp)) hsq)
+      (k := 3) (by decide) KD.LQT.C4126.c0)).mono
   · rw [hrep] at hsq hxg
-    exact (GenP.transfer hg hxg (gen_of_check (pRep_hsTP (hs_perm_check.2.2 12 (by simp)) hsq)
-      (k := 3) (by decide) hs_conj1_check)).mono
+    exact (GenP.transfer hg hxg (gen_of_check (pRep_hsTP (KD.LQT.C4126.perm.2.2 12 (by simp)) hsq)
+      (k := 3) (by decide) KD.LQT.C4126.c1)).mono
   · rw [hrep] at hsq hxg
-    exact GenP.transfer hg hxg (gen_of_check (pRep_hsTP (hs_perm_check.2.2 21 (by simp)) hsq)
-      (k := 4) (by decide) hs_conj2_check)
+    exact GenP.transfer hg hxg (gen_of_check (pRep_hsTP (KD.LQT.C4126.perm.2.2 21 (by simp)) hsq)
+      (k := 4) (by decide) KD.LQT.C4126.c2)
   · rw [hrep] at hsq hxg
-    exact (GenP.transfer hg hxg (gen_of_check (pRep_hsTP (hs_perm_check.2.2 34 (by simp)) hsq)
-      (k := 3) (by decide) hs_conj3_check)).mono
+    exact (GenP.transfer hg hxg (gen_of_check (pRep_hsTP (KD.LQT.C4126.perm.2.2 34 (by simp)) hsq)
+      (k := 3) (by decide) KD.LQT.C4126.c3)).mono
 
 theorem hs_gen_inner
     {x : Equiv.Perm (Fin 3850)} (hxP : x ∈ hsP) (hx2 : x ^ 2 = 1)
@@ -192,11 +213,11 @@ theorem hs_gen_inner
   have hout := (hs_involution_centralizers.2.2.2.1 r hr).2.2.1
   rcases rows_cases r hr with ⟨hrep, -⟩ | ⟨hrep, -⟩ | ⟨hrep, hr2⟩ | ⟨hrep, hr2⟩
   · rw [hrep] at hsq hxg
-    exact GenP.transfer hg hxg (gen_of_check (pRep_hsTP (hs_perm_check.2.2 5 (by simp)) hsq)
-      (k := 3) (by decide) hs_conj0_check)
+    exact GenP.transfer hg hxg (gen_of_check (pRep_hsTP (KD.LQT.C4126.perm.2.2 5 (by simp)) hsq)
+      (k := 3) (by decide) KD.LQT.C4126.c0)
   · rw [hrep] at hsq hxg
-    exact GenP.transfer hg hxg (gen_of_check (pRep_hsTP (hs_perm_check.2.2 12 (by simp)) hsq)
-      (k := 3) (by decide) hs_conj1_check)
+    exact GenP.transfer hg hxg (gen_of_check (pRep_hsTP (KD.LQT.C4126.perm.2.2 12 (by simp)) hsq)
+      (k := 3) (by decide) KD.LQT.C4126.c1)
   · exact absurd hrP (hout.1 hr2)
   · exact absurd hrP (hout.1 hr2)
 

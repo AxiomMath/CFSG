@@ -9,7 +9,4 @@ namespace Certificates
 
 open CertificateChecks
 
-theorem certificate707001 : CFSG.StandardType.TablePThreeKG.E6TableTStmt :=
-  KernelE6TT.e6TableT_kernel
-
 end Certificates

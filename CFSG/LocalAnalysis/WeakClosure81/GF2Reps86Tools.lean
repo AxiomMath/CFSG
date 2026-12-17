@@ -7,6 +7,8 @@ import CFSG.Quasithin.Background.InvolutionQuadratic
 import CFSG.Quasithin.MS93.ML3Gen
 import CFSG.GH74.QTGen4.Leaves.L14742Aut
 import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2OmegaLagArith
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -49,7 +51,7 @@ theorem card_commV_closure_le [Finite V] (S : Finset (MulAut V)) :
     | empty => simp
     | insert a T ha ih =>
       rw [Finset.iSup_insert, Finset.prod_insert ha]
-      exact (MS93.card_sup_le_mul _ _).trans (Nat.mul_le_mul_left _ ih)
+      exact (card_sup_le _ _).trans (Nat.mul_le_mul_left _ ih)
   have h1 : Nat.card (commV (Subgroup.closure (S : Set (MulAut V)))) ≤
       Nat.card ↥(⨆ s ∈ S, commV (Subgroup.zpowers s)) :=
     Subgroup.card_le_of_le (by simpa using commV_closure_le (S : Set (MulAut V)))

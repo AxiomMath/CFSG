@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.C124FStar
 public import CFSG.Quasithin.Background.B1MoreElevenB
 public import CFSG.Quasithin.Background.B1MoreNineD
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.FFInputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -17,19 +18,6 @@ open scoped commutatorElement
 section Aux
 
 variable {G : Type*} [Group G]
-
-theorem exists_mul_of_sup {L A : Subgroup G} (hA : A ≤ Subgroup.normalizer (L : Set G))
-    {g : G} (hg : g ∈ L ⊔ A) : ∃ l ∈ L, ∃ a ∈ A, g = l * a := by
-  have hL : L ≤ Subgroup.normalizer (L : Set G) := Subgroup.le_normalizer
-  set N := Subgroup.normalizer (L : Set G)
-  have hsup : L ⊔ A ≤ N := sup_le hL hA
-  have hg' : (⟨g, hsup hg⟩ : N) ∈ L.subgroupOf N ⊔ A.subgroupOf N := by
-    rw [← Subgroup.subgroupOf_sup hL hA]
-    exact hg
-  have : (L.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  rw [← SetLike.mem_coe, Subgroup.normal_mul] at hg'
-  obtain ⟨l, hl, a, ha, h⟩ := hg'
-  exact ⟨l, hl, a, ha, congrArg Subtype.val h.symm⟩
 
 end Aux
 
@@ -158,7 +146,7 @@ theorem natural_on_fixV (hGF : GF2EightFive) (hV : ∀ v : V, v ^ 2 = 1)
     calc x * q = (x * q * x⁻¹ * q⁻¹) * q * x := by group
       _ = q * x := by rw [h3]; group
   have hAn : A ≤ Subgroup.normalizer (L : Set (MulAut V)) :=
-    le_normalizer_of_conj fun a ha l hl => hLn a (hAH ha) l hl
+    LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem fun a ha l hl => hLn a (hAH ha) l hl
   have hsq : ∀ x ∈ H, x ^ 2 ∈ L := by
     intro x hx
     obtain ⟨l, hl, a, ha, rfl⟩ := exists_mul_of_sup hAn (hHA hx)

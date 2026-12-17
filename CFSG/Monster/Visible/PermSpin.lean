@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.Visible.PermBeta
 public import CFSG.Monster.Spin.Extraspecial
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -12,33 +13,25 @@ namespace CFSG.Monster.Visible
 
 open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Spin CFSG.Monster.Lifts Matrix
 
-private theorem zmod2_cases : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
-private theorem two_eq_zero' : (2 : ZMod 2) = 0 := rfl
-
-private theorem one_add_one' : (1 : ZMod 2) + 1 = 0 := rfl
-
-private theorem sgn_one' : sgn 1 = -1 := rfl
-
 theorem matrix_eq_of_Fvec_vecMul {M N : Matrix SpinIdx SpinIdx ℚ}
     (h : ∀ u : C, Fvec u ᵥ* M = Fvec u ᵥ* N) : M = N := by
-  have key : toLin' Mᵀ = toLin' Nᵀ := Fbasis.ext fun u => by
-    rw [toLin'_apply, toLin'_apply, mulVec_transpose, mulVec_transpose, coe_Fbasis, h]
-  have := congrArg transpose (toLin'.injective key)
+  have key : Mᵀ.mulVecLin = Nᵀ.mulVecLin := Fbasis.ext fun u => by
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, mulVec_transpose, mulVec_transpose, coe_Fbasis, h]
+  have := congrArg transpose (mulVecLin_injective key)
   rwa [transpose_transpose, transpose_transpose] at this
 
 theorem E_eq_Fvec (η : ZMod 2) (c : C₀) :
     E η c = (1 / 2 : ℚ) • (Fvec (c : C) + sgn η • Fvec ((c : C) + ΩC)) := by
   rcases zmod2_cases η with rfl | rfl
   · rw [E_zero_eq, sgn_zero, one_smul]
-  · rw [E_one_eq, sgn_one', neg_one_smul, ← sub_eq_add_neg]
+  · rw [E_one_eq, Spin.sgn_one', neg_one_smul, ← sub_eq_add_neg]
 
 private theorem combo (c' : C₀) (η ε t : ZMod 2) :
     (1 / 2 : ℚ) • ((E 0 c' + sgn t • E 1 c') + sgn η • sgn ε • (E 0 c' + sgn (t + 1) • E 1 c')) =
       sgn ((η + ε) * t) • E (η + ε) c' := by
   rcases zmod2_cases η with rfl | rfl <;> rcases zmod2_cases ε with rfl | rfl <;>
     rcases zmod2_cases t with rfl | rfl <;>
-    simp only [sgn_zero, sgn_one', one_add_one', zero_add, add_zero, mul_zero, mul_one,
+    simp only [sgn_zero, sgn_one', CFSG.one_add_one_zmod_two, zero_add, add_zero, mul_zero, mul_one,
       one_smul, neg_one_smul] <;>
     module
 
@@ -117,7 +110,7 @@ theorem Xmat_smat_sign (p : AutPerm) (e : Parker) (u : C) :
   rw [hP]
   unfold betaP at hk
   linear_combination hk + h1 - h2 +
-    (θ (permC p u) (permC p e.code) - kappaP p u - kappaP p e.code) * two_eq_zero'
+    (θ (permC p u) (permC p e.code) - kappaP p u - kappaP p e.code) * zmod_two_two
 
 theorem Xmat_mul_smat (p : AutPerm) (e : Parker) :
     Xmat e * smat p = sgn (kappaP p e.code) • (smat p * Xmat ⟨permC p e.code, e.sign⟩) := by
@@ -132,7 +125,7 @@ theorem Xmat_mul_smat (p : AutPerm) (e : Parker) :
 theorem zmat_pow_val (k : ZMod 2) : zmat ^ k.val = sgn k • (1 : Matrix SpinIdx SpinIdx ℚ) := by
   rcases zmod2_cases k with rfl | rfl
   · rw [ZMod.val_zero, pow_zero, sgn_zero, one_smul]
-  · rw [ZMod.val_one, pow_one, zmat, sgn_one', neg_one_smul]
+  · rw [ZMod.val_one, pow_one, zmat, Spin.sgn_one', neg_one_smul]
 
 theorem smat_transpose_mul_Dmat_mul_smat (p : AutPerm) (δ : Cocode) :
     (smat p)ᵀ * Dmat δ * smat p = Dmat (permD p δ) := by

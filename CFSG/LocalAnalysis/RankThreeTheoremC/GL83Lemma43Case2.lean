@@ -15,13 +15,6 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem l43_mem_glbPrimeCore_of_mk_eq_one {H : Subgroup G} {r : G} (hr : r ∈ H)
-    (h : QuotientGroup.mk' (primeComplementCore (G := H) 3) ⟨r, hr⟩ = 1) :
-    r ∈ GLBPrimeCore 3 H := by
-  have h1 : (⟨r, hr⟩ : H) ∈ primeComplementCore (G := H) 3 := (QuotientGroup.eq_one_iff _).mp h
-  rw [← CFSG.AGLEmbedding.glbPrimeCore_subgroupOf] at h1
-  exact Subgroup.mem_subgroupOf.mp h1
-
 theorem m11_conj_mem_sup_of_data
     (hK : CFSG.Open.IsKProper G) (hInn : KFactInnerAction) (hWC : KFactWeakClosure)
     (hK3 : KFactOutCyclic)
@@ -190,10 +183,10 @@ theorem m11_conj_mem_sup_of_data
   have hker : π ⟨(p' : G)⁻¹ * (m * q * m⁻¹), hr⟩ = 1 := by
     have e : (⟨(p' : G)⁻¹ * (m * q * m⁻¹), hr⟩ : M) = p'⁻¹ * ⟨m * q * m⁻¹, hmq⟩ := rfl
     rw [e, map_mul, map_inv, hp'eq, inv_mul_cancel]
-  have hrO := l43_mem_glbPrimeCore_of_mk_eq_one hr hker
+  have hrO := RankFourTheoremC.mem_glbPrimeCore_of_mk_eq_one hr hker
   have : m * q * m⁻¹ = (p' : G) * ((p' : G)⁻¹ * (m * q * m⁻¹)) := by group
   rw [this]
-  exact Subgroup.mul_mem _ (mem_sup_left hp'P) (mem_sup_right hrO)
+  exact Subgroup.mul_mem _ (Subgroup.mem_sup_left hp'P) (Subgroup.mem_sup_right hrO)
 
 theorem m11_normalizer_sup_of_data
     (hK : CFSG.Open.IsKProper G) (hInn : KFactInnerAction) (hWC : KFactWeakClosure)
@@ -267,8 +260,8 @@ theorem m11_normalizer_sup_of_data
       simpa using this
     have h5 : o⁻¹ * a' * o = a' * (a'⁻¹ * o⁻¹ * a') * o := by group
     rw [hmam, h5]
-    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (mem_sup_left ha'K) (mem_sup_right h4))
-      (mem_sup_right hoO)
+    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mem_sup_left ha'K) (Subgroup.mem_sup_right h4))
+      (Subgroup.mem_sup_right hoO)
   have hmap : ∀ m ∈ M, ∀ y ∈ K₀ ⊔ GLBPrimeCore 3 M, m * y * m⁻¹ ∈ K₀ ⊔ GLBPrimeCore 3 M := by
     intro m hm y hy
     have hle : (K₀ ⊔ GLBPrimeCore 3 M).map (MulAut.conj m).toMonoidHom ≤
@@ -278,7 +271,7 @@ theorem m11_normalizer_sup_of_data
       · rintro _ ⟨k, hk, rfl⟩
         exact hstar m hm k hk
       · rintro _ ⟨o', ho', rfl⟩
-        exact mem_sup_right ((mem_normalizer_iff.mp (hMO hm) o').mp ho')
+        exact Subgroup.mem_sup_right ((mem_normalizer_iff.mp (hMO hm) o').mp ho')
     exact hle ⟨y, hy, rfl⟩
   intro m hm
   rw [mem_normalizer_iff]

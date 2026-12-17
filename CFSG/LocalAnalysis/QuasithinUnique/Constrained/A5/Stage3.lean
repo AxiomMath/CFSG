@@ -16,7 +16,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Equivariance
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -29,7 +28,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.B1MoreElevenE
@@ -38,7 +36,6 @@ public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.C2Inputs
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -48,8 +45,7 @@ public import CFSG.Quasithin.Background.E3Cent
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import CFSG.Quasithin.Vol2.Ch1Local
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -114,10 +110,10 @@ theorem exists_E8_not_conj {x : G} (hxT : x ∈ T) (hxS : x ∉ S) :
         = x⁻¹ * ((x * u * x⁻¹) * (x * ((C.iV e : ↥H) : G) * x⁻¹)) * x := by group
       _ = x⁻¹ * ((x * ((C.iV e : ↥H) : G) * x⁻¹) * (x * u * x⁻¹)) * x := by rw [h1]
       _ = ((C.iV e : ↥H) : G) * u := by group
-  let e0 : evenWeight 5 := ⟨![1, 0, 1, 0, 0], e02_even⟩
+  let e0 : evenWeight 5 := ⟨![1, 0, 1, 0, 0], CertificateChecks.Batch17027.e02_even_18⟩
   have hfix := X.vact_fixed_of_comm ⟨u, huH⟩ e0 (hcomm e0 e02_four)
   rw [hπu] at hfix
-  exact swap_moves_e02 (congrArg Subtype.val hfix)
+  exact CertificateChecks.Batch17027.swap_moves_e02_17 (congrArg Subtype.val hfix)
 
 theorem mem_S_of_trivial_action {t : G} (ht : t ∈ T)
     (hct : ∀ p ∈ borelP M L, t * p * t⁻¹ * p⁻¹ ∈ centerOf (borelP M L)) : t ∈ S := by
@@ -169,7 +165,7 @@ theorem rawP_zU : X.rawP ⟨C.zU, X.zU_mem_P⟩ = zraw := by
   toFun p := Multiplicative.ofAdd (thRaw (X.rawP p))
   map_one' := by
     show Multiplicative.ofAdd (thRaw (X.rawP 1)) = 1
-    rw [X.rawP_one, thRaw_rone, ofAdd_zero]
+    rw [X.rawP_one, CertificateChecks.Batch17027.thRaw_rone_0, ofAdd_zero]
   map_mul' p q := by
     show Multiplicative.ofAdd (thRaw (X.rawP (p * q))) =
       Multiplicative.ofAdd (thRaw (X.rawP p)) * Multiplicative.ofAdd (thRaw (X.rawP q))
@@ -198,7 +194,7 @@ theorem thG_ker
     · have : p = ⟨C.zU, X.zU_mem_P⟩ := Subtype.ext h
       rw [this]
       show Multiplicative.ofAdd (thRaw (X.rawP ⟨C.zU, X.zU_mem_P⟩)) = 1
-      rw [X.rawP_zU, thRaw_zraw, ofAdd_zero]
+      rw [X.rawP_zU, CertificateChecks.Batch17027.thRaw_zraw_1, ofAdd_zero]
 
 theorem thG_surj : Function.Surjective X.thG := by
   intro v
@@ -384,7 +380,7 @@ theorem rho_s01
 
 theorem rho_k : X.rhoM ⟨((X.s c3 : ↥H) : G), X.c3_mem_M1⟩ = Mk := by
   have hinv : (X.s c3)⁻¹ = X.s (c3 * c3) := by
-    rw [← map_inv, c3_inv]
+    rw [← map_inv, CertificateChecks.Batch17027.c3_inv_20]
   refine X.rho_eq _ (X.s c3) rfl Mk gk gkinv (X.raw_s c3) ?_ (fun r hr => Mk_act' hr)
   rw [hinv]
   exact X.raw_s (c3 * c3)
@@ -416,12 +412,12 @@ theorem trans_sing (s s' : V4) (hs : inSing s) (hs' : inSing s') :
     | cons i w ih => exact Rtrans _ _ _ ih (Rgen i (wact w a))
   have h6 : ∀ a ∈ sing6, ∀ b ∈ sing6, R a b := by
     intro a ha b hb
-    obtain ⟨w, -, hw⟩ := sing6_conn a ha b hb
+    obtain ⟨w, -, hw⟩ := CertificateChecks.Batch17027.sing6_conn_12 a ha b hb
     rw [← hw]
     exact Rword w a
   have hW0 : ∀ a b : V4, inW0 a → a ≠ 0 → inW0 b → b ≠ 0 → R a b := by
     intro a b ha ha0 hb hb0
-    rcases Mk_trans_W0 a ha ha0 b hb hb0 with h | h | h
+    rcases CertificateChecks.Batch17027.Mk_trans_W0_11 a ha ha0 b hb hb0 with h | h | h
     · rw [h]
       exact Rrefl a
     · rw [h]
@@ -441,7 +437,7 @@ theorem trans_sing (s s' : V4) (hs : inSing s) (hs' : inSing s') :
     have h1 : X.rawP p = (e.1, 1) := X.raw_iV e
     show thRaw (X.rawP p) 0 = 0 ∧ thRaw (X.rawP p) 2 = 0
     rw [h1]
-    exact thRaw_one_W0 e.1
+    exact CertificateChecks.Batch17027.thRaw_one_W0_16 e.1
   have hw'0 : w' ≠ 0 := by
     intro h0
     apply hyU
@@ -452,7 +448,7 @@ theorem trans_sing (s s' : V4) (hs : inSing s) (hs' : inSing s') :
     intro h0
     apply hw'0
     rw [← hww', h0, Matrix.mulVec_zero]
-  have hwq : quadHyp w = 0 := (W0_sing w hwW0 hw0).1
+  have hwq : quadHyp w = 0 := (CertificateChecks.Batch17027.W0_sing_10 w hwW0 hw0).1
   have hw'q : quadHyp w' = 0 := by
     rw [← hww', X.rhoM_quad]
     exact hwq
@@ -499,7 +495,7 @@ theorem nine_dvd : 9 ∣ Nat.card X.rho.range := by
     have : ({v | inSing v} : Set V4) = ↑(Finset.univ.filter fun v : V4 => inSing v) := by
       ext v
       simp
-    rw [this, Set.ncard_coe_finset, nine_sing]
+    rw [this, Set.ncard_coe_finset, CertificateChecks.Batch17027.nine_sing_21]
   rw [← hncard, ← MulAction.index_stabilizer]
   exact Subgroup.index_dvd_card _
 
@@ -577,7 +573,7 @@ theorem eight_dvd : 8 ∣ Nat.card X.rho.range := by
       intro i j hij
       have h1 := congrArg (fun z : ↥rS => ((z : GL (Fin 4) (ZMod 2)) : Matrix (Fin 4) (Fin 4) (ZMod 2))) hij
       simp only [hu_mat] at h1
-      exact S4_inj i j h1
+      exact CertificateChecks.Batch17027.S4_inj_15 i j h1
     calc 4 = Nat.card (Fin 4) := by simp
       _ ≤ Nat.card rS := Nat.card_le_card_of_injective _ hinj
   have hlt : Nat.card rS < Nat.card rT := by
@@ -643,9 +639,9 @@ theorem irredV
   have hsing : ∃ s, What s ∧ inSing s := by
     obtain ⟨v, hvne, hv⟩ := hne
     by_cases hW0 : inW0 v
-    · exact ⟨v, hv, W0_sing v hW0 hvne⟩
-    · obtain ⟨h1, h2⟩ := t1_step v hW0
-      refine ⟨Mt1.mulVec v + v, hadd _ _ ?_ hv, W0_sing _ h1 h2⟩
+    · exact ⟨v, hv, CertificateChecks.Batch17027.W0_sing_10 v hW0 hvne⟩
+    · obtain ⟨h1, h2⟩ := CertificateChecks.Batch17027.t1_step_13 v hW0
+      refine ⟨Mt1.mulVec v + v, hadd _ _ ?_ hv, CertificateChecks.Batch17027.W0_sing_10 _ h1 h2⟩
       have := hinv ⟨_, C.t1_mem_M1⟩ v hv
       rwa [X.rho_t1] at this
   obtain ⟨s, hs, hss⟩ := hsing
@@ -655,7 +651,7 @@ theorem irredV
     rw [← hm]
     exact hinv m s hs
   intro v
-  rcases sing_gen v with h0 | h1 | ⟨a, b, ha, hb, hab⟩
+  rcases CertificateChecks.Batch17027.sing_gen_22 v with h0 | h1 | ⟨a, b, ha, hb, hab⟩
   · rw [h0]
     exact hzero
   · exact hall v h1
@@ -682,7 +678,7 @@ theorem irred
     refine ⟨⟨(m : G) * q * (m : G)⁻¹, X.M1_normalizes m.2 q.2⟩, ?_, ?_⟩
     · exact (Subgroup.mem_normalizer_iff.mp (hn m.2) q).mp hq
     · exact X.rhoM_spec m q _ rfl
-  obtain ⟨w0, hw0, hw0Z⟩ := IsConcreteLE.not_le_iff_exists.mp h
+  obtain ⟨w0, hw0, hw0Z⟩ := not_le_iff_exists_mem_notMem.mp h
   have hw0P : w0 ∈ borelP M L := hWP hw0
   let q0 : ↥(borelP M L) := ⟨w0, hw0P⟩
   have hv : What (Multiplicative.toAdd (X.thG q0)) := ⟨q0, hw0, rfl⟩

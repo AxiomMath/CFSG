@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15RSuStd
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -11,8 +14,7 @@ open Matrix CFSG.ClassicalInvolution.Phan CFSG.ClassicalInvolution.Models
   CFSG.LieType.BorelTits CFSG.ClassicalInvolution.ModelFacts.Orth15.ChainU
   CFSG.ClassicalInvolution.ModelFacts.Orth15.OuterU4
   CFSG.ClassicalGroups.Unitary CFSG.LieType.Steinberg
-open CFSG.ClassicalInvolution.ModelFacts.Orth15.InnerL4 (mem_sup_of_comm sup_le_normalizer_of_comm)
-open CFSG.ClassicalInvolution.ModelFacts.Orth15 (SLayer isQuasisimple_of_equiv)
+open CFSG.ClassicalInvolution.ModelFacts.Orth15 (SLayer)
 open scoped MatrixGroups
 
 variable {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p]
@@ -64,7 +66,7 @@ theorem R0_eq (h2 : (2 : K) ≠ 0) : R0 K p f = longRootGroupSU K p f (suMat (x0
   exact range_blockEmb_eq_longRootGroupSU h2 (j := 0) (by norm_num)
 
 theorem suMat_zneg_mul_x0 : suMat (zneg K p f * x0 K p f) = negBlock K 4 2 := by
-  rw [suMat_mul, suMat_zneg, suMat_x0, negBlock_four_two]
+  rw [suMat_mul, suMat_zneg, suMat_x0, OuterL4.negBlock_four_two]
   ext i j
   fin_cases i <;> fin_cases j <;> simp
 
@@ -110,14 +112,14 @@ theorem slayer_x0 (hK : Nat.card K = (p ^ f) ^ 2) (h2 : (2 : K) ≠ 0) (hq : 5 �
   have hperf2 : Group.IsPerfect (R0' K p f) :=
     Group.IsPerfect.range (blockEmb K p f 4 2 2 (by norm_num))
   have hq0 : CFSG.IsQuasisimple ↥(R0 K p f) :=
-    isQuasisimple_of_equiv (MonoidHom.ofInjective (blockEmb_injective (K := K) (p := p) (f := f)
+    LocalCores.isQuasisimple_of_mulEquiv (MonoidHom.ofInjective (blockEmb_injective (K := K) (p := p) (f := f)
       (m := 4) (k := 2) (i := 0) (by norm_num))) hq2
   have hq2' : CFSG.IsQuasisimple ↥(R0' K p f) :=
-    isQuasisimple_of_equiv (MonoidHom.ofInjective (blockEmb_injective (K := K) (p := p) (f := f)
+    LocalCores.isQuasisimple_of_mulEquiv (MonoidHom.ofInjective (blockEmb_injective (K := K) (p := p) (f := f)
       (m := 4) (k := 2) (i := 2) (by norm_num))) hq2
-  have hn0 := sup_le_normalizer_of_comm (A := R0 K p f) (B := R0' K p f) fun a ha b hb =>
+  have hn0 := sup_le_normalizer_of_commute (L := R0 K p f) (M := R0' K p f) fun a ha b hb =>
     R0_comm_R0' ha hb
-  have hn2 := sup_le_normalizer_of_comm (A := R0' K p f) (B := R0 K p f) fun a ha b hb =>
+  have hn2 := sup_le_normalizer_of_commute (L := R0' K p f) (M := R0 K p f) fun a ha b hb =>
     (R0_comm_R0' hb ha).symm
   rw [sup_comm] at hn2
   have hx0c : ∀ A : Su K p f 2, blockEmb K p f 4 2 0 (by norm_num) A * x0 K p f =

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.G25Triple
 public import CFSG.Quasithin.Background.G25Bridge
+import CFSG.Init.Core
 
 public section
 
@@ -53,7 +54,7 @@ theorem pairFam_eq (S : Subgroup G) (Uk : Fin 3 → Subgroup G) {i j k : Fin 3} 
   · intro hy
     exact ⟨hy i hik, hy j hjk⟩
   · intro hy m hm
-    rcases TripleGrp.fin_three_cases i j k m hij hik hjk with rfl | rfl | rfl
+    rcases eq_or_eq_or_eq_of_distinct i j k m hij hik hjk with rfl | rfl | rfl
     · exact hy.1
     · exact hy.2
     · exact absurd rfl hm
@@ -176,7 +177,7 @@ theorem sectionFam_six (hn : 2 ≤ 3) :
     have h1 : ∀ m : Fin 3, m ≠ 1 → z ∈ TripleGrp.W S Uk m :=
       (mem_pairFam_iff S Uk 1 z).1 hz.2
     refine TripleGrp.mem_S₂_of_forall fun m => ?_
-    rcases TripleGrp.fin_three_cases 0 1 2 m (by decide) (by decide) (by decide) with
+    rcases eq_or_eq_or_eq_of_distinct 0 1 2 m (by decide) (by decide) (by decide) with
       rfl | rfl | rfl
     · exact (h1 0 (by decide)).1
     · exact (h0 1 (by decide)).1
@@ -271,7 +272,7 @@ theorem six_untwist {s : ℕ} (φ : ↥(TripleGrp.S₃ S Uk) →* Multiplicative
     · intro hx l
       exact ⟨(hzero l i).2 (hx l i hki), (hzero l j).2 (hx l j hkj)⟩
     · intro hx l m hm
-      rcases TripleGrp.fin_three_cases i j k m hij hki hkj with rfl | rfl | rfl
+      rcases eq_or_eq_or_eq_of_distinct i j k m hij hki hkj with rfl | rfl | rfl
       · exact (hzero l _).1 (hx l).1
       · exact (hzero l _).1 (hx l).2
       · exact absurd rfl hm

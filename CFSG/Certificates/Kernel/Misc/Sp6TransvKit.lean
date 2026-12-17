@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.Misc.Sp6TransvSound
 public import Certificates.Data.Kernel.Misc.Sp6Transv
 import CFSG.Certificates.Kernel.Misc.PermClosProof
+import CFSG.Certificates.Kernel.LocalQTPermSound
 
 public section
 
@@ -50,9 +51,9 @@ theorem conj_tree {g gi : ℕ → ℕ} {G : ℕ → H6} (hg : ∀ l < 2, g l = e
       exact ⟨1, by rw [one_mul, inv_one, mul_one]; exact Nat.eq_of_beq_eq_true h⟩
     | succ k =>
       have h := ht (k + 1) hk
-      simp only [treeAt, letB_eq] at h
-      obtain ⟨hp, h⟩ := andB_eq_true h
-      obtain ⟨hl, he⟩ := andB_eq_true h
+      simp only [treeAt, E6Std.letB_eq'] at h
+      obtain ⟨hp, h⟩ := KS.Mat3.andB_true3 h
+      obtain ⟨hl, he⟩ := KS.Mat3.andB_true3 h
       have hp' := Nat.blt_eq.mp hp
       have hl' := Nat.blt_eq.mp hl
       obtain ⟨u, hu⟩ := ih _ hp' (by omega)

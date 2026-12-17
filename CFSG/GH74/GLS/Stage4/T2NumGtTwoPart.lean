@@ -24,10 +24,6 @@ theorem ng_pow_dvd_sq_sub_one {q : ℕ} (hq : q % 4 = 1) (k : ℕ) :
   rw [mul_comm (2 ^ k) 2, mul_comm (4 * j) 2]
   exact Nat.mul_dvd_mul_iff_left (by norm_num)
 
-theorem ng_card_statedSL {F : Type} [Field F] [Finite F] :
-    Nat.card ↥(StatedSL 2 F) = Nat.card F * (Nat.card F ^ 2 - 1) :=
-  CFSG.Open.StatedAPI.card_statedSL_two F
-
 theorem t5_two_part_sq {G : Type} [Group G] {Gs : Type} [Group Gs] {q₁ q₂ : ℕ} {z : G}
     {K₁ K₂ : Subgroup G} {F₁ F₂ : Type} [Field F₁] [Field F₂]
     (hSet : Ch6Setup G Gs q₁ q₂ z K₁ K₂ F₁ F₂) :
@@ -63,7 +59,7 @@ theorem t5_two_part_sq {G : Type} [Group G] {Gs : Type} [Group Gs] {q₁ q₂ : 
     apply Nat.factorization_eq_zero_of_not_dvd
     rcases hSet.odd₂ with ⟨k, hk⟩; omega
   rw [Nat.factorization_mul hq₁0 hsq₁, Nat.factorization_mul hq₂0 hsq₂] at hs
-  simp only [Finsupp.add_apply, hodd₁, hodd₂, zero_add] at hs
+  simp only [add_apply, hodd₁, hodd₂, zero_add] at hs
   intro k
   rw [Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hsq₁,
     Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two hsq₂, hs]

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Recognition.St84.Gen.Sec46Sp4qBasic
 
 import CFSG.LocalAnalysis.EvenBN.Common.CoprimeQuotient
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -22,7 +25,7 @@ theorem card_sup_mul_card_inf_of_le_finite {P H K : Subgroup G} [Finite ↥P] (h
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
     rw [show ((x * y * x⁻¹ : ↥P) : G) = (x : G) * (y : G) * (x : G)⁻¹ from rfl]
     exact Subgroup.mem_normalizer_iff.mp (hHK (Subgroup.mem_subgroupOf.mp hx)) (y : G)
-  have h := CFSG.LocalAnalysis.EvenBN.Common.card_sup_mul_card_inf_eq hN
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
   have e1 : K.subgroupOf P ⊔ H.subgroupOf P = (H ⊔ K).subgroupOf P := by
     rw [sup_comm, Subgroup.subgroupOf_sup hHP hKP]
   have e2 : K.subgroupOf P ⊓ H.subgroupOf P = (H ⊓ K).subgroupOf P := by
@@ -145,7 +148,7 @@ theorem CaseBGen.odd_conj_mem (B : X.CaseBGen) {i : ℤ} (hi : i = 0 ∨ i = 1) 
         simp only [q, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
         exact Subgroup.mem_subgroupOf.mpr hc
       rw [hck, map_mul, hqc, one_mul]
-    obtain ⟨e, he⟩ := (pCoreOf_isPGroup' (X.Gi i)) ⟨y, hy⟩
+    obtain ⟨e, he⟩ := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi i)) ⟨y, hy⟩
     have hy2 : (q ⟨y, hyL⟩) ^ 2 ^ e = 1 := by
       rw [← map_pow]
       have : (⟨y, hyL⟩ : ↥(X.L i)) ^ 2 ^ e = 1 := by
@@ -183,7 +186,7 @@ private theorem s46sp4q_solvable (X : Setup Γ G) (i : ℤ) {A : Subgroup G} (hA
   have : Finite ↥(X.Gi i) := X.hyp.finite_stab (X.vert i)
   have hAG : A ≤ X.Gi i := hA.trans (X.Q_le_Gi i)
   have hp : IsPGroup 2 ↥(A.subgroupOf (X.Gi i)) :=
-    ((pCoreOf_isPGroup' (X.Gi i)).to_le hA).of_equiv (Subgroup.subgroupOfEquivOfLe hAG).symm
+    ((ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi i)).to_le hA).of_equiv (Subgroup.subgroupOfEquivOfLe hAG).symm
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have := hp.isNilpotent
   infer_instance
@@ -193,15 +196,11 @@ private theorem s46sp4q_coprime (X : Setup Γ G) (i : ℤ) {A K' : Subgroup G} (
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Finite ↥(X.Q i) := finite_of_le_stabilizer X.hyp (H := X.Q i) (X.Q_le_Gi i)
   have : Finite ↥A := Finite.of_injective (Subgroup.inclusion hA) (Subgroup.inclusion_injective hA)
-  obtain ⟨m, hm⟩ := ((pCoreOf_isPGroup' (X.Gi i)).to_le hA).exists_card_eq
+  obtain ⟨m, hm⟩ := ((ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi i)).to_le hA).exists_card_eq
   rw [hm]
   have h2 : Nat.Coprime 2 (Nat.card K') := (Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr
     fun h => (Nat.not_even_iff_odd.mpr hK') (even_iff_two_dvd.mpr h)
   exact Nat.Coprime.pow_right m h2.symm
-
-private theorem s46sp4q_odd_orderOf {K' : Subgroup G} (hK' : Odd (Nat.card K')) {k : G}
-    (hk : k ∈ K') : Odd (orderOf k) :=
-  Odd.of_dvd_nat hK' (Subgroup.orderOf_dvd_natCard K' hk)
 
 theorem CaseBGen.exists_mul_of_odd (B : X.CaseBGen) {i : ℤ} (hi : i = 0 ∨ i = 1)
     {K' : Subgroup G} (hK'L : K' ≤ X.L i) (hK' : Odd (Nat.card K')) {x : G} (hx : x ∈ X.Q i) :
@@ -211,7 +210,7 @@ theorem CaseBGen.exists_mul_of_odd (B : X.CaseBGen) {i : ℤ} (hi : i = 0 ∨ i 
   exact exists_mem_inf_centralizer_mul_of_finite (X.Q_le_Gi i) (X.Z_le_Q i)
     (hK'L.trans (X.L_le_Gi i)) hNQ hNZ (s46sp4q_solvable X i le_rfl)
     (s46sp4q_coprime X i le_rfl hK')
-    (fun k hk q hq => B.odd_conj_mem hi (hK'L hk) (s46sp4q_odd_orderOf hK' hk) hq) hx
+    (fun k hk q hq => B.odd_conj_mem hi (hK'L hk) (odd_orderOf_of_odd_card hK' hk) hq) hx
 
 theorem CaseBGen.inf_centralizer_eq (B : X.CaseBGen) {i : ℤ}
     (hnat : NatQuot (X.L i) (X.Z i) (centerOf (X.L i)) (X.n i)) {K' : Subgroup G}
@@ -221,10 +220,10 @@ theorem CaseBGen.inf_centralizer_eq (B : X.CaseBGen) {i : ℤ}
   · intro z hz
     obtain ⟨hzZ, hzC⟩ := Subgroup.mem_inf.mp hz
     obtain ⟨k, hk1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp hne
-    have hkodd := s46sp4q_odd_orderOf hK' k.2
+    have hkodd := odd_orderOf_of_odd_card hK' k.2
     have hkZ : (k : G) ∉ X.Z i := by
       intro hkZ
-      obtain ⟨e, he⟩ := (pCoreOf_isPGroup' (X.Gi i)) ⟨k, X.Z_le_Q i hkZ⟩
+      obtain ⟨e, he⟩ := (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi i)) ⟨k, X.Z_le_Q i hkZ⟩
       have h2 : orderOf (k : G) ∣ 2 ^ e := orderOf_dvd_of_pow_eq_one
         (by simpa using congrArg Subtype.val he)
       obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h2
@@ -283,16 +282,6 @@ theorem CaseBGen.card_cent (B : X.CaseBGen) {i : ℤ} (hi : i = 0 ∨ i = 1) (hn
   exact (Nat.eq_of_mul_eq_mul_right
     (Nat.mul_pos (by positivity) (s46sp4q_card_center_pos X i)) hprod).symm
 
-private theorem s46sp4q_le_normalizer_inf {H A B : Subgroup G}
-    (hA : H ≤ Subgroup.normalizer (A : Set G)) (hB : H ≤ Subgroup.normalizer (B : Set G)) :
-    H ≤ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  simp only [Subgroup.mem_inf]
-  exact and_congr (Subgroup.mem_normalizer_iff.mp (hA hg) x)
-    (Subgroup.mem_normalizer_iff.mp (hB hg) x)
-
 theorem CaseBGen.cent_le_Q (B : X.CaseBGen) {i : ℤ} (hi : i = 0 ∨ i = 1) (hn : X.n 0 = X.n 1)
     (hnat : NatQuot (X.L i) (X.Z i) (centerOf (X.L i)) (X.n i))
     (hinf : X.Z i ⊓ X.Q (1 - i) = relCent (X.Z i) (centerOf (X.L i)) X.S) {K' : Subgroup G}
@@ -333,7 +322,7 @@ theorem CaseBGen.cent_le_Q (B : X.CaseBGen) {i : ℤ} (hi : i = 0 ∨ i = 1) (hn
           (Subgroup.subgroupOfEquivOfLe (hAH.trans inf_le_left)).symm
       exact Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective
     · intro k hk q hq
-      refine Subgroup.mem_inf.mpr ⟨B.odd_conj_mem hi (hK'L hk) (s46sp4q_odd_orderOf hK' hk)
+      refine Subgroup.mem_inf.mpr ⟨B.odd_conj_mem hi (hK'L hk) (odd_orderOf_of_odd_card hK' hk)
         (Subgroup.mem_inf.mp hq).1, ?_⟩
       have hkq : k * q * k⁻¹ ∈ X.Q j :=
         (Subgroup.mem_normalizer_iff.mp (hNQj (hK'G hk)) q).mp (Subgroup.mem_inf.mp hq).2

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagData
 public import CFSG.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -207,13 +208,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
 variable {K : Type*} [Field K] {n : ℕ}
 
-theorem diagonal_mul_diagonal_comm (u v : Fin n → K) :
-    diagonal u * diagonal v = diagonal v * diagonal u := by
-  rw [diagonal_mul_diagonal, diagonal_mul_diagonal]
-  congr 1
-  funext a
-  exact mul_comm _ _
-
 theorem permMatrix_mul_diagonal' (w : Perm (Fin n)) (v : Fin n → K) :
     permMatrix n K w * diagonal v = diagonal (fun a => v (w⁻¹ a)) * permMatrix n K w := by
   ext a b
@@ -232,7 +226,7 @@ theorem signedPermMatrix_mul_diagonal (w : Perm (Fin n)) (v : Fin n → K) :
     signedPermMatrix n K w * diagonal v =
       diagonal (fun a => v (w⁻¹ a)) * signedPermMatrix n K w := by
   rw [signedPermMatrix_eq, Matrix.mul_assoc, permMatrix_mul_diagonal', ← Matrix.mul_assoc,
-    diagonal_mul_diagonal_comm, Matrix.mul_assoc]
+    heisGen_diag_comm, Matrix.mul_assoc]
 
 theorem permMatrix_mul_permMatrix (w w' : Perm (Fin n)) :
     permMatrix n K w * permMatrix n K w' = permMatrix n K (w * w') := by
@@ -562,3 +556,9 @@ variable (n) in
 end Unitary
 
 end CFSG.LocalAnalysis.GorensteinLyons
+
+end
+
+namespace CFSG.StandardType.ClassicalBlocks
+
+end CFSG.StandardType.ClassicalBlocks

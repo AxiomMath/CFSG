@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I10_20Cases
 import CFSG.Walter.TwoRank
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Basic
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -30,7 +32,7 @@ theorem i1020_rank_one {X : Type} [Group X] [Finite X] {q : ℕ} (hq : q.Prime) 
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := normalizer (S : Set X)) q hdvd
   have hxo : orderOf (x : X) = q := by rw [orderOf_coe, hx]
   refine ⟨S, hS, fun hl hbot => hS₀loc hl (by rw [← hSmap, hbot, Subgroup.map_bot]),
-    zpowers (x : X), zpowers_le.2 x.2, i1020_isElemAbelian_zpowers (hxo ▸ pow_orderOf_eq_one _),
+    zpowers (x : X), zpowers_le.2 x.2, Quasithin.isElemAbelian_zpowers_of_pow_eq_one (hxo ▸ pow_orderOf_eq_one _),
     by rw [Nat.card_zpowers, hxo, pow_one]⟩
 
 theorem i1020_quotient_witness {X : Type} [Group X] [Finite X] {q r : ℕ} (hq : q.Prime)
@@ -52,16 +54,6 @@ theorem i1020_quotient_witness {X : Type} [Group X] [Finite X] {q r : ℕ} (hq :
   exact ⟨S, hS, fun hl hbot => hS'loc hl (by rw [← hSmap, hbot, Subgroup.map_bot]), E, hEA, hE,
     hEc⟩
 
-theorem i1020_exists_prime_ne {X : Type} [Group X] [Finite X] {q : ℕ} {Y : Subgroup X}
-    (hY : ¬ IsPGroup q Y) : ∃ p : ℕ, p.Prime ∧ p ≠ q ∧ p ∣ Nat.card Y := by
-  by_contra hno
-  push Not at hno
-  apply hY
-  refine IsPGroup.of_card (Nat.eq_prime_pow_of_unique_prime_dvd Nat.card_pos.ne' ?_)
-  intro d hd hdd
-  by_contra hne
-  exact hno d hd hne hdd
-
 theorem i1020_main [IsSimpleGroup K] (hnc : ∃ a b : K, a * b ≠ b * a) {q : ℕ}
     (hq : q.Prime) (hq2 : q ≠ 2) {k : ℕ} (hk : 2 ≤ k) {V : Subgroup K} (hV : IsElemAbelian 2 V)
     (hVc : Nat.card V = 2 ^ k) (loc : Prop) {S₀ : Subgroup K} (hS₀ : IsPGroup 2 S₀)
@@ -82,7 +74,7 @@ theorem i1020_main [IsSimpleGroup K] (hnc : ∃ a b : K, a * b ≠ b * a) {q : �
     ·
       interval_cases r
       · exact ⟨⊥, IsPGroup.of_bot, fun hl => absurd (hr hl) (by norm_num), ⊥, bot_le,
-          CFSG.SectionRank.isElemAbelian_bot q, by simp⟩
+          LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux q, by simp⟩
       · refine i1020_rank_one hq loc hS₀ hS₀loc hqS₀
           ((Pi.evalMonoidHom (fun _ : Fin 1 => K) 0).comp φ) fun a => ?_
         obtain ⟨x, hx⟩ := hφ fun _ => a
@@ -139,7 +131,7 @@ theorem i1020_main [IsSimpleGroup K] (hnc : ∃ a b : K, a * b ≠ b * a) {q : �
         intro s hs
         exact (hxc s ((hmemH s).1 (hSH hs))).symm
     ·
-      obtain ⟨p, hp, hpq, hpY⟩ := i1020_exists_prime_ne hYq
+      obtain ⟨p, hp, hpq, hpY⟩ := i1021_exists_prime_ne hYq
       have : Fact p.Prime := ⟨hp⟩
       obtain ⟨P⟩ := (inferInstance : Nonempty (Sylow p φ.ker))
       set P' : Subgroup X := (P : Subgroup φ.ker).map φ.ker.subtype
@@ -203,7 +195,7 @@ theorem i1020_exists_elemAbelian_two [IsSimpleGroup K] (hnc : ∃ a b : K, a * b
       (hk ▸ Subgroup.card_le_card_group E)⟩
   have hne : ({k | ∃ E : Subgroup K, E ≤ ⊤ ∧ CFSG.Assembly.IsElemAbelian 2 E ∧
       Nat.card E = 2 ^ k} : Set ℕ).Nonempty :=
-    ⟨0, ⊥, le_top, CFSG.SectionRank.isElemAbelian_bot 2, by simp⟩
+    ⟨0, ⊥, le_top, LocalAnalysis.UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux 2, by simp⟩
   obtain ⟨V, -, hV, hVc⟩ := Nat.sSup_mem hne hbdd
   exact ⟨_, h2, V, hV, hVc⟩
 

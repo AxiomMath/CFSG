@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7TSwap
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7TKey
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -12,10 +13,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Hat2A7
 section Conj
 
 variable {F : Type} [Group F]
-
-theorem map_conj_inv_map_conj (L : Subgroup F) (g : F) :
-    (L.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = L :=
-  map_conj_map_conj_inv L g
 
 omit [Group F] in
 theorem cliqueInv_map_conj_mem {F : Type} [Group F] {K : Subgroup F} {u : F} (hu : u ∈ cliqueInv K)
@@ -31,7 +28,7 @@ theorem cliqueGrp_map_conj (K : Subgroup F) (g : F) :
   apply le_antisymm
   · refine (Subgroup.closure_le _).mpr fun u hu => ?_
     have h := cliqueInv_map_conj_mem hu g⁻¹
-    rw [map_conj_inv_map_conj] at h
+    rw [StandardType.ggQ2s08t1c_map_conj_map_conj_inv] at h
     refine ⟨g⁻¹ * u * g⁻¹⁻¹, Subgroup.subset_closure ?_, ?_⟩
     · simpa using h
     · show g * (g⁻¹ * u * g⁻¹⁻¹) * g⁻¹ = u
@@ -63,7 +60,7 @@ theorem mem_normalizer_map_of_centralizes {K : Subgroup F} (hK : IsMember K) {a 
       _ = a * (g⁻¹ * x * g) := by group
   have hH : g⁻¹ * x * g ∈ Subgroup.normalizer (cliqueGrp K : Set F) :=
     centralizer_le_normalizer hZ IH hK ha ha1 (Subgroup.mem_centralizer_singleton_iff.mp hc)
-  have h2 := mem_normalizer_map_conj hH g
+  have h2 := conj_mem_normalizer_map hH g
   have h3 : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
   rwa [h3] at h2
 

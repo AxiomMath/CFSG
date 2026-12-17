@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.N143X.WeylMatrix
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -10,22 +11,6 @@ open Subgroup CFSG CFSG.Assembly.LowTwoRank CFSG.RankThree.PartOne.N143X
 open scoped commutatorElement
 
 section Center
-
-theorem card_quotient_center_congr {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
-    Nat.card (G ⧸ center G) = Nat.card (H ⧸ center H) := by
-  have hc : (center G).map e.toMonoidHom = center H := by
-    refine le_antisymm ?_ ?_
-    · rintro _ ⟨z, hz, rfl⟩
-      refine mem_center_iff.2 fun h => ?_
-      obtain ⟨g, rfl⟩ := e.surjective h
-      simp only [MulEquiv.coe_toMonoidHom, ← map_mul, mem_center_iff.1 hz g]
-    · intro w hw
-      refine ⟨e.symm w, mem_center_iff.2 fun g => ?_, e.apply_symm_apply w⟩
-      apply e.injective
-      rw [map_mul, map_mul, e.apply_symm_apply]
-      exact mem_center_iff.1 hw (e g)
-  rw [← index_eq_card, ← index_eq_card, ← hc]
-  exact (index_map_of_bijective e.bijective _).symm
 
 theorem card_quotient_center_le_of_surjective {G H : Type*} [Group G] [Group H] [Finite G]
     (f : G →* H) (hf : Function.Surjective f) :
@@ -130,7 +115,7 @@ theorem exists_lift_nonab {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [
     exact Subgroup.mem_center_iff.1 hcen (y : GL ι K)
   have hpk : ¬ q ∣ Nat.card π.ker := by
     rw [hπker]
-    exact not_dvd_card_scalarKernel' M hq hqd hd
+    exact Open.StatedAPI.not_dvd_card_statedScalars_subgroupOf M hq hqd hd
   have hYp : IsPGroup q Y := fun y => ⟨1, Subtype.ext (by simpa using hexp y y.2)⟩
   obtain ⟨F₀, -, hF₀map, hF₀inj, -⟩ := exists_pSubgroup_lift_normalizer π hπ hker hpk hYp
   let eF : F₀ ≃* Y := (MonoidHom.ofInjective hF₀inj).trans (MulEquiv.subgroupCongr (by

@@ -2,10 +2,10 @@ module
 
 public import Certificates.Kernel.J2Cover.OrbData
 public import Certificates.Kernel.J2Cover.AutChain
-public import CFSG.Certificates.Kernel.J2OrbSound
 public import CFSG.Certificates.Kernel.Spor.Loops
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverModelsNative
 import CFSG.Certificates.Kernel.Common.Harness
+public import CFSG.Certificates.Kernel.J2OrbProof
 
 public section
 
@@ -20,11 +20,11 @@ theorem orbOK : orbK 5 14 400 315 mA mB root PTP ALP BEP = true := by quickRfl
 
 theorem alpha_eq : (orbitData ()).alpha =
     Array.ofFn (n := 315) (fun i => UInt32.ofNat (pg 9 511 ALP i.val)) :=
-  (orbBFS_sound orbOK).1
+  (CFSG.KC.J2Orb.orbBFS_sound_proved orbOK).1
 
 theorem beta_eq : (orbitData ()).beta =
     Array.ofFn (n := 315) (fun i => UInt32.ofNat (pg 9 511 BEP i.val)) :=
-  (orbBFS_sound orbOK).2
+  (CFSG.KC.J2Orb.orbBFS_sound_proved orbOK).2
 
 theorem kA : allN 315 (fun i => Nat.beq (pg 9 511 ALP i) (pg 9 (mask 9) (PA.S 0) i)) = true := by
   quickRfl

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecK2Ty
 public import CFSG.Quasithin.Vol2.Ch10SecK2Tp
 public import CFSG.Quasithin.Vol2.Ch10SecKIK2x
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -44,7 +46,7 @@ theorem factK2Torus_holds : FactK2Torus := by
     refine ⟨2 ^ n, by rw [← hF]; exact four_le_card hn hF, ⟨n, rfl⟩, ?_⟩
     obtain ⟨eL⟩ := lbar_modO2_equiv hLJ
     have h1 : Nat.card (ModO2 (modO2Image J L)) = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-      rw [Nat.card_congr (eL.trans e).toEquiv, card_sl2, hF]
+      rw [Nat.card_congr (eL.trans e).toEquiv, LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two, hF]
     rw [Subgroup.card_top, ← h1]
     exact (Subgroup.card_quotient_dvd_card _).trans (Subgroup.card_subgroup_dvd_card _)
   obtain ⟨m, K, _, _, hm, hK, hkind⟩ := type_of_list hG hπs hcardT hB hlist

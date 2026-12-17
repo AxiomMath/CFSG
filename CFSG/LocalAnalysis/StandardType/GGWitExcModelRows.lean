@@ -64,7 +64,8 @@ theorem owEm_rank_vecMulVec_field {K : Type*} [Field K] {n : ℕ} (u v : Fin n �
     exact hv (funext fun j => not_not.mp (not_exists.mp h j))
   by_contra hlt
   have h0 : (Matrix.vecMulVec u v).rank = 0 := by omega
-  have hbot : LinearMap.range (Matrix.vecMulVec u v).mulVecLin = ⊥ := Submodule.finrank_eq_zero.mp h0
+  have hbot : LinearMap.range (Matrix.vecMulVec u v).mulVecLin = ⊥ := Submodule.finrank_eq_zero.mp
+    ((Matrix.finrank_range_mulVecLin _).trans h0)
   have hz : (Matrix.vecMulVec u v).mulVecLin (Pi.single j 1) = 0 := by
     have : (Matrix.vecMulVec u v).mulVecLin (Pi.single j 1) ∈ LinearMap.range (Matrix.vecMulVec u v).mulVecLin :=
       LinearMap.mem_range_self _ _

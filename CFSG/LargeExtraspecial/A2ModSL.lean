@@ -397,3 +397,19 @@ theorem closure_transvectionSet : Subgroup.closure (transvectionSet n F) = ⊤ :
 end Field
 
 end CFSG.LargeExtraspecial.A2Mod
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec15.F153L3K
+open scoped MatrixGroups Matrix
+open Matrix
+open CFSG.LargeExtraspecial
+
+public theorem tv_mul_self_of_char_two {F : Type} [Field F] [CharP F 2] {u φ : Fin 3 → F}
+    (h : φ ⬝ᵥ u = 0) : A2Mod.tv u φ * A2Mod.tv u φ = 1 := by
+  have h2 : φ + φ = 0 := by
+    funext i
+    exact CharTwo.add_self_eq_zero (φ i)
+  rw [A2Mod.tv_mul_tv_left h h, h2, A2Mod.tv_zero_right]
+
+end CFSG.RankThree.PartTwo.Sec15.F153L3K

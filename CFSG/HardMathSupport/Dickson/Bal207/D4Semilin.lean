@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -25,19 +26,13 @@ open CFSG.Open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
 @[expose] def NonSemilinD4Eight (S : Type) [Group S] (φ : MulAut S) : Prop :=
   ¬ SemilinD4EightAut S φ
 
-theorem mulAut_congr_symm_trans {S S' M : Type} [Group S] [Group S'] [Group M] (g : S ≃* S')
-    (E : S ≃* M) (φ : MulAut S) :
-    MulAut.congr (g.symm.trans E) (MulAut.congr g φ) = MulAut.congr E φ := by
-  ext x
-  simp [MulAut.congr_apply]
-
 theorem SemilinD4EightAut.of_mulEquiv {S S' : Type} [Group S] [Group S'] {φ : MulAut S}
     (h : SemilinD4EightAut S φ) (g : S ≃* S') : SemilinD4EightAut S' (MulAut.congr g φ) := by
   obtain ⟨F, _, _, e, hF, hφ⟩ := h
   refine ⟨F, inferInstance, inferInstance, g.symm.trans e, hF, ?_⟩
   have hc : coordinatePlusWitnessEquiv F (g.symm.trans e) =
       g.symm.trans (coordinatePlusWitnessEquiv F e) := rfl
-  rw [hc, mulAut_congr_symm_trans]
+  rw [hc, congr_symm_trans_congr]
   exact hφ
 
 theorem nonSemilinD4Eight_congr {S S' : Type} [Group S] [Group S'] (g : S ≃* S') {φ : MulAut S}

@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.PermCent.Sp6BTwin
 public import Certificates.Kernel.PermCent.Sp6BLay
 import CFSG.Certificates.Kernel.Census.CatFacts.PkEnum
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -55,7 +56,7 @@ theorem kQ2_2 : (((List.range wsC.length).drop (2 * 210)).take 210).all (perfK l
   decide +kernel
 
 theorem kQ0 : perfQ lay0 = true :=
-  CFSG.Certificates.Kernel.PkEnum.all_of_chunks _ _ 210 3 kRlen fun j hj =>
+  CFSG.all_of_keyChunks _ _ 210 3 kRlen fun j hj =>
     match j, hj with
     | 0, _ => kQ0_0
     | 1, _ => kQ0_1
@@ -63,7 +64,7 @@ theorem kQ0 : perfQ lay0 = true :=
     | k + 3, h => absurd h (by omega)
 
 theorem kQ1 : perfQ lay1 = true :=
-  CFSG.Certificates.Kernel.PkEnum.all_of_chunks _ _ 210 3 kRlen fun j hj =>
+  CFSG.all_of_keyChunks _ _ 210 3 kRlen fun j hj =>
     match j, hj with
     | 0, _ => kQ1_0
     | 1, _ => kQ1_1
@@ -71,7 +72,7 @@ theorem kQ1 : perfQ lay1 = true :=
     | k + 3, h => absurd h (by omega)
 
 theorem kQ2 : perfQ lay2 = true :=
-  CFSG.Certificates.Kernel.PkEnum.all_of_chunks _ _ 210 3 kRlen fun j hj =>
+  CFSG.all_of_keyChunks _ _ 210 3 kRlen fun j hj =>
     match j, hj with
     | 0, _ => kQ2_0
     | 1, _ => kQ2_1

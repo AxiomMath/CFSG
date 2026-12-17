@@ -163,3 +163,145 @@ theorem coordinatePGLAction_toPGL (K : Type u) [Field K] (g : PSL2 K) :
 end
 
 end CFSG.ComponentClassification.CatalogueSchreierLinearTwo
+
+end
+
+namespace CFSG.Semidihedral.FixedCoreNontrivial
+open CFSG.ComponentClassification.CatalogueSchreierLinearTwo
+variable {K : Type} [Field K]
+
+public theorem _root_.CFSG.AGLEmbedding.LieOut.inversion_mul_inversion : inversion K * inversion K = 1 := by
+  classical
+  ext z
+  rcases z with _ | z
+  · simp [Equiv.Perm.mul_apply]
+  · by_cases hz : z = 0
+    · subst hz
+      simp [Equiv.Perm.mul_apply]
+    · rw [Equiv.Perm.mul_apply, inversion_nonzero K z hz,
+        inversion_nonzero K _ (neg_ne_zero.mpr (inv_ne_zero hz))]
+      simp
+
+end CFSG.Semidihedral.FixedCoreNontrivial
+
+namespace CFSG.ComponentClassification.UnbalancedGS.SubfieldCentralizer
+open CFSG.ComponentClassification.CatalogueSchreierLinearTwo
+universe u
+variable {K : Type u} [Field K]
+
+public theorem fieldExtension_mul_inversion (τ : K ≃+* K) :
+    fieldExtension K τ * inversion K = inversion K * fieldExtension K τ := by
+  apply Equiv.ext
+  intro x
+  change fieldExtension K τ (inversion K x) = inversion K (fieldExtension K τ x)
+  cases x with
+  | none => simp
+  | some x =>
+    by_cases hx : x = 0
+    · subst hx
+      simp
+    · have hx' : τ x ≠ 0 := by simpa using hx
+      rw [inversion_nonzero K x hx, fieldExtension_some, fieldExtension_some,
+        inversion_nonzero K _ hx']
+      simp
+
+end CFSG.ComponentClassification.UnbalancedGS.SubfieldCentralizer
+
+namespace CFSG.ComponentClassification.UnbalancedGS.SubfieldCentralizer
+open CFSG.ComponentClassification.CatalogueSchreierLinearTwo
+universe u
+variable {K : Type u} [Field K]
+
+public theorem fieldExtension_mul_translation (τ : K ≃+* K) (b : K) :
+    fieldExtension K τ * translation K b = translation K (τ b) * fieldExtension K τ := by
+  apply Equiv.ext
+  intro x
+  cases x with
+  | none => rfl
+  | some x =>
+    change fieldExtension K τ (translation K b (some x)) =
+      translation K (τ b) (fieldExtension K τ (some x))
+    simp
+
+end CFSG.ComponentClassification.UnbalancedGS.SubfieldCentralizer
+
+namespace CFSG.QuasithinUnique.Setup.X7a
+open scoped MatrixGroups Matrix
+open scoped MonoidAlgebra
+variable {k : Type} {G : Type} [Field k] [Group G] {V : Type} [AddCommGroup V] [Module k V]
+
+public theorem isIrreducible_of_atom (ρ : Representation k G V) (U : Subrepresentation ρ)
+    (hU : IsAtom U) : U.toRepresentation.IsIrreducible := by
+  refine { exists_pair_ne := ⟨⊥, ⊤, ?_⟩, eq_bot_or_eq_top := fun S => ?_ }
+  · intro h
+    apply hU.1
+    apply Subrepresentation.toSubmodule_injective
+    show U.toSubmodule = ⊥
+    rw [eq_bot_iff]
+    intro u hu
+    have h1 : (⟨u, hu⟩ : U.toSubmodule) ∈ (⊤ : Subrepresentation U.toRepresentation).toSubmodule :=
+      Submodule.mem_top
+    rw [← h] at h1
+    have h2 : (⟨u, hu⟩ : U.toSubmodule) ∈ (⊥ : Subrepresentation U.toRepresentation).toSubmodule :=
+      h1
+    have h3 : (⟨u, hu⟩ : U.toSubmodule) = 0 := (Submodule.mem_bot k).mp h2
+    have := congrArg Subtype.val h3
+    simpa using this
+  · let S' : Subrepresentation ρ :=
+      ⟨S.toSubmodule.map U.toSubmodule.subtype, fun g v hv => by
+        obtain ⟨w, hw, rfl⟩ := hv
+        exact ⟨U.toRepresentation g w, S.apply_mem_toSubmodule g hw, rfl⟩⟩
+    have hS'le : S' ≤ U := by
+      rintro _ ⟨w, -, rfl⟩
+      exact w.2
+    rcases hU.le_iff.mp hS'le with h | h
+    · left
+      apply Subrepresentation.toSubmodule_injective
+      show S.toSubmodule = ⊥
+      rw [eq_bot_iff]
+      intro w hw
+      have h1 : (w : V) ∈ S'.toSubmodule := ⟨w, hw, rfl⟩
+      rw [h] at h1
+      have h2 : (w : V) = 0 := (Submodule.mem_bot k).mp h1
+      exact (Submodule.mem_bot k).mpr (Subtype.ext h2)
+    · right
+      apply Subrepresentation.toSubmodule_injective
+      show S.toSubmodule = ⊤
+      rw [eq_top_iff]
+      intro w _
+      have h1 : (w : V) ∈ S'.toSubmodule := by
+        have h' : S'.toSubmodule = U.toSubmodule := congrArg Subrepresentation.toSubmodule h
+        have hxU : (w : V) ∈ U.toSubmodule := w.2
+        obtain ⟨x, hx⟩ : ∃ x : V, x = (w : V) := ⟨_, rfl⟩
+        rw [← hx] at hxU ⊢
+        rw [h']
+        exact hxU
+      obtain ⟨w', hw', hw'e⟩ := h1
+      have : w' = w := Subtype.ext hw'e
+      rw [← this]
+      exact hw'
+
+end CFSG.QuasithinUnique.Setup.X7a
+
+namespace CFSG.AGLEmbedding.LieOut
+open CFSG.ComponentClassification.CatalogueSchreierLinearTwo
+variable {F : Type} [Field F]
+
+public theorem translation_mul_translation (a b : F) :
+    translation F a * translation F b = translation F (a + b) := by
+  ext x
+  cases x with
+  | none => rfl
+  | some x => simp [Equiv.Perm.mul_apply, add_assoc, add_comm a b]
+
+end CFSG.AGLEmbedding.LieOut
+
+namespace CFSG.AGLEmbedding.LieOut
+open CFSG.ComponentClassification.CatalogueSchreierLinearTwo
+variable {F : Type} [Field F]
+
+public theorem translation_zero_eq_one : translation F 0 = 1 := by
+  ext x
+  cases x <;> simp
+
+end CFSG.AGLEmbedding.LieOut

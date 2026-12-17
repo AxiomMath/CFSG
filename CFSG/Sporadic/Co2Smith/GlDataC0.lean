@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Co2Smith.GlDataElts
 public import CFSG.Sporadic.Co2Smith.GlDataStab
+import Certificates.Kernel.Co2Smith.Wit
 
 public section
 
@@ -76,7 +77,7 @@ theorem glGroup_C0zP :
 
 theorem glWit_parts :
     Native.glWitC0OK = true ∧ Native.glWitCzOK = true ∧ Native.glWitPtsOK = true := by
-  have h := glWit_check
+  have h := CertificateChecks.KernelCo2Smith.wit_ok
   simp only [Native.glWitOK, Bool.and_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 

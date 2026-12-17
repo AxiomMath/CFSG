@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.BMCaseExtraspecial
 public import CFSG.LocalAnalysis.ComponentClassification.BMCaseLinear
 public import CFSG.Sporadic.Co2Schreier.FullAut
 public import CFSG.Monster.Existence.TwoB
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public noncomputable section
 
@@ -84,13 +86,6 @@ theorem wActImage_irreducible {v : L2} (hv : ∃ u ∈ minVecs, classOf u = v)
   exact (Co2.native_short_stabilizer_irreducible hu).2.2 U fun k w hw =>
     hU (wActUnit _ k) (mem_wActImage.2 ⟨k, rfl⟩) w hw
 
-theorem exists_mul_ne_mul_of_not_prime {G : Type*} [Group G] [IsSimpleGroup G]
-    (h : ¬ (Nat.card G).Prime) : ∃ a b : G, a * b ≠ b * a := by
-  by_contra hc
-  push Not at hc
-  let _ : CommGroup G := { (inferInstance : Group G) with mul_comm := hc }
-  exact h IsSimpleGroup.prime_card
-
 @[expose] def xJ : Jbar := ⟨xbar, xbar_mem_Jbar⟩
 
 @[expose] def ebarJEquiv : Ebar.subgroupOf Jbar ≃* Ebar :=
@@ -108,7 +103,7 @@ theorem map_center_ebarJ :
       Subgroup.zpowers xJ := by
   apply Subgroup.map_injective Jbar.subtype_injective
   rw [map_subtype_zpowers_xJ, Subgroup.map_map, ← map_center_Ebar,
-    ← Existence.center_map_mulEquiv ebarJEquiv, Subgroup.map_map]
+    ← center_map_mulEquiv ebarJEquiv, Subgroup.map_map]
   rfl
 
 theorem centralizer_ebarJ :
@@ -194,21 +189,9 @@ theorem model_conj_of_right_action {H L : Type*} [Group H] [Group L] {Q : Subgro
   refine ⟨g⁻¹, fun q => ?_⟩
   rw [hconj, hl]
 
-theorem mulEquiv_mem_center_iff {A B : Type*} [Group A] [Group B] (e : A ≃* B) (a : A) :
-    e a ∈ Subgroup.center B ↔ a ∈ Subgroup.center A := by
-  rw [Subgroup.mem_center_iff, Subgroup.mem_center_iff]
-  constructor
-  · intro h a'
-    apply e.injective
-    rw [map_mul, map_mul]
-    exact h (e a')
-  · intro h b
-    obtain ⟨a', rfl⟩ := e.surjective b
-    rw [← map_mul, ← map_mul, h a']
-
 theorem ker_psiJ : psiJ.ker = Subgroup.center (Ebar.subgroupOf Jbar) := by
   ext q
-  rw [MonoidHom.mem_ker, ← mulEquiv_mem_center_iff ebarJEquiv, ← ker_psiBar, MonoidHom.mem_ker]
+  rw [MonoidHom.mem_ker, ← mem_center_iff_equiv ebarJEquiv, ← ker_psiBar, MonoidHom.mem_ker]
   rfl
 
 theorem jbar_perfect_and_inner :
@@ -216,7 +199,7 @@ theorem jbar_perfect_and_inner :
   have hv : ∃ u ∈ minVecs, classOf u = phi0 (coordOf rStar) :=
     ⟨vMinus 0 1, vMinus_mem (by decide), phi0_coordOf_rStar.symm⟩
   have hQ : IsExtraspecialPGroup 2 (Ebar.subgroupOf Jbar) :=
-    Existence.IsExtraspecialPGroup.of_mulEquiv ebarJEquiv.symm Ebar_extraspecial.1
+    RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv ebarJEquiv.symm Ebar_extraspecial.1
   have hcardQ : Nat.card (Ebar.subgroupOf Jbar) = 2 ^ 23 :=
     (Nat.card_congr ebarJEquiv.toEquiv).trans Ebar_extraspecial.2
   obtain ⟨hKs, hKc⟩ := Kstab_rStar_simple
@@ -225,7 +208,7 @@ theorem jbar_perfect_and_inner :
   have hcardJE : Nat.card (Jbar ⧸ Ebar.subgroupOf Jbar) = 42305421312000 :=
     (Nat.card_congr jbarQuotKvEquiv.toEquiv).trans hKc
   have hnab : ∃ a b : Jbar ⧸ Ebar.subgroupOf Jbar, a * b ≠ b * a :=
-    exists_mul_ne_mul_of_not_prime (by rw [hcardJE]; norm_num)
+    exists_noncomm_of_simple_of_not_prime (by rw [hcardJE]; norm_num)
   have hinn := CFSG.Sporadic.Co2Schreier.CTUC_Co2_full_automorphisms_inner_model
     (Jbar ⧸ Ebar.subgroupOf Jbar) Co2Catalog.jbarQuotEquiv
   have hψker : psiJ.ker = Subgroup.center (Ebar.subgroupOf Jbar) := ker_psiJ

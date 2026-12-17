@@ -34,14 +34,14 @@ noncomputable local instance subgroupFintype (H : Subgroup G) : Fintype H :=
   map_smul' r e := by
     classical
     ext h
-    simp [Finsupp.finsetSum_apply, Finsupp.single_apply]
+    simp [Finsupp.single_apply]
 
 @[simp]
 theorem brauerProjection_coeff (w : G) (e : GroupAlgebraTwo G)
     (h : Subgroup.centralizer ({w} : Set G)) :
     (brauerProjection w e).coeff h = e.coeff (h : G) := by
   classical
-  simp [brauerProjection, Finsupp.finsetSum_apply, Finsupp.single_apply]
+  simp [brauerProjection, Finsupp.single_apply]
 
 theorem sum_eq_sum_centralizer_of_conjInvariant
     (w : G) (hw2 : w * w = 1) (F : G → ZMod 2)

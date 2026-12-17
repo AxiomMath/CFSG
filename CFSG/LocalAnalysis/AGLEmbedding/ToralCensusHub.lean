@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrStruct
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabAutIrrPow
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockDefs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -106,7 +107,7 @@ theorem pSubgroup_le_perfectJoin_of_borelQuotient [Finite K] [Finite Y]
       rw [Subgroup.mem_subgroupOf] at hx ⊢
       simpa using conj_mem_twoCore (Subgroup.le_normalizer g.2) hx⟩
   have hTN : T ≤ Subgroup.normalizer ((P ⊔ (S₀ : Subgroup Y) : Subgroup Y) : Set Y) :=
-    fun t ht => mem_normalizer_sup (le_normalizer_perfectJoin J (hTJ ht)) (hTS ht)
+    fun t ht => i183_mem_normalizer_sup (le_normalizer_perfectJoin J (hTJ ht)) (hTS ht)
   have hAN : A ≤ P ⊔ (S₀ : Subgroup Y) := by
     intro a ha
     have haJ := hAJ ha

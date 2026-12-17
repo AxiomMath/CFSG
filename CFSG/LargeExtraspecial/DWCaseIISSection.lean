@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.DWCaseIIHMain
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -14,15 +15,6 @@ open LinearMap (BilinForm)
 
 variable {E : Type*} [AddCommGroup E] [Module (ZMod 2) E] {q : QuadraticForm (ZMod 2) E}
   {U : Submodule (ZMod 2) E}
-
-theorem q_add_eq_add_polar (q : QuadraticForm (ZMod 2) E) (x y : E) :
-    q (x + y) = q x + q y + polar q x y := by
-  rw [polar]
-  ring
-
-theorem polar_eq_zero_of_mem (hU : ∀ u ∈ U, q u = 0) {u v : E} (hu : u ∈ U) (hv : v ∈ U) :
-    polar q u v = 0 := by
-  rw [polar, hU _ (add_mem hu hv), hU u hu, hU v hv, sub_zero, sub_zero]
 
 variable [FiniteDimensional (ZMod 2) E]
 
@@ -67,7 +59,7 @@ theorem exists_section (hq : q.polarBilin.Nondegenerate) (hU : ∀ u ∈ U, q u 
   set φ : U →ₗ[ZMod 2] U := (ω.flip.toDual hω.flip).symm.toLinearMap ∘ₗ B'.flip with hφdef
   have hφ : ∀ x y, ω x (φ y) = B' x y := fun x y => by
     have h1 := LinearMap.BilinForm.toDual_def (B := ω.flip) hω.flip (m := φ y) (n := x)
-    rw [hφdef, LinearMap.comp_apply, LinearEquiv.coe_coe, LinearEquiv.apply_symm_apply,
+    rw [hφdef, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.apply_symm_apply,
       LinearMap.flip_apply] at h1
     rw [h1]
     rfl
@@ -75,7 +67,7 @@ theorem exists_section (hq : q.polarBilin.Nondegenerate) (hU : ∀ u ∈ U, q u 
   · simp only [LinearMap.add_apply, LinearMap.comp_apply, Submodule.subtype_apply]
     rw [polar_add_left, hj', polar_eq_zero_of_mem hU (φ x).2 a.2, add_zero]
   · simp only [LinearMap.add_apply, LinearMap.comp_apply, Submodule.subtype_apply]
-    rw [q_add_eq_add_polar, hU _ (φ x).2, hj', hφ, hB', add_zero]
+    rw [q_add, hU _ (φ x).2, hj', hφ, hB', add_zero]
     exact CharTwo.add_self_eq_zero _
 
 theorem exists_invariant_section (hq : q.polarBilin.Nondegenerate) (hU : ∀ u ∈ U, q u = 0)
@@ -124,7 +116,7 @@ theorem exists_invariant_section (hq : q.polarBilin.Nondegenerate) (hU : ∀ u �
       alt := fun g x => by
         rw [← hσ1 x (δ g x), hδapp]
         have h1 : q (ρE g (σ ((r g).symm x))) = 0 := by rw [hρq, hσ2]
-        have h2 := q_add_eq_add_polar q (σ x) (ρE g (σ ((r g).symm x)) - σ x)
+        have h2 := q_add q (σ x) (ρE g (σ ((r g).symm x)) - σ x)
         rw [add_sub_cancel, h1, hσ2, hU _ (hd g x), zero_add, zero_add] at h2
         exact h2.symm
       cocycle := fun g h => by
@@ -141,7 +133,7 @@ theorem exists_invariant_section (hq : q.polarBilin.Nondegenerate) (hU : ∀ u �
   · simp only [LinearMap.add_apply, LinearMap.comp_apply, Submodule.subtype_apply]
     rw [polar_add_left, hσ1, polar_eq_zero_of_mem hU (w x).2 a.2, add_zero]
   · simp only [LinearMap.add_apply, LinearMap.comp_apply, Submodule.subtype_apply]
-    rw [q_add_eq_add_polar, hσ2, hU _ (w x).2, hσ1, hw x, add_zero, add_zero]
+    rw [q_add, hσ2, hU _ (w x).2, hσ1, hw x, add_zero, add_zero]
   · have h1 := congrArg (fun X : Module.End (ZMod 2) U => ((X (r g x) : U) : E)) (hδw g)
     rw [hδapp, LinearEquiv.symm_apply_apply, LinearMap.add_apply, Submodule.coe_add,
       conjE_apply, LinearEquiv.symm_apply_apply, hr] at h1

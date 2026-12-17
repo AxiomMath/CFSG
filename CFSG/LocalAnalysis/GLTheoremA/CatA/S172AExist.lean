@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172AResid
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172AExistBase
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172AExistRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -124,7 +127,7 @@ theorem exists_partner {n r : ℕ} (hn : n = 2 * r + 1) (hr : 3 ≤ r) {Ω : Typ
       (Subgroup.normal_subgroupOf_iff hNC).1 (GL.Nsub_normal h3) n' c hn' hc
     exact ⟨c * n' * c⁻¹, hn'', by simp [map_mul, map_inv]⟩
   have hKq : CFSG.Open.IsQuasisimple ↥K₁ :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (Subgroup.equivMapOfInjective (GL.Nsub h3) Θ hΘ) hNq
   have hcomm : ⁅(Subgroup.centralizer ({e₀} : Set (VecAut n))).map Θ,
       (Subgroup.centralizer ({e₀} : Set (VecAut n))).map Θ⁆ ≤ K₁ := by
@@ -138,7 +141,7 @@ theorem exists_partner {n r : ℕ} (hn : n = 2 * r + 1) (hr : 3 ≤ r) {Ω : Typ
   have hDcard : Nat.card D₁ = 3 ^ 2 := by
     have h1 : Nat.card D₁ = Nat.card (Z.comap φ) :=
       Subgroup.card_map_of_injective (f := B.subtype) Subtype.val_injective
-    rw [h1, card_comap_eq φ Z hZR, card_ker_eq_three φ hker hBel hxB hx1, Nat.card_zpowers, hord]
+    rw [h1, r5d_card_comap φ Z hZR, card_ker_eq_three φ hker hBel hxB hx1, Nat.card_zpowers, hord]
     norm_num
   have hxD : x ∈ D₁ :=
     (hmemD x).2 ⟨⟨x, hxB⟩, by rw [(hker _).2 (Subgroup.mem_zpowers x)]; exact Z.one_mem, rfl⟩
@@ -151,7 +154,7 @@ theorem exists_partner {n r : ℕ} (hn : n = 2 * r + 1) (hr : 3 ≤ r) {Ω : Typ
     obtain ⟨hs, hnab⟩ := GL.Nsub_simple_nonab hV hr h3 hfr
     have hKsn := GL.simple_nonab_of_equiv eK ⟨hs, hnab⟩
     have := hKsn.1
-    have hKZ : Subgroup.center ↥K₁ = ⊥ := GL.center_eq_bot_of_simple_nonab hKsn.2
+    have hKZ : Subgroup.center ↥K₁ = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hKsn.2
     have hK3 : 3 ∣ Nat.card ↥K₁ := by
       rw [Nat.card_congr eK.toEquiv]
       exact GL.three_dvd_card_Nsub hV hr h3 hfr

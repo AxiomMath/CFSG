@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Stroth76.TModel
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -86,9 +87,6 @@ theorem s_mul_tElt (p : Tc) : tElt K p * D.s = D.s * tElt K (D.σ p) := by
   rw [← D.conj_s]
   group
 
-theorem val_zero2 : (0 : ZMod 2).val = 0 := rfl
-theorem val_one2 : (1 : ZMod 2).val = 1 := rfl
-
 theorem smul_00 (p q : Tc) : D.smul (0, p) (0, q) = (0, tmul p q) := by
   simp (config := { decide := true }) [smul, smulC, tmul_zero_left]
 
@@ -102,10 +100,10 @@ theorem smul_11 (p q : Tc) : D.smul (1, p) (1, q) = (0, tmul (tmul D.z (D.σ p))
   simp (config := { decide := true }) [smul, smulC]
 
 theorem sElt_zero_fst (p : Tc) : D.sElt (0, p) = tElt K p := by
-  simp only [sElt, val_zero2, pow_zero, one_mul]
+  simp only [sElt, CFSG.val_zero2, pow_zero, one_mul]
 
 theorem sElt_one_fst (p : Tc) : D.sElt (1, p) = D.s * tElt K p := by
-  simp only [sElt, val_one2, pow_one]
+  simp only [sElt, CFSG.val_one2, pow_one]
 
 theorem sElt_mul (a b : Sc) : D.sElt (D.smul a b) = D.sElt a * D.sElt b := by
   obtain ⟨e, p⟩ := a

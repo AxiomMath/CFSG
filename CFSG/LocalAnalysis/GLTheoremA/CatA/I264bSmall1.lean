@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I264bInner
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I264bFacts
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011U5R
 public import CFSG.Sporadic.Co2Smith.SmithCo2
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -51,7 +52,7 @@ theorem false_of_sp62_u42 (hR : Rank23At Y) (hS : StdSubFAt Y) {K B : Subgroup Y
     obtain ⟨l, hlK, hl⟩ := hind
     refine ⟨l⁻¹, K.inv_mem hlK, fun x hx => ?_⟩
     have := hl x hx
-    rw [glaPPrimeCoreOf_eq_bot_p h.core, Subgroup.mem_bot] at this
+    rw [S2019.glaPPrimeCoreOf_eq_bot h.core, Subgroup.mem_bot] at this
     have h2 : b * x * b⁻¹ = l⁻¹ * x * l := by
       have h3 : (l⁻¹ * x * l)⁻¹ * (b⁻¹⁻¹ * x * b⁻¹) = 1 := by simpa using this
       have h4 : b⁻¹⁻¹ * x * b⁻¹ = l⁻¹ * x * l := by
@@ -63,7 +64,7 @@ theorem false_of_sp62_u42 (hR : Rank23At Y) (hS : StdSubFAt Y) {K B : Subgroup Y
       E ≤ Subgroup.normalizer (T : Set Y) → Nat.card E ≤ 9 := by
     intro E T hEK hE hTK hT2 hTne hET
     have hTO : ¬ T ≤ GLAPPrimeCoreOf 3 K := by
-      rw [glaPPrimeCoreOf_eq_bot_p h.core]
+      rw [S2019.glaPPrimeCoreOf_eq_bot h.core]
       exact fun hle => hTne (le_bot_iff.1 hle)
     exact (hrank E T hEK hE hTK hT2 hTO hET).2 hcatP
   obtain ⟨F, T, E, -, -, -, -, -, -, -, -, -, -, hEK, hEel, hEcard, -⟩ :=
@@ -107,7 +108,7 @@ theorem card_mulAut_sp62 {S : Type} [Group S] (h : catalogIs S S9.isSp6two) :
     Nat.card (MulAut S) = 1451520 := by
   obtain ⟨q, hv, hq2, ⟨e⟩⟩ := lieIndex_isSp6two h
   have hOut : Nat.card (Outer S) = 1 := by
-    obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+    obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
       (hq2.trans (by norm_num))
     rcases CFSG.Models.lieModel_B 3 q hv e with hm | hm
     · rw [h1, h2] at hm

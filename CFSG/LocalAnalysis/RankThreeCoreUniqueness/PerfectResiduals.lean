@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -52,24 +53,6 @@ theorem finite_perfectResidual_surjects_to_perfect_image
   rw [Group.IsPerfect.derivedSeries_eq_top, ← hindex] at himage
   exact top_le_iff.mp himage
 
-theorem normalizer_le_normalizer_characteristic_map
-    {G : Type*} [Group G] (overgroup : Subgroup G) (internalGroup : Subgroup overgroup)
-    (hcharacteristic : internalGroup.Characteristic) :
-    Subgroup.normalizer (overgroup : Set G) ≤
-      Subgroup.normalizer (Subgroup.map overgroup.subtype internalGroup : Set G) := by
-  intro element helement
-  let normalizingElement : Subgroup.normalizer (overgroup : Set G) := ⟨element, helement⟩
-  let automorphism := overgroup.normalizerMonoidHom normalizingElement
-  have hpreserves := Subgroup.characteristic_iff_map_eq.mp hcharacteristic automorphism
-  have hhom : (MulAut.conj element).toMonoidHom.comp overgroup.subtype =
-      overgroup.subtype.comp automorphism.toMonoidHom := by
-    ext value
-    exact (Subgroup.normalizerMonoidHom_apply_apply_coe overgroup normalizingElement value).symm
-  apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
-  change Subgroup.map (MulAut.conj element).toMonoidHom
-    (Subgroup.map overgroup.subtype internalGroup) = _
-  rw [Subgroup.map_map, hhom, ← Subgroup.map_map, hpreserves]
-
 @[expose] def perfectResidualOf {G : Type*} [Group G] (overgroup : Subgroup G) : Subgroup G :=
   Subgroup.map overgroup.subtype (perfectResidual overgroup)
 
@@ -103,3 +86,76 @@ theorem normalizer_preimage_le_normalizer_perfectResidualOf
     Subgroup.mem_normalizer_iff.mp helement (homomorphism value)
 
 end CFSG.RankThreeCoreUniqueness.Helpers
+
+end
+
+namespace CFSG.OddStandard.Seitz77
+open Subgroup
+open CFSG.RankThreeCoreUniqueness.Helpers
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem prOf_le (H : Subgroup G) : perfectResidualOf H ≤ H := Subgroup.map_subtype_le _
+
+end CFSG.OddStandard.Seitz77
+
+namespace CFSG.OddStandard.Seitz77.CaseB45
+open Subgroup
+open CFSG.RankThreeCoreUniqueness.Helpers
+variable {G : Type*} [Group G]
+
+public theorem perfectResidualOf_le' (H : Subgroup G) : perfectResidualOf H ≤ H :=
+  Subgroup.map_subtype_le _
+
+end CFSG.OddStandard.Seitz77.CaseB45
+
+namespace CFSG.OddStandard.Seitz77
+open Subgroup
+open CFSG.RankThreeCoreUniqueness.Helpers
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem prOf_perfect (H : Subgroup G) :
+    ⁅perfectResidualOf H, perfectResidualOf H⁆ = perfectResidualOf H :=
+  Subgroup.isPerfect_iff.mp (finite_perfectResidualOf_isPerfect H)
+
+end CFSG.OddStandard.Seitz77
+
+namespace CFSG.OddStandard.Seitz77.CaseB45
+open Subgroup
+open CFSG.RankThreeCoreUniqueness.Helpers
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.AGLEmbedding.le_perfectResidualOf_of_perfect' {H Q : Subgroup G} (hQH : Q ≤ H) (hQ : ⁅Q, Q⁆ = Q) :
+    Q ≤ perfectResidualOf H := by
+  have hQ' : ⁅Q.subgroupOf H, Q.subgroupOf H⁆ = Q.subgroupOf H := by
+    apply Subgroup.map_injective H.subtype_injective
+    rw [Subgroup.map_commutator, Subgroup.subgroupOf_map_subtype, inf_eq_left.2 hQH, hQ]
+  have key : ∀ n : ℕ, Q.subgroupOf H ≤ Subgroup.derivedSeries H n := by
+    intro n
+    induction n with
+    | zero => exact le_top
+    | succ n ih =>
+      rw [Subgroup.derivedSeries_succ]
+      calc Q.subgroupOf H = ⁅Q.subgroupOf H, Q.subgroupOf H⁆ := hQ'.symm
+        _ ≤ ⁅Subgroup.derivedSeries H n, Subgroup.derivedSeries H n⁆ := Subgroup.commutator_mono ih ih
+  intro x hx
+  refine ⟨⟨x, hQH hx⟩, ?_, rfl⟩
+  show (⟨x, hQH hx⟩ : H) ∈ ⨅ index, Subgroup.derivedSeries H index
+  rw [Subgroup.mem_iInf]
+  intro n
+  exact key n (Subgroup.mem_subgroupOf.2 hx)
+
+end CFSG.OddStandard.Seitz77.CaseB45
+
+namespace CFSG.GH74.Generic.S1
+open CFSG
+open Subgroup
+open CFSG.RankThreeCoreUniqueness.Helpers (perfectResidualOf finite_perfectResidual_surjects_to_perfect_image normalizer_preimage_le_normalizer_perfectResidualOf)
+
+public theorem _root_.CFSG.QuasithinUnique.Id2519.HSAut.commutator_perfectResidualOf {A : Type*} [Group A] [Finite A] (H : Subgroup A) :
+    ⁅perfectResidualOf H, perfectResidualOf H⁆ = perfectResidualOf H :=
+  Subgroup.isPerfect_iff.mp (CFSG.RankThreeCoreUniqueness.Helpers.finite_perfectResidualOf_isPerfect H)
+
+end CFSG.GH74.Generic.S1

@@ -1,25 +1,14 @@
 module
 
 public import Mathlib.LinearAlgebra.Matrix.Transvection
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Transvection
 
 public section
 
 namespace CFSG.ComponentClassification.HarrisLit.T1.P51Q
 
 open Matrix
-
-theorem transvection_mulVec {E : Type*} [Field E] {s : ℕ} (i j : Fin s) (t : E)
-    (v : Fin s → E) : transvection i j t *ᵥ v = v + Pi.single i (t * v j) := by
-  rw [transvection, Matrix.add_mulVec, Matrix.one_mulVec, Matrix.single_mulVec]
-  rfl
-
-theorem exists_ne_of_two_le {s : ℕ} (hs : 2 ≤ s) (j : Fin s) : ∃ i : Fin s, i ≠ j := by
-  by_cases h : (j : ℕ) = 0
-  · exact ⟨⟨1, by omega⟩, fun h' => by
-      have := congrArg Fin.val h'
-      simp only at this
-      omega⟩
-  · exact ⟨⟨0, by omega⟩, fun h' => h (congrArg Fin.val h').symm⟩
 
 theorem prod_transvection_commutant {W E : Type*} [AddCommGroup W] [Field E] {s : ℕ}
     (hs : 2 ≤ s) (g : W × (Fin s → E) →+ W × (Fin s → E))
@@ -30,7 +19,7 @@ theorem prod_transvection_commutant {W E : Type*} [AddCommGroup W] [Field E] {s 
       g (0, Pi.single i (t * w.2 j)) = (0, Pi.single i (t * (g w).2 j)) := by
     intro i j hij t w
     have h1 := hg i j hij t w
-    rw [transvection_mulVec, transvection_mulVec] at h1
+    rw [nat_transvection_mulVec, nat_transvection_mulVec] at h1
     have h2 : (w.1, w.2 + Pi.single i (t * w.2 j)) = w + (0, Pi.single i (t * w.2 j)) := by
       ext <;> simp
     have h3 : ((g w).1, (g w).2 + Pi.single i (t * (g w).2 j)) =

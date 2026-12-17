@@ -12,6 +12,8 @@ public import CFSG.Quasithin.Background.Basic
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartOne.Assembly
+import CFSG.Shared.Open.Defs
+import CFSG.Shared.Open.GriessAllModelsStatement
 
 public section
 
@@ -19,31 +21,6 @@ namespace CFSG.CGT.PushingUpLit.CGT6M
 
 open CFSG CFSG.Open
 open scoped commutatorElement
-
-theorem isQuasisimple_of_open {L : Type} [Group L] (hq : CFSG.Open.IsQuasisimple L) :
-    CFSG.IsQuasisimple L := by
-  refine ⟨⟨hq.1⟩, hq.2, ?_⟩
-  by_contra hcon
-  push Not at hcon
-  have hle : commutator L ≤ Subgroup.center L := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h1 : QuotientGroup.mk' (Subgroup.center L) ⁅x, y⁆ = 1 := by
-      rw [map_commutatorElement]
-      exact commutatorElement_eq_one_iff_commute.mpr (hcon _ _)
-    have h2 : ⁅x, y⁆ ∈ Subgroup.center L := (QuotientGroup.eq_one_iff _).mp h1
-    exact Subgroup.mem_center_iff.mp h2 g
-  have hcen : Subgroup.center L = ⊤ := by
-    rw [eq_top_iff, ← hq.1]
-    exact hle
-  have : IsSimpleGroup (L ⧸ Subgroup.center L) := hq.2
-  obtain ⟨x, hx⟩ := exists_ne (1 : L ⧸ Subgroup.center L)
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective x
-  apply hx
-  rw [QuotientGroup.eq_one_iff, hcen]
-  exact Subgroup.mem_top g
 
 @[expose] def HeisInv (Q : Type*) [Group Q] (w : Q) : Prop :=
   ∃ X Y : Q, X ^ 5 = 1 ∧ Y ^ 5 = 1 ∧ Commute ⁅Y, X⁆ X ∧ Commute ⁅Y, X⁆ Y ∧ ⁅Y, X⁆ ≠ 1 ∧
@@ -175,7 +152,7 @@ theorem five_not_dvd_center_psl4 (hGA : CFSG.Open.GriessAllModelsStatement) {L :
   intro h5
   have hmod' : CFSG.Assembly.LowTwoRank.StatedClassicalModel (L ⧸ Subgroup.center L) .PSL 4 5 1 :=
     hmod
-  have hd := CFSG.RankThree.PartOne.card_center_dvd_of_model hGA hq hmod'
+  have hd := Quasithin.RonanF918.card_center_dvd_table_of_model hGA hq hmod'
   rcases CFSG.RankThree.PartOne.prime_dvd_table Nat.prime_five (by norm_num) (h5.trans hd) with
     ⟨-, h, -⟩ | ⟨ht, -, -⟩
   · norm_num at h
@@ -194,6 +171,6 @@ theorem coverInv_psl4 (hGA : CFSG.Open.GriessAllModelsStatement) (Q : Type) [Gro
     simpa using this
   · have hmod : StatedClassicalModel (L ⧸ Subgroup.center L) .PSL 4 5 1 :=
       ⟨hadm, K, hKf, hKfin, hKc, ⟨e'.trans e⟩⟩
-    exact five_not_dvd_center_psl4 hGA (isQuasisimple_of_open hq) hmod
+    exact five_not_dvd_center_psl4 hGA (Quasithin.E2.isQuasisimple_of_open hq) hmod
 
 end CFSG.CGT.PushingUpLit.CGT6M

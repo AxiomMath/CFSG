@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscS24CCase
 public import CFSG.RankThree.PartTwo.Sec8.TransferExtremal
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -11,14 +12,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
   CFSG.ClassicalInvolution.Disconnected
 
 namespace S24
-
-theorem commutator_eq_top_of_simple {G : Type} [Group G] [IsSimpleGroup G]
-    (hnc : ∃ a b : G, a * b ≠ b * a) : commutator G = ⊤ := by
-  rcases (Subgroup.commutator_normal (⊤ : Subgroup G) (⊤ : Subgroup G)).eq_bot_or_eq_top with
-    h | h
-  · obtain ⟨a, b, hab⟩ := hnc
-    exact (hab ((isMulCommutative_iff.mp ((commutator_eq_bot_iff G).mp h)) a b)).elim
-  · exact h
 
 section Ctx
 
@@ -187,7 +180,7 @@ theorem noGraph_of (h3 : S24B.H3 p f) : S24B.NoGraph p f := by
       (fun g hg => hidx _ (hg e ⟨heS, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩)
         (hfus g hg))
     apply hne
-    refine commutator_eq_top_of_simple ⟨C.D.F.ρ.r, C.D.x₁, fun h => ?_⟩
+    refine commutator_eq_top_of_nonabelian ⟨C.D.F.ρ.r, C.D.x₁, fun h => ?_⟩
     have e1 : C.D.x₁⁻¹ = C.D.x₁ := by rw [← C.D.r₁, h]; group
     have e3 : C.D.x₁ ^ 2 = 1 := by
       rw [pow_two]

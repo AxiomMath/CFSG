@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.TA3SOLSp4Cent
 public import CFSG.ClassicalInvolution.Q3.TA3LeafQ5Sp4Fix
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSp4TwoComp
 public import CFSG.RankThree.PartOne.AUTSL.SpTwoAut
+import CFSG.Mathlib.LinearAlgebra.Matrix.Trace
 
 public section
 
@@ -16,14 +17,6 @@ open CFSG CFSG.ClassicalInvolution CFSG.Assembly.LowTwoRank CFSG.ComponentClassi
 open scoped MatrixGroups
 
 variable {K : Type} [Field K]
-
-theorem trace_map_ringEquiv {n : Type*} [Fintype n] (σ : K ≃+* K) (M : Matrix n n K) :
-    (M.map σ).trace = σ M.trace := by
-  simp [Matrix.trace, map_sum]
-
-theorem trace_kron_one (g : Matrix (Fin 2) (Fin 2) K) : (kron g 1).trace = 2 * g.trace := by
-  simp [kron, Matrix.trace, Fintype.sum_sum_type, Fin.sum_univ_two]
-  ring
 
 theorem smul_kron (c : K) (g h : Matrix (Fin 2) (Fin 2) K) : c • kron g h = kron g (c • h) := by
   simp only [kron, fromBlocks_smul, smul_smul, mul_comm c]
@@ -87,35 +80,17 @@ theorem rotAut_comm : ∀ α ∈ rotAut K, ∀ β ∈ rotAut K, α * β = β * �
   simp only [Subgroup.coe_mul, Units.val_mul, hA, hA', kron_mul, Matrix.one_mul,
     TA3.Sp4.rot_comm hr hr']
 
-theorem conjAut_eq_one_of_scalar (A : gsp 2 K) {c : K}
-    (hA : ((A : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) = c • 1) :
-    SymplecticHigher.conjAut 2 K A = 1 := by
-  refine MulEquiv.ext fun y => ?_
-  obtain ⟨x, rfl⟩ := proj_surjective y
-  have h := proj_lift A (RingEquiv.refl K) x
-  rw [show fieldAut 2 K (RingEquiv.refl K) = 1 from map_one _,
-    show fieldSp 2 K (RingEquiv.refl K) = 1 from map_one _, mul_one, mul_one] at h
-  rw [h, MulAut.one_apply]
-  congr 1
-  apply Subtype.ext
-  rw [coe_conjSp]
-  have hc : (A : GL (Fin 2 ⊕ Fin 2) K) * (x : GL (Fin 2 ⊕ Fin 2) K) =
-      (x : GL (Fin 2 ⊕ Fin 2) K) * (A : GL (Fin 2 ⊕ Fin 2) K) := Units.ext (by
-    rw [Units.val_mul, Units.val_mul, hA, Matrix.smul_mul, Matrix.mul_smul, Matrix.one_mul,
-      Matrix.mul_one])
-  rw [hc, mul_assoc, mul_inv_cancel, mul_one]
-
 variable [Finite K]
 
 theorem dichotomy_of_fix_Lsub (hodd : Odd (Nat.card K)) (h4 : 4 ≤ Nat.card K)
     (β : MulAut (StatedProj (StatedSp 2 K))) (hβ : ∀ x ∈ Lsub K, β x = x) :
     β ∈ rotAut K ∨ β * β = 1 := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := Models.two_ne_zero_of_odd_natCard hodd
   obtain ⟨-, hform⟩ := RankThree.PartOne.AUTSL.SpTwo.automorphism_generation_two (K := K) h2
   obtain ⟨A, σ, rfl⟩ := hform β
   have : Group.IsPerfect SL(2, K) := sl2_isPerfect h4
   have := Group.IsPerfect.range (diagSL K)
-  have hfix := lift_fix_of_perfect (conjSp 2 K A * fieldSp 2 K σ) _ (proj_lift A σ)
+  have hfix := lift_fix_of_perfect (conjSp 2 K A * fieldSp 2 K σ) _ (GH74.GLS.Stage2.Signalizer.Odd87.fieldAlpha_proj A σ)
     (diagSL K).range fun m hm =>
     hβ _ (by obtain ⟨g, rfl⟩ := hm; exact ⟨diagSL K g, ⟨g, rfl⟩, rfl⟩)
   set B := ((A : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) with hB
@@ -162,7 +137,7 @@ theorem dichotomy_of_fix_Lsub (hodd : Odd (Nat.card K)) (h4 : 4 ≤ Nat.card K)
       fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two, hr.1, hr.2] <;>
         ring
     rw [← map_mul]
-    refine conjAut_eq_one_of_scalar (A * A) (c := h 0 0 ^ 2 + h 0 1 ^ 2) ?_
+    refine ComponentClassification.CatFactsL4U4.IdxSp.conjAut_eq_one_of_scalar (A * A) (x := h 0 0 ^ 2 + h 0 1 ^ 2) ?_
     rw [Subgroup.coe_mul, Units.val_mul, ← hB, hk, kron_mul, Matrix.one_mul, hsq, ← smul_kron,
       kron_one_one]
 

@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowHTh
 public import CFSG.RankThree.PartTwo.Sec6.BThreeCensusRu
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148KT1Gen
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148KT1Rows
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
 
 public section
 
@@ -320,7 +322,7 @@ theorem nosuz_thU : NoSuzPerfect (Subgroup.centralizer ({thU} : Set ↥J)) := by
 theorem nosuz_J (y : ↥J) (hy : orderOf y = 3) :
     NoSuzPerfect (Subgroup.centralizer ({y} : Set ↥J)) := by
   obtain ⟨k, c, hc, e, he, rfl⟩ := th_census y hy
-  obtain ⟨hs3, hz3, hu3⟩ := th_reps_pow_three
+  obtain ⟨hs3, hz3, hu3⟩ := HardMathSupport.Dickson.I271.th_orders
   rcases hc with rfl | rfl | rfl
   · exact nosuz_of_pow_three_conj hs3 he nosuz_thS k
   · exact nosuz_of_pow_three_conj hz3 he nosuz_thZ k
@@ -355,7 +357,7 @@ theorem row143_of_ruP {S : Type} [Group S] [Finite S]
     (f : S ≃* CFSG.Sporadic.RuSchreier.ruP) (hS : IsSimpleGroup S)
     (hnc : ∃ a b : S, a * b ≠ b * a) (h3 : 3 ∣ Nat.card S) : Row143 S := by
   have hcard : Nat.card S = 145926144000 := by
-    rw [Nat.card_congr f.toEquiv, CFSG.Sporadic.RuSchreier.card_ruP']
+    rw [Nat.card_congr f.toEquiv, Sporadic.RuSchreier.card_ruP]
   have hinner : ∀ φ : MulAut S, ∃ g : S, φ = MulAut.conj g := by
     intro φ
     obtain ⟨g, hg⟩ := CFSG.Sporadic.RuSchreier.mulAut_inner (MulAut.congr f φ)

@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.SEITZ12.Setup
 public import CFSG.RankThree.PartOne.SEITZ12.Classes
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -44,7 +46,7 @@ theorem phi4t_conj_into_of_index_coprime [Finite G] {A : Subgroup G} {p : ℕ} [
     have hN0 : Nat.card ↥A ≠ 0 := Nat.card_pos.ne'
     have hi0 : A.index ≠ 0 := Nat.card_pos.ne'
     have h3 := congrArg (fun n => n.factorization p) h2
-    simp only [Nat.factorization_mul hN0 hi0, Finsupp.add_apply,
+    simp only [Nat.factorization_mul hN0 hi0, add_apply,
       Nat.factorization_eq_zero_of_not_dvd hidx, add_zero] at h3
     rw [h3]
   obtain ⟨SG, hSG⟩ : ∃ SG : Sylow p G, (SG : Subgroup G) = (P₀ : Subgroup ↥A).map A.subtype :=
@@ -52,10 +54,6 @@ theorem phi4t_conj_into_of_index_coprime [Finite G] {A : Subgroup G} {p : ℕ} [
   obtain ⟨c, hc⟩ := phi4t_exists_conj_of_le_sylow SG hx
   rw [hSG] at hc
   exact ⟨c, Subgroup.map_subtype_le _ hc⟩
-
-theorem phi4t_conj_pow (g e : G) (n : ℕ) : (g⁻¹ * e * g) ^ n = g⁻¹ * e ^ n * g := by
-  have h := conj_pow (a := g⁻¹) (b := e) (i := n)
-  rwa [inv_inv] at h
 
 theorem phi4t_square_root [Finite G] {Gam C R Rp D : Subgroup G} {z t e g s : G} {p : ℕ}
     [Fact p.Prime] (hCG : C ≤ Gam) (hCz : ∀ c ∈ C, c * z = z * c)
@@ -73,7 +71,7 @@ theorem phi4t_square_root [Finite G] {Gam C R Rp D : Subgroup G} {z t e g s : G}
   obtain ⟨x, hx⟩ : ∃ x : ↥C, (x : G) = g⁻¹ * e * g := ⟨⟨_, hx1⟩, rfl⟩
   have hxp : x ^ p = 1 := by
     apply Subtype.ext
-    rw [Subgroup.coe_pow, hx, phi4t_conj_pow, hep]
+    rw [Subgroup.coe_pow, hx, Wreathed.BrauerWong.inv_conj_pow, hep]
     simp
   obtain ⟨c, hc⟩ := phi4t_conj_into_of_index_coprime hidx hxp
   have hc' : (c : G)⁻¹ * (g⁻¹ * e * g) * c ∈ R := by
@@ -192,7 +190,7 @@ theorem phi4_t_square (hm : 1 ≤ m) (hK : Nat.card K = 2 ^ (2 * m + 1)) {p : �
     have hc : Commute a₀ (szNw K * a₀ * (szNw K)⁻¹) := hcomm
     rw [hc.mul_pow, hap, hbp, one_mul]
   have he : a₀ * (szNw K * a₀ * (szNw K)⁻¹) ∈ F4.reeGamma K m :=
-    mul_mem (rankOneGroupTwo_le_reeGamma hK ha₀) (phi4_szSubB_le hK (phi4_b₀_mem_szSubB ha₀))
+    mul_mem (SEITZ7.rankOneGroupTwo_le_reeGamma' hK ha₀) (phi4_szSubB_le hK (phi4_b₀_mem_szSubB ha₀))
   obtain ⟨g, hg, hgt⟩ := inTwoA_szNw hm hK
   obtain ⟨b, hb⟩ := phi4s_exists_sigma_mul_eq (m := m) hK (1 : K)
   have hs₂ : sylowB m K b 0 ∈ rankOneGroupTwo K m :=

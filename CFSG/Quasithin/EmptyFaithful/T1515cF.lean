@@ -53,7 +53,7 @@ theorem isPGroup_two_center_of_isComponentOf1515c {L H : Subgroup G} (hL : IsCom
     rw [← hn]
     exact (hc.zpow_right n).eq
   have hsubL : IsSubnormal (Subgroup.zpowers w) L := A3.subnormal_of_normal hleL hnormL
-  have hsubH : IsSubnormal (Subgroup.zpowers w) H := A3.subnormal_trans hsubL hL.2.1
+  have hsubH : IsSubnormal (Subgroup.zpowers w) H := LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' hsubL hL.2.1
   have hodd : Odd (Nat.card (Subgroup.zpowers w)) := by
     rw [Nat.card_zpowers]
     exact hwo

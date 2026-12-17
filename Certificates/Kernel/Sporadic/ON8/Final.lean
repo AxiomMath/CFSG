@@ -8,11 +8,12 @@ public import Certificates.Kernel.Sporadic.ON3.Final
 public import Certificates.Kernel.Sporadic.ON5.Final
 public import CFSG.Certificates.Kernel.Spor.ChainKProof
 public import CFSG.Sporadic.Schreier.ONCheckR3EInputs
-public meta import CFSG.Sporadic.Schreier.ONCheckAux
-public meta import CFSG.Sporadic.Schreier.ONCheckSmallAux
 import CFSG.Certificates.Kernel.Common.Harness
 import Certificates.Kernel.Sporadic.ON8.Neg
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Certificates.Data.CFSGNative.ONSchreier.Compact
 
 public section
 
@@ -32,11 +33,7 @@ open CFSG.ONSchreier CFSG.ONSchreier.Native CFSG.Sporadic.ON.Native CFSG.PSL3Fou
 open CertificateChecks.KernelSpor.ON3 (ZT QT CT CIT DT M2T M3T mG trW tab_facts word_pair c_CI
   z_get q_get c_get ci_get m_get dConj_get qPow_get peq_of' peq_false_of' bB
   blockTab_of bposK blkK)
-open CertificateChecks.KernelSpor.ON5K (all_comm comp_unpackG pisInv_of blocks_eq)
-
-theorem lt_of_L {F : Nat → Nat} (h : L F) {x : Nat} (hx : x < 245520) : F x < 245520 := by
-  obtain ⟨M, hM⟩ := h
-  exact (hM x hx).1
+open CertificateChecks.KernelSpor.ON5K (all_comm pisInv_of blocks_eq)
 
 theorem rel_parts : (∀ j < 5, ∀ x < 245520, dhI j (dhG j x) = x) ∧
     (∀ j < 3, ∀ x < 245520, mwK j x = mG j x) ∧
@@ -62,16 +59,6 @@ theorem rel_parts : (∀ j < 5, ∀ x < 245520, dhI j (dhG j x) = x) ∧
     fun j hj => agree (Lin.comp lin_vK (lin_dcK hj)) (Lin.comp (lin_dcK hj) lin_vK) (allN_spec h5 j hj),
     agree lin_ZT (Lin.comp lin_QT lin_QT) h6,
     fun i hi a ha => allN_spec (allN_spec h7 i hi) a ha⟩
-
-theorem memM' {g : Array Nat} {G : Nat → Nat} (hg : ∀ k < 3, g[bB k]! = G (bB k))
-    (hG : ∀ k < 3, G (bB k) < 245520)
-    (hs : CertificateChecks.KernelSpor.ON3.siftM G = true) : memIn MStrong Data.MChain.base g = true := by
-  unfold memIn
-  exact CFSG.KS.CH.memIn3_proved (B := bB) (G := fun k => G (bB k)) CertificateChecks.KernelSpor.ON3.mStrong_get.1
-    (fun j hj => by rw [CertificateChecks.KernelSpor.ON3.mStrong_get.2 j hj, Array.size_ofFn])
-    (CertificateChecks.KernelSpor.ON3.strong_facts CertificateChecks.KernelSpor.ON3.mStrong_get CertificateChecks.KernelSpor.ON3.mF_pair) CertificateChecks.KernelSpor.ON3.base_facts.1 CertificateChecks.KernelSpor.ON3.base_facts.2 hg hG (by decide)
-    (fun i hi => (CertificateChecks.KernelSpor.ON3.heads hi).2.1) (fun i hi => (CertificateChecks.KernelSpor.ON3.heads hi).2.2.2.2.1)
-    (fun i hi => CertificateChecks.KernelSpor.ON3.ptM_all hi) (fun i hi => CertificateChecks.KernelSpor.ON3.posM_all hi) hs
 
 theorem hArr_get : ∀ x < 245520, hArr[x]! = M2T x ∧ M2T x < 245520 :=
   m_get (j := 1) (by norm_num)
@@ -246,7 +233,7 @@ theorem conj_get {k : Nat} (hk : k < 144) {x : Nat} (hx : x < 245520) :
   simp only
   rw [hinv_get x hx, getElem!_pos _ (hIK x) (by simp; exact hi), Array.getElem_ofFn]
   simp only
-  rw [ht, ofFn_get' hi, eD_eq, (hArr_get _ (lt_of_L (eD_facts k hk).1 hi)).1]
+  rw [ht, CFSG.ofFnGet hi, eD_eq, (hArr_get _ (lt_of_L (eD_facts k hk).1 hi)).1]
 
 theorem aAt_spec {k : Nat} (hk : k < 144) :
     (dRec.tabs.any fun u => u == conjTab nPts hArr (pinvCand nPts hArr) (dRec.tabs[k]!)) =
@@ -260,7 +247,7 @@ theorem aAt_spec {k : Nat} (hk : k < 144) :
     omega
   rw [e] at h
   unfold aAt at h
-  rw [strictB_app'] at h
+  rw [CFSG.KC.C690.gcSB] at h
   have hconj : L fun x => M2T (eD k (hIK x)) := Lin.comp lin_M2T (Lin.comp (lin_eD hk) lin_hIK)
   have hsz : dRec.tabs.size = 144 := by unfold dRec; exact Array.size_ofFn
   have hget : ∀ u < 144, dRec.tabs[u]! = Array.ofFn (n := 245520) fun i => elt dcK PD LD u i.val :=
@@ -278,7 +265,7 @@ theorem aAt_spec {k : Nat} (hk : k < 144) :
     have hb0 : Nat.beq 0 0 = true := rfl
     rw [hb0] at h
     dsimp only at h
-    rw [strictB_app'] at h
+    rw [CFSG.KC.C690.gcSB] at h
     rw [decide_eq_false (by simpa using h0), Bool.eq_false_iff]
     intro hany
     rw [Array.any_eq_true] at hany
@@ -288,8 +275,8 @@ theorem aAt_spec {k : Nat} (hk : k < 144) :
     have himg : ∀ t < 154, cjI k t = imgAt IDf u t := fun t ht => by
       rw [← (eD_facts u hu).2 t ht]
       have := congrArg (fun a : Array Nat => a[sp t]!) hu'
-      rw [ofFn_get' (f := elt dcK PD LD u) (spans'.1 t ht),
-        ofFn_get' (f := fun i => M2T (eD k (hIK i))) (spans'.1 t ht)] at this
+      rw [CFSG.ofFnGet (f := elt dcK PD LD u) (spans'.1 t ht),
+        CFSG.ofFnGet (f := fun i => M2T (eD k (hIK i))) (spans'.1 t ht)] at this
       unfold cjI
       exact this.symm
     have hf : cjF k = fpK IDf flD u := fpF_congr fun t ht => himg t (by have := dDist_parts.1; omega)
@@ -344,7 +331,7 @@ theorem aTabs_get {i : Nat} (hi : i < 4) : aTabs[i]! = TD (asl i) := by
 
 theorem TD_get {k : Nat} {x : Nat} (hx : x < 245520) : (TD k)[x]! = eD k x := by
   unfold TD
-  rw [ofFn_get' hx, eD_eq]
+  rw [CFSG.ofFnGet hx, eD_eq]
 
 theorem aT_get {i : Nat} (hi : i < 4) {x : Nat} (hx : x < 245520) : (aTabs[i]!)[x]! = eD (asl i) x := by
   rw [aTabs_get hi, TD_get hx]
@@ -430,7 +417,7 @@ theorem rep7 (c : Nat) (hc : c < 144) : ∀ (k : Nat) {p : Nat}, p < 245520 →
       lt_of_L (lin_eH hc) hlt
     change (fun x => hArr[(hRec.tabs[c]!)[x]!]!) (Nat.repeat _ k p) = _ ∧ _
     beta_reduce
-    rw [e, hRec_get hc, ofFn_get' hlt, (hArr_get _ hl2).1]
+    rw [e, hRec_get hc, CFSG.ofFnGet hlt, (hArr_get _ hl2).1]
     exact ⟨rfl, lt_of_L lin_M2T hl2⟩
 
 theorem tag_ok {c : Nat} (hc : c < 144) :
@@ -444,7 +431,7 @@ theorem tag_ok {c : Nat} (hc : c < 144) :
     omega
   rw [e] at h
   unfold tAt at h
-  rw [strictB_app'] at h
+  rw [CFSG.KC.C690.gcSB] at h
   generalize hgd : tab ON8T.HT c = g at h
   rw [Bool.or_eq_true, Bool.or_eq_true, beq_iff_eq, beq_iff_eq]
   have hR := hRec_get hc
@@ -553,13 +540,13 @@ theorem part1 : (dConj.all (fun g => g.size == nPts) = true ∧ enumOK nPts dCon
 theorem neAt_spec {F G : Nat → Nat} {i : Nat} (h : neAt F G i = true) :
     wit i < 245520 ∧ F (wit i) ≠ G (wit i) := by
   unfold neAt at h
-  rw [strictB_app', bAnd_iff] at h
+  rw [CFSG.KC.C690.gcSB, bAnd_iff] at h
   exact ⟨Nat.blt_eq.mp h.1, fun e => by simp [e] at h⟩
 
 theorem nePair_spec {m : Nat} {F G : Nat → Nat → Nat} {i : Nat} (h : nePair m F G i = true) :
     wit i < m ∧ wit (i + 1) < 245520 ∧ F (wit i) (wit (i + 1)) ≠ G (wit i) (wit (i + 1)) := by
   unfold nePair at h
-  rw [strictB_app', strictB_app'] at h
+  rw [CFSG.KC.C690.gcSB, CFSG.KC.C690.gcSB] at h
   simp only [bAnd_iff] at h
   exact ⟨Nat.blt_eq.mp h.1, Nat.blt_eq.mp h.2.1, fun e => by simp [e] at h⟩
 
@@ -593,7 +580,7 @@ theorem notAll_of {m j : Nat} {p : Nat → Bool} (hj : j < m) (h : p j = false) 
   rw [Bool.not_eq_true']
   rw [Bool.eq_false_iff]
   intro ha
-  rw [CertificateChecks.KernelSpor.ON3.allBelowN_iff.1 ha j hj] at h
+  rw [CH.allBelowN_iff'.1 ha j hj] at h
   exact absurd h (by decide)
 
 theorem mArr_get {j : Nat} (hj : j < 3) {x : Nat} (hx : x < 245520) :
@@ -640,22 +627,17 @@ theorem qk_noncomm_A (k : Nat) (i : Nat)
     qPow_get' k hx, aT_get hj (lt_of_L (lin_qK k) hx)]
   exact hne
 
-theorem repeat_zero' {α : Type} (f : α → α) (a : α) : Nat.repeat f 0 a = a := rfl
-
-theorem repeat_succ' {α : Type} (f : α → α) (k : Nat) (a : α) :
-    Nat.repeat f (k + 1) a = f (Nat.repeat f k a) := rfl
-
 theorem rep_h (k : Nat) {x : Nat} (hx : x < 245520) :
     (Nat.repeat (pcomp nPts hArr) k (pid nPts))[x]! =
       Nat.rec (motive := fun _ => Nat) x (fun _ acc => M2T acc) k ∧
     Nat.rec (motive := fun _ => Nat) x (fun _ acc => M2T acc) k < 245520 := by
   induction k with
   | zero =>
-    rw [repeat_zero']
+    rw [CFSG.repeat_zero']
     exact ⟨pid_get' (n := nPts) hx, hx⟩
   | succ k ih =>
     obtain ⟨e, hlt⟩ := ih
-    rw [repeat_succ', pcomp_get' (n := nPts) hx, e, (hArr_get _ hlt).1]
+    rw [CFSG.repeat_succ', pcomp_get' (n := nPts) hx, e, (hArr_get _ hlt).1]
     exact ⟨rfl, (hArr_get _ hlt).2⟩
 
 theorem part2 : (allBelowN 5 (fun j => pisInv nPts dhGens[j]! dhInv[j]!) = true ∧
@@ -682,12 +664,12 @@ theorem part2 : (allBelowN 5 (fun j => pisInv nPts dhGens[j]! dhInv[j]!) = true 
   obtain ⟨n1, n1'⟩ := neAt_spec w1
   obtain ⟨n2, n2'⟩ := neAt_spec w2
   obtain ⟨n3, n3'⟩ := neAt_spec w3
-  refine ⟨CertificateChecks.KernelSpor.ON3.allBelowN_iff.2 fun j hj => ?_, CertificateChecks.KernelSpor.ON3.allBelowN_iff.2 fun j hj => ?_,
+  refine ⟨CH.allBelowN_iff'.2 fun j hj => ?_, CH.allBelowN_iff'.2 fun j hj => ?_,
     by rw [← Array.all_toList]; decide,
-    peq_of' fun x hx => ?_, memM' (G := vK) (fun k hk => vArr_get (CertificateChecks.KernelSpor.ON3.bB_lt hk))
+    peq_of' fun x hx => ?_, CertificateChecks.KernelSpor.ON3.memM (G := vK) (fun k hk => vArr_get (CertificateChecks.KernelSpor.ON3.bB_lt hk))
       (fun k hk => lt_of_L lin_vK (CertificateChecks.KernelSpor.ON3.bB_lt hk)) v_sift,
     peq_of' fun x hx => ?_, peq_false_of' n1 ?_, peq_false_of' n2 ?_,
-    CertificateChecks.KernelSpor.ON3.allBelowN_iff.2 fun j hj => peq_of' fun x hx => ?_, peq_false_of' n3 ?_, peq_of' fun x hx => ?_,
+    CH.allBelowN_iff'.2 fun j hj => peq_of' fun x hx => ?_, peq_false_of' n3 ?_, peq_of' fun x hx => ?_,
     all13 _ (qk_noncomm_M 1 3 w4) (qk_noncomm_M 3 5 w5),
     all13 _ (qk_noncomm_D 1 7 w6) (qk_noncomm_D 3 9 w7),
     all13 _ (qk_noncomm_A 1 11 w8) (qk_noncomm_A 3 13 w9)⟩
@@ -772,7 +754,7 @@ theorem qA_pt {i : Nat} (hi : i < ON5M.cnt) :
       comp 120 g (unpack 120 7 (ON5M.T i))) = qA i := by
   rw [all_comm gensA (penumPt_canon (CertificateChecks.KernelSpor.ON5K.m_pt hi))]
   unfold qA
-  rw [strictB_app']
+  rw [CFSG.KC.C690.gcSB]
 
 theorem m120_count : (m120Enum.tabs.filter fun x => aTabs.all fun a =>
     comp 120 x (bTab a) == comp 120 (bTab a) x).size = 144 := by
@@ -823,7 +805,7 @@ theorem part3 : (aTabs.all (fun a => blockImgOK a Data.quotientBlocks (bTab a)) 
       allBelowN 4 (fun k => !(aTabs.all fun a =>
         peq nPts (pcomp nPts (pcomp nPts mLiftArr (qPowArr k)) a)
           (pcomp nPts a (pcomp nPts mLiftArr (qPowArr k))))) = true) := by
-  refine ⟨?_, m120_count, by decide, mBlk.1, ?_, CertificateChecks.KernelSpor.ON3.allBelowN_iff.2 fun k hk => mq_noncomm hk⟩
+  refine ⟨?_, m120_count, by decide, mBlk.1, ?_, CH.allBelowN_iff'.2 fun k hk => mq_noncomm hk⟩
   · rw [Array.all_eq_true]
     intro a ha
     rw [aTabs_size] at ha
@@ -833,8 +815,8 @@ theorem part3 : (aTabs.all (fun a => blockImgOK a Data.quotientBlocks (bTab a)) 
     intro a ha
     rw [aTabs_size] at ha
     rw [← getElem!_pos aTabs a (by rw [aTabs_size]; exact ha), (aBlk ha).2, mBlk.2,
-      comp_unpackG (canon120 (i := 4) (by norm_num)) (canon120 (i := a) (by omega)),
-      comp_unpackG (canon120 (i := a) (by omega)) (canon120 (i := 4) (by norm_num)), blk_parts.2.2.2 a ha]
+      CFSG.KD.LQT.HO.comp_unp (canon120 (i := 4) (by norm_num)) (canon120 (i := a) (by omega)),
+      CFSG.KD.LQT.HO.comp_unp (canon120 (i := a) (by omega)) (canon120 (i := 4) (by norm_num)), blk_parts.2.2.2 a ha]
     exact beq_self_eq_true _
 
 theorem part4 : pisInv nPts vArr (pinvCand nPts vArr) = true :=

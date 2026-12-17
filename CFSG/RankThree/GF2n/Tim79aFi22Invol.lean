@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24ShapeC
 public import CFSG.GH74.KGroups.U33
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.GlueO23
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.S44ReifartTransport
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -24,7 +25,7 @@ theorem fi22InvolutionCentralizerStatement_holds :
   intro G _ _ hG t ht
   obtain ⟨e₀⟩ := hG
   let e : G ≃* ↥CFSG.Monster.B.Fischer.fi22P := e₀.trans CFSG.Monster.B.Fischer.fi22PermEquiv
-  rw [← CFSG.Sporadic.FischerOddCore.card_centralizer_mulEquiv e t]
+  rw [← card_centralizer_equiv e t]
   set q : ↥CFSG.Monster.B.Fischer.fi22P := e t with hqdef
   have hq : orderOf q = 2 := by rw [hqdef, MulEquiv.orderOf_eq]; exact ht
   have hτ : orderOf (q : Equiv.Perm (Fin 3510)) = 2 := by
@@ -41,7 +42,7 @@ theorem fi22InvolutionCentralizerStatement_holds :
     obtain ⟨j, rfl⟩ : ∃ j, k = 3 + j := ⟨k - 3, by omega⟩
     exact (CFSG.Sporadic.FischerOddCore.CTUC_Fi22_all_extension_involutions_covered.2.1 j
       (by omega)).2 hkP
-  rw [CFSG.LocalAnalysis.EvenBN.Tits.R2.card_centralizer_subgroup, Nat.card_congr
+  rw [card_centralizer_subgroup, Nat.card_congr
     (CFSG.Sporadic.FischerOddCore.fi22CP_conj_equiv hrn _).toEquiv, hrτ]
   obtain ⟨h0, h1, -, -, -, hlist⟩ :=
     CFSG.Sporadic.FischerOddCore.CTUC_Fi22_five_exact_involution_fixed_subgroups
@@ -55,7 +56,7 @@ theorem fi22InvolutionCentralizerStatement_holds :
     exact Or.inr (Or.inl rfl)
   · rw [CFSG.Sporadic.FischerOddCore.fi22ExtRep_two,
       Nat.card_congr CFSG.Sporadic.FischerOddCore.fi22CPzEquiv.toEquiv,
-      CFSG.LocalAnalysis.EvenBN.Tits.R2.card_centralizer_of_isConj
+      ASVolI.burnsideF4ja_card_centralizer_of_isConj
         CFSG.Sporadic.FischerOddCore.isConj_fi22OuterZP_fi22Ya,
       CFSG.Sporadic.FischerOddCore.card_centralizer_fi22Ya]
     exact Or.inl rfl

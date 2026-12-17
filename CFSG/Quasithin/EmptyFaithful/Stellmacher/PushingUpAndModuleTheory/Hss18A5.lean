@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.Hss18A5Gen
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.Hss18A5Ind
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.Hss113Core
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -42,21 +44,9 @@ theorem a5Rep_proj (h : ↥H) (x : ↥N) :
 
 end Rep
 
-theorem relIndex_le_index_of_finite {α : Type*} [Group α] [Finite α] (H K : Subgroup α) :
-    H.relIndex K ≤ H.index := by
-  have h1 := Subgroup.relIndex_mul_index (inf_le_right : H ⊓ K ≤ K)
-  have h2 : (H ⊓ K).index ≤ H.index * K.index := Subgroup.index_inf_le
-  rw [Subgroup.inf_relIndex_right] at h1
-  have hK : 0 < K.index := Nat.pos_of_ne_zero Subgroup.FiniteIndex.index_ne_zero
-  have : H.relIndex K * K.index ≤ H.index * K.index := h1 ▸ h2
-  exact Nat.le_of_mul_le_mul_right this hK
-
 theorem c5_pow_three : (swap (0 : Fin 5) 1 * swap 1 2) ^ 3 = 1 := by decide +kernel
 
 theorem c5_ne_one : (swap (0 : Fin 5) 1 * swap 1 2) ≠ 1 := by decide +kernel
-
-theorem c5_mem : (swap (0 : Fin 5) 1 * swap 1 2) ∈ alternatingGroup (Fin 5) := by
-  rw [Perm.mem_alternatingGroup]; decide
 
 theorem hss18A5_holds (G : Type) [Group G] [Finite G] :
     ∀ X P Z : Subgroup G, PushHyp X P Z → Nonempty (OTwoQuot X ≃* ↥(alternatingGroup (Fin 5))) →
@@ -85,7 +75,7 @@ theorem hss18A5_holds (G : Type) [Group G] [Finite G] :
     rw [hρ, a5Rep_proj hs θ hθ hk ⟨x, hx⟩ z] at h1
     exact (hs.proj_eq_proj_iff _ _).mp h1.symm
   have hmov : ∃ w : hs.W, w ≠ 1 := by
-    set c : ↥(alternatingGroup (Fin 5)) := ⟨_, c5_mem⟩ with hc
+    set c : ↥(alternatingGroup (Fin 5)) := ⟨_, mem_alt_c1⟩ with hc
     have hc3 : orderOf c = 3 := orderOf_eq_prime
       (Subtype.ext (by simpa using c5_pow_three)) (fun h1 => c5_ne_one (congrArg Subtype.val h1))
     obtain ⟨d, hdL, hdX, k, hdk⟩ := exists_odd_elt (X := X) θ hθ (c := c)
@@ -108,7 +98,7 @@ theorem hss18A5_holds (G : Type) [Group G] [Finite G] :
     exact OneMemClass.coe_eq_one
   set B : Subgroup (Perm (Fin 5)) := (A.subgroupOf X).map θ' with hB
   have hBcard : Nat.card B = (A ⊓ pCoreOf 2 X).relIndex A := by
-    rw [hB, card_map_subgroupOf_eq_relIndex θ' hker' hAX, Subgroup.inf_relIndex_left]
+    rw [hB, card_map_subgroupOf_eq θ' hker' hAX, Subgroup.inf_relIndex_left]
   have hBne : B ≠ ⊥ := by
     intro h1
     apply hAQ

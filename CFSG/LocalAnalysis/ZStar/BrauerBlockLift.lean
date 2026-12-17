@@ -111,7 +111,7 @@ theorem ambientExtension_coeff (w : G)
     (ambientExtension w r).coeff g =
       ambientClassCoeff w r (ConjClasses.mk g) := by
   classical
-  simp [ambientExtension, Finsupp.finsetSum_apply, Finsupp.single_apply]
+  simp [ambientExtension, Finsupp.single_apply]
 
 private theorem ambientExtension_central (w : G)
     (r : GroupAlgebraTwo (involutionCentralizer w)) :

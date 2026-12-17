@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU13TC2CBar
 public import CFSG.GH74.Uniqueness.SU.KI8CStmt
 public import CFSG.GH74.Uniqueness.SU.SU13TC1Main
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -29,7 +30,7 @@ theorem kI8c_out (hKI8c : K.KI8c) {C : Subgroup G}
   have hzc2 : zc * zc = 1 := by
     apply Subtype.ext
     change z * z = 1
-    rw [← sq]; exact sq_eq_one_of_orderOf_eq_two hz
+    rw [← sq]; exact OddStandard.Solomon75.Sec6Fus.sq_eq_one_of_orderOf hz
   have hzcord : orderOf zc = 2 := by
     rw [← Subgroup.orderOf_coe]; exact hz
   set zb : Mbar C := proj C zc with hzb
@@ -115,7 +116,7 @@ theorem kI8c_out (hKI8c : K.KI8c) {C : Subgroup G}
   obtain ⟨κ⟩ := hkl
   have hGL' : Nonempty (K.CBar (Mbar C) zb ≃* Multiplicative (ZMod 2) × Multiplicative (ZMod 2)) :=
     ⟨e1.symm.trans κ⟩
-  have hO : pPrimeCore 2 (Mbar C) = ⊥ := GLS.pPrimeCore_quotient_eq_bot (↥C)
+  have hO : pPrimeCore 2 (Mbar C) = ⊥ := pPrimeCore_quotient_pPrimeCore (↥C)
   let ρ : ↥M →* Mbar C := (proj C).comp (Subgroup.inclusion hMC)
   have hEM : E ≤ M := hE ▸ oc_le M
   have hEC : E ≤ C := hEM.trans hMC

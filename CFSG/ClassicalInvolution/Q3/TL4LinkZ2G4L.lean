@@ -20,7 +20,7 @@ theorem l43_quotient {W : Type} [Group W] [Finite W] {Φ : Set (Subgroup W)} {K 
   obtain ⟨F, _, _, hF, ⟨e⟩⟩ := exists_fixSub_equiv_sl3 hS hSP
   have hC : IsSimpleGroup ↥(fixSub (E3S3O.descend _ hf σ
       (E3S3O.map_ker_aut hT.toTwinBase3 _ hf hf2 hs σ))) := by
-    have := isSimpleGroup_sl3 hF
+    have := GH74.Generic.S1.kl3_isSimple_sl3 hF
     exact e.isSimpleGroup
   obtain ⟨B, hB, ⟨e'⟩⟩ := exists_quotient_of_simple_fix hT _ hf hf2 hs hOS hC
   exact ⟨B, hB, lieModel_L33_of_equiv_sl3 hF (e'.trans e)⟩

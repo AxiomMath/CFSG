@@ -6,6 +6,9 @@ public import CFSG.LargeExtraspecial.TSComplements
 public import CFSG.LargeExtraspecial.SettingRhoM
 public import CFSG.Quasithin.Vol2.Ch6GL32Parab
 public import CFSG.GroupTheory.SimpleGroupActionFixedPoint
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 
 public section
 
@@ -140,7 +143,7 @@ private theorem q_caseISub (hA : MaxEA S A) {h : G}
     · rw [h1, one_smul] at hc
       rw [← hc]
       exact (S.q_cl_eq_zero_iff hxQ).mpr (by
-        simpa [pow_two] using mul_self_of_mem (A := conjSub A h) (conj_mem_conjSub hA.z_mem))
+        simpa [pow_two] using QuasithinUnique.Setup.X7Sec.sq_of_mem (A := conjSub A h) (conj_mem_conjSub hA.z_mem))
   have hpolar : polar S.q a b = 0 := by
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hb
     rcases zmod2_cases c with h0 | h1
@@ -360,7 +363,7 @@ theorem exists_hyp_of_not_mem (hA : MaxEA S A) (hM : S.M ≤ normalizer (A : Set
     CFSG.Quasithin.H13.L619.isSimpleGroup_GL_zmod_two (by norm_num)
   have : IsSimpleGroup S.Mbar := MulEquiv.isSimpleGroup e
   have hcardMbar : Nat.card S.Mbar = 168 := by
-    rw [Nat.card_congr e.toEquiv, CFSG.Quasithin.H13.L619.card_GL32]
+    rw [Nat.card_congr e.toEquiv, card_GL_three_two]
   let x₀ : tsCompl S.q (S.clSub A) := ⟨B, hBmem⟩
   have hstab : S.ρM ⟨y, hyC.2⟩ ∈ MulAction.stabilizer S.Mbar x₀ := by
     rw [MulAction.mem_stabilizer_iff]

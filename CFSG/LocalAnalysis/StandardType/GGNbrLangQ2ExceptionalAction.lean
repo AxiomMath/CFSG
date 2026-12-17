@@ -27,25 +27,6 @@ open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
 
 namespace Q2Exceptional
 
-private theorem inducedAut_mem_of_marked_action {G : Type} [Group G]
-    {Bs J : Subgroup G} {R : Type} [Group R]
-    (θ : J ⧸ Subgroup.center J ≃* R)
-    (hN : Bs ≤ Subgroup.normalizer (J : Set G)) {I : Set (MulAut R)}
-    (hactors : ∀ b ∈ Bs, ∃ φ ∈ I,
-      LargeEvenInduces θ (fun j j' : J => (j' : G) = b⁻¹ * j * b) φ)
-    (b : Bs) : ggInducedAut θ (ggGamma J hN b) ∈ I := by
-  obtain ⟨φ, hφ, hind⟩ := hactors (b : G)⁻¹ (Bs.inv_mem b.2)
-  have heq : ggInducedAut θ (ggGamma J hN b) = φ := by
-    ext r
-    obtain ⟨q, rfl⟩ := θ.surjective r
-    induction q using QuotientGroup.induction_on with
-    | H j =>
-      rw [ggInducedAut_apply]
-      exact (hind j (ggGamma J hN b j) (by
-        change (ggGamma J hN b j : G) = (b : G)⁻¹⁻¹ * (j : G) * (b : G)⁻¹
-        rw [ggGamma_coe, inv_inv])).symm
-  rwa [heq]
-
 theorem geomToral_of_faithful_action {τ : Tag} {K : Type} [Field K] [Finite K] [CharP K 2]
     (hT : ExcFramesHalf.BigElemAbelianToralBar τ 3)
     {M : Subgroup (ModGL τ K)} {R : Type} [Group R] (f : M →* MulAut R)
@@ -218,7 +199,7 @@ private theorem orderOf_iterateFrobenius_half {K : Type} [Field K] [Finite K] [C
       Nat.prime_two (by omega : 1 ≤ 2 * n) (by rw [hK, ← pow_mul, mul_comm])
   have hfeq : f ^ n = iterateFrobeniusEquiv K 2 n := by
     ext c
-    rw [RecipeFieldExcInn.pow_apply_of_sq' hf, iterateFrobeniusEquiv_def]
+    rw [excTw_pow_sq_apply hf, iterateFrobeniusEquiv_def]
   have hd : n ∣ orderOf f := by rw [hof]; exact ⟨2, by omega⟩
   have ho := orderOf_pow_of_dvd (x := f) (n := n) (by omega) hd
   rw [hof, Nat.mul_div_cancel _ (by omega)] at ho
@@ -305,7 +286,7 @@ theorem toralAct_of_marking_of_card {G : Type} [Group G]
       have htrans : ggInducedAut θ₀ (ggGamma J hN b) =
           MulAut.congr e (ggInducedAut θK (ggGamma J hN b)) :=
         NbrLangTypeA.ggLAut_trans (K := J) θK e ⟨b, hN b.2⟩
-      rw [htrans, ← hz, mulAut_congr_conj,
+      rw [htrans, ← hz, congr_conj_eq,
         RecipeExcLang.inndiagConj_of_mem]
     exact Or.inr (Or.inl (toralActUntw_of_card hK ExcFramesHalf.bigElemAbelianToralBar_E7_three
       hBs hJ hN θ₀ hI (hcardE7 ⟨.E7, l, n⟩ rfl hhas hN)))

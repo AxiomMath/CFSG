@@ -612,14 +612,6 @@ theorem tau_mem_ycode_zero_iff [Finite K] [CharP K 2] (hK : Nat.card K = 2)
   rw [PlaneRaw.mem_insideZero']
   exact ⟨eq_zero_of_tau_mem_levi_lin hζ, tau_mem_levi_of_support⟩
 
-omit [Finite K] in
-private lemma sl2W_mul_self : (sl2W * sl2W : SpecialLinearGroup (Fin 2) K) = 1 := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, coe_sl2W]
-  ext a b
-  fin_cases a <;> fin_cases b <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, CharTwo.neg_eq]
-
 private def swapGL (i : Fin t) : GL (LinIdx t ε) K where
   val := Matrix.fromBlocks
     (WitSpNs.planeMat fun j => if j = i then
@@ -645,7 +637,7 @@ private def swapGL (i : Fin t) : GL (LinIdx t ε) K where
       funext j
       by_cases hj : j = i
       · subst hj
-        rw [ite_eq_left rfl, ← Matrix.SpecialLinearGroup.coe_mul, sl2W_mul_self,
+        rw [ite_eq_left rfl, ← Matrix.SpecialLinearGroup.coe_mul, SympMinus.smuElt_sl2W_mul_self,
           Matrix.SpecialLinearGroup.coe_one]
       · simp [hj]
     rw [h]
@@ -660,7 +652,7 @@ private def swapGL (i : Fin t) : GL (LinIdx t ε) K where
       funext j
       by_cases hj : j = i
       · subst hj
-        rw [ite_eq_left rfl, ← Matrix.SpecialLinearGroup.coe_mul, sl2W_mul_self,
+        rw [ite_eq_left rfl, ← Matrix.SpecialLinearGroup.coe_mul, SympMinus.smuElt_sl2W_mul_self,
           Matrix.SpecialLinearGroup.coe_one]
       · simp [hj]
     rw [h]

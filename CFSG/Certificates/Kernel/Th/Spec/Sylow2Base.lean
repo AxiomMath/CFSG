@@ -17,10 +17,8 @@ public import CFSG.Certificates.Kernel.Th.S.TcS
 import CFSG.Certificates.Kernel.Fam.Lin
 import CFSG.Certificates.Kernel.Th.Gen.Max3
 import CFSG.Open.Defs
-import CFSG.Sporadic.Th.Max3.AllConjBase
 import CFSG.Sporadic.Th.Max3.AllConjInputsBase
 import CFSG.Sporadic.Th.Max3.CoreBase
-import CFSG.Sporadic.Th.Max3.InvolutionsBase
 import CFSG.Sporadic.Th.Max3.QuotientBase
 import CFSG.Sporadic.Th.Max3.RelationsBase
 
@@ -33,15 +31,6 @@ open CFSG.KC.Th CFSG.KC.Th.BigS CFSG.KC.Th.Gen CFSG.KC.Th.Max3S CFSG.KC.Th.Spec
 
 local notation "𝕄" g:max =>
   ((Subtype.val g : GL (Fin 248) (ZMod 2)) : Matrix (Fin 248) (Fin 248) (ZMod 2))
-
-private theorem marked_iff (m r : ℕ) : marked m r = true ↔ m.testBit r = true := by
-  unfold marked
-  rw [Nat.blt_eq]
-  have e : Nat.land m (Nat.shiftLeft 1 r) = (m.testBit r).toNat * 2 ^ r := by
-    rw [show Nat.land m (Nat.shiftLeft 1 r) = m &&& (1 <<< r) from rfl, Nat.one_shiftLeft,
-      Nat.and_two_pow]
-  rw [e]
-  cases m.testBit r <;> simp
 
 private theorem allMarked_of {L n m : ℕ} (h : allMarked L n m = true) {k : ℕ} (hk : k < n) :
     marked m (regAt L k) = true := by

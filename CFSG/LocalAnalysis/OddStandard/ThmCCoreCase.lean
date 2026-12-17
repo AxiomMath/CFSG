@@ -6,6 +6,7 @@ public import CFSG.GroupTheory.ThompsonIndexTwo
 import CFSG.FeitThompson.OddOrderTheorem
 public import CFSG.LocalAnalysis.OddStandard.ThmCCoreAlp
 public import CFSG.LocalAnalysis.OddStandard.ThmCCoreStep
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 

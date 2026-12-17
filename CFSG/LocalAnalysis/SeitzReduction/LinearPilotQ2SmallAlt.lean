@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2HR8Kinds
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2PositionBTwo
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.LieType.Simplicity.Classical
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -289,7 +293,7 @@ theorem false_of_alternating_ten_linear_two (hset : SeitzSetting G L) {K : Type}
   obtain ⟨x, z, hxz, hz, -, -, -⟩ :=
     exists_conj_eq_mul_transvection_twoSided_two hset (by norm_num) hK e htC ht
   obtain ⟨g, y, hy1, hyD, hg⟩ := exists_conj_eq_mul_mem_blockSL_compl_pair e
-    (le_centralizer_of_mem_centralizer htC) (by norm_num) hab ⟨x, z, hz, hxz⟩
+    (le_centralizer_singleton_of_mem htC) (by norm_num) hab ⟨x, z, hz, hxz⟩
   have hXodd : Odd (Nat.card X) := by rw [hXc, hK]; decide
   have hXJ : X ≤ ((rootSL2 (K := K) a b).map e.symm.toMonoidHom).map L.subtype :=
     hX ▸ map_mono (map_mono hX₀)
@@ -308,22 +312,22 @@ theorem false_of_alternating_ten_linear_two (hset : SeitzSetting G L) {K : Type}
       (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
     have hm := lieModel_quotient_center_map_oddCore hDX hDq hDm
       (ne_bot_of_isQuasisimple hcomp.2.2)
-    have hsimp := isSimpleGroup_of_lieModel_PSL hm
+    have hsimp := OddStandard.ONanRec.isSimpleGroup_of_lieModel_PSL hm
     exact ((QuotientGroup.quotientMulEquivOfEq hZDb).trans
       QuotientGroup.quotientBot).symm.isSimpleGroup
-  have hZD : center D = ⊥ := F4Pilot.center_eq_bot_congr φD.symm hSL
+  have hZD : center D = ⊥ := center_eq_bot_congr φD.symm hSL
   have hD'q : CFSG.Open.IsQuasisimple (D.subgroupOf (centralizer (X : Set G))) :=
-    F4Pilot.isQuasisimple_open_of_mulEquiv (subgroupOfEquivOfLe hDX).symm hDq'
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (subgroupOfEquivOfLe hDX).symm hDq'
   have hD'Z : center (D.subgroupOf (centralizer (X : Set G))) = ⊥ :=
-    F4Pilot.center_eq_bot_congr (subgroupOfEquivOfLe hDX).symm hZD
+    center_eq_bot_congr (subgroupOfEquivOfLe hDX).symm hZD
   have hDO := F4Pilot.inf_oddCore_eq_bot hD'q hD'Z
   have hPH : P ≤ centralizer (X : Set G) := hP.trans inf_le_left
-  have hPq : CFSG.Open.IsQuasisimple P := F4Pilot.isQuasisimple_open_of_mulEquiv φP.symm hDq'
-  have hPZ : center P = ⊥ := F4Pilot.center_eq_bot_congr φP.symm hZD
+  have hPq : CFSG.Open.IsQuasisimple P := RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv φP.symm hDq'
+  have hPZ : center P = ⊥ := center_eq_bot_congr φP.symm hZD
   have hP'q : CFSG.Open.IsQuasisimple (P.subgroupOf (centralizer (X : Set G))) :=
-    F4Pilot.isQuasisimple_open_of_mulEquiv (subgroupOfEquivOfLe hPH).symm hPq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (subgroupOfEquivOfLe hPH).symm hPq
   have hP'Z : center (P.subgroupOf (centralizer (X : Set G))) = ⊥ :=
-    F4Pilot.center_eq_bot_congr (subgroupOfEquivOfLe hPH).symm hPZ
+    center_eq_bot_congr (subgroupOfEquivOfLe hPH).symm hPZ
   let ePb := F4Pilot.mapMkEquivOfInfEqBot (oddCore (centralizer (X : Set G)))
     (P.subgroupOf (centralizer (X : Set G))) (F4Pilot.inf_oddCore_eq_bot hP'q hP'Z)
   have hy₁H : y₁ ∈ centralizer (X : Set G) := hDX hy₁D
@@ -355,7 +359,7 @@ theorem false_of_alternating_ten_linear_two (hset : SeitzSetting G L) {K : Type}
       Nat.card_congr φP.toEquiv, Nat.card_congr φD.toEquiv, hcardSL]
   have hPbq : CFSG.Open.IsQuasisimple ((P.subgroupOf (centralizer (X : Set G))).map
       (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) :=
-    F4Pilot.isQuasisimple_open_of_mulEquiv ePb hP'q
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv ePb hP'q
   have : Group.IsPerfect ((P.subgroupOf (centralizer (X : Set G))).map
       (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := ⟨hPbq.1⟩
   have hPbK : (P.subgroupOf (centralizer (X : Set G))).map

@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.QuasithinUnique.BenderInterfaces
 public import CFSG.LocalAnalysis.QuasithinUnique.ComponentNormalization
 public import CFSG.GroupTheory.PCore.CharacteristicPPrimeCore
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
 
 public section
 
@@ -17,19 +19,10 @@ section OddCore
 
 variable {G : Type*} [Group G]
 
-theorem oddCoreIn_le (H : Subgroup G) : oddCoreIn H ≤ H := Subgroup.map_subtype_le _
-
-theorem le_normalizer_oddCoreIn (H : Subgroup G) :
-    H ≤ Subgroup.normalizer (oddCoreIn H : Set G) := by
-  rw [Subgroup.le_normalizer_iff]
-  rintro h hh _ ⟨y, hy, rfl⟩
-  refine ⟨(⟨h, hh⟩ : H) * y * (⟨h, hh⟩ : H)⁻¹, ?_, rfl⟩
-  exact (inferInstance : (fusionOddCore H).Normal).conj_mem y hy ⟨h, hh⟩
-
 theorem odd_card_oddCoreIn [Finite G] (H : Subgroup G) : Odd (Nat.card (oddCoreIn H)) := by
   rw [oddCoreIn, Nat.card_congr ((fusionOddCore H).equivMapOfInjective H.subtype
     H.subtype_injective).toEquiv.symm]
-  exact EscapingLocal.odd_card_oddCore H
+  exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H
 
 theorem mem_oddCoreIn_iff (H : Subgroup G) (x : H) :
     (x : G) ∈ oddCoreIn H ↔ x ∈ CFSG.oddCore H := by
@@ -84,7 +77,7 @@ theorem inverts_and_commute_of_inf_centralizer_eq_bot {Y : Subgroup G} {z : G} (
 
 theorem CharTwo.eq_bot_of_odd_card {K Y : Subgroup G} (hK : CharTwo K) (hYK : Y ≤ K)
     (hYn : K ≤ Subgroup.normalizer (Y : Set G)) (hY : Odd (Nat.card Y)) : Y = ⊥ := by
-  have hchar : CFSG.IsCharacteristicP 2 K := EscapingLocal.isCharacteristicP_of_charTwo hK
+  have hchar : CFSG.IsCharacteristicP 2 K := Quasithin.Ch3E213M.isCharacteristicP_of_charTwo hK
   have hN : (Y.subgroupOf K).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hYK).mpr hYn
   have hcard : ¬ 2 ∣ Nat.card (Y.subgroupOf K) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hYK).toEquiv]
@@ -97,8 +90,8 @@ theorem CharTwo.eq_bot_of_odd_card {K Y : Subgroup G} (hK : CharTwo K) (hYK : Y 
 theorem oddCoreIn_inf_eq_bot {H A : Subgroup G} (hA : CharTwo A) (hAH : A ≤ H) :
     oddCoreIn H ⊓ A = ⊥ := by
   refine hA.eq_bot_of_odd_card inf_le_right ?_ ?_
-  · exact CFSG.RankThreeCoreUniqueness.Helpers.common_normalizer_le_normalizer_inf A _ _
-      (hAH.trans (le_normalizer_oddCoreIn H)) Subgroup.le_normalizer
+  · exact SignalizerFunctor.Helpers.normalizer_inf_of_le A _ _
+      (hAH.trans (Quasithin.E3.le_normalizer_oddCoreIn H)) Subgroup.le_normalizer
   · have hdvd : Nat.card (oddCoreIn H ⊓ A : Subgroup G) ∣ Nat.card (oddCoreIn H) :=
       Subgroup.card_dvd_of_le inf_le_left
     exact (odd_card_oddCoreIn H).of_dvd_nat hdvd
@@ -111,9 +104,9 @@ theorem confined_involution_inverts_oddCoreIn {H A : Subgroup G} (hA : CharTwo A
   have hYA := oddCoreIn_inf_eq_bot hA hAH
   have hYC : oddCoreIn H ⊓ Subgroup.centralizer ({z} : Set G) = ⊥ := by
     rw [eq_bot_iff, ← hYA]
-    exact fun y hy => ⟨hy.1, hC ⟨oddCoreIn_le H hy.1, hy.2⟩⟩
+    exact fun y hy => ⟨hy.1, hC ⟨Quasithin.E3.oddCoreIn_le H hy.1, hy.2⟩⟩
   obtain ⟨hinv, hcomm⟩ := inverts_and_commute_of_inf_centralizer_eq_bot hz2
-    (le_normalizer_oddCoreIn H hzH) hYC
+    (Quasithin.E3.le_normalizer_oddCoreIn H hzH) hYC
   exact ⟨hYA, hYC, hinv, hcomm⟩
 
 end FixedPointFree
@@ -128,7 +121,7 @@ theorem central_sylow_normalizes_components_of_abelian_pPrimeCore {p : ℕ} [Fac
     {L : Subgroup H} (hL : CFSG.IsComponent L) : z ∈ Subgroup.normalizer (L : Set H) := by
   by_contra hnorm
   let M : Subgroup H := L.map (MulAut.conj z⁻¹).toMonoidHom
-  have hmemM : ∀ x : H, x ∈ M ↔ z * x * z⁻¹ ∈ L := mem_map_conj_inv_iff L z
+  have hmemM : ∀ x : H, x ∈ M ↔ z * x * z⁻¹ ∈ L := ProperTwoGeneratedCore.RankOnePair.mem_map_conj_inv_iff L z
   have hM : CFSG.IsComponent M := CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj z⁻¹) hL
   have hne : L ≠ M := fun h =>
     hnorm (Subgroup.mem_normalizer_iff.mpr fun x => (SetLike.ext_iff.mp h x).trans (hmemM x))
@@ -174,7 +167,7 @@ theorem not_le_of_isComponentIn_of_charTwo {H A L : Subgroup G} (hA : CharTwo A)
     (hL : IsComponentIn L H) : ¬ L ≤ A := by
   intro hLA
   have hlayer : CFSG.layer A = ⊥ :=
-    CFSG.layer_eq_bot_of_isCharacteristicP A 2 (EscapingLocal.isCharacteristicP_of_charTwo hA)
+    CFSG.layer_eq_bot_of_isCharacteristicP A 2 (Quasithin.Ch3E213M.isCharacteristicP_of_charTwo hA)
   have hquasi : CFSG.IsQuasisimple (L.subgroupOf A) :=
     CFSG.LocalCores.isQuasisimple_of_mulEquiv
       ((Subgroup.subgroupOfEquivOfLe hL.1).trans (Subgroup.subgroupOfEquivOfLe hLA).symm) hL.2.1
@@ -206,7 +199,7 @@ theorem confined_sylow_central_involution_component_action {H A S : Subgroup G} 
       exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hzc (y : G) (show (y : G) ∈ S from hy))
     have hab' : ∀ x ∈ CFSG.pPrimeCore 2 H, ∀ y ∈ CFSG.pPrimeCore 2 H, x * y = y * x := by
       intro x hx y hy
-      rw [← EscapingLocal.oddCore_eq_pPrimeCore] at hx hy
+      rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two] at hx hy
       exact Subtype.ext (hab _ ((mem_oddCoreIn_iff H x).mpr hx) _ ((mem_oddCoreIn_iff H y).mpr hy))
     have hnormH := central_sylow_normalizes_components_of_abelian_pPrimeCore hab' P hwz hL.2
     have h2 : z ∈ (Subgroup.normalizer ((L.subgroupOf H : Subgroup H) : Set H)).map H.subtype :=
@@ -285,3 +278,109 @@ theorem confined_sylow_central_involution_component_action {H A S : Subgroup G} 
 end ComponentAction
 
 end CFSG.QuasithinUnique
+
+end
+
+namespace CFSG.Quasithin.S153H
+open CFSG.QuasithinUnique
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem oddCoreIn_le_of_subnormal {K H : Subgroup G} (hKH : K ≤ H) (hsub : (K.subgroupOf H).IsSubnormal) :
+    oddCoreIn K ≤ oddCoreIn H := by
+  intro y hy
+  have hyK : y ∈ K := E3.oddCoreIn_le K hy
+  have hyH : y ∈ H := hKH hyK
+  let π : Set Nat.Primes := {q | q.val ≠ 2}
+  have h1 : (⟨y, hyK⟩ : K) ∈ CFSG.oddCore ↥K := (mem_oddCoreIn_iff K ⟨y, hyK⟩).mp hy
+  rw [CFSG.oddCore_eq_piCore] at h1
+  let e : ↥(K.subgroupOf H) ≃* ↥K := Subgroup.subgroupOfEquivOfLe hKH
+  have h2 : e.symm ⟨y, hyK⟩ ∈ CFSG.piCore π ↥(K.subgroupOf H) := by
+    have := CFSG.LocalCores.piCore_map_mulEquiv π e.symm
+    rw [← this]
+    exact ⟨_, h1, rfl⟩
+  have hmem : (⟨y, hyH⟩ : H) ∈ (K.subgroupOf H) ⊓ CFSG.piCore π H := by
+    rw [← CFSG.LocalCores.prime_set_core_subnormal_intersection π hsub]
+    exact ⟨e.symm ⟨y, hyK⟩, h2, rfl⟩
+  have hodd' : (⟨y, hyH⟩ : H) ∈ CFSG.oddCore H := by
+    rw [CFSG.oddCore_eq_piCore]
+    exact hmem.2
+  exact (mem_oddCoreIn_iff H ⟨y, hyH⟩).mpr hodd'
+
+end CFSG.Quasithin.S153H
+
+namespace CFSG.Quasithin
+open CFSG.QuasithinUnique
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem ne_bot_of_isComponentIn {I K : Subgroup G} (hK : IsComponentIn K I) : K ≠ ⊥ := by
+  intro h
+  have hq : CFSG.IsQuasisimple (K.subgroupOf I) := hK.2.1
+  have : Nontrivial (K.subgroupOf I) := CFSG.LocalCores.isQuasisimple_nontrivial hq
+  obtain ⟨⟨x₀, hx₀⟩, hx⟩ := exists_ne (1 : K.subgroupOf I)
+  have hb : K.subgroupOf I = ⊥ := by simp [h]
+  rw [hb] at hx₀
+  exact hx (Subtype.ext (Subgroup.mem_bot.mp hx₀))
+
+end CFSG.Quasithin
+
+namespace CFSG.Quasithin
+open CFSG.Open
+open CFSG.QuasithinUnique
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem pCoreOf_le_centralizer_of_isComponentIn {I K : Subgroup G} (hK : IsComponentIn K I) :
+    pCoreOf 2 I ≤ Subgroup.centralizer (K : Set G) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  let N : Subgroup ↥I := CFSG.pCore 2 ↥I
+  have : N.Normal := CFSG.pCore_normal
+  have : Group.IsNilpotent N := (CFSG.pCore_isPGroup (p := 2) (G := ↥I)).isNilpotent
+  have : Group.IsSolvable N := inferInstance
+  have hsub : Open.IsSubnormal N ⊤ :=
+    IsSubnormal.of_mathlib
+      (inferInstance : N.Normal).isSubnormal
+  have hcomm := ComponentClassification.Layer.commutes_with_solvable_subnormal N hsub
+  have hKlayer : K.subgroupOf I ≤ ComponentClassification.Layer.subgroup ↥I := by
+    rw [← CFSG.layer_eq_componentClassification]
+    exact le_sSup hK.2
+  intro x hx
+  obtain ⟨x', hx', rfl⟩ := hx
+  rw [Subgroup.mem_centralizer_iff]
+  intro k hk
+  have hk' : (⟨k, hK.1 hk⟩ : ↥I) ∈ K.subgroupOf I := hk
+  have hx'N : x' ∈ N := by
+    show x' ∈ CFSG.pCore 2 ↥I
+    exact hx'
+  have h1 := Subgroup.commutator_mem_commutator (hKlayer hk') hx'N
+  rw [hcomm, Subgroup.mem_bot] at h1
+  have h2 : (⟨k, hK.1 hk⟩ : ↥I) * x' = x' * ⟨k, hK.1 hk⟩ :=
+    commutatorElement_eq_one_iff_mul_comm.mp h1
+  exact congrArg Subtype.val h2
+
+end CFSG.Quasithin
+
+namespace CFSG.ComponentClassification.Sol76.Sig
+open CFSG
+open Subgroup
+variable {T : Type} [Group T] [Finite T]
+
+public theorem sig_generalizedFitting_eq_top [IsSimpleGroup T] : CFSG.generalizedFitting T = ⊤ := by
+  have hN : (CFSG.generalizedFitting T).Normal :=
+    (CFSG.LocalCores.generalized_fitting_characteristic (G := T)).2
+  rcases hN.eq_bot_or_eq_top with h | h
+  · exfalso
+    obtain ⟨x, hx⟩ := exists_ne (1 : T)
+    have h1 := CFSG.centralizer_generalizedFitting_le T
+    rw [h] at h1
+    have hxc : x ∈ Subgroup.centralizer ((⊥ : Subgroup T) : Set T) := by
+      rw [Subgroup.mem_centralizer_iff]
+      intro m hm
+      rw [Subgroup.coe_bot, Set.mem_singleton_iff] at hm
+      rw [hm, one_mul, mul_one]
+    exact hx (Subgroup.mem_bot.mp (h1 hxc))
+  · exact h
+
+end CFSG.ComponentClassification.Sol76.Sig

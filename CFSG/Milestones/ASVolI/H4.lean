@@ -42,7 +42,6 @@ public import CFSG.Sporadic.Schreier.J4SNative
 public import CFSG.Sporadic.Schreier.J4SCols
 public import CFSG.Sporadic.Schreier.J4SOrbits
 public import CFSG.Sporadic.Schreier.J4SCommGenInputs
-public import Certificates.Certificate2169
 public import CFSG.Sporadic.J4.Local
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
 public import CFSG.GH74.GLS.IVK.L2.Hilbert90Core
@@ -68,7 +67,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalLinearStrong
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -81,7 +79,6 @@ public import CFSG.Quasithin.Background.A3Structure36Base
 public import CFSG.Quasithin.Background.A3Structure37Base
 public import CFSG.Quasithin.Background.A3Structure37Comm
 public import CFSG.Quasithin.Background.A3Structure37Frattini
-public import CFSG.Quasithin.Background.A3Structure37KeyBase
 public import CFSG.Quasithin.Background.A3Structure37Schur
 public import CFSG.Quasithin.Background.A3Structure38Part3
 public import CFSG.Quasithin.Background.C2Inputs
@@ -102,8 +99,10 @@ public import CFSG.Quasithin.Vol2.Ch1Local
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -555,9 +554,6 @@ private theorem h42_pairQ_b1b0 : pairQ (b1 0 * b2 0) = 1 := by decide
 private theorem h42_toAdd_ne_zero {z : Multiplicative (Fin 3 → ZMod 2)} (h : z ≠ 1) :
     Multiplicative.toAdd z ≠ 0 := fun h' => h (by rw [← ofAdd_toAdd z, h']; exact ofAdd_zero)
 
-private theorem h42_zmod2_eq_zero_of_ne_one (z : ZMod 2) (h : z ≠ 1) : z = 0 := by
-  revert z; decide
-
 private theorem h42_cover (x y : Multiplicative (Fin 3 → ZMod 2)) (hv : (x, y) ≠ (1 : PV)) :
     (∃ g ∈ groupLT, g (b1 0) = (x, y)) ∨ (∃ g ∈ groupLT, g (b1 0 * b2 1) = (x, y)) ∨
       (∃ g ∈ groupLT, g (b1 0 * b2 0) = (x, y)) := by
@@ -594,7 +590,7 @@ private theorem h42_cover (x y : Multiplicative (Fin 3 → ZMod 2)) (hv : (x, y)
         rw [h42_act]
         simp only [b1, b2, h42_swap_apply, Prod.mk_mul_mk, mul_one, one_mul,
           toAdd_ofAdd, h42Col_mulVec_e0, ofAdd_toAdd, hinv]
-      · have hdot0 := h42_zmod2_eq_zero_of_ne_one _ hdot
+      · have hdot0 := ClassicalInvolution.Q3.Sec13.Polar.polar_zmod2_ne_one _ hdot
         obtain ⟨c1, c2, hd, h1, h2⟩ := h42_exists_zero _ _ ha hb hdot0
         have hM : (h42Col (Multiplicative.toAdd x) c1 c2).det ≠ 0 := by rw [h42Col_det]; exact hd
         have hT : Matrix.mulVec (Matrix.transpose (h42Col (Multiplicative.toAdd x) c1 c2))
@@ -916,7 +912,7 @@ theorem as_H_4_5 : H_4_5 := by
     exact hAQ
   · intro hlt
     have hAc : Nat.card ↥A = 2 ^ rk ↥A :=
-      card_eq_two_pow_of_isPGroup (E3.isPGroup_of_isElemAbelian2 hA.2.2.1)
+      card_eq_two_pow_of_isPGroup (IsElemAbelian2.isPGroup hA.2.2.1)
     have hcard : 2 ^ (3 * n) < Nat.card ↥A := by
       rw [hAc]
       exact Nat.pow_lt_pow_right (by norm_num) hlt
@@ -1068,58 +1064,6 @@ end H47
 
 @[expose] def H_4_11 : Prop :=
   E3.aParam Gw = 2 ∧ (⨆ A ∈ E3.aSet 2 Tw, A) = Rw
-
-private theorem mem_fixV_conjSubgroup {W : Type*} [CommGroup W] (B : Subgroup (MulAut W))
-    (g : MulAut W) (v : W) : v ∈ fixV (conjSubgroup B g) ↔ g v ∈ fixV B := by
-  have hinv : ∀ z : W, g (g⁻¹ z) = z := fun z => by
-    rw [← MulAut.mul_apply, mul_inv_cancel]; rfl
-  have hinv' : ∀ z : W, g⁻¹ (g z) = z := fun z => by
-    rw [← MulAut.mul_apply, inv_mul_cancel]; rfl
-  constructor
-  · intro hv y hy
-    have hmem : g⁻¹ * y * g ∈ conjSubgroup B g := by
-      rw [mem_conjSubgroup_iff]
-      have e : g * (g⁻¹ * y * g) * g⁻¹ = y := by group
-      rw [e]
-      exact hy
-    have h : g⁻¹ (y (g v)) = v := hv _ hmem
-    calc y (g v) = g (g⁻¹ (y (g v))) := (hinv _).symm
-      _ = g v := by rw [h]
-  · intro hg x hx
-    have hmem : g * x * g⁻¹ ∈ B := mem_conjSubgroup_iff.1 hx
-    have h : g (x (g⁻¹ (g v))) = g v := hg _ hmem
-    rw [hinv'] at h
-    exact g.injective h
-
-private theorem conjSubgroup_mem_aSet {W : Type*} [CommGroup W] {k : ℕ}
-    {X A Y : Subgroup (MulAut W)} (g : MulAut W) (hA : A ∈ E3.aSet k X)
-    (hY : conjSubgroup A g ≤ Y) : conjSubgroup A g ∈ E3.aSet k Y := by
-  obtain ⟨-, hA1, ⟨hcomm, hsq⟩, hfix⟩ := hA
-  refine ⟨hY, ?_, ⟨?_, ?_⟩, ?_⟩
-  · intro h0
-    apply hA1
-    rw [← E3.conjSubgroup_conj_inv A g, h0, E3.conjSubgroup_bot]
-  · intro a ha b hb
-    have hc := hcomm _ (mem_conjSubgroup_iff.1 ha) _ (mem_conjSubgroup_iff.1 hb)
-    calc a * b = g⁻¹ * (g * a * g⁻¹ * (g * b * g⁻¹)) * g := by group
-      _ = g⁻¹ * (g * b * g⁻¹ * (g * a * g⁻¹)) * g := by rw [hc]
-      _ = b * a := by group
-  · intro a ha
-    have hs := hsq _ (mem_conjSubgroup_iff.1 ha)
-    have e : g⁻¹ * (g * a * g⁻¹) ^ 2 * g = a ^ 2 := by
-      rw [pow_two, pow_two]
-      group
-    calc a ^ 2 = g⁻¹ * (g * a * g⁻¹) ^ 2 * g := e.symm
-      _ = g⁻¹ * 1 * g := by rw [hs]
-      _ = 1 := by group
-  · intro B hB hm
-    obtain ⟨B0, rfl⟩ : ∃ B0, conjSubgroup B0 g = B :=
-      ⟨conjSubgroup B g⁻¹, E3.conjSubgroup_inv_conj B g⟩
-    have hB0 : B0 ≤ A := (E3.conjSubgroup_le_conjSubgroup_iff g).1 hB
-    rw [E3.mQuot_conjSubgroup] at hm
-    have hf : fixV B0 = fixV A := hfix B0 hB0 hm
-    ext v
-    rw [mem_fixV_conjSubgroup, mem_fixV_conjSubgroup, hf]
 
 private theorem mulVec_e0_apply (M : Matrix (Fin 3) (Fin 3) (ZMod 2)) (i : Fin 3) :
     Matrix.mulVec M (Pi.single 0 1) i = M i 0 := by
@@ -1336,11 +1280,6 @@ private theorem Gw_eq_norm : Gw = norm := by
     · exact mul_mem (Subgroup.mem_sup_left ⟨g, rfl⟩)
         (Subgroup.mem_sup_right (Subgroup.mem_zpowers tau))
 
-private theorem card_T0 : Nat.card T0 = 2 ^ 7 := by
-  unfold T0
-  rw [card_map_prod_sup_tau, card_U3]
-  norm_num
-
 private theorem T0_isSylowIn_norm : IsSylowIn 2 T0 norm := by
   have hXc : Nat.card norm = 2 ^ 7 * 441 := by rw [card_norm]; norm_num
   refine ⟨T0_le_norm, IsPGroup.of_card card_T0, fun h2 => ?_⟩
@@ -1353,7 +1292,7 @@ private theorem not_mem_aSet_three_norm (A : Subgroup (MulAut WMod)) :
     A ∉ E3.aSet 3 norm := by
   intro hA
   have : Finite (MulAut WMod) := MulEquiv.finite_left
-  have hAp : IsPGroup 2 A := E3.isPGroup_of_isElemAbelian2 hA.2.2.1
+  have hAp : IsPGroup 2 A := IsElemAbelian2.isPGroup hA.2.2.1
   obtain ⟨h, -, hle⟩ := E3.exists_le_conj_of_isSylowIn T0_isSylowIn_norm hA.1 hAp
   have hY : conjSubgroup A h⁻¹ ≤ T0 := by
     intro x hx
@@ -1361,7 +1300,7 @@ private theorem not_mem_aSet_three_norm (A : Subgroup (MulAut WMod)) :
     have hz : h * (h⁻¹ * x * h⁻¹⁻¹) * h⁻¹ ∈ T0 := mem_conjSubgroup_iff.1 (hle hx')
     have e : h * (h⁻¹ * x * h⁻¹⁻¹) * h⁻¹ = x := by group
     rwa [e] at hz
-  have h3 := conjSubgroup_mem_aSet (Y := T0) h⁻¹ hA hY
+  have h3 := RonanH45.rhoQ2_conj_mem_aSet (Y := T0) h⁻¹ hA hY
   rw [aSet_three_T0_eq_empty] at h3
   simp at h3
 
@@ -1433,19 +1372,9 @@ private theorem h48_conjAut_Lw1 : conjAut tau Lw1 = Lw2 := by
 
 private noncomputable def h48TauPow (c : ZMod 2) : MulAut WMod := if c = 0 then 1 else tau
 
-private theorem h48_zmod2 : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
 private theorem h48TauPow_zero : h48TauPow 0 = 1 := ite_eq_left rfl
 
 private theorem h48TauPow_one : h48TauPow 1 = tau := ite_eq_right (by decide)
-
-private theorem h48_mul_cases (q : Multiplicative (ZMod 2)) :
-    q = 1 ∨ q = Multiplicative.ofAdd 1 := by
-  rcases h48_zmod2 (Multiplicative.toAdd q) with h | h
-  · exact Or.inl (by rw [← ofAdd_toAdd q, h]; exact ofAdd_zero)
-  · exact Or.inr (by rw [← ofAdd_toAdd q, h])
-
-private theorem h48_ne_ofAdd_one : (Multiplicative.ofAdd (1 : ZMod 2)) ≠ 1 := by decide
 
 private noncomputable def h48Val (x : ↥SL32 ≀ᵣ Multiplicative (ZMod 2)) : MulAut WMod :=
   rho (x.left 1, x.left (Multiplicative.ofAdd 1)) * h48TauPow (Multiplicative.toAdd x.right)
@@ -1484,7 +1413,7 @@ private theorem h48Val_mul (x y : ↥SL32 ≀ᵣ Multiplicative (ZMod 2)) :
   have ht2 : Multiplicative.ofAdd (1 : ZMod 2) * Multiplicative.ofAdd 1 = 1 := by decide
   unfold h48Val
   rw [hL1, hLt, h48_mul_right]
-  rcases h48_mul_cases x.right with hx | hx <;> rcases h48_mul_cases y.right with hy | hy <;>
+  rcases zmodTwo_cases x.right with hx | hx <;> rcases zmodTwo_cases y.right with hy | hy <;>
     rw [hx, hy]
   · simp [h48_rho_mul, h48TauPow_zero, ht1]
   · simp [h48_rho_mul, h48TauPow_zero, h48TauPow_one, ht1, mul_assoc]
@@ -1514,7 +1443,7 @@ private noncomputable def h48HomGw : (↥SL32 ≀ᵣ Multiplicative (ZMod 2)) �
 private theorem h48_left_ext {f g : Multiplicative (ZMod 2) → ↥SL32} (h1 : f 1 = g 1)
     (ht : f (Multiplicative.ofAdd 1) = g (Multiplicative.ofAdd 1)) : f = g :=
   funext fun z => by
-    rcases h48_mul_cases z with rfl | rfl
+    rcases zmodTwo_cases z with rfl | rfl
     · exact h1
     · exact ht
 
@@ -1523,7 +1452,7 @@ private theorem h48_injective : Function.Injective h48HomGw := by
   have h : h48Val x = h48Val y := congrArg Subtype.val hxy
   obtain ⟨f, q⟩ := x
   obtain ⟨g, r⟩ := y
-  rcases h48_mul_cases q with rfl | rfl <;> rcases h48_mul_cases r with rfl | rfl
+  rcases zmodTwo_cases q with rfl | rfl <;> rcases zmodTwo_cases r with rfl | rfl
   · have h' : rho (f 1, f (Multiplicative.ofAdd 1)) = rho (g 1, g (Multiplicative.ofAdd 1)) := by
       simpa [h48Val, h48TauPow_zero] using h
     have hp := Prod.mk.inj (rho_injective h')
@@ -1583,13 +1512,6 @@ private theorem h48_maximal {P N : Subgroup ↥SL32} (hP : Nat.card ↥P = 24) (
     exact (Subgroup.eq_of_le_of_card_ge hPN (by omega)).symm
   · right
     exact Subgroup.eq_top_of_card_eq N (by rw [card_SL32]; omega)
-
-private theorem h48_card_P2 : Nat.card ↥P2 = 24 := by
-  have h : Nat.card ↥P2 =
-      Nat.card {a : ↥SL32 // mat a 2 0 = 0 ∧ mat a 2 1 = 0 ∧ mat a 2 2 = 1} :=
-    Nat.card_congr (Equiv.subtypeEquivRight fun a => e2_vecMul_iff (mat a))
-  rw [h]
-  exact (card_SL32_subtype (fun M => M 2 0 = 0 ∧ M 2 1 = 0 ∧ M 2 2 = 1)).trans (by decide)
 
 private theorem h48_parabSL_one : parabSL 1 = P1 := by
   ext g
@@ -1750,18 +1672,14 @@ private theorem h48_mem_Alt {X : WMod} : X ∈ h48Alt ↔
     (∀ i : Fin 3, Multiplicative.toAdd X i i = 0) ∧
       ∀ i j : Fin 3, Multiplicative.toAdd X i j = Multiplicative.toAdd X j i := Iff.rfl
 
-private theorem h48_aux : ∀ a b : ZMod 2, a + -b = b + -a := by decide
-
-private theorem h48_neg_self : ∀ a : ZMod 2, a + -a = 0 := by decide
-
 private theorem h48_tau_mul_inv (v : WMod) : tau v * v⁻¹ ∈ h48Alt := by
   refine h48_mem_Alt.2 ⟨fun i => ?_, fun i j => ?_⟩
   · simp only [toAdd_mul, toAdd_inv, toAdd_tau, Matrix.add_apply, Matrix.neg_apply,
       Matrix.transpose_apply]
-    exact h48_neg_self _
+    exact H13.VolI.zmod2_add_neg _
   · simp only [toAdd_mul, toAdd_inv, toAdd_tau, Matrix.add_apply, Matrix.neg_apply,
       Matrix.transpose_apply]
-    exact h48_aux _ _
+    exact F53.Stellmacher.S35.Fin.QuadK.zmod2_swap _ _
 
 private theorem h48_tau_mul_inv_xw (i j : Fin 3) : tau (xw i j) * (xw i j)⁻¹ = yw i j := by
   apply Multiplicative.toAdd.injective
@@ -2007,8 +1925,8 @@ theorem as_H_4_8 : H_4_8 := by
       have hT := hTle 1 (Or.inl rfl)
       rw [hG1] at hT ⊢
       exact ⟨hT, key.1, key.2.1, key.2.2⟩
-    · have key := h48_wreath_max P2 (fun N hN => h48_maximal h48_card_P2 hN)
-        h48_not_normal_P2 h48_card_P2
+    · have key := h48_wreath_max P2 (fun N hN => h48_maximal RonanH49.card_P2 hN)
+        h48_not_normal_P2 RonanH49.card_P2
       have hT := hTle 2 (Or.inr rfl)
       rw [hG2] at hT ⊢
       exact ⟨hT, key.1, key.2.1, key.2.2⟩
@@ -2022,16 +1940,7 @@ section WrH410
 open CFSG.Quasithin.H.L3Wr
 open scoped Matrix
 
-private theorem h410_zmod2_add_self : ∀ x : ZMod 2, x + x = 0 := by decide
-
-private theorem h410_sq (w : WMod) : w * w = 1 := by
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_mul, toAdd_one]
-  ext i j
-  simp only [Matrix.add_apply, Matrix.zero_apply]
-  exact h410_zmod2_add_self _
-
-private theorem h410_inv (w : WMod) : w⁻¹ = w := inv_eq_of_mul_eq_one_right (h410_sq w)
+private theorem h410_inv (w : WMod) : w⁻¹ = w := inv_eq_of_mul_eq_one_right (RonanH412.wmod_sq w)
 
 private theorem h410_mat_t02 : mat t02 = t02m := rfl
 
@@ -2440,9 +2349,6 @@ private theorem h410_card_eq_filter (K : Subgroup WMod)
       right_inv := fun M => Subtype.ext (toAdd_ofAdd _) }
   rw [Nat.card_congr e, Nat.card_eq_fintype_card, Fintype.card_subtype]
 
-private theorem h410_toAdd_tau (X : WMod) :
-    Multiplicative.toAdd (tau X) = (Multiplicative.toAdd X)ᵀ := rfl
-
 private theorem h410_card_tau : Nat.card ↥(fixV (Subgroup.zpowers tau)) ≤ 64 := by
   have hK : ∀ M : Matrix (Fin 3) (Fin 3) (ZMod 2),
       Multiplicative.ofAdd M ∈ fixV (Subgroup.zpowers tau) ↔ M.transpose = M := by
@@ -2452,12 +2358,12 @@ private theorem h410_card_tau : Nat.card ↥(fixV (Subgroup.zpowers tau)) ≤ 64
       have h0 : tau (Multiplicative.ofAdd M) = Multiplicative.ofAdd M :=
         mem_fixV_zpowers_iff_apply.1 h
       have h' := congrArg Multiplicative.toAdd h0
-      rw [h410_toAdd_tau, toAdd_ofAdd] at h'
+      rw [H.L3Wr.toAdd_tau, toAdd_ofAdd] at h'
       exact h'
     · intro h
       have h0 : tau (Multiplicative.ofAdd M) = Multiplicative.ofAdd M := by
         apply Multiplicative.toAdd.injective
-        rw [h410_toAdd_tau, toAdd_ofAdd]
+        rw [H.L3Wr.toAdd_tau, toAdd_ofAdd]
         exact h
       exact mem_fixV_zpowers_iff_apply.2 h0
   refine (le_of_eq (h410_card_eq_filter _ _ hK)).trans ?_
@@ -2478,13 +2384,13 @@ private theorem h410_card_Kt : Nat.card ↥(fixV (Subgroup.zpowers tau) ⊓
         mem_fixV_zpowers_iff_apply.1 h2
       have h1' := congrArg Multiplicative.toAdd h1x
       have h2' := congrArg Multiplicative.toAdd h2x
-      rw [h410_toAdd_tau, toAdd_ofAdd] at h1'
+      rw [H.L3Wr.toAdd_tau, toAdd_ofAdd] at h1'
       rw [h410_toAdd_rho_tt, toAdd_ofAdd] at h2'
       exact ⟨h1', h2'⟩
     · rintro ⟨h1, h2⟩
       have h1x : tau (Multiplicative.ofAdd M) = Multiplicative.ofAdd M := by
         apply Multiplicative.toAdd.injective
-        rw [h410_toAdd_tau, toAdd_ofAdd]
+        rw [H.L3Wr.toAdd_tau, toAdd_ofAdd]
         exact h1
       have h2x : rho (t02, t02) (Multiplicative.ofAdd M) = Multiplicative.ofAdd M := by
         apply Multiplicative.toAdd.injective
@@ -2541,13 +2447,9 @@ private theorem h410_rk_le (G : Type*) [Group G] [Finite G] (j : ℕ)
   unfold rk
   exact h410_padic _ j Nat.card_pos h
 
-private theorem h410_card_WMod : Nat.card WMod = 2 ^ 9 := by
-  rw [Nat.card_congr Multiplicative.toAdd, Matrix.card_matrix]
-  simp [Nat.card_eq_fintype_card, ZMod.card]
-
 private theorem h410_rk_V : rk WMod = 9 := by
   unfold rk
-  rw [h410_card_WMod, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
+  rw [H.L3Wr.card_WMod, Nat.padicValNat_def, Nat.multiplicity_prime_pow]
 
 private theorem h410_centr_dec : (Finset.univ.filter fun M : Matrix (Fin 3) (Fin 3) (ZMod 2) =>
     t02m * M = M * t02m ∧ M.det = 1).card ≤ 8 := by

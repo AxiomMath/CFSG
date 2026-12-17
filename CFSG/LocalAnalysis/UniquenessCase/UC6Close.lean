@@ -4,7 +4,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6S18
 public import CFSG.LocalAnalysis.UniquenessCase.UC6Zgrp
 public import CFSG.RankThree.Transfer.Yoshida
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.GroupTheory.PCore.Transport
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -21,6 +20,9 @@ public import CFSG.RankThree.PartOne.S12.InputsBase
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.theorem_3_6
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection5.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection6.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -62,16 +64,6 @@ theorem isEmpty_wreath_of_isCyclic {q : ℕ} (hq : q.Prime) {P : Type*} [Group P
   have h2 := congrArg e (hc (e.symm a) (e.symm b))
   simpa using h2
 
-theorem eq_of_card_eq_of_isCyclic {G : Type*} [Group G] [Finite G] {Q Y Y' : Subgroup G}
-    (hQ : IsCyclic Q) (hY : Y ≤ Q) (hY' : Y' ≤ Q) (h : Nat.card Y = Nat.card Y') : Y = Y' := by
-  have h1 : Y.subgroupOf Q = Y'.subgroupOf Q := by
-    refine (IsCyclic.subgroup_eq_iff_card_eq (H := Y.subgroupOf Q) (K := Y'.subgroupOf Q)).2 ?_
-    rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hY).toEquiv,
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe hY').toEquiv]
-    exact h
-  rw [Subgroup.subgroupOf_inj, inf_of_le_left hY, inf_of_le_left hY'] at h1
-  exact h1
-
 theorem false_of_zgroup_control {G : Type} [Group G] [Finite G] {K X Q Y : Subgroup G} {q : ℕ}
     (hq : q.Prime) (hXK : X ≤ K) (hQ : IsSylowOf q Q X) (hQcyc : IsCyclic Q) (hYQ : Y ≤ Q)
     (_hYcard : Nat.card Y = q) (hcontrol : normalizer (Y : Set G) ⊓ K ≤ X)
@@ -91,7 +83,7 @@ theorem false_of_zgroup_control {G : Type} [Group G] [Finite G] {K X Q Y : Subgr
       simpa using this
     have hY'card : Nat.card Y' = Nat.card Y :=
       Subgroup.card_map_of_injective (MulAut.conj n).injective
-    have hYY' : Y = Y' := eq_of_card_eq_of_isCyclic hQcyc hYQ hY'Q hY'card.symm
+    have hYY' : Y = Y' := eq_of_le_of_isCyclic hQcyc hYQ hY'Q hY'card.symm
     rw [mem_normalizer_iff]
     intro x
     constructor
@@ -107,13 +99,13 @@ theorem false_of_zgroup_control {G : Type} [Group G] [Finite G] {K X Q Y : Subgr
   have hNQK : ∀ n ∈ K, n ∈ normalizer (Q : Set G) → n ∈ X := fun n hnK hnQ =>
     hcontrol ⟨hNQ n hnQ, hnK⟩
   have hQsyl : IsSylowOf q Q K := by
-    obtain ⟨S, hS, hQS⟩ := exists_isSylowOf_ge hQK hQp
+    obtain ⟨S, hS, hQS⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge hQK hQp
     by_cases hSQ : Q = S
     · rw [hSQ]; exact hS
     · exfalso
       have hlt : Q < S := lt_of_le_of_ne hQS hSQ
       have hN : Q < S ⊓ normalizer (Q : Set G) :=
-        CFSG.RankThreeCoreUniqueness.Helpers.pGroup_proper_subgroup_lt_internal_normalizer q hq S Q
+        pgroup_normalizer_strict_growth q hq S Q
           hS.isPGroup hlt
       have hNX : S ⊓ normalizer (Q : Set G) ≤ X := fun n hn => hNQK n (hS.le hn.1) hn.2
       have := hQ.eq_of_le hN.le hNX hS.isPGroup.to_inf_left
@@ -140,7 +132,7 @@ theorem false_of_zgroup_control {G : Type} [Group G] [Finite G] {K X Q Y : Subgr
     intro g₁ hg₁ g₂ hg₂
     have h1 : (g₁ : G) ∈ Q := by rw [← hP]; exact ⟨g₁, hg₁, rfl⟩
     have h2 : (g₂ : G) ∈ normalizer (Q : Set G) := by
-      rw [← hP]; exact coe_mem_normalizer_map_subtype hg₂
+      rw [← hP]; exact Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hg₂
     have h3 : (g₂ : G) ∈ X := hNQK _ g₂.2 h2
     rw [Subgroup.mem_subgroupOf]
     have hcm : (⟨(g₁ : G), hQX h1⟩ : ↥X) * (⟨(g₂ : G), h3⟩ : ↥X) * (⟨(g₁ : G), hQX h1⟩ : ↥X)⁻¹ *

@@ -6,6 +6,7 @@ import CFSG.Holt.H78.OddCore
 import CFSG.Holt.H78.SEModelFive
 import CFSG.Holt.H78.DataSylow
 public import CFSG.Holt.H78.Count
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -20,14 +21,6 @@ section LongInv
 
 variable {Λ : Type*} [Fintype Λ] [DecidableEq Λ]
 
-theorem exists_ne_ne_of_three_le (h3 : 3 ≤ Fintype.card Λ) (a b : Λ) :
-    ∃ x : Λ, x ≠ a ∧ x ≠ b := by
-  obtain ⟨x, -, hx⟩ := Finset.exists_mem_notMem_of_card_lt_card
-    (s := ({a, b} : Finset Λ)) (t := Finset.univ)
-    (Finset.card_le_two.trans_lt (by rw [Finset.card_univ]; omega))
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx
-  exact ⟨x, hx⟩
-
 theorem exists_ne_ne_ne_of_four_le (h4 : 4 ≤ Fintype.card Λ) (a b c : Λ) :
     ∃ x : Λ, x ≠ a ∧ x ≠ b ∧ x ≠ c := by
   obtain ⟨x, -, hx⟩ := Finset.exists_mem_notMem_of_card_lt_card
@@ -36,18 +29,13 @@ theorem exists_ne_ne_ne_of_four_le (h4 : 4 ≤ Fintype.card Λ) (a b c : Λ) :
   simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hx
   exact ⟨x, hx⟩
 
-omit [Fintype Λ] [DecidableEq Λ] in
-theorem apply_apply_of_mem_longInv {y : Perm Λ} (hy : y ∈ longInv (Perm Λ) Λ) (x : Λ) :
-    y (y x) = x := by
-  rw [← Perm.mul_apply, mul_self_eq_one_of_mem_longInv hy, Perm.one_apply]
-
 theorem exists_mem_longInv_perm_apply_eq_of_odd (hodd : Odd (Fintype.card Λ))
     (h3 : 3 ≤ Fintype.card Λ) (p q : Λ) : ∃ y ∈ longInv (Perm Λ) Λ, y p = q := by
   by_cases hpq : p = q
   · subst hpq
     obtain ⟨y, hy⟩ := exists_mem_longInvAt_perm hodd h3 p
     exact ⟨y, hy.1, hy.2⟩
-  · obtain ⟨r, hrp, hrq⟩ := exists_ne_ne_of_three_le h3 p q
+  · obtain ⟨r, hrp, hrq⟩ := exists_ne_of_card_three h3 p q
     obtain ⟨s, hs⟩ := exists_mem_longInvAt_perm hodd h3 r
     obtain ⟨y, hy, hyp⟩ := exists_mem_longInvAt_perm_apply_eq hs (Ne.symm hrp) (Ne.symm hrq)
       (Ne.symm hpq)
@@ -68,7 +56,7 @@ theorem exists_mem_longInvAt_perm_mul_mul_self_eq_one (hodd : Odd (Fintype.card 
       y * y' * (y * y') = 1 ∧ (y * y') μ ≠ μ := by
   obtain ⟨s, hs⟩ := exists_mem_longInvAt_perm hodd (by omega) p
   have hfix := fun z => apply_eq_self_iff_of_mem_longInvAt_perm (x := z) hs
-  have hss := apply_apply_of_mem_longInv hs.1
+  have hss := apply_apply_of_mem_longInv_perm hs.1
   have haμ : s μ ≠ μ := fun h => hμp ((hfix μ).1 h)
   have hap : s μ ≠ p := fun h => hμp (by rw [← hss μ, h, (hfix p).2 rfl])
   obtain ⟨x, hxp, hxμ, hxa⟩ := exists_ne_ne_ne_of_four_le (by omega) p μ (s μ)
@@ -167,7 +155,7 @@ private theorem apply_update_eq_of_apply_eq_of_ne (hodd : ∀ i, Odd (Fintype.ca
       have h2 : y (x k) = x k := hy.2
       rw [Function.update_self, Function.update_self, h1, h2]
     · rw [Function.update_of_ne hk, Function.update_of_ne hk,
-        apply_apply_of_mem_longInv (hz k).1]
+        apply_apply_of_mem_longInv_perm (hz k).1]
   have e2 : (fun k => Function.update z i y k (Function.update z i y' k (x' k))) =
       Function.update x' i μ := by
     funext k
@@ -175,7 +163,7 @@ private theorem apply_update_eq_of_apply_eq_of_ne (hodd : ∀ i, Odd (Fintype.ca
     · subst hk
       rw [Function.update_self, Function.update_self, Function.update_self, hyy']
     · rw [Function.update_of_ne hk, Function.update_of_ne hk, Function.update_of_ne hk,
-        apply_apply_of_mem_longInv (hz k).1]
+        apply_apply_of_mem_longInv_perm (hz k).1]
   rw [e1, e2] at h2
   rw [← h2, hxx']
 
@@ -185,7 +173,7 @@ private theorem apply_update_eq_of_apply_eq (hodd : ∀ i, Odd (Fintype.card (Λ
       ∀ x x', f x = f x' → f (fun i => y i (x i)) = f (fun i => y i (x' i)))
     {x x' : ∀ i, Λ i} (hxx' : f x = f x') {i : ι} (hi : x i ≠ x' i) (μ : Λ i) :
     f (Function.update x' i μ) = f x' := by
-  obtain ⟨μ₀, hμ₀x, hμ₀x'⟩ := exists_ne_ne_of_three_le (by have := h5 i; omega) (x i) (x' i)
+  obtain ⟨μ₀, hμ₀x, hμ₀x'⟩ := exists_ne_of_card_three (by have := h5 i; omega) (x i) (x' i)
   have h1 := apply_update_eq_of_apply_eq_of_ne hodd h5 hf hxx' hi hμ₀x
   by_cases hμ : μ = x i
   · subst hμ
@@ -210,7 +198,7 @@ theorem eq_iff_forall_mem_coordSupport [Finite ι] (hodd : ∀ i, Odd (Fintype.c
     funext k
     by_cases hk : k = i
     · subst hk
-      rw [Function.update_self, Function.update_self, apply_apply_of_mem_longInv (hY k)]
+      rw [Function.update_self, Function.update_self, apply_apply_of_mem_longInv_perm (hY k)]
     · rw [Function.update_of_ne hk, Function.update_of_ne hk, hYz k]
   rwa [e1, show (fun k => Y k (x' k)) = z from funext hYz] at h
 

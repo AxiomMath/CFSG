@@ -32,16 +32,11 @@ private theorem three_le_pRank_of_classicalModel {K : Type} [Group K] [Finite K]
   · omega
   · omega
 
-private theorem statedClassicalModel_typeA {K : Type} [Group K] {r : ℕ} {q : PrimePower}
-    (hv : (LieTypeIndex.A r q).Valid) (e : K ≃* ValidLieTypeIndex.Group ⟨.A r q, hv⟩) :
-    StatedClassicalModel K .PSL (r + 1) q.p q.exponent :=
-  CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv e
-
 private theorem three_le_pRank_typeA {K : Type} [Group K] [Finite K] {r : ℕ} {q : PrimePower}
     (hv : (LieTypeIndex.A r q).Valid) (e : K ≃* ValidLieTypeIndex.Group ⟨.A r q, hv⟩)
     (hp2 : q.p ≠ 2) (hsmall : ¬ IsD2LieCharSmall q.p (.A r q)) :
     3 ≤ Open.pRank q.p (⊤ : Subgroup K) :=
-  three_le_pRank_of_classicalModel hp2 (statedClassicalModel_typeA hv e)
+  three_le_pRank_of_classicalModel hp2 (Open.StatedAPI.statedClassicalModel_of_mulEquiv_typeA hv e)
     (fun _ hn => by
       obtain rfl : r = 1 := by omega
       by_contra h

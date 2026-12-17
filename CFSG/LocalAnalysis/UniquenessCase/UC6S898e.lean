@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6S898b
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S898c
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront08
 public import CFSG.LocalAnalysis.UniquenessCase.UCK898
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -62,7 +65,7 @@ theorem exists_ctx898 (D : Data G) (hSg : SigmaStd D) (hCen : UCK.U3Center) {L :
   have hr2 : r ≠ 2 := by omega
   have hns : ¬ Group.IsSolvable ↥D.M := not_solvable_of_mem_calC hL
   have hgM : g ∉ D.M := fun hgM =>
-    hMg (mem_normalizer_iff_map_conj.1 (Subgroup.le_normalizer hgM))
+    hMg (sz32b_mem_normalizer_iff_map.1 (Subgroup.le_normalizer hgM))
   have hnsp : ¬ IsStronglyPEmbedded r D.M := by
     intro hsp
     have h1 := hsp.2.2 g hgM
@@ -76,7 +79,7 @@ theorem exists_ctx898 (D : Data G) (hSg : SigmaStd D) (hCen : UCK.U3Center) {L :
   let M'' : Subgroup G := D.M.map (MulAut.conj g⁻¹).toMonoidHom
   have hYM : Y ≤ D.M := by
     intro z hz
-    have hz' : g * z * g⁻¹ ∈ X := (mem_map_conj_inv g z).1 hz
+    have hz' : g * z * g⁻¹ ∈ X := (mem_conjMap_iff g z).1 hz
     obtain ⟨m, hm, hmz⟩ := hXg hz'
     have : z = m := by
       have h1 : g * m * g⁻¹ = g * z * g⁻¹ := hmz
@@ -89,12 +92,12 @@ theorem exists_ctx898 (D : Data G) (hSg : SigmaStd D) (hCen : UCK.U3Center) {L :
     intro n' hn'
     have h1 := conj_mem_normalizer_of_mem_normalizer_conj g n' hn'
     have h2 := hXN h1
-    exact (mem_map_conj_inv g n').2 h2
+    exact (mem_conjMap_iff g n').2 h2
   have hM''ne : M'' ≠ D.M := by
     intro h
     apply hMg
-    have hginv : g⁻¹ ∈ normalizer (D.M : Set G) := mem_normalizer_iff_map_conj.2 h
-    exact mem_normalizer_iff_map_conj.1 (by simpa using Subgroup.inv_mem _ hginv)
+    have hginv : g⁻¹ ∈ normalizer (D.M : Set G) := sz32b_mem_normalizer_iff_map.2 h
+    exact sz32b_mem_normalizer_iff_map.1 (by simpa using Subgroup.inv_mem _ hginv)
   have hginvM : g⁻¹ ∉ D.M := fun h => hgM (by simpa using D.M.inv_mem h)
   obtain ⟨y, hyY, hyr, hyall⟩ := exists_generator hr hYc
   have hyM : y ∈ D.M := hYM hyY
@@ -131,7 +134,7 @@ theorem false_of_fixed898 (D : Data G) (h846 : UC22.F08.R846 D) {L : Subgroup G}
   have hAq : IsPGroup q A := hQp.map _
   have hAc : Nat.card A = q := by
     rw [Subgroup.card_map_of_injective L.subtype_injective,
-      ← card_map_of_disjoint_ker π Q hQdisj, hQmap, hzcard]
+      ← RankThree.PartTwo.Sec13.F135Last.lift_card_map_of_disjoint π Q hQdisj, hQmap, hzcard]
   have hfixpow : ∀ k : ℕ, (α ^ k) z = z := by
     intro k
     induction k with
@@ -159,9 +162,9 @@ theorem false_of_fixed898 (D : Data G) (h846 : UC22.F08.R846 D) {L : Subgroup G}
     exact h2
   have hYpg : IsPGroup r ↥Y := IsPGroup.of_card (n := 1) (by rw [pow_one]; exact hC.hYc)
   have hAO : A ≤ normalizer (pCoreOf 2 L : Set G) :=
-    hAL.trans (Subgroup.le_normalizer.trans (normalizer_le_normalizer_pCoreOf L))
+    hAL.trans (Subgroup.le_normalizer.trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L))
   have hYO : Y ≤ normalizer (pCoreOf 2 L : Set G) :=
-    fun e he => normalizer_le_normalizer_pCoreOf L (hC.mem_normalizer e he)
+    fun e he => RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf L (hC.mem_normalizer e he)
   obtain ⟨A', hA'c, hA'le, ⟨eqv⟩⟩ := exists_centralizing_copy hr hr2 hq hq2 (pCoreOf 2 L) A Y
     (isPGroup_pCoreOf L) hAO hYO hAq hYpg hcomm
   have hA'M : A' ≤ D.M :=
@@ -205,7 +208,7 @@ theorem r898_of_inputs (D : Data G) (hSg : SigmaStd D) (h846 : UC22.F08.R846 D)
         rcases (Nat.dvd_prime hr).1 hsn with rfl | rfl
         · have : r ∣ 1 := by simpa using hrs
           exact hr.one_lt.ne' (Nat.dvd_one.1 this)
-        · exact not_dvd_two_pow_sub_one_self hr hrs
+        · exact not_dvd_two_pow_sub_one hr hrs
       have hm3 : m ≠ 3 := fun h => hres (Or.inr (by rw [hnm, h, mul_comm]))
       obtain ⟨q, hq, hq3, hqm⟩ := exists_prime_gt_three_dvd (by omega) hm3
       have hqn : q ∣ 2 ^ n + 1 :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55AltHH
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55N1
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -31,11 +32,6 @@ theorem cycleType_of_orderOf_three {n : ℕ} (hn : n ≤ 7) {σ : Perm (Fin n)}
   have hc1 : Multiset.card σ.cycleType ≠ 0 := fun h => hne (Multiset.card_eq_zero.mp h)
   exact ⟨_, by omega, hrep⟩
 
-theorem mem_alt_swap_mul_swap {n : ℕ} {a b c d : Fin n} (hab : a ≠ b) (hcd : c ≠ d) :
-    swap a b * swap c d ∈ alternatingGroup (Fin n) := by
-  rw [Perm.mem_alternatingGroup, Perm.sign_mul, Perm.sign_swap hab, Perm.sign_swap hcd]
-  rfl
-
 theorem std_config {n : ℕ} (hn : n = 6 ∨ n = 7) {k : ℕ} (hk : k = 1 ∨ k = 2) :
     ∃ c₀ u₁ u₂ : Perm (Fin n), c₀.cycleType = Multiset.replicate k 3 ∧
       u₁ ∈ alternatingGroup (Fin n) ∧ u₂ ∈ alternatingGroup (Fin n) ∧ u₁ * u₁ = 1 ∧
@@ -44,11 +40,11 @@ theorem std_config {n : ℕ} (hn : n = 6 ∨ n = 7) {k : ℕ} (hk : k = 1 ∨ k 
   rcases hn with rfl | rfl <;> rcases hk with rfl | rfl
   · refine ⟨swap 0 1 * swap 0 2, swap 0 1 * swap 2 3, swap 0 2 * swap 1 3,
       (isThreeCycle_swap_mul_swap_same (by decide) (by decide) (by decide)).cycleType,
-      mem_alt_swap_mul_swap (by decide) (by decide), mem_alt_swap_mul_swap (by decide)
+      swap_mul_swap_mem (by decide) (by decide), swap_mul_swap_mem (by decide)
         (by decide), ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> decide
   · refine ⟨(swap 0 1 * swap 0 2) * (swap 3 4 * swap 3 5), swap 0 3 * swap 1 4,
-      swap 0 3 * swap 2 5, ?_, mem_alt_swap_mul_swap (by decide) (by decide),
-      mem_alt_swap_mul_swap (by decide) (by decide), ?_, ?_, ?_, ?_, ?_, ?_⟩
+      swap 0 3 * swap 2 5, ?_, swap_mul_swap_mem (by decide) (by decide),
+      swap_mul_swap_mem (by decide) (by decide), ?_, ?_, ?_, ?_, ?_, ?_⟩
     · rw [Disjoint.cycleType_mul (by unfold Perm.Disjoint; decide),
         (isThreeCycle_swap_mul_swap_same (by decide) (by decide) (by decide)).cycleType,
         (isThreeCycle_swap_mul_swap_same (by decide) (by decide) (by decide)).cycleType]
@@ -56,11 +52,11 @@ theorem std_config {n : ℕ} (hn : n = 6 ∨ n = 7) {k : ℕ} (hk : k = 1 ∨ k 
     all_goals decide
   · refine ⟨swap 0 1 * swap 0 2, swap 0 1 * swap 2 3, swap 0 2 * swap 1 3,
       (isThreeCycle_swap_mul_swap_same (by decide) (by decide) (by decide)).cycleType,
-      mem_alt_swap_mul_swap (by decide) (by decide), mem_alt_swap_mul_swap (by decide)
+      swap_mul_swap_mem (by decide) (by decide), swap_mul_swap_mem (by decide)
         (by decide), ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> decide
   · refine ⟨(swap 0 1 * swap 0 2) * (swap 3 4 * swap 3 5), swap 0 3 * swap 1 4,
-      swap 0 3 * swap 2 5, ?_, mem_alt_swap_mul_swap (by decide) (by decide),
-      mem_alt_swap_mul_swap (by decide) (by decide), ?_, ?_, ?_, ?_, ?_, ?_⟩
+      swap 0 3 * swap 2 5, ?_, swap_mul_swap_mem (by decide) (by decide),
+      swap_mul_swap_mem (by decide) (by decide), ?_, ?_, ?_, ?_, ?_, ?_⟩
     · rw [Disjoint.cycleType_mul (by unfold Perm.Disjoint; decide),
         (isThreeCycle_swap_mul_swap_same (by decide) (by decide) (by decide)).cycleType,
         (isThreeCycle_swap_mul_swap_same (by decide) (by decide) (by decide)).cycleType]

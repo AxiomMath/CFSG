@@ -232,3 +232,23 @@ theorem factorization_card_orthogonalGroup_even (hp1 : Odd p) (hpK : ¬ p ∣ Na
       factorization_card_statedSp_eq_sum hpK]
 
 end CFSG.GroupTheory.WeirSylow
+
+end
+
+namespace CFSG.ClassicalGroups.Orthogonal.UnitaryOmega
+open CFSG.GroupTheory.WeirSylow
+open CFSG.Timmesfeld.ClassicalOrders
+variable {F : Type} [Field F]
+
+public theorem isPlusType_hypPlane : IsPlusType (hypPlane F) := by
+  refine ⟨LinearMap.range (LinearMap.inl F F F), ?_, ?_⟩
+  · have hinj : Function.Injective (LinearMap.inl F F F) := by
+      intro a b h
+      simpa using congrArg Prod.fst h
+    rw [LinearMap.finrank_range_of_inj hinj, Module.finrank_self, Module.finrank_prod,
+      Module.finrank_self]
+  · rintro _ ⟨a, rfl⟩
+    rw [hypPlane_apply]
+    simp
+
+end CFSG.ClassicalGroups.Orthogonal.UnitaryOmega

@@ -8,6 +8,8 @@ import CFSG.Quasithin.H13.NQCatG2RadModel
 import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
 import CFSG.Sporadic.Schreier.J4SFrattini
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public noncomputable section
 
@@ -138,7 +140,7 @@ theorem mem_leviASub_iff_of_mem_torusSub [Finite K] [CharP K 2]
         _ = 1 := h1
     have h3 : s * l ^ 3 = 1 := by
       apply Units.ext
-      exact eq_one_of_mul_self_eq_one_two (by simpa [Units.val_mul] using congrArg Units.val h2)
+      exact RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one (by simpa [Units.val_mul] using congrArg Units.val h2)
     have hs : s = l⁻¹ ^ 3 := by
       calc s = (l ^ 3)⁻¹ := eq_inv_of_mul_eq_one_left h3
         _ = l⁻¹ ^ 3 := inv_pow l 3
@@ -171,7 +173,7 @@ theorem card_torusSub_inf_leviASub [Finite K] [CharP K 2]
           _ = 1 := by rw [h2']; group
       have hm : a * b⁻¹ = 1 := by
         apply Units.ext
-        exact eq_one_of_mul_self_eq_one_two (by simpa [Units.val_mul] using congrArg Units.val hcalc)
+        exact RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one (by simpa [Units.val_mul] using congrArg Units.val hcalc)
       exact mul_inv_eq_one.1 hm
     · rintro ⟨h, hh⟩
       have hT : h ∈ torusSub Tag.G2 K := (Subgroup.mem_inf.1 hh).1
@@ -563,7 +565,7 @@ theorem commute_torusASub_iff [Finite K] [CharP K 2] {f : ℕ}
     simp only [Units.val_one, one_pow, mul_one] at hB hC hD hE hF
     have hsv : (s : K) ≠ 1 := fun e => hs (Units.ext e)
     have hs2 : (s : K) ^ 2 ≠ 1 := fun h =>
-      hsv (eq_one_of_mul_self_eq_one_two (by simpa [sq] using h))
+      hsv (RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one (by simpa [sq] using h))
     have hzero : ∀ {c x : K}, c ≠ 1 → c * x = x → x = 0 := by
       intro c x hc h
       have h' : (c - 1) * x = 0 := by linear_combination h

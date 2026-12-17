@@ -9,7 +9,10 @@ import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.NormNum
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Certificates.NativeSchreierCard
-public import CFSG.Sporadic.Schreier.ONCheckChain
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Certificates.Kernel.Spor.PWord
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -58,7 +61,7 @@ theorem x_get {i : Nat} (hi : i < 245520) : (onSevenArr [6])[i]! = TT 5 i := by
   simp only [pword]
   rw [hp]
   unfold Native.pcomp pid
-  rw [ofFn_get hi, ofFn_get hi, qon_SA]
+  rw [CFSG.getElem!_ofFn_nat' hi, CFSG.getElem!_ofFn_nat' hi, qon_SA]
   exact SA_get (by norm_num) hi
 
 theorem parlab2 : ∀ k < Mf 2, PARf 2 k < Mf 2 ∧ LABf 2 k < Nat.mul 2 (len 2) := by
@@ -66,7 +69,7 @@ theorem parlab2 : ∀ k < Mf 2, PARf 2 k < Mf 2 ∧ LABf 2 k < Nat.mul 2 (len 2)
   have hp : cbPt 245520 (Mf 2) (Nat.mul 2 (len 2)) (stepF 2) (PTSf 2) (POSf 2) (PARf 2)
       (LABf 2) k = true := ptL_of pt2All (by decide) k hk
   unfold cbPt at hp
-  rw [strictB_eq', strictB_eq', strictB_eq'] at hp
+  rw [PackFld.strictB_eqP, PackFld.strictB_eqP, PackFld.strictB_eqP] at hp
   obtain ⟨-, h⟩ := (bAnd_iff _ _).1 hp
   obtain ⟨-, h⟩ := (bAnd_iff _ _).1 h
   obtain ⟨h, -⟩ := (bAnd_iff _ _).1 h
@@ -139,7 +142,7 @@ theorem rec_get {i : Nat} (hi : i < 29) : onSevenLevels[i]! =
     ⟨Array.ofFn (n := Mf i) fun k => PTSf i k.val, Array.ofFn (n := 245520) fun z => POSf i z.val,
       Array.ofFn (n := Mf i) fun k => PARf i k.val, Array.ofFn (n := Mf i) fun k => LABf i k.val⟩ := by
   have hL : onSevenLevels = _ := cLevels_eq'
-  rw [hL, ofFn_get hi]
+  rw [hL, CFSG.getElem!_ofFn_nat' hi]
 
 theorem count_eq : onSevenCount (onSevenArr [6]) = ∑ k ∈ Finset.range (Mf 1), ccX k := by
   obtain ⟨h0, -, h7, -, -, hf₁, hf₂⟩ := small'
@@ -219,7 +222,7 @@ theorem count_36 : onSevenCount (onSevenArr [6]) = 36 := by
     rw [sumR2_eq, Nat.mul_eq] at h'
     exact h'
   have ht : ∀ i, 52136 ≤ i → ccX i = 0 := fun i hi => ccF_ge hi
-  rw [count_eq, m1, sum_range_tail (f := ccX) (T := 2048 * 26) ht (by norm_num), sum_slices,
+  rw [count_eq, m1, sum_range_tail (f := ccX) (T := 2048 * 26) ht (by norm_num), CFSG.sum_slices,
     Finset.sum_congr rfl hs]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero]
   rfl
@@ -253,7 +256,7 @@ theorem good_90 : (onSevenGood (onSevenArr [6]) []).length = 90 := by
     rw [hb]
   have hn : nPts () = 245520 := rfl
   unfold onSevenGood
-  rw [hn, hq, ← cntK_eq, cntK_sum, e, sum_range_tail (T := 30720 * 8) ht (by norm_num), sum_slices,
+  rw [hn, hq, ← cntK_eq, cntK_sum, e, sum_range_tail (T := 30720 * 8) ht (by norm_num), CFSG.sum_slices,
     Finset.sum_congr rfl hs]
   simp only [Finset.sum_range_succ, Finset.sum_range_zero]
   rfl
@@ -269,36 +272,12 @@ theorem cube : ∀ q < 245520, TT 5 (TT 5 (TT 5 q)) = q := by
   rw [e] at h'
   exact Nat.eq_of_beq_eq_true h'
 
-theorem pcomp_get {n : Nat} {t u : Array Nat} {i : Nat} (hi : i < n) :
-    (Native.pcomp n t u)[i]! = t[u[i]!]! := by
-  unfold Native.pcomp
-  exact ofFn_get hi
-
-theorem pid_get {n i : Nat} (hi : i < n) : (pid n)[i]! = i := by
-  unfold pid
-  exact ofFn_get hi
-
-theorem allBelowN_iff' {n : Nat} {p : Nat → Bool} :
-    allBelowN n p = true ↔ ∀ i < n, p i = true := by
-  unfold allBelowN
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  constructor
-  · intro h i hi
-    exact h ⟨i, hi⟩ (List.mem_finRange _)
-  · intro h i _
-    exact h i i.2
-
-theorem peq_of {n : Nat} {t u : Array Nat} (h : ∀ i < n, t[i]! = u[i]!) : peq n t u = true := by
-  unfold peq
-  refine allBelowN_iff'.2 fun i hi => ?_
-  rw [h i hi, beq_self_eq_true]
-
 theorem peq_false_of {n i : Nat} {t u : Array Nat} (hi : i < n) (h : t[i]! ≠ u[i]!) :
     peq n t u = false := by
   rw [Bool.eq_false_iff]
   intro hp
   unfold peq at hp
-  exact h (beq_iff_eq.1 (allBelowN_iff'.1 hp i hi))
+  exact h (beq_iff_eq.1 (CH.allBelowN_iff'.1 hp i hi))
 
 theorem seven_facts : (onSevenArr [6])[0]! = 0 ∧ (onSevenGood (onSevenArr [6]) []).length = 90 ∧
     onSevenCount (onSevenArr [6]) = 36 ∧
@@ -308,11 +287,39 @@ theorem seven_facts : (onSevenArr [6])[0]! = 0 ∧ (onSevenGood (onSevenArr [6])
   refine ⟨by rw [x_get (i := 0) (by norm_num), h0], good_90, count_36, peq_of fun i hi => ?_,
     peq_false_of (i := 100817) (by norm_num) ?_⟩
   · have hi' : i < 245520 := hi
-    rw [pcomp_get hi, pcomp_get hi, x_get hi', x_get (TT_lt hi'), x_get (TT_lt (TT_lt hi')),
-      cube i hi', pid_get hi]
-  · rw [x_get (i := 100817) (by norm_num), pid_get (n := N) (by norm_num), h2]
+    rw [PW.pcomp_get' hi, PW.pcomp_get' hi, x_get hi', x_get (TT_lt hi'), x_get (TT_lt (TT_lt hi')),
+      cube i hi', PW.pid_get' hi]
+  · rw [x_get (i := 100817) (by norm_num), PW.pid_get' (n := N) (by norm_num), h2]
     decide
 
 end CertificateChecks.KernelSpor.ON
 
 end
+
+namespace CertificateChecks.KernelSpor.ON3
+open CFSG.ONSchreier
+open CFSG.ONSchreier.Native
+open CFSG.Sporadic.ON.Native (nPts)
+set_option maxRecDepth 400000
+
+public theorem peq_of' {t u : Array Nat} (h : ∀ i < 245520, t[i]! = u[i]!) : peq nPts t u = true := by
+  unfold peq
+  refine CFSG.KS.CH.allBelowN_iff'.2 fun i hi => ?_
+  rw [h i hi, beq_self_eq_true]
+
+end CertificateChecks.KernelSpor.ON3
+
+namespace CertificateChecks.KernelSpor.ON3
+open CFSG.ONSchreier
+open CFSG.ONSchreier.Native
+open CFSG.Sporadic.ON.Native (nPts)
+set_option maxRecDepth 400000
+
+public theorem peq_false_of' {i : Nat} {t u : Array Nat} (hi : i < 245520) (h : t[i]! ≠ u[i]!) :
+    peq nPts t u = false := by
+  rw [Bool.eq_false_iff]
+  intro hp
+  unfold peq at hp
+  exact h (beq_iff_eq.1 (CFSG.KS.CH.allBelowN_iff'.1 hp i hi))
+
+end CertificateChecks.KernelSpor.ON3

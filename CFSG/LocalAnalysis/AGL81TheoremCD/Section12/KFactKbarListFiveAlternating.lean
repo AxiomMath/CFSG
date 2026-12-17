@@ -19,7 +19,7 @@ theorem degree_lt_twelve_of_alternating {K S : Type} [Group K] [Finite K]
     ⟨n, hn, ⟨a⟩⟩).2.2
   have hK := (pRank_top_le_of_centerQuotient hq e (by norm_num) hY).trans hr
   by_contra h
-  have h4 := CFSG.LocalAnalysis.RankThreeTheoremC.a6c_four_le_pRank_alt (by omega : 12 ≤ n)
+  have h4 := CFSG.RankThree.PartTwo.Sec19.Item19Res3Proof.four_le_pRank_alternatingGroup (by omega : 12 ≤ n)
   rw [← CFSG.SectionRank.pRank_top_eq_of_mulEquiv (by norm_num : 1 < 3) a] at h4
   omega
 

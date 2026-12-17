@@ -26,7 +26,7 @@ theorem y7b_C7_eq (c : Ctx7 G L) (hb : B5Std c) :
     C7 c.s = ⁅X7 c.s, normIn c.s.H c.s.fr.B⁆ ⊔ y7bW c.s := by
   have hpc : pCoreOf 2 ⁅X7 c.s, normIn c.s.H c.s.fr.B⁆ =
       ⁅X7 c.s, normIn c.s.H c.s.fr.B⁆ :=
-    y7b_pCoreOf_eq_self ((y7b_X7_isPGroup c hb).to_le (y7b_comm_X7_N_le_X7 c hb))
+    ASVolI.burnsideF4gG2TwoInv_pCoreOf_eq_self ((y7b_X7_isPGroup c hb).to_le (y7b_comm_X7_N_le_X7 c hb))
   unfold C7
   rw [hpc]
 

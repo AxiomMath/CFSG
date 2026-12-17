@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.SectionRank.OddCover.PSL2
 public import CFSG.Adapters.LinearCatalog
 public import CFSG.RankThree.PartTwo.KFacts.KS10L27Aut
 public import CFSG.RankThree.PartTwo.KFacts.AutPSLOrderThree
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Adapters.LinearCatalog
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -14,50 +19,11 @@ open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
 open CFSG.HardMathSupport.Solomon.Coordinator (fixSubgroup)
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 
-private theorem kdL227_prime_pow_27 {p f : ℕ} (hp : p.Prime) (hf : 0 < f) (h : p ^ f = 27) :
-    p = 3 ∧ f = 3 := by
-  have hp3 : p = 3 := by
-    have hd : p ∣ 3 := hp.dvd_of_dvd_pow (show p ∣ 3 ^ 3 by
-      rw [show (3 : ℕ) ^ 3 = 27 by norm_num, ← h]
-      exact dvd_pow_self p hf.ne')
-    exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp hd
-  subst hp3
-  exact ⟨rfl, Nat.pow_right_injective (by norm_num : 2 ≤ 3)
-    (show 3 ^ f = 3 ^ 3 by norm_num [h])⟩
-
-private theorem kdL227_isL2_elim {n : ℕ} {ℓ : TauCeti.LieTypeIndex} (h : isL2 n ℓ) :
-    ∃ q : TauCeti.PrimePower, ℓ = .A 1 q ∧ q.card = n := by
-  cases ℓ
-  case A r q =>
-    rcases r with _ | _ | r
-    · exact False.elim h
-    · exact ⟨q, rfl, h⟩
-    · exact False.elim h
-  all_goals exact False.elim h
-
-private theorem kdL227_catalog_iso {S : Type} [Group S]
-    (h : catalogIs S (onLie (isL2 27))) :
-    Nonempty (S ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 3 3)) := by
-  obtain ⟨i, hi, ⟨e⟩⟩ := h
-  cases i with
-  | cyclic p hp => exact False.elim hi
-  | alternating n hn => exact False.elim hi
-  | lie d =>
-    obtain ⟨ℓ, hv⟩ := d
-    have hℓ : isL2 27 ℓ := hi
-    obtain ⟨q, rfl, hq⟩ := kdL227_isL2_elim hℓ
-    obtain ⟨p, f, hpp, hff⟩ := q
-    have hpf : p ^ f = 27 := (TauCeti.PrimePower.card_def _).symm.trans hq
-    obtain ⟨rfl, rfl⟩ := kdL227_prime_pow_27 hpp hff hpf
-    have : Fact (Nat.Prime 3) := ⟨hpp⟩
-    exact ⟨e.trans (CFSG.ClassicalModels.linearCatalogCandidateEquivPSL 1 ⟨3, 3, hpp, hff⟩ hv)⟩
-  | sporadic name => exact False.elim hi
-
 private theorem kdL227_center_eq_bot (E : Type) [Group E] [Finite E]
     (hq : CFSG.Open.IsQuasisimple E) (hZ : IsPGroup 3 (Subgroup.center E))
     (hcat : catalogIs (E ⧸ Subgroup.center E) (onLie (isL2 27))) :
     Subgroup.center E = ⊥ := by
-  obtain ⟨e⟩ := kdL227_catalog_iso hcat
+  obtain ⟨e⟩ := KDL227Aux.catalog_iso_psl hcat
   have : Group.IsPerfect E := ⟨hq.1⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   let π : E →* Matrix.ProjectiveSpecialLinearGroup (Fin 2) (GaloisField 3 3) :=
@@ -104,11 +70,6 @@ private theorem kdL227_cube_eq_iff {K : Type} [Field K] (x : K) :
     · exact Or.inr (Or.inr (eq_neg_of_add_eq_zero_left h1))
   · rintro (rfl | rfl | rfl) <;> norm_num
 
-private theorem kdL227_two_ne_zero {K : Type} [Field K] [CharP K 3] : (2 : K) ≠ 0 := by
-  intro h2
-  have h3 : (3 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 3
-  exact one_ne_zero (by linear_combination h3 - h2)
-
 private theorem kdL227_fix_iff {K : Type} [Field K] [Finite K] {σ : K ≃+* K}
     (hK : Nat.card K = 3 ^ 3) (hσ : orderOf σ = 3) (x : K) :
     σ x = x ↔ x ^ 3 = x := by
@@ -137,7 +98,7 @@ private theorem kdL227_card_fix {K : Type} [Field K] [Finite K] [CharP K 3] {σ 
     simp
   have h1m1 : (1 : K) ≠ -1 := by
     intro h
-    exact kdL227_two_ne_zero (by linear_combination h)
+    exact two_ne_zero_of_charThree (by linear_combination h)
   have h0m1 : (0 : K) ≠ -1 := by
     intro h
     exact one_ne_zero (by linear_combination h)
@@ -175,7 +136,7 @@ private theorem kdL227_no_neg {K : Type} [Field K] [CharP K 3] {σ : K ≃+* K}
     rwa [h2] at this
   have h4 : a = -a := h1.symm.trans h
   have h5 : (2 : K) * a = 0 := by linear_combination h4
-  exact (mul_eq_zero.mp h5).resolve_left kdL227_two_ne_zero
+  exact (mul_eq_zero.mp h5).resolve_left two_ne_zero_of_charThree
 
 private theorem kdL227_hard {K : Type} [Field K] [Finite K] [CharP K 3] {σ : K ≃+* K}
     (hσ3 : σ ^ 3 = 1) {K₀ : Subfield K} (hK₀ : ∀ x, x ∈ K₀ ↔ σ x = x)
@@ -245,7 +206,7 @@ private theorem kdL227_fix_card_le {K : Type} [Field K] [Finite K] [CharP K 3]
     CFSG.RankThree.PartTwo.KFacts.card_psl2_of_card_three hcard
   have hle : T ≤ (kdL227Incl K₀).range := fun t ht => kdL227_hard hσ3 hK₀ t (hfix t ht)
   have hdvd2 : Nat.card (kdL227Incl K₀).range ∣ 12 := by
-    rw [← hPSL, CFSG.RankThree.PartTwo.KFacts.card_eq_card_ker_mul_card_range (kdL227Incl K₀)]
+    rw [← hPSL, orth_card_eq_ker_mul_range (kdL227Incl K₀)]
     exact Dvd.intro_left _ rfl
   have hdvd : Nat.card T ∣ 12 := (Subgroup.card_dvd_of_le hle).trans hdvd2
   obtain ⟨n, hn⟩ := hT.exists_card_eq
@@ -339,7 +300,7 @@ private theorem kdL227_aut_card_le_nine {K : Type} [Field K] [Finite K] [CharP K
     have ht' : MulAut.conj t ∈ D₀ := ht
     have hct : MulAut.conj t ∈ D := (Subgroup.mem_inf.mp ht').1
     have h1 : MulAut.conj (α t) = MulAut.conj t := by
-      rw [← CFSG.RankThree.PartTwo.KFacts.mul_mulAutConj_mul_inv, hcomm α hαD _ hct]
+      rw [← Fischer.mul_conj_mul_inv, hcomm α hαD _ hct]
       group
     exact hinj h1
   have hφα : (CFSG.ComponentClassification.CatalogueSchreierLinearTwo.pglAction K g)⁻¹ * α =
@@ -395,7 +356,7 @@ theorem kdL227_holds : KDL227 := by
   · intro E _ _ hq hZ hcat
     exact kdL227_center_eq_bot E hq hZ hcat
   · intro S _ _ hcat
-    obtain ⟨e⟩ := kdL227_catalog_iso hcat
+    obtain ⟨e⟩ := KDL227Aux.catalog_iso_psl hcat
     refine ⟨kdL227_root_exists e, ?_⟩
     intro D hD hnot
     exact kdL227_aut_bound e D hD hnot

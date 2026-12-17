@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36ZA
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,13 +20,13 @@ theorem exists_fixComp_of_sup (S : Sig36 X t J n e E D) {H M : Subgroup X} (hMH 
     (hMpc : IsPComponent 2 (M.subgroupOf H)) (hHN : H ≤ normalizer (M : Set X))
     {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin n)}
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin n)} (hρ : IsPermAction θ ρ) {c : X}
-    (hcH : c ∈ H) (hc2 : c * c = 1) (hc4 : (ρ ⟨c, hHN hcH⟩).support.card = 4) :
+    (hcH : c ∈ H) (hc2 : c * c = 1) (hc4 : (ρ ⟨c, hHN hcH⟩).supportFinset.card = 4) :
     ∃ N : Subgroup X, N ≤ M ⊓ centralizer ({c} : Set X) ∧
       IsPComponent 2 (N.subgroupOf (H ⊓ centralizer ({c} : Set X))) ∧
       (∀ (x : X) (hx : x ∈ M), x * c = c * x → (∃ k : ℕ, x ^ 2 ^ k = 1) →
-        (ρ ⟨x, le_normalizer hx⟩).support ⊆ (ρ ⟨c, hHN hcH⟩).supportᶜ → x ∈ N) ∧
+        (ρ ⟨x, le_normalizer hx⟩).supportFinset ⊆ (ρ ⟨c, hHN hcH⟩).supportFinsetᶜ → x ∈ N) ∧
       (∀ x ∈ N, ∃ hx : x ∈ M,
-        (ρ ⟨x, le_normalizer hx⟩).support ⊆ (ρ ⟨c, hHN hcH⟩).supportᶜ) ∧
+        (ρ ⟨x, le_normalizer hx⟩).supportFinset ⊆ (ρ ⟨c, hHN hcH⟩).supportFinsetᶜ) ∧
       Nonempty (↥N ⧸ pPrimeCore 2 ↥N ≃* alternatingGroup (Fin (n - 4))) := by
   classical
   have hn9 := S.nine_le
@@ -50,20 +51,20 @@ theorem exists_fixComp_of_sup (S : Sig36 X t J n e E D) {H M : Subgroup X} (hMH 
     rw [h1, map_mul, map_inv, hρe₁, mul_inv_cancel]
   obtain ⟨N, hN, hNpc, hinv, hsupp, χ, -⟩ := exists_fixed_component_of_acts hMH hMpc θ
     (hHN hcH) hc2 e₁.2 hce (by rw [hci, hc4]; omega)
-  have hβ : Fintype.card ↥((coreImage θ e₁.2).supportᶜ : Finset (Fin n)) = n - 4 := by
+  have hβ : Fintype.card ↥((coreImage θ e₁.2).supportFinsetᶜ : Finset (Fin n)) = n - 4 := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, hci, hc4]
   refine ⟨N, hN, hNpc, fun x hx hxc hx2 hxs => ?_, fun x hx => ?_,
     ⟨χ.trans (Fintype.equivFinOfCardEq hβ).altCongrHom⟩⟩
   · refine hinv x hx hxc hx2 ?_
     have h1 := hρ.apply_of_mem (by omega) ⟨x, hx⟩
-    change (θ ((⟨x, hx⟩ : ↥M) : ↥M ⧸ pPrimeCore 2 ↥M) : Perm (Fin n)).support ⊆ _
+    change (θ ((⟨x, hx⟩ : ↥M) : ↥M ⧸ pPrimeCore 2 ↥M) : Perm (Fin n)).supportFinset ⊆ _
     rw [← h1, hci]
     exact hxs
   · obtain ⟨hxM, hxs⟩ := hsupp x hx
     refine ⟨hxM, ?_⟩
     have h1 := hρ.apply_of_mem (by omega) ⟨x, hxM⟩
     rw [hci] at hxs
-    change (ρ ⟨x, le_normalizer hxM⟩).support ⊆ _
+    change (ρ ⟨x, le_normalizer hxM⟩).supportFinset ⊆ _
     rw [h1]
     exact hxs
 
@@ -74,17 +75,17 @@ theorem map_conj_eq_of_four (S : Sig36 X t J n e E D) (hD2 : SignalizerConjKerne
     (hHN : normalizer (Sol78.signalizerCompletion E E : Set X) ≤ normalizer (M : Set X))
     (hsup : J ⊔ FooteLit.oddCoreIn M = M) {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin n)}
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin n)} (hρ : IsPermAction θ ρ)
-    (hA : ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+    (hA : ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
       centralizer ({x} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X))
     {x g : X} (hx'H : g * x * g⁻¹ ∈ normalizer (Sol78.signalizerCompletion E E : Set X))
     (hx'2 : g * x * g⁻¹ * (g * x * g⁻¹) = 1)
-    (hx'4 : (ρ ⟨g * x * g⁻¹, hHN hx'H⟩).support.card = 4)
+    (hx'4 : (ρ ⟨g * x * g⁻¹, hHN hx'H⟩).supportFinset.card = 4)
     (hCx' : centralizer ({g * x * g⁻¹} : Set X) ≤
       normalizer (Sol78.signalizerCompletion E E : Set X)) {N N' : Subgroup X}
     (hNC : N ≤ centralizer ({x} : Set X))
     (hNpc : IsPComponent 2 (N.subgroupOf (centralizer ({x} : Set X))))
     (θN : ↥N ⧸ pPrimeCore 2 ↥N ≃* alternatingGroup (Fin (n - 4))) {x₀ : X} (hx₀N : x₀ ∈ N)
-    (hx₀M : x₀ ∈ M) (hx₀2 : x₀ * x₀ = 1) (hx₀4 : (ρ ⟨x₀, le_normalizer hx₀M⟩).support.card = 4)
+    (hx₀M : x₀ ∈ M) (hx₀2 : x₀ * x₀ = 1) (hx₀4 : (ρ ⟨x₀, le_normalizer hx₀M⟩).supportFinset.card = 4)
     (hN'M : N' ≤ M) (hN'C : N' ≤ centralizer ({g * x * g⁻¹} : Set X))
     (hN'pc : IsPComponent 2 (N'.subgroupOf (centralizer ({g * x * g⁻¹} : Set X))))
     (θN' : ↥N' ⧸ pPrimeCore 2 ↥N' ≃* alternatingGroup (Fin (n - 4))) :
@@ -94,15 +95,15 @@ theorem map_conj_eq_of_four (S : Sig36 X t J n e E D) (hD2 : SignalizerConjKerne
   set H := normalizer (Sol78.signalizerCompletion E E : Set X) with hHdef
   set Ng := N.map (MulAut.conj g).toMonoidHom with hNgdef
   have hNgC : Ng ≤ centralizer ({g * x * g⁻¹} : Set X) := by
-    rw [← map_conj_centralizer_singleton]
+    rw [← map_centralizer_conj]
     exact map_mono hNC
   have hNgpc : IsPComponent 2 (Ng.subgroupOf (centralizer ({g * x * g⁻¹} : Set X))) := by
-    have h1 := isPComponent_map_conj hNC hNpc g
-    rwa [map_conj_centralizer_singleton] at h1
+    have h1 := isPComponent_subgroupOf_map_conj hNC hNpc g
+    rwa [map_centralizer_conj] at h1
   have hNgH : Ng ≤ H := hNgC.trans hCx'
   have hN'H : N' ≤ H := hN'M.trans hMH
-  have hNgperf : ⁅Ng, Ng⁆ = Ng := UnbalancedCorr.commutator_eq_of_isPComponent hNgC hNgpc
-  have hN'perf : ⁅N', N'⁆ = N' := UnbalancedCorr.commutator_eq_of_isPComponent hN'C hN'pc
+  have hNgperf : ⁅Ng, Ng⁆ = Ng := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hNgC hNgpc
+  have hN'perf : ⁅N', N'⁆ = N' := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hN'C hN'pc
   let θNg : ↥Ng ⧸ pPrimeCore 2 ↥Ng ≃* alternatingGroup (Fin (n - 4)) :=
     (Sol78.coreQuotCongr
       (N.equivMapOfInjective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective)).symm.trans θN
@@ -144,11 +145,11 @@ theorem mem_of_conj_of_four (S : Sig36 X t J n e E D) (hD2 : SignalizerConjKerne
     (hHN : normalizer (Sol78.signalizerCompletion E E : Set X) ≤ normalizer (M : Set X))
     (hsup : J ⊔ FooteLit.oddCoreIn M = M) {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin n)}
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin n)} (hρ : IsPermAction θ ρ)
-    (hA : ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).support.card = 4 →
+    (hA : ∀ (x : X) (hx : x ∈ M), x * x = 1 → (ρ ⟨x, le_normalizer hx⟩).supportFinset.card = 4 →
       centralizer ({x} : Set X) ≤ normalizer (Sol78.signalizerCompletion E E : Set X))
-    {x g : X} (hxM : x ∈ M) (hx2 : x * x = 1) (hx4 : (ρ ⟨x, le_normalizer hxM⟩).support.card = 4)
+    {x g : X} (hxM : x ∈ M) (hx2 : x * x = 1) (hx4 : (ρ ⟨x, le_normalizer hxM⟩).supportFinset.card = 4)
     (hx'H : g * x * g⁻¹ ∈ normalizer (Sol78.signalizerCompletion E E : Set X))
-    (hx'4 : (ρ ⟨g * x * g⁻¹, hHN hx'H⟩).support.card = 4)
+    (hx'4 : (ρ ⟨g * x * g⁻¹, hHN hx'H⟩).supportFinset.card = 4)
     (hCx' : centralizer ({g * x * g⁻¹} : Set X) ≤
       normalizer (Sol78.signalizerCompletion E E : Set X)) :
     g ∈ normalizer (Sol78.signalizerCompletion E E : Set X) := by
@@ -163,13 +164,13 @@ theorem mem_of_conj_of_four (S : Sig36 X t J n e E D) (hD2 : SignalizerConjKerne
   obtain ⟨Nx, hNx, hNxpc, hNxinv, -, ⟨θNx⟩⟩ := S.exists_fixComp_of_sup hMH hMpc hHN hρ hxH hx2
     hx4
   rw [inf_eq_right.mpr hCx] at hNxpc
-  have hτc : (ρ ⟨x, hHN hxH⟩).support.card ≤ n := by
-    have := Finset.card_le_univ (ρ ⟨x, hHN hxH⟩).support
+  have hτc : (ρ ⟨x, hHN hxH⟩).supportFinset.card ≤ n := by
+    have := Finset.card_le_univ (ρ ⟨x, hHN hxH⟩).supportFinset
     rwa [Fintype.card_fin] at this
   obtain ⟨δ, hδA, hδ2, hδ4, hδs, hδc⟩ := exists_four_of_fix (ρ ⟨x, hHN hxH⟩) (by omega)
   have hδ1 : δ ≠ 1 := by
     rintro rfl
-    rw [Perm.support_one, Finset.card_empty] at hδ4
+    rw [Perm.supportFinset_one, Finset.card_empty] at hδ4
     omega
   obtain ⟨f, hfM, hfx, hf2, hρf⟩ := hρ.exists_involution_lift (by omega) (hHN hxH) hx2 hδA hδ2
     hδ1 hδc
@@ -178,7 +179,7 @@ theorem mem_of_conj_of_four (S : Sig36 X t J n e E D) (hD2 : SignalizerConjKerne
       ?_
     rw [hρf]
     exact hδs
-  have hf4 : (ρ ⟨f, le_normalizer hfM⟩).support.card = 4 := by rw [hρf]; exact hδ4
+  have hf4 : (ρ ⟨f, le_normalizer hfM⟩).supportFinset.card = 4 := by rw [hρf]; exact hδ4
   obtain ⟨Nx', hNx', hNx'pc, -, -, ⟨θNx'⟩⟩ := S.exists_fixComp_of_sup hMH hMpc hHN hρ hx'H hx'2
     hx'4
   rw [inf_eq_right.mpr hCx'] at hNx'pc

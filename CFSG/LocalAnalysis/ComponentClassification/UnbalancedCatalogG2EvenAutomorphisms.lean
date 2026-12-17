@@ -2,6 +2,8 @@ module
 
 public import CFSG.LieType.Chevalley.OddF4G2AutomorphismNormalForm
 public import CFSG.LieType.Chevalley.G2FieldFourEvenSimplePairs
+import CFSG.Shared.LieType.Chevalley.OddF4G2AutomorphismNormalForm
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -11,16 +13,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LocalAnalysis.Componen
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 
 variable {K : Type} [Field K]
-
-theorem exists_exactNormalAut_zero_eq_of_even_G2 [Finite K] [CharP K 2] (hK : 4 ≤ Nat.card K)
-    {β : MulAut (adjointGroup .G2 K)} (hβ : β ∈ unipotentPairAut .G2 K) :
-    ∃ a σ, β = exactNormalAut .G2 K a σ 0 := by
-  have hβ' : β ∈ rootPairAut .G2 K := mem_rootPairAut.2 fun i =>
-    even_G2_opposite_Sylow_stabilizer_fixes_simple_pairs K hK hβ i
-  obtain ⟨p, hp, -⟩ := (ordinary_Chevalley_root_pair_common_field_parameter .G2 K).1 β hβ'
-  refine ⟨p.1, p.2, mulAut_ext_adjX_adjY (fun i c => ?_) fun i c => ?_⟩
-  · rw [(hp i).1, exactNormalAut_zero_adjX]
-  · rw [(hp i).2.1, exactNormalAut_zero_adjY]
 
 theorem even_G2_exact_automorphism_normal_form {f : ℕ} (hf : 2 ≤ f) (K : Type) [Field K]
     (hK : Nat.card K = 2 ^ f) :
@@ -76,7 +68,7 @@ theorem even_G2_exact_automorphism_normal_form {f : ℕ} (hf : 2 ≤ f) (K : Typ
     obtain ⟨w₀, hw₀⟩ := Finite.exists_max (coxeterSystem .G2).length
     obtain ⟨c, β, hU, hV, rfl⟩ :=
       (exceptional_ordinary_Sylow_opposition .G2 K 2 w₀ hw₀).2.2.2.2.2 α
-    obtain ⟨a, σ, rfl⟩ := exists_exactNormalAut_zero_eq_of_even_G2 hK4 (β := β) ⟨hU, hV⟩
+    obtain ⟨a, σ, rfl⟩ := RankThree.PartTwo.KFacts.even_G2_exists_exactNormalAut_zero_eq hK4 (β := β) ⟨hU, hV⟩
     refine ⟨c * ⟨rootDiagUnit .G2 a, hdC a⟩, σ, MulEquiv.ext fun h => Subtype.ext ?_⟩
     rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.conj_apply, MulAut.conj_apply,
       Subgroup.coe_mul, Subgroup.coe_mul, coe_exactNormalAut_zero, Subgroup.coe_mul,
@@ -115,7 +107,7 @@ theorem even_G2_exact_automorphism_normal_form {f : ℕ} (hf : 2 ≤ f) (K : Typ
       _ = MulAut.conj (gF α) * (E (σF α) * MulAut.conj (gF β)) * E (σF β) := by
           simp only [mul_assoc]
       _ = MulAut.conj (gF α) * (MulAut.conj (E (σF α) (gF β)) * E (σF α)) * E (σF β) := by
-          rw [mulAut_mul_conj]
+          rw [aut_mul_conj]
       _ = MulAut.conj (gF α * E (σF α) (gF β)) * (E (σF α) * E (σF β)) := by
           rw [map_mul]
           simp only [mul_assoc]

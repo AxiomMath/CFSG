@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.RonanKChevTwoBasic
 public import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofReeConj
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcFieldReeF4Core
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -37,7 +39,7 @@ theorem reeGamma_not_pullDatum
     (β : MulAut (ReeTag.F4.reeGamma K a)) (hβ : orderOf β = 3) : ¬ PullDatum β := by
   intro hD
   have : Finite (ReeTag.F4.reeGamma K a) := Subtype.finite
-  have hinj := conj_injective_of_center_eq_bot
+  have hinj := conj_injective_of_center_bot
     (ReeTag.large_Ree_fixed_group_center_trivial a K hK)
   by_cases hin : β ∈ (MulAut.conj : ReeTag.F4.reeGamma K a →* MulAut _).range
   ·
@@ -76,7 +78,7 @@ theorem kChevTwo_reeF4
   intro X _ _ _ hm β hβ
   obtain ⟨-, a, ha, -, K, _, _, _, hK, ⟨e⟩⟩ := exists_mulEquiv_reeGamma hm
   exact not_innThetaNoncyclic_of_mulEquiv e
-    (center_eq_bot_of_mulEquiv e (CFSG.LieType.Ree.ReeTag.large_Ree_fixed_group_center_trivial a K hK))
+    (GorensteinWalter.center_eq_bot_of_mulEquiv e (CFSG.LieType.Ree.ReeTag.large_Ree_fixed_group_center_trivial a K hK))
     (fun β' hβ' => reeGamma_not_pullDatum ha hK β' hβ') β hβ
 
 end CFSG.RankThree.PartTwo.Sec4.RonanKChevTwo

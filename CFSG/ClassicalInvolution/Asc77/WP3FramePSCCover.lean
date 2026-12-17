@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.WP3FramePSCModel
 public import CFSG.ClassicalInvolution.Asc77.AscE186CentA
 import CFSG.ClassicalInvolution.Asc77.AscE187Img
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 

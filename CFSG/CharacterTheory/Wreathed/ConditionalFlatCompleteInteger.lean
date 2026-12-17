@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.ConditionalFlatCompleteNaming
+import CFSG.Mathlib.Data.Int.Init
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -152,7 +154,7 @@ theorem complete_of_B1 (hD : ColumnData m M d X Y c V)
     rw [hD.hcVV J hJ J' hJ' hne, ite_eq_left hψψ] at hdot
     exact mul_ne_zero (hγ0 J hJ) (hγ0 J' hJ') (by linarith)
   have hM0 : 0 < M := by omega
-  have hss : s * s = 1 := sign_mul_self hs
+  have hss : s * s = 1 := mul_self_of_sign hs
   have hYs' : Ys = s • Y 0 := by
     rw [hsY, smul_smul, hss, one_smul]
   have hdYs : δ₀ * d i₀ + δ₁ * d i₁ - δ₂ * d i₂ - δ₃ * d i₃ = 0 := by

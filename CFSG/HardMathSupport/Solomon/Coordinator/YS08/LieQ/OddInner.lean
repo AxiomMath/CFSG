@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.OddSp
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.OddSU
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.OddOmega
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.OddDispatch
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -13,13 +15,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ
 open CFSG.Open CFSG.LieType.BorelTits CFSG.Blueprint CFSG.Assembly.LowTwoRank
 
 set_option linter.unusedSectionVars false
-
-theorem two_ne_zero_of_charP_odd {K : Type} [Field K] {q : ℕ} [Fact q.Prime] [CharP K q]
-    (hq2 : q ≠ 2) : (2 : K) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : K) = 0 := by exact_mod_cast h
-  have hdvd : q ∣ 2 := (CharP.cast_eq_zero_iff K q 2).1 h'
-  exact hq2 ((Nat.prime_dvd_prime_iff_eq (Fact.out : q.Prime) Nat.prime_two).1 hdvd)
 
 theorem radRigidInner_classical_odd {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {S : Type} [Group S]
     {t : StatedLieTag} {n f : ℕ} (ht : t ∈ classicalTags) (h : StatedClassicalModel S t n q f) :
@@ -31,31 +26,31 @@ theorem radRigidInner_classical_odd {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {S 
   ·
     obtain ⟨-, -, hn2, -, -⟩ := hadm
     obtain ⟨K, _, hfin, hcard, ⟨e⟩⟩ := hmodel
-    have : CharP K q := charP_of_natCard_eq hcard
+    have : CharP K q := SectionRank.charP_of_natCard_eq_pow hcard
     exact (radRigidInner_PSL n (F := K) (q := q)).of_mulEquiv e.symm
   ·
     obtain ⟨-, -, hn3, -⟩ := hadm
     obtain ⟨K, _, hfin, hcard, ⟨e⟩⟩ := hmodel
-    have : CharP K q := charP_of_natCard_eq (p := q) (f := f * 2) (by rw [hcard, pow_mul])
+    have : CharP K q := SectionRank.charP_of_natCard_eq_pow (p := q) (f := f * 2) (by rw [hcard, pow_mul])
     exact (radRigidInner_PSU (F := K) (q := q) (f := f) hcard n hn3).of_mulEquiv e.symm
   ·
     obtain ⟨-, -, hn2, -⟩ := hadm
     obtain ⟨K, _, hfin, hcard, ⟨e⟩⟩ := hmodel
-    have : CharP K q := charP_of_natCard_eq hcard
+    have : CharP K q := SectionRank.charP_of_natCard_eq_pow hcard
     exact (radRigidInner_PSp n (F := K) (q := q) hn2).of_mulEquiv e.symm
   ·
     obtain ⟨-, -, hn3, -⟩ := hadm
     obtain ⟨K, _, hfin, hcard, ⟨e⟩⟩ := hmodel
-    have : CharP K q := charP_of_natCard_eq hcard
+    have : CharP K q := SectionRank.charP_of_natCard_eq_pow hcard
     have hι : 6 ≤ Fintype.card (Fin n ⊕ Fin n ⊕ Unit) := by
       simp only [Fintype.card_sum, Fintype.card_fin, Fintype.card_unit]
       omega
-    exact (radRigidInner_Omega (F := K) (q := q) (quadOddForm n K (two_ne_zero_of_charP_odd hq2)) hι).of_mulEquiv
+    exact (radRigidInner_Omega (F := K) (q := q) (quadOddForm n K (RankThree.PartOne.Census3.two_ne_zero_of_charP hq2)) hι).of_mulEquiv
       e.symm
   ·
     obtain ⟨-, -, hn4⟩ := hadm
     obtain ⟨K, _, hfin, hcard, ⟨e⟩⟩ := hmodel
-    have : CharP K q := charP_of_natCard_eq hcard
+    have : CharP K q := SectionRank.charP_of_natCard_eq_pow hcard
     have hι : 6 ≤ Fintype.card (Fin n ⊕ Fin n) := by
       simp only [Fintype.card_sum, Fintype.card_fin]
       omega
@@ -63,7 +58,7 @@ theorem radRigidInner_classical_odd {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {S 
   ·
     obtain ⟨-, -, hn4⟩ := hadm
     obtain ⟨K, _, hfin, hcard, b, c, hirr, ⟨e⟩⟩ := hmodel
-    have : CharP K q := charP_of_natCard_eq hcard
+    have : CharP K q := SectionRank.charP_of_natCard_eq_pow hcard
     have hι : 6 ≤ Fintype.card (Fin (n - 1) ⊕ Fin (n - 1) ⊕ Fin 2) := by
       simp only [Fintype.card_sum, Fintype.card_fin]
       omega
@@ -82,10 +77,10 @@ theorem oddFamiliesInner {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) (h28 : q = 3 �
   exact
     { classical := fun S _ _ _ _ t n f ht h _ => radRigidInner_classical_odd hq hq2 ht h
       exceptional := fun S _ _ hs hna t f ht h _ =>
-        radRigidInner_of_radRigid (center_eq_bot_of_simple_nonabelian hs hna)
+        radRigidInner_of_radRigid (center_eq_bot_of_simple' hs hna)
           (radRigid_exceptional_odd hq hq2 ht h)
       ree := fun S _ _ hs hna f h _ =>
-        radRigidInner_of_radRigid (center_eq_bot_of_simple_nonabelian hs hna) (radRigid_ree_odd h)
+        radRigidInner_of_radRigid (center_eq_bot_of_simple' hs hna) (radRigid_ree_odd h)
       psl28 := fun hq3 S _ _ hs hna h => by
         subst hq3
         exact h28 rfl S hs hna h }

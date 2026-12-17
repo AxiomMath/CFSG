@@ -19,10 +19,4 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThr
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
 open scoped Matrix
 
-theorem tw6SixZetaPow_torusRootKernel {L : Type} [Field L] {p : ℕ} [NeZero p] {ζ : Lˣ}
-    (hζ : IsPrimitiveRoot ζ p) (z : Fin Tag.E6.rank → ZMod p) :
-    torusRootKernel (rootDiagUnit Tag.E6 (fun i => ζ ^ (z i).val)) =
-      CFSG.RankThree.E6.rootKernel z := by
-  rw [torusRootKernel_rootDiagUnit, rootCharKernel_zetaPow hζ]
-
 end CFSG.LocalAnalysis.GLTheoremA.Y10F.ExcTwE6

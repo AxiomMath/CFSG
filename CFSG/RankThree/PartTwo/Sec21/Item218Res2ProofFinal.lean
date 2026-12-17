@@ -11,6 +11,7 @@ import CFSG.Timmesfeld.Orders.Distinct
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.PartTwo.Sec21.Item218ProofU4
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
@@ -21,20 +22,6 @@ open CFSG.Assembly.RankThreeEven (projSL)
 open CFSG.Blueprint
 
 namespace Item218Res2Proof
-
-theorem padicValNat_two_pow_cube_mul_odd {a x : ℕ} (hx : Odd x) :
-    padicValNat 2 ((2 ^ a) ^ 3 * x) = 3 * a := by
-  rw [← pow_mul, Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) hx.pos.ne',
-    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hx.not_two_dvd_nat, add_zero,
-    mul_comm]
-
-theorem padicValNat_two_pow_mul_odd' {k x : ℕ} (hx : Odd x) : padicValNat 2 (2 ^ k * x) = k := by
-  rw [Nat.padicValNat_def, Nat.multiplicity_mul (by positivity) hx.pos.ne',
-    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hx.not_two_dvd_nat, add_zero]
-
-theorem odd_sl3Part {n : ℕ} (hn : 1 ≤ n) : Odd (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1)) :=
-  (Timmesfeld.Orders.odd_pow_sub_one (by omega) (by norm_num)).mul
-    (Timmesfeld.Orders.odd_pow_sub_one (by omega) (by norm_num))
 
 theorem card_projSL_mul_three {n : ℕ} (hn : Even n) (hn1 : 1 ≤ n) :
     Nat.card (projSL 3 (GaloisField 2 n)) * 3 =
@@ -56,14 +43,14 @@ theorem padicValNat_card_projSL {n : ℕ} (hn : Even n) (hn1 : 1 ≤ n) :
     intro h
     rw [h, zero_mul] at h0
     have : 0 < (2 ^ n) ^ 3 * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1)) :=
-      Nat.mul_pos (by positivity) (odd_sl3Part hn1).pos
+      Nat.mul_pos (by positivity) (Quasithin.SmithC27.odd_sl3 hn1).pos
     omega
   have h := congrArg (multiplicity 2) h0
   rw [Nat.multiplicity_mul hP (by norm_num),
     multiplicity_eq_zero_of_not_dvd (show ¬ 2 ∣ 3 by norm_num), add_zero] at h
   have h2 : multiplicity 2
       ((2 ^ n) ^ 3 * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 3 - 1))) = 3 * n := by
-    rw [← Nat.padicValNat_def, padicValNat_two_pow_cube_mul_odd (odd_sl3Part hn1)]
+    rw [← Nat.padicValNat_def, padicValNat_two_pow_cube_mul_odd (Quasithin.SmithC27.odd_sl3 hn1)]
   rw [Nat.padicValNat_def]
   exact h.trans h2
 
@@ -138,27 +125,27 @@ theorem not_isList218_of_lThree
     rcases h7 with e | e
     · rw [Nat.card_congr e.some.toEquiv, padicValNat_card_projSL hn hn1]
     · rw [Nat.card_congr e.some.toEquiv, card_SL3 hn1, padicValNat_two_pow_cube_mul_odd
-        (odd_sl3Part hn1)]
+        (Quasithin.SmithC27.odd_sl3 hn1)]
   obtain ⟨k, rfl⟩ := hn
   rcases hX with hf | hf | hf | hf | hf | ⟨m, hm⟩ | ⟨m, hm⟩
   · rw [Nat.card_congr hf.some.toEquiv, Sporadic.Mathieu.card_M24,
       show (244823040 : ℕ) = 2 ^ 10 * 239085 by norm_num,
-      padicValNat_two_pow_mul_odd' (by decide)] at hv
+      padicValNat_two_pow_mul_odd (by decide)] at hv
     omega
   · rw [Nat.card_congr hf.some.toEquiv, Sporadic.He.card_He,
       show (4030387200 : ℕ) = 2 ^ 10 * 3935925 by norm_num,
-      padicValNat_two_pow_mul_odd' (by decide)] at hv
+      padicValNat_two_pow_mul_odd (by decide)] at hv
     omega
   · rw [Nat.card_congr hf.some.toEquiv, KFacts.KS14.card_nativeJ2,
-      show (604800 : ℕ) = 2 ^ 7 * 4725 by norm_num, padicValNat_two_pow_mul_odd' (by decide)] at hv
+      show (604800 : ℕ) = 2 ^ 7 * 4725 by norm_num, padicValNat_two_pow_mul_odd (by decide)] at hv
     omega
   · rw [Nat.card_congr hf.some.toEquiv, Sporadic.Ru.card_Ru,
       show (145926144000 : ℕ) = 2 ^ 14 * 8906625 by norm_num,
-      padicValNat_two_pow_mul_odd' (by decide)] at hv
+      padicValNat_two_pow_mul_odd (by decide)] at hv
     omega
   · rw [Nat.card_congr hf.some.toEquiv, Sporadic.J4.card_J4,
       show (86775571046077562880 : ℕ) = 2 ^ 21 * 41377816699065 by norm_num,
-      padicValNat_two_pow_mul_odd' (by decide)] at hv
+      padicValNat_two_pow_mul_odd (by decide)] at hv
     omega
   ·
     have hm1 : 1 ≤ m := hm.1.2.1

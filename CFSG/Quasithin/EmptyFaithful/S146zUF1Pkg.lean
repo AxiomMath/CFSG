@@ -38,10 +38,6 @@ section Kernel
 
 variable {G : Type} [Group G] [Finite G] {H K W U : Subgroup G}
 
-omit [Finite G] in
-theorem mem_openPCore_iff_mem_pCoreOf (x : ↥H) :
-    x ∈ CFSG.Open.pCore 2 ↥H ↔ (x : G) ∈ pCoreOf 2 H := (CFSG.mem_openPCoreOf_iff_open x).symm
-
 theorem ker_inf_le_of_simple (hK : K ∈ cComp H)
     (e : Nonempty (OTwoQuot K ≃* Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 4)))
     (hWN : H ≤ Subgroup.normalizer (W : Set G)) (hUN : H ≤ Subgroup.normalizer (U : Set G))
@@ -71,7 +67,7 @@ theorem ker_inf_le_of_simple (hK : K ∈ cComp H)
   have hk' : (⟨k, Subgroup.mem_subgroupOf.mp hk⟩ : ↥K) ∈ ρ₁.ker := hφk
   rw [hker] at hk'
   have h1 : (k : G) ∈ pCoreOf 2 K := ⟨_, hk', rfl⟩
-  exact (mem_openPCore_iff_mem_pCoreOf k).mpr
+  exact (szN4_mem_pCore_iff k).mpr
     (pCoreOf_le_pCoreOf_of_isSubnormal (subnormal_of_mem_cComp hK) h1)
 
 theorem mem_pCoreOf_of_commute_image {T V L V₁ Vp : Subgroup G}
@@ -100,12 +96,12 @@ theorem mem_pCoreOf_of_commute_image {T V L V₁ Vp : Subgroup G}
       (conjClosure K T).subgroupOf H := by
     rw [hmapconj, ← Subgroup.subgroupOf_sup hKH hKtH, hK₀eq]
   have hQ' : CFSG.Open.pCore 2 ↥H ≤ φ.ker := fun x hx =>
-    hQ x ((mem_openPCore_iff_mem_pCoreOf x).mp hx)
+    hQ x ((szN4_mem_pCore_iff x).mp hx)
   have hcomm' : ∀ a ∈ K.subgroupOf H, ∀ b ∈ (K.subgroupOf H).map (MulAut.conj t').toMonoidHom,
       a * b * a⁻¹ * b⁻¹ ∈ CFSG.Open.pCore 2 ↥H := by
     intro a ha b hb
     rw [hmapconj] at hb
-    refine (mem_openPCore_iff_mem_pCoreOf _).mpr (hcomm ?_)
+    refine (szN4_mem_pCore_iff _).mpr (hcomm ?_)
     exact Subgroup.commutator_mem_commutator (Subgroup.mem_subgroupOf.mp ha)
       (Subgroup.mem_subgroupOf.mp hb)
   have hK : L216Cover ↥((K.subgroupOf H).map φ) :=
@@ -127,7 +123,7 @@ theorem mem_pCoreOf_of_commute_image {T V L V₁ Vp : Subgroup G}
     rw [h1]
     group
   have hres := hkerSup _ (hsup ▸ hcm) hφ1
-  exact (mem_openPCore_iff_mem_pCoreOf _).mp hres
+  exact (szN4_mem_pCore_iff _).mp hres
 
 end Kernel
 

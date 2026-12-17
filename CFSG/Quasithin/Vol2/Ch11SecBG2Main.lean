@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecBG2Gen
 public import CFSG.Quasithin.Vol2.Ch11SecB22Six
 public import CFSG.Quasithin.Vol2.Ch11SecB24Claim
 public import CFSG.Quasithin.Vol2.Ch11SecBG2Setup
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_3
 
 public section
 
@@ -64,7 +66,7 @@ theorem derivedG2WeakClosure_cent (hFG : FactsG2W) (hNF : NatFacts) (hFM : FactM
       refine le_inf le_top ?_
       have := E3.conjSubgroup_mono_left g⁻¹ hEN
       rwa [E3.conjSubgroup_normalizer, hAdef, E3.conjSubgroup_conj_inv] at this
-    have hEDel : IsElemAbelian 2 ED := B2F.isElemAbelian_mono inf_le_left hV
+    have hEDel : IsElemAbelian 2 ED := Fan86.Sigma3.elem_mono inf_le_left hV
     have hE'm : E3.mQuot V (V ⊓ Subgroup.centralizer (conjSubgroup ED g⁻¹ : Set G)) = 2 * n := by
       have := E3.mQuot_conjSubgroup A (A ⊓ Subgroup.centralizer (ED : Set G)) g⁻¹
       rw [conjSubgroup_inf_centralizer, hAdef, E3.conjSubgroup_conj_inv, ← hAdef, hCCD,
@@ -107,7 +109,7 @@ theorem derivedG2WeakClosure_cent (hFG : FactsG2W) (hNF : NatFacts) (hFM : FactM
     rwa [hY] at h1
   have hgM : g ∈ Subgroup.normalizer (L : Set G) := by
     have heq : L = conjSubgroup L g :=
-      Subgroup.eq_of_le_of_card_ge hLLg (by rw [E3.card_conjSubgroup])
+      Subgroup.eq_of_le_of_card_ge hLLg (by rw [S153E.card_conjSubgroup153])
     exact conjSubgroup_eq_iff_mem_normalizer.mp heq.symm
   have hIl := (key l ⟨hl, E3.conjSubgroup_mono_left l h12, E3.conjSubgroup_mono_left l h23⟩).1
   have hIV : conjSubgroup V₂ l ≤ V := by

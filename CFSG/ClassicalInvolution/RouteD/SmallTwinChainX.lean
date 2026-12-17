@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.RouteD.ExoticTwinProofExcLayerTwisted
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyChain
 public import CFSG.ClassicalInvolution.SmallCases.ConnectedA2FactsKG2Dichotomy
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.ClassicalInvolution.ModelFacts.OddCover.Standard
 
 public section
 
@@ -144,27 +147,6 @@ section Tags
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
 
 omit [Finite G] in
-theorem orderOf_mul_of_commute_involutions {a b : G} (ha : orderOf a = 2) (hb : orderOf b = 2)
-    (hc : a * b = b * a) (hne : a ≠ b) : orderOf (a * b) = 2 := by
-  have haa : a * a = 1 := by
-    have := pow_orderOf_eq_one a
-    rwa [ha, pow_two] at this
-  have hbb : b * b = 1 := by
-    have := pow_orderOf_eq_one b
-    rwa [hb, pow_two] at this
-  refine orderOf_eq_prime (by
-    rw [pow_two]
-    calc a * b * (a * b) = a * (b * a) * b := by group
-      _ = a * (a * b) * b := by rw [← hc]
-      _ = (a * a) * (b * b) := by group
-      _ = 1 := by rw [haa, hbb, one_mul]) ?_
-  intro h
-  apply hne
-  have h1 : b⁻¹ = b := inv_eq_of_mul_eq_one_right hbb
-  have h2 : a = b⁻¹ := mul_eq_one_iff_eq_inv.mp h
-  rw [h2, h1]
-
-omit [Finite G] in
 theorem locMk_mul_central {x z w : G} (hzY : z ∈ locLayer Ω x) (hwY : w ∈ locLayer Ω x)
     (hx : z * w = x) (a : locQuot Ω x) :
     locMk Ω x ⟨z, hzY⟩ * locMk Ω x ⟨w, hwY⟩ * a =
@@ -189,7 +171,7 @@ theorem model_false_of_central {t : StatedLieTag} {n e : ℕ} (he : 1 ≤ e) (hf
     hadm
   have : Group.IsPerfect (modelUniv t n p e Fact.out).K := ⟨hqs.1⟩
   have hr : r ∈ Subgroup.center (modelUniv t n p e Fact.out).K := by
-    refine mem_center_of_comm_mem_center fun s => hker ?_
+    refine CFSG.mem_center_of_forall_commutator_mem_center fun s => hker ?_
     rw [MonoidHom.mem_ker, map_commutatorElement]
     exact commutatorElement_eq_one_iff_mul_comm.mpr (hc (φ s))
   rw [center_modelUniv_eq_bot_of_exc n p e Fact.out he ht, Subgroup.mem_bot] at hr
@@ -217,7 +199,7 @@ theorem tag_of_twins (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : InClass p f Ω) (
     have hcomm : z * w = w * z := hKM z hz.mem w hw.mem
     have hx2 : orderOf x = 2 := by
       rw [← hxzw]
-      exact orderOf_mul_of_commute_involutions hz.orderOf_eq_two hw.orderOf_eq_two hcomm hzw
+      exact orderOf_mul_of_commute hz.orderOf_eq_two hw.orderOf_eq_two hcomm hzw
     have hxY : x ∈ locLayer Ω x := hxzw ▸ (locLayer Ω x).mul_mem hzY hwY
     have hmul : locMk Ω x ⟨z, hzY⟩ * locMk Ω x ⟨w, hwY⟩ = locElt Ω x x hxY := by
       have := locElt_mul hzY hwY
@@ -342,7 +324,7 @@ theorem chainSign_of_lifts {t : StatedLieTag} {n e : ℕ} (hp2 : p ≠ 2) (hq : 
   have hR₁₃' : Commutes R₁ R₃ := commutes_of_map_commutes hker hperf₁' hR₁₃
   have h₁₃ : c₁ * c₃ = c₃ * c₁ := hR₁₃' c₁ hc₁ c₃ hc₃
   have hz13 : c₁ * c₃ ∈ Subgroup.center (modelUniv t n p e Fact.out).K := by
-    refine mem_center_of_comm_mem_center fun s => hker ?_
+    refine CFSG.mem_center_of_forall_commutator_mem_center fun s => hker ?_
     rw [MonoidHom.mem_ker, map_commutatorElement]
     have : φ (c₁ * c₃) = a₁ * a₃ := by rw [map_mul, ← ha₁', ← ha₃']
     rw [this]
@@ -466,7 +448,7 @@ theorem linearBlockStandardPair_locImg {x : G} (hP1 : LocalOddCentral Ω {x}) {A
     (h : ∃ W, LinearBlockStandardPair (GaloisField p f) W A B) :
     ∃ W, LinearBlockStandardPair (GaloisField p f) W (locImg Ω x A) (locImg Ω x B) := by
   obtain ⟨W, hW⟩ := h
-  have hWY : W ≤ locLayer Ω x := (linearBlockStandardPair_le_sup hW).trans (sup_le hA hB)
+  have hWY : W ≤ locLayer Ω x := (linearBlockStandardPair_le_sup' hW).trans (sup_le hA hB)
   have h1 := linearBlockStandardPair_subgroupOf hWY hW
   have h2 := CFSG.ClassicalInvolution.Balance.linearBlockStandardPair_map_of_ker_le_center h1
     (locMk Ω x) (by rw [QuotientGroup.ker_mk']; exact hP1)

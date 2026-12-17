@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.Timmesfeld75.Config
 public import CFSG.ThirdParty.QiuzhenCFSG.BaerSuzuki.FinalTheorem
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -18,7 +20,7 @@ theorem mem_normalizer_of_commutator_mem [Finite K] {T N : Subgroup K} (hT : IsW
     (hN : IsPGroup 2 N) {b : K} (hb : ∀ x ∈ T, ⁅b, x⁆ ∈ N) :
     b ∈ Subgroup.normalizer (T : Set K) := by
   have hS : IsPGroup 2 (T ⊔ N : Subgroup K) :=
-    (isPGroup_two_of_isElemAbelian hT.1).to_sup_of_normal_right hN
+    (Quasithin.G92.isPGroup_two_of_elem hT.1).to_sup_of_normal_right hN
   have hle : conjSubgroup b T ≤ T ⊔ N := by
     intro y hy
     have hx : b⁻¹ * y * b ∈ T := mem_conjSubgroup.1 hy
@@ -112,9 +114,9 @@ theorem mul_comm_of_mem_inf_conj [Finite K] {T N : Subgroup K} (hT : IsWC T) [N.
       have := (hT.conj c).inf_conj_eq_bot hne
       rwa [conjSubgroup_conjSubgroup, mul_assoc, inv_mul_cancel, mul_one] at this
     have h1 : ⁅y', y⁆ ∈ conjSubgroup c T :=
-      comm_mem_of_mem_normalizer (le_normalizer_of_normal_pGroup (hT.conj c) hN hy'N) hy
+      commutator_mem_of_normalizes (le_normalizer_of_normal_pGroup (hT.conj c) hN hy'N) hy
     have h2 : ⁅y, y'⁆ ∈ conjSubgroup c' T :=
-      comm_mem_of_mem_normalizer (le_normalizer_of_normal_pGroup (hT.conj c') hN hyN) hy'
+      commutator_mem_of_normalizes (le_normalizer_of_normal_pGroup (hT.conj c') hN hyN) hy'
     have h1' : ⁅y, y'⁆ ∈ conjSubgroup c T := by
       rw [← commutatorElement_inv y' y]
       exact Subgroup.inv_mem _ h1
@@ -167,7 +169,7 @@ theorem commutator_mem_normalClosureInf [Finite K] {T N : Subgroup K} (hT : IsWC
       rw [mem_conjSubgroup]
       simpa [mul_assoc] using ha
     have h1 : ⁅n, c * a * c⁻¹⁆ ∈ conjSubgroup c T :=
-      comm_mem_of_mem_normalizer (le_normalizer_of_normal_pGroup (hT.conj c) hN2 hn) hxc
+      commutator_mem_of_normalizes (le_normalizer_of_normal_pGroup (hT.conj c) hN2 hn) hxc
     have h2 : ⁅n, c * a * c⁻¹⁆ ∈ N := by
       have : ⁅n, c * a * c⁻¹⁆ = n * ((c * a * c⁻¹) * n⁻¹ * (c * a * c⁻¹)⁻¹) := by
         simp only [commutatorElement_def, mul_assoc]
@@ -197,17 +199,13 @@ end NormalClosureInf
 
 section BaerSuzukiStep
 
-theorem isPGroup_two_zpowers {x : K} {k : ℕ} (h : x ^ 2 ^ k = 1) :
-    IsPGroup 2 (Subgroup.zpowers x) :=
-  IsPGroup.of_card_dvd_pow (n := k) (by rw [Nat.card_zpowers]; exact orderOf_dvd_of_pow_eq_one h)
-
 theorem isPGroup_two_closure_pair [Finite K] {x y : K} (hxx : x * x = 1) (hyy : y * y = 1)
     (hw : (x * y) ^ 2 ^ 2 = 1) : IsPGroup 2 (Subgroup.closure ({x, y} : Set K)) := by
   have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hxx
   have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right hyy
   have hx2 : IsPGroup 2 (Subgroup.zpowers x) :=
-    isPGroup_two_zpowers (k := 1) (by simpa [pow_two] using hxx)
-  have hw2 : IsPGroup 2 (Subgroup.zpowers (x * y)) := isPGroup_two_zpowers hw
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by simpa [pow_two] using hxx)
+  have hw2 : IsPGroup 2 (Subgroup.zpowers (x * y)) := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hw
   have hinv : x * (x * y) * x⁻¹ = (x * y)⁻¹ := by
     rw [mul_inv_rev, hxi, hyi, ← mul_assoc, hxx, one_mul]
   have hnorm : x ∈ Subgroup.normalizer ((Subgroup.zpowers (x * y) : Subgroup K) : Set K) := by
@@ -236,12 +234,12 @@ theorem isPGroup_two_closure_pair_of_mem_normalizer [Finite K] {T : Subgroup K}
     (hT : IsElemAbelian 2 T) {x y : K} (hx : x ∈ T) (hyy : y * y = 1)
     (hy : y ∈ Subgroup.normalizer (T : Set K)) :
     IsPGroup 2 (Subgroup.closure ({x, y} : Set K)) := by
-  have hxx : x * x = 1 := elemAbelian_mul_self hT hx
+  have hxx : x * x = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT hx
   have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right hxx
   have hyi : y⁻¹ = y := inv_eq_of_mul_eq_one_right hyy
   have hcomm : ⁅x, y⁆ ∈ T := by
     rw [← commutatorElement_inv y x]
-    exact T.inv_mem (comm_mem_of_mem_normalizer hy hx)
+    exact T.inv_mem (commutator_mem_of_normalizes hy hx)
   have hw2 : (x * y) ^ 2 = ⁅x, y⁆ := by
     simp only [commutatorElement_def, hxi, hyi, pow_two, mul_assoc]
   refine isPGroup_two_closure_pair hxx hyy ?_
@@ -251,9 +249,9 @@ theorem isPGroup_two_closure_pair_of_mem_normalizer [Finite K] {T : Subgroup K}
 theorem mem_pCore_of_conj_mem_normalizer [Finite K] {T : Subgroup K} (hT : IsElemAbelian 2 T)
     {b : K} (hb : b ∈ T) (hconj : ∀ g : K, g * b * g⁻¹ ∈ Subgroup.normalizer (T : Set K)) :
     b ∈ CFSG.pCore 2 K := by
-  have hbb : b * b = 1 := elemAbelian_mul_self hT hb
+  have hbb : b * b = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT hb
   refine CFSG.BaerSuzuki.baer_suzuki b
-    (isPGroup_two_zpowers (k := 1) (by simpa [pow_two] using hbb)) fun g => ?_
+    (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by simpa [pow_two] using hbb)) fun g => ?_
   have hyy : (g * b * g⁻¹) * (g * b * g⁻¹) = 1 := by
     calc (g * b * g⁻¹) * (g * b * g⁻¹) = g * (b * b) * g⁻¹ := by group
       _ = 1 := by rw [hbb]; group

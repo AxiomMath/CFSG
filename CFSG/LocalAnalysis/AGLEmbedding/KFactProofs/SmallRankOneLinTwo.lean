@@ -12,7 +12,6 @@ import CFSG.Dihedral.Glauberman.DicksonMaxStructure
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeFamilies
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallKFacts
@@ -24,6 +23,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -55,8 +55,8 @@ theorem psl2GF_ti (hp2 : p ≠ 2) (hn : 1 ≤ n) (U : Sylow p (PSL2GF p n)) :
   have hF : ringChar (GaloisField p n) ≠ 2 := by rw [ringChar.eq (GaloisField p n) p]; exact hp2
   obtain ⟨g₀, hg₀⟩ := exists_eq_map_conj_unipotent hp2 hn U
   intro t ht ht1 g hg
-  rw [hg₀, mem_map_conj_iff] at ht hg
-  rw [hg₀, normalizer_map_conj, normalizer_unipotent_eq_borel hF, mem_map_conj_iff]
+  rw [hg₀, ffTorus_mem_map_conj_iff] at ht hg
+  rw [hg₀, burnsideJ4NP_normalizer_map_conj, normalizer_unipotent_eq_borel hF, ffTorus_mem_map_conj_iff]
   have hs1 : g₀⁻¹ * t * g₀ ≠ 1 := by
     intro h
     apply ht1

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtL2BlockSup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -29,21 +32,21 @@ theorem IsCarrier.sup_mod {B B' P P' L L' Y : Subgroup G} (h₁ : IsCarrier B P)
   have kP := conj_mem_of_comm hL'N hPL le_rfl hcomm' hYL
   have kP' := conj_mem_of_comm hLN hP'L' le_rfl hcomm hYL'
   have hB'B : B' ≤ Subgroup.normalizer (B : Set G) :=
-    le_normalizer_of_conj_mem fun x hx b hb => kB x (hB'L hx) b hb
+    CFSG.le_normalizer_of_conj fun x hx b hb => kB x (hB'L hx) b hb
   have hP'P : P' ≤ Subgroup.normalizer (P : Set G) :=
-    le_normalizer_of_conj_mem fun x hx p hp => kP x (hP'L' hx) p hp
+    CFSG.le_normalizer_of_conj fun x hx p hp => kP x (hP'L' hx) p hp
   have hB'P : B' ≤ Subgroup.normalizer (P : Set G) :=
-    le_normalizer_of_conj_mem fun x hx p hp => kP x (hB'L hx) p hp
+    CFSG.le_normalizer_of_conj fun x hx p hp => kP x (hB'L hx) p hp
   have hBP' : B ≤ Subgroup.normalizer (P' : Set G) :=
-    le_normalizer_of_conj_mem fun x hx p hp => kP' x (hBL hx) p hp
+    CFSG.le_normalizer_of_conj fun x hx p hp => kP' x (hBL hx) p hp
   have hinf : B ⊓ B' = P ⊓ P' := by
     refine le_antisymm (fun x hx => ?_) (inf_le_inf h₁.le h₂.le)
     have hxY : x ∈ Y := hint ⟨hBL hx.1, hB'L hx.2⟩
     exact ⟨hYL ⟨hxY, hBL hx.1⟩, hYL' ⟨hxY, hB'L hx.2⟩⟩
   have hsyl := isSylow_sup_of_inf_eq h₁.isSylow h₂.isSylow hB'B hP'P hinf
   have hnorm : B ⊔ B' ≤ Subgroup.normalizer ((P ⊔ P' : Subgroup G) : Set G) :=
-    sup_le (fun x hx => mem_normalizer_sup (h₁.norm hx) (hBP' hx))
-      (fun x hx => mem_normalizer_sup (hB'P hx) (h₂.norm hx))
+    sup_le (fun x hx => b5_mem_normalizer_sup (h₁.norm hx) (hBP' hx))
+      (fun x hx => b5_mem_normalizer_sup (hB'P hx) (h₂.norm hx))
   refine ⟨sup_le_sup h₁.le h₂.le, hsyl.2.1, hnorm, fun x hx k hk =>
     mem_of_isSylow_of_normal hsyl hnorm hx hk, fun x hx hcx => ?_⟩
   have hx' : x ∈ ((B ⊔ B' : Subgroup G) : Set G) := hx

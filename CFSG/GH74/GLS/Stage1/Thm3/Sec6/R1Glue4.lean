@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.Stage1.Thm6.Adapters
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Transfer
 public import CFSG.GH74.GLS.Bg.Local.Lemma1621
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R1Prop46b
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -13,13 +15,6 @@ namespace CFSG.GH74.GLS.Stage1.Thm3.Sec6
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRank
   CFSG.GH74.GLS.Stage1.Thm3.Sec4 CFSG.GH74.GLS.Stage1.Thm3.Sec5 CFSG.GH74.GLS.Stage1.Thm2.Recip
 open scoped commutatorElement
-
-theorem isElemAbelian_of_sq_one {G : Type} [Group G] {E : Subgroup G} (hE : ∀ a ∈ E, a * a = 1) :
-    IsElementaryAbelian 2 ↥E :=
-  { is_comm := ⟨fun a b => Subtype.ext (B.comm_of_forall_sq hE a.2 b.2)⟩
-    exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun x => by
-      apply Subtype.ext
-      simpa [pow_two] using hE x x.2 }
 
 namespace Std4r1
 
@@ -34,7 +29,7 @@ theorem hZ (h : Std4r1 G z S K F) : ∃ t ∈ S, t ≠ z ∧ IsConj z t := by
 theorem hTransfer (h : Std4r1 G z S K F) : R1.HTransfer G S := by
   intro N hNS hnorm hne hcyc w hwS hw2 hwN
   have hw1 : w ≠ 1 := fun e => hwN (e ▸ N.one_mem)
-  have hwo : orderOf w = 2 := R1.orderOf_two_of_sq_one hw2 hw1
+  have hwo : orderOf w = 2 := OddStandard.Solomon75.sca_orderOf_two hw2 hw1
   have hord : ∀ v ∈ S, v ∉ N → orderOf w ≤ orderOf v := by
     intro v hv hvN
     have hv1 : v ≠ 1 := fun e => hvN (e ▸ N.one_mem)

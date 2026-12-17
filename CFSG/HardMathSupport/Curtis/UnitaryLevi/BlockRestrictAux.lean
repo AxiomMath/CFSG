@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.ChainStabNormalizer
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.SemilinearConj
 public import CFSG.HardMathSupport.Curtis.UnitaryLevi.ChainDet
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 

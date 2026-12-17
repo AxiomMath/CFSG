@@ -2,6 +2,12 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1Lem516QW
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34OrthFix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -23,13 +29,6 @@ variable (F) in
 
 theorem mem_fixField {m : ℕ} {x : F} : x ∈ fixField F m ↔ x ^ 2 ^ m = x := by
   rw [fixField, RingHom.mem_eqLocusField, iterateFrobenius_def, RingHom.id_apply]
-
-omit [CharP F 2] in
-theorem pow_pow_two_pow [Finite F] {m : ℕ} (hF : Nat.card F = 2 ^ (2 * m)) (x : F) :
-    (x ^ 2 ^ m) ^ 2 ^ m = x := by
-  have := Fintype.ofFinite F
-  rw [← pow_mul, ← pow_add, ← two_mul, ← hF, Nat.card_eq_fintype_card]
-  exact FiniteField.pow_card x
 
 theorem card_fixField [Finite F] {m : ℕ} (hm : 1 ≤ m) (hF : Nat.card F = 2 ^ (2 * m)) :
     Nat.card (fixField F m) = 2 ^ m := by
@@ -81,7 +80,7 @@ theorem card_fixField [Finite F] {m : ℕ} (hm : 1 ≤ m) (hF : Nat.card F = 2 ^
       rintro _ ⟨x, rfl⟩
       rw [Subfield.mem_toAddSubgroup, mem_fixField]
       show (x + x ^ 2 ^ m) ^ 2 ^ m = x + x ^ 2 ^ m
-      rw [add_pow_char_pow, pow_pow_two_pow hF, add_comm]
+      rw [add_pow_char_pow, frob_frob hF, add_comm]
     have h1 := AddSubgroup.card_ker_mul_card_range τ
     rw [hker, hF] at h1
     have e : Nat.card ↥(fixField F m).toAddSubgroup = Nat.card (fixField F m) := rfl
@@ -95,7 +94,7 @@ theorem card_fixField [Finite F] {m : ℕ} (hm : 1 ≤ m) (hF : Nat.card F = 2 ^
 
 @[expose] noncomputable def normFix [Finite F] {m : ℕ} (hF : Nat.card F = 2 ^ (2 * m)) (c : F) :
     fixField F m :=
-  ⟨c * c ^ 2 ^ m, by rw [mem_fixField, mul_pow, pow_pow_two_pow hF, mul_comm]⟩
+  ⟨c * c ^ 2 ^ m, by rw [mem_fixField, mul_pow, frob_frob hF, mul_comm]⟩
 
 theorem coe_normFix [Finite F] {m : ℕ} (hF : Nat.card F = 2 ^ (2 * m)) (c : F) :
     (normFix hF c : F) = c * c ^ 2 ^ m := rfl
@@ -114,18 +113,18 @@ theorem exists_mem_borel_of_sylow [Finite G] (hLV : L ≤ Subgroup.normalizer (V
     (hC : (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) ≤ T) {c : F} (hc0 : c ≠ 0) :
     ∃ (g : G) (hg : g ∈ borelL T L),
       (ψ (autHom hLV ⟨g, hg.1⟩) : Matrix (Fin 2) (Fin 2) F) 0 0 = c := by
-  obtain ⟨g', hg'L, hg'⟩ := mem_autOn_iff.mp (ψ.symm (Vol2.Ch10.SecA.diagSL hc0)).2
+  obtain ⟨g', hg'L, hg'⟩ := Vol2.Ch10.SecA.mem_autOn_iff'.mp (ψ.symm (Vol2.Ch10.SecA.diagSL hc0)).2
   set g : G := (g' : G) with hgdef
   have hψg : ψ (autHom hLV ⟨g, hg'L⟩) = Vol2.Ch10.SecA.diagSL hc0 := by
     have : autHom hLV ⟨g, hg'L⟩ = ψ.symm (Vol2.Ch10.SecA.diagSL hc0) := Subtype.ext hg'
     rw [this, MulEquiv.apply_symm_apply]
   have hgN : g ∈ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) := by
-    refine mem_normalizer_of_conj_mem fun s hs => ?_
+    refine mem_normalizer_of_forall_conj_mem fun s hs => ?_
     have hsL : s ∈ L := (Subgroup.mem_inf.mp hs).2
     have hgs : g * s * g⁻¹ ∈ L := L.mul_mem (L.mul_mem hg'L hsL) (L.inv_mem hg'L)
     refine Subgroup.mem_inf.mpr ⟨?_, hgs⟩
     have hsS : ((autHom hLV ⟨s, hsL⟩ : ↥(autOn L V)) : MulAut ↥V) ∈ autOn (T ⊓ L) V :=
-      mem_autOn_iff.mpr ⟨⟨s, hLV hsL⟩, hs, rfl⟩
+      Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨s, hLV hsL⟩, hs, rfl⟩
     obtain ⟨b, hb⟩ := (hP _).mp hsS
     have hgsb : ψ (autHom hLV ⟨g * s * g⁻¹, hgs⟩) = unipSL (c ^ 2 * b) := by
       have : (autHom hLV ⟨g * s * g⁻¹, hgs⟩ : ↥(autOn L V)) =
@@ -170,12 +169,12 @@ theorem exists_mem_D_of_sylow [Finite G] {D : Subgroup G}
     rw [← map_mul]
     rfl
   have hsS : ((autHom hLV ⟨s, hsL⟩ : ↥(autOn L V)) : MulAut ↥V) ∈ autOn (T ⊓ L) V :=
-    mem_autOn_iff.mpr ⟨⟨s, hLV hsL⟩, hs, rfl⟩
+    Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨s, hLV hsL⟩, hs, rfl⟩
   obtain ⟨b, hb⟩ := (hP _).mp hsS
   have hδu : (ψ (autHom hLV ⟨δ, hδL⟩) : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 :=
-    upper_of_mem_normalizer ψ hP _ (conjAct_mem_normalizer_autOn ⟨δ, hLV hδL⟩ hδN)
+    upper_of_mem_normalizer ψ hP _ (S15223P4.B.conjAct_mem_normalizer_autOn ⟨δ, hLV hδL⟩ hδN)
   have hsu : (ψ (autHom hLV ⟨s, hsL⟩) : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 :=
-    upper_of_mem_normalizer ψ hP _ (conjAct_mem_normalizer_autOn ⟨s, hLV hsL⟩ hsN)
+    upper_of_mem_normalizer ψ hP _ (S15223P4.B.conjAct_mem_normalizer_autOn ⟨s, hLV hsL⟩ hsN)
   have h1 := (upper_mul hδu hsu).2
   rw [← map_mul, ← hmul, hgc, hb, coe_unipSL] at h1
   simpa using h1.symm
@@ -205,7 +204,7 @@ theorem T_le_normalizer_inf (hS : Setting516 T L D R) :
 theorem T_le_normalizer_borel (hS : Setting516 T L D R) :
     T ≤ Subgroup.normalizer ((borelL T L : Subgroup G) : Set G) := fun _ ht =>
   Subgroup.inf_normalizer_le_normalizer_inf ⟨hS.le_normalizer ht,
-    mem_normalizer_normalizer (hS.T_le_normalizer_inf ht)⟩
+    mem_normalizer_normalizer_of (hS.T_le_normalizer_inf ht)⟩
 
 end Setting516
 
@@ -250,7 +249,7 @@ include h
 
 theorem upper {b : G} (hb : b ∈ borelL T L) :
     (ψ (autHom h.le_normalizer ⟨b, hb.1⟩) : Matrix (Fin 2) (Fin 2) F) 1 0 = 0 :=
-  upper_of_mem_normalizer ψ h.sylow _ (conjAct_mem_normalizer_autOn ⟨b, h.le_normalizer hb.1⟩ hb.2)
+  upper_of_mem_normalizer ψ h.sylow _ (S15223P4.B.conjAct_mem_normalizer_autOn ⟨b, h.le_normalizer hb.1⟩ hb.2)
 
 theorem entry_ne_zero {b : G} (hb : b ∈ borelL T L) :
     (ψ (autHom h.le_normalizer ⟨b, hb.1⟩) : Matrix (Fin 2) (Fin 2) F) 0 0 ≠ 0 :=
@@ -281,7 +280,7 @@ theorem chiB_eq_one_of_mem {s : G} (hs : s ∈ T ⊓ L) (hsB : s ∈ borelL T L)
   apply Units.ext
   rw [coe_chiB, Units.val_one]
   have hsS : ((autHom h.le_normalizer ⟨s, hsB.1⟩ : ↥(autOn L R)) : MulAut ↥R) ∈
-      autOn (T ⊓ L) R := mem_autOn_iff.mpr ⟨⟨s, h.le_normalizer hsB.1⟩, hs, rfl⟩
+      autOn (T ⊓ L) R := Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨s, h.le_normalizer hsB.1⟩, hs, rfl⟩
   obtain ⟨b, hb⟩ := (h.sylow _).mp hsS
   rw [hb, coe_unipSL]
   simp
@@ -297,7 +296,7 @@ theorem eq_one_of_mem_D [Finite G] {δ : G} (hδ : δ ∈ D)
       autOn (T ⊓ L) R := (h.sylow _).mpr ⟨_, hu⟩
   have hδT : δ ∈ T := mem_of_conjAct_mem_autOn h.setting.centralizer_le
     ⟨δ, h.le_normalizer hδB.1⟩ (Subgroup.mem_sup_left hδB.1) hmem
-  exact eq_one_of_mem_of_odd h.setting.hall.2.1 h.setting.isPGroup hδ hδT
+  exact ggEq_one_of_mem_odd_of_mem_two h.setting.hall.2.1 h.setting.isPGroup hδ hδT
 
 theorem exists_mem_D [Finite G] {c : F} (hc0 : c ≠ 0) :
     ∃ (δ : G) (hδ : δ ∈ D), (h.chiB ⟨δ, h.setting.hall.1 hδ⟩ : F) = c := by
@@ -363,7 +362,7 @@ theorem normalizer_sup_Dp [Finite G] {Dp : Subgroup G} (hDp : Dp ≤ D)
   intro x hx
   have hDpS : Dp ≤ Subgroup.normalizer ((T ⊓ L : Subgroup G) : Set G) :=
     hDp.trans (h.setting.hall.1.trans inf_le_right)
-  refine mem_normalizer_of_conj_mem fun g hg => ?_
+  refine mem_normalizer_of_forall_conj_mem fun g hg => ?_
   have hg' : g ∈ (((T ⊓ L) ⊔ Dp : Subgroup G) : Set G) := hg
   rw [Subgroup.coe_mul_of_right_le_normalizer_left (T ⊓ L) Dp hDpS] at hg'
   obtain ⟨s, hs, δ, hδ, rfl⟩ := hg'
@@ -429,7 +428,7 @@ theorem coordHom_bijective : Function.Bijective h.coordHom := by
     have hY : Y (Subgroup.inclusion inf_le_left w) = 1 := by
       apply Multiplicative.toAdd.injective
       rw [toAdd_one]
-      exact mat2_ext (by rw [h0]; rfl) (by rw [h01]; rfl) (by rw [h10]; rfl) (by rw [h11]; rfl)
+      exact mat_two_eq (by rw [h0]; rfl) (by rw [h01]; rfl) (by rw [h10]; rfl) (by rw [h11]; rfl)
     have := h.inj (hY.trans (map_one Y).symm)
     exact Subtype.ext (congrArg (Subtype.val : ↥R → G) this)
   · intro v
@@ -447,7 +446,7 @@ theorem coordHom_bijective : Function.Bijective h.coordHom := by
       intro s hs
       have hsL : s ∈ L := (Subgroup.mem_inf.mp hs).2
       obtain ⟨b, hb⟩ := (h.sylow (autHom h.le_normalizer ⟨s, hsL⟩)).mp
-        (mem_autOn_iff.mpr ⟨⟨s, h.le_normalizer hsL⟩, hs, rfl⟩)
+        (Vol2.Ch10.SecA.mem_autOn_iff'.mpr ⟨⟨s, h.le_normalizer hsL⟩, hs, rfl⟩)
       have h1 := h.intertwine (autHom h.le_normalizer ⟨s, hsL⟩) w
       rw [hb, hw] at h1
       have h2 : ((autHom h.le_normalizer ⟨s, hsL⟩ : ↥(autOn L R)) : MulAut ↥R) w = w := by
@@ -509,7 +508,7 @@ theorem act_eq_smul [Finite F] {b : G} (hb : b ∈ borelL T L) (x : Fin 1 → fi
         (Subgroup.inclusion inf_le_left w) := by
     apply Subtype.ext
     rw [autHom_apply_coe]
-    exact conjAct_apply_coe _ _
+    exact Ch4.G2Ru.conjAct_apply_coe _ _
   obtain ⟨h01, h10, h11⟩ := h.line (Subgroup.inclusion inf_le_left w) w.2.2
   have ht := (twist_upper m (h.upper hb) h01 h10 h11).1
   rw [← h.intertwine] at ht

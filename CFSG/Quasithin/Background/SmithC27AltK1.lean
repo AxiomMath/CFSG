@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.SmithC27AltSetup
 public import CFSG.Quasithin.Background.SmithC27B51
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C127Block
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.Algebra.GroupWithZero.Nat
 
 public section
 
@@ -49,27 +50,6 @@ theorem eq_one_or_eq_swap_of_mem_swapGroupOf {Ω : Type*} [DecidableEq Ω] {a b 
     by_cases hxb : x = b
     · rw [hxb, hb, swap_apply_right]
     rw [hfix x hxa hxb, swap_apply_of_ne_of_ne hxa hxb]
-
-theorem exists_perm_of_ker_eq {Γ : Type*} [Group Γ] {n : ℕ} (hn : 5 ≤ n) (hn6 : n ≠ 6)
-    {α β : Γ →* alternatingGroup (Fin n)} (hα : Function.Surjective α)
-    (hβ : Function.Surjective β) (hker : α.ker = β.ker) :
-    ∃ π : Perm (Fin n), ∀ x, (α x : Perm (Fin n)) = π * (β x : Perm (Fin n)) * π⁻¹ := by
-  let eα := QuotientGroup.quotientKerEquivOfSurjective α hα
-  let eβ := QuotientGroup.quotientKerEquivOfSurjective β hβ
-  let ψ : alternatingGroup (Fin n) ≃* alternatingGroup (Fin n) :=
-    eβ.symm.trans ((QuotientGroup.quotientMulEquivOfEq hker.symm).trans eα)
-  have hψ : ∀ x, ψ (β x) = α x := by
-    intro x
-    have h1 : eβ.symm (β x) = QuotientGroup.mk x := by
-      rw [MulEquiv.symm_apply_eq]
-      rfl
-    show eα ((QuotientGroup.quotientMulEquivOfEq hker.symm) (eβ.symm (β x))) = α x
-    rw [h1]
-    rfl
-  obtain ⟨π, hπ⟩ := (CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj n hn
-    hn6).2 ψ
-  refine ⟨π, fun x => ?_⟩
-  rw [← hψ x, ← hπ, MulAut.conjNormal_apply]
 
 end PermFacts
 
@@ -177,7 +157,7 @@ theorem exists_rho (hZ : Subgroup.center (↥K ⧸ CFSG.pCore 2 ↥K) = ⊥) :
     exact ⟨⟨y, hy⟩, Subtype.ext hyσ⟩
   · have hKC := C.starHyp.inf_centralizer_eq hZ
     ext l
-    rw [MonoidHom.mem_ker, mem_pCore_iff_mem_pCoreOf, ← hKC]
+    rw [MonoidHom.mem_ker, szN4_mem_pCore_iff, ← hKC]
     constructor
     · intro hl
       have h1 : C.φ ⟨l, Subgroup.mem_sup_left l.2⟩ = 1 := congrArg Subtype.val hl
@@ -283,7 +263,7 @@ theorem three_of_k1 (C : AltCtx H R M K n 1) (hK : IsShort2 K) (htype : IsAltTyp
     intro l hl
     have hl' : l ∈ ρ.ker := hl
     rw [hρk] at hl'
-    exact (mem_pCore_iff_mem_pCoreOf l).1 hl'
+    exact (szN4_mem_pCore_iff l).1 hl'
   have hQU := pCoreOf_le_blockU_sup C.n57 hK le_sup_left C.hyp.sup_le_normalizer
     (C.blockZ_eq_bot hK hfix) hQU' ρ hρs hker θ hθK
   have hUn : K ⊔ R ≤ Subgroup.normalizer (blockU K : Set G) := fun g hg =>

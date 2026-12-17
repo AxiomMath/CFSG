@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBLDeltaNormalizerCentralProduct
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,36 +15,11 @@ variable {G : Type*} [Group G]
 
 namespace DeltaWeakCore
 
-theorem not_dvd_card_of_isPGroup_two [Finite G] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    {Q : Subgroup G} (hQ : IsPGroup 2 Q) : ¬ p ∣ Nat.card Q := by
-  have := Fact.mk Nat.prime_two
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp hQ
-  rw [hn]
-  intro h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h))
-
 theorem normalizer_le_weakCore [Finite G] {p : ℕ} {P E : Subgroup G} (hEP : E ≤ P)
     (h2 : 2 ≤ CFSG.Open.pRank p E)
     (h3 : 3 ≤ CFSG.Open.pRank p (E ⊔ (P ⊓ centralizer (E : Set G)))) :
     normalizer (E : Set G) ≤ GLAWeakCore p P :=
   le_sSup ⟨E, hEP, h2, h3, rfl⟩
-
-theorem map_centralizer_mulEquiv (φ : G ≃* G) (Q : Subgroup G) :
-    (centralizer (Q : Set G)).map φ.toMonoidHom =
-      centralizer ((Q.map φ.toMonoidHom : Subgroup G) : Set G) := by
-  ext x
-  rw [mem_map_equiv, mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · rintro h _ ⟨q, hq, rfl⟩
-    have h1 := h q hq
-    apply φ.symm.injective
-    rw [map_mul, map_mul, MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply]
-    exact h1
-  · intro h q hq
-    have h1 := h (φ q) ⟨q, hq, rfl⟩
-    apply φ.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact h1
 
 theorem weakCore_map_le [Finite G] {p : ℕ} (hp : 1 < p) (P : Subgroup G) (φ : G ≃* G) :
     GLAWeakCore p (P.map φ.toMonoidHom) ≤ (GLAWeakCore p P).map φ.toMonoidHom := by
@@ -60,7 +37,7 @@ theorem weakCore_map_le [Finite G] {p : ℕ} (hp : 1 < p) (P : Subgroup G) (φ :
     h2.trans (CFSG.SectionRank.pRank_le_map hp φ.symm.toMonoidHom φ.symm.injective Q')
   have hmapY : (Q' ⊔ (P.map φ.toMonoidHom ⊓ centralizer (Q' : Set G))).map φ.symm.toMonoidHom =
       Q ⊔ (P ⊓ centralizer (Q : Set G)) := by
-    rw [Subgroup.map_sup, map_inf_eq _ _ _ φ.symm.injective, hPP, map_centralizer_mulEquiv]
+    rw [Subgroup.map_sup, map_inf_eq _ _ _ φ.symm.injective, hPP, map_centralizer_mulAut]
   have hQ3 : 3 ≤ CFSG.Open.pRank p (Q ⊔ (P ⊓ centralizer (Q : Set G))) := by
     rw [← hmapY]
     exact h3.trans (CFSG.SectionRank.pRank_le_map hp φ.symm.toMonoidHom φ.symm.injective _)
@@ -75,7 +52,7 @@ theorem le_inSubgroup_pCore_and_isCharacteristicP {p : ℕ} {Y L : Subgroup G}
   have hn : ((CFSG.inSubgroup (CFSG.pCore p) Y).subgroupOf L).Normal :=
     (normal_subgroupOf_iff_le_normalizer hOL).mpr
       (hLY.trans (le_normalizer_inSubgroup_pCore p Y))
-  have hle := le_inSubgroup_pCore_of_normal hOL hn (isPGroup_inSubgroup_pCore p Y)
+  have hle := RankThree.PartTwo.Sec21.Item211Lie2Proof.le_inSubgroup_pCore_of_normal' hOL hn (isPGroup_inSubgroup_pCore p Y)
   refine ⟨hle, fun x hx => ?_⟩
   have hxC : (x : G) ∈ centralizer (CFSG.inSubgroup (CFSG.pCore p) Y : Set G) := by
     rw [mem_centralizer_iff]
@@ -183,7 +160,7 @@ theorem delta_weak_core_contains_local_two_cores [Finite G] [IsSimpleGroup G]
     exact inf_le_right.trans ((centralizer_le_normalizer _).trans (hEW E hEB hE2))
   have hO2W : ∀ Y : Subgroup G, B ≤ Y → CFSG.inSubgroup (CFSG.pCore 2) Y ≤ W := fun Y hBY =>
     hKW _ (hBY.trans (le_normalizer_inSubgroup_pCore 2 Y))
-      (not_dvd_card_of_isPGroup_two hpp hp2 (isPGroup_inSubgroup_pCore 2 Y))
+      (ggNot_dvd_card_of_isPGroup_two hpp hp2 (isPGroup_inSubgroup_pCore 2 Y))
   have hQW : Q ≤ W := hQ ▸ hO2W H hBH
   have hYfacts : ∀ Y : Subgroup G, IsPLocal 2 Y → B ≤ Y →
       B ≤ W ⊓ Y ∧ CFSG.inSubgroup (CFSG.pCore 2) Y ≠ ⊥ ∧

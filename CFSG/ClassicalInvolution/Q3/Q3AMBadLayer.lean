@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3CHLift
 public import CFSG.ClassicalInvolution.Q3.Q3NLExact
 public import CFSG.ClassicalInvolution.Asc77.ModOApi
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -16,27 +17,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open scoped MatrixGroups
 
 section Parity
-
-theorem exists_fixed_of_involutive_odd {α : Type} [Finite α] (σ : α → α)
-    (hσ : Function.Involutive σ) (hodd : Odd (Nat.card α)) : ∃ a, σ a = a := by
-  classical
-  have := Fintype.ofFinite α
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let f : Function.End α := σ
-  have hf : f ^ 2 ^ 1 = 1 := by
-    rw [pow_one, pow_two]
-    funext a
-    exact hσ a
-  have h := Equiv.Perm.card_fixedPoints_modEq (f := f) hf
-  by_contra hno
-  push Not at hno
-  have hempty : Fintype.card f.fixedPoints = 0 := by
-    rw [Fintype.card_eq_zero_iff]
-    exact ⟨fun ⟨a, ha⟩ => hno a ha⟩
-  rw [hempty] at h
-  have h2 : 2 ∣ Fintype.card α := (Nat.modEq_zero_iff_dvd).mp h
-  rw [← Nat.card_eq_fintype_card] at h2
-  exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h2)
 
 variable {G : Type} [Group G]
 

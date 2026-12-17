@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3E8Facts
 public import CFSG.ClassicalInvolution.Q3.Q3TCCp
 public import CFSG.ClassicalInvolution.Q3.Q3TCP1
 public import CFSG.ClassicalInvolution.Q3.Q3PStage
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -27,7 +28,7 @@ theorem e8P1x3_of_productP1 (h : Q3TC.ProductP1Input3) : E8P1x3 := by
   have hzw₁ : z * w₁ = w₁ * z := hKW₁ z hR.cls.mem w₁ hw₁.mem
   have hne : w₁ ≠ w₂ := by
     intro hw
-    have hle := Q3.card_closure_pair_le_four hz2 hw₁2 hzw₁
+    have hle := card_closure_pair_le_four hz2 hw₁2 hzw₁
     have hset : ({z, w₁, w₂} : Set G) = {z, w₁} := by
       subst hw
       ext y

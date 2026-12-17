@@ -3,6 +3,8 @@ module
 import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Basic
 import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Data.Nat.ModEq
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -35,41 +37,6 @@ abbrev N0s (t : G) (E : Subgroup G) : Subgroup G :=
 
 abbrev Ks (t : G) (E : Subgroup G) : Subgroup G :=
   normalizer ((zpowers t ⊔ E : Subgroup G) : Set G) ⊓ centralizer (E : Set G)
-
-theorem mem_sup_zpowers_iff {H : Subgroup G} {t : G} (htt : t * t = 1)
-    (hH : ∀ h ∈ H, h * t = t * h) {x : G} :
-    x ∈ H ⊔ zpowers t ↔ ∃ h ∈ H, x = h ∨ x = h * t := by
-  have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt
-  constructor
-  · intro hx
-    let S : Subgroup G :=
-      { carrier := {x | ∃ h ∈ H, x = h ∨ x = h * t}
-        one_mem' := ⟨1, H.one_mem, Or.inl rfl⟩
-        mul_mem' := by
-          rintro x y ⟨a, ha, h1 | h1⟩ ⟨b, hb, h2 | h2⟩ <;> subst x y
-          · exact ⟨a * b, H.mul_mem ha hb, Or.inl rfl⟩
-          · exact ⟨a * b, H.mul_mem ha hb, Or.inr (by rw [mul_assoc])⟩
-          · refine ⟨a * b, H.mul_mem ha hb, Or.inr ?_⟩
-            rw [mul_assoc, ← hH b hb, ← mul_assoc]
-          · refine ⟨a * b, H.mul_mem ha hb, Or.inl ?_⟩
-            calc a * t * (b * t) = a * (t * b) * t := by simp only [mul_assoc]
-              _ = a * (b * t) * t := by rw [hH b hb]
-              _ = a * b * (t * t) := by simp only [mul_assoc]
-              _ = a * b := by rw [htt, mul_one]
-        inv_mem' := by
-          rintro x ⟨a, ha, h1 | h1⟩ <;> subst x
-          · exact ⟨a⁻¹, H.inv_mem ha, Or.inl rfl⟩
-          · refine ⟨a⁻¹, H.inv_mem ha, Or.inr ?_⟩
-            rw [mul_inv_rev, htinv]
-            exact (Commute.inv_left (show Commute a t from hH a ha)).eq.symm }
-    have hle : H ⊔ zpowers t ≤ S := by
-      refine sup_le (fun h hh => ⟨h, hh, Or.inl rfl⟩) ?_
-      rw [zpowers_le]
-      exact ⟨1, H.one_mem, Or.inr (one_mul t).symm⟩
-    exact hle hx
-  · rintro ⟨h, hh, rfl | rfl⟩
-    · exact mem_sup_left hh
-    · exact mul_mem (mem_sup_left hh) (mem_sup_right (mem_zpowers t))
 
 theorem card_sup_zpowers {H : Subgroup G} {t : G} (ht2 : orderOf t = 2) (htH : t ∉ H)
     (hH : ∀ h ∈ H, h * t = t * h) : Nat.card ↥(H ⊔ zpowers t) = 2 * Nat.card H := by
@@ -182,24 +149,10 @@ theorem card_modEq_centralizer {p : ℕ} [Fact p.Prime] {Q D : Subgroup G} (hQ :
       right_inv := fun x => rfl }
   rwa [Nat.card_congr e] at h
 
-theorem eq_one_or_sixteen {n : ℕ} (hd : n ∣ 16) (hm : n ≡ 1 [MOD 5]) : n = 1 ∨ n = 16 := by
-  have hle : n ≤ 16 := Nat.le_of_dvd (by norm_num) hd
-  interval_cases n <;> simp_all [Nat.ModEq]
-
 theorem eq_sixteen_of_even {n : ℕ} (hd : n ∣ 16) (hm : n ≡ 1 [MOD 5]) (he : 2 ∣ n) : n = 16 := by
   rcases eq_one_or_sixteen hd hm with h | h
   · omega
   · exact h
-
-theorem mem_centralizer_zpowers_iff {y e : G} :
-    e ∈ centralizer (zpowers y : Set G) ↔ y * e = e * y := by
-  constructor
-  · intro h
-    exact mem_centralizer_iff.1 h y (mem_zpowers y)
-  · intro h
-    refine mem_centralizer_iff.2 fun q hq => ?_
-    obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hq
-    exact (Commute.zpow_left (show Commute y e from h) n).eq
 
 theorem isPGroup_zpowers {y : G} (hy : orderOf y = 5) : IsPGroup 5 (zpowers y) := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
@@ -261,7 +214,7 @@ theorem t_not_mem_L (hs : Setting L E t z) : t ∉ L := by
 
 theorem t_not_mem_E (hs : Setting L E t z) : t ∉ E := fun h => hs.t_not_mem_L (hs.hEL h)
 
-theorem t_mem_X (t : G) (E : Subgroup G) : t ∈ zpowers t ⊔ E := mem_sup_left (mem_zpowers t)
+theorem t_mem_X (t : G) (E : Subgroup G) : t ∈ zpowers t ⊔ E := Subgroup.mem_sup_left (mem_zpowers t)
 
 theorem mem_X_iff (hs : Setting L E t z) {x : G} :
     x ∈ zpowers t ⊔ E ↔ ∃ e ∈ E, x = e ∨ x = e * t := by
@@ -304,7 +257,7 @@ theorem conj_t_mem (hs : Setting L E t z) {n : G} (hn : n ∈ Ns t E) :
 
 theorem conj_mem_E (hs : Setting L E t z) {n : G} (hn : n ∈ Ns t E) {e : G} (he : e ∈ E) :
     n * e * n⁻¹ ∈ E := by
-  have h1 : n * e * n⁻¹ ∈ zpowers t ⊔ E := (mem_normalizer_iff.1 hn e).1 (mem_sup_right he)
+  have h1 : n * e * n⁻¹ ∈ zpowers t ⊔ E := (mem_normalizer_iff.1 hn e).1 (Subgroup.mem_sup_right he)
   obtain ⟨f, hf, h | h⟩ := hs.mem_X_iff.1 h1
   · rw [h]; exact hf
   · exfalso
@@ -341,7 +294,7 @@ theorem mem_X_of_centralizer (hs : Setting L E t z) {x : G}
   · subst x
     have : l ∈ centralizer (E : Set G) ⊓ L := ⟨hxE, hl⟩
     rw [hs.hCE] at this
-    exact mem_sup_right this
+    exact Subgroup.mem_sup_right this
   · subst x
     have hlE : l ∈ centralizer (E : Set G) := by
       refine mem_centralizer_iff.2 ?_
@@ -355,7 +308,7 @@ theorem mem_X_of_centralizer (hs : Setting L E t z) {x : G}
         _ = l * e * t := by rw [mul_assoc]
     have : l ∈ centralizer (E : Set G) ⊓ L := ⟨hlE, hl⟩
     rw [hs.hCE] at this
-    exact mul_mem (mem_sup_right this) (t_mem_X t E)
+    exact mul_mem (Subgroup.mem_sup_right this) (t_mem_X t E)
 
 theorem centralizer_X (hs : Setting L E t z) :
     centralizer ((zpowers t ⊔ E : Subgroup G) : Set G) = zpowers t ⊔ E := by
@@ -369,7 +322,7 @@ theorem centralizer_X (hs : Setting L E t z) :
       exact mem_centralizer_iff.1 hx h (t_mem_X h E)
     · refine mem_centralizer_iff.2 ?_
       intro e he
-      exact mem_centralizer_iff.1 hx e (mem_sup_right he)
+      exact mem_centralizer_iff.1 hx e (Subgroup.mem_sup_right he)
   · intro x hx
     refine mem_centralizer_iff.2 ?_
     intro y hy
@@ -379,13 +332,13 @@ theorem conj_mem_X (hs : Setting L E t z) {a : G} (haE : a ∈ normalizer (E : S
     (hat : a * t = t * a) {x : G} (hx : x ∈ zpowers t ⊔ E) : a * x * a⁻¹ ∈ zpowers t ⊔ E := by
   obtain ⟨e, he, h1 | h1⟩ := hs.mem_X_iff.1 hx
   · subst x
-    exact mem_sup_right ((mem_normalizer_iff.1 haE e).1 he)
+    exact Subgroup.mem_sup_right ((mem_normalizer_iff.1 haE e).1 he)
   · subst x
     have : a * (e * t) * a⁻¹ = (a * e * a⁻¹) * t := by
       calc a * (e * t) * a⁻¹ = (a * e * a⁻¹) * (a * t * a⁻¹) := by group
         _ = (a * e * a⁻¹) * t := by rw [hat, mul_inv_cancel_right]
     rw [this]
-    exact mul_mem (mem_sup_right ((mem_normalizer_iff.1 haE e).1 he)) (t_mem_X t E)
+    exact mul_mem (Subgroup.mem_sup_right ((mem_normalizer_iff.1 haE e).1 he)) (t_mem_X t E)
 
 theorem mem_N_of_normalizer_E (hs : Setting L E t z) {a : G}
     (haE : a ∈ normalizer (E : Set G)) (hat : a * t = t * a) : a ∈ Ns t E := by
@@ -414,14 +367,14 @@ theorem N0_eq (hs : Setting L E t z) :
     rw [hs.hin] at hxt
     obtain ⟨l, hl, h1 | h1⟩ := hs.mem_L_t_iff.1 hxt
     · subst x
-      exact mem_sup_left ⟨hxNE, hl⟩
+      exact Subgroup.mem_sup_left ⟨hxNE, hl⟩
     · subst x
       have htN : t ∈ normalizer (E : Set G) :=
         hs.normalizer_le_normalizer_E (le_normalizer (t_mem_X t E))
       have hlN : l ∈ normalizer (E : Set G) := by
         have := mul_mem hxNE (inv_mem htN)
         simpa using this
-      exact mul_mem (mem_sup_left ⟨hlN, hl⟩) (mem_sup_right (mem_zpowers t))
+      exact mul_mem (Subgroup.mem_sup_left ⟨hlN, hl⟩) (Subgroup.mem_sup_right (mem_zpowers t))
   · refine sup_le hs.A_le_N0 ?_
     rw [zpowers_le]
     refine ⟨le_normalizer (t_mem_X t E), ?_⟩
@@ -446,7 +399,7 @@ theorem X_le_K (hs : Setting L E t z) : zpowers t ⊔ E ≤ Ks t E := by
   refine ⟨le_normalizer hx, ?_⟩
   refine mem_centralizer_iff.2 ?_
   intro e he
-  exact hs.X_comm (mem_sup_right he) hx
+  exact hs.X_comm (Subgroup.mem_sup_right he) hx
 
 theorem conj_mem_K (hs : Setting L E t z) {n k : G} (hn : n ∈ Ns t E) (hk : k ∈ Ks t E) :
     n * k * n⁻¹ ∈ Ks t E := by
@@ -738,10 +691,6 @@ theorem W_mem_E (hs : Setting L E t z) {W : Subgroup G} (hEW : E ≤ W) (htW : t
     rw [this]
     exact W.mul_mem (W.inv_mem (hEW he)) hw
 
-theorem W_comm {W : Subgroup G} (hWab : IsElemAbelian 2 W) {a b : G} (ha : a ∈ W) (hb : b ∈ W) :
-    a * b = b * a :=
-  CFSG.Open.IsElemAbelian.comm hWab ha hb
-
 theorem W_le_Ostar [Finite G] (hs : Setting L E t z) {W : Subgroup G} (hWK : W ≤ Ks t E)
     (hWN : ∀ n ∈ Ns t E, ∀ w ∈ W, n * w * n⁻¹ ∈ W) (hEW : E ≤ W) (htW : t ∉ W)
     (hWab : IsElemAbelian 2 W) {y : G} (hy : y ∈ (normalizer (E : Set G) ⊓ L : Subgroup G))
@@ -762,11 +711,11 @@ theorem W_le_Ostar [Finite G] (hs : Setting L E t z) {W : Subgroup G} (hWK : W �
         calc (a : G) * b * (y * ((a : G) * b)⁻¹ * y⁻¹)
             = (a : G) * ((b : G) * ((y * (b : G)⁻¹ * y⁻¹) * (y * (a : G)⁻¹ * y⁻¹))) := by group
           _ = (a : G) * ((b : G) * ((y * (a : G)⁻¹ * y⁻¹) * (y * (b : G)⁻¹ * y⁻¹))) := by
-            rw [W_comm hWab hv hu]
+            rw [LocalAnalysis.RankThreeTheoremC.parity_comm hWab hv hu]
           _ = (a : G) * (((y * (a : G)⁻¹ * y⁻¹) * (b : G)) * (y * (b : G)⁻¹ * y⁻¹)) := by
             have key : (b : G) * ((y * (a : G)⁻¹ * y⁻¹) * (y * (b : G)⁻¹ * y⁻¹)) =
                 ((y * (a : G)⁻¹ * y⁻¹) * (b : G)) * (y * (b : G)⁻¹ * y⁻¹) := by
-              rw [← mul_assoc, ← W_comm hWab b.2 hu]
+              rw [← mul_assoc, ← LocalAnalysis.RankThreeTheoremC.parity_comm hWab b.2 hu]
             rw [key]
           _ = _ := by simp only [mul_assoc] }
   have hinj : Function.Injective f := by

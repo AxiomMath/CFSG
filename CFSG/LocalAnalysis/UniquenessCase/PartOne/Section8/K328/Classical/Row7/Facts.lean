@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Rows
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328
 open CFSG.Open
 open Matrix
 open scoped commutatorElement
-
-private theorem k328r7f_charP (F : Type) [Field F] [Fintype F]
-    (hF : Fintype.card F = 8) : CharP F 2 :=
-  ringChar.of_eq (FiniteField.even_card_iff_char_two.mpr (by rw [hF]))
 
 private theorem k328r7f_rhoL_mul (F : Type) [Field F] [Fintype F] [DecidableEq F]
     (A₀ A₁ B₀ B₁ : Matrix (Fin 3) (Fin 3) F) :

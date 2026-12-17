@@ -46,7 +46,7 @@ theorem stmt10_2_2_two (h1021 : Ch10.Stmt10_2_1) (h331 : Stmt3_3_1) (hyp : Hyp10
   have hJW : ¬ thompsonJ T ≤ Subgroup.centralizer (VZ T H : Set G) := fun h =>
     hJO ((hmp.le_pCoreOf_iff_le_centralizer hW hHW _).mpr (le_inf hJT h))
   refine ⟨?_, hJW, hel.1, ?_⟩
-  · rw [← twoResidual_eq_oTwoUpper]
+  · rw [← H13.twoResidual_eq_oTwoUpper']
     have hle : ⁅twoResidual H, thompsonJ T⁆ ≤ twoResidual H :=
       Subgroup.le_normalizer_iff_commutator_le_left.mp
         ((hJT.trans hmp.isSylow.1).trans (le_normalizer_twoResidual H))

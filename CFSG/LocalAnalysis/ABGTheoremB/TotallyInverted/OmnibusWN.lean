@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.NFacts
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.OmnibusInputs
 public import CFSG.LocalAnalysis.ABGTheoremB.TotallyInverted.OmnibusSetting
+import CFSG.Mathlib.GroupTheory.Coset.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -26,10 +28,10 @@ theorem mem_Ps_zero_of_mem_ON (Δ : Data σ r) {o : G} (ho : o ∈ σ.ON) {k : �
     refine ⟨k, Subtype.ext ?_⟩
     simp only [Subgroup.coe_pow, Subgroup.coe_one]
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hk, one_zpow]
-  obtain ⟨g, hg, hle⟩ := exists_le_conjSub_of_isSylowOf Δ.P_sylow
+  obtain ⟨g, hg, hle⟩ := DataConstruction.exists_le_conjSub_of_isSylowOf Δ.P_sylow
     ((Subgroup.zpowers_le).mpr ho) hp
   have hgP : conjSub g (σ.Ps r 0) = σ.Ps r 0 :=
-    conjSub_eq_self (le_normalizer_pCoreIn r σ.N (σ.ON_le_N hg))
+    conjSub_eq_self (Conjugacy.le_normalizer_pCoreIn r σ.N (σ.ON_le_N hg))
   rw [← hgP]
   exact hle (Subgroup.mem_zpowers o)
 
@@ -59,7 +61,7 @@ theorem nStructure_zero (hσ : σ.IsValid) (hh : σ.height ≠ 1) (hT : σ.TIFac
   have hXN : X ≤ σ.N := hXJ.trans (hJ.le.trans hσ.L₀_le_N)
   have hCON : σ.C ≤ Subgroup.normalizer (σ.ON : Set G) := σ.C_le_N.trans σ.N_le_normalizer_ON
   have hCP : σ.C ≤ Subgroup.normalizer ((X ⊔ σ.ON : Subgroup G) : Set G) :=
-    fun c hc => mem_normalizer_sup (hCX hc) (hCON hc)
+    fun c hc => b5_mem_normalizer_sup (hCX hc) (hCON hc)
   have key : ∀ g ∈ X ⊔ σ.ON, ∀ k : ℕ, g ^ r ^ k = 1 →
       ∃ x ∈ X, ∃ o ∈ σ.Ps r 0, x ^ r ^ k = 1 ∧ x * o = g := by
     intro g hg k hk
@@ -128,17 +130,17 @@ theorem nStructure (hσ : σ.IsValid) (hh : σ.height ≠ 1) (hT : σ.TIFacts) (
   have hgC : conjSub g σ.C = σ.C := conjSub_a_pow_C Δ _
   have hgN : conjSub g⁻¹ (σ.Ns i) = σ.N := by
     rw [hgdef, ← conjSub_a_pow_N Δ i, conjSub_inv_conjSub]
-  have hZ'N : conjSub g⁻¹ Z ≤ σ.N := hgN ▸ conjSub_mono hZN
-  have hZ'odd : Odd (Nat.card (conjSub g⁻¹ Z)) := by rw [card_conjSub]; exact hZ
+  have hZ'N : conjSub g⁻¹ Z ≤ σ.N := hgN ▸ Conjugacy.conjSub_mono hZN
+  have hZ'odd : Odd (Nat.card (conjSub g⁻¹ Z)) := by rw [Conjugacy.card_conjSub]; exact hZ
   have hCZ' : σ.C ≤ Subgroup.normalizer ((conjSub g⁻¹ Z : Subgroup G) : Set G) :=
     le_normalizer_conjSub hCZ (σ.M.inv_mem hgM)
   obtain ⟨P, hCP, hZP, Y, hY, hPY⟩ := nStructure_zero hσ hh hT Δ hZ'N hZ'odd hCZ'
   have hconj : ∀ {X : Fin 3 → Subgroup G}, (∀ j, conjSub Δ.a (X j) = X (j + 1)) →
       conjSub g (X 0) = X i := fun hX => conjSub_a_pow_zero Δ hX i
   have hR : ∀ j, conjSub Δ.a (R Δ j) = R Δ (j + 1) := fun j => by
-    rw [R, R, conjSub_sup, (Δ.Q_conj j).1, Δ.P_conj j]
+    rw [R, R, Conjugacy.conjSub_sup, (Δ.Q_conj j).1, Δ.P_conj j]
   have hRs : ∀ j, conjSub Δ.a (Rs Δ j) = Rs Δ (j + 1) := fun j => by
-    rw [Rs, Rs, conjSub_sup, (Δ.Q_conj j).2, Δ.P_conj j]
+    rw [Rs, Rs, Conjugacy.conjSub_sup, (Δ.Q_conj j).2, Δ.P_conj j]
   refine ⟨conjSub g P, le_normalizer_conjSub hCP hgM, fun z hz => ?_, conjSub g Y, ?_,
     fun x hx hxr => ?_⟩
   · have hz' : g⁻¹ * z * g ∈ ((conjSub g⁻¹ Z : Subgroup G) : Set G) := by

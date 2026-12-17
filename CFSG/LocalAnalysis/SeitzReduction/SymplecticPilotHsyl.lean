@@ -6,6 +6,10 @@ import CFSG.LocalAnalysis.SeitzReduction.F4PilotFieldNormalizeSp
 import CFSG.LocalAnalysis.SeitzReduction.F4PilotHR7
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotBLift
 import CFSG.Assembly.GL83LieDefs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticHigherAutomorphismData
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -29,17 +33,6 @@ theorem map_E (σ : K ≃+* K) (ρ : RootSubgroupIndex r) : (E K ρ).map σ = E 
     simp only [Matrix.map_apply, E, Matrix.add_apply, Matrix.sub_apply, Matrix.single_apply] <;>
     split_ifs <;> simp
 
-theorem fieldSp_elt (σ : K ≃+* K) (ρ : RootSubgroupIndex r) (c : K) :
-    fieldSp r K σ (elt ρ c) = elt ρ (σ c) := by
-  apply mat_injective
-  rw [mat_apply, coe_fieldSp, ← mat_apply, mat_elt, mat_elt]
-  ext a b
-  have h := congrFun (congrFun (map_E σ ρ) a) b
-  rw [Matrix.map_apply] at h
-  simp only [Matrix.map_apply, Matrix.add_apply, Matrix.smul_apply, smul_eq_mul, map_add,
-    map_mul, h, Matrix.one_apply]
-  split_ifs <;> simp
-
 theorem eq_one_of_forall_conj_fieldSp_elt {s : StatedSp r K} {σ : K ≃+* K}
     {ρ : RootSubgroupIndex r} (h : ∀ c : K, s * fieldSp r K σ (elt ρ c) * s⁻¹ = elt ρ c) :
     σ = 1 := by
@@ -49,7 +42,7 @@ theorem eq_one_of_forall_conj_fieldSp_elt {s : StatedSp r K} {σ : K ≃+* K}
   have key : ∀ c : K, 1 + σ c • (S * E K ρ * Si) = 1 + c • E K ρ := by
     intro c
     have h1 := congrArg (mat r K) (h c)
-    rw [fieldSp_elt, map_mul, map_mul, mat_elt, mat_elt] at h1
+    rw [F4Pilot.fieldSp_elt, map_mul, map_mul, mat_elt, mat_elt] at h1
     rw [← h1, ← hS, ← hSi, Matrix.mul_add, Matrix.add_mul, Matrix.mul_one, hSSi,
       Matrix.mul_smul, Matrix.smul_mul]
   have h1 := key 1
@@ -90,7 +83,7 @@ theorem eq_one_of_conj_eq_one [CharP K 2] {s : StatedSp r K} (h : MulAut.conj s 
     simp only [MulAut.conj_apply, MulAut.one_apply] at this
     calc g * s = s * g * s⁻¹ * s := by rw [this]
       _ = s * g := by group
-  rwa [center_statedSp_eq_bot, mem_bot] at hs
+  rwa [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot, mem_bot] at hs
 
 theorem eq_one_of_conj_pow_eq_one [CharP K 2] {s : StatedSp r K} {m : ℕ}
     (h : MulAut.conj s ^ 2 ^ m = 1) {N : ℕ} (hN : Odd N) (hsN : orderOf s ∣ N) : s = 1 := by
@@ -110,21 +103,10 @@ theorem isSupp_mono {m : ℕ} {S S' : Set (Fin m ⊕ Fin m)} (h : S ⊆ S')
     {M : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K} (hM : IsSupp S M) : IsSupp S' M :=
   fun a b hab => hM a b fun h' => hab ⟨h h'.1, h h'.2⟩
 
-theorem coords_subset_compl_coords {m : ℕ} {i k : Fin m} (hik : i ≠ k) :
-    coords i ⊆ (coords k)ᶜ := by
-  intro a ha hak
-  rcases mem_coords.1 ha with rfl | rfl <;> rcases mem_coords.1 hak with h | h <;> simp_all
-
 theorem elt_positiveLong_mem_complSp {m : ℕ} {i k : Fin m} (hik : i ≠ k) (c : K) :
     elt (.positiveLong i) c ∈ complSp K k := by
   rw [mem_complSp, ← longBlock_sl2Upper]
-  exact isSupp_mono (coords_subset_compl_coords hik) (isSupp_longBlock i _)
-
-theorem mul_comm_of_conj_apply_eq {G : Type*} [Group G] {s y : G} (h : MulAut.conj s y = y) :
-    y * s = s * y := by
-  rw [MulAut.conj_apply] at h
-  calc y * s = s * y * s⁻¹ * s := by rw [h]
-    _ = s * y := by group
+  exact isSupp_mono (ClassicalInvolution.Models.SymplecticPairs.coords_subset_compl hik) (isSupp_longBlock i _)
 
 theorem exists_mem_rootTorusSp_eq_conj_of_fix [Finite K] [CharP K 2] (hK : 4 ≤ Nat.card K)
     (hn : 2 ≤ n) (k : Fin (n + 1)) {β : MulAut (StatedSp (n + 1) K)}
@@ -203,10 +185,10 @@ theorem mem_siegelTorus_of_commute_elt_difference (hn : 1 ≤ n) {A : GL (Fin n)
     apply Matrix.GeneralLinearGroup.det_ne_zero A
     rw [← hc, map_zero, det_zero]
   refine ⟨Units.mk0 c hc0, ?_⟩
-  change leviEmbedGL K n (TauCeti.diagGL fun _ => Units.mk0 c hc0) = leviEmbedGL K n A
+  change leviEmbedGL K n (Matrix.GeneralLinearGroup.diagonal fun _ => Units.mk0 c hc0) = leviEmbedGL K n A
   congr 1
   refine Units.ext ?_
-  rw [TauCeti.diagGL_coe, ← hc, Matrix.scalar_apply]
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, ← hc, Matrix.scalar_apply]
   rfl
 
 theorem exists_mem_siegelTorus_eq_conj_of_fix [Finite K] [CharP K 2] (hK : 4 ≤ Nat.card K)
@@ -304,14 +286,6 @@ theorem exists_mem_map_rootTorusSp_eq_conj_of_fix (hK : 4 ≤ Nat.card K) (hn : 
     (congr_apply_eq_of_fix e hX hβX) (congr_apply_eq_of_fix e hD hβD)
   exact ⟨e.symm x, ⟨e.symm x, ⟨x, hx, rfl⟩, rfl⟩, eq_conj_symm_of_congr_eq_conj e hβ'⟩
 
-omit [Finite K] [CharP K 2] in
-theorem mem_centralizer_sup {X D : Subgroup G} {c : G} (hcX : c ∈ centralizer (X : Set G))
-    (hcD : c ∈ centralizer (D : Set G)) : c ∈ centralizer ((X ⊔ D : Subgroup G) : Set G) := by
-  have h : X ⊔ D ≤ centralizer ((zpowers c : Subgroup G) : Set G) :=
-    sup_le (le_centralizer_iff.1 ((zpowers_le).2 hcX))
-      (le_centralizer_iff.1 ((zpowers_le).2 hcD))
-  exact (zpowers_le).1 (le_centralizer_iff.1 h)
-
 theorem mem_of_odd_of_mem_centralizer_rootTorusSp [Finite G] {t : G}
     (htC : t ∈ centralizer (L : Set G)) (ht : orderOf t = 2)
     (hLt : centralizer ({t} : Set G) ≤ normalizer (L : Set G))
@@ -327,10 +301,10 @@ theorem mem_of_odd_of_mem_centralizer_rootTorusSp [Finite G] {t : G}
       Subgroup.card_map_of_injective e.symm.injective]
     exact odd_card_rootTorusSp k
   refine LinearPilot.mem_of_forall_fix_eq_conj htC ht hLt hKt (D := X ⊔ D) hXo
-    (fun β hβ => ?_) hc.1.2 (mem_centralizer_sup hc.1.1 hc.2) hco
+    (fun β hβ => ?_) hc.1.2 (FeitThompson.mem_centralizer_sup hc.1.1 hc.2) hco
   rw [hXe]
   exact exists_mem_map_rootTorusSp_eq_conj_of_fix hK hn e k (hXe ▸ le_rfl) (hDe ▸ le_rfl) β
-    (fun x hx => hβ x (mem_sup_left hx)) (fun x hx => hβ x (mem_sup_right hx))
+    (fun x hx => hβ x (Subgroup.mem_sup_left hx)) (fun x hx => hβ x (Subgroup.mem_sup_right hx))
 
 theorem eq_one_of_fix_map_siegelTorus (hK : 4 ≤ Nat.card K) (hn : 3 ≤ n)
     (e : L ≃* StatedSp n K) {X D : Subgroup G}
@@ -383,10 +357,10 @@ theorem mem_of_odd_of_mem_centralizer_siegelTorus [Finite G] {t : G}
       Subgroup.card_map_of_injective e.symm.injective]
     exact odd_card_siegelTorus
   refine LinearPilot.mem_of_forall_fix_eq_conj htC ht hLt hKt (D := X ⊔ D) hXo
-    (fun β hβ => ?_) hc.1.2 (mem_centralizer_sup hc.1.1 hc.2) hco
+    (fun β hβ => ?_) hc.1.2 (FeitThompson.mem_centralizer_sup hc.1.1 hc.2) hco
   rw [hXe]
   exact exists_mem_map_siegelTorus_eq_conj_of_fix hK hn e (hXe ▸ le_rfl) (hDe ▸ le_rfl) β
-    (fun x hx => hβ x (mem_sup_left hx)) (fun x hx => hβ x (mem_sup_right hx))
+    (fun x hx => hβ x (Subgroup.mem_sup_left hx)) (fun x hx => hβ x (Subgroup.mem_sup_right hx))
 
 end Transport
 

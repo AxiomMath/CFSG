@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSummandStructBasic
 public import CFSG.LocalAnalysis.StandardType.GGNbrBalanceBasic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -49,7 +50,7 @@ theorem ggTwoGroup_le_of_normal_sup {J S P : Subgroup X} (hSJ : S ≤ J) (hPJ : 
     exact h1
   have hperf : ⁅P'.map φ, P'.map φ⁆ = P'.map φ := by
     rw [hmapP]; exact htop
-  have hbot := CFSG.SeitzReduction.perfect_eq_bot_of_le hsol hperf le_rfl
+  have hbot := perfect_eq_bot_of_le hsol hperf le_rfl
   rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at hbot
   intro x hx
   exact Subgroup.mem_subgroupOf.mp (hbot (Subgroup.mem_subgroupOf.mpr hx : (⟨x, hPJ hx⟩ : ↥J) ∈ P'))
@@ -59,7 +60,7 @@ theorem ggTwoGroup_le_of_subnormal_sup {J S P : Subgroup X} (hsn : IsSubnormal S
   induction hsn with
   | refl => exact hPJ
   | @step H M K hle hN hMK ih =>
-    have hMK' : M ≤ K := isSubnormal_le_of_assembly hMK
+    have hMK' : M ≤ K := IsSubnormal.le hMK
     have hM : M ⊔ P = K :=
       le_antisymm (sup_le hMK' hPJ) (hsup ▸ sup_le_sup_right hle P)
     have hPM : P ≤ M := ih hPJ hM hc

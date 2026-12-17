@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.NotationBlocks
 public import CFSG.RankThree.PartTwo.Sec19.SimsItem316SmallStars
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -55,9 +56,6 @@ theorem heartQ_zero : heartQ (0 : Fin n → ZMod 2) = 0 := by
 theorem zmod_two_val_add_one (t : ZMod 2) : (t + 1).val + t.val = 1 := by
   revert t; decide
 
-theorem zmod_two_eq_zero_or_one (t : ZMod 2) : t = 0 ∨ t = 1 := by
-  revert t; decide
-
 theorem zmod_two_neg_add_one_add (t : ZMod 2) : -(t + 1) + t = 1 := by
   revert t; decide
 
@@ -88,7 +86,7 @@ theorem mem_zmultiples_allOnes {z : Fin n → ZMod 2} :
       funext i
       simp [allOnes]
     rw [hk]
-    rcases zmod_two_eq_zero_or_one (k : ZMod 2) with h | h
+    rcases zmod2_cases (k : ZMod 2) with h | h
     · left
       rw [h]
       rfl

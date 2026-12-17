@@ -78,7 +78,7 @@ private theorem wreathK_le_Hn (hD : DHyp A Aa t D) (w : AddMonoid.End (VSub hD))
     wreathK hD w Q hHn ≤ L ⊓ normalizer (A : Set G) :=
   fun _ hn => hn.1
 
-private theorem Hn_le_wreathN0 (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
+public theorem Hn_le_wreathN0 (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
     (W2 : ThLocalIn2 B A Aa b) (hD : DHyp A Aa t D) {w : AddMonoid.End (VSub hD)}
     (hwH : ∀ n ∈ L ⊓ normalizer (A : Set G), vConj hD n * w = w * vConj hD n)
     {Q : Subgroup G} (hQ : QHyp L A D t Q) :

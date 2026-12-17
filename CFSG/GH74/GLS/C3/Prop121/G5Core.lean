@@ -9,33 +9,6 @@ namespace CFSG.GH74.GLS.C3.Prop121
 
 open Subgroup Equiv Perm CFSG.GH74.GLS CFSG.GH74.GLS.C3.Layer2 CFSG.GH74.GLS.C3.Layer2.Model
 
-theorem exists_aut_of_rel (Rel : Amb 5 → Amb 5 → Prop)
-    (hdom : ∀ p r, Rel p r → p ∈ T5 ∧ r ∈ T5)
-    (R1 : ∀ p ∈ T5, ∃ r, Rel p r)
-    (R2 : ∀ p r r', Rel p r → Rel p r' → r = r')
-    (R3 : ∀ p q r r', Rel p r → Rel q r' → Rel (p * q) (r * r'))
-    (R4 : ∀ p q r, Rel p r → Rel q r → p = q)
-    (R5 : ∀ r ∈ T5, ∃ p, Rel p r) :
-    ∃ b : Amb 5 → Amb 5, IsAutOn b ∧ ∀ p ∈ T5, Rel p (b p) := by
-  have hex : ∀ p : Amb 5, ∃ r : Amb 5, p ∈ T5 → Rel p r := by
-    intro p
-    by_cases hp : p ∈ T5
-    · obtain ⟨r, hr⟩ := R1 p hp
-      exact ⟨r, fun _ => hr⟩
-    · exact ⟨1, fun h => absurd h hp⟩
-  choose b hb using hex
-  refine ⟨b, ⟨?_, ?_, ?_, ?_⟩, hb⟩
-  · intro p hp
-    exact (hdom _ _ (hb p hp)).2
-  · intro p hp q hq
-    exact R2 _ _ _ (hb _ (mul_mem hp hq)) (R3 _ _ _ _ (hb p hp) (hb q hq))
-  · intro p hp q hq h
-    exact R4 _ _ (b p) (hb p hp) (h ▸ hb q hq)
-  · intro r hr
-    obtain ⟨p, hp⟩ := R5 r hr
-    have hpT : p ∈ T5 := (hdom _ _ hp).1
-    exact ⟨p, hpT, R2 _ _ _ (hb p hpT) hp⟩
-
 variable {G : Type} [Group G]
 
 theorem core_five
@@ -183,15 +156,15 @@ theorem core_five
       rw [hs', hψx] at hs
       show numMoved (emb 5 (b q)) = 4
       rw [← hs]
-      exact nmE_f1
+      exact CertificateChecks.Batch5091.nmE_f1_18
     · have hconj := hQX (s : G) hsQ hs1 hsx
       have := hψconj ⟨x, hxS⟩ s hx_order hs_order hconj
       rw [hψx, hs] at this
-      exact this.symm.trans nmE_f1
+      exact this.symm.trans CertificateChecks.Batch5091.nmE_f1_18
   have hmodel := model_five b hb H1 H2 H3
   obtain ⟨g₀, hg₀⟩ := hψsurj _ a0_mem_S0
   refine ⟨(g₀ : G), ?_, ?_⟩
-  · have : g₀ * g₀ = 1 := hψinj (by rw [map_mul, hg₀, a0_sq, map_one])
+  · have : g₀ * g₀ = 1 := hψinj (by rw [map_mul, hg₀, CertificateChecks.Batch5092.a0_sq_0, map_one])
     exact congrArg Subtype.val this
   · intro q hq
     have hqT : q ∈ T := hQT hq

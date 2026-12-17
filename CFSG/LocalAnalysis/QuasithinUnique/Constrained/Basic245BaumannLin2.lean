@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Basic245BaumannSetting
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellNatBS
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -26,10 +28,10 @@ theorem baumann_Lin2_single {R H L : Subgroup G} (hmin : IsMinimalParabolic R H)
   have hRH : R ≤ H := hmin.1.le
   have hHN : H ≤ normalizer (L : Set G) := by
     rw [hHLR]; exact sup_le Subgroup.le_normalizer hRN
-  have hUL : blockU L ≤ L := (C1.blockU_le_blockQ hLs).trans (C1.blockQ_le L)
+  have hUL : blockU L ≤ L := (H13.Ch4.G2Ru.blockU_le_blockQ hLs).trans (Campbell.blockQ_le_self L)
   have hUH : blockU L ≤ H := hUL.trans hLH
   have hH2 : ∀ g ∈ H, ∃ k : ℕ, g ^ 2 ^ k ∈ L := fun g hg =>
-    C1.exists_pow_mem_of_mem_sup hR2 hRN (hHLR ▸ hg)
+    exists_pow_mem hR2 hRN (hHLR ▸ hg)
   have hlin' := hlin
   obtain ⟨F, hFfield, hFfin, hcard, α, hαs, hαk, β, hβs, hβk, hβe⟩ := hlin'
   let D : Lin2Data L F := ⟨α, hαs, hαk, β, hβs, hβk, hβe⟩
@@ -66,7 +68,7 @@ theorem baumann_Lin2_single {R H L : Subgroup G} (hmin : IsMinimalParabolic R H)
     have hα1 : ∀ A : Matrix.SpecialLinearGroup (Fin 2) F, A = 1 := by
       intro A
       obtain ⟨l, rfl⟩ := hαs A
-      have hl : l ∈ α.ker := by rw [hαk]; exact (mem_blockQ_iff l).mp (hLQ l.2)
+      have hl : l ∈ α.ker := by rw [hαk]; exact (Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff l).mp (hLQ l.2)
       exact hl
     have h1 := hα1 ⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two]⟩
     have h01 := congrArg (fun A : Matrix.SpecialLinearGroup (Fin 2) F =>
@@ -125,7 +127,7 @@ theorem baumann_Lin2_single {R H L : Subgroup G} (hmin : IsMinimalParabolic R H)
   have hK₂2 : IsPGroup 2 K₂ := by
     intro g
     obtain ⟨y, hy, hyg⟩ := g.2.2
-    obtain ⟨j, hj⟩ := C1.exists_pow_mem_of_mem_sup hB2 hBN g.2.1
+    obtain ⟨j, hj⟩ := exists_pow_mem hB2 hBN g.2.1
     have hyg' : (y : G) = (g : G) := hyg
     have e : y ^ 2 ^ j = (⟨(g : G) ^ 2 ^ j, hLH hj⟩ : ↥H) :=
       Subtype.ext (by rw [Subgroup.coe_pow, hyg'])
@@ -137,14 +139,14 @@ theorem baumann_Lin2_single {R H L : Subgroup G} (hmin : IsMinimalParabolic R H)
       rw [← hρL, map_one, h1]
       rfl
     rw [hαk] at h2
-    have h3 : (g : G) ^ 2 ^ j ∈ blockQ L := (mem_blockQ_iff _).mpr h2
-    obtain ⟨i, hi⟩ := C1.exists_pow_eq_one_of_isPGroup (C1.blockQ_isPGroup L) h3
+    have h3 : (g : G) ^ 2 ^ j ∈ blockQ L := (Vol2.Ch10.SecB.C11AmS.mem_blockQ_iff _).mpr h2
+    obtain ⟨i, hi⟩ := exists_pow_two_pow_eq_one (C1.blockQ_isPGroup L) h3
     refine ⟨j + i, Subtype.ext ?_⟩
     rw [Subgroup.coe_pow]
     show (g : G) ^ 2 ^ (j + i) = 1
     rw [pow_add, pow_mul]
     exact hi
-  have hK₂P : K₂ ≤ pCoreOf 2 (L ⊔ baum R) := le_pCoreOf_of_normalizes hK₂X hK₂N hK₂2
+  have hK₂P : K₂ ≤ pCoreOf 2 (L ⊔ baum R) := GroupTheory.le_pCoreOf_of_le_normalizer' hK₂X hK₂N hK₂2
   intro b hb
   obtain ⟨l, hl⟩ := hBL b hb
   have hbX : b ∈ L ⊔ baum R := Subgroup.mem_sup_right hb

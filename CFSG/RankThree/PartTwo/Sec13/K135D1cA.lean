@@ -3,6 +3,9 @@ module
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.RankThree.PartTwo.Sec13.F135LastR2Plane
 public import CFSG.RankThree.PartTwo.Sec13.F135LastR4Cube
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -137,7 +140,7 @@ theorem r3_cube_of_central_commuting {N : Type} [Group N] [Finite N] {p : ℕ} (
   have hAel : CFSG.Open.IsElemAbelian p (Y ⊔ Subgroup.zpowers v) :=
     CFSG.Open.IsElemAbelian.sup_of_commute hYel hVel hYZ
   have hAcard : Nat.card (Y ⊔ Subgroup.zpowers v : Subgroup N) = p * p := by
-    rw [r4d_card_sup hYZ hYv, hY, Nat.card_zpowers, hv]
+    rw [reduce_card_sup hYZ hYv, hY, Nat.card_zpowers, hv]
   have hf1 : f ≠ 1 := by
     intro h1
     apply hfA
@@ -152,7 +155,7 @@ theorem r3_cube_of_central_commuting {N : Type} [Group N] [Finite N] {p : ℕ} (
     exact Commute.zpow_right (show Commute f v from hvf.symm) n
   have hfA' : ∀ g ∈ Y ⊔ Subgroup.zpowers v, f * g = g * f := by
     intro g hg
-    obtain ⟨y, hy, k, hk, rfl⟩ := r2a_mem_sup hYZ hg
+    obtain ⟨y, hy, k, hk, rfl⟩ := mem_sup_of_comm hYZ hg
     rw [← mul_assoc, hfY y hy, mul_assoc, hfk k hk, ← mul_assoc]
   have hfinf : (Y ⊔ Subgroup.zpowers v) ⊓ Subgroup.zpowers f = ⊥ := by
     have hdvd : Nat.card ↥((Y ⊔ Subgroup.zpowers v) ⊓ Subgroup.zpowers f) ∣ p := by
@@ -174,7 +177,7 @@ theorem r3_cube_of_central_commuting {N : Type} [Group N] [Finite N] {p : ℕ} (
     exact Commute.zpow_right (show Commute x f from (hfA' x hx).symm) n
   have hcardAF : Nat.card (Y ⊔ Subgroup.zpowers v ⊔ Subgroup.zpowers f : Subgroup N) =
       Nat.card (Y ⊔ Subgroup.zpowers v : Subgroup N) * Nat.card (Subgroup.zpowers f) :=
-    r4d_card_sup hcAf hfinf
+    reduce_card_sup hcAf hfinf
   have hFel : CFSG.Open.IsElemAbelian p (Y ⊔ Subgroup.zpowers v ⊔ Subgroup.zpowers f) :=
     CFSG.Open.IsElemAbelian.sup_of_commute hAel hZel hcAf
   refine ⟨Y ⊔ Subgroup.zpowers v ⊔ Subgroup.zpowers f, hFel, ?_, rfl⟩

@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec19.Census194.RonanC194SpBlocks
 public import CFSG.RankThree.PartTwo.Sec19.Census194.Arith
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.Symplectic
 public import CFSG.RankThree.PartOne.S12.ModelTransport
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -23,7 +24,7 @@ theorem center_eq_bot_of_psp
   have : CharP K 2 := CFSG.SectionRank.ClassicalOdd.charP_of_card hK
   have : Group.IsPerfect Y := hR.quasisimple.1
   exact CFSG.SectionRank.EvenCover.center_eq_bot_of_even_symplectic
-    (odd_card_center_of_pCore_eq_bot hR.pCore_two) e
+    (GroupTheory.odd_card_center_of_pCore hR.pCore_two) e
 
 theorem survPSp_holds :
     Census194SurvPSp := by

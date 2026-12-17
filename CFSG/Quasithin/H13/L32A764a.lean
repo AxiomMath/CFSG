@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32A770a
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -20,18 +21,6 @@ structure Ctx764 (G : Type) [Group G] [Finite G] (T L V : Subgroup G) : Prop whe
   h1332 : Stmt13_3_2
   h1334 : A6.Stmt13_3_4
 
-omit [Finite G] in
-theorem comm_mul {U : Subgroup G} (hUc : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a) {s : G}
-    (hs : s ∈ Subgroup.normalizer (U : Set G)) {u u' : G} (hu : u ∈ U) (hu' : u' ∈ U) :
-    u * u' * s * (u * u')⁻¹ * s⁻¹ = (u * s * u⁻¹ * s⁻¹) * (u' * s * u'⁻¹ * s⁻¹) := by
-  have h1 : s * u⁻¹ * s⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.mp hs _).mp (inv_mem hu)
-  have h2 : s * u'⁻¹ * s⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.mp hs _).mp (inv_mem hu')
-  have e : u' * (s * u'⁻¹ * s⁻¹) * (s * u⁻¹ * s⁻¹) = (s * u⁻¹ * s⁻¹) * (u' * (s * u'⁻¹ * s⁻¹)) :=
-    hUc _ (mul_mem hu' h2) _ h1
-  calc u * u' * s * (u * u')⁻¹ * s⁻¹ = u * (u' * (s * u'⁻¹ * s⁻¹) * (s * u⁻¹ * s⁻¹)) := by group
-    _ = u * ((s * u⁻¹ * s⁻¹) * (u' * (s * u'⁻¹ * s⁻¹))) := by rw [e]
-    _ = (u * s * u⁻¹ * s⁻¹) * (u' * s * u'⁻¹ * s⁻¹) := by group
-
 @[expose] def dS (T V : Subgroup G) (s : G) : Subgroup G :=
   Subgroup.closure {w | ∃ u ∈ fsuU T V, w = u * s * u⁻¹ * s⁻¹} ⊔ fsuV1 T V
 
@@ -46,7 +35,7 @@ theorem mem_dS_iff (hUc : ∀ a ∈ fsuU T V, ∀ b ∈ fsuU T V, a * b = b * a)
     exact mul_mem hu ((Subgroup.mem_normalizer_iff.mp hs _).mp (inv_mem hu))
   have hinv : ∀ u ∈ fsuU T V, (u * s * u⁻¹ * s⁻¹)⁻¹ = u⁻¹ * s * u⁻¹⁻¹ * s⁻¹ := by
     intro u hu
-    have e := comm_mul hUc hs hu (inv_mem hu)
+    have e := sec53_commutator_mul_left hUc hs hu (inv_mem hu)
     have e' : (u * s * u⁻¹ * s⁻¹) * (u⁻¹ * s * u⁻¹⁻¹ * s⁻¹) = 1 := by rw [← e]; group
     exact inv_eq_of_mul_eq_one_right e'
   let W : Subgroup G :=
@@ -55,7 +44,7 @@ theorem mem_dS_iff (hUc : ∀ a ∈ fsuU T V, ∀ b ∈ fsuU T V, a * b = b * a)
         rintro _ _ ⟨u, hu, c, hc, rfl⟩ ⟨u', hu', c', hc', rfl⟩
         refine ⟨u * u', mul_mem hu hu', c * c', mul_mem hc hc', ?_⟩
         have e := hUc c (hV1U hc) _ (hcU u' hu')
-        rw [comm_mul hUc hs hu hu']
+        rw [sec53_commutator_mul_left hUc hs hu hu']
         calc u * s * u⁻¹ * s⁻¹ * c * (u' * s * u'⁻¹ * s⁻¹ * c') =
             u * s * u⁻¹ * s⁻¹ * (c * (u' * s * u'⁻¹ * s⁻¹)) * c' := by group
           _ = u * s * u⁻¹ * s⁻¹ * ((u' * s * u'⁻¹ * s⁻¹) * c) * c' := by rw [e]
@@ -85,10 +74,10 @@ variable (C : Ctx764 G T L V)
 include C
 
 theorem hUc : ∀ a ∈ fsuU T V, ∀ b ∈ fsuU T V, a * b = b * a :=
-  (F7.isElemAbelian_iff.mp (isElemAbelian_fsuU_of C.hyp C.hMod)).1
+  (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp (isElemAbelian_fsuU_of C.hyp C.hMod)).1
 
 theorem hUe : ∀ u ∈ fsuU T V, u ^ 2 = 1 :=
-  (F7.isElemAbelian_iff.mp (isElemAbelian_fsuU_of C.hyp C.hMod)).2
+  (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp (isElemAbelian_fsuU_of C.hyp C.hMod)).2
 
 theorem U_le_H : fsuU T V ≤ hz T V := by
   rw [fsuU_eq_conjClosure_hz C.hMod C.hyp]
@@ -153,7 +142,7 @@ theorem exists_comm_of_mem_u0 {s : G} (hs : s ∈ pCoreOf 2 (L₁Of L (fsuV1 T V
     have h2 : (⟨k, hk⟩ : ↥(kz T V)) ∈ π.ker := h1
     rw [hπk, Subgroup.mem_subgroupOf] at h2
     have hkQ : k ∈ pCoreOf 2 (hz T V) :=
-      A4.pCoreOf_le_of_subnormal 2 (A4.subnormal_of_normal (oTwoUpper_le _)
+      A4.pCoreOf_le_of_subnormal 2 (A3.subnormal_of_normal (oTwoUpper_le _)
         ((Subgroup.normal_subgroupOf_iff_le_normalizer (oTwoUpper_le _)).mpr
           (le_normalizer_oTwoUpper _))) h2
     exact hsQ (mul_mem hkQ hq)

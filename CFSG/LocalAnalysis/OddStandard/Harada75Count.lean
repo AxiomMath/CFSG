@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Harada75Heis
 public import Mathlib.GroupTheory.Nilpotent
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

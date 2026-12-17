@@ -50,7 +50,7 @@ theorem s15_Eight_not_le_conj (D : Data G) (h156 : R15_6 D) {V₀ V L : Subgroup
   have hcomm : ⁅V, conjSubgroup V g⁆ = ⊥ := h156 V₀ V L h hL g hVg hgM
   apply hB
   have hWV : wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L ≤ V :=
-    sup_le (preTil_le V₀ V hV _) (s15_Infra_v1Sub_le h.hyp151.hyp125 hV)
+    sup_le (preTil_le V₀ V hV _) (s15_LP_v1Sub_le h.hyp151.hyp125 hV)
   have hBV : conjSubgroup (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) g ≤ conjSubgroup V g :=
     E3.conjSubgroup_mono_left g hWV
   intro b hb
@@ -80,7 +80,7 @@ theorem s15_Eight_fix_of_ne (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154 D V
   have h151 := h.hyp151
   have h125 := h151.hyp125
   have hγ := two_le_gamma15 D h151 hV hL
-  have hV1V : v1Sub D.M V₀ V hV L ≤ V := s15_Infra_v1Sub_le h125 hV
+  have hV1V : v1Sub D.M V₀ V hV L ≤ V := s15_LP_v1Sub_le h125 hV
   have hWV : wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L ≤ V :=
     sup_le (preTil_le V₀ V hV _) hV1V
   have hBV : B ≤ conjSubgroup V g := hB ▸ E3.conjSubgroup_mono_left g hWV
@@ -115,7 +115,7 @@ theorem s15_Eight_fix_of_ne (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154 D V
       exact Subgroup.inv_mem _ heA
     have hV1m : conjSubgroup (v1Sub D.M V₀ V hV L) (g * v * g⁻¹)⁻¹ = v1Sub D.M V₀ V hV L :=
       conjSubgroup_eq_iff_mem_normalizer.mpr
-        (Subgroup.inv_mem _ (s15_Infra_le_normalizer_v1Sub h125 hV hvm))
+        (Subgroup.inv_mem _ (s15_LP_le_normalizer_v1Sub h125 hV hvm))
     have hsup : conjSubgroup (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) (g * v * g⁻¹)⁻¹ =
         conjSubgroup (wSub V₀ V hV L) (g * v * g⁻¹)⁻¹ ⊔ v1Sub D.M V₀ V hV L := by
       have h1 : conjSubgroup (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) (g * v * g⁻¹)⁻¹ =
@@ -214,12 +214,12 @@ theorem s15_Eight_fix_of_s_two (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154 
   have h151 := h.hyp151
   have h125 := h151.hyp125
   have hWV : wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L ≤ V :=
-    sup_le (preTil_le V₀ V hV _) (s15_Infra_v1Sub_le h125 hV)
+    sup_le (preTil_le V₀ V hV _) (s15_LP_v1Sub_le h125 hV)
   have hBV : B ≤ conjSubgroup V g := hB ▸ E3.conjSubgroup_mono_left g hWV
   have hBM : B ≤ D.M := hBV.trans hgM
   have hB2 : IsPGroup 2 B := (E3.isElemAbelian_conjSubgroup hV g).isPGroup.to_le hBV
   have hV12 : IsPGroup 2 ↥(v1Sub D.M V₀ V hV L ⊓ wSub V₀ V hV L) :=
-    hV.isPGroup.to_le (inf_le_left.trans (s15_Infra_v1Sub_le h125 hV))
+    hV.isPGroup.to_le (inf_le_left.trans (s15_LP_v1Sub_le h125 hV))
   have hBV0 : B ⊓ V = ⊥ := hB ▸ s15_Glue_inf_V_eq_bot D h hV hVg
   have hwV : w ∈ V := preTil_le V₀ V hV _ hw
   have horb : ∀ e ∈ B ⊓ normalizer (wSub V₀ V hV L : Set G),
@@ -233,7 +233,7 @@ theorem s15_Eight_fix_of_s_two (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154 
   have hle := s15_Tools_mQuot_inf_centralizer_le_add hB2 inf_le_left hV12 horb
   have hm1 := s15_Glue_mQuot_inf_normalizer_le_one D h151 hV hBM hB2 hs.1
   have hδ : E3.mQuot (v1Sub D.M V₀ V hV L ⊓ wSub V₀ V hV L) ⊥ = delta15 D.M V₀ V hV L :=
-    s15_FiveTen_mQuot_bot_eq_rk _
+    WeakClosure81.nineStep6b_mQuot_bot _
   have hlt : E3.mQuot B (B ⊓ centralizer ({w} : Set G)) < gamma15 D.M V₀ V hV L := by
     have := hs.2
     omega
@@ -268,7 +268,7 @@ theorem s15_Eight_core (D : Data G) (h156 : R15_6 D) {V₀ V L : Subgroup G}
   have hVg := s15_Eight_not_le_conj D h156 h hV hL hgM hB
   set B := conjSubgroup (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) g with hBdef
   have hWV : wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L ≤ V :=
-    sup_le (preTil_le V₀ V hV _) (s15_Infra_v1Sub_le h125 hV)
+    sup_le (preTil_le V₀ V hV _) (s15_LP_v1Sub_le h125 hV)
   have hBV : B ≤ conjSubgroup V g := E3.conjSubgroup_mono_left g hWV
   have hBM : B ≤ D.M := hBV.trans hgM
   have hB2 : IsPGroup 2 B := (E3.isElemAbelian_conjSubgroup hV g).isPGroup.to_le hBV

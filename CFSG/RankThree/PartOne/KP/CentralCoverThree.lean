@@ -42,6 +42,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -81,43 +83,17 @@ section CentralCover
 
 variable {X Y : Type*} [Group X] [Group Y] {φ : Y →* X}
 
-theorem commutator_mul_central_left {c : Y} (hc : c ∈ Subgroup.center Y) (y w : Y) :
-    ⁅y * c, w⁆ = ⁅y, w⁆ := by
-  have h : ⁅c, w⁆ = 1 := Commute.commutator_eq (Subgroup.mem_center_iff.mp hc w).symm
-  rw [commutatorElement_mul_left_eq_conj_mul, h]
-  simp
-
-theorem commutator_mul_central_right {c : Y} (hc : c ∈ Subgroup.center Y) (y w : Y) :
-    ⁅y, w * c⁆ = ⁅y, w⁆ := by
-  have h : ⁅y, c⁆ = 1 := Commute.commutator_eq (Subgroup.mem_center_iff.mp hc y)
-  rw [commutatorElement_mul_right_eq_mul_conj, h]
-  simp
-
 theorem commutator_eq_of_map_eq (hker : φ.ker ≤ Subgroup.center Y) {y y' z z' : Y}
     (hy : φ y = φ y') (hz : φ z = φ z') : ⁅y, z⁆ = ⁅y', z'⁆ := by
   have hc : y⁻¹ * y' ∈ Subgroup.center Y := hker (by simp [MonoidHom.mem_ker, hy])
   have hd : z⁻¹ * z' ∈ Subgroup.center Y := hker (by simp [MonoidHom.mem_ker, hz])
   have e1 : y' = y * (y⁻¹ * y') := by group
   have e2 : z' = z * (z⁻¹ * z') := by group
-  rw [e1, e2, commutator_mul_central_left hc, commutator_mul_central_right hd]
+  rw [e1, e2, commutatorElement_mul_center_left hc, commutator_mul_central_right hd]
 
 theorem commutator_mem_center_of_commute (hker : φ.ker ≤ Subgroup.center Y) {y z : Y}
     (h : Commute (φ y) (φ z)) : ⁅y, z⁆ ∈ Subgroup.center Y :=
   hker (by rw [MonoidHom.mem_ker, map_commutatorElement]; exact h.commutator_eq)
-
-theorem commutator_mul_left_of_central {y y' z : Y} (h : ⁅y', z⁆ ∈ Subgroup.center Y) :
-    ⁅y * y', z⁆ = ⁅y, z⁆ * ⁅y', z⁆ := by
-  rw [commutatorElement_mul_left_eq_conj_mul, Subgroup.mem_center_iff.mp h y,
-    mul_inv_cancel_right]
-  exact (Subgroup.mem_center_iff.mp h _).symm
-
-theorem commutator_mul_right_of_central {y z z' : Y} (h : ⁅y, z'⁆ ∈ Subgroup.center Y) :
-    ⁅y, z * z'⁆ = ⁅y, z⁆ * ⁅y, z'⁆ := by
-  have e : z * ⁅y, z'⁆ * z⁻¹ = ⁅y, z'⁆ := by
-    rw [Subgroup.mem_center_iff.mp h z, mul_inv_cancel_right]
-  rw [commutatorElement_mul_right_eq_mul_conj]
-  calc ⁅y, z⁆ * z * ⁅y, z'⁆ * z⁻¹ = ⁅y, z⁆ * (z * ⁅y, z'⁆ * z⁻¹) := by simp only [mul_assoc]
-    _ = ⁅y, z⁆ * ⁅y, z'⁆ := by rw [e]
 
 end CentralCover
 
@@ -157,7 +133,7 @@ theorem torusPairing_add_left (hker : φ.ker ≤ Subgroup.center Y) (a a' b : A)
         ι (Multiplicative.ofAdd (a + a')) := by
     rw [map_mul, Function.surjInv_eq hφ, Function.surjInv_eq hφ, ← map_mul ι, ← ofAdd_add]
   rw [← torusPairing_eq hφ ι hker (b := b) h1 (Function.surjInv_eq hφ _)]
-  exact commutator_mul_left_of_central (torusPairing_mem_center hφ ι hker a' b)
+  exact commutatorElement_mul_left_of_mem_center (torusPairing_mem_center hφ ι hker a' b)
 
 theorem torusPairing_add_right (hker : φ.ker ≤ Subgroup.center Y) (a b b' : A) :
     torusPairing hφ ι a (b + b') = torusPairing hφ ι a b * torusPairing hφ ι a b' := by
@@ -166,7 +142,7 @@ theorem torusPairing_add_right (hker : φ.ker ≤ Subgroup.center Y) (a b b' : A
         ι (Multiplicative.ofAdd (b + b')) := by
     rw [map_mul, Function.surjInv_eq hφ, Function.surjInv_eq hφ, ← map_mul ι, ← ofAdd_add]
   rw [← torusPairing_eq hφ ι hker (a := a) (Function.surjInv_eq hφ _) h1]
-  exact commutator_mul_right_of_central (torusPairing_mem_center hφ ι hker a b')
+  exact commutatorElement_mul_right_of_mem_center (torusPairing_mem_center hφ ι hker a b')
 
 theorem torusPairing_self (a : A) : torusPairing hφ ι a a = 1 :=
   commutatorElement_self _

@@ -116,7 +116,7 @@ theorem alpha_of_twinOuter3 (hrows : TwinOuterAlphaAll3) (hΦ : SecData3 c Φ)
   have hzz : oddQuotMk c ⟨z, hzC⟩ * oddQuotMk c ⟨z, hzC⟩ = 1 := by
     rw [← map_mul]
     have : (⟨z, hzC⟩ * ⟨z, hzC⟩ : ↥(Subgroup.centralizer ({c} : Set G))) = 1 :=
-      Subtype.ext (Lemma52Proof.mul_self_eq_one_of_mem hB hzB)
+      Subtype.ext (PhilipHall.Frame.FrameAEmptyPf.elem_sq hB hzB)
     rw [this, map_one]
   have htt : oddQuotMk c ⟨t, htC⟩ * oddQuotMk c ⟨t, htC⟩ = 1 := by
     rw [← map_mul]

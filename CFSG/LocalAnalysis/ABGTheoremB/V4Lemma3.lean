@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ABGTheoremB.V4Lemma1
 public import CFSG.LocalAnalysis.ABGTheoremB.V4Lemma2
 public import CFSG.LocalAnalysis.ABGTheoremB.IV2
 public import CFSG.LocalAnalysis.ABGTheoremB.IV7Data
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ABGTheoremB.TotallyInverted.Data
+import CFSG.Shared.Mathlib.GroupTheory.Index_6
 
 public section
 
@@ -140,39 +143,39 @@ theorem lemmaV43_i (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21La
     have hW'C : W' ≤ oddCoreIn σ.C ⊓ σ.L := by
       refine le_inf ?_ ?_
       · rw [← conjSub_oddCoreIn_C hgT']
-        exact DataConstruction.conjSub_mono (W_le_oddCoreIn_C hσ hJ hW)
+        exact Conjugacy.conjSub_mono (W_le_oddCoreIn_C hσ hJ hW)
       · rw [← DataConstruction.conjSub_inv_conjSub g σ.L]
-        exact DataConstruction.conjSub_mono hWL
+        exact Conjugacy.conjSub_mono hWL
     have hW'O : ¬ W' ≤ σ.ON := by
       intro h
       apply hWj
       rw [hONj, ← DataConstruction.conjSub_conjSub_inv g W]
-      exact DataConstruction.conjSub_mono h
+      exact Conjugacy.conjSub_mono h
     have hY'N : Y' ≤ σ.N := by
       rw [← DataConstruction.conjSub_inv_conjSub g σ.N, ← hNj]
-      exact DataConstruction.conjSub_mono hYNj
-    have hY'r : IsPGroup r Y' := DataConstruction.isPGroup_conjSub hYr g⁻¹
+      exact Conjugacy.conjSub_mono hYNj
+    have hY'r : IsPGroup r Y' := Conjugacy.isPGroup_conjSub hYr g⁻¹
     have hY'comm : ⁅Y', σ.T⁆ = Y' := by
       have e : ⁅conjSub g⁻¹ Y, conjSub g⁻¹ σ.T⁆ = conjSub g⁻¹ ⁅Y, σ.T⁆ :=
         (Subgroup.map_commutator Y σ.T _).symm
-      rw [DataConstruction.conjSub_eq_self_of_mem hgT', hYcomm] at e
+      rw [Omnibus.conjSub_eq_self hgT', hYcomm] at e
       exact e
     have hY'O : ¬ Y' ≤ σ.ON := by
       intro h
       apply hYO
       rw [hONj, ← DataConstruction.conjSub_conjSub_inv g Y]
-      exact DataConstruction.conjSub_mono h
+      exact Conjugacy.conjSub_mono h
     have heven := h46 W hW r hr hrW W' hW'C hW'O Y' hY'N hY'r hY'comm hY'O
     have hconj : W' ⊔ Y' ⊔ σ.ON = conjSub g⁻¹ (W ⊔ Y ⊔ oddCoreIn (σ.Ns j)) := by
-      rw [DataConstruction.conjSub_sup, DataConstruction.conjSub_sup, hONj,
+      rw [Conjugacy.conjSub_sup, Conjugacy.conjSub_sup, hONj,
         DataConstruction.conjSub_inv_conjSub]
-    rw [hconj, DataConstruction.card_conjSub] at heven
+    rw [hconj, Conjugacy.card_conjSub] at heven
     have hWYodd : Odd (Nat.card (W ⊔ Y : Subgroup G)) :=
       odd_card_of_le (sup_le le_sup_right (hYX.trans le_sup_left)) hXW
     have hWYN : W ⊔ Y ≤ Subgroup.normalizer (oddCoreIn (σ.Ns j) : Set G) :=
       (sup_le ((W_le_C hσ hJ hW).trans (Conjugacy.C_le_Ns j)) hYNj).trans
         (le_normalizer_oddCoreIn _)
-    have hodd := odd_card_sup_of_le_normalizer_of_odd hWYN (odd_card_oddCoreIn (σ.Ns j)) hWYodd
+    have hodd := ZStar.TransferReduction.odd_card_sup_of_le_normalizer hWYN (odd_card_oddCoreIn (σ.Ns j)) hWYodd
     rw [sup_comm] at hodd
     exact (Nat.not_even_iff_odd.mpr hodd) heven
   obtain ⟨u, hu, hu1⟩ := hj
@@ -187,7 +190,7 @@ theorem lemmaV43_i (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21La
         exact absurd (Subgroup.card_eq_one.mp hk) hYbot
       · exact dvd_pow_self r (Nat.succ_ne_zero k)
     have h2 : Nat.card σ.ON = Nat.card (oddCoreIn (σ.Ns j)) := by
-      rw [hONj, DataConstruction.card_conjSub]
+      rw [hONj, Conjugacy.card_conjSub]
     rw [h2]
     exact h1.trans (Subgroup.card_dvd_of_le hYO)
   have hrCL : r ∣ Nat.card (σ.C ⊓ σ.L : Subgroup G) :=
@@ -200,18 +203,18 @@ theorem lemmaV43_i (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21La
   set Y'' := conjSub g⁻¹ Y
   have hY''O : Y'' ≤ σ.ON := by
     rw [← DataConstruction.conjSub_inv_conjSub g σ.ON, ← hONj]
-    exact DataConstruction.conjSub_mono hYO
+    exact Conjugacy.conjSub_mono hYO
   have hTY'' : σ.T ≤ Subgroup.normalizer (Y'' : Set G) := by
-    rw [← DataConstruction.conjSub_eq_self_of_mem hgT']
+    rw [← Omnibus.conjSub_eq_self hgT']
     exact DataConstruction.le_normalizer_conjSub hTY
   obtain ⟨R, hR, hY''R, hTR⟩ := exists_isSylowOf_normalized_ge_of_odd hr (isPGroup_T hσ)
     ((σ.T_le_N hσ).trans σ.N_le_normalizer_ON) σ.odd_card_ON hY''O
-    (DataConstruction.isPGroup_conjSub hYr g⁻¹)
+    (Conjugacy.isPGroup_conjSub hYr g⁻¹)
     hTY''
   rcases hord.2 with hcen | hinv
   · exfalso
     have hc := (σ.centralized_or_inverted_of_T_invariant hσ hr hR hTR).1 hcen
-    have hu' : g⁻¹ * u * g⁻¹⁻¹ ∈ R := hY''R (DataConstruction.conj_mem_conjSub huY)
+    have hu' : g⁻¹ * u * g⁻¹⁻¹ ∈ R := hY''R (Omnibus.conj_mem_conjSub huY)
     have ht : g⁻¹ * σ.xs (j + 1) * g⁻¹⁻¹ ∈ σ.T :=
       (Subgroup.mem_normalizer_iff.mp hgT' _).mp (Conjugacy.xs_mem_T (j + 1))
     have hxu := Subgroup.mem_centralizer_iff.mp (hc ht) _ hu'
@@ -258,18 +261,18 @@ theorem lemmaV43_ii (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21L
     set Y'' := conjSub g⁻¹ Y
     have hY''O : Y'' ≤ σ.ON := by
       rw [← DataConstruction.conjSub_inv_conjSub g σ.ON, ← hONj]
-      exact DataConstruction.conjSub_mono hYO
+      exact Conjugacy.conjSub_mono hYO
     have hTY'' : σ.T ≤ Subgroup.normalizer (Y'' : Set G) := by
-      rw [← DataConstruction.conjSub_eq_self_of_mem hgT']
+      rw [← Omnibus.conjSub_eq_self hgT']
       exact DataConstruction.le_normalizer_conjSub (T_le_normalizer_closure_comp hσ hTX j)
     obtain ⟨R, hR, hY''R, hTR⟩ := exists_isSylowOf_normalized_ge_of_odd hr (isPGroup_T hσ)
       ((σ.T_le_N hσ).trans σ.N_le_normalizer_ON) σ.odd_card_ON hY''O
-      (DataConstruction.isPGroup_conjSub hYr g⁻¹) hTY''
+      (Conjugacy.isPGroup_conjSub hYr g⁻¹) hTY''
     have hrON : r ∣ Nat.card σ.ON := by
       have hR1 : R ≠ ⊥ := by
         intro h
         have : g⁻¹ * u * g⁻¹⁻¹ ∈ R :=
-          hY''R (DataConstruction.conj_mem_conjSub (Subgroup.subset_closure hu))
+          hY''R (Omnibus.conj_mem_conjSub (Subgroup.subset_closure hu))
         rw [h, Subgroup.mem_bot] at this
         apply hu1
         calc u = g * (g⁻¹ * u * g⁻¹⁻¹) * g⁻¹ := by group
@@ -282,7 +285,7 @@ theorem lemmaV43_ii (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21L
         exact absurd (Subgroup.card_eq_one.mp hk) hR1
       · exact dvd_pow_self r (Nat.succ_ne_zero k)
     have hu'R : g⁻¹ * u * g⁻¹⁻¹ ∈ R :=
-      hY''R (DataConstruction.conj_mem_conjSub (Subgroup.subset_closure hu))
+      hY''R (Omnibus.conj_mem_conjSub (Subgroup.subset_closure hu))
     have hu'1 : g⁻¹ * u * g⁻¹⁻¹ ≠ 1 := by
       intro h
       apply hu1
@@ -310,18 +313,18 @@ theorem lemmaV43_ii (hσ : σ.IsValid) (hII : σ.ChapterIIFacts) (hJ : σ.IsV21L
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact kleinFour_comm ht (Conjugacy.xs_mem_T j)
     have hTZ : σ.T ≤ Subgroup.normalizer (Z : Set G) :=
-      (le_inf hTX (le_normalizer_centralizer hTXj)).trans Subgroup.inf_normalizer_le_normalizer_inf
+      (le_inf hTX (le_normalizer_centralizer_of_le_normalizer hTXj)).trans Subgroup.inf_normalizer_le_normalizer_inf
     have hZr : IsPGroup r Z := hXr.to_le inf_le_left
     have hZ'u : conjSub g⁻¹ Z ≤ Subgroup.centralizer ({g⁻¹ * u * g⁻¹⁻¹} : Set G) := by
       rw [← DataConstruction.conjSub_centralizer_singleton]
-      exact DataConstruction.conjSub_mono hZu
+      exact Conjugacy.conjSub_mono hZu
     have hTZ' : σ.T ≤ Subgroup.normalizer (conjSub g⁻¹ Z : Set G) := by
-      rw [← DataConstruction.conjSub_eq_self_of_mem hgT']
+      rw [← Omnibus.conjSub_eq_self hgT']
       exact DataConstruction.le_normalizer_conjSub hTZ
-    have hZ'N := h23 _ hZ'u (DataConstruction.isPGroup_conjSub hZr g⁻¹) hTZ'
+    have hZ'N := h23 _ hZ'u (Conjugacy.isPGroup_conjSub hZr g⁻¹) hTZ'
     have hZNj : Z ≤ σ.Ns j := by
       rw [hNj, ← DataConstruction.conjSub_conjSub_inv g Z]
-      exact DataConstruction.conjSub_mono hZ'N
+      exact Conjugacy.conjSub_mono hZ'N
     have hyZ : y ∈ Z := ⟨hy.1, hyc⟩
     have hyc' : σ.xs j * y = y * σ.xs j :=
       (Subgroup.mem_centralizer_singleton_iff.mp (hZNj hyZ)).symm

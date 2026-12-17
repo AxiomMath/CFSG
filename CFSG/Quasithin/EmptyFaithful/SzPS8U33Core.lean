@@ -64,7 +64,7 @@ theorem OvgSetting.false_of_u33
   have hTK : T ≤ K := Subgroup.map_le_range ρ _
   have hTΓ : T ≤ Γ := hTK.trans hKΓ
   obtain ⟨T1, hT1syl, hTT1⟩ :=
-    CFSG.QuasithinUnique.EscapingLocal.exists_isSylowTwoOf_ge hTΓ hT2
+    Loc442Q.exists_sylowTwo_ge hTΓ hT2
   obtain ⟨v', S'⟩ := S.exists_of_sylow hT1syl
   obtain ⟨N, hNΓ, hNn, hN1, hF⟩ := S'.exists_normal
   have hTT1K : T1 ⊓ K = T := by

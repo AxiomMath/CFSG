@@ -97,17 +97,17 @@ theorem qtwoD5_join_type (hTBF : GGTBFixInput) (hWI : GGNbrInnerWeylInput)
   · obtain ⟨e, -⟩ := hE6
     have hcard : Nat.card ↥W = 51840 := by
       rw [← Nat.card_congr e.toEquiv]
-      exact CFSG.StandardType.card_coxeterE6_group
+      exact OrthF3.ct_od2_card_coxeterE6
     omega
   · obtain ⟨e, -⟩ := hE7
     have hcard : Nat.card ↥W = 2903040 := by
       rw [← Nat.card_congr e.toEquiv]
-      exact CFSG.StandardType.card_coxeterE7_group
+      exact OrthF3.ct_od2_card_coxeterE7
     omega
   · obtain ⟨e, -⟩ := hE8
     have hcard : Nat.card ↥W = 696729600 := by
       rw [← Nat.card_congr e.toEquiv]
-      exact CFSG.StandardType.card_coxeterE8_group
+      exact OrthF3.ct_od2_card_coxeterE8
     omega
   · have hle : Nat.card Bs ≤ 3 ^ 4 := by
       have h := SpJoinRefl.card_le_pow_of_weylOfType hF4 hfix

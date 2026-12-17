@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.SimplyLacedFieldTwoCoverDecomp
 public import CFSG.LieType.Chevalley.ExceptionalG2F4ModelSchreier
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -25,7 +26,7 @@ variable [CharP K 2]
   mul_self α _ := Subtype.ext (by
     rw [Subgroup.coe_mul, Subgroup.coe_one, ← pinnedX_add, CharTwo.add_self_eq_zero, pinnedX_zero])
   comm α β hα hβ hne h0 := by
-    have hsl := simplyLaced_of_tag hτ
+    have hsl := StandardType.GGK0LQ.lqKindA_symm_one hτ
     have hτ' : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8 := Or.inr hτ
     by_cases hab : α = β
     · rw [hab]
@@ -34,10 +35,10 @@ variable [CharP K 2]
         (Subgroup.subset_closure ⟨1, rfl⟩)
       exact Subtype.ext h.eq
   commutator α β hα hβ h := by
-    have hsl := simplyLaced_of_tag hτ
+    have hsl := StandardType.GGK0LQ.lqKindA_symm_one hτ
     have hτ' : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8 := Or.inr hτ
     have hab : α ≠ β := fun e => by
-      rw [e, iform_self_eq_two hsl hβ] at h
+      rw [e, StandardType.TableBExcTwo.iform_self_eq_two_of_isRoot hsl hβ] at h
       exact absurd h (by decide)
     have hne : α ≠ -β := ne_neg_of_iform hsl hβ (by omega)
     obtain ⟨hC, hF⟩ := (simply_laced_root_commutator_unit τ hτ' hα hβ hab hne).1
@@ -91,10 +92,10 @@ theorem ker_eq_bot_of_adjointGroup_two
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hUp, hUi⟩ := isPGroup_and_not_dvd_index 2 (posUnipotent_le_adjointGroup (K := K))
     (card_posUnipotent (τ := τ) (K := K))
-  refine (adjointRoots hτ).ker_eq_bot (simplyLaced_of_tag hτ) (hasDecomp hτ)
+  refine (adjointRoots hτ).ker_eq_bot (StandardType.GGK0LQ.lqKindA_symm_one hτ) (hasDecomp hτ)
     ((posUnipotent τ K).subgroupOf (adjointGroup τ K)) ⟨hUp.toSylow hUi, by simp⟩
     (posUnipotent_le_closure hK hτ) ?_ hη hC h2
-  rw [card_subgroupOf_of_le (posUnipotent_le_adjointGroup (K := K)), card_posUnipotent, hK]
+  rw [natCard_subgroupOf_eq_natCard_of_le (posUnipotent_le_adjointGroup (K := K)), card_posUnipotent, hK]
 
 end CFSG.LieType.Chevalley.SimplyLacedCover
 

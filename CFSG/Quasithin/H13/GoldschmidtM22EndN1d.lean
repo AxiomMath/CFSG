@@ -6,6 +6,8 @@ public import CFSG.Quasithin.H13.GoldschmidtM22EndLin
 public import CFSG.Quasithin.H13.GoldschmidtM22EndN1
 public import CFSG.Quasithin.H13.GoldschmidtM22EndN1a
 public import CFSG.Quasithin.Vol2.Ch12Sec2H3
+import CFSG.Mathlib.GroupTheory.Perm.Support
+import CFSG.Shared.GH74.M12.HypGroup
 
 public section
 
@@ -82,7 +84,7 @@ theorem endN1 (hG : G64Out) (h622 : Stmt6_2_2) (h629 : Stmt6_2_9)
       subst hn2'
       obtain ⟨e₃⟩ := GL4.nonempty_gl2_mulEquiv_perm3
       have hsw : ((e.trans e₃) ⟨rep T L V a, ⟨a, rfl⟩⟩).IsSwap := by
-        refine isSwap_of_sq_fin3 _ ?_ ?_
+        refine isSwap_of_mul_self_eq_one_fin_three _ ?_ ?_
         · intro h1
           have := (e.trans e₃).injective (h1.trans (map_one _).symm)
           exact ha1 (congrArg Subtype.val this)

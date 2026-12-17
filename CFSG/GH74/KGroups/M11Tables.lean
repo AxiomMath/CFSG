@@ -12,8 +12,9 @@ public meta import CFSG.GH74.KGroups.Checks2
 public meta import CFSG.GH74.KGroups.M11
 public import CFSG.GH74.KGroups.M11TablesInputs
 public meta import CFSG.GH74.KGroups.M11TablesInputs
-public import Certificates.Certificate5125
 public import Certificates.Certificate5126
+import Certificates.Kernel.KGroupsE.K5126
+import Certificates.Kernel.Misc.KGroups.M11Valid
 
 public section
 
@@ -38,7 +39,7 @@ theorem QS_le_check : leCheck QS Q = true :=
 
 theorem QS_le :
     QS.originalSubgroup ≤ Q.originalSubgroup :=
-  leCheck_sound QS Q Q_ok QS_le_check
+  leCheck_sound QS Q CertificateChecks.KernelMisc.M11C.valid QS_le_check
 
 theorem inv_ok :
     invConjCheck (elemsT Q) t0 = true :=
@@ -47,11 +48,6 @@ theorem inv_ok :
 theorem small_ok :
     smallCheck (elemsT QS) s0 = true :=
   Certificates.certificate5126.2.2.1
-
-theorem sd16_rels :
-    sR ^ 8 = 1 ∧ sT ^ 2 = 1 ∧ sT * sR * sT⁻¹ = sR ^ 3 ∧
-    (∀ i : Fin 8, ∀ e : Fin 2, sR ^ (i : ℕ) * sT ^ (e : ℕ) = 1 → i = 0 ∧ e = 0) :=
-  Certificates.certificate5126.2.2.2.1
 
 theorem card_S : Nat.card QS.originalSubgroup = 2 ^ 4 := by
   rw [card_group QS QS_ok, QS_valid.2]
@@ -75,19 +71,19 @@ variable {K : Type} [Group K] (e : K ≃* Q.originalSubgroup)
 include e
 
 theorem card_K : Nat.card K = 2 ^ 4 * 495 := by
-  rw [Nat.card_congr e.toEquiv, card_group Q Q_ok, Q_valid.2]
+  rw [Nat.card_congr e.toEquiv, card_group Q CertificateChecks.KernelMisc.M11C.valid, Q_valid.2]
   norm_num
 
 theorem finite_K' : Finite K := Finite.of_equiv Q.originalSubgroup e.symm.toEquiv
 
 theorem one_class :
     ∀ u v : K, orderOf u = 2 → orderOf v = 2 → ∃ g : K, g * u * g⁻¹ = v :=
-  one_class_of_model Q.originalSubgroup e t0 (invConjCheck_sound Q Q_ok inv_ok)
+  one_class_of_model Q.originalSubgroup e t0 (invConjCheck_sound Q CertificateChecks.KernelMisc.M11C.valid inv_ok)
 
 theorem sylow_sd16 : ∀ T : Sylow 2 K,
     Nonempty (↥(T : Subgroup K) ≃* CFSG.Open.SemidihedralGroup 4) := by
   have : Finite K := finite_K' e
-  have hrel := sd16_rels
+  have hrel := CertificateChecks.KernelKGroupsE.rel_5126K
   have hsR : sR ∈ QS.originalSubgroup := by
     rw [QS_closure]; exact Subgroup.subset_closure (Set.mem_insert _ _)
   have hsT : sT ∈ QS.originalSubgroup := by

@@ -36,7 +36,7 @@ structure GlueSetting (J B : Subgroup X) (zb : X) : Prop where
     ∀ k ∈ (T : Subgroup X), k ∈ centralizer (J : Set X) → k = 1 ∨ k = zb
 
 theorem cycleType_swap_mul_swap_of_sq {i j k l : Fin 9}
-    (h : (swap i j * swap k l) ^ 2 = 1 ∧ (swap i j * swap k l).support.card = 2 * 2) :
+    (h : (swap i j * swap k l) ^ 2 = 1 ∧ (swap i j * swap k l).supportFinset.card = 2 * 2) :
     (swap i j * swap k l).cycleType = {2, 2} := by
   rw [← multiset_replicate_two_two, cycleType_eq_replicate_iff_of_sq_eq_one h.1]
   exact h.2

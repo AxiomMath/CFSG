@@ -14,32 +14,11 @@ namespace Sec526
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem card_sup_mul_card_inf_of_normalizes {A B : Subgroup G}
-    (h : A ≤ Subgroup.normalizer (B : Set G)) :
-    Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) = Nat.card A * Nat.card B := by
-  have : (B.subgroupOf A).Normal := Subgroup.normal_subgroupOf_of_le_normalizer h
-  have : (B.subgroupOf (A ⊔ B)).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer h
-  have e : B.relIndex (A ⊔ B) = B.relIndex A :=
-    Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient A B h).toEquiv.symm
-  have h1 := Subgroup.relIndex_mul_card (H := B) (K := A ⊔ B)
-  have h2 := Subgroup.relIndex_mul_card (H := B) (K := A)
-  rw [inf_eq_left.mpr (le_sup_right : B ≤ A ⊔ B), e] at h1
-  rw [inf_comm] at h2
-  rw [← h1, ← h2]
-  ring
-
-theorem card_eq_of_isSylowTwoOf {S H : Subgroup G} (h : IsSylowTwoOf S H) :
-    Nat.card S = 2 ^ (Nat.card H).factorization 2 := by
-  have h1 := card_eq_two_pow_of_odd_index (T := S.subgroupOf H)
-    (h.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe h.1).symm) h.2.2
-  rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe h.1).toEquiv] at h1
-
 theorem factorization_two_card_eq {X : Type*} [Group X] [Finite X] (N : Subgroup X) :
     (Nat.card X).factorization 2 = (Nat.card N).factorization 2 +
       (Nat.card (X ⧸ N)).factorization 2 := by
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup N,
-    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, add_comm]
+    Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, add_comm]
 
 theorem card_eq_two_pow_factorization {X : Type*} [Group X] [Finite X] (hX : IsPGroup 2 X) :
     Nat.card X = 2 ^ (Nat.card X).factorization 2 := by
@@ -83,7 +62,7 @@ theorem factorization_two_card_SL3 {F : Type} [Field F] [Finite F] {k : ℕ} (hk
     rw [h]
     exact dvd_zero 2
   rw [Nat.factorization_mul (pow_ne_zero _ (by omega)) hne,
-    Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hodd, add_zero, hqdef, ← pow_mul,
+    add_apply, Nat.factorization_eq_zero_of_not_dvd hodd, add_zero, hqdef, ← pow_mul,
     Nat.Prime.factorization_pow Nat.prime_two]
   simp [mul_comm]
 
@@ -177,7 +156,7 @@ theorem rank2_facts
   have hR₀L : ⁅R ⊓ L₂, L₂⁆ ≠ ⊥ := by
     intro h0
     apply hRL
-    refine commutator_eq_bot_of_perfect hperf (eq_bot_iff.mpr ?_)
+    refine commutator_eq_bot_of_commutator_commutator_eq_bot hperf (eq_bot_iff.mpr ?_)
     rw [← h0]
     exact Subgroup.commutator_mono hRLle le_rfl
   have hPN : P ≤ Subgroup.normalizer (L₂ : Set G) := by
@@ -191,7 +170,7 @@ theorem rank2_facts
     have h1 := A4.isSylowTwoOf_inf_normal hTKP (hL₂eq ▸ perfectCore_le P) hPN
     rwa [inf_assoc, inf_eq_right.mpr hL₂K] at h1
   have hcL : Nat.card ↥(T ⊓ L₂) = Nat.card ↥(pCoreOf 2 L₂) * 2 ^ k := by
-    rw [card_eq_of_isSylowTwoOf hTL, factorization_two_card_eq (Open.pCore 2 ↥L₂),
+    rw [q_card_of_isSylowTwoOf hTL, factorization_two_card_eq (Open.pCore 2 ↥L₂),
       hL₂q.card (by omega), pow_add]
     have hQ : Nat.card ↥(Open.pCore 2 ↥L₂) = Nat.card ↥(pCoreOf 2 L₂) :=
       Nat.card_congr ((Open.pCore 2 ↥L₂).equivMapOfInjective L₂.subtype
@@ -209,19 +188,19 @@ theorem rank2_facts
       rw [h0]
       exact dvd_zero 2
     rw [Nat.factorization_mul (pow_ne_zero _ two_ne_zero) hne,
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hodd, add_zero,
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hodd, add_zero,
       Nat.Prime.factorization_pow Nat.prime_two]
     simp
   have hcK : Nat.card ↥(T ⊓ K) =
       Nat.card ↥R * 2 ^ (Nat.card (O2Q K)).factorization 2 := by
-    rw [card_eq_of_isSylowTwoOf hTK, factorization_two_card_eq (CFSG.pCore 2 ↥K), pow_add]
+    rw [q_card_of_isSylowTwoOf hTK, factorization_two_card_eq (CFSG.pCore 2 ↥K), pow_add]
     have hQ : Nat.card ↥(CFSG.pCore 2 ↥K) = Nat.card ↥R := by
       exact Nat.card_congr ((Open.pCore 2 ↥K).equivMapOfInjective K.subtype
         K.subtype_injective).toEquiv
     have hp : IsPGroup 2 ↥(CFSG.pCore 2 ↥K) := by
       exact CFSG.LieType.BorelTits.pCore_isPGroup (G := ↥K) 2
     rw [← hQ, ← card_eq_two_pow_factorization hp]
-  have hprod := card_sup_mul_card_inf_of_normalizes (A := T ⊓ L₂) (B := R)
+  have hprod := L32A.TJ1.card_sup_mul_card_inf (X := T ⊓ L₂) (N := R)
     ((inf_le_right.trans hL₂K).trans (le_normalizer_pCoreOf 2 K))
   have hinf : T ⊓ L₂ ⊓ R = R ⊓ L₂ := by
     rw [inf_comm, ← inf_assoc, inf_eq_left.mpr (hOS.trans inf_le_left)]

@@ -71,13 +71,6 @@ theorem card_fix_z : Nat.card {w : Row // w ∈ orbit J v ∧ z • w = w} = 523
     show (5 : ℕ) < 7 by norm_num, show (6 : ℕ) < 7 by norm_num, dite_eq_left]
   omega
 
-theorem card_fix_tJ :
-    Nat.card {w : Row // w ∈ orbit J v ∧ CFSG.Quasithin.H13.J4.tJ • w = w} = 52349 := by
-  rw [CFSG.Sporadic.J4.Struct.card_fix_conj (orbit J v)
-    (fun g x hx => by obtain ⟨k, rfl⟩ := hx; exact ⟨g * k, mul_smul g k v⟩)
-    CFSG.Quasithin.H13.J4.isConj_tJ_e1]
-  exact card_fix_z
-
 end CertificateChecks.KernelJ4Count
 
 end

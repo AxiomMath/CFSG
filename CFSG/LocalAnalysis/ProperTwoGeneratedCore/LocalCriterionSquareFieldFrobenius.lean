@@ -3,6 +3,7 @@ module
 import all CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldArithmetic
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldArithmetic
 public import Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 

@@ -3,6 +3,7 @@ module
 public import CFSG.Fischer.F4
 public import CFSG.RankThree.PartOne.KF.UnitaryTorus
 import all CFSG.Fischer.F4
+import CFSG.Init.Core
 
 public section
 
@@ -20,20 +21,10 @@ private theorem exists_f4_unit_of_order_three : ∃ u : F4ˣ, u ^ 3 = 1 ∧ u �
   · simpa using congrArg Units.val h
   · simpa using congrArg Units.val h
 
-private theorem exists_fin_six_avoiding_four (i j k l : Fin 6) :
-    ∃ a : Fin 6, a ≠ i ∧ a ≠ j ∧ a ≠ k ∧ a ≠ l := by
-  obtain ⟨a, -, ha⟩ := Finset.exists_mem_notMem_of_card_lt_card
-    (s := ({i, j, k, l} : Finset (Fin 6))) (t := Finset.univ) (by
-      have := Finset.card_le_four (a := i) (b := j) (c := k) (d := l)
-      simp only [Finset.card_univ, Fintype.card_fin]
-      omega)
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at ha
-  exact ⟨a, ha.1, ha.2.1, ha.2.2.1, ha.2.2.2⟩
-
 private theorem exists_torus_vec_violating_relation (i j k l : Fin 6) (hij : i ≠ j) (hlj : l ≠ j) :
     ∃ v ∈ torusVec 3 6 F4, v j * v k ≠ v i * v l := by
   obtain ⟨u, hu3, hu1, hu2⟩ := exists_f4_unit_of_order_three
-  obtain ⟨a, hai, haj, hak, hal⟩ := exists_fin_six_avoiding_four i j k l
+  obtain ⟨a, hai, haj, hak, hal⟩ := u62lb_phi_exists_fifth i j k l
   refine ⟨torusElt j a u, CFSG.RankThree.PartOne.KFU.torusElt_mem haj.symm hu3, ?_⟩
   rw [CFSG.RankThree.PartOne.KFU.torusElt_apply_left haj.symm,
     CFSG.RankThree.PartOne.KFU.torusElt_apply_other hij hai.symm,

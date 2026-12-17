@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.BHS6.SixTwelveC
+import CFSG.Shared.Open.LocalVocabulary_7
+import CFSG.Shared.RankThree.PartOne.S9.Defs
 
 public section
 
@@ -23,12 +25,12 @@ theorem pCoreOf_le_of_le_block (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : IsB
   obtain ⟨s, hs, hFs⟩ := hF
   have hT' : IsSylowTwoOf T G := isSylowTwoOf_of_isSylowOf hT
   have hS : IsSylowOf 2 (A1b.conjSub s T) G :=
-    isSylowOf_of_isSylowTwoOf (isSylowTwoOf_conjSub_of_mem hT' hs)
+    AGLEmbedding.LocalCGT.isSylowOf_of_isSylowTwoOf (isSylowTwoOf_conjSub_of_mem hT' hs)
   rcases six_seven_of_le_R hG hT hE ⟨s, hs, hFs⟩ (hFE.trans Subgroup.le_normalizer)
     (hFE.trans le_sup_right) with h | ⟨-, h⟩
   · exfalso
     have hle : ⁅pCoreOf 2 F, F⁆ ≤ ⁅E, F⁆ :=
-      Subgroup.commutator_mono ((pCoreOf_le_self F).trans hFE) le_rfl
+      Subgroup.commutator_mono ((LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le F).trans hFE) le_rfl
     rw [h, le_bot_iff, hFs.perfect] at hle
     exact pCoreOf_ne_bot hFs (charTwo_of_isBTBlock hG hS hFs) hle
   · exact h
@@ -47,7 +49,7 @@ theorem inf_centralizer_pCoreOf_nested (hG : CharTwo G) (hT : IsSylowOf 2 T G)
         ((CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 E).to_le inf_le_right)
       intro f hf
       exact Subgroup.inf_normalizer_le_normalizer_inf
-        ⟨Subgroup.le_normalizer hf, hFE.trans (le_normalizer_pCoreOf_self E) hf⟩
+        ⟨Subgroup.le_normalizer hf, hFE.trans (AGLEmbeddingD2.le_normalizer_twoCore E) hf⟩
     exact hN ⟨hx.1, hxW⟩
   · intro x hx
     exact Subgroup.mem_inf.mpr ⟨CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 F hx,
@@ -59,7 +61,7 @@ theorem commutator_pCoreOf_le_nested (hG : CharTwo G) (hT : IsSylowOf 2 T G)
   obtain ⟨s, hs, hFs⟩ := hF
   have hT' : IsSylowTwoOf T G := isSylowTwoOf_of_isSylowOf hT
   have hS : IsSylowOf 2 (A1b.conjSub s T) G :=
-    isSylowOf_of_isSylowTwoOf (isSylowTwoOf_conjSub_of_mem hT' hs)
+    AGLEmbedding.LocalCGT.isSylowOf_of_isSylowTwoOf (isSylowTwoOf_conjSub_of_mem hT' hs)
   exact (Subgroup.commutator_mono le_rfl (pCoreOf_le_pCoreOf_G hG hT hE)).trans
     (commutator_pCoreOf_le hS hFs)
 
@@ -70,8 +72,8 @@ theorem exists_mul_of_mem_autPre {V F : Subgroup Γ} {x : Γ} (hx : x ∈ autPre
   obtain ⟨e, he, hee⟩ := mem_autOn_iff.mp hxE
   refine ⟨e, he, ?_⟩
   have hact : ∀ v : ↥V, (e : Γ) * v * (e : Γ)⁻¹ = x * v * x⁻¹ := fun v =>
-    (conjAct_apply' V e v).trans ((congrArg (fun a : MulAut ↥V => ((a v : ↥V) : Γ)) hee).trans
-      (conjAct_apply' V ⟨x, hxN⟩ v).symm)
+    (AutOn.coe_conjAct_apply V e v).trans ((congrArg (fun a : MulAut ↥V => ((a v : ↥V) : Γ)) hee).trans
+      (AutOn.coe_conjAct_apply V ⟨x, hxN⟩ v).symm)
   rw [Subgroup.mem_centralizer_iff]
   intro v hv
   have hu : (e : Γ)⁻¹ * v * (e : Γ) ∈ V := by
@@ -125,8 +127,8 @@ theorem mem_normalizer_of_conjAct (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : 
   set Pre : Subgroup Γ := E ⊓ autPre W (autOn F W) with hPre
   have hFPre : F ≤ Pre := fun x hx =>
     Subgroup.mem_inf.mpr ⟨hFE hx, mem_autPre.mpr
-      ⟨(hFE.trans (le_normalizer_pCoreOf_self E)) hx,
-        mem_autOn_iff.mpr ⟨⟨x, (hFE.trans (le_normalizer_pCoreOf_self E)) hx⟩, hx, rfl⟩⟩⟩
+      ⟨(hFE.trans (AGLEmbeddingD2.le_normalizer_twoCore E)) hx,
+        mem_autOn_iff.mpr ⟨⟨x, (hFE.trans (AGLEmbeddingD2.le_normalizer_twoCore E)) hx⟩, hx, rfl⟩⟩⟩
   have hsq : ∀ x ∈ Pre, x ^ 2 ∈ F := by
     intro x hx
     obtain ⟨f, hf, hc⟩ := exists_mul_of_mem_autPre hx.2
@@ -175,7 +177,7 @@ theorem mem_normalizer_of_conjAct (hG : CharTwo G) (hT : IsSylowOf 2 T G) (hE : 
   have h2 : A1b.conjSub y⁻¹ Pre ≤ Pre := by
     rintro _ ⟨x, hx, rfl⟩
     exact hPreN y⁻¹ hyiE hyi hyi' x hx
-  refine mem_normalizer_of_conjSub_le ?_ ?_
+  refine FourTwoTools.mem_normalizer_of_conjSub_le ?_ ?_
   · rw [← hFeq, ← opResidual_conjSub]
     exact opResidual_mono 2 h1
   · rw [← hFeq, ← opResidual_conjSub]

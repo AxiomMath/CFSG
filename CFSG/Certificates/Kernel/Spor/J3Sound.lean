@@ -10,7 +10,9 @@ public import CFSG.Certificates.Kernel.Spor.RawDefs
 public import CFSG.Certificates.Kernel.Spor.TBfsSound
 public import Certificates.Data.Kernel.Spor.PChain
 public import Mathlib.Algebra.Group.Nat.Defs
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Tactic.Bound.Init
 public import Mathlib.Tactic.Finiteness.Attr
 public import Mathlib.Tactic.SetLike
@@ -22,10 +24,6 @@ namespace CFSG.KS.J3S
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.PEnum CFSG.KS.PC CFSG.KS.TBfs CFSG.Perm.Native
   CFSG.Sporadic.Th.Native CFSG.Sporadic.J3.Native
-
-theorem payRun_eq (d : Nat) (cs : List Char) :
-    rowsOfPayload d (String.ofList cs) = CFSG.KS.Raw.unpack d d (CFSG.KS.SporSch.payRun d cs 0 0 0) :=
-  CFSG.KS.SporSch.F2P.payRun_rowsJ3 d cs
 
 theorem sorted_sound {d n : Nat} {cA cB : Array Nat} {v0 : Nat} {PL TA TB BO BOI BQ : Nat → Nat}
     (hn : 0 < n ∧ n < 2 ^ 30)

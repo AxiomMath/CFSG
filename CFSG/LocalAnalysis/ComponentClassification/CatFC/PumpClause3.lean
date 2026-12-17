@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.PumpArms
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.HNCenter
+import CFSG.Shared.LocalAnalysis.AGLEmbedding.KFactProofs.P1ThreeSporOrders
 
 public section
 

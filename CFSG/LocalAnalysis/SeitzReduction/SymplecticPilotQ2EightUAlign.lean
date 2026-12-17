@@ -62,7 +62,7 @@ theorem conj_ctuEmbed_permSp_apply (π : Equiv.Perm (Fin 4)) (x : SU σ (2 * 4 +
         Matrix (Fin (2 * 4 + 0)) (Fin (2 * 4 + 0)) F) (ctuPermCoord π⁻¹ a)
           (ctuPermCoord π⁻¹ b) := by
   classical
-  rw [← map_inv, ← permSp_inv_eightU]
+  rw [← map_inv, ← permSp_inv]
   simp only [Subgroup.coe_mul, Units.val_mul, Matrix.mul_apply, mat_ctuEmbed_permSp]
   rw [Finset.sum_eq_single (ctuPermCoord π⁻¹ b)]
   · rw [Finset.sum_eq_single (ctuPermCoord π⁻¹ a)]
@@ -148,7 +148,7 @@ theorem permSp_swap_mem_spBlock_eightU (a b : Fin 4) :
 
 theorem permSp_swap_mul_self (a b : Fin 4) :
     permSp K (Equiv.swap a b) * permSp K (Equiv.swap a b) = 1 := by
-  rw [← permSp_mul_eightU, Equiv.swap_mul_self, permSp_one_eightU]
+  rw [← permSp_mul, Equiv.swap_mul_self, permSp_one]
 
 theorem permSp_swap_inv (a b : Fin 4) :
     (permSp K (Equiv.swap a b))⁻¹ = permSp K (Equiv.swap a b) :=
@@ -159,7 +159,7 @@ theorem permSp_swap_zero_eq {k l : Fin 4} (hl : l ≠ 0) (hkl : k ≠ l) :
       permSp K (Equiv.swap 0 k) * permSp K (Equiv.swap k l) * permSp K (Equiv.swap 0 k) := by
   have h := Equiv.swap_apply_apply (Equiv.swap (0 : Fin 4) k) k l
   rw [Equiv.swap_apply_right, Equiv.swap_apply_of_ne_of_ne hl hkl.symm, Equiv.swap_inv] at h
-  rw [h, permSp_mul_eightU, permSp_mul_eightU]
+  rw [h, permSp_mul, permSp_mul]
 
 end Swaps
 

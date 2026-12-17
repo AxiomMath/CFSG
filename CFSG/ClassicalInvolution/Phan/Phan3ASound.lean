@@ -129,3 +129,20 @@ theorem phanP_mk_u2 : phanP (PresentedGroup.mk _ (FreeGroup.mk phanA3U2)) = 1 :=
   wordVal_x4_phanA3U2
 
 end CFSG.ClassicalInvolution.Phan.Q3G
+
+end
+
+namespace CFSG.KD.PhanD4Dce
+open CFSG.CosetTable
+open CFSG.ClassicalInvolution.Phan.Q3G
+
+public theorem wordVal_of {m : ℕ} {ws : List (List (Fin m × Bool))} (w : List (Fin m × Bool)) :
+    wordVal (fun i => (PresentedGroup.of i : PG m ws)) w =
+      PresentedGroup.mk {r | r ∈ ws.map FreeGroup.mk} (FreeGroup.mk w) := by
+  have hf : FreeGroup.lift (fun i => (PresentedGroup.of i : PG m ws)) =
+      PresentedGroup.mk {r | r ∈ ws.map FreeGroup.mk} :=
+    FreeGroup.ext_hom _ _ fun i => by rw [FreeGroup.lift_apply_of]; rfl
+  rw [← hf, FreeGroup.lift_mk]
+  rfl
+
+end CFSG.KD.PhanD4Dce

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommFieldFusionBridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -80,7 +82,7 @@ theorem sixFF_ff8_factor6 (hS : SCSetting L K n φ t i) (hH : SixHConclusion φ 
     have hu' : w φ i.swap * u * (w φ i.swap)⁻¹ ∈ U φ i := FullCenterWeyl.mem_map_conj_inv.mp hu
     have hA : u ∈ A φ i.swap := by
       have h1' := FullCenterWeyl.conj_w_mem_A hFC i.swap
-        (pull_mono φ (center_le_rootA i.swap) (pull_mono φ (rootU_le_center i) hu'))
+        (pull_mono φ (center_le_rootA i.swap) (pull_mono φ (OneAxisRadical.rootU_le_center i) hu'))
       have e : w φ i.swap * (w φ i.swap * u * (w φ i.swap)⁻¹) * (w φ i.swap)⁻¹ = u := by
         rw [hwinv]
         calc w φ i.swap * (w φ i.swap * u * w φ i.swap) * w φ i.swap
@@ -101,9 +103,9 @@ theorem sixFF_ff8_factor6 (hS : SCSetting L K n φ t i) (hH : SixHConclusion φ 
           have hyD : y ∈ Dstar φ t i := by
             have := (Dstar φ t i).mul_mem ((Dstar φ t i).inv_mem (hMD hm)) hd
             simpa using this
-          exact mul_mem (mem_sup_left hm) (mem_sup_right (mem_inf.mpr ⟨hyD, hy⟩))
+          exact mul_mem (Subgroup.mem_sup_left hm) (Subgroup.mem_sup_right (mem_inf.mpr ⟨hyD, hy⟩))
         · exact sup_le hMD inf_le_left
-      have hc := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+      have hc := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
         (A := Mhat φ t i i) (B := Dstar φ t i ⊓ Y₃) hBM
       rw [← hDeq, hMB, card_bot, mul_one, hH.card_Dstar, SixF.card_Mhat hFC i hne hbot] at hc
       have hq : 0 < Nat.card K ^ 7 := pow_pos Nat.card_pos 7
@@ -121,9 +123,9 @@ theorem sixFF_ff8_factor6 (hS : SCSetting L K n φ t i) (hH : SixHConclusion φ 
     (Subgroup.normal_subgroupOf_iff_le_normalizer (RootStandard.W_le_V hFC i hne hbot i)).mp hWN
   have hY₃NY₂ : Y₃ ≤ normalizer (Y₂ : Set G) := by
     rintro _ ⟨y, hy, rfl⟩
-    exact ffTorus_normalizer_map_conj (hVNW hy) _
+    exact conj_mem_normalizer_map (hVNW hy) _
   have hY₃NC₁ : Y₃ ≤ normalizer ((Dstar φ t i ⊔ Y₂ : Subgroup G) : Set G) :=
-    ffTorus_le_normalizer_sup hY₃ND hY₃NY₂
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hY₃ND hY₃NY₂
   have hC₁Y₃ : (Dstar φ t i ⊔ Y₂) ⊓ Y₃ = Y₂ := by
     apply le_antisymm
     · intro z hz
@@ -142,17 +144,17 @@ theorem sixFF_ff8_factor6 (hS : SCSetting L K n φ t i) (hH : SixHConclusion φ 
   have hμ'D : ∀ l, μ' l ∈ normalizer (Dstar φ t i : Set G) := fun l =>
     hH.normal_Dstar.2.2 (hμ'J l)
   have hμ'Y₂ : ∀ l, μ' l ∈ normalizer (Y₂ : Set G) := fun l =>
-    ffTorus_normalizer_map_conj (X := Wk φ t i)
+    conj_mem_normalizer_map (X := Wk φ t i)
       (ffTorus_normalizer_of_conj (hμJ l)
         (fun g hg x hx => FullCenterTorus.conj_torus_mem_W hFC i hg hx)) (w φ i.swap)⁻¹
   have hμ'Y₃ : ∀ l, μ' l ∈ normalizer (Y₃ : Set G) := fun l =>
-    ffTorus_normalizer_map_conj (X := Vtor φ t i i)
+    conj_mem_normalizer_map (X := Vtor φ t i i)
       (RootStandard.J_le_normalizer_V hFC i hne hbot i (hμJ l)) (w φ i.swap)⁻¹
   have hμ'C₁ : ∀ l, μ' l ∈ normalizer ((Dstar φ t i ⊔ Y₂ : Subgroup G) : Set G) := fun l =>
-    ffTorus_le_normalizer_sup (zpowers_le.mpr (hμ'D l)) (zpowers_le.mpr (hμ'Y₂ l))
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (zpowers_le.mpr (hμ'D l)) (zpowers_le.mpr (hμ'Y₂ l))
       (mem_zpowers _)
   have hμ'S : ∀ l, μ' l ∈ normalizer (S φ t i : Set G) := fun l =>
-    ffTorus_le_normalizer_sup (zpowers_le.mpr ((hH.normal_Mhat Axis.one).2.2 (hμ'J l)))
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (zpowers_le.mpr ((hH.normal_Mhat Axis.one).2.2 (hμ'J l)))
       (zpowers_le.mpr ((hH.normal_Mhat Axis.two).2.2 (hμ'J l))) (mem_zpowers _)
   have hY₂S : Y₂ ≤ S φ t i := hY₂Y₃.trans hY₃S
   have hC₁S : Dstar φ t i ⊔ Y₂ ≤ S φ t i := sup_le hDS hY₂S
@@ -171,7 +173,7 @@ theorem sixFF_ff8_factor6 (hS : SCSetting L K n φ t i) (hH : SixHConclusion φ 
     refine ScalarLayer.of_sup (Y := Y₃) (cY := cY₃) hC₁S hY₃S (fun x hx => ?_)
       (fun y hy m hm => ?_) hμ'C₁ hμ'Y₃ ?_
     · obtain ⟨m, hm, y, hy, rfl⟩ := hSprod x hx
-      exact ⟨m, mem_sup_left (hMD hm), y, hy, rfl⟩
+      exact ⟨m, Subgroup.mem_sup_left (hMD hm), y, hy, rfl⟩
     · exact (mem_normalizer_iff.mp (hY₃NC₁ hy) m).mp hm
     · rw [hC₁Y₃]
       exact hcY₃

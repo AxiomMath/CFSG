@@ -3,91 +3,13 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGHalfJoinDefs
 public import CFSG.LocalAnalysis.StandardType.GGHalfCentralizer
 public import CFSG.LocalAnalysis.StandardType.GGHalfFrame
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
 namespace CFSG.StandardType
 
 open CFSG.Assembly CFSG.LieType.Universal.SpecialLinear Matrix GGHalf
-
-private theorem slConj_one_add_one_f2 : (1 : F2) + 1 = 0 := by
-  linear_combination gf2_two
-
-private theorem slConj_transvection_self_mul {N : ℕ} {i j : Fin N} (hij : i ≠ j) :
-    SpecialLinearGroup.transvection hij (1 : F2) * SpecialLinearGroup.transvection hij 1 = 1 := by
-  rw [← SpecialLinearGroup.transvection_add, slConj_one_add_one_f2]
-  exact SpecialLinearGroup.transvection_coeff_zero hij
-
-private theorem slConj_omegaBlock_eq_tv_mul (n : ℕ) (k : Fin n) :
-    omegaBlock n k =
-      SpecialLinearGroup.transvection
-          (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne (1 : F2) *
-        SpecialLinearGroup.transvection
-          ((show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne.symm) 1 := by
-  rw [omegaBlock, ← slPerm_swap_castSucc_succ gf2_two k,
-    slPerm_swap_eq_transvections gf2_two
-      (show k.castSucc < k.succ from Fin.castSucc_lt_succ).ne,
-    mul_assoc, slConj_transvection_self_mul _, mul_one]
-
-private theorem slConj_transvection_prod_coe {N : ℕ} {i j : Fin N} (hij : i ≠ j) :
-    ((SpecialLinearGroup.transvection hij (1 : F2) *
-        SpecialLinearGroup.transvection hij.symm 1 : SpecialLinearGroup (Fin N) F2) :
-        Matrix (Fin N) (Fin N) F2) =
-      1 + Matrix.single i j (1 : F2) + Matrix.single j i 1 + Matrix.single i i 1 := by
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.transvection_coe,
-      Matrix.SpecialLinearGroup.transvection_coe]
-  simp only [Matrix.mul_add, Matrix.add_mul, Matrix.one_mul, Matrix.mul_one]
-  rw [Matrix.single_mul_single_same, mul_one]
-  abel
-
-private theorem slConj_omegaBlock_coe (n : ℕ) (k : Fin n) :
-    ((omegaBlock n k : SpecialLinearGroup (Fin (n + 1)) F2) :
-        Matrix (Fin (n + 1)) (Fin (n + 1)) F2) =
-      1 + Matrix.single k.castSucc k.succ (1 : F2) + Matrix.single k.succ k.castSucc 1 +
-        Matrix.single k.castSucc k.castSucc 1 := by
-  rw [slConj_omegaBlock_eq_tv_mul]
-  exact slConj_transvection_prod_coe _
-
-private theorem slConj_det_rhoM : rhoM.det = 1 := by
-  rw [rhoM, Matrix.det_fin_two_of]
-  rw [zero_mul, one_mul, zero_sub, neg_eq_iff_add_eq_zero, slConj_one_add_one_f2]
-
-private theorem slConj_submatrix_pow_equiv {F : Type} [Semiring F] {d d' : ℕ}
-    (C : Matrix (Fin d) (Fin d) F) (e : Fin d ≃ Fin d') (m : ℕ) :
-    (C.submatrix e.symm e.symm) ^ m = (C ^ m).submatrix e.symm e.symm := by
-  induction m with
-  | zero => rw [pow_zero, pow_zero, Matrix.submatrix_one_equiv e.symm]
-  | succ m ih =>
-    rw [pow_succ, ih, pow_succ,
-      Matrix.submatrix_mul_equiv (C ^ m) C e.symm e.symm e.symm]
-
-private theorem slConj_nsCore_submatrix_reindex {F : Type} [Field F] {d d' s r : ℕ}
-    (C : Matrix (Fin d) (Fin d) F) (e : Fin d ≃ Fin d') (k : Fin s → ℕ) :
-    (SLNS.nsCore (r := r) (C.submatrix e.symm e.symm) k).submatrix
-        (Equiv.sumCongr (Equiv.prodCongr e (Equiv.refl (Fin s))) (Equiv.refl (Fin r)))
-        (Equiv.sumCongr (Equiv.prodCongr e (Equiv.refl (Fin s))) (Equiv.refl (Fin r))) =
-      SLNS.nsCore C k := by
-  ext a b
-  rcases a with ⟨a, j⟩ | a
-  · rcases b with ⟨b, j'⟩ | b
-    · simp only [SLNS.nsCore, Matrix.submatrix_apply, Matrix.fromBlocks_apply₁₁,
-        Equiv.sumCongr_apply, Sum.map_inl, Equiv.prodCongr_apply, Prod.map_apply,
-        Equiv.refl_apply, Matrix.blockDiagonal_apply]
-      by_cases h : j = j'
-      · subst h
-        rw [ite_eq_left rfl, ite_eq_left rfl]
-        rw [slConj_submatrix_pow_equiv (C := C) (e := e) (m := k j)]
-        simp only [Matrix.submatrix_apply, Equiv.symm_apply_apply]
-      · rw [ite_eq_right h, ite_eq_right h]
-    · simp only [SLNS.nsCore, Matrix.submatrix_apply, Matrix.fromBlocks_apply₁₂,
-        Equiv.sumCongr_apply, Sum.map_inl, Sum.map_inr, Equiv.prodCongr_apply, Prod.map_apply,
-        Equiv.refl_apply, Matrix.zero_apply]
-  · rcases b with ⟨b, j'⟩ | b
-    · simp only [SLNS.nsCore, Matrix.submatrix_apply, Matrix.fromBlocks_apply₂₁,
-        Equiv.sumCongr_apply, Sum.map_inl, Sum.map_inr, Equiv.prodCongr_apply, Prod.map_apply,
-        Equiv.refl_apply, Matrix.zero_apply]
-    · simp only [SLNS.nsCore, Matrix.submatrix_apply, Matrix.fromBlocks_apply₂₂,
-        Equiv.sumCongr_apply, Sum.map_inr, Equiv.refl_apply, Matrix.one_apply]
 
 private theorem slConj_nsMat_submatrix_reindex {F : Type} [Field F] {n d d' s r : ℕ}
     (C : Matrix (Fin d) (Fin d) F) (ε : Fin n ≃ (Fin d × Fin s) ⊕ Fin r)
@@ -97,7 +19,7 @@ private theorem slConj_nsMat_submatrix_reindex {F : Type} [Field F] {n d d' s r 
         (Equiv.refl (Fin r)))) (C.submatrix e.symm e.symm) k := by
   rw [SLNS.nsMat, SLNS.nsMat]
   ext a b
-  have h := congrFun (congrFun (slConj_nsCore_submatrix_reindex C e k) (ε a)) (ε b)
+  have h := congrFun (congrFun (GGHalf.nsCore_submatrix_reindex C e k) (ε a)) (ε b)
   simp only [Matrix.submatrix_apply] at h
   simp only [Matrix.submatrix_apply, Equiv.trans_apply]
   exact h.symm
@@ -118,7 +40,7 @@ private theorem slConj_hrho :
     simp [Polynomial.coeff_one]
   have hneg1 : (-(1 : F2)) = 1 := by
     rw [neg_eq_iff_add_eq_zero]
-    exact slConj_one_add_one_f2
+    exact GGHalf.one_add_one_f2
   have hmin : (CoordSL.rootPB phi3).minpolyGen = phi3 := by
     rw [CoordSL.rootPB, PowerBasis.minpolyGen_eq, AdjoinRoot.powerBasis_gen,
       AdjoinRoot.minpoly_root phi3_irreducible.ne_zero, hmon.leadingCoeff, inv_one,
@@ -293,17 +215,6 @@ private theorem slConj_rhs_not {n : ℕ} (k : Fin n) {a b : Fin (n + 1)}
     simp [Matrix.add_apply, Ne.symm ha0, Ne.symm ha1]
   · simp [Matrix.add_apply, Ne.symm ha0, Ne.symm ha1, Ne.symm hb0, Ne.symm hb1, hab]
 
-private theorem slConj_slPerm_inv_mul_mul_coe {N : ℕ} (π : Equiv.Perm (Fin N))
-    (M : Matrix (Fin N) (Fin N) F2) :
-    (((slPerm gf2_two π)⁻¹ : SpecialLinearGroup (Fin N) F2) : Matrix (Fin N) (Fin N) F2) * M *
-        (slPerm gf2_two π : Matrix (Fin N) (Fin N) F2) = M.submatrix π π := by
-  rw [← map_inv]
-  rw [coe_slPerm, coe_slPerm, signedPerm_one_eq_permMatrix, signedPerm_one_eq_permMatrix]
-  simp only [inv_inv]
-  rw [PEquiv.toMatrix_toPEquiv_mul, PEquiv.mul_toMatrix_toPEquiv]
-  rw [Matrix.submatrix_submatrix]
-  rfl
-
 theorem GGHalfJoin.exists_conj_omegaBlock_of_supp_two {m : ℕ}
     {a : SpecialLinearGroup (Fin (m + 1 + 1 + 1)) F2} (ha3 : a ^ 3 = 1) (hs : GGHalf.supp a = 2) :
     ∃ A : SpecialLinearGroup (Fin (m + 1 + 1 + 1)) F2,
@@ -409,10 +320,10 @@ theorem GGHalfJoin.exists_conj_omegaBlock_of_supp_two {m : ℕ}
       omegaBlock (m + 1 + 1) ⟨0, Nat.succ_pos _⟩ := by
     apply Subtype.ext
     simp only [Matrix.SpecialLinearGroup.coe_mul]
-    rw [slConj_slPerm_inv_mul_mul_coe (π := π) (M := (Y' : Matrix _ _ F2))]
+    rw [GGHalf.slPerm_inv_mul_mul_coe (π := π) (M := (Y' : Matrix _ _ F2))]
     rw [hY'mat, hk'_single]
     rw [show (⟨0, Nat.succ_pos _⟩ : Fin (m + 1 + 1)) = k0 from rfl]
-    rw [slConj_omegaBlock_coe]
+    rw [GGHalf.coe_omegaBlock_sum]
     ext a b
     rw [Matrix.submatrix_apply, SLNS.nsMat, Matrix.submatrix_apply]
     by_cases ha0 : a = k0.castSucc

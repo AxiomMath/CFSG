@@ -142,7 +142,7 @@ theorem mem_of_quadratic_of_pow_eq_one {G M : Type*} [Group G] [Finite G] [Group
           simpa using this
         exact mem_of_mem_sup_zpowers_of_pow_two_pow hpp hp hxp hyN (hTW ht) htk
       exact hB2b T hTB hT
-    have hyW : y ∈ W := mem_sup_right (mem_zpowers y)
+    have hyW : y ∈ W := Subgroup.mem_sup_right (mem_zpowers y)
     have hcore := mem_pCore_of_twoSubgroupsCyclic hp π hπ hker ρ hρ hx hW2 hyW
     set PW : Subgroup M := (pCore p W).map W.subtype with hPW
     have hPWp : IsPGroup p PW := (pCore_isPGroup (G := W)).map _
@@ -152,7 +152,7 @@ theorem mem_of_quadratic_of_pow_eq_one {G M : Type*} [Group G] [Finite G] [Group
       simp
     have hcommB : ∀ b ∈ B, y * ι b * y⁻¹ * (ι b)⁻¹ = 1 := by
       intro b hb
-      have hbW : ι b ∈ W := mem_sup_left ⟨b, hb, rfl⟩
+      have hbW : ι b ∈ W := Subgroup.mem_sup_left ⟨b, hb, rfl⟩
       set c := y * ι b * y⁻¹ * (ι b)⁻¹ with hc
       have hcPW : c ∈ PW := by
         have hy' : y ∈ PW := ⟨⟨y, hyW⟩, hcore, rfl⟩
@@ -166,7 +166,7 @@ theorem mem_of_quadratic_of_pow_eq_one {G M : Type*} [Group G] [Finite G] [Group
         intro d hd g
         change ι ((g * d * g⁻¹ : B) : Matrix.SpecialLinearGroup (Fin 2) F) ∈ PW
         rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv, map_mul, map_mul, map_inv]
-        exact hPWn (ι g) (mem_sup_left ⟨g, g.2, rfl⟩) _ hd
+        exact hPWn (ι g) (Subgroup.mem_sup_left ⟨g, g.2, rfl⟩) _ hd
       have hDp : IsPGroup p D := by
         have hinj : Function.Injective (fun d : D => (⟨ι d, d.2⟩ : PW)) := by
           intro a b hab

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.Bg.TwoGroups.Statements
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -201,39 +202,6 @@ theorem axb {T : Type} [Group T] [Finite T] (hp : IsPGroup 2 T) (α t : MulAut T
   have : α x = x := by
     have : α x = x * d := by rw [hddef]; group
     rw [this, hd2, mul_one]
-  exact this
-
-theorem card_fix_modEq {T : Type} [Group T] [Finite T] (p : ℕ) [Fact p.Prime] (α : MulAut T)
-    (m : ℕ) (hα : α ^ (p ^ m) = 1) (V : Subgroup T) (hV : ∀ v ∈ V, α v ∈ V) :
-    Nat.card V ≡ Nat.card {v : V // α v = v} [MOD p] := by
-  classical
-  have : Fintype V := Fintype.ofFinite V
-  let f : Function.End V := fun d => ⟨α d, hV d d.2⟩
-  have hf : ∀ k : ℕ, ∀ d : V, ((f ^ k) d : T) = (α ^ k) d := by
-    intro k
-    induction k with
-    | zero => intro d; rfl
-    | succ k ih =>
-      intro d
-      rw [pow_succ, pow_succ]
-      show ((f ^ k) (f d) : T) = (α ^ k) (α d)
-      rw [ih]
-  have hfp : f ^ p ^ m = 1 := by
-    funext d
-    apply Subtype.ext
-    rw [hf, hα]
-    rfl
-  have := Equiv.Perm.card_fixedPoints_modEq (f := f) (p := p) (n := m) hfp
-  rw [Nat.card_eq_fintype_card]
-  have h2 : Nat.card {d : V // α d = d} = Fintype.card f.fixedPoints := by
-    rw [Nat.card_eq_fintype_card]
-    apply Fintype.card_congr
-    exact Equiv.subtypeEquivRight (fun d => by
-      show α d = d ↔ f d = d
-      constructor
-      · intro h; exact Subtype.ext h
-      · intro h; exact congrArg Subtype.val h)
-  rw [h2]
   exact this
 
 theorem card_fix_modEq3 {T : Type} [Group T] [Finite T] (α : MulAut T) (m : ℕ)

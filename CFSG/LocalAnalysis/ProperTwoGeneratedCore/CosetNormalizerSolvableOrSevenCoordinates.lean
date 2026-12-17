@@ -30,10 +30,6 @@ theorem existsUnique_of_map_of_injective {A B : Type*} [Group A] [Group B] {f : 
   have h' := huniq ⟨f k', k', k'.2, rfl⟩ ((hpq k').mpr hk')
   exact Subtype.ext (hf (congrArg Subtype.val h'))
 
-theorem isCyclic_map {A B : Type*} [Group A] [Group B] (f : A →* B) (K : Subgroup A)
-    [IsCyclic K] : IsCyclic (K.map f) :=
-  isCyclic_of_surjective (f.subgroupMap K) (f.subgroupMap_surjective K)
-
 theorem isCyclic_of_map_of_injective {A B : Type*} [Group A] [Group B] {f : A →* B}
     (hf : Function.Injective f) (K : Subgroup A) [IsCyclic (K.map f)] : IsCyclic K :=
   isCyclic_of_injective (f.subgroupMap K) fun _ _ hab =>

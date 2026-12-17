@@ -12,6 +12,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.T112MHolds
 public import CFSG.HardMathSupport.Solomon.Coordinator.T112TCAll
 public import CFSG.HardMathSupport.Solomon.Coordinator.I713
 public import CFSG.HardMathSupport.Solomon.Coordinator.ON25Top
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal_2
 
 public section
 

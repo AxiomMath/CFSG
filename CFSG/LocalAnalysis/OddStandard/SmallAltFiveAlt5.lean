@@ -1,6 +1,11 @@
 module
 
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -10,14 +15,9 @@ open Equiv Subgroup
 
 namespace SymFive
 
-theorem mem_smul_sylow_iff {G : Type*} [Group G] {p : ℕ} (P : Sylow p G) (g x : G) :
-    x ∈ ((g • P : Sylow p G) : Subgroup G) ↔ g⁻¹ * x * g ∈ (P : Subgroup G) := by
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv,
-    MulAut.smul_def, MulAut.conj_apply, inv_inv]
-
 theorem conj_mem_smul_sylow {G : Type*} [Group G] {p : ℕ} (P : Sylow p G) (g : G) {v : G}
     (hv : v ∈ (P : Subgroup G)) : g * v * g⁻¹ ∈ ((g • P : Sylow p G) : Subgroup G) := by
-  rwa [mem_smul_sylow_iff, show g⁻¹ * (g * v * g⁻¹) * g = v by group]
+  rwa [mem_sylow_smul_iff, show g⁻¹ * (g * v * g⁻¹) * g = v by group]
 
 theorem conj_mem_normalizer_smul_sylow {G : Type*} [Group G] {p : ℕ} (P : Sylow p G) (g : G)
     {n : G} (hn : n ∈ normalizer ((P : Subgroup G) : Set G)) :
@@ -25,26 +25,12 @@ theorem conj_mem_normalizer_smul_sylow {G : Type*} [Group G] {p : ℕ} (P : Sylo
   rw [mem_normalizer_iff] at hn ⊢
   intro h
   have e : g⁻¹ * (g * n * g⁻¹ * h * (g * n * g⁻¹)⁻¹) * g = n * (g⁻¹ * h * g) * n⁻¹ := by group
-  simp only [mem_smul_sylow_iff, e]
+  simp only [mem_sylow_smul_iff, e]
   exact hn _
-
-theorem inv_mul_mul_ne_one {G : Type*} [Group G] {g x : G} (hx : x ≠ 1) : g⁻¹ * x * g ≠ 1 := by
-  intro h
-  apply hx
-  calc x = g * (g⁻¹ * x * g) * g⁻¹ := by group
-    _ = 1 := by rw [h]; group
 
 theorem inv_mul_swap_mul (g : Perm (Fin 5)) (i j : Fin 5) :
     g⁻¹ * swap i j * g = swap (g⁻¹ i) (g⁻¹ j) := by
   rw [swap_apply_apply g⁻¹ i j, inv_inv]
-
-theorem card_perm_fin_five : Nat.card (Perm (Fin 5)) = 120 := by
-  rw [Nat.card_perm, Nat.card_fin]
-  rfl
-
-theorem card_alternatingGroup_fin_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  rfl
 
 @[expose] def dihedralFinset : Finset (Perm (Fin 5)) :=
   {1, swap 0 1 * swap 1 2 * swap 2 3, swap 0 2 * swap 1 3, swap 0 3 * swap 3 2 * swap 2 1,
@@ -73,7 +59,7 @@ theorem card_dihedral : Nat.card dihedral = 8 := by
 
 theorem index_dihedral : dihedral.index = 15 := by
   have h := dihedral.card_mul_index
-  rw [card_dihedral, card_perm_fin_five] at h
+  rw [card_dihedral, card_perm_five] at h
   omega
 
 @[expose] def dihedralSylow : Sylow 2 (Perm (Fin 5)) :=
@@ -95,7 +81,7 @@ theorem exists_even_not_commute_swap_dihedral {a b : Fin 5} (hab : a ≠ b)
 theorem swap_mem_smul_dihedralSylow_iff (g : Perm (Fin 5)) (i j : Fin 5) :
     swap i j ∈ ((g • dihedralSylow : Sylow 2 (Perm (Fin 5))) : Subgroup (Perm (Fin 5))) ↔
       swap (g⁻¹ i) (g⁻¹ j) ∈ dihedral := by
-  rw [mem_smul_sylow_iff, inv_mul_swap_mul, coe_dihedralSylow]
+  rw [mem_sylow_smul_iff, inv_mul_swap_mul, coe_dihedralSylow]
 
 @[expose] def kleinFinset : Finset (Perm (Fin 5)) :=
   {1, swap 0 1 * swap 2 3, swap 0 2 * swap 1 3, swap 0 3 * swap 1 2}
@@ -206,11 +192,6 @@ theorem exists_even_not_commute_swap_of_sylow (D : Sylow 2 (Perm (Fin 5))) {i j 
     _ = g⁻¹ * ((g * v * g⁻¹) * swap i j) * g := by rw [hcomm]
     _ = v * (g⁻¹ * swap i j * g) := by group
 
-theorem exists_swap_of_sign_eq_neg_one {σ : Perm (Fin 5)} (h2 : σ * σ = 1)
-    (hs : Perm.sign σ = -1) : ∃ i j : Fin 5, i ≠ j ∧ σ = swap i j := by
-  revert σ
-  decide +kernel
-
 theorem eq_bot_of_normal_odd_perm_five (N : Subgroup (Perm (Fin 5))) [N.Normal]
     (hN : Odd (Nat.card N)) : N = ⊥ := by
   have hle : N ≤ alternatingGroup (Fin 5) := by
@@ -228,11 +209,8 @@ theorem eq_bot_of_normal_odd_perm_five (N : Subgroup (Perm (Fin 5))) [N.Normal]
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.subgroupOf (alternatingGroup (Fin 5))) with
     h | h
   · exact (subgroupOf_eq_bot.1 h).eq_bot_of_le hle
-  · rw [le_antisymm hle (subgroupOf_eq_top.1 h), SymFive.card_alternatingGroup_fin_five] at hN
+  · rw [le_antisymm hle (subgroupOf_eq_top.1 h), card_alternatingGroup_fin_five] at hN
     exact absurd hN (by decide)
-
-theorem card_alternatingGroup_five : Nat.card (alternatingGroup (Fin 5)) = 60 :=
-  SymFive.card_alternatingGroup_fin_five
 
 theorem orderOf_ne_four_alternatingGroup_five (g : alternatingGroup (Fin 5)) :
     orderOf g ≠ 4 := by
@@ -253,9 +231,9 @@ theorem exists_mem_normalizer_conj_of_sylow_two_alternatingGroup_five
     (hp1 : p ≠ 1) (hq1 : q ≠ 1) :
     ∃ n ∈ normalizer ((P : Subgroup (alternatingGroup (Fin 5))) : Set _), n * p * n⁻¹ = q := by
   obtain ⟨g, rfl⟩ := MulAction.exists_smul_eq (alternatingGroup (Fin 5)) SymFive.kleinSylow P
-  rw [SymFive.mem_smul_sylow_iff] at hp hq
+  rw [mem_sylow_smul_iff] at hp hq
   obtain ⟨n, hn, hc⟩ := SymFive.exists_mem_normalizer_conj_kleinSylow hp hq
-    (SymFive.inv_mul_mul_ne_one hp1) (SymFive.inv_mul_mul_ne_one hq1)
+    (Sporadic.SuzRecog.SuzL34.conj_ne_one hp1) (Sporadic.SuzRecog.SuzL34.conj_ne_one hq1)
   refine ⟨g * n * g⁻¹, SymFive.conj_mem_normalizer_smul_sylow _ g hn, ?_⟩
   calc g * n * g⁻¹ * p * (g * n * g⁻¹)⁻¹ = g * (n * (g⁻¹ * p * g) * n⁻¹) * g⁻¹ := by group
     _ = g * (g⁻¹ * q * g) * g⁻¹ := by rw [hc]

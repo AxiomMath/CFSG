@@ -12,6 +12,9 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.TypeIIEndgame41Aux
 import CFSG.LocalAnalysis.PreuniquenessRankFour.RankTwo
 import CFSG.RankThree.PartOne.S9.Planes.Basic
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -145,8 +148,8 @@ theorem sz32_C_not_out (hdata : Sz32DataFacts) (hc : PointConfig IsSz32Type G 5 
   have hde : d * a ^ 5 = a ^ 5 * d := sz32_comm_pow5 hao hn hn5
   have hdnot : d ∉ Subgroup.zpowers (a ^ 5) := fun h =>
     hdQ (Subgroup.mem_sup_left ((Subgroup.zpowers_le.mpr (Subgroup.pow_mem _ (Subgroup.mem_zpowers a) 5)) h))
-  have hel_e : IsElemAbelian 5 (Subgroup.zpowers (a ^ 5)) := CFSG.Open.isElemAbelian_zpowers he5
-  have hel_d : IsElemAbelian 5 (Subgroup.zpowers d) := CFSG.Open.isElemAbelian_zpowers hd5
+  have hel_e : IsElemAbelian 5 (Subgroup.zpowers (a ^ 5)) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one he5
+  have hel_d : IsElemAbelian 5 (Subgroup.zpowers d) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hd5
   have hcomm_ed : ∀ u ∈ Subgroup.zpowers (a ^ 5), u * d = d * u := by
     intro u hu
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
@@ -172,7 +175,7 @@ theorem sz32_C_not_out (hdata : Sz32DataFacts) (hc : PointConfig IsSz32Type G 5 
     (Subgroup.mem_sup_right (Subgroup.mem_zpowers d)) (Subgroup.mem_sup_left hte) ht1 hdt ?_
   intro i _
   refine ⟨a ^ i * g₀, ?_⟩
-  rw [← map_conj_map_conj, ← hg₀, map_conj_zpowers, ← hind i]
+  rw [← a6vi_map_conj_mul, ← hg₀, spw_zpowers_conj, ← hind i]
 
 theorem sz32_arith_two_pow (i s : ℕ) (hi : ¬ 5 ∣ i) (hs : ¬ 5 ∣ s) :
     ∃ m : ℕ, m < 4 ∧ (2 ^ m * i) % 5 = s % 5 := by
@@ -202,7 +205,7 @@ theorem sz32_C_W {a c y : G} (hA : Sz32QDecomp P x J a c y) (hx1 : x ≠ 1) (hxp
     exact (this.zpow_zpow i j).eq
   refine ⟨?_, ?_⟩
   · refine CFSG.PreuniquenessRankFour.Helpers.elementary_abelian_sup_of_commuting 5
-      (CFSG.Open.isElemAbelian_zpowers he5) (CFSG.Open.isElemAbelian_zpowers hxp) ?_
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one he5) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hxp) ?_
     intro u hu
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
@@ -248,7 +251,7 @@ theorem sz32_C_W_lines (hc : PointConfig IsSz32Type G 5 P M x J) {a c y : G}
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
     exact (hex.zpow_zpow i j).eq
-  obtain ⟨u, hu, v, hv, huv⟩ := sps_mem_sup_of_commute hcomm hdW
+  obtain ⟨u, hu, v, hv, huv⟩ := exists_mul_of_mem_sup_of_comm hcomm hdW
   by_cases hu1 : u = 1
   · left
     have hdv : d = v := by rw [huv, hu1, one_mul]
@@ -304,12 +307,12 @@ theorem sz32_C_W_lines (hc : PointConfig IsSz32Type G 5 P M x J) {a c y : G}
   intro s hs
   by_cases hs0 : s = 0
   · refine ⟨1, ?_⟩
-    rw [hs0, pow_zero, one_mul, map_conj_one]
+    rw [hs0, pow_zero, one_mul, conj_map_one]
     exact eg41_zpowers_eq_of_mem hp5 hxo hv hv1
   · have hs5 : ¬ 5 ∣ s := fun h => hs0 (by omega)
     obtain ⟨m, -, hm⟩ := sz32_arith_two_pow i s hi5 hs5
     refine ⟨n ^ m * g₀, ?_⟩
-    rw [← map_conj_map_conj, ← hg₀, map_conj_zpowers]
+    rw [← a6vi_map_conj_mul, ← hg₀, spw_zpowers_conj]
     congr 1
     have hdd : d = (a ^ 5) ^ i * v := by rw [huv, ← hi]
     have hnd : n ^ m * d * (n ^ m)⁻¹ = (a ^ 5) ^ (2 ^ m * i) * v := by
@@ -333,7 +336,7 @@ theorem sz32_five_elt_line_swap {u : G} (hu : ∃ k : ℕ, u ^ (5 ^ k) = 1) {A B
   obtain ⟨k, hk⟩ := hu
   have hinj : Function.Injective (MulAut.conj u).toMonoidHom := (MulAut.conj u).injective
   have hBu : B.map (MulAut.conj u).toMonoidHom = A.map (MulAut.conj (u ^ 2)).toMonoidHom := by
-    rw [← hAu, map_conj_map_conj, pow_two]
+    rw [← hAu, a6vi_map_conj_mul, pow_two]
   have hA2 : A.map (MulAut.conj (u ^ 2)).toMonoidHom = A := by
     rcases h2 with h | h
     · exact h
@@ -344,9 +347,9 @@ theorem sz32_five_elt_line_swap {u : G} (hu : ∃ k : ℕ, u ^ (5 ^ k) = 1) {A B
   have hind : ∀ m : ℕ, A.map (MulAut.conj (u ^ (2 * m))).toMonoidHom = A := by
     intro m
     induction m with
-    | zero => rw [Nat.mul_zero, pow_zero]; exact map_conj_one A
+    | zero => rw [Nat.mul_zero, pow_zero]; exact conj_map_one A
     | succ m ih =>
-      rw [show 2 * (m + 1) = 2 + 2 * m by ring, pow_add, ← map_conj_map_conj, ih, hA2]
+      rw [show 2 * (m + 1) = 2 + 2 * m by ring, pow_add, ← a6vi_map_conj_mul, ih, hA2]
   have hodd : Odd (5 ^ k) := Odd.pow (by decide)
   obtain ⟨m, hm⟩ := hodd
   have hu1 : u ^ (2 * (m + 1)) = u := by
@@ -366,7 +369,7 @@ theorem sz32_C_lines_S (hdata : Sz32DataFacts) (hc : PointConfig IsSz32Type G 5 
   have hx1 : x ≠ 1 := hc.generic.2.1.2.1
   have hxp : x ^ 5 = 1 := hc.generic.2.1.2.2.1
   intro g hg
-  rw [map_conj_zpowers] at hg ⊢
+  rw [spw_zpowers_conj] at hg ⊢
   have hdS : g * x * g⁻¹ ∈ u3S P x := hg (Subgroup.mem_zpowers _)
   have hd5 : (g * x * g⁻¹) ^ 5 = 1 := by rw [conj_pow, hxp]; group
   have hd1 : g * x * g⁻¹ ≠ 1 := by
@@ -376,7 +379,7 @@ theorem sz32_C_lines_S (hdata : Sz32DataFacts) (hc : PointConfig IsSz32Type G 5 
     rw [h] at this
     simpa using this
   have hconj : ∃ g' : G, Subgroup.zpowers (g * x * g⁻¹) =
-      (Subgroup.zpowers x).map (MulAut.conj g').toMonoidHom := ⟨g, by rw [map_conj_zpowers]⟩
+      (Subgroup.zpowers x).map (MulAut.conj g').toMonoidHom := ⟨g, by rw [spw_zpowers_conj]⟩
   by_cases hdQ : g * x * g⁻¹ ∈ Subgroup.zpowers a ⊔ Subgroup.zpowers c
   · have hdW := sz32_A_omega hpres.ac hpres.ord_a hpres.inf hpres.x_mem hx1 hxp _ hdQ hd5
     exact sz32_C_W_lines hc hA hL33 hn hdW hd1 hconj

@@ -8,6 +8,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section3.FirstCaseKle
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.HhatQuotientS4
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.NormalTwoSubgroupSymmetricFour
 import Mathlib.Tactic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 namespace CFSG
 end CFSG
@@ -20,29 +21,6 @@ open scoped Pointwise
 namespace CFSG.GorensteinWalter
 
 universe u
-
-private theorem even_card_of_mem_involution_j3
-    {G : Type u} [Group G] [Finite G]
-    (M : Subgroup G) {s : G} (hsM : s ∈ M) (hs : IsInvolution s) :
-    Even (Nat.card M) := by
-  have hdiv : orderOf s ∣ Nat.card M := Subgroup.orderOf_dvd_natCard M hsM
-  have horder : orderOf s = 2 := orderOf_eq_prime hs.2 hs.1
-  rw [horder] at hdiv
-  exact even_iff_two_dvd.mpr hdiv
-
-private theorem eq_of_mem_card_two_j3
-    {H : Type u} [Group H] [Finite H]
-    (A : Subgroup H) (hA : Nat.card A = 2) {a b : H}
-    (ha : a ∈ A) (hb : b ∈ A) (hane : a ≠ 1) (hbne : b ≠ 1) : a = b := by
-  rcases (Nat.card_eq_two_iff' (1 : A)).mp hA with ⟨z, hzne, hzuniq⟩
-  have ha' : (⟨a, ha⟩ : A) ≠ 1 := by
-    intro h
-    exact hane (congrArg Subtype.val h)
-  have hb' : (⟨b, hb⟩ : A) ≠ 1 := by
-    intro h
-    exact hbne (congrArg Subtype.val h)
-  exact congrArg Subtype.val ((hzuniq ⟨a, ha⟩ ha').trans
-    (hzuniq ⟨b, hb⟩ hb').symm)
 
 public theorem firstCase_klein_J3_normalizer_even
     {G : Type u} [Group G] [Finite G]
@@ -112,7 +90,7 @@ public theorem firstCase_klein_J3_normalizer_even
     · exact False.elim (hqtne (orderOf_eq_one_iff.mp h1))
     · exact h3
   let e : (H ⧸ O) ≃* Equiv.Perm (Fin 4) :=
-    (firstCase_hhat_quotient_U_s4_of_U_card_three hmin c hfirst hklein hU3).some
+    (firstCase_hhat_quotient_U_s4_of_U3 hmin c hfirst hklein hU3).some
   let T4 : Subgroup (Equiv.Perm (Fin 4)) :=
     Subgroup.zpowers (e (q tH))
   have hT4card : Nat.card T4 = 3 := by
@@ -204,7 +182,7 @@ public theorem firstCase_klein_J3_normalizer_even
       exact hdO)
     norm_num at hone
   have hqheq : q hH = sQ := by
-    apply eq_of_mem_card_two_j3 (Subgroup.zpowers sQ)
+    apply eq_of_mem_card_two (Subgroup.zpowers sQ)
       (by rw [Nat.card_zpowers, hsQord]) hqhmem
       (Subgroup.mem_zpowers sQ) hqhne hsQne
   have hVnot : hG ∉ twoCoreOf c.Hhat := by
@@ -375,6 +353,6 @@ public theorem firstCase_klein_J3_normalizer_even
       exact hback
   let N : Subgroup G := Subgroup.normalizer (X : Set G) ⊓ c.Hhat
   have hNmem : hG ∈ N := ⟨hhNormX, hH.2⟩
-  exact even_card_of_mem_involution_j3 N hNmem hhI
+  exact even_card_of_mem_involution N hNmem hhI
 
 end CFSG.GorensteinWalter

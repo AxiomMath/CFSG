@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec8TypeCount
+import CFSG.Mathlib.LinearAlgebra.TensorProduct.Graded.External
 
 public section
 
@@ -176,18 +177,6 @@ theorem sec8_bridge_disj [Finite K] (M₀ : Tim79.QuadModel Q Z K γ) (hc : Ctx 
     ((sec8_range_iff_img M₀ hc hD hxM hx2 hT e).mp he)
     ((sec8_range_iff_img M₀ hc hD hx'M hx'2 hT' e).mp he')
 
-theorem sec8_involution_range [CharP K 2] {E : Type} [AddCommGroup E] [Module K E]
-    {T : E ≃ₗ[K] E} (hTT : T * T = 1) (f : E) : T (T f - f) = T f - f := by
-  have hTf : T (T f) = f := by
-    have := congrArg (fun S : E ≃ₗ[K] E => S f) hTT
-    simpa using this
-  have h2 : ∀ v : E, v + v = 0 := fun v => by
-    rw [← two_smul K v, CharTwo.two_eq_zero, zero_smul]
-  rw [map_sub, hTf]
-  have e1 : f - T f - (T f - f) = (f + f) - (T f + T f) := by abel
-  rw [h2 f, h2 (T f), sub_zero] at e1
-  exact sub_eq_zero.mp e1
-
 theorem sec8_bridge_aa [Finite K] [CharP K 2] (M₀ : Tim79.QuadModel Q Z K γ) (hc : Ctx M Q Z B)
     (hD : GlobalModelData M Q Z γ M₀) {x x' e₀ : G} (hxM : x ∈ M) (hx2 : x ^ 2 ∈ Q)
     (hx'M : x' ∈ M) (he₀M : e₀ ∈ M) (hxe : x' = e₀ * x) {T T' : M₀.E ≃ₗ[K] M₀.E}
@@ -199,7 +188,7 @@ theorem sec8_bridge_aa [Finite K] [CharP K 2] (M₀ : Tim79.QuadModel Q Z K γ) 
   have hQn : ∀ a ∈ M, ∀ y ∈ Q, a * y * a⁻¹ ∈ Q := fun a ha y hy =>
     (Subgroup.mem_normalizer_iff.mp (hc.hyp.Q_normal.2 ha) y).mp hy
   obtain ⟨f, rfl⟩ := LinearMap.mem_range.mp he
-  have hTe : T (T f - f) = T f - f := sec8_involution_range hTT f
+  have hTe : T (T f - f) = T f - f := apply_sub_eq hTT f
   have heimg := (sec8_range_iff_img M₀ hc hD hxM hx2 hT _).mp ⟨f, rfl⟩
   obtain ⟨w, hwU, hwQ, hwe⟩ := (Tim79.QuadModel.mem_img M₀).mp heimg
   have hwe' : M₀.π w = T f - f := by simpa using hwe

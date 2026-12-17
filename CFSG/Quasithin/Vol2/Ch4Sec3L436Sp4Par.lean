@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec3L436Sp4MTor
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 
 public section
 
@@ -11,27 +15,6 @@ open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Assembly.LowTwoRank
 open scoped commutatorElement
 
 namespace L436
-
-theorem exists_sl2_mulVec_single {F : Type} [Field F] {w : Fin 2 → F} (hw : w ≠ 0) :
-    ∃ M : Matrix.SpecialLinearGroup (Fin 2) F,
-      (M : Matrix (Fin 2) (Fin 2) F).mulVec ![1, 0] = w := by
-  by_cases ha : w 0 = 0
-  · have hb : w 1 ≠ 0 := fun hb => hw (funext fun i => by fin_cases i <;> simp [ha, hb])
-    refine ⟨⟨!![0, -(w 1)⁻¹; w 1, 0], by simp [Matrix.det_fin_two, hb]⟩, ?_⟩
-    funext i
-    fin_cases i <;> simp [ha, Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-  · refine ⟨⟨!![w 0, 0; w 1, (w 0)⁻¹], by simp [Matrix.det_fin_two, ha]⟩, ?_⟩
-    funext i
-    fin_cases i <;> simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-
-theorem exists_sl2_mulVec {F : Type} [Field F] {w₀ w : Fin 2 → F} (h₀ : w₀ ≠ 0) (hw : w ≠ 0) :
-    ∃ M : Matrix.SpecialLinearGroup (Fin 2) F, (M : Matrix (Fin 2) (Fin 2) F).mulVec w₀ = w := by
-  obtain ⟨M₀, h₀'⟩ := exists_sl2_mulVec_single h₀
-  obtain ⟨M, hM⟩ := exists_sl2_mulVec_single hw
-  refine ⟨M * M₀⁻¹, ?_⟩
-  rw [← h₀', Matrix.mulVec_mulVec, ← hM]
-  congr 1
-  rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel_right]
 
 variable {G : Type} [Group G]
 
@@ -59,7 +42,7 @@ theorem eq_of_sp4Coord {n : ℕ} {P S R V : Subgroup G} (hc : Sp4Coord n P S R)
       have hw : Multiplicative.toAdd (β r) ≠ 0 := fun h => hr (by
         rw [← toAdd_eq_zero]
         exact h)
-      obtain ⟨M, hM⟩ := exists_sl2_mulVec hw₀ hw
+      obtain ⟨M, hM⟩ := CFSG.exists_sl2_mulVec_eq hw₀ hw
       obtain ⟨ℓ, hℓ⟩ := hαs (specialLinearGroupEquivStatedSL 2 F M)
       have hv₁V : (ℓ : G) * v₀ * (ℓ : G)⁻¹ ∈ V :=
         (Subgroup.mem_normalizer_iff.mp (hN ℓ.2) v₀).mp hv₀V
@@ -185,7 +168,7 @@ theorem map_tau_Q1 : (Q2 F 1).map (tauEquiv (F := F)).toMonoidHom = Q2 F 0 := by
 theorem map_tau_R1 :
     (pCoreOf 2 (perfectCore (Q2 F 1))).map (tauEquiv (F := F)).toMonoidHom =
       pCoreOf 2 (perfectCore (Q2 F 0)) := by
-  rw [← pCoreOf_map_of_injective (tauEquiv (F := F)).toMonoidHom (tauEquiv (F := F)).injective,
+  rw [← ASVolI.burnsideB46_pCoreOf_map (tauEquiv (F := F)).toMonoidHom (tauEquiv (F := F)).injective,
     CFSG.Quasithin.map_perfectCore, map_tau_Q1]
 
 theorem sp4Coord_zero (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n) :
@@ -330,7 +313,7 @@ theorem model_main (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n) {P S V : Subgroup (S
     rcases (Nat.Prime.dvd_mul Nat.prime_two).mp h2 with h | h
     · exact hS.2.2 h
     · exact hPodd h
-  obtain ⟨g, hg⟩ := NQCat.exists_conj_map_eq hSsyl CFSG.Quasithin.F134.Sp4.isSylowTwoOf_unipotent
+  obtain ⟨g, hg⟩ := L32A.C.SkPf.exists_map_conj_eq hSsyl CFSG.Quasithin.F134.Sp4.isSylowTwoOf_unipotent
   have hUP : unipotent 2 F ≤ P.map (MulAut.conj g).toMonoidHom := by
     rw [← hg]
     exact Subgroup.map_mono hS.1
@@ -350,7 +333,7 @@ theorem model_main (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n) {P S V : Subgroup (S
   have hmapP : perfectCore (Q2 F j) = (perfectCore P).map (MulAut.conj g).toMonoidHom := by
     rw [← hj, CFSG.Quasithin.map_perfectCore]
   have hV' : V.map (MulAut.conj g).toMonoidHom ≤ pCoreOf 2 (perfectCore (Q2 F j)) := by
-    rw [hmapP, pCoreOf_map_of_injective _ (MulAut.conj g).injective]
+    rw [hmapP, ASVolI.burnsideB46_pCoreOf_map _ (MulAut.conj g).injective]
     exact Subgroup.map_mono hV
   have hN' : perfectCore (Q2 F j) ≤
       Subgroup.normalizer (V.map (MulAut.conj g).toMonoidHom : Set (StatedSp 2 F)) := by
@@ -362,12 +345,12 @@ theorem model_main (hn : 2 ≤ n) (hF : Nat.card F = 2 ^ n) {P S V : Subgroup (S
     apply hC
     rw [hmapP] at h
     have := map_le_centralizer (MulAut.conj g).symm.toMonoidHom (MulAut.conj g).symm.injective h
-    rwa [Vol2Native.A312L.map_map_symm, Vol2Native.A312L.map_map_symm] at this
+    rwa [map_symm_map_equiv, map_symm_map_equiv] at this
   have h := (sp4ParConcl_Qj hn hF j hV' hN' hC').map (MulAut.conj g).symm.toMonoidHom
     (MulAut.conj g).symm.injective
   rwa [Subgroup.map_top_of_surjective (MulAut.conj g).symm.toMonoidHom
-    (MulAut.conj g).symm.surjective, ← hj, ← hg, Vol2Native.A312L.map_map_symm,
-    Vol2Native.A312L.map_map_symm, Vol2Native.A312L.map_map_symm] at h
+    (MulAut.conj g).symm.surjective, ← hj, ← hg, map_symm_map_equiv,
+    map_symm_map_equiv, map_symm_map_equiv] at h
 
 end Sp4M
 
@@ -407,7 +390,7 @@ theorem sp4ParabolicFacts_holds : Sp4ParabolicFacts := by
     exact hS
   have hV' : V.comap ι ≤ pCoreOf 2 (perfectCore (P.comap ι)) := by
     rw [← Subgroup.map_le_map_iff_of_injective hι, Subgroup.map_comap_eq_self hVK,
-      ← Lie2Parabolic.pCoreOf_map_of_injective ι hι, hcoreP]
+      ← ASVolI.burnsideB46_pCoreOf_map ι hι, hcoreP]
     exact hV
   have hN' : perfectCore (P.comap ι) ≤
       Subgroup.normalizer (V.comap ι : Set ↥(CFSG.Assembly.LowTwoRank.StatedSp 2 F)) := by

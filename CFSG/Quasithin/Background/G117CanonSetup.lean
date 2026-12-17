@@ -50,7 +50,7 @@ theorem h108 : G108Hyp B Γ v₁ W X X₀ L := c.setup.conf.h108
 
 theorem invariantH : Invariant (normalClosure Γ L) I := c.props.1.1
 
-theorem invariantX : Invariant X I := props_invariantX c.props
+theorem invariantX : Invariant X I := G116Props.invariant_X c.props
 
 theorem invariantK : Invariant (normalClosure Γ L ⊔ X) I :=
   c.invariantH.sup_subgroup c.invariantX
@@ -83,7 +83,7 @@ theorem two_mul_finrank_le (hne : I ≠ ⊤) :
     simpa using hcompl.sup_eq_top
   obtain ⟨J, hJU, hJirr⟩ := exists_isIrr_le hU'inv hU'ne
   have hJplus : IrrPlus (normalClosure Γ L) J := hJirr.irrPlus h108.fixedSpace_H
-  obtain ⟨φ, -⟩ := props_homogeneous c.props I J (props_irrPlus c.props) hJplus
+  obtain ⟨φ, -⟩ := G116Props.homogeneous c.props I J (props_irrPlus c.props) hJplus
   have h1 : Module.finrank (ZMod 2) ↥I = Module.finrank (ZMod 2) ↥J := LinearEquiv.finrank_eq φ
   have h2 : Module.finrank (ZMod 2) ↥J ≤ Module.finrank (ZMod 2) ↥U' := Submodule.finrank_mono hJU
   have h3 := Submodule.finrank_add_eq_of_isCompl hcompl
@@ -98,7 +98,7 @@ theorem g93 (hApply : G93ApplyStmt) :
     c.setup.conf.sqtk (sup_le hHΓ h108.X_le) le_sup_left (fun k hk h hh => ?_) c.isIrr
     (props_faithful c.props) le_sup_right h108.toG101Hyp.X_isElemAbelian c.card c.faithful
     c.finrank_I_le h108.component (le_normalClosure Γ L) h108.noncomm
-    (g118_hEq h108.component c.setup.conf.numConj h108.fixedSpace_H (props_homogeneous c.props)
+    (g118_hEq h108.component c.setup.conf.numConj h108.fixedSpace_H (G116Props.homogeneous c.props)
       (props_irrPlus c.props) (props_faithful c.props))
   exact normalClosure_normal Γ L k ((sup_le hHΓ h108.X_le : normalClosure Γ L ⊔ X ≤ Γ) hk) h hh
 

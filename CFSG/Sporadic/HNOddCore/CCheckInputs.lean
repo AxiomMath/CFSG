@@ -1,7 +1,8 @@
 module
+public import CFSG.Sporadic.HNSchreier.LocalCheck
+public meta import CFSG.Sporadic.HNSchreier.LocalCheck
+public import CFSG.Sporadic.HNSchreier.ThreeCheckInputs
 
-public import CFSG.Sporadic.HNSchreier.ThreeCheck
-public meta import CFSG.Sporadic.HNSchreier.ThreeCheck
 
 public section
 

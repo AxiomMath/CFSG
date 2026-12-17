@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Curtis.Coordinator.TorCenterSL3Aut
 public import CFSG.HardMathSupport.Curtis.Coordinator.TorCenterSL3Order
 public import CFSG.HardMathSupport.Curtis.Coordinator.TorCenterAbelian
 public import CFSG.HardMathSupport.Curtis.Coordinator.TorCenterSL3Mono
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 

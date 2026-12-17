@@ -94,7 +94,7 @@ theorem primeTIirr_one_ne_one (h : IsPrimeCyclicTIHyp K W₁ W₂)
   intro hone
   have hW := h.isCyclicTIPair
   have hcomm2 := hW.isMulCommutative_right
-  obtain ⟨ν, hν⟩ := exists_monoidHom_units_eq_of_mem_Irr_of_apply_one_eq_one
+  obtain ⟨ν, hν⟩ := FrobeniusQuotientLayer.exists_monoidHom_units_coe_eq
     (h.primeTIirr_principal_left_mem_Irr hσ j) hone
   have hker : ∀ y : L, y ∈ W₂ → ν y = 1 :=
     fun y hy => MonoidHom.mem_ker.1 (Group.Abelianization.commutator_le_ker ν (hW₂ hy))

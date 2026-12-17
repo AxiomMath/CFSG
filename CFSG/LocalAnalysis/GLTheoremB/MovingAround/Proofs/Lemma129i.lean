@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma129W3
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma129g
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -61,9 +65,9 @@ theorem A_eq_sup_of_not_mem (h : Cex127 G m p B M E A N D) (hs : Setup2 M A N p 
   refine ⟨?_, hFa⟩
   have hle : F ⊔ Subgroup.zpowers a ≤ A := sup_le hFA (Subgroup.zpowers_le.2 haA)
   have hcard : Nat.card ↥(F ⊔ Subgroup.zpowers a) = Nat.card A := by
-    rw [Lemma129b.card_sup_of_commute_disjoint (fun u hu b hb => ?_) hFa, card_A_of_ne hp hs hFne,
+    rw [card_sup_eq_mul (fun u hu b hb => ?_) hFa, card_A_of_ne hp hs hFne,
       Nat.card_zpowers, hord, mul_comm]
-    exact elemAbelian_comm (A_el h) (hFA hu) ((Subgroup.zpowers_le.2 haA) hb)
+    exact StandardType.a8nr_comm_of_mem (A_el h) (hFA hu) ((Subgroup.zpowers_le.2 haA) hb)
   exact (Subgroup.eq_of_le_of_card_ge hle (le_of_eq hcard.symm)).symm
 
 theorem barX_F_le_kstar (h : Cex127 G m p B M E A N D) (hs : Setup2 M A N p S F K)
@@ -83,7 +87,7 @@ theorem barX_F_le_kstar (h : Cex127 G m p B M E A N D) (hs : Setup2 M A N p S F 
   exact Lemma129W2.mem_kstar_of_inner (barX p N K) _
     (kconj_comm hKb (bc_hcap hp hs.hK (hAN haA) hcapG))
     (bc_centralizer_kstar h hs hCF haA hap hAeq)
-    (mk_comm_of_comm hfN (hAN haA) (elemAbelian_comm (A_el h) (hs.F_le_A hfF') haA)) hk hgk
+    (mk_comm_of_comm hfN (hAN haA) (StandardType.a8nr_comm_of_mem (A_el h) (hs.F_le_A hfF') haA)) hk hgk
 
 theorem kstar_le_normalizer {Y : Type} [Group Y] {p : ℕ} {K : Subgroup Y} {a : Y}
     (hcomm : ∀ i j : Fin p, i ≠ j → ∀ x ∈ Lemma129W.kconj a K i, ∀ y ∈ Lemma129W.kconj a K j,
@@ -149,7 +153,7 @@ theorem alt_norm (h23 : Input23_5) (h : Cex127 G m p B M E A N D) (hs : Setup2 M
   have hFel : IsElemAbelian p F := (A_el h).mono hFA'
   have hAr : CFSG.Open.pRank p A = CFSG.Open.pRank p F + 1 := by
     have h1 := card_A_of_ne hp hs hFne
-    rw [card_eq_pow_pRank hp (A_el h), card_eq_pow_pRank hp hFel, ← pow_succ'] at h1
+    rw [Claims1116.card_eq_pow_pRank' hp (A_el h), Claims1116.card_eq_pow_pRank' hp hFel, ← pow_succ'] at h1
     exact (Nat.pow_right_injective hp.two_le) h1
   obtain ⟨a₀, ha₀EA, ha₀K⟩ := exists_a_in_A0 h hs hAr hAK hCF (AltData.hFinner D')
   have ha₀A : a₀ ∈ A := ha₀EA.2
@@ -169,7 +173,7 @@ theorem alt_norm (h23 : Input23_5) (h : Cex127 G m p B M E A N D) (hs : Setup2 M
     exact congrArg Subtype.val this
   obtain ⟨Δ, π₀, hΔinj, hΔ2, hΔ3, hΔ4, hπ4, hπ5, hπ6, hπ7⟩ := Lemma129W3.exists_diagonal p
     (barX p N K) (QuotientGroup.mk' (GLAPPrimeCore p ↥N) ⟨a₀, ha₀N⟩) hā hcommY hcenter hcapY
-  have hFa' : ∀ f ∈ F, f * a₀ = a₀ * f := fun f hf => elemAbelian_comm (A_el h) (hFA' hf) ha₀A
+  have hFa' : ∀ f ∈ F, f * a₀ = a₀ * f := fun f hf => StandardType.a8nr_comm_of_mem (A_el h) (hFA' hf) ha₀A
   have hFkstar := barX_F_le_kstar h hs hCF ha₀A hap hAeq hcapG (AltData.hFinner D')
   let K₀ : Subgroup (↥N ⧸ GLAPPrimeCore p ↥N) := Δ.range
   let ψ₀ : ↥K₀ ≃* alternatingGroup (Fin D'.n) := (MonoidHom.ofInjective hΔinj).symm.trans D'.ψ
@@ -207,11 +211,11 @@ theorem alt_norm (h23 : Input23_5) (h : Cex127 G m p B M E A N D) (hs : Setup2 M
       _ = Δ u * (QuotientGroup.mk' (GLAPPrimeCore p ↥N) ⟨a₀, ha₀N⟩) ^ j * Δ y *
             (Δ u * (QuotientGroup.mk' (GLAPPrimeCore p ↥N) ⟨a₀, ha₀N⟩) ^ j)⁻¹ := by group
   have hnorm : barX p N (E ⊓ A) ≤ Subgroup.normalizer (K₀ : Set (↥N ⧸ GLAPPrimeCore p ↥N)) := by
-    refine le_normalizer_of_conj_mem fun a ha x hx => ?_
+    refine le_normalizer_of_conj fun a ha x hx => ?_
     obtain ⟨⟨x₀, hx₀N⟩, hx₀, rfl⟩ := ha
     exact hconj x₀ hx₀N ((Subgroup.mem_subgroupOf).1 hx₀).2 x hx
   have hHp : IsPGroup p ↥(barX p N (E ⊓ A)) :=
-    Lemma129.isPGroup_barX ((A_el h).mono inf_le_right).isPGroup (inf_le_right.trans hAN)
+    GLTheoremA.S10.lemma105more_r4_isPGroup_map ((A_el h).mono inf_le_right).isPGroup (inf_le_right.trans hAN)
   obtain ⟨κ₀, hκ₀⟩ := exists_implementer (K₀ := K₀) (n := D'.n) (by omega) (by omega) ψ₀ hp hp2
     hnorm hHp
   have hā1 : QuotientGroup.mk' (GLAPPrimeCore p ↥N) ⟨a₀, ha₀N⟩ ≠ 1 := by
@@ -237,8 +241,8 @@ theorem alt_norm (h23 : Input23_5) (h : Cex127 G m p B M E A N D) (hs : Setup2 M
       _ = Δ y := by group
   have hA0card : Nat.card (E ⊓ A : Subgroup G) ≤ p ^ CFSG.Open.pRank p F := by
     have hAcard : Nat.card A = p ^ (CFSG.Open.pRank p F + 1) := by
-      rw [card_eq_pow_pRank hp (A_el h), hAr]
-    have hlt : Nat.card (E ⊓ A : Subgroup G) < Nat.card A := card_lt_of_lt' (A0_lt_A h)
+      rw [Claims1116.card_eq_pow_pRank' hp (A_el h), hAr]
+    have hlt : Nat.card (E ⊓ A : Subgroup G) < Nat.card A := SignalizerFunctor.Helpers.subgroup_card_strict_mono (A0_lt_A h)
     have hdvd : Nat.card (E ⊓ A : Subgroup G) ∣ p ^ (CFSG.Open.pRank p F + 1) := by
       have := Subgroup.card_dvd_of_le (inf_le_right : E ⊓ A ≤ A)
       rwa [hAcard] at this
@@ -385,8 +389,8 @@ theorem alt_norm (h23 : Input23_5) (h : Cex127 G m p B M E A N D) (hs : Setup2 M
     rw [heq]
     exact Subgroup.mem_sup_left ha₀EA
   have hPrank1 : CFSG.Open.pRank p P + 1 ≤ CFSG.Open.pRank p ((E ⊓ A) ⊔ P) := by
-    have h1 := card_lt_of_lt' hPlt
-    rw [card_eq_pow_pRank hp hPel, card_eq_pow_pRank hp hWel] at h1
+    have h1 := SignalizerFunctor.Helpers.subgroup_card_strict_mono hPlt
+    rw [Claims1116.card_eq_pow_pRank' hp hPel, Claims1116.card_eq_pow_pRank' hp hWel] at h1
     exact (Nat.pow_lt_pow_iff_right hp.one_lt).1 h1
   have hbig : CFSG.Open.pRank p A < CFSG.Open.pRank p ((E ⊓ A) ⊔ P) := by
     have := arith_big hp3 hs.hr ht1 htr hpr
@@ -437,7 +441,7 @@ theorem alt_norm (h23 : Input23_5) (h : Cex127 G m p B M E A N D) (hs : Setup2 M
     have := hSconj s⁻¹ ((barX p N S).inv_mem hsS) i _ hx
     rwa [show s⁻¹ * (s * x * s⁻¹) * s⁻¹⁻¹ = x by group] at this
   have hO2 : IsPGroup 2 ↥(barX p N (pCoreOf 2 M)) :=
-    isPGroup_barX (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M) h.hO
+    GLTheoremA.S10.lemma105more_r4_isPGroup_map (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M) h.hO
   have hT'2 : IsPGroup 2 ↥((barX p N (pCoreOf 2 M)).subgroupOf
       (Lemma129W.kstar p (QuotientGroup.mk' (GLAPPrimeCore p ↥N) ⟨a₀, ha₀N⟩) (barX p N K))) :=
     hO2.comap_subtype

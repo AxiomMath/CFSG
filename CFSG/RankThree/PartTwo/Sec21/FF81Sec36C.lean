@@ -3,6 +3,8 @@ module
 import CFSG.RankThree.PartTwo.Sec21.FF81KFacts
 import CFSG.RankThree.PartTwo.Sec21.FF81Sec43T
 public import CFSG.RankThree.PartTwo.Sec21.FF81Sec36W
+import CFSG.Mathlib.MeasureTheory.Constructions.Cylinders
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -60,11 +62,11 @@ theorem conj_ε3 (hB : FF81Basis b L B b₁ b₂ b₃) {g : G} (m : Fin 3 → Fi
     ← hB.ε3_smul, ← hB.ε3_add, ← hB.ε3_add]
 
 omit [Finite G] in
-theorem ε3_b₁ : ε3 b₁ b₂ b₃ ![1, 0, 0] = b₁ := by simp [ε3, val_one3]
+theorem ε3_b₁ : ε3 b₁ b₂ b₃ ![1, 0, 0] = b₁ := by simp [ε3, CFSG.val_one3]
 omit [Finite G] in
-theorem ε3_b₂ : ε3 b₁ b₂ b₃ ![0, 1, 0] = b₂ := by simp [ε3, val_one3]
+theorem ε3_b₂ : ε3 b₁ b₂ b₃ ![0, 1, 0] = b₂ := by simp [ε3, CFSG.val_one3]
 omit [Finite G] in
-theorem ε3_b₃ : ε3 b₁ b₂ b₃ ![0, 0, 1] = b₃ := by simp [ε3, val_one3]
+theorem ε3_b₃ : ε3 b₁ b₂ b₃ ![0, 0, 1] = b₃ := by simp [ε3, CFSG.val_one3]
 
 theorem ε3_b₁_inv (hB : FF81Basis b L B b₁ b₂ b₃) : ε3 b₁ b₂ b₃ ![2, 0, 0] = b₁⁻¹ := by
   have h3 : b₁ ^ 3 = 1 := hB.b_facts.1
@@ -108,7 +110,7 @@ theorem card_inf_cenS_conjBy {X H : Subgroup G} {g : G} (hg : g ∈ Nor X) :
     Nat.card ↥(X ⊓ CenS (conjBy g H)) = Nat.card ↥(X ⊓ CenS H) := by
   have heq : conjBy g (X ⊓ CenS H) = X ⊓ CenS (conjBy g H) := by
     ext z
-    rw [mem_conjBy_iff]
+    rw [StandardType.GGFF.mem_conjBy]
     have hX : g⁻¹ * z * g ∈ X ↔ z ∈ X := by
       constructor
       · intro h
@@ -119,7 +121,7 @@ theorem card_inf_cenS_conjBy {X H : Subgroup G} {g : G} (hg : g ∈ Nor X) :
         rwa [inv_inv] at this
     simp only [Subgroup.mem_inf, hX, CenS, Subgroup.mem_centralizer_iff, SetLike.mem_coe]
     refine and_congr_right fun _ => ⟨fun h y hy => ?_, fun h y hy => ?_⟩
-    · rw [mem_conjBy_iff] at hy
+    · rw [StandardType.GGFF.mem_conjBy] at hy
       have := h _ hy
       calc y * z = g * ((g⁻¹ * y * g) * (g⁻¹ * z * g)) * g⁻¹ := by group
         _ = g * ((g⁻¹ * z * g) * (g⁻¹ * y * g)) * g⁻¹ := by rw [this]
@@ -128,7 +130,7 @@ theorem card_inf_cenS_conjBy {X H : Subgroup G} {g : G} (hg : g ∈ Nor X) :
       calc y * (g⁻¹ * z * g) = g⁻¹ * ((g * y * g⁻¹) * z) * g := by group
         _ = g⁻¹ * (z * (g * y * g⁻¹)) * g := by rw [this]
         _ = (g⁻¹ * z * g) * y := by group
-  rw [← heq, card_conjBy]
+  rw [← heq, L41.card_conjBy]
 
 theorem card_hyp_rep (hB : FF81Basis b L B b₁ b₂ b₃) {X : Subgroup G} (hX : L ≤ Nor X)
     (i : Fin 13) :
@@ -143,11 +145,11 @@ theorem card_hyp_rep (hB : FF81Basis b L B b₁ b₂ b₃) {X : Subgroup G} (hX 
     rw [conj_ε3 hB (monoV k) h0 h1 h2]
     refine (hB.mem_hyp _ _).2 ?_
     have hz := (hB.mem_hyp i z).1 hh
-    rw [vec3_eta z] at hz
+    rw [eq_vec_three z] at hz
     have := πh_dot k i _ _ _ hz
     rwa [monoM] at this
   have heq : conjBy g (hyp b₁ b₂ b₃ i) = hyp b₁ b₂ b₃ (πh k i) :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjBy, hB.card_hyp, hB.card_hyp])
+    Subgroup.eq_of_le_of_card_ge hle (by rw [L41.card_conjBy, hB.card_hyp, hB.card_hyp])
   rw [← heq, card_inf_cenS_conjBy (hX hgL)]
 
 end S36

@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1RowNative
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1PipeNative
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1RuData
 import CFSG.Certificates.Kernel.LocalQTX1RZcl
+import CFSG.Certificates.Kernel.Spor.Mat3Sound
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -53,9 +56,6 @@ theorem pairsOfFlat_eq (a : Array Nat) : pairsOfFlat a = pairsR a.toList none :=
   unfold pairsOfFlat
   simp [Array.getD_eq_getD_getElem?]
 
-theorem andB_true {a b : Bool} (h : CFSG.KC.Ord.andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all [CFSG.KC.Ord.andB]
-
 theorem eqPL_spec (l m : List (Nat × Nat)) (h : eqPL l m = true) : l = m := by
   induction l generalizing m with
   | nil =>
@@ -67,8 +67,8 @@ theorem eqPL_spec (l m : List (Nat × Nat)) (h : eqPL l m = true) : l = m := by
     | nil => exact absurd h (by simp [eqPL])
     | cons q m' =>
       change CFSG.KC.Ord.andB (CFSG.KC.Ord.andB (Nat.beq p.1 q.1) (Nat.beq p.2 q.2)) (eqPL l m') = true at h
-      obtain ⟨h1, h2⟩ := andB_true h
-      obtain ⟨h3, h4⟩ := andB_true h1
+      obtain ⟨h1, h2⟩ := KS.Mat3.andB_true3 h
+      obtain ⟨h3, h4⟩ := KS.Mat3.andB_true3 h1
       rw [Nat.beq_eq] at h3 h4
       rw [ih m' h2, Prod.ext h3 h4]
 
@@ -124,17 +124,17 @@ theorem x1RA_sound {n w : Nat} (hw : n ≤ 2 ^ w) (ta tb : List Nat)
   simp only [allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true] at hs2
   obtain ⟨hta, htb, hso, hTF0, hTF1, hKm⟩ := hs2
   have h0 : Rep n w (TF2 0) ta.toArray := by
-    rw [P.beq_iff.1 hTF0]
+    rw [beq_eq_true.1 hTF0]
     exact rep_codeK hw hta
   have h1 : Rep n w (TF2 1) tb.toArray := by
-    rw [P.beq_iff.1 hTF1]
+    rw [beq_eq_true.1 hTF1]
     exact rep_codeK hw htb
   obtain ⟨hlen, hrep⟩ := nodes_rep prog2 TF2 K m _ _ h0 h1 hso hKm hn2
   have hb0 : ∀ p, w * n ≤ p → (TF2 0).testBit p = false := by
-    rw [P.beq_iff.1 hTF0]
+    rw [beq_eq_true.1 hTF0]
     exact (vc_codeK hw hta).2
   have hb1 : ∀ p, w * n ≤ p → (TF2 1).testBit p = false := by
-    rw [P.beq_iff.1 hTF1]
+    rw [beq_eq_true.1 hTF1]
     exact (vc_codeK hw htb).2
   have hbits := nodes_hb prog2 TF2 hb0 hb1 (nodes_eqn prog2 TF2 K m hKm hn2)
   generalize slpTabsA ta.toArray tb.toArray prog2 = T at hlen hrep ⊢
@@ -142,13 +142,13 @@ theorem x1RA_sound {n w : Nat} (hw : n ≤ 2 ^ w) (ta tb : List Nat)
     ⟨rep_fields (hrep j hj), hbits j (by omega)⟩
   have hN2 : Nat.add (lenA prog2) 2 = T.size := by
     rw [lenA_eq, Nat.add_eq, hlen]
-  rw [P.blt_iff, hN2] at hgn hgin hhn hhin
-  rw [P.beq_iff] at hg1 hg2 hh1 hh2
+  rw [blt_eq_true, hN2] at hgn hgin hhn hhin
+  rw [beq_eq_true] at hg1 hg2 hh1 hh2
   rw [allA_eq, List.all_eq_true] at hq1 hq2
   have hq1' : ∀ p ∈ qp, p.1 < T.size ∧ p.2 < T.size := by
     intro p hp
     have := hq1 p hp
-    rw [andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.blt_eq, hN2] at this
+    rw [Misc.E6Std.andB_eq', Bool.and_eq_true, Nat.blt_eq, Nat.blt_eq, hN2] at this
     exact this
   have hlt : ∀ l : List Nat, P.allL l (fun i => Nat.blt i (Nat.add (lenA prog2) 2)) = true →
       ∀ i ∈ l, i < T.size := by
@@ -163,7 +163,7 @@ theorem x1RA_sound {n w : Nat} (hw : n ≤ 2 ^ w) (ta tb : List Nat)
     simp only [nodesLt, List.all_eq_true, decide_eq_true_eq]
     exact this
   have htab : ∀ i < T.size, T[i]! = tabC n w (TF2 i) := fun i hi =>
-    rep_unique (hrep i hi) (rep_tabC (rep_fields (hrep i hi)))
+    KD.LQT.C4163.rep_tab_eq (hrep i hi) (rep_tabC (rep_fields (hrep i hi)))
   have hmap : ∀ l : List Nat, (∀ i ∈ l, i < T.size) →
       l.map (fun i => T[i]!) = (mapW TF2 l).map (tabC n w) := by
     intro l hl
@@ -183,14 +183,14 @@ theorem x1RA_sound {n w : Nat} (hw : n ≤ 2 ^ w) (ta tb : List Nat)
   have fH : ∀ i < n, imgW w (TF2 hn) i < n := rep_fields (hrep hn hhn)
   have fHI : ∀ i < n, imgW w (TF2 hin) i < n := rep_fields (hrep hin hhin)
   have hgr : Rep n w (TF3 0) T[gn]! := by
-    rw [P.beq_iff.1 h30]
+    rw [beq_eq_true.1 h30]
     exact hrep gn hgn
   have hhr : Rep n w (TF3 1) T[hn]! := by
-    rw [P.beq_iff.1 h31]
+    rw [beq_eq_true.1 h31]
     exact hrep hn hhn
   obtain ⟨hlen3, hrep3⟩ := nodes_rep wprog TF3 K' m' _ _ hgr hhr hwso hKm3 hn3
-  have han' := P.blt_iff.1 han
-  have hbn' := P.blt_iff.1 hbn
+  have han' := blt_eq_true.1 han
+  have hbn' := blt_eq_true.1 hbn
   rw [lenA_eq, Nat.add_eq] at han' hbn'
   have han'' : an < (slpTabsA T[gn]! T[hn]! wprog).size := by omega
   have hbn'' : bn < (slpTabsA T[gn]! T[hn]! wprog).size := by omega
@@ -213,11 +213,11 @@ theorem x1RA_sound {n w : Nat} (hw : n ≤ 2 ^ w) (ta tb : List Nat)
   · rw [hmap _ l1, htab hn hhn, htab hin hhin, notNormOK_gen (hvL _ l1) fH fHI]
     exact hnN1
   · have := hrep3 an han''
-    rw [P.beq_iff.1 hTa] at this
-    exact rep_unique this (rep_codeK hw hta)
+    rw [beq_eq_true.1 hTa] at this
+    exact KD.LQT.C4163.rep_tab_eq this (rep_codeK hw hta)
   · have := hrep3 bn hbn''
-    rw [P.beq_iff.1 hTb] at this
-    exact rep_unique this (rep_codeK hw htb)
+    rw [beq_eq_true.1 hTb] at this
+    exact KD.LQT.C4163.rep_tab_eq this (rep_codeK hw htb)
 
 theorem zcl_sound {n w : Nat} (hw : n ≤ 2 ^ w) (B ta tb : List Nat) (prog qp : List (Nat × Nat))
     (TF : Nat → Nat) (K m RS : Nat) (RT : Nat → Nat) (zn gn gin hn hin k fuel M lg : Nat)

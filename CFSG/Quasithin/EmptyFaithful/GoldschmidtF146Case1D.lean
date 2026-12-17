@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF146Case1A
 public import CFSG.Quasithin.Background.GoldschmidtS146RQuot
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -74,7 +75,7 @@ theorem inf_eq_inf_normalizer {M₀ H K T : Subgroup G} (hmin : MinParabolic H T
     exact CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H
   have hJT : kerIn M₀ H ≤ T := by
     rw [hker]
-    exact B6.pCoreOf_two_le_of_isSylowTwoOf hmin.isSylow
+    exact pCoreOf_le_of_isSylowTwoOf hmin.isSylow
   have hJM : kerIn M₀ H ≤ M₀ := kerIn_le
   have hJH : kerIn M₀ H ≤ H := hJM.trans hmin.maximal.1.le
   have hS : IsSylowTwoOf (T ⊓ K) K := isSylowTwoOf_inf_cComp hmin.isSylow hK hHK

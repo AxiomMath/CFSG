@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureFinalC
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureLinearPointKernelStatement
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailurePairStabilizerInvolution
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureProperPairHullRegularComplement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -55,7 +59,7 @@ theorem card_dvd_relIndex_normalizer_coset {H Q B : Subgroup G} {u : G} (hBH : B
   have hb := Subgroup.relIndex_mul_card B H
   rw [inf_eq_left.mpr hBH, hBidx] at hb
   have hQBcard : Nat.card (Q ⊔ B : Subgroup G) = Nat.card Q * Nat.card B := by
-    have h' := card_sup_mul_card_inf (fun b hb => hHQ (hBH hb) :
+    have h' := card_sup_mul_card_inf_of_normalizes (fun b hb => hHQ (hBH hb) :
       B ≤ Subgroup.normalizer (Q : Set G))
     rw [sup_comm, inf_comm, hQB, Subgroup.card_bot, mul_one] at h'
     rw [h', mul_comm]
@@ -93,7 +97,7 @@ theorem exists_not_isConj_of_two_dvd_relIndex {H Q C : Subgroup G} (hCH : C ≤ 
     exact (SemiconjBy.orderOf_eq _ hc).symm.trans hū
   have hodd : Odd (Nat.card (conjugatesOf (π u))) := by
     rw [hset]
-    refine odd_card_orderOf_eq_two (even_iff_two_dvd.mpr ?_)
+    refine involution_card_odd (even_iff_two_dvd.mpr ?_)
     rw [← hū]
     exact orderOf_dvd_natCard _
   have hcl : (Subgroup.centralizer ({π u} : Set E)).index = Nat.card (conjugatesOf (π u)) := by
@@ -137,7 +141,7 @@ theorem exists_not_isConj_of_two_dvd_relIndex {H Q C : Subgroup G} (hCH : C ≤ 
     rw [show g = c * (g⁻¹ * c)⁻¹ by group]
     exact Subgroup.mul_mem_sup c.2 (N.inv_mem hnN)
   have hNC : N ≤ Subgroup.normalizer (C : Set G) := fun n hn =>
-    le_normalizer_of_conj_mem hCn (Subgroup.mem_inf.mp hn).1
+    le_normalizer_of_forall_conj hCn (Subgroup.mem_inf.mp hn).1
   have hsup : N ⊔ C = H :=
     le_antisymm (sup_le inf_le_left hCH) (hHle.trans (sup_comm C N).le)
   have hrel := relIndex_sup_eq_relIndex hNC
@@ -197,7 +201,7 @@ theorem minimalLocalFailure_linear_root_quotient_multiple_involution_classes_of_
     omega
   unfold LinearChain.RootQuotientInvolutionClassesConclusion
   refine ⟨fun u huB hu =>
-    dvd_two_pow_factorization he (relIndex_ne_zero_of_finite _ _) (hdvd u huB hu), ?_⟩
+    dvd_two_pow_factorization he (relIndex_ne_zero_of_finite' _ _) (hdvd u huB hu), ?_⟩
   obtain ⟨u, huB, hu⟩ := proper_pair_stabilizer_exists_involution h hcomm hbeta ht hproper
   have huC : u ∈ H ⊓ Subgroup.centralizer (Q : Set G) :=
     Subgroup.mem_inf.mpr ⟨hBH huB, hcent u huB hu⟩

@@ -304,7 +304,7 @@ variable {V : Type} [CommGroup V]
 theorem perfect_of_natQuot3 {L : Subgroup (MulAut V)} {U Z : Subgroup V} (D : NatQuot3 L U Z) :
     ⁅L, L⁆ = L := by
   have hp : Group.IsPerfect SL3F2 :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := ZMod 2) (n := 3) (le_refl 3)
+    ClassicalModels.specialLinear_isPerfect_of_three_le (K := ZMod 2) (n := 3) (le_refl 3)
   have : Group.IsPerfect ↥L := Group.IsPerfect.ofSurjective (f := D.ρ) D.surj
   exact Subgroup.isPerfect_iff.mp this
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93W
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,15 +13,15 @@ open scoped commutatorElement
 theorem Ivk93W.of_equiv {J J' : Type} [Group J] [Finite J] [Group J'] [Finite J'] (Φ : J ≃* J')
     {x : J} {q : ℕ} {B : Subgroup J} (h : Ivk93W x q B) :
     Ivk93W (Φ x) q (B.map Φ.toMonoidHom) := by
-  have hc := map_centralizer_singleton_equiv' Φ x
-  refine ⟨isCentralInvolution_of_equiv Φ h.cen, h.odd, h.five, ?_, ⟨x, h.mem, rfl⟩, ?_, ?_⟩
+  have hc := map_centralizer_singleton_eq Φ x
+  refine ⟨isCentralInvolution_map Φ h.cen, h.odd, h.five, ?_, ⟨x, h.mem, rfl⟩, ?_, ?_⟩
   · rw [← hc]
     exact ⟨Subgroup.map_mono h.le, (isPComponent_subgroupOf_map_iff' Φ h.le).1 h.comp.2⟩
   · obtain ⟨F, hF, hFin, hq, ⟨e⟩⟩ := h.sl
     exact ⟨F, hF, hFin, hq, ⟨(UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2
       (B.equivMapOfInjective Φ.toMonoidHom Φ.injective)).symm.trans e⟩⟩
   · intro M' hM'
-    have hcs := map_centralizer_singleton_equiv' Φ.symm (Φ x)
+    have hcs := map_centralizer_singleton_eq Φ.symm (Φ x)
     rw [MulEquiv.symm_apply_apply] at hcs
     have hM'le : M' ≤ centralizer ({Φ x} : Set J') := hM'.1
     have hMle : M'.map Φ.symm.toMonoidHom ≤ centralizer ({x} : Set J) := by
@@ -52,7 +53,7 @@ theorem Ivk93WQuat.of_equiv {J J' : Type} [Group J] [Group J'] (Φ : J ≃* J') 
   obtain ⟨Q, hQC, hxQ, hQ8, ⟨a, ha, b, hb, hax, hbx, hab⟩, hcomm⟩ := h
   refine ⟨Q.map Φ.toMonoidHom, ?_, ⟨x, hxQ, rfl⟩, ?_,
     ⟨Φ a, ⟨a, ha, rfl⟩, Φ b, ⟨b, hb, rfl⟩, ?_, ?_, ?_⟩, ?_⟩
-  · rw [← map_centralizer_singleton_equiv' Φ x]
+  · rw [← map_centralizer_singleton_eq Φ x]
     exact Subgroup.map_mono hQC
   · rw [Subgroup.card_map_of_injective Φ.injective]
     exact hQ8

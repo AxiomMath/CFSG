@@ -22,44 +22,6 @@ section Commute
 
 variable {p : ℕ}
 
-omit [Finite G] in
-theorem mk_eq_one_iff_mem {X : Subgroup G} {z : G} (hz : z ∈ X) :
-    (QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨z, hz⟩ : ↥X ⧸ GLAPPrimeCore p ↥X) = 1 ↔
-      z ∈ GLAPPrimeCoreOf p X := by
-  rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, chev_mem_glaPPrimeCoreOf_iff hz]
-
-theorem comm_mem_core_of_ne {X L L' : Subgroup G} (hL : GLAPComponent p X L)
-    (hL' : GLAPComponent p X L') (hne : L ≠ L') {l y : G} (hl : l ∈ L) (hy : y ∈ L') :
-    ⁅l, y⁆ ∈ GLAPPrimeCoreOf p X := by
-  have hbar : barX p X L ≠ barX p X L' := fun h => hne (glaPComponent_unique hL hL' h)
-  have hcomm : ⁅barX p X L, barX p X L'⁆ = ⊥ :=
-    CFSG.ComponentClassification.LocalComponents.commute_of_ne _ _ hL.2.2.1 hL'.2.2.1 hbar
-  have hcen := Subgroup.commutator_eq_bot_iff_le_centralizer.1 hcomm
-  have hlX : l ∈ X := hL.1 hl
-  have hyX : y ∈ X := hL'.1 hy
-  have ha : (QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨l, hlX⟩ : ↥X ⧸ GLAPPrimeCore p ↥X) ∈
-      barX p X L := ⟨⟨l, hlX⟩, (Subgroup.mem_subgroupOf).2 hl, rfl⟩
-  have hb : (QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨y, hyX⟩ : ↥X ⧸ GLAPPrimeCore p ↥X) ∈
-      barX p X L' := ⟨⟨y, hyX⟩, (Subgroup.mem_subgroupOf).2 hy, rfl⟩
-  have hab := Subgroup.mem_centralizer_iff.1 (hcen ha) _ hb
-  have hzX : ⁅l, y⁆ ∈ X := by
-    rw [commutatorElement_def]
-    exact X.mul_mem (X.mul_mem (X.mul_mem hlX hyX) (X.inv_mem hlX)) (X.inv_mem hyX)
-  refine (mk_eq_one_iff_mem hzX).1 ?_
-  have e : (⟨⁅l, y⁆, hzX⟩ : ↥X) = ⟨l, hlX⟩ * ⟨y, hyX⟩ * ⟨l, hlX⟩⁻¹ * ⟨y, hyX⟩⁻¹ := by
-    apply Subtype.ext
-    simp [commutatorElement_def]
-  rw [e, map_mul, map_mul, map_mul, map_inv, map_inv]
-  generalize (QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨l, hlX⟩ : ↥X ⧸ GLAPPrimeCore p ↥X) = a at hab ⊢
-  generalize (QuotientGroup.mk' (GLAPPrimeCore p ↥X) ⟨y, hyX⟩ : ↥X ⧸ GLAPPrimeCore p ↥X) = b at hab ⊢
-  rw [← hab]
-  group
-
-omit [Finite G] in
-theorem card_gLBConj_eq (g : G) (H : Subgroup G) : Nat.card ↥(GLBConj g H) = Nat.card ↥H := by
-  unfold GLBConj
-  exact Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
 theorem gLBConj_eq_of_comm (hp : p.Prime) {X L : Subgroup G} (hL : GLAPComponent p X L) {y : G}
     (hyX : y ∈ X) (hyc : ∀ l ∈ L, ⁅l, y⁆ ∈ GLAPPrimeCoreOf p X) : GLBConj y L = L := by
   have hXy : GLBConj y X = X := mem_normalizer_iff_gLBConj_eq.1 (Subgroup.le_normalizer hyX)
@@ -70,7 +32,7 @@ theorem gLBConj_eq_of_comm (hp : p.Prime) {X L : Subgroup G} (hL : GLAPComponent
     intro g hg
     rw [mem_gLBConj] at hg
     have hO : y⁻¹ * ⁅y * g * y⁻¹, y⁆ * y ∈ GLAPPrimeCoreOf p X := by
-      have := conj_mem_glaPPrimeCoreOf (A := X) (Subgroup.inv_mem _ hyX) (hyc _ hg)
+      have := chev_conj_mem_glaPPrimeCoreOf (A := X) (Subgroup.inv_mem _ hyX) (hyc _ hg)
       simpa [mul_assoc] using this
     have e : g = (y⁻¹ * ⁅y * g * y⁻¹, y⁆ * y) * (y * g * y⁻¹)⁻¹⁻¹ := by
       simp only [commutatorElement_def]
@@ -80,7 +42,7 @@ theorem gLBConj_eq_of_comm (hp : p.Prime) {X L : Subgroup G} (hL : GLAPComponent
   have h2 : GLBConj y L ≤ L :=
     i183_le_of_le_sup hp h1 (i183_coprime_card_glaPPrimeCoreOf hp X)
       (i183_glaPPrimeCoreOf_le_normalizer hL) hle
-  exact Subgroup.eq_of_le_of_card_ge h2 (card_gLBConj_eq y L ▸ le_rfl)
+  exact Subgroup.eq_of_le_of_card_ge h2 (MovingAround.Lemma1112b.card_glbConj y L ▸ le_rfl)
 
 theorem mem_centMod_of_comm (hp : p.Prime) {X L : Subgroup G} (hL : GLAPComponent p X L) {y : G}
     (hyX : y ∈ X) (hyc : ∀ l ∈ L, ⁅l, y⁆ ∈ GLAPPrimeCoreOf p X) : y ∈ centModSubgroup p L := by
@@ -101,11 +63,6 @@ omit [Finite G] in
 theorem isCyclic_gLBConj_iff (g : G) (Q : Subgroup G) : IsCyclic ↥(GLBConj g Q) ↔ IsCyclic ↥Q :=
   (Subgroup.equivMapOfInjective Q (MulAut.conj g⁻¹).toMonoidHom (MulAut.conj g⁻¹).injective).isCyclic.symm
 
-omit [Finite G] in
-theorem isPGroup_gLBConj' (g : G) {Q : Subgroup G} (hQ : IsPGroup p ↥Q) : IsPGroup p ↥(GLBConj g Q) := by
-  unfold GLBConj
-  exact hQ.map _
-
 theorem cent_le_normalizer (hp : p.Prime) {X L : Subgroup G} (hL : GLAPComponent p X L)
     (hcyc : CycModSylow p L) (hnc : ∃ Q : Subgroup G, Q ≤ L ∧ IsPGroup p ↥Q ∧ ¬ IsCyclic ↥Q) :
     X ≤ Subgroup.normalizer (L : Set G) := by
@@ -118,11 +75,11 @@ theorem cent_le_normalizer (hp : p.Prime) {X L : Subgroup G} (hL : GLAPComponent
     rwa [hXc] at this
   have hcomm : ∀ y ∈ GLBConj c L, y ∈ centModSubgroup p L := fun y hy =>
     mem_centMod_of_comm hp hL (hL'.1 hy) (fun l hl =>
-      comm_mem_core_of_ne hL hL' (Ne.symm hcn) hl hy)
+      S9.l93c_comm_of_ne hL hL' (Ne.symm hcn) hl hy)
   obtain ⟨Q, hQL, hQp, hQnc⟩ := hnc
   have h1 : GLBConj c Q ≤ GLBConj c L := gLBConj_mono (g := c) hQL
   have h2 : IsCyclic ↥(GLBConj c Q) :=
-    hcyc _ (fun g hg => centMod_iff.2 (hcomm g (h1 hg))) (isPGroup_gLBConj' c hQp)
+    hcyc _ (fun g hg => centMod_iff.2 (hcomm g (h1 hg))) (MovingAround.Claims1110.isPGroup_conj c hQp)
   exact hQnc ((isCyclic_gLBConj_iff c Q).1 h2)
 
 end Commute

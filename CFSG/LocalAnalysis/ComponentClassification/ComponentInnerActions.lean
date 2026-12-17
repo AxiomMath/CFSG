@@ -120,3 +120,20 @@ theorem exists_layer_implementer {G : Type*} [Group G] [Finite G] (actor : G)
   exact hbound hmember
 
 end CFSG.ComponentClassification.ComponentInnerActions
+
+end
+
+namespace CFSG.LargeExtraspecial.S12Insp4
+open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner equivalence)
+
+public theorem card_outer_eq_one {Y : Type*} [Group Y]
+    (h : ∀ ψ : MulAut Y, ∃ g : Y, ψ = MulAut.conj g) : Nat.card (Outer Y) = 1 := by
+  have htop : inner Y = ⊤ := by
+    rw [eq_top_iff]
+    rintro ψ -
+    obtain ⟨g, rfl⟩ := h ψ
+    exact ⟨g, rfl⟩
+  show (inner Y).index = 1
+  rw [htop, Subgroup.index_top]
+
+end CFSG.LargeExtraspecial.S12Insp4

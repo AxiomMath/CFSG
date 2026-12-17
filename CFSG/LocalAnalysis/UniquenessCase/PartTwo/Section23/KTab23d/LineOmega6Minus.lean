@@ -21,7 +21,7 @@ theorem kTab23d_omegaMinusSix {W : Type} [CommGroup W] [Finite W] (H : Subgroup 
   obtain ⟨-, K, hKf, hKfin, b, c, hK, hirr, hreal⟩ := h.2
   let := hKf
   let := hKfin
-  have : CharP K 2 := uc22p22d_charP_two (by omega) hK
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two (by omega) hK
   have hline : KTabC.SylowFixedLine (StatedOmega (StatedQuadMinus 3 K b c))
       (Pi.single (Sum.inl ⟨0, by omega⟩) 1) :=
     sylowFixedLine_omegaMinus (m := 3) (by norm_num) hirr

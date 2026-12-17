@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Gaschutz
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.HypA39AuxSchur
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.HypA39AuxSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -67,8 +68,8 @@ theorem commutator_le_of_central_complement {Y : Type*} [Group Y] {N D' : Subgro
   refine Subgroup.commutator_le.mpr fun x _ y _ => ?_
   have hx : x ∈ N ⊔ D' := h₂ ▸ Subgroup.mem_top x
   have hy : y ∈ N ⊔ D' := h₂ ▸ Subgroup.mem_top y
-  obtain ⟨n₁, hn₁, d₁, hd₁, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hND).mp hx
-  obtain ⟨n₂, hn₂, d₂, hd₂, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hND).mp hy
+  obtain ⟨n₁, hn₁, d₁, hd₁, rfl⟩ := (mem_sup_iff_mul' hND).mp hx
+  obtain ⟨n₂, hn₂, d₂, hd₂, rfl⟩ := (mem_sup_iff_mul' hND).mp hy
   rw [commutator_mul_mul_of_central (hc n₁ hn₁) (hc n₂ hn₂)]
   exact mul_mem (mul_mem (mul_mem hd₁ hd₂) (inv_mem hd₁)) (inv_mem hd₂)
 
@@ -140,7 +141,7 @@ theorem false_of_K1Data
     sup_le (qimg_le_centralizer_of_commute fun x hx y hy =>
       (Subgroup.mem_centralizer_iff.mp (c.h15.D_le_centralizer hx) y hy).symm)
       (qimg_le_centralizer_of_commute fun x hx y hy =>
-        (commute_of_mem c.h15.a1_elemAbelian.1 hx hy).eq)
+        (commute_of_mem_comm c.h15.a1_elemAbelian.1 hx hy).eq)
   have hMbadm : Admits (AChief.qimg L D ⊔ AChief.qimg L A) Mb :=
     admits_of_forall_conj fun g hg x hx => hSA.conj_mem_mOf (hDAN hg) (hDAC hg) hx
   have hqDA : AChief.qimg L (D ⊔ A) = AChief.qimg L D ⊔ AChief.qimg L A :=

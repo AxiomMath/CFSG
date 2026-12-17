@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3ZFrbModel
 public import CFSG.ClassicalInvolution.Q3.Q3ZLiftLayer
 public import CFSG.ClassicalInvolution.Q3.Q3WARoot
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -30,7 +31,7 @@ theorem mk_eq_one_of_plane_central (d : ShapeCDict3 Ω z)
     QuotientGroup.mk' (classicalInvolutionOddCore ↥(locLayer Ω z)) y = 1 := by
   obtain ⟨r, hrP, hr⟩ := hy
   have hrc : r ∈ Subgroup.center (StatedSp 2 (GaloisField 3 1)) := by
-    refine Models.SymplecticPairs.mem_center_of_forall_commutator_mem_center isPerfect_sp4_three
+    refine comm_central_mem_center isPerfect_sp4_three
       fun s => d.ker_le ?_
     rw [MonoidHom.mem_ker, map_commutatorElement, hr]
     rw [commutatorElement_def, ← hcentral (d.ψ s), mul_inv_cancel_right, mul_inv_cancel]
@@ -96,7 +97,7 @@ variable [Finite G] {K : Subgroup G} (c : CCore3 Ω K z)
 include c
 
 omit [Finite G] in
-theorem hKz : K ∈ centralizingMembers Ω {z} := ⟨c.hK, isSubnormal_le c.hz.subnormal⟩
+theorem hKz : K ∈ centralizingMembers Ω {z} := ⟨c.hK, Open.IsSubnormal.le c.hz.subnormal⟩
 
 theorem locImg_self_le_Q₀ : locImg Ω z K ≤ c.d.Q₀ := by
   have hmem : locImg Ω z K ∈ locFamily Ω z := mem_locFamily_iff.mpr ⟨K, c.hKz, rfl⟩
@@ -111,7 +112,7 @@ theorem eq_of_locImg_le_Q₀ {L : Subgroup G} (hL : L ∈ centralizingMembers Ω
   have hcL := Q3W.card_locImg3 c.hΩ c.hex hL
   have hcK := Q3W.card_locImg3 c.hΩ c.hex c.hKz
   have hcard := c.d.card_le
-  rw [Q3W.card_sl2_gf3] at hcard
+  rw [card_sl2_three] at hcard
   have e1 : locImg Ω z L = c.d.Q₀ := Subgroup.eq_of_le_of_card_ge hLQ (by rw [hcL]; exact hcard)
   have e2 : locImg Ω z K = c.d.Q₀ := Subgroup.eq_of_le_of_card_ge hKQ (by rw [hcK]; exact hcard)
   exact Q3W.locImg_injOn3 c.hΩ c.hex c.hP1 c.hO3 hL c.hKz (e1.trans e2.symm)

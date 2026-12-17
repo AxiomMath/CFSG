@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSporBigOvergroup
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -72,7 +73,7 @@ theorem index_modEq_one_of_data {L : Type} [Group L] [Finite L] {p d : ℕ} {Y :
     have h' :=
       (@CFSG.ABGLocalTools.isSylowOf_iff L _ d _ hfact D ⊤).mp hDsyl
     simpa [Subgroup.relIndex_top_right] using h'.2.2
-  exact @CFSG.LocalAnalysis.AGL81I.Section3.index_modEq_one_of_normalizer_le
+  exact @index_modEq_one_of_normalizer_le
     L _ _ d hfact
     (@IsPGroup.toSylow d L _ hfact D hDsyl.isPGroup hDindex) Y
     (by rw [IsPGroup.toSylow_coe]; exact hDnorm D le_rfl hDne)

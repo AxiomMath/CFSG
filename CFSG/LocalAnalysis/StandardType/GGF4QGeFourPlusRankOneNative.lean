@@ -7,6 +7,11 @@ public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Orth3Local
 public import CFSG.RankThree.PartOne.S11d.OrthCaseN
 public import CFSG.RankThree.PartOne.KC.OrthogonalEvenMinusExtraction
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.SLOrder
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Ring.Nat
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -109,23 +114,13 @@ theorem commute_of_isCompl {W M : Submodule K V} (hWM : IsCompl W M) {g a : V �
   rw [mul_apply_eq_comp, mul_apply_eq_comp, h1, h2, map_add, map_add, hgM _ (haM m hm),
     haW _ (hgW w hw)]
 
-theorem sub_one_pow_two_pow' {R : Type*} [Ring R] (h2 : (2 : R) = 0) (y : R) (k : ℕ) :
-    (y - 1) ^ (2 ^ k) = y ^ (2 ^ k) - 1 := by
-  have key : ∀ z : R, (z - 1) ^ 2 = z ^ 2 - 1 := fun z => by
-    have h : (z - 1) ^ 2 - (z ^ 2 - 1) = (2 : R) * (1 - z) := by noncomm_ring
-    rw [h2, zero_mul, sub_eq_zero] at h
-    exact h
-  induction k with
-  | zero => simp
-  | succ k ih => rw [pow_succ, pow_mul, ih, key, ← pow_mul]
-
 omit [FiniteDimensional K V] in
 theorem sub_one_pow_two_pow [CharP K 2] (g : Module.End K V) (k : ℕ) :
     (g - 1) ^ (2 ^ k) = g ^ (2 ^ k) - 1 := by
   have h2 : (2 : Module.End K V) = 0 := by
     have := congrArg (algebraMap K (Module.End K V)) (CharTwo.two_eq_zero (R := K))
     rwa [map_ofNat, map_zero] at this
-  exact sub_one_pow_two_pow' h2 g k
+  exact CFSG.sub_one_pow_two_pow h2 g k
 
 theorem eq_one_of_two_pow_of_isCompl [CharP K 2] {M W : Submodule K V} (hMW : IsCompl M W)
     (hW2 : finrank K W = 2) {g : V ≃ₗ[K] V} (hgM : ∀ v ∈ M, g v = v)
@@ -139,7 +134,7 @@ theorem eq_one_of_two_pow_of_isCompl [CharP K 2] {M W : Submodule K V} (hMW : Is
     obtain ⟨m, hm, w, hw, rfl⟩ := Submodule.mem_sup.mp hv
     exact ⟨w, hw, by rw [map_add, hNM m hm, zero_add]⟩
   have hNW : ∀ w ∈ W, N w ∈ W := fun w hw => by
-    simp only [hN, LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self]
+    simp only [hN, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self]
     exact W.sub_mem (hgW w hw) hw
   have hrange : LinearMap.range N ≤ W := by
     rintro _ ⟨v, rfl⟩
@@ -150,7 +145,7 @@ theorem eq_one_of_two_pow_of_isCompl [CharP K 2] {M W : Submodule K V} (hMW : Is
   have hpow : N ^ (2 ^ k) = 0 := by
     rw [hN, sub_one_pow_two_pow]
     have : (g : V →ₗ[K] V) ^ (2 ^ k) = 1 := by
-      rw [← CFSG.RankThree.PartOne.LIT.coe_pow_eq, hgk]
+      rw [← coe_pow_eq, hgk]
       rfl
     rw [this, sub_self]
   change Even (finrank K (LinearMap.range N)) at hev
@@ -415,7 +410,7 @@ theorem sign_rankOne (hQ : (polarBilin Q).Nondegenerate) (hdim : finrank K V = 8
     have := Fintype.ofFinite K
     have h2K : 2 ∣ Nat.card K := by
       rw [Nat.card_eq_fintype_card]
-      exact (CharP.cast_eq_zero_iff K 2 _).mp (FiniteField.cast_card_eq_zero K)
+      exact (CharP.cast_eq_zero_iff K 2 _).mp (Nat.cast_card_eq_zero K)
     exact Dvd.dvd.mul_right (dvd_pow h2K two_ne_zero) _
   obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' 2 h2dvd
   have ht1 : (t : V ≃ₗ[K] V) ≠ 1 := by
@@ -656,7 +651,7 @@ theorem transp_rankOne (hQ : (polarBilin Q).Nondegenerate) (hdim : finrank K V =
           Subtype.ext (by simpa using hghk)
         rw [this, map_one]
       have h0 : (blockDet Q s h ⟨gh, hghB⟩ - 1) ^ (2 ^ k) = 0 := by
-        rw [sub_one_pow_two_pow' h2E, hpow, sub_self]
+        rw [CFSG.sub_one_pow_two_pow h2E, hpow, sub_self]
       exact sub_eq_zero.mp ((pow_eq_zero_iff (by positivity)).mp h0)
     have hghF : gh ∈ specialBlock Q s h := mem_specialBlock.mpr ⟨hghB, hdet⟩
     have hghΩ : gh ∈ orthDerived Q :=
@@ -716,7 +711,7 @@ theorem transp_rankOne (hQ : (polarBilin Q).Nondegenerate) (hdim : finrank K V =
     have := Fintype.ofFinite K
     have := Fintype.ofFinite E
     obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-    have hcE : (Fintype.card E : E) = 0 := FiniteField.cast_card_eq_zero E
+    have hcE : (Fintype.card E : E) = 0 := Nat.cast_card_eq_zero E
     rw [← Nat.card_eq_fintype_card, hEcard, Nat.card_eq_fintype_card, hn, Nat.cast_pow,
       Nat.cast_ofNat] at hcE
     exact (pow_eq_zero_iff (by positivity)).mp hcE
@@ -825,7 +820,7 @@ theorem primary_of_pair (hQ : (polarBilin Q).Nondegenerate) {p : ℕ} (hp : p.Pr
     rcases hη with rfl | rfl
     · exact one_ne_zero
     · exact neg_ne_zero.mpr one_ne_zero
-  have hpK : (p : K) ≠ 0 := OrthRestOdd.natCast_ne_zero_of_odd hp hp2
+  have hpK : (p : K) ≠ 0 := natCast_ne_zero_of_odd hp hp2
   have hmemE : ∀ g, τ g ∈ E := fun g => hτrange ▸ ⟨g, rfl⟩
   have hsx : OddOrderIsometry Q p s :=
     oddOrderIsometry_of_orthDerived hQ hp hp2 (t := ⟨s, hEΩ (hmemE f)⟩)
@@ -883,7 +878,7 @@ theorem primary_of_pair (hQ : (polarBilin Q).Nondegenerate) {p : ℕ} (hp : p.Pr
       intro d
       have := congrArg (fun z : D ≃ₗ[K] D => z (T d)) hT
       simp only [mul_apply_eq_comp] at this
-      rw [LinearEquiv.coe_coe, LinearEquiv.coe_coe, LinearEquiv.coe_coe, ← this]
+      rw [LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, ← this]
       congr 2
       rw [← mul_apply_eq_comp, inv_mul_cancel]
       rfl
@@ -891,12 +886,12 @@ theorem primary_of_pair (hQ : (polarBilin Q).Nondegenerate) {p : ℕ} (hp : p.Pr
     intro d
     obtain ⟨d', rfl⟩ := T.surjective d
     have := aeval_apply_of_intertwine (V := D) (T : D →ₗ[K] D) _ _ hTc h d'
-    rw [LinearEquiv.coe_coe] at this
+    rw [LinearEquiv.coe_toLinearMap] at this
     rw [this, hch, LinearMap.zero_apply, map_zero, LinearMap.zero_apply]
   have hval1 : (1 : ZMod p).val = 1 := ZMod.val_one'' hp.ne_one
   have hsk : ∀ d, (s : Module.End K V) (θ k d) = θ k ((c : Module.End K D) d) := by
     intro d
-    rw [LinearEquiv.coe_coe, hsdef, hτ, hθact]
+    rw [LinearEquiv.coe_toLinearMap, hsdef, hτ, hθact]
     congr 2
     rw [OrthTorus.piMul_apply, toAdd_ofAdd]
     simp [hfdef, Pi.mulSingle_eq_of_ne hkl, hval1]
@@ -916,7 +911,7 @@ theorem primary_of_pair (hQ : (polarBilin Q).Nondegenerate) {p : ℕ} (hp : p.Pr
   have hsl : ∀ d, (s : Module.End K V) (θ l d) =
       θ l (((c ^ (toAdd (f l)).val : D ≃ₗ[K] D) : Module.End K D) d) := by
     intro d
-    rw [LinearEquiv.coe_coe, hsdef, hτ, hθact]
+    rw [LinearEquiv.coe_toLinearMap, hsdef, hτ, hθact]
     congr 2
   have hkill : ∀ (j : Fin 3) (cj : Module.End K D), aeval cj h = 0 →
       (∀ d, (s : Module.End K V) (θ j d) = θ j (cj d)) →
@@ -978,7 +973,7 @@ theorem spAct_reflection_cases [Fact p.Prime] (hp2 : p ≠ 2) {π : Equiv.Perm (
         ε i = 1 := by
   classical
   have hp : p.Prime := Fact.out
-  have h2p : (2 : ZMod p) ≠ 0 := two_ne_zero_zmod hp2
+  have h2p : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two hp2
   have hneg : ∀ a : ZMod p, -a = a → a = 0 := fun a h => by
     have h' : 2 * a = 0 := by linear_combination -h
     exact (mul_eq_zero.mp h').resolve_left h2p
@@ -1027,7 +1022,7 @@ theorem spAct_reflection_cases [Fact p.Prime] (hp2 : p ≠ 2) {π : Equiv.Perm (
       apply hsmall m
       intro v w hv hw hvw
       funext l
-      rcases fin_three_cases hij hmi.symm hmj.symm l with rfl | rfl | rfl
+      rcases cases_three hij hmi.symm hmj.symm l with rfl | rfl | rfl
       · rw [hfix v hv _ hi', hfix w hw _ hi']
       · rw [hfix v hv _ hj', hfix w hw _ hj']
       · exact hvw
@@ -1061,7 +1056,7 @@ theorem spAct_reflection_cases [Fact p.Prime] (hp2 : p ≠ 2) {π : Equiv.Perm (
         rw [(hcoord w).1] at this
         exact this.symm
       funext l
-      rcases fin_three_cases hij hik hjk l with rfl | rfl | rfl
+      rcases cases_three hij hik hjk l with rfl | rfl | rfl
       · rw [hvi, hwi]
       · exact hvw
       · rw [hvk, hwk, hvw]

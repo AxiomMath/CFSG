@@ -8,6 +8,9 @@ public import CFSG.Assembly.GL83LieDefs
 public import CFSG.GH74.GLS.IVK.L2.ExistNotation
 public import CFSG.GH74.GLS.IVK.L2.Fixed14a
 public import CFSG.GH74.GLS.IVK.L2.Lemma12hc
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Basic
 
 public section
 
@@ -117,7 +120,7 @@ theorem mem_innAut_of_odd_orderOf (hF : L2Field F) (hfm : IsFM9 (Nat.card F)) (e
   have h2 : orderOf (QuotientGroup.mk' (innAut K) w) ∣ (innAut K).index := orderOf_dvd_natCard _
   have hodd : Odd (orderOf (QuotientGroup.mk' (innAut K) w)) := Odd.of_dvd_nat hw h1
   have h5 : orderOf (QuotientGroup.mk' (innAut K) w) = 1 :=
-    Lemma118.odd_dvd_two_pow hodd (h2.trans h4)
+    Quasithin.SBc15.L3.odd_dvd_two_pow hodd (h2.trans h4)
   exact (QuotientGroup.eq_one_iff w).1 (orderOf_eq_one_iff.1 h5)
 
 theorem exists_two_pow_card_centralizer (hF : L2Field F) (hfm : IsFM9 (Nat.card F))
@@ -143,11 +146,6 @@ section Fixed
 
 variable {K : Type} [Group K] [Finite K]
 
-omit [Finite K] in
-theorem mul_conj_mul_inv (φ : MulAut K) (k : K) : φ * MulAut.conj k * φ⁻¹ = MulAut.conj (φ k) := by
-  ext a
-  simp [MulAut.conj_apply]
-
 theorem exists_normal_odd_fixed (hinj : Function.Injective (MulAut.conj : K →* MulAut K))
     (hodd : ∀ w : MulAut K, Odd (orderOf w) → w ∈ innAut K)
     {y : MulAut K} {H : Subgroup (MulAut K)} (hH : innAut K ≤ H)
@@ -156,8 +154,8 @@ theorem exists_normal_odd_fixed (hinj : Function.Injective (MulAut.conj : K →*
       ∀ c ∈ fixedSubgroup K y, ∀ k ∈ W', c * k * c⁻¹ ∈ W' := by
   set C : Subgroup (MulAut K) := H ⊓ centralizer ({y} : Set (MulAut K)) with hCdef
   set W : Subgroup (MulAut K) := pPrimeCoreOf 2 C with hWdef
-  have hWodd : Odd (Nat.card ↥W) := TwoThin.card_pPrimeCoreOf_odd C
-  have hWC : W ≤ C := TwoThin.pPrimeCoreOf_le C
+  have hWodd : Odd (Nat.card ↥W) := Stage2.Signalizer.L52Two.odd_card_O C
+  have hWC : W ≤ C := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le C
   have hWinn : W ≤ innAut K := fun w hw =>
     hodd w (Odd.of_dvd_nat hWodd (Subgroup.orderOf_dvd_natCard W hw))
   have hmap : (W.comap (MulAut.conj : K →* MulAut K)).map (MulAut.conj : K →* MulAut K) = W :=
@@ -334,10 +332,10 @@ theorem b_ivk_10_2L : CFSG.GH74.GLS.C3.Layer1.Bk.B_ivk_10_2L := by
     · have hu : orderOf u = 2 := orderOf_eq_prime hu2 hu1
       obtain ⟨a, ha⟩ := exists_two_pow_card_centralizer hF hfm e hu
       have hle' : W' ≤ centralizer ({u} : Set K) := by
-        rw [← Lemma118.fixedSubgroup_conj]
+        rw [← Stage2.Signalizer.Odd87.fixedSubgroup_conj_eq_centralizer]
         exact hle
       have hdvd : Nat.card ↥W' ∣ 2 ^ a := ha ▸ Subgroup.card_dvd_of_le hle'
-      exact hne (Subgroup.card_eq_one.1 (Lemma118.odd_dvd_two_pow hodd hdvd))
+      exact hne (Subgroup.card_eq_one.1 (Quasithin.SBc15.L3.odd_dvd_two_pow hodd hdvd))
   · refine ⟨hyInn, ?_⟩
     by_cases hyD : y ∈ innDiagSub e
     ·
@@ -364,3 +362,68 @@ theorem b_ivk_10_2L : CFSG.GH74.GLS.C3.Layer1.Bk.B_ivk_10_2L := by
 end Main
 
 end CFSG.GH74.GLS.IVK.Proofs2
+
+end
+
+namespace CFSG.GH74.GLS.IVK.Proofs2
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.IVK
+open CFSG.GorensteinWalter
+variable {F : Type} [Field F] [Finite F] {K : Type} [Group K] [Finite K]
+
+public theorem exists_equiv_pgl2_fixedSubgroup (hF : L2Field F) (e : K ≃* L2 F) (N : L2Notation e)
+    {y : MulAut K} (hy2 : y ^ 2 = 1) (hyD : y ∉ innDiagSub e) :
+    ∃ (F₀ : Type) (_ : Field F₀) (_ : Finite F₀), Nat.card F₀ ^ 2 = Nat.card F ∧
+      Nonempty (↥(fixedSubgroup K y) ≃* PGL2 F₀) := by
+  have hyInn : y ∉ innAut K := fun h => hyD (innAut_le_innDiagSub e h)
+  obtain ⟨g, hg, hyg⟩ := fieldAutHom_fieldProj_mul e y
+  have hσ1 : fieldProj e y ≠ 1 := fun h => hyD ((mem_innDiagSub_iff e y).2 h)
+  have hσ2 : fieldProj e y ^ 2 = 1 := by rw [← map_pow, hy2, map_one]
+  have hσo : orderOf (fieldProj e y) = 2 := orderOf_eq_prime hσ2 hσ1
+  have hf1 : fieldAutHom e (fieldProj e y) ≠ 1 := fun h =>
+    hσ1 (fieldAutHom_injective e (h.trans (map_one _).symm))
+  have hf2 : fieldAutHom e (fieldProj e y) ^ 2 = 1 := by rw [← map_pow, hσ2, map_one]
+  have hfo : orderOf (fieldAutHom e (fieldProj e y)) = 2 := orderOf_eq_prime hf2 hf1
+  have hfF : fieldAutHom e (fieldProj e y) ∈ fieldAutSub e := ⟨_, rfl⟩
+  have hfT : fieldAutHom e (fieldProj e y) ∈ (N.T : Subgroup (MulAut K)) := by
+    have hP : IsPGroup 2 ↥(zpowers (fieldAutHom e (fieldProj e y))) :=
+      IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hfo]; norm_num)
+    have h1 := hP.inf_normalizer_sylow N.T
+    have h2 : fieldAutHom e (fieldProj e y) ∈
+        zpowers (fieldAutHom e (fieldProj e y)) ⊓ normalizer (N.T : Set (MulAut K)) :=
+      ⟨mem_zpowers _, N.T_inv hfF⟩
+    rw [h1] at h2
+    exact h2.2
+  have hyo : orderOf (g * fieldAutHom e (fieldProj e y)) = 2 := by
+    rw [← hyg]
+    exact orderOf_eq_prime hy2 (fun h => hyInn (by rw [h]; exact one_mem _))
+  obtain ⟨a, -, hay⟩ := ivk_1_2h_c F hF K e N _ ⟨hfT, hfF⟩ hfo g hg hyo
+  rw [← hyg] at hay
+  obtain ⟨F₀, i1, i2, hF₀, ⟨φ⟩⟩ :=
+    (ivk_1_4a F hF K e (fieldProj e y)).2.2 (by rw [hσo]; exact even_two)
+  rw [hσo] at hF₀
+  exact ⟨F₀, i1, i2, hF₀, ⟨(fixedSubgroupEquivOfConj hay).trans φ⟩⟩
+
+end CFSG.GH74.GLS.IVK.Proofs2
+
+namespace CFSG.GH74.GLS.EvenSelP
+open Subgroup
+open CFSG
+open CFSG.GH74.GLS
+open CFSG.GH74.GLS.IVK
+open scoped commutatorElement
+variable {F : Type} [Field F] [Finite F] {K : Type} [Group K] [Finite K]
+
+public theorem odd_card_fieldAutSub_of_fm9 (hF : L2Field F) (hfm : IsFM9 (Nat.card F))
+    (h9 : Nat.card F ≠ 9) (e : K ≃* L2 F) : Odd (Nat.card ↥(fieldAutSub e)) := by
+  obtain ⟨p, n, hp, -, -, hq⟩ := isOddPrimePower_of_L2Field hF
+  rw [(ivk_1_2e F hF K e).2.2 p n hp hq]
+  rcases hfm with h | ⟨hprime, -⟩
+  · exact absurd h h9
+  · rw [hq] at hprime
+    rw [((Nat.Prime.pow_eq_iff hprime).1 rfl).2]
+    exact odd_one
+
+end CFSG.GH74.GLS.EvenSelP

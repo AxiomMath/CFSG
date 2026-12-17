@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22FinAEigenBasis
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -57,19 +58,13 @@ private theorem entry_pow_three_of_mem_scalars {z : SL(3, K)} (hz : z ∈ scalar
   obtain ⟨c, hc3, hc⟩ := hz
   simpa [hc] using congrArg Units.val hc3
 
-private theorem pow_three_of_mem_scalars {z : SL(3, K)} (hz : z ∈ scalars 3 K) : z ^ 3 = 1 := by
-  obtain ⟨c, hc3, hc⟩ := hz
-  refine Subtype.ext ?_
-  rw [Matrix.SpecialLinearGroup.coe_pow, hc, ← map_pow, ← Units.val_pow_eq_pow_val, hc3,
-    Units.val_one, map_one, Matrix.SpecialLinearGroup.coe_one]
-
 private theorem commute_of_proj {a b : SL(3, K)} (ha : a ∈ PS) (hb : b ∈ PS)
     (h : proj 3 K a * proj 3 K b = proj 3 K b * proj 3 K a) : Commute a b := by
   have hs : ⁅a, b⁆ ∈ scalars 3 K := by
     rw [← proj_eq_one_iff, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
     exact h
   have h1 : ((⁅a, b⁆ : SL(3, K)) : M₃) 0 0 = 1 :=
-    map_commutatorElement_eq_one (entryHom (K := K)) ⟨a, ha⟩ ⟨b, hb⟩
+    map_commutator_eq_one (entryHom (K := K)) ⟨a, ha⟩ ⟨b, hb⟩
   exact commutatorElement_eq_one_iff_mul_comm.mp (eq_one_of_mem_scalars hs h1)
 
 variable {E : Subgroup (projectiveSL 3 K)} (hEP : E ≤ projStabilizer (flagSpace 3 K 1))
@@ -116,7 +111,7 @@ private theorem exists_lift {b : projectiveSL 3 K} (hb : b ∈ E) :
   refine ⟨g ^ (1 + 2 * n ^ 2), ⟨?_, ?_⟩, ?_⟩
   · rw [map_pow]
     exact E.pow_mem hb _
-  · rw [← pow_mul, pow_mul', hk, pow_mul, pow_three_of_mem_scalars hz, one_pow]
+  · rw [← pow_mul, pow_mul', hk, pow_mul, GH74.GLS.IVK.Proofs2.Ivk41R.scalars_pow_three hz, one_pow]
   · rw [map_pow, pow_add, pow_one, show 2 * n ^ 2 = n * (2 * n) by ring, pow_mul, hbn, one_pow,
       mul_one]
 

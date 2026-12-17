@@ -128,7 +128,7 @@ theorem ggTPTorusLift {X P : Type} [Group X] [Finite X] [Group P] (π : X →* P
   have hfac : (Nat.card Pt).factorization 3 = (Nat.card E).factorization 3 := by
     rw [← hPtcard]
     rw [Nat.factorization_mul (Nat.card_pos (α := π.ker)).ne' (Nat.card_pos (α := E)).ne']
-    rw [Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hker, zero_add]
+    rw [add_apply, Nat.factorization_eq_zero_of_not_dvd hker, zero_add]
   have hEcard : Nat.card E = 3 ^ (Nat.card E).factorization 3 := by
     obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp hE3
     rw [hn, Nat.factorization_pow_self Nat.prime_three]

@@ -46,7 +46,7 @@ index `i`.
     (bV : Module.Basis ι k σ)
     (q : Quotient (QuotientGroup.rightRel I)) (i : ι) :
     (FDRep.coind I σ) →ₗ[k] k :=
-  (Finsupp.lapply i).comp
+  (FunLike.evalLinearMap k (ι →₀ k) i).comp
     (bV.repr.toLinearMap.comp (coindEval I σ q.out))
 
 @[simp]
@@ -307,7 +307,7 @@ Given a basis `bV` of `σ`, this basis of `FDRep.coind I σ` is indexed by pairs
           (I := I) (σ := σ) (bV := bV) (q := q') (i := i')
           (x := q.out) (hx := hx)]
         have hcoord : (bV'.repr (0 : FDRep.asRep σ)) i = 0 := by
-          simp only [map_zero, Finsupp.coe_zero, Pi.zero_apply]
+          simp only [map_zero, FunLike.coe_zero, Pi.zero_apply]
         exact mul_eq_zero_of_right (f (q', i')) hcoord
       · intro h
         simp at h

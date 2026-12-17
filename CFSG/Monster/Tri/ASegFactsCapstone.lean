@@ -4,25 +4,20 @@ public import CFSG.Monster.Tri.ASegFactsA12
 public import CFSG.Monster.Tri.ASegThreeC
 public import Certificates.Certificate3015
 public import Certificates.Certificate3016
-public import Certificates.Certificate3017
 public import Certificates.Certificate3018
 public import Certificates.Certificate3019
 public import Certificates.Certificate3020
 public import Certificates.Certificate3021
-public import Certificates.Certificate3024
 public import Certificates.Certificate10032
 public import Certificates.Certificate10033
 public import Certificates.Certificate10034
 public import Certificates.Certificate10035
-public import Certificates.Certificate10069
 public import Certificates.Certificate10070
 public import Certificates.Certificate10071
-public import Certificates.Certificate10072
 public import Certificates.Certificate10073
-public import Certificates.Certificate10074
 public import Certificates.Certificate10075
-public import Certificates.Certificate10076
 public import Certificates.Certificate8955
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -43,7 +38,7 @@ theorem twoAGraph_triangulable_of_gms
     (hGen : ThreeCGenerated a z₀) (h89 : EdgeNbrInQ a z₀) : Triangulable (twoAGraph a) := by
   have ha : orderOf a = 2 := hG.1.1
   have hμ : MuConnected a := aseg_hmu_of I hG F hL h3A
-  refine twoAGraph_triangulable_of a (mul_self_eq_one_of_orderOf ha) (ne_one_of_orderOf ha)
+  refine twoAGraph_triangulable_of a (mul_self_of_orderOf_eq_two ha) (fendel_ne_one ha)
     {w : G | IsConj z₀ w} (fun z => (leechQ z : Set G)) (aseg_hinv_of I hG) (aseg_h88_of hμ)
     (aseg_h85_of I hG F)
     (fun z _ _ hz x y hx hy => hL.diam z hz x y hx hy)

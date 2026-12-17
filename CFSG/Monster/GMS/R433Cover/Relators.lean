@@ -42,8 +42,6 @@ theorem nonadj_lt {s t : ℕ} (h : nonadj s t = true) : s < 11 ∧ t < 11 := by
   simp only [Bool.and_eq_true, decide_eq_true_eq] at h
   exact ⟨h.1.1.1, h.1.1.2⟩
 
-theorem length_even_of_mem_yRels : ∀ w ∈ yRels 4 3 3, w.length % 2 = 0 := by decide +kernel
-
 theorem rels_of_flags {gh : ℕ → E}
     (hsq1 : ∀ s < 11, gh s * gh s = 1)
     (hcomm : ∀ s t, nonadj s t = true → gh s * gh t = gh t * gh s)
@@ -114,12 +112,12 @@ theorem F433_213_eq :
 
 theorem marked_rels (ρ : R433 →* G) : ∀ w ∈ yRels 4 3 3, evalWord (marked ρ) w = 1 := by
   intro w hw
-  have := CFSG.YGroups.Relabel.map_evalWord (ρ.comp R433.π) (yGen 4 3 3) w
+  have := KC.B433Alt.omS_map_evalWord (ρ.comp R433.π) (yGen 4 3 3) w
   rw [CFSG.YGroups.evalWord_yGen_of_mem hw, map_one] at this
   exact this.symm
 
 theorem marked_F (ρ : R433 →* G) : (evalWord (marked ρ) [0, 5, 6, 7, 1, 2, 8]) ^ 9 = 1 := by
-  have h := CFSG.YGroups.Relabel.map_evalWord (ρ.comp R433.π) (yGen 4 3 3)
+  have h := KC.B433Alt.omS_map_evalWord (ρ.comp R433.π) (yGen 4 3 3)
     [0, 5, 6, 7, 1, 2, 8]
   calc (evalWord (marked ρ) [0, 5, 6, 7, 1, 2, 8]) ^ 9
       = ((ρ.comp R433.π) (evalWord (yGen 4 3 3) [0, 5, 6, 7, 1, 2, 8])) ^ 9 := by rw [h]; rfl

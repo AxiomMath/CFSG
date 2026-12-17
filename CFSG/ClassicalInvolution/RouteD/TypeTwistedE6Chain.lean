@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.RouteD.TypeTwistedE6Model
 public import CFSG.ClassicalInvolution.RouteD.LocalTwin
 public import CFSG.ClassicalInvolution.RouteD.LocalLift
 public import CFSG.ClassicalInvolution.WeakCT.TwistedE6
+import CFSG.ClassicalInvolution.RouteD.TypeF4Closure
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -97,7 +99,7 @@ theorem routeD_twistedE6_of_chain (hadm : StatedLieAdmissible .twistedE6 0 p f) 
     have := commutes_map Ψ (commutes_rankOneHiTE6_node (p := p) (f := f) hj)
     rwa [hnode j] at this
   have hcommY : Commutes N₀ (U 1 ⊔ U 2 ⊔ U 3) :=
-    (commutes_sup_of_both_TE6 (commutes_sup_of_both_TE6 (hcommU 1 (by decide)).symm
+    (commutes_sup_of_both (commutes_sup_of_both (hcommU 1 (by decide)).symm
       (hcommU 2 (by decide)).symm) (hcommU 3 (by decide)).symm).symm
   have hLcomm : ∀ L ∈ centralizingMembers Ω {z}, L ≠ K → Commutes N₀ L := by
     intro L hL hLK

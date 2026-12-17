@@ -83,10 +83,6 @@ theorem SecOnto.quot {S Q T : Type} [Group S] [Group Q] [Group T] [IsSimpleGroup
     obtain ⟨a, b, hab⟩ := hT
     exact hab ((IsSimpleGroup.comm_iff_isSolvable).2 this a b)
 
-theorem isSimpleGroup_m22 :
-    IsSimpleGroup (NativeSporadic.Carrier .M22) :=
-  (CFSG.Sporadic.Mathieu.fam_m22_simplicity).2.2
-
 @[expose] def e3W : List ℤ := [2, 2, 2, 1, 2, 2, 2, 1, 2, 1, 2, 1]
 
 @[expose] def e3W' : List ℤ := [1, 2, 2, 1, 2, 2, 2, 1, 2, 2, 1, 2, 1, 2, 2, 1, 2, 2, 2, 1, 2, 2,
@@ -96,12 +92,12 @@ theorem perm_eq_of_rep {T T' : Table} {g h : Equiv.Perm (Fin 22)} (hg : Rep 22 T
     (hh : Rep 22 T' h) (hT : T = T') : g = h := by
   subst hT
   ext i
-  rw [← rep_apply hg i, ← rep_apply hh i]
+  rw [← GH74.GLS.Stage2.Signalizer.Odd87.ap_eq_of_rep hg i, ← GH74.GLS.Stage2.Signalizer.Odd87.ap_eq_of_rep hh i]
 
 theorem perm_ne_of_rep {T T' : Table} {g h : Equiv.Perm (Fin 22)} (hg : Rep 22 T g)
     (hh : Rep 22 T' h) (i : Fin 22) (hT : ap T i.val ≠ ap T' i.val) : g ≠ h := by
   rintro rfl
-  exact hT (by rw [rep_apply hg i, rep_apply hh i])
+  exact hT (by rw [GH74.GLS.Stage2.Signalizer.Odd87.ap_eq_of_rep hg i, GH74.GLS.Stage2.Signalizer.Odd87.ap_eq_of_rep hh i])
 
 theorem not_comm_m22 : ∃ a b : NativeSporadic.Carrier .M22, a * b ≠ b * a := by
   refine ⟨M22.elt [1], M22.elt [2], fun h => ?_⟩

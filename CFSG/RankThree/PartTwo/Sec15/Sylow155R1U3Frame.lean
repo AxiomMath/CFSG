@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearUnitaryField
 import CFSG.RankThree.PartTwo.Sec4.LThreePiEigen
 import CFSG.RankThree.PartTwo.Sec4.LThreePiDiag
 import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -12,11 +15,6 @@ namespace CFSG.RankThree.PartTwo.Sec15.Sylow155R1
 open CFSG.LocalAnalysis.ComponentInitial Matrix
 
 variable {n : ℕ} {K : Type} [Field K]
-
-private theorem res1U3_pow_mod_three {n : ℕ} (hn : Even n) : 2 ^ n % 3 = 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [← two_mul, pow_mul, Nat.pow_mod]
-  norm_num
 
 theorem res1U3_eq_one_or_eq_bar (h : UnitaryFieldData 2 n K) {s : K ≃+* K} (hs : s ^ 2 = 1) :
     s = 1 ∨ ∀ x, s x = h.bar x := by
@@ -61,7 +59,7 @@ theorem res1U3_eq_one_or_eq_bar (h : UnitaryFieldData 2 n K) {s : K ≃+* K} (hs
 theorem res1U3_exists_cubeRoot (h : UnitaryFieldData 2 n K) (heven : Even n) :
     ∃ τ : K, τ ^ 3 = 1 ∧ τ ≠ 1 ∧ h.bar τ = τ := by
   have := h.finite
-  have hmod : 2 ^ (2 * n) % 3 = 1 := res1U3_pow_mod_three (even_two_mul n)
+  have hmod : 2 ^ (2 * n) % 3 = 1 := two_pow_mod_three_even (even_two_mul n)
   have hpos : 0 < 2 ^ (2 * n) := by positivity
   have h3 : 3 ∣ Nat.card Kˣ := by
     rw [Nat.card_units, h.card]
@@ -76,20 +74,9 @@ theorem res1U3_exists_cubeRoot (h : UnitaryFieldData 2 n K) (heven : Even n) :
     rw [this, orderOf_one] at hu
     norm_num at hu
   · rw [h.bar_apply]
-    have hm := res1U3_pow_mod_three heven
+    have hm := two_pow_mod_three_even heven
     obtain ⟨m, hm'⟩ : ∃ m, 2 ^ n = 3 * m + 1 := ⟨2 ^ n / 3, by omega⟩
     rw [hm', pow_succ, pow_mul, hu3, one_pow, one_mul]
-
-private theorem res1U3_eq_one_of_mul_self [CharP K 2] {x : K} (hx : x * x = 1) : x = 1 := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have : (x + 1) * (x + 1) = 0 := by linear_combination hx + (x + 1) * h2
-  have hx1 := mul_self_eq_zero.mp this
-  linear_combination hx1 - h2
-
-private theorem res1U3_map_mul (s : K ≃+* K) (M N : Matrix (Fin 3) (Fin 3) K) :
-    (M * N).map s = M.map s * N.map s := by
-  ext i j
-  simp only [Matrix.map_apply, Matrix.mul_apply, map_sum, map_mul]
 
 private theorem res1U3_diag_ne {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1) (i j : Fin 3)
     (hij : i ≠ j) : (![τ, 1, τ ^ 2] : Fin 3 → K) i ≠ ![τ, 1, τ ^ 2] j := by
@@ -193,7 +180,7 @@ theorem res1U3_exists_frame (h : UnitaryFieldData 2 n K) {τ : K} (hτ : τ ^ 3 
     have hu00 := congrFun (congrFun hXu 0) 0
     rw [hXt] at hu00
     simp [Matrix.mul_apply, Fin.sum_univ_three, htb] at hu00
-    have ht1 : t = 1 := res1U3_eq_one_of_mul_self hu00
+    have ht1 : t = 1 := Census.eq_one_of_mul_self_eq_one hu00
     exact hX1 (by rw [hXt, ht1, one_smul])
   obtain ⟨σ, hσ⟩ := res1U3_exists_perm k hsum hne
   set g₀ := Sec4.colMat (b ∘ σ) with hg₀
@@ -350,7 +337,7 @@ theorem res1U3_torus_inv (h : UnitaryFieldData 2 n K) {τ : K} (hτ : τ ^ 3 = 1
   ·
     exfalso
     apply hW1
-    have hδ1 : δ = 1 := funext fun i => res1U3_eq_one_of_mul_self (hδs i)
+    have hδ1 : δ = 1 := funext fun i => Census.eq_one_of_mul_self_eq_one (hδs i)
     have hd1 : diagonal (1 : Fin 3 → K) = 1 := Matrix.diagonal_one
     rw [hδ1, hd1, Matrix.mul_one] at hWg
     calc W = W * g * g⁻¹ := by

@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.BorelTits.UnitaryForm
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPairOrbits
 public import CFSG.LieType.BorelTits.CompleteFlag
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -13,18 +14,10 @@ open CFSG.LocalAnalysis.ComponentInitial
 open CFSG.ClassicalGroups.UnitaryFlag CFSG.LinearGroups
 open Matrix
 
-private theorem gWSU_one_le_exp {F : Type} [Field F] [Finite F] {f : ℕ}
-    (hc : Nat.card F = (2 ^ f) ^ 2) : 1 ≤ f := by
-  by_contra h
-  have hf : f = 0 := by omega
-  rw [hf, pow_zero, one_pow] at hc
-  have h1 := Finite.one_lt_card (α := F)
-  omega
-
 private theorem gWSU_fieldData {F : Type} [Field F] [Finite F] {f : ℕ}
     (hc : Nat.card F = (2 ^ f) ^ 2) : UnitaryFieldData 2 f F where
   prime := Nat.prime_two
-  one_le := gWSU_one_le_exp hc
+  one_le := fePSU_f_pos hc
   card := by rw [hc, ← pow_mul, mul_comm]
 
 private theorem gWSU_bar_eq {F : Type} [Field F] [Finite F] [CharP F 2] {f : ℕ}

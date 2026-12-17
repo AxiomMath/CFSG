@@ -35,7 +35,7 @@ theorem nParam_le_of_generated {n : ℕ} {H T : Subgroup G} (hT : IsSylowIn 2 T 
       · rw [hΔe] at hΔ
         have h1 : H = ⊥ := by simpa using hΔ.symm
         exact le_bot_iff.mp (h1 ▸ hT.le)
-      · obtain ⟨D, hD⟩ := Set.nonempty_iff_ne_empty.mpr hΔe
+      · obtain ⟨D, hD⟩ := Set.ne_empty_iff_nonempty.mp hΔe
         have hDodd : Odd (Nat.card D) := odd_of_nParam_le_zero (by exact_mod_cast hn D hD)
         have hTD : IsSylowIn 2 T D := B6.isSylowTwoOf_mono hT (hTΔ D hD) (hDH D hD)
         exact eq_bot_of_isSylowIn_odd hTD hDodd

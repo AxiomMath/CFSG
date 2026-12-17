@@ -2,6 +2,8 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,18 +15,6 @@ abbrev commGroupCh611 (U : Subgroup G) [IsMulCommutative ↥U] : CommGroup ↥U 
   .mk (IsMulCommutative.is_comm (M := ↥U)).comm
 
 attribute [local instance] commGroupCh611
-
-theorem pow_val_add_ch611 {K : Type*} [Monoid K] {g : K} (hg : g ^ 2 = 1) (x y : ZMod 2) :
-    g ^ (x + y).val = g ^ x.val * g ^ y.val := by
-  fin_cases x <;> fin_cases y
-  · show g ^ 0 = g ^ 0 * g ^ 0
-    simp
-  · show g ^ 1 = g ^ 0 * g ^ 1
-    simp
-  · show g ^ 1 = g ^ 1 * g ^ 0
-    simp
-  · show g ^ 0 = g ^ 1 * g ^ 1
-    rw [← pow_add, hg, pow_zero]
 
 section Coord
 
@@ -259,19 +249,10 @@ variable {n : ℕ}
 @[expose] def PermByCh611 (Ω : Fin n → Subgroup G) (g : G) (σ : Equiv.Perm (Fin n)) : Prop :=
   ∀ i, (Ω i).map (MulAut.conj g).toMonoidHom = Ω (σ i)
 
-omit [Group G] in
-theorem map_map_conj_ch611 {G : Type} [Group G] (K : Subgroup G) (g g' : G) :
-    (K.map (MulAut.conj g').toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      K.map (MulAut.conj (g * g')).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
 theorem PermByCh611.mul {Ω : Fin n → Subgroup G} {g g' : G} {σ σ' : Equiv.Perm (Fin n)}
     (h : PermByCh611 Ω g σ) (h' : PermByCh611 Ω g' σ') : PermByCh611 Ω (g * g') (σ * σ') := by
   intro i
-  rw [← map_map_conj_ch611, h' i, h (σ' i)]
+  rw [← LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, h' i, h (σ' i)]
   rfl
 
 theorem PermByCh611.inv {Ω : Fin n → Subgroup G} {g : G} {σ : Equiv.Perm (Fin n)}
@@ -280,7 +261,7 @@ theorem PermByCh611.inv {Ω : Fin n → Subgroup G} {g : G} {σ : Equiv.Perm (Fi
   have h1 := h (σ⁻¹ i)
   have e : σ (σ⁻¹ i) = i := by simp
   rw [e] at h1
-  rw [← h1, map_map_conj_ch611, inv_mul_cancel]
+  rw [← h1, LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul, inv_mul_cancel]
   ext x
   simp
 

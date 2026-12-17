@@ -17,6 +17,7 @@ import CFSG.LocalAnalysis.SectionRank.AmbientRank
 import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenCF
 import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTenG1
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

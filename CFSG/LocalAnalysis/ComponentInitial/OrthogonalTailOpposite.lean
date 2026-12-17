@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitGeometryOpposite
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailMixedCoordinates
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalTailSemiSim
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -29,7 +30,7 @@ theorem xEmbT_injective : Function.Injective (xEmbT r K A) := fun _ _ h =>
   xEmb_injective (congrArg Prod.fst h)
 
 theorem xEmbT_mem (x : Fin r → K) : xEmbT r K A x ∈ (flag r K r).prod ⊥ :=
-  Submodule.mem_prod.2 ⟨mem_flag_top_iff.2 fun _ => rfl, Submodule.zero_mem _⟩
+  Submodule.mem_prod.2 ⟨OrthogonalSplit.mem_flag_top.2 fun _ => rfl, Submodule.zero_mem _⟩
 
 theorem range_xEmbT : LinearMap.range (xEmbT r K A) = (flag r K r).prod ⊥ := by
   rw [xEmbT, LinearMap.range_comp, range_xEmb, Submodule.map_inl]
@@ -311,7 +312,7 @@ theorem anisotropic_twistForm {q : QuadraticForm K A} (hani : q.Anisotropic) :
 
 theorem nondegenerate_twistForm {q : QuadraticForm K A} (hreg : (polarBilin q).Nondegenerate) :
     (polarBilin (twistForm hs_add hs_smul q)).Nondegenerate := by
-  refine nondegenerate_polarBilin_of_forall fun a ha => s.injective ?_
+  refine nondegenerate_polarBilin fun a ha => s.injective ?_
   rw [s_zero_of_smul hs_smul]
   refine eq_zero_of_polar_eq_zero hreg fun w => ?_
   have h := ha (s.symm w)

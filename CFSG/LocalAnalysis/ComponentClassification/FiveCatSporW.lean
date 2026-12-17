@@ -4,6 +4,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.FiveCatEvenTwo
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import Certificates.Data.A5
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -80,7 +81,7 @@ theorem card_eq_sixty_of_dvd {C P : Subgroup S} (hPC : P ≤ C)
     pPrimeCore_coprime_card (p := 2) (G := ↥P)
   have h60 : Nat.card (↥P ⧸ pPrimeCore 2 ↥P) = 60 := by
     rw [Nat.card_congr e5.toEquiv]
-    exact Even.card_alt_five (MulEquiv.refl _)
+    exact Semidihedral.Principal.FiveKernel.card_eq_sixty (MulEquiv.refl _)
   have hP : Nat.card P = 60 * Nat.card (pPrimeCore 2 ↥P) := by
     rw [← h60]
     exact Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 ↥P)

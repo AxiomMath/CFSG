@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2G1L
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaN2Std
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -21,21 +24,6 @@ theorem mem_map_iff_of_inj {H : Subgroup M} {m : M} : f m ∈ H.map f ↔ m ∈ 
   ⟨fun ⟨_, hm', he⟩ => hf he ▸ hm', fun h => ⟨m, h, rfl⟩⟩
 
 omit hf in
-theorem transfer_normalizer (h : Pm ≤ normalizer (Dm : Set M)) :
-    Pm.map f ≤ normalizer ((Dm.map f : Subgroup Γ) : Set Γ) := by
-  rintro _ ⟨x, hx, rfl⟩
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · rintro ⟨d, hd, rfl⟩
-    exact ⟨_, (mem_normalizer_iff.mp (h hx) d).mp hd, by simp⟩
-  · rintro ⟨d, hd, he⟩
-    refine ⟨x⁻¹ * d * x, ?_, ?_⟩
-    · have := (mem_normalizer_iff.mp (h (inv_mem hx)) d).mp hd
-      simpa using this
-    · rw [map_mul, map_mul, map_inv, he]; group
-
-omit hf in
 theorem transfer_comm (h : ∀ x ∈ Pm, ∀ y ∈ Pm, x * y * x⁻¹ * y⁻¹ ∈ Dm) :
     ∀ x ∈ Pm.map f, ∀ y ∈ Pm.map f, x * y * x⁻¹ * y⁻¹ ∈ Dm.map f := by
   rintro _ ⟨x, hx, rfl⟩ _ ⟨y, hy, rfl⟩
@@ -45,20 +33,6 @@ omit hf in
 theorem transfer_sq (h : ∀ x ∈ Pm, x * x ∈ Dm) : ∀ x ∈ Pm.map f, x * x ∈ Dm.map f := by
   rintro _ ⟨x, hx, rfl⟩
   exact ⟨_, h x hx, by simp⟩
-
-omit hf in
-theorem transfer_g_normalizer {g : M} (h : g ∈ normalizer (Pm : Set M)) :
-    f g ∈ normalizer ((Pm.map f : Subgroup Γ) : Set Γ) := by
-  rw [mem_normalizer_iff]
-  intro y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    exact ⟨_, (mem_normalizer_iff.mp h x).mp hx, by simp⟩
-  · rintro ⟨x, hx, he⟩
-    refine ⟨g⁻¹ * x * g, ?_, ?_⟩
-    · have := (mem_normalizer_iff.mp (inv_mem h) x).mp hx
-      simpa using this
-    · rw [map_mul, map_mul, map_inv, he]; group
 
 theorem transfer_fix {g : M} (h : ∀ x ∈ Pm, g * x * g⁻¹ * x⁻¹ ∈ Dm → x ∈ Dm) :
     ∀ x ∈ Pm.map f, f g * x * (f g)⁻¹ * x⁻¹ ∈ Dm.map f → x ∈ Dm.map f := by
@@ -146,7 +120,7 @@ theorem facts_linear (hL44 : L44Input) (ψ : SL(4, CFSG.Fischer.F4) →* Γ)
     change (Φ z)⁻¹ * f y ∈ _
     rw [this]
     exact ⟨_, hzy, rfl⟩
-  · rw [hj, hPb]; exact transfer_g_normalizer f dω_mem_normalizer
+  · rw [hj, hPb]; exact map_mem_normalizer f dω_mem_normalizer
   · rw [hj, hPb, hDb]; exact transfer_fix f hf fun x hx h => mem_radR_of_dω hx h
 
 noncomputable abbrev rSig : Subgroup (msigma CFSG.Fischer.F4) :=
@@ -287,7 +261,7 @@ theorem facts_unitary (ψ : SU42b × SU42b ≃* Γ) (τ : Γ →* Γ)
     exact congrArg Prod.snd (hD'comm p hp q hq)
   have hD'F : D' ≤ F₁.prod F₂ := fun p hp => ⟨⟨p, hp, rfl⟩, ⟨p, hp, rfl⟩⟩
   have hcardF : 2 ^ 8 ≤ Nat.card F₁ * Nat.card F₂ := by
-    rw [← card_prod']
+    rw [← card_subgroup_prod]
     exact (hD'c ▸ hDcard).trans (Subgroup.card_le_of_le hD'F)
   have h1 := hle16 F₁ hF₁U hF₁c
   have h2 := hle16 F₂ hF₂U hF₂c
@@ -305,7 +279,7 @@ theorem facts_unitary (ψ : SU42b × SU42b ≃* Γ) (τ : Γ →* Γ)
     have h' := hD'F
     rw [hF₁J, hF₂J] at h'
     refine Subgroup.eq_of_le_of_card_ge h' ?_
-    rw [card_prod', hJ, hD'c]
+    rw [card_subgroup_prod, hJ, hD'c]
     exact hDcard
   have hDb : Db = (J.prod J).map f := by
     rw [← hD'J, Subgroup.map_map]
@@ -341,7 +315,7 @@ theorem facts_unitary (ψ : SU42b × SU42b ≃* Γ) (τ : Γ →* Γ)
       rw [e]
       exact h1
   · rw [hj, hPb]
-    exact transfer_g_normalizer f (prod_g_normalizer (transfer_g_normalizer β dωS_normalizer))
+    exact map_mem_normalizer f (prod_g_normalizer (map_mem_normalizer β dωS_normalizer))
   · rw [hj, hPb, hDb]
     exact transfer_fix f hf (prod_fix (transfer_fix β hβ dωS_fix))
 
@@ -363,7 +337,7 @@ theorem gamma1_facts (hL44 : L44Input) (τ : Γ →* Γ) (hττ : ∀ g, τ (τ 
     have hΓ : Nat.card Γ = 2 ^ 12 * 240975 := by
       rw [← Nat.card_congr ψ.toEquiv, card_SL4]; norm_num
     have hPS : IsSylowOf 2 Pb ⊤ := isSylowOf_of_card le_top (by
-      rw [hPc, Subgroup.card_top, hΓ, factorization_two_mul (by norm_num)])
+      rw [hPc, Subgroup.card_top, hΓ, factorization_two_pow_mul_of_not_dvd (by norm_num)])
     exact facts_linear hL44 ψ.toMonoidHom ψ.bijective τ hττ χb hχb hfix hPS hPσ hDP hDc hDcard
   · exact facts_unitary ψ τ hτ χb hχb (fun A => (hfix _).mpr ⟨A, rfl⟩) hP2 hPc hPσ hDP hDc
       hDcard

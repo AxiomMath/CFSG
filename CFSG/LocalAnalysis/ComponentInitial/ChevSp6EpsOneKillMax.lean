@@ -4,6 +4,9 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneKillMaxBase
 
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneKillSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -46,7 +49,7 @@ theorem normalizer_le_L (hu : u = false) {g : G} (hg : g ∈ normalizer (h.SG : 
     (by rw [h.card_Jl, hu]; norm_num) hg
   have hJr := h.conj_le_Jh h.Jr_le (h.Jr_ea hu).1 (h.Jr_ea hu).2
     (by rw [h.card_Jr, hu]; norm_num) hg
-  refine mem_normalizer_of_conj_le fun x hx => ?_
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun x hx => ?_
   have hmem : g * x * g⁻¹ ∈ (h.Jl ⊔ h.Jr).map (MulAut.conj g).toMonoidHom :=
     ⟨x, h.Jh_le_sup hx, rfl⟩
   rw [Subgroup.map_sup] at hmem
@@ -102,7 +105,7 @@ theorem normalizer_le_U (hu : u = true) {g : G} (hg : g ∈ normalizer (h.SG : S
       · exact eq_one_of_cube hσ hk (by rw [h0]; exact om2T_order)
     have hxK : x ∈ h.Kk := ⟨⟨x, hxX⟩, MonoidHom.mem_ker.2 hσ1, rfl⟩
     exact (h.mem_Kk_iff_of_mem_SG hx).1 hxK
-  refine mem_normalizer_of_conj_le fun y hy => ?_
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun y hy => ?_
   have hyS : g * y * g⁻¹ ∈ h.SG := (mem_normalizer_iff.1 hg y).1 (h.Jh_le_SG hy)
   refine hC _ hyS fun e he => ?_
   have he' := hEconj (inv_mem hg) e he
@@ -115,7 +118,7 @@ theorem normalizer_le_U (hu : u = true) {g : G} (hg : g ∈ normalizer (h.SG : S
 theorem SG_maximal : ∀ P : Subgroup G, IsPGroup 2 P → h.SG ≤ P → P = h.SG := by
   intro P hP hSP
   by_contra hne
-  obtain ⟨n, hnP, hnN, hnS⟩ := exists_mem_normalizer_not_mem_of_lt hP
+  obtain ⟨n, hnP, hnN, hnS⟩ := exists_mem_normalizer_ssub_twoGroup hP
     (lt_of_le_of_ne hSP (Ne.symm hne))
   have hnX : n ∈ normalizer (Jh : Set G) := by
     cases u
@@ -124,7 +127,7 @@ theorem SG_maximal : ∀ P : Subgroup G, IsPGroup 2 P → h.SG ≤ P → P = h.S
   have hQ := h.SG_max (Q := h.SG ⊔ zpowers n)
     (hP.to_le (sup_le hSP (zpowers_le.2 hnP))) le_sup_left
     (sup_le h.SG_le_X (zpowers_le.2 hnX))
-  exact hnS (hQ ▸ mem_sup_right (mem_zpowers n))
+  exact hnS (hQ ▸ Subgroup.mem_sup_right (mem_zpowers n))
 
 end KillData
 

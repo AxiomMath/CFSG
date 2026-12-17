@@ -2,6 +2,8 @@ module
 
 public import CFSG.Walter.ReeOrder.JT.Section4A
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -49,7 +51,7 @@ theorem exists_abelian_le_of_isSolvable {Y : Subgroup X} (hY : Group.IsSolvable 
     have := Subgroup.commutator_eq_bot_iff_le_centralizer.mp hM₀ab ha
     exact congrArg Subtype.val ((Subgroup.mem_centralizer_iff.mp this) b hb)
   · intro g hg
-    refine mem_normalizer_of_conj_mem ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem ?_
     rintro _ ⟨a, ha, rfl⟩
     let φ : Y ≃* Y :=
       { toFun := fun y => ⟨g * y * g⁻¹, (Subgroup.mem_normalizer_iff.mp hg y).mp y.2⟩
@@ -130,8 +132,8 @@ theorem exists_centralizing_involution (hF : PSL2Facts F p f) {V : Subgroup G} (
   have hcab : Commute a b := by
     have := hV.isMulCommutative.is_comm.comm ⟨a, haV⟩ ⟨b, hbV⟩
     exact congrArg Subtype.val this
-  have haa : a * a = 1 := mul_self_of_isKleinFour' hV haV
-  have hbb : b * b = 1 := mul_self_of_isKleinFour' hV hbV
+  have haa : a * a = 1 := mul_self_of_isKleinFour hV haV
+  have hbb : b * b = 1 := mul_self_of_isKleinFour hV hbV
   have hab1 : a * b ≠ 1 := by
     intro h1
     apply hab
@@ -167,7 +169,7 @@ theorem exists_centralizing_involution (hF : PSL2Facts F p f) {V : Subgroup G} (
       · rw [hk'] at ho; exact absurd ho (by decide)
     exact orderOf_eq_one_iff.mp this
   have hc2 : ∀ c ∈ V, c ≠ 1 → orderOf c = 2 := fun c hc hc1 =>
-    orderOf_eq_prime (by rw [pow_two]; exact mul_self_of_isKleinFour' hV hc) hc1
+    orderOf_eq_prime (by rw [pow_two]; exact mul_self_of_isKleinFour hV hc) hc1
   have hpair : ∀ c ∈ V, ∀ d ∈ V, c ≠ 1 → d ≠ 1 → c ≠ d →
       M ⊓ Subgroup.centralizer ({c} : Set G) = ⊥ ∨
         M ⊓ Subgroup.centralizer ({d} : Set G) = ⊥ := by
@@ -183,7 +185,7 @@ theorem exists_centralizing_involution (hF : PSL2Facts F p f) {V : Subgroup G} (
     intro y hy
     have hyN : y ∈ F ⊓ Subgroup.normalizer
         ((M ⊓ Subgroup.centralizer ({c} : Set G) : Subgroup G) : Set G) := by
-      refine ⟨hMF hy.1, mem_normalizer_of_conj_mem fun x hx => ?_⟩
+      refine ⟨hMF hy.1, CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun x hx => ?_⟩
       have hxy : x * y = y * x := (Subgroup.mem_centralizer_iff.mp (hMab hy.1)) x hx.1
       rw [show y * x * y⁻¹ = x by rw [← hxy, mul_inv_cancel_right]]
       exact hx
@@ -297,7 +299,7 @@ theorem exists_conj_le_Q_of_le_normalizer
   have hV' := h'.isKleinFour_inf_F hh'p s.S ht'S'
   have hV'X : (s.S : Subgroup G) ⊓ h'.F ≤ Subgroup.normalizer (X : Set G) := by
     intro x hx
-    refine mem_normalizer_of_conj_mem fun y hy => ⟨(Subgroup.mem_normalizer_iff.mp
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem fun y hy => ⟨(Subgroup.mem_normalizer_iff.mp
       (hSK hx.1) y).mp hy.1, ?_⟩
     have hxt : x * t' = t' * x := hcommS _ hx.1 _ ht'S
     have hyt : y * t' = t' * y := Subgroup.mem_centralizer_singleton_iff.mp hy.2
@@ -389,7 +391,7 @@ theorem lemma_4_2_b
     rw [← hg₀]
     change MulAut.conj g₀ • (S' : Subgroup G) ≤ _
     rintro _ ⟨y, hy, rfl⟩
-    refine mem_normalizer_of_conj_mem ?_
+    refine CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem ?_
     rintro _ ⟨x, hx, rfl⟩
     refine ⟨y * x * y⁻¹, (Subgroup.mem_normalizer_iff.mp (hS' hy) x).mp hx, ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, MulDistribMulAction.toMonoidEnd_apply,
@@ -397,7 +399,7 @@ theorem lemma_4_2_b
     group
   obtain ⟨g, hg⟩ := s.exists_conj_le_Q_of_le_normalizer hp hK₀odd hSK₀
   refine ⟨g * g₀, ?_⟩
-  rw [map_conj_mul]
+  rw [map_conj_mul_eq]
   exact hg
 
 end Setup

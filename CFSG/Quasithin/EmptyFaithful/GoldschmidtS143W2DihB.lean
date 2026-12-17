@@ -40,7 +40,7 @@ theorem odd_index_comap_conj (hZ : Subgroup.center L = ⊥) (h6 : 2 ^ 6 ∣ Nat.
       Nat.card_congr (Subgroup.equivMapOfInjective N ρ hin.inj).toEquiv
     rw [h2, h1]
     have h3 : Nat.card (MulAut.conj : L →* MulAut L).range = Nat.card (L ⧸ Subgroup.center L) := by
-      rw [← Insp7.ker_conj_eq_center]
+      rw [← qtwoDB40_ker_conj]
       exact (Nat.card_congr
         (QuotientGroup.quotientKerEquivRange (MulAut.conj : L →* MulAut L)).toEquiv).symm
     rw [h3, hZ]
@@ -91,7 +91,7 @@ theorem exists_dihedral_in_inn [Finite Gc] (hZ : Subgroup.center L = ⊥) (h6 : 
   have : Finite ↥Kh := inferInstance
   obtain ⟨w, a, b, hw4, hwc, ha, hb, hab, hab4⟩ := exists_dihedral_of_z4StarSL23 hin.K_shape
   have hinj : Function.Injective (MulAut.conj : L →* MulAut L) := by
-    rw [← MonoidHom.ker_eq_bot_iff, Insp7.ker_conj_eq_center, hZ]
+    rw [← MonoidHom.ker_eq_bot_iff, qtwoDB40_ker_conj, hZ]
   have hlift : ∀ (x : Kh) (k : ℕ), (x : Gc) ^ 2 ^ k = 1 → ∃ l : L, ρ x = MulAut.conj l :=
     fun x k hx => by
       obtain ⟨l, hl⟩ := mem_conj_range_of_two_power hZ h6 hin hx

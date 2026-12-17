@@ -178,7 +178,7 @@ theorem isQuasisimple_su_of_two_le (hK : Nat.card K = (p ^ f) ^ 2) (hq : 5 ≤ p
         (Matrix.SpecialLinearGroup (Fin 2) (CFSG.LieType.Steinberg.fixedSubfield K p f)) :=
       CFSG.ClassicalInvolution.Balance.StrongBalance.Linear.isQuasisimple_SL_of_two_le le_rfl
         (by rw [CFSG.LieType.Steinberg.card_fixedSubfield hK]; omega)
-    exact isQuasisimple_of_mulEquiv
+    exact LocalCores.isQuasisimple_of_mulEquiv
       ((CFSG.LieType.Steinberg.hypEquiv hζ0 hζ).trans (conjEquiv P hP))
       ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hsl)
   · have hm3 : 3 ≤ m := by omega
@@ -186,13 +186,13 @@ theorem isQuasisimple_su_of_two_le (hK : Nat.card K = (p ^ f) ^ 2) (hq : 5 ≤ p
       have := congrArg Prod.snd h
       simp only at this
       omega
-    exact isQuasisimple_of_mulEquiv (MulEquiv.subgroupCongr (SUid_eq_statedSU hK m)).symm
+    exact LocalCores.isQuasisimple_of_mulEquiv (MulEquiv.subgroupCongr (SUid_eq_statedSU hK m)).symm
       (isQuasisimple_statedSU_of_card hK hm3 hdq).1
 
 theorem isQuasisimple_coordBlockSU (hK : Nat.card K = (p ^ f) ^ 2) (hq : 5 ≤ p ^ f)
     {J : Finset (Fin n)} (hJ : 2 ≤ J.card) : CFSG.Open.IsQuasisimple (coordBlockSU K p f J) :=
   (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr
-    (isQuasisimple_of_mulEquiv (MonoidHom.ofInjective (blockSUOn_injective (K := K) (p := p)
+    (LocalCores.isQuasisimple_of_mulEquiv (MonoidHom.ofInjective (blockSUOn_injective (K := K) (p := p)
       (f := f) J)) (isQuasisimple_su_of_two_le hK hq hJ))
 
 
@@ -319,7 +319,7 @@ theorem isComponentOf_block_centralizer_su (hK : Nat.card K = (p ^ f) ^ 2) (hq :
       rw [CFSG.ClassicalInvolution.Balance.mem_fixedGroup, MulAut.conj_apply,
         mul_inv_eq_iff_eq_mul]
       exact comm_of_mem_coordBlockSU hD b hs
-    refine ⟨hle, CFSG.ClassicalInvolution.isSubnormal_of_normal_subgroupOf hle ?_,
+    refine ⟨hle, Quasithin.A3.subnormal_of_normal hle ?_,
       isQuasisimple_coordBlockSU hK hq hcard⟩
     rw [Subgroup.normal_subgroupOf_iff hle]
     intro s y hs hy
@@ -338,3 +338,36 @@ end Sign
 end Unitary
 
 end CFSG.ClassicalInvolution.Balance.StrongBalance.Unitary
+
+end
+
+namespace CFSG.StandardType.QTwo
+open CFSG.ClassicalInvolution.Phan
+open CFSG.ClassicalInvolution.Balance.StrongBalance.Unitary
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+public theorem natCard_coordBlockSU {n : ℕ} (J : Finset (Fin n)) :
+    Nat.card ↥(coordBlockSU K 2 1 J) = Nat.card (Su K 2 1 J.card) := by
+  change Nat.card ↥((blockSUOn K 2 1 J).range) = Nat.card (Su K 2 1 J.card)
+  rw [← Subgroup.map_top (blockSUOn K 2 1 J),
+    Subgroup.card_map_of_injective (blockSUOn_injective J), Subgroup.card_top]
+
+end CFSG.StandardType.QTwo
+
+namespace CFSG.StandardType.QTwo
+open CFSG.ClassicalInvolution.Phan
+open CFSG.ClassicalInvolution.Balance.StrongBalance.Unitary
+open scoped Pointwise
+variable {K : Type} [Field K] [Finite K] [CharP K 2]
+
+public theorem _root_.CFSG.StandardType.QTwo.ggQTwoDUnitSix_coordBlockSU_mono {N : ℕ} {I I' : Finset (Fin N)} (h : I ⊆ I') :
+    coordBlockSU K 2 1 I ≤ coordBlockSU K 2 1 I' := by
+  intro g hg
+  rw [mem_coordBlockSU_iff] at hg ⊢
+  intro i j hij
+  apply hg
+  rcases hij with hi | hj
+  · exact Or.inl fun hI => hi (h hI)
+  · exact Or.inr fun hI => hj (h hI)
+
+end CFSG.StandardType.QTwo

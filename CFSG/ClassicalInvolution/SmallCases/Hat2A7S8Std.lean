@@ -35,14 +35,14 @@ theorem a7C27_setup_proved : A7C27_setup := by
   intro G _ _ _ Ω K hs hnt _ z hz J hJ t ht
   have hΩ : HypOmegaGen Ω := hs.hyp
   obtain ⟨hJΩ, hJK, T, hT, hTJ, hTN⟩ := id hJ
-  have hTJ' : IsSylow2In T J := Q3.Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hT hTJ
+  have hTJ' : IsSylow2In T J := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hJΩ hT hTJ
   obtain ⟨R, hRK, hRfix⟩ := T3.exists_sylow_normalized hTJ'.2.1 hTN
   have hRn : T ≤ Subgroup.normalizer (R : Set G) := fun w hw =>
     mem_normalizer_iff_conjSub_eq.mpr (hRfix w hw)
   obtain ⟨S, hS⟩ := (hTJ'.2.1.to_sup_of_normal_right' hRK.2.1 hRn).exists_le_sylow
   obtain ⟨η, hη, hηinv⟩ := Sec6Gen.exists_invariant_mem_etaSet hΩ S
   have hSN : (S : Subgroup G) ≤ Subgroup.normalizer ((⨆ U ∈ η, U : Subgroup G) : Set G) :=
-    Thompson.le_normalizer_biSup_of_acts hηinv
+    RouteD.TWT4.le_normalizer_iSup_of_forall hηinv
   exact ⟨S, R, T, ⨆ U ∈ η, U,
     { stand := hs
       noTwins := hnt

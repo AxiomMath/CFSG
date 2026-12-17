@@ -65,7 +65,7 @@ theorem false_of_le_su6Levi {f : ℕ} (hf : 2 ≤ f) {k F : Type} [Field k] [Fie
       rw [E6GraphLevi.mem_thetaRootGroup]
       exact ⟨1, by rw [map_one]⟩
     intro h
-    exact pinnedX_one_ne_one e6HighestRoot (by simpa [h] using hmem)
+    exact HardMathSupport.Solomon.Coordinator.ChevQ.Star2313InAux.pinnedX_one_ne_one e6HighestRoot (by simpa [h] using hmem)
   exact hne hJbot
 
 end CFSG.LocalAnalysis.GLTheoremA.T173O

@@ -143,7 +143,7 @@ theorem ggTBJE6Levi_of_frame
   let a : Fin Tag.E6.rank → Fˣ :=
     TableBExc.E6Three.zetaVec ζ hζ (ExcFrames.frameCoord .E6 p s_g)
   have hdet : IsUnit ((Tag.E6.symmetrizedCartan.det : ℤ) : ZMod p) := by
-    rw [CFSG.RankThree.E6.symmetrizedCartan_E6, det_cartan_E6]
+    rw [ClassicalInvolution.Q3.e6_symmetrizedCartan, CFSG.LieType.Chevalley.det_cartan_E6]
     exact isUnit_iff_ne_zero.2 (by
       have h : (3 : ZMod p) ≠ 0 := ZMod.prime_ne_zero p 3 hp3
       simpa using h)
@@ -196,7 +196,7 @@ theorem ggTBJE6Levi_of_frame
     intro b s hs
     funext j
     change α j (ιB (Additive.ofMul b)) = ExcFrames.frameCoord .E6 p s j
-    rw [hα b s hs j, ExcFrames.frameCoord, CFSG.RankThree.E6.symmetrizedCartan_E6]
+    rw [hα b s hs j, ExcFrames.frameCoord, ClassicalInvolution.Q3.e6_symmetrizedCartan]
   have hA_surj : Function.Surjective A := by
     intro u
     have hfc : Function.Surjective (ExcFrames.frameCoord .E6 p) :=
@@ -424,7 +424,7 @@ theorem ggTBJE6Levi_of_frame
           intro heq
           exact hcΨ (by rwa [heq] at hc_mem)
         have hform : CFSG.LieType.Steinberg.Adjoint.iform γ c = 0 :=
-          CFSG.LieType.Chevalley.iform_eq_zero_of_mem_componentRoots hne.symm hγ hc_mem
+          LieType.Chevalley.iform_eq_zero_of_ne_class hne.symm hγ hc_mem
         rw [e6lf_sum_frameCoord]
         have hcong : ((CFSG.LieType.Steinberg.Adjoint.iform γ
             (TableBExc.liftMod .E6 p (TableBExc.redMod .E6 p c)) : ℤ) : ZMod p) =

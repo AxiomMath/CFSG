@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ProjectiveOrthogonalLocalComponent
 public import CFSG.LocalAnalysis.ComponentInitial.OddProjectivePairExclusion
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -89,8 +91,8 @@ theorem odd_projective_orthogonal_commuting_universal_pair_exclusion {p f : ℕ}
   have hchar : CharP K p := finite_field_prime_power_characteristic hp hf hK
   have htwo : (2 : K) ≠ 0 := Ring.two_ne_zero (by rw [ringChar.eq K p]; exact hp2)
   set π := QuotientGroup.mk' (orthSigns Q) with hπ
-  have hB₁p := commutator_eq_self_of_isQuasisimple hq₁
-  have hB₂p := commutator_eq_self_of_isQuasisimple hq₂
+  have hB₁p := StandardType.commutator_self_eq_of_isQuasisimple hq₁
+  have hB₂p := StandardType.commutator_self_eq_of_isQuasisimple hq₂
   have hB₁ne := ne_bot_of_card_eq_four hV₁ hV₁c
   have hB₂ne := ne_bot_of_card_eq_four hV₂ hV₂c
   have hB₁B₂ : B₁ ≤ centralizer (B₂ : Set (orthogonalGroup Q ⧸ orthSigns Q)) :=
@@ -107,7 +109,7 @@ theorem odd_projective_orthogonal_commuting_universal_pair_exclusion {p f : ℕ}
       nth_rewrite 1 [← hv]
       exact neg_add_cancel v
     exact (smul_eq_zero.1 h2v).resolve_left htwo
-  obtain ⟨t, htV, -, -, ht1, -, -⟩ := exists_ne_one_ne_one_ne hV₂c
+  obtain ⟨t, htV, -, -, ht1, -, -⟩ := exists_two_nonid hV₂c
   have ht2 : t ^ 2 = 1 := by
     have := hV₂e
     exact CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := V₂) t htV
@@ -127,7 +129,7 @@ theorem odd_projective_orthogonal_commuting_universal_pair_exclusion {p f : ℕ}
     LinearEquiv.congr_fun (congrArg Subtype.val hTT) v
   have hTT'' : (T : V ≃ₗ[K] V).toLinearMap * (T : V ≃ₗ[K] V).toLinearMap = 1 :=
     LinearMap.ext hTT'
-  have hcompl := UnitaryHigher.isCompl_ker_sub_one_ker_add_one htwo hTT''
+  have hcompl := isCompl_ker_sq_one htwo hTT''
   have hAWc : IsCompl A W := by
     rcases hAW with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · exact hcompl
@@ -147,7 +149,7 @@ theorem odd_projective_orthogonal_commuting_universal_pair_exclusion {p f : ℕ}
     rcases hAW with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · exact hndM
     · exact hndP
-  obtain ⟨v, hv, v', hv', hv1, hv'1, hvv'⟩ := exists_ne_one_ne_one_ne hV₁c
+  obtain ⟨v, hv, v', hv', hv1, hv'1, hvv'⟩ := exists_two_nonid hV₁c
   have hsq : ∀ w ∈ V₁, w * w = 1 := fun w hw => by
     have := hV₁e
     rw [← sq]

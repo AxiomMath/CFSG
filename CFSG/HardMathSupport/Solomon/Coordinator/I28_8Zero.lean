@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.I28_8Pair
 public import CFSG.Quasithin.H13.NQTermThompsonFactorization
 import CFSG.GroupTheory.Fitting.LayerTopBot
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -43,10 +45,6 @@ theorem isElemAbelian_map_subtype_iff {R : Subgroup G} (B : Subgroup R) :
     · apply Subtype.ext
       have := hp (x : G) ⟨x, hx, rfl⟩
       exact this
-
-theorem card_subgroupOf_of_le {R B : Subgroup G} (h : B ≤ R) :
-    Nat.card (B.subgroupOf R) = Nat.card B :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv
 
 theorem isMax_map_subtype {R S : Subgroup G} (hSR : S ≤ R) (A : Subgroup R) :
     CFSG.Quasithin.IsMaxElemAbelian (S.subgroupOf R) A ↔
@@ -144,19 +142,6 @@ theorem map_quasithinOmegaOneCenter {R S : Subgroup G} (hSR : S ≤ R) :
     · exact Subgroup.mem_centralizer_iff.1 hxc s hs
     · exact hx2
 
-theorem mem_normalizer_map_subtype {R : Subgroup G} {J : Subgroup R} {n : R}
-    (hn : n ∈ Subgroup.normalizer (J : Set R)) :
-    (n : G) ∈ Subgroup.normalizer ((J.map R.subtype : Subgroup G) : Set G) := by
-  have key : ∀ {n : R}, n ∈ Subgroup.normalizer (J : Set R) → ∀ y ∈ J.map R.subtype,
-      (n : G) * y * (n : G)⁻¹ ∈ J.map R.subtype := by
-    rintro n hn _ ⟨j, hj, rfl⟩
-    exact ⟨n * j * n⁻¹, (Subgroup.mem_normalizer_iff.1 hn j).1 hj, by simp⟩
-  exact mem_normalizer_of_conj_mem' (key hn) (fun y hy => by
-    simpa using key (inv_mem hn) y hy)
-
-theorem layer_eq_bot_of_solvable' {X : Type*} [Group X] [Group.IsSolvable X] : CFSG.layer X = ⊥ :=
-  CFSG.WholeGroup.layer_eq_bot_of_isSolvable
-
 theorem pair_zero_two {R S : Subgroup G} (hRs : Group.IsSolvable ↥R) (h3 : ¬ 3 ∣ Nat.card R)
     (hO : ∀ N : Subgroup G, N ≤ R → R ≤ Subgroup.normalizer (N : Set G) → ¬ 2 ∣ Nat.card N →
       N = ⊥)
@@ -177,13 +162,13 @@ theorem pair_zero_two {R S : Subgroup G} (hRs : Group.IsSolvable ↥R) (h3 : ¬ 
         have key : ∀ r : R, ∀ y ∈ K.map R.subtype, (r : G) * y * (r : G)⁻¹ ∈ K.map R.subtype := by
           rintro r _ ⟨k, hk, rfl⟩
           exact ⟨r * k * r⁻¹, hKn.conj_mem k hk r, by simp⟩
-        exact mem_normalizer_of_conj_mem' (key ⟨_, hr⟩) (fun y hy => by
+        exact mem_normalizer_of_both (key ⟨_, hr⟩) (fun y hy => by
           simpa using key ⟨_, R.inv_mem hr⟩ y hy))
       (by rwa [Subgroup.card_map_of_injective R.subtype_injective])
     exact le_of_eq ((Subgroup.map_eq_bot_iff_of_injective K R.subtype_injective).1 hbot)
   have hchar : CFSG.IsCharacteristicP 2 ↥R :=
     CFSG.isCharacteristicP_of_pPrimeCore_eq_bot_of_layer_eq_bot ↥R 2 hcore
-      layer_eq_bot_of_solvable'
+      WholeGroup.layer_eq_bot_of_isSolvable
   have hF := (CFSG.isCharacteristicP_iff_generalizedFitting_eq_pCore ↥R 2).1 hchar
   obtain ⟨-, -, -, -, -, -, hNC, -⟩ :=
     CFSG.Quasithin.H13.NQTerm.solvable_characteristic_two_three_free_thompson_factorization
@@ -222,7 +207,7 @@ theorem pair_zero_two {R S : Subgroup G} (hRs : Group.IsSolvable ↥R) (h3 : ¬ 
       have hcomm : ∀ y ∈ omegaOneZ S, (c : G) * y * (c : G)⁻¹ = y := fun y hy => by
         have := Subgroup.mem_centralizer_iff.1 hc' y hy
         rw [← this, mul_assoc, mul_inv_cancel, mul_one]
-      exact mem_normalizer_of_conj_mem' (fun y hy => by rw [hcomm y hy]; exact hy)
+      exact mem_normalizer_of_both (fun y hy => by rw [hcomm y hy]; exact hy)
         (fun y hy => by
           have h := Subgroup.mem_centralizer_iff.1 hc' y hy
           rw [mul_assoc, h, inv_mul_cancel_left]; exact hy)
@@ -245,8 +230,8 @@ theorem th1_of_th1J1 (h : Th1J1Factorization) : Th1Factorization := by
   intro G _ _ R S hRs h3 h5 hO hSR hS2 hSidx i j hij
   have hN : ∀ k : Fin 3, (Subgroup.normalizer (tripleOf S k : Set G) ⊓ R) ≤ R := fun k => inf_le_right
   have h1 := fun k (hk : k ≠ 1) => h G R S hRs h3 h5 hO hSR hS2 hSidx k hk
-  rcases Sec7.fin_three_cases i with rfl | rfl | rfl <;>
-    rcases Sec7.fin_three_cases j with rfl | rfl | rfl
+  rcases fin3_cases i with rfl | rfl | rfl <;>
+    rcases fin3_cases j with rfl | rfl | rfl
   · exact absurd rfl hij
   · exact h1 0 (by decide)
   · exact pair_zero_two hRs h3 hO hSR hS2 hSidx

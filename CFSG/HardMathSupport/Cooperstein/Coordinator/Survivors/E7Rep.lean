@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors.MinRep
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors.E7Neg
 public import CFSG.LieType.Steinberg.CentralExt.FieldFourMultiplier
 public import CFSG.Quasithin.Background.SmithCurtisChevType
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -66,24 +67,11 @@ theorem e7_wt_zero_aux : ∀ s : Fin (Tag.rank .E7),
     e7Data.wt 0 s = if s = e7n6 then 1 else 0 := by
   decide +kernel
 
-theorem e7_wt_zero (s : Fin Tag.E7.rank) : e7Data.wt 0 s = if s = e7n6 then 1 else 0 :=
-  e7_wt_zero_aux s
-
 theorem e7_wt_one : e7Data.wt (↑(⟨0, by decide⟩ : Fin e7Data.d)) e7n6 = 1 := by decide +kernel
 
 section Group
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
-
-theorem coprime_two_card_sub_one : Nat.Coprime 2 (Nat.card K - 1) := by
-  have hlt : 1 < Nat.card K := Finite.one_lt_card_iff_nontrivial.mpr inferInstance
-  have hev : Even (Nat.card K) := by
-    have := Fintype.ofFinite K
-    rw [Nat.card_eq_fintype_card]
-    exact Nat.even_iff.2 ((FiniteField.even_card_iff_char_two (F := K)).1 (ringChar.eq K 2))
-  obtain ⟨r, hr⟩ := hev
-  rw [Nat.coprime_two_left]
-  exact ⟨r - 1, by omega⟩
 
 theorem e7Isogeny_injective : Function.Injective (Isogeny.e7Isogeny K) := by
   rw [← MonoidHom.ker_eq_bot_iff, CentralExt.FieldFour.e7Isogeny_ker_eq_center]
@@ -145,7 +133,7 @@ theorem e7Chi56_dC (s : Fin (Tag.rank .E7)) (u : Kˣ) :
   unfold e7Chi56 e7Rep56 e7Y56
   have h := minRep_hm_single e7Data_valid (K := K) s u ⟨0, by decide⟩
   have hw : e7Data.wt (↑(⟨0, by decide⟩ : Fin e7Data.d)) s = if s = e7n6 then 1 else 0 :=
-    e7_wt_zero s
+    CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors.e7_wt_zero_aux s
   rw [pullRep_apply, e7Psi_dC, h, hw]
   simp
 
@@ -183,7 +171,7 @@ theorem e7Rep56_isChevType :
     rw [sum_eq_one_of_units_eq_one h1'] at h4
     exact e7Y56_ne_zero (by simpa using h4)
   · have hw : e7Data.wt (↑(⟨0, by decide⟩ : Fin e7Data.d)) s = 0 := by
-      have := e7_wt_zero s
+      have := CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors.e7_wt_zero_aux s
       rw [ite_eq_right hs] at this
       exact this
     refine ⟨fun _ => ⟨fun u => ?_, ?_⟩, fun _ => Finset.mem_erase.2 ⟨hs, Finset.mem_univ _⟩⟩
@@ -202,3 +190,34 @@ theorem e7_iso_56 {V : Type*} [AddCommGroup V] [Module K V]
 end Group
 
 end CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors
+
+end
+
+namespace CFSG.GF2Type.SmithTypeE.E8.F
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Steinberg.Minuscule
+open CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors
+set_option linter.unusedSectionVars false
+set_option linter.unusedVariables false
+
+public theorem rep_mul_apply (g h : ↥(adjointGroup .E7 (ZMod 2))) (v : Fin e7Data.d →₀ ZMod 2) :
+    e7Rep56 (ZMod 2) (g * h) v = e7Rep56 (ZMod 2) g (e7Rep56 (ZMod 2) h v) := by
+  rw [map_mul, mul_apply_eq_comp]
+
+end CFSG.GF2Type.SmithTypeE.E8.F
+
+namespace CFSG.GF2Type.SmithTypeE.E8.F
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Steinberg.Minuscule
+open CFSG.HardMathSupport.Cooperstein.Coordinator.Survivors
+set_option linter.unusedSectionVars false
+set_option linter.unusedVariables false
+
+public theorem rep_one_apply (v : Fin e7Data.d →₀ ZMod 2) : e7Rep56 (ZMod 2) 1 v = v := by
+  rw [map_one]; rfl
+
+end CFSG.GF2Type.SmithTypeE.E8.F

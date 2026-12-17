@@ -5,6 +5,12 @@ public import CFSG.CharacterTheory.Semidihedral.GL2Recognition.DegreeTwelveSuppo
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.Cyclotomic.ConjugateRepresentation
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.Cyclotomic.TraceValues
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.RationalBound.TraceGap
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.CharacterTheory.Blocks.CharacterCriterion
+import CFSG.Shared.CharacterTheory.TwoRankLowerBound.NormalComplementBlock
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,19 +19,12 @@ open scoped Classical
 namespace CFSG.Semidihedral.GL2Recognition
 
 open CFSG.Semidihedral.Principal CFSG.Semidihedral.Principal.GL2ThreeCharacters
-open CFSG.TwoRankLowerBound.Helpers (orderOf_eq_of_isConj)
 
 namespace Order7920
 
 section Eleven
 
 variable {G : Type*} [Group G]
-
-theorem factorization_7920_eleven : Nat.factorization 7920 11 = 1 := by
-  have h : (7920 : ℕ) = 11 ^ 1 * 720 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem eq_of_dvd_720_of_mod_eleven {n : ℕ} (hdvd : n ∣ 720) (hmod : n % 11 = 1) :
     n = 1 ∨ n = 12 ∨ n = 45 ∨ n = 144 := by
@@ -270,7 +269,7 @@ theorem order7920_classes (hG : Nat.card G = 7920) (hperf : commutator G = ⊤)
   have hsize11 : ∀ g : G, orderOf g = 11 → Nat.card (ConjClasses.mk g).carrier = 720 :=
     fun g hg => card_conjClass_of_orderOf_eq_eleven hG hcent hg
   have hinvar : ∀ (Q : ℕ → Prop) (g h : G), IsConj g h → Q (orderOf g) → Q (orderOf h) :=
-    fun Q g h hgh hg => (orderOf_eq_of_isConj hgh) ▸ hg
+    fun Q g h hgh hg => (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hgh) ▸ hg
   have hcl11 := card_eq_mul_card_classes (fun g : G => orderOf g = 11)
     (hinvar (· = 11)) 720 hsize11
   rw [hN11] at hcl11
@@ -470,14 +469,14 @@ theorem order7920_odd_classes (hG : Nat.card G = 7920) (hperf : commutator G = �
   obtain ⟨x₃, hx₃⟩ := exists_prime_orderOf_dvd_card' (G := G) 3 (by rw [hG]; norm_num)
   obtain ⟨x₅, hx₅⟩ := exists_prime_orderOf_dvd_card' (G := G) 5 (by rw [hG]; norm_num)
   have hx35 : ¬ IsConj x₃ x₅ := fun h => by
-    have := orderOf_eq_of_isConj h
+    have := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h
     omega
   have hR := isConj_or_of_card_classes_eq_two R hRcl (Or.inl hx₃) (Or.inr (Or.inl hx₅)) hx35
   have hRord : ∀ g, R g → orderOf g = 3 ∨ orderOf g = 5 := by
     intro g hg
     rcases hR g hg with h | h
-    · exact Or.inl ((orderOf_eq_of_isConj h).symm.trans hx₃)
-    · exact Or.inr ((orderOf_eq_of_isConj h).symm.trans hx₅)
+    · exact Or.inl ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h).symm.trans hx₃)
+    · exact Or.inr ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h).symm.trans hx₅)
   have horders : ∀ g : G, orderOf g ∈ ({1, 2, 3, 4, 5, 6, 8, 11} : Finset ℕ) := by
     intro g
     have h := hS g
@@ -489,19 +488,19 @@ theorem order7920_odd_classes (hG : Nat.card G = 7920) (hperf : commutator G = �
   have hconj3 : ∀ u v : G, orderOf u = 3 → orderOf v = 3 → IsConj u v := by
     intro u v hu hv
     have hu' : IsConj x₃ u := (hR u (Or.inl hu)).resolve_right fun h => by
-      have := orderOf_eq_of_isConj h
+      have := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h
       omega
     have hv' : IsConj x₃ v := (hR v (Or.inl hv)).resolve_right fun h => by
-      have := orderOf_eq_of_isConj h
+      have := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h
       omega
     exact hu'.symm.trans hv'
   have hconj5 : ∀ u v : G, orderOf u = 5 → orderOf v = 5 → IsConj u v := by
     intro u v hu hv
     have hu' : IsConj x₅ u := (hR u (Or.inr (Or.inl hu))).resolve_left fun h => by
-      have := orderOf_eq_of_isConj h
+      have := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h
       omega
     have hv' : IsConj x₅ v := (hR v (Or.inr (Or.inl hv))).resolve_left fun h => by
-      have := orderOf_eq_of_isConj h
+      have := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h
       omega
     exact hu'.symm.trans hv'
   have hcent5 : ∀ x : G, orderOf x = 5 → Nat.card (Subgroup.centralizer ({x} : Set G)) = 5 := by
@@ -547,7 +546,7 @@ theorem order7920_odd_classes (hG : Nat.card G = 7920) (hperf : commutator G = �
   have hcl3 : Nat.card {c : ConjClasses G // ∃ g, ConjClasses.mk g = c ∧ orderOf g = 3} = 1 :=
     card_classes_eq_one (fun g : G => orderOf g = 3) hx₃ fun g hg => hconj3 x₃ g hx₃ hg
   have hinvar : ∀ (Q : ℕ → Prop) (g h : G), IsConj g h → Q (orderOf g) → Q (orderOf h) :=
-    fun Q g h hgh hg => (orderOf_eq_of_isConj hgh) ▸ hg
+    fun Q g h hgh hg => (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hgh) ▸ hg
   have hN5 := card_eq_mul_card_classes (fun g : G => orderOf g = 5) (hinvar (· = 5)) 1584 hsize5
   rw [hcl5] at hN5
   have hnone : ∀ k : ℕ, k = 9 ∨ k = 15 ∨ k = 45 → Nat.card {g : G // orderOf g = k} = 0 := by
@@ -578,7 +577,7 @@ theorem order7920_odd_classes (hG : Nat.card G = 7920) (hperf : commutator G = �
     rw [← hN3]
     refine Nat.card_congr (Equiv.subtypeEquivRight fun g => ?_)
     rw [ConjClasses.mem_carrier_iff_mk_eq, ConjClasses.mk_eq_mk_iff_isConj]
-    exact ⟨fun h => (orderOf_eq_of_isConj h).trans hx, fun h => (hconj3 x g hx h).symm⟩
+    exact ⟨fun h => (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five h).trans hx, fun h => (hconj3 x g hx h).symm⟩
   exact ⟨horders, hconj3, hconj5, hcent5, hsize3, hsize5, hN3, by omega, hcl3, hcl5⟩
 
 end Profile
@@ -812,7 +811,7 @@ end Rational
 
 section Characters
 
-open CFSG.Semidihedral.Principal.GL2Columns (exists_label_of_mem_blocksIrr label_mem_blocksIrr)
+open CFSG.Semidihedral.Principal.GL2Columns (label_mem_blocksIrr)
 open CFSG.TwoRankLowerBound.Helpers (finiteIrreducibleCharacterBasis_exists)
 open CFSG.BlockSectionOrthogonality.Helpers (irreducibles_finite)
 
@@ -834,7 +833,7 @@ theorem character_rat_of_unique [Fintype G] (heven : 2 ∣ Nat.card G) {t : G}
   have hχ' := hχ
   obtain ⟨V, _, _, _, ρ, -, hρχ⟩ := hχ'
   obtain ⟨basis⟩ := finiteIrreducibleCharacterBasis_exists (G := G)
-  obtain ⟨a, ha⟩ := exists_label_of_mem_blocksIrr basis hχ
+  obtain ⟨a, ha⟩ := Walter.WardLocal.mem_range_basis basis hχ
   rw [← hρχ]
   refine character_rat_of_forall_pow_eq ρ (fun k hk x => ?_) g
   rw [hρχ]
@@ -1007,7 +1006,7 @@ theorem degree_ten_character_values [Fintype G] (hG : Nat.card G = 7920)
     field_simp at h
     linear_combination h
   have horth : ∑ x : G, χ x = 0 := by
-    have h := hirr χ hχ 1 (principal_mem_blocksIrr G)
+    have h := hirr χ hχ 1 (DirectProduct.one_mem_blocksIrr G)
     rw [ite_eq_right hne, CFSG.BlocksInnerProduct, hG] at h
     simp only [Pi.one_apply, map_one, mul_one] at h
     have h' : (7920 : ℂ)⁻¹ ≠ 0 := by norm_num
@@ -1235,7 +1234,7 @@ theorem order7920_profile_of_core (hG : Nat.card G = 7920) (hperf : commutator G
       · exact ⟨8, h'⟩
       · exact ⟨9, h'⟩
   ·
-    have hoij := orderOf_eq_of_isConj hij
+    have hoij := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hij
     rw [hgord i, hgord j] at hoij
     fin_cases i <;> fin_cases j <;> simp at hoij ⊢
     · exact h8n hij

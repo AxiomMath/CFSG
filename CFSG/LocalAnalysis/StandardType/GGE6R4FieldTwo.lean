@@ -150,7 +150,7 @@ theorem b2SatQ2On_r4_holds
     by_contra hNot
     have hnu3 : nu = 3 := by omega
     norm_num [hnu3] at hCard'
-  obtain ⟨pi, hpi⟩ := CFSG.HardMathSupport.Dickson.Sec6.ssexc_suN_perm M.setup M.a_torus
+  obtain ⟨pi, hpi⟩ := HardMathSupport.Dickson.Sec6.Up34Exc.two_suN_perm M.setup M.a_torus
     (M.repr j) hkind hnu hpsi hkappa hnorm hRoots
   have hRat : ∀ x ∈ rationalComponent M.setup.ρ M.setup.Γ (rootCharHom M.a) (M.repr j), Commute actor x := by
     intro x hx

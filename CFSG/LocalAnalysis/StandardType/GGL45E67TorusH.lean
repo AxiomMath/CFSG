@@ -33,6 +33,9 @@ public import CFSG.RankThree.PartOne.KE6.Phi6Arith
 public import CFSG.RankThree.PartOne.KF4.KernelTools
 public import CFSG.RankThree.PartOne.KGD.D4QA1
 public import CFSG.RankThree.PartOne.KGD.D4QFrame
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -130,7 +133,7 @@ private theorem ggL45E67_frame_diagram_facts
   · intro m hm
     have hconj := diagramMap_conj_mem_adjointGroup (t := TwistTag.E6) (K := L) hm
     have hinv : (diagramMap TwistTag.E6 L)⁻¹ = diagramMap TwistTag.E6 L :=
-      diagramMap_E6_inv
+      E6SecondGraphFull.diagramMap_E6_inv
     have hPP : diagramMap TwistTag.E6 L * diagramMap TwistTag.E6 L = 1 := by
       nth_rewrite 2 [← hinv]; exact mul_inv_cancel _
     have heq : m * diagramMap TwistTag.E6 L * (m * diagramMap TwistTag.E6 L) =
@@ -147,7 +150,7 @@ private theorem ggL45E67_frame_basic_frw
       canonicalRep (coxeterSystem τ) L w ∈
         Subgroup.normalizer (torusGroup τ L : Set (ModGL τ L)) ∧
       canonicalRep (coxeterSystem τ) L w ∈ adjointGroup τ L :=
-  ⟨units_map_entrywiseHom_canonicalRep Fr w, canonicalRep_mem_normalizer w,
+  ⟨RankThree.PartOne.KE.frobenius_canonicalRep Fr w, canonicalRep_mem_normalizer w,
     canonicalRep_mem_adjointGroup (coxeterSystem τ) L w⟩
 
 private theorem ggL45E67_frame_steinberg
@@ -522,14 +525,6 @@ private theorem ggL45E67_frame_lang
   ⟨ggL45E67_frame_lang_forall he hFZ_iter hFwT hFw_iter3 A hroots,
     ggL45E67_frame_lang_square hFZ_iter hFw2⟩
 
-private theorem ggL45E67_two_pow_sq_mod_three (e : ℕ) : (2 ^ e) ^ 2 % 3 = 1 := by
-  induction e with
-  | zero => norm_num
-  | succ k ih =>
-    have h2 : (2 : ℕ) ^ (k + 1) = 2 ^ k * 2 := by rw [pow_succ]
-    rw [h2, mul_pow, Nat.mul_mod, ih]
-    norm_num
-
 private theorem ggL45E67_frame_A3
     {τ : Tag} {L : Type} [Field L] {H : Subgroup (ModGL τ L)}
     {R : Type} [Group R] {Θ : H →* MulAut R}
@@ -626,7 +621,7 @@ private theorem ggL45E67_frame_mem_H_iff
     (hF0conj : ∀ k y, (⇑F₀)^[k] (g * y * g⁻¹) = g * (⇑Fw)^[k] y * g⁻¹) :
     ∀ y ∈ torusGroup τ L, (x₀ * y * x₀⁻¹ ∈ H) ↔ (⇑Fw)^[3] y = y := by
   intro y hy
-  have hyadj : y ∈ adjointGroup τ L := torusGroup_le_adjointGroup' hy
+  have hyadj : y ∈ adjointGroup τ L := LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hy
   have hfix_eq : (⇑F₀)^[3] (x₀ * y * x₀⁻¹) = x₀ * (⇑Fw)^[3] y * x₀⁻¹ := by
     rw [hx₀]
     rw [show (u : ModGL τ L) * g * y * ((u : ModGL τ L) * g)⁻¹ =
@@ -657,7 +652,7 @@ private theorem ggL45E67_frame_fin
     ∀ z : ↥(torusGroup τ L), (⇑FZ)^[3] z = z → IsOfFinOrder z := by
   intro z hz
   have : Finite R := Finite.of_surjective (θ : K ⧸ Subgroup.center K → R) θ.surjective
-  have : Finite (MulAut R) := TableBSymp.finite_mulAut
+  have : Finite (MulAut R) := finite_mulAut_82
   have hzfix : (⇑Fw)^[3] (z : ModGL τ L) = (z : ModGL τ L) := by
     have := congrArg (fun w : ↥(torusGroup τ L) => (w : ModGL τ L)) hz
     rwa [hFZ_iter 3 z] at this
@@ -1591,7 +1586,7 @@ private theorem ggL45E67_frame_setup_A
   have hx₀adj : x₀ ∈ adjointGroup τ L := by
     rw [show x₀ = (u : ModGL τ L) * g from rfl]
     exact mul_mem huH.1 hg
-  have hqr : (2 ^ e) ^ 2 % 3 = 1 := ggL45E67_two_pow_sq_mod_three e
+  have hqr : (2 ^ e) ^ 2 % 3 = 1 := sq_two_pow_mod_three e
   have hA3 : ∀ a ∈ A, a ^ 3 = 1 := ggL45E67_frame_A3 hEab hΘ rfl
   exact ⟨A, Ā, x₀, rfl, rfl, hAT, hroots, hcent, rfl, huH, hx₀adj, hqr, hA3⟩
 

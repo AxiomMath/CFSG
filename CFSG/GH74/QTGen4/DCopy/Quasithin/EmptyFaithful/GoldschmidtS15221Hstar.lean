@@ -25,7 +25,7 @@ theorem Y0_le_M_F4 (h08 : StageLemma15208_F4) {T Mc M : Subgroup G} (hs : Settin
     intro hbot
     exact hne (le_bot_iff.mp (hbot ▸ hle))
   have hNM : ¬ Y₀ ⊔ T ≤ M := fun h => hY (le_sup_left.trans h)
-  obtain ⟨H', hH', hH'le⟩ := exists_isHStar_le hN hNM
+  obtain ⟨H', hH', hH'le⟩ := H13.A5.exists_isHStar_le' hN hNM
   obtain ⟨e⟩ := h08 G T Mc M hs H' hH'
   have h72 : Nat.card (OTwoQuot H') = 72 := by
     rw [Nat.card_congr e.toEquiv]

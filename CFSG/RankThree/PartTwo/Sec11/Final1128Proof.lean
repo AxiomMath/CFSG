@@ -3,7 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.Final1128
 public import CFSG.RankThree.PartTwo.Sec11.Final1128ProofSylow
 public import CFSG.RankThree.PartTwo.Sec11.Final1128ProofData
-import CFSG.RankThree.PartTwo.Sec11.Final1128Item1129
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -51,7 +51,7 @@ theorem isSylowOf_top (h117 : Item117) (h : Data G A c L a R Y d x s r g e)
       (Sec12.commute_of_conj_mem_zpowers hc.orderOf_d (hc.mem_zpowers_of_central hdyP hcen) hyk)
   have hSed : S ≤ Subgroup.normalizer ((Subgroup.closure {d, e} : Subgroup G) : Set G) := by
     intro y hy
-    have h1 := Item1129Proof.mem_normalizer_commutator (hSN hy)
+    have h1 := mem_normalizer_commutator_self (hSN hy)
     rwa [h.commutator_eq', Set.pair_comm] at h1
   have hxP := h.x_mem_P
   have hxe : x * e ≠ e * x := fun hxe => h.x_e_ne (commutatorElement_eq_one_iff_mul_comm.mpr hxe)

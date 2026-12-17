@@ -30,7 +30,7 @@ theorem ggA6_F4_core_of_quot
   intro X _ _ n f ψ p G₀ B₁ D J L x hr hk hLie hp hp2 hcop hBN hdiag hab hDB hDc hJ hx hx1 hLG hL
     hJL hDL hmk hA6
   have hf := hF4 X n f ψ p G₀ D J hr hk hLie hp hp2 (hDB.trans hBN)
-    (fun d hd => hdiag d (hDB hd)) (ggA6_isElemAbelian_of_le hab hDB) hDc hJ
+    (fun d hd => hdiag d (hDB hd)) (LocalAnalysis.GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hab hDB) hDc hJ
     (ggA6_quot_of_iso hA6)
   subst hf
   obtain ⟨hp3, m, hm, hLm⟩ := ggA6_F4_core_of_f_eq_one hCls X n ψ p G₀ B₁ D J L x hr hk hLie hp hp2

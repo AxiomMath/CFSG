@@ -15,7 +15,7 @@ theorem idUpTo_spec (d : Nat) (I : V) :
   | n + 1, h, i, hi => by
     have h' : bAnd(idUpTo d I n, bAnd(Nat.beq (blk d I n).p (Nat.shiftLeft (nat_lit 1) n),
         Nat.beq (blk d I n).m (nat_lit 0))) = true := h
-    rw [bAnd_eq, bAnd_eq, Bool.and_eq_true, Bool.and_eq_true] at h'
+    rw [KC.C690.gcBA, KC.C690.gcBA, Bool.and_eq_true, Bool.and_eq_true] at h'
     obtain ⟨h1, h2, h3⟩ := h'
     rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
     · exact idUpTo_spec d I n h1 i hi
@@ -30,12 +30,9 @@ theorem idM_of_idOK {d : Nat} {I : V} (h : idOK d I = true) : idM d = unlane d I
     rw [← getElem!_pos (unlane d I) i h2, unlane_get I hi, hb i hi]
     simp only [idM, Array.getElem_ofFn]
 
-theorem eq_of_beq {X Y : V} (h : X.beq Y = true) : X = Y :=
-  V.ext' (V.beq_iff.1 h).1 (V.beq_iff.1 h).2
-
 theorem eqM_of_beq {d : Nat} {X Y : V} (h : X.beq Y = true) :
     eqM d (unlane d X) (unlane d Y) = true := by
-  rw [eq_of_beq h]
+  rw [BfsSpec.eq_of_beqV h]
   exact eqM_self (unlane_size d Y)
 
 end CFSG.KS.F3L

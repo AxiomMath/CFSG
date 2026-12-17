@@ -4,18 +4,13 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.QzConj
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzClass.DihedralInv
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzClass.TwoPowerMul
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.GzClass.InvGa
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.Section3
 
 open CFSG.EvenSporadicStandard.HNRecog
-
-private theorem orderOf_eq_of_isConj_five {G : Type*} [Group G] {a b : G} (h : IsConj a b) :
-    orderOf a = orderOf b := by
-  obtain ⟨c, hc⟩ := isConj_iff.mp h
-  rw [← hc]
-  simpa [MulAut.conj_apply] using (MulEquiv.orderOf_eq (MulAut.conj c) a).symm
 
 theorem exists_two_pow_orderOf_mul_of_no_two_A {G : Type} [Group G] [Finite G] {a z : G}
     (h : IsF5Type a z) (hF1 : Vert Fusion1Facts a z) (hF2 : Vert Fusion2Facts a z)

@@ -18,12 +18,6 @@ section Odd
 
 variable {G : Type} [Group G]
 
-theorem exists_fixed_conj_of_isPGroup [Finite G] {O R : Subgroup G} {t : G} (ht : t * t = 1)
-    (hodd : Odd (Nat.card O)) (hR : IsPGroup 2 R)
-    (hRn : ∀ r ∈ R, ∀ o ∈ O, r * o * r⁻¹ ∈ O) (hrt : ∀ r ∈ R, t⁻¹ * (r * t * r⁻¹) ∈ O) :
-    ∃ o ∈ O, ∀ r ∈ R, r * (o * t * o⁻¹) * r⁻¹ = o * t * o⁻¹ :=
-  CFSG.ClassicalInvolution.Q3.Q3T8.AF.exists_fixed_conj_of_isPGroup ht hodd hR hRn hrt
-
 end Odd
 
 section Nbr
@@ -61,7 +55,7 @@ theorem exists_common_nbr_conj (hΩ : HypOmegaGen Ω) {A B M : Subgroup G} (hA :
         group
       rw [e]
       exact O.inv_mem (hOn x⁻¹ ((Ra ⊔ Rb).inv_mem hxE) _ (ihx hxE))
-  obtain ⟨o, hoO, hfix⟩ := exists_fixed_conj_of_isPGroup hzM.sq hodd hE hOn hrt
+  obtain ⟨o, hoO, hfix⟩ := Q3.Q3T8.AF.exists_fixed_conj_of_isPGroup hzM.sq hodd hE hOn hrt
   have hM' : conjSub o M ∈ Ω := hΩ.conjInvariant o M hM
   have hz' : IsUniqueInvolution (conjSub o M) (o * zM * o⁻¹) := hzM.conj o
   have hcent : ∀ R : Subgroup G, R ≤ Ra ⊔ Rb →
@@ -74,12 +68,12 @@ theorem exists_common_nbr_conj (hΩ : HypOmegaGen Ω) {A B M : Subgroup G} (hA :
   refine ⟨o, hoO, ?_, ?_⟩
   · have h8 := Sec6Gen.eight_le_of_mem_RSet hΩ hRa
     have hN := Sec6Gen.le_normalizer_of_le_centralizer hΩ hM' hA (hMA o hoO) hz' hRaA
-      (Sec7.isPGroup_of_mem_RSet hRa) (by omega) (hcent Ra le_sup_left)
+      (AschTight.isPGroup_of_mem_rSet hRa) (by omega) (hcent Ra le_sup_left)
     exact Q3.Q3CL.T3.omegaNbr_symm Sec6Gen.l6_2Gen hΩ hM' hA
       ⟨hA, (hMA o hoO).symm, Ra, hRa, hRaA, hN⟩
   · have h8 := Sec6Gen.eight_le_of_mem_RSet hΩ hRb
     have hN := Sec6Gen.le_normalizer_of_le_centralizer hΩ hM' hB (hMB o hoO) hz' hRbB
-      (Sec7.isPGroup_of_mem_RSet hRb) (by omega) (hcent Rb le_sup_right)
+      (AschTight.isPGroup_of_mem_rSet hRb) (by omega) (hcent Rb le_sup_right)
     exact Q3.Q3CL.T3.omegaNbr_symm Sec6Gen.l6_2Gen hΩ hM' hB
       ⟨hB, (hMB o hoO).symm, Rb, hRb, hRbB, hN⟩
 
@@ -91,7 +85,7 @@ theorem exists_nbr_conj (hΩ : HypOmegaGen Ω) {A M : Subgroup G} (hA : A ∈ Ω
     ∃ o ∈ O, conjSub o M ∈ omegaNbr Ω A := by
   have hE : IsPGroup 2 ↥(Ra ⊔ Ra) := by
     rw [sup_idem]
-    exact Sec7.isPGroup_of_mem_RSet hRa
+    exact AschTight.isPGroup_of_mem_rSet hRa
   obtain ⟨o, ho, h1, -⟩ := exists_common_nbr_conj hΩ hA hA hM hzM hRa hRaA hRa hRaA hE hodd
     (by rw [sup_idem]; exact hOn) hca hca hMA hMA
   exact ⟨o, ho, h1⟩

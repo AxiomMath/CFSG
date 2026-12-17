@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.A312HeK
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312WordsExtra
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312WordsIdx
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -20,13 +22,6 @@ theorem bit_eq (c k : ℕ) : bit c k = c.testBit k := by
   · rw [h, Nat.beq_refl]; simp
   · rw [decide_eq_false h]
     exact Bool.eq_false_iff.mpr fun e => h (Nat.eq_of_beq_eq_true e)
-
-theorem xor_mod_two (a b : ℕ) : (a ^^^ b) % 2 = (a % 2 + b % 2) % 2 := by
-  have h := Nat.testBit_xor a b 0
-  simp only [Nat.testBit_zero] at h
-  rcases Nat.mod_two_eq_zero_or_one a with ha | ha <;>
-    rcases Nat.mod_two_eq_zero_or_one b with hb | hb <;>
-    rcases Nat.mod_two_eq_zero_or_one (a ^^^ b) with hc | hc <;> simp_all
 
 theorem chunkAll_sound {n m : ℕ} {f : ℕ → Bool} (hn : n ≤ 1024 * m)
     (h : ∀ c < m, chunkAll n f c = true) : ∀ p < n, f p = true := by
@@ -427,7 +422,7 @@ theorem sp_xor : ∀ (gs : List Γ), (∀ g ∈ gs, g * g = 1) → (∀ a ∈ gs
       · exact Commute.one_left _
     have hg := hsq g List.mem_cons_self
     simp only [sp]
-    rw [Nat.xor_div_two, ← ih, xor_mod_two]
+    rw [Nat.xor_div_two, ← ih, CertificateChecks.KernelAP.ParFoldL.xor_mod_two]
     calc (if e % 2 = 1 then g else 1) * sp gs (e / 2) * ((if e' % 2 = 1 then g else 1) * sp gs (e' / 2))
         = (if e % 2 = 1 then g else 1) * (if e' % 2 = 1 then g else 1) *
             (sp gs (e / 2) * sp gs (e' / 2)) := by
@@ -762,7 +757,7 @@ theorem rowSum_xor (C : List ℕ) : ∀ (idx : List ℕ) (e f : ℕ),
     change (0 : ℕ) = 0 ^^^ 0
     rw [Nat.xor_self]
   | i :: idx, e, f => by
-    rw [rowSum_cons, rowSum_cons, rowSum_cons, Nat.xor_div_two, rowSum_xor C idx, xor_mod_two]
+    rw [rowSum_cons, rowSum_cons, rowSum_cons, Nat.xor_div_two, rowSum_xor C idx, CertificateChecks.KernelAP.ParFoldL.xor_mod_two]
     apply Nat.eq_of_testBit_eq
     intro j
     rcases Nat.mod_two_eq_zero_or_one e with h1 | h1 <;>

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcRoot
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcJ
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -55,7 +56,7 @@ theorem actsIn_of_resCent (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : Asc08Lemma
     (hZA : Odd (Nat.card (center A))) {t : G} (ht : t ∈ T) (htA : t ∈ A) (ht1 : t ≠ 1) {x : C}
     (hx : ψ ⟨t, le_normalizer htA⟩ = MulAut.conj x) {Z : Subgroup C} (hres : ResCent x Z) :
     ActsIn ψ T Z := by
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZC
+  have hinj := conj_injective_of_center_bot hZC
   have hTel := hc.elemT h32
   have ht2 : t ^ 2 = 1 := hTel.2 t ht
   set M := A ⊓ centralizer ({t} : Set G) with hM
@@ -141,7 +142,7 @@ theorem actsIn_zx_of_resCent_reps (h4 : Asc75Theorem4) (h32 : Lemma32) (h34 : As
     (hJ : ∀ y ∈ reps, ∃ Z u, CentreData y Z ∧ Regular Z u)
     {t₀ : G} (ht₀ : t₀ ∈ T) (ht₀1 : t₀ ≠ 1) (ht₀N : t₀ ∈ normalizer (A : Set G)) {x₀ : C}
     (hx₀ : ψ ⟨t₀, ht₀N⟩ = MulAut.conj x₀) : ActsIn ψ T (zx x₀) := by
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZC
+  have hinj := conj_injective_of_center_bot hZC
   by_cases hTA : T ⊓ A = ⊥
   · refine actsIn_zx hZC hψ h4 h32 h34 hc hZA hTA (fun t ht ht1 htN x hx => ?_) ht₀ ht₀1 ht₀N hx₀
     obtain ⟨hx2, hx1⟩ := involution_of_conj hZC hψ hc h32 ht htN hx

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.D36GluedA5Fin
 public import CFSG.LocalAnalysis.OddStandard.SmallAltFiveRho
 public import CFSG.Quasithin.Background.D36GluedNDBase
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -17,11 +18,6 @@ theorem conjEquiv5_coe (a : alternatingGroup (Fin 5)) :
   refine MulEquiv.ext fun x => Subtype.ext ?_
   rw [conjEquiv5_apply]
   simp [MulAut.conj_apply]
-
-theorem mulAut_congr_conj {G H : Type*} [Group G] [Group H] (e : G ≃* H) (l : G) :
-    MulAut.congr e (MulAut.conj l) = MulAut.conj (e l) := by
-  refine MulEquiv.ext fun x => ?_
-  simp [MulAut.congr_apply, MulAut.conj_apply]
 
 end A5Out
 
@@ -55,7 +51,7 @@ theorem theta_eq_conj_of_rho (e : ↥L₀ ≃* alternatingGroup (Fin 5)) {b : �
     (h : S.rhoB e b = ((e l' : alternatingGroup (Fin 5)) : Equiv.Perm (Fin 5))) :
     S.theta b = MulAut.conj l' := by
   apply (MulAut.congr e).injective
-  rw [← conjEquiv5_rhoB, h, conjEquiv5_coe, mulAut_congr_conj]
+  rw [← conjEquiv5_rhoB, h, conjEquiv5_coe, congr_conj_eq]
 
 theorem inner_of_rho (e : ↥L₀ ≃* alternatingGroup (Fin 5)) {b : ↥(A ⊓ stabSub U)} {l' : ↥L₀}
     (h : S.rhoB e b = ((e l' : alternatingGroup (Fin 5)) : Equiv.Perm (Fin 5))) :

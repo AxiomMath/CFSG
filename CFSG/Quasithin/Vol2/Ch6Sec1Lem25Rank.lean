@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.Glue
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem25Inn
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -9,10 +14,6 @@ namespace CFSG.Quasithin.H13
 
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.Quasithin.E3
 open scoped commutatorElement
-
-theorem le_pRank_of_isElemAbelian_ch625 {X : Type*} [Group X] [Finite X] {p : ℕ} (hp : 1 < p)
-    {H E : Subgroup X} (hEH : E ≤ H) (hE : CFSG.Open.IsElemAbelian p E) {k : ℕ}
-    (hk : Nat.card E = p ^ k) : k ≤ CFSG.Open.pRank p H := CFSG.SectionRank.le_pRank hp hEH hE hk
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -43,25 +44,6 @@ theorem center_KQ_eq_bot_of_card_le_two {K : Subgroup G}
   have hkP : k ∈ P := hz
   rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
   exact hPO hkP
-
-omit [Finite G] in
-theorem isMulCommutative_sup_of_commute_ch625 {X : Type*} [Group X] {A B : Subgroup X}
-    (hA : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a) (hB : ∀ b ∈ B, ∀ b' ∈ B, b * b' = b' * b)
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : ∀ x ∈ A ⊔ B, ∀ y ∈ A ⊔ B, x * y = y * x := by
-  have h1 : ∀ a ∈ A, A ⊔ B ≤ Subgroup.centralizer ({a} : Set X) := fun a ha =>
-    sup_le (fun a' ha' => Subgroup.mem_centralizer_singleton_iff.mpr (hA a ha a' ha').symm)
-      fun b hb => Subgroup.mem_centralizer_singleton_iff.mpr (hAB a ha b hb).symm
-  have h2 : ∀ b ∈ B, A ⊔ B ≤ Subgroup.centralizer ({b} : Set X) := fun b hb =>
-    sup_le (fun a ha => Subgroup.mem_centralizer_singleton_iff.mpr (hAB a ha b hb))
-      fun b' hb' => Subgroup.mem_centralizer_singleton_iff.mpr (hB b hb b' hb').symm
-  intro x hx y hy
-  have h3 : A ⊔ B ≤ Subgroup.centralizer ({y} : Set X) := by
-    refine sup_le (fun a ha => ?_) fun b hb => ?_
-    · exact Subgroup.mem_centralizer_singleton_iff.mpr
-        (Subgroup.mem_centralizer_singleton_iff.mp (h1 a ha hy)).symm
-    · exact Subgroup.mem_centralizer_singleton_iff.mpr
-        (Subgroup.mem_centralizer_singleton_iff.mp (h2 b hb hy)).symm
-  exact Subgroup.mem_centralizer_singleton_iff.mp (h3 hx)
 
 theorem isElemAbelian_of_isElemAbelianOfRank_ch625 {X : Type*} [Group X] {p n : ℕ}
     [Fact p.Prime] {E : Subgroup X} (hE : IsElemAbelianOfRank p n ↥E) :
@@ -163,7 +145,7 @@ theorem false_of_inner_rank_two {x : G} (hx : x ∈ DL) {r : ℕ} (hr : r.Prime)
       have := (QuotientGroup.eq_one_iff _).mp h1
       exact this
     rw [hZ, Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h2
-    rw [pCoreOf_two_eq_map_ch625]
+    rw [C2A3Orbits.pCoreOf_eq_map_pCore]
     exact ⟨_, h2, rfl⟩
   have hcr : cb ^ r = 1 := by
     have hxb : μ ⟨x, hxW⟩ = cb * κ y₁ := by
@@ -180,7 +162,7 @@ theorem false_of_inner_rank_two {x : G} (hx : x ∈ DL) {r : ℕ} (hr : r.Prime)
   set eK : KBar K ≃* KQ K :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot with heK
   set κ' : KQ K →* ↥W ⧸ N := QuotientGroup.lift (CFSG.pCore 2 ↥K) κ (fun k hk => by
-    rw [MonoidHom.mem_ker, hκ1, pCoreOf_two_eq_map_ch625]
+    rw [MonoidHom.mem_ker, hκ1, C2A3Orbits.pCoreOf_eq_map_pCore]
     exact ⟨k, hk, rfl⟩) with hκ'
   have hκ'inj : Function.Injective κ' := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
@@ -188,7 +170,7 @@ theorem false_of_inner_rank_two {x : G} (hx : x ∈ DL) {r : ℕ} (hr : r.Prime)
     obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective q
     rw [MonoidHom.mem_ker] at hq
     have h1 : κ k = 1 := hq
-    rw [hκ1, pCoreOf_two_eq_map_ch625] at h1
+    rw [hκ1, C2A3Orbits.pCoreOf_eq_map_pCore] at h1
     obtain ⟨k', hk', hkk⟩ := h1
     have : k' = k := Subtype.ext hkk
     rw [Subgroup.mem_bot, QuotientGroup.eq_one_iff, ← this]
@@ -216,7 +198,7 @@ theorem false_of_inner_rank_two {x : G} (hx : x ∈ DL) {r : ℕ} (hr : r.Prime)
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
     rw [← zpow_add, ← zpow_add, add_comm]
-  have hFc := isMulCommutative_sup_of_commute_ch625 hE₁comm hCcomm hEC
+  have hFc := comm_sup_of_comm hE₁comm hCcomm hEC
   have hcb1 : cb ≠ 1 := fun h0 => hcR 1 (by rw [h0, map_one])
   have hcbord : orderOf cb = r := orderOf_eq_prime hcr hcb1
   have hEC1 : E₁ ⊓ C = ⊥ := by
@@ -246,10 +228,10 @@ theorem false_of_inner_rank_two {x : G} (hx : x ∈ DL) {r : ℕ} (hr : r.Prime)
   have hFcard : Nat.card ↥(E₁ ⊔ C) = r ^ 3 := by
     have hCN : C ≤ Subgroup.normalizer (E₁ : Set (↥W ⧸ N)) := by
       intro b hb
-      refine mem_normalizer_of_forall_conj_mem_of_le fun a ha => ?_
+      refine od_mem_normalizer_of_conj_subset fun a ha => ?_
       rw [← hEC a ha b hb]
       simpa using ha
-    have h1 := A4.relIndex_sup_eq_of_le_normalizer' hCN
+    have h1 := relIndex_sup_of_le_normalizer_ctl hCN
     have h2 : E₁.relIndex C = Nat.card C := by
       rw [← Subgroup.inf_relIndex_right, hEC1] at *
       rw [Subgroup.relIndex_bot_left]
@@ -274,7 +256,7 @@ theorem false_of_inner_rank_two {x : G} (hx : x ∈ DL) {r : ℕ} (hr : r.Prime)
     intro z hz
     exact (hsub hz).2
   have h3 : 3 ≤ CFSG.Open.pRank r (⊤ : Subgroup (↥W ⧸ N)) :=
-    le_pRank_of_isElemAbelian_ch625 hr.one_lt le_top hFel hFcard
+    SectionRank.le_pRank hr.one_lt le_top hFel hFcard
   have hNr : ¬ r ∣ Nat.card N := by
     have hN2 : IsPGroup 2 N := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K).of_equiv
       (Subgroup.subgroupOfEquivOfLe hOW).symm

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs16a
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenTwo
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -10,15 +11,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup
 
 variable {W : Type} [CommGroup W] [Finite W]
-
-private theorem natCard_multiplicative (α : Type*) : Nat.card (Multiplicative α) = Nat.card α :=
-  Nat.card_congr Multiplicative.ofAdd.symm
-
-private theorem card_of_isElemAbelianOfRank {p n : ℕ} {X : Type} [Group X]
-    (h : IsElemAbelianOfRank p n X) : Nat.card X = p ^ n := by
-  obtain ⟨e⟩ := h
-  rw [Nat.card_congr e.toEquiv, natCard_multiplicative, Nat.card_fun, Nat.card_fin,
-    Nat.card_zmod]
 
 private theorem eq_three_of_prime_pow_eq {p r : ℕ} (hp : p.Prime) (h : p ^ r = 27) :
     p = 3 ∧ r = 3 := by
@@ -64,7 +56,7 @@ theorem s16c167_cfg4_normal (hW : ∀ w : W, w ^ 2 = 1) {A : Subgroup (MulAut W)
     (h : Conc4_136W A t L) : ∀ x ∈ A, L.map (MulAut.conj x).toMonoidHom = L := by
   obtain ⟨-, hcomm, halt⟩ := h
   have hcard : Nat.card ↥L = 27 := by
-    have h := card_of_isElemAbelianOfRank hL
+    have h := s16t_a_card hL
     norm_num at h
     exact h
   obtain ⟨e⟩ := hL
@@ -104,13 +96,13 @@ theorem s16c167_cfg4_normal (hW : ∀ w : W, w ^ 2 = 1) {A : Subgroup (MulAut W)
           exact hcard
         omega
       · exfalso
-        have h9 := card_of_isElemAbelianOfRank hEA
+        have h9 := s16t_a_card hEA
         norm_num at h9
         omega
       · exfalso
         have h7 := hcyc.2
         omega
-      · have hcard_pr : Nat.card ↥L = p ^ r := card_of_isElemAbelianOfRank hEAr
+      · have hcard_pr : Nat.card ↥L = p ^ r := s16t_a_card hEAr
         have hpr : p ^ r = 27 := hcard_pr.symm.trans hcard
         obtain ⟨hp3, hr3⟩ := eq_three_of_prime_pow_eq hp hpr
         have hm2 : m = 2 := by
@@ -119,7 +111,7 @@ theorem s16c167_cfg4_normal (hW : ∀ w : W, w ^ 2 = 1) {A : Subgroup (MulAut W)
           · exact absurd (hp7 ▸ hp3) (by norm_num)
         simp [hrkeq, hr3, hm2]
       · exfalso
-        have h9 := card_of_isElemAbelianOfRank hEA
+        have h9 := s16t_a_card hEA
         norm_num at h9
         omega
     · obtain ⟨K, hKcomp, g, -, -, hLK, -⟩ := hK

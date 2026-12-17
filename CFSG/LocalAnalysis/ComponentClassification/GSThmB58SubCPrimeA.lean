@@ -34,6 +34,7 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -162,7 +163,7 @@ theorem isoCorr_of_le_T_sub (hc : h.SecCond y) {S' : Subgroup ↥(h.secSubImg y)
     (hlt : Nat.card (h.subB y) < Nat.card E) :
     ∃ L : Subgroup ↥(h.secSubImg y), IsoCorrSub hc.subA (h.subJ y) E L := by
   have hET : E ≤ (h.secImage y h.T).subgroupOf (h.secSubImg y) := by
-    rw [hc.secImage_T_eq, Sub58.inf_subgroupOf, ← coreActionKernel_subJ, ← hQ']
+    rw [hc.secImage_T_eq, inf_subgroupOf, ← coreActionKernel_subJ, ← hQ']
     refine hE.trans (le_of_eq ?_)
     rw [inf_right_comm]
   have hTP : (h.secImage y h.T).subgroupOf (h.secSubImg y) ≤

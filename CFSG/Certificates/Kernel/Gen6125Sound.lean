@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.Gen6125
 public import CFSG.Certificates.Kernel.BalanceSC.TableSound
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec4GenPerm
 import CFSG.Certificates.Kernel.Spor.RawOrbHead
+import CFSG.Init.Data.Nat.Fold
 
 public section
 
@@ -30,10 +31,6 @@ structure GenChecks (n N : ℕ) (PT : ℕ → ℕ) (jmode : Bool) (GG IA IB IC O
 
 variable {n N : ℕ} {G PT : ℕ → ℕ} {E : ℕ → ℕ → ℕ} {PAR LAB : ℕ → ℕ} {PS : List ℕ}
   {jmode : Bool} {GG IA IB IC OC OP OL : List ℕ}
-
-theorem allN_true {m : ℕ} {f : ℕ → Bool} (h : allN m f = true) {i : ℕ} (hi : i < m) :
-    f i = true :=
-  allNP_iff.1 h i hi
 
 theorem rep_wordP {g : ℕ → Perm (Fin n)} (hG : ∀ j < 3, PP n 4 (getL 0 GG j) ∧
       Rep n (unpack n 4 (getL 0 GG j)) (g j)) :
@@ -66,13 +63,13 @@ theorem genGood_of_checks [NeZero n] (hn : 8 ≤ n) (hn' : n ≤ 11)
     exact ⟨h.1, h.2 rfl⟩
   have hAt : ∀ j < 3, atK n N PT jmode GG IA IB IC (pidn n 4) j = true := fun j hj => by
     have h := D.ats
-    rw [atsK, strictB_eq] at h
+    rw [atsK, CFSG.KS.PF.strictB_eqP] at h
     exact allN_true h hj
   have hGrep : ∀ j < 3, PP n 4 (getL 0 GG j) ∧ Rep n (unpack n 4 (getL 0 GG j)) (g j) := by
     intro j hj
     have h := hAt j hj
-    rw [atK, strictB_eq, strictB_eq] at h
-    simp only [bAnd_eq, Bool.and_eq_true] at h
+    rw [atK, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
+    simp only [KS.Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
     refine ⟨pp_of_permB hsz h.2.1, ?_⟩
     have hrep := rep_swapsA (n := n) _ fun p hp =>
       ⟨((hGok j hj).1 p hp).1, ((hGok j hj).1 p hp).2.1⟩
@@ -80,15 +77,15 @@ theorem genGood_of_checks [NeZero n] (hn : 8 ≤ n) (hn' : n ≤ 11)
     have hb := List.all_eq_true.1 D.bindG j (List.mem_range.2 hj)
     rw [eqA, nat_all_iff]
     intro i hi
-    rw [CFSG.KS.Raw.Orb.unpack_get hi, beq_iff_eq]
+    rw [KS.SporSch.unpack_getT hi, beq_iff_eq]
     exact Nat.eq_of_beq_eq_true (List.all_eq_true.1 hb i (List.mem_range.2 hi))
   have hA : ∀ j < 3, ∃ σ : Perm (Fin n), σ ∈ P0 n ∧ IsoI σ ∧ σ * g j = g j * σ ∧
       (jmode = true → ∃ E : Subgroup (Perm (Fin n)), E ≤ P0 n ∧ Nat.card E = 8 ∧
         (∀ e ∈ E, e = 1 ∨ IsoI e) ∧ σ ∈ E) := by
     intro j hj
     have h := hAt j hj
-    rw [atK, strictB_eq, strictB_eq] at h
-    simp only [bAnd_eq, Bool.and_eq_true] at h
+    rw [atK, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
+    simp only [KS.Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
     obtain ⟨hia, -, hiso, hcomm, hj8⟩ := h
     have hiaN := Nat.blt_eq.mp hia
     obtain ⟨σ, hσ, hrep⟩ := pt_mem C hn hn' hiaN
@@ -98,7 +95,7 @@ theorem genGood_of_checks [NeZero n] (hn : 8 ≤ n) (hn' : n ≤ 11)
       (commA_iff hrep hGj.2).1 (by rw [commA_u hpa hGj.1]; exact hcomm), fun hjm => ?_⟩
     rw [hjm] at hj8
     change (strictB _ fun b => _) = true at hj8
-    rw [strictB_eq, strictB_eq, strictB_eq] at hj8
+    rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at hj8
     simp only [Bool.and_eq_true] at hj8
     obtain ⟨hib, hic, hisb, hisc, hisab, hisac, hisbc, hisabc, h8⟩ := hj8
     have hibN := Nat.blt_eq.mp hib
@@ -139,7 +136,7 @@ theorem genGood_of_checks [NeZero n] (hn : 8 ≤ n) (hn' : n ≤ 11)
     Subgroup.subset_closure ⟨(a j, g j), List.mem_map.2 ⟨j, List.mem_range.2 hj, rfl⟩, rfl⟩
   have hn2 : 2 ≤ n := by omega
   have hP := D.pairs
-  rw [pairK, bAnd_eq, bAnd_eq, strictB_eq, Bool.and_eq_true, Bool.and_eq_true] at hP
+  rw [pairK, KS.Raw.Orb.bAnd_eq, KS.Raw.Orb.bAnd_eq, CFSG.KS.PF.strictB_eqP, Bool.and_eq_true, Bool.and_eq_true] at hP
   obtain ⟨h0, hstep, hcov⟩ := hP
   have hreach : ∀ k < OC.length, ∃ h ∈ Subgroup.closure S,
       ∃ (hx : getL 0 OC k % 16 < n) (hy : getL 0 OC k / 16 < n),
@@ -154,10 +151,10 @@ theorem genGood_of_checks [NeZero n] (hn : 8 ≤ n) (hn' : n ≤ 11)
         · exact Fin.ext (by simp [hc0])
         · exact Fin.ext (by simp [hc0])
       · have h := allN_true hstep hk
-        rw [bIf_true_eq, Bool.or_eq_true, stepK, strictB_eq, strictB_eq] at h
+        rw [B3M.mmBOr, Bool.or_eq_true, stepK, CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
         rcases h with h | h
         · exact absurd (Nat.eq_of_beq_eq_true h) hk0.ne'
-        simp only [bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at h
+        simp only [KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at h
         obtain ⟨hpk, hlk, hck⟩ := h
         have hck : getL 0 OC k =
             pg 4 15 (getL 0 GG (getL 0 OL k)) (getL 0 OC (getL 0 OP k) % 16) +
@@ -167,8 +164,8 @@ theorem genGood_of_checks [NeZero n] (hn : 8 ≤ n) (hn' : n ≤ 11)
         have hGl := hGrep _ hlk
         have hgx := hGl.2.apply hx'
         have hgy := hGl.2.apply hy'
-        rw [CFSG.KS.Raw.Orb.unpack_get hx'] at hgx
-        rw [CFSG.KS.Raw.Orb.unpack_get hy'] at hgy
+        rw [KS.SporSch.unpack_getT hx'] at hgx
+        rw [KS.SporSch.unpack_getT hy'] at hgy
         have hgx' : pg 4 15 (getL 0 GG (getL 0 OL k)) (getL 0 OC (getL 0 OP k) % 16) =
             (g (getL 0 OL k) ⟨_, hx'⟩ : ℕ) := hgx
         have hgy' : pg 4 15 (getL 0 GG (getL 0 OL k)) (getL 0 OC (getL 0 OP k) / 16) =
@@ -190,7 +187,7 @@ theorem genGood_of_checks [NeZero n] (hn : 8 ≤ n) (hn' : n ≤ 11)
       h ⟨0, by omega⟩ = x ∧ h ⟨1, by omega⟩ = y := by
     intro x y hxy
     have h := allN_true (allN_true hcov x.2) y.2
-    rw [bIf_true_eq, Bool.or_eq_true] at h
+    rw [B3M.mmBOr, Bool.or_eq_true] at h
     rcases h with h | h
     · exact absurd (Fin.ext (Nat.eq_of_beq_eq_true h)) hxy
     rw [memL_iff] at h
@@ -205,7 +202,7 @@ theorem genGood_of_checks [NeZero n] (hn : 8 ≤ n) (hn' : n ≤ 11)
     · rw [e2]
       exact Fin.ext (by simp only [hc]; omega)
   have hW := D.word
-  rw [wordK, bAnd_eq, Bool.and_eq_true, allL_eq, List.all_eq_true] at hW
+  rw [wordK, KS.Raw.Orb.bAnd_eq, Bool.and_eq_true, allL_eq, List.all_eq_true] at hW
   obtain ⟨hw3, hmov⟩ := hW
   have hw3' : ∀ j ∈ genWord n, j < 3 := fun j hj => Nat.blt_eq.mp (hw3 j hj)
   have hc : ∃ c ∈ Subgroup.closure S, c.IsThreeCycle := by
@@ -227,7 +224,7 @@ theorem genGood_of_checks [NeZero n] (hn : 8 ≤ n) (hn' : n ≤ 11)
         (CFSG.KC.BfsPin.PP.id hsz) hid
       have h3 := suppA_eq hrep
       rw [suppA_u, Nat.eq_of_beq_eq_true hmov] at h3
-      exact card_support_eq_three_iff.1 h3.symm
+      exact card_supportFinset_eq_three_iff.1 h3.symm
   have hgen : alternatingGroup (Fin n) ≤ Subgroup.closure S :=
     alt_le_closure_of_two_transitive (p := ⟨0, by omega⟩) (q := ⟨1, by omega⟩)
       (by simp [Fin.ext_iff]) hpairs hc

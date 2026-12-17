@@ -64,14 +64,6 @@ theorem getElem!_matOf {d m e : Nat} (he : e < d * d) : (matOf d m)[e]! = pg 4 1
   unfold matOf
   rw [getElem!_pos _ e (by simpa using he), List.getElem_map, List.getElem_range]
 
-theorem sumN_list' (f : Nat → Nat) : ∀ N, sumN N f = ((List.range N).map f).sum
-  | 0 => rfl
-  | N + 1 => by
-    change Nat.add (f N) (sumN N f) = _
-    rw [sumN_list' f N, List.range_succ, List.map_append, List.sum_append, List.map_cons,
-      List.map_nil, List.sum_cons, List.sum_nil, Nat.add_eq]
-    omega
-
 theorem matMul_matOf {d p a b : Nat} (hp : 0 < p) (hp16 : p ≤ 16) :
     matMul d p (matOf d a) (matOf d b) = matOf d (mulMK d p a b) := by
   have hv : ∀ e, (fun e => Nat.mod (sumN d fun k => Nat.mul (pg 4 15 a (Nat.add (Nat.mul (Nat.div e d) d) k))
@@ -90,7 +82,7 @@ theorem matMul_matOf {d p a b : Nat} (hp : 0 < p) (hp16 : p ≤ 16) :
   rw [List.getElem_map, List.getElem_range, ← getElem!_pos (matOf d (mulMK d p a b)) e h2,
     getElem!_matOf he]
   change _ = pg 4 15 (lorP _ (Nat.mul d d)) e
-  rw [hs e he, sumN_list']
+  rw [hs e he, CFSG.KC.Q47K.sumN_list]
   change _ = (((List.range d).map fun k => pg 4 15 a (e / d * d + k) * pg 4 15 b (k * d + e % d)).sum) % p
   refine congrArg (· % p) (congrArg List.sum (List.map_congr_left fun k hk => ?_))
   have hk' := List.mem_range.1 hk
@@ -125,7 +117,7 @@ theorem keyFold_spec (K : Nat → Nat) : ∀ n, (∀ i < n, K i < 262144) →
 
 theorem key3_unpack (t : Nat) : key3 (unpack 64 7 t) = key3K t := by
   unfold key3 key3K
-  rw [unpack_getElem!, unpack_getElem!, unpack_getElem!, ite_eq_left (by decide), ite_eq_left (by decide),
+  rw [WordF.getElem!_unpack, WordF.getElem!_unpack, WordF.getElem!_unpack, ite_eq_left (by decide), ite_eq_left (by decide),
     ite_eq_left (by decide)]
   simp only [Nat.add_eq, Nat.mul_eq]
   omega
@@ -157,7 +149,7 @@ theorem findRec_lt {N : Nat} {T S : Nat → Nat} {p : Nat} : ∀ r lo hi, lo < N
         Nat.rec (motive := fun _ => Nat → Nat → Nat) (fun lo _ => lo)
         (fun _ ih lo hi => strictN (Nat.div (Nat.add lo hi) 2) fun mid =>
           nIf(Nat.blt p (T (S mid)), ih lo mid, ih mid hi)) r mid hi)) < N
-    rw [strictN_eq']
+    rw [CFSG.KS.PF.strictN_eqP]
     have hm : Nat.div (Nat.add lo hi) 2 < N := by
       change (lo + hi) / 2 < N
       omega
@@ -202,7 +194,7 @@ theorem tab_sound {gs : List (Array Nat)} {g N : Nat} {G T E S MP : Nat → Nat}
     rw [hL, getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
   have hLs : (certN 64 gs).pts.size = N := by rw [hL, Array.size_ofFn]
   unfold tableHeadK at hHead
-  rw [andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true] at hHead
+  rw [CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true] at hHead
   obtain ⟨hkeys, hid, hsc⟩ := hHead
   have hkinj : ∀ i < N, ∀ j < N, key3 (unpack 64 7 (T i)) = key3 (unpack 64 7 (T j)) → i = j := by
     intro i hi j hj e
@@ -210,10 +202,10 @@ theorem tab_sound {gs : List (Array Nat)} {g N : Nat} {G T E S MP : Nat → Nat}
     by_contra hne
     rcases Nat.lt_or_gt_of_ne hne with h | h
     · have := CFSG.KC.Pack.allN_spec (CFSG.KC.Pack.allN_spec hkeys j hj) i h
-      rw [notB_eq, e] at this
+      rw [O8.PA.ctNotB_eq, e] at this
       simp [Nat.beq_refl] at this
     · have := CFSG.KC.Pack.allN_spec (CFSG.KC.Pack.allN_spec hkeys i hi) j h
-      rw [notB_eq, e] at this
+      rw [O8.PA.ctNotB_eq, e] at this
       simp [Nat.beq_refl] at this
   obtain ⟨-, hKT⟩ := keyFold_spec (fun i => key3 (certN 64 gs).pts[i]!) N
     (fun i hi => by rw [hLi i hi]; exact key3_lt (hPT i hi))
@@ -243,7 +235,7 @@ theorem tab_sound {gs : List (Array Nat)} {g N : Nat} {G T E S MP : Nat → Nat}
   · refine List.all_eq_true.2 fun i hi => ?_
     have hi' := List.mem_range.1 hi
     have := CFSG.KC.Pack.allN_spec hsc i hi'
-    rw [orB_eq, notB_eq] at this
+    rw [HeAutK.oB_eq, O8.PA.ctNotB_eq] at this
     rw [beq_nat, hMi i hi']
     exact this
 
@@ -309,13 +301,13 @@ theorem rows_of_gen {gs : List (Array Nat)} {g N : Nat} {G T E S MP : Nat → Na
     intro k hk j hj
     have h := CFSG.KC.Pack.allN_spec (CFSG.KC.Pack.allN_spec hGR k hk) j hj
     unfold genRowK at h
-    simp only [andB_eq, Bool.and_eq_true] at h
+    simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h
     obtain ⟨h1, h2, h3, h4⟩ := h
     have hq : fget (E j) k 16 < N := Nat.blt_eq.mp h1
     have hq0 : fget (E 0) k 16 < N := by
       have h0 := CFSG.KC.Pack.allN_spec (CFSG.KC.Pack.allN_spec hGR k hk) 0 hN
       unfold genRowK at h0
-      simp only [andB_eq, Bool.and_eq_true] at h0
+      simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true] at h0
       exact Nat.blt_eq.mp h0.1
     refine ⟨hq, Nat.eq_of_beq_eq_true h2, ?_, ?_⟩
     · rw [hMi 0 hN, hMi j hj, matMul_matOf hp hp16]

@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62yBasic
 import CFSG.LocalAnalysis.RankThreeUC.TheoremDClauseCCore
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62yDefs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -40,9 +41,9 @@ theorem sr628_fitting_inf_eq_bot (hI : GL83SmallRankInterface G) {p : ℕ} {P : 
     CFSG.LocalAnalysis.RankThreeUC.rankThreePrimeCore_spec 2 D
   have hCO : C ≤ normalizer (O : Set G) := sr628_centralizer_le_normalizer_oddCore p x
   have hOF : normalizer (O : Set G) ≤ normalizer (F : Set G) :=
-    CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.fittingSubgroup O)
-  have : Group.IsNilpotent F := sr628_isNilpotent_fitting O
+  have : Group.IsNilpotent F := Goldschmidt.Sec8.isNilpotent_fittingSubgroupOf O
   obtain ⟨Q₀, hQ₀p, hQ₀F, hgQ₀, hFQ₀⟩ := sr628_exists_pGroup hgF hgo
   have hCQ₀ : C ≤ normalizer (Q₀ : Set G) := hCO.trans (hOF.trans hFQ₀)
   have hFO : F ≤ O := Subgroup.map_subtype_le _
@@ -72,7 +73,7 @@ theorem sr628_fitting_inf_eq_bot (hI : GL83SmallRankInterface G) {p : ℕ} {P : 
     by_contra hQM
     have hlt : pCoreOf q D ⊓ M < pCoreOf q D :=
       lt_of_le_of_ne inf_le_left fun heq => hQM (heq.symm.le.trans inf_le_right)
-    obtain ⟨y, hyQ, hyN, hyY⟩ := sr628_exists_mem_normalizer_not_mem hQp hlt
+    obtain ⟨y, hyQ, hyN, hyY⟩ := kx_exists_mem_normalizer_not_mem_of_lt hQp hlt
     exact hyY ⟨hyQ, hN₁ hyN⟩
   rw [inf_eq_left.mpr hQM] at hN₁
   have hCQ : C ≤ normalizer (pCoreOf q D : Set G) :=

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.Sec4WCycTwo
+import CFSG.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
@@ -23,7 +24,7 @@ theorem exists_omegaPermW_eq (S : d.OmW) :
   refine ⟨⟨y, hy⟩, Subtype.ext ?_⟩
   rw [Data.omegaPermW_apply]
   change (fun g => y * g * y⁻¹) '' (d.t • (d.W : Set G)) = S
-  rw [conj_image_smul_coset (Subgroup.mem_inf.1 hy).2, hS]
+  rw [conj_image_smul (Subgroup.mem_inf.1 hy).2, hS]
 
 omit [Finite G] in
 theorem omegaPermW_fix (x : d.XW) (hxt : (x : G) * d.t = d.t * x) :
@@ -31,7 +32,7 @@ theorem omegaPermW_fix (x : d.XW) (hxt : (x : G) * d.t = d.t * x) :
   apply Subtype.ext
   rw [Data.omegaPermW_apply]
   change (fun g => (x : G) * g * (x : G)⁻¹) '' (d.t • (d.W : Set G)) = d.t • (d.W : Set G)
-  rw [conj_image_smul_coset (Subgroup.mem_inf.1 x.2).2, hxt, mul_inv_cancel_right]
+  rw [conj_image_smul (Subgroup.mem_inf.1 x.2).2, hxt, mul_inv_cancel_right]
 
 theorem omegaPermW_trans
     (h : d.Hyp)
@@ -48,7 +49,7 @@ theorem omegaPermW_trans
   rw [Data.omegaPermW_apply, e, e', Data.ptW, Data.ptW]
   change (fun g => d.ι (orbSU k' * (orbSU k)⁻¹) * g * (d.ι (orbSU k' * (orbSU k)⁻¹))⁻¹) ''
     ((d.ι (orbSU k * b₀SU * (orbSU k)⁻¹) * d.t) • (d.W : Set G)) = _
-  rw [conj_image_smul_coset (Subgroup.mem_inf.1 hyX).2]
+  rw [conj_image_smul (Subgroup.mem_inf.1 hyX).2]
   congr 1
   have hyt := h.ι_comm_t (orbSU k' * (orbSU k)⁻¹)
   calc d.ι (orbSU k' * (orbSU k)⁻¹) * (d.ι (orbSU k * b₀SU * (orbSU k)⁻¹) * d.t) *
@@ -115,7 +116,7 @@ theorem crossed_mem_W_of_mem_XSW
   obtain ⟨hxX, hxE⟩ := Subgroup.mem_inf.1 hx
   have hxW := (Subgroup.mem_inf.1 hxX).2
   have hm : x * d.t * x⁻¹ ∈ d.withT d.W :=
-    (mem_normalizer_iff.1 hxE _).1 (mem_sup_right (mem_zpowers _))
+    (mem_normalizer_iff.1 hxE _).1 (Subgroup.mem_sup_right (mem_zpowers _))
   rw [h.t_inv]
   rcases (h.mem_withT_W_iff hc).1 hm with hm | hm
   · exfalso
@@ -138,11 +139,11 @@ theorem mem_XSW_iff
   · intro hw
     refine Subgroup.mem_inf.2 ⟨hx, mem_normalizer_fintype fun y hy => ?_⟩
     have hle : d.withT d.W ≤ (d.withT d.W).comap (MulAut.conj x).toMonoidHom := by
-      refine sup_le (fun w hw' => mem_sup_left ((mem_normalizer_iff.1 hxW w).1 hw')) ?_
+      refine sup_le (fun w hw' => Subgroup.mem_sup_left ((mem_normalizer_iff.1 hxW w).1 hw')) ?_
       rw [zpowers_le]
       change x * d.t * x⁻¹ ∈ d.withT d.W
       rw [show x * d.t * x⁻¹ = d.t * ((x * d.t * x⁻¹)⁻¹ * d.t)⁻¹ by group]
-      exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left (inv_mem hw))
+      exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left (inv_mem hw))
     exact hle hy
 
 theorem card_XW_eq
@@ -154,7 +155,7 @@ theorem card_XW_eq
     ext x
     rw [MulAction.mem_stabilizer_iff, mem_subgroupOf, h.mem_XSW_iff hc x.2, Subtype.ext_iff]
     change (fun g => (x : G) * g * (x : G)⁻¹) '' (d.t • (d.W : Set G)) = _ ↔ _
-    rw [conj_image_smul_coset (Subgroup.mem_inf.1 x.2).2]
+    rw [conj_image_smul (Subgroup.mem_inf.1 x.2).2]
   have horb : MulAction.orbit d.XW (⟨_, tW_mem_OmW⟩ : d.OmW) = Set.univ := by
     refine Set.eq_univ_of_forall fun S => ?_
     obtain ⟨x, hx⟩ := exists_omegaPermW_eq S
@@ -193,11 +194,11 @@ theorem mem_normalizer_ZR_of (_h : d.Hyp) {x : G} (hxz : x * d.z = d.z * x)
       · exact one_mem _
       · change x * d.z * x⁻¹ ∈ d.ZR
         rw [hxz, mul_inv_cancel_right]
-        exact mem_sup_left z_mem_ZX₄
+        exact Subgroup.mem_sup_left z_mem_ZX₄
     · rw [zpowers_le]
       change x * d.t * x⁻¹ ∈ d.ZR
       rw [show x * d.t * x⁻¹ = (x * d.t * x⁻¹ * d.t⁻¹) * d.t by group]
-      exact mul_mem (mem_sup_left hxt) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left hxt) (Subgroup.mem_sup_right (mem_zpowers _))
   exact hle hy
 
 theorem mem_ZX₄_of_sq_of_cyc
@@ -321,7 +322,7 @@ omit [Finite G] in
 theorem omegaPermW_coset (x : d.XW) (hxt : (x : G) * d.t = d.t * x) {S : d.OmW} {a : G}
     (hS : (S : Set G) = (a * d.t) • (d.W : Set G)) :
     ((d.omegaPermW x S : d.OmW) : Set G) = ((x : G) * a * (x : G)⁻¹ * d.t) • (d.W : Set G) := by
-  rw [Data.omegaPermW_apply, hS, conj_image_smul_coset (Subgroup.mem_inf.1 x.2).2]
+  rw [Data.omegaPermW_apply, hS, conj_image_smul (Subgroup.mem_inf.1 x.2).2]
   congr 1
   calc (x : G) * (a * d.t) * (x : G)⁻¹ = (x : G) * a * (x : G)⁻¹ * ((x : G) * d.t) * (x : G)⁻¹ := by
         group

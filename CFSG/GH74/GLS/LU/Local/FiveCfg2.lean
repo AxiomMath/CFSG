@@ -3,6 +3,11 @@ module
 public import CFSG.GH74.GLS.LU.Local.FiveCfg
 public import CFSG.GH74.GLS.LU.Local.FiveSL2
 public import CFSG.GH74.GLS.LU.Local.FiveUtil
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -18,7 +23,7 @@ variable {G : Type} [Group G] [Finite G] {p f : ℕ} {z : G} {S : Sylow 2 G} {K�
 
 theorem mem_normalizer_of_cjL_eq {g : G} {A : Subgroup G} (h : cjL g A = A) :
     g ∈ normalizer (A : Set G) := by
-  apply CFSG.Walter.J1.mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro x hx
   have : g * x * g⁻¹ ∈ cjL g A := mem_cjL_self hx
   rwa [h] at this
@@ -59,16 +64,6 @@ theorem Cfg2.XX_cent_z (c : Cfg2 G p f z S K₁ K₂ t u H w₁ X₁) :
 
 
 omit [Finite G] in
-theorem mem_zpowers_of_sq_eq_one {t x : G} (ht : t * t = 1) (hx : x ∈ zpowers t) : x = 1 ∨ x = t := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : t ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact ht
-  rcases Int.even_or_odd' k with ⟨n, rfl | rfl⟩
-  · left
-    rw [zpow_mul, h2, one_zpow]
-  · right
-    rw [zpow_add_one, zpow_mul, h2, one_zpow, one_mul]
-
-omit [Finite G] in
 theorem cjL_vinv_of_HInv (hv2 : v * v ∈ H) {A : Subgroup G} (hA : HInv H A) :
     cjL v⁻¹ A = cjL v A := by
   calc cjL v⁻¹ A = cjL v⁻¹ (cjL (v * v) A) := by rw [hA _ hv2]
@@ -85,7 +80,7 @@ theorem Cfg2.t_XX (c : Cfg2 G p f z S K₁ K₂ t u H w₁ X₁) : cjL t (XX t X
 theorem Cfg3.C_XY_zu (c : Cfg3 G p f z S K₁ K₂ t u H w₁ X₁ Y) :
     ∀ w ∈ XX t X₁ ⊔ Y, (z * u) * w * (z * u)⁻¹ = w → w ∈ Y := by
   intro w hw hfix
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_commute c.XX_comm).mp hw
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_forall_commute c.XX_comm).mp hw
   have hu : u * a * u⁻¹ = a⁻¹ := c.b83.u_inv a (Subgroup.mem_sup_left ha)
   have hza : ∀ x ∈ XX t X₁, z * x * z⁻¹ = x := fun x hx => by
     have := c.XX_cent_z x hx
@@ -189,7 +184,7 @@ theorem Cfg4.t_X3 (c : Cfg4 G p f z S K₁ K₂ t u H w₁ X₁ Y v) :
   have hnormt : ∀ l ∈ zpowers t, ∀ e ∈ XX t X₁ ⊔ H, l * e * l⁻¹ ∈ XX t X₁ ⊔ H := by
     intro l hl e he
     have hcj : cjL t (XX t X₁ ⊔ H) = XX t X₁ ⊔ H := by rw [cjL_sup, c.t_XX, c.b66.t_normH]
-    rcases mem_zpowers_of_sq_eq_one c.t_sq hl with hl1 | hl1
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self c.t_sq hl with hl1 | hl1
     · rw [hl1]; simpa using he
     · rw [hl1]
       have := mem_cjL_self (g := t) he
@@ -211,7 +206,7 @@ theorem Cfg4.t_X3 (c : Cfg4 G p f z S K₁ K₂ t u H w₁ X₁ Y v) :
   have hcjt : ∀ A : Subgroup G, cjL t A = cjL v (cjL t' (cjL v⁻¹ A)) := by
     intro A
     rw [cjL_cjL, cjL_cjL, ← ht_eq]
-  rcases mem_zpowers_of_sq_eq_one c.t_sq hk with hk1 | hk1
+  rcases eq_one_or_eq_of_mem_zpowers_of_mul_self c.t_sq hk with hk1 | hk1
   ·
     exfalso
     rw [hk1, mul_one] at hmk
@@ -240,46 +235,12 @@ theorem Cfg4.t_X3 (c : Cfg4 G p f z S K₁ K₂ t u H w₁ X₁ Y v) :
 
 
 omit [Finite G] in
-theorem commute_sup_left {A B C : Subgroup G} (hAC : ∀ a ∈ A, ∀ c ∈ C, a * c = c * a)
-    (hBC : ∀ b ∈ B, ∀ c ∈ C, b * c = c * b) : ∀ x ∈ A ⊔ B, ∀ c ∈ C, x * c = c * x := by
-  intro x hx c hc
-  have h : A ⊔ B ≤ Subgroup.centralizer (C : Set G) :=
-    sup_le (fun a ha => Subgroup.mem_centralizer_iff.mpr fun c' hc' => (hAC a ha c' hc').symm)
-      (fun b hb => Subgroup.mem_centralizer_iff.mpr fun c' hc' => (hBC b hb c' hc').symm)
-  exact (Subgroup.mem_centralizer_iff.mp (h hx) c hc).symm
-
-omit [Finite G] in
-theorem commute_sup {A B : Subgroup G} (hA : ∀ a ∈ A, ∀ a' ∈ A, a * a' = a' * a)
-    (hB : ∀ b ∈ B, ∀ b' ∈ B, b * b' = b' * b) (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
-    ∀ x ∈ A ⊔ B, ∀ y ∈ A ⊔ B, x * y = y * x := by
-  intro x hx y hy
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_commute hAB).mp hx
-  obtain ⟨a', ha', b', hb', rfl⟩ := (mem_sup_of_commute hAB).mp hy
-  have e1 : Commute a a' := hA a ha a' ha'
-  have e2 : Commute b b' := hB b hb b' hb'
-  have e3 : Commute a b' := hAB a ha b' hb'
-  have e4 : Commute b a' := (hAB a' ha' b hb).symm
-  calc a * b * (a' * b') = a * (b * a') * b' := by group
-    _ = a * (a' * b) * b' := by rw [e4.eq]
-    _ = (a * a') * (b * b') := by group
-    _ = (a' * a) * (b' * b) := by rw [e1.eq, e2.eq]
-    _ = a' * (a * b') * b := by group
-    _ = a' * (b' * a) * b := by rw [e3.eq]
-    _ = a' * b' * (a * b) := by group
-
-omit [Finite G] in
 theorem sup_pow_eq_one {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {n : ℕ}
     (hA : ∀ a ∈ A, a ^ n = 1) (hB : ∀ b ∈ B, b ^ n = 1) : ∀ x ∈ A ⊔ B, x ^ n = 1 := by
   intro x hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_commute hAB).mp hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_of_forall_commute hAB).mp hx
   rw [(Commute.mul_pow (hAB a ha b hb) n), hA a ha, hB b hb, one_mul]
 
-
-omit [Finite G] in
-theorem pow_five_of_card {X : Subgroup G} (hX : Nat.card ↥X = 5) {x : G} (hx : x ∈ X) : x ^ 5 = 1 := by
-  have := pow_card_eq_one' (G := ↥X) (x := ⟨x, hx⟩)
-  rw [hX] at this
-  simpa using congrArg Subtype.val this
 
 omit [Finite G] in
 theorem cjL_eq_of_mem_normalizer {g : G} {A : Subgroup G} (hg : g ∈ normalizer (A : Set G)) :
@@ -305,7 +266,7 @@ theorem Cfg.K1_inf_RR (c : Cfg G p f z S K₁ K₂ t u H w₁ X₁ Y v) : K₁ �
   have hN₀K : K₁ ⊓ RR t X₁ ≤ K₁ := inf_le_left
   have hnorm : K₁ ≤ normalizer ((K₁ ⊓ RR t X₁ : Subgroup G) : Set G) := by
     intro k hk
-    apply CFSG.Walter.J1.mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro n hn
     refine ⟨K₁.mul_mem (K₁.mul_mem hk hn.1) (K₁.inv_mem hk), ?_⟩
     have := (Subgroup.mem_normalizer_iff.mp (c.K1_le_normalizer_RR hk) n).mp hn.2

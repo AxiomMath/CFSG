@@ -17,7 +17,7 @@ theorem a11TwoSetStab_exists_threeCycle_mem_commutator {i j : Fin 11} (hij : i �
       (t : Equiv.Perm (Fin 11)) a = b ∧
       (t : Equiv.Perm (Fin 11)) b = c ∧
       (t : Equiv.Perm (Fin 11)) c = a ∧
-      (t : Equiv.Perm (Fin 11)).support = {a, b, c} := by
+      (t : Equiv.Perm (Fin 11)).supportFinset = {a, b, c} := by
   classical
   have hxmem : (swap a b * swap i j) ∈ alternatingGroup (Fin 11) := by
     rw [mem_alternatingGroup, Perm.sign_mul, sign_swap hab, sign_swap hij]
@@ -122,10 +122,10 @@ theorem a11TwoSetStab_exists_threeCycle_mem_commutator {i j : Fin 11} (hij : i �
       rw [htval]
       rw [Perm.mul_apply, swap_apply_of_ne_of_ne (Ne.symm hac) (Ne.symm hbc)]
       rw [swap_apply_right]
-    have ha_mem : a ∈ ((⁅x, y⁆ : alternatingGroup (Fin 11)) : Perm (Fin 11)).support := by
-      rw [Perm.mem_support, ht_a]
+    have ha_mem : a ∈ ((⁅x, y⁆ : alternatingGroup (Fin 11)) : Perm (Fin 11)).supportFinset := by
+      rw [Perm.mem_supportFinset_iff, ht_a]
       exact hab.symm
-    have hsupp := (Perm.IsThreeCycle.support_eq_iff_mem_support
+    have hsupp := (Perm.IsThreeCycle.supportFinset_eq_iff_mem_supportFinset
       (by rw [htval]; exact hcycle)).mpr ha_mem
     rw [ht_a, ht_b] at hsupp
     exact hsupp
@@ -201,16 +201,16 @@ theorem eq_one_or_eq_swap_of_forall_conjNormal_eq {i j : Fin 11} (hij : i ≠ j)
     simp [Ω, Finset.mem_erase, and_comm]
   have hconj : ∀ g : alternatingGroup (Fin 11),
       g ∈ ⁅a11TwoSetStab i j, a11TwoSetStab i j⁆ →
-      ∀ k : Fin 11, σ k ∈ (g : Equiv.Perm (Fin 11)).support ↔
-        k ∈ (g : Equiv.Perm (Fin 11)).support := by
+      ∀ k : Fin 11, σ k ∈ (g : Equiv.Perm (Fin 11)).supportFinset ↔
+        k ∈ (g : Equiv.Perm (Fin 11)).supportFinset := by
     intro g hg k
     have hval : σ * (g : Equiv.Perm (Fin 11)) * σ⁻¹ = (g : Equiv.Perm (Fin 11)) := by
       have := congrArg (fun u : alternatingGroup (Fin 11) =>
         (u : Equiv.Perm (Fin 11))) (hσ g hg)
       simpa [MulAut.conjNormal_apply] using this
-    have hsupp : (g : Equiv.Perm (Fin 11)).support =
-        Finset.map σ.toEmbedding (g : Equiv.Perm (Fin 11)).support := by
-      have h := Equiv.Perm.support_conj (σ := σ) (τ := (g : Equiv.Perm (Fin 11)))
+    have hsupp : (g : Equiv.Perm (Fin 11)).supportFinset =
+        Finset.map σ.toEmbedding (g : Equiv.Perm (Fin 11)).supportFinset := by
+      have h := Equiv.Perm.supportFinset_conj (σ := σ) (τ := (g : Equiv.Perm (Fin 11)))
       rwa [hval] at h
     constructor
     · intro hk
@@ -250,9 +250,9 @@ theorem eq_one_or_eq_swap_of_forall_conjNormal_eq {i j : Fin 11} (hij : i ≠ j)
       · exact hcΩ
     have hσaΩ : σ a ∈ Ω := by
       apply hsub
-      have hmem_supp : σ a ∈ (t : Equiv.Perm (Fin 11)).support := by
+      have hmem_supp : σ a ∈ (t : Equiv.Perm (Fin 11)).supportFinset := by
         rw [hconj t htC]
-        rw [Equiv.Perm.mem_support, hta]
+        rw [Equiv.Perm.mem_supportFinset_iff, hta]
         exact hba
       rwa [hsupp] at hmem_supp
     by_cases hσaa : σ a = a
@@ -291,9 +291,9 @@ theorem eq_one_or_eq_swap_of_forall_conjNormal_eq {i j : Fin 11} (hij : i ≠ j)
       obtain ⟨u, huC, hua, hud, hue, husupp⟩ :=
         a11TwoSetStab_exists_threeCycle_mem_commutator hij hai haj hdi hdj hei hej
           hda.symm hea.symm hed.symm
-      have humem : σ a ∈ (u : Equiv.Perm (Fin 11)).support := by
+      have humem : σ a ∈ (u : Equiv.Perm (Fin 11)).supportFinset := by
         rw [hconj u huC]
-        rw [Equiv.Perm.mem_support, hua]
+        rw [Equiv.Perm.mem_supportFinset_iff, hua]
         exact hda
       rw [husupp] at humem
       simp only [Finset.mem_insert, Finset.mem_singleton] at humem
@@ -387,7 +387,7 @@ private lemma omega_subset_orbit_of_two {i j : Fin 11} (hij : i ≠ j)
     have hac : a ≠ c := fun h => hca h.symm
     have had : a ≠ d := fun h => hda h.symm
     have hta : (t : Equiv.Perm (Fin 11)) a = a := by
-      apply Equiv.Perm.notMem_support.mp
+      apply Equiv.Perm.notMem_supportFinset_iff.mp
       rw [hsupp]
       simp [hab, hac, had]
     have hta' : t • a = a := by
@@ -490,7 +490,7 @@ private lemma false_of_orbit_meets_omega {i j : Fin 11} (hij : i ≠ j)
     a11TwoSetStab_exists_threeCycle_mem_commutator hij hai haj hbi hbj hei hej
       hba.symm hea.symm heb.symm
   have htk : (t : Equiv.Perm (Fin 11)) k = k := by
-    apply Equiv.Perm.notMem_support.mp
+    apply Equiv.Perm.notMem_supportFinset_iff.mp
     rw [hsupp]
     rcases hk with rfl | rfl
     · simp [hai.symm, hbi.symm, hei.symm]

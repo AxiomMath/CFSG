@@ -3,11 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HeldBalCentre
 public import CFSG.Sporadic.Recognition.SuzMultiplier
 public import Certificates.Certificate15030
-public import Certificates.Certificate15031
 public import Certificates.Certificate15033
 public import Certificates.Certificate15034
-public import Certificates.Certificate15035
 import CFSG.RankThree.PerfectCover.HopfCentralCovers
+import Certificates.Kernel.CosetJ.Rho0
+import Certificates.Kernel.CosetJ.Suz2
 
 public section
 
@@ -55,7 +55,7 @@ theorem centreTwoPartLe_suz_of_checks
 theorem centreTwoPartLe_suz_cert :
     CentreTwoPartLe Blueprint.NativeSporadic.Suz 2 :=
   centreTwoPartLe_suz_of_checks Certificates.certificate15030
-    Certificates.certificate15031 Certificates.certificate15033
-    Certificates.certificate15034 Certificates.certificate15035
+    CertificateChecks.KernelCosetJ.Rho0.check Certificates.certificate15033
+    Certificates.certificate15034 CertificateChecks.KernelCosetJ.Suz2.card
 
 end CFSG.ComponentClassification.GrSLit

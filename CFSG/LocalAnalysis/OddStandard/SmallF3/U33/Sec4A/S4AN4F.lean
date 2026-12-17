@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AN4E
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -37,7 +38,7 @@ theorem n4_cent_V_t (h : L41GPh3 t L S x₁ x₂ lam rho) :
       have := Subgroup.mul_mem _ hvt (Subgroup.inv_mem _ (h.le_invCent hs))
       simpa using this
     have hcW : c ∈ ctxW t x₁ x₂ :=
-      n4_O2_cent_t h hc (n4_conj_eq_of_comm (mem_invCent_iff.mp hct).symm)
+      n4_O2_cent_t h hc (comm_of_conj_eq_inv (mem_invCent_iff.mp hct).symm)
     exact Subgroup.mul_mem _ (h.basic.normal_W.1 hcW) hs
   · exact le_inf le_sup_right h.le_invCent
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeCMBlockCore
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P20g
 public import CFSG.GroupTheory.ProdFactors
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -113,31 +114,31 @@ private theorem rckModelConverse_of_factor {f : ℕ} {M X : Type} [Group M] [Gro
   let C' : Subgroup (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f) × Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) :=
     CΩ.map E.toMonoidHom
   have hCΩ : CFSG.Open.IsComponentOf CΩ ⊤ := by
-    have h := CFSG.isComponentOf_map_mulEquiv Ψ hC
+    have h := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map Ψ hC
     rwa [Subgroup.map_top_of_surjective Ψ.toMonoidHom Ψ.surjective] at h
   have hC' : CFSG.Open.IsComponentOf C' ⊤ := by
-    have h := CFSG.isComponentOf_map_mulEquiv E hCΩ
+    have h := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map E hCΩ
     rwa [Subgroup.map_top_of_surjective E.toMonoidHom E.surjective] at h
   rcases hfactor with hCeq | hCeq
   · have hCΩeq : (CFSG.GroupTheory.prodFirstFactor
         (MulEquiv.refl (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f) × Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)))).map
         E.symm.toMonoidHom = CΩ := by
       rw [← hCeq]
-      exact CFSG.LocalCores.map_map_symm E CΩ
+      exact LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv E CΩ
     have hmodelΩ := rckModelConverse_map E.symm rckModelConverse_prodFirstFactor
     rw [hCΩeq] at hmodelΩ
     have hmodelH := rckModelConverse_map Ψ.symm hmodelΩ
-    rw [CFSG.LocalCores.map_map_symm Ψ C] at hmodelH
+    rw [LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv Ψ C] at hmodelH
     exact ⟨_, hmodelH⟩
   · have hCΩeq : (CFSG.GroupTheory.prodSecondFactor
         (MulEquiv.refl (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f) × Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)))).map
         E.symm.toMonoidHom = CΩ := by
       rw [← hCeq]
-      exact CFSG.LocalCores.map_map_symm E CΩ
+      exact LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv E CΩ
     have hmodelΩ := rckModelConverse_map E.symm rckModelConverse_prodSecondFactor
     rw [hCΩeq] at hmodelΩ
     have hmodelH := rckModelConverse_map Ψ.symm hmodelΩ
-    rw [CFSG.LocalCores.map_map_symm Ψ C] at hmodelH
+    rw [LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv Ψ C] at hmodelH
     exact ⟨_, hmodelH⟩
 
 theorem rckBlockModel_omegaFourPlus {W : Type} [Group W] {H : Subgroup W} {C : Subgroup ↥H}
@@ -173,19 +174,19 @@ theorem rckBlockModel_omegaFourPlus {W : Type} [Group W] {H : Subgroup W} {C : S
           (CFSG.LieType.Universal.Spin.coe_quadPlus 2 (GaloisField 2 f))).symm).trans ePlus))
   let CΩ : Subgroup ↥(StatedOmega ⇑Φ₁) := C.map Ψ.toMonoidHom
   have hCΩ : CFSG.Open.IsComponentOf CΩ ⊤ := by
-    have h := CFSG.isComponentOf_map_mulEquiv Ψ hCo
+    have h := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map Ψ hCo
     rwa [Subgroup.map_top_of_surjective Ψ.toMonoidHom Ψ.surjective] at h
   let C' : Subgroup (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f) × Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) := CΩ.map E.toMonoidHom
   have hC' : CFSG.Open.IsComponentOf C' ⊤ := by
-    have h := CFSG.isComponentOf_map_mulEquiv E hCΩ
+    have h := LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map E hCΩ
     rwa [Subgroup.map_top_of_surjective E.toMonoidHom E.surjective] at h
   let N₁ := CFSG.GroupTheory.prodFirstFactor
     (MulEquiv.refl (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f) × Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)))
   let N₂ := CFSG.GroupTheory.prodSecondFactor
     (MulEquiv.refl (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f) × Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)))
   have hAqs : CFSG.Open.IsQuasisimple (Matrix.SpecialLinearGroup (Fin 2) (GaloisField 2 f)) :=
-    CFSG.Quasithin.Insp9.open_of_isQuasisimple
-      (CFSG.LieType.HighestRoot.isQuasisimple_SL2_of_four_le hK4)
+    LocalAnalysis.GLTheoremA.T263.DX.open_of_native
+      (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 hK4)
   have hN₁qs : CFSG.Open.IsQuasisimple ↥N₁ :=
     CFSG.Open.IsQuasisimple.of_mulEquiv
       (CFSG.GroupTheory.prodFirstFactorMulEquiv

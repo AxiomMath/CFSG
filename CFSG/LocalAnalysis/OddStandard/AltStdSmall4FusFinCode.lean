@@ -2,8 +2,13 @@ module
 
 public import Mathlib.Algebra.Group.Subgroup.Finite
 public import Mathlib.Algebra.Group.Subgroup.Pointwise
-public import Mathlib.GroupTheory.Perm.Support
+public import Mathlib.GroupTheory.Perm.Support.Basic
+public import Mathlib.GroupTheory.Perm.Support.Disjoint
+public import Mathlib.GroupTheory.Perm.Support.Finset.Basic
+public import Mathlib.GroupTheory.Perm.Support.Finset.Card
+public import Mathlib.GroupTheory.Perm.Support.NoncommProd
 import Mathlib.Data.List.GetD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -86,11 +91,11 @@ theorem commute_iff (hn : n ≤ 16) {σ τ : Perm (Fin n)} :
 
 @[expose] def suppN (k c : ℕ) : ℕ := ((Finset.range k).filter fun i => dig c i ≠ i).card
 
-theorem card_support_eq (hn : n ≤ 16) (σ : Perm (Fin n)) : σ.support.card = suppN n (enc σ) := by
+theorem card_support_eq (hn : n ≤ 16) (σ : Perm (Fin n)) : σ.supportFinset.card = suppN n (enc σ) := by
   rw [suppN, ← Finset.card_map Fin.valEmbedding]
   congr 1
   ext i
-  simp only [Finset.mem_map, Fin.valEmbedding_apply, Perm.mem_support, Finset.mem_filter,
+  simp only [Finset.mem_map, Fin.valEmbedding_apply, Perm.mem_supportFinset_iff, Finset.mem_filter,
     Finset.mem_range]
   constructor
   · rintro ⟨j, hj, rfl⟩
@@ -266,13 +271,6 @@ section Trichotomy
   I.all fun a => I.all fun b =>
     !(cmul n a b == cmul n b a) || b == a || b == cmul n w a ||
       (nodupB (octet n e w a b) && triB n w Wa Wb cc (octet n e w a b))
-
-private theorem comm_of_sq {G : Type*} [Group G] {X : Subgroup G} (hsq : ∀ x ∈ X, x * x = 1)
-    {x y : G} (hx : x ∈ X) (hy : y ∈ X) : x * y = y * x :=
-  calc x * y = (x * y)⁻¹ := (inv_eq_of_mul_eq_one_right (hsq _ (mul_mem hx hy))).symm
-    _ = y⁻¹ * x⁻¹ := mul_inv_rev x y
-    _ = y * x := by
-      rw [inv_eq_of_mul_eq_one_right (hsq _ hx), inv_eq_of_mul_eq_one_right (hsq _ hy)]
 
 private theorem ncard_eq {G : Type*} [Group G] {X : Subgroup G} (h : Nat.card X = 8) :
     (X : Set G).ncard = 8 := by

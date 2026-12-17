@@ -36,41 +36,6 @@ private theorem comap_le_of_map_le {H G : Type*} [Group H] [Group G] (ι : H →
   intro x hx
   exact (Subgroup.mem_map_iff_mem hι).mp (h (Subgroup.mem_comap.mp hx))
 
-private theorem normal_subgroupOf_map {H G : Type*} [Group H] [Group G] (ι : H →* G)
-    {U P : Subgroup H} (hUP : U ≤ P) (hN : (U.subgroupOf P).Normal) :
-    ((U.map ι).subgroupOf (P.map ι)).Normal := by
-  rw [Subgroup.normal_subgroupOf_iff (Subgroup.map_mono hUP)]
-  intro f p hf hp
-  obtain ⟨f₀, hf₀, rfl⟩ := Subgroup.mem_map.mp hf
-  obtain ⟨p₀, hp₀, rfl⟩ := Subgroup.mem_map.mp hp
-  refine ⟨p₀ * f₀ * p₀⁻¹,
-    (Subgroup.normal_subgroupOf_iff hUP).mp hN f₀ p₀ hf₀ hp₀, ?_⟩
-  simp only [map_mul, map_inv]
-
-private theorem map_inf_centralizer_eq {H G : Type*} [Group H] [Group G] (ι : H →* G)
-    (hι : Function.Injective ι) (P V : Subgroup H) :
-    (P ⊓ Subgroup.centralizer (V : Set H)).map ι =
-      (P.map ι) ⊓ Subgroup.centralizer ((V.map ι : Subgroup G) : Set G) := by
-  apply le_antisymm
-  · intro x hx
-    obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-    obtain ⟨hyP, hyC⟩ := hy
-    have hyC' := Subgroup.mem_centralizer_iff.mp hyC
-    refine ⟨Subgroup.mem_map_of_mem ι hyP, Subgroup.mem_centralizer_iff.mpr ?_⟩
-    intro z hz
-    rw [Subgroup.coe_map] at hz
-    obtain ⟨v, hv, rfl⟩ := hz
-    rw [← map_mul, ← map_mul, hyC' v hv]
-  · intro x hx
-    obtain ⟨hxP, hxC⟩ := hx
-    obtain ⟨y, hyP, rfl⟩ := Subgroup.mem_map.mp hxP
-    have hxC' := Subgroup.mem_centralizer_iff.mp hxC
-    refine Subgroup.mem_map_of_mem ι ⟨hyP, Subgroup.mem_centralizer_iff.mpr ?_⟩
-    intro v hv
-    apply hι
-    rw [map_mul, map_mul]
-    exact hxC' (ι v) (by rw [Subgroup.coe_map]; exact ⟨v, hv, rfl⟩)
-
 theorem sec8t84_pmod_subtype {G : Type} [Group G] [Finite G] {Y : Subgroup G}
     {V P F : Subgroup ↥Y} (h : Sec8T84PMod ↥Y V P F) :
     Sec8T84PMod G (V.map Y.subtype) (P.map Y.subtype) (F.map Y.subtype) := by
@@ -80,7 +45,7 @@ theorem sec8t84_pmod_subtype {G : Type} [Group G] [Finite G] {Y : Subgroup G}
   refine ⟨?_, Subgroup.map_mono h.V_le, Subgroup.map_mono h.F_le,
     (isElemAb2_map ι hι).mpr h.V_e16, (isElemAb2_map ι hι).mpr h.F_e16,
     fun heq => h.F_ne (Subgroup.map_injective hι heq),
-    normal_subgroupOf_map ι h.V_le h.V_norm, normal_subgroupOf_map ι h.F_le h.F_norm,
+    k1566l2b_normal_subgroupOf_map ι h.V_le h.V_norm, k1566l2b_normal_subgroupOf_map ι h.F_le h.F_norm,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [Subgroup.card_map_of_injective hι, h.card]
   · intro F' hFP hE4

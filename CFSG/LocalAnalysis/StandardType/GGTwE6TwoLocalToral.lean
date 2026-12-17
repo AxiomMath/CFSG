@@ -18,7 +18,7 @@ theorem isElemAbelian_sup_zpowers_of_map_inv {G : Type*} [Group G] (F : G →* G
     (hz1 : z ≠ 1) (hFz : F z = z⁻¹) (hc : ∀ w ∈ B, w * z = z * w) :
     IsElemAbelian 3 (B ⊔ Subgroup.zpowers z) ∧
       Nat.card ↥(B ⊔ Subgroup.zpowers z) = Nat.card B * 3 := by
-  have hZ := CFSG.Open.isElemAbelian_zpowers hz3
+  have hZ := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hz3
   have hN : Subgroup.zpowers z ≤ Subgroup.normalizer (B : Set G) :=
     Subgroup.zpowers_le.2 (Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.2 hc))
   have hD : Disjoint B (Subgroup.zpowers z) := by
@@ -75,7 +75,7 @@ theorem exists_conj_torus_of_twNormTwo (hT : ExcFramesHalf.BigElemAbelianToralBa
     rw [map_zero, ← hu, h0, zero_pow three_ne_zero]
   have hle : A.map φ ⊔ Subgroup.zpowers (leviCochar L J ζ) ≤ adjointGroup Tag.E6 L := by
     refine sup_le ?_ (Subgroup.zpowers_le.2 (by
-      rw [leviCochar_apply]; exact rootDiagUnit_mem_adjointGroup_of_isAlgClosed _))
+      rw [leviCochar_apply]; exact ExcFrames.rootDiagUnit_mem_adjointGroup _))
     rintro _ ⟨x, hx, rfl⟩
     exact hjA (Subgroup.mem_map_of_mem _ (hhA x hx))
   have h3K₀ : ¬ 3 ∣ Nat.card K₀ := fun h3' => by

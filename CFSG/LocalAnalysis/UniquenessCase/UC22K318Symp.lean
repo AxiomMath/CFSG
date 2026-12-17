@@ -157,7 +157,7 @@ theorem exists_sympSection [Group.IsPerfect L] {X : Subgroup L} {q : ℕ} [Fact 
       (τ M : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) (ZMod q)) *ᵥ bs'.equivFun v =
         bs'.equivFun ((M : Matrix (Fin 4) (Fin 4) (ZMod q)) *ᵥ v) := by
     intro M v
-    rw [hτ, Module.Basis.equivFun_apply bs' v, LinearMap.toMatrix_mulVec_repr, Matrix.toLin'_apply,
+    rw [hτ, Module.Basis.equivFun_apply bs' v, LinearMap.toMatrix_mulVec_repr, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
       Module.Basis.equivFun_apply]
   let act : L →* MulAut D := (MulAut.characteristic D).comp MulAut.conjNormal
   have hact : ∀ (g : L) (x : D), (((act g x : D) : Q) : L) = g * ((x : Q) : L) * g⁻¹ :=
@@ -170,7 +170,7 @@ theorem exists_sympSection [Group.IsPerfect L] {X : Subgroup L} {q : ℕ} [Fact 
       (ℓ (Additive.ofMul (Group.Abelianization.of x))) =
         ℓ (Additive.ofMul (Group.Abelianization.of (act g x))) := by
     intro g x
-    rw [Matrix.toLin'_apply, hℓ, hℓ, hφe]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, hℓ, hℓ, hφe]
   have hinv : ∀ g : L, B'.comp (Matrix.toLin' (φ g : Matrix (Fin 4) (Fin 4) (ZMod q)))
       (Matrix.toLin' (φ g : Matrix (Fin 4) (Fin 4) (ZMod q))) = B' := by
     intro g

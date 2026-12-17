@@ -1,7 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4Strong
-public import Certificates.Certificate12604
+import Certificates.Kernel.J4M2.C12604
+public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4JSData
+public meta import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J4JSData
 
 public noncomputable section
 
@@ -13,7 +15,7 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 theorem jsOK_spec :
     fixDimOK jsJn.1 jsJP jsJPinv jsJR 62 = true ∧ fixDimOK jsSn.1 jsSP jsSPinv jsSR 56 = true := by
-  have h : jsOK = true := Certificates.certificate12604
+  have h : jsOK = true := CertificateChecks.KernelJ4JS.jsOK_ok
   unfold jsOK at h
   exact Bool.and_eq_true_iff.1 h
 

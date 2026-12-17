@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.GF2n.Basic
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 import CFSG.RankThree.GF2n.Tim78Normal
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -119,7 +122,7 @@ theorem tim78_2_4 {L K V : Subgroup G} {n : ℕ} (hLcard : Nat.card L = 2 ^ n)
     · exact h
     · exact absurd (hmin A (by simp [h𝔐m, h𝔐, hAL, hA, h])) (not_le.mpr hlt)
   have hcardconj : ∀ k ∈ K, ∀ A : Subgroup G, Nat.card (conjSubgroup k A) = Nat.card A :=
-    fun k _ A => card_conjSubgroup k A
+    fun k _ A => Stroth80.natCard_conjSubgroup k A
   have hconjle : ∀ k ∈ K, ∀ A : Subgroup G, A ≤ L → conjSubgroup k A ≤ L := by
     intro k hk A hAL x hx
     have := hconjL k hk _ (hAL (mem_conjSubgroup.mp hx))
@@ -150,13 +153,13 @@ theorem tim78_2_4 {L K V : Subgroup G} {n : ℕ} (hLcard : Nat.card L = 2 ^ n)
           calc a * x = k * ((k⁻¹ * a * k) * (k⁻¹ * x * k)) * k⁻¹ := by group
             _ = k * ((k⁻¹ * x * k) * (k⁻¹ * a * k)) * k⁻¹ := by rw [h1]
             _ = x * a := by group
-    rw [e, card_conjSubgroup]
+    rw [e, Stroth80.natCard_conjSubgroup]
   have hvalconj : ∀ k ∈ K, ∀ A : Subgroup G, val (conjSubgroup k A) = val A := fun k hk A => by
     simp only [hval, hcardconj k hk, hcentconj k hk]
   have hNL : ∀ A B : Subgroup G, A ≤ L → B ≤ L → A ≤ Subgroup.normalizer (B : Set G) :=
-    fun A B hAL hBL => le_normalizer_of_comm fun a ha b hb => hLc a (hAL ha) b (hBL hb)
+    fun A B hAL hBL => shift_le_normalizer_of_comm fun a ha b hb => hLc a (hAL ha) b (hBL hb)
   have hNV : ∀ A B : Subgroup G, A ≤ V → B ≤ V → A ≤ Subgroup.normalizer (B : Set G) :=
-    fun A B hAV hBV => le_normalizer_of_comm fun a ha b hb => hVc a (hAV ha) b (hBV hb)
+    fun A B hAV hBV => shift_le_normalizer_of_comm fun a ha b hb => hVc a (hAV ha) b (hBV hb)
   have hTI : ∀ k ∈ K, A₀ ⊓ conjSubgroup k A₀ = ⊥ ∨ A₀ ⊓ conjSubgroup k A₀ = A₀ := by
     intro k hk
     by_contra hcon
@@ -173,10 +176,10 @@ theorem tim78_2_4 {L K V : Subgroup G} {n : ℕ} (hLcard : Nat.card L = 2 ^ n)
     have hXY : X ⊔ Y ≤ cent V B := sup_le (inf_le_inf_left _
       (Subgroup.centralizer_le (Set.subset_def.mpr fun x hx => hx.1)))
       (inf_le_inf_left _ (Subgroup.centralizer_le (Set.subset_def.mpr fun x hx => hx.2)))
-    have hXYcard := PartTwo.Sec6.card_sup_mul_card_inf (hNV X Y inf_le_left inf_le_left)
+    have hXYcard := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (hNV X Y inf_le_left inf_le_left)
     have hY : Nat.card Y = Nat.card X := hcentconj k hk A₀
     set D := A₀ ⊔ A' with hD
-    have hDcard := PartTwo.Sec6.card_sup_mul_card_inf (hNL A₀ A' hA₀L hA'L)
+    have hDcard := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (hNL A₀ A' hA₀L hA'L)
     have hDI : X ⊓ Y ≤ cent V D := by
       intro v ⟨hvX, hvY⟩
       refine ⟨hvX.1, ?_⟩
@@ -212,9 +215,9 @@ theorem tim78_2_4 {L K V : Subgroup G} {n : ℕ} (hLcard : Nat.card L = 2 ^ n)
   set H := K ⊓ Subgroup.normalizer (A₀ : Set G) with hHdef
   have hHconj : ∀ k ∈ K, ∀ h ∈ H, h ∈ Subgroup.normalizer (conjSubgroup k A₀ : Set G) := by
     intro k hk h hh
-    rw [← conjSubgroup_eq_self_iff, ← conjSubgroup_mul,
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, ← conjSubgroup_mul,
       show h * k = k * h from hKc h hh.1 k hk, conjSubgroup_mul,
-      conjSubgroup_eq_self_iff.mpr hh.2]
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hh.2]
   have hconjTI : ∀ k ∈ K, ∀ k' ∈ K, conjSubgroup k A₀ ⊓ conjSubgroup k' A₀ ≠ ⊥ →
       conjSubgroup k A₀ = conjSubgroup k' A₀ := by
     intro k hk k' hk' hne
@@ -229,7 +232,7 @@ theorem tim78_2_4 {L K V : Subgroup G} {n : ℕ} (hLcard : Nat.card L = 2 ^ n)
     · rw [e]
       have hle : A₀ ≤ conjSubgroup (k⁻¹ * k') A₀ := inf_eq_left.mp h
       have heq' : conjSubgroup (k⁻¹ * k') A₀ = A₀ :=
-        (Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])).symm
+        (Subgroup.eq_of_le_of_card_ge hle (by rw [Stroth80.natCard_conjSubgroup])).symm
       rw [heq']
   have hHtrans : ∀ k ∈ K, ∀ x ∈ conjSubgroup k A₀, x ≠ 1 → ∀ y ∈ conjSubgroup k A₀, y ≠ 1 →
       ∃ h ∈ H, h * x * h⁻¹ = y := by
@@ -244,7 +247,7 @@ theorem tim78_2_4 {L K V : Subgroup G} {n : ℕ} (hLcard : Nat.card L = 2 ^ n)
       rw [hbot] at this
       exact this)
     refine ⟨k', Subgroup.mem_inf.mpr ⟨hk', ?_⟩, rfl⟩
-    rw [← conjSubgroup_eq_self_iff]
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     have e : conjSubgroup k' A₀ = conjSubgroup k⁻¹ (conjSubgroup (k' * k) A₀) := by
       rw [← conjSubgroup_mul, show k⁻¹ * (k' * k) = k' by
         rw [show k' * k = k * k' from hKc k' hk' k hk]; group]
@@ -280,7 +283,7 @@ theorem tim78_2_4 {L K V : Subgroup G} {n : ℕ} (hLcard : Nat.card L = 2 ^ n)
     exact hxD ((Subgroup.mem_normalizer_iff.mp (hHD hh) z).mp hz.2)
   set D' := D ⊔ B with hD'
   have hD'card : Nat.card D' = Nat.card D * Nat.card B := by
-    have h := PartTwo.Sec6.card_sup_mul_card_inf (hNL D B hDL hBL)
+    have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (hNL D B hDL hBL)
     rw [inf_comm, hBD, Subgroup.card_bot, mul_one] at h
     exact h
   have hcentD' : cent V D' = cent V D ⊓ cent V B := by
@@ -299,7 +302,7 @@ theorem tim78_2_4 {L K V : Subgroup G} {n : ℕ} (hLcard : Nat.card L = 2 ^ n)
       exact Subgroup.mem_centralizer_singleton_iff.mp (hle hd)
   have hcardInt : Nat.card (cent V D) * Nat.card (cent V B) ≤
       Nat.card V * Nat.card (cent V D ⊓ cent V B : Subgroup G) := by
-    have h := PartTwo.Sec6.card_sup_mul_card_inf (hNV (cent V D) (cent V B) inf_le_left
+    have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (hNV (cent V D) (cent V B) inf_le_left
       inf_le_left)
     rw [← h]
     exact Nat.mul_le_mul_right _ (Subgroup.card_le_of_le (sup_le inf_le_left inf_le_left))
@@ -311,7 +314,7 @@ theorem tim78_2_4 {L K V : Subgroup G} {n : ℕ} (hLcard : Nat.card L = 2 ^ n)
     nlinarith
   have hD'𝔇 : D' ∈ 𝔇 := by
     refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, sup_le hDL hBL, fun h hh => ?_, hD'V⟩
-    exact mem_normalizer_sup (hHD hh) (hHconj k hk h hh)
+    exact mem_normalizer_sup' (hHD hh) (hHconj k hk h hh)
   have hlt : Nat.card D < Nat.card D' := by
     rw [hD'card]
     have hB2 : 2 ≤ Nat.card B := by

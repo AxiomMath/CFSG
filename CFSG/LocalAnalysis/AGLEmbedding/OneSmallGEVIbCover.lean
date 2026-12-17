@@ -53,17 +53,6 @@ theorem D1OneSmallData.exists_second_component (hd : D1OneSmallData p P M H R Rb
   have hzbt : zb ∈ Subgroup.zpowers t := by rw [heq]; exact ⟨hzbR, hzbC⟩
   exact (Subgroup.zpowers_le.mpr htL) hzbt
 
-omit [Finite G] in
-theorem commutator_eq_self_of_component {X : Type*} [Group X] {L : Subgroup X}
-    (hL : IsComponentOf L ⊤) : ⁅L, L⁆ = L := by
-  have h1 : (⊤ : Subgroup ↥L).map L.subtype = L := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have h2 : ⁅(⊤ : Subgroup ↥L), (⊤ : Subgroup ↥L)⁆ = ⊤ := hL.2.2.1
-  calc ⁅L, L⁆ = ⁅(⊤ : Subgroup ↥L).map L.subtype, (⊤ : Subgroup ↥L).map L.subtype⁆ := by rw [h1]
-    _ = Subgroup.map L.subtype ⁅(⊤ : Subgroup ↥L), (⊤ : Subgroup ↥L)⁆ :=
-      (Subgroup.map_commutator _ _ _).symm
-    _ = L := by rw [h2, h1]
-
 theorem D1OneSmallData.exists_perfect_cover (hd : D1OneSmallData p P M H R Rbar K) {z : G}
     (hz : D1SmallCZElt p H R K z) (hzM : z ∈ M) (hnIa : ¬ D1SmallIa p H K)
     (hR : Nat.card R ≤ p * Nat.card ((Rbar : Subgroup (H ⧸ primeComplementCore (G := H) p)) ⊓ K :

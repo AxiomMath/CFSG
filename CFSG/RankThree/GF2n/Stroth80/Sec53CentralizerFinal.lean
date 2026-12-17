@@ -125,7 +125,7 @@ theorem sec53CentralizerW1_of_decomp_hBC
       exact hcC.conj_inf_QB_of_mem_Q haQ
     have haN : a ∈ Subgroup.normalizer
         ((Q ⊓ QB (conjSubgroup r B) : Subgroup G) : Set G) :=
-      conjSubgroup_eq_self_iff.mp haNorm
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp haNorm
     have hasbQC : a * ⁅s, b⁆ * a⁻¹ ∈ Q ⊓ QB (conjSubgroup r B) :=
       (Subgroup.mem_normalizer_iff.mp haN ⁅s, b⁆).mp hsbIQC
     have hcomm : ⁅s, a * b⁆ = ⁅s, a⁆ * (a * ⁅s, b⁆ * a⁻¹) := by
@@ -256,32 +256,5 @@ theorem sec53CentralizerW1_of_decomp_hBC
       (fun l hl => (hNZ l (by rw [hN]; exact hCN ▸ hl.2)).2)
   rw [hab]
   exact V1.mul_mem haV1 hbV1
-theorem sec53CentralizerW1Statement_holds_of_prod_hBC
-    (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement) (h51 : Stroth51Statement)
-    (hprod : ∀ (G : Type) [Group G] [Finite G] (M Q Z B : Subgroup G) (hc : Ctx M Q Z B)
-      (n : ℕ) (t : G), Sec5Hyp hc n t → SpNat hc t →
-      ∀ r ∈ Rt M (LB M Q B) t, HypPlane Q Z B (conjSubgroup r B) t →
-        ∀ x ∈ Wt Q (Vone Q B (conjSubgroup r B) (Vt M (LB M Q B) B Z t)),
-          ∃ a ∈ QB B ⊓ Wt Q (Vone Q B (conjSubgroup r B) (Vt M (LB M Q B) B Z t)),
-          ∃ b ∈ QB (conjSubgroup r B) ⊓
-              Wt Q (Vone Q B (conjSubgroup r B) (Vt M (LB M Q B) B Z t)), x = a * b)
-    (hBC : ∀ (G : Type) [Group G] [Finite G] (M Q Z B : Subgroup G) (hc : Ctx M Q Z B)
-      (n : ℕ) (t : G), Sec5Hyp hc n t → SpNat hc t →
-      ∀ r ∈ Rt M (LB M Q B) t, HypPlane Q Z B (conjSubgroup r B) t →
-      ∀ (m : ℕ), SpMNat hc t m →
-      ∀ (K : Type) [Field K] [Finite K] [CharP K 2] (γ : G → K)
-        (M₀ : Tim79.QuadModel Q Z K γ), GlobalModelData M Q Z γ M₀ →
-      ∃ T : Submodule K M₀.E,
-        (∀ e : M₀.E, e ∈ T ↔ e ∈ M₀.img (Vt M (LB M Q B) B Z t)) ∧
-        Module.finrank K ↥(imgQInfQB M₀ B ⊓
-          imgQInfQB M₀ (conjSubgroup r B)) + 1 = 2 * m)
-    (hcentC : ∀ (G : Type) [Group G] [Finite G] (M Q Z B : Subgroup G) (hc : Ctx M Q Z B)
-      (n : ℕ) (t : G), Sec5Hyp hc n t → SpNat hc t →
-      ∀ r ∈ Rt M (LB M Q B) t, HypPlane Q Z B (conjSubgroup r B) t →
-      ∀ d ∈ Q ⊓ QB (conjSubgroup r B),
-        (∀ l ∈ (QB (conjSubgroup r B) ⊓ M) ⊓ hc.CN t, ⁅l, d⁆ ∈ Z) →
-        d ∈ Vone Q B (conjSubgroup r B) (Vt M (LB M Q B) B Z t)) :
-    Sec53CentralizerW1Statement :=
-  sec53CentralizerW1_of_decomp_hBC h34 hRoot h51 hprod hBC hcentC
 
 end CFSG.RankThree.GF2n.Stroth80

@@ -12,7 +12,6 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProper
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -24,7 +23,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBFixedLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.TitsGen
@@ -41,27 +39,15 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
 public import Certificates.Certificate116
 public import Certificates.Certificate119
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
-public import Certificates.Certificate2267
 public import Certificates.Certificate2326
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
@@ -73,6 +59,15 @@ public import Certificates.Certificate3083
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
 public import Certificates.Certificate9130
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+public import Certificates.Certificate2264
+public meta import Certificates.Certificate2264
+public meta import Certificates.Data.CFSGNative.SectionRank.TitsChain
 
 public noncomputable section
 
@@ -235,8 +230,9 @@ theorem exists_quad_normal_form {l : K} (hl : ¬ IsSquare l) {A : GL (Fin (m * 2
   set f := Matrix.toLin' (A : Matrix (Fin (m * 2)) (Fin (m * 2)) K) with hf
   have hff : aeval f (quadPoly l) = 0 := by
     rw [quadPoly, map_sub, aeval_X_pow, aeval_C, pow_two, hf, Module.End.mul_eq_comp,
-      ← Matrix.toLin'_mul, hA, Algebra.algebraMap_eq_smul_one, map_smul, Matrix.toLin'_one]
-    exact sub_self _
+      Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, hA, Algebra.algebraMap_eq_smul_one]
+    ext
+    simp
   set φ : QuadExt l →ₐ[K] Module.End K V :=
     Ideal.Quotient.liftₐ (Ideal.span {quadPoly l}) (aeval f) fun a ha => by
       obtain ⟨q, rfl⟩ := Ideal.mem_span_singleton'.1 ha
@@ -293,8 +289,8 @@ theorem exists_quad_normal_form {l : K} (hl : ¬ IsSquare l) {A : GL (Fin (m * 2
   fin_cases c
   · simp only [Fin.zero_eta, hf0, Basis.repr_self, Finsupp.single_apply,
       EmbeddingLike.apply_eq_iff_eq, Prod.mk.injEq]
-    fin_cases a <;> by_cases hij : i = j <;> simp [hij, compMat, eq_comm]
-  · simp only [Fin.mk_one, hf1, map_smul, Basis.repr_self, Finsupp.smul_apply,
+    fin_cases a <;> by_cases hij : i = j <;> simp [hij, compMat]
+  · simp only [Fin.mk_one, hf1, map_smul, Basis.repr_self, _root_.smul_apply,
       Finsupp.single_apply, EmbeddingLike.apply_eq_iff_eq, Prod.mk.injEq, smul_eq_mul]
     fin_cases a <;> by_cases hij : i = j <;> simp [hij, compMat, eq_comm]
 

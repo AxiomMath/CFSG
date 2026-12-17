@@ -2,6 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.SteinbergBVSp6LayerStatements
 public import CFSG.LocalAnalysis.ComponentInitial.KProperOddCoreFreeLayer
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.GroupTheory.LocalCores.Layer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -15,41 +20,6 @@ namespace OneOrTwoLayer
 section General
 
 variable {G : Type*} [Group G]
-
-theorem isQuasisimple_of_simple [IsSimpleGroup G] (hna : ∃ x y : G, x * y ≠ y * x) :
-    CFSG.IsQuasisimple G := by
-  obtain ⟨x, y, hxy⟩ := hna
-  have hZ : center G = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center G) with h | h
-    · exact h
-    · exact absurd (mem_center_iff.1 (h ▸ mem_top y) x) hxy
-  have hperf : Group.IsPerfect G := by
-    rw [Group.isPerfect_def]
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator G) with h | h
-    · exfalso
-      have hm : ⁅x, y⁆ ∈ commutator G := commutator_mem_commutator (mem_top x) (mem_top y)
-      rw [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at hm
-      exact hxy hm
-    · exact h
-  let e : G ≃* G ⧸ center G :=
-    QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
-  have : IsSimpleGroup (G ⧸ center G) := e.symm.isSimpleGroup
-  refine ⟨hperf, this, e x, e y, fun h => hxy (e.injective ?_)⟩
-  rw [map_mul, map_mul, h]
-
-theorem eq_one_or_eq_of_mem_zpowers {a x : G} (ha : orderOf a = 2) (hx : x ∈ zpowers a) :
-    x = 1 ∨ x = a := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
-  rw [← zpow_mod_orderOf, ha]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [Nat.cast_ofNat, h, zpow_zero]
-  · right
-    rw [Nat.cast_ofNat, h, zpow_one]
-
-theorem le_normalizer_of_le_centralizer {N X : Subgroup G}
-    (h : X ≤ centralizer (N : Set G)) : X ≤ normalizer (N : Set G) :=
-  h.trans (centralizer_le_normalizer _)
 
 theorem not_four_dvd_card {a : G} (ha : orderOf a = 2) {C : Subgroup G} (haC : a ∈ C)
     (hidx : ¬ 2 ∣ (zpowers a).relIndex C) : ¬ 4 ∣ Nat.card C := by
@@ -84,22 +54,6 @@ theorem center_layer_eq_bot (hF : CFSG.fittingSubgroup G = ⊥) :
       ((center (CFSG.layer G)).equivMapOfInjective _ (CFSG.layer G).subtype_injective)
   have hZF := (fitting_characteristic (G := G)).2.2 _ hZn hZnil
   rwa [hF, le_bot_iff] at hZF
-
-theorem center_eq_bot_of_fitting_eq_bot (hF : CFSG.fittingSubgroup G = ⊥) {K : Subgroup G}
-    (hK : CFSG.IsComponent K) : center K = ⊥ := by
-  have h := (layer_center (G := G)).2 K hK
-  rw [center_layer_eq_bot hF, inf_bot_eq] at h
-  exact (map_eq_bot_iff_of_injective _ K.subtype_injective).1 h.symm
-
-omit [Finite G] in
-theorem isSimpleGroup_of_isComponent {K : Subgroup G} (hK : CFSG.IsComponent K)
-    (hZ : center K = ⊥) : IsSimpleGroup K ∧ ∃ x y : K, x * y ≠ y * x := by
-  obtain ⟨-, hs, a, b, hab⟩ := hK.1
-  let e : K ≃* K ⧸ center K :=
-    QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
-  refine ⟨e.isSimpleGroup, e.symm a, e.symm b, fun h => hab ?_⟩
-  have h' := congrArg e h
-  rwa [map_mul, map_mul, MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply] at h'
 
 variable (hZ : ∀ K : Subgroup G, CFSG.IsComponent K → center K = ⊥)
 include hZ
@@ -186,7 +140,7 @@ theorem eq_iSup_components_of_normal
     rwa [inv_mul_cancel_left] at this
   have hzZ : z ∈ (center (CFSG.layer G)).map (CFSG.layer G).subtype := by
     rw [mem_map_center_iff]
-    refine ⟨hE ▸ mem_sup_right hz, ?_⟩
+    refine ⟨hE ▸ Subgroup.mem_sup_right hz, ?_⟩
     rw [mem_centralizer_iff]
     intro g hg
     rw [hE] at hg
@@ -280,12 +234,6 @@ theorem inf_centralizer_eq_bot (hJ4 : 4 ∣ Nat.card J) (hJE : J ≤ CFSG.layer 
   · exact h.1
 
 omit [Finite H] [IsSimpleGroup J] in
-theorem mem_centralizer_sup {A B : Subgroup H} {x : H} (hA : x ∈ centralizer (A : Set H))
-    (hB : x ∈ centralizer (B : Set H)) : x ∈ centralizer ((A ⊔ B : Subgroup H) : Set H) := by
-  rw [← zpowers_le, le_centralizer_iff] at hA hB ⊢
-  exact sup_le hA hB
-
-omit [Finite H] [IsSimpleGroup J] in
 theorem conj_conj_of_orderOf_two {a : H} (ha : orderOf a = 2) (x : H) :
     (MulAut.conj a⁻¹).toMonoidHom ((MulAut.conj a⁻¹).toMonoidHom x) = x := by
   have haa : a * a = 1 := by rw [← pow_two, ← ha, pow_orderOf_eq_one]
@@ -362,9 +310,9 @@ theorem components_le_pair (hJna : ∃ x y : J, x * y ≠ y * x) (hJE : J ≤ CF
     iSup₂_le fun K hK => hcomp K K₀ hK.1 hK₀ hK.2.2.1
   have hMM' : ∀ x ∈ M, x ∈ M' → x = 1 := fun x hxM hxM' => by
     have hx : x ∈ D ⊓ centralizer (D : Set H) := by
-      refine ⟨hDMM ▸ mem_sup_left hxM, ?_⟩
+      refine ⟨hDMM ▸ Subgroup.mem_sup_left hxM, ?_⟩
       rw [hDMM]
-      refine mem_centralizer_sup (hM'M hxM') ?_
+      refine FeitThompson.mem_centralizer_sup (hM'M hxM') ?_
       exact (le_centralizer_iff.1 hM'M) hxM
     rw [hDZ, mem_bot] at hx
     exact hx
@@ -656,7 +604,7 @@ theorem nonnormal_involution_component_layer_of_schreier
   have hJ1 : ∃ j : J, j ≠ 1 := exists_ne 1
   set L₀ := J.subgroupOf (centralizer ({a} : Set H)) with hL₀def
   have hL₀ : CFSG.IsComponent L₀ :=
-    ⟨isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hJa).symm (isQuasisimple_of_simple hJna),
+    ⟨isQuasisimple_of_mulEquiv (subgroupOfEquivOfLe hJa).symm (RankThreeTheoremC.zja_isQuasisimple_of_simple hJna),
       ((normal_subgroupOf_iff_le_normalizer hJa).2 hJn).isSubnormal⟩
   have hL₀map : L₀.map (centralizer ({a} : Set H)).subtype = J := by
     rw [hL₀def, subgroupOf_map_subtype, inf_eq_left.2 hJa]
@@ -670,7 +618,7 @@ theorem nonnormal_involution_component_layer_of_schreier
   set S₀ := hP2.toSylow hsyl' with hS₀def
   have hmemS₀ : ∀ x : B, x ∈ S₀ → (x : H) = 1 ∨ (x : H) = a := fun x hx => by
     rw [hS₀def, IsPGroup.mem_toSylow] at hx
-    exact eq_one_or_eq_of_mem_zpowers ha hx
+    exact ProperTwoGeneratedCore.involution_zpowers_elements ha hx
   have hO2 : CFSG.pCore 2 H = ⊥ := by
     have hcomm := CFSG.LocalAnalysis.ComponentInitial.involution_component_centralizes_two_core
       ha L₀ hL₀
@@ -717,7 +665,7 @@ theorem nonnormal_involution_component_layer_of_schreier
       hcore ha L₀ hL₀
     rwa [hL₀map] at h
   have hZ : ∀ K : Subgroup H, CFSG.IsComponent K → center K = ⊥ := fun K hK =>
-    center_eq_bot_of_fitting_eq_bot hF hK
+    EvenSporadicStandard.TwoHS.GH312.center_component_eq_bot' hF hK
   have hZE := center_layer_eq_bot hF
   set D := normalClosure (J : Set H) with hDdef
   have hJD : J ≤ D := le_normalClosure

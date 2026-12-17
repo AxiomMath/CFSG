@@ -106,7 +106,7 @@ private theorem v1Hom_injective : Function.Injective (v1Hom (F := F)) := by
   have h' : xP (Multiplicative.toAdd v 0) * wP (Multiplicative.toAdd v 1) =
       xP (Multiplicative.toAdd w 0) * wP (Multiplicative.toAdd w 1) :=
     congrArg Subtype.val h
-  obtain ⟨ha, hc⟩ := xP_mul_wP_inj h'
+  obtain ⟨ha, hc⟩ := Fin257.L3.xP_wP_inj h'
   apply Multiplicative.toAdd.injective
   funext i
   fin_cases i <;> simp [ha, hc]
@@ -742,7 +742,7 @@ private theorem range_lev1_inf_V1 :
       xP 1 * wP 0 := by
     rw [wP_zero, mul_one]
     exact h1'
-  obtain ⟨h22, h12⟩ := xP_mul_wP_inj h1''
+  obtain ⟨h22, h12⟩ := Fin257.L3.xP_wP_inj h1''
   have h0' : xP (q0Delta M ^ 2 * M.1 2 1) * wP (q0Delta M ^ 2 * M.1 1 1) =
       xP 0 * wP 1 := by
     have h := conj_xP_wP_Q3_zero hM 0 1
@@ -750,7 +750,7 @@ private theorem range_lev1_inf_V1 :
       one_mul] at h ⊢
     rw [← h]
     exact hcomm (wP 1) (mem_V1.mpr ⟨0, 1, by rw [xP_zero, one_mul]⟩)
-  obtain ⟨h21, h11⟩ := xP_mul_wP_inj h0'
+  obtain ⟨h21, h11⟩ := Fin257.L3.xP_wP_inj h0'
   have hM22 : M.1 2 2 = ((q0Delta M) ^ 2)⁻¹ := eq_inv_of_mul_eq_one_right h22
   have hM11 : M.1 1 1 = ((q0Delta M) ^ 2)⁻¹ := eq_inv_of_mul_eq_one_right h11
   have hM12 : M.1 1 2 = 0 :=

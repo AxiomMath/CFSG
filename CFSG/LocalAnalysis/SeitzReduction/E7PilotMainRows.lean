@@ -96,7 +96,7 @@ section SwapRow
 
 theorem isSimpleGroup_adjointGroup_E7 (K : Type) [Field K] [Finite K] :
     IsSimpleGroup (adjointGroup .E7 K) :=
-  isSimpleGroup_of_isQuasisimple_of_center_eq_bot
+  Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center
     (CFSG.LieType.Simplicity.isQuasisimple_adjointGroup_e7 K)
     (center_adjointGroup_eq_bot_field .E7 K)
 

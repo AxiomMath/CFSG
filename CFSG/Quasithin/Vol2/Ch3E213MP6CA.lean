@@ -145,3 +145,15 @@ theorem isOppStd_conj_of_isUpper {c : antiSp k} (hc : IsUpper c) :
     exact mul_ne_zero (mul_ne_zero hd2 hd1) (mul_ne_zero hd3 hd0)
 
 end CFSG.Quasithin.Ch3E213M
+
+end
+
+namespace CFSG.Quasithin.Ch3E213M
+open CFSG.ComponentClassification.UnbalancedCatalog.SpChain (antiSp glMat uElt antiUnipotentCenter)
+variable {k : Type} [Field k]
+
+public theorem isUpper_one : IsUpper (1 : antiSp k) := fun i j hij => by
+  change (1 : Matrix (Fin 4) (Fin 4) k) i j = 0
+  exact Matrix.one_apply_ne (ne_of_gt hij)
+
+end CFSG.Quasithin.Ch3E213M

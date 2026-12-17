@@ -24,7 +24,7 @@ theorem even_spinPlus_central_odd_extension_splitting
       (∀ τ : spinGroup (quadPlus n K) →* E, (∀ x, π (τ x) = x) → τ = σ) ∧
       ∃ e : π.ker × σ.range ≃* E, ∀ a, e a = (a.1 : E) * a.2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hC := not_two_dvd_of_odd hodd
+  have hC := Odd.not_two_dvd_nat hodd
   refine exists_section_mulEquiv_of_existsUnique hcen
     (existsUnique_section_of_sl2_lift (p := 2) (SpinPlus.isCTGroupDatum hn)
       (plusDatum_steinbergExtras hn) (SpinPlus.isParametrization hn) (SpinPlus.rankOne hn) hπ
@@ -90,7 +90,7 @@ theorem even_spinMinus_central_odd_extension_splitting
   have := finite_shortField (b := b) (c := c)
   have : CharP (ShortField b c) 2 :=
     charP_of_injective_algebraMap (algebraMap k (ShortField b c)).injective _
-  have hC := not_two_dvd_of_odd hodd
+  have hC := Odd.not_two_dvd_nat hodd
   refine exists_section_mulEquiv_of_existsUnique hker (existsUnique_section_of_rankOne_lift
     (minusDatum_isCTGroupDatum n hirr hn) (minusDatum_steinbergExtras n hirr)
     (fun _ hγ => isPGroup_minusRootGroup hirr hγ) hπ hker hC fun i => ?_)

@@ -207,22 +207,6 @@ theorem exists_mul_eq_of_mem_Bstar (hK : Nat.card K = 4) {Bs L : Subgroup G} {b 
   · have := congrArg Subtype.val hay
     simpa using this
 
-omit [Finite G] in
-theorem centralizer_Bstar_le_centralizer_b {Bs : Subgroup G} {b : G} (hbBs : b ∈ Bs) :
-    Subgroup.centralizer (Bs : Set G) ≤ Subgroup.centralizer ({b} : Set G) :=
-  Subgroup.centralizer_le (by
-    intro x hx
-    rw [Set.mem_singleton_iff] at hx
-    subst hx
-    exact hbBs)
-
-omit [Finite G] in
-theorem centralizer_b_le_normalizer {b : G} {L : Subgroup G}
-    (hLb : L ≤ Subgroup.centralizer {b})
-    (hN : (L.subgroupOf (Subgroup.centralizer {b})).Normal) :
-    Subgroup.centralizer ({b} : Set G) ≤ Subgroup.normalizer (L : Set G) :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer hLb).mp hN
-
 lemma eq_or_inv_of_orderOf_eq_three_of_mem_zpowers {H : Type*} [Group H] [Finite H]
     {x y : H} (hx : orderOf x = 3) (hy : orderOf y = 3) (h : x ∈ Subgroup.zpowers y) :
     x = y ∨ x = y⁻¹ := by

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.MS93.S4A43XC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -55,12 +57,12 @@ theorem exists_stab_conj_eq {ρ : Vtx (puAmalgam hTM)} (hρ : ¬ IsMVtx (puAmalg
     (hg : g ∈ Subgroup.normalizer (Qv (puAmalgam hTM) ρ : Set _)) :
     ∃ k ∈ stab (puAmalgam hTM) ρ, ∀ t ∈ Qv (puAmalgam hTM) ρ, g * t * g⁻¹ = k * t * k⁻¹ := by
   obtain ⟨y, rfl⟩ := exists_eq_smul_baseB _ hρ
-  rw [qv_smul, normalizer_map_conj, mem_map_conj] at hg
+  rw [qv_smul, burnsideJ4NP_normalizer_map_conj, mem_map_conj_iff'] at hg
   obtain ⟨k₀, hk₀, hk₀t⟩ := exists_stab_conj_eq_baseB hTM hg
   refine ⟨y * k₀ * y⁻¹, ?_, fun t ht => ?_⟩
-  · rw [stab_smul]
-    exact conj_mem_map_conj hk₀
-  · rw [qv_smul, mem_map_conj] at ht
+  · rw [PU.stab_smul]
+    exact conj_mem_map hk₀
+  · rw [qv_smul, mem_map_conj_iff'] at ht
     have := hk₀t _ ht
     calc g * t * g⁻¹ = y * ((y⁻¹ * g * y) * (y⁻¹ * t * y) * (y⁻¹ * g * y)⁻¹) * y⁻¹ := by group
       _ = y * (k₀ * (y⁻¹ * t * y) * k₀⁻¹) * y⁻¹ := by rw [this]
@@ -136,7 +138,7 @@ theorem gab_le_normalizer_wnab (hb : 3 < critDist (puAmalgam h.le)) {α ρ : Vtx
   have hWQ : Wnab h.le L α ρ ≤ Qv (puAmalgam h.le) ρ := iSup₂_le fun μ hμ => by
     have hμM : IsMVtx (puAmalgam h.le) μ := by have := isMVtx_iff_of_adj _ hμ.1; tauto
     exact vv_le_qv_of_dist h hμM (by rw [dist_eq_one_of_adj _ hμ.1.symm]; omega)
-  refine le_normalizer_of_map_conj_le fun g hg => le_of_eq ?_
+  refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun g hg => le_of_eq ?_
   obtain ⟨hgα, hgN⟩ := hg
   obtain ⟨c, hc, hcρ⟩ := exists_centralizer_smul_eq h.le hρH hgN
   have hgα' : g • α = α := (mem_stab _).mp hgα
@@ -155,7 +157,7 @@ theorem gab_le_normalizer_wnab (hb : 3 < critDist (puAmalgam h.le)) {α ρ : Vtx
     have := (adj_smul _ c _ _).mpr hαρ
     rw [hcρ] at this
     exact this.symm
-  have hcαM : IsMVtx (puAmalgam h.le) (c • α) := (isMVtx_smul _ c α).mpr hα
+  have hcαM : IsMVtx (puAmalgam h.le) (c • α) := (PU.isMVtx_smul _ c α).mpr hα
   have hb2 : 2 < critDist (puAmalgam h.le) := by omega
   have hS : {μ | (puAmalgam h.le).treeGraph.Adj (g • ρ) μ ∧ c • α ∈ nablaSet h.le L μ} =
       {μ | (puAmalgam h.le).treeGraph.Adj (g • ρ) μ ∧ α ∈ nablaSet h.le L μ} := by
@@ -218,7 +220,7 @@ theorem commutator_ltil_le_of_comm_le {α β : Vtx (puAmalgam h.le)} (hα : IsMV
   have hKs : K ≤ stab (puAmalgam h.le) α := fun g hg => hg.1
   have hKn : stab (puAmalgam h.le) α ≤
       Subgroup.normalizer (K : Set (puAmalgam h.le).Universal) := by
-    refine le_normalizer_of_map_conj_le fun s hs => ?_
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun s hs => ?_
     rintro _ ⟨k, ⟨hk, hk'⟩, rfl⟩
     refine ⟨?_, fun v hv => ?_⟩
     · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hs hk) (Subgroup.inv_mem _ hs)
@@ -247,7 +249,7 @@ theorem commutator_ltil_le_of_comm_le {α β : Vtx (puAmalgam h.le)} (hα : IsMV
         Subgroup.normalizer (Qv (puAmalgam h.le) α : Set (puAmalgam h.le).Universal) :=
       stab_le_normalizer_qv _ α
     have h3 : ⁅⁅Ltil h.le L α, Ltil h.le L α⁆, K⁆ ≤ Qv _ α := by
-      refine three_subgroups_le (hLs.trans hQn) (hLs.trans hQn) (hKs.trans hQn) ?_ ?_
+      refine covtwoc_three_subgroups_le (hLs.trans hQn) (hLs.trans hQn) (hKs.trans hQn) ?_ ?_
       · rw [Subgroup.commutator_comm (Ltil h.le L α) K]
         exact hc.trans hO
       · exact hc.trans hO
@@ -265,11 +267,11 @@ theorem commutator_ltil_le_vcirc {α : Vtx (puAmalgam h.le)} (hα : IsMVtx _ α)
     ⁅N, Ltil h.le L α⁆ ≤ Vcirc h.le L α := by
   have hVn : stab (puAmalgam h.le) α ≤
       Subgroup.normalizer (Vcirc h.le L α : Set (puAmalgam h.le).Universal) :=
-    le_normalizer_commutator (stab_le_normalizer_vv h α) (stab_le_normalizer_ltil h α)
+    CFSG.le_normalizer_commutator_of (stab_le_normalizer_vv h α) (stab_le_normalizer_ltil h α)
   have hLs := ltil_le_stab h α
   have h1 : ⁅⁅N, Ltil h.le L α⁆, Ltil h.le L α⁆ ≤ Vcirc h.le L α :=
     Subgroup.commutator_mono hNV le_rfl
-  have h3 := three_subgroups_le (N := Vcirc h.le L α) (H₁ := Ltil h.le L α)
+  have h3 := covtwoc_three_subgroups_le (N := Vcirc h.le L α) (H₁ := Ltil h.le L α)
     (H₂ := Ltil h.le L α) (H₃ := N) (hLs.trans hVn) (hLs.trans hVn) (hN.trans hVn)
     (by rw [Subgroup.commutator_comm (Ltil h.le L α) N]; exact h1) h1
   rw [ltil_perfect h hα, Subgroup.commutator_comm] at h3

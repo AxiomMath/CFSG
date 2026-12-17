@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.PerfectLayerNormalization
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Order.Star.Basic
 
 public noncomputable section
 
@@ -31,15 +33,6 @@ theorem coordinate_outer_quotient_isMulCommutative (F : Type v) [Field F] [Finit
   refine ⟨squareClass_card_two F hF, inferInstance, ?_⟩
   exact IsMulCommutative.of_comm fun a b => e.injective (by
     simpa only [map_mul] using mul_comm' (e a) (e b))
-
-theorem commutator_le_kernel {D : Type u} {B : Type v} [Group D] [Group B]
-    [IsMulCommutative B] (phi : D →* B) : commutator D ≤ phi.ker := by
-  rw [commutator_def]
-  apply Subgroup.commutator_le.mpr
-  intro a _ b _
-  change phi ⁅a, b⁆ = 1
-  rw [map_commutatorElement, commutatorElement_def, mul_comm' (phi a) (phi b)]
-  group
 
 theorem odd_inverted_subgroup_le_kernel {D : Type u} {B : Type v} [Group D] [Group B]
     [IsMulCommutative B] (phi : D →* B) (W : Subgroup D) (hW : Odd (Nat.card W))
@@ -185,14 +178,14 @@ theorem original_local_layer_preimage_has_abelian_quotient
       (CFSG.generalizedFitting (Gamma (e t)) : Set (Gamma (e t))) = ⊥ := by
     have h := congrArg (Subgroup.map
       (PerfectLayerNormalization.originalReducedQuotientEquiv e t).toMonoidHom) hcentral
-    rw [PerfectLayerNormalization.isomorphism_maps_actual_centralizer,
+    rw [map_centralizer_of_equiv,
       PerfectLayerNormalization.isomorphism_maps_actual_generalizedFitting,
       Subgroup.map_bot] at h
     exact h
   obtain ⟨hC', -⟩ := original_local_layer_preimage_has_abelian_quotient_univ_zero
-    n hn S0' f0' (PerfectLayerNormalization.isomorphism_transports_no_index_two e hG)
+    n hn S0' f0' (QuasiDihedralFusion.noIndexTwo_of_mulEquiv e hG)
     (e t) ((e.orderOf_eq t).trans ht)
-    (PerfectLayerNormalization.isomorphism_transports_nonabelian d hnonab) hcentral'
+    (exists_noncomm_of_mulEquiv' d hnonab) hcentral'
     (PerfectLayerNormalization.isomorphism_transports_noncyclic_sylows d 2 hnc)
     p f hp hpodd hf hq (PerfectLayerNormalization.original_psl_two_model_transport d p f hmodel)
   let : IsMulCommutative (C (e t) ⧸ originalLayerPreimage (e t)) := hC'

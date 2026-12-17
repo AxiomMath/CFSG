@@ -50,17 +50,8 @@ section Quotient
 
 variable {Λ B : Type} [Group Λ] [Group B]
 
-theorem le_pCore_two' {X : Type} [Group X] {N : Subgroup X} (hN : N.Normal) (hp : IsPGroup 2 N) :
-    N ≤ CFSG.pCore 2 X :=
-  le_sSup ⟨hN, hp⟩
-
 theorem ker_le_pCore (π : Λ →* B) (hK : IsPGroup 2 π.ker) : π.ker ≤ CFSG.pCore 2 Λ :=
   le_pCore_two' inferInstance hK
-
-theorem map_le_pCore (π : Λ →* B) (hπ : Function.Surjective π) (Q : Subgroup Λ) [Q.Normal]
-    (hQ : IsPGroup 2 Q) : Q.map π ≤ CFSG.pCore 2 B :=
-  le_pCore_two' (Subgroup.Normal.map ‹_› π hπ)
-    (hQ.of_surjective (π.subgroupMap Q) (MonoidHom.subgroupMap_surjective π Q))
 
 theorem pCore_le_map (π : Λ →* B) (hπ : Function.Surjective π) (hK : IsPGroup 2 π.ker) :
     CFSG.pCore 2 B ≤ (CFSG.pCore 2 Λ).map π := by
@@ -135,7 +126,7 @@ theorem exists_noncomm_map_commutator [Finite Λ] [Finite B]
   have : Q.Normal := Subgroup.commutator_normal N ⊤
   have hQN : Q ≤ N := Subgroup.commutator_le_left N ⊤
   have hQp : IsPGroup 2 Q := (CFSG.pCore_isPGroup (G := Λ) (p := 2)).to_le hQN
-  have hQV : Q.map π ≤ CFSG.pCore 2 B := map_le_pCore π hπ Q hQp
+  have hQV : Q.map π ≤ CFSG.pCore 2 B := H13.map_normal_two_le_pCore_cov π hπ Q hQp
   set A : Subgroup ↥(CFSG.pCore 2 B) := (Q.map π).subgroupOf (CFSG.pCore 2 B) with hA
   have hAc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by
     intro a ha b hb

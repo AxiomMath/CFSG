@@ -23,6 +23,7 @@ import CFSG.RankThree.PartOne.KE.A1SL2
 import CFSG.RankThree.PartOne.KE.A1Torus
 import CFSG.RankThree.PartOne.KE.A2Family
 import CFSG.RankThree.PartOne.KE.SigmaUntwisted
+import CFSG.Shared.LocalAnalysis.SeitzReduction.E6PilotAutDTwo
 
 public section
 
@@ -34,22 +35,6 @@ open CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.Timmesfeld.LieEmbed
 
 namespace KGE6
-
-private theorem exists_mulAut_conj_of_mem_normalizer {U G : Type*} [Group U] [Group G]
-    {ψ : U →* G} (hψ : Function.Injective ψ) {a : G}
-    (ha : a ∈ Subgroup.normalizer (ψ.range : Set G)) :
-    ∃ α : MulAut U, ∀ k : U, a * ψ k * a⁻¹ = ψ (α k) := by
-  let Θ : U ≃* ψ.range := MonoidHom.ofInjective hψ
-  let α : MulAut U := (Θ.trans (ψ.range.normalizerMonoidHom ⟨a, ha⟩)).trans Θ.symm
-  have hΘ : ∀ x : U, ((Θ x : ψ.range) : G) = ψ x := fun x => by
-    show ((MonoidHom.ofInjective hψ x : ψ.range) : G) = ψ x
-    rw [MonoidHom.ofInjective_apply]
-  refine ⟨α, fun k => ?_⟩
-  have h1 : ((Θ (α k) : ψ.range) : G) = a * ψ k * a⁻¹ := by
-    have e : Θ (α k) = ψ.range.normalizerMonoidHom ⟨a, ha⟩ (Θ k) := by
-      simp only [α, MulEquiv.trans_apply, MulEquiv.apply_symm_apply]
-    rw [e, GGRootNorm.coe_normalizerMonoidHom, hΘ k]
-  exact h1.symm.trans (hΘ (α k))
 
 section StepFour
 
@@ -90,35 +75,6 @@ section StepFive
 
 variable {K : Type} [Field K] [CharP K 2]
 
-
-private theorem exactNormalAutGL_pinnedX {a : Fin Tag.E6.rank → Kˣ} {σ : K ≃+* K}
-    {ε : Fin (exactE .E6)} {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot .E6 γ) (c : K) :
-    exactNormalAutGL .E6 K a σ ε (pinnedX .E6 K γ c) =
-      pinnedX .E6 K (permLattice (exactPerm .E6 ε) γ)
-        (((rootChar a (permLattice (exactPerm .E6 ε) γ) : K)) * σ c) := by
-  have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
-  have hσ : Units.map (entrywiseHom σ.toRingHom) (pinnedX .E6 K γ c) =
-      pinnedX .E6 K γ (σ c) :=
-    CFSG.RankThree.PartOne.KE.units_map_entrywiseHom_pinnedX σ.toRingHom γ c
-  have hperm : permLattice (exactPerm .E6 (ε : ℕ)) γ =
-      permLattice (TwistTag.E6.perm ^ (ε : ℕ)) γ := rfl
-  rw [exactNormalAutGL_apply, hσ]
-  rcases (show (ε : ℕ) = 0 ∨ (ε : ℕ) = 1 by
-    have := ε.isLt
-    change (ε : ℕ) < 2 at this
-    omega) with h | h
-  · have h1 : permLattice (exactPerm .E6 0) γ = γ := rfl
-    rw [h, exactQ_zero, h1]
-    simp only [mul_one, inv_one]
-    exact rootDiagUnit_conj_pinnedX a hγ (σ c)
-  · rw [show exactQ .E6 K (ε : ℕ) = exactQ .E6 K 1 by rw [h], hperm, h, pow_one]
-    rw [show rootDiagUnit .E6 a * exactQ .E6 K 1 * pinnedX .E6 K γ (σ c) * (exactQ .E6 K 1)⁻¹ *
-        (rootDiagUnit .E6 a)⁻¹ = rootDiagUnit .E6 a *
-        (exactQ .E6 K 1 * pinnedX .E6 K γ (σ c) * (exactQ .E6 K 1)⁻¹) *
-        (rootDiagUnit .E6 a)⁻¹ from by group,
-      exactQ_one_conj_pinnedX h2 hγ (σ c)]
-    exact rootDiagUnit_conj_pinnedX a (IsRoot.permLattice (TwistTag.cartan_perm TwistTag.E6) hγ)
-      (σ c)
 
 private theorem permLattice_exactPerm_mem_a5LeviRoots {ε : Fin (exactE .E6)}
     {γ : Fin Tag.E6.rank → ℤ} (hγ : γ ∈ a5LeviRoots) :
@@ -196,7 +152,7 @@ theorem exists_mulAut_conj_exactNormalAut_rootChar_one {f : ℕ} (hf : 1 ≤ f)
     EPilot.highRootSL2_le_adjointGroup
       (EPilot.rootDiagUnit_highDiag_mem_highRootSL2 (Or.inl rfl) l)⟩ with ht
   have hθ : rootChar (a * EPilot.highDiag .E6 l) (highRoot .E6) = 1 := by
-    rw [rootChar_mul_tuple, EPilot.rootChar_highDiag, EPilot.highRoot_highNode (Or.inl rfl)]
+    rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, EPilot.rootChar_highDiag, EPilot.highRoot_highNode (Or.inl rfl)]
     rw [zpow_ofNat, hl, mul_inv_cancel]
   have hNt : exactNormalAut .E6 K (a * EPilot.highDiag .E6 l) σ ε =
       MulAut.conj t * exactNormalAut .E6 K a σ ε := by
@@ -313,7 +269,7 @@ theorem pCoreOf_le_range_of_highRoot_E6 {f : ℕ} (hf : 1 ≤ f) (hK : Nat.card 
   intro a ha
   have haM : a ∈ Subgroup.normalizer (ψ.range : Set G) ⊓
       Subgroup.centralizer {ψ (EPilot.pinnedElt .E6 (highRoot .E6) 1)} :=
-    GGRootNorm.pCoreOf_le _ ha
+    RCKC1.rckGL1_pCoreOf_le _ ha
   have ha_norm : a ∈ Subgroup.normalizer (ψ.range : Set G) := haM.1
   obtain ⟨α, hα⟩ := exists_mulAut_conj_of_mem_normalizer hψ ha_norm
   obtain ⟨g, a₀, σ, ε, hθ, hnf⟩ := exists_mulAut_conj_exactNormalAut_rootChar_one hf hK α

@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93WPGU
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93WLeaves
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93WTransport
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -21,7 +22,7 @@ theorem ivk93w_u5 : ∀ p f : ℕ, p.Prime → 1 ≤ f → p ^ f % 4 = 1 →
     have h2 : 2 ∣ 2 ^ f := dvd_pow_self 2 (Nat.one_le_iff_ne_zero.mp hf)
     omega
   intro J _ _ hJ x q B h hB
-  obtain ⟨⟨-, -, -⟩, K, _, _, hK, ⟨φ⟩⟩ := CFSG.GH74.Generic.stated_of_lieModel_PSU hJ
+  obtain ⟨⟨-, -, -⟩, K, _, _, hK, ⟨φ⟩⟩ := Generic.BProg.B2.T4.T4OutCore.stated_PSU hJ
   have : Finite (StatedProj (StatedSU (2 * 2 + 1) (p ^ f) K)) := Finite.of_equiv _ φ.toEquiv
   have h' := Ivk93W.of_equiv (J' := StatedProj (StatedSU (2 * 2 + 1) (p ^ f) K)) φ h
   obtain ⟨hud, A, hA, M, hM, ⟨e⟩⟩ :=
@@ -37,7 +38,7 @@ theorem ivk93w_u5 : ∀ p f : ℕ, p.Prime → 1 ≤ f → p ^ f % 4 = 1 →
       exact (hp.odd_of_ne_two hp2).pow
     have h5 : 5 ≤ Nat.card k := by
       rw [hk]
-      exact ivk93w_five_le_pow hp hp2 hf hq3'
+      exact five_le_pow_of_ne_three hp hp2 hf hq3'
     have hqk := h'.q_eq_of_equiv_sl2 hodd h5 (eSL.trans e.symm)
     have hB' := Ivk93WBound.of_equiv φ hB
     rw [← hqk, hk] at hB'

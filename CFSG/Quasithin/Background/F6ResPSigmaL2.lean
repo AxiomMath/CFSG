@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.F6ResPGL2
 public import CFSG.LocalAnalysis.ComponentInitial.DiagonalSemilinear
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2FullSplitTorus
 public import CFSG.Adapters.QiuzhenLegacy.GorensteinWalter.PGL2TorusCentralizer
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2InvolutionFusion
 
 public section
 
@@ -233,7 +235,7 @@ theorem mod_twentyfour_of_semilinear (hp : p.Prime) (hK : Nat.card K = p ^ 2)
   have hs0J : T (-1) ∈ commutator (PGL2 K) := by
     rw [← hi, map_mul, ← pow_two]
     exact hsq _
-  obtain ⟨h, -, hh⟩ := pgl2_inner_involutions_conjugate hKodd hcard3 (hsq c) hc2 hs0J hs0
+  obtain ⟨h, -, hh⟩ := GorensteinWalter.inner_involutions_conjugate_in_derived hKodd hcard3 (hsq c) hc2 hs0J hs0
   set κ := MulAut.conj h
   have hh' : κ (c ^ 2) = T (-1) := by rw [MulAut.conj_apply]; exact hh
   have hw's : κ w * T (-1) = T (-1) * κ w := by

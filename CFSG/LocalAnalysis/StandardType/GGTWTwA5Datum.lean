@@ -45,60 +45,6 @@ private theorem l05nQW_two_pow_pred_fact_ne (n : ℕ) (hn : 4 ≤ n) :
     norm_num at hbig
     omega
 
-theorem l05nQW_ord_coxeterE6 :
-    Nat.card (CoxeterMatrix.E₆).Group = 51840 := by
-  have hmat : CFSG.LieType.RootSystem.coxeterMatrix
-      (CFSG.LieType.Chevalley.isFiniteType_cartan CFSG.Blueprint.Chevalley.Tag.E6) =
-      CoxeterMatrix.E₆ :=
-    coxeterMatrix_eq_of_ggIntCartan
-      (CFSG.LieType.Chevalley.isFiniteType_cartan CFSG.Blueprint.Chevalley.Tag.E6)
-      (by
-        rw [show CFSG.Blueprint.Chevalley.Tag.cartan CFSG.Blueprint.Chevalley.Tag.E6 =
-            CartanMatrix.E 6 from CFSG.LieType.Chevalley.cartanE_eq 6]
-        exact ggIntCartan_E₆)
-  have hgroup : CFSG.LieType.Chevalley.WeylGroup CFSG.Blueprint.Chevalley.Tag.E6 =
-      (CoxeterMatrix.E₆).Group := congrArg CoxeterMatrix.Group hmat
-  have hcardW : Nat.card (CFSG.LieType.Chevalley.WeylGroup CFSG.Blueprint.Chevalley.Tag.E6) =
-      Nat.card (CoxeterMatrix.E₆).Group := Nat.card_congr (Equiv.cast hgroup)
-  rw [← hcardW]
-  exact NoOffExc.card_weyl_E6
-
-theorem l05nQW_ord_coxeterE7 :
-    Nat.card (CoxeterMatrix.E₇).Group = 2903040 := by
-  have hmat : CFSG.LieType.RootSystem.coxeterMatrix
-      (CFSG.LieType.Chevalley.isFiniteType_cartan CFSG.Blueprint.Chevalley.Tag.E7) =
-      CoxeterMatrix.E₇ :=
-    coxeterMatrix_eq_of_ggIntCartan
-      (CFSG.LieType.Chevalley.isFiniteType_cartan CFSG.Blueprint.Chevalley.Tag.E7)
-      (by
-        rw [show CFSG.Blueprint.Chevalley.Tag.cartan CFSG.Blueprint.Chevalley.Tag.E7 =
-            CartanMatrix.E 7 from CFSG.LieType.Chevalley.cartanE_eq 7]
-        exact ggIntCartan_E₇)
-  have hgroup : CFSG.LieType.Chevalley.WeylGroup CFSG.Blueprint.Chevalley.Tag.E7 =
-      (CoxeterMatrix.E₇).Group := congrArg CoxeterMatrix.Group hmat
-  have hcardW : Nat.card (CFSG.LieType.Chevalley.WeylGroup CFSG.Blueprint.Chevalley.Tag.E7) =
-      Nat.card (CoxeterMatrix.E₇).Group := Nat.card_congr (Equiv.cast hgroup)
-  rw [← hcardW]
-  exact NoOffExc.card_weyl_E7
-
-theorem l05nQW_ord_coxeterE8 :
-    Nat.card (CoxeterMatrix.E₈).Group = 696729600 := by
-  have hmat : CFSG.LieType.RootSystem.coxeterMatrix
-      (CFSG.LieType.Chevalley.isFiniteType_cartan CFSG.Blueprint.Chevalley.Tag.E8) =
-      CoxeterMatrix.E₈ :=
-    coxeterMatrix_eq_of_ggIntCartan
-      (CFSG.LieType.Chevalley.isFiniteType_cartan CFSG.Blueprint.Chevalley.Tag.E8)
-      (by
-        rw [show CFSG.Blueprint.Chevalley.Tag.cartan CFSG.Blueprint.Chevalley.Tag.E8 =
-            CartanMatrix.E 8 from CFSG.LieType.Chevalley.cartanE_eq 8]
-        exact ggIntCartan_E₈)
-  have hgroup : CFSG.LieType.Chevalley.WeylGroup CFSG.Blueprint.Chevalley.Tag.E8 =
-      (CoxeterMatrix.E₈).Group := congrArg CoxeterMatrix.Group hmat
-  have hcardW : Nat.card (CFSG.LieType.Chevalley.WeylGroup CFSG.Blueprint.Chevalley.Tag.E8) =
-      Nat.card (CoxeterMatrix.E₈).Group := Nat.card_congr (Equiv.cast hgroup)
-  rw [← hcardW]
-  exact NoOffExc.card_weyl_E8
-
 private theorem l05nQW_res (p : ℕ) (hp : p = 3) {labX : LargeEvenLabel}
     (htw : labX.tag = .twA ∧ labX.rank = 5 ∧ 3 ∣ 2 ^ labX.n + 1) :
     GGTBWeylRowRes p labX := by
@@ -123,7 +69,7 @@ private theorem l05nQW_res (p : ℕ) (hp : p = 3) {labX : LargeEvenLabel}
     | relA5 h1 h2 =>
       rcases h2 with ⟨h, -⟩ | ⟨-, h'⟩
       · rw [htag] at h; exact absurd h (by decide)
-      · exact CFSG.LocalAnalysis.GLTheoremA.T171Sh.not_three_dvd_two_pow_sub_one hdvd (hp ▸ h')
+      · exact not_three_dvd_two_pow_sub_one_of_add_one hdvd (hp ▸ h')
   · rw [htag]; simp [LargeEvenUntwisted]
   · rw [htag]; decide
   · rw [hp]; exact hdvd
@@ -189,21 +135,21 @@ theorem l05nQW_A5_of_weyl
         rw [hE6]
         exact Nat.card_congr (CoxeterMatrix.E₆.reindexGroupEquiv e).toEquiv
       rw [← h1]; exact hcardM
-    rw [l05nQW_ord_coxeterE6] at hE6card
+    rw [OrthF3.ct_od2_card_coxeterE6] at hE6card
     norm_num at hE6card
   · have hE7card : Nat.card (CoxeterMatrix.E₇).Group = 720 := by
       have h1 : Nat.card M.Group = Nat.card (CoxeterMatrix.E₇).Group := by
         rw [hE7]
         exact Nat.card_congr (CoxeterMatrix.E₇.reindexGroupEquiv e).toEquiv
       rw [← h1]; exact hcardM
-    rw [l05nQW_ord_coxeterE7] at hE7card
+    rw [OrthF3.ct_od2_card_coxeterE7] at hE7card
     norm_num at hE7card
   · have hE8card : Nat.card (CoxeterMatrix.E₈).Group = 720 := by
       have h1 : Nat.card M.Group = Nat.card (CoxeterMatrix.E₈).Group := by
         rw [hE8]
         exact Nat.card_congr (CoxeterMatrix.E₈.reindexGroupEquiv e).toEquiv
       rw [← h1]; exact hcardM
-    rw [l05nQW_ord_coxeterE8] at hE8card
+    rw [OrthF3.ct_od2_card_coxeterE8] at hE8card
     norm_num at hE8card
   · have hWF4 : GGWeylOfType p CoxeterMatrix.F₄ (ggAutomizer X Bs) :=
       GGWeylOfType.of_reindex (M := CoxeterMatrix.F₄) (e := e) (hF4 ▸ hW)

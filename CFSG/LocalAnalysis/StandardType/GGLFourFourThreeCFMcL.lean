@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGLFourFourThreeMarking
 public import CFSG.LocalAnalysis.StandardType.GGNbrLang
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -157,39 +160,11 @@ theorem pow_mem_centralizer_of_flag {p : ℕ} {Bs B₁ T : Subgroup G}
   rw [pow_two, pow_mul]
   exact pow_mul_comm_of_commute (hgp _ hc).symm (hBs _ (hB₁ hc))
 
-theorem conj_mem_centralizer_of_mem_normalizer {T : Subgroup G} {n g : G}
-    (hn : n ∈ Subgroup.normalizer (T : Set G)) (hg : g ∈ Subgroup.centralizer (T : Set G)) :
-    n * g * n⁻¹ ∈ Subgroup.centralizer (T : Set G) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro t ht
-  have ht' : n⁻¹ * t * n⁻¹⁻¹ ∈ T :=
-    (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hn) t).mp ht
-  have h := Subgroup.mem_centralizer_iff.mp hg _ ht'
-  calc t * (n * g * n⁻¹) = n * ((n⁻¹ * t * n⁻¹⁻¹) * g) * n⁻¹ := by group
-    _ = n * (g * (n⁻¹ * t * n⁻¹⁻¹)) * n⁻¹ := by rw [h]
-    _ = n * g * n⁻¹ * t := by group
-
 end Flag
 
 section FlagFinite
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem mem_normalizer_of_conj_mem {H : Subgroup G} {n : G}
-    (h : ∀ b ∈ H, n * b * n⁻¹ ∈ H) : n ∈ Subgroup.normalizer (H : Set G) := by
-  have hQW : H.map (MulAut.conj n).toMonoidHom ≤ H := by
-    rintro _ ⟨w, hw, rfl⟩
-    simpa [MulAut.conj_apply] using h w hw
-  have hQeq : H.map (MulAut.conj n).toMonoidHom = H := Subgroup.eq_of_le_of_card_ge hQW
-    (Subgroup.card_map_of_injective (MulAut.conj n).injective).ge
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  refine ⟨h b, fun hb => ?_⟩
-  rw [← hQeq] at hb
-  obtain ⟨w, hw, hwb⟩ := hb
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at hwb
-  rw [← mul_left_cancel (mul_right_cancel hwb)]
-  exact hw
 
 theorem mul_card_le_card_of_lt {p : ℕ} [Fact p.Prime] {H K : Subgroup G}
     (hK : ∀ g ∈ K, g ^ p = 1) (hHK : H < K) : p * Nat.card H ≤ Nat.card K := by
@@ -211,7 +186,7 @@ theorem comm_eq_pow_of_ggL43 {p : ℕ} {Bs X : Subgroup G} {x : G} (hBs : IsElem
     (hxBs : x ∈ Bs) (h43 : GGL43 Bs x X) (h44 : GGL44i p Bs x X) {g : G} (hg : g ∈ X)
     {b : G} (hb : b ∈ Bs) : ∃ j : ℕ, g * b * g⁻¹ * b⁻¹ = (g * x * g⁻¹ * x⁻¹) ^ j := by
   have hxc : ∀ c ∈ Bs ⊓ Subgroup.centralizer (X : Set G), x * c = c * x :=
-    fun c hc => mul_comm_of_isElemAbelian hBs hxBs hc.1
+    fun c hc => Open.IsElemAbelian.comm hBs hxBs hc.1
   have hb' : b ∈ (Bs ⊓ Subgroup.centralizer (X : Set G)) ⊔ Subgroup.zpowers x := h43.2 ▸ hb
   obtain ⟨b₁, hb₁, j, rfl⟩ := exists_mem_mul_pow_of_mem_sup hxc hb'
   refine ⟨j, ?_⟩
@@ -219,9 +194,9 @@ theorem comm_eq_pow_of_ggL43 {p : ℕ} {Bs X : Subgroup G} {x : G} (hBs : IsElem
   have hgb₁ : g * b₁ * g⁻¹ = b₁ := by
     rw [Subgroup.mem_centralizer_iff.mp hb₁.2 g hg, mul_inv_cancel_right]
   have hgx : g * x * g⁻¹ = (g * x * g⁻¹ * x⁻¹) * x := by group
-  have hcx : Commute (g * x * g⁻¹ * x⁻¹) x := mul_comm_of_isElemAbelian hBs hcB hxBs
+  have hcx : Commute (g * x * g⁻¹ * x⁻¹) x := Open.IsElemAbelian.comm hBs hcB hxBs
   have hcb₁ : Commute ((g * x * g⁻¹ * x⁻¹) ^ j) b₁ :=
-    mul_comm_of_isElemAbelian hBs (Bs.pow_mem hcB j) hb₁.1
+    Open.IsElemAbelian.comm hBs (Bs.pow_mem hcB j) hb₁.1
   calc g * (b₁ * x ^ j) * g⁻¹ * (b₁ * x ^ j)⁻¹
       = (g * b₁ * g⁻¹) * (g * x * g⁻¹) ^ j * (x ^ j)⁻¹ * b₁⁻¹ := by rw [conj_pow]; group
     _ = b₁ * ((g * x * g⁻¹ * x⁻¹) * x) ^ j * (x ^ j)⁻¹ * b₁⁻¹ := by rw [hgb₁, ← hgx]
@@ -274,9 +249,9 @@ theorem ggFieldCaseNoBL5_flagRadical {p : ℕ} {B Bs : Subgroup G} {x : G}
     have := hFC.2.2.2.1.conj_mem ⟨g, hFC.2.1 hg⟩ (Subgroup.mem_subgroupOf.mpr hg) ⟨n, hn⟩
     simpa [Subgroup.mem_subgroupOf] using this
   have hB₁N : ∀ n ∈ Subgroup.normalizer (Bs : Set G), n ∈ Subgroup.normalizer (B₁ : Set G) :=
-    fun n hn => mem_normalizer_of_conj_mem fun b hb => conj_mem_bOne hXn hn hb
+    fun n hn => CFSG.mem_normalizer_of_forall_conj_mem fun b hb => conj_mem_bOne hXn hn hb
   have hTN : ∀ n ∈ Subgroup.normalizer (Bs : Set G), n ∈ Subgroup.normalizer (T : Set G) :=
-    fun n hn => mem_normalizer_of_conj_mem fun t ht => hTinv n hn t ht
+    fun n hn => CFSG.mem_normalizer_of_forall_conj_mem fun t ht => hTinv n hn t ht
   have hcen : ∀ (S U : Subgroup G) (g : G), g ∈ Subgroup.centralizer (S : Set G) →
       g ∈ actTrivOn S U := by
     intro S U g hg
@@ -308,7 +283,7 @@ theorem ggFieldCaseNoBL5_flagRadical {p : ℕ} {B Bs : Subgroup G} {x : G}
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_inf.mpr ⟨conj_mem_actTrivOn hn (hB₁N _ hn) h1,
       conj_mem_actTrivOn (hB₁N _ hn) (hTN _ hn) h2⟩, ?_⟩
-    exact conj_mem_centralizer_of_mem_normalizer (hTN _ hn) h3
+    exact EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hTN _ hn) h3
 
 theorem false_of_lang_axis {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J X B₂ : Subgroup G}
     (hL43 : ∀ X' : Subgroup G, GGFieldCaseNoBL5 p B Bs x L D J X' → GGL43 Bs x X')
@@ -366,7 +341,7 @@ theorem false_of_lang_axis {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J X B₂ :
     exact T.pow_mem heT j
   have hkX : k ∈ flagRadical Bs B₁ T := by
     refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_inf.mpr ⟨⟨hkN, fun b hb => hTB₁ (hkb b hb)⟩,
-      ⟨mem_normalizer_of_conj_mem fun b hb => conj_mem_bOne hXn hkN hb,
+      ⟨CFSG.mem_normalizer_of_forall_conj_mem fun b hb => conj_mem_bOne hXn hkN hb,
         fun b hb => hkb b (Subgroup.mem_inf.mp hb).1⟩⟩, ?_⟩
     exact Subgroup.mem_centralizer_iff.mpr fun t ht =>
       Subgroup.mem_centralizer_iff.mp hk t (hTB₀ ht)

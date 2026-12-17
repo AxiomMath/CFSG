@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T1428CensusFamOrthFixed
 import CFSG.RankThree.PartOne.K159.RowFourType
 import CFSG.ClassicalInvolution.RouteD.TWYType
 import CFSG.RankThree.PartTwo.Sec8.Item82OneProofCases
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -132,7 +133,7 @@ theorem orth_three_L2 {K : Type} [Field K] [Finite K] [CharP K 2] {V : Type} [Ad
     refine ⟨hfin, ?_, hcardK⟩
     have h3q : 3 ∣ Nat.card K + 1 := by
       rw [hcardK]
-      exact CFSG.RankThree.PartTwo.Sec8.Item82OneProof.three_dvd_two_pow_add_one_of_odd hr
+      exact three_dvd_two_pow_add_one hr
     have hRinv : ∀ u ∈ othersSpace (x : V ≃ₗ[K] V).toLinearMap (X - 1),
         (x : V ≃ₗ[K] V) u ∈ othersSpace (x : V ≃ₗ[K] V).toLinearMap (X - 1) := by
       intro u hu

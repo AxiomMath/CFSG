@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2RowPieces
 import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelL39Out
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Mathlib.Data.Finset.Card
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -121,10 +127,10 @@ theorem exists_weakCT_of_pieces (hm : 3 ≤ m) {f : ℕ} (hF : Nat.card F = 2 ^ 
     refine ⟨θ'.range, θ', 1, rfl, ?_, Or.inl ⟨?_, ?_⟩⟩
     · rw [MonoidHom.ker_codRestrict]
       exact hθker
-    · rw [map_conj_one_inv_eq]
+    · rw [map_conj_one_inv]
       apply map_injective G₀.subtype_injective
       rw [hθ', hθ12, hUmap]
-    · rw [map_conj_one_inv_eq]
+    · rw [map_conj_one_inv]
       apply map_injective G₀.subtype_injective
       rw [hθ', hθ23, hUmap]
   have hgen : ⨆ i : Fin m, (U i).subgroupOf G₀ = ⊤ := by
@@ -306,7 +312,7 @@ theorem exists_globalField_compl (hset : StandardSetting G L) (hOut : Group.IsSo
     exact modelToG_blockSL_le_map (P a b hab) (Finset.subset_compl_iff_disjoint_right.2 hdis)
   have htG₀ : t ∈ normalizer (G₀ : Set G) := by
     rw [hG₀]
-    exact mem_normalizer_iSup_family fun _ => le_normalizer_complPieceCore e htC _
+    exact mem_normalizer_iSup fun _ => le_normalizer_complPieceCore e htC _
   obtain ⟨F', _, _, hF', ⟨ψ₁⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hmodel
   have : Fintype F' := Fintype.ofFinite F'
   have : Fintype F := Fintype.ofFinite F

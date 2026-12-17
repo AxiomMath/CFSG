@@ -79,9 +79,9 @@ theorem centralizer_nilpotent_of_finite_triangular_detector
     intro f
     have hGL : ((rho (s f) : TauCeti.upperTriangularGroup (Fin n) k) : GL (Fin n) k) *
         (a : GL (Fin n) k) =
-        (a : GL (Fin n) k) * TauCeti.diagGL (delta (f : A)) := by
+        (a : GL (Fin n) k) * Matrix.GeneralLinearGroup.diagonal (delta (f : A)) := by
       apply Units.ext
-      simpa only [MonoidHom.comp_apply, ha_mat, diagMat, TauCeti.diagGL_coe,
+      simpa only [MonoidHom.comp_apply, ha_mat, diagMat, Matrix.GeneralLinearGroup.coe_diagonal_apply,
         Units.val_mul] using hA0eq' f
     have hUT : rho (s f) * a =
         a * TauCeti.UpperTriangularGroup.diagonalHom (delta (f : A)) := by
@@ -131,7 +131,7 @@ theorem centralizer_nilpotent_of_finite_triangular_detector
           ((((rho' (s f) : TauCeti.upperTriangularGroup (Fin n) k) : GL (Fin n) k) :
             Matrix (Fin n) (Fin n) k)) := by
         simp only [diagMat, hrho'_s f, TauCeti.UpperTriangularGroup.coe_diagonalHom,
-          TauCeti.diagGL_coe]
+          Matrix.GeneralLinearGroup.coe_diagonal_apply]
       calc
         diagMat (f : A) *
             ((((rho' y0 : TauCeti.upperTriangularGroup (Fin n) k) : GL (Fin n) k) :

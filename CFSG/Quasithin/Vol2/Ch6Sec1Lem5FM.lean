@@ -3,6 +3,13 @@ module
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5FL
 public import CFSG.LieType.SteinbergBRSmallAltSylow
 public import CFSG.Quasithin.Vol2.Ch10SecECase1
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -16,41 +23,6 @@ section A6
 
 open Equiv
 
-theorem isSimpleGroup_alt_six_ch615 : IsSimpleGroup ↥(alternatingGroup (Fin 6)) :=
-  alternatingGroup.isSimpleGroup (by simp)
-
-theorem card_alt_six_ch615 : Nat.card ↥(alternatingGroup (Fin 6)) = 360 := by
-  have := two_mul_nat_card_alternatingGroup (α := Fin 6)
-  rw [Nat.card_perm, Nat.card_fin, show Nat.factorial 6 = 720 from rfl] at this
-  omega
-
-theorem not_isSolvable_alt_six_ch615 : ¬ Group.IsSolvable ↥(alternatingGroup (Fin 6)) := by
-  intro hs
-  have := isSimpleGroup_alt_six_ch615
-  have hc := IsSimpleGroup.comm_iff_isSolvable.mpr hs
-  have h := hc ⟨swap 0 1 * swap 1 2, Equiv.Perm.mem_alternatingGroup.mpr (by decide)⟩
-    ⟨swap 2 3 * swap 3 4, Equiv.Perm.mem_alternatingGroup.mpr (by decide)⟩
-  have h' := congrArg Subtype.val h
-  revert h'
-  decide
-
-theorem exists_eq_conj_alt_six_ch615 (α : MulAut ↥(alternatingGroup (Fin 6)))
-    (hα : Odd (orderOf α)) : ∃ g, α = MulAut.conj g := by
-  have hP := CFSG.LieType.SteinbergBR.SmallAlt.isPGroup_outer_six
-  have hinn : α ∈ CFSG.ComponentClassification.OuterAutomorphisms.inner
-      ↥(alternatingGroup (Fin 6)) := by
-    obtain ⟨k, hk⟩ := hP (QuotientGroup.mk'
-      (CFSG.ComponentClassification.OuterAutomorphisms.inner ↥(alternatingGroup (Fin 6))) α)
-    have hdvd := orderOf_map_dvd (QuotientGroup.mk'
-      (CFSG.ComponentClassification.OuterAutomorphisms.inner ↥(alternatingGroup (Fin 6)))) α
-    have h1 := Nat.Coprime.eq_one_of_dvd
-      (Nat.Coprime.pow_right k (hα.of_dvd_nat hdvd).coprime_two_right)
-      (orderOf_dvd_of_pow_eq_one hk)
-    rw [orderOf_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
-    exact h1
-  obtain ⟨g, hg⟩ := hinn
-  exact ⟨g, hg.symm⟩
-
 theorem selfNormalizing_alt_six_ch615 : ∀ S₀ : Subgroup ↥(alternatingGroup (Fin 6)),
     IsSylowTwoOf S₀ ⊤ → ∀ g, (∀ s ∈ S₀, g * s * g⁻¹ ∈ S₀) → g ∈ S₀ := by
   obtain ⟨P, hP⟩ := CFSG.LieType.SteinbergBR.SmallAlt.exists_selfNormalizing_six
@@ -63,19 +35,19 @@ theorem selfNormalizing_alt_six_ch615 : ∀ S₀ : Subgroup ↥(alternatingGroup
   have hP' : Subgroup.normalizer (((P : Subgroup ↥(alternatingGroup (Fin 6))) :
       Set ↥(alternatingGroup (Fin 6)))) = (P : Subgroup ↥(alternatingGroup (Fin 6))) := hP
   refine selfNormalizing_of_sylow_ch615 hPs fun g hg => ?_
-  have := mem_normalizer_of_conj_mem_l32_ch615 hg
+  have := mem_normalizer_of_forall hg
   rwa [hP'] at this
 
 theorem index_ge_six_alt_six_ch615 (R : Subgroup ↥(alternatingGroup (Fin 6))) (hR : R ≠ ⊤) :
     6 ≤ R.index := by
-  have := isSimpleGroup_alt_six_ch615
+  have := isSimpleGroup_alt6
   rcases (Subgroup.normalCore_normal R).eq_bot_or_eq_top with hb | ht
   · have hinj : Function.Injective
         (MulAction.toPermHom ↥(alternatingGroup (Fin 6)) (↥(alternatingGroup (Fin 6)) ⧸ R)) := by
       rw [← MonoidHom.ker_eq_bot_iff, ← Subgroup.normalCore_eq_ker, hb]
     have h := Nat.card_le_card_of_injective _ hinj
     rw [Nat.card_perm (α := ↥(alternatingGroup (Fin 6)) ⧸ R), ← Subgroup.index,
-      card_alt_six_ch615] at h
+      CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h
     by_contra hlt
     have h5 : R.index ≤ 5 := by omega
     have := Nat.factorial_le h5
@@ -89,7 +61,7 @@ theorem card_sylow_alt_six_ch615 {S₀ : Subgroup ↥(alternatingGroup (Fin 6))}
   change ¬ 2 ∣ S₀.relIndex ⊤ at hodd
   rw [Subgroup.relIndex_top_right] at hodd
   have h := S₀.card_mul_index
-  rw [card_alt_six_ch615] at h
+  rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hS2
   rw [hk] at h ⊢
   have hk9 : k < 9 := by
@@ -103,17 +75,17 @@ theorem mem_of_conj_mem_overgroup_alt_six_ch615 {S₀ : Subgroup ↥(alternating
     (hS₀ : IsSylowTwoOf S₀ ⊤) {R₀ : Subgroup ↥(alternatingGroup (Fin 6))} (hSR : S₀ ≤ R₀)
     (hRS : R₀ ≠ S₀) (hR : Group.IsSolvable ↥R₀) (g : ↥(alternatingGroup (Fin 6)))
     (hg : ∀ r ∈ R₀, g * r * g⁻¹ ∈ R₀) : g ∈ R₀ := by
-  have := isSimpleGroup_alt_six_ch615
+  have := isSimpleGroup_alt6
   have h8 := card_sylow_alt_six_ch615 hS₀
   have hRtop : R₀ ≠ ⊤ := fun h => by
     subst h
     have := hR
-    exact not_isSolvable_alt_six_ch615 (Group.isSolvable_of_surjective
+    exact not_isSolvable_alt_six (Group.isSolvable_of_surjective
       (f := (Subgroup.topEquiv : ↥(⊤ : Subgroup ↥(alternatingGroup (Fin 6))) ≃* _).toMonoidHom)
       (MulEquiv.surjective _))
   have hidxR := index_ge_six_alt_six_ch615 R₀ hRtop
   have hcR := R₀.card_mul_index
-  rw [card_alt_six_ch615] at hcR
+  rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hcR
   obtain ⟨k, hk⟩ : 8 ∣ Nat.card R₀ := h8 ▸ Subgroup.card_dvd_of_le hSR
   rw [hk] at hcR
   have hk1 : k ≠ 1 := fun h => hRS (Subgroup.eq_of_le_of_card_ge hSR (by rw [hk, h, h8])).symm
@@ -122,7 +94,7 @@ theorem mem_of_conj_mem_overgroup_alt_six_ch615 {S₀ : Subgroup ↥(alternating
     have := Nat.mul_le_mul (show 8 * 8 ≤ 8 * k by omega) hidxR
     omega
   set N := Subgroup.normalizer (R₀ : Set ↥(alternatingGroup (Fin 6))) with hN
-  have hgN : g ∈ N := mem_normalizer_of_conj_mem_l32_ch615 hg
+  have hgN : g ∈ N := mem_normalizer_of_forall hg
   have hRN : R₀ ≤ N := Subgroup.le_normalizer
   have hNtop : N ≠ ⊤ := fun h => by
     have hn : R₀.Normal := Subgroup.normalizer_eq_top_iff.mp h
@@ -132,7 +104,7 @@ theorem mem_of_conj_mem_overgroup_alt_six_ch615 {S₀ : Subgroup ↥(alternating
     · exact hRtop ht
   have hidxN := index_ge_six_alt_six_ch615 N hNtop
   have hcN := N.card_mul_index
-  rw [card_alt_six_ch615] at hcN
+  rw [CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hcN
   obtain ⟨j, hj⟩ := Subgroup.card_dvd_of_le hRN
   rw [hk] at hj
   rw [hj] at hcN
@@ -149,7 +121,7 @@ theorem mem_of_conj_mem_overgroup_alt_six_ch615 {S₀ : Subgroup ↥(alternating
 
 theorem dLemmaFacts_alt_six_ch615 {Γ : Type*} [Group Γ] [Finite Γ] {F : Subgroup Γ}
     (e : ↥F ≃* ↥(alternatingGroup (Fin 6))) : DLemmaFacts_ch615 F :=
-  dLemmaFacts_of_mulEquiv_ch615 e not_isSolvable_alt_six_ch615 exists_eq_conj_alt_six_ch615
+  dLemmaFacts_of_mulEquiv_ch615 e not_isSolvable_alt_six exists_eq_conj_alt_six_ch615
     selfNormalizing_alt_six_ch615 fun _ hS₀ _ hSR hRS hR g hg =>
       mem_of_conj_mem_overgroup_alt_six_ch615 hS₀ hSR hRS hR g hg
 
@@ -189,8 +161,8 @@ theorem commutator_sup_le_ch615 {G₁ G₂ : Subgroup Γ} (hc : ∀ a ∈ G₁, 
     (hab : ∀ a ∈ G₂, ∀ b ∈ G₂, a * b = b * a) : ⁅G₁ ⊔ G₂, G₁ ⊔ G₂⁆ ≤ G₁ := by
   rw [Subgroup.commutator_le]
   intro x hx y hy
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_commute_ch615 hc).mp hx
-  obtain ⟨c, hc', d, hd, rfl⟩ := (mem_sup_iff_of_commute_ch615 hc).mp hy
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hc).mp hx
+  obtain ⟨c, hc', d, hd, rfl⟩ := (mem_sup_iff_of_comm hc).mp hy
   have h1 : b * c = c * b := (hc c hc' b hb).symm
   have h2 : b * d = d * b := hab b hb d hd
   have h3 : d * a⁻¹ = a⁻¹ * d := by
@@ -221,16 +193,6 @@ theorem commutator_eq_self_ch615 {F : Subgroup Γ} (hs : IsSimpleGroup ↥F)
     · exact h
   exact Subgroup.isPerfect_iff.mp (Group.isPerfect_def.mpr hc)
 
-theorem conj_mem_commutator_ch615 {Gs : Subgroup Γ} {x : Γ}
-    (hx : x ∈ Subgroup.normalizer (Gs : Set Γ)) {c : Γ} (hc : c ∈ ⁅Gs, Gs⁆) :
-    x * c * x⁻¹ ∈ ⁅Gs, Gs⁆ := by
-  have hle : Gs.map (MulAut.conj x).toMonoidHom ≤ Gs := by
-    rintro _ ⟨g, hg, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hx g).mp hg
-  have h : x * c * x⁻¹ ∈ (⁅Gs, Gs⁆).map (MulAut.conj x).toMonoidHom := ⟨c, hc, rfl⟩
-  rw [Subgroup.map_commutator] at h
-  exact Subgroup.commutator_mono hle hle h
-
 variable [Finite Γ]
 
 theorem mem_normalizer_of_perfect_ch615 {Gs E G₁ : Subgroup Γ} (hG₁ : ⁅G₁, G₁⁆ = G₁)
@@ -247,7 +209,7 @@ theorem mem_normalizer_of_perfect_ch615 {Gs E G₁ : Subgroup Γ} (hG₁ : ⁅G�
   have hPG₁ : P ≤ G₁ := by
     rw [← hP]
     exact (Subgroup.commutator_mono hPE hPE).trans hE
-  exact mem_normalizer_of_conj_mem_l32_ch615 fun g hg => hPG₁ ⟨g, hg, rfl⟩
+  exact mem_normalizer_of_forall fun g hg => hPG₁ ⟨g, hg, rfl⟩
 
 omit [Finite Γ] in
 theorem le_commutator_of_outer_ch615 {Gs G₂ : Subgroup Γ} {t : Γ} (htGs : t ∈ Gs)
@@ -283,7 +245,7 @@ theorem mem_normalizer_of_eq_inf_ch615 {C G₁ G₂ : Subgroup Γ} {x : Γ} (hG�
     (hG₂c : ∀ y ∈ G₂, ∀ g ∈ G₁, y * g = g * y)
     (hxC : ∀ c ∈ C, x * c * x⁻¹ ∈ C) (hx₁ : x ∈ Subgroup.normalizer (G₁ : Set Γ)) :
     x ∈ Subgroup.normalizer (G₂ : Set Γ) := by
-  refine mem_normalizer_of_conj_mem_l32_ch615 fun y hy => hC _ (hxC y (hG₂ hy)) fun g hg => ?_
+  refine mem_normalizer_of_forall fun y hy => hC _ (hxC y (hG₂ hy)) fun g hg => ?_
   have hg' : x⁻¹ * g * x ∈ G₁ := by
     have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hx₁) g).mp hg
     simpa using this
@@ -310,45 +272,11 @@ theorem conj_eq_of_odd_of_card_three_ch615 {G₂ : Subgroup Γ} (h3 : Nat.card G
   have := congrArg (fun β : MulAut ↥G₂ => ((β ⟨y, hy⟩ : ↥G₂) : Γ)) hφ1
   simpa [hφ, Subgroup.normalizerMonoidHom_apply_apply_coe] using this
 
-omit [Finite Γ] in
-theorem commute_of_card_three_ch615 {G₂ : Subgroup Γ} (h3 : Nat.card G₂ = 3) :
-    ∀ a ∈ G₂, ∀ b ∈ G₂, a * b = b * a := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Finite ↥G₂ := Nat.finite_of_card_ne_zero (by rw [h3]; norm_num)
-  have : IsCyclic ↥G₂ := isCyclic_of_prime_card h3
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := ↥G₂)
-  intro a ha b hb
-  obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨a, ha⟩)
-  obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp (hg ⟨b, hb⟩)
-  have := (Commute.zpow_zpow_self g i j).eq
-  rw [hi, hj] at this
-  exact congrArg Subtype.val this
-
 end Case4
-
-theorem commV_mono_ch615 {W : Type*} [CommGroup W] {X Y : Subgroup (MulAut W)} (h : X ≤ Y) :
-    commV X ≤ commV Y :=
-  Subgroup.closure_mono fun _ ⟨x, hx, v, hv⟩ => ⟨x, h hx, v, hv⟩
-
-theorem fix_of_mem_commV_ch615 {W : Type*} [CommGroup W] {G₁ G₂ : Subgroup (MulAut W)}
-    (hc : ∀ a ∈ G₁, ∀ b ∈ G₂, a * b = b * a) (hinf : commV G₁ ⊓ commV G₂ = ⊥)
-    {g : MulAut W} (hg : g ∈ G₁) {w : W} (hw : w ∈ commV G₂) : g w = w := by
-  have h1 : g w * w⁻¹ ∈ commV G₁ := Subgroup.subset_closure ⟨g, hg, w, rfl⟩
-  have h2 : g w * w⁻¹ ∈ commV G₂ :=
-    (commV G₂).mul_mem (mem_commV_of_conj_ch615 (fun x hx => by
-      rw [hc g hg x hx, mul_inv_cancel_right]; exact hx) hw) ((commV G₂).inv_mem hw)
-  have h3 : g w * w⁻¹ ∈ commV G₁ ⊓ commV G₂ := ⟨h1, h2⟩
-  rw [hinf, Subgroup.mem_bot, mul_inv_eq_one] at h3
-  exact h3
 
 section Cx
 
 variable {G : Type} [Group G] [Finite G] {T M L V H : Subgroup G} {n : ℕ}
-
-omit [Finite G] in
-theorem val_mem_commutator_ch615 {U : Subgroup G} (hU : IsElemAbelian 2 U) {F : Subgroup G}
-    {w : IntMod U hU} (hw : w ∈ commV (autI hU F)) : w.val ∈ ⁅U, F⁆ :=
-  CFSG.Quasithin.Vol2.Ch10.SecE.val_mem_commutator_of_mem_commV hU hw
 
 end Cx
 
@@ -369,9 +297,9 @@ theorem exists_of_b56Case4_ch615 (c : Cx615C G T M L V H n) (hU : IsElemAbelian 
   have hXN : borelL T L ⊔ H ≤ Subgroup.normalizer (UX615 T L H : Set G) :=
     le_normalizer_conjClosure _ _
   have hs₁ : IsSimpleGroup ↥G₁ := by
-    have := isSimpleGroup_alt_six_ch615
+    have := isSimpleGroup_alt6
     exact e₁.isSimpleGroup
-  have hns₁ : ¬ Group.IsSolvable ↥G₁ := fun h => not_isSolvable_alt_six_ch615 (by
+  have hns₁ : ¬ Group.IsSolvable ↥G₁ := fun h => not_isSolvable_alt_six (by
     have := h
     exact Group.isSolvable_of_surjective (f := e₁.toMonoidHom) e₁.surjective)
   have hZ₁ := center_of_isSimpleGroup_ch615 hs₁ hns₁
@@ -388,7 +316,7 @@ theorem exists_of_b56Case4_ch615 (c : Cx615C G T M L V H n) (hU : IsElemAbelian 
     rw [hGs]
     exact Subgroup.mem_sup_right (Subgroup.mem_zpowers t)
   have htE : t ∈ Subgroup.normalizer ((G₁ ⊔ G₂ : Subgroup _) : Set (MulAut _)) := by
-    refine mem_normalizer_of_conj_mem_l32_ch615 fun y hy => ?_
+    refine mem_normalizer_of_forall fun y hy => ?_
     have hle : (G₁ ⊔ G₂).map (MulAut.conj t).toMonoidHom ≤ G₁ ⊔ G₂ := by
       rw [Subgroup.map_sup]
       refine sup_le_sup ?_ ?_
@@ -408,7 +336,7 @@ theorem exists_of_b56Case4_ch615 (c : Cx615C G T M L V H n) (hU : IsElemAbelian 
     fun x hx => mem_normalizer_of_eq_inf_ch615 hG₂c
       (fun y hy hyc => mem_of_commute_ch615 hcomm hZ₁ (hGsc hy) hyc)
       (fun y hy g hg => (hcomm g hg y hy).symm)
-      (fun _ hc => conj_mem_commutator_ch615 (B6.le_normalizer_ffJ _ hx) hc) (hXN₁ x hx)
+      (fun _ hc => conj_mem_commutator_of_mem_normalizer (B6.le_normalizer_ffJ _ hx) hc) (hXN₁ x hx)
   have hDsX : autI hU D ≤ autI hU (borelL T L ⊔ H) := autI_mono hU (hD.1.trans le_sup_left)
   have hDsodd : ∀ d ∈ autI hU D, Odd (orderOf d) := by
     have hodd : Odd (Nat.card (autI hU D)) := by
@@ -424,7 +352,7 @@ theorem exists_of_b56Case4_ch615 (c : Cx615C G T M L V H n) (hU : IsElemAbelian 
     intro y hy k hk
     have hkE : k ∈ G₁ ⊔ G₂ := hGsc (((c.le_commutator_ch615 hU).trans
       (Subgroup.commutator_mono (c.le_ffJ_ch615 hU).2 (c.le_ffJ_ch615 hU).1)) hk)
-    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_commute_ch615 hcomm).mp hkE
+    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hcomm).mp hkE
     have hya : y * a * y⁻¹ = a := by
       rw [← Subgroup.mem_centralizer_iff.mp (hDc hy) a ha, mul_inv_cancel_right]
     have e : y * (a * b) * y⁻¹ = (y * a * y⁻¹) * (y * b * y⁻¹) := by group
@@ -448,9 +376,9 @@ theorem exists_of_b56Case4_ch615 (c : Cx615C G T M L V H n) (hU : IsElemAbelian 
     rw [h, Subgroup.card_bot] at h4c
     norm_num at h4c
   obtain ⟨w, hwV, hw1, hwT⟩ := exists_fix_ch615 IntMod.sq_eq_one (c.isPGroup_autI_ch615 hU) hV₂
-    fun s hs w hw => mem_commV_of_conj_ch615
+    fun s hs w hw => commV_apply_mem_of_normalizes
       (fun x hx => (Subgroup.mem_normalizer_iff.mp (hXN₂ s (hTsX hs)) x).mp hx) hw
-  have hG₁w : ∀ g ∈ G₁, g w = w := fun g hg => fix_of_mem_commV_ch615 hcomm hdir.2 hg hwV
+  have hG₁w : ∀ g ∈ G₁, g w = w := fun g hg => S1417.apply_eq_of_mem_commV_of_commute hcomm hdir.2 hg hwV
   have hTX : T ≤ borelL T L ⊔ H := c.hH.1.1.trans le_sup_right
   have hUT : UX615 T L H ≤ T :=
     c.U_red_ch615.1.trans (F7.isSylowTwoOf_pCoreOf_le (c.hyp.toHyp5_0_1.isSylowTwoOf hTX))
@@ -470,7 +398,7 @@ theorem exists_of_b56Case4_ch615 (c : Cx615C G T M L V H n) (hU : IsElemAbelian 
     mem_quasithinOmegaOneCenter_iff.mpr ⟨hUT hzU, hzC, hz2⟩
   have hz1 : z ≠ 1 := fun h => hw1 (IntMod.val_injective (by rw [← hz, h, IntMod.val_one]))
   have hzc : z ∈ ⁅UX615 T L H, borelL T L ⊔ H⁆ :=
-    val_mem_commutator_ch615 hU (commV_mono_ch615 (hG₂Gs.trans hGsX) hwV)
+    Vol2.Ch10.SecE.val_mem_commutator_of_mem_commV hU (Mat.commV_mono_mat (hG₂Gs.trans hGsX) hwV)
   obtain ⟨⟨dG, hdN⟩, hdGD, rfl⟩ := (mem_autI hU).mp hdD
   have hdG1 : dG ≠ 1 := fun h => hd1 (by
     have : (⟨dG, hdN⟩ : ↥(Subgroup.normalizer (UX615 T L H : Set G))) = 1 := Subtype.ext h

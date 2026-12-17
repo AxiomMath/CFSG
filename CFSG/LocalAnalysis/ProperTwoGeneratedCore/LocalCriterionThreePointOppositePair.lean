@@ -28,23 +28,6 @@ variable {G : Type*} [Group G]
   (oddCore (oppositePairStabilizer H z beta)).map
     (oppositePairStabilizer H z beta).subtype
 
-theorem original_pair_flip_exists [Finite G]
-    {H : Subgroup G} {z : G} (h : InvolutionPointLocalEmbedding H z)
-    (beta : rightCosetSpace H) (hbeta : beta ≠ rightCosetMk H 1) :
-    (rightPairFlipFiber H z beta).Nonempty := by
-  have hzclass : z ∈ conjugacyWithin H z := by
-    refine ⟨1, ?_⟩
-    simp only [Subgroup.coe_one, inv_one, one_mul, mul_one]
-  let : Nonempty (conjugacyWithin H z) := ⟨⟨z, hzclass⟩⟩
-  have hpositive : 0 < Nat.card (conjugacyWithin H z) := Nat.card_pos
-  by_contra hempty
-  have heq : rightPairFlipFiber H z beta = ∅ := Set.not_nonempty_iff_eq_empty.mp hempty
-  have hcard := (involution_point_uniform_pair_flips h beta hbeta).1
-  rw [heq] at hcard
-  have hzero : Nat.card (conjugacyWithin H z) = 0 := by
-    simpa using hcard.symm
-  omega
-
 theorem triple_stabilizer_le_opposite_pair (H : Subgroup G) (z : G)
     (beta : rightCosetSpace H) :
     triplePointStabilizer H z beta ≤ oppositePairStabilizer H z beta :=
@@ -69,7 +52,7 @@ theorem opposite_pair_flip_class_card [Finite G]
     (beta : rightCosetSpace H) (hbeta : beta ≠ rightCosetMk H 1) :
     Nat.card (conjugacyWithin (oppositePairStabilizer H z beta) z) =
       Nat.card (conjugacyWithin H z) := by
-  refine Quotient.inductionOn' beta (fun x hbeta => ?_) hbeta
+  refine Quotient.inductionOn beta (fun x hbeta => ?_) hbeta
   let Hx := rightConjugate H x
   let beta₀ := rightCosetMk Hx z
   have hx := local_embedding_right_conjugate h x
@@ -103,7 +86,7 @@ theorem opposite_pair_eq_z_centralizer_mul_odd_core [Finite G]
     (oppositePairStabilizer H z beta : Set G) =
       (oppositePairStabilizer H z beta ⊓ Subgroup.centralizer ({z} : Set G) : Set G) *
         (oppositePairOddCore H z beta : Set G) := by
-  refine Quotient.inductionOn' beta (fun x hbeta => ?_) hbeta
+  refine Quotient.inductionOn beta (fun x hbeta => ?_) hbeta
   let Hx := rightConjugate H x
   let beta₀ := rightCosetMk Hx z
   let F := pairPointStabilizer Hx beta₀
@@ -173,7 +156,7 @@ theorem opposite_pair_order_eq_pair [Finite G]
     (hzcenter : (⟨z, hzS⟩ : (S : Subgroup G)) ∈ Subgroup.center (S : Subgroup G))
     (beta : rightCosetSpace H) (hbeta : beta ≠ rightCosetMk H 1) :
     Nat.card (oppositePairStabilizer H z beta) = Nat.card (pairPointStabilizer H beta) := by
-  obtain ⟨t, ht⟩ := original_pair_flip_exists h beta hbeta
+  obtain ⟨t, ht⟩ := ShultStronglyClosedTI.localPointHull_pair_flip_nonempty h beta hbeta
   let C := Subgroup.centralizer ({z} : Set G)
   have hF := C.relIndex_mul_card (oppositePairStabilizer H z beta)
   have hB := C.relIndex_mul_card (pairPointStabilizer H beta)

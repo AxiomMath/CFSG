@@ -5,6 +5,7 @@ public import CFSG.Assembly.Defs
 public import CFSG.HardMathSupport.Timmesfeld.Proving.GLAPPrimeCoreBasics
 public import CFSG.RankThree.PartOne.KS.PKitLines
 public import CFSG.Sporadic.SmallOddCore.GroupFacts
+import CFSG.Mathlib.Data.ZMod.Basic
 
 public section
 
@@ -54,10 +55,6 @@ section Hyperplanes
 
 variable {p k : ℕ} [hp : Fact p.Prime]
 
-omit hp in
-theorem card_vec : Nat.card (Multiplicative (Fin k → ZMod p)) = p ^ k := by
-  rw [Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_zmod, Nat.card_fin]
-
 theorem ofAdd_eq_prod (a : Fin k → ZMod p) :
     Multiplicative.ofAdd a =
       ∏ i, (Multiplicative.ofAdd (Pi.single i (1 : ZMod p))) ^ (a i).val := by
@@ -85,7 +82,7 @@ theorem exists_dot_eq_zero_imp_mem {G : Type*} [Group G]
     exact (pow_pos hp.out.pos k).ne' hcard.symm
   have hidx : W.index = p := by
     have h1 := W.card_mul_index
-    rw [hWB, card_vec, ← hcard] at h1
+    rw [hWB, ggKGTr_card_multiplicative, ← hcard] at h1
     exact Nat.eq_of_mul_eq_mul_left hBpos h1
   have hmemW : ∀ a : Fin k → ZMod p, Multiplicative.ofAdd a ∈ W → φ (Multiplicative.ofAdd a) ∈ B :=
     fun a ha => ha
@@ -194,11 +191,6 @@ theorem list_prod_map_mul_of_commute {ι : Type*} (l : List ι) (f g : ι → G)
       exact h i List.mem_cons_self j (List.mem_cons_of_mem _ hj)
     rw [mul_assoc, ← mul_assoc (g i), Commute.eq hc, mul_assoc, mul_assoc]
 
-theorem pow_val_add_of_pow_eq_one [NeZero p] {x : G} (hx : x ^ p = 1) (m n : ZMod p) :
-    x ^ (m + n).val = x ^ m.val * x ^ n.val := by
-  rw [← pow_add, ZMod.val_add]
-  conv_rhs => rw [← Nat.div_add_mod (m.val + n.val) p, pow_add, pow_mul, hx, one_pow, one_mul]
-
 @[expose] def vecProd (d : Fin k → G) (a : Fin k → ZMod p) : G :=
   ((List.finRange k).map fun i => d i ^ (a i).val).prod
 
@@ -209,7 +201,7 @@ theorem vecProd_add [NeZero p] {d : Fin k → G} (hcomm : ∀ i j, Commute (d i)
       Commute (d i ^ (b i).val) (d j ^ (a j).val) := fun i _ j _ => (hcomm i j).pow_pow _ _
   unfold vecProd
   rw [← list_prod_map_mul_of_commute _ _ _ hc]
-  simp only [Pi.add_apply, pow_val_add_of_pow_eq_one (hpow _)]
+  simp only [Pi.add_apply, RankThree.PartTwo.Sec4.Census.pow_val_add_of_pow_eq_one (hpow _)]
 
 theorem vecProd_zero (d : Fin k → G) : vecProd d (0 : Fin k → ZMod p) = 1 := by
   unfold vecProd
@@ -227,26 +219,6 @@ theorem vecProdHom_apply [NeZero p] {d : Fin k → G} (hcomm : ∀ i j, Commute 
     vecProdHom d hcomm hpow (Multiplicative.ofAdd a) = vecProd d a := rfl
 
 end VecProd
-
-theorem exists_conj_mem_of_full {G : Type*} [Group G] {p : ℕ} [Fact p.Prime] {P Q : Subgroup G}
-    [Finite P] (hQP : Q ≤ P) (hQ : Nat.card Q = p ^ (Nat.card P).factorization p) {x : G}
-    (hx : x ∈ P) (hxo : orderOf x = p) : ∃ g ∈ P, g⁻¹ * x * g ∈ Q := by
-  let S0 : Sylow p P := Sylow.ofCard (Q.subgroupOf P)
-    (by rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQP).toEquiv, hQ])
-  let x' : P := ⟨x, hx⟩
-  have hx'o : orderOf x' = p := by rw [Subgroup.orderOf_mk]; exact hxo
-  have hpg : IsPGroup p (Subgroup.zpowers x') :=
-    IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx'o, pow_one])
-  obtain ⟨S, hS⟩ := hpg.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq P S0 S
-  have hmem : x' ∈ ((g • S0 : Sylow p P) : Subgroup P) := by
-    rw [hg]
-    exact hS (Subgroup.mem_zpowers x')
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem, ← map_inv,
-    MulAut.smul_def, MulAut.conj_apply, inv_inv] at hmem
-  refine ⟨g, g.2, ?_⟩
-  have : ((g⁻¹ * x' * g : P) : G) ∈ Q := hmem
-  simpa using this
 
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates CFSG.Certificates.Native
   CFSG.RankThree.Native CFSG.RankThree.PartOne CFSG.Monster.B.Fischer

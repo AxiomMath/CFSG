@@ -61,12 +61,8 @@ theorem exists_two_subgroup_normalized {Y : Type*} [Group Y] [Finite Y]
       have h := (mem_normalizer_iff.mp hw) (π u)
       simp only [hU, Subgroup.mem_comap, map_mul, map_inv] at h ⊢
       exact h
-    exact CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    exact Holt.General.NoRelevant.normalizer_le_normalizer_map
       (S : Subgroup U) hwU
-
-theorem isElemAbelian_map {G G' : Type*} [Group G] [Group G'] (f : G →* G') {p : ℕ}
-    {K : Subgroup G} (hK : CFSG.Open.IsElemAbelian p K) :
-    CFSG.Open.IsElemAbelian p (K.map f) := CFSG.Open.IsElemAbelian.map hK _
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -107,7 +103,7 @@ theorem pRank_normalizer_le_two_of_not_dvd (he : CFSG.Open.evenRank G ≤ 2) {Y 
     rw [Subgroup.card_map_of_injective Y.subtype_injective, hPcard, hEcard]
   have hR₂' : R₂.map Y.subtype ≠ ⊥ := fun h =>
     hR₂ ((Subgroup.map_eq_bot_iff_of_injective _ Y.subtype_injective).mp h)
-  exact le_two_of_evenRank_le_two he hR₂' (hR₂2.map _) hr hr2 (isElemAbelian_map _ hPel) hP'N
+  exact le_two_of_evenRank_le_two he hR₂' (hR₂2.map _) hr hr2 (HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map _ hPel) hP'N
     hP'card
 
 end CFSG.SectionRank.QTK

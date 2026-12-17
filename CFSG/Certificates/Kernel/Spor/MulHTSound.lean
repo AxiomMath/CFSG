@@ -9,6 +9,9 @@ import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Spor.RawOrbHead
 import CFSG.Certificates.Kernel.Spor.RawOrbGrp
+import CFSG.Init.Data.Array.Basic
+import CFSG.Certificates.Kernel.Spor.VOrbSound
+import CFSG.Shared.Mathlib.Data.Nat.Basic_2
 
 public section
 
@@ -42,7 +45,7 @@ theorem penumPtT_spec {n w m nw k cnt cap i : Nat} {conj : Bool}
     refine ⟨h1, h1', h2, Nat.eq_of_beq_eq_true h3, fun hc => ?_⟩
     have hc' : Nat.succ i < cnt := hc
     simp only [hc', ↓reduceIte] at h4
-    exact lexLtK_iffH.1 h4
+    exact PEnum.lexLtK_iff'.1 h4
   · have hb : Nat.blt i cap = true := Nat.blt_eq.mpr hic
     rw [CFSG.KS.Raw.Orb.bIf_eq, hb] at hpos
     simp only [↓reduceIte] at hpos
@@ -58,7 +61,7 @@ theorem penumPtT_spec {n w m nw k cnt cap i : Nat} {conj : Bool}
         Bool.eq_false_iff.2 fun h => h0 (Nat.eq_of_beq_eq_true h)
       rw [e] at h3
       intro hl
-      rw [← lexLtK_iffH] at hl
+      rw [← PEnum.lexLtK_iff'] at hl
       rw [hl] at h3
       exact absurd h3 (by decide)
 
@@ -71,7 +74,7 @@ theorem mulTreeT_of {n cnt cap : Nat} {gens : Array Table} {key : Table → UInt
         true := by
   unfold mulTreeOK
   simp only [Bool.and_eq_true, decide_eq_true_eq, Array.size_ofFn]
-  refine ⟨⟨R.pos_cnt, ?_⟩, allInH_of fun i h1 h2 => ?_⟩
+  refine ⟨⟨R.pos_cnt, ?_⟩, SporSch.LySyl.allIn_of fun i h1 h2 => ?_⟩
   · rw [ofFnH_get _ R.pos_cnt, R.root_eq]
     exact tblEqH_self n _
   · obtain ⟨a1, a2, a3⟩ := R.tree i (by omega) h2

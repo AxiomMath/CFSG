@@ -3,6 +3,9 @@ module
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabBFiveCentSeven
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporTh7
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS1011I1416Small
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -25,7 +28,7 @@ theorem card_centralizer_dvd_four_mul_of_cover {Y R : Type*} [Group Y] [Group R]
     (hR : ∀ s : R, orderOf s = 7 → Nat.card (centralizer ({s} : Set R)) ∣ N)
     {y : Y} (hy : orderOf y = 7) : Nat.card (centralizer ({y} : Set Y)) ∣ 4 * N := by
   have : Y'.Normal := Subgroup.normal_of_index_eq_two hY'
-  have hyY' : y ∈ Y' := mem_of_index_two_of_odd hY' (by rw [hy]; decide)
+  have hyY' : y ∈ Y' := mem_of_odd_of_index_two hY' (by rw [hy]; decide)
   let q : Y' →* R := φ.toMonoidHom.comp (QuotientGroup.mk' (Z.subgroupOf Y'))
   have hker : ∀ g : Y', q g = 1 ↔ (g : Y) ∈ Z := by
     intro g
@@ -89,7 +92,7 @@ theorem card_centralizer_seven_B_dvd
   have hα : BabyInv 0 alphaB :=
     babyInv_zero_of_rank_1860 (orderOf_eq_prime P.alpha_sq P.alpha_ne) P.alpha_rank
   have hxS : orderOf xSeven = 7 := orderOf_eq_prime P.x_pow P.x_ne
-  rw [CFSG.Monster.Existence.natCard_centralizer_eq_of_isConj
+  rw [natCard_centralizer_eq_of_isConj
     (CFSG.HardMathSupport.Timmesfeld.SporadicBalance.bSeven_isConj hx hxS)]
   obtain ⟨ψ⟩ := nonempty_centralizer_mulEquiv_Eam CFSG.Monster.Existence.babyTableIII hα
   have : Finite ↥CFSG.Monster.B.TwoA.Amalgam.Eam := Finite.of_equiv _ ψ.toEquiv

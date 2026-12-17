@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.Elementary
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.SignalizerPerm
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -37,11 +39,6 @@ private theorem sq_eq_one_of_mem_map_conj {E : Subgroup J} (hE2 : ∀ x ∈ E, x
     ∀ x ∈ E.map (MulAut.conj g).toMonoidHom, x ^ 2 = 1 := by
   rintro _ ⟨y, hy, rfl⟩
   rw [← map_pow, hE2 y hy, map_one]
-
-omit hJ in
-private theorem card_map_conj (E : Subgroup J) (g : J) :
-    Nat.card (E.map (MulAut.conj g).toMonoidHom) = Nat.card E :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
 
 theorem exists_le_sylow (T : Sylow 2 J) :
     ∃ E : Subgroup J, E ≤ T ∧ (∀ x ∈ E, x ^ 2 = 1) ∧ Nat.card E = 16 := by
@@ -85,7 +82,7 @@ theorem exists_le_centralizer {s : J} (hs : orderOf s = 2) :
   refine ⟨(ANineEZero.comap (proj e)).map (MulAut.conj g).toMonoidHom, ?_,
     sq_eq_one_of_mem_map_conj hE2 g, by rw [card_map_conj, hJ.card_comap_aNineEZero e]⟩
   rintro _ ⟨y, hy, rfl⟩
-  have hyx : y * x = x * y := (commute_of_sq_eq_one_of_mul_sq_eq_one (hE2 y hy) (hE2 x hxE)
+  have hyx : y * x = x * y := (commute_of_sq_mul_eq_one (hE2 y hy) (hE2 x hxE)
     (hE2 _ (Subgroup.mul_mem _ hy hxE))).eq
   rw [Subgroup.mem_centralizer_singleton_iff]
   change g * y * g⁻¹ * (g * x * g⁻¹) = g * x * g⁻¹ * (g * y * g⁻¹)

@@ -7,6 +7,7 @@ public import CFSG.ClassicalGroups.Orthogonal.EichlerNonsingularTwo
 import CFSG.ClassicalGroups.Orthogonal.EichlerBlockInvolution
 import CFSG.ClassicalGroups.Orthogonal.EichlerBlockTwoSubgroup
 import CFSG.LocalAnalysis.StandardType.GGSummandStructBasic
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -32,7 +33,7 @@ private theorem omegaSixBlockVia_orthPointVia {ι : Type} [Fintype ι] [Decidabl
     OrthPointVia Q K V r := by
   obtain ⟨φ, W, E, H, hφrange, hφker, hBlockOn, hHmap, hperp, hW⟩ := hBlock
   obtain ⟨hrV, hVJ, hElem, hVcard, hrne, hVconj⟩ := hFour
-  have hF : ∀ a : GaloisField 2 1, a = 0 ∨ a = 1 := rck1416_gf2_eq_zero_or_one
+  have hF : ∀ a : GaloisField 2 1, a = 0 ∨ a = 1 := gf2_eq_zero_or_one
   have hcommV : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a :=
     isMulCommutative_iff_of_setLike.mp hElem.1
   have hsqV : ∀ x ∈ V, x * x = 1 := by

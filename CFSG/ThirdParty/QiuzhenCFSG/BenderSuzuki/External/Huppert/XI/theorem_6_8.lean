@@ -18,6 +18,8 @@ import Mathlib.FieldTheory.Finite.GaloisField
 import Mathlib.RingTheory.IntegralDomain
 import Mathlib.RingTheory.SimpleModule.Basic
 import Mathlib.NumberTheory.LegendreSymbol.QuadraticChar.Basic
+import CFSG.Mathlib.Algebra.Group.Pointwise.Set.Card
+import CFSG.Mathlib.Topology.Compactification.OnePoint.ProjectiveLine
 
 namespace CFSG
 end CFSG
@@ -249,52 +251,6 @@ private theorem huppert_XI_6_8_scalar_coordinates
   · intro d x
     simpa [eAdd, scalar, scalarUnitsA] using
       congrArg eAtoK (heAddA_scalar d x)
-private theorem xi68_actor_card_dvd_group_card_sub_one
-    {A V : Type*} [Group A] [Finite A] [Group V] [Finite V]
-    [MulDistribMulAction A V]
-    (hfree : ∀ a : A, a ≠ 1 → ∀ v : V, a • v = v → v = 1) :
-    Nat.card A ∣ Nat.card V - 1 := by
-  classical
-  let V0 := {v : V // v ≠ 1}
-  let : MulAction A V0 :=
-    { smul := fun a v => ⟨a • (v : V), by
-        intro h
-        apply v.2
-        have h' := congrArg (fun x : V => a⁻¹ • x) h
-        simpa using h'⟩
-      one_smul := by
-        intro v
-        apply Subtype.ext
-        change (1 : A) • (v : V) = (v : V)
-        simp
-      mul_smul := by
-        intro a b v
-        apply Subtype.ext
-        change (a * b) • (v : V) = a • (b • (v : V))
-        rw [mul_smul] }
-  have hstab : ∀ v : V0, MulAction.stabilizer A v = ⊥ := by
-    intro v
-    rw [eq_bot_iff]
-    intro a ha
-    have hav : a • v = v := by
-      simpa [MulAction.mem_stabilizer_iff] using ha
-    by_contra ha1
-    have hane : a ≠ 1 := by
-      intro h
-      apply ha1
-      simp [h]
-    exact v.2 (hfree a hane (v : V) (congrArg Subtype.val hav))
-  have hcard := Nat.card_congr (MulAction.selfEquivOrbitsQuotientProd hstab)
-  have hcardV0 : Nat.card V0 = Nat.card V - 1 := by
-    let : Fintype V := Fintype.ofFinite V
-    let : Fintype V0 := Fintype.ofFinite V0
-    rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card]
-    change Fintype.card {v : V // v ≠ 1} = Fintype.card V - 1
-    simp
-  rw [hcardV0, Nat.card_prod] at hcard
-  exact ⟨Nat.card (Quotient (MulAction.orbitRel A V0)), by
-    rw [mul_comm]
-    exact hcard⟩
 
 /-- Under a coprime action on a finite solvable group, trivial fixed points
 remain trivial after quotienting by the commutator subgroup. -/
@@ -343,7 +299,7 @@ private theorem huppert_XI_6_8_elementary_kernel
     have hxbot : (x : H) ∈ (⊥ : Subgroup H) := by simpa [hcent] using hxcent
     exact Subtype.ext (by simpa using hxbot)
   have hdivMap : Nat.card D ∣ Nat.card Ωmap - 1 :=
-    xi68_actor_card_dvd_group_card_sub_one hfree
+    Glauberman.Dickson.h826_card_actor_dvd_group_card_sub_one hfree
   have hΩmapCard : Nat.card Ωmap = Nat.card Ω := by
     simpa [Ωmap] using
       (Subgroup.card_map_of_injective (K := Ω) (f := F.subtype)
@@ -493,7 +449,7 @@ private theorem huppert_XI_6_8_irreducible_complement_action
     apply Additive.toMul.injective
     exact hxone
   have hdiv : Nat.card D ∣ Nat.card (Multiplicative W) - 1 :=
-    xi68_actor_card_dvd_group_card_sub_one hfreeW
+    Glauberman.Dickson.h826_card_actor_dvd_group_card_sub_one hfreeW
   have hWgt : 1 < Nat.card W := Finite.one_lt_card
   have hDle : Nat.card D ≤ Nat.card W - 1 := by
     apply Nat.le_of_dvd (Nat.sub_pos_of_lt hWgt)
@@ -747,74 +703,6 @@ private theorem huppert_XI_6_8_odd_theta_inverse
       theta x = x⁻¹ * (x * theta x) := by group
       _ = x⁻¹ * c := by rw [hxy]
       _ = c * x⁻¹ := mul_comm _ _
-private theorem xi68_gl2_scalar_smul_onePoint
-    (K : Type*) [Field K] [DecidableEq K]
-    (a : Kˣ) (x : OnePoint K) :
-    Matrix.GeneralLinearGroup.scalar (Fin 2) a • x = x := by
-  cases x with
-  | infty =>
-      rw [OnePoint.smul_infty_eq_self_iff]
-      simp
-  | coe x =>
-      rw [OnePoint.smul_some_eq_ite]
-      simp [Units.ne_zero]
-
-private theorem xi68_gl2_mem_center_of_onePoint_trivial
-    (K : Type*) [Field K] [DecidableEq K]
-    (g : GL (Fin 2) K) (hfix : ∀ x : OnePoint K, g • x = x) :
-    g ∈ Subgroup.center (GL (Fin 2) K) := by
-  have h10 : g 1 0 = 0 :=
-    OnePoint.smul_infty_eq_self_iff.mp (hfix (OnePoint.infty : OnePoint K))
-  have hzero := hfix (↑(0 : K) : OnePoint K)
-  rw [OnePoint.smul_some_eq_ite] at hzero
-  have h11 : g 1 1 ≠ 0 := by
-    intro h
-    simp [h10, h] at hzero
-  have h01 : g 0 1 = 0 := by
-    simp [h10, h11] at hzero
-    exact hzero
-  have hone := hfix (↑(1 : K) : OnePoint K)
-  rw [OnePoint.smul_some_eq_ite] at hone
-  have hdiag : g 0 0 = g 1 1 := by
-    simp [h10, h01, h11] at hone
-    exact (div_eq_one_iff_eq h11).mp hone
-  apply Matrix.GeneralLinearGroup.mem_center_iff_val_mem_range_scalar.mpr
-  refine ⟨g 0 0, ?_⟩
-  symm
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.scalar_apply, h10, h01, hdiag]
-
-private theorem xi68_gl2_onePointPermHom_ker
-    (K : Type*) [Field K] [DecidableEq K] :
-    (MulAction.toPermHom (GL (Fin 2) K) (OnePoint K)).ker =
-      Subgroup.center (GL (Fin 2) K) := by
-  ext g
-  rw [MonoidHom.mem_ker]
-  constructor
-  · intro hg
-    apply xi68_gl2_mem_center_of_onePoint_trivial K g
-    intro x
-    simpa using DFunLike.congr_fun hg x
-  · intro hg
-    rcases Matrix.GeneralLinearGroup.mem_center_iff_val_mem_range_scalar.mp hg with
-      ⟨a, ha⟩
-    rw [Equiv.Perm.ext_iff]
-    intro x
-    have ha0 : a ≠ 0 := by
-      intro ha0
-      have hgzero : (g : Matrix (Fin 2) (Fin 2) K) = 0 := by
-        rw [← ha]
-        simp [ha0]
-      exact Units.ne_zero g hgzero
-    let aUnit : Kˣ := Units.mk0 a ha0
-    have hu : Matrix.GeneralLinearGroup.scalar (Fin 2) aUnit = g := by
-      apply Units.ext
-      change Matrix.scalar (Fin 2) (aUnit : K) =
-        (g : Matrix (Fin 2) (Fin 2) K)
-      simpa [aUnit] using ha
-    rw [← hu]
-    exact xi68_gl2_scalar_smul_onePoint K aUnit x
 
 private noncomputable def xi68_pgl2_onePointPermHom
     (K : Type*) [Field K] [DecidableEq K] :
@@ -822,7 +710,7 @@ private noncomputable def xi68_pgl2_onePointPermHom
   Matrix.ProjGenLinGroup.lift
     (MulAction.toPermHom (GL (Fin 2) K) (OnePoint K)) (by
       ext a x
-      exact xi68_gl2_scalar_smul_onePoint K a x)
+      exact xi26_gl2_scalar_smul_onePoint K a x)
 
 private theorem xi68_pgl2_onePointPermHom_injective
     (K : Type*) [Field K] [DecidableEq K] :
@@ -836,7 +724,7 @@ private theorem xi68_pgl2_onePointPermHom_injective
     simpa [xi68_pgl2_onePointPermHom] using hq
   apply (inv_mul_eq_one).mp
   rw [← map_inv, ← map_mul, ← MonoidHom.mem_ker,
-    Matrix.ProjGenLinGroup.ker_mk, ← xi68_gl2_onePointPermHom_ker,
+    Matrix.ProjGenLinGroup.ker_mk, ← xi26_gl2_onePointPermHom_ker,
     MonoidHom.mem_ker]
   change MulAction.toPermHom (GL (Fin 2) K) (OnePoint K) (g1⁻¹ * g2) = 1
   rw [map_mul, map_inv, hperm]
@@ -1622,7 +1510,7 @@ private theorem huppert_XI_6_8_even_complement_commutative
       _ = 1 := by simpa [mul_assoc] using hss
   have htsorder : orderOf ts = 2 := orderOf_eq_prime htssq htsne
   have htseq : ts = t :=
-    frobenius_complement_involutions_eq F D hFrob ts t htsorder htorder
+    xi1115_frobenius_complement_involutions_eq F D hFrob ts t htsorder htorder
   have hstcomm : s * tG = tG * s := by
     have hconj := congrArg (fun x : D => (((x : H) : G))) htseq
     change s * tG * s = tG at hconj
@@ -2701,73 +2589,6 @@ private theorem huppert_XI_6_8_even_swap_coordinates
         rw [Units.val_inv_eq_inv_val]
         change (-1 : K) * x⁻¹ = -x⁻¹
         ring
-set_option backward.isDefEq.respectTransparency false in
-private theorem huppert_XI_6_8_sharpTriple_of_card_eq_descFactorial
-    {G : Type u} {Omega : Type v}
-    [Group G] [Finite G] [MulAction G Omega] [Fintype Omega]
-    (hcard : Nat.card G = (Fintype.card Omega).descFactorial 3)
-    (hat_most_two_fixed_points :
-      ∀ g : G, g ≠ 1 → ∀ a b c : Omega,
-        a ≠ b → a ≠ c → b ≠ c →
-          ¬ (g • a = a ∧ g • b = b ∧ g • c = c)) :
-    ∀ a b c a' b' c' : Omega,
-      a ≠ b → a ≠ c → b ≠ c →
-      a' ≠ b' → a' ≠ c' → b' ≠ c' →
-      ∃! g : G, g • a = a' ∧ g • b = b' ∧ g • c = c' := by
-  classical
-  intro a b c a' b' c' hab hac hbc ha'b' ha'c' hb'c'
-  let source : Fin 3 ↪ Omega :=
-    ⟨![a, b, c], by
-      intro i j hij
-      fin_cases i <;> fin_cases j <;> simp_all⟩
-  let target : Fin 3 ↪ Omega :=
-    ⟨![a', b', c'], by
-      intro i j hij
-      fin_cases i <;> fin_cases j <;> simp_all⟩
-  let orbit : G → (Fin 3 ↪ Omega) := fun g =>
-    source.trans (MulAction.toPermHom G Omega g).toEmbedding
-  have horbit_inj : Function.Injective orbit := by
-    intro g h hgh
-    have hga : g • a = h • a := by
-      have hx := congrArg (fun e : Fin 3 ↪ Omega => e 0) hgh
-      simpa [orbit, source] using hx
-    have hgb : g • b = h • b := by
-      have hx := congrArg (fun e : Fin 3 ↪ Omega => e 1) hgh
-      simpa [orbit, source] using hx
-    have hgc : g • c = h • c := by
-      have hx := congrArg (fun e : Fin 3 ↪ Omega => e 2) hgh
-      simpa [orbit, source] using hx
-    have hfixa : (h⁻¹ * g) • a = a := by
-      rw [mul_smul, hga, inv_smul_smul]
-    have hfixb : (h⁻¹ * g) • b = b := by
-      rw [mul_smul, hgb, inv_smul_smul]
-    have hfixc : (h⁻¹ * g) • c = c := by
-      rw [mul_smul, hgc, inv_smul_smul]
-    have hone : h⁻¹ * g = 1 := by
-      by_contra hne
-      exact hat_most_two_fixed_points (h⁻¹ * g) hne a b c hab hac hbc
-        ⟨hfixa, hfixb, hfixc⟩
-    exact (inv_mul_eq_one.mp hone).symm
-  have horbitCard : Nat.card G = Nat.card (Fin 3 ↪ Omega) := by
-    calc
-      Nat.card G = (Fintype.card Omega).descFactorial 3 := hcard
-      _ = Fintype.card (Fin 3 ↪ Omega) := by
-        rw [Fintype.card_embedding_eq, Fintype.card_fin]
-      _ = Nat.card (Fin 3 ↪ Omega) := Nat.card_eq_fintype_card.symm
-  have horbitSurj : Function.Surjective orbit :=
-    ((Nat.bijective_iff_injective_and_card orbit).2
-      ⟨horbit_inj, horbitCard⟩).2
-  obtain ⟨g, hg⟩ := horbitSurj target
-  refine ⟨g, ?_, ?_⟩
-  · have h0 := congrArg (fun e : Fin 3 ↪ Omega => e 0) hg
-    have h1 := congrArg (fun e : Fin 3 ↪ Omega => e 1) hg
-    have h2 := congrArg (fun e : Fin 3 ↪ Omega => e 2) hg
-    simpa [orbit, source, target] using And.intro h0 (And.intro h1 h2)
-  · intro h hh
-    apply horbit_inj
-    rw [hg]
-    ext i
-    fin_cases i <;> simp [orbit, source, target, hh]
 
 private theorem huppert_XI_6_8_complement_card_eq_half_arithmetic
     (n d : ℕ) (hn : 1 < n) (hd : 0 < d)
@@ -2825,14 +2646,14 @@ public theorem huppert_XI_6_8_complement_card_eq_half
   let n := Nat.card F
   let d := Nat.card D
   obtain ⟨hOmegaCard, _hstabCard, hGcard, hdiv⟩ :=
-    huppert_XI_6_1_action_parameters htwo_transitive a b hab F hFrob
+    xi1115_action_parameters_core htwo_transitive a b hab F hFrob
   have hn : 1 < n := by
     exact (Subgroup.one_lt_card_iff_ne_bot F).mpr hFrob.kernel_ne_bot
   have hd : 0 < d := Nat.card_pos
   have hne : d ≠ n - 1 := by
     intro heq
     apply hnotSharp
-    apply huppert_XI_6_8_sharpTriple_of_card_eq_descFactorial
+    apply sharpTriple_of_card_eq_descFactorial
     · calc
         Nat.card G = Fintype.card Omega * n * d := hGcard
         _ = (n + 1) * n * (n - 1) := by rw [hOmegaCard, heq]
@@ -2884,7 +2705,7 @@ public theorem huppert_XI_6_8_abelianKernel_psl
     (⟨b, hab.symm⟩ : SubMulAction.ofStabilizer G a)
   have hcomplementBound :
       Nat.card F - 1 ≤ 2 * Nat.card D := by
-    exact huppert_XI_6_1_abelianKernel_complement_bound
+    exact huppert_XI_6_1_abelianKernel_complement_bound_aux
       htwo_transitive hat_most_two_fixed_points hno_regular_normal
       a b hab F hFrob hFcomm
   have hhalf : 2 * Nat.card D = Nat.card F - 1 := by
@@ -2914,7 +2735,7 @@ public theorem huppert_XI_6_8_abelianKernel_psl
         Subgroup.center_eq_top_iff.mpr hFcomm
       simpa [Subgroup.upperCentralSeries_one] using hcenter
     obtain ⟨p, f, hp, hf, hFcard⟩ :=
-      huppert_XI_6_1_frobeniusKernel_card_primePower
+      huppert_XI_6_1_frobeniusKernel_card_primePower_aux
         htwo_transitive hat_most_two_fixed_points hno_regular_normal
           a b hab F hFrob hFnil
     obtain ⟨K, fieldInst, finiteInst, eAdd, scalar, hscalar, haction⟩ :=
@@ -3080,7 +2901,7 @@ public theorem huppert_XI_6_8_abelianKernel_psl
           rw [map_mul, map_mul, hrhoS]
           exact hsigma.symm
     obtain ⟨hOmegaCard, _hHcard, hGcard, _hdiv⟩ :=
-      huppert_XI_6_1_action_parameters
+      xi1115_action_parameters_core
         htwo_transitive a b hab F hFrob
     let q := Nat.card K
     have hqpos : 0 < q := Nat.card_pos
@@ -3237,7 +3058,7 @@ public theorem huppert_XI_6_8_abelianKernel_psl
         Nat.card FN = Nat.card ((F.subgroupOf Na).map eNa.toMonoidHom) := rfl
         _ = Nat.card (F.subgroupOf Na) :=
           Subgroup.card_map_of_injective eNa.injective
-        _ = Nat.card F := natCard_subgroupOf_eq F Na hFNa
+        _ = Nat.card F := rankThree_card_subgroupOf_eq F Na hFNa
     have hDNle : Nat.card DN ≤ Nat.card D := by
       rw [← hDmap]
       calc
@@ -3256,16 +3077,16 @@ public theorem huppert_XI_6_8_abelianKernel_psl
         (inferInstance : IsMulCommutative
           ((F.subgroupOf Na).map eNa.toMonoidHom))
     have hboundN : Nat.card F - 1 ≤ 2 * Nat.card DN := by
-      have hh := huppert_XI_6_1_abelianKernel_complement_bound
+      have hh := huppert_XI_6_1_abelianKernel_complement_bound_aux
         hNtwo hatN hnoN a b hab FN hFrobN hFNcomm
       rw [hFcardN] at hh
       exact hh
     have hDNeq : Nat.card DN = Nat.card D := by omega
     obtain ⟨_hOmegaCard, _hHcard, hNcard, _hdiv⟩ :=
-      huppert_XI_6_1_action_parameters hNtwo a b hab FN hFrobN
+      xi1115_action_parameters_core hNtwo a b hab FN hFrobN
     have hNcardEq : Nat.card N = Nat.card G := by
       obtain ⟨_hOmega, _hH, hGcard, _hGdiv⟩ :=
-        huppert_XI_6_1_action_parameters
+        xi1115_action_parameters_core
           htwo_transitive a b hab F hFrob
       calc
         Nat.card N = Fintype.card Omega * Nat.card FN * Nat.card DN := hNcard
@@ -3293,7 +3114,7 @@ public theorem huppert_XI_6_8_abelianKernel_psl
         Subgroup.center_eq_top_iff.mpr hFcomm
       simpa [Subgroup.upperCentralSeries_one] using hcenter
     obtain ⟨p, f, hp, hf, hFcard⟩ :=
-      huppert_XI_6_1_frobeniusKernel_card_primePower
+      huppert_XI_6_1_frobeniusKernel_card_primePower_aux
         htwo_transitive hat_most_two_fixed_points hno_regular_normal
           a b hab F hFrob hFnil
     have hDcyclic : IsCyclic D :=
@@ -3473,7 +3294,7 @@ public theorem huppert_XI_6_8_abelianKernel_psl
           rw [map_mul, map_mul, hrhoS]
           exact hsigma.symm
     obtain ⟨hOmegaCard, _hHcard, hGcard, _hdiv⟩ :=
-      huppert_XI_6_1_action_parameters
+      xi1115_action_parameters_core
         htwo_transitive a b hab F hFrob
     let q := Nat.card K
     have hqpos : 0 < q := Nat.card_pos

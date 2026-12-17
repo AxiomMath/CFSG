@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzF53MDefs
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512WrBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -280,7 +282,7 @@ theorem IsModelSec.isSec {n : ℕ} {M : Model n} {F L X : Subgroup G} (h : IsMod
     rw [map_one, map_one] at h2
     have := (QuotientGroup.eq_one_iff _).mp h2.symm
     exact Subgroup.mem_subgroupOf.mp this
-  refine ⟨hLX, X1512.le_normalizer_of_forall hconj, X1512.le_normalizer_of_forall hconjL, ?_, ?_⟩
+  refine ⟨hLX, CFSG.le_normalizer_of_conj hconj, CFSG.le_normalizer_of_conj hconjL, ?_, ?_⟩
   · intro x hx y hy
     obtain ⟨u, hu⟩ := hsd.surj (QuotientGroup.mk (⟨x, hx⟩ : ↥X))
     obtain ⟨v, hv⟩ := hsd.surj (QuotientGroup.mk (⟨y, hy⟩ : ↥X))

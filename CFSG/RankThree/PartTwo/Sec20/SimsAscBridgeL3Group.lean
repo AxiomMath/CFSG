@@ -5,24 +5,14 @@ import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 import CFSG.Walter.PSL2Facts.Even
 import CFSG.RankThree.PartTwo.Sec20.SimsAsc1411L3Group
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec20
 
 open CFSG.Assembly.RankThreeEven (projSL)
-
-theorem four_pow_mod_five (j : ℕ) : 4 ^ j % 5 = 1 ∨ 4 ^ j % 5 = 4 := by
-  induction j with
-  | zero => exact Or.inl rfl
-  | succ j ih =>
-    rw [pow_succ, Nat.mul_mod]
-    rcases ih with h | h <;> rw [h] <;> norm_num
-
-theorem two_pow_mod_five_of_odd {m : ℕ} (hm : Odd m) : 2 ^ m % 5 = 2 ∨ 2 ^ m % 5 = 3 := by
-  obtain ⟨j, rfl⟩ := hm
-  rw [pow_succ, pow_mul, Nat.mul_mod]
-  rcases four_pow_mod_five j with h | h <;> norm_num [h]
 
 theorem not_five_dvd_card_projSL3 {m : ℕ} (hm : Odd m) :
     ¬ 5 ∣ Nat.card (projSL 3 (GaloisField 2 m)) := by
@@ -34,7 +24,7 @@ theorem not_five_dvd_card_projSL3 {m : ℕ} (hm : Odd m) :
   intro h5
   have h5' : 5 ∣ (2 ^ m) ^ 3 * (((2 ^ m) ^ 2 - 1) * ((2 ^ m) ^ 3 - 1)) :=
     h ▸ dvd_mul_of_dvd_left h5 _
-  have hx := two_pow_mod_five_of_odd hm
+  have hx := two_pow_odd_mod_five hm
   set x := 2 ^ m with hxdef
   have hx1 : 1 ≤ x := Nat.one_le_two_pow
   have hx2 : (x ^ 2) % 5 = 4 := by
@@ -55,7 +45,7 @@ theorem not_five_dvd_card_projSL3 {m : ℕ} (hm : Odd m) :
 theorem five_dvd_card_projSL2 {n : ℕ} (hn : Even n) (hn0 : n ≠ 0) :
     5 ∣ Nat.card (projSL 2 (GaloisField 2 n)) := by
   rw [Nat.card_congr (Sec4.projSLEquivPSL (GaloisField 2 n)).toEquiv,
-    CFSG.Walter.psl2_even_card hn0]
+    EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hn0]
   obtain ⟨j, rfl⟩ := hn
   refine Dvd.dvd.mul_left ?_ _
   have h16 : (2 ^ (j + j)) ^ 2 = 16 ^ j := by

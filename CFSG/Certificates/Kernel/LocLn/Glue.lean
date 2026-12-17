@@ -5,6 +5,8 @@ public import CFSG.Certificates.Kernel.LocLn.CoverSound
 public import CFSG.Certificates.Kernel.ArrBfsCert
 import CFSG.Certificates.Kernel.PackSetSound
 import CFSG.Certificates.Kernel.U43Pk.Sound
+import CFSG.Certificates.Kernel.SporSch.LyLoop
+import CFSG.Init.Core
 
 public section
 
@@ -18,23 +20,11 @@ theorem covN_spec {K : Kit} {N NR : ℕ} {T RX RT : ℕ → ℕ} {c X Y : ℕ}
     (c - 1) / N < NR ∧ eqN K (conjN K (T ((c - 1) % N)) (RX ((c - 1) / N))) X = true ∧
       eqN K (conjN K (T ((c - 1) % N)) (RT ((c - 1) / N))) Y = true := by
   unfold covN at h
-  obtain ⟨-, h⟩ := CFSG.KC.Pack.band_iff.1 h
+  obtain ⟨-, h⟩ := band_true.1 h
   simp only [CFSG.KC.Pack.strictB_eq] at h
-  obtain ⟨h1, h⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨h2, h3⟩ := CFSG.KC.Pack.band_iff.1 h
+  obtain ⟨h1, h⟩ := band_true.1 h
+  obtain ⟨h2, h3⟩ := band_true.1 h
   exact ⟨Nat.blt_eq.mp h1, h2, h3⟩
-
-theorem blk_all {g : ℕ → Bool} {L Q : ℕ} (hL : 0 < L)
-    (hb : ∀ q < Q, allBlk (Nat.mul L q) (fun i => strictB i g) L = true) :
-    ∀ i < L * Q, g i = true := by
-  intro i hi
-  have h := CFSG.KC.Pack.allBlk_spec (hb (i / L) (Nat.div_lt_of_lt_mul hi)) (i % L)
-    (Nat.mod_lt _ hL)
-  simp only [CFSG.KC.Pack.strictB_eq] at h
-  have e : Nat.add (Nat.mul L (i / L)) (i % L) = i := by
-    simp only [Nat.add_eq, Nat.mul_eq]
-    exact Nat.div_add_mod i L
-  rwa [e] at h
 
 theorem mem_filter_map {N n8 : ℕ} {p : ℕ → Bool} {O : ℕ → ℕ}
     (h : (List.range N).filter p = (List.range n8).map O) {i : ℕ} (hi : i < N) (hp : p i = true) :
@@ -81,8 +71,8 @@ theorem locCheck_of {K : Kit} (hK : kitOK K = true) {n : ℕ} (hn : K.n = n)
     obtain ⟨r1, r2, r3, r4, r5⟩ := hrp i hi
     have h5 := r5
     unfold repN at h5
-    obtain ⟨v1, h5⟩ := CFSG.KC.Pack.band_iff.1 h5
-    obtain ⟨v2, -⟩ := CFSG.KC.Pack.band_iff.1 h5
+    obtain ⟨v1, h5⟩ := band_true.1 h5
+    obtain ⟨v2, -⟩ := band_true.1 h5
     exact ⟨repN_sound hK hn (codeN_sound hn r1) (codeN_sound hn r2) (codeN_sound hn r3)
       (codeN_sound hn r4) r5 (hinF i hi).1 (hinF i hi).2, codeN_sound hn r1, codeN_sound hn r2,
       (valid_dec hK hn v1).2, (valid_dec hK hn v2).2⟩
@@ -127,7 +117,7 @@ theorem locCheck_of {K : Kit} (hK : kitOK K = true) {n : ℕ} (hn : K.n = n)
       unfold pairN at hrow
       rw [CFSG.KC.Pack.strictB_eq] at hrow
       have e := CFSG.KC.Pack.allBlk_spec hrow b hb
-      rw [Nat.add_eq, Nat.zero_add, CFSG.KC.Pack.strictB_eq, CFSG.KS.U43Pk.bIf_eq,
+      rw [Nat.add_eq, Nat.zero_add, CFSG.KC.Pack.strictB_eq, ON.bIfE,
         ← comm_dec hK hn (hc _ hi) (hc _ hj), hcm, ite_eq_left rfl] at e
       obtain ⟨e1, e2, e3⟩ := covN_spec e
       set c := CV (Nat.add (Nat.mul n2 a) b)

@@ -21,10 +21,6 @@ theorem proper_subgroup_isKGroup {G : Type} [Group G] [Finite G] (hK : KProper I
   KCore.KProperNonab.kGroupAllSimple inCatalog_isoInvariant inCatalog_containsAbelianSimple hK H
     hproper
 
-theorem isKProper_of_kProper {G : Type} [Group G] [Finite G] (hK : KProper InCatalog G) :
-    CFSG.IsKProper G :=
-  fun H hproper => proper_subgroup_isKGroup hK H hproper
-
 theorem simple_quotient_of_isKGroup {G : Type} [Group G] (hK : CFSG.IsKGroup G)
     (H : Subgroup G) (simple : Type) [Group simple] [IsSimpleGroup simple]
     (quotient : H →* simple) (hsurjective : Function.Surjective quotient) : InCatalog simple :=
@@ -36,7 +32,7 @@ theorem kProper_of_isKProper {G : Type} [Group G] (hK : CFSG.IsKProper G) :
 
 theorem isKProper_iff_kProper {G : Type} [Group G] [Finite G] :
     CFSG.IsKProper G ↔ KProper InCatalog G :=
-  ⟨kProper_of_isKProper, isKProper_of_kProper⟩
+  ⟨kProper_of_isKProper, LocalAnalysis.ComponentInitial.isKProper_of_kProper⟩
 
 theorem open_isKProper_iff {G : Type} [Group G] :
     CFSG.Open.IsKProper G ↔ KProper InCatalog G := Iff.rfl

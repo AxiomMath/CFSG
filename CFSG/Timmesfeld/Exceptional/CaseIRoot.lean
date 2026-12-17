@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.Exceptional.CaseIConnected
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -48,13 +50,13 @@ theorem orderOf_sq_mul_eq_four_of_commute (hclass : ∃ d₀ : G, D = {g | IsCon
     have h2 : Commute ((a * x) ^ 2) α := by
       rw [show (a * x) ^ 2 = a * (x * a * x) by rw [pow_two]; group]
       exact haα.mul_left h1
-    obtain ⟨k, hk⟩ := Bridge.mem_zpowers_sq_of_odd hodd
+    obtain ⟨k, hk⟩ := ClassicalInvolution.Q3.Sec13.U34.exists_pow_sq_eq hodd
     have h3 : Commute (a * x) α := by rw [← hk]; exact h2.pow_left k
     have h5 : Commute x α := by
       have := haα.symm.mul_right h3.symm
       rw [← mul_assoc, ha2, one_mul] at this
       exact this.symm
-    have := orderOf_dvd_of_pow_eq_one ((commute_iff_mul_sq_eq_one hα2 hx2).1 h5.symm)
+    have := orderOf_dvd_of_pow_eq_one ((commute_iff_sq_eq_one hα2 hx2).1 h5.symm)
     rw [h4] at this
     exact absurd this (by norm_num)
   · exact h4'

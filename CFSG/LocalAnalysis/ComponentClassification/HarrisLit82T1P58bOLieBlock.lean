@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51eBlock
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Data.Finset.Slice
 
 public noncomputable section
 
@@ -12,15 +13,6 @@ open CFSG Subgroup Matrix CFSG.Assembly.LowTwoRank
   CFSG.ComponentClassification.Burgoyne.C
 open CFSG.ComponentClassification.Burgoyne.PSL (diagGL coe_diagGL)
 open CFSG.GroupTheory.WeirSylow (IsPlusType natCard_orthogonalGroup_of_type)
-
-theorem prod_Icc_pow_sub_one_le (q m : ℕ) :
-    ∏ i ∈ Finset.Icc 1 m, (q ^ (2 * i) - 1) ≤ q ^ (m * (m + 1)) := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [Finset.prod_Icc_succ_top (by omega), show (m + 1) * (m + 1 + 1) = m * (m + 1) +
-      2 * (m + 1) by ring, pow_add]
-    exact Nat.mul_le_mul ih (Nat.sub_le _ _)
 
 theorem exists_prime_dvd_card_psl2 {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h5 : 5 ≤ p ^ k) :
     ∃ ℓ, ℓ.Prime ∧ ℓ ≠ 2 ∧ ℓ ≠ 3 ∧ ℓ ∣ p ^ k * ((p ^ k) ^ 2 - 1) := by
@@ -67,7 +59,7 @@ theorem false_of_odd_block {q₀ a b Ω : ℕ} (hq₀ : 3 ≤ q₀) (ha : 2 ≤ 
   set q := q₀ ^ (a ^ 2) with hq
   have hP : ∏ i ∈ Finset.Icc 1 a, (q₀ ^ (2 * i) - 1) ≤ q * q₀ ^ a := by
     rw [hq, ← pow_add, show a ^ 2 + a = a * (a + 1) by ring]
-    exact prod_Icc_pow_sub_one_le q₀ a
+    exact prod_two_mul_le q₀ a
   have hΩX : Ω ≤ 2 * q * ∏ i ∈ Finset.Icc 1 a, (q₀ ^ (2 * i) - 1) := by
     rw [h]
     exact Nat.le_mul_of_pos_left _ (Nat.two_pow_pos b)
@@ -97,7 +89,7 @@ theorem false_of_even_block {q₀ m b Ω e : ℕ} (hq₀ : 3 ≤ q₀) (hm : 2 �
     (h : 2 * q₀ ^ (m * (m + 1)) * e * ∏ i ∈ Finset.Icc 1 m, (q₀ ^ (2 * i) - 1) = 2 ^ b * Ω)
     (hΩ : Ω * 2 = q₀ ^ (m * (m + 1)) * ((q₀ ^ (m * (m + 1))) ^ 2 - 1)) : False := by
   set q := q₀ ^ (m * (m + 1)) with hq
-  have hP : ∏ i ∈ Finset.Icc 1 m, (q₀ ^ (2 * i) - 1) ≤ q := prod_Icc_pow_sub_one_le q₀ m
+  have hP : ∏ i ∈ Finset.Icc 1 m, (q₀ ^ (2 * i) - 1) ≤ q := prod_two_mul_le q₀ m
   have hz : 1 ≤ q₀ ^ (m + 1) := Nat.one_le_pow _ _ (by omega)
   have he2 : e ≤ 2 * q₀ ^ (m + 1) := by omega
   have hΩX : Ω ≤ 2 * q * e * ∏ i ∈ Finset.Icc 1 m, (q₀ ^ (2 * i) - 1) := by
@@ -163,7 +155,7 @@ theorem block_psl2_orderData (hK : ringChar K ≠ 2) {p f k : ℕ} (hp : p.Prime
   have hfacO := GSThmB.QPUCl.factorization_card_orthogonalGroup hK hp hKc hQnd (by omega)
   rw [hdim, hb, GSThmB.QPUCl.factorization_two_pow_mul hp2 b _ Nat.card_pos.ne'] at hfacO
   have hfacP : (Nat.card (blockP K hw I) * 2).factorization p = k := by
-    rw [hcard, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero), Finsupp.add_apply,
+    rw [hcard, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero), add_apply,
       Nat.Prime.factorization_pow hp, Finsupp.single_eq_same]
     · have hcop : Nat.Coprime ((p ^ k) ^ 2 - 1) p :=
         CatLeafProof.coprime_pow_sub_one hp (dvd_pow_self p (by rintro rfl; simp at h5))
@@ -173,7 +165,7 @@ theorem block_psl2_orderData (hK : ringChar K ≠ 2) {p f k : ℕ} (hp : p.Prime
     · have : 1 < (p ^ k) ^ 2 := Nat.one_lt_pow (by norm_num) (by omega)
       omega
   have hp2' : ¬ p ∣ 2 := fun h => hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h)
-  rw [Nat.factorization_mul Nat.card_pos.ne' two_ne_zero, Finsupp.add_apply,
+  rw [Nat.factorization_mul Nat.card_pos.ne' two_ne_zero, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hp2', add_zero] at hfacP
   rw [← hfacP, hfacO]
 

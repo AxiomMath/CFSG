@@ -15,26 +15,6 @@ open scoped commutatorElement Pointwise Matrix
 variable {W : Type} [CommGroup W] [Finite W]
 
 omit [Finite W] in
-theorem w1369_commSub_top_map_conj (L : Subgroup (MulAut W)) (g : MulAut W) :
-    commSub ⊤ (L.map (MulAut.conj g).toMonoidHom) = (commSub ⊤ L).map g.toMonoidHom := by
-  unfold commSub
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext c
-  constructor
-  · rintro ⟨x, hx, w, -, rfl⟩
-    obtain ⟨x₀, hx₀, rfl⟩ := hx
-    refine ⟨x₀ (g⁻¹ w) * (g⁻¹ w)⁻¹, ⟨x₀, hx₀, g⁻¹ w, trivial, rfl⟩, ?_⟩
-    change g (x₀ (g⁻¹ w) * (g⁻¹ w)⁻¹) = (MulAut.conj g x₀) w * w⁻¹
-    simp only [MulAut.conj_apply, MulAut.mul_apply, MulAut.apply_inv_self, map_mul, map_inv]
-  · rintro ⟨s, hs, rfl⟩
-    obtain ⟨x₀, hx₀, v, -, rfl⟩ := hs
-    refine ⟨MulAut.conj g x₀, ⟨x₀, hx₀, rfl⟩, g v, trivial, ?_⟩
-    change (MulAut.conj g x₀) (g v) * (g v)⁻¹ = g (x₀ v * v⁻¹)
-    simp only [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_apply_self,
-      map_mul, map_inv]
-
-omit [Finite W] in
 theorem lemmaS {A L : Subgroup (MulAut W)} (hLA : L ≤ A)
     (h : commSub ⊤ (⨆ φ ∈ A, L.map (MulAut.conj φ).toMonoidHom) = ⊤) :
     (⨆ X ∈ conjSubs A (commSub ⊤ L), X) = ⊤ := by

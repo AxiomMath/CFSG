@@ -7,6 +7,7 @@ public import Mathlib.GroupTheory.Subgroup.Simple
 
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.NormNum.Prime
+public import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -26,9 +27,6 @@ theorem rho_one_apply (x : V) : ρ 1 x = x := by
 
 theorem rho_inv_rho_apply (g : Γ) (x : V) : ρ g⁻¹ (ρ g x) = x := by
   rw [← rho_mul_apply, inv_mul_cancel, rho_one_apply]
-
-theorem rho_rho_inv_apply (g : Γ) (x : V) : ρ g (ρ g⁻¹ x) = x := by
-  rw [← rho_mul_apply, mul_inv_cancel, rho_one_apply]
 
 theorem eq_one_of_apply_eq {g : Γ} (h : ∀ v : V, ρ g v = v) : ρ g = 1 :=
   MulEquiv.ext h

@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4Conn278Main
 public import CFSG.ClassicalInvolution.Q3.TL4Conn278ANMu
+import CFSG.ClassicalInvolution.Q3.Q3CLFrame274
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -82,7 +84,7 @@ theorem TightStd8R.h274_eq_top_of_dComp_eq (hmin : TightC27_4MR r n) (hB : Tight
       ∃! c : Y ⧸ H274 (CoreAssembly.conjClass (tightCore Rd)) (tightCore Rd) z,
         (z * (g⁻¹ * z * g)) • c = c := by
     intro g hne hcomm
-    rcases isConj_or_mem_omegaNbr_gen hs.hyp hs.mem (hs.large.datum.aEmpty _ hs.mem)
+    rcases Q3CL.Frame.T8.isConj_or_mem_omegaNbr hs.hyp hs.mem (hs.large.datum.aEmpty _ hs.mem)
       hs.noTwins hz hne hcomm with hconj | hnbr
     · exact existsUnique_fixed_of_isConj hconj h1
     · have hb : IsUniqueInvolution (conjSub g⁻¹ (tightCore Rd)) (g⁻¹ * z * g) := by
@@ -92,7 +94,7 @@ theorem TightStd8R.h274_eq_top_of_dComp_eq (hmin : TightC27_4MR r n) (hB : Tight
       exact fixesUniqueCoset_zt_of_min hstd.toStd8Core hcomp
         (hmin Y Rd Sd z _ S' R' T' W' _ hstd hdisc)
   obtain ⟨hFs, hFnab, hFc⟩ := TightLargeHypR.isSimpleGroup_genFittingFStar hs.large
-  have : (genFittingFStar Y).Normal := genFittingFStar_normal Y
+  have : (genFittingFStar Y).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal Y
   have hTnab : ∃ x ∈ genFittingFStar Y, ∃ y ∈ genFittingFStar Y, x * y ≠ y * x := by
     obtain ⟨a, b, hab⟩ := hFnab
     exact ⟨a, a.2, b, b.2, fun h => hab (Subtype.ext h)⟩

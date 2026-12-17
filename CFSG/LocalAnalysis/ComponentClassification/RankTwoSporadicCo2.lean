@@ -16,30 +16,9 @@ open CFSG.ComponentClassification.RankTwoSporadic.RootCensus
 open CFSG.RankThree.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates
   CFSG.Certificates.Native CFSG.Sporadic.Co2Cert CFSG.Sporadic.Co2Schreier
 
-theorem co2P_center_eq_bot :
-    center ↥co2P = ⊥ := by
-  have : IsSimpleGroup ↥co2P :=
-    @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.Co2.isSimpleGroup_Co2 co2PermEquiv.symm
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center ↥co2P) with h | h
-  · exact h
-  · exfalso
-    let _ : CommGroup ↥co2P :=
-      { (inferInstance : Group ↥co2P) with
-        mul_comm := fun a b => mem_center_iff.mp (h ▸ mem_top b) a }
-    have hp := IsSimpleGroup.prime_card (α := ↥co2P)
-    rw [card_co2P] at hp
-    exact absurd hp (by norm_num)
-
 theorem co2AutModel :
     AutModel (Blueprint.NativeSporadic.Carrier .Co2) ↥co2P (co2P.subgroupOf co2P) :=
   autModel_of_allInner co2PermEquiv.symm co2P_center_eq_bot CTUC_Co2_full_automorphisms_inner
-
-theorem factorization_two_pow_mul (k m : ℕ) (hm : Odd m) : (2 ^ k * m).factorization 2 = k := by
-  have hm0 : m ≠ 0 := by rintro rfl; exact absurd hm (by decide)
-  rw [Nat.factorization_mul (by positivity) hm0, Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd
-      (fun h => (Nat.not_even_iff_odd.mpr hm) (even_iff_two_dvd.mpr h)), add_zero]
 
 theorem card_centralizer_locZ :
     Nat.card ↥(co2P ⊓ centralizer {locZ}) = 743178240 := by

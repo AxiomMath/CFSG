@@ -11,6 +11,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Classical.
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Classical.Bridge
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Classical.Exists
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockOrthMinusResGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -38,7 +39,7 @@ theorem rowLeaves_psp_three_four {K : Type} [Group K] [Finite K] (h : LieModel K
   let : Fintype F := Fintype.ofFinite F
   let : DecidableEq F := Classical.decEq F
   have hF : Fintype.card F = 4 := by rw [← Nat.card_eq_fintype_card, hcard]; norm_num
-  have : CharP F 2 := charP_of_nat_card_eq hcard
+  have : CharP F 2 := SectionRank.charP_of_natCard_eq_pow hcard
   obtain ⟨ω, hω⟩ := exists_omega_of_three_dvd (F := F) (by omega)
   obtain ⟨z₀, t₀, hz, ht⟩ := exists_row2_elements hω
   exact rowLeaves_of_statedProj StatedAPI.statedScalars_subgroupOf_statedSp_eq_bot e
@@ -50,7 +51,7 @@ theorem rowLeaves_pOmegaMinus_four_four {K : Type} [Group K] [Finite K]
   let : Fintype F := Fintype.ofFinite F
   let : DecidableEq F := Classical.decEq F
   have hF : Fintype.card F = 4 := by rw [← Nat.card_eq_fintype_card, hcard]; norm_num
-  have : CharP F 2 := charP_of_nat_card_eq hcard
+  have : CharP F 2 := SectionRank.charP_of_natCard_eq_pow hcard
   obtain ⟨ω, hω⟩ := exists_omega_of_three_dvd (F := F) (by omega)
   obtain ⟨z₀, t₀, hz, ht⟩ := exists_row3_elements hω
   exact rowLeaves_of_matrixRowData
@@ -100,7 +101,7 @@ theorem rowLeaves_psp_three_eight {K : Type} [Group K] [Finite K] (h : LieModel 
   let : Fintype F := Fintype.ofFinite F
   let : DecidableEq F := Classical.decEq F
   have hF : Fintype.card F = 8 := by rw [← Nat.card_eq_fintype_card, hcard]; norm_num
-  have : CharP F 2 := charP_of_nat_card_eq hcard
+  have : CharP F 2 := SectionRank.charP_of_natCard_eq_pow hcard
   obtain ⟨z₀, t₀, hz, ht⟩ := exists_row7_elements (F := F)
   exact rowLeaves_of_statedProj StatedAPI.statedScalars_subgroupOf_statedSp_eq_bot e
     (row7_holds F hF z₀ t₀ hz ht)
@@ -111,7 +112,7 @@ theorem rowLeaves_pOmegaMinus_four_eight {K : Type} [Group K] [Finite K]
   let : Fintype F := Fintype.ofFinite F
   let : DecidableEq F := Classical.decEq F
   have hF : Fintype.card F = 8 := by rw [← Nat.card_eq_fintype_card, hcard]; norm_num
-  have : CharP F 2 := charP_of_nat_card_eq hcard
+  have : CharP F 2 := SectionRank.charP_of_natCard_eq_pow hcard
   obtain ⟨α, hα⟩ := exists_alpha_of_irreducible hF b c hbc
   obtain ⟨z₀, t₀, hz, ht⟩ := exists_row8_elements b c hbc α hα
   exact rowLeaves_of_matrixRowData

@@ -17,23 +17,6 @@ theorem evalWord_yGen_map (m : ℕ → ℕ) (w : List ℕ) :
   | nil => rfl
   | cons c w ih => rw [evalWord_cons, List.map_cons, evalWord_cons, ih]
 
-theorem evalWord_congr {G : Type*} [Group G] {g g' : ℕ → G} {w : List ℕ}
-    (h : ∀ c ∈ w, g c = g' c) : evalWord g w = evalWord g' w := by
-  induction w with
-  | nil => rfl
-  | cons c w ih =>
-    rw [evalWord_cons, evalWord_cons, h c (by simp), ih (fun c' hc' => h c' (by simp [hc']))]
-
-theorem lift_wordFG {G : Type*} [Group G] {n : ℕ} (f : Fin n → G) (w : List ℕ) :
-    FreeGroup.lift f (wordFG n w) = evalWord (fun c => if h : c < n then f ⟨c, h⟩ else 1) w := by
-  induction w with
-  | nil => simp [wordFG, evalWord]
-  | cons c w ih =>
-    simp only [wordFG, List.map_cons, List.prod_cons, map_mul] at ih ⊢
-    rw [ih, evalWord_cons]
-    congr 1
-    by_cases hc : c < n <;> simp [hc]
-
 theorem lt_ngen_of_mem_yRels {w : List ℕ} (hw : w ∈ yRels p q r) : ∀ c ∈ w, c < ngen p q r := by
   intro c hc
   simp only [yRels, List.mem_append, List.mem_map, List.mem_range, List.mem_flatMap,
@@ -60,7 +43,7 @@ noncomputable def yHom (m : ℕ → ℕ) (hm : ∀ w ∈ yRels p q r, w.map m �
     YGroup p q r →* YGroup p' q' r' :=
   PresentedGroup.toGroup (f := fun c : Fin (ngen p q r) => yGen p' q' r' (m c)) (by
     rintro x ⟨w, hw, rfl⟩
-    rw [lift_wordFG, evalWord_congr (g' := fun c => yGen p' q' r' (m c)), evalWord_yGen_map]
+    rw [lift_wordFG, KC.B433Alt.omS_evalWord_congr (gen' := fun c => yGen p' q' r' (m c)), evalWord_yGen_map]
     · exact evalWord_yGen_of_mem (hm w hw)
     · intro c hc
       simp [lt_ngen_of_mem_yRels hw c hc])

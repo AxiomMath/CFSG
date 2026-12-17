@@ -12,7 +12,7 @@ open CFSG.Assembly.LowTwoRank (StatedLieTag StatedLieAdmissible)
 
 theorem ordG2_ne_ordA_five {g f : ℕ} (hg : 1 ≤ g) (hf : 1 ≤ f) :
     ordG2 (2 ^ g) ≠ ordA 5 (2 ^ f) :=
-  ne_ordA_five_of_profile (EvenExc.profile_ordG2' hg) (w := g * 6) (Or.inl dvd_rfl)
+  ne_ordA_five_of_profile (RankThree.PartTwo.Sec8.Item8ModelProof.profG2 hg) (w := g * 6) (Or.inl dvd_rfl)
     (fun k hk => by
       rcases hk with h | h <;> exact (Nat.le_of_dvd (by omega) h).trans (by omega))
     hf (by omega) (fun e _ h1 h2 => by omega)
@@ -105,17 +105,10 @@ theorem ordTits_ne_ordA_five {f : ℕ} (hf : 1 ≤ f) : ordTits ≠ ordA 5 (2 ^ 
   | .twistedF4, _, f => ordTwistedF4 (2 ^ f)
   | .Tits, _, _ => ordTits
 
-theorem two_le_of_admissible_G2 {n g : ℕ} (hadm : StatedLieAdmissible .G2 n 2 g) : 2 ≤ g := by
-  obtain ⟨-, hg, -, hq⟩ := hadm
-  rcases Nat.lt_or_ge g 2 with h | h
-  · obtain rfl : g = 1 := by omega
-    norm_num at hq
-  · exact h
-
 theorem evenLieOrder_eq_ordBC_three {t : StatedLieTag} {n g f : ℕ}
     (hadm : StatedLieAdmissible t n 2 g) (hf : 1 ≤ f)
     (h : evenLieOrder t n g = ordBC 3 (2 ^ f)) : t = .PSp ∧ n = 3 ∧ g = f := by
-  have hG2 : t = .G2 → 2 ≤ g := fun ht => two_le_of_admissible_G2 (ht ▸ hadm)
+  have hG2 : t = .G2 → 2 ≤ g := fun ht => Quasithin.LieOver.lo1_two_le_of_g2 (ht ▸ hadm)
   obtain ⟨-, hg, ht⟩ := hadm
   cases t
   case PSL => exact absurd h (ordA_ne_ordBC_three (by obtain ⟨hn, -⟩ := ht; omega) hg hf)
@@ -164,41 +157,29 @@ theorem evenLieOrder_eq_ordA_five {t : StatedLieTag} {n g f : ℕ}
   case twistedF4 => exact absurd h (ordTwistedF4_ne_ordA_five hg hf)
   case Tits => exact absurd h (ordTits_ne_ordA_five hf)
 
-theorem statedLieAdmissible_of_lieModel {X : Type} [Group X] {t : StatedLieTag} {n p f : ℕ}
-    (h : LieModel X t n p f) : StatedLieAdmissible t n p f :=
-  CFSG.Blueprint.LieModel.admissible h
-
-theorem not_lieModel_POmegaOdd_two {X : Type} [Group X] {n f : ℕ} :
-    ¬ LieModel X .POmegaOdd n 2 f :=
-  fun h => (statedLieAdmissible_of_lieModel h).2.2.2 rfl
-
-theorem not_lieModel_twistedG2_two {X : Type} [Group X] {n f : ℕ} :
-    ¬ LieModel X .twistedG2 n 2 f :=
-  fun h => absurd (statedLieAdmissible_of_lieModel h).2.2.2.1 (by norm_num)
-
 theorem card_eq_evenLieOrder_of_mem_classicalTags {X : Type} [Group X] {t : StatedLieTag}
     {n f : ℕ} (ht : t ∈ classicalTags) (h : LieModel X t n 2 f) :
     Nat.card X = evenLieOrder t n f := by
-  have hadm := statedLieAdmissible_of_lieModel h
+  have hadm := LieModel.admissible h
   cases t
   case PSL => exact GH74.card_of_lieModel_PSL (by obtain ⟨-, -, hn, -⟩ := hadm; omega) h
   case PSU =>
     obtain ⟨-, -, hn, -⟩ := hadm
     exact (Timmesfeld.card_statedClassicalModel_two
-      (GH74.statedClassicalModel_of_lieModel (by omega) h)).2.1 rfl
+      (LieModel.statedClassicalModel_of_ne_zero (by omega) h)).2.1 rfl
   case PSp =>
     obtain ⟨-, -, hn, -⟩ := hadm
     exact (Timmesfeld.card_statedClassicalModel_two
-      (GH74.statedClassicalModel_of_lieModel (by omega) h)).2.2.1 rfl
+      (LieModel.statedClassicalModel_of_ne_zero (by omega) h)).2.2.1 rfl
   case POmegaOdd => exact absurd rfl hadm.2.2.2
   case POmegaPlus =>
     obtain ⟨-, -, hn⟩ := hadm
     exact (Timmesfeld.card_statedClassicalModel_two
-      (GH74.statedClassicalModel_of_lieModel (by omega) h)).2.2.2.1 rfl
+      (LieModel.statedClassicalModel_of_ne_zero (by omega) h)).2.2.2.1 rfl
   case POmegaMinus =>
     obtain ⟨-, -, hn⟩ := hadm
     exact (Timmesfeld.card_statedClassicalModel_two
-      (GH74.statedClassicalModel_of_lieModel (by omega) h)).2.2.2.2 rfl
+      (LieModel.statedClassicalModel_of_ne_zero (by omega) h)).2.2.2.2 rfl
   all_goals exact absurd ht (by decide)
 
 theorem card_eq_evenLieOrder_of_classicalOrSuzuki {X : Type}
@@ -217,8 +198,8 @@ theorem lieModel_PSp_three_two_unique_classicalOrSuzuki_of_card_eq
     {X Y : Type} [Group X] [Group Y] {f : ℕ} (h6 : LieModel X .PSp 3 2 f) {t : StatedLieTag}
     {n f' : ℕ} (ht : t ∈ classicalTags ∨ t = .twistedB2) (h : LieModel Y t n 2 f')
     (hcard : Nat.card Y = Nat.card X) : t = .PSp ∧ n = 3 ∧ f' = f := by
-  refine evenLieOrder_eq_ordBC_three (statedLieAdmissible_of_lieModel h)
-    (statedLieAdmissible_of_lieModel h6).2.1 ?_
+  refine evenLieOrder_eq_ordBC_three (LieModel.admissible h)
+    (LieModel.admissible h6).2.1 ?_
   rw [← card_eq_evenLieOrder_of_classicalOrSuzuki ht h, hcard,
     card_eq_evenLieOrder_of_mem_classicalTags (by decide) h6]
   rfl
@@ -234,8 +215,8 @@ theorem lieModel_PSL_six_two_unique_classicalOrSuzuki_of_card_eq
     {X Y : Type} [Group X] [Group Y] {f : ℕ} (h6 : LieModel X .PSL 6 2 f) {t : StatedLieTag}
     {n f' : ℕ} (ht : t ∈ classicalTags ∨ t = .twistedB2) (h : LieModel Y t n 2 f')
     (hcard : Nat.card Y = Nat.card X) : t = .PSL ∧ n = 6 ∧ f' = f := by
-  refine evenLieOrder_eq_ordA_five (statedLieAdmissible_of_lieModel h)
-    (statedLieAdmissible_of_lieModel h6).2.1 ?_
+  refine evenLieOrder_eq_ordA_five (LieModel.admissible h)
+    (LieModel.admissible h6).2.1 ?_
   rw [← card_eq_evenLieOrder_of_classicalOrSuzuki ht h, hcard,
     card_eq_evenLieOrder_of_mem_classicalTags (by decide) h6]
   rfl
@@ -252,29 +233,29 @@ section Orders
 
 theorem card_eq_evenLieOrder {X : Type} [Group X] {t : StatedLieTag} {n f : ℕ}
     (h : LieModel X t n 2 f) : Nat.card X = evenLieOrder t n f := by
-  have hadm := statedLieAdmissible_of_lieModel h
+  have hadm := LieModel.admissible h
   cases t
   case G2 =>
     exact Timmesfeld.card_chevalleyExceptionalModel_two
-      (GH74.chevalleyExceptionalModel_of_lieModel (by decide) h)
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h)
   case F4 =>
     exact Timmesfeld.card_chevalleyExceptionalModel_two
-      (GH74.chevalleyExceptionalModel_of_lieModel (by decide) h)
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h)
   case E6 =>
     exact Timmesfeld.card_chevalleyExceptionalModel_two
-      (GH74.chevalleyExceptionalModel_of_lieModel (by decide) h)
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h)
   case E7 =>
     exact Timmesfeld.card_chevalleyExceptionalModel_two
-      (GH74.chevalleyExceptionalModel_of_lieModel (by decide) h)
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h)
   case E8 =>
     exact Timmesfeld.card_chevalleyExceptionalModel_two
-      (GH74.chevalleyExceptionalModel_of_lieModel (by decide) h)
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h)
   case twistedE6 =>
     exact Timmesfeld.card_chevalleyExceptionalModel_two
-      (GH74.chevalleyExceptionalModel_of_lieModel (by decide) h)
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h)
   case trialityD4 =>
     exact Timmesfeld.card_chevalleyExceptionalModel_two
-      (GH74.chevalleyExceptionalModel_of_lieModel (by decide) h)
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) h)
   case twistedB2 => exact card_eq_evenLieOrder_of_classicalOrSuzuki (Or.inr rfl) h
   case twistedG2 => exact absurd hadm.2.2.2.1 (by norm_num)
   case twistedF4 =>
@@ -294,8 +275,8 @@ theorem card_eq_evenLieOrder {X : Type} [Group X] {t : StatedLieTag} {n f : ℕ}
 theorem lieModel_PSp_three_two_unique_of_card_eq {X Y : Type} [Group X] [Group Y] {f : ℕ}
     (h6 : LieModel X .PSp 3 2 f) {t : StatedLieTag} {n f' : ℕ} (h : LieModel Y t n 2 f')
     (hcard : Nat.card Y = Nat.card X) : t = .PSp ∧ n = 3 ∧ f' = f := by
-  refine evenLieOrder_eq_ordBC_three (statedLieAdmissible_of_lieModel h)
-    (statedLieAdmissible_of_lieModel h6).2.1 ?_
+  refine evenLieOrder_eq_ordBC_three (LieModel.admissible h)
+    (LieModel.admissible h6).2.1 ?_
   rw [← card_eq_evenLieOrder h, hcard, card_eq_evenLieOrder h6]
   rfl
 
@@ -307,8 +288,8 @@ theorem lieModel_PSp_three_two_unique {X : Type} [Group X] {f : ℕ}
 theorem lieModel_PSL_six_two_unique_of_card_eq {X Y : Type} [Group X] [Group Y] {f : ℕ}
     (h6 : LieModel X .PSL 6 2 f) {t : StatedLieTag} {n f' : ℕ} (h : LieModel Y t n 2 f')
     (hcard : Nat.card Y = Nat.card X) : t = .PSL ∧ n = 6 ∧ f' = f := by
-  refine evenLieOrder_eq_ordA_five (statedLieAdmissible_of_lieModel h)
-    (statedLieAdmissible_of_lieModel h6).2.1 ?_
+  refine evenLieOrder_eq_ordA_five (LieModel.admissible h)
+    (LieModel.admissible h6).2.1 ?_
   rw [← card_eq_evenLieOrder h, hcard, card_eq_evenLieOrder h6]
   rfl
 

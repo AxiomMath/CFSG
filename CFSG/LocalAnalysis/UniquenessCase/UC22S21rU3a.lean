@@ -146,7 +146,7 @@ theorem uc22s21ru3a_le_or_le {X T H₁ H₂ : Subgroup G} (hTX : IsSylowIn 2 T X
     X ≤ H₁ ∨ X ≤ H₂ := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hS : IsSylowIn 2 (T.subgroupOf X) ⊤ := uc22s21rd_isSylowIn_subgroupOf hTX
+  have hS : IsSylowIn 2 (T.subgroupOf X) ⊤ := Quasithin.RonanE111.e2_sylow_subgroupOf_top hTX
   have hK : CFSG.pCore 2 ↥X ≤ T.subgroupOf X :=
     CFSG.pCore_isPGroup.le_sylow_of_normal hTX.toSylow
   obtain ⟨q, R, hq, hq2, hRn, hPT, hR0, hRq, -, hirr⟩ :=

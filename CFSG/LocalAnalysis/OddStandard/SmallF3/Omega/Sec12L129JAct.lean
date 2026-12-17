@@ -20,17 +20,13 @@ structure Sec12Act {W Γ : Type} [Group W] [Group Γ] (ψ : Γ →* MulAut W)
     Nat.card {w : W // ψ (φ (A, 1)) w = w ∧ ψ (φ (1, B)) w = w} ≤ 4
   gen : ∀ w : W, ψ (φ (sec12U, 1)) w = w → ψ (φ (sec12Lo, 1)) w = w → w = 1
 
-theorem sec12_card_M : Nat.card Sec12M = 256 := by
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
-
 theorem sec12Act_of_model {W Γ : Type} [Group W] [Group Γ] (ψ : Γ →* MulAut W)
     (φ : Sec12SL × Sec12SL →* Γ) (e : W ≃* Multiplicative Sec12M) (hinj : Function.Injective φ)
     (hact : ∀ (A B : Sec12SL) (w : W), Multiplicative.toAdd (e (ψ (φ (A, B)) w)) =
       (A : Sec12M) * Multiplicative.toAdd (e w) * (B : Sec12M)ᵀ) : Sec12Act ψ φ := by
   have hcard : Nat.card W = 256 := by
     rw [Nat.card_congr e.toEquiv]
-    exact sec12_card_M
+    exact s8d_card_mat
   have hle : ∀ (P : W → Prop) (Q : Sec12M → Prop),
       (∀ w, P w → Q (Multiplicative.toAdd (e w))) → Nat.card {w // P w} ≤ Nat.card {M // Q M} := by
     intro P Q h

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.QuadraticIrreducibleDimension
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SolvableQuadraticPlane
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -53,12 +54,12 @@ theorem solvable_quadratic_pair_reducible {field : Type u} {space : Type v}
     omega
   apply hnone
   refine ⟨line, hlineBot, hlineTop, ?_, ?_⟩
-  · apply linear_invariant_submodule_map_eq
+  · apply map_eq_of_forall
     intro member hmember
     obtain ⟨scalar, rfl⟩ := Submodule.mem_span_singleton.mp hmember
     rw [map_smul, hfirstFixed]
     exact Submodule.mem_span_singleton.mpr ⟨scalar, rfl⟩
-  · apply linear_invariant_submodule_map_eq
+  · apply map_eq_of_forall
     intro member hmember
     obtain ⟨scalar, rfl⟩ := Submodule.mem_span_singleton.mp hmember
     rw [map_smul, hsecondFixed]

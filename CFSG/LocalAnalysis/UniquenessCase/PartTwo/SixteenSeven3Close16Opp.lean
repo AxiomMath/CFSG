@@ -14,19 +14,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem close16_opp_le (p : ℕ) (X : Subgroup G) : Opp p X ≤ X :=
-  (Subgroup.closure_le X).2 fun _ hx => hx.1
-
-omit [Finite G] in
-theorem close16_opp_idem (p : ℕ) (X : Subgroup G) : Opp p (Opp p X) = Opp p X := by
-  unfold Opp CFSG.RankThree.PartOne.pElementSubgroup
-  apply le_antisymm
-  · exact (Subgroup.closure_le _).2 fun _ hx => hx.1
-  · refine Subgroup.closure_mono ?_
-    rintro x ⟨hxL, hk⟩
-    exact ⟨Subgroup.subset_closure ⟨hxL, hk⟩, hk⟩
-
-omit [Finite G] in
 theorem close16_mem_normalizer_opp (p : ℕ) {X : Subgroup G} {g : G}
     (hg : g ∈ normalizer (X : Set G)) : g ∈ normalizer ((Opp p X : Subgroup G) : Set G) := by
   have hg' := mem_normalizer_iff.mp hg
@@ -52,7 +39,7 @@ theorem close16_mem_normalizer_opp (p : ℕ) {X : Subgroup G} {g : G}
 
 omit [Finite G] in
 theorem close16_opp_normal (p : ℕ) (X : Subgroup G) : ((Opp p X).subgroupOf X).Normal :=
-  Subgroup.normal_subgroupOf_iff_le_normalizer (close16_opp_le p X) |>.2
+  Subgroup.normal_subgroupOf_iff_le_normalizer (F09.opp_le_self p X) |>.2
     fun _ hx => close16_mem_normalizer_opp p (Subgroup.le_normalizer hx)
 
 structure Close16Quot3 (Z : Subgroup G) (Λ : Type) [Group Λ] (Ψ : ↥Z →* Λ) : Prop where
@@ -167,10 +154,10 @@ theorem Close16Quot3.opp_perfect {Z : Subgroup G} {Λ : Type} [Group Λ] {Ψ : �
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have : Finite Λ := Finite.of_surjective (Ψ : ↥Z → Λ) h.surjective
   have := h.simple
-  let ι : ↥(Opp 3 Z) →* ↥Z := Subgroup.inclusion (close16_opp_le 3 Z)
+  let ι : ↥(Opp 3 Z) →* ↥Z := Subgroup.inclusion (F09.opp_le_self 3 Z)
   let Ψ' : ↥(Opp 3 Z) →* Λ := Ψ.comp ι
   have hιrange : ι.range = (Opp 3 Z).subgroupOf Z :=
-    Subgroup.inclusion_range (close16_opp_le 3 Z)
+    Subgroup.inclusion_range (F09.opp_le_self 3 Z)
   have hΨ'surj : Function.Surjective Ψ' := by
     rw [← MonoidHom.range_eq_top]
     change (Ψ.comp ι).range = ⊤
@@ -180,7 +167,7 @@ theorem Close16Quot3.opp_perfect {Z : Subgroup G} {Λ : Type} [Group Λ] {Ψ : �
       change (Ψ.comp ι).ker = Ψ.ker.comap ι
       exact (MonoidHom.comap_ker Ψ ι).symm
     rw [hk]
-    exact h.ker_two.comap_of_injective ι (Subgroup.inclusion_injective (close16_opp_le 3 Z))
+    exact h.ker_two.comap_of_injective ι (Subgroup.inclusion_injective (F09.opp_le_self 3 Z))
   have hqgen : Subgroup.closure {a : ↥(Opp 3 Z) | ∃ k, orderOf a = 3 ^ k} = ⊤ := by
     apply Subgroup.map_subtype_inj.mp
     rw [MonoidHom.map_closure, Subgroup.map_top, Subgroup.range_subtype]
@@ -233,10 +220,10 @@ theorem Close16Quot3.opp_bar2 {Z : Subgroup G} {Λ : Type} [Group Λ] {Ψ : ↥Z
   have : Fact (Nat.Prime 3) := ⟨by norm_num⟩
   have : Finite Λ := Finite.of_surjective (Ψ : ↥Z → Λ) h.surjective
   have := h.simple
-  let ι : ↥(Opp 3 Z) →* ↥Z := Subgroup.inclusion (close16_opp_le 3 Z)
+  let ι : ↥(Opp 3 Z) →* ↥Z := Subgroup.inclusion (F09.opp_le_self 3 Z)
   let Ψ' : ↥(Opp 3 Z) →* Λ := Ψ.comp ι
   have hιrange : ι.range = (Opp 3 Z).subgroupOf Z :=
-    Subgroup.inclusion_range (close16_opp_le 3 Z)
+    Subgroup.inclusion_range (F09.opp_le_self 3 Z)
   have hΨ'surj : Function.Surjective Ψ' := by
     rw [← MonoidHom.range_eq_top]
     change (Ψ.comp ι).range = ⊤
@@ -246,7 +233,7 @@ theorem Close16Quot3.opp_bar2 {Z : Subgroup G} {Λ : Type} [Group Λ] {Ψ : ↥Z
       change (Ψ.comp ι).ker = Ψ.ker.comap ι
       exact (MonoidHom.comap_ker Ψ ι).symm
     rw [hk]
-    exact h.ker_two.comap_of_injective ι (Subgroup.inclusion_injective (close16_opp_le 3 Z))
+    exact h.ker_two.comap_of_injective ι (Subgroup.inclusion_injective (F09.opp_le_self 3 Z))
   have hker : CFSG.pCore 2 ↥(Opp 3 Z) = Ψ'.ker := by
     refine le_antisymm ?_ ?_
     · rw [← Subgroup.map_eq_bot_iff (f := Ψ')]

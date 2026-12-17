@@ -1,6 +1,10 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Proving.AutSixBalance
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -9,69 +13,16 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator
 open CFSG.Open Subgroup
 open scoped commutatorElement
 
-theorem i271on_conj_injective {G : Type*} [Group G] (hc : Subgroup.center G = ⊥) :
-    Function.Injective (MulAut.conj : G →* MulAut G) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro g hg
-  rw [MonoidHom.mem_ker] at hg
-  rw [Subgroup.mem_bot]
-  have : g ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have := congrArg (fun φ : MulAut G => φ x) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    rw [mul_inv_eq_iff_eq_mul] at this
-    exact this.symm
-  rwa [hc, Subgroup.mem_bot] at this
-
-theorem i271on_alt6_simple : IsSimpleGroup (alternatingGroup (Fin 6)) :=
-  alternatingGroup.isSimpleGroup (by simp)
-
-theorem i271on_alt6_nonabelian : ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a := by
-  have h1 : Equiv.swap (0 : Fin 6) 1 * Equiv.swap 1 2 ∈ alternatingGroup (Fin 6) := by
-    rw [Equiv.Perm.mem_alternatingGroup]
-    decide
-  have h2 : Equiv.swap (0 : Fin 6) 1 * Equiv.swap 1 3 ∈ alternatingGroup (Fin 6) := by
-    rw [Equiv.Perm.mem_alternatingGroup]
-    decide
-  have hne : Equiv.swap (0 : Fin 6) 1 * Equiv.swap 1 2 * (Equiv.swap 0 1 * Equiv.swap 1 3) ≠
-      Equiv.swap 0 1 * Equiv.swap 1 3 * (Equiv.swap 0 1 * Equiv.swap 1 2) := by decide
-  exact ⟨⟨_, h1⟩, ⟨_, h2⟩, fun h => hne (congrArg Subtype.val h)⟩
-
-theorem i271on_card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
 section AltSix
 
 variable {H : Type*} [Group H]
-
-theorem i271on_alt_simple (e : H ≃* alternatingGroup (Fin 6)) : IsSimpleGroup H :=
-  haveI := i271on_alt6_simple
-  e.isSimpleGroup
-
-theorem i271on_alt_card (e : H ≃* alternatingGroup (Fin 6)) : Nat.card H = 360 := by
-  rw [Nat.card_congr e.toEquiv, i271on_card_alt6]
-
-theorem i271on_alt_center (e : H ≃* alternatingGroup (Fin 6)) : Subgroup.center H = ⊥ := by
-  have := i271on_alt_simple e
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center H) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := i271on_alt6_nonabelian
-    apply hab
-    have h1 : e.symm a ∈ Subgroup.center H := by rw [h]; exact Subgroup.mem_top _
-    have h2 := Subgroup.mem_center_iff.1 h1 (e.symm b)
-    have h3 := congrArg e h2
-    simp only [map_mul, MulEquiv.apply_symm_apply] at h3
-    exact h3.symm
 
 theorem i271on_balanceH (e : H ≃* alternatingGroup (Fin 6)) {E : Subgroup H}
     (hE : IsElemAbelian 3 E) (hE9 : 9 ≤ Nat.card E) {T : Subgroup (MulAut H)}
     (hT : Nat.Coprime 3 (Nat.card T))
     (hET : ∀ g ∈ E, (MulAut.conj g : MulAut H) ∈ Subgroup.normalizer (T : Set (MulAut H))) :
     T = ⊥ := by
-  have hinj := i271on_conj_injective (i271on_alt_center e)
+  have hinj := conj_injective_of_center_bot (center_eq_bot_six e)
   let c := MulAut.congr e
   let A' : Subgroup (MulAut (alternatingGroup (Fin 6))) :=
     (E.map (MulAut.conj : H →* MulAut H)).map c.toMonoidHom
@@ -126,8 +77,8 @@ theorem i271on_balanceH (e : H ≃* alternatingGroup (Fin 6)) {E : Subgroup H}
 
 theorem i271on_closure_threePrime (e : H ≃* alternatingGroup (Fin 6)) :
     Subgroup.closure {h : H | Nat.Coprime 3 (orderOf h)} = ⊤ := by
-  have := i271on_alt_simple e
-  have h360 := i271on_alt_card e
+  have := isSimpleGroup_of_alt6 e
+  have h360 := card_six e
   have : Finite H := Nat.finite_of_card_ne_zero (by omega)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' 2 (by rw [h360]; norm_num : 2 ∣ Nat.card H)
@@ -290,42 +241,10 @@ section SupZpowers
 
 variable {G : Type*} [Group G]
 
-theorem i271on_mem_sup_zpowers {a : G} {K : Subgroup G}
-    (hK : K ≤ Subgroup.centralizer ({a} : Set G)) {m : G} (hm : m ∈ Subgroup.zpowers a ⊔ K) :
-    ∃ i : ℤ, ∃ k ∈ K, m = a ^ i * k := by
-  have hcomm : ∀ k ∈ K, ∀ j : ℤ, a ^ j * k = k * a ^ j := by
-    intro k hk j
-    have h : k * a = a * k := Subgroup.mem_centralizer_singleton_iff.1 (hK hk)
-    exact ((show Commute k a from h).zpow_right j).eq.symm
-  let Q : Subgroup G :=
-    { carrier := {m | ∃ i : ℤ, ∃ k ∈ K, m = a ^ i * k}
-      mul_mem' := by
-        rintro _ _ ⟨i, k, hk, rfl⟩ ⟨j, l, hl, rfl⟩
-        refine ⟨i + j, k * l, K.mul_mem hk hl, ?_⟩
-        rw [zpow_add]
-        calc a ^ i * k * (a ^ j * l) = a ^ i * (k * a ^ j) * l := by group
-          _ = a ^ i * (a ^ j * k) * l := by rw [hcomm k hk j]
-          _ = a ^ i * a ^ j * (k * l) := by group
-      one_mem' := ⟨0, 1, K.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨i, k, hk, rfl⟩
-        refine ⟨-i, k⁻¹, K.inv_mem hk, ?_⟩
-        rw [mul_inv_rev, zpow_neg]
-        have h := hcomm k⁻¹ (K.inv_mem hk) (-i)
-        rw [zpow_neg] at h
-        exact h.symm }
-  have hle : Subgroup.zpowers a ⊔ K ≤ Q := by
-    refine sup_le ?_ ?_
-    · rintro _ ⟨j, rfl⟩
-      exact ⟨j, 1, K.one_mem, by simp⟩
-    · intro k hk
-      exact ⟨0, k, hk, by simp⟩
-  exact hle hm
-
 theorem i271on_mem_sup_fin3 {a : G} (ha : a ^ 3 = 1) {K : Subgroup G}
     (hK : K ≤ Subgroup.centralizer ({a} : Set G)) {m : G} (hm : m ∈ Subgroup.zpowers a ⊔ K) :
     ∃ i : Fin 3, ∃ k ∈ K, m = a ^ (i : ℕ) * k := by
-  obtain ⟨j, k, hk, rfl⟩ := i271on_mem_sup_zpowers hK hm
+  obtain ⟨j, k, hk, rfl⟩ := exists_eq_zpow_mul hK hm
   refine ⟨⟨(j % 3).toNat, ?_⟩, k, hk, ?_⟩
   · have h0 : 0 ≤ j % 3 := Int.emod_nonneg j (by norm_num)
     have h1 : j % 3 < 3 := Int.emod_lt_of_pos j (by norm_num)

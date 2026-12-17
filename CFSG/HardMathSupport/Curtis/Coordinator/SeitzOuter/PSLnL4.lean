@@ -14,7 +14,7 @@ open CFSG.Assembly.LowTwoRank
 theorem l4TwoPlanes : L4TwoPlanes := by
   intro k _ _ hk p hp hp2
   have e₁ : Nonempty (alternatingGroup (Fin 8) ≃* StatedProj (StatedSL 4 (ZMod 2))) :=
-    CFSG.LargeExtraspecial.S4.nonempty_mulEquiv_psl_of_alternating_eight (MulEquiv.refl _)
+    GH74.Exceptional.nonempty_mulEquiv_statedProj_of_alternating_eight (MulEquiv.refl _)
   obtain ⟨e₁⟩ := e₁
   have := Fintype.ofFinite k
   have hcard : Fintype.card (ZMod 2) = Fintype.card k := by

@@ -13,34 +13,14 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau om : G}
 
-omit [Finite G] in
-private theorem mem_zpowers_of_sq {z x : G} (hz : z * z = 1) (hx : x ∈ zpowers z) :
-    x = 1 ∨ x = z := by
-  by_cases hz1 : z = 1
-  · left
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rw [hz1] at hk
-    simpa using hk.symm
-  · obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hx
-    have hz2 : z ^ 2 = 1 := by simpa [pow_two] using hz
-    have hord : orderOf z = 2 := orderOf_eq_prime (p := 2) hz2 hz1
-    have h2 : (orderOf z : ℤ) = 2 := by rw [hord]; norm_num
-    have hkm : z ^ (k % 2) = x := by
-      have h' := zpow_mod_orderOf z k
-      rw [h2] at h'
-      exact h'.trans hk
-    rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-    · left; rw [h0, zpow_zero] at hkm; exact hkm.symm
-    · right; rw [h1, zpow_one] at hkm; exact hkm.symm
-
 theorem q13b_cent_V_le_O (h : Q13Om t L S x₁ x₂ lam rho tau om) {u : G}
     (hu : u ∈ ctxU t tau x₁ x₂ lam) (hc : ∀ v ∈ fourGrp x₁ x₂, u * v = v * u) :
     u ∈ ctxO t tau x₁ x₂ := by
   have hlamM : lam ∈ ctxM t tau x₁ x₂ := (q13a_mem_M h).2.2.2.1
   have hnorm : ∀ k ∈ zpowers lam, ∀ a ∈ ctxO t tau x₁ x₂, k * a * k⁻¹ ∈ ctxO t tau x₁ x₂ :=
-    fun k hk a ha => (p0_normal_O t tau x₁ x₂).2 k (Subgroup.zpowers_le.mpr hlamM hk) a ha
+    fun k hk a ha => (L34.O_normal_M t tau x₁ x₂).2 k (Subgroup.zpowers_le.mpr hlamM hk) a ha
   obtain ⟨o, ho, w, hw, how⟩ := (mem_sup_iff_of_normalizes hnorm).mp hu
-  rcases mem_zpowers_of_sq (q13a_lam_mul_self h) hw with hw1 | hwl
+  rcases Omega.mem_zpowers_two (q13a_lam_mul_self h) hw with hw1 | hwl
   · rw [hw1, mul_one] at how
     exact how.symm ▸ ho
   · exfalso

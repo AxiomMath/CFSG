@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim79a34SpRad
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -54,7 +55,7 @@ theorem bigDirect_trans_step {K : Type} [Field K] [CharP K 2] {n : ℕ} {G : Typ
     rw [← hφ, ← hl]
     have h1 : y + (x + y) = x := by
       calc y + (x + y) = x + (y + y) := by abel
-        _ = x := by rw [vec_add_self, add_zero]
+        _ = x := by rw [add_self_vec, add_zero]
     rw [h1]
     simp
   · push Not at hc
@@ -70,7 +71,7 @@ theorem bigDirect_trans_step {K : Type} [Field K] [CharP K 2] {n : ℕ} {G : Typ
       rw [spForm_add_left, spForm_self, zero_add]
     rw [h1, inv_mul_cancel₀ hyx, one_smul]
     calc x + (x + y) = (x + x) + y := by abel
-      _ = y := by rw [vec_add_self, zero_add]
+      _ = y := by rw [add_self_vec, zero_add]
 
 theorem bigDirect_trans {K : Type} [Field K] [CharP K 2] {n : ℕ} {G : Type} [Group G]
     (φ : (Fin n ⊕ Fin n → K) → G) (hφ : ∀ u v, φ (u + v) = φ u * φ v)

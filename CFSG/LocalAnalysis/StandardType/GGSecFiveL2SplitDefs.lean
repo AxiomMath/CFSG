@@ -44,3 +44,15 @@ abbrev ggWeylD (k : ℕ) : Type := (coxeterMatrix (isFiniteType_cartanD k)).Grou
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+
+public theorem share {k : ℕ} {γ δ : Fin k → ℤ} (h : ggDDot γ δ ≠ 0) :
+    ∃ y, γ y ≠ 0 ∧ δ y ≠ 0 := by
+  by_contra hno
+  refine h (Finset.sum_eq_zero fun y _ => ?_)
+  by_cases hy : γ y = 0
+  · rw [hy, zero_mul]
+  · rw [show δ y = 0 from by_contra fun hδ => hno ⟨y, hy, hδ⟩, mul_zero]
+
+end CFSG.StandardType

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenBN.Tits.Model.E32Orbits
 public import CFSG.LocalAnalysis.EvenBN.Tits.Model.Short
 public import Certificates.Certificate27586
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.Sporadic.Tits.Final2268
 
 public section
 
@@ -13,9 +15,6 @@ open CFSG.Certificates CFSG.Certificates.Native
 open Certificates.TitsAschbacherParrott Certificates.TitsAschbacherSecFour
   Certificates.TitsAschbacherE32 Certificates.TitsAschbacherNLocal
 open CFSG.Quasithin (tπ twoF4N twoF4S)
-
-theorem nlocCheck_eq_true : nlocCheck () = true :=
-  Certificates.certificate27586
 
 theorem nlocCheck_parts :
     inK (compA 1755 CFSG.Quasithin.titsPiArr CFSG.Quasithin.titsPiArr) = true ∧
@@ -39,7 +38,7 @@ theorem nlocCheck_parts :
       all5 1755 titsSLevels (fun s => tTest (invCand 1755 (yArr ())) (yArr ()) s &&
         tTest (invCand 1755 (yArr ())) (yArr ()) (compA 1755 s CFSG.Quasithin.titsPiArr)) =
         true := by
-  have h := nlocCheck_eq_true
+  have h := CertificateChecks.Batch27586.nloc_ok
   unfold nlocCheck at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩, h13⟩,
@@ -56,8 +55,6 @@ theorem fBits_four_mul : ∀ i < 8, fBits (4 * i) = u10Bits i := by decide
 theorem u10Bits_even : ∀ m < 8, m % 2 = 0 → ∀ i ∈ u10Bits m, 11 ≤ i ∧ i ≤ 12 := by decide
 
 theorem u10Bits_odd : ∀ m < 8, m % 2 = 1 → u10Bits m = 10 :: u10Bits (m - 1) := by decide
-
-theorem kWords_bound : ∀ w ∈ kWords, ∀ i ∈ w, i < 13 := by decide
 
 theorem fElt_four_mul {i : ℕ} (hi : i < 8) : fElt (4 * i) = u10Elt i := by
   rw [fElt, u10Elt, fBits_four_mul i hi]
@@ -105,7 +102,7 @@ theorem mem_parrottU_eleven_iff
     simp only [Set.mem_Icc, Set.mem_insert_iff, Set.mem_singleton_iff]
     omega
   rw [parrottU, e, Set.image_pair]
-  exact CFSG.LocalAnalysis.EvenBN.Tits.mem_closure_pair_iff h1 h2 h12
+  exact mem_closure_pair_of_invol h1 h2 h12
 
 theorem mem_parrottU_eleven_iff_fElt
     {x : Equiv.Perm (Fin 1755)} : x ∈ parrottU 11 ↔ ∃ j ∈ [0, 8, 16, 24], fElt j = x := by
@@ -248,7 +245,7 @@ theorem kWords_mem_titsK
   intro w hw
   have h := List.all_eq_true.1 nlocCheck_parts.2.1 w hw
   rw [Bool.and_eq_true] at h
-  exact (mem_titsK_iff_sift (rep_vProd (kWords_bound w hw))).1 h.2
+  exact (mem_titsK_iff_sift (rep_vProd (CertificateChecks.Batch27586.kw_lt w hw))).1 h.2
 
 theorem kElt_facts
     : parrottV 4 * parrottV 5 * parrottV 10 * (parrottV 4 * parrottV 5)⁻¹ =
@@ -279,7 +276,7 @@ theorem mem_parrottU_eleven_of_comm
   · exfalso
     obtain ⟨w, hw, hcw⟩ := List.any_eq_true.1 h
     have hc' : commA (fA m) (vProd w) = true :=
-      (commA_iff (rep_fArrs hm) (rep_vProd (kWords_bound w hw))).2 (hc w hw)
+      (commA_iff (rep_fArrs hm) (rep_vProd (CertificateChecks.Batch27586.kw_lt w hw))).2 (hc w hw)
     rw [hc'] at hcw
     exact absurd hcw (by decide)
 
@@ -295,7 +292,7 @@ theorem mem_parrottU_ten_of_comm
   · exact fElt_mem_parrottU_ten hm h
   · exfalso
     obtain ⟨w, hw, hcw⟩ := List.any_eq_true.1 h
-    have rk : Rep 1755 (vProd w) (w.map parrottV).prod := rep_vProd (kWords_bound w hw)
+    have rk : Rep 1755 (vProd w) (w.map parrottV).prod := rep_vProd (CertificateChecks.Batch27586.kw_lt w hw)
     obtain ⟨j, hj, hju⟩ := mem_parrottU_eleven_iff_fElt.1 (inv_mem (hc w hw))
     have hj32 : j < 32 := by
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hj
@@ -332,7 +329,7 @@ theorem nlocY_comm_not_mem
 theorem chainArrays_titsK :
     ChainArrays titsQK (titsKArrs.extract 0 2) titsKArrs (baseArr 1755 titsKBase)
       (wordsArr 2 7 titsKDerivations) :=
-  chainArrays_ofArrays' titsLocalData_check.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
+  chainArrays_ofArrays' CertificateChecks.KernelSpor.Tits2268.data.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
 
 theorem titsQK_baseCount : titsQK.baseCount = 5 := by
   show (finList 1755 titsKBase).length = 5
@@ -349,14 +346,14 @@ theorem hatC_comm_mem
         rw [titsQK_facts.2.2.1]
         exact hcK
       obtain ⟨a, ha, hp⟩ := all5_spec chainArrays_titsK (by norm_num : 0 < 4)
-        titsLocalChains_check.2.2.2.2.1 titsQK_baseCount h15 hQ
+        CertificateChecks.KernelSpor.Tits2268.chains.2.2.2.2.1 titsQK_baseCount h15 hQ
       rw [Bool.and_eq_true] at hp
       exact ⟨a, ha, hp.1⟩
     · have hQ : c * tπ⁻¹ ∈ titsQK.originalSubgroup := by
         rw [titsQK_facts.2.2.1]
         exact hcK
       obtain ⟨a, ha, hp⟩ := all5_spec chainArrays_titsK (by norm_num : 0 < 4)
-        titsLocalChains_check.2.2.2.2.1 titsQK_baseCount h15 hQ
+        CertificateChecks.KernelSpor.Tits2268.chains.2.2.2.2.1 titsQK_baseCount h15 hQ
       rw [Bool.and_eq_true] at hp
       have hrep := rep_compA ha CFSG.Quasithin.tπ_rep
       rw [inv_mul_cancel_right] at hrep
@@ -433,14 +430,14 @@ theorem mem_hatC_of_conj
       rw [titsQS_facts.2.2.1]
       exact hxS
     obtain ⟨a, ha, hp⟩ := all5_spec titsS_chainArrays (by norm_num : 0 < 4)
-      titsLocalChains_check.2.1 CFSG.Quasithin.titsQS_baseCount h16 hQ
+      CertificateChecks.KernelSpor.Tits2268.chains.2.1 CFSG.Quasithin.titsQS_baseCount h16 hQ
     rw [Bool.and_eq_true] at hp
     exact key ha hp.1 hy
   · have hQ : x * tπ⁻¹ ∈ titsQS.originalSubgroup := by
       rw [titsQS_facts.2.2.1]
       exact hxS
     obtain ⟨a, ha, hp⟩ := all5_spec titsS_chainArrays (by norm_num : 0 < 4)
-      titsLocalChains_check.2.1 CFSG.Quasithin.titsQS_baseCount h16 hQ
+      CertificateChecks.KernelSpor.Tits2268.chains.2.1 CFSG.Quasithin.titsQS_baseCount h16 hQ
     rw [Bool.and_eq_true] at hp
     have hrep := rep_compA ha CFSG.Quasithin.tπ_rep
     rw [inv_mul_cancel_right] at hrep

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76SigRestrict
 public import CFSG.Milestones.CL_LIT_Aschbacher_proper_two_generated_core
 public import CFSG.GH74.Uniqueness.SU.KI6Janko
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.CoprimeQuotientRank
 
 public section
 
@@ -10,23 +11,6 @@ namespace CFSG.ComponentClassification.Sol76.Sig
 
 open CFSG Subgroup CFSG.ComponentClassification.FooteLit
   CFSG.ComponentClassification.UnbalancedLayer CFSG.ComponentClassification.Sol76T13
-
-private theorem exists_mem_ne_ne_aux' {X : Type} [Group X] [Finite X] {H : Subgroup X}
-    (h : 2 < Nat.card H) (x y : X) : ∃ z ∈ H, z ≠ x ∧ z ≠ y := by
-  by_contra hc
-  have hsub : (H : Set X) ⊆ {x, y} := fun z hz => by
-    by_cases hzx : z = x
-    · exact Or.inl hzx
-    · by_cases hzy : z = y
-      · exact Or.inr hzy
-      · exact (hc ⟨z, hz, hzx, hzy⟩).elim
-  have hle : Nat.card H ≤ 2 := by
-    have e : Nat.card H = (H : Set X).ncard := Nat.card_coe_set_eq (H : Set X)
-    rw [e]
-    calc (H : Set X).ncard ≤ ({x, y} : Set X).ncard := Set.ncard_le_ncard hsub (Set.toFinite _)
-      _ ≤ ({y} : Set X).ncard + 1 := Set.ncard_insert_le x {y}
-      _ = 2 := by rw [Set.ncard_singleton]
-  omega
 
 theorem two_le_pRank_of_two_le_pRank_map {X : Type} [Group X] [Finite X] {Z : Subgroup X}
     [Z.Normal] (hZc : Z ≤ center X) (hZ2 : IsPGroup 2 Z) (hZ : Nat.card Z ≠ 2)
@@ -43,16 +27,16 @@ theorem two_le_pRank_of_two_le_pRank_map {X : Type} [Group X] [Finite X] {Z : Su
     intro u v huP hvP hu hv hu1 hv1 huv hc
     obtain ⟨V, hVP, hV, -, -⟩ := GorensteinWalter.exists_kleinFour_of_commuting_involutions_le P
       u v ⟨hu1, by rw [sq]; exact hu⟩ ⟨hv1, by rw [sq]; exact hv⟩ huv hc huP hvP
-    exact SectionRank.le_pRank (by norm_num) hVP (isElemAbelian_of_isKleinFour hV)
+    exact SectionRank.le_pRank (by norm_num) hVP (GH74.GLS.Stage2.Signalizer.Odd87.isElemAbelian_of_isKleinFour hV)
       (by rw [hV.card_four]; norm_num)
   obtain ⟨Eb, hEbP, hEb, hEbc⟩ :=
     SectionRank.exists_isElemAbelian_card_of_le_pRank (p := 2) (k := 2) hP
   have hEbK : IsKleinFour Eb :=
     FooteLit.isKleinFour_of_card_eq_four (by rw [hEbc]; norm_num) hEb.2
   obtain ⟨xb, hxb, hxb1, -⟩ :=
-    exists_mem_ne_ne_aux' (H := Eb) (by rw [hEbK.card_four]; norm_num) 1 1
+    exists_mem_ne_ne_of_two_lt (A := Eb) (by rw [hEbK.card_four]; norm_num) 1 1
   obtain ⟨yb, hyb, hyb1, hyx⟩ :=
-    exists_mem_ne_ne_aux' (H := Eb) (by rw [hEbK.card_four]; norm_num) 1 xb
+    exists_mem_ne_ne_of_two_lt (A := Eb) (by rw [hEbK.card_four]; norm_num) 1 xb
   have hsqb : ∀ w ∈ Eb, w * w = 1 := fun w hw => by rw [← sq]; exact hEb.2 w hw
   obtain ⟨x, hxP, rfl⟩ := hEbP hxb
   obtain ⟨y, hyP, rfl⟩ := hEbP hyb
@@ -134,7 +118,7 @@ theorem two_le_pRank_of_two_le_pRank_map {X : Type} [Group X] [Finite X] {Z : Su
   have hkerφ : Nat.card φ.ker = 2 := by
     apply le_antisymm
     · by_contra hlt
-      obtain ⟨w, hw, hw1, hwz⟩ := exists_mem_ne_ne_aux' (H := φ.ker) (by omega) 1 ⟨z₀, hz₀Z⟩
+      obtain ⟨w, hw, hw1, hwz⟩ := exists_mem_ne_ne_of_two_lt (A := φ.ker) (by omega) 1 ⟨z₀, hz₀Z⟩
       have hw2 : (w : X) * w = 1 := congrArg Subtype.val (MonoidHom.mem_ker.mp hw)
       have hw1' : (w : X) ≠ 1 := fun h => hw1 (Subtype.ext h)
       exact hwz (Subtype.ext (huniq _ w.2 _ hz₀Z hw2 hz₀2 hw1' hz₀1))
@@ -314,7 +298,7 @@ theorem gamma_eq_top_of_not_isSolomonI (hBig : QuasisimpleBigCenterRankThree) {X
     rw [CFSG.ProperTwoGeneratedCore.sylow_two_rank_eq Tb]
     exact h3b
   apply hI
-  rcases CFSG.Milestones.cl_lit_aschbacher_proper_two_generated_core (X ⧸ center X) hXq.2.2 Tb
+  rcases ProperTwoGeneratedCore.Lemma37.aschbacher_proper_two_generated_core (X ⧸ center X) hXq.2.2 Tb
       hTb3 hΓb with hΓ1 | e
   · exact Or.inr (Or.inr (Or.inl (CFSG.Open.fusionIsBenderGroup_of_isBenderGroup
       (CFSG.ProperTwoGeneratedCore.Lemma37.CyclicCase.isBenderGroup_of_gamma_one_ne_top Tb

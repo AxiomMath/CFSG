@@ -9,9 +9,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.Monster.B.Geometry
 
-private theorem e6lv_weylFixed_of_weyl {ι : Type} {M : CoxeterMatrix ι}
-    (hM : GGIsWeylMatrix M) : GGIsWeylMatrixFixed M := hM
-
 theorem ggResSideDatum_of_weylMatrix {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
     (hp : p ≠ 2) {Bs X J : Subgroup G} {Λ : Type} [Fintype Λ] [DecidableEq Λ] {M : CoxeterMatrix Λ}
     (hWM : GGIsWeylMatrix M) {C : Matrix Λ Λ ℤ} (hMC : GGIntCartan M C)
@@ -29,9 +26,9 @@ theorem ggResSideDatum_of_weylMatrix {G : Type} [Group G] [Finite G] {p : ℕ} [
     (h3 : 3 ≤ Fintype.card {j : Λ // j ≠ b}) :
     GGResSideDatum p Bs X J := by
   have hWMJ' : GGIsWeylMatrixFixed (parMatrix M {j : Λ | j ≠ b}) :=
-    e6lv_weylFixed_of_weyl hWMJ
+    ggIsWeylMatrixFixed_of_ggIsWeylMatrix hWMJ
   have hCJ : GGIntCartan (parMatrix M {j : Λ | j ≠ b})
-      (C.submatrix Subtype.val Subtype.val) := ggLeviDatum_ggIntCartan_parMatrix M C _ hMC
+      (C.submatrix Subtype.val Subtype.val) := ggIntCartan_parMatrix M C _ hMC
   have hpairJ : ∀ i j : {j : Λ // j ≠ b}, α (i : Λ) (h (j : Λ)) =
       ((C.submatrix Subtype.val Subtype.val) i j : ZMod p) := fun i j => hpair i.val j.val
   have hconjJ : GGReflConjSimple p (ggAutomizer J Bs)
@@ -65,9 +62,9 @@ theorem ggResLeviSideDatumLE3_of_weylMatrix {G : Type} [Group G] [Finite G] {p :
     (h3 : 3 ≤ Fintype.card {j : Λ // j ∉ S}) :
     GGResLeviSideDatumLE3 p Bs X J := by
   have hWMJ' : GGIsWeylMatrixFixed (parMatrix M {j : Λ | j ∉ S}) :=
-    e6lv_weylFixed_of_weyl hWMJ
+    ggIsWeylMatrixFixed_of_ggIsWeylMatrix hWMJ
   have hCJ : GGIntCartan (parMatrix M {j : Λ | j ∉ S})
-      (C.submatrix Subtype.val Subtype.val) := ggLeviDatum_ggIntCartan_parMatrix M C _ hMC
+      (C.submatrix Subtype.val Subtype.val) := ggIntCartan_parMatrix M C _ hMC
   have hpairJ : ∀ i j : {j : Λ // j ∉ S}, α (i : Λ) (h (j : Λ)) =
       ((C.submatrix Subtype.val Subtype.val) i j : ZMod p) := fun i j => hpair i.val j.val
   have hconjJ : GGReflConjSimple p (ggAutomizer J Bs)

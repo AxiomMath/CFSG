@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.LocalEmbeddingDatum
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingSylow
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionIndexTwoPGroup
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -19,7 +20,7 @@ theorem oddNormalizerOverlaps_iff_trivial_sylows {G : Type*} [Group G] [Finite G
         sylowImage _ T = ⊥ := by
   constructor
   · intro h g hg T
-    exact two_subgroup_of_odd_eq_bot _ _ (sylowImage_isPGroup _ T) (h g hg) (sylowImage_le _ T)
+    exact two_in_odd_eq_bot _ _ (sylowImage_isPGroup _ T) (h g hg) (sylowImage_le _ T)
   · intro h g hg
     by_contra hodd
     have heven : Even (Nat.card ↥(rightConjugate Q g ⊓ Subgroup.normalizer (Q : Set G))) :=

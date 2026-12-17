@@ -55,7 +55,7 @@ theorem exists_partner_one_su (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) {hn
     ∃ (B : Subgroup (Su K p f (3 + 1))) (iB : Su K p f (3 + 1)),
       IsLongRootSU2 K p f hn2 B iB ∧ Commute iB i₀ ∧ iB ≠ i₀ ∧ ¬ Commutes B R₀ ∧
         Commute iB i₁ ∧ iB ≠ i₁ ∧ ¬ Commutes B R₁ := by
-  have h2 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hn3 : 3 ≤ 3 + 1 := by omega
   obtain ⟨hs1, hs2, -⟩ := spaces_of_commutes_su hK hp hn3 h₀ h₁ hne hR
   have hmat := coe_eq_neg_of_spaces_su h2 h₀ h₁ hs1 hs2
@@ -94,7 +94,7 @@ theorem exists_partner_one_su (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) {hn
     rw [hi1, this]
   have hcz : ∀ T' : Pair (3 + 1),
       Commute (g * zEltU K p f Tb * g⁻¹) (g * zEltU K p f T' * g⁻¹) := fun T' =>
-    commute_conj (signGroupU_comm (zEltU_mem_signGroupU Tb) (zEltU_mem_signGroupU T')) g
+    Commute.conj (signGroupU_comm (zEltU_mem_signGroupU Tb) (zEltU_mem_signGroupU T')) g
   have hmemb : ∀ {T' : Pair (3 + 1)} (x : Fin (3 + 1)), x ∈ Tb.1 → x ∉ T'.1 →
       g * zEltU K p f Tb * g⁻¹ ≠ g * zEltU K p f T' * g⁻¹ := fun {T'} x hx hx' h =>
     typeU_zEltU_ne_of_mem h2 hx hx' (mul_left_cancel (mul_right_cancel h))

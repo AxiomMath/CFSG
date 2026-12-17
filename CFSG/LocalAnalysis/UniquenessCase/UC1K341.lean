@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC1K341Reduce
 import CFSG.RankThree.PartTwo.Sec4.Item422ProofFaithful
 import CFSG.RankThree.GroupTheory.CentralLineDetection
 import TauCeti.Algebra.Group.Subgroup.ModularLaw
+import CFSG.Shared.RankThree.LocalRank.ThetaPlaneAlpha
 
 public section
 
@@ -91,7 +92,7 @@ theorem local422_of_fixComm_faithful
     ext y
     induction y using QuotientGroup.induction_on with
     | H l =>
-      rw [ha x l (L.normalizerMonoidHom ⟨x, hxN⟩ l) (normalizerMonoidHom_apply_coe hxN l),
+      rw [ha x l (L.normalizerMonoidHom ⟨x, hxN⟩ l) (StandardType.GGRootNorm.coe_normalizerMonoidHom hxN l),
         thetaQuotMulAut_mk]
   have hAut : autThetaQuot A L = a.range := by
     ext σ
@@ -183,7 +184,7 @@ theorem local422_of_fixComm_faithful
     hBcard9 hBZX hABZX (fun u hu huC => mem_map_of_maximal hmax _
       three_not_dvd_card_aschbacherSolvableCore hu huC) hAK
     (isComponent_map_of_mem_thetaComponents Nat.prime_three hL) hfaith hQ hKF_local
-  rw [← thetaAlpha_subgroupOf_map_ne_bot_iff' (MulAut.congr η), map_autThetaQuot_eq_autIn hL η hη,
+  rw [← Sec13.thetaAlpha_subgroupOf_map_ne_bot_iff (MulAut.congr η), map_autThetaQuot_eq_autIn hL η hη,
     map_autThetaQuot_eq_autIn hL η hη, Subgroup.map_top_of_surjective _
       (QuotientGroup.mk'_surjective _)]
   exact hX

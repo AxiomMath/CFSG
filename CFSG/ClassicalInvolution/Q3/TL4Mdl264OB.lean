@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4Mdl264R
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Tags
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 

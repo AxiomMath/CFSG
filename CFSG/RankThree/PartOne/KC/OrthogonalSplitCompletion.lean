@@ -25,6 +25,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.Sec5Setup
 public import CFSG.RankThree.PartOne.FOC.CompCommutator
 public import CFSG.RankThree.PartOne.S15K.FixedWitt
 public import CFSG.RankThree.PartOne.S15K.LayerModel
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -584,7 +585,7 @@ theorem quadMinus_eq_binaryForm_add_minusPlaneCoordinates (r : ℕ)
 omit [Finite F] [CharP F 2] in
 theorem hypPlane_polarBilin_nondegenerate :
     (polarBilin (hypPlane F)).Nondegenerate := by
-  refine nondegenerate_polarBilin_of_forall (Q := hypPlane F) fun p hp => ?_
+  refine nondegenerate_polarBilin (Qf := hypPlane F) fun p hp => ?_
   have hpolar : ∀ p q : F × F, polar (hypPlane F) p q = p.1 * q.2 + q.1 * p.2 := by
     intro p q
     simp only [QuadraticMap.polar, hypPlane_apply, Prod.fst_add, Prod.snd_add]
@@ -925,7 +926,7 @@ private theorem nondegenerate_polarBilin_prod_bot
     { toLinearEquiv := e, map_app' := fun _ => rfl }
   exact CFSG.GroupTheory.WeirSylow.nondegenerate_polarBilin_of_isometryEquiv hiso.symm
     (CFSG.GroupTheory.WeirSylow.nondegenerate_polarBilin_prod hP
-      (nondegenerate_polarBilin_of_forall fun v _ => Subsingleton.elim v 0))
+      (nondegenerate_polarBilin fun v _ => Subsingleton.elim v 0))
 
 private theorem nondegenerate_polarBilin_prod_top
     {K V E : Type} [Field K] [AddCommGroup V] [Module K V]

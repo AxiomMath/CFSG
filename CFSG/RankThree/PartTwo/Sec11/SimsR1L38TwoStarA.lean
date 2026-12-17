@@ -98,7 +98,7 @@ theorem mem_theta_of_mem_pCore_inf (hAut : SimsR1L38AutFacts) (h45 : Sec4.Item4_
   have hAC : A ≤ C := fun u hu => Subgroup.mem_centralizer_singleton_iff.mpr (hAc u hu c h.mem_A)
   have hyN : y ∈ N := hCL (hAC hyA)
   have hy3 : y ^ 3 = 1 := hAe.2 y hyA
-  have hP2 : IsPGroup 2 P := SteinbergBY.isPGroup_inSubgroup_pCore 2 _
+  have hP2 : IsPGroup 2 P := LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore 2 _
   have hPC : P ≤ C ⊓ Subgroup.centralizer ({y} : Set G) := SteinbergBY.inSubgroup_pCore_le 2 _
   set σ := TwoStarProof.autHom L ⟨y, hyN⟩ with hσ
   have hσ3 : σ ^ 3 = 1 := by
@@ -138,7 +138,7 @@ theorem mem_theta_of_mem_pCore_inf (hAut : SimsR1L38AutFacts) (h45 : Sec4.Item4_
       ⟨hLC z.2, Subgroup.mem_centralizer_singleton_iff.mpr hzy.symm⟩
     have hlP : (l : G) ∈ P := Subgroup.mem_subgroupOf.mp hl
     have hzlP : (z : G) * l * (z : G)⁻¹ ∈ P :=
-      (Subgroup.mem_normalizer_iff.mp (SteinbergBY.le_normalizer_inSubgroup_pCore 2 _ hzC)
+      (Subgroup.mem_normalizer_iff.mp (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 _ hzC)
         l).mp hlP
     refine ⟨z * l * z⁻¹, Subgroup.mem_subgroupOf.mpr (by simpa using hzlP), ?_⟩
     have hqz : q z = (w : L ⧸ aschbacherSolvableCore 3 L) := hzw
@@ -241,7 +241,7 @@ theorem commutator_pCore_le_theta_of_outer (hAut : SimsR1L38AutFacts) (h45 : Sec
   have hqN : q ∈ Subgroup.normalizer (L : Set G) := hCL hPC.1
   have hdq : d * q⁻¹ * d⁻¹ ∈ inSubgroup (CFSG.pCore 2) (Subgroup.centralizer ({c} : Set G) ⊓
       Subgroup.centralizer ({y} : Set G)) :=
-    (Subgroup.mem_normalizer_iff.mp (SteinbergBY.le_normalizer_inSubgroup_pCore 2 _ hdC) q⁻¹).mp
+    (Subgroup.mem_normalizer_iff.mp (LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore 2 _ hdC) q⁻¹).mp
       (Subgroup.inv_mem _ hq)
   refine mem_theta_of_mem_pCore_inf hAut h45 h hT hL hyA hyB ?_ ?_
   · have e : q * d * q⁻¹ * d⁻¹ = q * (d * q⁻¹ * d⁻¹) := by group

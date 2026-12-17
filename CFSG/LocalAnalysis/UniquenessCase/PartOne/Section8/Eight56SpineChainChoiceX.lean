@@ -40,7 +40,7 @@ theorem exists_choiceX_of_controlsFusion {G : Type} [Group G] [Finite G] (D : Da
   have hNP : normalizer (P : Set G) ≤ D.M := normalizer_le_of_controlsFusionIn hfus hCP
   have : IsSimpleGroup G := D.standing.simple
   have hMtop : D.M ≠ ⊤ :=
-    CFSG.RankThreeCoreUniqueness.Helpers.twoLocal_ne_top D.standing.nonab D.M D.maxLocal.1
+    RankThreeEvenClassification.Helpers.twoLocal_ne_top D.standing.nonab D.M D.maxLocal.1
   exact hcex.notStrong
     (CFSG.RankThree.PartOne.isStronglyPEmbedded_of_normalizer_sylow_le (s := 3)
       hMtop hcex.sylowP hPne hNP hC)

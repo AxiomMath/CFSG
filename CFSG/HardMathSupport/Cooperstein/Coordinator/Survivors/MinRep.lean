@@ -48,14 +48,14 @@ theorem rootOp_single_coeff (i : Fin τ.rank) (v : Fin D.d →₀ K) (a : Fin D.
   | single b c =>
     have h1 : Finsupp.single b c = c • (Finsupp.single b 1 : Fin D.d →₀ K) := by
       rw [Finsupp.smul_single, smul_eq_mul, mul_one]
-    rw [h1, map_smul, Finsupp.smul_apply, Finsupp.smul_apply, hV.rootOp_single_apply]
+    rw [h1, map_smul, smul_apply, smul_apply, hV.rootOp_single_apply]
     by_cases hb : D.wt b i = -1
     · simp only [hb, ite_true]
       rw [Finsupp.single_apply, Finsupp.single_apply]
       by_cases hba : b = a
       · subst hba; simp
       · have : ¬ (hV.sRefl i b = hV.sRefl i a) := fun h => hba (hV.sRefl_injective i h)
-        simp [hba, this]
+        simp [Ne.symm hba, Ne.symm this]
     · have hba : ¬ b = a := fun h => hb (h ▸ ha)
       simp [hb, hba]
 
@@ -72,11 +72,11 @@ theorem eq_smul_of_rootOp_eq_zero {a₀ : Fin D.d}
   · push Not at hb
     obtain ⟨i, hi⟩ := hb
     have h := rootOp_single_coeff hV i v b hi
-    rw [hv i, Finsupp.zero_apply] at h
+    rw [hv i, zero_apply] at h
     by_cases hba : b = a₀
     · subst hba; simp
-    · rw [Finsupp.smul_apply, Finsupp.single_apply]
-      simp only [show ¬ a₀ = b from fun e => hba e.symm, ite_false, smul_zero]
+    · rw [smul_apply, Finsupp.single_apply]
+      simp only [hba, ite_false, smul_zero]
       exact h.symm
 
 include hV in

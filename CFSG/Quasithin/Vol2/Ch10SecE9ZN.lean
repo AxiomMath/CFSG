@@ -108,7 +108,7 @@ theorem mem_of_odd_of_le_sup {N T : Subgroup G} (hT : IsPGroup 2 ↥T)
     rw [← Subgroup.subgroupOf_sup le_sup_left le_sup_right, Subgroup.subgroupOf_self]
   have hT' : IsPGroup 2 ↥(T.subgroupOf (N ⊔ T)) :=
     hT.of_equiv (Subgroup.subgroupOfEquivOfLe le_sup_right).symm
-  have hQ := LRed5.isPGroup_quotient_of_sup hsup hT'
+  have hQ := RankThree.PartTwo.Sec18.isPGroup_quotient_of_sup_eq_top189 hsup hT'
   set q := (QuotientGroup.mk (⟨x, hx⟩ : ↥(N ⊔ T)) : ↥(N ⊔ T) ⧸ N.subgroupOf (N ⊔ T)) with hq
   obtain ⟨k, hk⟩ := hQ q
   have hord : orderOf q ∣ orderOf (⟨x, hx⟩ : ↥(N ⊔ T)) :=

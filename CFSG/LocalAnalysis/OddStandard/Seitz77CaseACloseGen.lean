@@ -74,19 +74,6 @@ theorem card_le_of_isSylowOf_of_le {G : Type*} [Group G] [Finite G] {P K R : Sub
         (Subgroup.card_map_of_injective (MulAut.conj c).injective).symm
     _ ≤ Nat.card P := Subgroup.card_le_of_le hle
 
-theorem mem_map_conj_iff {G : Type*} [Group G] (E : Subgroup G) (g x : G) :
-    x ∈ E.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ E := by
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hy
-  · intro h
-    refine ⟨g⁻¹ * x * g, h, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
-
-theorem card_map_conj {G : Type*} [Group G] (E : Subgroup G) (g : G) :
-    Nat.card (E.map (MulAut.conj g).toMonoidHom) = Nat.card E :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
-
 theorem isElemAbelian_map_conj {G : Type*} [Group G] {E : Subgroup G}
     (hab : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) (hsq : ∀ x ∈ E, x * x = 1) (g : G) :
     (∀ x ∈ E.map (MulAut.conj g).toMonoidHom, ∀ y ∈ E.map (MulAut.conj g).toMonoidHom,

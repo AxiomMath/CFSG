@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.HeisTorusIdent
 public import CFSG.ClassicalGroups.UnitaryFlag.GroupData
+import CFSG.Mathlib.LinearAlgebra.Matrix.Permutation
 
 public section
 
@@ -406,10 +407,6 @@ theorem mulPerm_apply_eq_iff [Fact r.Prime] (k : ℕ) (hk : ¬ r ∣ k) (i j : F
     rw [ZMod.natCast_eq_natCast_iff', Nat.mod_eq_of_lt j.isLt]
   rw [Fin.ext_iff, mulPerm_val, key, Nat.cast_mul, eq_comm]
 
-theorem ug81_perm_entry (σ : Equiv.Perm (Fin r)) (i j : Fin r) :
-    Equiv.Perm.permMatrix K σ i j = if σ i = j then 1 else 0 := by
-  simp [Equiv.Perm.permMatrix, PEquiv.toMatrix_apply]
-
 end Perm
 
 section Word
@@ -551,7 +548,7 @@ theorem ug81_mult_mem (h : UnitaryFieldData ℓ f K) {r : ℕ} [Fact r.Prime] (h
     H.mul_mem (H.mul_mem (H.mul_mem hA hB) hC) hD, ?_⟩
   refine Matrix.ext fun i j => ?_
   simp only [Units.val_mul, ug81GLChirp_val, ug81GLConj_val]
-  rw [ug81_word_entry hζ hr hkk i j, Matrix.smul_apply, smul_eq_mul, ug81_perm_entry]
+  rw [ug81_word_entry hζ hr hkk i j, Matrix.smul_apply, smul_eq_mul, permMatrix_apply]
   by_cases hc : ((j : ℕ) : ZMod r) = kk * ((i : ℕ) : ZMod r)
   · rw [ite_eq_left hc, ite_eq_left ((mulPerm_apply_eq_iff k hk i j).mpr hc)]
   · rw [ite_eq_right hc, ite_eq_right (fun h' => hc ((mulPerm_apply_eq_iff k hk i j).mp h'))]

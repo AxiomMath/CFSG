@@ -83,7 +83,7 @@ theorem row_of_uniqueRank {s : TauCeti.SporadicName} {p : ℕ} (hs : s ≠ .M11)
     (ZCAbs.mem_normalizer_zConjClosure z u) ⟨u, huV, hzu⟩
   have hNK := ZCAbs.normalizer_zConjClosure_le hu1 hcl hQ
   have hV' : IsElemAbelian 2 ((zConjClosure z u).map φ.toMonoidHom) :=
-    CFSG.QuasithinUnique.Lin2.isElemAbelian_map' hV _
+    UniquenessCase.PartTwo.Small.isElemAbelian_map hV _
   have hcard' : Nat.card ((zConjClosure z u).map φ.toMonoidHom) =
       Nat.card (zConjClosure z u) :=
     CFSG.QuasithinUnique.Lin2.card_map_of_inf_ker_eq_bot _ _

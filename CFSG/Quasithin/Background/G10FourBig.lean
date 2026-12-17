@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.G10FourSetup
 public import CFSG.LieType.BorelTits.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,14 +13,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin.G11
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 
-theorem g10Four_zmod_two_add_self (x : ZMod 2) : x + x = 0 := by
-  revert x
-  decide
-
-theorem g10Four_zmod_two_add_eq_zero {x y : ZMod 2} (h : x + y = 0) : x = y := by
-  revert x y
-  decide
-
 variable {B : LinearMap.BilinForm (ZMod 2) V} {Γ : Subgroup (GLV V)} {v₁ : V}
   {W : Submodule (ZMod 2) V} {X X₀ : Subgroup (GLV V)}
 
@@ -26,7 +20,7 @@ theorem G101Hyp.B_comm (hyp : G101Hyp B Γ v₁ W X X₀) (x y : V) : B x y = B 
   have h := hyp.alt (x + y)
   simp only [map_add, LinearMap.add_apply, hyp.alt] at h
   have : B x y + B y x = 0 := by linear_combination h
-  exact g10Four_zmod_two_add_eq_zero this
+  exact zmod2_eq_of_add_eq_zero this
 
 theorem isotropic_of_hfull (hyp : G101Hyp B Γ v₁ W X X₀) (K : Subgroup (GLV V)) (hKΓ : K ≤ Γ)
     (hXK : X ≤ K) (U : Submodule (ZMod 2) V) (hirr : IsIrr K U) (h1 : v₁ ∉ U)
@@ -68,7 +62,7 @@ theorem isotropic_of_hfull (hyp : G101Hyp B Γ v₁ W X X₀) (K : Subgroup (GLV
         have hc := hyp.B_comm (a : V) (w : V)
         linear_combination h5 - hc
       intro w
-      rcases g10Four_zmod_two_cases (B u₀ (a : V)) with hc | hc
+      rcases zmod2_cases (B u₀ (a : V)) with hc | hc
       · exfalso
         apply ha0
         apply hrad (a : V) a.2
@@ -78,7 +72,7 @@ theorem isotropic_of_hfull (hyp : G101Hyp B Γ v₁ W X X₀) (K : Subgroup (GLV
         exact this
       · have := hform w
         rw [hc, mul_one] at this
-        exact g10Four_zmod_two_add_eq_zero this
+        exact zmod2_eq_of_add_eq_zero this
     have hk2 : 2 ≤ Module.finrank (ZMod 2) ↥(LinearMap.ker ((B v₁).domRestrict U)) := by omega
     obtain ⟨a, ha, b, hb, ha0, hb0, hab⟩ := g10Four_exists_two_ne_zero (V := ↥U) _ hk2
     have haα : B v₁ (a : V) = 0 := by simpa using ha
@@ -89,10 +83,10 @@ theorem isotropic_of_hfull (hyp : G101Hyp B Γ v₁ W X X₀) (K : Subgroup (GLV
       apply hrad _ (U.add_mem a.2 b.2)
       intro w' hw'
       rw [map_add, key a haα ha1 ⟨w', hw'⟩, key b hbα hb1 ⟨w', hw'⟩]
-      exact g10Four_zmod_two_add_self _
+      exact two_add_self _
     apply hab
     have h6 : (a : V) = (b : V) :=
-      (eq_neg_of_add_eq_zero_left hsum).trans (neg_eq_of_add_eq_zero_right (g10Four_add_self _))
+      (eq_neg_of_add_eq_zero_left hsum).trans (neg_eq_of_add_eq_zero_right (add_self_V _))
     exact Subtype.ext h6
   · intro u hu u' hu'
     have : u' ∈ U ⊓ B.orthogonal U := by
@@ -163,12 +157,12 @@ theorem centralizerOn_eq_bot_of_pCore (hyp : G101Hyp B Γ v₁ W X X₀) (h3 : p
       rw [← h1]
       abel
     rw [h2]
-    have h4 := g10Four_add_self (n v)
+    have h4 := add_self_V (n v)
     calc n v - v + n v = (n v + n v) - v := by abel
       _ = 0 - v := by rw [h4]
       _ = v := by
         rw [zero_sub]
-        exact neg_eq_of_add_eq_zero_right (g10Four_add_self v)
+        exact neg_eq_of_add_eq_zero_right (add_self_V v)
   have hp : IsPGroup 2 (centralizerOn H U) := by
     intro g
     refine ⟨1, ?_⟩
@@ -210,7 +204,7 @@ theorem g10Four_transvection_mem (hyp : G101Hyp B Γ v₁ W X X₀) (U : Submodu
       simp only at h1
       rw [h1]
       have : f u • (c : V) + f u • (c : V) = 0 := by
-        rw [← add_smul, g10Four_zmod_two_add_self, zero_smul]
+        rw [← add_smul, two_add_self, zero_smul]
       rw [add_assoc, this, add_zero]
     calc (h⁻¹ : GLV V) (u : V) = (h⁻¹ : GLV V) (h ((u : V) + f u • (c : V))) := by rw [h3]
       _ = (u : V) + f u • (c : V) := by simp
@@ -300,9 +294,9 @@ theorem centralizerOn_eq_bot (hyp : G101Hyp B Γ v₁ W X X₀) (K H : Subgroup 
     have hs0 : s = 0 := by
       obtain ⟨a, ha⟩ := Submodule.mem_span_singleton.1 hs1
       obtain ⟨b, hb⟩ := Submodule.mem_span_singleton.1 hs2
-      rcases g10Four_zmod_two_cases a with rfl | rfl
+      rcases zmod2_cases a with rfl | rfl
       · rw [← ha, zero_smul]
-      · rcases g10Four_zmod_two_cases b with rfl | rfl
+      · rcases zmod2_cases b with rfl | rfl
         · rw [← hb, zero_smul]
         · exfalso
           apply hcc'

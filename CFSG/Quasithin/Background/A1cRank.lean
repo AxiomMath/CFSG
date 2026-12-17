@@ -3,6 +3,8 @@ module
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -18,10 +20,6 @@ variable {G : Type*} [Group G]
 
 theorem conjAut_apply_coe {N K : Subgroup G} (h : K ≤ Subgroup.normalizer (N : Set G))
     (k : K) (n : N) : ((conjAut h k n : N) : G) = k * n * k⁻¹ := rfl
-
-theorem le_pRank [Finite G] {p : ℕ} (hp : p.Prime) {X E : Subgroup G} (hEX : E ≤ X)
-    (hE : IsElemAbelian p E) {k : ℕ} (hk : Nat.card E = p ^ k) : k ≤ pRank p X :=
-  CFSG.SectionRank.le_pRank hp.one_lt hEX hE hk
 
 theorem exists_elemAbelian_sup_zpowers [Finite G] {p : ℕ} [Fact p.Prime] {E : Subgroup G}
     (hE : IsElemAbelian p E) {y : G} (hy : orderOf y = p) (hcomm : ∀ e ∈ E, Commute e y)
@@ -114,45 +112,13 @@ theorem exists_orderOf_eq_of_isPGroup_normalizer [Finite G] {p : ℕ} [Fact p.Pr
     rw [mul_inv_eq_iff_eq_mul] at h4
     exact h4
 
-theorem isPGroup_of_isElemAbelian {p : ℕ} {E : Subgroup G} (hE : IsElemAbelian p E) :
-    IsPGroup p E := CFSG.Open.IsElemAbelian.isPGroup hE
-
-theorem normalizer_le_normalizer_centralizer (U : Subgroup G) :
-    Subgroup.normalizer (U : Set G) ≤ Subgroup.normalizer (Subgroup.centralizer (U : Set G) : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_set_normalizer_iff] at hg ⊢
-  have key : ∀ g ∈ Subgroup.normalizer (U : Set G), ∀ c ∈ Subgroup.centralizer (U : Set G),
-      g * c * g⁻¹ ∈ Subgroup.centralizer (U : Set G) := by
-    intro g hg c hc
-    rw [Subgroup.mem_centralizer_iff]
-    intro u hu
-    rw [Subgroup.mem_set_normalizer_iff] at hg
-    have hu' : g⁻¹ * u * g ∈ U := by
-      have := (hg (g⁻¹ * u * g)).2 (by simpa [mul_assoc] using hu)
-      exact this
-    have := Subgroup.mem_centralizer_iff.1 hc _ hu'
-    calc u * (g * c * g⁻¹) = g * ((g⁻¹ * u * g) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * u * g)) * g⁻¹ := by rw [this]
-      _ = (g * c * g⁻¹) * u := by group
-  intro c
-  constructor
-  · intro hc
-    exact key g (by rw [Subgroup.mem_set_normalizer_iff]; exact hg) c hc
-  · intro hc
-    have hginv : g⁻¹ ∈ Subgroup.normalizer (U : Set G) := by
-      have : g ∈ Subgroup.normalizer (U : Set G) := by
-        rw [Subgroup.mem_set_normalizer_iff]; exact hg
-      exact (Subgroup.normalizer (U : Set G)).inv_mem this
-    have := key g⁻¹ hginv _ hc
-    simpa [mul_assoc] using this
-
 theorem not_dvd_card_of_elemAbelian_sq_normalizes [Finite G] {X : Subgroup G}
     (hX : ∀ q : ℕ, q.Prime → q ≠ 2 → pRank q X ≤ 2) {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
     {P : Subgroup G} (hPX : P ≤ X) (hP : IsElemAbelian p P) (hPcard : Nat.card P = p ^ 2)
     {H : Subgroup G} (hHX : H ≤ X) (hPH : P ≤ Subgroup.normalizer (H : Set G))
     (hdisj : P ⊓ H = ⊥) : ¬ p ∣ Nat.card H := by
   intro hdvd
-  obtain ⟨x, hxH, hxord, hxc⟩ := exists_orderOf_eq_of_isPGroup_normalizer (isPGroup_of_isElemAbelian hP) hPH hdvd
+  obtain ⟨x, hxH, hxord, hxc⟩ := exists_orderOf_eq_of_isPGroup_normalizer (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hP) hPH hdvd
   have hxP : x ∉ P := by
     intro hxP
     have : x ∈ P ⊓ H := ⟨hxP, hxH⟩
@@ -163,7 +129,7 @@ theorem not_dvd_card_of_elemAbelian_sq_normalizes [Finite G] {X : Subgroup G}
     (fun e he => (Subgroup.mem_centralizer_iff.1 hxc e he)) hxP
   have hAX : P ⊔ Subgroup.zpowers x ≤ X :=
     sup_le hPX ((Subgroup.zpowers_le).2 (hHX hxH))
-  have h3 : 3 ≤ pRank p X := le_pRank hp.out hAX hA (k := 3) (by rw [hAcard, hPcard]; ring)
+  have h3 : 3 ≤ pRank p X := HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank hp.out hAX hA (k := 3) (by rw [hAcard, hPcard]; ring)
   have h4 := hX p hp.out hp2
   omega
 
@@ -177,7 +143,7 @@ theorem not_dvd_card_centralizer_of_faithful [Finite G] {X : Subgroup G}
   refine not_dvd_card_of_elemAbelian_sq_normalizes hX hp2 hPX hP hPcard inf_le_left ?_ ?_
   · intro g hg
     have h1 : g ∈ Subgroup.normalizer (X : Set G) := Subgroup.le_normalizer (hPX hg)
-    have h2 := normalizer_le_normalizer_centralizer U (hPU hg)
+    have h2 := normalizer_le_centralizer_normalizer U (hPU hg)
     rw [Subgroup.mem_set_normalizer_iff] at h1 h2 ⊢
     intro c
     simp only [SetLike.mem_coe, Subgroup.mem_inf] at *
@@ -188,3 +154,11 @@ theorem not_dvd_card_centralizer_of_faithful [Finite G] {X : Subgroup G}
     exact ⟨fun h => ⟨h.1, h.2.2⟩, fun h => ⟨h.1, hPX h.1, h.2⟩⟩
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.H13.L32A.TJ1
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.Quasithin.H13.L32A.TJ1

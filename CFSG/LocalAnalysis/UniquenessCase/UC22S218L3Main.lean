@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC22S218GChain
 import CFSG.LocalAnalysis.UniquenessCase.UC22S218Center
 import CFSG.LocalAnalysis.UniquenessCase.UC22S218L3Ex
 import CFSG.LocalAnalysis.UniquenessCase.UC22S218CenL
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -46,8 +47,8 @@ theorem uc22s218n_pRank_le_three_L3 (hGA : GriessAllModelsStatement) (D : Data G
     subst hp3
     have h2n : 2 ∣ n := by
       by_contra h
-      exact uc22s218_l3_not_three_dvd (Nat.odd_iff.2 (Nat.two_dvd_ne_zero.1 h)) hp1
-    have hr3 : r ≠ 3 := fun h => uc22s218_l3_not_three_dvd hs (by rw [← h]; exact hrs)
+      exact not_three_dvd_two_pow_sub_one (Nat.odd_iff.2 (Nat.two_dvd_ne_zero.1 h)) hp1
+    have hr3 : r ≠ 3 := fun h => not_three_dvd_two_pow_sub_one hs (by rw [← h]; exact hrs)
     have hpK : ¬ 3 ∣ Nat.card (CFSG.solvableRadical ↥L) :=
       not_dvd_card_solvableRadical hL.2.2 hpp hp2 hgen'.2
     have haut : CFSG.Open.pRank 3 (⊤ : Subgroup (MulAut (BarInf L))) ≤ 3 := by

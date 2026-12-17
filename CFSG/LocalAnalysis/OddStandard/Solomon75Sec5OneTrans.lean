@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5OneZ
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -52,13 +54,6 @@ theorem AhatModel.perm_transport (hn : 8 ≤ n) {E B : Subgroup X} (hEB : E ≤ 
   rw [M.autOf_transport hEB hcov hcE hcB] at h1
   exact ((M.perm_eq_of_induces hn hcB h1)).symm
 
-theorem inf_oddCoreOf_le_oddCoreOf {A K : Subgroup X} (hAK : A ≤ K) :
-    A ⊓ oddCoreOf K ≤ oddCoreOf A :=
-  le_oddCoreOf_of_normalized inf_le_left
-    (fun _ ha => mem_normalizer_inf (Subgroup.le_normalizer ha)
-      (le_normalizer_oddCoreOf K (hAK ha)))
-    (Odd.of_dvd_nat (odd_card_oddCoreOf K) (Subgroup.card_dvd_of_le inf_le_right))
-
 end Transport
 
 section Zeta
@@ -79,7 +74,7 @@ theorem Sec5S.fixCount_pAct_le (hF : Solomon75Frac53) (hN : Solomon75NoSwap)
   have hwB : w ∈ normalizer (B : Set X) := normComps_le_normalizer hB hwN
   have hBK : B ≤ K0 X n (centralizer ({s} : Set X)) := le_sSup hB
   obtain ⟨Zs, hZs, hwZs, -⟩ := exists_mirror_sylow_normalized X n (s := s)
-    (B := Subgroup.zpowers w) (isPGroup_zpowers_of_mul_self hw2)
+    (B := Subgroup.zpowers w) (isPGroup_two_zpowers_of_mul_self hw2)
     (Subgroup.zpowers_le.2 (Subgroup.mem_centralizer_singleton_iff.2 hws))
   have hwn : w ∈ normalizer (Zs : Set X) := hwZs (Subgroup.mem_zpowers w)
   obtain ⟨g, S₁, hZsg, -, -, hS₁⟩ := hS.data.exists_mirror_of_sylow hS.inv hZs
@@ -95,7 +90,7 @@ theorem Sec5S.fixCount_pAct_le (hF : Solomon75Frac53) (hN : Solomon75NoSwap)
           simp only [commutatorElement_def]; group
         rw [e]
         exact B.mul_mem hb ((Subgroup.mem_normalizer_iff.1 hwB b⁻¹).1 (B.inv_mem hb))
-      exact inf_oddCoreOf_le_oddCoreOf hBK ⟨h2, h1⟩
+      exact sca_inf_oddCoreOf_le hBK ⟨h2, h1⟩
     exact hS.pAct_ne_one hn hB M hA hwinv ((pAct_eq_one_iff hn hB M ⟨w, hwN⟩).2 hcent)
   have hconj : ∃ g' : X, g'⁻¹ * w * g' ∈ Zs ∧ g'⁻¹ * w * g' ≠ 1 := by
     refine ⟨g⁻¹, ?_, ?_⟩
@@ -119,7 +114,7 @@ theorem Sec5S.fixCount_pAct_le (hF : Solomon75Frac53) (hN : Solomon75NoSwap)
       c = a * o := by
     intro c hc
     have hc' : c ∈ pPrimeCoreOf 2 B ⊔ oTwoPrimeOf (B ⊓ centralizer (Zs : Set X)) := h3 hc
-    obtain ⟨o, ho, a, ha, hoa⟩ := (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing
+    obtain ⟨o, ho, a, ha, hoa⟩ := (mem_sup_of_normalizing
       (pPrimeCoreOf 2 B) (oTwoPrimeOf (B ⊓ centralizer (Zs : Set X)))
       (fun x hx => le_normalizer_oddCoreOf B (hEB hx)) c).1 hc'
     refine ⟨a, ha, a⁻¹ * o * a, ?_, ?_⟩
@@ -129,7 +124,7 @@ theorem Sec5S.fixCount_pAct_le (hF : Solomon75Frac53) (hN : Solomon75NoSwap)
     · rw [← hoa]; group
   have hwE : w ∈ normalizer ((oTwoPrimeOf (B ⊓ centralizer (Zs : Set X)) : Subgroup X) :
       Set X) :=
-    mem_normalizer_of_map_conj_eq (hN X n s Zs S₁ hS₁ w hinv _ hEc)
+    Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq (hN X n s Zs S₁ hS₁ w hinv _ hEc)
   have hfr := (hF X n s Zs S₁ hS₁ w hinv).1 _ hEc hwE (M.transport hEB hcov)
   rw [M.perm_transport hn hEB hcov hwE hwB] at hfr
   exact hfr.1

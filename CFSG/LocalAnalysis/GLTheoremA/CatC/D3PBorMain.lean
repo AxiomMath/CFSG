@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3PBorCount
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3PField
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 set_option linter.unusedSectionVars false
 
@@ -24,18 +27,13 @@ open CFSG.Open CFSG.HardMathSupport.Dickson.Bal207.D4Graph
   CFSG.HardMathSupport.Timmesfeld.DFour
   CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
 
-theorem map_eq_of_forall_mem {G : Type*} [Group G] [Finite G] (S : Subgroup G) (α : MulAut G)
-    (h : ∀ y ∈ S, α y ∈ S) : S.map α.toMonoidHom = S :=
-  Subgroup.eq_of_le_of_card_ge (by rintro _ ⟨y, hy, rfl⟩; exact h y hy)
-    (by rw [Subgroup.card_map_of_injective α.injective])
-
 theorem d3A4Borel_holds : D3A4Borel := by
   intro K _ _ n hK b t₁ t₂ hb3 hbQ ht₁2 ht₂2 ht₁₂c ht₁1 ht₂1 ht₁₂ hbt₁ hbt₂ A hA hAbig hfb hf1 hf2 S
     hAS hSb hSt
   classical
   have := charP_three_of_card hK
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hn : 1 ≤ n := one_le_of_card_field hK
+  have hn : 1 ≤ n := one_le_of_card_eq_pow hK
   let φ : D4Model K ≃* ↥(adjointGroup Tag.D4 K) :=
     (coordinatePlusWitnessEquiv K (isoAdj K).symm).symm
   have hb3' : b * b * b = 1 := by rw [← pow_three']; exact hb3
@@ -96,14 +94,14 @@ theorem d3A4Borel_holds : D3A4Borel := by
     · intro h
       exact ⟨φ.symm y, h, by simp⟩
   have hSαb : (S' : Subgroup ↥(adjointGroup Tag.D4 K)).map αb.toMonoidHom = S' := by
-    refine map_eq_of_forall_mem _ _ fun y hy => ?_
+    refine d3z_map_eq_of_forall_mem _ _ fun y hy => ?_
     rw [hS'mem] at hy ⊢
     have h1 : b (φ.symm y) ∈ (S : Subgroup (D4Model K)) := by
       have := Subgroup.mem_map_of_mem b.toMonoidHom hy
       rwa [hSb] at this
     simpa [hαb, MulAut.congr_apply] using h1
   have hSαt : (S' : Subgroup ↥(adjointGroup Tag.D4 K)).map αt.toMonoidHom = S' := by
-    refine map_eq_of_forall_mem _ _ fun y hy => ?_
+    refine d3z_map_eq_of_forall_mem _ _ fun y hy => ?_
     rw [hS'mem] at hy ⊢
     have h1 : t₁ (φ.symm y) ∈ (S : Subgroup (D4Model K)) := by
       have := Subgroup.mem_map_of_mem t₁.toMonoidHom hy
@@ -147,7 +145,7 @@ theorem d3A4Borel_holds : D3A4Borel := by
   have hcomm : ∀ u ∈ A'', ∀ w ∈ A'', u * w = w * u := by
     rintro _ ⟨a, ha, rfl⟩ _ ⟨c, hc, rfl⟩
     change (MulAut.conj x)⁻¹ a * (MulAut.conj x)⁻¹ c = (MulAut.conj x)⁻¹ c * (MulAut.conj x)⁻¹ a
-    rw [← map_mul, ← map_mul, D3P.comm_of_elemAbelian hA' ha hc]
+    rw [← map_mul, ← map_mul, StandardType.a8nr_comm_of_mem hA' ha hc]
   have hfixα : ∀ a ∈ A'', α' a = a := by
     rintro _ ⟨a, ha, rfl⟩
     have e : α' ((MulAut.conj x)⁻¹ a) = (MulAut.conj x)⁻¹ (αb a) := by

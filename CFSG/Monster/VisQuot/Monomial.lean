@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.Visible.FrameStab
 public import CFSG.Monster.VisCert.FrameData
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -513,9 +514,6 @@ theorem modTwoUnit_gO_bC_mem_Evis (j : Fin 12) : modTwoUnit (gO (bC j)) ∈ Evis
   rw [← kGen_bC]
   exact Subgroup.subset_closure ⟨_, (by simp : 3 ≤ ((⟨j + 3, by omega⟩ : Fin 15) : ℕ)), rfl⟩
 
-private theorem zmod2_cases' (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  rcases (show ∀ c : ZMod 2, c = 0 ∨ c = 1 by decide) c with h | h <;> simp [h]
-
 theorem modTwoUnit_gO_mem_Evis (a : C) : modTwoUnit (gO a) ∈ Evis := by
   have ha : a = ∑ i, ψ (a : Fin 24 → ZMod 2) i • bC i := by
     apply Subtype.ext
@@ -526,7 +524,7 @@ theorem modTwoUnit_gO_mem_Evis (a : C) : modTwoUnit (gO a) ∈ Evis := by
     rw [ha, ofAdd_sum]
     refine Subgroup.prod_mem _ fun i _ => ?_
     rw [Subgroup.mem_comap]
-    rcases zmod2_cases' (ψ (a : Fin 24 → ZMod 2) i) with h | h <;> rw [h]
+    rcases zmod2_cases (ψ (a : Fin 24 → ZMod 2) i) with h | h <;> rw [h]
     · rw [zero_smul, ofAdd_zero, map_one]
       exact Evis.one_mem
     · rw [one_smul, signHom_apply]
@@ -542,3 +540,21 @@ theorem Evis_eq_Esign : Evis = Esign := by
     exact modTwoUnit_gO_mem_Evis a
 
 end CFSG.Monster.VisQuot
+
+end
+
+namespace CFSG.EvenSporadicStandard.TwoCo1.Co0Cls
+open CFSG.Monster
+open CFSG.Monster.ScalarKernel
+open CFSG.Monster.VisQuot
+
+public theorem centralizer_negOneO_mul (x : latticeO) :
+    Subgroup.centralizer ({negOneO * x} : Set latticeO) = Subgroup.centralizer {x} := by
+  ext z
+  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_centralizer_singleton_iff]
+  have h1 : z * (negOneO * x) = negOneO * (z * x) := by
+    rw [← mul_assoc, ← negOneO_mul_comm z, mul_assoc]
+  show z * (negOneO * x) = negOneO * x * z ↔ z * x = x * z
+  rw [h1, mul_assoc, mul_right_inj]
+
+end CFSG.EvenSporadicStandard.TwoCo1.Co0Cls

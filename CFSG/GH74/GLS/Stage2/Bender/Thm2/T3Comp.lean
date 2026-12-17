@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Bender.Thm2.L915T3
 public import CFSG.GH74.GLS.Stage2.Local.PerfInner
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -153,20 +154,10 @@ theorem perfInner_of_data {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup 
   | mcl h => rcases hk with h' | h' | ⟨ε, h'⟩ <;> cases h'
   | ly h => rcases hk with h' | h' | ⟨ε, h'⟩ <;> cases h'
 
-theorem sl2_not_comm' (F : Type) [Field F] :
-    ∃ a b : Matrix.SpecialLinearGroup (Fin 2) F, a * b ≠ b * a := by
-  refine ⟨⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two]⟩,
-    ⟨!![1, 0; 1, 1], by simp [Matrix.det_fin_two]⟩, ?_⟩
-  intro h
-  have h2 := congrFun (congrFun (congrArg Subtype.val h) 0) 0
-  change ((!![1, 1; 0, 1] * !![1, 0; 1, 1] : Matrix (Fin 2) (Fin 2) F) 0 0) =
-    ((!![1, 0; 1, 1] * !![1, 1; 0, 1] : Matrix (Fin 2) (Fin 2) F) 0 0) at h2
-  simp [Matrix.mul_apply, Fin.sum_univ_two] at h2
-
 theorem noncomm_of_hasSL2Model' {K : Type} [Group K] {P : ℕ → Prop} (h : HasSL2Model K P) :
     ∃ a b : K, a * b ≠ b * a := by
   obtain ⟨F, _, _, _, ⟨e⟩⟩ := h
-  obtain ⟨a, b, hab⟩ := sl2_not_comm' F
+  obtain ⟨a, b, hab⟩ := sl2_noncomm F
   refine ⟨e.symm (specialLinearGroupEquivStatedSL 2 F a),
     e.symm (specialLinearGroupEquivStatedSL 2 F b), fun h => hab ?_⟩
   have h1 := congrArg e h

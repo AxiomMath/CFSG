@@ -3,6 +3,8 @@ module
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.Quasithin.Background.B6Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,42 +15,6 @@ open CFSG.Open CFSG.QuasithinUnique
 section Power
 
 variable {G : Type*} [Group G]
-
-theorem exists_mul_pow_eq_of_mem_normalizer {H : Subgroup G} {a b : G} (ha : a ∈ H)
-    (hb : b ∈ Subgroup.normalizer (H : Set G)) (n : ℕ) :
-    ∃ a' ∈ H, (a * b) ^ n = a' * b ^ n := by
-  induction n with
-  | zero => exact ⟨1, H.one_mem, by simp⟩
-  | succ n ih =>
-    obtain ⟨a', ha', h⟩ := ih
-    have hbn : b ^ n ∈ Subgroup.normalizer (H : Set G) := Subgroup.pow_mem _ hb n
-    have h2 : b ^ n * a * (b ^ n)⁻¹ ∈ H := (Subgroup.mem_normalizer_iff.mp hbn a).mp ha
-    refine ⟨a' * (b ^ n * a * (b ^ n)⁻¹), H.mul_mem ha' h2, ?_⟩
-    rw [pow_succ, h]
-    group
-
-theorem exists_pow_two_pow_mem_sup {H K : Subgroup G} (hK : IsPGroup 2 ↥K)
-    (hKN : K ≤ Subgroup.normalizer (H : Set G)) {x : G} (hx : x ∈ H ⊔ K) :
-    ∃ k : ℕ, x ^ 2 ^ k ∈ H := by
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left H K hKN] at hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := Set.mem_mul.mp hx
-  obtain ⟨k, hk⟩ := hK ⟨b, hb⟩
-  have hbk : b ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  obtain ⟨a', ha', h⟩ := exists_mul_pow_eq_of_mem_normalizer ha (hKN hb) (2 ^ k)
-  exact ⟨k, by rw [h, hbk, mul_one]; exact ha'⟩
-
-theorem mem_of_mem_sup_of_odd {H K : Subgroup G} (hK : IsPGroup 2 ↥K)
-    (hKN : K ≤ Subgroup.normalizer (H : Set G)) {y : G} (hy : y ∈ H ⊔ K)
-    (ho : Odd (orderOf y)) : y ∈ H := by
-  obtain ⟨k, hk⟩ := exists_pow_two_pow_mem_sup hK hKN hy
-  have hcop : Nat.Coprime (2 ^ k) (orderOf y) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr ho)
-  exact (Subgroup.zpowers_le.mpr hk) (A4.mem_zpowers_pow_of_coprime hcop)
-
-theorem oTwoUpper_sup_eq {H K : Subgroup G} (hH : H = oTwoUpper H) (hK : IsPGroup 2 ↥K)
-    (hKN : K ≤ Subgroup.normalizer (H : Set G)) : oTwoUpper (H ⊔ K) = H := by
-  refine (eq_oTwoUpper_of_pow_mem le_sup_left (fun x hx => ?_) hH).symm
-  exact exists_pow_two_pow_mem_sup hK hKN hx
 
 end Power
 
@@ -85,17 +51,8 @@ theorem barQ_le_normalizer {A B : Subgroup G} (hBN : B ≤ Subgroup.normalizer (
     simpa using this
   intro d hd
   obtain ⟨b, hb, rfl⟩ := Subgroup.mem_map.mp hd
-  refine B6.mem_normalizer_of_forall_mem (key b hb) (fun x hx => ?_)
+  refine r5e_mem_normalizer_of_conj (key b hb) (fun x hx => ?_)
   simpa using key b⁻¹ ((B.subgroupOf I).inv_mem hb) x hx
-
-theorem commutator_subgroupOf_insp {A B : Subgroup G} (hA : A ≤ I) (hB : B ≤ I) :
-    ⁅A, B⁆.subgroupOf I = ⁅A.subgroupOf I, B.subgroupOf I⁆ := by
-  have hAB : ⁅A, B⁆ ≤ I := Subgroup.commutator_le.mpr fun a ha b hb => by
-    rw [commutatorElement_def]
-    exact I.mul_mem (I.mul_mem (I.mul_mem (hA ha) (hB hb)) (I.inv_mem (hA ha))) (I.inv_mem (hB hb))
-  apply Subgroup.map_injective I.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hA,
-    Subgroup.map_subgroupOf_eq_of_le hB, Subgroup.map_subgroupOf_eq_of_le hAB]
 
 theorem barQ_commutator {A B : Subgroup G} (hA : A ≤ I) (hB : B ≤ I) :
     barQ I Q ⁅A, B⁆ = ⁅barQ I Q A, barQ I Q B⁆ := by
@@ -133,7 +90,7 @@ theorem barQ_thompsonJ_le_of_normal {T : Subgroup G} (hT : IsSylowTwoOf T I)
       intro g' hg' y hy
       obtain ⟨y', hy', rfl⟩ := hy
       exact ⟨⟨g', hg'⟩ * y' * ⟨g', hg'⟩⁻¹, Subgroup.Normal.conj_mem (H := K') (self := hK'N) y' hy' _, by simp⟩
-    exact B6.mem_normalizer_of_forall_mem (key g hg) (fun y hy => by
+    exact r5e_mem_normalizer_of_conj (key g hg) (fun y hy => by
       simpa using key g⁻¹ (I.inv_mem hg) y hy)
   have h3 : thompsonJ I ≤ Kh := B6.thompsonJ_le_of_sylow_of_le hT h1 h2
   intro d hd

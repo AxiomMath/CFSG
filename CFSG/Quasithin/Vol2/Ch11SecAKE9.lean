@@ -1,25 +1,14 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecQ9bKGC
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_5
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch11.SecA.C10KH
 
 open CFSG.Open CFSG.Blueprint C11P9B
-
-theorem eq_five_one_of_pow_eq_five {p e : ℕ} (hp : p.Prime) (h : p ^ e = 5) :
-    p = 5 ∧ e = 1 := by
-  have he : e ≠ 0 := by
-    rintro rfl
-    simp at h
-  have hp5 : p = 5 := by
-    have h5 : p ∣ 5 := by
-      rw [← h]
-      exact dvd_pow_self p he
-    exact (Nat.prime_dvd_prime_iff_eq hp Nat.prime_five).mp h5
-  subst hp5
-  exact ⟨rfl, Nat.pow_right_injective (by norm_num) (h.trans (by norm_num))⟩
 
 theorem eq_U35_of_window {X : Type} [Group X] {N aL bL aU bU : ℕ} (hN : Nat.card X = N)
     (haL : aL ^ 3 * ((aL ^ 2 - 1) * (aL ^ 3 - 1)) < N)
@@ -33,13 +22,13 @@ theorem eq_U35_of_window {X : Type} [Group X] {N aL bL aU bU : ℕ} (hN : Nat.ca
     {s : Bool} {p e : ℕ} (hp : p.Prime) (h : IsPSLEps3 s p e X) :
     s = false ∧ p = 5 ∧ e = 1 := by
   cases s
-  · have hc := card_mul_gcd_of_isPSU3 (X := X) h
+  · have hc := B69.card_psu_three_mul (X := X) h
     rw [hN] at hc
     have hd1 : 1 ≤ Nat.gcd 3 (p ^ e + 1) := Nat.gcd_pos_of_pos_left _ (by norm_num)
     have hd3 : Nat.gcd 3 (p ^ e + 1) ≤ 3 := Nat.gcd_le_left _ (by norm_num)
     obtain ⟨h1, h2⟩ := window_U hd1 hd3 hc haU hbU
     by_cases h5 : p ^ e = 5
-    · exact ⟨rfl, eq_five_one_of_pow_eq_five hp h5⟩
+    · exact ⟨rfl, prime_pow_eq_five hp h5⟩
     · exact absurd hc (hU _ (by omega) h1 h5)
   · have hc := card_mul_gcd_of_isPSL3' (X := X) h
     rw [hN] at hc

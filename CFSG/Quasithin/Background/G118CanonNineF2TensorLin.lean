@@ -2,6 +2,7 @@ module
 
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabG101Def
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -19,17 +20,10 @@ section Basic
 
 variable {F U : Type*} [Field F] [AddCommGroup U] [Module F U]
 
-theorem eq_zero_or_one_of_card_two (hF : Nat.card F = 2) (a : F) : a = 0 ∨ a = 1 := by
-  by_cases ha : a = 0
-  · exact Or.inl ha
-  · right
-    obtain ⟨y, -, huniq⟩ := (Nat.card_eq_two_iff' (0 : F)).1 hF
-    exact (huniq a ha).trans (huniq 1 one_ne_zero).symm
-
 theorem eq_one_of_fixed_of_cube (hF : Nat.card F = 2) (h2 : (2 : F) = 0)
     (hk : Module.finrank F U = 2) (g : U ≃ₗ[F] U) (hg3 : g * g * g = 1) {u : U} (hu : u ≠ 0)
     (hgu : g u = u) : g = 1 := by
-  have hF' := eq_zero_or_one_of_card_two hF
+  have hF' := eq_zero_or_eq_one_of_card_eq_two hF
   obtain ⟨v, hv⟩ := exists_linearIndependent_pair_of_one_lt_finrank
     (by omega : 1 < Module.finrank F U) hu
   have hv' := LinearIndependent.pair_iff.1 hv
@@ -88,7 +82,7 @@ theorem fixed_vec_of_smul_eq (hF : Nat.card F = 2) (g : U ≃ₗ[F] U) (P : ℙ 
     rw [Projectivization.smul_mk] at h
     obtain ⟨a, ha⟩ := (Projectivization.mk_eq_mk_iff' F _ _ _ hu).1 h
     refine ⟨u, hu, ?_⟩
-    rcases eq_zero_or_one_of_card_two hF a with h0 | h1
+    rcases eq_zero_or_eq_one_of_card_eq_two hF a with h0 | h1
     · exfalso
       rw [h0, zero_smul] at ha
       apply hu

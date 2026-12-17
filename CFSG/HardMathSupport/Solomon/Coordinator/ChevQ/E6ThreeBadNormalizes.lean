@@ -196,11 +196,6 @@ section Field
 
 variable {K : Type} [Field K]
 
-theorem bmN_coe_rootDiagAutHom (e : Fin Tag.E6.rank → Kˣ) (g : adjointGroup Tag.E6 K) :
-    ((rootDiagAutHom .E6 K e g : adjointGroup Tag.E6 K) : ModGL Tag.E6 K) =
-      rootDiagUnit Tag.E6 e * g * (rootDiagUnit Tag.E6 e)⁻¹ :=
-  rfl
-
 theorem bmN_exists_rootHom (β : Fin Tag.E6.rank → ℤ) :
     ∃ ψ : Multiplicative K →* adjointGroup Tag.E6 K, ∀ t : K,
       ((ψ (Multiplicative.ofAdd t) : adjointGroup Tag.E6 K) : ModGL Tag.E6 K) =

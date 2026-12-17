@@ -41,20 +41,6 @@ theorem psiW_wordElem (w : List (Fin 5)) (c : ℕ) :
     rw [ih, psiW_gen_vecOf]
     rfl
 
-theorem kWords_fix : ∀ b ∈ [1, 18], ∀ k ∈ kWords b, wordApply k 15 = 15 ∧ wordApply k b = b :=
-  Certificates.certificate17006.1
-
-theorem kWords_fixed_only : ∀ b ∈ [1, 18], ∀ c < 64, (kWords b).all (fun k => wordApply k c == c) →
-    c = 0 ∨ c = 15 ∨ c = b ∨ c = 15 ^^^ b :=
-  Certificates.certificate17006.2.1
-
-theorem deriveSteps_ok : deriveCheck [1, 2, 4, 8, 16, 32] deriveSteps = true :=
-  Certificates.certificate17006.2.2.1
-
-theorem deriveSteps_cover : ∀ c < 64, c = 0 ∨ c ∈ [1, 2, 4, 8, 16, 32] ∨
-    c ∈ deriveSteps.map Prod.fst :=
-  Certificates.certificate17006.2.2.2
-
 theorem wordApply_lt (w : List (Fin 5)) {c : ℕ} (hc : c < 64) : wordApply w c < 64 := by
   induction w with
   | nil => exact hc
@@ -281,7 +267,7 @@ theorem exists_equiv_u33_module
     set eb := Multiplicative.ofAdd (vecOf b) with heb
     have hfixK : ∀ k ∈ kWords b, psiW (wordElem k) w0 = w0 ∧ psiW (wordElem k) eb = eb := by
       intro k hk
-      obtain ⟨h1, h2⟩ := kWords_fix b hb k hk
+      obtain ⟨h1, h2⟩ := CertificateChecks.Batch17006.kWords_fix_0 b hb k hk
       refine ⟨?_, ?_⟩
       · rw [w0, psiW_wordElem, h1]
       · rw [heb, psiW_wordElem, h2]
@@ -311,7 +297,7 @@ theorem exists_equiv_u33_module
       have := vecOf_injective (by norm_num) hb64 h2
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hb
       rcases hb with rfl | rfl <;> norm_num at this
-    rcases kWords_fixed_only b hb c hc hcfix with h0 | h15 | hb' | hx
+    rcases CertificateChecks.Batch17006.kWords_fixed_only_1 b hb c hc hcfix with h0 | h15 | hb' | hx
     ·
       exfalso
       rw [hu', h0, vecOf_zero] at hu
@@ -369,7 +355,7 @@ theorem exists_equiv_u33_module
   have hbasis : ∀ c ∈ [1, 2, 4, 8, 16, 32], c < 64 ∧ fC c = LC c := by
     intro c hc
     have hsingle : ∀ i : Fin 6, vecOf (2 ^ (i : ℕ)) = Pi.single i 1 :=
-      Certificates.certificate18950
+      cert18950_hsingle
     have hLsingle : ∀ i : Fin 6, LC (2 ^ (i : ℕ)) = fC (2 ^ (i : ℕ)) := by
       intro i
       simp only [LC, fC, hsingle i, Lext, Fintype.linearCombination_apply_single, one_smul,
@@ -382,11 +368,11 @@ theorem exists_equiv_u33_module
     · exact ⟨by norm_num, (hLsingle 3).symm⟩
     · exact ⟨by norm_num, (hLsingle 4).symm⟩
     · exact ⟨by norm_num, (hLsingle 5).symm⟩
-  have hall := derive_agree h2M fC LC hLC hfC deriveSteps [1, 2, 4, 8, 16, 32] deriveSteps_ok
+  have hall := derive_agree h2M fC LC hLC hfC deriveSteps [1, 2, 4, 8, 16, 32] CertificateChecks.Batch17006.deriveSteps_ok_2
     hbasis
   have hagree : ∀ c < 64, fC c = LC c := by
     intro c hc
-    rcases deriveSteps_cover c hc with rfl | hc' | hc'
+    rcases CertificateChecks.Batch17006.deriveSteps_cover_3 c hc with rfl | hc' | hc'
     · simp only [fC, LC, vecOf_zero, map_zero]
       change Additive.ofMul (F₀ 1) = 0
       rw [hF₀1]

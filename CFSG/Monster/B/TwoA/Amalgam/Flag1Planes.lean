@@ -5,14 +5,11 @@ public import CFSG.Monster.B.TwoA.Unitary.Semilinear
 public meta import CFSG.Monster.B.TwoA.Unitary.Planes
 public import Certificates.Certificate3063
 public import Certificates.Certificate3041
-public import Certificates.Certificate3042
 public import Certificates.Certificate3061
 public import Certificates.Certificate3062
 public import Certificates.Certificate3175
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3028
 public import Certificates.Certificate16016
@@ -123,11 +120,6 @@ theorem Tsp_inf_plane_fortynine : Tsp ⊓ plane 49 = Rsp := by
   exact mem_Rsp_of (plane_coord_zero d0 hx.2) (plane_coord_zero d1 hx.2) (plane_coord_zero c3 hx.1)
     (plane_coord_zero c4 hx.1) (plane_coord_zero c5 hx.1)
 
-theorem planes_through_H :
-    ∀ j : Fin 891, expand j (Pi.single 1 1) = Pi.single 1 1 →
-    expand j (Pi.single 2 1) = Pi.single 2 1 → j = 0 ∨ j = 1 ∨ j = 4 :=
-  Certificates.certificate3063.1
-
 @[expose] def ThroughH (P : Submodule F4 V6) : Prop := P = plane 0 ∨ P = plane 1 ∨ P = plane 4
 
 theorem throughH_of_le
@@ -136,7 +128,7 @@ theorem throughH_of_le
   obtain ⟨j, rfl⟩ := exists_plane_of_isMaxIso hP
   have h1 := (mem_plane_iff j _).1 (hH e6_one_mem_Hsp)
   have h2 := (mem_plane_iff j _).1 (hH e6_two_mem_Hsp)
-  rcases planes_through_H j h1 h2 with rfl | rfl | rfl
+  rcases CertificateChecks.Batch3063.planes_through_H j h1 h2 with rfl | rfl | rfl
   · exact Or.inl rfl
   · exact Or.inr (Or.inl rfl)
   · exact Or.inr (Or.inr rfl)
@@ -221,17 +213,13 @@ theorem sigmaAct_slElt_six_of_le {P : Submodule F4 V6}
   · intro hv
     exact ⟨v, hv, tvecR_of_mem hP hR hv⟩
 
-theorem planes_e2_or_row : ∀ j : Fin 891,
-    expand j (Pi.single 2 1) = Pi.single 2 1 ∨ ∃ a : Fin 3, planeRow j a 5 ≠ 0 :=
-  Certificates.certificate3063.2
-
 theorem Rsp_le_of_sigmaAct_slElt_six
     {P : Submodule F4 V6}
     (hP : IsMaxIso P)
     (h : sigmaAct P (slElt 6) = P) : Rsp ≤ P := by
   obtain ⟨j, rfl⟩ := exists_plane_of_isMaxIso hP
   have he2 : e6 2 ∈ plane j := by
-    rcases planes_e2_or_row j with h1 | ⟨a, ha⟩
+    rcases CertificateChecks.Batch3063.planes_e2_or_row j with h1 | ⟨a, ha⟩
     · exact (mem_plane_iff j _).2 h1
     · have hr : tvecR (planeRow j a) ∈ plane j := by
         have hm : tvecR (planeRow j a) ∈ ((sigmaAct (plane j) (slElt 6) :
@@ -288,7 +276,7 @@ theorem commute_slElt_six_of_stab {x : SigmaU6}
         = sigmaAct (sigmaAct (plane j) (slElt 6 * y)) (y * slElt 6)⁻¹ := sigmaAct_mul _ _ _
       _ = sigmaAct (sigmaAct (plane j) (y * slElt 6)) (y * slElt 6)⁻¹ := by
         rw [sigmaAct_mul (plane j) (slElt 6) y, hset, ← sigmaAct_mul (plane j) y (slElt 6)]
-      _ = plane j := sigmaAct_sigmaAct_inv _ _
+      _ = plane j := Unitary.sigmaAct_inv_cancel _ _
   exact (mul_inv_eq_one.1 h1).symm
 
 theorem stab_of_commute_slElt_six

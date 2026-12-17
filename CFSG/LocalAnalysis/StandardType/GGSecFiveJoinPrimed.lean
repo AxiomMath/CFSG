@@ -295,3 +295,51 @@ theorem ggSecFiveJrInput_of_rootGen
 end JoinPrimed
 
 end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.QTwo
+
+public lemma qTwoGBA_ainf_le_induced
+    {G : Type} [Group G] [Finite G] (B Bs L D J : Subgroup G) (x : G) :
+    ggAInf 3 B Bs x L D J ≤ ggInducedSubgroup ⊤ Bs := by
+  rw [← ggAutomizer_eq ⊤ Bs]
+  simp only [ggAInf]
+  refine sup_le ?_ ?_
+  · exact ggAutomizer_mono Bs le_top
+  · refine iSup_le fun y => iSup_le fun K => iSup_le fun _ => ?_
+    exact ggAutomizer_mono Bs le_top
+
+end CFSG.StandardType.QTwo
+
+namespace CFSG.StandardType
+
+public lemma ct_pl_ggAInf_one_bot {G : Type} [Group G] [Finite G] (p : ℕ) (B Bs L : Subgroup G) :
+    ggAInf p B Bs 1 L ⊥ ⊥ = ggAutomizer L Bs := by
+  rw [ggAInf]
+  have hbot : (⨆ (y : G) (K : Subgroup G) (_ : GGNbr p B 1 ⊥ ⊥ y K), ggAutomizer K Bs) = ⊥ := by
+    apply iSup_eq_bot.mpr
+    intro y
+    apply iSup_eq_bot.mpr
+    intro K
+    apply iSup_eq_bot.mpr
+    intro hNbr
+    exact (ct_pl_ggNbr_one_bot p B y K hNbr).elim
+  rw [hbot, sup_bot_eq]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType
+
+public lemma bar_ggAInf_le_induced {G : Type} [Group G] [Finite G] (p : ℕ) (B Bs : Subgroup G)
+    (x : G) (L D J : Subgroup G) :
+    ggAInf p B Bs x L D J ≤ ggInducedSubgroup ⊤ Bs := by
+  simp only [ggAInf]
+  refine sup_le ?_ ?_
+  · rw [ggAutomizer_eq]
+    exact bar_ggInducedSubgroup_mono Bs le_top
+  · refine iSup_le fun y => iSup_le fun K => iSup_le fun _ => ?_
+    rw [ggAutomizer_eq]
+    exact bar_ggInducedSubgroup_mono Bs le_top
+
+end CFSG.StandardType

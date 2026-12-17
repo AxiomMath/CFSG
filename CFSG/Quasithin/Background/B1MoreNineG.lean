@@ -128,8 +128,8 @@ theorem A_comm_A' (hV : ∀ v : V, v ^ 2 = 1) (P : B19Loc G A) (P' : B19Loc G A'
 theorem GY_comm (hV : ∀ v : V, v ^ 2 = 1) (P : B19Loc G A) (P' : B19Loc G A')
     (hne : FAsub G A ≠ FAsub G A') : ∀ g ∈ FAsub G A ⊔ A, ∀ g' ∈ FAsub G A' ⊔ A', g * g' = g' * g := by
   intro g hg g' hg'
-  obtain ⟨f, hf, a, ha, rfl⟩ := (mem_sup_iff_of_le_normalizer (A_normalizes_FA G A)).1 hg
-  obtain ⟨f', hf', a', ha', rfl⟩ := (mem_sup_iff_of_le_normalizer (A_normalizes_FA G A')).1 hg'
+  obtain ⟨f, hf, a, ha, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (A_normalizes_FA G A)).1 hg
+  obtain ⟨f', hf', a', ha', rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (A_normalizes_FA G A')).1 hg'
   have h1 : Commute f f' :=
     Xk_commute hV (Or.inl rfl) _ (P.FA_mem_Xk hV) _ (P'.FA_mem_Xk hV) f hf f' hf'
   have h2 : Commute f a' := (P'.A_centralizes_FA' hV P hne.symm a' ha' f hf).symm

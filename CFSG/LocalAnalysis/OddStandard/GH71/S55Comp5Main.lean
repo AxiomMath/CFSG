@@ -52,7 +52,6 @@ public import Certificates.Certificate123
 public import CFSG.Certificates.Kernel.Spor.ONKSound
 public import CFSG.ClassicalInvolution.Asc77.AscC25W15
 public import CFSG.ClassicalInvolution.Models.LinearFrames.Frame
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.LieType.Multipliers.U62Sylow
 public import CFSG.LieType.Steinberg.CentralExt.GriessGTwoThree
 public import CFSG.LieType.Steinberg.CentralExt.GriessNativeModels

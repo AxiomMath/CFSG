@@ -64,7 +64,7 @@ theorem lemma17_3_twoGroup (hΩ : HypOmegaGen Ω)
       exact congrArg Subtype.val ((Subgroup.mem_center_iff.mp hx) ⟨y, hy⟩)
     rw [hC, Subgroup.mem_bot] at hxC
     exact Subgroup.mem_bot.mpr (Subtype.ext hxC)
-  refine ⟨L, hLn, CFSG.LieType.Chevalley.isSimpleGroup_of_isQuasisimple_of_center_eq_bot hL.1 hLZ, ?_, hC⟩
+  refine ⟨L, hLn, Quasithin.S153G93D.isSimpleGroup_of_quasisimple_center hL.1 hLZ, ?_, hC⟩
   obtain ⟨-, -, a, b, hab⟩ := hL.1
   obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
   obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b

@@ -22,7 +22,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4AECoverH
 public import CFSG.ClassicalInvolution.Q3.TL4Mdl117
 public import CFSG.ClassicalInvolution.Q3.TL4ModelFacts
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -140,7 +140,7 @@ theorem exists_vector_of_secYu {m : ℕ} (hm : 7 ≤ m) (htw : S.TwinLab m)
   have he₀ : z₁ * z₂ ∈ pSpan (fam K (conjSub g (piGen π))) :=
     mul_mem (le_pSpan hL₁ hz₁.mem) (le_pSpan hL₂ hz₂.mem)
   have hc₁ : t * (z₁ * z₂) * t⁻¹ ∈ pSpan (fam K (conjSub g (piGen π))) :=
-    TwinThinPf.conj_mem_of_normalizer hN he₀
+    conj_mem_of_normalizer hN he₀
   have hc₀ : t * (z₁ * z₂) * t⁻¹ * (z₁ * z₂)⁻¹ ∈ pSpan (fam K (conjSub g (piGen π))) :=
     mul_mem hc₁ (inv_mem he₀)
   have hφe₀ : J.φ ⟨z₁ * z₂, he₀⟩ = AE.mkQ m (ofVec (TL4.pairVec p q)) := by
@@ -174,7 +174,7 @@ theorem exists_vector_of_secYu {m : ℕ} (hm : 7 ≤ m) (htw : S.TwinLab m)
         ⟨t * (z₁ * z₂) * t⁻¹, hc₁⟩ * ⟨z₁ * z₂, he₀⟩⁻¹ := rfl
     have e2 := hw ⟨z₁ * z₂, he₀⟩ ⟨t * (z₁ * z₂) * t⁻¹, hc₁⟩ rfl
     rw [e1, map_mul, map_inv, e2, hφe₀, ← map_inv, ← map_mul, ← map_mul, ← map_inv]
-    rw [TwinThinPf10.conj_ofVec, TwinThinPf20.ofVec_inv_eq, ← map_mul, TL4.ofVec_mul_ofVec]
+    rw [TwinThinPf10.conj_ofVec, CFSG.ClassicalInvolution.Q3.AE.ofVec_inv, ← map_mul, TL4.ofVec_mul_ofVec]
     congr 2
     funext y
     simp [TL4.pairVec_apply, Equiv.symm_apply_eq]

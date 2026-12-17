@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81E6b
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB81E6a
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -35,9 +37,9 @@ theorem not_conj_mul_sigma {e : H} (he : e ∈ h.D ⊔ h.P) (heZ : e * d.sigma �
   apply hσ
   rcases conj_a_of_mem_ZF hv I F hZ with h1 | h1
   · rw [eq_inv_mul_of_mul_eq (hc.symm.trans h1)]
-    exact mul_mem (inv_mem he) (mem_sup_right h.toHyp52.a_mem_P)
+    exact mul_mem (inv_mem he) (Subgroup.mem_sup_right h.toHyp52.a_mem_P)
   · rw [eq_inv_mul_of_mul_eq (hc.symm.trans h1)]
-    exact mul_mem (inv_mem he) (mem_sup_left d.z_D)
+    exact mul_mem (inv_mem he) (Subgroup.mem_sup_left d.z_D)
 
 theorem e6_not_conj_mul_b {w : H}
     (hw : w = h.a ∨ w = d.z ∨ w = h.a * d.z * d.tau ∨ w = d.z * d.tau) (c : H) :
@@ -45,8 +47,8 @@ theorem e6_not_conj_mul_b {w : H}
   have hazZ : h.a * d.z * d.sigma ∈ h.ZF32 :=
     mul_mem (mul_mem (a_mem_ZF I F) (z_mem_ZF I F)) (sigma_mem_ZF I F)
   have hzZ : d.z * d.sigma ∈ h.ZF32 := mul_mem (z_mem_ZF I F) (sigma_mem_ZF I F)
-  have hzDP : d.z ∈ h.D ⊔ h.P := mem_sup_left d.z_D
-  have hazDP : h.a * d.z ∈ h.D ⊔ h.P := mul_mem (mem_sup_right h.toHyp52.a_mem_P) hzDP
+  have hzDP : d.z ∈ h.D ⊔ h.P := Subgroup.mem_sup_left d.z_D
+  have hazDP : h.a * d.z ∈ h.D ⊔ h.P := mul_mem (Subgroup.mem_sup_right h.toHyp52.a_mem_P) hzDP
   have haz : h.a * d.z = d.z * h.a := (d.z_comm_a).symm
   have hzb : (h.x * d.g)⁻¹ * (d.z * d.b) * (h.x * d.g) = h.a * d.z * d.sigma := by
     rw [show (h.x * d.g)⁻¹ * (d.z * d.b) * (h.x * d.g) =
@@ -96,7 +98,7 @@ theorem conj_a_mem_M3 (T : Sylow 2 H) (hTW : (T : Subgroup H) ≤ h.W) (hBT : h.
     exact hNn.conj_mem _ (psiW_mem_innA h.toHyp52.a_mem_M3) _
   obtain ⟨r, hr, hrb⟩ := exists_mem_T_M3 T hTW hBT R hR htaT hψ
   obtain ⟨-, hrM⟩ := mem_inf.mp hr
-  rcases mem_zpowers_two d.b_ord (d.B_eq ▸ hrb) with h1 | h1
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements d.b_ord (d.B_eq ▸ hrb) with h1 | h1
   · rw [← inv_mul_eq_one.mp h1]
     exact hrM
   · exfalso
@@ -134,7 +136,7 @@ theorem Q0_normal (T : Sylow 2 H) (hTW : (T : Subgroup H) ≤ h.W) (hBT : h.B �
   have hta := conj_a_mem_M3 hv I F hJo hL0 hCls hOut T hTW hBT haT R hR ht
   obtain ⟨k, hk, hqk⟩ := Eight.mem_sup_zpowers_cases H₁.kloc.a_mem_normalizer_K
     (Six.a_mul_a_self h.toHyp52) hqM
-  have htk : t * k * t⁻¹ ∈ h.M3 := mem_sup_left ((mem_normalizer_iff.mp htK k).mp hk)
+  have htk : t * k * t⁻¹ ∈ h.M3 := Subgroup.mem_sup_left ((mem_normalizer_iff.mp htK k).mp hk)
   rcases hqk with rfl | rfl
   · exact htk
   · rw [show t * (k * h.a) * t⁻¹ = (t * k * t⁻¹) * (t * h.a * t⁻¹) by group]

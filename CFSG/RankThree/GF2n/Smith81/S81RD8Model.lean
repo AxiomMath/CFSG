@@ -21,13 +21,6 @@ private theorem n1_mat_sq_eq_one [CharP K 2] {A : Matrix (Fin 6) (Fin 6) K}
   calc A * A = (A * A + 1) + 1 := by rw [add_assoc, h1, add_zero]
     _ = 1 := by rw [h, zero_add]
 
-private theorem n1_mul_self_of_isTransvec [CharP K 2] {g : GL (Fin 6) K}
-    (hg : IsTransvec K g) : g * g = 1 := by
-  apply Units.ext
-  rw [Units.val_mul, Units.val_one]
-  obtain ⟨h, -⟩ := hg
-  exact n1_mat_sq_eq_one h
-
 private theorem n1_exists_dotProduct_eq_one {v : Fin 6 → K} (hv : v ≠ 0) :
     ∃ w : Fin 6 → K, v ⬝ᵥ w = 1 := by
   obtain ⟨i, hi⟩ := Function.ne_iff.1 hv
@@ -90,8 +83,8 @@ theorem not_prop_conj_of_orderOf_four [CharP K 2] {gx gy : GL (Fin 6) K} (hx : I
       s • ((gx : Matrix (Fin 6) (Fin 6) K) - 1) := by
   rintro ⟨s, hs⟩
   obtain ⟨a, f, ha, hf, -, hgx⟩ := IsTransvec.exists hx
-  have hyy : gy * gy = 1 := n1_mul_self_of_isTransvec hy
-  have hxx : gx * gx = 1 := n1_mul_self_of_isTransvec hx
+  have hyy : gy * gy = 1 := isTransvec_mul_self hy
+  have hxx : gx * gx = 1 := isTransvec_mul_self hx
   have hYY : (gy : Matrix (Fin 6) (Fin 6) K) * gy = 1 := by
     rw [← Units.val_mul, hyy, Units.val_one]
   have hXX : (gx : Matrix (Fin 6) (Fin 6) K) * gx = 1 := by

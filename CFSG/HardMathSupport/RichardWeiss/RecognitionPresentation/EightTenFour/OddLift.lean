@@ -1,6 +1,9 @@
 module
 
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.EightTenFour.OddCentral
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -32,24 +35,6 @@ theorem perfect_center_of_simple {Ã : Type} [Group Ã] {Ht : Subgroup Ã} (hs :
       have := Subgroup.mem_center_iff.1 h1 ⟨b, hb⟩
       exact (congrArg Subtype.val this).symm
 
-theorem commutatorElement_mul_central {B : Type*} [Group B] {z z' : B}
-    (hz : z ∈ Subgroup.center B) (hz' : z' ∈ Subgroup.center B) (y y' : B) :
-    ⁅y * z, y' * z'⁆ = ⁅y, y'⁆ := by
-  have hz1 : ∀ w, z * w * z⁻¹ = w := fun w => by
-    rw [mul_inv_eq_iff_eq_mul]; exact (Subgroup.mem_center_iff.1 hz w).symm
-  have hz1' : ∀ w, z' * w * z'⁻¹ = w := fun w => by
-    rw [mul_inv_eq_iff_eq_mul]; exact (Subgroup.mem_center_iff.1 hz' w).symm
-  have e1 : ⁅y * z, y' * z'⁆ = y * (z * (y' * z') * z⁻¹) * y⁻¹ * (y' * z')⁻¹ := by
-    simp only [commutatorElement_def, mul_inv_rev, mul_assoc]
-  have e2 : z * (y' * z') * z⁻¹ = y' * z' := hz1 _
-  have e3 : y' * z' * y⁻¹ * (y' * z')⁻¹ = y' * y⁻¹ * y'⁻¹ := by
-    have : z' * y⁻¹ * z'⁻¹ = y⁻¹ := hz1' _
-    calc y' * z' * y⁻¹ * (y' * z')⁻¹ = y' * (z' * y⁻¹ * z'⁻¹) * y'⁻¹ := by group
-      _ = y' * y⁻¹ * y'⁻¹ := by rw [this]
-  rw [e1, e2]
-  calc y * (y' * z') * y⁻¹ * (y' * z')⁻¹ = y * (y' * z' * y⁻¹ * (y' * z')⁻¹) := by group
-    _ = ⁅y, y'⁆ := by rw [e3]; simp only [commutatorElement_def]; group
-
 theorem commutator_sup_central_le {B : Type*} [Group B] {H K : Subgroup B}
     (hK : K ≤ Subgroup.center B) : ⁅H ⊔ K, H ⊔ K⁆ ≤ ⁅H, H⁆ := by
   have hKn : K.Normal := ⟨fun n hn g => by
@@ -60,18 +45,12 @@ theorem commutator_sup_central_le {B : Type*} [Group B] {H K : Subgroup B}
   intro g1 hg1 g2 hg2
   obtain ⟨y, hy, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_right.1 hg1
   obtain ⟨y', hy', z', hz', rfl⟩ := Subgroup.mem_sup_of_normal_right.1 hg2
-  rw [commutatorElement_mul_central (hK hz) (hK hz')]
+  rw [commutator_mul_central_gc (hK hz) (hK hz')]
   exact Subgroup.commutator_mem_commutator hy hy'
 
 section Lift
 
 variable {B Ã : Type} [Group B] [Finite B] [Group Ã] [Finite Ã]
-
-omit [Finite B] in
-theorem commutator_le_self' (H : Subgroup B) : ⁅H, H⁆ ≤ H :=
-  Subgroup.commutator_le.2 fun g1 hg1 g2 hg2 => by
-    rw [commutatorElement_def]
-    exact H.mul_mem (H.mul_mem (H.mul_mem hg1 hg2) (H.inv_mem hg1)) (H.inv_mem hg2)
 
 omit [Finite Ã] in
 theorem exists_lift (φ : B →* Ã) (hker : φ.ker ≤ Subgroup.center B)
@@ -91,7 +70,7 @@ theorem exists_lift (φ : B →* Ã) (hker : φ.ker ≤ Subgroup.center B)
   have hHhH : Hh = H ⊔ φ.ker := by
     rw [← Subgroup.comap_map_eq, hmapH]
   have hHperf : ⁅H, H⁆ = H := by
-    refine le_antisymm (commutator_le_self' H) ?_
+    refine le_antisymm (sd_commutator_self_le H) ?_
     have h1 : ⁅H ⊔ φ.ker, H ⊔ φ.ker⁆ ≤ ⁅H, H⁆ := commutator_sup_central_le hker
     rw [← hHhH] at h1
     exact h1

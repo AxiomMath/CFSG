@@ -16,7 +16,7 @@ theorem C11P9A.range_simpleRootSL2_le_parabolic {τ : Tag} {K : Type} [Field K]
   rw [range_simpleRootSL2, Subgroup.closure_le]
   rintro _ (⟨c, rfl⟩ | ⟨c, rfl⟩)
   · exact posWeylGroup_le_parabolicSubgroup_singleton i
-      (posUnipotent_le_posWeylGroup i (xUnit_mem_posUnipotent i c))
+      (posUnipotent_le_posWeylGroup i (SignalizerFunctorTheorem.NonLocalExc.xUnit_mem_posUnipotent i c))
   · exact posWeylGroup_le_parabolicSubgroup_singleton i (yUnit_mem_posWeylGroup i c)
 
 theorem factG2FourParabNonsolv_holds : FactG2FourParabNonsolv := by

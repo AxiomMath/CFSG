@@ -32,8 +32,6 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeSteps
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35AltConf
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35AltSmall
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Props
-public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S73Props
-public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKGFieldClass
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma36Inputs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma412
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma46d
@@ -43,23 +41,31 @@ public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpExcl
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedField
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherAllInvolutionFourGroup
 public import CFSG.LocalAnalysis.QuasithinUnique.Setting
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408Points
 public import CFSG.Open.QuasithinDefs
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.McL
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.SmallOddCore.HSAut
 public import CFSG.Sporadic.SmallOddCore.J3Aut
-public import Certificates.Certificate3085Base
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public noncomputable section
 
@@ -208,14 +214,6 @@ theorem normal_range_rhoR : ((rhoR (K := K)).range.subgroupOf (leftRightImage K)
     simp [specialPairs]
     rfl
 
-theorem units_sq_eq_one (hK : Nat.card K = 3) (u : Kˣ) : u ^ 2 = 1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have hcard : Nat.card Kˣ = 2 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_units, ← Nat.card_eq_fintype_card, hK]
-  rw [← hcard]
-  exact pow_card_eq_one'
-
 omit [Finite K] in
 theorem eq_one_or_neg_one_of_toGL_eq_scalar {A : SL(2, K)} {c : Kˣ}
     (hA : Matrix.SpecialLinearGroup.toGL A = Matrix.GeneralLinearGroup.scalar (Fin 2) c)
@@ -245,7 +243,7 @@ theorem exists_sl_of_rho_pow_three (hK : Nat.card K = 3) (z : equalDeterminants 
       (B ^ 3 = 1 ∨ B ^ 3 = -1) := by
   rw [← map_pow, rho_eq_one_iff] at hz
   obtain ⟨c, hc⟩ := hz
-  have hc2 := units_sq_eq_one hK c
+  have hc2 := units_sq_eq_one_of_card_three hK c
   have h1 : z.val.1 ^ 3 = Matrix.GeneralLinearGroup.scalar (Fin 2) c := by
     have h := congrArg (fun w : equalDeterminants K => w.val.1) hc
     simpa [scalarPair] using h
@@ -259,7 +257,7 @@ theorem exists_sl_of_rho_pow_three (hK : Nat.card K = 3) (z : equalDeterminants 
       Matrix.scalar_apply, Matrix.det_diagonal, Finset.prod_const, Finset.card_univ,
       Fintype.card_fin, Units.val_pow_eq_pow_val]
   have hd : Matrix.GeneralLinearGroup.det z.val.1 = 1 := by
-    have hu := units_sq_eq_one hK (Matrix.GeneralLinearGroup.det z.val.1)
+    have hu := units_sq_eq_one_of_card_three hK (Matrix.GeneralLinearGroup.det z.val.1)
     rw [map_pow, hc2] at hdet3
     rw [show (3 : ℕ) = 2 + 1 from rfl, pow_succ, hu, one_mul] at hdet3
     exact hdet3
@@ -363,11 +361,11 @@ theorem commutator_le_leftRightImage :
     rw [eq_top_iff]
     intro g _
     obtain ⟨z, rfl | rfl⟩ := determinant_isometry_exhaustion g
-    · exact mem_sup_left ⟨z, rfl⟩
+    · exact Subgroup.mem_sup_left ⟨z, rfl⟩
     · exact mul_mem_sup ⟨z, rfl⟩ (mem_zpowers _)
   exact Subgroup.Normal.commutator_le_of_self_sup_commutative_eq_top hsup
 
-open Burgoyne.PSL (isoOrthGL trans_commutator isQuasisimple_trans map_commutator_mulEquiv)
+open Burgoyne.PSL (isoOrthGL trans_commutator isQuasisimple_trans)
 open CFSG.LocalAnalysis.ComponentInitial
   (orthogonal_low_dimensional_fixed_derived_component_coverage)
 
@@ -404,7 +402,7 @@ theorem exists_central_involution_of_omegaR_four (hK : Nat.card K = 3) {m : ℕ}
   let Φ₂ : ↥(commutator (TauCeti.QuadraticMap.orthogonalGroup Q)) ≃*
       ↥(commutator (DeterminantIsometries K)) :=
     ((commutator _).equivMapOfInjective _ e₂.injective).trans
-      (MulEquiv.subgroupCongr (map_commutator_mulEquiv e₂))
+      (MulEquiv.subgroupCongr (sk_map_commutator e₂))
   let Φ : ↥(Burgoyne.C.omegaR R) ≃* ↥(commutator (DeterminantIsometries K)) := Φ₁.symm.trans Φ₂
   set N := commutator (DeterminantIsometries K) with hNdef
   set H' : Subgroup (DeterminantIsometries K) := (H.map Φ.toMonoidHom).map N.subtype with hH'

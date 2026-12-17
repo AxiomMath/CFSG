@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeFamInBCD
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I142MAmbig
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S172AGrp
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1110d
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
 
 public section
 
@@ -157,13 +159,13 @@ private theorem twistedA_two_three_false
       exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 hpd)
   obtain ⟨x, hx⟩ := I142C.exists_conj_of_pow_eq_one hp hO hβp
   have hxp : x ^ p = 1 := by
-    refine I142C.conj_injective_of_center hz ?_
+    refine conj_inj_of_center_bot hz ?_
     rw [map_pow, hx, hβp, map_one]
   have hx1 : x ≠ 1 := fun hh => hβ1 (by rw [← hx, hh, map_one])
   have : Fact p.Prime := ⟨hp⟩
   have hord : orderOf x = p := orderOf_eq_prime hxp hx1
   have hKC : P ≤ Subgroup.centralizer ({x} : Set S) := by
-    rw [← fixSubgroup_conj_eq_centralizer' x, hx]
+    rw [← HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj x, hx]
     exact hPfix
   have hpd : p ∣ 2 ^ 5 * 3 ^ 3 * 7 := by
     have hh := orderOf_dvd_natCard x
@@ -195,7 +197,7 @@ theorem setup_ambiguousChev_false
   | lie dd =>
     obtain ⟨d1, hv⟩ := dd
     have hdN : d ∈ Subgroup.normalizer (L : Set G) :=
-      S171.normalizer_of_innerDiagMarking h.idiag h.d_mem
+      S11.le_normalizer_of_innerDiag h.idiag h.d_mem
     have hdp : d ^ p = 1 := h.elem.2 d h.d_mem
     have hdP : IsPGroup p (Subgroup.zpowers d) := by
       intro x
@@ -211,7 +213,7 @@ theorem setup_ambiguousChev_false
     rcases I142C.chev2_lie_cases d1 hv hi with ⟨q, rfl, hq7⟩ | ⟨q, rfl, hq3⟩
     · have : IsSimpleGroup (PSimple p L) := isSimpleGroup_pSimple h
       have hcard : Nat.card (PSimple p L) = 168 := by
-        obtain ⟨hq7p, he1⟩ := I142C.primePower_eq_of_card (by norm_num : Nat.Prime 7) hq7
+        obtain ⟨hq7p, he1⟩ := primePower_eq_of_card (by norm_num : Nat.Prime 7) hq7
         obtain ⟨-, hSCor⟩ := CFSG.Models.lieModel_A 1 q hv e
         rcases hSCor with hSC | ⟨h0, -⟩
         · rw [hq7p, he1] at hSC

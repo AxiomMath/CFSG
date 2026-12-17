@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.GoldschmidtM12SylowCore
 public import CFSG.RankThree.PartOne.KC.EvenSymplecticSL2Automorphisms
 public import CFSG.Walter.PSL2Facts.Even
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -133,7 +135,7 @@ theorem card_le_eight_of_exp_two {T : Type} [Group T] (hT : TProps64 T) {Q : Typ
     (hsq : ∀ x : Q, x ^ 2 = 1) : Nat.card Q ≤ 8 := by
   have hB : IsElemAbelian 2 (⊤ : Subgroup Q) :=
     ⟨⟨⟨fun a b => Subtype.ext (hc a b)⟩⟩, fun x _ => hsq x⟩
-  have h1 := hT.rank ((⊤ : Subgroup Q).map f) (isElemAbelian_map _ hB)
+  have h1 := hT.rank ((⊤ : Subgroup Q).map f) (Timmesfeld.Bridge.Asc72.otg2_isElemAbelian_map _ hB)
   rwa [Subgroup.card_map_of_injective hf, Subgroup.card_top] at h1
 
 theorem excl64_psl_two_even {S : Type} [Group S] [Finite S] {f : ℕ} (hf : 2 ≤ f)
@@ -161,7 +163,7 @@ theorem excl64_psl_two_even {S : Type} [Group S] [Finite S] {f : ℕ} (hf : 2 �
     have hf3 : f ≤ 3 := by omega
     have hcardK : Nat.card S = 2 ^ f * ((2 ^ f) ^ 2 - 1) := by
       rw [Nat.card_congr ε.toEquiv]
-      exact CFSG.Walter.psl2_even_card hf0
+      exact EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow hf0
     have hout : Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer S) = f := by
       let e1 : S ≃* CFSG.RankThree.PartOne.KCRootAxis.SL₂ (GaloisField 2 f) :=
         ε.trans (CFSG.RankThree.PartOne.KCRootAxis.slEquivPSL _).symm

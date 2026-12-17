@@ -85,7 +85,7 @@ theorem eq_one_of_central_fixed_szFieldAut {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤
       rw [← hy, ← map_mul, ← map_mul]
       congr 1
       exact Subtype.ext (hc y y.2).symm
-    rw [KE.suzuki_center_eq_bot hb1 hk, Subgroup.mem_bot] at hz
+    rw [Quasithin.Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot hb1 hk, Subgroup.mem_bot] at hz
     have h1 : (⟨x, hx⟩ : ↥(fixedSubgroup (szFieldAut a K σ))) = 1 :=
       e.injective (by rw [hz, map_one])
     exact congrArg Subtype.val h1

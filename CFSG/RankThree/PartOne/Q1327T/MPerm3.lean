@@ -32,7 +32,7 @@ theorem weyl_perm3M (H : Hyp G p A c L E f r R s s' zs) {t : MulAut E}
     have := d.a_cent x hxN
     calc x * a * x⁻¹ = (a * x) * x⁻¹ := by rw [← this]
       _ = a := by group
-  have hss : s * s = 1 := RefFacts.mul_self_eq_one hsr
+  have hss : s * s = 1 := S15K.ReflCtx.mul_self_eq_one_of hsr
   have hs1 : s ≠ 1 := fun h1 => by
     have := hsr.1
     rw [h1, orderOf_one] at this
@@ -48,7 +48,7 @@ theorem weyl_perm3M (H : Hyp G p A c L E f r R s s' zs) {t : MulAut E}
     hρo hσo
   have : Finite (MulAut ↥E) :=
     Finite.of_injective (fun φ : MulAut ↥E => (φ : ↥E → ↥E)) DFunLike.coe_injective
-  have htt : t * t = 1 := RefFacts.mul_self_eq_one htr
+  have htt : t * t = 1 := S15K.ReflCtx.mul_self_eq_one_of htr
   have hrel : s * (s * t) * s⁻¹ = (s * t)⁻¹ := by
     have h4 : s⁻¹ = s := inv_eq_of_mul_eq_one_right hss
     have h5 : t⁻¹ = t := inv_eq_of_mul_eq_one_right htt

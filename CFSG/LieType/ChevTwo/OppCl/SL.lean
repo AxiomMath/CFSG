@@ -6,6 +6,8 @@ import CFSG.LieType.ChevTwo.OppCl.SLInduces
 import CFSG.LieType.ChevTwo.OppCl.SLAut
 import CFSG.LieType.ChevTwo.OppCl.SLAutTwo
 import CFSG.LieType.BorelTits.UnitaryForm
+import CFSG.LieType.ChevTwo.OppCl.ToolkitFlagFix
+import CFSG.LieType.ChevTwo.OppCl.ToolkitSwap
 
 public section
 
@@ -60,7 +62,7 @@ theorem raise_SL (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) :
   intro Rh hs _ hRp hRN Q hQ hRQ x hx hx1 hxc
   have hinv : ∀ r ∈ Rh, ∀ k, ∀ v ∈ fixFlag (natRep (StatedSL n F)) Q k,
       r v ∈ fixFlag (natRep (StatedSL n F)) Q k :=
-    fun r hr => fixFlag_inv _ r (hs hr) Q (hRQ r hr) (hRQ r⁻¹ (inv_mem hr))
+    fun r hr => TK.fixFlag_inv _ r (hs hr) Q (hRQ r hr) (hRQ r⁻¹ (inv_mem hr))
   let N : (Fin n → F) →ₗ[F] (Fin n → F) := natRep (StatedSL n F) x - LinearMap.id
   have hNv : ∀ v, N v = natRep (StatedSL n F) x v - v := fun v => rfl
   have hN : ∀ k, ∀ v ∈ fixFlag (natRep (StatedSL n F)) Q (k + 1),
@@ -80,7 +82,7 @@ theorem raise_SL (p : ℕ) [Fact p.Prime] (hp2 : p ≠ 2) :
     rw [hNv, sub_eq_zero] at this
     rw [this, map_one]
     rfl
-  obtain ⟨g, k, hgc, hg2, -, -, v, hv, hgv⟩ := exists_raising p hp2 Rh hs hRp
+  obtain ⟨g, k, hgc, hg2, -, -, v, hv, hgv⟩ := TK.exists_raising p hp2 Rh hs hRp
     (fixFlag (natRep (StatedSL n F)) Q) rfl (fixFlag_mono _ Q) hinv ⊤ ⊥ (fun _ => le_top)
     (fun r hr w hw => by
       rw [Submodule.mem_bot] at hw ⊢

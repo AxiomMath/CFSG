@@ -5,6 +5,7 @@ import Certificates.Kernel.HMathieu.T12GlueF
 import Certificates.Kernel.HMathieu.C7190
 import CFSG.Certificates.Kernel.HMathieu.FixTabSound
 import CFSG.Certificates.Kernel.HMathieu.PredSound
+import CFSG.Shared.Certificates.Kernel.HMathieu.T12
 
 public section
 
@@ -16,7 +17,7 @@ namespace Certificates
 open CFSG.Quasithin.H.Mathieu CFSG.Quasithin.H13.A5.M12 CFSG.Quasithin.B45Mat in
 theorem certificate7190 :
     forallGreedyAll pos12s2F inv12s2F (predR 10 act12s2) 3 [] = true := by
-  have hMc : T12.Mc.length = 36 := by rw [T12.mcOK, List.length_map, T12.lenPF]
+  have hMc : T12.Mc.length = 36 := by rw [T12.mcOK, List.length_map, T12.lenP]
   have hFs : ∀ y < inv12s2F.length,
       FixTab12.F12.getD y [] = fixMasks 10 actM [T12.Mc.getD y []] := by
     intro y hy

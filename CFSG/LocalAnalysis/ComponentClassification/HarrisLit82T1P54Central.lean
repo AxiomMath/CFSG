@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P54SL
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -125,8 +127,8 @@ theorem isTwoComponentIn_map_of_central (hφ : Function.Surjective φ) (hk : φ.
   obtain ⟨hle, hn⟩ := normal_map_centralizer hφ hk u
   have hsn : ((J.map φ).subgroupOf ((centralizer ({u} : Set Y)).map φ)).IsSubnormal := by
     have h1 := hJ.2.1.map (φ.subgroupMap_surjective (centralizer ({u} : Set Y)))
-    rwa [GSThmB.OddQuot.map_subgroupOf_subgroupMap φ hJ.1] at h1
-  exact ⟨(map_mono hJ.1).trans hle, CFSG.GroupTheory.isSubnormal_subgroupOf_trans (map_mono hJ.1)
+    rwa [map_subgroupMap_subgroupOf φ hJ.1] at h1
+  exact ⟨(map_mono hJ.1).trans hle, fj_isSubnormal_subgroupOf_trans (map_mono hJ.1)
     hle hsn hn.isSubnormal, SL.isTwoQuasisimple_of_isQuasisimple hqJ h2⟩
 
 omit [Finite Y] [Finite B] in
@@ -150,7 +152,7 @@ theorem eq_of_map_eq_of_central (hk : φ.ker ≤ center Y) {J₁ J₂ : Subgroup
         intro a ha b hb
         obtain ⟨k, hk', a', ha', rfl⟩ := hdec a ha
         obtain ⟨k', hk'', b', hb', rfl⟩ := hdec b hb
-        rw [LieType.Steinberg.commutatorElement_mul_mul_of_mem_center hk' hk'',
+        rw [commutatorElement_mul_central' hk' hk'',
           commutatorElement_def]
         exact mul_mem (mul_mem (mul_mem ha' hb') (inv_mem ha')) (inv_mem hb')
   exact le_antisymm (key h₁ h) (key h₂ h.symm)
@@ -190,7 +192,7 @@ theorem ConclZ.map (hq : IsQuasisimple Y) (hφ : Function.Surjective φ) (hk : �
   have hrange : (φ.comp J₁.subtype).range = J₁.map φ := by
     rw [MonoidHom.range_comp, Subgroup.range_subtype]
   let e₁ : ↥J₁ ≃* ↥(J₁.map φ) := (MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)
-  have hs₁' : IsSLTwoOver (p ^ f) ↥(J₁.map φ) := isSLTwoOver_of_mulEquiv e₁ hs₁
+  have hs₁' : IsSLTwoOver (p ^ f) ↥(J₁.map φ) := OddStandard.SmallF3.HypA2.isSLTwoOver_of_iso e₁ hs₁
   have hq₁' : IsQuasisimple ↥(J₁.map φ) := (isQuasisimple_of_isSLTwoOver hp hp2 h5 hs₁').1
   have hq₂' : IsQuasisimple ↥(J₂.map φ) := isQuasisimple_map hq₂ hxJ hφx
   have h2J₁ : 2 ∣ Nat.card ↥(J₁.map φ) := by
@@ -209,7 +211,7 @@ theorem ConclZ.map (hq : IsQuasisimple Y) (hφ : Function.Surjective φ) (hk : �
     exact Subtype.ext (h1 g)
   obtain ⟨e₂⟩ := nonempty_center_quot_equiv hq₂ (φ.subgroupMap_surjective J₂) hk₂
   have hlie' : Blueprint.LieModel (↥(J₂.map φ) ⧸ Open.fusionZStar ↥(J₂.map φ)) τ' n' p f :=
-    GSThmB.OddQuot.lieModel_of_equiv (e₂.trans (QuotientGroup.quotientMulEquivOfEq
+    Blueprint.LieModel.of_mulEquiv (e₂.trans (QuotientGroup.quotientMulEquivOfEq
       (fusionZStar_eq_center_of_isQuasisimple hq₂' h2J₂).symm)) hlie
   refine ⟨φ u, hu2', not_mem_fusionZStar hqB hu2'
     (fun h1 => huZ (mem_center_of_map_mem_center hq hk h1)), J₁.map φ, J₂.map φ,

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalLevi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -38,13 +41,13 @@ theorem not_le_normalizer_of_noNormalTwo {Y : Subgroup G} (hYA : Y ≤ A)
     obtain ⟨hcA, hcY⟩ := mem_inf.mp hc'
     have hcT := hAgT hcA
     have hcR : c ∈ normalizer (R : Set G) := hle (mem_inf.mpr ⟨hcY, hcT⟩)
-    exact mem_normalizer_inf (mem_normalizer_sup hcR (centralizer_le_normalizer _ hcT))
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_sup_of_mem hcR (centralizer_le_normalizer _ hcT))
       (Subgroup.le_normalizer hcA)
   have hQbot := hNN _ hQle (hc.isPGroup_sup.to_le inf_le_left) hQN
   have hRTA : R ≤ T ⊔ rightConjugate A g := by
     have h := (rightConjugate_le_rightConjugate_iff (x := g)).mpr (hc.swap.le_sup h32 h4 h34)
-    rwa [rightConjugate_sup, rightConjugate_inv_rightConjugate,
-      rightConjugate_inv_rightConjugate] at h
+    rwa [AS81.rightConjugate_sup, Asc76.L28.rightConjugate_inv_cancel',
+      Asc76.L28.rightConjugate_inv_cancel'] at h
   obtain ⟨r, hr, hr1⟩ := R.bot_or_exists_ne_one.resolve_left hc.R_ne_bot
   have hTA : T ≤ normalizer (rightConjugate A g : Set G) :=
     le_centralizer_iff.mp hAgT |>.trans (centralizer_le_normalizer _)
@@ -56,7 +59,7 @@ theorem not_le_normalizer_of_noNormalTwo {Y : Subgroup G} (hYA : Y ≤ A)
     refine mem_inf.mpr ⟨?_, ha⟩
     have : a = t⁻¹ * r := by rw [← hra']; group
     rw [this]
-    exact mul_mem (mem_sup_right (inv_mem ht)) (mem_sup_left hr)
+    exact mul_mem (Subgroup.mem_sup_right (inv_mem ht)) (Subgroup.mem_sup_left hr)
   rw [hQbot, mem_bot] at haQ
   rw [haQ, mul_one] at hra'
   rw [← hra'] at hr hr1

@@ -86,7 +86,7 @@ theorem holds_of_alternating [Finite H] [Finite V] (p : ℕ) [Fact p.Prime] [Cha
         have h2 := hXrank (k + 1) hk
         rw [h] at h1
         omega
-      obtain ⟨x, hx, hxk⟩ := IsConcreteLE.exists_of_lt hlt
+      obtain ⟨x, hx, hxk⟩ := exists_mem_notMem_of_lt hlt
       have hxx : x ∈ F.perp (X (k + 1)) := hXiso (k + 1) hx
       have hxspan : X k ⊔ K ∙ x = X (k + 1) :=
         Submodule.eq_of_le_of_finrank_eq
@@ -227,3 +227,48 @@ theorem holds_statedProj_statedSp [Finite K] (p : ℕ) [Fact p.Prime] [CharP K p
 end Symplectic
 
 end CFSG.LieType.BorelTits
+
+end
+
+namespace CFSG.StandardType.LieKnownR2.Short
+open CFSG.LieType.BorelTits
+
+public theorem spForm_β_smul_left {n : ℕ} {F : Type} [Field F]
+    (c : F) (u v : Fin n ⊕ Fin n → F) :
+    (spForm n F).β (c • u) v = c * (spForm n F).β u v := by
+  rw [(spForm n F).smul_left]
+  rfl
+
+end CFSG.StandardType.LieKnownR2.Short
+
+namespace CFSG.StandardType.LieKnownR2.Short
+open CFSG.LieType.BorelTits
+
+public theorem spForm_β_symm {n : ℕ} {F : Type} [Field F] [CharP F 2]
+    (x y : Fin n ⊕ Fin n → F) :
+    (spForm n F).β x y = (spForm n F).β y x := by
+  have h0 : (spForm n F).β x y + (spForm n F).β y x = 0 := by
+    have h := spForm_self n F (x + y)
+    simpa [(spForm n F).add_left, (spForm n F).add_right, spForm_self, add_assoc, add_comm,
+      add_left_comm] using h
+  have h1 : (spForm n F).β y x = -(spForm n F).β x y := by
+    rw [eq_neg_iff_add_eq_zero, add_comm]
+    exact h0
+  rw [h1, CharTwo.neg_eq]
+
+end CFSG.StandardType.LieKnownR2.Short
+
+namespace CFSG.StandardType.LieKnownR2.PSp
+open CFSG.StandardType
+open Matrix
+open CFSG.LieType.BorelTits
+
+public theorem l10ss1c_spJ_mulVec_single {n : ℕ} {F : Type} [Field F] [CharP F 2]
+    (b : Fin n ⊕ Fin n) :
+    spJ n F *ᵥ Pi.single b 1 = Pi.single b.swap 1 := by
+  ext k
+  rcases b with i | i <;> rcases k with k | k <;>
+    simp [spJ, Matrix.mulVec, dotProduct, Pi.single_apply, Matrix.fromBlocks,
+      Matrix.one_apply, CharTwo.neg_eq, eq_comm]
+
+end CFSG.StandardType.LieKnownR2.PSp

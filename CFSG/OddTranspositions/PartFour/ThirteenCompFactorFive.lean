@@ -9,6 +9,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddQuadraticB
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalDerived
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalLowDimCoverageCases
 public import CFSG.Quasithin.Vol2.Ch8Sec2L829LN0
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -229,7 +231,7 @@ theorem oddTranspCompFactorOFive_of_models : OddTranspCompFactorOFive := by
   intro n hn b hsym hnd T _ hT hnab
   have h2 : (2 : ZMod 5) ≠ 0 := by decide
   have hQ : (LinearMap.BilinMap.toQuadraticMap b).polarBilin.Nondegenerate :=
-    CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall fun v hv => hnd v fun w => by
+    nondegenerate_polarBilin fun v hv => hnd v fun w => by
       have := hv w
       rw [LinearMap.BilinMap.polar_toQuadraticMap, hsym w v, ← two_mul] at this
       exact (mul_eq_zero.mp this).resolve_left h2

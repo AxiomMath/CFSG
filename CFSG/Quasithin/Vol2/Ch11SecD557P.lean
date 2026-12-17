@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Vol2.Ch11SecD557O
 public import CFSG.Quasithin.Vol2.Ch11SecD557E
 public import CFSG.Quasithin.Vol2.Ch11SecD557K
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -30,7 +34,7 @@ theorem inf_centralizer_L_le
   intro c hc
   rw [Subgroup.mem_centralizer_iff]
   intro u hu
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_comm
     (A := conjClosure V (Subgroup.normalizer (V₁ : Set G)) ⊓ L)
     (B := conjClosure V (Subgroup.normalizer (V₁ : Set G)) ⊓ Subgroup.centralizer (L : Set G))
     (fun a ha b hb => Subgroup.mem_centralizer_iff.mp hb.2 a ha.2) (hUL hu)
@@ -110,7 +114,7 @@ theorem card_U {x y : G} (hx : x ∈ L) (hy : y ∈ L) (hV : V = V₁ ⊔ rconj 
     rwa [inf_centralizer_eq_bot_of_natData St.D] at h1
   have hsup : V ⊔ (S ⊓ Subgroup.centralizer (L : Set G)) = S :=
     le_antisymm (sup_le hVS inf_le_left) hSV
-  have hcS := card_sup_of_commute (A := V) (B := S ⊓ Subgroup.centralizer (L : Set G))
+  have hcS := card_sup_eq_mul (A := V) (B := S ⊓ Subgroup.centralizer (L : Set G))
     (fun a ha b hb => hSc a (hVS ha) b hb.1) hinf
   rw [hsup, hCeq] at hcS
   have hrel := card_eq_mul_relIndex_le hVS

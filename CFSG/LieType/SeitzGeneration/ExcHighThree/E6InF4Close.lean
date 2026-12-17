@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Lang.AnisoE6.ThirdA2Fixed
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.E6InF4Glue
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -178,18 +179,6 @@ theorem e6HighInF4_of_closing {ε : ℕ}
   obtain ⟨e, he, he1, hcl⟩ := hClose K hK E₃ hexp₃ hcardE₃ hnF
   exact ⟨g, f4Embed K, E₃, hι, hE₃map, e, he, he1, hcl⟩
 
-theorem exists_units_orderOf_three (K : Type) [Field K] [Finite K] (hK : Nat.card K % 3 = 1) :
-    ∃ ω : Kˣ, orderOf ω = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Fintype K := Fintype.ofFinite K
-  have : Fintype Kˣ := Fintype.ofFinite Kˣ
-  have hdvd : 3 ∣ Fintype.card Kˣ := by
-    rw [← Nat.card_eq_fintype_card, Nat.card_units]
-    have h1 : 1 ≤ Nat.card K := Nat.card_pos
-    omega
-  obtain ⟨ω, hω⟩ := exists_prime_orderOf_dvd_card 3 hdvd
-  exact ⟨ω, hω⟩
-
 theorem hClose_one_of_purity
     (hReg : ∀ (K : Type) [Field K] [Finite K], Nat.card K % 3 = 1 →
       ∀ E₃ : Subgroup (adjointGroup .F4 K), (∀ x ∈ E₃, x ^ 3 = 1) → Nat.card E₃ = 3 ^ 2 →
@@ -206,7 +195,7 @@ theorem hClose_one_of_purity
           (Subgroup.centralizer ({f4Embed K e} : Set (adjointGroup .E6 K)) :
             Set (adjointGroup .E6 K))) = ⊤ := by
   intro K _ _ hK E₃ hexp hcard hnF
-  obtain ⟨ω, hω⟩ := exists_units_orderOf_three K hK
+  obtain ⟨ω, hω⟩ := exists_ord_three_units K hK
   obtain ⟨D, hD⟩ := hReg K hK E₃ hexp hcard hnF
   have hnt : Nontrivial E₃ := by
     have : Fintype E₃ := Fintype.ofFinite E₃

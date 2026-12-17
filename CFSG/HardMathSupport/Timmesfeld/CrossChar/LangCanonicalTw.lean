@@ -150,7 +150,7 @@ theorem exists_lang_canonicalRep_kernelWeyl_tw
     change canonicalRep (coxeterSystem t.tag) L (v⁻¹ * w) =
       (canonicalRep (coxeterSystem t.tag) L v)⁻¹ *
         canonicalRep (coxeterSystem t.tag) L w
-    rw [CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo,
+    rw [StandardType.KG87B.canonicalRep_mul_two,
       ← CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_inv_of_charTwo]
   have hn : g⁻¹ * twistHom t L Fr g = nv * nQ := by
     rw [hgw', hQ]

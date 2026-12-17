@@ -101,7 +101,7 @@ theorem omqPlusDescent_of_extend (h : ∀ {G : Type} [Group G] {W : Type} [AddCo
     exact hA g (v := v) hv
   · intro g v
     rw [hβ g v, matRep_apply, matMap_apply, hRg g]
-    simp [omPlusNatRep, Matrix.toLin'_apply]
+    simp [omPlusNatRep, Matrix.toLin'_apply']
 
 theorem omqMinusDescent_of_extend (h : ∀ {G : Type} [Group G] {W : Type} [AddCommGroup W] [Module
     (ZMod 2) W] [Finite W] (ρ : Representation (ZMod 2) G W) [ρ.IsIrreducible] {K I : Type} [Field

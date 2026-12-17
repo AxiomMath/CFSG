@@ -128,3 +128,43 @@ theorem levMat_mul_sMat {A : Matrix (Fin 2) (Fin 2) K} (hA : A.map h.bar = A) (h
     grind
 
 end CFSG.Quasithin.H13.U4Par
+
+end
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.Quasithin.H13.U4Par
+variable {m : ℕ} {K : Type} [Field K]
+
+public theorem lv_levHom_ie1 (h : UnitaryFieldData 2 m K)
+    (B : Matrix.SpecialLinearGroup (Fin 2) h.fixedField) :
+    (((levHom h B : hypSU h 2 0) : GL Ix K) : Matrix Ix Ix K) ie1 ie1 = 1 := by
+  rw [coe_levHom, levMat_apply]
+  simp
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open Subgroup
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial (UnitaryFieldData)
+open CFSG.Quasithin.H13.U4Par (Ix ie1 ie2 if1 if2 ix_cases levMat levMat_apply levHom coe_levHom slMat hypSU_ext coe_mul_hypSU)
+variable {n : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 n K)
+
+public theorem levHom_injective : Function.Injective (levHom h) := by
+  intro A B hAB
+  have hm := congrArg (fun g : hypSU h 2 0 => ((g : GL Ix K) : Matrix Ix Ix K)) hAB
+  simp only [coe_levHom] at hm
+  ext i j
+  have hij : slMat h A i j = slMat h B i j := by
+    fin_cases i <;> fin_cases j
+    · simpa [levMat_apply] using congrFun (congrFun hm ie2) ie2
+    · simpa [levMat_apply] using congrFun (congrFun hm ie2) if2
+    · simpa [levMat_apply] using congrFun (congrFun hm if2) ie2
+    · simpa [levMat_apply] using congrFun (congrFun hm if2) if2
+  exact hij
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22

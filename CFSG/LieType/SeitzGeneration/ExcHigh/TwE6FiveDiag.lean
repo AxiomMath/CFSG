@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KF.UnitaryDiag
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -10,15 +11,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroups.UnitaryFlag
   CFSG.RankThree.PartOne.KFU CFSG.Open
 
 variable {ℓ f p n : ℕ} {K : Type} [Field K]
-
-theorem commute_of_isDiag {x y : Matrix (Fin n) (Fin n) K} (hx : x.IsDiag) (hy : y.IsDiag) :
-    x * y = y * x := by
-  obtain ⟨d, rfl⟩ : ∃ d, x = diagonal d := ⟨_, hx.diagonal_diag.symm⟩
-  obtain ⟨e, rfl⟩ : ∃ e, y = diagonal e := ⟨_, hy.diagonal_diag.symm⟩
-  rw [Matrix.diagonal_mul_diagonal, Matrix.diagonal_mul_diagonal]
-  congr 1
-  funext i
-  exact mul_comm _ _
 
 theorem isDiag_mul' {x y : Matrix (Fin n) (Fin n) K} (hx : x.IsDiag) (hy : y.IsDiag) :
     (x * y).IsDiag := by
@@ -33,7 +25,7 @@ theorem isDiag_mul' {x y : Matrix (Fin n) (Fin n) K} (hx : x.IsDiag) (hy : y.IsD
     refine ⟨?_, ?_⟩
     · have := isDiag_mul' hx.1 hy.1
       simpa using this
-    · have hc : Commute x y := Subtype.ext (Units.ext (commute_of_isDiag hx.1 hy.1))
+    · have hc : Commute x y := Subtype.ext (Units.ext (cq1_isDiag_mul_comm hx.1 hy.1))
       rw [hc.mul_pow, hx.2, hy.2, one_mul]
   one_mem' := ⟨by simp, one_pow _⟩
   inv_mem' {x} hx := by
@@ -129,14 +121,6 @@ theorem eq_of_isDiag_det_one_gl {m : ℕ} {x y : GL (Fin (m + 1)) K}
   induction j using Fin.lastCases with
   | last => exact hlast
   | cast i => exact hcast' i
-
-theorem isDiag_units_inv_val {g : GL (Fin n) K}
-    (hg : (g : Matrix (Fin n) (Fin n) K).IsDiag) :
-    ((g⁻¹ : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).IsDiag := by
-  obtain ⟨d, hd⟩ : ∃ d : Fin n → K, (g : Matrix (Fin n) (Fin n) K) = Matrix.diagonal d :=
-    ⟨_, hg.diagonal_diag.symm⟩
-  rw [Matrix.coe_units_inv, hd, Matrix.inv_diagonal]
-  exact Matrix.isDiag_diagonal _
 
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
   CFSG.RankThree.PartOne.KCUnitaryModel in

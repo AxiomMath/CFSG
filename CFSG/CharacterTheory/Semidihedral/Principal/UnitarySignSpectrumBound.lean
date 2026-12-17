@@ -86,7 +86,7 @@ theorem regular_unitary_sign_principal_spectrum_vanishing_bound
       (∀ x : H, 2 ∣ orderOf x → Ξ.character x = 0) →
       ((q : ℝ) * (q ^ 2 - q + 1)) ≤ (Module.finrank ℂ Ξ.vector : ℝ) := by
     intro Ξ hsupp hprin hvan
-    choose m hm using characterPairing_basis_natural basis Ξ
+    choose m hm using CyclicInversion.character_pairing_nat basis Ξ
     have hfin := finrank_eq_sum_multiplicity basis Ξ m (fun χ => (hm χ).symm)
     have hm0 : ∀ χ, χ ∉ B → m χ = 0 := fun χ hχ => by
       have e := hsupp χ hχ

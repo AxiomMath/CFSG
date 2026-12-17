@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.GroupTheory.Solvable
 import Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -348,14 +349,6 @@ theorem conj_injective (h : L28Data G T) : Function.Injective (MulAut.conj : G �
       _ = g := by group)
 
 end Basic
-
-theorem normal_range_conj (K : Type*) [Group K] :
-    (MulAut.conj : K →* MulAut K).range.Normal where
-  conj_mem := by
-    rintro _ ⟨k, rfl⟩ g
-    refine ⟨g k, ?_⟩
-    ext x
-    simp [MulAut.mul_apply, MulAut.conj_apply]
 
 theorem isPGroup_stabilizer {K : Type*} [Group K] [Finite K]
     (hdata : ∀ T : Sylow 3 K, L28Data K (T : Subgroup K))

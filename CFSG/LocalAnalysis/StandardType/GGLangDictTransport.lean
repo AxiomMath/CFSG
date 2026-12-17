@@ -12,24 +12,6 @@ open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Universal CFSG.LieType
 open CFSG.Open CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjoint CFSG.LieType.AlgebraicGroups
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.HardMathSupport.Timmesfeld.LangTorus
 
-private theorem dictTr_isComponentOf_comap {X' Y' : Type*} [Group X'] [Group Y']
-    (φ : X' →* Y') (hφ : Function.Injective φ) {F : Subgroup X'} {L : Subgroup Y'}
-    (hL : CFSG.Open.IsComponentOf L (F.map φ)) :
-    CFSG.Open.IsComponentOf (L.comap φ) F := by
-  obtain ⟨hLK, hsub, hq⟩ := hL
-  have hLr : L ≤ φ.range := hLK.trans (Subgroup.map_le_range φ F)
-  have hLmap : (L.comap φ).map φ = L := Subgroup.map_comap_eq_self hLr
-  have hcomapF : (F.map φ).comap φ = F := Subgroup.comap_map_eq_self_of_injective hφ F
-  have hLF : L.comap φ ≤ F := by
-    have h1 : L.comap φ ≤ (F.map φ).comap φ := Subgroup.comap_mono hLK
-    rwa [hcomapF] at h1
-  have hsubF : CFSG.Open.IsSubnormal (L.comap φ) F := by
-    have h1 := CFSG.Open.IsSubnormal.comap φ hsub
-    rwa [hcomapF] at h1
-  have e : ↥(L.comap φ) ≃* ↥L :=
-    (Subgroup.equivMapOfInjective (L.comap φ) φ hφ).trans (MulEquiv.subgroupCongr hLmap)
-  exact ⟨hLF, hsubF, CFSG.Open.IsQuasisimple.of_mulEquiv e hq⟩
-
 private theorem dictTr_isComponentOf_map_iff {X' Y' : Type*} [Group X'] [Group Y']
     (φ : X' →* Y') (hφ : Function.Injective φ) (Lg : Subgroup Y') (F : Subgroup X') :
     CFSG.Open.IsComponentOf Lg (F.map φ) ↔

@@ -26,7 +26,7 @@ theorem tuple_of {m : ℕ} (T : List NMat) (hm : T.length = m) (h3 : 3 < m) (V :
   obtain ⟨hSf, hM, hV⟩ := gen_sound hgen (by omega) gens hTg hgX
   have hlt : ∀ i : Fin m, (i : ℕ) < T.length := fun i => hm ▸ i.2
   have hinv : ∀ i : Fin m, toM 6 (T.getD i []) * toM 6 (T.getD i []) = 1 := fun i =>
-    (hSf _ (getD_mem_of_lt (hlt i))).2
+    (hSf _ (getD_mem_listT (hlt i))).2
   let u : Fin m → owEm_GL 6 := fun i => owEm_unit _ (hinv i)
   have hu : ∀ i, (u i : Mat 6) = toM 6 (T.getD i []) := fun i => rfl
   have humem : ∀ i, u i ∈ glClosure gens := fun i => Subgroup.subset_closure (by

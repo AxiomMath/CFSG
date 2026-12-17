@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.H13.J4TypeDefs
 public import CFSG.Quasithin.Vol2.Ch8Sec2L8210E
+public import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -16,7 +19,7 @@ section L8213A
 @[expose] noncomputable def mulAutQuotCenter82 (K : Type*) [Group K] :
     MulAut K →* MulAut (K ⧸ Subgroup.center K) where
   toFun α := QuotientGroup.congr (Subgroup.center K) (Subgroup.center K) α
-    (J4.center_map_mulEquiv' α)
+    (center_map_mulEquiv α)
   map_one' := by
     ext x
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective x

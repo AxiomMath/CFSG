@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Seitz77L34Act
 public import CFSG.LocalAnalysis.OddStandard.Seitz77FusionGen
 public import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
+import CFSG.Mathlib.Data.Nat.PrimeFin
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -51,18 +53,12 @@ theorem cyclic_sylow_of_le {Q : Type*} [Group Q] [Finite Q]
   exact isCyclic_of_surjective _
     (Subgroup.equivMapOfInjective T.toSubgroup H.subtype H.subtype_injective).symm.surjective
 
-private theorem card_primeFactors_twelve_le : (Nat.primeFactors 12).card ≤ 2 := by
-  have h12 : (12 : ℕ) = 2 ^ 2 * 3 := by norm_num
-  rw [h12, Nat.primeFactors_mul (by norm_num) (by norm_num),
-    Nat.primeFactors_prime_pow (by norm_num) Nat.prime_two, Nat.Prime.primeFactors Nat.prime_three]
-  exact (Finset.card_union_le _ _).trans (by simp)
-
 theorem eq_bot_of_perfect_of_card_twelve {Q : Type*} [Group Q] (hQ : Nat.card Q = 12)
     (H : Subgroup Q) (hH : ⁅H, H⁆ = H) : H = ⊥ := by
   have : Finite Q := Nat.finite_of_card_ne_zero (by omega)
   have : Group.IsSolvable Q :=
     CFSG.LocalAnalysis.ComponentInitial.isSolvable_of_card_primeFactors_le_two
-      (by rw [hQ]; exact card_primeFactors_twelve_le)
+      (by rw [hQ]; exact card_primeFactors_twelve)
   by_contra hne
   have : Nontrivial H := (Subgroup.nontrivial_iff_ne_bot H).mpr hne
   have : Group.IsPerfect H := Subgroup.isPerfect_iff.mpr hH
@@ -108,7 +104,7 @@ theorem mem_of_mul_self_of_perfect {G : Type*} [Group G]
   let f₂ : ↥D →* ↥N₀ ⧸ A' := q.comp (Subgroup.inclusion hDN)
   have hf₂ : ∀ x : ↥D, f₂ x ∈ φ.range := by
     rintro ⟨d, hd⟩
-    obtain ⟨a, ha, k, hk, hdak⟩ := mem_sup_of_commute
+    obtain ⟨a, ha, k, hk, hdak⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun a ha k hk => mem_centralizer_iff.mp hk a ha) (hDAK d hd)
     refine ⟨⟨k, hk⟩, ?_⟩
     have h1 : (⟨d, hDN hd⟩ : ↥N₀) = ⟨a, le_normalizer ha⟩ * ⟨k, hKN hk⟩ :=

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.LemmaGDefs
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.TwistConjData
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecTenSwapTgrp
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -15,14 +17,10 @@ open scoped commutatorElement
 variable {G : Type} [Group G] {z : G} {ι : Perm (Fin 10) →* G}
 
 private theorem lGC_tau0_orderOf : orderOf τ₀ = 2 :=
-  orderOf_eq_prime (by rw [pow_two]; exact tau0_mul_self) (by decide)
+  orderOf_eq_prime (by rw [pow_two]; exact SwapPattern.τ₀_mul_self) (by decide)
 
 private theorem lGC_iota_tau0_mul_self (_hC : CentData z ι) : ι τ₀ * ι τ₀ = 1 := by
-  rw [← map_mul, tau0_mul_self, map_one]
-
-private theorem lGC_iota_liftS8_mem_centralizer (ι : Perm (Fin 10) →* G) (ρ : Perm (Fin 8)) :
-    ι (liftS8 ρ) ∈ centralizer ({ι τ₀} : Set G) := by
-  rw [mem_centralizer_singleton_iff, commute_iff_eq, ← map_mul, ← map_mul, liftS8_mul_τ₀]
+  rw [← map_mul, SwapPattern.τ₀_mul_self, map_one]
 
 private theorem lGC_mem_triple_of_comm {α : Type*} [DecidableEq α] {w : Perm α} {a b c : α}
     (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
@@ -51,47 +49,6 @@ private theorem lGC_mem_triple_of_comm {α : Type*} [DecidableEq α] {w : Perm �
 private theorem lGC_three_mem (a b c : Fin 8) (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c) :
     swap a b * swap a c ∈ alternatingGroup (Fin 8) :=
   (isThreeCycle_swap_mul_swap_same hab hac hbc).mem_alternatingGroup
-
-private theorem lGC_perm_eight_eq_one_of_centralizes {ρ : Perm (Fin 8)}
-    (h : ∀ α ∈ alternatingGroup (Fin 8), ρ * α = α * ρ) : ρ = 1 := by
-  refine Equiv.ext fun a => ?_
-  by_cases ha : ρ a = a
-  · exact ha
-  · exfalso
-    obtain ⟨b, -, hb_notMem⟩ :=
-      Finset.exists_mem_notMem_of_card_lt_card
-        (s := ({a, ρ a} : Finset (Fin 8))) (t := Finset.univ) (by
-          rw [Finset.card_univ, Fintype.card_fin]
-          calc ({a, ρ a} : Finset (Fin 8)).card ≤ ({ρ a} : Finset (Fin 8)).card + 1 :=
-                Finset.card_insert_le a {ρ a}
-            _ = 2 := by simp
-            _ < 8 := by norm_num)
-    have hb_ne_a : b ≠ a := fun hh => hb_notMem (by simp [hh])
-    have hb_ne_ra : b ≠ ρ a := fun hh => hb_notMem (by simp [hh])
-    obtain ⟨c, -, hc_notMem⟩ :=
-      Finset.exists_mem_notMem_of_card_lt_card
-        (s := (insert b ({a, ρ a} : Finset (Fin 8)))) (t := Finset.univ) (by
-          rw [Finset.card_univ, Fintype.card_fin]
-          calc (insert b ({a, ρ a} : Finset (Fin 8))).card
-                ≤ ({a, ρ a} : Finset (Fin 8)).card + 1 := Finset.card_insert_le b _
-            _ ≤ 2 + 1 := by
-                gcongr
-                calc ({a, ρ a} : Finset (Fin 8)).card ≤ ({ρ a} : Finset (Fin 8)).card + 1 :=
-                      Finset.card_insert_le a {ρ a}
-                  _ = 2 := by simp
-            _ < 8 := by norm_num)
-    have hc_ne_a : c ≠ a := fun hh => hc_notMem (by simp [hh])
-    have hc_ne_ra : c ≠ ρ a := fun hh => hc_notMem (by simp [hh])
-    have hc_ne_b : c ≠ b := fun hh => hc_notMem (by rw [hh]; exact Finset.mem_insert_self b _)
-    have hab : a ≠ b := hb_ne_a.symm
-    have hac : a ≠ c := hc_ne_a.symm
-    have hbc : b ≠ c := hc_ne_b.symm
-    have hcomm := h (swap a b * swap a c) (lGC_three_mem a b c hab hac hbc)
-    have htri := lGC_mem_triple_of_comm (w := ρ) hab hac hbc hcomm (Or.inl rfl)
-    rcases htri with h' | h' | h'
-    · exact ha h'
-    · exact hb_ne_ra h'.symm
-    · exact hc_ne_ra h'.symm
 
 private theorem lGC_perm_ten_eq_one_or_tau_of_centralizes {σ : Perm (Fin 10)}
     (h : ∀ α ∈ alternatingGroup (Fin 8), σ * liftS8 α = liftS8 α * σ) :
@@ -196,7 +153,7 @@ private theorem lGC_perm_ten_eq_one_or_tau_of_centralizes {σ : Perm (Fin 10)}
           _ = liftS8 α * σ := h _ hα
           _ = liftS8 α * liftS8 ρ := by rw [← hρ]
       exact liftS8_injective h1
-    have hρ1 : ρ = 1 := lGC_perm_eight_eq_one_of_centralizes hρc
+    have hρ1 : ρ = 1 := eq_one_of_comm_alternatingGroup hρc
     left
     rw [← hρ, hρ1, map_one]
   · have h98 : σ 9 = 8 := by
@@ -212,7 +169,7 @@ private theorem lGC_perm_ten_eq_one_or_tau_of_centralizes {σ : Perm (Fin 10)}
       · simp [Perm.mul_apply, h98, τ₀]
     obtain ⟨ρ, hρ⟩ := mem_stab2_iff_exists_liftS8.1 h2mem
     have hσeq : σ = τ₀ * liftS8 ρ := by
-      rw [hρ, ← mul_assoc, tau0_mul_self, one_mul]
+      rw [hρ, ← mul_assoc, SwapPattern.τ₀_mul_self, one_mul]
     have hρc : ∀ α ∈ alternatingGroup (Fin 8), ρ * α = α * ρ := by
       intro α hα
       have h1 : liftS8 (ρ * α) = liftS8 (α * ρ) := by
@@ -225,7 +182,7 @@ private theorem lGC_perm_ten_eq_one_or_tau_of_centralizes {σ : Perm (Fin 10)}
           _ = liftS8 α * (τ₀ * σ) := by group
           _ = liftS8 α * liftS8 ρ := by rw [← hρ]
       exact liftS8_injective h1
-    have hρ1 : ρ = 1 := lGC_perm_eight_eq_one_of_centralizes hρc
+    have hρ1 : ρ = 1 := eq_one_of_comm_alternatingGroup hρc
     right
     rw [hσeq, hρ1, map_one, mul_one]
 
@@ -261,44 +218,6 @@ private theorem lGC_pairOrder_z_pow_mul (z : G) (i : Fin 2) (A : G) :
         _ = (z ^ (i : ℕ) * A) * g := by group
   rw [pairOrder, pairOrder, hsub]
 
-private theorem lGC_commutator_central_mul {e₁ e₂ a₁ a₂ : G}
-    (h₁ : e₁ * a₁ = a₁ * e₁) (h₂ : e₁ * a₂ = a₂ * e₁)
-    (h₃ : e₂ * a₁ = a₁ * e₂) (h₄ : e₂ * a₂ = a₂ * e₂)
-    (h₅ : e₁ * e₂ = e₂ * e₁) :
-    ⁅e₁ * a₁, e₂ * a₂⁆ = ⁅a₁, a₂⁆ := by
-  have h₁c : Commute e₁ a₁ := h₁
-  have h₂c : Commute e₁ a₂ := h₂
-  have h₃c : Commute e₂ a₁ := h₃
-  have h₄c : Commute e₂ a₂ := h₄
-  have huv : Commute e₁ e₂ := h₅
-  have huC : Commute e₁ ⁅a₁, a₂⁆ := by
-    rw [commutatorElement_def]
-    simpa only [mul_assoc] using
-      (h₁c.mul_right h₂c).mul_right (h₁c.inv_right.mul_right h₂c.inv_right)
-  have hvC : Commute e₂ ⁅a₁, a₂⁆ := by
-    rw [commutatorElement_def]
-    simpa only [mul_assoc] using
-      (h₃c.mul_right h₄c).mul_right (h₃c.inv_right.mul_right h₄c.inv_right)
-  have h6 : ⁅e₁, e₂ * a₂⁆ = 1 := by
-    rw [commutatorElement_eq_one_iff_mul_comm]
-    calc e₁ * (e₂ * a₂) = (e₁ * e₂) * a₂ := by group
-      _ = (e₂ * e₁) * a₂ := by rw [h₅]
-      _ = e₂ * (e₁ * a₂) := by group
-      _ = e₂ * (a₂ * e₁) := by rw [h₂]
-      _ = (e₂ * a₂) * e₁ := by group
-  have h7 : ⁅a₁, e₂⁆ = 1 := by
-    rw [commutatorElement_eq_one_iff_mul_comm]
-    exact h₃.symm
-  have h8 : ⁅a₁, e₂ * a₂⁆ = e₂ * ⁅a₁, a₂⁆ * e₂⁻¹ := by
-    rw [commutatorElement_mul_right_eq_mul_conj, h7, one_mul]
-  rw [commutatorElement_mul_left_eq_conj_mul, h6, h8, mul_one]
-  have hX : Commute e₁ (e₂ * ⁅a₁, a₂⁆ * e₂⁻¹) :=
-    (huv.mul_right huC).mul_right huv.inv_right
-  calc e₁ * (e₂ * ⁅a₁, a₂⁆ * e₂⁻¹) * e₁⁻¹
-      = (e₂ * ⁅a₁, a₂⁆ * e₂⁻¹) * e₁ * e₁⁻¹ := by rw [hX.eq]
-    _ = e₂ * ⁅a₁, a₂⁆ * e₂⁻¹ := by group
-    _ = ⁅a₁, a₂⁆ := by rw [hvC.eq]; group
-
 theorem mem_Siggrp_iff {s : G} : s ∈ Siggrp ι ↔ ∃ ρ : Perm (Fin 8), ι (liftS8 ρ) = s := by
   simp only [Siggrp, MonoidHom.mem_range, MonoidHom.comp_apply]
 
@@ -320,7 +239,7 @@ theorem mem_Egrp_iff (hC : CentData z ι) {e : G} :
     obtain ⟨i, q, hq, heq⟩ := (mem_Tgrp_iff hC).mp he
     have hfoτ : IsOfFinOrder τ₀ :=
       isOfFinOrder_iff_pow_eq_one.mpr
-        ⟨2, by norm_num, by rw [pow_two]; exact tau0_mul_self⟩
+        ⟨2, by norm_num, by rw [pow_two]; exact SwapPattern.τ₀_mul_self⟩
     rw [hfoτ.mem_zpowers_iff_mem_range_orderOf] at hq
     obtain ⟨m, hm, hmq⟩ := Finset.mem_image.mp hq
     have hm2 : m < 2 := by
@@ -364,7 +283,7 @@ theorem mem_CEgrp_iff (hC : CentData z ι) {c : G} :
         exact ⟨by simp [Perm.mul_apply, h89, τ₀], by simp [Perm.mul_apply, h98, τ₀]⟩
       obtain ⟨ρ, hρ⟩ := mem_stab2_iff_exists_liftS8.1 h2mem
       have hσeq : σ = τ₀ * liftS8 ρ := by
-        rw [hρ, ← mul_assoc, tau0_mul_self, one_mul]
+        rw [hρ, ← mul_assoc, SwapPattern.τ₀_mul_self, one_mul]
       rcases hσ with h | h
       · exact ⟨0, 1, ρ, by rw [h, hσeq, map_mul]; simp⟩
       · exact ⟨1, 1, ρ, by rw [h, hσeq, map_mul]; simp only [Fin.val_one, pow_one]; group⟩
@@ -382,7 +301,7 @@ theorem mem_CEgrp_iff (hC : CentData z ι) {c : G} :
         (show Commute (ι τ₀) z from (hC.comm τ₀).symm).pow_right i
       have hxC : Commute (ι τ₀) ((ι τ₀) ^ (j : ℕ)) := (Commute.refl (ι τ₀)).pow_right j
       have hrC : Commute (ι τ₀) (ι (liftS8 ρ)) :=
-        (mem_centralizer_singleton_iff.mp (lGC_iota_liftS8_mem_centralizer ι ρ)).symm
+        (mem_centralizer_singleton_iff.mp (SwapPattern.ι_liftS8_mem_centralizer ι ρ)).symm
       exact ((hzC.mul_right hxC).mul_right hrC).symm
 
 theorem Egrp_le_CEgrp (hC : CentData z ι) : Egrp z ι ≤ CEgrp z ι := by
@@ -404,7 +323,7 @@ theorem Siggrp_le_CEgrp (hC : CentData z ι) : Siggrp ι ≤ CEgrp z ι := by
   refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
   · rw [mem_centralizer_singleton_iff]; exact (hC.comm (liftS8 ρ)).symm
   · rw [mem_centralizer_singleton_iff]
-    exact mem_centralizer_singleton_iff.mp (lGC_iota_liftS8_mem_centralizer ι ρ)
+    exact mem_centralizer_singleton_iff.mp (SwapPattern.ι_liftS8_mem_centralizer ι ρ)
 
 theorem Egrp_inf_Siggrp (hC : CentData z ι) : Egrp z ι ⊓ Siggrp ι = ⊥ := by
   rw [eq_bot_iff]
@@ -415,7 +334,7 @@ theorem Egrp_inf_Siggrp (hC : CentData z ι) : Egrp z ι ⊓ Siggrp ι = ⊥ := 
   obtain ⟨ρ, hρ⟩ := (mem_Siggrp_iff).mp heS
   have heq : ι (liftS8 ρ) = z ^ (i : ℕ) * (ι τ₀) ^ (j : ℕ) := hρ.trans hij
   have hx1inv : (ι τ₀)⁻¹ = ι τ₀ := by
-    rw [← map_inv, inv_eq_of_mul_eq_one_right tau0_mul_self]
+    rw [← map_inv, inv_eq_of_mul_eq_one_right SwapPattern.τ₀_mul_self]
   rw [hij]
   fin_cases i <;> fin_cases j <;>
     simp only [pow_zero, pow_one] at heq ⊢
@@ -456,7 +375,7 @@ theorem mul_comm_of_mem_Egrp_of_mem_CEgrp (_hC : CentData z ι) {e c : G} (he : 
         (mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hc).2).symm
   exact mem_centralizer_singleton_iff.mp (hle he)
 
-private theorem lGC_Egrp_le_centralizer_Agrp (hC : CentData z ι) :
+public theorem lGC_Egrp_le_centralizer_Agrp (hC : CentData z ι) :
     Egrp z ι ≤ centralizer (Agrp ι : Set G) := by
   rw [Egrp]
   refine sup_le ?_ ?_
@@ -469,7 +388,7 @@ private theorem lGC_Egrp_le_centralizer_Agrp (hC : CentData z ι) :
     rw [mem_centralizer_iff]
     intro a ha
     obtain ⟨α, -, rfl⟩ := (mem_Agrp_iff).mp ha
-    exact mem_centralizer_singleton_iff.mp (lGC_iota_liftS8_mem_centralizer ι α)
+    exact mem_centralizer_singleton_iff.mp (SwapPattern.ι_liftS8_mem_centralizer ι α)
 
 theorem centralizer_Agrp_inf_CEgrp (hC : CentData z ι) :
     centralizer (Agrp ι : Set G) ⊓ CEgrp z ι = Egrp z ι := by
@@ -496,7 +415,7 @@ theorem centralizer_Agrp_inf_CEgrp (hC : CentData z ι) :
         rw [map_mul, map_mul]
         exact hc
       exact (liftS8_injective h3).symm
-    have hρ1 : ρ = 1 := lGC_perm_eight_eq_one_of_centralizes hρ_comm
+    have hρ1 : ρ = 1 := eq_one_of_comm_alternatingGroup hρ_comm
     rw [hρ1]
     simp only [map_one, mul_one]
     exact Subgroup.mul_mem_sup (pow_mem (Subgroup.mem_zpowers z) i)
@@ -569,10 +488,10 @@ theorem commutator_CEgrp (hC : CentData z ι) : ⁅CEgrp z ι, CEgrp z ι⁆ = A
       Siggrp_le_CEgrp hC ((mem_Siggrp_iff).mpr ⟨ρ, rfl⟩)
     have ha₂ : ι (liftS8 ρ') ∈ CEgrp z ι :=
       Siggrp_le_CEgrp hC ((mem_Siggrp_iff).mpr ⟨ρ', rfl⟩)
-    have hcomm := lGC_commutator_central_mul
-      (e₁ := z ^ (i : ℕ) * (ι τ₀) ^ (j : ℕ))
-      (e₂ := z ^ (k : ℕ) * (ι τ₀) ^ (l : ℕ))
-      (a₁ := ι (liftS8 ρ)) (a₂ := ι (liftS8 ρ'))
+    have hcomm := commutator_eq_of_comm
+      (u := z ^ (i : ℕ) * (ι τ₀) ^ (j : ℕ))
+      (u' := z ^ (k : ℕ) * (ι τ₀) ^ (l : ℕ))
+      (l := ι (liftS8 ρ)) (l' := ι (liftS8 ρ'))
       (mul_comm_of_mem_Egrp_of_mem_CEgrp hC he₁ ha₁)
       (mul_comm_of_mem_Egrp_of_mem_CEgrp hC he₁ ha₂)
       (mul_comm_of_mem_Egrp_of_mem_CEgrp hC he₂ ha₁)
@@ -585,9 +504,6 @@ theorem commutator_CEgrp (hC : CentData z ι) : ⁅CEgrp z ι, CEgrp z ι⁆ = A
     exact (mem_Agrp_iff).mpr ⟨⁅ρ, ρ'⁆, hmem, rfl⟩
   · rw [← hSigComm]
     exact Subgroup.commutator_mono (Siggrp_le_CEgrp hC) (Siggrp_le_CEgrp hC)
-
-theorem Egrp_le_centralizer_Agrp (hC : CentData z ι) :
-    Egrp z ι ≤ centralizer (Agrp ι : Set G) := lGC_Egrp_le_centralizer_Agrp hC
 
 theorem pairOrder_z_Fgrp (hC : CentData z ι) (i j : Fin 2) :
     pairOrder z (z ^ (i : ℕ) * (ι τ₀) ^ (j : ℕ) * ι ρ₄) = if j = 0 then N10 4 else N10 5 := by
@@ -603,7 +519,7 @@ theorem pairOrder_z_Fgrp (hC : CentData z ι) (i j : Fin 2) :
     simp
   · simp only [pow_one]
     rw [← map_mul, pairOrder, hC.card_inf_centralizer (τ₀ * ρ₄),
-      two_mul_card_centralizer_perm_ten τ₀_mul_ρ₄_mul_self, card_cycleType_τ₀_mul_ρ₄]
+      two_mul_card_centralizer_perm_ten SwapPattern.tau0_mul_rho_four_mul_self, SwapPattern.card_cycleType_tau0_mul_rho_four]
     simp
 
 theorem pairOrder_x₁_Fgrp [Finite G] (hC : CentData z ι) (hx : IsConj z (ι τ₀)) (i j : Fin 2) :
@@ -625,7 +541,7 @@ theorem pairOrder_x₁_Fgrp [Finite G] (hC : CentData z ι) (hx : IsConj z (ι �
     norm_num at hp
     exact hp
   have hx1ρ : ι τ₀ * ι ρ₄ = ι ρ₄ * ι τ₀ := by
-    have h := mem_centralizer_singleton_iff.mp (lGC_iota_liftS8_mem_centralizer ι ρ₄')
+    have h := mem_centralizer_singleton_iff.mp (SwapPattern.ι_liftS8_mem_centralizer ι ρ₄')
     rw [liftS8_ρ₄'] at h
     exact h.symm
   have hx1zρ : ι τ₀ * (z * ι ρ₄) = (z * ι ρ₄) * ι τ₀ := by

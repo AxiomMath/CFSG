@@ -136,7 +136,7 @@ theorem conj_mem_of_normalizer_W_of {X : Type} [Group X] [Finite X] {β t z₁ z
     have hZY' : Z = Y := eq_of_le_of_card_ge hZY (by rw [hY4, hZ4])
     have h1 : g * z₁ * g⁻¹ ∈ Y := by
       rw [hmemY, show g⁻¹ * (g * z₁ * g⁻¹) * g = z₁ by group]
-      exact mem_sup_left (mem_zpowers z₁)
+      exact Subgroup.mem_sup_left (mem_zpowers z₁)
     rw [← hZY'] at h1
     rcases hmemZ _ h1 with h2 | h2 | h2 | h2
     · apply hz₁1
@@ -153,7 +153,7 @@ theorem conj_mem_of_normalizer_W_of {X : Type} [Group X] [Finite X] {β t z₁ z
       show (1 : X) * z₁ * 1⁻¹ = z₁ by group] at h2
   have hz2 : z ^ 2 = 1 := hZ2 z (by
     rw [hzz]
-    exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _)))
+    exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _)))
   exact false_of_B htM ht2 hprod hW htW hz₁W hzz hz1 hz2 hmk hnab hcen hA hp hp2 hlie h8 hQ hQ4
     hQt hβW hβ1 hβ2 h42h hBW hBc hBn hYB hY4 hY2 hYsq hz₁B hz₂B
 

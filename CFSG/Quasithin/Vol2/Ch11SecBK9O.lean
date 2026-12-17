@@ -34,7 +34,7 @@ theorem eq_top_of_stabQ_lt (e : Fin 2 ⊕ Fin 2 → K) {S : Subgroup ↥(StatedS
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   have h2v : ∀ v : Fin 2 ⊕ Fin 2 → K, v + v = 0 := fun v => by
     rw [← two_smul K v, h2, zero_smul]
-  obtain ⟨γ₀, hγ₀S, hγ₀⟩ := IsConcreteLE.not_le_iff_exists.mp hne
+  obtain ⟨γ₀, hγ₀S, hγ₀⟩ := not_le_iff_exists_mem_notMem.mp hne
   have ha : kapQ hK e γ₀ ≠ 0 := fun h => hγ₀ ((mem_stabQ_iff_kapQ hK e γ₀).mpr h)
   have hq₀ : tr (qOf e (kapQ hK e γ₀)) = 0 := tr_qOf_kapQ hK e γ₀
   have hreach : ∀ b, tr (qOf e b) = 0 → ∃ σ ∈ S, kapQ hK e σ = b := by

@@ -6,6 +6,7 @@ public import CFSG.RankThree.FFModules.ChiefFactors
 public import CFSG.Quasithin.H13.A7SharedSolvableOvergroup
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerBin
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.WreathAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -473,7 +474,7 @@ theorem solvable_minimal_parabolic_irreducible_factor_fixed_space_rank {H : Type
     (Subgroup.map_mono hTM) hMH₀ hmax₀ (Subgroup.map_le_range ρGL A)
     (Setup.Layer.isElementaryAbelian_map ρGL A)
   have hcardE : Nat.card (A.map ρGL) = Q.relIndex A := by
-    have h1 := CFSG.QuasithinUnique.Setup.Wreath.card_map_mul_card_inf_ker ρGL A
+    have h1 := card_map_mul_card_inf ρGL A
     have h2 := Subgroup.relIndex_mul_card Q A
     have h3 : A ⊓ ρGL.ker = Q ⊓ A := by
       rw [hker, ← hCT, inf_assoc, inf_eq_right.mpr hAT, inf_comm]

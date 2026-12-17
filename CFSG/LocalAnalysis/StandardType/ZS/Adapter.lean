@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.ZS.TypeA
 public import CFSG.LocalAnalysis.StandardType.ZS.AdaptMonomial
 public import CFSG.LocalAnalysis.StandardType.ZS.OrthClass
 import CFSG.LocalAnalysis.StandardType.ZS.OrderBound
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 
@@ -13,9 +14,6 @@ namespace CFSG.StandardType.ZS
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 variable {p : ℕ} [Fact p.Prime] {U : Type} [AddCommGroup U] [Module (ZMod p) U]
-
-theorem isRefl_iff_ggLinRefl (t : U ≃ₗ[ZMod p] U) : IsRefl p t ↔ GGLinRefl t :=
-  Iff.rfl
 
 theorem reflGen_iff_eq_closure_ggLinRefl (A : Subgroup (U ≃ₗ[ZMod p] U)) :
     ReflGen p A ↔ A = Subgroup.closure {r | r ∈ A ∧ GGLinRefl r} := by
@@ -66,7 +64,7 @@ theorem ggWeylModel3_of_isCartanModel {V : Type} [AddCommGroup V] [Module (ZMod 
       exact ⟨i, fun v => Module.reflection_apply v (hφ i)⟩
     · rintro ⟨j, hj⟩
       exact ⟨j, LinearEquiv.ext fun v => by rw [hj v, Module.reflection_apply]⟩
-  refine ⟨u, φ, linearIndependent_of_det_ne_zero u φ hdet', hspan, hK, ?_⟩
+  refine ⟨u, φ, alg_linearIndependent_of_det_ne_zero u φ hdet', hspan, hK, ?_⟩
   rw [hcl, ggQ2WeylOf, hset]
 
 theorem omegaLarge_rows_of_linWeyl [Module.Finite (ZMod p) U] (hp : p ≠ 2) {n : ℕ}

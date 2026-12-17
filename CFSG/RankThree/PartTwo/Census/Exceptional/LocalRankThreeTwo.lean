@@ -134,7 +134,7 @@ theorem four_le_localRank_three_e7Index_two
   have hC : commutator ↥(e7Data_valid.minGroup d.1.fixedField) = ⊤ :=
     (CFSG.LieType.CurtisTits.isQuasisimple_e7 d.1.fixedField).1.commutator_eq_top
   obtain ⟨ρ, hinj, hcomm, hcen⟩ := exists_commuting_minuscule_SL2 e7Data_valid d.1.fixedField
-    neighbour_cartan_E7 ![![0, 1, 0, 0, 0, 0, 0], ![0, 0, 1, 0, 0, 0, 0],
+    StandardType.AutSt.exists_nbr_E7 ![![0, 1, 0, 0, 0, 0, 0], ![0, 0, 1, 0, 0, 0, 0],
       ![0, 0, 0, 0, 1, 0, 0], ![0, 0, 0, 0, 0, 0, 1], ![2, 2, 3, 4, 3, 2, 1]]
     (by decide +kernel)
   refine four_le_localRank_three_of_five_commuting_SL2 (K := d.1.fixedField)

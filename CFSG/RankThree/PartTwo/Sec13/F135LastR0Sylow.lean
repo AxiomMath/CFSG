@@ -10,13 +10,6 @@ namespace CFSG.RankThree.PartTwo.Sec13.F135Last
 
 open CFSG
 
-theorem exists_sylowOf_ge {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]
-    {P Y : Subgroup G} (hP : IsPGroup p P) (hPY : P ≤ Y) :
-    ∃ S : Subgroup G, CFSG.ABGLocalTools.IsSylowOf p S Y ∧ P ≤ S := by
-  obtain ⟨S, hS⟩ := IsPGroup.exists_le_sylow (hP.comap_subtype (K := Y))
-  refine ⟨(S : Subgroup Y).map Y.subtype, ⟨S, rfl⟩, fun x hx => ?_⟩
-  exact ⟨⟨x, hPY hx⟩, hS hx, rfl⟩
-
 theorem exists_sylow_of_normalizer_le {G : Type*} [Group G] [Finite G] {P H : Subgroup G}
     (hP : CFSG.ABGLocalTools.IsSylowOf 3 P H) (hN : Subgroup.normalizer (P : Set G) ≤ H) :
     ∃ S : Sylow 3 G, (S : Subgroup G) = P := by
@@ -54,7 +47,7 @@ theorem exists_sylow_of_normalizer_le {G : Type*} [Group G] [Finite G] {P H : Su
     intro r hr
     have : (⟨r, hr⟩ : R) ∈ P.subgroupOf R := htop ▸ Subgroup.mem_top _
     exact Subgroup.mem_subgroupOf.mp this
-  obtain ⟨y, hyN, hyP⟩ := IsConcreteLE.exists_of_lt (hcond _ hPR')
+  obtain ⟨y, hyN, hyP⟩ := exists_mem_notMem_of_lt (hcond _ hPR')
   have hyN' : (y : G) ∈ Subgroup.normalizer (P : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
     intro p

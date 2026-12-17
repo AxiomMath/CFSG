@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5OFactsF1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec5OFactsF1Defs
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.BridgeZ2
+import CFSG.Shared.ClassicalInvolution.Balance.Basic
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -40,7 +42,7 @@ theorem u43OddAutTwoPlusCent_of (hOut : U43OuterOdd) (hCent : U43CentTwoPlus) :
         rfl }
   let ᾱ : MulAut U := QuotientGroup.congr O O α hmapα
   have hOZ : O ≤ Subgroup.center X := by
-    simpa [O] using CFSG.EvenSporadicStandard.Induction.oddCore_le_center_of_isQuasisimple hq
+    simpa [O] using EvenSporadicStandard.Induction.Hyp.oddCore_le_center hq
   have hαmk : ∀ y : X, ᾱ (mk y) = mk (α y) := by
     intro y
     simpa [mk, ᾱ, O, U] using QuotientGroup.congr_mk O O α hmapα y

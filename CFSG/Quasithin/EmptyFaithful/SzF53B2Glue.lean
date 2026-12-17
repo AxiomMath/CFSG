@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Recognition.F112J2Setup
 public import CFSG.Quasithin.EmptyFaithful.SzF53Defs
 public import CFSG.Quasithin.EmptyFaithful.SzF53B2Pure
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -36,18 +38,6 @@ namespace B2Base
 theorem sylow_M (h : B2Base H M S) : IsSylowTwoOf S M := (swap h.amalgam).sylow₁
 theorem sylow_H (h : B2Base H M S) : IsSylowTwoOf S H := (swap h.amalgam).sylow₂
 
-omit [Finite G] in
-theorem zb_le_S (S : Subgroup G) :
-    quasithinOmegaOneCenter S ≤ S ⊓ Subgroup.centralizer (S : Set G) := by
-  unfold quasithinOmegaOneCenter
-  rw [Subgroup.closure_le]
-  exact fun x hx => hx.1
-
-omit [Finite G] in
-theorem zb_le_centralizer (S : Subgroup G) :
-    S ≤ Subgroup.centralizer (quasithinOmegaOneCenter S : Set G) :=
-  Subgroup.le_centralizer_iff.mp ((zb_le_S S).trans inf_le_right)
-
 theorem relIndex_facts (h : B2Base H M S) :
     (pCoreOf 2 M).relIndex M = 6 ∧ (pCoreOf 2 M).relIndex S = 2 ∧ S.relIndex M = 3 := by
   have hSM : S ≤ M := h.sylow_M.1
@@ -65,7 +55,7 @@ theorem relIndex_facts (h : B2Base H M S) :
 theorem normalizer_S (h : B2Base H M S) : ∀ x ∈ M, conjSub x S = S → x ∈ S := by
   intro x hxM hx
   have hSM : S ≤ M := h.sylow_M.1
-  have hxN : x ∈ Subgroup.normalizer (S : Set G) := mem_normalizer_of_conjSub_eq hx
+  have hxN : x ∈ Subgroup.normalizer (S : Set G) := SBc13.mem_normalizer_of_conjSub_eq_self hx
   obtain ⟨-, h2, h3⟩ := h.relIndex_facts
   have hle : S ≤ M ⊓ Subgroup.normalizer (S : Set G) := le_inf hSM Subgroup.le_normalizer
   have hmul := Subgroup.relIndex_mul_relIndex S (M ⊓ Subgroup.normalizer (S : Set G)) M hle
@@ -136,13 +126,13 @@ theorem le_centralizer_zb (h : B2Base H M S) :
   have hSH := h.sylow_H
   have hC : (H ⊓ Subgroup.centralizer (quasithinOmegaOneCenter S : Set G)) = H := by
     refine eq_of_normal_odd_index_perm_five h.amalgam.quot_left inf_le_left ?_ ?_ ?_
-    · exact le_normalizer_inf Subgroup.le_normalizer
-        (h.zb_normal.trans (normalizer_le_normalizer_centralizer _))
+    · exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
+        (h.zb_normal.trans (normalizer_le_centralizer_normalizer _))
     · exact le_inf ((isSylowTwoOf_pCoreOf_le hSH).trans hSH.1)
-        ((isSylowTwoOf_pCoreOf_le hSH).trans (zb_le_centralizer S))
+        ((isSylowTwoOf_pCoreOf_le hSH).trans (H13.A5.T_le_centralizer_omegaOneCenter S))
     · intro hd
       exact F7.isSylowTwoOf_odd_relIndex hSH
-        (hd.trans (Subgroup.relIndex_dvd_of_le_left H (le_inf hSH.1 (zb_le_centralizer S))))
+        (hd.trans (Subgroup.relIndex_dvd_of_le_left H (le_inf hSH.1 (H13.A5.T_le_centralizer_omegaOneCenter S))))
   intro x hx
   rw [← hC] at hx
   exact hx.2
@@ -161,15 +151,6 @@ theorem not_le_normalizer_zb (h : B2Base H M S) :
   rw [hcore] at this
   exact h.zb_ne_bot (le_bot_iff.mp this)
 
-omit [Finite G] in
-theorem mem_normalizer_zpowers_of_comm {z m : G} (h : m * z = z * m) :
-    m ∈ Subgroup.normalizer ((Subgroup.zpowers z : Subgroup G) : Set G) := by
-  have hmem : m ∈ Subgroup.centralizer ((Subgroup.zpowers z : Subgroup G) : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    rintro _ ⟨k, rfl⟩
-    exact (Commute.zpow_left (show Commute z m from h.symm) k).eq
-  exact Subgroup.centralizer_le_normalizer _ hmem
-
 theorem omegaOneCenter_M (h : B2Base H M S) : quasithinOmegaOneCenter M = ⊥ := by
   have hA := swap h.amalgam
   have hSM := h.sylow_M.1
@@ -187,8 +168,8 @@ theorem omegaOneCenter_M (h : B2Base H M S) : quasithinOmegaOneCenter M = ⊥ :=
   have hpow : Subgroup.zpowers z ≤ pCoreOf 2 (M ⊔ H) := by
     refine le_pCoreOf_of_le_normalizer 2 ?_ ?_ ?_
     · rw [Subgroup.zpowers_le]; exact (le_sup_left : M ≤ M ⊔ H) hzM
-    · exact sup_le (fun m hm => mem_normalizer_zpowers_of_comm (hcommM m hm))
-        (fun k hk => mem_normalizer_zpowers_of_comm (hcommH k hk))
+    · exact sup_le (fun m hm => LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hcommM m hm))
+        (fun k hk => LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (hcommH k hk))
     · have hod : orderOf z ∣ 2 ^ 1 := by simpa using orderOf_dvd_of_pow_eq_one hz2
       obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hod
       refine IsPGroup.of_card (n := k) ?_
@@ -234,7 +215,7 @@ theorem amalgamHypV (h : B2Base H M S) : AmalgamHypV (M ⊔ H) M H S (VZ S M) :=
   have hSP : IsSylowTwoOf S M := h.sylow_M
   have hF : M ⊓ Subgroup.centralizer (pCoreOf 2 M : Set G) ≤ pCoreOf 2 M := hA.charTwo
   have hZS : quasithinOmegaOneCenter S ≤ quasithinOmegaOneCenter S := le_rfl
-  have hZcent : S ≤ Subgroup.centralizer (quasithinOmegaOneCenter S : Set G) := zb_le_centralizer S
+  have hZcent : S ≤ Subgroup.centralizer (quasithinOmegaOneCenter S : Set G) := H13.A5.T_le_centralizer_omegaOneCenter S
   have hO2L : pCoreOf 2 M ≤ S := isSylowTwoOf_pCoreOf_le hSP
   have hZO : pCoreOf 2 M ≤ Subgroup.centralizer (quasithinOmegaOneCenter S : Set G) :=
     hO2L.trans hZcent
@@ -252,7 +233,7 @@ theorem amalgamHypV (h : B2Base H M S) : AmalgamHypV (M ⊔ H) M H S (VZ S M) :=
     (pCoreOf_isPGroup 2 M).to_le (fun x hx => hCV ⟨hx.2, hx.1.2⟩)
   have hCnorm : M ≤ Subgroup.normalizer ((M ⊓ Subgroup.centralizer
       (conjClosure (quasithinOmegaOneCenter S) M : Set G) : Subgroup G) : Set G) :=
-    le_normalizer_inf Subgroup.le_normalizer (hPN.trans (normalizer_le_normalizer_centralizer _))
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (hPN.trans (normalizer_le_centralizer_normalizer _))
   have hX : M ≤ Subgroup.normalizer ((S ⊔ M : Subgroup G) : Set G) := by
     rw [sup_eq_right.mpr hSP.1]
     exact Subgroup.le_normalizer
@@ -265,7 +246,7 @@ theorem amalgamHypV (h : B2Base H M S) : AmalgamHypV (M ⊔ H) M H S (VZ S M) :=
 theorem inf_centralizer_V (h : B2Base H M S) :
     M ⊓ Subgroup.centralizer (VZ S M : Set G) = pCoreOf 2 M := by
   have hSP : IsSylowTwoOf S M := h.sylow_M
-  have hZcent : S ≤ Subgroup.centralizer (quasithinOmegaOneCenter S : Set G) := zb_le_centralizer S
+  have hZcent : S ≤ Subgroup.centralizer (quasithinOmegaOneCenter S : Set G) := H13.A5.T_le_centralizer_omegaOneCenter S
   have hZO : pCoreOf 2 M ≤ Subgroup.centralizer (quasithinOmegaOneCenter S : Set G) :=
     (isSylowTwoOf_pCoreOf_le hSP).trans hZcent
   have hSZ : S ≤ Subgroup.normalizer (quasithinOmegaOneCenter S : Set G) :=

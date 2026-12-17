@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Certified
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma99Proof
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 

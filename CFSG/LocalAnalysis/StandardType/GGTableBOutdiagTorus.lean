@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBOutdiagDiag
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -11,13 +12,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.Blueprint.Chevalley
 namespace TableB
 
 section Torus
-
-theorem zpow_finset_sum {G : Type*} [CommGroup G] (s : G) {ι : Type*} (t : Finset ι)
-    (f : ι → ℤ) : s ^ (∑ i ∈ t, f i) = ∏ i ∈ t, s ^ f i := by
-  classical
-  induction t using Finset.induction_on with
-  | empty => simp
-  | insert a t ha ih => rw [Finset.sum_insert ha, Finset.prod_insert ha, zpow_add, ih]
 
 variable {r : ℕ} (A : Matrix (Fin r) (Fin r) ℤ) (K : Type) [Field K]
 

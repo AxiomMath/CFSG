@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.B433Alt.FixExcl
 public import CFSG.YGroups.DCE.B433Fix
 public import Certificates.Kernel.B433Alt.Y333B
+import CFSG.Mathlib.GroupTheory.Index
 
 set_option maxRecDepth 100000
 
@@ -24,11 +25,6 @@ open CFSG.KC CFSG.KC.B4A CFSG.KC.YModel CFSG.YGroups CFSG.Certificates.CosetEnum
   stab_comm := fun c _ => by rw [mul_one, one_mul]
 
 theorem setupB_H : setupB.H = psi.range := rfl
-
-theorem relIndex_map_eq_index {E G' : Type*} [Group E] [Group G'] (φ : E →* G') (P : Subgroup E)
-    (hker : φ.ker ≤ P) : (P.map φ).relIndex φ.range = P.index := by
-  rw [MonoidHom.range_eq_map, Subgroup.relIndex_map_map, top_sup_eq,
-    Subgroup.relIndex_top_right, sup_of_le_left hker]
 
 theorem ev_data : (Finset.range 22).image (fun k => idxOf (CFSG.KD.B4AX.NJ.getD k 0)) =
       Ev.erase (idxOf 0) ∧
@@ -97,7 +93,7 @@ theorem card_centralizer_dY_le (hG : 4154781481226426191177580544000000 ≤ Nat.
       rintro _ ⟨y, hy, rfl⟩
       refine ⟨y, (hmemS i hi y).2 ((twist).S_conj i _ ⟨y, hy, rfl⟩), rfl⟩
     have hidx : (P.map (psiG hsw)).relIndex (Hh hsw) = P.index :=
-      relIndex_map_eq_index (psiG hsw) P (hkerS i hi)
+      CFSG.relIndex_map_eq_index (psiG hsw) P (hkerS i hi)
     have hDS : ((twist).S i).relIndex (Hh hsw) = vN i := relIndex_eq hG hi
     have hmono : (P.map (psiG hsw)).relIndex (Hh hsw) ≤ ((twist).S i).relIndex (Hh hsw) :=
       Subgroup.relIndex_le_of_le_left hle
@@ -261,7 +257,7 @@ theorem card_centralizer_dY_le (hG : 4154781481226426191177580544000000 ≤ Nat.
       have h1 : J432.index * Nat.card (J432.map psi) = Nat.card psi.range := by
         have h2 := Subgroup.relIndex_mul_card (H := J432.map psi) (K := psi.range)
         rwa [inf_of_le_left (Subgroup.map_le_range psi J432),
-          relIndex_map_eq_index psi J432 hkerJ] at h2
+          CFSG.relIndex_map_eq_index psi J432 hkerJ] at h2
       rw [card_psi_range hG] at h1
       have h3 : 31671 * Nat.card (J432.map psi) ≤ 4089470473293004800 := by
         rw [← h1]

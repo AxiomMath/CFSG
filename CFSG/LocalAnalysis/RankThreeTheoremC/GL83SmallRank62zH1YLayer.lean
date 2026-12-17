@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62zH1YComp
 public import CFSG.GroupTheory.LocalCores.Layer
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank62zH1Basic
 public import CFSG.GroupTheory.Fitting.CharacteristicP
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -120,7 +121,7 @@ theorem k631a_layer_le (hInn : KFactInnerAction) (h : k631aBHyp f Q) {Y₂ V : S
   have hy' := hfs hy
   rw [generalizedFitting, ← SetLike.mem_coe, Subgroup.mul_normal] at hy'
   obtain ⟨a, ha, e, he, rfl⟩ := hy'
-  obtain ⟨k, hk⟩ := k631a_exists_pow_eq_one hFp ha
+  obtain ⟨k, hk⟩ := pgroup_elt hFp ha
   obtain ⟨m, hm⟩ := hY2 ⟨a * e, hy⟩
   have hm' : (a * e) ^ 2 ^ m = 1 := by simpa using congrArg Subtype.val hm
   have hcop : Nat.Coprime (2 ^ m) (f ^ k) :=

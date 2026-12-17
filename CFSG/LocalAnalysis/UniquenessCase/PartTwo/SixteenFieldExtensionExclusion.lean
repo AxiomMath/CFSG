@@ -15,6 +15,8 @@ public import CFSG.ClassicalGroups.SL2Sp4SylowNormalizer
 public import CFSG.Quasithin.Vol2.Ch11SecEK2C
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.TwelveSevenA
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusInverters
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22Bridge4
 
 public section
 
@@ -82,7 +84,7 @@ theorem M_le_normalizer_preTil_fixV
   have hustab : u ∈ stabTil ⊥ V := hMle hu
   have huα : actTil ⊥ V hV ⟨u, hustab⟩ ∈ Mbar D.M ⊥ V hV :=
     actTil_mem_barSub ⊥ V hV hu hustab
-  refine s16c1G_mem_normalizer_of_forall_actTil_mem_imgTil (V := V)
+  refine mem_normalizer_of_forall_actTil_mem_imgTil (V := V)
     (U := preTil ⊥ V hV (fixV H)) hV (preTil_le ⊥ V hV (fixV H)) hustab ?_
   intro w hw
   rw [imgTil_preTil] at hw ⊢
@@ -167,7 +169,7 @@ theorem centralizer_cClos_le_of_small_fixed_kernel
       M_le_normalizer_preTil_fixV D hV h hHn
     exact D.sylowM.le.trans hMnorm
   obtain ⟨z, hzZg, hz1, hzC⟩ :=
-    CFSG.Quasithin.Vol2.Ch11.SecD.exists_mem_centralizer_ne_one
+    exists_ne_one_mem_centralizer
       D.sylowM.isPGroup hZgT hTnorm hZg_ne
   have hzV : z ∈ V := hZgV hzZg
   have hzZ : mkTil ⊥ V hV (IntMod.mk hV ⟨z, hzV⟩) ∈ Z :=
@@ -233,7 +235,7 @@ theorem centralizer_cClos_le_of_sl2_natural
       Subgroup.centralizer (H : Set (MulAut (Vtil ⊥ V hV))) ≠ ⊥)
     (hfix : fixV H ≠ ⊥) :
     centralizer (E3.cClos V (D.k + 0) D.T : Set G) ≤ D.M := by
-  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   have hZcard : Nat.card (fixV H) = p + 1 := by
     rw [(card_fixV_and_card_of_sl2_extension (A := Mbar D.M ⊥ V hV) hW hK hcomm hreal
       hcentral hfix).1, hpK]
@@ -254,7 +256,7 @@ theorem centralizer_cClos_le_of_sp4_natural
       Subgroup.centralizer (H : Set (MulAut (Vtil ⊥ V hV))) ≠ ⊥)
     (hfix : fixV H ≠ ⊥) :
     centralizer (E3.cClos V (D.k + 0) D.T : Set G) ≤ D.M := by
-  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   have hZcard : Nat.card (fixV H) = p + 1 := by
     rw [(card_fixV_and_card_of_sp4_extension (A := Mbar D.M ⊥ V hV) hW hK hcomm hreal
       hcentral hfix).1, hpK]
@@ -318,7 +320,7 @@ theorem inf_centSub_fixV_eq_of_sl2_natural
       Subgroup.centralizer (H : Set (MulAut (Vtil ⊥ V hV))) ≠ ⊥)
     (hfix : fixV H ≠ ⊥) :
     Mbar D.M ⊥ V hV ⊓ centSub (fixV H) = H := by
-  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   exact CFSG.LocalAnalysis.UniquenessCase.PartTwo.inf_centSub_fixV_eq_of_sl2_nat
     hW hHA (Subgroup.le_normalizer_iff.mpr hHn) hK hcomm hreal hcentral hfix
 
@@ -334,7 +336,7 @@ theorem inf_centSub_fixV_eq_of_sp4_natural
       Subgroup.centralizer (H : Set (MulAut (Vtil ⊥ V hV))) ≠ ⊥)
     (hfix : fixV H ≠ ⊥) :
     Mbar D.M ⊥ V hV ⊓ centSub (fixV H) = H := by
-  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   exact CFSG.LocalAnalysis.UniquenessCase.PartTwo.inf_centSub_fixV_eq_of_sp4_nat
     hW hHA (Subgroup.le_normalizer_iff.mpr hHn) hK hcomm hreal hcentral hfix
 
@@ -734,7 +736,7 @@ theorem card_centralizer_eq_of_sl2_natural
         Subgroup.centralizer (H : Set (MulAut (Vtil ⊥ V hV))))
         (⊤ : Subgroup (Vtil ⊥ V hV)) = ⊥ := by
   classical
-  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   let p : ℕ := Nat.card K - 1
   have hpK : Nat.card K = p + 1 := by
     rcases hK with h4 | h8
@@ -770,7 +772,7 @@ theorem card_centralizer_eq_of_sp4_natural
         Subgroup.centralizer (H : Set (MulAut (Vtil ⊥ V hV))))
         (⊤ : Subgroup (Vtil ⊥ V hV)) = ⊥ := by
   classical
-  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   let p : ℕ := Nat.card K - 1
   have hpK : Nat.card K = p + 1 := by
     rcases hK with h4 | h8
@@ -879,7 +881,7 @@ theorem normalizer_wClos_le_of_field_four_natural
     charP_of_card_eq_prime_pow (p := 2) (f := 2)
       (by rw [← Nat.card_eq_fintype_card, hK]; norm_num)
   have hK48 : Nat.card K = 4 ∨ Nat.card K = 8 := Or.inl hK
-  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   have hZcard : Nat.card (fixV H) = 4 := by
     rcases hreal with hreal | hreal
     · rw [(card_fixV_and_card_of_sl2_extension (A := Mbar D.M ⊥ V hV)
@@ -935,7 +937,7 @@ theorem normalizer_wClos_le_of_field_eight_natural
     charP_of_card_eq_prime_pow (p := 2) (f := 3)
       (by rw [← Nat.card_eq_fintype_card, hK]; norm_num)
   have hK48 : Nat.card K = 4 ∨ Nat.card K = 8 := Or.inr hK
-  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
+  have hW : ∀ w : Vtil ⊥ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
   have hZcard : Nat.card (fixV H) = 8 := by
     rcases hreal with hreal | hreal
     · rw [(card_fixV_and_card_of_sl2_extension (A := Mbar D.M ⊥ V hV)
@@ -1050,7 +1052,7 @@ theorem not_solvable_M_of_sp4_natural
     e.toMonoidHom.comp
       (CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.lam (r := 2) (k := K) 0)
   have hlam0 : Function.Injective lam0 :=
-    e.injective.comp (CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.lam_injective
+    e.injective.comp (K330Cfg.k330c_lam_injective
       (r := 2) (k := K) 0)
   have hsolMat : Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) K) :=
     Group.isSolvable_of_isSolvable_injective (f := lam0) hlam0

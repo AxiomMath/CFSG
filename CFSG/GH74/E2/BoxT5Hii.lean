@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.E2.BoxT5Aux
+import CFSG.Shared.GH74.GLS.Basic
 
 public section
 
@@ -35,7 +36,7 @@ theorem CommPair.hi (S : Setup K) (h : CommPair K A B) {P Q : Subgroup G} (hP : 
   have hyQ : t ^ m ∈ centralizer ((conjugate Q g⁻¹ : Subgroup G) : Set G) := by
     rw [mem_centralizer_iff]
     intro z hz
-    rw [SetLike.mem_coe, AS16.mem_conjugate_iff'] at hz
+    rw [SetLike.mem_coe, OddStandard.SmallF3.Omega.mem_conjugate_iff] at hz
     have hz' : g⁻¹ * z * g ∈ Q := by simpa using hz
     have h3 := (Commute.pow_left (c2 _ hz') m).eq
     rw [hconj] at h3
@@ -72,7 +73,7 @@ theorem index_fixGrp_sub {A B P : Subgroup G} (hAB : A ≠ B) (hP : P ≤ swapGr
   · have hbfix : b ∈ fixGrp A B := ⟨hb1, hb2⟩
     have hbg : b * p0 ∉ fixGrp A B := by
       rintro ⟨h1, -⟩
-      rw [conj_mul, hb1, hA] at h1
+      rw [C3.Layer1.Back.conjugate_mul', hb1, hA] at h1
       exact hAB h1.symm
     exact Or.inr ⟨hbfix, hbg⟩
   · have hbfix : b ∉ fixGrp A B := by
@@ -81,8 +82,8 @@ theorem index_fixGrp_sub {A B P : Subgroup G} (hAB : A ≠ B) (hP : P ≤ swapGr
       exact hAB h1.symm
     have hbg : b * p0 ∈ fixGrp A B := by
       refine ⟨?_, ?_⟩
-      · rw [conj_mul, hb1, hB]
-      · rw [conj_mul, hb2, hA]
+      · rw [C3.Layer1.Back.conjugate_mul', hb1, hB]
+      · rw [C3.Layer1.Back.conjugate_mul', hb2, hA]
     exact Or.inl ⟨hbg, hbfix⟩
 
 theorem CommPair.perfect_fixes (S : Setup K) {L L' P : Subgroup G} (hLL' : CommPair K L L')
@@ -134,7 +135,7 @@ theorem CommPair.false_of_diagonal
   have hwcen : w ∈ Cen p := mem_Cen'.2 hwp
   have hfixP' : conjugate P' w = P' := conjugate_eq_of_unique hcomp huniq hwcen
   have hfixP : conjugate P w = P := hPP'.symm.fix S hfixP'
-  have hwN : w ∈ normalizer (P : Set G) := (AS16.conjugate_eq_self_iff P w).1 hfixP
+  have hwN : w ∈ normalizer (P : Set G) := (ASVolI.burnsideI8h_conjugate_eq_iff P w).1 hfixP
   have hwcP : ∀ p' ∈ P, w * p' = p' * w := by
     intro p' hp'
     have h0 : w * p' * w⁻¹ ∈ P := (Subgroup.mem_normalizer_iff.1 hwN p').1 hp'
@@ -273,7 +274,7 @@ theorem CommPair.hii
     hLL'.mem_swapGrp S (hLL'.conj_normalizer S (hPN hp) (Or.inl rfl))
   have hfix := hLL'.perfect_fixes S hPconj hswap
   have hPNL : P ≤ normalizer ((conjugate A g : Subgroup G) : Set G) := fun p hp =>
-    (AS16.conjugate_eq_self_iff _ _).1 (hfix p hp)
+    (ASVolI.burnsideI8h_conjugate_eq_iff _ _).1 (hfix p hp)
   rcases hLL'.trichotomy S hPP' hPNL with hPL | hPL'
   · exact swapGrp_le_normalizer A B (h.carry_mem_swapGrp S (Or.inl rfl) hP hPL.symm)
   · exact swapGrp_le_normalizer A B (h.carry_mem_swapGrp S (Or.inr rfl) hP hPL'.symm)

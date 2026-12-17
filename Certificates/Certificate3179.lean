@@ -15,8 +15,4 @@ theorem walkSteps_bridge :
   rw [walkSteps_congr _ adjDec CodeT _ codeTDec]
   decide +kernel
 
-open CFSG.Monster.B.GSide in
-theorem certificate3179 : walkSteps CodeT bridgeWalk bridgeSteps = some .nil :=
-  walkSteps_bridge
-
 end Certificates

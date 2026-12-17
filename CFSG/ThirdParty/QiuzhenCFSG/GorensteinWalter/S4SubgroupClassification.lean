@@ -3,6 +3,7 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearThreeEquiv
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG
 end CFSG
@@ -25,15 +26,11 @@ universe u
 
 private local instance fact_prime_two : Fact (Nat.Prime 2) := ⟨by decide⟩
 
-private lemma card_s4 : Nat.card (Equiv.Perm (Fin 4)) = 24 := by
-  rw [Nat.card_perm]
-  norm_num [Nat.card_eq_fintype_card, Fintype.card_fin, Nat.factorial]
-
 private lemma subgroup_card_dvd_s4 (K : Subgroup (Equiv.Perm (Fin 4))) :
     Nat.card (↥K) ∣ 24 := by
   have h := Subgroup.card_dvd_of_le
     (H := K) (K := (⊤ : Subgroup (Equiv.Perm (Fin 4)))) le_top
-  rw [Subgroup.card_top, card_s4] at h
+  rw [Subgroup.card_top, card_perm_four] at h
   exact h
 
 private lemma subgroup_card_cases {K : Subgroup (Equiv.Perm (Fin 4))}
@@ -81,14 +78,81 @@ public theorem subgroup_S4_dihedral_classification
   · right; left
     have hidx : K.index = 2 := by
       have hi := Subgroup.index_mul_card K
-      rw [hc12, card_s4] at hi
+      rw [hc12, card_perm_four] at hi
       omega
     exact Equiv.Perm.eq_alternatingGroup_of_index_eq_two hidx
   · right; right
     have hidx : K.index = 1 := by
       have hi := Subgroup.index_mul_card K
-      rw [hc24, card_s4] at hi
+      rw [hc24, card_perm_four] at hi
       omega
     exact Subgroup.index_eq_one.mp hidx
 
 end CFSG.GorensteinWalter
+
+end
+
+namespace CFSG.GorensteinWalter
+universe u
+
+/-- Odd `PSL₂(K)` is never isomorphic to `A₇`. -/
+public theorem psl2_ne_a7
+    {K : Type u} [Field K] [Finite K]
+    (hK : IsOddPrimePower (Nat.card K))
+    (e : Nonempty (PSL2 K ≃* alternatingGroup (Fin 7))) : False := by
+  classical
+  rcases e with ⟨e⟩
+  let q : ℕ := Nat.card K
+  have hqpos : 0 < q := Nat.card_pos
+  have hKodd : Odd q := by
+    dsimp [q]
+    rcases hK with ⟨p, n, _hp, hpodd, _hn, hcard⟩
+    rw [hcard]
+    exact hpodd.pow
+  have hdvd2 : 2 ∣ q * (q ^ 2 - 1) := by
+    have hEven : Even (q ^ 2 - 1) := Nat.Odd.sub_odd hKodd.pow odd_one
+    exact dvd_mul_of_dvd_right hEven.two_dvd _
+  have hcardPSL : Nat.card (PSL2 K) = q * (q ^ 2 - 1) / 2 :=
+    by simpa [q] using psl2_card_formula K hK
+  have hcardA : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
+    rw [nat_card_alternatingGroup]
+    norm_num
+  have hEq : q * (q ^ 2 - 1) / 2 = 2520 := by
+    rw [← hcardPSL]
+    rw [Nat.card_congr e.toEquiv, hcardA]
+  have hEq' : q * (q ^ 2 - 1) = 2 * 2520 := by
+    rw [← Nat.div_eq_iff_eq_mul_right (by norm_num) hdvd2]
+    exact hEq
+  have hEq'' : q * (q ^ 2 - 1) = 5040 := by
+    norm_num at hEq'
+    exact hEq'
+  have hqle : q ≤ 17 := by
+    by_contra hnot
+    have hge : 18 ≤ q := by omega
+    have hqsq_pos : 0 < q ^ 2 := pow_pos hqpos 2
+    have h1 : 1 ≤ q ^ 2 := Nat.succ_le_of_lt hqsq_pos
+    have hz : (q : ℤ) * ((q : ℤ) ^ 2 - 1) = 5040 := by
+      have hsq : (q : ℤ) ^ 2 = (q ^ 2 : ℕ) := by norm_num
+      rw [hsq]
+      have hcast : ((q ^ 2 : ℕ) : ℤ) - 1 = ((q ^ 2 - 1 : ℕ) : ℤ) :=
+        (Int.ofNat_sub h1).symm
+      rw [hcast]
+      exact_mod_cast hEq''
+    have hprod : (18 : ℤ) * (18 ^ 2 - 1) ≤
+        (q : ℤ) * ((q : ℤ) ^ 2 - 1) := by
+      nlinarith [sq_nonneg (q : ℤ)]
+    norm_num at hprod
+    omega
+  interval_cases q <;> norm_num at hEq''
+
+end CFSG.GorensteinWalter
+
+namespace CFSG.StandardType
+
+public theorem zmod3_eq_or_inv (u u' : Multiplicative (ZMod 3)) (hu : u ≠ 1) (hu' : u' ≠ 1) :
+    u' = u ∨ u' = u⁻¹ := by
+  have hcard : Nat.card (Multiplicative (ZMod 3)) = 3 := by
+    rw [Nat.card_eq_fintype_card, Fintype.card_multiplicative, ZMod.card]
+  exact eq_or_inv_of_card_three hcard hu hu'
+
+end CFSG.StandardType

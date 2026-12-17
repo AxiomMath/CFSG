@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL2Aut
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL2Tr
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KAL2Num
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FL2Bridge
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -15,19 +17,6 @@ open CFSG.GH74.GLS.Stage2.Signalizer.Odd87
 
 section Facts
 variable {F : Type} [Field F] [Finite F] {K : Type} [Group K] [Finite K]
-
-theorem kaL2_two_ne_zero (h : Odd (Nat.card F)) : (2 : F) ≠ 0 := by
-  intro h2
-  have : Fintype F := Fintype.ofFinite F
-  have hc : ((2 : ℕ) : F) = 0 := by exact_mod_cast h2
-  have hdvd : ringChar F ∣ 2 := (ringChar.spec F 2).mp hc
-  have hp : ringChar F = 2 := by
-    have hpr : (ringChar F).Prime := CharP.prime_ringChar F
-    exact (Nat.prime_dvd_prime_iff_eq hpr Nat.prime_two).mp hdvd
-  have h0 : Fintype.card F % 2 = 0 := FiniteField.even_card_iff_char_two.mp hp
-  rw [← Nat.card_eq_fintype_card] at h0
-  have h1 := Nat.odd_iff.mp h
-  omega
 
 omit [Finite K] in
 theorem kaL2_fixSub_eq (α : MulAut K) : fixSub α = fixedSubgroup K α := rfl
@@ -61,16 +50,6 @@ end Facts
 section Main
 variable {F : Type} [Field F] [Finite F] {K : Type} [Group K] [Finite K]
 
-omit [Finite K] in
-theorem kaL2_comm_conj (e : MulAut K) (c : K) :
-    MulAut.conj c * e * (MulAut.conj c)⁻¹ * e⁻¹ = MulAut.conj (c * (e c)⁻¹) := by
-  have h := conj_apply_aut e c
-  calc MulAut.conj c * e * (MulAut.conj c)⁻¹ * e⁻¹
-      = MulAut.conj c * (e * (MulAut.conj c)⁻¹ * e⁻¹) := by group
-    _ = MulAut.conj c * (e * MulAut.conj c * e⁻¹)⁻¹ := by group
-    _ = MulAut.conj c * (MulAut.conj (e c))⁻¹ := by rw [h]
-    _ = MulAut.conj (c * (e c)⁻¹) := by rw [map_mul, map_inv]
-
 theorem kaL2_dihedral_mem_innDiag (hF : L2Field F) (e : K ≃* L2 F) (α : MulAut K)
     (hdih : ∃ d : ℕ, IsDihedralOrder ↥(fixedSubgroup K α) d ∧
       (d + 1 = Nat.card F ∨ d = Nat.card F + 1))
@@ -84,7 +63,7 @@ theorem kaL2_dihedral_mem_innDiag (hF : L2Field F) (e : K ≃* L2 F) (α : MulAu
   · rw [hdec, hσ, map_one, mul_one]
     exact ⟨g, rfl⟩
   exfalso
-  have hodd' : Odd (orderOf e') := ka_odd_of_mem_pGroup hp hp2 hPp he'
+  have hodd' : Odd (orderOf e') := odd_orderOf_of_isPGroup hp hp2 hPp he'
   have hσodd : Odd (orderOf σ) := Odd.of_dvd_nat hodd' hσord
   have hℓ1 : orderOf σ ≠ 1 := fun h => hσ (orderOf_eq_one_iff.mp h)
   have hℓ3 : 3 ≤ orderOf σ := by
@@ -125,7 +104,7 @@ theorem kaL2_dihedral_mem_innDiag (hF : L2Field F) (e : K ≃* L2 F) (α : MulAu
   have hinj : Function.Injective (MulAut.conj : K →* MulAut K) := conj_injective_of_L2 e
   set x₀ : K := c₀ * (e' c₀)⁻¹ with hx₀
   have hx₀P : x₀ ∈ kaInner P := by
-    rw [mem_kaInner, hx₀, ← kaL2_comm_conj]
+    rw [mem_kaInner, hx₀, ← Quasithin.H13.Sec53F.BA.comm_conj_aut_gen]
     exact P.mul_mem ((Subgroup.mem_normalizer_iff.mp hN e').mp he') (P.inv_mem he')
   have hx₀ord : ∃ m : ℕ, orderOf x₀ = p ^ m := by
     have : Fact p.Prime := ⟨hp⟩
@@ -160,7 +139,7 @@ theorem kaL2_dihedral_mem_innDiag (hF : L2Field F) (e : K ≃* L2 F) (α : MulAu
   have hfix : e' c₀ = c₀ := by
     have : c₀ * (e' c₀)⁻¹ = 1 := hx1
     exact (mul_inv_eq_one.mp this).symm
-  have hchar : (2 : F) ≠ 0 := kaL2_two_ne_zero hF.1
+  have hchar : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hF.1
   have hy1 : toPSL e c₀ ≠ 1 := by
     intro h
     have h3 : c₀ = 1 := (toPSL e).injective (by rw [h, map_one])
@@ -184,7 +163,7 @@ theorem kaL2_dihedral_thm (hF : L2Field F) (e : K ≃* L2 F) (α : MulAut K) (h�
   have hinn : ∀ e' ∈ P, e' ∈ innAut K := fun e' he' =>
     kaL2_odd_mem_innAut hF e
       (kaL2_dihedral_mem_innDiag hF e α hdih hp hp2 hPp hcomm hnorm e' he')
-      (ka_odd_of_mem_pGroup hp hp2 hPp he')
+      (odd_orderOf_of_isPGroup hp hp2 hPp he')
   refine ⟨fun x => commutator_mem_innAut hF e x α, ?_⟩
   obtain ⟨d, hdD, -⟩ := hdih
   obtain ⟨k, hdk, hk2, ⟨φ⟩⟩ := hdD
@@ -194,7 +173,7 @@ theorem kaL2_dihedral_thm (hF : L2Field F) (e : K ≃* L2 F) (α : MulAut K) (h�
   have hX0C : kaInner P ≤ fixSub α := kaInner_le_fixSub hinj hcomm
   have hX0cyc : IsCyclic ↥(kaInner P) :=
     isCyclic_of_odd_le_dihedral (fixedSubgroup K α) φ hX0C
-      (fun x hx => ka_odd_of_mem_pGroup hp hp2 hX0p hx)
+      (fun x hx => odd_orderOf_of_isPGroup hp hp2 hX0p hx)
   let ψ : ↥(kaInner P) →* ↥P :=
     ((MulAut.conj : K →* MulAut K).comp (kaInner P).subtype).codRestrict P (fun y => y.2)
   have hsurj : Function.Surjective ψ := by

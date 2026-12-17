@@ -5,6 +5,10 @@ public import Certificates.Kernel.SporSch.J3K426.Sift
 public import CFSG.Certificates.Kernel.HeLoc.TreeSound
 public import CFSG.Certificates.Kernel.HeLoc.PTailSound
 import CFSG.Certificates.Kernel.Misc.ArrEnumUnpack
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -100,10 +104,6 @@ theorem eq_of_base {x y : Equiv.Perm (Fin 6156)} (hx : x ∈ GJ) (hy : y ∈ GJ)
     exact Fin.ext (h _ hbt)
   exact (inv_mul_eq_one.1 (fix_one J3KT.hd PJ3Check.card_le hm)).symm
 
-theorem eqOnL_symm {l : List Nat} {f f' : Nat → Nat} (h : eqOnL l f f' = true) :
-    eqOnL l f' f = true :=
-  (eqOnL_iff _ _ _).2 fun b hb => ((eqOnL_iff _ _ _).1 h b hb).symm
-
 theorem eqA_eq {a b : Array Nat} {A B : Equiv.Perm (Fin 6156)} {f f' : Nat → Nat}
     (ha : Rep 6156 a A) (hb : Rep 6156 b B) (hA : A ∈ GJ) (hB : B ∈ GJ) (hf : RepF 6156 f A)
     (hf' : RepF 6156 f' B) : eqA 6156 a b = eqOnL bs f f' := by
@@ -153,15 +153,15 @@ theorem hgD : ∀ k < 2, RepF 6156 (gd k) (gpd k) := fun k hk => by
 
 theorem treeQ : TreeOK 5 243 TQ.P TQ.L := treeOK_of fun i hi h0 => by
   have h := Orb.allN_iff.1 kTreeQ i hi
-  rwa [CFSG.KC.HeLoc.beq_zero_false h0] at h
+  rwa [CFSG.tree_ne h0] at h
 
 theorem treeA : TreeOK 4 1080 TA.P TA.L := treeOK_of fun i hi h0 => by
   have h := Orb.allN_iff.1 kTreeA i hi
-  rwa [CFSG.KC.HeLoc.beq_zero_false h0] at h
+  rwa [CFSG.tree_ne h0] at h
 
 theorem treeD : TreeOK 2 360 TD.P TD.L := treeOK_of fun i hi h0 => by
   have h := Orb.allN_iff.1 kTreeD i hi
-  rwa [CFSG.KC.HeLoc.beq_zero_false h0] at h
+  rwa [CFSG.tree_ne h0] at h
 
 theorem hmul : ∀ a ∈ GJ, ∀ b ∈ GJ, (a * b ∈ GJ ↔ (a ∈ GJ ↔ b ∈ GJ)) :=
   fun _a ha _b hb => iff_of_true (GJ.mul_mem ha hb) (iff_of_true ha hb)
@@ -220,18 +220,14 @@ theorem keyD : ∀ a < 360, ∀ b < 360, keyA 6156 j3tKeys (treeArr 6156 j3tDGen
   rw [keyA_treeArr treeD hgD hgsD keys_lt ha, keyA_treeArr treeD hgD hgsD keys_lt hb] at e
   exact hk a ha b hb e
 
-theorem replayQ : CFSG.KC.Bfs.replayOK EQ 5 243 = true := kReplayQ
-theorem replayA : CFSG.KC.Bfs.replayOK EA 4 1080 = true := kReplayA
-theorem replayD : CFSG.KC.Bfs.replayOK ED 2 360 = true := kReplayD
-
 theorem ptsQ : j3tCBCert.pts = Array.ofFn (n := 243) fun i => treeArr 6156 j3tCBGens TQ.P TQ.L i.val :=
-  enumBfs_tree treeQ hgsQ (by simp [j3tCBGens]) (by norm_num) (by norm_num) keyQ edgesQ replayQ
+  enumBfs_tree treeQ hgsQ (by simp [j3tCBGens]) (by norm_num) (by norm_num) keyQ edgesQ CertificateChecks.KernelK426J3.kReplayQ
 
 theorem ptsA : j3tCACert.pts = Array.ofFn (n := 1080) fun i => treeArr 6156 j3tCAGens TA.P TA.L i.val :=
-  enumBfs_tree treeA hgsA (by simp [j3tCAGens]) (by norm_num) (by norm_num) keyAk edgesA replayA
+  enumBfs_tree treeA hgsA (by simp [j3tCAGens]) (by norm_num) (by norm_num) keyAk edgesA CertificateChecks.KernelK426J3.kReplayA
 
 theorem ptsD : j3tDCert.pts = Array.ofFn (n := 360) fun i => treeArr 6156 j3tDGens TD.P TD.L i.val :=
-  enumBfs_tree treeD hgsD (by simp [j3tDGens]) (by norm_num) (by norm_num) keyD edgesD replayD
+  enumBfs_tree treeD hgsD (by simp [j3tDGens]) (by norm_num) (by norm_num) keyD edgesD CertificateChecks.KernelK426J3.kReplayD
 
 theorem enumQ : enumOK 6156 j3tCBGens j3tKeys j3tCBCert = true :=
   enumOK_tree treeQ hgsQ (by simp [j3tCBGens]) (by norm_num) (by norm_num) keyQ edgesQ
@@ -310,18 +306,6 @@ theorem eqA_pow_id {a : Array Nat} {A : Equiv.Perm (Fin 6156)} {f : Nat → Nat}
     eqA 6156 (powArr 6156 a e) (idA 6156) = eqOnL bs (powF f e) (fun x => x) :=
   eqA_eq (rep_powArr ha e) rep_idA (GJ.pow_mem hA e) GJ.one_mem (RepF.powF hf e) RepF.one
 
-theorem anyR_congr {m : Nat} {f f' : Nat → Bool} (h : ∀ j < m, f j = f' j) :
-    (List.range m).any f = (List.range m).any f' := by
-  apply Bool.eq_iff_iff.2
-  simp only [List.any_eq_true, List.mem_range]
-  exact ⟨fun ⟨j, hj, e⟩ => ⟨j, hj, (h j hj) ▸ e⟩, fun ⟨j, hj, e⟩ => ⟨j, hj, (h j hj).symm ▸ e⟩⟩
-
-theorem bIf_cases {c t e : Bool} (h : bIf(c, t, e) = true) : (c = true ∧ t = true) ∨
-    (c = false ∧ e = true) := by
-  cases c
-  · exact Or.inr ⟨rfl, h⟩
-  · exact Or.inl ⟨rfl, h⟩
-
 theorem lines_ok : linesOK3 3 243 13 6156 j3tCBGens j3tKeys j3tCBCert j3tLines = true := by
   unfold linesOK3
   simp only [Bool.and_eq_true, beq_iff_eq, allLt_iff]
@@ -335,12 +319,12 @@ theorem lines_ok : linesOK3 3 243 13 6156 j3tCBGens j3tKeys j3tCBCert j3tLines =
       exact eqA_eq hr (rep_powArr (rep_gp (k := 5 + j) (by omega)) e) hm
         (GJ.pow_mem (gp_mem (k := 5 + j) (by omega)) e) hf (RepF.powF (hg (k := 5 + j) (by omega)) e)
     rw [eqA_pow_id hr hm hf 3, eqA_eq hr rep_idA hm GJ.one_mem hf RepF.one,
-      anyR_congr fun j hj => anyR_congr fun e he => hL j hj e he]
+      KernelS63.P4237.any_congr' fun j hj => KernelS63.P4237.any_congr' fun e he => hL j hj e he]
     have hl := Orb.allN_iff.1 kLines k hk
     unfold lineAt at hl
-    rcases bIf_cases hl with ⟨h1, h2⟩ | ⟨h1, -⟩
+    rcases CFSG.bIf_cases hl with ⟨h1, h2⟩ | ⟨h1, -⟩
     · rw [h1]
-      rcases bIf_cases h2 with ⟨h3, -⟩ | ⟨h3, h4⟩
+      rcases CFSG.bIf_cases h2 with ⟨h3, -⟩ | ⟨h3, h4⟩
       · rw [h3]
         rfl
       · rw [h3, ← CFSG.KC.Misc.ArrEnum.anyNP_eq]
@@ -415,21 +399,6 @@ theorem key_faith {a b : Array Nat} {A B : Equiv.Perm (Fin 6156)} (ha : Rep 6156
   have := List.map_inj_left.1 hl c hc'
   rwa [ha.apply (keys_lt c hc'), hb.apply (keys_lt c hc')] at this
 
-theorem sk_lt {SK SKI : Nat → Nat} {N : Nat}
-    (h : ∀ j < N, SKI j < N ∧ SK (SKI j) = j) : ∀ j < N, SK j < N := by
-  have hinj : Set.InjOn SKI (Finset.range N : Set Nat) := fun a ha b hb e => by
-    rw [← (h a (by simpa using ha)).2, ← (h b (by simpa using hb)).2, e]
-  have himg : (Finset.range N).image SKI = Finset.range N := Finset.eq_of_subset_of_card_le
-    (fun y hy => by
-      obtain ⟨a, ha, rfl⟩ := Finset.mem_image.1 hy
-      exact Finset.mem_range.2 (h a (by simpa using ha)).1)
-    (by rw [Finset.card_image_of_injOn hinj])
-  intro j hj
-  have : j ∈ (Finset.range N).image SKI := by rw [himg]; simpa using hj
-  obtain ⟨a, ha, rfl⟩ := Finset.mem_image.1 this
-  rw [(h a (by simpa using ha)).2]
-  simpa using ha
-
 theorem sort_parts {key SK SKI : Nat → Nat} {N : Nat} (h : allN N (sortAtK key SK SKI N) = true) :
     ∀ j < N, SKI j < N ∧ SK (SKI j) = j := fun j hj => by
   have h1 := Orb.allN_iff.1 h j hj
@@ -437,9 +406,9 @@ theorem sort_parts {key SK SKI : Nat → Nat} {N : Nat} (h : allN N (sortAtK key
   rw [bAnd_iff, bAnd_iff, Nat.blt_eq] at h1
   exact ⟨h1.1, Nat.eq_of_beq_eq_true h1.2.1⟩
 
-theorem skA : ∀ j < 1080, TA.SK j < 1080 := sk_lt (sort_parts kSortA)
+theorem skA : ∀ j < 1080, TA.SK j < 1080 := CFSG.sk_lt (sort_parts kSortA)
 
-theorem skQ : ∀ j < 243, TQ.SK j < 243 := sk_lt (sort_parts kSortQ)
+theorem skQ : ∀ j < 243, TQ.SK j < 243 := CFSG.sk_lt (sort_parts kSortQ)
 
 theorem base_get : ∀ l < 4, PairJ3.baseArr[l]! = bs.getD l 0 := by decide
 
@@ -565,7 +534,7 @@ theorem derived_ok : derivedLeOK 6156 j3tCAGens j3tDGens j3tKeys j3tDCert 360 = 
         (hgi (k := 33 + k) (by omega)))
     rw [eqA_eq hc (repD hw) (GJ.mul_mem (GJ.mul_mem (gp_mem (by omega)) (gp_mem (by omega)))
       (GJ.inv_mem (gp_mem (by omega)))) (memUD hw) hf (repFD hw)]
-    exact eqOnL_symm he
+    exact KernelHeLoc.FiveL.eqOnL_symm he
   · have h := Orb.allN_iff.1 kDW.2 (4 * k + l) (by omega)
     have e1 : Nat.div (4 * k + l) 4 = k := by show (4 * k + l) / 4 = k; omega
     have e2 : Nat.mod (4 * k + l) 4 = l := by show (4 * k + l) % 4 = l; omega
@@ -584,7 +553,7 @@ theorem derived_ok : derivedLeOK 6156 j3tCAGens j3tDGens j3tKeys j3tDCert 360 = 
       exact GJ.mul_mem (GJ.mul_mem (GJ.mul_mem (gp_mem (by omega)) (gp_mem (by omega)))
         (GJ.inv_mem (gp_mem (by omega)))) (GJ.inv_mem (gp_mem (by omega)))
     rw [eqA_eq hc (repD hw) hmem (memUD hw) hf (repFD hw)]
-    exact eqOnL_symm he
+    exact KernelHeLoc.FiveL.eqOnL_symm he
 
 noncomputable def wpD : List (Fin 2 × Bool) → Equiv.Perm (Fin 6156)
   | [] => 1

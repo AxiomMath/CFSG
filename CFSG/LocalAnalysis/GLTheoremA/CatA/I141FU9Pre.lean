@@ -27,7 +27,7 @@ theorem u9_transfer_chev {Γ : Type} [Group Γ] [Finite Γ] {K J : Subgroup Γ} 
         (chevTransfer 3 K J) ∧
       Nonempty (PSimple 3 J ≃* PSimple 3 (chevTransfer 3 K J)) := by
   have hxN : x ∈ Subgroup.normalizer (K : Set Γ) := hI1.1 (Subgroup.mem_zpowers x)
-  have hxp : IsPGroup 3 (Subgroup.zpowers x) := isPGroup_zpowers_of_pow_eq_one hx
+  have hxp : IsPGroup 3 (Subgroup.zpowers x) := ggIsPGroup_zpowers hx
   exact ⟨chevAut_pow_eq_one 3 K hxN hx, glaPComponent_chevTransfer Nat.prime_three hxN hxp hJ,
     nonempty_pSimple_equiv_chevTransfer Nat.prime_three hxN hxp hJ⟩
 

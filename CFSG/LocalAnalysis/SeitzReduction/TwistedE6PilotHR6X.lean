@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotModel
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotNonsplit
 public import CFSG.LieType.Chevalley.E7SupportedBruhat
 import CFSG.RankThree.PartTwo.Sec11.KS11Lie4ProofSL2
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -190,7 +194,7 @@ theorem centralizer_thetaRankOneGroup_inf_eq (hf2 : 2 ≤ f) (hk : Nat.card k = 
   obtain ⟨⟨l, h⟩, ⟨hl, hh, rfl⟩, -⟩ := existsUnique_mul_of_commute hinf hcomm g hgW
   have hX1 : pinnedX TwistTag.E6.tag K e6HighestRoot (algebraMap k K 1) ∈
       thetaRankOneGroup (algebraMap k K) :=
-    mem_sup_left ((mem_thetaRootGroup _).2 ⟨1, rfl⟩)
+    Subgroup.mem_sup_left ((mem_thetaRootGroup _).2 ⟨1, rfl⟩)
   have hlX := mem_centralizer_iff.1 (hLX hl) _ hX1
   have hgX := mem_centralizer_iff.1 hgc _ hX1
   have hhX : h * pinnedX TwistTag.E6.tag K e6HighestRoot (algebraMap k K 1) =
@@ -209,7 +213,7 @@ theorem centralizer_thetaRankOneGroup_inf_eq (hf2 : 2 ≤ f) (hk : Nat.card k = 
   rw [hhX, mul_inv_cancel_right, mul_one] at h1
   have h2 := pinnedX_injective (τ := TwistTag.E6.tag) (R := K) e6HighestRoot h1
   have ha2 : (a : k) ^ 2 = 1 := (algebraMap k K).injective (by rw [h2])
-  have ha : a = 1 := Units.ext (eq_one_of_mul_self_eq_one_of_two_eq_zero
+  have ha : a = 1 := Units.ext (eq_one_of_mul_self_eq_one_char_two
     (two_eq_zero_of_card hf hk) (by rw [← sq]; exact ha2))
   subst ha
   rw [map_one, ← thetaTorusHom_apply, map_one, mul_one]
@@ -271,9 +275,9 @@ theorem exists_inv_mul_map_mul_eq_HSL_of_orderOf_eq_three [Finite K]
     rw [hBdef, ← map_pow, hA3, map_one]
   have hB1 : B ≠ 1 := by
     intro h
-    exact hA1 (F4Pilot.SL2_map_injective (algebraMap k K) (by simpa [hBdef] using h))
+    exact hA1 (SL2_map_injective (algebraMap k K) (by simpa [hBdef] using h))
   have hBord : orderOf B = 3 := by
-    rw [hBdef, orderOf_injective _ (F4Pilot.SL2_map_injective (algebraMap k K)) A, hA]
+    rw [hBdef, orderOf_injective _ (SL2_map_injective (algebraMap k K)) A, hA]
   obtain ⟨P, l, hP⟩ := CFSG.RankThree.PartTwo.Sec11.KS11Lie4Proof.exists_conj_HSL_of_three
     (K := K) h3K B ⟨1, by simpa using hB3⟩
   have hl3 : orderOf l = 3 := by
@@ -286,22 +290,6 @@ theorem exists_inv_mul_map_mul_eq_HSL_of_orderOf_eq_three [Finite K]
   exact ⟨l, P⁻¹, hl3, by simpa using hP⟩
 
 end Field
-
-theorem exists_eq_zpowers_of_isCyclic {G : Type*} [Group G] {X : Subgroup G} (hX : IsCyclic X) :
-    ∃ x ∈ X, X = zpowers x := by
-  obtain ⟨⟨x, hxX⟩, hgen⟩ := IsCyclic.exists_generator (α := X)
-  refine ⟨x, hxX, le_antisymm (fun y hy => ?_) (zpowers_le.2 hxX)⟩
-  obtain ⟨n, hn⟩ := mem_zpowers_iff.1 (hgen ⟨y, hy⟩)
-  exact mem_zpowers_iff.2 ⟨n, by simpa using congrArg Subtype.val hn⟩
-
-theorem zpowers_le_centralizer_zpowers {G : Type*} [Group G] (x : G) :
-    zpowers x ≤ centralizer (zpowers x : Set G) := by
-  intro y hy
-  rw [mem_centralizer_iff]
-  intro z hz
-  obtain ⟨a, rfl⟩ := mem_zpowers_iff.1 hy
-  obtain ⟨b, rfl⟩ := mem_zpowers_iff.1 hz
-  exact (Commute.zpow_zpow_self x b a).eq
 
 section Nonsplit
 
@@ -333,7 +321,7 @@ theorem disjoint_range_thetaSL2_subsystemGroup (h2 : (2 : K) = 0) :
     rw [map_mul, map_mul]
     exact (mem_centralizer_iff.1 (subsystemGroup_le_centralizer_thetaSL2 h2 hBL) _
       ⟨A, rfl⟩)
-  rw [E6Pilot.eq_one_of_mem_center_SL2 hB, map_one]
+  rw [ComponentClassification.RankTwoExceptional.ReeSec8.SL2_eq_one_of_mem_center hB, map_one]
 
 theorem highTorusLine_le_range_thetaSL2 :
     EPilot.highTorusLine .E6 K ≤ (thetaSL2 K).range := by

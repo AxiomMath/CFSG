@@ -51,9 +51,6 @@ theorem psiM_injective : Function.Injective (psiM ε) := by
   · rw [(eqA_iff (rep_psiM v).1 (rep_psiM w).1).2 e] at h
     exact absurd h (by decide)
 
-theorem vecBits_single (j : Fin 6) : vecBits (Pi.single j 1) = 2 ^ (j : ℕ) := by
-  rw [← toVec_two_pow' j, vecBits_toVec (by have := j.2; interval_cases (j : ℕ) <;> norm_num)]
-
 theorem psiM_mem_L (v : V6) : psiM ε v ∈ Lm ε :=
   (memL_iff (rep_psiM v).1).1 ((basic_parts ε).1 _ (vecBits_lt v)).2.1
 
@@ -144,10 +141,10 @@ theorem PQm_eq : PQm ε =
   · rintro ⟨i, hi, rfl⟩
     rw [pS_get hi]
     split_ifs with h
-    · exact Or.inl ⟨⟨i, h⟩, by simp [psiM, vecBits_single]⟩
+    · exact Or.inl ⟨⟨i, h⟩, by simp [psiM, Chain.vecBits_single]⟩
     · exact Or.inr ⟨⟨i - 6, by omega⟩, rfl⟩
   · rintro (⟨j, rfl⟩ | ⟨j, rfl⟩)
-    · exact ⟨j, by omega, by simp [pS_get (show (j : ℕ) < 12 by omega), j.2, psiM, vecBits_single]⟩
+    · exact ⟨j, by omega, by simp [pS_get (show (j : ℕ) < 12 by omega), j.2, psiM, Chain.vecBits_single]⟩
     · refine ⟨j + 6, by omega, ?_⟩
       simp [pS_get (show (j : ℕ) + 6 < 12 by omega), pM]
 
@@ -160,10 +157,10 @@ theorem UQm_eq : UQm ε =
   · rintro ⟨i, hi, rfl⟩
     rw [uS_get hi]
     split_ifs with h
-    · exact Or.inl ⟨⟨i, h⟩, by simp [psiM, vecBits_single]⟩
+    · exact Or.inl ⟨⟨i, h⟩, by simp [psiM, Chain.vecBits_single]⟩
     · exact Or.inr ⟨⟨i - 6, by omega⟩, rfl⟩
   · rintro (⟨j, rfl⟩ | ⟨j, rfl⟩)
-    · exact ⟨j, by omega, by simp [uS_get (show (j : ℕ) < 12 by omega), j.2, psiM, vecBits_single]⟩
+    · exact ⟨j, by omega, by simp [uS_get (show (j : ℕ) < 12 by omega), j.2, psiM, Chain.vecBits_single]⟩
     · refine ⟨j + 6, by omega, ?_⟩
       simp [uS_get (show (j : ℕ) + 6 < 12 by omega), uM]
 

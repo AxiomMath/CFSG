@@ -17,7 +17,7 @@ theorem socleOddCore_proved :
     · exact GH74.GLS.Prop27.locBal2_L33 G N hN h hC z hz
     · exact GH74.GLS.Prop27.locBal2_U33 G N hN h hC z hz
     · exact GH74.KGroups.M12.locBal2_M12 G N hN h hC z hz
-  rw [← GH74.KGroups.M12.oddCore_eq_pPrimeCore_two] at key
+  rw [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two] at key
   exact key
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Thm3Step.S7Ident

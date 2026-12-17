@@ -13,9 +13,6 @@ namespace CFSG.Quasithin.H13.G9MCert
 
 open Mat8Cert
 
-theorem g9mCheck_eq : g9mCheck = true :=
-  Certificates.certificate7242
-
 theorem valid8_of_validB {x : List ℕ} (h : validB x = true) : Valid8 x := by
   simp only [validB, Bool.and_eq_true, beq_iff_eq, List.all_eq_true, decide_eq_true_eq] at h
   exact h
@@ -69,7 +66,7 @@ theorem blk_of_comm {L : List ℕ} (hL : Valid8 L) (h0 : mul8 L s0c = mul8 s0c L
 
 theorem check_parts :
     normCheck = true ∧ s5Check = true ∧ a5Check = true := by
-  have h := g9mCheck_eq
+  have h := CertificateChecks.Batch7242.check
   simp only [g9mCheck, Bool.and_eq_true] at h
   exact ⟨h.1.1, h.1.2, h.2⟩
 

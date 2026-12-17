@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec4Held
 public import CFSG.Quasithin.Vol2.Ch12Sec2Setting
 public import CFSG.Quasithin.H13.FiveMenu
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySmall
 
 public section
 
@@ -23,7 +24,7 @@ theorem heldTypeRecognition_of_asc94 (h : Quasithin.H13.Asc94_M24He_L52Type) :
     rw [transvection15_eq_cornerTransvection]
     exact hC
   rcases (h G z inferInstance hz hC' hwc).1 with hL | hM | hH
-  · obtain ⟨e⟩ := Quasithin.H13.nonempty_mulEquiv_sl_two_of_lieModel hL
+  · obtain ⟨e⟩ := Quasithin.Vol2.Ch11.OE2.nonempty_sl_of_lieModel hL
     exact Or.inl ⟨e.trans (DW.slEquivPSL 5)⟩
   · exact Or.inr (Or.inl hM)
   · exact Or.inr (Or.inr hH)

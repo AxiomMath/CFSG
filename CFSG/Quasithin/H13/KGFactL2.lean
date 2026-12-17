@@ -58,7 +58,7 @@ theorem factL2Three_holds : FactL2Three := by
     have h3 : p ^ 2 - 1 = 2 := Nat.eq_of_mul_eq_mul_left (by omega : 0 < p) hK2.symm
     have : 121 ≤ p ^ 2 := by nlinarith
     omega
-  refine ⟨CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_of_isSimpleGroup hnc, ?_, ?_⟩
+  refine ⟨LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hnc, ?_, ?_⟩
   ·
     intro b hb
     rw [hb] at hpK

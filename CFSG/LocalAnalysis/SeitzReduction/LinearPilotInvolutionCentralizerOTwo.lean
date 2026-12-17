@@ -15,9 +15,6 @@ namespace InvPlacement
 
 variable {n k : ℕ} (P : InvPlacement n k) {K : Type*} [Field K]
 
-theorem eq_of_pow_two_pow_eq [CharP K 2] {x y : K} {e : ℕ} (h : x ^ 2 ^ e = y ^ 2 ^ e) : x = y :=
-  iterateFrobenius_inj K 2 e (by rw [iterateFrobenius_def, iterateFrobenius_def]; exact h)
-
 theorem subsingleton_specialLinearGroup_of_le_one {m : ℕ} (hm : m ≤ 1) :
     Subsingleton (SpecialLinearGroup (Fin m) K) := by
   refine ⟨fun A B => Matrix.SpecialLinearGroup.ext A B fun i j => ?_⟩
@@ -84,7 +81,7 @@ theorem le_center_of_normal_of_two_pow [Finite K] [CharP K 2] (hq : 4 ≤ Nat.ca
           _ = l⁻¹ ^ 2 ^ e * l ^ 2 ^ e := congrArg (· * l ^ 2 ^ e) h01'
           _ = (l⁻¹ * l) ^ 2 ^ e := (mul_pow _ _ _).symm
           _ = 1 ^ 2 ^ e := by rw [inv_mul_cancel₀ hl0]
-      exact hl2 (by rw [sq]; exact eq_of_pow_two_pow_eq hll)
+      exact hl2 (by rw [sq]; exact eq_of_pow_two_pow_eq_of_charTwo hll)
 
 theorem blockTriangular_of_mem_core {B : SpecialLinearGroup (Fin n) K} (hB : B ∈ P.core K) :
     (B : Matrix (Fin n) (Fin n) K).BlockTriangular P.level :=
@@ -360,11 +357,11 @@ theorem le_radicalP_of_isPGroup [Finite K] [CharP K 2] (hq : 4 ≤ Nat.card K)
     rw [Matrix.SpecialLinearGroup.coe_pow, hd, ← map_pow, scalar_apply, diagonal_apply_eq] at h1
     have h2 : ((x ^ 2 ^ e : P.core K) : SpecialLinearGroup (Fin n) K) (P.u a) (P.u a) = c := by
       rw [Subgroup.coe_pow, hc, scalar_apply, diagonal_apply_eq]
-    refine eq_of_pow_two_pow_eq (e := e) ?_
+    refine eq_of_pow_two_pow_eq_of_charTwo (e := e) ?_
     rw [← hcs, ← h2]
     exact h1.symm
   have hsn : s ^ n = 1 := by
-    refine eq_of_pow_two_pow_eq (e := e) ?_
+    refine eq_of_pow_two_pow_eq_of_charTwo (e := e) ?_
     rw [← pow_mul, mul_comm, pow_mul, ← hcs, one_pow, ← Units.val_pow_eq_pow_val, hcn,
       Units.val_one]
   have hn0 : n ≠ 0 := by

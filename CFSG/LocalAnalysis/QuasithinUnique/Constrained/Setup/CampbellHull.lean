@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellMotion
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -59,10 +60,10 @@ theorem isElemAbelian_iSup_of_commute {ι : Sort*} (Y : ι → Subgroup G)
       iSup_le fun i => Subgroup.le_centralizer_iff.mp (h1 i)
     intro x hx y hy
     exact (Subgroup.mem_centralizer_iff.mp (h2 hy) x hx)
-  refine isElemAbelian_iff.mpr ⟨hK, fun x hx => ?_⟩
+  refine B6.isElemAbelian_iff.mpr ⟨hK, fun x hx => ?_⟩
   have key : x ∈ (⨆ i, Y i : Subgroup G) ∧ x ^ 2 = 1 := by
     refine Subgroup.iSup_induction Y (C := fun x => x ∈ (⨆ i, Y i : Subgroup G) ∧ x ^ 2 = 1) hx
-      (fun i x hx => ⟨Subgroup.mem_iSup_of_mem i hx, (isElemAbelian_iff.mp (hel i)).2 x hx⟩)
+      (fun i x hx => ⟨Subgroup.mem_iSup_of_mem i hx, (B6.isElemAbelian_iff.mp (hel i)).2 x hx⟩)
       ⟨one_mem _, one_pow 2⟩ ?_
     rintro a b ⟨ha, ha2⟩ ⟨hb, hb2⟩
     refine ⟨mul_mem ha hb, ?_⟩

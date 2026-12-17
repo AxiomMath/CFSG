@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S153Q2a
 public import CFSG.Quasithin.EmptyFaithful.S153Q2b
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,7 +19,7 @@ theorem not_dvd_prod {k : ℕ} (hk : k ≤ 5) : ¬ 1080 ∣ ∏ i : Fin k, (2 ^ 
 theorem not_dvd_card_mulAut {K : Type} [Group K] [Finite K] (hcomm : ∀ a b : K, a * b = b * a)
     (hpow : ∀ a : K, a ^ 2 = 1) {k : ℕ} (hk : k ≤ 5) (hcard : Nat.card K = 2 ^ k) :
     ¬ 1080 ∣ Nat.card (MulAut K) := by
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) hcomm hpow hcard
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) hcomm hpow hcard
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod]
   exact not_dvd_prod hk
 

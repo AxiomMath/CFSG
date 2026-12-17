@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection12.lemma_12_1_c
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 namespace CFSG
 end CFSG
@@ -34,7 +35,7 @@ public theorem CFSG.lemma_12_1_d
         (hE1E12.trans hE12E) ?_ ?_
       · intro p hpE1
         exact hHallE1.p_in_pi_of_p_dvd_card p
-          (by simpa [natCard_subgroupOf_eq _ _ hE1E12] using hpE1)
+          (by simpa [CFSG.rankThree_card_subgroupOf_eq _ _ hE1E12] using hpE1)
       · intro p hpτ1
         exact section12_tau1_primeRank_E_le_one hcomp hpτ1
     have hE1commutator : ⁅E₁, E₁⁆ = ⊥ :=
@@ -42,7 +43,7 @@ public theorem CFSG.lemma_12_1_d
         (M := M) (E := E) (E₁₂ := E₁₂) (E₁ := E₁) hcomp
         ⟨hE12E, hHallE12⟩ ⟨hE1E12, hHallE1⟩
     have hE1comm : IsMulCommutative E₁ :=
-      section12_isMulCommutative_of_commutator_eq_bot hE1commutator
+      CFSG.isMulCommutative_of_commutator_eq_bot hE1commutator
     let : IsZGroup E₁ := hE1Z
     let : CommGroup E₁ := IsMulCommutative.instCommGroup
     have : Group.IsNilpotent E₁ := inferInstance
@@ -52,7 +53,7 @@ public theorem CFSG.lemma_12_1_d
         (E := E) (K := E₃) (π := section12Tau3Primes M) hE3E ?_ ?_
       · intro p hpE3
         exact hHallE3.p_in_pi_of_p_dvd_card p
-          (by simpa [natCard_subgroupOf_eq _ _ hE3E] using hpE3)
+          (by simpa [CFSG.rankThree_card_subgroupOf_eq _ _ hE3E] using hpE3)
       · intro p hpτ3
         exact section12_tau3_primeRank_E_le_one hcomp hpτ3
     have hE3_le_der : E₃ ≤ ambientDerivedSubgroup E :=

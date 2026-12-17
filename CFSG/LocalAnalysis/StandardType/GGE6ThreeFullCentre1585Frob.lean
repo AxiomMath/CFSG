@@ -34,10 +34,10 @@ private lemma ltrv4h2_rootChar_frobLinear_eq {τ : Tag} {L : Type} [Field L] [Is
   conv_rhs => rw [hx]
   rw [rootChar_sum, ← Finset.prod_pow]
   refine Finset.prod_congr rfl fun i _ => ?_
-  rw [rootChar_zsmul, hF (Pi.single i 1) (isRoot_single τ i),
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hF (Pi.single i 1) (isRoot_single τ i),
     S.frob.rootChar_eq a hT (Pi.single i 1) (isRoot_single τ i)]
   rw [← zpow_natCast (rootChar a (Pi.single i 1)) S.D.q, ← zpow_mul]
-  rw [rootChar_zsmul]
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul]
   rw [← zpow_natCast (rootChar a (Pi.single i 1) ^ (x i : ℤ)) S.D.q, ← zpow_mul, mul_comm]
 
 theorem rootChar_frobLinear_of_mem_model

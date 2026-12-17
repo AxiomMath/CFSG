@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveBCoordDExclQTwoClDefs
 import CFSG.LocalAnalysis.StandardType.GGQ2AmbModelOfLin
 import CFSG.LocalAnalysis.StandardType.GGQ2PlaneChainGroups
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -384,14 +385,6 @@ private theorem ggQTwoCl_mem_normalizer_of_mem_normalizer_subgroupOf {Bs K : Sub
     have hb_eq : g⁻¹ * (g * b * g⁻¹) * g = b := by group
     simpa only [inv_inv, hb_eq] using h
 
-private theorem ggQTwoCl_mem_normalizer_subgroupOf_of_mem_normalizer {Bs K : Subgroup G}
-    {g : G} (hgK : g ∈ K) (hgB : g ∈ Subgroup.normalizer (Bs : Set G)) :
-    (⟨g, hgK⟩ : ↥K) ∈ Subgroup.normalizer (Bs.subgroupOf K) := by
-  rw [Subgroup.mem_normalizer_iff] at hgB ⊢
-  intro x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  exact hgB (x : G)
-
 private theorem ggQTwoCl_Psi_apply_conj [Finite G] {Bs K : Subgroup G}
     (hEab : IsElemAbelian 3 Bs)
     (hZ3 : ¬ 3 ∣ Nat.card (Subgroup.center ↥K))
@@ -447,7 +440,7 @@ private theorem ggQTwoCl_automizer [Finite G] {Bs K : Subgroup G}
     obtain ⟨g, hgX, hgB, hφ⟩ := hφ
     have hgK : g ∈ K := hXK hgX
     have hgE : (⟨g, hgK⟩ : ↥K) ∈ Subgroup.normalizer (Bs.subgroupOf K) :=
-      ggQTwoCl_mem_normalizer_subgroupOf_of_mem_normalizer hgK hgB
+      mem_normalizer_subgroupOf_of hgK hgB
     refine ⟨(Bs.subgroupOf K).normalizerMonoidHom ⟨⟨g, hgK⟩, hgE⟩, ?_, ?_⟩
     · refine ⟨⟨g, hgK⟩, Subgroup.mem_subgroupOf.mpr hgX, hgE, ?_⟩
       intro a
@@ -489,13 +482,6 @@ private theorem ggQTwoClPsi_injective [Finite G] {Bs K : Subgroup G}
   simp only [mul_one] at hb
   exact ggQTwoClIota_injective hb
 
-
-private theorem ggQTwoCl_swapEquiv_mul_self (t : ℕ) (i j : Fin t) :
-    PlaneRaw.swapEquiv t i j * PlaneRaw.swapEquiv t i j = 1 := by
-  ext u k
-  simp only [mul_apply_eq_comp, FunLike.coe_one_eq_id, id_eq, PlaneRaw.swapEquiv_apply]
-  have h : ∀ x : Fin t, Equiv.swap i j (Equiv.swap i j x) = x := fun x => by simp
-  rw [h]
 
 private theorem ggQTwoCl_card_ker {t : ℕ} (f : PlaneRaw.V t →ₗ[ZMod 3] ZMod 3)
     (hf : ∃ w : PlaneRaw.V t, f w = 1) :
@@ -785,7 +771,7 @@ private theorem ggQTwoCl_isReflection_swap [Finite G] {Bs K : Subgroup G} {t : �
   refine ggQTwoCl_isReflection_of hEab hZ3 hsplit coord (e.symm (PlaneRaw.swapEquiv t i j))
     ?_ ?_
   · rw [hTe]
-    exact ggQTwoCl_swapEquiv_mul_self t i j
+    exact PlaneRaw.swapEquiv_mul_self t i j
   · have hiff : Nat.card {v : PlaneRaw.V t //
         ggLin (p := 3) coord (e.symm (PlaneRaw.swapEquiv t i j)) v = v} =
         Nat.card {v : PlaneRaw.V t // PlaneRaw.swapEquiv t i j v = v} :=
@@ -885,18 +871,6 @@ private theorem ggQTwoCl_single_support [Finite G] {Bs K : Subgroup G} {t : ℕ}
   rw [PlaneRaw.negEquiv_apply, ite_eq_right hk] at h2
   exact (by decide : ∀ x : ZMod 3, x = -x → x = 0) _ h2
 
-private theorem ggQTwoCl_inf_centralizer_subgroupOf {K : Subgroup G} {v : G} (hvK : v ∈ K) :
-    (K ⊓ Subgroup.centralizer ({v} : Set G)).subgroupOf K =
-      Subgroup.centralizer ({⟨v, hvK⟩} : Set ↥K) := by
-  ext x
-  rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff,
-    Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨-, h⟩
-    exact Subtype.ext h
-  · intro h
-    exact ⟨x.2, congrArg Subtype.val h⟩
-
 private theorem ggQTwoCl_component_clause [Finite G] {Bs K : Subgroup G} {t : ℕ}
     (hEab : IsElemAbelian 3 Bs)
     (hZ3 : ¬ 3 ∣ Nat.card (Subgroup.center ↥K))
@@ -929,7 +903,7 @@ private theorem ggQTwoCl_component_clause [Finite G] {Bs K : Subgroup G} {t : �
     apply hv
     rw [hv_eq, h]
     rfl
-  have hsub := ggQTwoCl_inf_centralizer_subgroupOf hvK
+  have hsub := inf_centralizer_subgroupOf_eq hvK
   have hvK_eq : (⟨v, hvK⟩ : ↥K) = ((ggQTwoClPr hsplit v) : ↥K) := by
     apply Subtype.ext
     exact congrArg (fun z : ↥Bs => (z : G)) hv_eq

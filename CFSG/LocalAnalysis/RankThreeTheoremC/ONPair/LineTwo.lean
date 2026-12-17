@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ONPair.Alpha
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ONPair.NQRelab
 import Mathlib.Tactic.FinCases
+import CFSG.Mathlib.Combinatorics.Quiver.Schreier
 
 public section
 

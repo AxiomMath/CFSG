@@ -2,6 +2,7 @@ module
 
 public import CFSG.GroupTheory.ThompsonIndexTwo
 public import Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -10,20 +11,6 @@ namespace CFSG.Quasithin.SBd16
 section Thompson
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem no_index_two_of_simple (hs : IsSimpleGroup G) (hnab : ∃ a b : G, a * b ≠ b * a) :
-    ∀ N : Subgroup G, N.Normal → N.index ≠ 2 := by
-  intro N hN hidx
-  have : N.Normal := hN
-  rcases hs.eq_bot_or_eq_top_of_normal N with h | h
-  · rw [h, Subgroup.index_bot] at hidx
-    have : Fact (Nat.Prime (Nat.card G)) := ⟨by rw [hidx]; exact Nat.prime_two⟩
-    have hcyc : IsCyclic G := isCyclic_of_prime_card rfl
-    obtain ⟨a, b, hab⟩ := hnab
-    exact hab (mul_comm a b)
-  · rw [h, Subgroup.index_top] at hidx
-    omega
 
 theorem exists_conj_mem_of_index_two (hG : ∀ N : Subgroup G, N.Normal → N.index ≠ 2) {T W : Subgroup G}
     (hT : IsPGroup 2 T) (hTidx : ¬ 2 ∣ T.index) (hWT : W ≤ T) (hW : W.relIndex T = 2) {x : G}
@@ -84,37 +71,6 @@ end TI
 section Faithful
 
 variable {G : Type*} [Group G]
-
-theorem isKleinFour_of_card_four {V : Subgroup G} (hV : Nat.card V = 4)
-    (hsq : ∀ v ∈ V, v * v = 1) : IsKleinFour ↥V := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Finite ↥V := Nat.finite_of_card_ne_zero (by omega)
-  have hnt : Nontrivial ↥V := by
-    refine Finite.one_lt_card_iff_nontrivial.mp ?_
-    omega
-  refine ⟨hV, (Monoid.exponent_eq_prime_iff Nat.prime_two).mpr fun g hg => ?_⟩
-  refine orderOf_eq_prime ?_ hg
-  apply Subtype.ext
-  have := hsq g g.2
-  simpa [pow_two] using this
-
-theorem mem_klein_four {V : Subgroup G} (hV : Nat.card V = 4) (hsq : ∀ v ∈ V, v * v = 1)
-    {a b : G} (haV : a ∈ V) (hbV : b ∈ V) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hab : a ≠ b) :
-    ∀ c ∈ V, c = 1 ∨ c = a ∨ c = b ∨ c = a * b := by
-  intro c hc
-  have : IsKleinFour ↥V := isKleinFour_of_card_four hV hsq
-  by_cases hc1 : c = 1
-  · exact Or.inl hc1
-  by_cases hca : c = a
-  · exact Or.inr (Or.inl hca)
-  by_cases hcb : c = b
-  · exact Or.inr (Or.inr (Or.inl hcb))
-  right; right; right
-  have := IsKleinFour.eq_mul_of_ne_all (x := (⟨a, haV⟩ : ↥V)) (y := ⟨b, hbV⟩) (z := ⟨c, hc⟩)
-    (fun h => ha1 (congrArg Subtype.val h)) (fun h => hb1 (congrArg Subtype.val h))
-    (fun h => hab (congrArg Subtype.val h)) (fun h => hc1 (congrArg Subtype.val h))
-    (fun h => hca (congrArg Subtype.val h)) (fun h => hcb (congrArg Subtype.val h))
-  exact congrArg Subtype.val this
 
 theorem centralizes_of_centralizes_nonidentity {V F : Subgroup G} (hV : Nat.card V = 4)
     (hsq : ∀ v ∈ V, v * v = 1)

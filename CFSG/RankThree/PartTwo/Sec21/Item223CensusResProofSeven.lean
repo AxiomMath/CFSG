@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Dimension.Finite
 public import Mathlib.LinearAlgebra.FiniteDimensional.Defs
 public import Mathlib.Algebra.Ring.GeomSum
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -47,16 +48,10 @@ theorem cyc7_apply_of_fixed {c : Module.End K V} {v : V} (hv : c v = v) :
   rw [← Nat.cast_smul_eq_nsmul K]
   norm_num
 
-theorem pow_apply_of_eigen {c : Module.End K V} {v : V} {t : K} (hv : c v = t • v) (k : ℕ) :
-    (c ^ k) v = t ^ k • v := by
-  induction k with
-  | zero => simp
-  | succ k ih => rw [pow_succ', mul_apply_eq_comp, ih, map_smul, hv, smul_smul, ← pow_succ]
-
 theorem cyc7_apply_of_eigen {c : Module.End K V} {v : V} {t : K} (hv : c v = t • v) :
     (cyc7 c) v = cyc7 t • v := by
   rw [cyc7, LinearMap.sum_apply, cyc7, sum_smul]
-  exact sum_congr rfl fun k _ => pow_apply_of_eigen hv k
+  exact sum_congr rfl fun k _ => pow_apply_of_eigen' hv k
 
 theorem pow_apply_of_quadratic {c : Module.End K V} {v : V} {a b : K}
     (hv : c (c v) = -a • c v - b • v) (k : ℕ) :

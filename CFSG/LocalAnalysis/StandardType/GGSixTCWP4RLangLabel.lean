@@ -63,7 +63,7 @@ theorem tc_lieModel_of_labAt {G : Type} [Group G] {X : Subgroup G} {τ : Tag}
   rw [hLab] at hlab
   obtain ⟨-, -, -, R, _, hR, ⟨θ⟩⟩ := hlab
   have hR' : LieModel R .PSL (r + 1) 2 (e * f) := hR
-  exact lieModel_of_mulEquiv' θ.symm hR'
+  exact Blueprint.LieModel.of_mulEquiv θ.symm hR'
 
 end Labels
 

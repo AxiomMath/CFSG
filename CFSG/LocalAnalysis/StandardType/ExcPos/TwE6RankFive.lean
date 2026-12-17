@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.ExcPos.TwE6FrameDefs
 import CFSG.LocalAnalysis.StandardType.GGTwE6LocalRankTorus
 import CFSG.LieType.Steinberg.CentralExt.TwistedE6Center
 import CFSG.LocalAnalysis.StandardType.GGTableBRank
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public noncomputable section
 
@@ -210,7 +212,7 @@ private theorem exists_ninth_root {f : ℕ} (hf : 1 ≤ f) (h9 : 9 ∣ 2 ^ f + 1
   obtain ⟨g, hg⟩ := exists_generator hf
   have hd : 9 ∣ orderOf g := by
     rw [hg]
-    exact h9.trans (add_one_dvd_sq_sub_one _)
+    exact h9.trans (RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd _)
   have hg0 : orderOf g ≠ 0 := by
     rw [hg]
     have h2 : 2 ≤ 2 ^ f := by

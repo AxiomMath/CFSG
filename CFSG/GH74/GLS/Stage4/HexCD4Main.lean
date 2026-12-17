@@ -8,6 +8,7 @@ public import CFSG.GH74.GLS.Stage4.HexCD4Alg5
 public import CFSG.GH74.GLS.Stage4.HexCD4Nondeg
 public import CFSG.GH74.GLS.Stage4.HexCNondeg
 public import CFSG.GH74.GLS.Stage4.HexCD4P3
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -67,7 +68,7 @@ theorem d4_coords {G : Type} [Group G] [Finite G] [IsSimpleGroup G] {H : Subgrou
     simpa using this
   have := E.finite
   have := E₁.finite
-  have h2 : (2 : E.F) ≠ 0 := two_ne_zero_of_odd_card (by rw [hcardF]; exact hqodd)
+  have h2 : (2 : E.F) ≠ 0 := nb_two_ne_zero_of_odd_card (by rw [hcardF]; exact hqodd)
   obtain ⟨Gl, hGlθ, hGlq⟩ := exists_galData D.θ hq3 hcardF hcardK
   have hθ : D.θ = Gl.θ := hGlθ.symm
   obtain ⟨β, hβ⟩ := exists_pair R hC D

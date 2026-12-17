@@ -63,7 +63,7 @@ theorem exists_data_of_not_allTypeTwo (h62 : L6_2ModTmp p f) [IsSimpleGroup G]
   have htb := ht.toTightBranch
   have hI := isUniqueInvolution_of_tight htb
   have hΩ := hypOmegaMod_of_tightD ht
-  have hNC := normalizer_eq_centralizer_of_tight htb
+  have hNC := S19R.TightStdDelta.normEq htb
   simp only [AllTypeTwo, not_forall, not_le, exists_prop] at hA
   obtain ⟨J, hJ, u, w, hJu, ⟨x, hx⟩, hwu, hwuc, Q, hQ2, hQJ, hQw, hQ⟩ := hA
   set J₁ := conjSub x⁻¹ J with hJ₁

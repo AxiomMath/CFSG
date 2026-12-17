@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecBL2UOver
 public import CFSG.Quasithin.Vol2.Ch11SecBL2F
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34ModCoord
 public import CFSG.Quasithin.Background.F9Comp
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -62,7 +64,7 @@ theorem le_normalizer_overgroup (hF : A312Facts)
   have hcbar : modO2Image X (conjSub t Kp) = L' :=
     huniq _ (modO2Image_mem_cComp hc) (Subgroup.map_mono fun x hx => hKc hx)
   have heq : conjSub t Kp = Kp := modO2Image_injOn X hc hKpc (hcbar.trans hKpbar.symm)
-  apply H13.mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall_conj_mem
   intro x hx
   have hmem : t * x * t⁻¹ ∈ conjSub t Kp := ⟨x, hx, rfl⟩
   rw [heq] at hmem

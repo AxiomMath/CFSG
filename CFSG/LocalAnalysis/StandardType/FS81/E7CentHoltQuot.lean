@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.FS81.E7CentPieces
 public import CFSG.ClassicalInvolution.Models.Transfer.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -49,17 +50,6 @@ private theorem fs81Quot_isSylow2In_map {G A : Type} [Group G] [Group A] (f : G 
     rw [hEq] at hmem
     exact Subgroup.mem_map_of_mem f hmem
   exact le_antisymm hVP hPV
-
-private theorem fs81HoltQuot_subgroupOf_inf_bot {G : Type*} [Group G] {H K Q : Subgroup G}
-    (hKQ : K ⊓ Q = ⊥) : (K.subgroupOf H) ⊓ (Q.subgroupOf H) = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  rw [Subgroup.mem_bot]
-  have hxK : (x : G) ∈ K := Subgroup.mem_subgroupOf.mp (Subgroup.mem_inf.mp hx).1
-  have hxQ : (x : G) ∈ Q := Subgroup.mem_subgroupOf.mp (Subgroup.mem_inf.mp hx).2
-  have h : (x : G) ∈ K ⊓ Q := Subgroup.mem_inf.mpr ⟨hxK, hxQ⟩
-  rw [hKQ] at h
-  exact Subtype.ext (Subgroup.mem_bot.mp h)
 
 private theorem fs81HoltQuot_isSylow2In_subgroupOf {G : Type} [Group G] {S L H : Subgroup G}
     (hLH : L ≤ H) (h : IsSylow2In S L) :
@@ -170,7 +160,7 @@ private theorem fs81HoltQuot_lbar_top {G : Type} [Group G] [Finite G]
   have hzL : z ∈ L := hSyl.1 hzS
   have hzH : z ∈ H := hLH hzL
   have hLQ' : (L.subgroupOf H) ⊓ (Q.subgroupOf H) = ⊥ :=
-    fs81HoltQuot_subgroupOf_inf_bot hLQ
+    subgroupOf_disjoint hLQ
   have hφ : ∀ x ∈ L.subgroupOf H, QuotientGroup.mk' (Q.subgroupOf H) x = 1 → x = 1 :=
     fs81Quot_injective (Q.subgroupOf H) (L.subgroupOf H) hLQ'
   have hSylbar : IsSylow2In ((S.subgroupOf H).map (QuotientGroup.mk' (Q.subgroupOf H)))

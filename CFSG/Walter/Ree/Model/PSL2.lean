@@ -5,6 +5,7 @@ public import CFSG.LieType.Chevalley.GraphFixedRankOneImage
 public import CFSG.Walter.ReeOrder.JT.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
 public import CFSG.LieType.Chevalley.RootCommutator
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public noncomputable section
 
@@ -107,19 +108,6 @@ theorem commute_of_mem_rootSubgroup
   exact commute_pinnedX_of_not_isRoot' hrγ hrδ hne.1 hne.2 (g2_not_isRoot hγ hδ) c d
 
 end Roots
-
-theorem commute_of_mem_closure {G : Type*} [Group G] {A B : Set G}
-    (h : ∀ x ∈ A, ∀ y ∈ B, Commute x y) {x y : G} (hx : x ∈ Subgroup.closure A)
-    (hy : y ∈ Subgroup.closure B) : Commute x y := by
-  have hle : Subgroup.closure A ≤ Subgroup.centralizer (Subgroup.closure B : Set G) := by
-    refine (Subgroup.closure_le _).2 fun x hx => ?_
-    have hle' : Subgroup.closure B ≤ Subgroup.centralizer {x} :=
-      (Subgroup.closure_le _).2 fun y hy z hz => by
-        rw [Set.mem_singleton_iff] at hz
-        subst hz
-        exact (h z hx y hy).eq
-    exact Subgroup.mem_centralizer_iff.2 fun y hy => (hle' hy x rfl).symm
-  exact ((Subgroup.mem_centralizer_iff.1 (hle hx)) _ hy).symm
 
 section RankOne
 
@@ -235,7 +223,7 @@ theorem commute_smallReeR_smallReeS
   have e4 : reflect G2.tag g2I1 (-Pi.single g2I0 1) = -g2Root13 := by decide
   rw [e1, e2] at hR
   rw [e3, e4] at hS
-  refine commute_of_mem_closure ?_ hR hS
+  refine ComponentClassification.CatLeafProof.commute_of_mem_closure ?_ hR hS
   rintro x (hx | hx) y (hy | hy)
   · exact commute_of_mem_rootSubgroup (Or.inl rfl) (Or.inl rfl) hx hy
   · exact commute_of_mem_rootSubgroup (Or.inl rfl) (Or.inr rfl) hx hy
@@ -372,18 +360,6 @@ theorem not_isSquare_neg_one (hK : Nat.card K = 3 ^ (2 * a + 1)) : ¬ IsSquare (
     Nat.mul_mod, Nat.pow_mod]
   norm_num
 
-omit [Finite K] [CharP K G2.prime] in
-theorem uSL_zero : uSL (0 : K) = 1 :=
-  SL2_ext (by simp [coe_uSL]) (by simp [coe_uSL]) (by simp [coe_uSL]) (by simp [coe_uSL])
-
-omit [Finite K] [CharP K G2.prime] in
-theorem HSL_one : HSL (1 : Kˣ) = 1 :=
-  SL2_ext (by simp [coe_HSL]) (by simp [coe_HSL]) (by simp [coe_HSL]) (by simp [coe_HSL])
-
-omit [Finite K] [CharP K G2.prime] in
-theorem HSL_neg_one : HSL (-1 : Kˣ) = -1 :=
-  SL2_ext (by simp [coe_HSL]) (by simp [coe_HSL]) (by simp [coe_HSL]) (by simp [coe_HSL])
-
 omit [Finite K] in
 theorem one_ne_neg_one_SL2 : (1 : SL2 K) ≠ -1 := by
   intro h
@@ -476,12 +452,12 @@ theorem smallReePsi_eq_one_iff
       have hu2 : (u : K) ^ 2 = 1 := sq_eq_one_of_pow_eq_one hK u.ne_zero (by
         rw [← Units.val_pow_eq_pow_val, hu, Units.val_one])
       rw [sq] at hu2
-      rw [uSL_zero, mul_one]
+      rw [ClassicalInvolution.G2D4Models.uSL_zero_tt, mul_one]
       rcases mul_self_eq_one_iff.1 hu2 with hu1 | hu1
       · left
-        rw [show u = 1 from Units.ext hu1, HSL_one]
+        rw [show u = 1 from Units.ext hu1, LieType.Chevalley.HSL_one]
       · right
-        rw [show u = -1 from Units.ext (by rw [hu1, Units.val_neg, Units.val_one]), HSL_neg_one]
+        rw [show u = -1 from Units.ext (by rw [hu1, Units.val_neg, Units.val_one]), ClassicalInvolution.ModelFacts.Levi.HSL_neg_one_eq_neg_one_A2]
     · exfalso
       exact smallReePsi_not_mem_reeFixedBorel hK hw₀ hc (by rw [h]; exact one_mem _)
   · rintro (rfl | rfl)
@@ -489,7 +465,7 @@ theorem smallReePsi_eq_one_iff
     · have hm : Even (3 + 3 * 3 ^ a) := by
         obtain ⟨j, hj⟩ := three_pow_odd a
         exact ⟨3 * j + 3, by omega⟩
-      rw [← HSL_neg_one, smallReePsi_HSL hK, hm.neg_one_pow, smallReeH_one]
+      rw [← ClassicalInvolution.ModelFacts.Levi.HSL_neg_one_eq_neg_one_A2, smallReePsi_HSL hK, hm.neg_one_pow, smallReeH_one]
 
 theorem smallReeH_neg_one_not_mem_range :
     smallReeH a K (-1) ∉ (smallReePsi K a).range := by

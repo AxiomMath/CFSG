@@ -164,19 +164,6 @@ open CFSG.Assembly.LowTwoRank
 
 variable {K : Type} [Field K] [Fintype K]
 
-omit [Fintype K] in
-theorem scalar_pow_three_eq_one {z : GL (Fin 3) K} (hz : z ∈ StatedScalars (Fin 3) K)
-    (hdet : (z : Matrix (Fin 3) (Fin 3) K).det = 1) : z ^ 3 = 1 := by
-  obtain ⟨c, rfl⟩ := hz
-  have h1 : ((c : Kˣ) : K) ^ 3 = 1 := by
-    have : ((Matrix.GeneralLinearGroup.scalar (Fin 3) c : GL (Fin 3) K) :
-        Matrix (Fin 3) (Fin 3) K).det = (c : K) ^ 3 := by
-      simp [Matrix.GeneralLinearGroup.scalar]
-    rw [← this]
-    exact hdet
-  have h2 : c ^ 3 = 1 := Units.ext (by simpa using h1)
-  rw [← map_pow, h2, map_one]
-
 theorem eq_one_of_commute_order_seven_psl_gf16 (hK : Fintype.card K = 16) {G : Type} [Group G]
     (e : G ≃* StatedProj (StatedSL 3 K)) {x t : G} (hxt : x * t = t * x) (hx : x ^ 7 = 1)
     (hx1 : x ≠ 1) (ht : t ^ 2 = 1) : t = 1 := by
@@ -189,7 +176,7 @@ theorem eq_one_of_commute_order_seven_psl_gf16 (hK : Fintype.card K = 16) {G : T
     intro g
     exact Subtype.ext (Subgroup.mem_center_iff.1 hz' g)
   have hZ3 : ∀ z ∈ Z, z ^ 3 = 1 := fun z hz =>
-    Subtype.ext (scalar_pow_three_eq_one hz (AltStdFaithful.det_eq_one_of_mem_statedSL z.2))
+    Subtype.ext (Open.StatedAPI.pow_three_eq_one_of_mem_statedScalars hz (Quasithin.H13.det_eq_one_of_mem_statedSL_ch615 z.2))
   obtain ⟨a, b, ha7, hb2, hab, ha, hb⟩ := exists_commuting_lifts Z hZc hZ3
     (x := e x) (t := e t) (by rw [← map_mul, ← map_mul, hxt]) (by rw [← map_pow, hx, map_one])
     (by rw [← map_pow, ht, map_one])

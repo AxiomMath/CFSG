@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KE.E8FiveArith
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public noncomputable section
 
@@ -43,7 +44,7 @@ theorem e8T8_ordProj {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Prime) (h
         push_cast
         linear_combination h2
       have : Fact p.Prime := ⟨hp⟩
-      exact (CTE6.natCast_ne_zero_of_lt (by norm_num) (by omega) : ((3 : ℕ) : ZMod p) ≠ 0) h3
+      exact (natCast_zmod_ne_zero (by norm_num) (by omega) : ((3 : ℕ) : ZMod p) ≠ 0) h3
   have hrest : ∀ d ∈ ([2, 8, 12, 14, 18, 20, 24, 30] : List ℕ), d ≠ 8 → d ≠ 24 → ¬ 8 ∣ d := by
     decide
   have key := ordProj_card_adjointGroup_E8_two (K := K) (p := p) (m := 8) (d₁ := 8) (d₂ := 24)

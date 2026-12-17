@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.E9Lie
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.E9Struct
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.SixLieOneNodeLie
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -131,11 +132,11 @@ theorem exists_separated_pair_of_threePerfect {exc : Fin D.rank → Fin D.rank �
     exact orderOf_dvd_iff_pow_eq_one.1 this
   have hx1 : ∀ i ∈ I, x i ≠ 1 := fun i hi h1 => by
     have hy3 : y i ^ 3 = 1 := by simpa [h1] using hxy3 i
-    have := eq_one_of_sq_eq_one_of_cube_eq_one (hsq i hi _ (Or.inr rfl) _ (hy i)) hy3
+    have := eq_one_of_sq_of_cube (hsq i hi _ (Or.inr rfl) _ (hy i)) hy3
     exact hxyc i (by rw [h1, this, one_mul]; exact one_mem _)
   have hy1 : ∀ i ∈ I, y i ≠ 1 := fun i hi h1 => by
     have hx3 : x i ^ 3 = 1 := by simpa [h1] using hxy3 i
-    have := eq_one_of_sq_eq_one_of_cube_eq_one (hsq i hi _ (Or.inl rfl) _ (hx i)) hx3
+    have := eq_one_of_sq_of_cube (hsq i hi _ (Or.inl rfl) _ (hx i)) hx3
     exact hxyc i (by rw [h1, this, one_mul]; exact one_mem _)
   have hcart : ∀ i ∈ I, ∀ j ∈ I, i ≠ j → D.cartan i j = 0 := by
     intro i hi j hj hij
@@ -188,7 +189,7 @@ theorem exists_separated_pair_of_threePerfect {exc : Fin D.rank → Fin D.rank �
     have := hcomm i hi j hj hij (x i) (hxL i) (x j * y j) (hxyL j)
     simpa only [map_mul] using this
   have hinvC : ∀ i ∈ I, π' (x i) * (π' (x i) * π' (y i)) * (π' (x i))⁻¹ =
-      (π' (x i) * π' (y i))⁻¹ := fun i hi => conj_c_eq_inv (hX2 i hi) (hY2 i hi)
+      (π' (x i) * π' (y i))⁻¹ := fun i hi => dih_left (hX2 i hi) (hY2 i hi)
   set T₀ : Subgroup K := ⨆ k, H k with hT₀
   have hconj : ∀ i ∈ I, ∀ γ : Fin D.rank → ℤ, (γ = Pi.single i 1 ∨ γ = -Pi.single i 1) →
       ∀ t ∈ T₀, ∀ z ∈ D.rootGroup γ, t * z * t⁻¹ = z := by

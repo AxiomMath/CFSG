@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Timmesfeld75.StdPair
 public import CFSG.LargeExtraspecial.S4Weak
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -83,7 +84,7 @@ theorem card_sylow_le_card_conj {G₁ : Type*} [Group G₁] [Finite G₁] {T : S
     ext
     simp [mul_assoc]
   have hmem : b⁻¹ * a ∈ normalizer (T : Set G₁) := by
-    apply mem_normalizer_of_map_conj_eq
+    apply mem_normalizer_of_map_conj_eq'
     rw [← e1 a b⁻¹]
     change (conjSubgroup a T).map _ = T
     rw [h1]
@@ -95,7 +96,7 @@ theorem card_sylow_le_card_conj {G₁ : Type*} [Group G₁] [Finite G₁] {T : S
   have hS : (b⁻¹ * a) • S = S := by
     apply Sylow.ext
     rw [Sylow.coe_subgroup_smul]
-    exact map_conj_eq_of_mem_normalizer hmem
+    exact CFSG.map_conj_eq_of_mem_normalizer' hmem
   rw [← (hex P).choose_spec, ← (hex P').choose_spec]
   change a • S = b • S
   calc a • S = b • ((b⁻¹ * a) • S) := by rw [smul_smul, mul_inv_cancel_left]

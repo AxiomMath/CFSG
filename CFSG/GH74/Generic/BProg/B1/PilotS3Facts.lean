@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.BProg.B1.PilotS5Facts
 public import CFSG.ClassicalInvolution.Models.Transfer.Basic
 public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleOddCenterFourGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -14,12 +16,6 @@ open CFSG.ClassicalInvolution
 open scoped MatrixGroups commutatorElement
 
 section Gen
-
-theorem odd_orderOf_of_mem_pPrimeCore {H : Type*} [Group H] [Finite H] {h : H}
-    (hO : h ∈ pPrimeCore 2 H) : Odd (orderOf h) := by
-  have hdvd : orderOf h ∣ Nat.card (pPrimeCore 2 H) := Subgroup.orderOf_dvd_natCard (pPrimeCore 2 H) hO
-  have hcop : Nat.Coprime 2 (Nat.card (pPrimeCore 2 H)) := CFSG.pPrimeCore_coprime_card
-  exact Nat.coprime_two_left.1 (hcop.coprime_dvd_right hdvd)
 
 theorem isPComponent_of_inf_pPrimeCore {H : Type*} [Group H] {M : Subgroup H} (hn : M.Normal)
     (hq : IsQuasisimple ↥M) (hinf : ∀ m ∈ M, m ∈ pPrimeCore 2 H → m = 1) : IsPComponent 2 M := by
@@ -48,14 +44,14 @@ theorem inf_pPrimeCore_eq_one {H : Type*} [Group H] [Finite H] {M : Subgroup H}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hN : ((pPrimeCore 2 H).subgroupOf M).Normal :=
     Subgroup.Normal.subgroupOf (inferInstance : (pPrimeCore 2 H).Normal) M
-  rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hq hN with htop | hcen
+  rcases LocalCores.quasisimple_normal_subgroups hq hN with htop | hcen
   · exfalso
     have h2 : 2 ∣ Nat.card ↥(center ↥M) := by rw [hZ]
     obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := ↥(center ↥M)) 2 h2
     have hzO : ((z : ↥M) : H) ∈ pPrimeCore 2 H := by
       have : (z : ↥M) ∈ (pPrimeCore 2 H).subgroupOf M := by rw [htop]; trivial
       exact this
-    have hodd := odd_orderOf_of_mem_pPrimeCore hzO
+    have hodd := ComponentClassification.GSThmB.X11.odd_orderOf_of_mem_core hzO
     rw [Subgroup.orderOf_coe, Subgroup.orderOf_coe, hz] at hodd
     exact absurd hodd (by decide)
   · intro m hm hmO
@@ -63,7 +59,7 @@ theorem inf_pPrimeCore_eq_one {H : Type*} [Group H] [Finite H] {M : Subgroup H}
     have h1 : orderOf m ∣ 2 := by
       have := Subgroup.orderOf_dvd_natCard (center ↥M) hmc
       rwa [hZ, Subgroup.orderOf_mk] at this
-    have h2 : Odd (orderOf m) := odd_orderOf_of_mem_pPrimeCore hmO
+    have h2 : Odd (orderOf m) := ComponentClassification.GSThmB.X11.odd_orderOf_of_mem_core hmO
     have : orderOf m = 1 := by
       rcases (Nat.dvd_prime Nat.prime_two).1 h1 with h | h
       · exact h
@@ -76,29 +72,9 @@ section SL2
 
 variable {F : Type} [Field F] [Finite F]
 
-theorem isQuasisimple_sl2 (h4 : 4 ≤ Nat.card F) : IsQuasisimple SL(2, F) := by
-  have hperf : Group.IsPerfect SL(2, F) := sl2_isPerfect h4
-  have hs : IsSimpleGroup (SL(2, F) ⧸ center SL(2, F)) :=
-    Matrix.ProjectiveSpecialLinearGroup.rank_two_simple h4
-  refine ⟨hperf, hs, ?_⟩
-  by_contra hab
-  push Not at hab
-  have hle : commutator SL(2, F) ≤ center SL(2, F) := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [← QuotientGroup.eq_one_iff]
-    change (QuotientGroup.mk' (center SL(2, F))) ⁅x, y⁆ = 1
-    rw [map_commutatorElement, commutatorElement_def, hab (QuotientGroup.mk' _ x),
-      mul_inv_cancel_right, mul_inv_cancel]
-  rw [hperf.commutator_eq_top, top_le_iff] at hle
-  obtain ⟨a, b, hne⟩ := exists_pair_ne (SL(2, F) ⧸ center SL(2, F))
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  exact hne (QuotientGroup.eq.mpr (hle ▸ Subgroup.mem_top _))
-
 theorem isQuasisimple_of_equiv_sl2 {P : Type*} [Group P] (h4 : 4 ≤ Nat.card F)
     (e : P ≃* SL(2, F)) : IsQuasisimple P :=
-  CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm (isQuasisimple_sl2 h4)
+  CFSG.LocalCores.isQuasisimple_of_mulEquiv e.symm (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 h4)
 
 theorem isPCompIn_of_normal_sl2 {X : Type} [Group X] [Finite X] {J H : Subgroup X} (hle : J ≤ H)
     (hn : (J.subgroupOf H).Normal) (e : ↥J ≃* SL(2, F)) (hodd : Odd (Nat.card F))
@@ -223,7 +199,7 @@ theorem Split3Like.subtermRel {u : X} {L : Subgroup X} (hu : u ∈ Y) (hLY : L �
   rw [hYu] at hz
   have hcomm : ∀ a ∈ centralizer (L : Set X) ⊓ Y, ∀ b ∈ centralizer (Y : Set X), a * b = b * a :=
     fun a ha b hb => Subgroup.mem_centralizer_iff.1 hb a ha.2
-  obtain ⟨d, hd, w, hw, rfl⟩ := mem_sup_of_commute hcomm hz
+  obtain ⟨d, hd, w, hw, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hz
   have hdY : d ∈ Y := hd.2
   have hdw : Commute d w := hcomm d hd w hw
   have hwY : ∀ g ∈ Y, Commute g w := fun g hg => Subgroup.mem_centralizer_iff.1 hw g hg

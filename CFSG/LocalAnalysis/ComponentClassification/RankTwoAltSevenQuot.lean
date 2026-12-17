@@ -1,27 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltSevenCore
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
 namespace CFSG.ComponentClassification.RankTwoAlt
 
 open Equiv Equiv.Perm Subgroup CFSG.ABGLocalTools
-
-theorem exists_fixed_of_involutive {α : Type*} [Finite α] (hα : Odd (Nat.card α)) {f : α → α}
-    (hf : Function.Involutive f) : ∃ a, f a = a := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set σ : Perm α := hf.toPerm f with hσ
-  have hσ2 : σ ^ 2 = 1 := by
-    ext a
-    simp [hσ, sq, hf a]
-  have hP : IsPGroup 2 (zpowers σ) := by
-    obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp
-      (orderOf_dvd_of_pow_eq_one (by rw [pow_one]; exact hσ2) : orderOf σ ∣ 2 ^ 1)
-    exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
-  obtain ⟨a, ha⟩ := hP.nonempty_fixed_point_of_prime_not_dvd_card α
-    (fun h => (Nat.not_even_iff_odd.mpr hα) (even_iff_two_dvd.mpr h))
-  exact ⟨a, ha ⟨σ, mem_zpowers σ⟩⟩
 
 variable {H : Type*} [Group H] {N : Subgroup H} [N.Normal]
 
@@ -43,7 +29,7 @@ theorem exists_lift_commute [Finite H] (hN : Odd (Nat.card N)) {s : H} (hs : s *
   have hf : Function.Involutive f := fun n => Subtype.ext (by
     show c * (s * (c * (s * n * s)) * s) = n
     simp only [hc, mul_assoc, hs, mul_one, hs', mul_inv_cancel_left, inv_mul_cancel_left])
-  obtain ⟨n, hn⟩ := exists_fixed_of_involutive hN hf
+  obtain ⟨n, hn⟩ := exists_eq_of_involutive hN hf
   have hn' : c * (s * n * s) = n := congrArg Subtype.val hn
   refine ⟨y * n, ?_, ?_⟩
   · rw [QuotientGroup.mk_mul, (QuotientGroup.eq_one_iff (n : H)).mpr n.2, mul_one]
@@ -72,27 +58,6 @@ variable {G : Type*} [Group G]
 theorem quotAut_mk {K : Subgroup G} (g : normalizer (K : Set G)) (k : K) :
     quotAut g (k : K ⧸ pPrimeCore 2 K) =
       ((⟨(g : G) * k * (g : G)⁻¹, (g.2 k).mp k.2⟩ : K) : K ⧸ pPrimeCore 2 K) := rfl
-
-theorem mem_normalizer_of_conj_le [Finite G] {K : Subgroup G} {g : G}
-    (h : ∀ k ∈ K, g * k * g⁻¹ ∈ K) : g ∈ normalizer (K : Set G) := by
-  have hle : K.map (MulAut.conj g).toMonoidHom ≤ K := by
-    rintro _ ⟨k, hk, rfl⟩
-    exact h k hk
-  have heq : K.map (MulAut.conj g).toMonoidHom = K :=
-    eq_of_le_of_card_ge hle (card_map_of_injective (MulAut.conj g).injective).ge
-  rw [mem_normalizer_iff]
-  intro k
-  constructor
-  · exact h k
-  · intro hk
-    rw [← heq] at hk
-    obtain ⟨k', hk', hkk⟩ := hk
-    have : k' = k := by
-      have := congrArg (fun z => g⁻¹ * z * g) hkk
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at this
-      have e : ∀ z, g⁻¹ * (g * z * g⁻¹) * g = z := fun z => by group
-      rwa [e, e] at this
-    rwa [← this]
 
 @[expose] def a0456 : alternatingGroup (Fin 7) :=
   ⟨swap 0 4 * swap 5 6, mem_alternatingGroup.mpr (by decide)⟩

@@ -10,7 +10,6 @@ public meta import CFSG.CharacterTheory.Semidihedral.Model
 public meta import CFSG.GH74.E2.SD16Cert
 public import CFSG.GH74.E2.Alpha1AutCertInputs
 public meta import CFSG.GH74.E2.Alpha1AutCertInputs
-public import Certificates.Certificate5004
 public import CFSG.GH74.E2.SD16CertBase
 public import CFSG.GH74.E2.SD16Cert
 

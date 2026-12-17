@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.StatedClassicalOrders
 public import CFSG.Blueprint.Catalog
+import CFSG.Shared.Adapters.StatedClassicalOrders
 
 public section
 
@@ -19,18 +20,8 @@ theorem card_of_statedClassicalModel_psl_four_two (h : StatedClassicalModel X .P
   rw [card_of_statedClassicalModel_psl (by norm_num) h]
   decide
 
-theorem card_of_statedClassicalModel_psl_three_four (h : StatedClassicalModel X .PSL 3 2 2) :
-    Nat.card X = 20160 := by
-  rw [card_of_statedClassicalModel_psl (by norm_num) h]
-  decide
-
 theorem card_of_statedClassicalModel_psl_three_three (h : StatedClassicalModel X .PSL 3 3 1) :
     Nat.card X = 5616 := by
-  rw [card_of_statedClassicalModel_psl (by norm_num) h]
-  decide
-
-theorem card_of_statedClassicalModel_psl_two_seven (h : StatedClassicalModel X .PSL 2 7 1) :
-    Nat.card X = 168 := by
   rw [card_of_statedClassicalModel_psl (by norm_num) h]
   decide
 
@@ -156,5 +147,65 @@ namespace CFSG.Blueprint
 theorem LieModel.card_psl_three_two {Y : Type} [Group Y] (h : LieModel Y .PSL 3 2 1) :
     Nat.card Y = 168 :=
   Open.StatedAPI.card_of_statedClassicalModel_psl_three_two (h.statedClassicalModel (by decide))
+
+end CFSG.Blueprint
+
+end
+
+namespace CFSG.Quasithin.H13.S127
+open CFSG.Open
+open CFSG.Blueprint
+
+public theorem card_of_lieModel_psl_five_two {X : Type} [Group X] (h : LieModel X .PSL 5 2 1) :
+    Nat.card X = 9999360 :=
+  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_five_two (h.statedClassicalModel (by decide))
+
+end CFSG.Quasithin.H13.S127
+
+namespace CFSG.Quasithin.H13.Ch4.T4213
+open CFSG.Open
+open CFSG.Blueprint
+variable {X : Type} [Group X]
+
+public theorem card_of_lieModel_psl42 (h : LieModel X .PSL 4 2 1) : Nat.card X = 20160 :=
+  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_four_two (h.statedClassicalModel (by decide))
+
+end CFSG.Quasithin.H13.Ch4.T4213
+
+namespace CFSG.ComponentClassification.GSThmB.CF23I.Sp4
+open CFSG.Blueprint
+
+end CFSG.ComponentClassification.GSThmB.CF23I.Sp4
+
+namespace CFSG.EvenSporadicStandard.HSStd.Zassenhaus.Outer
+open CFSG.Blueprint
+open scoped commutatorElement
+
+public theorem card_psl_four_two {Y : Type} [Group Y] (h : LieModel Y .PSL 4 2 2) :
+    Nat.card Y = 987033600 :=
+  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_four_four (h.statedClassicalModel (by decide))
+
+end CFSG.EvenSporadicStandard.HSStd.Zassenhaus.Outer
+
+namespace CFSG.ComponentClassification.GSThmB.QPUJ6Cl3
+open CFSG
+open CFSG.Blueprint
+open scoped MatrixGroups
+
+public theorem card_of_lieModel_psl_four_three {X : Type} [Group X] (h : LieModel X .PSL 4 3 1) :
+    Nat.card X = 6065280 :=
+  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_four_three (h.statedClassicalModel (by decide))
+
+end CFSG.ComponentClassification.GSThmB.QPUJ6Cl3
+
+namespace CFSG.ComponentClassification.GSThmB.X11
+
+end CFSG.ComponentClassification.GSThmB.X11
+
+namespace CFSG.Blueprint
+variable {X : Type} [Group X]
+
+public theorem LieModel.card_psl_three_four (h : LieModel X .PSL 3 2 2) : Nat.card X = 20160 :=
+  Open.StatedAPI.card_of_statedClassicalModel_psl_three_four (h.statedClassicalModel (by decide))
 
 end CFSG.Blueprint

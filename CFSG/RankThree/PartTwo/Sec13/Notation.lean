@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Statements
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -18,20 +19,6 @@ section Star
 
 variable {G : Type*} [Group G]
 
-theorem centralizer_singleton_eq_of_zpowers_eq {a b : G}
-    (h : Subgroup.zpowers a = Subgroup.zpowers b) :
-    Subgroup.centralizer ({a} : Set G) = Subgroup.centralizer ({b} : Set G) := by
-  have key : ∀ {x y : G}, x ∈ Subgroup.zpowers y → ∀ g : G,
-      g ∈ Subgroup.centralizer ({y} : Set G) → g ∈ Subgroup.centralizer ({x} : Set G) := by
-    intro x y hx g hg
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-    rw [Subgroup.mem_centralizer_singleton_iff] at hg ⊢
-    exact Commute.zpow_right hg k
-  ext g
-  constructor
-  · exact key (h ▸ Subgroup.mem_zpowers b) g
-  · exact key (h.symm ▸ Subgroup.mem_zpowers a) g
-
 theorem starCondition_congr_aux {A K₁ K₂ : Subgroup G} (hK : K₁ = K₂) {N₁ : Subgroup K₁}
     {N₂ : Subgroup K₂} [N₁.Normal] [N₂.Normal] (hN : N₁.map K₁.subtype = N₂.map K₂.subtype) :
     (thetaAlpha 3 ((A.subgroupOf K₁).map (QuotientGroup.mk' N₁)) ≤
@@ -46,7 +33,7 @@ theorem starConditionAt_congr {A : Subgroup G} {a b : G}
     (h : Subgroup.zpowers a = Subgroup.zpowers b) :
     StarConditionAt A a ↔ StarConditionAt A b := by
   unfold StarConditionAt
-  refine starCondition_congr_aux (centralizer_singleton_eq_of_zpowers_eq h) ?_
+  refine starCondition_congr_aux (centralizer_eq_of_zpowers_eq h) ?_
   simp only [centralLine, MonoidHom.map_zpowers, Subgroup.coe_subtype]
   exact h
 
@@ -131,5 +118,50 @@ theorem Sec13Data.mem_partTwoE {G : Type} [Group G] [Finite G] {A L : Subgroup G
       Nonempty (L ⧸ aschbacherSolvableCore 3 L ≃* CFSG.Blueprint.NativeSporadic.M22) ∨
       Nonempty (L ⧸ aschbacherSolvableCore 3 L ≃* CFSG.Blueprint.NativeSporadic.M12)) ∧
     ∀ K ∈ thetaComponentsAt 3 c, 3 ∣ Nat.card K → K = L
+
+end CFSG.RankThree.PartTwo.Sec13
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec13
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec14.isLThreePi_of_mulEquiv148 {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
+    (hY : IsLThreePi Y) : IsLThreePi X := by
+  obtain ⟨p, f, hp, hf, h⟩ := hY
+  refine ⟨p, f, hp, hf, ?_⟩
+  rcases h with ⟨hq, ⟨φ⟩⟩ | ⟨hq, ⟨φ⟩⟩
+  · exact Or.inl ⟨hq, ⟨e.trans φ⟩⟩
+  · exact Or.inr ⟨hq, ⟨e.trans φ⟩⟩
+
+end CFSG.RankThree.PartTwo.Sec13
+
+namespace CFSG.RankThree.PartTwo.Sec17.Proof174Host
+open CFSG
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem normalizer_le_normalizer_w (Y₀ : Subgroup G) :
+    Subgroup.normalizer (Y₀ : Set G) ≤
+      Subgroup.normalizer
+        (CFSG.Open.pCoreOf 2 (Subgroup.centralizer (Y₀ : Set G)) : Set G) :=
+  (le_normalizer_centralizer_of_le_normalizer le_rfl).trans
+    (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _)
+
+end CFSG.RankThree.PartTwo.Sec17.Proof174Host
+
+namespace CFSG.RankThree.PartTwo.Sec13
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.LocalRank
+open CFSG.RankThree.PartTwo
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem lA_congr [Finite G] {A : Subgroup G} {c c' : G}
+    (h : Subgroup.zpowers c = Subgroup.zpowers c') : lA A c = lA A c' := by
+  have hC := centralizer_eq_of_zpowers_eq h
+  unfold lA thetaComponentsAt
+  rw [hC, h]
 
 end CFSG.RankThree.PartTwo.Sec13

@@ -208,19 +208,10 @@ private theorem s16k_rot_orderOf {p : Fin m} {g : GL (Fin m ⊕ Fin m) K}
     simp [s16k_rot] at hc
   exact orderOf_eq_prime hg3 hg1
 
-private theorem s16k_natAct_one {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-    (Γ : Subgroup (GL ι K)) (a : Multiplicative (ι → K)) : natAct Γ 1 a = a := by
-  simp [natAct]
-
-private theorem s16k_natAct_mul {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-    (Γ : Subgroup (GL ι K)) (x y : ↥Γ) (a : Multiplicative (ι → K)) :
-    natAct Γ (x * y) a = natAct Γ x (natAct Γ y a) := by
-  simp [natAct, Units.val_mul, Matrix.mulVec_mulVec]
-
 private theorem s16k_natAct_inv {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
     (Γ : Subgroup (GL ι K)) (x : ↥Γ) (a : Multiplicative (ι → K))
     (h : natAct Γ x a = a) : natAct Γ x⁻¹ a = a := by
-  rw [← h, ← s16k_natAct_mul, inv_mul_cancel, s16k_natAct_one]
+  rw [← h, ← Quasithin.natAct_mul_act, inv_mul_cancel, Quasithin.natAct_one]
   exact h.symm
 
 private theorem s16k_natAct_eq_ofAdd_smul {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type}
@@ -349,9 +340,9 @@ private theorem s16k_close {K : Type} [Field K] [Finite K] {m : ℕ}
     rw [s16k_natAct_eq_ofAdd_smul, ← hbv, hT₂bv, hbv, ofAdd_toAdd]
   let Hfix : Subgroup ↥(StatedSp m K) :=
     { carrier := {x | natAct (StatedSp m K) x a = a ∧ natAct (StatedSp m K) x b = b}
-      one_mem' := ⟨s16k_natAct_one _ _, s16k_natAct_one _ _⟩
+      one_mem' := ⟨Quasithin.natAct_one _ _, Quasithin.natAct_one _ _⟩
       mul_mem' := fun hx hy =>
-        ⟨by rw [s16k_natAct_mul, hy.1, hx.1], by rw [s16k_natAct_mul, hy.2, hx.2]⟩
+        ⟨by rw [Quasithin.natAct_mul_act, hy.1, hx.1], by rw [Quasithin.natAct_mul_act, hy.2, hx.2]⟩
       inv_mem' := fun hx =>
         ⟨s16k_natAct_inv _ _ _ hx.1, s16k_natAct_inv _ _ _ hx.2⟩ }
   have hle : Subgroup.closure ({T₁, T₂} : Set ↥(StatedSp m K)) ≤ Hfix := by

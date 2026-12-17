@@ -50,7 +50,7 @@ theorem sq_eq_one_of_not_inverts (hS : SzR2 T₁ R₂ t d) (h : SzRCoords2 T₁ 
       simp [h0]
     have e : w * t * w⁻¹ = (w * t * w⁻¹ * t⁻¹) * t := by group
     rw [e]
-    exact mul_mem (mem_sup_left hzR₂) (mem_sup_right (mem_zpowers t))
+    exact mul_mem (Subgroup.mem_sup_left hzR₂) (Subgroup.mem_sup_right (mem_zpowers t))
   obtain ⟨l, hl⟩ := SzStartField.exists_pow_theta_add_ne_zero ha hK
   set s₀ := (φ (w * t * w⁻¹)).1 with hs₀
   obtain ⟨t₂, ht₂, ht₂u, -⟩ := hc.surj (l * s₀) 0
@@ -65,7 +65,7 @@ theorem sq_eq_one_of_not_inverts (hS : SzR2 T₁ R₂ t d) (h : SzRCoords2 T₁ 
     exact mul_ne_zero (pow_ne_zero _ hx1) hl
   have hwinv : w⁻¹ ∈ U := inv_mem hwU
   set D := t₂⁻¹ * (w⁻¹ * t₂ * w⁻¹⁻¹) with hD
-  have hDR₂ : D ∈ R₂ := hU.conj_sup _ hwinv _ (mem_sup_left ht₂)
+  have hDR₂ : D ∈ R₂ := hU.conj_sup _ hwinv _ (Subgroup.mem_sup_left ht₂)
   have hDR := le_szR_mid T₁ R₂ t hDR₂
   have hDA : D ∉ szA₁ T₁ := by
     intro hDA

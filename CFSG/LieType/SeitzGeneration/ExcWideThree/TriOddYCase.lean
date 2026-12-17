@@ -4,6 +4,10 @@ public import CFSG.LieType.SeitzGeneration.ExcWideThree.TriOddOpen
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TriOddSL2Aut
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TriOddModelA
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TriOddModelB
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -56,20 +60,11 @@ theorem triOdd_hasGLine_map (φ : MulAut (C0 σ)) (E : Subgroup (MulAut (C0 σ))
     (h : TriOddHasGLine σ (E.map (MulAut.congr φ).toMonoidHom)) : TriOddHasGLine σ E := by
   obtain ⟨β', ⟨β, hβE, rfl⟩, ψ, hψ⟩ := h
   refine ⟨β, hβE, ψ * φ, ?_⟩
-  have e : (MulAut.congr φ).toMonoidHom β = φ * β * φ⁻¹ := congr_apply_eq φ β
+  have e : (MulAut.congr φ).toMonoidHom β = φ * β * φ⁻¹ := mulAut_congr_eq φ β
   rw [e] at hψ
   rcases hψ with h | h
   · left; rw [← h]; group
   · right; rw [← h]; group
-
-omit [Finite X] in
-theorem triOdd_conj_mul_pow_three (g : C0 σ) (φ : MulAut (C0 σ)) (hφ : φ ^ 3 = 1) :
-    (MulAut.conj g * φ) ^ 3 = MulAut.conj (g * φ g * φ (φ g)) := by
-  refine MulEquiv.ext fun k => ?_
-  have h3 : ∀ x : C0 σ, φ (φ (φ x)) = x := fun x => by
-    have := congrArg (fun ψ : MulAut (C0 σ) => ψ x) hφ
-    simpa [pow_succ, MulAut.mul_apply] using this
-  simp only [pow_succ, pow_zero, one_mul, MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv, h3]
 
 omit [Finite X] in
 theorem triOdd_comm_of_commute (hZ : Subgroup.center (C0 σ) = ⊥) {b g : C0 σ} {φ : MulAut (C0 σ)}
@@ -87,7 +82,7 @@ theorem triOdd_comm_of_commute (hZ : Subgroup.center (C0 σ) = ⊥) {b g : C0 σ
     have := key (φ⁻¹ m)
     rw [MulAut.apply_inv_self] at this
     simpa only [MulAut.conj_apply] using this
-  exact nf1_conj_injective hZ hconj
+  exact conj_injective_of_center_bot hZ hconj
 
 theorem triOdd_tauPow_apply_B (hB : ∀ b ∈ Bsub σ, tauAut σ b = b) (n : ℕ) {b : C0 σ}
     (hb : b ∈ Bsub σ) : (tauAut σ ^ n) b = b := by
@@ -100,14 +95,6 @@ theorem triOdd_tauPow_mem_A (hA : ∀ a ∈ Asub σ, tauAut σ a ∈ Asub σ) (n
   induction n with
   | zero => simpa using ha
   | succ n ih => rw [pow_succ', MulAut.mul_apply]; exact hA _ ih
-
-theorem triOdd_sl2_map_map {F : Type} [Field F] (f g : F ≃+* F)
-    (M : Matrix.SpecialLinearGroup (Fin 2) F) :
-    Matrix.SpecialLinearGroup.map f.toRingHom (Matrix.SpecialLinearGroup.map g.toRingHom M) =
-      Matrix.SpecialLinearGroup.map (f * g).toRingHom M := by
-  apply Subtype.ext
-  ext i j
-  rfl
 
 theorem triOdd_chart_tauPow (ι : Matrix.SpecialLinearGroup (Fin 2) X →* C0 σ)
     (hιτ : ∀ M, tauAut σ (ι M) = ι (Matrix.SpecialLinearGroup.map σ.toRingHom M)) (n : ℕ)
@@ -123,7 +110,7 @@ theorem triOdd_chart_tauPow (ι : Matrix.SpecialLinearGroup (Fin 2) X →* C0 σ
     rw [this]
     rfl
   | succ n ih =>
-    rw [pow_succ', MulAut.mul_apply, ih, hιτ, triOdd_sl2_map_map, pow_succ']
+    rw [pow_succ', MulAut.mul_apply, ih, hιτ, sl_map_map, pow_succ']
 
 end Model
 
@@ -147,7 +134,7 @@ theorem triOdd_hasGLine_of_mem_B {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ �
   have hσ2 : σ ^ 2 ≠ 1 := nf1_sq_ne_one σ hσ3 hσ1
   obtain ⟨-, -, -, -, -, -, hZ, -⟩ :=
     odd_triality_exact_automorphism_normal_form hℓ hℓ2 hf X hX σ hσ
-  have hinj : Function.Injective (MulAut.conj : C0 σ →* MulAut (C0 σ)) := nf1_conj_injective hZ
+  have hinj : Function.Injective (MulAut.conj : C0 σ →* MulAut (C0 σ)) := conj_injective_of_center_bot hZ
   have hτ3 : tauAut σ ^ 3 = 1 := by
     rw [← triOdd_fieldActor_pow σ 3, hσ3]
     exact fieldActor_one σ
@@ -272,7 +259,7 @@ theorem triOdd_hasGLine_of_mem_B {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ �
     set g'' : C0 σ := α⁻¹ * g₀ * (tauAut σ ^ e) α with hg''
     have hβ''eq : β'' = MulAut.conj g'' * tauAut σ ^ e := by
       have hc : tauAut σ ^ e * MulAut.conj α * (tauAut σ ^ e)⁻¹ =
-          MulAut.conj ((tauAut σ ^ e) α) := aut_conj_conj _ α
+          MulAut.conj ((tauAut σ ^ e) α) := Fischer.mul_conj_mul_inv _ α
       calc β'' = MulAut.conj α⁻¹ * MulAut.conj g₀ *
             (tauAut σ ^ e * MulAut.conj α * (tauAut σ ^ e)⁻¹) * tauAut σ ^ e := by
               rw [hβ''def, hβdef]; group
@@ -287,7 +274,7 @@ theorem triOdd_hasGLine_of_mem_B {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ �
     have hζeq : tauAut σ ^ (3 - e') * β'' = MulAut.conj ((tauAut σ ^ (3 - e')) g'') *
         fieldActor (t := TwistTag.D4) σ (σ ^ ((3 - e') + e)) := by
       rw [triOdd_fieldActor_pow, pow_add, hβ''eq]
-      have hc := aut_conj_conj (tauAut σ ^ (3 - e')) g''
+      have hc := Fischer.mul_conj_mul_inv (tauAut σ ^ (3 - e')) g''
       calc tauAut σ ^ (3 - e') * (MulAut.conj g'' * tauAut σ ^ e)
           = (tauAut σ ^ (3 - e') * MulAut.conj g'' * (tauAut σ ^ (3 - e'))⁻¹) *
               (tauAut σ ^ (3 - e') * tauAut σ ^ e) := by group
@@ -320,7 +307,7 @@ theorem triOdd_hasGLine_of_mem_B {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ �
       have h1 : β'' = tauAut σ ^ e * (tauAut σ ^ (3 - e) * β'') := by
         rw [← mul_assoc, ← pow_add, show e + (3 - e) = 3 by omega, hτ3, one_mul]
       rw [h1, hζconj]
-      have hc := aut_conj_conj (tauAut σ ^ e) u
+      have hc := Fischer.mul_conj_mul_inv (tauAut σ ^ e) u
       rw [triOdd_tauPow_apply_B σ hBτ e huB] at hc
       calc tauAut σ ^ e * MulAut.conj u
           = (tauAut σ ^ e * MulAut.conj u * (tauAut σ ^ e)⁻¹) * tauAut σ ^ e := by group
@@ -347,7 +334,7 @@ theorem triOdd_hasGLine_of_mem_B {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ �
       group
     have hu3 : u ^ 3 = 1 := by
       have h1 : (MulAut.conj u * tauAut σ ^ e) ^ 3 = 1 := by rw [← hβ''u]; exact hβ''3
-      rw [triOdd_conj_mul_pow_three σ u _ hφ3, triOdd_tauPow_apply_B σ hBτ e huB,
+      rw [RankThree.PartTwo.Sec19.conj_mul_pow_three σ u _ hφ3, triOdd_tauPow_apply_B σ hBτ e huB,
         triOdd_tauPow_apply_B σ hBτ e huB] at h1
       have h2 := hinj (h1.trans (map_one _).symm)
       simpa [pow_succ, mul_assoc] using h2
@@ -359,12 +346,12 @@ theorem triOdd_hasGLine_of_mem_B {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ �
     have hcb' : MulAut.conj b ∈ E' := by
       refine ⟨MulAut.conj b, hcb, ?_⟩
       show (MulAut.congr (MulAut.conj α⁻¹)) (MulAut.conj b) = MulAut.conj b
-      rw [congr_apply_eq, ← hcα.eq]
+      rw [mulAut_congr_eq, ← hcα.eq]
       group
     have hβ''E' : β'' ∈ E' := by
       refine ⟨β, hβE, ?_⟩
       show (MulAut.congr (MulAut.conj α⁻¹)) β = β''
-      rw [congr_apply_eq, hβ''def, map_inv, inv_inv]
+      rw [mulAut_congr_eq, hβ''def, map_inv, inv_inv]
     have hτe' : tauAut σ ^ e ∈ E' := by
       have h1 : tauAut σ ^ e = (MulAut.conj u)⁻¹ * β'' := by rw [hβ''u]; group
       rw [h1]
@@ -386,7 +373,7 @@ theorem triOddYGLine : TriOddYGLine := by
   classical
   obtain ⟨h, hh⟩ := hY
   obtain ⟨-, -, -, -, -, -, hZ, -⟩ := odd_triality_exact_automorphism_normal_form hℓ hℓ2 hf K hK σ hσ
-  have hinj : Function.Injective (MulAut.conj : C0 σ →* MulAut (C0 σ)) := nf1_conj_injective hZ
+  have hinj : Function.Injective (MulAut.conj : C0 σ →* MulAut (C0 σ)) := conj_injective_of_center_bot hZ
   set b : C0 σ := h * x * h⁻¹ with hbdef
   have hb3 : b ^ 3 = 1 := by rw [hbdef, conj_pow, hx3]; group
   have hb1 : b ≠ 1 := fun h1 => hx1 (by
@@ -405,14 +392,14 @@ theorem triOddYGLine : TriOddYGLine := by
     obtain ⟨g, hg⟩ := hmem
     refine ⟨h⁻¹ * g * h, ?_⟩
     have h1 : MulAut.conj h * ψ * (MulAut.conj h)⁻¹ = MulAut.conj g :=
-      (congr_apply_eq (MulAut.conj h) ψ).symm.trans hg.symm
+      (mulAut_congr_eq (MulAut.conj h) ψ).symm.trans hg.symm
     have h2 : ψ = (MulAut.conj h)⁻¹ * MulAut.conj g * MulAut.conj h := by
       rw [← h1]; group
     rw [h2, ← map_inv, ← map_mul, ← map_mul]
   have hcb' : MulAut.conj b ∈ E' := by
     refine ⟨MulAut.conj x, hcx, ?_⟩
     show (MulAut.congr (MulAut.conj h)) (MulAut.conj x) = MulAut.conj b
-    rw [congr_apply_eq, hbdef, map_mul, map_mul, map_inv]
+    rw [mulAut_congr_eq, hbdef, map_mul, map_mul, map_inv]
   have key := triOdd_hasGLine_of_mem_B σ hℓ hℓ2 hℓ3 hf hK hσ E' hE' hcard' hout' b hb3 hb1 hh hcb'
   exact triOdd_hasGLine_map σ (MulAut.conj h) E key
 

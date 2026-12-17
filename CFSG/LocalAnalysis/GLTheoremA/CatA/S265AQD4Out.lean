@@ -47,7 +47,7 @@ theorem QUCfg.notCentralOut_of_outer (cfg : QUCfg 3 S B T x b)
     change D4T.conjHom S ⟨b, hbS⟩ * D4T.conjHom S ⟨e, heS⟩ =
       D4T.conjHom S ⟨e, heS⟩ * D4T.conjHom S ⟨b, hbS⟩
     rw [← map_mul, ← map_mul]
-    exact congrArg _ (Subtype.ext (isElemAbelian_commute cfg.elem cfg.hb he))
+    exact congrArg _ (Subtype.ext (RankThreeUC.S15.tiPair_comm cfg.elem cfg.hb he))
   obtain ⟨c, m, hc, hce⟩ := d4eight_eq_conj_mul_pow hSm
     (conjAut_pow_three hbS (cfg.elem.2 b cfg.hb)) (conjAut_pow_three heS (cfg.elem.2 e he))
     hcomm hbc hNC hbo

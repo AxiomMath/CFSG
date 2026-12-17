@@ -14,7 +14,7 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
 open CFSG.Blueprint (LieModel)
 open scoped commutatorElement Pointwise
 
-private theorem realizesVia_of_isoMod_of_secIsoOn {W : Type} [CommGroup W] {X : Subgroup (MulAut W)}
+public theorem realizesVia_of_isoMod_of_secIsoOn {W : Type} [CommGroup W] {X : Subgroup (MulAut W)}
     {D : FFModel} {π : D.Gam →* ↥X} {I J : Subgroup W}
     (hI : D.RealizesVia X I ⊥ π) (h : SecIsoOn X I ⊥ J ⊥) :
     D.RealizesVia X J ⊥ π := by

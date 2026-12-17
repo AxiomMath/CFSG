@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Cover59
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Lemma53
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm32Tools
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -17,24 +18,9 @@ theorem conj_mem_zStarIn {J : Subgroup X} {j z : X} (hj : j ∈ J) (hz : z ∈ z
   obtain ⟨z', hz', rfl⟩ := hz
   exact ⟨⟨j, hj⟩ * z' * ⟨j, hj⟩⁻¹, (Open.fusionZStar_normal ↥J).conj_mem z' hz' ⟨j, hj⟩, by simp⟩
 
-theorem conj_mem_oddIn {J : Subgroup X} {j d : X} (hj : j ∈ J) (hd : d ∈ oddIn J) :
-    j * d * j⁻¹ ∈ oddIn J := by
-  obtain ⟨d', hd', rfl⟩ := hd
-  have hn : (pPrimeCore 2 ↥J).Normal := inferInstance
-  exact ⟨⟨j, hj⟩ * d' * ⟨j, hj⟩⁻¹, hn.conj_mem d' hd' ⟨j, hj⟩, by simp⟩
-
-theorem oddIn_le_zStarIn (J : Subgroup X) : oddIn J ≤ zStarIn J := by
-  intro o ho
-  rw [zStarIn, GSThmB.map_fusionZStar_eq]
-  have hoJ : o ∈ J := map_subtype_le _ ho
-  refine mem_inf.mpr ⟨hoJ, mem_coreActionKernel.mpr ⟨le_normalizer hoJ, fun j hj => ?_⟩⟩
-  have h1 := conj_mem_oddIn (inv_mem hj) (inv_mem ho)
-  rw [inv_inv] at h1
-  exact mul_mem h1 ho
-
 theorem normalizer_le_normalizer_zStarIn (J : Subgroup X) :
     normalizer (J : Set X) ≤ normalizer (zStarIn J : Set X) :=
-  UnbalancedGS.normalizer_le_normalizer_map_of_characteristic J (Open.fusionZStar ↥J)
+  normalizer_le_normalizer_map_characteristic J (Open.fusionZStar ↥J)
 
 variable [Finite X]
 
@@ -55,7 +41,7 @@ theorem zStarIn_le_of_sup {K₀ K : Subgroup X} (hle : K₀ ≤ K) (hsup : K₀ 
   have h1 : k₀⁻¹ * z⁻¹ * k₀ * z ∈ oddIn K := hO (hzC k₀ hk₀)
   have hzK : z ∈ K := hle hzK₀
   have h2 : z⁻¹ * o * z ∈ oddIn K := by
-    have := conj_mem_oddIn (inv_mem hzK) ho
+    have := GrS4.conj_mem_oddIn (inv_mem hzK) ho
     rwa [inv_inv] at this
   have e : (k₀ * o)⁻¹ * z⁻¹ * (k₀ * o) * z = o⁻¹ * (k₀⁻¹ * z⁻¹ * k₀ * z) * (z⁻¹ * o * z) := by
     group
@@ -122,7 +108,7 @@ theorem commZStar_eq_sup {K₀ K : Subgroup X} (hle : K₀ ≤ K) (hsup : K₀ �
     have hj' : j ∈ ((K₀ ⊔ oddIn K : Subgroup X) : Set X) := by rw [hsup]; exact hjK
     rw [coe_mul_of_left_le_normalizer_right K₀ (oddIn K) hKN] at hj'
     obtain ⟨k₀, hk₀, o, ho, rfl⟩ := hj'
-    have hoZ : o ∈ zStarIn K := oddIn_le_zStarIn K ho
+    have hoZ : o ∈ zStarIn K := GrS4.oddIn_le_zStarIn K ho
     have hoK : o ∈ K := map_subtype_le _ ho
     have hox : o⁻¹ * x⁻¹ * o * x ∈ zStarIn K := (zStarIn_le_commZStar hxK hoZ).2
     have hk₀x : k₀⁻¹ * x⁻¹ * k₀ * x ∈ zStarIn K := by

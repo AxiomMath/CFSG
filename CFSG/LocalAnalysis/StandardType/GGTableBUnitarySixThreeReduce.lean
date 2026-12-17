@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitarySixThreeHeis
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitarySixThreeCases
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryDvdCodimTwo
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -61,7 +62,7 @@ theorem ggEndNodeAdmUnitarySixThreeInput_of_fieldType
     (by simpa using h81) hadm
   have hZ : Subgroup.center (LargeEvenProj (unitarySU 2 n K 6)) = ⊥ :=
     center_proj_eq_bot hK (by norm_num) hdq
-  have hkc := ker_eq_center_of_surjective hψ hker hZ
+  have hkc := ker_eq_center_of_surjective_of_center_eq_bot hψ hker hZ
   set ι := indAut ψ hψ hkc with hι
   have hU1' : U.map ι ≠ ⊥ := fun hbot =>
     hU1 ((Subgroup.map_eq_bot_iff_of_injective U (indAut_injective ψ hψ hkc hperf)).mp hbot)

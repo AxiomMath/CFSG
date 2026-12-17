@@ -62,6 +62,11 @@ public import CFSG.Quasithin.SteinbergCBGDTrace
 public import Certificates.Certificate8007
 public import Certificates.Certificate8008
 public import Certificates.Data.TabCo1ThreeE
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -101,7 +106,7 @@ theorem card_of_glaSmall {G : Type} [Group G] {K : Subgroup G} (h : GLASmall K) 
   · exact Or.inl (CFSG.StandardType.IOneOrthEnd.card_of_isU42 hU)
   · obtain ⟨e⟩ := hA
     exact Or.inr ((Nat.card_congr e.toEquiv).trans
-      CFSG.StandardType.IOneOrthEnd.card_alternatingGroup_six)
+      ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six)
 
 theorem three_dvd_card_of_glaSmall {G : Type} [Group G] {K : Subgroup G} (h : GLASmall K) :
     3 ∣ Nat.card ↥K := by
@@ -129,7 +134,7 @@ theorem exists_noncomm_of_glaSmall {G : Type} [Group G] {K : Subgroup G} (h : GL
 theorem center_eq_bot_of_glaSmall {G : Type} [Group G] {K : Subgroup G} (h : GLASmall K)
     (hq : CFSG.Open.IsQuasisimple ↥K) : Subgroup.center ↥K = ⊥ := by
   have := isSimpleGroup_of_glaSmall h hq
-  exact CFSG.StandardType.center_eq_bot_of_isSimpleGroup_of_nonabelian
+  exact GorensteinWalter.Helpers.center_eq_bot_of_noncommutative
     (exists_noncomm_of_glaSmall h hq)
 
 
@@ -209,7 +214,7 @@ theorem nonempty_equiv_chevTransfer {G : Type} [Group G] [Finite G] {L K : Subgr
   have hJ0 : GLAPComponent 3 (fixSubgroup (chevAut 3 L ⟨a, ha⟩)) (chevTransfer 3 L K) :=
     glaPComponent_chevTransfer Nat.prime_three ha hap hKglap
   have hJ0ne : chevTransfer 3 L K ≠ ⊥ :=
-    CFSG.HardMathSupport.Solomon.LocalBalance.glaPComponent_ne_bot hJ0
+    MovingAround.glaPComponent_ne_bot' hJ0
   let eK : ↥(K.subgroupOf L) ≃* ↥K := Subgroup.subgroupOfEquivOfLe hKL
   have : IsSimpleGroup ↥(K.subgroupOf L) := eK.isSimpleGroup_congr.mpr hKsimple
   let π : ↥(K.subgroupOf L) →* PSimple 3 L :=
@@ -353,12 +358,12 @@ theorem alphaRed_holds : AlphaRed := by
         hcenPS ⟨hB2, hG2, hTw⟩ hinDiag
   let J0 : Subgroup (PSimple 3 L) := chevTransfer 3 L K
   have hd3p : IsPGroup 3 (Subgroup.zpowers d0) :=
-    CFSG.LocalAnalysis.GLTheoremA.isPGroup_zpowers_of_pow_eq_one hd3
+    ggIsPGroup_zpowers hd3
   have hJ0glap : GLAPComponent 3 (fixSubgroup (chevAut 3 L ⟨d0, hdN⟩)) J0 :=
     CFSG.LocalAnalysis.GLTheoremA.glaPComponent_chevTransfer Nat.prime_three hdN hd3p hKglap
   obtain ⟨eKJ⟩ := nonempty_equiv_chevTransfer hdN hd3p hKle hKsimple hKglap
   have hqJ0 : CFSG.Open.IsQuasisimple ↥J0 :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv eKJ hKq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eKJ hKq
   have hJ0comp : CFSG.Open.IsComponentOf J0
       (fixSubgroup (chevAut 3 L ⟨d0, hdN⟩)) :=
     ⟨hJ0glap.1, hJ0glap.2.1, hqJ0⟩
@@ -413,12 +418,12 @@ theorem alphaRed_holds : AlphaRed := by
       hα0der
   have hfix : fixSubgroup α = (fixSubgroup (chevAut 3 L ⟨d0, hdN⟩)).map e.toMonoidHom := by
     dsimp only [α]
-    exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr e _
+    exact MovingAround.Inputs256k.fixSubgroup_congr_k e _
   have hJglap : GLAPComponent 3 (fixSubgroup α) J := by
     have h := CFSG.HardMathSupport.Dickson.I271.glaPComponent_map_equiv Nat.prime_three e hJ0glap
     simpa only [J, hfix] using h
   have hJcomp : CFSG.Open.IsComponentOf J (fixSubgroup α) := by
-    have h := CFSG.Fischer.Classification.Recognition.IsComponentOf.map_mulEquiv e hJ0comp
+    have h := S2MathAs3_1619Final.ltrspb3b_isComponentOf_map e hJ0comp
     simpa only [J, hfix] using h
   have hJsmall : HStdExcl.SmallOrd J := by
     have hcard := CFSG.Fischer.Classification.Recognition.card_quotient_center_map_mulEquiv e J0

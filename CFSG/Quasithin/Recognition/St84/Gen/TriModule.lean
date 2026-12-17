@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.GF2n.Smith81.TiD3KForm
 public import CFSG.Quasithin.Background.Harris.L2.Numerics
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 

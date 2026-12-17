@@ -1,16 +1,16 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BThirteenGroup
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.HardMathSupport.Dickson.Sec6.I1431
 
 open Subgroup CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BThirteen
-
-theorem orderOf_conj_eq' {H : Type*} [Group H] (c x : H) : orderOf (c * x * c⁻¹) = orderOf x := by
-  have : c * x * c⁻¹ = (MulAut.conj c) x := by simp [MulAut.conj_apply]
-  rw [this, MulEquiv.orderOf_eq]
 
 section Fix
 
@@ -28,7 +28,7 @@ theorem thirteen_mul_card_fix_le {Γ X : Type*} [Group Γ] [Finite Γ] [MulActio
     refine Nat.card_le_card_of_injective (fun h => ⟨⟨h.1, h.2.1⟩, ?_⟩) ?_
     · show orderOf h.1 = 13
       obtain ⟨c, hc⟩ := isConj_iff.1 h.2.2
-      rw [← hc, orderOf_conj_eq', ht]
+      rw [← hc, Monster.GMS.orderOf_conj_aux, ht]
     · intro a b hab
       have := congrArg (fun z : {h : S // orderOf (h : Γ) = 13} => ((z.1 : S) : Γ)) hab
       exact Subtype.ext this
@@ -54,7 +54,7 @@ theorem exists_conj_pow_of_orderOf_thirteen {S : Type*} [Group S] [Finite S]
     (hS : ¬ 13 ^ 2 ∣ Nat.card S) {t : S} (ht : orderOf t = 13) {h : S} (hh : orderOf h = 13) :
     ∃ j : ℕ, 0 < j ∧ j < 13 ∧ ∃ σ : S, σ⁻¹ * h * σ = t ^ j := by
   have : Fact (Nat.Prime 13) := ⟨by norm_num⟩
-  obtain ⟨P, hP⟩ := CFSG.Monster.Existence.StdOdd.Cert.exists_sylow_eq_of_card_eq_prime hS
+  obtain ⟨P, hP⟩ := exists_sylow_eq hS
     (zpowers t) (by rw [Nat.card_zpowers, ht])
   have hhp : IsPGroup 13 (zpowers h) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hh, pow_one])
@@ -116,16 +116,6 @@ theorem thirteen_mul_card_orderOf_le {H : Type*} [Group H] [Finite H]
   calc 13 * Nat.card {h : H // orderOf h = 13} ≤ 13 * Nat.card {h : H // IsConj y h} :=
         Nat.mul_le_mul_left 13 hcard
     _ ≤ Nat.card H := hle
-
-theorem card_isConj_mul_card_centralizer {H : Type*} [Group H] [Finite H] (t : H) :
-    Nat.card {h : H // IsConj t h} * Nat.card (centralizer ({t} : Set H)) = Nat.card H := by
-  have h1 := Subgroup.index_mul_card (centralizer ({t} : Set H))
-  rw [Subgroup.index_centralizer_eq_ncard] at h1
-  have h3 : (conjugatesOf t).ncard = Nat.card {h : H // IsConj t h} := by
-    rw [← Nat.card_coe_set_eq]
-    rfl
-  rw [h3] at h1
-  exact h1
 
 theorem le_card_of_orderOf_thirteen_two {H : Type*} [Group H] [Finite H] {K : Subgroup H} {y z : H}
     (hy : orderOf y = 13) (hz : orderOf z = 2) (hyK : y ∈ K) (hzK : z ∈ K) :

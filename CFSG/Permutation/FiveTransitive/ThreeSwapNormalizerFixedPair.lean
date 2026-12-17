@@ -2,6 +2,7 @@ module
 
 public import CFSG.Permutation.FiveTransitive.ThreeSwapExplicitElements
 public import CFSG.Permutation.FiveTransitive.ThreeSwapNormalizerConjugators
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -73,7 +74,7 @@ theorem fixed_pair {F : Type*} [Fintype F] [DecidableEq F]
     have hswap : (α t).IsSwap := by
       obtain ⟨a,b,hab,rfl⟩ := ht
       change (s * swap a b * s⁻¹).IsSwap
-      rw [ThreeSwapNormalizerConjugators.conjugate_swap]
+      rw [conjugate_swap]
       exact ⟨s a,s b,s.injective.ne hab,rfl⟩
     exact swap_cases e ⟨α t,hm⟩ hswap
   have hm0 : t0 ∈ ThreeSwapTwoGroup.subgroup e := Subgroup.subset_closure (by simp [t0])

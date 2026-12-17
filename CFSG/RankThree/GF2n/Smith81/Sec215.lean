@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Smith81.Bridge
 public import CFSG.RankThree.GF2n.Smith81.Sec2Defs
 public import CFSG.RankThree.GF2n.Smith81.TiFusion
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -39,7 +41,7 @@ theorem local_of_global_M (H : StrothHyp M Q Z) {z : G} (hz : z ∈ Z) (hz1 : z 
   have hsM : c⁻¹ * s * c ∈ M := mem_M_of_commute_Z H hz hz1 (hcomm s hsv).eq
   have hord : orderOf (c⁻¹ * u * c * (c⁻¹ * s * c)) = orderOf (u * s) := by
     have e : c⁻¹ * u * c * (c⁻¹ * s * c) = c⁻¹ * (u * s) * c⁻¹⁻¹ := by group
-    rw [e, CFSG.Timmesfeld.CorB.orderOf_conj]
+    rw [e, Monster.GMS.orderOf_conj_aux]
   refine ⟨?_, fun h4 => ?_⟩
   · have := h213.2.1 _ ⟨hu', huM⟩ _ ⟨hs', hsM⟩
     rwa [hord] at this

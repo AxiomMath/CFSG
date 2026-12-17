@@ -10,8 +10,8 @@ namespace CFSG.Monster.B.TwoA.Unitary
 open CFSG.Fischer Matrix Module
 open CFSG.Monster.B.Classical.UnitarySix (bar bar_bar bar_zero bar_one mul_bar_of_ne_zero)
 open CFSG.Monster.B.TwoA.Amalgam (semMap semMap_add semMap_smul semMap_injective hU_semMap
-  coe_sigmaAct exists_sigma_rep mem_sigmaAct_iff barPowF barPowF_zero_right sigmaAct_sigmaAct_inv
-  e6 e6_ne_zero Rsp suElt finrank_sigmaAct)
+  coe_sigmaAct exists_sigma_rep mem_sigmaAct_iff barPowF barPowF_zero_right e6 e6_ne_zero Rsp suElt
+  finrank_sigmaAct)
 open CFSG.Monster.B.Classical.UnitaryPanels (exists_eq_span_singleton_of_finrank_eq_one)
 
 @[expose] def uTransvMat (v : V6) : Matrix (Fin 6) (Fin 6) F4 :=
@@ -114,7 +114,7 @@ theorem transvSig_mul_rep
               (⟨(g : SUh ⧸ Zh), Multiplicative.ofAdd ε⟩ * transvSig (semMap g ε v)))
               (⟨(g : SUh ⧸ Zh), Multiplicative.ofAdd ε⟩ * transvSig (semMap g ε v))⁻¹ := by
             rw [sigmaAct_mul (plane j) (transvSig v), hset, ← sigmaAct_mul (plane j)]
-        _ = plane j := sigmaAct_sigmaAct_inv _ _
+        _ = plane j := sigmaAct_inv_cancel _ _
   exact mul_inv_eq_one.1 h1
 
 theorem transvSig_conj

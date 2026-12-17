@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.B27ContradictionH
 public import CFSG.GH74.QTGen4.Recog.G23.P7.Leaf.B27ContradictionD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -18,7 +20,7 @@ variable {H H₁ H₂ : Subgroup G} {e : Fin 6 → G}
 
 theorem e4_z_comm (hone : G23One H H₁ H₂) (hlet : HLetters H H₁ H₂ e) :
     Commute (e 4) (zOf e) :=
-  zOf_central hone hlet (e 4) (e4_mem_H hlet)
+  zOf_central hone hlet (e 4) (MS.letters_mem_H hlet)
 
 theorem Esub_comm_gen (hone : G23One H H₁ H₂) (hlet : HLetters H H₁ H₂ e) :
     ∀ x ∈ Esub e, Commute x (e 4) ∧ Commute x (zOf e) := by
@@ -56,7 +58,7 @@ theorem Esub_sq (hone : G23One H H₁ H₂) (hlet : HLetters H H₁ H₂ e) :
   | mem x hx =>
     rcases hx with rfl | rfl
     · exact e4_sq hlet
-    · exact zOf_mul_self hone hlet
+    · exact zOf_sq hone hlet
   | one => exact one_mul 1
   | mul x y hxm hym h1 h2 =>
     have hc : Commute x y := Esub_comm hone hlet x hxm y hym
@@ -110,13 +112,13 @@ theorem Esub_card (hone : G23One H H₁ H₂) (hlet : HLetters H H₁ H₂ e) [F
     Nat.card ↥(Esub e) = 4 := by
   have hc : e 4 * zOf e = zOf e * e 4 := e4_z_comm hone hlet
   have hA : Subgroup.zpowers (e 4) ≤ Subgroup.normalizer (Subgroup.zpowers (zOf e) : Set G) := by
-    refine Subgroup.zpowers_le.mpr (mem_normalizer_of_conj_le ?_)
+    refine Subgroup.zpowers_le.mpr (od_mem_normalizer_of_conj_subset ?_)
     intro x hx
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     have h1 : e 4 * zOf e * (e 4)⁻¹ = zOf e := mul_inv_eq_iff_eq_mul.mpr hc
     rw [← conj_zpow, h1]
     exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers _) _
-  have hprod := card_sup_mul_card_inf (Subgroup.zpowers (e 4)) (Subgroup.zpowers (zOf e)) hA
+  have hprod := card_sup_mul_card_inf_of_normalizing (Subgroup.zpowers (e 4)) (Subgroup.zpowers (zOf e)) hA
   rw [zpowers_e4_inf_z hone hlet, Subgroup.card_bot, Nat.card_zpowers, Nat.card_zpowers,
     orderOf_e4 hone hlet, orderOf_zOf hone hlet, ← Esub_eq_sup hone hlet] at hprod
   omega
@@ -130,7 +132,7 @@ theorem card_centralizer_involution [Finite G] (hone : G23One H H₁ H₂) (hlet
     ext x
     rw [Subgroup.mem_centralizer_iff, mem_H_iff_zOf hone hlet]
     simp only [Set.mem_singleton_iff, forall_eq]
-  rw [← hc, card_centralizer_conj, hcz, hF.card_H]
+  rw [← hc, LocalAnalysis.GLTheoremA.I1416Rows.card_centralizer_conj', hcz, hF.card_H]
 
 theorem card_centralizer_inf_dvd_nine [Finite G] (hone : G23One H H₁ H₂) (hlet : HLetters H H₁ H₂ e)
     (hF : HFacts H H₁ H₂ e) (hO : OneClass e) (S : Subgroup G) (hS : Nat.card ↥S ∣ 3 ^ 10)

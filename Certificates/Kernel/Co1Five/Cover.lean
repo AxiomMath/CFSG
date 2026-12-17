@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.Co1Five.Nodes
 public import Certificates.Kernel.Co1Seven.Cover
 public import CFSG.Certificates.Kernel.Co1Seven.ForestSound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -11,13 +12,6 @@ set_option maxRecDepth 400000
 namespace CertificateChecks.KernelCo1Five
 
 open CFSG.KC.Co1Cl CFSG.KC.Co1B CFSG.Sporadic.Co1Schreier CFSG.StandardType.SporadicShape
-
-theorem val_five : (Nat.card ↥GA).factorization 5 = 4 := by
-  rw [card_GA_eq]
-  have e : (4157776806543360000 : ℕ) = 5 ^ 4 * 6652442890469376 := by norm_num
-  rw [e, Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
-    Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 
 
 theorem zA_comm : nodeG 10139 * nodeG 21050 = nodeG 21050 * nodeG 10139 := by
@@ -86,14 +80,14 @@ theorem out_mem {j n : Nat} {L : List Nat} (hj : j < CH.length) (hS : (CH.getD j
 
 theorem closure_A : Subgroup.closure ({nodeG 0, nodeG 1} : Set ↥GA) = ⊤ := by
   rw [nodeG_A₁, nodeG_A₂]
-  exact KernelCo1Seven.closure_pair_eq_top GA A₁_mem A₂_mem GA_eq
+  exact CFSG.closure_pair_eq_top GA A₁_mem A₂_mem GA_eq
 
 theorem gen_of {x₀ : ↥GA} {L : List Nat} {na nb : Nat}
     (ha : nodeG na ∈ Subgroup.closure {z | ∃ s ∈ L, nodeG s = z}) (hna : nodeG na = nodeG 0)
     (hb : nodeG nb ∈ Subgroup.closure {z | ∃ s ∈ L, nodeG s = z}) (hnb : nodeG nb = nodeG 1)
     (hU : ∀ s ∈ L, nodeG s ∈ QS ∨ ∃ g y, y ∈ QS ∧ x₀ * g = g * y ∧ nodeG s * y = y * nodeG s)
     {x : ↥GA} (hx : IsConj x₀ x) : SporKRestGenerating 5 x := by
-  have := finite_GA
+  have := CFSG.HardMathSupport.Foote.E27.Co1S0.finite_GA
   rw [hna] at ha
   rw [hnb] at hb
   refine @sporKRest_generating_of_seeds ↥GA (Subgroup.toGroup GA) this 5 (by norm_num)
@@ -165,7 +159,7 @@ theorem GN_lt : ∀ g < GN.length, GN.getD g 0 < 21365 := by
 
 theorem complete (s : ↥GA) (hs : orderOf s = 5) :
     ∃ r ∈ [nodeG 21050, nodeG 21088, nodeG 21119], IsConj r s := by
-  have := finite_GA
+  have := CFSG.HardMathSupport.Foote.E27.Co1S0.finite_GA
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   have hsne : s ≠ 1 := by
     rintro rfl

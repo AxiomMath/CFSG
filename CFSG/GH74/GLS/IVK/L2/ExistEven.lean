@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.IVK.L2.ExistEvenAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple_2
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -125,7 +128,7 @@ theorem exists_notation_of_even (hF : L2Field F) (hev : Even (Nat.card (fieldAut
   have hdisj : Disjoint A' (zpowers ψ) :=
     (disjoint_iff.mpr (innDiagSub_inf_fieldAutSub e)).mono hA'D (zpowers_le.mpr hψF)
   have hM'card : Nat.card ↥(A' ⊔ zpowers ψ) = Nat.card A' * 2 ^ a := by
-    rw [card_sup_of_le_normalizer A' (zpowers ψ) (zpowers_le.mpr hψA') hdisj, Nat.card_zpowers,
+    rw [lemma101_natCard_sup_eq_mul A' (zpowers ψ) (zpowers_le.mpr hψA') hdisj, Nat.card_zpowers,
       hψo]
   obtain ⟨T₀, hT₀⟩ : ∃ T₀ : Subgroup (MulAut K),
       T₀ = (Q'' : Subgroup ↥(A' ⊔ zpowers ψ)).map (A' ⊔ zpowers ψ).subtype := ⟨_, rfl⟩
@@ -190,7 +193,7 @@ theorem exists_notation_of_even (hF : L2Field F) (hev : Even (Nat.card (fieldAut
     exact inf_le_right
   have hDfac : (Nat.card ↥(innDiagSub e)).factorization 2 = (Nat.card K).factorization 2 + 1 := by
     rw [card_innDiagSub e hF, Nat.factorization_mul (by norm_num) hKpos.ne']
-    simp only [Finsupp.add_apply]
+    simp only [add_apply]
     have h3 : (2 : ℕ).factorization 2 = 1 := by
       rw [Nat.factorization_def _ Nat.prime_two]; exact Nat.Prime.multiplicity_self
     rw [h3]

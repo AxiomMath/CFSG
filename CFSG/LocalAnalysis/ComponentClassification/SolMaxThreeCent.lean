@@ -1,10 +1,11 @@
 module
 
-public import Certificates.Certificate22259
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSixGenBase
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.Prop
+import Certificates.Kernel.SolMax.ThreeCentF
+public import Certificates.Data.SolMaxThreeCent
 
 public section
 
@@ -18,13 +19,13 @@ namespace ThreeCent
 open SixGen
 
 theorem threeCentSupp_eq {t : Tab} {g : Perm (Fin 9)} (ht : TabRep t g) :
-    threeCentSupp t = g.support.card := by
+    threeCentSupp t = g.supportFinset.card := by
   classical
   rw [threeCentSupp, countBelow_eq]
   have h1 : (Finset.range 9).filter (fun k => (t[k]! != k) = true) =
-      g.support.map Fin.valEmbedding := by
+      g.supportFinset.map Fin.valEmbedding := by
     ext k
-    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_map, Perm.mem_support,
+    simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_map, Perm.mem_supportFinset_iff,
       Fin.valEmbedding_apply, bne_iff_ne, ne_eq]
     constructor
     · rintro ⟨hk, hne⟩
@@ -38,10 +39,10 @@ theorem threeCentSupp_eq {t : Tab} {g : Perm (Fin 9)} (ht : TabRep t g) :
 theorem threeCentCaseOK_spec {c : Swaps × List Swaps × Nat}
     (hcard : Nat.card (centralizer {permOf c.1}) = c.2.2) (h : threeCentCaseOK c = true) :
     (∀ y ∈ centralizer {permOf c.1}, y * y ≠ 1 → y * y * (y * y) = 1 →
-      y.support.card < 6 ∨ (y * y).support.card < 6) ∧
+      y.supportFinset.card < 6 ∨ (y * y).supportFinset.card < 6) ∧
     ∀ a ∈ centralizer {permOf c.1}, ∀ b ∈ centralizer {permOf c.1}, a * a = 1 → b * b = 1 →
-      a ≠ 1 → b ≠ 1 → 6 ≤ a.support.card → 6 ≤ b.support.card → a ≠ b → a * b = b * a →
-      (a * b).support.card < 6 := by
+      a ≠ 1 → b ≠ 1 → 6 ≤ a.supportFinset.card → 6 ≤ b.supportFinset.card → a ≠ b → a * b = b * a →
+      (a * b).supportFinset.card < 6 := by
   classical
   simp only [threeCentCaseOK, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨hcg, hok⟩, hsz⟩, hZ4⟩, hV4⟩ := h
@@ -81,7 +82,7 @@ theorem threeCentCaseOK_spec {c : Swaps × List Swaps × Nat}
     obtain ⟨tb, htb, hrepb⟩ := htab b hb
     have hbig : ∀ (t : Tab) (x : Perm (Fin 9)), t ∈ (enumBFS 9
         (c.2.1.map fun l => tabOf (permOf l)).toArray c.2.2).tabs.toList → TabRep t x →
-        x * x = 1 → x ≠ 1 → 6 ≤ x.support.card →
+        x * x = 1 → x ≠ 1 → 6 ≤ x.supportFinset.card →
         t ∈ ((enumBFS 9 (c.2.1.map fun l => tabOf (permOf l)).toArray c.2.2).tabs.filter
           fun a => comp 9 a a == idTab 9 && !(a == idTab 9) && 6 ≤ threeCentSupp a) := by
       intro t x ht hrep hx2 hx1 hx6
@@ -109,11 +110,11 @@ theorem threeCentCaseOK_spec {c : Swaps × List Swaps × Nat}
     · rwa [← threeCentSupp_eq (hrepa.comp hrepb)]
 
 theorem cycleType_fin_nine_of_pow_three {w : Perm (Fin 9)} {k : ℕ} (h3 : w ^ 3 = 1) (h1 : w ≠ 1)
-    (hs : w.support.card = 3 * k) : w.cycleType = Multiset.replicate k 3 := by
+    (hs : w.supportFinset.card = 3 * k) : w.cycleType = Multiset.replicate k 3 := by
   have hw : orderOf w = 3 := orderOf_eq_prime h3 h1
   obtain ⟨n, hn⟩ := Perm.cycleType_prime_order (σ := w) (by rw [hw]; norm_num)
   rw [hw] at hn
-  have hsum : w.support.card = 3 * (n + 1) := by
+  have hsum : w.supportFinset.card = 3 * (n + 1) := by
     rw [← Perm.sum_cycleType, hn, Multiset.sum_replicate, smul_eq_mul, mul_comm]
   rw [hn]
   congr 1
@@ -125,16 +126,16 @@ open ThreeCent SixGen
 
 theorem card_le_two_of_centralizer_three {u : Perm (Fin 9)}
     (hu : orderOf u = 3) {Y : Subgroup (Perm (Fin 9))} (hYu : Y ≤ centralizer {u})
-    (hY2 : IsPGroup 2 Y) (hY6 : ∀ y ∈ Y, y ≠ 1 → 6 ≤ y.support.card) : Nat.card Y ≤ 2 := by
+    (hY2 : IsPGroup 2 Y) (hY6 : ∀ y ∈ Y, y ≠ 1 → 6 ≤ y.supportFinset.card) : Nat.card Y ≤ 2 := by
   classical
-  have hc := Certificates.certificate22259
+  have hc := CertificateChecks.KernelSolMax.ThreeCent.threeCent_true
   rw [threeCentCheck, List.all_eq_true] at hc
   obtain ⟨n, hn⟩ := Perm.cycleType_prime_order (σ := u) (by rw [hu]; norm_num)
   rw [hu] at hn
-  have hsum : u.support.card = 3 * (n + 1) := by
+  have hsum : u.supportFinset.card = 3 * (n + 1) := by
     rw [← Perm.sum_cycleType, hn, Multiset.sum_replicate, smul_eq_mul, mul_comm]
-  have hle : u.support.card ≤ 9 := by
-    have := Finset.card_le_univ u.support
+  have hle : u.supportFinset.card ≤ 9 := by
+    have := Finset.card_le_univ u.supportFinset
     rwa [Fintype.card_fin] at this
   obtain ⟨c, hcmem, hct, hcard⟩ : ∃ c ∈ threeCentCases, (permOf c.1).cycleType = u.cycleType ∧
       Nat.card (centralizer {permOf c.1}) = c.2.2 := by
@@ -167,8 +168,8 @@ theorem card_le_two_of_centralizer_three {u : Perm (Fin 9)}
     calc π * y * π⁻¹ * (π * u * π⁻¹) = π * (y * u) * π⁻¹ := by group
       _ = π * (u * y) * π⁻¹ := by rw [h1]
       _ = π * u * π⁻¹ * (π * y * π⁻¹) := by group
-  have hsupp : ∀ y : Perm (Fin 9), (π * y * π⁻¹).support.card = y.support.card :=
-    fun y => Perm.card_support_conj
+  have hsupp : ∀ y : Perm (Fin 9), (π * y * π⁻¹).supportFinset.card = y.supportFinset.card :=
+    fun y => Perm.card_supportFinset_conj
   have hconj_ne : ∀ y : Perm (Fin 9), y ≠ 1 → π * y * π⁻¹ ≠ 1 := fun y hy h => hy (by
     have := congrArg (fun z => π⁻¹ * z * π) h
     simpa [mul_assoc] using this)

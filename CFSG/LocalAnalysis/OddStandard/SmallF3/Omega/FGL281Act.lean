@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FGL281Grp
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -57,7 +58,7 @@ theorem fgQuotAct_eq_one_iff {L : Subgroup G} (hL : commutator ↥L = ⊤)
       exact QuotientGroup.eq.mp h1
     have hcomm : ∀ a b : ↥L, φ ⁅a, b⁆ = ⁅a, b⁆ := by
       intro a b
-      have key := fg_comm_mul_central (a := a) (b := b) (hφmk a) (hφmk b)
+      have key := CFSG.commutatorElement_mul_center (d := a) (d' := b) (hφmk a) (hφmk b)
       rw [mul_inv_cancel_left, mul_inv_cancel_left] at key
       rw [map_commutatorElement]
       exact key

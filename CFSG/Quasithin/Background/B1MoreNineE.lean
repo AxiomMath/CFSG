@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.B1MoreNineD
 public import CFSG.Quasithin.Background.D2Offenders
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -70,7 +72,7 @@ theorem conj_mem_factor {M : Type*} [CommGroup M] [Finite M] {X F A' : Subgroup 
         _ = (x * x) * (a * a) := by group
         _ = 1 := by rw [hx2, ha2, one_mul]
     have h1 : f * a * f⁻¹ * a⁻¹ = 1 :=
-      eq_one_of_odd_orderOf_of_pow (hFodd _ hc) (k := 1) (by simpa using hsq)
+      eq_one_of_odd_orderOf (hFodd _ hc) (n := 1) (by simpa using hsq)
     have h2 : f * a * f⁻¹ = a := mul_inv_eq_one.1 h1
     rw [h2]
     exact hAH₀ ha
@@ -182,7 +184,7 @@ theorem local_structure [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (P : B19Loc G A) 
     apply Subgroup.map_injective (Wsub G A).subtype_injective
     rw [h1, Subgroup.map_top, Subgroup.range_subtype]
   have hW4 : Nat.card ↥(Wsub G A) = 4 := by
-    have hle : commV (Fbar G A) ≤ commV H₀ := commV_mono hF_le
+    have hle : commV (Fbar G A) ≤ commV H₀ := H13.Mat.commV_mono_mat hF_le
     have htop : commV H₀ = ⊤ := top_le_iff.1 (hcommF ▸ hle)
     rw [← hc4, htop, Subgroup.card_top]
   have hns : ¬ IsStrongFFStarOffender (autSub G (Wsub G A)) (autSub A (Wsub G A)) := by
@@ -197,7 +199,7 @@ theorem local_structure [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (P : B19Loc G A) 
     exact this
   have hC : Csub G A = ⊤ := by
     show fixV (Bsub G A) = ⊤
-    rw [hB, B1.fixV_bot]
+    rw [hB, S146zU.UF0.fixV_bot]
   have hWcomm : Wsub G A = commV (FAsub G A) := by
     show commSub (Csub G A) (FAsub G A) = _
     rw [hC, commV_eq_commSub]
@@ -209,7 +211,7 @@ theorem local_structure [Finite V] (hV : ∀ v : V, v ^ 2 = 1) (P : B19Loc G A) 
   have hHtop : ∀ ψ : MulAut ↥(Wsub G A), ψ ∈ Hbar G A := by
     intro ψ
     have htop : commV H₀ = ⊤ := by
-      have hle : commV (Fbar G A) ≤ commV H₀ := commV_mono hF_le
+      have hle : commV (Fbar G A) ≤ commV H₀ := H13.Mat.commV_mono_mat hF_le
       exact top_le_iff.1 (hcommF ▸ hle)
     have := mem_of_actsAsNaturalL2_top (htop ▸ hnat H₀ hH₀) ψ
     rw [hHeq]

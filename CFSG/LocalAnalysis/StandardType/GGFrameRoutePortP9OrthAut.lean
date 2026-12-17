@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.StandardType.GGFrameRoutePortP9N3
 import CFSG.LocalAnalysis.StandardType.GGAutomizerEquiv
 import CFSG.LocalAnalysis.StandardType.GGFrameRoutePortP9Norm
 import CFSG.LocalAnalysis.GLTheoremA.CatB.I131T1
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -121,7 +122,7 @@ theorem card_automizer_native_orth_dvd (hQ : GoodQ Q₀) (hind : OmegaTwoAutIndu
     rw [← Nat.card_congr (Subgroup.centerCongr (statedOmegaEquivDerived hq)).toEquiv,
       center_statedOmega_eq_bot_of_goodQ hQ, Subgroup.card_bot]
   have hc : Function.Injective (MulAut.conj : R →* MulAut R) :=
-    CFSG.LocalAnalysis.GLTheoremA.I131.conj_injective_of_center_eq_bot hZR
+    conj_inj_of_center_bot hZR
   let E₁ := orthAutAux_torus hq e Bs
   let A := E₁.map (MulAut.conj : R →* MulAut R)
   let ιE : E₁ →* MulAut R := (MulAut.conj : R →* MulAut R).comp E₁.subtype

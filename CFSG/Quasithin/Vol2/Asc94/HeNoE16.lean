@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Asc94.Defs
 public import CFSG.Sporadic.He
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.Quasithin.A94
 
 @[expose] def He_order : Prop :=
   ∀ X : Subgroup CFSG.Blueprint.NativeSporadic.He, 2 ^ 10 * 3 ^ 2 * 5 * 7 ∣ Nat.card X → X = ⊤
-
-private theorem card_gl_four_two : Nat.card (GL (Fin 4) (ZMod 2)) = 20160 := by
-  rw [Matrix.card_GL_field, Fin.prod_univ_four, ZMod.card]
-  rfl
 
 private theorem dvd_card_of_surj {G : Type} [Group G] (E N : Subgroup G) (hEN : E ≤ N)
     (hEC : E ≤ Subgroup.centralizer (E : Set G)) (hE16 : Nat.card E = 16)
@@ -34,7 +31,7 @@ private theorem dvd_card_of_surj {G : Type} [Group G] (E N : Subgroup G) (hEN : 
     rwa [hE'] at h1
   have hidx : φ.ker.index = 20160 := by
     rw [Subgroup.index_ker, (MonoidHom.range_eq_top).2 hφs, Subgroup.card_top,
-      card_gl_four_two]
+      card_GL_four_two]
   have hcardN : Nat.card N = Nat.card φ.ker * 20160 := by
     rw [← hidx, Subgroup.card_mul_index]
   rw [hcardN, show 2 ^ 10 * 3 ^ 2 * 5 * 7 = 16 * 20160 by norm_num]

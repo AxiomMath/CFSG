@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.GOrbLeviRad
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.GOrbSmall
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsideParabolicEscape.MinParND
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.GOrbEdgeAux
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Quasithin.Background.E1Amb
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -67,7 +71,7 @@ theorem quasisimpleModTwoNonab_of_edgeLevi (h : BorelQuotient D n H π M) {u v :
     exact (Subgroup.map_sup U L π).symm
   have hPT : E.map π ≤ twoResidual (U.map π ⊔ L.map π) := by
     rw [hW]
-    exact (Subgroup.map_mono (f := π) (EdgeAux.twoResidual_mono_aux hLN)).trans
+    exact (Subgroup.map_mono (f := π) (E1.twoResidual_mono hLN)).trans
       (EdgeAux.map_twoResidual_le_aux π (unipJ D {u, v}))
   have hPq : IsQuasisimpleTwoNonab ↥(E.map π) := by
     let ψ : ↥E →* ↥(E.map π) :=
@@ -125,7 +129,7 @@ theorem quasisimpleModTwoNonab_of_simple {Y : Type} [Group Y] [Finite Y] {L : Su
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
         ((pElementSubgroup 2 L).subgroupOf L) with h0 | h1
     · exfalso
-      obtain ⟨j, hj⟩ := EdgeAux.orderOf_two_pow_of_mem hQ2 ha
+      obtain ⟨j, hj⟩ := orderOf_two_pow_of_mem hQ2 ha
       have haL : (a : Y) ∈ pElementSubgroup 2 L :=
         Subgroup.subset_closure ⟨a.2, j, (Subgroup.orderOf_coe a).trans hj⟩
       have hmem : a ∈ (pElementSubgroup 2 L).subgroupOf L := Subgroup.mem_subgroupOf.2 haL
@@ -199,6 +203,6 @@ theorem exists_nonabelian_two_of_adj (h : BorelQuotient D n H π M) {j k : Fin D
   have hodd : Odd (orderOf ⁅a, c⁆) := Odd.of_dvd_nat h.odd (orderOf_dvd_of_pow_eq_one hzM)
   obtain ⟨r, hr⟩ := hU2 ⟨⁅a, c⁆, hzc⟩
   have hr' : ⁅a, c⁆ ^ 2 ^ r = 1 := congrArg Subtype.val hr
-  exact commutatorElement_eq_one_iff_mul_comm.1 (EdgeAux.eq_one_of_odd_orderOf_of_pow_two hodd hr')
+  exact commutatorElement_eq_one_iff_mul_comm.1 (eq_one_of_odd_orderOf hodd hr')
 
 end CFSG.AGLEmbeddingD2.Tits.GN516.Edge

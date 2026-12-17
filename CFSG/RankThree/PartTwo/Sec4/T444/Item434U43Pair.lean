@@ -88,9 +88,6 @@ theorem inSub_e9Elems {H : Subgroup SUg} {a b : List ℕ} (ha : InSub H a) (hb :
     · rw [h]; exact hb.sq
   exact hx'.mul hy'
 
-theorem size_pElemsOf (a b : List ℕ) : (pElemsOf (zaList a) b).size = 27 := by
-  simp [pElemsOf, zaList]
-
 theorem getD_mem_array {α : Type*} (arr : Array α) (d : α) {t : ℕ} (ht : t < arr.size) :
     arr.getD t d ∈ arr := by
   rw [Array.getD_eq_getD_getElem?, Array.getElem?_eq_getElem ht, Option.getD_some]
@@ -452,7 +449,7 @@ theorem pair_dichotomy (hsyl : uSylCheck = true) (hcls : uClassCheck = true)
     inSub_pElemsOf (inSub_zaList ((inSub_uAt_iff hsyl hzlt).mpr hz)
       ((inSub_uAt_iff hsyl hia).mpr haP)) ((inSub_uAt_iff hsyl hib).mpr hbP)
   rcases hOKE with hg | hbd
-  · exact Or.inl (pairGood_spec hsyl hrt hk (size_pElemsOf _ _) hall hg)
+  · exact Or.inl (pairGood_spec hsyl hrt hk (KC.U43.els_size _ _) hall hg)
   · exact Or.inr (pairBad_spec hsyl hbad hall hbd)
 
 end CFSG.RankThree.PartTwo.Sec4.Item434RemU43

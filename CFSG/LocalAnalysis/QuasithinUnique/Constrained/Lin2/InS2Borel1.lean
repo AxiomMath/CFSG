@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2Syl
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -10,16 +12,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
 variable {G : Type} [Group G] [Finite G] {T M H S L D : Subgroup G} {n : ℕ} {t : G}
   {M₀ : Subgroup G} {x₀ : G} {q : ℕ} {W : Subgroup G}
-
-theorem mem_normalizer_of_conj_mem {X : Subgroup G} {a : G} (h : ∀ y ∈ X, a * y * a⁻¹ ∈ X) :
-    a ∈ Subgroup.normalizer (X : Set G) := by
-  have hle : conjR X a⁻¹ ≤ X := fun y hy => by
-    have h1 := h _ (mem_conjR.1 hy)
-    have e : a * (a⁻¹ * y * a⁻¹⁻¹) * a⁻¹ = y := by group
-    rwa [e] at h1
-  have heq : conjR X a⁻¹ = X := eq_of_le_of_card_le' hle (by rw [card_conjR])
-  have := conjR_eq_self_iff.1 heq
-  simpa using Subgroup.inv_mem _ this
 
 namespace S2Base
 
@@ -35,7 +27,7 @@ theorem coord₂ : ∃ (F : Type) (_ : Field F) (_ : Fintype F),
   exists_adapted (by have := B.hn; omega) B.hlin₂ B.isSylowTwoOf_R₂
 
 theorem R_isPGroup : IsPGroup 2 (thompsonJ S) :=
-  B.cs.sylow.isPGroup.to_le (thompsonJ_le_self S)
+  B.cs.sylow.isPGroup.to_le (Setup.Campbell.thompsonJ_le_self' S)
 
 theorem P_inf_L : (S ⊓ conjJoin S L) ⊓ L = thompsonJ S ⊓ L := by
   rw [B.S_inf_L₀_eq]
@@ -59,9 +51,9 @@ theorem N_P_decomp {k : G}
       ∃ b ∈ conjR L t ⊓ Subgroup.normalizer ((thompsonJ S ⊓ conjR L t : Subgroup G) : Set G),
         k = a * b := by
   have hk1 : k ∈ L ⊔ conjR L t := B.hjoin ▸ hk.1
-  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_le_normalizer B.L₂_le_normalizer_L).1 hk1
+  obtain ⟨a, ha, b, hb, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' B.L₂_le_normalizer_L).1 hk1
   refine ⟨a, ⟨ha, ?_⟩, b, ⟨hb, ?_⟩, rfl⟩
-  · refine mem_normalizer_of_conj_mem fun y hy => ?_
+  · refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
     have h1 : a * b * y * (a * b)⁻¹ = a * y * a⁻¹ := by
       have hc : b * y = y * b := (B.comm_elem y hy.2 b hb).symm
       calc a * b * y * (a * b)⁻¹ = a * (b * y) * b⁻¹ * a⁻¹ := by group
@@ -73,7 +65,7 @@ theorem N_P_decomp {k : G}
     have h3 : a * y * a⁻¹ ∈ L := L.mul_mem (L.mul_mem ha hy.2) (L.inv_mem ha)
     have := B.P_inf_L ▸ (show a * y * a⁻¹ ∈ (S ⊓ conjJoin S L) ⊓ L from ⟨h2, h3⟩)
     exact this
-  · refine mem_normalizer_of_conj_mem fun y hy => ?_
+  · refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
     have h1 : a * b * y * (a * b)⁻¹ = b * y * b⁻¹ := by
       have hc : a * y = y * a := B.comm_elem a ha y hy.2
       calc a * b * y * (a * b)⁻¹ = a * (b * y * b⁻¹) * a⁻¹ := by group

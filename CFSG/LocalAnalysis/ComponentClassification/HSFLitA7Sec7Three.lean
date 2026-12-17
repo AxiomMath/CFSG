@@ -2,6 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec7TwoE
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec7Local
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public noncomputable section
 
@@ -12,15 +20,6 @@ open CFSG Subgroup
 namespace Sec7
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem mem_normalizer_of_conj_gen [Finite X] {a g : X} (ha : g * a * g⁻¹ ∈ zpowers a) :
-    g ∈ normalizer ((zpowers a : Subgroup X) : Set X) := by
-  have hle : (zpowers a).map (MulAut.conj g).toMonoidHom ≤ zpowers a := by
-    rw [map_le_iff_le_comap]
-    exact zpowers_le.mpr ha
-  refine mem_normalizer_of_map_eq (Subgroup.eq_of_le_of_card_ge hle ?_)
-  rw [card_map_of_injective (MulAut.conj g).injective]
 
 theorem t_mem_T (S : A7Base X) : S.t ∈ S.data.T := S.B_le_T t_mem_B
 
@@ -46,7 +45,7 @@ theorem v'_E0 {e : X} (he : e ∈ C.E₀) : C.v' * e * C.v'⁻¹ = e := by
   rcases C.v'_eq with h | h <;> rw [h]
   · exact C.v_E0 he
   · rw [show C.D₁.v * S.t * e * (C.D₁.v * S.t)⁻¹ = C.D₁.v * (S.t * e * S.t⁻¹) * C.D₁.v⁻¹ by
-      group, conj_eq_of_comm (C.t_comm_E0 he), C.v_E0 he]
+      group, conj_of_comm (C.t_comm_E0 he), C.v_E0 he]
 
 theorem comm_v'_E0 {e : X} (he : e ∈ C.E₀) : C.v' * e = e * C.v' := by
   have := C.v'_E0 he
@@ -75,18 +74,18 @@ theorem v'_xy : C.v' * (C.F.xF * C.F.yF) * C.v'⁻¹ = C.F.kF * (C.F.xF * C.F.yF
   · exact C.v_xy
   · rw [show C.D₁.v * S.t * (C.F.xF * C.F.yF) * (C.D₁.v * S.t)⁻¹ =
       C.D₁.v * (S.t * (C.F.xF * C.F.yF) * S.t⁻¹) * C.D₁.v⁻¹ by group,
-      conj_eq_of_comm (S.central_of_mem_B t_mem_B C.xy_mem_T), C.v_xy]
+      conj_of_comm (S.central_of_mem_B t_mem_B C.xy_mem_T), C.v_xy]
 
 theorem wt₁_sq : C.D₂.w₁ ^ 2 = 1 := by
   have h := C.D₂.q0_holds
   rw [C.q0₂_extraspecial] at h
   exact h.1
 
-theorem wt₁_mem_Qt0 : C.D₂.w₁ ∈ C.Qt₀ := mem_sup_left (mem_sup_right (mem_zpowers _))
+theorem wt₁_mem_Qt0 : C.D₂.w₁ ∈ C.Qt₀ := Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
 
-theorem wt₁_mem_T₁ : C.D₂.w₁ ∈ C.T₁ := C.D₂.T₁_eq.ge (mem_sup_right (mem_zpowers _))
+theorem wt₁_mem_T₁ : C.D₂.w₁ ∈ C.T₁ := C.D₂.T₁_eq.ge (Subgroup.mem_sup_right (mem_zpowers _))
 
-theorem vt_mem_T₁ : C.D₂.v ∈ C.T₁ := C.D₂.T₁_eq.ge (mem_sup_left (mem_sup_right (mem_zpowers _)))
+theorem vt_mem_T₁ : C.D₂.v ∈ C.T₁ := C.D₂.T₁_eq.ge (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _)))
 
 theorem zkzk : S.z * C.F.kF * (S.z * C.F.kF) = 1 := by
   rw [← pow_two]; exact (isK_zkF C.F).sq
@@ -147,7 +146,7 @@ theorem mul_wt₁_conj {e : X} (he : e ∈ C.Et₀) :
     have hf2 : f * f = 1 := by rw [← pow_two]; exact hel.sq_eq_one f h
     have hxyzk : C.F.xF * C.F.yF * (S.z * C.F.kF) = S.z * C.F.kF * (C.F.xF * C.F.yF) :=
       (isRefl_xyF C.F).comm_B (isK_zkF C.F).mem
-    rw [hef, conj_mul_eq, hfix f h, C.wt₁_xy]
+    rw [hef, conj_mul_eq_mul_conj, hfix f h, C.wt₁_xy]
     calc f * (C.F.xF * C.F.yF) * (f * (C.F.xF * C.F.yF * (S.z * C.F.kF))) =
           (f * (C.F.xF * C.F.yF)) * (f * (C.F.xF * C.F.yF)) * (S.z * C.F.kF) := by group
       _ = S.z * C.F.kF := by
@@ -162,7 +161,7 @@ theorem v'yw_fix {e : X} (he : e ∈ S.E (C.F.xF * C.F.yF)) :
   have hconj : ∀ a, g * a * g⁻¹ = C.v' * (C.F.yF * (C.D₂.w₁ * a * C.D₂.w₁⁻¹) * C.F.yF⁻¹) *
       C.v'⁻¹ := fun a => by rw [hg]; group
   have hyB : ∀ b ∈ S.B, C.F.yF * b * C.F.yF⁻¹ = b := fun b hb =>
-    conj_eq_of_comm (C.isRefl_y.comm_B hb)
+    conj_of_comm (C.isRefl_y.comm_B hb)
   have hv'k : C.v' * C.F.kF * C.v'⁻¹ = C.F.kF := C.v'_E0 C.k_mem_E0
   have hv'z : C.v' * S.z * C.v'⁻¹ = S.z := C.v'_E0 C.z_mem_E0
   have hkxy : C.F.kF * (C.F.xF * C.F.yF) = C.F.xF * C.F.yF * C.F.kF := kF_comm C.F C.xy_mem_T
@@ -171,12 +170,12 @@ theorem v'yw_fix {e : X} (he : e ∈ S.E (C.F.xF * C.F.yF)) :
   have hkz : C.F.kF * S.z = S.z * C.F.kF := commute_of_mem_B (kF_mem_B C.F) z_mem_B
   refine fix_E_of_fix C.F (C.F.xF * C.F.yF) ?_ ?_ ?_ ?_ he
   · rw [hconj, C.wt₁_z, hyB _ z_mem_B, hv'z]
-  · rw [hconj, C.wt₁_t, hyB _ (mul_mem t_mem_B (kF_mem_B C.F)), conj_mul_eq, C.v'_t, hv'k,
+  · rw [hconj, C.wt₁_t, hyB _ (mul_mem t_mem_B (kF_mem_B C.F)), conj_mul_eq_mul_conj, C.v'_t, hv'k,
       mul_assoc, C.kk, mul_one]
   · rw [hconj, C.wt₁_k, hyB _ (kF_mem_B C.F), hv'k]
   · have h2 : C.F.yF * (C.F.xF * C.F.yF * (S.z * C.F.kF)) * C.F.yF⁻¹ =
         S.z * (C.F.xF * C.F.yF) * (S.z * C.F.kF) := by
-      rw [conj_mul_eq, C.y_conj_xy, hyB _ (isK_zkF C.F).mem]
+      rw [conj_mul_eq_mul_conj, C.y_conj_xy, hyB _ (isK_zkF C.F).mem]
     have h3 : C.v' * (S.z * (C.F.xF * C.F.yF) * (S.z * C.F.kF)) * C.v'⁻¹ = C.F.xF * C.F.yF := by
       calc C.v' * (S.z * (C.F.xF * C.F.yF) * (S.z * C.F.kF)) * C.v'⁻¹ =
             (C.v' * S.z * C.v'⁻¹) * (C.v' * (C.F.xF * C.F.yF) * C.v'⁻¹) *
@@ -212,7 +211,7 @@ theorem v'y_mem_Qt0 : C.v' * C.F.yF ∈ C.Qt₀ := by
     have hsq := C.v'y_sq
     rw [hgy, hge] at hsq
     have heE := C.Et0_le_Et h
-    have he'E := C.Et0_le_Et (conj_mem_of_mem_normalizer (show C.D₂.w₁ ∈ normalizer
+    have he'E := C.Et0_le_Et (conj_mem_of_normalizer (show C.D₂.w₁ ∈ normalizer
       (C.Et₀ : Set X) from ?_) h)
     · have hcalc : e * S.t * C.D₂.w₁ * (e * S.t * C.D₂.w₁) =
           e * (C.D₂.w₁ * e * C.D₂.w₁⁻¹) * C.F.kF := by
@@ -230,7 +229,7 @@ theorem v'y_mem_Qt0 : C.v' * C.F.yF ∈ C.Qt₀ := by
       · apply S.z_ne_one
         calc S.z = S.z * C.F.kF * C.F.kF := by rw [mul_assoc, C.kk, mul_one]
           _ = 1 := hsq
-    · refine mem_normalizer_of_map_eq (Subgroup.eq_of_le_of_card_ge ?_ ?_)
+    · refine mem_normalizer_of_map_conj_eq_self (Subgroup.eq_of_le_of_card_ge ?_ ?_)
       · rw [map_le_iff_le_comap]
         intro a ha
         show C.D₂.w₁ * a * C.D₂.w₁⁻¹ ∈ C.Et₀
@@ -255,7 +254,7 @@ theorem v'yw₁'_fix {e : X} (he : e ∈ S.E (C.F.xF * C.F.yF)) :
       (C.v' * C.F.yF * C.w₁' * C.D₂.v⁻¹)⁻¹ = C.v' * (C.F.yF * (C.w₁' * (C.D₂.v⁻¹ * a *
         C.D₂.v) * C.w₁'⁻¹) * C.F.yF⁻¹) * C.v'⁻¹ := fun a => by group
   have hyB : ∀ b ∈ S.B, C.F.yF * b * C.F.yF⁻¹ = b := fun b hb =>
-    conj_eq_of_comm (C.isRefl_y.comm_B hb)
+    conj_of_comm (C.isRefl_y.comm_B hb)
   have hv'k : C.v' * C.F.kF * C.v'⁻¹ = C.F.kF := C.v'_E0 C.k_mem_E0
   have hv'z : C.v' * S.z * C.v'⁻¹ = S.z := C.v'_E0 C.z_mem_E0
   have hw'z : C.w₁' * S.z * C.w₁'⁻¹ = S.z := C.w₁'_E0 C.z_mem_E0
@@ -267,7 +266,7 @@ theorem v'yw₁'_fix {e : X} (he : e ∈ S.E (C.F.xF * C.F.yF)) :
   refine fix_E_of_fix C.F (C.F.xF * C.F.yF) ?_ ?_ ?_ ?_ he
   · rw [hconj, C.vt_inv_Et0 C.z_mem_Et0, hw'z, hyB _ z_mem_B, hv'z]
   · have i1 : C.w₁' * (S.t * (S.z * C.F.kF)) * C.w₁'⁻¹ = S.t * S.z * (S.z * C.F.kF) := by
-      rw [conj_mul_eq, C.w₁'_t, C.w₁'_E0 (mul_mem C.z_mem_E0 C.k_mem_E0)]
+      rw [conj_mul_eq_mul_conj, C.w₁'_t, C.w₁'_E0 (mul_mem C.z_mem_E0 C.k_mem_E0)]
     have i2 : C.F.yF * (S.t * S.z * (S.z * C.F.kF)) * C.F.yF⁻¹ = S.t * S.z * (S.z * C.F.kF) :=
       hyB _ (mul_mem (mul_mem t_mem_B z_mem_B) (mul_mem z_mem_B (kF_mem_B C.F)))
     have i3 : C.v' * (S.t * S.z * (S.z * C.F.kF)) * C.v'⁻¹ = S.t := by
@@ -359,7 +358,7 @@ theorem comm_w₁'_v'_mem : C.w₁' * C.v' * C.w₁'⁻¹ * C.v'⁻¹ ∈ zpower
       show C.v' * C.F.yF⁻¹ * C.v'⁻¹ = C.F.yF⁻¹ by
         rw [show C.v' * C.F.yF⁻¹ * C.v'⁻¹ = (C.v' * C.F.yF * C.v'⁻¹)⁻¹ by group,
           C.v'_E0 C.y_mem_E0],
-      conj_eq_of_comm (C.comm_E0 C.y_mem_E0 hc)]
+      conj_of_comm (C.comm_E0 C.y_mem_E0 hc)]
     exact h1
 
 theorem w₁'_sq : C.w₁' ^ 2 = C.D₁.w₁ ^ 2 := by
@@ -383,7 +382,7 @@ theorem comm_w₁'_v'_e4q8 (hq : C.D₁.q0 = .e4q8) : C.w₁' * C.v' * C.w₁'�
     exact h.1
   have h1 := C.v'yw₁'_sq
   rw [C.v'yw₁'_sq_eq, C.v'w₁'_sq, hw] at h1
-  rcases eq_one_or_eq_of_mem_zpowers z_sq C.comm_w₁'_v'_mem with h2 | h2
+  rcases mem_zpowers_of_sq z_sq C.comm_w₁'_v'_mem with h2 | h2
   · exfalso
     rw [h2, one_mul] at h1
     rcases h1 with h1 | h1
@@ -399,7 +398,7 @@ theorem comm_w₁'_v'_exc (hq : C.D₁.q0 = .exceptional) :
     exact h.1
   have h1 := C.v'yw₁'_sq
   rw [C.v'yw₁'_sq_eq, C.v'w₁'_sq, hw] at h1
-  rcases eq_one_or_eq_of_mem_zpowers z_sq C.comm_w₁'_v'_mem with h2 | h2
+  rcases mem_zpowers_of_sq z_sq C.comm_w₁'_v'_mem with h2 | h2
   · exact h2
   · exfalso
     rw [h2, ← mul_assoc, zz S, one_mul] at h1
@@ -420,14 +419,14 @@ theorem C_le : C.D₁.Q₁ ⊓ centralizer (C.D₁.D₁₁ : Set X) ≤
   intro a ha
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at ha
   rcases ha with h | h | h <;> rw [h]
-  · exact mem_sup_right (mem_zpowers _)
-  · exact mem_sup_left (mem_sup_left (mem_zpowers _))
+  · exact Subgroup.mem_sup_right (mem_zpowers _)
+  · exact Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers _))
   · rcases C.v'_eq with h' | h'
-    · rw [← h']; exact mem_sup_left (mem_sup_right (mem_zpowers _))
+    · rw [← h']; exact Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _))
     · have : C.D₁.v = C.v' * S.t⁻¹ := by rw [h']; group
       rw [this]
-      exact mul_mem (mem_sup_left (mem_sup_right (mem_zpowers _)))
-        (inv_mem (mem_sup_right (mem_zpowers _)))
+      exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _)))
+        (inv_mem (Subgroup.mem_sup_right (mem_zpowers _)))
 
 theorem w₁'_t_ne : C.w₁' * S.t ≠ S.t * C.w₁' := by
   intro h
@@ -483,10 +482,10 @@ theorem v'_mem_C₁ (hq : C.D₁.q0 = .exceptional) : C.v' ∈ C.D₁.C₁ := by
     exact mem_centralizer_singleton_iff.mp (hle hc)
   have htV : S.t ∈ normalizer (V : Set X) := by
     refine mem_normalizer_of_conj_gens ?_ ?_
-    · rw [conj_eq_of_comm (C.isRefl_y.comm_E0_t C.isK_k C.k_mem_E0)]
-      exact mem_sup_left (mem_zpowers _)
+    · rw [conj_of_comm (C.isRefl_y.comm_E0_t C.isK_k C.k_mem_E0)]
+      exact Subgroup.mem_sup_left (mem_zpowers _)
     · rw [C.t_v']
-      exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (mem_zpowers _))
   have hle : C.D₁.C₁ ≤ V := fun c hc => C.mem_of_mem_C₁ htV C.C_le hVw hc
   have hcardV : Nat.card V ≤ 4 := by
     by_cases hv : C.v' ∈ zpowers C.F.kF
@@ -502,7 +501,7 @@ theorem v'_mem_C₁ (hq : C.D₁.q0 = .exceptional) : C.v' ∈ C.D₁.C₁ := by
       exact (C.comm_v'_E0 ((zpowers_le.mpr C.k_mem_E0) ha))
   have heq : C.D₁.C₁ = V := Subgroup.eq_of_le_of_card_ge hle (by rw [C.D₁.card_C₁]; exact hcardV)
   rw [heq]
-  exact mem_sup_right (mem_zpowers _)
+  exact Subgroup.mem_sup_right (mem_zpowers _)
 
 theorem v'_comm_Q0 (hq : C.D₁.q0 = .exceptional) {a : X} (ha : a ∈ C.Q₀) :
     C.v' * a = a * C.v' :=
@@ -521,7 +520,7 @@ theorem v't_mem_C₁ (hq : C.D₁.q0 = .e4q8) : C.v' * S.t ∈ C.D₁.C₁ := by
     have hzv : S.z * C.v' = C.v' * S.z := (C.comm_v'_E0 C.z_mem_E0).symm
     have hzt : S.z * S.t = S.t * S.z := (C.isRefl_y.comm_E0_t C.isK_k C.z_mem_E0).symm
     have h3 : C.w₁' * (C.v' * S.t) * C.w₁'⁻¹ = C.v' * S.t := by
-      rw [conj_mul_eq, h1, C.w₁'_t]
+      rw [conj_mul_eq_mul_conj, h1, C.w₁'_t]
       calc S.z * C.v' * (S.t * S.z) = C.v' * (S.z * S.t) * S.z := by rw [hzv]; group
         _ = C.v' * S.t * (S.z * S.z) := by rw [hzt]; group
         _ = C.v' * S.t := by rw [zz S, mul_one]
@@ -538,13 +537,13 @@ theorem v't_mem_C₁ (hq : C.D₁.q0 = .e4q8) : C.v' * S.t ∈ C.D₁.C₁ := by
     have : S.t * (C.v' * S.t) * S.t⁻¹ = C.F.kF * (C.v' * S.t) := by
       rw [show S.t * (C.v' * S.t) * S.t⁻¹ = (S.t * C.v' * S.t⁻¹) * S.t by group, C.t_v',
         mul_assoc]
-    refine mem_normalizer_of_conj_gen ?_
+    refine mem_normalizer_zpowers_of_conj_mem ?_
     rw [this]; exact mul_mem hkV (mem_zpowers _)
   have hCV : C.D₁.Q₁ ⊓ centralizer (C.D₁.D₁₁ : Set X) ≤ V ⊔ zpowers S.t := by
-    refine C.C_le.trans (sup_le (sup_le (zpowers_le.mpr (mem_sup_left hkV))
+    refine C.C_le.trans (sup_le (sup_le (zpowers_le.mpr (Subgroup.mem_sup_left hkV))
       (zpowers_le.mpr ?_)) le_sup_right)
     rw [show C.v' = (C.v' * S.t) * S.t⁻¹ by group]
-    exact mul_mem (mem_sup_left (mem_zpowers _)) (inv_mem (mem_sup_right (mem_zpowers _)))
+    exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (inv_mem (Subgroup.mem_sup_right (mem_zpowers _)))
   have hle : C.D₁.C₁ ≤ V := fun c hc => C.mem_of_mem_C₁ htV hCV hVw hc
   have hcardV : Nat.card V ≤ 4 := by
     rw [hV, Nat.card_zpowers]
@@ -560,7 +559,7 @@ theorem v't_comm_Q0 (hq : C.D₁.q0 = .e4q8) {a : X} (ha : a ∈ C.Q₀) :
 
 theorem u_w₂ : ∃ e ∈ C.E₀, C.D₁.u * C.D₁.w₂ * C.D₁.u⁻¹ = e * (C.D₁.w₁ * C.D₁.w₂) := by
   set a := C.D₁.u * C.D₁.w₂ * C.D₁.u⁻¹ with ha
-  have hut : C.D₁.u * S.t * C.D₁.u⁻¹ = S.t := conj_eq_of_comm (C.u_comm_B t_mem_B)
+  have hut : C.D₁.u * S.t * C.D₁.u⁻¹ = S.t := conj_of_comm (C.u_comm_B t_mem_B)
   have hut' : C.D₁.u⁻¹ * S.t * C.D₁.u = S.t := by
     calc C.D₁.u⁻¹ * S.t * C.D₁.u = C.D₁.u⁻¹ * (C.D₁.u * S.t * C.D₁.u⁻¹) * C.D₁.u := by
           rw [hut]
@@ -568,16 +567,16 @@ theorem u_w₂ : ∃ e ∈ C.E₀, C.D₁.u * C.D₁.w₂ * C.D₁.u⁻¹ = e * 
   have hat : a * S.t * a⁻¹ = S.t * (S.z * C.F.yF) := by
     rw [ha, show C.D₁.u * C.D₁.w₂ * C.D₁.u⁻¹ * S.t * (C.D₁.u * C.D₁.w₂ * C.D₁.u⁻¹)⁻¹ =
       C.D₁.u * (C.D₁.w₂ * (C.D₁.u⁻¹ * S.t * C.D₁.u) * C.D₁.w₂⁻¹) * C.D₁.u⁻¹ by group, hut',
-      C.w₂_t, conj_mul_eq, hut, C.u_y]
+      C.w₂_t, conj_mul_eq_mul_conj, hut, C.u_y]
   have hcomm : ∀ e ∈ C.E₀, ∀ b : X, (e * b) * S.t * (e * b)⁻¹ = e * (b * S.t * b⁻¹) * e⁻¹ :=
     fun e _ b => by group
   have hfix : ∀ e ∈ C.E₀, ∀ f ∈ C.E₀, e * (S.t * f) * e⁻¹ = S.t * f := fun e he f hf =>
-    conj_eq_of_comm (comm_mul_of (C.t_comm_E0 he).symm (C.comm_E0 he hf))
+    conj_of_comm (comm_mul_of (C.t_comm_E0 he).symm (C.comm_E0 he hf))
   have hzy : S.z * C.F.yF ≠ S.z := fun h => C.y_ne_one (by simpa using h)
   have hzy' : S.z * C.F.yF ≠ C.F.yF := fun h => S.z_ne_one (by simpa using h)
   rcases C.mem_Q₀ (C.u_conj_Q₀ C.w₂_mem_Q0) with h | h | h | h
   · exfalso
-    have : a * S.t * a⁻¹ = S.t := conj_eq_of_comm (C.t_comm_E0 h).symm
+    have : a * S.t * a⁻¹ = S.t := conj_of_comm (C.t_comm_E0 h).symm
     rw [hat] at this
     exact C.zy_ne_one (by simpa using this)
   · exfalso
@@ -615,7 +614,7 @@ theorem comm_w₁w₂ : C.D₁.w₁ * C.D₁.w₂ * C.D₁.w₁⁻¹ * C.D₁.w�
     obtain ⟨e, he, hu⟩ := C.u_w₂
     have h1 : (C.D₁.u * C.D₁.w₂ * C.D₁.u⁻¹) ^ 2 = C.F.kF := by
       rw [show (C.D₁.u * C.D₁.w₂ * C.D₁.u⁻¹) ^ 2 = C.D₁.u * C.D₁.w₂ ^ 2 * C.D₁.u⁻¹ by
-        rw [pow_two, pow_two]; group, hw₂, conj_eq_of_comm (C.u_comm_B (kF_mem_B C.F))]
+        rw [pow_two, pow_two]; group, hw₂, conj_of_comm (C.u_comm_B (kF_mem_B C.F))]
     rw [hu, pow_two, show e * (C.D₁.w₁ * C.D₁.w₂) * (e * (C.D₁.w₁ * C.D₁.w₂)) =
       (e * e) * ((C.D₁.w₁ * C.D₁.w₂) * (C.D₁.w₁ * C.D₁.w₂)) by
         rw [mul_assoc e, ← mul_assoc _ e, ← C.comm_of_mem_E0 he

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGWitOrthL51Aux4
 public import CFSG.LocalAnalysis.StandardType.GGWitOrthClassCrAux
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -60,7 +63,7 @@ theorem owC5_wit_orthClass_l51 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {U : Typ
   obtain ⟨_, hisom_r, a, haQ, hra⟩ := hclass_r
   have ha : Q a ≠ 0 := by rw [haQ]; exact hc
   have hr_a : r = owCr_orthRefl Q a ha :=
-    owC5_refl_form_of_root Q hQ (owL5_two_ne_zero (K := ZMod 3)) hr.1 hr.2 hisom_r ha hra
+    owC5_refl_form_of_root Q hQ (two_ne_zero_of_charP_three (K := ZMod 3)) hr.1 hr.2 hisom_r ha hra
   subst r
   intro r₂ hr₂A hr₂ hord
   have hclass_r₂ : r₂ ∈ ClassRefl 3 Q c :=
@@ -68,16 +71,16 @@ theorem owC5_wit_orthClass_l51 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {U : Typ
   obtain ⟨_, hisom_r₂, b, hbQ, hrb⟩ := hclass_r₂
   have hb : Q b ≠ 0 := by rw [hbQ]; exact hc
   have hr₂_b : r₂ = owCr_orthRefl Q b hb :=
-    owC5_refl_form_of_root Q hQ (owL5_two_ne_zero (K := ZMod 3)) hr₂.1 hr₂.2 hisom_r₂ hb hrb
+    owC5_refl_form_of_root Q hQ (two_ne_zero_of_charP_three (K := ZMod 3)) hr₂.1 hr₂.2 hisom_r₂ hb hrb
   subst r₂
   have hra2 : owCr_orthRefl Q a ha * owCr_orthRefl Q a ha = 1 := hr.1
   have hrb2 : owCr_orthRefl Q b hb * owCr_orthRefl Q b hb = 1 := hr₂.1
   obtain ⟨u, b', hb', hu0, huQ, huB, hb'eq, hrb_eq⟩ :=
-    owL5_exists_u (fun x hx => owL5_zmod3_sq x hx) Q ha hb hra2 hrb2 hord
+    owL5_exists_u (fun x hx => zmod3_sq_eq_one x hx) Q ha hb hra2 hrb2 hord
   subst b'
   have hodd : Odd (Nat.card (ZMod 3)) := by rw [Nat.card_zmod]; decide
   obtain ⟨u', hu'0, hu'Q, hu'a, hu'u, hu'span⟩ :=
-    owL5_exists_second_isotropic hodd (owL5_two_ne_zero (K := ZMod 3)) Q hQ hd ha huQ huB hu0
+    owL5_exists_second_isotropic hodd (two_ne_zero_of_charP_three (K := ZMod 3)) Q hQ hd ha huQ huB hu0
   have hbu' : Q (a - u') ≠ 0 := by
     rw [sub_eq_add_neg, owCr_Q_add_eq Q a (-u') (owL5_Q_neg Q hu'Q)
       (by rw [polarBilin_apply_apply, polar_neg_left, ← polarBilin_apply_apply, hu'a]; ring)]
@@ -96,7 +99,7 @@ theorem owC5_wit_orthClass_l51 {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {U : Typ
     change Module.finrank (ZMod 3)
       (LinearMap.range (((owCr_orthRefl Q ((2 : ZMod 3) • a - u') hbm : U ≃ₗ[ZMod 3] U) :
         U →ₗ[ZMod 3] U) - LinearMap.id)) = 1
-    rw [owCc_orthRefl_range Q _ hbm (owL5_two_ne_zero (K := ZMod 3))]
+    rw [owCc_orthRefl_range Q _ hbm (two_ne_zero_of_charP_three (K := ZMod 3))]
     exact finrank_span_singleton (fun h => hbm (by rw [h, QuadraticMap.map_zero]))
   have hgA : owCr_orthRefl Q ((2 : ZMod 3) • a - u') hbm ∈ A := by
     rw [hA]

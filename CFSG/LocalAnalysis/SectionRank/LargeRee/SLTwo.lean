@@ -17,11 +17,6 @@ section Ordinary
 
 variable {τ : Tag} {K : Type} [Field K]
 
-theorem eltElement_neg_simpleRoot
-    (i : Fin τ.rank) (c : K) :
-    (rootOperatorFamily τ).eltElement (-simpleRoot τ i) c = yElement i c :=
-  Subtype.ext ((rootOperatorFamily τ).eltUnit_neg_simple i c)
-
 theorem yElement_mem_X
     (i : Fin τ.rank) (c : K) :
     yElement i c ∈ (nativeRootSubgroups τ K).X (-simpleRoot τ i) :=
@@ -36,7 +31,7 @@ theorem exists_sl2_hom_F4
   obtain ⟨φ, hφ, hx, hy⟩ := Adjoint.exists_sl2_hom (K := K) (rootOperatorFamily ReeTag.F4.tag)
     hk'
   exact ⟨φ, hφ, fun c => (hx c).trans (eltElement_simpleRoot i c),
-    fun c => (hy c).trans (eltElement_neg_simpleRoot i c)⟩
+    fun c => (hy c).trans (Quasithin.A318P.eltElement_neg_simpleRoot i c)⟩
 
 theorem reflect_single_of_cartan_eq_zero {i j : Fin τ.rank} (h : τ.cartan j i = 0) :
     reflect τ j (Pi.single i 1) = Pi.single i 1 := by
@@ -126,12 +121,12 @@ theorem sl2Diag_eq (t : Kˣ) :
       (sl2Upper (-1) * sl2Lower 1 * sl2Upper (-1)) := by
   have ht : (t : K) * ((t⁻¹ : Kˣ) : K) = 1 := by rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
   refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-  simp only [sl2Diag, Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper, coe_sl2Lower]
+  simp only [sl2Diag, Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
 
 theorem sl2Weyl_eq : sl2Weyl = sl2Upper (1 : K) * sl2Lower (-1) * sl2Upper 1 := by
   refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
-  simp only [sl2Weyl, Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper, coe_sl2Lower]
+  simp only [sl2Weyl, Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
   fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
 
 theorem sl2_commute_of_gens
@@ -182,12 +177,12 @@ theorem supportCheck_blockElt_zero :
 
 theorem height_blockElt_zero_smul_zero :
     height (ReeTag.F4.blockElt (ix 0) • simpleRoot ReeTag.F4.tag (ix 0)).1 < 0 := by
-  rw [coe_smul_root, CFSG.LieType.Ree.wordProd_smul]
+  rw [coe_smul_root, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   decide +kernel
 
 theorem height_blockElt_zero_smul_three :
     height (ReeTag.F4.blockElt (ix 0) • simpleRoot ReeTag.F4.tag (ix 3)).1 < 0 := by
-  rw [coe_smul_root, CFSG.LieType.Ree.wordProd_smul]
+  rw [coe_smul_root, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']
   decide +kernel
 
 omit [CharP K ReeTag.F4.prime] in
@@ -253,12 +248,12 @@ theorem exists_sl2_rankOne
   have hfrU : ∀ c, fr (sl2Upper c) = sl2Upper (c ^ 2 ^ a) := fun c => by
     refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
     change (sl2Upper c : Matrix (Fin 2) (Fin 2) K).map (iterateFrobenius K 2 a) i j = _
-    rw [Matrix.map_apply, coe_sl2Upper, coe_sl2Upper, iterateFrobenius_def]
+    rw [Matrix.map_apply, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, iterateFrobenius_def]
     fin_cases i <;> fin_cases j <;> simp
   have hfrL : ∀ c, fr (sl2Lower c) = sl2Lower (c ^ 2 ^ a) := fun c => by
     refine Matrix.SpecialLinearGroup.ext _ _ fun i j => ?_
     change (sl2Lower c : Matrix (Fin 2) (Fin 2) K).map (iterateFrobenius K 2 a) i j = _
-    rw [Matrix.map_apply, coe_sl2Lower, coe_sl2Lower, iterateFrobenius_def]
+    rw [Matrix.map_apply, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, iterateFrobenius_def]
     fin_cases i <;> fin_cases j <;> simp
   have horth := fun c d => commute_of_orthogonal (K := K) (τ := ReeTag.F4.tag)
     (i := ix 0) (j := ix 3) (by decide) cartan_ix_zero_three cartan_ix_three_zero c d

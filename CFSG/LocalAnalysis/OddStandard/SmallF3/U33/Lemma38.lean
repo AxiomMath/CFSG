@@ -32,15 +32,6 @@ section Core
 
 variable {X : Type*} [Group X]
 
-private theorem comm_of_sq_eq_one (h : ∀ v : X, v ^ 2 = 1) (x y : X) : x * y = y * x := by
-  have hx : x⁻¹ = x := inv_eq_of_mul_eq_one_right (by simpa [pow_two] using h x)
-  have hy : y⁻¹ = y := inv_eq_of_mul_eq_one_right (by simpa [pow_two] using h y)
-  have hxy : (x * y)⁻¹ = x * y :=
-    inv_eq_of_mul_eq_one_right (by simpa [pow_two] using h (x * y))
-  calc x * y = (x * y)⁻¹ := hxy.symm
-    _ = y⁻¹ * x⁻¹ := mul_inv_rev x y
-    _ = y * x := by rw [hx, hy]
-
 private theorem core (hcard : Nat.card X = 16) (hsq : ∀ v : X, v ^ 2 = 1)
     (a b : MulAut X) (ha3 : a ^ 3 = 1) (hb2 : b ^ 2 = 1)
     (hrel : b * a * b⁻¹ = a ^ 2) (hfpf : ∀ v : X, a v = v → v = 1) :
@@ -48,7 +39,7 @@ private theorem core (hcard : Nat.card X = 16) (hsq : ∀ v : X, v ^ 2 = 1)
       (∀ w ∈ W, b w ∈ W)} = 3 := by
   classical
   have : Finite X := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
-  have comm : ∀ x y : X, x * y = y * x := comm_of_sq_eq_one hsq
+  have comm : ∀ x y : X, x * y = y * x := gold_comm_of_sq_eq_one hsq
   let : CommGroup X := { ‹Group X› with mul_comm := comm }
   have hba : b * a = a ^ 2 * b := by
     rw [← hrel, mul_assoc, inv_mul_cancel, mul_one]

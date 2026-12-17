@@ -79,7 +79,7 @@ theorem exists_rootGroup_map_eq_rootSubgroup_c3
   refine ⟨γ₀, ?_, ?_⟩
   · change γ₀ ∈ roots (isFiniteType_cartanC 3) ∅
     exact hγ₀
-  · rw [← CFSG.StandardType.F4ExplicitPos.C3Algebraic.c3RootSubgroup_eq_rootGroup_alg (K := Ω) hγ₀]
+  · rw [← C3Range.c3RootSubgroup_eq_rootGroup (K := Ω) hγ₀]
     exact map_c3RootSubgroup_phiC Ω v hγ₀
 
 theorem exists_rootGroup_map_eq_rootSubgroup_b3
@@ -104,7 +104,7 @@ theorem exists_rootGroup_map_eq_rootSubgroup_b3
     exact hγ₀
   · have hΨ : F4.dualRoot (c3ToF4 γ₀) = δ := by
       rw [hγ₀eq, F4.dualRoot_dualRoot hδroot]
-    rw [← CFSG.StandardType.F4ExplicitPos.C3Algebraic.c3RootSubgroup_eq_rootGroup_alg (K := Ω) hγ₀]
+    rw [← C3Range.c3RootSubgroup_eq_rootGroup (K := Ω) hγ₀]
     rw [map_c3RootSubgroup_phiB Ω v hγ₀]
     unfold dualRootF4
     rw [hΨ]

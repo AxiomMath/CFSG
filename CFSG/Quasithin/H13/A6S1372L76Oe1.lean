@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.A6S1372L76Od2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -74,7 +75,7 @@ theorem altRealizes_clean {Y : Subgroup (MulAut W)} {U Z : Subgroup W}
   let e : (↥(FFModel.altDn 5).sec ⧸ (FFModel.altDn 5).ker.subgroupOf (FFModel.altDn 5).sec) ≃*
       ↥(G6.coreMod 5) :=
     (QuotientGroup.quotientMulEquivOfEq (show (FFModel.altDn 5).ker.subgroupOf
-      (FFModel.altDn 5).sec = ⊥ by rw [A7.altDn_five_ker_eq_bot, Subgroup.bot_subgroupOf])).trans
+      (FFModel.altDn 5).sec = ⊥ by rw [altDn5_ker_828, Subgroup.bot_subgroupOf])).trans
       QuotientGroup.quotientBot
   refine ⟨hs, hU, e.toMonoidHom.comp β, e.surjective.comp hβs, fun u => ?_, fun γ u hu => ?_⟩
   · show e (β u) = 1 ↔ _
@@ -87,14 +88,6 @@ theorem altRealizes_clean {Y : Subgroup (MulAut W)} {U Z : Subgroup W}
     rw [← hm]
     rfl
 
-theorem gen_mem_commV {Y : Subgroup (MulAut W)} {y : MulAut W} (hy : y ∈ Y) (v : W) :
-    y v * v⁻¹ ∈ commV Y :=
-  Subgroup.subset_closure ⟨y, hy, v, rfl⟩
-
-theorem apply_mem_commV {Y : Subgroup (MulAut W)} {y : MulAut W} (hy : y ∈ Y) {u : W}
-    (hu : u ∈ commV Y) : y u ∈ commV Y :=
-  CFSG.Quasithin.commV_apply_mem_of_mem hy hu
-
 section Cocycle
 
 variable {Y : Subgroup (MulAut W)} (π : ↥(alternatingGroup (Fin 5)) →* ↥Y)
@@ -102,7 +95,7 @@ variable {Y : Subgroup (MulAut W)} (π : ↥(alternatingGroup (Fin 5)) →* ↥Y
 
 @[expose] noncomputable def cocycle (v : W) (γ : ↥(alternatingGroup (Fin 5))) :
     ↥(G6.coreMod 5) :=
-  β ⟨((π γ : ↥Y) : MulAut W) v * v⁻¹, gen_mem_commV (π γ).2 v⟩
+  β ⟨((π γ : ↥Y) : MulAut W) v * v⁻¹, AGLEmbeddingD2.GN.mem_commV_gen' (π γ).2 v⟩
 
 theorem cocycle_mul_left (v v' : W) (γ : ↥(alternatingGroup (Fin 5))) :
     cocycle π β (v * v') γ = cocycle π β v γ * cocycle π β v' γ := by
@@ -116,7 +109,7 @@ theorem cocycle_mul_left (v v' : W) (γ : ↥(alternatingGroup (Fin 5))) :
 theorem cocycle_eq_one_of_fix {v : W} {γ : ↥(alternatingGroup (Fin 5))}
     (h : ((π γ : ↥Y) : MulAut W) v = v) : cocycle π β v γ = 1 := by
   unfold cocycle
-  have e : (⟨((π γ : ↥Y) : MulAut W) v * v⁻¹, gen_mem_commV (π γ).2 v⟩ :
+  have e : (⟨((π γ : ↥Y) : MulAut W) v * v⁻¹, AGLEmbeddingD2.GN.mem_commV_gen' (π γ).2 v⟩ :
       ↥(commV Y)) = 1 := Subtype.ext (by simp [h])
   rw [e, map_one]
 
@@ -160,15 +153,15 @@ theorem cocycle_mul (v : W) (γ γ' : ↥(alternatingGroup (Fin 5))) :
       cocycle π β v γ * G6.coreAct 5 (γ : Perm (Fin 5)) (cocycle π β v γ') := by
   unfold cocycle
   have hu1 : ((π γ : ↥Y) : MulAut W) (((π γ' : ↥Y) : MulAut W) v * v⁻¹) ∈ commV Y :=
-    apply_mem_commV (π γ).2 (gen_mem_commV (π γ').2 v)
+    commV_apply_mem_of_mem (π γ).2 (AGLEmbeddingD2.GN.mem_commV_gen' (π γ').2 v)
   have e : (⟨((π (γ * γ') : ↥Y) : MulAut W) v * v⁻¹,
-      gen_mem_commV (π (γ * γ')).2 v⟩ : ↥(commV Y)) =
+      AGLEmbeddingD2.GN.mem_commV_gen' (π (γ * γ')).2 v⟩ : ↥(commV Y)) =
       ⟨_, hu1⟩ * ⟨((π γ : ↥Y) : MulAut W) v * v⁻¹,
-        gen_mem_commV (π γ).2 v⟩ := by
+        AGLEmbeddingD2.GN.mem_commV_gen' (π γ).2 v⟩ := by
     apply Subtype.ext
     simp only [map_mul, Subgroup.coe_mul, MulAut.mul_apply, map_inv]
     group
-  rw [e, map_mul, hβe γ ⟨_, gen_mem_commV (π γ').2 v⟩ hu1, mul_comm]
+  rw [e, map_mul, hβe γ ⟨_, AGLEmbeddingD2.GN.mem_commV_gen' (π γ').2 v⟩ hu1, mul_comm]
 
 theorem cocycle_conj (v : W) (δ γ : ↥(alternatingGroup (Fin 5))) :
     cocycle π β (((π δ : ↥Y) : MulAut W) v) γ =
@@ -176,14 +169,14 @@ theorem cocycle_conj (v : W) (δ γ : ↥(alternatingGroup (Fin 5))) :
   unfold cocycle
   have hu1 : ((π δ : ↥Y) : MulAut W) (((π (δ⁻¹ * γ * δ) : ↥Y) : MulAut W) v * v⁻¹) ∈
       commV Y :=
-    apply_mem_commV (π δ).2 (gen_mem_commV (π (δ⁻¹ * γ * δ)).2 v)
+    commV_apply_mem_of_mem (π δ).2 (AGLEmbeddingD2.GN.mem_commV_gen' (π (δ⁻¹ * γ * δ)).2 v)
   have e : (⟨((π γ : ↥Y) : MulAut W) (((π δ : ↥Y) : MulAut W) v) *
-      (((π δ : ↥Y) : MulAut W) v)⁻¹, gen_mem_commV (π γ).2 _⟩ :
+      (((π δ : ↥Y) : MulAut W) v)⁻¹, AGLEmbeddingD2.GN.mem_commV_gen' (π γ).2 _⟩ :
         ↥(commV Y)) = ⟨_, hu1⟩ := by
     apply Subtype.ext
     simp only [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv, MulAut.mul_apply,
       MulAut.inv_apply, MulEquiv.apply_symm_apply]
-  rw [e, hβe δ ⟨_, gen_mem_commV (π (δ⁻¹ * γ * δ)).2 v⟩ hu1]
+  rw [e, hβe δ ⟨_, AGLEmbeddingD2.GN.mem_commV_gen' (π (δ⁻¹ * γ * δ)).2 v⟩ hu1]
 
 end Cocycle
 
@@ -226,7 +219,7 @@ theorem exists_coboundary_klein {Y : Subgroup (MulAut W)} (hY : Group.IsPerfect 
   classical
   have hY60 : Nat.card ↥Y = 60 := by
     rw [← Nat.card_congr (MulEquiv.ofBijective π ⟨hinj, hs⟩).toEquiv,
-      SteinbergCB.nat_card_alternating_five]
+      card_alternatingGroup_fin_five]
   set QA : Subgroup ↥(alternatingGroup (Fin 5)) := (Q.subgroupOf Y).comap π with hQA
   have hQA4 : Nat.card ↥QA = 4 := by
     have h1 : QA.map π = Q.subgroupOf Y := Subgroup.map_comap_eq_self_of_surjective hs _
@@ -235,7 +228,7 @@ theorem exists_coboundary_klein {Y : Subgroup (MulAut W)} (hY : Group.IsPerfect 
     exact h2.symm
   have hidx : QA.index = 15 := by
     have h := QA.index_mul_card
-    rw [hQA4, SteinbergCB.nat_card_alternating_five] at h
+    rw [hQA4, card_alternatingGroup_fin_five] at h
     omega
   obtain ⟨m₀, hm₀⟩ := exists_coboundary_of_odd_index coreMod_sq
     ((G6.coreAct 5).comp (alternatingGroup (Fin 5)).subtype) (f := cocycle π β u)
@@ -320,11 +313,11 @@ theorem false_of_altDn5 {Y : Subgroup (MulAut W)}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hs, -, β, -, hβk, hβe⟩ := altRealizes_clean hπ
   have hinj : Function.Injective π :=
-    FFC.injective_of_faithful_sec (FFC.altDn_faithful (le_refl 5)) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (FFC.altDn_faithful (le_refl 5)) hπ
   have hβk' : ∀ u : ↥(commV Y), β u = 1 → (u : W) ∈ fixV Y := fun u hu => ((hβk u).1 hu).1
   have hY60 : Nat.card ↥Y = 60 := by
     rw [← Nat.card_congr (MulEquiv.ofBijective π ⟨hinj, hs⟩).toEquiv,
-      SteinbergCB.nat_card_alternating_five]
+      card_alternatingGroup_fin_five]
   have : Finite ↥Y := Finite.of_surjective π hs
   have : Finite ↥P :=
     Finite.of_injective (Subgroup.inclusion hPY) (Subgroup.inclusion_injective hPY)

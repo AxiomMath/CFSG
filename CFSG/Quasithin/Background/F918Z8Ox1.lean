@@ -78,7 +78,7 @@ theorem opx_three_le_pRank {p : ℕ} (hp : p.Prime) {K₁ K₂ K₃ : Subgroup S
     rw [Subgroup.mem_bot]
     exact hZ₁ z (hP₁K hz1) (fun y hy => (h12 y hy z (hP₂K hz2)).symm)
   have hE₂ : CFSG.Open.IsElemAbelian p (P₁ ⊔ P₂) :=
-    isElemAbelian_sup_of_commute (hel ho₁) (hel ho₂)
+    Walter.isElemAbelian_sup (hel ho₁) (hel ho₂)
       (fun a ha => Subgroup.mem_centralizer_iff.mpr fun b hb => (hc12 a ha b hb).symm)
   have hE₂card : Nat.card (P₁ ⊔ P₂ : Subgroup S) = p ^ 2 := by
     obtain ⟨hc, -⟩ := CFSG.GroupTheory.card_sup_mul_card_inf_of_commute P₁ P₂ hc12

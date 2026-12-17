@@ -29,6 +29,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC1K49Core
 public import CFSG.LocalAnalysis.UniquenessCase.UCK461Holds
 public import CFSG.Milestones.CL_LIT_classical_involution_theorem
 public import CFSG.Yardstones.M50b1bb4a7c08.SlotInputs
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -755,14 +756,14 @@ theorem sc_transitive_factors_false
         CFSG.LocalAnalysis.UniquenessCase.UCK.kFactSmallIdent_holds
         CFSG.LocalAnalysis.UniquenessCase.UCK.kFactOneLieTorus_holds
         CFSG.LocalAnalysis.UniquenessCase.UCK.stronglyEmbeddedCyclicOuter_holds
-        CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+        AGLEmbedding.kFactCatalogSchreier
         CFSG.AGLEmbeddingD2.Wilson.Coordinator.d2HeisLocalAt_J4) Section7.stronglyEmbeddedSolvable_holds
     CFSG.LocalAnalysis.RankThreeUC.S15.KSMAlt_holds (perfectAutInner_of_schreier
-        CFSG.AGLEmbedding.kFactCatalogSchreier_holds)
+        AGLEmbedding.kFactCatalogSchreier)
     CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC326.k326P2S_holds Theorem82.k11_holds
     CFSG.LocalAnalysis.UniquenessCase.UCK.k32_holds CFSG.ComponentClassification.TBLit.griessMultipliersAllModels_holds
     CFSG.CGT.PushingUpLit.CGT6.sporadicThreeCenterSmallPrimes_holds CFSG.LocalAnalysis.UniquenessCase.UCK.k332ThreeAb_holds
-    CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    AGLEmbedding.kFactCatalogSchreier
     CFSG.LocalAnalysis.RankThreeTheoremC.BlockB.asc81bNineThree_holds
     CFSG.LocalAnalysis.RankThreeTheoremC.aschbacherLocalCGTBlock_proved
     Theorem82.l3NotEvenClassical_holds Theorem82.l3EvenParabolic_holds CFSG.LocalAnalysis.UniquenessCase.UCK.k461_holds

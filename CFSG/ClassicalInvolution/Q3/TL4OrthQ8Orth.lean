@@ -6,6 +6,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4OrthQ8Defs
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -35,21 +36,10 @@ theorem ker_le_center {θ : ↥(orthDerived Q) →* S}
   exact Subtype.ext (commute_of_mem_scalars hz w).symm
 
 omit [Group S] in
-theorem exists_Q_ne_zero (hQ : (polarBilin Q).Nondegenerate) [Nontrivial V] :
-    ∃ v : V, Q v ≠ 0 := by
-  by_contra hcon
-  push Not at hcon
-  obtain ⟨v, hv⟩ := exists_ne (0 : V)
-  obtain ⟨w, hw⟩ := exists_polar_ne_zero hQ hv
-  apply hw
-  show Q (v + w) - Q v - Q w = 0
-  rw [hcon, hcon, hcon, sub_zero, sub_zero]
-
-omit [Group S] in
 theorem scalar_sq (hQ : (polarBilin Q).Nondegenerate) [Nontrivial V]
     {g : V ≃ₗ[K] V} (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) {c : K}
     (hc : ∀ v, g v = c • v) : c * c = 1 := by
-  obtain ⟨v, hv⟩ := exists_Q_ne_zero hQ
+  obtain ⟨v, hv⟩ := RankThree.PartOne.CTP.exists_anisotropic_of_nondegenerate hQ
   have h1 := map_of_mem hg v
   rw [hc, QuadraticMap.map_smul] at h1
   have h3 : (c * c - 1) * Q v = 0 := by linear_combination h1
@@ -85,23 +75,6 @@ theorem exists_smul_of_mem_ker (hQ : (polarBilin Q).Nondegenerate)
   rw [hker, Subgroup.mem_subgroupOf] at hz
   obtain ⟨c, hc⟩ := mem_scalars.mp hz
   exact ⟨c, scalar_sq hQ (orthDerived_le z.2) hc, hc⟩
-
-theorem sq_ne_neg_one [Finite K] (hK : Nat.card K = 3) (c : K) : c * c ≠ -1 := by
-  have : Fintype K := Fintype.ofFinite K
-  have hcard : Fintype.card K = 3 := by rw [← Nat.card_eq_fintype_card, hK]
-  intro h
-  by_cases hc : c = 0
-  · rw [hc, zero_mul] at h
-    exact one_ne_zero (neg_eq_zero.mp h.symm)
-  · have h1 := FiniteField.pow_card_sub_one_eq_one c hc
-    rw [hcard, show 3 - 1 = 2 from rfl, pow_two, h] at h1
-    exact two_ne_zero' hK (by linear_combination -h1)
-
-theorem mul_self_eq_one [Finite K] (hK : Nat.card K = 3) {c : K} (hc : c ≠ 0) : c * c = 1 := by
-  have : Fintype K := Fintype.ofFinite K
-  have hcard : Fintype.card K = 3 := by rw [← Nat.card_eq_fintype_card, hK]
-  have h1 := FiniteField.pow_card_sub_one_eq_one c hc
-  rwa [hcard, show 3 - 1 = 2 from rfl, pow_two] at h1
 
 theorem eichler_pow_three (h3 : (3 : K) = 0) {u w : V} (huw : polar Q u w = 0) :
     eichler Q u w ^ 3 = 1 := by

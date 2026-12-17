@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.CentralCoverLemmasAFait
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115Quotient
 public import CFSG.LieType.Steinberg.CentralExt.Families
 public import CFSG.LocalAnalysis.ComponentClassification.TBLitSLLift
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public noncomputable section
 
@@ -37,13 +41,13 @@ theorem exists_sl_lift_of_split {Q B : Type} [Group Q] [Group B] [Finite Q] (σ 
     refine ⟨t, ht, t⁻¹ * x, hker ?_, by group⟩
     rw [MonoidHom.mem_ker, map_mul, map_inv, htx, inv_mul_cancel]
   have hTT : ⁅T, T⁆ = T := by
-    refine le_antisymm (commutator_self_le T) ?_
+    refine le_antisymm (Subgroup.commutator_le_self T) ?_
     change ⁅T₁, T₁⁆ ≤ ⁅T, T⁆
     rw [Subgroup.commutator_le]
     intro x hx y hy
     obtain ⟨t, ht, z, hz, rfl⟩ := hdec x hx
     obtain ⟨t', ht', z', hz', rfl⟩ := hdec y hy
-    rw [commutatorElement_mul_center hz hz']
+    rw [commutator_mul_central_gc hz hz']
     exact commutator_mem_commutator ht ht'
   have hTp : Group.IsPerfect T := Subgroup.isPerfect_iff.mpr hTT
   have hφmem : ∀ x : T, σ x ∈ S := fun x => by
@@ -114,7 +118,7 @@ variable {J : Type} [Group J] (K : Subgroup J) [K.Normal]
 omit [K.Normal] in
 theorem center_zStar_eq_bot (hq : IsQuasisimple (K ⧸ pPrimeCore 2 K)) :
     center (K ⧸ centralPreimage (pPrimeCore 2 K)) = ⊥ := by
-  have h := QuasithinUnique.Ch1.center_quotient_eq_bot hq
+  have h := EvenSporadicStandard.Induction.fi24out_center_bot hq
   rw [eq_bot_iff] at h ⊢
   intro x hx
   have hx' : zStarEquiv K x ∈ center ((K ⧸ pPrimeCore 2 K) ⧸ center (K ⧸ pPrimeCore 2 K)) := by
@@ -182,13 +186,13 @@ theorem ker_liftHom (hq : IsQuasisimple (K ⧸ pPrimeCore 2 K)) :
 omit [K.Normal] in
 theorem isPGroup_center [Finite K] : IsPGroup 2 (center (K ⧸ pPrimeCore 2 K)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact center_isPGroup_two_of_pPrimeCore_eq_bot (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
+  exact Sol78.center_isPGroup_two (pPrimeCore_quotient_pPrimeCore_eq_bot 2)
 
 theorem phiO_eq_one_of_rhoZ_eq_one (hq : IsQuasisimple (K ⧸ pPrimeCore 2 K)) {a : J}
     (ha : rhoZ K a = 1) : phiO K a = 1 := by
   have : Group.IsPerfect (K ⧸ pPrimeCore 2 K) := hq.1
   rw [conjQuotAction_eq_one_iff] at ha
-  apply CentralCover.eq_one_of_forall_inv_mul_mem_center
+  apply RankThree.PartTwo.Sec15.Sylow155R1.mulAut_eq_one_of_central
   intro x
   induction x using QuotientGroup.induction_on with
   | H k =>

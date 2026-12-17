@@ -13,7 +13,7 @@ open CFSG.KC CFSG.KC.Loop CFSG.KC.LceS CFSG.KC.Fi24FixK CFSG.KC.Fi24P7 CFSG.KC.F
 theorem incStep_spec {FL : ℕ → ℕ} {n m j : ℕ} (h : incStep FL n m j = true) :
     FL j < n ∧ (j + 1 < m → FL j < FL (j + 1)) := by
   unfold incStep at h
-  simp only [letB_eqE, andB_eqE, orB_eqE, Bool.and_eq_true, Bool.or_eq_true] at h
+  simp only [KS.Fi24Net.letB_eq', andB_eqE, orB_eqE, Bool.and_eq_true, Bool.or_eq_true] at h
   refine ⟨by simpa using h.1, fun hj => ?_⟩
   rcases h.2 with h2 | h2
   · have := Nat.le_of_ble_eq_true h2
@@ -23,13 +23,13 @@ theorem incStep_spec {FL : ℕ → ℕ} {n m j : ℕ} (h : incStep FL n m j = tr
 theorem wStep_spec {TG : ℕ → ℕ → ℕ} {FL P : ℕ → ℕ} {w : List ℕ} {m j : ℕ}
     (h : wStep TG FL P w m j = true) : P j < m ∧ walk TG w (FL j) = FL (P j) := by
   unfold wStep at h
-  simp only [letB_eqE, andB_eqE, Bool.and_eq_true] at h
+  simp only [KS.Fi24Net.letB_eq', andB_eqE, Bool.and_eq_true] at h
   exact ⟨by simpa using h.1, Nat.eq_of_beq_eq_true h.2⟩
 
 theorem tStep_spec {PA PB PAR DEP : ℕ → ℕ} {m j0 j : ℕ} (h : tStep PA PB PAR DEP m j0 j = true) :
     j = j0 ∨ (PAR j < m ∧ DEP (PAR j) < DEP j ∧ (PA (PAR j) = j ∨ PB (PAR j) = j)) := by
   unfold tStep at h
-  simp only [letB_eqE, andB_eqE, orB_eqE, Bool.and_eq_true, Bool.or_eq_true] at h
+  simp only [KS.Fi24Net.letB_eq', andB_eqE, orB_eqE, Bool.and_eq_true, Bool.or_eq_true] at h
   rcases h with h | ⟨h1, h2, h3⟩
   · exact Or.inl (Nat.eq_of_beq_eq_true h)
   · refine Or.inr ⟨by simpa using h1, by simpa using h2, ?_⟩
@@ -40,13 +40,13 @@ theorem tStep_spec {PA PB PAR DEP : ℕ → ℕ} {m j0 j : ℕ} (h : tStep PA PB
 theorem qStep_spec {Q QA P : ℕ → ℕ} {m1 M k : ℕ} (h : qStep Q QA P m1 M k = true) :
     QA k < M ∧ Q (QA k) = m1 * P (Q k / m1) + P (Q k % m1) := by
   unfold qStep at h
-  simp only [letB_eqE, andB_eqE, Bool.and_eq_true] at h
+  simp only [KS.Fi24Net.letB_eq', andB_eqE, Bool.and_eq_true] at h
   exact ⟨by simpa using h.1, Nat.eq_of_beq_eq_true h.2⟩
 
 theorem qIncStep_spec {Q : ℕ → ℕ} {m1 M k : ℕ} (h : qIncStep Q m1 M k = true) :
     Q k < m1 * m1 ∧ (k + 1 < M → Q k < Q (k + 1)) := by
   unfold qIncStep at h
-  simp only [letB_eqE, andB_eqE, orB_eqE, Bool.and_eq_true, Bool.or_eq_true] at h
+  simp only [KS.Fi24Net.letB_eq', andB_eqE, orB_eqE, Bool.and_eq_true, Bool.or_eq_true] at h
   refine ⟨by simpa using h.1, fun hk => ?_⟩
   rcases h.2 with h2 | h2
   · have := Nat.le_of_ble_eq_true h2

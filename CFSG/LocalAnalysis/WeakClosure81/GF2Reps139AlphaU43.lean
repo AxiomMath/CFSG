@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps139AlphaE
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps107TripleDefs
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps107TripleCost
 import CFSG.Goldschmidt.Steps.G3b35Basic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -17,21 +18,6 @@ open scoped commutatorElement Pointwise Matrix
 
 variable {W : Type} [CommGroup W] [Finite W] {G X D : Subgroup (MulAut W)} {s : MulAut W}
   {Y : Subgroup W} {n : ℕ}
-
-private lemma w1369_mulAut_congr_conj {A B : Type*} [Group A] [Group B] (φ : A ≃* B)
-    (a : A) : MulAut.congr φ (MulAut.conj a) = MulAut.conj (φ a) := by
-  ext b
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
-private lemma w1369_commutator_eq_top_of_mulEquiv {A B : Type*} [Group A] [Group B]
-    (e : A ≃* B) (h : commutator B = ⊤) : commutator A = ⊤ := by
-  have hmap : (commutator A).map (e : A →* B) = ⊤ := by
-    rw [_root_.commutator_def, Subgroup.map_commutator, Subgroup.map_equiv_top e]
-    exact h
-  refine eq_top_iff.mpr fun x _ => ?_
-  have hx : e x ∈ (commutator A).map (e : A →* B) := by rw [hmap]; trivial
-  obtain ⟨y, hy, hyx⟩ := hx
-  rwa [e.injective hyx] at hy
 
 theorem Std139.u43_not_mem (hgen : U43TripleGen) (hw2 : ∀ w : W, w ^ 2 = 1)
     (S : Std139 G X D s Y n) {K : Subgroup (MulAut W)} (hK : Comp139 G X D K)
@@ -73,7 +59,7 @@ theorem Std139.u43_embed (hgen : U43TripleGen) (hw2 : ∀ w : W, w ^ 2 = 1)
   have : L.Normal := Subgroup.normal_in_normalizer
   let eL : L ≃* ↥K := Subgroup.subgroupOfEquivOfLe (Subgroup.le_normalizer (H := K))
   have hperfL : commutator L = ⊤ :=
-    w1369_commutator_eq_top_of_mulEquiv eL hHat'.1.1.commutator_eq_top
+    commutator_eq_top_of_mulEquiv' eL hHat'.1.1.commutator_eq_top
   let qiso : L ⧸ Subgroup.center L ≃* ↥K ⧸ Subgroup.center ↥K :=
     QuotientGroup.congr (Subgroup.center L) (Subgroup.center ↥K) eL (Subgroup.map_center_eq eL)
   let ψ : L ⧸ Subgroup.center L ≃* S' := qiso.trans φ
@@ -126,7 +112,7 @@ theorem Std139.u43_embed (hgen : U43TripleGen) (hw2 : ∀ w : W, w ^ 2 = 1)
     · rw [hd1, map_one]
     · exfalso
       have hdW : (d : MulAut W) ≠ 1 := fun h => hd1 (Subtype.ext h)
-      have hnat := w1369_mulAut_congr_conj ψ (ψ.symm σ)
+      have hnat := congr_conj_eq ψ (ψ.symm σ)
       rw [MulEquiv.apply_symm_apply] at hnat
       have hΦ : Φ d = MulAut.congr ψ (Ψ d) := rfl
       have hconj : Ψ d = MulAut.conj (ψ.symm σ) := by

@@ -72,13 +72,13 @@ private theorem cycleType_eq_two_four_iff {σ : Perm (Fin 8)} (h : σ * σ = 1) 
   · intro hc i
     have hsum := Equiv.Perm.sum_cycleType σ
     rw [hc] at hsum
-    have h8 : σ.support.card = 8 := by simpa using hsum.symm
-    have hsupp : σ.support = Finset.univ :=
-      Finset.eq_univ_of_card σ.support (by simpa using h8)
-    exact Equiv.Perm.mem_support.mp (hsupp ▸ Finset.mem_univ i)
+    have h8 : σ.supportFinset.card = 8 := by simpa using hsum.symm
+    have hsupp : σ.supportFinset = Finset.univ :=
+      Finset.eq_univ_of_card σ.supportFinset (by simpa using h8)
+    exact Equiv.Perm.mem_supportFinset_iff.mp (hsupp ▸ Finset.mem_univ i)
   · intro hf
-    have hsupp : σ.support = Finset.univ :=
-      Finset.eq_univ_iff_forall.mpr fun i => Equiv.Perm.mem_support.mpr (hf i)
+    have hsupp : σ.supportFinset = Finset.univ :=
+      Finset.eq_univ_iff_forall.mpr fun i => Equiv.Perm.mem_supportFinset_iff.mpr (hf i)
     have hsum : σ.cycleType.sum = 8 := by
       rw [Equiv.Perm.sum_cycleType, hsupp]
       simp

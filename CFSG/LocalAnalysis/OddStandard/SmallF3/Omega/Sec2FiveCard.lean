@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2Block
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesProj
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.TypesWeir
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,10 +18,6 @@ section Orders
 
 variable {W : Type} [AddCommGroup W] [Module (ZMod 3) W] [FiniteDimensional (ZMod 3) W]
   {R : QuadraticForm (ZMod 3) W}
-
-private theorem ringChar_zmod3_ne_two : ringChar (ZMod 3) ≠ 2 := by
-  rw [ZMod.ringChar_zmod_n]
-  norm_num
 
 private theorem natCard_oGroup_odd_aux (hR : R.Nondegenerate) {n : ℕ}
     (hdim : Module.finrank (ZMod 3) W = 2 * n + 1) :

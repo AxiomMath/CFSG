@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2CoverNC
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2ShortSp
 public import CFSG.LocalAnalysis.StandardType.GGSixLieKnownPosDefs
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotTorus
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,7 +24,7 @@ private theorem l10sbsp_inner_range
     GGRootNormInner ((ggRootSub (ggU .PSp n f).D φ β u).subgroupOf φ.range) := by
   have : CharP (GaloisField 2 f) 2 := inferInstance
   have hZ : Subgroup.center (ggU .PSp n f).K = ⊥ :=
-    CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot (K := GaloisField 2 f) n
+    LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot (K := GaloisField 2 f) n
   have hkerbot : φ.ker = ⊥ := le_bot_iff.mp (hker.trans (le_of_eq hZ))
   have hinj : Function.Injective φ := (MonoidHom.ker_eq_bot_iff φ).mp hkerbot
   have hI : GGRootNormInner
@@ -86,7 +87,7 @@ theorem ggRootNoCentralAt_ggU_psp
   have hn : 2 ≤ n := hadm.2.2.1
   have : CharP (GaloisField 2 f) 2 := inferInstance
   have hZ : Subgroup.center (ggU .PSp n f).K = ⊥ :=
-    CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot (K := GaloisField 2 f) n
+    LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot (K := GaloisField 2 f) n
   have hkerbot : φ.ker = ⊥ := le_bot_iff.mp (hker.trans (le_of_eq hZ))
   have hodd : Odd (Nat.card φ.ker) := by
     rw [hkerbot, Subgroup.card_bot]
@@ -100,25 +101,6 @@ theorem ggRootNoCentralAt_ggU_psp
   exact CFSG.StandardType.LieKnownR2.SpecialLinearNC.ggRootNoCentralAt_map_of_odd_central_ker
     φ hker hodd hR hNC
 
-private lemma l10sbsp_map_ne_bot_of_isPGroup_two_of_odd_ker
-    {U X : Type} [Group U] [Group X] {ψ : U →* X} (hodd : Odd (Nat.card ψ.ker))
-    {S : Subgroup U} (hS : IsPGroup 2 S) (hSne : S ≠ ⊥) : S.map ψ ≠ ⊥ := by
-  intro hbot
-  rw [Subgroup.map_eq_bot_iff] at hbot
-  have hdisj : S ⊓ ψ.ker = ⊥ := by
-    rw [Subgroup.eq_bot_iff_forall]
-    intro x hx
-    obtain ⟨hxS, hxK⟩ := hx
-    obtain ⟨k, hk⟩ := (isPGroup_iff_orderOf_dvd_pow.mp hS) ⟨x, hxS⟩
-    rw [Subgroup.orderOf_mk] at hk
-    have hdvd : orderOf x ∣ Nat.card ψ.ker := Subgroup.orderOf_dvd_natCard ψ.ker hxK
-    exact orderOf_eq_one_iff.mp
-      (Nat.eq_one_of_dvd_coprimes (hodd.coprime_two_left.pow_left k) hk hdvd)
-  have hle : S ≤ ⊥ := by
-    rw [← hdisj]
-    exact fun x hx => ⟨hx, hbot hx⟩
-  exact hSne (le_bot_iff.mp hle)
-
 theorem ggSixLieKnown_of_pos_PSp
     (h : GGSixLieKnownPos .PSp) : GGSixLieKnown .PSp := by
   intro X _ _ n f ψ p G₀ B₁ D J L x hψ hker hmodel hoddG0 hp hp2 hB₁G₀ hinner hab hcardB hDB
@@ -126,7 +108,7 @@ theorem ggSixLieKnown_of_pos_PSp
     hE6c hA6 hField hN hE
   have : CharP (GaloisField 2 f) 2 := inferInstance
   have hZ : Subgroup.center (ggU .PSp n f).K = ⊥ :=
-    CFSG.SeitzReduction.SymplecticPilot.center_statedSp_eq_bot (K := GaloisField 2 f) n
+    LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot (K := GaloisField 2 f) n
   have hkerbot : ψ.ker = ⊥ := le_bot_iff.mp (hker.trans (le_of_eq hZ))
   have hoddker : Odd (Nat.card ψ.ker) := by
     rw [hkerbot, Subgroup.card_bot]
@@ -155,7 +137,7 @@ theorem ggSixLieKnown_of_pos_PSp
     exact (Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj u).injective).mp hbot
   have hRne : R ≠ ⊥ := by
     rw [hRmap]
-    exact l10sbsp_map_ne_bot_of_isPGroup_two_of_odd_ker hoddker
+    exact map_ne_bot_of_isPGroup_two_of_odd_ker hoddker
       (CFSG.StandardType.LieKnownR2.Short.rootGroup_isPGroup_PSp hβ u rfl) hSne
   have hbase : pCoreOf 2 (G₀ ⊓ Subgroup.normalizer (R : Set X)) ⊔ (R ⊔ Rm) = G₀ := by
     by_cases hl : GGLongRoot (ggU .PSp n f).D β

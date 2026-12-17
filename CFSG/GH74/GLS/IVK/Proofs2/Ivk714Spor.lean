@@ -97,8 +97,8 @@ theorem ivk714_j3 :
   rcases CFSG.GH74.Generic.S45.j3_fixed_card e z (ivk714_sq_eq_one hz) (ivk714_ne_one hz) with
     hc | hc
   · exact h.false_of_card_fixed e
-      ((CFSG.GH74.Generic.S45.card_fixed_congr' e z).trans hc) (by norm_num)
+      ((Generic.S45.ru_card_autFixed_congr e z).trans hc) (by norm_num)
   · exact h.false_of_card_fixed e
-      ((CFSG.GH74.Generic.S45.card_fixed_congr' e z).trans hc) (by norm_num)
+      ((Generic.S45.ru_card_autFixed_congr e z).trans hc) (by norm_num)
 
 end CFSG.GH74.GLS.IVK.Proofs2

@@ -137,50 +137,6 @@ theorem uc22r3e5c_szFieldAut_iterateFrobenius_torus_pow_pow {a : ℕ} {K : Type}
         uc22r3e5c_szFieldAut_iterateFrobenius_torus_pow k hc]
       rw [← pow_mul, ← pow_succ']
 
-theorem uc22r3e5c_congr_mem_inner_iff {S M : Type*} [Group S] [Group M] (ε : S ≃* M)
-    (α : MulAut S) : MulAut.congr ε α ∈ inner M ↔ α ∈ inner S := by
-  have h := CFSG.ComponentClassification.OuterAutomorphisms.inner_map_congr ε
-  constructor
-  · intro hα
-    have hmem : MulAut.congr ε α ∈ (inner S).map (MulAut.congr ε).toMonoidHom := by
-      rw [h]; exact hα
-    obtain ⟨β, hβ, hβeq⟩ := Subgroup.mem_map.1 hmem
-    rwa [← (MulAut.congr ε).injective hβeq]
-  · intro hα
-    rw [← h]
-    exact Subgroup.mem_map_of_mem (MulAut.congr ε).toMonoidHom hα
-
-theorem uc22r3e5c_transport_le_normalizer {S M : Type*} [Group S] [Group M]
-    (ε : S ≃* M) {U C : Subgroup S} {U' : Subgroup M} (hU' : U' = U.map ε.toMonoidHom)
-    (hC : C ≤ Subgroup.normalizer (U : Set S)) :
-    C.map ε.toMonoidHom ≤ Subgroup.normalizer (U' : Set M) := by
-  have h1 : C.map ε.toMonoidHom ≤
-      (Subgroup.normalizer (U : Set S)).map ε.toMonoidHom := Subgroup.map_mono hC
-  rw [Subgroup.map_equiv_normalizer_eq, ← hU'] at h1
-  exact h1
-
-theorem uc22r3e5c_transport_stable {S M : Type*} [Group S] [Group M]
-    (ε : S ≃* M) {α : MulAut S} {β : MulAut M} (hβ : ∀ x : S, β (ε x) = ε (α x))
-    {H : Subgroup S} (hH : H.map α.toMonoidHom = H) :
-    (H.map ε.toMonoidHom).map β.toMonoidHom = H.map ε.toMonoidHom := by
-  refine Classical.choice ⟨?_⟩
-  have hcomp : β.toMonoidHom.comp ε.toMonoidHom = ε.toMonoidHom.comp α.toMonoidHom := by
-    refine MonoidHom.ext fun x => ?_
-    exact hβ x
-  rw [Subgroup.map_map, hcomp, ← Subgroup.map_map, hH]
-
-theorem uc22r3e5c_transport_pow_conclusion {S M : Type*} [Group S] [Group M]
-    (ε : S ≃* M) {α : MulAut S} {β : MulAut M} (hβ : ∀ x : S, β (ε x) = ε (α x))
-    {C : Subgroup S} {N : ℕ}
-    (h : ∀ y ∈ C.map ε.toMonoidHom, β y = y ^ N) :
-    ∀ c ∈ C, α c = c ^ N := by
-  refine Classical.choice ⟨?_⟩
-  intro c hc
-  have hy : ε c ∈ C.map ε.toMonoidHom := Subgroup.mem_map.2 ⟨c, hc, rfl⟩
-  have h1 := h (ε c) hy
-  rw [hβ c, ← map_pow] at h1
-  exact ε.injective h1
-
 theorem uc22r3e5c_map_pow_eq_of_map_eq {G : Type*} [Group G] (e : MulAut G)
     {H : Subgroup G} (h : H.map e.toMonoidHom = H) (j : ℕ) :
     H.map (e ^ j).toMonoidHom = H := by
@@ -204,15 +160,6 @@ theorem uc22r3e5c_inv_comp_self {G : Type*} [Group G] (e : MulAut G) :
   refine MonoidHom.ext fun y => ?_
   change e⁻¹ (e y) = y
   simp
-
-theorem uc22r3e5c_conj_inv_mul_conj_map_of_map {G : Type*} [Group G] (γ α : MulAut G)
-    {K L : Subgroup G} (hγ : K.map γ.toMonoidHom = L) (hα : L.map α.toMonoidHom = L) :
-    K.map ((γ⁻¹ * α * γ).toMonoidHom) = K := by
-  refine Classical.choice ⟨?_⟩
-  have hγinv : L.map (γ⁻¹).toMonoidHom = K := by
-    rw [← hγ, Subgroup.map_map, uc22r3e5c_inv_comp_self, Subgroup.map_id]
-  change K.map ((γ⁻¹).toMonoidHom.comp (α.toMonoidHom.comp γ.toMonoidHom)) = K
-  rw [← Subgroup.map_map, ← Subgroup.map_map, hγ, hα, hγinv]
 
 theorem uc22r3e5c_conj_pow_three {G : Type*} [Group G] (γ α : MulAut G)
     (hα : α ^ 3 = 1) : (γ⁻¹ * α * γ) ^ 3 = 1 := by

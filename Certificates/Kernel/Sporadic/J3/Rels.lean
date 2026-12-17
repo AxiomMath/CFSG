@@ -59,8 +59,8 @@ theorem mat_injective : Function.Injective mat := fun _ _ e => Subtype.ext (Unit
 
 theorem hAB' : CFSG.KD.OrdJ3.RH 1 = CFSG.KD.OrdJ3.RW 1 ∧
     CFSG.KD.OrdJ3.RH 2 = CFSG.KD.OrdJ3.RW 2 := by
-  have h := (andB_iff _ _).1 CFSG.KD.OrdJ3.hAB
-  have h2 := (andB_iff _ _).1 h.2
+  have h := (CFSG.KC.SlpM.andB_iff _ _).1 CFSG.KD.OrdJ3.hAB
+  have h2 := (CFSG.KC.SlpM.andB_iff _ _).1 h.2
   exact ⟨Nat.eq_of_beq_eq_true h2.1, Nat.eq_of_beq_eq_true h2.2⟩
 
 theorem mA_eq : mA Dt = X 1 := by

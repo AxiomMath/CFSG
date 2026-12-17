@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.TriD4ThreeSi
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.GoodWiringTw
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.BigAnyTri
 public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.TriD4ThreeSixAux.Frame
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.LieType.Steinberg.Adjoint.Pairs
 
 public section
 
@@ -51,34 +53,16 @@ theorem iform_rho_three (S : LangSetup Tag.D4 L p) (hρ : RhoIs S triD4ThreeMat)
     {γ : Fin Tag.D4.rank → ℤ} (hγ : IsRoot Tag.D4 γ) : iform γ (S.ρ γ) = -1 := by
   have hsl : SimplyLacedTag Tag.D4 := Or.inl rfl
   have h1 := S.frob.iform_eq γ (S.ρ γ)
-  rw [three_rel S hρ hγ, iform_sub_right, iform_neg_right_tri,
-    iform_self_eq_two_of_simplyLaced hsl ((S.frob.isRoot_iff γ).2 hγ),
+  rw [three_rel S hρ hγ, iform_sub_right, Timmesfeld.CrossChar.iform_neg_snd,
+    Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hsl ((S.frob.isRoot_iff γ).2 hγ),
     iform_comm (S.ρ γ) γ] at h1
   omega
-
-theorem dvd_q2_add_q_add_one_of_orderOf_three {p q : ℕ} (hp : p.Prime)
-    (he : orderOf ((q : ℕ) : ZMod p) = 3) : p ∣ q ^ 2 + q + 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have h3 : ((q : ℕ) : ZMod p) ^ 3 = 1 := by
-    rw [← he]
-    exact pow_orderOf_eq_one _
-  have h1 : ((q : ℕ) : ZMod p) ≠ 1 := by
-    intro h
-    rw [h, orderOf_one] at he
-    omega
-  have hz : (((q : ℕ) : ZMod p) - 1) * (((q : ℕ) : ZMod p) ^ 2 + ((q : ℕ) : ZMod p) + 1) = 0 := by
-    linear_combination h3
-  rcases mul_eq_zero.1 hz with h | h
-  · exact absurd (sub_eq_zero.1 h) h1
-  · rw [← ZMod.natCast_eq_zero_iff]
-    push_cast
-    exact h
 
 theorem frame_adj {τ : Tag} (hsl : SimplyLacedTag τ) {ρ' : SL(3, L) →* ModGL τ L}
     {σ : Fin 3 → Fin 3 → Fin τ.rank → ℤ} (hfr : IsSLFrame ρ' σ)
     (h : iform (σ 0 1) (σ 1 2) = -1) : ∀ α ∈ frameRoots σ, ∃ δ ∈ frameRoots σ, iform α δ = 1 := by
   have r01 := hfr.isRoot 0 1 (by decide)
-  have s01 := iform_self_eq_two_of_simplyLaced hsl r01
+  have s01 := Timmesfeld.LangTorus.outer_iform_self_of_simplyLaced hsl r01
   have h02 : σ 0 2 = σ 0 1 + σ 1 2 := (hfr.add 0 1 2).symm
   have h10 : σ 1 0 = -σ 0 1 := hfr.neg 0 1
   have h21 : σ 2 1 = -σ 1 2 := hfr.neg 1 2
@@ -89,7 +73,7 @@ theorem frame_adj {τ : Tag} (hsl : SimplyLacedTag τ) {ρ' : SL(3, L) →* ModG
   all_goals try exact absurd rfl hij
   · refine ⟨σ 2 1, ⟨2, 1, by decide, rfl⟩, ?_⟩
     show iform (σ 0 1) (σ 2 1) = 1
-    rw [h21, iform_neg_right_tri, h]
+    rw [h21, Timmesfeld.CrossChar.iform_neg_snd, h]
     norm_num
   · refine ⟨σ 0 1, ⟨0, 1, by decide, rfl⟩, ?_⟩
     show iform (σ 0 2) (σ 0 1) = 1
@@ -97,19 +81,19 @@ theorem frame_adj {τ : Tag} (hsl : SimplyLacedTag τ) {ρ' : SL(3, L) →* ModG
     norm_num
   · refine ⟨σ 1 2, ⟨1, 2, by decide, rfl⟩, ?_⟩
     show iform (σ 1 0) (σ 1 2) = 1
-    rw [h10, iform_neg_left', h]
+    rw [h10, Timmesfeld.CrossChar.iform_neg_fst, h]
     norm_num
   · refine ⟨σ 1 0, ⟨1, 0, by decide, rfl⟩, ?_⟩
     show iform (σ 1 2) (σ 1 0) = 1
-    rw [h10, iform_neg_right_tri, h']
+    rw [h10, Timmesfeld.CrossChar.iform_neg_snd, h']
     norm_num
   · refine ⟨σ 1 0, ⟨1, 0, by decide, rfl⟩, ?_⟩
     show iform (σ 2 0) (σ 1 0) = 1
-    rw [h20, h10, iform_neg_left', iform_neg_right_tri, neg_neg, h02, iform_add_left, s01, h']
+    rw [h20, h10, Timmesfeld.CrossChar.iform_neg_fst, Timmesfeld.CrossChar.iform_neg_snd, neg_neg, h02, iform_add_left, s01, h']
     norm_num
   · refine ⟨σ 0 1, ⟨0, 1, by decide, rfl⟩, ?_⟩
     show iform (σ 2 1) (σ 0 1) = 1
-    rw [h21, iform_neg_left', h']
+    rw [h21, Timmesfeld.CrossChar.iform_neg_fst, h']
     norm_num
 
 theorem isGoodRoot_triD4_three (S : LangSetup Tag.D4 L p) (hp7 : 7 ≤ p) (hAlg : S.IsAlgebraic)
@@ -121,7 +105,7 @@ theorem isGoodRoot_triD4_three (S : LangSetup Tag.D4 L p) (hp7 : 7 ≤ p) (hAlg 
   obtain ⟨ρ', σ, hfr, hinj, h01, h12, hsign⟩ := exists_d4_signedFrame (L := L) hγ hργ hform
   have hrel : ∀ δ, IsRoot Tag.D4 δ → S.ρ (S.ρ δ) = -S.ρ δ - δ := fun δ hδ => three_rel S hρ hδ
   obtain ⟨hπ, horb⟩ := tri_shape S hrel hγ hfr h01 h12
-  have hpq : p ∣ S.D.q ^ 2 + S.D.q + 1 := dvd_q2_add_q_add_one_of_orderOf_three S.hp he
+  have hpq : p ∣ S.D.q ^ 2 + S.D.q + 1 := dvd_sq_add_add_one_of_orderOf S.hp he
   have hadj := frame_adj hsl hfr (by rw [h01, h12]; exact hform)
   rw [← h01]
   refine isGoodRoot_of_splitFrame S (by decide) hsl hAlg (by omega) hpq hfr hinj hsign hπ

@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.Hall196Idx2
 public import CFSG.ClassicalInvolution.AschTight.S1916Sec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2
 
 public section
 
@@ -28,8 +30,8 @@ theorem exists_involution_of_isSylow2In_inf {Γ : Type} [Group Γ] [Finite Γ] {
     Subgroup.mem_normalizer_iff.mpr fun y => ⟨fun hy => hN₀.conj_mem y hy x, fun hy => by
       have := hN₀.conj_mem _ hy x⁻¹
       simpa [mul_assoc] using this⟩
-  have h1 := card_sup_mul_card_inf hEN
-  have h2 := card_sup_mul_card_inf hVN'
+  have h1 := card_sup_mul_card_inf_ch62 hEN
+  have h2 := card_sup_mul_card_inf_ch62 hVN'
   have h3 : Nat.card ↥(N₀ ⊔ V) ≤ Nat.card ↥(N₀ ⊔ E) :=
     Subgroup.card_le_of_le (sup_le le_sup_left hV.1)
   rw [inf_comm N₀ V, hVN, inf_comm] at h2
@@ -108,7 +110,7 @@ theorem exists_sq_mem_cStar [IsSimpleGroup G] (hd : Sec19Data p f K z S W)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have ht := hd.tight
   obtain ⟨⟨e⟩, hFcard, hF, h3⟩ := Hall196.exists_data_of_tightBranchD ht
-  have : Finite (PGammaL2 (GaloisField p f)) := Hall196.finite_pGammaL2
+  have : Finite (PGammaL2 (GaloisField p f)) := GH74.Generic.BProg.B3.S3KG.finite_pGammaL2
   have hNC := sd_normalizer_eq hd
   have hSN : (S : Subgroup G) ≤ Subgroup.normalizer (K : Set G) := hd.hSz.trans hNC.ge
   set Ψ := normalizerToPGammaL2Mod e hFcard hF h3 with hΨ

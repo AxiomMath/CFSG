@@ -14,6 +14,7 @@ public import CFSG.LocalAnalysis.StandardType.GGRootCentralizerExcModel
 public import CFSG.LocalAnalysis.StandardType.GGExcFieldRankTwE6
 public import CFSG.LieType.SeitzGeneration.TwE6SubfieldInndiag
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeTwField
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -58,7 +59,7 @@ theorem ggPsiInnerDiag_of_induces_twistedE6
   have : (MulAut.conj : ↥(graphFixedRootGroup TwistTag.E6 (GaloisField 2 (2 * f))
       (frobQ 2 f)) →* MulAut ↥(graphFixedRootGroup TwistTag.E6 (GaloisField 2 (2 * f))
         (frobQ 2 f))).range.Normal :=
-    RootCentExc.normal_range_mulAutConj
+    mulAut_conj_range_normal
   obtain ⟨i, hi, d, hd, hid⟩ := Subgroup.mem_sup_of_normal_left.1 hαinvD
   obtain ⟨w, rfl⟩ := hi
   obtain ⟨b, rfl⟩ := hd
@@ -106,20 +107,6 @@ theorem ggPsiInnerDiag_of_induces_twistedE6
 end LayerSixE
 
 namespace ExcFieldAutCentRankTwE6Three
-
-theorem three_dvd_card_sub_one {f : ℕ} (hf : 1 ≤ f) (h3 : 3 ∣ 2 ^ f + 1) :
-    3 ∣ Nat.card (GaloisField 2 (2 * f)) - 1 := by
-  have hcard : Nat.card (GaloisField 2 (2 * f)) = (2 ^ f) ^ 2 := by
-    rw [GaloisField.card 2 (2 * f) (by omega), ← pow_mul, mul_comm]
-  have h1 : 1 ≤ 2 ^ f := Nat.one_le_two_pow
-  have h : (2 ^ f) ^ 2 - 1 = (2 ^ f + 1) * (2 ^ f - 1) := by
-    generalize 2 ^ f = m at h1 ⊢
-    obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
-    rw [Nat.add_sub_cancel]
-    have : (k + 1) ^ 2 = (k + 1 + 1) * k + 1 := by ring
-    omega
-  rw [hcard, h]
-  exact Dvd.dvd.mul_right h3 _
 
 theorem card_le_three_pow_six
     {f : ℕ} (hf : 1 ≤ f) (h3 : 3 ∣ 2 ^ f + 1)

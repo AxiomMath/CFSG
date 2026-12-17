@@ -50,7 +50,7 @@ theorem glaLayer_map_le_of_injective (ι : S →* G) (hι : Function.Injective �
   have e : ↥(L.comap ι) ≃* ↥L :=
     (Subgroup.equivMapOfInjective (L.comap ι) ι hι).trans (MulEquiv.subgroupCongr hLmap)
   have hqF : CFSG.Open.IsQuasisimple ↥(L.comap ι) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e.symm hq
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm hq
   have hcomp : IsComponentOf (L.comap ι) F := ⟨hLF, hsubF, hqF⟩
   have hmem : L.comap ι ∈ {K : Subgroup S | IsComponentOf K F} := hcomp
   calc L = (L.comap ι).map ι := hLmap.symm

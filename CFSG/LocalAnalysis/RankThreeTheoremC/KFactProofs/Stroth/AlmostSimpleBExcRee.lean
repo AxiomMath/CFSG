@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimp
 public import CFSG.RankThree.PartOne.K128.F4Syl
 public import CFSG.RankThree.PartOne.S11c.Sec66F4ReeK1
 public import CFSG.RankThree.PartTwo.Sec4.Census.WiringInputs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Basic
 
 public section
 
@@ -102,22 +103,6 @@ theorem noSylowNormalizesTwo_reeGamma_of_parabolic (hK : Nat.card K = 2 ^ (2 * a
   rw [Subgroup.card_map_of_injective (MulAut.conj y).injective] at h1
   rwa [hA, Subgroup.card_map_of_injective (F4.reeGamma K a).subtype_injective] at h1
 
-theorem card_reeLocalParabolic (j : Fin F4.fixedOrbitCount) :
-    Nat.card (F4.reeLocalParabolic K a j) = Nat.card (F4.reeFixedBorel K a) *
-      (Nat.card (F4.reeFixedOrbitUnipotent K a j) + 1) := by
-  have hfin : Finite (ModGL F4.tag K) := finite_modGL
-  have hBP : F4.reeFixedBorel K a ≤ F4.reeLocalParabolic K a j :=
-    reeFixedBorel_le_reeGamma_inf_parabolicSubgroup _
-  have hidx : (F4.reeFixedBorel K a).relIndex (F4.reeLocalParabolic K a j) =
-      Nat.card (F4.reeFixedOrbitUnipotent K a j) + 1 := by
-    rw [← CFSG.QuasithinUnique.Setup.X6.ncard_image_coset_eq_relIndex]
-    change (F4.reeLocalCosets K a j).ncard = _
-    rw [ncard_reeLocalCosets]
-  have h := Subgroup.relIndex_mul_card (F4.reeFixedBorel K a) (F4.reeLocalParabolic K a j)
-  rw [inf_eq_left.2 hBP, hidx] at h
-  rw [mul_comm]
-  exact h.symm
-
 theorem card_reeGamma_eq_borel_mul (hK : Nat.card K = 2 ^ (2 * a + 1)) :
     Nat.card (F4.reeGamma K a) = Nat.card (F4.reeFixedBorel K a) *
       (geomSum 2 1 (2 ^ (2 * a + 1)) * geomSum 2 2 (2 ^ (2 * a + 1)) *
@@ -166,7 +151,7 @@ theorem noSylowNormalizesTwo_ree (hK : Nat.card K = 2 ^ (2 * a + 1)) {p : ℕ} (
     intro fs hGs hcnt eP
     obtain ⟨hAne, -⟩ := factorization_prod_geomSum hp (by omega) hpq hq2 he fs hGs
     rw [eX, eP, Nat.factorization_mul hBne hWne, Nat.factorization_mul hBne hAne,
-      Finsupp.add_apply, Finsupp.add_apply] at hval
+      add_apply, add_apply] at hval
     have hlt := factorization_prod_lt_of_cnt_lt hp (by omega) hpq hq2 he hGs hGI hcnt
     omega
   fin_cases j
@@ -174,7 +159,7 @@ theorem noSylowNormalizesTwo_ree (hK : Nat.card K = 2 ^ (2 * a + 1)) {p : ℕ} (
     · refine goodFactors_of_small hp hp5 ?_
       rcases h24 with rfl | rfl <;> decide
     · rcases h24 with rfl | rfl <;> decide
-    · rw [card_reeLocalParabolic, card_reeFixedOrbitUnipotent_zero hK, hK]
+    · rw [GLTheoremA.HDesc.card_reeLocalParabolic, card_reeFixedOrbitUnipotent_zero hK, hK]
       simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one, geomSum,
         Finset.sum_range_succ, Finset.sum_range_zero, zero_add, mul_zero, pow_zero]
       ring
@@ -182,7 +167,7 @@ theorem noSylowNormalizesTwo_ree (hK : Nat.card K = 2 ^ (2 * a + 1)) {p : ℕ} (
     · refine goodFactors_of_small hp hp5 ?_
       rcases h24 with rfl | rfl <;> decide
     · rcases h24 with rfl | rfl <;> decide
-    · rw [card_reeLocalParabolic, card_reeFixedOrbitUnipotent_one hK, hK]
+    · rw [GLTheoremA.HDesc.card_reeLocalParabolic, card_reeFixedOrbitUnipotent_one hK, hK]
       simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one, geomSum,
         Finset.sum_range_succ, Finset.sum_range_zero, zero_add, mul_zero, pow_zero]
       ring
@@ -208,7 +193,7 @@ theorem chevTwoPClosureOddReeF4_of_split (hsplit : ChevTwoPClosureOddReeF4Split)
     · exact hsplit p hp hp2 L hs hnab hrk hSE ⟨.reeF4 m, hv⟩ hS hdi ⟨e⟩
     · push Not at hS
       obtain ⟨hp3, hne1⟩ := hS
-      have hp5 := five_le_of_prime_ne hp hp2 hp3
+      have hp5 := Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3
       have hR0 := (CFSG.RankThree.PartTwo.Sec4.Census.bridgeExceptional46).reeF4 m hv
       have hR : ReeTitsModel L .twistedF4 2 (2 * m + 1) :=
         CFSG.SectionRank.reeTitsModel_of_mulEquiv e hR0

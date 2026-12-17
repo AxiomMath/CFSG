@@ -50,7 +50,7 @@ theorem kCn : (cn (H.F 0) && cn pid) = true := by quickRfl
 theorem kScalar : (Nat.beq (pc GK (H.F 0)) (pc (pc (H.F 0) (pc (H.F 0) pid)) GK) &&
     Nat.beq (pc GK (H.F 1)) (pc (pc (H.F 1) (pc (H.F 1) pid)) GK)) = true := by quickRfl
 
-theorem check : fi22ScalarCheck = true := by
+public theorem check : fi22ScalarCheck = true := by
   have hc := kCn
   simp only [Bool.and_eq_true] at hc
   exact scalar_of gk_canon.1 hc.1 q2_cn hc.2 gk_canon.2 (fiveArr_eq (k := 0) (by decide))
@@ -63,8 +63,5 @@ public section
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate13522 : CFSG.HardMathSupport.Solomon.Coordinator.fi22ScalarCheck = true :=
-  CertificateChecks.Batch13522.check
 
 end Certificates

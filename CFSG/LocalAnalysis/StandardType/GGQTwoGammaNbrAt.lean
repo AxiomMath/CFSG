@@ -20,7 +20,7 @@ abbrev GGQ2NbrPosPred : Type 1 := ∀ (G : Type) [Group G] [Finite G], G → Sub
     {y : G} {K : Subgroup G}, GGNbr p B x D J y K →
     ∀ M : GGQTwoModel p Bs x y D L J K,
       (∃ k : ℕ, 2 ≤ k ∧ ∃ f : Fin (2 * k) ≃ {i // i ≠ M.b},
-        ∀ i j, M.cartan (f i) (f j) = CartanMatrix.D (2 * k) i j) →
+        ∀ i j, M.cartan (f i) (f j) = (CartanMatrix.D (2 * k)).submatrix Fin.rev Fin.rev i j) →
       Submodule.span (ZMod p) (insert M.yV (Set.range fun i : {k // k ≠ M.b} => M.coroot i)) = ⊤ →
       ∀ φ ∈ ggAutomizer ⊤ Bs,
         ggLin (p := p) M.model φ M.yV ∈ Submodule.span (ZMod p) {M.yV} →

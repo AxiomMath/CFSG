@@ -4,6 +4,7 @@ public import CFSG.FeitThompson.Local.ClassTwoPrimeTorsionCharacteristic
 public import CFSG.FeitThompson.Definitions.ElementaryAbelianPRank
 import CFSG.FeitThompson.Local.CyclicIndexPGroupTorsionPlane
 import CFSG.FeitThompson.Local.OddNoncyclicNormalPlane
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 namespace CFSG.FeitThompson
 
@@ -115,7 +116,7 @@ theorem exists_natCard_eq_prime_sq_forall_pow_eq_one [Finite R] (hp : p.Prime) (
   obtain ⟨E, -, -, ⟨f⟩⟩ := exists_normal_le_mulEquiv_pi_of_not_isCyclic hp hodd hR
     (⊤ : Subgroup R) (fun _ => hnc (isCyclic_of_surjective (⊤ : Subgroup R).subtype
       fun x => ⟨⟨x, trivial⟩, rfl⟩))
-  refine ⟨E, by rw [Nat.card_congr f.toEquiv, card_pi_multiplicative_zmod], fun x hx => ?_⟩
+  refine ⟨E, by rw [Nat.card_congr f.toEquiv, StandardType.FrameBs.card_zmodFrame], fun x hx => ?_⟩
   have h : (⟨x, hx⟩ : E) ^ p = 1 :=
     f.injective (by rw [map_pow, pow_eq_one_pi_multiplicative_zmod, map_one])
   exact congrArg E.subtype h
@@ -217,7 +218,7 @@ theorem elementaryAbelianPRank_eq_two_of_isMetacyclic : elementaryAbelianPRank p
       : (⟨x, hx⟩ : E) ^ p = 1)
   have hcard : Nat.card (omega1 p R) = p ^ 2 := natCard_omega1_of_isMetacyclic hp hodd hR hnc hm
   have hEcard : Nat.card E = p ^ d := by
-    rw [Nat.card_congr f.toEquiv, card_pi_multiplicative_zmod]
+    rw [Nat.card_congr f.toEquiv, StandardType.FrameBs.card_zmodFrame]
   have hdvd : p ^ d ∣ p ^ 2 := by
     rw [← hEcard, ← hcard]
     exact Subgroup.card_dvd_of_le (fun x hx => mem_omega1_of_pow_eq_one (hEexp x hx))

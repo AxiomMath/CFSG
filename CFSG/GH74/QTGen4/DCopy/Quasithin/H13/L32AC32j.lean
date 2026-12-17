@@ -83,8 +83,8 @@ theorem mem_cComp_g1_F4
   have hTH : T ≤ H := Setting147.TH' S
   have hTG : T ≤ A6.g1 T V := hTH.trans hHG
   have hKH := le_of_mem_cComp hK
-  have hSH := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTH
-  have hSG := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTG
+  have hSH := isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTH
+  have hSG := isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTG
 
   obtain ⟨K₁, hK₁, hKK₁⟩ := CFSG.Quasithin.lemma_1_2_4_exists S.hyp.fsu.qtke S.hyp.fsu.simple
     S.hyp.fsu.nonabelian hA37 hA39 S₁.hz.1.2 hSG (hKH.trans hHG) (cComp_subset_lFamily hTH hK)
@@ -94,12 +94,12 @@ theorem mem_cComp_g1_F4
     push Not at h
     exact hT h
   have hne : K.map (MulAut.conj t₀).toMonoidHom ≠ K := fun h =>
-    ht₀N (A38.map_conj_eq_iff.mp h)
+    ht₀N (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h)
   obtain ⟨hne₁, -⟩ := lemma_1_2_8_one_conj S.hyp.fsu.qtke S.hyp.fsu.simple S.hyp.fsu.nonabelian
     hA37 h128 (isLocal_of_mem_cComp_of_sylow hSH S.hz.1.2 hK)
     (isLocal_of_mem_cComp_of_sylow hSG S₁.hz.1.2 hK₁) hKK₁ ht₀T hne
   have hT₁ : ¬ T ≤ Subgroup.normalizer (K₁ : Set G) := fun h =>
-    hne₁ (A38.map_conj_eq_iff.mpr (h ht₀T))
+    hne₁ (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (h ht₀T))
 
   have hL2₁ : (∃ m : ℕ, IsPSL 2 2 m (cStar K₁)) ∨ IsAlt 5 (cStar K₁) := by
     obtain ⟨-, -, S₀, hF⟩ := h30 G T L V (A6.g1 T V) S₁ K₁ hK₁

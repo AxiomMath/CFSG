@@ -67,10 +67,10 @@ theorem exists_rational_unitary_pair_of_isom [Finite K] {σ : K ≃+* K} (hp : p
     have := LinearMap.mem_ker.mp (e i).2
     rw [LinearMap.sub_apply, one_apply_eq_self, sub_eq_zero] at this
     exact this
-  have hn11 : idForm h₀ n w₁ w₁ = 1 := by rw [hw₁, hn i0 i0]; simp
-  have hn22 : idForm h₀ n w₂ w₂ = 1 := by rw [hw₂, hn i1 i1]; simp
-  have hn12 : idForm h₀ n w₁ w₂ = 0 := by rw [hw₁, hw₂, hn i0 i1]; simp [h01]
-  have hn21 : idForm h₀ n w₂ w₁ = 0 := by rw [hw₁, hw₂, hn i1 i0]; simp [Ne.symm h01]
+  have hn11 : idForm h₀ n w₁ w₁ = 1 := by rw [hw₁, hn i0 i0]; exact ite_eq_left rfl
+  have hn22 : idForm h₀ n w₂ w₂ = 1 := by rw [hw₂, hn i1 i1]; exact ite_eq_left rfl
+  have hn12 : idForm h₀ n w₁ w₂ = 0 := by rw [hw₁, hw₂, hn i0 i1]; exact ite_eq_right h01
+  have hn21 : idForm h₀ n w₂ w₁ = 0 := by rw [hw₁, hw₂, hn i1 i0]; exact ite_eq_right (Ne.symm h01)
   have hF : Nat.card (fixSubfield σ) = (2 ^ (F / p)) ^ 2 := h₀.card_eq_sq
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Finite (fixSubfield σ) := Finite.of_injective (fixSubfield σ).subtype Subtype.val_injective

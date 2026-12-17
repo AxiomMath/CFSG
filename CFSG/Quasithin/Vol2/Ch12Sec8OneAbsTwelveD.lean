@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneAbsTwelveC
 public import CFSG.Quasithin.Vol2.Ch12Sec8NonabHatSix
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneAbsHatSix
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -110,7 +111,7 @@ theorem twelve_three (S : Setting V V₁ L T) {g : G} (hg : Good V₁ L g) (D : 
         HatU.img_sup_eq_of_forall_rho_eq_one hXN hCN hCρ
       intro γ hγ
       obtain ⟨t, htT, htN, rfl⟩ := (HatU.mem_img D).mp hγ
-      apply mem_normalizer_of_conj_mem_of_finite
+      apply mem_normalizer_of_forall_conj_mem
       intro δ hδ
       obtain ⟨x, hxX, hxN, rfl⟩ := (HatU.mem_img D).mp hδ
       have hxC : t * x * t⁻¹ ∈ rconj (wA V V₁) g ⊔ centralizerHat V V₁ :=
@@ -129,3 +130,21 @@ end Setting
 end L128A
 
 end CFSG.Quasithin.H13
+
+end
+
+namespace CFSG.Quasithin.H13.L14312
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G]
+
+public theorem _root_.CFSG.Quasithin.H13.L128A.g111_of_eq {V V₁ L T : Subgroup G} (S : L128A.Setting V V₁ L T) {g : G}
+    (hg : L128A.Good V₁ L g) {U : Subgroup G} (hU : L128A.uA V V₁ = U) (D : HatModelU U)
+    (hU4 : 4 < (centerOf U).relIndex U) {a : G} (haV : a ∈ V) (haZ : a ∉ V₁) :
+    G111Hyp D.B (D.img (Subgroup.normalizer (V₁ : Set G))) (D.π a)
+      (D.hat (U ⊓ Subgroup.centralizer (V : Set G) ⊓
+        rconj (U ⊓ Subgroup.centralizer (V : Set G)) g))
+      (D.img (rconj (U ⊓ Subgroup.centralizer (V : Set G)) g)) (D.img (rconj (centerOf U) g)) := by
+  subst hU
+  exact S.twelve_three hg D hU4 haV haZ
+
+end CFSG.Quasithin.H13.L14312

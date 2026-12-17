@@ -12,26 +12,17 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem pCoreOf_le_self (K : Subgroup G) : pCoreOf 2 K ≤ K := CFSG.openPCoreOf_le 2 K
-
-omit [Finite G] in
 theorem modO2Image_pCoreOf (K : Subgroup G) : modO2Image K (pCoreOf 2 K) = ⊥ := by
   unfold modO2Image
   have hc : (pCoreOf 2 K).subgroupOf K = CFSG.pCore 2 ↥K := by
-    rw [pCoreOf_two_eq_map]
+    rw [C2A3Orbits.pCoreOf_eq_map_pCore]
     exact Subgroup.comap_map_eq_self_of_injective K.subtype_injective _
   rw [hc, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
 
 omit [Finite G] in
-theorem modO2Image_sup {K A B : Subgroup G} (hA : A ≤ K) (hB : B ≤ K) :
-    modO2Image K (A ⊔ B) = modO2Image K A ⊔ modO2Image K B := by
-  unfold modO2Image
-  rw [Subgroup.subgroupOf_sup hA hB, Subgroup.map_sup]
-
-omit [Finite G] in
 theorem modO2Image_sup_pCoreOf {K A : Subgroup G} (hA : A ≤ K) :
     modO2Image K (A ⊔ pCoreOf 2 K) = modO2Image K A := by
-  rw [modO2Image_sup hA (pCoreOf_le_self K), modO2Image_pCoreOf, sup_bot_eq]
+  rw [L32A.R727.modO2Image_sup hA (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le K), modO2Image_pCoreOf, sup_bot_eq]
 
 omit [Finite G] in
 theorem map_conj_sup_pCoreOf {K A : Subgroup G} {t : G}

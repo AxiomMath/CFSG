@@ -9,6 +9,7 @@ public import CFSG.RankThree.Classical.SteinbergR3EHigherSymplecticOuterOrder
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeAut
 public import CFSG.Dihedral.Glauberman.DicksonMaxB
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Blueprint.LieModelAPI
 
 public section
 
@@ -73,7 +74,7 @@ theorem card_outer_le_eight_of_even_exceptional
     (hexc : EvenLieExceptionalOuterInput) [Finite S] {t : StatedLieTag} {n f : ℕ}
     (hm : Blueprint.LieModel S t n 2 f) (h2 : 2 ∣ (exceptionalOrders t n 2 f).1)
     (hL : (t, n, f) ≠ (.PSL, 3, 2)) : Nat.card (OuterAutomorphisms.Outer S) ≤ 8 := by
-  have hcl := GriessNative.classical_of_lieModel hm
+  have hcl := Blueprint.LieModel.statedClassicalModel hm
   have h8 : ∀ k : ℕ, 0 < k → k ≤ 8 → Nat.card (OuterAutomorphisms.Outer S) ∣ k →
       Nat.card (OuterAutomorphisms.Outer S) ≤ 8 := fun k hk hk8 hd =>
     (Nat.le_of_dvd hk hd).trans hk8
@@ -97,7 +98,7 @@ theorem card_outer_le_eight_of_even_exceptional
   · exact h8 6 (by norm_num) (by norm_num)
       (card_outer_dvd_six_of_psu_field_two (by norm_num) (hcl (by decide)))
   · exact h8 3 (by norm_num) (by norm_num)
-      (card_outer_dvd_three_of_suzuki_eight (GriessNative.suzuki_of_lieModel hm).2)
+      (card_outer_dvd_three_of_suzuki_eight (Blueprint.LieModel.suzukiModel hm).2)
   · exact hexc S .twistedE6 0 1 (by decide) hm
   · exact absurd rfl hL
 

@@ -2,6 +2,9 @@ module
 
 public import CFSG.CGT.Foote81L6.Fusion3.Odd
 public import CFSG.CGT.Foote81L6.Fusion3.Sylow
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -13,10 +16,10 @@ variable {G : Type*} [Group G] [Finite G] {T : Sylow 2 G} {m n : ℕ}
   (D : FooteCore G (T : Subgroup G) m n)
 
 theorem T_le_normalizer_T₁ : (T : Subgroup G) ≤ normalizer (D.T₁ : Set G) := fun _ hu =>
-  TStruct.mem_normalizer_of_forall_conj_mem fun _ hx => D.conj_mem_T₁ hu hx
+  StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun _ hx => D.conj_mem_T₁ hu hx
 
 theorem T_le_normalizer_Zab : (T : Subgroup G) ≤ normalizer (D.Zab : Set G) := fun _ hu =>
-  TStruct.mem_normalizer_of_forall_conj_mem fun _ hx => conj_mem_Zab_of_mem_T D hu hx
+  StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun _ hx => conj_mem_Zab_of_mem_T D hu hx
 
 theorem exists_mem_T_conj_eq_of_normalizer {g : G} (hg : g ∈ normalizer (D.T₁ : Set G)) {x : G}
     (hx : x ∈ D.Zab) (hgx : g * x * g⁻¹ ∈ D.Zab) :
@@ -51,7 +54,7 @@ theorem exists_mem_T_conj_eq_of_normalizer {g : G} (hg : g ∈ normalizer (D.T�
         rw [e]
         exact mul_mem hgx (inv_mem hgw)
       have hgN : g ∈ normalizer (D.Zab : Set G) :=
-        TStruct.mem_normalizer_of_forall_conj_mem fun _ hz => conj_mem_Zab_of_gen D hga
+        StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun _ hz => conj_mem_Zab_of_gen D hga
           (mem_Zab_of_Bz D (conj_mem_Bz D hg (Or.inr (Or.inl rfl))))
           (mem_Zab_of_Bz D (conj_mem_Bz D hg (Or.inr (Or.inr (Or.inl rfl))))) hz
       obtain ⟨u, hu, huΩ⟩ := exists_conj_eq_of_odd T
@@ -110,13 +113,13 @@ theorem sylow_centralizer_of_mem_Zab {x : G} (hx : x ∈ D.Zab) :
     have hsw : ∀ w ∈ (T : Subgroup G), w ∉ (T : Subgroup G) ⊓ centralizer ({x} : Set G) →
         w * x * w⁻¹ = D.s * x * D.s⁻¹ := fun w hw hwn =>
       (conj_Zab_cases D hw hx).resolve_left fun h =>
-        hwn (mem_inf.2 ⟨hw, mem_centralizer_singleton_iff.2 (comm_of_conj_eq h).symm⟩)
+        hwn (mem_inf.2 ⟨hw, mem_centralizer_singleton_iff.2 (eq_of_conj_eq h).symm⟩)
     have e : (u⁻¹ * v) * x * (u⁻¹ * v)⁻¹ = x := by
       calc (u⁻¹ * v) * x * (u⁻¹ * v)⁻¹ = u⁻¹ * (v * x * v⁻¹) * u := by group
         _ = u⁻¹ * (u * x * u⁻¹) * u := by rw [hsw v hv hvn, hsw u hu hun]
         _ = x := by group
     exact mem_inf.2 ⟨mul_mem (inv_mem hu) hv,
-      mem_centralizer_singleton_iff.2 (comm_of_conj_eq e).symm⟩
+      mem_centralizer_singleton_iff.2 (eq_of_conj_eq e).symm⟩
   obtain ⟨k, hkT, hkc⟩ := exists_conj_comm_of_not_sylow T hxT hcos hns
   have hkZ : k * x * k⁻¹ ∈ D.Zab := mem_Zab_of_comm_T D hkT hkc
   obtain ⟨u, hu, hux⟩ := exists_mem_T_conj_eq D hkZ hx (g := k⁻¹) (by group) (hcent _ hkc)

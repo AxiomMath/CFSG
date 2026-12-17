@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04D3
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04I117Rank
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -16,12 +18,12 @@ theorem d3_card_le_nine_inner {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Na
     (X : Subgroup (MulAut (D4Model K))) (hX : IsElemAbelian 3 X) :
     Nat.card X ≤ 9 * Nat.card (X ⊓ Inn (D4Model K) : Subgroup (MulAut (D4Model K))) ∧
       (¬ 3 ∣ n → Nat.card X ≤ 3 * Nat.card (X ⊓ Inn (D4Model K) : Subgroup (MulAut (D4Model K)))) := by
-  have hf : 1 ≤ n := one_le_of_card_field hK
+  have hf : 1 ≤ n := one_le_of_card_eq_pow hK
   obtain ⟨hQ0, hab2, hcen⟩ := d4Facts2 Nat.prime_three (by norm_num) hf hK
   obtain ⟨-, -, -, -, hidx⟩ := d4Facts Nat.prime_three (by norm_num) hf hK
   set Q := coordinateQuadPlus 4 K with hQdef
   have hQv :=
-    CFSG.ComponentClassification.CatalogueBOrthogonalSemilinearFiltration.exists_nonzero_value Q hQ0
+    exists_nonzero_value Q hQ0
   obtain ⟨g, hgE, hg⟩ := exists_gen_image Q
   obtain ⟨hEX, hXI⟩ := card_le_of_tower Nat.prime_three le_rfl (linearRange_normal Q) hidx g hgE hg
     (fun δ hδ hδp => mem_inner_of_mem_linearRange Q hQv hab2 Nat.prime_three (by norm_num) hδ hδp)
@@ -46,7 +48,7 @@ theorem d3_card_le_of_triality {K : Type} [Field K] [Finite K] {n : ℕ} (hK : N
     (hC : D3TrialityCentRank) (X : Subgroup (MulAut (D4Model K))) (hX : IsElemAbelian 3 X)
     (hXE : ¬ X ≤ D4Img K) :
     Nat.card X ≤ 3 ^ (4 * n + 2) ∧ (¬ 3 ∣ n → Nat.card X ≤ 3 ^ (4 * n + 1)) := by
-  have hf : 1 ≤ n := one_le_of_card_field hK
+  have hf : 1 ≤ n := one_le_of_card_eq_pow hK
   obtain ⟨-, -, hcen⟩ := d4Facts2 Nat.prime_three (by norm_num) hf hK
   obtain ⟨h9, h3⟩ := d3_card_le_nine_inner hK X hX
   obtain ⟨t, htX, htE⟩ := Set.not_subset.mp hXE

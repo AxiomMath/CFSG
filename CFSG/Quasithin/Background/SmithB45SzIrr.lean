@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SmithB45SzRep
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilySuzukiModule
 public import CFSG.Quasithin.Background.SmithB42Sp4Desc
+import CFSG.Mathlib.Algebra.Quandle
 
 public section
 
@@ -340,7 +341,7 @@ theorem szT_eq_of_equiv (hK : Nat.card K = 2 ^ (2 * a + 1))
     have h1 := h.card_eq
     simp only [Fintype.card_fun, Fintype.card_coe, Fintype.card_fin] at h1
     exact Nat.pow_right_injective (by norm_num : 2 ≤ 4) h1
-  rcases CFSG.QuasithinUnique.Setup.X7a.torus_weight_eq hcard
+  rcases torus_weight_eq hcard
     (CFSG.QuasithinUnique.Setup.X7a.mBits_lt _) (CFSG.QuasithinUnique.Setup.X7a.mBits_lt _) hM
     with h1 | ⟨h1, h2⟩ | ⟨h1, h2⟩
   · exact eq_of_evenBits hA hB (CFSG.QuasithinUnique.Setup.X7a.mBits_injective h1)

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma37Basic
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupLemma38
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -138,7 +142,7 @@ theorem elem_sup {H : Subgroup G} {b : G} (hH : ∀ h ∈ H, h ^ 2 = 1)
 theorem elem_zpowers {b : G} (hb : b ^ 2 = 1) :
     (∀ g ∈ zpowers b, g ^ 2 = 1) ∧ (∀ g₁ ∈ zpowers b, ∀ g₂ ∈ zpowers b, g₁ * g₂ = g₂ * g₁) := by
   refine ⟨fun g hg => ?_, fun g₁ hg₁ g₂ hg₂ => ?_⟩
-  · rcases RankOne.mem_zpowers_of_sq hb hg with rfl | rfl
+  · rcases mem_zpowers_of_sq hb hg with rfl | rfl
     · exact one_pow 2
     · exact hb
   · obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 hg₁
@@ -165,34 +169,10 @@ theorem two_involutions_sub [Finite G] {S U : Subgroup G} (hSp : IsPGroup 2 S) (
   · exact congrArg Subtype.val hx2
   · exact congrArg Subtype.val hy2
 
-theorem mem_normalizer_of_comm {H : Subgroup G} {b : G} (hb : ∀ h ∈ H, b * h = h * b) :
-    b ∈ normalizer (H : Set G) :=
-  Subgroup.centralizer_le_normalizer _ (mem_centralizer_iff.2 fun h hh => (hb h hh).symm)
-
 theorem card_sup_involution [Finite G] {H : Subgroup G} {b : G} (hb2 : b ^ 2 = 1)
     (hbH : ∀ h ∈ H, b * h = h * b) (hbn : b ∉ H) :
     Nat.card (H ⊔ zpowers b : Subgroup G) = 2 * Nat.card H :=
-  card_sup_zpowers (mem_normalizer_of_comm hbH) (by rw [hb2]; exact one_mem H) hbn
-
-theorem exists_involution [Finite G] {H : Subgroup G} (hH : IsPGroup 2 H) (hne : H ≠ ⊥) :
-    ∃ z ∈ H, z ^ 2 = 1 ∧ z ≠ 1 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hnt : Nontrivial H := (Subgroup.nontrivial_iff_ne_bot H).2 hne
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 hH
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    rw [pow_zero] at hk
-    exact (Finite.one_lt_card (α := H)).ne' hk
-  have h2 : 2 ∣ Nat.card H := by rw [hk]; exact dvd_pow_self 2 hk0
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' (G := H) 2 h2
-  refine ⟨z, z.2, ?_, ?_⟩
-  · have := pow_orderOf_eq_one z
-    rw [hz] at this
-    exact congrArg Subtype.val this
-  · intro h
-    have : z = 1 := Subtype.ext h
-    rw [this, orderOf_one] at hz
-    norm_num at hz
+  card_sup_zpowers (mem_normalizer_of_commutes hbH) (by rw [hb2]; exact one_mem H) hbn
 
 theorem card_inf_ge [Finite G] {S M V : Subgroup G} (hidx : M.relIndex S ≤ 2) (hVS : V ≤ S) :
     Nat.card V ≤ 2 * Nat.card (M ⊓ V : Subgroup G) := by
@@ -219,7 +199,7 @@ theorem not_two_commuting [Finite G] {S M Ua Ub : Subgroup G} (hSp : IsPGroup 2 
   have hW₁ := elem_zpowers hx₂2
   have hy₂W : y₂ ∉ zpowers x₂ := by
     intro h
-    rcases RankOne.mem_zpowers_of_sq hx₂2 h with h | h
+    rcases mem_zpowers_of_sq hx₂2 h with h | h
     · exact hy₂1 h
     · exact hxy₂ h.symm
   have hy₂c : ∀ h ∈ zpowers x₂, y₂ * h = h * y₂ := fun h hh =>
@@ -236,7 +216,7 @@ theorem not_two_commuting [Finite G] {S M Ua Ub : Subgroup G} (hSp : IsPGroup 2 
     have hV₁ := elem_zpowers hx₁2
     have hy₁W : y₁ ∉ zpowers x₁ := by
       intro h
-      rcases RankOne.mem_zpowers_of_sq hx₁2 h with h | h
+      rcases mem_zpowers_of_sq hx₁2 h with h | h
       · exact hy₁1 h
       · exact hxy₁ h.symm
     have hy₁c : ∀ h ∈ zpowers x₁, y₁ * h = h * y₁ := fun h hh =>
@@ -252,7 +232,7 @@ theorem not_two_commuting [Finite G] {S M Ua Ub : Subgroup G} (hSp : IsPGroup 2 
       rw [hV₃def, card_sup_involution hx₂2 hx₂c hx₂W', hcW']
     have hy₂c' : ∀ h ∈ V₃, y₂ * h = h * y₂ := by
       intro h hh
-      rcases (mem_sup_zpowers_iff (mem_normalizer_of_comm hx₂c)
+      rcases (mem_sup_zpowers_iff (mem_normalizer_of_commutes hx₂c)
         (by rw [hx₂2]; exact one_mem _)).1 hh with h' | h'
       · exact hab y₂ hy₂ h (hW'b h')
       · have e : h = x₂ * (x₂⁻¹ * h) := by group
@@ -264,7 +244,7 @@ theorem not_two_commuting [Finite G] {S M Ua Ub : Subgroup G} (hSp : IsPGroup 2 
           _ = x₂ * (x₂⁻¹ * h) * y₂ := by group
     have hy₂V₃ : y₂ ∉ V₃ := by
       intro hh
-      rcases (mem_sup_zpowers_iff (mem_normalizer_of_comm hx₂c)
+      rcases (mem_sup_zpowers_iff (mem_normalizer_of_commutes hx₂c)
         (by rw [hx₂2]; exact one_mem _)).1 hh with h' | h'
       · exact hy₂1 (hinf y₂ hy₂ (hW'b h'))
       · have h1 := hinf _ (Ua.mul_mem (Ua.inv_mem hx₂) hy₂) (hW'b h')
@@ -308,8 +288,8 @@ theorem not_two_commuting [Finite G] {S M Ua Ub : Subgroup G} (hSp : IsPGroup 2 
               _ = u := by rw [this, one_mul]
           rw [this]
           exact mem_zpowers u
-      exact TwoGroup.isCyclic_of_le_isCyclic inferInstance hle
-    obtain ⟨z, hz, hz2, hz1⟩ := exists_involution (hSp.to_le (inf_le_left.trans hbS)) hne
+      exact isCyclic_of_le_isCyclic inferInstance hle
+    obtain ⟨z, hz, hz2, hz1⟩ := exists_involution_of_nontrivial_two_group (hSp.to_le (inf_le_left.trans hbS)) hne
     obtain ⟨hzb, hzM⟩ := mem_inf.1 hz
     have hzc : ∀ h ∈ W, z * h = h * z := fun h hh => (hab h (hWa hh) z hzb).symm
     have hzW : z ∉ W := fun h => hz1 (hinf z (hWa h) hzb)
@@ -411,10 +391,10 @@ theorem quasisimple_of_abelian_index_two [Finite G] {A : Subgroup G}
   have hcinj : Function.Injective c := (MulAut.conj (g : G)).injective
   have hU₀S : U₀ ≤ S := by
     rintro _ ⟨x, hx, rfl⟩
-    exact hconjS x (mem_sup_left hx)
+    exact hconjS x (Subgroup.mem_sup_left hx)
   have hU₁S : U₁ ≤ S := by
     rintro _ ⟨x, hx, rfl⟩
-    exact hconjS x (mem_sup_right hx)
+    exact hconjS x (Subgroup.mem_sup_right hx)
   have hU₀c : ¬ IsCyclic U₀ := fun h => hT₀ ((R₀.equivMapOfInjective c hcinj).isCyclic.2 h)
   have hU₁c : ¬ IsCyclic U₁ := fun h => hT₁ ((R₁.equivMapOfInjective c hcinj).isCyclic.2 h)
   have hcmul : ∀ a b : G, c a * c b = c (a * b) := fun a b => (map_mul c a b).symm

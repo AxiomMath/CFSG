@@ -1,12 +1,14 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.NeCaseThompson
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
 
 public section
 
 namespace CFSG.HardMathSupport.Cooperstein.StructureLie
 
-open CFSG.AGLEmbedding (Asc81bHyp IsWeakSBlock IsTwoPrimeComponent barM charTwo_of_twoCore_le)
+open CFSG.AGLEmbedding (Asc81bHyp IsWeakSBlock IsTwoPrimeComponent barM)
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.RankThreeCoreUniqueness.Helpers
 open CFSG.HardMathSupport.Cooperstein.Coordinator
 
@@ -76,8 +78,8 @@ theorem asc81bHyp_neX1 {X S L : Subgroup G} [Finite G] (hA : Asc81bHyp X S)
     refine le_antisymm (inf_le_inf_right _ (neX1_le_sup S L)) ?_
     exact le_inf (inf_normalizer_sup_le_neX1 hSL) inf_le_right
   refine ⟨⟨le_neX1 S L, hA.twoRadical.2.1, ?_⟩,
-    charTwo_of_twoCore_le hA.charTwo (hA.twoCore_le.trans (le_neX1 S L)) h1,
-    cgsIn_eq_of_le hA h1⟩
+    CGT.PushingUpLit.BHS.two_two_core hA.charTwo (hA.twoCore_le.trans (le_neX1 S L)) h1,
+    AGLEmbedding.Asc81bHyp.cgsIn_eq_of_le hA h1⟩
   rw [hN]
   exact hA'.twoRadical.2.2
 
@@ -98,7 +100,7 @@ theorem normalizer_barM_le_of_forall {X S L : Subgroup G} (hQ : pCoreOf 2 X ≤ 
       barHom X z ∈ Subgroup.normalizer (barM X (S ⊓ L) : Set _) →
       (z : G) ∈ Subgroup.normalizer ((S ⊓ L : Subgroup G) : Set G) := by
     intro z hzL hz
-    refine mem_normalizer_of_conj_mem (fun r hr => ?_) fun r hr => ?_
+    refine mem_normalizer_of_conj' (fun r hr => ?_) fun r hr => ?_
     · exact conj_mem_inf_of_barHom hQ hzL hz hr (hLX hr.2)
     · have hzL' : ((z⁻¹ : ↥X) : G) ∈ L := by simpa using L.inv_mem hzL
       have hz' : barHom X z⁻¹ ∈ Subgroup.normalizer (barM X (S ⊓ L) : Set _) := by

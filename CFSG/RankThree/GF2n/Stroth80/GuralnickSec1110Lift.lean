@@ -15,9 +15,9 @@ import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.PerfectCoreCov
 import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTILinear
 import CFSG.Certificates.CosetTableShort
 import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
-import Certificates.Certificate2154
-import Certificates.Certificate2157
 import Certificates.Certificate3008
+import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
 
 public section
 
@@ -68,7 +68,7 @@ theorem Ctx.slHom_Xbar_surjective (hc : Ctx M Q Z B) {m : ℕ} (hm : 3 ≤ m)
   have hker : (CFSG.ComponentClassification.RankTwoClassical.modelHom e).ker ≤
       Subgroup.center ↥(Xbar M Q Z B) := by
     rw [CFSG.ComponentClassification.RankTwoClassical.ker_modelHom]
-  refine surjective_of_perfect_of_central_ker
+  refine LieType.Multipliers.L34Upper.surjective_of_comp
     (CFSG.ComponentClassification.RankTwoClassical.modelHom e) hker σ ?_
   have hcomp : ((CFSG.ComponentClassification.RankTwoClassical.modelHom e).comp σ) = proj m K :=
     MonoidHom.ext hσ

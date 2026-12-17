@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2EighteenCfg4Index
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -35,21 +37,6 @@ theorem s16c167_four_faithful {E : Subgroup (MulAut W)} {𝒴 : Set (Subgroup W)
   have hw : w ∈ fixV (Subgroup.zpowers e) := hle trivial
   simpa using (mem_fixV_zpowers_iff_apply.mp hw)
 
-omit [Finite W] in
-private theorem s16c167_four_mem_stabSub_of_map_eq {Y : Subgroup W} {g : MulAut W}
-    (h : Y.map g.toMonoidHom = Y) : g ∈ stabSub Y := by
-  rw [mem_stabSub]
-  intro u
-  constructor
-  · intro hgu
-    have hmem : g u ∈ Y.map g.toMonoidHom := by rw [h]; exact hgu
-    rw [Subgroup.mem_map] at hmem
-    obtain ⟨v, hv, hvu⟩ := hmem
-    exact g.injective hvu ▸ hv
-  · intro hu
-    rw [← h]
-    exact Subgroup.mem_map_of_mem _ hu
-
 theorem s16c167_four_index_stab {E : Subgroup (MulAut W)} {𝒴 : Set (Subgroup W)}
     (F : Four19 E 𝒴) {Y : Subgroup W} (hY : Y ∈ 𝒴) :
     E3.mQuot E (E ⊓ stabSub Y) ≤ 2 := by
@@ -77,7 +64,7 @@ theorem s16c167_four_index_stab {E : Subgroup (MulAut W)} {𝒴 : Set (Subgroup 
       exact Subtype.ext (map_eq_of_mem_stabSub he)
     · intro he
       rw [MulAction.mem_stabilizer_iff] at he
-      exact ⟨e.2, s16c167_four_mem_stabSub_of_map_eq (congrArg Subtype.val he)⟩
+      exact ⟨e.2, s16e_twoO_mem_stabSub (congrArg Subtype.val he)⟩
   have hrel : (E ⊓ stabSub Y).relIndex E =
       (MulAction.orbit ↥E (⟨Y, hY⟩ : ↥𝒴)).ncard := by
     change ((E ⊓ stabSub Y).subgroupOf E).index =
@@ -150,7 +137,7 @@ theorem s16c167_four_index_ker {E : Subgroup (MulAut W)} {𝒴 : Set (Subgroup W
   have haut_le : Nat.card ↥(autSub A Y) ≤ 2 := by
     rw [hcardAutAut]
     calc 2 ^ rk ↥(autSub A Y) ≤ 2 ^ 1 :=
-          pow_le_pow_right' (by norm_num : (1 : ℕ) ≤ 2) hrk_le
+          pow_le_pow_right (by norm_num : (1 : ℕ) ≤ 2) hrk_le
       _ = 2 := by norm_num
   have hkey : Nat.card ↥(autSub A Y) * c = 2 ^ E3.mQuot A (E ⊓ centSub Y) * c := by
     rw [hN_eq] at hcardAut

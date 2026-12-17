@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.SeitzEqTwo.DescentE
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartTwo.SixteenDefs_4
 
 public section
 
@@ -96,7 +97,7 @@ theorem s16h_sl4_scalar_data_of_mbar
     rw [hPdef, barSub_preBarSub]
     exact inf_eq_left.mpr (Subgroup.zpowers_le.mpr hφM)
   have hrel : (P ⊓ C₀).relIndex P = 3 := by
-    have hh := s16c1G44_relIndex_inf_preBarSub_eq_card_barSub (M := D.M) (X := P)
+    have hh := s16c1_relIndex_inf_preBarSub_eq_card_barSub (M := D.M) (X := P)
       (V₀ := ⊥) (V := V) (hV := hV) hPM hPstab
     rw [hbarP, Nat.card_zpowers, hφ3] at hh
     exact hh
@@ -197,7 +198,7 @@ theorem s16h_sl4_scalar_data_of_mbar
     exact mem_conjSubgroup_iff.mp (hconjWx.symm ▸ hw)
   have hconjZ : conjSubgroup (wSub ⊥ V hV L ⊓ Subgroup.centralizer (L : Set G)) (d : G) =
       wSub ⊥ V hV L ⊓ Subgroup.centralizer (L : Set G) := by
-    rw [s16h_wSub_inf_centralizer_eq_preTil D h]
+    rw [s16h_sl28_pbb_wSub_inf_centralizer_eq_preTil D h]
     rw [← s15_Infra_preTil_map_actTil ⊥ V hV hdstab
       (commSub ⊤ (lBar ⊥ V hV L) ⊓ fixV (lBar ⊥ V hV L))]
     rw [show actTil ⊥ V hV ⟨(d : G), hdstab⟩ = ψ from rfl,
@@ -209,7 +210,7 @@ theorem s16h_sl4_scalar_data_of_mbar
   have hfpfc : ∀ z ∈ wSub ⊥ V hV L ⊓ Subgroup.centralizer (L : Set G),
       (d : G) * z * (d : G)⁻¹ = z → z = 1 := by
     intro z hz hzfix
-    rw [s16h_wSub_inf_centralizer_eq_preTil D h] at hz
+    rw [s16h_sl28_pbb_wSub_inf_centralizer_eq_preTil D h] at hz
     have hzV : z ∈ V := preTil_le ⊥ V hV _ hz
     have hzmk : mkTil ⊥ V hV (IntMod.mk hV ⟨z, hzV⟩) ∈
         commSub ⊤ (lBar ⊥ V hV L) ⊓ fixV (lBar ⊥ V hV L) :=

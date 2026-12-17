@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GH72.Sec5DBasic
 public import CFSG.LocalAnalysis.GH72.Sec2
 public import CFSG.LocalAnalysis.GH72.G3bNineteen
 import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorNontrivial
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -136,7 +137,7 @@ theorem O_M_le_M₀ : O ρ.M ≤ ρ.M₀ := le_sup_right
 theorem O_N_le_N₀ : O ρ.N ≤ ρ.N₀ := le_sup_right
 
 theorem M₀_le_normalizer_O_M : ρ.M₀ ≤ normalizer (O ρ.M : Set G) :=
-  ρ.M₀_le.trans (le_normalizer_O _)
+  ρ.M₀_le.trans (G4c.le_normalizer_O _)
 
 theorem N₀_le_normalizer_O_N : ρ.N₀ ≤ normalizer (O ρ.N : Set G) := ρ.swap.M₀_le_normalizer_O_M
 
@@ -146,7 +147,7 @@ theorem M_le_normalizer_X : ρ.M ≤ normalizer (ρ.X : Set G) :=
 theorem N_le_normalizer_Y : ρ.N ≤ normalizer (ρ.Y : Set G) := ρ.swap.M_le_normalizer_X
 
 theorem normalizer_X_le_normalizer_M : normalizer (ρ.X : Set G) ≤ normalizer (ρ.M : Set G) :=
-  fun _ hn => G4b.mem_normalizer_centralizer hn
+  fun _ hn => mem_normalizer_centralizer_of_mem hn
 
 theorem normalizer_X_le_normalizer_M₀ : normalizer (ρ.X : Set G) ≤ normalizer (ρ.M₀ : Set G) :=
   fun _ hn => G4b.mem_normalizer_centralizer_core hn
@@ -188,7 +189,7 @@ theorem ne_top_of_isPLocal {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {H : Subgrou
     obtain ⟨n, hn⟩ := hRp.exists_card_eq
     rw [hn]
     exact (hp.odd_of_ne_two hp2).pow
-  have hle := ABGLocalTools.le_oddCore_of_normal hRn hodd
+  have hle := ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hRn hodd
   rw [ρ.oddCore_eq_bot, le_bot_iff] at hle
   exact hR1 hle
 

@@ -206,7 +206,7 @@ theorem lieModel_e6_chev {G : Type} [Group G] {p f : ℕ} (h : LieModel G .E6 0 
   have hadm := h.admissible
   have hp : p.Prime := hadm.1
   have hf : 0 < f := hadm.2.1
-  refine ⟨?_, isEmpty_alt6_of_lieModel_gen h (by simp [lieSylowExponent]; omega)⟩
+  refine ⟨?_, isEmpty_alt6_of_lieModel_n h (by simp [lieSylowExponent]; omega)⟩
   rcases h with ⟨ht, -⟩ | ⟨-, -, hmod⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩
   · simp [classicalTags] at ht
   · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hmod
@@ -223,7 +223,7 @@ theorem lieModel_e7_chev {G : Type} [Group G] {p f : ℕ} (h : LieModel G .E7 0 
   have hadm := h.admissible
   have hp : p.Prime := hadm.1
   have hf : 0 < f := hadm.2.1
-  refine ⟨?_, isEmpty_alt6_of_lieModel_gen h (by simp [lieSylowExponent]; omega)⟩
+  refine ⟨?_, isEmpty_alt6_of_lieModel_n h (by simp [lieSylowExponent]; omega)⟩
   rcases h with ⟨ht, -⟩ | ⟨-, -, hmod⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩
   · simp [classicalTags] at ht
   · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hmod
@@ -286,7 +286,7 @@ theorem lieModel_e8_chev {G : Type} [Group G] {p f : ℕ} (h : LieModel G .E8 0 
   have hadm := h.admissible
   have hp : p.Prime := hadm.1
   have hf : 0 < f := hadm.2.1
-  refine ⟨?_, isEmpty_alt6_of_lieModel_gen h (by simp [lieSylowExponent]; omega)⟩
+  refine ⟨?_, isEmpty_alt6_of_lieModel_n h (by simp [lieSylowExponent]; omega)⟩
   rcases h with ⟨ht, -⟩ | ⟨-, -, hmod⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩
   · simp [classicalTags] at ht
   · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hmod

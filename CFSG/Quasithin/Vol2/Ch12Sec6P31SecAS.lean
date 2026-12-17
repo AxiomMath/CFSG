@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.E1Defs
 public import CFSG.Adapters.WholeGroupLayer
 public import CFSG.Foundations.KCoreClosure
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -56,20 +57,6 @@ theorem mem_of_pow_prime_eq_one (hP : IsPGroup 2 ↥P) (hIP : I ⊔ P = ⊤) {p 
   have hyI : y ∈ I := (QuotientGroup.eq_one_iff y).1 hy1
   exact I.mul_mem hi hyI
 
-omit [Finite Γ] in
-theorem isPGroup_quotient (hP : IsPGroup 2 ↥P) (hIP : I ⊔ P = ⊤) : IsPGroup 2 (Γ ⧸ I) := by
-  intro q
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
-  obtain ⟨i, hi, y, hy, rfl⟩ := exists_mul_of_sup_eq_top hIP x
-  obtain ⟨k, hk⟩ := hP ⟨y, hy⟩
-  refine ⟨k, ?_⟩
-  have hyk : y ^ 2 ^ k = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  have hπi : (QuotientGroup.mk i : Γ ⧸ I) = 1 := (QuotientGroup.eq_one_iff i).2 hi
-  rw [QuotientGroup.mk_mul, hπi, one_mul, ← QuotientGroup.mk_pow, hyk]
-  rfl
-
 theorem pRank_top_le_of_sup_eq_top (hP : IsPGroup 2 ↥P) (hIP : I ⊔ P = ⊤) {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) : CFSG.Open.pRank p (⊤ : Subgroup Γ) ≤ CFSG.Open.pRank p (⊤ : Subgroup ↥I) := by
   have hp1 : 1 < p := hp.one_lt
@@ -107,7 +94,7 @@ theorem almostSimple_bound {S : Type} [Group S] {ν : ℕ∞} (hE : EBound S ν)
     exact top_le_iff.1 (hIP ▸ sup_le_sup_left hPT I)
   have hsolv : Group.IsSolvable (Γ ⧸ I) := by
     have : Finite (Γ ⧸ I) := inferInstance
-    have := (isPGroup_quotient hP hIP).isNilpotent
+    have := (isPGroup_quotient_of_sup_eq_top hP hIP).isNilpotent
     infer_instance
   have hKΓ : CFSG.SectionRank.IsKGroupCat Γ := by
     refine CFSG.KCore.KGroupAllSimple.of_ker CFSG.SectionRank.catalog_isoInvariant

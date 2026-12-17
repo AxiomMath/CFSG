@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5zb
 public import CFSG.Quasithin.Vol2.Ch12Sec7L5zc
 public import CFSG.Quasithin.Vol2.Ch1A3Cat
+import CFSG.Mathlib.Algebra.Group.TypeTags.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -38,7 +40,7 @@ theorem exists_cComp_top
   have hV : ∀ v : ↥(Ut T L V z), v ^ 2 = 1 := fun v =>
     Subtype.ext ((s.elemAbelian_Ut h1222).2 _ v.2)
   let _ : Module (ZMod 2) (Additive ↥(Ut T L V z)) :=
-    AddCommGroup.zmodModule (n := 2) (two_nsmul_eq_zero hV)
+    AddCommGroup.zmodModule (n := 2) (burnsideB4h_two_smul hV)
   obtain ⟨n, hn, Δ, h0, hM⟩ := s.exists_mulHyp h1222 hU
   rw [← s.range_rho h1222] at hM
   have h2 := s.card_le_two h1222 h37 h38 h39 hM hn

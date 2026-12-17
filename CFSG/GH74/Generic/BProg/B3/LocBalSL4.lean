@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Generic.BProg.B3.LocBalSL4Inst
 public import CFSG.GH74.Generic.BProg.B3.LocBalSL4ThreeMain
 public import CFSG.GH74.Generic.BProg.B1.PilotS1Three
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -27,7 +28,7 @@ theorem locBal32_quot_of_equiv {K P : Type} [Group K] [Group P] (e : K ≃* P)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let φ : K ⧸ Subgroup.center K ≃* P ⧸ Subgroup.center P :=
     QuotientGroup.congr (Subgroup.center K) (Subgroup.center P) e
-      (CFSG.LieType.Universal.Unitary.map_center_mulEquiv e)
+      (ComponentClassification.OuterAutomorphisms.center_map_equiv e)
   let Ab' : Subgroup P := Ab.map e.toMonoidHom
   have hAe' : CFSG.IsElementaryAbelian 2 ↥Ab' := IsElementaryAbelian.map e.toMonoidHom
   have hA8' : Nat.card ↥Ab' = 8 := by
@@ -42,7 +43,7 @@ theorem locBal32_quot_of_equiv {K P : Type} [Group K] [Group P] (e : K ≃* P)
     rw [← hya]
     show MulAut.conj (QuotientGroup.mk' (Subgroup.center P) (e a)) =
       MulAut.congr φ (MulAut.conj (QuotientGroup.mk' _ a))
-    rw [LocBalSL4Basic.congr_conj]
+    rw [congr_conj']
     rfl
   have h2 := isLocBal32_of_mulEquiv φ.symm (h hAe' hA8' B' hB')
   have hBB : B'.map (MulAut.congr φ.symm).toMonoidHom = B := by
@@ -62,15 +63,15 @@ theorem locBal32_SL4_three {Kt : Type} [Group Kt] [Finite Kt] (hK : QShape1Three
     IsLocBal32 (Kt ⧸ Subgroup.center Kt) B := by
   have hq : CFSG.IsQuasisimple Kt := by
     obtain ⟨F, _, _, hF3, ⟨e⟩⟩ := hK
-    exact CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv e.symm
-      (CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv
+    exact LocalCores.isQuasisimple_of_mulEquiv e.symm
+      (LocalCores.isQuasisimple_of_mulEquiv
         (specialLinearGroupEquivStatedSL (3 + 1) F)
         (CFSG.LieType.Universal.SpecialLinear.isQuasisimple 3 F (by norm_num)))
   have hQ1 : QShape1 Kt := hK.qShape1
   obtain ⟨P, _, F', _, _, z, ⟨e⟩, hF3, hG⟩ := exists_grpS1_of_three hK
   have : Finite P := Finite.of_equiv Kt e.toEquiv
   have hqP : CFSG.IsQuasisimple P :=
-    CFSG.LieType.Universal.Unitary.isQuasisimple_of_mulEquiv e hq
+    LocalCores.isQuasisimple_of_mulEquiv e hq
   have hQP : QShape1 P := IsSL4Model.of_mulEquiv hQ1 e
   refine LocBalSL4Final.locBal32_quot_of_equiv e ?_ hAe hA8 B hB
   intro Ab' hAe' hA8' B' hB'

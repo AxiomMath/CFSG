@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GC1Iso
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GC1Def
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -40,7 +42,7 @@ theorem L34GOrb.fac [Finite G] (hO : L34GOrb u x K 𝒪)
   · rw [l34gImg_self]
     exact l34g_inn_centralizer_of_perfect (Subgroup.isPerfect_iff.2 hO.perfect)
   · rw [← map_mul]
-    have hx2 : x * x = 1 := sec63P_mul_self hO.invol
+    have hx2 : x * x = 1 := mul_self_eq_one_of_orderOf_eq_two hO.invol
     have : (⟨x, hxN⟩ * ⟨x, hxN⟩ : normalizer ((sSup 𝒪 : Subgroup G) : Set G)) = 1 :=
       Subtype.ext hx2
     rw [this, map_one]

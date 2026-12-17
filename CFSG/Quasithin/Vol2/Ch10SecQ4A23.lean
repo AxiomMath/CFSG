@@ -16,7 +16,7 @@ theorem T1_le_normalizer_of_isLi (h37 : Vol2Native.A37ForSQTKCat)
     Ch10.T1 T L ≤ Subgroup.normalizer (K : Set G) := by
   rcases hK with rfl | ⟨t, ht, -, rfl⟩
   · exact inf_le_right
-  · exact SecE.T1_le_normalizer_conjugate h37 h38 hyp ht
+  · exact SecB.T1_le_normalizer_conjugate h37 h38 hyp ht
 
 @[expose] noncomputable def conjK (K : Subgroup G) (t : G) : ↥K →* G :=
   (MulAut.conj t).toMonoidHom.comp K.subtype

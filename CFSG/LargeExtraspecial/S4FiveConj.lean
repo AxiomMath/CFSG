@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S4FiveBeta
 public import CFSG.LargeExtraspecial.S4OmegaQ
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -24,13 +26,13 @@ theorem card_ge_of_le_spPointRadical (hβ : β.IsAlt) (hnd : β.Nondegenerate) {
     2 ^ (finrank (ZMod 2) U - 2) ≤ Nat.card E := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Finite U := Module.finite_of_finite (ZMod 2)
-  have : Finite (U ≃ₗ[ZMod 2] U) := finite_linearEquiv_of_finite
+  have : Finite (U ≃ₗ[ZMod 2] U) := finite_linEquiv
   set A : Submodule (ZMod 2) U := LinearMap.ker (β b) with hA
   have hAinv : ∀ (e : E) u, u ∈ A → E.subtype e u ∈ A := by
     intro e u hu
     have h1 := hEU e.2
     rw [LinearMap.mem_ker] at hu ⊢
-    rw [← h1.2.1, coe_subtype, LinearMap.BilinForm.mem_isometryGroup_iff.mp h1.1]
+    rw [← h1.2.1, coe_subtype, LinearMap.mem_isometryGroup_iff.mp h1.1]
     exact hu
   set ψ := restrictHom E.subtype A hAinv with hψ
   have hbA : b ∈ A := LinearMap.mem_ker.mpr (hβ.self_eq_zero b)
@@ -55,7 +57,7 @@ theorem card_ge_of_le_spPointRadical (hβ : β.IsAlt) (hnd : β.Nondegenerate) {
       by_contra h
       push Not at h
       exact hβ0 (LinearMap.ext h)
-    have hy1 := zmod2_eq_one_of_ne_zero hy
+    have hy1 := zmod_two_eq_one hy
     rw [LinearMap.range_eq_top]
     intro c
     exact ⟨c • y, by rw [map_smul, hy1, smul_eq_mul, mul_one]⟩
@@ -96,7 +98,7 @@ theorem coe_bV {t : S.O} {h : S.M} (hth : t ∈ S.Lbar ((h : G) * g)) :
 
 theorem bV_ne_zero (H : Hyp4 S g) {t : S.O} {h : S.M} (hth : t ∈ S.Lbar ((h : G) * g)) :
     bV hth ≠ 0 := fun h0 =>
-  cl_conj_z_ne_zero S (H.mul h).conj_mem (H.mul h).conj_ne (congrArg Subtype.val h0)
+  Setting.cl_conj_z_ne_zero S (H.mul h).conj_mem (H.mul h).conj_ne (congrArg Subtype.val h0)
 
 theorem LhmodN_le_RmodN {t : S.O} {h : S.M} (hth : t ∈ S.Lbar ((h : G) * g)) :
     LhmodN S g t h ≤ RmodN S g t := by
@@ -221,7 +223,7 @@ theorem LhmodN_le_spPointRadical {h : S.M} (hth : t ∈ S.Lbar ((h : G) * g)) :
     change ((e x : Vt S g t) : S.Qt) - x ∈ _
     rw [hes]
     exact this
-  · have h1 := LinearMap.BilinForm.mem_isometryGroup_iff.mp hiso (bV hth) v
+  · have h1 := LinearMap.mem_isometryGroup_iff.mp hiso (bV hth) v
     rw [hea] at h1
     rw [map_sub, h1, sub_self]
 

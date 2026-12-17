@@ -87,7 +87,7 @@ theorem pair84A_of (h418 : Item418Theta) (hF : KF84Field) : Pair84A := by
   set K := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G)) with hK
   have hKX : K ≤ X := h.pairRel.2.2.2.1
   have hKc : K ≤ Subgroup.centralizer ({c} : Set G) :=
-    (Item87Proof.residual_le _).trans (inf_le_left.trans hLc)
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans (inf_le_left.trans hLc)
   have hK' : K ∈ thetaComponentsIn (X ⊓ Subgroup.centralizer {c}) := by
     obtain ⟨-, hK''⟩ := mem_thetaComponentsIn_iff.mp hKmem
     refine mem_thetaComponentsIn_iff.mpr ⟨le_inf hKX hKc, ?_⟩
@@ -112,7 +112,7 @@ theorem pair84Sym_of (hΓ : Pair84Gamma) (hP : KF84Proper) : Pair84Sym := by
   obtain ⟨hKb, -, -⟩ := Item87Proof.residual_of_isGammaIndex hX hem'
   set Ke := inSubgroup perfectResidual (Le ⊓ Subgroup.centralizer ({b} : Set G)) with hKedef
   set Kb := inSubgroup perfectResidual (X ⊓ Subgroup.centralizer ({e} : Set G)) with hKbdef
-  have hKeLe : Ke ≤ Le := (Item87Proof.residual_le _).trans inf_le_left
+  have hKeLe : Ke ≤ Le := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   have hKeKb : Ke ≤ Kb :=
     KFacts.le_inSubgroup_perfectResidual (Item87Proof.isPerfect_residual _)
       (le_inf hKX (hKeLe.trans hLeC))

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiC1BranchHKS
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -9,21 +11,6 @@ set_option linter.unusedSectionVars false
 namespace CFSG.SeitzReduction.RankOne
 
 open Subgroup
-
-theorem SzC1.comm_mul_mul_eq {G : Type*} [Group G] {y z r s : G} (hrz : r * z = z * r)
-    (hsy : s * y = y * s) (hrs : r * s = s * r) :
-    (y * r) * (z * s) * (y * r)⁻¹ * (z * s)⁻¹ = y * z * y⁻¹ * z⁻¹ := by
-  have h1 : r * (z * s) = (z * s) * r := by rw [← mul_assoc, hrz, mul_assoc, hrs, ← mul_assoc]
-  have h2 : s * y⁻¹ = y⁻¹ * s := by
-    calc s * y⁻¹ = y⁻¹ * (y * s) * y⁻¹ := by group
-      _ = y⁻¹ * (s * y) * y⁻¹ := by rw [hsy]
-      _ = y⁻¹ * s := by group
-  calc (y * r) * (z * s) * (y * r)⁻¹ * (z * s)⁻¹ = y * (r * (z * s)) * r⁻¹ * y⁻¹ * (z * s)⁻¹ := by
-        group
-    _ = y * ((z * s) * r) * r⁻¹ * y⁻¹ * (z * s)⁻¹ := by rw [h1]
-    _ = y * z * (s * y⁻¹) * s⁻¹ * z⁻¹ := by group
-    _ = y * z * (y⁻¹ * s) * s⁻¹ * z⁻¹ := by rw [h2]
-    _ = y * z * y⁻¹ * z⁻¹ := by group
 
 namespace SzC1Stage
 
@@ -52,12 +39,12 @@ theorem conj_eq_of_translation (hμ : U₁ ≤ centralizer (V : Set G))
           ((n : G) * y * (n : G)⁻¹) * ((n : G) * z * (n : G)⁻¹) *
             ((n : G) * y * (n : G)⁻¹)⁻¹ * ((n : G) * z * (n : G)⁻¹)⁻¹ := by group
       _ = (y * r) * (z * s) * (y * r)⁻¹ * (z * s)⁻¹ := by rw [hyr, hzs]
-      _ = y * z * y⁻¹ * z⁻¹ := SzC1.comm_mul_mul_eq (h.V_comm hr hz).symm
+      _ = y * z * y⁻¹ * z⁻¹ := comm_mul_mul_eq (h.V_comm hr hz).symm
             (h.V_comm hs hy).symm (h.comm r hr s hs)
   have hdec : ∀ g ∈ szT₁ L T ⊔ zpowers t, ∃ y ∈ szT₁ L T, ∃ s : G, (s = 1 ∨ s = t) ∧
       g = y * s := by
     intro g hg
-    rcases CFSG.SeitzReduction.mem_or_mul_mem_of_mem_sup_zpowers h.t_mul_self
+    rcases diag_mem_sup_zpowers h.t_mul_self
       h.t_mem_normalizer_T₁ hg with h1 | h1
     · exact ⟨g, h1, 1, Or.inl rfl, (mul_one g).symm⟩
     · exact ⟨g * t, h1, t, Or.inr rfl, by rw [mul_assoc, h.t_mul_self, mul_one]⟩
@@ -74,7 +61,7 @@ theorem conj_eq_of_translation (hμ : U₁ ≤ centralizer (V : Set G))
     obtain ⟨y₁, hy₁, s₁, hs₁, rfl⟩ := hdec g₁ hg₁
     obtain ⟨y₂, hy₂, s₂, hs₂, rfl⟩ := hdec g₂ hg₂
     rw [mem_centralizer_singleton_iff, commutatorElement_def,
-      SzC1.comm_mul_mul_eq (hsT s₁ hs₁ y₂ hy₂) (hsT s₂ hs₂ y₁ hy₁) (hss s₁ s₂ hs₁ hs₂)]
+      comm_mul_mul_eq (hsT s₁ hs₁ y₂ hy₂) (hsT s₂ hs₂ y₁ hy₁) (hss s₁ s₂ hs₁ hs₂)]
     have e := hcomm y₁ hy₁ y₂ hy₂
     calc y₁ * y₂ * y₁⁻¹ * y₂⁻¹ * (n : G) =
           ((n : G) * (y₁ * y₂ * y₁⁻¹ * y₂⁻¹) * (n : G)⁻¹) * (n : G) := by rw [e]

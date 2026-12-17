@@ -260,3 +260,50 @@ end Gen
 end Dict
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.S153M
+open CFSG.Open hiding StatedSL StatedSp
+variable {G : Type} [Group G]
+
+public theorem modMk_eq_modMk_iff {W U : Subgroup G} (hUW : U ≤ Subgroup.normalizer (W : Set G)) {a b : G}
+    (ha : a ∈ U) (hb : b ∈ U) : modMk hUW a ha = modMk hUW b hb ↔ a⁻¹ * b ∈ W := by
+  constructor
+  · intro h
+    have h1 : secMk (Subgroup.normalizer (W : Set G)) W ⟨a, hUW ha⟩ =
+        secMk (Subgroup.normalizer (W : Set G)) W ⟨b, hUW hb⟩ := congrArg Subtype.val h
+    exact secMk_eq_secMk_iff.mp h1
+  · intro h
+    exact Subtype.ext (secMk_eq_secMk_iff.mpr h)
+
+end CFSG.Quasithin.S153M
+
+namespace CFSG.Quasithin.S153M
+open CFSG.Open hiding StatedSL StatedSp
+variable {G : Type} [Group G]
+
+public theorem modMk_eq_one_iff {W U : Subgroup G} (hUW : U ≤ Subgroup.normalizer (W : Set G)) {a : G}
+    (ha : a ∈ U) : modMk hUW a ha = 1 ↔ a ∈ W := by
+  constructor
+  · intro h
+    have h1 : secMk (Subgroup.normalizer (W : Set G)) W ⟨a, hUW ha⟩ = 1 :=
+      congrArg Subtype.val h
+    exact secMk_eq_one_iff.mp h1
+  · intro h
+    exact Subtype.ext (secMk_eq_one_iff.mpr h)
+
+end CFSG.Quasithin.S153M
+
+namespace CFSG.Quasithin.H13.A6.L2Orth
+open CFSG.Open hiding StatedSL StatedSp
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem modMk_congr {V₁ U : Subgroup G} (hUV : U ≤ Subgroup.normalizer (V₁ : Set G)) {a b : G}
+    (h : a = b) (ha : a ∈ U) (hb : b ∈ U) : modMk hUV a ha = modMk hUV b hb := by
+  subst h
+  rfl
+
+end CFSG.Quasithin.H13.A6.L2Orth

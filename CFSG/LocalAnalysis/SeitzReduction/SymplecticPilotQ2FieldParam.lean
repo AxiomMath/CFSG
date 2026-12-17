@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotQ2Rows
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotParamField
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotUniqueBasic
 import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Solvable_3
 
 public section
 

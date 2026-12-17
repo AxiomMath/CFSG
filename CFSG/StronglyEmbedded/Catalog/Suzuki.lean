@@ -7,6 +7,7 @@ public import TauCeti.GroupTheory.SpecificGroups.CFSG.Suzuki.Candidate
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.LieType
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.MatrixGroups.PSL2
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.MatrixGroups.Unitary
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -18,14 +19,10 @@ variable (m : ℕ)
 
 local notation "F" => GaloisField 2 (2 * m + 1)
 
-private theorem pow_two_pow_succ_sq (x : F) : (x ^ 2 ^ (m + 1)) ^ 2 ^ (m + 1) = x ^ 2 := by
-  have h := galoisField_pow_card (p := 2) (k := 2 * m + 1) (by omega) x
-  rw [← pow_mul, ← pow_add, show m + 1 + (m + 1) = 2 * m + 1 + 1 by omega, pow_succ, pow_mul, h]
-
 theorem inverseTranspose_unipotent (a b : F) :
     GeneralLinearGroup.inverseTranspose (Suzuki.unipotent m a b) = SuzukiRootGL m a b := by
   have htwo : (2 : F) = 0 := CharTwo.two_eq_zero
-  have hsq := pow_two_pow_succ_sq m a
+  have hsq := Suzuki.pow_two_pow_succ_pow_two_pow_succ m a
   apply Matrix.GeneralLinearGroup.ext
   intro i j
   rw [GeneralLinearGroup.coe_inverseTranspose, Suzuki.unipotent_inv, Suzuki.coe_unipotent]
@@ -49,7 +46,7 @@ theorem inverseTranspose_torus (x : (GaloisField 2 (2 * m + 1))ˣ) :
       SuzukiTorusGL m x := by
   have hx : (x : F) ≠ 0 := x.ne_zero
   have hpow : ((x : F) ^ (1 + 2 ^ m)) ^ 2 ^ (m + 1) = (x : F) ^ 2 ^ (m + 1) * x := by
-    have h := galoisField_pow_card (p := 2) (k := 2 * m + 1) (by omega) (x : F)
+    have h := galoisField_pow_card (p := 2) (n := 2 * m + 1) (by omega) (x : F)
     rw [← pow_mul, show (1 + 2 ^ m) * 2 ^ (m + 1) = 2 ^ (m + 1) + 2 ^ (2 * m + 1) by ring,
       pow_add, h]
   have hsucc : (x : F) ^ 2 ^ (m + 1) = (x : F) ^ 2 ^ m * (x : F) ^ 2 ^ m := by

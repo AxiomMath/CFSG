@@ -9,27 +9,13 @@ import CFSG.Quasithin.Vol2.Ch10Reselect.GaloisDescent
 public import Mathlib.Order.Interval.Finset.Nat
 public import Mathlib.Tactic.Bound.Init
 import Mathlib.Tactic.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Ring.Action.Rat
+import CFSG.Shared.Mathlib.Algebra.Field.Defs
+import CFSG.Shared.Mathlib.RingTheory.LocalRing.Basic
 
 public section
 
 namespace CFSG.StandardType
-
-private theorem kgLangCNormAux_single_ne_zero {ι : Type*} [DecidableEq ι] {K : ι → Type*}
-    [∀ i, Field (K i)] (i : ι) : (Pi.single i (1 : K i) : ∀ i, K i) ≠ 0 := by
-  intro h
-  have := congrFun h i
-  simp at this
-
-private theorem kgLangCNormAux_apply_ne_zero_of_mul_single_one_eq {ι : Type*} [DecidableEq ι]
-    {K : ι → Type*} [∀ i, Field (K i)] {g : ∀ i, K i} {i : ι}
-    (hg : g * Pi.single i 1 = g) (hg0 : g ≠ 0) : g i ≠ 0 := by
-  intro hi
-  apply hg0
-  funext l
-  by_cases hl : l = i
-  · subst hl; exact hi
-  · have := congrFun hg l
-    simpa [Pi.single_eq_of_ne hl] using this.symm
 
 private theorem kgLangCNormAux_mul_single_one {ι : Type*} [DecidableEq ι] {K : ι → Type*}
     [∀ i, Field (K i)] (y : ∀ i, K i) (i : ι) :
@@ -58,21 +44,13 @@ private theorem kgLangCNormAux_single_mul_single_of_ne {ι : Type*} [DecidableEq
   · subst hl; simp [Pi.single_eq_of_ne hij]
   · simp [Pi.single_eq_of_ne hl]
 
-private theorem kgLangCNormAux_single_mul_eq_single_one {ι : Type*} [DecidableEq ι]
-    {K : ι → Type*} [∀ i, Field (K i)] {f : ∀ i, K i} {j : ι} (hj : f j = 1) :
-    (Pi.single j (1 : K j) : ∀ i, K i) * f = Pi.single j 1 := by
-  funext l
-  by_cases hl : l = j
-  · subst hl; simp [hj]
-  · simp [Pi.single_eq_of_ne hl]
-
 private theorem kgLangCNormAux_single_one {ι : Type*} [DecidableEq ι]
     {K : ι → Type*} [∀ i, Field (K i)] (σ : (∀ i, K i) ≃+* (∀ i, K i)) (i : ι) :
     ∃ j, σ (Pi.single i 1) = Pi.single j 1 := by
   set f : ∀ i, K i := σ (Pi.single i 1) with hf
   have hidem : f * f = f := by
     rw [hf, ← map_mul, ← Pi.single_mul]; simp
-  have hf0 : f ≠ 0 := fun h => kgLangCNormAux_single_ne_zero (K := K) i (σ.injective (by
+  have hf0 : f ≠ 0 := fun h => RankThree.PartOne.KCMatrixAlgebra.single_one_ne_zero (K := K) i (σ.injective (by
     rw [map_zero]; exact h))
   obtain ⟨j, hj⟩ : ∃ j, f j ≠ 0 := by
     by_contra hcon
@@ -91,13 +69,13 @@ private theorem kgLangCNormAux_single_one {ι : Type*} [DecidableEq ι]
         σ.symm (Pi.single l 1) * Pi.single i 1 = σ.symm (Pi.single l 1) := by
       intro l hl
       apply σ.injective
-      rw [map_mul, σ.apply_symm_apply, kgLangCNormAux_single_mul_eq_single_one hl]
+      rw [map_mul, σ.apply_symm_apply, RankThree.PartOne.KCMatrixAlgebra.single_one_mul_eq_single_one hl]
     have hg0 : ∀ l, σ.symm (Pi.single l 1) ≠ 0 := fun l h => by
-      apply kgLangCNormAux_single_ne_zero (K := K) l
+      apply RankThree.PartOne.KCMatrixAlgebra.single_one_ne_zero (K := K) l
       have := congrArg σ h
       simp at this
-    have h1 := kgLangCNormAux_apply_ne_zero_of_mul_single_one_eq (key j hj1) (hg0 j)
-    have h2 := kgLangCNormAux_apply_ne_zero_of_mul_single_one_eq (key k hk1) (hg0 k)
+    have h1 := RankThree.PartOne.KCMatrixAlgebra.apply_ne_zero_of_mul_single_one_eq (key j hj1) (hg0 j)
+    have h2 := RankThree.PartOne.KCMatrixAlgebra.apply_ne_zero_of_mul_single_one_eq (key k hk1) (hg0 k)
     have h3 : σ.symm (Pi.single j 1) * σ.symm (Pi.single k 1) = 0 := by
       rw [← map_mul, kgLangCNormAux_single_mul_single_of_ne (Ne.symm hkj), map_zero]
     exact mul_ne_zero h1 h2 (congrFun h3 i)
@@ -327,7 +305,7 @@ private theorem kgLangCNormAux_normSurjPi {p : ℕ} (hp : p.Prime) {ι : Type*} 
     intro I h h1
     have hidem : IsIdempotentElem (Pi.single I (1 : L I) : ∀ i, L i) := by
       rw [IsIdempotentElem, ← Pi.single_mul, mul_one]
-    have hne : (Pi.single I (1 : L I) : ∀ i, L i) ≠ 0 := kgLangCNormAux_single_ne_zero I
+    have hne : (Pi.single I (1 : L I) : ∀ i, L i) ≠ 0 := RankThree.PartOne.KCMatrixAlgebra.single_one_ne_zero I
     have hfix : F (Pi.single I (1 : L I) : ∀ i, L i) = Pi.single I (1 : L I) := by
       rw [hσe_spec I, h]
     obtain ⟨x, hx⟩ := hstar _ hidem hne hfix

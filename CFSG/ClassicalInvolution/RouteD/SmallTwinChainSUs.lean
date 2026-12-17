@@ -35,7 +35,7 @@ theorem innerDiag_three_su (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 2) (hq :
     · simp at hq
     · exact hf
   have h : UnitaryFieldData p f K := ⟨Fact.out, hf, by rw [hK, ← pow_mul, mul_comm]⟩
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   have := isPerfect_suTwo_of_card hK hq
   obtain ⟨α, g, φ, hlift, hmat, hiso, hφ, hsq⟩ :=
     unitaryAutClassification_ambient hK hp2 hq (by omega : 3 ≤ 2 + 1) θ hker σ hσ hstab
@@ -280,7 +280,7 @@ theorem exists_partner_two_su (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 2)
     ∃ (R' : Subgroup (Su K p f (2 + 1))) (i' : Su K p f (2 + 1)),
       IsLongRootSU2 K p f (by omega : 2 ≤ 2 + 1) R' i' ∧ Commute i i' ∧ i ≠ i' ∧
       ¬ Commutes R R' := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   obtain ⟨g, hR, hi⟩ := h
   let T₀ : Pair (2 + 1) := nodePair 2 0 (by omega)
   let T₁ : Pair (2 + 1) := nodePair 2 1 (by omega)
@@ -321,7 +321,7 @@ theorem exists_partner_two_su (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 2)
 
 theorem LcU_node_sup_eq_top (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) :
     LcU K p f (nodePair 2 0 (by omega)) ⊔ LcU K p f (nodePair 2 1 (by omega)) = ⊤ := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   have e₀ : (embSUid (unitaryInvolution K p f) 2).range = LcU K p f (nodePair 2 0 (by omega)) := by
     rw [embSUid_two_eq_blockEmb]
     exact range_blockEmb_two_eq_LcU h2 (by omega) rfl
@@ -600,7 +600,7 @@ theorem chainPieceSUsTwo_of_twinP1U (hP : TwinP1U p f) : ChainPieceSUsTwo p f :=
   have hlayer : ∀ N ∈ conjClass K, Commutes K N → N ≤ nd.j 0 ⊔ nd.j 1 := by
     intro N hN hKN
     have hNz : N ∈ centralizingMembers (conjClass K) {z} :=
-      ⟨hN, NonClassical.le_centralizer_of_commutes hKN.symm S.cls.mem⟩
+      ⟨hN, Q3.Q3W.le_centralizer_of_commutes3 hKN.symm S.cls.mem⟩
     have hNK : N ≠ K := fun h => not_commutes_self_of_isClassicalMember S.cls (h ▸ hKN)
     obtain ⟨zN, hzN⟩ := hΩ.classical N hN
     obtain ⟨R, i, hRi, hNR, -⟩ := c.exists_rootData hNz hNK hzN
@@ -618,7 +618,7 @@ theorem chainPieceSUsTwo_of_twinP1U (hP : TwinP1U p f) : ChainPieceSUsTwo p f :=
       hw₀.orderOf_eq_two
   obtain ⟨c'⟩ := exists_uctx_member hp2 hq hΩ hex hsingle S.cls S.p1 hshape hj₁z.1 hw₁
   have hKw₁ : K ∈ centralizingMembers (conjClass K) {nd.w 1} :=
-    ⟨hK, NonClassical.le_centralizer_of_commutes hKj₁ hw₁.mem⟩
+    ⟨hK, Q3.Q3W.le_centralizer_of_commutes3 hKj₁ hw₁.mem⟩
   have hKj₁' : K ≠ nd.j 1 := (nd.ne_K 1 (by omega)).symm
   obtain ⟨R, i, hRi, hKR, -⟩ := c'.exists_rootData hKw₁ hKj₁' S.cls
   obtain ⟨R', i', hRi', hcomm', hne', hnc'⟩ := exists_partner_two_su c'.card_eq c'.hp2 hRi

@@ -37,13 +37,13 @@ theorem n12N_card_V {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G} (hc :
     (t : G) (m : ℕ) (hm : 2 ≤ m) (hmO : OmegaPlusNat hc t m ∨ OmegaMinusNat hc t m) :
     Nat.card ↥(Vt M (LB M Q B) B Z t) = Nat.card ↥Z * Nat.card ↥Z ^ (2 * m) := by
   rcases hmO with ⟨K, _, _, hK, hrep⟩ | ⟨K, _, _, hK, b, c, _, hrep⟩
-  · have hcard := card_of_naturalRep hrep sec39_Z_le_Vt hK
+  · have hcard := card_of_naturalRep hrep aux_Z_le_Vt hK
     have hι : Fintype.card (Fin m ⊕ Fin m) = 2 * m := by
       simp only [Fintype.card_sum, Fintype.card_fin]
       omega
     rw [hι] at hcard
     exact hcard
-  · have hcard := card_of_naturalRep hrep sec39_Z_le_Vt hK
+  · have hcard := card_of_naturalRep hrep aux_Z_le_Vt hK
     have hι : Fintype.card (Fin (m - 1) ⊕ Fin (m - 1) ⊕ Fin 2) = 2 * m := by
       simp only [Fintype.card_sum, Fintype.card_fin]
       omega
@@ -62,7 +62,7 @@ theorem n12WneV_of (hNO : Sec7NOrderStatement) (h52c : Stroth52cStatement) :
   have hchi := card_mul_card_of_isChiIso
     (h52c G M Q Z B hc n t hs.toSec5 hs.omegaNat (Rt M (LB M Q B) t)
       (Vt M (LB M Q B) B Z t) (Wt Q (Vt M (LB M Q B) B Z t)) rfl rfl rfl)
-    hWQ sec39_Z_le_Vt
+    hWQ aux_Z_le_Vt
   have hWVn : Nat.card ↥(Wt Q (Vt M (LB M Q B) B Z t)) =
       Nat.card ↥(Vt M (LB M Q B) B Z t) :=
     congrArg (fun H : Subgroup G => Nat.card ↥H) hWV

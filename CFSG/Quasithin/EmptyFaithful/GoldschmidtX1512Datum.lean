@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512Odd
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512Dih
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtX1512Fix
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -40,26 +42,9 @@ theorem isElemAbelian_imBar {H A : Subgroup G} (hA : IsElemAbelian 2 A) :
     obtain ⟨b, hbH, hbA, hb⟩ := mem_imBar.mp w.2
     apply Subtype.ext
     show z.1 * w.1 = w.1 * z.1
-    rw [← ha, ← hb, ← bar_mul haH hbH, ← bar_mul hbH haH, B2F.isElemAbelian_comm hA haA hbA]
+    rw [← ha, ← hb, ← bar_mul haH hbH, ← bar_mul hbH haH, LocalAnalysis.RankThreeTheoremC.parity_comm hA haA hbA]
   · obtain ⟨a, haH, haA, rfl⟩ := mem_imBar.mp hz
     rw [← bar_pow haH, hA.2 a haA, bar_one]
-
-theorem comm_of_inverts {W : Type*} [Group W] {u v t : W} (hu : u * t * u⁻¹ = t⁻¹)
-    (hv : v * t * v⁻¹ = t⁻¹) : u⁻¹ * v * t = t * (u⁻¹ * v) := by
-  have h1 : u * t = t⁻¹ * u := by
-    calc u * t = (u * t * u⁻¹) * u := by group
-      _ = t⁻¹ * u := by rw [hu]
-  have h2 : v * t = t⁻¹ * v := by
-    calc v * t = (v * t * v⁻¹) * v := by group
-      _ = t⁻¹ * v := by rw [hv]
-  have h3 : t * u⁻¹ = u⁻¹ * t⁻¹ := by
-    calc t * u⁻¹ = u⁻¹ * (u * t) * u⁻¹ := by group
-      _ = u⁻¹ * t⁻¹ := by rw [h1]; group
-  calc u⁻¹ * v * t = u⁻¹ * (v * t) := by group
-    _ = u⁻¹ * (t⁻¹ * v) := by rw [h2]
-    _ = (u⁻¹ * t⁻¹) * v := by group
-    _ = (t * u⁻¹) * v := by rw [h3]
-    _ = t * (u⁻¹ * v) := by group
 
 theorem bar_conj_comm {H : Subgroup G} {a x : G} (ha : a ∈ H) (hx : x ∈ H) :
     bar H (a * x * a⁻¹ * x⁻¹) = bar H a * bar H x * (bar H a)⁻¹ * (bar H x)⁻¹ := by
@@ -121,7 +106,7 @@ theorem exists_dihData {H C A : Subgroup G} (hCH : C ≤ H)
     rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul]
     exact this
   have hA₀p : IsPGroup 2 A₀ :=
-    B2F.isPGroup_of_isElemAbelian (B2F.isElemAbelian_mono inf_le_left hÂe)
+    G92.isPGroup_two_of_elem (Fan86.Sigma3.elem_mono inf_le_left hÂe)
   obtain ⟨y₀, hy₀C, hy₀fix⟩ := exists_fixed_mem_coset hodd hA₀p hA₀fix
   obtain ⟨a₁, ha₁A, ha₁⟩ := hxinv
   have ha₁H := hAH ha₁A
@@ -184,7 +169,7 @@ theorem exists_dihData {H C A : Subgroup G} (hCH : C ≤ H)
     have haA := ((hA₀ a).mp ha).1
     have hcomm : a * bar H a₁ = bar H a₁ * a := by
       obtain ⟨b, hbH, hbA, rfl⟩ := mem_imBar.mp haA
-      rw [← bar_mul hbH ha₁H, ← bar_mul ha₁H hbH, B2F.isElemAbelian_comm hAe hbA ha₁A]
+      rw [← bar_mul hbH ha₁H, ← bar_mul ha₁H hbH, LocalAnalysis.RankThreeTheoremC.parity_comm hAe hbA ha₁A]
     have hfix := hy₀fix a ha
     have e1 : a * y₀⁻¹ * a⁻¹ = y₀⁻¹ := by
       calc a * y₀⁻¹ * a⁻¹ = (a * y₀ * a⁻¹)⁻¹ := by group

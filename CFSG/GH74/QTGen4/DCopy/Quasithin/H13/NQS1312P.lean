@@ -5,6 +5,7 @@ public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.NQS1312D
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.NQS1312J
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.NQS1312Q
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.U3Codim3
+import CFSG.Shared.Quasithin.Background.C1GNBlockLemmas
 
 public section
 
@@ -43,7 +44,7 @@ theorem le_of_not_le_normalizer_line_F4
   rcases h24 _ _ _ K hyp hK hKc hq hsyl hQK with hKM | ⟨hchi, -, -⟩
   · exact hKM.trans inf_le_right
   exfalso
-  have hK3 := three_dvd_card_of_isChi0Block hchi
+  have hK3 := ASVolI.burnsideC5h_c53_three_dvd hchi
   obtain ⟨k₁, hk₁L, x, hxL, hk₁3, hx3, hxk, hk₁τ, hxτ⟩ := exists_e9 hU3 hF hΦLs
   have hk₁H := mem_lineH_of_tau_k (hLV hk₁L) hk₁τ
   obtain ⟨-, hNK⟩ := le_normalizer_of_commute_three hA3 h38 (isSQTKIn_lineN hH) lineH_le_lineN

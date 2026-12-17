@@ -34,7 +34,7 @@ theorem borelOf_le_normalizer_conjClosure (h : R1SettingLegacyBare K1 L2 S Zs) :
 omit [Finite G] in
 theorem mem_normalizer_iff_conjSub_eq {g : G} {H : Subgroup G} :
     g ∈ Subgroup.normalizer (H : Set G) ↔ conjSub g H = H := by
-  refine ⟨F1.conjSub_eq_of_mem_normalizer, fun e => F7.mem_normalizer_of_conj_le e.le ?_⟩
+  refine ⟨OddAux.conjSub_eq_of_mem_normalizer', fun e => F7.mem_normalizer_of_conj_le e.le ?_⟩
   have e' := conjSub_conjSub_inv g H
   rw [e] at e'
   exact e'.le
@@ -75,6 +75,6 @@ theorem exists_mem_K1_conjSub (h : R1SettingLegacyBare K1 L2 S Zs) (hRO : RankOn
   obtain ⟨k, hk, s, hs, rfl⟩ :=
     (F1.mem_sup_iff_exists_mul_of_normalizes h.hyp.h1.normalizes).mp hx
   refine ⟨k, hk, ?_⟩
-  rw [conjSub_mul, F1.conjSub_eq_of_mem_normalizer (S_le_normalizer_conjClosure hRO h hs)]
+  rw [conjSub_mul, OddAux.conjSub_eq_of_mem_normalizer' (S_le_normalizer_conjClosure hRO h hs)]
 
 end CFSG.Quasithin.SzVB

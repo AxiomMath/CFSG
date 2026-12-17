@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.Seitz77CaseB42Coord
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -8,57 +11,14 @@ namespace CFSG.OddStandard.Seitz77
 
 open Subgroup CFSG.LocalAnalysis.ComponentInitial.FieldFourCover
 
-theorem pow_four_eq_self_B42 {k : Type} [Field k] (hk : Nat.card k = 4) (x : k) : x ^ 4 = x := by
-  have hfin : Finite k := Nat.finite_of_card_ne_zero (by omega)
-  have : Fintype k := Fintype.ofFinite k
-  have := FiniteField.pow_card x
-  rwa [← Nat.card_eq_fintype_card, hk] at this
-
-theorem sq_add_self_add_one_eq_zero_B42 {k : Type} [Field k] (hk : Nat.card k = 4) {x : k}
-    (h0 : x ≠ 0) (h1 : x ≠ 1) : x ^ 2 + x + 1 = 0 := by
-  have hpow := pow_four_eq_self_B42 hk x
-  have h3 : x * (x - 1) * (x ^ 2 + x + 1) = 0 := by linear_combination hpow
-  rcases mul_eq_zero.1 h3 with h | h
-  · rcases mul_eq_zero.1 h with h | h
-    · exact absurd h h0
-    · exact absurd (sub_eq_zero.1 h) h1
-  · exact h
-
 theorem eq_of_mul_ne_one_card_four_B42 {k : Type} [Field k] (hk : Nat.card k = 4) {l m : k}
     (hl0 : l ≠ 0) (hl1 : l ≠ 1) (hm0 : m ≠ 0) (hm1 : m ≠ 1) (hlm : l * m ≠ 1) : l = m := by
-  have hl := sq_add_self_add_one_eq_zero_B42 hk hl0 hl1
-  have hm := sq_add_self_add_one_eq_zero_B42 hk hm0 hm1
+  have hl := sq_add_self_add_one hk hl0 hl1
+  have hm := sq_add_self_add_one hk hm0 hm1
   have h : (l - m) * (l + m + 1) = 0 := by linear_combination hl - hm
   rcases mul_eq_zero.1 h with h | h
   · exact sub_eq_zero.1 h
   · exact absurd (by linear_combination l * h - hl) hlm
-
-theorem ringAut_mul_self_eq_one {k : Type} [Field k] (hk : Nat.card k = 4) (σ : k ≃+* k) :
-    σ * σ = 1 := by
-  have key : ∀ x : k, σ x = x ∨ σ x = x ^ 2 := by
-    intro x
-    by_cases h0 : x = 0
-    · left
-      simp [h0]
-    by_cases h1 : x = 1
-    · left
-      simp [h1]
-    have hx2 := sq_add_self_add_one_eq_zero_B42 hk h0 h1
-    have hy : (σ x) ^ 2 + σ x + 1 = 0 := by
-      have := congrArg σ hx2
-      simpa only [map_add, map_pow, map_one, map_zero] using this
-    have : (σ x - x) * (σ x - x ^ 2) = 0 := by linear_combination hy + (x - 1 - σ x) * hx2
-    rcases mul_eq_zero.1 this with h | h
-    · left
-      exact sub_eq_zero.1 h
-    · right
-      exact sub_eq_zero.1 h
-  ext x
-  rw [RingAut.mul_apply, RingAut.one_apply]
-  rcases key x with h | h
-  · rw [h, h]
-  · rw [h, map_pow, h, ← pow_mul]
-    exact pow_four_eq_self_B42 hk x
 
 theorem autField_pow_B42 {F : Type} [Field F] [CharP F 2] (α : MulAut (unipAll F)) (n : ℕ) :
     autField (α ^ n) = autField α ^ n := by

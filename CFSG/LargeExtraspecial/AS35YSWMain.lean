@@ -5,6 +5,8 @@ public import CFSG.LargeExtraspecial.AS35YSDefs
 public import CFSG.LargeExtraspecial.AS35YSIrr
 public import CFSG.LargeExtraspecial.AS35YSWCent
 public import CFSG.LargeExtraspecial.AS35YSWClose
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LargeExtraspecial.AS35EFiveOne
 
 public section
 
@@ -27,7 +29,7 @@ theorem false_of_u33_YSW
   obtain ⟨hnd, hL⟩ := hU
   simp only [RadSing_YS, not_forall] at hrad
   obtain ⟨v, hvW, hvperp, hqv⟩ := hrad
-  have hqv1 : S.q v = 1 := (AS35YR.Frame.zmod2_cases_YR _).resolve_left hqv
+  have hqv1 : S.q v = 1 := (zmod2_cases _).resolve_left hqv
   have hv0 : v ≠ 0 := fun h => by rw [h, QuadraticMap.map_zero] at hqv1; exact zero_ne_one hqv1
   have h4 := width_eq_four_of_u33_YS hS hst hnd hL
   obtain ⟨x, hxL, hx7, hx1⟩ := exists_seven_u33_YS hS hst hnd hL
@@ -42,8 +44,8 @@ theorem false_of_u33_YSW
   obtain ⟨t, ht, htM, rfl⟩ := ht₀
   obtain ⟨g, rfl⟩ := isConj_iff.mp (S.isConj_of_mem_ESet ht.1)
   obtain ⟨bb, hbX, hbD, hbt⟩ := exists_dbar_mem_pbar_YS hS hst hnd hL h4 hM ht htM
-  have hbb : bb * bb = 1 := mul_self_of_mem_DbarAsc_YL hbD
-  have hb1 : bb ≠ 1 := fun h => (isTypeA_of_mem_DbarAsc_YL hS hbD).2.1 (by rw [h]; rfl)
+  have hbb : bb * bb = 1 := asc_mul_self_of_mem hbD
+  have hb1 : bb ≠ 1 := fun h => (AS35V.isTypeA_of_mem_DbarAsc hS hbD).2.1 (by rw [h]; rfl)
   have hR := fun U hUM hU2 hbU hUn => AS35YS.le_zpowers_of_model LbarAsc_le_Mbar_YL ι hι hιA
     hιL hιP (mem_inf.mp hbX).1 hbb hb1 U hUM hU2 hbU hUn
   obtain ⟨b, hb, hbM, rfl⟩ := hbD

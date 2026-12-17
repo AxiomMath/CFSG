@@ -4,18 +4,14 @@ public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
 public import Certificates.Data.CFSGNative.PSL3Four.Certificate
 public meta import Certificates.Data.CFSGNative.PSL3Four.Certificate
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4L34CertInputs
-public import Certificates.Certificate2005
-public import Certificates.Certificate2022
+import CFSG.Init.Data.Array.Basic
+import Certificates.Kernel.LocalComp.L34Cos.Final
 
 public section
 
 namespace CFSG.ComponentClassification.CatFactsL4U4
 
 open CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four
-
-theorem cosetCheck_eq_true :
-    cosetCheck (enumBFS 42 gensS 20160).tabs (enumBFS 42 gTabs 241920).tabs = true :=
-  Certificates.certificate2005
 
 structure CosetFacts : Prop where
   orbit : ∀ i < 8, orbitOK 42 gensS gensSInv repT[i]! (orbS repT[i]!) = true
@@ -28,8 +24,8 @@ structure CosetFacts : Prop where
   g4iComp : comp 42 g4iT g₄T = idTab 42
 
 theorem cosetFacts : CosetFacts := by
-  have h := cosetCheck_eq_true
-  simp only [cosetCheck, Bool.and_eq_true, beq_iff_eq, allBelow_eq_true, Bool.or_eq_true] at h
+  have h := CertificateChecks.KernelLC.L34Cos.cosetCheck_true
+  simp only [cosetCheck, Bool.and_eq_true, beq_iff_eq, KS.BfsReplay.allBelow_iff, Bool.or_eq_true] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   refine ⟨h1, h2, fun i hi j hj hij => ?_, fun i hi => (h4 i hi).1, fun i hi => (h4 i hi).2,
     h5, h6⟩
@@ -74,15 +70,11 @@ theorem repP_spec : ∀ i < 8, TabRep repT[i]! (repP i) ∧ repP i ∈ R := by
       mul_mem (mul_mem h44 g₆_mem_R) (inv_mem h44)⟩
   · exact ⟨tabRep_r₄, r₄_mem_R⟩
 
-theorem map_getElem! {α β : Type} [Inhabited α] [Inhabited β] (a : Array α) (f : α → β) {i : ℕ}
-    (hi : i < a.size) : (a.map f)[i]! = f a[i]! := by
-  rw [getElem!_pos (a.map f) i (by simpa using hi), getElem!_pos a i hi, Array.getElem_map]
-
 theorem exists_conj_repP {t : Equiv.Perm (Fin 42)} (ht : t ∈ R) (ht2 : t * t = 1)
     (ht1 : t ≠ 1) : ∃ i < 8, ∃ c ∈ S, t = c * repP i * c⁻¹ := by
   obtain ⟨i, hi, x, hx, hrep⟩ := exists_of_coverOK enumerates_R cosetFacts.cover ht ht1 ht2
   have hi8 : i < 8 := by simpa [repT] using hi
-  rw [map_getElem! _ _ (by simpa [repT] using hi8)] at hx
+  rw [getElem!_map_lt _ _ (by simpa [repT] using hi8)] at hx
   obtain ⟨hs, -, -⟩ := conj_orbit gensS_cover gensS_tabs (repP_spec i hi8).1
     (cosetFacts.orbit i hi8)
   obtain ⟨c, hc, hcr⟩ := hs x hx
@@ -118,25 +110,6 @@ theorem conj_of_mul_mem_S {t t' : Equiv.Perm (Fin 42)} (ht : t ∈ R) (ht' : t' 
   subst hij
   refine ⟨c' * c⁻¹, mul_mem hc' (inv_mem hc), ?_⟩
   group
-
-theorem eq_bot_of_commutator_eq_of_isPGroup {G : Type*} [Group G] {p : ℕ} [Fact p.Prime]
-    {X : Subgroup G} [Finite X] (hp : IsPGroup p X) (hX : ⁅X, X⁆ = X) : X = ⊥ := by
-  have : Group.IsNilpotent X := hp.isNilpotent
-  have htop : commutator X = ⊤ := by
-    apply Subgroup.map_injective X.subtype_injective
-    rw [Subgroup.map_subtype_commutator, hX, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have hder : ∀ n, Subgroup.derivedSeries X n = ⊤ := by
-    intro n
-    induction n with
-    | zero => rfl
-    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, htop]
-  obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := X)
-  rw [hder] at hn
-  rw [eq_bot_iff]
-  intro x hx
-  have hx' : (⟨x, hx⟩ : X) ∈ (⊥ : Subgroup X) := hn ▸ Subgroup.mem_top _
-  rw [Subgroup.mem_bot] at hx' ⊢
-  exact congrArg Subtype.val hx'
 
 theorem card_centralizer_inf_S {x : Equiv.Perm (Fin 42)} (hx : x ∈ S) (hx2 : x * x = 1)
     (hx1 : x ≠ 1) : Nat.card ↥(Subgroup.centralizer {x} ⊓ S) = 64 := by

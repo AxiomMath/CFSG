@@ -68,18 +68,6 @@ private theorem sylowSignModel_of_mulEquiv {G H : Type} [Group G] [Group H] [Fin
   · intro w
     rw [vecElt_map, vecElt_map, ← map_inv, ← map_mul, ← map_mul, hs w]
 
-private theorem blk_symm_eq_sq' {n : ℕ} {a b : Fin n} (hab : a ≠ b) :
-    blk hab.symm = blk hab ^ 2 := by
-  apply SL_ext_smul
-  intro k
-  rw [pow_two, mul_smul]
-  by_cases hka : k = a
-  · rw [hka, blk_smul_snd hab.symm, blk_smul_fst hab, blk_smul_snd hab, add_comm]
-  by_cases hkb : k = b
-  · rw [hkb, blk_smul_fst hab.symm, blk_smul_snd hab, smul_add, blk_smul_fst hab,
-      blk_smul_snd hab, add_comm (Pi.single b 1), add_assoc, gf2_vec_add_self, add_zero]
-  · rw [blk_smul_of_ne hab.symm hkb hka, blk_smul_of_ne hab hka hkb, blk_smul_of_ne hab hka hkb]
-
 private theorem wreathFacts_blocks {n : ℕ} {a₀ b₀ a₁ b₁ a₂ b₂ : Fin n}
     (hinj : Function.Injective ![a₀, b₀, a₁, b₁, a₂, b₂])
     (h01 : a₀ ≠ b₀) (h23 : a₁ ≠ b₁) (h45 : a₂ ≠ b₂)
@@ -170,19 +158,9 @@ private theorem sign_blocks {n : ℕ} {a₀ b₀ a₁ b₁ a₂ b₂ : Fin n} (h
     permSL τ * blk h01 * (permSL τ)⁻¹ = blk h01 ^ 2 ∧
       permSL τ * blk h23 * (permSL τ)⁻¹ = blk h23 ^ 2 ∧
       permSL τ * blk h45 * (permSL τ)⁻¹ = blk h45 :=
-  ⟨(permSL_conj_blk τ h01 h01.symm hτ0 hτ1).trans (blk_symm_eq_sq' h01),
-    (permSL_conj_blk τ h23 h23.symm hτ2 hτ3).trans (blk_symm_eq_sq' h23),
+  ⟨(permSL_conj_blk τ h01 h01.symm hτ0 hτ1).trans (Sec4.RonanK432.l62_blk_symm_eq_sq h01),
+    (permSL_conj_blk τ h23 h23.symm hτ2 hτ3).trans (Sec4.RonanK432.l62_blk_symm_eq_sq h23),
     permSL_conj_blk τ h45 h45 hτ4 hτ5⟩
-
-private theorem card_wreathW_of_factorization {H : Type} [Group H] [Finite H] {z : Fin 3 → H}
-    {t : H} (hf : WreathFacts z t) (h4 : (Nat.card H).factorization 3 = 4) :
-    Nat.card (wreathW z t) = 81 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hle := CFSG.RankThree.PartTwo.Sec4.Item434AltPerm.card_le_of_isPGroup (isPGroup_wreathW hf)
-  rw [h4] at hle
-  have := le_card_wreathW hf
-  norm_num at hle
-  omega
 
 private def sigma6 : Equiv.Perm (Fin 6) :=
   ⟨![2, 3, 4, 5, 0, 1], ![4, 5, 0, 1, 2, 3], by decide, by decide⟩

@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.Gold14610Props
 public import CFSG.Quasithin.EmptyFaithful.A38c7Rank
 public import CFSG.Timmesfeld.Orders.ClassicalLinear
 public import CFSG.Quasithin.Vol2.Ch11SecA11Ord
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_6
 
 public section
 
@@ -14,7 +16,7 @@ open CFSG.Assembly.LowTwoRank
 
 theorem card_isL2_odd {p e : ℕ} {Y : Type} [Group Y] (h : F6.IsL2 p e Y)
     (hq : p ^ e % 2 = 1) : Nat.card Y = p ^ e * ((p ^ e) ^ 2 - 1) / 2 := by
-  have h1 := Vol2.Ch11.SecA.card_of_isPSL (X := Y) (k := 2) (p := p) (e := e) (by norm_num) h
+  have h1 := H13.Ch4.L4314Row.card_of_isPSL (X := Y) (k := 2) (p := p) (e := e) (by norm_num) h
   have hg : Nat.gcd 2 (p ^ e - 1) = 2 := by
     have : 0 < p ^ e := by omega
     exact Nat.gcd_eq_left (by omega)
@@ -25,13 +27,9 @@ theorem card_isHatAlt {n : ℕ} (hn : 2 ≤ n) {Y : Type} [Group Y] (h : F6.IsHa
     Nat.card Y = n.factorial / 2 * 3 := by
   obtain ⟨-, h3, ⟨e⟩⟩ := h
   have hA : Nat.card ↥(alternatingGroup (Fin n)) = n.factorial / 2 :=
-    Vol2.Ch11.SecA.card_of_isAlt hn ⟨MulEquiv.refl _⟩
+    Ch1Four.card_of_isAlt' hn ⟨MulEquiv.refl _⟩
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center Y),
     Nat.card_congr e.toEquiv, hA, h3]
-
-theorem sq_mod_sixteen {p : ℕ} (hp : p % 8 = 3 ∨ p % 8 = 5) : p ^ 2 % 16 = 9 := by
-  have : p % 16 = 3 ∨ p % 16 = 5 ∨ p % 16 = 11 ∨ p % 16 = 13 := by omega
-  rcases this with h | h | h | h <;> simp [Nat.pow_mod, h]
 
 theorem card_sl3_of {p : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.card K = p)
     {Y : Type} [Group Y]
@@ -39,7 +37,7 @@ theorem card_sl3_of {p : ℕ} {K : Type} [Field K] [Finite K] (hK : Nat.card K =
     ∃ e, (e = 1 ∨ e = 3) ∧ Nat.card Y * e = p ^ 3 * ((p ^ 2 - 1) * (p ^ 3 - 1)) := by
   rcases h with ⟨⟨f⟩⟩ | ⟨⟨f⟩⟩
   · refine ⟨1, Or.inl rfl, ?_⟩
-    rw [Nat.card_congr f.toEquiv, A38c7.card_statedSL_three, hK]
+    rw [Nat.card_congr f.toEquiv, card_statedSL_three1527d, hK]
     ring
   · have h1 := Timmesfeld.ClassicalOrders.card_statedProj_statedSL (K := K) (n := 3) (by norm_num)
     rw [hK] at h1
@@ -116,12 +114,6 @@ theorem F618OrdA.of_2520 : F618OrdA 2520 := Or.inr (Or.inr (Or.inr (Or.inl rfl))
 
 theorem F618OrdA.of_7560 : F618OrdA 7560 := Or.inr (Or.inr (Or.inr (Or.inr (Or.inl rfl))))
 
-theorem m12_noncomm : ∃ a b : ↥CFSG.Blueprint.NativeSporadic.M12, a * b ≠ b * a :=
-  ⟨Sporadic.Mathieu.m12a, Sporadic.Mathieu.m12b, fun h => by
-    have := congrArg Subtype.val h
-    revert this
-    decide⟩
-
 theorem F618Core.ord {Y : Type} [Group Y] (h : F618Core Y) :
     F618OrdA (Nat.card Y) ∨ (Nat.card Y = 95040 ∧ IsSimpleGroup Y ∧ Subgroup.center Y = ⊥) := by
   rcases h with ⟨p, -, hp, hY⟩ | ⟨p, e, -, -, -, hq, hY⟩ | hY | ⟨⟨e⟩⟩ | hY | ⟨p, -, hp, hY⟩ |
@@ -133,7 +125,7 @@ theorem F618Core.ord {Y : Type} [Group Y] (h : F618Core Y) :
     rw [this]
     exact Or.inl .of_1080
   · have : Nat.card Y = 2520 := by
-      rw [Nat.card_congr e.toEquiv, Vol2.Ch11.SecA.card_of_isAlt (by norm_num) ⟨MulEquiv.refl _⟩]
+      rw [Nat.card_congr e.toEquiv, Ch1Four.card_of_isAlt' (by norm_num) ⟨MulEquiv.refl _⟩]
       decide
     rw [this]
     exact Or.inl .of_2520

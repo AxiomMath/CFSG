@@ -9,28 +9,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.Coordinator
 open scoped commutatorElement
 
-theorem fixSubgroup_conj_eq_centralizer' {G : Type*} [Group G] (u : G) :
-    fixSubgroup (MulAut.conj u) = Subgroup.centralizer ({u} : Set G) := by
-  ext x
-  rw [mem_fixSubgroup, Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply,
-    mul_inv_eq_iff_eq_mul]
-  exact eq_comm
-
-theorem cq_glaPComponent_ne_bot {G : Type*} [Group G] {p : ℕ} {X L : Subgroup G}
-    (h : GLAPComponent p X L) : L ≠ ⊥ := by
-  intro hL
-  have h3 := h.2.2.1
-  subst hL
-  have hbot : ((⊥ : Subgroup G).subgroupOf X).map (QuotientGroup.mk' (GLAPPrimeCore p ↥X)) = ⊥ := by
-    rw [Subgroup.bot_subgroupOf, Subgroup.map_bot]
-  rw [hbot] at h3
-  obtain ⟨-, hsimple⟩ := h3.2.2
-  have := hsimple.toNontrivial
-  have hss : Subsingleton (↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) ⧸
-      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) :=
-    Quotient.instSubsingletonQuotient _
-  exact (not_subsingleton_iff_nontrivial.2 inferInstance) hss
-
 @[expose] def CentCompQuasi (S : Type) [Group S] [Finite S] (x : S) (r : ℕ) : Prop :=
   ∀ J : Subgroup S, GLAPComponent r (Subgroup.centralizer ({x} : Set S)) J →
     CFSG.Open.IsQuasisimple ↥J
@@ -38,7 +16,7 @@ theorem cq_glaPComponent_ne_bot {G : Type*} [Group G] {p : ℕ} {X L : Subgroup 
 theorem centCompQuasi_of_perfectInLayer {S : Type} [Group S] [Finite S] {x : S} {r : ℕ}
     (h : PerfectInLayer (MulAut.conj x)) : CentCompQuasi S x r := by
   intro J hJ
-  rw [← fixSubgroup_conj_eq_centralizer'] at hJ
+  rw [← HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj] at hJ
   exact (glaPComponent_isComponent_of_le_layer hJ (h J hJ.1 (glaPComponent_perfect hJ))).1.2.2
 
 theorem centCompQuasi_of_noPerfect {S : Type} [Group S] [Finite S] {x : S} {r : ℕ}
@@ -62,12 +40,12 @@ theorem centCompQuasi_of_mulEquiv {S S' : Type} [Group S] [Finite S] [Group S'] 
   have hcomm : ∀ s : S, (e : S →* S') (MulAut.conj x s) =
       (MulAut.conj (e x) : MulAut S') ((e : S →* S') s) := fun s => by
     simp [MulAut.conj_apply]
-  rw [← fixSubgroup_conj_eq_centralizer'] at hJ
+  rw [← HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj] at hJ
   have hJ' := glaPComponent_map_fixSubgroup (e : S →* S') hker (MulAut.conj x)
     (MulAut.conj (e x)) hcomm e.surjective hr hJ
-  rw [fixSubgroup_conj_eq_centralizer'] at hJ'
+  rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj] at hJ'
   have hq := h _ hJ'
-  exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+  exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
     (J.equivMapOfInjective (e : S →* S') e.injective).symm hq
 
 theorem centQuasi_lift {G : Type} [Group G] [Finite G] {K : Subgroup G} {y : G} (hy : y ∈ K)
@@ -113,7 +91,7 @@ theorem centQuasi_lift {G : Type} [Group G] [Finite G] {K : Subgroup G} {y : G} 
   obtain ⟨J₁, hJ₁, hJ₁map⟩ := exists_glaPComponent_map_central hr K.subtype hc hY0
   have hJβ : GLAPComponent r (fixSubgroup β) (J₁.map π) :=
     glaPComponent_map_fixSubgroup π hker α₀ β hαβ hπ hr hJ₁
-  rw [fixSubgroup_conj_eq_centralizer'] at hJβ
+  rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj] at hJβ
   have hA : CFSG.Open.IsQuasisimple ↥(J₁.map π) := h _ hJβ
   have hperf : Group.IsPerfect ↥J₁ := Subgroup.isPerfect_iff.2 (glaPComponent_perfect hJ₁)
   have hQ1 : CFSG.IsQuasisimple ↥J₁ :=
@@ -125,6 +103,6 @@ theorem centQuasi_lift {G : Type} [Group G] [Finite G] {K : Subgroup G} {y : G} 
   have e₂ : ↥J₁ ≃* ↥Y :=
     (J₁.equivMapOfInjective K.subtype K.subtype_injective).trans
       (MulEquiv.subgroupCongr hJ₁map)
-  exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e₂ hQ1'
+  exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e₂ hQ1'
 
 end CFSG.LocalAnalysis.GLTheoremA

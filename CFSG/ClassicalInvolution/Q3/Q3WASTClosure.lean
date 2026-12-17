@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3WARoot
 public import CFSG.ClassicalInvolution.Q3.Generation
 public import CFSG.ClassicalInvolution.Generic.CoreAssemblyBase
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -10,18 +11,6 @@ namespace CFSG.ClassicalInvolution.Q3.Q3W
 
 open CFSG.Open hiding StatedLieTag StatedLieAdmissible
 open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.RouteD
-
-theorem commutes_join3 {G : Type} [Group G] {A B C : Subgroup G} (hB : Commutes A B)
-    (hC : Commutes A C) : Commutes A (B ⊔ C) := by
-  intro a ha y hy
-  have hle : B ⊔ C ≤ Subgroup.centralizer ({a} : Set G) := sup_le
-    (fun b hb => Subgroup.mem_centralizer_singleton_iff.mpr (hB a ha b hb).symm)
-    (fun c hc => Subgroup.mem_centralizer_singleton_iff.mpr (hC a ha c hc).symm)
-  exact (Subgroup.mem_centralizer_singleton_iff.mp (hle hy)).symm
-
-theorem le_centralizer_of_commutes3 {G : Type} [Group G] {K N : Subgroup G} (h : Commutes N K)
-    {z : G} (hz : z ∈ K) : N ≤ Subgroup.centralizer ({z} : Set G) := fun n hn =>
-  Subgroup.mem_centralizer_singleton_iff.mpr (h n hn z hz)
 
 @[expose] def commNbhd3 {G : Type} [Group G] (Ω : Set (Subgroup G)) (a : Subgroup G) :
     Set (Subgroup G) :=
@@ -67,7 +56,7 @@ theorem ncard_commNbhd3_add_one (hΩ : InClass3 Ω) (hsingle : ∀ L ∈ Ω, ∃
   obtain ⟨u, hu⟩ := hΩ.classical a ha
   obtain ⟨g, hg⟩ := hsingle a ha
   have hu' : u = g * z₀ * g⁻¹ := involution_unique3 hu (hg ▸ hz.conj g)
-  have hmem : a ∈ centralizingMembers Ω {u} := ⟨ha, isSubnormal_le hu.subnormal⟩
+  have hmem : a ∈ centralizingMembers Ω {u} := ⟨ha, Open.IsSubnormal.le hu.subnormal⟩
   rw [commNbhd3_eq hΩ hsingle hz hD1 ha hu,
     Set.ncard_sdiff_singleton_add_one hmem (Set.toFinite _), hu',
     ncard_centralizingMembers_conj hΩ.conjInvariant g z₀]
@@ -91,7 +80,7 @@ theorem false_of_nbhd_subset3 [IsSimpleGroup G] (hnab : ∃ x y : G, x * y ≠ y
     intro K' hK' N hN
     have h0 : Commutes K' j₀ := hK'.2.symm
     have h1 : Commutes K' j₁ := (show K' ∈ commNbhd3 Ω j₁ from hL ▸ hK').2.symm
-    exact fun a ha y hy => commutes_join3 h0 h1 a ha y (hlayer N hN.1 hN.2 hy)
+    exact fun a ha y hy => RouteD.commutes_join_of_commutes h0 h1 a ha y (hlayer N hN.1 hN.2 hy)
   have hnK' : ∀ K' ∈ commNbhd3 Ω j₀, commNbhd3 Ω K' = commNbhd3 Ω K := by
     intro K' hK'
     apply Eq.symm
@@ -155,7 +144,7 @@ theorem false_of_nbhd_subset3 [IsSimpleGroup G] (hnab : ∃ x y : G, x * y ≠ y
       intro g
       have hg : g ∈ M₁ := h ▸ Subgroup.mem_top g
       exact Subgroup.mem_centralizer_singleton_iff.mp (hle j₀ hj₀M u hu.mem hg)
-    rw [CoreAssembly.center_eq_bot hnab, Subgroup.mem_bot] at hmem
+    rw [center_eq_bot_of_nonabelian hnab, Subgroup.mem_bot] at hmem
     have := hu.orderOf_eq_two
     rw [hmem, orderOf_one] at this
     omega

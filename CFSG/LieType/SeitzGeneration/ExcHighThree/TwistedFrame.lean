@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Closing
 public import CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.Leaf.Normalizer
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.WeylTorusAct
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwRigidTools
+import CFSG.Mathlib.SetTheory.Cardinal.ENNReal
 
 public noncomputable section
 
@@ -25,23 +26,6 @@ theorem f4Six_row (i : Fin Tag.F4.rank) :
   rw [← CoxeterSystem.wordProd_reverse, wordProd_smul_eq_wordMat_mulVec]
   fin_cases i <;> decide +kernel
 
-
-theorem natCast_three_ne_zero {K L : Type} [Field K] [Finite K] [Field L] [Algebra K L]
-    (h : ¬ 3 ∣ Nat.card K) : ((3 : ℕ) : L) ≠ 0 := by
-  intro h0
-  have hK0 : ((3 : ℕ) : K) = 0 := by
-    rw [← map_natCast (algebraMap K L)] at h0
-    exact (map_eq_zero_iff _ (algebraMap K L).injective).1 h0
-  have hdvd : ringChar K ∣ 3 := (ringChar.spec K 3).1 hK0
-  have := ringChar.charP K
-  have : Fintype K := Fintype.ofFinite K
-  have hne : ringChar K ≠ 0 := CharP.char_ne_zero_of_finite K (ringChar K)
-  have hp : (ringChar K).Prime := (CharP.char_is_prime_or_zero K (ringChar K)).resolve_right hne
-  have h3 : ringChar K = 3 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 hdvd
-  obtain ⟨n, -, hcard⟩ := FiniteField.card K (ringChar K)
-  apply h
-  rw [Nat.card_eq_fintype_card, hcard, h3]
-  exact dvd_pow_self 3 n.ne_zero
 
 
 theorem f4Six_row' (i : Fin TwClass.f4Six.tag.rank) :
@@ -124,7 +108,7 @@ theorem f4TwistedFrame_of (K : Type) [Field K] [Finite K] (hK : Nat.card K % 3 =
   have hzF : Units.map (entrywiseHom D.Fr) (D.g * rootDiagUnit TwClass.f4Six.tag a * D.g⁻¹) =
       D.g * rootDiagUnit TwClass.f4Six.tag a * D.g⁻¹ := by
     have h1 := D.lang
-    have h2 := units_map_entrywiseHom_rootDiagUnit (τ := TwClass.f4Six.tag) D.Fr a
+    have h2 := RankThree.PartOne.KE.qplus_map_rootDiagUnit (τ := TwClass.f4Six.tag) D.Fr a
     have h4 : n * rootDiagUnit TwClass.f4Six.tag (fun i => Units.map D.Fr.toMonoidHom (a i)) *
         n⁻¹ = rootDiagUnit TwClass.f4Six.tag a := by
       rw [CFSG.HardMathSupport.Timmesfeld.Tables.T1b.canonicalRep_conj_rootDiagUnit, hweyl]
@@ -213,7 +197,7 @@ theorem f4TwistedFrame_of (K : Type) [Field K] [Finite K] (hK : Nat.card K % 3 =
     have h3' : rootDiagUnit TwClass.f4Six.tag a = 1 := by
       have := congrArg (fun x => D.g⁻¹ * x * D.g) h2
       simpa [mul_assoc] using this
-    have h4 := CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective
+    have h4 := HardMathSupport.C14W1.rootDiagUnit_injective'
       (h3'.trans (rootDiagUnit_one (τ := TwClass.f4Six.tag) (K := D.L)).symm)
     have h5 := congrFun h4 i₁
     have hai : a i₁ = ω := by simp [ha]

@@ -1,7 +1,7 @@
 module
+public import CFSG.Sporadic.HNSchreier.SeedsCheckInputs
+public meta import CFSG.Sporadic.HNSchreier.SeedsCheckInputs
 
-public import CFSG.Sporadic.HNSchreier.SeedsCheck
-public meta import CFSG.Sporadic.HNSchreier.SeedsCheck
 
 public section
 

@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.BackConj
 public import CFSG.GH74.GLS.C3.Layer1.P34Proj
 public import CFSG.GH74.GLS.C3.Layer1.BackBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -33,14 +35,6 @@ theorem exists_central_of_normal [Finite G] {H W : Subgroup G} (hH : IsPGroup 2 
   have := Subgroup.mem_center_iff.1 hwc ⟨h, hh⟩
   exact congrArg Subtype.val this
 
-theorem mem_normalizer_of_two_sided {W : Subgroup G} {a : G} (h1 : ∀ w ∈ W, a * w * a⁻¹ ∈ W)
-    (h2 : ∀ w ∈ W, a⁻¹ * w * a ∈ W) : a ∈ normalizer (W : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  refine ⟨h1 w, fun hw => ?_⟩
-  have := h2 _ hw
-  simpa [mul_assoc] using this
-
 theorem isElementaryAbelian_sup_of_commute {A B : Subgroup G} (hA : CFSG.IsElementaryAbelian 2 ↥A)
     (hB : CFSG.IsElementaryAbelian 2 ↥B) (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) :
     CFSG.IsElementaryAbelian 2 ↥(A ⊔ B) := by
@@ -67,7 +61,7 @@ theorem isElementaryAbelian_sup_of_commute {A B : Subgroup G} (hA : CFSG.IsEleme
       · exact Subgroup.mem_centralizer_singleton_iff.2 (h1 y hy a ha).symm
       · exact Subgroup.mem_centralizer_singleton_iff.2 (h2 y hy b hb).symm
     exact Subgroup.mem_centralizer_singleton_iff.1 (hle hx)
-  refine isElementaryAbelian_of_forall h3 (fun u hu => ?_)
+  refine Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall h3 (fun u hu => ?_)
   rw [Subgroup.sup_eq_closure] at hu
   induction hu using Subgroup.closure_induction with
   | mem x hx =>
@@ -86,67 +80,6 @@ theorem isElementaryAbelian_sup_of_commute {A B : Subgroup G} (hA : CFSG.IsEleme
     calc x⁻¹ * x⁻¹ = (x * x)⁻¹ := by group
       _ = 1 := by rw [hxs, inv_one]
 
-theorem mem_zpowers_of_sq {d : G} (hd : d * d = 1) {u : G} (hu : u ∈ zpowers d) : u = 1 ∨ u = d := by
-  obtain ⟨k, rfl⟩ := hu
-  show d ^ k = 1 ∨ d ^ k = d
-  have hd2 : d ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hd
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    obtain ⟨m, rfl⟩ : ∃ m, k = 2 * m := ⟨k / 2, by omega⟩
-    rw [zpow_mul, hd2, one_zpow]
-  · right
-    obtain ⟨m, rfl⟩ : ∃ m, k = 2 * m + 1 := ⟨k / 2, by omega⟩
-    rw [zpow_add_one, zpow_mul, hd2, one_zpow, one_mul]
-
-theorem isElementaryAbelian_zpowers_of_sq {d : G} (hd : d * d = 1) :
-    CFSG.IsElementaryAbelian 2 ↥(zpowers d) := by
-  refine isElementaryAbelian_of_forall (fun u hu v hv => ?_) (fun u hu => ?_)
-  · rcases mem_zpowers_of_sq hd hu with rfl | rfl <;> rcases mem_zpowers_of_sq hd hv with rfl | rfl <;>
-      simp
-  · rcases mem_zpowers_of_sq hd hu with rfl | rfl
-    · simp
-    · exact hd
-
-theorem mem_sup_of_commute {A B : Subgroup G} (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G}
-    (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  have hnorm : B ≤ normalizer (A : Set G) := CFSG.GH74.GLS.C3.Layer1.P34.W_le_normalizer_of
-    (fun w hw q hq => by
-      have e : w * q * w⁻¹ = q := by
-        calc w * q * w⁻¹ = q * w * w⁻¹ := by rw [hAB q hq w hw]
-          _ = q := by group
-      rw [e]; exact hq)
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left A B hnorm] at hx
-  obtain ⟨a, ha, b, hb, rfl⟩ := hx
-  exact ⟨a, ha, b, hb, rfl⟩
-
-theorem card_sup_of_commute_of_disjoint [Finite G] {A B : Subgroup G}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hd : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card ↥A * Nat.card ↥B := by
-  have hnorm : B ≤ normalizer (A : Set G) := CFSG.GH74.GLS.C3.Layer1.P34.W_le_normalizer_of
-    (fun w hw q hq => by
-      have e : w * q * w⁻¹ = q := by
-        calc w * q * w⁻¹ = q * w * w⁻¹ := by rw [hAB q hq w hw]
-          _ = q := by group
-      rw [e]; exact hq)
-  have h := CFSG.GH74.GLS.C3.Layer1.P34.card_mul_inf A B
-  rw [← Subgroup.coe_mul_of_right_le_normalizer_left A B hnorm, hd, Subgroup.card_bot, mul_one] at h
-  exact h
-
-
-theorem card_sup_le_of_commute [Finite G] {A B : Subgroup G}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : Nat.card ↥(A ⊔ B) ≤ Nat.card ↥A * Nat.card ↥B := by
-  have hnorm : B ≤ normalizer (A : Set G) := CFSG.GH74.GLS.C3.Layer1.P34.W_le_normalizer_of
-    (fun w hw q hq => by
-      have e : w * q * w⁻¹ = q := by
-        calc w * q * w⁻¹ = q * w * w⁻¹ := by rw [hAB q hq w hw]
-          _ = q := by group
-      rw [e]; exact hq)
-  have h := CFSG.GH74.GLS.C3.Layer1.P34.card_mul_inf A B
-  rw [← Subgroup.coe_mul_of_right_le_normalizer_left A B hnorm] at h
-  have hpos : 0 < Nat.card ↥(A ⊓ B) := Nat.card_pos
-  calc Nat.card ↥(A ⊔ B) = Nat.card ↥(A ⊔ B) * 1 := (mul_one _).symm
-    _ ≤ Nat.card ↥(A ⊔ B) * Nat.card ↥(A ⊓ B) := Nat.mul_le_mul_left _ hpos
-    _ = Nat.card ↥A * Nat.card ↥B := h
 
 @[expose] def IsD8 (P : Subgroup G) : Prop := Nonempty (↥P ≃* DihedralGroup 4)
 
@@ -362,3 +295,24 @@ theorem exists_inner {P : Subgroup G} (h : IsD8 P) {s : G} (hs : s ∈ P) (hs2 :
 end IsD8
 
 end CFSG.GH74.GLS.C3.Layer1.Bk
+
+end
+
+namespace CFSG.GH74.Generic.BProg.B3.S3Sec29H
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem isElementaryAbelian_sup_zpowers {H : Subgroup G} (hH : CFSG.IsElementaryAbelian 2 ↥H)
+    {v : G} (hv : v * v = 1) (hc : ∀ h ∈ H, h * v = v * h) :
+    CFSG.IsElementaryAbelian 2 ↥(H ⊔ zpowers v) := by
+  refine C3.Layer1.Bk.isElementaryAbelian_sup_of_commute hH (C3.Layer1.Thm1G33.elemAbelian_zpowers hv) ?_
+  intro h hh k hk
+  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hk
+  exact (Commute.zpow_right (show Commute h v from hc h hh) i).eq
+
+end CFSG.GH74.Generic.BProg.B3.S3Sec29H

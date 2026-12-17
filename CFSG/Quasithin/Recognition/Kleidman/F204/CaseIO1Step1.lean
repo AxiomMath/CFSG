@@ -69,7 +69,7 @@ theorem exists_central_mod {G : Type*} [Group G] [Finite G] {Q W : Subgroup G} (
     simpa using hW q q.2 n hn⟩
   have hp : IsPGroup 2 (↥Q ⧸ N) := hQ.to_quotient N
   have hnil : Group.IsNilpotent (↥Q ⧸ N) := hp.isNilpotent
-  obtain ⟨x, hxQ, hxW⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hWQ hne)
+  obtain ⟨x, hxQ, hxW⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hWQ hne)
   have : Nontrivial (↥Q ⧸ N) := ⟨⟨QuotientGroup.mk ⟨x, hxQ⟩, 1, by
     intro h
     have := (QuotientGroup.eq_one_iff (N := N) (⟨x, hxQ⟩ : ↥Q)).mp h
@@ -169,7 +169,7 @@ theorem exists_central_class (h : O1Hyp L1 L2 S) {g : G} (hg : g ∈ P1 L1 L2 S)
   have : A.Normal := Subgroup.Normal.map hW'norm π hπs
   set K : Subgroup (↥(P2 L1 L2 S) ⧸ N) := ((Q1 L1 L2 S ⊓ W').subgroupOf (P2 L1 L2 S)).map π with hK
   set Ŝ : Subgroup (↥(P2 L1 L2 S) ⧸ N) := (S.subgroupOf (P2 L1 L2 S)).map π with hŜ
-  obtain ⟨c0, hc0W', hc0W⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hWW' hne)
+  obtain ⟨c0, hc0W', hc0W⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hWW' hne)
   have hc0P : c0 ∈ (P2 L1 L2 S) := S_le_P2 F (F.Q2_le_S (hW'Q hc0W'))
   have hA1 : A ≠ ⊥ := by
     intro hbot

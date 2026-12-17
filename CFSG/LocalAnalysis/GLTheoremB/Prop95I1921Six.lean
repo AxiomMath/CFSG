@@ -3,6 +3,14 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95I1921SixFin
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95I1921Fam
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.A6Aut
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -59,7 +67,7 @@ theorem exists_apd6 {X : Type} [Group X] {K : Subgroup X} (hperf : commutator �
     have h2 : quotAutOfCentre φ = 1 := by
       apply (MulAut.congr ε).injective
       rw [← hθ' φ, h1, map_one, map_one]
-    refine eq_one_of_forall_mk_eq_aut hperf φ fun x => ?_
+    refine eq_one_of_forall_mk_eq hperf φ fun x => ?_
     have h3 := congrArg (fun ψ : MulAut (↥K ⧸ Subgroup.center ↥K) => ψ (QuotientGroup.mk x)) h2
     simpa [quotAutOfCentre_mk] using h3
   · intro k
@@ -82,67 +90,9 @@ theorem exists_apd6 {X : Type} [Group X] {K : Subgroup X} (hperf : commutator �
 
 end APD6sec
 
-open scoped IsMulCommutative in
-theorem not_isMulCommutative_sylow_of_perfect' {X : Type*} [Group X] [Finite X] {p : ℕ}
-    [hp : Fact p.Prime] (hX : commutator X = ⊤) {z : X} (hz : z ∈ Subgroup.center X)
-    (hzp : orderOf z = p) (S : Sylow p X) : ¬ IsMulCommutative (S : Subgroup X) := by
-  intro hS
-  have : IsMulCommutative (S : Subgroup X) := hS
-  have hzS : z ∈ (S : Subgroup X) := by
-    have hN : (Subgroup.zpowers z).Normal :=
-      Subgroup.normal_of_le_center (Subgroup.zpowers_le.mpr hz)
-    have hP : IsPGroup p (Subgroup.zpowers z) :=
-      IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hzp, pow_one])
-    exact hP.le_sylow_of_normal S (Subgroup.mem_zpowers z)
-  set ϕ := MonoidHom.transfer (MonoidHom.id (S : Subgroup X)) with hϕ
-  have key : ∀ (k : ℕ) (g₀ : X), g₀⁻¹ * z ^ k * g₀ ∈ (S : Subgroup X) →
-      g₀⁻¹ * z ^ k * g₀ = z ^ k := fun k g₀ _ => by
-    have hzk : z ^ k ∈ Subgroup.center X := Subgroup.pow_mem _ hz k
-    rw [mul_assoc, ← Subgroup.mem_center_iff.mp hzk g₀, ← mul_assoc, inv_mul_cancel, one_mul]
-  have h1 := MonoidHom.transfer_eq_pow (MonoidHom.id (S : Subgroup X)) z key
-  have h2 : ϕ z = 1 := by
-    have hzc : z ∈ commutator X := hX ▸ Subgroup.mem_top z
-    exact Group.Abelianization.commutator_le_ker ϕ hzc
-  rw [h2] at h1
-  have h3 : z ^ (S : Subgroup X).index = 1 := by
-    have := congrArg Subtype.val h1
-    simpa using this.symm
-  have h4 := orderOf_dvd_of_pow_eq_one h3
-  rw [hzp] at h4
-  exact S.not_dvd_index h4
-
 section ThreeA6
 
 variable {Q : Type} [Group Q]
-
-theorem pow_three_of_mem_center (hZ : Nat.card (Subgroup.center (Q)) = 3) {z : Q}
-    (hz : z ∈ Subgroup.center (Q)) : z ^ 3 = 1 := by
-  have h := pow_card_eq_one' (x := (⟨z, hz⟩ : Subgroup.center (Q)))
-  rw [hZ] at h
-  exact congrArg Subtype.val h
-
-theorem commutator_mul_center {X : Type*} [Group X] {z₁ z₂ : X} (h1 : z₁ ∈ Subgroup.center X)
-    (h2 : z₂ ∈ Subgroup.center X) (a b : X) :
-    (z₁ * a) * (z₂ * b) * (z₁ * a)⁻¹ * (z₂ * b)⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  have c1 := Subgroup.mem_center_iff.mp h1
-  have c2 := Subgroup.mem_center_iff.mp h2
-  calc (z₁ * a) * (z₂ * b) * (z₁ * a)⁻¹ * (z₂ * b)⁻¹
-      = z₁ * (a * z₂ * b * a⁻¹) * z₁⁻¹ * b⁻¹ * z₂⁻¹ := by group
-    _ = (a * z₂ * b * a⁻¹) * z₁ * z₁⁻¹ * b⁻¹ * z₂⁻¹ := by rw [← c1 (a * z₂ * b * a⁻¹)]
-    _ = a * z₂ * (b * a⁻¹ * b⁻¹) * z₂⁻¹ := by group
-    _ = z₂ * a * (b * a⁻¹ * b⁻¹) * z₂⁻¹ := by rw [c2 a]
-    _ = z₂ * (a * b * a⁻¹ * b⁻¹) * z₂⁻¹ := by group
-    _ = (a * b * a⁻¹ * b⁻¹) * z₂ * z₂⁻¹ := by rw [← c2 (a * b * a⁻¹ * b⁻¹)]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem exists_mem_center_ne_one (hZ : Nat.card (Subgroup.center (Q)) = 3) :
-    ∃ z ∈ Subgroup.center (Q), z ≠ 1 := by
-  by_contra h
-  push Not at h
-  have : Subsingleton (Subgroup.center (Q)) :=
-    ⟨fun a b => Subtype.ext ((h a a.2).trans (h b b.2).symm)⟩
-  rw [Nat.card_of_subsingleton (1 : Subgroup.center (Q))] at hZ
-  omega
 
 theorem not_commute_of_lifts [Finite Q] (hperf : commutator (Q) = ⊤)
     (hZ : Nat.card (Subgroup.center (Q)) = 3) (hcard : Nat.card (Q) = 1080)
@@ -254,16 +204,16 @@ theorem not_commute_of_lifts [Finite Q] (hperf : commutator (Q) = ⊤)
   have hfac : (Nat.card (Q)).factorization 3 = 3 := by
     rw [hcard, show (1080 : ℕ) = 3 ^ 3 * 40 by norm_num,
       Nat.factorization_mul (by norm_num) (by norm_num), Nat.Prime.factorization_pow
-        Nat.prime_three, Finsupp.add_apply, Finsupp.single_eq_same,
+        Nat.prime_three, add_apply, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
   let PS : Sylow 3 (Q) := Sylow.ofCard P (by rw [hn', hn3, hfac])
-  obtain ⟨z, hz, hz1⟩ := exists_mem_center_ne_one hZ
+  obtain ⟨z, hz, hz1⟩ := exists_central_ne_one hZ
   have hzo : orderOf z = 3 := by
     have hd : orderOf z ∣ 3 := orderOf_dvd_of_pow_eq_one (pow_three_of_mem_center hZ hz)
     rcases (Nat.dvd_prime Nat.prime_three).mp hd with h | h
     · exact absurd (orderOf_eq_one_iff.mp h) hz1
     · exact h
-  exact not_isMulCommutative_sylow_of_perfect' hperf hz hzo PS hPc
+  exact not_isMulCommutative_sylow_of_perfect hperf hz hzo PS hPc
 
 theorem mem_m10_of_fixes_center [Finite Q] (hperf : commutator Q = ⊤)
     (hZ : Nat.card (Subgroup.center Q) = 3) (hcard : Nat.card Q = 1080)
@@ -349,17 +299,6 @@ end ThreeA6
 
 section Helpers
 
-theorem eq_one_of_pow_odd_prime_of_two_power {G : Type*} [Group G] {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) {g : G} (hg : g ^ p = 1) {m : ℕ} (hm : g ^ (2 ^ m) = 1) : g = 1 := by
-  have h1 : orderOf g ∣ p := orderOf_dvd_of_pow_eq_one hg
-  have h2 : orderOf g ∣ 2 ^ m := orderOf_dvd_of_pow_eq_one hm
-  rcases (Nat.dvd_prime hp).1 h1 with h | h
-  · exact orderOf_eq_one_iff.1 h
-  · exfalso
-    rw [h] at h2
-    have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow h2)
-    exact hp2 this
-
 theorem exists_involution_of_two_elements {G : Type*} [Group G] {Q : Subgroup G}
     (hQ : ∀ b ∈ Q, ∃ m : ℕ, b ^ (2 ^ m) = 1) (hne : Q ≠ ⊥) :
     ∃ u ∈ Q, u * u = 1 ∧ u ≠ 1 := by
@@ -381,18 +320,6 @@ theorem exists_involution_of_two_elements {G : Type*} [Group G] {Q : Subgroup G}
     have h2 : 2 ^ (j + 1) ≤ 2 ^ j := Nat.le_of_dvd (by positivity) this
     have h3 : 2 ^ j < 2 ^ (j + 1) := Nat.pow_lt_pow_right (by norm_num) (by omega)
     omega
-
-theorem mem_zpowers_involution {G : Type*} [Group G] {u r : G} (hu : u * u = 1)
-    (hr : r ∈ Subgroup.zpowers u) : r = 1 ∨ r = u := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hr
-  have h2 : u ^ (2 : ℤ) = 1 := by rw [zpow_two]; exact hu
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    have : k = 2 * (k / 2) := by omega
-    rw [this, zpow_mul, h2, one_zpow]
-  · right
-    have : k = 2 * (k / 2) + 1 := by omega
-    rw [this, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
 
 variable {X : Type} [Group X] [Finite X]
 
@@ -420,8 +347,8 @@ theorem card_center_dvd_six_of_alt6 {K : Type} [Group K]
   have : Group.IsPerfect K := Group.isPerfect_def.2 hperf
   have h := CFSG.HardMathSupport.Cooperstein.Coordinator.card_ker_dvd_card_hopfMultiplier
     (e.toMonoidHom.comp (QuotientGroup.mk' _)) (e.surjective.comp (QuotientGroup.mk'_surjective _))
-    (CFSG.HardMathSupport.Cooperstein.Coordinator.ker_comp_mk'_center e).le
-  rw [CFSG.HardMathSupport.Cooperstein.Coordinator.ker_comp_mk'_center,
+    (SectionRank.center_eq_ker_of_mulEquiv e).le
+  rw [SectionRank.center_eq_ker_of_mulEquiv,
     (CFSG.Alternating.Multipliers.hopfMultiplier_alternatingGroup_six).2] at h
   exact h
 
@@ -506,7 +433,7 @@ theorem six_p3_triv (A : APD6 K ε) (hZ : Subgroup.center ↥K = ⊥) {d : X} (h
       (mem_map_inducedAut_iff A.θ Sd).2 ⟨t₁, hSdN ht₁, ht₁, rfl⟩
     rw [h, Subgroup.mem_bot] at hmem
     have h2 : K.normalizerMonoidHom ⟨t₁, hSdN ht₁⟩ = 1 := A.inj (hmem.trans (map_one A.θ).symm)
-    exact ht₁c ((normalizerMonoidHom_eq_one_iff (hSdN ht₁)).1 h2)
+    exact ht₁c ((RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_eq_one_iff (hSdN ht₁)).1 h2)
   obtain ⟨u, huQ, hu2, hu1⟩ := exists_involution_of_two_elements hQ2 hQne
   obtain ⟨t₀, ht₀, ht₀S, hut⟩ := (mem_map_inducedAut_iff A.θ Sd).1 huQ
   set σ := A.θ (K.normalizerMonoidHom ⟨d, hdN⟩) with hσdef
@@ -539,12 +466,12 @@ theorem six_p3_triv (A : APD6 K ε) (hZ : Subgroup.center ↥K = ⊥) {d : X} (h
     have e1 : (⟨(k : X) * t₀ * (k : X)⁻¹, hktN⟩ : ↥(Subgroup.normalizer (K : Set X))) =
         ⟨(k : X), Subgroup.le_normalizer k.2⟩ * ⟨t₀, ht₀⟩ * ⟨(k : X), Subgroup.le_normalizer k.2⟩⁻¹ :=
       Subtype.ext rfl
-    rw [e1, map_mul, map_mul, map_inv, map_mul, map_mul, map_inv, rho_conj, hθk, hut]
+    rw [e1, map_mul, map_mul, map_inv, map_mul, map_mul, map_inv, normalizerMonoidHom_eq_conj, hθk, hut]
   have hupart : a * u * a⁻¹ ∈ Q :=
     (mem_map_inducedAut_iff A.θ Sd).2 ⟨_, hktN, hkt, hconj.symm⟩
   have hprodQ : u * (a * u * a⁻¹) ∈ Q := Q.mul_mem huQ hupart
   obtain ⟨m, hm⟩ := hQ2 _ hprodQ
-  have hprod1 := eq_one_of_pow_odd_prime_of_two_power Nat.prime_three (by norm_num) hcube hm
+  have hprod1 := eq_one_of_pow_eq_one_of_pow_two_pow Nat.prime_three (by norm_num) hcube hm
   apply hane
   have h1 : a * u * a⁻¹ = u⁻¹ := eq_inv_of_mul_eq_one_right hprod1
   rw [h1]
@@ -575,7 +502,7 @@ theorem six_p3_hat (A : APD6 K ε) (hperf : commutator ↥K = ⊤)
       (mem_map_inducedAut_iff A.θ Sd).2 ⟨t₁, hSdN ht₁, ht₁, rfl⟩
     rw [h, Subgroup.mem_bot] at hmem
     have h2 : K.normalizerMonoidHom ⟨t₁, hSdN ht₁⟩ = 1 := A.inj (hmem.trans (map_one A.θ).symm)
-    exact ht₁c ((normalizerMonoidHom_eq_one_iff (hSdN ht₁)).1 h2)
+    exact ht₁c ((RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_eq_one_iff (hSdN ht₁)).1 h2)
   obtain ⟨u, huQ, hu2, hu1⟩ := exists_involution_of_two_elements hQ2 hQne
   obtain ⟨t₀, ht₀, ht₀S, hut⟩ := (mem_map_inducedAut_iff A.θ Sd).1 huQ
   set σ := A.θ (K.normalizerMonoidHom ⟨d, hdN⟩) with hσdef
@@ -648,7 +575,7 @@ theorem six_p5 (A : APD6 K ε) {d : X} (hd5 : d ^ 5 = 1) (hdN : d ∈ Subgroup.n
         rw [← pow_two, ← pow_mul]; exact hb10
       have hm' : (b * b) ^ (2 ^ m) = 1 := by
         rw [← pow_two, ← pow_mul, mul_comm, pow_mul, hm, one_pow]
-      exact eq_one_of_pow_odd_prime_of_two_power Nat.prime_five (by norm_num) h5 hm'
+      exact eq_one_of_pow_eq_one_of_pow_two_pow Nat.prime_five (by norm_num) h5 hm'
     obtain ⟨hp1, hp2⟩ := hpgl b hbaut hbσ hb2 hb1
     exact ⟨hb2, hb1, hp1, hp2, hbσ⟩
 
@@ -759,7 +686,7 @@ theorem induced_sup_eq_pgl29 (A : APD6 K ε) {So : Subgroup X}
   have hθK : ∀ k : ↥K,
       A.θ (K.normalizerMonoidHom ⟨(k : X), Subgroup.le_normalizer k.2⟩) =
         ((ε (QuotientGroup.mk k) : ↥A6Models.psl29) : P10) := fun k => by
-    rw [rho_conj, A.inner]
+    rw [normalizerMonoidHom_eq_conj, A.inner]
   apply le_antisymm
   · intro s hs
     obtain ⟨w, hw, hwKS, rfl⟩ := (mem_map_inducedAut_iff A.θ (K ⊔ So)).1 hs
@@ -858,7 +785,7 @@ theorem input19_21_2_six {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hb₁ne : A.θ (K.normalizerMonoidHom ⟨t₁, hSdN d₁ hd₁D hd₁1 ht₁S⟩) ≠ 1 := by
     intro h
     apply ht₁c
-    exact (normalizerMonoidHom_eq_one_iff _).1 (A.inj (h.trans (map_one A.θ).symm))
+    exact (RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_eq_one_iff _).1 (A.inj (h.trans (map_one A.θ).symm))
   obtain ⟨hu2, hu1, hu_pgl, hu_psl, hu_comm⟩ := hb₁.resolve_left hb₁ne
   obtain ⟨u, hu⟩ : ∃ u : P10,
       u = A.θ (K.normalizerMonoidHom ⟨t₁, hSdN d₁ hd₁D hd₁1 ht₁S⟩) := ⟨_, rfl⟩
@@ -869,7 +796,7 @@ theorem input19_21_2_six {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     intro d hd hd1 t ht htS
     rcases six_per_d hp hp2 hK hO A hZ6 hD hC hd hd1 with h | ⟨hdN, -, hσ1⟩
     · left
-      have : K.normalizerMonoidHom ⟨t, ht⟩ = 1 := (normalizerMonoidHom_eq_one_iff ht).2 (h htS)
+      have : K.normalizerMonoidHom ⟨t, ht⟩ = 1 := (RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_eq_one_iff ht).2 (h htS)
       rw [this, map_one]
     · rcases six_p5 A (hDp d hd) hdN hσ1 (hSdC d hd hd1) (hSd2 d hd hd1) htS ht with
         h | ⟨hb2, hb1, hbpgl, hbpsl, hbσ⟩
@@ -922,7 +849,7 @@ theorem input19_21_2_six {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
       A.θ (K.normalizerMonoidHom ⟨t, ht⟩) = 1
   · left
     intro t htSo
-    exact (normalizerMonoidHom_eq_one_iff (hSoN htSo)).1
+    exact (RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_eq_one_iff (hSoN htSo)).1
       (A.inj ((hall t (hSoN htSo) htSo).trans (map_one A.θ).symm))
   · right
     push Not at hall

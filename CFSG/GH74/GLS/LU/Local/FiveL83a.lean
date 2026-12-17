@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.LU.Local.FiveFacts
 public import CFSG.GH74.GLS.LU.Local.FiveUtil
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -18,7 +21,7 @@ omit [Group G] in
 theorem odd_mem_of_two_normalizes [Group G] {A T : Subgroup G}
     (hTA : ∀ τ ∈ T, ∀ a ∈ A, τ * a * τ⁻¹ ∈ A) (hT2 : ∀ τ ∈ T, τ * τ = 1) {w : G} (hw : w ∈ A ⊔ T)
     {m : ℕ} (hm : Odd m) (hwm : w ^ m = 1) : w ∈ A := by
-  obtain ⟨a, ha, τ, hτ, rfl⟩ := mem_sup_of_normalizes (E := A) (L := T)
+  obtain ⟨a, ha, τ, hτ, rfl⟩ := mem_sup_of_normalizes (N := A) (A := T)
     (fun l hl e he => hTA l hl e he) hw
   have hsq : (a * τ) * (a * τ) ∈ A := by
     have e : (a * τ) * (a * τ) = a * (τ * a * τ⁻¹) * (τ * τ) := by group
@@ -101,7 +104,7 @@ theorem card_eq_fixed_mul_inv5 [Finite G] {A B I : Subgroup G} {g : G} (hg2 : g 
           _ = (a * a) ^ 3 := by rw [← pow_two, ← pow_mul]
       rw [hcube]
       exact mul_mem_sup hb hi
-  have := card_sup_of_commute_disjoint hBc hdisj
+  have := card_sup_eq_mul hBc hdisj
   rwa [hsup] at this
 
 theorem pPrimeCoreOf_cjL (g : G) (K : Subgroup G) :
@@ -113,11 +116,6 @@ theorem pPrimeCoreOf_cjL (g : G) (K : Subgroup G) :
   rw [← pPrimeCore_map_iso 2 ψ, Subgroup.map_map, Subgroup.map_map]
   congr 1
 
-theorem odd_card_pPrimeCoreOf [Finite G] (K : Subgroup G) : Odd (Nat.card ↥(pPrimeCoreOf 2 K)) := by
-  have h := pPrimeCore_coprime_card (p := 2) (G := ↥K)
-  rw [pPrimeCoreOf, Subgroup.card_map_of_injective K.subtype_injective]
-  exact Nat.coprime_two_left.1 h
-
 theorem le_pPrimeCoreOf_of_normal {K N : Subgroup G} (hNK : N ≤ K) (hnorm : (N.subgroupOf K).Normal)
     (hodd : Odd (Nat.card ↥N)) : N ≤ pPrimeCoreOf 2 K := by
   have hcard : Nat.card ↥(N.subgroupOf K) = Nat.card ↥N :=
@@ -127,16 +125,6 @@ theorem le_pPrimeCoreOf_of_normal {K N : Subgroup G} (hNK : N ≤ K) (hnorm : (N
   have hle : N.subgroupOf K ≤ pPrimeCore 2 ↥K := le_sSup ⟨hnorm, hcop⟩
   rw [pPrimeCoreOf, ← Subgroup.map_subgroupOf_eq_of_le hNK]
   exact Subgroup.map_mono hle
-
-theorem mem_normalizer_inf {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    exact ⟨(Subgroup.mem_normalizer_iff.mp hA y).mp hy.1, (Subgroup.mem_normalizer_iff.mp hB y).mp hy.2⟩
-  · intro hy
-    exact ⟨(Subgroup.mem_normalizer_iff.mp hA y).mpr hy.1, (Subgroup.mem_normalizer_iff.mp hB y).mpr hy.2⟩
 
 theorem cjL_centralizer (g : G) (A : Subgroup G) :
     cjL g (centralizer (A : Set G)) = centralizer ((cjL g A : Subgroup G) : Set G) := by
@@ -154,14 +142,6 @@ theorem cjL_centralizer (g : G) (A : Subgroup G) :
     calc a * (g⁻¹ * x * g) = g⁻¹ * ((g * a * g⁻¹) * x) * g := by group
       _ = g⁻¹ * (x * (g * a * g⁻¹)) * g := by rw [h1]
       _ = (g⁻¹ * x * g) * a := by group
-
-omit [Group G] in
-theorem pPrimeCoreOf_le' [Group G] (K : Subgroup G) : pPrimeCoreOf 2 K ≤ K :=
-  Subgroup.map_subtype_le _
-
-theorem pow_card_eq_one_of_mem [Finite G] {K : Subgroup G} {w : G} (hw : w ∈ K) :
-    w ^ Nat.card ↥K = 1 :=
-  congrArg Subtype.val (pow_card_eq_one' (G := ↥K) (x := ⟨w, hw⟩))
 
 end Gen83
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267ModelGenB
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcFldLayer
 import CFSG.LocalAnalysis.GLTheoremA.CatA.H81A3UniAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -71,7 +72,7 @@ theorem modelBGen_hr [Finite K] (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ
     (rootSpan τ K (perpRoots τ)).subgroupOf (adjointGroup τ K) with hJ
   have hdζA₁ : dζ ∈ A₁ := ⟨_, rfl⟩
   have htmem : rootDiagUnit τ (Pi.mulSingle j₀ (-1 : Kˣ)) ∈ adjointGroup τ K :=
-    CFSG.LieType.AlgebraicGroups.torusGroup_le_adjointGroup
+    RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
       (rootDiagUnit_mulSingle_mem_torusGroup hn _)
   set t : ↥(adjointGroup τ K) := ⟨_, htmem⟩ with ht
   have he₁ : (Pi.single i₁ 1 : Fin τ.rank → ℤ) ∈ perpRoots τ :=
@@ -94,7 +95,7 @@ theorem modelBGen_hr [Finite K] (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ
       exact (Subgroup.mem_normalizer_iff.1 (toralCentralizer_mulSingle_le_normalizer hζ1 hζ2 hk
         (mem_toralCentralizer_of_commute hg hgc)) l).1 hl
   have hJX : CFSG.Open.IsQuasisimple ↥J :=
-    CFSG.LocalAnalysis.GLTheoremA.KD264Gen.Co15.isQuasisimple_of_equiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (Subgroup.subgroupOfEquivOfLe (rootSpan_le_adjointGroup K _)).symm hJq
   have hpJX : p ∣ Nat.card ↥J := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe (rootSpan_le_adjointGroup K _)).toEquiv]
@@ -141,12 +142,12 @@ theorem modelBGen_hr [Finite K] (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ
         funext i
         rw [Pi.smul_apply, nsmul_eq_mul, Pi.zero_apply, ZMod.natCast_self, zero_mul]
       rw [this, map_one]
-  · rw [hA, card_range_of_injective' hEinj, card_multiplicative_fun]
+  · rw [hA, card_range_eq_of_injective hEinj, card_multiplicative_fun]
   · rintro _ ⟨s, rfl⟩
     exact ⟨_, rfl⟩
   · have hinj : Function.Injective (E.comp (singleHom (p := p) j₀)) := by
       rw [MonoidHom.coe_comp]; exact hEinj.comp (singleHom_injective j₀)
-    rw [hA₁, card_range_of_injective' hinj, card_multiplicative_zmod]
+    rw [hA₁, card_range_eq_of_injective hinj, card_multiplicative_zmod]
   · exact map_perpJ_entrywiseAdjointAut σ
   ·
     rintro _ ⟨x, rfl⟩ k hk hx
@@ -186,7 +187,7 @@ theorem modelBGen_hr [Finite K] (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ
     have hcoord : ∀ i, i ≠ j₀ → Multiplicative.toAdd x i = 0 := by
       intro i hi
       have h' := hroot i hi 1
-      rw [map_one, mul_one, rootChar_single, zetaPow] at h'
+      rw [map_one, mul_one, RankThree.PartOne.KE.CTTorus.rootChar_single, zetaPow] at h'
       have h'' : ζ ^ (Multiplicative.toAdd x i).val = 1 := Units.ext h'
       have hdvd := orderOf_dvd_of_pow_eq_one h''
       rw [hζ] at hdvd
@@ -213,7 +214,7 @@ theorem modelBGen_hr [Finite K] (hτ : τ = .F4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ
   ·
     apply Subtype.ext
     change rootDiagUnit τ (Pi.mulSingle j₀ (-1 : Kˣ)) ^ 2 = 1
-    rw [rootDiagUnit_pow_hr, ← rootDiagUnit_one (τ := τ) (K := K)]
+    rw [LieType.Chevalley.rootDiagUnit_pow, ← rootDiagUnit_one (τ := τ) (K := K)]
     congr 1
     rw [← Pi.mulSingle_pow, neg_one_sq, Pi.mulSingle_one]
   ·

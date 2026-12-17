@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureThetaC
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureThetaCoreContainmentConstrained
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureLocalThetaZJ
 import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -144,7 +145,7 @@ theorem minimalLocalFailure_theta_core_containment
     rw [Subgroup.card_map_of_injective V.subtype_injective]
     exact CFSG.pPrimeCore_coprime_card
   have hXW : X ≤ Subgroup.normalizer (W : Set G) := hXV.trans
-    (Subgroup.le_normalizer.trans (generatedPairGrowth_normalizer_le_characteristic_image
+    (Subgroup.le_normalizer.trans (normalizer_le_normalizer_characteristic_map
       V (CFSG.pPrimeCore p V) inferInstance))
   exact hcapture W hWJ hWcop hXW
 

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.F6ResL28
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.CaseTwoLocalL28Group
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -45,7 +46,7 @@ theorem frob_not_mem_range : ∀ g : G8, MulAut.conj g ≠ frob ∧ MulAut.conj 
 theorem exists_conj_mul_frob_pow (f : MulAut G8) :
     ∃ (g : G8) (i : ℕ), i < 3 ∧ f = MulAut.conj g * frob ^ i := by
   set I := (MulAut.conj : G8 →* MulAut G8).range with hI
-  have := L28Data.normal_range_conj G8
+  have := normal_range_conj G8
   let ψ : MulAut G8 →* MulAut G8 ⧸ I := QuotientGroup.mk' I
   have hψ : ∀ a, ψ a = 1 ↔ a ∈ I := fun a => QuotientGroup.eq_one_iff a
   have h1 : ψ frob ≠ 1 := fun h => by
@@ -82,12 +83,6 @@ theorem exists_conj_mul_frob_pow (f : MulAut G8) :
 @[expose] def T0 : Subgroup G8 := Subgroup.zpowers g9
 
 @[expose] def T0list : List G8 := (List.range 9).map fun k => g9 ^ k
-
-theorem orderOf_g9 : orderOf g9 = 9 := by
-  obtain ⟨-, -, h93, h99⟩ := gen_facts_prod
-  have := orderOf_eq_prime_pow (n := 1) (p := 3) (x := g9) (by simpa using h93)
-    (by simpa using h99)
-  simpa using this
 
 theorem card_T0 : Nat.card T0 = 9 := by
   rw [T0, Nat.card_zpowers, orderOf_g9]

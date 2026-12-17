@@ -367,3 +367,24 @@ theorem specialBlockFacts (H : UnitaryPrimaryData hK.bar B x) (hq : 4 ≤ ℓ ^ 
 end Cases
 
 end CFSG.RankThree.PartOne.KCUnitary
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
+open Polynomial
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.RankThree.PartOne.KCUnitary
+open CFSG.RankThree.PartOne.KCPrimary
+open CFSG.RankThree.PartOne
+universe u
+variable {ℓ : ℕ} {f : ℕ} {K : Type} [Field K] {hK : UnitaryFieldData ℓ f K} {V : Type u} [AddCommGroup V] [Module K V] [FiniteDimensional K V] {B : V →ₛₗ[hK.bar] V →ₗ[K] K} {x : LinearMap.GeneralLinearGroup K V}
+
+public theorem _root_.CFSG.HardMathSupport.Dickson.Sec6.I1431.t6psuh_specialBlockFacts_of_mult_le_one (hq : 2 ≤ ℓ ^ f)
+    (H : UnitaryPrimaryData hK.bar B x) (a : primaryFactors (x : Module.End K V))
+    (hm : primaryMultiplicity (x : Module.End K V) (a : K[X]) ≤ 1) : SpecialBlockFacts B x a := by
+  by_cases hself : dualPoly hK.bar (a : K[X]) = a
+  · exact specialBlockFacts_of_selfDual hq a hself (selfDualPrimaryBlock H a hself)
+      (fun h2 => absurd hm (by omega))
+  · exact specialBlockFacts_of_paired hq a (pairedPrimaryBlock H a (Ne.symm hself))
+
+end CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple

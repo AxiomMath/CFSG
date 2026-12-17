@@ -92,3 +92,17 @@ variable (K) [Finite K]
 end GenLocU4Out
 
 end CFSG.GH74.Generic.BProg.B2
+
+end
+
+namespace CFSG.GH74.Generic.BProg.B2.GenLocU4Out
+open CFSG
+open Matrix
+variable {K : Type} [Field K] {p : ℕ} {f : ℕ}
+
+public theorem xi_map_pow (hq : Odd (p ^ f)) : (xi : Matrix (Fin 4) (Fin 4) K).map (· ^ (p ^ f)) = xi := by
+  have hq0 : p ^ f ≠ 0 := hq.pos.ne'
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [xi, zero_pow hq0, Odd.neg_pow hq]
+
+end CFSG.GH74.Generic.BProg.B2.GenLocU4Out

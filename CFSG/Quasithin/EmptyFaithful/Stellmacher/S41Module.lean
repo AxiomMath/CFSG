@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.Inputs
 public import CFSG.Quasithin.EmptyFaithful.SzF53MZa
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Quasithin.Background.A4Four
 
 public section
 
@@ -83,20 +86,6 @@ theorem idx_orth_eq_four {σ : Perm (Fin 5)} (h1 : σ ≠ 1) (h2 : σ ^ 2 = 1)
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem exists_quotHom_five {X : Subgroup G} (hX : Nonempty (OTwoQuot X ≃* Perm (Fin 5))) :
-    ∃ ψ : ↥X →* Perm (Fin 5), Function.Surjective ψ ∧ ψ.ker = (pCoreOf 2 X).subgroupOf X := by
-  obtain ⟨e⟩ := hX
-  refine ⟨(e : OTwoQuot X →* Perm (Fin 5)).comp (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥X)),
-    fun p => ?_, ?_⟩
-  · obtain ⟨q, rfl⟩ := e.surjective p
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective q
-    exact ⟨x, rfl⟩
-  · ext x
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf]
-    show e (QuotientGroup.mk x) = 1 ↔ _
-    rw [MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff, F1.mem_pCore_iff_coe]
-
-omit [Finite G] in
 theorem relIndex_inf_eq_card_map {K : Type*} [Group K] {X A N : Subgroup G} {ψ : ↥X →* K}
     (hψ : ψ.ker = N.subgroupOf X) (hAX : A ≤ X) :
     (A ⊓ N).relIndex A = Nat.card ((A.subgroupOf X).map ψ) := by
@@ -107,15 +96,12 @@ omit [Finite G] in
 theorem relIndex_le_four_of_elemAbelian {X A : Subgroup G}
     (hX : Nonempty (OTwoQuot X ≃* Equiv.Perm (Fin 5))) (hAX : A ≤ X) (hA : IsElemAbelian 2 A) :
     (A ⊓ pCoreOf 2 X).relIndex A ≤ 4 := by
-  obtain ⟨ψ, -, hψ⟩ := exists_quotHom_five hX
+  obtain ⟨ψ, -, hψ⟩ := EmptyFaithful.Stellmacher.OrdinaryProofs.epi_of_otwo hX
   rw [relIndex_inf_eq_card_map hψ hAX]
   apply card_le_four_of_sq_eq_one
   rintro _ ⟨a, ha, rfl⟩
   have ha2 : a ^ 2 = 1 := Subtype.ext (hA.2 _ (Subgroup.mem_subgroupOf.mp ha))
   rw [← map_pow, ha2, map_one]
-
-private theorem relIndex_ne_zero' (H K : Subgroup G) : H.relIndex K ≠ 0 :=
-  (H.subgroupOf K).index_ne_zero_of_finite
 
 theorem idx_le_relIndex_centralizer {n : ℕ} {M : Model n} {X L V : Subgroup G}
     [(L.subgroupOf V).Normal] {θ : ↥X →* Perm (Fin n)} {β : M.W →* ↥V ⧸ L.subgroupOf V}
@@ -123,60 +109,15 @@ theorem idx_le_relIndex_centralizer {n : ℕ} {M : Model n} {X L V : Subgroup G}
     idx M (θ ⟨x, hx⟩) ≤ (V ⊓ Subgroup.centralizer ({x} : Set G)).relIndex V := by
   rw [← hsd.secIdx_eq_idx hLV hx]
   unfold secIdx
-  refine Subgroup.relIndex_le_of_le_left ?_ (relIndex_ne_zero' _ _)
+  refine Subgroup.relIndex_le_of_le_left ?_ (Stroth.s1_relIndex_ne_zero _ _)
   intro v hv
   obtain ⟨hvV, hvx⟩ := Subgroup.mem_inf.mp hv
   have hc : Commute v x := Subgroup.mem_centralizer_singleton_iff.mp hvx
   unfold fixSecIn
   refine Subgroup.subset_closure ⟨hvV, fun a ha => ?_⟩
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  rw [comm_eq_one_iff.mpr (hc.zpow_right k).symm.eq]
+  rw [comm_eq_one_iff'.mpr (hc.zpow_right k).symm.eq]
   exact L.one_mem
-
-omit [Finite G] in
-theorem relIndex_centralizer_conj {V : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (V : Set G)) (s : G) :
-    (V ⊓ Subgroup.centralizer ({g * s * g⁻¹} : Set G)).relIndex V =
-      (V ⊓ Subgroup.centralizer ({s} : Set G)).relIndex V := by
-  set f : G →* G := (MulAut.conj g).toMonoidHom with hf
-  have hfinj : Function.Injective f := (MulAut.conj g).injective
-  have hfx : ∀ x, f x = g * x * g⁻¹ := fun x => rfl
-  have hginv : g⁻¹ ∈ Subgroup.normalizer (V : Set G) := Subgroup.inv_mem _ hg
-  have hV : V.map f = V := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      rw [hfx]
-      exact (Subgroup.mem_normalizer_iff.mp hg y).mp hy
-    · intro hx
-      refine ⟨g⁻¹ * x * g, ?_, ?_⟩
-      · have := (Subgroup.mem_normalizer_iff.mp hginv x).mp hx
-        simpa using this
-      · rw [hfx]; group
-  have hC : (V ⊓ Subgroup.centralizer ({s} : Set G)).map f =
-      V ⊓ Subgroup.centralizer ({g * s * g⁻¹} : Set G) := by
-    ext x
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      obtain ⟨hyV, hys⟩ := Subgroup.mem_inf.mp hy
-      rw [hfx]
-      refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp hg y).mp hyV, ?_⟩
-      exact Subgroup.mem_centralizer_singleton_iff.mpr
-        (Commute.conj (Subgroup.mem_centralizer_singleton_iff.mp hys) g)
-    · intro hx
-      obtain ⟨hxV, hxs⟩ := Subgroup.mem_inf.mp hx
-      refine ⟨g⁻¹ * x * g, Subgroup.mem_inf.mpr ⟨?_, ?_⟩, ?_⟩
-      · have := (Subgroup.mem_normalizer_iff.mp hginv x).mp hxV
-        simpa using this
-      · have hc : Commute x (g * s * g⁻¹) := Subgroup.mem_centralizer_singleton_iff.mp hxs
-        have e : x = g * (g⁻¹ * x * g) * g⁻¹ := by group
-        rw [e] at hc
-        exact Subgroup.mem_centralizer_singleton_iff.mpr ((Commute.conj_iff g).mp hc)
-      · rw [hfx]; group
-  calc (V ⊓ Subgroup.centralizer ({g * s * g⁻¹} : Set G)).relIndex V
-      = ((V ⊓ Subgroup.centralizer ({s} : Set G)).map f).relIndex (V.map f) := by rw [hC, hV]
-    _ = (V ⊓ Subgroup.centralizer ({s} : Set G)).relIndex V :=
-      Subgroup.relIndex_map_map_of_injective _ _ hfinj
 
 theorem exists_partner (h15 : Hss15) {X V A : Subgroup G}
     (hX : Nonempty (OTwoQuot X ≃* Equiv.Perm (Fin 5))) (hVQ : V ≤ pCoreOf 2 X)
@@ -338,9 +279,9 @@ theorem exists_partner (h15 : Hss15) {X V A : Subgroup G}
     have hu2 : (V ⊓ Subgroup.centralizer ({u} : Set G)).relIndex V ≤ 2 := by
       calc (V ⊓ Subgroup.centralizer ({u} : Set G)).relIndex V
           ≤ (V ⊓ Subgroup.centralizer ({(g : G) * s * (g : G)⁻¹} : Set G)).relIndex V :=
-            Subgroup.relIndex_le_of_le_left htu (relIndex_ne_zero' _ _)
+            Subgroup.relIndex_le_of_le_left htu (Stroth.s1_relIndex_ne_zero _ _)
         _ = (V ⊓ Subgroup.centralizer ({s} : Set G)).relIndex V :=
-            relIndex_centralizer_conj (hVn g.2) s
+            relIndex_inf_centralizer_conj (hVn g.2) s
         _ = 2 := hsV
     have hsu : V ⊓ Subgroup.centralizer ({u} : Set G) ≤
         V ⊓ Subgroup.centralizer ({s * u} : Set G) := by
@@ -352,7 +293,7 @@ theorem exists_partner (h15 : Hss15) {X V A : Subgroup G}
         (Subgroup.mem_centralizer_singleton_iff.mp hvu)
     have hsuX : s * u ∈ X := X.mul_mem hsX huX
     have h4 : idx orth (θ ⟨s * u, hsuX⟩) ≤ 2 :=
-      (hidx hsuX).trans ((Subgroup.relIndex_le_of_le_left hsu (relIndex_ne_zero' _ _)).trans hu2)
+      (hidx hsuX).trans ((Subgroup.relIndex_le_of_le_left hsu (Stroth.s1_relIndex_ne_zero _ _)).trans hu2)
     have e : θ ⟨s * u, hsuX⟩ = σ * τ := by
       rw [← hσ, ← hτ, ← map_mul]; rfl
     rw [e, hστ4] at h4

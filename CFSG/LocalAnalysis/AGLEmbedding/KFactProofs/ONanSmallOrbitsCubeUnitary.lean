@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallOrbitsCubeCore
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryTorus
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallDefs
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -15,11 +16,6 @@ open scoped commutatorElement
 section Coordinates
 
 variable {K : Type} [Field K] (J : HermitianForm 3 K)
-
-theorem coord_comm_of_fst_eq_zero (z w : Coord J) (hz : (z : K × K).1 = 0) : z * w = w * z := by
-  apply Subtype.ext
-  rw [coord_mul_val, coord_mul_val, hz]
-  simp [add_comm]
 
 theorem coord_noncomm_of_fst_ne (h2 : (2 : K) ≠ 0) (τ : Kˣ) (hτ : J.conj (τ : K) = -τ)
     (z : Coord J) (hz : (z : K × K).1 ≠ 0) :
@@ -76,7 +72,7 @@ theorem normalizerWitness_rootGroup (hp2 : p ≠ 2) : NormalizerWitness (rootGro
     ⟨root J hJ z₀, root_mem_rootGroup J hJ z₀, ?_, ?_⟩, ?_⟩
   · intro b hb
     obtain ⟨w, rfl⟩ := (mem_rootGroup J hJ).1 hb
-    rw [← map_mul, ← map_mul, coord_comm_of_fst_eq_zero J z₀ w rfl]
+    rw [← map_mul, ← map_mul, LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux.coord_comm_of_fst_zero J z₀ w rfl]
   · rw [torus_mul_root_mul_inv]
     intro h
     have h1 := root_injective J hJ h
@@ -96,7 +92,7 @@ theorem normalizerWitness_rootGroup (hp2 : p ≠ 2) : NormalizerWitness (rootGro
       intro hz0
       obtain ⟨b, hb, hne⟩ := htn
       obtain ⟨w, rfl⟩ := (mem_rootGroup J hJ).1 hb
-      exact hne (by rw [← map_mul, ← map_mul, coord_comm_of_fst_eq_zero J z w hz0])
+      exact hne (by rw [← map_mul, ← map_mul, LocalAnalysis.RankThreeTheoremC.GL83P3U3RemarkAux.coord_comm_of_fst_zero J z w hz0])
     rw [torus_mul_root_mul_inv, Ne, commutatorElement_eq_one_iff_mul_comm, ← map_mul, ← map_mul]
     intro h
     exact coord_noncomm_of_fst_ne J h2 (Units.mk0 τ hτ0) hτ z hz (root_injective J hJ h)

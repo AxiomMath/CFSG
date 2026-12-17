@@ -26,7 +26,7 @@ theorem s16c1610_card_vtil_le_of_s_eq_two (D : Data G) {V₀ V L : Subgroup G}
     intro g
     have htop : (⊤ : Subgroup (Vtil V₀ V hV)).map g.toMonoidHom = ⊤ :=
       eq_top_iff.2 fun x _ => ⟨g.symm x, Subgroup.mem_top _, by simp⟩
-    have h := s15_Core_commSub_map_conj (⊤ : Subgroup (Vtil V₀ V hV)) (lBar V₀ V hV L) g
+    have h := s15_Kbar_commSub_map_conj (⊤ : Subgroup (Vtil V₀ V hV)) (lBar V₀ V hV L) g
     rw [htop] at h
     exact h.symm
   have hTs : Ts.ncard = 2 := hs
@@ -74,7 +74,7 @@ theorem s16c1610_card_vtil_le_of_s_eq_two (D : Data G) {V₀ V L : Subgroup G}
           exact le_sup_left
         · rw [h]
           exact le_sup_right
-  have hsq : ∀ v : Vtil V₀ V hV, v ^ 2 = 1 := fun v => s15_Infra_vtil_sq_eq_one V₀ V hV v
+  have hsq : ∀ v : Vtil V₀ V hV, v ^ 2 = 1 := fun v => s15_LP_vtil_sq_eq_one V₀ V hV v
   have hp : IsPGroup 2 (Vtil V₀ V hV) := isPGroup_two_of_sq_eq_one hsq
   have hr1 := rk_sup_add_rk_inf (commSub ⊤ (lBar V₀ V hV L)) X₁
   rw [htop, rk_top, hrkS _ hX₀, hrkS _ hX₁] at hr1
@@ -90,7 +90,7 @@ theorem s16c1610_pRank_seven_le_two_of_case168_11 (D : Data G) {V₀ V L : Subgr
     have h := s16c1610_card_vtil_le_of_s_eq_two D hV hconc h11.2.1 h11.2.2.1
     exact h.trans (by norm_num)
   have hnd := CFSG.CGT.PushingUpLit.CGT6.not_dvd_card_mulAut_of_card_le_256
-    (s15_Infra_vtil_sq_eq_one V₀ V hV) hcard
+    (s15_LP_vtil_sq_eq_one V₀ V hV) hcard
   by_contra hlt
   have h3 : 3 ≤ CFSG.Open.pRank 7 (Mbar D.M V₀ V hV) := by omega
   obtain ⟨E, -, hEc⟩ := exists_isElemAbelian_subgroupOf_of_le_pRank (by norm_num : Nat.Prime 7) h3

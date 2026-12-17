@@ -1,33 +1,13 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SwapPartner.TwL44Seven
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.OddStandard.AltStdSec.SwapPartner
 
 open CFSG.Blueprint Subgroup
-
-private theorem tw_map_centralizer_subtype {G : Type*} [Group G] (C : Subgroup G) (d : G)
-    (hd : d ∈ C) :
-    (Subgroup.centralizer ({⟨d, hd⟩} : Set C)).map C.subtype =
-      Subgroup.centralizer ({d} : Set G) ⊓ C := by
-  ext g
-  constructor
-  · intro hg
-    rw [Subgroup.mem_map] at hg
-    obtain ⟨h, hh, rfl⟩ := hg
-    rw [Subgroup.mem_inf]
-    refine ⟨?_, h.2⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hh ⊢
-    exact congrArg Subtype.val hh
-  · intro hg
-    rw [Subgroup.mem_inf] at hg
-    obtain ⟨hg1, hg2⟩ := hg
-    rw [Subgroup.mem_centralizer_singleton_iff] at hg1
-    refine Subgroup.mem_map.mpr ⟨⟨g, hg2⟩, ?_, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    exact Subtype.ext hg1
 
 private theorem tw_map_inf_centralizer_subtype {G : Type*} [Group G] (C : Subgroup G)
     (N : Subgroup G) (hNC : N ≤ C) (d : G) (hd : d ∈ C) :
@@ -63,13 +43,6 @@ private theorem tw_map_inf_centralizer_subtype {G : Type*} [Group G] (C : Subgro
     · rw [Subgroup.mem_centralizer_singleton_iff]
       exact Subtype.ext hg1
 
-private theorem tw_center_eq_bot_of_mulEquiv_alternating {X : Type*} [Group X]
-    (e : X ≃* alternatingGroup (Fin 8)) : Subgroup.center X = ⊥ := by
-  have hZ : (Subgroup.center X).map (e : X →* alternatingGroup (Fin 8)) = ⊥ := by
-    rw [Subgroup.map_center_eq e]
-    exact alternatingGroup.center_eq_bot (by simp)
-  exact (Subgroup.map_eq_bot_iff_of_injective (Subgroup.center X) e.injective).mp hZ
-
 private theorem tw_inf_subgroupOf_centralizer_eq_bot {G : Type*} [Group G]
     (C N A : Subgroup G) (hAN : A ≤ N) (hNC : N ≤ C)
     (eA : ↥A ≃* alternatingGroup (Fin 8)) :
@@ -92,7 +65,7 @@ private theorem tw_inf_subgroupOf_centralizer_eq_bot {G : Type*} [Group G]
     intro a
     apply Subtype.ext
     exact Subgroup.mem_centralizer_iff.mp hcentA a.val a.2
-  have hZ : Subgroup.center ↥A = ⊥ := tw_center_eq_bot_of_mulEquiv_alternating eA
+  have hZ : Subgroup.center ↥A = ⊥ := center_eq_bot_of_equiv_alt8' eA
   rw [hZ] at hcenter
   rw [Subgroup.mem_bot] at hcenter
   exact congrArg (fun x : ↥A => (x : G)) hcenter
@@ -246,7 +219,7 @@ theorem seven_dvd_card_inf_of_lieModel_l44 {G : Type} [Group G] [Finite G] {x : 
     exact congrArg Subtype.val hc'
   have h7' : 7 ∣ Nat.card (Subgroup.centralizer ({d'} : Set C)) := by
     rw [← Subgroup.card_subtype C (Subgroup.centralizer ({d'} : Set C)),
-      tw_map_centralizer_subtype C d hdC]
+      centralizer_map_val_eq C d hdC]
     simpa [C] using h7
   have hH := seven_dvd_card_inf_of_perfect N' D₀ hN' hD hS' A' hAS eA' t' d'
     ht1' ht2' htA' hd2' hdt' hdA' hdout' h7'

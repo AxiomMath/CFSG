@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267Trans
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267Cover
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267Omega268
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -40,7 +41,7 @@ theorem conc267_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (N : Subgroup A) [
   have : Fact p.Prime := ⟨hp⟩
   set π : A →* A ⧸ N := QuotientGroup.mk' N with hπ
   have hker : ¬ p ∣ Nat.card π.ker := by rw [hπ, QuotientGroup.ker_mk']; exact hN
-  have hB₀p : IsPGroup p B₀ := isPGroup_of_isElemAbelian hB₀
+  have hB₀p : IsPGroup p B₀ := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB₀
   have hcB₀ : Nat.card (B₀.map π) = Nat.card B₀ := card_map_of_isPGroup hp π hker hB₀p
   obtain ⟨B₁, hB₁el, hB₁map, hB₁card, hB₁B₀⟩ : ∃ B₁ : Subgroup A, IsElemAbelian p B₁ ∧ B₁.map π = B' ∧
       Nat.card B₁ = Nat.card B' ∧ (B' = B₀.map π → B₁ = B₀) := by
@@ -63,7 +64,7 @@ theorem conc267_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (N : Subgroup A) [
     · exact Or.inl (hB₁B₀ hBB)
     · refine Or.inr ⟨by rw [← hcB₀, hB₁card]; exact hle, ?_⟩
       obtain ⟨T₁, hT₁2, hBT, hTmap, -, -⟩ := exists_twoGroup_lift hp hp2 N hN hT2
-        (isPGroup_of_isElemAbelian hB₁el) (by rw [hB₁map]; exact hTn)
+        (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB₁el) (by rw [hB₁map]; exact hTn)
       exact ⟨T₁, fun h => hT0 (by rw [← hTmap, h, Subgroup.map_bot]), hT₁2, hBT⟩
   ·
     have hmapcm : (B₁ ⊓ centModSubgroup p K₀).map π = B' ⊓ centModSubgroup p (K₀.map π) := by
@@ -75,7 +76,7 @@ theorem conc267_core {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (N : Subgroup A) [
         obtain ⟨x, hxB, rfl⟩ : y ∈ B₁.map π := by rw [hB₁map]; exact hyB
         exact ⟨x, ⟨hxB, (mem_centModSubgroup_map_iff hp π hker (hB₁K hxB)).2 hyC⟩, rfl⟩
     have h1 := card_map_of_isPGroup hp π hker
-      ((isPGroup_of_isElemAbelian hB₁el).to_le (inf_le_left : B₁ ⊓ centModSubgroup p K₀ ≤ B₁))
+      ((RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB₁el).to_le (inf_le_left : B₁ ⊓ centModSubgroup p K₀ ≤ B₁))
     rw [← h1, hmapcm]
     exact hcard
 
@@ -99,17 +100,17 @@ theorem conc267ACov_of_quot {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (N : Subgro
   obtain ⟨B₁, D₁, J₁, hB₁el, hB₁map, hD₁map, hJ₁map, hInD, hcase₁, hcard₁⟩ :=
     conc267_core hp hp2 N hN K₀ B₀ hK₀n hB₀ hBel hIn hcase hcard
   set π : A →* A ⧸ N := QuotientGroup.mk' N with hπ
-  have hD₁p : IsPGroup p D₁ := (isPGroup_of_isElemAbelian hB₁el).to_le hInD.1.1
+  have hD₁p : IsPGroup p D₁ := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB₁el).to_le hInD.1.1
   have ht2' : IsPGroup 2 (Subgroup.zpowers t) :=
-    isPGroup_of_isElemAbelian (CFSG.HardMathSupport.Solomon.Coordinator.i1020_isElemAbelian_zpowers ht2)
+    RankThreeTheoremC.isPGroup_of_openIsElemAbelian (Quasithin.isElemAbelian_zpowers_of_pow_eq_one ht2)
   have hDnorm : D₁.map π ≤ Subgroup.normalizer ((Subgroup.zpowers t : Subgroup (A ⧸ N)) : Set (A ⧸ N)) := by
     rw [hD₁map]
     intro d hd
-    exact mem_normalizer_zpowers_of_comm (htD d hd)
+    exact CGT.Hall82.Setting.normalizer_zpowers_of_commute (htD d hd)
   have hJnorm : J₁.map π ≤ Subgroup.normalizer ((Subgroup.zpowers t : Subgroup (A ⧸ N)) : Set (A ⧸ N)) := by
     rw [hJ₁map]
     intro j hj
-    exact mem_normalizer_zpowers_of_comm (htJ j hj)
+    exact CGT.Hall82.Setting.normalizer_zpowers_of_commute (htJ j hj)
   obtain ⟨T, hT2, hTmap, hDT, hcov⟩ := covers_of_lift hp hp2 N hN ht2' (M := K₀) (D := D₁) (J := J₁)
     hNK hD₁p hInD.2.1.1 hDnorm hJnorm
   refine ⟨B₁, D₁, J₁, hB₁el, hInD, hcase₁, hcard₁, T, ?_, hT2, hDT, hcov⟩
@@ -144,7 +145,7 @@ theorem concBCDE_of_quot {p q : ℕ} (hp : p.Prime) (N : Subgroup A) [N.Normal]
   set π : A →* A ⧸ N := QuotientGroup.mk' N with hπ
   have hker : ¬ p ∣ Nat.card π.ker := by rw [hπ, QuotientGroup.ker_mk']; exact hN
   have hker' : π.ker ≤ K₀ := by rw [hπ, QuotientGroup.ker_mk']; exact hNK
-  have hB₀p : IsPGroup p B₀ := isPGroup_of_isElemAbelian hB₀
+  have hB₀p : IsPGroup p B₀ := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB₀
   obtain ⟨e₀⟩ := nonempty_pQuot_equiv_map hp hker K₀
   let e₁ : PSimple p K₀ ≃* PSimple p (K₀.map π) := QuotientGroup.congr _ _ e₀ (Subgroup.map_center_eq e₀)
   have hcB : Nat.card B₀ = Nat.card (B₀.map π) := (card_map_of_isPGroup hp π hker hB₀p).symm

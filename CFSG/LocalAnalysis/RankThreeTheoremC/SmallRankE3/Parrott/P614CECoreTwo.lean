@@ -21,18 +21,6 @@ theorem isPGroup_two_of_forall_prime_dvd {H : Subgroup G}
   IsPGroup.of_card (Nat.eq_prime_pow_of_unique_prime_dvd Nat.card_pos.ne'
     (fun hf hd => h _ hf hd))
 
-theorem pCoreOf_two_le_rankThreePrimeCore_three (N : Subgroup G) :
-    pCoreOf 2 N ≤ rankThreePrimeCore 3 N := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 N)
-  have hnorm : ((pCoreOf 2 N).subgroupOf N).Normal := by
-    have : (CFSG.Open.pCore 2 N).Normal := CFSG.LieType.BorelTits.pCore_normal 2
-    unfold pCoreOf
-    rw [Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective N.subtype_injective]
-    exact this
-  have h32 : Nat.Coprime 3 2 := (Nat.coprime_primes Nat.prime_three Nat.prime_two).mpr (by norm_num)
-  exact le_sSup ⟨CFSG.LieType.BorelTits.pCoreOf_le 2 N, hnorm, by rw [hn]; exact h32.pow_right n⟩
-
 theorem coprime_six_of_isPGroup {f : ℕ} (hf : f.Prime) (hf2 : f ≠ 2) (hf3 : f ≠ 3)
     {F : Subgroup G} (hF : IsPGroup f F) : Nat.Coprime (Nat.card F) 6 := by
   have : Fact f.Prime := ⟨hf⟩

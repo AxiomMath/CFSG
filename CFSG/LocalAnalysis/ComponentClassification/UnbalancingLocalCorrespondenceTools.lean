@@ -130,3 +130,34 @@ theorem card_gsFixedLayer_quotient {G : Type*} [Group G] [Finite G] {a b : G}
 end Correspondence
 
 end CFSG.ComponentClassification.UnbalancingLocal
+
+end
+
+namespace CFSG.ComponentClassification.GSThmB.B5a
+open CFSG
+open Subgroup
+open scoped commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem isPComponent_subgroupOf_of_le [Finite G] {L C N : Subgroup G} (hLC : L ≤ C)
+    (hCN : C ≤ N) (hL : IsPComponent 2 (L.subgroupOf N)) : IsPComponent 2 (L.subgroupOf C) := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  obtain ⟨hs, hg, hq⟩ :=
+    (CatalogueBPrimeJoin.pComponent_iff_subnormal_generated_quasisimple 2 _).1 hL
+  refine (CatalogueBPrimeJoin.pComponent_iff_subnormal_generated_quasisimple 2 _).2
+    ⟨?_, ?_, ?_⟩
+  · have h1 := hs.comap (inclusion hCN)
+    have h2 : (L.subgroupOf N).comap (inclusion hCN) = L.subgroupOf C := by
+      ext y
+      rfl
+    rwa [h2] at h1
+  · let e : ↥(L.subgroupOf C) ≃* ↥(L.subgroupOf N) :=
+      (subgroupOfEquivOfLe hLC).trans (subgroupOfEquivOfLe (hLC.trans hCN)).symm
+    rw [← CatalogueBPrimeJoin.primeResidual_map_equiv 2 e.symm, hg]
+    exact map_top_of_surjective _ e.symm.surjective
+  · let e : ↥(L.subgroupOf C) ≃* ↥(L.subgroupOf N) :=
+      (subgroupOfEquivOfLe hLC).trans (subgroupOfEquivOfLe (hLC.trans hCN)).symm
+    exact (LocalAnalysis.ComponentInitial.isQuasisimple_congr
+      (UnbalancingLocal.Correspondence.quotientPPrimeCoreCongr 2 e)).2 hq
+
+end CFSG.ComponentClassification.GSThmB.B5a

@@ -29,7 +29,7 @@ private theorem nonempty_mulEquiv_comap_inner (hZ : Subgroup.center S = ⊥) (e 
   have hmap : Subgroup.map e.toMonoidHom ((inner S).comap e.toMonoidHom) = inner S :=
     Subgroup.map_comap_eq_self_of_surjective e.surjective (inner S)
   refine ⟨(MonoidHom.ofInjective
-    (CFSG.mulAutConj_injective_of_center_eq_bot hZ)).trans ?_⟩
+    (conj_injective_of_center_bot hZ)).trans ?_⟩
   exact ((Subgroup.equivMapOfInjective ((inner S).comap e.toMonoidHom) e.toMonoidHom
     e.injective).trans (MulEquiv.subgroupCongr hmap)).symm
 
@@ -220,7 +220,7 @@ theorem not_seven_dvd_card_of_isAutSz {Q : Type} [Group Q]
   have hAQ : (A.map Y.subtype).Normal := by
     rw [hmap]
     infer_instance
-  have hinj := @Subgroup.conjNormal_injective_of_centralizer_eq_bot Q _ _ hAQ
+  have hinj := @CGT.PushingUpLit.SolKNA.R4.TwinSocF4.conjNormal_injective Q _ _ hAQ
     (centralizer_map_subtype_eq_bot hY hAQ hAC)
   have e' : ↥(A.map Y.subtype) ≃* S :=
     (Subgroup.equivMapOfInjective A Y.subtype Y.subtype_injective).symm.trans eS.symm

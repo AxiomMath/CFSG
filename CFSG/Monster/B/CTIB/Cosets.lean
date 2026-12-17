@@ -1,29 +1,21 @@
 module
 
 public import CFSG.Monster.B.CTIB.Orbits
-public import CFSG.Monster.B.CTIB.CosetCert
 public import Certificates.Certificate3111
 public import Certificates.Certificate3100
 public import Certificates.Certificate3110
 public import Certificates.Certificate3014
-public import Certificates.Certificate3017
 public import Certificates.Certificate3019
-public import Certificates.Certificate3025
 public import Certificates.Certificate3026
 public import Certificates.Certificate3027
 public import Certificates.Certificate3028
-public import Certificates.Certificate3045
 public import Certificates.Certificate3048
 public import Certificates.Certificate3050
 public import Certificates.Certificate3051
-public import Certificates.Certificate3098
-public import Certificates.Certificate3101
-public import Certificates.Certificate3102
 public import Certificates.Certificate3103
-public import Certificates.Certificate3106
-public import Certificates.Certificate3107
-public import Certificates.Certificate3108
 public import Certificates.Certificate3109
+import Certificates.Kernel.BabyMonster.CTIB.Delta
+public meta import Certificates.Data.CFSGNative.CTIB.Coset
 
 public section
 
@@ -41,7 +33,7 @@ local notation "βr" s => ((betaRow Dyadic.betaS s : MatBˣ) : MatB)
 
 theorem cosetOK_of {k : ℕ} (hk : IsRank k) : cosetOK k (cosetCount k)
     = true := by
-  have h := cosetCheck_eq_true
+  have h := CertificateChecks.Batch3100.cosetCheck_eq_true_0
   simp only [cosetCheck, Bool.and_eq_true] at h
   rcases hk with rfl | rfl | rfl
   · exact h.1.1.1
@@ -106,7 +98,7 @@ theorem delta_eq
   refine eq_of_row0 (delta_cases hk hj hok) ?_
   have hoff : rankOff k + j < 45 := by
     rcases hk with rfl | rfl | rfl <;> simp only [rankOff] <;> split_ifs <;> omega
-  have hd := factDelta (rankOff k + j) hoff
+  have hd := CertificateChecks.KernelBM.CTIB.factDelta (rankOff k + j) hoff
   rw [deltaElt_eq_word hk hj, beta_wordS' (deltaWord_letters hk hj), hd, beta_qSK]
   rfl
 
@@ -444,10 +436,6 @@ theorem ncard_qClasses_in
   rw [hset, ncard_mem_list hnd, hL, List.length_map]
   exact ((cosetOK_parts hk).2.2.2.2.2.2.1 R hR).2.2.2
 
-theorem orbitRecs_lengths :
-    (orbitRecs 6).length = 529 ∧ (orbitRecs 8).length = 37 ∧ (orbitRecs 10).length = 3 :=
-  Certificates.certificate3111
-
 theorem fusionRecs_eq :
     fusionRecsN 6 = [(270, 34560, 43), (256, 32768, 61), (1, 64, 10541), (1, 128, 26925),
       (1, 64, 46090)] ∧
@@ -484,7 +472,7 @@ theorem native_three_coset_involution_cover :
   have h6 : IsRank 6 := Or.inl rfl
   have h8 : IsRank 8 := Or.inr (Or.inl rfl)
   have h10 : IsRank 10 := Or.inr (Or.inr rfl)
-  obtain ⟨l6, l8, l10⟩ := orbitRecs_lengths
+  obtain ⟨l6, l8, l10⟩ := Certificates.certificate3111
   obtain ⟨f6, f8, f10⟩ := fusionRecs_eq
   refine ⟨fun t ht => ?_, fun t ht => ?_, fun t ht => ?_,
     (by rw [ncard_cosetInv h6, (cosetOK_parts h6).1]; rfl),

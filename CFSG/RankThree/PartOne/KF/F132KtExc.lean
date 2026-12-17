@@ -3,6 +3,11 @@ module
 public import CFSG.RankThree.PartOne.KF.F132Row6Types
 public import CFSG.RankThree.PartOne.KF.R6Su2
 public import CFSG.RankThree.PartOne.KF.F132Row4Types
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -17,30 +22,6 @@ open CFSG CFSG.RankThree.PartOne CFSG.RankThree.PartOne.KFU CFSG.Assembly.LowTwo
     kExceptional p (kZero p E t) f → ∀ K K' : Subgroup G, K ≤ kZero p E t → K' ≤ kZero p E t →
       StatedClassicalModel ↥K .PSL 2 2 f → StatedClassicalModel ↥K' .PSL 2 2 f →
       autMovedInG E t ≤ K → autMovedInG E t ≤ K' → K = K'
-
-theorem eq_of_two_pow_mul_odd {a b O O' : ℕ} (hO : Odd O) (hO' : Odd O')
-    (h : 2 ^ a * O = 2 ^ b * O') : a = b := by
-  have hc₁ : Nat.Coprime (2 ^ a) O' := (Nat.coprime_two_left.2 hO').pow_left _
-  have hc₂ : Nat.Coprime (2 ^ b) O := (Nat.coprime_two_left.2 hO).pow_left _
-  have h1 : a ≤ b := by
-    have hdvd : 2 ^ a ∣ 2 ^ b * O' := ⟨O, h.symm⟩
-    exact (Nat.pow_dvd_pow_iff_le_right (by norm_num)).1 (hc₁.dvd_of_dvd_mul_right hdvd)
-  have h2 : b ≤ a := by
-    have hdvd : 2 ^ b ∣ 2 ^ a * O := ⟨O', h⟩
-    exact (Nat.pow_dvd_pow_iff_le_right (by norm_num)).1 (hc₂.dvd_of_dvd_mul_right hdvd)
-  exact le_antisymm h1 h2
-
-theorem odd_cofactor_psu3 {f : ℕ} (hf : 1 ≤ f) :
-    Odd (((2 ^ f) ^ 2 - 1) * ((2 ^ f) ^ 3 + 1)) := by
-  have hq'ev : Even (2 ^ f) := (Nat.even_pow.2 ⟨even_two, by omega⟩)
-  refine Odd.mul ?_ ?_
-  · have h4 : 1 ≤ (2 ^ f) ^ 2 := Nat.one_le_pow _ _ (by positivity)
-    have hev : Even ((2 ^ f) ^ 2) := (Nat.even_pow.2 ⟨hq'ev, by norm_num⟩)
-    rcases hev with ⟨r, hr⟩
-    exact ⟨r - 1, by omega⟩
-  · have hev : Even ((2 ^ f) ^ 3) := (Nat.even_pow.2 ⟨hq'ev, by norm_num⟩)
-    rcases hev with ⟨r, hr⟩
-    exact ⟨r, by omega⟩
 
 theorem psu_three_degree_unique {X : Type} [Group X] {f f' : ℕ}
     (h : StatedClassicalModel X .PSU 3 2 f) (h' : StatedClassicalModel X .PSU 3 2 f') : f = f' := by
@@ -83,8 +64,8 @@ theorem psu_three_degree_unique {X : Type} [Group X] {f f' : ℕ}
       _ = Nat.gcd 3 (2 ^ f' + 1) * N := by rw [← hNe]
       _ = (2 ^ f') ^ 3 * O' := h2
       _ = 2 ^ (3 * f') * O' := congrArg (· * O') hpow'
-  have hk1 := eq_of_two_pow_mul_odd ((hd f).mul hm) hOodd e1
-  have hk2 := eq_of_two_pow_mul_odd ((hd f').mul hm) hO'odd e2
+  have hk1 := eq_of_pow_mul_odd ((hd f).mul hm) hOodd e1
+  have hk2 := eq_of_pow_mul_odd ((hd f').mul hm) hO'odd e2
   omega
 
 section Kt
@@ -144,17 +125,6 @@ end Kt
 
 section Cover
 
-theorem perfectResidual_eq_top_of_perfect {H : Type*} [Group H] (h : Group.IsPerfect H) :
-    perfectResidual H = ⊤ := by
-  have hD : ∀ n, Subgroup.derivedSeries H n = ⊤ := by
-    intro n
-    induction n with
-    | zero => exact Subgroup.derivedSeries_zero H
-    | succ n ih =>
-      rw [Subgroup.derivedSeries_succ, ih, ← _root_.commutator_def]
-      exact h.commutator_eq_top
-  simp only [perfectResidual, hD, iInf_top]
-
 variable {E' P : Type} [Group E'] [Finite E'] [Group P] [Finite P] {p : ℕ} {ε : E' →* P}
 
 theorem exists_perfect_cover_sub (hε : IsCentralPQuot p ε) {X : Subgroup E'} {Q : Subgroup P}
@@ -171,10 +141,10 @@ theorem exists_perfect_cover_sub (hε : IsCentralPQuot p ε) {X : Subgroup E'} {
       obtain ⟨x, hxX, hx⟩ := hQX hy
       exact ⟨x, ⟨hxX, by simpa [hx] using hy⟩, hx⟩
   refine ⟨inSubgroup perfectResidual Y, (Subgroup.map_subtype_le _).trans inf_le_left, ?_,
-    isPerfect_inSubgroup_perfectResidual Y, ker_subgroupMap_le_center hε _⟩
+    PartTwo.Sec8.Item87Proof.isPerfect_residual Y, ker_subgroupMap_le_center hε _⟩
   rw [map_inSubgroup_perfectResidual, hYQ]
   unfold inSubgroup
-  rw [perfectResidual_eq_top_of_perfect hQ, Subgroup.map_top, Subgroup.range_subtype]
+  rw [LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1LayerAux.perfectResidual_eq_top_of_perfect hQ, Subgroup.map_top, Subgroup.range_subtype]
 
 end Cover
 
@@ -220,15 +190,15 @@ theorem exists_exc_K
     exact hQqs
   have hKcqs : IsQuasisimple ↥Kc :=
     (isQuasisimple_iff_of_surjective hKcperf (ε.subgroupMap Kc) hsurj hKcker).2 hQ'
-  obtain ⟨e₁⟩ := centerQuotientEquiv_of_surjective hKcperf (ε.subgroupMap Kc) hsurj hKcker
-  obtain ⟨e₂⟩ := exists_centerQuotient_mulEquiv (MulEquiv.subgroupCongr hKcmap)
+  obtain ⟨e₁⟩ := Goldschmidt.G37.nonempty_centerQuotientEquiv hKcperf (ε.subgroupMap Kc) hsurj hKcker
+  obtain ⟨e₂⟩ := nonempty_center_quot_mulEquiv (MulEquiv.subgroupCongr hKcmap)
   have hKcmodel : StatedClassicalModel (↥Kc ⧸ Subgroup.center ↥Kc) .PSL 2 2 f :=
-    Equivariance.statedClassicalModel_of_mulEquiv (e₁.trans e₂).symm hQmodel
+    Open.StatedAPI.statedClassicalModel_of_mulEquiv (e₁.trans e₂).symm hQmodel
   have hZKc : Subgroup.center ↥Kc = ⊥ := psl2EvenCenterTrivial_of_multipliers hGA hf3 hKcqs hKcmodel
   have hKmodel : StatedClassicalModel ↥K .PSL 2 2 f := by
     let eK : ↥Kc ≃* ↥K := Kc.equivMapOfInjective L.subtype L.subtype_injective
-    exact Equivariance.statedClassicalModel_of_mulEquiv eK
-      (Equivariance.statedClassicalModel_of_mulEquiv
+    exact Open.StatedAPI.statedClassicalModel_of_mulEquiv eK
+      (Open.StatedAPI.statedClassicalModel_of_mulEquiv
         ((QuotientGroup.quotientMulEquivOfEq hZKc).trans QuotientGroup.quotientBot) hKcmodel)
   set zL : ↥L := ⟨z, hK₀L hzK₀⟩ with hzL
   have hzp : z ^ p = 1 := by rw [← hzord]; exact pow_orderOf_eq_one z
@@ -282,7 +252,7 @@ theorem exists_exc_K
   have hdec : ∀ e ∈ E, ∃ u ∈ autFixedInG E t, ∃ i : ℤ, e = u * z ^ i := by
     intro e he
     rw [hEeq] at he
-    obtain ⟨u, hu, y, hy, rfl⟩ := exists_mul_of_mem_sup_of_commute hzcomm he
+    obtain ⟨u, hu, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hzcomm he
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
     exact ⟨u, hu, i, rfl⟩
   have hconj : ∀ v ∈ K₀, v * z * v⁻¹ = z⁻¹ → ∀ (e : G) (he : e ∈ E),
@@ -307,7 +277,7 @@ theorem exists_exc_K
     calc v * (u * z ^ i) * v⁻¹ = (v * u * v⁻¹) * (v * z * v⁻¹) ^ i := by rw [conj_zpow]; group
       _ = u * (z⁻¹) ^ i := by rw [hvu, hvz]
   have hkNorm : k ∈ Subgroup.normalizer (E : Set G) := by
-    refine mem_normalizer_of_conj_mem (fun e he => ?_) (fun e he => ?_)
+    refine mem_normalizer_of_both (fun e he => ?_) (fun e he => ?_)
     · rw [hconj k hkK₀ hkz e he]
       exact (t ⟨e, he⟩).2
     · have h3 := hconj k⁻¹ (K₀.inv_mem hkK₀) hkz' e he
@@ -360,7 +330,7 @@ theorem su2_block_facts (hK : Nat.card K = (2 ^ f) ^ 2) (hf : 3 ≤ f) {P : Type
     not_le_center_of_isQuasisimple' hBqs (fun x hx => hq.central (hle hx))
   have hQqs : IsQuasisimple ↥(B.map q) := LocalCores.isQuasisimple_map hBqs q hBnot
   refine ⟨hQqs.1, hQqs, ?_⟩
-  obtain ⟨e₁⟩ := centerQuotientEquiv_of_surjective hBqs.1 (q.subgroupMap B)
+  obtain ⟨e₁⟩ := Goldschmidt.G37.nonempty_centerQuotientEquiv hBqs.1 (q.subgroupMap B)
     (q.subgroupMap_surjective B) (ker_subgroupMap_le_center hq B)
   exact statedModel_psl_two_of_layer hFq (by omega) (su2Emb_injective (unitaryInvolution K 2 f))
     (hB.symm ▸ rfl) e₁.symm
@@ -370,13 +340,6 @@ end Block
 section Centralizer
 
 variable {G : Type} [Group G]
-
-theorem kZero_le_centralizer_fixed (p : ℕ) (E : Subgroup G) (t : MulAut E) :
-    kZero p E t ≤ Subgroup.centralizer (autFixedInG E t : Set G) := by
-  unfold kZero pElementSubgroup
-  rw [Subgroup.closure_le]
-  rintro x ⟨hx, -⟩
-  exact (Subgroup.map_subtype_le _) hx
 
 end Centralizer
 
@@ -438,7 +401,7 @@ theorem row6_exc_kfKt (hGA : CFSG.Open.GriessAllModelsStatement)
     rw [← hyq, ← map_inv, ← map_mul, ← map_mul, su2Emb_weyl_conj σ hfix u, map_inv]
     exact map_inv _ _
   obtain ⟨Kt, hKtle, hKtmod, hKtmov, hKtcent, hKtlift⟩ := exists_exc_K hGA h rfl hf3 hK₀L
-    (kZero_le_centralizer_fixed p E r₀) hzE hzK₀ hzord hEK₀ htz hEeq hmov₀ ε hε hQperf hQqs
+    (S13K.kZero_le_centralizer_fixed p E r₀) hzE hzK₀ hzord hEK₀ htz hEeq hmov₀ ε hε hQperf hQqs
     hQmodel hQK hzQ hnQ hn
   have hmovne : autMovedInG E r₀ ≠ ⊥ := by
     intro hbot

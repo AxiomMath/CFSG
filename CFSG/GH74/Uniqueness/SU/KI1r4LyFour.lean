@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Generic.S45.LAltCore
 public import CFSG.GH74.Uniqueness.SU.KI1r4LyPairData
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -48,16 +49,6 @@ theorem fixAlt_commute {S : Finset (Fin 11)} {f : Perm (Fin 11)} (hf : f ∈ fix
   rw [fixAlt_fixes hf hc, fixAlt_fixes hf hd] at h2
   calc f * (swap a b * swap c d) * f⁻¹ = (f * swap a b * f⁻¹) * (f * swap c d * f⁻¹) := by group
     _ = swap a b * swap c d := by rw [← h1, ← h2]
-
-theorem eq_of_ne_one_of_card_le_two {G : Type*} [Group G] [Finite G] (h : Nat.card G ≤ 2) {a b : G}
-    (ha : a ≠ 1) (hb : b ≠ 1) : a = b := by
-  by_contra hab
-  have hinj : Function.Injective (![1, a, b] : Fin 3 → G) := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all [eq_comm]
-  have := Nat.card_le_card_of_injective _ hinj
-  rw [Nat.card_eq_fintype_card, Fintype.card_fin] at this
-  omega
 
 variable {K : Type} [Group K]
 

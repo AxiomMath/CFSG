@@ -34,7 +34,7 @@ theorem _root_.CFSG.Milestones.cl_lit_signalizer_functor_theorem_1
       Y ≤ W) ∧
     ((∀ S ∈ signalizerFunctorEk p k A, Group.IsSolvable (Θ S)) → Group.IsSolvable W) :=
   CFSG.SignalizerFunctorTheorem.CatalogBridge.signalizer_functor_theorem_catalog
-    ⟨CFSG.RankThree.PartOne.SPOR.sporadicHS_outer_le_two,
+    ⟨CFSG.RankThree.PartOne.SPOR.card_outer_HS_le_two,
       CFSG.RankThree.PartOne.SPOR.sporadicOuterOrderLeTwoSimple_holds,
       CFSG.SignalizerFunctorTheorem.NonLocalExc.subfieldNonLocalizedChevalley⟩
     G p hp k hk A hA hrank Θ hcent hcop hinv hbal hK

@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154Holds
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.FRLift
 public import CFSG.LocalAnalysis.GLTheoremA.S12.CanonSubcompIdx
 public import CFSG.HardMathSupport.Dickson.Sec6.Up34Chev2Aux.Bridge
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.UnbalancedGSCSuzukiOddCore
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -91,41 +97,6 @@ theorem l154_suzukiModel_of_catalogIs {S : Type} [Group S] (h : catalogIs S l154
 section SuzCore
 
 
-theorem l154_false_of_suzuki_centralizer {S : Type} [Group S] [Finite S] {f : ℕ}
-    (hS : CFSG.Blueprint.SuzukiModel S 2 f) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {s : S}
-    (hsp : s ^ p = 1) (hs1 : s ≠ 1) {T : Subgroup S} (hT : ⁅T, T⁆ = T) (hT1 : T ≠ ⊥)
-    (hTs : ∀ t ∈ T, t * s = s * t) : False := by
-  have : Nontrivial ↥T := (Subgroup.nontrivial_iff_ne_bot T).2 hT1
-  have : Group.IsPerfect ↥T := Subgroup.isPerfect_iff.2 hT
-  have hev : 2 ∣ Nat.card ↥T := by
-    by_contra h2
-    have hodd : Odd (Nat.card ↥T) := Nat.odd_iff.2 (by omega)
-    have := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-    exact Group.IsPerfect.not_isSolvable ↥T inferInstance
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' 2 hev
-  obtain ⟨-, a, ha, K, _, _, hfa, hKcard, ⟨e⟩⟩ := hS
-  have hK : Nat.card K = 2 ^ (2 * a + 1) := by rw [← hfa]; exact hKcard
-  have ht2 : orderOf (t : S) = 2 := by rw [Subgroup.orderOf_coe]; exact ht
-  have hyo : orderOf (e (t : S)) = 2 := by rw [MulEquiv.orderOf_eq]; exact ht2
-  obtain ⟨S₂, hS₂⟩ :=
-    ComponentClassification.UnbalancedGS.SuzukiOddCore.suzuki_involution_centralizer_sylow hK (e (t : S)) hyo
-  have hsS : e s ∈ (S₂ : Subgroup (CFSG.Blueprint.suzukiGroup a K)) := by
-    rw [hS₂, Subgroup.mem_centralizer_singleton_iff]
-    exact (show (e s) * (e (t : S)) = (e (t : S)) * (e s) from by
-      rw [← map_mul, ← map_mul, (hTs t t.2).symm])
-  have hsord : orderOf (e s) = p :=
-    orderOf_eq_prime (by rw [← map_pow, hsp, map_one])
-      (fun h1 => hs1 (e.injective (h1.trans (map_one e).symm)))
-  have hpS : IsPGroup 2 (S₂ : Subgroup (CFSG.Blueprint.suzukiGroup a K)) := S₂.isPGroup
-  obtain ⟨k, hk⟩ := hpS ⟨e s, hsS⟩
-  have hdvd : p ∣ 2 ^ k := by
-    have h1 : orderOf (⟨e s, hsS⟩ : (S₂ : Subgroup (CFSG.Blueprint.suzukiGroup a K))) ∣ 2 ^ k :=
-      orderOf_dvd_of_pow_eq_one hk
-    rwa [Subgroup.orderOf_mk, hsord] at h1
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hdvd))
-
 end SuzCore
 
 section SuzMark
@@ -157,7 +128,7 @@ theorem l154_inner_of_innDiagOn_suz {p : ℕ} (hp : p.Prime) {Γ : Type} [Group 
     CFSG.StandardType.Canonical.largeEvenMarking_mono
       (fun _ _ _ _ _ _ hh => hh x (Subgroup.mem_zpowers x)) hInn.2
   have h2 := MI.marking_transport (indRel p K x) hdiag h1
-  have h3 := FP.canon_marking_and_labelAll_simple'
+  have h3 := I2015.largeEvenMarking_and_all
     (P' := fun lab R _ I _ => lab.tag = .twB2 → I = CFSG.Assembly.LargeEvenInnSet R)
     (fun lab _ => l154_canonInnSuz lab) h2
   obtain ⟨-, lab, hlab, R, _, I, F, θ, hs, hna, ⟨⟨hmodel, φ, hφ, hind⟩, hI⟩⟩ :=
@@ -198,10 +169,10 @@ theorem l154_false_of_suzuki {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Γ : Type
       have : (chevAut p K ⟨x, hxN⟩)⁻¹ = 1 := by rw [← l154_indAut_eq_inv hxN]; exact h
       exact inv_eq_one.1 this
     exact hcm ((chevAut_eq_one_iff hp hK hxN).1 h1)
-  have hαp : MI.indAut p K x hxN ^ p = 1 := l154_indAut_pow_eq_one hxN hxp
+  have hαp : MI.indAut p K x hxN ^ p = 1 := FP.indAut_pow_eq_one hxN hxp
   obtain ⟨hsimple, hnab⟩ := chev_pSimple_simple_nonabelian hp hK
   have hcen : Subgroup.center (PSimple p K) = ⊥ :=
-    CFSG.SignalizerFunctorTheorem.CatalogBridge.center_eq_bot_of_isSimpleGroup_of_noncomm hsimple hnab
+    sd_center_eq_bot_of_simple hsimple hnab
   have hsp : s ^ p = 1 := by
     have h1 : MulAut.conj (s ^ p) = 1 := by rw [map_pow, hs]; exact hαp
     have h2 : s ^ p ∈ Subgroup.center (PSimple p K) := by
@@ -217,11 +188,11 @@ theorem l154_false_of_suzuki {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Γ : Type
     exact hα1 (by rw [← hs, map_one])
   have hxN' : x⁻¹ ∈ Subgroup.normalizer (K : Set Γ) := Subgroup.inv_mem _ hxN
   have hJ' : GLAPComponent p (K ⊓ Subgroup.centralizer ({x⁻¹} : Set Γ)) J := by
-    rw [l154_centralizer_inv_singleton]
+    rw [centralizer_inv_singleton]
     exact hJ
   have hT := glaPComponent_chevTransfer hp hxN'
-    (l154_isPGroup_zpowers_of_pow_eq_one (by simp [inv_pow, hxp])) hJ'
-  refine l154_false_of_suzuki_centralizer hSz hp hp2 hsp hs1 (glaPComponent_perfect hT)
+    (isPGroup_zpowers_four (by simp [inv_pow, hxp])) hJ'
+  refine StandardType.fniSz_false_of_suzuki_centralizer hSz hp hp2 hsp hs1 (glaPComponent_perfect hT)
     (glaPComponent_ne_bot' hT) (fun t ht => ?_)
   have h1 : chevAut p K ⟨x⁻¹, hxN'⟩ t = t := mem_fixSubgroup.1 (hT.1 ht)
   have h2 : MulAut.conj s t = t := by rw [hs]; exact h1
@@ -243,16 +214,6 @@ end SuzMark
     | .E6 q => q.card = 2 | .E7 q => q.card = 2 | .E8 q => q.card = 2 | .F4 q => q.card = 2
     | .twistedE6 q => q.card = 2 | .trialityD4 q => q.card = 2
     | _ => False
-
-theorem l154_primePower_card_two (q : TauCeti.PrimePower) (h : q.card = 2) : q.p = 2 ∧ q.exponent = 1 := by
-  have h0 : q.p ^ q.exponent = 2 := (TauCeti.PrimePower.card_def q).symm.trans h
-  have h1 : q.p ∣ 2 := by
-    rw [← h0]
-    exact dvd_pow_self _ (Nat.pos_iff_ne_zero.1 q.exponent_pos)
-  have hp : q.p = 2 := (Nat.prime_dvd_prime_iff_eq q.prime_p Nat.prime_two).1 h1
-  refine ⟨hp, ?_⟩
-  rw [hp] at h0
-  exact Nat.pow_right_injective le_rfl (h0.trans (pow_one 2).symm)
 
 section Two
 
@@ -284,13 +245,13 @@ theorem l154_labels_two {S : Type} [Group S] (h : catalogIs S l154ExcTwo) :
     obtain ⟨d1, hv⟩ := d
     cases d1 with
     | E6 q =>
-      obtain ⟨hp2, he1⟩ := l154_primePower_card_two q hi
+      obtain ⟨hp2, he1⟩ := primePower_two q hi
       have hX : CFSG.Blueprint.LieModel S .E6 0 2 1 := by
         have := CFSG.HardMathSupport.Dickson.Sec6.blueprintLieModel_E6 q hv e
         rwa [hp2, he1] at this
       exact (CFSG.StandardType.NbrInnerMore.eq_of_markedModel_E6 le_rfl hX hlab hc hM).2
     | E7 q =>
-      obtain ⟨hp2, he1⟩ := l154_primePower_card_two q hi
+      obtain ⟨hp2, he1⟩ := primePower_two q hi
       have hX : CFSG.Blueprint.LieModel S .E7 0 2 1 := by
         have := CFSG.HardMathSupport.Dickson.Sec6.blueprintLieModel_E7 q hv e
         rwa [hp2, he1] at this
@@ -300,25 +261,25 @@ theorem l154_labels_two {S : Type} [Group S] (h : catalogIs S l154ExcTwo) :
       cases t <;> first | exact hD | (exfalso; revert hT; simp [CFSG.StandardType.markTag]; done) |
         (exfalso; revert hT; simp only [CFSG.StandardType.markTag]; split_ifs <;> decide)
     | E8 q =>
-      obtain ⟨hp2, he1⟩ := l154_primePower_card_two q hi
+      obtain ⟨hp2, he1⟩ := primePower_two q hi
       have hX : CFSG.Blueprint.LieModel S .E8 0 2 1 := by
         have := CFSG.HardMathSupport.Dickson.Sec6.blueprintLieModel_E8 q hv e
         rwa [hp2, he1] at this
       exact (CFSG.StandardType.NbrInnerMore.eq_of_markedModel_E8 le_rfl hX hlab hc hM).2
     | F4 q =>
-      obtain ⟨hp2, he1⟩ := l154_primePower_card_two q hi
+      obtain ⟨hp2, he1⟩ := primePower_two q hi
       have hX : CFSG.Blueprint.LieModel S .F4 0 2 1 := by
         have := CFSG.HardMathSupport.Dickson.Sec6.blueprintLieModel_F4 q hv e
         rwa [hp2, he1] at this
       exact (CFSG.StandardType.NbrInnerMore.eq_of_markedModel_F4 le_rfl hX hlab hc hM).2
     | twistedE6 q =>
-      obtain ⟨hp2, he1⟩ := l154_primePower_card_two q hi
+      obtain ⟨hp2, he1⟩ := primePower_two q hi
       have hX : CFSG.Blueprint.LieModel S .twistedE6 0 2 1 := by
         have := CFSG.HardMathSupport.Dickson.Sec6.blueprintLieModel_twistedE6 q hv e
         rwa [hp2, he1] at this
       exact (CFSG.StandardType.NbrInnerMore.eq_of_markedModel_twE6 le_rfl hX hlab hc hM).2
     | trialityD4 q =>
-      obtain ⟨hp2, he1⟩ := l154_primePower_card_two q hi
+      obtain ⟨hp2, he1⟩ := primePower_two q hi
       have hX : CFSG.Blueprint.LieModel S .trialityD4 0 2 1 := by
         have := CFSG.HardMathSupport.Dickson.Sec6.blueprintLieModel_trialityD4 q hv e
         rwa [hp2, he1] at this

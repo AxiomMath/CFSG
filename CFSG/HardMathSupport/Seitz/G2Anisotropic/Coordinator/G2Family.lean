@@ -9,6 +9,8 @@ public import CFSG.HardMathSupport.Seitz.G2Anisotropic.ExceptionsTransport.OddRe
 public import CFSG.HardMathSupport.Seitz.G2Anisotropic.UnitaryEmbedding.PairNormalForm
 public import CFSG.LieType.SeitzGeneration.ExcPlaneBridge
 public import CFSG.LieType.SeitzGeneration.ExcPlaneFamilies
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.LieType.Simplicity.Exceptional
 
 public section
 
@@ -38,7 +40,7 @@ section Center
 theorem conj_injective_of_mulEquiv_adjointGroup {C : Type*} [Group C] {K : Type} [Field K]
     [Finite K] (e : C ≃* ↥(adjointGroup .G2 K)) :
     Function.Injective (MulAut.conj : C →* MulAut C) := by
-  refine conj_injective_of_center_eq_bot (eq_bot_iff.2 fun z hz => ?_)
+  refine LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot (eq_bot_iff.2 fun z hz => ?_)
   have hez : e z ∈ Subgroup.center ↥(adjointGroup .G2 K) := by
     refine Subgroup.mem_center_iff.2 fun g => ?_
     obtain ⟨c, rfl⟩ := e.surjective g
@@ -85,7 +87,7 @@ theorem g2NativePlaneGen_three_of_dvd_add_one (K : Type) [Field K] [Finite K]
     omega
   have he1 : e ≠ 1 := fun h => hez (h ▸ one_mem _)
   have htop := g2NativeCentralizerPairsSylow_of_residuals
-    UnitaryEmbedding.g2SylowPairNormalForm_of_instances
+    CFSG.HardMathSupport.Seitz.G2Anisotropic.UnitaryEmbedding.g2SylowPairNormalForm
     ExceptionsTransport.g2SplitPairGenerationCentral_proved
     K hK h3 P z (hFP hzF) hzc hz1 hzp e (hFP heF) he1 (hE.2 e heF) hez
   rw [eq_top_iff, ← htop]
@@ -101,7 +103,7 @@ section ThreeMinus
 theorem g2NativePlaneGen_three_of_dvd_sub_one (K : Type) [Field K] [Finite K]
     (hK : 3 ≤ Nat.card K) (h3 : 3 ∣ Nat.card K - 1) : G2NativePlaneGen K 3 := by
   intro E₁ hE hcard
-  have : IsSimpleGroup ↥(adjointGroup .G2 K) := isSimpleGroup_adjointGroup_of_isQuasisimple
+  have : IsSimpleGroup ↥(adjointGroup .G2 K) := SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple
     (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_g2_of_three_le_card K hK)
   have : CFSG.IsElementaryAbelian 3 E₁ :=
     { toIsMulCommutative := hE.1
@@ -117,7 +119,7 @@ theorem g2NativePlaneGen_of_parts (hS : G2NativePlaneGenSplit) (hP : G2NativePla
     (hC : G2NativePlaneGenCyclic) (K : Type) [Field K] [Finite K] (hK : 3 ≤ Nat.card K)
     (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) (hpK : ¬ p ∣ Nat.card K) : G2NativePlaneGen K p := by
   have hK1 : 1 ≤ Nat.card K := by omega
-  rcases eq_three_or_five_le hp hp2 with rfl | h5
+  rcases StandardType.tw3f_prime_three_or_five_le hp hp2 with rfl | h5
   · have : 3 ∣ Nat.card K + 1 ∨ 3 ∣ Nat.card K - 1 := by omega
     rcases this with h | h
     · exact g2NativePlaneGen_three_of_dvd_add_one K hK h

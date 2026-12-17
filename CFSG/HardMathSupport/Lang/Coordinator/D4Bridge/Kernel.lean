@@ -21,41 +21,41 @@ theorem eq_zero_of_diagonal_of_sq {d : ℕ} {y Δ : Module.End F (Fin d →₀ F
   have hdiag : ∀ a, Δ (Finsupp.single a 1) = Δ (Finsupp.single a 1) a • Finsupp.single a 1 :=
     fun a => by
       ext b
-      rw [Finsupp.smul_apply, Finsupp.single_apply, smul_eq_mul]
+      rw [smul_apply, Finsupp.single_apply, smul_eq_mul]
       by_cases h : a = b
       · subst h
         rw [ite_eq_left rfl, mul_one]
-      · rw [ite_eq_right h, mul_zero, hΔ a b h]
+      · rw [ite_eq_right (Ne.symm h), mul_zero, hΔ a b h]
   have happ : ∀ (u : Fin d →₀ F) (a : Fin d), Δ u a = Δ (Finsupp.single a 1) a * u a := by
     intro u a
     induction u using Finsupp.induction_linear with
     | zero => simp
-    | add u u' hu hu' => rw [map_add, Finsupp.add_apply, hu, hu', Finsupp.add_apply, mul_add]
+    | add u u' hu hu' => rw [map_add, add_apply, hu, hu', add_apply, mul_add]
     | single b c =>
       rw [show Finsupp.single b c = c • Finsupp.single b 1 from
-          (Finsupp.smul_single_one b c).symm, map_smul, Finsupp.smul_apply, Finsupp.smul_apply,
+          (Finsupp.smul_single_one b c).symm, map_smul, smul_apply, smul_apply,
         smul_eq_mul, smul_eq_mul, Finsupp.single_apply]
       by_cases h : b = a
       · subst h
         rw [ite_eq_left rfl]
         ring
-      · rw [ite_eq_right h, hΔ b a h]
+      · rw [ite_eq_right (Ne.symm h), hΔ b a h]
         ring
   have hd : ∀ a, Δ (Finsupp.single a 1) a = 0 := fun a => by
     have h1 : y (y (Finsupp.single a 1)) a = 0 := by
-      rw [← mul_apply_eq_comp, hy, LinearMap.zero_apply, Finsupp.coe_zero, Pi.zero_apply]
+      rw [← mul_apply_eq_comp, hy, LinearMap.zero_apply, FunLike.coe_zero, Pi.zero_apply]
     have h2 : y (Δ (Finsupp.single a 1)) a = 0 := by
-      rw [hdiag a, map_smul, Finsupp.smul_apply, hyd, smul_zero]
+      rw [hdiag a, map_smul, smul_apply, hyd, smul_zero]
     have h3 : Δ (y (Finsupp.single a 1)) a = 0 := by rw [happ, hyd, mul_zero]
     have h4 : Δ (Δ (Finsupp.single a 1)) a =
         Δ (Finsupp.single a 1) a * Δ (Finsupp.single a 1) a := happ _ a
     have key : ((y + Δ) * (y + Δ)) (Finsupp.single a 1) a = 0 := by
-      rw [hsq, LinearMap.zero_apply, Finsupp.coe_zero, Pi.zero_apply]
-    simp only [mul_apply_eq_comp, LinearMap.add_apply, map_add, Finsupp.add_apply, h1, h2, h3,
+      rw [hsq, LinearMap.zero_apply, FunLike.coe_zero, Pi.zero_apply]
+    simp only [mul_apply_eq_comp, LinearMap.add_apply, map_add, add_apply, h1, h2, h3,
       h4, zero_add] at key
     exact mul_self_eq_zero.1 key
   refine LinearMap.ext fun u => Finsupp.ext fun a => ?_
-  rw [happ, hd a, zero_mul, LinearMap.zero_apply, Finsupp.coe_zero, Pi.zero_apply]
+  rw [happ, hd a, zero_mul, LinearMap.zero_apply, FunLike.coe_zero, Pi.zero_apply]
 
 theorem intCast_ne_zero_of_mul_self {z : ℤ} (h : z * z = 1) : (z : F) ≠ 0 := fun h0 => by
   have := congrArg (Int.cast : ℤ → F) h
@@ -68,23 +68,23 @@ theorem adjMap_apply_single_apply (v : RootModule Tag.D4 F) (a b : Fin d4tData.d
       v.sum fun l c =>
         c * adjMap F d4tSigns d4tData (Finsupp.single l 1) (Finsupp.single a 1) b := by
   conv_lhs => rw [← Finsupp.sum_single v]
-  rw [map_finsuppSum, Finsupp.sum, Finsupp.sum, LinearMap.sum_apply, Finsupp.finsetSum_apply]
+  rw [map_finsuppSum, Finsupp.sum, Finsupp.sum, LinearMap.sum_apply, sum_apply]
   refine Finset.sum_congr rfl fun l _ => ?_
   rw [show Finsupp.single l (v l) = v l • Finsupp.single l 1 from
-      (Finsupp.smul_single_one l (v l)).symm, map_smul, LinearMap.smul_apply, Finsupp.smul_apply,
+      (Finsupp.smul_single_one l (v l)).symm, map_smul, LinearMap.smul_apply, smul_apply,
     smul_eq_mul]
 
 theorem adjMap_inl_apply_single_apply (j : Fin Tag.D4.rank) {a b : Fin d4tData.d} (hab : a ≠ b) :
     adjMap F d4tSigns d4tData (Finsupp.single (Sum.inl j) 1) (Finsupp.single a 1) b = 0 := by
   rw [show (Finsupp.single (Sum.inl j) 1 : RootModule Tag.D4 F) = hVec Tag.D4 F j from rfl,
-    adjMap_hVec, LinearMap.smul_apply, cartanOp_single, Finsupp.smul_apply, Finsupp.smul_apply,
-    Finsupp.single_apply, ite_eq_right hab, smul_zero, smul_zero]
+    adjMap_hVec, LinearMap.smul_apply, cartanOp_single, smul_apply, smul_apply,
+    Finsupp.single_apply, ite_eq_right hab.symm, smul_zero, smul_zero]
 
 theorem adjMap_inr_apply_single_apply {α : Fin Tag.D4.rank → ℤ} (hα : IsRoot Tag.D4 α)
     (a b : Fin d4tData.d) :
     adjMap F d4tSigns d4tData (Finsupp.single (Sum.inr ⟨α, hα⟩) 1) (Finsupp.single a 1) b =
       ((d4tSigns.sRoot α : ℤ) : F) * ((rootMat d4tData α b a : ℤ) : F) := by
-  rw [← rootVec_eq_single F hα, adjMap_rootVec, LinearMap.smul_apply, Finsupp.smul_apply,
+  rw [← LieType.Ree.rootVec_eq_single F hα, adjMap_rootVec, LinearMap.smul_apply, smul_apply,
     smul_eq_mul, rootOp_single_apply_eq_cast, rootMat, natMat_apply]
 
 theorem rootOp_single_self {γ : Fin Tag.D4.rank → ℤ} (hγ : IsRoot Tag.D4 γ) (a : Fin d4tData.d) :
@@ -111,7 +111,7 @@ theorem coeff_root_eq_zero {v : RootModule Tag.D4 F}
       _ = 1 := by rw [natSgn_mul_self, natSgn_mul_self, hrs, one_mul, one_mul]
   have hE : d4tData.rootOp F α (Finsupp.single (nIdx (dualC (rU k))) 1) (nIdx (rW k)) =
       ((natSgn (dualC (rU k)) * rS k * natSgn (rW k) : ℤ) : F) := by
-    rw [← hk, rootOp_root_d4, E_single_natIdx, ite_eq_left rfl, Finsupp.smul_apply,
+    rw [← hk, rootOp_root_d4, E_single_natIdx, ite_eq_left rfl, smul_apply,
       Finsupp.single_eq_same, smul_eq_mul, mul_one]
   have hmat : rootMat d4tData α (nIdx (rW k)) (nIdx (dualC (rU k))) ≠ 0 := by
     intro h0
@@ -119,7 +119,7 @@ theorem coeff_root_eq_zero {v : RootModule Tag.D4 F}
     rw [rootOp_single_apply_eq_cast, h0, Int.cast_zero] at hE
     exact intCast_ne_zero_of_mul_self hσ hE.symm
   have h0 := congrArg (fun u : M F => u (nIdx (rW k))) (hv _ (inBlock_single (dualC (rU k)) 1))
-  simp only [Finsupp.coe_zero, Pi.zero_apply] at h0
+  simp only [FunLike.coe_zero, Pi.zero_apply] at h0
   rw [adjMap_apply_single_apply, Finsupp.sum, Finset.sum_eq_single (Sum.inr ⟨α, hα⟩)] at h0
   · rw [adjMap_inr_apply_single_apply] at h0
     refine (mul_eq_zero.1 h0).resolve_right (mul_ne_zero ?_ ?_)

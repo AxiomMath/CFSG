@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzL316P1
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.FritzII.FzCSy3Cos
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -38,22 +39,12 @@ private theorem fzrAux_rho_sq (h : FzStr t tau lam rho Z E W Q R T) : rho ^ 2 = 
   have h' : rho ^ 2 * rho = 1 := by rw [← pow_succ, h.rho_ord]
   exact mul_eq_one_iff_eq_inv.mp h'
 
-private theorem fzrAux_conj_inv_eq (hrho : rho ^ 3 = 1) (w : G) :
-    rho * (rho * w * rho⁻¹) * rho⁻¹ = rho⁻¹ * w * rho := by
-  have h2 : rho ^ 2 = rho⁻¹ := by
-    have h' : rho ^ 2 * rho = 1 := by rw [← pow_succ, hrho]
-    exact mul_eq_one_iff_eq_inv.mp h'
-  calc rho * (rho * w * rho⁻¹) * rho⁻¹
-      = rho ^ 2 * w * (rho ^ 2)⁻¹ := by rw [pow_two]; group
-    _ = rho⁻¹ * w * (rho⁻¹)⁻¹ := by rw [h2]
-    _ = rho⁻¹ * w * rho := by group
-
 private theorem fzrAux_rho_inv_nrm_E (h : FzStr t tau lam rho Z E W Q R T) :
     ∀ e ∈ E, rho⁻¹ * e * rho ∈ E := by
   intro e he
   have h1 : rho * (rho * e * rho⁻¹) * rho⁻¹ ∈ E :=
     h.rho_nrm_E (rho * e * rho⁻¹) (h.rho_nrm_E e he)
-  rwa [fzrAux_conj_inv_eq h.rho_ord e] at h1
+  rwa [rho_conj_inv h.rho_ord e] at h1
 
 private theorem fzrAux_rho_nrm_W (h : FzStr t tau lam rho Z E W Q R T) :
     ∀ w ∈ W, rho * w * rho⁻¹ ∈ W := by

@@ -14,9 +14,6 @@ section General
 
 variable {G : Type*} [Group G]
 
-theorem le_bClosure (B L : Subgroup G) : L ≤ bClosure B L :=
-  le_iSup₂_of_le (1 : G) B.one_mem (by rw [gLBConj_one])
-
 theorem coreIn_le_glbCore [Finite G] (p k : ℕ) (P X : Subgroup G) :
     coreIn p k P X ≤ GLBCore p k P :=
   iSup₂_le fun Q hQ => inf_le_right.trans (le_sSup ⟨Q, hQ.1, hQ.2, rfl⟩)
@@ -38,11 +35,11 @@ theorem psiStarGroup_le_glbCore [Finite G] {p n : ℕ} (hp : p.Prime) {B : Subgr
   have hBC : B ≤ Subgroup.centralizer (B : Set G) := fun x hx => by
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
-    exact elemAbelian_comm hB hy hx
+    exact StandardType.a8nr_comm_of_mem hB hy hx
   refine iSup₂_le fun b hb => iSup_le fun _ => ?_
   refine sup_le (sup_le (psiOf_le_glbCore p B b) (hcore _ ?_)) (hcore _ hBC)
   intro x hx
-  exact Subgroup.mem_centralizer_singleton_iff.2 (elemAbelian_comm hB hx hb)
+  exact Subgroup.mem_centralizer_singleton_iff.2 (StandardType.a8nr_comm_of_mem hB hx hb)
 
 theorem le_glaPPrimeCoreOf_normalizer {p : ℕ} {X : Subgroup G}
     (hX : Nat.Coprime p (Nat.card X)) :

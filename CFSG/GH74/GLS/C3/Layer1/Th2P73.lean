@@ -3,22 +3,14 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.Th2L74Main
 public import CFSG.GH74.GLS.C3.Layer1.Th2CaseISyl
 public import CFSG.GH74.GLS.C3.Layer1.Th2Cent5
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
 namespace CFSG.GH74.GLS.Th2
 
 open Subgroup CFSG.ABGLocalTools CFSG.GH74.GLS
-
-theorem card_A7_eq_2520 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
-theorem lt_div_aux {X d k N : ℕ} (hd0 : 0 < d) (hdk : d ≤ k) (hX : k * (N + 1) ≤ X) :
-    N < X / d := by
-  have h1 : N + 1 ≤ X / k := (Nat.le_div_iff_mul_le (by omega)).mpr (by rw [mul_comm]; exact hX)
-  have h2 : X / k ≤ X / d := Nat.div_le_div_left hdk hd0
-  omega
 
 theorem ordA_one_ne_2520_aux (m : ℕ) : CFSG.Open.ordA 1 m ≠ 2520 := by
   unfold CFSG.Open.ordA
@@ -46,7 +38,7 @@ theorem not_nonempty_A7_of_hasL2Model {K : Subgroup G} {Pr : ℕ → Prop}
   have h1 := CFSG.GH74.card_of_lieModel_PSL (n := 2) (by norm_num) hmodel
   have h2 : Nat.card (kBar K) = 2520 := by
     rw [Nat.card_congr e.toEquiv]
-    exact card_A7_eq_2520
+    exact card_alt7
   rw [h2] at h1
   exact ordA_one_ne_2520_aux (p ^ f) (by simpa using h1.symm)
 

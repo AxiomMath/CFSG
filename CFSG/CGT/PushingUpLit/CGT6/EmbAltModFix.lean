@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbAltPerm
 public import CFSG.CGT.PushingUpLit.CGT6.EmbNatBase
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.Quasithin.Background.G6Natural
 
 public section
 
@@ -88,15 +90,6 @@ private theorem permAct_fxUnit {m : ℕ} (σ : Equiv.Perm (Fin m)) (a : Fin m) :
   funext i
   simp [G6.permAct_apply, toAdd_fxUnit, Pi.single_apply, Equiv.symm_apply_eq]
 
-private theorem fx_mul_self {m : ℕ} (x : G6.PermMod m) : x * x = 1 := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  simp only [toAdd_mul, Pi.add_apply, toAdd_one, Pi.zero_apply]
-  exact CharTwo.add_self_eq_zero _
-
-private theorem fx_inv {m : ℕ} (x : G6.PermMod m) : x⁻¹ = x :=
-  inv_eq_of_mul_eq_one_right (fx_mul_self x)
-
 private theorem fxUnit_mul_mem {m : ℕ} (a b : Fin m) :
     fxUnit a * fxUnit b ∈ G6.coreMod m := by
   rw [G6.mem_coreMod]
@@ -140,12 +133,12 @@ private theorem fxPair_mul_trans {m : ℕ} (a b c : Fin m) :
 private theorem fx_threeCycle {m : ℕ} {σ : Equiv.Perm (Fin m)} (h3 : σ.IsThreeCycle) :
     ∃ a b c : Fin m, a ≠ b ∧ a ≠ c ∧ b ≠ c ∧ σ a = b ∧ σ b = c ∧ σ c = a ∧
       ∀ i, i ≠ a → i ≠ b → i ≠ c → σ i = i := by
-  obtain ⟨a, ha⟩ : σ.support.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+  obtain ⟨a, ha⟩ : σ.supportFinset.Nonempty := by
+    rw [← Finset.ne_empty_iff_nonempty]
     intro h0
-    exact h3.ne_one (Equiv.Perm.support_eq_empty_iff.mp h0)
-  have hsupp := (Equiv.Perm.IsThreeCycle.support_eq_iff_mem_support h3).mpr ha
-  have hnd := (Equiv.Perm.IsThreeCycle.nodup_iff_mem_support h3).mpr ha
+    exact h3.ne_one (Equiv.Perm.supportFinset_eq_empty_iff.mp h0)
+  have hsupp := (Equiv.Perm.IsThreeCycle.supportFinset_eq_iff_mem_supportFinset h3).mpr ha
+  have hnd := (Equiv.Perm.IsThreeCycle.nodup_iff_mem_supportFinset h3).mpr ha
   have hpow : σ ^ 3 = 1 := by
     have := pow_orderOf_eq_one σ
     rwa [h3.orderOf] at this
@@ -156,10 +149,10 @@ private theorem fx_threeCycle {m : ℕ} {σ : Equiv.Perm (Fin m)} (h3 : σ.IsThr
     not_false_eq_true] at hnd
   obtain ⟨⟨h1, h2⟩, h3'⟩ := hnd
   refine ⟨a, σ a, σ (σ a), h1, h2, h3', rfl, rfl, hcyc, fun i hia hib hic => ?_⟩
-  have : i ∉ σ.support := by
+  have : i ∉ σ.supportFinset := by
     rw [hsupp]
     simp [hia, hib, hic]
-  exact Equiv.Perm.notMem_support.mp this
+  exact Equiv.Perm.notMem_supportFinset_iff.mp this
 
 private theorem fx_coord {m : ℕ} (σ : Equiv.Perm (Fin m)) (u : ↥(G6.coreMod m)) (i : Fin m) :
     Multiplicative.toAdd ((G6.coreAct m σ u * u⁻¹ : ↥(G6.coreMod m)) : G6.PermMod m) i =
@@ -298,7 +291,7 @@ private theorem fx_ncard_range {m : ℕ} {σ : Equiv.Perm (Fin m)} (h3 : σ.IsTh
   rw [hset, Set.ncard_insert_of_notMem (by simp [n1, n2, n3]),
     Set.ncard_insert_of_notMem (by simp [n4, n5]), Set.ncard_pair n6]
 
-private theorem fx_mem_stab {m : ℕ} {σ : alternatingGroup (Fin m)} {c : Fin m} :
+public theorem fx_mem_stab {m : ℕ} {σ : alternatingGroup (Fin m)} {c : Fin m} :
     σ ∈ altStabilizer m {c} ↔ (σ : Equiv.Perm (Fin m)) c = c := by
   simp only [altStabilizer, Subgroup.mem_iInf, MulAction.mem_stabilizer_iff, Finset.mem_singleton,
     forall_eq]
@@ -339,22 +332,12 @@ private theorem permAct_fxWc {m : ℕ} {σ : Equiv.Perm (Fin m)} {c : Fin m} (h�
   simp only [G6.permAct_apply, toAdd_fxWc]
   exact if_congr this rfl rfl
 
-private theorem fx_exists_two_off {m : ℕ} (hm : 5 ≤ m) (i j c : Fin m) :
-    ∃ l n : Fin m, l ≠ n ∧ l ≠ i ∧ l ≠ j ∧ l ≠ c ∧ n ≠ i ∧ n ≠ j ∧ n ≠ c := by
-  have hcard : 1 < ({i, j, c} : Finset (Fin m))ᶜ.card := by
-    rw [Finset.card_compl, Fintype.card_fin]
-    have := Finset.card_le_three (a := i) (b := j) (c := c)
-    omega
-  obtain ⟨l, hl, n, hn, hln⟩ := Finset.one_lt_card.mp hcard
-  simp only [Finset.mem_compl, Finset.mem_insert, Finset.mem_singleton, not_or] at hl hn
-  exact ⟨l, n, hln, hl.1, hl.2.1, hl.2.2, hn.1, hn.2.1, hn.2.2⟩
-
 private theorem fx_exists_stab {m : ℕ} (hm : 5 ≤ m) {c i j : Fin m} (hi : i ≠ c) (hj : j ≠ c) :
     ∃ σ : alternatingGroup (Fin m), (σ : Equiv.Perm (Fin m)) c = c ∧
       (σ : Equiv.Perm (Fin m)) i = j := by
   by_cases hij : i = j
   · exact ⟨1, rfl, hij⟩
-  obtain ⟨l, n, hln, hli, hlj, hlc, hni, hnj, hnc⟩ := fx_exists_two_off hm i j c
+  obtain ⟨l, n, hln, hli, hlj, hlc, hni, hnj, hnc⟩ := exists_two_off hm i j c
   refine ⟨⟨Equiv.swap i j * Equiv.swap l n, ?_⟩, ?_, ?_⟩
   · simp [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, hij, hln]
   · show (Equiv.swap i j) ((Equiv.swap l n) c) = c

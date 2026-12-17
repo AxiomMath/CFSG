@@ -1,8 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineJTwoSylow
-public import Certificates.Certificate3966
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import Certificates.Kernel.Sporadic.OddCore.J2EAChecks
+public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineJTwoCertData
 
 public section
 
@@ -19,10 +21,10 @@ section Tables
 variable {n : ℕ}
 
 theorem card_support_eq_movedCount {T : Table} {g : Perm (Fin n)} (hT : Rep n T g) :
-    g.support.card = movedCount n T := by
+    g.supportFinset.card = movedCount n T := by
   classical
-  have h1 : g.support.card = ∑ i : Fin n, if ap T i.val ≠ i.val then 1 else 0 := by
-    rw [Equiv.Perm.support, Finset.card_filter]
+  have h1 : g.supportFinset.card = ∑ i : Fin n, if ap T i.val ≠ i.val then 1 else 0 := by
+    rw [Equiv.Perm.supportFinset, Finset.card_filter]
     refine Finset.sum_congr rfl fun i _ => ?_
     have := hT i.val i.isLt
     rw [idx_of_lt _ i.isLt] at this
@@ -36,7 +38,7 @@ theorem card_support_eq_movedCount {T : Table} {g : Perm (Fin n)} (hT : Rep n T 
 
 theorem invoOK_of_mul_self {T : Table} {g : Perm (Fin n)} (hT : Rep n T g) (h : g * g = 1) :
     invoOK n T = true := by
-  rw [invoOK, allIn_eq_true]
+  rw [invoOK, KS.PK.mth_allIn_iff]
   intro i _ hi
   rw [beq_iff_eq, hT i hi, hT _ (idx_lt g hi), ← idx_mul, h, idx_one]
 
@@ -45,15 +47,6 @@ end Tables
 section Exponent
 
 variable {G : Type*} [Group G]
-
-theorem mul_comm_of_exp_two {W : Subgroup G} (hW2 : ∀ w ∈ W, w * w = 1) {v w : G} (hv : v ∈ W)
-    (hw : w ∈ W) : v * w = w * v := by
-  have h1 : v * w * (v * w) = 1 := hW2 _ (W.mul_mem hv hw)
-  have h2 : v * w * (w * v) = 1 := by
-    rw [mul_assoc, ← mul_assoc w w v, hW2 w hw, one_mul, hW2 v hv]
-  calc v * w = v * w * (v * w * (w * v)) := by rw [h2, mul_one]
-    _ = v * w * (v * w) * (w * v) := (mul_assoc (v * w) (v * w) (w * v)).symm
-    _ = w * v := by rw [h1, one_mul]
 
 theorem card_le_length_of_forall (W : Subgroup G) {α : Type*} (L : List α) (f : α → G)
     (h : ∀ v ∈ W, ∃ y ∈ L, v = f y) : Nat.card W ≤ L.length := by
@@ -128,7 +121,7 @@ theorem mul_mem_of_idxClosedOK (hD : TableEnum n S P sift E) {I : List ℕ}
   obtain ⟨hlt, hcl⟩ := h
   refine ⟨hlt, fun y hy z hz => ?_⟩
   obtain ⟨t, ht, he⟩ := hcl y hy z hz
-  exact ⟨t, ht, (tblEq_iff_eq (Rep.compT (hD.rep y (hlt y hy)) (hD.rep z (hlt z hz)))
+  exact ⟨t, ht, (KS.Tbl.tblEq_iff_eq (Rep.compT (hD.rep y (hlt y hy)) (hD.rep z (hlt z hz)))
     (hD.rep t (hlt t ht))).1 he⟩
 
 theorem mem_union_of_eaCountOK (hD : TableEnum n S P sift E) {I₁ I₂ : List ℕ}
@@ -160,7 +153,7 @@ theorem mem_union_of_eaCountOK (hD : TableEnum n S P sift E) {I₁ I₂ : List �
     refine ⟨y, ?_, (tablePerm_eq hyv).symm⟩
     simp only [centInvolIdx, List.mem_filter, List.mem_range, Bool.and_eq_true]
     exact ⟨hy, ⟨(hD.sift _ _ hyv).2 (hWP hv), invoOK_of_mul_self hyv (hW2 v hv)⟩,
-      (commTT_iff hyv hiw).2 (mul_comm_of_exp_two hW2 hv hw)⟩
+      (commTT_iff hyv hiw).2 (comm_of_sq hW2 hv hw)⟩
   omega
 
 theorem eq_listed_of_checks (hD : TableEnum n S P sift E) {I₁ I₂ : List ℕ}
@@ -203,7 +196,7 @@ theorem supportInput_of_checks (hD : TableEnum n S P sift E) {I₁ I₂ : List �
     {W : Subgroup (Perm (Fin n))} (hWS : W ≤ S) (hWP : W ≤ P) (hW16 : Nat.card W = 16)
     (hW2 : ∀ w ∈ W, w * w = 1) (hWx : ∀ w ∈ W, x * w * x⁻¹ ∈ W) :
     ∃ a ∈ W, ∃ b ∈ W, a * x = x * a ∧ b * x = x * b ∧ a ≠ 1 ∧ b ≠ 1 ∧
-      a.support.card ≠ b.support.card := by
+      a.supportFinset.card ≠ b.supportFinset.card := by
   obtain ⟨I, hI, hlt, hWI, hIW⟩ :=
     eq_listed_of_checks hD hl₁ hl₂ hc₁ hc₂ hcount hWS hWP hW16 hW2
   obtain ⟨m, hm, hmx⟩ := hD.cov x hxS
@@ -220,7 +213,7 @@ theorem supportInput_of_checks (hD : TableEnum n S P sift E) {I₁ I₂ : List �
     simp only [idxNormOK, List.all_eq_true, List.any_eq_true]
     intro y hy
     obtain ⟨t, ht, hte⟩ := hWI _ (hWx _ (hIW y hy))
-    refine ⟨t, ht, (tblEq_iff_eq (Rep.compT hmx (hD.rep y (hlt y hy)))
+    refine ⟨t, ht, (KS.Tbl.tblEq_iff_eq (Rep.compT hmx (hD.rep y (hlt y hy)))
       (Rep.compT (hD.rep t (hlt t ht)) hmx)).2 ?_⟩
     rw [← hte]
     group
@@ -275,19 +268,19 @@ theorem enum_of_sylowOK {n cap : ℕ} (hn : n < 2 ^ 32) {pg pgInv : Array Table}
 
 theorem j2EAClosedOne_check :
     idxClosedOK 315 j2SylEnum j2EAIdxOne = true :=
-  Certificates.certificate3966.1
+  CertificateChecks.KernelSpor.J2EA.cert3966.1
 
 theorem j2EAClosedTwo_check :
     idxClosedOK 315 j2SylEnum j2EAIdxTwo = true :=
-  Certificates.certificate3966.2.1
+  CertificateChecks.KernelSpor.J2EA.cert3966.2.1
 
 theorem j2EACount_check :
     eaCountOK 315 j2Sift j2SylEnum j2EAIdxOne j2EAIdxTwo = true :=
-  Certificates.certificate3966.2.2.1
+  CertificateChecks.KernelSpor.J2EA.cert3966.2.2.1
 
 theorem j2EASupport_check :
     eaSupportOK 315 j2Sift j2SylEnum j2EAIdxOne j2EAIdxTwo = true :=
-  Certificates.certificate3966.2.2.2
+  CertificateChecks.KernelSpor.J2EA.cert3966.2.2.2
 
 section J2
 

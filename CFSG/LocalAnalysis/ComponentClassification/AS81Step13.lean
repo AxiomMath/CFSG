@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Step13Basic
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Cover
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoL3FourE16
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec3Config
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -31,7 +35,7 @@ theorem le_sup_centralizer_of_sixteen_le {d : L34E16Cert}
   have hE'card : Nat.card E' = Nat.card E := by
     rw [hE']
     exact Nat.card_congr (subgroupOfEquivOfLe hEN).toEquiv
-  have hE'e : IsElemAbelian 2 E' := hE' ▸ isElemAbelian_subgroupOf hE _
+  have hE'e : IsElemAbelian 2 E' := hE' ▸ LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.r1fo_isElemAbelian_subgroupOf hE _
   have hker : Nat.card (ψ.comp E'.subtype).ker ≤ Nat.card Q := by
     have hι : Function.Injective ((normalizer (B : Set G)).subtype.comp E'.subtype) :=
       (normalizer (B : Set G)).subtype_injective.comp E'.subtype_injective
@@ -41,7 +45,7 @@ theorem le_sup_centralizer_of_sixteen_le {d : L34E16Cert}
       exact ⟨(hE'mem _).mp z.2, (hψ.eq_one_iff _).mp (MonoidHom.mem_ker.mp hz)⟩
     rw [← card_map_of_injective hι]
     exact AschbacherTheorem3.card_le_of_isSylowOf hQ
-      ((isPGroup_two_of_isElemAbelian hE).to_le (hle.trans inf_le_left)) (hle.trans inf_le_right)
+      ((LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hE).to_le (hle.trans inf_le_left)) (hle.trans inf_le_right)
   have h1 := Subgroup.card_ker_mul_card_range (ψ.comp E'.subtype)
   rw [MonoidHom.range_comp, range_subtype, hE'card] at h1
   have hV : IsElemAbelian 2 (E'.map ψ) := RankTwoSporadic.isElemAbelian_map hE'e ψ
@@ -81,7 +85,7 @@ theorem mem_of_mem_centralizer_of_isPGroup {A R : Subgroup G}
   have hsup : R ⊔ zpowers z = R :=
     hR.eq_of_le le_sup_left (sup_le hR.le (zpowers_le.mpr hzK))
       (hR.isPGroup.to_sup_of_normal_left' h2 hzN)
-  exact hsup ▸ mem_sup_right (mem_zpowers _)
+  exact hsup ▸ Subgroup.mem_sup_right (mem_zpowers _)
 
 omit [Finite G] in
 theorem centerIn_map_subtype_le {A : Subgroup G} (T : Subgroup ↥A) :
@@ -129,7 +133,7 @@ theorem exists_sylow_centerIn_eq (h11 : Step11) {d : L34E16Cert}
   have hRgAR : rightConjugate R g ≤ A ⊔ R := hle g hg hgc
   have hstd := hB.hyp.standard
   have hAperf : commutator ↥A = ⊤ := hstd.1.1
-  have hKte := AS76b.tightlyEmbedded_centralizer hstd
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hstd
   have hNK := AS76b.normalizer_centralizer_eq hstd
   have hgK : g ∉ normalizer (centralizer (A : Set G) : Set G) := hNK ▸ hg
   have hRA : R ≤ centralizer (A : Set G) := hR.le
@@ -140,7 +144,7 @@ theorem exists_sylow_centerIn_eq (h11 : Step11) {d : L34E16Cert}
   have hKg : rightConjugate (centralizer (A : Set G)) g =
       centralizer (rightConjugate A g : Set G) := AschbacherTheorem3.rightConjugate_centralizer A g
   have hRg : IsSylowOf 2 (rightConjugate R g) (centralizer (rightConjugate A g : Set G)) :=
-    hKg ▸ AschbacherTheorem3.isSylowOf_rightConjugate hR g
+    hKg ▸ RankTwoSporadic.J2End.isSylowOf_conj hR g
   have hRge : IsElemAbelian 2 (rightConjugate R g) := isElemAbelian_rightConjugate hRe g
   have hRgcard : Nat.card (rightConjugate R g) = Nat.card R := rightConjugate_card R g
   have hRRg : R ⊓ rightConjugate R g = ⊥ := by
@@ -191,11 +195,11 @@ theorem exists_sylow_centerIn_eq (h11 : Step11) {d : L34E16Cert}
   obtain ⟨D, hD, hRgD, hDx⟩ :=
     exists_isSylowOf_le_centralizer_of_le hD₁ hD₁x hRg.isPGroup hRgAR hRgx
   have hKgte : TightlyEmbedded (centralizer (rightConjugate A g : Set G)) :=
-    hKg ▸ RankTwoSporadic.tightlyEmbedded_rightConjugate' hKte g
+    hKg ▸ StandardSubgroupAPI.tightlyEmbedded_rightConjugate hKte g
   have hNKg : normalizer (centralizer (rightConjugate A g : Set G) : Set G) =
       normalizer (rightConjugate A g : Set G) := by
-    rw [← hKg, ← AschbacherTheorem3.rightConjugate_normalizer, hNK,
-      AschbacherTheorem3.rightConjugate_normalizer]
+    rw [← hKg, ← rightConjugate_normalizer, hNK,
+      rightConjugate_normalizer]
   have hDN : D ≤ normalizer (rightConjugate A g : Set G) := by
     intro d hd
     rw [← hNKg]
@@ -227,7 +231,7 @@ theorem exists_sylow_centerIn_eq (h11 : Step11) {d : L34E16Cert}
       obtain ⟨⟨h, hh, rfl⟩, hhR⟩ := hy
       refine ⟨h, ⟨hHT hh, mem_center_iff.mpr fun a => ?_⟩, rfl⟩
       exact Subtype.ext (mem_centralizer_iff.mp (hRA hhR) a a.2)
-    have hprod := card_sup_mul_card_inf (H := H.map A.subtype) (R := R)
+    have hprod := card_sup_mul_card_inf_ch62 (A := H.map A.subtype) (C := R)
       ((le_centralizer_iff.mp hH'R).trans (Subgroup.centralizer_le_normalizer _))
     rw [card_map_of_injective A.subtype_injective, hHc] at hprod
     have hpos : 0 < Nat.card c.π.ker := Nat.card_pos
@@ -298,7 +302,7 @@ theorem exists_sylow_centerIn_eq (h11 : Step11) {d : L34E16Cert}
       (le_centralizer_iff.mp
         (((inf_le_left : centerIn ((T : Subgroup ↥A).map A.subtype) ≤ _).trans
           (map_subtype_le _)).trans hAR)).trans (Subgroup.centralizer_le_normalizer _)
-    have hprod := card_sup_mul_card_inf hZR
+    have hprod := card_sup_mul_card_inf_ch62 hZR
     have hpos : 0 < Nat.card (centerIn ((T : Subgroup ↥A).map A.subtype) ⊓ R :
         Subgroup G) := Nat.card_pos
     have h1 : Nat.card (centerIn ((T : Subgroup ↥A).map A.subtype) ⊔ R : Subgroup G) *
@@ -358,7 +362,7 @@ theorem step13L34_of (h11 : Step11) {d : L34E16Cert}
   have hKg : rightConjugate (centralizer (A : Set G)) g =
       centralizer (rightConjugate A g : Set G) := AschbacherTheorem3.rightConjugate_centralizer A g
   have hRg : IsSylowOf 2 (rightConjugate R g) (centralizer (rightConjugate A g : Set G)) :=
-    hKg ▸ AschbacherTheorem3.isSylowOf_rightConjugate hR g
+    hKg ▸ RankTwoSporadic.J2End.isSylowOf_conj hR g
   have hRge : IsElemAbelian 2 (rightConjugate R g) := isElemAbelian_rightConjugate hRe g
   have hRgc : ∀ u ∈ rightConjugate R g, ∀ v ∈ rightConjugate R g, u * v = v * u :=
     fun u hu v hv => congrArg Subtype.val (hRge.1.is_comm.comm ⟨u, hu⟩ ⟨v, hv⟩)

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbCbTwoUniq
 public import CFSG.CGT.PushingUpLit.CGT6.EmbCbTwoMod
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -42,10 +43,6 @@ private theorem cbtm_comm {ι : Type} {ω : ι → V} {R : Subgroup V}
   rcases hs with ⟨i, rfl⟩ | hs
   · rw [MulAut.mul_apply, MulAut.mul_apply, hg, hf, hf, hg, hστ]
   · rw [MulAut.mul_apply, MulAut.mul_apply, hgR s hs, hfR s hs, hgR s hs]
-
-private theorem cbtm_sq (hV : ∀ v : V, v ^ 2 = 1) (v : V) : v * v = 1 := by
-  rw [← pow_two]
-  exact hV v
 
 namespace CbtLift
 
@@ -126,7 +123,7 @@ private theorem cbtm_v₁_eq :
     K.L₁.vvec = cbtmOmega K (Sum.inr (false, false)) * cbtmOmega K (Sum.inr (false, true)) := by
   rw [cbtm_omega_c11, cbtm_omega_c12]
   calc K.L₁.vvec = K.L₁.vvec * (K.L₂.vvec * K.L₂.vvec) := by
-        rw [cbtm_sq K.hV, mul_one]
+        rw [mul_self_eq_one' K.hV, mul_one]
     _ = K.L₁.D.w K.L₁.D.a * K.L₂.vvec * (K.L₁.D.w K.L₁.D.b * K.L₂.vvec) := by
         unfold CbtLift.vvec
         ac_rfl
@@ -135,7 +132,7 @@ private theorem cbtm_v₂_eq :
     K.L₂.vvec = cbtmOmega K (Sum.inr (true, false)) * cbtmOmega K (Sum.inr (true, true)) := by
   rw [cbtm_omega_c21, cbtm_omega_c22]
   calc K.L₂.vvec = K.L₂.vvec * (K.L₁.vvec * K.L₁.vvec) := by
-        rw [cbtm_sq K.hV, mul_one]
+        rw [mul_self_eq_one' K.hV, mul_one]
     _ = K.L₂.D.w K.L₂.D.a * K.L₁.vvec * (K.L₂.D.w K.L₂.D.b * K.L₁.vvec) := by
         unfold CbtLift.vvec
         ac_rfl
@@ -205,7 +202,7 @@ private theorem cbtm_closure (hrel : CbtRel K) :
       rw [← hi]
       exact hω i
     have h2 : K.L₁.D.w s = (K.L₁.D.w s * K.L₂.vvec) * K.L₂.vvec := by
-      rw [mul_assoc, cbtm_sq K.hV, mul_one]
+      rw [mul_assoc, mul_self_eq_one' K.hV, mul_one]
     rw [SetLike.mem_coe, h2]
     exact mul_mem h1 hv₂
   have hW₂ : commV X₂ ≤ H := by
@@ -216,7 +213,7 @@ private theorem cbtm_closure (hrel : CbtRel K) :
       rw [← hi]
       exact hω i
     have h2 : K.L₂.D.w s = (K.L₂.D.w s * K.L₁.vvec) * K.L₁.vvec := by
-      rw [mul_assoc, cbtm_sq K.hV, mul_one]
+      rw [mul_assoc, mul_self_eq_one' K.hV, mul_one]
     rw [SetLike.mem_coe, h2]
     exact mul_mem h1 hv₁
   rw [eq_top_iff, ← hrel.V_eq]

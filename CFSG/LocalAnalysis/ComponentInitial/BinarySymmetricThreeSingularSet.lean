@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymmetricThreeBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -25,16 +27,10 @@ namespace BinarySymThreeSingular
 theorem det_eq_symDet (B : 𝕍) : (B : M₃).det = symDet B :=
   det_eq_binarySymDetThree B.2
 
-theorem add_self_eq_zero' (B : 𝕍) : B + B = 0 :=
-  Subtype.ext (binary_add_self _)
-
 theorem mem_singularShift_iff (B : 𝕍) (ε : ZMod 2) :
     (B, ε) ∈ binarySymThreeSingularShift ↔ ε = 1 ∧ symDet B = 0 := by
   rw [← det_eq_symDet]
   rfl
-
-theorem eq_of_eq_zero_iff : ∀ a b : ZMod 2, (a = 0 ↔ b = 0) → a = b := by
-  decide
 
 theorem exists_singular_add : ∀ B : 𝕍, ∃ S : 𝕍, symDet S = 0 ∧ symDet (B + S) = 0 := by
   decide
@@ -118,7 +114,7 @@ theorem snd_apply (he : ∀ x, e x ∈ binarySymThreeSingularShift ↔ x ∈ bin
     have hsum : ((S, 1) : 𝕍 × ZMod 2) + (B + S, 1) = (B, 0) := by
       refine Prod.ext ?_ (show (1 : ZMod 2) + 1 = 0 from rfl)
       change S + (B + S) = B
-      rw [add_left_comm, add_self_eq_zero', add_zero]
+      rw [add_left_comm, symThree_add_self, add_zero]
     rw [← hsum, map_add, Prod.snd_add, hsnd S hS, hsnd (B + S) hBS]
     decide
   obtain ⟨B, ε⟩ := x
@@ -223,7 +219,7 @@ theorem image_altShift : ⇑e '' binarySymThreeAltShift = binarySymThreeAltShift
       exact add_mem hU hD
     obtain ⟨U', hU', hLU'⟩ := exists_mem_alt_linPart_eq he hUD
     refine ⟨(U', 1), ⟨hU', rfl⟩, ?_⟩
-    rw [apply_one he, hLU', add_assoc, add_self_eq_zero', add_zero]
+    rw [apply_one he, hLU', add_assoc, symThree_add_self, add_zero]
 
 end Automorphism
 

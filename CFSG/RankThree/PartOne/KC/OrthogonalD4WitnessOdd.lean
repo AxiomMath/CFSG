@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.SteinbergR3ECAOddD4Centralizer
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessTransport
 public import CFSG.RankThree.PartOne.KC.OrthogonalD4WitnessSim
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -73,7 +75,7 @@ theorem odd_D4_fixed_derived_component_point_family_witness (G : Type) [Group G]
   have hodd : Odd (Nat.card K) := by
     rw [hK]
     exact (hℓp.odd_of_ne_two hℓ).pow
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_odd_card' hodd
   have hpl : p ≠ ringChar K := by
     rw [hchar]
     exact hpℓ
@@ -107,7 +109,7 @@ theorem odd_D4_fixed_derived_component_point_family_witness (G : Type) [Group G]
       (Pi.single (Sum.inl 0) 1 + Pi.single (Sum.inr 0) 1))
       (reindexVectorEquiv (plusIndexEquiv 4)
         (Pi.single (Sum.inl 1) 1 + Pi.single (Sum.inr 1) 1)) = 0 := by
-    rw [CFSG.RankThree.EvenD4Centralizer.polar_map_isometry
+    rw [polar_iso
       (reindexVectorEquiv (K := K) (plusIndexEquiv 4)) hr, polar_single_add_single]
     simp
   have hg : ∀ u ∈ matrixFixedSpace x.val, ∀ v ∈ matrixFixedSpace x.val,

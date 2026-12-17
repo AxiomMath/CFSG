@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.SylowAutConj
 public import CFSG.Open.LocalVocabulary
 import CFSG.GroupTheory.ElementaryAbelianTransport
 import CFSG.GroupTheory.ConjMulPowCyclic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -43,15 +44,6 @@ theorem U45KeyDvdConcl.of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃*
 section
 
 variable {X : Type*} [Group X]
-
-private theorem inner_range_normal : ((MulAut.conj : X →* MulAut X).range).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  obtain ⟨x, rfl⟩ := hn
-  have hconj : g * MulAut.conj x * g⁻¹ = MulAut.conj (g x) := by
-    ext y
-    simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-    rw [show g (g⁻¹ y) = y from MulEquiv.apply_symm_apply g y]
-  exact ⟨g x, hconj.symm⟩
 
 private theorem comap_conj_eq_of_conj
     {φ : MulAut X} {P₀ B₀ : Subgroup X} {R' R'' : Subgroup (MulAut X)} {y : X}
@@ -234,7 +226,7 @@ private theorem card_le_mul_card_comap_conj {p : ℕ} [Fact p.Prime] {Φ : MulAu
     Nat.card R ≤ p * Nat.card (R.comap (MulAut.conj : X →* MulAut X)) := by
   classical
   let Inn : Subgroup (MulAut X) := (MulAut.conj : X →* MulAut X).range
-  have hInn : Inn.Normal := inner_range_normal
+  have hInn : Inn.Normal := mulAut_conj_range_normal
   let Q := MulAut X ⧸ Inn
   have hQcyc : IsCyclic Q := by
     rw [isCyclic_iff_exists_zpowers_eq_top]

@@ -3,6 +3,8 @@ module
 public import Mathlib
 public import Certificates.Data.CFSGNative.HS.SmallF2
 public import CFSG.Blueprint.NativeSporadic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Blueprint.NativeSporadic_3
 
 public section
 
@@ -146,21 +148,12 @@ theorem rowsMatrix_powRows (d : ℕ) (M : Array ℕ) (e : ℕ) :
   | zero => rw [pow_zero]; exact rowsMatrix_idRows d
   | succ e ih => rw [powRows, rowsMatrix_mulRows, ih, pow_succ]
 
-theorem wsChar_eq_asciiWhitespace' :
-    Th.Native.wsChar = CFSG.Blueprint.NativeSporadic.asciiWhitespace := by
-  funext c; unfold Th.Native.wsChar; rfl
-
 theorem decode_apply_eq_decodeEntries' (d : ℕ) (s : String) (i j : Fin d) :
     CFSG.Blueprint.NativeSporadic.decode 2 d 1 s i j =
       (((Th.Native.decodeEntries s)[i.val * d + j.val]?.getD 0 : ℕ) : ZMod 2) := by
   unfold Th.Native.decodeEntries
-  rw [wsChar_eq_asciiWhitespace']
+  rw [J3.wsChar_eq_asciiWhitespace]
   rfl
-
-private theorem natCast_zmod_two' (n : ℕ) :
-    (n : ZMod 2) = if (n % 2 == 1) = true then 1 else 0 := by
-  rw [← ZMod.natCast_mod]
-  rcases Nat.mod_two_eq_zero_or_one n with h | h <;> simp [h]
 
 theorem rowsMatrix_rowsOfPayload (d : ℕ) (s : String) :
     rowsMatrix d (rowsOfPayload d s) = CFSG.Blueprint.NativeSporadic.decode 2 d 1 s := by
@@ -171,3 +164,72 @@ theorem rowsMatrix_rowsOfPayload (d : ℕ) (s : String) :
   rw [toVecD_ofBits, List.getElem?_toArray, natCast_zmod_two']
 
 end CFSG.Sporadic.SmallF2
+
+end
+
+namespace CFSG.Sporadic.Co1.Module.Odd
+open CFSG.Sporadic.SmallF2
+
+public theorem toVecD_image_Iio : toVecD 24 '' Set.Iio (2 ^ 24) = Set.univ := by
+  have hinj : Set.InjOn (toVecD 24) (Set.Iio (2 ^ 24)) :=
+    fun x hx y hy h => toVecD_injective hx hy h
+  refine Set.eq_of_subset_of_ncard_le (Set.subset_univ _) ?_ Set.finite_univ
+  rw [Set.ncard_univ, Set.InjOn.ncard_image hinj, Set.ncard_Iio_nat]
+  simp [Nat.card_eq_fintype_card, ZMod.card]
+
+end CFSG.Sporadic.Co1.Module.Odd
+
+namespace CFSG.Monster.B.TwoA.Fischer.Cert
+open CFSG.Sporadic.SmallF2
+open scoped Matrix
+
+public theorem toVecD_one_shiftLeft (d : ℕ) (i : Fin d) : toVecD d (1 <<< (i : ℕ)) = Pi.single i 1 := by
+  funext j
+  rw [toVecD_apply, Nat.one_shiftLeft, Nat.testBit_two_pow, Pi.single_apply]
+  by_cases h : j = i
+  · subst h
+    simp
+  · have h' : (i : ℕ) ≠ j := fun e => h (Fin.ext e.symm)
+    simp [h, h']
+
+end CFSG.Monster.B.TwoA.Fischer.Cert
+
+namespace CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T
+open CFSG.Sporadic.SmallF2
+
+public theorem _root_.CFSG.HardMathSupport.Dickson.I271.TabCo1.toVecD_shiftLeft24 (i : Fin 24) : toVecD 24 (1 <<< i.val) = Pi.single i 1 := by
+  funext j
+  rw [toVecD_apply, Nat.one_shiftLeft, Nat.testBit_two_pow]
+  by_cases h : i = j
+  · subst h
+    simp
+  · have h' : i.val ≠ j.val := fun e => h (Fin.ext e)
+    simp [h', Ne.symm h]
+
+end CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co1T
+
+namespace CFSG.KC.Co1Orb
+open CFSG.Sporadic.SmallF2
+open CFSG.Sporadic.SmallF2.Native
+
+public theorem _root_.CFSG.Sporadic.Co1.Module.transposeRows_lt (M : Array Nat) (j : Nat) :
+    (CFSG.Sporadic.SmallF2.Native.transposeRows 24 M)[j]?.getD 0 < 2 ^ 24 := by
+  unfold CFSG.Sporadic.SmallF2.Native.transposeRows
+  by_cases hj : j < 24
+  · simp only [Array.getElem?_ofFn, hj, ↓reduceDIte, Option.getD_some]
+    exact ofBits_lt _ _
+  · simp [hj]
+
+end CFSG.KC.Co1Orb
+
+namespace CFSG.KS.SporSch.M24.RigL
+open CFSG.Sporadic.SmallF2.Native
+
+public theorem _root_.CFSG.KC.Co2SmithS.ofBits8_lt (f : Nat → Bool) : ofBits 8 f < 2 ^ 8 := by
+  apply Nat.lt_pow_two_of_testBit
+  intro i hi
+  rw [CFSG.Sporadic.SmallF2.ofBits_testBit]
+  have : ¬ i < 8 := by omega
+  simp [this]
+
+end CFSG.KS.SporSch.M24.RigL

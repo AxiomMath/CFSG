@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Defs
 public import CFSG.RankThree.PGroups.MaximalNormalElementaryCentralizer
 public import CFSG.Sporadic.Schreier.RuElemAut
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -372,7 +374,7 @@ theorem transport {p k : ℕ} [hp : Fact p.Prime] {A E : Subgroup G}
   have hcomm : ∀ a b : E, a * b = b * a := fun a b => mul_comm' a b
   have hpow : ∀ a : E, a ^ p = 1 := fun a => Subtype.ext (by simpa using hE.2 a a.2)
   obtain ⟨φ⟩ :=
-    CFSG.Sporadic.RuSchreier.ru_nonempty_mulEquiv_of_elementary (p := p) hcomm hpow hEc
+    nonempty_mulEquiv_of_elementary (p := p) hcomm hpow hEc
   let c : A →* Matrix.GeneralLinearGroup (Fin k) (ZMod p) :=
     (CFSG.Sporadic.RuSchreier.ruMulAutEquivGL (p := p) k).toMonoidHom.comp
       ((MulAut.congr φ).toMonoidHom.comp (conjAct A E hnorm))
@@ -430,7 +432,7 @@ theorem exists_max_normal_ea (R : Subgroup G) (p : ℕ) :
   classical
   let S : Set (Subgroup G) := {B | B ≤ R ∧ NormIn R B ∧ IsElemAbelian p B}
   have hS : S.Nonempty := ⟨⊥, bot_le, fun g _ x hx => by
-      rw [Subgroup.mem_bot.1 hx]; simp, isElemAbelian_bot p⟩
+      rw [Subgroup.mem_bot.1 hx]; simp, UniquenessCase.PartOne.Section8.isElemAbelian_bot_aux p⟩
   obtain ⟨E0, hE0S, hmax⟩ := Set.exists_max_image S (fun B : Subgroup G => Nat.card B) (Set.toFinite S) hS
   exact ⟨E0, hE0S.1, hE0S.2.1, hE0S.2.2, fun B hBR hBn hBa => hmax B ⟨hBR, hBn, hBa⟩⟩
 

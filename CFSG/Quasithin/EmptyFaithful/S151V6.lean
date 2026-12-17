@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S151V5
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
 
 public section
 
@@ -15,7 +18,7 @@ theorem inf_blockQ_le_blockU {L V : Subgroup G} (hcomm : ∀ a ∈ V, ∀ b ∈ 
     (hcL : c ∈ L) (hcV : ∀ a ∈ V, c * a * c⁻¹ ∈ V) (hfpf : ∀ a ∈ V, c * a * c⁻¹ = a → a = 1) :
     V ⊓ blockQ L ≤ blockU L := by
   have hQ : ∀ a ∈ V ⊓ blockQ L, c * a * c⁻¹ ∈ V ⊓ blockQ L := fun a ha =>
-    ⟨hcV a ha.1, (Subgroup.mem_normalizer_iff.mp (L_le_normalizer_blockQ L hcL) a).mp ha.2⟩
+    ⟨hcV a ha.1, (Subgroup.mem_normalizer_iff.mp (ASInputs.C113.L_le_normalizer_blockQ L hcL) a).mp ha.2⟩
   have hsurj := (fpf_iff_surj (E := V ⊓ blockQ L) (fun a ha b hb => hcomm a ha.1 b hb.1) hQ).mp
     (fun a ha h => hfpf a ha.1 h)
   intro a ha
@@ -79,7 +82,7 @@ theorem blockV2_six_false (hK : KnownFacts15122Types) {T Mc M Z₁ Z₂ V₁ V�
   obtain ⟨hZ₂V₂, -, hZ₂Q, hsyl, hfix⟩ := z2_facts hK h15 hc hb h6.not_seven
   have hr := hS.ranks_six ⟨3, Or.inl rfl, h6⟩
   have hcomm : ∀ a ∈ V₂, ∀ b ∈ V₂, a * b = b * a := by
-    have hV2ab : IsElemAbelian 2 V₂ := isElemAbelian_mono151 hS.v2_le (hS.V_isElemAbelian hq hMf)
+    have hV2ab : IsElemAbelian 2 V₂ := HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le hS.v2_le (hS.V_isElemAbelian hq hMf)
     intro a ha b hb'
     have := hV2ab.1
     have h1 := mul_comm' (⟨a, ha⟩ : V₂) ⟨b, hb'⟩
@@ -101,7 +104,7 @@ theorem blockV2_seven_false (hK : KnownFacts15122Types) {T Mc M Z₁ Z₂ V₁ V
   obtain ⟨hY₀L, -, hnorm, c, hcY, hfpf⟩ := v2_data hK h15 hc hb
   obtain ⟨e, β, hs⟩ := exists_lnStr hb
   have hcomm : ∀ a ∈ V₂, ∀ b ∈ V₂, a * b = b * a := by
-    have hV2ab : IsElemAbelian 2 V₂ := isElemAbelian_mono151 hS.v2_le (hS.V_isElemAbelian hq hMf)
+    have hV2ab : IsElemAbelian 2 V₂ := HardMathSupport.Solomon.Proving.isElemAbelian_two_of_le hS.v2_le (hS.V_isElemAbelian hq hMf)
     intro a ha b hb'
     have := hV2ab.1
     have h1 := mul_comm' (⟨a, ha⟩ : V₂) ⟨b, hb'⟩

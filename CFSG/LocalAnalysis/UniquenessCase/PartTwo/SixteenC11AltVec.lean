@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11A11Coord
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -62,11 +63,6 @@ theorem s16c11_alt_cls_surjective (n : ℕ) (q : (FFModel.altDn n).Mod) :
 private lemma s16c11_altvec_toAdd_allOnes_zpow (n : ℕ) (k : ℤ) (i : Fin n) :
     Multiplicative.toAdd (G6.allOnes n ^ k) i = k • (1 : ZMod 2) := by
   rw [toAdd_zpow, Pi.smul_apply, G6.allOnes, toAdd_ofAdd]
-
-private lemma s16c11_altvec_toAdd_mul_inv (n : ℕ) (x y : Fin n → ZMod 2) (i : Fin n) :
-    Multiplicative.toAdd ((Multiplicative.ofAdd x)⁻¹ * Multiplicative.ofAdd y) i =
-      - x i + y i := by
-  rw [toAdd_mul, Pi.add_apply, toAdd_inv, toAdd_ofAdd, toAdd_ofAdd, Pi.neg_apply]
 
 theorem s16c11_alt_cls_eq_iff {n : ℕ} {x y : Fin n → ZMod 2} (hx : ∑ i, x i = 0)
     (hy : ∑ i, y i = 0) : S16C11AltCls n x = S16C11AltCls n y ↔ S16C11AltEqv x y := by

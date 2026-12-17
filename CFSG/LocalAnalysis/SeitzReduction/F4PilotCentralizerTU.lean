@@ -94,7 +94,7 @@ variable {K}
 
 theorem conj_nD_xC [CharP K 2] {γ : Fin (Tag.rank .F4) → ℤ} (hγ : IsRoot .F4 γ) (c : K) :
     MulAut.conj (nD K) (xC K γ c) = xC K (wD • γ) c :=
-  Subtype.ext (canonicalRep_mul_pinnedX_mul_inv_of_two CharTwo.two_eq_zero wD hγ c)
+  Subtype.ext (StandardType.RootCentExc.canonicalRep_mul_pinnedX_mul_inv_of_two CharTwo.two_eq_zero wD hγ c)
 
 theorem map_conj_nD_rootSpan {S : Set (Fin (Tag.rank .F4) → ℤ)} (hS : ∀ γ ∈ S, IsRoot .F4 γ) :
     ((rootSpan .F4 K S).subgroupOf (adjointGroup .F4 K)).map

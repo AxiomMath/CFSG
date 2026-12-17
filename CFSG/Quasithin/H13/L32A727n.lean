@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.L32A727e
 public import CFSG.Quasithin.H13.L32A727h
 public import CFSG.Quasithin.H13.L32A729
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -43,7 +44,7 @@ theorem false_of_isElemAbelianOfRank
   have hK3 : ∀ k ∈ K, k ^ 3 = 1 := by
     rintro _ ⟨x, hx, rfl⟩
     simpa using congrArg Subtype.val (hXs.pow_eq_one x hx)
-  have h98 := S.hypF98 (stmt13_3_2_two_of h1332) (stmtL32NModule_of_inputs h1332 h1334) h1222
+  have h98 := S.hypF98 (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) (stmtL32NModule_of_inputs h1332 h1334) h1222
   have h91 := h98.toHypF91
   have hE := h91.isElemAbelian_tilde
   let _ : CommGroup ↥(tildeOf (fsuV1 T V) (conjClosure V H)) := commGroupOfElemAbelian hE
@@ -51,7 +52,7 @@ theorem false_of_isElemAbelianOfRank
     Subtype.ext (by simpa using hE.2 w w.2)
   set XV := autOn (tildeOf (fsuV1 T V) H) (tildeOf (fsuV1 T V) (conjClosure V H)) with hXV
   have hker : CFSG.pCore 2 ↥H ≤ (FixR.rho h91).ker := fun x hx =>
-    MonoidHom.mem_ker.mpr ((FixR.rho_eq_one_iff h91 x).mpr ((mem_pCoreOf_iff x).mpr hx))
+    MonoidHom.mem_ker.mpr ((FixR.rho_eq_one_iff h91 x).mpr ((RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 x).mpr hx))
   set ρ := QuotientGroup.lift (CFSG.pCore 2 ↥H) (FixR.rho h91) hker with hρdef
   have hρ : ∀ x : ↥H, ρ (QuotientGroup.mk' (CFSG.pCore 2 ↥H) x) = FixR.rho h91 x := fun _ => rfl
   have hinj : Function.Injective ρ := by
@@ -60,7 +61,7 @@ theorem false_of_isElemAbelianOfRank
     obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥H) z
     rw [MonoidHom.mem_ker, hρ] at hz
     rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-    exact (mem_pCoreOf_iff x).mp ((FixR.rho_eq_one_iff h91 x).mp hz)
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 x).mp ((FixR.rho_eq_one_iff h91 x).mp hz)
   have hmemX : ∀ z, ρ z ∈ XV := by
     intro z
     obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective (CFSG.pCore 2 ↥H) z

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma47Inner
 public import CFSG.RankThree.SteinbergR3ECALinearSplitBlocks
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -35,7 +38,7 @@ theorem sl2_facts {Y : Type} [Group Y] [Finite Y] {p k : ℕ} (hp : p.Prime) (hp
   have hodd : Odd (p ^ k) := (hp.eq_two_or_odd'.resolve_left hp2).pow
   have hZSL : Nat.card ↥(center (Matrix.SpecialLinearGroup (Fin 2) F)) = 2 := by
     rw [Nat.card_congr (Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity'
-      (0 : Fin 2)).toEquiv, Timmesfeld.ClassicalOrders.card_rootsOfUnity_eq_gcd, Fintype.card_fin,
+      (0 : Fin 2)).toEquiv, natCard_rootsOfUnity_eq_gcd, Fintype.card_fin,
       hFn]
     obtain ⟨m, hm⟩ := hodd
     rw [hm, Nat.add_sub_cancel]
@@ -51,13 +54,6 @@ theorem sl2_facts {Y : Type} [Group Y] [Finite Y] {p k : ℕ} (hp : p.Prime) (hp
     exact pPrimeCore_eq_bot_of_surjective_of_isQuasisimple hYq hZ2 (MonoidHom.id Y)
       Function.surjective_id
 
-theorem centralizer_closure_pair {G : Type*} [Group G] (β z : G) :
-    centralizer ((closure {β, z} : Subgroup G) : Set G) = centralizer {β} ⊓ centralizer {z} := by
-  rw [centralizer_closure]
-  ext x
-  simp only [mem_centralizer_iff, Set.mem_insert_iff, Set.mem_singleton_iff, forall_eq_or_imp,
-    forall_eq, mem_inf]
-
 theorem fourGroup_closure_pair {G : Type*} [Group G] [Finite G] {β z : G} (hβ : orderOf β = 2)
     (hz : orderOf z = 2) (hne : z ≠ β) (hc : β * z = z * β) :
     (∀ a ∈ (closure {β, z} : Subgroup G), a * a = 1) ∧
@@ -71,7 +67,7 @@ theorem fourGroup_closure_pair {G : Type*} [Group G] [Finite G] {β z : G} (hβ 
     exact (Commute.zpow_left (show Commute β z from hc) n).eq
   have hzβ : z ∉ zpowers β := by
     intro h1
-    rcases eq_one_or_eq_of_mem_zpowers_two hβ h1 with h1 | h1
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hβ h1 with h1 | h1
     · rw [h1, orderOf_one] at hz; exact absurd hz (by norm_num)
     · exact hne h1
   have hβE : GrSLit.IsElemTwo (zpowers β) := by
@@ -79,7 +75,7 @@ theorem fourGroup_closure_pair {G : Type*} [Group G] [Finite G] {β z : G} (hβ 
     · obtain ⟨m, rfl⟩ := mem_zpowers_iff.mp ha
       obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hb
       rw [← zpow_add, ← zpow_add, add_comm]
-    · rcases eq_one_or_eq_of_mem_zpowers_two hβ ha with rfl | rfl
+    · rcases ProperTwoGeneratedCore.involution_zpowers_elements hβ ha with rfl | rfl
       · exact mul_one 1
       · rw [← sq, ← hβ, pow_orderOf_eq_one]
   rw [hcl]

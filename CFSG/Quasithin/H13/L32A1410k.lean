@@ -16,29 +16,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G] {T L V V₂ : Subgroup G} {g : G}
   {D : HatModelU (fsuU T V)} {e : D.V ≃ₗ[ZMod 2] (Fin 8 → ZMod 2)} {b : Bool}
 
-omit [Finite G] in
-theorem mem_normalizer_centerOf {U : Subgroup G} {x : G}
-    (hx : x ∈ Subgroup.normalizer (U : Set G)) :
-    x ∈ Subgroup.normalizer (centerOf U : Set G) := by
-  have key : ∀ y ∈ Subgroup.normalizer (U : Set G), ∀ z ∈ centerOf U,
-      y * z * y⁻¹ ∈ centerOf U := by
-    intro y hy z hz
-    refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp hy z).mp hz.1,
-      Subgroup.mem_centralizer_iff.mpr fun w hw => ?_⟩
-    have hw' : y⁻¹ * w * y ∈ U := by
-      have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hy) w).mp hw
-      simpa using this
-    have hc := Subgroup.mem_centralizer_iff.mp hz.2 _ hw'
-    calc w * (y * z * y⁻¹) = y * ((y⁻¹ * w * y) * z) * y⁻¹ := by group
-      _ = y * (z * (y⁻¹ * w * y)) * y⁻¹ := by rw [hc]
-      _ = y * z * y⁻¹ * w := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  refine ⟨key x hx z, fun hz => ?_⟩
-  have e : z = x⁻¹ * (x * z * x⁻¹) * x⁻¹⁻¹ := by group
-  rw [e]
-  exact key x⁻¹ (Subgroup.inv_mem _ hx) _ hz
-
 namespace CtxA
 
 variable (C : CtxA G T L V V₂ g D e b)
@@ -58,7 +35,7 @@ theorem false_of_pCoreOf_ne_bot (h1332 : Stmt13_3_2) (h12213 : Stmt12_2_13)
     le_sup_left.trans le_sup_left
   have hIG : i128 T L V (fsuV1 T V) ≤ preM D e KA5 ⊔ i128 T L V (fsuV1 T V) ⊔ T :=
     le_sup_right.trans le_sup_left
-  have hSyl := isSylowTwoOf_of_quasithinIsSylowTwo hT hTG
+  have hSyl := isSylowTwoOf_of_isSylowTwo hT hTG
   obtain ⟨J, hJ, hKJ⟩ :=
     lemma_1_2_4_exists hK hs hnab h37 h39 h0 hSyl hKG (C.mem_cComp_K0 hU)
   let S : Sylow 2 G := hT.1.toSylow hT.2
@@ -104,7 +81,7 @@ theorem false_of_pCoreOf_ne_bot (h1332 : Stmt13_3_2) (h12213 : Stmt12_2_13)
     rwa [C.pCoreOf_K0, ← hU] at this
   show x ∈ Subgroup.normalizer (fsuV1 T V : Set G)
   rw [← C.base.zU]
-  exact mem_normalizer_centerOf hxU
+  exact C23.mem_normalizer_centerOf hxU
 
 end CtxA
 

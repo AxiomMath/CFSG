@@ -8,6 +8,9 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDimTool
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf9Layer
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDimToolE2
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf25Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.ClassicalInvolution.Q3.Q3PsuSup3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -30,12 +33,6 @@ section LeafB
 
 
 variable {n : ℕ}
-
-theorem psuLayerApi3_of_cert : Q3T8.Asc77.C22G.PsuLayerApi3 where
-  pair := Q3T8.Asc77.C22G.psuLayer_pair3
-  sup := by
-    intro X _ Φ P K J J' RK RJ RJ' hRJ' hKR hJR hJ'R h1 h2 hc
-    exact Q3PsuSup.psuLayer_sup3 P hRJ' hKR hJR hJ'R h1 h2 hc
 
 theorem gen_lift_top {H : Type} [Group H] [Finite H] {N : Subgroup H} [N.Normal]
     (hN : Odd (Nat.card N)) {a b : H} (ha : a * a = 1) (hb : b * b = 1)
@@ -228,7 +225,7 @@ theorem secLayer_gen3 {X : Type} [Group X] [Finite X] {Λ : Set (Subgroup X)}
     rw [this] at hτB'
     exact hτz (hτB'.eq hzA')
   have hec : ∀ y ∈ omegaGen Λ, ε₀ * y = y * ε₀ := fun y _ => (Subgroup.mem_center_iff.mp he y).symm
-  have hsup := Q3T8.Asc77.C22G.PSULayer.sup_eq_of_chain3 (psuLayerApi3_of_cert) P hRK hRL hRL' hKR hKR'
+  have hsup := Q3T8.Asc77.C22G.PSULayer.sup_eq_of_chain3 (Q3T7.psuLayerApi3_proved) P hRK hRL hRL' hKR hKR'
     hLR hL'R hzA htB hτB' h₁ h₂ o₁ hcomm hcomm' (by rw [hgen]; trivial) hec hrel hBA.symm hnc
     hB'A.symm hnc'
   intro g
@@ -417,7 +414,7 @@ theorem v3_secFrame {n : ℕ} (hP : TL4.TightBelowRPlus 3 n) (h4 : Thm4RTwinBelo
   have he1' : QuotientGroup.mk' N eH ≠ 1 := by
     intro h1
     have hmem : eH ∈ N := (QuotientGroup.eq_one_iff _).mp h1
-    have := CFSG.ClassicalInvolution.Asc77.T7H.eq_one_of_mem_odd_of_sq
+    have := eq_one_of_mul_self_of_odd
       (CFSG.ComponentClassification.OddCore.odd_card _) hmem he2'
     apply hd.mul_ne_one
     have := congrArg (fun x : ↥(coreHull (CoreAssembly.conjClass (tightCore R)) (u₁ * u₂)) =>
@@ -519,8 +516,8 @@ theorem v3_secFrame {n : ℕ} (hP : TL4.TightBelowRPlus 3 n) (h4 : Thm4RTwinBelo
       (secImg_mem_secFam hK₄ytq) hLB.le_sat (by rw [← h]; exact hLB'.le_sat))
   have htr := TwinLayerGen.transitive_of_twin_nbr h4 hlt hS hno (secImg_mem_secFam hK₃tq)
     (secImg_mem_secFam hK₄tq) hzA₁ hzA₂ hnb hnb'
-  have sq₃ : a₃ * a₃ = t := T7A.sq_eq_of_orderOf_four hd.hzK₃ fr.h3 fr.o3
-  have sq₄ : a₄ * a₄ = t := T7A.sq_eq_of_orderOf_four hz₄ fr.h4 fr.o4
+  have sq₃ : a₃ * a₃ = t := U4.mul_self_eq_of_orderOf_four hd.hzK₃ fr.h3 fr.o3
+  have sq₄ : a₄ * a₄ = t := U4.mul_self_eq_of_orderOf_four hz₄ fr.h4 fr.o4
   refine ⟨wH, τH, satU (.sl2 3 1) LA uA, satU (.sl2 3 1) LA' uA', satU (.sl2 3 1) LB uB,
     satU (.sl2 3 1) LB' uB', QuotientGroup.mk' N a₃H, QuotientGroup.mk' N a₄H,
     QuotientGroup.mk' N eH, hwHv, hτHv, ⟨hMA, hMA', hMB, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hecen,

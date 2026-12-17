@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.MW3Co1Inputs
 public import CFSG.Sporadic.Co1.Module.InvGroupBase
 public import CFSG.Sporadic.Co1.Module.OddBuildBase
-public import CFSG.Sporadic.Co1.Module.OddChecksBase
 public import CFSG.Sporadic.Co1.Module.OddFactsBase
 public import CFSG.Sporadic.Co1.Module.OddLit
 public import CFSG.Sporadic.Suz.Setup

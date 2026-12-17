@@ -3,6 +3,12 @@ module
 public import CFSG.SignalizerFunctorTheorem.Glauberman.External
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Step3
 public import CFSG.SignalizerFunctorTheorem.Glauberman.Steps345.Thompson
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.SignalizerFunctorTheorem.Glauberman.Basic
+import CFSG.Shared.SignalizerFunctorTheorem.Glauberman.Basic_2
 
 public section
 
@@ -11,12 +17,6 @@ open CFSG.Open CFSG.SignalizerFunctor.Helpers
 namespace CFSG.SignalizerFunctorTheorem.Glauberman
 
 variable {G : Type*} [Group G] [Finite G] {p : ℕ} {A : Subgroup G} {θ : Subgroup G → Subgroup G}
-
-theorem isSolvable_of_isPGroup_subgroup {q : ℕ} (hq : q.Prime) {X : Subgroup G}
-    (hX : IsPGroup q X) : Group.IsSolvable X := by
-  have : Fact q.Prime := ⟨hq⟩
-  have := hX.isNilpotent
-  infer_instance
 
 omit [Finite G] in
 theorem conjugateSubgroup_eq_bot_iff (g : G) (X : Subgroup G) :
@@ -46,7 +46,7 @@ theorem Setting.exists_not_normalizerFactors (h : Setting p A θ) {q : ℕ} (hq 
       h.large θ h.conditions.coprime h.conditions.normalized h.conditions.balanced S S' hS hS'
     set g : G := c₀.val with hg
     have hgC : g ∈ signalizerCommonFixed p 1 A θ := c₀.property
-    have hgA : g ∈ Subgroup.centralizer (A : Set G) := commonFixed_le_centralizer hgC
+    have hgA : g ∈ Subgroup.centralizer (A : Set G) := Steps678.commonFixed_le_centralizer hgC
     have hgS : conjugateSubgroup g S = S' := hc₀
     set Q := conjugateSubgroup g⁻¹ W with hQ
     have hQW : conjugateSubgroup g Q = W := by
@@ -106,7 +106,7 @@ theorem Setting.exists_extremal (h : Setting p A θ) {q : ℕ} (hq : q = 2 ∨ q
           Y ≤ signalizerNormalizerCompletion p 1 A θ Q := fun Q hQ =>
     h.normalizerCompletion_spec hQ.1
       ⟨signalizer_compatible_of_le p 1 A θ hSc hQ.2.1 hQ.2.2.1,
-        isSolvable_of_isPGroup_subgroup hqp (hSq.to_le hQ.2.1)⟩
+        isSolvable_of_isPGroup hqp (hSq.to_le hQ.2.1)⟩
   obtain ⟨Q₀, hQ₀ne, hQ₀S, hQ₀A, hQ₀nf⟩ := h.exists_not_normalizerFactors hq hS hM
   have hPairs : Nonempty {x : Subgroup G × Subgroup G //
       Good x.1 ∧ IsSylowOf q x.2 (signalizerNormalizerCompletion p 1 A θ x.1 ⊓ M)} := by
@@ -176,7 +176,7 @@ theorem Setting.step4 (h : Setting p A θ) {q : ℕ} (hq : q = 2 ∨ q = 3)
   have hSA : A ≤ Subgroup.normalizer (S : Set G) := hSc.1
   have hQc : signalizerCompatible p 1 A θ Q := signalizer_compatible_of_le p 1 A θ hSc hQS hQA
   obtain ⟨hUsc, hQU, hUN, hUmax⟩ := h.normalizerCompletion_spec hQne
-    ⟨hQc, isSolvable_of_isPGroup_subgroup hqp (hSq.to_le hQS)⟩
+    ⟨hQc, isSolvable_of_isPGroup hqp (hSq.to_le hQS)⟩
   set U := signalizerNormalizerCompletion p 1 A θ Q with hU
   have hTU : T ≤ U := hTsyl.le.trans inf_le_left
   have hTS_ne : T ≠ S := by
@@ -190,7 +190,7 @@ theorem Setting.step4 (h : Setting p A θ) {q : ℕ} (hq : q = 2 ∨ q = 3)
   have hgrow : T < S ⊓ Subgroup.normalizer (T : Set G) :=
     pgroup_normalizer_strict_growth q hqp S T hSq hTlt
   set J := thompsonJ q T with hJ
-  have hJT : J ≤ T := thompsonJ_le q T
+  have hJT : J ≤ T := Quadratic.thompsonJ_le q T
   have hJS : J ≤ S := hJT.trans hTS
   have hJA : A ≤ Subgroup.normalizer (J : Set G) :=
     hTA.trans (normalizer_le_normalizer_thompsonJ q T)
@@ -198,7 +198,7 @@ theorem Setting.step4 (h : Setting p A θ) {q : ℕ} (hq : q = 2 ∨ q = 3)
   have hJne : J ≠ ⊥ := thompsonJ_ne_bot hqp hTq hTne
   have hJc : signalizerCompatible p 1 A θ J := signalizer_compatible_of_le p 1 A θ hSc hJS hJA
   obtain ⟨hU₁c, hJU₁, hU₁N, hU₁max⟩ := h.normalizerCompletion_spec hJne
-    ⟨hJc, isSolvable_of_isPGroup_subgroup hqp hJq⟩
+    ⟨hJc, isSolvable_of_isPGroup hqp hJq⟩
   set U₁ := signalizerNormalizerCompletion p 1 A θ J with hU₁
   have hNSTA : A ≤ Subgroup.normalizer
       ((S ⊓ Subgroup.normalizer (T : Set G) : Subgroup G) : Set G) :=
@@ -231,13 +231,13 @@ theorem Setting.step4 (h : Setting p A θ) {q : ℕ} (hq : q = 2 ∨ q = 3)
   have hOZ : primeCoreIn ({q}ᶜ : Set ℕ) U₁ ≤ Subgroup.centralizer (Z : Set G) :=
     (primeCoreIn_le_centralizer hqp hJU₁ hJq hU₁N).trans (Subgroup.centralizer_le hZJ)
   have hOA : A ≤ Subgroup.normalizer (primeCoreIn ({q}ᶜ : Set ℕ) U₁ : Set G) :=
-    le_normalizer_primeCoreIn_of_le _ hU₁c.1.1
+    Steps678.le_normalizer_primeCoreIn _ hU₁c.1.1
   have hOc : signalizerCompatible p 1 A θ (primeCoreIn ({q}ᶜ : Set ℕ) U₁) :=
-    signalizer_compatible_of_le p 1 A θ hU₁c.1 (primeCoreIn_le _ _) hOA
+    signalizer_compatible_of_le p 1 A θ hU₁c.1 (Steps678.primeCoreIn_le _ _) hOA
   obtain ⟨hΘZc, hZΘ, hΘZN, hΘZmax⟩ := h.normalizerCompletion_spec hZne
-    ⟨hZc, isSolvable_of_isPGroup_subgroup hqp hZq⟩
+    ⟨hZc, isSolvable_of_isPGroup hqp hZq⟩
   have hCZA : A ≤ Subgroup.normalizer (Subgroup.centralizer (Z : Set G) : Set G) :=
-    le_normalizer_centralizer_of_le_normalizer hZA
+    le_normalizer_centralizer_of hZA
   have hYc : signalizerCompatible p 1 A θ
       (signalizerNormalizerCompletion p 1 A θ Z ⊓ Subgroup.centralizer (Z : Set G)) :=
     signalizer_compatible_inf p 1 A θ _ _ hΘZc.1 hCZA
@@ -275,7 +275,7 @@ theorem Setting.step4 (h : Setting p A θ) {q : ℕ} (hq : q = 2 ∨ q = 3)
   have hUCZT : U ⊓ Subgroup.centralizer (ZT : Set G) ≤ M := by
     have hA' : A ≤ Subgroup.normalizer ((U ⊓ Subgroup.centralizer (ZT : Set G) : Subgroup G) :
         Set G) := normalizer_inf_of_le A U _ hUsc.1.1
-          (le_normalizer_centralizer_of_le_normalizer hZTA)
+          (le_normalizer_centralizer_of hZTA)
     have hcz : U ⊓ Subgroup.centralizer (ZT : Set G) ≤ Subgroup.centralizer (Z : Set G) :=
       inf_le_right.trans (Subgroup.centralizer_le hZZT)
     exact (le_inf (hΘZmax _ (signalizer_compatible_of_le p 1 A θ hUsc.1 inf_le_left hA')
@@ -304,7 +304,7 @@ theorem Setting.step4 (h : Setting p A θ) {q : ℕ} (hq : q = 2 ∨ q = 3)
   have hCZT' : U ⊓ Subgroup.centralizer (ZT : Set G) ≤
       primeCoreIn ({q}ᶜ : Set ℕ) U ⊔ (U ⊓ M) := (le_inf inf_le_left hUCZT).trans hR
   have hback : primeCoreIn ({q}ᶜ : Set ℕ) U ⊔ (U ⊓ M) ≤ U :=
-    sup_le (primeCoreIn_le _ _) inf_le_left
+    sup_le (Steps678.primeCoreIn_le _ _) inf_le_left
   refine ⟨Q, hQne, hQS, hQA, ⟨T, hTsylU, hTA, ?_⟩, ?_⟩
   · intro hfact
     have hfact' : primeCoreIn ({q}ᶜ : Set ℕ) U ⊔ (U ⊓ Subgroup.normalizer (J : Set G)) ⊔
@@ -313,7 +313,7 @@ theorem Setting.step4 (h : Setting p A θ) {q : ℕ} (hq : q = 2 ∨ q = 3)
     exact le_antisymm (hfact'.symm.le.trans (sup_le (sup_le hO hNJ') hCZT')) hback
   · intro hle
     apply hbad
-    have hgen := thompson_generation hqp h.prime hUsc.2 h.elementary (h.coprime_card hUsc.1)
+    have hgen := Quadratic.lift_generation hqp h.prime hUsc.2 h.elementary (h.coprime_card hUsc.1)
       hUsc.1.1 hTsylU hTA
     have hgen' : primeCoreIn ({q}ᶜ : Set ℕ) U ⊔ (U ⊓ Subgroup.normalizer (J : Set G)) ⊔
         (U ⊓ Subgroup.centralizer (ZT : Set G)) ⊔ (U ⊓ Subgroup.centralizer (A : Set G)) = U :=

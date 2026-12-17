@@ -109,10 +109,10 @@ theorem card_griessHopfMultiplier_J_dvd_three (hTab : co2TabCheck = true)
     exact h
   have h₁' : (Hs.map π).index * Nat.card (Hs.map π) = 47104 * 898128000 := by
     rw [Subgroup.index_mul_card]
-    exact card_J
+    exact KD.SporCovF2.Co2Five.card_J
   have h₂' : Hs.index * Nat.card Hs =
       47104 * 898128000 * Nat.card (griessHopfMultiplier (J co2Data)) := by
-    rw [Subgroup.index_mul_card, hcard, card_J]
+    rw [Subgroup.index_mul_card, hcard, KD.SporCovF2.Co2Five.card_J]
   exact CoverIndex.dvd_of_counts (N := 47104) (m := 898128000) (c := 3) (by norm_num)
     (by norm_num) hidx hidx0 hdvd h₁' hH₀ h₂' hdiv
 

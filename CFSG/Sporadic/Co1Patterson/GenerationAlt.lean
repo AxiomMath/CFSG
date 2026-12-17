@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Co1Patterson.GenerationCount
 public import CFSG.Sporadic.Co1Block.CentGA
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -41,7 +42,7 @@ theorem card_centralizer_perm_eq_mul {n : ℕ} (hn : 2 ≤ n) (σ : alternatingG
         (alternatingGroup (Fin n)).subtype) =
         Nat.card (centralizer ({σ} : Set (alternatingGroup (Fin n)))) :=
       Subgroup.card_map_of_injective (alternatingGroup (Fin n)).subtype_injective
-    rw [map_centralizer_subtype] at h1
+    rw [map_subtype_centralizer] at h1
     rw [← h1, Subgroup.relIndex_mul_card]
 
 theorem false_of_mulEquiv_alternatingGroup {X : Type*} [Group X] {t : X} (ht : orderOf t = 2)

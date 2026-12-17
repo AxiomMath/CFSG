@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.Altern
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.OrdinaryProofs.CentreNineFree
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoEscapeBlocksAux
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanOutElemRankAut
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -97,7 +98,7 @@ theorem not_nine_dvd_barM_inf_centralizer_of_nineThreeFour {G : Type} [Group G] 
     ¬ 9 ∣ Nat.card (barM M L ⊓
       Subgroup.centralizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)) : Subgroup _) := by
   obtain ⟨-, h3, -, -, -⟩ := h
-  rw [card_inf_centralizer_eq_card_center (barM M L), h3]
+  rw [LocalAnalysis.UniquenessCase.PartOne.Section8.r873shp_card_inf_centralizer (barM M L), h3]
   norm_num
 
 theorem not_nine_dvd_barM_inf_centralizer_of_alternating
@@ -106,7 +107,7 @@ theorem not_nine_dvd_barM_inf_centralizer_of_alternating
     (h : NineThreeFive M L ∨ NineThreeSix M S L ∨ NineThreeSeven M S L ∨ NineThreeEight M S L) :
     ¬ 9 ∣ Nat.card (barM M L ⊓
       Subgroup.centralizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)) : Subgroup _) := by
-  rw [card_inf_centralizer_eq_card_center (barM M L)]
+  rw [LocalAnalysis.UniquenessCase.PartOne.Section8.r873shp_card_inf_centralizer (barM M L)]
   rcases h with ⟨-, ⟨e⟩, -⟩ | ⟨-, n, ⟨e⟩, -⟩ | ⟨-, n, ⟨e⟩, -⟩ | ⟨-, N, r, -, -, -, -, -, ⟨e⟩, -⟩
   · exact not_nine_dvd_card_center_of_mulEquiv_alternating hperf e
   · exact not_nine_dvd_card_center_of_quot_alternating hperf e
@@ -131,11 +132,11 @@ theorem not_nine_dvd_barM_inf_centralizer_of_nineThreeThree {G : Type} [Group G]
   have hq := hL.component.2.2
   have hperf : Group.IsPerfect ↥(barM M L) := ⟨hq.1⟩
   have hnab : ∃ a b : ↥(barM M L), a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := OutElemRank.exists_noncomm_of_quasisimple hq
+    obtain ⟨a, b, hab⟩ := LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hq
     obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
     obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
     exact ⟨a', b', fun h => hab (by rw [← QuotientGroup.mk_mul, h, QuotientGroup.mk_mul])⟩
-  rw [card_inf_centralizer_eq_card_center (barM M L),
+  rw [LocalAnalysis.UniquenessCase.PartOne.Section8.r873shp_card_inf_centralizer (barM M L),
     center_eq_bot_of_isOrthogonalTwo hperf hnab h.2.1]
   simp
 

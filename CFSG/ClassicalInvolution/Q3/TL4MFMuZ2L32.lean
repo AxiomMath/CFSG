@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4MFMuZ2Cl
 public import CFSG.LieType.SteinbergBRAltFiveGL3TwoRank
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -40,8 +41,8 @@ theorem false_of_l32 {R : Subgroup X} {S : Sylow 2 R}
     (hL : LieModel (TL4.FStarQuot X) .PSL 3 2 1) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨eS⟩ := hq
-  obtain ⟨eF⟩ := nonempty_fstar_equiv (center_fstar_eq_bot hnab)
-  have hn : (genFittingFStar X).Normal := genFittingFStar_normal X
+  obtain ⟨eF⟩ := nonempty_fstar_equiv (PhilipHall.Frame.TwinPerp.Small.SP1.center_genFittingFStar_eq_bot hnab)
+  have hn : (genFittingFStar X).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal X
   have hE : Finite (TL4.FStarQuot X) := Finite.of_equiv _ eF.toEquiv
   have hA : Finite (MulAut (TL4.FStarQuot X)) :=
     Finite.of_injective (fun e : MulAut (TL4.FStarQuot X) => (e : TL4.FStarQuot X → _))

@@ -167,7 +167,7 @@ theorem pCore_le_ker_of_natural {M T L Z : Subgroup G} (h : PUHyp M T L) (hVX : 
     intro u
     have hu := hVX u.2
     have hc := Subgroup.mem_centralizer_iff.mp
-      (A4.centerOf_le_centralizer _ (A4.omegaOneCenterOf_le_centerOf _ hu)) _ hoQ
+      (A4.centerOf_le_centralizer _ (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hu)) _ hoQ
     rw [hc, mul_inv_cancel_right]
   have hfix : ∀ x : ι → F,
       ((α o : Matrix.GeneralLinearGroup ι F) : Matrix ι ι F).mulVec x = x := by
@@ -180,11 +180,11 @@ theorem pCore_le_ker_of_natural {M T L Z : Subgroup G} (h : PUHyp M T L) (hVX : 
   apply Subtype.ext
   apply Units.ext
   show ((α o : Matrix.GeneralLinearGroup ι F) : Matrix ι ι F) = 1
-  have : Matrix.toLin' ((α o : Matrix.GeneralLinearGroup ι F) : Matrix ι ι F) =
-      Matrix.toLin' (1 : Matrix ι ι F) := by
+  have : ((α o : Matrix.GeneralLinearGroup ι F) : Matrix ι ι F).mulVecLin =
+      (1 : Matrix ι ι F).mulVecLin := by
     refine LinearMap.ext fun x => ?_
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hfix, Matrix.one_mulVec]
-  exact Matrix.toLin'.injective this
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, hfix, Matrix.one_mulVec]
+  exact Matrix.mulVecLin_injective this
 
 theorem isModO2Surj_of_natural {M T L Z : Subgroup G} (h : PUHyp M T L) (hVX : Vq M L ≤ Xq M)
     (hZ : Z ≤ Subgroup.centralizer (L : Set G)) {ι : Type} [Fintype ι] [DecidableEq ι]

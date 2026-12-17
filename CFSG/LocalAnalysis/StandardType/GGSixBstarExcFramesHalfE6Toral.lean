@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixBstarExcFramesHalfMaxDefs
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallExcC3Conj
 import CFSG.LocalAnalysis.StandardType.GGTwE6ThreeRankFiveSylow
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -32,7 +33,7 @@ theorem bigElemAbelianToralBar_E6_three : BigElemAbelianToralBar .E6 3 := by
     have : Finite A := Nat.finite_of_card_ne_zero (lt_of_lt_of_le (by norm_num) hcard5).ne'
     exact Set.toFinite _
   obtain ⟨K₁, hK₁, -, hq, hdesc⟩ := exists_descent_subgroup (ℓ := 2) (r := 3) (by norm_num)
-    (isAlgebraic_zmod_algebraicClosure_of_finite K 2) hA hAfin ∅ (M := 1) le_rfl
+    (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2) hA hAfin ∅ (M := 1) le_rfl
   have : Finite K₁ := hK₁
   have : Finite (ModGL Tag.E6 K₁) := finite_modGL
   set ι := K₁.subtype
@@ -95,8 +96,8 @@ theorem bigElemAbelianToralBar_E6_three : BigElemAbelianToralBar .E6 3 := by
     simp only [map_mul, map_inv, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     group
   have hmem := mul_mem (mul_mem hg (hA hx)) (inv_mem hg)
-  rw [heq, baseChangeGL_rootDiagUnit] at hmem
-  rw [inv_inv, heq, baseChangeGL_rootDiagUnit]
+  rw [heq, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map] at hmem
+  rw [inv_inv, heq, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   exact rootDiagUnit_mem_torusGroup_of_mem_adjointGroup _ hmem
 
 end CFSG.StandardType.ExcFramesHalf

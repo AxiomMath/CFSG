@@ -110,3 +110,98 @@ namespace CFSG.KC
 end CFSG.KC
 
 end
+
+namespace CFSG.Certificates.HO
+
+public theorem _root_.CFSG.KC.Fi24G2eS.andB_eqE (a b : Bool) : CFSG.KC.andB a b = (a && b) := by cases a <;> rfl
+
+end CFSG.Certificates.HO
+
+namespace CFSG.KC.KDense
+
+public theorem _root_.CFSG.KS.Fi24Oct.notB_eqO (a : Bool) : notB a = !a := by cases a <;> rfl
+
+end CFSG.KC.KDense
+
+namespace CFSG.KC.KDenseP
+
+public theorem rpAnd {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
+  cases a <;> cases b <;> simp [andB]
+
+end CFSG.KC.KDenseP
+
+namespace CFSG.KS.Fi24FreeK
+open CFSG.KC
+
+public theorem and_t {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
+  cases a <;> cases b <;> first | exact ⟨rfl, rfl⟩ | exact absurd h (by decide)
+
+end CFSG.KS.Fi24FreeK
+
+namespace CFSG.KD.Fi24FreeK
+open CFSG.KC
+
+public theorem or_t {a b : Bool} (h : orB a b = true) : a = true ∨ b = true := by
+  cases a <;> cases b <;> first | exact Or.inl rfl | exact Or.inr rfl | exact absurd h (by decide)
+
+end CFSG.KD.Fi24FreeK
+
+namespace CFSG.KC.ThCent
+
+public theorem notB_tt {b : Bool} (h : notB b = true) : b = false := by
+  cases b <;> simp_all [notB]
+
+end CFSG.KC.ThCent
+
+namespace CFSG.KC.KStep.MonoAux
+
+public theorem bits34 : ∀ x < 32, (x.testBit 3 && x.testBit 4) = decide (24 ≤ x) := by decide
+
+end CFSG.KC.KStep.MonoAux
+
+namespace CFSG.KC.Fi24G2eS
+
+public theorem orB_eqE (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
+
+end CFSG.KC.Fi24G2eS
+
+namespace CFSG.KD.RouteP.GeomLv
+open CFSG.KC
+
+public theorem _root_.CFSG.Certificates.LCE.andB_intro {a b : Bool} (ha : a = true) (hb : b = true) : andB a b = true := by
+  rw [ha, hb]
+  rfl
+
+end CFSG.KD.RouteP.GeomLv
+
+namespace CFSG.KC.KDenseP
+
+public theorem rpOr {a b : Bool} : orB a b = true ↔ a = true ∨ b = true := by
+  cases a <;> cases b <;> simp [orB]
+
+end CFSG.KC.KDenseP
+
+namespace CFSG.KS.Fi24ThreeO
+open CFSG.KC
+
+public theorem ne_of_notB_beq {a b : Nat} (h : notB (Nat.beq a b) = true) : a ≠ b := fun e => by
+  rw [e, Nat.beq_refl] at h
+  exact absurd h (by decide)
+
+end CFSG.KS.Fi24ThreeO
+
+namespace CFSG.Certificates.Co1D
+open CFSG.KC
+
+public theorem orB_iff (a b : Bool) : orB a b = true ↔ a = true ∨ b = true := by
+  cases a <;> cases b <;> decide
+
+end CFSG.Certificates.Co1D
+
+namespace CFSG.Certificates.Co1D
+open CFSG.KC
+
+public theorem andB_iff (a b : Bool) : andB a b = true ↔ a = true ∧ b = true := by
+  cases a <;> cases b <;> decide
+
+end CFSG.Certificates.Co1D

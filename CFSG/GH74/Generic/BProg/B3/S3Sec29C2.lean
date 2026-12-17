@@ -32,7 +32,7 @@ theorem piC_eq_one_iff {u : G} {M Λ : Subgroup G} (hK : IsPCompIn 2 (centralize
   have hax : a ∈ centralizer ({x} : Set G) := hK.1 (hΛK ha)
   have hau : a ∈ centralizer ({u} : Set G) := hΛY ha
   have hsub : (K.subgroupOf (centralizer ({x} : Set G))).IsSubnormal :=
-    Components.mathlib_subnormal_of_chain (TwoThin.isPCompIn_two_iff.mp hK).2.1
+    Open.IsSubnormal.mathlib (TwoThin.isPCompIn_two_iff.mp hK).2.1
       Subgroup.IsSubnormal.top
   have hx1 : piC x a = 1 ↔ a ∈ pPrimeCoreOf 2 K := by
     rw [piC_of_mem x hax]
@@ -96,7 +96,7 @@ theorem exists_Xi {u : G} {M Λ : Subgroup G} (hK : IsPCompIn 2 (centralizer ({x
   have hΛCu : Λ ≤ centralizer ({u} : Set G) := hlam.le.trans inf_le_right
   have hΛCx : Λ ≤ centralizer ({x} : Set G) := hΛK.trans hK.1
   have hsub : (K.subgroupOf (centralizer ({x} : Set G))).IsSubnormal :=
-    Components.mathlib_subnormal_of_chain (TwoThin.isPCompIn_two_iff.mp hK).2.1
+    Open.IsSubnormal.mathlib (TwoThin.isPCompIn_two_iff.mp hK).2.1
       Subgroup.IsSubnormal.top
   have hmx : ∀ a : ↥Λ, proj x (Subgroup.inclusion hΛCx a) ∈ S3.imgBar x K := fun a =>
     S3.mem_imgBar.2 ⟨Subgroup.inclusion hΛCx a, hΛK a.2, rfl⟩
@@ -113,7 +113,7 @@ theorem exists_Xi {u : G} {M Λ : Subgroup G} (hK : IsPCompIn 2 (centralizer ({x
     obtain ⟨g, hgK, rfl⟩ := S3.mem_imgBar.1 hc
     obtain ⟨l, hl, o, ho, hlo⟩ := hlam.cover (g : G) hgK
     have hlC : l ∈ centralizer ({x} : Set G) := hΛCx hl
-    have hoC : o ∈ centralizer ({x} : Set G) := hK.1 (TwoThin.pPrimeCoreOf_le K ho)
+    have hoC : o ∈ centralizer ({x} : Set G) := hK.1 (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K ho)
     have ho1 : piC x o = 1 := by
       rw [piC_of_mem x hoC]
       exact PumpCalc.barMk_eq_one_of_mem_pPrimeCoreOf hK.1 hsub ho hoC
@@ -149,14 +149,6 @@ theorem exists_Xi {u : G} {M Λ : Subgroup G} (hK : IsPCompIn 2 (centralizer ({x
   refine ⟨Ξ, fun c a ha hca => ?_⟩
   have hc : αx ⟨a, ha⟩ = c := Subtype.ext (by rw [alphaHom_coe]; exact hca.symm)
   rw [← hc, hΞ, alphaHom_coe]
-
-theorem qShape3_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (h : QShape3 A) :
-    QShape3 B := by
-  obtain ⟨p, f, hp, hp2, hq, h⟩ := h
-  refine ⟨p, f, hp, hp2, hq, ?_⟩
-  rcases h with h | h
-  · exact Or.inl (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h)
-  · exact Or.inr (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e h)
 
 end Mu
 

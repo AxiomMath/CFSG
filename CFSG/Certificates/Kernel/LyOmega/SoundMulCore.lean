@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.LyOmega.Defs
 import all CFSG.Certificates.Kernel.Spor.OrdSound
 import all CFSG.Certificates.Kernel.LyOmega.TreeCoreMul
 import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -36,12 +37,12 @@ private theorem cols_pk {w r s h : ℕ} (hw : 0 < w) (hr : 0 < r) (hs : s ≤ r)
   have h0 : ∑ j ∈ Finset.range u, (if ((s + u) * i + (s + j)) % (s + u) < s then 2 ^ w - 1 else 0) *
       2 ^ (w * ((s + u) * i + (s + j))) = 0 := by
     refine Finset.sum_eq_zero fun j hj => ?_
-    rw [(dm_eq (d := s + u) (i := i) (j := s + j) (by have := Finset.mem_range.1 hj; omega)).2]
+    rw [(Ord.dm_eq (d := s + u) (i := i) (j := s + j) (by have := Finset.mem_range.1 hj; omega)).2]
     simp
   rw [h0, Nat.add_zero]
   refine Finset.sum_congr rfl fun j hj => ?_
   have hj' := Finset.mem_range.1 hj
-  rw [(dm_eq (d := s + u) (i := i) (j := j) (by omega)).2, ite_eq_left hj', Nat.mul_assoc, ← Nat.pow_add]
+  rw [(Ord.dm_eq (d := s + u) (i := i) (j := j) (by omega)).2, ite_eq_left hj', Nat.mul_assoc, ← Nat.pow_add]
   congr 2
   ring
 
@@ -106,7 +107,7 @@ private theorem ent_prod {w c h d S i j : ℕ} {a b : ℕ → ℕ} (hS : S = w *
     ent w S (pk w (c * h) (fun t => (∑ k ∈ Finset.range d, a (c * (t / c) + k) * b (c * k + t % c)) % 5))
       i j = ∑ k ∈ Finset.range d, ((a (c * i + k) : ℕ) : ZMod 5) * ((b (c * k + j) : ℕ) : ZMod 5) := by
   rw [ent_pk hS (fun t _ => lt_of_lt_of_le (Nat.mod_lt _ (by norm_num)) h5) (idx hi hj),
-    (dm_eq hj).1, (dm_eq hj).2, ZMod.natCast_mod]
+    (Ord.dm_eq hj).1, (Ord.dm_eq hj).2, ZMod.natCast_mod]
   push_cast
   rfl
 
@@ -125,10 +126,12 @@ private theorem prod_core {w r h m d S T CM : ℕ} {a b : ℕ → ℕ} (hw : 0 <
     intro t ht
     have hr : 0 < r := Nat.pos_of_ne_zero fun h0 => by simp [h0] at ht
     have h2 : t / r < h := (Nat.div_lt_iff_lt_mul hr).2 (by rw [Nat.mul_comm]; exact ht)
-    exact tcm_bound (fun k hk => ha _ (idx h2 (by omega)))
+    exact slj_bound (fun k hk => ha _ (idx h2 (by omega)))
       (fun k hk => hb _ (idx (by omega) (Nat.mod_lt _ hr)))
   exact redP_pk hw hT (fun t ht => by have := hbd t ht; omega) (fun t ht => by have := hbd t ht; omega)
 
+set_option shiftLeft.threshold 200000 in
+set_option maxRecDepth 100000 in
 private theorem bc_facts {C : BConsts} (hC : bConstsOK C = true) :
     C.L7 = pk 12 (111 * 7) (fun _ => 1) ∧ C.H7 = pk 12 (111 * 7) (fun _ => 2 ^ (12 - 1)) ∧
     C.CM7 = pk 12 (111 * 7) (fun t => if t % 111 = 0 then 2 ^ 12 - 1 else 0) ∧
@@ -139,18 +142,18 @@ private theorem bc_facts {C : BConsts} (hC : bConstsOK C = true) :
     C.LF = pk 12 (111 * 111) (fun _ => 1) ∧ C.HF = pk 12 (111 * 111) (fun _ => 2 ^ (12 - 1)) ∧
     C.CMF = pk 12 (111 * 111) (fun t => if t % 111 = 0 then 2 ^ 12 - 1 else 0) := by
   unfold bConstsOK at hC
-  obtain ⟨h1, hC⟩ := rawAnd_true hC
-  obtain ⟨h2, hC⟩ := rawAnd_true hC
-  obtain ⟨h3, hC⟩ := rawAnd_true hC
-  obtain ⟨h4, hC⟩ := rawAnd_true hC
-  obtain ⟨h5, hC⟩ := rawAnd_true hC
-  obtain ⟨h6, hC⟩ := rawAnd_true hC
-  obtain ⟨h7, hC⟩ := rawAnd_true hC
-  obtain ⟨h8, hC⟩ := rawAnd_true hC
-  obtain ⟨h9, hC⟩ := rawAnd_true hC
-  obtain ⟨h10, hC⟩ := rawAnd_true hC
-  obtain ⟨h11, hC⟩ := rawAnd_true hC
-  obtain ⟨h12, -⟩ := rawAnd_true hC
+  obtain ⟨h1, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨h2, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨h3, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨h4, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨h5, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨h6, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨h7, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨h8, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨h9, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨h10, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨h11, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨h12, -⟩ := SporSch.Pf.band_t hC
   have e1 : C.L7 = pk 12 (111 * 7) (fun _ => 1) :=
     (Nat.eq_of_beq_eq_true h1).trans (tcm_L (w := 12) (n := 111 * 7) (by norm_num))
   have e6 : C.LV = pk 12 111 (fun _ => 1) :=
@@ -177,12 +180,12 @@ private theorem sc_facts {C : SConsts} (hC : sConstsOK C = true) :
     C.L7 = pk 11 (7 * 7) (fun _ => 1) ∧ C.H7 = pk 11 (7 * 7) (fun _ => 2 ^ (11 - 1)) ∧
     C.CM7 = pk 11 (7 * 7) (fun t => if t % 7 = 0 then 2 ^ 11 - 1 else 0) := by
   unfold sConstsOK at hC
-  obtain ⟨h1, hC⟩ := rawAnd_true hC
-  obtain ⟨h2, hC⟩ := rawAnd_true hC
-  obtain ⟨h3, hC⟩ := rawAnd_true hC
-  obtain ⟨h4, hC⟩ := rawAnd_true hC
-  obtain ⟨h5, hC⟩ := rawAnd_true hC
-  obtain ⟨h6, -⟩ := rawAnd_true hC
+  obtain ⟨h1, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨h2, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨h3, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨h4, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨h5, hC⟩ := SporSch.Pf.band_t hC
+  obtain ⟨h6, -⟩ := SporSch.Pf.band_t hC
   have e1 : C.Lb = pk 11 (49 * 64) (fun _ => 1) :=
     (Nat.eq_of_beq_eq_true h1).trans (tcm_L (w := 11) (n := 49 * 64) (by norm_num))
   have e4 : C.L7 = pk 11 (7 * 7) (fun _ => 1) :=
@@ -372,7 +375,7 @@ private theorem span_core {C : BConsts} (hC : bConstsOK C = true) {o : ℕ} (ho 
   beta_reduce at e
   rw [e, ← sum_fin]
   refine Finset.sum_congr rfl fun k _ => ?_
-  have hk : (111 * i.val + k.val) % 111 < 7 := by rw [(dm_eq (by omega)).2]; exact k.isLt
+  have hk : (111 * i.val + k.val) % 111 < 7 := by rw [(Ord.dm_eq (by omega)).2]; exact k.isLt
   rw [ite_eq_left hk, ent_pk (by norm_num) (fun t ht => lt_of_lt_of_le (hy t ht) (by norm_num))
       (show 111 * i.val + (o + k.val) < 111 * 7 by omega),
     ent_pk (by norm_num) (fun t ht => lt_of_lt_of_le (hn t ht) (by norm_num)) (idx k.isLt l.isLt),

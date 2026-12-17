@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step22ivAut
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2F0
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
 
 public section
 
@@ -49,10 +50,10 @@ theorem exists_cover_projRad_zero (hF : Frame G A A R g E F) (hL : TypeL34 (rank
   obtain ⟨cv⟩ := nonempty_l34Cover_of_odd hq hL hodd
   have : CharP cv.k 2 := charP_two_of_card cv.card_k
   have hO := oddCore_le_center hq.1 hq.2
-  have hU : IsElemAbelian 2 (E ⊓ A) := AS76b.IsElemAbelian.mono hF.elemE inf_le_left
+  have hU : IsElemAbelian 2 (E ⊓ A) := IsElemAbelian.mono hF.elemE inf_le_left
   have hU16 : Nat.card (E ⊓ A : Subgroup G) = 16 := card_inf_left hF hodd
   have hH₀ : IsPGroup 2 ((E ⊓ A).subgroupOf A) :=
-    (isPGroup_two_of_isElemAbelian hU).comap_subtype
+    (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hU).comap_subtype
   obtain ⟨T, hT⟩ := hH₀.exists_le_sylow
   obtain ⟨φ, hφs, hφk, hφT⟩ := cv.exists_std hO T
   have hkerodd : Odd (Nat.card φ.ker) := by rw [hφk]; exact hodd
@@ -120,9 +121,9 @@ theorem exists_mem_inv_mul_mem_centralizer_of_fix (hF : Frame G A A R g E F)
     (hall : ∀ y ∈ projRad k 0, descendAut φ hφs (normalizerConj hxA)
       (by rw [hφk]; exact Subgroup.map_center_eq _) y = y) :
     ∃ u ∈ E ⊓ A, u⁻¹ * x ∈ centralizer (A : Set G) := by
-  have hU : IsElemAbelian 2 (E ⊓ A) := AS76b.IsElemAbelian.mono hF.elemE inf_le_left
+  have hU : IsElemAbelian 2 (E ⊓ A) := IsElemAbelian.mono hF.elemE inf_le_left
   have hH₀ : IsPGroup 2 ((E ⊓ A).subgroupOf A) :=
-    (isPGroup_two_of_isElemAbelian hU).comap_subtype
+    (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hU).comap_subtype
   have hkerodd : Odd (Nat.card φ.ker) := by rw [hφk]; exact hodd
   refine exists_mem_inv_mul_mem_centralizer hF.quasisimple hL hodd inf_le_right hU
     (card_inf_left hF hodd) hxA fun h hh => ?_
@@ -140,9 +141,9 @@ theorem exists_mem_inv_mul_mem_centralizer_of_card_le (hF : Frame G A A R g E F)
     (h8 : 8 ≤ Nat.card ((E ⊓ A) ⊓ centralizer ({x} : Set G) : Subgroup G)) :
     ∃ u ∈ E ⊓ A, u⁻¹ * x ∈ centralizer (A : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hU : IsElemAbelian 2 (E ⊓ A) := AS76b.IsElemAbelian.mono hF.elemE inf_le_left
+  have hU : IsElemAbelian 2 (E ⊓ A) := IsElemAbelian.mono hF.elemE inf_le_left
   have hH₀ : IsPGroup 2 ((E ⊓ A).subgroupOf A) :=
-    (isPGroup_two_of_isElemAbelian hU).comap_subtype
+    (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hU).comap_subtype
   obtain ⟨c, φ, hφs, hφk, hφU⟩ := exists_cover_projRad_zero hF hL hodd
   have : CharP c.k 2 := charP_two_of_card c.card_k
   have hkerodd : Odd (Nat.card φ.ker) := by rw [hφk]; exact hodd
@@ -184,7 +185,7 @@ theorem mem_normalizer_of_map_mem (hF : Frame G A A R g E F) (hodd : Odd (Nat.ca
     (hφU : ((E ⊓ A).subgroupOf A).map φ = projRad k 0) {a : ↥A}
     (ha : φ a ∈ normalizer (projRad k 0 : Set (projectiveSL 3 k))) :
     (a : G) ∈ A ⊓ normalizer ((E ⊓ A : Subgroup G) : Set G) := by
-  have hU : IsElemAbelian 2 (E ⊓ A) := AS76b.IsElemAbelian.mono hF.elemE inf_le_left
+  have hU : IsElemAbelian 2 (E ⊓ A) := IsElemAbelian.mono hF.elemE inf_le_left
   have hkerodd : Odd (Nat.card φ.ker) := by rw [hφk]; exact hodd
   have hkerU : φ.ker ≤ centralizer (((E ⊓ A).subgroupOf A : Subgroup ↥A) : Set ↥A) :=
     fun z hz => by

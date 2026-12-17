@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4FusP42Data
 import Mathlib.GroupTheory.Perm.DomMulAct
 import Mathlib.Tactic.FinCases
+import CFSG.Mathlib.Algebra.Ring.Int.Units
 
 public section
 
@@ -41,9 +42,9 @@ private theorem sign_tau : Perm.sign τ = 1 := by
   simp only [τ, Perm.sign_mul, Perm.sign_swap']
   decide
 
-private theorem bIdx_bEl' : ∀ k : Fin 16, bIdx (bEl k) = k := by decide
+public theorem bIdx_bEl' : ∀ k : Fin 16, bIdx (bEl k) = k := by decide
 
-private theorem bEl_injective' : Function.Injective bEl := fun k l h => by
+public theorem bEl_injective' : Function.Injective bEl := fun k l h => by
   rw [← bIdx_bEl' k, ← bIdx_bEl' l, h]
 
 private theorem gen_pt : ∀ (j u : Fin 4), bGen j (pt j u) = pt j (pi j u) := by decide
@@ -204,8 +205,6 @@ private def s0 : Finset (Perm (Fin 9)) := Finset.univ.filter fun σ => ∀ x, bl
 
 private def s1 : Finset (Perm (Fin 9)) := Finset.univ.filter fun σ => ∀ x, blk (σ x) = sw (blk x)
 
-private theorem units_neg_one_ne_one : (-1 : ℤˣ) ≠ 1 := by decide
-
 private theorem card_split_gen (A : Finset (Perm (Fin 9))) :
     (A.filter fun σ => Perm.sign σ = 1).card + (A.filter fun σ => ¬Perm.sign σ = 1).card =
       A.card :=
@@ -222,7 +221,7 @@ private theorem mapsTo_even : ∀ σ ∈ s0.filter (fun σ => Perm.sign σ = 1),
   refine ⟨fun x => ?_, ?_⟩
   · rw [Perm.mul_apply, blk_swap01, hσ.1]
   · rw [sign_swap01_mul, hσ.2]
-    exact units_neg_one_ne_one
+    exact CFSG.symCentShapes_neg_one_ne_one
 
 private theorem mapsTo_odd : ∀ σ ∈ s0.filter (fun σ => ¬Perm.sign σ = 1),
     swap 0 1 * σ ∈ s0.filter (fun σ => Perm.sign σ = 1) := by
@@ -329,7 +328,7 @@ private theorem card_centB :
   rw [this, Finset.card_image_of_injective _ bEl_injective']
   rfl
 
-private theorem p42Check_36404 : p42Check () = true := by
+public theorem p42Check_36404 : p42Check () = true := by
   unfold p42Check
   rw [card_normB, card_centB]
   rfl
@@ -339,8 +338,5 @@ end CertificateChecks.Batch36404
 namespace Certificates
 
 open CertificateChecks
-
-theorem certificate36404 : CFSG.OddStandard.AltStdSmall4.Fus.P42.p42Check () = true :=
-  CertificateChecks.Batch36404.p42Check_36404
 
 end Certificates

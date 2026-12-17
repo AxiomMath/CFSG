@@ -4,6 +4,7 @@ public import CFSG.RankThree.PGroups.CentralCoprimeKernel
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.Defs
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
 public import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -187,11 +188,6 @@ section Rank
 
 variable {W : Type*} [CommGroup W] [Finite W] {p : ℕ}
 
-theorem mul_comm_of_sq_eq_one {A : Type*} [Group A] (hA : ∀ a : A, a ^ 2 = 1) (a b : A) :
-    a * b = b * a := by
-  have h : ∀ x : A, x⁻¹ = x := fun x => inv_eq_of_mul_eq_one_left (by rw [← pow_two, hA])
-  rw [← h (a * b), mul_inv_rev, h a, h b]
-
 theorem card_le_four_of_injective (hp : p.Prime) (hp2 : p ≠ 2) (hWp : ∀ x : W, x ^ p = 1)
     (hW : Nat.card W ∣ p ^ 2) {A : Type*} [Group A] [Finite A] (hA : ∀ a : A, a ^ 2 = 1)
     (φ : A →* MulAut W) (hφ : Function.Injective φ) :
@@ -231,7 +227,7 @@ theorem card_le_four_of_injective (hp : p.Prime) (hp2 : p ≠ 2) (hWp : ∀ x : 
       rw [hfa, show a = 1 by omega, pow_one]
     have hQ₁ : Nat.card (invSub (φ t)) = p := by
       rw [hib, show b = 1 by omega, pow_one]
-    have hcomm := mul_comm_of_sq_eq_one hA
+    have hcomm := gold_comm_of_sq_eq_one hA
     have hpres₁ : ∀ s : A, ∀ w ∈ invSub (φ t), φ s w ∈ invSub (φ t) := fun s w hw => by
       rw [mem_invSub] at hw ⊢
       rw [← MulAut.mul_apply, ← map_mul, hcomm t s, map_mul, MulAut.mul_apply, hw, map_inv]

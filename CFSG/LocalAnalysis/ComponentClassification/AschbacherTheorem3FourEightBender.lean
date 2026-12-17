@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderBasic
 public import CFSG.Milestones.CTGMS_Bender_1971_even_rank_one_model_and_strong_embedding_input
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Statement
+import CFSG.Shared.Open.FusionDefs_4
 
 public section
 
@@ -21,15 +22,15 @@ theorem exists_benderBorel {L : Subgroup X} {n : ℕ} (hB : IsBenderType L n) :
   rcases hB with ⟨hn, ⟨e⟩⟩ | ⟨m, hm, rfl, ⟨e⟩⟩ | ⟨hn, ⟨e⟩⟩
   · have : Finite PSL(2, GaloisField 2 n) := Finite.of_surjective e e.surjective
     exact ⟨1, le_rfl,
-      (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_1 n
+      (Open.bender_psl2_borel_full n
         hn).map_mulEquiv e.symm, fun _ => ⟨hn, ⟨e⟩⟩⟩
   · have : Finite (Sz m) := Finite.of_surjective e e.surjective
     exact ⟨2, by norm_num,
-      (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_4 m
+      (CFSG.Open.bender_suzuki_borel_full m
         hm).map_mulEquiv e.symm, fun h => absurd h (by norm_num)⟩
   · have : Finite (PSU3 2 n) := Finite.of_surjective e e.surjective
     exact ⟨3, by norm_num,
-      (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_2 n
+      (CFSG.Open.bender_psu3_borel_full n
         hn).map_mulEquiv e.symm, fun h => absurd h (by norm_num)⟩
 
 theorem bender_sylow {L P : Subgroup X} {n : ℕ} (hB : IsBenderType L n) (hP : IsSylowOf 2 P L) :
@@ -68,7 +69,7 @@ theorem bender_sylow {L P : Subgroup X} {n : ℕ} (hB : IsBenderType L n) (hP : 
       have := congrArg Subtype.val (hZ2 (z : Q) z.2)
       simpa [hz'def] using this
     have hM :=
-      CFSG.ComponentClassification.AschbacherToolkit.Bender.isStronglyEmbedded_of_fusion hSE
+      ShultStronglyClosedTI.native_strong_embedding_of_order_conditions hSE
     obtain ⟨c, hcN, hc⟩ := hM.involutions_conjugate_in (Subgroup.le_normalizer hz'Q)
       ⟨hz'1, hz'2⟩ (Subgroup.le_normalizer hlQ) ⟨hl1, hl2⟩
     change c⁻¹ * z' * c = l at hc

@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.SimsE213M
 public import CFSG.Quasithin.Vol2.E2FourteenB
 public import CFSG.Quasithin.EmptyFaithful.SBd8Psl2
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki.Local
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -80,7 +83,7 @@ theorem exists_ne_one_odd_of_card {X : Subgroup Γ} {k : ℕ} (hk : 1 < k)
   refine ⟨y, hyX, hy1, ?_⟩
   have h4 : Odd (Nat.card X) := by
     rw [hXc]
-    exact Ch3E213M.odd_two_pow_sub_one (by omega)
+    exact Timmesfeld.Orders.odd_two_pow_sub_one (by omega)
   exact Odd.of_dvd_nat h4 (Subgroup.orderOf_dvd_natCard X hyX)
 
 theorem not_mem_pCoreOf_of_odd {I : Subgroup Γ} {y : Γ} (hy1 : y ≠ 1) (hyo : Odd (orderOf y)) :
@@ -90,7 +93,7 @@ theorem not_mem_pCoreOf_of_odd {I : Subgroup Γ} {y : Γ} (hy1 : y ≠ 1) (hyo :
   have hn' : y ^ 2 ^ n = 1 := by
     have := congrArg Subtype.val hn
     simpa using this
-  exact hy1 (E2.eq_one_of_two_pow_of_odd hn' hyo)
+  exact hy1 (eq_one_of_two_pow_of_odd hn' hyo)
 
 theorem inf_centralizer_eq_of_psl
     {H T M V I : Subgroup Γ} {g : Γ} (h : E2.Hyp28 H T M V) (hTI : IsTISetIn V M)
@@ -181,7 +184,7 @@ theorem inf_centralizer_le_of_sz
     have h1 : orderOf (π ⟨y, hyI⟩) ∣ orderOf (⟨y, hyI⟩ : I) := orderOf_map_dvd π _
     rw [Subgroup.orderOf_mk] at h1
     exact Odd.of_dvd_nat hyo h1
-  have hy' := E2.eq_one_of_two_pow_of_odd hn' hyo'
+  have hy' := eq_one_of_two_pow_of_odd hn' hyo'
   rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf, ← hJ] at hy'
   exact not_mem_pCoreOf_of_odd hy1 hyo hy'
 

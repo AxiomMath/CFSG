@@ -11,7 +11,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.F151
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
 open CFSG.LocalAnalysis.GLTheoremA.S10
 open CFSG.LocalAnalysis.GLTheoremA.I171
-open CFSG.ComponentClassification.OuterAutomorphisms (centerQuotient_conj)
 open CFSG.ComponentClassification.PerfectAutomorphisms (centerQuotientHom
   centerQuotientHom_injective hom_eq_id_of_central_displacement)
 open CFSG.HardMathSupport.Solomon.LocalBalance (barAut)
@@ -22,23 +21,6 @@ section Helpers
 
 variable {G : Type} [Group G] [Finite G]
 variable {p : ℕ} {L J E : Subgroup G} {d b : G}
-
-private theorem open_isQuasisimple' {Q : Type} [Group Q] (h : CFSG.IsQuasisimple Q) :
-    CFSG.Open.IsQuasisimple Q :=
-  ⟨h.1.commutator_eq_top, h.2.1⟩
-
-omit [Finite G] in
-private theorem barX_ne_bot_of_glaPComponent' {X J : Subgroup G}
-    (hJ : GLAPComponent p X J) :
-    (J.subgroupOf X).map (QuotientGroup.mk' (GLAPPrimeCore p ↥X)) ≠ ⊥ := by
-  intro hbot
-  have h3 := hJ.2.2.1
-  rw [hbot] at h3
-  obtain ⟨-, hsimple⟩ := h3.2.2
-  have := hsimple.toNontrivial
-  have hss : Subsingleton (↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X)) ⧸
-      Subgroup.center ↥(⊥ : Subgroup (↥X ⧸ GLAPPrimeCore p ↥X))) := Quot.Subsingleton
-  exact (not_subsingleton_iff_nontrivial.2 inferInstance) hss
 
 private theorem prime_dvd_card_of_glaPComponent' {X J : Subgroup G} (hp : p.Prime)
     (hJ : GLAPComponent p X J) : p ∣ Nat.card ↥J := by
@@ -53,7 +35,7 @@ private theorem prime_dvd_card_of_glaPComponent' {X J : Subgroup G} (hp : p.Prim
     refine CFSG.HardMathSupport.Solomon.LocalBalance.glaPPrimeCoreOf_le_of_isSubnormal p
       hJ.2.1 ?_
     exact (chev_mem_glaPPrimeCoreOf_iff hj).2 (htop ▸ Subgroup.mem_top _)
-  apply barX_ne_bot_of_glaPComponent' hJ
+  apply GLTheoremB.MovingAround.Claims1110d.barX_ne_bot_of_glaPComponent hJ
   rw [eq_bot_iff]
   rintro _ ⟨⟨j, hjX⟩, hj, rfl⟩
   rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
@@ -104,35 +86,6 @@ private theorem chevAut_inv_apply_mk {K : Subgroup G} {b : G}
   rw [chev_coe_normalizerMonoidHom, hll]
   group
 
-private theorem fixSubgroup_conj_eq_centralizer {S : Type} [Group S] (x : S) :
-    CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj x) =
-      Subgroup.centralizer ({x} : Set S) := by
-  ext g
-  rw [CFSG.HardMathSupport.Solomon.Coordinator.mem_fixSubgroup,
-    Subgroup.mem_centralizer_singleton_iff, MulAut.conj_apply]
-  constructor
-  · intro h
-    calc g * x = (x * g * x⁻¹) * x := by rw [h]
-      _ = x * g := by group
-  · intro h
-    rw [← h]
-    group
-
-private theorem map_centralizer_singleton {A B : Type} [Group A] [Group B] (f : A ≃* B) (t : A) :
-    (Subgroup.centralizer ({t} : Set A)).map f.toMonoidHom =
-      Subgroup.centralizer ({f t} : Set B) := by
-  ext y
-  rw [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hx
-    simpa using hx.map f.toMonoidHom
-  · intro hy
-    refine ⟨f.symm y, ?_, by rw [MulEquiv.coe_toMonoidHom, MulEquiv.apply_symm_apply]⟩
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    apply f.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply, hy]
-
 private theorem conj_inv_apply {S : Type} [Group S] (y z : S) :
     (MulAut.conj y)⁻¹ z = y⁻¹ * z * y := by
   rw [show (MulAut.conj y)⁻¹ = MulAut.conj y⁻¹ from
@@ -142,23 +95,11 @@ private theorem conj_inv_apply {S : Type} [Group S] (y z : S) :
 private theorem map_centralizer_conj {S : Type} [Group S] (c t : S) (hct : c * t = t * c) :
     (Subgroup.centralizer ({t} : Set S)).map (MulAut.conj c).toMonoidHom =
       Subgroup.centralizer ({t} : Set S) := by
-  rw [map_centralizer_singleton (MulAut.conj c) t]
+  rw [lmap_centralizer (MulAut.conj c) t]
   have h : (MulAut.conj c) t = t := by
     rw [MulAut.conj_apply, hct]
     group
   rw [h]
-
-private theorem map_conj_eq_self_of_mem_normalizer {S : Type} [Group S] {K : Subgroup S} {c : S}
-    (hc : c ∈ Subgroup.normalizer (K : Set S)) :
-    K.map (MulAut.conj c).toMonoidHom = K := by
-  apply le_antisymm
-  · rintro _ ⟨x, hx, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.1 hc x).1 hx
-  · intro x hx
-    refine ⟨c⁻¹ * x * c, ?_, ?_⟩
-    · simpa using (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hc) x).1 hx
-    · show c * (c⁻¹ * x * c) * c⁻¹ = x
-      group
 
 omit [Finite G] in
 private theorem exists_conj_chevAut {K : Subgroup G} {g : G}
@@ -166,7 +107,7 @@ private theorem exists_conj_chevAut {K : Subgroup G} {g : G}
     ∃ y : PSimple p K, MulAut.conj y = chevAut p K ⟨g, hg⟩ := by
   obtain ⟨k, hk⟩ := (inducesInnerMod_iff_barAut_mem_inner hg).1 hin
   refine ⟨QuotientGroup.mk' (Subgroup.center (PQuot p K)) k, ?_⟩
-  rw [← centerQuotient_conj k]
+  rw [← ComponentClassification.PerfectAutomorphisms.centerQuotientHom_conj k]
   show centerQuotientHom (PQuot p K) (MulAut.conj k) =
     centerQuotientHom (PQuot p K) (barAut p K ⟨g, hg⟩)
   exact congrArg (centerQuotientHom (PQuot p K)) hk
@@ -207,31 +148,31 @@ private theorem exists_xy_chevAut (hS : Shape15Cfg p L J E d) (hbE : b ∈ E)
       exact hchev1
     have hc : CentMod p L d := (chev_barAut_eq_one_iff_centMod hdN).1 hbar1
     have hcL : d ∈ Subgroup.centralizer (L : Set G) :=
-      centralizes_of_centMod_of_isQuasisimple' (open_isQuasisimple' hS.qs) hne hdN hc
+      centralizes_of_centMod_of_isQuasisimple' (LieType.SeitzGeneration.ExcHigh.E8Layer.openQuasi_of_cfs hS.qs) hne hdN hc
     have hmem : d ∈ E ⊓ Subgroup.centralizer (L : Set G) := ⟨hS.d_mem, hcL⟩
     rw [hS.faithful] at hmem
     exact hS.d_ne (Subgroup.mem_bot.1 hmem)
   have hxp : x ^ p = 1 := by
-    apply mulAutConj_injective_of_center_eq_bot hcen
+    apply conj_injective_of_center_bot hcen
     rw [map_pow, hx, chevAut_pow_eq_one p L hdN (hS.elem.2 d hS.d_mem), map_one]
   have hyp : y ^ p = 1 := by
-    apply mulAutConj_injective_of_center_eq_bot hcen
+    apply conj_injective_of_center_bot hcen
     rw [map_pow, hy, chevAut_pow_eq_one p L hbN (hS.elem.2 b hbE), map_one]
   have hcomm : Commute x y := by
     show x * y = y * x
-    apply mulAutConj_injective_of_center_eq_bot hcen
+    apply conj_injective_of_center_bot hcen
     rw [map_mul, map_mul, hx, hy, ← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
-    exact (CFSG.LocalAnalysis.GLTheoremA.isElemAbelian_commute hS.elem hbE hS.d_mem).symm
+    exact (RankThreeUC.S15.tiPair_comm hS.elem hbE hS.d_mem).symm
   have hfixx : CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (chevAut p L ⟨d, hdN⟩) =
       Subgroup.centralizer ({x} : Set (PSimple p L)) := by
     rw [← hx]
-    exact fixSubgroup_conj_eq_centralizer x
+    exact u42_fix_conj x
   have hJ'comp : GLAPComponent p (Subgroup.centralizer ({x} : Set (PSimple p L)))
       (chevTransfer p L J) := by
     have h := glaPComponent_chevTransfer hS.prime hdN
-      (isPGroup_zpowers_of_pow_eq_one (hS.elem.2 d hS.d_mem)) hS.pcomp
+      (ggIsPGroup_zpowers (hS.elem.2 d hS.d_mem)) hS.pcomp
     rwa [hfixx] at h
   exact ⟨x, y, hx1, hxp, hyp, hcomm, hx, hy, hJ'comp⟩
 
@@ -280,11 +221,11 @@ private theorem mem_normalizer_of_modelNorm (hS : Shape15Cfg p L J E d) (hbE : b
     b ∈ Subgroup.normalizer (J : Set G) := by
   have hJL : J ≤ L := hS.pcomp.1.trans inf_le_left
   have hbd : b * d = d * b :=
-    CFSG.LocalAnalysis.GLTheoremA.isElemAbelian_commute hS.elem hbE hS.d_mem
+    RankThreeUC.S15.tiPair_comm hS.elem hbE hS.d_mem
   have hXmap : (L ⊓ Subgroup.centralizer ({d} : Set G)).map (MulAut.conj b).toMonoidHom =
       L ⊓ Subgroup.centralizer ({d} : Set G) := by
     rw [Subgroup.map_inf _ _ _ (MulAut.conj b).injective,
-      map_conj_eq_self_of_mem_normalizer hbN, map_centralizer_conj b d hbd]
+      map_conj_eq_self hbN, map_centralizer_conj b d hbd]
   have hJ''comp : GLAPComponent p (L ⊓ Subgroup.centralizer ({d} : Set G))
       (J.map (MulAut.conj b).toMonoidHom) := by
     have h := glaPComponent_map_mulEquiv hS.prime (MulAut.conj b) hS.pcomp
@@ -295,7 +236,7 @@ private theorem mem_normalizer_of_modelNorm (hS : Shape15Cfg p L J E d) (hbE : b
     simpa using (Subgroup.mem_normalizer_iff_map_conj_eq).1 hyN
   have hJeq : J = J.map (MulAut.conj b).toMonoidHom :=
     eq_of_chevTransfer_eq hS.prime hdN
-      (isPGroup_zpowers_of_pow_eq_one (hS.elem.2 d hS.d_mem)) hS.pcomp hJ''comp
+      (ggIsPGroup_zpowers (hS.elem.2 d hS.d_mem)) hS.pcomp hJ''comp
       (by rw [htrans])
   rw [Subgroup.mem_normalizer_iff]
   intro x

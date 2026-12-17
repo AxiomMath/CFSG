@@ -99,7 +99,7 @@ theorem quadG [Finite G] (hYD : Y ≤ D) (hDcomm : ∀ x ∈ D, ∀ y ∈ D, x *
       rw [hcommV a h, mul_assoc, mul_inv_cancel, mul_one]
   have hsup : fixSub (actQuot D Y) (Γ₁.subgroupOf (normDY D Y)) ⊔
       fixSub (actQuot D Y) (Γ₂.subgroupOf (normDY D Y)) = ⊤ := by
-    have h1 := PGrp.card_sup_mul_card_inf (hnormV
+    have h1 := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf (hnormV
       (fixSub (actQuot D Y) (Γ₁.subgroupOf (normDY D Y)))
       (fixSub (actQuot D Y) (Γ₂.subgroupOf (normDY D Y))))
     rw [hinf, Subgroup.card_bot, mul_one, hcard1, hcard2] at h1

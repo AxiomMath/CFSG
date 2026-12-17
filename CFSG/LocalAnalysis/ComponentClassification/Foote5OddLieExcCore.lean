@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcToral
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5OddLieExcTools
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -10,21 +14,6 @@ namespace CFSG.ComponentClassification.Foote5.OddLieCore.Exc
 open CFSG Subgroup
 
 variable {T : Type} [Group T]
-
-theorem pPrimeCore_eq_bot_of_isSimpleGroup [Finite T] [IsSimpleGroup T]
-    (hna : ∃ a b : T, a * b ≠ b * a) : pPrimeCore 2 T = ⊥ := by
-  rw [pPrimeCore_eq_bot_iff]
-  intro N hN hNodd
-  have := hN
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with h | h
-  · exact h
-  · exfalso
-    have hodd : Odd (Nat.card T) := by
-      rw [← Subgroup.card_top, ← h]
-      exact Nat.coprime_two_left.1 hNodd
-    have hsolv := CFSG.FeitThompson.isSolvable_of_odd_natCard T hodd
-    obtain ⟨a, b, hab⟩ := hna
-    exact hab ((IsSimpleGroup.comm_iff_isSolvable).2 hsolv a b)
 
 theorem pPrimeCore_eq_bot_of_solvable [Finite T]
     (h : ∀ N : Subgroup T, N.Normal → Group.IsSolvable N → N = ⊥) : pPrimeCore 2 T = ⊥ := by
@@ -84,11 +73,11 @@ theorem eq_one_of_conj_mem_of_pPrimeCore [Finite T] (hZ : center T = ⊥) {i : M
     (hRc : ∀ s : T, i s = s → Odd (orderOf s) → ∀ r ∈ R,
       MulAut.conj s * r * (MulAut.conj s)⁻¹ ∈ R) {n : T} (hn : MulAut.conj n ∈ R) : n = 1 := by
   have hin : i n = n := by
-    apply conj_injective hZ
-    rw [conj_apply_eq, ← hRi _ hn, mul_inv_cancel_right]
+    apply conj_inj_of_center_bot hZ
+    rw [StandardType.conj_apply_mulAut, ← hRi _ hn, mul_inv_cancel_right]
   have hno : Odd (orderOf n) := by
-    rw [← orderOf_injective _ (conj_injective hZ) n]
-    exact odd_orderOf_of_mem hRodd hn
+    rw [← orderOf_injective _ (conj_inj_of_center_bot hZ) n]
+    exact ABGTheoremB.odd_orderOf_of_mem hRodd hn
   have hnW : n ∈ innerPart i R := mem_inf.2 ⟨subset_closure ⟨hin, hno⟩, hn⟩
   rw [innerPart_eq_bot_of_pPrimeCore hZ hF hO hRodd hRc, mem_bot] at hnW
   exact hnW
@@ -99,7 +88,7 @@ theorem outerCoreAt_of_pPrimeCore [Finite T] (hZ : center T = ⊥) {i : MulAut T
       a * b * a⁻¹ * b⁻¹ ∈ (MulAut.conj : T →* MulAut T).range) :
     OuterCoreAt i := by
   intro R hRodd hRi hRc r₁ h₁ r₂ h₂
-  obtain ⟨n, hn⟩ := hcomm r₁ r₂ (odd_orderOf_of_mem hRodd h₁) (odd_orderOf_of_mem hRodd h₂)
+  obtain ⟨n, hn⟩ := hcomm r₁ r₂ (ABGTheoremB.odd_orderOf_of_mem hRodd h₁) (ABGTheoremB.odd_orderOf_of_mem hRodd h₂)
   have hnR : MulAut.conj n ∈ R := by
     rw [hn]
     exact mul_mem (mul_mem (mul_mem h₁ h₂) (inv_mem h₁)) (inv_mem h₂)
@@ -117,7 +106,7 @@ theorem commutator_mem_range_conj_of_forall {φ : MulAut T}
     rw [inv_mul_eq_iff_eq_mul, ← mul_assoc, (Commute.pow_pow_self φ k l).eq, mul_assoc,
       mul_inv_cancel, mul_one]
   refine ⟨g * (φ ^ k) g' * (φ ^ l) g⁻¹ * g'⁻¹, ?_⟩
-  rw [map_mul, map_mul, map_mul, conj_apply_eq, conj_apply_eq, map_inv, map_inv]
+  rw [map_mul, map_mul, map_mul, StandardType.conj_apply_mulAut, StandardType.conj_apply_mulAut, map_inv, map_inv]
   calc MulAut.conj g * (φ ^ k * MulAut.conj g' * (φ ^ k)⁻¹) *
         (φ ^ l * (MulAut.conj g)⁻¹ * (φ ^ l)⁻¹) * (MulAut.conj g')⁻¹ =
       MulAut.conj g * φ ^ k * MulAut.conj g' * ((φ ^ k)⁻¹ * φ ^ l) * (MulAut.conj g)⁻¹ *

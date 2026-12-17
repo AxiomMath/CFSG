@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecBK4R
 public import CFSG.Quasithin.Vol2.Ch11SecBK4L
 public import CFSG.Quasithin.Vol2.Ch11SecBK4Q
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -15,18 +17,6 @@ namespace BK4
 
 variable {F : Type} [Field F] [CharP F 2]
 
-omit [Field F] [CharP F 2] in
-theorem four_le_of_card {n : ℕ} (hK : Nat.card F = 2 ^ n) (hn : 2 ≤ n) : 4 ≤ Nat.card F := by
-  rw [hK]
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-
-theorem U0_le_stabQ (h : ℕ) : G2Q8.U0 F ≤ G2Q8.stabQ (G2Q8.stdF F h) := by
-  intro u hu
-  refine G2Q8.mem_stabQ.mpr fun w => ⟨fun hw => G2Q8.FlagUni.mem hu hw, fun hw => ?_⟩
-  have := G2Q8.FlagUni.mem ((G2Q8.U0 F).inv_mem hu) hw
-  rwa [G2Q8.g2Act_inv_apply] at this
-
 variable (F) in
 @[expose] noncomputable def levi2D : ↥(G2Q8.stabQ2Det F) →* SL(2, F) where
   toFun g := ⟨G2Q8.levi2Mat g.1, g.2.2⟩
@@ -37,7 +27,7 @@ theorem le_stabQ_one_of_le_stabQ_two [Finite F] (h4 : 4 ≤ Nat.card F)
     {Y : Subgroup ↥(cayleyGroup F)} (hY : Group.IsSolvable Y) (hU : G2Q8.U0 F ≤ Y)
     (hY2 : Y ≤ G2Q8.stabQ (G2Q8.stdF F 2)) : Y ≤ G2Q8.stabQ (G2Q8.stdF F 1) := by
   have hJs : Group.IsSolvable ((Y.subgroupOf (G2Q8.stabQ2Det F)).map (levi2D F)) :=
-    isSolvable_map _ (isSolvable_subgroupOf hY _)
+    H13.NQCat.T513P.isSolvable_map _ (isSolvable_subgroupOf hY _)
   have hUJ : utri F ≤ (Y.subgroupOf (G2Q8.stabQ2Det F)).map (levi2D F) := by
     intro x hx
     obtain ⟨s, rfl⟩ := mem_utri_iff.mp hx
@@ -111,7 +101,7 @@ theorem le_stabQ_one_of_le_stabQ_two [Finite F] (h4 : 4 ≤ Nat.card F)
   have key1 : ∀ x ∈ Y, ∀ w ∈ G2Q8.stdF F 1, g2Act x w ∈ G2Q8.stdF F 1 := by
     intro x hx w hw
     obtain ⟨c, rfl⟩ := G2Q8.mem_stdF_one_iff.mp hw
-    rw [G2Q8.g2Act_smul]
+    rw [JonesParshall.g2Act_smul]
     exact (G2Q8.stdF F 1).smul_mem c (key x hx)
   intro x hx
   refine G2Q8.mem_stabQ.mpr fun w => ⟨key1 x hx w, fun hw => ?_⟩
@@ -157,7 +147,7 @@ theorem eq_bot_of_odd_of_le_normalizer [Finite F] {n : ℕ} (hK : Nat.card F = 2
       calc c * u = c * u * c⁻¹ * u⁻¹ * (u * c) := by group
         _ = u * c := by rw [h3, one_mul]
     exact eq_one_of_comm_U0 hNodd (hpowN c hcN) hcU
-  obtain ⟨θ, hθ0, hθ1⟩ := G2Q8.exists_ne_zero_ne_one_of_card hn hK
+  obtain ⟨θ, hθ0, hθ1⟩ := LocalAnalysis.UniquenessCase.PartTwo.s16h_exists_ne_zero_ne_one hn hK
   have h1θ : (1 : F) + θ ≠ 0 := by
     intro h
     apply hθ1
@@ -201,7 +191,7 @@ theorem eq_bot_of_odd_of_le_normalizer [Finite F] {n : ℕ} (hK : Nat.card F = 2
   have hx2 : x ^ 2 = 1 := by
     rw [sq, ← inv_eq_one, mul_inv_rev]
     exact e3
-  exact eq_one_of_sq_of_pow hNodd hx2 (hpowN x hx)
+  exact StandardType.TableBExc.eq_one_of_sq_of_pow_odd hNodd hx2 (hpowN x hx)
 
 end BK4
 

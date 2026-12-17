@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL43Hard
 public import CFSG.LocalAnalysis.StandardType.GGFieldNbr
+import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -99,7 +101,7 @@ theorem ggL43Hard_noBL5 (hTB : GGTableBCxInput) (hTBA : GGTableBActionInput) {p 
   obtain ⟨hxB₂, hB₂V, hcardB₂, hB₂inv, hirr₂, -⟩ := hM
   set B₁ : Subgroup G := Bs ⊓ Subgroup.centralizer (X : Set G) with hB₁def
   have hcV : ∀ a ∈ Bs, ∀ b ∈ Bs, a * b = b * a := fun a ha b hb =>
-    mul_comm_of_isElemAbelian hBs ha hb
+    Open.IsElemAbelian.comm hBs ha hb
   have hconj : ∀ n ∈ Subgroup.normalizer (Bs : Set G), ∀ g ∈ X, n * g * n⁻¹ ∈ X := by
     intro n hn g hg
     have := hXn.conj_mem ⟨g, hXN hg⟩ (Subgroup.mem_subgroupOf.mpr hg) ⟨n, hn⟩
@@ -134,7 +136,7 @@ theorem ggL43Hard_noBL5 (hTB : GGTableBCxInput) (hTBA : GGTableBActionInput) {p 
     by_contra h
     push Not at h
     exact hB₂ne (le_antisymm hB₂V h)
-  have hBsp := isPGroup_of_isElemAbelian hBs
+  have hBsp := LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBs
   have hVgen : Bs = (B₁ ⊔ Subgroup.zpowers x) ⊔ Subgroup.zpowers d := by
     rw [hB₂eq]
     refine (eq_of_lt_of_card_le_mul hBsp (lt_of_le_of_ne le_sup_left ?_)
@@ -155,7 +157,7 @@ theorem ggL43Hard_noBL5 (hTB : GGTableBCxInput) (hTBA : GGTableBActionInput) {p 
     intro S hSB hSinv
     have hZB₂ : Subgroup.zpowers x ≤ B₂ := Subgroup.zpowers_le.mpr hxB₂
     rcases hirr₂ (S ⊔ Subgroup.zpowers x) le_sup_right (sup_le (hSB.trans hB₁B₂) hZB₂)
-      (fun n hn => conj_mem_sup_of_conj_mem (hSinv n hn) (hZinv n hn)) with h | h
+      (fun n hn => RankThree.PartTwo.Sec21.Item211Res2Proof.conj_mem_sup (hSinv n hn) (hZinv n hn)) with h | h
     · left
       rw [eq_bot_iff]
       intro s hs
@@ -232,7 +234,7 @@ theorem ggL43Prod_noBL5 (hTB : GGTableBCxInput) (hTBM : GGTableBModuleInput)
   have hLx : L ≤ Subgroup.centralizer ({x} : Set G) := hcfg.1.2.2.2.2.2.2.1.2.2.2.1.1
   obtain ⟨B₂, hM⟩ := hTBM G p B Bs x L D J hcfg
   set B₁ : Subgroup G := Bs ⊓ Subgroup.centralizer (X : Set G) with hB₁def
-  have hBsp := isPGroup_of_isElemAbelian hBs
+  have hBsp := LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBs
   have hpBs : p ∣ Nat.card Bs := by
     have h := orderOf_dvd_natCard (⟨x, hxBs⟩ : Bs)
     rwa [orderOf_eq_prime (Subtype.ext (by simpa using hBs.2 x hxBs))
@@ -274,7 +276,7 @@ theorem ggL43Prod_noBL5 (hTB : GGTableBCxInput) (hTBM : GGTableBModuleInput)
     exact hxB₁ (Subgroup.zpowers_le.mp h')
   have hB₂S : B₂ ≤ B₁ ⊔ Subgroup.zpowers x :=
     le_of_ggTableBModule hBsp hM le_sup_right hSV
-      (fun n hn => conj_mem_sup_of_conj_mem (hB₁inv n hn) (hZinv n hn)) hSne
+      (fun n hn => RankThree.PartTwo.Sec21.Item211Res2Proof.conj_mem_sup (hB₁inv n hn) (hZinv n hn)) hSne
   by_contra hne
   have hSB₂ : B₁ ⊔ Subgroup.zpowers x = B₂ := by
     by_contra hne'
@@ -312,7 +314,7 @@ theorem ggL44ii_of_ggL43_noBL5 {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J X B�
   let θ : X →* G := MonoidHom.mk' (fun g => (g : G) * x * (g : G)⁻¹ * x⁻¹) (fun g h => by
     simp only [Subgroup.coe_mul]
     exact comm_mul_eq (hgB₁ g g.2) (hθB₁ h h.2)
-      (mul_comm_of_isElemAbelian hBs (hθB₁ g g.2).1 (hθB₁ h h.2).1))
+      (Open.IsElemAbelian.comm hBs (hθB₁ g g.2).1 (hθB₁ h h.2).1))
   set I : Subgroup G := θ.range with hIdef
   have hmemI : ∀ b, b ∈ I ↔ ∃ g ∈ X, g * x * g⁻¹ * x⁻¹ = b := by
     intro b
@@ -348,7 +350,7 @@ theorem ggL44ii_of_ggL43_noBL5 {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J X B�
     exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers x) k
   have hSinv : ∀ n ∈ L ⊓ Subgroup.normalizer (Bs : Set G), ∀ s ∈ I ⊔ Subgroup.zpowers x,
       n * s * n⁻¹ ∈ I ⊔ Subgroup.zpowers x := fun n hn =>
-    conj_mem_sup_of_conj_mem (hIinv n hn) (hZinv n hn)
+    RankThree.PartTwo.Sec21.Item211Res2Proof.conj_mem_sup (hIinv n hn) (hZinv n hn)
   have hSV : I ⊔ Subgroup.zpowers x ≤ Bs :=
     sup_le (hIB₁.trans inf_le_left) (Subgroup.zpowers_le.mpr hxBs)
   have hB₁Z : ∀ b ∈ B₁, b ∈ Subgroup.zpowers x → b = 1 := by
@@ -371,13 +373,13 @@ theorem ggL44ii_of_ggL43_noBL5 {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J X B�
     refine hB₁Z _ (hθB₁ g hg) ?_
     rw [← hSZ]
     exact le_sup_left (a := I) ((hmemI _).mpr ⟨g, hg, rfl⟩)
-  have hBsp := isPGroup_of_isElemAbelian hBs
+  have hBsp := LocalAnalysis.RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBs
   have hB₂S : B₂ ≤ I ⊔ Subgroup.zpowers x :=
     le_of_ggTableBModule hBsp hM le_sup_right hSV hSinv hSne
   have hded : ∀ b ∈ B₁, b ∈ I ⊔ Subgroup.zpowers x → b ∈ I := by
     intro b hb hbS
     have hxI : ∀ i ∈ I, x * i = i * x := fun i hi =>
-      mul_comm_of_isElemAbelian hBs hxBs (hIB₁ hi).1
+      Open.IsElemAbelian.comm hBs hxBs (hIB₁ hi).1
     obtain ⟨i, hi, j, rfl⟩ := exists_mem_mul_pow_of_mem_sup hxI hbS
     have hxj : x ^ j ∈ B₁ := by
       have := B₁.mul_mem (B₁.inv_mem (hIB₁ hi)) hb
@@ -404,11 +406,6 @@ theorem ggL44ii_of_ggL43_noBL5 {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J X B�
       refine ⟨hθB₁ g hg, ?_⟩
       rw [← hSB₂]
       exact le_sup_left (a := I) ((hmemI _).mpr ⟨g, hg, rfl⟩)
-
-theorem ggL43HardInput_of_tableB_noBL5 (hTB : GGTableBCxInput) (hTBA : GGTableBActionInput) :
-    GGL43HardInput :=
-  fun _ _ _ _ _ _ _ _ _ _ _ _ hFC hM hxB₁ hB₂eq hB₂ne =>
-    ggL43Hard_noBL5 hTB hTBA hFC.noBL5 hM hxB₁ hB₂eq hB₂ne
 
 theorem ggL43Input_of_tableB_noBL5 (hTB : GGTableBCxInput) (hNN : GGXNotNormalInput)
     (hTBM : GGTableBModuleInput) (hTBA : GGTableBActionInput) : GGL43Input :=

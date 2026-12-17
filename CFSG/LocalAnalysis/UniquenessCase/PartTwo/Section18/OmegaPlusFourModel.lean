@@ -90,11 +90,6 @@ theorem hasScalarCommutant_statedOmegaPlus {K : Type} [Field K] [Finite K] [Char
   rw [stdOmegaModel.smul] at h
   exact Multiplicative.ofAdd.injective h
 
-private theorem ofMat_add {K : Type} [Add K] (X Y : Matrix (Fin 2) (Fin 2) K) :
-    OmegaModel.ofMat (X + Y) = OmegaModel.ofMat X + OmegaModel.ofMat Y := by
-  funext i
-  rcases i with i | i <;> fin_cases i <;> simp [OmegaModel.ofMat]
-
 private theorem ofMat_neg {K : Type} [Neg K] (X : Matrix (Fin 2) (Fin 2) K) :
     OmegaModel.ofMat (-X) = -OmegaModel.ofMat X := by
   funext i
@@ -186,7 +181,7 @@ theorem isNatIrr_statedOmegaPlus {K : Type} [Field K] [Finite K] [CharP K 2]
         rw [ofMat_zero]; exact U.zero_mem
       add_mem' := fun hX hY => by
         change OmegaModel.ofMat (_ + _) ∈ U
-        rw [ofMat_add]; exact U.add_mem hX hY
+        rw [OmegaModel.ofMat_add]; exact U.add_mem hX hY
       neg_mem' := fun hX => by
         change OmegaModel.ofMat (-_) ∈ U
         rw [ofMat_neg]; exact U.neg_mem hX }
@@ -240,7 +235,7 @@ theorem isNatIrr_statedOmegaPlus {K : Type} [Field K] [Finite K] [CharP K 2]
         rwa [OmegaModel.ofMat_toMat]
       have hsub : OmegaModel.ofMat ((L : Matrix (Fin 2) (Fin 2) K) * OmegaModel.toMat u₀ *
           (1 : SL(2, K))ᵀ - OmegaModel.toMat u₀) ∈ U := by
-        rw [sub_eq_add_neg, ofMat_add, ofMat_neg]
+        rw [sub_eq_add_neg, OmegaModel.ofMat_add, ofMat_neg]
         exact U.add_mem hLX (U.neg_mem hXU)
       have hRmat : (L : Matrix (Fin 2) (Fin 2) K) * OmegaModel.toMat u₀ *
           (1 : SL(2, K))ᵀ - OmegaModel.toMat u₀ =
@@ -305,7 +300,7 @@ theorem isNatIrr_statedOmegaPlus {K : Type} [Field K] [Finite K] [CharP K 2]
         ext i j
         fin_cases i <;> fin_cases j <;>
           simp [Matrix.mul_apply, Matrix.single]
-      rw [hLm, ofMat_add] at hL
+      rw [hLm, OmegaModel.ofMat_add] at hL
       exact (hmemU' _).mpr (by simpa using U.sub_mem hL ((hmemU' _).mp h00))
     have h01 : Matrix.single 0 1 c ∈ U' := by
       let L : SL(2, K) := ⟨!![(1 : K), 0; 1, 1], by
@@ -321,7 +316,7 @@ theorem isNatIrr_statedOmegaPlus {K : Type} [Field K] [Finite K] [CharP K 2]
         ext i j
         fin_cases i <;> fin_cases j <;>
           simp [Matrix.mul_apply, Matrix.single]
-      rw [hRm, ofMat_add] at hR'
+      rw [hRm, OmegaModel.ofMat_add] at hR'
       exact (hmemU' _).mpr (by simpa using U.sub_mem hR' ((hmemU' _).mp h00))
     have h11 : Matrix.single 1 1 c ∈ U' := by
       let W : SL(2, K) := ⟨!![(0 : K), 1; 1, 0], by
@@ -653,7 +648,7 @@ theorem eq_one_or_reflection_of_fix {K : Type} [Field K] [Finite K] [CharP K 2]
     exact hg1 (H.toAddMap_injective hgt)
   have hνQ : ν * StatedQuadPlus 2 K e = 1 := by
     have h := hQe'
-    rw [hν, CFSG.QuasithinUnique.Setup.Family.quadPlus_smul, polQ_smul_right, he', mul_one] at h
+    rw [hν, RankThree.GF2n.Smith81.Smith23E1.statedQuadPlus_hom, polQ_smul_right, he', mul_one] at h
     have h' : ν * (ν * StatedQuadPlus 2 K e + 1) = 0 := by linear_combination h
     rcases mul_eq_zero.mp h' with h0 | h0
     · exact absurd h0 hν0
@@ -832,7 +827,7 @@ theorem exists_orderOf_five_fix {K : Type} [Field K] [Finite K] [CharP K 2]
     exact zero_ne_one hlamQ
   have hPdet : (OmegaModel.toMat (lam • e)).det = 1 := by
     have h := (stdOmegaModel h4).Q_eq_det (Multiplicative.ofAdd (lam • e))
-    rw [stdOmegaModel.vec, hQS, CFSG.QuasithinUnique.Setup.Family.quadPlus_smul, hlamQ] at h
+    rw [stdOmegaModel.vec, hQS, RankThree.GF2n.Smith81.Smith23E1.statedQuadPlus_hom, hlamQ] at h
     exact h.symm
   let P : SL(2, K) := ⟨OmegaModel.toMat (lam • e), hPdet⟩
   let t : MulAut (StdMod (Fin 2 ⊕ Fin 2) K) := S.jHom (b, a)

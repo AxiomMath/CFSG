@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec19.KF1923ParLnCore
 import CFSG.RankThree.PartTwo.Sec4.RonanK429RowFLin
 import CFSG.RankThree.PartTwo.Sec4.T444.Step452
 import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListFlag5
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -15,33 +16,6 @@ open CFSG.Assembly.RankThreeEven (projSL)
 open CFSG.RankThree.PartTwo.Sec19 (IsProperParabolic)
 open CFSG.LocalAnalysis.ComponentInitial.LinearFlag (unitriangular upperTriangular)
 open CFSG.RankThree.PartTwo.Late.KFParLn (S2 Cfg)
-
-private theorem kfParLn_center_eq_bot {X Y : Type} [Group X] [Group Y] (f : X ≃* Y)
-    (hY : Subgroup.center Y = ⊥) : Subgroup.center X = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hfx : f x ∈ Subgroup.center Y := by
-    rw [Subgroup.mem_center_iff] at hx ⊢
-    intro g
-    obtain ⟨h, rfl⟩ := f.surjective g
-    rw [← map_mul, ← map_mul, hx h]
-  rw [hY, Subgroup.mem_bot] at hfx
-  rw [Subgroup.mem_bot]
-  exact f.injective (by rw [hfx, map_one])
-
-private theorem kfParLn_conj_injective {X : Type} [Group X] (h : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  intro a b hab
-  have h1 : (MulAut.conj : X →* MulAut X) (b⁻¹ * a) = 1 := by
-    rw [map_mul, map_inv, hab, inv_mul_cancel]
-  have hcent : b⁻¹ * a ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have h2 := DFunLike.congr_fun h1 g
-    rw [MulAut.conj_apply, MulAut.one_apply] at h2
-    exact (mul_inv_eq_iff_eq_mul.1 h2).symm
-  rw [h, Subgroup.mem_bot, inv_mul_eq_one] at hcent
-  exact hcent.symm
 
 theorem kfParLn_noSquare {X : Type} [Group X] [Finite X] {n : ℕ} (hn3 : 3 ≤ n)
     (hA : ¬ Nonempty (X ≃* alternatingGroup (Fin 10))) (e : X ≃* S2 n) :
@@ -78,8 +52,8 @@ theorem kfParLn_noSquare {X : Type} [Group X] [Finite X] {n : ℕ} (hn3 : 3 ≤ 
     rw [this]
     group
   have hcent : Subgroup.center X = ⊥ :=
-    kfParLn_center_eq_bot e (CFSG.RankThree.PartTwo.Sec4.RonanK429F.center_SL_zmod_two (by omega))
-  have hconj := kfParLn_conj_injective hcent
+    center_bot_of_mulEquiv e (center_SL_eq_bot (by omega))
+  have hconj := conj_inj_of_center_bot hcent
   let Y : Subgroup (MulAut X) := P.map (MulAut.conj : X →* MulAut X)
   let ψ : ↥P →* MulAut X := (MulAut.conj : X →* MulAut X).comp P.subtype
   have hψ : Function.Injective ψ := hconj.comp P.subtype_injective
@@ -158,7 +132,7 @@ private theorem kfParLn_card_ne {n : ℕ} (hn : 3 ≤ n) : Nat.card (S2 n) ≠ 1
   intro h
   by_cases h5 : 5 ≤ n
   · have h31 : 31 ∣ Nat.card (S2 n) := by
-      rw [CFSG.RankThree.PartTwo.Sec4.RonanK429F.card_SL_zmod_two (by omega)]
+      rw [Quasithin.H13.card_sl_zmod_two_flag (by omega)]
       refine Dvd.dvd.mul_left ?_ _
       have := Finset.dvd_prod_of_mem (fun j : ℕ => 2 ^ j - 1) (a := 5)
         (s := Finset.Icc 2 n) (Finset.mem_Icc.2 ⟨by norm_num, h5⟩)
@@ -166,10 +140,10 @@ private theorem kfParLn_card_ne {n : ℕ} (hn : 3 ≤ n) : Nat.card (S2 n) ≠ 1
     rw [h] at h31
     omega
   · interval_cases n
-    · rw [CFSG.RankThree.PartTwo.Sec4.RonanK429F.card_SL_zmod_two (by omega)] at h
+    · rw [Quasithin.H13.card_sl_zmod_two_flag (by omega)] at h
       revert h
       decide
-    · rw [CFSG.RankThree.PartTwo.Sec4.RonanK429F.card_SL4_zmod_two] at h
+    · rw [card_SL_four_two] at h
       omega
 
 theorem kfParLn_noSquare_projSL {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 3 ≤ n)

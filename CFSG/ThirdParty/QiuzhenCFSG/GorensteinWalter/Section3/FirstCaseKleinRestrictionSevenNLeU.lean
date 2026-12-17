@@ -89,7 +89,7 @@ public theorem firstCase_klein_restrictionSeven_N_le_U
     exact (Subgroup.mem_centralizer_iff.mp (hVc hw) u hu).symm
   have hVp : IsPGroup 2 V := by
     have hcard : Nat.card V = 2 ^ 2 := by
-      simpa [V] using (firstCase_klein_V_klein c hklein).card_four
+      simpa [V] using (twoCoreOf_isKleinFour_of_centralizerStructure c hklein).card_four
     exact IsPGroup.of_card hcard
   have hdisj : Disjoint V c.U := by
     have hVne : Nat.card V ≠ 0 := Nat.card_pos.ne'

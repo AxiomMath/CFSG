@@ -21,18 +21,6 @@ theorem i145s_primeCoreOf_map {p : ℕ} (hp : p.Prime) (ψ : G →* G') (A : Sub
   rw [← glaPPrimeCore_map_subgroupMap hp ψ A hker, Subgroup.map_map, Subgroup.map_map]
   congr 1
 
-theorem i145s_layer_map {p : ℕ} (hp : p.Prime) (ψ : G →* G') {A : Subgroup G}
-    (hker : Nat.Coprime p (Nat.card ↥(A ⊓ ψ.ker))) :
-    GLAPLayer p (A.map ψ) = (GLAPLayer p A).map ψ := by
-  refine le_antisymm ?_ ?_
-  · refine sSup_le fun K' hK' => ?_
-    obtain ⟨K, hK, rfl⟩ := exists_glaPComponent_map_eq hp ψ hker hK'
-    exact Subgroup.map_mono (le_sSup hK)
-  · rw [Subgroup.map_le_iff_le_comap]
-    refine sSup_le fun K hK => ?_
-    rw [← Subgroup.map_le_iff_le_comap]
-    exact le_sSup (glaPComponent_map hp ψ hker hK)
-
 theorem i145s_bad_map {p : ℕ} (hp : p.Prime) (ψ : G →* G') (A : Subgroup G)
     (hker : Nat.Coprime p (Nat.card ↥(A ⊓ ψ.ker))) :
     ⁅GLAPLayer p (A.map ψ), GLAPPrimeCoreOf p (A.map ψ)⁆ =

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec3Points
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -133,28 +137,6 @@ section Step33iii
 variable {G : Type} [Group G] [Finite G] {A A₁ R : Subgroup G} {g : G} {E F : Subgroup G} {x : G}
   {Zs P T Q B₀ : Subgroup G} {z y : G} {D J U : Subgroup G}
 
-theorem isPGroup_zpowers_of_pow {M : Type*} [Group M] {k : M} {n : ℕ} (hk : k ^ 2 ^ n = 1) :
-    IsPGroup 2 (zpowers k) := by
-  rintro ⟨_, hy⟩
-  obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp hy
-  refine ⟨n, Subtype.ext ?_⟩
-  change (k ^ i) ^ 2 ^ n = 1
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hk, one_zpow]
-
-omit [Finite G] in
-theorem conj_mem_centralizer_of_mem {X : Subgroup G} {n c : G}
-    (hn : n ∈ normalizer (X : Set G)) (hc : c ∈ centralizer (X : Set G)) :
-    n * c * n⁻¹ ∈ centralizer (X : Set G) := by
-  rw [mem_centralizer_iff]
-  intro e he
-  have he' : n⁻¹ * e * n ∈ X := by
-    have h1 := (mem_normalizer_iff.mp (inv_mem hn) e).mp he
-    simpa using h1
-  have h1 := mem_centralizer_iff.mp hc _ he'
-  calc e * (n * c * n⁻¹) = n * ((n⁻¹ * e * n) * c) * n⁻¹ := by group
-    _ = n * (c * (n⁻¹ * e * n)) * n⁻¹ := by rw [h1]
-    _ = n * c * n⁻¹ * e := by group
-
 theorem sec3D_model
     (hD : Sec3D G A A₁ R g E F x Zs P T Q B₀ z y D J U) :
     D ⊔ zpowers x ≤ A ⊓ centralizer (E : Set G) ∧ x ∈ normalizer (D : Set G) ∧
@@ -240,28 +222,12 @@ theorem mem_DR_of_mem_normalizer
       (mem_centralizer_iff.mpr fun r hr => (mem_centralizer_iff.mp (hS.sylowR.le hr) c hcA).symm)
     have h1 := mul_mem hwR (inv_mem hcR)
     rwa [mul_inv_cancel_right] at h1
-  have hk2 := isPGroup_zpowers_of_pow hkn'
+  have hk2 := GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hkn'
   have hsup : IsPGroup 2 ↥(R ⊔ zpowers k) :=
     hS.sylowR.isPGroup.to_sup_of_normal_left' hk2 (zpowers_le.mpr hkR)
   have hRk := hS.sylowR.eq_of_le le_sup_left (sup_le hS.sylowR.le (zpowers_le.mpr hk)) hsup
-  have hkR' : k ∈ R := hRk ▸ mem_sup_right (mem_zpowers k)
-  exact mul_mem (mem_sup_right hkR') (mem_sup_left hcD)
-
-omit [Finite G] in
-theorem mem_normalizer_inf {X Y : Subgroup G} {n : G} (hX : n ∈ normalizer (X : Set G))
-    (hY : n ∈ normalizer (Y : Set G)) : n ∈ normalizer ((X ⊓ Y : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro w
-  rw [mem_inf, mem_inf, mem_normalizer_iff.mp hX w, mem_normalizer_iff.mp hY w]
-
-omit [Finite G] in
-theorem mem_normalizer_normalizer {X : Subgroup G} {n : G} (hn : n ∈ normalizer (X : Set G)) :
-    n ∈ normalizer ((normalizer (X : Set G) : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro w
-  refine ⟨fun h => mul_mem (mul_mem hn h) (inv_mem hn), fun h => ?_⟩
-  have h1 := mul_mem (mul_mem (inv_mem hn) h) hn
-  simpa [mul_assoc] using h1
+  have hkR' : k ∈ R := hRk ▸ Subgroup.mem_sup_right (mem_zpowers k)
+  exact mul_mem (Subgroup.mem_sup_right hkR') (Subgroup.mem_sup_left hcD)
 
 theorem DR_facts
     (hD : Sec3D G A A₁ R g E F x Zs P T Q B₀ z y D J U) :
@@ -293,10 +259,10 @@ theorem DR_facts
   have hconj : ∀ n ∈ normalizer (E : Set G), ∀ v ∈ D ⊔ R, n * v * n⁻¹ ∈ D ⊔ R := by
     intro n hn v hv
     obtain ⟨k, hk⟩ := h2 ⟨v, hv⟩
-    refine hmem _ (conj_mem_centralizer_of_mem hn (hle hv)) k ?_
+    refine hmem _ (EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer hn (hle hv)) k ?_
     have hk' : v ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
     rw [conj_pow, hk', mul_one, mul_inv_cancel]
-  refine ⟨h2, hle, hmem, fun n hn => G2.mem_normalizer_of_conj (fun v hv => hconj n hn v hv)
+  refine ⟨h2, hle, hmem, fun n hn => mem_normalizer_of_both (fun v hv => hconj n hn v hv)
     (fun v hv => ?_)⟩
   have h1 := hconj n⁻¹ (inv_mem hn) v hv
   rwa [inv_inv] at h1

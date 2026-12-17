@@ -106,7 +106,7 @@ theorem twoA_of_checks
       (Nat.land (Nat.shiftRight z D.d) 7), Nat.land z (Co1RankCoord.mask D.d), 1) = 1 := by
     have e : Co1RankCand.in2A (candT D) z = Nat.beq (fld(getL (Co1RankCand.getLL D.T2A
         (Nat.shiftRight (Nat.shiftRight z D.d) 3)) (Nat.land (Nat.shiftRight z D.d) 7),
-        Nat.land z (Co1RankCoord.mask D.d), 1)) 1 := strictB_eq' _ _
+        Nat.land z (Co1RankCoord.mask D.d), 1)) 1 := strictB_ck _ _
     exact Nat.eq_of_beq_eq_true (e ▸ hzA)
   have hr := h2A _ (shiftRight_lt hz) _ (land_mask_lt z D.d) hbit
   rw [lor_split, rankRC_sound, ← matK_eltM hM htab hG hz] at hr

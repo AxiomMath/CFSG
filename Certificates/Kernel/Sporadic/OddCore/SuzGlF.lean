@@ -3,6 +3,9 @@ module
 public import Certificates.Kernel.Sporadic.OddCore.SuzGlE
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -83,15 +86,15 @@ theorem resQ {X R : Nat} (h : allN 42 (fun i => Nat.beq (resK X i) (pg 6 (mask 6
     have hb := allN_spec kLab i hi
     simp only [Bool.and_eq_true, decide_eq_true_eq] at hb
     simp only [resTab, Array.getElem_ofFn, Fin.getElem!_fin]
-    rw [← getElem!_pos (unpack 42 6 R) i (by rw [CFSG.KS.PEnum.unpack_size]; exact hi),
-      unpack_getElem! hi, labArr_get, unpack_getElem! hb.1.1, labInv_get]
+    rw [← getElem!_pos (unpack 42 6 R) i (by rw [SporSch.RuOrbKS.unpack_sizeR]; exact hi),
+      SporSch.unpack_getT hi, labArr_get, SporSch.unpack_getT hb.1.1, labInv_get]
     exact Nat.eq_of_beq_eq_true (allN_spec h i hi)
 
 theorem rtabs_size : rtabs.size = 64 := by simp [rtabs, ttabs_size']
 
 theorem qR {k : Nat} (hk : k < 64) : Q rtabs[k]! (SuzGlR k) := by
   have h := (bAnd_iff _ _).1 (allN_spec kRes k hk)
-  rw [show rtabs[k]! = resTab ttabs[k]! from map_get _ (by rw [ttabs_size']; exact hk),
+  rw [show rtabs[k]! = resTab ttabs[k]! from CFSG.getElem!_map_g _ (by rw [ttabs_size']; exact hk),
     (pTT hk).1]
   exact resQ h.2 h.1
 
@@ -128,12 +131,12 @@ theorem rtabs_inj : ∀ a < rtabs.size, ∀ b < rtabs.size, rtabs[a]! = rtabs[b]
 theorem th_eq (i k : Nat) : (thetaPerms[i]!)[k]! = thK i k := by
   unfold thetaPerms thK
   by_cases hi : i < 36
-  · rw [ofFn_get' _ hi, blt_t hi]
+  · rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hi, CFSG.blt_t hi]
     unfold thetaPerm
     by_cases hk : k < 64
-    · rw [ofFn_get' _ hk, blt_t hk]
+    · rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk, CFSG.blt_t hk]
       have h := allN_spec (allN_spec kTh i hi) k hk
-      rw [strictB_app'] at h
+      rw [CFSG.KC.C690.gcSB] at h
       obtain ⟨hj, he⟩ := (bAnd_iff _ _).1 h
       have hj' : g7 (SuzGlP i) k < 64 := Eq.mp Nat.blt_eq hj
       have hc : conjTab 42 (thetaTab i) (thetaInvTab i) rtabs[k]! = rtabs[g7 (SuzGlP i) k]! := by
@@ -143,23 +146,23 @@ theorem th_eq (i k : Nat) : (thetaPerms[i]!)[k]! = thK i k := by
       rw [hc]
       have := (CFSG.KS.BfsReplay.indexOf_spec rtabs_inj).1 _ (by rw [rtabs_size]; exact hj')
       exact this
-    · rw [ofFn_neg' _ hk, blt_f hk]
+    · rw [ofFn_neg' _ hk, CFSG.blt_false hk]
       rfl
-  · rw [ofFn_neg' _ hi, blt_f hi]
+  · rw [ofFn_neg' _ hi, CFSG.blt_false hi]
     rfl
 
 theorem thI_eq (i k : Nat) : (thetaInvPerms[i]!)[k]! = thIK i k := by
   unfold thetaInvPerms thIK
   by_cases hi : i < 36
-  · rw [map_get _ (by simp [thetaPerms]; exact hi), blt_t hi]
+  · rw [CFSG.getElem!_map_g _ (by simp [thetaPerms]; exact hi), CFSG.blt_t hi]
     unfold invPerm
     by_cases hk : k < 64
-    · rw [ofFn_get' _ hk, blt_t hk]
+    · rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk, CFSG.blt_t hk]
       simp only [th_eq]
       exact Nat.eq_of_beq_eq_true (allN_spec (allN_spec kThI i hi) k hk)
-    · rw [ofFn_neg' _ hk, blt_f hk]
+    · rw [ofFn_neg' _ hk, CFSG.blt_false hk]
       rfl
-  · rw [getElem!_neg (thetaPerms.map invPerm) i (by simp [thetaPerms]; omega), blt_f hi]
+  · rw [getElem!_neg (thetaPerms.map invPerm) i (by simp [thetaPerms]; omega), CFSG.blt_false hi]
     rfl
 
 theorem nTabs_get {l : Nat} (hl : l < 4) : nTabs[l]! =
@@ -186,7 +189,7 @@ theorem pNI {l : Nat} (hl : l < 4) : P nInvs[l]! (SuzGlNI l) := by
   have h := kN
   simp only [Bool.and_eq_true] at h
   have h' := (bAnd_iff _ _).1 (allN_spec h.2 l hl)
-  rw [show nInvs[l]! = invTab 1782 nTabs[l]! from map_get _ (by simp [nTabs]; omega)]
+  rw [show nInvs[l]! = invTab 1782 nTabs[l]! from CFSG.getElem!_map_g _ (by simp [nTabs]; omega)]
   exact (p_invR (pN hl) h'.1 ((bAnd_iff _ _).1 h'.2).1).1
 
 theorem witC_ok {X : Nat} (hX : X < 2) : (∀ k ∈ (witC.getD X ([], 0)).1, k < 10) ∧
@@ -202,7 +205,7 @@ theorem pW {X : Nat} (hX : X < 2) : P cTabsW[X]! (SuzGlW X) := by
 theorem pWI {X : Nat} (hX : X < 2) : P cInvsW[X]! (SuzGlWI X) := by
   have h := (bAnd_iff _ _).1 (allN_spec kW X hX)
   have h2 := (bAnd_iff _ _).1 h.2
-  rw [show cInvsW[X]! = invTab 1782 cTabsW[X]! from map_get _ (by simp [cTabsW]; omega)]
+  rw [show cInvsW[X]! = invTab 1782 cTabsW[X]! from CFSG.getElem!_map_g _ (by simp [cTabsW]; omega)]
   exact (p_invR (pW hX) h2.1 ((bAnd_iff _ _).1 h2.2).1).1
 
 theorem radPos_eq (X : Nat) : radPos X = radPosK X := by

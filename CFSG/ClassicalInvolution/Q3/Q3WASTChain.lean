@@ -47,7 +47,7 @@ theorem chainRow3_two (h3 : OddThreeFreeInput) (hP : Q3TC.ProductP1Input3) : Cha
     obtain ⟨zN, hzN⟩ := hΩ.classical N hN
     obtain ⟨R, i, hRi, hNR, -⟩ := c.exists_rootData hNz hNK hzN
     refine le_of_locImg_le3 hΩ hex hP1 hO3 hNz (N := nd.j 0 ⊔ nd.j 1) ?_
-    rw [hNR, locImg_sup3 (le_centralizingLayer hj₀z) (le_centralizingLayer hj₁z),
+    rw [hNR, RouteD.locImg_sup (le_centralizingLayer hj₀z) (le_centralizingLayer hj₁z),
       nd.img 0 (by omega), nd.img 1 (by omega), ← Subgroup.map_sup, Lc_node_sup_eq_top3 h2]
     exact Subgroup.map_mono le_top
   have hnorm : conjSub (nd.w 0) (nd.j 1) = nd.j 1 :=

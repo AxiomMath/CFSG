@@ -5,6 +5,8 @@ public import Certificates.Kernel.Co2X9.Bind
 public import Certificates.Kernel.Co2Syl.Facts
 public import CFSG.Certificates.Kernel.Co2X9.Sound
 public import CFSG.RankThree.Co2.X9CertInputs
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Certificates.Kernel.Co2Syl.Words
 
 set_option exponentiation.threshold 600
 
@@ -27,16 +29,16 @@ theorem f9W_lt : ∀ l ∈ f9W, l < 42 := by rw [← FW_eq]; exact FW_lt
 theorem e1W_lt : ∀ l ∈ e1W, l < 42 := by rw [← EW_eq]; exact EW_lt
 
 theorem MatP_GX {j : ℕ} (hj : j < 4) : MatP 22 (GX j) = wordMat xWords9[j]! := by
-  rw [Nat.eq_of_beq_eq_true (gens j hj), XW_eq, MatP_wordK (xWords9_lt j hj)]
+  rw [Nat.eq_of_beq_eq_true (gens j hj), XW_eq, Co2J.MatP_wordK' (xWords9_lt j hj)]
 
 theorem MatP_DX : MatP 22 DX = wordMat dWord := by
-  rw [Nat.eq_of_beq_eq_true dX, DW_eq, MatP_wordK dWord_lt]
+  rw [Nat.eq_of_beq_eq_true dX, DW_eq, Co2J.MatP_wordK' dWord_lt]
 
 theorem MatP_FX : MatP 22 FX = wordMat f9W := by
-  rw [Nat.eq_of_beq_eq_true fX, FW_eq, MatP_wordK f9W_lt]
+  rw [Nat.eq_of_beq_eq_true fX, FW_eq, Co2J.MatP_wordK' f9W_lt]
 
 theorem MatP_EX : MatP 22 EX = wordMat e1W := by
-  rw [Nat.eq_of_beq_eq_true eX, EW_eq, MatP_wordK e1W_lt]
+  rw [Nat.eq_of_beq_eq_true eX, EW_eq, Co2J.MatP_wordK' e1W_lt]
 
 theorem genMonX : genMon GX = matGrp xWords9 := by
   refine genMon_eq_matGrp (fun j hj => ?_) fun k hk => ?_
@@ -63,7 +65,7 @@ theorem cardX : 6144 ≤ Nat.card (matGrp xWords9) := by
 
 theorem neX : wordMat dWord ≠ 1 := by
   rw [← MatP_DX]
-  exact neK_sound (blt_iff.1 ltD) neD
+  exact neK_sound (CFSG.blt_eq_true.1 ltD) neD
 
 theorem commDX : ∀ k < 4, wordMat xWords9[k]! * wordMat dWord = wordMat dWord * wordMat xWords9[k]! := by
   intro k hk

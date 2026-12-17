@@ -58,7 +58,7 @@ theorem s168e3_row153_2 {D : Data G} {V₀ V L : Subgroup G} {hV : IsElemAbelian
     rcases hK with ⟨hp, hA⟩ | ⟨hp, hL3⟩
     · subst hp
       have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-      have hcard : Nat.card ↥(barSub V₀ V hV K₀) = 60 := Om8Excl.card_isAlt_five hA
+      have hcard : Nat.card ↥(barSub V₀ V hV K₀) = 60 := s15_Three_card_alt_five hA
       obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' 5 (G := ↥(barSub V₀ V hV K₀))
         (by rw [hcard]; norm_num)
       exact ⟨y.1, y.2, by rw [Subgroup.orderOf_coe y]; exact hy⟩
@@ -76,7 +76,7 @@ theorem s168e3_row153_2 {D : Data G} {V₀ V L : Subgroup G} {hV : IsElemAbelian
   have h₁ : x₀ ∈ stabTil (v1Sub D.M V₀ V hV L) V := by
     have hM : D.M ≤ normalizer (V : Set G) := c.setting.hyp16.hyp125.pairFacts.le_normalizer
     have hM₁ : D.M ≤ normalizer (v1Sub D.M V₀ V hV L : Set G) :=
-      s15_Infra_le_normalizer_v1Sub c.setting.hyp16.hyp125 hV
+      s15_LP_le_normalizer_v1Sub c.setting.hyp16.hyp125 hV
     exact le_stabTil hM hM₁ (c.setting.hyp151.le (hKL hx₀K))
   have hρi : Function.Injective ρ := by
     rw [injective_iff_map_eq_one ρ]

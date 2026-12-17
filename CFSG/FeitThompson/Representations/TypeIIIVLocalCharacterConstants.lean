@@ -5,6 +5,8 @@ public import CFSG.FeitThompson.Representations.LinearQuotientCharactersLocalArr
 import CFSG.FeitThompson.Representations.PrimeTIUniformNonprincipalConstants
 public import Mathlib.Tactic.Basify
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -16,10 +18,6 @@ namespace CFSG.FeitThompson
 open Subgroup CFSG.FeitThompson.Prep06
 
 variable {G : Type*} [Group G] {M W₁ W₂ : Subgroup G}
-
-theorem natCard_subgroupOf_eq_of_le (hle : W₁ ≤ M) :
-    Nat.card ↥(W₁.subgroupOf M) = Nat.card ↥W₁ :=
-  Nat.card_eq_of_bijective _ (Subgroup.subgroupOfEquivOfLe hle).bijective
 
 theorem IsWitnessedPConfiguration.isPrimeCyclicTIHyp_subgroupOf [Finite G]
     (hodd : Odd (Nat.card G)) {U : Subgroup G} (hc : IsWitnessedPConfiguration M U W₁ W₂) :
@@ -41,7 +39,7 @@ theorem IsWitnessedPConfiguration.isPrimeCyclicTIHyp_subgroupOf [Finite G]
   have hcompl := hc.isComplement'_subgroupOf_commutator_W₁
   rw [← hKeq] at hcompl
   refine
-  { normal := hKeq ▸ normal_subgroupOf_commutator_self M
+  { normal := hKeq ▸ normal_commutator_subgroupOf M
     mul_eq_univ := Set.eq_univ_of_forall fun g => ?_
     inf_eq_bot := disjoint_iff.1 hcompl.disjoint
     coprime_natCard := by
@@ -123,9 +121,9 @@ theorem FPF_type_iii_v_local_character_constants
   have h := hc.isPrimeCyclicTIHyp_subgroupOf hG.odd
   have hModd : Odd (Nat.card ↥M) := hG.odd.of_dvd_nat (Subgroup.card_subgroup_dvd_card M)
   have hcard1 : Nat.card ↥(W₁.subgroupOf M) = Nat.card ↥W₁ :=
-    natCard_subgroupOf_eq_of_le hc.le_M_W₁
+    LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hc.le_M_W₁
   have hcard2 : Nat.card ↥(W₂.subgroupOf M) = Nat.card ↥W₂ :=
-    natCard_subgroupOf_eq_of_le hc.le_M_W₂
+    LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hc.le_M_W₂
   have hp : (Nat.card ↥(W₂.subgroupOf M)).Prime := by
     rw [hcard2]; exact hprime G hG M U W₁ W₂ hM htype hc
   have hW₂le : W₂.subgroupOf M ≤ commutator ↥M := derivedOf_eq M ▸ h.right_le

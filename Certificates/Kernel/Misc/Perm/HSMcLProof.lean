@@ -15,38 +15,8 @@ open CFSG.RankThree.Native CFSG.Monster.B.Co2.Native CFSG.Certificates.Native CF
 open CFSG.Monster.B.Co2 (allLt_iff)
 open CFSG.KC.Misc.Clos (allN_iff)
 
-theorem kappa_inj_proved : Function.Injective hs100Kappa := by
-  intro x y hxy
-  have key : ∀ x y : Fin 3850, hs100Kappa x = hs100Kappa y →
-      (hs100K1 x : ℕ) ≤ hs100K1 y := by
-    intro x y h
-    have hm : hs100K1 y ∈ hs100Kappa x := by rw [h]; simp [hs100Kappa]
-    simp only [hs100Kappa, Finset.mem_insert, Finset.mem_singleton] at hm
-    have hl := k1_lt x.2
-    rw [← K1_val, ← K2_val] at hl
-    rcases hm with hm | hm
-    · rw [hm]
-    · rw [hm]
-      omega
-  have h1 : (hs100K1 x : ℕ) = hs100K1 y := le_antisymm (key x y hxy) (key y x hxy.symm)
-  have h2 : (hs100K2 x : ℕ) = hs100K2 y := by
-    have hm : hs100K2 x ∈ hs100Kappa y := by rw [← hxy]; simp [hs100Kappa]
-    simp only [hs100Kappa, Finset.mem_insert, Finset.mem_singleton] at hm
-    rcases hm with hm | hm
-    · have := k1_lt x.2
-      rw [← K1_val, ← K2_val] at this
-      rw [hm] at this
-      omega
-    · rw [hm]
-  rw [K1_val, K1_val] at h1
-  rw [K2_val, K2_val] at h2
-  exact Fin.ext (CFSG.KC.Misc.Clos.sort_distinct_proved sorted x x.2 y y.2 (by
-    change Nat.add (Nat.mul 100 _) _ = Nat.add (Nat.mul 100 _) _
-    rw [h1, h2]))
-
 open CFSG CFSG.RankThree CFSG.RankThree.Native CFSG.Monster.B.Co2.Native CFSG.Certificates.Native
   CFSG.Sporadic.Schreier in
-open Certificates in
 theorem facts_proved : (
 
     rawChainOK 100 (hs100StrongArrs.extract 0 2) hs100StrongArrs hs100BaseArr hs100Words 1 =
@@ -95,7 +65,7 @@ theorem facts_proved : (
     ⟨chain3, orbits3, m_eq 0 (by norm_num) (by quickRfl), m_eq 1 (by norm_num) (by quickRfl),
       m_outer, m_outer_inv⟩,
     ⟨kappa_order, equiv0, equiv1⟩,
-    ⟨kappa_inj_proved, kappa_card, kappa_zero, kappa_count⟩⟩
+    ⟨CertificateChecks.KernelMisc.HSMcL.kappa_inj, kappa_card, kappa_zero, kappa_count⟩⟩
 
 end CertificateChecks.KernelMisc.HSMcL
 

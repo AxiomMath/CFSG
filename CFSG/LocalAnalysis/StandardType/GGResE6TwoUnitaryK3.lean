@@ -359,7 +359,7 @@ theorem GGResHyp.not_exactThree_K_of_e6Two_L_residual_K
         have hJsub : GGHasLabel ⟨.A, 2, 2⟩
             (↥(J.subgroupOf L) ⧸ Subgroup.center ↥(J.subgroupOf L)) :=
           ggHasLabel_quotCenter_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hJL).symm hHasJ
-        have hZ : Subgroup.center ↥L = ⊥ := ggQTwoE6_center_bot (K := ↥L) hL.1 hLlab
+        have hZ : Subgroup.center ↥L = ⊥ := CFSG.StandardType.ggE6TwoCenterBot_holds (K := ↥L) hL.1 hLlab
         have hZL : ∀ g ∈ Subgroup.center ↥L, Nat.Coprime 3 (orderOf g) := by
           intro g hg
           rw [hZ, Subgroup.mem_bot] at hg

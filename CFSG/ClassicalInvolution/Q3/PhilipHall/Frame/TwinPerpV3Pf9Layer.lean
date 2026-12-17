@@ -7,6 +7,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf2Alpha
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf2Fourth
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf5Exit
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3Pf6Orth
+import CFSG.Shared.ClassicalInvolution.Q3.PhilipHall.Frame.TwinDiscPf5Hyp
 
 public section
 
@@ -122,10 +123,10 @@ theorem not_mem_tq_K (hStd : V3Std n Y R S t K K' K₃ u₁ u₂ u₃) :
   constructor
   · intro h
     exact not_mem_trivialOnQuot_of_order4 hd.hyp hd.mem hd.hK'.1 hd.hne hd.hz hd.hzK'
-      (fun P hP => members_sylow_q8 hStd.perp K hd.mem P hP) hd.hu₁.1 hd.hu₁.2 hd.hu₂.1 h.2
+      (fun P hP => TwinPerp23.members_sylow_q8 hStd.perp K hd.mem P hP) hd.hu₁.1 hd.hu₁.2 hd.hu₂.1 h.2
   · intro h
     refine not_mem_trivialOnQuot_of_order4 hd.hyp hd.hK'.1 hd.mem hd.hne.symm hd.hzK' hd.hz
-      (fun P hP => members_sylow_q8 hStd.perp K' hd.hK'.1 P hP) hd.hu₂.1 hd.hu₂.2 hd.hu₁.1 ?_
+      (fun P hP => TwinPerp23.members_sylow_q8 hStd.perp K' hd.hK'.1 P hP) hd.hu₂.1 hd.hu₂.2 hd.hu₁.1 ?_
     rw [← hd.comm₁₂]
     exact h.2
 

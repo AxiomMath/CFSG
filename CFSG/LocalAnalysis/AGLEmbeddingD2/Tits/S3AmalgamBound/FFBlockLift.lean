@@ -1,6 +1,11 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.FFBlockLiftBasic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -55,25 +60,6 @@ theorem le_normalizer_commQV {M Q V : Subgroup G} {hMV : M ≤ Subgroup.normaliz
   intro x
   exact ⟨fun hx => key m hm x hx, fun hx => by simpa [mul_assoc] using key m⁻¹ (M.inv_mem hm) _ hx⟩
 
-theorem le_normalizer_centralizer {M V : Subgroup G} (hMV : M ≤ Subgroup.normalizer (V : Set G)) :
-    M ≤ Subgroup.normalizer (Subgroup.centralizer (V : Set G) : Set G) := by
-  have key : ∀ m ∈ M, ∀ z ∈ Subgroup.centralizer (V : Set G),
-      m * z * m⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-    intro m hm z hz
-    rw [Subgroup.mem_centralizer_iff]
-    intro v hv
-    have hv' : m⁻¹ * v * m ∈ V := by
-      have := (Subgroup.mem_normalizer_iff.mp (hMV (M.inv_mem hm)) v).mp hv
-      simpa using this
-    have := Subgroup.mem_centralizer_iff.mp hz _ hv'
-    calc v * (m * z * m⁻¹) = m * ((m⁻¹ * v * m) * z) * m⁻¹ := by group
-      _ = m * (z * (m⁻¹ * v * m)) * m⁻¹ := by rw [this]
-      _ = m * z * m⁻¹ * v := by group
-  intro m hm
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  exact ⟨fun hx => key m hm x hx, fun hx => by simpa [mul_assoc] using key m⁻¹ (M.inv_mem hm) _ hx⟩
-
 structure BLCtx (M V Y : Subgroup G) : Prop where
   hYM : Y ≤ M
   hVQ : V ≤ pCoreOf 2 M
@@ -105,7 +91,7 @@ theorem BLCtx.not_mem_centralizer {y : G} (hy : y ∈ Y) (h3 : orderOf y = 3) :
   have hy1 : y ≠ 1 := by rintro rfl; simp at h3
   have hyQ : y ∉ pCoreOf 2 Y := (orderOf_eq_three_of_odd B.alt hy (by rw [h3]; decide) hy1).2
   apply B.hYC
-  have hMN := le_normalizer_centralizer B.hMV
+  have hMN := le_normalizer_centralizer_of B.hMV
   have hQ2Y : IsPGroup 2 (pCoreOf 2 Y) := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y
@@ -141,10 +127,10 @@ theorem BLCtx.mem_commQV_of_orderOf_three {y : G} (hy : y ∈ Y) (h3 : orderOf y
   have hAQ : A ≤ Subgroup.normalizer (pCoreOf 2 M : Set G) := hAY.trans hYQ
   have hidemV : ⁅⁅V, A⁆, A⁆ = ⁅V, A⁆ :=
     CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_idempotent 3 Nat.prime_three A V
-      hA3 (not_dvd_card_of_isPGroup_two Nat.prime_three (by norm_num) B.V2) hAV
+      hA3 (ggNot_dvd_card_of_isPGroup_two Nat.prime_three (by norm_num) B.V2) hAV
   have hidemQ : ⁅⁅pCoreOf 2 M, A⁆, A⁆ = ⁅pCoreOf 2 M, A⁆ :=
     CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_idempotent 3 Nat.prime_three A _
-      hA3 (not_dvd_card_of_isPGroup_two Nat.prime_three (by norm_num) B.Q2) hAQ
+      hA3 (ggNot_dvd_card_of_isPGroup_two Nat.prime_three (by norm_num) B.Q2) hAQ
   have hVA1 : ⁅V, A⁆ ≠ ⊥ := by
     intro hbot
     apply B.not_mem_centralizer hy h3
@@ -169,7 +155,7 @@ theorem BLCtx.mem_commQV_of_orderOf_three {y : G} (hy : y ∈ Y) (h3 : orderOf y
   have hUc : ∀ o ∈ pCoreOf 2 Y, ∀ u ∈ U, o * u = u * o := fun o ho u hu =>
     Subgroup.mem_centralizer_iff.mp (B.short.2.2.1.1 hu).2 o ho
   have hyNV : y ∈ Subgroup.normalizer ((⁅V, A⁆ : Subgroup G) : Set G) :=
-    mem_normalizer_commutator (hYV hy) (Subgroup.le_normalizer (Subgroup.mem_zpowers y))
+    mem_normalizer_commutator' (hYV hy) (Subgroup.le_normalizer (Subgroup.mem_zpowers y))
   have hZN : ∀ g ∈ Y, g ∈ Subgroup.normalizer (Z : Set G) := by
     intro g hg
     rw [Subgroup.mem_normalizer_iff]
@@ -187,7 +173,7 @@ theorem BLCtx.mem_commQV_of_orderOf_three {y : G} (hy : y ∈ Y) (h3 : orderOf y
   have hYW : Y ≤ Subgroup.normalizer (W : Set G) := by
     intro g hg
     obtain ⟨o, ho, k, rfl⟩ := exists_decomp_of_altType B.alt hy hyQ g hg
-    have hyW : y ∈ Subgroup.normalizer (W : Set G) := mem_normalizer_sup hyNV (hZN y hy)
+    have hyW : y ∈ Subgroup.normalizer (W : Set G) := mem_normalizer_sup' hyNV (hZN y hy)
     have hoW : o ∈ Subgroup.normalizer (W : Set G) := by
       apply Subgroup.centralizer_le_normalizer
       rw [Subgroup.mem_centralizer_iff]
@@ -218,7 +204,7 @@ theorem BLCtx.mem_commQV_of_orderOf_three {y : G} (hy : y ∈ Y) (h3 : orderOf y
       · have hxY : x ∈ Y := hUY (hZU hx)
         have hxA : x ∈ Subgroup.centralizer (A : Set G) :=
           Subgroup.mem_centralizer_iff.mpr (fun a ha => hZc x hx a (hAY ha))
-        refine ⟨mem_normalizer_commutator (hYV hxY) (Subgroup.centralizer_le_normalizer _ hxA),
+        refine ⟨mem_normalizer_commutator' (hYV hxY) (Subgroup.centralizer_le_normalizer _ hxA),
           fun a ha => ?_⟩
         have : ⁅x, a⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.mpr
           (hZc x hx a (hAY ha)).symm
@@ -283,7 +269,7 @@ theorem BLCtx.commQV_inf_le :
     have hAQ : A ≤ Subgroup.normalizer (pCoreOf 2 M : Set G) :=
       (hAR.trans hRM).trans B.M_le_normalizer_Q
     have hidem := CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_idempotent p hp A _
-      hAp (not_dvd_card_of_isPGroup_two hp hp2 B.Q2) hAQ
+      hAp (ggNot_dvd_card_of_isPGroup_two hp hp2 B.Q2) hAQ
     have hAD : A ≤ commQV M (pCoreOf 2 M) V B.hMV := hAR.trans inf_le_left
     have hAC : A ≤ Subgroup.centralizer (V : Set G) := hAR.trans inf_le_right
     have hQAV : ⁅pCoreOf 2 M, A⁆ ≤ V := by
@@ -312,14 +298,14 @@ theorem BLCtx.commQV_inf_le :
     exact hp2 this
   have hnorm : M ≤ Subgroup.normalizer (R : Set G) := fun m hm =>
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨le_normalizer_commQV B.M_le_normalizer_Q hm, le_normalizer_centralizer B.hMV hm⟩
+      ⟨le_normalizer_commQV B.M_le_normalizer_Q hm, le_normalizer_centralizer_of B.hMV hm⟩
   exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hRM hnorm hR2
 
 theorem BLCtx.centralizer_le_normalizer :
     Subgroup.centralizer (V : Set G) ⊓ M ≤ Subgroup.normalizer (Y : Set G) := by
   have hQ2 := B.commQV_inf_le
   have hDM := le_normalizer_commQV (M := M) (V := V) (hMV := B.hMV) B.M_le_normalizer_Q
-  have hCM := le_normalizer_centralizer B.hMV
+  have hCM := le_normalizer_centralizer_of B.hMV
   have key : ∀ c ∈ Subgroup.centralizer (V : Set G) ⊓ M, ∀ x ∈ Y, c * x * c⁻¹ ∈ Y := by
     intro c hc x hx
     have hcM : c ∈ M := hc.2

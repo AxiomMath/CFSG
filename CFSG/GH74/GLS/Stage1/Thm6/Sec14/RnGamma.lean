@@ -3,6 +3,11 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec14.NoFusion
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec14.RnKlein
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -62,8 +67,6 @@ theorem pow_relIndex_mem {M A : Subgroup Y} (_hAM : A ≤ M)
   have := h1
   simpa [Subgroup.mem_subgroupOf] using this
 
-theorem perm3_involution_fixed : ∀ τ : Equiv.Perm (Fin 3), τ * τ = 1 → ∃ j, τ j = j := by decide
-
 structure Ctx16 (T A A₁ A₂ : Subgroup Y) : Prop where
   sylow : IsSylow2In T ⊤
   le : A ≤ T
@@ -92,7 +95,7 @@ theorem comm_A {a b : Y} (ha : a ∈ A) (hb : b ∈ A) : a * b = b * a := (h.ele
 theorem sup_eq : A₁ ⊔ A₂ = A := by
   have hc : ∀ a ∈ A₁, ∀ b ∈ A₂, a * b = b * a := fun a ha b hb =>
     h.comm_A (h.le₁ ha) (h.le₂ hb)
-  have hcard := card_sup_of_commute hc h.disj
+  have hcard := card_sup_of_comm hc h.disj
   exact Subgroup.eq_of_le_of_card_ge (sup_le h.le₁ h.le₂) (by
     rw [hcard, h.card₁, h.card₂, h.card])
 
@@ -100,7 +103,7 @@ theorem decomp {α : Y} (hα : α ∈ A) : ∃ a ∈ A₁, ∃ b ∈ A₂, α = 
   have hc : ∀ a ∈ A₁, ∀ b ∈ A₂, a * b = b * a := fun a ha b hb =>
     h.comm_A (h.le₁ ha) (h.le₂ hb)
   have : α ∈ A₁ ⊔ A₂ := by rw [h.sup_eq]; exact hα
-  exact mem_sup_of_commute hc this
+  exact HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc this
 
 omit [Finite Y] in
 theorem uniq {a b c d : Y} (ha : a ∈ A₁) (hb : b ∈ A₁) (hc : c ∈ A₂) (hd : d ∈ A₂)
@@ -258,7 +261,7 @@ theorem cent_big {V W : Subgroup Y} (hVA : V ≤ A) (hWA : W ≤ A) (hV : Nat.ca
     rw [hVW] at this
     exact this
   have hcard : Nat.card ↥(V ⊔ Subgroup.zpowers w) = 8 := by
-    rw [card_sup_of_commute hc hd, hV, card_zpowers_of_sq hw2 hw1]
+    rw [card_sup_of_comm hc hd, hV, card_zpowers_of_sq hw2 hw1]
   have hle : V ⊔ Subgroup.zpowers w ≤ A ⊓ Subgroup.centralizer ({s} : Set Y) := by
     refine sup_le ?_ ?_
     · intro v hv

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.L32A773i
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -10,10 +13,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits
 open scoped IsMulCommutative
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem perm5_sq_of_pow_four : ∀ σ : Equiv.Perm (Fin 5), Equiv.Perm.sign σ = 1 → σ ^ 4 = 1 →
-    σ ^ 2 = 1 := by
-  decide +kernel
 
 theorem perm5_gen_aux : ∀ a ∈ (Finset.univ.filter fun σ : Equiv.Perm (Fin 5) =>
       σ ^ 2 = 1 ∧ σ ≠ 1 ∧ Equiv.Perm.sign σ = 1),
@@ -39,7 +38,7 @@ theorem mem_m1_of {φ : ↥(hz T V) →* Equiv.Perm (Fin 5)}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, -, hLTV, hV1, -⟩ := C.hMod G T L V C.hyp.hyp C.hyp.fsu
   obtain ⟨-, h4⟩ := R1_le_kz_sup C.setting C.hF C.h63 C.h1222 C.h1332 C.h1334
-  have hNC := normalizer_eq_centralizer_of_card_two hV1
+  have hNC := CFSG.normalizer_eq_centralizer_of_card_two hV1
   have hTH : T ≤ hz T V := le_sup_right.trans C.hF.L₁T_le_H
   set R := pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T) with hR
   set P₁ := (R.subgroupOf (hz T V)).map φ with hP₁
@@ -138,7 +137,7 @@ theorem mem_m1_of {φ : ↥(hz T V) →* Equiv.Perm (Fin 5)}
   have hq : n⁻¹ * g ∈ CFSG.Open.pCore 2 ↥(hz T V) := by
     rw [← hk, MonoidHom.mem_ker, map_mul, map_inv, hng, inv_mul_cancel]
   have hqL : ((n⁻¹ * g : ↥(hz T V)) : G) ∈ L :=
-    C.T_le_L (pCoreOf_le_of_le C.hyp hTH (mem_pCoreOf_iff'.mpr hq))
+    C.T_le_L (pCoreOf_le_of_le C.hyp hTH (Stroth.mem_pCoreOf_iff_mem_pCore.mpr hq))
   have hgL : (g : G) ∈ L := by
     have := mul_mem (Subgroup.mem_inf.mp (Subgroup.mem_subgroupOf.mp hn)).1 hqL
     simpa using this
@@ -175,7 +174,7 @@ theorem kz_eq_sup {k : G} (hk : k ∈ kz T V) (hkM : k ∉ m1 T L V) :
     obtain ⟨s, hs', q, hq, hsq⟩ := hr'
     refine ⟨s, hs', ?_⟩
     have hq' : (⟨q, pCoreOf_le 2 _ hq⟩ : ↥(hz T V)) ∈ CFSG.Open.pCore 2 ↥(hz T V) :=
-      mem_pCoreOf_iff'.mp hq
+      Stroth.mem_pCoreOf_iff_mem_pCore.mp hq
     rw [← hφk, MonoidHom.mem_ker] at hq'
     have e : r = ⟨s, hSH hs'⟩ * ⟨q, pCoreOf_le 2 _ hq⟩ := Subtype.ext hsq.symm
     rw [e, map_mul, hq', mul_one]
@@ -207,13 +206,13 @@ theorem kz_eq_sup {k : G} (hk : k ∈ kz T V) (hkM : k ∉ m1 T L V) :
     have heq : P₁.map (MulAut.conj g).toMonoidHom = P₁ := Subgroup.eq_of_le_of_card_ge hle
       (le_of_eq (Subgroup.card_map_of_injective (K := P₁) (f := (MulAut.conj g).toMonoidHom)
         (MulAut.conj g).injective).symm)
-    exact conjSub_eq_self_iff.mp (show conjSub g P₁ = P₁ from heq)
+    exact ASVolI.burnsideF437_conjSub_eq_iff.mp (show conjSub g P₁ = P₁ from heq)
   have hP₁2 : ∀ p ∈ P₁, p ^ 2 = 1 := fun p hp => by
     have h1 : p ^ 4 = 1 := by
       have := Subgroup.orderOf_dvd_natCard P₁ hp
       rw [hP₁4] at this
       exact orderOf_dvd_iff_pow_eq_one.mp this
-    exact perm5_sq_of_pow_four p (Equiv.Perm.mem_alternatingGroup.mp (hMA (hP₁M hp))) h1
+    exact pow_four_imp_pow_two p (Equiv.Perm.mem_alternatingGroup.mp (hMA (hP₁M hp))) h1
   have hx1 : x ≠ 1 := fun h => hxc (by rw [h, mul_one, mul_inv_cancel]; exact one_mem _)
   obtain ⟨b, hbP, hb1, hbx⟩ : ∃ b ∈ P₁, b ≠ 1 ∧ b ≠ x := by
     by_contra hcon
@@ -290,7 +289,7 @@ theorem kz_eq_sup {k : G} (hk : k ∈ kz T V) (hkM : k ∉ m1 T L V) :
       rw [show k⁻¹ * (q * y * q⁻¹) * k = (k⁻¹ * q * k) * (k⁻¹ * y * k) * (k⁻¹ * q * k)⁻¹ by
         group]
       exact Subgroup.mem_normalizer_iff.mp hq'S _
-    rw [← conjSub_eq_self_iff] at hqS hqSk ⊢
+    rw [← ASVolI.burnsideF437_conjSub_eq_iff] at hqS hqSk ⊢
     rw [hK₀, conjSub, Subgroup.map_sup]
     exact congrArg₂ (· ⊔ ·) hqS hqSk
   exact (eq_oTwoUpper_of hφk hK₀K hO (show alternatingGroup (Fin 5) ≤ M from hMeq.ge)).symm

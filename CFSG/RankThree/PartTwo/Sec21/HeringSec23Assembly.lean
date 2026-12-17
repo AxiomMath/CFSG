@@ -375,21 +375,16 @@ public import CFSG.RankThree.PartOne.Q1327T.Defs
 public import CFSG.RankThree.PartOne.Q1327T.ThetaLift
 public import CFSG.RankThree.PartOne.S10.FiveSuccessorTheta
 public import CFSG.RankThree.PartOne.S10.PlaneLocalRankContract
-public import CFSG.RankThree.PartTwo.KFacts.KS116Proof
 public import CFSG.RankThree.PartTwo.Sec10.KS1012GL34.Maximal
-public import CFSG.RankThree.PartTwo.Sec11.Final1128Item1129
 public import CFSG.RankThree.PartTwo.Sec11.Final1128Item1130
 public import CFSG.RankThree.PartTwo.Sec11.Item1117ResProofSAlt
 public import CFSG.RankThree.PartTwo.Sec11.Item1118StepsProofChooseG
-public import CFSG.RankThree.PartTwo.Sec12.Statements
 public import CFSG.RankThree.PartTwo.Sec13.Item13ResProofW
 public import CFSG.RankThree.PartTwo.Sec17.Item1721Proof
 public import CFSG.RankThree.PartTwo.Sec17.Item172Proof
 public import CFSG.RankThree.PartTwo.Sec17.Item176ProofTwo
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma43A5
 public import CFSG.RankThree.PartTwo.Sec21.FF79Lemma43L3
-public import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4K
-public import CFSG.RankThree.PartTwo.Sec21.FF79ThmAKL34SpecBase
 public import CFSG.RankThree.PartTwo.Sec21.Hering2119KCheck
 public import CFSG.RankThree.PartTwo.Sec21.Hering2119KNorm
 public import CFSG.RankThree.PartTwo.Sec21.Item224KFactsProofSL3Counter
@@ -416,26 +411,11 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanKChevTwoDFourThreeA
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RemTits
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item4443SLUsed
 public import CFSG.Walter.W67.W2Lemma26A
-public import Certificates.Certificate125340
-public import Certificates.Certificate125341
-public import Certificates.Certificate125342
-public import Certificates.Certificate125343
-public import Certificates.Certificate125344
-public import Certificates.Certificate125345
-public import Certificates.Certificate125346
-public import Certificates.Certificate125347
-public import Certificates.Certificate125348
-public import Certificates.Certificate125349
-public import Certificates.Certificate125350
-public import Certificates.Certificate125351
-public import Certificates.Certificate14950
-public import Certificates.Certificate19760
-public import Certificates.Certificate19761
 public import Certificates.Certificate41505
 public import Certificates.Certificate41506
-public import Certificates.Certificate9550
-public import Certificates.Certificate9551
-public import Certificates.Certificate9552
+public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22FiveData
+public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON5_7.Gen7.Data
+public import Certificates.Data.TitsFiveLocal
 
 public section
 
@@ -462,12 +442,12 @@ theorem item233_of_ff81TheoremA
       Sec4.Res417Eight.k417DatumD4Even_holds Sec8.reeF4OrderThreeConj_holds
       Sec4.Res417Seven.k417TitsCentThree_holds Sec4.Res417Five.k417E81McL_holds
       Sec4.Res417Five.k417E81G23_holds
-  have h_Item4_5 := CFSG.RankThree.PartTwo.Sec11.Close.closed_sec4Item4_5
+  have h_Item4_5 := CFSG.RankThree.PartTwo.Sec4.rank3II_4_5
   have h_Item4_8 := CFSG.RankThree.PartTwo.Sec11.Close.closed_sec4Item4_8
-  have h_Item4_9 := CFSG.RankThree.PartTwo.Sec11.Close.closed_sec4Item4_9
+  have h_Item4_9 := CFSG.RankThree.PartTwo.Sec4.rank3II_4_9
   have h_Item4_7W := CFSG.RankThree.PartTwo.Sec11.Close.closed_sec4Item4_7W
   have h_KS6OuterIndex := CFSG.RankThree.PartTwo.KFacts.ks6OuterIndex_of h_Item4_7W
-  have h_Item4_1LargePrime := CFSG.RankThree.PartTwo.Sec11.Close.closed_sec4Item4_1LargePrime
+  have h_Item4_1LargePrime := CFSG.RankThree.PartTwo.Sec4.diag_item41LargePrime_holds
   have h_Item4_6 := CFSG.RankThree.PartTwo.Sec11.Close.closed_sec4Item4_6
   have h_Item4_13_forwardFix := CFSG.RankThree.PartTwo.Sec4.rank3II_4_13_forwardFix_of_46 h_Item4_6
   have h_Item3_10 := CFSG.RankThree.GF2n.item3_10_of_gf2nTypeStatement h_GF2nTypeStatement
@@ -491,7 +471,7 @@ theorem item233_of_ff81TheoremA
   have h_Item6_6 := CFSG.RankThree.PartTwo.Sec6.rank3II_6_6_of_used h_Item4_5 h_Item4_8 h_Item4_9
   have h_Item4_7 := CFSG.RankThree.PartTwo.Sec4.rank3II_4_7_of_46 h_Item4_6
   have h_KF82TwoLThreeKinds := CFSG.RankThree.PartTwo.Sec8.Item82Proof.kF82TwoLThreeKinds_holds
-  have h_KF82OddSLThree := CFSG.RankThree.PartTwo.Sec11.Close.closed_sec8KF82OddSLThree
+  have h_KF82OddSLThree := CFSG.RankThree.PartTwo.Sec8.kF82OddSLThree_holds
   have h_Item82TwoSLThree :=
       CFSG.RankThree.PartTwo.Sec8.Item82Proof.item82TwoSLThree_of h_Item4_5 h_Item4_1LargePrime
   have h_J3TwoLocalInput := CFSG.RankThree.PartTwo.Sec8.Hering611.j3TwoLocalInput
@@ -720,7 +700,7 @@ theorem item233_of_ff81TheoremA
   have h_KF218NotU4 := CFSG.RankThree.PartTwo.Sec21.Item218Proof.kF218NotU4
   have h_Item4_26Theta := CFSG.RankThree.PartTwo.Sec11.Close.closed_sec4Item4_26Theta
   have h_Item4_1ThreeCover := CFSG.RankThree.PartTwo.Sec11.Close.closed_sec4Item4_1ThreeCover
-  have h_Item4_3 := CFSG.RankThree.PartTwo.Sec11.Close.closed_sec4Item4_3
+  have h_Item4_3 := CFSG.RankThree.PartTwo.Sec4.diag_item43_holds
   have h_CoverSLThree46 := CFSG.RankThree.PartTwo.Sec4.Census.coverSLThree46
   have h_CoverCenterThreeRest :=
       CFSG.RankThree.PartTwo.Sec4.Census.coverCenterThreeRest_of h_GriessMultipliersAllModels
@@ -741,7 +721,7 @@ theorem item233_of_ff81TheoremA
   have h_Item4_22 :=
       CFSG.RankThree.PartTwo.KFacts.rank3II_4_22_of_items_noItem41 h_Item4_5
         h_GriessMultipliersAllModels h_Item4_3
-  have h_Item4_23 := CFSG.RankThree.PartTwo.Sec11.Close.closed_sec4Item4_23
+  have h_Item4_23 := CFSG.RankThree.PartTwo.Sec4.item4_23_holds
   have h_Item4_24Used := CFSG.RankThree.PartTwo.Sec11.item4_24Used_holds
   have h_ThreePrimeB3Residual46Rest := CFSG.RankThree.PartTwo.Sec6.threePrimeB3Residual46Rest_holds
   have h_ThreePrimeB3Residual46 :=
@@ -912,7 +892,7 @@ theorem item233_of_ff81TheoremA
   have h_Item211NoField :=
       CFSG.RankThree.PartTwo.Sec21.item211NoField_of h_Item211NoFieldThree h_Item1134Four h_Item4_5
         h_Item6_6
-  have h_Inputs47NoD4 := CFSG.RankThree.PartTwo.Sec11.Close.closed_sec4Inputs47NoD4
+  have h_Inputs47NoD4 := CFSG.RankThree.PartTwo.Sec4.inputs47NoD4
   have h_KSL3PiCubeField := CFSG.RankThree.PartTwo.Sec21.kSL3PiCubeField_holds
   have h_Item2130LocalThree :=
       CFSG.RankThree.PartTwo.Sec21.item2130LocalThree_of_res4 h_Item4_5 h_Item211 h_Item213
@@ -1093,12 +1073,12 @@ theorem item231_of_ff81TheoremA
       Sec4.Res417Eight.k417DatumD4Even_holds Sec8.reeF4OrderThreeConj_holds
       Sec4.Res417Seven.k417TitsCentThree_holds Sec4.Res417Five.k417E81McL_holds
       Sec4.Res417Five.k417E81G23_holds
-  have h_Item4_5 := CFSG.RankThree.PartTwo.Sec11.Close.closed_sec4Item4_5
+  have h_Item4_5 := CFSG.RankThree.PartTwo.Sec4.rank3II_4_5
   have h_Item4_8 := CFSG.RankThree.PartTwo.Sec11.Close.closed_sec4Item4_8
-  have h_Item4_9 := CFSG.RankThree.PartTwo.Sec11.Close.closed_sec4Item4_9
+  have h_Item4_9 := CFSG.RankThree.PartTwo.Sec4.rank3II_4_9
   have h_Item4_7W := CFSG.RankThree.PartTwo.Sec11.Close.closed_sec4Item4_7W
   have h_KS6OuterIndex := CFSG.RankThree.PartTwo.KFacts.ks6OuterIndex_of h_Item4_7W
-  have h_Item4_1LargePrime := CFSG.RankThree.PartTwo.Sec11.Close.closed_sec4Item4_1LargePrime
+  have h_Item4_1LargePrime := CFSG.RankThree.PartTwo.Sec4.diag_item41LargePrime_holds
   have h_Item4_6 := CFSG.RankThree.PartTwo.Sec11.Close.closed_sec4Item4_6
   have h_Item4_13_forwardFix := CFSG.RankThree.PartTwo.Sec4.rank3II_4_13_forwardFix_of_46 h_Item4_6
   have h_Item3_10 := CFSG.RankThree.GF2n.item3_10_of_gf2nTypeStatement h_GF2nTypeStatement
@@ -1122,7 +1102,7 @@ theorem item231_of_ff81TheoremA
   have h_Item6_6 := CFSG.RankThree.PartTwo.Sec6.rank3II_6_6_of_used h_Item4_5 h_Item4_8 h_Item4_9
   have h_Item4_7 := CFSG.RankThree.PartTwo.Sec4.rank3II_4_7_of_46 h_Item4_6
   have h_KF82TwoLThreeKinds := CFSG.RankThree.PartTwo.Sec8.Item82Proof.kF82TwoLThreeKinds_holds
-  have h_KF82OddSLThree := CFSG.RankThree.PartTwo.Sec11.Close.closed_sec8KF82OddSLThree
+  have h_KF82OddSLThree := CFSG.RankThree.PartTwo.Sec8.kF82OddSLThree_holds
   have h_Item82TwoSLThree :=
       CFSG.RankThree.PartTwo.Sec8.Item82Proof.item82TwoSLThree_of h_Item4_5 h_Item4_1LargePrime
   have h_J3TwoLocalInput := CFSG.RankThree.PartTwo.Sec8.Hering611.j3TwoLocalInput
@@ -1351,7 +1331,7 @@ theorem item231_of_ff81TheoremA
   have h_KF218NotU4 := CFSG.RankThree.PartTwo.Sec21.Item218Proof.kF218NotU4
   have h_Item4_26Theta := CFSG.RankThree.PartTwo.Sec11.Close.closed_sec4Item4_26Theta
   have h_Item4_1ThreeCover := CFSG.RankThree.PartTwo.Sec11.Close.closed_sec4Item4_1ThreeCover
-  have h_Item4_3 := CFSG.RankThree.PartTwo.Sec11.Close.closed_sec4Item4_3
+  have h_Item4_3 := CFSG.RankThree.PartTwo.Sec4.diag_item43_holds
   have h_CoverSLThree46 := CFSG.RankThree.PartTwo.Sec4.Census.coverSLThree46
   have h_CoverCenterThreeRest :=
       CFSG.RankThree.PartTwo.Sec4.Census.coverCenterThreeRest_of h_GriessMultipliersAllModels
@@ -1372,7 +1352,7 @@ theorem item231_of_ff81TheoremA
   have h_Item4_22 :=
       CFSG.RankThree.PartTwo.KFacts.rank3II_4_22_of_items_noItem41 h_Item4_5
         h_GriessMultipliersAllModels h_Item4_3
-  have h_Item4_23 := CFSG.RankThree.PartTwo.Sec11.Close.closed_sec4Item4_23
+  have h_Item4_23 := CFSG.RankThree.PartTwo.Sec4.item4_23_holds
   have h_Item4_24Used := CFSG.RankThree.PartTwo.Sec11.item4_24Used_holds
   have h_ThreePrimeB3Residual46Rest := CFSG.RankThree.PartTwo.Sec6.threePrimeB3Residual46Rest_holds
   have h_ThreePrimeB3Residual46 :=
@@ -1543,7 +1523,7 @@ theorem item231_of_ff81TheoremA
   have h_Item211NoField :=
       CFSG.RankThree.PartTwo.Sec21.item211NoField_of h_Item211NoFieldThree h_Item1134Four h_Item4_5
         h_Item6_6
-  have h_Inputs47NoD4 := CFSG.RankThree.PartTwo.Sec11.Close.closed_sec4Inputs47NoD4
+  have h_Inputs47NoD4 := CFSG.RankThree.PartTwo.Sec4.inputs47NoD4
   have h_KSL3PiCubeField := CFSG.RankThree.PartTwo.Sec21.kSL3PiCubeField_holds
   have h_Item2130LocalThree :=
       CFSG.RankThree.PartTwo.Sec21.item2130LocalThree_of_res4 h_Item4_5 h_Item211 h_Item213

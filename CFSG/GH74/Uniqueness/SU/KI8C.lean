@@ -5,6 +5,10 @@ public import CFSG.GH74.Uniqueness.SU.KI8CStmt
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.GH74.GLS.IVK.L2.ExistNotation
 public import CFSG.GH74.GLS.IVK.L2.Lemma13
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -30,9 +34,6 @@ theorem card_cen_eq (z : H) :
       Nat.card (pPrimeCore 2 ↥(centralizer ({z} : Set H))) * Nat.card (CBar H z) := by
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (pPrimeCore 2 ↥(centralizer ({z} : Set H))),
     mul_comm]
-
-theorem odd_card_pPrimeCore (G : Type) [Group G] [Finite G] : Odd (Nat.card (pPrimeCore 2 G)) :=
-  Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := G))
 
 theorem isCyclic_of_odd_card_dihedral {k : ℕ} [NeZero k] (X : Subgroup (DihedralGroup k))
     (hX : Odd (Nat.card X)) : IsCyclic X := by
@@ -128,7 +129,7 @@ theorem exists_Y {T : Sylow 2 H} {z : H} (S : SetC H T z) {L : Subgroup H}
       apply hginj
       exact congrArg Subtype.val hab
     have hdvd := Subgroup.card_dvd_of_injective _ hκ
-    exact Odd.of_dvd_nat (odd_card_pPrimeCore ↥C) hdvd
+    exact Odd.of_dvd_nat (OddStandard.ThmC.O2.A8.oc_odd_card ↥C) hdvd
 
 
 theorem q_cases {T : Sylow 2 H} {z : H} (S : SetC H T z) {L : Subgroup H}
@@ -233,7 +234,7 @@ theorem centralizer_eq_bot (hO : pPrimeCore 2 H = ⊥) {L : Subgroup H} [L.Norma
     have hxo : orderOf (x : H) = 2 := by rw [Subgroup.orderOf_coe]; exact hx
     have hP : IsPGroup 2 (zpowers (x : H)) :=
       IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hxo]; simp)
-    have hxL : (x : H) ∈ L := le_of_isPGroup_of_odd_index hLi hP (Subgroup.mem_zpowers _)
+    have hxL : (x : H) ∈ L := ClassicalInvolution.Q3.Q3T.MFS.isPGroup_two_le_of_odd_index hLi hP (Subgroup.mem_zpowers _)
     have hcen : (⟨(x : H), hxL⟩ : L) ∈ Subgroup.center L := by
       rw [Subgroup.mem_center_iff]
       intro y
@@ -245,9 +246,6 @@ theorem centralizer_eq_bot (hO : pPrimeCore 2 H = ⊥) {L : Subgroup H} [L.Norma
     omega
   exact (pPrimeCore_eq_bot_iff).mp hO _ hDn (Nat.coprime_two_left.mpr hDodd)
 
-
-theorem card_A4 : Nat.card (alternatingGroup (Fin 4)) = 12 := by
-  rw [Nat.card_eq_fintype_card]; decide +kernel
 
 
 omit [Finite H] in
@@ -263,7 +261,7 @@ theorem a4_branch {T : Sylow 2 H} {z : H} (S : SetC H T z) {L : Subgroup H} [L.N
     alternatingGroup.center_eq_bot (by simp)
   have hZL : Subgroup.center L = ⊥ := center_eq_bot_of_mulEquiv eA hZA
   have hC : centralizer (L : Set H) = ⊥ := centralizer_eq_bot S.core hLi hZL
-  have hLcard : Nat.card L = 12 := by rw [Nat.card_congr eA.toEquiv]; exact card_A4
+  have hLcard : Nat.card L = 12 := by rw [Nat.card_congr eA.toEquiv]; exact card_alternatingGroup_four
   have hAut : Nat.card (MulAut L) = 24 := by
     have e1 : MulAut L ≃ MulAut (alternatingGroup (Fin 4)) := (MulAut.congr eA).toEquiv
     have e2 : Equiv.Perm (Fin 4) ≃ MulAut (alternatingGroup (Fin 4)) :=
@@ -275,14 +273,14 @@ theorem a4_branch {T : Sylow 2 H} {z : H} (S : SetC H T z) {L : Subgroup H} [L.N
     (Subgroup.topEquiv.symm.trans (MulEquiv.subgroupCongr hTop.symm)).trans eA
   refine ⟨?_, ⟨eH⟩⟩
   have hZH : Subgroup.center H = ⊥ := center_eq_bot_of_mulEquiv eH hZA
-  have hH12 : Nat.card H = 12 := by rw [Nat.card_congr eH.toEquiv]; exact card_A4
+  have hH12 : Nat.card H = 12 := by rw [Nat.card_congr eH.toEquiv]; exact card_alternatingGroup_four
   set C := centralizer ({z} : Set H) with hCdef
   have hcardC : Nat.card C = Nat.card (pPrimeCore 2 ↥C) * 4 := by
     have := card_cen_eq z
     rw [S.hC4] at this
     exact this
   have hCdvd : Nat.card C ∣ 12 := hH12 ▸ Subgroup.card_subgroup_dvd_card C
-  have hodd := odd_card_pPrimeCore (↥C)
+  have hodd := OddStandard.ThmC.O2.A8.oc_odd_card (↥C)
   have hO1 : Nat.card (pPrimeCore 2 ↥C) = 1 := by
     have h3 : Nat.card (pPrimeCore 2 ↥C) ∣ 3 := by
       have h12 : Nat.card (pPrimeCore 2 ↥C) * 4 ∣ 3 * 4 := by
@@ -312,7 +310,7 @@ theorem big_branch {T : Sylow 2 H} {z : H} (S : SetC H T z) {L : Subgroup H} [L.
     (hLi : Odd L.index) {K : Type} [Field K] [Finite K] (hF : L2Field K) (e : L ≃* L2 K) :
     (OC H z = ⊥ ∧ LieModel H .PSL 2 5 1) ∨
       (Nat.card (OC H z) = 3 ∧ (LieModel H .PSL 2 11 1 ∨ LieModel H .PSL 2 13 1)) := by
-  have hTL : (T : Subgroup H) ≤ L := le_of_isPGroup_of_odd_index hLi T.isPGroup
+  have hTL : (T : Subgroup H) ≤ L := ClassicalInvolution.Q3.Q3T.MFS.isPGroup_two_le_of_odd_index hLi T.isPGroup
   have hq := q_cases S hF e hTL
   have hZ : Subgroup.center L = ⊥ :=
     center_eq_bot_of_mulEquiv (e.trans (CFSG.GH74.GLS.IVK.L2.equivPSL K)) (psl2_center_eq_bot K)
@@ -349,17 +347,11 @@ theorem big_branch {T : Sylow 2 H} {z : H} (S : SetC H T z) {L : Subgroup H} [L.
     exact ⟨by rw [hOCcard, hO3], Or.inr (lieModel_psl2 (p := 13) (by norm_num) h (by omega) eH)⟩
 
 
-theorem v4_sq (v : Multiplicative (ZMod 2) × Multiplicative (ZMod 2)) : v * v = 1 := by
-  revert v; decide
-
-theorem card_v4 : Nat.card (Multiplicative (ZMod 2) × Multiplicative (ZMod 2)) = 4 := by
-  rw [Nat.card_eq_fintype_card]; decide
-
 theorem isKleinFour_T {T : Sylow 2 H} {z : H} (hzc : ∀ t ∈ (T : Subgroup H), t * z = z * t)
     (e : CBar H z ≃* Multiplicative (ZMod 2) × Multiplicative (ZMod 2)) :
     IsKleinFour (T : Subgroup H) := by
   have hcard : Nat.card (CBar H z) = 2 ^ 2 * 1 := by
-    rw [Nat.card_congr e.toEquiv, card_v4]; norm_num
+    rw [Nat.card_congr e.toEquiv, card_E4]; norm_num
   have hT : Nat.card (T : Subgroup H) = 2 ^ 2 := card_T_of_card_cbar hzc odd_one hcard
   let C := centralizer ({z} : Set H)
   let f : (T : Subgroup H) →* Multiplicative (ZMod 2) × Multiplicative (ZMod 2) :=
@@ -373,7 +365,7 @@ theorem isKleinFour_T {T : Sylow 2 H} {z : H} (hzc : ∀ t ∈ (T : Subgroup H),
       a.2 b.2 h1
     exact Subgroup.inclusion_injective _ h2
   have hsq : ∀ t : (T : Subgroup H), t * t = 1 := fun t =>
-    hfinj (by rw [map_mul, v4_sq, map_one])
+    hfinj (by rw [map_mul, mul_self_two, map_one])
   have hnt : Nontrivial (T : Subgroup H) := by
     exact Finite.one_lt_card_iff_nontrivial.mp (by rw [hT]; norm_num)
   refine ⟨by rw [hT]; norm_num, ?_⟩
@@ -509,7 +501,7 @@ theorem ki8c
   obtain ⟨e⟩ := he
   have hKF : IsKleinFour (T : Subgroup H) := KI8.isKleinFour_T hzc e
   have hT4 : Nat.card (T : Subgroup H) = 4 := hKF.card_four
-  have hC4 : Nat.card (CBar H z) = 4 := by rw [Nat.card_congr e.toEquiv, KI8.card_v4]
+  have hC4 : Nat.card (CBar H z) = 4 := by rw [Nat.card_congr e.toEquiv, card_E4]
   have S : KI8.SetC H T z := ⟨hO, hz2, hzT, hzc, hT4, hC4, hOC⟩
   have hD : IsDGroup H := gorensteinWalter.{0} H (KI8.hasDihedral hKF)
   rcases hD with ⟨-, h2⟩ | ⟨-, ⟨e7⟩⟩ | ⟨-, K, hKpp, L, hLn, hLi, hL⟩

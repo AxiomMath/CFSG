@@ -21,7 +21,7 @@ theorem ggModelLayerCyclic_of_layerLieTwo (hG : CFSG.Open.GriessAllModelsStateme
   intro hα1 hαp hcomp S hSE hSC hSp
   have hX := h hα1 hαp hcomp
   have hEq : CFSG.IsQuasisimple (LargeEvenLayer (ggFix α)) :=
-    (TableBSymp.isQuasisimple_iff _).mp hcomp.2.2
+    (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hcomp.2.2
   have hperf : commutator ↥(LargeEvenLayer (ggFix α)) = ⊤ := by
     have := hEq.1
     exact Group.IsPerfect.commutator_eq_top
@@ -97,7 +97,7 @@ theorem GGLayerLieTwo.of_central_surjective {p : ℕ} {L R : Type} [Group L] [Gr
     rwa [hEmap] at this
   have hX := h (hne ha1) hφp hcompR
   have hEq : CFSG.IsQuasisimple (LargeEvenLayer (ggFix a)) :=
-    (TableBSymp.isQuasisimple_iff _).mp hcomp.2.2
+    (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hcomp.2.2
   have hperfE : commutator ↥(LargeEvenLayer (ggFix a)) = ⊤ := by
     have := hEq.1
     exact Group.IsPerfect.commutator_eq_top

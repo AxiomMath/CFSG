@@ -6,6 +6,7 @@ public import CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6InF4Torus
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.Pilot
 public import CFSG.HardMathSupport.Timmesfeld.Torality.LangThreeProved
 public import CFSG.HardMathSupport.Lang.AnisoE6.FieldEmbed
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -15,52 +16,6 @@ open CFSG.HardMathSupport.Lang.AnisoE6 CFSG.Blueprint CFSG.Blueprint.Chevalley C
 
 set_option linter.unusedSectionVars false
 
-
-theorem exists_fixed_subfield (q : ℕ) (K : Type) [Field K] [Finite K] (σ : K ≃+* K)
-    (hK : Nat.card K = q ^ 2) (hσ : ∀ c : K, σ c = c ^ q) (hq2 : 2 ≤ q) :
-    ∃ (k : Type) (_ : Field k) (_ : Finite k) (_ : Algebra k K), Nat.card k = q ∧
-      ringChar k = ringChar K ∧ ∀ c : k, σ (algebraMap k K c) = algebraMap k K c := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨n, hpr, hKcard⟩ := FiniteField.card K (ringChar K)
-  have hpr' : Fact (ringChar K).Prime := ⟨hpr⟩
-  have hdvd : q ∣ ringChar K ^ (n : ℕ) := by
-    rw [← hKcard, ← Nat.card_eq_fintype_card, hK]
-    exact dvd_pow_self q two_ne_zero
-  obtain ⟨i, -, hqi⟩ := (Nat.dvd_prime_pow hpr).1 hdvd
-  have hi : i ≠ 0 := by
-    rintro rfl
-    rw [pow_zero] at hqi
-    omega
-  let k := GaloisField (ringChar K) i
-  have hkcard : Nat.card (GaloisField (ringChar K) i) = q := by
-    rw [GaloisField.card (ringChar K) i hi, hqi]
-  have hK' : Nat.card K = (ringChar K ^ i) ^ 2 := by
-    rw [hK, hqi]
-  obtain ⟨ιk⟩ := nonempty_ringHom_of_card_sq (ℓ := ringChar K) (f := i) (hkcard.trans hqi)
-    (by rw [hqi] at hK; exact hK)
-  let : Algebra (GaloisField (ringChar K) i) K := ιk.toAlgebra
-  refine ⟨GaloisField (ringChar K) i, inferInstance, inferInstance, inferInstance, hkcard, ?_, ?_⟩
-  · exact ringChar.eq _ _
-  · intro c
-    rw [hσ]
-    have hc : c ^ q = c := by
-      rw [← hkcard]
-      have : Fintype (GaloisField (ringChar K) i) := Fintype.ofFinite _
-      rw [Nat.card_eq_fintype_card]
-      exact FiniteField.pow_card c
-    rw [← map_pow, hc]
-
-theorem exists_ord_three_units (k : Type) [Field k] [Finite k] (hq : Nat.card k % 3 = 1) :
-    ∃ ω : kˣ, orderOf ω = 3 := by
-  classical
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Fintype k := Fintype.ofFinite k
-  have hcard : Nat.card kˣ = Nat.card k - 1 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_units, Nat.card_eq_fintype_card]
-  have h3 : 3 ∣ Nat.card kˣ := by
-    rw [hcard]
-    omega
-  exact exists_prime_orderOf_dvd_card' 3 h3
 
 theorem not_normalizesRIn_of_map {r : ℕ} {F M : Type*} [Group F] [Group M]
     {E₀ : Subgroup M} (hn : ¬ NormalizesRIn r E₀) (g : M) (ι : F →* M) (E₃ : Subgroup F)
@@ -126,7 +81,7 @@ theorem twE6HighInF4_one_of (hNR : LangPlaneKillsRoot .F4) (hP : F4PureSplit) :
       rw [hK]
       interval_cases q <;> norm_num
     omega
-  obtain ⟨k, hkF, hkfin, hkalg, hkq, hkchar, hfix⟩ := exists_fixed_subfield q K σ hK hσ hq2
+  obtain ⟨k, hkF, hkfin, hkalg, hkq, hkchar, hfix⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeF4Close.exists_fixed_subfield_of_sq q K σ hK hσ hq2
   have hσk : ∀ c : K, σ c = c ^ Nat.card k := fun c => by rw [hkq]; exact hσ c
   have hK' : Nat.card K = (Nat.card k) ^ 2 := by rw [hkq]; exact hK
   have hq' : Nat.card k % 3 = 1 := by rw [hkq]; exact hq

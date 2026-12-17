@@ -39,6 +39,7 @@ public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -71,10 +72,6 @@ theorem i1312_index_stab {P X : Type} [Group P] [Finite P] [Finite X] [MulAction
       have h2 : 9 ≤ p ^ 2 := by nlinarith [hp.two_le]
       exact h2.trans (Nat.pow_le_pow_right hp.pos hj2)
     omega
-
-theorem i1312_dvd_eight {n : ℕ} (hn : n ∣ 8) : n = 1 ∨ n = 2 ∨ n = 4 ∨ n = 8 := by
-  have : n ≤ 8 := Nat.le_of_dvd (by norm_num) hn
-  interval_cases n <;> omega
 
 theorem i1312_card_le_of_fix {P X : Type} [Group P] [Finite P] [Finite X] [MulAction P X] {p : ℕ}
     (hp : p.Prime) (hp3 : 3 ≤ p) (hP : IsPGroup p P) (hcomm : ∀ x y : P, x * y = y * x)
@@ -315,9 +312,9 @@ theorem i1312_card_le_of_fix {P X : Type} [Group P] [Finite P] [Finite X] [MulAc
     have hdvd2 : 3 ∣ (A M₂).card := by rw [← hp3']; exact hAp M₂ h2mem
     have hXdvd := hX
     rw [hsplit, hsum2] at hXdvd
-    have e1 := i1312_dvd_eight hf1
-    have e2 := i1312_dvd_eight hf2
-    have e3 := i1312_dvd_eight hXdvd
+    have e1 := eq_of_dvd_eight hf1
+    have e2 := eq_of_dvd_eight hf2
+    have e3 := eq_of_dvd_eight hXdvd
     have hX₀' := hX₀pos
     omega
   ·

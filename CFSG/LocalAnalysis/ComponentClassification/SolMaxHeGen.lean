@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxHeGenE
 public import CFSG.Sporadic.HeldB.AutModel
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -28,7 +29,7 @@ theorem heldGenerationInput :
   set Θ₀ : G ≃* heP := θ.trans heEquivP with hΘ₀
   obtain ⟨x, hx⟩ := hbij.2 (MulAut.congr Θ₀ s)
   have hx2 : orderOf (x : Equiv.Perm (Fin 8330)) = 2 := by
-    rw [Subgroup.orderOf_coe, ← orderOf_injective heConjR hbij.1 x, hx, orderOf_congr, hs]
+    rw [Subgroup.orderOf_coe, ← orderOf_injective heConjR hbij.1 x, hx, gdf_orderOf_congr, hs]
   obtain ⟨g, hg, y, hy, hxy, hy3⟩ : ∃ g ∈ heP, ∃ y ∈ heAutGroup,
       (x : Equiv.Perm (Fin 8330)) = g * y * g⁻¹ ∧ (y = heGenPerm 0 ∨ y = heT1P ∨ y = heAutU) := by
     by_cases hxP : (x : Equiv.Perm (Fin 8330)) ∈ heP

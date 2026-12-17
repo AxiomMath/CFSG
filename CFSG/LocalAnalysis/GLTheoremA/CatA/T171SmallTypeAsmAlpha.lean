@@ -39,10 +39,14 @@ theorem fieldSize_two_of_alphaRed {Ω : Type} [Group Ω] [Finite Ω] {B : Subgro
   have hJnt : Nontrivial ↥J := by
     rcases hJsmall with hsmall | hsmall
     · have hqnt : Nontrivial (↥J ⧸ Subgroup.center ↥J) := by
+        have : Finite (↥J ⧸ Subgroup.center ↥J) :=
+          Nat.finite_of_card_ne_zero (by rw [hsmall]; norm_num)
         refine Finite.one_lt_card_iff_nontrivial.mp ?_
         rw [hsmall]; norm_num
       exact (QuotientGroup.mk_surjective (s := Subgroup.center ↥J)).nontrivial
     · have hqnt : Nontrivial (↥J ⧸ Subgroup.center ↥J) := by
+        have : Finite (↥J ⧸ Subgroup.center ↥J) :=
+          Nat.finite_of_card_ne_zero (by rw [hsmall]; norm_num)
         refine Finite.one_lt_card_iff_nontrivial.mp ?_
         rw [hsmall]; norm_num
       exact (QuotientGroup.mk_surjective (s := Subgroup.center ↥J)).nontrivial

@@ -64,3 +64,19 @@ structure UC6Inputs : Prop where
   c636 : ∀ (G : Type) [Group G] [Finite G] (m : Mz614 G), m.C636
 
 end CFSG.LocalAnalysis.UniquenessCase.UC6
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC6.Mz614
+open Subgroup
+variable {G : Type} [Group G] [Finite G] (m : Mz614 G)
+
+public theorem not_L_le_M (h619 : m.C619) : ¬ m.L ≤ m.M := by
+  intro hLM
+  apply m.hZ.not_le
+  have : m.H ≤ m.M := by
+    rw [h619]
+    exact sup_le hLM inf_le_right
+  exact this
+
+end CFSG.LocalAnalysis.UniquenessCase.UC6.Mz614

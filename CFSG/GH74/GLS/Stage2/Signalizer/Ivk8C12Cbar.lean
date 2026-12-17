@@ -9,16 +9,6 @@ namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8
 
 open Subgroup CFSG CFSG.GH74.GLS CFSG.GH74.GLS.Stage2.Signalizer.Odd87
 
-theorem finite_of_doubleCover {K : Type} [Group K] {n : ℕ} (hK : IsDoubleCoverOfAlt K n) :
-    Finite K := by
-  obtain ⟨_, hc, ⟨e⟩⟩ := hK
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (center K)
-  rw [Nat.card_congr e.toEquiv, hc] at h1
-  have : Nat.card K ≠ 0 := by
-    rw [h1]
-    exact Nat.mul_ne_zero Nat.card_pos.ne' (by norm_num)
-  exact Nat.finite_of_card_ne_zero this
-
 theorem card_doubleCover {K : Type} [Group K] [Finite K] {n : ℕ} (hK : IsDoubleCoverOfAlt K n)
     (hn : 2 ≤ n) : Nat.card K = n.factorial := by
   obtain ⟨_, hc, ⟨e⟩⟩ := hK

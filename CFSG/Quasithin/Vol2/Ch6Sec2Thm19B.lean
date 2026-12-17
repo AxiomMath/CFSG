@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem17C
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem18A
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -10,20 +11,6 @@ namespace CFSG.Quasithin.H13
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.Quasithin.E3
   CFSG.LieType.BorelTits CFSG.Quasithin.ASInputs
 open scoped commutatorElement Pointwise
-
-theorem mem_normalizer_of_conj_ch619 {G : Type} [Group G] [Finite G] {K : Subgroup G} {g : G}
-    (hg : ∀ k ∈ K, g * k * g⁻¹ ∈ K) : g ∈ Subgroup.normalizer (K : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro k
-  refine ⟨fun hk => hg k hk, fun hk => ?_⟩
-  let f : ↥K → ↥K := fun a => ⟨g * a * g⁻¹, hg a a.2⟩
-  have hf : Function.Injective f := fun a b hab => by
-    have h1 : g * (a : G) * g⁻¹ = g * b * g⁻¹ := congrArg Subtype.val hab
-    exact Subtype.ext (mul_left_cancel (mul_right_cancel h1))
-  obtain ⟨a, ha⟩ := Finite.surjective_of_injective hf ⟨g * k * g⁻¹, hk⟩
-  have h1 : g * (a : G) * g⁻¹ = g * k * g⁻¹ := congrArg Subtype.val ha
-  have : (a : G) = k := mul_left_cancel (mul_right_cancel h1)
-  exact this ▸ a.2
 
 section Real
 
@@ -190,7 +177,7 @@ theorem mem_range_iff_ch619 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512 : Stmt5_
           piA_ch619 hR (v * u * v⁻¹) - piA_ch619 hR u := by
         rw [piA_mul_ch619 hR hvu ((uCh611 T L V).inv_mem hu), piA_inv_ch619 hR hu,
           sub_eq_add_neg]
-      simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe]
+      simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap]
       rw [rho_piA_ch619 hR hHN ⟨v, hvH⟩ hu]
       exact e2.symm
   · rintro ⟨y, hy, rfl⟩
@@ -208,7 +195,7 @@ theorem mem_range_iff_ch619 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512 : Stmt5_
         piA_ch619 hR (v * a' * v⁻¹) - piA_ch619 hR a' := by
       rw [piA_mul_ch619 hR hva ((uCh611 T L V).inv_mem ha'), piA_inv_ch619 hR ha',
         sub_eq_add_neg]
-    simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.sub_apply, LinearMap.id_apply, LinearEquiv.coe_toLinearMap]
     rw [rho_piA_ch619 hR hHN ⟨v, hvH⟩ ha']
     exact e2.symm.trans e1
 
@@ -341,7 +328,7 @@ theorem fix_ch619 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h512 : Stmt5_1_2)
     hvU
   have hN : (h₀ : G) ∈ Subgroup.normalizer
       (((V ⊓ uCh611 T L V) ⊔ centerOf (uCh611 T L V) : Subgroup G) : Set G) := by
-    apply mem_normalizer_of_conj_ch619
+    apply mem_normalizer_of_forall_conj_mem
     intro g hg
     have hg' : g ∈ ((V ⊓ uCh611 T L V : Subgroup G) : Set G) *
         (centerOf (uCh611 T L V) : Set G) := by

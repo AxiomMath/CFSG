@@ -120,3 +120,13 @@ end Notation
           MulAut (Matrix.SpecialLinearGroup (Fin k) (ZMod 2))))
 
 end CFSG.Quasithin.Vol2.Ch10
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch10.SecD
+
+public theorem card_symFiveWrTwo : Nat.card SymFiveWrTwo = 28800 := by
+  rw [RegularWreathProduct.card, Nat.card_perm, Nat.card_eq_fintype_card (α := Multiplicative _)]
+  simp [Fintype.card_fin, Nat.factorial]
+
+end CFSG.Quasithin.Vol2.Ch10.SecD

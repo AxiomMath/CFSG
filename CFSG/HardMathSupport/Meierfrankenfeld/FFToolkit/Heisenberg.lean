@@ -230,7 +230,7 @@ theorem index_fixV_le_sq_of_inverts [Finite W] {p : ℕ} (hodd : Odd p) {x t : M
     _ ≤ (fixV (Subgroup.zpowers (x * t))).index * (fixV (Subgroup.zpowers t)).index :=
         index_fixV_mul_le _ _
     _ = (fixV (Subgroup.zpowers t)).index * (fixV (Subgroup.zpowers t)).index := by
-        rw [← hyt, index_fixV_conj]
+        rw [← hyt, HatM22.index_fixV_conj]
     _ = (fixV (Subgroup.zpowers t)).index ^ 2 := (sq _).symm
 
 theorem two_pow_le_index_sq_of_heisCfg {W : Type} [CommGroup W] [Finite W]

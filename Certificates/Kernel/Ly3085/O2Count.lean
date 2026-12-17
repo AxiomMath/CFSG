@@ -37,6 +37,10 @@ public import Certificates.Kernel.Ly3085.O2.K30
 public import Certificates.Kernel.Ly3085.O2.CanonK
 public import Certificates.Kernel.Ly3085.O2.Neg
 public import CFSG.Certificates.Kernel.Common.ForallTree
+import CFSG.Certificates.Kernel.LyOmega.SoundMulCore
+import CFSG.Certificates.Kernel.LyOmega.SoundSpread
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_3
 
 public section
 
@@ -67,28 +71,6 @@ open CFSG.Sporadic.Ly CFSG.Sporadic.LySchreier CFSG.Sporadic.LySchreier.Native
 open CFSG.Sporadic.Ly.Omega CFSG.KS.LyOm CFSG.KC.LyOm CFSG.KC.LL
 open Matrix MulAction
 
-theorem getRec_eq' (blk : ℕ → ℕ) (RB i : ℕ) :
-    getRec blk RB i = blk (i / 64) / 2 ^ ((i % 64) * RB) % 2 ^ RB := by
-  unfold getRec
-  rw [strictN_eq', fldW_eq]
-  have e1 : Nat.shiftRight i 6 = i / 64 := by
-    change i >>> 6 = _
-    rw [Nat.shiftRight_eq_div_pow]
-  have e2 : Nat.land i 63 = i % 64 := by
-    change i &&& (2 ^ 6 - 1) = _
-    rw [Nat.and_two_pow_sub_one_eq_mod]
-  rw [e1, e2]
-  rfl
-
-theorem mod_div_mod {Y a b c : ℕ} (h : b + c ≤ a) : Y % 2 ^ a / 2 ^ b % 2 ^ c = Y / 2 ^ b % 2 ^ c := by
-  apply Nat.eq_of_testBit_eq
-  intro q
-  simp only [Nat.testBit_mod_two_pow, Nat.testBit_div_two_pow]
-  by_cases hq : q < c
-  · have : q + b < a := by omega
-    simp [hq, this]
-  · simp [hq]
-
 theorem o2_fields : ∀ j < CFSG.KD.LyO2.n, ∀ e < 777,
     getRec CFSG.KD.LyO2.KX 2331 j / 2 ^ (3 * e) % 8 < 5 := by
   intro j hj e he
@@ -97,18 +79,18 @@ theorem o2_fields : ∀ j < CFSG.KD.LyO2.n, ∀ e < 777,
   have hc : ∀ b, b < 15137 → ∀ e < 49728, CFSG.KD.LyO2.KX b / 2 ^ (3 * e) % 8 < 5 := by
     intro b hb e he
     by_cases hl : b < 14848
-    · exact canonRange_sound (CFSG.KD.LyO2.canonOK (b / 512) (by change b / 512 < 29; omega)) b
+    · exact TreePf.canonRange' (CFSG.KD.LyO2.canonOK (b / 512) (by change b / 512 < 29; omega)) b
         (by omega) (by omega) e he
-    · exact canonRange_sound CFSG.KD.LyO2.cn29 b (by change 14848 ≤ b; omega)
+    · exact TreePf.canonRange' CFSG.KD.LyO2.cn29 b (by change 14848 ≤ b; omega)
         (by change b < 14848 + 289; omega) e he
   have := hc (j / 64) hb (777 * (j % 64) + e) (by omega)
   have e8 : (8 : ℕ) = 2 ^ 3 := rfl
-  rw [getRec_eq', e8, mod_div_mod (by omega), Nat.div_div_eq_div_mul, ← pow_add]
+  rw [SB1.getRec_eq, e8, CFSG.mod_pow_div_mod (by omega), Nat.div_div_eq_div_mul, ← pow_add]
   rw [show 3 * (777 * (j % 64) + e) = j % 64 * 2331 + 3 * e by ring, e8] at this
   exact this
 
 theorem getRec_lt (blk : ℕ → ℕ) (RB i : ℕ) : getRec blk RB i < 2 ^ RB := by
-  rw [getRec_eq']
+  rw [SB1.getRec_eq]
   exact Nat.mod_lt _ (by positivity)
 
 theorem keyM_inj {k k' : ℕ} (hk : k < 2 ^ 2331) (hk' : k' < 2 ^ 2331)
@@ -150,11 +132,11 @@ theorem o2_gens (hS : LySeed) :
   obtain ⟨a1, h⟩ := bAnd_true h
   obtain ⟨a2, h⟩ := bAnd_true h
   obtain ⟨a3, a4⟩ := bAnd_true h
-  rw [← beq_eq a1, ← beq_eq a2, ← beq_eq a3, ← beq_eq a4]
+  rw [← Nat.eq_of_beq_eq_true a1, ← Nat.eq_of_beq_eq_true a2, ← Nat.eq_of_beq_eq_true a3, ← Nat.eq_of_beq_eq_true a4]
   subst hA' hB' hC' hD'
   obtain ⟨cP0, cP1, cPI0, cPI1, e0, -, e1, -⟩ := p_facts hS
-  exact ⟨cP0, cP1, by rw [← (fmul cP0 cPI0).2, beq_eq CFSG.KD.LyOm.pi0, one_facts.2],
-    by rw [← (fmul cP1 cPI1).2, beq_eq CFSG.KD.LyOm.pi1, one_facts.2], e0, e1⟩
+  exact ⟨cP0, cP1, by rw [← (fmul cP0 cPI0).2, Nat.eq_of_beq_eq_true CFSG.KD.LyOm.pi0, one_facts.2],
+    by rw [← (fmul cP1 cPI1).2, Nat.eq_of_beq_eq_true CFSG.KD.LyOm.pi1, one_facts.2], e0, e1⟩
 
 theorem o2_sort {k : ℕ} (hk : k + 1 < 968750) :
     getRec CFSG.KD.LyO2.SG 20 k < CFSG.KD.LyO2.n ∧
@@ -162,9 +144,9 @@ theorem o2_sort {k : ℕ} (hk : k + 1 < 968750) :
       getRec CFSG.KD.LyO2.KX 2331 (getRec CFSG.KD.LyO2.SG 20 k) <
         getRec CFSG.KD.LyO2.KX 2331 (getRec CFSG.KD.LyO2.SG 20 (k + 1)) := by
   by_cases hl : k < 966656
-  · exact sortChunk_sound (CFSG.KD.LyO2.sortsOK (k / 4096) (by change k / 4096 < 236; omega)) k
+  · exact TreePf.sortChunk' (CFSG.KD.LyO2.sortsOK (k / 4096) (by change k / 4096 < 236; omega)) k
       (by omega) (by omega)
-  · exact sortChunk_sound CFSG.KD.LyO2.sort236 k (by change 966656 ≤ k; omega)
+  · exact TreePf.sortChunk' CFSG.KD.LyO2.sort236 k (by change 966656 ≤ k; omega)
       (by change k < 966656 + 2093; omega)
 
 set_option exponentiation.threshold 196608 in
@@ -175,7 +157,7 @@ theorem card_orbit_o2_sp
   have hlt : ∀ j, getRec CFSG.KD.LyO2.KX 2331 j < 2 ^ 2331 := fun j => getRec_lt _ _ _
   have hleaf : ∀ b < 15137, treeLeaf CFSG.KD.LyO2.C CFSG.KD.LyO2.KX CFSG.KD.LyO2.PT
       CFSG.KD.LyO2.P0 CFSG.KD.LyO2.P1 CFSG.KD.LyO2.n b = true := fun b hb =>
-    treeRange_sound (CFSG.KD.LyO2.leavesOK b (by change b < 15137; omega)) b (by omega) (by omega)
+    TreePf.treeRange' (CFSG.KD.LyO2.leavesOK b (by change b < 15137; omega)) b (by omega) (by omega)
   have hnode : ∀ i < CFSG.KD.LyO2.n, 0 < i →
       fldW (getRec CFSG.KD.LyO2.PT 21 i) 0 20 < i ∧
         firstCols (keyM (getRec CFSG.KD.LyO2.KX 2331 i)) = 1 ∧
@@ -189,7 +171,7 @@ theorem card_orbit_o2_sp
     have hKb : CFSG.KD.LyO2.KX (i / 64) < 2 ^ 196608 := by
       have := CFSG.KD.LyO2.kxBound (i / 64) (by omega)
       rwa [Nat.blt_eq] at this
-    have := treeLeaf_sound CFSG.KD.LyO2.consts cG0 cG1 hf hKb (hleaf (i / 64) (by omega))
+    have := TreePf.treeLeaf' CFSG.KD.LyO2.consts cG0 cG1 hf hKb (hleaf (i / 64) (by omega))
       (r := i % 64) (Nat.mod_lt _ (by norm_num)) (by omega) (by omega)
     rw [show 64 * (i / 64) + i % 64 = i by omega] at this
     exact this
@@ -207,7 +189,7 @@ theorem card_orbit_o2_sp
   let Gi : ℕ → Matrix (Fin 111) (Fin 111) (ZMod 5) :=
     fun s => bigM (if s = 0 then CFSG.KD.LyO2.PI0 else CFSG.KD.LyO2.PI1)
   have hlab : ∀ x, fldW x 20 1 < 2 := fun x => by
-    rw [fldW_eq]
+    rw [CFSG.KS.SporSch.HNXP.fldW_eq]
     exact Nat.mod_lt _ (by norm_num)
   obtain ⟨hstep, hinj⟩ := chart_spaces (K := ZMod 5) (n := CFSG.KD.LyO2.n) (nc := 1)
     (N := fun i => keyM (getRec CFSG.KD.LyO2.KX 2331 i)) (ch := fun _ => 0)
@@ -255,12 +237,12 @@ theorem card_orbit_o2_sp
         exact (o2_sort hk).2.2)
   obtain ⟨cUT, eUT, -⟩ := rep2 hS
   have hroot : rs (keyM (getRec CFSG.KD.LyO2.KX 2331 0) * (1 : Matrix (Fin 111) (Fin 111) (ZMod 5)) * TIm) = rs (mat hS (gRep hS 2) * lyU)ᵀ := by
-    obtain ⟨cN, eN⟩ := spreadB_sound CFSG.KD.LyO2.consts (hlt 0) (hf 0 (by
+    obtain ⟨cN, eN⟩ := SSp.spreadB_sound CFSG.KD.LyO2.consts (hlt 0) (hf 0 (by
       rw [CFSG.KD.LyO2.n_eq]
       norm_num))
     have cT := vld_mem (X := CFSG.KD.LyOm.T) (by memL)
     have b1 := bmul cUT cT
-    have hs := sameSpan_sound hBC cN b1.1 CFSG.KD.LyOm.root2
+    have hs := MC.sameSpan_sound hBC cN b1.1 CFSG.KD.LyOm.root2
     rw [b1.2, eUT, eN] at hs
     have e : (mat hS (gRep hS 2) * lyU)ᵀ = firstCols ((mat hS (gRep hS 2) * lyU)ᵀ * Tm) *
         (keyM (getRec CFSG.KD.LyO2.KX 2331 0) * (1 : Matrix (Fin 111) (Fin 111) (ZMod 5)) * TIm) := by

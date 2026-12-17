@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93ResG2
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93OneCls
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93Cls
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk93L4G
+import CFSG.Mathlib.Algebra.Group.Conj
 
 public section
 
@@ -36,10 +37,10 @@ theorem ivk93res_g2 : ∀ (G : Type) [Group G] [Finite G] (z : G) (ε : Bool)
     rw [hcard, hpf]
     obtain ⟨m, hm⟩ := hqodd
     omega
-  have hchar : ringChar F ≠ 2 := CFSG.ABGLocalTools.ringChar_ne_two_of_odd_card hodd
+  have hchar : ringChar F ≠ 2 := RankTwoOddLie.ringChar_ne_two_of_odd hodd
   have hJone : ∀ a b : ↥J, orderOf a = 2 → orderOf b = 2 → IsConj a b := by
     intro a b ha hb
-    exact Ivk47ab.isConj_of_equiv e
+    exact isConj_of_equiv e
       (CFSG.LieType.HighestRoot.g2_involutions_isConj hchar (e a) (e b)
         (by rw [MulEquiv.orderOf_eq]; exact ha) (by rw [MulEquiv.orderOf_eq]; exact hb))
   obtain ⟨v, hv2, hvJ⟩ : ∃ v : HBar H, orderOf v = 2 ∧ v ∉ J := by

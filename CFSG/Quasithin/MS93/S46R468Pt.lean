@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.MS93.S46R468P
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -63,17 +65,17 @@ theorem ptQ_smul (g : X.Universal) (x : Vtx X) (P : Subgroup X.Universal) :
     ptQ X (g • x) (P.map (MulAut.conj g).toMonoidHom) =
       (ptQ X x P).map (MulAut.conj g).toMonoidHom := by
   ext a
-  rw [mem_map_conj, mem_ptQ, mem_ptQ, mem_stab_smul, normalizer_map_conj, mem_map_conj, zm_smul]
+  rw [mem_map_conj_iff', mem_ptQ, mem_ptQ, mem_stab_smul, burnsideJ4NP_normalizer_map_conj, mem_map_conj_iff', zm_smul]
   refine and_congr_right fun _ => and_congr_right fun _ => ?_
   constructor
   · intro h z hz
-    have h1 := h (g * z * g⁻¹) (conj_mem_map_conj hz)
-    rw [mem_map_conj] at h1
+    have h1 := h (g * z * g⁻¹) (conj_mem_map hz)
+    rw [mem_map_conj_iff'] at h1
     have e : g⁻¹ * ⁅g * z * g⁻¹, a⁆ * g = ⁅z, g⁻¹ * a * g⁆ := by
       simp only [commutatorElement_def]; group
     rwa [e] at h1
   · intro h z hz
-    rw [mem_map_conj] at hz ⊢
+    rw [mem_map_conj_iff'] at hz ⊢
     have e : g⁻¹ * ⁅z, a⁆ * g = ⁅g⁻¹ * z * g, g⁻¹ * a * g⁆ := by
       simp only [commutatorElement_def]; group
     rw [e]
@@ -88,10 +90,10 @@ theorem ptSub_smul_le (g : X.Universal) (x : Vtx X) (P : Subgroup X.Universal) :
   rw [adj_smul] at hxβ'
   rw [usup_smul, map_conj_le_map_conj_iff] at hP
   rw [show Vv X (g • β) = (Vv X β).map (MulAut.conj g).toMonoidHom from vi_smul X g β 2,
-    mem_map_conj] at hv
-  refine mem_map_conj.mpr (Subgroup.subset_closure ⟨β, hxβ', hP, hv, fun t htQ => ?_⟩)
-  have h1 := ht (g * t * g⁻¹) (by rw [ptQ_smul]; exact conj_mem_map_conj htQ)
-  rw [zm_smul, mem_map_conj] at h1
+    mem_map_conj_iff'] at hv
+  refine mem_map_conj_iff'.mpr (Subgroup.subset_closure ⟨β, hxβ', hP, hv, fun t htQ => ?_⟩)
+  have h1 := ht (g * t * g⁻¹) (by rw [ptQ_smul]; exact conj_mem_map htQ)
+  rw [zm_smul, mem_map_conj_iff'] at h1
   have e : g⁻¹ * ⁅v, g * t * g⁻¹⁆ * g = ⁅g⁻¹ * v * g, t⁆ := by
     simp only [commutatorElement_def]; group
   rwa [e] at h1
@@ -101,7 +103,7 @@ theorem ptSub_smul (g : X.Universal) (x : Vtx X) (P : Subgroup X.Universal) :
       (ptSub X x P).map (MulAut.conj g).toMonoidHom := by
   refine le_antisymm (ptSub_smul_le g x P) ?_
   have h := ptSub_smul_le g⁻¹ (g • x) (P.map (MulAut.conj g).toMonoidHom)
-  rw [inv_smul_smul, map_conj_map_conj, inv_mul_cancel, map_conj_one] at h
+  rw [inv_smul_smul, Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one] at h
   rwa [map_conj_le_iff]
 
 theorem pencil_smul_le (g : X.Universal) (γ : Vtx X) (P : Subgroup X.Universal) :
@@ -119,7 +121,7 @@ theorem pencil_smul (g : X.Universal) (γ : Vtx X) (P : Subgroup X.Universal) :
       (pencil X γ P).map (MulAut.conj g).toMonoidHom := by
   refine le_antisymm (pencil_smul_le g γ P) ?_
   have h := pencil_smul_le g⁻¹ (g • γ) (P.map (MulAut.conj g).toMonoidHom)
-  rw [inv_smul_smul, map_conj_map_conj, inv_mul_cancel, map_conj_one] at h
+  rw [inv_smul_smul, Subgroup.map_conj_map_conj, inv_mul_cancel, map_conj_one] at h
   rwa [map_conj_le_iff]
 
 theorem isPtOn_smul (g : X.Universal) (x β : Vtx X) (P : Subgroup X.Universal) :
@@ -151,15 +153,6 @@ section Lin
 
 variable {F : Type} [Field F]
 
-theorem exists_span_eq_of_finrank_eq_one {p : Submodule F (Fin 3 → F)}
-    (hp : Module.finrank F p = 1) : ∃ u : Fin 3 → F, u ≠ 0 ∧ p = F ∙ u := by
-  have hne : p ≠ ⊥ := by
-    rintro rfl
-    rw [finrank_bot] at hp
-    exact zero_ne_one hp
-  obtain ⟨u, hu, hu0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hne
-  exact ⟨u, hu0, eq_span_singleton_of_mem_of_finrank_eq_one hp hu hu0⟩
-
 theorem exists_sl3_mulVec_pair {u w u' w' : Fin 3 → F} (h : LinearIndependent F ![u, w])
     (h' : LinearIndependent F ![u', w']) :
     ∃ A : SL3 F, (A : Matrix (Fin 3) (Fin 3) F) *ᵥ u = u' ∧
@@ -173,7 +166,7 @@ theorem exists_sl3_mulVec_pair {u w u' w' : Fin 3 → F} (h : LinearIndependent 
       have h1 := finrank_span_eq_card hab
       rw [htop, finrank_top, Module.finrank_fin_fun, Fintype.card_fin] at h1
       omega
-    obtain ⟨z, -, hz⟩ := IsConcreteLE.exists_of_lt hlt
+    obtain ⟨z, -, hz⟩ := exists_mem_notMem_of_lt hlt
     refine ⟨z, ?_⟩
     have := linearIndependent_finSnoc.mpr ⟨hab, hz⟩
     convert this using 1
@@ -300,7 +293,7 @@ theorem map_conj_eq_of_coord (hψ : IsSumOfNaturalModulesVia K V ⊥ ψ false 1)
     rw [Matrix.mulVecLin_apply] at hye
     have hy' : y = natVec hψ ⟨_, hmem⟩ := by
       have := congrArg (fun z => (((toSL3 ψ g)⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ z) hye
-      simpa only [inv_mulVec_mulVec_SL3] using this
+      simpa only [mulVec_inv_mulVec] using this
     rwa [← hy']
 
 end Natural
@@ -320,7 +313,7 @@ theorem zm_le_ptSub (c : Hyp46 M T L φ) {x β : Vtx (puAmalgam c.pu.le)}
 theorem ptSub_le_vv (c : Hyp46 M T L φ) {x : Vtx (puAmalgam c.pu.le)}
     (hx : IsMVtx (puAmalgam c.pu.le) x) (P : Subgroup (puAmalgam c.pu.le).Universal) :
     ptSub (puAmalgam c.pu.le) x P ≤ Vv _ x :=
-  (Subgroup.closure_le _).mpr fun _ ⟨_, hxβ', _, hv, _⟩ => I466b.vv_le_vv_of_adj c.pu hx hxβ' hv
+  (Subgroup.closure_le _).mpr fun _ ⟨_, hxβ', _, hv, _⟩ => I467.vv_adj_le_vv c.pu hx hxβ' hv
 
 theorem commutator_ptSub_ptQ_le (c : Hyp46 M T L φ) {x : Vtx (puAmalgam c.pu.le)}
     (hx : IsMVtx (puAmalgam c.pu.le) x) (P : Subgroup (puAmalgam c.pu.le).Universal) :
@@ -349,7 +342,7 @@ theorem commutator_ptSub_ptQ_le (c : Hyp46 M T L φ) {x : Vtx (puAmalgam c.pu.le
           (Subgroup.inv_mem _ ha)) _).mp (Subgroup.inv_mem _ (ha' t ht)) }
   have hle : ptSub (puAmalgam c.pu.le) x P ≤ S :=
     (Subgroup.closure_le _).mpr fun _ ⟨_, hxβ', _, hv, hvt⟩ =>
-      ⟨qv_le_stab _ x (vv_le_qv c.pu hb hx (I466b.vv_le_vv_of_adj c.pu hx hxβ' hv)), hvt⟩
+      ⟨qv_le_stab _ x (vv_le_qv c.pu hb hx (I467.vv_adj_le_vv c.pu hx hxβ' hv)), hvt⟩
   rw [Subgroup.commutator_le]
   exact fun a ha t ht => (hle ha).2 t ht
 
@@ -377,12 +370,12 @@ theorem exists_coord_of_isPtOn (h464 : I464) (h465 : I465) (c : Hyp46 M T L φ)
   have hm := mem_usup_iff c.pu c.via h464' hsq hx hxβ hψ
   have hm' := mem_usup_iff c.pu c.via h464' hsq hx hxβ' hψ
   have hne' : fixN (natImage ψ (Qv (puAmalgam c.pu.le) β)) ≠ fixN (natImage ψ (Qv _ β')) :=
-    fun heq => hne ((S45.eq_iff_of_natVec_iff hψ (usup_le_uloc' c.pu hfull hx hxβ')
-      (usup_le_uloc' c.pu hfull hx hxβ) hm' hm).mpr heq.symm)
-  refine ⟨_ ⊓ _, inf_le_left, S45.finrank_inf_eq_one
+    fun heq => hne ((S45.eq_iff_of_natVec_iff hψ (S46.usup_le_uloc c.pu hfull hx hxβ')
+      (S46.usup_le_uloc c.pu hfull hx hxβ) hm' hm).mpr heq.symm)
+  refine ⟨_ ⊓ _, inf_le_left, finrank_inf_of_ne
     (I466b.fixN_natImage_qv c.pu c.via h464' hsq hx hxβ hψ).1
     (I466b.fixN_natImage_qv c.pu c.via h464' hsq hx hxβ' hψ).1 hne',
-    inf_le_left.trans (usup_le_uloc' c.pu hfull hx hxβ), fun u => ?_⟩
+    inf_le_left.trans (S46.usup_le_uloc c.pu hfull hx hxβ), fun u => ?_⟩
   rw [Subgroup.mem_inf, hm, hm', Submodule.mem_inf]
 
 theorem exists_conj_pts (h464 : I464) (h465 : I465) (h466a : I466a) (c : Hyp46 M T L φ)
@@ -434,7 +427,7 @@ theorem ptConst_eq (h464 : I464) (h465 : I465) (h466a : I466a) (c : Hyp46 M T L 
     exists_conj_pts h464 h465 h466a c hy hyρ hP₁ hR₁ hP' hR' hPR₁ hPR'
   have hkx : k • (g • x) = g • x := MulAction.mem_stabilizer_iff.mp hk
   have hkT : (Qv (puAmalgam c.pu.le) (g • β)).map (MulAut.conj k).toMonoidHom = Qv _ (g • β) :=
-    map_conj_eq_of_mem_normalizer hkn
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hkn
   have h1 := ptConst_smul k (g • x) (Qv (puAmalgam c.pu.le) (g • β))
     (P.map (MulAut.conj g).toMonoidHom) (R.map (MulAut.conj g).toMonoidHom)
   rw [hkx, hkT, hkP, hkR] at h1

@@ -4,51 +4,16 @@ public import CFSG.GroupTheory.PCore.PrimeSetCore
 public import CFSG.LocalAnalysis.QuasithinUnique.CatalogBridgeLinear
 public import CFSG.GroupTheory.ABGDGroups.LinearCentralizers
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltSevenQuot
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
 namespace CFSG.ComponentClassification.RankTwoAlt
 
 open Equiv Equiv.Perm Subgroup CFSG.ABGLocalTools CFSG.GorensteinWalter
-
-theorem le_of_isPGroup_two {Q : Type*} [Group Q] [Finite Q] {L : Subgroup Q} [L.Normal]
-    (hL : Odd L.index) {P : Subgroup Q} (hP : IsPGroup 2 P) : P ≤ L := by
-  intro x hx
-  obtain ⟨k, hk⟩ := hP ⟨x, hx⟩
-  have hk' : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-  have h1 : orderOf (x : Q ⧸ L) ∣ 2 ^ k :=
-    orderOf_dvd_of_pow_eq_one (by rw [← QuotientGroup.mk_pow, hk', QuotientGroup.mk_one])
-  have h2 : orderOf (x : Q ⧸ L) ∣ L.index := by
-    rw [index_eq_card]
-    exact orderOf_dvd_natCard _
-  have hcop : Nat.Coprime (2 ^ k) L.index :=
-    Nat.Coprime.pow_left k ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr
-      hL.not_two_dvd_nat)
-  have h3 := Nat.dvd_gcd h1 h2
-  rw [hcop.gcd_eq_one, Nat.dvd_one, orderOf_eq_one_iff, QuotientGroup.eq_one_iff] at h3
-  exact h3
-
-theorem isKleinFour_of_card {V : Type*} [Group V] (h4 : Nat.card V = 4) (hsq : ∀ y : V, y ^ 2 = 1) :
-    IsKleinFour V := by
-  refine ⟨h4, ?_⟩
-  have : Finite V := Nat.finite_of_card_ne_zero (by rw [h4]; norm_num)
-  rcases (Nat.dvd_prime Nat.prime_two).mp (Monoid.exponent_dvd_of_forall_pow_eq_one hsq) with h | h
-  · have : Subsingleton V := Monoid.exp_eq_one_iff.mp h
-    have := Nat.card_of_subsingleton (1 : V)
-    omega
-  · exact h
-
-theorem mem_of_sq_eq_one {Q : Type*} [Group Q] [Finite Q] {L : Subgroup Q} [L.Normal]
-    (hL : Odd L.index) {x : Q} (hx : x ^ 2 = 1) : x ∈ L := by
-  have hP : IsPGroup 2 (zpowers x) := by
-    obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp
-      (orderOf_dvd_of_pow_eq_one (by rw [pow_one]; exact hx) : orderOf x ∣ 2 ^ 1)
-    exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
-  exact le_of_isPGroup_two hL hP (mem_zpowers x)
-
-theorem card_sq_eq_one_alt4 : Nat.card {g : alternatingGroup (Fin 4) // g ^ 2 = 1} = 4 := by
-  rw [Nat.card_eq_fintype_card]
-  decide +kernel
 
 theorem nonempty_equiv_of_card_five {Q : Type} [Group Q] [Finite Q]
     (hQ : pPrimeCore 2 Q = ⊥) {L : Subgroup Q} [L.Normal] (hLi : Odd L.index)
@@ -174,7 +139,7 @@ theorem card_Vbar [Finite G] (hco : AltCoords 7 A B ψA ψB) : Nat.card (Vbar ψ
     Nat.card_congr (subgroupOfEquivOfLe (VF_le_H7 hco (ψB := ψB))).toEquiv, card_VF]
 
 theorem isKleinFour_Vbar [Finite G] (hco : AltCoords 7 A B ψA ψB) : IsKleinFour (Vbar ψA ψB) := by
-  refine isKleinFour_of_card (card_Vbar hco) fun y => ?_
+  refine isKleinFour_of_card_four_sq (card_Vbar hco) fun y => ?_
   obtain ⟨s, hs, hsy⟩ := mem_Vbar_iff.mp y.2
   apply Subtype.ext
   rw [Subgroup.coe_pow, ← hsy, ← QuotientGroup.mk_pow, Subgroup.coe_one]
@@ -266,7 +231,7 @@ theorem card_eq_three_or_five
     {K : Type} [Field K] [Finite K] (hK : IsOddPrimePower (Nat.card K)) (e : L ≃* PSL2 K) :
     Nat.card K = 3 ∨ Nat.card K = 5 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hVL : Vbar ψA ψB ≤ L := le_of_isPGroup_two hLi (isPGroup_Vbar hco)
+  have hVL : Vbar ψA ψB ≤ L := le_of_isPGroup_of_odd_index hLi (isPGroup_Vbar hco)
   obtain ⟨s, hs, hs1, hsV, hsb1, hsb2⟩ := exists_involution_Vbar hco
   set sb := (s : H7 ψA ψB ⧸ pPrimeCore 2 (H7 ψA ψB)) with hsb
   have hsbL : sb ∈ L := hVL hsV
@@ -342,7 +307,7 @@ theorem not_card_eq_three [Finite G] (hco : AltCoords 7 A B ψA ψB)
   let eK : ZMod 3 ≃+* K := ZMod.ringEquivOfPrime K Nat.prime_three hFcard
   let e4 : L ≃* alternatingGroup (Fin 4) :=
     e.trans ((psl2RingEquiv eK).symm.trans psl2_three_equiv_alternatingGroup)
-  have hVL : Vbar ψA ψB ≤ L := le_of_isPGroup_two hLi (isPGroup_Vbar hco)
+  have hVL : Vbar ψA ψB ≤ L := le_of_isPGroup_of_odd_index hLi (isPGroup_Vbar hco)
   have hsq : ∀ y : Vbar ψA ψB, (y : H7 ψA ψB ⧸ pPrimeCore 2 (H7 ψA ψB)) ^ 2 = 1 := by
     intro y
     have := Monoid.pow_exponent_eq_one y
@@ -355,7 +320,7 @@ theorem not_card_eq_three [Finite G] (hco : AltCoords 7 A B ψA ψB)
     intro y y' h
     have := e4.injective (congrArg Subtype.val h)
     exact Subtype.ext (congrArg Subtype.val this :)
-  have hbij := hf.bijective_of_nat_card_le (by rw [card_sq_eq_one_alt4, card_Vbar hco])
+  have hbij := hf.bijective_of_nat_card_le (by rw [a4_card_sq, card_Vbar hco])
   set sb := ((⟨sB ψB, sB_mem_H7 hco⟩ : H7 ψA ψB) : H7 ψA ψB ⧸ pPrimeCore 2 (H7 ψA ψB))
   have hsB2 : (⟨sB ψB, sB_mem_H7 hco⟩ : H7 ψA ψB) ^ 2 = 1 := Subtype.ext (by
     have h : a0456 ^ 2 = 1 := Subtype.ext (by decide)

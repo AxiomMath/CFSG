@@ -36,7 +36,7 @@ theorem kFactTransvRankOne_holds : KFactTransvRankOne := by
     obtain ⟨E, k, hE, hcard, hk⟩ :=
       exists_elemAbelian_three_pow_of_rank2 (rank2_top_of_subgroup hRK)
     have hle := hrank (E.map K.subtype) (Subgroup.map_subtype_le E)
-      (isElemAbelian_map K.subtype hE)
+      (HardMathSupport.Solomon.Coordinator.i196_isElemAbelian_map K.subtype hE)
     rw [Subgroup.card_map_of_injective K.subtype_injective, hcard] at hle
     have h9 : 9 ≤ 3 ^ k :=
       calc 9 = 3 ^ 2 := by norm_num

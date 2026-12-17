@@ -15,8 +15,6 @@ namespace CertificateChecks.KernelJ4Ov
 open CFSG.KC.J4Q CFSG.KD.J4Q CFSG.KD.J4Ov CFSG.Sporadic.J4 CFSG.Sporadic.J4.Native
   CFSG.Sporadic.J4.QT CFSG.Sporadic.J4.QT2 CertificateChecks.KernelJ4Q CFSG.Quasithin.J4Ov
 
-theorem orB_eq4207 (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-
 theorem rep_l4207 : ∀ i < 49, (repData.getD i ⟨0, "", true, 0⟩).exc = false →
     1 ≤ (repData.getD i ⟨0, "", true, 0⟩).l ∧ (repData.getD i ⟨0, "", true, 0⟩).l < 7 := by
   decide
@@ -96,11 +94,6 @@ theorem kTi_enc4207 : ∀ k, WfA (kTi[k]?.getD (idRows ())) ∧
     rw [e, Option.getD_none, getN_ge4204 (by change 4 ≤ k; omega)]
     exact id_enc hK
 
-theorem wfA_mem4207 {X : Array V2} (h : WfA X) : ∀ x ∈ X, x.wf = true := by
-  intro x hx
-  obtain ⟨i, hi, rfl⟩ := Array.mem_iff_getElem.1 hx
-  exact Array.all_eq_true.1 h.2 i hi
-
 section Grp
 
 variable (hM : MatFacts)
@@ -134,7 +127,7 @@ theorem entry4207 (hF : J4Facts) {i : Nat} {w : String}
     ∃ j < 11, (zEl (rep4207 i))⁻¹ * uJ j * zEl (rep4207 i) ∉ Hj := by
   have hM := hF.mat
   unfold pChk4207 pFacts4207 at h
-  simp only [andB_eq, orB_eq4207, Bool.and_eq_true, Bool.or_eq_true, strictB_eq, notB_eq,
+  simp only [andB_eq, KernelJ4Q.orB_eq'', Bool.and_eq_true, Bool.or_eq_true, CFSG.KC.J4NPV.vj_strictB_eq, notB_eq,
     Bool.not_eq_true'] at h
   obtain ⟨hexc, hZZi, hcan, hfix, hp, -, hpow, hne, hmove⟩ := h
   have hl := rep_l4207' hexc
@@ -208,8 +201,8 @@ theorem entry4207 (hF : J4Facts) {i : Nat} {w : String}
       unfold neN at hne
       rw [notB_eq, Bool.not_eq_true'] at hne
       exact hne
-    exact rowsMatrix_ne_of_eqRows_false hWw.1 (eta_enc m).1.1 (wfA_mem4207 hWw)
-      (wfA_mem4207 (eta_enc m).1) ((eqRows_of ⟨hWw, hWe'⟩ (eta_enc m)).trans hne')
+    exact rowsMatrix_ne_of_eqRows_false hWw.1 (eta_enc m).1.1 (CFSG.KC.J4Q.rows_wf_of hWw)
+      (CFSG.KC.J4Q.rows_wf_of (eta_enc m).1) ((eqRows_of ⟨hWw, hWe'⟩ (eta_enc m)).trans hne')
   rw [allR_eq, List.all_eq_false] at hmove
   obtain ⟨j, hj, hjf⟩ := hmove
   have hj' : j < 11 := List.mem_range.1 hj
@@ -242,7 +235,7 @@ theorem entry4207 (hF : J4Facts) {i : Nat} {w : String}
   · intro hmem
     have hZmx : Mx (zEl (rep4207 i)) = rowsMatrix (repZ (rep4207 i)) := Mx_zEl hM hl.2
     have hZimx : Mx (zEl (rep4207 i))⁻¹ = rowsMatrix (invRows (repZ (rep4207 i))) :=
-      Mx_inv_of_rows hZmx hz
+      CFSG.QuasithinUnique.A5.B7.Mx_inv_rows hZmx hz
     have hmx : Mx ((zEl (rep4207 i))⁻¹ * uJ j * zEl (rep4207 i)) =
         rowsMatrix (conjBy (invRows (repZ (rep4207 i)))
           ((uTab (locMats ()) (locInvs ()))[j]?.getD (idRows ())) (repZ (rep4207 i))) := by
@@ -261,7 +254,7 @@ theorem genP4207 (hF : J4Facts) {i : Nat} (hi : i < 49)
   rw [andB_eq, Bool.and_eq_true] at hc
   obtain ⟨hlen, hall⟩ := hc
   have h := allR_spec hall i hi
-  rw [orB_eq4207, Bool.or_eq_true] at h
+  rw [KernelJ4Q.orB_eq'', Bool.or_eq_true] at h
   rcases h with h | h
   · exact absurd (hexc.symm.trans h) (by decide)
   · rw [List.any_eq_true] at h

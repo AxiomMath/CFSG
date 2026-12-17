@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173OExcF4Kernel
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -59,8 +60,9 @@ theorem exists_linearIndependent_triple {K : Type} [Field K] {ι : Type} [Finite
       change Set.range (fun i => r i) = Set.range r
       rfl
     have hrank : M.rank = Module.finrank K (Submodule.span K (Set.range r)) := by
-      rw [Matrix.rank_eq_finrank_span_row M, hrow]
-    have hdef : M.rank = Module.finrank K (LinearMap.range L) := rfl
+      rw [← Matrix.finrank_span_range_row M, hrow]
+    have hdef : M.rank = Module.finrank K (LinearMap.range L) :=
+      (Matrix.finrank_range_mulVecLin M).symm
     omega
   obtain ⟨κ, a, ha_inj, hspan_eq, hli⟩ := exists_linearIndependent' K r
   let : Fintype κ := Fintype.ofInjective a ha_inj
@@ -186,7 +188,7 @@ theorem hker_annihilator {F : Type} [Field F] {p : ℕ} [NeZero p] [Fact p.Prime
     exact pow_val_eq_zpow_of_pow_eq_one hζp (k * c i) ((c i).val * k)
       (by push_cast; rw [ZMod.natCast_zmod_val]; ring)
   have hv_i : v i = (k : ZMod p) * c i := by
-    apply eq_of_pow_val_eq_pow_val hζ
+    apply eq_of_pow_val_eq hζ
     rw [h2]
     exact h1
   simpa [Pi.smul_apply] using hv_i

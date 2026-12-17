@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.WeylCharSta
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerCriterion
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.Subnormal
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.ExcLang.Family
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -12,13 +13,6 @@ namespace CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple
 open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley
   CFSG.HardMathSupport.Timmesfeld.LangTorus
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley CFSG.LieType.AlgebraicGroups
-
-private theorem torusGroup_mul_comm_aux
-    {τ : Tag} {K : Type} [Field K] {x y : ModGL τ K} (hx : x ∈ torusGroup τ K)
-    (hy : y ∈ torusGroup τ K) : x * y = y * x := by
-  obtain ⟨a, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hx
-  obtain ⟨b, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hy
-  rw [← rootDiagUnit_mul, ← rootDiagUnit_mul, mul_comm]
 
 
 section Orbits
@@ -122,7 +116,7 @@ theorem perfect_le_rootSpan_kernel {τ : Tag} {K : Type} [Field K] {p : ℕ} (hp
     have : ((rootSpan τ K (rootCharKernel a)).subgroupOf
         (torusGroup τ K ⊔ rootSpan τ K (rootCharKernel a))).Normal :=
       Subgroup.normal_subgroupOf_sup_of_le_normalizer hTU
-    exact isSolvable_sup_quotient_of_comm (fun _ hx _ hy => torusGroup_mul_comm_aux hx hy) hTU
+    exact isSolvable_sup_quotient_of_comm (fun _ hx _ hy => RankThree.Chevalley.commute_of_mem_torusGroup hx hy) hTU
   exact perfect_le_of_solvable_quotient hUM hMU
     (perfect_le_of_solvable_quotient hMX hCN hP hperf) hperf
 

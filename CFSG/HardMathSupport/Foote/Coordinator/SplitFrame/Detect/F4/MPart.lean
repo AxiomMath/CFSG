@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.F4.Transport
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.F4.LAData
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.Coordinates
+import CFSG.Shared.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.F4.LAData
 
 public noncomputable section
 
@@ -28,11 +29,6 @@ theorem mem_Deg1_of_mem_deg1Roots {β : Fin Tag.F4.rank → ℤ} (h : β ∈ deg
     β ∈ Deg1 Tag.F4 := by
   have : ∀ β ∈ deg1Roots, β ∈ rootFinset .F4 ∧ β 0 = 1 := by decide +kernel
   exact ⟨mem_rootFinset.1 (this β h).1, (this β h).2⟩
-
-theorem mem_deg1Roots_of_mem_Deg1 {β : Fin Tag.F4.rank → ℤ} (h : β ∈ Deg1 Tag.F4) :
-    β ∈ deg1Roots := by
-  have h1 : ∀ β ∈ rootFinset .F4, β 0 = 1 → β ∈ deg1Roots := by decide +kernel
-  exact h1 β (mem_rootFinset.2 h.1) h.2
 
 theorem pinnedX_mem_Qθ {β : Fin Tag.F4.rank → ℤ} (hβ : β ∈ Deg1 Tag.F4) (c : K) :
     pinnedX Tag.F4 K β c ∈ Qθ Tag.F4 K := by
@@ -70,7 +66,7 @@ theorem alpha1_ne_root1342 : alpha1 ≠ root1342 := by decide +kernel
 theorem Deg1_cases {β : Fin Tag.F4.rank → ℤ} (h : β ∈ Deg1 Tag.F4) :
     β = alpha1 ∨ β = root1342 ∨ β ∈ mRoots := by
   have hh : ∀ β ∈ deg1Roots, β = alpha1 ∨ β = root1342 ∨ β ∈ mRoots := by decide +kernel
-  exact hh β (mem_deg1Roots_of_mem_Deg1 h)
+  exact hh β (TwistedFrame.F4Even.mem_deg1Roots h)
 
 theorem mem_X1_of_coord_M_zero {q : ModGL Tag.F4 K} (hq : q ∈ Qθ Tag.F4 K)
     (h : ∀ β ∈ mRoots, heisCoord Tag.F4 K q β = 0) : q ∈ X1 K := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GH72.GL42
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -160,7 +161,7 @@ theorem eq_of_invariant_card_eight (h16 : Nat.card U = 16) {g : MulAut U} (hg : 
       exact h1
     have hinj : Function.Injective (fun p : V × W => (p.1 : U) * p.2) := by
       rintro ⟨v, w⟩ ⟨v', w'⟩ h
-      obtain ⟨hv, hw⟩ := CFSG.GH72.eq_of_mul_eq_mul_of_inf_eq_bot hbot v.2 v'.2 w.2 w'.2 h
+      obtain ⟨hv, hw⟩ := CFSG.eq_of_mul_eq_mul hbot v.2 v'.2 w.2 w'.2 h
       exact Prod.ext (Subtype.ext hv) (Subtype.ext hw)
     have hle := Nat.card_le_card_of_injective _ hinj
     rw [Nat.card_prod, hV, hW, h16] at hle

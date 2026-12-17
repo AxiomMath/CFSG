@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySpElt
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyReflSp
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -29,7 +31,7 @@ theorem ggTorusSignedElt_sp [Finite K] [CharP K 2] [NeZero m] {p : ℕ} (hp : p.
   classical
   intro E hE hr _
   have : NeZero p := ⟨hp.ne_zero⟩
-  obtain ⟨ζ, hζo⟩ := ReflSp.exists_orderOf_eq (K := K) hp hpq
+  obtain ⟨ζ, hζo⟩ := RankThree.Chevalley.exists_units_orderOf_eq_of_dvd_card_sub_one (K := K) hp hpq
   have hζ : ζ ^ p = 1 := by
     rw [← hζo]
     exact pow_orderOf_eq_one ζ

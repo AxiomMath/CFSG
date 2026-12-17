@@ -37,7 +37,7 @@ theorem s21_15Two_of (D : Data G) (Ch : Choice2011 G) (h211 : S21_1 D Ch)
       (hrs.trans (Nat.pow_sub_one_dvd_pow_sub_one 2 hsn))).trans
       (s21_15_pRank_le_three hSg hr hr2 hL hnot)
   have hk1 : (conjSetOf D.M L).ncard ≠ 1 := fun h =>
-    hne (uc22s217_conjClosure_eq_of_ncard_eq_one h)
+    hne (conjClosure_eq_self_of_ncard_eq_one h)
   have hk3' : (conjSetOf D.M L).ncard ≠ 3 := fun h =>
     s21_15_ncard_ne_three h899 hL hLS' hnot hso hsn hr hrs h
   have hk0 : 0 < (conjSetOf D.M L).ncard :=

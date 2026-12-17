@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 import CFSG.Adapters.LieModelSimple
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214c
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214e2
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -51,7 +53,7 @@ theorem uc22p2214_borel_of_elt_faith (D : Data G)
       ↥(mbarImage D.M c.V (K.map (MulAut.conj g).toMonoidHom)) :=
     ((mbarImage D.M c.V K).equivMapOfInjective _ (MulAut.conj _).injective).trans
       (MulEquiv.subgroupCongr hKb'.symm)
-  obtain ⟨e2⟩ := uc22p2214_quotCenter_congr e1
+  obtain ⟨e2⟩ := nonempty_center_quot_mulEquiv e1
   have hshape' := uc22p2214_shape_of_mulEquiv e2 hshape
   obtain ⟨-, hB0c, -, -, -, -, -, -, -, hperm, -⟩ := c.hB0
   have hTp : IsPGroup 2 D.T := (CFSG.ABGLocalTools.isSylowOf_iff.1 D.sylowM).2.1
@@ -61,7 +63,7 @@ theorem uc22p2214_borel_of_elt_faith (D : Data G)
     uc22p2214_isSolvable_mbarImage hYs (sup_le c.hBM hTM)
   have hTbS : CFSG.ABGLocalTools.IsSylowOf 2 (mbarImage D.M c.V D.T) ⊤ :=
     uc22p22r_isSylowOf_mbarImage D.sylowM
-  have hS₀ := uc22p2214_isSylowOf_inf hTbS hcomp.2.1
+  have hS₀ := ABGLocalTools.IsSylowOf.inf_of_isSubnormal hTbS hcomp.2.1
   have hS₀Y : mbarImage D.M c.V D.T ⊓ mbarImage D.M c.V (K.map (MulAut.conj g).toMonoidHom) ≤
       mbarImage D.M c.V (c.B0 ⊔ D.T) :=
     inf_le_left.trans (uc22p2214_mbarImage_mono le_sup_right)

@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.ComponentInitial.FieldFourCoverMatrices
 import CFSG.RankThree.OddKernel.OddLift
 import CFSG.RankThree.PartOne.AUTSL.Interface
 import CFSG.GroupTheory.ElemAbelianClosure
+import CFSG.Shared.GroupTheory.ElemAbelianClosure_3
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -14,21 +16,17 @@ namespace CFSG.GH74.GLS.Stage2.Bender.Thm2.P911
 open Subgroup CFSG CFSG.Blueprint CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag CFSG.LocalAnalysis.ComponentInitial.FieldFourCover
 
-private theorem isElementaryAbelian_two_of {X : Type*} [Group X] {A : Subgroup X}
-    (hc : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a) (h2 : ∀ a ∈ A, a ^ 2 = 1) :
-    IsElementaryAbelian 2 ↥A := CFSG.IsElementaryAbelian.of_forall hc h2
-
 private theorem exists_elemAb16_projectiveSL {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 4) :
     ∃ E : Subgroup (projectiveSL 3 K), IsElementaryAbelian 2 ↥E ∧ Nat.card ↥E = 16 := by
-  refine ⟨projRad K 0, isElementaryAbelian_two_of
+  refine ⟨projRad K 0, Quasithin.Vol2.Ch11.SecC.O8S.isElementaryAbelian_of
     (fun a ha b hb => commute_of_mem_projRad 0 ha hb)
     (fun a ha => sq_eq_one_of_mem_projRad hK 0 ha), ?_⟩
   rw [card_projRad, hK]
 
 theorem exists_elemAb16_of_lieModel {X : Type} [Group X] (h : LieModel X .PSL 3 2 2) :
     ∃ E : Subgroup X, IsElementaryAbelian 2 ↥E ∧ Nat.card ↥E = 16 := by
-  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := CFSG.RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel h
+  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := LinearCover.exists_mulEquiv_projectiveSL_of_lieModel h
   obtain ⟨E, hE, hE16⟩ := exists_elemAb16_projectiveSL (K := K) (by rw [hK]; norm_num)
   have := hE
   refine ⟨E.map e.symm.toMonoidHom, IsElementaryAbelian.map e.symm.toMonoidHom, ?_⟩
@@ -56,7 +54,7 @@ theorem exists_lift_elemAb16 {G : Type*} [Group G] [Finite G] (Z : Subgroup G) [
       rw [map_pow, map_one]
       exact elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := E) _ (hmem a ha)
     exact congrArg Subtype.val (@hinj ⟨a ^ 2, pow_mem ha 2⟩ ⟨1, one_mem A⟩ h1)
-  refine ⟨A, isElementaryAbelian_two_of hmul hsq, ?_⟩
+  refine ⟨A, Quasithin.Vol2.Ch11.SecC.O8S.isElementaryAbelian_of hmul hsq, ?_⟩
   rw [Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, MonoidHom.range_comp, range_subtype,
     hAE, hE16]
 

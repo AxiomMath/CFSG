@@ -39,7 +39,7 @@ include hd
 theorem mem_W_z : z ∈ W := by
   have hI := hd.tight.isUniqueInvolution
   have h2 : IsPGroup 2 ↥(K ⊓ W) := S.isPGroup.to_le (inf_le_right.trans hd.hWS)
-  have hz := S1911.mem_of_le_member hI inf_le_left h2
+  have hz := AscL62.mem_of_uniqueInvolution_of_pGroup hI inf_le_left h2
     (by rw [hd.card_inf_eq_card]; have := hd.four_le_card_V; omega)
   exact hz.2
 
@@ -74,7 +74,7 @@ theorem weaklyClosedIn_W : Sec7.WeaklyClosedIn W (S : Subgroup G) := by
     subst heq
     intro g hg
     rw [hWη] at hg ⊢
-    refine Sec7.conjSub_iSup_eq_of_forall_mem (hwc g fun U hU => ?_)
+    refine S1911.conjSub_iSup_eq (hwc g fun U hU => ?_)
     exact (conjSub_mono (le_iSup₂_of_le (f := fun V (_ : V ∈ η) => V) U hU le_rfl)).trans hg
   · exfalso
     have hV4 := hd.four_le_card_V

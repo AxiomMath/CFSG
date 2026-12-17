@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GLevels
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GE
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34GStep
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34Disch
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_4
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -65,10 +68,10 @@ theorem l34g_level1 [Finite G] (hNF : Asc82FactNoncentralFixed) (hKA : Asc82Fact
         Subgroup.mul_mem _ (Subgroup.mem_sup_left heE)
           (Subgroup.mem_sup_right (Subgroup.mem_zpowers y)), h⟩
       refine orderOf_eq_prime ?_ ?_
-      · rw [hey'.mul_pow, pow_two e, pow_two y, sec63P_mul_self he, sec63P_mul_self hy, one_mul]
+      · rw [hey'.mul_pow, pow_two e, pow_two y, mul_self_eq_one_of_orderOf_eq_two he, mul_self_eq_one_of_orderOf_eq_two hy, one_mul]
       · intro h1
         apply hey_ne
-        rw [eq_inv_of_mul_eq_one_left h1, sec63P_inv_eq hy]
+        rw [eq_inv_of_mul_eq_one_left h1, z_inv_eq hy]
   have hvK : K ≤ centralizer ({v} : Set G) := fun k hk =>
     Subgroup.mem_centralizer_singleton_iff.mpr (Subgroup.mem_centralizer_iff.mp (hKcomm hvmem) k hk)
   obtain ⟨D, -, -, hcase⟩ := sec3_pocket_level_step hKA hKB hLB hA2 hD hv hvx hvy hvK hvc

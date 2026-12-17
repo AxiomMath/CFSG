@@ -11,6 +11,7 @@ import CFSG.Blueprint.LieModelAPI
 import CFSG.LargeExtraspecial.OfFStar
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanChevInnerCover
 import CFSG.Models.Transport
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
 
 public section
 
@@ -78,15 +79,15 @@ theorem innerCompNonShapeW_unitary_charTwo_of_block
   have hdp : d ^ p = 1 := hS.elem.2 d hS.d_mem
   have hbp : b ^ p = 1 := hS.elem.2 b hS.b_mem
   have hdN : d ∈ Subgroup.normalizer (L : Set G) :=
-    CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag hS.d_mem
+    S11.le_normalizer_of_innerDiag hS.idiag hS.d_mem
   have hbN : b ∈ Subgroup.normalizer (L : Set G) :=
-    CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag hS.b_mem
+    S11.le_normalizer_of_innerDiag hS.idiag hS.b_mem
   have hDpow : (TableB.projConj (unitarySU 2 q.exponent K (r + 1)) ⟨D, hDN⟩) ^ p = 1 :=
     largeEvenInduces_pow_eq_one hdN hDind hdp
   have hBpow : (TableB.projConj (unitarySU 2 q.exponent K (r + 1)) ⟨B, hBN⟩) ^ p = 1 :=
     largeEvenInduces_pow_eq_one hbN hBind hbp
   have hdb : d * b = b * d :=
-    CFSG.LocalAnalysis.GLTheoremA.isElemAbelian_commute hS.elem hS.d_mem hS.b_mem
+    RankThreeUC.S15.tiPair_comm hS.elem hS.d_mem hS.b_mem
   have hcomm_proj : TableB.projConj (unitarySU 2 q.exponent K (r + 1)) ⟨D, hDN⟩ *
       TableB.projConj (unitarySU 2 q.exponent K (r + 1)) ⟨B, hBN⟩ =
       TableB.projConj (unitarySU 2 q.exponent K (r + 1)) ⟨B, hBN⟩ *

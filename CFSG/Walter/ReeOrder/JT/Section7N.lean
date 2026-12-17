@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Walter.ReeOrder.JT.Section7L
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,17 +21,6 @@ variable {X : Type*} [Group X]
 
 @[expose] def omegaOne (H : Subgroup X) (p : ℕ) : Subgroup X :=
   Subgroup.closure {x | x ∈ H ∧ x ^ p = 1}
-
-theorem mem_normalizer_bot (x : X) : x ∈ Subgroup.normalizer ((⊥ : Subgroup X) : Set X) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  simp only [Subgroup.mem_bot]
-  constructor
-  · rintro rfl
-    group
-  · intro hy
-    have := congrArg (fun z => x⁻¹ * z * x) hy
-    simpa [mul_assoc] using this
 
 theorem omegaOne_le (H : Subgroup X) (p : ℕ) : omegaOne H p ≤ H := by
   rw [omegaOne, Subgroup.closure_le]
@@ -53,32 +46,16 @@ theorem map_omegaOne {Y : Type*} [Group Y] (e : X ≃* Y) (H : Subgroup X) (p : 
     apply e.injective
     simpa using hxp
 
-theorem map_conj_eq_of_mem_normalizer {H : Subgroup X} {g : X}
-    (hg : g ∈ Subgroup.normalizer (H : Set X)) : H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.mp hg y).mp hy
-  · intro hx
-    refine ⟨g⁻¹ * x * g, (Subgroup.mem_normalizer_iff.mp hg _).mpr (by simpa [mul_assoc] using hx),
-      by simp [mul_assoc]⟩
-
-theorem mem_normalizer_of_map_conj_eq [Finite X] {H : Subgroup X} {g : X}
-    (h : H.map (MulAut.conj g).toMonoidHom = H) : g ∈ Subgroup.normalizer (H : Set X) :=
-  mem_normalizer_of_conj_mem fun x hx => by
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-
 theorem normalizer_le_normalizer_omegaOne [Finite X] (H : Subgroup X) (p : ℕ) :
     Subgroup.normalizer (H : Set X) ≤ Subgroup.normalizer ((omegaOne H p : Subgroup X) : Set X) :=
-  fun g hg => mem_normalizer_of_map_conj_eq (by
-    rw [map_omegaOne (MulAut.conj g) H p, map_conj_eq_of_mem_normalizer hg])
+  fun g hg => LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.mem_normalizer_of_map_conj_eq (by
+    rw [map_omegaOne (MulAut.conj g) H p, map_conj_eq_of_mem_normalizer' hg])
 
 theorem normalizer_le_normalizer_lowerCentralSeries [Finite X] (H : Subgroup X) (n : ℕ) :
     Subgroup.normalizer (H : Set X) ≤
       Subgroup.normalizer ((H.lowerCentralSeries n : Subgroup X) : Set X) :=
-  fun g hg => mem_normalizer_of_map_conj_eq (by
-    rw [Subgroup.map_lowerCentralSeries, map_conj_eq_of_mem_normalizer hg])
+  fun g hg => LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.mem_normalizer_of_map_conj_eq (by
+    rw [Subgroup.map_lowerCentralSeries, map_conj_eq_of_mem_normalizer' hg])
 
 theorem lowerCentralSeries_one_eq_bot [Finite X] {H : Subgroup X} (hH : Group.IsNilpotent H)
     (h21 : H.lowerCentralSeries 2 = H.lowerCentralSeries 1) : H.lowerCentralSeries 1 = ⊥ := by
@@ -162,7 +139,7 @@ theorem card_inf_centralizer_eq
     have hK : K.map (MulAut.conj (s ^ k)).toMonoidHom = K := by
       have := (conj_smul_eq_iff (g := s ^ k) (K := K)).mpr (Subgroup.pow_mem _ hsK k)
       rwa [Subgroup.pointwise_smul_def] at this
-    have hC := centralizer_singleton_map (MulAut.conj (s ^ k)) u
+    have hC := map_centralizer_singleton_eq (MulAut.conj (s ^ k)) u
     rw [MulAut.conj_apply, hk] at hC
     rw [hK, hC]
   rw [← hmap, Subgroup.card_map_of_injective (MulAut.conj (s ^ k)).injective]
@@ -183,8 +160,8 @@ theorem relIndex_eq_one_or_eq_pow_three
         (K₂ ⊓ Subgroup.centralizer ({v} : Set G)).relIndex
           (K₁ ⊓ Subgroup.centralizer ({v} : Set G)) := by
     intro u v hu hv hu1 hv1
-    have e₁ := card_mul_relIndex (inf_le_inf_right (Subgroup.centralizer ({u} : Set G)) hK₂₁)
-    have e₂ := card_mul_relIndex (inf_le_inf_right (Subgroup.centralizer ({v} : Set G)) hK₂₁)
+    have e₁ := natCard_mul_relIndex (inf_le_inf_right (Subgroup.centralizer ({u} : Set G)) hK₂₁)
+    have e₂ := natCard_mul_relIndex (inf_le_inf_right (Subgroup.centralizer ({v} : Set G)) hK₂₁)
     rw [h.card_inf_centralizer_eq hp3 c hsT hs3 hs₁ hu hv hu1 hv1,
       h.card_inf_centralizer_eq hp3 c hsT hs3 hs₂ hu hv hu1 hv1, ← e₂] at e₁
     exact Nat.eq_of_mul_eq_mul_left Nat.card_pos e₁
@@ -227,7 +204,7 @@ theorem omegaOne_eq_omegaZ
   have hW1 : W ≠ ⊥ := omegaZ_ne_bot hPp hP1
   have hWcard : Nat.card W = p ^ 3 := by
     have := h.relIndex_eq_one_or_eq_pow_three hp3 c hpq hsT hs3 (hPp.to_le omegaZ_le)
-      bot_le (hT₀P.trans hNW) (fun x _ => mem_normalizer_bot x) (hNW hsP) (mem_normalizer_bot s)
+      bot_le (hT₀P.trans hNW) (fun x _ => ffTorus_mem_normalizer_bot x) (hNW hsP) (ffTorus_mem_normalizer_bot s)
       (fun z hz => by rw [pow_eq_one_of_mem_omegaZ hz]; exact Subgroup.one_mem _)
     rw [Subgroup.relIndex_bot_left] at this
     rcases this with h1 | h1
@@ -278,7 +255,7 @@ theorem omegaOne_eq_omegaZ
     have := hpow2 z hz
     rwa [hP₂₁', hP₁1] at this
   have hbound0 := h.relIndex_dvd_pow_three hp3 c hpq hP₀p bot_le hT₀
-    (fun x _ => mem_normalizer_bot x) hpow0
+    (fun x _ => ffTorus_mem_normalizer_bot x) hpow0
   rw [Subgroup.relIndex_bot_left] at hbound0
   refine ⟨hWcard, (Subgroup.eq_of_le_of_card_ge hW₀ ?_).symm⟩
   rw [hWcard]

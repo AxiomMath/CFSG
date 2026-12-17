@@ -71,7 +71,7 @@ theorem original_triple_sylow_normalizer_base_class_flip
     rw [heq, restrictedRightCosetEmbedding_mk, Subgroup.coe_one] at himage
     exact himage.symm
   obtain ⟨hlocal, _⟩ := original_triple_sylow_normalizer_local_datum h S hzS hzcenter beta hbeta p hp P hzP
-  obtain ⟨s, hs⟩ := original_pair_flip_exists hlocal bN hbNne
+  obtain ⟨s, hs⟩ := ShultStronglyClosedTI.localPointHull_pair_flip_nonempty hlocal bN hbNne
   have hsback := (involution_point_uniform_pair_flips hlocal bN hbNne).2.1 s hs
   obtain ⟨n, hns⟩ := hs.1
   refine ⟨s, n, hns, ?_, ?_⟩

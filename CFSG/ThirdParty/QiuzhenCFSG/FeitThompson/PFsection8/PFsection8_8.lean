@@ -93,7 +93,7 @@ private theorem theorem_8_8_complement_exponent_dvd_of_quotientExponentDvd
       _ = Monoid.exponent U := hUsub_exp
   simpa [hquot_exp] using hDvd
 
-private theorem theorem_8_8_typeI_to_source
+public theorem theorem_8_8_typeI_to_source
     {G : Type u} [Group G] [Finite G] [IsMinCE G]
     {M MF : Subgroup G}
     (hM : M ∈ section9MaximalSubgroups G)
@@ -124,7 +124,7 @@ private theorem theorem_8_8_typeI_to_source
   · refine ⟨?_, ?_, hMF, hMFpos, hMFlt, hUne, hCompMFU, hU1le,
       hU1comm, hU1norm, hCent, hU0le, hExp, hFrob⟩
     · exact IsMinCE.proper_subgroups_solvable M (lt_top_iff_ne_top.2 hM.1)
-    · exact odd_of_card_dvd IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card M)
+    · exact Odd.of_dvd_nat IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card M)
   · rcases hAlt with hTI | hRest
     · exact Or.inl (theorem_8_8_ti_nonidentity_of_ti hTI)
     · rcases hRest with hRank | hCond
@@ -165,12 +165,12 @@ private theorem theorem_8_8_typeCommon_W1_hall
     (H := W1.subgroupOf M) ?_ ?_
   · intro p hpW1
     have hcardW1 : Nat.card (W1.subgroupOf M) = Nat.card W1 :=
-      natCard_subgroupOf_eq W1 M hW1M
+      rankThree_card_subgroupOf_eq W1 M hW1M
     simpa [subgroupPrimeSet, hcardW1] using hpW1
   · intro p hpW1 hpidx
     have hpW1sub : p.val ∣ Nat.card (W1.subgroupOf M) := by
       have hcardW1 : Nat.card (W1.subgroupOf M) = Nat.card W1 :=
-        natCard_subgroupOf_eq W1 M hW1M
+        rankThree_card_subgroupOf_eq W1 M hW1M
       simpa [subgroupPrimeSet, hcardW1] using hpW1
     have hpCompl : p ∈ (subgroupPrimeSet (ambientDerivedSubgroup M))ᶜ :=
       hHallCompl.p_in_pi_of_p_dvd_card p hpW1sub
@@ -223,7 +223,7 @@ public theorem theorem_8_8_typeCommon_W1_complement
     change (xM : G) = (1 : G)
     exact congrArg Subtype.val (by simpa using hxbot)
 
-private theorem theorem_8_8_hallSubgroup_in_intermediate_of_hall_overgroup
+public theorem theorem_8_8_hallSubgroup_in_intermediate_of_hall_overgroup
     {G : Type u} [Group G] [Finite G]
     {H D M : Subgroup G}
     (hHD : H ≤ D) (hDM : D ≤ M)
@@ -232,9 +232,9 @@ private theorem theorem_8_8_hallSubgroup_in_intermediate_of_hall_overgroup
   classical
   let Dsub : Subgroup M := D.subgroupOf M
   have hHcardM : Nat.card (H.subgroupOf M) = Nat.card H :=
-    natCard_subgroupOf_eq H M (hHD.trans hDM)
+    rankThree_card_subgroupOf_eq H M (hHD.trans hDM)
   have hHcardD : Nat.card (H.subgroupOf D) = Nat.card H :=
-    natCard_subgroupOf_eq H D hHD
+    rankThree_card_subgroupOf_eq H D hHD
   have hHsub_le_Dsub : H.subgroupOf M ≤ Dsub := by
     intro x hx
     exact hHD hx
@@ -257,7 +257,7 @@ private theorem theorem_8_8_hallSubgroup_in_intermediate_of_hall_overgroup
       simpa [hrel_eq] using hrel_dvd
     exact (hHallHM.p_in_pi_of_p_dvd_index p (hpidx.trans hidx_dvd)) hpπ
 
-private theorem theorem_8_8_hallSubgroup_in_overgroup_of_hall_intermediate
+public theorem theorem_8_8_hallSubgroup_in_overgroup_of_hall_intermediate
     {G : Type u} [Group G] [Finite G]
     {H D M : Subgroup G}
     (hHD : H ≤ D) (hDM : D ≤ M)
@@ -269,7 +269,7 @@ private theorem theorem_8_8_hallSubgroup_in_overgroup_of_hall_intermediate
     (H := H.subgroupOf M) ?_ ?_
   · intro p hp
     have hcardM : Nat.card (H.subgroupOf M) = Nat.card H :=
-      natCard_subgroupOf_eq H M (hHD.trans hDM)
+      rankThree_card_subgroupOf_eq H M (hHD.trans hDM)
     simpa [subgroupPrimeSet, hcardM] using hp
   · intro p hpH hpidxM
     let Dsub : Subgroup M := D.subgroupOf M
@@ -297,36 +297,6 @@ private theorem theorem_8_8_hallSubgroup_in_overgroup_of_hall_intermediate
       have hpD : p ∈ subgroupPrimeSet D :=
         hpHcard.trans (Subgroup.card_dvd_of_le hHD)
       exact (hHallDM.p_in_pi_of_p_dvd_index p hpDMidx) hpD
-
-private theorem theorem_8_8_mem_normalizer_of_conjBy_le_self
-    {G : Type u} [Group G] [Finite G] {H : Subgroup G} {g : G}
-    (hg : H.conjBy g ≤ H) :
-    g ∈ Subgroup.normalizer (H : Set G) := by
-  have hcard : Nat.card (H.conjBy g) = Nat.card H := by
-    simpa [Subgroup.conjBy] using
-      (Subgroup.card_map_of_injective (K := H) (f := (MulAut.conj g).toMonoidHom)
-        (hf := EquivLike.injective (MulAut.conj g)))
-  have hEq : H.conjBy g = H := Subgroup.eq_of_le_of_card_ge hg (by simp [hcard])
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have hx' : g * x * g⁻¹ ∈ H.conjBy g := by
-      refine Subgroup.mem_map.mpr ?_
-      exact ⟨x, hx, by simp [MulAut.conj_apply]⟩
-    simpa [hEq] using hx'
-  · intro hx
-    have hx' : g * x * g⁻¹ ∈ H.conjBy g := by
-      simpa [hEq] using hx
-    rcases Subgroup.mem_map.mp hx' with ⟨y, hy, hyx⟩
-    have hxy : x = y := by
-      calc
-        x = g⁻¹ * (g * x * g⁻¹) * g := by group
-        _ = g⁻¹ * (g * y * g⁻¹) * g := by
-          rw [show g * x * g⁻¹ = g * y * g⁻¹ by
-            simpa [MulAut.conj_apply] using hyx.symm]
-        _ = y := by group
-    simpa [hxy] using hy
 
 private theorem theorem_8_8_normal_in_overgroup_of_normal_hall_intermediate
     {G : Type u} [Group G] [Finite G]
@@ -456,7 +426,7 @@ private theorem theorem_8_8_typeII_typeFData_of_canonical
   have hsolvD : Group.IsSolvable D :=
     IsMinCE.proper_subgroups_solvable D (lt_top_iff_ne_top.2 hDneTop)
   have hoddD : Odd (Nat.card D) :=
-    odd_of_card_dvd IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card D)
+    Odd.of_dvd_nat IsMinCE.odd_order (Subgroup.card_subgroup_dvd_card D)
   have hMFne : MF ≠ ⊥ := by
     intro hMFbot
     exact hMFnotCyclic (by
@@ -489,7 +459,7 @@ private theorem theorem_8_8_typeII_typeFData_of_canonical
       exact hy.1), hU0le, hExp, hFrobMF⟩
 
 
-private theorem theorem_8_8_typeII_to_source_of_canonical
+public theorem theorem_8_8_typeII_to_source_of_canonical
     {G : Type u} [Group G] [Finite G] [IsMinCE G]
     {M MF : Subgroup G}
     (hM : M ∈ section9MaximalSubgroups G)
@@ -782,26 +752,6 @@ public theorem theorem_8_8_source_type_fields_of_case_b_data
   exact ⟨hTypeII, hSType, hTType, hCover⟩
 
 
-/-- Public source-facing adapter from BG16 Type I to PF8 Type I data. -/
-public theorem theorem_8_8_typeI_to_source_public
-    {G : Type u} [Group G] [Finite G] [IsMinCE G]
-    {M MF : Subgroup G}
-    (hM : M ∈ section9MaximalSubgroups G)
-    (hMF : section16MFSubgroup M MF)
-    (hType : section16TypeI M MF) :
-    typeIDefinitionData M MF :=
-  theorem_8_8_typeI_to_source (G := G) hM hMF hType
-
-/-- Public source-facing adapter from BG16 Type II to PF8 Type II data. -/
-public theorem theorem_8_8_typeII_to_source_public
-    {G : Type u} [Group G] [Finite G] [IsMinCE G]
-    {M MF : Subgroup G}
-    (hM : M ∈ section9MaximalSubgroups G)
-    (hMF : section16MFSubgroup M MF)
-    (hType : section16TypeII M MF) :
-    typeIIDefinitionData M MF :=
-  theorem_8_8_typeII_to_source_of_canonical (G := G) hM hMF hType
-
 
 /-- Public source-facing adapter from BG16 Type III to PF8 Type III data. -/
 public theorem theorem_8_8_typeIII_to_source_public
@@ -929,7 +879,7 @@ public theorem typePDefinitionData_frobeniusJoinWithKernel
         Nat.card (U.subgroupOf S) = 1 :=
       (Subgroup.eq_bot_iff_card (H := U.subgroupOf S)).1 hbot
     have hcardU : Nat.card U = 1 := by
-      rw [natCard_subgroupOf_eq U S (by simp [S])] at hcard
+      rw [rankThree_card_subgroupOf_eq U S (by simp [S])] at hcard
       exact hcard
     exact (Subgroup.eq_bot_iff_card (H := U)).2 hcardU
   have hW1sub_ne : W1.subgroupOf S ≠ ⊥ := by
@@ -939,7 +889,7 @@ public theorem typePDefinitionData_frobeniusJoinWithKernel
         Nat.card (W1.subgroupOf S) = 1 :=
       (Subgroup.eq_bot_iff_card (H := W1.subgroupOf S)).1 hbot
     have hcardW1 : Nat.card W1 = 1 := by
-      rw [natCard_subgroupOf_eq W1 S (by simp [S])] at hcard
+      rw [rankThree_card_subgroupOf_eq W1 S (by simp [S])] at hcard
       exact hcard
     exact (Subgroup.eq_bot_iff_card (H := W1)).2 hcardW1
   have hcent :
@@ -989,5 +939,83 @@ public theorem typePDefinitionData_frobeniusJoinWithKernel
   exact (lemma_3_1 (G := S) (K := U.subgroupOf S) (R := W1.subgroupOf S)
     hUsub_ne hW1sub_ne hUnormalS hUWcompSub).2 hcent
 
+
+end CFSG.Section8
+
+end
+
+namespace CFSG.Section8
+universe u
+
+public theorem theorem_8_12_bg_typeII_of_source
+    {G : Type u} [Group G] [Finite G] [IsMinCE G]
+    {M MF Ms : Subgroup G}
+    (hM : M ∈ section9MaximalSubgroups G)
+    (hMF : section16MFSubgroup M MF)
+    (hMs : msChoiceSource M MF Ms)
+    (hSrcII : typeIIDefinitionData M MF) :
+    section16TypeII M MF := by
+  classical
+  have hNot :
+      ¬ typeIDefinitionData M MF ∧
+        ¬ typeIIIDefinitionData M MF ∧
+        ¬ typeIVDefinitionData M MF ∧
+        ¬ typeVDefinitionData M MF := by
+    rcases hMs with hI | hII | hIII | hIV | hV
+    · exact False.elim (hI.2.1 hSrcII)
+    · rcases hII with ⟨hnotI, _hII, hnotIII, hnotIV, hnotV, _hMs⟩
+      exact ⟨hnotI, hnotIII, hnotIV, hnotV⟩
+    · exact False.elim (hIII.2.1 hSrcII)
+    · exact False.elim (hIV.2.1 hSrcII)
+    · exact False.elim (hV.2.1 hSrcII)
+  rcases section16_type_exhaustive_of_maximal (G := G) hM hMF with
+    hTypeI | hTypeII | hTypeIII | hTypeIV | hTypeV
+  · exact False.elim
+      (hNot.1 (theorem_8_8_typeI_to_source (G := G) hM hMF hTypeI))
+  · exact hTypeII
+  · exact False.elim
+      (hNot.2.1 (theorem_8_8_typeIII_to_source_public (G := G) hM hMF hTypeIII))
+  · exact False.elim
+      (hNot.2.2.1 (theorem_8_8_typeIV_to_source_public (G := G) hM hMF hTypeIV))
+  · exact False.elim
+      (hNot.2.2.2 (theorem_8_8_typeV_to_source_public (G := G) hM hMF hTypeV))
+
+end CFSG.Section8
+
+namespace CFSG.Section8
+universe u
+
+public theorem theorem_8_12_bg_typeI_of_source
+    {G : Type u} [Group G] [Finite G] [IsMinCE G]
+    {M MF Ms : Subgroup G}
+    (hM : M ∈ section9MaximalSubgroups G)
+    (hMF : section16MFSubgroup M MF)
+    (hMs : msChoiceSource M MF Ms)
+    (hSrcI : typeIDefinitionData M MF) :
+    section16TypeI M MF := by
+  classical
+  have hNot :
+      ¬ typeIIDefinitionData M MF ∧
+        ¬ typeIIIDefinitionData M MF ∧
+        ¬ typeIVDefinitionData M MF ∧
+        ¬ typeVDefinitionData M MF := by
+    rcases hMs with hI | hII | hIII | hIV | hV
+    · rcases hI with ⟨_hI, hnotII, hnotIII, hnotIV, hnotV, _hMs⟩
+      exact ⟨hnotII, hnotIII, hnotIV, hnotV⟩
+    · exact False.elim (hII.1 hSrcI)
+    · exact False.elim (hIII.1 hSrcI)
+    · exact False.elim (hIV.1 hSrcI)
+    · exact False.elim (hV.1 hSrcI)
+  rcases section16_type_exhaustive_of_maximal (G := G) hM hMF with
+    hTypeI | hTypeII | hTypeIII | hTypeIV | hTypeV
+  · exact hTypeI
+  · exact False.elim
+      (hNot.1 (theorem_8_8_typeII_to_source_of_canonical (G := G) hM hMF hTypeII))
+  · exact False.elim
+      (hNot.2.1 (theorem_8_8_typeIII_to_source_public (G := G) hM hMF hTypeIII))
+  · exact False.elim
+      (hNot.2.2.1 (theorem_8_8_typeIV_to_source_public (G := G) hM hMF hTypeIV))
+  · exact False.elim
+      (hNot.2.2.2 (theorem_8_8_typeV_to_source_public (G := G) hM hMF hTypeV))
 
 end CFSG.Section8

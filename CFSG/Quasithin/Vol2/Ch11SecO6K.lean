@@ -82,32 +82,6 @@ theorem zpow_eq_one_of_exponent (hexp : ∀ e ∈ CFSG.pCore r X, e ^ r = 1) {u 
   intro e he
   rw [zpow_mul, zpow_natCast, hexp e he, one_zpow]
 
-omit [Finite X] in
-theorem exists_zpow_of_mem_closure_pair {v w : X} (hvw : Commute v w) {g : X}
-    (hg : g ∈ Subgroup.closure ({v, w} : Set X)) : ∃ a b : ℤ, g = v ^ a * w ^ b := by
-  induction hg using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with rfl | hx
-    · exact ⟨1, 0, by simp⟩
-    · rw [Set.mem_singleton_iff] at hx
-      exact ⟨0, 1, by simp [hx]⟩
-  | one => exact ⟨0, 0, by simp⟩
-  | mul x y _ _ hx hy =>
-    obtain ⟨a, b, rfl⟩ := hx
-    obtain ⟨c, d, rfl⟩ := hy
-    refine ⟨a + c, b + d, ?_⟩
-    have h1 : w ^ b * v ^ c = v ^ c * w ^ b := ((hvw.zpow_zpow c b).eq).symm
-    rw [zpow_add, zpow_add]
-    calc v ^ a * w ^ b * (v ^ c * w ^ d) = v ^ a * (w ^ b * v ^ c) * w ^ d := by group
-      _ = v ^ a * (v ^ c * w ^ b) * w ^ d := by rw [h1]
-      _ = v ^ a * v ^ c * (w ^ b * w ^ d) := by group
-  | inv x _ hx =>
-    obtain ⟨a, b, rfl⟩ := hx
-    refine ⟨-a, -b, ?_⟩
-    have h1 : (w ^ b)⁻¹ * (v ^ a)⁻¹ = (v ^ a)⁻¹ * (w ^ b)⁻¹ :=
-      ((hvw.zpow_zpow a b).inv_inv.eq).symm
-    rw [mul_inv_rev, h1, zpow_neg, zpow_neg]
-
 theorem conj_comm_of_fitting (hab : ∀ d ∈ CFSG.pCore r X, ∀ e ∈ CFSG.pCore r X, d * e = e * d)
     {σ : MulAut X} (hσ : ∀ x : X, x⁻¹ * σ x ∈ CFSG.fittingSubgroup X) (x : X) {d : X}
     (hd : d ∈ CFSG.pCore r X) : σ (x * d * x⁻¹) = x * σ d * x⁻¹ := by

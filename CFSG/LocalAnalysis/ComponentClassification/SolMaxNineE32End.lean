@@ -108,7 +108,7 @@ theorem false_of_Otm [Finite X] (hφ : Function.Surjective φ)
         rw [← ofMask_mask (ψ (ofMask o)), h, ofMask_mask]
       have h2 := hn.injective h1
       rw [← mask_ofMask_lt (oListN_lt o ho), h2, mask_ofMask_lt (oListN_lt o' ho')]
-  have hcheck := (Certificates.certificate22258 : check () = true)
+  have hcheck := (CertificateChecks.Batch22258.nine_e32_0 : check () = true)
   simp only [check, List.all_eq_true, List.mem_range] at hcheck
   have hone := hcheck (i₁ + 10 * i₂ + 100 * i₃ + 1000 * i₄) (by omega)
   simp only [checkOne, digits_code i₁ i₂ i₃ i₄ hi₁ hi₂ hi₃ hi₄, ← hu, hcand, Bool.not_true,

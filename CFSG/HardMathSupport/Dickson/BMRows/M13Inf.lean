@@ -11,6 +11,8 @@ public import CFSG.Milestones.CL_LIT_Monster_existence_Griess_Conway
 public import CFSG.RankThree.Native.BFiveLocal
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.Yardstones.Md0ec50421ce4.Definitions
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Monster.Tri.GmatF1Type
 
 public section
 
@@ -29,15 +31,6 @@ open Subgroup CFSG.Blueprint CFSG.Monster CFSG.Monster.Generated CFSG.Monster.Ex
   CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThirteen
   CFSG.HardMathSupport.Timmesfeld.SporadicBalance.ThreeBNF
   CFSG.HardMathSupport.Dickson.Sec6.I1431
-
-theorem card_cent_inf_mulEquiv {K K' : Type*} [Group K] [Group K'] (e : K ≃* K') (a b : K) :
-    Nat.card ↥(Subgroup.centralizer ({e a} : Set K') ⊓ Subgroup.centralizer ({e b} : Set K')) =
-      Nat.card ↥(Subgroup.centralizer ({a} : Set K) ⊓ Subgroup.centralizer ({b} : Set K)) := by
-  refine (Nat.card_congr (e.toEquiv.subtypeEquiv fun x => ?_)).symm
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff, MulEquiv.toEquiv_eq_coe,
-    EquivLike.coe_coe]
-  exact ⟨fun h => ⟨h.1.map e, h.2.map e⟩,
-    fun h => ⟨h.1.of_map e.injective, h.2.of_map e.injective⟩⟩
 
 section Inf
 
@@ -59,7 +52,7 @@ theorem card_cent_inf_xE_le (φ : Gmat ≃* MGriess) {u : Gmat} (hu2 : u * u = 1
       obtain ⟨-, -, -, -, -, h17⟩ := hBz _ h
       apply h17
       show 17 ∣ Nat.card (Subgroup.centralizer ({φ tGmat} : Set MGriess))
-      rw [CFSG.HardMathSupport.Timmesfeld.SporadicBalance.card_centralizer_mulEquiv_apply φ tGmat,
+      rw [card_centralizer_equiv φ tGmat,
         CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterFiveGmat.natCard_centralizer_tGmat]
       norm_num [monsterBabyOrder]
   have hx : orderOf (φ (gw thirteenX)) = 13 := by

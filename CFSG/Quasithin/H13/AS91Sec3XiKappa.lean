@@ -98,21 +98,21 @@ section Checks
 
 theorem uTabs_fix_sextet :
     Native.uTabs.all (fun g => Native.imgSext g Native.baseSext == Native.baseSext) = true := by
-  have h : Native.sextFactsCheck () = true := Certificates.certificate89013
+  have h : Native.sextFactsCheck () = true := CertificateChecks.Batch89013.check_holds
   simp only [Native.sextFactsCheck, Bool.and_eq_true] at h
   exact h.1.1
 
 theorem xiCheck :
     Native.classOrbitCheck 1771 (labelClasses 1771 4 (Native.xiB 0))
       [1, 90, 240, 1440] (Native.sextSteps Native.uTabs) = true := by
-  have h : Native.sextFactsCheck () = true := Certificates.certificate89013
+  have h : Native.sextFactsCheck () = true := CertificateChecks.Batch89013.check_holds
   simp only [Native.sextFactsCheck, Bool.and_eq_true] at h
   exact h.1.2
 
 theorem kappaCheck :
     Native.classOrbitCheck 3795 (labelClasses 3795 4 (Native.kappaB (Native.trioSexts ()) 0))
       [15, 180, 720, 2880] (Native.trioSteps Native.uTabs) = true := by
-  have h : Native.sextFactsCheck () = true := Certificates.certificate89013
+  have h : Native.sextFactsCheck () = true := CertificateChecks.Batch89013.check_holds
   simp only [Native.sextFactsCheck, Bool.and_eq_true] at h
   exact h.2
 
@@ -238,5 +238,30 @@ theorem kappa_orbit {U l l' : Finset (Finset (Fin 24))} (hU : IsSextet U) (hl : 
     (fun _ hg _ hU => kappa_orbit_step hg hU) kappa_orbit_base hU l l' i hl hl' h h'
 
 end Cert
+
+end CFSG.Quasithin.H13.AS91.M24G
+
+end
+
+namespace CFSG.Quasithin.H13.AS91.M24G
+open Subgroup
+open MulAction
+open scoped Pointwise
+open CFSG.ASVolI.ChH (IsTrio IsSextet M24g S24)
+
+public theorem exists_smul_fix_trio_sextet {l U U' : Finset (Finset (Fin 24))} (hl : IsTrio l)
+    (hU : IsSextet U) (hU' : IsSextet U') (hlU : TrioIn l U) (hlU' : TrioIn l U') :
+    ∃ g ∈ M24g, g • l = l ∧ g • U = U' := by
+  obtain ⟨a, ha, haU⟩ := sextet_transitive hU
+  obtain ⟨b, hb, hbU⟩ := sextet_transitive hU'
+  set g := b⁻¹ * a with hg
+  have hgm : g ∈ M24g := mul_mem (inv_mem hb) ha
+  have hgU : g • U = U' := by rw [hg, mul_smul, haU, ← hbU, inv_smul_smul]
+  have hgl : TrioIn (g • l) U' := by
+    rw [← hgU]
+    exact (trioIn_smul_iff g).2 hlU
+  obtain ⟨k, hk, hkU, hkl⟩ := kappa_orbit hU' ((isTrio_smul_iff hgm).2 hl) hl
+    (i := 0) hgl hlU'
+  refine ⟨k * g, mul_mem hk hgm, by rw [mul_smul, hkl], by rw [mul_smul, hgU, hkU]⟩
 
 end CFSG.Quasithin.H13.AS91.M24G

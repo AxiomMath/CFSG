@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.SzR1CaseTwo
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -39,7 +40,7 @@ theorem conj_mem_V (hΩ : 4 ≤ Fintype.card Ω) {a : G} (haP : a ∈ L2 ⊔ S)
   have hQN : L2 ⊔ S ≤ Subgroup.normalizer (pCoreOf 2 (L2 ⊔ S) : Set G) :=
     le_normalizer_pCoreOf 2 (L2 ⊔ S)
   have hVP : ∀ p ∈ L2 ⊔ S, conjSub p (conjClosure Zs L2) = conjClosure Zs L2 :=
-    fun p hp => F7.conjSub_eq_of_mem_normalizer (hyp.normalizes hp)
+    fun p hp => SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hyp.normalizes hp)
   have hVn : ∀ p ∈ L2 ⊔ S, ∀ v ∈ conjClosure Zs L2, p * v * p⁻¹ ∈ conjClosure Zs L2 :=
     fun p hp v hv => (Subgroup.mem_normalizer_iff.mp (hyp.normalizes hp) v).mp hv
   have hZV : Zs ≤ conjClosure Zs L2 := le_conjClosure Zs L2
@@ -104,10 +105,10 @@ theorem conj_mem_V (hΩ : 4 ≤ Fintype.card Ω) {a : G} (haP : a ∈ L2 ⊔ S)
   have haS : a ∉ S := fun h => haZ (hSN h)
   have hnS : ¬ conjSub a S ≤ S := by
     intro hle
-    have heq : conjSub a S = S := Subgroup.eq_of_le_of_card_ge hle (Vert.card_conjSub a S).ge
-    have haN : a ∈ Subgroup.normalizer (S : Set G) := Vert.mem_normalizer_of_conjSub_eq heq
+    have heq : conjSub a S = S := Subgroup.eq_of_le_of_card_ge hle (Loc442Q.card_conjSub_eq a S).ge
+    have haN : a ∈ Subgroup.normalizer (S : Set G) := SBc13.mem_normalizer_of_conjSub_eq_self heq
     have hPN : L2 ⊔ S ≤ Subgroup.normalizer (S : Set G) := by
-      rcases Vert.eq_or_eq_of_relIndex_prime Nat.prime_three hS3
+      rcases MNU.Norm.eq_or_eq_of_relIndex_prime Nat.prime_three hS3
           (H := Subgroup.normalizer (S : Set G) ⊓ (L2 ⊔ S)) (le_inf Subgroup.le_normalizer hSP)
           inf_le_right with h | h
       · exact absurd (h.le (Subgroup.mem_inf.mpr ⟨haN, haP⟩)) haS
@@ -134,7 +135,7 @@ theorem conj_mem_V (hΩ : 4 ≤ Fintype.card Ω) {a : G} (haP : a ∈ L2 ⊔ S)
     rw [h1] at hQ2
     exact absurd hQ2 (by norm_num)
   have hPS : L2 ⊔ S = S ⊔ conjSub a S := by
-    rcases Vert.eq_or_eq_of_relIndex_prime Nat.prime_three hS3 (H := S ⊔ conjSub a S)
+    rcases MNU.Norm.eq_or_eq_of_relIndex_prime Nat.prime_three hS3 (H := S ⊔ conjSub a S)
         le_sup_left (sup_le hSP (Vert.conjSub_le_of_mem hSP haP)) with h | h
     · exact absurd (le_sup_right.trans h.le) hnS
     · exact h.symm
@@ -142,7 +143,7 @@ theorem conj_mem_V (hΩ : 4 ≤ Fintype.card Ω) {a : G} (haP : a ∈ L2 ⊔ S)
     (Vert.sup_eq_of_relIndex_two hQS C.vBeta_le_S hQ2 (C.not_vBeta_le_pCore hΩ)).symm
   have hconj : conjSub a S = pCoreOf 2 (L2 ⊔ S) ⊔ conjSub a (vBeta K1 L2 S Zs) := by
     have := congrArg (conjSub a) hS_eq
-    rwa [conjSub_sup, Vert.conjSub_eq_of_mem_normalizer (hQN haP)] at this
+    rwa [conjSub_sup, SzVB.OddAux.conjSub_eq_of_mem_normalizer' (hQN haP)] at this
   have hPle : L2 ⊔ S ≤ H ⊔ S := by
     rw [hPS]
     refine sup_le le_sup_right ?_

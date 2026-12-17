@@ -5,6 +5,7 @@ import CFSG.Holt.H78.Conjugacy
 import CFSG.Holt.H78.DataPrimitive
 import CFSG.Holt.H78.AltModelAut
 import CFSG.Holt.General.CaseIPrimitiveBasic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 

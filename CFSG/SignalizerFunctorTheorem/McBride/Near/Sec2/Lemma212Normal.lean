@@ -2,6 +2,11 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma212Smear
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Glauberman
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -43,10 +48,10 @@ theorem kOf_inf_centralizer_le_iSup_smear :
         refine hij (b⁻¹ * a) (mul_mem (inv_mem hb) ha) ?_
         calc (e j).1
             = ((e j).1.map (MulAut.conj b).toMonoidHom).map (MulAut.conj b⁻¹).toMonoidHom :=
-              (map_conj_map_conj_inv _ b).symm
+              (conj_conj_inv _ b).symm
           _ = ((e i).1.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b⁻¹).toMonoidHom := by
               rw [← hab]
-          _ = (e i).1.map (MulAut.conj (b⁻¹ * a)).toMonoidHom := Thm210.map_conj_map_conj _ a b⁻¹
+          _ = (e i).1.map (MulAut.conj (b⁻¹ * a)).toMonoidHom := Subgroup.map_conj_map_conj _ a b⁻¹
       have hs : ∀ k, {K | ∃ a ∈ A, K = (e k).1.map (MulAut.conj a).toMonoidHom} ⊆ lcal G := by
         rintro k K ⟨a, ha, rfl⟩
         exact H.A_perm_lcal ha (e k).2
@@ -67,7 +72,7 @@ theorem kOf_inf_centralizer_le_iSup_smear :
         exact ⟨x, hx, y, hy, (hc x hx y hy).eq⟩
   have hgen : ⨆ i, K' i = kOf G := by
     refine le_antisymm (iSup_le fun i =>
-      orbitClosure_le_of_normalizer (hK.le (e i).2) H.A_le_normalizer) ?_
+      Lemma27.orbitClosure_le_of_le_of_normalizes (hK.le (e i).2) H.A_le_normalizer) ?_
     rw [← hK.sSup_eq]
     refine sSup_le fun J hJ => ?_
     refine le_iSup_of_le (e.symm ⟨J, hJ⟩) ?_
@@ -103,13 +108,13 @@ theorem exists_smear_le_of_normal {N : Subgroup Γ}
     exact Subtype.ext h2
   have hJs : IsSimpleGroup ↥J := (mem_lcal_iff.mp hJ).2.2.1
   have hJnc : ∃ x y : ↥J, x * y ≠ y * x :=
-    exists_mul_ne_of_not_isMulCommutative (mem_lcal_iff.mp hJ).2.2.2
+    exists_mul_ne_mul (mem_lcal_iff.mp hJ).2.2.2
   set c : ↥J := hK.coord hJ ⟨n, hnK⟩ with hcdef
   obtain ⟨y, hy⟩ : ∃ y : ↥J, c * y ≠ y * c := by
     by_contra hcon
     push Not at hcon
     have hmem : c ∈ Subgroup.center ↥J := Subgroup.mem_center_iff.mpr fun z => (hcon z).symm
-    rw [Diagonal.center_eq_bot hJnc, Subgroup.mem_bot] at hmem
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hJnc, Subgroup.mem_bot] at hmem
     exact hc hmem
   have hyP : (y : Γ) ∈ projIn (lcal G) J (smear J B) := by
     rw [projIn_smear H hB hJ]

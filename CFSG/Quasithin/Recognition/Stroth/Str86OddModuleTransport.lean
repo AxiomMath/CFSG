@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.Stroth.Str86OddModuleFrame
 public import CFSG.Quasithin.Recognition.Stroth.Str86ZTwoTrans2
 public import CFSG.RankThree.GF2n.Tim81.Sec2.NaturalInvariant
 public import CFSG.RankThree.GF2n.Tim81.Sec2.OrthModelInvariant
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -52,7 +53,7 @@ theorem str86_orth_pow_mul_relIndex_le {L1 L2 S : Subgroup G}
     have hne1 : (Q2 L1 L2 S).relIndex D ≠ 1 :=
       fun h => hDQ ((Subgroup.relIndex_eq_one).mp h)
     have hpos : 0 < (Q2 L1 L2 S).relIndex D :=
-      Nat.pos_of_ne_zero (D15Proof.relIndex_ne_zero _ _)
+      Nat.pos_of_ne_zero (relIndex_ne_zero_of_finite' _ _)
     omega
   have hDne : Dbar ≠ ⊥ :=
     (Subgroup.one_lt_card_iff_ne_bot (H := Dbar)).mp hDgt
@@ -128,7 +129,7 @@ theorem str86_orth_pow_mul_relIndex_le_conj
   have hstep2 : (Subgroup.centralizer (D : Set G)).relIndex (MulAut.conj g • W) ≤
       (Subgroup.centralizer (D : Set G)).relIndex (MulAut.conj g • Z2 L1 L2 S) := by
     rw [hcc]
-    exact Subgroup.relIndex_le_of_le_right hWZ2g (D15Proof.relIndex_ne_zero _ _)
+    exact Subgroup.relIndex_le_of_le_right hWZ2g (relIndex_ne_zero_of_finite' _ _)
   calc 2 ^ l * (MulAut.conj g • Q2 L1 L2 S).relIndex D
       = 2 ^ l * (Q2 L1 L2 S).relIndex D' := by rw [hq]
     _ ≤ (Subgroup.centralizer (D' : Set G)).relIndex W := hT1

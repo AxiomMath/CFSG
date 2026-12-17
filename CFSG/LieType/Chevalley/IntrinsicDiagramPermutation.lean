@@ -185,10 +185,6 @@ theorem cartan_offdiag_of_E (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {i j : Fi
   rcases hτ with rfl | rfl | rfl
   exacts [cartanE6_offdiag i j hij, cartanE7_offdiag i j hij, cartanE8_offdiag i j hij]
 
-theorem symmetrizedCartan_eq_of_E (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) :
-    τ.symmetrizedCartan = τ.cartan := by
-  rcases hτ with rfl | rfl | rfl <;> simp [Tag.symmetrizedCartan, Tag.symmetrizer]
-
 open Matrix in
 theorem simplePos_commute_iff
     (hτ : τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {i j : Fin τ.rank}

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.Lie.Sp4Act
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Int.Init
 
 public section
 
@@ -62,11 +64,6 @@ private theorem tali_per [Finite K] {n l : ℕ} (hK : Nat.card K = 2 ^ n) (hl : 
     ring
   rw [h2, zpow_natCast, h1]
 
-private theorem tali_exists_orderOf [Finite K] {n ℓ : ℕ} (hK : Nat.card K = 2 ^ n)
-    (hℓ : ℓ.Prime) (hd : ℓ ∣ 2 ^ n - 1) : ∃ a : Kˣ, orderOf a = ℓ := by
-  have := Fact.mk hℓ
-  exact exists_prime_orderOf_dvd_card' ℓ (by rwa [Nat.card_units, hK])
-
 private theorem tali_orderOf_vec {ℓ : ℕ} (hℓ : ℓ.Prime) {a : Kˣ} (ha : orderOf a = ℓ)
     (p q : ℤ) (hne : a ^ p ≠ 1 ∨ a ^ q ≠ 1) : orderOf (![a ^ p, a ^ q] : Fin 2 → Kˣ) = ℓ := by
   have := Fact.mk hℓ
@@ -101,7 +98,7 @@ private theorem tali_refl [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n)
     (hne : ∀ a : Kˣ, a ≠ 1 → a ^ p ≠ 1 ∨ a ^ q ≠ 1) :
     (∀ t, φ (φ t) = t) ∧ ∀ ℓ : ℕ, ℓ.Prime → ℓ ∣ 2 ^ n - 1 → ∃ t, orderOf t = ℓ ∧ φ t = t⁻¹ := by
   refine ⟨hinv, fun ℓ hℓ hd => ?_⟩
-  obtain ⟨a, ha⟩ := tali_exists_orderOf hK hℓ hd
+  obtain ⟨a, ha⟩ := exists_unit_orderOf_eq_lin hK hℓ hd
   have ha1 : a ≠ 1 := by
     rintro rfl
     rw [orderOf_one] at ha
@@ -134,18 +131,14 @@ private theorem tali_sp_vec_true (ε δ : ℤ) (a : Kˣ) (p q : ℤ) :
   funext i
   fin_cases i <;> simp [tali_sp, zpow_mul]
 
-private theorem tali_sign_mul {ε δ : ℤ} (hε : ε = 1 ∨ ε = -1) (hδ : δ = 1 ∨ δ = -1) :
-    ε * δ = 1 ∨ ε * δ = -1 := by
-  rcases hε with rfl | rfl <;> rcases hδ with rfl | rfl <;> simp
-
 private theorem tali_sp_comp_sign (b b' : Bool) {ε δ ε' δ' : ℤ} (hε : ε = 1 ∨ ε = -1)
     (hδ : δ = 1 ∨ δ = -1) (hε' : ε' = 1 ∨ ε' = -1) (hδ' : δ' = 1 ∨ δ' = -1) :
     ∃ (b'' : Bool) (ε'' δ'' : ℤ), (ε'' = 1 ∨ ε'' = -1) ∧ (δ'' = 1 ∨ δ'' = -1) ∧
       ∀ s : Fin 2 → Kˣ, tali_sp b ε δ (tali_sp b' ε' δ' s) = tali_sp b'' ε'' δ'' s := by
   cases b'
-  · exact ⟨b, ε' * ε, δ' * δ, tali_sign_mul hε' hε, tali_sign_mul hδ' hδ,
+  · exact ⟨b, ε' * ε, δ' * δ, sign_mul_sign hε' hε, sign_mul_sign hδ' hδ,
       fun s => by simp [tali_sp_comp]⟩
-  · exact ⟨!b, ε' * δ, δ' * ε, tali_sign_mul hε' hδ, tali_sign_mul hδ' hε,
+  · exact ⟨!b, ε' * δ, δ' * ε, sign_mul_sign hε' hδ, sign_mul_sign hδ' hε,
       fun s => by simp [tali_sp_comp]⟩
 
 private theorem tali_rho_apply (t : Fin 2 → Kˣ) :

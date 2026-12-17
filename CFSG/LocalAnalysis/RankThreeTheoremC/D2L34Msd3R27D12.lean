@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3R27Kmax
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D2L34Msd3R27Weak
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.MsidePrelim.E81
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -50,7 +51,7 @@ theorem D2L34SideCtx3.noNonExtremal_of_l34
   have hmax := hc.card_le_27 h27
   have hO2H : pCoreOf 2 M ≤ H := hc.pCoreOf_two_le
   have hO2N : pCoreOf 2 M ≤ N :=
-    (CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hTM).trans hTN'
+    (Quasithin.pCoreOf_le_of_isSylowTwoOf hTM).trans hTN'
   obtain ⟨BH, hBHA, hBHHM, hBHel, hBH9, hBHU, hTBHU⟩ := hc.exists_permuting_elemAbelian_map_eq hT
   obtain ⟨BN, hBNA, hBNHM, hBNel, hBN9, hBNU, hTBNU⟩ := hw.exists_permuting_elemAbelian_map_eq hT₁
   have h3H := hc.two_of_three_normalized_of_map_eq hT (hBHHM.trans inf_le_left) hBHA hBHel hBH9
@@ -89,7 +90,7 @@ theorem D2L34SideCtx3.noNonExtremal_of_l34
     intro h
     apply twoLocal_pCoreOf_ne_bot hc.esc.maxTwoLocal_M.1
     rw [eq_bot_iff, ← h]
-    exact CFSG.Quasithin.B6.pCoreOf_two_le_of_isSylowTwoOf hTM
+    exact Quasithin.pCoreOf_le_of_isSylowTwoOf hTM
   have : Nontrivial ↥T := (Subgroup.nontrivial_iff_ne_bot T).mpr hT1
   have hT2 : IsPGroup 2 ↥T := hTM.2.1
   have hne : ∀ C : Subgroup G, (C = Zc ∨ C = Jc ∨ C = Ec) → C ≠ ⊥ ∧ IsPGroup 2 C := by

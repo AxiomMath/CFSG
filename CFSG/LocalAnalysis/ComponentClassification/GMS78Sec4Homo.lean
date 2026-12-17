@@ -83,7 +83,7 @@ theorem rightConjugate_eq
       have h2 := Nat.mul_le_mul_left (2 ^ f) hT₀4
       linarith
   · exfalso
-    obtain ⟨x, hxE, hxW⟩ := IsConcreteLE.not_le_iff_exists.mp hEW
+    obtain ⟨x, hxE, hxW⟩ := not_le_iff_exists_mem_notMem.mp hEW
     have hcard2 := hE.card_le_two_mul h hf e hg hE2
     have hxC : ∀ y ∈ E, y * x = x * y := fun y hy =>
       congrArg Subtype.val (hEel.1.is_comm.comm ⟨y, hy⟩ ⟨x, hxE⟩)
@@ -106,7 +106,7 @@ theorem rightConjugate_eq
       have h8 : 2 * d * (2 * d) = 4 * d ^ 2 := by ring
       linarith
     · obtain ⟨-, hA', hc2⟩ := hE.elem_le_W hT₀ inf_le_right
-        (isElemAbelian_of_le hEel inf_le_left) hEWV
+        (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hEel inf_le_left) hEWV
       have h5 : (E ⊓ (U₁ ⊔ (T ⊓ centralizer (L : Set G)))) ⊓ gmsV L T ≤ E ⊓ gmsA L T :=
         le_inf (inf_le_left.trans inf_le_left) hA'
       have h6 := card_le_of_le h5
@@ -142,7 +142,7 @@ theorem isSylowOf_top
   have hP : IsPGroup 2 ((U₁ ⊔ T) ⊔ zpowers z : Subgroup G) :=
     S.isPGroup.to_le (sup_le hS₀S (zpowers_le.mpr hzS))
   have heq := hE.sylow.eq_of_le le_sup_left (sup_le hE.sylow.le (zpowers_le.mpr hzV)) hP
-  exact hzS₀ (heq ▸ mem_sup_right (mem_zpowers _))
+  exact hzS₀ (heq ▸ Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem false_of_homo
     (hE : Sec4Homo L T U₁ (2 ^ f)) (h : Sec3 G L T) (hF : Foundation) (hf : 3 ≤ f)
@@ -191,7 +191,7 @@ theorem false_of_homo
       GoldschmidtFour.goldschmidt_theorem_four_holds G S (gmsV L T) hVS hVel hwc hsc
     set U' := rightConjugate U g with hU'def
     have hU'S : U' ≤ U₁ ⊔ T := hSc ▸ hUg
-    have hU'el : IsElemAbelian 2 U' := isElemAbelian_map _ (isElemAbelian_of_le hVel hUV)
+    have hU'el : IsElemAbelian 2 U' := isElemAbelian_map _ (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hVel hUV)
     have hU'2 : ∀ x ∈ U', x * x = 1 := fun x hx => by rw [← sq]; exact hU'el.2 x hx
     have hidx := relIndex_mul_card (gmsV L T) U'
     rw [inf_comm] at hidx
@@ -202,7 +202,7 @@ theorem false_of_homo
       have hb := (hgold _ hxU').trans hidx2
       have hcomm := hE.card_le_commutator h hF hX hu huA ht₀
       omega
-    · obtain ⟨w, hwU', hwW⟩ := IsConcreteLE.not_le_iff_exists.mp hU'W
+    · obtain ⟨w, hwU', hwW⟩ := not_le_iff_exists_mem_notMem.mp hU'W
       have hcard := hE.card_le_two_mul h hf e hU'S hU'2
       by_cases hU'WV : U' ⊓ (U₁ ⊔ (T ⊓ centralizer (L : Set G))) ≤ gmsV L T
       · have h1 : Nat.card (U' ⊓ (U₁ ⊔ (T ⊓ centralizer (L : Set G))) : Subgroup G) ≤
@@ -212,7 +212,7 @@ theorem false_of_homo
         norm_num at this
         omega
       · obtain ⟨⟨u, hu, t₀, ht₀, ht₀1, huA, hxU', hinv⟩, -, hc2⟩ :=
-          hE.elem_le_W hT₀ inf_le_right (isElemAbelian_of_le hU'el inf_le_left) hU'WV
+          hE.elem_le_W hT₀ inf_le_right (OddStandard.SmallF3.HarrisU33.S4A.pt_elem_of_le hU'el inf_le_left) hU'WV
         have h1 : Nat.card ((U' ⊓ (U₁ ⊔ (T ⊓ centralizer (L : Set G)))) ⊓ gmsV L T :
             Subgroup G) ≤ Nat.card (U' ⊓ gmsV L T : Subgroup G) :=
           card_le_of_le (inf_le_inf_right _ inf_le_left)

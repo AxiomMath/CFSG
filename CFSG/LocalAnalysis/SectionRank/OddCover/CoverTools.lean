@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SmallSylowCentralCover
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -12,38 +13,6 @@ section Commutators
 
 variable {G : Type*} [Group G]
 
-theorem commutatorElement_mul_left_of_mem_center {a b c : G} (h : ⁅b, c⁆ ∈ Subgroup.center G) :
-    ⁅a * b, c⁆ = ⁅a, c⁆ * ⁅b, c⁆ := by
-  have hb : b * c * b⁻¹ = ⁅b, c⁆ * c := by rw [commutatorElement_def]; group
-  have hcomm : a * ⁅b, c⁆ = ⁅b, c⁆ * a := Subgroup.mem_center_iff.1 h a
-  calc ⁅a * b, c⁆ = a * (b * c * b⁻¹) * a⁻¹ * c⁻¹ := by rw [commutatorElement_def]; group
-    _ = (a * ⁅b, c⁆) * c * a⁻¹ * c⁻¹ := by rw [hb]; group
-    _ = ⁅b, c⁆ * ⁅a, c⁆ := by rw [hcomm, commutatorElement_def]; group
-    _ = ⁅a, c⁆ * ⁅b, c⁆ := (Subgroup.mem_center_iff.1 h _).symm
-
-theorem commutatorElement_mul_right_of_mem_center {a b c : G} (h : ⁅a, c⁆ ∈ Subgroup.center G) :
-    ⁅a, b * c⁆ = ⁅a, b⁆ * ⁅a, c⁆ := by
-  have hc : ⁅c, a⁆ ∈ Subgroup.center G := by
-    rw [← commutatorElement_inv]
-    exact Subgroup.inv_mem _ h
-  have := commutatorElement_mul_left_of_mem_center (a := b) hc
-  calc ⁅a, b * c⁆ = ⁅b * c, a⁆⁻¹ := (commutatorElement_inv _ _).symm
-    _ = (⁅b, a⁆ * ⁅c, a⁆)⁻¹ := by rw [this]
-    _ = ⁅a, c⁆ * ⁅a, b⁆ := by rw [mul_inv_rev, commutatorElement_inv, commutatorElement_inv]
-    _ = ⁅a, b⁆ * ⁅a, c⁆ := (Subgroup.mem_center_iff.1 h _).symm
-
-theorem commutatorElement_inv_inv_of_mem_center {a b : G} (h : ⁅a, b⁆ ∈ Subgroup.center G) :
-    ⁅a⁻¹, b⁻¹⁆ = ⁅a, b⁆ := by
-  have hab : a * b = ⁅a, b⁆ * b * a := by rw [commutatorElement_def]; group
-  have hz := Subgroup.mem_center_iff.1 h
-  calc ⁅a⁻¹, b⁻¹⁆ = a⁻¹ * b⁻¹ * (a * b) := by rw [commutatorElement_def]; group
-    _ = a⁻¹ * b⁻¹ * (⁅a, b⁆ * b * a) := by rw [hab]
-    _ = a⁻¹ * (b⁻¹ * ⁅a, b⁆) * b * a := by group
-    _ = a⁻¹ * (⁅a, b⁆ * b⁻¹) * b * a := by rw [hz b⁻¹]
-    _ = (a⁻¹ * ⁅a, b⁆) * a := by group
-    _ = (⁅a, b⁆ * a⁻¹) * a := by rw [hz a⁻¹]
-    _ = ⁅a, b⁆ := by group
-
 theorem sq_eq_one_of_conj_eq_inv {z s : G} (hz : z ∈ Subgroup.center G)
     (hs : s * z * s⁻¹ = z⁻¹) : z ^ 2 = 1 := by
   have h1 : s * z * s⁻¹ = z := by rw [Subgroup.mem_center_iff.1 hz s]; group
@@ -51,16 +20,6 @@ theorem sq_eq_one_of_conj_eq_inv {z s : G} (hz : z ∈ Subgroup.center G)
   rw [sq]
   nth_rewrite 1 [hs]
   exact inv_mul_cancel z
-
-theorem eq_one_of_sq_eq_one_of_odd {z : G} (hz : z ^ 2 = 1) (hodd : Odd (orderOf z)) :
-    z = 1 := by
-  have h1 : orderOf z ∣ 2 := orderOf_dvd_of_pow_eq_one hz
-  have h2 : orderOf z ∣ 1 := by
-    rcases (Nat.dvd_prime Nat.prime_two).1 h1 with h | h
-    · rw [h]
-    · rw [h] at hodd
-      exact absurd hodd (by decide)
-  exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 h2)
 
 theorem odd_orderOf_of_mem {H : Subgroup G} [Finite H] (hH : Odd (Nat.card H)) {z : G}
     (hz : z ∈ H) : Odd (orderOf z) := by
@@ -210,3 +169,12 @@ theorem existsUnique_inverted_lift [Finite π.ker] (hπ : Function.Surjective π
 end Lifts
 
 end CFSG.SectionRank.OddCover
+
+end
+
+namespace CFSG.Quasithin.H13.A7
+open Subgroup
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.Quasithin.H13.A7

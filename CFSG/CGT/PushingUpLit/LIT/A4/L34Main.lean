@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.PushingUpLit.LIT.A4.L34Five
 public import CFSG.CGT.PushingUpLit.LIT.A4.L34Four
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -31,7 +32,7 @@ theorem pair_of_violation [Finite G] (hle₁ : ∀ g, conjSub g t.X₁ ≤ t.M �
       refine le_trans (Two.V₁_le_A (t.conj g)) ?_
       rw [Two.conj_A]
       exact hB
-    have key := lemma1 h hUM (isKleinFour_of_card_four hU4 hUsq)
+    have key := lemma1 h hUM (isKleinFour_of_card_exp hU4 hUsq)
       (fun u hu hu1 => hs.cent u hu1 (hUsq u hu)
         (Or.inr fun x hx => hs.comm u ((t.conj g).V₁_le hu) x hx))
     exact sup_le key.1 key.2
@@ -83,7 +84,7 @@ theorem lemma34 [Finite G] (hle₁ : ∀ g, conjSub g t.X₁ ≤ t.M → g ∈ t
   have hs := h.conj_cfg g
   have hV₁sq : ∀ x ∈ t.V₁, x * x = 1 := fun x hx => h.sq_V₁ hx
   have h2 := lemma1 hs (N := t.M) (U := t.V₁) h1.1
-    (isKleinFour_of_card_four h.card_V₁ hV₁sq)
+    (isKleinFour_of_card_exp h.card_V₁ hV₁sq)
     (fun v hv hv1 => h.cent v hv1 (hV₁sq v hv)
       (Or.inr fun x hx => h.comm v (t.V₁_le hv) x hx))
   have hB : conjSub g t.A ≤ t.M := by

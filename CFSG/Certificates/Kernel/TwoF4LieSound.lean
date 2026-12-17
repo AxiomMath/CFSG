@@ -19,10 +19,6 @@ abbrev Pm := Equiv.Perm (Fin 1755)
 
 abbrev PR (P : ℕ) (g : Pm) : Prop := PRep 1755 11 P g
 
-theorem strictN_eq' (y : ℕ) (k : ℕ → ℕ) : strictN y k = k y := by cases y <;> rfl
-
-theorem strictB_eq' (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
-
 theorem prep_mul {P Q : ℕ} {g h : Pm} (hP : PR P g) (hQ : PR Q h) : PR (mul P Q) (g * h) :=
   prep_pcomp (by norm_num) hP hQ
 
@@ -63,7 +59,7 @@ theorem wN_prep (hF : ∀ h < 4, PR (F h) (g h)) (hFI : ∀ h < 4, PR (FI h) (g 
   | c :: wd, hw => by
     have h1 := lett_prep hF hFI (hw c (List.mem_cons_self)).1 (hw c (List.mem_cons_self)).2
     have h2 := wN_prep hF hFI wd (fun c' hc' => hw c' (List.mem_cons_of_mem _ hc'))
-    have e : wN F FI (c :: wd) = mul (lett F FI c) (wN F FI wd) := strictN_eq' _ _
+    have e : wN F FI (c :: wd) = mul (lett F FI c) (wN F FI wd) := CFSG.KS.PF.strictN_eqP _ _
     rw [e]
     simpa [wordP] using prep_mul h1 h2
 
@@ -73,7 +69,7 @@ theorem wPt_eq (hF : ∀ h < 4, PR (F h) (g h)) (hFI : ∀ h < 4, PR (FI h) (g h
   | c :: wd, hw, x => by
     have h1 := lett_prep hF hFI (hw c (List.mem_cons_self)).1 (hw c (List.mem_cons_self)).2
     have h2 := wPt_eq hF hFI wd (fun c' hc' => hw c' (List.mem_cons_of_mem _ hc')) x
-    have e : wPt F FI (c :: wd) x = gp (lett F FI c) (wPt F FI wd x) := strictN_eq' _ _
+    have e : wPt F FI (c :: wd) x = gp (lett F FI c) (wPt F FI wd x) := CFSG.KS.PF.strictN_eqP _ _
     rw [e, h2]
     have := gp_eq h1 (wordP g wd x)
     rw [this]
@@ -88,13 +84,10 @@ theorem wInv_eq (hF : ∀ h < 4, PR (F h) (g h)) (hFI : ∀ h < 4, PR (FI h) (g 
     have h1 := lett_prep (g := fun h => (g h)⁻¹) hFI hFI' (hw c (List.mem_cons_self)).1
       (hw c (List.mem_cons_self)).2
     rw [letP_inv] at h1
-    have e : wInv F FI (c :: wd) y = wInv F FI wd (gp (lett FI F c) y) := strictN_eq' _ _
+    have e : wInv F FI (c :: wd) y = wInv F FI wd (gp (lett FI F c) y) := CFSG.KS.PF.strictN_eqP _ _
     rw [e, gp_eq h1 y]
     rw [wInv_eq hF hFI wd (fun c' hc' => hw c' (List.mem_cons_of_mem _ hc'))]
     simp [wordP, mul_inv_rev, Equiv.Perm.mul_apply]
-
-theorem bAnd_eq' (a b : Bool) : Bool.rec (motive := fun _ => Bool) false b a = (a && b) := by
-  cases a <;> rfl
 
 theorem allL_iff {f : ℕ → List ℕ → Bool} : ∀ (L : List (List ℕ)) (i : ℕ),
     allL f L i = true ↔ ∀ k (hk : k < L.length), f (i + k) L[k] = true
@@ -102,7 +95,7 @@ theorem allL_iff {f : ℕ → List ℕ → Bool} : ∀ (L : List (List ℕ)) (i 
   | r :: L, i => by
     change Bool.rec (motive := fun _ => Bool) false (strictB (Nat.succ i) (allL f L)) (f i r) =
       true ↔ _
-    rw [strictB_eq', bAnd_eq', Bool.and_eq_true, allL_iff L (Nat.succ i)]
+    rw [CFSG.KS.PF.strictB_eqP, Raw.Orb.bAnd_eq, Bool.and_eq_true, allL_iff L (Nat.succ i)]
     constructor
     · rintro ⟨h0, h⟩ k hk
       cases k with
@@ -142,7 +135,7 @@ theorem treeK_sound {E G : ℕ → ℕ} {R : List (List ℕ)} {K : Subgroup Pm} 
         cases e : Nat.beq i 0
         · rfl
         · exact absurd (Nat.eq_of_beq_eq_true e) hi0
-      simp only [hb, bAnd_eq', Bool.and_eq_true, Nat.blt_eq] at hr
+      simp only [hb, Raw.Orb.bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at hr
       obtain ⟨hpar, he⟩ := hr
       obtain ⟨x, hx, hpx⟩ := ih _ hpar (by omega)
       obtain ⟨y, hy, hpy⟩ := hG _ (hl _ (List.getElem_mem hi))
@@ -200,7 +193,7 @@ theorem distK_sound {f : ℕ → ℕ} {L : List ℕ} {n : ℕ} (h : distK (fun i
     unfold distK at h
     have h1 := allN_iff.1 h i hi
     beta_reduce at h1
-    rw [strictB_eq', allN_iff] at h1
+    rw [CFSG.KS.PF.strictB_eqP, allN_iff] at h1
     have h2 := h1 j hj
     beta_reduce at h2
     rw [e, Nat.beq_refl] at h2
@@ -332,7 +325,7 @@ theorem rowF_sound {A B lp : ℕ → ℕ} {base r : List ℕ} {a b a' b' : Pm}
     rw [hpt q hq, gp_eq hb, gp_eq ha, wInv_eq hF hFI _ hw]
     simp [Equiv.Perm.mul_apply]
   unfold rowF stabS stabK at h
-  simp only [strictB_eq', bAnd_eq', Bool.and_eq_true, List.all_eq_true] at h
+  simp only [CFSG.KS.PF.strictB_eqP, Raw.Orb.bAnd_eq, Bool.and_eq_true, List.all_eq_true] at h
   obtain ⟨⟨hy0, hy1, hy2, hy3⟩, hbase, hk⟩ := h
   have l0 := hlp 0 (by norm_num)
   have l1 := hlp 1 (by norm_num)
@@ -402,7 +395,7 @@ theorem covK_sound {A B : ℕ → ℕ} {ns : List ℕ} {L : List (List ℕ)} {i�
     | nil => intro j x _ m hm; simp at hm
     | cons w t ih =>
       intro j x h m hm
-      simp only [strictB_eq', bAnd_eq', Bool.and_eq_true] at h
+      simp only [CFSG.KS.PF.strictB_eqP, Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
       obtain ⟨h1, h2⟩ := h
       cases m with
       | zero =>
@@ -421,13 +414,13 @@ theorem covK_sound {A B : ℕ → ℕ} {ns : List ℕ} {L : List (List ℕ)} {i�
           exact Bool.false_ne_true h1
       | succ m =>
         have := ih (Nat.succ j) (Nat.succ x)
-          (by simpa only [strictB_eq', bAnd_eq', Bool.and_eq_true] using h2) m (by simpa using hm)
+          (by simpa only [CFSG.KS.PF.strictB_eqP, Raw.Orb.bAnd_eq, Bool.and_eq_true] using h2) m (by simpa using hm)
         have e1 : Nat.succ j + m = j + (m + 1) := by omega
         have e2 : Nat.succ x + m = x + (m + 1) := by omega
         rwa [e1, e2] at this
   intro i hi j hj
   have hr := (allL_iff L 0).1 h i hi
-  rw [Nat.zero_add, strictB_eq'] at hr
+  rw [Nat.zero_add, CFSG.KS.PF.strictB_eqP] at hr
   have hj' : j < L[i].length := by
     simpa [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi] using hj
   have := key _ L[i] 0 _ hr j hj'
@@ -571,7 +564,7 @@ theorem pflK_sound {lp : ℕ → ℕ} {line : Fin 2925 → Finset (Fin 1755)} {T
     intro v
     rw [hfix v]
     unfold pfix
-    simp only [bAnd_eq', Bool.and_eq_true, Nat.beq_eq, Nat.mul_eq, Nat.add_eq]
+    simp only [Raw.Orb.bAnd_eq, Bool.and_eq_true, Nat.beq_eq, Nat.mul_eq, Nat.add_eq]
     constructor
     · rintro ⟨h0, h1, h2⟩ k hk
       interval_cases k
@@ -595,7 +588,7 @@ theorem pflK_sound {lp : ℕ → ℕ} {line : Fin 2925 → Finset (Fin 1755)} {T
       · exact Or.inr (Or.inl e.symm)
       · exact Or.inr (Or.inr e.symm)
   unfold pflK at h
-  simp only [bAnd_eq', Bool.and_eq_true] at h
+  simp only [Raw.Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨hA, h0, hl0, hall⟩ := h
   have hmem : ∀ v : Fin 2925, (v : ℕ) ∈ L ↔ PFixL line t v := by
     intro v
@@ -617,7 +610,7 @@ theorem pflK_sound {lp : ℕ → ℕ} {line : Fin 2925 → Finset (Fin 1755)} {T
       have h1 := hk k hk3
       beta_reduce at h1
       obtain ⟨w, hw, hw2⟩ := List.any_eq_true.1 h1
-      simp only [bAnd_eq', Bool.and_eq_true] at hw2
+      simp only [Raw.Orb.bAnd_eq, Bool.and_eq_true] at hw2
       obtain ⟨hne, hon'⟩ := hw2
       have hwv : w ≠ v := fun e' => by
         rw [e', Nat.beq_refl] at hne
@@ -629,7 +622,7 @@ theorem pflK_sound {lp : ℕ → ℕ} {line : Fin 2925 → Finset (Fin 1755)} {T
       have hp : (⟨lp (3 * v + k), hlt v hk⟩ : Fin 1755) ∈ line v := (hline v _).2 ⟨k, hk, rfl⟩
       obtain ⟨w, hw1, hw2, hw3⟩ := hv _ hp
       refine List.any_eq_true.2 ⟨w, (hmem w).2 hw1, ?_⟩
-      simp only [bAnd_eq', Bool.and_eq_true]
+      simp only [Raw.Orb.bAnd_eq, Bool.and_eq_true]
       refine ⟨?_, (hon _ _).2 ((hline w _).1 hw3)⟩
       have hb : Nat.beq (w : ℕ) v = false := by
         cases e : Nat.beq (w : ℕ) v

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingConfine
+import CFSG.Mathlib.GroupTheory.Coset.Defs
 
 public section
 
@@ -84,7 +85,7 @@ theorem conjugacyWithin_card_odd [Finite G] (hz : orderOf z = 2)
     (huniq : ∀ g : G, z ∈ rightConjugate H g ↔ g ∈ H) (hH : H ≠ ⊤)
     (h1 : ProductUniqueContainment H z) : Odd (Nat.card (conjugacyWithin H z)) := by
   let base : G ⧸ H := QuotientGroup.mk 1
-  have hstab : MulAction.stabilizer G base = H := CFSG.BenderSuzuki.baseCoset_stabilizer H
+  have hstab : MulAction.stabilizer G base = H := MulAction.stabilizer_quotient H
   have hconfine : ∀ t s : G, IsConj z t → IsConj z s → t * s ≠ 1 →
       t * s ∈ Subgroup.centralizer ({z} : Set G) →
         t ∈ MulAction.stabilizer G base ∧ s ∈ MulAction.stabilizer G base := by

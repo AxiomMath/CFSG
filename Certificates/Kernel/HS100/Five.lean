@@ -7,7 +7,6 @@ public import CFSG.Certificates.Kernel.BfsPinBaseSound
 public import CFSG.RankThree.Native.HSMcLFiveCheckInputs
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
-public import CFSG.Certificates.Kernel.BfsPinSound
 
 public section
 
@@ -31,8 +30,6 @@ theorem fiveLine_eq {j : ℕ} (hj : j < 31) : hs100FiveLines[j]! = unpack 100 7 
   unfold hs100FiveLines
   rw [getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn]
   exact fiveArr_eq (j + 2) (by omega)
-
-theorem keys_lt : ∀ p ∈ hs100FiveKeys, p < 100 := by decide
 
 theorem hsKeys : hs100FiveKeys = [0, 1, 3, 2, 4, 5] := by decide
 

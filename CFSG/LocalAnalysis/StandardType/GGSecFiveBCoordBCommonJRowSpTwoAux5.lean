@@ -233,7 +233,7 @@ theorem ggCommonJSpTwo_sparse {K : Type} [Field K] [Finite K] (hK : Nat.card K =
       Nat.prime_three (by norm_num) hK1 (by norm_num) (by norm_num)
       (a := spPlaneTorus 4 ζ f) hxord hxo hker
   have hcenterSp : Subgroup.center ↥(StatedSp s K) = ⊥ :=
-    CFSG.ClassicalGroups.Symplectic.center_statedSp_eq_bot_of_charP_two hs1
+    Timmesfeld.Transvection.center_statedSp_eq_bot hs1
   have hcenterF : Subgroup.center ↥(spFixedFactor (spPlaneTorus 4 ζ f)) = ⊥ := by
     rw [eq_bot_iff]
     intro z hz

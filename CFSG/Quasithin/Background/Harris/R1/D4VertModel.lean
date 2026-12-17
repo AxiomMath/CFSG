@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.Harris.R1.J2VertHom
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4Model
 public import Certificates.Certificate300205
+import Certificates.Kernel.S63K.I21111
 
 public section
 
@@ -10,29 +11,6 @@ namespace CFSG.Quasithin.Background.Harris.R1.D4Vert
 
 open CFSG.CosetTable CFSG.LargeExtraspecial.S63 CFSG.Quasithin.D4Hex
   CFSG.Quasithin.Background.Harris.R1.J2Vert
-
-theorem d4GenG_mul_self {k : ℕ} (hk : k < 8) :
-    d4GenG k * d4GenG k = 1 := by
-  have h := Certificates.certificate300205.1
-  simp only [gensInvolOK, List.all_eq_true, List.mem_range, beq_iff_eq] at h
-  have h2 := repE_mul (repE_d4Gens hk) (repE_d4Gens hk)
-  rw [h k hk] at h2
-  exact eq_of_repE d4E_injective h2 repE_one
-
-theorem d4Word_append (u v : List ℕ) : d4Word (u ++ v) = d4Word u * d4Word v := by
-  simp [d4Word]
-
-theorem d4Word_reverse {w : List ℕ} (hw : ∀ k ∈ w, k < 8) :
-    (d4Word w)⁻¹ = d4Word w.reverse := by
-  induction w with
-  | nil => simp [d4Word]
-  | cons k w ih =>
-    have hk := hw k List.mem_cons_self
-    have ih := ih fun k' hk' => hw k' (List.mem_cons_of_mem k hk')
-    have hk2 : (d4GenG k)⁻¹ = d4GenG k := inv_eq_of_mul_eq_one_right (d4GenG_mul_self hk)
-    have hc : d4Word (k :: w) = d4GenG k * d4Word w := by simp [d4Word]
-    rw [hc, mul_inv_rev, ih, hk2, List.reverse_cons, d4Word_append]
-    simp [d4Word]
 
 theorem substWord_cons {m : ℕ} (W : List (List ℕ)) (p : Fin m × Bool) (r : List (Fin m × Bool)) :
     substWord W (p :: r) = (if p.2 then W.getD p.1 [] else (W.getD p.1 []).reverse) ++
@@ -46,7 +24,7 @@ theorem eval_eq_d4Word {m : ℕ} {W : List (List ℕ)}
   induction r with
   | nil => simp [d4Word, substWord]
   | cons p r ih =>
-    rw [List.map_cons, List.prod_cons, ih, substWord_cons, d4Word_append]
+    rw [List.map_cons, List.prod_cons, ih, substWord_cons, LargeExtraspecial.A2Mod.d4Word_append]
     congr 1
     obtain ⟨i, s⟩ := p
     cases s

@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.SmithEKX
 public import CFSG.Certificates.Kernel.SmithEK.MSound
 public import CFSG.Certificates.Kernel.SmithEK.OSound
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 

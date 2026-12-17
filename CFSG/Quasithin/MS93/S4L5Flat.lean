@@ -4,6 +4,10 @@ public import CFSG.Quasithin.MS93.S34FFlat
 public import CFSG.Quasithin.MS93.S34FPar
 import CFSG.Quasithin.MS93.S34EAB
 import CFSG.Quasithin.MS93.S33LamW
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -37,10 +41,10 @@ theorem exists_natural_flat_sp (h : PUHyp M T L) {F : Type} [Field F]
         (Uq M T L ⊓ Subgroup.centralizer (L : Set G)) φ false 1 := by
   obtain ⟨hLV, hZV, β, hβ, hβker, hβα⟩ := hnat
   have hQV : pCoreOf 2 M ≤ Subgroup.normalizer (Uq M T L : Set G) :=
-    (pCoreOf_le' M).trans (le_normalizer_Uq h.le_normalizer)
+    (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M).trans (le_normalizer_Uq h.le_normalizer)
   exact exists_natural_of_coordAct (Γ := StatedSp 2 F) (A := L) (M := L ⊔ pCoreOf 2 M)
     (T := pCoreOf 2 M) rfl ha hLV hZV hβ hβker hβα hQV fun t ht =>
-      ⟨1, (isCoordAct_id_of_mem_centralizer (S34F.pCoreOf_le_centralizer_Uq h ht)).congr
+      ⟨1, (isCoordAct_id_of_mem_centralizer (S38H.pCoreOf_le_centralizer_Uq h ht)).congr
         fun x => by simp⟩
 
 theorem IsSp4UEven.exists_natural_flat (h : PUHyp M T L) (hU : S34F.IsSp4UEven M T L) :
@@ -57,7 +61,7 @@ theorem pre_zm_le_flat_sp (h : PUHyp M T L) (hU : S34F.IsSp4UEven M T L)
     (hμβ : geo _ (baseA (puAmalgam h.le)) μ 1 = baseB _) :
     S33.pre h.le (ZM _ μ) ≤ L ⊔ pCoreOf 2 M := by
   obtain ⟨m, F, _, _, a, hm, hcard, ha, hLV, hZV, β, hβ, hβker, hβα⟩ := hU
-  have hcard' : Fintype.card F = 2 ^ (2 * m) := by rw [hcard, S34F.four_pow_eq]
+  have hcard' : Fintype.card F = 2 ^ (2 * m) := by rw [hcard, four_pow]
   have hF4 : 4 ≤ Fintype.card F := by
     rw [hcard]
     calc 4 = 4 ^ 1 := by norm_num
@@ -67,8 +71,8 @@ theorem pre_zm_le_flat_sp (h : PUHyp M T L) (hU : S34F.IsSp4UEven M T L)
     h.le.trans (le_normalizer_Uq h.le_normalizer)
   have hTZ : T ≤ Subgroup.normalizer
       ((Uq M T L ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) :=
-    h.le.trans (le_normalizer_inf (le_normalizer_Uq h.le_normalizer)
-      (le_normalizer_centralizer h.le_normalizer))
+    h.le.trans (le_normalizer_inf' (le_normalizer_Uq h.le_normalizer)
+      (le_normalizer_centralizer_of_le_normalizer h.le_normalizer))
   have hβker' : β.ker = (Uq M T L ⊓ Zq M L).subgroupOf (Uq M T L) := by
     rw [h.Uq_inf_Zq]
     exact hβker
@@ -102,12 +106,12 @@ theorem qv_inf_centralizer_critR_le_flat_base_sp (h : PUHyp M T L)
         Subgroup.centralizer (critR (puAmalgam h.le) μ (baseA _) : Set _) ≤
       S34F.flat h (baseA _) := by
   obtain ⟨m, F, _, _, a, hm, hcard, ha, hLV, hZV, β, hβ, hβker, hβα⟩ := hU
-  have hcard' : Fintype.card F = 2 ^ (2 * m) := by rw [hcard, S34F.four_pow_eq]
+  have hcard' : Fintype.card F = 2 ^ (2 * m) := by rw [hcard, four_pow]
   have hk : 2 ≤ 2 * m := by omega
   have hET := (S34E.pre_zm_le_not_le h hcμ hμβ).1
   obtain ⟨e, heE, g₀, hg₀, hmv⟩ := S34E.exists_crit_mat_sp h hk hcard' ha hβ hβker hβα hcμ hμβ
   have hRM : ⁅Uq M T L, S33.pre h.le (ZM _ μ)⁆ ≤ M :=
-    S33.commutator_le_of_le (Uq_le h.L_le) (S33.pre_le h.le _)
+    commutator_le_M (Uq_le h.L_le) (S33.pre_le h.le _)
   rintro x ⟨hxT, hxC⟩
   rw [puAmalgam.qv_baseB, imM_of_le h.le le_rfl] at hxT
   obtain ⟨t, -, rfl⟩ := hxT

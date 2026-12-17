@@ -75,7 +75,7 @@ theorem uc22p22q_normalizer_P1_le (D : Data G) {p : ℕ} {P P₀ : Subgroup G}
     rw [D.sig_sub]
     exact Or.inl (Or.inr hH.mem_sig2)
   exact (gamma_le_iff 1 p _ D.M).1 hΓ _ le_rfl
-    (UC6.one_le_pRank_of_ne_bot (D.sig_prime p hpσ).1 (hH.sylow.isPGroup.to_inf_left) hP₁)
+    (RankThreeTheoremC.SmallRankE3.n4_one_le_pRank_of_ne_bot (D.sig_prime p hpσ).1 (hH.sylow.isPGroup.to_inf_left) hP₁)
 
 theorem uc22p22q_irr_P1 (D : Data G) (hstd : Sigma23Std D) {p : ℕ} {P P₀ : Subgroup G}
     (hH : UC6.Hyp612 D p P P₀) (hwc : IsWeaklyClosedIn P₀ P)

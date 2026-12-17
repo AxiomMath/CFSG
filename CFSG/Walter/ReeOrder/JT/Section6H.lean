@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.ReeOrder.JT.Section6G
 public import CFSG.Walter.ReeOrder.JT.Section6F
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -90,7 +91,7 @@ theorem false :
   have hx'k : x' ^ h.p ^ k = 1 := by rw [hx'def, conj_pow, hxk, mul_one, mul_inv_cancel]
   have hpodd : Odd (orderOf x') := Odd.of_dvd_nat ((Fact.out : h.p.Prime).odd_of_ne_two hp).pow
     (orderOf_dvd_of_pow_eq_one hx'k)
-  have hx'M : x' ∈ D.M := D.mem x' (mem_normalizer_zpowers_of_commute hx'μ₀) hpodd
+  have hx'M : x' ∈ D.M := D.mem x' (normalizer_zpowers_of_commute hx'μ₀) hpodd
   have hpx' : h.p ∣ orderOf x' := by
     obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow (Fact.out : h.p.Prime)).mp
       (orderOf_dvd_of_pow_eq_one hx'k)
@@ -162,7 +163,7 @@ theorem false :
     rw [h0, orderOf_one] at hd₀o
     exact (Fact.out : h.p.Prime).one_lt.ne hd₀o
   have hμ₀D₀ : c.μ ∈ Subgroup.normalizer (Subgroup.zpowers d₀ : Set G) :=
-    mem_normalizer_zpowers_of_commute (D.commute_μ hd₀.1).symm
+    normalizer_zpowers_of_commute (D.commute_μ hd₀.1).symm
   exact d.not_mem_normalizer hp hq5 hp3 hq3 hu2 hD₀u hD₀p hD₀1 c.orderOf_μ hμ₀D₀
 
 end M1Data

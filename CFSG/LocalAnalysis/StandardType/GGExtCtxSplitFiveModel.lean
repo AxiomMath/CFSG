@@ -124,26 +124,26 @@ theorem exists_isometry {T : Type} [AddCommGroup T] [Module (ZMod 7) T]
 
 private lemma lOne_apply (v : Fin 5 → ZMod 7) :
     lOne v = ![v 0 + v 1, v 1, v 2, v 3 - v 4, v 4] := by
-  rw [lOne, ← LinearEquiv.coe_coe, Matrix.toLinearEquiv'_apply, Matrix.toLin'_apply]
+  rw [lOne, ← LinearEquiv.coe_toLinearMap, Matrix.toLinearEquiv'_apply, Matrix.mulVecLin_apply]
   funext k
   fin_cases k <;> simp [Matrix.mulVec_apply_eq_sum, Fin.sum_univ_five];
     ring_nf; reduce_mod_char; ring
 
 private lemma sOne_apply (v : Fin 5 → ZMod 7) :
     sOne v = ![v 0, v 1 + v 2 + 5 * v 3, v 2 + 3 * v 3, v 3, v 4] := by
-  rw [sOne, ← LinearEquiv.coe_coe, Matrix.toLinearEquiv'_apply, Matrix.toLin'_apply]
+  rw [sOne, ← LinearEquiv.coe_toLinearMap, Matrix.toLinearEquiv'_apply, Matrix.mulVecLin_apply]
   funext k
   fin_cases k <;> simp [Matrix.mulVec_apply_eq_sum, Fin.sum_univ_five]
 
 private lemma dTwo_apply (v : Fin 5 → ZMod 7) :
     dTwo v = ![v 0, 2 * v 1, v 2, 4 * v 3, v 4] := by
-  rw [dTwo, ← LinearEquiv.coe_coe, Matrix.toLinearEquiv'_apply, Matrix.toLin'_apply]
+  rw [dTwo, ← LinearEquiv.coe_toLinearMap, Matrix.toLinearEquiv'_apply, Matrix.mulVecLin_apply]
   funext k
   fin_cases k <;> simp [Matrix.mulVec_apply_eq_sum, Fin.sum_univ_five]
 
 private lemma dTwo_symm_apply (v : Fin 5 → ZMod 7) :
     dTwo.symm v = ![v 0, 4 * v 1, v 2, 2 * v 3, v 4] := by
-  rw [dTwo, ← LinearEquiv.coe_coe, Matrix.toLinearEquiv'_symm_apply, Matrix.toLin'_apply]
+  rw [dTwo, ← LinearEquiv.coe_toLinearMap, Matrix.toLinearEquiv'_symm_apply, Matrix.mulVecLin_apply]
   change Matrix.mulVec (!![1, 0, 0, 0, 0; 0, 4, 0, 0, 0; 0, 0, 1, 0, 0; 0, 0, 0, 2, 0;
       0, 0, 0, 0, 1] : Matrix (Fin 5) (Fin 5) (ZMod 7)) v = _
   funext k
@@ -272,7 +272,7 @@ local macro "reflect_ext" "[" xs:Lean.Parser.Tactic.simpLemma,* "]" : tactic => 
   refine (Pi.basisFun (ZMod 7) (Fin 5)).ext' fun i => ?_
   fin_cases i <;>
   simp only [Pi.basisFun_apply, mul_apply_eq_comp, lOne, sOne, dTwo,
-    Matrix.toLinearEquiv'_apply, Matrix.toLin'_apply, Matrix.mulVec, dotProduct,
+    Matrix.toLinearEquiv'_apply, Matrix.mulVecLin_apply, Matrix.mulVec, dotProduct,
     Fin.sum_univ_five, Qm_apply, $xs,*] <;>
   decide +revert))
 
@@ -427,7 +427,7 @@ private lemma inv_eq_pow_six {G : Type*} [Group G] (g : G) (h : g ^ 7 = 1) : g�
 
 private lemma lOne_inv_apply (v : Fin 5 → ZMod 7) :
     lOne.symm v = ![v 0 + 6 * v 1, v 1, v 2, v 3 + v 4, v 4] := by
-  rw [lOne, ← LinearEquiv.coe_coe, Matrix.toLinearEquiv'_symm_apply, Matrix.toLin'_apply]
+  rw [lOne, ← LinearEquiv.coe_toLinearMap, Matrix.toLinearEquiv'_symm_apply, Matrix.mulVecLin_apply]
   change Matrix.mulVec (!![1, 6, 0, 0, 0; 0, 1, 0, 0, 0; 0, 0, 1, 0, 0; 0, 0, 0, 1, 1;
       0, 0, 0, 0, 1] : Matrix (Fin 5) (Fin 5) (ZMod 7)) v = _
   funext k
@@ -435,7 +435,7 @@ private lemma lOne_inv_apply (v : Fin 5 → ZMod 7) :
 
 private lemma sOne_inv_apply (v : Fin 5 → ZMod 7) :
     sOne.symm v = ![v 0, v 1 + 6 * v 2 + 5 * v 3, v 2 + 4 * v 3, v 3, v 4] := by
-  rw [sOne, ← LinearEquiv.coe_coe, Matrix.toLinearEquiv'_symm_apply, Matrix.toLin'_apply]
+  rw [sOne, ← LinearEquiv.coe_toLinearMap, Matrix.toLinearEquiv'_symm_apply, Matrix.mulVecLin_apply]
   change Matrix.mulVec (!![1, 0, 0, 0, 0; 0, 1, 6, 5, 0; 0, 0, 1, 4, 0; 0, 0, 0, 1, 0;
       0, 0, 0, 0, 1] : Matrix (Fin 5) (Fin 5) (ZMod 7)) v = _
   funext k

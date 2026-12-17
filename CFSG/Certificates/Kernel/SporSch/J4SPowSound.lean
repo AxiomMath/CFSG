@@ -3,15 +3,13 @@ module
 
 public import Certificates.Data.Kernel.SporSch.J4SPow
 public import CFSG.Certificates.Kernel.SporSch.J4SColsSound
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
 namespace CFSG.KS.SporSch.C11
 
 open CFSG.KC.Enum CFSG.Sporadic.J4Schreier
-
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
 
 theorem powKF_eq : ∀ (f P m : Nat), m < 2 ^ f → powCols (unpack11 P) m = unpack11 (powKF f P m)
   | 0, P, m, hm => by
@@ -29,7 +27,7 @@ theorem powKF_eq : ∀ (f P m : Nat), m < 2 ^ f → powCols (unpack11 P) m = unp
       rw [powCols, ite_eq_left rfl, id_eq]
       rfl
     · rw [show Nat.beq m 0 = false from Bool.eq_false_iff.2 fun h => h0 (Nat.eq_of_beq_eq_true h),
-        powCols, ite_eq_right h0, strictN_eq, comp_eq, powKF_eq f _ _ hd]
+        powCols, ite_eq_right h0, QMdlK.strictN_q, comp_eq, powKF_eq f _ _ hd]
       by_cases h1 : m % 2 = 1
       · rw [ite_eq_left h1, show Nat.beq (m % 2) 1 = true by rw [h1]; rfl, comp_eq]
       · rw [ite_eq_right h1, show Nat.beq (m % 2) 1 = false from

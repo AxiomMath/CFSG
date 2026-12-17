@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.S9.Sylow.GlobalCritical
 public import CFSG.RankThree.PartOne.S9.Sylow.GlobalRelative
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -34,14 +37,14 @@ theorem sylowTwoAlternatives_of (hIcrA : InitialCriticalAction)
   refine Or.inr (Or.inl ⟨?_, fun b hbA hb1 => hCTCB G p hG hgood A hA hAcard c hcA hc1 b hbA hb1,
     hex⟩)
   have hcomm : ∀ x ∈ A, ∀ y ∈ A, x * y = y * x := (Sec9B.isElementaryAbelian_iff_forall.mp hA).1
-  have hAH : A ≤ H := fun x hx => Sec9B.mem_normalizer_zpowers_of_commute (hcomm x hx c hcA)
+  have hAH : A ≤ H := fun x hx => normalizer_zpowers_of_commute (hcomm x hx c hcA)
   have hTH : T ≤ H := hT.1.trans (Subgroup.map_subtype_le _)
   obtain ⟨q, hq, hq2, hqp, R, Q, D, hRT, hcrit⟩ :=
     Sec9B.relative_initialCriticalAction hIcrA H A T hp hp2 hAH hTH hA hAcard hT hAT h1
   have hR2 : IsPGroup 2 ↥R := hT.2.1.to_le hRT
   have hR1 : R ≠ ⊥ := fun h => hcrit.comm_D_ne (by rw [h, Subgroup.commutator_bot_left])
   have hND : ∀ g ∈ Subgroup.normalizer (Q : Set G), g ∈ Subgroup.normalizer (D : Set G) :=
-    fun g hg => Sec9B.mem_normalizer_of_characteristic hcrit.D_le_Q hcrit.D_char hg
+    fun g hg => ABGTheoremB.mem_normalizer_of_characteristic hcrit.D_le_Q hcrit.D_char hg
   have hRAD : R ⊔ A ≤ Subgroup.normalizer (D : Set G) :=
     sup_le (fun r hr => hND r (hcrit.R_normalizes_Q hr))
       (fun a ha => hND a (hcrit.A_normalizes_Q ha))
@@ -54,7 +57,7 @@ theorem sylowTwoAlternatives_of (hIcrA : InitialCriticalAction)
     rw [hcrit.card_B]
     exact Nat.le_self_pow (by norm_num) p
   exact (hI1 G hG.evenRank_eq p hp hG.mem_sigma hp3 q hq hq2 hqp A R D hA hcrit.A_normalizes hR2
-    hcrit.comm_eq hR1 hRAD (Sec9B.isPGroup_of_forall_pow_eq_one hcrit.D_exp) hcrit.D_exp hDD
+    hcrit.comm_eq hR1 hRAD (HardMathSupport.Curtis.NaturalModuleCensus.AltIb.isPGroup_of_pow_eq_one hcrit.D_exp) hcrit.D_exp hDD
     hcrit.comm_D_ne hidx hpB (fun U hU hAU hUA => (hcrit.minimal U hU hAU hUA).2) hgood).1
 
 end CFSG.RankThree.PartOne

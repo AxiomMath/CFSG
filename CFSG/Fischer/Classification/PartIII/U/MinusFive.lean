@@ -3,6 +3,8 @@ module
 public import CFSG.Fischer.Classification.PartIII.U.Flag
 public import CFSG.Fischer.Classification.PartIII.R3.Main
 public import CFSG.Fischer.Classification.PartIII.Beta.Points
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -166,9 +168,6 @@ theorem lineSet_smul {a : ZMod 3} (ha : a ≠ 0) (u z : Fin m → ZMod 3) :
   · rintro ⟨c, rfl⟩
     exact ⟨c * a⁻¹, by rw [smul_smul, mul_assoc, inv_mul_cancel₀ ha, mul_one]⟩
 
-theorem zmod3_cases (c : ZMod 3) : c = 0 ∨ c = 1 ∨ c = 2 := by
-  revert c; decide
-
 theorem norm_line (hf : IsF3Form f) {u z : Fin m → ZMod 3} (hu : f u u = 1) (hzz : f z z = 0)
     (hzu : f z u = 0) (c : ZMod 3) : f (u + c • z) (u + c • z) = 1 := by
   rw [norm_add_smul hf, hf.symm u z, hzu, hzz, hu]
@@ -204,9 +203,9 @@ theorem exists_lineSet_eq (hf : IsF3Form f) (hm : 4 ≤ m) {a b : R3 f} (ha : a 
   obtain ⟨v, hv, rfl⟩ := mem_D3_iff.1 hb
   have huv : f u v ≠ 0 := fun h => hab ((reflBar_commute_iff hf hm hu hv).2 (Or.inl h)).symm
   obtain ⟨v', hv'⟩ : ∃ v', v' = f u v • v := ⟨_, rfl⟩
-  have hv'v' : f v' v' = 1 := by rw [hv', norm_smul, mul_self_of_ne_zero huv, hv, mul_one]
+  have hv'v' : f v' v' = 1 := by rw [hv', norm_smul, sign_sq huv, hv, mul_one]
   have huv' : f u v' = 1 := by
-    rw [hv', LinearMap.BilinForm.smul_right, mul_self_of_ne_zero huv]
+    rw [hv', LinearMap.BilinForm.smul_right, sign_sq huv]
   have hv'u : f v' u = 1 := by rw [hf.symm]; exact huv'
   have hrv : reflBar f v' = reflBar f v := by rw [hv']; exact reflBar_smul huv v
   have hzz : f (v' - u) (v' - u) = 0 := by
@@ -232,7 +231,7 @@ theorem exists_lineSet_eq (hf : IsF3Form f) (hm : 4 ≤ m) {a b : R3 f} (ha : a 
     · exact ⟨1, e1.symm⟩
     · exact ⟨2, e2.symm⟩
   · rintro ⟨c, rfl⟩
-    rcases zmod3_cases c with rfl | rfl | rfl
+    rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases c with rfl | rfl | rfl
     · left; rw [zero_smul, add_zero]
     · right; left; exact e1.symm
     · right; right; exact e2.symm
@@ -269,7 +268,7 @@ theorem line_eq_lineSet (hf : IsF3Form f) {u z : Fin m → ZMod 3} (hu : f u u =
     · exact ⟨1, by rw [one_smul]⟩
     · exact ⟨2, rfl⟩
   · rintro ⟨c, rfl⟩
-    rcases zmod3_cases c with rfl | rfl | rfl
+    rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases c with rfl | rfl | rfl
     · left; rw [zero_smul, add_zero]
     · right; left; rw [one_smul]
     · right; right; rfl
@@ -475,9 +474,6 @@ theorem exists_muPt_eq_union_lineSet (hf : IsF3Form f) (hN : NormOneCompl f)
   exact ⟨u₁, u₂, hu₁, hu₂, hwu₁, hwu₂, hu₁u₂, hzu₁, hzu₂,
     muPt_eq_union_lineSet hf hw hu₁ hu₂ hwu₁ hwu₂ hu₁u₂ hz0 hzz hzw hzu₁ hzu₂⟩
 
-theorem add_one_ne_self (c : ZMod 3) : c + 1 ≠ c := by
-  revert c; decide
-
 theorem exists_eq_muPt_of_twoLines (hf : IsF3Form f) {w : Fin 5 → ZMod 3} (hw : f w w = 1)
     {S : Set (R3 f)} (hS : S ⊆ LocalClass (D3 f) (reflBar f w)) (h2 : TwoLines S) :
     ∃ z, IsIsoPt f w z ∧ S = muPt f w z := by
@@ -504,7 +500,7 @@ theorem exists_eq_muPt_of_twoLines (hf : IsF3Form f) {w : Fin 5 → ZMod 3} (hw 
   obtain ⟨hu₂w, hz₂w⟩ := hperp hu₂ hz₂z₂ hz₂u₂ (Set.subset_union_right.trans hS)
   have hpair : ∀ c c' : ZMod 3, f (u₁ + c • z₁) (u₂ + c' • z₂) = 0 := by
     intro c c'
-    have hnc := lineSet_not_commute hf hm hu₁ hz₁0 hz₁z₁ hz₁u₁ (add_one_ne_self c)
+    have hnc := lineSet_not_commute hf hm hu₁ hz₁0 hz₁z₁ hz₁u₁ (nine3_zmod3_add_one_ne c)
     rcases (reflBar_commute_iff hf hm (norm_line hf hu₁ hz₁z₁ hz₁u₁ c)
       (norm_line hf hu₂ hz₂z₂ hz₂u₂ c')).1 (hcomm _ ⟨c, rfl⟩ _ ⟨c', rfl⟩) with h | h | h
     · exact h
@@ -543,7 +539,7 @@ theorem sq3_eq_one : ∀ a b c : ZMod 3, a * a + b * b + c * c = 1 →
 
 theorem reflBar_smul_add_mem_lineSet {a : ZMod 3} (ha : a ≠ 0) (u z : Fin 5 → ZMod 3)
     (c : ZMod 3) : reflBar f (a • u + c • z) ∈ lineSet f u z := by
-  rcases zmod3_cases a with rfl | rfl | rfl
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases a with rfl | rfl | rfl
   · exact absurd rfl ha
   · exact ⟨c, by rw [one_smul]⟩
   · exact ⟨-c, (reflBar_two_smul_add u z c).symm⟩
@@ -706,8 +702,8 @@ theorem exists_inter_eq_muPt (hP : Pair G D) (hZ : Subgroup.center G = ⊥)
     φ hφ
   have hf₀d : f₀ ∈ LocalClass D d := hf₀.1
   have hf₀D : f₀ ∈ D := hf₀d.1
-  have hdf₀ : d ∈ LocalClass D f₀ := mem_localClass_symm hd hf₀d
-  have hxf₀ : x ∈ LocalClass D f₀ := mem_localClass_symm hx hf₀.2
+  have hdf₀ : d ∈ LocalClass D f₀ := LocalR3.mem_localClass_symm hd hf₀d
+  have hxf₀ : x ∈ LocalClass D f₀ := LocalR3.mem_localClass_symm hx hf₀.2
   obtain ⟨φ₀, hφ₀⟩ := exists_localQuotientEquiv_of_mem hP hd hf₀D φ hφ
   have hι₀ := isChart_of_localQuotientEquiv hP
     (Pair.starImage_injective_of_simple hP hZ hS hf₀D) φ₀ hφ₀

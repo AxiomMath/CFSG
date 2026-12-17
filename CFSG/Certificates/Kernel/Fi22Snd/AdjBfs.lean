@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.CFSGNative.Schreier.Refine
+import CFSG.Init.Data.List.Control
 
 public section
 
@@ -36,22 +37,6 @@ private theorem adjSearch_eq_loop (n : Nat) (gens : Array (Array Nat)) (root : L
     Nat.add_sub_cancel, Nat.div_one]
   rfl
 
-private theorem adjForIn_yield {β : Type} (n s : Nat) (init : β) (f : Nat → β → Id (ForInStep β))
-    (P : Nat → β → Prop)
-    (h : ∀ j < n, ∀ b, P j b → ∃ b', f (s + j) b = pure (ForInStep.yield b') ∧ P (j + 1) b')
-    (h0 : P 0 init) : P n (Id.run (forIn (List.range' s n) init f)) := by
-  induction n generalizing s init P with
-  | zero => simpa using h0
-  | succ n ih =>
-    rw [List.range'_succ, List.forIn_cons]
-    obtain ⟨b', hb, hP⟩ := h 0 (by omega) init h0
-    rw [Nat.add_zero] at hb
-    rw [hb]
-    have := ih (s + 1) b' (fun j b => P (j + 1) b) (fun j hj b hbj => by
-      obtain ⟨b'', e, p⟩ := h (j + 1) (by omega) b hbj
-      exact ⟨b'', by rw [show s + 1 + j = s + (j + 1) by omega]; exact e, p⟩) hP
-    simpa using this
-
 private theorem set!_get {α : Type} [Inhabited α] {a : Array α} {y z : Nat} {v : α}
     (hy : y < a.size) : (a.set! y v)[z]! = if y = z then v else a[z]! := by
   by_cases h : y = z
@@ -60,13 +45,6 @@ private theorem set!_get {α : Type} [Inhabited α] {a : Array α} {y z : Nat} {
     exact Array.getElem!_set!_self a y v hy
   · rw [ite_eq_right h]
     exact Array.getElem!_set!_ne a y z v h
-
-private theorem push_get_lt {a : Array Nat} {y i : Nat} (h : i < a.size) :
-    (a.push y)[i]! = a[i]! := by
-  rw [getElem!_pos (a.push y) i (by simp; omega), Array.getElem_push_lt h, getElem!_pos a i h]
-
-private theorem push_get_eq {a : Array Nat} {y : Nat} : (a.push y)[a.size]! = y := by
-  rw [getElem!_pos (a.push y) a.size (by simp), Array.getElem_push_eq]
 
 private structure Core (n : Nat) (Row : Nat → List Nat) (nbr : Array (List Nat))
     (seen : Array Bool) (queue : Array Nat) : Prop where
@@ -212,7 +190,7 @@ private theorem adjOuter_step {n : Nat} {gens : Array (Array Nat)} {Row : Nat �
       exact Array.getElem_mem hh
     have hx : queue[head]! < n := I.core.q_lt _ hxm
     have hx0 : seen[queue[head]!]! = true := (I.core.q_mem _ hx).2 hxm
-    have hF := adjForIn_yield gens.size 0 (nbr, seen, queue) (adjInner gens queue[head]!)
+    have hF := forIn_range'_yield gens.size 0 (nbr, seen, queue) (adjInner gens queue[head]!)
       (fun k s1 => InnerInv n gens Row queue[head]! seen queue k s1.1 s1.2.1 s1.2.2)
       (fun k hk s1 hs1 => by
         rw [Nat.zero_add]
@@ -285,7 +263,7 @@ theorem adjSearch_eq {n : Nat} {gens : Array (Array Nat)} {Row : Nat → List Na
       ∀ x < n, P x) :
     adjSearch n gens (Row 0) = Array.ofFn (n := n) fun x => Row x.val := by
   rw [adjSearch_eq_loop]
-  have hF := adjForIn_yield n 0 (adjInit n (Row 0)) (adjOuter gens)
+  have hF := forIn_range'_yield n 0 (adjInit n (Row 0)) (adjOuter gens)
     (fun j s => Inv n gens Row j s.1 s.2.1 s.2.2.1 s.2.2.2)
     (fun j _ s hs => by
       rw [Nat.zero_add]
@@ -318,13 +296,6 @@ theorem adjSearch_eq {n : Nat} {gens : Array (Array Nat)} {Row : Nat → List Na
     have := hF.core.nbr_row i hi (hall i hi)
     rw [getElem!_pos nbr i h1] at this
     exact this
-
-theorem strictIncr_of_pairwise : ∀ {l : List Nat}, l.Pairwise (· < ·) → strictIncr l = true
-  | [], _ => rfl
-  | [_], _ => rfl
-  | a :: b :: l, h => by
-    simp only [strictIncr, Bool.and_eq_true, decide_eq_true_eq]
-    exact ⟨List.rel_of_pairwise_cons h List.mem_cons_self, strictIncr_of_pairwise h.of_cons⟩
 
 end CFSG.KC.Fi22Snd
 

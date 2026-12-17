@@ -1,6 +1,13 @@
 module
 
 public import CFSG.LargeExtraspecial.S2OrthMinus
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_5
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_7
+import CFSG.Shared.Mathlib.LinearAlgebra.FreeModule.StrongRankCondition
 
 public section
 
@@ -61,7 +68,7 @@ theorem exists_partner_left (hq : q.polarBilin.Nondegenerate) {F : Submodule (ZM
   have hcF : c ∈ perp q F := Submodule.add_mem _ huF (Submodule.smul_mem _ _ hp₁F)
   have hpc : polar q p c = 0 := by
     rw [hcdef, polar_add_right, polar_smul_right, hpp₁, smul_eq_mul, mul_one, polar_comm,
-      zmod2_add_self]
+      Quasithin.G11.g12_add_self]
   have hp₁c : polar q p₁ c = 0 := by
     rw [hcdef, polar_add_right, polar_smul_right, polar_self_eq_zero, smul_zero, add_zero, hp₁u]
   have hc : q c = 1 := by
@@ -96,7 +103,7 @@ theorem exists_partner_right (hq : q.polarBilin.Nondegenerate) {F : Submodule (Z
     rw [hcdef, polar_add_right, polar_smul_right, polar_self_eq_zero, smul_zero, add_zero, hpu]
   have hp₁c : polar q p₁ c = 0 := by
     rw [hcdef, polar_add_right, polar_smul_right, polar_comm q p₁ p, hpp₁, smul_eq_mul, mul_one,
-      polar_comm, zmod2_add_self]
+      polar_comm, Quasithin.G11.g12_add_self]
   have hc : q c = 1 := by
     have hup : polar q u p = 0 := by rw [polar_comm, hpu]
     rw [hcdef, map_add_eq, map_smul_zmod2, hp, mul_zero, add_zero, polar_smul_right, hup,
@@ -132,7 +139,7 @@ theorem radFix_le_closure_not_isTypeA (hq : q.polarBilin.Nondegenerate)
   obtain ⟨u, huF, hpu, rfl⟩ := (mem_radFix_iff hq hp0 hp hpF).mp ht
   have hun : u ∉ (ZMod 2) ∙ p := fun h => ht1 ((eichler_eq_one_iff hq hp0 hp hpu).mpr h)
   have hqu : q u = 0 := by
-    rcases zmod2_eq_zero_or_eq_one (q u) with h | h
+    rcases A2Mod.zmodTwo_eq_zero_or_one (q u) with h | h
     · exact h
     · exact absurd hta (not_isTypeA_eichler hq hp0 hp hpu h)
   have hli : LinearIndependent (ZMod 2) ![p, u] := by
@@ -177,7 +184,7 @@ theorem radFix_le_closure_not_isTypeA (hq : q.polarBilin.Nondegenerate)
     · rw [h, hp] at hw
       exact zero_ne_one hw
   have he : eichler q p u = eichler q p u' * eichler q p (u' + u) := by
-    rw [eichler_mul hpu' hpuu', ← add_assoc, vec_add_self, zero_add]
+    rw [eichler_mul hpu' hpuu', ← add_assoc, f2_add_self, zero_add]
   rw [he]
   exact mul_mem (Subgroup.subset_closure (hmem u' hu'F hpu' hqu'))
     (Subgroup.subset_closure (hmem _ (Submodule.add_mem _ hu'F huF) hpuu' hq'))
@@ -186,7 +193,7 @@ theorem mul_self_of_mem_radFix (hq : q.polarBilin.Nondegenerate) {F : Submodule 
     {a : V} (ha0 : a ≠ 0) (ha : q a = 0) {t : V ≃ₗ[ZMod 2] V} (ht : t ∈ radFix q F a) :
     t * t = 1 := by
   obtain ⟨u, hau, rfl⟩ := (mem_pointRadical_iff hq ha0 ha).mp ht.1
-  exact eichler_mul_self hau
+  exact AS35YR.siegel_mul_self hau
 
 theorem timmesfeld_2_1_c0 (hq : q.polarBilin.Nondegenerate) {F : Submodule (ZMod 2) V}
     (hF : F ⊓ perp q F = ⊥) (h3 : 3 ≤ finrank (ZMod 2) (perp q F)) {p p₁ : V}
@@ -244,9 +251,9 @@ theorem sub_eq_of_pow_three {Y Z : M ≃ₗ[ZMod 2] M} (hY : Y * Y = 1) (hZ : Z 
   have hw0 : w = 0 := by
     have : w ∈ N ⊓ fixSpace Y ⊓ fixSpace Z := ⟨⟨hwN, mem_fixSpace.mpr hYw⟩, mem_fixSpace.mpr hZw⟩
     rwa [h0, Submodule.mem_bot] at this
-  rw [hw, add_assoc, add_eq_zero_iff_eq_neg, vec_neg] at hw0
+  rw [hw, add_assoc, add_eq_zero_iff_eq_neg, neg_eq_self'] at hw0
   nth_rewrite 2 [hw0]
-  rw [sub_add_eq_sub_sub, sub_self, zero_sub, vec_neg]
+  rw [sub_add_eq_sub_sub, sub_self, zero_sub, neg_eq_self']
 
 theorem timmesfeld_2_1_c {F : Submodule (ZMod 2) V} (hF : F ⊓ perp q F = ⊥) {m : ℕ}
     (hm : 2 ≤ m) (hdim : finrank (ZMod 2) (perp q F) = 2 * m)

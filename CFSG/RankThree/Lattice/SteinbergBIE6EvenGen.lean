@@ -40,19 +40,11 @@ theorem kernelRoots_supportChar (S : Set (Fin Tag.E6.rank)) :
   ext α
   exact and_congr_right' (supportChar_eq_one_iff S α)
 
-theorem iform_single_left_eq (j : Fin Tag.E6.rank) (α : Fin Tag.E6.rank → ℤ) :
-    iform (Pi.single j 1) α = ∑ k, Tag.E6.symmetrizedCartan j k * α k := by
-  rw [iform, Finset.sum_eq_single j]
-  · simp
-  · intro b _ hb
-    simp [hb]
-  · simp
-
 theorem iform_self_eq_sum (α : Fin Tag.E6.rank → ℤ) :
     iform α α = ∑ j, α j * iform (Pi.single j 1) α := by
   rw [iform]
   refine Finset.sum_congr rfl fun j _ => ?_
-  rw [iform_single_left_eq, Finset.mul_sum]
+  rw [StandardType.TablePThreeKG.tableZCube_iform_single, Finset.mul_sum]
   exact Finset.sum_congr rfl fun k _ => by ring
 
 theorem exists_iform_single_ne_zero {α : Fin Tag.E6.rank → ℤ} (hα : IsRoot Tag.E6 α) :
@@ -60,7 +52,7 @@ theorem exists_iform_single_ne_zero {α : Fin Tag.E6.rank → ℤ} (hα : IsRoot
   by_contra h
   push Not at h
   have e := iform_self_eq_sum α
-  rw [iform_self_E6 hα, Finset.sum_eq_zero fun j _ => by
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hα, Finset.sum_eq_zero fun j _ => by
     by_cases hj : α j = 0
     · rw [hj, zero_mul]
     · rw [h j hj, mul_zero]] at e
@@ -167,10 +159,10 @@ theorem mem_unionSimpleRoots_iff {β : Fin Tag.E6.rank → ℤ} :
         rw [hγdef, height_sub, height_single]
         omega
       have hγj : iform γ (Pi.single j 1) = -1 := by
-        have e := iform_self_E6 hβr
-        rw [hβγ, iform_add_left, iform_add_right, iform_add_right, iform_self_E6 hγ,
+        have e := HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hβr
+        rw [hβγ, iform_add_left, iform_add_right, iform_add_right, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hγ,
           iform_comm (Pi.single j 1) γ, show iform (Pi.single j 1 : Fin Tag.E6.rank → ℤ)
-            (Pi.single j 1) = 2 from iform_self_E6 (isRoot_single Tag.E6 j)] at e
+            (Pi.single j 1) = 2 from HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self (isRoot_single Tag.E6 j)] at e
         omega
       have hβΞ : β ∈ D.Ξ := D.kernelRoots_chi ▸ hβK
       have hjβ : β j ≠ 0 := by
@@ -191,13 +183,13 @@ theorem mem_unionSimpleRoots_iff {β : Fin Tag.E6.rank → ℤ} :
       have hγc : (⟦⟨γ, hγK⟩⟧ : KernelComponent D.chi) = i := by
         refine (mk_eq_of_iform_ne_zero (β := ⟨β, hβK⟩) ?_).trans hβc
         change iform γ β ≠ 0
-        rw [hβγ, iform_add_right, iform_self_E6 hγ, hγj]
+        rw [hβγ, iform_add_right, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self hγ, hγj]
         omega
       have hjc : (⟦⟨Pi.single j 1, hjK⟩⟧ : KernelComponent D.chi) = i := by
         refine (mk_eq_of_iform_ne_zero (β := ⟨β, hβK⟩) ?_).trans hβc
         change iform (Pi.single j 1) β ≠ 0
         rw [hβγ, iform_add_right, iform_comm, hγj, show iform (Pi.single j 1 : Fin Tag.E6.rank → ℤ)
-          (Pi.single j 1) = 2 from iform_self_E6 (isRoot_single Tag.E6 j)]
+          (Pi.single j 1) = 2 from HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_iform_self (isRoot_single Tag.E6 j)]
         omega
       exact hβmin γ ⟨⟨hγK, hγc⟩, hγpos⟩ (Pi.single j 1) ⟨⟨hjK, hjc⟩, by rw [height_single]; omega⟩
         hβγ
@@ -338,7 +330,7 @@ theorem map_psiAut_adjointGroup :
   have e : D.psiAut.toMonoidHom = (MulAut.conj D.psiRep).toMonoidHom.comp
       (exactEntrywiseAut Tag.E6 (iterateFrobeniusEquiv Ω 2 D.f)).toMonoidHom := rfl
   rw [e, ← Subgroup.map_map, map_exactEntrywiseAut _ (Or.inl rfl),
-    map_conj_eq_of_mem_normalizer (Subgroup.le_normalizer D.psiRep_mem_adjointGroup)]
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.le_normalizer D.psiRep_mem_adjointGroup)]
 
 @[expose] def psiC : MulAut (adjointGroup Tag.E6 Ω) :=
   ((adjointGroup Tag.E6 Ω).equivMapOfInjective D.psiAut.toMonoidHom D.psiAut.injective).trans
@@ -401,7 +393,7 @@ theorem psi_rootSL2 {β : Fin Tag.E6.rank → ℤ} (hβ : IsRoot Tag.E6 β) (A :
 theorem map_torusGroup_psiC :
     ((torusGroup Tag.E6 Ω).subgroupOf (adjointGroup Tag.E6 Ω)).map D.psiC.toMonoidHom =
       (torusGroup Tag.E6 Ω).subgroupOf (adjointGroup Tag.E6 Ω) :=
-  map_subgroupOf_adjointGroup D.coe_psiC torusGroup_le_adjointGroup
+  map_subgroupOf_adjointGroup D.coe_psiC LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
     (map_frobTwistGL_torusGroup 2 D.f D.psiRep_mem_normalizer)
 
 theorem map_rootSubgroup_psiC {α : Fin Tag.E6.rank → ℤ} (hα : IsRoot Tag.E6 α) :

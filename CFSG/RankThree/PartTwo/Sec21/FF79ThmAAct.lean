@@ -41,7 +41,7 @@ variable {G : Type} [Group G]
 @[expose] noncomputable def layerMulAut (Q : Type*) [Group Q] :
     MulAut Q →* MulAut ↥(layer Q) where
   toFun σ := (MulEquiv.subgroupMap σ (layer Q)).trans
-    (MulEquiv.subgroupCongr (WholeGroup.layer_map_mulEquiv σ))
+    (MulEquiv.subgroupCongr (Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer σ))
   map_one' := by
     ext x
     rfl
@@ -118,12 +118,6 @@ theorem Lπ_eq_one_iff (N : Subgroup G) (l : ↥(OppE 3 N)) :
 section Finite
 
 variable [Finite G]
-
-theorem coprime_three_card_opp (N : Subgroup G) : Nat.Coprime 3 (Nat.card (Opp 3 N)) := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  unfold Opp inSubgroup
-  rw [Subgroup.card_map_of_injective N.subtype_injective]
-  exact pPrimeCore_coprime_card
 
 noncomputable def kerLπEquiv (N : Subgroup G) : (Lπ N).ker ≃ Opp 3 N where
   toFun l := ⟨(l : ↥(OppE 3 N)), (Lπ_eq_one_iff N l).mp l.2⟩

@@ -61,12 +61,12 @@ theorem act_eq (v : ℕ) : Native.actD 22 (genRows 6) v = actK M6 v := by
   rw [actD_eq_actK hs (fun x hx => (hb x hx).trans_eq (pw2_eq 22)), Nat.eq_of_beq_eq_true kM]
 
 theorem vec_eq {j : ℕ} (hj : j < 891) : n6VecArr[j]! = fget V891 j 22 := by
-  obtain ⟨h1, h2⟩ := andB_eq_true.1 kV
+  obtain ⟨h1, h2⟩ := CFSG.KC.SortTree.andB_true_iff.1 kV
   rw [← Nat.eq_of_beq_eq_true h2, fget_packA (fun x hx => ((boundL_iff _ _).1 h1 x hx).trans_eq
     (pw2_eq 22)) (by rw [kSizes.1]; exact hj)]
 
 theorem tau_eq {j : ℕ} (hj : j < 1408) : o14VecArr[j]! = fget V1408 j 22 := by
-  obtain ⟨h1, h2⟩ := andB_eq_true.1 kO
+  obtain ⟨h1, h2⟩ := CFSG.KC.SortTree.andB_true_iff.1 kO
   rw [← Nat.eq_of_beq_eq_true h2, fget_packA (fun x hx => ((boundL_iff _ _).1 h1 x hx).trans_eq
     (pw2_eq 22)) (by rw [kSizes.2]; exact hj)]
 

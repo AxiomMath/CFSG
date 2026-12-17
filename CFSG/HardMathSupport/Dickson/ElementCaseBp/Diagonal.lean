@@ -160,7 +160,7 @@ theorem exists_diagonal_component_of_pow_mem_center [Finite Y] {p : ℕ} (hp : p
         (IsSubnormal.step inf_le_right hN3 (IsSubnormal.refl C))
     have h1 : IsSubnormal (Δ.subgroupOf C) ⊤ :=
       (CFSG.ComponentClassification.LBalance.subnormal_subgroupOf_iff hΔC).mpr hchain
-    exact CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain h1
+    exact IsSubnormal.mathlib h1
       Subgroup.IsSubnormal.top
   ·
     have h1 : Nat.card Δ = ψ.ker.index := by

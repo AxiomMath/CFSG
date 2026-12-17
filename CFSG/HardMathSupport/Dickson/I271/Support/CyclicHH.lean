@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.SteinbergCBHHBTheoremB
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -9,14 +10,6 @@ namespace CFSG.HardMathSupport.Dickson.I271
 section LinAlg
 
 variable {F : Type*} [Field F] {V : Type*} [AddCommGroup V] [Module F V] [FiniteDimensional F V]
-
-theorem sq_eq_zero_of_isNilpotent (hV : Module.finrank F V = 2) {N : Module.End F V}
-    (hN : IsNilpotent N) : N ^ 2 = 0 := by
-  have h := (LinearMap.isNilpotent_iff_charpoly N).1 hN
-  rw [hV] at h
-  have h2 := LinearMap.aeval_self_charpoly N
-  rw [h] at h2
-  simpa using h2
 
 omit [FiniteDimensional F V] in
 theorem exists_eq_add_smul_of_commute (hV : Module.finrank F V = 2) {N : Module.End F V}

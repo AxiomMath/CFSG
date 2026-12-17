@@ -31,7 +31,7 @@ theorem ggLieSmallFormA8Plane3_F4
   obtain ⟨f, hf, hqf⟩ := hq
   have hO := CFSG.ComponentClassification.CatLeafProof.lieOrderFormulasInput
   have hc := CFSG.OddStandard.HigherRank.YamadaG23.y6f4a_card_psl_four_two hO hA3
-  have hsolv := CFSG.LocalAnalysis.ComponentInitial.not_isSolvable_of_isQuasisimple hR
+  have hsolv := RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hR
   have hρΨ := ggLieF4Plane_image_eq hH i
   rcases ggLieF4Plane_shape hH i with hs | hs | hs
   · rcases ggLieF4Plane_recogA1 hH hf hqf i hs hρΨ with hS | hX

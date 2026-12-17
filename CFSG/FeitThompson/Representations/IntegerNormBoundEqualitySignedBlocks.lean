@@ -5,6 +5,7 @@ public import CFSG.FeitThompson.Representations.NormalCoreCharacterVanishing
 import CFSG.FeitThompson.Representations.VirtualCharacterIntegerCoefficients
 import CFSG.FeitThompson.Representations.ArrayProjectionEnergySaturation
 import CFSG.FeitThompson.Representations.DisjointAntirealBlocksOrthogonal
+import CFSG.Shared.FeitThompson.Representations.ClassFunctionCauchySchwarzProjection
 
 public section
 
@@ -16,10 +17,6 @@ namespace CFSG.FeitThompson
 open ComplexConjugate CauchySchwarzProjection
 
 variable {G : Type*} [Fintype G]
-
-theorem CauchySchwarzProjection.classFunInner_eq_cfInner (f h : G → ℂ) :
-    classFunInner f h = cfInner f h := by
-  rw [classFunInner_apply, cfInner_def, Nat.card_eq_fintype_card]
 
 theorem int_self_eq_sq_iff {a : ℤ} : a = a ^ 2 ↔ a = 0 ∨ a = 1 := by
   refine ⟨fun h => ?_, fun h => by rcases h with h | h <;> rw [h] <;> ring⟩

@@ -5,6 +5,8 @@ import CFSG.RankThree.PartTwo.Sec13.Item13Models
 import CFSG.RankThree.PartTwo.KFacts.AutKindsUnique
 public import CFSG.RankThree.PartTwo.Sec14.Item148StepQuot
 public import CFSG.RankThree.PartTwo.Sec14.Item148Steps
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.RankThree.PartTwo.Sec14.Item147
 
 public section
 
@@ -19,16 +21,12 @@ section Delta
 
 variable {A : Subgroup G} {LB : Subgroup G → Subgroup G}
 
-omit [Finite G] in
-theorem deltaZero_mono148 {S T : Subgroup G} (h : S ≤ T) : deltaZero A LB S ≤ deltaZero A LB T :=
-  sSup_le fun _ hQ => le_deltaZero hQ.1 (hQ.2.trans h)
-
 theorem deltaZero_eq_sup_of_img148_le {Y K S : Subgroup G} [(ker148 A Y).Normal]
     (hXK : img148 A Y (deltaZero A LB Y) ≤ img148 A Y K) (hKS : K ≤ deltaZero A LB S)
     (hSY : S ≤ Y) :
     deltaZero A LB Y = pPrimeCoreOf 3 (deltaZero A LB Y) ⊔ deltaZero A LB S := by
   set X := deltaZero A LB Y with hXdef
-  have hSX : deltaZero A LB S ≤ X := deltaZero_mono148 hSY
+  have hSX : deltaZero A LB S ≤ X := deltaZero_mono hSY
   refine le_antisymm (fun x hx => ?_) (sup_le (pPrimeCoreOf_le 3 X) hSX)
   have hxY : x ∈ Y := deltaZero_le Y hx
   have hxM : x ∈ Y ⊔ A := Subgroup.mem_sup_left hxY
@@ -71,7 +69,7 @@ theorem case148Two_of_img148_eq {e : G} {K Le : Subgroup G}
   have hKH : K ≤ deltaZero A (lB A)
       (Y ⊓ Subgroup.normalizer (Subgroup.zpowers e : Set G)) := by
     rw [hKΔ]
-    refine deltaZero_mono148 (hKY.trans (inf_le_inf_left _ ?_))
+    refine deltaZero_mono (hKY.trans (inf_le_inf_left _ ?_))
     refine le_trans (fun x hx => ?_) (Subgroup.centralizer_le_normalizer _)
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
     exact hx
@@ -119,7 +117,7 @@ theorem case148Three_of_img148_eq {c : G} {L : Subgroup G} (h : Sec14Std G A c L
   · refine ⟨c', e, L', hc'Ω, hL'A, hJ2, hB.1 heB, he1, hd, ?_, ?_⟩
     · have hKS : K ≤ deltaZero A (lB A) (Y ⊓ Subgroup.centralizer ({e} : Set G)) := by
         rw [hKΔ]
-        exact deltaZero_mono148 hKY
+        exact deltaZero_mono hKY
       exact deltaZero_eq_sup_of_img148_le hXK.le hKS inf_le_left
     · rcases htype with h7 | h7
       · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl h7))))
@@ -192,7 +190,7 @@ theorem isLThreeEpsAt_of_isoLThreePi148 {X : Type} [Group X] [Nontrivial X] [Gro
           simp at hq
         · exact le_trans hp.out.two_le (Nat.le_self_pow (by omega) _)
       omega
-    obtain ⟨rfl, rfl⟩ := eq_two_one_of_pow_eq_two hp.out hpe
+    obtain ⟨rfl, rfl⟩ := eq_of_pow_eq_two hp.out hpe
     have := isSolvable_projSU_two
     have hsol : Group.IsSolvable X :=
       Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective

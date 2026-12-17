@@ -66,7 +66,7 @@ theorem SG.exists_sl2_commuting (F V : Type) [Field F] [Finite F] [CharP F 2] [A
     simp only [mul_apply_eq_comp, map_add, hg1, Fr.La_apply_incl,
       Fr.La_apply_of_coords_eq_zero B hr, Fr.La_apply_of_coords_eq_zero B (hperp r hr),
       Matrix.mul_assoc]
-  have := CFSG.LocalAnalysis.RankThreeUC.S15.K421SpSLProof.isSimpleGroup_sl2_charTwo hF
+  have := isSimpleGroup_SL_two_of_charTwo hF
   obtain ⟨e⟩ : Nonempty (SL(2, F) ≃* Fr.La.range) := ⟨MonoidHom.ofInjective Fr.La_injective⟩
   have hsA : IsSimpleGroup Fr.La.range := e.symm.isSimpleGroup
   have hnc : ∃ a b : Fr.La.range, a * b ≠ b * a := by

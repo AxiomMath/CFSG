@@ -3,6 +3,11 @@ module
 public import CFSG.Quasithin.H13.QRCPairLift
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldFullAutomorphism
 public import CFSG.Quasithin.H13.QRCBenderModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -117,8 +122,8 @@ theorem bender_section_setup (hns : ¬ Group.IsSolvable H) (T : Sylow 2 H)
     obtain ⟨n, hn⟩ := T.isPGroup ⟨v, hVT hvV⟩
     have hvn : v ^ 2 ^ n = 1 := congrArg Subtype.val hn
     have h1 : QuotientGroup.mk' (CFSG.Open.pCore 2 H) v = 1 :=
-      eq_one_of_mem_odd (Y := J.map (QuotientGroup.mk' (CFSG.Open.pCore 2 H))) hodd
-        (mem_map_of_mem _ hvJ) (k := n) (by rw [← map_pow, hvn, map_one])
+      eq_one_of_mem_odd (D := J.map (QuotientGroup.mk' (CFSG.Open.pCore 2 H))) hodd
+        (mem_map_of_mem _ hvJ) (a := n) (by rw [← map_pow, hvn, map_one])
     rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
     exact mem_inf.2 ⟨hvV, hQR ▸ h1⟩
   have hEcard : Nat.card ↥(V.map π) = (V ⊓ Q).relIndex V := by
@@ -127,7 +132,7 @@ theorem bender_section_setup (hns : ¬ Group.IsSolvable H) (T : Sylow 2 H)
     le_normalizer.trans (normalizer_le_normalizer_map_characteristic M (pCore 2 M))
   have hEO : V.map π ≤ inSubgroup (pCore 2) (M.map π) := by
     refine (map_mono hVM).trans (le_inSubgroup_pCore (map_mono (map_subtype_le _)) ?_ ?_)
-    · refine le_normalizer_of_forall_conj_mem ?_
+    · refine le_normalizer_of_forall_conj ?_
       rintro _ ⟨m, hm, rfl⟩ _ ⟨o, ho, rfl⟩
       refine ⟨m * o * m⁻¹, (mem_normalizer_iff.mp (hMO hm) o).mp ho, ?_⟩
       rw [map_mul, map_mul, map_inv]
@@ -170,12 +175,6 @@ theorem sl2_map_mem_upperUnipotent (σ : RingAut k) {g : SL(2, k)}
     Matrix.SpecialLinearGroup.map σ.toRingHom g ∈ sl2UpperUnipotentSubgroup k := by
   obtain ⟨x, rfl⟩ := hg
   exact ⟨Multiplicative.ofAdd (σ x.toAdd), (sl2_map_upperUnipotent σ x.toAdd).symm⟩
-
-theorem splitTorusSLHom_injective : Function.Injective (splitTorusSLHom k) := by
-  intro a b h
-  have h1 := congrArg (fun g : SL(2, k) => (g : Matrix (Fin 2) (Fin 2) k) 0 0) h
-  simp only [coe_splitTorusSLHom] at h1
-  exact Units.ext (by simpa using h1)
 
 theorem commutator_mem_of_sup_abelian {G : Type*} [Group G] {U T : Subgroup G}
     (hTN : T ≤ normalizer (U : Set G)) (hT : ∀ t ∈ T, ∀ s ∈ T, t * s = s * t)
@@ -353,12 +352,12 @@ theorem semilinearCoord_right_eq_one (hcard : Nat.card k = 2 ^ n) (θ : K ≃* S
     set t := splitTorusSLHom k a with htdef
     have htB : t ∈ sl2Borel k := by
       rw [← sl2_upperUnipotent_sup_torus (k := k)]
-      exact mem_sup_right ⟨a, rfl⟩
+      exact Subgroup.mem_sup_right ⟨a, rfl⟩
     have h1 := hB (θ.symm t) (by rwa [MulEquiv.apply_symm_apply])
     rw [map_mul, map_inv, hspec, MulEquiv.apply_symm_apply] at h1
     have hσt : Matrix.SpecialLinearGroup.map σ.toRingHom t ∈ sl2Borel k := by
       rw [htdef, sl2_map_splitTorus, ← sl2_upperUnipotent_sup_torus (k := k)]
-      exact mem_sup_right ⟨_, rfl⟩
+      exact Subgroup.mem_sup_right ⟨_, rfl⟩
     have h2 := commutator_mem_of_sup_abelian (U := sl2UpperUnipotentSubgroup k)
       (T := (splitTorusSLHom k).range)
       (by
@@ -378,7 +377,7 @@ theorem semilinearCoord_right_eq_one (hcard : Nat.card k = 2 ^ n) (θ : K ≃* S
     have h5 : splitTorusSLHom k (Units.map σ.toRingHom.toMonoidHom a * a⁻¹) ∈
         sl2UpperUnipotentSubgroup k ⊓ (splitTorusSLHom k).range := ⟨h3, _, rfl⟩
     rw [sl2_upperUnipotent_inf_torus (k := k), mem_bot, ← map_one (splitTorusSLHom k)] at h5
-    have h6 := mul_inv_eq_one.1 (splitTorusSLHom_injective h5)
+    have h6 := mul_inv_eq_one.1 (ShultStronglyClosedTI.OddPrimeInverters.splitTorusSLHom_injective h5)
     exact congrArg Units.val h6
   apply RingEquiv.ext
   intro y

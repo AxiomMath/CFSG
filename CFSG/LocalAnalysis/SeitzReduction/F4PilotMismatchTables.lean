@@ -5,6 +5,7 @@ import Mathlib.Tactic.Zify
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Tactic.Positivity.Finset
 import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Algebra.Homology.HasNoLoop
 
 public section
 
@@ -83,18 +84,6 @@ theorem ordSU_five (q : ℕ) :
 theorem ordSp_two (q : ℕ) : ordSp 2 q = q ^ 4 * ((q ^ 2 - 1) * (q ^ 4 - 1)) := by
   rw [ordSp, Finset.prod_Icc_succ_top (by norm_num), Finset.Icc_self, Finset.prod_singleton]
   norm_num
-
-private theorem cast_pow_sub_one {q : ℕ} (hq : 1 ≤ q) (j : ℕ) :
-    ((q ^ j - 1 : ℕ) : ℤ) = (q : ℤ) ^ j - 1 := by
-  rw [Nat.cast_sub (Nat.one_le_pow _ _ hq)]
-  push_cast
-  ring
-
-private theorem cast_add_two_pow_sub_one (p j : ℕ) :
-    (((p + 2) ^ j - 1 : ℕ) : ℤ) = ((p : ℤ) + 2) ^ j - 1 := by
-  rw [cast_pow_sub_one (by omega)]
-  push_cast
-  ring
 
 private theorem pow_two_pow (q j : ℕ) : (q ^ 2) ^ j = q ^ (2 * j) := (pow_mul q 2 j).symm
 

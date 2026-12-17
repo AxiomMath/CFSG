@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Stroth77.Types120
 public import Mathlib.RingTheory.Coprime.Lemmas
+import CFSG.Shared.CGT.Stroth77.TorusMat
 
 public section
 
@@ -17,14 +18,6 @@ theorem int_modEq_of_mul_three_pow (d e : ℕ) {a b : ℤ}
     exact h23.pow_left.pow_right
   rw [← Int.mul_sub] at h
   exact hcop.dvd_of_dvd_mul_left (by simpa [mul_comm] using h)
-
-theorem MatEq.of_three_pow_witness {k : Fin 3 → ℕ} {A B W : IntMat} (d : ℕ)
-    (h : ∀ i j, 3 ^ d * (A i j - B i j) = 2 ^ k i * W i j) : MatEq k A B := by
-  intro i j
-  apply int_modEq_of_mul_three_pow d (k i)
-  rw [Int.modEq_iff_dvd]
-  refine ⟨-W i j, ?_⟩
-  linear_combination (-1 : ℤ) * h i j
 
 
 namespace Type121
@@ -111,7 +104,7 @@ theorem uv_sq {m : ℕ} {i F G N K : ℤ} (h : Data m i F G N K) :
   have hG' : 3 * G + 7 = 4 * K * K := by rw [hG]; ring
   have h0 : (2 : ℤ) ^ m = 2 * K := hN.symm
   have h1 : (2 : ℤ) ^ (m + 1) = 4 * K := by rw [pow_succ, h0]; ring
-  refine MatEq.of_three_pow_witness (k := k m) 3 (W := !![49152 * K ^ 5 - 6144 * K ^ 4 + 62976 * K ^ 3 - 5568 * K ^ 2 + 2352 * K - 168, -524288 * K ^ 7 + 16384 * K ^ 6 - 731136 * K ^ 5 + 3072 * K ^ 4 - 38976 * K ^ 3 + 1296 * K ^ 2 - 520 * K + 38, -8388608 * K ^ 9 + 1048576 * K ^ 8 - 15990784 * K ^ 7 + 1343488 * K ^ 6 - 1443840 * K ^ 5 + 119808 * K ^ 4 - 44992 * K ^ 3 + 3680 * K ^ 2 - 476 * K + 38; 46080 * K ^ 3 - 2592 * K ^ 2 + 1386 * K - 81, -491520 * K ^ 5 - 18432 * K ^ 4 - 16032 * K ^ 3 - 522 * K ^ 2 + 195 * K, -7864320 * K ^ 7 + 442368 * K ^ 6 - 162816 * K ^ 5 + 3072 * K ^ 4 - 6432 * K ^ 3 + 1488 * K ^ 2 - 282 * K + 57; -4608 * K ^ 3 - 144 * K + 27, 49152 * K ^ 5 + 4608 * K ^ 4 - 1536 * K ^ 3 - 144 * K ^ 2 - 96 * K - 9, 786432 * K ^ 7 - 270336 * K ^ 5 - 21504 * K ^ 4 + 9312 * K ^ 3 - 3306 * K ^ 2 + 795 * K - 84]) ?_
+  refine MatEq.of_three_pow_mul_witness (k := k m) 3 (W := !![49152 * K ^ 5 - 6144 * K ^ 4 + 62976 * K ^ 3 - 5568 * K ^ 2 + 2352 * K - 168, -524288 * K ^ 7 + 16384 * K ^ 6 - 731136 * K ^ 5 + 3072 * K ^ 4 - 38976 * K ^ 3 + 1296 * K ^ 2 - 520 * K + 38, -8388608 * K ^ 9 + 1048576 * K ^ 8 - 15990784 * K ^ 7 + 1343488 * K ^ 6 - 1443840 * K ^ 5 + 119808 * K ^ 4 - 44992 * K ^ 3 + 3680 * K ^ 2 - 476 * K + 38; 46080 * K ^ 3 - 2592 * K ^ 2 + 1386 * K - 81, -491520 * K ^ 5 - 18432 * K ^ 4 - 16032 * K ^ 3 - 522 * K ^ 2 + 195 * K, -7864320 * K ^ 7 + 442368 * K ^ 6 - 162816 * K ^ 5 + 3072 * K ^ 4 - 6432 * K ^ 3 + 1488 * K ^ 2 - 282 * K + 57; -4608 * K ^ 3 - 144 * K + 27, 49152 * K ^ 5 + 4608 * K ^ 4 - 1536 * K ^ 3 - 144 * K ^ 2 - 96 * K - 9, 786432 * K ^ 7 - 270336 * K ^ 5 - 21504 * K ^ 4 + 9312 * K ^ 3 - 3306 * K ^ 2 + 795 * K - 84]) ?_
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [k, h0, h1, uvM, tM, uvA, ρM, ofCols_apply, Matrix.mul_apply,
@@ -137,7 +130,7 @@ theorem t_sq {m : ℕ} {i F G N K : ℤ} (h : Data m i F G N K) :
   have hG' : 3 * G + 7 = 4 * K * K := by rw [hG]; ring
   have h0 : (2 : ℤ) ^ m = 2 * K := hN.symm
   have h1 : (2 : ℤ) ^ (m + 1) = 4 * K := by rw [pow_succ, h0]; ring
-  refine MatEq.of_three_pow_witness (k := k m) 2 (W := !![3072 * K ^ 3 - 2064 * K - 72, -65536 * K ^ 5 + 512 * K ^ 4 + 54272 * K ^ 3 + 656 * K ^ 2 + 1760 * K + 20, -49152 * K ^ 5 - 1536 * K ^ 4 + 27648 * K ^ 3 + 2832 * K ^ 2 + 948 * K + 18; -576 * K - 9, 16896 * K ^ 3 - 288 * K ^ 2 + 609 * K - 9, 7680 * K ^ 3 + 672 * K ^ 2 + 240 * K + 3; -1152 * K - 18, 29184 * K ^ 3 + 912 * K, 17664 * K ^ 3 + 1056 * K ^ 2 + 633 * K - 3]) ?_
+  refine MatEq.of_three_pow_mul_witness (k := k m) 2 (W := !![3072 * K ^ 3 - 2064 * K - 72, -65536 * K ^ 5 + 512 * K ^ 4 + 54272 * K ^ 3 + 656 * K ^ 2 + 1760 * K + 20, -49152 * K ^ 5 - 1536 * K ^ 4 + 27648 * K ^ 3 + 2832 * K ^ 2 + 948 * K + 18; -576 * K - 9, 16896 * K ^ 3 - 288 * K ^ 2 + 609 * K - 9, 7680 * K ^ 3 + 672 * K ^ 2 + 240 * K + 3; -1152 * K - 18, 29184 * K ^ 3 + 912 * K, 17664 * K ^ 3 + 1056 * K ^ 2 + 633 * K - 3]) ?_
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [k, h0, h1, tM, uvA, ρM, ofCols_apply, Matrix.mul_apply,
@@ -163,7 +156,7 @@ theorem uv_comm_t {m : ℕ} {i F G N K : ℤ} (h : Data m i F G N K) :
   have hG' : 3 * G + 7 = 4 * K * K := by rw [hG]; ring
   have h0 : (2 : ℤ) ^ m = 2 * K := hN.symm
   have h1 : (2 : ℤ) ^ (m + 1) = 4 * K := by rw [pow_succ, h0]; ring
-  refine MatEq.of_three_pow_witness (k := k m) 3 (W := !![98304 * K ^ 5 - 12288 * K ^ 4 + 112128 * K ^ 3 - 11136 * K ^ 2 + 3408 * K - 228, -2097152 * K ^ 7 + 262144 * K ^ 6 - 2457600 * K ^ 5 + 245760 * K ^ 4 - 129024 * K ^ 3 + 12288 * K ^ 2 - 1804 * K + 152, -3670016 * K ^ 7 + 294912 * K ^ 6 + 2270208 * K ^ 5 - 125952 * K ^ 4 + 78624 * K ^ 3 + 768 * K ^ 2 + 128 * K + 156; 92160 * K ^ 3 - 5184 * K ^ 2 + 4500 * K - 108, -1966080 * K ^ 5 + 110592 * K ^ 4 - 159744 * K ^ 3 + 6336 * K ^ 2 - 3099 * K + 90, -73728 * K ^ 5 - 93696 * K ^ 4 - 40896 * K ^ 3 - 3012 * K ^ 2 - 1206 * K + 48; -9216 * K ^ 3 - 2016 * K, 196608 * K ^ 5 + 65280 * K ^ 3 - 576 * K ^ 2 + 1794 * K - 18, 1916928 * K ^ 5 - 104448 * K ^ 4 + 103680 * K ^ 3 - 768 * K ^ 2 + 1395 * K + 24]) ?_
+  refine MatEq.of_three_pow_mul_witness (k := k m) 3 (W := !![98304 * K ^ 5 - 12288 * K ^ 4 + 112128 * K ^ 3 - 11136 * K ^ 2 + 3408 * K - 228, -2097152 * K ^ 7 + 262144 * K ^ 6 - 2457600 * K ^ 5 + 245760 * K ^ 4 - 129024 * K ^ 3 + 12288 * K ^ 2 - 1804 * K + 152, -3670016 * K ^ 7 + 294912 * K ^ 6 + 2270208 * K ^ 5 - 125952 * K ^ 4 + 78624 * K ^ 3 + 768 * K ^ 2 + 128 * K + 156; 92160 * K ^ 3 - 5184 * K ^ 2 + 4500 * K - 108, -1966080 * K ^ 5 + 110592 * K ^ 4 - 159744 * K ^ 3 + 6336 * K ^ 2 - 3099 * K + 90, -73728 * K ^ 5 - 93696 * K ^ 4 - 40896 * K ^ 3 - 3012 * K ^ 2 - 1206 * K + 48; -9216 * K ^ 3 - 2016 * K, 196608 * K ^ 5 + 65280 * K ^ 3 - 576 * K ^ 2 + 1794 * K - 18, 1916928 * K ^ 5 - 104448 * K ^ 4 + 103680 * K ^ 3 - 768 * K ^ 2 + 1395 * K + 24]) ?_
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [k, h0, h1, uvM, tM, uvA, ρM, ofCols_apply, Matrix.mul_apply,
@@ -189,7 +182,7 @@ theorem rho_cube {m : ℕ} {i F G N K : ℤ} (h : Data m i F G N K) :
   have hG' : 3 * G + 7 = 4 * K * K := by rw [hG]; ring
   have h0 : (2 : ℤ) ^ m = 2 * K := hN.symm
   have h1 : (2 : ℤ) ^ (m + 1) = 4 * K := by rw [pow_succ, h0]; ring
-  refine MatEq.of_three_pow_witness (k := k m) 0 (W := !![0, 0, 0; 0, 0, 0; 0, 0, 0]) ?_
+  refine MatEq.of_three_pow_mul_witness (k := k m) 0 (W := !![0, 0, 0; 0, 0, 0; 0, 0, 0]) ?_
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [k, h0, h1, ρM, ofCols_apply, Matrix.mul_apply,
@@ -204,7 +197,7 @@ theorem u_sq {m : ℕ} {i F G N K : ℤ} (h : Data m i F G N K) :
   have hG' : 3 * G + 7 = 4 * K * K := by rw [hG]; ring
   have h0 : (2 : ℤ) ^ m = 2 * K := hN.symm
   have h1 : (2 : ℤ) ^ (m + 1) = 4 * K := by rw [pow_succ, h0]; ring
-  refine MatEq.of_three_pow_witness (k := k m) 0 (W := !![0, 0, 0; 0, 0, 0; 0, 0, 0]) ?_
+  refine MatEq.of_three_pow_mul_witness (k := k m) 0 (W := !![0, 0, 0; 0, 0, 0; 0, 0, 0]) ?_
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [k, h0, h1, uM, uMat, ofCols_apply, Matrix.mul_apply,
@@ -219,7 +212,7 @@ theorem u_rho {m : ℕ} {i F G N K : ℤ} (h : Data m i F G N K) :
   have hG' : 3 * G + 7 = 4 * K * K := by rw [hG]; ring
   have h0 : (2 : ℤ) ^ m = 2 * K := hN.symm
   have h1 : (2 : ℤ) ^ (m + 1) = 4 * K := by rw [pow_succ, h0]; ring
-  refine MatEq.of_three_pow_witness (k := k m) 0 (W := !![0, 32 * K, 0; 0, 0, 0; 0, 0, 0]) ?_
+  refine MatEq.of_three_pow_mul_witness (k := k m) 0 (W := !![0, 32 * K, 0; 0, 0, 0; 0, 0, 0]) ?_
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [k, h0, h1, ρM, uM, uMat, ofCols_apply, Matrix.mul_apply,
@@ -238,7 +231,7 @@ theorem uv_rho {m : ℕ} {i F G N K : ℤ} (h : Data m i F G N K) :
   have hG' : 3 * G + 7 = 4 * K * K := by rw [hG]; ring
   have h0 : (2 : ℤ) ^ m = 2 * K := hN.symm
   have h1 : (2 : ℤ) ^ (m + 1) = 4 * K := by rw [pow_succ, h0]; ring
-  refine MatEq.of_three_pow_witness (k := k m) 2 (W := !![0, 0, -8192 * K ^ 5 + 1024 * K ^ 4 - 12032 * K ^ 3 + 928 * K ^ 2 - 1520 * K + 10; 0, 0, -768 * K ^ 3 - 312 * K; 0, 0, -8448 * K ^ 3 + 432 * K ^ 2 - 831 * K + 9]) ?_
+  refine MatEq.of_three_pow_mul_witness (k := k m) 2 (W := !![0, 0, -8192 * K ^ 5 + 1024 * K ^ 4 - 12032 * K ^ 3 + 928 * K ^ 2 - 1520 * K + 10; 0, 0, -768 * K ^ 3 - 312 * K; 0, 0, -8448 * K ^ 3 + 432 * K ^ 2 - 831 * K + 9]) ?_
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [k, h0, h1, uvM, tM, uvA, ρM, ofCols_apply, Matrix.mul_apply,
@@ -264,7 +257,7 @@ theorem t_rho {m : ℕ} {i F G N K : ℤ} (h : Data m i F G N K) :
   have hG' : 3 * G + 7 = 4 * K * K := by rw [hG]; ring
   have h0 : (2 : ℤ) ^ m = 2 * K := hN.symm
   have h1 : (2 : ℤ) ^ (m + 1) = 4 * K := by rw [pow_succ, h0]; ring
-  refine MatEq.of_three_pow_witness (k := k m) 3 (W := !![1728 * K - 108, 1835008 * K ^ 7 - 114688 * K ^ 6 - 4451328 * K ^ 5 + 285696 * K ^ 4 - 234336 * K ^ 3 + 8976 * K ^ 2 - 2920 * K - 2, -1835008 * K ^ 7 + 114688 * K ^ 6 + 4426752 * K ^ 5 - 282624 * K ^ 4 + 299616 * K ^ 3 - 11376 * K ^ 2 + 4876 * K + 140; 864 * K - 54, -1646592 * K ^ 5 + 144384 * K ^ 4 - 103488 * K ^ 3 + 6090 * K ^ 2 - 1626 * K + 51, 1646592 * K ^ 5 - 144384 * K ^ 4 + 128832 * K ^ 3 - 7386 * K ^ 2 + 2391 * K + 30; 432 * K - 27, -1744896 * K ^ 5 + 109056 * K ^ 4 - 72192 * K ^ 3 + 1920 * K ^ 2 - 552 * K - 33, 1744896 * K ^ 5 - 109056 * K ^ 4 + 95232 * K ^ 3 - 3216 * K ^ 2 + 1245 * K + 60]) ?_
+  refine MatEq.of_three_pow_mul_witness (k := k m) 3 (W := !![1728 * K - 108, 1835008 * K ^ 7 - 114688 * K ^ 6 - 4451328 * K ^ 5 + 285696 * K ^ 4 - 234336 * K ^ 3 + 8976 * K ^ 2 - 2920 * K - 2, -1835008 * K ^ 7 + 114688 * K ^ 6 + 4426752 * K ^ 5 - 282624 * K ^ 4 + 299616 * K ^ 3 - 11376 * K ^ 2 + 4876 * K + 140; 864 * K - 54, -1646592 * K ^ 5 + 144384 * K ^ 4 - 103488 * K ^ 3 + 6090 * K ^ 2 - 1626 * K + 51, 1646592 * K ^ 5 - 144384 * K ^ 4 + 128832 * K ^ 3 - 7386 * K ^ 2 + 2391 * K + 30; 432 * K - 27, -1744896 * K ^ 5 + 109056 * K ^ 4 - 72192 * K ^ 3 + 1920 * K ^ 2 - 552 * K - 33, 1744896 * K ^ 5 - 109056 * K ^ 4 + 95232 * K ^ 3 - 3216 * K ^ 2 + 1245 * K + 60]) ?_
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [k, h0, h1, uvM, tM, uvA, ρM, ofCols_apply, Matrix.mul_apply,
@@ -290,7 +283,7 @@ theorem uv_comm_u {m : ℕ} {i F G N K : ℤ} (h : Data m i F G N K) :
   have hG' : 3 * G + 7 = 4 * K * K := by rw [hG]; ring
   have h0 : (2 : ℤ) ^ m = 2 * K := hN.symm
   have h1 : (2 : ℤ) ^ (m + 1) = 4 * K := by rw [pow_succ, h0]; ring
-  refine MatEq.of_three_pow_witness (k := k m) 2 (W := !![0, 8192 * K ^ 5 - 1024 * K ^ 4 + 11264 * K ^ 3 - 1120 * K ^ 2 + 344 * K - 16, 303104 * K ^ 5 - 19456 * K ^ 4 + 1664 * K ^ 3 - 352 * K ^ 2 - 208 * K + 8; 0, 7680 * K ^ 3 - 432 * K ^ 2 + 519 * K - 9, 768 * K ^ 3 + 312 * K; 0, -768 * K ^ 3 - 312 * K, -7680 * K ^ 3 + 432 * K ^ 2 - 519 * K + 9]) ?_
+  refine MatEq.of_three_pow_mul_witness (k := k m) 2 (W := !![0, 8192 * K ^ 5 - 1024 * K ^ 4 + 11264 * K ^ 3 - 1120 * K ^ 2 + 344 * K - 16, 303104 * K ^ 5 - 19456 * K ^ 4 + 1664 * K ^ 3 - 352 * K ^ 2 - 208 * K + 8; 0, 7680 * K ^ 3 - 432 * K ^ 2 + 519 * K - 9, 768 * K ^ 3 + 312 * K; 0, -768 * K ^ 3 - 312 * K, -7680 * K ^ 3 + 432 * K ^ 2 - 519 * K + 9]) ?_
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [k, h0, h1, uvM, tM, uvA, ρM, uM, uMat, ofCols_apply, Matrix.mul_apply,
@@ -316,7 +309,7 @@ theorem t_u {m : ℕ} {i F G N K : ℤ} (h : Data m i F G N K) :
   have hG' : 3 * G + 7 = 4 * K * K := by rw [hG]; ring
   have h0 : (2 : ℤ) ^ m = 2 * K := hN.symm
   have h1 : (2 : ℤ) ^ (m + 1) = 4 * K := by rw [pow_succ, h0]; ring
-  refine MatEq.of_three_pow_witness (k := k m) 3 (W := !![-3456 * K + 108, 1835008 * K ^ 7 - 114688 * K ^ 6 - 4451328 * K ^ 5 + 285696 * K ^ 4 - 229728 * K ^ 3 + 10704 * K ^ 2 - 2776 * K - 110, 24576 * K ^ 5 - 3072 * K ^ 4 - 76800 * K ^ 3 + 5856 * K ^ 2 - 2316 * K - 84; -864 * K + 54, -1646592 * K ^ 5 + 144384 * K ^ 4 - 121920 * K ^ 3 + 7242 * K ^ 2 - 2202 * K - 21, -43776 * K ^ 3 + 2448 * K ^ 2 - 1341 * K - 45; -432 * K + 27, -1744896 * K ^ 5 + 109056 * K ^ 4 - 81408 * K ^ 3 + 2496 * K ^ 2 - 840 * K - 69, -32256 * K ^ 3 + 1872 * K ^ 2 - 981 * K - 9]) ?_
+  refine MatEq.of_three_pow_mul_witness (k := k m) 3 (W := !![-3456 * K + 108, 1835008 * K ^ 7 - 114688 * K ^ 6 - 4451328 * K ^ 5 + 285696 * K ^ 4 - 229728 * K ^ 3 + 10704 * K ^ 2 - 2776 * K - 110, 24576 * K ^ 5 - 3072 * K ^ 4 - 76800 * K ^ 3 + 5856 * K ^ 2 - 2316 * K - 84; -864 * K + 54, -1646592 * K ^ 5 + 144384 * K ^ 4 - 121920 * K ^ 3 + 7242 * K ^ 2 - 2202 * K - 21, -43776 * K ^ 3 + 2448 * K ^ 2 - 1341 * K - 45; -432 * K + 27, -1744896 * K ^ 5 + 109056 * K ^ 4 - 81408 * K ^ 3 + 2496 * K ^ 2 - 840 * K - 69, -32256 * K ^ 3 + 1872 * K ^ 2 - 981 * K - 9]) ?_
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [k, h0, h1, uvM, tM, uvA, ρM, uM, uMat, ofCols_apply, Matrix.mul_apply,
@@ -401,7 +394,7 @@ theorem uv_sq {m : ℕ} {i F G N K J : ℤ} (h : Data m i F G N K J) :
   have hG' : 3 * G + 7 = 16 * J * J := by rw [hG]; ring
   have h0 : (2 : ℤ) ^ m = 4 * J := by rw [← hN]; ring
   have h1 : (2 : ℤ) ^ (m + 1) = 8 * J := by rw [pow_succ, h0]; ring
-  refine MatEq.of_three_pow_witness (k := k m) 4 (W := !![4718592 * J ^ 5 + 737280 * J ^ 4 + 1511424 * J ^ 3 - 5760 * J ^ 2 + 14112 * J - 90, -201326592 * J ^ 7 - 25165824 * J ^ 6 - 70778880 * J ^ 5 - 1069056 * J ^ 3 + 4608 * J ^ 2 - 4128 * J + 24, 17179869184 * J ^ 10 - 10737418240 * J ^ 9 + 3087007744 * J ^ 8 - 6174015488 * J ^ 7 - 11534336 * J ^ 6 - 139591680 * J ^ 5 - 581632 * J ^ 4 - 1071104 * J ^ 3 - 1408 * J ^ 2 - 2752 * J + 8; 147456 * J ^ 4 + 1105920 * J ^ 3 - 11520 * J ^ 2 + 8640 * J - 99, -6291456 * J ^ 6 - 47185920 * J ^ 5 + 73728 * J ^ 4 - 460800 * J ^ 3 + 576 * J ^ 2 + 576 * J - 3, 536870912 * J ^ 9 + 3623878656 * J ^ 8 - 3028287488 * J ^ 7 + 20447232 * J ^ 6 - 17203200 * J ^ 5 - 2359296 * J ^ 4 - 141824 * J ^ 3 - 19872 * J ^ 2 - 1504 * J - 15; 147456 * J ^ 4 - 110592 * J ^ 3 + 2304 * J ^ 2 - 864 * J + 9, -6291456 * J ^ 6 + 4718592 * J ^ 5 - 36864 * J ^ 3 + 1152 * J ^ 2 - 576 * J + 6, 536870912 * J ^ 9 - 805306368 * J ^ 8 + 293601280 * J ^ 7 - 25165824 * J ^ 6 - 26050560 * J ^ 5 + 442368 * J ^ 4 + 148480 * J ^ 3 + 3072 * J ^ 2 + 4184 * J - 12]) ?_
+  refine MatEq.of_three_pow_mul_witness (k := k m) 4 (W := !![4718592 * J ^ 5 + 737280 * J ^ 4 + 1511424 * J ^ 3 - 5760 * J ^ 2 + 14112 * J - 90, -201326592 * J ^ 7 - 25165824 * J ^ 6 - 70778880 * J ^ 5 - 1069056 * J ^ 3 + 4608 * J ^ 2 - 4128 * J + 24, 17179869184 * J ^ 10 - 10737418240 * J ^ 9 + 3087007744 * J ^ 8 - 6174015488 * J ^ 7 - 11534336 * J ^ 6 - 139591680 * J ^ 5 - 581632 * J ^ 4 - 1071104 * J ^ 3 - 1408 * J ^ 2 - 2752 * J + 8; 147456 * J ^ 4 + 1105920 * J ^ 3 - 11520 * J ^ 2 + 8640 * J - 99, -6291456 * J ^ 6 - 47185920 * J ^ 5 + 73728 * J ^ 4 - 460800 * J ^ 3 + 576 * J ^ 2 + 576 * J - 3, 536870912 * J ^ 9 + 3623878656 * J ^ 8 - 3028287488 * J ^ 7 + 20447232 * J ^ 6 - 17203200 * J ^ 5 - 2359296 * J ^ 4 - 141824 * J ^ 3 - 19872 * J ^ 2 - 1504 * J - 15; 147456 * J ^ 4 - 110592 * J ^ 3 + 2304 * J ^ 2 - 864 * J + 9, -6291456 * J ^ 6 + 4718592 * J ^ 5 - 36864 * J ^ 3 + 1152 * J ^ 2 - 576 * J + 6, 536870912 * J ^ 9 - 805306368 * J ^ 8 + 293601280 * J ^ 7 - 25165824 * J ^ 6 - 26050560 * J ^ 5 + 442368 * J ^ 4 + 148480 * J ^ 3 + 3072 * J ^ 2 + 4184 * J - 12]) ?_
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [k, h0, h1, uvM, tM, uvA, ρM, ofCols_apply, Matrix.mul_apply,
@@ -428,7 +421,7 @@ theorem t_sq {m : ℕ} {i F G N K J : ℤ} (h : Data m i F G N K J) :
   have hG' : 3 * G + 7 = 16 * J * J := by rw [hG]; ring
   have h0 : (2 : ℤ) ^ m = 4 * J := by rw [← hN]; ring
   have h1 : (2 : ℤ) ^ (m + 1) = 8 * J := by rw [pow_succ, h0]; ring
-  refine MatEq.of_three_pow_witness (k := k m) 2 (W := !![16384 * J ^ 4 + 24576 * J ^ 3 - 1664 * J ^ 2 - 4128 * J - 14, -2097152 * J ^ 5 + 434176 * J ^ 3 + 3520 * J, -1572864 * J ^ 5 + 221184 * J ^ 3 + 1824 * J; -384 * J ^ 2 - 1152 * J - 3, 135168 * J ^ 3 + 1200 * J, 61440 * J ^ 3 + 480 * J; -1536 * J ^ 2 - 2304 * J + 6, 4096 * J ^ 4 + 233472 * J ^ 3 - 1760 * J ^ 2 + 1824 * J - 14, 8192 * J ^ 4 + 141312 * J ^ 3 - 832 * J ^ 2 + 1248 * J - 7]) ?_
+  refine MatEq.of_three_pow_mul_witness (k := k m) 2 (W := !![16384 * J ^ 4 + 24576 * J ^ 3 - 1664 * J ^ 2 - 4128 * J - 14, -2097152 * J ^ 5 + 434176 * J ^ 3 + 3520 * J, -1572864 * J ^ 5 + 221184 * J ^ 3 + 1824 * J; -384 * J ^ 2 - 1152 * J - 3, 135168 * J ^ 3 + 1200 * J, 61440 * J ^ 3 + 480 * J; -1536 * J ^ 2 - 2304 * J + 6, 4096 * J ^ 4 + 233472 * J ^ 3 - 1760 * J ^ 2 + 1824 * J - 14, 8192 * J ^ 4 + 141312 * J ^ 3 - 832 * J ^ 2 + 1248 * J - 7]) ?_
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [k, h0, h1, tM, uvA, ρM, ofCols_apply, Matrix.mul_apply,
@@ -455,7 +448,7 @@ theorem uv_comm_t {m : ℕ} {i F G N K J : ℤ} (h : Data m i F G N K J) :
   have hG' : 3 * G + 7 = 16 * J * J := by rw [hG]; ring
   have h0 : (2 : ℤ) ^ m = 4 * J := by rw [← hN]; ring
   have h1 : (2 : ℤ) ^ (m + 1) = 8 * J := by rw [pow_succ, h0]; ring
-  refine MatEq.of_three_pow_witness (k := k m) 3 (W := !![3145728 * J ^ 6 + 3538944 * J ^ 5 + 1351680 * J ^ 4 + 893952 * J ^ 3 - 4224 * J ^ 2 + 6768 * J - 114, -268435456 * J ^ 7 - 33554432 * J ^ 6 - 78643200 * J ^ 5 - 1032192 * J ^ 3 + 6144 * J ^ 2 - 3392 * J + 32, -134217728 * J ^ 8 - 469762048 * J ^ 7 + 4194304 * J ^ 6 + 72351744 * J ^ 5 - 368640 * J ^ 4 + 626688 * J ^ 3 + 2432 * J ^ 2 + 256 * J + 44; 98304 * J ^ 5 + 835584 * J ^ 4 + 736512 * J ^ 3 + 4992 * J ^ 2 + 9204 * J - 66, -8388608 * J ^ 6 - 62914560 * J ^ 5 - 12288 * J ^ 4 - 1296384 * J ^ 3 + 6816 * J ^ 2 - 6288 * J + 50, 2097152 * J ^ 6 - 2359296 * J ^ 5 - 122880 * J ^ 4 - 368640 * J ^ 3 + 2880 * J ^ 2 - 2736 * J + 31; 98304 * J ^ 5 + 24576 * J ^ 4 - 74496 * J ^ 3 - 8256 * J ^ 2 - 4044 * J - 66, -8388608 * J ^ 6 + 6291456 * J ^ 5 + 24576 * J ^ 4 + 522240 * J ^ 3 + 1344 * J ^ 2 + 3696 * J + 5, 6815744 * J ^ 6 + 61145088 * J ^ 5 - 663552 * J ^ 4 + 849408 * J ^ 3 - 4704 * J ^ 2 + 2904 * J + 7]) ?_
+  refine MatEq.of_three_pow_mul_witness (k := k m) 3 (W := !![3145728 * J ^ 6 + 3538944 * J ^ 5 + 1351680 * J ^ 4 + 893952 * J ^ 3 - 4224 * J ^ 2 + 6768 * J - 114, -268435456 * J ^ 7 - 33554432 * J ^ 6 - 78643200 * J ^ 5 - 1032192 * J ^ 3 + 6144 * J ^ 2 - 3392 * J + 32, -134217728 * J ^ 8 - 469762048 * J ^ 7 + 4194304 * J ^ 6 + 72351744 * J ^ 5 - 368640 * J ^ 4 + 626688 * J ^ 3 + 2432 * J ^ 2 + 256 * J + 44; 98304 * J ^ 5 + 835584 * J ^ 4 + 736512 * J ^ 3 + 4992 * J ^ 2 + 9204 * J - 66, -8388608 * J ^ 6 - 62914560 * J ^ 5 - 12288 * J ^ 4 - 1296384 * J ^ 3 + 6816 * J ^ 2 - 6288 * J + 50, 2097152 * J ^ 6 - 2359296 * J ^ 5 - 122880 * J ^ 4 - 368640 * J ^ 3 + 2880 * J ^ 2 - 2736 * J + 31; 98304 * J ^ 5 + 24576 * J ^ 4 - 74496 * J ^ 3 - 8256 * J ^ 2 - 4044 * J - 66, -8388608 * J ^ 6 + 6291456 * J ^ 5 + 24576 * J ^ 4 + 522240 * J ^ 3 + 1344 * J ^ 2 + 3696 * J + 5, 6815744 * J ^ 6 + 61145088 * J ^ 5 - 663552 * J ^ 4 + 849408 * J ^ 3 - 4704 * J ^ 2 + 2904 * J + 7]) ?_
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [k, h0, h1, uvM, tM, uvA, ρM, ofCols_apply, Matrix.mul_apply,
@@ -482,7 +475,7 @@ theorem rho_cube {m : ℕ} {i F G N K J : ℤ} (h : Data m i F G N K J) :
   have hG' : 3 * G + 7 = 16 * J * J := by rw [hG]; ring
   have h0 : (2 : ℤ) ^ m = 4 * J := by rw [← hN]; ring
   have h1 : (2 : ℤ) ^ (m + 1) = 8 * J := by rw [pow_succ, h0]; ring
-  refine MatEq.of_three_pow_witness (k := k m) 0 (W := !![0, 0, 0; 0, 0, 0; 0, 0, 0]) ?_
+  refine MatEq.of_three_pow_mul_witness (k := k m) 0 (W := !![0, 0, 0; 0, 0, 0; 0, 0, 0]) ?_
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [k, h0, h1, ρM, ofCols_apply, Matrix.mul_apply,
@@ -498,7 +491,7 @@ theorem u_sq {m : ℕ} {i F G N K J : ℤ} (h : Data m i F G N K J) :
   have hG' : 3 * G + 7 = 16 * J * J := by rw [hG]; ring
   have h0 : (2 : ℤ) ^ m = 4 * J := by rw [← hN]; ring
   have h1 : (2 : ℤ) ^ (m + 1) = 8 * J := by rw [pow_succ, h0]; ring
-  refine MatEq.of_three_pow_witness (k := k m) 1 (W := !![3 * J - 3, 0, 256 * J ^ 3 - 256 * J ^ 2 - 4 * J + 4; 0, 0, 0; 0, 0, 0]) ?_
+  refine MatEq.of_three_pow_mul_witness (k := k m) 1 (W := !![3 * J - 3, 0, 256 * J ^ 3 - 256 * J ^ 2 - 4 * J + 4; 0, 0, 0; 0, 0, 0]) ?_
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [k, h0, h1, uM, uMat, ofCols_apply, Matrix.mul_apply,
@@ -519,7 +512,7 @@ theorem u_rho {m : ℕ} {i F G N K J : ℤ} (h : Data m i F G N K J) :
   have hG' : 3 * G + 7 = 16 * J * J := by rw [hG]; ring
   have h0 : (2 : ℤ) ^ m = 4 * J := by rw [← hN]; ring
   have h1 : (2 : ℤ) ^ (m + 1) = 8 * J := by rw [pow_succ, h0]; ring
-  refine MatEq.of_three_pow_witness (k := k m) 1 (W := !![3 * J - 3, -256 * J ^ 2 + 192 * J + 1, 256 * J ^ 3 - 128 * J ^ 2 - 4 * J + 2; 0, 0, 0; 0, 0, 0]) ?_
+  refine MatEq.of_three_pow_mul_witness (k := k m) 1 (W := !![3 * J - 3, -256 * J ^ 2 + 192 * J + 1, 256 * J ^ 3 - 128 * J ^ 2 - 4 * J + 2; 0, 0, 0; 0, 0, 0]) ?_
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [k, h0, h1, ρM, uM, uMat, ofCols_apply, Matrix.mul_apply,
@@ -540,7 +533,7 @@ theorem uv_rho {m : ℕ} {i F G N K J : ℤ} (h : Data m i F G N K J) :
   have hG' : 3 * G + 7 = 16 * J * J := by rw [hG]; ring
   have h0 : (2 : ℤ) ^ m = 4 * J := by rw [← hN]; ring
   have h1 : (2 : ℤ) ^ (m + 1) = 8 * J := by rw [pow_succ, h0]; ring
-  refine MatEq.of_three_pow_witness (k := k m) 2 (W := !![0, 0, -262144 * J ^ 5 - 96256 * J ^ 3 - 3040 * J; 0, 0, 8192 * J ^ 4 - 6144 * J ^ 3 - 64 * J ^ 2 - 624 * J - 1; 0, 0, -67584 * J ^ 3 - 1680 * J + 9]) ?_
+  refine MatEq.of_three_pow_mul_witness (k := k m) 2 (W := !![0, 0, -262144 * J ^ 5 - 96256 * J ^ 3 - 3040 * J; 0, 0, 8192 * J ^ 4 - 6144 * J ^ 3 - 64 * J ^ 2 - 624 * J - 1; 0, 0, -67584 * J ^ 3 - 1680 * J + 9]) ?_
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [k, h0, h1, uvM, tM, uvA, ρM, ofCols_apply, Matrix.mul_apply,
@@ -567,7 +560,7 @@ theorem t_rho {m : ℕ} {i F G N K J : ℤ} (h : Data m i F G N K J) :
   have hG' : 3 * G + 7 = 16 * J * J := by rw [hG]; ring
   have h0 : (2 : ℤ) ^ m = 4 * J := by rw [← hN]; ring
   have h1 : (2 : ℤ) ^ (m + 1) = 8 * J := by rw [pow_succ, h0]; ring
-  refine MatEq.of_three_pow_witness (k := k m) 3 (W := !![-24576 * J ^ 4 + 10560 * J ^ 2 + 3456 * J + 30, 134217728 * J ^ 8 + 234881024 * J ^ 7 - 33554432 * J ^ 6 - 142344192 * J ^ 5 + 368640 * J ^ 4 - 1916928 * J ^ 3 + 2944 * J ^ 2 - 6176 * J - 16, -134217728 * J ^ 8 - 234881024 * J ^ 7 + 33554432 * J ^ 6 + 141557760 * J ^ 5 - 319488 * J ^ 4 + 2439168 * J ^ 3 - 24064 * J ^ 2 + 10304 * J - 152; 4032 * J ^ 2 + 1728 * J + 18, -9437184 * J ^ 6 - 52690944 * J ^ 5 + 98304 * J ^ 4 - 823296 * J ^ 3 + 960 * J ^ 2 - 3216 * J - 3, 9437184 * J ^ 6 + 52690944 * J ^ 5 - 98304 * J ^ 4 + 1026048 * J ^ 3 - 9024 * J ^ 2 + 4800 * J - 60; 5184 * J ^ 2 + 864 * J + 27, -14155776 * J ^ 6 - 55640064 * J ^ 5 + 663552 * J ^ 4 - 597504 * J ^ 3 + 6048 * J ^ 2 - 1272 * J, 14155776 * J ^ 6 + 55640064 * J ^ 5 - 638976 * J ^ 4 + 781824 * J ^ 3 - 16608 * J ^ 2 + 2712 * J - 84]) ?_
+  refine MatEq.of_three_pow_mul_witness (k := k m) 3 (W := !![-24576 * J ^ 4 + 10560 * J ^ 2 + 3456 * J + 30, 134217728 * J ^ 8 + 234881024 * J ^ 7 - 33554432 * J ^ 6 - 142344192 * J ^ 5 + 368640 * J ^ 4 - 1916928 * J ^ 3 + 2944 * J ^ 2 - 6176 * J - 16, -134217728 * J ^ 8 - 234881024 * J ^ 7 + 33554432 * J ^ 6 + 141557760 * J ^ 5 - 319488 * J ^ 4 + 2439168 * J ^ 3 - 24064 * J ^ 2 + 10304 * J - 152; 4032 * J ^ 2 + 1728 * J + 18, -9437184 * J ^ 6 - 52690944 * J ^ 5 + 98304 * J ^ 4 - 823296 * J ^ 3 + 960 * J ^ 2 - 3216 * J - 3, 9437184 * J ^ 6 + 52690944 * J ^ 5 - 98304 * J ^ 4 + 1026048 * J ^ 3 - 9024 * J ^ 2 + 4800 * J - 60; 5184 * J ^ 2 + 864 * J + 27, -14155776 * J ^ 6 - 55640064 * J ^ 5 + 663552 * J ^ 4 - 597504 * J ^ 3 + 6048 * J ^ 2 - 1272 * J, 14155776 * J ^ 6 + 55640064 * J ^ 5 - 638976 * J ^ 4 + 781824 * J ^ 3 - 16608 * J ^ 2 + 2712 * J - 84]) ?_
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [k, h0, h1, uvM, tM, uvA, ρM, ofCols_apply, Matrix.mul_apply,
@@ -594,7 +587,7 @@ theorem uv_comm_u {m : ℕ} {i F G N K J : ℤ} (h : Data m i F G N K J) :
   have hG' : 3 * G + 7 = 16 * J * J := by rw [hG]; ring
   have h0 : (2 : ℤ) ^ m = 4 * J := by rw [← hN]; ring
   have h1 : (2 : ℤ) ^ (m + 1) = 8 * J := by rw [pow_succ, h0]; ring
-  refine MatEq.of_three_pow_witness (k := k m) 3 (W := !![-4608 * J ^ 2 + 72, 786432 * J ^ 5 + 221184 * J ^ 4 + 270336 * J ^ 3 - 1728 * J ^ 2 + 2064 * J - 27, -8388608 * J ^ 7 + 13107200 * J ^ 6 + 29097984 * J ^ 5 - 417792 * J ^ 4 + 50688 * J ^ 3 - 7776 * J ^ 2 - 1384 * J - 29; -27 * J, 24576 * J ^ 4 + 184320 * J ^ 3 + 960 * J ^ 2 + 3168 * J - 21, -24576 * J ^ 4 + 16128 * J ^ 3 + 192 * J ^ 2 + 1908 * J + 3; 27, 24576 * J ^ 4 - 18432 * J ^ 3 - 192 * J ^ 2 - 1872 * J - 3, -24576 * J ^ 4 - 184320 * J ^ 3 + 1344 * J ^ 2 - 3168 * J - 15]) ?_
+  refine MatEq.of_three_pow_mul_witness (k := k m) 3 (W := !![-4608 * J ^ 2 + 72, 786432 * J ^ 5 + 221184 * J ^ 4 + 270336 * J ^ 3 - 1728 * J ^ 2 + 2064 * J - 27, -8388608 * J ^ 7 + 13107200 * J ^ 6 + 29097984 * J ^ 5 - 417792 * J ^ 4 + 50688 * J ^ 3 - 7776 * J ^ 2 - 1384 * J - 29; -27 * J, 24576 * J ^ 4 + 184320 * J ^ 3 + 960 * J ^ 2 + 3168 * J - 21, -24576 * J ^ 4 + 16128 * J ^ 3 + 192 * J ^ 2 + 1908 * J + 3; 27, 24576 * J ^ 4 - 18432 * J ^ 3 - 192 * J ^ 2 - 1872 * J - 3, -24576 * J ^ 4 - 184320 * J ^ 3 + 1344 * J ^ 2 - 3168 * J - 15]) ?_
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [k, h0, h1, uvM, tM, uvA, ρM, uM, uMat, ofCols_apply, Matrix.mul_apply,
@@ -621,7 +614,7 @@ theorem t_u {m : ℕ} {i F G N K J : ℤ} (h : Data m i F G N K J) :
   have hG' : 3 * G + 7 = 16 * J * J := by rw [hG]; ring
   have h0 : (2 : ℤ) ^ m = 4 * J := by rw [← hN]; ring
   have h1 : (2 : ℤ) ^ (m + 1) = 8 * J := by rw [pow_succ, h0]; ring
-  refine MatEq.of_three_pow_witness (k := k m) 3 (W := !![-49152 * J ^ 5 + 24576 * J ^ 4 + 25728 * J ^ 3 - 1344 * J ^ 2 - 6816 * J - 12, 134217728 * J ^ 8 + 234881024 * J ^ 7 - 31457280 * J ^ 6 - 142344192 * J ^ 5 - 946176 * J ^ 4 - 1880064 * J ^ 3 + 7648 * J ^ 2 - 5888 * J + 102, -4194304 * J ^ 7 + 2097152 * J ^ 6 + 2654208 * J ^ 5 - 614400 * J ^ 4 - 628224 * J ^ 3 + 2112 * J ^ 2 - 5072 * J + 55; 8064 * J ^ 3 - 576 * J ^ 2 - 1665 * J + 9, -9437184 * J ^ 6 - 52690944 * J ^ 5 - 245760 * J ^ 4 - 970752 * J ^ 3 + 3648 * J ^ 2 - 4368 * J + 39, 688128 * J ^ 5 - 49152 * J ^ 4 - 355584 * J ^ 3 + 384 * J ^ 2 - 2820 * J + 6; 10368 * J ^ 3 - 3456 * J ^ 2 - 783 * J - 27, -14155776 * J ^ 6 - 55640064 * J ^ 5 + 221184 * J ^ 4 - 671232 * J ^ 3 + 9504 * J ^ 2 - 1848 * J + 54, 884736 * J ^ 5 - 319488 * J ^ 4 - 264960 * J ^ 3 + 2496 * J ^ 2 - 2124 * J + 39]) ?_
+  refine MatEq.of_three_pow_mul_witness (k := k m) 3 (W := !![-49152 * J ^ 5 + 24576 * J ^ 4 + 25728 * J ^ 3 - 1344 * J ^ 2 - 6816 * J - 12, 134217728 * J ^ 8 + 234881024 * J ^ 7 - 31457280 * J ^ 6 - 142344192 * J ^ 5 - 946176 * J ^ 4 - 1880064 * J ^ 3 + 7648 * J ^ 2 - 5888 * J + 102, -4194304 * J ^ 7 + 2097152 * J ^ 6 + 2654208 * J ^ 5 - 614400 * J ^ 4 - 628224 * J ^ 3 + 2112 * J ^ 2 - 5072 * J + 55; 8064 * J ^ 3 - 576 * J ^ 2 - 1665 * J + 9, -9437184 * J ^ 6 - 52690944 * J ^ 5 - 245760 * J ^ 4 - 970752 * J ^ 3 + 3648 * J ^ 2 - 4368 * J + 39, 688128 * J ^ 5 - 49152 * J ^ 4 - 355584 * J ^ 3 + 384 * J ^ 2 - 2820 * J + 6; 10368 * J ^ 3 - 3456 * J ^ 2 - 783 * J - 27, -14155776 * J ^ 6 - 55640064 * J ^ 5 + 221184 * J ^ 4 - 671232 * J ^ 3 + 9504 * J ^ 2 - 1848 * J + 54, 884736 * J ^ 5 - 319488 * J ^ 4 - 264960 * J ^ 3 + 2496 * J ^ 2 - 2124 * J + 39]) ?_
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [k, h0, h1, uvM, tM, uvA, ρM, uM, uMat, ofCols_apply, Matrix.mul_apply,
@@ -766,7 +759,7 @@ theorem uv_sq {m : ℕ} {i F G N K J : ℤ} (h : Data m i F G N K J) :
   have hG' : 3 * G + 7 = 16 * J * J := by rw [hG]; ring
   have h0 : (2 : ℤ) ^ m = 4 * J := by rw [← hN]; ring
   have h1 : (2 : ℤ) ^ (m + 1) = 8 * J := by rw [pow_succ, h0]; ring
-  refine MatEq.of_three_pow_witness (k := k m) 4 (W := !![4718592 * J ^ 5 + 442368 * J ^ 4 + 1511424 * J ^ 3 - 72576 * J ^ 2 + 14112 * J - 594, -201326592 * J ^ 7 - 22020096 * J ^ 6 - 71368704 * J ^ 5 + 147456 * J ^ 4 - 926208 * J ^ 3 + 20160 * J ^ 2 - 2976 * J + 138, 17179869184 * J ^ 10 - 11811160064 * J ^ 9 + 3892314112 * J ^ 8 - 6408896512 * J ^ 7 + 246415360 * J ^ 6 - 138805248 * J ^ 5 + 5169152 * J ^ 4 - 1031680 * J ^ 3 + 42752 * J ^ 2 - 2600 * J + 122; 147456 * J ^ 4 + 1105920 * J ^ 3 - 42624 * J ^ 2 + 8316 * J - 342, -6291456 * J ^ 6 - 47480832 * J ^ 5 - 811008 * J ^ 4 - 382464 * J ^ 3 - 5688 * J ^ 2 + 1206 * J - 3, 536870912 * J ^ 9 + 3623878656 * J ^ 8 - 3141533696 * J ^ 7 + 104202240 * J ^ 6 - 16023552 * J ^ 5 - 2202624 * J ^ 4 - 61184 * J ^ 3 - 1872 * J ^ 2 - 1000 * J + 156; 147456 * J ^ 4 - 110592 * J ^ 3 + 2304 * J ^ 2 - 702 * J + 90, -6291456 * J ^ 6 + 4423680 * J ^ 5 + 221184 * J ^ 4 - 34560 * J ^ 3 - 576 * J ^ 2 - 540 * J - 21, 536870912 * J ^ 9 - 805306368 * J ^ 8 + 293601280 * J ^ 7 - 25165824 * J ^ 6 - 26345472 * J ^ 5 - 589824 * J ^ 4 + 226816 * J ^ 3 - 36600 * J ^ 2 + 4814 * J - 264]) ?_
+  refine MatEq.of_three_pow_mul_witness (k := k m) 4 (W := !![4718592 * J ^ 5 + 442368 * J ^ 4 + 1511424 * J ^ 3 - 72576 * J ^ 2 + 14112 * J - 594, -201326592 * J ^ 7 - 22020096 * J ^ 6 - 71368704 * J ^ 5 + 147456 * J ^ 4 - 926208 * J ^ 3 + 20160 * J ^ 2 - 2976 * J + 138, 17179869184 * J ^ 10 - 11811160064 * J ^ 9 + 3892314112 * J ^ 8 - 6408896512 * J ^ 7 + 246415360 * J ^ 6 - 138805248 * J ^ 5 + 5169152 * J ^ 4 - 1031680 * J ^ 3 + 42752 * J ^ 2 - 2600 * J + 122; 147456 * J ^ 4 + 1105920 * J ^ 3 - 42624 * J ^ 2 + 8316 * J - 342, -6291456 * J ^ 6 - 47480832 * J ^ 5 - 811008 * J ^ 4 - 382464 * J ^ 3 - 5688 * J ^ 2 + 1206 * J - 3, 536870912 * J ^ 9 + 3623878656 * J ^ 8 - 3141533696 * J ^ 7 + 104202240 * J ^ 6 - 16023552 * J ^ 5 - 2202624 * J ^ 4 - 61184 * J ^ 3 - 1872 * J ^ 2 - 1000 * J + 156; 147456 * J ^ 4 - 110592 * J ^ 3 + 2304 * J ^ 2 - 702 * J + 90, -6291456 * J ^ 6 + 4423680 * J ^ 5 + 221184 * J ^ 4 - 34560 * J ^ 3 - 576 * J ^ 2 - 540 * J - 21, 536870912 * J ^ 9 - 805306368 * J ^ 8 + 293601280 * J ^ 7 - 25165824 * J ^ 6 - 26345472 * J ^ 5 - 589824 * J ^ 4 + 226816 * J ^ 3 - 36600 * J ^ 2 + 4814 * J - 264]) ?_
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [k, h0, h1, uvM, tM, uvA, ρM, ofCols_apply, Matrix.mul_apply,
@@ -793,7 +786,7 @@ theorem t_sq {m : ℕ} {i F G N K J : ℤ} (h : Data m i F G N K J) :
   have hG' : 3 * G + 7 = 16 * J * J := by rw [hG]; ring
   have h0 : (2 : ℤ) ^ m = 4 * J := by rw [← hN]; ring
   have h1 : (2 : ℤ) ^ (m + 1) = 8 * J := by rw [pow_succ, h0]; ring
-  refine MatEq.of_three_pow_witness (k := k m) 2 (W := !![16384 * J ^ 4 + 24576 * J ^ 3 - 1664 * J ^ 2 - 4200 * J - 86, -2097152 * J ^ 5 + 8192 * J ^ 4 + 434176 * J ^ 3 + 2624 * J ^ 2 + 3520 * J + 20, -1572864 * J ^ 5 - 24576 * J ^ 4 + 221184 * J ^ 3 + 11328 * J ^ 2 + 1896 * J + 18; -384 * J ^ 2 - 1170 * J - 12, 135168 * J ^ 3 - 1152 * J ^ 2 + 1218 * J - 9, 61440 * J ^ 3 + 2688 * J ^ 2 + 480 * J + 3; -1536 * J ^ 2 - 2322 * J - 12, 4096 * J ^ 4 + 233472 * J ^ 3 - 1760 * J ^ 2 + 1824 * J - 14, 8192 * J ^ 4 + 141312 * J ^ 3 + 3392 * J ^ 2 + 1230 * J - 10]) ?_
+  refine MatEq.of_three_pow_mul_witness (k := k m) 2 (W := !![16384 * J ^ 4 + 24576 * J ^ 3 - 1664 * J ^ 2 - 4200 * J - 86, -2097152 * J ^ 5 + 8192 * J ^ 4 + 434176 * J ^ 3 + 2624 * J ^ 2 + 3520 * J + 20, -1572864 * J ^ 5 - 24576 * J ^ 4 + 221184 * J ^ 3 + 11328 * J ^ 2 + 1896 * J + 18; -384 * J ^ 2 - 1170 * J - 12, 135168 * J ^ 3 - 1152 * J ^ 2 + 1218 * J - 9, 61440 * J ^ 3 + 2688 * J ^ 2 + 480 * J + 3; -1536 * J ^ 2 - 2322 * J - 12, 4096 * J ^ 4 + 233472 * J ^ 3 - 1760 * J ^ 2 + 1824 * J - 14, 8192 * J ^ 4 + 141312 * J ^ 3 + 3392 * J ^ 2 + 1230 * J - 10]) ?_
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [k, h0, h1, tM, uvA, ρM, ofCols_apply, Matrix.mul_apply,
@@ -820,7 +813,7 @@ theorem uv_comm_t {m : ℕ} {i F G N K J : ℤ} (h : Data m i F G N K J) :
   have hG' : 3 * G + 7 = 16 * J * J := by rw [hG]; ring
   have h0 : (2 : ℤ) ^ m = 4 * J := by rw [← hN]; ring
   have h1 : (2 : ℤ) ^ (m + 1) = 8 * J := by rw [pow_succ, h0]; ring
-  refine MatEq.of_three_pow_witness (k := k m) 3 (W := !![3145728 * J ^ 6 + 3342336 * J ^ 5 + 1155072 * J ^ 4 + 849408 * J ^ 3 - 48768 * J ^ 2 + 6432 * J - 342, -268435456 * J ^ 7 - 16777216 * J ^ 6 - 78643200 * J ^ 5 + 3932160 * J ^ 4 - 1032192 * J ^ 3 + 55296 * J ^ 2 - 3608 * J + 184, -134217728 * J ^ 8 - 469762048 * J ^ 7 + 23068672 * J ^ 6 + 72646656 * J ^ 5 - 2383872 * J ^ 4 + 628992 * J ^ 3 + 5504 * J ^ 2 + 256 * J + 200; 98304 * J ^ 5 + 835584 * J ^ 4 + 715776 * J ^ 3 - 15960 * J ^ 2 + 8880 * J - 174, -8388608 * J ^ 6 - 62914560 * J ^ 5 + 1757184 * J ^ 4 - 1277952 * J ^ 3 + 32160 * J ^ 2 - 6198 * J + 140, 2097152 * J ^ 6 - 2457600 * J ^ 5 - 1622016 * J ^ 4 - 326400 * J ^ 3 - 9168 * J ^ 2 - 2292 * J + 79; 98304 * J ^ 5 + 24576 * J ^ 4 - 74496 * J ^ 3 - 8256 * J ^ 2 - 4044 * J - 66, -8388608 * J ^ 6 + 6291456 * J ^ 5 + 24576 * J ^ 4 + 522240 * J ^ 3 - 960 * J ^ 2 + 3588 * J - 13, 6815744 * J ^ 6 + 61243392 * J ^ 5 - 2334720 * J ^ 4 + 853248 * J ^ 3 - 7776 * J ^ 2 + 2982 * J + 31]) ?_
+  refine MatEq.of_three_pow_mul_witness (k := k m) 3 (W := !![3145728 * J ^ 6 + 3342336 * J ^ 5 + 1155072 * J ^ 4 + 849408 * J ^ 3 - 48768 * J ^ 2 + 6432 * J - 342, -268435456 * J ^ 7 - 16777216 * J ^ 6 - 78643200 * J ^ 5 + 3932160 * J ^ 4 - 1032192 * J ^ 3 + 55296 * J ^ 2 - 3608 * J + 184, -134217728 * J ^ 8 - 469762048 * J ^ 7 + 23068672 * J ^ 6 + 72646656 * J ^ 5 - 2383872 * J ^ 4 + 628992 * J ^ 3 + 5504 * J ^ 2 + 256 * J + 200; 98304 * J ^ 5 + 835584 * J ^ 4 + 715776 * J ^ 3 - 15960 * J ^ 2 + 8880 * J - 174, -8388608 * J ^ 6 - 62914560 * J ^ 5 + 1757184 * J ^ 4 - 1277952 * J ^ 3 + 32160 * J ^ 2 - 6198 * J + 140, 2097152 * J ^ 6 - 2457600 * J ^ 5 - 1622016 * J ^ 4 - 326400 * J ^ 3 - 9168 * J ^ 2 - 2292 * J + 79; 98304 * J ^ 5 + 24576 * J ^ 4 - 74496 * J ^ 3 - 8256 * J ^ 2 - 4044 * J - 66, -8388608 * J ^ 6 + 6291456 * J ^ 5 + 24576 * J ^ 4 + 522240 * J ^ 3 - 960 * J ^ 2 + 3588 * J - 13, 6815744 * J ^ 6 + 61243392 * J ^ 5 - 2334720 * J ^ 4 + 853248 * J ^ 3 - 7776 * J ^ 2 + 2982 * J + 31]) ?_
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [k, h0, h1, uvM, tM, uvA, ρM, ofCols_apply, Matrix.mul_apply,
@@ -847,7 +840,7 @@ theorem rho_cube {m : ℕ} {i F G N K J : ℤ} (h : Data m i F G N K J) :
   have hG' : 3 * G + 7 = 16 * J * J := by rw [hG]; ring
   have h0 : (2 : ℤ) ^ m = 4 * J := by rw [← hN]; ring
   have h1 : (2 : ℤ) ^ (m + 1) = 8 * J := by rw [pow_succ, h0]; ring
-  refine MatEq.of_three_pow_witness (k := k m) 0 (W := !![0, 0, 0; 0, 0, 0; 0, 0, 0]) ?_
+  refine MatEq.of_three_pow_mul_witness (k := k m) 0 (W := !![0, 0, 0; 0, 0, 0; 0, 0, 0]) ?_
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [k, h0, h1, ρM, ofCols_apply, Matrix.mul_apply,
@@ -863,7 +856,7 @@ theorem u_sq {m : ℕ} {i F G N K J : ℤ} (h : Data m i F G N K J) :
   have hG' : 3 * G + 7 = 16 * J * J := by rw [hG]; ring
   have h0 : (2 : ℤ) ^ m = 4 * J := by rw [← hN]; ring
   have h1 : (2 : ℤ) ^ (m + 1) = 8 * J := by rw [pow_succ, h0]; ring
-  refine MatEq.of_three_pow_witness (k := k m) 1 (W := !![3 * J - 3, 0, 256 * J ^ 3 - 256 * J ^ 2 - 4 * J + 4; 0, 0, 0; 0, 0, 0]) ?_
+  refine MatEq.of_three_pow_mul_witness (k := k m) 1 (W := !![3 * J - 3, 0, 256 * J ^ 3 - 256 * J ^ 2 - 4 * J + 4; 0, 0, 0; 0, 0, 0]) ?_
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [k, h0, h1, uM, uMat, ofCols_apply, Matrix.mul_apply,
@@ -884,7 +877,7 @@ theorem u_rho {m : ℕ} {i F G N K J : ℤ} (h : Data m i F G N K J) :
   have hG' : 3 * G + 7 = 16 * J * J := by rw [hG]; ring
   have h0 : (2 : ℤ) ^ m = 4 * J := by rw [← hN]; ring
   have h1 : (2 : ℤ) ^ (m + 1) = 8 * J := by rw [pow_succ, h0]; ring
-  refine MatEq.of_three_pow_witness (k := k m) 1 (W := !![3 * J - 3, -256 * J ^ 2 + 192 * J + 1, 256 * J ^ 3 - 128 * J ^ 2 - 4 * J + 2; 0, 0, 0; 0, 0, 0]) ?_
+  refine MatEq.of_three_pow_mul_witness (k := k m) 1 (W := !![3 * J - 3, -256 * J ^ 2 + 192 * J + 1, 256 * J ^ 3 - 128 * J ^ 2 - 4 * J + 2; 0, 0, 0; 0, 0, 0]) ?_
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [k, h0, h1, ρM, uM, uMat, ofCols_apply, Matrix.mul_apply,
@@ -905,7 +898,7 @@ theorem uv_rho {m : ℕ} {i F G N K J : ℤ} (h : Data m i F G N K J) :
   have hG' : 3 * G + 7 = 16 * J * J := by rw [hG]; ring
   have h0 : (2 : ℤ) ^ m = 4 * J := by rw [← hN]; ring
   have h1 : (2 : ℤ) ^ (m + 1) = 8 * J := by rw [pow_succ, h0]; ring
-  refine MatEq.of_three_pow_witness (k := k m) 2 (W := !![0, 0, -262144 * J ^ 5 + 16384 * J ^ 4 - 96256 * J ^ 3 + 3712 * J ^ 2 - 3040 * J + 10; 0, 0, 8192 * J ^ 4 - 6144 * J ^ 3 - 64 * J ^ 2 - 624 * J - 1; 0, 0, -67584 * J ^ 3 + 1728 * J ^ 2 - 1662 * J + 18]) ?_
+  refine MatEq.of_three_pow_mul_witness (k := k m) 2 (W := !![0, 0, -262144 * J ^ 5 + 16384 * J ^ 4 - 96256 * J ^ 3 + 3712 * J ^ 2 - 3040 * J + 10; 0, 0, 8192 * J ^ 4 - 6144 * J ^ 3 - 64 * J ^ 2 - 624 * J - 1; 0, 0, -67584 * J ^ 3 + 1728 * J ^ 2 - 1662 * J + 18]) ?_
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [k, h0, h1, uvM, tM, uvA, ρM, ofCols_apply, Matrix.mul_apply,
@@ -932,7 +925,7 @@ theorem t_rho {m : ℕ} {i F G N K J : ℤ} (h : Data m i F G N K J) :
   have hG' : 3 * G + 7 = 16 * J * J := by rw [hG]; ring
   have h0 : (2 : ℤ) ^ m = 4 * J := by rw [← hN]; ring
   have h1 : (2 : ℤ) ^ (m + 1) = 8 * J := by rw [pow_succ, h0]; ring
-  refine MatEq.of_three_pow_witness (k := k m) 3 (W := !![-24576 * J ^ 4 + 10560 * J ^ 2 + 3456 * J - 78, 134217728 * J ^ 8 + 234881024 * J ^ 7 - 40894464 * J ^ 6 - 142835712 * J ^ 5 + 4939776 * J ^ 4 - 1871616 * J ^ 3 + 38848 * J ^ 2 - 5792 * J - 18, -134217728 * J ^ 8 - 234881024 * J ^ 7 + 40894464 * J ^ 6 + 142049280 * J ^ 5 - 4841472 * J ^ 4 + 2393856 * J ^ 3 - 69568 * J ^ 2 + 9704 * J - 12; 4032 * J ^ 2 + 1674 * J - 36, -9437184 * J ^ 6 - 52690944 * J ^ 5 + 2408448 * J ^ 4 - 827904 * J ^ 3 + 25320 * J ^ 2 - 3252 * J + 48, 9437184 * J ^ 6 + 52690944 * J ^ 5 - 2408448 * J ^ 4 + 1030656 * J ^ 3 - 38568 * J ^ 2 + 4890 * J - 30; 5184 * J ^ 2 + 864 * J, -14155776 * J ^ 6 - 55836672 * J ^ 5 + 2408448 * J ^ 4 - 600576 * J ^ 3 + 13728 * J ^ 2 - 1284 * J - 33, 14155776 * J ^ 6 + 55836672 * J ^ 5 - 2383872 * J ^ 4 + 784896 * J ^ 3 - 29472 * J ^ 2 + 2670 * J - 24]) ?_
+  refine MatEq.of_three_pow_mul_witness (k := k m) 3 (W := !![-24576 * J ^ 4 + 10560 * J ^ 2 + 3456 * J - 78, 134217728 * J ^ 8 + 234881024 * J ^ 7 - 40894464 * J ^ 6 - 142835712 * J ^ 5 + 4939776 * J ^ 4 - 1871616 * J ^ 3 + 38848 * J ^ 2 - 5792 * J - 18, -134217728 * J ^ 8 - 234881024 * J ^ 7 + 40894464 * J ^ 6 + 142049280 * J ^ 5 - 4841472 * J ^ 4 + 2393856 * J ^ 3 - 69568 * J ^ 2 + 9704 * J - 12; 4032 * J ^ 2 + 1674 * J - 36, -9437184 * J ^ 6 - 52690944 * J ^ 5 + 2408448 * J ^ 4 - 827904 * J ^ 3 + 25320 * J ^ 2 - 3252 * J + 48, 9437184 * J ^ 6 + 52690944 * J ^ 5 - 2408448 * J ^ 4 + 1030656 * J ^ 3 - 38568 * J ^ 2 + 4890 * J - 30; 5184 * J ^ 2 + 864 * J, -14155776 * J ^ 6 - 55836672 * J ^ 5 + 2408448 * J ^ 4 - 600576 * J ^ 3 + 13728 * J ^ 2 - 1284 * J - 33, 14155776 * J ^ 6 + 55836672 * J ^ 5 - 2383872 * J ^ 4 + 784896 * J ^ 3 - 29472 * J ^ 2 + 2670 * J - 24]) ?_
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [k, h0, h1, uvM, tM, uvA, ρM, ofCols_apply, Matrix.mul_apply,
@@ -959,7 +952,7 @@ theorem uv_comm_u {m : ℕ} {i F G N K J : ℤ} (h : Data m i F G N K J) :
   have hG' : 3 * G + 7 = 16 * J * J := by rw [hG]; ring
   have h0 : (2 : ℤ) ^ m = 4 * J := by rw [← hN]; ring
   have h1 : (2 : ℤ) ^ (m + 1) = 8 * J := by rw [pow_succ, h0]; ring
-  refine MatEq.of_three_pow_witness (k := k m) 3 (W := !![-4608 * J ^ 2 + 72, 786432 * J ^ 5 + 172032 * J ^ 4 + 274944 * J ^ 3 - 15168 * J ^ 2 + 1992 * J - 75, -8388608 * J ^ 7 + 13107200 * J ^ 6 + 29196288 * J ^ 5 - 1351680 * J ^ 4 + 63744 * J ^ 3 - 12000 * J ^ 2 - 1072 * J - 5; -27 * J, 24576 * J ^ 4 + 184320 * J ^ 3 - 4224 * J ^ 2 + 3114 * J - 48, -24576 * J ^ 4 + 16128 * J ^ 3 + 192 * J ^ 2 + 1908 * J + 3; 27, 24576 * J ^ 4 - 18432 * J ^ 3 - 192 * J ^ 2 - 1872 * J - 3, -24576 * J ^ 4 - 184320 * J ^ 3 + 6528 * J ^ 2 - 3114 * J + 12]) ?_
+  refine MatEq.of_three_pow_mul_witness (k := k m) 3 (W := !![-4608 * J ^ 2 + 72, 786432 * J ^ 5 + 172032 * J ^ 4 + 274944 * J ^ 3 - 15168 * J ^ 2 + 1992 * J - 75, -8388608 * J ^ 7 + 13107200 * J ^ 6 + 29196288 * J ^ 5 - 1351680 * J ^ 4 + 63744 * J ^ 3 - 12000 * J ^ 2 - 1072 * J - 5; -27 * J, 24576 * J ^ 4 + 184320 * J ^ 3 - 4224 * J ^ 2 + 3114 * J - 48, -24576 * J ^ 4 + 16128 * J ^ 3 + 192 * J ^ 2 + 1908 * J + 3; 27, 24576 * J ^ 4 - 18432 * J ^ 3 - 192 * J ^ 2 - 1872 * J - 3, -24576 * J ^ 4 - 184320 * J ^ 3 + 6528 * J ^ 2 - 3114 * J + 12]) ?_
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [k, h0, h1, uvM, tM, uvA, ρM, uM, uMat, ofCols_apply, Matrix.mul_apply,
@@ -986,7 +979,7 @@ theorem t_u {m : ℕ} {i F G N K J : ℤ} (h : Data m i F G N K J) :
   have hG' : 3 * G + 7 = 16 * J * J := by rw [hG]; ring
   have h0 : (2 : ℤ) ^ m = 4 * J := by rw [← hN]; ring
   have h1 : (2 : ℤ) ^ (m + 1) = 8 * J := by rw [pow_succ, h0]; ring
-  refine MatEq.of_three_pow_witness (k := k m) 3 (W := !![-49152 * J ^ 5 + 24576 * J ^ 4 + 25728 * J ^ 3 - 1344 * J ^ 2 - 7032 * J + 96, 134217728 * J ^ 8 + 234881024 * J ^ 7 - 38797312 * J ^ 6 - 142835712 * J ^ 5 + 3624960 * J ^ 4 - 1834752 * J ^ 3 + 50464 * J ^ 2 - 5504 * J - 8, -4194304 * J ^ 7 + 2097152 * J ^ 6 + 2654208 * J ^ 5 - 663552 * J ^ 4 - 651264 * J ^ 3 + 25536 * J ^ 2 - 4604 * J - 29; 8064 * J ^ 3 - 684 * J ^ 2 - 1719 * J + 63, -9437184 * J ^ 6 - 52690944 * J ^ 5 + 2064384 * J ^ 4 - 970752 * J ^ 3 + 32616 * J ^ 2 - 4476 * J + 18, 688128 * J ^ 5 - 58368 * J ^ 4 - 360192 * J ^ 3 + 10320 * J ^ 2 - 2694 * J - 39; 10368 * J ^ 3 - 3456 * J ^ 2 - 837 * J, -14155776 * J ^ 6 - 55836672 * J ^ 5 + 1966080 * J ^ 4 - 674304 * J ^ 3 + 19488 * J ^ 2 - 1860 * J - 15, 884736 * J ^ 5 - 319488 * J ^ 4 - 269568 * J ^ 3 + 9984 * J ^ 2 - 1998 * J + 30]) ?_
+  refine MatEq.of_three_pow_mul_witness (k := k m) 3 (W := !![-49152 * J ^ 5 + 24576 * J ^ 4 + 25728 * J ^ 3 - 1344 * J ^ 2 - 7032 * J + 96, 134217728 * J ^ 8 + 234881024 * J ^ 7 - 38797312 * J ^ 6 - 142835712 * J ^ 5 + 3624960 * J ^ 4 - 1834752 * J ^ 3 + 50464 * J ^ 2 - 5504 * J - 8, -4194304 * J ^ 7 + 2097152 * J ^ 6 + 2654208 * J ^ 5 - 663552 * J ^ 4 - 651264 * J ^ 3 + 25536 * J ^ 2 - 4604 * J - 29; 8064 * J ^ 3 - 684 * J ^ 2 - 1719 * J + 63, -9437184 * J ^ 6 - 52690944 * J ^ 5 + 2064384 * J ^ 4 - 970752 * J ^ 3 + 32616 * J ^ 2 - 4476 * J + 18, 688128 * J ^ 5 - 58368 * J ^ 4 - 360192 * J ^ 3 + 10320 * J ^ 2 - 2694 * J - 39; 10368 * J ^ 3 - 3456 * J ^ 2 - 837 * J, -14155776 * J ^ 6 - 55836672 * J ^ 5 + 1966080 * J ^ 4 - 674304 * J ^ 3 + 19488 * J ^ 2 - 1860 * J - 15, 884736 * J ^ 5 - 319488 * J ^ 4 - 269568 * J ^ 3 + 9984 * J ^ 2 - 1998 * J + 30]) ?_
   intro i j
   fin_cases i <;> fin_cases j <;>
     simp [k, h0, h1, uvM, tM, uvA, ρM, uM, uMat, ofCols_apply, Matrix.mul_apply,

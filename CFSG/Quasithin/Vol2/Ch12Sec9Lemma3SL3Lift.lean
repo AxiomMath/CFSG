@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.A3Structure313SL2
 public import CFSG.Quasithin.EmptyFaithful.S146B0
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,20 +19,6 @@ open scoped commutatorElement
 section Perfect
 
 variable {G : Type*} [Group G]
-
-theorem commutatorElement_mul_central_left {a b z : G} (hz : ∀ g, z * g = g * z) :
-    ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * b * (a * z)⁻¹ * b⁻¹ = a * (z * b) * z⁻¹ * a⁻¹ * b⁻¹ := by group
-    _ = a * (b * z) * z⁻¹ * a⁻¹ * b⁻¹ := by rw [hz]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-theorem commutatorElement_mul_central_right {a b z : G} (hz : ∀ g, z * g = g * z) :
-    ⁅a, b * z⁆ = ⁅a, b⁆ := by
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * (b * z) * a⁻¹ * (b * z)⁻¹ = a * b * (z * a⁻¹) * z⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * z) * z⁻¹ * b⁻¹ := by rw [hz]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 theorem commute_of_perfect {P : Subgroup G} (hP : ⁅P, P⁆ = P) {y : G}
     (h1 : ∀ x ∈ P, ∀ x' ∈ P, ⁅y, x⁆ * x' = x' * ⁅y, x⁆)
@@ -95,7 +83,7 @@ theorem exists_lift (hZc : ∀ z ∈ Z₀, ∀ h : H, z * h = h * z) (hZ3 : ∀ 
     obtain ⟨b₂, hb₂, hz₂⟩ := hdec h₂ hh₂
     have e₁ : h₁ = b₁ * (b₁⁻¹ * h₁) := by group
     have e₂ : h₂ = b₂ * (b₂⁻¹ * h₂) := by group
-    rw [e₁, e₂, commutatorElement_mul_central_left (hcent hz₁),
+    rw [e₁, e₂, HardMathSupport.Dickson.BMRows.M13Normal.commutator_mul_central_left (hcent hz₁),
       commutatorElement_mul_central_right (hcent hz₂)]
     exact Subgroup.commutator_mem_commutator hb₁ hb₂
   have hcomm : ∀ c : H, (∀ x ∈ B', x * (QuotientGroup.mk' Z₀) c = (QuotientGroup.mk' Z₀) c * x) →
@@ -145,13 +133,6 @@ section Count
 
 variable {X : Type} [Group X]
 
-theorem commutator_eq_self {B : Subgroup X} (h : commutator ↥B = ⊤) : ⁅B, B⁆ = B := by
-  have e : (⊤ : Subgroup ↥B).map B.subtype = B := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  rw [commutator_def] at h
-  conv_rhs => rw [← e]
-  rw [← h, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-
 theorem sl2_seven_data [Finite X] {B : Subgroup X} (hB : IsSL2 7 ↥B) :
     ⁅B, B⁆ = B ∧ Nat.card B = 336 ∧
       (∃ z ∈ B, z ≠ 1 ∧ z * z = 1 ∧ ∀ x ∈ B, x * z = z * x) ∧
@@ -162,7 +143,7 @@ theorem sl2_seven_data [Finite X] {B : Subgroup X} (hB : IsSL2 7 ↥B) :
   have hcomm : commutator ↥B = ⊤ := hq.1.commutator_eq_top
   have hcard : Nat.card B = 336 := by rw [A313.IsSL2.card_eq hp hB]; norm_num
   have hZ := A313.IsSL2.card_center hp (by norm_num) hB
-  refine ⟨commutator_eq_self hcomm, hcard, ?_, ?_⟩
+  refine ⟨commutator_self_eq_of_perfect hcomm, hcard, ?_, ?_⟩
   · obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.center ↥B) 2 (by rw [hZ])
     have ht1 : t ≠ 1 := fun h => by rw [h, orderOf_one] at ht; norm_num at ht
     refine ⟨((t : ↥B) : X), (t : ↥B).2, fun h => ht1 ?_, ?_, fun x hx => ?_⟩

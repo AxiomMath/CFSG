@@ -86,7 +86,7 @@ theorem stageMfExists_of_stageLemma14111 (h11 : StageLemma14111) : StageMfExists
   have hC₂p : IsPGroup 2 C₂ :=
     h.sylow.1.to_le (hC.2.1.trans inf_le_left)
   obtain ⟨Mf, hMf, hNMf⟩ :=
-    exists_maxTwoLocal_ge (L := Subgroup.normalizer (C₂ : Set G)) ⟨C₂, hC.1, hC₂p, rfl⟩
+    H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (L := Subgroup.normalizer (C₂ : Set G)) ⟨C₂, hC.1, hC₂p, rfl⟩
   exact ⟨Mf, isMf_of_lemma14111Concl h hC hMf hNMf⟩
 
 end CFSG.Quasithin

@@ -30,18 +30,6 @@ theorem isPGroup_two_sup {v w : H} (hv : v ^ 2 = 1) (hw : w ^ 2 = 1) (hvw : v * 
   rw [((Commute.zpow_right (hvw : Commute v w) k)).eq, mul_inv_cancel_right]
   exact Subgroup.zpow_mem_zpowers w k
 
-theorem mem_normalizer_sup {v w x : H}
-    (hv : x * v * x⁻¹ ∈ (Subgroup.zpowers v ⊔ Subgroup.zpowers w : Subgroup H))
-    (hw : x * w * x⁻¹ ∈ (Subgroup.zpowers v ⊔ Subgroup.zpowers w : Subgroup H)) :
-    x ∈ Subgroup.normalizer
-      ((Subgroup.zpowers v ⊔ Subgroup.zpowers w : Subgroup H) : Set H) := by
-  have hle : Subgroup.zpowers v ⊔ Subgroup.zpowers w ≤
-      (Subgroup.zpowers v ⊔ Subgroup.zpowers w).comap (MulAut.conj x).toMonoidHom := by
-    refine sup_le ?_ ?_ <;> rw [Subgroup.zpowers_le, Subgroup.mem_comap] <;>
-      simpa [MulAut.conj_apply]
-  exact Subgroup.mem_normalizer_fintype fun y hy => by
-    simpa [MulAut.conj_apply] using hle hy
-
 end Klein
 
 @[expose] def kleinGens (i j : Fin 3) : Perm (Fin 6) × Perm (Fin 6) :=

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.ARS.CaseOANSLSp
 public import CFSG.Timmesfeld.ARS.CaseMF4Maps
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -12,9 +13,6 @@ open CFSG.LieType.Universal.Symplectic.SpExtras TauCeti.GLSymplecticFin
 open Matrix
 
 namespace CFSG.Timmesfeld.ARS.CaseOANSL
-
-theorem conj_of_commute' {G : Type*} [Group G] {a b : G} (h : Commute a b) : a * b * a⁻¹ = b := by
-  rw [h.eq, mul_inv_cancel_right]
 
 section SL
 
@@ -92,18 +90,6 @@ theorem conj_pmat {G : Type*} [Group G] (φ : SpecialLinearGroup (Fin m) F →* 
   rw [← map_inv, ← map_mul, ← map_mul, pmat_conj_tv σ hab, ha, hb]
 
 end SL
-
-theorem map_sl2Upper {F F' : Type} [Field F] [Field F'] (f : F →+* F') (c : F) :
-    SpecialLinearGroup.map f (sl2Upper c) = sl2Upper (f c) := by
-  ext i j
-  rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply, coe_sl2Upper, coe_sl2Upper]
-  fin_cases i <;> fin_cases j <;> simp
-
-theorem map_sl2Lower {F F' : Type} [Field F] [Field F'] (f : F →+* F') (c : F) :
-    SpecialLinearGroup.map f (sl2Lower c) = sl2Lower (f c) := by
-  ext i j
-  rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply, coe_sl2Lower, coe_sl2Lower]
-  fin_cases i <;> fin_cases j <;> simp
 
 section SpGen
 
@@ -707,14 +693,14 @@ theorem FrameHyp.weyl0j (j : Fin (n + 1)) {γ : Fin (n + 3) → ℤ}
     · rw [map_neg, r00, neg_neg, H.v_na0, H.v_a0, oaN_zero]
       exact conj_pmat ρ₀ _ (by decide) (by decide) (by decide) c
     · rw [reflection_far h0j, oaN_zero, oaPsi_up]
-      exact conj_of_commute' (H.V _ _)
+      exact twDec_conj_eq_of_commute (H.V _ _)
     · rw [map_neg, reflection_far h0j, oaN_zero, oaPsi_neg_up]
-      exact conj_of_commute' (H.V _ _)
+      exact twDec_conj_eq_of_commute (H.V _ _)
   · rcases pair0j_cases j hγ hs with rfl | rfl | rfl | rfl
     · rw [reflection_far hj0, H.v_a0]
-      exact conj_of_commute' (H.commute_oaN_up_ρ₀ j _)
+      exact twDec_conj_eq_of_commute (H.commute_oaN_up_ρ₀ j _)
     · rw [map_neg, reflection_far hj0, H.v_na0]
-      exact conj_of_commute' (H.commute_oaN_up_ρ₀ j _)
+      exact twDec_conj_eq_of_commute (H.commute_oaN_up_ρ₀ j _)
     · exact oaN_conj_last Θ e φ₀ φ₁ ρ₀ ρ₁ (mem_roots_up j) (single_up_zero j) (single_up_one j) j c
     · exact oaN_conj_last Θ e φ₀ φ₁ ρ₀ ρ₁ (neg_mem_roots_up j) (by simp) (by simp) j c
 
@@ -735,14 +721,14 @@ theorem FrameHyp.weyl1j (j : Fin (n + 1)) (hj : j.val ≠ 0) {γ : Fin (n + 3) �
     · rw [map_neg, r11, neg_neg, H.v_na1, H.v_a1, oaN_one]
       exact conj_pmat ρ₁ _ (by decide) (by decide) (by decide) c
     · rw [reflection_far h1j, oaN_one, oaPsi_up]
-      exact conj_of_commute' (H.E j hj _ _).1
+      exact twDec_conj_eq_of_commute (H.E j hj _ _).1
     · rw [map_neg, reflection_far h1j, oaN_one, oaPsi_neg_up]
-      exact conj_of_commute' (H.E j hj _ _).2
+      exact twDec_conj_eq_of_commute (H.E j hj _ _).2
   · rcases pair1j_cases j hj hγ hs with rfl | rfl | rfl | rfl
     · rw [reflection_far hj1, H.v_a1]
-      exact conj_of_commute' (H.commute_oaN_up_ρ₁ j hj _)
+      exact twDec_conj_eq_of_commute (H.commute_oaN_up_ρ₁ j hj _)
     · rw [map_neg, reflection_far hj1, H.v_na1]
-      exact conj_of_commute' (H.commute_oaN_up_ρ₁ j hj _)
+      exact twDec_conj_eq_of_commute (H.commute_oaN_up_ρ₁ j hj _)
     · exact oaN_conj_last Θ e φ₀ φ₁ ρ₀ ρ₁ (mem_roots_up j) (single_up_zero j) (single_up_one j) j c
     · exact oaN_conj_last Θ e φ₀ φ₁ ρ₀ ρ₁ (neg_mem_roots_up j) (by simp) (by simp) j c
 
@@ -933,9 +919,9 @@ theorem FrameHyp.rank (k : Fin (n + 3)) : ∃ Θk : SpecialLinearGroup (Fin 2) G
       fun c => by rw [← LevisExtras.tv10_eq_sl2Lower]; exact (H.v_na1 c).symm⟩
   · obtain ⟨φ, -, hφU, hφL⟩ := Sp.rankOne (n := n + 1) (F := F₀) k'
     refine ⟨Θ.comp (φ.comp (SpecialLinearGroup.map (e : GF →+* F₀))), fun c => ?_, fun c => ?_⟩
-    · rw [MonoidHom.comp_apply, MonoidHom.comp_apply, map_sl2Upper, hφU, oaPsi_up]
+    · rw [MonoidHom.comp_apply, MonoidHom.comp_apply, SeitzReduction.SymplecticPilot.usa_map_sl2Upper, hφU, oaPsi_up]
       rfl
-    · rw [MonoidHom.comp_apply, MonoidHom.comp_apply, map_sl2Lower, hφL, oaPsi_neg_up]
+    · rw [MonoidHom.comp_apply, MonoidHom.comp_apply, SeitzReduction.SymplecticPilot.usa_map_sl2Lower, hφL, oaPsi_neg_up]
       rfl
 
 omit [CharP GF 2] [CharP F₀ 2] in

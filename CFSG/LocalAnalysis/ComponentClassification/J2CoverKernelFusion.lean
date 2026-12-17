@@ -3,6 +3,14 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverKernelFusion
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverKernelAction
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverKernelExternal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic
 
 public section
 
@@ -12,11 +20,10 @@ open Subgroup CFSG.Blueprint CFSG.ComponentClassification.OuterAutomorphisms
 open scoped Pointwise
 open CyclicKernel
 open CFSG.ComponentClassification.M12Cover.CyclicKernel (exists_normalizer_action
-  exists_orderOf_eq_four_of_isCyclic eq_of_orderOf_eq_two_of_isCyclic orderOf_sq_of_orderOf_eq_four
-  mul_comm_of_isCyclic conj_eq_of_mem_normalizer_of_center_eq_zpowers mem_centralizer_of_conj_mem
-  eq_of_isConj_of_commute exists_mul_of_mem_sup_of_commute
-  exists_conj_mem_centralizer_ne_of_isSimpleGroup orderOf_conj_eq eq_one_or_eq_of_isConj_of_commute
-  conj_eq_inv_of_isConj mem_or_mul_mem_of_mem_sup_zpowers)
+  exists_orderOf_eq_four_of_isCyclic orderOf_sq_of_orderOf_eq_four
+  conj_eq_of_mem_normalizer_of_center_eq_zpowers mem_centralizer_of_conj_mem eq_of_isConj_of_commute
+  exists_conj_mem_centralizer_ne_of_isSimpleGroup eq_one_or_eq_of_isConj_of_commute
+  conj_eq_inv_of_isConj)
 
 theorem ctss_j2_original_large_cyclic_kernel_fusion_reduction {G : Type} [Group G] [Finite G]
     [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a) {L : Subgroup G}
@@ -105,9 +112,9 @@ theorem ctss_j2_original_large_cyclic_kernel_fusion_reduction {G : Type} [Group 
     fun g hg => j2_cyclic_kernel_obstruction hLq π hπ hkerZ hLH hHN hCH hTc hT2 hT4 htT ht g hg
   obtain ⟨a, haT, ha4⟩ := exists_orderOf_eq_four_of_isCyclic hTc hT2 (by omega)
   have ha2 : a ^ 2 = t :=
-    eq_of_orderOf_eq_two_of_isCyclic hTc (pow_mem haT 2) htT (orderOf_sq_of_orderOf_eq_four ha4)
+    LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic hTc (pow_mem haT 2) htT (orderOf_sq_of_orderOf_eq_four ha4)
       ht
-  have hTab : ∀ x ∈ T, ∀ y ∈ T, x * y = y * x := fun x hx y hy => mul_comm_of_isCyclic hTc hx hy
+  have hTab : ∀ x ∈ T, ∀ y ∈ T, x * y = y * x := fun x hx y hy => cyc_comm hTc hx hy
   have hLTc : ∀ l ∈ L, ∀ s ∈ T, l * s = s * l := fun l hl s hs =>
     mem_centralizer_iff.mp (show s ∈ centralizer (L : Set G) by rw [hCL]; exact hs) l hl
   have hNL : normalizer (L : Set G) = centralizer {t} := by
@@ -177,8 +184,8 @@ theorem ctss_j2_original_large_cyclic_kernel_fusion_reduction {G : Type} [Group 
     obtain ⟨hwTg, hwH⟩ := mem_inf.mp hwK
     have hwT : g * w * g⁻¹ ∈ T := (hconjmem g w).mp hwTg
     have ha'2 : (g * w * g⁻¹) ^ 2 = t := by
-      refine eq_of_orderOf_eq_two_of_isCyclic hTc (pow_mem hwT 2) htT ?_ ht
-      rw [conj_pow, orderOf_conj_eq]
+      refine LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic hTc (pow_mem hwT 2) htT ?_ ht
+      rw [conj_pow, Monster.GMS.orderOf_conj_aux]
       exact orderOf_sq_of_orderOf_eq_four hw4
     have hg' := mem_centralizer_of_conj_mem hsq hobs ha'2 (g := g⁻¹) (by
       rw [inv_inv, show g⁻¹ * (g * w * g⁻¹) * g = w by group]
@@ -187,7 +194,7 @@ theorem ctss_j2_original_large_cyclic_kernel_fusion_reduction {G : Type} [Group 
   have hLSfix : ∀ g : G, g⁻¹ * t * g ∈ L ⊔ T → g⁻¹ * t * g = t := by
     intro g hg
     refine eq_of_isConj_of_commute hsq hobs ha2 (isConj_iff.mpr ⟨g⁻¹, by rw [inv_inv]⟩) ?_
-    obtain ⟨l, hl, s, hs, hls⟩ := exists_mul_of_mem_sup_of_commute hLTc hg
+    obtain ⟨l, hl, s, hs, hls⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hLTc hg
     rw [hls]
     calc l * s * a = l * (a * s) := by rw [mul_assoc, hTab s hs a haT]
       _ = a * (l * s) := by rw [← mul_assoc, hLTc l hl a haT, mul_assoc]
@@ -200,15 +207,15 @@ theorem ctss_j2_original_large_cyclic_kernel_fusion_reduction {G : Type} [Group 
   refine ⟨hCL, hCH, hLn, hLTt, hNL, hNT, hθall, hidx, hsq, fun g hg => ⟨hcard g hg, hnotle g hg⟩,
     hLSfix, hex, fun g p hp hg hpH hpLS => ?_⟩
   have hconj : IsConj t p := isConj_iff.mpr ⟨g⁻¹, by rw [hp, inv_inv]⟩
-  have hpt : p ≠ t := fun h => hpLS (h ▸ mem_sup_left htL)
-  have hp2 : orderOf p = 2 := by rw [hp, ← inv_inv g, inv_inv g⁻¹, orderOf_conj_eq, ht]
+  have hpt : p ≠ t := fun h => hpLS (h ▸ Subgroup.mem_sup_left htL)
+  have hp2 : orderOf p = 2 := by rw [hp, ← inv_inv g, inv_inv g⁻¹, Monster.GMS.orderOf_conj_aux, ht]
   have hpp : p * p = 1 := by rw [← sq, ← hp2, pow_orderOf_eq_one]
   have htp : t * p = p * t := (mem_centralizer_singleton_iff.mp hpH).symm
   have hpN : p ∈ normalizer (L : Set G) := hHN hpH
   have hpC : ∀ l ∈ L, l * p ∉ centralizer (L : Set G) := fun l hl h => hpLS (by
     have h' : p = l⁻¹ * (l * p) := by group
     rw [h']
-    exact mul_mem (mem_sup_left (inv_mem hl)) (mem_sup_right (by rw [← hCL]; exact h)))
+    exact mul_mem (Subgroup.mem_sup_left (inv_mem hl)) (Subgroup.mem_sup_right (by rw [← hCL]; exact h)))
   obtain ⟨hAL, hsupA, hinfA, hAperf, hAcard, -, hAout, -, v, hvL, hv2, -, hvp, -⟩ :=
     j2_outer_involution_fixed_factor hLq ht' hZ' π hπ hker hpN hp2 hpC (θ ⟨p, hpH⟩)
       (fun l l' h => hθ ⟨p, hpH⟩ l l' h) rfl
@@ -240,7 +247,7 @@ theorem ctss_j2_original_large_cyclic_kernel_fusion_reduction {G : Type} [Group 
     · rw [zpowers_le]
       exact mem_inf.mpr ⟨htT, mem_centralizer_singleton_iff.mpr htp⟩
   ·
-    have ha'2 : a' ^ 2 = t := eq_of_orderOf_eq_two_of_isCyclic hTc (pow_mem ha'T 2) htT
+    have ha'2 : a' ^ 2 = t := LocalAnalysis.UniquenessCase.UC22.eq_of_orderOf_two_of_isCyclic hTc (pow_mem ha'T 2) htT
       (orderOf_sq_of_orderOf_eq_four ha'4) ht
     exact conj_eq_inv_of_isConj hTc ht hsq hobs ha'T ha'2 (hTn p hpH a' ha'T) hconj hpt
   ·
@@ -255,9 +262,9 @@ theorem ctss_j2_original_large_cyclic_kernel_fusion_reduction {G : Type} [Group 
         apply hpLS
         have h' : p = x⁻¹ * (x * p) := by group
         rw [h']
-        exact mul_mem (mem_sup_right (inv_mem hxT)) (mem_sup_left h)
+        exact mul_mem (Subgroup.mem_sup_right (inv_mem hxT)) (Subgroup.mem_sup_left h)
     · rw [zpowers_le]
-      exact mem_inf.mpr ⟨mem_sup_left htL, htC⟩
+      exact mem_inf.mpr ⟨Subgroup.mem_sup_left htL, htC⟩
   · exact congrArg Subtype.val (mem_center_iff.mp htZ ⟨x, hAL hx⟩)
 
 end CFSG.ComponentClassification.J2Cover

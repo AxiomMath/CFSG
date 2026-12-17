@@ -7,6 +7,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNorm
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5SevenFourMainFactors
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5SevenFourMainInner
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5TransitiveApply
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -30,10 +32,10 @@ theorem oddCore_factor_le_core (hC : Counterexample G D 2 Abar) (i : Fin 2) :
       (canonical_preimage_normal D Abar hC.hyp.hcomm hC.hyp.hgen i)
   have : (CFSG.oddCore A).Characteristic := CFSG.ComponentClassification.OddCore.characteristic A
   refine SectionSix.Strong.le_core_of_odd ((Subgroup.map_subtype_le _).trans (preimage_le D _))
-    (fun d hd => AschbacherTheorem3.mem_normalizer_map_of_characteristic (CFSG.oddCore A)
+    (fun d hd => mem_normalizer_map_subtype_of_characteristic (CFSG.oddCore A)
       (hDA hd)) ?_
   rw [Subgroup.card_map_of_injective A.subtype_injective]
-  exact AschbacherTheorem3.odd_card_oddCore A
+  exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore A
 
 namespace FieldHyps
 
@@ -160,7 +162,7 @@ theorem exists_large_centralizer (hin : SectionSevenBase) (hC : Counterexample G
   have hctwo : ∃ e : ℕ, c ^ (2 ^ e) = 1 := by
     obtain ⟨e, he⟩ := hC2 ⟨c, hcC⟩
     exact ⟨e, by simpa using congrArg Subtype.val he⟩
-  rcases fin_two_cases hjm k with hkj | hkm
+  rcases mem_planes hjm k with hkj | hkm
   ·
     rw [hkj] at hTy
     have hscj : s * c ∈ Lj := hTy hs'y

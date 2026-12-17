@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.A1bPGroups
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,7 +15,7 @@ variable {W : Type} [CommGroup W]
 theorem s16h_e3_CycTwoP3M4AA2AABAAA_aut_card
     [Finite W] (hexp : ∀ w : W, w ^ 2 = 1) (hcard : Nat.card W = 2 ^ 4) :
     Nat.card (MulAut W) = 20160 := by
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (n := 4)
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary (p := 2) (n := 4)
     (fun a b => mul_comm a b) hexp hcard
   rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e,
     CFSG.SectionRank.Ccomm.card_GL_zmod]
@@ -48,7 +49,7 @@ theorem s16h_e3_CycTwoP3M4AA2AABAAA_exists_elemAbelian
   obtain ⟨E, hEA, hEel, hEcard⟩ := CFSG.SectionRank.exists_pRank (p := 3) (by norm_num) A
   refine ⟨E, hEA, ?_⟩
   rw [heq] at hEcard
-  exact CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 3) (n := 2)
+  exact nonempty_mulEquiv_of_elementary (p := 3) (n := 2)
     (fun a b => hEel.1.is_comm.comm a b) (fun x => Subtype.ext (hEel.2 x x.2)) hEcard
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

@@ -49,7 +49,7 @@ theorem commute_of_isPGroup_of_mem_normalizer [Finite K] [CharP K 2] {H : Type} 
     le_finrank_of_isometry pairedSympForm_isAlt pairedSympForm_nondegenerate hdimV (heB x) hℓ
       hex hex1 hℓK hℓq hord hord' hU hUx
   have hUperp : (spForm n K).perp U = U := by
-    have h1 := finrank_perp_add_finrank (spForm n K) U
+    have h1 := ReflForm.finrank_perp (spForm n K) U
     rw [hdimV] at h1
     exact (Submodule.eq_of_le_of_finrank_eq hUiso (by omega)).symm
   have hfix : ∀ g ∈ R, ∀ u ∈ U, ρ g u = u := fun g hg u hu => by

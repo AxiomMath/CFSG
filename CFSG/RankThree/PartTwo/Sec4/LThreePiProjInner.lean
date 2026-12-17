@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs_2
 
 public section
 
@@ -386,17 +388,6 @@ theorem heis_of_mul_scalar {y₁ y₂ z₁ z₂ : GL (Fin 3) K}
         rw [hz₂]; group
     _ = (y₁ * y₂ * y₁⁻¹) * GeneralLinearGroup.scalar (Fin 3) w₂ := by rw [hc w₂ y₁]; group
     _ = GeneralLinearGroup.scalar (Fin 3) ζ * z₂ := by rw [hζ, hz₂]; group
-
-theorem eq_one_of_scalar_mul_eq {ζ : Kˣ} {z : GL (Fin 3) K}
-    (h : GeneralLinearGroup.scalar (Fin 3) ζ * z = z) : ζ = 1 := by
-  have h2 : GeneralLinearGroup.scalar (Fin 3) ζ = 1 := by
-    calc GeneralLinearGroup.scalar (Fin 3) ζ = GeneralLinearGroup.scalar (Fin 3) ζ * z * z⁻¹ :=
-          by group
-      _ = 1 := by rw [h, mul_inv_cancel]
-  have h3 := congrArg (fun M : GL (Fin 3) K => (M : Matrix (Fin 3) (Fin 3) K) 0 0) h2
-  simp only [GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.diagonal_apply_eq,
-    Units.val_one, Matrix.one_apply_eq] at h3
-  exact Units.ext h3
 
 theorem not_mem_statedScalars_of_heis {y₁ y₂ : GL (Fin 3) K} {ζ : Kˣ} (hζ1 : ζ ≠ 1)
     (hζ : y₁ * y₂ * y₁⁻¹ = GeneralLinearGroup.scalar (Fin 3) ζ * y₂) :

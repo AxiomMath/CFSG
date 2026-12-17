@@ -1,18 +1,16 @@
 module
 
 public import CFSG.RankThree.Co2.X9FuseCert
-public import CFSG.RankThree.Co2.JUniqueCert
 public import CFSG.RankThree.Co2.XSylowCert
-public import CFSG.RankThree.Co2.CensusCert
 public meta import CFSG.RankThree.Co2.X9FuseCert
-public meta import CFSG.RankThree.Co2.JUniqueCert
 public meta import CFSG.RankThree.Co2.XSylowCert
-public meta import CFSG.RankThree.Co2.CensusCert
 public meta import CFSG.RankThree.Co2.Rows
 public meta import CFSG.Monster.B.TwoA.Co2Inv.ConjCert
 public meta import CFSG.Monster.B.TwoA.Co2Inv.Data
 public meta import CFSG.Monster.B.TwoA.Census.NatCert
 public meta import Certificates.Data.CFSGNative.MonsterB.Co2Matrix
+public import CFSG.RankThree.Co2.JFusion
+public meta import CFSG.RankThree.Co2.JFusion
 
 public noncomputable section
 

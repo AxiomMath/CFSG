@@ -9,8 +9,6 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank65Plane
 public import CFSG.LocalAnalysis.StandardType.GGTableBTransport
 public import CFSG.ClassicalGroups.Unitary.Simple
 public import CFSG.ClassicalGroups.Orthogonal.Simple
-public import Certificates.Certificate1003
-public import Certificates.Certificate1009
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank614Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank614PrimeDefs
 
@@ -19,26 +17,6 @@ public section
 namespace CFSG.GGQ2Prime
 
 open Subgroup CFSG.Open CFSG.Models CFSG.Assembly CFSG.StandardType CFSG.Fischer
-
-private theorem x101_centralizer_le_normalizer {G : Type} [Group G] (L : Subgroup G) :
-    centralizer (L : Set G) ≤ normalizer (L : Set G) := by
-  intro c hc
-  rw [mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have e1 : h * c = c * h := mem_centralizer_iff.1 hc h hh
-    have e2 : c * h * c⁻¹ = h := by rw [← e1]; group
-    rw [e2]
-    exact hh
-  · intro hh
-    have e2 : c * h * c⁻¹ * c = c * (c * h * c⁻¹) := mem_centralizer_iff.1 hc _ hh
-    have e3 : h = c * h * c⁻¹ := by
-      calc h = c⁻¹ * (c * h * c⁻¹ * c) := by group
-        _ = c⁻¹ * (c * (c * h * c⁻¹)) := by rw [e2]
-        _ = c * h * c⁻¹ := by group
-    rw [e3]
-    exact hh
 
 private theorem x101_mem_centralizer_of_conj {G : Type} [Group G] (L : Subgroup G) {s e : G}
     (hs : ∀ l ∈ L, s * l * s⁻¹ = e * l * e⁻¹) : e⁻¹ * s ∈ centralizer (L : Set G) := by
@@ -66,7 +44,7 @@ private theorem x101_false_of_split_embedding {G : Type} [Group G] [Finite G] {L
     (hEexp : ∀ e ∈ E, e ^ 3 = 1) : False := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   let f0 := (QuotientGroup.mk' (L.subgroupOf (normalizer (L : Set G)))).comp
-    (Subgroup.inclusion (x101_centralizer_le_normalizer L))
+    (Subgroup.inclusion (centralizer_le_normalizer_self L))
   let φQ := (QuotientGroup.mk' (L.subgroupOf (normalizer (L : Set G)))).comp
     (ψ.codRestrict (normalizer (L : Set G)) hψN)
   have hmem : ∀ y, φQ y ∈ f0.range := by

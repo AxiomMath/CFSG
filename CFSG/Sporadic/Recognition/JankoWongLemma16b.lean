@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Recognition.JankoWongLemma16
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -130,7 +131,7 @@ theorem false_of_involution_centralizes {q : G} (hq2 : q ^ 2 = 1) (hq1 : q ≠ 1
     rw [S.card_H, factorization_three_40320]; norm_num
   let YS : Sylow 3 S.H := Sylow.ofCard YH (by rw [hYHcard, hH3])
   let PS : Sylow 3 S.H := Sylow.ofCard c.P (by rw [c.hP9, hH3])
-  obtain ⟨h, hh⟩ := sylow_conj_mem PS YS
+  obtain ⟨h, hh⟩ := exists_conj_sylow PS YS
   simp only [YS, PS, Sylow.coe_ofCard] at hh
   have hxP : c.x ∈ c.P := c.P.mul_mem c.haP c.hbP
   have h1 : h * c.x * h⁻¹ ∈ YH := (hh (h * c.x * h⁻¹)).mpr (by

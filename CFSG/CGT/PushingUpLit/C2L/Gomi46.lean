@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.C2L.Gomi43
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -12,15 +14,6 @@ open scoped commutatorElement
 
 section Counting
 
-theorem card_sup_mul_card_inf {K : Type*} [Group K] [Finite K] (H N : Subgroup K) [N.Normal] :
-    Nat.card ↥(H ⊔ N) * Nat.card ↥(H ⊓ N) = Nat.card H * Nat.card N := by
-  have h1 := Subgroup.relIndex_sup_right H N
-  have h2 := Subgroup.relIndex_mul_card N (H ⊔ N)
-  have h3 := Subgroup.relIndex_mul_card N H
-  rw [inf_eq_left.2 (le_sup_right : N ≤ H ⊔ N), h1] at h2
-  rw [← h2, inf_comm H N, ← h3]
-  ring
-
 variable {G : Type} [Group G] [Finite G]
 
 theorem card_mul_card_le_of_normalizer {Q Y B : Subgroup G} (hYQ : Y ≤ Q) (hBQ : B ≤ Q)
@@ -29,7 +22,7 @@ theorem card_mul_card_le_of_normalizer {Q Y B : Subgroup G} (hYQ : Y ≤ Q) (hBQ
       (Nat.card Y * Nat.card B = Nat.card Q * Nat.card ↥(Y ⊓ B) →
         ∀ q ∈ Q, ∃ y ∈ Y, ∃ b ∈ B, q = y * b) := by
   have hnorm : (B.subgroupOf Q).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hBQ).2 hn
-  have hprod := card_sup_mul_card_inf (Y.subgroupOf Q) (B.subgroupOf Q)
+  have hprod := card_sup_mul_card_inf1422 (Y.subgroupOf Q) (B.subgroupOf Q)
   have cY : Nat.card ↥(Y.subgroupOf Q) = Nat.card Y :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hYQ).toEquiv
   have cB : Nat.card ↥(B.subgroupOf Q) = Nat.card B :=
@@ -55,27 +48,6 @@ theorem card_mul_card_le_of_normalizer {Q Y B : Subgroup G} (hYQ : Y ≤ Q) (hBQ
       exact Subgroup.mem_top _
     obtain ⟨y, hy, b, hb, hyb⟩ := Subgroup.mem_sup_of_normal_right.1 hq'
     exact ⟨y, hy, b, hb, (congrArg Subtype.val hyb).symm⟩
-
-theorem card_mul_card_le_of_inf_eq_bot {A C Y : Subgroup G} (hA : A ≤ Y) (hC : C ≤ Y)
-    (h : A ⊓ C = ⊥) : Nat.card A * Nat.card C ≤ Nat.card Y := by
-  have hinj : Function.Injective (fun p : A × C =>
-      (⟨(p.1 : G) * p.2, Y.mul_mem (hA p.1.2) (hC p.2.2)⟩ : Y)) := by
-    rintro ⟨a, c⟩ ⟨a', c'⟩ heq
-    have h1 : (a : G) * c = a' * c' := congrArg Subtype.val heq
-    have h2 : (a' : G)⁻¹ * a = c' * (c : G)⁻¹ := by
-      calc (a' : G)⁻¹ * a = (a' : G)⁻¹ * (a * c) * (c : G)⁻¹ := by group
-        _ = (a' : G)⁻¹ * (a' * c') * (c : G)⁻¹ := by rw [h1]
-        _ = c' * (c : G)⁻¹ := by group
-    have hmem : (a' : G)⁻¹ * a ∈ A ⊓ C :=
-      ⟨A.mul_mem (A.inv_mem a'.2) a.2, h2 ▸ C.mul_mem c'.2 (C.inv_mem c.2)⟩
-    rw [h] at hmem
-    have h3 : (a' : G)⁻¹ * a = 1 := Subgroup.mem_bot.1 hmem
-    have ha : a' = a := Subtype.ext (inv_mul_eq_one.1 h3)
-    subst ha
-    have : (c : G) = c' := mul_left_cancel h1
-    exact Prod.ext rfl (Subtype.ext this)
-  have := Nat.card_le_card_of_injective _ hinj
-  rwa [Nat.card_prod] at this
 
 end Counting
 
@@ -182,7 +154,7 @@ theorem card_inf_mul_le (hA : GomiAmbient G) (h : Side P P' D) :
       Nat.card D * Nat.card ↥(omegaOneCenterIn (P' ⊓ Subgroup.normalizer (D : Set G))) := by
   have hQs := h.isSylowOf_inf_normalizer
   have hQ's := h.symm.isSylowOf_inf_normalizer
-  obtain ⟨x, hx, hx'⟩ := IsConcreteLE.not_le_iff_exists.1 (h.not_omega_le hA)
+  obtain ⟨x, hx, hx'⟩ := not_le_iff_exists_mem_notMem.1 (h.not_omega_le hA)
   obtain ⟨f, hf, hfr, hfk⟩ := h.exists_commHom hA hx hx'
   have hR : f.range ⊓ (omegaOneCenterIn (P' ⊓ Subgroup.normalizer (D : Set G)) ⊓
       omegaOneCenterIn (P ⊓ Subgroup.normalizer (D : Set G))) = ⊥ := by
@@ -191,7 +163,7 @@ theorem card_inf_mul_le (hA : GomiAmbient G) (h : Side P P' D) :
     obtain ⟨y, rfl⟩ := hrR
     rw [hf y] at hrX ⊢
     exact h.comm_eq_one hA hx hx' y.2 hrX
-  have h1 := card_mul_card_le_of_inf_eq_bot hfr inf_le_left hR
+  have h1 := EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.card_mul_le_card_of_inf_eq_bot hfr inf_le_left hR
   have h2 : Nat.card ↥(P' ⊓ Subgroup.normalizer (D : Set G)) = Nat.card D * Nat.card f.range := by
     have := Subgroup.card_mul_index f.ker
     rw [Subgroup.index_ker, hfk] at this
@@ -392,21 +364,21 @@ theorem lemma46_sq₁ (hA : GomiAmbient G) (h : Hyp42 P D₁ D₂ Q₁ Q₂ P₁
     (h2.lt_normalizer.trans_le (inf_le_inf_left P hn2))
     (h2.symm.lt_normalizer.trans_le (inf_le_inf_left P₂ hn2))
   have hOP : oTwoIn (Subgroup.normalizer (S : Set G)) ≤ P :=
-    (oTwoIn_le_of_isSylowOf hs₁).trans inf_le_left
+    (A78One.oTwoIn_le_of_isSylowOf hs₁).trans inf_le_left
   have hOP₂ : oTwoIn (Subgroup.normalizer (S : Set G)) ≤ P₂ :=
-    (oTwoIn_le_of_isSylowOf hs₂').trans inf_le_left
+    (A78One.oTwoIn_le_of_isSylowOf hs₂').trans inf_le_left
   have hOD₂ : oTwoIn (Subgroup.normalizer (S : Set G)) ≤ D₂ :=
     (le_inf hOP hOP₂).trans h2.inf_eq.le
   have hOQ₁ : oTwoIn (Subgroup.normalizer (S : Set G)) ≤ Q₁ := by
     rw [e1]
-    exact (oTwoIn_le_of_isSylowOf hs₁').trans hle₁'
+    exact (A78One.oTwoIn_le_of_isSylowOf hs₁').trans hle₁'
   refine hE₁ fun z hz => ?_
   obtain ⟨hzQ, hzc, -⟩ := mem_omegaOneCenterIn_iff.1 hz
   have hzK : z ∈ Subgroup.normalizer (S : Set G) := by
     rw [e1] at hzQ
     exact hn1 hzQ.2
   have hc := hA.charTwo _ hK
-  rw [assembly_pCoreOf_two_eq_oTwoIn] at hc
+  rw [T2K.assembly_pCoreOf_eq_oTwoIn] at hc
   exact hOD₂ (hc ⟨hzK, Subgroup.mem_centralizer_iff.2 fun o ho => hzc o (hOQ₁ ho)⟩)
 
 theorem lemma46_sq₂ (hA : GomiAmbient G) (h : Hyp42 P D₁ D₂ Q₁ Q₂ P₁ P₂)
@@ -415,15 +387,6 @@ theorem lemma46_sq₂ (hA : GomiAmbient G) (h : Hyp42 P D₁ D₂ Q₁ Q₂ P₁
   lemma46_sq₁ hA h.swap hE₂ hE₁
 
 end Hyp42
-
-theorem abelian_of_sq {G : Type} [Group G] {A : Subgroup G} (h : ∀ a ∈ A, a * a = 1) :
-    ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by
-  intro a ha b hb
-  have hab := h (a * b) (A.mul_mem ha hb)
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right (h a ha)
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right (h b hb)
-  have := (inv_eq_of_mul_eq_one_right hab).symm
-  rwa [mul_inv_rev, ha', hb'] at this
 
 namespace Hyp42
 
@@ -529,8 +492,8 @@ theorem lemma46_four (hA : GomiAmbient G) (h : Hyp42 P D₁ D₂ Q₁ Q₂ P₁ 
       exact Or.inl (D₁.mul_mem hx₁D₁ hd₂D₁)
   by_contra hcon
   rw [not_or] at hcon
-  obtain ⟨b₁, hb₁B, hb₁D₁⟩ := IsConcreteLE.not_le_iff_exists.1 hcon.1
-  obtain ⟨b₂, hb₂B, hb₂D₂⟩ := IsConcreteLE.not_le_iff_exists.1 hcon.2
+  obtain ⟨b₁, hb₁B, hb₁D₁⟩ := not_le_iff_exists_mem_notMem.1 hcon.1
+  obtain ⟨b₂, hb₂B, hb₂D₂⟩ := not_le_iff_exists_mem_notMem.1 hcon.2
   have hb₁D₂ : b₁ ∈ D₂ := (hinv b₁ (hB hb₁B) (hB2 b₁ hb₁B)).resolve_left hb₁D₁
   have hb₂D₁ : b₂ ∈ D₁ := (hinv b₂ (hB hb₂B) (hB2 b₂ hb₂B)).resolve_right hb₂D₂
   have hb₁₂ := B.mul_mem hb₁B hb₂B
@@ -589,21 +552,12 @@ section Pair
 
 variable {G : Type} [Group G] [Finite G] {P D₁ D₂ : Subgroup G}
 
-theorem exists_isOtherSylow {D : Subgroup G} (hD : GomiD P D) : ∃ Q, IsOtherSylow P D Q := by
-  have hnc := hD.1.1.not_twoClosed
-  rw [twoClosed_iff_forall_eq] at hnc
-  push Not at hnc
-  obtain ⟨S₁, S₂, hS₁, hS₂, hne⟩ := hnc
-  by_cases h1 : S₁ = P ⊓ Subgroup.normalizer (D : Set G)
-  · exact ⟨S₂, hS₂, fun h2 => hne (h1.trans h2.symm)⟩
-  · exact ⟨S₁, hS₁, h1⟩
-
 theorem exists_hyp42 (hP : IsSylowOf 2 P ⊤) (hE : GomiE P D₁ D₂) :
     ∃ Q₁ Q₂ P₁ P₂ : Subgroup G, Hyp42 P D₁ D₂ Q₁ Q₂ P₁ P₂ := by
-  obtain ⟨Q₁, hQ₁⟩ := exists_isOtherSylow hE.1
-  obtain ⟨Q₂, hQ₂⟩ := exists_isOtherSylow hE.2.1
-  obtain ⟨P₁, hP₁, hQP₁⟩ := exists_isSylowOf_ge (le_top : Q₁ ≤ ⊤) hQ₁.1.isPGroup
-  obtain ⟨P₂, hP₂, hQP₂⟩ := exists_isSylowOf_ge (le_top : Q₂ ≤ ⊤) hQ₂.1.isPGroup
+  obtain ⟨Q₁, hQ₁⟩ := Gomi47.exists_isOtherSylow hE.1
+  obtain ⟨Q₂, hQ₂⟩ := Gomi47.exists_isOtherSylow hE.2.1
+  obtain ⟨P₁, hP₁, hQP₁⟩ := GH74.GLS.Stage2.Local.P27.exists_isSylowOf_ge_of_le' (le_top : Q₁ ≤ ⊤) hQ₁.1.isPGroup
+  obtain ⟨P₂, hP₂, hQP₂⟩ := GH74.GLS.Stage2.Local.P27.exists_isSylowOf_ge_of_le' (le_top : Q₂ ≤ ⊤) hQ₂.1.isPGroup
   exact ⟨Q₁, Q₂, P₁, P₂, ⟨hP, hE, hQ₁, hQ₂, hP₁, hQP₁, hP₂, hQP₂⟩⟩
 
 theorem GomiE'.isElemAbelian₁ (hA : GomiAmbient G) (hP : IsSylowOf 2 P ⊤)
@@ -631,9 +585,9 @@ theorem GomiE'.sup_eq (hA : GomiAmbient G) (hP : IsSylowOf 2 P ⊤) (hE : GomiE'
 theorem GomiE'.two₁ (hA : GomiAmbient G) (hP : IsSylowOf 2 P ⊤) (hE : GomiE' P D₁ D₂)
     {Q₁ : Subgroup G} (hQ₁ : IsOtherSylow P D₁ Q₁) :
     D₁ = omegaOneCenterIn Q₁ ⊔ omegaOneCenterIn (P ⊓ Subgroup.normalizer (D₁ : Set G)) := by
-  obtain ⟨Q₂, hQ₂⟩ := exists_isOtherSylow hE.1.2.1
-  obtain ⟨P₁, hP₁, hQP₁⟩ := exists_isSylowOf_ge (le_top : Q₁ ≤ ⊤) hQ₁.1.isPGroup
-  obtain ⟨P₂, hP₂, hQP₂⟩ := exists_isSylowOf_ge (le_top : Q₂ ≤ ⊤) hQ₂.1.isPGroup
+  obtain ⟨Q₂, hQ₂⟩ := Gomi47.exists_isOtherSylow hE.1.2.1
+  obtain ⟨P₁, hP₁, hQP₁⟩ := GH74.GLS.Stage2.Local.P27.exists_isSylowOf_ge_of_le' (le_top : Q₁ ≤ ⊤) hQ₁.1.isPGroup
+  obtain ⟨P₂, hP₂, hQP₂⟩ := GH74.GLS.Stage2.Local.P27.exists_isSylowOf_ge_of_le' (le_top : Q₂ ≤ ⊤) hQ₂.1.isPGroup
   have h : Hyp42 P D₁ D₂ Q₁ Q₂ P₁ P₂ := ⟨hP, hE.1, hQ₁, hQ₂, hP₁, hQP₁, hP₂, hQP₂⟩
   obtain ⟨h1, h2⟩ := hE.2 Q₁ Q₂ hQ₁ hQ₂
   exact h.lemma46_two₁ hA h1 h2
@@ -643,9 +597,9 @@ theorem GomiE'.relIndex₁ (hA : GomiAmbient G) (hP : IsSylowOf 2 P ⊤) (hE : G
     (omegaOneCenterIn (P ⊓ Subgroup.normalizer (D₁ : Set G)) ⊓ omegaOneCenterIn Q₁).relIndex
         (omegaOneCenterIn (P ⊓ Subgroup.normalizer (D₁ : Set G))) =
       D₁.relIndex (P ⊓ Subgroup.normalizer (D₁ : Set G)) := by
-  obtain ⟨Q₂, hQ₂⟩ := exists_isOtherSylow hE.1.2.1
-  obtain ⟨P₁, hP₁, hQP₁⟩ := exists_isSylowOf_ge (le_top : Q₁ ≤ ⊤) hQ₁.1.isPGroup
-  obtain ⟨P₂, hP₂, hQP₂⟩ := exists_isSylowOf_ge (le_top : Q₂ ≤ ⊤) hQ₂.1.isPGroup
+  obtain ⟨Q₂, hQ₂⟩ := Gomi47.exists_isOtherSylow hE.1.2.1
+  obtain ⟨P₁, hP₁, hQP₁⟩ := GH74.GLS.Stage2.Local.P27.exists_isSylowOf_ge_of_le' (le_top : Q₁ ≤ ⊤) hQ₁.1.isPGroup
+  obtain ⟨P₂, hP₂, hQP₂⟩ := GH74.GLS.Stage2.Local.P27.exists_isSylowOf_ge_of_le' (le_top : Q₂ ≤ ⊤) hQ₂.1.isPGroup
   have h : Hyp42 P D₁ D₂ Q₁ Q₂ P₁ P₂ := ⟨hP, hE.1, hQ₁, hQ₂, hP₁, hQP₁, hP₂, hQP₂⟩
   obtain ⟨h1, h2⟩ := hE.2 Q₁ Q₂ hQ₁ hQ₂
   obtain ⟨-, hc, -⟩ := h.lemma46_card hA h1 h2

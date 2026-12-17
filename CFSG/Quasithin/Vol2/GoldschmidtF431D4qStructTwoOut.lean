@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TSOutDatum
 public import CFSG.Quasithin.Vol2.GoldschmidtF431TitsMap
 public import CFSG.Quasithin.Vol2.GoldschmidtF431D4qStructOdd
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -20,12 +21,12 @@ variable {Mb : Type u} [Group Mb] {Mb' : Type v} [Group Mb'] (θ : Mb ≃* Mb')
 theorem centerOf_map_eq (X : Subgroup Mb) :
     centerOf (X.map θ.toMonoidHom) = (centerOf X).map θ.toMonoidHom := by
   unfold centerOf
-  rw [centralizer_map_equiv, Subgroup.map_inf_eq _ _ _ θ.injective]
+  rw [centralizer_map_mulEquiv_toMonoidHom, Subgroup.map_inf_eq _ _ _ θ.injective]
 
 theorem spTf_map (T : Subgroup Mb) (f : Mb) :
     spTf (T.map θ.toMonoidHom) (θ f) = (spTf T f).map θ.toMonoidHom := by
   unfold spTf
-  rw [Subgroup.map_inf_eq _ _ _ θ.injective, map_centralizer_singleton θ f]
+  rw [Subgroup.map_inf_eq _ _ _ θ.injective, StandardType.RootCentExc.centralizer_map_mulEquiv θ f]
 
 theorem spWf_map (T : Subgroup Mb) (f : Mb) :
     spWf (T.map θ.toMonoidHom) (θ f) = (spWf T f).map θ.toMonoidHom := by
@@ -92,11 +93,11 @@ theorem F431TwoOut.map (D : F431TwoOut T S f N N' z I) :
   Tf_lt i hi := by
     obtain ⟨j, hj, rfl⟩ := Finset.mem_map.1 hi
     have e : θ.toEquiv.toEmbedding j = θ j := rfl
-    rw [e, spTf_map, map_centralizer_singleton θ j, ← Subgroup.map_inf_eq _ _ _ θ.injective,
+    rw [e, spTf_map, StandardType.RootCentExc.centralizer_map_mulEquiv θ j, ← Subgroup.map_inf_eq _ _ _ θ.injective,
       card_map_eq, card_map_eq]
     exact D.Tf_lt j hj
   Sylow_Tf := by
-    rw [spTf_map, map_centralizer_singleton θ f, ← Subgroup.map_inf_eq _ _ _ θ.injective]
+    rw [spTf_map, StandardType.RootCentExc.centralizer_map_mulEquiv θ f, ← Subgroup.map_inf_eq _ _ _ θ.injective]
     exact (isSylowTwoOf_map_mulEquiv θ).2 D.Sylow_Tf
   Z_sq x hx := by
     rw [← map_perfectCore θ.toMonoidHom N, centerOf_map_eq] at hx

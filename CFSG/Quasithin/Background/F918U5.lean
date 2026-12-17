@@ -49,12 +49,7 @@ private theorem testBit_foldr_digits (n : ℕ) :
       rw [e]
       exact ih (fun p => b (p + 1)) (fun p => hb (p + 1)) k (by omega)
 
-private theorem chkBit_eq_ite (a k : ℕ) : D35Chk.bit a k = if a.testBit k then 1 else 0 := by
-  rw [Nat.testBit_eq_decide_div_mod_eq]
-  simp only [D35Chk.bit, Nat.land_eq, Nat.shiftRight_eq', Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
-  rcases Nat.mod_two_eq_zero_or_one (a / 2 ^ k) with h | h <;> simp [h]
-
-private theorem upI_lt_upJ : ∀ p < 10, D35Chk.upI p < D35Chk.upJ p := by decide
+public theorem upI_lt_upJ : ∀ p < 10, D35Chk.upI p < D35Chk.upJ p := by decide
 
 private theorem exists_upI_upJ :
     ∀ i j : Fin 5, i < j → ∃ p < 10, D35Chk.upI p = i ∧ D35Chk.upJ p = j := by decide
@@ -78,23 +73,10 @@ theorem codeOfMat_lt (A : Matrix (Fin 5) (Fin 5) (ZMod 2)) : D35Chk.codeOfMat A 
 
 private theorem cast_bit_codeOfMat (A : Matrix (Fin 5) (Fin 5) (ZMod 2)) {p : ℕ} (hp : p < 10) :
     ((D35Chk.bit (D35Chk.codeOfMat A) p : ℕ) : ZMod 2) = A (D35Chk.upI p) (D35Chk.upJ p) := by
-  rw [chkBit_eq_ite, testBit_codeOfMat A hp]
+  rw [D35Chk.bit_eq_ite, testBit_codeOfMat A hp]
   generalize A (D35Chk.upI p) (D35Chk.upJ p) = x
   revert x
   decide
-
-theorem mat_diag_of_mem_unitri5 {g : ↥(StatedSL 5 (ZMod 2))} (hg : g ∈ unitri5) (i : Fin 5) :
-    mat g i i = 1 := by
-  have hT : (mat g).IsUpperTriangular := fun i j hji => hg i j hji
-  have hdet : (mat g).det ≠ 0 := by
-    intro h0
-    have := congrArg Matrix.det (B5.Ln.mat_mul_inv g)
-    rw [Matrix.det_mul, h0, zero_mul, Matrix.det_one] at this
-    exact zero_ne_one this
-  rw [Matrix.det_of_isUpperTriangular hT] at hdet
-  have hi : mat g i i ≠ 0 := Finset.prod_ne_zero_iff.1 hdet i (Finset.mem_univ i)
-  have h01 : ∀ x : ZMod 2, x ≠ 0 → x = 1 := by decide
-  exact h01 _ hi
 
 theorem bm_unitri_codeOfMat {A : Matrix (Fin 5) (Fin 5) (ZMod 2)} (hd : ∀ i, A i i = 1)
     (hl : ∀ i j, j < i → A i j = 0) : D35Chk.bm (D35Chk.unitri (D35Chk.codeOfMat A)) = A := by
@@ -152,5 +134,23 @@ theorem bm_altSum_codeOfMat {B : Matrix (Fin 5) (Fin 5) (ZMod 2)} (hB : B ∈ al
     have hs := congrFun (congrFun hT (D35Chk.upJ p)) (D35Chk.upI p)
     rw [Matrix.transpose_apply] at hs
     exact hs
+
+end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin
+open CFSG.Open
+open scoped Matrix
+set_option exponentiation.threshold 2048
+
+public theorem exists_min_code {S : Set ↥(StatedSL 5 (ZMod 2))} (hS : S.Nonempty) :
+    ∃ g ∈ S, ∀ y ∈ S, codeOf g ≤ codeOf y := by
+  classical
+  have h : ∃ n, ∃ x ∈ S, codeOf x = n := ⟨_, hS.some, hS.some_mem, rfl⟩
+  obtain ⟨x, hx, hxn⟩ := Nat.find_spec h
+  refine ⟨x, hx, fun y hy => ?_⟩
+  rw [hxn]
+  exact Nat.find_min' h ⟨y, hy, rfl⟩
 
 end CFSG.Quasithin

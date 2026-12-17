@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.AE.Conj
 public import CFSG.ClassicalInvolution.Q3.AE.PermElt
 public import CFSG.ClassicalInvolution.Generic.Frame
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -12,11 +13,6 @@ open CFSG.ClassicalInvolution.Generic CFSG.ClassicalInvolution.Q3.AE
   CFSG.ClassicalInvolution.Q3.AE.Wr
 
 variable {n : ℕ}
-
-theorem eq_ofVec_mul_ofPerm (a : Wr n) : a = ofVec a.vec * ofPerm a.perm := by
-  refine Wr.ext (funext fun i => ?_) (one_mul a.perm).symm
-  show a.vec i = a.vec i + 0
-  rw [add_zero]
 
 theorem embed_trans_perm (ι : Fin 4 ↪ Fin n) (σ : Equiv.Perm (Fin n)) (k : Wr 4) :
     embed (ι.trans σ.toEmbedding) k = ofPerm σ * embed ι k * (ofPerm σ)⁻¹ := by
@@ -45,30 +41,6 @@ theorem embed_trans_perm (ι : Fin 4 ↪ Fin n) (σ : Equiv.Perm (Fin n)) (k : W
       rw [embedPerm_of_not_mem _ _ hx, embedPerm_of_not_mem _ _ hx']
       simp
 
-theorem embed_perm_trans (c : Equiv.Perm (Fin 4)) (ι : Fin 4 ↪ Fin n) (k : Wr 4) :
-    embed (c.toEmbedding.trans ι) k = embed ι (ofPerm c * k * (ofPerm c)⁻¹) := by
-  classical
-  have hr : Set.range (c.toEmbedding.trans ι) = Set.range ι := by
-    ext x
-    constructor
-    · rintro ⟨i, rfl⟩
-      exact ⟨c i, rfl⟩
-    · rintro ⟨i, rfl⟩
-      exact ⟨c.symm i, by simp⟩
-  have hj : ∀ j, ι j = (c.toEmbedding.trans ι) (c.symm j) := fun j => by simp
-  refine Wr.ext (funext fun x => ?_) (Equiv.ext fun x => ?_)
-  · rw [embed_vec, embed_vec]
-    by_cases hx : x ∈ Set.range ι
-    · obtain ⟨j, rfl⟩ := hx
-      rw [embedVec_apply, ofPerm_conj_vec, hj j, embedVec_apply]
-    · rw [embedVec_of_not_mem _ _ hx, embedVec_of_not_mem _ _ (hr ▸ hx)]
-  · rw [embed_perm, embed_perm]
-    by_cases hx : x ∈ Set.range ι
-    · obtain ⟨j, rfl⟩ := hx
-      rw [embedPerm_apply, ofPerm_conj_perm, hj j, embedPerm_apply]
-      simp [Equiv.Perm.inv_def]
-    · rw [embedPerm_of_not_mem _ _ hx, embedPerm_of_not_mem _ _ (hr ▸ hx)]
-
 theorem ofVec_conj_embed (v : Fin n → ZMod 2) (ι : Fin 4 ↪ Fin n) (k : Wr 4) :
     ofVec v * embed ι k * (ofVec v)⁻¹ =
       embed ι (ofVec (fun i => v (ι i)) * k * (ofVec fun i => v (ι i))⁻¹) := by
@@ -92,7 +64,7 @@ theorem ofVec_conj_embed (v : Fin n → ZMod 2) (ι : Fin 4 ↪ Fin n) (k : Wr 4
       rw [embedVec_apply, embedVec_apply, embedPerm_symm_apply, hv4]
     · rw [embedVec_of_not_mem _ _ hx, embedVec_of_not_mem _ _ hx, embedPerm_symm_of_not_mem _ _ hx,
         add_zero]
-      exact zmod_two_add_self _
+      exact zmod2_add_self _
   · rw [hp, embed_perm, embed_perm, hp4]
 
 theorem exists_perm_trans_eq {ι ι' : Fin 4 ↪ Fin n} (h : Set.range ι = Set.range ι') :
@@ -148,7 +120,7 @@ theorem map_conj_memAt_le (v : Fin n → ZMod 2) (σ : Equiv.Perm (Fin n)) (α :
   obtain ⟨k, hk, rfl⟩ := mem_memAt.mp hx
   refine mem_memAt.mpr ⟨_, hb'' _ (hb' k hk), ?_⟩
   show _ = ofVec v * ofPerm σ * embed ι k * (ofVec v * ofPerm σ)⁻¹
-  rw [← ofVec_conj_embed, ← embed_perm_trans, hc, embed_trans_perm]
+  rw [← ofVec_conj_embed, ← AE.embed_perm_trans, hc, embed_trans_perm]
   group
 
 theorem map_conj_memAt (v : Fin n → ZMod 2) (σ : Equiv.Perm (Fin n)) (α : Finset (Fin n))

@@ -29,7 +29,7 @@ theorem m23_not_standard_of_solomon
   intro hL
   have := h.simple
   have hZ : center L = ⊥ := center_eq_bot_of_isSporadic_M23 hL
-  have hq : IsSporadic (L ⧸ center L) .M23 := isSporadic_quotient_of_center_eq_bot hZ hL
+  have hq : IsSporadic (L ⧸ center L) .M23 := Co2Std.isSporadic_quotient_of_center_eq_bot hZ hL
   have hfull := HypOne.M23.fullRowData_of_isSporadic hq
   have hinn : ∀ α : MulAut (L ⧸ center L), ∃ q, α = MulAut.conj q :=
     HypOne.M23.allInner_of_isSporadic hq

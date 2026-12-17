@@ -131,13 +131,11 @@ theorem chkRec_spec (A : ℕ → ℕ) (q L p : ℕ) : ∀ (chk : List (List ℕ 
     · exact Nat.eq_of_beq_eq_true h'.1
     · exact chkRec_spec A q L p chk h'.2 wt' hw
 
-theorem strictN_eq (y : ℕ) (k : ℕ → ℕ) : CFSG.KC.Loop.strictN y k = k y := by cases y <;> rfl
-
 theorem strictB_eq (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by cases y <;> rfl
 
 theorem rdT_eq (A : ℕ → ℕ) (i : ℕ) : rdT A i = A i := by
   unfold rdT
-  rw [strictN_eq]
+  rw [KS.Ord.strictN_eqO]
   exact Nat.add_zero _
 
 theorem walkT_eq (A : ℕ → ℕ) (q L : ℕ) (w : List ℕ) (s : ℕ) :
@@ -146,7 +144,7 @@ theorem walkT_eq (A : ℕ → ℕ) (q L : ℕ) (w : List ℕ) (s : ℕ) :
   | nil => rfl
   | cons c w ih =>
     change CFSG.KC.Loop.strictN (stepT A q L s c) (walkT A q L w) = walkS A q L w (stepS A q L s c)
-    rw [strictN_eq, ih]
+    rw [KS.Ord.strictN_eqO, ih]
     unfold stepT stepS
     rw [rdT_eq]
 

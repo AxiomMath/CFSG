@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.IVK.L2.BorelStd
 public import CFSG.GH74.GLS.IVK.L2.FieldProj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -11,16 +13,6 @@ open Subgroup CFSG.GH74.GLS.IVK CFSG.GH74.GLS.IVK.L2Borel
 open scoped Pointwise
 
 namespace SL2Rank
-
-theorem card_le_two_of_cyclic_sq {G : Type*} [Group G] [IsCyclic G] (H : Subgroup G)
-    (hH : ∀ x ∈ H, x * x = 1) : Nat.card H ≤ 2 := by
-  obtain ⟨g, hg⟩ := IsCyclic.exists_generator (α := H)
-  have h1 : orderOf g = Nat.card H := orderOf_eq_card_of_forall_mem_zpowers hg
-  have h2 : g ^ 2 = 1 := by
-    apply Subtype.ext
-    simpa [sq] using hH g.1 g.2
-  rw [← h1]
-  exact Nat.le_of_dvd (by norm_num) (orderOf_dvd_of_pow_eq_one h2)
 
 variable {F : Type} [Field F] [Finite F]
 
@@ -40,7 +32,7 @@ theorem card_le_four_of_stab [IsCyclic (F ≃+* F)] {K : Type} [Group K] (e : K 
     {W : Subgroup K} (hW : IsStd e W) (hodd : Odd (Nat.card F)) (D : Subgroup (MulAut K))
     (hD : D ≤ MulAction.stabilizer (MulAut K) W) (hsq : ∀ α ∈ D, α * α = 1) :
     Nat.card D ≤ 4 := by
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   let f : D →* (F ≃+* F) := (fieldProj e).comp D.subtype
   have hcard := Subgroup.card_ker_mul_card_range f
   have hr : Nat.card f.range ≤ 2 := by

@@ -124,7 +124,7 @@ theorem card_closure_of_not_mem {M : Type} [Group M] [Finite M] {m : ℕ} {x : F
             _ = y⁻¹ * ((y * h * y⁻¹) * y) := by rw [e]
             _ = h := by group
         exact this ▸ hh
-    have hprod := CFSG.GH74.GLS.Th2.HY.card_sup_mul_card_inf_of_le_normalizer hyN
+    have hprod := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes hyN
     have hcy : Nat.card (Subgroup.zpowers y) = 3 := by
       rw [Nat.card_zpowers, orderOf_eq_prime (hx3 _) (hx1 _)]
     have hinf : Nat.card ↥(Subgroup.zpowers y ⊓ H) = 1 := by
@@ -142,8 +142,8 @@ theorem card_closure_of_not_mem {M : Type} [Group M] [Finite M] {m : ℕ} {x : F
     exact Nat.mul_le_mul_left 3 (ih hkm.le)
 
 theorem mem_support_of_commute {α : Type*} [Fintype α] [DecidableEq α] {σ τ : Perm α}
-    (h : τ * σ = σ * τ) {i : α} (hi : i ∈ σ.support) : τ i ∈ σ.support := by
-  rw [Perm.mem_support] at hi ⊢
+    (h : τ * σ = σ * τ) {i : α} (hi : i ∈ σ.supportFinset) : τ i ∈ σ.supportFinset := by
+  rw [Perm.mem_supportFinset_iff] at hi ⊢
   intro e
   apply hi
   have : τ (σ i) = τ i := by

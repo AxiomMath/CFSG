@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.Orth3Family
+import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.OrthOdd
 
 public section
 
@@ -32,7 +33,7 @@ theorem crossCharFamAt_D_orth3_split : CrossCharFamAt .D regimeDOrth3Split := by
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   have hr : 4 ≤ r := by omega
   set F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D r q, hv⟩) with hF
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card F = q.p ^ q.exponent :=
     card_fixedField_validIndex_orth ⟨.D r q, hv⟩ r q (Or.inr (Or.inl rfl))
   have hring : ringChar F = q.p :=
@@ -54,7 +55,7 @@ theorem crossCharFamAt_D_orth3_split : CrossCharFamAt .D regimeDOrth3Split := by
   let e : Cat ⟨.D r q, hv⟩ ≃* ProjOrthDerived (quadPlus r F) := e₁.trans e₂
   have hmodelT := statedClassicalModel_typeD r q hv e.symm
   have hO : OutStructure.OutPChain 3 (ProjOrthDerived (quadPlus r F)) :=
-    (CFSG.LocalAnalysis.RankThreeTheoremC.outPNice_POmegaPlus_ge_five_of_ne_two hp hp2
+    (Tables.T1b.outPNice_POmegaPlus_all_ge_five hp hp2
       hr5 hmodelT).toChain
   exact IsLocallyBalancedAbs.of_mulEquiv e
     (isLocallyBalancedAbs_projOrth3 hQ hT hp hp2 hK4 hpl
@@ -70,7 +71,7 @@ theorem crossCharFamAt_twistedD_orth3_split :
   have hr : 4 ≤ r := (TauCeti.LieTypeIndex.inStandardRange_iff _).mp
     ((TauCeti.LieTypeIndex.valid_iff _).mp hv).1
   set F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.twistedD r q, hv⟩) with hF
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have hcard : Nat.card F = q.p ^ q.exponent :=
     card_fixedField_validIndex_orth ⟨.twistedD r q, hv⟩ r q (Or.inr (Or.inr rfl))
   have hring : ringChar F = q.p :=
@@ -91,7 +92,7 @@ theorem crossCharFamAt_twistedD_orth3_split :
     (coe_quadMinus r F b c)
   let e : Cat ⟨.twistedD r q, hv⟩ ≃* ProjOrthDerived (quadMinus r F b c) := e₁.trans e₂
   have hO : OutStructure.OutPChain 3 (ProjOrthDerived (quadMinus r F b c)) :=
-    (CFSG.LocalAnalysis.RankThreeTheoremC.outPNice_POmegaMinus_of_ne_two hp hp2
+    (Tables.T1b.outPNice_POmegaMinus_all hp hp2
       (statedClassicalModel_typeTwistedD r q hv e.symm)).toChain
   exact IsLocallyBalancedAbs.of_mulEquiv e
     (isLocallyBalancedAbs_projOrth3 hQ hT hp hp2 hK4 hpl

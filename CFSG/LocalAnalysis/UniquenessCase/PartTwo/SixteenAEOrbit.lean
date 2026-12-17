@@ -85,7 +85,7 @@ theorem s16ae_exists_index_two_fix_ne_of_moved {T : Type} [CommGroup T] [Finite 
   have hB2 : IsElemAbelian2 B :=
     ⟨fun a ha b hb => hA.1 a (hBA ha) b (hBA hb),
       fun a ha => hA.2 a (hBA ha)⟩
-  have hpB : IsPGroup 2 ↥B := E3.isPGroup_of_isElemAbelian2 hB2
+  have hpB : IsPGroup 2 ↥B := IsElemAbelian2.isPGroup hB2
   obtain ⟨z, hzZ, hz1, hzfix⟩ :=
     CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I56.exists_fixed_of_isPGroup
       hT hpB Z hZinv hZ1

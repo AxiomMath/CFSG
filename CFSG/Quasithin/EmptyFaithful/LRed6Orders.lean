@@ -5,6 +5,8 @@ public import CFSG.Quasithin.EmptyFaithful.Insp9Cases2
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42TypeListAux
 public import CFSG.Quasithin.EmptyFaithfulMultiple.FFLinearG2
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -46,19 +48,6 @@ theorem eq_of_perfect_two_index {H L : Subgroup G} (hLH : L ≤ H) (hP : Group.I
     have hHL : H ≤ L := (Subgroup.subgroupOf_eq_top.mp hNtop)
     exact le_antisymm hLH hHL
 
-theorem isPerfect_of_equiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) [Group.IsPerfect Y] :
-    Group.IsPerfect X :=
-  Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
-
-omit [Finite G] in
-theorem ne_bot_of_quasisimple {L : Subgroup G} (hq : CFSG.IsQuasisimple ↥L) : L ≠ ⊥ := by
-  intro h
-  apply Insp9.qs_center_ne_top hq
-  have : Subsingleton ↥L := by rw [h]; infer_instance
-  rw [eq_top_iff]
-  intro x _
-  exact Subgroup.mem_center_iff.mpr fun g => Subsingleton.elim _ _
-
 end Perfect
 
 section Perm
@@ -84,7 +73,7 @@ theorem card_L_of_perm {H L : Subgroup G} {n : ℕ} (hn : 5 ≤ n) (e : ↥H ≃
     e.symm.toMonoidHom e.symm.surjective (L.subgroupOf H) hN hperf hnonab
   calc Nat.card ↥L = Nat.card ↥(L.subgroupOf H) := Nat.card_congr e'.symm.toEquiv
     _ = Nat.card ↥(alternatingGroup (Fin n)) := Nat.card_congr f.symm.toEquiv
-    _ = n.factorial / 2 := card_alternatingGroup1527d n (by omega)
+    _ = n.factorial / 2 := Vol2.Ch10.SecA.card_alt n (by omega)
 
 end Perm
 
@@ -120,7 +109,7 @@ theorem card_L_of_g2
     exact this
   rcases hs.eq_bot_or_eq_top_of_normal (L.subgroupOf ⁅H, H⁆) with hb | ht
   · exfalso
-    apply ne_bot_of_quasisimple hq
+    apply LocalAnalysis.RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq
     rw [eq_bot_iff]
     intro l hl
     have : (⟨l, hLD hl⟩ : ↥⁅H, H⁆) ∈ L.subgroupOf ⁅H, H⁆ := hl
@@ -155,7 +144,7 @@ theorem inS_of_inspList
     have hperf : Group.IsPerfect ↥H := isPerfect_of_equiv e
     have hEq : L = H := eq_of_perfect_two_index hLH hperf hN hj
     left
-    rw [hEq, Nat.card_congr e.toEquiv, card_alternatingGroup1527d 6 (by norm_num)]
+    rw [hEq, Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_alt 6 (by norm_num)]
     norm_num [Nat.factorial]
   · obtain ⟨e⟩ := he
     left
@@ -167,7 +156,7 @@ theorem inS_of_inspList
     have hperf : Group.IsPerfect ↥H := isPerfect_of_equiv e
     have hEq : L = H := eq_of_perfect_two_index hLH hperf hN hj
     right; right; left
-    rw [hEq, Nat.card_congr e.toEquiv, card_alternatingGroup1527d 7 (by norm_num)]
+    rw [hEq, Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_alt 7 (by norm_num)]
     norm_num [Nat.factorial]
   · obtain ⟨e⟩ := he
     right; right; left

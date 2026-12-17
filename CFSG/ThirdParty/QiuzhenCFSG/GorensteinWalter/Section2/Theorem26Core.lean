@@ -32,6 +32,10 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearThreeEquiv
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearRingEquiv
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
 import Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 namespace CFSG
 end CFSG
@@ -79,110 +83,8 @@ involution of the index-two cyclic subgroup `S0` of the dihedral Sylow
 subgroup `S`, hence is fixed by conjugation by every element of `S`.
 -/
 
-/-- In a cyclic group of order `2^m` with `m ≥ 1`, every two involutions
-coincide. -/
-private lemma unique_involution_of_cyclic_two_group_t26 {A : Type*} [Group A] [Finite A]
-    (hcyc : IsCyclic A) {m : ℕ} (hm : 1 ≤ m)
-    (hcard : Nat.card A = 2 ^ m) :
-    ∀ x y : A, x ≠ 1 → x ^ 2 = 1 → y ≠ 1 → y ^ 2 = 1 → x = y := by
-  classical
-  let : IsCyclic A := hcyc
-  rcases IsCyclic.exists_monoid_generator (α := A) with ⟨g, hg⟩
-  have hord : orderOf g = 2 ^ m := by
-    rw [← hcard]
-    apply orderOf_eq_card_of_forall_mem_zpowers
-    intro x
-    rcases hg x with ⟨k, rfl⟩
-    exact ⟨k, zpow_natCast g k⟩
-  have hmm : m - 1 + 1 = m := Nat.sub_add_cancel hm
-  have h2m : 2 * 2 ^ (m - 1) = 2 ^ m := by
-    calc
-      2 * 2 ^ (m - 1) = 2 ^ (m - 1) * 2 := by rw [Nat.mul_comm]
-      _ = 2 ^ (m - 1 + 1) := by exact (pow_succ 2 (m - 1)).symm
-      _ = 2 ^ m := by rw [hmm]
-  have hgpow : g ^ (2 ^ m) = 1 := by
-    exact (orderOf_dvd_iff_pow_eq_one (x := g) (n := 2 ^ m)).1 (by simp [hord])
-  have h2h : (g ^ (2 ^ (m - 1))) ^ 2 = 1 := by
-    calc
-      (g ^ (2 ^ (m - 1))) ^ 2 = g ^ (2 ^ (m - 1) * 2) := by
-        exact (pow_mul g (2 ^ (m - 1)) 2).symm
-      _ = g ^ (2 * 2 ^ (m - 1)) := by rw [Nat.mul_comm]
-      _ = g ^ (2 ^ m) := by rw [h2m]
-      _ = 1 := hgpow
-  have h_pow_odd : ∀ k : ℕ, (g ^ (2 ^ (m - 1))) ^ (2 * k + 1) = g ^ (2 ^ (m - 1)) := by
-    intro k
-    calc
-      (g ^ (2 ^ (m - 1))) ^ (2 * k + 1) =
-          (g ^ (2 ^ (m - 1))) ^ (2 * k) * g ^ (2 ^ (m - 1)) := by
-        exact pow_succ (g ^ (2 ^ (m - 1))) (2 * k)
-      _ = ((g ^ (2 ^ (m - 1))) ^ 2) ^ k * g ^ (2 ^ (m - 1)) := by
-        exact congrArg (fun z : A => z * g ^ (2 ^ (m - 1)))
-          (pow_mul (g ^ (2 ^ (m - 1))) 2 k)
-      _ = 1 ^ k * g ^ (2 ^ (m - 1)) := by rw [h2h]
-      _ = g ^ (2 ^ (m - 1)) := by simp
-  intro x y hx1 hx2 hy1 hy2
-  rcases hg x with ⟨a, rfl⟩
-  rcases hg y with ⟨b, rfl⟩
-  have hxa : orderOf g ∣ 2 * a := by
-    apply (orderOf_dvd_iff_pow_eq_one (x := g) (n := 2 * a)).2
-    simpa [pow_mul, Nat.mul_comm] using hx2
-  have hya : orderOf g ∣ 2 * b := by
-    apply (orderOf_dvd_iff_pow_eq_one (x := g) (n := 2 * b)).2
-    simpa [pow_mul, Nat.mul_comm] using hy2
-  have hdiv_a : 2 ^ (m - 1) ∣ a := by
-    rw [hord] at hxa
-    rw [← h2m] at hxa
-    exact Nat.dvd_of_mul_dvd_mul_left (by norm_num) hxa
-  have hdiv_b : 2 ^ (m - 1) ∣ b := by
-    rw [hord] at hya
-    rw [← h2m] at hya
-    exact Nat.dvd_of_mul_dvd_mul_left (by norm_num) hya
-  rcases hdiv_a with ⟨a', rfl⟩
-  rcases hdiv_b with ⟨b', rfl⟩
-  have hx_ne : (g ^ (2 ^ (m - 1))) ^ a' ≠ 1 := by
-    simpa [pow_mul] using hx1
-  have hy_ne : (g ^ (2 ^ (m - 1))) ^ b' ≠ 1 := by
-    simpa [pow_mul] using hy1
-  have hodd_a : Odd a' := by
-    rcases Nat.even_or_odd a' with he | ho
-    · exfalso
-      rcases he with ⟨k, rfl⟩
-      have hkk : (g ^ (2 ^ (m - 1))) ^ (k + k) = 1 := by
-        calc
-          (g ^ (2 ^ (m - 1))) ^ (k + k) = (g ^ (2 ^ (m - 1))) ^ (2 * k) := by
-            rw [Nat.two_mul]
-          _ = ((g ^ (2 ^ (m - 1))) ^ 2) ^ k := by
-            exact pow_mul (g ^ (2 ^ (m - 1))) 2 k
-          _ = 1 ^ k := by rw [h2h]
-          _ = 1 := by simp
-      exact hx_ne hkk
-    · exact ho
-  have hodd_b : Odd b' := by
-    rcases Nat.even_or_odd b' with he | ho
-    · exfalso
-      rcases he with ⟨k, rfl⟩
-      have hkk : (g ^ (2 ^ (m - 1))) ^ (k + k) = 1 := by
-        calc
-          (g ^ (2 ^ (m - 1))) ^ (k + k) = (g ^ (2 ^ (m - 1))) ^ (2 * k) := by
-            rw [Nat.two_mul]
-          _ = ((g ^ (2 ^ (m - 1))) ^ 2) ^ k := by
-            exact pow_mul (g ^ (2 ^ (m - 1))) 2 k
-          _ = 1 ^ k := by rw [h2h]
-          _ = 1 := by simp
-      exact hy_ne hkk
-    · exact ho
-  rcases hodd_a with ⟨ka, rfl⟩
-  rcases hodd_b with ⟨kb, rfl⟩
-  calc
-    g ^ (2 ^ (m - 1) * (2 * ka + 1)) = (g ^ (2 ^ (m - 1))) ^ (2 * ka + 1) := by
-      exact pow_mul g (2 ^ (m - 1)) (2 * ka + 1)
-    _ = g ^ (2 ^ (m - 1)) := h_pow_odd ka
-    _ = (g ^ (2 ^ (m - 1))) ^ (2 * kb + 1) := (h_pow_odd kb).symm
-    _ = g ^ (2 ^ (m - 1) * (2 * kb + 1)) := by
-      exact (pow_mul g (2 ^ (m - 1)) (2 * kb + 1)).symm
-
 /-- The cyclic index-two subgroup `S0` has order `2^m`. -/
-private lemma natCard_S0_eq_two_pow {G : Type u} [Group G] [Finite G]
+public lemma natCard_S0_eq_two_pow {G : Type u} [Group G] [Finite G]
     (c : CentralizerSetup G) :
     Nat.card ↥c.S0 = 2 ^ c.m := by
   have hcardS : Nat.card ↥(c.S : Subgroup G) = 2 * 2 ^ c.m := by
@@ -362,26 +264,6 @@ private lemma permThree_generators :
   have hPermCard : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
     simp [Nat.card_eq_fintype_card, Fintype.card_perm, Nat.factorial]
   exact hLcard.trans hPermCard.symm
-
-/-- The symmetric group on three letters is the dihedral group of order
-six. -/
-private theorem permThree_mulEquiv_dihedralThree :
-    Nonempty (Equiv.Perm (Fin 3) ≃* DihedralGroup 3) := by
-  have h := dihedral_of_generators_of_not_mem
-    permThreeRotation permThreeReflection permThree_generators
-    (by decide) (by decide)
-    (by
-      intro hmem
-      have hdvd := orderOf_dvd_of_mem_zpowers hmem
-      have hrho : orderOf permThreeRotation = 3 :=
-        orderOf_eq_prime (by decide) (by decide)
-      have hsigma : orderOf permThreeReflection = 2 :=
-        orderOf_eq_prime (by decide) (by decide)
-      rw [hrho, hsigma] at hdvd
-      norm_num at hdvd)
-  rw [show orderOf permThreeRotation = 3 by
-    exact orderOf_eq_prime (by decide) (by decide)] at h
-  exact h
 
 /-- A normal Klein four subgroup with transitive fusion has full `S₃`
 automorphism quotient when a containing Sylow `2`-subgroup is dihedral and
@@ -600,86 +482,6 @@ private theorem quotient_centralizer_equiv_perm_three_of_kleinFour_fusion
     (Nat.bijective_iff_injective_and_card ψ).2 ⟨hψ, hcardψ⟩
   exact ⟨MulEquiv.ofBijective ψ hψbij⟩
 
-/-- `t` is centralized by `S`: `t` is the unique involution of the cyclic
-index-two subgroup `S0` of the dihedral group `S`. -/
-private lemma t_mem_center_S {G : Type u} [Group G] [Finite G]
-    (c : CentralizerSetup G) :
-    ∀ s : G, s ∈ (c.S : Subgroup G) → c.t * s * c.t⁻¹ = s := by
-  classical
-  let S' : Subgroup G := c.S
-  let S0' : Subgroup (↥S') := c.S0.subgroupOf S'
-  have hmap : (c.S0.subgroupOf (c.S : Subgroup G)).map (c.S : Subgroup G).subtype = c.S0 := by
-    ext y
-    constructor
-    · intro hy
-      rcases (Subgroup.mem_map.mp hy) with ⟨x, hx, rfl⟩
-      exact (Subgroup.mem_subgroupOf.mp hx)
-    · intro hy
-      refine Subgroup.mem_map.mpr ⟨⟨y, c.S0_le_S hy⟩, ?_⟩
-      constructor
-      · exact (Subgroup.mem_subgroupOf (H := c.S0) (K := (c.S : Subgroup G))
-          (h := ⟨y, c.S0_le_S hy⟩)).mpr hy
-      · rfl
-  have hS0'_index : (c.S0.subgroupOf (c.S : Subgroup G)).index = 2 := by
-    have h1 := Subgroup.card_mul_index (c.S0.subgroupOf (c.S : Subgroup G))
-    have hc : Nat.card ↥(c.S0.subgroupOf (c.S : Subgroup G)) = Nat.card ↥c.S0 := by
-      have hcs := Subgroup.card_subtype (c.S : Subgroup G) (c.S0.subgroupOf (c.S : Subgroup G))
-      rw [hmap] at hcs
-      exact hcs.symm
-    rw [hc, c.S_index_two] at h1
-    have hpos : 0 < Nat.card ↥c.S0 := Nat.card_pos
-    exact Nat.mul_right_cancel hpos (by simpa [Nat.mul_comm, Nat.mul_left_comm, Nat.mul_assoc] using h1)
-  have hS0'_normal : S0'.Normal := by
-    apply Subgroup.normal_of_index_eq_two
-    exact hS0'_index
-  have huniq : ∀ x y : ↥c.S0, x ≠ 1 → x ^ 2 = 1 → y ≠ 1 → y ^ 2 = 1 → x = y :=
-    unique_involution_of_cyclic_two_group_t26 c.S0_cyclic c.one_le_m
-      (natCard_S0_eq_two_pow c)
-  intro s hs
-  let sS : ↥S' := ⟨s, hs⟩
-  let tS : ↥S' := ⟨c.t, c.S0_le_S c.t_mem_S0⟩
-  have htS' : tS ∈ S0' := by
-    simpa [S0', S', tS, Subgroup.mem_subgroupOf] using c.t_mem_S0
-  have hconj : sS * tS * sS⁻¹ ∈ S0' := hS0'_normal.conj_mem tS htS' sS
-  let x : ↥c.S0 := ⟨s * c.t * s⁻¹, by
-    simpa [sS, tS, S0', S', Subgroup.mem_subgroupOf] using hconj⟩
-  let y : ↥c.S0 := ⟨c.t, c.t_mem_S0⟩
-  have hx1 : x ≠ 1 := by
-    intro hx
-    apply c.t_involution.1
-    have hval : s * c.t * s⁻¹ = 1 := by
-      simpa [x] using congrArg Subtype.val hx
-    calc
-      c.t = s⁻¹ * (s * c.t * s⁻¹) * s := by group
-      _ = s⁻¹ * 1 * s := by rw [hval]
-      _ = 1 := by simp
-  have hx2 : x ^ 2 = 1 := by
-    apply Subtype.ext
-    have ht2 : c.t * c.t = 1 := by simpa [pow_two] using c.t_involution.2
-    calc
-      (s * c.t * s⁻¹) ^ 2 = (s * c.t * s⁻¹) * (s * c.t * s⁻¹) := by rw [pow_two]
-      _ = s * c.t * (s⁻¹ * s) * c.t * s⁻¹ := by group
-      _ = s * (c.t * c.t) * s⁻¹ := by group
-      _ = s * 1 * s⁻¹ := by rw [ht2]
-      _ = 1 := by simp
-  have hy1 : y ≠ 1 := by
-    intro hy
-    apply c.t_involution.1
-    simpa [y] using congrArg Subtype.val hy
-  have hy2 : y ^ 2 = 1 := by
-    apply Subtype.ext
-    simpa [y, pow_two] using c.t_involution.2
-  have heq : x = y := huniq x y hx1 hx2 hy1 hy2
-  have hval : s * c.t * s⁻¹ = c.t := by
-    simpa [x, y] using congrArg Subtype.val heq
-  have hcomm : c.t * s = s * c.t := by
-    calc
-      c.t * s = s * c.t * s⁻¹ * s := by rw [hval]
-      _ = s * c.t := by group
-  calc
-    c.t * s * c.t⁻¹ = (s * c.t) * c.t⁻¹ := by rw [hcomm]
-    _ = s := by group
-
 /-- `S ≤ H = C_G(t)`. -/
 public lemma S_le_H {G : Type u} [Group G] [Finite G]
     (c : CentralizerSetup G) : (c.S : Subgroup G) ≤ c.H := by
@@ -694,150 +496,12 @@ public lemma S_le_H {G : Type u} [Group G] [Finite G]
     c.t * s = (c.t * s * c.t⁻¹) * c.t := by group
     _ = s * c.t := by rw [ht]
 
-/-- `U = O(H)` is normal in `H`. -/
-private lemma U_isNormalIn_H {G : Type u} [Group G] [Finite G]
-    (c : CentralizerSetup G) : IsNormalIn c.U c.H := by
-  refine ⟨?_, ?_⟩
-  · exact Subgroup.map_subtype_le (H := c.H) (pPrimeCore 2 c.H)
-  · intro h hh x hx
-    rcases (Subgroup.mem_map).1 hx with ⟨p, hp, rfl⟩
-    have hconj : (⟨h, hh⟩ : ↥c.H) * p * (⟨h, hh⟩ : ↥c.H)⁻¹ ∈
-        pPrimeCore 2 c.H :=
-      (pPrimeCore_normal (p := 2) (G := c.H)).conj_mem
-        p hp (⟨h, hh⟩ : ↥c.H)
-    exact Subgroup.mem_map.mpr
-      ⟨(⟨h, hh⟩ : ↥c.H) * p * (⟨h, hh⟩ : ↥c.H)⁻¹, hconj, by simp⟩
-
-/-- Since `H = S·U`, the quotient `H/U` is a `2`-group.  Hence every
-odd-order subgroup of `H` lies in `U`. -/
-private lemma odd_order_subgroup_le_U
-    {G : Type u} [Group G] [Finite G]
-    (hmin : IsMinimalCounterexample G) (c : CentralizerSetup G)
-    {X : Subgroup G} (hXH : X ≤ c.H)
-    (hXodd : Nat.Coprime 2 (Nat.card X)) : X ≤ c.U := by
-  classical
-  have hUH : c.U ≤ c.H := (U_isNormalIn_H c).1
-  have hU_normal : (c.U.subgroupOf c.H).Normal :=
-    Subgroup.normal_subgroupOf_of_le_normalizer
-      (le_normalizer_of_isNormalIn (U_isNormalIn_H c))
-  let U' : Subgroup (↥c.H) := c.U.subgroupOf c.H
-  let : U'.Normal := hU_normal
-  let S' : Subgroup (↥c.H) := (c.S : Subgroup G).subgroupOf c.H
-  let q : ↥c.H →* ↥c.H ⧸ U' := QuotientGroup.mk' U'
-  have hSH : (c.S : Subgroup G) ≤ c.H := S_le_H c
-  have hHsup : (c.S : Subgroup G) ⊔ c.U = c.H :=
-    fact_2_preamble_H_eq_SU_proved hmin c
-  have hS_norm_U : (c.S : Subgroup G) ≤ Subgroup.normalizer (c.U : Set G) :=
-    hSH.trans (le_normalizer_of_isNormalIn (U_isNormalIn_H c))
-  have htop' : S' ⊔ U' = ⊤ := by
-    refine le_antisymm le_top ?_
-    intro x hx
-    have hxSU : (x : G) ∈ (c.S : Subgroup G) ⊔ c.U := by
-      rw [hHsup]
-      exact x.2
-    have hxprod : (x : G) ∈ ((c.S : Subgroup G) : Set G) * (c.U : Set G) := by
-      rw [← Subgroup.coe_mul_of_left_le_normalizer_right
-        (H := c.S) (N := c.U) hS_norm_U]
-      exact hxSU
-    rcases hxprod with ⟨s, hs, u, hu, hsmu⟩
-    have hsS' : (⟨s, hSH hs⟩ : ↥c.H) ∈ S' :=
-      (Subgroup.mem_subgroupOf).2 hs
-    have huU' : (⟨u, hUH hu⟩ : ↥c.H) ∈ U' :=
-      (Subgroup.mem_subgroupOf).2 hu
-    have hxeq : x = (⟨s, hSH hs⟩ : ↥c.H) * (⟨u, hUH hu⟩ : ↥c.H) := by
-      apply Subtype.ext
-      exact hsmu.symm
-    rw [hxeq]
-    exact Subgroup.mul_mem_sup hsS' huU'
-  have hS2 : IsPGroup 2 ↥(c.S : Subgroup G) := c.S.isPGroup
-  have hf : IsPGroup 2 (↥c.H ⧸ U') := by
-    let f : ↥(c.S : Subgroup G) →* ↥c.H ⧸ U' :=
-      q.comp (Subgroup.inclusion hSH)
-    have hf_surj : Function.Surjective f := by
-      intro y
-      rcases QuotientGroup.mk'_surjective U' y with ⟨h, rfl⟩
-      have hhSU : h ∈ S' ⊔ U' := by
-        simp [htop']
-      have hhprod : (h : ↥c.H) ∈ (S' : Set (↥c.H)) * (U' : Set (↥c.H)) := by
-        rw [← Subgroup.mul_normal (H := S') (N := U')]
-        exact hhSU
-      rcases hhprod with ⟨s, hsS', u, huU', hsmu⟩
-      have hqu1 : q u = 1 :=
-        (QuotientGroup.eq_one_iff (N := U') u).2 huU'
-      have hqs : q (s : ↥c.H) = q h := by
-        calc
-          q (s : ↥c.H) = q (s : ↥c.H) * 1 := by simp
-          _ = q (s : ↥c.H) * q u := by rw [hqu1]
-          _ = q ((s : ↥c.H) * u) := by rw [map_mul]
-          _ = q h := by exact congrArg q hsmu
-      have hsS : (s : G) ∈ (c.S : Subgroup G) := by
-        simpa [S', Subgroup.mem_subgroupOf] using hsS'
-      refine ⟨⟨(s : G), hsS⟩, ?_⟩
-      change q (s : ↥c.H) = QuotientGroup.mk' U' h
-      simpa [q, f] using hqs
-    exact IsPGroup.of_surjective hS2 f hf_surj
-  let X' : Subgroup (↥c.H) := X.subgroupOf c.H
-  have hX2 : IsPGroup 2 ↥(X'.map q) := IsPGroup.to_subgroup hf (X'.map q)
-  have hcopX' : Nat.Coprime 2 (Nat.card ↥(X'.map q)) := by
-    have hdvd : Nat.card ↥(X'.map q) ∣ Nat.card X := by
-      exact (Subgroup.card_map_dvd X' q).trans
-        (by rw [natCard_subgroupOf_eq X c.H hXH])
-    exact Nat.Coprime.of_dvd_right hdvd hXodd
-  have hX'map_bot : X'.map q = ⊥ :=
-    section8_eq_bot_of_isPGroup_of_coprime (H := X'.map q) hX2 hcopX'
-  intro x hx
-  have hxX' : (⟨x, hXH hx⟩ : ↥c.H) ∈ X' := by
-    simpa [X', Subgroup.mem_subgroupOf] using hx
-  have hqx1 : q ⟨x, hXH hx⟩ = 1 := by
-    have hmem : q ⟨x, hXH hx⟩ ∈ X'.map q :=
-      Subgroup.mem_map.mpr ⟨⟨x, hXH hx⟩, hxX', rfl⟩
-    have hbot : q ⟨x, hXH hx⟩ ∈ (⊥ : Subgroup (↥c.H ⧸ U')) := by
-      simpa [hX'map_bot] using hmem
-    exact Subgroup.mem_bot.mp hbot
-  have hxU' : (⟨x, hXH hx⟩ : ↥c.H) ∈ U' :=
-    (QuotientGroup.eq_one_iff (N := U') ⟨x, hXH hx⟩).1 hqx1
-  exact Subgroup.mem_subgroupOf.mp hxU'
-
-/-- Membership in an explicitly conjugated subgroup. -/
-private lemma mem_conjugateSubgroup_iff {G : Type u} [Group G]
-    (H : Subgroup G) (g x : G) :
-    x ∈ conjugateSubgroup H g ↔ ∃ h ∈ H, x = g * h * g⁻¹ := by
-  constructor
-  · intro hx
-    rcases (show x ∈ H.map (MulAut.conj g).toMonoidHom from by
-      simpa [conjugateSubgroup] using hx) with ⟨h, hh, hval⟩
-    refine ⟨h, hh, ?_⟩
-    simpa [MulAut.conj_apply] using hval.symm
-  · rintro ⟨h, hh, hx⟩
-    rw [conjugateSubgroup, Subgroup.mem_map]
-    refine ⟨h, hh, ?_⟩
-    simpa [MulAut.conj_apply] using hx.symm
-
 /-- Conjugation preserves subgroup cardinality. -/
-private lemma natCard_conjugateSubgroup {G : Type u} [Group G] [Finite G]
+public lemma natCard_conjugateSubgroup {G : Type u} [Group G] [Finite G]
     (H : Subgroup G) (g : G) :
     Nat.card (conjugateSubgroup H g) = Nat.card H := by
   unfold conjugateSubgroup
   exact Subgroup.card_map_of_injective (MulAut.conj g).injective
-
-/-- `O₂(N)` is normal in `N`, after mapping the internal `pCore` back to
-the ambient group. -/
-private lemma twoCoreOf_isNormalIn {G : Type u} [Group G] [Finite G]
-    (N : Subgroup G) : IsNormalIn (twoCoreOf N) N := by
-  refine ⟨?_, ?_⟩
-  · intro x hx
-    rcases (Subgroup.mem_map).1 hx with ⟨f, _hf, hfx⟩
-    rw [← hfx]
-    change (f : G) ∈ N
-    simp
-  · intro h hh k hk
-    rcases (Subgroup.mem_map).1 hk with ⟨f, hf, hfk⟩
-    rw [← hfk]
-    have hconj : (⟨h, hh⟩ : ↥N) * f * (⟨h, hh⟩ : ↥N)⁻¹ ∈ pCore 2 N :=
-      (pCore_normal (p := 2) (G := N)).conj_mem
-        f hf (⟨h, hh⟩ : ↥N)
-    exact Subgroup.mem_map.mpr
-      ⟨(⟨h, hh⟩ : ↥N) * f * (⟨h, hh⟩ : ↥N)⁻¹, hconj, by simp⟩
 
 /-- A nontrivial `2`-core contains an involution. -/
 private lemma exists_involution_mem_twoCore_of_ne_bot
@@ -884,7 +548,7 @@ These facts do not need Lemma 2.1 and are the first formal pieces of the
 -/
 
 /-- `O₂(Ĥ) ≤ S`. -/
-private lemma twoCoreOf_le_S {G : Type u} [Group G] [Finite G]
+public lemma twoCoreOf_le_S {G : Type u} [Group G] [Finite G]
     (c : CentralizerSetup G) :
     twoCoreOf c.Hhat ≤ (c.S : Subgroup G) := by
   classical
@@ -898,7 +562,7 @@ private lemma twoCoreOf_le_S {G : Type u} [Group G] [Finite G]
     dsimp [T]
     exact Subgroup.normal_subgroupOf_of_le_normalizer
       (H := c.Hhat) (N := twoCoreOf c.Hhat)
-      (le_normalizer_of_isNormalIn (qCoreOf_normal_in c.Hhat 2))
+      (le_normalizer_of_isNormalIn_local (qCoreOf_normal_in c.Hhat 2))
   have hTp0 : IsPGroup 2 (twoCoreOf c.Hhat) := by
     change IsPGroup 2 (qCoreOf c.Hhat 2)
     exact qCoreOf_isPGroup c.Hhat 2
@@ -980,9 +644,9 @@ private lemma twoCoreOf_centralizes_U {G : Type u} [Group G] [Finite G]
   have hUleHhat : c.U ≤ c.Hhat :=
     (U_isNormalIn_H c).1.trans c.H_le_Hhat
   have hU_norm_N : c.U ≤ Subgroup.normalizer (twoCoreOf c.Hhat : Set G) :=
-    hUleHhat.trans (le_normalizer_of_isNormalIn (twoCoreOf_isNormalIn c.Hhat))
+    hUleHhat.trans (le_normalizer_of_isNormalIn_local (twoCoreOf_isNormalIn_local c.Hhat))
   have hN_norm_U : twoCoreOf c.Hhat ≤ Subgroup.normalizer (c.U : Set G) :=
-    hNleH.trans (le_normalizer_of_isNormalIn (U_isNormalIn_H c))
+    hNleH.trans (le_normalizer_of_isNormalIn_local (U_isNormalIn_H c))
   have hcommN : ⁅twoCoreOf c.Hhat, c.U⁆ ≤ twoCoreOf c.Hhat :=
     (Subgroup.le_normalizer_iff_commutator_le_left).mp hU_norm_N
   have hcommU : ⁅twoCoreOf c.Hhat, c.U⁆ ≤ c.U :=
@@ -1043,7 +707,7 @@ private lemma conjugator_of_U_centralizing_element_mem_normalizer_U
     rw [natCard_conjugateSubgroup]
     exact hUodd
   have hUaLeU : conjugateSubgroup c.U a ≤ c.U :=
-    odd_order_subgroup_le_U hmin c hUaH hUaOdd
+    odd_order_subgroup_le_U_of_H_eq_SU hmin c hUaH hUaOdd
   have hUaEqU : conjugateSubgroup c.U a = c.U := by
     apply Subgroup.eq_of_le_of_card_ge hUaLeU
     rw [natCard_conjugateSubgroup]
@@ -1097,7 +761,7 @@ private lemma branch_one_Hhat_le_normalizer_U
     have hyt : y = c.t := by simpa using hy
     rw [hyt, ← hazt]
     have hzConj : g⁻¹ * z * g ∈ twoCoreOf c.Hhat := by
-      simpa using (twoCoreOf_isNormalIn c.Hhat).2 g⁻¹
+      simpa using (twoCoreOf_isNormalIn_local c.Hhat).2 g⁻¹
         (c.Hhat.inv_mem hg) z hzN
     have hzgu : (g⁻¹ * z * g) * u = u * (g⁻¹ * z * g) :=
       ((Subgroup.mem_centralizer_iff.mp
@@ -1112,7 +776,7 @@ private lemma branch_one_Hhat_le_normalizer_U
     rw [natCard_conjugateSubgroup, natCard_conjugateSubgroup]
     exact hUodd
   have hXLeU : conjugateSubgroup (conjugateSubgroup c.U g) a ≤ c.U :=
-    odd_order_subgroup_le_U hmin c hXH hXOdd
+    odd_order_subgroup_le_U_of_H_eq_SU hmin c hXH hXOdd
   have hUgLeU : conjugateSubgroup c.U g ≤ c.U := by
     intro v hv
     have hav : a * v * a⁻¹ ∈
@@ -1128,7 +792,7 @@ private lemma branch_one_Hhat_le_normalizer_U
 
 /-- The sole use of `U ≠ 1` in the normalizer argument: simplicity makes
 `N_G(U)` proper, so maximality upgrades `Ĥ ≤ N_G(U)` to equality. -/
-private lemma branch_one_normalizer_U_eq_Hhat
+public lemma branch_one_normalizer_U_eq_Hhat
     {G : Type u} [Group G] [Finite G]
     (hmin : IsMinimalCounterexample G)
     (c : CentralizerSetup G)
@@ -1152,7 +816,7 @@ private lemma branch_one_normalizer_U_eq_Hhat
 /-- After `N_G(U)=Ĥ`, all involutions of `C_S(U)` are conjugate inside
 `Ĥ`: conjugate each one to `t`; the conjugators normalize `U` by the
 preceding centralizer calculation. -/
-private lemma branch_one_involutions_in_C_conjugate
+public lemma branch_one_involutions_in_C_conjugate
     {G : Type u} [Group G] [Finite G]
     (hmin : IsMinimalCounterexample G)
     (c : CentralizerSetup G)
@@ -1184,30 +848,6 @@ private lemma branch_one_involutions_in_C_conjugate
     _ = b⁻¹ * (b * y * b⁻¹) * b := by rw [hbyt]
     _ = y := by group
 
-/-- Public wrapper: in the nontrivial-`O₂(Ĥ)` branch the normalizer of
-`U = O(Ĥ)` is exactly `Ĥ`. -/
-public theorem theorem26_normalizer_U_eq_Hhat
-    {G : Type u} [Group G] [Finite G]
-    (hmin : IsMinimalCounterexample G)
-    (c : CentralizerSetup G)
-    (hO2 : twoCoreOf c.Hhat ≠ ⊥) (hUne : c.U ≠ ⊥) :
-    Subgroup.normalizer (c.U : Set G) = c.Hhat :=
-  branch_one_normalizer_U_eq_Hhat hmin c hO2 hUne
-
-/-- Public wrapper: in the nontrivial-`O₂(Ĥ)` branch any two involutions
-of `S ∩ C_G(U)` are conjugate inside `Ĥ`. -/
-public theorem theorem26_involutions_in_C_conjugate
-    {G : Type u} [Group G] [Finite G]
-    (hmin : IsMinimalCounterexample G)
-    (c : CentralizerSetup G)
-    (hNorm : Subgroup.normalizer (c.U : Set G) = c.Hhat)
-    {x y : G}
-    (hxInv : IsInvolution x) (hyInv : IsInvolution y)
-    (hxC : x ∈ (c.S : Subgroup G) ⊓ Subgroup.centralizer (c.U : Set G))
-    (hyC : y ∈ (c.S : Subgroup G) ⊓ Subgroup.centralizer (c.U : Set G)) :
-    ∃ g : G, g ∈ c.Hhat ∧ g * x * g⁻¹ = y :=
-  branch_one_involutions_in_C_conjugate hmin c hNorm hxInv hyInv hxC hyC
-
 /-- Once the normalizer has been identified with `Ĥ`, normality of
 `O₂(Ĥ)` transports the chosen involution to the distinguished involution
 `t`. -/
@@ -1228,7 +868,7 @@ private lemma branch_one_t_mem_twoCoreOf
     rw [← hNorm]
     exact haNorm
   have hatN : a * z * a⁻¹ ∈ twoCoreOf c.Hhat :=
-    (twoCoreOf_isNormalIn c.Hhat).2 a haHhat z hzN
+    (twoCoreOf_isNormalIn_local c.Hhat).2 a haHhat z hzN
   simpa [hazt] using hatN
 
 /-- In the complementary branch `O₂(Ĥ) ≰ S0`, the two-core is Klein
@@ -1244,7 +884,7 @@ private lemma branch_one_twoCore_isKleinFour_of_not_le_S0
     (hNnot : ¬ twoCoreOf c.Hhat ≤ c.S0) :
     IsKleinFour (pCore 2 c.Hhat) := by
   classical
-  obtain ⟨x, hxN, hxnotS0⟩ := IsConcreteLE.not_le_iff_exists.mp hNnot
+  obtain ⟨x, hxN, hxnotS0⟩ := not_le_iff_exists_mem_notMem.mp hNnot
   have hxS : x ∈ (c.S : Subgroup G) := twoCoreOf_le_S c hxN
   have hxInv : IsInvolution x :=
     centralizerSetup_reflection_isInvolution c ⟨hxS, hxnotS0⟩
@@ -1268,7 +908,7 @@ private lemma branch_one_twoCore_isKleinFour_of_not_le_S0
   have hxCommN : ∀ {n : G}, n ∈ twoCoreOf c.Hhat → Commute x n := by
     intro n hn
     have hn' : g⁻¹ * n * g ∈ twoCoreOf c.Hhat := by
-      simpa using (twoCoreOf_isNormalIn c.Hhat).2 g⁻¹
+      simpa using (twoCoreOf_isNormalIn_local c.Hhat).2 g⁻¹
         (c.Hhat.inv_mem hgHhat) n hn
     show x * n = n * x
     rw [← hgtx]
@@ -1518,7 +1158,7 @@ private lemma branch_one_C_eq_twoCore_of_not_le_S0
   apply le_antisymm ?_ hNleC
   intro x hxC
   by_contra hxN
-  obtain ⟨r, hrN, hrnotS0⟩ := IsConcreteLE.not_le_iff_exists.mp hNnot
+  obtain ⟨r, hrN, hrnotS0⟩ := not_le_iff_exists_mem_notMem.mp hNnot
   have hrC : r ∈
       (c.S : Subgroup G) ⊓ Subgroup.centralizer (c.U : Set G) :=
     hNleC hrN
@@ -1555,7 +1195,7 @@ private lemma branch_one_C_eq_twoCore_of_not_le_S0
         c.t_involution hyInv htC hyC
     have hyN : y ∈ twoCoreOf c.Hhat := by
       have hconj :=
-        (twoCoreOf_isNormalIn c.Hhat).2 g hgHhat c.t htN
+        (twoCoreOf_isNormalIn_local c.Hhat).2 g hgHhat c.t htN
       rwa [hgty] at hconj
     exact hynotN hyN
   · have hxInv : IsInvolution x :=
@@ -1565,7 +1205,7 @@ private lemma branch_one_C_eq_twoCore_of_not_le_S0
         c.t_involution hxInv htC hxC
     have hxN' : x ∈ twoCoreOf c.Hhat := by
       have hconj :=
-        (twoCoreOf_isNormalIn c.Hhat).2 g hgHhat c.t htN
+        (twoCoreOf_isNormalIn_local c.Hhat).2 g hgHhat c.t htN
       rwa [hgtx] at hconj
     exact hxN hxN'
 
@@ -1592,7 +1232,7 @@ private lemma U_le_oddCoreOf_of_normal_in_Hhat
   have hUleHhat : c.U ≤ c.Hhat := hUN.1
   have hUnorm : (c.U.subgroupOf c.Hhat).Normal :=
     Subgroup.normal_subgroupOf_of_le_normalizer
-      (H := c.Hhat) (N := c.U) (le_normalizer_of_isNormalIn hUN)
+      (H := c.Hhat) (N := c.U) (le_normalizer_of_isNormalIn_local hUN)
   have hUodd : Nat.Coprime 2 (Nat.card (↥c.U)) := by
     unfold CentralizerSetup.U oddCoreOf
     rw [Subgroup.card_map_of_injective c.H.subtype_injective]
@@ -1638,7 +1278,7 @@ private lemma branch_one_U_eq_oddCoreOf
   apply le_antisymm
   · exact U_le_oddCoreOf_of_normal_in_Hhat c
       (U_isNormalIn_Hhat_of_normalizer_eq c hNorm)
-  · apply odd_order_subgroup_le_U hmin c
+  · apply odd_order_subgroup_le_U_of_H_eq_SU hmin c
       (oddCoreOf_Hhat_le_H_of_t_mem_twoCore c htN)
     unfold oddCoreOf
     rw [Subgroup.card_map_of_injective c.Hhat.subtype_injective]
@@ -1659,7 +1299,7 @@ private lemma branch_one_Hhat_eq_H_of_twoCore_le_S0
   have hyt : y = c.t := by simpa using hy
   rw [hyt]
   have hconjN : h * c.t * h⁻¹ ∈ twoCoreOf c.Hhat :=
-    (twoCoreOf_isNormalIn c.Hhat).2 h hh c.t htN
+    (twoCoreOf_isNormalIn_local c.Hhat).2 h hh c.t htN
   let x : ↥c.S0 := ⟨h * c.t * h⁻¹, hNleS0 hconjN⟩
   let z : ↥c.S0 := ⟨c.t, c.t_mem_S0⟩
   have hx1 : x ≠ 1 := by
@@ -1689,7 +1329,7 @@ private lemma branch_one_Hhat_eq_H_of_twoCore_le_S0
     apply Subtype.ext
     simpa [z, pow_two] using c.t_involution.2
   have hxz : x = z :=
-    unique_involution_of_cyclic_two_group_t26 c.S0_cyclic c.one_le_m
+    unique_involution_of_cyclic_two_group c.S0_cyclic c.one_le_m
       (natCard_S0_eq_two_pow c) x z hx1 hx2 hz1 hz2
   have hconj : h * c.t * h⁻¹ = c.t := by
     simpa [x, z] using congrArg Subtype.val hxz
@@ -1794,7 +1434,7 @@ private theorem branch_one_quotient_equiv_dihedral_three
     quotient_centralizer_equiv_perm_three_of_kleinFour_fusion
       N K hNnormal hKnormal hK4 P c.one_le_m eP hNleP hCent
       hfusion (lemma_2_1 hmin c)
-  obtain ⟨eD⟩ := permThree_mulEquiv_dihedralThree
+  obtain ⟨eD⟩ := Quasithin.E2.nonempty_perm_three_mulEquiv_dihedral
   simpa [M, N, O, K] using (show Nonempty ((M ⧸ K) ≃* DihedralGroup 3) from
     ⟨eQ.trans eD⟩)
 
@@ -1831,7 +1471,7 @@ private lemma S_inter_centralizer_U_le_twoCoreOf_of_Hhat_eq_H
     exact Subgroup.mem_map.mpr
       ⟨(⟨h, hh⟩ : ↥c.H) * p * (⟨h, hh⟩ : ↥c.H)⁻¹, hconj, by simp⟩
   have hS_norm_U : (c.S : Subgroup G) ≤ Subgroup.normalizer (c.U : Set G) :=
-    (S_le_H c).trans (le_normalizer_of_isNormalIn hU_normal_H)
+    (S_le_H c).trans (le_normalizer_of_isNormalIn_local hU_normal_H)
   have hHnormalC : c.H ≤ Subgroup.normalizer (C : Set G) := by
     refine (Subgroup.le_normalizer_iff).mpr ?_
     intro h hh c0 hc0
@@ -1990,7 +1630,7 @@ immediately”; the assertion includes both structure alternatives.
 Elimination condition: prove `U = O(Ĥ)` and `C_S(U) = O₂(Ĥ)` from
 `N_G(U)=Ĥ`, then use the D-group structure of the proper subgroup `Ĥ` and
 `lemma_2_1` to obtain the theorem's full disjunction. -/
-private theorem theorem_2_6_branch_one_alternative {G : Type u} [Group G] [Finite G]
+public theorem theorem_2_6_branch_one_alternative {G : Type u} [Group G] [Finite G]
     (hmin : IsMinimalCounterexample G)
     (c : CentralizerSetup G)
     (hO2 : twoCoreOf c.Hhat ≠ ⊥) :
@@ -1998,21 +1638,13 @@ private theorem theorem_2_6_branch_one_alternative {G : Type u} [Group G] [Finit
   exact theorem_2_6_branch_one_of_U_ne_bot
     hmin c hO2 (lemma_2_2 hmin c).2
 
-/-- Nontrivial-`O₂` case, kept as a named assembly point. -/
-public theorem theorem_2_6_branch_one {G : Type u} [Group G] [Finite G]
-    (hmin : IsMinimalCounterexample G)
-    (c : CentralizerSetup G)
-    (hO2 : twoCoreOf c.Hhat ≠ ⊥) :
-    CentralizerStructure c := by
-  exact theorem_2_6_branch_one_alternative hmin c hO2
-
 /-! ## Branch 2: `O₂(Ĥ) = 1` -/
 
 /-- A nontrivial layer contains an actual component.  This is the first
 source-faithful reduction in the `O₂(Ĥ)=1` branch: the paper's notation
 `1 ≠ E := E(Ĥ)` is unpacked into a selected quasisimple subnormal subgroup
 before any classification or `PGL₂` transport is attempted. -/
-theorem exists_component_of_componentLayerOf_ne_bot
+public theorem exists_component_of_componentLayerOf_ne_bot
     {G : Type u} [Group G]
     (N : Subgroup G) (hE : componentLayerOf N ≠ ⊥) :
     ∃ E : Subgroup G, IsComponentOf E N := by
@@ -2096,11 +1728,11 @@ private theorem component_impossible_of_quotient_isTwoGroup
   let : Group.IsSolvable O := hOsolv
   let : Group.IsSolvable (N ⧸ O) := hQsolv
   have hNsolv : Group.IsSolvable N :=
-    isSolvable_of_normal_subgroup_and_quotient O
+    Group.isSolvable_of_subgroup_quotient O
   let : Group.IsSolvable N := hNsolv
   let : Group.IsSolvable (E.subgroupOf N) := inferInstance
   have hEsolv : Group.IsSolvable E :=
-    isSolvable_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hE.1)
+    BenderSuzuki.External.hkt_isSolvable_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hE.1)
   let : Nontrivial E := hE.2.2.1
   let : Group.IsPerfect E :=
     ⟨by simpa [derivedSubgroup] using hE.2.2.2.1⟩
@@ -2142,7 +1774,7 @@ private lemma alternatingGroup_fin_seven_involution_cycleType
   have htypes : ∀ n, n ∈ cycleType g → n = 2 :=
     pow_prime_eq_one_iff.mp hgpow
   rw [← Multiset.eq_replicate_card] at htypes
-  have hsupport := g.support.card_le_univ
+  have hsupport := g.supportFinset.card_le_univ
   rw [← sum_cycleType, htypes, Multiset.sum_replicate, smul_eq_mul] at hsupport
   norm_num at hsupport
   have hcard : Multiset.card g.cycleType ≤ 3 := by
@@ -2174,7 +1806,7 @@ private theorem alternatingGroup_fin_seven_involutions_conjugate
   have hcPerm : IsConj (x : Equiv.Perm (Fin 7)) (y : Equiv.Perm (Fin 7)) :=
     isConj_iff_cycleType_eq.mpr (hcx.trans hcy.symm)
   have hsupp :
-      (x : Equiv.Perm (Fin 7)).support.card + 2 ≤ Fintype.card (Fin 7) := by
+      (x : Equiv.Perm (Fin 7)).supportFinset.card + 2 ≤ Fintype.card (Fin 7) := by
     rw [← sum_cycleType, hcx]
     decide
   have hc := alternatingGroup.isConj_of hcPerm hsupp
@@ -2303,7 +1935,7 @@ private theorem involutions_conjugate_of_quotient_eq_of_odd_kernel
 
 /-- The image of an involution modulo an odd normal subgroup remains an
 involution. -/
-private theorem quotient_involution_of_odd_kernel
+public theorem quotient_involution_of_odd_kernel
     {H : Type*} [Group H] [Finite H]
     (N : Subgroup H) [N.Normal] (hNodd : Odd (Nat.card N))
     {x : H} (hx : IsInvolution x) :
@@ -2325,41 +1957,6 @@ private theorem quotient_involution_of_odd_kernel
       exact orderOf_dvd_natCard xN
     exact hNodd.not_two_dvd_nat htwo
   · simpa using congrArg (QuotientGroup.mk' N) hx.2
-
-/-- Conjugacy of quotient involutions lifts across an odd normal kernel. -/
-private theorem involutions_conjugate_of_quotient_conjugate_of_odd_kernel
-    {H : Type*} [Group H] [Finite H]
-    (N : Subgroup H) [N.Normal] (hNodd : Odd (Nat.card N))
-    {x y : H} (hx : IsInvolution x) (hy : IsInvolution y)
-    (hconj : ∃ gq : H ⧸ N,
-      gq * QuotientGroup.mk' N x * gq⁻¹ = QuotientGroup.mk' N y) :
-    ∃ g : H, g * x * g⁻¹ = y := by
-  obtain ⟨gq, hgq⟩ := hconj
-  obtain ⟨g, hg⟩ := QuotientGroup.mk'_surjective N gq
-  let z : H := g * x * g⁻¹
-  have hz : IsInvolution z := by
-    constructor
-    · intro hzone
-      apply hx.1
-      have h := congrArg (fun w : H => g⁻¹ * w * g) hzone
-      simpa [z, mul_assoc] using h
-    · calc
-        z ^ 2 = g * (x ^ 2) * g⁻¹ := by
-          simp [z, pow_two, mul_assoc]
-        _ = 1 := by rw [hx.2]; simp
-  have hqzy : QuotientGroup.mk' N z = QuotientGroup.mk' N y := by
-    dsimp [z]
-    change (QuotientGroup.mk' N g) * (QuotientGroup.mk' N x) *
-      (QuotientGroup.mk' N g)⁻¹ = QuotientGroup.mk' N y
-    rw [hg]
-    exact hgq
-  obtain ⟨a, ha⟩ :=
-    involutions_conjugate_of_quotient_eq_of_odd_kernel N hNodd hz hy hqzy
-  refine ⟨a * g, ?_⟩
-  calc
-    (a * g) * x * (a * g)⁻¹ = a * z * a⁻¹ := by
-      simp [z, mul_assoc]
-    _ = y := ha
 
 /-- An odd-core extension of `A₇` has only one involution class. -/
 private theorem not_hasAtLeastTwoInvolutionClasses_of_odd_kernel_quotient_ASeven
@@ -2391,7 +1988,7 @@ private theorem not_hasAtLeastTwoInvolutionClasses_of_odd_kernel_quotient_ASeven
     apply e.injective
     simpa [gq] using ha
   exact hnconj
-    (involutions_conjugate_of_quotient_conjugate_of_odd_kernel
+    (involutions_conjugate_of_quotient_conjugate_odd_kernel
       N hNodd hx hy ⟨gq, hgq⟩)
 
 /-- The selected component branch cannot be the `A₇` quotient constructor,
@@ -2460,37 +2057,6 @@ private theorem involutions_conjugate_of_mulEquiv
   apply e.injective
   simpa using hg
 
-/-- A normal subgroup of index four forces a normal subgroup of index two. -/
-private theorem normal_index_two_of_normal_index_four_local
-    {Q : Type*} [Group Q] [Finite Q]
-    (hN4 : ∃ N : Subgroup Q, N.Normal ∧ N.index = 4) :
-    ∃ N : Subgroup Q, N.Normal ∧ N.index = 2 := by
-  classical
-  rcases hN4 with ⟨N4, hN4, hindex4⟩
-  let : N4.Normal := hN4
-  let : Fintype (Q ⧸ N4) := N4.fintypeQuotientOfFiniteIndex
-  have hcardQ : Nat.card (Q ⧸ N4) = 4 := by
-    rw [← N4.index_eq_card, hindex4]
-  have h2dvd : 2 ∣ Fintype.card (Q ⧸ N4) := by
-    rw [← Nat.card_eq_fintype_card, hcardQ]
-    norm_num
-  obtain ⟨x, hx2⟩ := exists_prime_orderOf_dvd_card (G := Q ⧸ N4) 2 h2dvd
-  let H : Subgroup (Q ⧸ N4) := Subgroup.zpowers x
-  have hHcard : Nat.card H = 2 := by
-    rw [Nat.card_zpowers, hx2]
-  have hHindex : H.index = 2 := by
-    have hprod := H.index_mul_card
-    rw [hHcard, hcardQ] at hprod
-    exact Nat.eq_of_mul_eq_mul_left (by norm_num : 0 < 2)
-      (by simpa [mul_comm] using hprod)
-  have hHnormal : H.Normal := Subgroup.normal_of_index_eq_two hHindex
-  let N : Subgroup Q := H.comap (QuotientGroup.mk' N4)
-  have hNnormal : N.Normal := hHnormal.comap (QuotientGroup.mk' N4)
-  have hNindex : N.index = 2 := by
-    rw [Subgroup.index_comap_of_surjective H (QuotientGroup.mk'_surjective N4)]
-    exact hHindex
-  exact ⟨N, hNnormal, hNindex⟩
-
 /-- A simple finite group with dihedral Sylow `2`-subgroups has one
 involution class. -/
 private theorem involutions_conjugate_of_simple_dihedral
@@ -2528,46 +2094,10 @@ private theorem involutions_conjugate_of_simple_dihedral
   · rcases hrest with hsecond | hthird
     · exact False.elim (hno2 hsecond.1)
     · exact False.elim
-        (hno2 (normal_index_two_of_normal_index_four_local hthird.1))
-
-/-- All involutions of odd `PSL₂(K)` are conjugate. -/
-private theorem psl2_odd_involutions_conjugate
-    (K : Type u) [Field K] [Finite K]
-    (hK : IsOddPrimePower (Nat.card K)) :
-    ∀ x y : PSL2 K, IsInvolution x → IsInvolution y →
-      ∃ g : PSL2 K, g * x * g⁻¹ = y := by
-  have hcard_ge : 3 ≤ Nat.card K := by
-    rcases hK with ⟨p, n, hp, hpodd, hn, hcard⟩
-    have hpne2 : p ≠ 2 := by
-      intro hp2
-      subst p
-      exact hpodd.not_two_dvd_nat (by simp)
-    have hpge : 3 ≤ p := by
-      have hp2 := hp.two_le
-      omega
-    rw [hcard]
-    exact hpge.trans (by
-      calc
-        p = p ^ 1 := by simp
-        _ ≤ p ^ n := Nat.pow_le_pow_right hp.pos hn)
-  by_cases hcard3 : Nat.card K = 3
-  · let : Fintype K := Fintype.ofFinite K
-    have hFcard : Fintype.card K = 3 := by
-      simpa [Nat.card_eq_fintype_card] using hcard3
-    let eK : ZMod 3 ≃+* K :=
-      ZMod.ringEquivOfPrime K Nat.prime_three hFcard
-    let e : PSL2 K ≃* alternatingGroup (Fin 4) :=
-      (psl2RingEquiv eK).symm.trans psl2_three_equiv_alternatingGroup
-    exact involutions_conjugate_of_mulEquiv e
-      alternatingGroup_fin_four_involutions_conjugate
-  · have hcard_gt : 3 < Nat.card K := by omega
-    have hSimple : IsSimpleGroup (PSL2 K) :=
-      Matrix.ProjectiveSpecialLinearGroup.rank_two_simple (by omega)
-    exact involutions_conjugate_of_simple_dihedral hSimple
-      (psl2_odd_hasDihedralSylowTwo_model K hK)
+        (hno2 (normal_index_two_of_normal_index_four hthird.1))
 
 /-- Every involution belongs to a normal subgroup of odd index. -/
-private theorem involution_mem_normal_odd_index
+public theorem involution_mem_normal_odd_index
     {Q : Type*} [Group Q] [Finite Q]
     (L : Subgroup Q) [L.Normal] (hLindex : Odd L.index)
     {x : Q} (hx : IsInvolution x) : x ∈ L := by
@@ -2619,7 +2149,7 @@ private theorem quotient_involutions_conjugate_of_normal_odd_index_psl2
       ∃ g : Q, g * x * g⁻¹ = y := by
   exact involutions_conjugate_of_normal_odd_index_fusion L hLindex
     (involutions_conjugate_of_mulEquiv e
-      (psl2_odd_involutions_conjugate K hK))
+      (psl2_involutions_conjugate_of_odd_prime_power K hK))
 
 /-- An odd-kernel extension whose quotient has a normal odd-index
 `PSL₂(K)` subgroup has only one involution class. -/
@@ -2641,7 +2171,7 @@ private theorem not_hasAtLeastTwoInvolutionClasses_of_odd_kernel_normal_odd_inde
     quotient_involutions_conjugate_of_normal_odd_index_psl2
       K hK L hLindex e (q x) (q y) hqx hqy
   exact hnconj
-    (involutions_conjugate_of_quotient_conjugate_of_odd_kernel
+    (involutions_conjugate_of_quotient_conjugate_odd_kernel
       O hOodd hx hy ⟨gq, hgq⟩)
 
 /-- The selected component branch cannot use the `PSL₂(K)` model in its
@@ -2726,7 +2256,7 @@ public theorem perfect_subnormal_image_le_normal_odd_index
     let : Group.IsSolvable O := hOsolv
     have : Group.IsSolvable (E.subgroupOf O) := inferInstance
     have hEsolv : Group.IsSolvable E :=
-      isSolvable_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hEleO)
+      BenderSuzuki.External.hkt_isSolvable_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hEleO)
     let : Nontrivial E := (Subgroup.nontrivial_iff_ne_bot E).2 hEne
     let : Group.IsPerfect E := hEperf
     exact Group.IsPerfect.not_isSolvable E hEsolv
@@ -2856,38 +2386,6 @@ public theorem Theorem26ComponentBranchData.pgl2_component_image_eq_commutator
     (perfect_subnormal_component_image_in_pgl2
       Ei hEiperf hEine hEisn O hOsolv K hK L hLnormal hLindex e)
 
-/-- The image of the center under a group equivalence is the center. -/
-lemma map_center_eq_center_of_mulEquiv_local
-    {A B : Type u} [Group A] [Group B]
-    (e : A ≃* B) :
-    (Subgroup.center A).map e.toMonoidHom = Subgroup.center B := by
-  apply le_antisymm
-  · intro x hx
-    rcases hx with ⟨y, hy, rfl⟩
-    exact (Subgroup.centerCongr e ⟨y, hy⟩).2
-  · intro x hx
-    refine ⟨e.symm x, ?_, ?_⟩
-    · exact ((Subgroup.centerCongr e).symm ⟨x, hx⟩).2
-    · exact e.apply_symm_apply x
-
-/-- Quasisimplicity transported through a theorem-local group equivalence. -/
-public theorem isQuasisimple_mulEquiv_local
-    {A B : Type u} [Group A] [Group B]
-    (e : A ≃* B) (hA : IsQuasisimple A) : IsQuasisimple B := by
-  have hNontriv : Nontrivial B := by
-    let : Nontrivial A := hA.1
-    exact e.toEquiv.injective.nontrivial
-  have hPerf : Group.IsPerfect B := by
-    let : Group.IsPerfect A := (Group.isPerfect_def).2 hA.2.1
-    exact Group.IsPerfect.ofSurjective (f := e.toMonoidHom) e.surjective
-  have hSimple : IsSimpleGroup (B ⧸ Subgroup.center B) := by
-    have he : (Subgroup.center A).map e.toMonoidHom = Subgroup.center B :=
-      map_center_eq_center_of_mulEquiv_local e
-    exact (MulEquiv.isSimpleGroup_congr
-      (QuotientGroup.congr (Subgroup.center A) (Subgroup.center B) e he)).mp
-        hA.2.2
-  exact ⟨hNontriv, (Group.isPerfect_def).1 hPerf, hSimple⟩
-
 /-- For a quasisimple subgroup whose image is the derived subgroup of a
 `PGL₂(K)` model, the odd-kernel intersection is exactly its center, and its
 central quotient is `PSL₂(K)`. -/
@@ -3005,7 +2503,7 @@ public theorem Theorem26ComponentBranchData.pgl2_component_kernel_eq_center
   let eEi : Ei ≃* d.E :=
     Subgroup.subgroupOfEquivOfLe d.isComponent.1
   have hEiQ : IsQuasisimple Ei :=
-    isQuasisimple_mulEquiv_local eEi.symm d.isComponent.2.2
+    isQuasisimple_mulEquiv eEi.symm d.isComponent.2.2
   have hEisn : Ei.IsSubnormal := d.isComponent.2.1
   let : O.Normal := by
     dsimp [O]
@@ -3057,36 +2555,6 @@ theorem pgl2_sylow_sup_commutator_eq_top
     by_contra hTne
     exact (Nat.not_prime_of_mul_eq hprod hrel_ne_one hTne) Nat.prime_two
   exact Subgroup.index_eq_one.mp hTindex
-
-/-- A Sylow `2`-subgroup lies in every normal odd-index subgroup. -/
-public theorem sylow_le_of_normal_odd_index_local
-    {Q : Type u} [Group Q] [Finite Q]
-    (L : Subgroup Q) (hLnormal : L.Normal) (hLindex : Odd L.index)
-    (P : Sylow 2 Q) : (P : Subgroup Q) ≤ L := by
-  let : L.Normal := hLnormal
-  let pi : Q →* Q ⧸ L := QuotientGroup.mk' L
-  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hmapP : IsPGroup 2 ((P : Subgroup Q).map pi) :=
-    P.isPGroup.map pi
-  rcases IsPGroup.iff_card.mp hmapP with ⟨n, hn⟩
-  have hcard_dvd : Nat.card ((P : Subgroup Q).map pi) ∣ Nat.card (Q ⧸ L) :=
-    Subgroup.card_subgroup_dvd_card ((P : Subgroup Q).map pi)
-  have hquot_odd : Odd (Nat.card (Q ⧸ L)) := by
-    simpa only [Subgroup.index_eq_card] using hLindex
-  cases n with
-  | zero =>
-      have hmap_bot : (P : Subgroup Q).map pi = ⊥ := by
-        exact Subgroup.eq_bot_of_card_eq
-          ((P : Subgroup Q).map pi) (by simpa using hn)
-      have hle_ker : (P : Subgroup Q) ≤ pi.ker :=
-        (Subgroup.map_eq_bot_iff (H := (P : Subgroup Q)) (f := pi)).mp hmap_bot
-      simpa [pi, QuotientGroup.ker_mk'] using hle_ker
-  | succ n =>
-      have htwo_dvd_map : 2 ∣ Nat.card ((P : Subgroup Q).map pi) := by
-        rw [hn]
-        exact dvd_pow_self 2 (Nat.succ_ne_zero n)
-      exact False.elim
-        (hquot_odd.not_two_dvd_nat (htwo_dvd_map.trans hcard_dvd))
 
 /-- In an odd-kernel quotient, the fixed Sylow image and a component image
 identified with `PGL₂(K)'` generate the full normal odd-index linear subgroup.
@@ -3563,7 +3031,7 @@ public theorem Theorem26ComponentBranchData.pgl2_component_ambient_endpoint
   let eEi : Ei ≃* d.E :=
     Subgroup.subgroupOfEquivOfLe d.isComponent.1
   have hEiQ : IsQuasisimple Ei :=
-    isQuasisimple_mulEquiv_local eEi.symm d.isComponent.2.2
+    isQuasisimple_mulEquiv eEi.symm d.isComponent.2.2
   have hEcompTop : IsComponentOf Ei (⊤ : Subgroup c.Hhat) := by
     refine ⟨le_top, ?_, hEiQ⟩
     exact d.isComponent.2.1.subgroupOf
@@ -4202,7 +3670,7 @@ public theorem theorem_2_6_structure_of_component_trivial
     (hE : componentLayerOf c.Hhat = ⊥) :
     CentralizerStructure c := by
   by_cases hO2 : twoCoreOf c.Hhat ≠ ⊥
-  · exact theorem_2_6_branch_one hmin c hO2
+  · exact theorem_2_6_branch_one_alternative hmin c hO2
   · have hO2bot : twoCoreOf c.Hhat = ⊥ := not_not.mp hO2
     have hodd : ∀ p : ℕ, p.Prime → Odd p →
         c.t ∈ Subgroup.centralizer (qCoreOf c.Hhat p : Set G) := by

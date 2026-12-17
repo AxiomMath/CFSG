@@ -8,16 +8,6 @@ namespace CFSG.Quasithin.F53.Stellmacher.S35.At
 
 open Equiv CFSG.Quasithin CFSG.Quasithin.F53Mod CFSG.Quasithin.F53.Stellmacher.S35.Fin
 
-theorem cj_cj_inv (g : Perm (Fin 5)) (A : Subgroup (Perm (Fin 5))) : cj g (cj g⁻¹ A) = A := by
-  ext σ
-  rw [mem_cj, mem_cj]
-  have : (g⁻¹)⁻¹ * (g⁻¹ * σ * g) * g⁻¹ = σ := by group
-  rw [this]
-
-theorem cj_le_cj_iff (g : Perm (Fin 5)) {A B : Subgroup (Perm (Fin 5))} :
-    cj g A ≤ cj g B ↔ A ≤ B :=
-  Subgroup.map_le_map_iff_of_injective (MulEquiv.injective _)
-
 theorem isQuad_cj_iff (g : Perm (Fin 5)) (A : Subgroup (Perm (Fin 5))) :
     IsQuad (cj g A) ↔ IsQuad A := by
   unfold IsQuad
@@ -67,7 +57,7 @@ theorem le_That_of_quad {D : Subgroup (Perm (Fin 5))} (hD : Nat.card D = 8)
     {A : Subgroup (Perm (Fin 5))} (hA : A ≤ D) (hq : IsQuad A) :
     A ≤ That D ∨ Nat.card A ≤ 2 := by
   obtain ⟨g, rfl, hT, -, -⟩ := std_data hD
-  obtain ⟨B, rfl⟩ : ∃ B, A = cj g B := ⟨cj g⁻¹ A, (cj_cj_inv g A).symm⟩
+  obtain ⟨B, rfl⟩ : ∃ B, A = cj g B := ⟨cj g⁻¹ A, (Fin.cj_cj_inv g A).symm⟩
   rw [cj_le_cj_iff] at hA
   rw [isQuad_cj_iff] at hq
   rw [hT, cj_le_cj_iff, card_cj]

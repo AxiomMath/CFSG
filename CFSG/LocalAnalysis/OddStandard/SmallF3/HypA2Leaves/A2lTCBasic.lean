@@ -35,20 +35,6 @@ theorem a2l_card_tcSmall {Q : Type} [Group Q] (h : TCSmall Q) :
       (by norm_num) h]
     decide
 
-private theorem false_of_card {S : Type} [Group S]
-    (hC : Nat.card S ∈ ({60, 168, 6048} : Finset ℕ) ∨ LieModel S .PSL 2 3 2 ∨
-      LieModel S .PSp 2 3 1) {c : ℕ} (hc : Nat.card S = c)
-    (hne : c ∉ ({60, 168, 6048, 360, 25920} : Finset ℕ)) : False := by
-  rcases hC with h | h | h
-  · exact hne (by rw [← hc]; simp only [Finset.mem_insert, Finset.mem_singleton] at h ⊢; omega)
-  · have h1 := GH74.card_of_lieModel_PSL (G := S) (n := 2) (p := 3) (f := 2) (by norm_num) h
-    have h2 : Nat.card S = 360 := by rw [h1]; decide
-    exact hne (by rw [← hc, h2]; decide)
-  · have h1 := GH74.card_of_lieModel_PSp (G := S) (n := 2) (p := 3) (f := 1) (by norm_num)
-      (by norm_num) h
-    have h2 : Nat.card S = 25920 := by rw [h1]; decide
-    exact hne (by rw [← hc, h2]; decide)
-
 section
 
 
@@ -78,17 +64,17 @@ theorem a2l_tcSmall_of_fStarSimple {S : Type} [Group S] [Finite S] (hF : HypA2.F
     · exact (false_of_card hC (c := Open.ordBC 3 (3 ^ 1))
         ((CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two (G := S)
           (t := .POmegaOdd) (n := 3) (p := 3) (f := 1) (by norm_num)
-          (GH74.statedClassicalModel_of_lieModel (G := S) (t := .POmegaOdd) (n := 3) (p := 3)
+          (LieModel.statedClassicalModel_of_ne_zero (G := S) (t := .POmegaOdd) (n := 3) (p := 3)
             (f := 1) (by norm_num) h)).2.2.2.1 rfl) (by decide)).elim
     · exact (false_of_card hC (c := Open.ordD 4 (3 ^ 1))
         ((CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two (G := S)
           (t := .POmegaPlus) (n := 4) (p := 3) (f := 1) (by norm_num)
-          (GH74.statedClassicalModel_of_lieModel (G := S) (t := .POmegaPlus) (n := 4) (p := 3)
+          (LieModel.statedClassicalModel_of_ne_zero (G := S) (t := .POmegaPlus) (n := 4) (p := 3)
             (f := 1) (by norm_num) h)).2.2.2.2.1 rfl) (by decide)).elim
     · exact (false_of_card hC (c := Open.ordTwistedD 4 (3 ^ 1))
         ((CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two (G := S)
           (t := .POmegaMinus) (n := 4) (p := 3) (f := 1) (by norm_num)
-          (GH74.statedClassicalModel_of_lieModel (G := S) (t := .POmegaMinus) (n := 4) (p := 3)
+          (LieModel.statedClassicalModel_of_ne_zero (G := S) (t := .POmegaMinus) (n := 4) (p := 3)
             (f := 1) (by norm_num) h)).2.2.2.2.2 rfl) (by decide)).elim
 
 theorem a2l_tcSmall_of_isFStar {X : Type} [Group X] [Finite X] (hX : HypA2.IsFStar X)

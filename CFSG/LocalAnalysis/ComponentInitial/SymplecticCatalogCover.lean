@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticCatalogCoverRadical
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticSixCover
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverHigherField
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -21,17 +23,17 @@ theorem leviSLn_injective : Function.Injective (leviSLn (n := n) (K := K)) :=
 
 theorem isPerfect_leviSLn_range (hn : 3 ≤ n) :
     Group.IsPerfect (leviSLn (n := n) (K := K)).range :=
-  have := CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := K) (n := n) hn
+  have := ClassicalModels.specialLinear_isPerfect_of_three_le (K := K) (n := n) hn
   Group.IsPerfect.range _
 
 theorem torusHom_const_commute_leviSLn (s : Kˣ) (A : SpecialLinearGroup (Fin n) K) :
     torusHom (fun _ => s) * leviSLn A = leviSLn A * torusHom (fun _ => s) := by
-  change leviSp (TauCeti.diagGL fun _ => s) * leviSp (SpecialLinearGroup.toGL A) =
-    leviSp (SpecialLinearGroup.toGL A) * leviSp (TauCeti.diagGL fun _ => s)
+  change leviSp (Matrix.GeneralLinearGroup.diagonal fun _ => s) * leviSp (SpecialLinearGroup.toGL A) =
+    leviSp (SpecialLinearGroup.toGL A) * leviSp (Matrix.GeneralLinearGroup.diagonal fun _ => s)
   rw [← map_mul, ← map_mul]
   congr 1
   refine Units.ext ?_
-  rw [Units.val_mul, Units.val_mul, TauCeti.diagGL_coe]
+  rw [Units.val_mul, Units.val_mul, Matrix.GeneralLinearGroup.coe_diagonal_apply]
   change diagonal (fun _ => (s : K)) * (A : Matrix (Fin n) (Fin n) K) =
     (A : Matrix (Fin n) (Fin n) K) * diagonal (fun _ => (s : K))
   ext i j
@@ -42,11 +44,11 @@ theorem torusHom_const_mul_upperUnipotentSp_mul_inv_n (s : Kˣ) {B : Matrix (Fin
     torusHom (fun _ => s) * upperUnipotentSp n K hB * (torusHom (fun _ => s))⁻¹ =
       upperUnipotentSp n K (show (((s : K) ^ 2) • B)ᵀ = ((s : K) ^ 2) • B by
         rw [transpose_smul, hB]) := by
-  change leviSp (TauCeti.diagGL fun _ => s) * upperUnipotentSp n K hB *
-    (leviSp (TauCeti.diagGL fun _ => s))⁻¹ = _
+  change leviSp (Matrix.GeneralLinearGroup.diagonal fun _ => s) * upperUnipotentSp n K hB *
+    (leviSp (Matrix.GeneralLinearGroup.diagonal fun _ => s))⁻¹ = _
   rw [leviSp_mul_upperUnipotentSp_mul_inv]
   refine upperUnipotentSp_congr n _ _ ?_
-  rw [TauCeti.diagGL_coe, diagonal_transpose]
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, diagonal_transpose]
   ext i j
   rw [mul_diagonal, diagonal_mul, Matrix.smul_apply, smul_eq_mul]
   ring
@@ -135,7 +137,7 @@ theorem eq_one_of_conj_mul_inv_n [Finite K] [CharP K 2] (h2 : IsPGroup 2 θ.ker)
   have hk'' : x ^ 2 ^ k = 1 := by
     simpa using congrArg (fun w : θ.ker => (w : E)) hk'
   have hcop : Nat.Coprime (2 ^ k) m := Nat.Coprime.pow_left k
-    (Nat.coprime_two_left.mpr odd_card_units_of_charTwo)
+    (Nat.coprime_two_left.mpr odd_card_units)
   have hord : orderOf x = 1 := Nat.eq_one_of_dvd_coprimes hcop
     (orderOf_dvd_of_pow_eq_one hk'') (orderOf_dvd_of_pow_eq_one hxm)
   exact orderOf_eq_one_iff.mp hord

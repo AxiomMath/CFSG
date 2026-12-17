@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyCover3
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyU3InnerAll
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyU3OuterRank
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyOffenderAssembly
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,15 +15,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
   CFSG.ClassicalGroups.UnitaryFlag CFSG.Assembly.LowTwoRank CFSG.Quasithin
 
 section Small
-
-theorem natCast_surjective_of_card_prime {K : Type} [Field K] [Finite K] {p : ℕ} [Fact p.Prime]
-    [CharP K p] (hK : Nat.card K = p) (k : K) : ∃ n : ℕ, (n : K) = k := by
-  let f : ZMod p →+* K := ZMod.castHom (dvd_refl p) K
-  have hbij : Function.Bijective f :=
-    f.injective.bijective_of_nat_card_le (by rw [hK, Nat.card_zmod])
-  obtain ⟨m, rfl⟩ := hbij.2 k
-  refine ⟨m.val, ?_⟩
-  rw [← map_natCast f m.val, ZMod.natCast_zmod_val]
 
 end Small
 
@@ -99,7 +91,7 @@ theorem primeUnitaryThreeExclusion : PrimeUnitaryThreeExclusionProp := by
     have hcT : Nat.card (T.subgroupOf Lb) ≤ 4 := by
       refine card_le_of_lifts φ hkerc hkerodd 4
         (fun T' hT' => card_le_four_of_det_one h2 (H := StatedSU 3 (p ^ 1) K)
-          (fun x hx => CFSG.LieType.Universal.Unitary.det_eq_one_of_mem_statedSU hx) T' hT')
+          (fun x hx => GF2Type.Smith1979.Case2.U43SU.det_eq_one_of_mem_stated hx) T' hT')
         (T.subgroupOf Lb) (fun x _ => MonoidHom.mem_range.2 (hφs x)) (fun x hx => ?_)
         (fun x hx y hy => ?_)
       · exact Subtype.ext (hB2' _ (hTB hx))
@@ -127,7 +119,7 @@ theorem primeUnitaryThreeExclusion : PrimeUnitaryThreeExclusionProp := by
       rw [CFSG.LieType.Steinberg.mem_fixedSubfield,
         CFSG.LieType.BorelTits.unitaryInvolution_apply, ← h.bar_apply]
       exact hm⟩, rfl⟩
-  have hFK : ∀ k : F, ∃ n : ℕ, (n : F) = k := natCast_surjective_of_card_prime hFcardN
+  have hFK : ∀ k : F, ∃ n : ℕ, (n : F) = k := exists_natCast_of_card_prime hFcardN
   have hout : ∀ a ∈ B, a ∉ Lb →
       2 ≤ Module.finrank (ZMod 2) (LinearMap.range (sub1 (binaryLin a))) := by
     intro a haB haL

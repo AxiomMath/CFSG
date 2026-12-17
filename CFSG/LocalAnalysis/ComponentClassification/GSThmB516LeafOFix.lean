@@ -57,9 +57,9 @@ theorem exists_fixed_vector (hK : ringChar K ≠ 2) {R : GL (Fin d) K}
     apply hA1
     exact (MulAut.congr (oTransport S 1 hS)).injective (by rw [h1, map_one])
   have hJ : J.Nonempty :=
-    Finset.nonempty_iff_ne_empty.2 fun h => hne (X10Orth.oκ_sgnPair_eq_one h2 hw (Or.inl h))
-  have hJc : Jᶜ.Nonempty := Finset.nonempty_iff_ne_empty.2 fun h =>
-    hne (X10Orth.oκ_sgnPair_eq_one h2 hw (Or.inr (Finset.compl_eq_empty_iff _ |>.1 h)))
+    Finset.ne_empty_iff_nonempty.1 fun h => hne (DX.oκ_sgnPair_eq_one h2 hw (Or.inl h))
+  have hJc : Jᶜ.Nonempty := Finset.ne_empty_iff_nonempty.1 fun h =>
+    hne (DX.oκ_sgnPair_eq_one h2 hw (Or.inr (Finset.compl_eq_empty_iff _ |>.1 h)))
   obtain ⟨x, hx⟩ : Iᶜ.Nonempty := by
     rcases hI with rfl | rfl
     · exact hJc

@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Background.H47WW18
 public import CFSG.Quasithin.Background.H47WW16
 public import CFSG.Quasithin.Background.H47WW64
 public import CFSG.Quasithin.Background.H47WTrans
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -166,7 +167,7 @@ theorem H47_main
           rw [Nat.card_congr E.toEquiv]
         rw [h4, rk_Wn16]
       have hsum : rk ↥(commV (Subgroup.zpowers t)) + rk ↥(fixV (Subgroup.zpowers t)) = 16 :=
-        (rk_commV_zpowers_eq_sub t).trans hV16
+        (rk_commV_add_rk_fixV t).trans hV16
       have key : rk ↥(fixV (Subgroup.zpowers t)) ≤ 10 := (le_of_eq hfE.symm).trans hf
       omega
     ·
@@ -189,7 +190,7 @@ theorem H47_main
           rw [Nat.card_congr E.toEquiv]
         rw [h4, rk_Wn64]
       have hsum : rk ↥(commV (Subgroup.zpowers t)) + rk ↥(fixV (Subgroup.zpowers t)) = 64 :=
-        (rk_commV_zpowers_eq_sub t).trans hV64
+        (rk_commV_add_rk_fixV t).trans hV64
       have key : rk ↥(fixV (Subgroup.zpowers t)) ≤ 60 := (le_of_eq hfE.symm).trans hf
       omega
   ·

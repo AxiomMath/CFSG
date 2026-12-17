@@ -52,7 +52,7 @@ theorem map_prod_eq_fstS_sup_sndS (B : Subgroup (StatedSp n K)) :
     have hxy : ((x, y) : siegelLevi K n × siegelLevi K n) = (x, 1) * (1, y) := by
       ext <;> simp
     rw [hxy, map_mul]
-    exact mul_mem (mem_sup_left ⟨x, hx, rfl⟩) (mem_sup_right ⟨y, hy, rfl⟩)
+    exact mul_mem (Subgroup.mem_sup_left ⟨x, hx, rfl⟩) (Subgroup.mem_sup_right ⟨y, hy, rfl⟩)
   · refine sup_le ?_ ?_
     · rintro _ ⟨x, hx, rfl⟩
       exact ⟨(x, 1), ⟨hx, one_mem _⟩, rfl⟩
@@ -225,7 +225,7 @@ theorem exists_swapFactors_three_of_siegel (hK : 4 ≤ Nat.card K) (e : L ≃* S
       intro b hb
       rw [mem_centralizer_iff]
       intro a ha
-      exact (hcomm a (by rw [hM0]; exact mem_sup_left ha) b (by rw [hM2]; exact mem_sup_right hb)).eq
+      exact (hcomm a (by rw [hM0]; exact Subgroup.mem_sup_left ha) b (by rw [hM2]; exact Subgroup.mem_sup_right hb)).eq
     · change S'.sndS (simpleRootSL2 K 0) ≤ centralizer (P₀.fstF (simpleRootSL2 K 1) : Set G)
       rw [← hS']
       exact S'.sndS_le_centralizer_fstS _ _
@@ -235,8 +235,8 @@ theorem exists_swapFactors_three_of_siegel (hK : 4 ≤ Nat.card K) (e : L ≃* S
       intro b hb
       rw [mem_centralizer_iff]
       intro a ha
-      exact (hcomm b (by rw [hM0]; exact mem_sup_right hb) a
-        (by rw [hM2]; exact mem_sup_left ha)).eq.symm
+      exact (hcomm b (by rw [hM0]; exact Subgroup.mem_sup_right hb) a
+        (by rw [hM2]; exact Subgroup.mem_sup_left ha)).eq.symm
     · exact P₀.sndF_le_centralizer_fstF _ _
     · exact P₀.sndF_le_centralizer_fstF _ _
   have h₁₂ := LinearPilot.map_conj_iSup_le_centralizer hpair

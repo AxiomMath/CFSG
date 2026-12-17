@@ -347,7 +347,7 @@ private theorem exists_elemAbelian_sup_two_zpowers {X : Type} [Group X] [Finite 
   have hB1leK1 : B1 ≤ K1 := Subgroup.zpowers_le.mpr hz1K1
   have hB1ea : IsElemAbelian 3 B1 := by
     rw [show B1 = Subgroup.zpowers z1 from rfl]
-    exact CFSG.Open.isElemAbelian_zpowers (by simpa [hz1ord] using pow_orderOf_eq_one z1)
+    exact Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by simpa [hz1ord] using pow_orderOf_eq_one z1)
   have hB1card : Nat.card ↥B1 = 3 := by
     rw [show B1 = Subgroup.zpowers z1 from rfl, Nat.card_zpowers, hz1ord]
   have hz2notB1 : z2 ∉ B1 := by

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.KFacts.AutKindsUnique
 public import CFSG.RankThree.PartTwo.Sec4.Item47Kinds
 public import CFSG.RankThree.PartTwo.Sec4.Item47Witness
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -127,18 +128,6 @@ end Elements
 section Witness
 
 variable {K : Type} [Field K]
-
-theorem exists_scalar_of_proj_eq {A B : SpecialLinearGroup (Fin 3) K}
-    (h : proj 3 K A = proj 3 K B) :
-    ∃ c : K, (B : Matrix (Fin 3) (Fin 3) K) =
-      (A : Matrix (Fin 3) (Fin 3) K) * Matrix.scalar (Fin 3) c := by
-  have h' : A⁻¹ * B ∈ scalars 3 K := by
-    rw [proj, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at h
-    exact h
-  obtain ⟨c, hc⟩ := exists_eq_scalar_of_mem_scalars h'
-  refine ⟨c, ?_⟩
-  have : B = A * (A⁻¹ * B) := by group
-  rw [this, Matrix.SpecialLinearGroup.coe_mul, hc]
 
 theorem hasLocalWitness_fieldAut_three [Finite K] [CharP K 2] (h9 : 9 ∣ Nat.card Kˣ)
     {σ : K ≃+* K} (hσ : σ ^ 3 = 1) : HasLocalWitness (fieldAut 3 K σ) := by
@@ -287,7 +276,7 @@ theorem hasLocalWitness_fieldAut_three [Finite K] [CharP K 2] (h9 : 9 ∣ Nat.ca
       field_simp at this
       exact this
     · rw [zpow_one] at hk'
-      obtain ⟨c, hc⟩ := exists_scalar_of_proj_eq hk'
+      obtain ⟨c, hc⟩ := ASVolI.burnsideF48_proj_eq_mat hk'
       have h1 := congrFun (congrFun hc 1) 1
       have h2 := congrFun (congrFun hc 2) 2
       rw [diag3_mul_scalar_apply] at h1 h2
@@ -303,7 +292,7 @@ theorem hasLocalWitness_fieldAut_three [Finite K] [CharP K 2] (h9 : 9 ∣ Nat.ca
       linear_combination hω3 - ω * hωsq
     · rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num, zpow_natCast, pow_two, ← map_mul,
         hY₁def, diag3_mul_diag3] at hk'
-      obtain ⟨c, hc⟩ := exists_scalar_of_proj_eq hk'
+      obtain ⟨c, hc⟩ := ASVolI.burnsideF48_proj_eq_mat hk'
       have h0 := congrFun (congrFun hc 0) 0
       have h2 := congrFun (congrFun hc 2) 2
       rw [diag3_mul_scalar_apply] at h0 h2
@@ -351,14 +340,6 @@ theorem nine_dvd_two_pow_sub_one {n : ℕ} (h6 : 6 ∣ n) : 9 ∣ 2 ^ n - 1 := b
   have h := Nat.ModEq.pow m (show 64 ≡ 1 [MOD 9] by decide)
   rw [one_pow] at h
   exact (Nat.modEq_iff_dvd' (Nat.one_le_pow _ _ (by norm_num))).mp h.symm
-
-theorem one_le_of_card_eq_pow {K : Type} [Field K] [Finite K] {p n : ℕ}
-    (hK : Nat.card K = p ^ n) : 1 ≤ n := by
-  rcases Nat.eq_zero_or_pos n with rfl | h
-  · have : 1 < Nat.card K := Finite.one_lt_card
-    rw [hK, pow_zero] at this
-    omega
-  · exact h
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 

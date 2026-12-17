@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34OutPerfect
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma514G
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -13,7 +14,7 @@ variable {X : Type} [Group X] [Finite X]
 
 theorem isSimpleGroup_of_l34 {Q : Type} [Group Q]
     (hQ : IsL34Type Q) : IsSimpleGroup Q := by
-  obtain ⟨θQ⟩ := CatFactsSmall.nonempty_equiv_psl34_of_lieModel hQ
+  obtain ⟨θQ⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel hQ
   obtain ⟨θ, -⟩ := PSL3Four.exact_model.2.1
   have : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 3) PSL3Four.F4) :=
     BenderSuzuki.External.huppert_II_6_13 3 (by norm_num) (Or.inl (by norm_num))
@@ -51,7 +52,7 @@ theorem le_centralizer_or_mem_centralizer {K K₁ : Subgroup X}
       _ = a * (c * y) * c⁻¹ * a⁻¹ := by rw [hcy]
       _ = a * c * y * (a * c)⁻¹ := by group
   have hker : α.ker ≤ center ↥K₁ := by
-    rcases Quasisimple.normal_le_center_or_eq_top
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple
         ⟨hK₁perf.commutator_eq_top, isSimpleGroup_of_l34 hK₁t⟩ α.ker with h | h
     · exact h
     · exfalso

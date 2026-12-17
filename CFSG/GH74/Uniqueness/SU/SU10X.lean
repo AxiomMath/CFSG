@@ -12,7 +12,6 @@ public import CFSG.CharacterTheory.BrauerThirdMainTheorem.PrincipalClassDefects
 public import CFSG.CharacterTheory.Semidihedral.ElementStructure
 public import CFSG.CharacterTheory.Semidihedral.Principal.DegreeZeroGram
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Pattern
 public import CFSG.GH74.L5U5.ModelsBridge
 public import CFSG.GH74.Statements
@@ -42,10 +41,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import CFSG.Walter.JRAssembly
 public import CFSG.Walter.JRFacts
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate100
 public import Certificates.Certificate101
@@ -59,7 +56,6 @@ public import Certificates.Certificate108
 public import Certificates.Certificate109
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -73,6 +69,8 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -81,17 +79,6 @@ namespace CFSG.GH74.Uniqueness.SU.SU10
 open Subgroup CFSG.GH74.Uniqueness.SU.SU8 CFSG.GH74.Uniqueness.Bender
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem mem_zpowers_invol {w u : X} (hw : orderOf w = 2) (hu : u ∈ zpowers w) :
-    u = 1 ∨ u = w := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
-  have h : w ^ (k % 2) = w ^ k := by simpa [hw] using zpow_mod_orderOf w k
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left
-    rw [← h, h0, zpow_zero]
-  · right
-    rw [← h, h1, zpow_one]
 
 theorem bender_config (T : Sylow 2 X) {K : Subgroup X} [K.Normal]
     (hK : CFSG.BenderSuzuki.IsBenderGroup ↥K) {w : X} (hw2 : orderOf w = 2)
@@ -150,7 +137,7 @@ theorem bender_config (T : Sylow 2 X) {K : Subgroup X} [K.Normal]
     have h1 := hZQ hz
     rw [hQ, Subgroup.mem_subgroupOf] at h1
     exact ⟨h1.1, z.2⟩
-  have hZ₀el : Open.IsElemAbelian 2 (Z.map K.subtype) := isElemAbelian_map hZel
+  have hZ₀el : Open.IsElemAbelian 2 (Z.map K.subtype) := ASVolI.burnsideB46_p3_isElemAbelian_map hZel
   have hZ₀card : Nat.card (Z.map K.subtype) = 2 ^ n :=
     (Subgroup.card_map_of_injective K.subtype_injective).trans hZcard
   have hZ₀inv : ∀ g ∈ (T : Subgroup X) ⊓ K, g * g = 1 → g ∈ Z.map K.subtype := by
@@ -218,7 +205,7 @@ theorem bender_config (T : Sylow 2 X) {K : Subgroup X} [K.Normal]
     · refine Or.inr ?_
       rw [h, mul_assoc, hww, mul_one]
       exact (hZ₀T ζ hζ).2
-  have hZ₀comm := (SU1.isElemAbelian_iff.mp hZ₀el).1
+  have hZ₀comm := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hZ₀el).1
   have hcommT : ∀ a ∈ (T : Subgroup X), ∀ b ∈ (T : Subgroup X), a * a = 1 → b * b = 1 →
       a * b = b * a := by
     intro a ha b hb haa hbb
@@ -249,14 +236,14 @@ theorem bender_config (T : Sylow 2 X) {K : Subgroup X} [K.Normal]
     · refine sup_le ?_ ?_
       · intro ζ hζ
         refine Subgroup.subset_closure ⟨(hZ₀T ζ hζ).1, ?_⟩
-        have := (SU1.isElemAbelian_iff.mp hZ₀el).2 ζ hζ
+        have := (EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hZ₀el).2 ζ hζ
         simpa [sq] using this
       · rw [Subgroup.zpowers_le]
         exact Subgroup.subset_closure ⟨hwT, hww⟩
   have hZw : Z₀ ⊓ zpowers w = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hxZ, hxw⟩
-    rcases mem_zpowers_invol hw2 hxw with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_two hw2 hxw with rfl | rfl
     · exact one_mem _
     · exact absurd (hZ₀T _ hxZ).2 hwK
   have hAcard : Nat.card (omegaOne (T : Subgroup X)) = 2 ^ (n + 1) := by
@@ -283,7 +270,7 @@ theorem bender_config (T : Sylow 2 X) {K : Subgroup X} [K.Normal]
     have hyZ := Subgroup.mem_normalizer_iff.mp hy₀N
     constructor
     · intro hh
-      obtain ⟨ζ, hζ, u, hu, rfl⟩ := SU1.mem_sup_of_commute hZwcomm hh
+      obtain ⟨ζ, hζ, u, hu, rfl⟩ := mem_sup_of_comm hZwcomm hh
       have : (y : X) * (ζ * u) * (y : X)⁻¹ = ((y : X) * ζ * (y : X)⁻¹) * u := by
         calc (y : X) * (ζ * u) * (y : X)⁻¹
             = ((y : X) * ζ * (y : X)⁻¹) * ((y : X) * u * (y : X)⁻¹) := by group
@@ -292,7 +279,7 @@ theorem bender_config (T : Sylow 2 X) {K : Subgroup X} [K.Normal]
       exact (Z₀ ⊔ zpowers w).mul_mem (Subgroup.mem_sup_left ((hyZ ζ).mp hζ))
         (Subgroup.mem_sup_right hu)
     · intro hh
-      obtain ⟨ζ, hζ, u, hu, hζu⟩ := SU1.mem_sup_of_commute hZwcomm hh
+      obtain ⟨ζ, hζ, u, hu, hζu⟩ := mem_sup_of_comm hZwcomm hh
       have hζ' : (y : X)⁻¹ * ζ * (y : X) ∈ Z₀ := by
         rw [hyZ]
         have : (y : X) * ((y : X)⁻¹ * ζ * (y : X)) * (y : X)⁻¹ = ζ := by group
@@ -308,16 +295,16 @@ theorem bender_config (T : Sylow 2 X) {K : Subgroup X} [K.Normal]
   refine ⟨n, (y : X), by omega, hAcard, hyA, hwc (y : X), ?_⟩
   intro a ha b hb ha1 haw hb1 hbw
   rw [hAeq] at ha hb
-  obtain ⟨ζ₁, hζ₁, u₁, hu₁, rfl⟩ := SU1.mem_sup_of_commute hZwcomm ha
-  obtain ⟨ζ₂, hζ₂, u₂, hu₂, rfl⟩ := SU1.mem_sup_of_commute hZwcomm hb
+  obtain ⟨ζ₁, hζ₁, u₁, hu₁, rfl⟩ := mem_sup_of_comm hZwcomm ha
+  obtain ⟨ζ₂, hζ₂, u₂, hu₂, rfl⟩ := mem_sup_of_comm hZwcomm hb
   have hζ₁1 : ζ₁ ≠ 1 := by
     rintro rfl
-    rcases mem_zpowers_invol hw2 hu₁ with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_two hw2 hu₁ with rfl | rfl
     · exact ha1 (one_mul _)
     · exact haw (one_mul _)
   have hζ₂1 : ζ₂ ≠ 1 := by
     rintro rfl
-    rcases mem_zpowers_invol hw2 hu₂ with rfl | rfl
+    rcases eq_one_or_eq_of_mem_zpowers_two hw2 hu₂ with rfl | rfl
     · exact hb1 (one_mul _)
     · exact hbw (one_mul _)
   obtain ⟨j, hj⟩ := hy₀trans ζ₁ hζ₁ ζ₂ hζ₂ hζ₁1 hζ₂1
@@ -332,8 +319,8 @@ theorem bender_config (T : Sylow 2 X) {K : Subgroup X} [K.Normal]
         = ((y : X) ^ j * ζ₁ * ((y : X) ^ j)⁻¹) * ((y : X) ^ j * u₁ * ((y : X) ^ j)⁻¹) := by group
       _ = ζ₂ * u₁ := by rw [hj, hcen u₁ hu₁]
   rw [e1]
-  rcases mem_zpowers_invol hw2 hu₁ with rfl | rfl <;>
-    rcases mem_zpowers_invol hw2 hu₂ with rfl | rfl
+  rcases eq_one_or_eq_of_mem_zpowers_two hw2 hu₁ with rfl | rfl <;>
+    rcases eq_one_or_eq_of_mem_zpowers_two hw2 hu₂ with rfl | rfl
   · exact Or.inl rfl
   · exact Or.inr (by rw [mul_assoc, hww])
   · exact Or.inr (by rw [mul_one])

@@ -225,11 +225,11 @@ private def e6ToralBH (K : Type) [Field K] : Submodule K (RootModule Tag.E6 K) :
 
 open Classical in
 private def e6ToralBCoord (γ : Fin Tag.E6.rank → ℤ) : RootModule Tag.E6 K →ₗ[K] K :=
-  if h : IsRoot Tag.E6 γ then Finsupp.lapply (Sum.inr ⟨γ, h⟩) else 0
+  if h : IsRoot Tag.E6 γ then FunLike.evalLinearMap K (RootModule Tag.E6 K) (Sum.inr ⟨γ, h⟩) else 0
 
 private theorem e6ToralBCoord_apply {γ : Fin Tag.E6.rank → ℤ} (h : IsRoot Tag.E6 γ)
     (x : RootModule Tag.E6 K) : e6ToralBCoord γ x = x (Sum.inr ⟨γ, h⟩) := by
-  rw [e6ToralBCoord, dite_eq_left h, Finsupp.lapply_apply]
+  rw [e6ToralBCoord, dite_eq_left h, FunLike.evalLinearMap_apply]
 
 private theorem e6ToralBH_coord {v : RootModule Tag.E6 K} (hv : v ∈ e6ToralBH K)
     (β : {v : Fin Tag.E6.rank → ℤ // IsRoot Tag.E6 v}) : v (Sum.inr β) = 0 := by
@@ -240,8 +240,8 @@ private theorem e6ToralBH_coord {v : RootModule Tag.E6 K} (hv : v ∈ e6ToralBH 
     obtain ⟨j, rfl⟩ := hx
     exact Finsupp.single_eq_of_ne Sum.inr_ne_inl
   | zero => simp
-  | add x y _ _ hx hy => rw [Finsupp.add_apply, hx, hy, add_zero]
-  | smul a x _ hx => rw [Finsupp.smul_apply, hx, smul_zero]
+  | add x y _ _ hx hy => rw [add_apply, hx, hy, add_zero]
+  | smul a x _ hx => rw [smul_apply, hx, smul_zero]
 
 private theorem e6ToralBH_of_coord {v : RootModule Tag.E6 K}
     (hv : ∀ β : {v : Fin Tag.E6.rank → ℤ // IsRoot Tag.E6 v}, v (Sum.inr β) = 0) :
@@ -291,12 +291,6 @@ private theorem e6ToralB_rootDiagUnit_hVec (c : Fin Tag.E6.rank → Kˣ) (j : Fi
       (hVec Tag.E6 K j) = hVec Tag.E6 K j :=
   rootDiag_hVec c j
 
-private theorem e6ToralB_rootDiagUnit_rootVec (c : Fin Tag.E6.rank → Kˣ)
-    {α : Fin Tag.E6.rank → ℤ} (hα : IsRoot Tag.E6 α) :
-    ((rootDiagUnit Tag.E6 c : ModGL Tag.E6 K) : Module.End K (RootModule Tag.E6 K))
-      (rootVec Tag.E6 K α) = ((rootChar c α : Kˣ) : K) • rootVec Tag.E6 K α :=
-  rootDiag_rootVec c hα
-
 private theorem e6ToralBH_rootDiag (c : Fin Tag.E6.rank → Kˣ) {v : RootModule Tag.E6 K}
     (hv : v ∈ e6ToralBH K) :
     ((rootDiagUnit Tag.E6 c : ModGL Tag.E6 K) : Module.End K (RootModule Tag.E6 K)) v ∈
@@ -304,10 +298,6 @@ private theorem e6ToralBH_rootDiag (c : Fin Tag.E6.rank → Kˣ) {v : RootModule
   e6ToralBH_map (fun j => by
     rw [e6ToralB_rootDiagUnit_hVec]
     exact Submodule.subset_span ⟨j, rfl⟩) hv
-
-private theorem e6ToralB_mapsRootLines_rootDiagUnit (c : Fin Tag.E6.rank → Kˣ) :
-    MapsRootLines (rootDiagUnit Tag.E6 c : ModGL Tag.E6 K) (1 : WeylGroup Tag.E6) := fun α hα =>
-  ⟨rootChar c α, by rw [one_smul]; exact e6ToralB_rootDiagUnit_rootVec c hα⟩
 
 private theorem e6ToralB_coord {g : ModGL Tag.E6 K} {W : WeylGroup Tag.E6}
     (hW : MapsRootLines g W)
@@ -325,12 +315,12 @@ private theorem e6ToralB_coord {g : ModGL Tag.E6 K} {W : WeylGroup Tag.E6}
   rw [e6ToralBCoord_apply hγ, e6ToralBCoord_apply hα]
   induction x using Finsupp.induction_linear with
   | zero => simp
-  | add x y hx hy => simp only [map_add, Finsupp.add_apply, hx, hy, mul_add]
+  | add x y hx hy => simp only [map_add, add_apply, hx, hy, mul_add]
   | single l r =>
     have e : (g : Module.End K (RootModule Tag.E6 K)) (Finsupp.single l r) =
         r • (g : Module.End K (RootModule Tag.E6 K)) (Finsupp.single l 1) := by
       rw [← map_smul, Finsupp.smul_single, smul_eq_mul, mul_one]
-    rw [e, Finsupp.smul_apply, smul_eq_mul]
+    rw [e, smul_apply, smul_eq_mul]
     rcases l with j | ⟨β, hβ⟩
     · have h0 : (g : Module.End K (RootModule Tag.E6 K)) (Finsupp.single (Sum.inl j) 1)
           (Sum.inr ⟨W • α, hγ⟩) = 0 := e6ToralBH_coord (hH j) _
@@ -341,22 +331,22 @@ private theorem e6ToralB_coord {g : ModGL Tag.E6 K} {W : WeylGroup Tag.E6}
         rw [hβα']
         have hv : (g : Module.End K (RootModule Tag.E6 K)) (Finsupp.single (Sum.inr ⟨α, hα⟩) 1) =
             (c : K) • Finsupp.single (Sum.inr ⟨W • α, hγ⟩) 1 := by
-          rw [← CFSG.Blueprint.Chevalley.rootVec_eq_single_of_isRoot hα,
-            ← CFSG.Blueprint.Chevalley.rootVec_eq_single_of_isRoot hγ]
+          rw [← Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα,
+            ← Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hγ]
           exact hc
-        rw [hv, Finsupp.smul_apply, smul_eq_mul, Finsupp.single_eq_same, Finsupp.single_eq_same]
+        rw [hv, smul_apply, smul_eq_mul, Finsupp.single_eq_same, Finsupp.single_eq_same]
         ring
       · obtain ⟨c'', hc''⟩ := hW β hβ
         have hv : (g : Module.End K (RootModule Tag.E6 K)) (Finsupp.single (Sum.inr ⟨β, hβ⟩) 1) =
             (c'' : K) • Finsupp.single (Sum.inr ⟨W • β, IsRoot.smul hβ W⟩) 1 := by
-          rw [← CFSG.Blueprint.Chevalley.rootVec_eq_single_of_isRoot hβ,
-            ← CFSG.Blueprint.Chevalley.rootVec_eq_single_of_isRoot (IsRoot.smul hβ W)]
+          rw [← Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hβ,
+            ← Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot (IsRoot.smul hβ W)]
           exact hc''
         have hne1 : (Sum.inr ⟨W • α, hγ⟩ : Label Tag.E6) ≠ Sum.inr ⟨W • β, IsRoot.smul hβ W⟩ :=
           fun h => hβα ((smul_left_cancel_iff W).1 (congrArg Subtype.val (Sum.inr.inj h))).symm
         have hne2 : (Sum.inr ⟨α, hα⟩ : Label Tag.E6) ≠ Sum.inr ⟨β, hβ⟩ :=
           fun h => hβα (congrArg Subtype.val (Sum.inr.inj h)).symm
-        rw [hv, Finsupp.smul_apply, smul_eq_mul, Finsupp.single_eq_of_ne hne1, mul_zero,
+        rw [hv, smul_apply, smul_eq_mul, Finsupp.single_eq_of_ne hne1, mul_zero,
           Finsupp.single_eq_of_ne hne2, mul_zero, mul_zero]
 
 private theorem e6ToralB_count (T : Submodule K (RootModule Tag.E6 K))
@@ -493,7 +483,7 @@ theorem e6Toral_caseB_bound_of_cartan {ω : Kˣ} (hw3 : ω ^ 3 = 1) (hw1 : ω �
   obtain ⟨W, hWdef⟩ : ∃ W, weylQuotientHom Tag.E6 K ⟨P, hPM⟩ = W := ⟨_, rfl⟩
   have hWg : MapsRootLines g W := by
     have h : MapsRootLines (rootDiagUnit Tag.E6 c * P) (1 * weylQuotientHom Tag.E6 K ⟨P, hPM⟩) :=
-      (e6ToralB_mapsRootLines_rootDiagUnit c).mul (mapsRootLines_weylQuotientHom ⟨P, hPM⟩)
+      (Lang.E6Descent.TwistedDiag.mapsRootLines_rootDiagUnit' c).mul (mapsRootLines_weylQuotientHom ⟨P, hPM⟩)
     rwa [one_mul, hWdef, hgdef] at h
   have hH : ∀ j, (g : Module.End K (RootModule Tag.E6 K)) (hVec Tag.E6 K j) ∈ e6ToralBH K := by
     intro j
@@ -578,8 +568,8 @@ theorem e6Toral_caseB_bound_of_cartan {ω : Kˣ} (hw3 : ω ^ 3 = 1) (hw1 : ω �
       exact mul_right_cancel₀ (Units.ne_zero ε) (by linear_combination h)
     rw [← hgdef, Units.val_mul, mul_apply_eq_comp,
       hPv i _ hβm (rootChar e (σ i a b) : K)
-        (by rw [he]; exact e6ToralB_rootDiagUnit_rootVec e hβ),
-      map_smul, e6ToralB_rootDiagUnit_rootVec c hβ, smul_smul,
+        (by rw [he]; exact KSFourU.rootDiagUnit_rootVec e hβ),
+      map_smul, KSFourU.rootDiagUnit_rootVec c hβ, smul_smul,
       mul_comm (rootChar e (σ i a b) : K), hs]
   have hpair : ∀ i, ∃ p q : Fin 3, (3 ∣ n i → ∀ a b, a ≠ b → d i a = d i b →
       (a = p ∧ b = q) ∨ (a = q ∧ b = p)) ∧ (¬ 3 ∣ n i → p = 0 ∧ q = 1) := by

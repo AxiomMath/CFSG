@@ -3,6 +3,8 @@ module
 public import Mathlib.GroupTheory.Transfer
 public import Mathlib.GroupTheory.IsPerfect
 public import Mathlib.GroupTheory.Frattini
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,23 +14,6 @@ open Subgroup
 open scoped IsMulCommutative commutatorElement
 
 variable {Q : Type*} [Group Q]
-
-theorem commutator_mul_central_gc {z₁ z₂ : Q} (hz₁ : z₁ ∈ Subgroup.center Q)
-    (hz₂ : z₂ ∈ Subgroup.center Q) (a b : Q) : ⁅a * z₁, b * z₂⁆ = ⁅a, b⁆ := by
-  have c1 := Subgroup.mem_center_iff.1 hz₁
-  have c2 := Subgroup.mem_center_iff.1 hz₂
-  have h1 : ∀ g : Q, z₁ * g * z₁⁻¹ = g := fun g => by rw [← c1 g, mul_inv_cancel_right]
-  have h2 : ∀ g : Q, z₂ * g * z₂⁻¹ = g := fun g => by rw [← c2 g, mul_inv_cancel_right]
-  rw [commutatorElement_def, commutatorElement_def]
-  have e1 : (a * z₁) * (b * z₂) * (a * z₁)⁻¹ = a * (b * z₂) * a⁻¹ := by
-    calc (a * z₁) * (b * z₂) * (a * z₁)⁻¹
-        = a * (z₁ * (b * z₂) * z₁⁻¹) * a⁻¹ := by group
-      _ = a * (b * z₂) * a⁻¹ := by rw [h1]
-  have e2 : a * (b * z₂) * a⁻¹ * (b * z₂)⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-    calc a * (b * z₂) * a⁻¹ * (b * z₂)⁻¹
-        = a * b * (z₂ * a⁻¹ * z₂⁻¹) * b⁻¹ := by group
-      _ = a * b * a⁻¹ * b⁻¹ := by rw [h2]
-  rw [e1, e2]
 
 theorem eq_top_of_sup_le_center_gc (hperf : Group.IsPerfect Q) {N Z : Subgroup Q}
     (hZ : Z ≤ Subgroup.center Q) (h : N ⊔ Z = ⊤) : N = ⊤ := by

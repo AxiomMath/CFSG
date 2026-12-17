@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S1
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S10Gen
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S3L34Odd
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -20,7 +22,7 @@ omit [Finite G] in
 theorem wOf_central (T : G) (g : ↥(Cen T)) : g * wOf T = wOf T * g :=
   Subtype.ext (mem_Cen.1 g.2)
 
-instance wOf_normal (T : G) : (zpowers (wOf T)).Normal := s3l_normal_zpowers (wOf_central T)
+instance wOf_normal (T : G) : (zpowers (wOf T)).Normal := zpowers_normal_of_central (wOf_central T)
 
 abbrev QuotT (T : G) : Type := ↥(Cen T) ⧸ zpowers (wOf T)
 
@@ -37,7 +39,7 @@ theorem mkT_eq_mkT_iff {T : G} (hT : T * T = 1) {g h : ↥(Cen T)} :
   rw [QuotientGroup.eq]
   constructor
   · intro hmem
-    rcases s3l_mem_zpowers_two hw hmem with h1 | h1
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hw hmem with h1 | h1
     · left
       rw [inv_mul_eq_one] at h1
       exact h1.symm

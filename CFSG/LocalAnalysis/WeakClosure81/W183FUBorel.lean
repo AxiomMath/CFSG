@@ -8,6 +8,8 @@ import CFSG.Adapters.LieModelSimple
 import CFSG.LocalAnalysis.UniquenessCase.Lie.BorelSU
 import CFSG.LocalAnalysis.GL83PartI.I713.UnitaryDiag
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -28,9 +30,9 @@ theorem w183fu_five_borel {G : Type} [Group G] [Finite G] {Q S : Subgroup G} (hQ
   have hnonab : ∃ a b : ↥Q, a * b ≠ b * a :=
     CFSG.LocalAnalysis.EvenBN.GMSK.exists_mul_ne_of_lieModel_PSU3 hQ
   have hZ : Subgroup.center ↥Q = ⊥ :=
-    CFSG.Holt.PointHull.center_eq_bot_of_isSimpleGroup hnonab
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab
   have hq : CFSG.Open.IsQuasisimple ↥Q :=
-    CFSG.Holt.PointHull.isQuasisimple_of_isSimpleGroup hnonab
+    HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hnonab
   have hL : CFSG.Blueprint.LieModel (↥Q ⧸ Subgroup.center ↥Q) .PSU (2 * 1 + 1) 2 2 := by
     have h3 : CFSG.Blueprint.LieModel (↥Q ⧸ Subgroup.center ↥Q) .PSU 3 2 2 :=
       CFSG.Blueprint.LieModel.of_mulEquiv

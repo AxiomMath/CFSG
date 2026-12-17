@@ -2,6 +2,7 @@
 module
 
 public import Certificates.Kernel.Ly3085.ChartGlue
+import CFSG.Certificates.Kernel.LyOmega.SoundMulCore
 
 public noncomputable section
 
@@ -101,7 +102,7 @@ theorem gk_facts
 theorem wordR_nil (mul : ℕ → ℕ → ℕ) (G : ℕ → ℕ) (X : ℕ) : wordR mul G X [] = X := rfl
 
 theorem wordR_cons (mul : ℕ → ℕ → ℕ) (G : ℕ → ℕ) (X l : ℕ) (w : List ℕ) :
-    wordR mul G X (l :: w) = wordR mul G (mul X (G l)) w := strictN_eq' _ _
+    wordR mul G X (l :: w) = wordR mul G (mul X (G l)) w := CFSG.KS.Ord.strictN_eqO _ _
 
 theorem wordR_append (mul : ℕ → ℕ → ℕ) (G : ℕ → ℕ) : ∀ (u v : List ℕ) (X : ℕ),
     wordR mul G X (u ++ v) = wordR mul G (wordR mul G X u) v
@@ -133,7 +134,7 @@ theorem fixBeta_word
       obtain ⟨c1, e1⟩ := ih X (fun l' hl' => hw' l' (List.mem_cons_of_mem _ hl')) hX
       obtain ⟨cK, eK⟩ := gk_facts hseed (hw' l List.mem_cons_self)
       rw [List.reverse_cons, wordR_append, wordR_cons, wordR_nil]
-      have hb := sBlk_sound hSC (r := 1) (by norm_num) c1 cK
+      have hb := MC.sBlk_sound hSC (r := 1) (by norm_num) c1 cK
       refine ⟨hb.1, ?_⟩
       have hv := hb.2 0 (by norm_num)
       simp only [Nat.mul_zero, pow_zero, Nat.div_one] at hv
@@ -149,7 +150,7 @@ theorem fixBeta_stab
     (⟨wordJ hseed w, wordJ_mem hseed w⟩ : lyH hseed) ∈ stabilizer (lyH hseed) (fm BE) := by
   have := hseed
   obtain ⟨-, e⟩ := fixBeta_word hseed w BE hw (canon_row cBE)
-  rw [beq_eq h] at e
+  rw [Nat.eq_of_beq_eq_true h] at e
   exact e.symm
 
 theorem small_tree

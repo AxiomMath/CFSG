@@ -3,6 +3,13 @@ module
 public import CFSG.Quasithin.Background.F6F613Basic
 public import CFSG.Quasithin.Background.F6CatResidualRest
 public import CFSG.Quasithin.Background.F6CatInstancesF617
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -58,7 +65,7 @@ theorem card_sup_twoResidual (h : IsGoldschmidtTriple G₁ G₂)
   set R := pCoreOf 2 L₁
   have hQL : Q₂ ≤ Subgroup.normalizer (L₁ : Set D) :=
     le_sup_left.trans (sup_le_normalizer_twoResidual h)
-  have h1 : L₁.relIndex (Q₂ ⊔ L₁) = L₁.relIndex Q₂ := A4.relIndex_sup_eq_of_le_normalizer' hQL
+  have h1 : L₁.relIndex (Q₂ ⊔ L₁) = L₁.relIndex Q₂ := relIndex_sup_of_le_normalizer_ctl hQL
   have hinf : L₁ ⊓ Q₂ = R := by
     have hReq : R = G₁ ⊓ G₂ ⊓ L₁ := pCoreOf_twoResidual_right_eq h.symm
     refine le_antisymm ?_ (le_inf (pCoreOf_le 2 L₁) hRQ)
@@ -83,7 +90,7 @@ theorem cgsIn_sup_twoResidual_le (h : IsGoldschmidtTriple G₁ G₂) (hQ : Open.
     exact Nat.eq_of_mul_eq_mul_right hpos h1
   refine iSup_le fun C => iSup_le fun hCQ => iSup_le fun hC1 => iSup_le fun hchar => ?_
   have hQN : Q₂ ≤ Subgroup.normalizer (C : Set D) := by
-    have h1 := normalizer_le_normalizer_map_of_characteristic (C.subgroupOf Q₂)
+    have h1 := Holt.General.NoRelevant.normalizer_le_normalizer_map (C.subgroupOf Q₂)
     rw [Subgroup.map_subgroupOf_eq_of_le hCQ] at h1
     exact Subgroup.le_normalizer.trans h1
   have hQK : Q₂ ≤ Y ⊓ Subgroup.normalizer (C : Set D) := le_inf le_sup_left hQN
@@ -134,7 +141,7 @@ theorem not_forall_commute_of_orderOf_eq_three (h : IsGoldschmidtTriple G₁ G�
     rw [hR1 r hr hx3, one_mul]
     exact Subgroup.zpow_mem_zpowers y k
   have hL : L₁ ≤ Subgroup.zpowers y := by
-    rw [show L₁ = oTwoUpper G₁ from twoResidual_eq_oTwoUpper G₁]
+    rw [show L₁ = oTwoUpper G₁ from H13.twoResidual_eq_oTwoUpper_bridge G₁]
     exact (Subgroup.closure_le _).mpr fun x hx => hodd x hx.1 hx.2
   rw [eq_bot_iff]
   intro r hr
@@ -177,8 +184,8 @@ theorem charTwo_sup_twoResidual (h : IsGoldschmidtTriple G₁ G₂)
     exact ((Subgroup.mem_centralizer_iff.mp hwC) r (hRP hr)).symm
   have hKn : Y ≤ Subgroup.normalizer ((Y ⊓ Subgroup.centralizer (P : Set D) : Subgroup D) :
       Set D) := fun g hg =>
-    mem_normalizer_inf (Subgroup.le_normalizer hg)
-      (mem_normalizer_centralizer_of_mem_normalizer (le_normalizer_pCoreOf 2 Y hg))
+    mem_normalizer_inf_of_mem (Subgroup.le_normalizer hg)
+      (mem_normalizer_centralizer_of_mem (le_normalizer_pCoreOf 2 Y hg))
   exact CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left hKn hK2
 
 end Setting
@@ -205,7 +212,7 @@ theorem exists_a4Data_of_card_ne_three (h : IsGoldschmidtTriple G₁ G₂)
     rw [card_twoResidual_eq_three_mul h, h0, Subgroup.card_bot]
   obtain ⟨n, hn⟩ := (pCoreOf_isPGroup 2 G₂).exists_card_eq
   have hYcard : Nat.card Y = 2 ^ n * 3 := by rw [hcard, hn, mul_comm]
-  have hsolv : Group.IsSolvable ↥Y := isSolvable_of_card_eq_two_pow_mul_three hYcard
+  have hsolv : Group.IsSolvable ↥Y := zb_isSolvable_of_card hYcard
   obtain ⟨r, Lb, -, hL, hprod⟩ := asc129StatementSolv D Y Q₂ Q₂
     (isSQTKIn_of_card_eq_two_pow_mul_three hYcard) (charTwo_sup_twoResidual h hR hcard) hS
     (cgsIn_sup_twoResidual_le h hQ hcard) le_sup_left hsolv
@@ -246,7 +253,7 @@ theorem exists_a4Data_of_card_ne_three (h : IsGoldschmidtTriple G₁ G₂)
     rw [h3]
     exact L₁.mul_mem h1 h2
   have hfac : (Nat.card Y).factorization 3 = 1 := by
-    rw [hYcard, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
+    rw [hYcard, Nat.factorization_mul (by positivity) (by norm_num), add_apply,
       Nat.Prime.factorization_self Nat.prime_three, Nat.factorization_pow,
       Nat.Prime.factorization Nat.prime_two]
     simp
@@ -254,7 +261,7 @@ theorem exists_a4Data_of_card_ne_three (h : IsGoldschmidtTriple G₁ G₂)
     isSylowIn_of_card_eq (Subgroup.zpowers_le.mpr hx) (by rw [Nat.card_zpowers, h3, hfac, pow_one])
   have hsub : IsSubnormal L Y := IsBlock2.isSubnormal hchi.1
   have hL₁L : L₁ ≤ L := by
-    rw [show L₁ = oTwoUpper G₁ from twoResidual_eq_oTwoUpper G₁]
+    rw [show L₁ = oTwoUpper G₁ from H13.twoResidual_eq_oTwoUpper_bridge G₁]
     refine (Subgroup.closure_le _).mpr fun x hx => ?_
     rcases (Nat.dvd_prime Nat.prime_three).mp (orderOf_dvd_three_of_odd h hx.1 hx.2) with h1 | h3
     · rw [orderOf_eq_one_iff.mp h1]
@@ -281,7 +288,7 @@ theorem exists_isSylowIn_zpowers_right (h : IsGoldschmidtTriple G₁ G₂) :
   obtain ⟨a, ha⟩ := exists_card_inf_eq h
   refine ⟨d, hd, hd3, isSylowIn_of_card_eq (Subgroup.zpowers_le.mpr hd) ?_⟩
   rw [Nat.card_zpowers, hd3, card_right h, ha, Nat.factorization_mul (by norm_num) (by positivity),
-    Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_three, Nat.factorization_pow,
+    add_apply, Nat.Prime.factorization_self Nat.prime_three, Nat.factorization_pow,
     Nat.Prime.factorization Nat.prime_two]
   simp
 
@@ -297,7 +304,7 @@ theorem not_pCoreOf_le_centralizer_of_a4Data (h : IsGoldschmidtTriple G₁ G₂)
   have hQN : Q₂ ≤ Subgroup.normalizer (L₁ : Set D) :=
     (pCoreOf_le_inf_right h).trans (inf_le_left.trans (le_normalizer_twoResidual G₁))
   have hcQ : c ∈ Subgroup.normalizer (Q₂ : Set D) := by
-    refine mem_normalizer_of_conj_mem fun q hq => ?_
+    refine mem_normalizer_of_forall fun q hq => ?_
     obtain ⟨w, hw, hwq⟩ := hA4.exists_mul_mem_centralizer (hQN hq) (hle hq)
     have h1 : c * (w⁻¹ * q) * c⁻¹ = w⁻¹ * q := by
       have := (Subgroup.mem_centralizer_iff.mp hwq) c hA4.mem_X
@@ -421,8 +428,8 @@ theorem false_of_atMostOneInvolution_left
   have hcN : c ∈ Subgroup.normalizer (Q₁ : Set D) :=
     le_normalizer_pCoreOf 2 G₁ (twoResidual_le G₁ hA4.mem_X)
   have hcZ : c * u * c⁻¹ ∈ centerOf Q₁ :=
-    (Subgroup.mem_normalizer_iff.mp (mem_normalizer_inf hcN
-      (mem_normalizer_centralizer_of_mem_normalizer hcN)) u).mp huZ
+    (Subgroup.mem_normalizer_iff.mp (mem_normalizer_inf_of_mem hcN
+      (mem_normalizer_centralizer_of_mem hcN)) u).mp huZ
   have h1 : c * u * c⁻¹ ≠ 1 := fun h' => hu1 (by
     calc u = c⁻¹ * (c * u * c⁻¹) * c := by group
       _ = 1 := by rw [h']; group)
@@ -449,13 +456,13 @@ theorem false_of_atMostOneInvolution_right (h : IsGoldschmidtTriple G₁ G₂)
     by_contra hW
     have hQW : Q₂ ≤ Subgroup.normalizer
         ((Q₂ ⊓ Subgroup.centralizer (L₁ : Set D) : Subgroup D) : Set D) := fun q hq =>
-      mem_normalizer_inf (Subgroup.le_normalizer hq)
-        (mem_normalizer_centralizer_of_mem_normalizer (hQN hq))
+      mem_normalizer_inf_of_mem (Subgroup.le_normalizer hq)
+        (mem_normalizer_centralizer_of_mem (hQN hq))
     obtain ⟨s, hsW, hsZ, hs1, hs2⟩ := exists_involution_mem_centerOf hQ₂2 inf_le_left hQW hW
     have hsQ : s ∈ Q₂ := (Subgroup.mem_inf.mp hsW).1
     have hdZ : d ∈ Subgroup.normalizer (centerOf Q₂ : Set D) := by
       have hdQ := le_normalizer_pCoreOf 2 G₂ hdG
-      exact mem_normalizer_inf hdQ (mem_normalizer_centralizer_of_mem_normalizer hdQ)
+      exact mem_normalizer_inf_of_mem hdQ (mem_normalizer_centralizer_of_mem hdQ)
     have hds : d * s * d⁻¹ = s := by
       refine hZ _ ((Subgroup.mem_normalizer_iff.mp hdZ s).mp hsZ) s hsZ
         (by rw [conj_pow, hs2]; group) hs2 (fun h' => hs1 ?_) hs1
@@ -518,7 +525,7 @@ theorem false_of_atMostOneInvolution_right (h : IsGoldschmidtTriple G₁ G₂)
       · apply ha1
         calc a = q⁻¹ * (q * a * q⁻¹) * q := by group
           _ = 1 := by rw [hb1]; group
-      · have hbz' := eq_of_card_eq_two hZ2 hbz (Subgroup.mem_zpowers z) hb1 hz1
+      · have hbz' := LieType.Multipliers.L34Upper.eq_of_card_two hZ2 hbz (Subgroup.mem_zpowers z) hb1 hz1
         apply haz'
         calc a = q⁻¹ * (q * a * q⁻¹) * q := by group
           _ = q⁻¹ * (z * q) := by rw [hbz']; group
@@ -540,7 +547,7 @@ theorem false_of_atMostOneInvolution_right (h : IsGoldschmidtTriple G₁ G₂)
         hqa with h'' | h''
       · exact ha1 h''
       · exact haz' h''
-    have habz := eq_of_card_eq_two hZ2 hab (Subgroup.mem_zpowers z) hab1 hz1
+    have habz := LieType.Multipliers.L34Upper.eq_of_card_two hZ2 hab (Subgroup.mem_zpowers z) hab1 hz1
     calc q * a * q⁻¹ = a⁻¹ * (a * (q * a * q⁻¹)) := by group
       _ = a * z := by rw [habz, hainv]
   have hle : Nat.card Q₂ ≤ 2 * Nat.card R := by

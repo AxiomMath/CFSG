@@ -9,10 +9,8 @@ import CFSG.Sporadic.HNSchreier.Primitive
 import Certificates.Kernel.SporSch.HN.Pt2094
 import CFSG.Sporadic.HNSchreier.ChainCheckInputs
 import CFSG.Sporadic.HNSchreier.LevelInputs
-meta import CFSG.Sporadic.HNSchreier.OrbitCheck
 meta import Certificates.Data.CFSGNative.ONSchreier.Vectors
 import CFSG.Sporadic.HNSchreier.LocalCheckInputs
-meta import CFSG.Sporadic.HNSchreier.PrimCheck
 meta import CFSG.Sporadic.HNSchreier.LocalData
 meta import CFSG.Sporadic.HNSchreier.MaskCheck
 import CFSG.Sporadic.HNSchreier.OrbitCheckInputs
@@ -38,7 +36,7 @@ theorem nat_pts : ∀ x < 12, sevenWord.foldr (CFSG.KS.TW.GZ CFSG.KS.HNNat.natF 
 theorem nat_ok : sevenNatCheck = true := by
   unfold sevenNatCheck natOK
   rw [letters_ok, Bool.true_and]
-  exact CFSG.KS.HNNat.peq_maps fun x hx => by
+  exact KernelSpor.ON.peq_of fun x hx => by
     rw [CFSG.KS.HNNat.natWord_pt sevenWord_ok hx, nat_pts x hx]
 
 theorem sizes_seven : ∀ j : Fin 12, j ≠ 0 → 7 ∣ Data.subgroupOrbitSizes[j.val]! := by
@@ -49,7 +47,7 @@ theorem orderOf_u0 : orderOf (hWordJ sevenWord) = 7 := by
   unfold sevenNatCheck at hn
   rw [← natStrongArr_eq] at hn
   exact orderOf_coe_of_equiv thetaJ (hWordH sevenWord) (by
-    rw [← Subgroup.orderOf_coe, thetaJ_hWordH, natWord_of_natOK prep_sigma7 hn, orderOf_sigma7])
+    rw [← Subgroup.orderOf_coe, CFSG.Sporadic.HNSchreier.thetaJ_hWord, natWord_of_natOK prep_sigma7 hn, orderOf_sigma7])
 
 theorem fix_root {g : JH} (hg : g ∈ HJ) (ho : orderOf g = 7) {x : X} (hx : g • x = x) :
     x = x0 := by

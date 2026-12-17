@@ -2,25 +2,13 @@ module
 
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.LocalAnalysis.ComponentClassification.PerfectAutomorphisms
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
 namespace CFSG.LocalAnalysis.EvenBN.GMSK
 
 open Subgroup
-
-theorem qcProd_unique {G : Type*} [Group G] {W Y : Subgroup G} (hdisj : W ⊓ Y = ⊥)
-    {w w' y y' : G} (hw : w ∈ W) (hw' : w' ∈ W) (hy : y ∈ Y) (hy' : y' ∈ Y)
-    (h : w * y = w' * y') : w = w' ∧ y = y' := by
-  have h1 : w'⁻¹ * w = y' * y⁻¹ := by
-    calc w'⁻¹ * w = w'⁻¹ * (w * y) * y⁻¹ := by group
-      _ = w'⁻¹ * (w' * y') * y⁻¹ := by rw [h]
-      _ = y' * y⁻¹ := by group
-  have hmem : w'⁻¹ * w ∈ W ⊓ Y :=
-    ⟨W.mul_mem (W.inv_mem hw') hw, h1 ▸ Y.mul_mem hy' (Y.inv_mem hy)⟩
-  rw [hdisj, mem_bot, inv_mul_eq_one] at hmem
-  subst hmem
-  exact ⟨rfl, mul_left_cancel h⟩
 
 theorem quasisimple_le_of_product {G : Type*} [Group G] {W Y J : Subgroup G} {a : G}
     (hWY : ∀ w ∈ W, ∀ y ∈ Y, w * y = y * w) (hdisj : W ⊓ Y = ⊥)
@@ -39,14 +27,14 @@ theorem quasisimple_le_of_product {G : Type*} [Group G] {W Y J : Subgroup G} {a 
       have h := mem_centralizer_singleton_iff.mp (hJa j.2)
       rw [← h]
       group
-    refine (qcProd_unique hdisj (haW _ (hwf j)) (hwf j) (haY _ (hyf j)) (hyf j) ?_).2
+    refine (eq_of_mul_eq_mul hdisj (haW _ (hwf j)) (hwf j) (haY _ (hyf j)) (hyf j) ?_).2
     calc a * wf j * a⁻¹ * (a * yf j * a⁻¹) = a * (wf j * yf j) * a⁻¹ := by group
       _ = a * (j : G) * a⁻¹ := by rw [← hjwy j]
       _ = j := hj
       _ = wf j * yf j := hjwy j
   have hmuly : ∀ j j' : ↥J, yf (j * j') = yf j * yf j' := by
     intro j j'
-    refine (qcProd_unique hdisj (hwf (j * j')) (W.mul_mem (hwf j) (hwf j')) (hyf (j * j'))
+    refine (eq_of_mul_eq_mul hdisj (hwf (j * j')) (W.mul_mem (hwf j) (hwf j')) (hyf (j * j'))
       (Y.mul_mem (hyf j) (hyf j')) ?_).2
     have hcomm : wf j' * yf j = yf j * wf j' := hWY _ (hwf j') _ (hyf j)
     calc wf (j * j') * yf (j * j') = ((j * j' : ↥J) : G) := (hjwy (j * j')).symm

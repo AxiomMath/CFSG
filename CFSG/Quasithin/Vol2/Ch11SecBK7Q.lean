@@ -1,14 +1,14 @@
 module
 
 public import CFSG.Quasithin.Background.JonesParshallSL3Perfect
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
 namespace CFSG.Quasithin.Vol2.Ch11.SecB
 
 open Matrix Matrix.SpecialLinearGroup
-open CFSG.Quasithin.JonesParshall (SL3 sl3Diag sl3Diag_coe sl3Diag_conj_transvection
-  sl3Diag_ne_zero)
+open CFSG.Quasithin.JonesParshall (SL3 sl3Diag sl3Diag_coe sl3Diag_conj_transvection)
 
 namespace K7
 

@@ -4,6 +4,7 @@ module
 public import CFSG.Certificates.Kernel.Th.Spec.Ts2313Base
 
 public import CFSG.Certificates.Kernel.Th.Spec.Word
+import CFSG.Init.GetElem
 
 public section
 
@@ -106,22 +107,22 @@ theorem concl2313_of_facts {rows : String} {px py tp tpa tla : Array ℕ}
     exact L.c611
   · intro i hi
     obtain ⟨h1, h2, h3, h4⟩ := permOK_spec (hperm i hi)
-    rw [hpx, hpy, getElem!_toArray_map_range hi, getElem!_toArray_map_range hi, hrows,
+    rw [hpx, hpy, rangeArr_get hi, rangeArr_get hi, hrows,
       getD_map_range hi, getD_map_range h1, getD_map_range h2]
     refine ⟨h1, h2, ?_, ?_⟩
     · rw [frApply_frTable_v4OfNat L.c4 hlxG hlx, h3]
       exact V4.beq_iff.2 rfl
     · rw [frApply_frTable_v4OfNat L.c4 hly2G hly2, h4]
       exact V4.beq_iff.2 rfl
-  · rw [htp, getElem!_toArray_map_range (by norm_num)]
+  · rw [htp, rangeArr_get (by norm_num)]
     exact L.c612
   · intro k hk
-    rw [htp, getElem!_toArray_map_range hk]
+    rw [htp, rangeArr_get hk]
     exact (treeOK_spec (htree k hk)).1
   · intro i hi
     obtain ⟨h1, h2⟩ := invOK_spec (hinv i hi)
     refine ⟨D.ThTs_INV i, h1, ?_⟩
-    rw [htp, getElem!_toArray_map_range h1]
+    rw [htp, rangeArr_get h1]
     exact h2
   · intro k hk hk1
     obtain ⟨h1, h2⟩ := treeOK_spec (htree k hk)
@@ -129,10 +130,10 @@ theorem concl2313_of_facts {rows : String} {px py tp tpa tla : Array ℕ}
     rcases h2 with h2 | ⟨h3, h4⟩
     · exact absurd h2 hk0
     · have hp : D.ThTs_TP (D.ThTs_TPA k) < 2457 := (treeOK_spec (htree _ (by omega))).1
-      rw [htpa, htla, htp, hpx, hpy, getElem!_toArray_map_range hk,
-        getElem!_toArray_map_range hk, getElem!_toArray_map_range hk,
-        getElem!_toArray_map_range (by omega : D.ThTs_TPA k < 2457),
-        getElem!_toArray_map_range hp, getElem!_toArray_map_range hp]
+      rw [htpa, htla, htp, hpx, hpy, rangeArr_get hk,
+        rangeArr_get hk, rangeArr_get hk,
+        rangeArr_get (by omega : D.ThTs_TPA k < 2457),
+        rangeArr_get hp, rangeArr_get hp]
       exact ⟨h3, h4⟩
   ·
     refine eqRows_of_rowsMatrix_eq (hlxG.mulRows hlxG) wfRows_idRows ?_

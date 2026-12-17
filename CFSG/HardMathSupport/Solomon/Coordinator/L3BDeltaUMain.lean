@@ -5,6 +5,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.L3BDeltaUOuter
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BDeltaUPlane
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BDeltaUQ8
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BDeltaUTransport
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -27,9 +29,9 @@ theorem exists_ne_one_mem_primeFormD (h : UnitaryFieldData ℓ f K) (hq : ¬(3 =
   have hDfin : Finite D := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
   have hC : IsPrimeFormGram (1 : GL (Fin 3) K) := isPrimeFormGram_one
   have : IsCyclic (K ≃+* K) :=
-    CFSG.ComponentClassification.CatalogueSchreierLinearTwo.fieldAut_isCyclic K
+    fieldAut_isCyclic K
   set φ : D →* (K ≃+* K) := (primeFormFieldFactor h hC le_rfl hq).comp D.subtype with hφ
-  have hle := card_le_mul_card_ker' Nat.prime_three (fun x : D => Subtype.ext (hD.2 x x.2)) φ
+  have hle := card_le_mul_card_ker Nat.prime_three (fun x : D => Subtype.ext (hD.2 x x.2)) φ
   have hk : 1 < Nat.card φ.ker := by
     by_contra hlt
     push Not at hlt
@@ -108,7 +110,7 @@ theorem primeFormConj_eq_one_of_mem_localDeltaIn
         have hσ : orderOf (primeFormFieldFactor h hC hn hne x) = 3 :=
           orderOf_eq_prime (by rw [← map_pow, hD.2 x hxD, map_one]) hσ1
         obtain ⟨-, -, -, -, -, M, hM⟩ :=
-          unitary_prime_semilinear_field_descent' h hn hne hp hp2 x hxp _ rfl hσ
+          RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn hne hp hp2 x hxp _ rfl hσ
         have hpf := (dvd_and_card_fixSubfield_unitary h hp hp2 hσ).1
         have hf3 : f = 3 := by omega
         subst hf3

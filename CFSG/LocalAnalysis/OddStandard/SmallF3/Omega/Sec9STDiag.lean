@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec9STOrth
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -12,21 +15,20 @@ namespace CFSG.OddStandard.SmallF3.Omega
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
 
-private theorem zmod3_ne_zero_eq_one_or_neg_one (x : ZMod 3) (hx : x ≠ 0) :
-    x = 1 ∨ x = -1 := by
-  revert x
-  decide
-
-private theorem zmod3_mul_self_eq_one (x : ZMod 3) (hx : x ≠ 0) : x * x = 1 := by
-  revert x
-  decide
-
 omit [FiniteDimensional (ZMod 3) V] in
 private theorem repr_apply_of_diag {n : ℕ} {b : Module.Basis (Fin n) (ZMod 3) V}
     (g : V ≃ₗ[ZMod 3] V) (ε : Fin n → ZMod 3)
     (hg : ∀ m, g (b m) = ε m • b m) (w : V) (j : Fin n) :
-    b.repr (g w) j = ε j * b.repr w j :=
-  b.repr_apply_of_apply_basis (f := (g : V →ₗ[ZMod 3] V)) (a := ε) hg w j
+    b.repr (g w) j = ε j * b.repr w j := by
+  have key : (FunLike.evalLinearMap (ZMod 3) (Fin n →₀ ZMod 3) j).comp
+        ((b.repr : V →ₗ[ZMod 3] Fin n →₀ ZMod 3).comp (g : V →ₗ[ZMod 3] V)) =
+      (ε j • FunLike.evalLinearMap (ZMod 3) (Fin n →₀ ZMod 3) j).comp
+        (b.repr : V →ₗ[ZMod 3] Fin n →₀ ZMod 3) := by
+    refine b.ext fun m => ?_
+    rcases eq_or_ne m j with rfl | hm
+    · simp [hg m]
+    · simp [hg m, hm]
+  simpa using LinearMap.congr_fun key w
 
 omit [FiniteDimensional (ZMod 3) V] in
 theorem sec9t_scalar_of_commute {n : ℕ} {b : Module.Basis (Fin n) (ZMod 3) V}
@@ -91,7 +93,7 @@ theorem sec9t_multiplier_eq_one {σ : V ≃ₗ[ZMod 3] V} {c : (ZMod 3)ˣ}
     (hQw : Q w ≠ 0) : c = 1 := by
   have h1 : Q (σ w) = (c : ZMod 3) * Q w := hσ w
   rw [hw] at h1
-  rw [QuadraticMap.map_smul, zmod3_mul_self_eq_one x hx, one_smul] at h1
+  rw [QuadraticMap.map_smul, zmod3_sq_eq_one x hx, one_smul] at h1
   refine Units.ext ?_
   refine mul_right_cancel₀ hQw ?_
   simpa using h1.symm
@@ -108,7 +110,7 @@ theorem sec9t_exists_signs {n : ℕ} {b : Module.Basis (Fin n) (ZMod 3) V}
     exact (Finset.mem_filter.mp hi).2
   · rw [ite_eq_right hi]
     obtain ⟨x, hx0, hxeq⟩ := hx i
-    rcases zmod3_ne_zero_eq_one_or_neg_one x hx0 with hx1 | hxneg
+    rcases omm_sign_eq x hx0 with hx1 | hxneg
     · rw [hxeq, hx1, one_smul]
     · exfalso
       apply hi

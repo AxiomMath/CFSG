@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Cover
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432Count
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,18 +13,6 @@ theorem index_centralizer_eq_of_isConj {G : Type} [Group G] {a b : G} (h : IsCon
     (Subgroup.centralizer ({a} : Set G)).index = (Subgroup.centralizer ({b} : Set G)).index := by
   rw [Subgroup.index_centralizer_eq_ncard, Subgroup.index_centralizer_eq_ncard,
     isConj_iff_conjugatesOf_eq.mp h]
-
-theorem centralizer_sq_eq_of_pow_three {S : Type} [Group S] {c : S} (h : c ^ 3 = 1) :
-    Subgroup.centralizer ({c ^ 2} : Set S) = Subgroup.centralizer ({c} : Set S) := by
-  ext x
-  simp only [Subgroup.mem_centralizer_iff, Set.mem_singleton_iff, forall_eq]
-  constructor
-  · intro hx
-    have h2 : Commute ((c ^ 2) ^ 2) x := (show Commute (c ^ 2) x from hx).pow_left 2
-    rw [sq_sq_eq_of_pow_three h] at h2
-    exact h2
-  · intro hx
-    exact (show Commute c x from hx).pow_left 2
 
 theorem not_weaklyClosed_of_class_witness {S : Type} [Group S] {r w h z : S} (hr3 : r ^ 3 = 1)
     (hzk : z = h * r * h⁻¹) (hc : (w * r * w⁻¹) * r = r * (w * r * w⁻¹))
@@ -97,7 +87,7 @@ theorem listRow_of_cover_or_index {S : Type} [Group S] [Finite S] (R : Set S)
     · left
       cases b
       · simp only [Bool.false_eq_true, ite_false]
-        rw [centralizer_sq_eq_of_pow_three h3]
+        rw [cen_sq_eq h3]
         exact hi
       · simpa using hi
     · right
@@ -111,7 +101,7 @@ theorem listRow_of_cover_or_index {S : Type} [Group S] [Finite S] (R : Set S)
         rw [hy2]
         have hc2 : c ^ 2 ∈ Subgroup.zpowers c := Subgroup.pow_mem _ (Subgroup.mem_zpowers c) 2
         have hnot2 : (g * c * g⁻¹) ^ 2 ∉ Subgroup.zpowers c := fun hmem => hnot (by
-          rw [← sq_sq_eq_of_pow_three hy3]
+          rw [← pow_pow_eq_self hy3]
           exact Subgroup.pow_mem _ hmem 2)
         refine ⟨(show Commute (g * c * g⁻¹) c from hcomm).pow_pow 2 2,
           fun h => hnot2 (by rw [h]; exact hc2),

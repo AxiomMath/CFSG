@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2TwentyNineN
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2TwentyNineOdd
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2TwentyNineFix
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerPClosure
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -17,30 +18,6 @@ open CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem s16c167_mkTil_bot_injective {V : Subgroup G} (hV : IsElemAbelian 2 V) :
-    Function.Injective (mkTil (⊥ : Subgroup G) V hV) := by
-  intro x y hxy
-  exact IntMod.val_injective
-    (mul_inv_eq_one.1 (Subgroup.mem_bot.1 ((mkTil_eq_iff ⊥ V hV x y).1 hxy)))
-
-omit [Finite G] in
-private theorem s16c167_imgTil_inj' {V U U' : Subgroup G} (hV : IsElemAbelian 2 V)
-    (hU : U ≤ V) (hU' : U' ≤ V) (h : imgTil (⊥ : Subgroup G) V hV U =
-      imgTil (⊥ : Subgroup G) V hV U') : U = U' := by
-  have hmkTil_inj : Function.Injective (mkTil (⊥ : Subgroup G) V hV) :=
-    s16c167_mkTil_bot_injective hV
-  have hmain : (intSub V hV U).map (mkTil (⊥ : Subgroup G) V hV) =
-      (intSub V hV U').map (mkTil (⊥ : Subgroup G) V hV) := h
-  have h1 : intSub V hV U = intSub V hV U' := by
-    have hc := congrArg (Subgroup.comap (mkTil (⊥ : Subgroup G) V hV)) hmain
-    rw [Subgroup.comap_map_eq_self_of_injective hmkTil_inj,
-      Subgroup.comap_map_eq_self_of_injective hmkTil_inj] at hc
-    exact hc
-  have h2 : (U.subgroupOf V).map V.subtype = (U'.subgroupOf V).map V.subtype := by
-    simpa only [intSub] using congrArg (Subgroup.map V.subtype) h1
-  rwa [Subgroup.map_subgroupOf_eq_of_le hU, Subgroup.map_subgroupOf_eq_of_le hU'] at h2
 
 private theorem s16c167_isIrr_action_nontrivial' {W : Type*} [CommGroup W] [Finite W]
     {L : Subgroup (MulAut W)} {V : Subgroup W}
@@ -180,8 +157,8 @@ theorem s16c167_twenty_nine_swap (D : Data G) {V L : Subgroup G} {hV : IsElemAbe
   have hAM : A ≤ D.M := hA.1.1.trans D.sylowM.le
   have hAst : A ≤ stabTil (⊥ : Subgroup G) V :=
     fun x hx => s16c167_mem_stabTil_bot (hM (hAM hx))
-  have hW2 : ∀ w : Vtil (⊥ : Subgroup G) V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one ⊥ V hV
-  have hLbar : IsPSL 3 2 1 ↥(lBar (⊥ : Subgroup G) V hV L) := s16c167_isPSL_of_isL3 h9.2.1
+  have hW2 : ∀ w : Vtil (⊥ : Subgroup G) V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one ⊥ V hV
+  have hLbar : IsPSL 3 2 1 ↥(lBar (⊥ : Subgroup G) V hV L) := s16n9b_isPSL_of_isL3 h9.2.1
   have hJ : NatSum3 (lBar (⊥ : Subgroup G) V hV L) (wTil (⊥ : Subgroup G) V hV L) :=
     s16c167_natSum3_of_sumOfNat h9.2.2.2.1
   obtain ⟨Z, hZle, hZcard, hZcent, hZnorm, hZL, hZJ, hZf, hN⟩ :=
@@ -314,7 +291,7 @@ theorem s16c167_twenty_nine_swap (D : Data G) {V L : Subgroup G} {hV : IsElemAbe
   have hWtil_ne_I₁ : wTil (⊥ : Subgroup G) V hV L ≠ imgTil (⊥ : Subgroup G) V hV I₁ := by
     intro h
     apply hI₁ne
-    apply s16c167_imgTil_inj' hV hI₁leV hWleV
+    apply s16c167_imgTil_inj hV hI₁leV hWleV
     rw [hWtil_eq, ← h]
   have hWtil_mem_conjSubs : wTil (⊥ : Subgroup G) V hV L ∈
       conjSubs (Mbar D.M (⊥ : Subgroup G) V hV) (wTil (⊥ : Subgroup G) V hV L) :=
@@ -389,15 +366,15 @@ theorem s16c167_twenty_nine_swap (D : Data G) {V L : Subgroup G} {hV : IsElemAbe
     rcases hdich x hx with ⟨h0, h1⟩ | ⟨h0, h1⟩
     · left
       refine ⟨?_, ?_⟩
-      · apply s16c167_imgTil_inj' hV hle0 hWleV
+      · apply s16c167_imgTil_inj hV hle0 hWleV
         rw [hc0, hWtil_eq, h0]
-      · apply s16c167_imgTil_inj' hV hle1 hI₁leV
+      · apply s16c167_imgTil_inj hV hle1 hI₁leV
         rw [hc1, h1]
     · right
       refine ⟨?_, ?_⟩
-      · apply s16c167_imgTil_inj' hV hle0 hI₁leV
+      · apply s16c167_imgTil_inj hV hle0 hI₁leV
         rw [hc0, hWtil_eq, h0]
-      · apply s16c167_imgTil_inj' hV hle1 hWleV
+      · apply s16c167_imgTil_inj hV hle1 hWleV
         rw [hc1, h1, hWtil_eq]
   have hφeq' : actTil (⊥ : Subgroup G) V hV ⟨(b : G), hAst hbA⟩ = φ := by
     rw [show (⟨(b : G), hAst hbA⟩ : stabTil (⊥ : Subgroup G) V) = b from Subtype.ext rfl]
@@ -410,7 +387,7 @@ theorem s16c167_twenty_nine_swap (D : Data G) {V L : Subgroup G} {hV : IsElemAbe
     · exact absurd h hφmap
     · exact h
   have hswap : conjSubgroup (wSub (⊥ : Subgroup G) V hV L) (b : G) = I₁ := by
-    refine s16c167_imgTil_inj' hV ?_ hI₁leV ?_
+    refine s16c167_imgTil_inj hV ?_ hI₁leV ?_
     · have hbV : conjSubgroup V (b : G) = V :=
         conjSubgroup_eq_iff_mem_normalizer.2 (hM (hAM hbA))
       exact (E3.conjSubgroup_mono_left (b : G) hWleV).trans (le_of_eq hbV)
@@ -482,7 +459,7 @@ theorem s16c167_twenty_nine_swap (D : Data G) {V L : Subgroup G} {hV : IsElemAbe
       let f : ↥B' →* MulAut (Vtil (⊥ : Subgroup G) V hV) :=
         (actTil (⊥ : Subgroup G) V hV).comp incl
       have hB'p : IsPGroup 2 ↥B' :=
-        B2F.isPGroup_of_isElemAbelian (B2F.isElemAbelian_mono hB'A hAel)
+        G92.isPGroup_two_of_elem (Fan86.Sigma3.elem_mono hB'A hAel)
       have hrange : (⊤ : Subgroup ↥B').map f = Xb := by
         ext φ
         constructor

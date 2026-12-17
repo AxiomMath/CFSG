@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6K36Gen
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.GH74.AS16.Defs
 public import CFSG.GH74.GLS.C3.Layer1.Th2Pump
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -158,7 +160,7 @@ theorem le_of_perfect_le_mul {J O K : Subgroup G}
   have hg : Function.Surjective g := by
     intro q
     obtain ⟨h, rfl⟩ := QuotientGroup.mk_surjective q
-    obtain ⟨j, hj, o, ho, hjo⟩ := exists_mul_of_mem_sup_of_commute hJO h.2
+    obtain ⟨j, hj, o, ho, hjo⟩ := exists_mul_of_mem_sup_of_comm hJO h.2
     refine ⟨⟨o, ho⟩, ?_⟩
     show f (Subgroup.inclusion hOH ⟨o, ho⟩) = (QuotientGroup.mk h : ↥H ⧸ J.subgroupOf H)
     have h1 : h = ⟨j, hJH hj⟩ * Subgroup.inclusion hOH ⟨o, ho⟩ := Subtype.ext hjo
@@ -191,15 +193,6 @@ theorem le_of_perfect_le_mul {J O K : Subgroup G}
     rw [hbot] at this
     simpa using this
   exact (QuotientGroup.eq_one_iff (⟨k, hkH⟩ : ↥H)).mp h2
-
-theorem not_isSolvable_of_isQuasisimple {J : Subgroup G} (hJ : CFSG.IsQuasisimple ↥J) :
-    ¬ Group.IsSolvable ↥J := by
-  intro hsolv
-  obtain ⟨-, hsimple, a, b, hab⟩ := hJ
-  have hsolv' : Group.IsSolvable (↥J ⧸ center ↥J) :=
-    Group.isSolvable_of_surjective (QuotientGroup.mk'_surjective (center ↥J))
-  have hcomm := IsSimpleGroup.comm_iff_isSolvable.mpr hsolv'
-  exact hab (hcomm a b)
 
 end Group
 
@@ -260,17 +253,9 @@ theorem eq_of_le_of_kBar {K J : Subgroup G} (hKJ : K ≤ J)
   have hOJ : ∀ k ∈ K, ∀ o ∈ pPrimeCoreOf 2 J, k * o = o * k := fun k hk o ho =>
     (commute_of_mem_pPrimeCoreOf hJq ho (hKJ hk)).symm
   have hsolv : Group.IsSolvable ↥(pPrimeCoreOf 2 J) :=
-    CFSG.FeitThompson.isSolvable_of_odd_natCard _ (TwoThin.card_pPrimeCoreOf_odd J)
-  have hperf : ⁅J, J⁆ = J := commutator_self_of_perfect' J hJq.1
+    CFSG.FeitThompson.isSolvable_of_odd_natCard _ (Stage2.Signalizer.L52Two.odd_card_O J)
+  have hperf : ⁅J, J⁆ = J := LocalAnalysis.UniquenessCase.PartTwo.Seven.ksu3s_commutator_eq_self J hJq.1
   exact le_antisymm hKJ (le_of_perfect_le_mul hOJ hsolv hperf hdecomp)
-
-omit [Finite G] in
-theorem isCompIn_of_isPCompIn_qs {X J : Subgroup G} (hJ : IsPCompIn 2 X J)
-    (hq : CFSG.IsQuasisimple ↥J) : IsCompIn X J := by
-  have hsub : (J.subgroupOf X).IsSubnormal :=
-    Components.mathlib_subnormal_of_chain (isPCompIn_two_iff.mp hJ).2.1 Subgroup.IsSubnormal.top
-  exact ⟨hJ.1, CFSG.LocalCores.isQuasisimple_of_mulEquiv
-    (Subgroup.subgroupOfEquivOfLe hJ.1).symm hq, hsub⟩
 
 theorem eq_pumpup_of_quasisimple {u z : G} {K J : Subgroup G}
     (hKc : IsPCompIn 2 (centralizer ({u} : Set G)) K) (hKq : CFSG.IsQuasisimple ↥K)
@@ -279,7 +264,7 @@ theorem eq_pumpup_of_quasisimple {u z : G} {K J : Subgroup G}
     K = J := by
   have hKz : K ≤ centralizer ({z} : Set G) := fun k hk =>
     mem_centralizer_singleton_iff.2 (commute_of_mem_cSec hKq hzK k hk).symm
-  have hKK : IsPCompIn 2 K K := C3.Layer1.Bk.isPCompIn_of_le hKc le_rfl hKc.1
+  have hKK : IsPCompIn 2 K K := C3.Layer1.Iv251.isPCompIn_of_le hKc le_rfl hKc.1
   have hKlay : K ≤ pLayerOf 2 (K ⊓ centralizer ({z} : Set G)) := by
     rw [inf_eq_left.2 hKz]
     exact le_sSup hKK
@@ -300,12 +285,12 @@ theorem eq_pumpup_of_quasisimple {u z : G} {K J : Subgroup G}
             J.subgroupOf (centralizer ({z} : Set G)) := hk'
         exact hle this
       have hodd : Odd (Nat.card ↥J) :=
-        Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd (centralizer ({z} : Set G)))
+        Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O (centralizer ({z} : Set G)))
           (Subgroup.card_dvd_of_le hJO')
       exact not_isSolvable_of_isQuasisimple hJq (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd)
     · intro j hj o ho
       have hmem : ⁅(⟨j, hJc.1 hj⟩ : ↥(centralizer ({z} : Set G))),
-          (⟨o, TwoThin.pPrimeCoreOf_le _ ho⟩ : ↥(centralizer ({z} : Set G)))⁆ ∈
+          (⟨o, Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _ ho⟩ : ↥(centralizer ({z} : Set G)))⁆ ∈
           ⁅J.subgroupOf (centralizer ({z} : Set G)),
             (pPrimeCoreOf 2 (centralizer ({z} : Set G))).subgroupOf
               (centralizer ({z} : Set G))⁆ :=
@@ -314,8 +299,8 @@ theorem eq_pumpup_of_quasisimple {u z : G} {K J : Subgroup G}
       rw [hcomm, Subgroup.mem_bot] at hmem
       exact congrArg Subtype.val (commutatorElement_eq_one_iff_mul_comm.1 hmem)
   have hsolv : Group.IsSolvable ↥(pPrimeCoreOf 2 (centralizer ({z} : Set G))) :=
-    CFSG.FeitThompson.isSolvable_of_odd_natCard _ (TwoThin.card_pPrimeCoreOf_odd _)
-  have hKperf : ⁅K, K⁆ = K := commutator_self_of_perfect' K hKq.1
+    CFSG.FeitThompson.isSolvable_of_odd_natCard _ (Stage2.Signalizer.L52Two.odd_card_O _)
+  have hKperf : ⁅K, K⁆ = K := LocalAnalysis.UniquenessCase.PartTwo.Seven.ksu3s_commutator_eq_self K hKq.1
   have hKJ : K ≤ J :=
     le_of_perfect_le_mul hJO hsolv hKperf (fun k hk => hcov k (hKlay hk))
   obtain ⟨-, ⟨e⟩⟩ := htriv J hpump

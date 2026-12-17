@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Setup
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -101,7 +104,7 @@ theorem exists_ne_zero_mem_Zset [Finite G] (hG : IsSimpleGroup G)
     rw [hidx] at hmulc
     omega
   have hUA : ∀ u ∈ U, ∀ x ∈ A, u * x * u⁻¹ ∈ A := fun u hu x hx =>
-    Subgroup.mem_inf.2 ⟨hTHEn u (mem_sup_left hu) x (Subgroup.mem_inf.1 hx).1,
+    Subgroup.mem_inf.2 ⟨hTHEn u (Subgroup.mem_sup_left hu) x (Subgroup.mem_inf.1 hx).1,
       Subgroup.mul_mem U (Subgroup.mul_mem U hu (Subgroup.mem_inf.1 hx).2)
         (Subgroup.inv_mem U hu)⟩
   have haA : a ∈ A := by
@@ -145,7 +148,7 @@ theorem exists_ne_zero_mem_Zset [Finite G] (hG : IsSimpleGroup G)
     · rw [Subgroup.card_map_of_injective (MulAut.conj l).injective]
   have hlEn : l ∈ normalizer (En : Set G) := by
     rw [hEnA]
-    exact mem_normalizer_sup hlAn (mem_normalizer_zpowers (hA.commute_of_mem hlL))
+    exact mem_normalizer_sup' hlAn (normalizer_zpowers_of_commute (hA.commute_of_mem hlL))
   have hlE : n⁻¹ * l * n ∈ normalizer (E : Set G) := mem_normalizer_iff.2 fun y => by
     have h1 : y ∈ E ↔ n * y * n⁻¹ ∈ En := by rw [hmemEn]; simp [mul_assoc]
     rw [h1, mem_normalizer_iff.1 hlEn (n * y * n⁻¹), hmemEn]

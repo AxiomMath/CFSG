@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.S13K.Sp6DComm
 public import CFSG.RankThree.PartOne.S13K.Comm134
 public import CFSG.RankThree.PartOne.S13K.Sp6Blocks
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Logic.Equiv.Defs
 
 public section
 
@@ -255,6 +257,6 @@ theorem kfCommRow10 (hGA : CFSG.Open.GriessAllModelsStatement) :
   obtain ⟨π', ε', hshape', rfl⟩ := C.exists_shape ht htL
   have hc := C.kZero_comm_of_comm (Sec12Three.five_le C.h) hshape hshape' hst hcomm
   have hKs : KFAt p E f (C.tSgn π ε) := C.kfAt_tSgn_of_shape hshape
-  exact ⟨hc, inf_eq_bot_of_centralizes hc (KFAt.toLiftAt hKs).2.1⟩
+  exact ⟨hc, inf_eq_bot_of_centralizes' hc (KFAt.toLiftAt hKs).2.1⟩
 
 end CFSG.RankThree.PartOne.S13K

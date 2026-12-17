@@ -7,6 +7,9 @@ import CFSG.LocalAnalysis.ComponentClassification.Asc76BenderFactsBasic
 import CFSG.Timmesfeld.Orders.ClassicalUnitaryThree
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X5bZsig
 import CFSG.LocalAnalysis.WeakClosure81.EightFiveU3Aut
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 public section
 
@@ -14,17 +17,6 @@ namespace CFSG.ClassicalGroups.Unitary
 
 open CFSG.Open CFSG.SectionRank.ClassicalEven CFSG.Quasithin.H13.L829NK.U3In Matrix
 open scoped commutatorElement
-
-private theorem exists_unit_orderOf_eq_add_one {K : Type} [Field K] [Finite K] {q : ℕ}
-    (hq : 2 ≤ q) (hK : Nat.card K = q ^ 2) : ∃ l : Kˣ, orderOf l = q + 1 := by
-  have hcard : Nat.card Kˣ = (q + 1) * (q - 1) := by
-    rw [Nat.card_units, hK, ← Nat.sq_sub_sq, one_pow]
-  obtain ⟨μ, hμ⟩ := IsCyclic.exists_ofOrder_eq_natCard (α := Kˣ)
-  have hdvd : q - 1 ∣ orderOf μ := by
-    rw [hμ, hcard]
-    exact dvd_mul_left _ _
-  refine ⟨μ ^ (q - 1), ?_⟩
-  rw [orderOf_pow_of_dvd (by omega) hdvd, hμ, hcard, Nat.mul_div_cancel _ (by omega)]
 
 private theorem u3SwapU_inv_mul_torusDiag_mul {K : Type} [Field K] (l : Kˣ) :
     (u3SwapU : GL (Fin 3) K)⁻¹ * torusDiag ![l, l⁻¹, 1] * u3SwapU =
@@ -83,7 +75,7 @@ theorem exists_inv_conj_statedProj_statedSU_three {K : Type} [Field K] [Finite K
     {q : ℕ} (hq : 2 ≤ q) (hK : Nat.card K = q ^ 2) :
     ∃ τ t : StatedProj (StatedSU 3 q K), orderOf τ = q + 1 ∧ orderOf t = 2 ∧
       t⁻¹ * τ * t = τ⁻¹ := by
-  obtain ⟨l, hl⟩ := exists_unit_orderOf_eq_add_one hq hK
+  obtain ⟨l, hl⟩ := u3odd_exists_unit hq hK
   have hq0 : q ≠ 0 := by omega
   have hlq : l ^ (q + 1) = 1 := by
     rw [← hl]
@@ -98,23 +90,14 @@ theorem exists_inv_conj_statedProj_statedSU_three {K : Type} [Field K] [Finite K
       (StatedSU 3 q K))) h
     simpa only [map_mul, map_inv, QuotientGroup.mk'_apply] using this
 
-theorem two_le_exponent_of_lieModel_psu3 {Y : Type} [Group Y] {x : ℕ}
-    (h : CFSG.Blueprint.LieModel Y .PSU 3 2 x) : 2 ≤ x := by
-  have hadm := h.admissible
-  have h1 : 1 ≤ x := hadm.2.1
-  by_contra hlt
-  have hx1 : x = 1 := by omega
-  subst hx1
-  exact hadm.2.2.2 rfl
-
 theorem exists_inv_conj_of_lieModel_psu3 {Y : Type} [Group Y] {x : ℕ}
     (h : CFSG.Blueprint.LieModel Y .PSU 3 2 x) :
     ∃ τ t : Y, orderOf τ = 2 ^ x + 1 ∧ orderOf t = 2 ∧ t⁻¹ * τ * t = τ⁻¹ := by
-  have hx := two_le_exponent_of_lieModel_psu3 h
+  have hx := LocalAnalysis.UniquenessCase.UC22.InS3.two_le_of_lieModel_psu3 h
   obtain ⟨-, K, hKf, hKfin, hK, ⟨e⟩⟩ := h.statedClassicalModel (by decide)
   let : Field K := hKf
   have : Finite K := hKfin
-  have : CharP K 2 := charP_two_of_natCard_eq hK
+  have : CharP K 2 := StandardType.TwE6FieldCore.charP_two_of_card_sq hK
   have hq : 2 ≤ 2 ^ x :=
     calc 2 = 2 ^ 1 := rfl
       _ ≤ 2 ^ x := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -127,10 +110,10 @@ theorem exists_inv_conj_of_lieModel_psu3_of_orderOf_eq_two {Y : Type} [Group Y] 
     {x : ℕ} (h : CFSG.Blueprint.LieModel Y .PSU 3 2 x) {d : Y} (hd : orderOf d = 2) :
     ∃ τ : Y, orderOf τ = 2 ^ x + 1 ∧ d⁻¹ * τ * d = τ⁻¹ := by
   obtain ⟨τ, t, hτ, ht, hτt⟩ := exists_inv_conj_of_lieModel_psu3 h
-  obtain ⟨e⟩ := CFSG.CGT.Timmesfeld75.exists_psu3_of_statedClassicalModel
-    (two_le_exponent_of_lieModel_psu3 h) (h.statedClassicalModel (by decide))
+  obtain ⟨e⟩ := ComponentClassification.GMS78.nonempty_mulEquiv_psu3_of_stated
+    (LocalAnalysis.UniquenessCase.UC22.InS3.two_le_of_lieModel_psu3 h) (h.statedClassicalModel (by decide))
   have hB := CFSG.ComponentClassification.Asc76X.isBenderGroup_of_mulEquiv_psu3
-    (two_le_exponent_of_lieModel_psu3 h) e
+    (LocalAnalysis.UniquenessCase.UC22.InS3.two_le_of_lieModel_psu3 h) e
   obtain ⟨g, hg⟩ := isConj_iff.mp
     (CFSG.Timmesfeld.Bridge.Asc72.IsBenderGroup.isConj_of_orderOf_eq_two hB ht hd)
   refine ⟨MulAut.conj g τ, by rw [MulEquiv.orderOf_eq, hτ], ?_⟩
@@ -340,19 +323,12 @@ theorem hom_eq_one_of_isSimpleGroup_quotient_center {X H : Type} [Group X] [Grou
   · exact absurd (hℓX.trans (card_quotient_center_dvd_of_map_eq_bot f hbot)) hℓH
   · exact hom_eq_one_of_map_ker_eq_top hX f htop
 
-private theorem card_generalLinearGroup_eq_card_GL (K W : Type) [Field K] [AddCommGroup W]
-    [Module K W] [Module.Finite K W] :
-    Nat.card (LinearMap.GeneralLinearGroup K W) =
-      Nat.card (GL (Fin (Module.finrank K W)) K) :=
-  Nat.card_congr (Units.mapEquiv
-    (LinearMap.toMatrixAlgEquiv (Module.finBasis K W)).toRingEquiv.toMulEquiv).toEquiv
-
 theorem hom_eq_one_of_lieModel_psu3 {X : Type} [Group X] (hX : commutator X = ⊤) {x : ℕ}
     (h : CFSG.Blueprint.LieModel (X ⧸ Subgroup.center X) .PSU 3 2 x) {K : Type} [Field K]
     [Finite K] (hK : Nat.card K = 2 ^ x) {W : Type} [AddCommGroup W] [Module K W]
     [Module.Finite K W] (hW : Module.finrank K W < 6)
     (f : X →* LinearMap.GeneralLinearGroup K W) : f = 1 := by
-  have hx := two_le_exponent_of_lieModel_psu3 h
+  have hx := LocalAnalysis.UniquenessCase.UC22.InS3.two_le_of_lieModel_psu3 h
   obtain ⟨ℓ, hℓ, -, hord⟩ :=
     CFSG.QuasithinUnique.Setup.X5.exists_prime_orderOf_two_eq_six_mul hx
   have hs : IsSimpleGroup (X ⧸ Subgroup.center X) :=

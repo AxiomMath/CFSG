@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10CL34
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10CBound
 public import CFSG.RankThree.SubgroupLists.CentralizerPerfect
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10CDich
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -15,19 +17,6 @@ open CFSG Subgroup CFSG.ComponentClassification.GSThmB
 section Facts
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem three_dvd_mul_sq_sub_one' {q : ℕ} (hq : 1 ≤ q) : 3 ∣ q * (q ^ 2 - 1) := by
-  have h : q ^ 2 - 1 = (q - 1) * (q + 1) := by
-    obtain ⟨n, rfl⟩ : ∃ n, q = n + 1 := ⟨q - 1, by omega⟩
-    rw [Nat.add_sub_cancel]
-    ring_nf
-    omega
-  rw [h]
-  have hr := Nat.mod_lt q (show 3 > 0 by norm_num)
-  interval_cases hq3 : q % 3
-  · exact Dvd.dvd.mul_right (Nat.dvd_of_mod_eq_zero hq3) _
-  · exact Dvd.dvd.mul_left (Dvd.dvd.mul_right (Nat.dvd_of_mod_eq_zero (by omega)) _) _
-  · exact Dvd.dvd.mul_left (Dvd.dvd.mul_left (Nat.dvd_of_mod_eq_zero (by omega)) _) _
 
 theorem sl2_facts {K : Type*} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] (hp2 : p ≠ 2)
     (hK : Nat.card K = p ^ f) {M : Subgroup G}
@@ -44,7 +33,7 @@ theorem sl2_facts {K : Type*} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] (h
   have hq1 : 1 < p ^ f := Nat.one_lt_pow hf0 hp.one_lt
   set q := p ^ f with hq
   have hcard : Nat.card (↥M ⧸ pPrimeCore 2 ↥M) = q * (q ^ 2 - 1) := by
-    rw [Nat.card_congr e.toEquiv, RankThree.SubgroupLists.card_sl2_field, hK]
+    rw [Nat.card_congr e.toEquiv, BenderSuzuki.External.huppert614_card_specialLinearGroup, hK]
   have hdvd : Nat.card (↥M ⧸ pPrimeCore 2 ↥M) ∣ Nat.card M := card_quotient_dvd_card _
   have hqq : q ^ 2 - 1 ≠ 0 := by
     have : 1 < q ^ 2 := Nat.one_lt_pow (by norm_num) hq1
@@ -169,11 +158,6 @@ theorem thirteen_le_of_two_l34 (hO : pPrimeCore 2 G = ⊥) {L₁ L₂ : Subgroup
   have h3 := X10CC.nu_le_card 2 (L₂ ⊔ L₁)
   omega
 
-theorem le_centralizer_of_ne {A B : Subgroup G} (hA : IsComponent A) (hB : IsComponent B)
-    (hne : A ≠ B) : A ≤ centralizer (B : Set G) :=
-  commutator_eq_bot_iff_le_centralizer.mp
-    ((LocalCores.distinct_components_commute hA hB).resolve_left hne)
-
 theorem le_nu_of_l34_diag {t : G} (ht : t * t = 1) {L W M : Subgroup G} (hL : IsComponent L)
     (hLt : L.map (MulAut.conj t).toMonoidHom = L) (hW : IsComponent W)
     (hWt : W.map (MulAut.conj t).toMonoidHom ≠ W) (hMC : M ≤ centralizer ({t} : Set G))
@@ -185,7 +169,7 @@ theorem le_nu_of_l34_diag {t : G} (ht : t * t = 1) {L W M : Subgroup G} (hL : Is
   set φ := (MulAut.conj t).toMonoidHom with hφ
   set W' := W.map φ with hW'def
   have hW' : IsComponent W' := LocalCores.isComponent_map_mulEquiv (MulAut.conj t) hW
-  have hW'' : W'.map φ = W := X10CV.map_conj_map_conj ht W
+  have hW'' : W'.map φ = W := map_conj_map_conj_of_mul_self ht W
   have hW't : W'.map φ ≠ W' := by
     rw [hW'']
     exact fun h => hWt h.symm
@@ -198,12 +182,12 @@ theorem le_nu_of_l34_diag {t : G} (ht : t * t = 1) {L W M : Subgroup G} (hL : Is
     exact hMW
   have hW'W : W' ≤ centralizer (W : Set G) := fun y hy =>
     mem_centralizer_iff.mpr fun x hx => hc x hx y hy
-  have h1 := X10CC.nu_add_diag ht hc' hMC hMW' hMp hZ (le_centralizer_of_ne hL hW' hLW')
-    (by rw [hW'']; exact (le_sSup hW : W ≤ layer G).trans (Pump516.layer_le_normalizer hL))
+  have h1 := X10CC.nu_add_diag ht hc' hMC hMW' hMp hZ (LocalAnalysis.RankThreeTheoremC.thc_le_centralizer hL hW' hLW')
+    (by rw [hW'']; exact (le_sSup hW : W ≤ layer G).trans (LocalCores.layer_le_normalizer hL))
   have h2 := X10CC.nu_add_diag ht hc hMC hMW hMp hZ
-    (sup_le (le_centralizer_of_ne hL hW hLW) hW'W)
+    (sup_le (LocalAnalysis.RankThreeTheoremC.thc_le_centralizer hL hW hLW) hW'W)
     ((le_sSup hW' : W' ≤ layer G).trans (X10CC.layer_le_normalizer_sup
-      (Pump516.layer_le_normalizer hL) (Pump516.layer_le_normalizer hW')))
+      (LocalCores.layer_le_normalizer hL) (LocalCores.layer_le_normalizer hW')))
   have h3 := X10CV.nu_le_of_le 2
     (sup_le (sup_le (le_sSup hL) (le_sSup hW')) (le_sSup hW) : L ⊔ W' ⊔ W ≤ layer G)
   have h4 := X10CC.nu_sup_zpowers ht (X10CC.not_mem_layer hW hWt) (X10CC.mem_normalizer_layer t)
@@ -227,7 +211,7 @@ theorem le_nu_of_diag_diag {t : G} (ht : t * t = 1) {W₁ W₂ M₁ M₂ : Subgr
   set V₂ := W₂.map φ with hV₂def
   have hV₁ : IsComponent V₁ := LocalCores.isComponent_map_mulEquiv (MulAut.conj t) hW₁
   have hV₂ : IsComponent V₂ := LocalCores.isComponent_map_mulEquiv (MulAut.conj t) hW₂
-  have hV₁' : V₁.map φ = W₁ := X10CV.map_conj_map_conj ht W₁
+  have hV₁' : V₁.map φ = W₁ := map_conj_map_conj_of_mul_self ht W₁
   have hV₁t : V₁.map φ ≠ V₁ := by
     rw [hV₁']
     exact fun h => h₁t h.symm
@@ -236,16 +220,16 @@ theorem le_nu_of_diag_diag {t : G} (ht : t * t = 1) {W₁ W₂ M₁ M₂ : Subgr
   have hc₂ := X10CD.commute_of_map_conj_ne hW₂ h₂t
   have hV₂V₁ : V₂ ≠ V₁ := fun h => h21 (X10CD.map_conj_injective ht h)
   have hV₂W₁ : V₂ ≠ W₁ := fun h => h21' (by
-    rw [hV₁def, ← h, hV₂def, X10CV.map_conj_map_conj ht])
+    rw [hV₁def, ← h, hV₂def, map_conj_map_conj_of_mul_self ht])
   have hV₁W₁ : V₁ ≠ W₁ := h₁t
   have hM₂D := X10CV.le_range_diagHom ht hc₂ h₂C h₂W h₂p
   have h0 := X10CV.nu_le_of_diag 2 hc₂ hM₂D
   have h0' : padicValNat 2 (Nat.card V₂) = padicValNat 2 (Nat.card W₂) :=
     X10CV.nu_map_conj 2 t W₂
   have hcen : ∀ {A B : Subgroup G}, IsComponent A → IsComponent B → A ≠ B →
-      A ≤ centralizer (B : Set G) := fun hA hB hne => le_centralizer_of_ne hA hB hne
+      A ≤ centralizer (B : Set G) := fun hA hB hne => LocalAnalysis.RankThreeTheoremC.thc_le_centralizer hA hB hne
   have hnorm : ∀ {A : Subgroup G}, IsComponent A → layer G ≤ normalizer (A : Set G) :=
-    fun hA => Pump516.layer_le_normalizer hA
+    fun hA => LocalCores.layer_le_normalizer hA
   have h1 := X10CC.nu_add_diag (X := V₂) ht hc₂ h₂C h₂W h₂p h₂Z
     (fun y hy => mem_centralizer_iff.mpr fun x hx => hc₂ x hx y hy) le_normalizer
   have h₁W' : M₁ ≤ V₁ ⊔ V₁.map φ := by
@@ -318,7 +302,7 @@ theorem false_of_config (hO : pPrimeCore 2 G = ⊥) {t z : G} (ht : t * t = 1)
         have hMW₂' : M₂ ≤ W₁ ⊔ W₁.map (MulAut.conj t).toMonoidHom := by
           rcases hsame with rfl | rfl
           · exact hMW₂
-          · rwa [X10CV.map_conj_map_conj ht, sup_comm] at hMW₂
+          · rwa [map_conj_map_conj_of_mul_self ht, sup_comm] at hMW₂
         have e1 := X10CD.eq_range_diagHom ht hW₁ hc₁ h₁C h₁ hMW₁
         have e2 := X10CD.eq_range_diagHom ht hW₁ hc₁ h₂C h₂ hMW₂'
         exact hne (e1.trans e2.symm)

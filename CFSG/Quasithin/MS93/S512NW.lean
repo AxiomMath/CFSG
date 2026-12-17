@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S310MI
 public import CFSG.Quasithin.MS93.S36SpESec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -60,11 +62,6 @@ section Hyp
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
 
-theorem perfect_puTrans (h : PUHyp M T L) :
-    ⁅puTrans h.le L (baseA _), puTrans h.le L (baseA (puAmalgam h.le))⁆ =
-      puTrans h.le L (baseA (puAmalgam h.le)) := by
-  rw [S5B.puTrans_L_baseA h, ← imM_commutator h.le h.L_le h.L_le, h.perfect]
-
 structure SecHyp (h : PUHyp M T L) (V : Subgroup (puAmalgam h.le).Universal) : Prop where
   b : 2 < critDist (puAmalgam h.le)
   vv : V ≤ Vv _ (baseA (puAmalgam h.le))
@@ -98,7 +95,7 @@ include hn
 theorem le_normalizer_inf : stab _ (baseA (puAmalgam h.le)) ≤
     Subgroup.normalizer ((V ⊓ S5.bSub h.le L (baseA _) : Subgroup _) :
       Set (puAmalgam h.le).Universal) :=
-  S310.le_normalizer_inf hn.vn (S310.stab_le_normalizer_bSub h _)
+  le_normalizer_inf' hn.vn (S310.stab_le_normalizer_bSub h _)
 
 theorem exists_secMod : ∃ (S : Type) (_ : CommGroup S) (p : ↥V →* S)
     (ρ : ↥(stab (puAmalgam h.le) (baseA _)) →* MulAut S),
@@ -114,7 +111,7 @@ theorem le_qv : V ≤ Qv _ (baseA (puAmalgam h.le)) := hn.vv.trans (S310.vv_le_q
 theorem le_stab : V ≤ stab _ (baseA (puAmalgam h.le)) := hn.le_qv.trans (qv_le_stab _ _)
 
 theorem finite_V : Finite ↥V :=
-  have := S310.finite_stab_of_isMVtx h (isMVtx_baseA (puAmalgam h.le))
+  have := S310.finite_stab_of_isMVtx h (PU.isMVtx_baseA (puAmalgam h.le))
   Finite.of_injective _ (Subgroup.inclusion_injective hn.le_stab)
 
 theorem exists_not_mem : ∃ v ∈ V, v ∉ S5.bSub h.le L (baseA _) := by
@@ -159,7 +156,7 @@ theorem eq_one_of_fixed (s : S) (hfix : ∀ l : ↥(stab (puAmalgam h.le) (baseA
   have hZ := commutator_mem_of_perfect (perfect_puTrans h)
     ((puTrans_le_stab h.le L _).trans (stab_le_normalizer_zm _ _))
     (Subgroup.commutator_le.2 fun x hx l hl =>
-      S5B.commutator_mem_zm_of_mem_bSub h hn.b (isMVtx_baseA _) hx hl)
+      S5B.commutator_mem_zm_of_mem_bSub h hn.b (PU.isMVtx_baseA _) hx hl)
     (S310.stab_le_normalizer_bSub h _ hvst) (stab_le_normalizer_zm _ _ hvst) hB
   have hvB : (v : (puAmalgam h.le).Universal) ∈ S5.bSub h.le L (baseA _) :=
     Subgroup.subset_closure ⟨hn.vv v.2, hZ⟩

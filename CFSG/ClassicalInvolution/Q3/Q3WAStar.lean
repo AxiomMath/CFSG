@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3WAWeak
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -39,7 +40,7 @@ theorem exists_nc_pair_in_block_nbr3 (hMFZ : RouteD.Gaps.FundNoncentral 3)
   have hO3 := hc.hO3
   have hK : K ∈ conjClass3 K := ⟨1, conjSub_one K⟩
   have hcΩ : c ∈ conjClass3 K := hc₀.1.1
-  have hKz : K ∈ centralizingMembers (conjClass3 K) {z} := ⟨hK, isSubnormal_le hc.hz.subnormal⟩
+  have hKz : K ∈ centralizingMembers (conjClass3 K) {z} := ⟨hK, Open.IsSubnormal.le hc.hz.subnormal⟩
   obtain ⟨g, hg⟩ := single_class3 K c hcΩ
   have hyc : IsClassicalMember3 c (g * z * g⁻¹) := by
     rw [hg]
@@ -52,13 +53,13 @@ theorem exists_nc_pair_in_block_nbr3 (hMFZ : RouteD.Gaps.FundNoncentral 3)
   have hync : ¬ ({y} : Set G) ⊆ Subgroup.center G := by
     intro hsub
     have hyc' : y ∈ Subgroup.center G := hsub rfl
-    rw [CoreAssembly.center_eq_bot hnab, Subgroup.mem_bot] at hyc'
+    rw [center_eq_bot_of_nonabelian hnab, Subgroup.mem_bot] at hyc'
     have h2 := hyc.orderOf_eq_two
     rw [hyc', orderOf_one] at h2
     omega
   obtain ⟨ιy, hιy, ⟨Dy⟩⟩ := h.ih {y} hync
   have hcy : c ∈ centralizingMembers (conjClass3 K) {y} :=
-    ⟨hcΩ, isSubnormal_le hyc.subnormal⟩
+    ⟨hcΩ, Open.IsSubnormal.le hyc.subnormal⟩
   have hcp : ∀ L ∈ centralizingMembers (conjClass3 K) {y}, L ≠ c → Commutes c L :=
     fun L hL hne =>
       (commutes_or_eq_of_involution3 hMFZ hΩ hex hP1y hO3y Dy hcy hL hyc).resolve_right hne
@@ -85,7 +86,7 @@ theorem exists_nc_pair_in_block_nbr3 (hMFZ : RouteD.Gaps.FundNoncentral 3)
     have hx'K : Commutes x' K := by
       by_contra hnc
       exact hx' (hKblk.trans (Linked.single ⟨hKy, hx'y, fun hc' =>
-        hnc (Gaps.commutes_symm hc')⟩))
+        hnc (Commutes.symm hc')⟩))
     have hx'z : x' ∈ centralizingMembers (conjClass3 K) {z} :=
       mem_centralizingMembers_of_commutes hx'y.1 hc.hz.mem hx'K
     obtain ⟨j, hj, -⟩ := exists_unique_comp3 hΩ hex hP1 hO3 D hx'z

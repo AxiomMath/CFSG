@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.EightThirteenPShapes
 import CFSG.LocalAnalysis.WeakClosure81.EightThirteenPGapCoverF4
 import CFSG.LocalAnalysis.WeakClosure81.EightThirteenPBarDown
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKDefs
 
 public section
 
@@ -78,11 +79,11 @@ private theorem wccb3_isMaxParabolicMod_barPre {G : Type} [Group G] [Finite G]
       refine lt_of_le_of_ne hPbar_le ?_
       intro heq
       have h2 : Y' = barPre L φ Pbar := by
-        calc Y' = barPre L φ (barSub L φ Y') := (barPre_barSub hφ hCY' hY'L).symm
+        calc Y' = barPre L φ (barSub L φ Y') := (wc813pbar_barPre_barSub hφ hCY' hY'L).symm
           _ = barPre L φ Pbar := by rw [heq]
       exact hPY.ne h2.symm
     have htop : barSub L φ Y' = ⊤ := hPmax (barSub L φ Y') hlt
-    calc Y' = barPre L φ (barSub L φ Y') := (barPre_barSub hφ hCY' hY'L).symm
+    calc Y' = barPre L φ (barSub L φ Y') := (wc813pbar_barPre_barSub hφ hCY' hY'L).symm
       _ = barPre L φ ⊤ := by rw [htop]
       _ = L := barPre_top
   · intro s hs
@@ -92,7 +93,7 @@ private theorem wccb3_isMaxParabolicMod_barPre {G : Type} [Group G] [Finite G]
       hbarB.trans_le hNS
     calc L ⊓ Subgroup.normalizer (S : Set G)
         = barPre L φ (barSub L φ (L ⊓ Subgroup.normalizer (S : Set G))) :=
-          (barPre_barSub hφ hCB inf_le_left).symm
+          (wc813pbar_barPre_barSub hφ hCB inf_le_left).symm
       _ ≤ barPre L φ Pbar := wccb3_barPre_mono hstep
 
 theorem borelRankTwoOn_of_quotient (Sh : ShapePred)
@@ -148,11 +149,11 @@ theorem borelRankTwoOn_of_quotient (Sh : ShapePred)
     hnonconj, hover⟩ := h Y L hLsh Sbar hSylSbar
   have hB1 : B ≤ barPre L φ Pbar1 := by
     have hstep : barSub L φ B ≤ Pbar1 := hBbar.trans_le hNS1
-    calc B = barPre L φ (barSub L φ B) := (barPre_barSub hφ hZB hBL).symm
+    calc B = barPre L φ (barSub L φ B) := (wc813pbar_barPre_barSub hφ hZB hBL).symm
       _ ≤ barPre L φ Pbar1 := wccb3_barPre_mono hstep
   have hB2 : B ≤ barPre L φ Pbar2 := by
     have hstep : barSub L φ B ≤ Pbar2 := hBbar.trans_le hNS2
-    calc B = barPre L φ (barSub L φ B) := (barPre_barSub hφ hZB hBL).symm
+    calc B = barPre L φ (barSub L φ B) := (wc813pbar_barPre_barSub hφ hZB hBL).symm
       _ ≤ barPre L φ Pbar2 := wccb3_barPre_mono hstep
   refine ⟨barPre L φ Pbar1, barPre L φ Pbar2, ?_, ?_, hB1, hB2, ?_, ?_⟩
   · exact wccb3_isMaxParabolicMod_barPre hCL hφ hS.le hS.isPGroup hS.not_dvd_relIndex
@@ -163,7 +164,7 @@ theorem borelRankTwoOn_of_quotient (Sh : ShapePred)
     apply hnonconj (φ ⟨l, hl⟩)
     have h1 : barSub L φ (conjSubgroup (barPre L φ Pbar1) l) =
         barSub L φ (barPre L φ Pbar2) := by rw [hconj]
-    rw [barSub_conjSubgroup φ (barPre L φ Pbar1) ⟨l, hl⟩,
+    rw [DichCfg.w16q_barSub_conjSubgroup φ (barPre L φ Pbar1) ⟨l, hl⟩,
       barSub_barPre hφ Pbar1, barSub_barPre hφ Pbar2] at h1
     exact h1
   · intro P hBP hPL
@@ -174,17 +175,17 @@ theorem borelRankTwoOn_of_quotient (Sh : ShapePred)
     rcases hover (barSub L φ P) hPbar with h | h | h | h
     · left
       have hh : barSub L φ P = barSub L φ B := h.trans hBbar.symm
-      calc P = barPre L φ (barSub L φ P) := (barPre_barSub hφ hZP hPL).symm
+      calc P = barPre L φ (barSub L φ P) := (wc813pbar_barPre_barSub hφ hZP hPL).symm
         _ = barPre L φ (barSub L φ B) := by rw [hh]
-        _ = B := barPre_barSub hφ hZB hBL
+        _ = B := wc813pbar_barPre_barSub hφ hZB hBL
     · right; left
-      calc P = barPre L φ (barSub L φ P) := (barPre_barSub hφ hZP hPL).symm
+      calc P = barPre L φ (barSub L φ P) := (wc813pbar_barPre_barSub hφ hZP hPL).symm
         _ = barPre L φ Pbar1 := by rw [h]
     · right; right; left
-      calc P = barPre L φ (barSub L φ P) := (barPre_barSub hφ hZP hPL).symm
+      calc P = barPre L φ (barSub L φ P) := (wc813pbar_barPre_barSub hφ hZP hPL).symm
         _ = barPre L φ Pbar2 := by rw [h]
     · right; right; right
-      calc P = barPre L φ (barSub L φ P) := (barPre_barSub hφ hZP hPL).symm
+      calc P = barPre L φ (barSub L φ P) := (wc813pbar_barPre_barSub hφ hZP hPL).symm
         _ = barPre L φ ⊤ := by rw [h]
         _ = L := barPre_top
 

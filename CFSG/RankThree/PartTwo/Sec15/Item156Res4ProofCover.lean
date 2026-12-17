@@ -268,8 +268,8 @@ theorem exists_cover_on
         rw [hB.2, hZ3] at this
         omega
       obtain ⟨b, hbB, hbz⟩ := Set.not_subset.mp hne
-      exact ⟨b, hbB, hbz, mem_sup_right hcz⟩
-    · exact ⟨c, hc, hcz, mem_sup_left (mem_zpowers c)⟩
+      exact ⟨b, hbB, hbz, Subgroup.mem_sup_right hcz⟩
+    · exact ⟨c, hc, hcz, Subgroup.mem_sup_left (mem_zpowers c)⟩
   have hb3 : b ^ 3 = 1 := hB3 b hbB
   have hb1 : b ≠ 1 := fun h => hbz (h ▸ one_mem _)
   obtain ⟨K, hC, hinf, hZK, ρ, hρ, hker⟩ := exists_centralizer_eq ψ hb3 hbz

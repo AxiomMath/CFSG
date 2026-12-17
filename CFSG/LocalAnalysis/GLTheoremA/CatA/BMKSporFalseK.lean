@@ -32,14 +32,14 @@ theorem up7a8_spor_falseK {m : ℕ} (h : SporAltNoCompK m) (hm : 5 ≤ m) {G : T
     (hA : IsAltPType 3 J m) (hT : CFSG.Open.IsKGroup (PSimple 3 K)) : False := by
   obtain ⟨hKB, hKM⟩ := kRows_of_isKGroup hT e
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hyp' : IsPGroup 3 (Subgroup.zpowers y) := isPGroup_zpowers_of_pow_eq_one hyp
+  have hyp' : IsPGroup 3 (Subgroup.zpowers y) := ggIsPGroup_zpowers hyp
   obtain ⟨Q, _, _, K', y', ⟨eK⟩, hnorm, hpow, hcentmod, hcomp⟩ :=
     exists_pQuot_transfer Nat.prime_three hyp' hyN
   obtain ⟨J', hJ', ⟨eJ⟩⟩ := hcomp J hJ
   have hJ'le : J' ≤ K' := hJ'.1.trans inf_le_left
   have hq0 : CFSG.Open.IsQuasisimple (PQuot 3 K) := isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hK
   have hq' : CFSG.Open.IsQuasisimple ↥K' :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv eK.symm hq0
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv eK.symm hq0
   have : Group.IsPerfect ↥K' := ⟨hq'.1⟩
   have eS : (↥K' ⧸ Subgroup.center ↥K') ≃* PSimple 3 K :=
     QuotientGroup.congr _ _ eK (Subgroup.map_center_eq eK)
@@ -56,7 +56,7 @@ theorem up7a8_spor_falseK {m : ℕ} (h : SporAltNoCompK m) (hm : 5 ≤ m) {G : T
     have hx' : eK.toMonoidHom x ∈ (CFSG.pPrimeCore 3 ↥K').map eK.toMonoidHom := Subgroup.mem_map_of_mem _ hx
     rw [hmap, Subgroup.mem_bot] at hx'
     exact Subgroup.mem_bot.2 (eK.injective (hx'.trans (map_one eK).symm))
-  obtain ⟨β, hβp, hβfix⟩ := up7a8_exists_conjAut hnorm (hpow 3 hyp)
+  obtain ⟨β, hβp, hβfix⟩ := i1412_exists_conjAut hnorm (hpow 3 hyp)
   have hJ₁' : GLAPComponent 3 (fixSubgroup β) (J'.subgroupOf K') := by
     rw [hβfix]
     exact glaPComponent_subgroupOf Nat.prime_three inf_le_left hJ'
@@ -160,7 +160,7 @@ theorem i2017At_of_lieK (hL : I2017LieAt G) (hS : I1422SporSK) : I2017At G := by
       rw [(barAut_eq_one_iff_centMod (hDN he)).2 (hall e he), MulAut.one_apply]
     have hJt := i2017_component_fix hDN hDp D.one_mem hfix1 hJC
     have h1 : (⟨(1 : G), Subgroup.one_mem _⟩ : ↥(Subgroup.normalizer (K : Set G))) = 1 := rfl
-    rw [h1, map_one, up7a8_fixSubgroup_one] at hJt
+    rw [h1, map_one, kdc_fixSubgroup_one] at hJt
     have hJtop : imageMod 3 K J = ⊤ := top_of_component_top hq hJt
     obtain ⟨eJ⟩ := hJA
     let eK : PQuot 3 K ≃* ↥(alternatingGroup (Fin 8)) :=
@@ -212,7 +212,7 @@ theorem i2017At_of_lieK (hL : I2017LieAt G) (hS : I1422SporSK) : I2017At G := by
       exact (I2017.i2017_spor_falseK hS hq hα3 hα1 hJt ⟨eJ⟩ s eS (isKGroup_pSimple hX hK)).elim
     | lie dl =>
       exact hL X K D J I R hX hK hDN hD hD9 ⟨d, hd, hd1, hdC⟩ hE hJLay hJC ⟨eJ⟩ hIJ hIA hRK hR hIDR hnc
-        ⟨dl.1.characteristic, up7a8_char_prime dl.1, ⟨TauCeti.CFSGIndex.lie dl, by simp [onLie], ⟨eS⟩⟩⟩
+        ⟨dl.1.characteristic, TauCeti.LieTypeIndex.characteristic_prime dl.1, ⟨TauCeti.CFSGIndex.lie dl, by simp [onLie], ⟨eS⟩⟩⟩
 
 end BMKSporFalseK
 

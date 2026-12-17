@@ -125,10 +125,10 @@ theorem ggWeylNoOffender_of_sylow (hp : p.Prime) {S : Subgroup (WeylGroup τ)}
   have : NeZero p := ⟨hp.ne_zero⟩
   intro A hA hA1
   obtain ⟨g, hg⟩ := TableBF4.exists_conj_le_of_not_dvd_index hp hidx
-    (TableB.isPGroup_of_isElemAbelian hA)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hA)
   have hne : A.map (MulAut.conj g).toMonoidHom ≠ ⊥ := by
     rwa [Ne, Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj g).injective]
-  have h := hS _ hg (isElemAbelian_map_conj hA g) hne
+  have h := hS _ hg (LocalAnalysis.GLTheoremA.S9.basic_isElemAbelian_map_conj hA g) hne
   rwa [Subgroup.card_map_of_injective (MulAut.conj g).injective, card_fix_map_conj] at h
 
 theorem card_fixAll_le [NeZero p] {A : Subgroup (WeylGroup τ)} {a : WeylGroup τ} (ha : a ∈ A) :
@@ -231,26 +231,80 @@ end Words
 section Orders
 
 
-theorem card_weyl_E6 : Nat.card (WeylGroup .E6) = 51840 := by
-  have h := CFSG.RankThree.Chevalley.sum_length_E6_eq 1
-  simp at h
-  rw [Nat.card_eq_fintype_card]
-  exact h
-
-theorem card_weyl_E7 : Nat.card (WeylGroup .E7) = 2903040 := by
-  have h := CFSG.RankThree.Chevalley.sum_length_E7_eq 1
-  simp at h
-  rw [Nat.card_eq_fintype_card]
-  exact h
-
-theorem card_weyl_E8 : Nat.card (WeylGroup .E8) = 696729600 := by
-  have h := CFSG.RankThree.Chevalley.sum_length_E8_eq 1
-  simp at h
-  rw [Nat.card_eq_fintype_card]
-  exact h
-
 end Orders
 
 end NoOffExc
+
+end CFSG.StandardType
+
+end
+
+namespace CFSG.StandardType.OrthF3
+
+public theorem ct_od2_card_coxeterE6 :
+    Nat.card (CoxeterMatrix.E₆).Group = 51840 := by
+  have hC : GGIntCartan CoxeterMatrix.E₆ (CFSG.Blueprint.Chevalley.Tag.cartan .E6) := by
+    refine ⟨by decide, fun i j hij => ?_⟩
+    fin_cases i <;> fin_cases j <;> first | exact absurd rfl hij | decide
+  have hM : CFSG.LieType.RootSystem.coxeterMatrix
+      (CFSG.LieType.Chevalley.isFiniteType_cartan .E6) = CoxeterMatrix.E₆ :=
+    coxeterMatrix_eq_of_ggIntCartan (CFSG.LieType.Chevalley.isFiniteType_cartan .E6) hC
+  have h : Nat.card (CFSG.LieType.Chevalley.WeylGroup .E6) = 51840 :=
+    HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6
+  change Nat.card ((CFSG.LieType.RootSystem.coxeterMatrix
+    (CFSG.LieType.Chevalley.isFiniteType_cartan .E6)).Group) = 51840 at h
+  rw [hM] at h
+  exact h
+
+end CFSG.StandardType.OrthF3
+
+namespace CFSG.StandardType.OrthF3
+
+public theorem ct_od2_card_coxeterE7 :
+    Nat.card (CoxeterMatrix.E₇).Group = 2903040 := by
+  have hC : GGIntCartan CoxeterMatrix.E₇ (CFSG.Blueprint.Chevalley.Tag.cartan .E7) := by
+    refine ⟨by decide, fun i j hij => ?_⟩
+    fin_cases i <;> fin_cases j <;> first | exact absurd rfl hij | decide
+  have hM : CFSG.LieType.RootSystem.coxeterMatrix
+      (CFSG.LieType.Chevalley.isFiniteType_cartan .E7) = CoxeterMatrix.E₇ :=
+    coxeterMatrix_eq_of_ggIntCartan (CFSG.LieType.Chevalley.isFiniteType_cartan .E7) hC
+  have h : Nat.card (CFSG.LieType.Chevalley.WeylGroup .E7) = 2903040 :=
+    CFSG.StandardType.NoOffExc.card_weyl_E7
+  change Nat.card ((CFSG.LieType.RootSystem.coxeterMatrix
+    (CFSG.LieType.Chevalley.isFiniteType_cartan .E7)).Group) = 2903040 at h
+  rw [hM] at h
+  exact h
+
+end CFSG.StandardType.OrthF3
+
+namespace CFSG.StandardType.OrthF3
+
+public theorem ct_od2_card_coxeterE8 :
+    Nat.card (CoxeterMatrix.E₈).Group = 696729600 := by
+  have hC : GGIntCartan CoxeterMatrix.E₈ (CFSG.Blueprint.Chevalley.Tag.cartan .E8) := by
+    refine ⟨by decide, fun i j hij => ?_⟩
+    fin_cases i <;> fin_cases j <;> first | exact absurd rfl hij | decide
+  have hM : CFSG.LieType.RootSystem.coxeterMatrix
+      (CFSG.LieType.Chevalley.isFiniteType_cartan .E8) = CoxeterMatrix.E₈ :=
+    coxeterMatrix_eq_of_ggIntCartan (CFSG.LieType.Chevalley.isFiniteType_cartan .E8) hC
+  have h : Nat.card (CFSG.LieType.Chevalley.WeylGroup .E8) = 696729600 :=
+    CFSG.StandardType.NoOffExc.card_weyl_E8
+  change Nat.card ((CFSG.LieType.RootSystem.coxeterMatrix
+    (CFSG.LieType.Chevalley.isFiniteType_cartan .E8)).Group) = 696729600 at h
+  rw [hM] at h
+  exact h
+
+end CFSG.StandardType.OrthF3
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.RootSystem
+
+public theorem ggWTSX_card_E6 :
+    Nat.card (coxeterMatrix (isFiniteType_cartan .E6)).Group ≠ 12 := by
+  rw [HardMathSupport.Timmesfeld.Tables.T1b.card_weylGroup_E6]
+  norm_num
 
 end CFSG.StandardType

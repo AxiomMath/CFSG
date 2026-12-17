@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec16.KL3SubProofSL2
 public import CFSG.RankThree.PartTwo.Sec16.KL3SubProofElat
+import CFSG.Mathlib.LinearAlgebra.Matrix.Determinant.Basic
 
 public section
 

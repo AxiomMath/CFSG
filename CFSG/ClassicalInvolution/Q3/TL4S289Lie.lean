@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4SecIdMu
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -10,10 +11,6 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open CFSG.ClassicalInvolution.Asc77
 
 namespace S289
-
-theorem isQuasisimple_of_open {X : Type} [Group X] (h : CFSG.Open.IsQuasisimple X) :
-    CFSG.IsQuasisimple X :=
-  ⟨⟨h.1⟩, h.2, ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian X h⟩
 
 section Cit3
 
@@ -25,7 +22,7 @@ theorem lie_facts {tg : CFSG.Assembly.LowTwoRank.StatedLieTag} {n : ℕ} (hFT : 
     (hrow : Q3NM.AutOddFreeInnerTag tg n) (h : SecIdQ8Shape (CompData.model tg n) Φ) :
     CFSG.IsQuasisimple X ∧ Q3NM.AutOddFreeInner X := by
   obtain ⟨ψ, hψ, hker, -⟩ := h
-  exact ⟨isQuasisimple_of_open (Q3NM.centralQuotientData Nat.prime_three hFT hadm X ψ hψ hker).1,
+  exact ⟨Quasithin.E2.isQuasisimple_of_open (Q3NM.centralQuotientData Nat.prime_three hFT hadm X ψ hψ hker).1,
     hrow Nat.prime_three hFT hadm X ψ hψ hker⟩
 
 theorem lie_facts_of (h : SecIdLieS3 Φ ∨ SecIdLieS4 Φ) :

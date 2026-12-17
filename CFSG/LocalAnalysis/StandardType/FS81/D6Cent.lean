@@ -13,20 +13,9 @@ namespace CFSG.StandardType.FrameRoute.FS81
 open CFSG.Open CFSG.Assembly
 open scoped Pointwise
 
-theorem exists_cent_D6 {G : Type} [Group G] [Finite G] {b₀ : G} {K E : Subgroup G}
-    (hstd : StdLoc b₀ K E Row.D6) {B : Basis3 G (Row.D6.n + 1)}
-    (hB : Adapted B b₀ K E) (hrec : RecOut Row.D6 B b₀) :
-    ∃ R : Subgroup G, R ≤ Subgroup.centralizer ({b₀} : Set G) ∧
-      (R.subgroupOf (Subgroup.centralizer ({b₀} : Set G))).Normal ∧ ¬ 3 ∣ Nat.card R ∧
-      Subgroup.centralizer ({b₀} : Set G) = R ⊔ (Subgroup.zpowers b₀ ⊔ K) ∧
-      R ≤ Subgroup.centralizer (K : Set G) ∧
-      (∀ x ∈ Subgroup.centralizer ({b₀} : Set G), x ^ 3 = 1 → x ∈ Subgroup.zpowers b₀ ⊔ K) ∧
-      ∀ c ∈ Subgroup.centralizer (E : Set G), ¬ 3 ∣ orderOf c → c ∈ R :=
-  exists_cent_D6_aux hstd hB hrec
-
 theorem rowCentAt_D6 : RowCentAt Row.D6 := by
   intro G _ _ b₀ K E hstd B hB hrec _hfus
-  obtain ⟨R, hRC, hRn, hR3, hCeq, -⟩ := exists_cent_D6 hstd.toLoc hB hrec
+  obtain ⟨R, hRC, hRn, hR3, hCeq, -⟩ := exists_cent_D6_aux hstd.toLoc hB hrec
   exact ⟨R, hRC, hRn, hR3, hCeq⟩
 
 theorem d6CapAt_holds : D6CapAt := by
@@ -36,7 +25,7 @@ theorem d6CapAt_holds : D6CapAt := by
   let C := Subgroup.centralizer ({b₀} : Set G)
   let T : Subgroup G := Subgroup.zpowers b₀ ⊔ K
   obtain ⟨R, hRC, hRn, hR3, hCeq, hRCK, h3elem, h3prime⟩ :=
-    exists_cent_D6 hstd.toLoc hB hrec
+    exists_cent_D6_aux hstd.toLoc hB hrec
   have hb₀Z : b₀ ∈ C :=
     Subgroup.mem_centralizer_iff.mpr (fun x hx => by
       rw [Set.mem_singleton_iff] at hx

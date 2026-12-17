@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.SeitzRows.F4ThreeEven
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ExcInnerBase
 public import CFSG.SignalizerFunctorTheorem.CatalogBridge.FieldLinear
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLin
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -146,23 +147,6 @@ theorem f4_innerPlaneBalance_of_actor_of_coord {K : Type} [Field K] [Finite K] {
   rw [hcz 0, hc1, map_one]
   exact one_mem _
 
-theorem dvd_sq_add_self_add_one_of_orderOf_eq_three {p n : ℕ} (hp : p.Prime)
-    (h : orderOf ((n : ℕ) : ZMod p) = 3) : p ∣ n ^ 2 + n + 1 := by
-  have : Fact p.Prime := ⟨hp⟩
-  have h1 : ((n : ℕ) : ZMod p) ^ 3 = 1 := by
-    rw [← h]
-    exact pow_orderOf_eq_one _
-  have h2 : ((n : ℕ) : ZMod p) ≠ 1 := fun h' => by
-    rw [h', orderOf_one] at h
-    omega
-  have h3 : (((n : ℕ) : ZMod p) - 1) * (((n : ℕ) : ZMod p) ^ 2 + ((n : ℕ) : ZMod p) + 1) = 0 := by
-    linear_combination h1
-  rcases mul_eq_zero.1 h3 with h4 | h4
-  · exact absurd (sub_eq_zero.1 h4) h2
-  · rw [← ZMod.natCast_eq_zero_iff]
-    push_cast
-    exact h4
-
 section Three
 
 
@@ -193,7 +177,7 @@ theorem innerPlaneBalance_catF4_of_orderOf_three (q : TauCeti.PrimePower)
   obtain ⟨K, _, _, hK, -, ⟨e⟩⟩ := exists_catEquiv_adjointGroup Even.chevalleyBridgesAll.f4 q hv
   have hpd : p ∣ Nat.card K ^ 2 + Nat.card K + 1 := by
     rw [hK]
-    exact dvd_sq_add_self_add_one_of_orderOf_eq_three hp he
+    exact dvd_sq_add_add_one_of_orderOf hp he
   exact InnerPlaneBalance.of_mulEquiv e (innerPlaneBalance_adjointF4_three K hp (by omega) hpd)
 
 theorem innerPlaneBalanceAt_F4_three : InnerPlaneBalanceAt .F4 3 :=

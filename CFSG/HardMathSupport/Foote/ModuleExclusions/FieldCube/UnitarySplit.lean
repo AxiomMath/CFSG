@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Foote.ModuleExclusions.FieldCube.UnitarySU2
 public import CFSG.HardMathSupport.Foote.ModuleExclusions.FieldCube.Generation
 public import CFSG.LieType.SeitzGeneration.UnitaryBlocks
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res6ProofUnitaryRank
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -146,7 +148,7 @@ theorem act_block (hq3 : 3 ∣ ℓ ^ f + 1) {σ : K ≃+* K} {A B : Subgroup (Mu
   obtain ⟨d, hdI, rfl⟩ := hd.Ad a ha
   have hcube := cube_ratio_of_psuConj_pow d hdI (hd.A3 _ ha) (ia i) (ib i)
   set τ : K ≃+* K := σ ^ k with hτ
-  have hτfix : ∀ x : K, σ x = x → τ x = x := fun x hx => pow_apply_of_fixed hx k
+  have hτfix : ∀ x : K, σ x = x → τ x = x := fun x hx => fixed_pow hx k
   have hf : psuField h σ ^ k = psuField h τ := (map_pow _ _ _).symm
   have hfx : psuField h τ (g : unitaryPSU h 3) = (g : unitaryPSU h 3) := by
     rw [psuField_mk]
@@ -270,13 +272,6 @@ theorem exists_fixed_data [Finite K] (h : UnitaryFieldData ℓ f K) {σ : K ≃+
   congr 1
   omega
 
-theorem three_dvd_of_three_dvd_pow_three_add_one {q₀ : ℕ} (h : 3 ∣ q₀ ^ 3 + 1) : 3 ∣ q₀ + 1 := by
-  have key : ∀ x : ZMod 3, x ^ 3 = x := by decide
-  have h1 : ((q₀ ^ 3 + 1 : ℕ) : ZMod 3) = 0 := (ZMod.natCast_eq_zero_iff _ _).2 h
-  push_cast at h1
-  rw [key] at h1
-  exact (ZMod.natCast_eq_zero_iff _ _).1 (by push_cast; exact h1)
-
 theorem blockMat_offDiag {i : Fin 2} {Y : Matrix (Fin 2) (Fin 2) K}
     (hY : ∀ a b : Fin 2, a ≠ b → Y a b = 0) (a b : Fin 3) (hab : a ≠ b) :
     blockMat 3 i.val Y a b = 0 := by
@@ -325,7 +320,7 @@ theorem closure_hyperplane_fixed_eq_top_u (h : UnitaryFieldData ℓ f K)
   have hqq : ℓ ^ f = (ℓ ^ f₀) ^ 3 := by rw [hf, mul_comm, pow_mul]
   have hq₀ : ℓ ^ f₀ ≠ 2 := by
     intro h2; apply hq8; rw [hqq, h2]; norm_num
-  have h3 : 3 ∣ ℓ ^ f₀ + 1 := three_dvd_of_three_dvd_pow_three_add_one (hqq ▸ hq3)
+  have h3 : 3 ∣ ℓ ^ f₀ + 1 := uni_three_dvd_of_cube (hqq ▸ hq3)
   have hq₀5 : 5 ≤ ℓ ^ f₀ := by
     have : 2 ≤ ℓ ^ f₀ := by
       have hf₀ : 1 ≤ f₀ := by have := h.one_le; omega

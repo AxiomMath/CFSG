@@ -1,6 +1,11 @@
 module
 
 public import CFSG.ClassicalGroups.SpecialLinear.TvModGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
+import Mathlib.LinearAlgebra.Matrix.Dual
 
 public section
 
@@ -103,7 +108,7 @@ theorem exists_tv_eq_commutatorElement (hn : 5 ≤ n) {v φ w ψ : Fin n → ZMo
     exact LinearMap.mem_ker.mp (hfle (Submodule.subset_span (by simp)))
   have hχu : χ ⬝ᵥ u = 1 := by
     rw [hχdot]
-    exact zmodTwo_eq_one_of_ne_zero hfu
+    exact zmod_two_eq_one hfu
   have hy : tv w χ * tv u ψ * tv w χ = tv (u + w) ψ := by
     have := conj_tv (tv w χ) u ψ
     rw [tv_inv_eq_self, tv_mulVec hχw, contra_tv_of_dotProduct_eq_zero hψw, hχu, one_smul] at this
@@ -127,19 +132,8 @@ theorem commutator_tvCore (hn : 5 ≤ n) (v₀ φ₀ : Fin n → ZMod 2) :
     exact Subgroup.commutator_mem_commutator (subset_tvCore v₀ φ₀ ⟨u, χ, hφu, hχv, hχu, rfl⟩)
       (subset_tvCore v₀ φ₀ ⟨u', ψ, hφu', hψv, hψu', rfl⟩)
 
-private theorem eq_of_add_eq_zero' {x y : Fin n → ZMod 2} (h : x + y = 0) : x = y := by
-  rw [add_eq_zero_iff_eq_neg, ZModModule.neg_eq_self] at h
-  exact h
-
 private theorem eq_add_of_add_eq {x y z : Fin n → ZMod 2} (h : x + y = z) : x = y + z := by
   rw [← h, add_left_comm, ZModModule.add_self, add_zero]
-
-private theorem comm_of_sq_eq_one {G : Type*} [Group G] {A : Subgroup G}
-    (hA : ∀ a ∈ A, a * a = 1) {a b : G} (ha : a ∈ A) (hb : b ∈ A) : a * b = b * a := by
-  have h1 : (a * b)⁻¹ = a * b := inv_eq_of_mul_eq_one_right (hA _ (A.mul_mem ha hb))
-  rw [_root_.mul_inv_rev, inv_eq_of_mul_eq_one_right (hA a ha),
-    inv_eq_of_mul_eq_one_right (hA b hb)] at h1
-  exact h1.symm
 
 private theorem eq_of_forall_dotProduct_eq_zero {v w y : Fin n → ZMod 2}
     (h : ∀ χ : Fin n → ZMod 2, χ ⬝ᵥ v = 0 → χ ⬝ᵥ w = 0 → χ ⬝ᵥ y = 0) :
@@ -307,7 +301,7 @@ private theorem exists_tv_mem_of_not_mem_pointGroup (hn : 5 ≤ n) {v₀ φ₀ :
     {a : SpecialLinearGroup (Fin n) (ZMod 2)} (ha : a ∈ A) (hna : a ∉ pointGroup v₀) :
     ∃ u : Fin n → ZMod 2, u ≠ 0 ∧ u ≠ v₀ ∧ φ₀ ⬝ᵥ u = 0 ∧ tv u φ₀ ∈ A := by
   have hsq := hA a ha
-  obtain ⟨hav, hcφ⟩ := fix_of_commute hv₀ hφ₀ h₀ (comm_of_sq_eq_one hA ha hτ)
+  obtain ⟨hav, hcφ⟩ := fix_of_commute hv₀ hφ₀ h₀ (comm_of_sq hA ha hτ)
   have h2 : ∀ u ψ : Fin n → ZMod 2, φ₀ ⬝ᵥ u = 0 → ψ ⬝ᵥ v₀ = 0 → ψ ⬝ᵥ u = 0 →
       ψ ⬝ᵥ ((a : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ u) = 0 :=
     fun u ψ h1 h2 h3 => dotProduct_mulVec_eq_zero hA hY ha h1 h2 h3
@@ -315,7 +309,7 @@ private theorem exists_tv_mem_of_not_mem_pointGroup (hn : 5 ≤ n) {v₀ φ₀ :
     by_contra hcon
     refine hna (mem_pointGroup_of_contra_eq hv₀ hav fun ψ hψ => ?_)
     rcases contra_add_cases hsq hcφ h2 hψ with h | h
-    · exact eq_of_add_eq_zero' h
+    · exact vec_eq_of_add_eq_zero h
     · exact absurd ⟨ψ, hψ, h⟩ hcon
   obtain ⟨i, hi⟩ := exists_apply_eq_one_of_ne_zero hv₀
   obtain ⟨μ, hμ⟩ := exists_form_apply a i
@@ -324,7 +318,7 @@ private theorem exists_tv_mem_of_not_mem_pointGroup (hn : 5 ≤ n) {v₀ φ₀ :
   have hψu : ψ ⬝ᵥ u = 0 := by rw [dotProduct_comm]; exact hu2
   have hau : (a : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ u = u := by
     rcases mulVec_add_cases hav h2 hφu with h | h
-    · exact eq_of_add_eq_zero' h
+    · exact vec_eq_of_add_eq_zero h
     · have h4 := hμ u
       rw [h, hi, dotProduct_comm, hu3] at h4
       exact absurd h4 zero_ne_one
@@ -391,8 +385,8 @@ private theorem false_of_mem_of_mem {v₀ φ₀ u χ : Fin n → ZMod 2} (hv₀ 
     (hu0 : u ≠ 0) (huv : u ≠ v₀) (hφu : φ₀ ⬝ᵥ u = 0) (hτu : tv u φ₀ ∈ A)
     (hχ0 : χ ≠ 0) (hχφ : χ ≠ φ₀) (hχv : χ ⬝ᵥ v₀ = 0) (hτχ : tv v₀ χ ∈ A) : False := by
   have hχu : χ ⬝ᵥ u = 0 :=
-    dotProduct_eq_zero_of_commute hv₀ hφ₀ h₀ hχv hφu (comm_of_sq_eq_one hA hτu hτχ)
-  obtain ⟨ψ, hψv, hψu⟩ := exists_dotProduct_eq_zero_eq_one hu0 huv
+    dotProduct_eq_zero_of_commute hv₀ hφ₀ h₀ hχv hφu (comm_of_sq hA hτu hτχ)
+  obtain ⟨ψ, hψv, hψu⟩ := exists_dot_zero_one hu0 huv
   obtain ⟨x, hφx, hψx, hχx⟩ : ∃ x : Fin n → ZMod 2, φ₀ ⬝ᵥ x = 0 ∧ ψ ⬝ᵥ x = 0 ∧ χ ⬝ᵥ x ≠ 0 := by
     by_contra hcon'
     have hcon : ∀ x : Fin n → ZMod 2, φ₀ ⬝ᵥ x = 0 → ψ ⬝ᵥ x = 0 → χ ⬝ᵥ x = 0 :=
@@ -407,7 +401,7 @@ private theorem false_of_mem_of_mem {v₀ φ₀ u χ : Fin n → ZMod 2} (hv₀ 
   have h1 := hY _ (mem_tvCoreGen.mpr ⟨x, ψ, hφx, hψv, hψx, rfl⟩) _ hτu
   rw [conj_tv, tv_mulVec hψx, contra_tv_of_dotProduct_eq_zero hφx, hψu, one_smul] at h1
   have h2 : χ ⬝ᵥ (u + x) = 0 := dotProduct_eq_zero_of_commute hv₀ hφ₀ h₀ hχv
-    (by rw [dotProduct_add, hφu, hφx, add_zero]) (comm_of_sq_eq_one hA h1 hτχ)
+    (by rw [dotProduct_add, hφu, hφx, add_zero]) (comm_of_sq hA h1 hτχ)
   rw [dotProduct_add, hχu, zero_add] at h2
   exact hχx h2
 
@@ -420,8 +414,8 @@ theorem le_pointGroup_or_le_hyperplaneGroup (hn : 5 ≤ n) {v₀ φ₀ : Fin n �
   by_contra hcon
   rw [not_or] at hcon
   obtain ⟨hna, hnb⟩ := hcon
-  obtain ⟨a, ha, ha'⟩ := IsConcreteLE.not_le_iff_exists.mp hna
-  obtain ⟨b, hb, hb'⟩ := IsConcreteLE.not_le_iff_exists.mp hnb
+  obtain ⟨a, ha, ha'⟩ := not_le_iff_exists_mem_notMem.mp hna
+  obtain ⟨b, hb, hb'⟩ := not_le_iff_exists_mem_notMem.mp hnb
   obtain ⟨u, hu0, huv, hφu, hτu⟩ :=
     exists_tv_mem_of_not_mem_pointGroup hn hv₀ hφ₀ h₀ hA hτ hY ha ha'
   obtain ⟨χ, hχ0, hχφ, hχv, hτχ⟩ :=

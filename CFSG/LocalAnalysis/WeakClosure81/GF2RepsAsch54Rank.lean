@@ -7,16 +7,14 @@ import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 import CFSG.GroupTheory.SteinbergBKOddNoncyclicRankTwo
 import CFSG.HardMathSupport.Malle.OvergroupTransport.Transport
 import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.HardMathSupport.Malle.OvergroupTransport.Transport
 
 public section
 
 namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.Quasithin CFSG.Open Subgroup
-
-theorem pRank_map_subtype {Q : Type} [Group Q] [Finite Q] {H : Subgroup Q} (X : Subgroup ↥H)
-    (p : ℕ) : CFSG.Open.pRank p (X.map H.subtype) = CFSG.Open.pRank p X :=
-  CFSG.HardMathSupport.Malle.OvergroupTransport.pRank_map_of_injective p H.subtype_injective X
 
 theorem two_le_pRank_of_le_map {K Y : Type} [Group K] [Group Y] [Finite K] [Finite Y]
     (φ : K →* Y) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {X : Subgroup K} {Xb : Subgroup Y}
@@ -62,11 +60,6 @@ theorem two_le_pRank_of_le_map {K Y : Type} [Group K] [Group Y] [Finite K] [Fini
   obtain ⟨b, rfl⟩ := MonoidHom.mem_range.1 hy
   exact (Subgroup.mem_inf.1 ((b : ↥(S : Subgroup ↥W)) : ↥W).2).1
 
-private theorem commutator_top_eq_top {Z : Type} [Group Z] [IsSimpleGroup Z]
-    (hnab : ∃ a b : Z, a * b ≠ b * a) : ⁅(⊤ : Subgroup Z), (⊤ : Subgroup Z)⁆ = ⊤ := by
-  have := (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnab).1.1
-  exact Subgroup.commutator_eq_self
-
 theorem three_lt_pRank_perfectCore_of_section (h22 : Asch2_2Simple)
     {Q : Type} [Group Q] [Finite Q] {H X : Subgroup Q} (hK : CFSG.Open.IsKGroup ↥H) (hXH : X ≤ H)
     {Z : Type} [Group Z] [Finite Z] [IsSimpleGroup Z] (hnab : ∃ a b : Z, a * b ≠ b * a)
@@ -102,7 +95,7 @@ theorem three_lt_pRank_perfectCore_of_section (h22 : Asch2_2Simple)
     refine ⟨e.symm a, e.symm b, fun h => hab ?_⟩
     simpa using congrArg e h
   have hrk₀ : CFSG.Open.pRank p (⊤ : Subgroup ↥(perfectCore H)) ≤ 3 := by
-    rw [← pRank_map_subtype, Subgroup.map_top, Subgroup.range_subtype]
+    rw [← RankThreeUC.S15.pRank_map_subtype, Subgroup.map_top, Subgroup.range_subtype]
     exact hle
   have hZe : CFSG.Open.pRank p (⊤ : Subgroup (↥H₀ ⧸ f₀.ker)) =
       CFSG.Open.pRank p (⊤ : Subgroup Z) :=

@@ -46,65 +46,6 @@ theorem normalizer_le_normalizer_omegaOneCenterE (p : ℕ) (U : Subgroup G) :
     _ = g * (x * (g⁻¹ * u * g)) * g⁻¹ := by rw [h]
     _ = g * x * g⁻¹ * u := by group
 
-theorem normalizer_le_of_isAGLQ_escape {p : ℕ} {P : Sylow p G} {M H R U : Subgroup G}
-    (hext : D1Escape p P M H R) (hU : IsAGLQ p M U) :
-    Subgroup.normalizer (U : Set G) ≤ M := by
-  classical
-  have hp := hext.prime
-  have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨hUM, hUp, hU3⟩ := hU
-  have rank3 : 3 ≤ Open.pRank p U → Subgroup.normalizer (U : Set G) ≤ M := by
-    intro h3
-    obtain ⟨m, hm, hUP⟩ := exists_conj_le hext.sylow_le hUp hUM
-    exact (normalizer_le_weakCore p hUP (by omega)
-      (h3.trans (CFSG.SectionRank.pRank_mono hp.one_lt le_sup_left))).trans
-      (weakCore_conj_le hp hext.weakCore_le hm)
-  by_cases h3 : 3 ≤ Open.pRank p U
-  · exact rank3 h3
-  rcases hU3 with h | ⟨E, hEU, hEab, hEc, hΓ⟩
-  · exact absurd (by rwa [CFSG.SectionRank.pRank_coe_eq_openPRank] at h) h3
-  set F := omegaOneCenterE p U with hF
-  have hFE : F ≤ E := by
-    rintro x ⟨hx, hxc, hxp⟩
-    by_contra hxE
-    obtain ⟨hab, hcard⟩ := CFSG.Goldschmidt.Sec82.isElemAbelian_sup_zpowers hp hEc hEab.2 hxp hxE
-      (fun e he => hxc e (hEU he))
-    exact h3 (le_csSup (pRank_bddAbove p hp U)
-      ⟨_, sup_le hEU ((Subgroup.zpowers_le).mpr hx), hab, hcard⟩)
-  have : Nontrivial U := by
-    have h1 : 1 < Nat.card U := by
-      have := Subgroup.card_le_of_le hEU
-      have hp2 : 1 < p ^ 2 := Nat.one_lt_pow (by norm_num) hp.one_lt
-      omega
-    exact Finite.one_lt_card_iff_nontrivial.mp h1
-  have := hUp.center_nontrivial
-  obtain ⟨n, hn, hcn⟩ := (hUp.to_subgroup (Subgroup.center U)).nontrivial_iff_card.mp inferInstance
-  obtain ⟨z, hz⟩ := exists_prime_orderOf_dvd_card' p (G := Subgroup.center U)
-    (by rw [hcn]; exact dvd_pow_self p hn.ne')
-  set x : G := ((z : U) : G) with hx
-  have hxF : x ∈ F := by
-    refine ⟨(z : U).2, fun u hu => ?_, ?_⟩
-    · have := Subgroup.mem_center_iff.mp z.2 ⟨u, hu⟩
-      exact congrArg Subtype.val this
-    · have : z ^ p = 1 := by rw [← hz]; exact pow_orderOf_eq_one z
-      have := congrArg (fun w : Subgroup.center U => ((w : U) : G)) this
-      simpa [hx] using this
-  have hx1 : x ≠ 1 := by
-    intro h
-    have : z = 1 := Subtype.ext (Subtype.ext (by simpa [hx] using h))
-    rw [this, orderOf_one] at hz
-    exact hp.one_lt.ne hz
-  have hF1 : 1 ≤ Open.pRank p F := by
-    have hxp : x ^ p = 1 := hxF.2.2
-    refine le_csSup (pRank_bddAbove p hp F) ⟨Subgroup.zpowers x, (Subgroup.zpowers_le).mpr hxF,
-      ⟨inferInstance, fun y hy => ?_⟩, ?_⟩
-    · obtain ⟨k, rfl⟩ := hy
-      simp only
-      rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hxp, one_zpow]
-    · rw [Nat.card_zpowers, orderOf_eq_prime hxp hx1, pow_one]
-  exact (normalizer_le_normalizer_omegaOneCenterE p U).trans
-    ((le_sSup ⟨F, hFE, hF1, rfl⟩ : Subgroup.normalizer (F : Set G) ≤ GLBCore p 1 E).trans hΓ)
-
 theorem isSylowIn_of_isSylowIn_inf {p : ℕ} [hp : Fact p.Prime] {M H R : Subgroup G}
     (hR : IsSylowIn p R (H ⊓ M)) (hN : Subgroup.normalizer (R : Set G) ≤ M) : IsSylowIn p R H := by
   obtain ⟨S, hS, hRS⟩ := exists_isSylowIn_ge p (hR.le.trans inf_le_left) hR.isPGroup
@@ -118,7 +59,7 @@ theorem isSylowIn_of_isSylowIn_inf {p : ℕ} [hp : Fact p.Prime] {M H R : Subgro
     have : (⟨s, hs⟩ : ↥S) ∈ R.subgroupOf S := htop ▸ Subgroup.mem_top _
     exact Subgroup.mem_subgroupOf.mp this
   obtain ⟨y, hyN, hyR⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (G := ↥S) _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent (G := ↥S) _ hlt)
   have hyNG : (y : G) ∈ Subgroup.normalizer (R : Set G) := by
     rw [Subgroup.mem_normalizer_iff]
     intro r
@@ -158,7 +99,7 @@ theorem isSylowIn_H_of_cfg {P : Sylow 3 G} {M H Q : Subgroup G}
     {R : Subgroup G} (hR : IsSylowIn 3 R (H ⊓ M)) (hQR : Q ≤ R) : IsSylowIn 3 R H := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨H₁, R₁, hesc⟩ := hd.escape
-  exact isSylowIn_of_isSylowIn_inf hR (normalizer_le_of_isAGLQ_escape hesc
+  exact isSylowIn_of_isSylowIn_inf hR (normalizer_le_of_isAGLQ_of_escape hesc
     (isAGLQ_of_le hd.base hQR (hR.le.trans inf_le_right) hR.isPGroup))
 
 theorem agl81TenNineOneThreeCfg_of' (hNX3 : D1NoXBlock3 G) (h98 : AGL81NineEightFour G)
@@ -177,7 +118,7 @@ theorem agl81TenNineOneThreeCfg_cert'
     (hList : AGL81TenNineOneThreeListCfg G) (hKF : KFactCaseIThreeShape)
     (hE : Asc81bASevenPLRankNX) (h93 : Asc81bNineThree) : AGL81TenNineOneThreeCfg G :=
   agl81TenNineOneThreeCfg_of' hNX3 h98 hRk3 hNorm hList hKF hE
-    (asc81bEightSix_of_bhs bhsLocalCStar_proved) h93
+    (CFSG.AGLEmbedding.asc81bEightSix_of_tenThree bhsLocalCStar_proved) h93
     fun q hv _ => CFSG.RankThree.PartTwo.Sec11.KSListsProof.card_G2_carrier q hv
 
 end CFSG.LocalAnalysis.RankThreeTheoremC

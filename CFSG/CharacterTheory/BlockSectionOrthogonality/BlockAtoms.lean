@@ -8,18 +8,6 @@ public section
 open CFSG
 namespace CFSG.BlockSectionOrthogonality.Helpers
 
-theorem localRing_sub_mem (m : Ideal BlocksAlgInt) (hm : m.IsMaximal)
-    {left right : ℂ} (hLeft : left ∈ BlocksLocalRing m)
-    (hRight : right ∈ BlocksLocalRing m) : left - right ∈ BlocksLocalRing m := by
-  rw [sub_eq_add_neg]
-  exact localRing_add_mem m hm hLeft (localRing_neg_mem m hRight)
-
-theorem localRing_sum_mem (m : Ideal BlocksAlgInt) (hm : m.IsMaximal)
-    {index : Type*} (indices : Finset index) (value : index → ℂ)
-    (hValue : ∀ index ∈ indices, value index ∈ BlocksLocalRing m) :
-    ∑ index ∈ indices, value index ∈ BlocksLocalRing m := by
-  exact (localCoefficientSubring m hm).sum_mem hValue
-
 theorem groupAlgebra_mul_coeff_mem_localRing (m : Ideal BlocksAlgInt) (hm : m.IsMaximal)
     {G : Type} [Group G] [Fintype G] (left right : MonoidAlgebra ℂ G)
     (hLeft : ∀ element, left.coeff element ∈ BlocksLocalRing m)
@@ -27,9 +15,9 @@ theorem groupAlgebra_mul_coeff_mem_localRing (m : Ideal BlocksAlgInt) (hm : m.Is
     (left * right).coeff element ∈ BlocksLocalRing m := by
   classical
   rw [MonoidAlgebra.coeff_mul_apply_left, Finsupp.sum_fintype _ _ (by simp)]
-  apply localRing_sum_mem m hm
+  apply BrauerThirdMainTheorem.Helpers.localRing_sum m hm
   intro index hIndex
-  exact localRing_mul_mem m hm (hLeft index) (hRight (index⁻¹ * element))
+  exact BrauerThirdMainTheorem.Helpers.localRing_mul m hm (hLeft index) (hRight (index⁻¹ * element))
 
 theorem admissible_all (m : Ideal BlocksAlgInt) (hm : m.IsMaximal)
     (G : Type) [Group G] [Finite G] : BlocksAdmissible m G (BlocksIrr G) := by
@@ -42,8 +30,8 @@ theorem admissible_all (m : Ideal BlocksAlgInt) (hm : m.IsMaximal)
   change (Finsupp.single (1 : G) (1 : ℂ)) element ∈ _
   rw [Finsupp.single_apply]
   split_ifs
-  · exact localRing_one_mem m hm
-  · exact localRing_zero_mem m hm
+  · exact BrauerThirdMainTheorem.Helpers.localRing_one m hm
+  · exact BrauerThirdMainTheorem.Helpers.localRing_zero m hm
 
 theorem admissible_inter (m : Ideal BlocksAlgInt) (hm : m.IsMaximal)
     (G : Type) [Group G] [Finite G] {left right : Set (G → ℂ)}
@@ -76,8 +64,8 @@ theorem admissible_complement (m : Ideal BlocksAlgInt) (hm : m.IsMaximal)
   intro element
   rw [← setIdempotent_coeff _ (irreducibles_finite G).sdiff,
     setIdempotent_diff _ _ (irreducibles_finite G) hFinite (Set.Subset.refl _) hCharacters.1,
-    MonoidAlgebra.coeff_sub, Finsupp.sub_apply, setIdempotent_coeff, setIdempotent_coeff]
-  exact localRing_sub_mem m hm ((admissible_all m hm G).2 element) (hCharacters.2 element)
+    MonoidAlgebra.coeff_sub, sub_apply, setIdempotent_coeff, setIdempotent_coeff]
+  exact BrauerThirdMainTheorem.Helpers.localRing_sub m hm ((admissible_all m hm G).2 element) (hCharacters.2 element)
 
 theorem admissible_finiteIntersection (m : Ideal BlocksAlgInt) (hm : m.IsMaximal)
     (G : Type) [Group G] [Finite G] (family : Finset (Set (G → ℂ)))

@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.Spor.RawTree
 public import CFSG.Certificates.Kernel.Spor.RawSlSound
 public import CFSG.Certificates.Kernel.Spor.RawDefs
 public import CFSG.Monster.B.Co2.PermArr
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -106,22 +107,6 @@ theorem schB_of_sl {n w m nw nb kS BP i NS CH : Nat} {S SI LR ST : Nat → Nat}
   rw [strictB_eq, e] at h1
   exact bIf_of_true (Nat.blt_eq ▸ hh) h1
 
-theorem isInvA_of_rep {n : Nat} {t r : Array Nat} {g : Equiv.Perm (Fin n)} (ht : Rep n t g)
-    (hr : Rep n r g⁻¹) : isInvA n t r = true := by
-  unfold isInvA
-  rw [allLt_iff]
-  intro i hi
-  rw [ht.apply hi, hr (g ⟨i, hi⟩)]
-  simp
-
-theorem invCand_eq_foldl (n : Nat) (t : Array Nat) :
-    invCand n t = (List.range n).foldl (fun r i => r.set! t[i]! i) (Array.replicate n 0) := by
-  unfold invCand
-  simp only [Id.run, Std.Legacy.Range.forIn_eq_forIn_range', List.forIn_pure_yield_eq_foldl,
-    Std.Legacy.Range.size]
-  simp only [Nat.sub_zero, Nat.add_sub_cancel, Nat.div_one, bind_pure, List.range_eq_range']
-  rfl
-
 theorem rep_invCand {n : Nat} {t : Array Nat} {g : Equiv.Perm (Fin n)} (ht : Rep n t g) :
     Rep n (invCand n t) g⁻¹ := by
   have key : ∀ k ≤ n, ((List.range k).foldl (fun r i => r.set! t[i]! i)
@@ -149,7 +134,7 @@ theorem rep_invCand {n : Nat} {t : Array Nat} {g : Equiv.Perm (Fin n)} (ht : Rep
       · rw [Array.getElem!_set!_self _ _ _ (by rw [hs]; exact htk)]
   intro x
   obtain ⟨hs, hi⟩ := key n le_rfl
-  rw [invCand_eq_foldl]
+  rw [KC.YModel.Sem.invCand_eq_foldl]
   have e : t[(g⁻¹ x : Fin n).val]! = x.val := by
     rw [ht.apply (g⁻¹ x).2]
     simp
@@ -192,32 +177,22 @@ theorem eqA_self {n : Nat} (a : Array Nat) : eqA n a a = true := by
     tr[0]! = idA n ∧ ∀ k, 0 < k → k < pts.size →
       par[k]! < k ∧ lab[k]! < steps.size ∧ tr[k]! = compA n steps[lab[k]!]! tr[par[k]!]!
 
-theorem push_get_lt {α : Type} [Inhabited α] {xs : Array α} {x : α} {i : Nat}
-    (h : i < xs.size) : (xs.push x)[i]! = xs[i]! := by
-  rw [getElem!_pos _ i (by simp; omega), getElem!_pos _ i h, Array.getElem_push_lt h]
-
-theorem push_get_eq {α : Type} [Inhabited α] {xs : Array α} {x : α} {i : Nat} (h : i = xs.size) :
-    (xs.push x)[i]! = x := by
-  subst h
-  rw [getElem!_pos _ _ (by simp)]
-  exact Array.getElem_push_eq
-
 theorem trInv_push {n : Nat} {steps : Array (Array Nat)} {pts par lab : Array Nat}
     {tr : Array (Array Nat)} (hI : TrInv n steps pts par lab tr) {h j y : Nat}
     (hh : h < pts.size) (hj : j < steps.size) :
     TrInv n steps (pts.push y) (par.push h) (lab.push j) (tr.push (compA n steps[j]! tr[h]!)) := by
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hI
   refine ⟨by simp [h1], by simp [h2], by simp [h3], by simp, ?_, fun k hk0 hk => ?_⟩
-  · rw [push_get_lt (by omega)]
+  · rw [ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt (by omega)]
     exact h5
   · rw [Array.size_push] at hk
     rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hlt | e
     · obtain ⟨a1, a2, a3⟩ := h6 k hk0 hlt
-      rw [push_get_lt (by omega), push_get_lt (by omega), push_get_lt (by omega),
-        push_get_lt (by omega)]
+      rw [ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt (by omega), ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt (by omega), ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt (by omega),
+        ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt (by omega)]
       exact ⟨a1, a2, a3⟩
-    · rw [push_get_eq (by omega), push_get_eq (by omega), push_get_eq (by omega),
-        push_get_lt (by omega)]
+    · rw [SporSch.RuOrbKS.push_atR (by omega), SporSch.RuOrbKS.push_atR (by omega), SporSch.RuOrbKS.push_atR (by omega),
+        ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2.pr2_getElem!_push_lt (by omega)]
       exact ⟨by omega, hj, rfl⟩
 
 theorem levelTrOK_of_inv {n : Nat} {steps : Array (Array Nat)} {pts pos par lab : Array Nat}
@@ -300,3 +275,78 @@ theorem rawLevels_get {n : Nat} {S : Array (Array Nat)} {base : Array Nat} {i : 
 end CFSG.KS.Raw
 
 end
+
+namespace CertificateChecks.KernelSporSch.Rank4193
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+set_option maxRecDepth 400000
+
+public theorem exists_of_allN_false {n : Nat} {f : Nat → Bool} (h : allN n f = false) :
+    ∃ i < n, f i = false := by
+  by_contra hc
+  have : allN n f = true := CFSG.KS.Raw.allN_of_forall fun i hi => by
+    cases hf : f i
+    · exact absurd ⟨i, hi, hf⟩ hc
+    · rfl
+  rw [h] at this
+  exact absurd this (by decide)
+
+end CertificateChecks.KernelSporSch.Rank4193
+
+namespace CFSG.KC.Misc.RuInv.P
+open CFSG.KS
+
+public theorem _root_.CFSG.KS.SporSch.heoMask (w : Nat) : mask w = 2 ^ w - 1 := by
+  unfold mask
+  change 1 <<< w - 1 = _
+  rw [Nat.shiftLeft_eq, Nat.one_mul]
+
+end CFSG.KC.Misc.RuInv.P
+
+namespace CertificateChecks.KernelSpor.Fi24C
+open CFSG.KC.Enum
+open CFSG.KS
+open CFSG.KS.Raw
+set_option maxRecDepth 400000
+
+public theorem ct_of_sl {N NS CH : Nat} {f : Nat → Bool} (hN : N ≤ NS * CH)
+    (hs : ∀ s < NS, allN CH (fun d => strictB (Nat.add (s * CH) d) (fun i =>
+      bIf(Nat.blt i N, f i, true))) = true) : ∀ i < N, f i = true := by
+  intro i hi
+  obtain ⟨hCH, hsk, e⟩ := slice_cover hN hi
+  have h1 := allN_spec (hs (i / CH) hsk) (i % CH) (Nat.mod_lt _ hCH)
+  rw [strictB_eq, e] at h1
+  exact bIf_of_true (Nat.blt_eq ▸ hi) h1
+
+end CertificateChecks.KernelSpor.Fi24C
+
+namespace CertificateChecks.KernelRuFive
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.Monster.B.Co2
+open CFSG.Monster.B.Co2.Native
+set_option maxRecDepth 400000
+
+public theorem eqA_self' (t : Array Nat) : eqA 4060 t t = true := CFSG.KS.Raw.eqA_self t
+
+end CertificateChecks.KernelRuFive
+
+namespace CFSG.KC.Misc.RuInv.P
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.Monster.B.Co2
+open CFSG.Monster.B.Co2.Native
+
+public theorem isInvA_invCand {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : Rep n t g) :
+    isInvA n t (invCand n t) = true := by
+  unfold isInvA
+  rw [allLt_iff]
+  intro i hi
+  have hr := CFSG.KS.Raw.rep_invCand ht
+  rw [Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq, ht.apply hi]
+  refine ⟨(g ⟨i, hi⟩).2, ?_⟩
+  rw [hr.apply (g ⟨i, hi⟩).2]
+  simp
+
+end CFSG.KC.Misc.RuInv.P

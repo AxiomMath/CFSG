@@ -73,7 +73,7 @@ theorem transOn_of_not_three_dvd {A : Subgroup G} {LB : Subgroup G → Subgroup 
     Nat.prime_two hA3 hY3 hY.2 hSs hTs hAS hAT
   have hCYA : Y ⊓ Subgroup.centralizer (A : Set G) ≤ xA A := by
     refine le_pPrimeCoreOf_centralizer hbot (mem_scriptQ_of_le hYQ inf_le_left ?_) inf_le_right
-    exact le_normalizer_inf hY.2 (hAC.trans Subgroup.le_normalizer)
+    exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hY.2 (hAC.trans Subgroup.le_normalizer)
   exact ⟨x, ⟨hCYA hx, (Subgroup.mem_inf.mp hx).1⟩, hxT⟩
 
 theorem rank3II_14_11_3_strong_of {A : Subgroup G} {LB : Subgroup G → Subgroup G} (hA : IsE27 A)
@@ -93,7 +93,7 @@ theorem transOn_of_transOn_top {A : Subgroup G} {LB : Subgroup G → Subgroup G}
     obtain ⟨S', hSS', hS'⟩ := Finite.exists_le_maximal
       (p := (· ∈ scriptQPi A LB ⊤ (piOf 2))) (a := S) ⟨⟨hS.prop.1.1, le_top⟩, hS.prop.2⟩
     have hmem : S' ⊓ Y ∈ scriptQPi A LB Y (piOf 2) :=
-      ⟨⟨mem_scriptQ_of_le hS'.prop.1.1 inf_le_left (le_normalizer_inf hS'.prop.1.1.1.2.2 hAY),
+      ⟨⟨mem_scriptQ_of_le hS'.prop.1.1 inf_le_left (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hS'.prop.1.1.1.2.2 hAY),
           inf_le_right⟩,
         fun q hq => hS'.prop.2 q (hq.trans (Subgroup.card_dvd_of_le inf_le_left))⟩
     exact ⟨S', hS', hS.eq_of_le hmem (le_inf hSS' hS.prop.1.2)⟩
@@ -105,6 +105,6 @@ theorem transOn_of_transOn_top {A : Subgroup G} {LB : Subgroup G → Subgroup G}
   have hxY : x ∈ Subgroup.normalizer (Y : Set G) := Subgroup.le_normalizer (hXY hxX)
   refine ⟨x, ⟨hxX, hXY hxX⟩, ?_⟩
   rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj x).injective, ← hxT,
-    Late.map_conj_eq_of_mem_normalizer hxY]
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hxY]
 
 end CFSG.RankThree.PartTwo.Sec14

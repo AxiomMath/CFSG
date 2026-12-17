@@ -29,7 +29,7 @@ theorem map_baseChangeGL_toralCentralizer
     (toralCentralizer τ K b).map (baseChangeGL ι) =
       (adjointGroup τ K).map (baseChangeGL ι) ⊓
         Subgroup.centralizer {rootDiagUnit τ fun i => Units.map ι.toMonoidHom (b i)} := by
-  rw [← baseChangeGL_rootDiagUnit]
+  rw [← SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
   ext y
   simp only [Subgroup.mem_inf, Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff]
   constructor
@@ -131,7 +131,7 @@ theorem G2_F4_E6_E8_rational_inner_diagonal_involution_fixed_p_components
   obtain ⟨-, -, hRN, -⟩ := exceptional_Lang_Frobenius_fixed_derived_root_group τ K hK L
     (iterateFrobenius L p n) (fun c => by
       rw [iterateFrobenius_def, Nat.card_eq_fintype_card, hcard])
-  have hHh : H.map (MulAut.conj h).toMonoidHom = H := map_conj_eq_of_mem_normalizer (hRN hhR)
+  have hHh : H.map (MulAut.conj h).toMonoidHom = H := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hRN hhR)
   have hCh : (H ⊓ Subgroup.centralizer {x}).map (MulAut.conj h).toMonoidHom =
       H ⊓ Subgroup.centralizer {rootDiagUnit τ a} := by
     rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj h).injective, hHh,

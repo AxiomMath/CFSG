@@ -2,7 +2,11 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.Fi22TwoBGens
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.ExtraspecialAction
-public import Certificates.Certificate450106
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Data.ZMod.Basic
+import Certificates.Kernel.Sporadic.Fi22.Q450106
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -36,10 +40,6 @@ theorem nondegenerate_cMat : Nondegenerate cMat := .of_mul_eq_one cMat_mul_self
 
 @[expose] def actMat (k : Fin 10) : Matrix (Fin 10) (Fin 10) (ZMod 2) := Matrix.of fun i j =>
   actVec k j i
-
-theorem getElem!_ofFn_arr {α : Type} [Inhabited α] {m : ℕ} (f : Fin m → α) {i : ℕ}
-    (hi : i < m) : (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos (Array.ofFn f) i (by simpa using hi), Array.getElem_ofFn]
 
 theorem rep_tPowA {t : Array ℕ} {T : Equiv.Perm (Fin 3510)} (hT : Rep 3510 t T) (b : Bool) :
     Rep 3510 (tPowA t b) (T ^ (if b then 1 else 0 : ZMod 2).val) := by
@@ -146,17 +146,17 @@ theorem checkQ_spec
     Array.ofFn (n := 10) fun j => wordA 3510 S Si (qWords.getD j []) with hqa
   have hSrep : ∀ k : Fin 10, Rep 3510 S[(k : ℕ)]! (cGen k) := by
     intro k
-    rw [hS, getElem!_ofFn_arr _ k.2]
+    rw [hS, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ k.2]
     exact rep_genArr k
   have hSirep : ∀ k : Fin 10, Rep 3510 Si[(k : ℕ)]! (cGen k)⁻¹ := by
     intro k
     have hk : (k : ℕ) < S.size := by simp [hS]
     rw [hSi, getElem!_pos (S.map (invCand 3510)) (k : ℕ) (by simpa using hk), Array.getElem_map,
-      ← getElem!_pos S (k : ℕ) hk, hS, getElem!_ofFn_arr _ k.2]
+      ← getElem!_pos S (k : ℕ) hk, hS, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ k.2]
     exact rep_fi22CentPerm_inv (cLine_lt k)
   have hqrep : ∀ j : Fin 10, Rep 3510 qa[(j : ℕ)]! (qGen j) := by
     intro j
-    rw [hqa, getElem!_ofFn_arr _ j.2]
+    rw [hqa, GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ j.2]
     exact rep_wordA (gs := fun h => fi22CentPerm (cLine h)) (j := 10)
       (fun h hh => hSrep ⟨h, hh⟩) (fun h hh => hSirep ⟨h, hh⟩) _ (lettersOK_qWords j.2 h1)
   obtain ⟨hz, hz1, hzc, hqq⟩ := relOK_spec rep_t1Arr hqrep h2
@@ -173,20 +173,20 @@ theorem qGen_mem_Qbar (j : Fin 10) : qGen j ∈ Qbar :=
 
 theorem rel_qGen :
     Rel t1 qGen cMat :=
-  (checkQ_spec Certificates.certificate450106).1
+  (checkQ_spec CertificateChecks.KernelSpor.Q450106.check).1
 
 theorem t1_ne_one :
     t1 ≠ 1 :=
-  (checkQ_spec Certificates.certificate450106).2.1
+  (checkQ_spec CertificateChecks.KernelSpor.Q450106.check).2.1
 
 theorem cGen_conj_qGen
     (k j : Fin 10) :
     cGen k * qGen j * (cGen k)⁻¹ = nf t1 qGen (actSgn k j) (actVec k j) :=
-  (checkQ_spec Certificates.certificate450106).2.2.1 k j
+  (checkQ_spec CertificateChecks.KernelSpor.Q450106.check).2.2.1 k j
 
 theorem cGen_comm_t1
     (k : Fin 10) : cGen k * t1 = t1 * cGen k :=
-  (checkQ_spec Certificates.certificate450106).2.2.2 k
+  (checkQ_spec CertificateChecks.KernelSpor.Q450106.check).2.2.2 k
 
 theorem injective_nf_qGen :
     Function.Injective (Function.uncurry (nf t1 qGen)) :=
@@ -286,7 +286,7 @@ theorem card_le_of_abelian
       zero_mem' := ⟨0, by rw [nf_zero_zero]; exact B.one_mem⟩
       smul_mem' := by
         rintro a v ⟨s, hs⟩
-        rcases zmod_two_cases a with rfl | rfl
+        rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one a with rfl | rfl
         · exact ⟨0, by rw [zero_smul, nf_zero_zero]; exact B.one_mem⟩
         · exact ⟨s, by rwa [one_smul]⟩ }
   have hW : ∀ v ∈ W, ∀ w ∈ W, bil cMat v w = 0 := by

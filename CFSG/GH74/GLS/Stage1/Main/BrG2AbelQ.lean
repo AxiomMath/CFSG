@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.IVK.Defs
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec8.GrpBasic
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -13,14 +15,6 @@ namespace CFSG.GH74.GLS.Stage1.Main
 section QG
 
 variable {m : ℕ}
-
-theorem abq_m_add_m : ((m : ℕ) : ZMod (2 * m)) + (m : ℕ) = 0 := by
-  have : ((m + m : ℕ) : ZMod (2 * m)) = 0 := by
-    have e : m + m = 2 * m := by omega
-    rw [e]
-    exact ZMod.natCast_self (2 * m)
-  push_cast at this
-  exact this
 
 theorem abq_a_comm_xa {i j : ZMod (2 * m)} (h : a j * xa i = xa i * a j) : j + j = 0 := by
   have h' : (xa (i - j) : QuaternionGroup m) = xa (i + j) := h
@@ -43,14 +37,14 @@ theorem abq_quad_cases [NeZero m] {m' : ℕ} (hm' : m = m' + m') {j : ZMod (2 * 
     have := congrArg (Nat.cast : ℕ → ZMod (2 * m)) hm'
     push_cast at this
     exact this
-  rcases (Thm3.Sec8.Basic.two_mul_eq_zero_iff (j + j)).1 h with h0 | h0
-  · rcases (Thm3.Sec8.Basic.two_mul_eq_zero_iff j).1 h0 with h1 | h1
+  rcases (add_self_eq_zero_iff (j + j)).1 h with h0 | h0
+  · rcases (add_self_eq_zero_iff j).1 h0 with h1 | h1
     · exact Or.inl h1
     · exact Or.inr (Or.inl h1)
   · have h1 : (j - (m' : ZMod (2 * m))) + (j - (m' : ZMod (2 * m))) = 0 := by
       rw [hcast] at h0
       linear_combination h0
-    rcases (Thm3.Sec8.Basic.two_mul_eq_zero_iff _).1 h1 with h2 | h2
+    rcases (add_self_eq_zero_iff _).1 h1 with h2 | h2
     · exact Or.inr (Or.inr (Or.inl (by linear_combination h2)))
     · exact Or.inr (Or.inr (Or.inr (by linear_combination h2)))
 
@@ -73,7 +67,7 @@ theorem abq_card_le_of_xa_mem {H : Subgroup (QuaternionGroup m)} {i : ZMod (2 * 
         have e : (xa i : QuaternionGroup m)⁻¹ = xa ((m : ZMod (2 * m)) + i) := rfl
         rw [e, xa_mul_xa]
         congr 1
-        linear_combination abq_m_add_m (m := m)
+        linear_combination n_add_n (n := m)
       rw [h2] at h1
       have h3 := hS _ h1
       simp only [Finset.coe_union, Finset.coe_image, Set.mem_union, Set.mem_image,
@@ -104,7 +98,7 @@ theorem abq_abelian_card [NeZero m] (hm : 3 ≤ m) {H : Subgroup (QuaternionGrou
   · obtain ⟨i, hi⟩ := hx
     have hS : ∀ j, a j ∈ H → j ∈ ({0, (m : ZMod (2 * m))} : Finset (ZMod (2 * m))) := by
       intro j hj
-      have := (Thm3.Sec8.Basic.two_mul_eq_zero_iff j).1 (abq_a_comm_xa (hH _ hj _ hi))
+      have := (add_self_eq_zero_iff j).1 (abq_a_comm_xa (hH _ hj _ hi))
       simpa using this
     have h4 := abq_card_le_of_xa_mem hi _ hS
     have h5 : ({0, (m : ZMod (2 * m))} : Finset (ZMod (2 * m))).card ≤ 2 := Finset.card_le_two
@@ -272,7 +266,7 @@ theorem abq_count_key [Finite X] {P₁ P₂ : Subgroup X} (hc : ∀ a ∈ P₁, 
   have hsup : B ⊔ P₂ = H ⊔ P₂ := by
     apply le_antisymm
     · refine sup_le (fun b hb => ?_) le_sup_right
-      obtain ⟨p, hp, q, hq, rfl⟩ := Thm3.Sec8.Basic.mem_sup_of_commute' hc (hB hb)
+      obtain ⟨p, hp, q, hq, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hc (hB hb)
       exact mul_mem (Subgroup.mem_sup_left (show p ∈ H from ⟨hp, q, hq, hb⟩))
         (Subgroup.mem_sup_right hq)
     · refine sup_le (fun p hp => ?_) le_sup_right

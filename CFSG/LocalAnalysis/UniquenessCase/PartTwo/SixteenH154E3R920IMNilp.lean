@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Nilpotent
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.Nilpotent
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -68,18 +69,6 @@ private theorem r920imn_commutator_commutator_eq_bot {Q : Type*} [Group Q] {A B 
     have hxa : ⁅x, a⁆ = 1 := by rw [← commutatorElement_inv, hpx, inv_one]
     rw [commutatorElement_inv_right, hxa]
     group
-
-private theorem r920imn_card_eq_one_of_isPGroup_of_coprime {A : Type*} [Group A] [Finite A]
-    {p : ℕ} [Fact p.Prime] (hA : IsPGroup p A) (hcop : Nat.Coprime p (Nat.card A)) :
-    Nat.card A = 1 := by
-  rcases hA.exists_card_eq with ⟨n, hn⟩
-  cases n with
-  | zero => simpa [Nat.card_eq_fintype_card] using hn
-  | succ n =>
-      have hpdvd : p ∣ Nat.card A := by
-        rw [hn]
-        exact ⟨p ^ n, by rw [pow_succ, mul_comm]⟩
-      exact absurd hpdvd ((Nat.Prime.coprime_iff_not_dvd Fact.out).mp hcop)
 
 theorem exists_pow_mem_of_commutator_action {r : ℕ} [Fact r.Prime] {U W T L : Subgroup G}
     (hTW : T ≤ W) (hWU : W ≤ U) (hUT : U ≤ normalizer (T : Set G))
@@ -214,11 +203,11 @@ theorem exists_pow_mem_of_commutator_action {r : ℕ} [Fact r.Prime] {U W T L : 
     dsimp only [P, R, P0, R0]
     rw [← Subgroup.map_sup]
     have htop : CFSG.pCore r ↥B ⊔ CFSG.pPrimeCore r ↥B = ⊤ :=
-      top_unique (CFSG.nilpotent_top_le_pCore_sup_pPrimeCore (Q := ↥B) (p := r) hBnil)
+      top_unique (GorensteinWalter.top_le_pCore_sup_pPrimeCore (Q := ↥B) (p := r) hBnil)
     rw [htop, Subgroup.map_top, Subgroup.range_subtype]
   have hR0A : R0 ≤ A.subgroupOf B := by
     have h1 : Nat.card (R0.map (QuotientGroup.mk' (A.subgroupOf B))) = 1 :=
-      r920imn_card_eq_one_of_isPGroup_of_coprime
+      card_eq_one_of_isPGroup_of_coprime
         (hBAp.to_subgroup (R0.map (QuotientGroup.mk' (A.subgroupOf B))))
         (Nat.Coprime.of_dvd_right (Subgroup.card_map_dvd R0 _)
           (CFSG.pPrimeCore_coprime_card (G := ↥B) (p := r)))

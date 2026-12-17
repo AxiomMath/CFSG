@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiProjFieldB
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -41,7 +42,7 @@ theorem rank3II_4_12 :
     ⟨hkind, f₀, hf, ψ, hψpow, g, hg, hσg⟩
   · exact absurd ⟨hy, hys⟩ (hσ y)
   obtain ⟨φ, hφ, hφ3⟩ := exists_frob hK hf
-  have hψ := eq_or_eq_sq_of_pow hφ hψpow
+  have hψ := eq_or_eq_sq_of_pow' hφ hψpow
   obtain ⟨e', he'⟩ := exists_normalized_fieldP hK hq hf hφ hφ3 hψ e (hA.1.2 σ hσA) hg hσg
   have hσB : σ ∉ L ⊔ Subgroup.centralizer (L : Set G) := by
     intro h

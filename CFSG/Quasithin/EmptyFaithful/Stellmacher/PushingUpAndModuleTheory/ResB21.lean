@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.ResB20
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_2
 
 public section
 
@@ -22,7 +24,7 @@ theorem eq_of_card_two_sub {A B C : Subgroup G} (hA : Nat.card A = 2) (hB : Nat.
     intro A B hA hCA hCB a ha
     by_cases h1 : a = 1
     · rw [h1]; exact B.one_mem
-    · have := eq_of_card_two hA ha (hCA c.2) h1 hc1'
+    · have := LieType.Multipliers.L34Upper.eq_of_card_two hA ha (hCA c.2) h1 hc1'
       rw [this]; exact hCB c.2
   exact le_antisymm (key hA hCA hCB) (key hB hCB hCA)
 

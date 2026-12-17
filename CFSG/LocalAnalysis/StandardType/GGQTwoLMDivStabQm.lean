@@ -1,5 +1,8 @@
 module
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLMMod
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -35,14 +38,6 @@ private lemma qTwoLMDivStab_e_inv {m : ℕ} {i j : Fin m} (hij : i ≠ j) :
     · subst k; simp [Ne.symm hij]
     · simp [hki, hkj]
 
-private lemma qTwoLMDivStab_vec_pow {m : ℕ} (w : Fin m → Multiplicative (ZMod 3)) :
-    w ^ 3 = 1 := by
-  ext i
-  rw [Pi.pow_apply, Pi.one_apply,
-    show w i = Multiplicative.ofAdd (Multiplicative.toAdd (w i)) from (ofAdd_toAdd _).symm,
-    ← ofAdd_nsmul, toAdd_ofAdd, toAdd_one]
-  rw [nsmul_eq_mul, ZMod.natCast_self, zero_mul]
-
 private lemma qTwoLMDivStab_e_self {m : ℕ} (i : Fin m) : qTwoLMDivStab_e i i = 1 := by
   rw [qTwoLMDivStab_e]; exact mul_inv_cancel _
 
@@ -65,16 +60,9 @@ private lemma qTwoLMDivStab_e_apply_of_ne {m : ℕ} {i j l : Fin m}
     Pi.mulSingle_eq_of_ne (i := i) (i' := l) hli,
     Pi.mulSingle_eq_of_ne (i := j) (i' := l) hlj, hone, mul_one]
 
-private lemma qTwoLMDivStab_exists_four {m : ℕ} (hm : 5 ≤ m) (a b c d : Fin m) :
-    ∃ l : Fin m, l ≠ a ∧ l ≠ b ∧ l ≠ c ∧ l ≠ d := by
-  obtain ⟨l, -, hl⟩ := Finset.exists_mem_notMem_of_card_lt_card
-    (s := ({a, b, c, d} : Finset (Fin m))) (t := Finset.univ)
-    (by rw [Finset.card_univ, Fintype.card_fin]; exact Finset.card_le_four.trans_lt (by omega))
-  exact ⟨l, by simpa only [Finset.mem_insert, Finset.mem_singleton, not_or] using hl⟩
-
 private lemma qTwoLMDivStab_exists_three {m : ℕ} (hm : 5 ≤ m) (a b c : Fin m) :
     ∃ l : Fin m, l ≠ a ∧ l ≠ b ∧ l ≠ c := by
-  obtain ⟨l, hla, hlb, hlc, -⟩ := qTwoLMDivStab_exists_four hm a b c a
+  obtain ⟨l, hla, hlb, hlc, -⟩ := exists_ne_four hm a b c a
   exact ⟨l, hla, hlb, hlc⟩
 
 private lemma qTwoLMDivStab_e_injective {m : ℕ} {a b i j : Fin m}
@@ -104,11 +92,6 @@ private lemma qTwoLMDivStab_e_injective {m : ℕ} {a b i j : Fin m}
     have hcontra : (-1 : ZMod 3) = 0 := by
       simpa using congrArg Multiplicative.toAdd (hbeq.symm.trans hother)
     exact absurd hcontra (by decide)
-
-private lemma qTwoLMDivStab_threeCycle_left {m : ℕ} {i j k : Fin m}
-    (hij : i ≠ j) (_hjk : j ≠ k) (hik : i ≠ k) :
-    (Equiv.swap i j * Equiv.swap j k) i = j := by
-  rw [Equiv.Perm.mul_apply, Equiv.swap_apply_of_ne_of_ne hij hik, Equiv.swap_apply_left]
 
 private lemma qTwoLMDivStab_threeCycle_other {m : ℕ} {i j k l : Fin m}
     (_hij : i ≠ j) (_hjk : j ≠ k) (_hik : i ≠ k)
@@ -213,7 +196,7 @@ theorem qTwoLMDivStab_qm_rigid {m : ℕ} (hm : 5 ≤ m) {V : Type} [Group V]
     intro v
     obtain ⟨w, rfl⟩ := hπsurj v
     calc π w ^ 3 = π (w ^ 3) := (map_pow π w 3).symm
-      _ = π 1 := by rw [qTwoLMDivStab_vec_pow]
+      _ = π 1 := by rw [QuasithinUnique.Setup.Family.pow_three_domain]
       _ = 1 := map_one π
   have hroot_mem : ∀ i j : Fin m, π (qTwoLMDivStab_e i j) ∈ U := by
     intro i j
@@ -316,7 +299,7 @@ theorem qTwoLMDivStab_qm_rigid {m : ℕ} (hm : 5 ≤ m) {V : Type} [Group V]
       have hc3 : c ^ 3 = 1 := qTwoLMDivStab_threeCycle_cube hij hjk hik
       have hci : c i = j := qTwoLMDivStab_threeCycle_left hij hjk hik
       obtain ⟨l, hli, hlj, hlτi, hlτj⟩ :=
-        qTwoLMDivStab_exists_four hm i j (τ i) (τ j)
+        exists_ne_four hm i j (τ i) (τ j)
       have hπτ : π (qTwoLMDivStab_e (τ i) (τ j)) = π (qTwoLMDivStab_e i j) := by
         calc π (qTwoLMDivStab_e (τ i) (τ j))
             = ρ τ (π (qTwoLMDivStab_e i j)) := by

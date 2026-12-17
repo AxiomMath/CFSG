@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecSX1
 public import CFSG.Quasithin.Vol2.Ch11SecSZK2
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -29,7 +31,7 @@ theorem L34Data.card_sup_eq (hD : L34Data B) {O : Subgroup Q}
   have h2 := Subgroup.relIndex_mul_card O B
   rw [hOB, Subgroup.card_bot, mul_one] at h2
   have h3 := Subgroup.relIndex_mul_card O (B ⊔ O)
-  rw [relIndex_sup_eq' hBO, h2, inf_eq_left.mpr le_sup_right] at h3
+  rw [relIndex_sup_right_of_le_normalizer hBO, h2, inf_eq_left.mpr le_sup_right] at h3
   exact h3.symm
 
 theorem L34Data.false_of_nonquasi (hD : L34Data B) (hBL : B ≤ L) (h : A312Nonquasi B L) :
@@ -46,7 +48,7 @@ theorem L34Data.false_of_nonquasi (hD : L34Data B) (hBL : B ≤ L) (h : A312Nonq
     Subgroup.card_map_of_injective L.subtype_injective
   have hOodd : Odd (Nat.card ↥((CFSG.oddCore ↥L).map L.subtype)) := by
     rw [hOcard]
-    exact A37.odd_card_oddCore _
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
   have h1 := hD.card_sup_eq (hBL.trans hLO) hOodd
   have hpos : 0 < Nat.card ↥((CFSG.oddCore ↥L).map L.subtype) := Nat.card_pos
   have hle := hD.le_card

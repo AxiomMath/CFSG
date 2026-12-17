@@ -95,16 +95,6 @@ end Cube
 
 section Sylow
 
-private theorem factorization_three_sq_mul {m : ℕ} (hm : ¬ 3 ∣ m) :
-    (3 ^ 2 * m).factorization 3 = 2 := by
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    exact hm (dvd_zero 3)
-  rw [Nat.factorization_mul (by norm_num) hm0, Finsupp.add_apply, Nat.factorization_pow,
-    Finsupp.smul_apply, Nat.Prime.factorization_self Nat.prime_three,
-    Nat.factorization_eq_zero_of_not_dvd hm]
-  rfl
-
 private theorem exists_conj_mem_of_card_nine {P : Type} [Group P] [Finite P]
     (hcard : Nat.card P = 126000) (E : Subgroup P) (hE : Nat.card E = 9) {x₁ x₂ : P}
     (h12 : x₁ * x₂ = x₂ * x₁) (h1 : x₁ ^ 3 = 1) (h2 : x₂ ^ 3 = 1) :

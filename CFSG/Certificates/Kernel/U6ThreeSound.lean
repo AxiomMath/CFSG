@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.U6Three.Defs
 import Mathlib.Tactic.IntervalCases
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -132,16 +133,6 @@ theorem natAll_spec (p : Nat → Bool) (n : Nat) (h : natAll p n = true) :
     rcases Nat.lt_succ_iff_lt_or_eq.mp hk with hk | hk
     · exact ih h'.2 k hk
     · exact hk ▸ h'.1
-
-private theorem getD_lt {α : Type} {l : List α} {i : Nat} {a : α} (h : i < l.length) :
-    l.getD i a = l[i] := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h]
-  rfl
-
-private theorem getD_ge {α : Type} {l : List α} {i : Nat} {a : α} (h : l.length ≤ i) :
-    l.getD i a = a := by
-  rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none h]
-  rfl
 
 theorem tabN_lt {TP i : Nat} (h : i < 729) : tabN TP i = lk13 TP i := by
   have hb : Nat.blt i 729 = true := by simpa using h

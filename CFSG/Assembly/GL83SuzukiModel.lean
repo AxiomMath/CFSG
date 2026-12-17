@@ -42,3 +42,23 @@ theorem largeEvenSzGroup_eq_suzukiGroup (a : ℕ) (K : Type) [Field K] :
   rfl
 
 end CFSG.Assembly
+
+end
+
+namespace CFSG.StandardType.QTwo
+open CFSG.StandardType
+open CFSG.Assembly
+open CFSG.Blueprint
+
+public theorem qTwoNbrLabel_lieModel_of_su {H : Type} [Group H] [Finite H] {m f : ℕ}
+    {K : Type} [Field K] [Finite K] (hK : Nat.card K = (2 ^ f) ^ 2) (hm : 4 ≤ m) (hf : 1 ≤ f)
+    (e : H ⧸ Subgroup.center H ≃* LargeEvenProj (LargeEvenSUGroup (Fin m) K (2 ^ f))) :
+    LieModel (H ⧸ Subgroup.center H) .PSU m 2 f := by
+  refine Or.inl ⟨by decide, ⟨Nat.prime_two, hf, by omega, ?_⟩, K, inferInstance, inferInstance,
+    hK, ?_⟩
+  · intro h
+    exact absurd (congrArg Prod.fst h) (by omega)
+  · exact ⟨show H ⧸ Subgroup.center H ≃*
+        CFSG.Open.StatedProj (CFSG.Open.StatedSU m (2 ^ f) K) from e⟩
+
+end CFSG.StandardType.QTwo

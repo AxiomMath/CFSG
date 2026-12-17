@@ -31,8 +31,8 @@ theorem i1420Model_of_component {p : ℕ} (hp : p.Prime) {a : G} {J I₀ D : Sub
       rw [Subgroup.mem_centralizer_iff]
       intro h hh
       rw [Set.mem_singleton_iff.1 hh]
-      exact isElemAbelian_commute hD haD hy
-    refine normalizer_of_centralized hp hJ (mem_normalizer_centralizer hyC) hIJ ?_ hIperf hIn
+      exact RankThreeUC.S15.tiPair_comm hD haD hy
+    refine normalizer_of_centralized hp hJ (y9x_mem_normalizer_cx hyC) hIJ ?_ hIperf hIn
     intro i hi
     refine Subgroup.mem_centralizer_iff.2 (fun h hh => ?_)
     rw [Set.mem_singleton_iff.1 hh]

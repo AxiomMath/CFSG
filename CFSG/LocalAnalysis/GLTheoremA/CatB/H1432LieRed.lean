@@ -75,7 +75,7 @@ private theorem lie_out_of_model {K I : Subgroup Q} {y : Q} (hM : I1432Model K I
     CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian _ hq
   have hβ3 : chevAut 3 K ⟨y, hyN⟩ ^ 3 = 1 := chevAut_pow_eq_one 3 K hyN hy3
   have hβ1 : chevAut 3 K ⟨y, hyN⟩ ≠ 1 := model_chevAut_ne_one hM
-  have hyp := isPGroup_zpowers_three hy3
+  have hyp := isPGroup_three_zpowers hy3
   have hJ := glaPComponent_chevTransfer hp hyN hyp hIc
   obtain ⟨g⟩ := nonempty_pSimple_equiv_chevTransfer hp hyN hyp hIc
   have hJT : catalogIs (PSimple 3 (chevTransfer 3 K I)) P := by

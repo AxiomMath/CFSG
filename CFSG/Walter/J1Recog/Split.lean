@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Walter.J1Recog.Gens
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -17,12 +19,6 @@ theorem conj_comm_of_conj {g a b : G} (hab : a * b = b * a) (hb : g * b * g⁻¹
     (g * a * g⁻¹) * b = b * (g * a * g⁻¹) := by
   have := conj_commute (g := g) hab
   rwa [hb] at this
-
-omit [Finite G] in
-theorem comm_of_comm_inv {a b : G} (h : a * b⁻¹ = b⁻¹ * a) : a * b = b * a := by
-  calc a * b = b * (b⁻¹ * a) * b := by group
-    _ = b * (a * b⁻¹) * b := by rw [h]
-    _ = b * a := by group
 
 omit [Finite G] in
 theorem inv_conj_of_conj {g a : G} (h : g * a * g⁻¹ = a⁻¹) : g * a⁻¹ * g⁻¹ = a := by
@@ -89,15 +85,11 @@ theorem exists_q {p y z : G} (hp5 : p ^ 5 = 1) (hp1 : p ≠ 1) (hy : orderOf y =
     have hzq : (z * q * z⁻¹) * p = p * (z * q * z⁻¹) := by
       have h1 := conj_commute (g := z) hqp
       rw [hz] at h1
-      exact comm_of_comm_inv h1
+      exact commute_of_inv h1
     rcases hpow _ hzq (hconj_o z) with h | h | h
     · exact Or.inl h
     · exact Or.inr h
     · exact absurd h (hconj_ne z)
-
-omit [Finite G] in
-theorem conj_conj_comm {g a b : G} (hab : a * b = b * a) :
-    (g * a * g⁻¹) * (g * b * g⁻¹) = (g * b * g⁻¹) * (g * a * g⁻¹) := conj_commute hab
 
 omit [Finite G] in
 theorem conj_inv_of {g a b : G} (h : a * b * a⁻¹ = b⁻¹) :
@@ -115,7 +107,7 @@ theorem transfer {s u : G} (hs : orderOf s = 2) (hsm : s * X.m = X.m * s) (hst :
     g * y * g⁻¹ ∈ X.F ↔ u ∈ X.F := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   set q₁ := g * q * g⁻¹ with hq₁
-  have hq₁t : q₁ * X.t = X.t * q₁ := by rw [← hg]; exact conj_conj_comm hrq.symm
+  have hq₁t : q₁ * X.t = X.t * q₁ := by rw [← hg]; exact RankThree.PartTwo.Sec21.FF81.conj_commute hrq.symm
   have hq₁3 : q₁ ^ 3 = 1 := by rw [hq₁, conj_pow, hq3]; group
   have hq₁1 : q₁ ≠ 1 := fun h1 => hq1 (by
     have : q = g⁻¹ * q₁ * g := by rw [hq₁]; group
@@ -138,7 +130,7 @@ theorem transfer {s u : G} (hs : orderOf s = 2) (hsm : s * X.m = X.m * s) (hst :
     have : p = g₂⁻¹ * x₅ * g₂ := by rw [hx₅]; group
     rw [this, h1]; group)
   have hx₅m : x₅ * X.m = X.m * x₅ := by
-    rw [← hg₂q, hx₅]; exact conj_conj_comm hqp.symm
+    rw [← hg₂q, hx₅]; exact RankThree.PartTwo.Sec21.FF81.conj_commute hqp.symm
   obtain ⟨hts5, hts1⟩ := X.pow_five hs hsm hst
   obtain ⟨A, -, -, -, hA, hodd, habel, -⟩ := X.exists_A (Or.inl rfl) X.card_zpowers_m
     X.h.orderOf_t X.zpowers_m_le
@@ -156,9 +148,9 @@ theorem transfer {s u : G} (hs : orderOf s = 2) (hsm : s * X.m = X.m * s) (hst :
     rw [← eq_zpowers_of_card_prime (by norm_num) hcard hx₅mem hx₅1]
     exact Subgroup.mem_zpowers _
   set y' := g₂ * y * g₂⁻¹ with hy'
-  have hy't : y' * X.t = X.t * y' := by rw [← hg₂r, hy']; exact conj_conj_comm hyr
+  have hy't : y' * X.t = X.t * y' := by rw [← hg₂r, hy']; exact RankThree.PartTwo.Sec21.FF81.conj_commute hyr
   have hy'm : y' * X.m * y'⁻¹ = X.m⁻¹ := by rw [← hg₂q, hy']; exact conj_inv_of hyq
-  have hy'x : y' * x₅ = x₅ * y' := by rw [hy', hx₅]; exact conj_conj_comm hyp
+  have hy'x : y' * x₅ = x₅ * y' := by rw [hy', hx₅]; exact RankThree.PartTwo.Sec21.FF81.conj_commute hyp
   have hy'ts : y' * (X.t * s) = (X.t * s) * y' := by
     obtain ⟨k, hk⟩ := htsmem
     rw [← hk]
@@ -167,7 +159,7 @@ theorem transfer {s u : G} (hs : orderOf s = 2) (hsm : s * X.m = X.m * s) (hst :
     have hs' : s = X.t * (X.t * s) := by rw [← mul_assoc, X.t_mul_t, one_mul]
     rw [hs', ← mul_assoc, hy't, mul_assoc, hy'ts]
     simp only [mul_assoc]
-  have hu2 : u * u = 1 := (orderOf_eq_two_iff.mp hu).1
+  have hu2 : u * u = 1 := (orderOf_two_iff.mp hu).1
   have huinv : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu2
   set z := y' * u with hz
   have hzm : z * X.m = X.m * z := by
@@ -199,7 +191,7 @@ theorem transfer {s u : G} (hs : orderOf s = 2) (hsm : s * X.m = X.m * s) (hst :
       apply hts1
       have hts2 : (X.t * s) * (X.t * s) = 1 := by
         rw [mul_assoc, ← mul_assoc s, ← hts, mul_assoc, ← mul_assoc X.t, X.t_mul_t, one_mul,
-          (orderOf_eq_two_iff.mp hs).1]
+          (orderOf_two_iff.mp hs).1]
       obtain ⟨w, hw⟩ : ∃ w, w = X.t * s := ⟨_, rfl⟩
       rw [← hw] at hts5 hts2 ⊢
       calc w = w ^ 5 * (w * w)⁻¹ ^ 2 := by group
@@ -246,7 +238,7 @@ theorem ninv_e6 : X.n⁻¹ * X.e 6 * X.n⁻¹⁻¹ = X.t := by rw [← X.e6_eq];
 theorem e_inv (i : ℕ) : (X.e i)⁻¹ = X.e i := inv_eq_of_mul_eq_one_right (X.e_mul_self i)
 
 theorem orderOf_e (i : ℕ) : orderOf (X.e i) = 2 :=
-  orderOf_eq_two_iff.mpr ⟨X.e_mul_self i, X.e_ne_one i⟩
+  orderOf_two_iff.mpr ⟨X.e_mul_self i, X.e_ne_one i⟩
 
 theorem e_comm_t (i : ℕ) : X.e i * X.t = X.t * X.e i := by
   rw [← X.e_zero]; exact X.e_comm i 0
@@ -312,7 +304,7 @@ theorem split_O1 {s u : G} (hs : orderOf s = 2) (hsn : s * X.n * s⁻¹ = X.n⁻
       (X.n * X.t * u * X.n⁻¹) * ((X.n⁻¹ * X.t * X.n)⁻¹ * (X.m * u) * (X.n⁻¹ * X.t * X.n)) =
         ((X.n⁻¹ * X.t * X.n)⁻¹ * (X.m * u) * (X.n⁻¹ * X.t * X.n)) * (X.n * X.t * u * X.n⁻¹) := by
   have hst : s ≠ X.t := by rintro rfl; exact X.t_not_inv_n hsn
-  have hu2 : u * u = 1 := (orderOf_eq_two_iff.mp hu).1
+  have hu2 : u * u = 1 := (orderOf_two_iff.mp hu).1
   have htinv : X.t⁻¹ = X.t := X.h.t_inv
   have hct : X.m * u * X.t = X.t * (X.m * u) := by
     rw [mul_assoc, hut, ← mul_assoc, X.m_t, mul_assoc]
@@ -398,7 +390,7 @@ theorem split_O2 {s u : G} (hs : orderOf s = 2) (hsn : s * X.n * s⁻¹ = X.n⁻
         ((X.n⁻¹ * X.t * X.n)⁻¹ * (X.m * u) * (X.n⁻¹ * X.t * X.n)) *
           ((X.m * X.n ^ 4)⁻¹ * (X.t * u) * (X.m * X.n ^ 4)) := by
   have hst : s ≠ X.t := by rintro rfl; exact X.t_not_inv_n hsn
-  have hu2 : u * u = 1 := (orderOf_eq_two_iff.mp hu).1
+  have hu2 : u * u = 1 := (orderOf_two_iff.mp hu).1
   have htinv : X.t⁻¹ = X.t := X.h.t_inv
   have hct : X.m * u * X.t = X.t * (X.m * u) := by
     rw [mul_assoc, hut, ← mul_assoc, X.m_t, mul_assoc]
@@ -416,7 +408,7 @@ theorem split_O2 {s u : G} (hs : orderOf s = 2) (hsn : s * X.n * s⁻¹ = X.n⁻
     calc X.t * u * X.m * (X.t * u)⁻¹ = X.t * (u * X.m * u⁻¹) * X.t⁻¹ := by group
       _ = X.m⁻¹ := by rw [hum, ← inv_inj, mul_inv_rev, mul_inv_rev, inv_inv, inv_inv,
         ← mul_assoc, htmt]
-  have hxo : orderOf x = 2 := orderOf_eq_two_iff.mpr ⟨hx2, fun h1 => by
+  have hxo : orderOf x = 2 := orderOf_two_iff.mpr ⟨hx2, fun h1 => by
     have : u = X.t := by
       have h2 : u = X.t * (X.t * u) := by rw [← mul_assoc, X.t_mul_t, one_mul]
       rw [h2, ← hx, h1, mul_one]

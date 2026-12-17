@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.BHS.SymNatOrbitsSL
 public import CFSG.CGT.PushingUpLit.BHS6.NestedPerm
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -13,13 +15,13 @@ open scoped commutatorElement
 variable {n : ℕ}
 
 theorem mem_setStab_of_support {S : Finset (Fin n)} {t : Equiv.Perm (Fin n)}
-    (h : t.support ⊆ S ∨ Disjoint t.support S) : t ∈ setStab S := by
+    (h : t.supportFinset ⊆ S ∨ Disjoint t.supportFinset S) : t ∈ setStab S := by
   rw [mem_setStab]
   intro x
   by_cases hx : t x = x
   · rw [hx]
-  · have hxs : x ∈ t.support := Equiv.Perm.mem_support.2 hx
-    have htxs : t x ∈ t.support := Equiv.Perm.apply_mem_support.2 hxs
+  · have hxs : x ∈ t.supportFinset := Equiv.Perm.mem_supportFinset_iff.2 hx
+    have htxs : t x ∈ t.supportFinset := Equiv.Perm.apply_mem_supportFinset.2 hxs
     rcases h with h | h
     · exact ⟨fun _ => h hxs, fun _ => h htxs⟩
     · exact ⟨fun hS => absurd hS (Finset.disjoint_left.1 h htxs),
@@ -31,7 +33,7 @@ theorem coreAct_swap_mul_inv {a b : Fin n} (hab : a ≠ b) (v : ↥(coreMod n)) 
   have hz : ∀ x y : ZMod 2, (x = y → x + y = 0) ∧ (x ≠ y → x + y = 1) := by decide
   apply vcoord_ext
   intro i
-  rw [vcoord_mul, vcoord_coreAct, Equiv.swap_inv, coreMod_inv_eq]
+  rw [vcoord_mul, vcoord_coreAct, Equiv.swap_inv, SmithC27.coreMod_inv_eq]
   by_cases hia : i = a
   · subst hia
     rw [Equiv.swap_apply_left]
@@ -126,7 +128,7 @@ theorem card_movFin_eq_six_of_irr (hn : Odd n) {F : Subgroup (Equiv.Perm (Fin n)
     have hFc : Nat.card F = 6 := by
       refine (Subgroup.card_map_of_injective (coreAct_injective h3n)).symm.trans
         ((Nat.card_congr θ.toEquiv).trans ?_)
-      rw [natCard_SL2, hq]
+      rw [card_specialLinear_two, hq]
       norm_num
     rcases hm34 with h3 | h4
     · have h1 := Subgroup.card_le_of_le (le_altOn_movFin hF)
@@ -181,18 +183,18 @@ theorem exists_even_conj_inside (hn : Odd n) {T' : Set (Equiv.Perm (Fin n))}
   have ht₂'' : t₂ ∈ T'' := ht₂.1
   have h10 : t₁ ≠ t₀ := fun h => ht₁.2 (Set.mem_singleton_iff.2 h)
   have h20 : t₂ ≠ t₀ := fun h => ht₂.2 (Set.mem_singleton_iff.2 h)
-  have hd01 : Disjoint t₀.support t₁.support :=
+  have hd01 : Disjoint t₀.supportFinset t₁.supportFinset :=
     disjoint_support_of_commute (hs'' _ ht₀'') (hs'' _ ht₁'') (hc'' _ ht₀'' _ ht₁'')
       (Ne.symm h10)
-  have hd02 : Disjoint t₀.support t₂.support :=
+  have hd02 : Disjoint t₀.supportFinset t₂.supportFinset :=
     disjoint_support_of_commute (hs'' _ ht₀'') (hs'' _ ht₂'') (hc'' _ ht₀'' _ ht₂'')
       (Ne.symm h20)
-  have hd12 : Disjoint t₁.support t₂.support :=
+  have hd12 : Disjoint t₁.supportFinset t₂.supportFinset :=
     disjoint_support_of_commute (hs'' _ ht₁'') (hs'' _ ht₂'') (hc'' _ ht₁'' _ ht₂'') h12
-  have hsupp : ∀ t ∈ T'', t.support.card = 2 := fun t ht => by
+  have hsupp : ∀ t ∈ T'', t.supportFinset.card = 2 := fun t ht => by
     obtain ⟨x, y, hxy, rfl⟩ := hs'' t ht
-    exact Equiv.Perm.card_support_swap hxy
-  set S₁ : Finset (Fin n) := t₀.support ∪ t₁.support ∪ t₂.support with hS₁
+    exact Equiv.Perm.card_supportFinset_swap hxy
+  set S₁ : Finset (Fin n) := t₀.supportFinset ∪ t₁.supportFinset ∪ t₂.supportFinset with hS₁
   have hS₁card : S₁.card = 6 := by
     rw [hS₁, Finset.card_union_of_disjoint (Finset.disjoint_union_left.2 ⟨hd02, hd12⟩),
       Finset.card_union_of_disjoint hd01, hsupp _ ht₀'', hsupp _ ht₁'', hsupp _ ht₂'']
@@ -231,16 +233,16 @@ theorem exists_even_conj_inside (hn : Odd n) {T' : Set (Equiv.Perm (Fin n))}
     rw [mem_setStab] at hyS ⊢
     intro z
     have h1 : (π * y * π⁻¹) z = π (y (π⁻¹ z)) := rfl
-    rw [h1, hπΩ, hyS, ← hπΩ, perm_apply_inv_self]
+    rw [h1, hπΩ, hyS, ← hπΩ, evenb_apply_inv_self]
   · obtain ⟨a₀, b₀, hab, h0⟩ := hs'' t₀ ht₀''
     have ha₀ : a₀ ∈ S₁ := by
-      have : a₀ ∈ t₀.support := by
-        rw [Equiv.Perm.mem_support, h0, Equiv.swap_apply_left]
+      have : a₀ ∈ t₀.supportFinset := by
+        rw [Equiv.Perm.mem_supportFinset_iff, h0, Equiv.swap_apply_left]
         exact hab.symm
       simp [hS₁, this]
     have hb₀ : b₀ ∈ S₁ := by
-      have : b₀ ∈ t₀.support := by
-        rw [Equiv.Perm.mem_support, h0, Equiv.swap_apply_right]
+      have : b₀ ∈ t₀.supportFinset := by
+        rw [Equiv.Perm.mem_supportFinset_iff, h0, Equiv.swap_apply_right]
         exact hab
       simp [hS₁, this]
     refine ⟨π a₀, (hπΩ a₀).2 ha₀, π b₀, (hπΩ b₀).2 hb₀, π.injective.ne hab, ?_⟩

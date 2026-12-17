@@ -2,35 +2,13 @@ module
 
 public import CFSG.CGT.Hall82.Transfer
 public import CFSG.CGT.Hall82.Complement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
 namespace CFSG.CGT.Hall82
-
-theorem pow_two_eq_one_of_card_eq_two {G : Type} [Group G] {W : Subgroup G}
-    (h : Nat.card W = 2) {w : G} (hw : w ∈ W) : w ^ 2 = 1 := by
-  have h1 := pow_card_eq_one' (G := ↥W) (x := ⟨w, hw⟩)
-  rw [h] at h1
-  simpa using congrArg (fun z : ↥W => (z : G)) h1
-
-theorem mem_zpowers_iff_of_mul_self {G : Type} [Group G] {x y : G} (hx : x * x = 1) :
-    y ∈ Subgroup.zpowers x ↔ y = 1 ∨ y = x := by
-  constructor
-  · rintro ⟨k, rfl⟩
-    have h2 : x ^ (2 : ℤ) = 1 := by rw [zpow_two, hx]
-    obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-    · left
-      change x ^ ((2 : ℤ) * m) = 1
-      rw [zpow_mul, h2, one_zpow]
-    · right
-      change x ^ ((2 : ℤ) * m + 1) = x
-      rw [zpow_add_one, zpow_mul, h2, one_zpow, one_mul]
-  · intro h
-    rcases h with h | h
-    · rw [h]
-      exact Subgroup.one_mem _
-    · rw [h]
-      exact Subgroup.mem_zpowers x
 
 theorem card_sup_eq_two_mul_card_of_card_inf {G : Type} [Group G] [Finite G]
     {H J K V : Subgroup G} (hK : K ≤ Subgroup.normalizer (J : Set G))
@@ -71,7 +49,7 @@ theorem card_sup_zpowers_of_not_mem_of_sq_eq_one {G : Type} [Group G] [Finite G]
     rw [eq_bot_iff]
     intro y hy
     obtain ⟨hyz, hyK⟩ := Subgroup.mem_inf.mp hy
-    rcases (mem_zpowers_iff_of_mul_self hx2).mp hyz with h1 | hx
+    rcases (mem_zpowers_sq hx2).mp hyz with h1 | hx
     · rw [h1]
       exact Subgroup.one_mem ⊥
     · exact absurd (hx ▸ hyK) hxK
@@ -421,7 +399,7 @@ theorem exists_involution_of_conjSubgroup_not_mem_pCoreOf (S : Setting G M L)
         rw [CFSG.CGT.Timmesfeld75.mem_conjSubgroup] at hy
         have h := S.conj_mem_pCoreOf_centralizer hgM' hy
         convert h using 2; group
-      · rw [CFSG.CGT.Timmesfeld75.card_conjSubgroup]
+      · rw [RankThree.GF2n.Stroth80.natCard_conjSubgroup]
     exact hgW hYW
   exact ⟨g * (w0 : G) * g⁻¹, huY, huM, hu1, hu2, huJ⟩
 
@@ -560,7 +538,7 @@ theorem false_of_relIndex_M1_eq_two_of_dichotomy (S : Setting G M L)
     hF.fixPts_le_8 _ (S.psiM_mem_hexaM hc ⟨x, hxM⟩) hxnothexa hψx2
   have hVfix : Nat.card ↥(blockU L ⊓
       Subgroup.centralizer (Subgroup.zpowers x : Set G)) ≤ 8 := by
-    rw [centralizer_zpowers_eq_centralizer_singleton x,
+    rw [centralizer_zpowers' x,
       S.card_inf_centralizer_singleton hc ⟨x, hxM⟩]
     exact hfix8
   have hWfix : Nat.card ↥(W ⊓
@@ -582,7 +560,7 @@ theorem false_of_relIndex_M1_eq_two_of_dichotomy (S : Setting G M L)
       (Subgroup.mem_inf.mp hyX).1
     have hxY'' : x ∈ CFSG.Quasithin.conjSubgroup (CFSG.Open.pCoreOf 2 M) g₁ := hxY'
     refine Subgroup.mem_inf.mpr ⟨hyJ, ?_⟩
-    rw [centralizer_zpowers_eq_centralizer_singleton x, Subgroup.mem_centralizer_iff]
+    rw [centralizer_zpowers' x, Subgroup.mem_centralizer_iff]
     intro a ha
     obtain rfl := Set.mem_singleton_iff.mp ha
     exact S.commute_of_mem_conjSubgroup_pCoreOf_of_card_eq_two (g := g₁) hF hc hcard hxY'' hyY'
@@ -666,7 +644,7 @@ theorem false_of_relIndex_M1_eq_two_of_dichotomy (S : Setting G M L)
       obtain ⟨k, hkK, z, hz, hkz⟩ :=
         (Subgroup.mem_sup_of_right_le_normalizer_left (H := K) hzp).mp hwN
       have hkz' : (w : G) = k * z := hkz.symm
-      rcases (mem_zpowers_iff_of_mul_self hx2).mp hz with hz1 | hzx
+      rcases (mem_zpowers_sq hx2).mp hz with hz1 | hzx
       · rw [hz1, mul_one] at hkz'
         rw [hkz']
         exact hkK

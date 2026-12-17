@@ -1,17 +1,13 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+public import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec21.FF79
 
 open MulAction Pointwise
-
-theorem aut_cube_apply {H : Type} [Group H] {β : MulAut H} (h3 : β ^ 3 = 1) (h : H) :
-    β (β (β h)) = h := by
-  have := congrArg (fun f : MulAut H => f h) h3
-  simpa [pow_succ] using this
 
 @[expose] def restrAut {H : Type} [Group H] (β : MulAut H) (L : Subgroup H) (h3 : β ^ 3 = 1)
     (hm : ∀ x ∈ L, β x ∈ L) : MulAut ↥L where

@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Fs79.ThmU.Swap
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -53,8 +57,8 @@ theorem goodInv_of_fourGroup [Finite G] (hLB : LayerBalanceAt G)
         _ = b * (u₁ * u₂) := by group
     obtain ⟨M₃, hS₃, -, -⟩ := exists_swapConfig hLB hglaub hB h₃ hbad hxy3
     have hcjcj : cj (u₁ * u₂) M = M := by
-      have h1sq : u₁ * u₁ = 1 := mul_self_eq_one_of_orderOf h₁.1
-      calc cj (u₁ * u₂) M = cj u₁ (cj u₂ M) := (map_conj_map_conj M u₂ u₁).symm
+      have h1sq : u₁ * u₁ = 1 := mul_self_eq_one_of_orderOf_eq_two h₁.1
+      calc cj (u₁ * u₂) M = cj u₁ (cj u₂ M) := (LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj M u₂ u₁).symm
         _ = cj u₁ (cj u₁ M) := by rw [hcase]
         _ = M := cj_cj_of_mul_self h1sq M
     exact cj_ne_of_not_centralizes (h := hS₃) hS.isCompIn hS.not_centralizes_left hcjcj

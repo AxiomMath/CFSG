@@ -4,6 +4,13 @@ public import CFSG.LocalAnalysis.GLTheoremA.S8.Lemma89
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.CoprimeDecomp
 public import CFSG.Monster.B.Short.Extraspecial
 public import CFSG.Quasithin.Background.A1bPGroups
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -23,27 +30,6 @@ abbrev cfgT (R M : Subgroup G) : Subgroup G := R ⊔ pCoreOf 2 M
 section Generic
 
 variable {p : ℕ}
-
-omit [Finite G] in
-theorem exists_mul_of_mem_sup {A B : Subgroup G} (hBA : B ≤ Subgroup.normalizer (A : Set G)) {x : G}
-    (hx : x ∈ A ⊔ B) : ∃ a ∈ A, ∃ b ∈ B, a * b = x := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact ⟨y, hy, 1, B.one_mem, mul_one y⟩
-    · exact ⟨1, A.one_mem, y, hy, one_mul y⟩
-  | one => exact ⟨1, A.one_mem, 1, B.one_mem, mul_one 1⟩
-  | mul y z _ _ ihy ihz =>
-    obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := ihy
-    obtain ⟨a₂, ha₂, b₂, hb₂, rfl⟩ := ihz
-    refine ⟨a₁ * (b₁ * a₂ * b₁⁻¹), A.mul_mem ha₁ ((Subgroup.mem_normalizer_iff.1 (hBA hb₁) a₂).1 ha₂),
-      b₁ * b₂, B.mul_mem hb₁ hb₂, by group⟩
-  | inv y _ ihy =>
-    obtain ⟨a, ha, b, hb, rfl⟩ := ihy
-    refine ⟨b⁻¹ * a⁻¹ * b, ?_, b⁻¹, B.inv_mem hb, by group⟩
-    have := (Subgroup.mem_normalizer_iff.1 (hBA (B.inv_mem hb)) a⁻¹).1 (A.inv_mem ha)
-    simpa using this
 
 omit [Finite G] in
 theorem comm_mem_of_sup_left {A₁ A₂ Z : Subgroup G} {b : G}
@@ -251,13 +237,13 @@ theorem commutator_es (hp : p.Prime) (hp2 : p ≠ 2) {Q D : Subgroup G} (hD : Is
   have : Fact p.Prime := ⟨hp⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hQ2, hZ2, hQQ, -⟩ := es_basic hQ
-  have hPQ : ⁅Q, D⁆ ≤ Q := commutator_le_of_le_normalizer hDQ
+  have hPQ : ⁅Q, D⁆ ≤ Q := commutator_le_left_of_le_normalizer hDQ
   have hP2 : IsPGroup 2 (⁅Q, D⁆ : Subgroup G) := hQ2.to_le hPQ
   by_cases hP1 : ⁅Q, D⁆ = ⊥
   · exact Or.inl hP1
   right
   have hdec := CFSG.HardMathSupport.Timmesfeld.ComponentBalance.le_sup_centralizer_commutator hD hDQ
-    (coprime_card_of_two hp hp2 hQ2)
+    (coprime_card_of_isPGroup_two hp hp2 hQ2)
   have hCP := comm_fix_commutator hDQ hQ
   have hPC : ⁅Q, D⁆ ≤ Subgroup.centralizer ((Q ⊓ Subgroup.centralizer (D : Set G) : Subgroup G) : Set G) := by
     rw [Subgroup.commutator_comm, Subgroup.commutator_eq_bot_iff_le_centralizer] at hCP
@@ -266,7 +252,7 @@ theorem commutator_es (hp : p.Prime) (hp2 : p ≠ 2) {Q D : Subgroup G} (hD : Is
     intro z hz
     obtain ⟨hzP, hzc⟩ := mem_centerOf_iff.1 hz
     refine mem_centerOf_iff.2 ⟨hPQ hzP, fun q hq => ?_⟩
-    obtain ⟨c, hc, r, hr, rfl⟩ := exists_mul_of_mem_sup (le_normalizer_of_le_centralizer hPC) (hdec hq)
+    obtain ⟨c, hc, r, hr, rfl⟩ := sixK_mem_sup_factor (le_normalizer_of_le_centralizer_ch615 hPC) (hdec hq)
     have h1 : c * z = z * c := (Subgroup.mem_centralizer_iff.1 (hPC hzP) c hc)
     have h2 : r * z = z * r := hzc r hr
     calc c * r * z = c * (r * z) := by group
@@ -294,7 +280,7 @@ theorem commutator_es (hp : p.Prime) (hp2 : p ≠ 2) {Q D : Subgroup G} (hD : Is
     have hcop : Nat.Coprime (Nat.card D) (Nat.card Q) := by
       obtain ⟨k, hk⟩ := hD.exists_card_eq
       rw [hk]
-      exact Nat.Coprime.pow_left k (coprime_card_of_two hp hp2 hQ2)
+      exact Nat.Coprime.pow_left k (coprime_card_of_isPGroup_two hp hp2 hQ2)
     have hsolv : Group.IsSolvable ↥Q := by
       have := hQ2.isNilpotent
       infer_instance
@@ -328,14 +314,14 @@ theorem comm_sup_fix {V R0 D : Subgroup G} (hVR : V ≤ Subgroup.centralizer (R0
     (hV : V ≤ ⁅V, D⁆) : ⁅V ⊔ R0, D⁆ = V := by
   apply le_antisymm _ (hV.trans (Subgroup.commutator_mono le_sup_left le_rfl))
   have hRV : R0 ≤ Subgroup.normalizer (V : Set G) := by
-    apply le_normalizer_of_le_centralizer
+    apply le_normalizer_of_le_centralizer_ch615
     intro r hr
     rw [Subgroup.mem_centralizer_iff]
     intro v hv
     exact (Subgroup.mem_centralizer_iff.1 (hVR hv) r hr).symm
   rw [Subgroup.commutator_le]
   intro u hu d hd
-  obtain ⟨v, hv, r, hr, rfl⟩ := exists_mul_of_mem_sup hRV hu
+  obtain ⟨v, hv, r, hr, rfl⟩ := sixK_mem_sup_factor hRV hu
   have hrd : r * d = d * r := (Subgroup.mem_centralizer_iff.1 (hRD hr) d hd).symm
   have h1 : r * d * r⁻¹ = d := by rw [hrd]; group
   have h2 : ⁅v * r, d⁆ = ⁅v, d⁆ := by
@@ -343,7 +329,7 @@ theorem comm_sup_fix {V R0 D : Subgroup G} (hVR : V ≤ Subgroup.centralizer (R0
     calc v * r * d * (v * r)⁻¹ * d⁻¹ = v * (r * d * r⁻¹) * v⁻¹ * d⁻¹ := by group
       _ = v * d * v⁻¹ * d⁻¹ := by rw [h1]
   rw [h2]
-  exact commutator_le_of_le_normalizer hDV (Subgroup.commutator_mem_commutator hv hd)
+  exact commutator_le_left_of_le_normalizer hDV (Subgroup.commutator_mem_commutator hv hd)
 
 theorem le_pCore_of_stabilizes (hchar : IsCharTwoType G) {M A : Subgroup G} (hM : IsTwoLocal M)
     (hAM : A ≤ M) (h1 : ⁅A, pCoreOf 2 M⁆ ≤ ⁅pCoreOf 2 M, pCoreOf 2 M⁆)
@@ -352,7 +338,7 @@ theorem le_pCore_of_stabilizes (hchar : IsCharTwoType G) {M A : Subgroup G} (hM 
   set S := pCoreOf 2 M with hS
   set S' := ⁅S, S⁆ with hS'
   have hMS : M ≤ Subgroup.normalizer (S : Set G) := le_normalizer_pCoreOf 2 M
-  have hMS' : M ≤ Subgroup.normalizer (S' : Set G) := le_normalizer_commutator' hMS hMS
+  have hMS' : M ≤ Subgroup.normalizer (S' : Set G) := le_normalizer_commutator_of hMS hMS
   have hS2 : IsPGroup 2 S := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M
   let St : Subgroup G :=
     { carrier := {m | m ∈ M ∧ (∀ s ∈ S, ⁅m, s⁆ ∈ S') ∧ ∀ s ∈ S', ⁅m, s⁆ = 1}
@@ -388,7 +374,7 @@ theorem le_pCore_of_stabilizes (hchar : IsCharTwoType G) {M A : Subgroup G} (hM 
   have hStM : St ≤ M := fun m hm => ((hSt m).1 hm).1
   have hMSt : M ≤ Subgroup.normalizer (St : Set G) := by
     intro g hg
-    apply mem_normalizer_of_conj_le
+    apply od_mem_normalizer_of_conj_subset
     intro m hm
     obtain ⟨hm, hm1, hm2⟩ := (hSt m).1 hm
     have hgS : ∀ s ∈ S, g⁻¹ * s * g ∈ S := fun s hs => by
@@ -457,19 +443,6 @@ theorem le_pCore_of_stabilizes (hchar : IsCharTwoType G) {M A : Subgroup G} (hM 
     have := key _ (x ^ (2 ^ k)).2 (by rw [Subgroup.orderOf_coe, hy]; exact hr)
     simpa using this
   exact hASt.trans (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hStM hMSt hSt2)
-
-omit [Finite G] in
-theorem conj_mem_centralizer {U : Subgroup G} {b s : G} (hb : b ∈ Subgroup.normalizer (U : Set G))
-    (hs : s ∈ Subgroup.centralizer (U : Set G)) : b * s * b⁻¹ ∈ Subgroup.centralizer (U : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hs ⊢
-  intro u hu
-  have hu' : b⁻¹ * u * b ∈ U := by
-    have := (Subgroup.mem_normalizer_iff.1 (Subgroup.inv_mem _ hb) u).1 hu
-    simpa using this
-  have h := hs _ hu'
-  calc u * (b * s * b⁻¹) = b * ((b⁻¹ * u * b) * s) * b⁻¹ := by group
-    _ = b * (s * (b⁻¹ * u * b)) * b⁻¹ := by rw [h]
-    _ = b * s * b⁻¹ * u := by group
 
 theorem exists_U2 {T U : Subgroup G} (hT2 : IsPGroup 2 T) (hUT : U ≤ T)
     (hgen : T ≤ U ⊔ (T ⊓ Subgroup.centralizer (U : Set G))) (hne : U ≠ T) :
@@ -550,8 +523,8 @@ theorem exists_U2 {T U : Subgroup G} (hT2 : IsPGroup 2 T) (hUT : U ≤ T)
     exact U.inv_mem (((hU₂ t).1 ht).2 s hs)
   · intro B hBT hBU b hb
     have hbU₁ : ∀ g ∈ B, ∀ s ∈ U₁, g * s * g⁻¹ ∈ U₁ := fun g hg s hs =>
-      ⟨(Subgroup.mem_normalizer_iff.1 (hBT hg) s).1 hs.1, conj_mem_centralizer (hBU hg) hs.2⟩
-    apply mem_normalizer_of_conj_le
+      ⟨(Subgroup.mem_normalizer_iff.1 (hBT hg) s).1 hs.1, EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (hBU hg) hs.2⟩
+    apply od_mem_normalizer_of_conj_subset
     intro t ht
     obtain ⟨ht1, hts⟩ := (hU₂ t).1 ht
     refine (hU₂ _).2 ⟨hbU₁ b hb t ht1, fun s hs => ?_⟩
@@ -636,7 +609,7 @@ theorem exists_a_W (hp : p.Prime) (hp2 : p ≠ 2) {D U U2 : Subgroup G} (hD : Is
     intro u hu d hd
     exact (((hF u).1 (hU2F hu)).2 d hd).1
   exact (CFSG.HardMathSupport.Timmesfeld.ComponentBalance.le_sup_centralizer_commutator
-    (isPGroup_of_isElemAbelian hD) hDU2 (coprime_card_of_two hp hp2 hU2)).trans (sup_le hfix hcomm2)
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hD) hDU2 (coprime_card_of_isPGroup_two hp hp2 hU2)).trans (sup_le hfix hcomm2)
 
 theorem central_product_es {U W : Subgroup G} (hWU : W ≤ Subgroup.centralizer (U : Set G))
     (hU : IsExtraSpec2 U ∨ Nat.card U = 2) (hW : IsExtraSpec2 W) (hZW : centerOf W ≤ U) :
@@ -649,12 +622,12 @@ theorem central_product_es {U W : Subgroup G} (hWU : W ≤ Subgroup.centralizer 
   have hZWU : centerOf W ≤ centerOf U := fun z hz =>
     mem_centerOf_iff.2 ⟨hZW hz, fun u hu => hcomm u hu z (mem_centerOf_iff.1 hz).1⟩
   have hZeq : centerOf W = centerOf U := Subgroup.eq_of_le_of_card_ge hZWU (by rw [hZU, hZW2])
-  have hWnU : W ≤ Subgroup.normalizer (U : Set G) := le_normalizer_of_le_centralizer hWU
+  have hWnU : W ≤ Subgroup.normalizer (U : Set G) := le_normalizer_of_le_centralizer_ch615 hWU
   have hZV : centerOf (U ⊔ W) = centerOf U := by
     apply le_antisymm
     · intro x hx
       obtain ⟨hxV, hxc⟩ := mem_centerOf_iff.1 hx
-      obtain ⟨u, hu, w, hw, rfl⟩ := exists_mul_of_mem_sup hWnU hxV
+      obtain ⟨u, hu, w, hw, rfl⟩ := sixK_mem_sup_factor hWnU hxV
       have hu' : u ∈ centerOf U := by
         refine mem_centerOf_iff.2 ⟨hu, fun u' hu' => ?_⟩
         have h1 := hxc u' (Subgroup.mem_sup_left hu')
@@ -713,7 +686,7 @@ theorem central_product_es {U W : Subgroup G} (hWU : W ≤ Subgroup.centralizer 
       rw [hWU1 w hw u hu]
       exact Subgroup.one_mem _
   · rw [hZV]
-    obtain ⟨u, hu, w, hw, rfl⟩ := exists_mul_of_mem_sup hWnU hg
+    obtain ⟨u, hu, w, hw, rfl⟩ := sixK_mem_sup_factor hWnU hg
     have hc : Commute u w := hcomm u hu w hw
     rw [hc.mul_pow]
     refine (centerOf U).mul_mem ?_ (hZeq ▸ es_sq hW hw)
@@ -735,7 +708,7 @@ theorem i312 {T V : Subgroup G} (hVT : V ≤ T) (hV : IsExtraSpec2 V) (hTV : ⁅
   have hE : CFSG.IsExtraspecial 2 ↥V :=
     (CFSG.isExtraspecialPGroup_iff_isExtraspecial).1 ⟨hV.1, hV.2.1.trans hV.2.2.1, hV.2.2.1, hV.2.2.2⟩
   intro t ht
-  have htN : t ∈ Subgroup.normalizer (V : Set G) := mem_normalizer_of_conj_le fun v hv => by
+  have htN : t ∈ Subgroup.normalizer (V : Set G) := od_mem_normalizer_of_conj_subset fun v hv => by
     have h1 : ⁅t, v⁆ ∈ V := (mem_centerOf_iff.1 (hTV (Subgroup.commutator_mem_commutator ht hv))).1
     have e : t * v * t⁻¹ = ⁅t, v⁆ * v := by
       rw [commutatorElement_def]
@@ -845,7 +818,7 @@ theorem le_comm_comm_D (hp : p.Prime) (hp2 : p ≠ 2) (c : SporCfg G p x L row) 
     ⁅Q, c.D⁆ ≤ ⁅⁅Q, c.D⁆, c.D⁆ := by
   have hcop : Nat.Coprime (Nat.card c.D) (Nat.card Q) := by
     rw [c.hD.2.2.1]
-    exact Nat.Coprime.pow_left 2 (coprime_card_of_two hp hp2 hQ2)
+    exact Nat.Coprime.pow_left 2 (coprime_card_of_isPGroup_two hp hp2 hQ2)
   have hsolv : Group.IsSolvable ↥Q := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have := hQ2.isNilpotent
@@ -871,7 +844,7 @@ theorem T_isPGroup (c : SporCfg G p x L row) {M : Subgroup G}
 theorem KB_le_normalizer_T (c : SporCfg G p x L row) {M : Subgroup G}
     (hNM : Subgroup.normalizer (c.R : Set G) ≤ M) :
     cfgK p x L c.D c.R ⊔ c.Bs ≤ Subgroup.normalizer (cfgT c.R M : Set G) :=
-  le_normalizer_sup' (cfg_KB_le_normalizer_R c) ((cfg_KB_le_M c hNM).trans (le_normalizer_pCoreOf 2 M))
+  Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (cfg_KB_le_normalizer_R c) ((cfg_KB_le_M c hNM).trans (le_normalizer_pCoreOf 2 M))
 
 theorem KB_le_normalizer_T_inf (c : SporCfg G p x L row) {M H : Subgroup G}
     (hNM : Subgroup.normalizer (c.R : Set G) ≤ M)
@@ -891,7 +864,7 @@ theorem T_inf_centralizer_D (c : SporCfg G p x L row) {M : Subgroup G}
     sup_le le_sup_left inf_le_left
   have heq := c.hMax.2.2.2 (c.R ⊔ (cfgT c.R M ⊓ Subgroup.centralizer (c.D : Set G)))
     (sup_le c.hMax.1 (inf_le_right.trans (cfg_centralizer_D_le_cx c))) (hT2.to_le hle)
-    (le_normalizer_sup' (cfg_KB_le_normalizer_R c) (KB_le_normalizer_T_inf c hNM hCD)) le_sup_left
+    (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 (cfg_KB_le_normalizer_R c) (KB_le_normalizer_T_inf c hNM hCD)) le_sup_left
   intro t ht
   refine ⟨?_, ht.2⟩
   rw [← heq]
@@ -983,18 +956,18 @@ theorem V_es (hc : S8Ctx G p) (hin : Inputs89 G p) (hx : orderOf x = p) (hL : GL
   have hp := hc.ctx.prime
   have hTaD : c.D ≤ Subgroup.normalizer ((cfgT c.R M ⊓ cx a : Subgroup G) : Set G) :=
     (D_le_KB c).trans (KB_le_normalizer_Ta c hNM ha)
-  have hTsTa : ⁅cfgT c.R M ⊓ cx a, c.D⁆ ≤ cfgT c.R M ⊓ cx a := commutator_le_of_le_normalizer hTaD
+  have hTsTa : ⁅cfgT c.R M ⊓ cx a, c.D⁆ ≤ cfgT c.R M ⊓ cx a := commutator_le_left_of_le_normalizer hTaD
   have hVR : V ≤ Subgroup.centralizer (cfgR0 c.R c.D : Set G) :=
     hVT.trans (Tsa_le_centralizer_R0 hc hin hx hL hrow c hNM ha ha1)
   have hR0Ta : cfgR0 c.R c.D ≤ cfgT c.R M ⊓ cx a := by
     rw [← Ta_inf_centralizer_D c hNM ha]; exact inf_le_left
   have hUes := U_es hc hin hx hL hrow c hNM ha ha1 (sup_le (hVT.trans hTsTa) hR0Ta) le_sup_right
-    (le_normalizer_sup' hVn (cfg_KB_le_normalizer_R0 c))
+    (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hVn (cfg_KB_le_normalizer_R0 c))
   have hDU : c.D ≤ Subgroup.normalizer ((V ⊔ cfgR0 c.R c.D : Subgroup G) : Set G) :=
-    (D_le_KB c).trans (le_normalizer_sup' hVn (cfg_KB_le_normalizer_R0 c))
+    (D_le_KB c).trans (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hVn (cfg_KB_le_normalizer_R0 c))
   have heq : ⁅V ⊔ cfgR0 c.R c.D, c.D⁆ = V :=
     comm_sup_fix hVR (cfg_R0_le_centralizer c) ((D_le_KB c).trans hVn) hVD
-  rcases commutator_es hp hc.ctx.odd (isPGroup_of_isElemAbelian c.hD.2.1) hDU hUes with h | h
+  rcases commutator_es hp hc.ctx.odd (RankThreeTheoremC.isPGroup_of_openIsElemAbelian c.hD.2.1) hDU hUes with h | h
   · exact absurd (heq ▸ h) hV1
   · rwa [heq] at h
 
@@ -1017,7 +990,7 @@ theorem S_eq_T (hc : S8Ctx G p) (hin : Inputs89 G p) (hx : orderOf x = p) (hL : 
   have hDM : c.D ≤ M := (D_le_KB c).trans hKBM
   have hS2 : IsPGroup 2 (pCoreOf 2 M) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M
   have hDS : c.D ≤ Subgroup.normalizer (pCoreOf 2 M : Set G) := hDM.trans (le_normalizer_pCoreOf 2 M)
-  have hDnc : ¬ IsCyclic c.D := S3.not_isCyclic_of_card hp hD2 hD3.ge
+  have hDnc : ¬ IsCyclic c.D := UniquenessCase.PartTwo.s16c7_not_isCyclic_of_elemAbelian hp hD2 hD3.ge
   obtain ⟨-, h2⟩ := GL83.I_33_1_proved G hc.ctx.charTwo p hp hp2 c.D (pCoreOf 2 M) (cfg_D_ne_bot hp c) hD2
     hS2 hDS (Or.inr (Or.inl ⟨M, hM.1, hDM, rfl⟩))
   obtain ⟨-, a, -, ha, -, ha1, -, hSa, -⟩ := h2 c.D (cfg_D_ne_bot hp c) le_rfl hDnc
@@ -1026,12 +999,12 @@ theorem S_eq_T (hc : S8Ctx G p) (hin : Inputs89 G p) (hx : orderOf x = p) (hL : 
     le_normalizer_inf' hDS ((cfg_D_le_centralizer_D c).trans
       ((centralizer_le_cx_of_mem ha).trans Subgroup.le_normalizer))
   have hSsaS : ⁅pCoreOf 2 M ⊓ cx a, c.D⁆ ≤ pCoreOf 2 M :=
-    (commutator_le_of_le_normalizer hDSa).trans inf_le_left
+    (commutator_le_left_of_le_normalizer hDSa).trans inf_le_left
   have hSsaT : ⁅pCoreOf 2 M ⊓ cx a, c.D⁆ ≤ ⁅cfgT c.R M ⊓ cx a, c.D⁆ :=
     Subgroup.commutator_mono (inf_le_inf_right _ hST) le_rfl
   have hSsan : cfgK p x L c.D c.R ⊔ c.Bs ≤
       Subgroup.normalizer ((⁅pCoreOf 2 M ⊓ cx a, c.D⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator' (le_normalizer_inf' (hKBM.trans (le_normalizer_pCoreOf 2 M))
+    le_normalizer_commutator_of (le_normalizer_inf' (hKBM.trans (le_normalizer_pCoreOf 2 M))
       ((KB_le_cx_of_mem c ha).trans Subgroup.le_normalizer)) (KB_le_normalizer_D c)
   have hSsaD := le_comm_comm_D hp hp2 c (hS2.to_le inf_le_left) hDSa
   have hSes := V_es hc hin hx hL hrow c hNM ha ha1 hSsaT hSsan hSsaD hSa
@@ -1096,10 +1069,10 @@ theorem T_le_R0_cen (hc : S8Ctx G p) (hin : Inputs89 G p) (hx : orderOf x = p)
   have hDTa : c.D ≤ Subgroup.normalizer ((cfgT c.R M ⊓ cx a : Subgroup G) : Set G) :=
     (D_le_KB c).trans (KB_le_normalizer_Ta c hNM haD)
   have hdec := CFSG.HardMathSupport.Timmesfeld.ComponentBalance.le_sup_centralizer_commutator
-    (isPGroup_of_isElemAbelian hD2) hDTa (coprime_card_of_two hp hc.ctx.odd (hT2.to_le inf_le_left))
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hD2) hDTa (coprime_card_of_isPGroup_two hp hc.ctx.odd (hT2.to_le inf_le_left))
   rw [Ta_inf_centralizer_D c hNM haD] at hdec
   refine hdec.trans (sup_le le_sup_left (le_sup_of_le_right (le_inf ?_ ?_)))
-  · exact (commutator_le_of_le_normalizer hDTa).trans inf_le_left
+  · exact (commutator_le_left_of_le_normalizer hDTa).trans inf_le_left
   · exact Tsa_le_centralizer_R0 hc hin hx hL hrow c hNM haD ha1
 
 theorem goodU_step (hc : S8Ctx G p) (hin : Inputs89 G p) (hx : orderOf x = p)
@@ -1128,13 +1101,13 @@ theorem goodU_step (hc : S8Ctx G p) (hin : Inputs89 G p) (hx : orderOf x = p)
   have hDU2a : c.D ≤ Subgroup.normalizer ((U2 ⊓ cx a : Subgroup G) : Set G) :=
     le_normalizer_inf' hDU2 ((cfg_D_le_centralizer_D c).trans
       ((centralizer_le_cx_of_mem ha).trans Subgroup.le_normalizer))
-  have hWle : ⁅U2 ⊓ cx a, c.D⁆ ≤ U2 ⊓ cx a := commutator_le_of_le_normalizer hDU2a
+  have hWle : ⁅U2 ⊓ cx a, c.D⁆ ≤ U2 ⊓ cx a := commutator_le_left_of_le_normalizer hDU2a
   have hWT' : ⁅U2 ⊓ cx a, c.D⁆ ≤ cfgT c.R M := hWle.trans (inf_le_left.trans hU2T)
   have hWT : ⁅U2 ⊓ cx a, c.D⁆ ≤ ⁅cfgT c.R M ⊓ cx a, c.D⁆ :=
     Subgroup.commutator_mono (inf_le_inf_right _ hU2T) le_rfl
   have hWn : cfgK p x L c.D c.R ⊔ c.Bs ≤
       Subgroup.normalizer ((⁅U2 ⊓ cx a, c.D⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator' (le_normalizer_inf' hAU2 ((KB_le_cx_of_mem c ha).trans Subgroup.le_normalizer))
+    le_normalizer_commutator_of (le_normalizer_inf' hAU2 ((KB_le_cx_of_mem c ha).trans Subgroup.le_normalizer))
       (KB_le_normalizer_D c)
   have hWD := le_comm_comm_D hp hc.ctx.odd c (hT2.to_le (inf_le_left.trans hU2T)) hDU2a
   have hW1 : ⁅U2 ⊓ cx a, c.D⁆ ≠ ⊥ := fun h => haW (h ▸ bot_le)
@@ -1154,7 +1127,7 @@ theorem goodU_step (hc : S8Ctx G p) (hin : Inputs89 G p) (hx : orderOf x = p)
     (Subgroup.commutator_mono le_rfl (hWle.trans inf_le_left)).trans hU2c
   have hTV := comm_T_V hUT hgen hWU1 hU1W (es_basic hUes).2.2.1 hVZ
   have hVT : U ⊔ ⁅U2 ⊓ cx a, c.D⁆ ≤ cfgT c.R M := sup_le hUT hWT'
-  refine ⟨U ⊔ ⁅U2 ⊓ cx a, c.D⁆, ⟨hVT, Or.inl hVes, i312 hVT hVes hTV, le_normalizer_sup' hAU hWn,
+  refine ⟨U ⊔ ⁅U2 ⊓ cx a, c.D⁆, ⟨hVT, Or.inl hVes, i312 hVT hVes hTV, Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hAU hWn,
     hR0U.trans le_sup_left⟩, Subgroup.card_lt_of_lt (lt_of_le_of_ne le_sup_left fun h => haW ?_)⟩
   rw [h]
   exact le_sup_right

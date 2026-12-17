@@ -11,22 +11,12 @@ open scoped commutatorElement
 
 variable {τ : Tag}
 
-theorem symmetrizer_apply_self (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (j : Fin τ.rank) :
-    τ.symmetrizer j j = 1 := by
-  rcases hτ with rfl | rfl | rfl | rfl <;> exact Matrix.one_apply_eq j
-
-theorem iform_self_eq_two
-    (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
-    iform α α = 2 := by
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hα
-  rw [hj, symmetrizer_apply_self hτ j, mul_one]
-
 theorem iform_add_smul_single
     (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (α : Fin τ.rank → ℤ) (i : Fin τ.rank) (m : ℤ) :
     iform (α + m • Pi.single i 1) (α + m • Pi.single i 1) =
       iform α α + 2 * m * iform α (Pi.single i 1) + 2 * m ^ 2 := by
   simp only [iform_add_left, iform_add_right, iform_smul_left, iform_smul_right,
-    iform_single_single, symmetrizer_apply_self hτ i]
+    iform_single_single, SeitzGeneration.ExcHighThree.kr_symmetrizer hτ i]
   rw [iform_comm (Pi.single i 1) α]
   ring
 
@@ -34,8 +24,8 @@ theorem mul_add_eq_zero_of_isRoot
     (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) {α : Fin τ.rank → ℤ} (hα : IsRoot τ α)
     (i : Fin τ.rank) {m : ℤ} (h : IsRoot τ (α + m • Pi.single i 1)) :
     m * (m + iform α (Pi.single i 1)) = 0 := by
-  have h1 := iform_self_eq_two hτ h
-  rw [iform_add_smul_single hτ, iform_self_eq_two hτ hα] at h1
+  have h1 := HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ h
+  rw [iform_add_smul_single hτ, HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ hα] at h1
   have h2 : 2 * (m * (m + iform α (Pi.single i 1))) = 0 := by linear_combination h1
   exact (mul_eq_zero.1 h2).resolve_left two_ne_zero
 
@@ -63,22 +53,15 @@ section Operators
 
 variable {R : Type*} [CommRing R]
 
-theorem rootVec_of_isRoot {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
-    rootVec τ R β = Finsupp.single (Sum.inr ⟨β, hβ⟩) 1 := by
-  rw [rootVec, dite_eq_left hβ]
-
-theorem rootVec_of_not {β : Fin τ.rank → ℤ} (hβ : ¬IsRoot τ β) : rootVec τ R β = 0 := by
-  rw [rootVec, dite_eq_right hβ]
-
 theorem xOp_rootVec
     (hτ : τ = .D4 ∨ τ = .E6 ∨ τ = .E7 ∨ τ = .E8) (i : Fin τ.rank) (c : R)
     {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) (h₁ : α ≠ Pi.single i 1)
     (h₂ : α ≠ -Pi.single i 1) :
     xOp τ R i c (rootVec τ R α) = rootVec τ R α + c • rootVec τ R (α + Pi.single i 1) := by
   have hpq := string_le_one hτ hα h₁ h₂
-  rw [rootVec_of_isRoot hα, xOp, Finsupp.linearCombination_single, one_smul]
+  rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα, xOp, Finsupp.linearCombination_single, one_smul]
   simp only [ite_eq_right h₁, ite_eq_right h₂]
-  rw [← rootVec_of_isRoot hα]
+  rw [← Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα]
   rcases Nat.le_one_iff_eq_zero_or_eq_one.mp (show stringUp τ i α ≤ 1 by omega) with h0 | h1
   · rw [h0, Finset.sum_range_one]
     have hnot : ¬IsRoot τ (α + Pi.single i 1) := by
@@ -86,7 +69,7 @@ theorem xOp_rootVec
       obtain ⟨-, hs⟩ := isRoot_add_smul_single_iff hα i h₁ h₂
       have := (hs 1).1 (by rwa [one_smul])
       omega
-    simp [rootVec_of_not hnot]
+    simp [Blueprint.Chevalley.rootVec_of_not_isRoot hnot]
   · have hq : stringDown τ i α = 0 := by omega
     rw [h1, Finset.sum_range_succ, Finset.sum_range_one, hq]
     simp
@@ -97,9 +80,9 @@ theorem yOp_rootVec
     (h₂ : α ≠ -Pi.single i 1) :
     yOp τ R i c (rootVec τ R α) = rootVec τ R α + c • rootVec τ R (α - Pi.single i 1) := by
   have hpq := string_le_one hτ hα h₁ h₂
-  rw [rootVec_of_isRoot hα, yOp, Finsupp.linearCombination_single, one_smul]
+  rw [Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα, yOp, Finsupp.linearCombination_single, one_smul]
   simp only [ite_eq_right h₁, ite_eq_right h₂]
-  rw [← rootVec_of_isRoot hα]
+  rw [← Blueprint.Chevalley.rootVec_eq_basisVec_of_isRoot hα]
   rcases Nat.le_one_iff_eq_zero_or_eq_one.mp (show stringDown τ i α ≤ 1 by omega) with h0 | h1
   · rw [h0, Finset.sum_range_one]
     have hnot : ¬IsRoot τ (α - Pi.single i 1) := by
@@ -107,7 +90,7 @@ theorem yOp_rootVec
       obtain ⟨-, hs⟩ := isRoot_add_smul_single_iff hα i h₁ h₂
       have := (hs (-1)).1 (by rwa [neg_smul, one_smul, ← sub_eq_add_neg])
       omega
-    simp [rootVec_of_not hnot]
+    simp [Blueprint.Chevalley.rootVec_of_not_isRoot hnot]
   · have hp : stringUp τ i α = 0 := by omega
     rw [h1, Finset.sum_range_succ, Finset.sum_range_one, hp]
     simp

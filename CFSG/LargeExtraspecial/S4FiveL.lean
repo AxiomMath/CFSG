@@ -4,6 +4,8 @@ public import CFSG.LargeExtraspecial.S4Res
 public import CFSG.LargeExtraspecial.S4FiveB
 public import CFSG.LargeExtraspecial.S4Lin
 public import CFSG.LargeExtraspecial.S4Weak
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -62,7 +64,7 @@ theorem add_mem_orbit_of_V_le (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g)
   have hb1 : T.cl b ≠ 0 := by
     intro h
     rcases (T.cl_eq_zero_iff hbQc).mp h with h1 | h1
-    · exact conj_z_ne_one S _ h1
+    · exact Setting.s12_conj_z_ne_one S _ h1
     · exact huv (by rw [show b = c from h1])
   have hbz : T.cl b ≠ T.cl S.z := by
     intro h
@@ -97,12 +99,12 @@ theorem mem_orbit_of_V_le (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g)
         · exact Or.inr (by rwa [zero_add])
         · exact Or.inr (by rwa [add_zero])
         · by_cases huw : u = w
-          · exact Or.inl (by rw [huw, OrthoF2.vec_add_self])
+          · exact Or.inl (by rw [huw, f2_add_self])
           · exact Or.inr (add_mem_orbit_of_V_le H ht hVQ hu hw huw)
       zero_mem' := Or.inl rfl
       smul_mem' := by
         rintro c u hu
-        rcases CFSG.RankThree.Literature.FSmith.zmod2_cases c with rfl | rfl
+        rcases zmod2_cases c with rfl | rfl
         · exact Or.inl (zero_smul _ _)
         · rwa [one_smul] }
   have hle : Vt S g t ≤ K := by
@@ -121,7 +123,7 @@ theorem Vt_le_clSub_of_V_le {t : S.O} (hVQ : V S g t ≤ S.Qa g) :
   ⟨S.cl (g * S.z * g⁻¹), cl_a_mem_Vt ht⟩
 
 theorem aV_ne_zero (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g) : aV ht ≠ 0 := fun h =>
-  cl_conj_z_ne_zero S H.conj_mem H.conj_ne (congrArg Subtype.val h)
+  Setting.cl_conj_z_ne_zero S H.conj_mem H.conj_ne (congrArg Subtype.val h)
 
 theorem fixSpaceOf_LmodN_le (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g) :
     fixSpaceOf (LmodN S g t) ≤ (ZMod 2) ∙ aV ht := by
@@ -157,7 +159,7 @@ theorem LmodN_eq_centreGroup (H : Hyp4 S g) {t : S.O} (ht : t ∈ S.Lbar g)
     apply Subtype.ext
     rw [hes]
     exact (mem_fixSub S).mp (by rw [H.fixSub_eq]; exact Submodule.mem_span_singleton_self _) s hs
-  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linearEquiv_of_finite
+  have : Finite (Vt S g t ≃ₗ[ZMod 2] Vt S g t) := finite_linEquiv
   refine eq_of_le_of_card_ge hle ?_
   rw [card_centreGroup (aV_ne_zero H ht), hcard.1, hfix, finrank_span_singleton (aV_ne_zero H ht)]
 

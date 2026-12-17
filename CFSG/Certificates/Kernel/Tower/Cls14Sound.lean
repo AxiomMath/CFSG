@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.Tower.Cls14
 public import CFSG.Certificates.Kernel.Tower.OutSound
+import CFSG.Mathlib.GroupTheory.GroupAction.CardCommute
 
 public section
 
@@ -33,7 +34,7 @@ theorem cls16_oe_one (M : IsModel (⊤ : Subgroup X) n mul dec) {OT : Nat}
   have h00 : mul 0 0 = 0 := by
     rw [← M.dec_eq_one_iff (M.mul_lt _ M.zero_lt _ M.zero_lt), M.dec_mul _ M.zero_lt _ M.zero_lt,
       M.dec_zero, one_mul]
-  obtain ⟨h1, h2⟩ := cls16_ordC_parts (allB_eq_true.1 hord c hc)
+  obtain ⟨h1, h2⟩ := cls16_ordC_parts (allB_true_iff.1 hord c hc)
   constructor
   · intro he
     rw [he] at h1 h2
@@ -60,7 +61,7 @@ theorem cls16_labParts {k GS GI LB RP nl : Nat} (h : labOK16 n k mul GS GI LB RP
     ∀ c < n, lbL LB c < nl ∧ (lbG16 LB c < k ∨ c = l16 RP (lbL LB c)) ∧
       ∀ i < k, lbL LB (mul (mul (l16 GS i) c) (l16 GI i)) = lbL LB c ∧
         (i = lbG16 LB c → lbD16 LB (mul (mul (l16 GS i) c) (l16 GI i)) < lbD16 LB c) := by
-  simp only [labOK16, labC16, Bool.and_eq_true, Bool.or_eq_true, allB_eq_true] at h
+  simp only [labOK16, labC16, Bool.and_eq_true, Bool.or_eq_true, allB_true_iff] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
   refine ⟨fun i hi => ⟨Nat.le_of_ble_eq_true (h1 i hi).1, Nat.eq_of_beq_eq_true (h1 i hi).2⟩,
     fun l hl => ⟨Nat.le_of_ble_eq_true (h2 l hl).1, Nat.eq_of_beq_eq_true (h2 l hl).2⟩,
@@ -290,7 +291,7 @@ theorem pcB_sound (M : IsModel (⊤ : Subgroup X) n mul dec) (hn : n = 16384) {G
     have h' : w * (w⁻¹ * x * w⁻¹⁻¹) * w⁻¹ = w * 1 * w⁻¹ := by rw [h]
     simpa [mul_assoc] using h'
   have hoe := (cls16_oe_one M hord hr).2 ((M.dec_sq_iff hr).1 hr2)
-  have hcm := card_cent_mul (dec r)
+  have hcm := CFSG.card_cent_mul (dec r)
   rw [hPr.1, hX, cls16_card M (by omega) hT hlab hcz hr, hrl] at hcm
   have h64 : lane CZ 15 32767 (lbL LB (M.code x)) = 64 := by
     have e : (2 : Nat) ^ 8 = 256 := by norm_num
@@ -299,7 +300,7 @@ theorem pcB_sound (M : IsModel (⊤ : Subgroup X) n mul dec) (hn : n = 16384) {G
   have h87 : ninvC n mul OT r = 87 := by
     rw [← cls16_ninv M hord hr]
     exact hPr.2
-  have hp := allB_eq_true.1 hpc _ hl
+  have hp := allB_true_iff.1 hpc _ hl
   rw [hR, hoe, h64, h87] at hp
   simp only [Nat.beq_refl, Bool.and_self, Bool.not_true, Bool.false_or, Bool.or_eq_true] at hp
   rw [← hxc]
@@ -318,7 +319,7 @@ theorem chiB_parts (h : chiB n mul GS XT t x0 = true) :
 theorem chiB_edge (h : chiB n mul GS XT t x0 = true) {c s : Nat} (hc : c < n) (hs : s < 4) :
     bit XT (mul (l16 GS s) c) = bit XT (l16 GS s) ^^^ bit XT c := by
   rw [chiB, Bool.and_eq_true] at h
-  exact Nat.eq_of_beq_eq_true (allB_eq_true.1 (allB_eq_true.1 h.2 c hc) s hs)
+  exact Nat.eq_of_beq_eq_true (allB_true_iff.1 (allB_true_iff.1 h.2 c hc) s hs)
 
 theorem chiB_mul (M : IsModel (⊤ : Subgroup X) n mul dec) {PT : Nat}
     (hT : treeB n 4 mul GS PT = true) (h : chiB n mul GS XT t x0 = true) :

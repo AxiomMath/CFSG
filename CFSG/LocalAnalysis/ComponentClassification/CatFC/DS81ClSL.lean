@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.DS81ClCore
 public import CFSG.LocalAnalysis.StandardType.GGInvolutionClassSL
 public import CFSG.Walter.Cited.OddQuotient
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentDS81Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -179,7 +181,7 @@ theorem eightynine_dvd_card_centralizer_of_dvd [Finite K] [CharP K 2] (hn : 3 �
   set N := (StatedScalars (Fin n) K).subgroupOf (StatedSL n K)
   have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
   have hNodd : Odd (Nat.card N) := odd_card_statedScalars_subgroupOf _
-  obtain ⟨t, ht2, htτ⟩ := CFSG.Walter.Suzuki.exists_orderOf_eq_two_mk_eq N hNodd hτ
+  obtain ⟨t, ht2, htτ⟩ := exists_orderOf_eq_two_mk_eq N hNodd hτ
   let e := CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL n K
   set tS := e.symm t with htS
   have htS2 : orderOf tS = 2 := by rw [htS, MulEquiv.orderOf_eq]; exact ht2
@@ -273,7 +275,7 @@ theorem not_twentythree_dvd_card_centralizer_two [Finite K] [CharP K 2]
   have : Nonempty (Fin 2) := ⟨0⟩
   set N := (StatedScalars (Fin 2) K).subgroupOf (StatedSL 2 K)
   have hNodd : Odd (Nat.card N) := odd_card_statedScalars_subgroupOf _
-  obtain ⟨t, ht2, htτ⟩ := CFSG.Walter.Suzuki.exists_orderOf_eq_two_mk_eq N hNodd hτ
+  obtain ⟨t, ht2, htτ⟩ := exists_orderOf_eq_two_mk_eq N hNodd hτ
   have hτ2 : (QuotientGroup.mk t : StatedProj (StatedSL 2 K)) ^ 2 = 1 := by
     rw [htτ]; have := pow_orderOf_eq_one τ; rwa [hτ] at this
   have h23' : 23 ∣ Nat.card ↥(centralizer ({(QuotientGroup.mk t : StatedProj (StatedSL 2 K))} :
@@ -325,7 +327,7 @@ theorem lie23To89_psl {X : Type} [Group X] [Finite X] {n f : ℕ}
   have : Fintype K := Fintype.ofFinite K
   have : CharP K 2 := charP_of_card_eq_prime_pow (p := 2) (f := f)
     (by rw [← Nat.card_eq_fintype_card]; exact hcard)
-  rw [card_centralizer_eq φ τ] at h23 ⊢
+  rw [card_centralizer_congr φ τ] at h23 ⊢
   exact eightynine_dvd_card_centralizer hn (φ τ) (by rw [MulEquiv.orderOf_eq]; exact hτ) h23
 
 end CFSG.ComponentClassification.CatFC.DS81.ClSL

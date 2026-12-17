@@ -1,48 +1,11 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
 namespace CFSG.Quasithin.H13.L828Lift
-
-private lemma lift_relIndex_sup_eq {N : Type*} [Group N] [Finite N] (T C : Subgroup N)
-    [C.Normal] : T.relIndex (T ⊔ C) = T.relIndex C := by
-  have hb : C.relIndex (T ⊔ C) = C.relIndex T := Subgroup.relIndex_sup_right (H := T) (K := C)
-  have hA : C.relIndex T * Nat.card (C ⊓ T : Subgroup N) = Nat.card T :=
-    Subgroup.relIndex_mul_card (H := C) (K := T)
-  have hC : C.relIndex (T ⊔ C) * Nat.card C = Nat.card (T ⊔ C : Subgroup N) := by
-    have h := Subgroup.relIndex_mul_card (H := C) (K := T ⊔ C)
-    rwa [inf_eq_left.mpr le_sup_right] at h
-  have hD : T.relIndex (T ⊔ C) * Nat.card T = Nat.card (T ⊔ C : Subgroup N) := by
-    have h := Subgroup.relIndex_mul_card (H := T) (K := T ⊔ C)
-    rwa [inf_eq_left.mpr le_sup_left] at h
-  have hE : T.relIndex C * Nat.card (T ⊓ C : Subgroup N) = Nat.card C :=
-    Subgroup.relIndex_mul_card (H := T) (K := C)
-  have hpos : 0 < Nat.card (C ⊓ T : Subgroup N) := Nat.card_pos
-  have hx : 0 < C.relIndex T := by
-    apply Nat.pos_of_ne_zero
-    intro h0
-    rw [h0, zero_mul] at hA
-    exact absurd hA.symm (Nat.card_pos (α := T)).ne'
-  have key : C.relIndex T * (T.relIndex (T ⊔ C) * Nat.card (C ⊓ T : Subgroup N))
-      = C.relIndex T * Nat.card C := by
-    calc C.relIndex T * (T.relIndex (T ⊔ C) * Nat.card (C ⊓ T : Subgroup N))
-        = T.relIndex (T ⊔ C) * (C.relIndex T * Nat.card (C ⊓ T : Subgroup N)) := by ring
-      _ = T.relIndex (T ⊔ C) * Nat.card T := by rw [hA]
-      _ = Nat.card (T ⊔ C : Subgroup N) := hD
-      _ = C.relIndex (T ⊔ C) * Nat.card C := hC.symm
-      _ = C.relIndex T * Nat.card C := by rw [hb]
-  have key2 := Nat.eq_of_mul_eq_mul_left hx key
-  have hmn : Nat.card (C ⊓ T : Subgroup N) = Nat.card (T ⊓ C : Subgroup N) := by
-    rw [inf_comm]
-  apply Nat.eq_of_mul_eq_mul_right hpos
-  rw [key2, hmn, hE]
-
-private lemma lift_relIndex_dvd {N : Type*} [Group N] [Finite N] (T C : Subgroup N)
-    [C.Normal] : T.relIndex C ∣ T.index := by
-  rw [← lift_relIndex_sup_eq T C]
-  exact Dvd.intro _ (Subgroup.relIndex_mul_index (le_sup_left : T ≤ T ⊔ C))
 
 private lemma lift_relIndex_inf_eq {N : Type*} [Group N] [Finite N] (T C Y : Subgroup N)
     [C.Normal] (hCY : C ≤ Y) (hY : Y = C ⊔ (T ⊓ Y)) :
@@ -148,7 +111,7 @@ theorem exists_involution_lift {N : Type*} [Group N] [Finite N] (T C : Subgroup 
     · exact sup_le le_sup_left inf_le_right
   have hKi : ¬ 2 ∣ (T ⊓ (C ⊔ Subgroup.zpowers a)).relIndex (C ⊔ Subgroup.zpowers a) := by
     rw [lift_relIndex_inf_eq T C (C ⊔ Subgroup.zpowers a) hCY hY]
-    exact fun h => hTi (dvd_trans h (lift_relIndex_dvd T C))
+    exact fun h => hTi (dvd_trans h (relIndex_dvd_index_of_normal_right T C))
   have hKT : IsPGroup 2 ↥(T ⊓ (C ⊔ Subgroup.zpowers a)) := IsPGroup.to_le hTp inf_le_left
   obtain ⟨g, hgY, hgK⟩ := lift_exists_conj_mem (C ⊔ Subgroup.zpowers a)
     (T ⊓ (C ⊔ Subgroup.zpowers a)) hKT hKi haY ha

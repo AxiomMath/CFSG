@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC8R95B0D
 import CFSG.Quasithin.H13.GoldschmidtC137SQL32
 import CFSG.LocalAnalysis.ComponentInitial.LinearCoverDihedral
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 

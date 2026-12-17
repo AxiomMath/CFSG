@@ -2,6 +2,7 @@ module
 
 import CFSG.Quasithin.MS93.S4AFMain
 public import CFSG.Quasithin.MS93.S45IV
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -58,7 +59,7 @@ theorem mem_normalizer_of_mulVec_mem [Finite F] {A : Subgroup (SL3 F)}
     intro htop
     rw [htop, finrank_top, Module.finrank_fin_fun] at h2
     omega
-  obtain ⟨e, -, heW⟩ := IsConcreteLE.exists_of_lt (lt_top_iff_ne_top.mpr hWtop)
+  obtain ⟨e, -, heW⟩ := exists_mem_notMem_of_lt (lt_top_iff_ne_top.mpr hWtop)
   have hspan := sup_span_eq_top h2 heW
   let f : ↥A' → ↥W := fun g =>
     ⟨((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ e - e, ((hmemA' g).mp g.2).2 e⟩
@@ -77,14 +78,16 @@ theorem mem_normalizer_of_mulVec_mem [Finite F] {A : Subgroup (SL3 F)}
             (Matrix.toLin' ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F))
             (Matrix.toLin' ((k : SL3 F) : Matrix (Fin 3) (Fin 3) F)) := by
           refine sup_le (fun w hw => ?_) ?_
-          · rw [LinearMap.mem_eqLocus, Matrix.toLin'_apply, Matrix.toLin'_apply,
-              ((hmemA' g).mp g.2).1 w hw, ((hmemA' k).mp k.2).1 w hw]
+          · rw [LinearMap.mem_eqLocus, Matrix.toLin'_apply', Matrix.toLin'_apply',
+              Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, ((hmemA' g).mp g.2).1 w hw, ((hmemA' k).mp k.2).1 w hw]
           · rw [Submodule.span_le, Set.singleton_subset_iff, SetLike.mem_coe,
-              LinearMap.mem_eqLocus, Matrix.toLin'_apply, Matrix.toLin'_apply]
+              LinearMap.mem_eqLocus, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+              Matrix.mulVecLin_apply]
             exact he
         rw [hspan] at hle
         exact hle Submodule.mem_top
-      rwa [LinearMap.mem_eqLocus, Matrix.toLin'_apply, Matrix.toLin'_apply] at hx
+      rwa [LinearMap.mem_eqLocus, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+        Matrix.mulVecLin_apply] at hx
     apply Subtype.ext
     apply Subtype.ext
     exact Matrix.ext_of_mulVec_single fun i => hall _
@@ -98,7 +101,7 @@ theorem mem_normalizer_of_mulVec_mem [Finite F] {A : Subgroup (SL3 F)}
     have hle : W.map (σ : (Fin 3 → F) →ₗ[F] (Fin 3 → F)) ≤ W := by
       rintro _ ⟨w, hw, rfl⟩
       have := hs w hw
-      simpa [hσ, Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply] using this
+      simpa [hσ, Matrix.SpecialLinearGroup.toLin'_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using this
     have heq : W.map (σ : (Fin 3 → F) →ₗ[F] (Fin 3 → F)) = W :=
       Submodule.eq_of_le_of_finrank_eq hle (LinearEquiv.finrank_map_eq σ W)
     intro w hw
@@ -106,8 +109,7 @@ theorem mem_normalizer_of_mulVec_mem [Finite F] {A : Subgroup (SL3 F)}
     obtain ⟨w', hw', rfl⟩ := hw
     have e1 : ((s⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ
         ((σ : (Fin 3 → F) →ₗ[F] (Fin 3 → F)) w') = w' := by
-      simp only [hσ, LinearEquiv.coe_coe, Matrix.SpecialLinearGroup.toLin'_apply,
-        Matrix.toLin'_apply]
+      simp only [hσ, LinearEquiv.coe_toLinearMap, Matrix.SpecialLinearGroup.toLin'_apply]
       rw [Matrix.mulVec_mulVec, ← coe_mul_SL3, inv_mul_cancel, coe_one_SL3, Matrix.one_mulVec]
     rw [e1]
     exact hw'
@@ -204,7 +206,7 @@ theorem relIndex_inf_qv_le {δ ρ : Vtx (puAmalgam c.hyp.le)} (hδ : IsMVtx _ δ
     inf_eq_left.mpr inf_le_left
   rw [hYX] at h2
   rw [← hYC] at h1
-  have : Finite ↥(stab (puAmalgam h.le) δ) := S4A.finite_stab h hδ
+  have : Finite ↥(stab (puAmalgam h.le) δ) := S310.finite_stab_of_isMVtx h hδ
   have : Finite ↥(X ⊓ Qv (puAmalgam h.le) δ) :=
     Finite.of_injective _ (Subgroup.inclusion_injective (inf_le_left.trans hXs))
   have hpos : 0 < Nat.card ↥(X ⊓ Qv (puAmalgam h.le) δ) := Nat.card_pos
@@ -242,7 +244,7 @@ theorem le_zm_sup_qv {x x' : Vtx (puAmalgam c.hyp.le)} (hc : IsCritical (puAmalg
     have hfix : Module.finrank F ↥(fixN E) = 2 := by
       have h1 : 2 ≤ Module.finrank F ↥(fixN E) := hT.2 ▸ Submodule.finrank_mono (fixN_anti hET)
       have h2 : Module.finrank F ↥(fixN E) < 3 := by
-        have := Submodule.finrank_lt (fixN_ne_top hE)
+        have := Submodule.finrank_lt (S4A.F.fixN_ne_top hE)
         rwa [Module.finrank_fin_fun] at this
       omega
     have hcomm : commN E = fixN (natImage ψ (Qv (puAmalgam h.le) ρ)) := by
@@ -403,7 +405,7 @@ theorem mem_of_mem_bloc {x x' : Vtx (puAmalgam c.hyp.le)}
       fun t => Nn.exists_coord_eq (t • y₀)
     choose v hvV hvc using hv
     rw [Subgroup.relIndex, Subgroup.index, ← Nat.card_eq_fintype_card]
-    have : Finite ↥(stab (puAmalgam h.le) x) := S4A.finite_stab h hM0
+    have : Finite ↥(stab (puAmalgam h.le) x) := S310.finite_stab_of_isMVtx h hM0
     have : Finite ↥(Vv (puAmalgam h.le) x) :=
       Finite.of_injective _ (Subgroup.inclusion_injective hVs)
     have : Finite (↥(Vv (puAmalgam h.le) x) ⧸ C.subgroupOf (Vv (puAmalgam h.le) x)) :=
@@ -427,7 +429,7 @@ theorem mem_of_mem_bloc {x x' : Vtx (puAmalgam c.hyp.le)}
   have hmul := Subgroup.relIndex_mul_relIndex Y C (Vv (puAmalgam h.le) x) hYC' hCV
   have hq0 := Fintype.card_pos (α := F)
   have hCpos : 0 < C.relIndex (Vv (puAmalgam h.le) x) := by omega
-  have : Finite ↥(stab (puAmalgam h.le) x) := S4A.finite_stab h hM0
+  have : Finite ↥(stab (puAmalgam h.le) x) := S310.finite_stab_of_isMVtx h hM0
   have : Finite ↥C := Finite.of_injective _ (Subgroup.inclusion_injective (hCV.trans hVs))
   have hYC1 : Y.relIndex C = 1 := by
     have hYCpos : Y.relIndex C ≠ 0 := Subgroup.index_ne_zero_of_finite

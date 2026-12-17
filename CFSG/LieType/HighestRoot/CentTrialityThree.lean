@@ -9,6 +9,7 @@ public import CFSG.LieType.HighestRoot.CentIsogeny
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.GroupTheory.LocalCores.Fitting
+import CFSG.Shared.LieType.Steinberg.TwistedD4.Defs
 
 public section
 
@@ -22,35 +23,6 @@ open scoped commutatorElement
 section SL2
 
 variable {K : Type} [Field K]
-
-theorem isQuasisimple_SL2_of_four_le [Finite K] (h4 : 4 ≤ Nat.card K) :
-    CFSG.IsQuasisimple (Matrix.SpecialLinearGroup (Fin 2) K) := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have h4' : ∃ s : Finset K, s.card = 4 := by
-    obtain ⟨t, -, ht⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset K)) (n := 4)
-      (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact h4)
-    exact ⟨t, ht⟩
-  have hperf := CFSG.LinearGroups.special_linear_isPerfect (K := K) (n := 2) le_rfl (Or.inr h4')
-  obtain ⟨-, hsimple, -⟩ := CFSG.LinearGroups.linear_projective_simple (K := K) (n := 2) le_rfl
-    (Or.inr h4')
-  refine ⟨hperf, hsimple, ?_⟩
-  by_contra hab
-  simp only [not_exists, not_not] at hab
-  have hle : commutator (Matrix.SpecialLinearGroup (Fin 2) K) ≤
-      Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [← QuotientGroup.eq_one_iff]
-    change (QuotientGroup.mk' (Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K))) ⁅x, y⁆ = 1
-    rw [map_commutatorElement, commutatorElement_def, hab (QuotientGroup.mk' _ x),
-      mul_inv_cancel_right, mul_inv_cancel]
-  rw [Group.isPerfect_def.mp hperf] at hle
-  obtain ⟨a, b, hne⟩ := exists_pair_ne
-    (Matrix.SpecialLinearGroup (Fin 2) K ⧸ Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K))
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  exact hne (QuotientGroup.eq.mpr (hle (Subgroup.mem_top _)))
 
 theorem mul_self_eq_one_of_mem_center {A : Type*} [Group A]
     (e : A ≃* Matrix.SpecialLinearGroup (Fin 2) K) {x : A} (hx : x ∈ Subgroup.center A) :
@@ -84,7 +56,7 @@ theorem ringChar_ne_two_of_card_eq_27 [Finite K] (hK27 : Nat.card K = 27) :
     rw [h2] at h
     exact_mod_cast h
   have h27 : (27 : K) = 0 := by
-    have h := FiniteField.cast_card_eq_zero K
+    have h := Nat.cast_card_eq_zero K
     rw [← Nat.card_eq_fintype_card, hK27] at h
     exact_mod_cast h
   exact one_ne_zero (by linear_combination h27 - 13 * h2' : (1 : K) = 0)
@@ -97,14 +69,6 @@ theorem card_rootSubgroup
   · exact pinnedX_injective d4 K β (congrArg Subtype.val h)
   · obtain ⟨c, hc⟩ := mem_rootSubgroup.1 g.2
     exact ⟨c, Subtype.ext hc⟩
-
-theorem coe_xPar_mem_rootSubgroup
-    {γ : Fin d4.rank → ℤ} (hγ : IsRoot d4 γ) (c : K) :
-    ((xPar (rootOperatorFamily d4) γ c : adjointGroup d4 K) : ModGL d4 K) ∈
-      rootSubgroup d4 K γ := by
-  have h := xPar_mem (F := rootOperatorFamily d4) (K := K) hγ c
-  rw [rootGroup_eq_subgroupOf hγ] at h
-  exact Subgroup.mem_subgroupOf.1 h
 
 theorem xOrbit_eq_mul
     (σ : K →+* K) {β : Fin d4.rank → ℤ} (hβ : IsT4Outer β) {s : ℤ}
@@ -125,10 +89,10 @@ theorem xOrbit_eq_mul
     have hx : ((xPar (rootOperatorFamily d4) (s • γ) d : adjointGroup d4 K) : ModGL d4 K) ∈
         pairGroup d4 K γ := by
       rcases hs with rfl | rfl
-      · have h := coe_xPar_mem_rootSubgroup (K := K) (isRoot_of_isT4Frame (Or.inr hγ)) d
+      · have h := RankThree.PartOne.D4RC.rg_coe_xPar_mem (K := K) (isRoot_of_isT4Frame (Or.inr hγ)) d
         rw [one_smul]
         exact Subgroup.mem_sup_left h
-      · have h := coe_xPar_mem_rootSubgroup (K := K) (IsRoot.neg (isRoot_of_isT4Frame
+      · have h := RankThree.PartOne.D4RC.rg_coe_xPar_mem (K := K) (IsRoot.neg (isRoot_of_isT4Frame
           (Or.inr hγ))) d
         rw [neg_one_smul]
         exact Subgroup.mem_sup_right h
@@ -168,7 +132,7 @@ theorem eq_rankOne_long_of_card_eq_three
   have hσ : ∀ c, σ (σ (σ c)) = c := sigma_three_of_card (q := 3) (by rw [hK27]; norm_num) hσ3
   have h3K : (3 : K) = 0 := by
     have : Fintype K := Fintype.ofFinite K
-    have h := FiniteField.cast_card_eq_zero K
+    have h := Nat.cast_card_eq_zero K
     rw [← Nat.card_eq_fintype_card, hK27] at h
     have h27 : (3 : K) ^ 3 = 0 := by
       rw [show (3 : K) ^ 3 = ((27 : ℕ) : K) by norm_num]
@@ -220,7 +184,7 @@ theorem eq_rankOne_long_of_card_eq_three
     obtain ⟨-, ⟨e⟩, -⟩ := odd_arbitrary_root_pair_SL2_p_components d4 K hK hβr
     have hq : CFSG.IsQuasisimple (pairGroup d4 K β) :=
       CFSG.LocalCores.isQuasisimple_of_mulEquiv e
-        (isQuasisimple_SL2_of_four_le (by rw [hK27]; norm_num))
+        (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 (by rw [hK27]; norm_num))
     have hgen : ∀ {s : ℤ}, (s = 1 ∨ s = -1) → ∀ x ∈ rootSubgroup d4 K (s • β),
         x ∈ actLike (pairGroup d4 K β) (Subgroup.normalizer (L' : Set (ModGL d4 K))) := by
       intro s hs x hx
@@ -264,7 +228,7 @@ theorem eq_rankOne_long_of_card_eq_three
           ∀ d : K, ((xPar (rootOperatorFamily d4) (s • γ) d : adjointGroup d4 K) :
             ModGL d4 K) ∈ rootSpan d4 K (rootCharKernel a) := fun hγ hγr d =>
         (le_iSup₂_of_le _ hγ le_rfl : rootSubgroup d4 K _ ≤ rootSpan d4 K (rootCharKernel a))
-          (coe_xPar_mem_rootSubgroup hγr d)
+          (RankThree.PartOne.D4RC.rg_coe_xPar_mem hγr d)
       have hρr : IsRoot d4 (s • rho β) := hρs ▸ isRoot_rho hsr
       have hρρr : IsRoot d4 (s • rho (rho β)) := hρρs ▸ isRoot_rho (isRoot_rho hsr)
       have huS : ι u ∈ rootSpan d4 K (rootCharKernel a) := by

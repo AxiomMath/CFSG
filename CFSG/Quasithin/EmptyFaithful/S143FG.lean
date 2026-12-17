@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S143FA
 public import CFSG.Quasithin.EmptyFaithful.S143FE
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -142,7 +143,7 @@ theorem Counter.exists_Ac_eq {A : Subgroup G} {t : G} (hb : Concl18b T M A t) :
   have hBe : IsElemAbelian 2 (VZ T M ⊔ Subgroup.zpowers r) := by
     have hsq : ∀ x ∈ VZ T M ⊔ Subgroup.zpowers r, x * x = 1 := fun x hx =>
       c.sq_Ac hrW hrV hr2 (hBle hx)
-    exact ⟨⟨⟨fun a b => Subtype.ext (mul_comm_of_sq_eq_one hsq a.2 b.2)⟩⟩, fun x hx => by
+    exact ⟨⟨⟨fun a b => Subtype.ext (comm_of_sq hsq a.2 b.2)⟩⟩, fun x hx => by
       rw [sq]; exact hsq x hx⟩
   have hrB : r ∈ VZ T M ⊔ Subgroup.zpowers r := Subgroup.mem_sup_right (Subgroup.mem_zpowers r)
   rcases hb.maximal _ hBR hBe with hA | hAt
@@ -266,7 +267,7 @@ theorem Counter.actK_Ac {a : G} (ha : a ∈ c.Ac hrW hrV hr2) :
 theorem Counter.alphaOf_tclsE :
     c.alphaOf hrW hrV hr2 (tclsE c.hUN hrW.1) = tclsE c.hUN hrW.1 := by
   have hcomm : g * r * g⁻¹ * r = r * (g * r * g⁻¹) :=
-    mul_comm_of_sq_eq_one (fun x hx => c.sq_Ac hrW hrV hr2 hx) (c.r1_mem_Ac hrW hrV hr2)
+    comm_of_sq (fun x hx => c.sq_Ac hrW hrV hr2 hx) (c.r1_mem_Ac hrW hrV hr2)
       (c.r_mem_Ac hrW hrV hr2)
   have hconj : (g * r * g⁻¹) * r * (g * r * g⁻¹)⁻¹ = r := by
     calc (g * r * g⁻¹) * r * (g * r * g⁻¹)⁻¹ = (r * (g * r * g⁻¹)) * (g * r * g⁻¹)⁻¹ := by

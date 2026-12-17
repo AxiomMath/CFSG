@@ -2,7 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Out1Data
 public import CFSG.Sporadic.Fi23.InvCover
-public import Certificates.Certificate25173
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import Certificates.Kernel.Fi23Pf.Glue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.Fi23PerfInputs
+import CFSG.Shared.Certificates.Kernel.Fi23M.Facts
 
 public section
 
@@ -43,7 +46,7 @@ theorem wordJ_append (u v : List ℕ) : wordJ (u ++ v) = wordJ u * wordJ v := by
   simp [wordJ, List.map_append, List.prod_append]
 
 theorem wordJ_invLetters (w : List ℕ) : wordJ (invLetters w) = (wordJ w)⁻¹ := by
-  have hb : b * (b * b) = 1 := mat_injective matrixFacts.B_inv
+  have hb : b * (b * b) = 1 := mat_injective CertificateChecks.KernelFi23M.matrixFacts.B_inv
   have hbi : b⁻¹ = b * b := by
     rw [inv_eq_iff_mul_eq_one]; exact hb
   induction w with
@@ -57,19 +60,9 @@ theorem wordJ_invLetters (w : List ℕ) : wordJ (invLetters w) = (wordJ w)⁻¹ 
       · simp [hx, wordJ, hbi]
     rw [invLetters, wordJ_append, ih, e, mul_inv_rev, h2]
 
-theorem invLetters_lt (w : List ℕ) : ∀ x ∈ invLetters w, x < 2 := by
-  induction w with
-  | nil => simp [invLetters]
-  | cons y w ih =>
-    intro x hx
-    rw [invLetters, List.mem_append] at hx
-    rcases hx with hx | hx
-    · exact ih x hx
-    · split_ifs at hx <;> simp at hx <;> omega
-
 theorem good_conjW {g : List ℕ} (hg : ∀ x ∈ g, x < 2) :
     Good (conjW g) (wordJ g * d * (wordJ g)⁻¹) := by
-  have := (Good.mul (Good.mul (good_wm hg) good_d) (good_wm (invLetters_lt g)))
+  have := (Good.mul (Good.mul (good_wm hg) good_d) (good_wm (CertificateChecks.KernelFi23Pf.invLetters_lt g)))
   rwa [wordJ_invLetters] at this
 
 theorem good_foldl {T : Array (Array W)} {e : ℕ → J} (hT : ∀ x < T.size, Good T[x]! (e x))
@@ -158,18 +151,18 @@ theorem perfCheckOf_sound {g1 g2 : List ℕ} {gs : List (List ℕ)} {wx wy : Lis
 theorem perfectInvolutions_J :
     PerfectInvolutions ↥J := by
   obtain ⟨e1, c, x1, y1, x2, y2, he1, hc, hce1, ⟨hx1, hy1, hxy1⟩, ⟨hx2, hy2, hxy2⟩⟩ :=
-    perfCheckOf_sound Certificates.certificate25173
+    perfCheckOf_sound CertificateChecks.KernelFi23Pf.fi23PerfCheck_true
   intro g hg
   have hg2 : g ^ 2 = 1 := by rw [← hg]; exact pow_orderOf_eq_one g
   have hg1 : g ≠ 1 := fun h => by rw [h, orderOf_one] at hg; exact absurd hg (by norm_num)
   have hdD : d ∈ D23 := IsConj.refl d
   rcases involution_cover g hg2 hg1 with h | h | h
-  · exact mem_commutator_centralizer_of_isConj' h.symm
+  · exact mem_commutator_centralizer_of_isConj h.symm
       (le_commutator_of_commutator_eq_top commutator_C
         (Subgroup.mem_centralizer_singleton_iff.2 rfl))
-  · exact mem_commutator_centralizer_of_isConj' (h.symm.trans (isConj_d_mul_d1_of_mem hdD he1))
+  · exact mem_commutator_centralizer_of_isConj (h.symm.trans (isConj_d_mul_d1_of_mem hdD he1))
       (mem_commutator_centralizer_of_comm_pair hx1 hy1 hxy1)
-  · exact mem_commutator_centralizer_of_isConj' (h.symm.trans (isConj_t2_of_mem hdD he1 hc hce1))
+  · exact mem_commutator_centralizer_of_isConj (h.symm.trans (isConj_t2_of_mem hdD he1 hc hce1))
       (mem_commutator_centralizer_of_comm_pair hx2 hy2 hxy2)
 
 theorem perfectInvolutions_fi23 :

@@ -32,6 +32,7 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import CFSG.LieType.Steinberg.G2.Extras
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -46,26 +47,6 @@ local notation "xG" => xPar (rootOperatorFamily Tag.G2)
 local notation "g2Root" => RootCertificate.root (Tag.rootCertificate Tag.G2)
 
 namespace G2Extras
-
-theorem prod_map_eq_filter_mul_filter {X G : Type*} [Monoid G] (l : List X) (q : X → Bool)
-    (g : X → G) (h : ∀ a ∈ l, q a = false → ∀ b ∈ l, Commute (g a) (g b)) :
-    (l.map g).prod = ((l.filter q).map g).prod * ((l.filter fun a => !q a).map g).prod := by
-  induction l with
-  | nil => simp
-  | cons a t ih =>
-    have ih' := ih fun c hc hqc d hd =>
-      h c (List.mem_cons_of_mem a hc) hqc d (List.mem_cons_of_mem a hd)
-    cases hqa : q a
-    · have hc : Commute (g a) ((t.filter q).map g).prod :=
-        Commute.list_prod_right _ _ fun b hb => by
-          obtain ⟨d, hd, rfl⟩ := List.mem_map.1 hb
-          exact h a (List.mem_cons_self ..) hqa d
-            (List.mem_cons_of_mem a (List.mem_filter.1 hd).1)
-      rw [List.filter_cons_of_neg (by simp [hqa]), List.filter_cons_of_pos (by simp [hqa]),
-        List.map_cons, List.map_cons, List.prod_cons, List.prod_cons, ih', ← mul_assoc,
-        hc.eq, mul_assoc]
-    · rw [List.filter_cons_of_pos hqa, List.filter_cons_of_neg (by simp [hqa]), List.map_cons,
-        List.map_cons, List.prod_cons, List.prod_cons, ih', mul_assoc]
 
 theorem eq_pair_or_of_nodup {X : Type*} {l : List X} {a b : X} (hnd : l.Nodup) (hab : a ≠ b)
     (h : ∀ x, x ∈ l ↔ x = a ∨ x = b) : l = [a, b] ∨ l = [b, a] := by

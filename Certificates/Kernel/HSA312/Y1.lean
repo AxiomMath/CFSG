@@ -35,12 +35,12 @@ theorem rL1 : ∀ l < hsL1K.length, Rep 1100 11 (CFSG.KD.LQT.H4089.L1c l) hsL1K[
 
 theorem rZ : Rep 1100 11 Z hsZ4K := by
   unfold hsZ4K
-  rw [n_eq]
+  rw [LQT.C4140.n_eq]
   exact rep_wordTab hn' hw' hid (rep_letters rL1 (by rw [hL1K_eq, len1]; decide)) zW
 
 theorem rE : RepL 1100 11 Es hsEK := by
   unfold hsEK
-  rw [n_eq]
+  rw [LQT.C4140.n_eq]
   exact repL_words hn' hw' hid rL1 (by rw [hL1K_eq, len1]; decide) rfl eW
 
 theorem rE3 : RepL 1100 11 E3s (hsEK.map fun e => powTab 1100 e 3) :=
@@ -79,7 +79,7 @@ theorem y1 : A312HS1K := by
     · obtain ⟨c, hc, hr⟩ := hm1 t ht
       exact fix_of hr (all_mem fixL c (List.mem_cons_of_mem _ hc))
   · unfold Z4StarOK ExtraOK
-    rw [n_eq, hB]
+    rw [LQT.C4140.n_eq, hB]
     obtain ⟨hEn, hEb⟩ := baseEnum_sound rE rE3 enumE
     have hP0 : ptsOf [0, 1, 2] hsEK ∈ J.ETs.toList := by
       rw [← hEn.2.1, getElem!_pos _ 0 hEn.1]

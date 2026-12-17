@@ -202,3 +202,18 @@ theorem eq_top_of_torus_shift_transvection {K : Subgroup (SpecialLinearGroup (Fi
   exact hall t.i t.j t.hij t.c
 
 end CFSG.LieType.SeitzGeneration
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec19.Item19Res5Proof
+open Matrix
+open CFSG.LieType.SeitzGeneration
+variable {K : Type} [Field K]
+
+public theorem coe_diagSL_eq (a b d : K) (h : a * b * d = 1) :
+    ((diagSL a b d h : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
+      diagonal ![a, b, d] := by
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp [diagSL]
+
+end CFSG.RankThree.PartTwo.Sec19.Item19Res5Proof

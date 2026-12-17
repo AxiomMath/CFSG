@@ -179,10 +179,6 @@ scoped instance (priority := high) decBAllList {α : Type*} (p : α → Prop) [D
 scoped instance (priority := high) decBExList {α : Type*} (p : α → Prop) [DecidablePred p]
     (L : List α) : Decidable (∃ a ∈ L, p a) := List.decidableBEx p L
 
-theorem forall_mem_of_all {α : Type*} {L : List α} {p : α → Prop} [DecidablePred p]
-    (h : L.all (fun a => decide (p a)) = true) : ∀ a ∈ L, p a :=
-  fun a ha => of_decide_eq_true (List.all_eq_true.1 h a ha)
-
 def OkB (w ψ : V) : Prop :=
   (∀ A ∈ H0L, (mv A w = w ∨ mv A w = -w) → mm A (refl w ψ) = mm (refl w ψ) A) ∧
     ((mv (refl w ψ) (e 0) = e 0 ∨ mv (refl w ψ) (e 0) = -e 0) → refl w ψ ∈ H0L)
@@ -262,5 +258,11 @@ def optL (k : Fin 7) (m : Bool) : List V := if m then okL k else [0]
 
 def mkCfg (m₁ m₂ m₄ m₅ m₆ : Bool) (p₁ p₂ p₄ p₅ p₆ : V) : Cfg :=
   (![true, m₁, m₂, false, m₄, m₅, m₆], ![![1, 0, 0, 0], p₁, p₂, 0, p₄, p₅, p₆])
+
+end CFSG.RankThree.PartTwo.Sec21.FF81.P51
+
+namespace CFSG.RankThree.PartTwo.Sec21.FF81.P51
+
+public theorem okL_six : okL 6 = [![1, 0, 0, 0], ![1, 1, 1, 1], ![1, 2, 2, 2]] := rfl
 
 end CFSG.RankThree.PartTwo.Sec21.FF81.P51

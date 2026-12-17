@@ -8,6 +8,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3KBLie
 public import CFSG.ClassicalInvolution.Q3.Q3NMOrth
 public import CFSG.ClassicalInvolution.Q3.Q3NMTwin
 public import CFSG.ClassicalInvolution.Q3.Q3TIRed
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,56 +26,9 @@ local notation "𝔽₃" => GaloisField 3 1
 section Lie
 
 
-theorem range_normal_of_lieSystem {ι : Type} {X : Type} [Group X] {Φ : Set (Subgroup X)}
-    (D : CFSG.ClassicalInvolution.Q3.LieSystemData3 ι X Φ) (j : ι) :
-    ((D.hom j).range).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  have hg : g ∈ (⨆ i, (D.hom i).range : Subgroup X) := by
-    simp [D.generate]
-  have key : ∀ g ∈ (⨆ i, (D.hom i).range : Subgroup X), ∀ m ∈ (D.hom j).range,
-      g * m * g⁻¹ ∈ (D.hom j).range := by
-    intro g hg
-    induction hg using Subgroup.iSup_induction' with
-    | hp i x hx =>
-      intro m hm
-      obtain ⟨a, rfl⟩ := hx
-      obtain ⟨b, rfl⟩ := hm
-      by_cases hij : i = j
-      · subst hij
-        exact ⟨a * b * a⁻¹, by simp⟩
-      · have h := D.commute i j hij a b
-        rw [h, mul_assoc, mul_inv_cancel, mul_one]
-        exact ⟨b, rfl⟩
-    | h1 =>
-      intro m hm
-      simpa using hm
-    | hmul u v _ _ hu hv =>
-      intro m hm
-      have := hu _ (hv m hm)
-      simpa [mul_assoc] using this
-  exact key g hg n hn
-
 end Lie
 
 section Quasisimple
-
-theorem comm_mul_central_left {S : Type} [Group S] {x y c : S} (hc : c ∈ Subgroup.center S) :
-    ⁅x * c, y⁆ = ⁅x, y⁆ := by
-  have hcy : c * y = y * c := (Subgroup.mem_center_iff.mp hc y).symm
-  have h : c * y * c⁻¹ = y := by rw [hcy, mul_inv_cancel_right]
-  calc ⁅x * c, y⁆ = x * (c * y * c⁻¹) * x⁻¹ * y⁻¹ := by
-        simp only [commutatorElement_def]
-        group
-    _ = ⁅x, y⁆ := by rw [h, commutatorElement_def]
-
-theorem comm_mul_central_right {S : Type} [Group S] {x y c : S} (hc : c ∈ Subgroup.center S) :
-    ⁅x, y * c⁆ = ⁅x, y⁆ := by
-  have hcx : c * x⁻¹ = x⁻¹ * c := (Subgroup.mem_center_iff.mp hc x⁻¹).symm
-  have h : c * x⁻¹ * c⁻¹ = x⁻¹ := by rw [hcx, mul_inv_cancel_right]
-  calc ⁅x, y * c⁆ = x * y * (c * x⁻¹ * c⁻¹) * y⁻¹ := by
-        simp only [commutatorElement_def]
-        group
-    _ = ⁅x, y⁆ := by rw [h, commutatorElement_def]
 
 theorem eq_top_of_normal_of_quasisimple {S Q : Type} [Group S] [Group Q]
     (hS : CFSG.Open.IsQuasisimple S) (ψ : S →* Q) (hψ : Function.Surjective ψ)
@@ -108,7 +62,7 @@ theorem eq_top_of_normal_of_quasisimple {S Q : Type} [Group S] [Group Q]
       refine Subgroup.commutator_le.mpr fun a _ b _ => ?_
       obtain ⟨n₁, hn₁, c₁, hc₁, rfl⟩ := decomp a
       obtain ⟨n₂, hn₂, c₂, hc₂, rfl⟩ := decomp b
-      rw [comm_mul_central_left hc₁, comm_mul_central_right hc₂, commutatorElement_def]
+      rw [commutator_mul_central_left hc₁, commutator_mul_center_right hc₂, commutatorElement_def]
       have h3 : n₂ * n₁⁻¹ * n₂⁻¹ ∈ N' := hN'n.conj_mem _ (N'.inv_mem hn₁) n₂
       have : n₁ * n₂ * n₁⁻¹ * n₂⁻¹ = n₁ * (n₂ * n₁⁻¹ * n₂⁻¹) := by group
       rw [this]

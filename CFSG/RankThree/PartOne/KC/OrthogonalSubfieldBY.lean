@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.KC.OrthogonalSubfield
 public import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldBYAlgebra
 public import CFSG.RankThree.PartOne.KC.OrthogonalSubfieldBYCommute
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -15,15 +16,6 @@ namespace CFSG.RankThree.PartOne.KCOrthogonalSubfield
 section Hyp
 
 variable {k : Type} [Field k] {d : ℕ} {Q₀ : QuadraticForm k (Fin d → k)}
-
-theorem exists_hyp_triple (hnd₀ : (polarBilin Q₀).Nondegenerate)
-    (hT₀ : ∃ U : Submodule k (Fin d → k), Module.finrank k U = 3 ∧ ∀ u ∈ U, Q₀ u = 0) :
-    ∃ P : Fin 3 → HypPair Q₀, ∀ i j, i ≠ j → (P i).Orth (P j) := by
-  obtain ⟨U, hU3, hUQ⟩ := hT₀
-  obtain ⟨P₁, P₂, P₃, h12, h13, h23⟩ := exists_three_hypPairs hnd₀ (T := U) hU3.ge hUQ
-  refine ⟨![P₁, P₂, P₃], fun i j hij => ?_⟩
-  fin_cases i <;> fin_cases j <;> first | exact absurd rfl hij | simp [h12, h13, h23, h12.symm,
-    h13.symm, h23.symm]
 
 end Hyp
 
@@ -141,7 +133,7 @@ theorem semilinear_scalar_on_k (hext : IsExtension k Q₀ Q) (hnd₀ : (polarBil
     have hw : vecIncl k (c • (P 1).e) = (c : K) • e 1 := vecIncl_smul c (P 1).e
     have hpol : polar Q (e 0) ((c : K) • e 1) = 0 := by
       rw [polar_smul_right_eq, ← polarBilin_apply_apply, hee, mul_zero]
-    have hQw : Q ((c : K) • e 1) = 0 := by rw [map_smul_eq_sq, hQe, mul_zero]
+    have hQw : Q ((c : K) • e 1) = 0 := by rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, hQe, mul_zero]
     have hE : eichler Q (e 0) ((c : K) • e 1) (f 0) = f 0 + (c : K) • e 1 := by
       rw [eichler_apply (hQe 0) hpol, hQw, zero_mul, add_zero, polar_smul_right_eq,
         ← polarBilin_apply_apply, ← polarBilin_apply_apply, hfe, hfe]

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15Frame
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -24,15 +27,6 @@ theorem nd_perp (hQ : (polarBilin Q).Nondegenerate) : PolarNondegOn Q fr.perp :=
   Asc77.polarNondegOn_of_isCompl hQ fr.isCompl_span_perp.symm
     (fun _ hx _ hy => by rw [polar_comm]; exact polar_perp_of_mem_span fr hy hx)
 
-theorem splitInv (hQ : (polarBilin Q).Nondegenerate) :
-    SplitInv Q fr.span fr.perp (fr.La (-1)) where
-  ndS := nd_span fr hQ
-  ndT := nd_perp fr hQ
-  orth := fun _ hx _ hy => polar_perp_of_mem_span fr hx hy
-  top := fr.isCompl_span_perp.sup_eq_top
-  negS := fun _ hx => La_neg_one_of_mem_span fr hx
-  fixT := fun _ hx => La_neg_one_of_mem_perp fr hx
-
 theorem exists_decomp (x : V) : ∃ s ∈ fr.span, ∃ t ∈ fr.perp, x = s + t := by
   have hx : x ∈ fr.span ⊔ fr.perp := by rw [fr.isCompl_span_perp.sup_eq_top]; trivial
   obtain ⟨s, hs, t, ht, rfl⟩ := Submodule.mem_sup.mp hx
@@ -40,7 +34,7 @@ theorem exists_decomp (x : V) : ∃ s ∈ fr.span, ∃ t ∈ fr.perp, x = s + t 
 
 theorem mem_span_of_neg (h2 : (2 : F) ≠ 0) {x : V} (hx : fr.La (-1) x = -x) : x ∈ fr.span := by
   obtain ⟨s, hs, t, ht, rfl⟩ := exists_decomp fr x
-  rw [map_add, La_neg_one_of_mem_span fr hs, La_neg_one_of_mem_perp fr ht, neg_add] at hx
+  rw [map_add, La_neg_one_of_mem_span fr hs, Balance.Bootstrap.La_neg_one_of_mem_perp fr ht, neg_add] at hx
   have h1 : (2 : F) • t = 0 := by
     rw [two_smul]
     have h3 : t = -t := add_left_cancel hx
@@ -51,7 +45,7 @@ theorem mem_span_of_neg (h2 : (2 : F) ≠ 0) {x : V} (hx : fr.La (-1) x = -x) : 
 
 theorem mem_perp_of_fix (h2 : (2 : F) ≠ 0) {x : V} (hx : fr.La (-1) x = x) : x ∈ fr.perp := by
   obtain ⟨s, hs, t, ht, rfl⟩ := exists_decomp fr x
-  rw [map_add, La_neg_one_of_mem_span fr hs, La_neg_one_of_mem_perp fr ht] at hx
+  rw [map_add, La_neg_one_of_mem_span fr hs, Balance.Bootstrap.La_neg_one_of_mem_perp fr ht] at hx
   have h1 : (2 : F) • s = 0 := by
     rw [two_smul]
     have h3 : -s = s := add_right_cancel hx
@@ -72,7 +66,7 @@ theorem map_mem_perp (h2 : (2 : F) ≠ 0) {b : V ≃ₗ[F] V} (hb : fr.La (-1) *
   refine mem_perp_of_fix fr h2 ?_
   have h := congrArg (fun g : V ≃ₗ[F] V => g x) hb
   simp only [mul_apply_eq_comp] at h
-  rw [h, La_neg_one_of_mem_perp fr hx]
+  rw [h, Balance.Bootstrap.La_neg_one_of_mem_perp fr hx]
 
 theorem span_ne_bot : fr.span ≠ ⊥ := by
   intro h
@@ -150,7 +144,7 @@ theorem elementaryGroup_le_frames (h2 : (2 : F) ≠ 0) (hQ : (polarBilin Q).Nond
     obtain ⟨s, hs, t, ht, rfl⟩ := exists_decomp fr₁ w
     obtain ⟨t₂, ht₂, t₀, ht₀, rfl⟩ := exists_decomp fr₂ t
     have hb : fr₂.La (-1) t₂ = -t₂ := La_neg_one_of_mem_span fr₂ ht₂
-    have hb' : fr₂.La (-1) t₀ = t₀ := La_neg_one_of_mem_perp fr₂ ht₀
+    have hb' : fr₂.La (-1) t₀ = t₀ := Balance.Bootstrap.La_neg_one_of_mem_perp fr₂ ht₀
     have hbt : fr₂.La (-1) (t₂ + t₀) ∈ fr₁.perp := map_mem_perp fr₁ h2 hc ht
     rw [map_add, hb, hb'] at hbt
     have ht₀₁ : t₀ ∈ fr₁.perp := by
@@ -161,7 +155,7 @@ theorem elementaryGroup_le_frames (h2 : (2 : F) ≠ 0) (hQ : (polarBilin Q).Nond
       rwa [smul_smul, inv_mul_cancel₀ h2, one_smul] at this
     have ht₀₃ : t₀ ∈ fr₃.perp := by
       refine mem_perp_of_fix fr₃ h2 ?_
-      rw [← h3, mul_apply_eq_comp, hb', La_neg_one_of_mem_perp fr₁ ht₀₁]
+      rw [← h3, mul_apply_eq_comp, hb', Balance.Bootstrap.La_neg_one_of_mem_perp fr₁ ht₀₁]
     have hp₀ : polar Q P.e t₀ = 0 := polar_perp_of_mem_span fr₂ he₂ ht₀
     have hpt : polar Q P.e (t₂ + t₀) = 0 := polar_perp_of_mem_span fr₁ he₁ ht
     have hp₂ : polar Q P.e t₂ = 0 := by
@@ -210,7 +204,7 @@ theorem alphaOf_frames_eq_bot (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
     alphaOf (Subgroup.closure ({e ⟨fr₁.La (-1), fr₁.La_mem_elementaryGroup (-1)⟩,
       e ⟨fr₂.La (-1), fr₂.La_mem_elementaryGroup (-1)⟩} : Set X)) = ⊥ := by
   classical
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   set a₁ : ↥(elementaryGroup Q) := ⟨fr₁.La (-1), fr₁.La_mem_elementaryGroup (-1)⟩ with ha₁
   set a₂ : ↥(elementaryGroup Q) := ⟨fr₂.La (-1), fr₂.La_mem_elementaryGroup (-1)⟩ with ha₂
   have ha₁sq : a₁ * a₁ = 1 := Subtype.ext fr₁.La_neg_one_mul_self
@@ -221,7 +215,7 @@ theorem alphaOf_frames_eq_bot (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
   have hy : e a₂ * e a₂ = 1 := by rw [← map_mul, ha₂sq, map_one]
   have hxy : e a₁ * e a₂ = e a₂ * e a₁ := by rw [← map_mul, ← map_mul, ha₁₂]
   set B : Subgroup X := Subgroup.closure ({e a₁, e a₂} : Set X) with hB
-  have hBmem := fun {b : X} (hb : b ∈ B) => mem_closure_pair_involutions hx hy hxy hb
+  have hBmem := fun {b : X} (hb : b ∈ B) => CFSG.closure_pair_subset hx hy hxy hb
   have hB2 : ∀ b ∈ B, b * b = 1 := by
     intro b hb
     rcases hBmem hb with rfl | rfl | rfl | rfl
@@ -242,11 +236,11 @@ theorem alphaOf_frames_eq_bot (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
   have hme₃' : e (a₁ * a₂) = e a₁ * e a₂ := map_mul e a₁ a₂
   have hme₃ : e (a₁ * a₂) ∈ B := by rw [hme₃']; exact B.mul_mem hme₁ hme₂
   have hD₁ : LocalData e a₁ fr₁.span fr₁.perp :=
-    ⟨splitInv fr₁ hQ, hker, span_ne_bot fr₁, perp_ne_bot fr₁ hV⟩
+    ⟨T7O.splitInv_frame fr₁ hQ, hker, span_ne_bot fr₁, perp_ne_bot fr₁ hV⟩
   have hD₂ : LocalData e a₂ fr₂.span fr₂.perp :=
-    ⟨splitInv fr₂ hQ, hker, span_ne_bot fr₂, perp_ne_bot fr₂ hV⟩
+    ⟨T7O.splitInv_frame fr₂ hQ, hker, span_ne_bot fr₂, perp_ne_bot fr₂ hV⟩
   have hD₃ : LocalData e (a₁ * a₂) fr₃.span fr₃.perp :=
-    ⟨by rw [ha₃]; exact splitInv fr₃ hQ, hker, span_ne_bot fr₃, perp_ne_bot fr₃ hV⟩
+    ⟨by rw [ha₃]; exact T7O.splitInv_frame fr₃ hQ, hker, span_ne_bot fr₃, perp_ne_bot fr₃ hV⟩
   have layS : ∀ fr : Frame Q, LayerGenOn Q fr.span := fun fr =>
     layerGenOn_of_regular hodd h5 (nd_span fr hQ)
   have layT : ∀ fr : Frame Q, LayerGenOn Q fr.perp := fun fr =>

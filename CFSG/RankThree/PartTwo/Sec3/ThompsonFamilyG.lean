@@ -210,43 +210,21 @@ theorem card_le_two_pow_pRank [Finite G] {T A : Subgroup G} (hAT : A ≤ T) (hA 
   rw [hk]
   exact Nat.pow_le_pow_right (by norm_num) this
 
-theorem card_sup_mul_card_inf_of_commute [Finite G] {K L : Subgroup G}
-    (hKL : ∀ k ∈ K, ∀ l ∈ L, k * l = l * k) :
-    Nat.card ↥(K ⊔ L) * Nat.card ↥(K ⊓ L) = Nat.card K * Nat.card L := by
-  let μ : K × L →* G :=
-    { toFun := fun p => (p.1 : G) * p.2
-      map_one' := by simp
-      map_mul' := fun p q => by
-        simp only [Prod.fst_mul, Prod.snd_mul, Subgroup.coe_mul]
-        calc (p.1 : G) * q.1 * (p.2 * q.2) = p.1 * (q.1 * p.2) * q.2 := by group
-          _ = p.1 * (p.2 * q.1) * q.2 := by rw [hKL _ q.1.2 _ p.2.2]
-          _ = p.1 * p.2 * (q.1 * q.2) := by group }
-  have hrange : μ.range = K ⊔ L := by
-    apply le_antisymm
-    · rintro _ ⟨p, rfl⟩
-      exact Subgroup.mul_mem_sup p.1.2 p.2.2
-    · refine sup_le (fun k hk => ⟨(⟨k, hk⟩, 1), by simp [μ]⟩)
-        (fun l hl => ⟨(1, ⟨l, hl⟩), by simp [μ]⟩)
-  have hker : Nat.card μ.ker = Nat.card ↥(K ⊓ L) := by
-    refine Nat.card_congr
-      { toFun := fun p => ⟨(p.1.1 : G), p.1.1.2, ?_⟩
-        invFun := fun x => ⟨(⟨x, x.2.1⟩, ⟨(x : G)⁻¹, L.inv_mem x.2.2⟩), by
-          simp [μ, MonoidHom.mem_ker]⟩
-        left_inv := fun p => ?_
-        right_inv := fun x => rfl }
-    · have h1 : (p.1.1 : G) * p.1.2 = 1 := p.2
-      have : (p.1.1 : G) = (p.1.2 : G)⁻¹ := eq_inv_of_mul_eq_one_left h1
-      rw [this]
-      exact L.inv_mem p.1.2.2
-    · have h1 : (p.1.1 : G) * p.1.2 = 1 := p.2
-      apply Subtype.ext
-      apply Prod.ext
-      · rfl
-      · apply Subtype.ext
-        exact (eq_inv_of_mul_eq_one_right h1).symm
-  have h := Subgroup.card_mul_index μ.ker
-  rw [Subgroup.index_ker, hrange, hker, Nat.card_prod] at h
-  rw [mul_comm]
-  exact h
-
 end CFSG.RankThree.PartTwo.Sec3
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec20
+open Subgroup
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem isElemTwo_map1412 {Y : Type*} [Group Y] (f : X →* Y) {A : Subgroup X}
+    (hA : Sec3.IsElemTwo A) : Sec3.IsElemTwo (A.map f) := by
+  refine ⟨?_, ?_⟩
+  · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
+    rw [← map_mul, ← map_mul, hA.1 a ha b hb]
+  · rintro _ ⟨a, ha, rfl⟩
+    rw [← map_mul, hA.2 a ha, map_one]
+
+end CFSG.RankThree.PartTwo.Sec20

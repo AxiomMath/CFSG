@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.Ree.RelWeylRee
+import CFSG.Mathlib.Tactic.NormNum.BigOperators
 
 public section
 
@@ -53,7 +54,7 @@ theorem descentWord_of_prefixRoots : ∀ (ω : List (Fin τ.rank)) (w : WeylGrou
 
 theorem height_smul_eq_sum (w : WeylGroup τ) (v : Fin τ.rank → ℤ) :
     height (w • v) = ∑ k, v k * height (w • (Pi.single k 1 : Fin τ.rank → ℤ)) := by
-  conv_lhs => rw [← CFSG.LieType.RootSystem.sum_smul_single v]
+  conv_lhs => rw [← sum_smul_single v]
   rw [Finset.smul_sum]
   simp only [smul_def, map_zsmul, height, Finset.sum_apply, Pi.smul_apply, smul_eq_mul,
     Finset.mul_sum]
@@ -95,7 +96,7 @@ noncomputable abbrev blockElt (i : Fin t.tag.rank) : WeylGroup t.tag :=
 theorem blockElt_mul_self (i : Fin t.tag.rank) : t.blockElt i * t.blockElt i = 1 := by
   rw [blockElt, ← CoxeterSystem.wordProd_append]
   refine ext_single fun k => ?_
-  rw [wordProd_smul, one_smul]
+  rw [HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul', one_smul]
   revert i k
   cases t <;> decide +kernel
 
@@ -108,14 +109,6 @@ theorem reeOrbitWord_ne_nil (i : Fin t.tag.rank) : 0 < (t.reeOrbitWord i).length
   cases t <;> decide
 
 variable {t}
-
-theorem height_smul_perm_neg {w : WeylGroup t.tag} (hw : t.weylPerm w = w)
-    {i : Fin t.tag.rank} (hi : height (w • (Pi.single i 1 : Fin t.tag.rank → ℤ)) < 0) :
-    height (w • (Pi.single (t.perm i) 1 : Fin t.tag.rank → ℤ)) < 0 := by
-  have h := dualRoot_smul w (isRoot_single t.tag i)
-  rw [dualRoot_single, hw] at h
-  rw [← h]
-  exact (height_dualRoot_neg_iff (IsRoot.smul (isRoot_single t.tag i) w)).2 hi
 
 theorem length_mul_blockElt_lt {w : WeylGroup t.tag} (hw : t.weylPerm w = w)
     {i : Fin t.tag.rank} (hi : height (w • (Pi.single i 1 : Fin t.tag.rank → ℤ)) < 0) :

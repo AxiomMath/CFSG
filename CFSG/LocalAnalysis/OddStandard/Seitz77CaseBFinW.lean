@@ -13,10 +13,6 @@ open Matrix Subgroup CFSG.LocalAnalysis.ComponentInitial
   CFSG.OddStandard.Seitz77.L34
 open scoped commutatorElement
 
-private theorem F4_two : (2 : F4) = 0 := by
-  have : ((2 : ℕ) : F4) = 0 := CharP.cast_eq_zero F4 2
-  exact_mod_cast this
-
 private theorem neg_one_F4 : (-1 : F4) = 1 := by
   rw [neg_eq_iff_add_eq_zero]
   linear_combination F4_two

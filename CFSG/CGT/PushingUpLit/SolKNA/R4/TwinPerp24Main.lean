@@ -4,6 +4,8 @@ public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp23TwoEnd
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp24Alpha
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp24Conj
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinPerp24Group
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -73,7 +75,7 @@ theorem frame_ju (h : PerpHypR r n Y R S t) {W : Subgroup Y}
   have hΩ : HypOmegaGen (CoreAssembly.conjClass (tightCore R)) := h.core.hyp
   have cx : Q3CL.Thompson.Ctx (CoreAssembly.conjClass (tightCore R)) W :=
     Q3CL.T8.ctxOf h.partIHypG hW
-  have hwc : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := WTool.comm_of_mem_wSet hΩ hW
+  have hwc : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := Q3CL.Thompson.commutes_of_mem_WSet hΩ hW
   have h1 := D.u_mul_e hwc
   rw [D.e_eq_one hΩ hW cx hnc, mul_one] at h1
   exact h1.symm
@@ -90,7 +92,7 @@ theorem frame_frattini (hr : 4 ≤ r) (h : PerpHypR r n Y R S t) (h2 : TwinPerp.
           n ∈ Subgroup.normalizer (Subgroup.closure ({t, D.F.j} : Set Y) : Set Y) ∧ c = o * n := by
   classical
   have hΩ : HypOmegaGen (CoreAssembly.conjClass (tightCore R)) := h.core.hyp
-  have hwc : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := WTool.comm_of_mem_wSet hΩ hW
+  have hwc : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := Q3CL.Thompson.commutes_of_mem_WSet hΩ hW
   have hz : IsUniqueInvolution (tightCore R) t := D.hzK
   have hz2 : t * t = 1 := hz.sq
   have hj2 : D.F.j * D.F.j = 1 := D.j_sq
@@ -112,7 +114,7 @@ theorem frame_frattini (hr : 4 ≤ r) (h : PerpHypR r n Y R S t) (h2 : TwinPerp.
   set j := D.F.j with hjdef
   set E : Subgroup Y := Subgroup.closure ({t, j} : Set Y) with hEdef
   set C : Subgroup Y := Subgroup.centralizer ({t} : Set Y) with hC
-  have hEsq : ∀ x ∈ E, x * x = 1 := closure_pair_sq hz2 hj2 htj
+  have hEsq : ∀ x ∈ E, x * x = 1 := mul_self_eq_one_of_mem_closure_pair hz2 hj2 htj
   have hEp : IsPGroup 2 E := isPGroup_two_of_sq hEsq
   have htE : t ∈ E := Subgroup.subset_closure (Set.mem_insert _ _)
   have htC : t ∈ C := Subgroup.mem_centralizer_singleton_iff.mpr rfl
@@ -159,7 +161,7 @@ theorem twinPerp24R_of_two23 (hr : 4 ≤ r) (hTwo : Perp23.Two23R r n) (hA : Alp
   have hΩ : HypOmegaGen (CoreAssembly.conjClass (tightCore R)) := h.core.hyp
   have cx : Q3CL.Thompson.Ctx (CoreAssembly.conjClass (tightCore R)) W :=
     Q3CL.T8.ctxOf h.partIHypG hW
-  have hwc : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := WTool.comm_of_mem_wSet hΩ hW
+  have hwc : ∀ x ∈ W, ∀ y ∈ W, x * y = y * x := Q3CL.Thompson.commutes_of_mem_WSet hΩ hW
   have hz : IsUniqueInvolution (tightCore R) t := D.hzK
   have hz2 : t * t = 1 := hz.sq
   have hz1 : t ≠ 1 := hz.ne_one
@@ -182,7 +184,7 @@ theorem twinPerp24R_of_two23 (hr : 4 ≤ r) (hTwo : Perp23.Two23R r n) (hA : Alp
   set s := D.F.ρ₃.r with hsdef
   set E : Subgroup Y := Subgroup.closure ({t, j} : Set Y) with hEdef
   set C : Subgroup Y := Subgroup.centralizer ({t} : Set Y) with hC
-  have hEsq : ∀ x ∈ E, x * x = 1 := closure_pair_sq hz2 hj2 htj
+  have hEsq : ∀ x ∈ E, x * x = 1 := mul_self_eq_one_of_mem_closure_pair hz2 hj2 htj
   have hEp : IsPGroup 2 E := isPGroup_two_of_sq hEsq
   have htE : t ∈ E := Subgroup.subset_closure (Set.mem_insert _ _)
   have htC : t ∈ C := Subgroup.mem_centralizer_singleton_iff.mpr rfl

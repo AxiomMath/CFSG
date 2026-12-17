@@ -17,7 +17,7 @@ theorem liftableNormalizerGen_twistedA5Two (q : TauCeti.PrimePower)
     LiftableNormalizerGen (TauCeti.ValidLieTypeIndex.Group ⟨.twistedA 5 q, hv⟩) := by
   have h6 : LiftableNormalizerGen (StatedProj (StatedSU 6 (2 ^ 1) CFSG.Fischer.F4)) :=
     (UnitaryData.liftableNormalizerGen_of_ok (by norm_num) unitaryData6_ok).of_mulEquiv
-      (unitaryPSUEquiv unitaryFieldData_F4 (n := 6) (by norm_num))
+      (unitaryPSUEquiv CFSG.LinearGroups.unitaryFieldData_F4 (n := 6) (by norm_num))
   obtain ⟨p, f, hp', hf'⟩ := q
   obtain rfl : p = 2 := hp
   obtain rfl : f = 1 := he
@@ -33,7 +33,7 @@ theorem liftableNormalizerGen_twistedA4Two (q : TauCeti.PrimePower)
     LiftableNormalizerGen (TauCeti.ValidLieTypeIndex.Group ⟨.twistedA 4 q, hv⟩) := by
   have h5 : LiftableNormalizerGen (StatedProj (StatedSU 5 (2 ^ 1) CFSG.Fischer.F4)) :=
     (UnitaryData.liftableNormalizerGen_of_ok (by norm_num) unitaryData5_ok).of_mulEquiv
-      (unitaryPSUEquiv unitaryFieldData_F4 (n := 5) (by norm_num))
+      (unitaryPSUEquiv CFSG.LinearGroups.unitaryFieldData_F4 (n := 5) (by norm_num))
   obtain ⟨p, f, hp', hf'⟩ := q
   obtain rfl : p = 2 := hp
   obtain rfl : f = 1 := he

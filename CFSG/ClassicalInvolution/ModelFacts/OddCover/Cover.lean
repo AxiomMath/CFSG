@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.ModelFacts.OddCover.PPrime
 public import CFSG.ClassicalInvolution.ModelFacts.OddCover.Central
 public import CFSG.LieType.Steinberg.CentralExt.PerfectCover
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_2
 
 public section
 
@@ -24,7 +25,7 @@ theorem eq_top_of_perfect_of_central [Group.IsPerfect R] {S Z : Subgroup R}
     intro x _ y _
     obtain ⟨s, hs, z, hz, rfl⟩ := h x
     obtain ⟨t, ht, w, hw, rfl⟩ := h y
-    rw [comm_central_mul_right (hZ hz), comm_mul_central_right (hZ hw), commutatorElement_def]
+    rw [StandardType.A8LiftHom.commutatorElement_mul_central_left (hZ hz), StandardType.A8LiftHom.commutatorElement_mul_central_right (hZ hw), commutatorElement_def]
     exact S.mul_mem (S.mul_mem (S.mul_mem hs ht) (S.inv_mem hs)) (S.inv_mem ht)
   rw [eq_top_iff]
   intro g _
@@ -61,7 +62,7 @@ theorem isPerfect_commutator [Group.IsPerfect H] (hρ : Function.Surjective ρ)
   intro g₁ _ g₂ _
   obtain ⟨y₁, hy₁, n₁, hn₁, rfl⟩ := hdec g₁
   obtain ⟨y₂, hy₂, n₂, hn₂, rfl⟩ := hdec g₂
-  rw [comm_central_mul_right hn₁, comm_mul_central_right hn₂]
+  rw [StandardType.A8LiftHom.commutatorElement_mul_central_left hn₁, StandardType.A8LiftHom.commutatorElement_mul_central_right hn₂]
   exact Subgroup.commutator_mem_commutator hy₁ hy₂
 
 end Commutator

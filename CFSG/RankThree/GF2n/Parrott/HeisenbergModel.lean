@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.Timmesfeld.FStar
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 @[expose] public section
 
@@ -18,11 +19,9 @@ deriving DecidableEq, Fintype
 
 namespace E8
 
-theorem neg_one_eq_one : (-1 : ZMod 2) = 1 := by decide
-
 @[simp]
 theorem neg_one_smul (a : ZMod 2) : (-1 : ZMod 2) • a = a := by
-  rw [neg_one_eq_one]
+  rw [neg_one_zmod_two]
   simp
 
 def q (x y : Fin 4 → ZMod 2) : ZMod 2 :=

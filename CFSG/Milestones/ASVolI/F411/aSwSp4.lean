@@ -4,6 +4,8 @@ public import CFSG.Milestones.ASVolI.F411.aSwCore
 public import CFSG.Quasithin.Vol2.F134LieSp4
 import all CFSG.Milestones.ASVolI.F4
 public import CFSG.Milestones.ASVolI.F4Native
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -73,7 +75,7 @@ private theorem burnsideF411a_sp4_marking_parabolic {f : ℕ} {H : Type} [Group 
             ChF.ClassicalRoots.coordinateSpace (if b then ChF.ClassicalRoots.flagTwo .Sp4
               else ChF.ClassicalRoots.flagOne .Sp4)) :=
       Iff.rfl
-    rw [h1, burnsideF4h_cl_mem_rawStabilizer, mem_stabilizer,
+    rw [h1, ChF.burnsideF4c_mem_rawStabilizer, mem_stabilizer,
       burnsideF4h_cl_map_eq_iff _
         (C := (((x⁻¹ : StatedSp 2 K) : GL (Fin 2 ⊕ Fin 2) K) :
           Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K))
@@ -110,11 +112,11 @@ theorem burnsideF411a_swap_Sp4_two {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ 
   subst hc
   set K := marking.field
   have hK : Nat.card K = 2 ^ f := by simpa using marking.field_card
-  have : CharP K 2 := burnsideF4h_cl_charP hK
+  have : CharP K 2 := SectionRank.charP_of_natCard_eq_pow hK
   let e : StatedProj (StatedSp 2 K) ≃* ↥Gp := marking.identification
   have hcl := (burnsideF4h_cl_Sp4 2 f ↥Gp marking).1
-  have hmap := burnsideF4h_isLieParabolics_map Gp.subtype Gp.subtype_injective hcl
-  rw [burnsideF4h_map_subtype_top, ← h1, ← h2, ← h3, ← hB, ← hP1, ← hP2] at hmap
+  have hmap := burnsideF4h_ree_isLieParabolics_map Gp.subtype Gp.subtype_injective hcl
+  rw [map_top_subtype, ← h1, ← h2, ← h3, ← hB, ← hP1, ← hP2] at hmap
   have hQ1 : (Gp ⊓ M₁).subgroupOf Gp = marking.parabolic false := by
     rw [hP1, h2]
     exact Subgroup.comap_map_eq_self_of_injective Gp.subtype_injective _

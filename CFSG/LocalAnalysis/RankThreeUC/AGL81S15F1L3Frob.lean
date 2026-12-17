@@ -77,8 +77,8 @@ theorem exists_frobenius_lift {Y : Type} [Group Y] [Finite Y] {N : Subgroup Y} [
   have h2 : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   have hfac : (Nat.card R).factorization 7 = 1 := by
     obtain ⟨k, hk⟩ := hN.exists_card_eq
-    rw [hNR, hk, Nat.factorization_mul (pow_ne_zero _ two_ne_zero) (by norm_num), Finsupp.add_apply,
-      Nat.factorization_pow, Finsupp.smul_apply]
+    rw [hNR, hk, Nat.factorization_mul (pow_ne_zero _ two_ne_zero) (by norm_num), add_apply,
+      Nat.factorization_pow, smul_apply]
     have h2' : (2 : ℕ).factorization 7 = 0 := Nat.factorization_eq_zero_of_not_dvd (by norm_num)
     have h7' : (7 : ℕ).factorization 7 = 1 := Nat.Prime.factorization_self (by norm_num)
     rw [h2', h7']

@@ -49,7 +49,7 @@ theorem r920L2E_of_parts (D : Data G) (hev : R920L2Even D) (h3 : R920L2Three D)
     · exact hrest L D₃ n hL hD₃L hD₃ hD₃U hL2 hN hσ (Or.inr ⟨hevn, hsp⟩)
   · rcases hcond with hevn | ⟨⟨A, hAU, hAL, hAp, hAdvd⟩, hp⟩
     · exact absurd hevn (Nat.not_even_iff_odd.mpr hodd)
-    · have hn2 : 2 ≤ n := uc22p20g_two_le_of_isL2 hL2
+    · have hn2 : 2 ≤ n := UC22.two_le_of_isL2 hL2
       have hcase : n = 3 ∨ 5 ≤ n := by
         obtain ⟨k, hk⟩ := hodd
         omega
@@ -85,7 +85,7 @@ theorem r920L2Even_of_inputs
   by_cases hU : UniqueMax D.M L
   · exact Or.inl hU
   obtain ⟨m, rfl⟩ := hev
-  have hm2 : 2 ≤ m + m := uc22p20g_two_le_of_isL2 hL2
+  have hm2 : 2 ≤ m + m := UC22.two_le_of_isL2 hL2
   rcases Nat.lt_or_ge 1 m with hm1 | hm1
   · exfalso
     have hL2' : IsL2 (Bar2 L) (2 * m) := by rwa [two_mul]

@@ -58,12 +58,8 @@ theorem altLift6_apply_last (σ : alternatingGroup (Fin 6)) :
   simp at h6
   omega
 
-theorem card_filter_stab_six : (Finset.univ.filter fun σ : Perm (Fin 7) =>
-    sign σ = 1 ∧ σ 6 = 6).card = 360 :=
-  A7SignCountK.card_sign_fix6
-
 theorem nat_card_stabA7_vecSix : Nat.card (stabA7 vecSix) = 360 := by
-  rw [← card_filter_stab_six, ← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
+  rw [← CFSG.Quasithin.H13.A7SignCountK.card_sign_fix6, ← Fintype.card_subtype, ← Nat.card_eq_fintype_card]
   refine Nat.card_congr ⟨fun x => ⟨(x : alternatingGroup (Fin 7)), ?_⟩,
     fun x => ⟨⟨(x : Perm (Fin 7)), mem_alternatingGroup.2 (x.2).1⟩,
       (permAct7_vecSix_iff _).2 (x.2).2⟩, fun x => rfl, fun x => rfl⟩

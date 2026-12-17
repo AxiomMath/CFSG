@@ -3,6 +3,10 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma213Aux
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma214Aux
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210gAux3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -79,7 +83,7 @@ theorem mem_normalizer {J : Subgroup Γ} (hJ : J ∈ lcal X) :
       cenIn X ({a} : Set Γ) := by
     unfold cenIn
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  rw [hinf, hcen, Lemma213.centralizer_bot, inf_top_eq] at hproj
+  rw [hinf, hcen, centralizer_bot, inf_top_eq] at hproj
   have hsol : Group.IsSolvable ↥(projIn (lcal X) J (cenIn X ({a} : Set Γ))) :=
     Thm210.isSolvable_projIn H.hX hJ inf_le_left H.solvable
   rw [hproj] at hsol
@@ -118,7 +122,7 @@ theorem cenIn_le {J : Subgroup Γ} (hJ : J ∈ lcal X) :
     exact (Subgroup.mem_centralizer_singleton_iff.1 hxa).symm
   have h1 : (f ^ k) ⟨x, hxJ⟩ = ⟨x, hxJ⟩ := Subtype.ext ((hk ⟨x, hxJ⟩).symm.trans hax)
   have h2 : f ⟨x, hxJ⟩ = ⟨x, hxJ⟩ := apply_eq_of_pow_apply_eq H.near.prime hord hpk h1
-  have h3 : (f ^ m) ⟨x, hxJ⟩ = ⟨x, hxJ⟩ := pow_apply_eq_of_apply_eq h2 m
+  have h3 : (f ^ m) ⟨x, hxJ⟩ = ⟨x, hxJ⟩ := Quasithin.F112Crit.autPow_apply_eq h2 m
   have h4 := hm ⟨x, hxJ⟩
   rw [h3] at h4
   have h5 : n * x * n⁻¹ = x := h4
@@ -154,7 +158,7 @@ theorem le_normalizer_projIn {J : Subgroup Γ} (hJ : J ∈ lcal X) :
       (Subgroup.centralizer_le (Set.singleton_subset_iff.2 H.mem)))
   have hconj := Thm210.projIn_conj_mem H.hX hJ (Y := cenIn X ({a} : Set Γ)) (X := W)
     fun y hy w hw => H.conj_mem_W hy hw
-  exact Thm210.le_normalizer_of_conj_mem fun c hc z hz => hconj c (hsub hc) z hz
+  exact le_normalizer_of_forall_conj fun c hc z hz => hconj c (hsub hc) z hz
 
 theorem fitting_le_projIn
     {J : Subgroup Γ} (hJ : J ∈ lcal X)

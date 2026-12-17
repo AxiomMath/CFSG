@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Milestones.ASVolI.C121.P4GrpB
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
 
 public section
 
@@ -45,7 +46,7 @@ theorem phi2_surjective : Function.Surjective h.phi2 :=
 theorem K2_le_H : h.K2 ≤ (baum T ⊔ pCoreOf 2 X) ⊔ Y := Subgroup.map_subtype_le _
 
 theorem K2_subgroupOf : h.K2.subgroupOf ((baum T ⊔ pCoreOf 2 X) ⊔ Y) = h.phi2.ker :=
-  A4.subgroupOf_map_subtype' _ _
+  subgroupOf_subtype_map _ _
 
 theorem mem_K2 (x : ↥((baum T ⊔ pCoreOf 2 X) ⊔ Y)) :
     (x : Ω) ∈ h.K2 ↔ h.eps x ∈ CFSG.pCore 2 ↥(autI h.hV (Y ⊔ thompsonJ R)) := by
@@ -98,7 +99,7 @@ theorem elemW : IsElemAbelian 2 W := hWm.1.2.2.1
 
 omit h in
 theorem O2H_le_CW : pCoreOf 2 ((baum T ⊔ pCoreOf 2 X) ⊔ Y) ≤ Subgroup.centralizer (W : Set Ω) :=
-  pCoreOf_le_centralizer_of_isTwoReducedIn hWm.1
+  A4.pCoreOf_le_centralizer_of_isTwoReducedIn hWm.1
 
 theorem K2_le_CW : h.K2 ≤ Subgroup.centralizer (W : Set Ω) := h.K2_le_O2H.trans (burnsideC121_p4_Hyp.O2H_le_CW hWm)
 
@@ -142,7 +143,7 @@ theorem CW_le_K2
   have hNn : N.Normal := by
     have hHW : H ≤ Subgroup.normalizer ((H ⊓ Subgroup.centralizer (W : Set Ω) : Subgroup Ω) :
         Set Ω) :=
-      B2F.le_normalizer_inf Subgroup.le_normalizer (B2F.le_normalizer_centralizer hWm.1.2.1)
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (B6.le_normalizer_centralizer hWm.1.2.1)
     exact (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).2 hHW
   have hNmap : (N.map h.phi2).Normal := Subgroup.Normal.map hNn h.phi2 h.phi2_surjective
   rcases hG _ hNmap with hb | hodd
@@ -192,7 +193,7 @@ theorem YCW
       le_inf inf_le_left ((inf_le_inf_right _ CFSG.Quasithin.burnsideC121_p4_Hyp.Y_le_H).trans ((h.CW_le_K2 hWm hG).trans
         h.K2_le_O2H))
     refine h1.trans (le_pCoreOf_of_le_normalizer 2 inf_le_left ?_ ?_)
-    · exact B2F.le_normalizer_inf Subgroup.le_normalizer
+    · exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
         (CFSG.Quasithin.burnsideC121_p4_Hyp.Y_le_H.trans (le_normalizer_pCoreOf 2 H))
     · exact (pCoreOf_isPGroup 2 H).to_le inf_le_right
   · refine le_inf (pCoreOf_le 2 Y) ((le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 Y).trans
@@ -271,7 +272,7 @@ theorem isFF
     push Not at hc
     exact hJ (iSup₂_le fun A hA => hc A hA)
   have hWR : W ≤ R :=
-    (le_pCoreOf_of_isTwoReducedIn hWm.1).trans (h.O2H_le_R0.trans (sup_le h.S_le_R h.hQR))
+    (A4.le_pCoreOf_of_isTwoReducedIn hWm.1).trans (h.O2H_le_R0.trans (sup_le h.S_le_R h.hQR))
   exact isFFModule_autOn (elemW hWm) hWR hWm.1.2.1 ((B6.le_thompsonJ hA).trans h.J_le_H) hA hAC
 
 omit h in
@@ -280,7 +281,7 @@ theorem O2_bot : ∀ Q : Subgroup (MulAut (IntMod W (elemW hWm))),
     (Q.subgroupOf (autI (elemW hWm) ((baum T ⊔ pCoreOf 2 X) ⊔ Y))).Normal → IsPGroup 2 ↥Q →
       Q = ⊥ := by
   intro Q hQ hQn hQ2
-  have h1 := C124.pCoreOf_autI_eq_bot (elemW hWm) hWm.1
+  have h1 := C1Pack.pCoreOf_autI_eq_bot (elemW hWm) hWm.1
   have h2 : Q ≤ pCoreOf 2 (autI (elemW hWm) ((baum T ⊔ pCoreOf 2 X) ⊔ Y)) :=
     le_pCoreOf 2 hQ hQn hQ2
   rw [h1] at h2

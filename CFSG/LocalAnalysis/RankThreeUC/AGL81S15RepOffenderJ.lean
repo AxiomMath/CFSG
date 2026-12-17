@@ -56,7 +56,7 @@ theorem exists_maxElemAbelian_commutator_eq {L : Subgroup (X ⧸ gnC T)} (hL : I
         Subgroup.commutator_mem_commutator hl ha
       rw [hb, Subgroup.mem_bot] at this
       exact commutatorElement_eq_one_iff_mul_comm.1 this
-    · exact absurd (commutator_eq_of_ne_bot hQ (hnorm A hA) hb) (hno A hA)
+    · exact absurd (Setup.Layer.comm_eq_of_quasisimple hQ (hnorm A hA) hb) (hno A hA)
   have hJle : gnImg T (thompsonJ T) ≤ Subgroup.centralizer (L : Set (X ⧸ gnC T)) := by
     unfold gnImg thompsonJ
     rw [Subgroup.map_iSup]

@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.TL4OddFrLink
 public import CFSG.ClassicalInvolution.Q3.TL4Conn278Alpha
 public import CFSG.ClassicalInvolution.Asc77.AscT8T3
 import CFSG.ClassicalInvolution.Asc77.AscT8T12Eng
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -17,10 +18,6 @@ open CFSG.ClassicalInvolution.Q3.TL4
 section Pair
 
 variable {G : Type} [Group G]
-
-theorem closure_pair_mul_left {z t : G} (hz : z * z = 1) :
-    Subgroup.closure ({z * t, z} : Set G) = Subgroup.closure ({t, z} : Set G) := by
-  exact CFSG.ClassicalInvolution.Asc77.T8T.closure_pair_mul_leftE hz
 
 end Pair
 
@@ -78,7 +75,7 @@ theorem alphaOf_eq_of_link_edge (hH : TightHyp51TriR r n) (hL : TightLargeHypR r
   have hzu : z * u = u * z := Q3CL.T8.mul_comm_of_mem_omegaNbr hΩ hz hJ hu
   have hzw : z * w = w * z := Q3CL.T8.mul_comm_of_mem_omegaNbr hΩ hz hLK hw
   by_cases hdeg : w ∈ Subgroup.closure ({z, u} : Set Y)
-  · rcases T3CII.closure_pair_cases hz.sq hu.sq hzu hdeg with h | h | h | h
+  · rcases TypeCSetup.mem_closure_pair hz.sq hu.sq hzu hdeg with h | h | h | h
     · exact absurd h hw.ne_one
     · exact absurd (hnt _ hK L ⟨hLK.1, z, hz, h ▸ hw⟩) hLK.2.1
     · exact absurd (hnt _ hJ.1 L ⟨hLK.1, u, hu, h ▸ hw⟩) hLJ.2.1
@@ -119,7 +116,7 @@ theorem exists_base_triangle (hL : TightLargeHypR r n Y Rd Sd z)
   rw [hM0] at h01 h02
   refine ⟨conjSub h⁻¹ (M 1), conjSub h⁻¹ (M 2), h⁻¹ * x 1 * h⁻¹⁻¹, h⁻¹ * x 2 * h⁻¹⁻¹, h01, h02,
     hF'.nbr 1 2 (by decide), hF'.inv 1, hF'.inv 2, fun hmem => hind ?_⟩
-  rw [← hx0, ← T7A.conjSub_closure_pair, mem_conjSub_iff] at hmem
+  rw [← hx0, ← Asc77.conjSub_closure_pair, mem_conjSub_iff] at hmem
   simpa [mul_assoc] using hmem
 
 end Cit3

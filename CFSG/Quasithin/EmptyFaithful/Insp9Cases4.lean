@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.Insp9Cases3
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 

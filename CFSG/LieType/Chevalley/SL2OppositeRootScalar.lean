@@ -11,17 +11,6 @@ open CFSG.LocalAnalysis.ComponentInitial
 
 variable {k : Type} [Field k]
 
-theorem WSL_eq_uSL_mul_vSL_mul_uSL : (WSL : SL2 k) = uSL 1 * vSL (-1) * uSL 1 := by
-  ext i j
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_uSL, coe_vSL, coe_WSL]
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-
-theorem WSL_mul_WSL : (WSL : SL2 k) * WSL = -1 := by
-  ext i j
-  simp only [Matrix.SpecialLinearGroup.coe_mul, coe_WSL, Matrix.SpecialLinearGroup.coe_neg,
-    Matrix.SpecialLinearGroup.coe_one]
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_two]
-
 theorem SL2_opposite_root_scalar_compatibility (hk : ringChar k ≠ 2) (σ : k ≃+* k) (a b : kˣ)
     (T : SL2 k →* SL2 k) (hu : ∀ c, T (uSL c) = uSL ((a : k) * σ c))
     (hl : ∀ c, T (vSL c) = vSL ((b : k) * σ c)) (hneg : T (-1) = -1) :
@@ -31,7 +20,7 @@ theorem SL2_opposite_root_scalar_compatibility (hk : ringChar k ≠ 2) (σ : k �
       rw [WSL_eq_uSL_mul_vSL_mul_uSL, map_mul, map_mul, hu, hl]
       simp only [map_neg, map_one, mul_one, mul_neg]
     have hsq : T WSL * T WSL = -1 := by
-      rw [← map_mul, WSL_mul_WSL, hneg]
+      rw [← map_mul, Walter.Ree.Model.WSL_mul_self, hneg]
     rw [hTN] at hsq
     have h10 := congrArg (fun M : SL2 k => (M : Matrix (Fin 2) (Fin 2) k) 1 0) hsq
     simp only [Matrix.SpecialLinearGroup.coe_mul, coe_uSL, coe_vSL,

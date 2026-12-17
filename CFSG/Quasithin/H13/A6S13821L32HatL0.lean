@@ -17,7 +17,7 @@ include S
 
 omit [Finite G] S in
 theorem oTwoUpper_l0 : oTwoUpper (l0 L) = l0 L := by
-  rw [l0, oTwoRes_eq_oTwoUpper, oTwoUpper_oTwoUpper, ← oTwoRes_eq_oTwoUpper]
+  rw [l0, oTwoRes_eq_oTwoUpper, S15221.oTwoUpper_idem_eq, ← oTwoRes_eq_oTwoUpper]
 
 theorem l0_le_of_hat (h139 : Stmt13_3_9) (h37 : A37ForSQTK)
     (h38 : A38ForSQTK) (hhat : IsHatA6 L) {H K : Subgroup G} (hH : H ∈ S.Hz)
@@ -28,7 +28,7 @@ theorem l0_le_of_hat (h139 : Stmt13_3_9) (h37 : A37ForSQTK)
   have hTH : T ≤ H := le_sup_right.trans hH.1.1
   have hL1H : S.L1 ≤ H := le_sup_left.trans hH.1.1
   have hl0H : l0 L ≤ H := S.l0_le_L1.trans hL1H
-  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.h13.sylow hTH
+  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.h13.sylow hTH
   have hP' : IsPSL 3 2 1 (L32A.cStar K) := IsPSL.of_mulEquiv (L32A.C.cStarEquiv K).symm hP
   have hX := (CFSG.Quasithin.H13.A6.Setting4.oTwoUpper_l0 (G := G) (L := L))
   have hTl0 : T ≤ Subgroup.normalizer (l0 L : Set G) := S.frame.T_le.trans S.normalizer_le_l0

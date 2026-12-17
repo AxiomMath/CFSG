@@ -27,7 +27,7 @@ theorem matrix_dichotomy_lin {Kt : Type} [Group Kt] {F : Type} [Field F] [Finite
     ∃ ι : Kt →* GL (Fin 4) F, Function.Injective ι ∧ (2 : F) ≠ 0 ∧
       (∀ x, ((ι x : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F).det = 1) ∧ MatForm ι δ := by
   have hodd : Odd (Nat.card F) := Nat.odd_iff.2 (by omega)
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   let ι : Kt →* GL (Fin 4) F := (StatedSL 4 F).subtype.comp e.toMonoidHom
   let φ : Kt ≃* SL(4, F) := e.trans (specialLinearGroupEquivStatedSL 4 F).symm
   have hφι : ∀ x, ((φ x : SL(4, F)) : Matrix (Fin 4) (Fin 4) F) =
@@ -86,7 +86,7 @@ theorem matrix_dichotomy_uni {Kt : Type} [Group Kt] {F : Type} [Field F] [Finite
   have hodd : Odd (Nat.card F) := by
     rw [hF]
     exact (Nat.odd_iff.2 (by omega : p ^ f % 2 = 1)).pow
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard hodd
   have hp2 : p ≠ 2 := prime_ne_two_of_odd_card hodd
   have hU : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData p f F :=
     GenLocDiagU.unitaryFieldData_of_card hp.out hF

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.TimTI.Basic
 public import CFSG.Timmesfeld.RootInvolutionCenter
 public import CFSG.CGT.Timmesfeld75.StrongClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.CGT.Timmesfeld75.Defs
 
 public section
 
@@ -11,30 +13,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81.TimTI
 open CFSG.Quasithin CFSG.Open Subgroup
 
 variable {X : Type} [Group X] [Finite X] {S : Subgroup X}
-
-private theorem timti_map_conj_aux {G H : Type*} [Group G] [Group H] (π : G →* H)
-    (A : Subgroup G) (g : G) :
-    (A.map π).map (MulAut.conj (π g)).toMonoidHom =
-      (A.map (MulAut.conj g).toMonoidHom).map π := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  apply congrArg (fun f : G →* H => Subgroup.map f A)
-  ext x
-  simp [MulAut.conj_apply, map_mul, map_inv]
-
-private theorem timti_map_conj {G H : Type*} [Group G] [Group H] (π : G →* H)
-    (A : Subgroup G) (g : G) :
-    conjSubgroup (A.map π) (π g) = (conjSubgroup A g).map π := by
-  have h := timti_map_conj_aux π A g⁻¹
-  simp only [conjSubgroup] at h ⊢
-  rwa [map_inv] at h
-
-private theorem timti_map_conj75 {G H : Type*} [Group G] [Group H] (π : G →* H)
-    (A : Subgroup G) (g : G) :
-    CFSG.CGT.Timmesfeld75.conjSubgroup (π g) (A.map π) =
-      (CFSG.CGT.Timmesfeld75.conjSubgroup g A).map π := by
-  have h := timti_map_conj_aux π A g
-  simp only [CFSG.CGT.Timmesfeld75.conjSubgroup] at h ⊢
-  exact h
 
 omit [Finite X] in
 private theorem timti_isPGroup_of_elemAbelian (h : Hyp X S) : IsPGroup 2 ↥S := by
@@ -207,7 +185,7 @@ private theorem timti_isPGroup_sup_conj (h : Hyp X S) (g₀ : X)
   let H : Subgroup X := S ⊔ conjSubgroup S g₀
   have hHmap : H.map π = S.map π ⊔ conjSubgroup (S.map π) (π g₀) := by
     show (S ⊔ conjSubgroup S g₀).map π = _
-    rw [Subgroup.map_sup, timti_map_conj π S g₀]
+    rw [Subgroup.map_sup, w183_conjSubgroup_map π S g₀]
   have h2' : IsPGroup 2 ↥(H.map π) := hHmap ▸ h2
   have : Group.IsNilpotent ↥((π.domRestrict H).range) := by
     rw [MonoidHom.domRestrict_range]
@@ -306,7 +284,7 @@ theorem isWeaklyClosedIn_of_isWC (h : Hyp X S)
   have hEq : CFSG.CGT.Timmesfeld75.conjSubgroup (π g)⁻¹ (S.map π) = S.map π :=
     (hwc.2 (π s) (Subgroup.mem_map.mpr ⟨s, hs, rfl⟩) hts1).2 (π g)⁻¹ hle
   have hmap_eq : (conjSubgroup S g).map π = S.map π := by
-    rw [← timti_map_conj π S g]
+    rw [← w183_conjSubgroup_map π S g]
     exact hEq
   have hleS : conjSubgroup S g ≤ S := by
     intro x hx

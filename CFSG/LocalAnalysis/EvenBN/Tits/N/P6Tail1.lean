@@ -85,7 +85,7 @@ omit [Finite G] in
 theorem x5_mem_H0 (z₀ : G) (hx5H : d.x₅ ∈ Hg d) (hx5 : orderOf d.x₅ = 5)
     (hN : ((H0 d z₀).subgroupOf (Hg d)).Normal) (hidx : (H0 d z₀).relIndex (Hg d) = 2 ∨
       (H0 d z₀).relIndex (Hg d) = 6) : d.x₅ ∈ H0 d z₀ := by
-  refine mem_of_pow_mem_of_coprime (a := 5) (b := (H0 d z₀).relIndex (Hg d)) ?_ ?_
+  refine mem_of_pow_mem_of_pow_mem (a := 5) (b := (H0 d z₀).relIndex (Hg d)) ?_ ?_
     (pow_relIndex_mem_of_normal hx5H)
   · rcases hidx with h | h <;> rw [h] <;> norm_num
   · rw [← hx5, pow_orderOf_eq_one]
@@ -136,6 +136,6 @@ theorem alpha_eq_one_of_mem_Wg (z₀ : G) (h19 : img d (Wg d z₀) = Ws d)
     preIn_le_normalizer d.s56V _ (Subgroup.mem_inf.1 hw).1
   have hmem : star d w ∈ Ws d := h19 ▸ actFun_mem_imgIn hw hwN
   exact actFun_eq_one_of_mem_of_comm (Ws d)
-    (fun a ha b hb => P6.mul_comm_of_isElemAbelian hWab ha hb) hmem
+    (fun a ha b hb => StandardType.a8nr_comm_of_mem hWab ha hb) hmem
 
 end CFSG.LocalAnalysis.EvenBN.Tits.N.P6

@@ -2,7 +2,7 @@ module
 
 public import CFSG.CGT.Stroth77.Extension218Basic
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
+public import CFSG.Foundations.Catalog
 
 public section
 

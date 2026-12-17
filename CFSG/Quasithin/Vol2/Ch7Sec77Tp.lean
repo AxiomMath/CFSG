@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.HSL3S77Blk
 public import CFSG.Quasithin.Vol2.Ch7Sec77Vm
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -78,7 +79,7 @@ theorem exists_index_two (hc : S.Coord θ e) {X : Subgroup G} (hXM : X ≤ fsuM 
     rw [h1, Subgroup.index_ker]
     have h2 : IsPGroup 2 χ.range := hX2.of_surjective χ.rangeRestrict χ.rangeRestrict_surjective
     obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).mp h2
-    have h3 : Nat.card χ.range ∣ 6 := card_GL2 ▸ Subgroup.card_subgroup_dvd_card χ.range
+    have h3 : Nat.card χ.range ∣ 6 := natCard_GL_two ▸ Subgroup.card_subgroup_dvd_card χ.range
     rw [hk] at h3 ⊢
     have h4 : k ≤ 1 := by
       by_contra hk1

@@ -16,17 +16,6 @@ section DerivedLePH
 variable [hN : ((J z).subgroupOf (H z)).Normal]
 variable (D : QuotientData (z := z) hN)
 
-omit [Finite G] in
-theorem commutator_H_le_map_P_H : ⁅H z, H z⁆ ≤ (P_H D).map (H z).subtype := by
-  have hidx := index_P_H D
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  refine ⟨⁅(⟨a, ha⟩ : ↥(H z)), ⟨b, hb⟩⁆, ?_, by simp [commutatorElement_def]⟩
-  rw [SetLike.mem_coe, commutatorElement_def, Subgroup.mul_mem_iff_of_index_two hidx,
-    Subgroup.mul_mem_iff_of_index_two hidx, Subgroup.mul_mem_iff_of_index_two hidx,
-    Subgroup.inv_mem_iff, Subgroup.inv_mem_iff]
-  tauto
-
 end DerivedLePH
 
 section Cover
@@ -92,7 +81,7 @@ theorem conj_z_mem_derived_eq_of_cosets (h : Tim79a.ParrottHyp z)
     (htu : ∀ x : G, cosetJ (z := z) (tH D * uH D) x → orderOf x = 2 →
       ∀ g : G, g * z * g⁻¹ ≠ x) :
     ∀ g : G, g * z * g⁻¹ ∈ ⁅H z, H z⁆ → g * z * g⁻¹ = z :=
-  fun g hg => conj_z_mem_P_H_eq_of_cosets D h hJ ht htu g (commutator_H_le_map_P_H D hg)
+  fun g hg => conj_z_mem_P_H_eq_of_cosets D h hJ ht htu g (derived_le_P_H D hg)
 
 end Cover
 

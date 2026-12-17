@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSporGenHeis3
 public import Certificates.Certificate1322005
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -13,8 +16,7 @@ section Concrete
 
 open CFSG.SectionRank CFSG.SectionRank.Native CFSG.RankThree.Asc83Table.Native
   CFSG.RankThree.Asc83Table CFSG.Blueprint CFSG.SectionRank.LocalWitness
-open CFSG.LocalAnalysis.AGL81I.Section3.SporGen.ThFive (seedCertCheck mem_normalizer_of_conj_mem
-  conj_eq_of_mul_eq)
+open CFSG.LocalAnalysis.AGL81I.Section3.SporGen.ThFive (seedCertCheck)
 
 instance ThreeNineSporGenHeis3He_isSimpleGroupCarrierHe :
     IsSimpleGroup (NativeSporadic.Carrier TauCeti.SporadicName.He) :=
@@ -67,14 +69,14 @@ theorem centGen_eq_top_of_heFacts {G : Type*} [Group G] [Finite G] [IsSimpleGrou
     refine centGen_eq_top_of_forall_mem hzS hz1 ?_ hgen1
     rintro g (rfl | rfl | rfl)
     · left
-      refine mem_normalizer_of_conj_mem ?_
+      refine mem_normalizer_closure ?_
       rintro s (hs | hs) <;> rw [show s = _ from hs]
       · rw [conj_eq_of_mul_eq e11z]
         exact mul_mem (pow_mem hzS _) (pow_mem htS _)
       · rw [conj_eq_of_mul_eq e11t]
         exact mul_mem (pow_mem hzS _) (pow_mem htS _)
     · left
-      refine mem_normalizer_of_conj_mem ?_
+      refine mem_normalizer_closure ?_
       rintro s (hs | hs) <;> rw [show s = _ from hs]
       · rw [conj_eq_of_mul_eq e12z]
         exact mul_mem (pow_mem hzS _) (pow_mem htS _)
@@ -97,28 +99,28 @@ theorem centGen_eq_top_of_heFacts {G : Type*} [Group G] [Finite G] [IsSimpleGrou
     refine centGen_eq_top_of_forall_mem hzS hz1 ?_ hgen2
     rintro g (rfl | rfl | rfl | rfl | rfl)
     · left
-      refine mem_normalizer_of_conj_mem ?_
+      refine mem_normalizer_closure ?_
       rintro s (hs | hs) <;> rw [show s = _ from hs]
       · rw [conj_eq_of_mul_eq e21z]
         exact mul_mem (pow_mem hzS _) (pow_mem htS _)
       · rw [conj_eq_of_mul_eq e21t]
         exact mul_mem (pow_mem hzS _) (pow_mem htS _)
     · left
-      refine mem_normalizer_of_conj_mem ?_
+      refine mem_normalizer_closure ?_
       rintro s (hs | hs) <;> rw [show s = _ from hs]
       · rw [conj_eq_of_mul_eq e22z]
         exact mul_mem (pow_mem hzS _) (pow_mem htS _)
       · rw [conj_eq_of_mul_eq e22t]
         exact mul_mem (pow_mem hzS _) (pow_mem htS _)
     · left
-      refine mem_normalizer_of_conj_mem ?_
+      refine mem_normalizer_closure ?_
       rintro s (hs | hs) <;> rw [show s = _ from hs]
       · rw [conj_eq_of_mul_eq e23z]
         exact mul_mem (pow_mem hzS _) (pow_mem htS _)
       · rw [conj_eq_of_mul_eq e23t]
         exact mul_mem (pow_mem hzS _) (pow_mem htS _)
     · left
-      refine mem_normalizer_of_conj_mem ?_
+      refine mem_normalizer_closure ?_
       rintro s (hs | hs) <;> rw [show s = _ from hs]
       · rw [conj_eq_of_mul_eq e24z]
         exact mul_mem (pow_mem hzS _) (pow_mem htS _)
@@ -317,7 +319,7 @@ section Wrapper
 open CFSG.SectionRank CFSG.SectionRank.Native CFSG.RankThree.Asc83Table.Native
   CFSG.RankThree.Asc83Table CFSG.Blueprint TauCeti
 open CFSG.LocalAnalysis.AGL81I.Section3.SporGen.ThFive (seedCertCheck centGen_eq_top_of_equiv
-  isElemAbelian_map card_map)
+  card_map)
 
 theorem sporadicCentGen_He_three_of_check
     (hC : seedCertCheck (opsP 7 50) NativeSporadic.HeSeed1 NativeSporadic.HeSeed2 heCert =
@@ -328,13 +330,13 @@ theorem sporadicCentGen_He_three_of_check
     (by decide)
   have : Finite (NativeSporadic.Carrier .He) := hf.1
   have : IsSimpleGroup (NativeSporadic.Carrier .He) := hf.2.1
-  obtain ⟨f⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group .He
+  obtain ⟨f⟩ := RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group .He
   let ψ : L ≃* NativeSporadic.Carrier .He := e.trans f.symm
   have hcard : ¬ 3 ^ 4 ∣ Nat.card (NativeSporadic.Carrier .He) := by
     rw [CFSG.AGLEmbeddingD2.card_carrier_eq_d2SporadicOrder .He (by decide)]
     norm_num [CFSG.AGLEmbeddingD2.d2SporadicOrder]
   refine centGen_eq_top_of_equiv ψ ?_
-  exact centGen_He_three_of_check hC hcard _ (isElemAbelian_map hA ψ)
+  exact centGen_He_three_of_check hC hcard _ (UniquenessCase.PartTwo.s16e_core_isElemAbelian_map hA ψ)
     (by rw [card_map, hAc]; norm_num)
 
 theorem sporadicCentGen_He_three : SporadicCentGen 3 .He :=

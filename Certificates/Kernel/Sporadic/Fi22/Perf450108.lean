@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.Fi
 public meta import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.Fi22TwoBLatticeCheck
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.Init.Data.Array.Lemmas
 
 public section
 
@@ -89,16 +91,12 @@ theorem perf_unfold : checkPerf () =
       eqA 3510 (compA 3510 u0[0]! u0[1]!) S0[0]! && eqA 3510 (compA 3510 u0[2]! u0[3]!) S0[1]!) :=
   rfl
 
-theorem get_ofFn {α : Type} [Inhabited α] {m : Nat} (f : Fin m → α) {i : Nat} (hi : i < m) :
-    (Array.ofFn f)[i]! = f ⟨i, hi⟩ := by
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
-
 theorem S0_bind : S0.size = 2 ∧ ∀ j < 2, S0[j]! = unpack 3510 12 (CG j) := by
   refine ⟨by simp [S0], fun j hj => ?_⟩
-  rw [S0, get_ofFn _ hj]
+  rw [S0, CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj]
   interval_cases j
-  · exact N2070.cent_eq
-  · exact N2070.cent_eq
+  · exact CertificateChecks.KernelSpor.Fi22E2065.cent_eq
+  · exact CertificateChecks.KernelSpor.Fi22E2065.cent_eq
 
 theorem perf_parts : allN 2 (fun j => bAnd(permOK 3510 12 (mask 12) (3510 * 12) (CG j) (CGI j),
       Fi22X.cn (CG j))) = true ∧
@@ -133,7 +131,7 @@ theorem Si0_eq : Si0 = rawInvs 3510 S0 := ofFn_inv S0 S0_bind.1
 theorem word_eq {wd : List Int} (hl : lettersK 2 wd = true) :
     wordA 3510 S0 Si0 wd = unpack 3510 12 (WC wd) := by
   rw [Si0_eq]
-  exact wordG_eq S0_bind permCG Fi22W.szOK' hl
+  exact wordG_eq S0_bind permCG KernelFi22Twist.szTX hl
 
 theorem lettersA {s : Nat} (hs : s < 4) : lettersK 2 (commA.getD s []) = true := by
   have h := lettersAB
@@ -146,23 +144,23 @@ theorem lettersB {s : Nat} (hs : s < 4) : lettersK 2 (commB.getD s []) = true :=
   interval_cases s <;> exact h.2 _ (by simp [commB])
 
 theorem a0_get {s : Nat} (hs : s < 4) : a0[s]! = unpack 3510 12 (WC (commA.getD s [])) := by
-  rw [a0, get_ofFn _ hs]
+  rw [a0, CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hs]
   exact word_eq (lettersA hs)
 
 theorem b0_get {s : Nat} (hs : s < 4) : b0[s]! = unpack 3510 12 (WC (commB.getD s [])) := by
-  rw [b0, get_ofFn _ hs]
+  rw [b0, CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hs]
   exact word_eq (lettersB hs)
 
 theorem ai0_get {s : Nat} (hs : s < 4) :
     ai0[s]! = unpack 3510 12 (Fi22X.inv (WC (commA.getD s []))) := by
-  rw [ai0, get_ofFn _ hs]
+  rw [ai0, CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hs]
   change invCand 3510 a0[s]! = _
   rw [a0_get hs]
   exact (invEqK_sound (perf_parts.2.1 s hs).2.2.1).1
 
 theorem bi0_get {s : Nat} (hs : s < 4) :
     bi0[s]! = unpack 3510 12 (Fi22X.inv (WC (commB.getD s []))) := by
-  rw [bi0, get_ofFn _ hs]
+  rw [bi0, CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hs]
   change invCand 3510 b0[s]! = _
   rw [b0_get hs]
   exact (invEqK_sound (perf_parts.2.1 s hs).2.2.2.1).1
@@ -171,7 +169,7 @@ theorem u0_get {s : Nat} (hs : s < 4) :
     u0[s]! = unpack 3510 12 (UK (commA.getD s []) (commB.getD s [])) ∧
       Fi22X.cn (UK (commA.getD s []) (commB.getD s [])) = true := by
   obtain ⟨ca, cb, -, -, cai, cbi⟩ := perf_parts.2.1 s hs
-  rw [u0, get_ofFn _ hs]
+  rw [u0, CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hs]
   change compA 3510 (compA 3510 a0[s]! b0[s]!) (compA 3510 ai0[s]! bi0[s]!) = _ ∧ _
   rw [a0_get hs, b0_get hs, ai0_get hs, bi0_get hs, Fi22X.comp_eq ca cb, Fi22X.comp_eq cai cbi,
     Fi22X.comp_eq (Fi22X.cn_c ca cb) (Fi22X.cn_c cai cbi)]
@@ -254,7 +252,7 @@ theorem xyf_bind : xyfArr.size = 3 ∧ ∀ j < 3, xyfArr[j]! = unpack 45 6 (XY45
 
 theorem tau_get {k : Nat} (hk : k < 10) : (tauArrs ())[k]! = unpack 45 6 (TK k) := by
   unfold tauArrs
-  rw [get_ofFn _ hk]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hk]
   have hl : lettersK 3 (tauWords.getD k []) = true := by
     interval_cases k <;> exact rho_parts.2.2.2.2.2.1 _ (by simp [tauWords])
   exact wordG_eq xyf_bind rho_parts.2.1 rho_parts.1 hl
@@ -262,13 +260,13 @@ theorem tau_get {k : Nat} (hk : k < 10) : (tauArrs ())[k]! = unpack 45 6 (TK k) 
 theorem X_bind : (Array.ofFn (n := 2) fun j => xyfArr[j.val]!).size = 2 ∧
     ∀ j < 2, (Array.ofFn (n := 2) fun j => xyfArr[j.val]!)[j]! = unpack 45 6 (XY45 j) := by
   refine ⟨by simp, fun j hj => ?_⟩
-  rw [get_ofFn _ hj]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj]
   exact xy_eq j (by omega)
 
 theorem T_bind : (Array.ofFn (n := 2) fun j => (tauArrs ())[j.val + 1]!).size = 2 ∧
     ∀ j < 2, (Array.ofFn (n := 2) fun j => (tauArrs ())[j.val + 1]!)[j]! = unpack 45 6 (T2 j) := by
   refine ⟨by simp, fun j hj => ?_⟩
-  rw [get_ofFn _ hj]
+  rw [CFSG.GF2Type.SmithTypeE.LMod.collAux_ofFn_get _ hj]
   exact tau_get (by omega)
 
 theorem permX2 : allN 2 (fun j => permOK 45 6 (mask 6) (45 * 6) (XY45 j) (XYI j)) = true :=

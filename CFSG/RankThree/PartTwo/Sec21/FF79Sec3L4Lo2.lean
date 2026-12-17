@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec21.FF79KLemmaOP
 import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4Lo
 import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4LoAut
 import CFSG.RankThree.PartTwo.Sec21.FF79Sec3L4LoComp
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

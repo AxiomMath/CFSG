@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81CSixThreeOneCaseNSQuot
 public import CFSG.Quasithin.EmptyFaithful.S1421QA5Fix
 public import CFSG.GroupTheory.ExtraspecialCentralizerInnerAut
 public import CFSG.RankThree.PartOne.S9.QD32.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -117,7 +118,7 @@ theorem no_order_of_commute_order_five {N : Type} [Group N] [Finite N]
   have hCenter_le_fixβ : Subgroup.center N ≤ CFSG.Quasithin.AutQ8D8.fixSub β := by
     intro z hz
     rw [CFSG.Quasithin.AutQ8D8.mem_fixSub]
-    exact CFSG.GroupTheory.mulAut_apply_eq_of_mem_center hCenter β hz
+    exact mulAut_apply_eq_of_mem_center hCenter β hz
   have hFixβ_card : Nat.card (CFSG.Quasithin.AutQ8D8.fixSub β) = 2 :=
     CFSG.Quasithin.AutQ8D8.card_fixSub_eq_two hNcard hβ1 ⟨1, hβ5⟩
   have hFixβ' : Subgroup.center N = CFSG.Quasithin.AutQ8D8.fixSub β :=
@@ -126,7 +127,7 @@ theorem no_order_of_commute_order_five {N : Type} [Group N] [Finite N]
   have hCenter_le_fixγ : Subgroup.center N ≤ CFSG.Quasithin.AutQ8D8.fixSub γ := by
     intro z hz
     rw [CFSG.Quasithin.AutQ8D8.mem_fixSub]
-    exact CFSG.GroupTheory.mulAut_apply_eq_of_mem_center hCenter γ hz
+    exact mulAut_apply_eq_of_mem_center hCenter γ hz
   let C : Subgroup N := CFSG.Quasithin.AutQ8D8.fixSub γ
   have hCenter_le_C : Subgroup.center N ≤ C := hCenter_le_fixγ
   have hcomm' : ∀ z : N, β (γ z) = γ (β z) := by

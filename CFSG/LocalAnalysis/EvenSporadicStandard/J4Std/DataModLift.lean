@@ -3,8 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J4Std.DataModBasic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J4Std.DataModMap
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J4Std.DataModEbasis
-public import Certificates.Certificate25142
 public import CFSG.Sporadic.J4
+import CFSG.Mathlib.Algebra.Field.ZMod
+import Certificates.Kernel.J4F2.J4Std
+public import CFSG.LocalAnalysis.EvenSporadicStandard.J4Std.DataModLiftNative
 
 public section
 
@@ -39,7 +41,7 @@ theorem Mx_liftElt (hM : MatFacts) (w : List ℤ) (c : ℕ) :
 theorem lift_sq :
     liftS * liftS = 1 ∧ liftT * liftT = 1 ∧ (liftS * liftT) * (liftS * liftT) = 1 := by
   have hM := j4Facts.mat
-  have h := Certificates.certificate25142
+  have h := CertificateChecks.KernelJ4F2.c25142
   unfold chkLift at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨h1, h2⟩, h3⟩ := h
@@ -102,7 +104,7 @@ theorem liftData_J :
     subst hmm
     funext j
     have h3 : decide (c j = 1) = decide (d j = 1) := (hmc j).symm.trans (hmd j)
-    rcases zmod_two_cases (c j) with hc | hc <;> rcases zmod_two_cases (d j) with hd | hd <;>
+    rcases zmod2_cases (c j) with hc | hc <;> rcases zmod2_cases (d j) with hd | hd <;>
       rw [hc, hd] at h3 ⊢ <;> (exact absurd h3 (by decide))
   · intro i
     rw [ebasis_eq_eta uJ (c := fun j => Smat i j) (m := sRowMasks i)

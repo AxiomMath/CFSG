@@ -60,7 +60,7 @@ theorem quotCenter_cases_of_glaPComponent_conj {m n p : ℕ} {K : Type} [Field K
   ·
     obtain ⟨-, -, s, hs2, hne, ⟨eX⟩⟩ := hSp
     have hne' : ¬(s = 2 ∧ Nat.card K = 2) := fun h => hne (by rw [h.1, h.2])
-    have hchar : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hK
+    have hchar : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
     obtain ⟨eXZ⟩ := Y10GCenterQuot.nonempty_centerQuot_sp (s := s) hs2 hne' hchar eX
     exact Or.inr (Or.inr (Or.inl ⟨s, hs2, hne', ⟨eJ.trans eXZ⟩⟩))
   ·

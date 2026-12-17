@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearMonomial
 public import Mathlib.FieldTheory.IsAlgClosed.Basic
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -35,7 +36,7 @@ theorem monoHom_monoHom (A B : Matrix ι ι ℤ) (t : ι → G) :
   simp only [h1]
   rw [Finset.prod_comm]
   refine Finset.prod_congr rfl fun k _ => ?_
-  rw [← zpow_finsetSum]
+  rw [← zpow_finset_sum]
   congr 1
   exact Finset.sum_congr rfl fun j _ => mul_comm _ _
 

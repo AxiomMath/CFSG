@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalPointDataGeometry
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Data.Matrix.Basic
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -12,28 +15,7 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
 open CFSG.ComponentClassification.CatalogueBOrthogonalPointKernel
   (similarityPointAction_kernel_actions)
 
-theorem eq_of_orderOf_eq_two_of_isCyclic {G : Type*} [Group G] [Finite G] [IsCyclic G]
-    {x y : G} (hx : orderOf x = 2) (hy : orderOf y = 2) : x = y := by
-  have := Fintype.ofFinite G
-  have hd : 2 ∣ Fintype.card G := hx ▸ orderOf_dvd_card
-  have h := IsCyclic.card_orderOf_eq_totient hd
-  rw [Nat.totient_two] at h
-  obtain ⟨a, ha⟩ := Finset.card_eq_one.mp h
-  have hxa : x ∈ ({a} : Finset G) := ha ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hx⟩
-  have hya : y ∈ ({a} : Finset G) := ha ▸ Finset.mem_filter.mpr ⟨Finset.mem_univ _, hy⟩
-  rw [Finset.mem_singleton] at hxa hya
-  rw [hxa, hya]
-
 variable {K : Type} [Field K] {d : ℕ}
-
-theorem eq_one_of_mul_self_eq_one_of_charTwo [CharP K 2] {c : K} (hc : c * c = 1) : c = 1 := by
-  rcases mul_self_eq_one_iff.mp hc with h | h
-  · exact h
-  · rw [h, CharTwo.neg_eq]
-
-theorem scalar_mulVec_eq_smul (b : K) (v : Fin d → K) : Matrix.scalar (Fin d) b *ᵥ v = b • v := by
-  funext i
-  simp [Matrix.scalar_apply]
 
 theorem exists_ne_zero_of_polar_nondegenerate (hd : 1 ≤ d) {Q : QuadraticForm K (Fin d → K)}
     (hQ : Q.polarBilin.Nondegenerate) : ∃ v, Q v ≠ 0 := by
@@ -54,9 +36,9 @@ theorem matrixDerivedScalars_eq_bot_of_charTwo [CharP K 2] (Q : QuadraticForm K 
   have hiso := (mem_matrixIsometries_iff Q A.val).mp (matrixDerived_le_isometries Q A.2)
   obtain ⟨v, hv⟩ := hQ
   have h1 := hiso v
-  rw [← hc, matrixLinearEquiv_apply, GeneralLinearGroup.coe_scalar, scalar_mulVec_eq_smul,
+  rw [← hc, matrixLinearEquiv_apply, GeneralLinearGroup.coe_scalar, scalar_mulVec',
     QuadraticMap.map_smul, smul_eq_mul] at h1
-  have hc1 : c = 1 := Units.ext (eq_one_of_mul_self_eq_one_of_charTwo
+  have hc1 : c = 1 := Units.ext (RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one
     (mul_right_cancel₀ hv (h1.trans (one_mul _).symm)))
   rw [Subgroup.mem_bot]
   apply Subtype.ext
@@ -101,7 +83,7 @@ theorem scalarPair_mem (Q : QuadraticForm K (Fin d → K)) (b : Kˣ) :
     SemidirectProduct.inl (GeneralLinearGroup.scalar (Fin d) b) ∈ similarityPairs Q := by
   refine ⟨b * b, fun v => ?_⟩
   rw [coordinateSemilinearMap_inl, matrixLinearEquiv_apply, GeneralLinearGroup.coe_scalar,
-    scalar_mulVec_eq_smul, QuadraticMap.map_smul, smul_eq_mul, Units.val_mul]
+    scalar_mulVec', QuadraticMap.map_smul, smul_eq_mul, Units.val_mul]
   rfl
 
 theorem kappa_scalarPair (Q : QuadraticForm K (Fin d → K)) (b : Kˣ) :
@@ -136,7 +118,7 @@ theorem exists_scalarPair_mul_mem [Finite K] [CharP K 2] (Q : QuadraticForm K (F
   change Q (coordinateSemilinearMap (SemidirectProduct.inl (GeneralLinearGroup.scalar (Fin d)
     (Units.mk0 c hc0)) * g.val) v) = g.val.right (Q v)
   rw [coordinateSemilinearMap_mul, coordinateSemilinearMap_inl, matrixLinearEquiv_apply,
-    GeneralLinearGroup.coe_scalar, scalar_mulVec_eq_smul, QuadraticMap.map_smul, smul_eq_mul,
+    GeneralLinearGroup.coe_scalar, scalar_mulVec', QuadraticMap.map_smul, smul_eq_mul,
     multiplier_spec, Units.val_mk0, ← mul_assoc, ← hc, Units.inv_mul, one_mul]
 
 section Kernel
@@ -160,7 +142,7 @@ theorem eq_one_of_kappa_eq_one [CharP K 2] (hd : 1 ≤ d) {g : similarityPairs Q
   obtain ⟨hσ, a, ha, -, -, -, hμ⟩ := similarityPointAction_kernel_actions Q hQ hT g h1.symm
   rw [(mem_unitMultiplierPairs_iff_multiplier Q (exists_ne_zero_of_polar_nondegenerate hd hQ)
     g).mp hg, Units.val_one, sq] at hμ
-  have ha1 : a = 1 := Units.ext (eq_one_of_mul_self_eq_one_of_charTwo hμ.symm)
+  have ha1 : a = 1 := Units.ext (RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hμ.symm)
   apply Subtype.ext
   apply SemidirectProduct.ext
   · rw [← ha, ha1, map_one]

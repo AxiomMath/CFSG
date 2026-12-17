@@ -48,10 +48,6 @@ theorem card_map_of_isPGroup {P : Subgroup Y} (hP : IsPGroup 2 P) (hker : Odd (N
   rw [inf_comm, inf_ker_eq_bot π hP hker, Subgroup.card_bot, mul_one, Subgroup.relIndex_ker] at h1
   exact h1
 
-omit [Finite Y] in
-theorem isElemAbelian_map {E : Subgroup Y} (hE : Open.IsElemAbelian 2 E) :
-    Open.IsElemAbelian 2 (E.map π) := CFSG.SectionRank.isElemAbelian_map hE _
-
 theorem isSylowIn_map [Finite Y'] (hker : Odd (Nat.card π.ker)) {X R : Subgroup Y}
     (hR : IsSylowIn X R) :
     IsSylowIn (X.map π) (R.map π) := by
@@ -75,16 +71,16 @@ theorem isSylowIn_map [Finite Y'] (hker : Odd (Nat.card π.ker)) {X R : Subgroup
 
 theorem pRank_map [Finite Y'] (hker : Odd (Nat.card π.ker)) (X : Subgroup Y) :
     Open.pRank 2 (X.map π) = Open.pRank 2 X := by
-  obtain ⟨R, hR⟩ := exists_isSylowIn X
+  obtain ⟨R, hR⟩ := SU10.exists_isSylowIn X
   have hR' := isSylowIn_map π hker hR
   rw [← hR'.pRank_eq, ← hR.pRank_eq]
   apply le_antisymm
   · refine SU1.pRank_le_of (fun Eb hEb hEbel k hk => ?_)
     set E : Subgroup Y := Eb.comap π ⊓ R with hEdef
     have hER : E ≤ R := inf_le_right
-    have hEbel' := SU1.isElemAbelian_iff.mp hEbel
+    have hEbel' := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hEbel
     have hEel : Open.IsElemAbelian 2 E := by
-      rw [SU1.isElemAbelian_iff]
+      rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
       refine ⟨fun a ha b hb => ?_, fun a ha => ?_⟩
       · refine eq_of_proj_eq π hR.2.1 hker (R.mul_mem (hER ha) (hER hb))
           (R.mul_mem (hER hb) (hER ha)) ?_
@@ -105,7 +101,7 @@ theorem pRank_map [Finite Y'] (hker : Odd (Nat.card π.ker)) (X : Subgroup Y) :
       exact hk
     exact SU1.le_pRank (by norm_num) hER hEel hEcard
   · refine SU1.pRank_le_of (fun E hER hEel k hk => ?_)
-    refine SU1.le_pRank (by norm_num) (Subgroup.map_mono hER) (isElemAbelian_map π hEel) ?_
+    refine SU1.le_pRank (by norm_num) (Subgroup.map_mono hER) (Timmesfeld.Bridge.Asc72.otg2_isElemAbelian_map π hEel) ?_
     rw [card_map_of_isPGroup π (hR.2.1.to_le hER) hker, hk]
 
 theorem centralizer_map_eq (hπ : Function.Surjective π) (hker : Odd (Nat.card π.ker)) {x : Y}
@@ -204,8 +200,8 @@ theorem pRank_map_of_injective (f : Y →* Y') (hf : Function.Injective f) (K : 
       rw [hf hkf] at hk'
       exact hk'
     have hEel' : Open.IsElemAbelian 2 (E.comap f) := by
-      have h := SU1.isElemAbelian_iff.mp hEel
-      rw [SU1.isElemAbelian_iff]
+      have h := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mp hEel
+      rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
       refine ⟨fun a ha b hb => hf ?_, fun a ha => hf ?_⟩
       · rw [map_mul, map_mul]; exact h.1 _ ha _ hb
       · rw [map_pow, map_one]; exact h.2 _ ha
@@ -222,7 +218,7 @@ theorem pRank_map_of_injective (f : Y →* Y') (hf : Function.Injective f) (K : 
     exact SU1.le_pRank (by norm_num) hE' hEel' hcard
   · refine SU1.pRank_le_of (fun E hEK hEel k hk => ?_)
     refine SU1.le_pRank (by norm_num) (Subgroup.map_mono hEK) ?_ ?_
-    · rw [SU1.isElemAbelian_iff] at hEel ⊢
+    · rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff] at hEel ⊢
       refine ⟨?_, ?_⟩
       · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
         rw [← map_mul, ← map_mul, hEel.1 a ha b hb]

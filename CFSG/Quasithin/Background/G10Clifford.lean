@@ -23,7 +23,7 @@ include hyp
 
 theorem L_le : L ≤ Γ := hyp.component.1
 
-theorem H_le : normalClosure Γ L ≤ Γ := normalClosure_le hyp.L_le
+theorem H_le : normalClosure Γ L ≤ Γ := CGT.Foote82.BridgeG.normalClosure_le hyp.L_le
 
 theorem H_isometry : ∀ k ∈ normalClosure Γ L, ∀ v w, B (k v) (k w) = B v w :=
   fun _ hk => hyp.isometry _ (hyp.H_le hk)

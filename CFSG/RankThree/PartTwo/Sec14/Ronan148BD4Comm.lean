@@ -7,6 +7,8 @@ public import CFSG.RankThree.PartTwo.Sec11.KS11Lie6ProofBCent
 import CFSG.RankThree.PartTwo.Sec14.Ronan148BD4Sig
 import CFSG.RankThree.PartTwo.Sec4.Item417Res7ProofD4Odd
 import CFSG.RankThree.PartTwo.Sec4.RonanK429RowHCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -49,7 +51,7 @@ theorem eq_bot_of_threeB (hn : 2 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 3)
   have hn1 : 1 ≤ n := by omega
   have hσ3 : σ ^ 3 = 1 := by
     ext c
-    rw [ringEquiv_pow_three_apply]
+    rw [iter_three]
     exact ringEquiv_cube_apply_eq hK hσ c
   have h3q : ¬ 3 ∣ 2 ^ n := by
     intro h
@@ -102,28 +104,6 @@ theorem eq_bot_of_threeB (hn : 2 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 3)
       S.mul_mem (S.mul_mem hy hx.2) (S.inv_mem hy)⟩)
     (Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left) hO3)
   exact eq_bot_iff.2 ((le_inf hVO hVS).trans hbot.le)
-
-omit [Finite K] in
-theorem map_conj_centralizer {G : Type*} [Group G] (c b : G) :
-    (Subgroup.centralizer ({b} : Set G)).map (MulAut.conj c).toMonoidHom =
-      Subgroup.centralizer ({c * b * c⁻¹} : Set G) := by
-  ext y
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    rw [Subgroup.mem_centralizer_singleton_iff] at hw ⊢
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    calc c * w * c⁻¹ * (c * b * c⁻¹) = c * (w * b) * c⁻¹ := by group
-      _ = c * (b * w) * c⁻¹ := by rw [hw]
-      _ = c * b * c⁻¹ * (c * w * c⁻¹) := by group
-  · intro hy
-    refine ⟨c⁻¹ * y * c, ?_, ?_⟩
-    · rw [Subgroup.mem_centralizer_singleton_iff] at hy ⊢
-      calc c⁻¹ * y * c * b = c⁻¹ * (y * (c * b * c⁻¹)) * c := by group
-        _ = c⁻¹ * (c * b * c⁻¹ * y) * c := by rw [hy]
-        _ = b * (c⁻¹ * y * c) := by group
-    · simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
 
 theorem mem_commutator_of_autFix (hn : 2 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 3)
     (hσ : ∀ c, σ c = c ^ 2 ^ n)
@@ -204,7 +184,7 @@ theorem mem_commutator_of_autFix (hn : 2 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 3)
         rw [MulEquiv.coe_toMonoidHom, hβ'app, MulAut.inv_apply, MulEquiv.symm_apply_apply,
           hOβ x hx])
       (by
-        rw [← hθb, hθ, MulAut.conj_apply, ← map_conj_centralizer]
+        rw [← hθb, hθ, MulAut.conj_apply, ← map_conj_cen]
         exact Subgroup.map_mono hOb)
       (by
         intro y hy hyt x hx

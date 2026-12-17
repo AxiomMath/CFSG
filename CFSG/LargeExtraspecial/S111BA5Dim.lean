@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.S111BO2
 public import CFSG.LargeExtraspecial.S111BA5Facts
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -14,14 +16,6 @@ open Subgroup Module CFSG.LargeExtraspecial.S4 CFSG.RankThree.OrthogonalInvoluti
 
 variable {G : Type*} [Group G] [Finite G] {S : Setting G} {g : G} {A : Subgroup G}
   {h k k' : G}
-
-omit [Finite G] in
-theorem two_mul_le_of_dvd_of_lt {a b : ℕ} (hab : a ∣ b) (hlt : a < b) : 2 * a ≤ b := by
-  obtain ⟨c, rfl⟩ := hab
-  rcases c with _ | _ | c
-  · simp at hlt
-  · simp at hlt
-  · nlinarith
 
 theorem two_mul_card_le_of_lt {H : Type*} [Group H] [Finite H] {E F : Subgroup H} (hEF : E ≤ F)
     {x : H} (hxF : x ∈ F) (hxE : x ∉ E) : 2 * Nat.card E ≤ Nat.card F := by
@@ -92,7 +86,7 @@ variable (P : Pair111 S g A h k k')
 include P
 
 theorem finrank_fixSub_Lbar : finrank (ZMod 2) (fixSub S (S.Lbar k)) = 1 := by
-  rw [P.hy.hyp4.fixSub_eq, finrank_span_singleton (cl_conj_z_ne_zero S P.memQ P.ne)]
+  rw [P.hy.hyp4.fixSub_eq, finrank_span_singleton (Setting.cl_conj_z_ne_zero S P.memQ P.ne)]
 
 theorem card_Lbar_eq_of_A5 (hφk : φ.ker = CFSG.pCore 2 ↥(S.Lbar k ⊔ S.Lbar k'))
     (hidx : 4 * Nat.card (Ebar S k k') ≤ Nat.card (S.Lbar k)) :

@@ -26,7 +26,7 @@ theorem fj_mul_self_eq_one_of_odd (hQ : Q.Nondegenerate)
       exact h)
   rcases mem_piGroup_iff.mp hAAmem with h1 | h1
   · exact h1
-  · exact absurd ((exists_mul_self_eq_piOrth_iff hQ).mp ⟨A, h1⟩).1 hodd
+  · exact absurd ((aux_exists_mul_self_eq_piOrth_iff hQ).mp ⟨A, h1⟩).1 hodd
 
 @[expose] def FJIsomInv (hQ : Q.Nondegenerate) : Prop :=
   ∀ α : MulAut (omegaProj hQ), α * α = 1 → ∃ s : OGroup Q, s * s = 1 ∧ α = projAut hQ s

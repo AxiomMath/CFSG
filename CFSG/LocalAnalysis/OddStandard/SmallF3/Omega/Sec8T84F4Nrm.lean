@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84F4Pr
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec8T84F4Le
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -101,7 +102,7 @@ theorem sec8t84_normal_E8 (D : Sec8T84TData G t E T T1 T2 V1 V2 F1 F2) {A : Subg
     rw [D.inf] at hle
     exact le_bot_iff.mp hle
   have hAsup : A = A1 ⊔ A2 := by
-    have hcard : Nat.card ↥(A1 ⊔ A2) = Nat.card A1 * Nat.card A2 := sec124_card_sup hcomm hinf
+    have hcard : Nat.card ↥(A1 ⊔ A2) = Nat.card A1 * Nat.card A2 := card_sup_eq_mul hcomm hinf
     have hcard' : Nat.card ↥(A1 ⊔ A2) = 256 := by
       norm_num [hcard, hA1card, hA2card]
     exact Subgroup.eq_of_le_of_card_ge hAsub (by simp [hcard', hAcard256])

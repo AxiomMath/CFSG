@@ -2,29 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4RadX0Base
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.Kc3J4Small
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
 namespace CFSG.QuasithinUnique.A5
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.Blueprint
-
-theorem conj_pow_mem_of_mem_normalizer {Y : Type*} [Group Y] {V : Subgroup Y} {y v : Y}
-    (hy : y ∈ Subgroup.normalizer (V : Set Y)) (hv : v ∈ V) (i : ℕ) :
-    y ^ i * v * (y ^ i)⁻¹ ∈ V := by
-  induction i with
-  | zero => simpa using hv
-  | succ i ih =>
-    have := (Subgroup.mem_normalizer_iff.1 hy _).1 ih
-    have e : y * (y ^ i * v * (y ^ i)⁻¹) * y⁻¹ = y ^ (i + 1) * v * (y ^ (i + 1))⁻¹ := by
-      rw [pow_succ']
-      group
-    rwa [e] at this
-
-theorem conj_pow_succ {Y : Type*} [Group Y] (y v : Y) (i : ℕ) :
-    y * (y ^ i * v * (y ^ i)⁻¹) * y⁻¹ = y ^ (i + 1) * v * (y ^ (i + 1))⁻¹ := by
-  rw [pow_succ']
-  group
 
 theorem fpfV_pentagon_prod {Y : Type*} [Group Y] {V : Subgroup Y} {y : Y}
     (hab : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a) (hy : y ∈ Subgroup.normalizer (V : Set Y))
@@ -50,13 +35,13 @@ theorem fpfV_pentagon_prod {Y : Type*} [Group Y] {V : Subgroup Y} {y : Y}
       group
     rw [e]
     have a2 : y * (y * v * y⁻¹) * y⁻¹ = y ^ 2 * v * (y ^ 2)⁻¹ := by
-      simpa using conj_pow_succ y v 1
+      simpa using conj_step y v 1
     have a3 : y * (y ^ 2 * v * (y ^ 2)⁻¹) * y⁻¹ = y ^ 3 * v * (y ^ 3)⁻¹ :=
-      conj_pow_succ y v 2
+      conj_step y v 2
     have a4 : y * (y ^ 3 * v * (y ^ 3)⁻¹) * y⁻¹ = y ^ 4 * v * (y ^ 4)⁻¹ :=
-      conj_pow_succ y v 3
+      conj_step y v 3
     have a5 : y * (y ^ 4 * v * (y ^ 4)⁻¹) * y⁻¹ = v := by
-      rw [conj_pow_succ y v 4]
+      rw [conj_step y v 4]
       exact hy5'
     rw [a2, a3, a4, a5]
   have hcomm : y * p * y⁻¹ = p := by
@@ -127,17 +112,17 @@ theorem fpfV_closure_pentagon {Y : Type} [Group Y] [Finite Y] {V : Subgroup Y} {
       · exact hc1W
       · have : y * (y * v * y⁻¹) * y⁻¹ = c2 := by
           rw [hc2]
-          simpa using conj_pow_succ y v 1
+          simpa using conj_step y v 1
         rw [this]
         exact hc2W
       · have : y * (y ^ 2 * v * (y ^ 2)⁻¹) * y⁻¹ = c3 := by
           rw [hc3]
-          exact conj_pow_succ y v 2
+          exact conj_step y v 2
         rw [this]
         exact hc3W
       · have : y * (y ^ 3 * v * (y ^ 3)⁻¹) * y⁻¹ = c4 := by
           rw [hc4]
-          exact conj_pow_succ y v 3
+          exact conj_step y v 3
         rw [this]
         exact hc4W
     exact hmap ⟨a, ha, rfl⟩

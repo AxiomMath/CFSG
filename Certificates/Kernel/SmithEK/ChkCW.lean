@@ -4,15 +4,13 @@ public import Certificates.Kernel.SmithEK.CWChk
 public import Certificates.Kernel.SmithEK.Span
 public import CFSG.Certificates.Kernel.SmithEK.CWSound
 public import CFSG.Certificates.Kernel.SmithEK.ISound
+import CFSG.Shared.Certificates.Kernel.SmithEK.Span
 
 public section
 
 namespace CertificateChecks.KernelSmithEK
 
 open CFSG.SmithE CFSG.SmithE.K
-
-theorem cs_len_cw : cs.L.length = 693 := by
-  rw [← cs_ok, List.length_map, pts_length]
 
 theorem chkCommWt_eq : CFSG.LargeExtraspecial.S14.SMI.chkCommWt = true := by
   refine chkCommWt_of cs_len_cw (fun k hk => ?_)

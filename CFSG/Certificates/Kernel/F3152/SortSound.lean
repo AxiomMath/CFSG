@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Data.Kernel.F3152.Forms
+import CFSG.Init.Prelude
 
 public section
 
@@ -41,12 +42,6 @@ theorem passK_perm (f : Nat) : ∀ (n : Nat) (L : List (List Nat)), (passK f n L
   | n + 1, L => by
     unfold passK
     exact (passK_perm f n (pairK f L)).trans (pairK_perm f L)
-
-theorem flatten_singletons : ∀ ks : List Nat, (ks.map fun k => [k]).flatten = ks
-  | [] => rfl
-  | k :: ks => by
-    rw [List.map_cons, List.flatten_cons, flatten_singletons ks]
-    rfl
 
 theorem msortK_perm (ks : List Nat) : (msortK ks).Perm ks := by
   unfold msortK

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223Y1Base
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -12,22 +14,6 @@ open scoped commutatorElement
 namespace S15223
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem commutator_le_inf_of_normalizes {A B : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (B : Set G)) (hB : B ≤ Subgroup.normalizer (A : Set G)) :
-    ⁅A, B⁆ ≤ A ⊓ B := by
-  rw [Subgroup.commutator_le]
-  intro a ha b hb
-  have h1 : a * b * a⁻¹ ∈ B := (Subgroup.mem_normalizer_iff.mp (hA ha) b).mp hb
-  have h2 : b * a⁻¹ * b⁻¹ ∈ A := (Subgroup.mem_normalizer_iff.mp (hB hb) a⁻¹).mp (A.inv_mem ha)
-  refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
-  · have e : ⁅a, b⁆ = a * (b * a⁻¹ * b⁻¹) := by rw [commutatorElement_def]; group
-    rw [e]
-    exact A.mul_mem ha h2
-  · have e : ⁅a, b⁆ = (a * b * a⁻¹) * b⁻¹ := by rw [commutatorElement_def]
-    rw [e]
-    exact B.mul_mem h1 (B.inv_mem hb)
 
 omit [Finite G] in
 theorem ne_bot_of_quot_perm {Y S : Subgroup G} (hS : IsPGroup 2 S)
@@ -70,12 +56,6 @@ theorem autOn_oPrimeResidual_ne_bot {M V N : Subgroup G}
   · rw [pow_zero, orderOf_eq_one_iff] at hk
     exact Subgroup.mem_bot.mpr hk
   · exact absurd (dvd_trans (dvd_pow_self 3 (Nat.succ_ne_zero k)) hdvd) h3p
-
-theorem dvd_nine {n : ℕ} (hn : n ∣ 9) : n = 1 ∨ n = 3 ∨ n = 9 := by
-  have h1 : n ∈ Nat.divisors 9 := Nat.mem_divisors.mpr ⟨hn, by norm_num⟩
-  have h9 : Nat.divisors 9 = {1, 3, 9} := by decide
-  rw [h9] at h1
-  simpa using h1
 
 theorem abstract_step {M V N : Subgroup G} (hMV : M ≤ Subgroup.normalizer (V : Set G))
     (hNM : N ≤ M) (hC : M ⊓ Subgroup.centralizer (V : Set G) ≤ N)
@@ -121,8 +101,8 @@ theorem abstract_step {M V N : Subgroup G} (hMV : M ≤ Subgroup.normalizer (V :
     have e : a * t = t * (t⁻¹ * a * t⁻¹⁻¹) := by group
     apply mem_normalizer_of_conjSub_eq152
     rw [← conjSub_mul, e, conjSub_mul, conjSub_eq_self152 hxN]
-  refine ⟨commutator_le_inf_of_normalizes hYN hYtN, ?_⟩
-  rw [autOn_sup (hYM.trans hMV) (hYtM.trans hMV)]
+  refine ⟨commutator_le_inf_of_le_normalizer hYN hYtN, ?_⟩
+  rw [H13.autOn_sup_eq_sup_autOn (hYM.trans hMV) (hYtM.trans hMV)]
   have hcard : Nat.card (autOn (conjSub t Y) V) = Nat.card (autOn Y V) := by
     rw [autOn_conjSub_eq hMV htM hYM]
     exact Subgroup.card_map_of_injective (MulAut.conj _).injective

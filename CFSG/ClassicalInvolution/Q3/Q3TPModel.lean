@@ -154,7 +154,7 @@ theorem twinPartnerFactTwin3 :
       ModelFacts.modelUniv .POmegaPlus 4 3 1 hp).trans (ModelFacts.modelUniv_POmegaPlus hn3)
   have hpow : ∀ R ∈ fundamentalSubgroups .POmegaPlus
       (Generic.modelUniv .POmegaPlus 4 3 1 hp).D, Pow3 R :=
-    (powCop3_model (t := .POmegaPlus) (n := 4) trivial statedLieAdmissible_plus4_three
+    (powCop3_model (t := .POmegaPlus) (n := 4) trivial OddStandard.SmallF3.Omega.aux_admissible_plus
       (by decide) (by decide)).pow3
   have key : ∀ M : LieUniversal,
       M = ⟨spinGroup (quadPlus 4 (GaloisField 3 1)), plusDatum 4 (GaloisField 3 1) hn3⟩ →

@@ -5,11 +5,12 @@ public import CFSG.LocalAnalysis.GLTheoremA.S3.ChevAutFieldGraph
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.I113Setup
 public import CFSG.GroupTheory.SupCommute
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3AFix
-public import TauCeti.GroupTheory.ExponentPrime
+public import TauCeti.GroupTheory.ExponentPrime.Basic
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma99Alpha
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -26,7 +27,7 @@ theorem chevAut_eq_one_of_mem_centralizer {p : ℕ} (hp : p.Prime) {X L : Subgro
     (hcen : g ∈ Subgroup.centralizer (L : Set G)) :
     chevAut p L ⟨g, hgN⟩ = 1 := by
   rw [chevAut_eq_one_iff hp hL hgN]
-  exact centMod_of_mem_centralizer hcen
+  exact Yardstones.Md0ec50421ce4.centMod_of_mem_centralizer hcen
 
 theorem zpowers_sup_inf_centralizer_eq_bot {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {K B L₁ L₂ : Subgroup G} {d b : G}
@@ -43,7 +44,7 @@ theorem zpowers_sup_inf_centralizer_eq_bot {p : ℕ} (hp : p.Prime) (hp2 : p ≠
   obtain ⟨hzB, hzC⟩ := Subgroup.mem_inf.1 hzW
   have hcomm : ∀ a ∈ Subgroup.zpowers d, ∀ c ∈ Subgroup.zpowers b, Commute a c := by
     intro a ha c hc
-    exact isElemAbelian_commute hB (Subgroup.zpowers_le.2 hdB ha)
+    exact RankThreeUC.S15.tiPair_comm hB (Subgroup.zpowers_le.2 hdB ha)
       (Subgroup.zpowers_le.2 hbB hc)
   obtain ⟨a, ha, c, hc, hzc⟩ := (CFSG.mem_sup_of_commute hcomm).1 hzH
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
@@ -116,7 +117,7 @@ theorem barX_inf_centModSubgroup {p : ℕ} (hp : p.Prime) {C K B : Subgroup G}
       barX p C B ⊓ Subgroup.centralizer
         (barX p C K : Set (↥C ⧸ GLAPPrimeCore p ↥C)) := by
   have hmono : barX p C (B ⊓ centModSubgroup p K) ≤ barX p C B :=
-    CFSG.LocalAnalysis.GLTheoremA.K156.barX_mono (p := p) (X := C) inf_le_left
+    MovingAround.Lemma129.barX_mono129 (p := p) (C := C) inf_le_left
   refine le_antisymm ?_ ?_
   · intro z hz
     refine Subgroup.mem_inf.2 ⟨hmono hz, ?_⟩
@@ -201,9 +202,9 @@ theorem card_eq_card_mul_inf_centModSubgroup {p : ℕ} (hp : p.Prime)
     (hAB : A ≤ barX p C B) (hAW : A ⊓ W = ⊥) (hAsup : A ⊔ W = barX p C B) :
     Nat.card ↥B = Nat.card ↥A * Nat.card ↥(B ⊓ centModSubgroup p K) := by
   have hBp : IsPGroup p B :=
-    CFSG.HardMathSupport.Solomon.LocalBalance.isPGroup_of_isElemAbelian' hB
+    IsElemAbelian.isPGroup hB
   have hBcard : Nat.card ↥B = Nat.card ↥(barX p C B) :=
-    (card_barX_of_isPGroup hp hBp hBC).symm
+    (MovingAround.Lemma1315b.card_barX_eq hp hBp hBC).symm
   have hWB : W ≤ barX p C B := by
     rw [hW]
     exact inf_le_left
@@ -212,12 +213,12 @@ theorem card_eq_card_mul_inf_centModSubgroup {p : ℕ} (hp : p.Prime)
     exact (barX_inf_centModSubgroup hp hK.1 hK.2.1 hBN).symm
   have hWcard : Nat.card ↥W = Nat.card ↥(B ⊓ centModSubgroup p K) := by
     rw [hW_eq]
-    exact card_barX_of_isPGroup hp (hBp.to_le inf_le_left) (inf_le_left.trans hBC)
+    exact MovingAround.Lemma1315b.card_barX_eq hp (hBp.to_le inf_le_left) (inf_le_left.trans hBC)
   have hBelem : IsElemAbelian p (barX p C B) := isElemAbelian_barX hB
   have hprod : Nat.card ↥(barX p C B) = Nat.card ↥A * Nat.card ↥W := by
     rw [← hAsup]
     exact CFSG.card_sup_eq_mul_of_commute A W
-      (fun a ha w hw => isElemAbelian_commute hBelem (hAB ha) (hWB hw)) hAW
+      (fun a ha w hw => RankThreeUC.S15.tiPair_comm hBelem (hAB ha) (hWB hw)) hAW
   rw [hBcard, hprod, hWcard]
 
 end CFSG.LocalAnalysis.GLTheoremA.T158

@@ -19,7 +19,7 @@ theorem cycOddPerm_m22Grp : CycOddPerm ↥Mgrp fun _ => False := by
     cert.isSylowTwoOf_top (rawIsEnc 22) hck (k := 7) (m := 3465) (by decide) (by decide)
       (by omega)
   have hUc : Nat.card ↥Ugrp = 128 :=
-    card_of_isSylowTwoOf_top hU (a := 7) (m := 3465) (cert.card_m (rawIsEnc 22) hcl hsz)
+    ModH.card_eq_pow_of_isSylowTwoOf_top hU (a := 7) (m := 3465) (cert.card_m (rawIsEnc 22) hcl hsz)
       (by decide)
   refine cycOddPerm_of_overgroups hU fun Z hZ m hm => ?_
   obtain ⟨j, hj, hLM, hZL, hcardj⟩ := cert.overgroup_cases_idx (rawIsEnc 22) hck Z hZ

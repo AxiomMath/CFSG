@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Recognition.Kleidman.F204.W2FFCount
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -60,7 +63,7 @@ theorem exists_conj_map_eq_alt5 (K K' : Subgroup (alternatingGroup (Fin 5)))
   have hidx : ∀ S : Subgroup (alternatingGroup (Fin 5)), Nat.card S = 4 → ¬ 2 ∣ S.index := by
     intro S hS h2
     have h := Subgroup.card_mul_index (H := S)
-    rw [hS, natCard_alt5] at h
+    rw [hS, card_alternatingGroup_fin_five] at h
     omega
   let P : Sylow 2 (alternatingGroup (Fin 5)) := (hp K hK).toSylow (hidx K hK)
   let Q : Sylow 2 (alternatingGroup (Fin 5)) := (hp K' hK').toSylow (hidx K' hK')
@@ -109,7 +112,7 @@ theorem fa5_ff_all {G : Type*} [Group G] [Finite G] {V L : Subgroup G}
     obtain ⟨x, hx⟩ := exists_conj_map_eq_alt5 (A.map φ) (T.map φ) hK1 hT
     obtain ⟨g, hg⟩ := hφ x
     have hBφ : (A.map (MulAut.conj g).toMonoidHom).map φ = T.map φ := by
-      rw [map_map_conj, hg, hx]
+      rw [Timmesfeld.RankOne.map_map_conj, hg, hx]
     rw [inf_centralizer_eq_of_map_eq φ hker hBφ.symm,
       card_inf_centralizer_conj_L hLV g, hC4]
   · intro T₁ T₂ h1 h2 hne

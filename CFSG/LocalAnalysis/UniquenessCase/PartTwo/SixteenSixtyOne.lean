@@ -5,7 +5,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenResults2
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen24Defs
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Quasithin.Background.E3Gen
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
 public import CFSG.Quasithin.Background.B6Offenders
 public import CFSG.Quasithin.Background.E3Cent
@@ -40,7 +39,7 @@ theorem calO2_eq_empty_of_mBarGT (D : Data G) {V : Subgroup G} (h : Hyp125 D ⊥
   rintro X ⟨g, rfl, -, ⟨I, hI, hb⟩, -, -⟩
   obtain ⟨hIX, g', hIg', hmI⟩ := hI
   have hIV : I ≤ V := hIX.trans inf_le_left
-  obtain ⟨b, hbmem, hbV⟩ := IsConcreteLE.not_le_iff_exists.1 hb
+  obtain ⟨b, hbmem, hbV⟩ := not_le_iff_exists_mem_notMem.1 hb
   obtain ⟨⟨hbVg, hbM⟩, hbI⟩ := hbmem
   have hb2 : b * b = 1 := by
     have := (E3.isElemAbelian_conjSubgroup hV g).2 b hbVg

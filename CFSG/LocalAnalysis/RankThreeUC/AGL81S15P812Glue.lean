@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15P812MatA
 public import CFSG.RankThree.PartTwo.Sec11.Item116Coords
 public import CFSG.RankThree.PartTwo.KFacts.K74Bloom
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -235,7 +236,7 @@ theorem coordSub_cline (h : IsAdapted f a) (ha3 : ∀ i, a i ^ 3 = 1) (i : Fin 3
   · rintro ⟨n, rfl⟩
     refine ⟨((n : ZMod 3)) • ev i, Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _), ?_⟩
     rw [adapted_smul_ev h i]
-    exact (Sec11.zpow_eq_pow_val (ha3 i) n).symm
+    exact (zpow_eq_pow_val (ha3 i) n).symm
 
 theorem coordSub_cplane_sup (h : IsAdapted f a) (ha3 : ∀ i, a i ^ 3 = 1) {i j k : Fin 3}
     (hall : ∀ l : Fin 3, l = i ∨ l = j ∨ l = k) (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) :
@@ -523,7 +524,7 @@ theorem caseI_normalizer_le
         fin_cases i <;> contradiction
       rw [hv0]
       exact Submodule.zero_mem _
-  obtain ⟨w, hwN, hwM⟩ := IsConcreteLE.not_le_iff_exists.mp hW
+  obtain ⟨w, hwN, hwM⟩ := not_le_iff_exists_mem_notMem.mp hW
   rcases caseA_matrix _ hirr hdA hdB with ⟨i0, hall⟩ | ⟨h27H, htrans⟩
   ·
     rcases hall (psi f ⟨w, hwN⟩) ⟨⟨w, hwN⟩, rfl⟩ with hpres | hmap

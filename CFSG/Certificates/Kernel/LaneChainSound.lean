@@ -13,12 +13,6 @@ open CFSG.KC.Ord CFSG.KS.Ord CFSG.KC.LaneChain CFSG.KC.StabChain CFSG.KS.J4Hub
 theorem strictB_app (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
   cases y <;> rfl
 
-theorem strictN_app (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
-theorem andT {a b : Bool} (h : andB a b = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all [andB]
-
 theorem getN_mem : ∀ (l : List Nat) (i : Nat), i < l.length → getN l i ∈ l
   | [], _, h => absurd h (Nat.not_lt_zero _)
   | _ :: _, 0, _ => List.mem_cons_self
@@ -54,7 +48,7 @@ theorem lenL_eq {α : Type} : ∀ l : List α, lenL l = l.length
 theorem allLt_spec {n : Nat} : ∀ w : List Nat, allLt w n = true → ∀ x ∈ w, x < n
   | [], _, _, hx => absurd hx List.not_mem_nil
   | r :: w, h, x, hx => by
-    obtain ⟨h1, h2⟩ := andT h
+    obtain ⟨h1, h2⟩ := Mat3.andB_true3 h
     rcases List.mem_cons.1 hx with rfl | hx
     · exact Nat.blt_eq.mp h1
     · exact allLt_spec w h2 x hx
@@ -62,7 +56,7 @@ theorem allLt_spec {n : Nat} : ∀ w : List Nat, allLt w n = true → ∀ x ∈ 
 theorem notIn_spec {x : Nat} : ∀ V : List Nat, notIn x V = true → x ∉ V
   | [], _ => List.not_mem_nil
   | y :: V, h => by
-    obtain ⟨h1, h2⟩ := andT h
+    obtain ⟨h1, h2⟩ := Mat3.andB_true3 h
     intro hx
     rcases List.mem_cons.1 hx with rfl | hx
     · simp [notB] at h1
@@ -84,9 +78,9 @@ theorem gensK_spec {mul : Nat → Nat → Nat} {M Xs : List Nat} {nreg k : Nat} 
       ∀ j < k, mul (getR M nreg r) (getN Xs j) = getN Xs j
   | [], _, _, hr => absurd hr List.not_mem_nil
   | r :: Gl, h, r', hr' => by
-    obtain ⟨h1, h2⟩ := andT h
+    obtain ⟨h1, h2⟩ := Mat3.andB_true3 h
     rcases List.mem_cons.1 hr' with rfl | hr'
-    · obtain ⟨h3, h4⟩ := andT h1
+    · obtain ⟨h3, h4⟩ := Mat3.andB_true3 h1
       refine ⟨Nat.blt_eq.mp h3, ?_⟩
       have key : ∀ m, Nat.rec (motive := fun _ => Bool) true (fun j ih2 => andB ih2
           (Nat.beq (mul (getR M nreg r') (getN Xs j)) (getN Xs j))) m = true →
@@ -96,7 +90,7 @@ theorem gensK_spec {mul : Nat → Nat → Nat} {M Xs : List Nat} {nreg k : Nat} 
         | zero => exact fun _ j hj => absurd hj (Nat.not_lt_zero j)
         | succ m ih =>
           intro hm j hj
-          obtain ⟨h5, h6⟩ := andT hm
+          obtain ⟨h5, h6⟩ := Mat3.andB_true3 hm
           rcases Nat.lt_succ_iff_lt_or_eq.1 hj with hj | rfl
           · exact ih h5 j hj
           · exact Nat.eq_of_beq_eq_true h6
@@ -112,7 +106,7 @@ theorem basesK_spec {vld : Nat → Bool} {S' : Nat} {k : List Nat → Bool} :
         (basesK vld S' k Bs (List.append Xs (List.cons x List.nil)))) = true := h
     rw [strictB_app] at h'
     replace h := h'
-    obtain ⟨h1, h2⟩ := andT h
+    obtain ⟨h1, h2⟩ := Mat3.andB_true3 h
     refine basesK_spec Bs _ (fun x hx => ?_) h2
     rcases List.mem_append.1 hx with hx | hx
     · exact hX x hx
@@ -199,7 +193,7 @@ theorem good_wfold {M : List Nat} (hM : AllGood φ K w S nb L H M) :
   | r :: rs, acc, hr, h => by
     change Good φ K w S nb L H (CFSG.KC.Loop.strictN (mulR p w S d T L H CM RM acc
       (getR M M.length r)) (wfold (mulR p w S d T L H CM RM) M M.length rs))
-    rw [strictN_app]
+    rw [Ord.strictN_eqO]
     exact good_wfold hM rs _ (fun x hx => hr x (List.mem_cons_of_mem _ hx))
       (good_mul φ K hc hnb h (hM r (hr r List.mem_cons_self)))
 
@@ -225,8 +219,8 @@ theorem regsK_spec {k : List Nat → Nat → Bool} : ∀ (W : List (List Nat)) (
       ∃ M', AllGood φ K w S nb L H M' ∧ k M' M'.length = true
   | [], M, hM, h => ⟨M, hM, h⟩
   | wd :: W, M, hM, h => by
-    obtain ⟨h1, h2⟩ := andT h
-    obtain ⟨h1a, h1b⟩ := andT h1
+    obtain ⟨h1, h2⟩ := Mat3.andB_true3 h
+    obtain ⟨h1a, h1b⟩ := Mat3.andB_true3 h1
     have hne : wd ≠ [] := by
       intro e
       subst e
@@ -246,11 +240,11 @@ theorem treeK_spec {M Gl : List Nat} {Fx : List (Matrix (Fin d) (Fin d) (ZMod p)
       TreeInv φ K w S nb L H Fx b V ts → (∀ q, pend = q + 1 → q < V.length) →
       treeK (mulR p w S d T L H CM RM) M M.length Gl k Tl pend V V.length = true →
       ∃ V' ts', TreeInv φ K w S nb L H Fx b V' ts' ∧ k V'.length = true
-  | [], pend, V, ts, I, _, h => ⟨V, ts, I, (andT h).2⟩
+  | [], pend, V, ts, I, _, h => ⟨V, ts, I, (Mat3.andB_true3 h).2⟩
   | c :: Tl, pend, V, ts, I, hp, h => by
     cases pend with
     | zero =>
-      obtain ⟨h1, h2⟩ := andT h
+      obtain ⟨h1, h2⟩ := Mat3.andB_true3 h
       have h2' : treeK (mulR p w S d T L H CM RM) M M.length Gl k Tl (c + 1) V V.length = true :=
         h2
       exact treeK_spec hM hG Tl _ V ts I (fun q e => by
@@ -259,9 +253,9 @@ theorem treeK_spec {M Gl : List Nat} {Fx : List (Matrix (Fin d) (Fin d) (ZMod p)
     | succ q =>
       change andB (memN c Gl) (strictB (mulR p w S d T L H CM RM (getR M M.length c)
         (getR V V.length q)) _) = true at h
-      obtain ⟨h1, h2⟩ := andT h
+      obtain ⟨h1, h2⟩ := Mat3.andB_true3 h
       rw [strictB_app] at h2
-      obtain ⟨h3, h4⟩ := andT h2
+      obtain ⟨h3, h4⟩ := Mat3.andB_true3 h2
       obtain ⟨hcM, hfix⟩ := hG c (memN_spec Gl h1)
       have hq := hp q rfl
       obtain ⟨hv1, g, hg, hcg⟩ := hM c hcM
@@ -291,8 +285,8 @@ theorem levelsK_spec {M Xs : List Nat} (hM : AllGood φ K w S nb L H M)
   | [], k, acc, h => ⟨[], trivial, by simpa using Nat.eq_of_beq_eq_true h,
       fun _ hl => absurd hl List.not_mem_nil⟩
   | Gl :: Gs, k, acc, h => by
-    obtain ⟨h1, h2⟩ := andT h
-    obtain ⟨hk, hgen⟩ := andT h1
+    obtain ⟨h1, h2⟩ := Mat3.andB_true3 h
+    obtain ⟨hk, hgen⟩ := Mat3.andB_true3 h1
     have hk' : k < Xs.length := by
       rw [← lenL_eq]
       exact Nat.blt_eq.mp hk

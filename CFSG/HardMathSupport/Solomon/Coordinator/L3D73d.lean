@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3D73dU
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3BDelta
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -87,7 +88,7 @@ theorem input19_7_3d_holds : LocalBalance.Lemma54Ns.Input19_7_3d := by
         have h1 := congr_autCenterQuot_compat e α y
         have h2 : MulAut.congr e (autCenterQuot K α) (psiPSL F (θ (QuotientGroup.mk y))) =
             psiPSL F (θ (QuotientGroup.mk (α y))) := h1.symm
-        have key := congr_apply_apply (psiPSL F).symm (MulAut.congr e (autCenterQuot K α))
+        have key := mulAut_congr_apply_apply (psiPSL F).symm (MulAut.congr e (autCenterQuot K α))
           (psiPSL F (θ (QuotientGroup.mk y)))
         erw [MulEquiv.symm_apply_apply] at key
         exact ((MulEquiv.symm_apply_apply (psiPSL F) _).symm.trans
@@ -115,7 +116,7 @@ theorem input19_7_3d_holds : LocalBalance.Lemma54Ns.Input19_7_3d := by
         have h1 := congr_autCenterQuot_compat e α y
         have h2 : MulAut.congr e (autCenterQuot K α) (ψ.symm (θ (QuotientGroup.mk y))) =
             ψ.symm (θ (QuotientGroup.mk (α y))) := h1.symm
-        have key := congr_apply_apply ψ (MulAut.congr e (autCenterQuot K α))
+        have key := mulAut_congr_apply_apply ψ (MulAut.congr e (autCenterQuot K α))
           (ψ.symm (θ (QuotientGroup.mk y)))
         erw [MulEquiv.apply_symm_apply] at key
         exact ((MulEquiv.apply_symm_apply ψ _).symm.trans (congrArg ψ h2.symm)).trans key.symm

@@ -135,7 +135,7 @@ omit [Finite X] in
 theorem coreActionKernel_le_centralizer_of_quasisimple {K : Subgroup X} (hq : IsQuasisimple K)
     (hs : IsSimpleGroup (K ⧸ pPrimeCore 2 K)) : coreActionKernel K ≤ centralizer (K : Set X) := by
   have hO : pPrimeCore 2 K ≤ center K := by
-    rcases LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hq
+    rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hq
         (Normal.isSubnormal (pPrimeCore_normal (p := 2) (G := K))) with h0 | h0
     · exfalso
       obtain ⟨a, b, hab⟩ := exists_pair_ne (K ⧸ pPrimeCore 2 K)

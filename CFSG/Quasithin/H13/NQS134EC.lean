@@ -31,7 +31,7 @@ theorem comm_psi {x v : G} (hx : x ∈ normalizer (V : Set G)) (hv : v ∈ V)
   rw [h3, G6.coreAct_coe]
   congr 1
   show ((S.frame.ψ ⟨v, hv⟩ : P6))⁻¹ = (S.frame.ψ ⟨v, hv⟩ : P6)
-  exact inv_eq_of_mul_eq_one_right (P6_mul_self _)
+  exact inv_eq_of_mul_eq_one_right (A6.sq_W4 _)
 
 theorem rho_eq_of_comm {X : Subgroup G} (hXN : X ≤ normalizer (V : Set G))
     (hX2 : ∀ x ∈ X, x * x = 1) {w : ℕ} (hw : w = 2 ∨ w = 4)

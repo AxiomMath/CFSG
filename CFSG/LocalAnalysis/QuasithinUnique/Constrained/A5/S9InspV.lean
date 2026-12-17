@@ -3,6 +3,9 @@ module
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.S9InspA
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -293,7 +296,7 @@ theorem uz_mem_K (D : U9Data T M H S L z u A V)
   have hkV₂ := hcommV k₂ hk₂v₁ hk₂v₂
   have hk₁u : k₁ * u = u * k₁ := hu k₁ (hKG hk₁K)
   have hk₂u : k₂ * u = u * k₂ := hu k₂ (hKG hk₂K)
-  have hVea : IsElemAbelian 2 V := isElemAbelian_iff.mpr ⟨hVcomm, D.hA.sq_U⟩
+  have hVea : IsElemAbelian 2 V := EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff.mpr ⟨hVcomm, D.hA.sq_U⟩
   have hVu : ∀ w ∈ V, w * u = u * w := fun w hw => hu w (hAG w (D.V_le_A hw))
   have hP := adjoin_involution hVea D.u_sq' hVu D.u_not_mem_V
   set P : Subgroup G := V ⊔ Subgroup.zpowers u with hPdef
@@ -304,7 +307,7 @@ theorem uz_mem_K (D : U9Data T M H S L z u A V)
   have hcu' : u * c⁻¹ = c⁻¹ * u := (Commute.inv_right (show Commute u c from hcu.symm)).eq
   have hPK : ∀ x ∈ P, x ∈ K → x = 1 := by
     intro x hxP hxK
-    obtain ⟨w, hwV, g, hgz, hx⟩ := mem_sup_of_commute hVz hxP
+    obtain ⟨w, hwV, g, hgz, hx⟩ := mem_sup_of_comm hVz hxP
     rcases (mem_zpowers_two D.u_sq' g).mp hgz with hg1 | hgu
     · rw [hg1, mul_one] at hx
       rw [← hx] at hxK ⊢
@@ -335,7 +338,7 @@ theorem uz_mem_K (D : U9Data T M H S L z u A V)
   have hPcomm : ∀ g : G, (∀ v ∈ V, g * v = v * g) → g * u = u * g →
       ∀ p ∈ P, g * p = p * g := by
     intro g hgV hgu p hp
-    obtain ⟨w, hwV, y, hy, rfl⟩ := mem_sup_of_commute hVz hp
+    obtain ⟨w, hwV, y, hy, rfl⟩ := mem_sup_of_comm hVz hp
     have hy' : g * y = y * g := by
       rcases (mem_zpowers_two D.u_sq' y).mp hy with hy1 | hyu
       · rw [hy1]
@@ -356,7 +359,7 @@ theorem uz_mem_K (D : U9Data T M H S L z u A V)
     exact (Commute.zpow_right (show Commute p k₁ from hk₁P p hp) n).eq
   have hk₂Q : ∀ q ∈ Q₁, q * k₂ = k₂ * q := by
     intro q hq
-    obtain ⟨p, hp, y, hy, rfl⟩ := mem_sup_of_commute hPk hq
+    obtain ⟨p, hp, y, hy, rfl⟩ := mem_sup_of_comm hPk hq
     have h1 : p * k₂ = k₂ * p := (hPcomm k₂ hkV₂ hk₂u p hp).symm
     have h2 : y * k₂ = k₂ * y := by
       rcases (mem_zpowers_two hk₁sq y).mp hy with hy1 | hyk
@@ -371,7 +374,7 @@ theorem uz_mem_K (D : U9Data T M H S L z u A V)
       _ = k₂ * (p * y) := by group
   have hk₂Q' : k₂ ∉ Q₁ := by
     intro hk
-    obtain ⟨p, hp, y, hy, hpy⟩ := mem_sup_of_commute hPk hk
+    obtain ⟨p, hp, y, hy, hpy⟩ := mem_sup_of_comm hPk hk
     have hyK : y ∈ K := by
       rcases (mem_zpowers_two hk₁sq y).mp hy with hy1 | hyk
       · rw [hy1]

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLMDivCoordInnerDefs
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -22,25 +23,6 @@ private lemma qTwoLMDivCoordInner_lift_orderOf_two_pow (hc2 : IsPGroup 2 c.ker) 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨k, hk⟩ := hc2.exists_orderOf_eq_pow ⟨z, hz⟩
   exact ⟨k, by rwa [Subgroup.orderOf_mk] at hk⟩
-
-private lemma qTwoLMDivCoordInner_lift_eq_one_of_mem_ker_of_pow (hc2 : IsPGroup 2 c.ker) {z : L}
-    (hz : z ∈ c.ker) (hz3 : z ^ 3 = 1) : z = 1 := by
-  obtain ⟨k, hk⟩ := qTwoLMDivCoordInner_lift_orderOf_two_pow hc2 hz
-  have hdvd : 2 ^ k ∣ 3 := by
-    rw [← hk]
-    exact orderOf_dvd_iff_pow_eq_one.mpr hz3
-  have hk0 : 2 ^ k = 1 := by
-    rcases (Nat.dvd_prime (by norm_num : Nat.Prime 3)).mp hdvd with h | h
-    · exact h
-    · exfalso
-      rcases Nat.eq_zero_or_pos k with hk0 | hkpos
-      · rw [hk0, pow_zero] at h
-        norm_num at h
-      · have h2 : 2 ∣ 2 ^ k := dvd_pow_self 2 (Nat.pos_iff_ne_zero.mp hkpos)
-        rw [h] at h2
-        norm_num at h2
-  have h1 : orderOf z = 1 := by rw [hk, hk0]
-  exact orderOf_eq_one_iff.mp h1
 
 private lemma qTwoLMDivCoordInner_lift_exists_lift_pow_eq_one (hcs : Function.Surjective c)
     (hck : c.ker ≤ Subgroup.center L) (hc2 : IsPGroup 2 c.ker)
@@ -171,18 +153,6 @@ private lemma qTwoLMDivCoordInner_lift_center_card_le (hF0 : Nat.card F0 = 4) (h
 end KerPi
 
 section Perfect
-
-private lemma qTwoLMDivCoordInner_lift_commutator_hom {H : Type} [Group H]
-    (x : H) (hcen : ∀ y : H, ⁅x, y⁆ ∈ Subgroup.center H) :
-    ∃ φ : H →* Subgroup.center H, ∀ y : H, (φ y : H) = ⁅x, y⁆ := by
-  refine ⟨MonoidHom.mk' (fun y => ⟨⁅x, y⁆, hcen y⟩) (fun y z => Subtype.ext ?_),
-    fun y => rfl⟩
-  show ⁅x, y * z⁆ = ⁅x, y⁆ * ⁅x, z⁆
-  have hc : y * ⁅x, z⁆ * y⁻¹ = ⁅x, z⁆ := by
-    rw [Subgroup.mem_center_iff.1 (hcen z) y, mul_inv_cancel_right]
-  calc ⁅x, y * z⁆ = ⁅x, y⁆ * (y * ⁅x, z⁆ * y⁻¹) := by
-        simp only [commutatorElement_def]; group
-    _ = ⁅x, y⁆ * ⁅x, z⁆ := by rw [hc]
 
 private lemma qTwoLMDivCoordInner_lift_hom_center_eq_one {H : Type} [Group H]
     (hperf : commutator H = ⊤) (φ : H →* Subgroup.center H) (y : H) : φ y = 1 := by

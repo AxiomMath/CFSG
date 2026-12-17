@@ -53,11 +53,6 @@ end Fixed
 
 section Fields
 
-theorem charP_two_of_card {K : Type} [Field K] [Finite K] {f : ℕ} (hK : Nat.card K = 2 ^ f) :
-    CharP K 2 := by
-  have := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (by rwa [← Nat.card_eq_fintype_card])
-
 theorem isCyclic_ringEquiv_of_card {K : Type} [Field K] {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f)
     (hK : Nat.card K = ℓ ^ f) : IsCyclic (K ≃+* K) := by
   obtain ⟨σ₀, -, -, htop, -⟩ :=

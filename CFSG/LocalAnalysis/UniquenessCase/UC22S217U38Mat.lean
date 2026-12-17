@@ -15,6 +15,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCFront07
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront08
 public import CFSG.LocalAnalysis.UniquenessCase.UCR638
 public import CFSG.Milestones.ASVolI.I2
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -25,24 +26,6 @@ open CFSG.Open Subgroup Matrix CFSG.LieType.Universal.Unitary CFSG.LieType.Borel
 local notation "Y₂" => (!![0, 0, 1; 0, 1, 0; 1, 0, 1] : Matrix (Fin 3) (Fin 3) (ZMod 2))
 
 local notation "ι₂" K => ZMod.castHom (dvd_refl 2) K
-
-theorem uc22s217u38_exists_root {K : Type} [Field K] [Finite K] (hK : Nat.card K = 64) :
-    ∃ t : K, t ^ 9 = 1 ∧ t ^ 3 ≠ 1 := by
-  have hcard : Nat.card Kˣ = 63 := by simp only [Nat.card_units, hK]
-  by_contra hne
-  have hall : ∀ x : Kˣ, x ^ 21 = 1 := fun x => by
-    have h63 : (x : K) ^ 63 = 1 := by
-      rw [← Units.val_pow_eq_pow_val, ← hcard, pow_card_eq_one', Units.val_one]
-    have h9 : ((x : K) ^ 7) ^ 9 = 1 := by rw [← pow_mul]; exact h63
-    have h3 : ((x : K) ^ 7) ^ 3 = 1 := by
-      by_contra h3
-      exact hne ⟨(x : K) ^ 7, h9, h3⟩
-    apply Units.ext
-    rw [Units.val_pow_eq_pow_val, Units.val_one, show (21 : ℕ) = 7 * 3 from rfl, pow_mul]
-    exact h3
-  have hexp : Monoid.exponent Kˣ ∣ 21 := Monoid.exponent_dvd_iff_forall_pow_eq_one.2 hall
-  rw [IsCyclic.exponent_eq_card, hcard] at hexp
-  norm_num at hexp
 
 private theorem uc22s217u38_y₂_cube : Y₂ * Y₂ * Y₂ = 1 := by decide
 
@@ -230,7 +213,7 @@ theorem uc22s217u38_pRank_of_su38
     (hnN : ¬ M ≤ normalizer (L : Set G)) (hX : IsSU3 (Bar2 L) 3) : 4 ≤ Open.pRank 3 M := by
   obtain ⟨hq, hU3⟩ := hX
   obtain ⟨-, K, hKf, hKfin, hK, ⟨e₁⟩⟩ := CFSG.Blueprint.LieModel.statedClassicalModel hU3 (by decide)
-  have : CharP K 2 := uc22pwlie_charP_two (n := 6) (hK.trans (by norm_num))
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 6) (hK.trans (by norm_num))
   obtain ⟨α, hα, hαc, -⟩ := uc22pwsu3_exists_cover (by norm_num) hK hq e₁
   obtain ⟨h, y, hhy, hh9, hy9, hZ⟩ := uc22s217u38_exists_hy hK
   exact uc22s217u38_pRank_of_cover hL hnN (uc22pwsu3_commutator_eq_top (by norm_num) hK) hα hαc

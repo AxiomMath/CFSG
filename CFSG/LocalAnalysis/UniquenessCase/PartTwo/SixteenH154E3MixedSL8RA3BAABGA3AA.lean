@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GroupTheory.ABGLocalTools.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -10,20 +11,6 @@ open Subgroup
 open scoped commutatorElement Pointwise
 
 variable {X : Type} [Group X]
-
-private theorem s16h_eq_of_mul_eq_mul_of_inf_eq_bot {A B : Subgroup X} (hbot : A ⊓ B = ⊥)
-    {a a' b b' : X} (ha : a ∈ A) (hb : b ∈ B) (ha' : a' ∈ A) (hb' : b' ∈ B)
-    (h : a * b = a' * b') : a = a' ∧ b = b' := by
-  have hab : a'⁻¹ * a = b' * b⁻¹ := by
-    calc a'⁻¹ * a = a'⁻¹ * (a * b) * b⁻¹ := by group
-      _ = a'⁻¹ * (a' * b') * b⁻¹ := by rw [h]
-      _ = b' * b⁻¹ := by group
-  have hmemA : a'⁻¹ * a ∈ A := A.mul_mem (A.inv_mem ha') ha
-  have hmemB : b' * b⁻¹ ∈ B := B.mul_mem hb' (B.inv_mem hb)
-  have hmem : a'⁻¹ * a ∈ A ⊓ B := Subgroup.mem_inf.mpr ⟨hmemA, hab ▸ hmemB⟩
-  rw [hbot, Subgroup.mem_bot] at hmem
-  have hb_eq : b' * b⁻¹ = 1 := by rw [← hab]; exact hmem
-  exact ⟨(inv_mul_eq_one.mp hmem).symm, (mul_inv_eq_one.mp hb_eq).symm⟩
 
 theorem s16h_sl28_involution_of_index_two_normalizer
     [Finite X]
@@ -54,7 +41,7 @@ theorem s16h_sl28_involution_of_index_two_normalizer
     intro hle
     have h1 : P.relIndex T = 1 := Subgroup.relIndex_eq_one.mpr hle
     omega
-  obtain ⟨t, htT, htP⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle
+  obtain ⟨t, htT, htP⟩ := not_le_iff_exists_mem_notMem.mp hnotle
   have htNA : t ∉ NA := fun ht => htP (Subgroup.mem_inf.mpr ⟨htT, ht⟩)
   have ht2P : t ^ 2 ∈ P := by
     have h := Subgroup.sq_mem_of_index_two (H := P.subgroupOf T) hPrel (⟨t, htT⟩ : T)
@@ -117,7 +104,7 @@ theorem s16h_sl28_involution_of_index_two_normalizer
   have hkey' : MulAut.conj t b * MulAut.conj t a = a * b := by
     rw [hcomm_elems.eq, hkey]
   have hta : MulAut.conj t a = b :=
-    (s16h_eq_of_mul_eq_mul_of_inf_eq_bot hbot haA hbB hbtA hatB hkey'.symm).2.symm
+    (eq_of_mul_eq_mul_of_inf_bot hbot haA hbB hbtA hatB hkey'.symm).2.symm
   have hab_comm : Commute a b :=
     ((Subgroup.mem_centralizer_iff.mp (hAcentB haA)) b hbB).symm
   have hanormB : A ≤ Subgroup.normalizer (B : Set X) :=

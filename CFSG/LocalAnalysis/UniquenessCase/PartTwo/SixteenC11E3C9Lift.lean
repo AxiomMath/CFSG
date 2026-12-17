@@ -12,31 +12,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem s1611e3_le_normalizer_preBarSub_bot {M V₀ V : Subgroup G}
-    (hV : IsElemAbelian 2 V) (hM : M ≤ stabTil V₀ V) :
-    M ≤ normalizer (preBarSub M V₀ V hV ⊥ : Set G) := by
-  have hKM : preBarSub M V₀ V hV ⊥ ≤ M := inf_le_left
-  have hker : ((actTil V₀ V hV).comp (Subgroup.inclusion hM)).ker =
-      (preBarSub M V₀ V hV ⊥).subgroupOf M := by
-    ext x
-    rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, mem_preBarSub]
-    constructor
-    · intro h1
-      refine ⟨x.2, hM x.2, ?_⟩
-      rw [Subgroup.mem_bot]
-      show actTil V₀ V hV (Subgroup.inclusion hM x) = 1
-      exact h1
-    · rintro ⟨-, h, h1⟩
-      rw [Subgroup.mem_bot] at h1
-      show actTil V₀ V hV (Subgroup.inclusion hM x) = 1
-      have : Subgroup.inclusion hM x = ⟨(x : G), h⟩ := Subtype.ext rfl
-      rw [this, h1]
-  have : ((preBarSub M V₀ V hV ⊥).subgroupOf M).Normal :=
-    hker ▸ (inferInstance :
-      ((actTil V₀ V hV).comp (Subgroup.inclusion hM)).ker.Normal)
-  exact Subgroup.le_normalizer_of_normal_subgroupOf hKM
-
 theorem s1611e3_exists_X_lift (D : Data G) {V₀ V : Subgroup G} (hV : IsElemAbelian 2 V)
     (h : Hyp125 D V₀ V) :
     ∃ X : Subgroup G, X ≤ D.M ∧ D.T ≤ X ∧ barSub V₀ V hV X = Mbar D.M V₀ V hV ∧
@@ -53,7 +28,7 @@ theorem s1611e3_exists_X_lift (D : Data G) {V₀ V : Subgroup G} (hV : IsElemAbe
   have hXs : X ≤ stabTil V₀ V := hXM.trans hM
   have hKM : K ≤ D.M := by rw [hK]; exact inf_le_left
   have hMN : D.M ≤ normalizer (K : Set G) := by
-    rw [hK]; exact s1611e3_le_normalizer_preBarSub_bot hV hM
+    rw [hK]; exact s16c11_routefx_le_normalizer_preBarSub_bot hV hM
   have hQ₀T : Q₀ ≤ D.T := by rw [hQ₀]; exact inf_le_left
   have hQ₀K : Q₀ ≤ K := by rw [hQ₀]; exact inf_le_right
   have hT_N : D.T ≤ normalizer (Q₀ : Set G) := by

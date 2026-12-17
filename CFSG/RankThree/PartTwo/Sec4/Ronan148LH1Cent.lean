@@ -42,7 +42,7 @@ open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
 theorem AutRankLeTwo.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
     (h : AutRankLeTwo Y) : AutRankLeTwo X := by
   intro B hB
-  have h1 := h (B.map (MulAut.congr e).toMonoidHom) (isElemAbelian_map _ hB)
+  have h1 := h (B.map (MulAut.congr e).toMonoidHom) (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hB)
   rwa [Subgroup.card_map_of_injective (MulAut.congr e).injective] at h1
 
 theorem autRankLeTwo_of_card {S : Type} [Group S] [Finite S] (hZ : Subgroup.center S = ⊥)
@@ -122,7 +122,7 @@ theorem row427_of_cent
       rwa [← Subgroup.subgroupOf, Subgroup.subgroupOf_self] at h
     have hB := hR ψ.range (by
       rw [MonoidHom.range_eq_map]
-      exact isElemAbelian_map ψ hAtop)
+      exact LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map ψ hAtop)
     rw [← Nat.card_congr (MonoidHom.ofInjective hψ).toEquiv, hA.2] at hB
     norm_num at hB
   · exact hC G hG A hA hEF hθ L hL ⟨e⟩ d hdA hd1 hN hLd K hK hKt hCA
@@ -133,7 +133,7 @@ theorem rowOf427_of_cent_card
     (h27 : ¬ 27 ∣ Nat.card X) : RowOf427 X := fun S _ _ hs hna ⟨e⟩ => by
   have := hs
   refine row427_of_cent (hC S hs hna ⟨e⟩) (autRankLeTwo_of_card
-    (RonanK429H.center_eq_bot_of_simple_nonab hna) ?_ (by rwa [Nat.card_congr e.toEquiv]))
+    (center_eq_bot_of_nonabelian hna) ?_ (by rwa [Nat.card_congr e.toEquiv]))
   rwa [Nat.card_congr (CFSG.ComponentClassification.OuterAutomorphisms.equivalence e).toEquiv]
 
 theorem kH1_four_SL_five_of_cent
@@ -173,7 +173,7 @@ theorem kH1_four_Sp_five_of_cent
         CFSG.Open.StatedProj (CFSG.Open.StatedSp 2 (GaloisField 5 1)) :=
       ((CFSG.RankThree.PartTwo.Census.statedProjEquivProjImage _).trans
         (MulEquiv.subgroupCongr
-          (CFSG.RankThree.PartOne.projImage_statedSp_eq_projSp 2 (GaloisField 5 1)))).symm
+          (PGLModel.projImage_statedSp 2 (GaloisField 5 1)))).symm
     have hodd : ringChar (GaloisField 5 1) ≠ 2 := by
       rw [ringChar.eq (GaloisField 5 1) 5]
       norm_num

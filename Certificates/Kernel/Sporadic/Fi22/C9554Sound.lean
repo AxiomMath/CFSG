@@ -17,9 +17,6 @@ open CFSG.AGLEmbedding.KFactProofs.Fi22Five CFSG.Monster.B.Co2 CFSG.Monster.B.Co
 open CFSG.Certificates.Native
 open CertificateChecks.KernelSpor CertificateChecks.KernelSpor.Fi22W
 
-theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem wd_eq {kS : Nat} {S : Array (Array Nat)} {PS PSI : Nat → Nat}
     (hS : S.size = kS ∧ ∀ j < kS, S[j]! = unpack 3510 12 (PS j))
     (hp : allN kS (fun j => permOK 3510 12 (mask 12) (3510 * 12) (PS j) (PSI j)) = true)
@@ -27,13 +24,13 @@ theorem wd_eq {kS : Nat} {S : Array (Array Nat)} {PS PSI : Nat → Nat}
     wordA 3510 S (rawInvs 3510 S) w = unpack 3510 12 (wd PS PSI w) := by
   refine (wordEqK_sound hS hp ?_).1
   rw [wordEqK]
-  simp only [szOK', hl]
+  simp only [KernelFi22Twist.szTX, hl]
   exact Nat.beq_refl _
 
 theorem at_of_rep {P : Nat} {g : Equiv.Perm (Fin 3510)} (h : Rep 3510 (unpack 3510 12 P) g)
     (p : Nat) (hp : p < 3510) : at' 12 P p = (g ⟨p, hp⟩ : ℕ) := by
   unfold at'
-  rw [← CFSG.KS.Raw.Orb.unpack_get hp]
+  rw [← SporSch.unpack_getT hp]
   exact h.apply hp
 
 theorem rep_inv {P PI : Nat} {g : Equiv.Perm (Fin 3510)} (h : Rep 3510 (unpack 3510 12 P) g)
@@ -172,7 +169,7 @@ theorem card_ge {G₁ G₂ : Equiv.Perm (Fin 3510)} (h₁ : Rep 3510 g1A G₁) (
     1045094400 ≤ Nat.card (Subgroup.closure ({G₁, G₂} : Set (Equiv.Perm (Fin 3510)))) := by
   have hk := ok
   unfold all9554 at hk
-  simp only [strictB_eq] at hk
+  simp only [CFSG.KS.PF.strictB_eqP] at hk
   exact bound_of_core Fi22FiveK.x_eq Fi22FiveK.y_eq Fi22FiveK.h_eq Fi22FiveK.n1_eq
     Fi22FiveK.n2_eq Fi22FiveK.z_eq rfl rfl rfl rfl h₁ h₂ hk
 

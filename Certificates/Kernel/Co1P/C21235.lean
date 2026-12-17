@@ -5,6 +5,8 @@ public import Certificates.Kernel.Co1P.Chk21235
 public import Certificates.Kernel.Co1P.Chk21235P
 public import CFSG.Certificates.Kernel.Co1POrbSound
 public import CFSG.Certificates.Kernel.Co1PPinSound
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -45,7 +47,7 @@ theorem fieldsK_wKey : ∀ M : List Nat, (∀ v ∈ M, v < 256) → fieldsK 8 M.
     have hv := h v List.mem_cons_self
     have e : wKey (v :: M) = v + 256 * wKey M := rfl
     have h1 : Nat.mod (wKey (v :: M)) (Nat.shiftLeft 1 8) = v := by
-      rw [e, shiftLeft_one]
+      rw [e, CFSG.shl_one]
       change (v + 256 * wKey M) % 256 = v
       omega
     have h2 : Nat.shiftRight (wKey (v :: M)) 8 = wKey M := by
@@ -66,7 +68,7 @@ theorem wMat_len (u : List Nat) : (wMat u).length = 6 := by simp [wMat, w0Basis]
 
 theorem tab_eq {l v : Nat} (hl : l < 2) (hv : v < 256) :
     fget (TWl l) v 8 = actWord (genWords.getD l []) v := by
-  have h := CFSG.KC.TreeK.andB_true ((allN_iff _ _).1 tab_chk v hv)
+  have h := CFSG.KC.TreeK.andB_true ((CFSG.KC.SortTree.allN_iff _ _).1 tab_chk v hv)
   rcases l with _ | _ | l
   · exact Nat.eq_of_beq_eq_true h.1
   · exact Nat.eq_of_beq_eq_true h.2
@@ -102,7 +104,7 @@ theorem kW_walk {i : Nat} (hi : i < 20160) : kW i = walkAt actK 2 (wKey w0Basis)
 
 theorem kW_lt (i : Nat) : kW i < 2 ^ 64 := by
   unfold kW tabK fget maskN pw2
-  rw [shiftLeft_one]
+  rw [CFSG.shl_one]
   exact Nat.lt_of_le_of_lt Nat.and_le_right (Nat.sub_lt (Nat.two_pow_pos 64) Nat.one_pos)
 
 theorem kW_inj {i j : Nat} (hi : i < 20160) (hj : j < 20160) (e : kW i = kW j) : i = j := by
@@ -122,21 +124,8 @@ theorem kW_inj {i j : Nat} (hi : i < 20160) (hj : j < 20160) (e : kW i = kW j) :
       exact Nat.lt_irrefl _ h1
   rw [hst]
 
-theorem nodup_of_inj {L : List Nat} {f : Nat → Nat} {n : Nat} (hl : L.length = n)
-    (hf : ∀ i < n, f i = L[i]?.getD 0) (hinj : ∀ i < n, ∀ j < n, f i = f j → i = j) : L.Nodup := by
-  rw [List.nodup_iff_injective_get]
-  intro ⟨i, hi⟩ ⟨j, hj⟩ e
-  have hi' : i < n := by omega
-  have hj' : j < n := by omega
-  have ei := hf i hi'
-  have ej := hf j hj'
-  rw [List.getElem?_eq_getElem hi, Option.getD_some] at ei
-  rw [List.getElem?_eq_getElem hj, Option.getD_some] at ej
-  simp only [List.get_eq_getElem] at e
-  exact Fin.ext (hinj i hi' j hj' (by rw [ei, ej, e]))
-
 theorem walkW_nodup : (treePts actK 2 (wKey w0Basis) recsW).1.Nodup :=
-  nodup_of_inj ((walk_length wordsW_ok).trans (by rw [recsW_len])) (fun _ hi => kW_walk hi)
+  CFSG.nodup_of_inj ((walk_length wordsW_ok).trans (by rw [recsW_len])) (fun _ hi => kW_walk hi)
     fun _ hi _ hj e => kW_inj hi hj e
 
 theorem key_word {j : Nat} (hj : j < recsW.length + 1) :

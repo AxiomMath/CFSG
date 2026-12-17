@@ -24,7 +24,7 @@ section ExcFive
 theorem excFiveTarget : ExcFiveTarget :=
   excFiveTarget_of_exceptionalCenterSmallPrimes
     (RankThree.PartOne.Mult.exceptionalCenterSmallPrimes_of_griess
-      FamilyReduction.griessAllModelsStatement)
+      CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement)
 
 end ExcFive
 

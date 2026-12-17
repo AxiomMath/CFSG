@@ -2,6 +2,7 @@ module
 
 public import CFSG.Walter.ReeOrder.Ward.Principal
 public import CFSG.Walter.ReeOrder.Ward.Seven
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -238,7 +239,7 @@ theorem formula {Φ : L → ℂ} (hΦ : ∀ y : L, Even (orderOf y) → Φ y = 0
     rw [← sum_conj_mul θ Φ, Finset.mul_sum, H]
     exact Finset.sum_congr rfl fun ρ _ => by ring
   rw [Finset.sum_congr rfl hL, Finset.sum_congr rfl hR] at htot
-  have hclass := card_conjClass_mul_card_centralizer S.J
+  have hclass := card_conjClass_carrier_mul_card_centralizer S.J
   have hG0 : (Nat.card G : ℂ) ≠ 0 := by exact_mod_cast Nat.card_pos.ne'
   have hC0 : (Nat.card C : ℂ) ≠ 0 := by exact_mod_cast Nat.card_pos.ne'
   have hL0 : (Nat.card L : ℂ) ≠ 0 := by exact_mod_cast Nat.card_pos.ne'
@@ -376,7 +377,7 @@ theorem formula_Φ1 :
     Finset.sum_eq_zero fun θ hθ => by
       rw [(S.W.gram_principal_other (Or.inr hθ)).2.2.2.1, map_zero, zero_mul]
   rw [hR, hS]
-  simp only [WardL.Φ1, blocksInnerProduct_sub_right, blocksInnerProduct_smul_right, WardL.conj_e,
+  simp only [WardL.Φ1, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_sub_right, blocksInnerProduct_smul_right, WardL.conj_e,
     i11, i14, i21, i24, i31, i34, i41, i44]
   rw [S.H_one, S.H_θ4]
   simp only [mul_zero, sub_zero, mul_one, zero_sub, map_one, map_zero, zero_mul, add_zero,
@@ -397,7 +398,7 @@ theorem formula_Φ2 :
     Finset.sum_eq_zero fun θ hθ => by
       rw [(S.W.gram_principal_other (Or.inr hθ)).2.2.2.2.1, map_zero, zero_mul]
   rw [hR, hS]
-  simp only [WardL.Φ2, blocksInnerProduct_add_right, blocksInnerProduct_smul_right, map_neg,
+  simp only [WardL.Φ2, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_add_right, blocksInnerProduct_smul_right, map_neg,
     WardL.conj_e, i12, i14, i22, i24, i32, i34, i42, i44]
   rw [S.H_θ2, S.H_θ4]
   simp only [mul_zero, add_zero, zero_add, mul_one, map_neg, map_intCast, map_zero, zero_mul]
@@ -419,13 +420,13 @@ theorem formula_ΦS {θ : L → ℂ} (hθ : θ ∈ S.W.SFam) :
     have hval : ∀ θ' ∈ S.W.SFam, starRingEnd ℂ (BlocksInnerProduct θ' (S.W.ΦS θ)) * S.H θ' =
         (if θ' = θ then S.H θ' else 0) + (if θ' = S.W.sbar θ then S.H θ' else 0) := by
       intro θ' hθ'
-      rw [WardL.ΦS, blocksInnerProduct_add_right, S.W.inner_RS (Or.inr hθ') (Or.inr hθ),
+      rw [WardL.ΦS, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_add_right, S.W.inner_RS (Or.inr hθ') (Or.inr hθ),
         S.W.inner_RS (Or.inr hθ') (Or.inr hsθ)]
       split_ifs <;> simp; ring
     rw [Finset.sum_congr rfl hval, Finset.sum_add_distrib, Finset.sum_ite_eq', Finset.sum_ite_eq',
       ite_eq_left hθ, ite_eq_left hsθ]
   rw [hR, hS]
-  simp only [WardL.ΦS, blocksInnerProduct_add_right, a1, a2, a3, a4, b1, b2, b3, b4, add_zero,
+  simp only [WardL.ΦS, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_add_right, a1, a2, a3, a4, b1, b2, b3, b4, add_zero,
     map_zero, zero_mul]
   rw [S.H_S hθ, S.H_S hsθ, S.W.eps_sbar θ hθ]
   push_cast

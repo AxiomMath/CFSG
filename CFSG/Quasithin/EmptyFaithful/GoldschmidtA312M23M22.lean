@@ -10,11 +10,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatLat
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312ExtShapesBase
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312RuCases
 public import CFSG.Sporadic.Mathieu.M22
-public import Certificates.Certificate4170
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.Certificates.Kernel.LocalCompTits.Span
-public import CFSG.ClassicalGroups
 public import CFSG.LocalAnalysis.ComponentInitial.PGroupRankOneClassification
 public import CFSG.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsSporSimpleTop
@@ -24,7 +22,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesBor
 public import CFSG.Quasithin.Background.A3Structure318Red
 public import CFSG.Quasithin.Background.A3Structure36A
 public import CFSG.Quasithin.Background.A3Structure36BAction
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BCase3Base
 public import CFSG.Quasithin.Background.A3Structure36BCasesBase
 public import CFSG.Quasithin.Background.A3Structure36BCommonBase
@@ -48,8 +45,12 @@ public import CFSG.Quasithin.EmptyFaithful.GoldschmidtA312RuSimple
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4LocCheck
 public import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 public import Certificates.Kernel.J4Count.FixCE
-public import Certificates.Kernel.J4Count.FixCPairBase1
-public import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Mathlib.GroupTheory.Solvable
+public import Certificates.Kernel.A312M23.Final
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -61,18 +62,6 @@ open CFSG.Quasithin.A312Words CFSG.Quasithin.A312ExtShapes CFSG.Quasithin.A312Ru
 open CFSG.Sporadic.Mathieu (m22gA m22gB m22_eq card_M22 fam_m22_simplicity)
 open CFSG.Blueprint
 open scoped Pointwise commutatorElement
-
-theorem commutator_eq_top_of_simple {X : Type} [Group X] [IsSimpleGroup X]
-    (h : ∃ a b : X, a * b ≠ b * a) : commutator X = ⊤ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator X) with hb | ht
-  · exfalso
-    obtain ⟨a, b, hab⟩ := h
-    apply hab
-    have : ⁅a, b⁆ ∈ commutator X :=
-      Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [hb, Subgroup.mem_bot, commutatorElement_eq_one_iff_commute] at this
-    exact this
-  · exact ht
 
 theorem m22_iso_of_rho {G : Type} [Group G] [Finite G]
     {α : Type} [MulAction G α] {Y : Subgroup G} (pt : Fin 22 → α)
@@ -120,11 +109,11 @@ theorem eq_of_m22 {G : Type} [Group G] [Finite G]
   have hcard : ¬ (Nat.card ↥NativeSporadic.M22).Prime := by
     rw [card_M22]
     norm_num
-  have hnab : ∃ a b : ↥NativeSporadic.M22, a * b ≠ b * a := nonabelian_of_simple hcard
+  have hnab : ∃ a b : ↥NativeSporadic.M22, a * b ≠ b * a := exists_noncomm_of_simple_not_prime hcard
   have hnabY : ∃ a b : ↥Y, a * b ≠ b * a :=
-    nonabelian_of_simple (by rw [Nat.card_congr e.toEquiv]; exact hcard)
+    exists_noncomm_of_simple_not_prime (by rw [Nat.card_congr e.toEquiv]; exact hcard)
   have hperf : ⁅Y, Y⁆ = Y :=
-    Subgroup.isPerfect_iff.mp (Group.isPerfect_def.mpr (commutator_eq_top_of_simple hnabY))
+    Subgroup.isPerfect_iff.mp (Group.isPerfect_def.mpr (commutator_eq_top_of_nonabelian hnabY))
   have hker : Group.IsSolvable e.toMonoidHom.ker := by
     have : e.toMonoidHom.ker = ⊥ := (MonoidHom.ker_eq_bot_iff _).mpr e.injective
     rw [this]

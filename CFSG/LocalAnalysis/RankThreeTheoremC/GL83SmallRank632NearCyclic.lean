@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83SmallRank632Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -54,16 +56,6 @@ theorem NearCyclic.card_le_eight {V : Type*} [Group V] [Finite V] (h : NearCycli
   calc Nat.card C * C.index ≤ 2 * 4 := Nat.mul_le_mul hcard hCi
     _ = 8 := rfl
 
-private theorem nearCyclic_card_klein :
-    Nat.card (Multiplicative (ZMod 2) × Multiplicative (ZMod 2)) = 4 := by
-  rw [Nat.card_eq_fintype_card]
-  rfl
-
-private theorem nearCyclic_quaternion_central (q : QuaternionGroup 2)
-    (h : ∀ g, g * q = q * g) : q = 1 ∨ q = QuaternionGroup.a 2 := by
-  revert q
-  decide
-
 private theorem nearCyclic_mem_of_central {G : Type*} [Group G] [Finite G] {A D : Subgroup G}
     (e : A ≃* QuaternionGroup 2) (hDA : D ≤ A) (hD : Nat.card D = 2)
     (hDc : ∀ d ∈ D, ∀ a ∈ A, a * d = d * a) {x : G} (hxA : x ∈ A)
@@ -76,14 +68,14 @@ private theorem nearCyclic_mem_of_central {G : Type*} [Group G] [Finite G] {A D 
   have : Nontrivial D := Finite.one_lt_card_iff_nontrivial.mp (by omega)
   obtain ⟨d, hd1⟩ := exists_ne (1 : D)
   have hdA : (d : G) ∈ A := hDA d.2
-  have hd := nearCyclic_quaternion_central _
+  have hd := q8_center _
     (hcentral ⟨d, hdA⟩ fun a ha => hDc d d.2 a ha)
   have hd' : e ⟨d, hdA⟩ ≠ 1 := by
     intro h
     apply hd1
     have h' : (⟨d, hdA⟩ : A) = 1 := e.injective (by rw [h, map_one])
     exact Subtype.ext (congrArg Subtype.val h' : (d : G) = 1)
-  rcases nearCyclic_quaternion_central _ (hcentral ⟨x, hxA⟩ hx) with h | h
+  rcases q8_center _ (hcentral ⟨x, hxA⟩ hx) with h | h
   · have h' : (⟨x, hxA⟩ : A) = 1 := e.injective (by rw [h, map_one])
     have hx1 : x = 1 := congrArg Subtype.val h'
     rw [hx1]
@@ -153,7 +145,7 @@ theorem NearCyclic.of_isKleinOrQ8Central {G : Type*} [Group G] [Finite G] {H : S
   rcases h with h | ⟨n, hn⟩
   · obtain ⟨e⟩ := h
     refine ⟨⊥, bot_le, inferInstance, ?_⟩
-    rw [Subgroup.index_bot, Nat.card_congr e.toEquiv, nearCyclic_card_klein]
+    rw [Subgroup.index_bot, Nat.card_congr e.toEquiv, card_E4]
   · obtain ⟨B, hB, -, hBH, hcomm, -, hidx⟩ := nearCyclic_q8_structure hn
     refine ⟨B.subgroupOf H, ?_, (Subgroup.subgroupOfEquivOfLe hBH).isCyclic.mpr hB, hidx.le⟩
     intro x hx
@@ -314,7 +306,7 @@ theorem isCyclic_inf_centralizer_of_isKleinOrQ8Central {G : Type*} [Group G] [Fi
   rcases hV with hV | ⟨n, hn⟩
   · obtain ⟨e⟩ := hV
     have hcard : Nat.card V = 4 := by
-      rw [Nat.card_congr e.toEquiv, nearCyclic_card_klein]
+      rw [Nat.card_congr e.toEquiv, card_E4]
     have hbot : V ⊓ centralizer ({z} : Set G) = ⊥ := by
       rw [eq_bot_iff]
       rintro x ⟨hxV, hxc⟩

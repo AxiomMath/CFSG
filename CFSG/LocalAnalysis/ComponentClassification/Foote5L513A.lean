@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L512I
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public noncomputable section
 
@@ -37,12 +39,12 @@ theorem conj_t_mem_Qt_L513 (hD : Foote5AutData 𝕊 Lin)
   obtain ⟨t₂, ht₂⟩ : ∃ t₂, g⁻¹ * t * g = t₂ := ⟨_, rfl⟩
   rw [ht₂]
   have ht₂R₂ : t₂ ∈ conjugate (S ⊓ L) g := by
-    rw [mem_conjugate_iff, ← ht₂, show g * (g⁻¹ * t * g) * g⁻¹ = t by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, ← ht₂, show g * (g⁻¹ * t * g) * g⁻¹ = t by group]
     exact h.tR
   have ht₂S := hR₂S ht₂R₂
   have ht₂Z : ∀ x ∈ conjugate (S ⊓ L) g, t₂ * x = x * t₂ := by
     intro x hx
-    rw [mem_conjugate_iff] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx
     have h1 := h.tZ _ (mem_inf.mp hx).1
     calc t₂ * x = g⁻¹ * (t * (g * x * g⁻¹)) * g := by rw [← ht₂]; group
       _ = g⁻¹ * ((g * x * g⁻¹) * t) * g := by rw [h1]
@@ -95,15 +97,15 @@ theorem conj_t_mem_Qt_L513 (hD : Foote5AutData 𝕊 Lin)
   ·
     left
     have hRN : conjugate (S ⊓ L) g ≤ normalizer ((conjugate (S ⊓ L) g ⊓ Q : Subgroup G) :
-        Set G) := fun x hx => mem_normalizer_of_conj_mem_L512 fun y hy =>
+        Set G) := fun x hx => mem_normalizer_of_forall_conj_mem fun y hy =>
       mem_inf.mpr ⟨mul_mem (mul_mem hx (mem_inf.mp hy).1) (inv_mem hx),
         h.conj_mem_Q (hR₂S hx) (mem_inf.mp hy).2⟩
     obtain ⟨e, he, he2, heZ⟩ := exists_involution_center hR₂2 inf_le_left hRN hRQ
-    have heR : g * e * g⁻¹ ∈ S ⊓ L := mem_conjugate_iff.mp (mem_inf.mp he).1
+    have heR : g * e * g⁻¹ ∈ S ⊓ L := SolAltLit.mem_conjugate_iff_conj.mp (mem_inf.mp he).1
     have heZ' : ∀ r ∈ S ⊓ L, g * e * g⁻¹ * r = r * (g * e * g⁻¹) := by
       intro r hr
       have h1 : g⁻¹ * r * g ∈ conjugate (S ⊓ L) g := by
-        rw [mem_conjugate_iff, show g * (g⁻¹ * r * g) * g⁻¹ = r by group]
+        rw [SolAltLit.mem_conjugate_iff_conj, show g * (g⁻¹ * r * g) * g⁻¹ = r by group]
         exact hr
       have h2 := heZ _ h1
       calc g * e * g⁻¹ * r = g * (e * (g⁻¹ * r * g)) * g⁻¹ := by group
@@ -125,7 +127,7 @@ omit h in
 omit [Finite G] in
 theorem t_mem_conjugate_Q_L513 (hzQ : z ∈ Q) {s : G} (hz : z = s⁻¹ * t * s) :
     t ∈ conjugate Q s⁻¹ := by
-  rw [mem_conjugate_iff, inv_inv, ← hz]
+  rw [SolAltLit.mem_conjugate_iff_conj, inv_inv, ← hz]
   exact hzQ
 
 theorem inf_conjugate_Q_inv_L513 {s : G} (hsT : s ∈ T) (hz : z = s⁻¹ * t * s) :
@@ -140,7 +142,7 @@ theorem conjugate_Q_inv_facts_L513 {s : G} (hsN : s ∈ normalizer (S : Set G)) 
       ∀ a ∈ Q, ∀ b ∈ conjugate Q s⁻¹, a * b = b * a := by
   have hn : ∀ u ∈ S, ∀ b ∈ conjugate Q s⁻¹, u * b * u⁻¹ ∈ conjugate Q s⁻¹ := by
     intro u hu b hb
-    rw [mem_conjugate_iff, inv_inv] at hb ⊢
+    rw [SolAltLit.mem_conjugate_iff_conj, inv_inv] at hb ⊢
     have hu' : s⁻¹ * u * s ∈ S := by
       have h1 := (mem_normalizer_iff.mp (inv_mem hsN) u).mp hu
       rwa [inv_inv] at h1
@@ -149,7 +151,7 @@ theorem conjugate_Q_inv_facts_L513 {s : G} (hsN : s ∈ normalizer (S : Set G)) 
     exact h.conj_mem_Q hu' hb
   refine ⟨hn, fun a ha b hb => ?_⟩
   have hbS : b ∈ S := by
-    have h1 := mem_conjugate_iff.mp hb
+    have h1 := SolAltLit.mem_conjugate_iff_conj.mp hb
     rw [inv_inv] at h1
     have h2 := (mem_normalizer_iff.mp hsN _).mp (h.QS h1)
     rwa [show s * (s⁻¹ * b * s) * s⁻¹ = b by group] at h2
@@ -175,16 +177,16 @@ theorem exists_conj_mem_S_of_centralizes_R_L513 {u : G} (huN : u ∈ normalizer 
     ((mem_centralizer_iff.mp (mem_inf.mp hx).2) r hr).symm
   set C := S ⊓ centralizer ((S ⊓ L : Subgroup G) : Set G) with hCdef
   have hCX : C ≤ X := fun x hx => mem_inf.mpr ⟨h.S_le (mem_inf.mp hx).1, (mem_inf.mp hx).2⟩
-  obtain ⟨P, hP, hCP⟩ := exists_isSylowOf_ge_of_le hCX (h.isPGroup_S.to_le inf_le_left)
+  obtain ⟨P, hP, hCP⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge hCX (h.isPGroup_S.to_le inf_le_left)
   have hRN : (S ⊓ L : Subgroup G) ≤ normalizer (P : Set G) := fun r hr =>
-    mem_normalizer_of_conj_mem_L512 fun p hp => by
+    mem_normalizer_of_forall_conj_mem fun p hp => by
       rw [← hXR p (hP.le hp) r hr, mul_inv_cancel_right]
       exact hp
   have hPR2 := IsPGroup.to_sup_of_normal_left' hP.isPGroup h.R_sylow.isPGroup hRN
-  obtain ⟨n, hnN, hn⟩ := exists_conj_le_of_isSylowOf h.sylS
+  obtain ⟨n, hnN, hn⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 h.sylS
     (sup_le (hP.le.trans inf_le_left) (inf_le_right.trans le_normalizer)) hPR2
   have hnR : ∀ r ∈ S ⊓ L, n⁻¹ * r * n ∈ S ⊓ L := fun r hr => mem_inf.mpr
-    ⟨hn r (mem_sup_right hr), by
+    ⟨hn r (Subgroup.mem_sup_right hr), by
       have h1 := (mem_normalizer_iff.mp (inv_mem hnN) r).mp (mem_inf.mp hr).2
       rwa [inv_inv] at h1⟩
   have hsurj : ∀ r ∈ S ⊓ L, ∃ r' ∈ S ⊓ L, r = n⁻¹ * r' * n := by
@@ -198,9 +200,9 @@ theorem exists_conj_mem_S_of_centralizes_R_L513 {u : G} (huN : u ∈ normalizer 
     exact ⟨r', r'.2, (congrArg Subtype.val hr').symm⟩
   have hPC : conjugate P n ≤ C := by
     intro x hx
-    rw [mem_conjugate_iff] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx
     have hxS : x ∈ S := by
-      have h1 := hn _ (mem_sup_left hx)
+      have h1 := hn _ (Subgroup.mem_sup_left hx)
       rwa [show n⁻¹ * (n * x * n⁻¹) * n = x by group] at h1
     refine mem_inf.mpr ⟨hxS, mem_centralizer_iff.mpr fun r hr => ?_⟩
     obtain ⟨r', hr', rfl⟩ := hsurj r hr
@@ -209,10 +211,10 @@ theorem exists_conj_mem_S_of_centralizes_R_L513 {u : G} (huN : u ∈ normalizer 
       _ = n⁻¹ * ((n * x * n⁻¹) * r') * n := by rw [h1]
       _ = x * (n⁻¹ * r' * n) := by group
   have hCeq : C = P := eq_of_le_of_card_ge hCP
-    (by rw [← card_conjugate_eq_card P n]; exact card_le_of_le hPC)
-  have hu2g : IsPGroup 2 (zpowers u) := isPGroup_zpowers_of_pow_two (k := 1)
+    (by rw [← GH74.GLS.Stage1.Thm3.Sec8.conjugate_card P n]; exact card_le_of_le hPC)
+  have hu2g : IsPGroup 2 (zpowers u) := HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1)
     (by rw [pow_one, sq]; exact hu2)
-  obtain ⟨c, hcX, hc⟩ := exists_conj_le_of_isSylowOf hP
+  obtain ⟨c, hcX, hc⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hP
     (zpowers_le.mpr (hmemX u huN huR)) hu2g
   have h1 := hc u (mem_zpowers u)
   rw [← hCeq] at h1

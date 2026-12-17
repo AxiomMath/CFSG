@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.NF7J.EvenTab
 public import CFSG.RankThree.PartOne.NF7J.EvenCount
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -254,20 +256,6 @@ variable {M : Type*} [Group M]
 
 @[expose] def yEF (e f : M) (i : ℕ) : M := e ^ aT i * f ^ bT i
 
-theorem zpow_congr3 {z : M} (hz : z ^ 3 = 1) {a b : ℤ} (h : (3 : ℤ) ∣ a - b) : z ^ a = z ^ b := by
-  obtain ⟨k, hk⟩ := h
-  have e1 : a = b + 3 * k := by omega
-  have h3 : z ^ (3 : ℤ) = 1 := by exact_mod_cast hz
-  rw [e1, zpow_add, zpow_mul, h3, one_zpow, mul_one]
-
-theorem indep_eq {e f : M} (he3 : e ^ 3 = 1) (hf3 : f ^ 3 = 1) {a b a' b' : ℤ}
-    (ha : (3 : ℤ) ∣ a - a') (hb : (3 : ℤ) ∣ b - b') : e ^ a * f ^ b = e ^ a' * f ^ b' := by
-  rw [zpow_congr3 he3 ha, zpow_congr3 hf3 hb]
-
-theorem yEF_pow {e f : M} (hc : Commute e f) (a b m : ℤ) :
-    (e ^ a * f ^ b) ^ m = e ^ (a * m) * f ^ (b * m) := by
-  rw [(((hc.zpow_zpow a b)).mul_zpow m), ← zpow_mul, ← zpow_mul]
-
 theorem yEF_dvd {e f : M}
     (hindep : ∀ a b : ℤ, e ^ a * f ^ b = 1 → (3 : ℤ) ∣ a ∧ (3 : ℤ) ∣ b) {a b a' b' : ℤ}
     (hc : Commute e f) (h : e ^ a * f ^ b = e ^ a' * f ^ b') :
@@ -294,15 +282,6 @@ theorem aT_dist : ∀ i < 4, ∀ j < 4, i ≠ j → ∀ m : ℤ,
 theorem aT_clos : ∀ i j k : Fin 4, i ≠ j → i ≠ k → j ≠ k →
     ∃ α : Fin 3, ∃ β : Fin 3, (3 : ℤ) ∣ aT i - (((α : ℕ) : ℤ) * aT j + ((β : ℕ) : ℤ) * aT k) ∧
       (3 : ℤ) ∣ bT i - (((α : ℕ) : ℤ) * bT j + ((β : ℕ) : ℤ) * bT k) := by decide
-
-theorem nf_mul {e f : M} (hc : Commute e f) (a b a' b' : ℤ) :
-    (e ^ a * f ^ b) * (e ^ a' * f ^ b') = e ^ (a + a') * f ^ (b + b') := by
-  have c : Commute (f ^ b) (e ^ a') := hc.symm.zpow_zpow b a'
-  calc (e ^ a * f ^ b) * (e ^ a' * f ^ b') = e ^ a * ((f ^ b * e ^ a') * f ^ b') := by
-        simp only [mul_assoc]
-    _ = e ^ a * ((e ^ a' * f ^ b) * f ^ b') := by rw [c.eq]
-    _ = (e ^ a * e ^ a') * (f ^ b * f ^ b') := by simp only [mul_assoc]
-    _ = e ^ (a + a') * f ^ (b + b') := by rw [zpow_add, zpow_add]
 
 end Indep
 

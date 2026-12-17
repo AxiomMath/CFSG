@@ -9,7 +9,6 @@ import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.B2Inner
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.CharacterTheory.Semidihedral.OddFieldLift
-public import CFSG.Foundations
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwReduction
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerTwTorus
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcVacuous
@@ -33,14 +32,12 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotToralCentralizer
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.Monster.B.Geometry.CoxeterWords
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.A3Structure36BAction
 public import CFSG.Quasithin.Background.A3Structure36BBasic
@@ -55,12 +52,14 @@ public import CFSG.RankThree.PartOne.KLR.Master
 public import CFSG.RankThree.PartOne.KLR.SectorAssembly
 public import CFSG.RankThree.PartOne.S8.Statements
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.JRFacts
 import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67LnToral
 import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.ExcResidual
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
+import CFSG.Shared.HardMathSupport.Timmesfeld.LangTorus.Defs
 
 public section
 
@@ -70,55 +69,6 @@ open CFSG.Open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Alge
   CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
   CFSG.HardMathSupport.Timmesfeld.LangTorus CFSG.SeitzReduction.F4Pilot
 
-
-private theorem spB2_ncard_pair (j : Fin Tag.F4.rank) :
-    ({Pi.single j 1, -Pi.single j 1} : Set (Fin Tag.F4.rank → ℤ)).ncard = 2 := by
-  rw [Set.ncard_pair]
-  intro h
-  have := congrFun h j
-  simp at this
-
-open CFSG.RankThree.PartOne.KF4 CFSG.HardMathSupport.Timmesfeld.CrossChar in
-private theorem spB2_ncard_longA2 :
-    (parabolicRoots Tag.F4 f4LongSupport).ncard = 6 := by
-  have hnone : none ∉ ({some 0, some 1} : Finset (Option (Fin Tag.F4.rank))) := by
-    decide +kernel
-  have hCJ : ∀ j : Fin Tag.F4.rank,
-      some j ∈ ({some 0, some 1} : Finset (Option (Fin Tag.F4.rank))) ↔ j ∈ f4LongSupport := by
-    intro j; rw [mem_f4LongSupport]; revert j; decide +kernel
-  have hroots : kacF4.rootsOf (↑({some 0, some 1} : Finset (Option (Fin Tag.F4.rank))) :
-      Set (Option (Fin Tag.F4.rank))) = parabolicRoots Tag.F4 f4LongSupport :=
-    rootsOf_eq_parabolicRoots_narrow kacF4 facts_F4 (J := f4LongSupport) hnone hCJ
-  have hθ : kacF4.θ = ![2, 3, 4, 2] := rfl
-  calc (parabolicRoots Tag.F4 f4LongSupport).ncard
-      = (kacF4.rootsOf (↑({some 0, some 1} : Finset (Option (Fin Tag.F4.rank))) :
-          Set (Option (Fin Tag.F4.rank)))).ncard := by rw [hroots]
-    _ = kacCount Tag.F4 kacF4.θ ({some 0, some 1} : Finset (Option (Fin Tag.F4.rank))) :=
-        ncard_rootsOf kacF4 facts_F4 ⟨none, hnone⟩
-    _ = kacCount Tag.F4 ![2, 3, 4, 2]
-        ({some 0, some 1} : Finset (Option (Fin Tag.F4.rank))) := by rw [hθ]
-    _ = 6 := by decide +kernel
-
-open CFSG.RankThree.PartOne.KF4 CFSG.HardMathSupport.Timmesfeld.CrossChar in
-private theorem spB2_ncard_shortA2 :
-    (parabolicRoots Tag.F4 f4ShortSupport).ncard = 6 := by
-  have hnone : none ∉ ({some 2, some 3} : Finset (Option (Fin Tag.F4.rank))) := by
-    decide +kernel
-  have hCJ : ∀ j : Fin Tag.F4.rank,
-      some j ∈ ({some 2, some 3} : Finset (Option (Fin Tag.F4.rank))) ↔ j ∈ f4ShortSupport := by
-    intro j; rw [mem_f4ShortSupport]; revert j; decide +kernel
-  have hroots : kacF4.rootsOf (↑({some 2, some 3} : Finset (Option (Fin Tag.F4.rank))) :
-      Set (Option (Fin Tag.F4.rank))) = parabolicRoots Tag.F4 f4ShortSupport :=
-    rootsOf_eq_parabolicRoots_narrow kacF4 facts_F4 (J := f4ShortSupport) hnone hCJ
-  have hθ : kacF4.θ = ![2, 3, 4, 2] := rfl
-  calc (parabolicRoots Tag.F4 f4ShortSupport).ncard
-      = (kacF4.rootsOf (↑({some 2, some 3} : Finset (Option (Fin Tag.F4.rank))) :
-          Set (Option (Fin Tag.F4.rank)))).ncard := by rw [hroots]
-    _ = kacCount Tag.F4 kacF4.θ ({some 2, some 3} : Finset (Option (Fin Tag.F4.rank))) :=
-        ncard_rootsOf kacF4 facts_F4 ⟨none, hnone⟩
-    _ = kacCount Tag.F4 ![2, 3, 4, 2]
-        ({some 2, some 3} : Finset (Option (Fin Tag.F4.rank))) := by rw [hθ]
-    _ = 6 := by decide +kernel
 
 theorem rckSpB2_componentRoots_eq {L : Type} [Field L] [IsAlgClosed L] [CharP L 2]
     {a : Fin Tag.F4.rank → Lˣ} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -144,10 +94,10 @@ theorem rckSpB2_componentRoots_eq {L : Type} [Field L] [IsAlgClosed L] [CharP L 
     rw [hj, ncard_image_smul, spB2_ncard_pair j] at hcard
     omega
   · exfalso
-    rw [hlong, ncard_image_smul, spB2_ncard_longA2] at hcard
+    rw [hlong, ncard_image_smul, F4ExplicitPos.FiveToralKernel.ncard_long] at hcard
     omega
   · exfalso
-    rw [hshort, ncard_image_smul, spB2_ncard_shortA2] at hcard
+    rw [hshort, ncard_image_smul, F4ExplicitPos.FiveToralKernel.ncard_short] at hcard
     omega
   · exact ⟨v, hb2⟩
 

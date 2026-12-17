@@ -110,7 +110,7 @@ theorem exists_span_eq_top_of_no_eigenvector [FiniteDimensional k X]
         have := finrank_top k X
         rw [← h, hpair x hx] at this
         omega
-      obtain ⟨y, -, hy⟩ := IsConcreteLE.exists_of_lt hlt
+      obtain ⟨y, -, hy⟩ := exists_mem_notMem_of_lt hlt
       have hy0 : y ≠ 0 := fun h => hy (h ▸ zero_mem _)
       have hinv : ∀ z : X, ∀ w ∈ Submodule.span k {z, T z}, T w ∈ Submodule.span k {z, T z} := by
         intro z w hw
@@ -333,7 +333,7 @@ theorem exists_scalar_of_finrank_succ [FiniteDimensional k V] {A B : Submodule k
     (hAB : A ≤ B) (hdim : finrank k B = finrank k A + 1) {f : V →ₗ[k] V}
     (hfA : ∀ a ∈ A, f a ∈ A) (hfB : ∀ b ∈ B, f b ∈ B) : ∃ α : k, ∀ b ∈ B, f b - α • b ∈ A := by
   have hlt : A < B := lt_of_le_of_ne hAB fun h => by rw [h] at hdim; omega
-  obtain ⟨b₀, hb₀B, hb₀A⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨b₀, hb₀B, hb₀A⟩ := exists_mem_notMem_of_lt hlt
   have hsup : A ⊔ Submodule.span k {b₀} = B := by
     refine Submodule.eq_of_le_of_finrank_le (sup_le hAB
       ((Submodule.span_singleton_le_iff_mem _ _).2 hb₀B)) ?_

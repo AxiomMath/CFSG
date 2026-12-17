@@ -1,25 +1,17 @@
 module
 
 public import CFSG.Quasithin.H13.L32AC41e
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
 
 public section
 
 namespace CFSG.Quasithin.H13.L32A.C
 
 open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin
-
-theorem conj_map_eq {X : Type*} [Group X] (α : MulAut X) (k : X) :
-    MulAut.conj (α k) = α * MulAut.conj k * α⁻¹ := by
-  ext y
-  simp [MulAut.mul_apply]
-
-theorem mem_center_of_conj_eq_one {X : Type*} [Group X] {k : X} (h : MulAut.conj k = 1) :
-    k ∈ Subgroup.center X := by
-  rw [Subgroup.mem_center_iff]
-  intro y
-  have := congrArg (fun φ : MulAut X => φ y) h
-  simp only [MulAut.conj_apply, MulAut.one_apply] at this
-  exact (mul_inv_eq_iff_eq_mul.mp this).symm
 
 variable {G : Type} [Group G] [Finite G] {T L V H : Subgroup G}
 
@@ -40,7 +32,7 @@ theorem exists_inv_pair_borel (hN1 : LieSylowOver3) (h29 : Thm14_7_29) (h1222 : 
   have hl1H : l1 T L V ≤ H := Setting147.l1H' S
   have hMod := stmtL32NModule_of_inputs h1332 h1334
   have : IsMulCommutative ↥V := (hMod G T L V S.hyp.hyp S.hyp.fsu).1.1
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have S14 := Hyp147.set14 S.hyp h1222 h1332 h1334 hV2
   obtain ⟨ψ, hψ⟩ := S14.exists_rep
   obtain ⟨x, hxL, hx3, hfpf⟩ := exists_l1_fpf S.hyp hMod h1222 h1332 h1334
@@ -102,7 +94,7 @@ theorem exists_inv_pair_borel (hN1 : LieSylowOver3) (h29 : Thm14_7_29) (h1222 : 
     rw [this, map_one]
   · intro h
     have hxO : x ∈ pCoreOf 2 H := by
-      rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← pCoreOf_subgroupOf',
+      rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq,
         Subgroup.mem_subgroupOf] at h
     exact hψx ((hψ _).mpr (pCoreOf_le_trivSub S S14 hxO))
   · rw [← map_pow]
@@ -143,7 +135,7 @@ theorem conjNormal_mul_inv_mem (S : Setting147 G T L V H) {K : Subgroup G} (hK :
   intro b hb
   have hS := isSylowIn_szS1_of S hK
   have hbB : (b : ↥H ⧸ CFSG.pCore 2 ↥H) ∈ szB1 T H K :=
-    ⟨(mem_normalizer_subgroupOf_iff hS.le b).mp hb, b.2⟩
+    ⟨(mem_normalizer_subgroupOf_iff_coe_mem hS.le b).mp hb, b.2⟩
   show ((MulAut.conjNormal g b * b⁻¹ : ↥(modO2Image H K)) : ↥H ⧸ CFSG.pCore 2 ↥H) ∈
     szS1 T H K
   rw [Subgroup.coe_mul, MulAut.conjNormal_apply, Subgroup.coe_inv]
@@ -201,7 +193,7 @@ theorem l1_star_le_centralizer (hN1 : LieSylowOver3) (hN3 : LieBorelThreeInner)
     rw [map_pow, hk, hβ3]
   have hak : α k * k ∈ Subgroup.center ↥Kb := by
     refine mem_center_of_conj_eq_one ?_
-    rw [map_mul, conj_map_eq, hk, hαβ, inv_mul_cancel]
+    rw [map_mul, conj_apply_eq, hk, hαβ, inv_mul_cancel]
   have hkZ : k ∈ Subgroup.center ↥Kb :=
     mem_center_of_inv_mod hoddX (isSylowTwoOf_subgroupOf hS).2.1 hk3 hak (hαB k hkN)
   have hβ1 : β = 1 := by

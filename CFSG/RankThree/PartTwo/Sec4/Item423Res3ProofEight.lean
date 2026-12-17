@@ -6,6 +6,11 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RemL43
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.Coordinator.U43Census
 public import Certificates.Certificate8177
 import CFSG.RankThree.PartTwo.Sec5.Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.RankThree.PartTwo.Sec13.Item136PGL
+import Certificates.Kernel.G2Three.SylFinal
+import CFSG.Shared.Mathlib.Algebra.Order.Star.Int
 
 public section
 
@@ -19,21 +24,15 @@ namespace Res423Three
 
 open Res423Two
 
-theorem isElemAbelian_zpowers {G : Type*} [Group G] {x : G} (hx : x ^ 3 = 1) :
-    CFSG.Assembly.IsElemAbelian 3 (zpowers x) := by
-  refine ⟨inferInstance, fun y hy => ?_⟩
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
 theorem sup_zpowers_eq_of_card_nine {G : Type*} [Group G] [Finite G] {D : Subgroup G}
     (hD : CFSG.Assembly.IsElemAbelian 3 D) (hD9 : Nat.card D = 9) {z s : G} (hz : z ∈ D)
     (hz1 : z ≠ 1) (hs : s ∈ D) (hsz : s ∉ zpowers z) : zpowers z ⊔ zpowers s = D := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hz3 := hD.2 z hz
-  obtain ⟨-, hcard⟩ := Sec5.isElemAbelian_sup_zpowers (isElemAbelian_zpowers hz3) hsz (hD.2 s hs)
+  obtain ⟨-, hcard⟩ := Sec5.isElemAbelian_sup_zpowers (Quasithin.SBd19F.isElemAbelian_zpowers_of_cube hz3) hsz (hD.2 s hs)
     fun a ha => by
       obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp ha
-      exact (Commute.zpow_left (comm_of_isElemAbelian hD z hz s hs) k).eq
+      exact (Commute.zpow_left (HardMathSupport.Timmesfeld.ComponentBalance.mt113_comm_B hD z hz s hs) k).eq
   rw [Nat.card_zpowers, orderOf_eq_prime hz3 hz1] at hcard
   exact Subgroup.eq_of_le_of_card_ge (sup_le (zpowers_le.mpr hz) (zpowers_le.mpr hs))
     (by rw [hD9, hcard])
@@ -51,7 +50,7 @@ theorem exists_not_mem_zpowers {G : Type*} [Group G] [Finite G] {D : Subgroup G}
 theorem isElemAbelian_subgroupOf {G : Type*} [Group G] {E H : Subgroup G}
     (hE : CFSG.Assembly.IsElemAbelian 3 E) : CFSG.Assembly.IsElemAbelian 3 (E.subgroupOf H) := by
   refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => Subtype.ext ?_⟩
-  · exact comm_of_isElemAbelian hE _ (mem_subgroupOf.mp a.2) _ (mem_subgroupOf.mp b.2)
+  · exact HardMathSupport.Timmesfeld.ComponentBalance.mt113_comm_B hE _ (mem_subgroupOf.mp a.2) _ (mem_subgroupOf.mp b.2)
   · rw [coe_pow, coe_one]
     exact hE.2 _ (mem_subgroupOf.mp hx)
 
@@ -61,11 +60,11 @@ theorem census423_of_forall_le {X M : Type} [Group X] [Finite X] [Group M] (θ :
     Census423 X := by
   intro D hD hD9 Y hY hα
   exfalso
-  obtain ⟨E, hE, hDE, hE27⟩ := h (D.map θ.toMonoidHom) (isElemAbelian_map' _ hD.prop)
+  obtain ⟨E, hE, hDE, hE27⟩ := h (D.map θ.toMonoidHom) (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hD.prop)
     (by rw [Subgroup.card_map_of_injective θ.injective, hD9])
   have hle : D ≤ E.map θ.symm.toMonoidHom := fun x hx =>
     ⟨θ x, hDE ⟨x, hx, rfl⟩, θ.symm_apply_apply x⟩
-  have h1 := Subgroup.card_le_of_le (hD.2 (isElemAbelian_map' _ hE) hle)
+  have h1 := Subgroup.card_le_of_le (hD.2 (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE) hle)
   rw [Subgroup.card_map_of_injective θ.symm.injective, hD9] at h1
   omega
 
@@ -76,10 +75,10 @@ theorem forall_le_of_sylow {M : Type*} [Group M] [Finite M] {S : Subgroup M}
     (D : Subgroup M) (hD : CFSG.Assembly.IsElemAbelian 3 D) (hD9 : Nat.card D = 9) :
     ∃ E : Subgroup M, CFSG.Assembly.IsElemAbelian 3 E ∧ D ≤ E ∧ 27 ≤ Nat.card E := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨g, hg⟩ := Item434AltPerm.exists_le_map_conj_of_card hS (Sec5.isPGroup_of_isElemAbelian hD)
-  obtain ⟨E, hE, hDE, hE27⟩ := h _ (Item434AltPerm.map_conj_inv_le hg) (isElemAbelian_map' _ hD)
+  obtain ⟨g, hg⟩ := Item434AltPerm.exists_le_map_conj_of_card hS (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hD)
+  obtain ⟨E, hE, hDE, hE27⟩ := h _ (Item434AltPerm.map_conj_inv_le hg) (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hD)
     (by rw [Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective, hD9])
-  refine ⟨E.map (MulAut.conj g).toMonoidHom, isElemAbelian_map' _ hE, ?_, ?_⟩
+  refine ⟨E.map (MulAut.conj g).toMonoidHom, LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE, ?_, ?_⟩
   · rw [← Item434AltPerm.map_conj_map_conj_inv D g]
     exact Subgroup.map_mono hDE
   · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
@@ -96,9 +95,9 @@ theorem exists_E27_of_E9_R3 (D : Subgroup R3) (hD : CFSG.Assembly.IsElemAbelian 
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hSR := sylow_le_R3 sylWord_lt
   refine forall_le_of_sylow (S := sylow.subgroupOf R3)
-    (by rw [Item434SporE81.card_subgroupOf_of_le hSR]; exact card_sylow_eq) ?_ D hD hD9
+    (by rw [natCard_subgroupOf hSR]; exact card_sylow_eq) ?_ D hD hD9
   intro D' hD'S hD' hD'9
-  obtain ⟨z, hzS, hz3, hz1, hzc, hgood⟩ := exists_hgood sylCheck_true k2Check_true sylWord_lt
+  obtain ⟨z, hzS, hz3, hz1, hzc, hgood⟩ := exists_hgood KD.G2Three.okSyl KD.G2Three.okK2 sylWord_lt
   obtain ⟨z', hz'⟩ : ∃ z' : R3, (z' : GL (Fin 14) (ZMod 3)) = z := ⟨⟨z, hSR hzS⟩, rfl⟩
   subst hz'
   have hz'3 : z' ^ 3 = 1 := Subtype.ext (by rw [coe_pow]; exact hz3)
@@ -117,7 +116,7 @@ theorem exists_E27_of_E9_R3 (D : Subgroup R3) (hD : CFSG.Assembly.IsElemAbelian 
     · rw [← sup_zpowers_eq_of_card_nine hD' hD'9 hzD hz'1 hsD hsz]
       exact sup_le (zpowers_le.mpr (mem_subgroupOf.mpr hzE))
         (zpowers_le.mpr (mem_subgroupOf.mpr hsE))
-    · rw [Item434SporE81.card_subgroupOf_of_le hER]
+    · rw [natCard_subgroupOf hER]
       omega
   · obtain ⟨hE, hEcard⟩ := Sec5.isElemAbelian_sup_zpowers hD' hzD hz'3
       fun a ha => Subtype.ext (hzc _ (mem_subgroupOf.mp (hD'S ha)))
@@ -160,27 +159,15 @@ theorem coe_eq_uniMat {x : SL4} (hx : x ∈ unitriangular 4 (ZMod 3)) :
     | rfl
 
 
-theorem uniMat_mul_zMat : ∀ a b c d e f : ZMod 3,
-    uniMat a b c d e f * zMat = zMat * uniMat a b c d e f :=
-  Certificates.certificate8177.1
-
-theorem wMat_comm : ∀ a b c d e f : ZMod 3, ¬ (a = 0 ∧ f = 0) →
-    wMat a f * uniMat a b c d e f = uniMat a b c d e f * wMat a f :=
-  Certificates.certificate8177.2.1
-
-theorem wMat_facts : ∀ a f : ZMod 3, IsR (wMat a f) ∧ (wMat a f).det = 1 ∧ wMat a f ≠ 1 ∧
-    wMat a f ≠ zMat ∧ wMat a f ≠ zMat * zMat :=
-  Certificates.certificate8177.2.2
-
-@[expose] def wSL (a f : ZMod 3) : SL4 := ⟨wMat a f, (wMat_facts a f).2.1⟩
+@[expose] def wSL (a f : ZMod 3) : SL4 := ⟨wMat a f, (CertificateChecks.Batch8177.wMat_facts_2 a f).2.1⟩
 
 theorem wSL_mem_rGrp (a f : ZMod 3) : wSL a f ∈ rGrp :=
-  mem_rGrp_iff.mpr (wMat_facts a f).1
+  mem_rGrp_iff.mpr (CertificateChecks.Batch8177.wMat_facts_2 a f).1
 
 theorem wSL_not_mem_zpowers (a f : ZMod 3) : wSL a f ∉ zpowers zSL := by
   intro h
-  obtain ⟨-, -, h1, hz, hz2⟩ := wMat_facts a f
-  rcases eq_of_mem_zpowers_three zSL_pow_three h with h | h | h
+  obtain ⟨-, -, h1, hz, hz2⟩ := CertificateChecks.Batch8177.wMat_facts_2 a f
+  rcases mem_zpowers_cube zSL_pow_three h with h | h | h
   · exact h1 (congrArg (fun x : SL4 => (x : Mat4)) h)
   · exact hz (congrArg (fun x : SL4 => (x : Mat4)) h)
   · apply hz2
@@ -192,7 +179,7 @@ theorem wSL_not_mem_zpowers (a f : ZMod 3) : wSL a f ∉ zpowers zSL := by
 theorem mul_zSL_of_mem {x : SL4} (hx : x ∈ unitriangular 4 (ZMod 3)) : x * zSL = zSL * x := by
   apply Subtype.ext
   rw [coe_mul', coe_mul', coe_eq_uniMat hx]
-  exact uniMat_mul_zMat _ _ _ _ _ _
+  exact CertificateChecks.Batch8177.uniMat_mul_zMat_0 _ _ _ _ _ _
 
 theorem exists_E27_of_le_unitriangular {P : Subgroup SL4} (hPU : P ≤ unitriangular 4 (ZMod 3))
     (hP : CFSG.Assembly.IsElemAbelian 3 P) (hP9 : Nat.card P = 9) :
@@ -274,7 +261,7 @@ theorem exists_E27_of_le_unitriangular {P : Subgroup SL4} (hPU : P ≤ unitriang
       exact wSL_not_mem_zpowers _ _ hwPR
     · apply Subtype.ext
       rw [coe_mul', coe_mul', coe_eq_uniMat hdU]
-      exact wMat_comm _ _ _ _ _ _ haf
+      exact CertificateChecks.Batch8177.wMat_comm_1 _ _ _ _ _ _ haf
 
 theorem exists_E27_of_E9_PSL43 (D : Subgroup PSL43) (hD : CFSG.Assembly.IsElemAbelian 3 D)
     (hD9 : Nat.card D = 9) :

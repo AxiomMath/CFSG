@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.ABGLocalTools.PStabilitySignalizer
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79NF
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.SignalizerFunctor.PrimeValueHull
 
 @[expose] public section
 
@@ -501,7 +503,7 @@ theorem odd_Opp_of_no_two {G : Type} [Group G] [Finite G] {A : Subgroup G} (hA :
   have h3dvd : ¬ 3 ∣ Nat.card O := fun hd =>
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp hOcop hd
   have hOn : O.Normal := ⟨fun x hx g => by
-    simpa using L14.Opp_conj_mem (p := 3) (H := (⊤ : Subgroup G)) (Subgroup.mem_top g) hx⟩
+    simpa using FF79.m42_Opp_conj_mem (p := 3) (H := (⊤ : Subgroup G)) (Subgroup.mem_top g) hx⟩
   have hAO : A ≤ Subgroup.normalizer (O : Set G) := by
     have := hOn
     exact Subgroup.le_normalizer_of_normal
@@ -519,8 +521,8 @@ theorem isPGroup_closure_pair {G : Type} [Group G] [Finite G] {x y : G} (hxy : x
     rw [Subgroup.zpowers_eq_closure, Subgroup.zpowers_eq_closure, ← Subgroup.closure_union]
     congr 1
   rw [hc]
-  refine IsPGroup.to_sup_of_normal_left' (isPGroup_zpowers_of_pow_three hx)
-    (isPGroup_zpowers_of_pow_three hy) ?_
+  refine IsPGroup.to_sup_of_normal_left' (CFSG.isPGroup_three_zpowers hx)
+    (CFSG.isPGroup_three_zpowers hy) ?_
   rw [Subgroup.zpowers_le]
   exact mem_Nor_zpowers_of_comm hxy.symm
 

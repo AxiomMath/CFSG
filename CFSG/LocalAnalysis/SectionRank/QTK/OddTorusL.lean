@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenWitness
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -10,9 +11,8 @@ open CFSG.Assembly CFSG.Assembly.LowTwoRank Matrix
 open CFSG.Assembly.RankThreeEven (localRank)
 open CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.RankThree.PartTwo.Census (torusSL torusSL_injective coe_torusSL torusEntries
-  rootsOfUnity_pow_eq_one card_fun_rootsOfUnity card_rootsOfUnity_of_dvd isElemAbelian_range
-  le_localRank_quotient_of_commute diagGL torusEntries_compLeft torusEntries_of_gt prod_torusEntries
-  torusEntries_injective)
+  card_fun_rootsOfUnity le_localRank_quotient_of_commute diagGL torusEntries_compLeft
+  torusEntries_of_gt prod_torusEntries torusEntries_injective)
 
 variable {K : Type} [Field K]
 
@@ -54,7 +54,7 @@ theorem twoSign_zero_ne_two (h2 : (2 : K) ≠ 0) {n : ℕ} (hn : 2 < n) :
 theorem le_localRank_PSL_torus_odd [Finite K] (h2 : (2 : K) ≠ 0) {r m n : ℕ} (hr : r.Prime)
     (hrK : r ∣ Nat.card Kˣ) (hmn : m < n) (h2n : 2 < n) (hcen : m + 1 < n ∨ ¬ r ∣ n) :
     m ≤ localRank r (ProjectiveSpecialLinearGroup (Fin n) K) := by
-  have hμ := card_rootsOfUnity_of_dvd hr hrK
+  have hμ := RankThree.PartTwo.Sec19.Census194.RonanC194.OmegaEven.card_rootsOfUnity_of_dvd' hr hrK
   set incl := (rootsOfUnity r K).subtype
   set φ := (torusSL m n hmn K).comp (incl.compLeft (Fin m))
   have hφ : Function.Injective φ :=
@@ -68,7 +68,7 @@ theorem le_localRank_PSL_torus_odd [Finite K] (h2 : (2 : K) ≠ 0) {r m n : ℕ}
     rfl
   set t := twoSignSL (by omega : 2 ≤ n) K
   refine le_localRank_quotient_of_commute _ hr (E := φ.range)
-    (isElemAbelian_range (fun s => funext fun j => rootsOfUnity_pow_eq_one (s j)) φ) ?_ ?_
+    (AGLEmbedding.P1Lie.isElemAbelian_range (fun s => funext fun j => rootsOfUnity_pow_eq_one (s j)) φ) ?_ ?_
     (t := t) ?_ ?_ ?_
   · rw [← Nat.card_congr (MonoidHom.ofInjective hφ).toEquiv]
     exact card_fun_rootsOfUnity hμ

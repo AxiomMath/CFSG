@@ -10,6 +10,12 @@ import CFSG.GroupTheory.ABGDGroups.LinearEmbedding
 public import CFSG.RankThree.PartTwo.NotationBlocks
 public import CFSG.RankThree.PartTwo.Sec21.Item21EarlyProofQuasi
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -45,7 +51,7 @@ theorem exists_rep_of_critical {X : Type} [Group X] [Finite X] (hX : SectionFour
   obtain ⟨E, -, hE, hEcard⟩ :=
     CFSG.SectionRank.exists_pRank (by norm_num : 1 < 2) (⊤ : Subgroup X)
   rw [h3] at hEcard
-  obtain ⟨eE⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (W := E)
+  obtain ⟨eE⟩ := nonempty_mulEquiv_of_elementary (p := 2) (W := E)
     (fun a b => hE.1.is_comm.comm a b) (fun a => Subtype.ext (hE.2 a a.2)) hEcard
   set ι : Multiplicative (Fin 3 → ZMod 2) →* X := E.subtype.comp eE.symm.toMonoidHom with hιdef
   have hι : Function.Injective ι := Subtype.val_injective.comp eE.symm.injective
@@ -96,7 +102,7 @@ theorem exists_rep_of_critical {X : Type} [Group X] [Finite X] (hX : SectionFour
         _ = ι a * c := by group
     have h1 := pRank_le_localRank_of_centralizes hp hp2 ht hCt
     have h2 := hX.localRank_lt p hp hp3
-    rw [← pRank_congr_mulEquiv hp.one_lt (C.equivMapOfInjective D.subtype D.subtype_injective)]
+    rw [← ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv hp.one_lt (C.equivMapOfInjective D.subtype D.subtype_injective)]
       at h1
     omega
   obtain ⟨hd, ⟨a₀, ⟨ha₀1, ha₀⟩, -⟩, -⟩ := class_two_eight_action_inverting_quotient hp2 hDp
@@ -109,7 +115,7 @@ theorem exists_rep_of_critical {X : Type} [Group X] [Finite X] (hX : SectionFour
   have hR := frattiniLin_apply hD
   have hdet : ∀ y, LinearMap.det (R y) = 1 := by
     intro y
-    have := map_eq_one_of_isPerfect_comm ((Units.map LinearMap.det).comp R.toHomUnits) y
+    have := Sec19.SimsC198.U48Comp.perfect_hom_eq_one ((Units.map LinearMap.det).comp R.toHomUnits) y
     exact congrArg Units.val this
   have hneg : R (ι a₀) = -1 := by
     refine LinearMap.ext fun w => ?_
@@ -151,7 +157,7 @@ theorem false_of_critical_L34 (hL34 : FourL34NotSLFourOdd) {X : Type} [Group X] 
   obtain ⟨hp5, ρ, hρ, hdet⟩ := exists_rep_of_critical hX h3 hp hp3 hD hodd
   have : Fact p.Prime := ⟨hp⟩
   have hker : ρ.ker ≤ oddCore X := fun y hy => hρ y hy
-  exact (hL34 p hp5 X (glToSL ρ hdet) (oddCore X) (CFSG.ABGDGroups.odd_card_oddCore X)
+  exact (hL34 p hp5 X (glToSL ρ hdet) (oddCore X) (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore X)
     (by rw [ker_glToSL]; exact hker) hq hcyc hZ).false e
 
 open Item21EarlyProof Item21Early2Proof
@@ -180,7 +186,7 @@ theorem exists_critical_of_sec21 (hOrd : KS213Order)
     exact hOrd _ hX
   have hL4 : SectionFourHyp L := by
     have hLtop : L ≠ ⊤ := fun hLt =>
-      Sec6.centralizer_ne_top_of_ne_one hpair.standing.toTheoremFourHyp hc1
+      Sec17.Proof1711.centralizer_ne_top hpair.standing.toTheoremFourHyp hc1
         (top_le_iff.mp (hLt ▸ Sec6.le_centralizer_of_mem_thetaComponentsAt hLc))
     exact hpair.standing.toTheoremFourHyp.sectionFourHyp hLtop
   refine ⟨hL4, ?_⟩
@@ -242,7 +248,7 @@ theorem exists_critical_of_sec21 (hOrd : KS213Order)
     obtain ⟨E₀, hE3, hE9⟩ := exists_nine_quotient T hE'3 hE'9
     exact Sec13.false_of_oTwoP_equiv_SL2 hp hp3 e' hE3 hE9
   ·
-    have hc := Sec4.Census.card_SL3_three
+    have hc := card_specialLinearGroup_fin_three_zmod_three
     exact Sec13.false_of_surjective_of_card_lt hK₀s (e.toMonoidHom.comp (QuotientGroup.mk' _))
       (e.surjective.comp (QuotientGroup.mk'_surjective _)) (by omega) (by omega)
 

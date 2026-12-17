@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec8ISide
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -48,7 +49,7 @@ theorem w₁c_conj_E0 {e : X} (he : e ∈ S.E0 V.yi V.ki) : V.w₁c * e * V.w₁
   rcases V.w₁c_eq with h | h <;> rw [h]
   · exact V.w₁N_conj_E0 he
   · rw [show V.w₁N * V.yi * e * (V.w₁N * V.yi)⁻¹ = V.w₁N * (V.yi * e * V.yi⁻¹) * V.w₁N⁻¹ by
-      group, conj_eq_of_comm' (V.E0_comm (yi_mem_E0 _ _) he), V.w₁N_conj_E0 he]
+      group, conj_of_comm (V.E0_comm (yi_mem_E0 _ _) he), V.w₁N_conj_E0 he]
 
 theorem w₁c_conj_t : V.w₁c * S.t * V.w₁c⁻¹ = S.t * S.z := by
   rcases V.w₁c_eq with h | h <;> rw [h]

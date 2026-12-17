@@ -308,7 +308,7 @@ theorem card_cen_w7_le {w : H6} (hw : enc6 w = W7) :
   obtain ⟨-, -, ht, hs⟩ := orb_sound sp6refs_orb_ok
   have hc := conj_tree (G := fun l => if l = 0 then ha else hb) (x₀ := w) (N := 2240) (E := OX)
     (PA := OP) (g := HG) (gi := HI) hG_ab hI_ab (by rw [hw]; exact fun k hk => ht k hk)
-  have hd := sort_distinct_proved hs
+  have hd := CFSG.KC.Misc.Clos.sort_distinct hs
   choose! h hh using hc
   refine CFSG.RankThree.PartTwo.Census.Carrier.G2Three.card_centralizer_mul_le
     (fun k : Fin 2240 => h k * w * (h k)⁻¹) ?_ fun k => ⟨h k, rfl⟩
@@ -330,7 +330,7 @@ theorem Hyp.c7_facts (H : Hyp z t f0 f2 sw c0 c1) :
     rcases (by omega : j = 0 ∨ j = 1) with rfl | rfl
     · exact H.ec0.symm
     · exact H.ec1.symm
-  obtain ⟨hmem, hge, -⟩ := clos_card_proved enc6_enc [c0, c1] hG (by decide) ht hs
+  obtain ⟨hmem, hge, -⟩ := CFSG.KC.Misc.Clos.clos_card enc6_enc [c0, c1] hG (by decide) ht hs
   rw [set_pair] at hmem hge
   have hle : Subgroup.closure ({c0, c1} : Set H6) ≤ Cen (z 0 * z 1 * z 2) := by
     rw [Subgroup.closure_le]
@@ -356,7 +356,7 @@ theorem Hyp.c7_table (H : Hyp z t f0 f2 sw c0 c1) :
   obtain ⟨heq, hcard, hmem⟩ := H.c7_facts
   obtain ⟨-, -, -, hs⟩ := c7_sound sp6refs_c7_ok
   rw [← heq]
-  have hd := sort_distinct_proved hs
+  have hd := CFSG.KC.Misc.Clos.sort_distinct hs
   choose! f hf ef using hmem
   let F : Fin 648 → Subgroup.closure ({c0, c1} : Set H6) := fun k => ⟨f k, hf k k.2⟩
   have hF : Function.Injective F := fun a b e =>
@@ -384,7 +384,7 @@ theorem op_eq {s l : H6} {gens : List H6} {RG RX RP RC TX RR : ℕ → ℕ} {n h
       Nat.card (Subgroup.closure {g | g ∈ gens}) = nR ∧
       ∀ g ∈ Subgroup.closure {g | g ∈ gens}, ∃ i < nR, enc6 g = RX i := by
   obtain ⟨ht, hc, hs, hcm⟩ := rTab_sound hR64 htab
-  obtain ⟨hR1, -, hR3⟩ := clos_card_proved enc6_enc gens hRG hnR ht hs
+  obtain ⟨hR1, -, hR3⟩ := CFSG.KC.Misc.Clos.clos_card enc6_enc gens hRG hnR ht hs
   obtain ⟨hcard, hall⟩ := hR3 hc
   set R := Subgroup.closure {g | g ∈ gens} with hRdef
   have hRC : R ≤ Cen s ⊓ Cen l := fun g hg => by
@@ -431,7 +431,7 @@ theorem op_eq {s l : H6} {gens : List H6} {RG RX RP RC TX RR : ℕ → ℕ} {n h
       have hff : f' = f⁻¹ := eq_inv_of_mul_eq_one_right (eq_of_enc (by rw [emul, ef, ef', hab, enc_one]))
       have hfs : f ∈ Cen s := mem_cen_of (commB_enc.mp (by rw [ef]; exact hac))
       have hm' : x * (f * x * f⁻¹) ∈ Op 2 (Cen s ⊓ Cen l) :=
-        mul_mem hx (L41.Op_conj_mem (Subgroup.mem_inf.mpr ⟨hfs, hf⟩) hx)
+        mul_mem hx (CFSG.RankThree.PartTwo.Sec21.FF79.Op_conj_mem (Subgroup.mem_inf.mpr ⟨hfs, hf⟩) hx)
       have hcode : enc6 (x * (f * x * f⁻¹)) = MULF (enc6 x) (MULF (MULF (TX a) (enc6 x)) (TX b)) := by
         rw [emul, emul, emul, ef, ← hff, ef']
       exact absurd (hcode ▸ h512 _ hm') hp2

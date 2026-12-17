@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S153GCount
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -24,12 +26,6 @@ open scoped commutatorElement
 section Tools
 
 variable {G : Type} [Group G]
-
-private theorem cf_mem_normalizer_commutator {g : G} {A B : Subgroup G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((⁅A, B⁆ : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_commutator, hA, hB]
 
 private theorem cf_le_normalizer_of_relIndex_two {S T X : Subgroup G} (hidx : S.relIndex T = 2)
     (hS : S ≤ Subgroup.normalizer (X : Set G)) {t : G} (htT : t ∈ T) (htS : t ∉ S)
@@ -60,14 +56,6 @@ section Tools'
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ Yp : Subgroup G} {t : G}
 
-private theorem cf_omegaOneCenter_le (h : Hyp15310 G T Mc M V₁ V₂ Yp t) :
-    quasithinOmegaOneCenter T ≤ quasithinOmegaOneCenter (Sgp153 T V₁) := by
-  unfold quasithinOmegaOneCenter
-  refine Subgroup.closure_mono fun z hz => ?_
-  have hzV : z ∈ VZ T M := le_conjClosure _ _ (Subgroup.subset_closure hz)
-  exact ⟨⟨S153D.VZ_le_Sgp153 h hzV, Subgroup.centralizer_le (s := (Sgp153 T V₁ : Set G))
-      (t := (T : Set G)) (fun x hx => hx.1) hz.1.2⟩, hz.2⟩
-
 end Tools'
 
 theorem countFinal_of_narrow (h113 : StageLemma14113) (hC : CountCentralizer) (hJ : CountJS0) :
@@ -97,7 +85,7 @@ theorem countFinal_of_narrow (h113 : StageLemma14113) (hC : CountCentralizer) (h
   have hIK : I ≤ Subgroup.normalizer
       ((I ⊓ Subgroup.centralizer (UL153 T I L : Set G) : Subgroup G) : Set G) := fun g hg =>
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨Subgroup.le_normalizer hg, B2F.le_normalizer_centralizer hIU hg⟩
+      ⟨Subgroup.le_normalizer hg, B6.le_normalizer_centralizer hIU hg⟩
   have hK2 : IsPGroup 2 ↥(I ⊓ Subgroup.centralizer (UL153 T I L : Set G)) := hS2.to_le hKS
   have hKO : I ⊓ Subgroup.centralizer (UL153 T I L : Set G) ≤ pCoreOf 2 I :=
     le_pCoreOf_of_le_normalizer 2 hKI hIK hK2
@@ -121,7 +109,7 @@ theorem countFinal_of_narrow (h113 : StageLemma14113) (hC : CountCentralizer) (h
         ⟨hIL (hSI hg), le_normalizer_pCoreOf 2 (L ⊔ Sgp153 T V₁) (Subgroup.mem_sup_right hg)⟩
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨h1, h2⟩
   have ht'N : t' ∈ Subgroup.normalizer (S0153 T V₁ L : Set G) :=
-    GammaExtra.mem_normalizer_of_map_conj_eq hS0
+    mem_normalizer_of_map_conj_eq' hS0
   have hidx : (Sgp153 T V₁).relIndex T = 2 := hh.decomp.relIndex_nS hh.hyp
   have hTN : T ≤ Subgroup.normalizer (S0153 T V₁ L : Set G) :=
     cf_le_normalizer_of_relIndex_two hidx hSN ht'T ht'S ht'N
@@ -132,7 +120,7 @@ theorem countFinal_of_narrow (h113 : StageLemma14113) (hC : CountCentralizer) (h
       (Subgroup.le_normalizer_iff_commutator_le_left (H := L) (K := UI153 T I)).mp
         (hLI.trans hIUI)
     obtain ⟨hle, -⟩ := conjClosure_le_centerOf_pCoreOf_of_sylowIn hsyl.1 hsyl.2.1 hsyl.2.2
-      c25.ctx.charTwo (cf_omegaOneCenter_le hh)
+      c25.ctx.charTwo (SBc5.omegaOneCenter_le_Sgp hh)
     exact hUUI.trans (hle.trans inf_le_left)
   have hS₀ne : S0153 T V₁ L ≠ ⊥ := by
     intro hbot

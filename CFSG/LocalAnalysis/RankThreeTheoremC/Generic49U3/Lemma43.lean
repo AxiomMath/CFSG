@@ -13,13 +13,6 @@ open CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M : Subgroup G} {x : G}
   {J : Subgroup G}
 
-theorem u3_normal_core (hS : Setting G) (hD1 : TheoremD1 G) (hU0 : FullCoreLocal G)
-    (hInn : KFactInnerAction) (hWC : KFactWeakClosure) (h123 : KFactWeakClosureHeis)
-    (hc : U3Config G p P M x J)
-    (hfus : (P : Subgroup G) ≤ Subgroup.centralizer ({x} : Set G) ∧ U3LineWC x (P : Subgroup G)) :
-    M ≤ Subgroup.normalizer ((u3T P x J ⊔ rankThreePrimeCore p M : Subgroup G) : Set G) :=
-  u3_normal_core_proof hS hD1 hU0 hInn hWC h123 hc hfus
-
 theorem u3_lemma43 (hS : Setting G) (hD1 : TheoremD1 G) (_hU0 : FullCoreLocal G)
     (hc : U3Config G p P M x J)
     (hnorm : M ≤ Subgroup.normalizer ((u3T P x J ⊔ rankThreePrimeCore p M : Subgroup G) : Set G)) :

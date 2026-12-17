@@ -2,6 +2,7 @@ module
 
 public import CFSG.Holt.H78.Sec4Prop46BRec4
 public import CFSG.Holt.H78.Sec4Prop46A
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -156,7 +157,7 @@ theorem exists_tau_isTypeAAt (hS : Sec4Setting G Ω) (hP : Prop46Setup G Ω α v
     obtain ⟨ω, -, hω⟩ := h.2
     exact hβ₀α ((hω _ hτβ₀).trans (hω α hτα).symm)
   have hV : IsPGroup 2 (Subgroup.zpowers τ) :=
-    isPGroup_zpowers_of_pow_eq_one (k := 1) (by rw [pow_one, sq, hτ2])
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, sq, hτ2])
   have hmemV : ∀ {ω : Ω}, ω ∈ fixSet Ω (Subgroup.zpowers τ) ↔ τ • ω = ω := fun {ω} => by
     rw [fixSet_zpowers]; exact Iff.rfl
   have h3 : 3 ≤ Nat.card (fixSet Ω (Subgroup.zpowers τ)) := by
@@ -206,8 +207,8 @@ theorem exists_witness_smul_eq (hS : Sec4Setting G Ω) {s : G} (hs : IsConj v s)
       (mem_centralizer_zpowers_iff_commute.mpr hsv))
   have : Finite (fixSet Ω (Subgroup.zpowers v)) := Set.toFinite _
   obtain ⟨φ, hφΦ, hφs⟩ := exists_mem_fixSet_of_le_stabilizer
-    (isPGroup_zpowers_of_pow_eq_one (k := 1) (by rw [pow_one, sq, hs2]))
-    (hS.star.odd_card_fixSet (isPGroup_zpowers_of_orderOf_eq_two hC.orderOf_v)) hsΦset
+    (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one, sq, hs2]))
+    (hS.star.odd_card_fixSet (isPGroup_zpowers_of_orderOf_two hC.orderOf_v)) hsΦset
   have := hC.isPretransitive_pPrimeCore hS
   obtain ⟨q, hq⟩ := exists_smul_eq (CFSG.pPrimeCore 2 (typeLSection G Ω v))
     (⟨φ, hφΦ⟩ : fixSet Ω (Subgroup.zpowers v)) ⟨α, hC.α_mem⟩

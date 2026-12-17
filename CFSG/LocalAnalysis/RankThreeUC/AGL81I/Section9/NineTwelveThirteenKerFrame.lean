@@ -13,12 +13,8 @@ public import CFSG.CGT.PushingUpLit.BHS.SymNatDefs
 public import CFSG.CGT.Timmesfeld75.Statements
 public import CFSG.Holt.Centralizer
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThree
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVL34Ph6
@@ -87,11 +83,6 @@ theorem starImg_pLayerIn_normal (hp : p.Prime) (H : Subgroup G) :
   rw [starImg_pLayerIn hp H]
   infer_instance
 
-theorem cStarL_normal_of_prime (hp : p.Prime) (H : Subgroup G) : (cStarL p H).Normal := by
-  have : (CFSG.layer (StarGroup p H)).Characteristic := CFSG.LocalCores.layer_characteristic
-  rw [cStarL_eq_centralizer_layer hp H]
-  infer_instance
-
 theorem isPGroup_of_isHomocyclicRank2 {X : Type} [Group X] (hX : IsHomocyclicRank2 p X) :
     IsPGroup p X := by
   obtain ⟨n, -, ⟨e⟩⟩ := hX
@@ -137,7 +128,7 @@ theorem mem_of_mk_mem_starImg (h : NineSettingGen G M p Q H E k) {x : ↥H}
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq] at hyx
   have h2 : ((y⁻¹ * x : ↥H) : G) ∈ M := by
     apply h.relPPrimeCore_le
-    rw [nineTenGen_relPPrimeCore_eq_map h.prime H]
+    rw [relPPrimeCore_eq_map_self h.prime H]
     exact ⟨_, hyx, rfl⟩
   have hxy : (x : G) = (y : G) * ((y⁻¹ * x : ↥H) : G) := by simp
   rw [hxy]

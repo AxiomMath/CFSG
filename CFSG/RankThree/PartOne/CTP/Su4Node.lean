@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.CTP.Su4Geom
 public import CFSG.RankThree.PartOne.CTP.SpGeom
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -101,7 +103,7 @@ theorem su4_node [CharP K 2] (hσ : ∀ c, σ (σ c) = c) (hζ : IsPrimitiveRoot
     have hμinv : μ ≠ μ⁻¹ := by
       intro h
       apply hμ1
-      refine eq_one_of_mul_self_eq_one' ?_
+      refine PartTwo.Census.eq_one_of_mul_self_eq_one ?_
       calc μ * μ = μ * μ⁻¹ := congrArg (μ * ·) h
         _ = 1 := mul_inv_cancel₀ hμ0
     have hd1 : 1 ≤ Module.finrank K (eigU g μ) := by
@@ -140,7 +142,7 @@ theorem su4_node [CharP K 2] (hσ : ∀ c, σ (σ c) = c) (hζ : IsPrimitiveRoot
     have hlinv : l ≠ l⁻¹ := by
       intro h
       apply hl
-      refine eq_one_of_mul_self_eq_one' ?_
+      refine PartTwo.Census.eq_one_of_mul_self_eq_one ?_
       calc l * l = l * l⁻¹ := congrArg (l * ·) h
         _ = 1 := mul_inv_cancel₀ hl0
     have hdisj : Disjoint (eigU g l) (eigU g l⁻¹) := disjoint_eigU hlinv

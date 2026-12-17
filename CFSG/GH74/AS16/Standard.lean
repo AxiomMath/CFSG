@@ -4,6 +4,8 @@ public import CFSG.GroupTheory.LocalCores.Components
 import CFSG.FeitThompson.OddOrderTheorem
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.NormalizerLeNormalizerCentralizer
 public import CFSG.GH74.GLS.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,15 +16,10 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem mem_conjugate_iff' (H : Subgroup G) (g x : G) :
-    x ∈ conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  simpa [conjugate, MulAut.conj_apply] using
-    (Subgroup.mem_map_equiv (f := MulAut.conj g⁻¹) (K := H) (x := x))
-
 theorem conjugate_centralizer_singleton (t g : G) :
     conjugate (centralizer ({t} : Set G)) g = centralizer ({g⁻¹ * t * g} : Set G) := by
   ext x
-  rw [mem_conjugate_iff', mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
+  rw [OddStandard.SmallF3.Omega.mem_conjugate_iff, mem_centralizer_singleton_iff, mem_centralizer_singleton_iff]
   constructor
   · intro h
     have h' : t * (g * x * g⁻¹) = (g * x * g⁻¹) * t := h.symm
@@ -34,26 +31,6 @@ theorem conjugate_centralizer_singleton (t g : G) :
     calc (g * x * g⁻¹) * t = g * (x * (g⁻¹ * t * g)) * g⁻¹ := by group
       _ = g * ((g⁻¹ * t * g) * x) * g⁻¹ := by rw [h']
       _ = t * (g * x * g⁻¹) := by group
-
-theorem conjugate_centralizer (L : Subgroup G) (g : G) :
-    conjugate (centralizer (L : Set G)) g = centralizer (conjugate L g : Set G) := by
-  ext x
-  rw [mem_conjugate_iff', mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro h y hy
-    rw [SetLike.mem_coe, mem_conjugate_iff'] at hy
-    have h1 := h _ hy
-    calc y * x = g⁻¹ * ((g * y * g⁻¹) * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * (g * y * g⁻¹)) * g := by rw [h1]
-      _ = x * y := by group
-  · intro h y hy
-    have hy' : g⁻¹ * y * g ∈ conjugate L g := by
-      rw [mem_conjugate_iff']
-      simpa [mul_assoc] using hy
-    have h1 := h _ hy'
-    calc y * (g * x * g⁻¹) = g * ((g⁻¹ * y * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * y * g)) * g⁻¹ := by rw [h1]
-      _ = (g * x * g⁻¹) * y := by group
 
 theorem isCompIn_conj {X L : Subgroup G} (h : GLS.IsCompIn X L) (g : G) :
     GLS.IsCompIn (conjugate X g) (conjugate L g) := by
@@ -115,21 +92,6 @@ theorem exists_involution_of_isQuasisimple [Finite G] {L : Subgroup G} (hq : IsQ
   obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := ↥L) 2 hdvd
   exact ⟨x, x.2, by rw [Subgroup.orderOf_coe]; exact hx⟩
 
-theorem exists_involution_of_even [Finite G] {A : Subgroup G} (h : Even (Nat.card A)) :
-    ∃ t ∈ A, orderOf t = 2 := by
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := A) 2 (even_iff_two_dvd.mp h)
-  exact ⟨x, x.2, by rw [Subgroup.orderOf_coe]; exact hx⟩
-
-theorem conjugate_eq_self_iff (H : Subgroup G) (g : G) :
-    conjugate H g = H ↔ g ∈ normalizer (H : Set G) := by
-  change H.map (MulAut.conj g⁻¹) = H ↔ g ∈ normalizer (H : Set G)
-  rw [← Subgroup.mem_normalizer_iff_map_conj_eq]
-  exact (normalizer (H : Set G)).inv_mem_iff
-
-theorem normalizer_le_normalizer_centralizer' (L : Subgroup G) :
-    normalizer (L : Set G) ≤ normalizer ((centralizer (L : Set G) : Subgroup G) : Set G) :=
-  GorensteinWalter.normalizer_le_normalizer_centralizer_subgroup L
-
 theorem isStandardSubgroup_of_terminal [Finite G] {L : Subgroup G} (hq : IsQuasisimple ↥L)
     {z : G} (hz : orderOf z = 2) (hzL : z ∈ centralizer (L : Set G))
     (hterm : ∀ t ∈ centralizer (L : Set G), orderOf t = 2 →
@@ -140,7 +102,7 @@ theorem isStandardSubgroup_of_terminal [Finite G] {L : Subgroup G} (hq : IsQuasi
       GLS.IsCompIn (centralizer ({t} : Set G)) (conjugate L g) := by
     intro g t ht ht2
     have ht' : g * t * g⁻¹ ∈ centralizer (L : Set G) := by
-      rw [← mem_conjugate_iff' (centralizer (L : Set G)) g t, conjugate_centralizer]
+      rw [← OddStandard.SmallF3.Omega.mem_conjugate_iff (centralizer (L : Set G)) g t, OddStandard.ChengHeld.conjugate_centralizer]
       exact ht
     have ho : orderOf (g * t * g⁻¹) = 2 := by
       rw [← ht2]
@@ -180,12 +142,12 @@ theorem isStandardSubgroup_of_terminal [Finite G] {L : Subgroup G} (hq : IsQuasi
     obtain ⟨t, ht, ht2⟩ := exists_involution_of_even hev
     have htC : t ∈ centralizer (L : Set G) := ht.1
     have htCg : t ∈ centralizer ((conjugate L g : Subgroup G) : Set G) := by
-      rw [← conjugate_centralizer]
+      rw [← OddStandard.ChengHeld.conjugate_centralizer]
       exact ht.2
     have h1 := hterm t htC ht2
     have h2 := hterm' g t htCg ht2
     rcases isCompIn_commute h1 h2 with h | h
-    · exact (conjugate_eq_self_iff L g).mp h.symm
+    · exact (ASVolI.burnsideI8h_conjugate_eq_iff L g).mp h.symm
     · exact absurd h (hcomm g)
   have hevC : Even (Nat.card (centralizer (L : Set G))) := by
     have := Subgroup.orderOf_dvd_natCard (centralizer (L : Set G)) hzL
@@ -194,14 +156,14 @@ theorem isStandardSubgroup_of_terminal [Finite G] {L : Subgroup G} (hq : IsQuasi
   refine ⟨hq, hevC, ?_, ?_, hcomm⟩
   · intro g hg
     by_contra hnot
-    exact hg (normalizer_le_normalizer_centralizer' L (hover g (Nat.not_odd_iff_even.mp hnot)))
+    exact hg (normalizer_le_normalizer_CE L (hover g (Nat.not_odd_iff_even.mp hnot)))
   · apply le_antisymm
     · intro g hg
       apply hover
       have hCg : conjugate (centralizer (L : Set G)) g = centralizer (L : Set G) :=
-        (conjugate_eq_self_iff _ g).mpr hg
+        (ASVolI.burnsideI8h_conjugate_eq_iff _ g).mpr hg
       rw [hCg, inf_idem]
       exact hevC
-    · exact normalizer_le_normalizer_centralizer' L
+    · exact normalizer_le_normalizer_CE L
 
 end CFSG.GH74.AS16

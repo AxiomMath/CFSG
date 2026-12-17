@@ -16,12 +16,6 @@ section General
 
 variable {G : Type*} [Group G]
 
-private theorem le_centralizer_omegaOneCenter_self (T : Subgroup G) :
-    T ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
-  Subgroup.le_centralizer_iff.mp
-    (((Subgroup.closure_le _).mpr fun _ hz => hz.1 :
-      quasithinOmegaOneCenter T ≤ T ⊓ Subgroup.centralizer (T : Set G)).trans inf_le_right)
-
 theorem ne_bot_of_isXi {T X : Subgroup G} (h : IsXi T X) : X ≠ ⊥ := by
   rintro rfl
   obtain ⟨-, -, -, p, hp, -, -, hidx, -⟩ := h
@@ -74,7 +68,7 @@ theorem isXf_of_inH (hEven : quasithinEvenCharacteristic G) (T : Sylow 2 G) {X :
     Subgroup.normal_subgroupOf_of_le_normalizer (sup_le Subgroup.le_normalizer hTX)
   have hZ := quasithinOmegaOneCenter_le_omegaOneCenterOf T le_sup_right
     (charTwo_of_inH hEven T hH)
-  refine ⟨hXc, (a4_9 hXc (A4.subnormal_of_normal le_sup_left hn)).mp fun h => hZX ?_⟩
+  refine ⟨hXc, (a4_9 hXc (A3.subnormal_of_normal le_sup_left hn)).mp fun h => hZX ?_⟩
   exact le_bot_iff.mp (h ▸ Subgroup.commutator_mono hZ le_rfl)
 
 end Finite

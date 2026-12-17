@@ -11,17 +11,6 @@ open Equiv Equiv.Perm Subgroup CFSG CFSG.GH74.GLS
 open scoped commutatorElement
 open AhatData
 
-private theorem fixCount_add_card_support {n : ℕ} (σ : Perm (Fin n)) :
-    fixCount σ + σ.support.card = n := by
-  unfold fixCount
-  have h : (Finset.univ.filter fun i => σ i = i) = Finset.univ \ σ.support := by
-    ext i
-    simp [Equiv.Perm.mem_support]
-  rw [h, Finset.card_univ_sdiff, Fintype.card_fin]
-  have : σ.support.card ≤ n := by
-    simpa using Finset.card_le_univ σ.support
-  omega
-
 private theorem exists_four_fixed {n : ℕ} {σ : Perm (Fin n)} (h : fixCount σ = 4) :
     ∃ a b c d : Fin n, a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d ∧
       ∀ x, σ x = x ↔ x = a ∨ x = b ∨ x = c ∨ x = d := by
@@ -292,9 +281,9 @@ private theorem sign_of_mem_kleinOn {a b c d : Fin n} {hab : a ≠ b} {hac : a �
     (hg : g ∈ kleinOn a b c d hab hac had hbc hbd hcd) : sign g = 1 := by
   rcases mem_kleinOn_iff.1 hg with rfl | rfl | rfl | rfl
   · exact Perm.sign_one
-  · exact AhatData.sign_swap_mul_swap hab hcd
-  · exact AhatData.sign_swap_mul_swap hac hbd
-  · exact AhatData.sign_swap_mul_swap had hbc
+  · exact AltStdSmall4.sign_swap_mul_swap hab hcd
+  · exact AltStdSmall4.sign_swap_mul_swap hac hbd
+  · exact AltStdSmall4.sign_swap_mul_swap had hbc
 
 private theorem mul_self_of_mem_kleinOn {a b c d : Fin n} {hab : a ≠ b} {hac : a ≠ c}
     {had : a ≠ d} {hbc : b ≠ c} {hbd : b ≠ d} {hcd : c ≠ d} {g : Perm (Fin n)}
@@ -355,28 +344,6 @@ section Model
 
 variable {n : ℕ} {K : Type} [Group K]
 
-private theorem card_comap_ρ (C : AhatData.CoverSetup n K) {E : Subgroup (Perm (Fin n))}
-    (hE : E ≤ alternatingGroup (Fin n)) : Nat.card (E.comap C.ρ) = 2 * Nat.card E := by
-  set B : Subgroup K := E.comap C.ρ with hB
-  let Mρ : ↥B →* Perm (Fin n) := C.ρ.comp B.subtype
-  have hrange : Mρ.range = E := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-    exact C.map_comap_eq_of_le hE
-  have hker : Nat.card Mρ.ker = 2 := by
-    have hZE : center K ≤ B := fun x hx => by
-      rw [hB, Subgroup.mem_comap, (C.ρ_eq_one_iff).2 hx]
-      exact E.one_mem
-    have hk : Mρ.ker = (center K).subgroupOf B := by
-      ext x
-      rw [MonoidHom.mem_ker, Subgroup.mem_subgroupOf, ← C.ρ_eq_one_iff]
-      rfl
-    rw [hk, ← C.center_card]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe hZE).toEquiv
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup Mρ.ker
-  have h3 : Nat.card ↥Mρ.range = Nat.card ↥E := by rw [hrange]
-  rw [Nat.card_congr (QuotientGroup.quotientKerEquivRange Mρ).toEquiv, h3, hker] at h1
-  omega
-
 theorem exists_quat_model [Finite K] (C : AhatData.CoverSetup n K)
     (hn : 8 ≤ n) {α : MulAut K} {σ : Perm (Fin n)} (hα : C.Induces α σ) (hσ : σ * σ = 1)
     (hfix : fixCount σ = 4) :
@@ -388,16 +355,16 @@ theorem exists_quat_model [Finite K] (C : AhatData.CoverSetup n K)
       ∀ (β : MulAut K) (ν : Perm (Fin n)), C.Induces β ν → ν * σ = σ * ν →
         Qb.map β.toMonoidHom = Qb := by
   obtain ⟨a, b, c, d, hab, hac, had, hbc, hbd, hcd, hF⟩ := exists_four_fixed hfix
-  have hsupp : σ.support.card + 4 = n := by
-    have := fixCount_add_card_support σ
+  have hsupp : σ.supportFinset.card + 4 = n := by
+    have := KC.Sol5Q.fix_add_supp σ
     omega
   set V : Subgroup (Perm (Fin n)) := kleinOn a b c d hab hac had hbc hbd hcd
   have hVA : V ≤ alternatingGroup (Fin n) := fun g hg =>
     Perm.mem_alternatingGroup.2 (sign_of_mem_kleinOn hg)
   have hVD : V ≤ altFixOf σ := kleinOn_le_altFixOf hab hac had hbc hbd hcd hF
   have hDle : (altFixOf σ).comap C.ρ ≤ fixSub α := altFixOf_comap_le_fixSub C hn hα hsupp.le
-  obtain ⟨m, hm⟩ : 2 ∣ σ.support.card :=
-    Equiv.Perm.two_dvd_card_support (by rw [pow_two]; exact hσ)
+  obtain ⟨m, hm⟩ : 2 ∣ σ.supportFinset.card :=
+    Equiv.Perm.two_dvd_card_supportFinset (by rw [pow_two]; exact hσ)
   have hm2 : 2 ≤ m := by omega
   obtain ⟨r, hr⟩ := exists_isPairLift C hσ hm hm2
   have hc3 : (swap a b * swap a c).IsThreeCycle :=
@@ -418,7 +385,7 @@ theorem exists_quat_model [Finite K] (C : AhatData.CoverSetup n K)
     hr.sq_mem_center, hr.sq_ne_one hn, hr.comm_of_mem_altFixOf_comap hn hsupp.le hxbD, hxb3,
     ?_, ?_, ?_⟩
   · exact fun x hx => hDle (Subgroup.comap_mono hVD hx)
-  · rw [card_comap_ρ C hVA, card_kleinOn hab hac had hbc hbd hcd]
+  · rw [CoverSetup.card_comap C hVA, card_kleinOn hab hac had hbc hbd hcd]
   · intro q hq hq1
     have hqV : C.ρ q ∈ V := hq
     by_cases hqc : q ∈ center K

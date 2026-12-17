@@ -47,7 +47,7 @@ theorem reach_of_orderOf_dvd_four {x y : G} (hx : x ∈ D) (hy : y ∈ D)
     rw [h]
     exact reach_refl y
   · refine reach_of_commute hx hy ?_
-    rw [commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hx) (hD.mul_self_eq_one hy), ← h]
+    rw [commute_iff_sq_eq_one (hD.mul_self_eq_one hx) (hD.mul_self_eq_one hy), ← h]
     exact pow_orderOf_eq_one _
   · exact hC.reach_of_special hx hy h
 

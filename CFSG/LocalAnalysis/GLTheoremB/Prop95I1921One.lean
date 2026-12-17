@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95I1921Asm
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95I1921AutPerm
 public import CFSG.LocalAnalysis.GLTheoremB.Prop95I1921Lift
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -63,7 +64,7 @@ theorem input19_21_1_core (hH : HatSevenOddInverts)
     intro h1
     have hρ1 : K.normalizerMonoidHom ⟨x, hxN⟩ = 1 := D.inj (by rw [← hσdef, h1, map_one])
     have hxC : x ∈ Subgroup.centralizer (K : Set X) :=
-      (normalizerMonoidHom_eq_one_iff hxN).1 hρ1
+      (RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_eq_one_iff hxN).1 hρ1
     have hKC : K ≤ Subgroup.centralizer ({x} : Set X) := by
       intro k hk
       rw [Subgroup.mem_centralizer_singleton_iff]
@@ -81,7 +82,7 @@ theorem input19_21_1_core (hH : HatSevenOddInverts)
   have hsne : D.θ (K.normalizerMonoidHom ⟨t, htN⟩) ≠ 1 := by
     intro h1
     apply htnc
-    exact (normalizerMonoidHom_eq_one_iff htN).1 (D.inj (by rw [h1, map_one]))
+    exact (RankThree.PartTwo.Sec15.Sylow155R3.normalizerMonoidHom_eq_one_iff htN).1 (D.inj (by rw [h1, map_one]))
   have hsmem : D.θ (K.normalizerMonoidHom ⟨t, htN⟩) ∈ (inducedAutGroup T₀ K).map D.θ :=
     (mem_sig_iff D.θ T₀).2 ⟨t, htN, hT htT, rfl⟩
   have hc4 : (fixF σ).card = 4 := by
@@ -91,10 +92,10 @@ theorem input19_21_1_core (hH : HatSevenOddInverts)
   have hthree : σ.IsThreeCycle := by
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hct := cycleType_of_pow_prime_eq_one hσ3
-    have hsum : σ.cycleType.sum = σ.support.card := sum_cycleType σ
-    have hsupp : σ.support.card = 3 := by
-      have : σ.support = (fixF σ)ᶜ := by
-        ext y; simp [fixF, Perm.mem_support]
+    have hsum : σ.cycleType.sum = σ.supportFinset.card := sum_cycleType σ
+    have hsupp : σ.supportFinset.card = 3 := by
+      have : σ.supportFinset = (fixF σ)ᶜ := by
+        ext y; simp [fixF, Perm.mem_supportFinset_iff]
       rw [this, Finset.card_compl, hc4]; simp
     rw [hct] at hsum
     simp only [Multiset.sum_replicate, smul_eq_mul] at hsum
@@ -206,7 +207,7 @@ theorem input19_21_1_core (hH : HatSevenOddInverts)
         exact V4_conj hc4 ((hE ε).1 hε) hcomm
       obtain ⟨Q, hQK, hQC, hQ2, hQn, hQE⟩ := exists_normal_two_lift hxN hodd E hE2 hEx hEn
       have hQle : Q ≤ pCoreOf 2 (K ⊓ Subgroup.centralizer ({x} : Set X)) :=
-        Prop95Parts.Input18.le_pCoreOf_of_normal (fun q hq => ⟨hQK hq, hQC hq⟩) hQn
+        OddStandard.SmallF3.FritzII.fzc_le_pCoreOf_two (fun q hq => ⟨hQK hq, hQC hq⟩) hQn
           (fun ⟨q, hq⟩ => by
             obtain ⟨n, hn⟩ := hQ2 q hq
             exact ⟨n, Subtype.ext hn⟩)

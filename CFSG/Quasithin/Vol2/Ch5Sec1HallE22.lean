@@ -45,24 +45,6 @@ theorem isSolvable_of_map_of_isSolvable_ker {Q : Type*} [Group Q] (f : G →* Q)
   rw [Subgroup.mem_subgroupOf, MonoidHom.mem_ker]
   exact congrArg Subtype.val hx
 
-theorem isSolvable_of_commutator_le {X P : Subgroup G} (hc : ⁅X, X⁆ ≤ P)
-    (hP : Group.IsSolvable ↥P) : Group.IsSolvable ↥X := by
-  have hle : ∀ x ∈ commutator ↥X, ((x : ↥X) : G) ∈ P := by
-    intro x hx
-    apply hc
-    have h1 : X.subtype x ∈ (commutator ↥X).map X.subtype := Subgroup.mem_map_of_mem _ hx
-    rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map,
-      Subgroup.range_subtype] at h1
-    exact h1
-  let e : ↥(commutator ↥X) →* ↥P :=
-    { toFun := fun x => ⟨((x : ↥X) : G), hle x x.2⟩
-      map_one' := rfl
-      map_mul' := fun _ _ => rfl }
-  have he : Function.Injective e := fun a b h =>
-    Subtype.ext (Subtype.ext (congrArg (fun y : ↥P => (y : G)) h))
-  have : Group.IsSolvable ↥(commutator ↥X) := Group.isSolvable_of_isSolvable_injective he
-  exact Group.isSolvable_commutator_iff.mp inferInstance
-
 theorem isSolvable_biSup_of_pairwise {ι : Type*} (s : Finset ι) (B : ι → Subgroup G)
     (hB : ∀ i ∈ s, Group.IsSolvable ↥(B i))
     (hP : ∀ i ∈ s, ∀ j ∈ s, B i = B j ∨ B i ≤ Subgroup.centralizer (B j : Set G)) :
@@ -96,12 +78,6 @@ theorem isSolvable_biSup_of_pairwise {ι : Type*} (s : Finset ι) (B : ι → Su
       have := hB a (Finset.mem_insert_self a s)
       rw [sup_comm]
       exact B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer hN
-
-theorem subgroupOf_iSup_of_le {ι : Sort*} {H : Subgroup G} (C : ι → Subgroup G)
-    (hC : ∀ i, C i ≤ H) : (⨆ i, C i).subgroupOf H = ⨆ i, (C i).subgroupOf H := by
-  apply Subgroup.map_injective H.subtype_injective
-  rw [Subgroup.map_iSup, Subgroup.map_subgroupOf_eq_of_le (iSup_le hC)]
-  exact iSup_congr fun i => (Subgroup.map_subgroupOf_eq_of_le (hC i)).symm
 
 theorem cjSub_inf_of_mem {M K : Subgroup G} {g : G} (hg : g ∈ M) :
     cjSub g (M ⊓ K) = M ⊓ cjSub g K := by
@@ -149,14 +125,14 @@ theorem e22MSolvableFact_of (hE22 : E2.E22StatementC)
     E2.not_isE22SmallType_star_of_lie hTH hmp.isSylow.2.1 hKc hHK hq
   have hKH : K ≤ H := le_of_mem_cComp hKc
   have hJH : kerIn M H ≤ H := hmp.kerIn_le_H
-  have hTs : Group.IsSolvable ↥T := F1.isSolvable_of_isPGroup_two hmp.isSylow.2.1
+  have hTs : Group.IsSolvable ↥T := S126T2.isSolvable_of_isPGroup hmp.isSylow.2.1
   have hMKH : M ⊓ K ≤ H := inf_le_left.trans hMH
   unfold E2.E22CasesC at hcases
   rcases hcases with ⟨hJQ, t, htT, -, hMeq, h1⟩ | ⟨hTK, hJdesc, h2⟩
   ·
     have hJs : Group.IsSolvable ↥(kerIn M H) := by
       rw [hJQ]
-      exact F1.isSolvable_of_isPGroup_two (pCoreOf_isPGroup 2 H)
+      exact S126T2.isSolvable_of_isPGroup (pCoreOf_isPGroup 2 H)
     have hAs : Group.IsSolvable ↥(M ⊓ K) := by
       rcases h1 with ⟨n, hn2, hKs, hBor, -⟩ | ⟨p, hp, hp8, hKs, -, -, -⟩
       · refine E22M.isSolvable_of_star hMKH hJH hJs (hB _ _ _ n (Or.inl ⟨hn2, ?_⟩) hBor)
@@ -247,7 +223,7 @@ theorem e22MSolvableFact_of (hE22 : E2.E22StatementC)
             exact (hBle y₁).trans (hc.trans (Subgroup.centralizer_le (hBle y₂)))
       have hsol := isSolvable_biSup_of_pairwise Finset.univ Bf hBs hPair
       have hmap : (N.subgroupOf H).map σ = ⨆ y ∈ (Finset.univ : Finset ↥T), Bf y := by
-        rw [hNdef, subgroupOf_iSup_of_le _ hCH, Subgroup.map_iSup]
+        rw [hNdef, RankThree.PartOne.KFCL.subgroupOf_iSup _ hCH, Subgroup.map_iSup]
         simp only [Finset.mem_univ, iSup_true]
         rfl
       have h1 : Group.IsSolvable ↥(N.subgroupOf H) := by
@@ -264,7 +240,7 @@ theorem e22MSolvableFact_of (hE22 : E2.E22StatementC)
   ·
     have hJs : Group.IsSolvable ↥(kerIn M H) := by
       refine isSolvable_of_commutator_le (P := pCoreOf 2 H) ?_
-        (F1.isSolvable_of_isPGroup_two (pCoreOf_isPGroup 2 H))
+        (S126T2.isSolvable_of_isPGroup (pCoreOf_isPGroup 2 H))
       rw [Subgroup.commutator_le]
       intro x hx y hy
       rw [commutatorElement_def]

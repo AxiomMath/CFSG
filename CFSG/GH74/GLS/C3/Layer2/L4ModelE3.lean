@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.C3.Layer2.L4ModelE1
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Init.Core
 
 public section
 
@@ -140,9 +142,6 @@ theorem conjE3_iT
   rw [iT_mul, iT_mul, iT_inv]
 
 end Tab
-
-theorem fin4_exhaustE3 : ∀ x x' z z' : Fin 4, x ≠ x' → x ≠ z → x ≠ z' → x' ≠ z → x' ≠ z' →
-    z ≠ z' → ∀ i : Fin 4, i = x ∨ i = x' ∨ i = z ∨ i = z' := by decide
 
 theorem fix_of_swapE3 {a b c : Fin 4} (hab : a ≠ b) (h : swap a b c = c) : c ≠ a ∧ c ≠ b := by
   constructor
@@ -406,7 +405,7 @@ theorem model_E3_aux
     have hx'z : xx p2 ≠ xx q1 := hxxinj _ _ hp2q1
     have hx'z' : xx p2 ≠ xx q2 := hxxinj _ _ hp2q2
     have hzz' : xx q1 ≠ xx q2 := hxxinj _ _ hq12
-    have hex := fin4_exhaustE3 _ _ _ _ hxy hxz hxz' hx'z hx'z' hzz'
+    have hex := fin_four_cover _ _ _ _ hxy hxz hxz' hx'z hx'z' hzz'
     refine ⟨T.iT hn hv it, T.iT hn hv iy, ?_, ?_, ?_, ?_, ?_, swap (xx p1) (xx p2),
       swap (xx q1) (xx q2), ⟨xx p1, xx p2, hxy, rfl⟩, ⟨xx q1, xx q2, hzz', rfl⟩, ?_, ?_, ?_⟩
     · intro h

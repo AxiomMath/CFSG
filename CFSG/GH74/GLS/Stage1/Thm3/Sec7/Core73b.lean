@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Core73
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -18,7 +19,7 @@ variable {z t : G} {S P₁ P₂ Q₁ Q₂ S₁ : Subgroup G} (c : Ctx73 z t S P�
 include c
 
 theorem four_mem (h4 : (P₁ ⊔ P₂).relIndex S₁ = 4) {s : G} (hs : s ∈ S) : s ^ 4 ∈ P₁ ⊔ P₂ := by
-  have h1 : s * s ∈ S₁ := A.sq_mem_of_relIndex_two c.S₁idx hs
+  have h1 : s * s ∈ S₁ := mul_self_mem_of_relIndex c.S₁idx hs
   have h2 := c.d₂ h4 _ h1
   have e : s ^ 4 = s * s * (s * s) := by
     rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, pow_two]
@@ -65,7 +66,7 @@ theorem exists_Y_data [Finite G] (h4 : (P₁ ⊔ P₂).relIndex S₁ = 4) {v₂ 
     have h1 : t * v₂ * t⁻¹ ∈ P₁ ⊔ Q₁ := by
       have e : t * v₂ * t⁻¹ = v₂⁻¹ * (v₂ * (t * v₂ * t⁻¹)) := by group
       rw [e]
-      exact (P₁ ⊔ Q₁).mul_mem ((P₁ ⊔ Q₁).inv_mem (mem_sup_right hv₂)) (c.P_le_PQ₁ h)
+      exact (P₁ ⊔ Q₁).mul_mem ((P₁ ⊔ Q₁).inv_mem (Subgroup.mem_sup_right hv₂)) (c.P_le_PQ₁ h)
     exact hc₂P (c.Q₂_inf_PQ₁ ⟨h1, hc₂Q⟩)
   have h2 : ¬ ((v₂ * t) * (v₂ * t) ∈ P₁ ⊔ P₂) := by rw [haa]; exact hnotP
   obtain ⟨Y, hYS, hPY, haY, hYidx, hYel⟩ :=
@@ -120,14 +121,14 @@ theorem exists_Y_data [Finite G] (h4 : (P₁ ⊔ P₂).relIndex S₁ = 4) {v₂ 
           have e : t * v₂ * t⁻¹ = (p * v₂)⁻¹ * y := by rw [hpe]; group
           rw [e]
           exact (P₁ ⊔ Q₁).mul_mem ((P₁ ⊔ Q₁).inv_mem ((P₁ ⊔ Q₁).mul_mem (c.P_le_PQ₁ hp)
-            (mem_sup_right hv₂))) h'
+            (Subgroup.mem_sup_right hv₂))) h'
         exact hc₂P (c.Q₂_inf_PQ₁ ⟨h1, hc₂Q⟩)
       · exfalso
         have h1 : v₂ ∈ P₂ ⊔ Q₂ := by
           have e : v₂ = p⁻¹ * y * (t * v₂ * t⁻¹)⁻¹ := by rw [hpe]; group
           rw [e]
           exact (P₂ ⊔ Q₂).mul_mem ((P₂ ⊔ Q₂).mul_mem ((P₂ ⊔ Q₂).inv_mem (c.P_le_PQ₂ hp)) h')
-            ((P₂ ⊔ Q₂).inv_mem (mem_sup_right hc₂Q))
+            ((P₂ ⊔ Q₂).inv_mem (Subgroup.mem_sup_right hc₂Q))
         exact hv₂P (c.Q₁_inf_PQ₂ ⟨h1, hv₂⟩)
 
 end Ctx73

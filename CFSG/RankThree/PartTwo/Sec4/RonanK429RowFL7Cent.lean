@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowFTools
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowFBlock
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowFLin
 public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowFGF4
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -312,11 +315,11 @@ theorem commutator_mem_range_iota5 (s : SL(7, ZMod 2))
 theorem good429_r1 (s : SL(7, ZMod 2)) (hs : (s : Matrix (Fin 7) (Fin 7) (ZMod 2)) = r1M) :
     Good429 (Subgroup.centralizer ({s} : Set SL(7, ZMod 2))) := by
   have : IsSimpleGroup SL(5, ZMod 2) := isSimpleGroup_SL_zmod_two (by norm_num)
-  have : Group.IsPerfect SL(5, ZMod 2) := isPerfect_of_simple exists_not_comm_SL5
+  have : Group.IsPerfect SL(5, ZMod 2) := Sporadic.Fi24I301Cover.isPerfect_of_isSimpleGroup exists_not_comm_SL5
   have : Group.IsPerfect iota5.range :=
     Group.IsPerfect.ofSurjective (f := iota5.rangeRestrict) iota5.rangeRestrict_surjective
   have hcard : Nat.card iota5.range = 9999360 := by
-    rw [← Nat.card_congr (MonoidHom.ofInjective iota5_injective).toEquiv, card_SL5_zmod_two]
+    rw [← Nat.card_congr (MonoidHom.ofInjective iota5_injective).toEquiv, card_sl_five_zmod_two]
   have hDC : iota5.range ≤ Subgroup.centralizer ({s} : Set SL(7, ZMod 2)) := by
     rintro _ ⟨A, rfl⟩
     rw [Subgroup.mem_centralizer_singleton_iff]

@@ -4,6 +4,7 @@ module
 public import CFSG.RankThree.PartOne.HNB.UnitaryBridgeBase
 public import Certificates.Data.Kernel.HN14969.Bridge
 public import CFSG.Monster.B.Mathieu.Order
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -11,12 +12,6 @@ namespace CFSG.KC.HN14969
 
 open HNUnitaryBridge CFSG.RankThree.PartOne.HNB CFSG.Monster.B.Co2 CFSG.Assembly.LowTwoRank
 open scoped Matrix
-
-theorem injective_of_card_le {G K : Type*} [Group G] [Group K] [Finite G] (f : G →* K)
-    (h : Nat.card G ≤ Nat.card f.range) : Function.Injective f := by
-  have hb := f.rangeRestrict_surjective.bijective_of_nat_card_le h
-  intro a b hab
-  exact hb.1 (Subtype.ext hab)
 
 theorem fst_closure_pair {A B : Type*} [Group A] [Group B] (a1 a2 : A) (b1 b2 : B) :
     ((MonoidHom.fst A B).comp

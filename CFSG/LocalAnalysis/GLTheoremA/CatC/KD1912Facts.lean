@@ -81,7 +81,7 @@ theorem odd_card_commutator_of_odd_core {S : Type} [Group S] [Finite S] (hp : p.
     have hmem : ym ∈ (innerAut S).subgroupOf M := (QuotientGroup.eq_one_iff ym).mp hone
     exact (Subgroup.mem_subgroupOf.1 hmem)
   have hXle : X ≤ H ⊓ Subgroup.centralizer ({x} : Set (MulAut S)) :=
-    gLAPPrimeCoreOf_le p _
+    ComponentInitial.ProjectivePlane.GLAPPrimeCoreOf_le p _
   have hyC : (y : MulAut S) ∈ Subgroup.centralizer ({x} : Set (MulAut S)) :=
     (Subgroup.mem_inf.1 (hXle hyXM.1)).2
   have hsub : innerAut S ⊓ Subgroup.centralizer ({x} : Set (MulAut S)) ≤
@@ -113,7 +113,7 @@ theorem odd_card_commutator_of_isCyclic_core {S : Type} [Group S] [Finite S] (hp
     GLAPPrimeCoreOf p (H ⊓ Subgroup.centralizer ({x} : Set (MulAut S))) with hX
   set Y : Subgroup (MulAut S) := ⁅X, A⁆ with hY
   have hXle : X ≤ H ⊓ Subgroup.centralizer ({x} : Set (MulAut S)) :=
-    Lemma512Ns.gLAPPrimeCoreOf_le p _
+    ComponentInitial.ProjectivePlane.GLAPPrimeCoreOf_le p _
   have hAX : A ≤ Subgroup.normalizer (X : Set (MulAut S)) := by
     intro a ha
     refine Lemma512Ns.mem_normalizer_gLAPPrimeCoreOf p ?_
@@ -153,7 +153,7 @@ theorem odd_card_commutator_of_isCyclic_core {S : Type} [Group S] [Finite S] (hp
     rw [hX]
     unfold GLAPPrimeCoreOf
     rw [Subgroup.card_map_of_injective (Subgroup.subtype_injective _)]
-    exact coprime_card_pPrimeCore p _
+    exact MI.pPrimeCore_coprime_card_any p _
   have hcopY : Nat.Coprime p (Nat.card ↥Y) :=
     hcopX.coprime_dvd_right (Subgroup.card_dvd_of_le hYX)
   have hYY : ⁅Y, A⁆ = Y := by
@@ -225,7 +225,7 @@ theorem kd1912TwoLieAt_of_facts {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   have hxord : orderOf x = p := orderOf_eq_prime (hA.2 x hxA) hx1
   have hxAc : A ≤ Subgroup.centralizer ({x} : Set (MulAut S)) := by
     intro a ha
-    exact Subgroup.mem_centralizer_singleton_iff.2 (isElemAbelian_commute hA ha hxA)
+    exact Subgroup.mem_centralizer_singleton_iff.2 (RankThreeUC.S15.tiPair_comm hA ha hxA)
   have hmono : ⁅localDeltaIn p H D, A⁆ ≤
       ⁅GLAPPrimeCoreOf p (H ⊓ Subgroup.centralizer ({x} : Set (MulAut S))), A⁆ :=
     Subgroup.commutator_mono (ys03_localDelta_le H D hxD hx1) le_rfl

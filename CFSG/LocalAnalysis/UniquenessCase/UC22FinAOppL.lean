@@ -60,12 +60,12 @@ theorem opp_eq_commutator {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {H : Subgroup
 theorem opp_sup_mem_hSet (D : Data G) {p : ℕ} {H : Subgroup G} (hH : H ∈ hSet D.T D.M)
     {L : Subgroup G} (hL : L ∈ calL D.T D.M) (hLR : L ≤ Opp p H) :
     Opp p H ⊔ D.T ∈ hSet D.T D.M := by
-  have hRH : Opp p H ≤ H := pElementSubgroup_le p H
+  have hRH : Opp p H ≤ H := PartTwo.s13_Thirteen2_pElementSubgroup_le p H
   have hSH : Opp p H ⊔ D.T ≤ H := sup_le hRH hH.1
   have hP2 : pCoreOf 2 H ≤ pCoreOf 2 (Opp p H ⊔ D.T) :=
-    uc22p20b_le_pCoreOf ((uc22p20b_pCoreOf_le_T D hH.1).trans le_sup_right)
-      (uc22p20b_isPGroup_pCoreOf H) fun k hk x hx =>
-        uc22p20b_conj_mem_pCoreOf_self (hSH hk) hx
+    uc22main1_le_pCoreOf ((uc22p20b_pCoreOf_le_T D hH.1).trans le_sup_right)
+      (Quasithin.H13.I1277.pcore_isPGroup H) fun k hk x hx =>
+        Quasithin.H13.kzPCoreOfConj_kz3 (hSH hk) hx
   refine ⟨le_sup_right, fun h => uc22p20i_not_le_M D hL (hLR.trans (le_sup_left.trans h)), ?_⟩
   intro x ⟨hxS, hxC⟩
   refine hP2 (hH.2.2 ⟨hSH hxS, ?_⟩)

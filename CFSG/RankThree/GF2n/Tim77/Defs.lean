@@ -303,3 +303,18 @@ structure Tim77Leaves : Prop where
   beta : Tim77BetaBox
 
 end CFSG.RankThree.GF2n.Tim77
+
+end
+
+namespace CFSG.RankThree.GF2n.Tim77
+open CFSG
+open CFSG.Timmesfeld.RootInvolutions
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem sec415b_mem_E {A Abar : Subgroup G} {t : G} :
+    t ∈ Sec415E A Abar ↔
+      ∃ g : G, ∃ a ∈ A, a ∉ Section3.A0 A Abar ∧ t = g * a * g⁻¹ :=
+  Iff.rfl
+
+end CFSG.RankThree.GF2n.Tim77

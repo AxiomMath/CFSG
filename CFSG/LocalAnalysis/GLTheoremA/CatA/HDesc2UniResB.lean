@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HDesc2LinResB
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.HDesc2UniRes
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -255,7 +259,7 @@ theorem card_le_three_of_le_primeFormD (h : UnitaryFieldData ℓ f K) [CharP K 2
         funext l
         exact hc l
       rw [← hA'c]
-      exact primeFormConjHom_eq_one_of_coe_eq_scalar (HDescLinRes.eq_scalar_of_conj_eq_scalar hsc')
+      exact primeFormConjHom_eq_one_of_coe_eq_scalar (eq_scalar_of_conj_eq_scalar hsc')
     obtain ⟨m, c, hc0, hbm⟩ := HDescLinRes.exists_pow_of_diag_eq hij hai hbi hda3 hdb3 hnc
     apply hba
     have hPB' : P * b' * P⁻¹ =
@@ -395,9 +399,6 @@ theorem map_suTwoP (τ : K →+* K) (ω : K) : (suTwoP ω).map τ = suTwoP (τ �
 theorem map_suTwoPInv (τ : K →+* K) (ω : K) : (suTwoPInv ω).map τ = suTwoPInv (τ ω) := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [suTwoPInv, map_pow]
-
-theorem pow_two_pow_two_of_pow_three {ω : K} (hω3 : ω ^ 3 = 1) : (ω ^ 2) ^ 2 = ω := by
-  rw [← pow_mul, show 2 * 2 = 3 + 1 from rfl, pow_succ, hω3, one_mul]
 
 theorem suTwoP_sq {ω : K} (hω3 : ω ^ 3 = 1) : suTwoP (ω ^ 2) = suTwoJ * suTwoP ω := by
   rw [suTwoP, suTwoP, suTwoJ, Matrix.mul_fin_two, pow_two_pow_two_of_pow_three hω3]
@@ -887,7 +888,7 @@ theorem exists_eq_ne_of_diag_of_ne_scalar {k : Type} [Field k] [CharP k 2]
       congr 1
       funext l
       exact hc l
-    exact hM1 _ (HDescLinRes.eq_scalar_of_conj_eq_scalar hsc)
+    exact hM1 _ (eq_scalar_of_conj_eq_scalar hsc)
   push Not at hc
   obtain ⟨l, hl⟩ := hc
   exact ⟨i, j, l, hij, fun h => hl (by rw [h]), fun h => hl (by rw [h, hdij]), hdij, hl⟩
@@ -945,7 +946,7 @@ variable {ℓ f e : ℕ} {K : Type} [Field K] (h : UnitaryFieldData ℓ f K) {k 
   {h₀ : UnitaryFieldData ℓ e k} (hbar : ∀ c : k, (h₀.bar c : K) = h.bar c)
 
 include hbar in
-private theorem subfieldGL_mem_primeFormUnitary' {n : ℕ} {g : GL (Fin n) k}
+public theorem subfieldGL_mem_primeFormUnitary' {n : ℕ} {g : GL (Fin n) k}
     (hg : g ∈ primeFormUnitary h₀ (idGram k n)) :
     subfieldGL k n g ∈ primeFormUnitary h (idGram K n) := by
   rw [mem_primeFormUnitary] at hg ⊢
@@ -954,7 +955,7 @@ private theorem subfieldGL_mem_primeFormUnitary' {n : ℕ} {g : GL (Fin n) k}
     Matrix.map_one _ (map_zero _) (map_one _)]
 
 include hbar in
-private theorem mem_primeFormUnitary_of_subfieldGL' {n : ℕ} {g : GL (Fin n) k}
+public theorem mem_primeFormUnitary_of_subfieldGL' {n : ℕ} {g : GL (Fin n) k}
     (hg : subfieldGL k n g ∈ primeFormUnitary h (idGram K n)) :
     g ∈ primeFormUnitary h₀ (idGram k n) := by
   rw [mem_primeFormUnitary] at hg ⊢
@@ -965,20 +966,9 @@ private theorem mem_primeFormUnitary_of_subfieldGL' {n : ℕ} {g : GL (Fin n) k}
     (1 : Matrix (Fin n) (Fin n) k).map k.subtype
   rw [hg, Matrix.map_one _ (map_zero _) (map_one _)]
 
-omit h in
-private theorem glAut_subfieldGL' (σ : K ≃+* K) (n : ℕ) (g : GL (Fin n) (fixSubfield σ)) :
-    glAut σ (subfieldGL (fixSubfield σ) n g) = subfieldGL (fixSubfield σ) n g := by
-  refine Units.ext (Matrix.ext fun i j => ?_)
-  exact (((g : GL (Fin n) (fixSubfield σ)) : Matrix (Fin n) (Fin n) (fixSubfield σ)) i j).2
-
 end Subfield
 
 section Reduction
-
-private theorem two_pow_mod_three_of_odd {m : ℕ} (hm : Odd m) : 2 ^ m % 3 = 2 := by
-  obtain ⟨t, rfl⟩ := hm
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
 
 variable {f : ℕ} {K : Type} [Field K] [CharP K 2]
 
@@ -1013,10 +1003,10 @@ theorem glaPLayer_ne_bot_of_fieldHom_conjHom (h : UnitaryFieldData 2 f K) (hf : 
     rw [h2] at h4
     norm_num at h4
   have h3 : 3 ∣ 2 ^ f + 1 := by
-    have := two_pow_mod_three_of_odd hf
+    have := two_pow_mod_three_odd hf
     omega
   have hpq₀ : 3 ∣ 2 ^ e + 1 := by
-    have := two_pow_mod_three_of_odd heodd
+    have := two_pow_mod_three_odd heodd
     omega
   set K₀ := fixSubfield σ with hK₀def
   have hσK₀ : ∀ c ∈ K₀, σ c = c := fun c hc => RingHom.mem_eqLocusField.mp hc
@@ -1028,7 +1018,7 @@ theorem glaPLayer_ne_bot_of_fieldHom_conjHom (h : UnitaryFieldData 2 f K) (hf : 
     have h4 : 2 ^ (2 * e) % 3 = 1 := by rw [pow_mul, Nat.pow_mod]; norm_num
     rw [hK₀card]
     omega
-  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_of_dvd (F := K₀) Nat.prime_three h3K₀
+  obtain ⟨ζ, hζ⟩ := exists_primitiveRoot_of_dvd (K := K₀) Nat.prime_three h3K₀
   have hζK : IsPrimitiveRoot (ζ : K) 3 := hζ.map_of_injective K₀.subtype.injective
   set ω : K := (ζ : K) with hωdef
   have hω3 : ω ^ 3 = 1 := hζK.pow_eq_one
@@ -1181,7 +1171,7 @@ theorem glaPLayer_ne_bot_of_fieldHom_conjHom (h : UnitaryFieldData 2 f K) (hf : 
     rw [hω3, sub_self] at e1
     exact (mul_eq_zero.1 e1).resolve_left (sub_ne_zero.2 (hζK.ne_one (by norm_num)))
   have hωb : h.bar ω = ω ^ 2 := by
-    rw [UnitaryFieldData.bar_apply, pow_eq_pow_mod _ hω3, two_pow_mod_three_of_odd hf]
+    rw [UnitaryFieldData.bar_apply, pow_eq_pow_mod _ hω3, two_pow_mod_three_odd hf]
   have hcore := glaPLayer_ne_bot_of_unitary_diagonal h he2 hF₀ hF₀σ hF₀b hF₀mem hω hωσ hωb hX
     (show (ν i' : K) = ν j' from hdij') (show (ν i' : K) ≠ ν l' from fun h => hdl' h.symm)
   have hσQ : primeFormFieldU h (isPrimeFormGram_idGram (K := K) (n := 3)) σ Q = Q :=
@@ -1230,8 +1220,8 @@ theorem goodSubThree_primeFormP {ℓ f : ℕ} (h : UnitaryFieldData ℓ f K) (h�
     norm_num at hA27
   obtain ⟨B, hBA, hBcard, t, -, ht, hBt⟩ :=
     HDescLinRes.exists_hyperplane_fix_involution Nat.prime_three (by norm_num) hA hA1 hT2 hT hAT
-  have hB : IsElemAbelian 3 B := isElemAbelian_mono hA hBA
-  have h2f := two_pow_mod_three_of_odd hf
+  have hB : IsElemAbelian 3 B := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hA hBA
+  have h2f := two_pow_mod_three_odd hf
   have h3 : 3 ∣ 2 ^ f + 1 := by omega
   have hf5 : 5 ≤ f := by
     obtain ⟨m, hm⟩ := hf
@@ -1241,7 +1231,7 @@ theorem goodSubThree_primeFormP {ℓ f : ℕ} (h : UnitaryFieldData ℓ f K) (h�
   have hne : ¬ (3 = 3 ∧ 2 ^ f = 2) := fun h' => by omega
   have hBD : Nat.card (B ⊓ primeFormD h (idGram K 3) :
       Subgroup (MulAut (primeFormP h (idGram K 3)))) ≤ 3 :=
-    card_le_three_of_le_primeFormD h h3 hq3 (isElemAbelian_mono hB inf_le_left) inf_le_right ht
+    card_le_three_of_le_primeFormD h h3 hq3 (GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hB inf_le_left) inf_le_right ht
       (fun e he => hBt e (Subgroup.mem_inf.1 he).1)
   have hBf := card_le_three_mul_card_inf_primeFormD h hne (B := B) (fun b hb => hB.2 b hb)
   have h27 : (27 : ℕ) ≤ Nat.card B * 3 := by
@@ -1278,7 +1268,7 @@ theorem goodSubThree_primeFormP {ℓ f : ℕ} (h : UnitaryFieldData ℓ f K) (h�
   have hσo : orderOf σ = 3 := orderOf_eq_prime hσ3 hσ1
   have hxo : orderOf x = 3 := orderOf_eq_prime hx3 (fun h0 => hxD (h0 ▸ Subgroup.one_mem _))
   obtain ⟨-, -, -, -, -, N, hN⟩ :=
-    CFSG.HardMathSupport.Lang.Coordinator.unitary_prime_semilinear_field_descent' h (le_refl 3) hne
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h (le_refl 3) hne
       Nat.prime_three (by norm_num) x hxo σ hσdef hσo
   have hc3 : c ^ 3 = 1 := hB.2 c hcB
   have hct : c t = t := hBt c hcB

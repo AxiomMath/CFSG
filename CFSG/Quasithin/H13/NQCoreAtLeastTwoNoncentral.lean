@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.NQCoreChiefChain
 public import CFSG.Quasithin.H13.NQCoreA3PushingFamily
 public import CFSG.Quasithin.H13.NQCoreAtMostOneNoncentral
 public import CFSG.Quasithin.SteinbergBSNormalSylowA3Family
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -57,8 +58,8 @@ theorem stmtCoreContainedAtLeastTwoNoncentral_holds : StmtCoreContainedAtLeastTw
         ⟨k, C, hC0, hCk, hCn, hCs, h1 rfl⟩ rfl rfl rfl
     have hback : ∀ Y : Subgroup ↥H, (Y.map H.subtype).subgroupOf H = Y := fun Y =>
       comap_map_eq_self_of_injective H.subtype_injective Y
-    have hchar : CharTwo (⊤ : Subgroup ↥H) := Wreath.charTwo_top_of_charTwo hHc
-    have hT' : IsSylowTwoOf (T.subgroupOf H) ⊤ := Layer.isSylowTwoOf_subgroupOf_top' hT
+    have hchar : CharTwo (⊤ : Subgroup ↥H) := C58.charTwo_top_of_charTwo hHc
+    have hT' : IsSylowTwoOf (T.subgroupOf H) ⊤ := isSylowTwoOf_subgroupOf_top'' hT
     have hMlt : M.subgroupOf H < ⊤ :=
       lt_top_iff_ne_top.mpr fun h => hMH.ne (le_antisymm hMH.le (subgroupOf_eq_top.mp h))
     have hTM' : T.subgroupOf H ≤ M.subgroupOf H := fun x hx =>
@@ -116,7 +117,7 @@ theorem stmtCoreContainedAtLeastTwoNoncentral_holds : StmtCoreContainedAtLeastTw
         exact hd
     have hnoChar : Campbell.NoCharNormal (R.subgroupOf H) ⊤ :=
       Wreath.noCharNormal_top_of hRH fun X hX1 hXR hXc hHX => hcontra X hXR hX1
-        (sup_le (hFR.trans (normalizer_le_normalizer_of_characteristic hXR hXc)) hHX)
+        (sup_le (hFR.trans (CFSG.normalizer_le_normalizer_of_characteristic_subgroupOf hXR hXc)) hHX)
     obtain ⟨r, L, hfam⟩ := SteinbergBS.solvable_normal_Sylow_part_commuting_A3_family hHs hchar
       hT' hTn hMlt hTM' hmax hR1 hRT' hRTn hRsyl' hnoChar
     have hK : ∀ i, IsShort2 ((L i).map H.subtype) := fun i =>

@@ -76,13 +76,13 @@ theorem tiConfig_MbarPrime_sp [(Q.subgroupOf M).Normal]
         calc V = V ⊓ conjSubgroup g⁻¹ V := heq.symm
           _ ≤ conjSubgroup g⁻¹ V := inf_le_right
       have hEqinv : conjSubgroup g⁻¹ V = V :=
-        (Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])).symm
+        (Subgroup.eq_of_le_of_card_ge hle (by rw [natCard_conjSubgroup])).symm
       have hEq : conjSubgroup g V = V := by
         calc conjSubgroup g V = conjSubgroup g (conjSubgroup g⁻¹ V) := by rw [hEqinv]
           _ = conjSubgroup (g * g⁻¹) V := conjSubgroup_conjSubgroup g g⁻¹ V
           _ = conjSubgroup (1 : Hbar M Q Z) V := by rw [mul_inv_cancel]
           _ = V := conjSubgroup_one V
-      exact (conjSubgroup_eq_self_iff).mp hEq
+      exact (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff).mp hEq
   ·
     rw [hK]
     exact (inSubgroup_pCore_two M').2.1
@@ -97,7 +97,7 @@ theorem tiConfig_MbarPrime_sp [(Q.subgroupOf M).Normal]
       Subgroup.normal_subgroupOf_of_le_normalizer hPn
     have hPp : IsPGroup 2 (P.subgroupOf M') := hP2.comap_subtype
     have hle : P.subgroupOf M' ≤ pCore 2 M' :=
-      CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hPnorm hPp
+      Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hPnorm hPp
     intro x hx
     exact Subgroup.mem_map.mpr ⟨⟨x, hP hx⟩, hle (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
   ·

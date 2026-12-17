@@ -28,17 +28,6 @@ theorem isSimple_graphFixedRootGroup_triality {ℓ d : ℕ} (hℓ : ℓ.Prime) (
     (fun c => iterateFrobenius_def ℓ d c)
   exact h
 
-theorem d4_fixed_set_eq_map_general {ℓ d : ℕ} (hℓ : ℓ.Prime) (hd : 1 ≤ d)
-    {K : Type} [Field K] (hK : Nat.card K = (ℓ ^ d) ^ 3) {Ω : Type} [Field Ω] [IsAlgClosed Ω]
-    [Algebra K Ω] (r : ℕ) (hr : r = 1 ∨ r = 2) (σ : K →+* K)
-    (hσ : ∀ c, σ c = c ^ ((ℓ ^ d) ^ r)) (Fr : Ω →+* Ω) (hFr : ∀ c, Fr c = c ^ (ℓ ^ d)) :
-    {g : ModGL TwistTag.D4.tag Ω | g ∈ adjointGroup TwistTag.D4.tag Ω ∧
-        diagramMap TwistTag.D4 Ω ^ r * Units.map (entrywiseHom Fr) g *
-          (diagramMap TwistTag.D4 Ω ^ r)⁻¹ = g} =
-      ((graphFixedRootGroup TwistTag.D4 K σ).map (baseChangeGL (algebraMap K Ω)) :
-        Set (ModGL TwistTag.D4.tag Ω)) :=
-  fixedSet_D4_eq_map_baseChangeGL hℓ hd hK r hr σ hσ Fr hFr
-
 section Equiv
 
 variable {ℓ d : ℕ} {K : Type} [Field K] {Ω : Type} [Field Ω] [Algebra K Ω] {e : ℕ}
@@ -50,7 +39,7 @@ theorem d4Res_image_d4ThetaFixed' [IsAlgClosed Ω] (hℓ : ℓ.Prime) (hd : 1 �
     (y : ModGL Tag.D4 Ω) :
     (∃ g ∈ d4ThetaFixed Ω Fr e, d4Res Ω g = y) ↔
       y ∈ (graphFixedRootGroup TwistTag.D4 K σ).map (baseChangeGL (algebraMap K Ω)) := by
-  have h := d4_fixed_set_eq_map_general hℓ hd hK e he σ hσ Fr hFr
+  have h := LieType.Chevalley.fixedSet_D4_eq_map_baseChangeGL hℓ hd hK e he σ hσ Fr hFr
   rw [d4Res_mem_fixed_iff Fr he]
   exact Set.ext_iff.1 h y
 

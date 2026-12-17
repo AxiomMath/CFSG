@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4GL62Defs
 public import CFSG.LocalAnalysis.OddStandard.AltStdSmall4GL62Code
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
 
 public section
 
@@ -9,9 +10,6 @@ namespace CFSG.OddStandard.AltStdSmall4.GL62
 
 open Code
 open scoped Matrix
-
-theorem mat_ext {M N : Matrix (Fin 6) (Fin 6) (ZMod 2)} (h : ∀ x, M *ᵥ x = N *ᵥ x) : M = N :=
-  Matrix.toLin'.injective (LinearMap.ext h)
 
 theorem mat_gN : mat 4328915976 = (gN : Matrix (Fin 6) (Fin 6) (ZMod 2)) := by decide
 
@@ -25,11 +23,6 @@ theorem dg_mul_z0 (A : GL (Fin 3) (ZMod 2)) : dg A * z₀ = z₀ * dg A := by
   refine Units.ext (mat_ext fun x => ?_)
   rw [Units.val_mul, Units.val_mul, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
   simp only [z0_mulVec', dg_mulVec', fst_append, snd_append, Matrix.mulVec_add]
-
-theorem z0_mem_B₀ : z₀ ∈ B₀ := Subgroup.mem_sup_right (Subgroup.mem_zpowers z₀)
-
-theorem dg_mem_B₀ (A : GL (Fin 3) (ZMod 2)) : dg A ∈ B₀ :=
-  Subgroup.mem_sup_left (MonoidHom.mem_range.2 ⟨A, rfl⟩)
 
 def dgZ : Subgroup (GL (Fin 6) (ZMod 2)) where
   carrier := {g | ∃ A : GL (Fin 3) (ZMod 2), g = dg A ∨ g = dg A * z₀}

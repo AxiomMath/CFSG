@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3AMLY3Gen
 public import CFSG.ClassicalInvolution.Q3.Q3AMLYEdge
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -174,7 +175,7 @@ theorem uniq_of_thinY [IsSimpleGroup G] {Ω : Set (Subgroup G)} {K J : Subgroup 
   have hne2 : e2 (MuTab.muTabElt ρ') ≠ 1 := fun h' =>
     hTT.ne_one _ (MuTab.muTabElt_mem ρ') (e2.injective (by rw [h', map_one]))
   have heq : MuTab.muTabElt ρ = MuTab.muTabElt ρ' :=
-    e2.injective (s26_z2_eq _ _ hne1 hne2)
+    e2.injective (eq_of_ne_one _ _ hne1 hne2)
   have hKeq : ρ.K = ρ'.K := (Q3T8.Asc77.MuTab.muTabElt_eq_iff hPΦ hW₁ ρ ρ').mp heq
   have hmap : modOddIn Y (exactCore3 z N) = modOddIn Y (exactCore3 z N') := by
     rw [← hρ, ← hρ']

@@ -36,6 +36,7 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
+import CFSG.Shared.LieType.Chevalley.C2E6StandardFixedData
 
 public noncomputable section
 
@@ -62,7 +63,7 @@ theorem eq_one_of_forall_commute_inl
       rw [hr, MulAut.one_apply] at h1
       calc m * γ.left = γ.left * (γ.left⁻¹ * m * γ.left) := by group
         _ = γ.left * m := by rw [← h1]
-    rw [center_stdGroup, Subgroup.mem_bot] at hc
+    rw [Existence.center_stdGroup_eq_bot, Subgroup.mem_bot] at hc
     exact SemidirectProduct.ext hc (Subtype.ext hr)
   · exfalso
     apply betaG_ne_conj γ.left⁻¹

@@ -19,7 +19,7 @@ private lemma toLin'_injective_of_unit (g : GeneralLinearGroup n K) :
     Function.Injective (Matrix.toLin' (g : Matrix n n K)) := by
   intro x y hxy
   have h := congrArg (fun z => Matrix.toLin' ((g⁻¹ : GeneralLinearGroup n K) : Matrix n n K) z) hxy
-  simpa [Matrix.toLin'_mul, ← coe_mul] using h
+  simpa [Matrix.toLin'_apply', Matrix.mulVecLin_mul, ← coe_mul] using h
 
 private lemma toLin'_surjective_of_unit (g : GeneralLinearGroup n K) :
     Function.Surjective (Matrix.toLin' (g : Matrix n n K)) := by
@@ -31,10 +31,10 @@ private lemma rootLine_finrank (x : GeneralLinearGroup n K) :
     Module.finrank K (rootLine x) = ((x : Matrix n n K) - 1).rank := by
   have h : Matrix.toLin' ((x : Matrix n n K) - 1) =
       Matrix.toLin' (x : Matrix n n K) - 1 := by
-    rw [map_sub, Matrix.toLin'_one]
+    rw [map_sub, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_one]
     ext v
     rfl
-  rw [rootLine, ← h, Matrix.rank]
+  rw [rootLine, ← h, ← finrank_range_mulVecLin]
   rfl
 
 private lemma rootLine_map_eq_neg {x : GeneralLinearGroup n K} (hx2 : x * x = 1)
@@ -43,8 +43,8 @@ private lemma rootLine_map_eq_neg {x : GeneralLinearGroup n K} (hx2 : x * x = 1)
   rcases hv with ⟨w, rfl⟩
   have hcomp : Matrix.toLin' (x : Matrix n n K)
       (Matrix.toLin' (x : Matrix n n K) w) = w := by
-    rw [← LinearMap.comp_apply, ← Matrix.toLin'_mul, ← coe_mul, hx2, coe_one,
-      Matrix.toLin'_one]
+    rw [← LinearMap.comp_apply, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← coe_mul, hx2, coe_one,
+      Matrix.mulVecLin_one]
     rfl
   rw [LinearMap.sub_apply, one_apply_eq_self, map_sub, hcomp]
   abel
@@ -77,7 +77,7 @@ private lemma two_ne_zero_of_card_ne_zero {G : Subgroup (GeneralLinearGroup n K)
     intro hc
     have hz : ((c : Matrix n n K) - 1).rank = 0 := by
       rw [hc, coe_one, sub_self]
-      exact @Matrix.rank_zero n n K _ _ hnt
+      exact Matrix.rank_zero
     rw [hcr] at hz
     exact Nat.one_ne_zero hz
   have horder : orderOf c = 2 := by
@@ -94,11 +94,12 @@ private noncomputable def lineMap (g : GeneralLinearGroup n K) (L : Submodule K 
   L.map (Matrix.toLin' (g : Matrix n n K))
 
 private lemma lineMap_one (L : Submodule K (n → K)) : lineMap 1 L = L := by
-  rw [lineMap, coe_one, Matrix.toLin'_one, Submodule.map_id]
+  rw [lineMap, coe_one, Matrix.toLin'_apply', Matrix.mulVecLin_one, Submodule.map_id]
 
 private lemma lineMap_mul (g h : GeneralLinearGroup n K) (L : Submodule K (n → K)) :
     lineMap (g * h) L = lineMap g (lineMap h L) := by
-  rw [lineMap, lineMap, lineMap, coe_mul, Matrix.toLin'_mul, Submodule.map_comp]
+  rw [lineMap, lineMap, lineMap, coe_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul, Submodule.map_comp]
+  rfl
 
 private lemma lineMap_inv_cancel (g : GeneralLinearGroup n K) (L : Submodule K (n → K)) :
     lineMap g (lineMap g⁻¹ L) = L := by
@@ -126,11 +127,14 @@ private lemma rootLine_conj (g x : GeneralLinearGroup n K) :
   let Z : (n → K) →ₗ[K] (n → K) :=
     Matrix.toLin' ((g⁻¹ : GeneralLinearGroup n K) : Matrix n n K)
   have hYZ : Y.comp Z = 1 := by
-    rw [← Matrix.toLin'_mul, ← coe_mul, mul_inv_cancel, coe_one, Matrix.toLin'_one]
+    change (g : Matrix n n K).mulVecLin.comp
+      ((g⁻¹ : GeneralLinearGroup n K) : Matrix n n K).mulVecLin = 1
+    rw [← Matrix.mulVecLin_mul, ← coe_mul, mul_inv_cancel, coe_one, Matrix.mulVecLin_one]
     ext v
     rfl
   have hprod : Matrix.toLin' (↑(g * x * g⁻¹)) = Y.comp (X.comp Z) := by
-    rw [coe_mul, coe_mul, Matrix.toLin'_mul, Matrix.toLin'_mul, LinearMap.comp_assoc]
+    rw [coe_mul, coe_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul, Matrix.mulVecLin_mul, LinearMap.comp_assoc]
+    rfl
   have h : Matrix.toLin' (↑(g * x * g⁻¹)) - 1 = Y.comp ((X - 1).comp Z) := by
     rw [hprod]
     symm
@@ -159,8 +163,8 @@ private lemma eq_one_or_eq_neg_one_of_map_eq_smul {x : GeneralLinearGroup n K}
     (hd : Matrix.toLin' (x : Matrix n n K) v = d • v) : d = 1 ∨ d = -1 := by
   have hcomp : Matrix.toLin' (x : Matrix n n K)
       (Matrix.toLin' (x : Matrix n n K) v) = v := by
-    rw [← LinearMap.comp_apply, ← Matrix.toLin'_mul, ← coe_mul, hx2, coe_one,
-      Matrix.toLin'_one]
+    rw [← LinearMap.comp_apply, Matrix.toLin'_apply', ← Matrix.mulVecLin_mul, ← coe_mul, hx2, coe_one,
+      Matrix.mulVecLin_one]
     rfl
   rw [hd, map_smul, hd] at hcomp
   have hd2 : d * d = 1 := by
@@ -311,7 +315,7 @@ private lemma lineCoeff_one {G : Subgroup (GeneralLinearGroup n K)} [Fintype G]
   change Matrix.toLin' ((1 : GeneralLinearGroup n K) : Matrix n n K)
       (lineVector G ℓ a L) =
     1 • lineVector G ℓ a (lineMap (1 : GeneralLinearGroup n K) L)
-  rw [coe_one, Matrix.toLin'_one, lineMap_one, one_smul]
+  rw [coe_one, Matrix.toLin'_apply', Matrix.mulVecLin_one, lineMap_one, one_smul]
   rfl
 
 private lemma lineCoeff_mul {G : Subgroup (GeneralLinearGroup n K)} [Fintype G]
@@ -335,7 +339,8 @@ private lemma lineCoeff_mul {G : Subgroup (GeneralLinearGroup n K)} [Fintype G]
         (Matrix.toLin' ((h : GeneralLinearGroup n K) : Matrix n n K)) := by
     change Matrix.toLin' (((g : GeneralLinearGroup n K) * (h : GeneralLinearGroup n K) :
       GeneralLinearGroup n K) : Matrix n n K) = _
-    rw [coe_mul, Matrix.toLin'_mul]
+    rw [coe_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
+    rfl
   symm
   apply lineCoeff_unique (G := G) (ℓ := ℓ) (a := a) (ha0 := ha0) (ha := ha)
     (g := g * h) hL
@@ -587,10 +592,11 @@ private lemma mul_sub_one_sq_eq_zero {G : Subgroup (GeneralLinearGroup n K)} [Fi
   have hSC : Matrix.toLin' A = S.comp C := by
     change Matrix.toLin' (((s : GeneralLinearGroup n K) * (c : GeneralLinearGroup n K) :
       GeneralLinearGroup n K) : Matrix n n K) = _
-    rw [coe_mul, Matrix.toLin'_mul]
+    rw [coe_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
+    rfl
   have hNSC : N = S.comp C - 1 := by
     dsimp only [N, Nmat]
-    rw [map_sub, hSC, Matrix.toLin'_one, Module.End.one_eq_id]
+    rw [map_sub, hSC, Matrix.toLin'_apply', Matrix.mulVecLin_one, Module.End.one_eq_id]
   have hNdecomp : N = (S - 1) + S.comp (C - 1) := by
     rw [hNSC]
     apply LinearMap.ext
@@ -634,7 +640,7 @@ private lemma mul_sub_one_sq_eq_zero {G : Subgroup (GeneralLinearGroup n K)} [Fi
     exact hNker (N v) (hNrange (LinearMap.mem_range_self N v))
   have hNmat2 : Nmat * Nmat = 0 := by
     apply (Matrix.toLin' (R := K) (m := n) (n := n)).injective
-    rw [Matrix.toLin'_mul]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_mul]
     change N.comp N = Matrix.toLin' (0 : Matrix n n K)
     rw [hNcomp, map_zero]
   simpa [Nmat, A] using hNmat2

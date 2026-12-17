@@ -26,3 +26,11 @@ open CFSG.Certificates.Native CFSG.Sporadic.Schreier.PairNative CFSG.Monster.B.C
 theorem heBlocks_eq : heBlocks = [heBlock0, heBlock1, heBlock2] := rfl
 
 end CFSG.Sporadic.HeldB
+
+end
+
+namespace CFSG.Sporadic.HeldB
+
+public theorem heBase_lt : ∀ b ∈ heBase, b < 8330 := by decide
+
+end CFSG.Sporadic.HeldB

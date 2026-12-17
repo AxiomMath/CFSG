@@ -23,7 +23,7 @@ variable {X : Type} [Group X] {n f : ℕ}
 
 theorem hasBQRank_psl (hm : CFSG.Models.LieModel X .PSL n 2 f) : HasBQRank X (n - 1) := by
   obtain ⟨⟨-, -, hn, -, -⟩, F, hF, hFfin, hcard, ⟨e⟩⟩ :=
-    CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide)
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide)
       (CFSG.StandardType.ChevTwo.blueprintLieModel_of_modelsLieModel (by decide) hm)
   have := Fintype.ofFinite F
   have : CharP F 2 :=
@@ -35,7 +35,7 @@ theorem hasBQRank_psl (hm : CFSG.Models.LieModel X .PSL n 2 f) : HasBQRank X (n 
 
 theorem hasBQRank_psu (hm : CFSG.Models.LieModel X .PSU n 2 f) : HasBQRank X (n / 2) := by
   obtain ⟨⟨-, -, hn, -⟩, F, hF, hFfin, hcard, ⟨e⟩⟩ :=
-    CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide)
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide)
       (CFSG.StandardType.ChevTwo.blueprintLieModel_of_modelsLieModel (by decide) hm)
   have := Fintype.ofFinite F
   have : CharP F 2 := charP_of_card_eq_prime_pow (f := f * 2)
@@ -46,7 +46,7 @@ theorem hasBQRank_psu (hm : CFSG.Models.LieModel X .PSU n 2 f) : HasBQRank X (n 
 
 theorem hasBQRank_psp (hm : CFSG.Models.LieModel X .PSp n 2 f) : HasBQRank X n := by
   obtain ⟨⟨-, -, hn, -⟩, F, hF, hFfin, hcard, ⟨e⟩⟩ :=
-    CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide)
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide)
       (CFSG.StandardType.ChevTwo.blueprintLieModel_of_modelsLieModel (by decide) hm)
   have := Fintype.ofFinite F
   have : CharP F 2 :=
@@ -56,7 +56,7 @@ theorem hasBQRank_psp (hm : CFSG.Models.LieModel X .PSp n 2 f) : HasBQRank X n :
 theorem hasBQRank_pomegaPlus (hm : CFSG.Models.LieModel X .POmegaPlus n 2 f) :
     HasBQRank X n := by
   obtain ⟨⟨-, -, hn⟩, F, hF, hFfin, hcard, ⟨e⟩⟩ :=
-    CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide)
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide)
       (CFSG.StandardType.ChevTwo.blueprintLieModel_of_modelsLieModel (by decide) hm)
   have := Fintype.ofFinite F
   have : CharP F 2 :=
@@ -73,7 +73,7 @@ theorem hasBQRank_pomegaMinus
     (hm : CFSG.Models.LieModel X .POmegaMinus n 2 f) :
     HasBQRank X (n - 1) := by
   obtain ⟨⟨-, -, hn⟩, F, hF, hFfin, hcard, b, c, hirr, ⟨e⟩⟩ :=
-    CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide)
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide)
       (CFSG.StandardType.ChevTwo.blueprintLieModel_of_modelsLieModel (by decide) hm)
   have := Fintype.ofFinite F
   have : CharP F 2 :=
@@ -88,7 +88,7 @@ theorem hasBQRank_pomegaMinus
 theorem hasBQUneven_psu (hn : n = 4 ∨ n = 5) (hm : CFSG.Models.LieModel X .PSU n 2 f) :
     HasBQUneven X := by
   obtain ⟨⟨-, hf, hn3, -⟩, F, hF, hFfin, hcard, ⟨e⟩⟩ :=
-    CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide)
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide)
       (CFSG.StandardType.ChevTwo.blueprintLieModel_of_modelsLieModel (by decide) hm)
   have := Fintype.ofFinite F
   have : CharP F 2 := charP_of_card_eq_prime_pow (f := f * 2)

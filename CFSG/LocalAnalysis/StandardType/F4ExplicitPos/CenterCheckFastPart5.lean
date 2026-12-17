@@ -379,7 +379,7 @@ theorem validVec_f4ColData
   · subst h0; simp only [f4ColData, ↓reduceIte]
     exact validVec_single (show p < dim Tag.F4 from hp)
   · have hk4 : k < 4 := by omega
-    have hvalid := (coeffOp_vecOf (k := k) simpleRow_F4 f4_allValid ℤ (f4GenY g) (f4GenI g)
+    have hvalid := (coeffOp_vecOf (k := k) simpleRow_F4 CertificateChecks.Batch71.f4_allValid ℤ (f4GenY g) (f4GenI g)
       hk4 (validVec_single (show p < dim Tag.F4 from hp))).2
     rwa [f4ColData_eq_coeffVec g hg k hk p] at hvalid
 

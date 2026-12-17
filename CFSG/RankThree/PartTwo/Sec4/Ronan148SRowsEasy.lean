@@ -44,7 +44,7 @@ theorem noCQOf_three : ∀ hr : (TauCeti.LieTypeIndex.reeG2 1).Valid,
   intro hr
   obtain ⟨f⟩ := CFSG.AGLEmbedding.ReeModel.nonempty_reeGamma_equiv 1 le_rfl hr
   have hcard : Nat.card RonanK432.Ree27 = 10073444472 := by
-    rw [CFSG.HardMathSupport.Lang.Coordinator.card_reeGamma_G2_eq RonanK432.card_ree27Field]
+    rw [SignalizerFunctorTheorem.CatalogBridge.card_reeGamma_G2 RonanK432.card_ree27Field]
     norm_num
   refine NoCQOf.of_card_dvd (M := 10073444472) (B := 2200) ?_ (by norm_num) (by norm_num)
     (by decide +kernel)

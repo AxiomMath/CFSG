@@ -45,7 +45,7 @@ theorem exists_normalizer_LB_not_normalizer_Z0 (h710 : Stroth710Statement)
     by_contra hall
     push Not at hall
     apply hgne
-    refine Subgroup.eq_of_le_of_card_ge (fun x hx => ?_) (by rw [card_conjSubgroup])
+    refine Subgroup.eq_of_le_of_card_ge (fun x hx => ?_) (by rw [natCard_conjSubgroup])
     rw [mem_conjSubgroup] at hx
     have h1 := hall (g⁻¹ * x * g) hx
     have e : g * (g⁻¹ * x * g) * g⁻¹ = x := by group
@@ -96,15 +96,15 @@ theorem sec7NormLB'_of_710 (h34 : Stroth34Statement) (h311a : Stroth311aStatemen
     intro x hx
     obtain ⟨hxL, hxH⟩ := Subgroup.mem_inf.mp hx
     obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) x
-    have hyH : (y : G) ∈ H0 M Z := (mk_mem_bar_iff_sec4 hQH y).mp hxH
+    have hyH : (y : G) ∈ H0 M Z := (mk_mem_bar_iff hQH y).mp hxH
     have hyL : (y : G) ∈ Subgroup.normalizer (LB M Q B : Set G) :=
-      mem_normalizer_of_mk_mem_normalizer_bar hQLB hc.LB_le_M y hxL
+      mem_normalizer_of_mk_mem_normalizer hQLB hc.LB_le_M y hxL
     have hyK : (y : G) ∈ NormH0 M Z Z0 := hle (Subgroup.mem_inf.mpr ⟨hyH, hyL⟩)
     exact ⟨hxH, mk_mem_normalizer_bar_of_normalizer hQZ0 y (Subgroup.mem_inf.mp hyK).2⟩
   have key := hconf.refined_frattini hHn (L := bar M Q (LB M Q B)) hNL hY
   have h1 : QuotientGroup.mk' (Q.subgroupOf M) ⟨ν, hνM⟩ ∈ Subgroup.normalizer
       ((bar M Q (LB M Q B) : Subgroup (Mbar M Q)) : Set (Mbar M Q)) :=
     mk_mem_normalizer_bar_of_normalizer hQLB ⟨ν, hνM⟩ hνL
-  exact hνZ (mem_normalizer_of_mk_mem_normalizer_bar hQZ0 hZ0M ⟨ν, hνM⟩ (key h1))
+  exact hνZ (mem_normalizer_of_mk_mem_normalizer hQZ0 hZ0M ⟨ν, hνM⟩ (key h1))
 
 end CFSG.RankThree.GF2n.Stroth80

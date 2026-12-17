@@ -5,6 +5,8 @@ public import CFSG.RankThree.PartTwo.Sec4.RonanK429RowVL44Blk
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowL44
 public import CFSG.RankThree.PartTwo.Sec5.Tools
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res2ProofHelpers
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.RankThree.PartTwo.Sec4.Item47Bridges
 
 public section
 
@@ -31,11 +33,11 @@ theorem centQuasi_SL4 {E : Subgroup SL4} (hE : CFSG.Assembly.IsElemAbelian 3 E)
     rw [GaloisField.card 2 2 (by norm_num)]; norm_num
   obtain ⟨g, hg⟩ := Item434AltPerm.exists_le_map_conj_of_card (P₀ := wreathW zL tL)
     (by rw [card_wreathW_L4, factorization_card_SL4]; norm_num)
-    (CFSG.RankThree.PartTwo.Sec5.isPGroup_of_isElemAbelian hE)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   have hle : E.map (MulAut.conj g⁻¹).toMonoidHom ≤ wreathW zL tL :=
     Item434AltPerm.map_conj_inv_le hg
   have hEq : E.map (MulAut.conj g⁻¹).toMonoidHom = baseA zL :=
-    eq_baseA_of_le_wreathW wreathFacts_L4 card_wreathW_L4 hle (Res423Two.isElemAbelian_map' _ hE)
+    eq_baseA_of_le_wreathW wreathFacts_L4 card_wreathW_L4 hle (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE)
       (by rw [Subgroup.card_map_of_injective (f := (MulAut.conj g⁻¹).toMonoidHom)
         (MulAut.conj g⁻¹).injective, hE27])
   have hs' : MulAut.conj g⁻¹ s ∈ baseA zL := hEq ▸ ⟨s, hs, rfl⟩
@@ -134,7 +136,7 @@ theorem noCfgS429_projSL_four_four {S : Type} [Group S] [Finite S] (hs : IsSimpl
     (hna : ∃ a b : S, a * b ≠ b * a) (φ : S ≃* projSL 4 (GaloisField 2 2)) : NoCfgS429 S := by
   set ψ : S ≃* SL4 := φ.trans KFacts.KS21.L44.equivSL with hψ
   refine noCfgS429_of_inner_quasi (N₁ := 141004800) (N₂ := 60480) (B := 13)
-    (center_eq_bot_of_simple hs hna) ?_ ?_ (by norm_num) (by norm_num) (by decide +kernel)
+    (sd_center_eq_bot_of_simple hs hna) ?_ ?_ (by norm_num) (by norm_num) (by decide +kernel)
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
     (by decide +kernel) (by decide +kernel) (by decide +kernel) (by decide +kernel)
   · intro τ h3
@@ -143,7 +145,7 @@ theorem noCfgS429_projSL_four_four {S : Type} [Group S] [Finite S] (hs : IsSimpl
       (cubeInner_of_not_three_dvd_card_outer RonanK432.not_three_dvd_card_outer_projSL4 _ h3')
   · intro E hE hE27 s hsE hs1
     apply CentQuasi.of_mulEquiv ψ
-    refine centQuasi_SL4 (E := E.map ψ.toMonoidHom) (Res423Two.isElemAbelian_map' _ hE)
+    refine centQuasi_SL4 (E := E.map ψ.toMonoidHom) (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE)
       (by rw [Subgroup.card_map_of_injective (f := ψ.toMonoidHom) ψ.injective, hE27]) ⟨s, hsE, rfl⟩ ?_
     intro h
     exact hs1 (ψ.injective (by rw [h, map_one]))

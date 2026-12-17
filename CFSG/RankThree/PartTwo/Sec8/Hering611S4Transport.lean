@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec8.Hering611S3J3
 public import CFSG.RankThree.PartTwo.Sec18.Transport
 public import CFSG.RankThree.PartTwo.Sec18.Notation
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -13,9 +14,6 @@ open Subgroup CFSG CFSG.RankThree.PartTwo.Sec18
 section Transport
 
 variable {J J' : Type} [Group J] [Group J'] (φ : J ≃* J')
-
-theorem card_comap_equiv (K : Subgroup J') : Nat.card (K.comap φ.toMonoidHom) = Nat.card K := by
-  rw [comap_equiv_eq_map_symm', card_map_of_injective φ.symm.injective]
 
 theorem isElemAbelian_comap_equiv {K : Subgroup J'} {p : ℕ} (h : CFSG.Open.IsElemAbelian p K) :
     CFSG.Open.IsElemAbelian p (K.comap φ.toMonoidHom) := by

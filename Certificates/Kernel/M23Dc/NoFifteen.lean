@@ -55,12 +55,12 @@ theorem noFifteen_of_walk (els : List Γ) {T Ti : List (List ℕ)} {tw recs : Li
       simp only [List.mem_append, or_self] at hl
       exact hlt l hl)
     rw [h5, evalL_append, evalL_append, evalL_append, evalL_append] at e
-    rw [tab_one_eq, e]
+    rw [Quasithin.A312M24.tab_one_L, e]
     simp only [← htdef, pow_succ, pow_zero, one_mul]
   have ht1 : t ≠ 1 := by
     intro e
     apply h1
-    rw [htab, e, tab_one_eq]
+    rw [htab, e, Quasithin.A312M24.tab_one_L]
   refine walkKL_noFifteen (n := 23) (hmem 1 (by omega)) (hmem 3 (by omega)) ?_ ?_ ?_ ?_ ?_
     (by decide) hw (evalL_mem (fun x hx => Subgroup.subset_closure hx) tw)
     (orderOf_eq_prime ht5 ht1) hH hm hlen

@@ -16,30 +16,6 @@ namespace CFSG.Quasithin.E2P.Asc80
 
 open Matrix
 
-theorem commutator_le_of_relIndex_eq_two {G : Type*} [Group G] {H N : Subgroup G}
-    (h : H.relIndex N = 2) : ⁅N, N⁆ ≤ H := by
-  have hi : (H.subgroupOf N).index = 2 := h
-  have : (H.subgroupOf N).Normal := Subgroup.normal_of_index_eq_two hi
-  have hcard : Nat.card (N ⧸ H.subgroupOf N) = 2 := by
-    rw [← Subgroup.index.eq_1, hi]
-  have hcomm : ∀ a b : N ⧸ H.subgroupOf N, a * b = b * a := by
-    classical
-    obtain ⟨y, hy, huniq⟩ :=
-      (Nat.card_eq_two_iff' (1 : N ⧸ H.subgroupOf N)).mp hcard
-    intro a b
-    rcases eq_or_ne a 1 with ha | ha
-    · subst ha; simp
-    rcases eq_or_ne b 1 with hb | hb
-    · subst hb; simp
-    rw [huniq a ha, huniq b hb]
-  rw [Subgroup.commutator_le]
-  intro g hg k hk
-  have key : (⟨g, hg⟩ : N) * ⟨k, hk⟩ * (⟨g, hg⟩ : N)⁻¹ * (⟨k, hk⟩ : N)⁻¹ ∈ H.subgroupOf N := by
-    rw [← QuotientGroup.eq_one_iff]
-    simp only [QuotientGroup.mk_mul, QuotientGroup.mk_inv]
-    exact mul_inv_eq_one.mpr (mul_inv_eq_iff_eq_mul.mpr (hcomm _ _))
-  exact key
-
 theorem cube_root_ne {F : Type*} [Field F] (h2 : (2 : F) ≠ 0) {i r : F} (hi : i ^ 2 = -1)
     (hr : r ^ 3 = 1) : r ≠ -1 ∧ r ≠ i ∧ r ≠ -i := by
   refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩

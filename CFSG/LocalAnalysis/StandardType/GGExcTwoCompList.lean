@@ -154,3 +154,16 @@ theorem GGTablePKnownRK.mono {R R' : ℕ → ℕ → LargeEvenLabel → LargeEve
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+open CFSG
+open CFSG.Assembly
+
+public theorem ltqS1_kacRE {lab : LargeEvenLabel} (_hΛ : LargeEvenInLambda2 lab)
+    (htag : lab.tag = .E6 ∨ lab.tag = .twE6) : GGKacRE lab 3 := by
+  refine ⟨by norm_num, by norm_num, ltqS1_three_dvd lab.n, ?_⟩
+  rcases htag with h | h
+  · exact Or.inr (Or.inl ⟨Or.inl h, Or.inl rfl⟩)
+  · exact Or.inr (Or.inl ⟨Or.inr h, Or.inl rfl⟩)
+
+end CFSG.StandardType

@@ -6,21 +6,14 @@ public import CFSG.RankThree.PartTwo.KFacts.K72Omega
 public import CFSG.RankThree.PartTwo.KFacts.K72OmegaL2
 public import CFSG.RankThree.PartTwo.KFacts.K72L3Omega
 public import CFSG.RankThree.PartTwo.KFacts.K72SylowL3
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec11
 
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo
-
-theorem isCyclic_sylow_of_mulEquiv_of_isCyclic {X Y : Type*} [Group X] [Group Y] [Finite X]
-    {p : ℕ} [Fact p.Prime] (e : X ≃* Y) (hY : ∀ S : Sylow p Y, IsCyclic S) (S : Sylow p X) :
-    IsCyclic S := by
-  have h : IsCyclic ((S : Subgroup X).map e.toMonoidHom) :=
-    hY (S.mapSurjective (f := e.toMonoidHom) e.surjective)
-  exact isCyclic_of_surjective
-    ((S : Subgroup X).equivMapOfInjective e.toMonoidHom e.injective).symm.toMonoidHom
-    (MulEquiv.surjective _)
 
 theorem ringChar_ne_three_and_four_le {p n : ℕ} [Fact p.Prime] (hp : p ≠ 3) (hn : n ≠ 0)
     (h4 : 4 ≤ p ^ n) : ringChar (GaloisField p n) ≠ 3 ∧ 4 ≤ Nat.card (GaloisField p n) := by
@@ -47,7 +40,7 @@ theorem isCyclic_sylow_three_of_isList1016 {X : Type} [Group X] [Finite X]
   · obtain ⟨n, hn, hL⟩ := hL3
     exact KFacts.isCyclic_sylow_three_of_isoLThreeMinusPi hn hL S
   · obtain ⟨K, _, _, h3, h4, ⟨e⟩⟩ := exists_mulEquiv_psl2_of_isList1016 hX hL3
-    exact isCyclic_sylow_of_mulEquiv_of_isCyclic e (KFacts.isCyclic_sylow_three_psl2 h3 h4) S
+    exact isCyclic_sylow_of_mulEquiv e (KFacts.isCyclic_sylow_three_psl2 h3 h4) S
 
 theorem center_eq_bot_of_isList1016 {X : Type} [Group X] [Finite X] (hX : Sec9.IsList1016 X) :
     Subgroup.center X = ⊥ := by
@@ -55,7 +48,7 @@ theorem center_eq_bot_of_isList1016 {X : Type} [Group X] [Finite X] (hX : Sec9.I
   · obtain ⟨n, hn, hL⟩ := hL3
     exact KFacts.center_eq_bot_of_isoLThreeMinusPi hn hL
   · obtain ⟨K, _, _, -, -, ⟨e⟩⟩ := exists_mulEquiv_psl2_of_isList1016 hX hL3
-    exact KFacts.center_eq_bot_of_mulEquiv_of_center_eq_bot e
+    exact GorensteinWalter.center_eq_bot_of_mulEquiv e
       (CFSG.GorensteinWalter.psl2_center_eq_bot K)
 
 theorem exists_pow_mul_isInnerAut_of_isList1016 {X : Type} [Group X] [Finite X]

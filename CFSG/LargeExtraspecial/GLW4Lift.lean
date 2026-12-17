@@ -3,6 +3,7 @@ module
 public import CFSG.LargeExtraspecial.GLW4Good
 public import CFSG.LargeExtraspecial.GLRElimCent
 public import CFSG.LargeExtraspecial.S3Two
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -17,37 +18,6 @@ open scoped commutatorElement
 section General
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem commutatorElement_mem_of_relIndex_le_two {H K : Subgroup G}
-    (h2 : H.relIndex K ≤ 2) {a b : G} (ha : a ∈ K) (hb : b ∈ K) : ⁅a, b⁆ ∈ H := by
-  have h0 : H.relIndex K ≠ 0 := by
-    rw [relIndex]; exact index_ne_zero_of_finite
-  rcases (show H.relIndex K = 1 ∨ H.relIndex K = 2 by omega) with h1 | h1
-  · refine relIndex_eq_one.mp h1 ?_
-    rw [commutatorElement_def]
-    exact K.mul_mem (K.mul_mem (K.mul_mem ha hb) (K.inv_mem ha)) (K.inv_mem hb)
-  · have hidx : (H.subgroupOf K).index = 2 := h1
-    have key : ⁅(⟨a, ha⟩ : K), ⟨b, hb⟩⁆ ∈ H.subgroupOf K := by
-      rw [commutatorElement_def, mul_assoc, Subgroup.mul_mem_iff_of_index_two hidx,
-        Subgroup.mul_mem_iff_of_index_two hidx, Subgroup.mul_mem_iff_of_index_two hidx,
-        Subgroup.inv_mem_iff, Subgroup.inv_mem_iff]
-    rw [mem_subgroupOf] at key
-    simpa [commutatorElement_def] using key
-
-omit [Finite G] in
-theorem mul_self_eq_one_of_mem_closure {k : Set G} (hcomm : k.Pairwise Commute)
-    (hk : ∀ x ∈ k, x * x = 1) {x : G} (hx : x ∈ closure k) : x * x = 1 := by
-  have hc := Subgroup.isMulCommutative_closure hcomm
-  induction hx using Subgroup.closure_induction with
-  | mem x hx => exact hk x hx
-  | one => exact mul_one 1
-  | mul x y hx hy ihx ihy =>
-    have hxy : x * y = y * x := congrArg Subtype.val (hc.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-    calc x * y * (x * y) = x * (y * x) * y := by group
-      _ = x * x * (y * y) := by rw [← hxy]; group
-      _ = 1 := by rw [ihx, ihy, one_mul]
-  | inv x hx ihx =>
-    rw [← _root_.mul_inv_rev, ihx, inv_one]
 
 end General
 
@@ -90,7 +60,7 @@ theorem exists_lift_commutator (e : Basis (Fin 4) (ZMod 2) C.At) {τ : G} (hτM 
     Finite.of_injective (fun f : S.Qt ≃ₗ[ZMod 2] S.Qt => (f : S.Qt → S.Qt))
       fun _ _ h => LinearEquiv.ext (congrFun h)
   have h2 := S.lemma_3_2_index hτM (by rw [pow_two]; exact hττ) (fixQt_eq_clSub e hτM hτX hττ hJ)
-  have hmem := commutatorElement_mem_of_relIndex_le_two h2 (a := a) (b := b)
+  have hmem := commutator_mem_of_relIndex_le_two h2 (a := a) (b := b)
     ⟨ha, mem_centralizer_singleton_iff.mpr haτ⟩ ⟨hb, mem_centralizer_singleton_iff.mpr hbτ⟩
   obtain ⟨⟨l, hlM⟩, hl, hle⟩ := hmem
   rw [SetLike.mem_coe, mem_subgroupOf] at hl

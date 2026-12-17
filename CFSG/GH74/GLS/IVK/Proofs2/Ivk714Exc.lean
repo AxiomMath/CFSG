@@ -20,6 +20,6 @@ theorem ivk714_d4
     : ∀ p f : ℕ, p.Prime → p ≠ 2 → 1 ≤ f → Ivk714Empty (fun X _ => LieModel X .trialityD4 0 p f) := by
   intro p f hp hp2 hf K _ _ _ hK z hz hE
   exact hE.false_of_noSmallComponent
-    (noSmallComponent_of_model_odd hp2 (chevalleyExceptionalModel_of_lieModel_D4 hK)) hz
+    (noSmallComponent_of_model_odd hp2 (Uniqueness.SU.K.R3.FamLieAux.chevalley_of_lieModel_trialityD4 hK)) hz
 
 end CFSG.GH74.GLS.IVK.Proofs2

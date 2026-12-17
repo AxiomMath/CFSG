@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7LemLE4T
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R7LemLE64
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23R8L7E4Sp6
 public import Certificates.Certificate507402
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -29,7 +30,7 @@ theorem not_hasS3Quot_of_isPGroup {E : Type} [Group E] (h : IsPGroup 2 E) : ¬ H
 
 theorem not_hasS3Quot_of_le_commutator {M : Type} [Group M] {H : Subgroup M} (h : H ≤ ⁅H, H⁆) :
     ¬ HasS3Quot ↥H :=
-  not_hasS3Quot_of_perfect (commutator_eq_top_of_perfect (le_antisymm (Subgroup.commutator_le_self H) h))
+  not_hasS3Quot_of_perfect (commutator_top_of_perfect (le_antisymm (Subgroup.commutator_le_self H) h))
 
 theorem commAll_of_forall_mem {g : Equiv.Perm (Fin 36)} {l l' : List (Equiv.Perm (Fin 36))}
     (h : commAll g l = true) (hl : ∀ x ∈ l', x ∈ l) : commAll g l' = true := by

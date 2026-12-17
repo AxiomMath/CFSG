@@ -88,46 +88,6 @@ theorem centralIndex_of_sylow [Finite S] {U : Subgroup S} (hU : IsSylowTwoOf U �
   rintro _ ⟨y, hy, rfl⟩
   rw [← map_mul, ← map_mul, Subgroup.mem_centralizer_iff.1 h1 y hy]
 
-theorem map_conj_eq_of_mem_normalizer {P : Subgroup S} {g : S}
-    (hg : g ∈ Subgroup.normalizer (P : Set S)) : P.map (MulAut.conj g).toMonoidHom = P := by
-  ext y
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact (Subgroup.mem_normalizer_iff.1 hg z).1 hz
-  · intro hy
-    refine ⟨g⁻¹ * y * g, (Subgroup.mem_normalizer_iff.1 hg _).2 ?_, ?_⟩
-    · rwa [show g * (g⁻¹ * y * g) * g⁻¹ = y by group]
-    · change g * (g⁻¹ * y * g) * g⁻¹ = y
-      group
-
-theorem relIndex_inf_centralizer_conj {P : Subgroup S} {g : S}
-    (hg : g ∈ Subgroup.normalizer (P : Set S)) (x : S) :
-    (P ⊓ Subgroup.centralizer ({g * x * g⁻¹} : Set S)).relIndex P =
-      (P ⊓ Subgroup.centralizer ({x} : Set S)).relIndex P := by
-  have h := Subgroup.relIndex_map_map_of_injective (P ⊓ Subgroup.centralizer ({x} : Set S)) P
-    (f := (MulAut.conj g).toMonoidHom) (MulAut.conj g).injective
-  rw [map_conj_inf_centralizer, map_conj_eq_of_mem_normalizer hg] at h
-  exact h
-
-theorem mem_centralizer_of_conj {P : Subgroup S} {g x : S}
-    (hg : g ∈ Subgroup.normalizer (P : Set S))
-    (h : g * x * g⁻¹ ∈ Subgroup.centralizer (P : Set S)) :
-    x ∈ Subgroup.centralizer (P : Set S) := by
-  refine Subgroup.mem_centralizer_iff.2 fun y hy => ?_
-  have h1 := Subgroup.mem_centralizer_iff.1 h (g * y * g⁻¹)
-    ((Subgroup.mem_normalizer_iff.1 hg y).1 hy)
-  have h2 : g * (y * x) * g⁻¹ = g * (x * y) * g⁻¹ := by
-    calc g * (y * x) * g⁻¹ = g * y * g⁻¹ * (g * x * g⁻¹) := by group
-      _ = g * x * g⁻¹ * (g * y * g⁻¹) := h1
-      _ = g * (x * y) * g⁻¹ := by group
-  exact mul_left_cancel (mul_right_cancel h2)
-
-theorem conj_mul_conj_comm {g a x : S} (h : a * x = x * a) :
-    g * a * g⁻¹ * (g * x * g⁻¹) = g * x * g⁻¹ * (g * a * g⁻¹) := by
-  calc g * a * g⁻¹ * (g * x * g⁻¹) = g * (a * x) * g⁻¹ := by group
-    _ = g * (x * a) * g⁻¹ := by rw [h]
-    _ = g * x * g⁻¹ * (g * a * g⁻¹) := by group
-
 theorem mul_mem_of_relIndex_le_two [Finite S] {P C : Subgroup S} (h : (P ⊓ C).relIndex P ≤ 2)
     {g g' : S} (hg : g ∈ P) (hg' : g' ∈ P) (hgC : g ∉ C) (hg'C : g' ∉ C) : g * g' ∈ C := by
   rw [Subgroup.inf_relIndex_left] at h
@@ -268,9 +228,5 @@ theorem conj_eq_of_commutator' {G : Type*} [Group G] {g h c : G} (hc : ⁅g, h�
     MulAut.conj h g = c⁻¹ * g := by
   rw [MulAut.conj_apply, ← hc, commutatorElement_def]
   group
-
-theorem conj_eq_of_commute {G : Type*} [Group G] {g h : G} (hc : Commute g h) :
-    MulAut.conj g h = h := by
-  rw [MulAut.conj_apply, hc.eq, mul_inv_cancel_right]
 
 end CFSG.Quasithin.H13.NQCat.LieCentral

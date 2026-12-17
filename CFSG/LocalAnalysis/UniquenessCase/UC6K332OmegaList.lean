@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.UniquenessCase.UC6K332WreathFrame
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLiePOmegaMatrix
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.WeakClosureLiePslNonab
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBResOrthWeir
+import CFSG.Mathlib.LinearAlgebra.LinearIndependent.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -121,6 +123,6 @@ theorem listRow_projOmega_of_blockFrame {F : Type} [Field F] [Finite F] {ι : Ty
     congr 1
     funext i
     show x (((finRotate 3)⁻¹ : Equiv.Perm (Fin 3)) i) = x (i - 1)
-    rw [Wreath.finRotate_three_inv_apply]
+    rw [finRotate_three_inv_apply]
 
 end CFSG.LocalAnalysis.UniquenessCase.UCK.K332Route

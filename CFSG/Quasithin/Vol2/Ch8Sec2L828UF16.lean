@@ -2,6 +2,7 @@ module
 
 public import Mathlib.RingTheory.Polynomial.Cyclotomic.Factorization
 public import Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
 
 public section
 
@@ -9,19 +10,8 @@ namespace CFSG.Quasithin.H13
 
 open Polynomial
 
-theorem ob5_cyc5_irred : Irreducible (cyclotomic 5 (ZMod 2)) := by
-  have hn : ¬ (2 : ℕ) ∣ 5 := by norm_num
-  refine ZMod.irreducible_of_dvd_cyclotomic_of_natDegree (p := 2) hn dvd_rfl ?_
-  rw [natDegree_cyclotomic]
-  have : orderOf (ZMod.unitOfCoprime 2 (by norm_num : Nat.Coprime 2 5)) = 4 := by
-    rw [orderOf_eq_iff (by norm_num)]
-    refine ⟨?_, fun m hm1 hm2 => ?_⟩
-    · decide
-    · interval_cases m <;> decide
-  rw [this, Nat.totient_prime (by decide : Nat.Prime 5)]
-
 theorem ob5_cyc5_card : Nat.card (AdjoinRoot (cyclotomic 5 (ZMod 2))) = 2 ^ 4 := by
-  have := Fact.mk ob5_cyc5_irred
+  have := Fact.mk irreducible_cyclotomic_five
   have hf : cyclotomic 5 (ZMod 2) ≠ 0 := (cyclotomic.monic 5 (ZMod 2)).ne_zero
   have hd : (AdjoinRoot.powerBasis hf).dim = 4 := by
     rw [AdjoinRoot.powerBasis_dim, natDegree_cyclotomic,
@@ -33,7 +23,7 @@ theorem ob5_cyc5_card : Nat.card (AdjoinRoot (cyclotomic 5 (ZMod 2))) = 2 ^ 4 :=
   rw [Module.natCard_eq_pow_finrank (K := ZMod 2), hfin, Nat.card_zmod]
 
 noncomputable def ob5_gfIso : AdjoinRoot (cyclotomic 5 (ZMod 2)) ≃ₐ[ZMod 2] GaloisField 2 4 := by
-  haveI := Fact.mk ob5_cyc5_irred
+  haveI := Fact.mk irreducible_cyclotomic_five
   exact GaloisField.algEquivGaloisField 2 4 ob5_cyc5_card
 
 noncomputable def ob5_f16Quot {W : Type} [AddCommGroup W] [Module (ZMod 2) W]

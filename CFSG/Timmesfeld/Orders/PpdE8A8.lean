@@ -1,16 +1,13 @@
 module
 
 public import CFSG.Timmesfeld.Orders.Distinct
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
 namespace CFSG.Timmesfeld.Orders
 
 open CFSG.Open
-
-private theorem ppd8_dvd_cancel {m n d : ℕ} (hn : 0 < n) (h : m * n ∣ n * d) : m ∣ d := by
-  rw [mul_comm m n] at h
-  exact Nat.dvd_of_mul_dvd_mul_left hn h
 
 private theorem ppd8_sixteen_le (n : ℕ) (hn : 1 ≤ n) : 16 ≤ 16 * n :=
   calc 16 = 16 * 1 := by ring
@@ -124,7 +121,7 @@ theorem ordA_eight_not_dvd_ordE8 {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k) :
         ⟨1, by ring⟩
     have hrE : r ∣ ordE8 (2 ^ n) := hrA.trans hdvd
     obtain ⟨a, ha, hdiv⟩ := ppd8_dvd_ordE8_factors hr (by omega) hrE
-    exact ppd8_sixteen_not_dvd_list a ha (ppd8_dvd_cancel (by omega) hdiv)
+    exact ppd8_sixteen_not_dvd_list a ha (dvd_of_mul_dvd_mul_left' (by omega) hdiv)
   · have hge : 27 ≤ 9 * k * n := ppd8_nine_le k n hk3 hn
     obtain ⟨r, hr⟩ :=
       exists_isPrimitivePrimeDivisor (by omega : 2 ≤ 9 * k * n) (by omega : 9 * k * n ≠ 6)
@@ -136,7 +133,7 @@ theorem ordA_eight_not_dvd_ordE8 {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k) :
         ⟨1, by ring⟩
     have hrE : r ∣ ordE8 (2 ^ n) := hrA.trans hdvd
     obtain ⟨a, ha, hdiv⟩ := ppd8_dvd_ordE8_factors hr (by omega) hrE
-    exact ppd8_nine_mul_not_dvd_list k a hk3 ha (ppd8_dvd_cancel (by omega) hdiv)
+    exact ppd8_nine_mul_not_dvd_list k a hk3 ha (dvd_of_mul_dvd_mul_left' (by omega) hdiv)
 
 theorem ordTwistedA_eight_not_dvd_ordE8 {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k) :
     ¬ ordTwistedA 8 (2 ^ (n * k)) ∣ ordE8 (2 ^ n) := by
@@ -156,7 +153,7 @@ theorem ordTwistedA_eight_not_dvd_ordE8 {n k : ℕ} (hn : 1 ≤ n) (hk : 2 ≤ k
     (hA.prim r (18 * k * n) hr (by omega)).mpr hzU
   have hrE : r ∣ ordE8 (2 ^ n) := hrA.trans hdvd
   obtain ⟨a, ha, hdiv⟩ := ppd8_dvd_ordE8_factors hr (by omega) hrE
-  exact ppd8_eighteen_mul_not_dvd_list k a hk ha (ppd8_dvd_cancel (by omega) hdiv)
+  exact ppd8_eighteen_mul_not_dvd_list k a hk ha (dvd_of_mul_dvd_mul_left' (by omega) hdiv)
 
 end CFSG.Timmesfeld.Orders
 

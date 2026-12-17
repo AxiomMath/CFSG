@@ -45,7 +45,7 @@ theorem exists_mem_dInter (h : Hyp51 P T M) :
     ∃ A : Subgroup (MulAut V), A ∈ dInter (offSet P) T := by
   obtain ⟨A, hA⟩ := exists_isAOff h.off
   obtain ⟨k, hkP, hk⟩ := Glauberman.exists_conj_le_of_isSylowOf h.minpar.syl
-    (isPGroup_of_isElemAbelian2 hA.2.1.2.2.1) hA.1
+    (ASVolI.burnsideKA_isPGroup_of_elemAbelian2 hA.2.1.2.2.1) hA.1
   exact ⟨conjSub k A, hA.conj hkP, hk⟩
 
 theorem hyp43 (h : Hyp51 P T M) (hV : ∀ v : V, v ^ 2 = 1) :

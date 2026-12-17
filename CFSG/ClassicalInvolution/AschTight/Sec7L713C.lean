@@ -83,17 +83,6 @@ theorem mem_or_mul_inv_mem_of_relIndex_two {A R : Subgroup G} (h2 : A.relIndex R
     have h1 : (⟨y, hy⟩ : ↥R) * (⟨x, hx⟩ : ↥R)⁻¹ ∈ A.subgroupOf R := key.mpr (iff_of_false hyA' hxA')
     exact Subgroup.mem_subgroupOf.mp h1
 
-theorem mul_self_mem_of_relIndex_two {A R : Subgroup G} (h2 : A.relIndex R = 2) {x : G}
-    (hx : x ∈ R) : x * x ∈ A := by
-  have hidx : (A.subgroupOf R).index = 2 := h2
-  exact Subgroup.mem_subgroupOf.mp (Subgroup.mul_self_mem_of_index_two hidx ⟨x, hx⟩)
-
-theorem relIndex_eq_two_of_card [Finite G] {A R : Subgroup G} (hAR : A ≤ R)
-    (hcard : Nat.card R = 2 * Nat.card A) : A.relIndex R = 2 := by
-  have h1 := Subgroup.relIndex_mul_card A R
-  rw [inf_eq_left.mpr hAR, hcard] at h1
-  exact Nat.eq_of_mul_eq_mul_right Nat.card_pos h1
-
 theorem isCoprime_two_pow_of_odd {f : ℤ} (hf : Odd f) (n : ℕ) : IsCoprime f (2 ^ n) := by
   rw [Int.isCoprime_iff_gcd_eq_one]
   have h1 : Nat.Coprime f.natAbs 2 := (Nat.coprime_two_right).mpr (Int.natAbs_odd.mpr hf)

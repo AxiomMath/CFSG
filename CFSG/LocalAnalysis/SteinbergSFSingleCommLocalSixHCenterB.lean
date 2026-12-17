@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommLocalSixHCenter
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -116,22 +118,6 @@ theorem sixH_h3_map_closure {S T : Set G} (σ : G →* G) (hT : ∀ s ∈ T, σ 
   | one => rw [map_one]; exact one_mem _
   | mul x y hx hy ihx ihy => rw [map_mul]; exact mul_mem ihx ihy
   | inv x hx ihx => rw [map_inv]; exact inv_mem ihx
-
-theorem sixH_h4_sup_cases {M : Subgroup G} {t : G} (htt : t * t = 1)
-    (ht : t ∈ normalizer (M : Set G)) {x : G} (hx : x ∈ M ⊔ zpowers t) :
-    x ∈ M ∨ ∃ v ∈ M, x = v * t := by
-  have hle : zpowers t ≤ normalizer (M : Set G) := zpowers_le.mpr ht
-  have hx' : x ∈ ((M ⊔ zpowers t : Subgroup G) : Set G) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left M (zpowers t) hle] at hx'
-  obtain ⟨v, hv, y, hy, rfl⟩ := hx'
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  show v * t ^ j ∈ M ∨ ∃ v' ∈ M, v * t ^ j = v' * t
-  rcases RootAxisTwoCore.zpow_eq_one_or_eq htt j with h | h
-  · left
-    rw [h, mul_one]
-    exact hv
-  · right
-    exact ⟨v, hv, by rw [h]⟩
 
 theorem sixH_h4_comm_form {X N : Subgroup G}
     (h : ∀ x ∈ X, ∀ y ∈ X, x⁻¹ * y⁻¹ * x * y ∈ N) :
@@ -326,10 +312,6 @@ theorem sixH_h4a_aux {x w t u : G} (hx : x⁻¹ * t⁻¹ * x * t = u) (hw : w⁻
 theorem sixH_h4a_A_le_Mhat (hS : SCSetting L K n φ t i) : A φ i ≤ Mhat φ t i i :=
   (SixF.Mhat_inf_C hS.fc i hS.ne_bot hS.eq_bot).ge.trans inf_le_left
 
-theorem sixH_h4a_K_le_Mhat (hS : SCSetting L K n φ t i) : Kc φ t i ≤ Mhat φ t i i :=
-  sup_le (sixH_h4a_A_le_Mhat hS) fun _ hx =>
-    Subgroup.mem_sup_left (sixH_h3_F_le_Mc hS (Subgroup.mem_inf.mp hx).1)
-
 theorem sixH_h4a_K_comm_U (hS : SCSetting L K n φ t i) {x : G} (hx : x ∈ Kc φ t i) :
     x⁻¹ * t⁻¹ * x * t ∈ U φ i := by
   have h := NextCores.kappa_K_mem_U hS.fc i hx
@@ -341,7 +323,7 @@ theorem sixH_h4a_comm_U_mem_K (hS : SCSetting L K n φ t i) {x : G} (hxM : x ∈
     (hxU : x⁻¹ * t⁻¹ * x * t ∈ U φ i) : x ∈ Kc φ t i := by
   obtain ⟨w, hwW, hwκ, -⟩ := RootStandard.exists_W_kappa hS.fc i (inv_mem hxU)
   have hwK : w ∈ Kc φ t i := Subgroup.mem_sup_right (FullCenterTorus.W_le_Fi hS.fc i hwW)
-  have hwM : w ∈ Mhat φ t i i := sixH_h4a_K_le_Mhat hS hwK
+  have hwM : w ∈ Mhat φ t i i := sixK_k2_aux_K_le_Mhat hS hwK
   have hw : w⁻¹ * t⁻¹ * w * t = x⁻¹ * t⁻¹ * x * t := by
     have e : w⁻¹ * t⁻¹ * w * t = (t⁻¹ * (w⁻¹ * t * w))⁻¹ := by group
     rw [e, hwκ, inv_inv]
@@ -359,7 +341,7 @@ theorem sixH_h4a_comm_U_mem_K (hS : SCSetting L K n φ t i) {x : G} (hxM : x ∈
 
 theorem sixH_h4a (hS : SCSetting L K n φ t i) (_hM2 : ∀ x ∈ Mc φ t i, x * x ∈ U φ i)
     (_h1 : H1Concl φ t i) (_h3 : H3Concl φ t i) : H4aConcl φ t i :=
-  ⟨sixH_h4a_K_le_Mhat hS, fun _ hx =>
+  ⟨sixK_k2_aux_K_le_Mhat hS, fun _ hx =>
     ⟨sixH_h4a_comm_U_mem_K hS hx, sixH_h4a_K_comm_U hS⟩⟩
 
 omit [Finite G] [Finite K] in
@@ -451,8 +433,8 @@ theorem sixH_h4_D_gen_comm (hS : SCSetting L K n φ t i) (h3 : H3Concl φ t i) {
     exact h
   · rw [Set.mem_singleton_iff.mp hb]
     exact sixH_h4a_K_comm_U hS (SetLike.mem_coe.mp ha)
-  · exact h3.1 a (sixH_h4a_K_le_Mhat hS (SetLike.mem_coe.mp ha)) b
-      (sixH_h4a_K_le_Mhat hS (SetLike.mem_coe.mp hb))
+  · exact h3.1 a (sixK_k2_aux_K_le_Mhat hS (SetLike.mem_coe.mp ha)) b
+      (sixK_k2_aux_K_le_Mhat hS (SetLike.mem_coe.mp hb))
 
 theorem sixH_h4_he2 (hS : SCSetting L K n φ t i) (h1 : H1Concl φ t i) (h3 : H3Concl φ t i) :
     ∀ x ∈ D φ t i, ∀ y ∈ D φ t i, x * y * x⁻¹ * y⁻¹ ∈ U φ i ∧ x * x ∈ U φ i := by
@@ -471,8 +453,8 @@ theorem sixH_h4_he2 (hS : SCSetting L K n φ t i) (h1 : H1Concl φ t i) (h3 : H3
     rcases ha with ha | ha
     · rw [Set.mem_singleton_iff.mp ha, SixF.t_mul_t hS.fc]
       exact one_mem _
-    · exact (sixH_h4_he1 h3 a (sixH_h4a_K_le_Mhat hS (SetLike.mem_coe.mp ha)) a
-        (sixH_h4a_K_le_Mhat hS (SetLike.mem_coe.mp ha))).2)
+    · exact (sixH_h4_he1 h3 a (sixK_k2_aux_K_le_Mhat hS (SetLike.mem_coe.mp ha)) a
+        (sixK_k2_aux_K_le_Mhat hS (SetLike.mem_coe.mp ha))).2)
   rw [hcl] at hcomm hsq
   intro x hx y hy
   exact ⟨sixH_h4_comm_form hcomm x hx y hy, hsq x hx⟩
@@ -484,7 +466,7 @@ theorem sixH_h4_classify (hS : SCSetting L K n φ t i) (h1 : H1Concl φ t i)
   by_cases hEM : E ≤ Mhat φ t i i
   · exact Or.inl hEM
   right
-  obtain ⟨x, hxE, hxM⟩ := IsConcreteLE.not_le_iff_exists.mp hEM
+  obtain ⟨x, hxE, hxM⟩ := not_le_iff_exists_mem_notMem.mp hEM
   rcases sixH_h4_P₁_cases hS (hEP hxE) with h | ⟨v, hv, rfl⟩
   · exact absurd h hxM
   intro z hz
@@ -518,7 +500,7 @@ theorem sixH_h4_not_D_le_M (hS : SCSetting L K n φ t i) : ¬ D φ t i ≤ Mhat 
   exact hS.fc.setup.t_ne_one (Subgroup.mem_bot.mp ht')
 
 theorem sixH_h4_U_le_Mhat (hS : SCSetting L K n φ t i) : U φ i ≤ Mhat φ t i i :=
-  (SixG.U_le_K i i).trans (sixH_h4a_K_le_Mhat hS)
+  (SixG.U_le_K i i).trans (sixK_k2_aux_K_le_Mhat hS)
 
 theorem sixH_h4_U_le_D (hS : SCSetting L K n φ t i) : U φ i ≤ D φ t i :=
   (SixG.U_le_K i i).trans (sixH_h4_K_le_D hS)

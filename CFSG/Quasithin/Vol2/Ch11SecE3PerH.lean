@@ -8,6 +8,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecB35C
 public import CFSG.Quasithin.Vol2.Ch11SecB35G1
 public import CFSG.Quasithin.Vol2.Ch11SecBNPSyl
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CI
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -49,7 +50,7 @@ theorem mul_comm_of_le_sup {X T B : Subgroup G} (hT : IsSylowTwoOf T X) (hBX : B
     (B : Set G) * (T : Set G) = (T : Set G) * (B : Set G) := by
   have hXO : X ≤ Subgroup.normalizer (pCoreOf 2 X : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 X
-  have hOT : pCoreOf 2 X ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hT
+  have hOT : pCoreOf 2 X ≤ T := pCoreOf_le_of_isSylowTwoOf hT
   have hle : T ⊓ Subgroup.normalizer (B : Set G) ≤
       Subgroup.normalizer (pCoreOf 2 X : Set G) := inf_le_left.trans (hT.1.trans hXO)
   have hprod := Subgroup.coe_mul_of_right_le_normalizer_left (pCoreOf 2 X)
@@ -106,7 +107,7 @@ theorem exists_hall_cartan (hE22 : E2.E22StatementC) {T M H : Subgroup G}
     (isSylowTwoOf_top_subgroupOf hS)
   have hdM : (d : E2.StarQuot X H) ∈ E2.star X H (X ⊓ K) := by
     rw [hBor]
-    exact ⟨d.2, coe_mem_normalizer hS.1 hdN⟩
+    exact ⟨d.2, OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hS.1 hdN⟩
   obtain ⟨⟨x, hxH⟩, hx, hxe⟩ := hdM
   have hxXK : x ∈ X ⊓ K := hx
   have hdvd : 2 ^ n - 1 ∣ orderOf x := by
@@ -142,8 +143,8 @@ theorem nParam_le_nPrime_of_e22 (hE22 : E2.E22StatementC) {T V M H : Subgroup G}
     rw [← Subgroup.relIndex_top_right]
     exact h322.sylow.2.2⟩
   have hTN : T ≤ Subgroup.normalizer (V : Set G) := h322.normal
-  have hTM : T ≤ M := (B2F.le_normalizer_inf Subgroup.le_normalizer
-    (B2F.le_normalizer_centralizer hTN)).trans hM.1.2
+  have hTM : T ≤ M := (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer
+    (B6.le_normalizer_centralizer hTN)).trans hM.1.2
   obtain ⟨n, hnH, B, hB, hBab, hBT, b, hb, hbo⟩ :=
     exists_hall_cartan hE22 hs hnab hK hT hTM hH hn
   have hXN : H ⊓ M ≤ Subgroup.normalizer (V : Set G) := heq.le.trans inf_le_right

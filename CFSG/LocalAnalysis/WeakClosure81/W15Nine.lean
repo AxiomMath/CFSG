@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W15NineA
 public import CFSG.LocalAnalysis.WeakClosure81.W15NineIdx
 public import CFSG.LocalAnalysis.WeakClosure81.W15EightD
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -34,7 +35,7 @@ theorem mem_M_of_conj_le (hI : NamedInputs15 G) (hS : Std15 G)
     E3.le_wClos ⟨h1, g * c⁻¹, le_rfl, E3.mQuot_self _⟩
   rw [hI.wClos_eq hS h] at h2
   have h3 : conjSubgroup V₀ (g * c⁻¹) = V₀ :=
-    Subgroup.eq_of_le_of_card_ge h2 (by rw [E3.card_conjSubgroup])
+    Subgroup.eq_of_le_of_card_ge h2 (by rw [S153E.card_conjSubgroup153])
   have h4 : g * c⁻¹ ∈ normalizer (V₀ : Set G) := conjSubgroup_eq_iff_mem_normalizer.1 h3
   rw [hH.normalizer₀] at h4
   have h5 := M.mul_mem h4 hc.1
@@ -95,7 +96,7 @@ theorem conj_comm (hI : NamedInputs15 G) (hS : Std15 G)
   have hH := h.hyp
   have hyM : y ∈ M := hle hy
   have hy2 : y * y = 1 :=
-    (isElemAbelian_conjSubgroup' hH.elemAbelian₀ g).mul_self_eq_one hy
+    (Quasithin.conjSubgroup_isElemAbelian hH.elemAbelian₀ g).mul_self_eq_one hy
   have hΔcard : Nat.card (conjSubgroup V₀ g ⊓ V : Subgroup G) ≤ 2 := by
     have h1 := h.rk_inf_conj_le_one hI hS hgM
     have hp : IsPGroup 2 (conjSubgroup V₀ g ⊓ V : Subgroup G) := hH.isPGroup.to_le inf_le_right

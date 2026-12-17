@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec4.LThreePiDiag
 import CFSG.RankThree.PartTwo.Sec4.LThreePiEigen
 import CFSG.RankThree.PartTwo.Sec6.BThreeCensusLinear
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Init.Core
 
 public section
 
@@ -52,15 +53,6 @@ theorem sum_fin_three_of_distinct {R : Type*} [AddCommMonoid R] (f : Fin 3 → R
     (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k) : ∑ l, f l = f i + f j + f k := by
   rw [univ_eq_of_distinct hij hik hjk, Finset.sum_insert (by simp [hij, hik]),
     Finset.sum_insert (by simpa using hjk), Finset.sum_singleton, add_assoc]
-
-theorem eq_or_eq_or_eq_of_distinct {i j k : Fin 3} (hij : i ≠ j) (hik : i ≠ k) (hjk : j ≠ k)
-    (l : Fin 3) : l = i ∨ l = j ∨ l = k := by
-  fin_cases i <;> fin_cases j <;> fin_cases k <;> fin_cases l <;> simp_all
-
-theorem conj_mul_conj {K : Type} [Field K] {g gi X Y : Matrix (Fin 3) (Fin 3) K}
-    (hggi : g * gi = 1) : (gi * X * g) * (gi * Y * g) = gi * (X * Y) * g := by
-  simp only [Matrix.mul_assoc]
-  rw [← Matrix.mul_assoc g gi, hggi, Matrix.one_mul]
 
 theorem false_of_two {F : Type} [Field F] [Finite F] [CharP F 2] (hq : Nat.card F % 3 = 2)
     {b : projectiveSL 3 F} (hb : orderOf b = 3) {p : ℕ} (hp : p.Prime)
@@ -225,8 +217,8 @@ theorem false_of_two {F : Type} [Field F] [Finite F] [CharP F 2] (hq : Nat.card 
       _ = 1 := by rw [hω3, h, inv_one, one_mul]
   have hdne : ∀ i k, i ≠ k → d i ≠ d k := by
     intro i k hik
-    rcases eq_or_eq_or_eq_of_distinct h12 h10 h20 i with rfl | rfl | rfl <;>
-    rcases eq_or_eq_or_eq_of_distinct h12 h10 h20 k with rfl | rfl | rfl
+    rcases cases_three h12 h10 h20 i with rfl | rfl | rfl <;>
+    rcases cases_three h12 h10 h20 k with rfl | rfl | rfl
     all_goals first
       | exact absurd rfl hik
       | (rw [hd1, hd2]; exact hv12)
@@ -246,7 +238,7 @@ theorem false_of_two {F : Type} [Field F] [Finite F] [CharP F 2] (hq : Nat.card 
     intro x
     rw [hDconj]
     simp only [hΛ]
-    rw [conj_mul_conj hggi, conj_mul_conj hggi, hcomm' x]
+    rw [Quasithin.F134.LieOdd.conj_mul_conj hggi, Quasithin.F134.LieOdd.conj_mul_conj hggi, hcomm' x]
   have hΛdiag : ∀ x, Λ x = diagonal fun i => Λ x i i := by
     intro x
     ext i k
@@ -259,7 +251,7 @@ theorem false_of_two {F : Type} [Field F] [Finite F] [CharP F 2] (hq : Nat.card 
     intro x y
     simp only [hΛ, hmul, show ∀ A C : SpecialLinearGroup (Fin 3) F, (A * C).val = A.val * C.val
       from fun _ _ => rfl, Matrix.map_mul]
-    rw [conj_mul_conj hggi]
+    rw [Quasithin.F134.LieOdd.conj_mul_conj hggi]
   have hΛ1 : Λ 1 = 1 := by
     simp only [hΛ, hone]
     rw [show (1 : SpecialLinearGroup (Fin 3) F).val = 1 from rfl,
@@ -338,7 +330,7 @@ theorem false_of_two {F : Type} [Field F] [Finite F] [CharP F 2] (hq : Nat.card 
       rw [hΛdiag x, ← diagonal_one]
       congr 1
       funext i
-      rcases eq_or_eq_or_eq_of_distinct h12 h10 h20 i with rfl | rfl | rfl
+      rcases cases_three h12 h10 h20 i with rfl | rfl | rfl
       exacts [ha, hb, hc]
     have hh' : (hx x).val.map φ = 1 := by
       calc (hx x).val.map φ = g * (gi * (hx x).val.map φ * g) * gi := by

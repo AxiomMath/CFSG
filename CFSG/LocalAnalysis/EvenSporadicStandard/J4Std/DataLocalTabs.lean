@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.J4Std.DataLocalFam
 public import CFSG.Sporadic.J4.QTRankProof
+import CFSG.Shared.Init.Data.List.Lemmas
 
 public section
 
@@ -87,7 +88,7 @@ theorem mem_fixList {i c : ℕ} : c ∈ fixList i ↔ c < 2048 ∧ actT (inv i) 
   simp [fixList, List.mem_filter, List.mem_range]
 
 theorem fixLists_getD {i : ℕ} (hi : i < nInv) : fixLists.getD i [] = fixList i := by
-  rw [fixLists, getD_of_lt (by simpa using hi), List.getElem_map, List.getElem_range]
+  rw [fixLists, KC.CF23L34.getD_lt (by simpa using hi), List.getElem_map, List.getElem_range]
 
 section Tabs
 

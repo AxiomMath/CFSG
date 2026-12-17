@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Layer54Main
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Layer54NormKernel
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoB.Shape54Good
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -46,19 +50,12 @@ theorem exists_compG_conj {c : G} (hc : c ∈ centZ z) (i : ComponentIndex ↥(c
   · rintro ⟨y, ⟨a, ha, rfl⟩, rfl⟩
     exact ⟨_, ⟨a, ha, rfl⟩, by simp [MulAut.conj_apply]⟩
 
-theorem conj_invol {H : Type*} [Group H] {t : H} (ht : t * t = 1) (q : H) :
-    t * (t * q * t⁻¹) * t⁻¹ = q := by
-  have ht' : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  rw [ht']
-  calc t * (t * q * t) * t = (t * t) * q * (t * t) := by simp only [mul_assoc]
-    _ = q := by rw [ht]; simp
-
 def conjInv {H : Type*} [Group H] (Q : Subgroup H) (t : H) (ht : t * t = 1)
     (hQ : ∀ q ∈ Q, t * q * t⁻¹ ∈ Q) : MulAut ↥Q where
   toFun q := ⟨t * q * t⁻¹, hQ q q.2⟩
   invFun q := ⟨t * q * t⁻¹, hQ q q.2⟩
-  left_inv q := Subtype.ext (conj_invol ht q)
-  right_inv q := Subtype.ext (conj_invol ht q)
+  left_inv q := Subtype.ext (conj_conj_of_sq ht q)
+  right_inv q := Subtype.ext (conj_conj_of_sq ht q)
   map_mul' a b := Subtype.ext (by simp [mul_assoc])
 
 theorem exists_noncentral_s (hodd : CFSG.Open.standardComponentOddCore ↥(centZ z) = ⊥)
@@ -74,7 +71,7 @@ theorem exists_noncentral_s (hodd : CFSG.Open.standardComponentOddCore ↥(centZ
     exact hb
   have htt : tH * tH = 1 := Subtype.ext ht
   let τ : MulAut ↥i.val := conjInv i.val tH htt hnormH
-  have hinv : Function.Involutive τ := fun q => Subtype.ext (conj_invol htt _)
+  have hinv : Function.Involutive τ := fun q => Subtype.ext (conj_conj_of_sq htt _)
   obtain ⟨x, hxnc, hxf⟩ :=
     InvolutionFixedPoints.exists_noncentral_lifted_fixed i.property.2.2 τ hinv
   rw [FixedCentralPreimage.mem_iff] at hxf
@@ -99,10 +96,10 @@ theorem mem_normPair_of_comm_mem_zpowers {s : G} (hs : s ∈ centZ z)
     exact eq_inv_mul_of_mul_eq h1
   have hmem : s * t * s⁻¹ ∈ pair z t := by
     rw [e]
-    exact mul_mem (inv_mem (mem_sup_left hc)) (mem_sup_right (mem_zpowers t))
+    exact mul_mem (inv_mem (Subgroup.mem_sup_left hc)) (Subgroup.mem_sup_right (mem_zpowers t))
   have hsz : s * z * s⁻¹ ∈ pair z t := by
     rw [mem_centralizer_singleton_iff.1 hs, mul_inv_cancel_right]
-    exact mem_sup_left (mem_zpowers z)
+    exact Subgroup.mem_sup_left (mem_zpowers z)
   exact mem_normalizer_fintype fun n hn => conj_mem_sup_of_conj_mem
     (conj_mem_zpowers_of_conj_mem hsz) (conj_mem_zpowers_of_conj_mem hmem) n hn
 
@@ -112,7 +109,7 @@ theorem Level55.card_le_two_mul_card_inf (d : Level55 G t z) {A : Subgroup G}
   by_cases hA : A ≤ centPair z t
   · rw [inf_eq_right.2 hA]
     omega
-  · obtain ⟨x, hxA, hxK⟩ := IsConcreteLE.not_le_iff_exists.1 hA
+  · obtain ⟨x, hxA, hxK⟩ := not_le_iff_exists_mem_notMem.1 hA
     have h2 := d.relIndex_centPair_eq_two hAC hAn hxA hxK
     have := Subgroup.relIndex_mul_card (H := centPair z t) (K := A)
     rw [h2] at this

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalGroups.Orthogonal.RootGroupStabilizerFour
 import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogQuadraticNormalForms
+import CFSG.Shared.RankThree.OrthogonalInvolutions.Basic_2
 
 public section
 
@@ -53,13 +54,6 @@ theorem eichlerPairProd_apply_of_polar {P : ℕ → HypPair Q} {j k : ℕ} {x : 
         (hx (j + 2 * k + 1) (by omega) (by omega)),
       ih fun i hi hi' => hx i hi (by omega)]
 
-private theorem commute_eichler_of_fix {g : V ≃ₗ[K] V}
-    (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) {u w : V} (hu : g u = u) (hw : g w = w) :
-    g * eichler Q u w = eichler Q u w * g := by
-  have hc := eichler_conj hg u w
-  rw [hu, hw] at hc
-  exact mul_inv_eq_iff_eq_mul.mp hc
-
 private theorem eichlerPairProd_commute_next {P : ℕ → HypPair Q} {r j k : ℕ}
     (hP : ∀ i i', i < r → i' < r → i ≠ i' → (P i).Orth (P i')) (hk : j + 2 * (k + 1) ≤ r) :
     eichlerPairProd P j k * eichler Q (P (j + 2 * k)).e (P (j + 2 * k + 1)).e =
@@ -69,7 +63,7 @@ private theorem eichlerPairProd_commute_next {P : ℕ → HypPair Q} {r j k : �
     intro i' hi'
     exact eichlerPairProd_apply_of_polar fun i hi1 hi2 =>
       (hP i' i (by omega) (by omega) (by omega)).ee
-  exact commute_eichler_of_fix (eichlerPairProd_mem_orthogonalGroup P j k) (hfix _ (Or.inl rfl))
+  exact SeitzReduction.OmegaPilot.eichler_commute_of_apply_eq (eichlerPairProd_mem_orthogonalGroup P j k) (hfix _ (Or.inl rfl))
     (hfix _ (Or.inr rfl))
 
 private theorem eichlerPairProd_fix_next {P : ℕ → HypPair Q} {r j k : ℕ}
@@ -102,11 +96,6 @@ private theorem commSpace_eichler_eq_span [FiniteDimensional K V]
 
 variable [CharP K 2]
 
-private theorem eichler_mul_self_of_charTwo (u w : V) : eichler Q u w * eichler Q u w = 1 := by
-  by_cases hw : polar Q u w = 0
-  · rw [eichler_mul hw hw, ← two_smul K w, CharTwo.two_eq_zero, zero_smul, eichler_zero_right]
-  · rw [eichler_of_polar_ne_zero hw, one_mul]
-
 theorem eichlerPairProd_mul_self {P : ℕ → HypPair Q} {r j k : ℕ}
     (hP : ∀ i i', i < r → i' < r → i ≠ i' → (P i).Orth (P i')) (hk : j + 2 * k ≤ r) :
     eichlerPairProd P j k * eichlerPairProd P j k = 1 := by
@@ -120,7 +109,7 @@ theorem eichlerPairProd_mul_self {P : ℕ → HypPair Q} {r j k : ℕ}
     calc s * E * (s * E) = s * (E * s) * E := by group
       _ = s * (s * E) * E := by rw [hc]
       _ = s * s * (E * E) := by group
-      _ = 1 := by rw [ih (by omega), eichler_mul_self_of_charTwo, mul_one]
+      _ = 1 := by rw [ih (by omega), eichler_mul_self_charTwo, mul_one]
 
 theorem eichler_mul_eichlerPairProd_mul_self {P : ℕ → HypPair Q} {r k : ℕ}
     (hP : ∀ i i', i < r → i' < r → i ≠ i' → (P i).Orth (P i')) (hk : 2 * k + 1 ≤ r) {a₁ : V}
@@ -133,14 +122,14 @@ theorem eichler_mul_eichlerPairProd_mul_self {P : ℕ → HypPair Q} {r k : ℕ}
     eichlerPairProd_apply_of_polar fun i hi1 hi2 => by
       rw [polar_comm]
       exact (hperp i (by omega)).1
-  have hc := commute_eichler_of_fix (eichlerPairProd_mem_orthogonalGroup P 1 k) h0 h1
+  have hc := SeitzReduction.OmegaPilot.eichler_commute_of_apply_eq (eichlerPairProd_mem_orthogonalGroup P 1 k) h0 h1
   set A := eichler Q (P 0).e a₁
   set B := eichlerPairProd P 1 k
   calc A * B * (A * B) = A * (B * A) * B := by group
     _ = A * (A * B) * B := by rw [hc]
     _ = A * A * (B * B) := by group
     _ = 1 := by
-      rw [eichler_mul_self_of_charTwo, eichlerPairProd_mul_self hP (by omega), mul_one]
+      rw [eichler_mul_self_charTwo, eichlerPairProd_mul_self hP (by omega), mul_one]
 
 omit [CharP K 2] in
 private theorem polar_commSpace_fixed {s : V ≃ₗ[K] V}
@@ -148,14 +137,6 @@ private theorem polar_commSpace_fixed {s : V ≃ₗ[K] V}
     (hy : s y = y) : polar Q x y = 0 := by
   obtain ⟨v, rfl⟩ := mem_commSpace.mp hx
   rw [polar_sub_left, ← hy, polar_map_of_mem hs, hy, sub_self]
-
-omit [CharP K 2] in
-private theorem eichler_sub_mem_span (e e' v : V) :
-    eichler Q e e' v - v ∈ Submodule.span K {e, e'} := by
-  obtain ⟨a, b, h⟩ := eichler_apply_eq_add (Q := Q) e e' v
-  rw [h, add_assoc, add_sub_cancel_left]
-  exact Submodule.add_mem _ (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
-    (Submodule.smul_mem _ _ (Submodule.subset_span (by simp)))
 
 omit [CharP K 2] in
 private theorem apply_eq_of_mem_span_pair {s : V ≃ₗ[K] V} {e e' z : V} (he : s e = e)
@@ -170,7 +151,7 @@ private theorem commSpace_mul_eichler_eq_sup {s : V ≃ₗ[K] V} {P P' : HypPair
   obtain ⟨he, hf, he', hf'⟩ := hfix
   have hdecomp : ∀ v, (s * eichler Q P.e P'.e) v - v =
       (s v - v) + (eichler Q P.e P'.e v - v) := fun v => by
-    have h := apply_eq_of_mem_span_pair he he' (eichler_sub_mem_span (Q := Q) P.e P'.e v)
+    have h := apply_eq_of_mem_span_pair he he' (eichler_sub_mem_span_pair (Q := Q) P.e P'.e v)
     rw [map_sub, sub_eq_iff_eq_add] at h
     rw [mul_apply_eq_comp, h]
     abel
@@ -196,13 +177,13 @@ private theorem commSpace_mul_eichler_eq_sup {s : V ≃ₗ[K] V} {P P' : HypPair
   · intro y hy
     obtain ⟨v, rfl⟩ := mem_commSpace.mp hy
     rw [hdecomp]
-    exact Submodule.add_mem_sup (sub_mem_commSpace s v) (eichler_sub_mem_span P.e P'.e v)
+    exact Submodule.add_mem_sup (sub_mem_commSpace s v) (eichler_sub_mem_span_pair P.e P'.e v)
   · refine sup_le ?_ hspan_le
     intro y hy
     obtain ⟨v, rfl⟩ := mem_commSpace.mp hy
     have h := sub_mem_commSpace (s * eichler Q P.e P'.e) v
     rw [hdecomp] at h
-    simpa using Submodule.sub_mem _ h (hspan_le (eichler_sub_mem_span (Q := Q) P.e P'.e v))
+    simpa using Submodule.sub_mem _ h (hspan_le (eichler_sub_mem_span_pair (Q := Q) P.e P'.e v))
 
 omit [CharP K 2] in
 private theorem disjoint_commSpace_span {s : V ≃ₗ[K] V}

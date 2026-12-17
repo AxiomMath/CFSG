@@ -26,18 +26,6 @@ private theorem frame_A_le_S {Γ : Type} [Group Γ] (fr : SFrame Γ) : fr.A ≤ 
   · exact Subgroup.subset_closure (by simp)
   · exact Subgroup.subset_closure (by simp)
 
-private theorem frame_E_le_A {Γ : Type} [Group Γ] (fr : SFrame Γ) : fr.E ≤ fr.A := by
-  rw [SFrame.E, SFrame.A, Subgroup.closure_le]
-  intro x hx
-  simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
-  rcases hx with rfl | rfl | rfl
-  · exact Subgroup.mul_mem fr.A (Subgroup.subset_closure (by simp))
-      (Subgroup.subset_closure (by simp))
-  · exact Subgroup.mul_mem fr.A
-      (Subgroup.mul_mem fr.A (Subgroup.subset_closure (by simp))
-        (Subgroup.subset_closure (by simp))) (Subgroup.subset_closure (by simp))
-  · exact Subgroup.pow_mem fr.A (Subgroup.subset_closure (by simp)) 2
-
 private theorem frame_F_le_A {Γ : Type} [Group Γ] (fr : SFrame Γ) : fr.F ≤ fr.A := by
   rw [SFrame.F, SFrame.A, Subgroup.closure_le]
   intro x hx
@@ -87,7 +75,7 @@ theorem lf18_4e_of (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥L)))
   obtain ⟨h18_1, -, -, h18E, -⟩ := h18
   obtain ⟨-, -, hSecE, -, hRegE⟩ := h18E
   have hA_norm_E : s.fr'.A ≤ Subgroup.normalizer (s.fr'.E : Set (MulAut (L ⧸ center L))) :=
-    frame_A_le_normalizer s.fr' h14 (frame_E_le_A s.fr'.toSFrame) (frame_Z_le_E s.fr'.toSFrame)
+    frame_A_le_normalizer s.fr' h14 (sframe_E_le_A s.fr'.toSFrame) (frame_Z_le_E s.fr'.toSFrame)
   have hS_le_L' : s.fr'.S ≤ innerAut (L ⧸ center L) := by
     calc s.fr'.S = normIn (innerAut (L ⧸ center L)) s.fr'.S := h18_1.2.symm
       _ ≤ innerAut (L ⧸ center L) := inf_le_left
@@ -166,7 +154,7 @@ theorem lf18_5f_of (hS : HRSetting G L) (hZ : Odd (Nat.card ↥(center ↥L)))
       normIn (innerAut (L ⧸ center L)) s.fr'.A ⊓
         normIn (innerAut (L ⧸ center L)) s.fr'.F := by
     rw [jSub_inf (L := L) (V := normIn L s.fr.A) (W := normIn L s.fr.F) inf_le_left
-        inf_le_left (zL_le_normIn (L := L) hAL),
+        inf_le_left (y7c_zL_le_normIn (L := L) hAL),
       jSub_normIn hZ hAL hA2, jSub_normIn hZ hFL hF2, jSub_self L,
       s3_jSub_A s, s3_jSub_F hS hZ s]
   have hαN : α ∈ normIn (innerAut (L ⧸ center L)) s.fr'.A ⊓

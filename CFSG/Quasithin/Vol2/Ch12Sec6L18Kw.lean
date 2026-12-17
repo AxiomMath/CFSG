@@ -6,6 +6,7 @@ public import CFSG.Quasithin.EmptyFaithful.S153MAR
 public import CFSG.Quasithin.Background.C124BlkAlt
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CK8D
 public import CFSG.Quasithin.Vol2.Ch12Sec6L18Stmt
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -20,32 +21,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Quasithin CFSG.Quasithin
 open scoped IsMulCommutative Pointwise commutatorElement
 
 namespace S126T2
-
-theorem isQuasisimple_of_simple_nc {Q : Type*} [Group Q] (hs : IsSimpleGroup Q)
-    (hnc : ∃ x y : Q, x * y ≠ y * x) : CFSG.IsQuasisimple Q := by
-  have := hs
-  have hZ : Subgroup.center Q = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨x, y, hxy⟩ := hnc
-      exact hxy ((Subgroup.mem_center_iff.1 (h ▸ Subgroup.mem_top y)) x)
-  have hperf : Group.IsPerfect Q := by
-    refine ⟨?_⟩
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Q) with h | h
-    · exfalso
-      obtain ⟨x, y, hxy⟩ := hnc
-      apply hxy
-      have : ⁅x, y⁆ ∈ commutator Q :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top x) (Subgroup.mem_top y)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at this
-      exact this
-    · exact h
-  let e : Q ⧸ Subgroup.center Q ≃* Q :=
-    (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
-  refine ⟨hperf, (MulEquiv.isSimpleGroup_congr e).2 hs, ?_⟩
-  obtain ⟨x, y, hxy⟩ := hnc
-  exact ⟨e.symm x, e.symm y, fun h => hxy (by simpa using congrArg e h)⟩
 
 end S126T2
 
@@ -82,7 +57,7 @@ theorem blockKv12618_of (h51 : AsB51) (h1222 : Stmt12_2_2)
     obtain ⟨y, hy, t, ht, hyt⟩ := hx'
     obtain ⟨j, hj⟩ := hC.sylow.2.1 ⟨t, ht⟩
     have hj' : t ^ 2 ^ j = 1 := congrArg Subtype.val hj
-    obtain ⟨y', hy', hp⟩ := A4.exists_pow_mul_eq hy (hSK ht) (2 ^ j)
+    obtain ⟨y', hy', hp⟩ := GroupTheory.CoprimeActionSupport.exists_pow_eq_mul_pow hy (hSK ht) (2 ^ j)
     refine ⟨j, ?_⟩
     rw [← hyt, hp, hj', mul_one]
     exact hy'
@@ -101,7 +76,7 @@ theorem blockKv12618_of (h51 : AsB51) (h1222 : Stmt12_2_2)
       exact hQP.trans inf_le_right
     · exact le_pCoreOf_of_le_normalizer 2 inf_le_left
         (fun k hk => Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hk,
-          B2F.le_normalizer_centralizer hKvU hk⟩)
+          B6.le_normalizer_centralizer hKvU hk⟩)
         ((pCoreOf_isPGroup 2 (Kv ⊔ S)).to_le hCKU)
   have hBU := blockU_Kv_eq h1222 h36 hD2 hD7 hC hL8.1
   set Ls := autI hUe Kv with hLs
@@ -174,7 +149,7 @@ theorem blockKv12618_of (h51 : AsB51) (h1222 : Stmt12_2_2)
       have hle := Subgroup.card_le_of_le hVU
       omega
   have hinj : Function.Injective π :=
-    FFC.injective_of_faithful_sec (FFC.altDn_faithful (by norm_num)) hπ
+    FFModel.RealizesVia.injective_of_faithful_on (FFC.altDn_faithful (by norm_num)) hπ
   have hQP : blockQ Kv ≤ pCoreOf 2 (Kv ⊔ S) :=
     le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 _).trans le_sup_left)
       (hXK.trans (normalizer_le_normalizer_pCoreOf 2 _)) (pCoreOf_isPGroup 2 _)
@@ -210,11 +185,11 @@ theorem blockKv12618_of (h51 : AsB51) (h1222 : Stmt12_2_2)
   have hchar : CharTwo Kv := by
     set N := Kv ⊓ Subgroup.centralizer ((⁅U, Kv⁆ : Subgroup G) : Set G) with hNdef
     have hKW : Kv ≤ Subgroup.normalizer ((⁅U, Kv⁆ : Subgroup G) : Set G) :=
-      le_normalizer_commutator_of_le hKvU Subgroup.le_normalizer
+      le_normalizer_commutator_of_le_normalizer₂ hKvU Subgroup.le_normalizer
     have hNn : ∀ k ∈ Kv, ∀ n ∈ N, k * n * k⁻¹ ∈ N := by
       intro k hk n hn
       refine ⟨Kv.mul_mem (Kv.mul_mem hk hn.1) (Kv.inv_mem hk), ?_⟩
-      exact (Subgroup.mem_normalizer_iff.1 (B2F.le_normalizer_centralizer hKW hk) n).1 hn.2
+      exact (Subgroup.mem_normalizer_iff.1 (B6.le_normalizer_centralizer hKW hk) n).1 hn.2
     rcases le_centralizer_or_eq_of_normal h1222 h36 hD7 hC inf_le_left hNn with h | h
     · rintro c ⟨hcK, hcC⟩
       have hcN : c ∈ N := ⟨hcK, Subgroup.centralizer_le (fun x hx => by
@@ -278,7 +253,7 @@ theorem blockKv12618_of (h51 : AsB51) (h1222 : Stmt12_2_2)
     · right
       rw [← hW'G, h]
   have hshort : IsShort2 Kv :=
-    ⟨C124.noTwoQuot_of_perfect hKp, hchar, ⟨hUQ, hU2⟩, Or.inl hC.quasisimple, hlt, hirrG⟩
+    ⟨noTwoQuotient_of_perfect hKp, hchar, ⟨hUQ, hU2⟩, Or.inl hC.quasisimple, hlt, hirrG⟩
   have hUeq : blockU Kv = ⁅U, Kv⁆ ⊔ blockZ Kv := by
     have hZU : blockZ Kv ≤ ⁅U, Kv⁆ := hZb.le.trans inf_le_left
     rw [hBU]

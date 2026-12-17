@@ -89,8 +89,8 @@ theorem exists_two_calC_sup_eq_Lp (D : Data G) {p n : ℕ} (h54 : S17.Hyp1754 D 
         (CFSG.LocalAnalysis.EvenBN.GMSK.exists_mul_ne_of_lieModel_PSU3 hB3)).1
   have hCBq : CFSG.IsQuasisimple CB := CFSG.IsQuasisimple.of_mulEquiv eCB hBq
   have hCBcomp : CFSG.IsComponent CB := ⟨hCBq, hCBn.isSubnormal⟩
-  obtain ⟨K₁, hK₁calLp, hbarK₁⟩ := s13_exists_calC_of_component (Lp D p) hCAcomp
-  obtain ⟨K₂, hK₂calLp, hbarK₂⟩ := s13_exists_calC_of_component (Lp D p) hCBcomp
+  obtain ⟨K₁, hK₁calLp, hbarK₁⟩ := UC22.uc22p21c_exists_calC_of_component (Lp D p) hCAcomp
+  obtain ⟨K₂, hK₂calLp, hbarK₂⟩ := UC22.uc22p21c_exists_calC_of_component (Lp D p) hCBcomp
   have hK₁calM : K₁ ∈ calC D.M := calC_of_calC_Lp D hK₁calLp
   have hK₂calM : K₂ ∈ calC D.M := calC_of_calC_Lp D hK₂calLp
   have hK₁leLp : K₁ ≤ Lp D p := hK₁calLp.1.le
@@ -142,13 +142,13 @@ theorem exists_two_calC_sup_eq_Lp (D : Data G) {p n : ℕ} (h54 : S17.Hyp1754 D 
   have hDnorm : Lp D p ≤ normalizer (Dsub : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hDle).1 hDsubNorm
   have hDbar : barImage (Lp D p) Dsub = ⊤ := by
-    rw [show Dsub = K₁ ⊔ K₂ from rfl, s13_barImage_sup hK₁leLp hK₂leLp,
+    rw [show Dsub = K₁ ⊔ K₂ from rfl, UC22.u4x_barImage_sup hK₁leLp hK₂leLp,
       hbarK₁, hbarK₂, hCAsup]
   have hDN : Dsub ⊔ pCoreOf 2 (Lp D p) = Lp D p := by
     have hpre := barPreimage_barImage_eq_sup_pCore (M := Lp D p) (H := Dsub) hDle
     rw [hDbar] at hpre
     have htop : barPreimage (Lp D p) (⊤ : Subgroup (Bar2 (Lp D p))) = Lp D p := by
-      refine le_antisymm (uc22p21c_barPreimage_le _ _) fun x hx => ?_
+      refine le_antisymm (s13_barPreimage_le _ _) fun x hx => ?_
       exact uc22p21c_mem_barPreimage.2 ⟨hx, Subgroup.mem_top _⟩
     rw [htop] at hpre
     simpa [CFSG.Open.pCoreOf] using hpre.symm
@@ -210,8 +210,8 @@ theorem p17_64_2_of_ctx1768 (D : Data G) {V₀ V : Subgroup G}
     rw [lp_five_eq_sup_of_ctx1768 D c hL hX0 h68, ← c.hX]
   exact ⟨alternatingGroup (Fin 5), alternatingGroup (Fin 5), inferInstance, inferInstance,
     ⟨(MulEquiv.cast (M := fun x : Subgroup G => Bar2 x) hLp).trans e⟩,
-    CFSG.Quasithin.H13.A5.lieModel_of_alternating_five (MulEquiv.refl _),
-    CFSG.Quasithin.H13.A5.lieModel_of_alternating_five (MulEquiv.refl _)⟩
+    OddStandard.Seitz77.lieModel_of_alt (MulEquiv.refl _),
+    OddStandard.Seitz77.lieModel_of_alt (MulEquiv.refl _)⟩
 
 
 theorem r19_glue_2At_of (D : Data G) {V₀ V : Subgroup G} {p : ℕ} {L : Subgroup G}

@@ -215,3 +215,33 @@ abbrev St : Type := Bool × Nat × Nat × Nat
 end CFSG.KC.KDense
 
 end
+
+namespace CFSG.KC.Trace6091
+open CFSG.KC
+open CFSG.KC.KDense
+
+public theorem selB_toNat (b : Bool) (m : Nat) : selB b.toNat m = if b then m else 0 := by
+  cases b
+  · exact Nat.zero_mul m
+  · exact Nat.one_mul m
+
+end CFSG.KC.Trace6091
+
+namespace CFSG.KC.Trace6091
+open CFSG.KC
+open CFSG.KC.KDense
+
+public theorem bitN_eq (x i : Nat) : bitN x i = (x.testBit i).toNat := by
+  rw [Nat.toNat_testBit]
+  change (x >>> i) &&& 1 = _
+  rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow]
+
+end CFSG.KC.Trace6091
+
+namespace CFSG.KC.KStep.TauAux
+open CFSG.KC
+open CFSG.KC.KDense
+
+public theorem SX_v : SX = 131072 := rfl
+
+end CFSG.KC.KStep.TauAux

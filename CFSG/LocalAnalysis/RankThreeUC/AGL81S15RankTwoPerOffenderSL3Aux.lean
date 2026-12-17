@@ -6,6 +6,7 @@ public import CFSG.Assembly.Subnormal
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.Quasithin.H13.L32AC44b
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
 
 public section
 
@@ -276,7 +277,7 @@ theorem finrank_quotient_sub_finrank_fixSub_le {K V : Type} [Group K] [AddCommGr
 theorem isQuasisimple_of_mulEquiv_sl3 {Q : Type} [Group Q] {F : Type} [Field F]
     (e : Q ≃* SL(3, F)) : CFSG.Open.IsQuasisimple Q := by
   have hperf : commutator (SpecialLinearGroup (Fin 3) F) = ⊤ :=
-    (CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect
+    (ClassicalModels.specialLinear_isPerfect_of_three_le
       (K := F) (n := 3) (by norm_num)).commutator_eq_top
   have hsimplePSL : IsSimpleGroup (Matrix.ProjectiveSpecialLinearGroup (Fin 3) F) :=
     (CFSG.LinearGroups.linear_projective_simple (K := F) (n := 3)

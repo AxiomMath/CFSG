@@ -2,6 +2,8 @@ module
 
 public import CFSG.LargeExtraspecial.AS35YSQuot
 public import CFSG.LargeExtraspecial.AS35YLSBasic
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Shared.LargeExtraspecial.AS35EFiveOne
 
 public section
 
@@ -36,7 +38,7 @@ theorem mem_commU_YS {v : S.Qt} : v ∈ commU_YS S ↔ ∀ w ∈ fixW_YS S, pola
 
 theorem polar_O_YS (x : S.O) (a b : S.Qt) :
     polar S.q ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) a) ((x : S.Qt ≃ₗ[ZMod 2] S.Qt) b) = polar S.q a b :=
-  AS35YS.polar_map_YS (fun v => TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup x.2 v) a b
+  polar_map_YL (fun v => TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup x.2 v) a b
 
 theorem fixW_YS_invariant (hst : S.Asc512Standing) {m : S.O} (hm : m ∈ S.Mbar) {w : S.Qt}
     (hw : w ∈ fixW_YS S) : (m : S.Qt ≃ₗ[ZMod 2] S.Qt) w ∈ fixW_YS S := by
@@ -94,8 +96,8 @@ theorem fixW_inf_commSpace_YS (hS : S.SixHyp) (hst : S.Asc512Standing)
   obtain ⟨_, ⟨d₁, hd₁, rfl⟩, _, ⟨e₁, he₁, rfl⟩, h4⟩ := hnd
   have h4' := AS35YL.orderOf_eq_four_of_mk_YL
     (fun _ hd _ he => orderOf_mul_le_four_YL hS hd he) hd₁ he₁ h4
-  have hA₁ := isTypeA_of_mem_DbarAsc_YL hS hd₁
-  have hA₂ := isTypeA_of_mem_DbarAsc_YL hS he₁
+  have hA₁ := AS35V.isTypeA_of_mem_DbarAsc hS hd₁
+  have hA₂ := AS35V.isTypeA_of_mem_DbarAsc hS he₁
   have hcomm : ((d₁ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) * ((e₁ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) =
       ((e₁ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) * ((d₁ : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) := by
     refine (commute_iff_of_isTypeA S.q_nondegenerate hA₁ hA₂).mpr (Or.inl fun h => ha0 ?_)
@@ -104,8 +106,8 @@ theorem fixW_inf_commSpace_YS (hS : S.SixHyp) (hst : S.Asc512Standing)
     rw [h, Submodule.mem_bot] at hmem
     exact hmem
   have hc : (d₁ : S.O) * e₁ = e₁ * d₁ := Subtype.ext hcomm
-  have hdd : (d₁ : S.O) * d₁ = 1 := mul_self_of_mem_DbarAsc_YL hd₁
-  have hee : (e₁ : S.O) * e₁ = 1 := mul_self_of_mem_DbarAsc_YL he₁
+  have hdd : (d₁ : S.O) * d₁ = 1 := asc_mul_self_of_mem hd₁
+  have hee : (e₁ : S.O) * e₁ = 1 := asc_mul_self_of_mem he₁
   have hsq : ((d₁ : S.O) * e₁) ^ 2 = 1 := by
     calc ((d₁ : S.O) * e₁) ^ 2 = d₁ * (e₁ * d₁) * e₁ := by rw [pow_two]; group
       _ = d₁ * (d₁ * e₁) * e₁ := by rw [hc]

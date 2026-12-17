@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotFieldYDescent
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotFieldYExt
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.ComponentClassification.UnbalancingLocalEvenOrthogonalComponents
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic_5
 
 public section
 
@@ -32,7 +38,7 @@ theorem commutator_top_coordinateMinus {k : Type} [Field k] [Finite k] {n : ℕ}
       (⊤ : Subgroup (matrixProjectiveDerived (coordinateQuadMinus n k (by omega) b c)))⁆ = ⊤ := by
   obtain ⟨hQ, hT⟩ := regular_coordinateQuadMinus n k b c hn hirr
   obtain ⟨hs, hnab⟩ := matrix_simple_nonabelian (by omega : 0 < 2 * n) hQ hT
-  exact E7Pilot.commutator_top_of_isSimpleGroup hnab
+  exact SignalizerFunctorTheorem.IsSectionOf.commutator_eq_top_of_simple hnab
 
 section Descent
 
@@ -47,10 +53,10 @@ theorem exists_mulEquiv_congr_eq_fieldAutT_minus {σ : K ≃+* K} (hσ : orderOf
         matrixProjectiveDerived (coordinateQuadMinus n K (by omega) b c),
       MulAut.congr Θ β = fieldAutT (coordinateQuadMinus n K (by omega) b c) σ
         (coordinateQuadMinus_fieldMap_of_fixed (by omega) hb hc) := by
-  obtain ⟨f, hf, hK⟩ := F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := K)
+  obtain ⟨f, hf, hK⟩ := spFlag_card_eq_two_pow (K := K)
   obtain ⟨hQ, hT⟩ := regular_coordinateQuadPlus n K (by omega)
   have hE := commutator_coordinateQuadPlus n K (by omega)
-  have hDp := LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD
+  have hDp := GH74.E2.isPComponent_two_of_component hD
   have hβim : β ∈ matrixProjectiveImage (coordinateQuadPlus n K) := by
     rw [CFSG.RankThree.PartOne.KCOrthogonalAut.matrixProjectiveImage_eq_top_plus K n hn]
     exact Subgroup.mem_top β
@@ -75,11 +81,11 @@ theorem exists_mulEquiv_congr_eq_fieldAutT_minus {σ : K ≃+* K} (hσ : orderOf
       apply hcj
       rw [map_pow, hz, pow_two, hβ, map_one]
     have hfree := CatLeaf.involutionCentralizersComponentFree_orthogonal (Or.inl rfl)
-      (E7Pilot.statedClassicalModel_coordinatePlus (n := n) hf hK (by omega))
+      (statedClassicalModel_coordinatePlus (n := n) hf hK (by omega))
     have heq : fixedSubgroup β = centralizer ({z} : Set _) := by
       rw [← hz]
-      exact E7Pilot.fixedSubgroup_mulAut_conj_eq z
-    exact hfree z hz2 _ (CatLeaf.isComponent_map_mulEquiv (MulEquiv.subgroupCongr heq) hD)
+      exact AschbacherComponentInvolution.fixed_conjugation_eq_centralizer z
+    exact hfree z hz2 _ (Quasithin.E6.Spor.isComponent_map_mulEquiv' (MulEquiv.subgroupCongr heq) hD)
   rcases hright with hσ1 | ⟨hord, huniqσ, -⟩
   ·
     exfalso
@@ -103,7 +109,7 @@ theorem exists_mulEquiv_congr_eq_fieldAutT_minus {σ : K ≃+* K} (hσ : orderOf
     · obtain ⟨Φ⟩ := hΦ
       exact false_of_component_of_statedSp_omega hK hf (by omega : 3 ≤ n - 1)
         ((MulEquiv.subgroupCongr heq).trans Φ) hD (Or.inr rfl) hDm
-    · exact CatLeafProof.not_isPComponent_of_isCharacteristicP hch _
+    · exact Foote5.OddLieCore.Exc.not_isPComponent_two_of_isCharacteristicP hch _
         (LocalAnalysis.ComponentInitial.isPComponent_map_of_isPComponent 2
           (MulEquiv.subgroupCongr heq) hDp)
   have hσS : σ = S.val.right := huniqσ σ hσ
@@ -121,7 +127,7 @@ theorem exists_mulEquiv_congr_eq_fieldAutT_minus {σ : K ≃+* K} (hσ : orderOf
   have hdim : Module.finrank (descentField S.val.right) (pairFix S) = 2 * n := by
     rw [hfin, Module.finrank_fin_fun]
   obtain ⟨g', hg', hk'⟩ :=
-    F4Pilot.exists_natCard_eq_two_pow_of_charTwo (K := descentField S.val.right)
+    spFlag_card_eq_two_pow (K := descentField S.val.right)
   rcases (finite_even_regular_quadratic_normal_forms (pairDescentForm hS) hQ₀).2.2.1 n
       (by omega) hdim with ⟨b', hb'⟩ | ⟨β', γ', -, hroot, b', hb'⟩
   ·
@@ -133,7 +139,7 @@ theorem exists_mulEquiv_congr_eq_fieldAutT_minus {σ : K ≃+* K} (hσ : orderOf
       ((plusBasisIsometry b' hb').trans (coordinatePlusIsometry n (descentField S.val.right)))
       hreg.1 hreg.2 (commutator_coordinateQuadPlus n (descentField S.val.right) (by omega))
     exact false_of_lieModel_omegaPlus_omegaMinus
-      (LieType.CurtisTits.lieModel_of_mulEquiv (eP.trans eM).symm
+      (LieModel.of_mulEquiv (eP.trans eM).symm
         (E7Pilot.lieModel_coordinatePlus hg' hk' (by omega))) hDm
   ·
     have hbk : b ∈ descentField S.val.right := by
@@ -204,13 +210,13 @@ theorem exists_mulEquiv_comp_eq_incl_minus {σ : F ≃+* F} (hσ : orderOf σ = 
     with hβdef
   have hβ : β * β = 1 := by rw [hβdef, ← map_mul, hτ, map_one]
   have hfix : fixedSubgroup β = (fixedSubgroup τ).map ψ₀.toMonoidHom :=
-    ExcSelector.fixedSubgroup_congr ψ₀ τ
+    CatFC.fixedSubgroup_congr_eq ψ₀ τ
   let Φ : fixedSubgroup τ ≃* fixedSubgroup β :=
     ((fixedSubgroup τ).equivMapOfInjective ψ₀.toMonoidHom ψ₀.injective).trans
       (MulEquiv.subgroupCongr hfix.symm)
-  have hD'' : CFSG.IsComponent (D'.map Φ.toMonoidHom) := CatLeaf.isComponent_map_mulEquiv Φ hD'
+  have hD'' : CFSG.IsComponent (D'.map Φ.toMonoidHom) := Quasithin.E6.Spor.isComponent_map_mulEquiv' Φ hD'
   have hD''m : LieModel (D'.map Φ.toMonoidHom) .POmegaMinus m 2 g :=
-    LieType.CurtisTits.lieModel_of_mulEquiv (D'.equivMapOfInjective Φ.toMonoidHom Φ.injective)
+    LieModel.of_mulEquiv (D'.equivMapOfInjective Φ.toMonoidHom Φ.injective)
       hD'm
   obtain ⟨Θ, hΘ⟩ := exists_mulEquiv_congr_eq_fieldAutT_minus hσ hm hb hc hirrF hβ hD'' hD''m
   set ψ₁ : Kc ≃* matrixProjectiveDerived (coordinateQuadMinus m F hm1 (b : F) (c : F)) :=

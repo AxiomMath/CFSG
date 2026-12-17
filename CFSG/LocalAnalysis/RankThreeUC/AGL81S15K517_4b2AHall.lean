@@ -11,6 +11,8 @@ public import CFSG.GroupTheory.SylowTwoEquiv
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K517_4bGenericHall
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15NoXBlockBorel2A
 public import CFSG.ClassicalGroups.Unitary.ComponentBorelUnitary
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -44,7 +46,7 @@ theorem isMulCommutative_hypBorel_quotient {p f : ℕ} {K : Type} [Field K] [Fin
     have hbig : Odd (Nat.card (Fin r → Kˣ)) := by
       have : CharP K 2 := hp ▸ h.charP
       have hKodd : Odd (Nat.card K - 1) :=
-        CFSG.ClassicalGroups.SpecialLinear.odd_card_sub_one_of_char_two
+        odd_card_sub_one
       have hunits : Nat.card Kˣ = Nat.card K - 1 := Nat.card_units K
       have hfun : Nat.card (Fin r → Kˣ) = Nat.card Kˣ ^ r := by
         rw [Nat.card_fun, Nat.card_fin]
@@ -90,7 +92,7 @@ theorem exists_hc_comap_of_isPi_ker {L Q : Type} [Group L] [Finite L] [Group Q] 
   have : Fact q.Prime := ⟨hq⟩
   refine ⟨HcQ.comap pi, ?_, ?_⟩
   · intro p hp
-    have hcard := CFSG.GroupTheory.card_comap_eq_card_ker_mul_card pi hpi HcQ
+    have hcard := Semidihedral.FixedFieldCentralizer.preimage_card pi hpi HcQ
     have hdvd : (p : ℕ) ∣ Nat.card pi.ker * Nat.card HcQ := by
       rwa [hcard] at hp
     rcases p.2.dvd_mul.mp hdvd with h1 | h1

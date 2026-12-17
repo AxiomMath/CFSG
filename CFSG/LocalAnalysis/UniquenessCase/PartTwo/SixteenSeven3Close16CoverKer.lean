@@ -16,7 +16,7 @@ theorem close16_le_center_of_isSolvable {Q : Type} [Group Q] [Finite Q]
     (hQ : CFSG.Open.rankThreeLayer (⊤ : Subgroup Q) = ⊤) {S : Subgroup Q} [hSn : S.Normal]
     (hS : Group.IsSolvable ↥S) : S ≤ Subgroup.center Q := by
   have h1 := (CFSG.LocalCores.component_solvable_centralizer hS hSn.isSubnormal).2
-  rw [CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p22u_layer_eq_rankThreeLayer_top, hQ] at h1
+  rw [P22y.layer_eq_rankThreeLayer_top, hQ] at h1
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer] at h1
   have h2 : (⊤ : Subgroup Q) ≤ centralizer (S : Set Q) := h1
   intro x hx

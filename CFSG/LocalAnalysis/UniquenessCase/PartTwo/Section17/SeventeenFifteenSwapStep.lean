@@ -7,6 +7,12 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.BarImageCalC
 public import CFSG.GroupTheory.BarImageConj
 public import CFSG.GroupTheory.SupCommute
 public import CFSG.LocalAnalysis.UniquenessCase.UC22BarLemmas
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -229,7 +235,7 @@ theorem gap17_15_barImage_inf (hC : Ctx17_6 D V₀ V L r q) (h7 : IsL2Over17 (Ba
       rw [map_mul, map_inv, hxeq]
       simp
     have hO2 : y * (x : G)⁻¹ ∈ pCoreOf 2 H :=
-      (CFSG.mem_openPCoreOf_iff ((⟨y, hyH⟩ : ↥H) * x⁻¹)).mpr hker
+      (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff ((⟨y, hyH⟩ : ↥H) * x⁻¹)).mpr hker
     have hy_eq : y = (y * (x : G)⁻¹) * (x : G) := by group
     rw [hy_eq, sup_comm]
     exact Subgroup.mul_mem_sup hO2 hxX
@@ -309,7 +315,7 @@ theorem gap17_15_barImage_inf (hC : Ctx17_6 D V₀ V L r q) (h7 : IsL2Over17 (Ba
   have h9dvd : 9 ∣ Nat.card ↥(X ⊔ pCoreOf 2 H) := by
     have hle : barImage D.M X ⊔ barImage D.M (X.map (MulAut.conj t).toMonoidHom) ≤
         barImage D.M (X ⊔ pCoreOf 2 H) := by
-      rw [← s13_barImage_sup (hXL.trans hLM) hXtM]
+      rw [← UC22.u4x_barImage_sup (hXL.trans hLM) hXtM]
       exact barImage_mono (sup_le le_sup_left hXt_le)
     calc 9 = Nat.card ↥(barImage D.M X ⊔
           barImage D.M (X.map (MulAut.conj t).toMonoidHom)) := hcard9.symm
@@ -345,7 +351,7 @@ theorem nonempty_bar2_P17_equiv_perm (hK : K_L27PermutesS3) (hC : Ctx17_6 D V₀
   have hS0syl2 : CFSG.QuasithinUnique.IsSylowTwoOf S0 L :=
     CFSG.QuasithinUnique.RankOneRecog.isSylowTwoOf_inf_of_subnormal
       (CFSG.QuasithinUnique.Setup.Lift.isSylowTwoOf_of_isSylowOf D.sylowM) hLM
-      ((CFSG.Quasithin.isSubnormal_iff_subgroupOf hLM).mp hC.memL.1)
+      ((IsSubnormal.iff_subgroupOf hLM).mp hC.memL.1)
   have hS0sylIn : IsSylowIn 2 S0 L :=
     (CFSG.ABGLocalTools.isSylowOf_iff).mp
       ((CFSG.QuasithinUnique.Setup.X6.isSylowTwoOf_iff_isSylowOf).mp hS0syl2)
@@ -401,7 +407,7 @@ theorem nonempty_bar2_P17_equiv_perm (hK : K_L27PermutesS3) (hC : Ctx17_6 D V₀
       exact ⟨x', hx', s', ⟨hs'.1, hs'L⟩, hxs⟩
     exact Set.Subset.antisymm hsub hsub'
   have hpermSub : Permutes (X.subgroupOf L) (S0.subgroupOf L) :=
-    CFSG.Quasithin.H.Tri.subgroupOf_mul_comm hXL hS0L hpermS0
+    subgroupOf_mul_comm hXL hS0L hpermS0
   have hpermbar : Permutes Xbar S0bar := CFSG.GroupTheory.map_permutes_map πL hpermSub
   have hL2odd : IsL2Odd (Bar2 L) 7 := isL2Odd_seven_of_isL2Over17_seven h7
   obtain ⟨-, -, ⟨eS3⟩, -⟩ :=
@@ -414,7 +420,7 @@ theorem nonempty_bar2_P17_equiv_perm (hK : K_L27PermutesS3) (hC : Ctx17_6 D V₀
       rw [Subgroup.subgroupOf_sup (sup_le hXL hS0L) (CFSG.LieType.BorelTits.pCoreOf_le 2 L),
         Subgroup.subgroupOf_sup hXL hS0L]
       congr 1
-      exact CFSG.Quasithin.A4.subgroupOf_map_subtype' L (CFSG.pCore 2 ↥L)
+      exact subgroupOf_subtype_map L (CFSG.pCore 2 ↥L)
     rw [hsub, Subgroup.map_sup, Subgroup.map_sup]
     have hbot : (CFSG.pCore 2 ↥L).map πL = ⊥ :=
       (Subgroup.map_eq_bot_iff (H := CFSG.pCore 2 ↥L) (f := πL)).mpr
@@ -439,11 +445,11 @@ theorem nonempty_bar2_P17_equiv_perm (hK : K_L27PermutesS3) (hC : Ctx17_6 D V₀
       rw [show (φ z : Bar2 L) = πL ⟨(z : G), hP1L z.2⟩ from rfl,
         show πL ⟨(z : G), hP1L z.2⟩ = QuotientGroup.mk ⟨(z : G), hP1L z.2⟩ from rfl,
         QuotientGroup.eq_one_iff] at h1
-      exact (CFSG.mem_openPCoreOf_iff (⟨(z : G), hP1L z.2⟩ : ↥L)).mpr h1
+      exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (⟨(z : G), hP1L z.2⟩ : ↥L)).mpr h1
     · intro hz
       have h1 : πL ⟨(z : G), hP1L z.2⟩ = 1 := by
         rw [show πL ⟨(z : G), hP1L z.2⟩ = QuotientGroup.mk ⟨(z : G), hP1L z.2⟩ from rfl]
-        exact (QuotientGroup.eq_one_iff _).mpr ((CFSG.mem_openPCoreOf_iff _).mp hz)
+        exact (QuotientGroup.eq_one_iff _).mpr ((RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mp hz)
       apply Subtype.ext
       change (φ z : Bar2 L) = 1
       rwa [show (φ z : Bar2 L) = πL ⟨(z : G), hP1L z.2⟩ from rfl]
@@ -516,7 +522,7 @@ theorem map_conj_le_sup_pCoreOf_of_mem_NTL17 (hK : K_L27PermutesS3)
     rw [map_mul, map_inv, hxeq]
     simp
   have hO2P1 : y * (x : G)⁻¹ ∈ pCoreOf 2 (P17 D X L) :=
-    (CFSG.mem_openPCoreOf_iff ((⟨y, hyP1⟩ : ↥(P17 D X L)) * x⁻¹)).mpr hker
+    (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff ((⟨y, hyP1⟩ : ↥(P17 D X L)) * x⁻¹)).mpr hker
   have hy_eq : y = (y * (x : G)⁻¹) * (x : G) := by group
   rw [hy_eq, sup_comm]
   exact Subgroup.mul_mem_sup (hO2H hO2P1) hxX
@@ -534,7 +540,7 @@ theorem gap17_15_barImage_normal (hK : K_L27PermutesS3) (hC : Ctx17_6 D V₀ V L
   have hbar_pcore : barImage H (pCoreOf 2 H) = ⊥ := by
     rw [barImage, CFSG.openPCoreOf_subgroupOf, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
   have hbar_sup_X : barImage H (X ⊔ pCoreOf 2 H) = barImage H X := by
-    rw [s13_barImage_sup (le_sup_left : X ≤ H) (CFSG.LieType.BorelTits.pCoreOf_le 2 H),
+    rw [UC22.u4x_barImage_sup (le_sup_left : X ≤ H) (CFSG.LieType.BorelTits.pCoreOf_le 2 H),
       hbar_pcore, sup_bot_eq]
   have hXtH : X.map (MulAut.conj t).toMonoidHom ≤ H := by
     intro y hy
@@ -543,7 +549,7 @@ theorem gap17_15_barImage_normal (hK : K_L27PermutesS3) (hC : Ctx17_6 D V₀ V L
       (H.inv_mem (Subgroup.mem_sup_right htT))
   have hbar_sup_Xt : barImage H (X.map (MulAut.conj t).toMonoidHom ⊔ pCoreOf 2 H) =
       barImage H (X.map (MulAut.conj t).toMonoidHom) := by
-    rw [s13_barImage_sup hXtH (CFSG.LieType.BorelTits.pCoreOf_le 2 H), hbar_pcore, sup_bot_eq]
+    rw [UC22.u4x_barImage_sup hXtH (CFSG.LieType.BorelTits.pCoreOf_le 2 H), hbar_pcore, sup_bot_eq]
   have hA_conj_le : ∀ s ∈ NTL17 D L,
       barImage H (X.map (MulAut.conj s).toMonoidHom) ≤ barImage H X := by
     intro s hs
@@ -715,7 +721,7 @@ theorem gap17_15_barImage_minimal (hK : K_L27PermutesS3) (hC : Ctx17_6 D V₀ V 
   have hAcyc : IsCyclic ↥A := isCyclic_of_prime_card hA3
   have hBcyc : IsCyclic ↥B := isCyclic_of_prime_card hB3
   have hRcomm : IsMulCommutative ↥R :=
-    CFSG.GroupTheory.isMulCommutative_sup_of_elementwise_commute hcomm
+    isMulCommutative_sup_of_elementwise_commute hcomm
       (@IsCyclic.isMulCommutative ↥A _ hAcyc) (@IsCyclic.isMulCommutative ↥B _ hBcyc)
   have hRn : R.Normal :=
     gap17_15_barImage_normal hK hC h7 h7S hXL hX3 hperm hSnorm htT htS hcoset
@@ -732,7 +738,7 @@ theorem gap17_15_barImage_minimal (hK : K_L27PermutesS3) (hC : Ctx17_6 D V₀ V 
     have hmem : d * (x : G) * d⁻¹ * (x : G) ∈ pCoreOf 2 H := hinvH (x : G) hxX
     have hmem' : (⟨d * (x : G) * d⁻¹ * (x : G), H.mul_mem
         (H.mul_mem (H.mul_mem hdH x.2) (H.inv_mem hdH)) x.2⟩ : ↥H) ∈
-        CFSG.pCore 2 ↥H := (CFSG.mem_openPCoreOf_iff _).mp hmem
+        CFSG.pCore 2 ↥H := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mp hmem
     have h1 : dQ * (QuotientGroup.mk' (CFSG.pCore 2 ↥H)) x * dQ⁻¹ =
         (QuotientGroup.mk' (CFSG.pCore 2 ↥H))
           ⟨d * (x : G) * d⁻¹, H.mul_mem (H.mul_mem hdH x.2) (H.inv_mem hdH)⟩ := by
@@ -783,7 +789,7 @@ theorem gap17_15_barImage_minimal (hK : K_L27PermutesS3) (hC : Ctx17_6 D V₀ V 
       simpa [commutatorElement_def] using hdy
     have hmem' : (⟨d * (y : G) * d⁻¹ * (y : G)⁻¹, H.mul_mem
         (H.mul_mem (H.mul_mem hdH y.2) (H.inv_mem hdH)) (H.inv_mem y.2)⟩ : ↥H) ∈
-        CFSG.pCore 2 ↥H := (CFSG.mem_openPCoreOf_iff _).mp hmem
+        CFSG.pCore 2 ↥H := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff _).mp hmem
     have h1 : dQ * (QuotientGroup.mk' (CFSG.pCore 2 ↥H)) y * dQ⁻¹ =
         (QuotientGroup.mk' (CFSG.pCore 2 ↥H))
           ⟨d * (y : G) * d⁻¹, H.mul_mem (H.mul_mem hdH y.2) (H.inv_mem hdH)⟩ := by
@@ -858,7 +864,7 @@ theorem gap17_15_barImage_minimal (hK : K_L27PermutesS3) (hC : Ctx17_6 D V₀ V 
         ((pCoreOf 2 H).subgroupOf H) = ⊥
       rw [CFSG.openPCoreOf_subgroupOf, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
     have hbar_sup_X : barImage H (X ⊔ pCoreOf 2 H) = barImage H X := by
-      rw [s13_barImage_sup (le_sup_left : X ≤ H) (CFSG.LieType.BorelTits.pCoreOf_le 2 H),
+      rw [UC22.u4x_barImage_sup (le_sup_left : X ≤ H) (CFSG.LieType.BorelTits.pCoreOf_le 2 H),
         hbar_pcore, sup_bot_eq]
     rw [show A = barImage H X from rfl, ← hbar_sup_X]
     exact Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr hle)
@@ -943,7 +949,7 @@ theorem gap17_15_barImage_minimal (hK : K_L27PermutesS3) (hC : Ctx17_6 D V₀ V 
           ((pCoreOf 2 H).subgroupOf H) = ⊥
         rw [CFSG.openPCoreOf_subgroupOf, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
       have hbar_sup_X : barImage H (X ⊔ pCoreOf 2 H) = barImage H X := by
-        rw [s13_barImage_sup (le_sup_left : X ≤ H) (CFSG.LieType.BorelTits.pCoreOf_le 2 H),
+        rw [UC22.u4x_barImage_sup (le_sup_left : X ≤ H) (CFSG.LieType.BorelTits.pCoreOf_le 2 H),
           hbar_pcore, sup_bot_eq]
       have hle : barImage H (X.map (MulAut.conj (t ^ 2)).toMonoidHom) ≤ barImage H X := by
         calc barImage H (X.map (MulAut.conj (t ^ 2)).toMonoidHom)
@@ -1028,7 +1034,7 @@ theorem gap17_15_swapStep1_holds (hK : K_L27PermutesS3) (D : Data G) {V₀ V L :
   have hAcyc : IsCyclic ↥A := isCyclic_of_prime_card hA3
   have hBcyc : IsCyclic ↥B := isCyclic_of_prime_card hB3
   have hRcomm : IsMulCommutative ↥R :=
-    CFSG.GroupTheory.isMulCommutative_sup_of_elementwise_commute hcommAB
+    isMulCommutative_sup_of_elementwise_commute hcommAB
       (@IsCyclic.isMulCommutative ↥A _ hAcyc) (@IsCyclic.isMulCommutative ↥B _ hBcyc)
   have hcommR : ∀ a ∈ R, ∀ b ∈ R, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (isMulCommutative_iff.mp hRcomm ⟨a, ha⟩ ⟨b, hb⟩)

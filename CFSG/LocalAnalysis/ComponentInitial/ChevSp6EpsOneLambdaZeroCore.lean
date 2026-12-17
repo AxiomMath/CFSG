@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneLambdaZeroNorm
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixDegree64LagrangianCompletion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public noncomputable section
 
@@ -99,9 +102,9 @@ theorem epsOne_lambda_zero_block [Finite G] {D₁ C₁ D₂ C₂ F₁ : Subgroup
   set B₀ := zpowers z ⊔ 𝒜₁ ⊔ 𝒜₂ ⊔ K₀ with hB₀def
   have hBB₀ : B = B₀ := by
     simp only [B, A, B₀, sup_assoc]
-  have hzR : z ∈ ℛ := mem_sup_right (mem_zpowers z)
+  have hzR : z ∈ ℛ := Subgroup.mem_sup_right (mem_zpowers z)
   have hzD₂ : z ∈ D₂ := hRD₂ hzR
-  have hzB₁ : z ∈ ℬ₁ := mem_sup_right (mem_zpowers z)
+  have hzB₁ : z ∈ ℬ₁ := Subgroup.mem_sup_right (mem_zpowers z)
   have hzN₁ : z ∈ 𝒩₁ := le_normalizer hzB₁
   have hzC₁ : ∀ c ∈ C₁, z * c * z⁻¹ ∈ C₁ := hC₁n z hzN₁
   have hAC₁ : 𝒜₁ ≤ C₁ := ptA_le_of_inf_eq hb φ hC₁B
@@ -120,7 +123,7 @@ theorem epsOne_lambda_zero_block [Finite G] {D₁ C₁ D₂ C₂ F₁ : Subgroup
   have hIJ : I₁ ≤ 𝒜₁ ⊓ 𝒜₂ := zpowers_ptB₁_le he hb φ hzC hz
   have hJK₀ : 𝒜₁ ⊓ 𝒜₂ ≤ K₀ := le_inf (inf_le_left.trans hAC₁) (inf_le_right.trans hA₂D)
   have hA₁c : ∀ x ∈ 𝒜₁, ∀ y ∈ 𝒜₁, x * y = y * x := fun x hx y hy =>
-    mul_comm_of_isElementaryAbelian (ptA_facts he hb hnd φ).2.1 hx hy
+    Sporadic.LySchreier.ea_comm (ptA_facts he hb hnd φ).2.1 hx hy
   have hA₁e : IsElementaryAbelian 2 𝒜₁ := (ptA_facts he hb hnd φ).2.1
   have hsqA : ∀ a ∈ 𝒜₁, a ^ 2 = 1 := fun a ha =>
     CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := 𝒜₁) a ha
@@ -182,7 +185,7 @@ theorem epsOne_lambda_zero_block [Finite G] {D₁ C₁ D₂ C₂ F₁ : Subgroup
       exact h
     · exact le_inf inf_le_left hJK₀
   have hP₁card : Nat.card P₁ = 256 := by
-    have h := natCard_sup_mul_inf hA₁NK
+    have h := card_sup_mul_card_inf_of_normalizes hA₁NK
     rw [hA₁K₀J, card_ptA_inf_radA he hb φ, (ptA_facts he hb hnd φ).2.2.1, hK₀card] at h
     change Nat.card (𝒜₁ ⊔ K₀ : Subgroup G) = 256
     omega
@@ -243,7 +246,7 @@ theorem epsOne_lambda_zero_block [Finite G] {D₁ C₁ D₂ C₂ F₁ : Subgroup
     · exact sup_le (sup_le (le_sup_left.trans le_sup_left) (le_sup_left.trans le_sup_right))
         (le_sup_right.trans le_sup_right)
   have hAcard : Nat.card A = 2048 := by
-    have h := natCard_sup_mul_inf (hP₁B₀.trans hBNP)
+    have h := card_sup_mul_card_inf_of_normalizes (hP₁B₀.trans hBNP)
     rw [hP₁P₂, hAeq, hP₁card, hPcard, hK₀card] at h
     omega
   have huniq₁ : ∀ Y : Subgroup G, Y ≤ B₀ → Nat.card Y = 256 → (∀ y ∈ Y, y ^ 2 ∈ I₁) →
@@ -254,7 +257,7 @@ theorem epsOne_lambda_zero_block [Finite G] {D₁ C₁ D₂ C₂ F₁ : Subgroup
     (K₀ := K₀) (P := P₂) (B := B₀) hν₂z hD₂A hC₂D hC₂n hDzC hνmul hνk hC₂comm hK₀C₂ rfl rfl
     hBNP hγB hK₀J
   have hD₂NB : D₂ ≤ normalizer (B₀ : Set G) := fun d hd =>
-    mem_normalizer_of_conj_mem fun x hx => by
+    mem_normalizer_of_forall fun x hx => by
       have h1 : d * x * d⁻¹ = (d * x * d⁻¹ * x⁻¹) * x := by group
       rw [h1]
       exact mul_mem (hPB (hD₂T d hd x hx)) hx
@@ -290,7 +293,7 @@ theorem epsOne_lambda_zero_block [Finite G] {D₁ C₁ D₂ C₂ F₁ : Subgroup
         Subgroup.map_sup P₁ P₂ _, hP₁map d hd, hP₂map d hd]
   have hnorm : ∀ {Q : Subgroup G}, (∀ d ∈ D₂, Q.map (MulAut.conj d).toMonoidHom = Q) →
       D₂ ≤ normalizer (Q : Set G) := fun hQ d hd =>
-    mem_normalizer_of_conj_mem fun x hx => conj_mem_of_map_conj_eq (hQ d hd) hx
+    mem_normalizer_of_forall fun x hx => conj_mem_of_map_conj_eq (hQ d hd) hx
   rw [hBB₀]
   refine ⟨hP₁c, by rw [hP₁card]; norm_num, hPc, by rw [hPcard]; norm_num,
     by rw [hAcard]; norm_num, by rw [hBcard]; norm_num, hD₂NB, hnorm hP₁map, hnorm hP₂map,
@@ -366,7 +369,7 @@ theorem epsOne_lambda_zero_kill [Finite G] {D₁ C₁ D₂ C₂ : Subgroup G}
   have hsqA : ∀ a ∈ 𝒜₁, a ^ 2 = 1 := fun a ha =>
     CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := 𝒜₁) a ha
   have hA₁c : ∀ x ∈ 𝒜₁, ∀ y ∈ 𝒜₁, x * y = y * x := fun x hx y hy =>
-    mul_comm_of_isElementaryAbelian hA₁e hx hy
+    Sporadic.LySchreier.ea_comm hA₁e hx hy
   have hK₀A' : ∀ k ∈ K₀, ∀ a ∈ 𝒜₂, k * a = a * k := by
     rw [commutator_eq_bot_iff_le_centralizer] at hK₀A
     intro k hk a ha
@@ -453,7 +456,7 @@ theorem epsOne_lambda_zero_kill [Finite G] {D₁ C₁ D₂ C₂ : Subgroup G}
   have e3 : z * k = k * z * j := by
     calc z * k = k * (z * (z⁻¹ * (k⁻¹ * z * k))) := by group
       _ = k * z * j := by rw [hkz]; group
-  have hpP : h * k ∈ P₁ := mul_mem (mem_sup_left hhA) (mem_sup_right hk)
+  have hpP : h * k ∈ P₁ := mul_mem (Subgroup.mem_sup_left hhA) (Subgroup.mem_sup_right hk)
   have hcomm : h * k * (z * q) = z * q * (h * k) := by
     symm
     calc z * q * (h * k) = z * (q * h) * k := by group

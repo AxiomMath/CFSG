@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.OddStandard.Seitz77U
 public import CFSG.LargeExtraspecial.GLRTransfer
 public import CFSG.LocalAnalysis.ComponentInitial.FieldFiniteAutomorphism
 public import Mathlib.Algebra.Order.Ring.Star
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -94,12 +99,6 @@ theorem card_fix_semilinear_sq_le {τ : RingAut F} (hτ : τ ≠ 1) (l : F) :
   obtain ⟨g, hg⟩ := hinj
   exact (Nat.pow_le_pow_left (Nat.card_le_card_of_injective g hg) 2).trans hKsq
 
-omit [Finite F] in
-theorem eq_one_of_mul_self_eq_one [CharP F 2] {x : F} (hx : x * x = 1) : x = 1 := by
-  rcases mul_self_eq_one_iff.1 hx with h | h
-  · exact h
-  · rw [h, CharTwo.neg_eq]
-
 end Field
 
 section Unip
@@ -122,11 +121,11 @@ theorem coords_eq_of_involution (α : MulAut (unipAll F)) (hα : ∀ g, α (α g
   have hl : (l : F) = 1 := by
     have h1 := hA (α (uelt 1 0 0))
     rw [hα, hA, coordA_uelt, mul_one] at h1
-    exact eq_one_of_mul_self_eq_one h1.symm
+    exact RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one h1.symm
   have hm : (m : F) = 1 := by
     have h1 := hB (α (uelt 0 1 0))
     rw [hα, hB, coordB_uelt, mul_one] at h1
-    exact eq_one_of_mul_self_eq_one h1.symm
+    exact RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one h1.symm
   exact ⟨by rw [hA, hl, one_mul], by rw [hB, hm, one_mul]⟩
 
 theorem fix_inf_radOne_le_radCenter (α : MulAut (unipAll F)) (hsw : autSwap α = true) :
@@ -309,16 +308,6 @@ open CFSG.GH74.GLS.Bg.Thompson
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem mem_ker_map_subtype_iff {T : Subgroup G} {M : Type*} [Group M] (θ : ↥T →* M) {g : G}
-    (hg : g ∈ T) : g ∈ θ.ker.map T.subtype ↔ θ ⟨g, hg⟩ = 1 := by
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    exact MonoidHom.mem_ker.mp hz
-  · intro h
-    exact ⟨⟨g, hg⟩, MonoidHom.mem_ker.mpr h, rfl⟩
-
 theorem exists_extremal_conj_mem_ker [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a)
     {T : Subgroup G} (hT : IsPGroup 2 T) (hTidx : ¬ 2 ∣ T.index) {M : Type*} [Group M]
     [IsCyclic M] [Finite M] (ψ : ↥T →* M) {u : G} (huT : u ∈ T) (hu2 : u * u = 1)
@@ -328,7 +317,7 @@ theorem exists_extremal_conj_mem_ker [IsSimpleGroup G] (hnonab : ∃ a b : G, a 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Q : Subgroup G := ψ.ker.map T.subtype with hQ
   have hmemQ : ∀ g (hg : g ∈ T), g ∈ Q ↔ ψ ⟨g, hg⟩ = 1 := fun g hg =>
-    mem_ker_map_subtype_iff ψ hg
+    mem_map_subtype_ker_iff ψ hg
   have hQT : Q ≤ T := Subgroup.map_subtype_le _
   have hQn : ∀ t ∈ T, ∀ q ∈ Q, t * q * t⁻¹ ∈ Q := by
     intro t ht q hq
@@ -386,7 +375,7 @@ theorem exists_extremal_conj_mem_ker [IsSimpleGroup G] (hnonab : ∃ a b : G, a 
       exact (QuotientGroup.eq_one_iff u).1 (Subgroup.mem_bot.1 h1)
     obtain ⟨M', hM', -⟩ := (eq_top_or_exists_le_coatom (⊥ : Subgroup (G ⧸ N))).resolve_left hbt
     have hMidx : M'.index = 2 := (IsPGroup.isCoatom_iff_index_eq_prime hNp).1 hM'
-    exact CFSG.LargeExtraspecial.GLR.index_ne_two_of_isSimpleGroup hnonab _
+    exact index_ne_two_of_isSimpleGroup hnonab _
       ((Subgroup.index_comap_of_surjective M' (f := QuotientGroup.mk' N)
         QuotientGroup.mk_surjective).trans hMidx)
   · exact ⟨x, hQT hx, (hmemQ _ (hQT hx)).1 hx, hext⟩

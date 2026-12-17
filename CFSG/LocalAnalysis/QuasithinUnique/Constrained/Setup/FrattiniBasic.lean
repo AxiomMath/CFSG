@@ -3,6 +3,7 @@ module
 public import Mathlib.GroupTheory.Frattini
 public import CFSG.GroupTheory.AbelianNormalCoprimeComplementLifting
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.Defs
+import CFSG.Mathlib.GroupTheory.Frattini
 
 public section
 
@@ -56,12 +57,6 @@ theorem frattini_quotient_frattini (G : Type*) [Group G] [Finite G] :
   rw [frattini_quotient_eq G (frattini G) le_rfl]
   rw [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
 
-theorem frattini_sylow_normal (G : Type*) [Group G] [Finite G] (p : ℕ) [Fact p.Prime]
-    (P : Sylow p (frattini G)) : (P.map (frattini G).subtype).Normal := by
-  have frattini_argument := Sylow.normalizer_sup_eq_top P
-  have normalizer_P := frattini_nongenerating frattini_argument
-  exact normalizer_eq_top_iff.mp normalizer_P
-
 theorem frattini_le_frattini_of_normal (G : Type*) [Group G] [Finite G] (N : Subgroup G)
     [N.Normal] : (frattini N).map N.subtype ≤ frattini G := by
   have hnorm : ((frattini N).map N.subtype).Normal := ConjAct.normal_of_characteristic_of_normal
@@ -85,7 +80,7 @@ theorem frattini_le_frattini_of_normal (G : Type*) [Group G] [Finite G] (N : Sub
       apply Subtype.ext
       simpa using hmn.symm
     rw [hxe]
-    exact mul_mem (mem_sup_left (by exact ⟨hm, hmN⟩)) (mem_sup_right hn')
+    exact mul_mem (Subgroup.mem_sup_left (by exact ⟨hm, hmN⟩)) (Subgroup.mem_sup_right hn')
   have h3 := frattini_nongenerating h2
   apply hnle
   intro y hy
@@ -104,15 +99,6 @@ theorem frattini_finite_properties (G : Type*) [Group G] [Finite G] :
   ⟨inferInstance, fun p _ P => frattini_sylow_normal G p P,
     fun N _ => frattini_le_frattini_of_normal G N,
     fun A _ hAΦ => frattini_quotient_eq G A hAΦ, frattini_quotient_frattini G⟩
-
-theorem frattini_map_equiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
-    (frattini X).map e.toMonoidHom = frattini Y := by
-  apply le_antisymm
-  · exact Subgroup.map_le_iff_le_comap.mpr (frattini_le_comap_frattini_of_surjective e.surjective)
-  · intro y hy
-    have h := frattini_le_comap_frattini_of_surjective (φ := e.symm.toMonoidHom)
-      e.symm.surjective hy
-    exact ⟨e.symm y, h, by simp⟩
 
 theorem exists_complement_of_frattini_eq_bot {N : Type*} [Group N] [Finite N]
     (hΦ : frattini N = ⊥) (V : Subgroup N) [V.Normal] [IsMulCommutative V] :
@@ -162,7 +148,7 @@ theorem exists_complement_of_frattini_eq_bot {N : Type*} [Group N] [Finite N]
     have hv' : m * d * m⁻¹ ∈ V := (inferInstance : V.Normal).conj_mem d hd.1 m
     have : v * (m * d) = (v * (m * d * m⁻¹)) * m := by group
     rw [this]
-    exact mul_mem (mem_sup_left (mul_mem hv hv')) (mem_sup_right ⟨hmU, hm⟩)
+    exact mul_mem (Subgroup.mem_sup_left (mul_mem hv hv')) (Subgroup.mem_sup_right ⟨hmU, hm⟩)
   have hlt : U ⊓ M < U := by
     refine lt_of_le_of_ne inf_le_left fun h => hDM ?_
     have hUM : U ≤ M := by
@@ -264,7 +250,7 @@ theorem frattini_eq_of_pCore_eq_bot {G : Type*} [Group G] [Finite G] {p : ℕ} [
       rw [frattini_quotient_eq N fN.ker (le_of_eq hker), Subgroup.map_eq_bot_iff,
         QuotientGroup.ker_mk']
       exact hker.symm.le
-    rw [← frattini_map_equiv e, h1, Subgroup.map_bot]
+    rw [← map_frattini_mulEquiv e, h1, Subgroup.map_bot]
   have hcardΦh : Nat.card (frattini (G ⧸ A)) ∣ Nat.card (frattini G) := by
     rw [hΦhat]; exact Subgroup.card_map_dvd _ _
   have hΦle : frattini G ≤ A := by

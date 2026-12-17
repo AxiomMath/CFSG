@@ -82,7 +82,7 @@ variable (hext : IsExtraspecialPGroup 2 ↥(S.QG ⊓ K))
     rw [map_mul, map_mul, map_inv]
     exact S.conj_mem_QG (ιK_mem_M S K hzK c) hx⟩
   extraspecial :=
-    CFSG.LargeExtraspecial.isExtraspecialPGroup_of_mulEquiv (QKEquiv S K hzK).symm hext
+    RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv (QKEquiv S K hzK).symm hext
   centralizer_le := by
     intro c hc
     change ιK S K hzK c ∈ S.QG

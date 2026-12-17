@@ -11,15 +11,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal
   CFSG.LieType.RootSystem CFSG.Assembly.LowTwoRank CFSG.RankThree.PartTwo.Sec21
 
-private theorem ggOIGI_isPGroup_pCoreOf {G : Type} [Group G] (p : ℕ) (H : Subgroup G) :
-    IsPGroup p (pCoreOf p H) :=
-  (pCore_isPGroup (p := p) (G := H)).map H.subtype
-
-private theorem ggOIGI_pCoreOf_le_self {G : Type} [Group G] (p : ℕ) (H : Subgroup G) :
-    pCoreOf p H ≤ H := by
-  rintro _ ⟨h, -, rfl⟩
-  exact h.2
-
 private theorem ggOIGI_conj_mem_pCoreOf {G : Type} [Group G] {p : ℕ} {H : Subgroup G}
     {x z : G} (hx : x ∈ pCoreOf p H)
     (hz : z ∈ H) : z * x * z⁻¹ ∈ pCoreOf p H := by
@@ -43,7 +34,7 @@ theorem xi_of_outer_involution {G : Type} [Group G] [Finite G] {M G₀ E₀ : Su
     GGOTwoXi M E₀ b := by
   classical
   set R := pCoreOf 2 (M ⊓ Subgroup.centralizer {b}) with hRdef
-  have hRM : R ≤ M := (ggOIGI_pCoreOf_le_self 2 _).trans inf_le_left
+  have hRM : R ≤ M := (LocalAnalysis.RankThreeUC.Section5.uc59_pCoreOf_le 2 _).trans inf_le_left
   have hrM : r ∈ M := hRM hr
   have hr1 : r ≠ 1 := by
     rintro rfl
@@ -54,7 +45,7 @@ theorem xi_of_outer_involution {G : Type} [Group G] [Finite G] {M G₀ E₀ : Su
     rw [hRG₀, Subgroup.mem_bot] at this
     exact hr1 this
   have hRcard : Nat.card R ≤ 2 := by
-    have h := hOut R hRM (ggOIGI_isPGroup_pCoreOf 2 _)
+    have h := hOut R hRM (ASVolI.burnsideI25b_pCoreOf_isPGroup 2 _)
     have hbot : G₀.subgroupOf R = ⊥ := by
       rw [eq_bot_iff]
       intro x hx
@@ -73,8 +64,8 @@ theorem xi_of_outer_involution {G : Type} [Group G] [Finite G] {M G₀ E₀ : Su
     exact Subgroup.centralizer_le hE₀ (hRC hr)
   ·
     set P := pCoreOf 2 (M ⊓ Subgroup.centralizer {r}) with hPdef
-    have hPle : P ≤ M ⊓ Subgroup.centralizer {r} := ggOIGI_pCoreOf_le_self 2 _
-    have hP2 : IsPGroup 2 P := ggOIGI_isPGroup_pCoreOf 2 _
+    have hPle : P ≤ M ⊓ Subgroup.centralizer {r} := LocalAnalysis.RankThreeUC.Section5.uc59_pCoreOf_le 2 _
+    have hP2 : IsPGroup 2 P := ASVolI.burnsideI25b_pCoreOf_isPGroup 2 _
     have hPG₀ : P ⊓ G₀ = ⊥ := by
       refine hO2 (P ⊓ G₀) ?_ (hP2.to_le inf_le_left) ?_
       · exact fun x hx => ⟨hx.2, (hPle hx.1).2⟩
@@ -187,8 +178,8 @@ theorem ggOuterInvAt_of_graphInv
   have hO2 := h2 G p B Bs x L D J n f ψ hctx s1 b hb hb1
   obtain ⟨hRG₀, hRC⟩ := ggR_inf_ggG0_eq_bot_of_diagInner hd hctx s1 hO2
   have hE₀ := ggE0_le_ggG0_inf_centralizer_of_diagInner hd hctx s1 hm hEC
-  have hrM : r ∈ ggM p B x L D J := (ggOIGI_pCoreOf_le_self 2 _ hr).1
-  have hrb : r ∈ Subgroup.centralizer {b} := (ggOIGI_pCoreOf_le_self 2 _ hr).2
+  have hrM : r ∈ ggM p B x L D J := (LocalAnalysis.RankThreeUC.Section5.uc59_pCoreOf_le 2 _ hr).1
+  have hrb : r ∈ Subgroup.centralizer {b} := (LocalAnalysis.RankThreeUC.Section5.uc59_pCoreOf_le 2 _ hr).2
   have hrG₀ : r ∉ ggG0 p B x L D J := by
     intro h
     have : r ∈ pCoreOf 2 (ggM p B x L D J ⊓ Subgroup.centralizer {b}) ⊓ ggG0 p B x L D J :=

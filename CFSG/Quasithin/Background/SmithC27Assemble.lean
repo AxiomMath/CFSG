@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.SmithC27AltMain
 public import CFSG.Quasithin.Background.SmithC27L2
 public import CFSG.Quasithin.H13.VolIC129Holds
 public import CFSG.Quasithin.EmptyFaithfulMultiple.TheoremEB51
+import CFSG.Shared.Quasithin.H13.VolII16SL3
 
 public section
 
@@ -46,7 +47,7 @@ theorem asc27Statement_of_residue
     (hres : ∀ (G : Type) [Group G] [Finite G], SmithC27.ASC27Residue G) :
     ∀ (G : Type) [Group G] [Finite G], ASC27Statement G :=
   asc27Statement_of_residue_of_inputs H13.VolI.asc129Statement_holds
-    (FFC.b51IrrInputs_of_ffc asB42_holds asI16Cover_of FFC.asB51NonsplitOffSp4_holds)
+    (FFC.b51IrrInputs_of_ffc asB42_holds H13.VolI.asI16Cover_holds FFC.asB51NonsplitOffSp4_holds)
     asA21SQTKSection asA36NoOddCover_holds B5.asB51_holds hres
 
 end CFSG.Quasithin

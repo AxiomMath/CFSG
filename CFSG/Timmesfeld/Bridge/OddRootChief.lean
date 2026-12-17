@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.RootClosureL2Chief
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -76,7 +78,7 @@ theorem false_of_le_center (c : OddRootChief D V x a b n)
     refine ⟨⟨a, rfl⟩, ⟨?_, ?_⟩, ?_⟩
     · intro f hf
       obtain ⟨k, rfl⟩ := isConj_iff.1 hf
-      rw [orderOf_conj_eq']
+      rw [Monster.GMS.orderOf_conj_aux]
       exact hD.1 a c.a_mem
     · intro f hf g hg
       have hfD : f ∈ D := by
@@ -172,7 +174,7 @@ theorem isElemAbelian_closure (c : OddRootChief D V x a b n) (S : Sylow 2 K) :
     fun f hf g hg => c.oddT.commute_of_isPGroup S.isPGroup hf.1 hg.1 hf.2 hg.2
   have hPw : (D ∩ (S : Set K)).Pairwise Commute := fun f hf g hg _ => hpair f hf g hg
   refine ⟨IsMulCommutative.of_comm (fun u v => ?_), fun u hu => ?_⟩
-  · exact Subtype.ext (commute_of_mem_closure hpair u.2 v.2).eq
+  · exact Subtype.ext (ComponentClassification.CatLeafProof.commute_of_mem_closure hpair u.2 v.2).eq
   rw [pow_two]
   exact mul_self_eq_one_of_mem_closure hPw (fun f hf => c.oddT.mul_self_eq_one hf.1) hu
 
@@ -208,7 +210,7 @@ private theorem commute_commutator (c : OddRootChief D V x a b n)
     exact h1
   have hcomm : Commute (v * f * v⁻¹) g := by
     rcases hD.2 _ hf'D g hgD with h2 | ho
-    · exact (commute_iff_mul_sq_eq_one (hD.mul_self_eq_one hf'D)
+    · exact (commute_iff_sq_eq_one (hD.mul_self_eq_one hf'D)
         (hD.mul_self_eq_one hgD)).2 (orderOf_dvd_iff_pow_eq_one.1 h2)
     · have h1 : orderOf (v * f * v⁻¹ * g) = 1 :=
         Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_right _ (Nat.coprime_two_right.2 ho))
@@ -229,7 +231,7 @@ private theorem commute_commutator_closure (c : OddRootChief D V x a b n)
   have hEcomm : ∀ f ∈ D ∩ (S : Set K), ∀ g ∈ D ∩ (S : Set K), Commute f g :=
     fun f hf g hg => c.oddT.commute_of_isPGroup S.isPGroup hf.1 hg.1 hf.2 hg.2
   have hgE : ∀ t ∈ Subgroup.closure (D ∩ (S : Set K)), Commute g t := fun t ht =>
-    commute_of_mem_closure hEcomm (Subgroup.subset_closure hg) ht
+    ComponentClassification.CatLeafProof.commute_of_mem_closure hEcomm (Subgroup.subset_closure hg) ht
   induction hs using Subgroup.closure_induction with
   | mem f hf => exact c.commute_commutator hf hg hv
   | one => simp

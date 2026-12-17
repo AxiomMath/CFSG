@@ -2,6 +2,15 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk412Dih
 public import CFSG.GH74.GLS.SP.Local.SPLCtC1a
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_4
 
 public section
 
@@ -12,40 +21,6 @@ open CFSG.GH74.GLS.LU.Local CFSG.GH74.GLS.SP
 open scoped Pointwise commutatorElement
 
 section General
-
-theorem k3_card_sup_mul_card_inf {H : Type*} [Group H] [Finite H] (L R : Subgroup H)
-    (hc : ∀ x ∈ L, ∀ y ∈ R, x * y = y * x) :
-    Nat.card (L ⊔ R : Subgroup H) * Nat.card (L ⊓ R : Subgroup H) =
-      Nat.card L * Nat.card R := by
-  let μ : L × R →* H := MonoidHom.noncommCoprod L.subtype R.subtype fun x y => hc x x.2 y y.2
-  have hμ : ∀ x : L × R, μ x = (x.1 : H) * x.2 := fun _ => rfl
-  have hrange : μ.range = L ⊔ R := by
-    apply le_antisymm
-    · rintro _ ⟨x, rfl⟩
-      rw [hμ]
-      exact mul_mem (Subgroup.mem_sup_left x.1.2) (Subgroup.mem_sup_right x.2.2)
-    · refine sup_le (fun l hl => ⟨(⟨l, hl⟩, 1), by rw [hμ]; simp⟩)
-        (fun r hr => ⟨(1, ⟨r, hr⟩), by rw [hμ]; simp⟩)
-  have hker : Nat.card μ.ker = Nat.card (L ⊓ R : Subgroup H) := by
-    refine Nat.card_congr
-      { toFun := fun x => ⟨(x.1.1 : H), x.1.1.2, ?_⟩
-        invFun := fun z => ⟨(⟨z, z.2.1⟩, ⟨(z : H)⁻¹, inv_mem z.2.2⟩), ?_⟩
-        left_inv := fun x => ?_
-        right_inv := fun z => rfl }
-    · have h := x.2
-      rw [MonoidHom.mem_ker, hμ, mul_eq_one_iff_eq_inv] at h
-      rw [h]
-      exact R.inv_mem x.1.2.2
-    · rw [MonoidHom.mem_ker, hμ]
-      exact mul_inv_cancel _
-    · apply Subtype.ext
-      have h := x.2
-      rw [MonoidHom.mem_ker, hμ, mul_eq_one_iff_inv_eq] at h
-      exact Prod.ext rfl (Subtype.ext h)
-  have := Subgroup.card_ker_mul_card_range μ
-  rw [hrange, hker, Nat.card_prod] at this
-  rw [mul_comm]
-  exact this
 
 theorem k3_card_of_relIndex_two {G : Type} [Group G] {P X : Subgroup G} (hPX : P ≤ X)
     (hidx : P.relIndex X = 2) : Nat.card ↥X = 2 * Nat.card ↥P := by
@@ -132,20 +107,6 @@ theorem k3_cyclic_split {G : Type} [Group G] {T : Subgroup G} (hT : IsCyclic ↥
       obtain ⟨i', rfl⟩ := hd2
       exact mem_zpowers_iff.mpr ⟨i', by rw [zpow_mul, zpow_natCast]⟩
 
-theorem k3_cyclic_comm {G : Type} [Group G] {T : Subgroup G} (hT : IsCyclic ↥T) {a b : G}
-    (ha : a ∈ T) (hb : b ∈ T) : a * b = b * a := by
-  have := hT
-  have h : (⟨a, ha⟩ : ↥T) * ⟨b, hb⟩ = ⟨b, hb⟩ * ⟨a, ha⟩ := IsMulCommutative.is_comm.comm _ _
-  exact congrArg Subtype.val h
-
-theorem k3_orderOf_conj {G : Type} [Group G] (a n : G) : orderOf (a * n * a⁻¹) = orderOf n := by
-  have := MulEquiv.orderOf_eq (MulAut.conj a) n
-  rwa [MulAut.conj_apply] at this
-
-theorem k3_comm_of_conj {G : Type} [Group G] {a u : G} (h : a * u * a⁻¹ = u) : a * u = u * a := by
-  calc a * u = (a * u * a⁻¹) * a := by group
-    _ = u * a := by rw [h]
-
 theorem k3_conj_cent {G : Type} [Group G] {H H' : Subgroup G} {a u u' w : G}
     (hconj : ∀ n ∈ H, a * n * a⁻¹ ∈ H') (hw : ∀ h ∈ H', h * w = w * h)
     (h : a * u * a⁻¹ = u' * w) :
@@ -188,26 +149,11 @@ theorem k3_mul_mem_T {G : Type} [Group G] {H : Subgroup G} {a a₀ u z : G} (ha 
       _ = (a * u * a⁻¹) * (a * z * a⁻¹) := by group
       _ = (u * z) * z := by rw [hau, hconjz]
       _ = u := by rw [mul_assoc, hzz, mul_one]
-  exact ⟨H.mul_mem ha ha₀, mem_centralizer_singleton_iff.mpr (k3_comm_of_conj e1)⟩
+  exact ⟨H.mul_mem ha ha₀, mem_centralizer_singleton_iff.mpr (comm_of_conj' e1)⟩
 
 end General
 
 section Model
-
-theorem k3_centralizer_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) (a : A) :
-    Nonempty (↥(centralizer ({a} : Set A)) ≃* ↥(centralizer ({e a} : Set B))) := by
-  have hmap : (centralizer ({a} : Set A)).map e.toMonoidHom = centralizer ({e a} : Set B) := by
-    ext y
-    rw [Subgroup.mem_map_equiv, Subgroup.mem_centralizer_singleton_iff,
-      Subgroup.mem_centralizer_singleton_iff, commute_iff_eq, commute_iff_eq]
-    constructor
-    · intro h
-      have := congrArg e h
-      simpa using this
-    · intro h
-      exact e.injective (by simpa using h)
-  exact ⟨(Subgroup.equivMapOfInjective _ e.toMonoidHom e.injective).trans
-    (MulEquiv.subgroupCongr hmap)⟩
 
 theorem k3_model {G : Type} [Group G] {q : ℕ} {z : G} {H : Subgroup G}
     (hH : HasSL2Model ↥H (fun r => r = q)) (hqodd : Odd q) (hq5 : 5 ≤ q)
@@ -283,7 +229,7 @@ theorem k3_model {G : Type} [Group G] {q : ℕ} {z : G} {H : Subgroup G}
     have hq' : (Nat.card F : ℤ) ≡ ε [ZMOD 4] := by rw [hFq']; exact hq4
     have hd' : (d : ℤ) = Nat.card F - ε := by rw [hFq']; exact hd
     obtain ⟨hcyc, hcard⟩ := IVK.sl2_centralizer_order_four hF ε hε hq' d hd' (e ⟨a, ha⟩) hû
-    obtain ⟨φ⟩ := k3_centralizer_mulEquiv e (⟨a, ha⟩ : ↥H)
+    obtain ⟨φ⟩ := centralizer_equiv e (⟨a, ha⟩ : ↥H)
     have hmap : (centralizer ({(⟨a, ha⟩ : ↥H)} : Set ↥H)).map H.subtype =
         H ⊓ centralizer ({a} : Set G) := by
       ext x
@@ -352,7 +298,7 @@ theorem k3_w_sq (hs : SPLSetup D.toSPLNot0) {w : G} (hw : w ∈ zpowers D.z) : w
 theorem k3_decomp (hs : SPLSetup D.toSPLNot0) {u : G} (hu : u ∈ D.K) (hu2 : orderOf u = 2)
     (huz : u ≠ D.z) :
     ∃ u₁ ∈ D.K₁, ∃ u₂ ∈ D.K₂, u = u₁ * u₂ ∧ u₁ * u₁ = D.z ∧ u₂ * u₂ = D.z := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hs.comps.comm hu
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hs.comps.comm hu
   have huu : (a * b) * (a * b) = 1 := by
     have := pow_orderOf_eq_one (a * b)
     rwa [hu2, pow_two] at this
@@ -442,7 +388,7 @@ theorem k3_X_decomp (hs : SPLSetup D.toSPLNot0) {u₁ u₂ x : G} (hu₁ : u₁ 
     (hu₂ : u₂ ∈ D.K₂) (hx : x ∈ D.K) (hxu : x * (u₁ * u₂) = (u₁ * u₂) * x) :
     ∃ a ∈ D.K₁, ∃ b ∈ D.K₂, ∃ w ∈ zpowers D.z, x = a * b ∧ a * u₁ * a⁻¹ = u₁ * w ∧
       b * u₂ * b⁻¹ = u₂ * w := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute hs.comps.comm hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hs.comps.comm hx
   have hα : a * u₁ * a⁻¹ ∈ D.K₁ := D.K₁.mul_mem (D.K₁.mul_mem ha hu₁) (D.K₁.inv_mem ha)
   have hβ : b * u₂ * b⁻¹ ∈ D.K₂ := D.K₂.mul_mem (D.K₂.mul_mem hb hu₂) (D.K₂.inv_mem hb)
   have hprod : (a * u₁ * a⁻¹) * (b * u₂ * b⁻¹) = u₁ * u₂ := by
@@ -572,7 +518,7 @@ theorem k3_E_le (hs : SPLSetup D.toSPLNot0) {u₁ u₂ : G} (hu₁ : u₁ ∈ D.
     have hT := k3_conj_cent (H := D.K₁) (H' := D.K₁)
       (fun m hm => D.K₁.mul_mem (D.K₁.mul_mem ha hm) (D.K₁.inv_mem ha))
       (fun h hh => (z_central_in_K D hs hw h (Subgroup.mem_sup_left hh)).symm) hau n hnT
-    exact (hE₁ _).mpr ⟨hT, by rw [k3_orderOf_conj]; exact hnodd⟩
+    exact (hE₁ _).mpr ⟨hT, by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hnodd⟩
   have h2 : ∀ x ∈ D.K ⊓ centralizer ({u₁ * u₂} : Set G), ∀ n ∈ E₂, x * n * x⁻¹ ∈ E₂ := by
     intro x hx n hn
     obtain ⟨a, ha, b, hb, w, hw, rfl, hau, hbu⟩ :=
@@ -588,9 +534,9 @@ theorem k3_E_le (hs : SPLSetup D.toSPLNot0) {u₁ u₂ : G} (hu₁ : u₁ ∈ D.
     have hT := k3_conj_cent (H := D.K₂) (H' := D.K₂)
       (fun m hm => D.K₂.mul_mem (D.K₂.mul_mem hb hm) (D.K₂.inv_mem hb))
       (fun h hh => (z_central_in_K D hs hw h (Subgroup.mem_sup_right hh)).symm) hbu n hnT
-    exact (hE₂ _).mpr ⟨hT, by rw [k3_orderOf_conj]; exact hnodd⟩
+    exact (hE₂ _).mpr ⟨hT, by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hnodd⟩
   intro x hx n hn
-  obtain ⟨n₁, hn₁, n₂, hn₂, rfl⟩ := mem_sup_of_commute hcomm hn
+  obtain ⟨n₁, hn₁, n₂, hn₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hn
   have e : x * (n₁ * n₂) * x⁻¹ = (x * n₁ * x⁻¹) * (x * n₂ * x⁻¹) := by group
   rw [e]
   exact Subgroup.mul_mem_sup (h1 x hx n₁ hn₁) (h2 x hx n₂ hn₂)
@@ -604,9 +550,9 @@ theorem k3_Eu_le (hs : SPLSetup D.toSPLNot0) {u₁ u₂ : G} (hu₁ : u₁ ∈ D
     (hcard₂ : Nat.card ↥(D.K₂ ⊓ centralizer ({u₂} : Set G)) = D.e * 2 ^ (D.n - 1)) :
     pPrimeCoreOf 2 (D.K ⊓ centralizer ({u₁ * u₂} : Set G)) ≤ E₁ ⊔ E₂ := by
   intro x hx
-  have hxX := TwoThin.pPrimeCoreOf_le _ hx
+  have hxX := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _ hx
   have hxodd : Odd (orderOf x) :=
-    Odd.of_dvd_nat (TwoThin.card_pPrimeCoreOf_odd _) (Subgroup.orderOf_dvd_natCard _ hx)
+    Odd.of_dvd_nat (Stage2.Signalizer.L52Two.odd_card_O _) (Subgroup.orderOf_dvd_natCard _ hx)
   obtain ⟨a, ha, b, hb, w, hw, rfl, hau, hbu⟩ :=
     k3_X_decomp D hs hu₁ hu₂ hxX.1 (mem_centralizer_singleton_iff.mp hxX.2)
   have hxu₁ : (a * b) * u₁ * (a * b)⁻¹ = u₁ * w := by
@@ -618,9 +564,9 @@ theorem k3_Eu_le (hs : SPLSetup D.toSPLNot0) {u₁ u₂ : G} (hu₁ : u₁ ∈ D
     exact mul_left_cancel h2
   rw [hw1, mul_one] at hau hbu
   have haT : a ∈ D.K₁ ⊓ centralizer ({u₁} : Set G) :=
-    ⟨ha, mem_centralizer_singleton_iff.mpr (k3_comm_of_conj hau)⟩
+    ⟨ha, mem_centralizer_singleton_iff.mpr (comm_of_conj' hau)⟩
   have hbT : b ∈ D.K₂ ⊓ centralizer ({u₂} : Set G) :=
-    ⟨hb, mem_centralizer_singleton_iff.mpr (k3_comm_of_conj hbu)⟩
+    ⟨hb, mem_centralizer_singleton_iff.mpr (comm_of_conj' hbu)⟩
   have hcop : Nat.Coprime (orderOf (a * b)) (2 ^ (D.n - 1)) :=
     Nat.Coprime.pow_right _ (Nat.coprime_two_right.mpr hxodd)
   have hmem : (a * b) ∈ zpowers ((a * b) ^ (2 ^ (D.n - 1))) := by
@@ -696,8 +642,8 @@ theorem k3_card_X (hs : SPLSetup D.toSPLNot0) {u₁ u₂ : G} (hu₁ : u₁ ∈ 
     rcases k3_zpowers_cases D hs hw with rfl | rfl
     · right
       rw [mul_one] at hau hbu
-      exact Subgroup.mul_mem_sup ⟨ha, mem_centralizer_singleton_iff.mpr (k3_comm_of_conj hau)⟩
-        ⟨hb, mem_centralizer_singleton_iff.mpr (k3_comm_of_conj hbu)⟩
+      exact Subgroup.mul_mem_sup ⟨ha, mem_centralizer_singleton_iff.mpr (comm_of_conj' hau)⟩
+        ⟨hb, mem_centralizer_singleton_iff.mpr (comm_of_conj' hbu)⟩
     · left
       have hcomm : b * a₀ = a₀ * b := (hs.comps.comm a₀ ha₀ b hb).symm
       have e : (a * b) * (a₀ * b₀) = (a * a₀) * (b * b₀) := by
@@ -749,7 +695,7 @@ theorem K3_elem (hs : SPLSetup D.toSPLNot0) {u : G} (hu : u ∈ D.K) (hu2 : orde
       rw [h, hs.syl.z_inv] at hodd
       exact absurd hodd (by decide)
   have hcardE : Nat.card ↥(E₁ ⊔ E₂) = D.e * D.e := by
-    rw [IVK.Proofs2.card_sup_eq_mul hcomm hinf, hE₁card, hE₂card]
+    rw [card_sup_eq_mul hcomm hinf, hE₁card, hE₂card]
   have hEu : E₁ ⊔ E₂ = D.Eu (u₁ * u₂) :=
     le_antisymm (k3_E_le D hs hu₁ hu₂ hE₁mem hE₂mem (by rw [hcardE]; exact he.mul he))
       (k3_Eu_le D hs hu₁ hu₂ hE₁mem hE₂mem he (hcard₁.trans hd) (hcard₂.trans hd))
@@ -759,22 +705,22 @@ theorem K3_elem (hs : SPLSetup D.toSPLNot0) {u : G} (hu : u ∈ D.K) (hu2 : orde
     have hT := k3_conj_cent (H := D.K₁) (H' := D.K₂) (a := D.t) (u := u₁) (u' := u₂)
       (w := w₀) (t_conj_K₁' D hs)
       (fun h hh => (z_central_in_K D hs hw₀ h (Subgroup.mem_sup_right hh)).symm) htu₁ a haT
-    exact (hE₂mem _).mpr ⟨hT, by rw [k3_orderOf_conj]; exact hodd⟩
+    exact (hE₂mem _).mpr ⟨hT, by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hodd⟩
   · intro a ha
     obtain ⟨haT, hodd⟩ := (hE₂mem a).mp ha
     have hT := k3_conj_cent (H := D.K₂) (H' := D.K₁) (a := D.t) (u := u₂) (u' := u₁)
       (w := w₀) (t_conj_K₂' D hs)
       (fun h hh => (z_central_in_K D hs hw₀ h (Subgroup.mem_sup_left hh)).symm) htu₂ a haT
-    exact (hE₁mem _).mpr ⟨hT, by rw [k3_orderOf_conj]; exact hodd⟩
+    exact (hE₁mem _).mpr ⟨hT, by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hodd⟩
   · refine ⟨R₁, ?_, ?_, hR₁c, ?_, hR₁card, ?_⟩
     · intro r hr
       have hrT := hR₁T hr
       exact ⟨K₁_le_C' D hs hrT.1, mem_centralizer_singleton_iff.mpr (k3_T₁_comm D hs hu₂ hrT)⟩
     · intro a ha r hr
       have ha' : a ∈ E₁ ⊔ E₂ := hEu ▸ ha
-      obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := mem_sup_of_commute hcomm ha'
+      obtain ⟨a₁, ha₁, a₂, ha₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm ha'
       have hrT : r ∈ D.K₁ ⊓ centralizer ({u₁} : Set G) := hR₁T hr
-      have h1 : a₁ * r = r * a₁ := k3_cyclic_comm hcyc₁ (hE₁T ha₁) hrT
+      have h1 : a₁ * r = r * a₁ := mul_comm_of_isCyclic hcyc₁ (hE₁T ha₁) hrT
       have h2 : a₂ * r = r * a₂ := (hs.comps.comm r hrT.1 a₂ (hE₂T ha₂).1).symm
       calc a₁ * a₂ * r = a₁ * (a₂ * r) := by group
         _ = a₁ * (r * a₂) := by rw [h2]
@@ -791,7 +737,7 @@ theorem K3_elem (hs : SPLSetup D.toSPLNot0) {u : G} (hu : u ∈ D.K) (hu2 : orde
   · rw [eq_bot_iff]
     rintro x ⟨hxE, hxF⟩
     have hxE' : x ∈ pPrimeCoreOf 2 (D.K ⊓ centralizer ({u₁ * u₂} : Set G)) := hxE
-    have hxK : x ∈ D.K := (TwoThin.pPrimeCoreOf_le _ hxE').1
+    have hxK : x ∈ D.K := (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le _ hxE').1
     have h : x ∈ D.F ⊓ D.K := ⟨hxF, hxK⟩
     rw [F_inf_K_eq hs] at h
     exact h

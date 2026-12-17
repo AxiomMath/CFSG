@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.B2Factorization
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -24,7 +27,7 @@ theorem cjSub_eq_of_mem_normalizer {g : G} {K : Subgroup G}
 
 theorem cjSub_centralizer (g : G) (A : Subgroup G) :
     cjSub g (Subgroup.centralizer (A : Set G)) = Subgroup.centralizer (cjSub g A : Set G) :=
-  centralizer_map_mulEquiv (MulAut.conj g) A
+  map_centralizer_mulAut (MulAut.conj g) A
 
 theorem cjSub_inf (g : G) (A B : Subgroup G) : cjSub g (A ⊓ B) = cjSub g A ⊓ cjSub g B :=
   Subgroup.map_inf A B _ (MulAut.conj g).injective
@@ -45,7 +48,7 @@ theorem rk_sup_add_rk_inf_of_commute [Finite G] {A B : Subgroup G} (h : ∀ a �
   unfold rk
   simp only [Nat.padicValNat_def]
   rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne',
-    ← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', card_sup_mul_card_inf_of_commute h]
+    ← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', card_sup_mul_card_inf_of_comm h]
 
 theorem eq_of_le_of_rk_le_of_isPGroup {H K : Subgroup G} [Finite G] (hK : IsPGroup 2 K)
     (hHK : H ≤ K) (h : rk ↥K ≤ rk ↥H) : H = K := by
@@ -95,15 +98,6 @@ theorem cjSub_le_thompsonJ [Finite G] {X R : Subgroup G} {l : G} (hX : X = thomp
     exact thompsonJ_map_mulEquiv (MulAut.conj l) X
   rw [h1]
   exact thompsonJ_le_thompsonJ_of_pRank_eq (h1 ▸ hl) (by rw [pRank_cjSub, hr])
-
-theorem isElemAbelian_omegaOneCenterOf (X : Subgroup G) :
-    IsElemAbelian 2 (omegaOneCenterOf X) := by
-  unfold omegaOneCenterOf omegaOneOf
-  refine isElemAbelian_closure ?_ ?_
-  · rintro a ⟨ha, -⟩ b ⟨hb, -⟩
-    exact Subgroup.mem_centralizer_iff.1 hb.2 a ha.1
-  · rintro a ⟨-, ha2⟩
-    exact ha2
 
 section Alpha
 
@@ -155,7 +149,7 @@ theorem alpha_facts (hVR : V ≤ R) (hRN : R ≤ Subgroup.normalizer (V : Set G)
       IsMaxElemAbelian Q ((A ⊓ Subgroup.centralizer (V : Set G)) ⊔ V) := by
     intro A hA
     have hEe : IsElemAbelian 2 ((A ⊓ Subgroup.centralizer (V : Set G)) ⊔ V) :=
-      isElemAbelian_sup_of_commute (isElemAbelian_mono inf_le_left hA.2.1) hV
+      isElemAbelian_sup_of_commute (Fan86.Sigma3.elem_mono inf_le_left hA.2.1) hV
         fun a ha v hv => (Subgroup.mem_centralizer_iff.1 ha.2 v hv).symm
     have hEQ : (A ⊓ Subgroup.centralizer (V : Set G)) ⊔ V ≤ Q :=
       sup_le (le_inf (inf_le_left.trans hA.1) inf_le_right) hVQ

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.G64Statement
 public import CFSG.Quasithin.EmptyFaithful.S153EB6A
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -123,10 +124,6 @@ theorem permAct_cyc3_fix {n : ℕ} {a b c : Fin n} (hab : a ≠ b) (hac : a ≠ 
   · subst h3; rw [hic]; exact hmb.symm.trans hmc
   rw [hio i h1 h2 h3]
 
-theorem cyc3_apply_of_ne {n : ℕ} {a b c x : Fin n} (hxa : x ≠ a) (hxb : x ≠ b) (hxc : x ≠ c) :
-    (swap a b * swap b c) x = x := by
-  rw [Perm.mul_apply, swap_apply_of_ne_of_ne hxb hxc, swap_apply_of_ne_of_ne hxa hxb]
-
 theorem cyc3_commute {n : ℕ} {a b c d e f : Fin n}
     (hd : d ∉ ({a, b, c} : Finset (Fin n))) (he : e ∉ ({a, b, c} : Finset (Fin n)))
     (hf : f ∉ ({a, b, c} : Finset (Fin n))) :
@@ -135,14 +132,14 @@ theorem cyc3_commute {n : ℕ} {a b c d e f : Fin n}
   refine Perm.Disjoint.commute fun x => ?_
   by_cases hxa : x = a
   · subst hxa
-    exact Or.inr (cyc3_apply_of_ne (Ne.symm hd.1) (Ne.symm he.1) (Ne.symm hf.1))
+    exact Or.inr (ae8b1_cyc_fix (Ne.symm hd.1) (Ne.symm he.1) (Ne.symm hf.1))
   by_cases hxb : x = b
   · subst hxb
-    exact Or.inr (cyc3_apply_of_ne (Ne.symm hd.2.1) (Ne.symm he.2.1) (Ne.symm hf.2.1))
+    exact Or.inr (ae8b1_cyc_fix (Ne.symm hd.2.1) (Ne.symm he.2.1) (Ne.symm hf.2.1))
   by_cases hxc : x = c
   · subst hxc
-    exact Or.inr (cyc3_apply_of_ne (Ne.symm hd.2.2) (Ne.symm he.2.2) (Ne.symm hf.2.2))
-  exact Or.inl (cyc3_apply_of_ne hxa hxb hxc)
+    exact Or.inr (ae8b1_cyc_fix (Ne.symm hd.2.2) (Ne.symm he.2.2) (Ne.symm hf.2.2))
+  exact Or.inl (ae8b1_cyc_fix hxa hxb hxc)
 
 theorem cyc3_pow_apply_eq {n : ℕ} {a b c : Fin n} (hab : a ≠ b) (hac : a ≠ c) (hbc : b ≠ c)
     {k : ZMod 3} (h : ((swap a b * swap b c) ^ k.val) a = a) : k = 0 := by
@@ -174,14 +171,14 @@ theorem cyc3_indep {n : ℕ} {a b c d e f : Fin n} (hab : a ≠ b) (hac : a ≠ 
     induction k with
     | zero => rfl
     | succ k ih =>
-      rw [pow_succ, Perm.mul_apply, cyc3_apply_of_ne (Ne.symm hd'.1) (Ne.symm he.1)
+      rw [pow_succ, Perm.mul_apply, ae8b1_cyc_fix (Ne.symm hd'.1) (Ne.symm he.1)
         (Ne.symm hf.1), ih]
   have hfixd : ∀ k : ℕ, ((swap a b * swap b c) ^ k) d = d := by
     intro k
     induction k with
     | zero => rfl
     | succ k ih =>
-      rw [pow_succ, Perm.mul_apply, cyc3_apply_of_ne hd'.1 hd'.2.1 hd'.2.2, ih]
+      rw [pow_succ, Perm.mul_apply, ae8b1_cyc_fix hd'.1 hd'.2.1 hd'.2.2, ih]
   have ha := congrArg (fun σ : Perm (Fin n) => σ a) h
   simp only [Perm.mul_apply, hfixa, Perm.coe_one, id_eq] at ha
   have hi := cyc3_pow_apply_eq hab hac hbc ha

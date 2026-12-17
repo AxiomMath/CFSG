@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Solomon75CoreHyp
 public import CFSG.LocalAnalysis.OddStandard.Solomon75GH71Defs
 public import CFSG.LocalAnalysis.OddStandard.Solomon75GH71Pairing
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -11,22 +12,6 @@ namespace CFSG.OddStandard.Solomon75
 open Subgroup CFSG CFSG.GH74.GLS
 
 namespace CoreAux
-
-theorem isElemAbelian_iff {K : Type*} [Group K] {p : ℕ} {U : Subgroup K} :
-    Open.IsElemAbelian p U ↔ (∀ x ∈ U, ∀ y ∈ U, x * y = y * x) ∧ ∀ x ∈ U, x ^ p = 1 := by
-  constructor
-  · rintro ⟨hc, hp⟩
-    refine ⟨fun x hx y hy => ?_, hp⟩
-    exact congrArg Subtype.val (isMulCommutative_iff.mp hc ⟨x, hx⟩ ⟨y, hy⟩)
-  · rintro ⟨hc, hp⟩
-    exact ⟨⟨⟨fun a b => Subtype.ext (hc a a.2 b b.2)⟩⟩, hp⟩
-
-theorem isElemAbelian_mono {K : Type*} [Group K] {p : ℕ} {U V : Subgroup K} (h : U ≤ V)
-    (hV : Open.IsElemAbelian p V) : Open.IsElemAbelian p U := CFSG.Open.IsElemAbelian.mono hV h
-
-theorem orderOf_eq_two_of_isElemAbelian {K : Type*} [Group K] {U : Subgroup K}
-    (hU : Open.IsElemAbelian 2 U) {x : K} (hx : x ∈ U) (hx1 : x ≠ 1) : orderOf x = 2 :=
-  orderOf_eq_prime (by simpa using (isElemAbelian_iff.mp hU).2 x hx) hx1
 
 section Transport
 
@@ -80,7 +65,7 @@ theorem card_shapeMap (e : ↥S ≃* ↥S') {U : Subgroup K} (hU : U ≤ S) :
 
 theorem isElemAbelian_shapeMap (e : ↥S ≃* ↥S') {U : Subgroup K} (hU : Open.IsElemAbelian 2 U) :
     Open.IsElemAbelian 2 (shapeMap e U) := by
-  rw [isElemAbelian_iff] at hU ⊢
+  rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff] at hU ⊢
   constructor
   · intro x hx y hy
     obtain ⟨s, hs, rfl⟩ := mem_shapeMap.mp hx
@@ -94,24 +79,18 @@ theorem isElemAbelian_shapeMap (e : ↥S ≃* ↥S') {U : Subgroup K} (hU : Open
 
 end Transport
 
-theorem finite_of_doubleCover {K : Type} [Group K] {n : ℕ} (h : IsDoubleCoverOfAlt K n) :
-    Finite K :=
-  Nat.finite_of_card_ne_zero (by
-    rw [CFSG.Sporadic.Recognition.LyonsSims.card_eq_two_mul_of_doubleCover h]
-    exact (Nat.mul_pos (by norm_num) Nat.card_pos).ne')
-
 theorem exists_fourSub_of_two_le_pRank {G : Type} [Group G] [Finite G] {Q : Subgroup G}
     (h : 2 ≤ Open.pRank 2 Q) :
     ∃ U : Subgroup G, U ≤ Q ∧ Open.IsElemAbelian 2 U ∧ Nat.card U = 4 := by
   obtain ⟨E, hEQ, hE, hcard⟩ :=
-    CFSG.RankThreeEvenClassification.Helpers.pRank_attained 2 Nat.prime_two Q
+    PreuniquenessRankFour.Helpers.pRank_attained 2 Nat.prime_two Q
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hdvd : 2 ^ 2 ∣ Nat.card E := by
     rw [hcard]
     exact Nat.pow_dvd_pow 2 h
   obtain ⟨V, hV⟩ := Sylow.exists_subgroup_card_pow_prime (G := ↥E) 2 hdvd
   refine ⟨V.map E.subtype, (Subgroup.map_subtype_le V).trans hEQ, ?_, ?_⟩
-  · exact isElemAbelian_mono (Subgroup.map_subtype_le V) hE
+  · exact RankThree.PartTwo.Late.item1923Two_isElemAbelian_mono (Subgroup.map_subtype_le V) hE
   · rw [Subgroup.card_map_of_injective E.subtype_injective, hV]
     norm_num
 
@@ -214,7 +193,7 @@ theorem sylowShape_of_hasSylowTwoTypeAhat {n : ℕ} (hn : 8 ≤ n) (hD : CoverSy
     {G : Type} [Group G] [Finite G] (h : HasSylowTwoTypeAhat G n) (P : Sylow 2 G) :
     SylowShape n (P : Subgroup G) := by
   obtain ⟨X, _, hX, P', Q, ⟨e⟩⟩ := h
-  have := finite_of_doubleCover hX
+  have := Stage2.Signalizer.Ivk8.finite_of_doubleCover hX
   have e2 : ↥(P : Subgroup G) ≃* ↥(Q : Subgroup X) := (Sylow.equiv P P').trans e
   exact (hD.shape hn hX Q).of_mulEquiv e2.symm
 

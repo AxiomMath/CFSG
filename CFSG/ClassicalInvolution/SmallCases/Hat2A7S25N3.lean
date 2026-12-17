@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S25N2
 public import CFSG.ClassicalInvolution.Asc77.AscC25V33
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S25N1
+import CFSG.Shared.ClassicalInvolution.SmallCases.Hat2A7M3
 
 public section
 

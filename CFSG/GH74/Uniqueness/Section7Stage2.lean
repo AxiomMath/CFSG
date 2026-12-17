@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.Uniqueness.Section7Stage2Defs
 public import CFSG.GH74.Uniqueness.Section6Lemma61
 public import CFSG.GH74.Uniqueness.Section6Lemma62
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -13,13 +14,6 @@ open Subgroup
 section Generic
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem stage2_exists_isSylowOf_ge {p : ℕ} [Fact p.Prime] {P K : Subgroup X} (hPK : P ≤ K)
-    (hP : IsPGroup p P) : ∃ R : Subgroup X, ABGLocalTools.IsSylowOf p R K ∧ P ≤ R := by
-  obtain ⟨Q, hQ⟩ := (hP.comap_subtype (K := K)).exists_le_sylow
-  refine ⟨(Q : Subgroup K).map K.subtype, ⟨Q, rfl⟩, fun x hx => ?_⟩
-  exact ⟨⟨x, hPK hx⟩, hQ (show (⟨x, hPK hx⟩ : K) ∈ P.subgroupOf K from hx), rfl⟩
 
 theorem stage2_factorization_lt_card_inf_normalizer {p : ℕ} (hp : p.Prime) {P D : Subgroup X}
     (hPp : IsPGroup p P) (hPD : P ≤ D) (hnot : ¬ ABGLocalTools.IsSylowOf p P D) :
@@ -75,7 +69,7 @@ theorem IsProductDisconnected.exists_stage2R (hZ : IsInvariantInvolutionSet Z)
   have htN : t ∈ normalizer ((normalizer (Q : Set X) : Subgroup X) : Set X) :=
     Subgroup.le_normalizer htQ
   have htW : t ∈ normalizer ((M ⊓ β ⊓ normalizer (Q : Set X) : Subgroup X) : Set X) :=
-    mem_normalizer_inf htD htN
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf htD htN
   have hWD : M ⊓ β ⊓ normalizer (Q : Set X) ≤ M ⊓ conjugate M t := by
     rw [htβ]
     exact inf_le_left

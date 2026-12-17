@@ -182,7 +182,7 @@ private theorem starImg_eq_bot_of_le_relPPrimeCore (s : Setting1417 G M Q H F q)
     CFSG.RankThreeCoreUniqueness.Helpers.primeComplementCore (G := ↥H) q
   have hOeq : CFSG.Open.relPPrimeCore q H = O.map H.subtype := by
     dsimp only [O]
-    exact CFSG.LocalAnalysis.RankThreeTheoremC.Hyp111.NineEightFour.relPPrimeCore_eq_map
+    exact AGL81C.relPPrimeCore_eq_map_self
       s.qPrime H
   have hker : K.subgroupOf H ≤ O := by
     intro x hx
@@ -361,7 +361,7 @@ private theorem pPrimeCore_inf_normal (_s : Setting1417 G M Q H F q) :
   have hYnorm : M ≤ Subgroup.normalizer (Ymap : Set G) :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hYM).mp hYmapNormal
   have hXnorm : H ⊓ M ≤ Subgroup.normalizer (X : Set G) :=
-    Subgroup.le_normalizer_inf (A := H ⊓ M) (H := Ymap) (K := H)
+    section13_le_normalizer_inf (A := H ⊓ M) (H := Ymap) (K := H)
       (inf_le_right.trans hYnorm) (inf_le_left.trans Subgroup.le_normalizer)
   exact (Subgroup.normal_subgroupOf_iff_le_normalizer hXHM).mpr hXnorm
 

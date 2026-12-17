@@ -58,14 +58,11 @@ public import CFSG.RankThree.PartOne.SEITZ2.Common
 public import CFSG.RankThree.PartOne.SEITZ2.OmegaSetup
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
 public import CFSG.RankThree.SteinbergR3EOrthogonalCoprimeCyclic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.Sporadic.Th.F2Spec
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -76,16 +73,6 @@ open Matrix CFSG.Open CFSG.AGLEmbeddingD2 CFSG.LocalAnalysis.ComponentInitial
   CFSG.RankThree.PartOne CFSG.RankThree.PartOne.KCUnitaryModel
 
 variable {ℓ f n : ℕ} {K : Type} [Field K]
-
-theorem cube_eq_one_of_two (h : UnitaryFieldData ℓ f K) (hq : ℓ ^ f = 2) {μ : K} (hμ : μ ≠ 0) :
-    μ ^ 3 = 1 := by
-  have hfin := h.finite
-  have := Fintype.ofFinite K
-  have hcard : Nat.card K = 4 := by
-    rw [h.card_eq_sq, hq]
-    norm_num
-  have h1 := FiniteField.pow_card_sub_one_eq_one μ hμ
-  rwa [← Nat.card_eq_fintype_card, hcard] at h1
 
 theorem scalar_ne_zero_of_cube (hn : 0 < n) {x : GL (Fin n) K} {α : K}
     (hx3 : ((x ^ 3 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = α • 1) : α ≠ 0 := by

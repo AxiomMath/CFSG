@@ -7,6 +7,8 @@ import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeUnique
 import CFSG.Assembly.ComponentTypeDefs
 import CFSG.Assembly.RankThreeEvenDefs
 import CFSG.LocalAnalysis.AGLEmbedding.ResidualToolsAux
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
@@ -56,7 +58,7 @@ theorem D1PhaseThree.false_of_kline_transv (h : D1PhaseThree p P M H R) (hR : Is
     h.not_mem_centralizer_block hp hp2 hzM hz hCz hLb
   obtain ⟨x, hxM, ⟨kx, hxk⟩, hxz, hxw⟩ := hx
   have hfus : ∀ i : ℕ, ∃ n ∈ M, n * z * n⁻¹ = z * w ^ i := fun i =>
-    ⟨x ^ i, M.pow_mem hxM i, conj_pow_eq_mul_pow hxz hxw i⟩
+    ⟨x ^ i, M.pow_mem hxM i, pow_conj_eq_mul_pow hxz hxw i⟩
   have hKN : ∀ (g : G) (hgM : g ∈ M), g ∈ H →
       mbar M g hgM ∈ Subgroup.normalizer (B : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
     intro g hgM hgH

@@ -125,7 +125,7 @@ theorem twoTwo (h22 : S14.AschbacherTwoTwoStmt) : IsSThreeAt S.z c.N ∨ IsAFive
   set v := Classical.choose c.exists_v with hv
   obtain ⟨hvQ, huv⟩ := Classical.choose_spec c.exists_v
   have hsup := S.sup_Esub c.huQ hvQ huv
-  have hEN : S.Esub c.u v ≤ c.N := fun x hx => c.hPN (hsup ▸ mem_sup_right hx)
+  have hEN : S.Esub c.u v ≤ c.N := fun x hx => c.hPN (hsup ▸ Subgroup.mem_sup_right hx)
   have hUN : zpowers c.u ≤ c.N := by
     rw [zpowers_le]
     exact c.hPN (mem_inf.mpr ⟨c.huQ, mem_centralizer_singleton_iff.mpr rfl⟩)
@@ -135,12 +135,12 @@ theorem twoTwo (h22 : S14.AschbacherTwoTwoStmt) : IsSThreeAt S.z c.N ∨ IsAFive
     (fun x hx hc => S.eq_one_or_z_of_mem_Esub c.huQ hvQ huv hx fun y hy => hc y hy) ?_
     c.exists_sylow c.z_mem_pCore c.hNM ?_ c.le_closure
   · intro x hx n hn
-    rw [mem_zpowers_iff_of_mul_self c.huu] at hx
+    rw [SectionRank.mem_zpowers_iff_eq_or_of_sq c.huu] at hx
     rcases hx with rfl | rfl
     · group
     · exact (c.commute_u hn).symm
   · intro x hx
-    rw [mem_zpowers_iff_of_mul_self c.huu] at hx
+    rw [SectionRank.mem_zpowers_iff_eq_or_of_sq c.huu] at hx
     rcases hx with rfl | rfl
     · exact mul_one 1
     · exact c.huu

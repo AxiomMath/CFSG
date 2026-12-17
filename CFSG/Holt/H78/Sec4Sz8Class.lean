@@ -3,6 +3,7 @@ module
 public import CFSG.Holt.H78.Sec4FinalB2
 import CFSG.Goldschmidt.Steps.G3MFSz8
 import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Orders
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -19,7 +20,7 @@ theorem exists_mulEquiv_sz (hM : IsNaturalSE M) (h29 : Nat.card M = 29120) :
   have hcard : Nat.card (⊤ : Subgroup M) = 29120 := by rw [Subgroup.card_top, h29]
   rcases hB.model with ⟨-, f, hf, -, ⟨e⟩⟩ | ⟨-, b, hb, -, ⟨e⟩⟩ | ⟨-, f, hf, -, ⟨e⟩⟩
   · exfalso
-    rw [Nat.card_congr e.toEquiv, CFSG.Walter.psl2_even_card (by omega)] at hcard
+    rw [Nat.card_congr e.toEquiv, EvenSporadicStandard.J1Std.WalterArith.card_psl2_two_pow (by omega)] at hcard
     have h4 : (2 ^ f) ^ 2 = 4 ^ f := by
       rw [← pow_mul, mul_comm, pow_mul]
       norm_num

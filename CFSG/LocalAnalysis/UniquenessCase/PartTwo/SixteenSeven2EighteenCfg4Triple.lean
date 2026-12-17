@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2EighteenCfg4Frame
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -25,7 +26,7 @@ private theorem mem_bigCent {A : Set (Subgroup W)} {x : MulAut W} :
 
 private theorem mem_centSub_map_conj_iff (g : MulAut W) (Y : Subgroup W) (x : MulAut W) :
     x ∈ centSub (Y.map g.toMonoidHom) ↔ (MulAut.conj g).symm x ∈ centSub Y := by
-  rw [← s16c167_cfg4_centSub_conj g Y, Subgroup.mem_map_equiv]
+  rw [← s168e3_cyc_centSub_map_conj g Y, Subgroup.mem_map_equiv]
 
 private theorem bigCent_conj (g : MulAut W) (A : Set (Subgroup W)) :
     (bigCent A).map (MulAut.conj g).toMonoidHom
@@ -63,14 +64,6 @@ theorem s16c167_cfg4_faithful {X L : Subgroup (MulAut W)} {Z : Subgroup W}
   have hw : w ∈ fixV (Subgroup.zpowers x) := hle trivial
   simpa using (mem_fixV_zpowers_iff_apply.mp hw)
 
-private theorem map_conj_inv_cancel (g : MulAut W) (Y : Subgroup W) :
-    (Y.map (g⁻¹).toMonoidHom).map g.toMonoidHom = Y := by
-  rw [Subgroup.map_map]
-  have h : g.toMonoidHom.comp (g⁻¹).toMonoidHom = MonoidHom.id W := by
-    ext x
-    simp
-  rw [h, Subgroup.map_id]
-
 private theorem image_sdiff_singleton {X : Subgroup (MulAut W)} {Z Y : Subgroup W} {g : MulAut W}
     (hg : g ∈ X) :
     ((conjSubs X Z \ {Y}).image fun Y' => Y'.map g.toMonoidHom)
@@ -78,17 +71,17 @@ private theorem image_sdiff_singleton {X : Subgroup (MulAut W)} {Z Y : Subgroup 
   ext Z'
   constructor
   · rintro ⟨Y', hmem, rfl⟩
-    refine ⟨s16c167_cfg4_map_mem hg hmem.1, fun h => hmem.2 ?_⟩
+    refine ⟨SevenCfg.map_mem hg hmem.1, fun h => hmem.2 ?_⟩
     exact Subgroup.map_injective (f := g.toMonoidHom) g.injective h
   · rintro ⟨hZ', hne⟩
     refine ⟨Z'.map (g⁻¹).toMonoidHom,
-      ⟨s16c167_cfg4_map_mem (inv_mem hg) hZ', ?_⟩, map_conj_inv_cancel g Z'⟩
+      ⟨SevenCfg.map_mem (inv_mem hg) hZ', ?_⟩, map_inv_map g Z'⟩
     intro h
     rw [Set.mem_singleton_iff] at h
     apply hne
     simp only [Set.mem_singleton_iff]
     calc Z' = (Z'.map (g⁻¹).toMonoidHom).map g.toMonoidHom :=
-          (map_conj_inv_cancel g Z').symm
+          (map_inv_map g Z').symm
       _ = Y.map g.toMonoidHom := by rw [h]
 
 private def kern (L X : Subgroup (MulAut W)) (Z : Subgroup W) (Y : Subgroup W) :
@@ -300,7 +293,7 @@ theorem s16c167_cfg4_triple {X L : Subgroup (MulAut W)} {Z : Subgroup W} (F : Cf
     rw [← hm, hdk]
     have hk1 : 1 ≤ k := by omega
     calc (3 : ℕ) = 3 ^ 1 := (pow_one 3).symm
-      _ ≤ 3 ^ k := pow_le_pow_right' (by norm_num : (1 : ℕ) ≤ 3) hk1
+      _ ≤ 3 ^ k := pow_le_pow_right (by norm_num : (1 : ℕ) ≤ 3) hk1
   have h81 : 81 ≤ m * m * m * m := by
     have h : (3 : ℕ) * 3 * 3 * 3 ≤ m * m * m * m :=
       Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul hm3 hm3) hm3) hm3

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.H13.L32AM50b
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_9
 
 public section
 
@@ -44,7 +45,7 @@ theorem range_le_normalizer_autOf (hKH : K ≤ H) (hKn : H ≤ Subgroup.normaliz
 theorem isSylowTwoOf_autOf : IsSylowTwoOf (C.autOf T) C.act.range := by
   have : Finite (MulAut (Hat V H W)) := finite_mulAut
   have h := isSylowTwoOf_map_subgroupOf C.act
-    (isSylowTwoOf_of_quasithinIsSylowTwo C.S.hyp.fsu.sylow C.hTH)
+    (isSylowTwoOf_of_isSylowTwo C.S.hyp.fsu.sylow C.hTH)
   rwa [map_subgroupOf_self_eq_range] at h
 
 theorem isPGroup_autOf : IsPGroup 2 ↥(C.autOf T) :=
@@ -168,7 +169,7 @@ theorem d31 (hK : K ∈ cComp H) (hKn : H ≤ Subgroup.normalizer (K : Set G))
   · have h := map_subgroupOf_mem_cComp C.act hK hne
     rwa [map_subgroupOf_self_eq_range] at h
   · have h := map_subgroupOf_conjClosure C.act hKH C.hTH
-    rw [conjClosure_T_eq_self hTK] at h
+    rw [L1295B.conjClosure_eq hTK] at h
     exact h
   · have hsyl : IsSylowTwoOf (C.autOf T) (C.autOf K ⊔ C.autOf T) :=
       F7.isSylowTwoOf_mono_right C.isSylowTwoOf_autOf le_sup_right

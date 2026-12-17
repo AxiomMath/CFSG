@@ -3,29 +3,13 @@ module
 public import Certificates.Data.Kernel.G23F48.Pts
 public import CFSG.Certificates.Kernel.TreeKSound
 import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Init.Core
 
 public section
 
 namespace CFSG.KC.G23F48
 
 open CFSG.KC.Enum CFSG.KS
-
-private theorem nIf_ite (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-private theorem bIf_ite (c t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-private theorem beq_t {a b : Nat} : Nat.beq a b = true ↔ a = b :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl a⟩
-
-private theorem strictN_app (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-private theorem strictB_app (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
 
 private theorem scan_succ (p r : Nat) : normScan p (r + 1) =
     if pg 2 (mask 2) p r < 3 then
@@ -34,10 +18,10 @@ private theorem scan_succ (p r : Nat) : normScan p (r + 1) =
       else normScan p r)
     else 2 := by
   have e : normScan p (r + 1) = normStep (pg 2 (mask 2) p r) (normScan p r) :=
-    strictN_app (pg 2 (mask 2) p r) (fun v => normStep v (normScan p r))
+    QMdlK.strictN_q (pg 2 (mask 2) p r) (fun v => normStep v (normScan p r))
   rw [e]
   unfold normStep
-  simp only [nIf_ite, Nat.blt_eq, beq_t]
+  simp only [SlpM.chk_nIf, Nat.blt_eq, beq_eq_true]
 
 private theorem scan_spec (p : Nat) : ∀ r,
     (normScan p r = 0 → ∀ s < r, pg 2 (mask 2) p s = 0) ∧
@@ -92,8 +76,8 @@ theorem ptNormK_spec {p : Nat} (h : ptNormK p = true) :
   unfold ptNormK at h
   rw [bAnd_iff] at h
   obtain ⟨h1, h2⟩ := h
-  obtain ⟨ha, hb⟩ := (scan_spec p 14).2 (beq_t.1 h2)
-  exact ⟨beq_t.1 h1, ha, hb⟩
+  obtain ⟨ha, hb⟩ := (scan_spec p 14).2 (beq_eq_true.1 h2)
+  exact ⟨beq_eq_true.1 h1, ha, hb⟩
 
 private theorem dotN_eq (MA p r : Nat) : ∀ n,
     Nat.rec (motive := fun _ => Nat) (nat_lit 0)
@@ -127,12 +111,12 @@ theorem genK_spec {G MA : Nat} {F : Nat → Nat} {i : Nat} (h : genK G MA F i = 
     pg 10 (mask 10) G i < 728 ∧ ∃ s, (s = 1 ∨ s = 2) ∧ ∀ r < 14,
       pg 2 (mask 2) (F (pg 10 (mask 10) G i)) r = s * dotK MA (F i) r % 3 := by
   unfold genK at h
-  rw [strictB_app, bAnd_iff, bIf_ite] at h
+  rw [C690.gcSB, bAnd_iff, ON.bIfE] at h
   obtain ⟨h1, h2⟩ := h
   refine ⟨by rw [← Nat.blt_eq]; exact h1, ?_⟩
   have rows : ∀ {q s : Nat}, rowsK MA (F i) q s = true → ∀ r < 14,
       pg 2 (mask 2) q r = s * dotK MA (F i) r % 3 := fun {q s} hq r hr =>
-    beq_t.1 (allN_spec hq r hr)
+    beq_eq_true.1 (allN_spec hq r hr)
   by_cases hs : rowsK MA (F i) (F (pg 10 (mask 10) G i)) 1 = true
   · exact ⟨1, Or.inl rfl, rows hs⟩
   · rw [ite_eq_right hs] at h2

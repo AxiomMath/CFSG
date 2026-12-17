@@ -17,7 +17,6 @@ public import CFSG.CharacterTheory.Semidihedral.Local.FourQuaternionAutomorphism
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeOrderSylowColumn
 public import CFSG.CharacterTheory.TwoRankLowerBound.BrauerCharacterCriterion
 public import CFSG.CharacterTheory.TwoRankLowerBound.NormalComplementCharacterSpace
-public import CFSG.ClassicalGroups
 public import CFSG.Dihedral.FourgroupCycleControl
 public import CFSG.Dihedral.OriginalCentralizerOddCore
 public import CFSG.LieType.Ree.LargeReeEightTorus
@@ -65,10 +64,8 @@ public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.B5CompB
 public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.C129NativeMain
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.E4Solv
 public import CFSG.Quasithin.Background.F420Orders
@@ -79,7 +76,6 @@ public import CFSG.Quasithin.Background.FFC7G
 public import CFSG.Quasithin.Background.HSL3NPrime
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112ListC
 public import CFSG.Quasithin.EmptyFaithful.S14110
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
 public import CFSG.Quasithin.EmptyFaithful.S153D44
 public import CFSG.Quasithin.EmptyFaithful.S153H32
@@ -147,14 +143,14 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
 public import CFSG.Timmesfeld.Final.Orders
-public import CFSG.Timmesfeld.RankOne
 public import CFSG.Timmesfeld.Transvection.Statement
-public import CFSG.Walter.J1
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.Algebra.Group.End
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -331,18 +327,10 @@ namespace L34Q
 
 variable {W W' : Type*} [CommGroup W] [CommGroup W']
 
-theorem fixV_map_congr' (ε : W ≃* W') (X : Subgroup (MulAut W)) :
-    fixV (X.map (MulAut.congr ε).toMonoidHom) = (fixV X).map ε.toMonoidHom :=
-  fixV_map_congr_equiv ε X
-
-theorem commV_map_congr' (ε : W ≃* W') (X : Subgroup (MulAut W)) :
-    commV (X.map (MulAut.congr ε).toMonoidHom) = (commV X).map ε.toMonoidHom :=
-  commV_map_congr_equiv ε X
-
 theorem isQuadratic_map_congr' (ε : W ≃* W') {X : Subgroup (MulAut W)} (hX : IsQuadratic X) :
     IsQuadratic (X.map (MulAut.congr ε).toMonoidHom) := by
   unfold IsQuadratic at hX ⊢
-  rw [commV_map_congr', fixV_map_congr']
+  rw [commV_map_congr_equiv, fixV_map_congr_equiv]
   exact Subgroup.map_mono hX
 
 theorem isElemAbelian2_map_congr' (ε : W ≃* W') {X : Subgroup (MulAut W)}
@@ -354,11 +342,6 @@ theorem isElemAbelian2_map_congr' (ε : W ≃* W') {X : Subgroup (MulAut W)}
     rw [← map_pow, hX.2 a ha, map_one]
 
 end L34Q
-
-theorem L34Q.congr_trans_apply {W₁ W₂ W₃ : Type*} [Group W₁] [Group W₂] [Group W₃]
-    (ε₁ : W₁ ≃* W₂) (ε₂ : W₂ ≃* W₃) (x : MulAut W₁) :
-    MulAut.congr (ε₁.trans ε₂) x = MulAut.congr ε₂ (MulAut.congr ε₁ x) :=
-  MulEquiv.ext fun _ => rfl
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
 
@@ -393,7 +376,7 @@ theorem realizes_of_le_autOn {K : Type} [Field K] [Fintype K] [CharP K 2]
       bar e ⟨t, S.hMN (Setup.T_le_fsuM htT)⟩ := rfl
   show ∃ p ∈ params, Realizes ((MulAut.congr (e.trans (psiV φ)))
     (conjAct (fsuV T I) ⟨t, htN⟩)) p
-  rw [L34Q.congr_trans_apply, hbar]
+  rw [congr_trans_apply, hbar]
   rcases hform with h | h
   · rw [h]
     have := exists_realizes φ hA hB τ false
@@ -428,8 +411,8 @@ theorem q43_le :
   have hq := isQuadratic_map_congr' ε
     ((isQuadratic_iff_commSeries_two _).mpr (D15Proof.commSeries_autOn_two_eq_bot S.hV hquad))
   have hbd := Certificates.certificate7212.1 _ hEr hel hq
-  rw [Subgroup.card_map_of_injective (MulAut.congr ε).injective, fixV_map_congr',
-    Subgroup.card_map_of_injective ε.injective, card_autOn_eq_relIndex hE₀N,
+  rw [Subgroup.card_map_of_injective (MulAut.congr ε).injective, fixV_map_congr_equiv,
+    Subgroup.card_map_of_injective ε.injective, AutOn.card_autOn_eq_relIndex hE₀N,
     card_fixV_autOn_eq S.hV hE₀N, Subgroup.inf_relIndex_left] at hbd
   set a := (Subgroup.centralizer (fsuV T I : Set G)).relIndex E₀
   set b := (Subgroup.centralizer (E₀ : Set G)).relIndex (fsuV T I)
@@ -446,15 +429,6 @@ theorem q43_le :
   exact Nat.le_of_mul_le_mul_right h1 (pow_pos hc0 3)
 
 end Setup
-
-theorem L34Q.isSylowTwoOf_map_of_injective {Γ Γ' : Type*} [Group Γ] [Group Γ'] {f : Γ →* Γ'}
-    (hf : Function.Injective f) {Y X : Subgroup Γ} (h : IsSylowTwoOf Y X) :
-    IsSylowTwoOf (Y.map f) (X.map f) := by
-  refine ⟨Subgroup.map_mono h.1, h.2.1.map f, ?_⟩
-  have e : ((Y.map f).subgroupOf (X.map f)).index = (Y.subgroupOf X).index :=
-    Subgroup.relIndex_map_map_of_injective Y X hf
-  rw [e]
-  exact h.2.2
 
 namespace Setup
 
@@ -473,7 +447,7 @@ theorem not_isDualFFInt_l34 :
   have hSyl : IsSylowTwoOf TV (autOn (fsuL0 T L ⊔ T) (fsuV T I)) :=
     Ch4.E443.isSylowTwoOf_autOn S.hN
       (isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow le_sup_right)
-  have hSyl' := L34Q.isSylowTwoOf_map_of_injective (dualAct_injective hsq) hSyl
+  have hSyl' := GroupTheory.PermSylowTwo.isSylowTwoOf_map_of_injective (dualAct_injective hsq) hSyl
   have hFF : IsFFModule (dualSub TV) := Ch4.E443.isFFModule_of_isSylowTwoOf hSyl' hdual
   have hW2 : ∀ f : DualGrp ↥(fsuV T I), f ^ 2 = 1 := by
     intro f
@@ -542,7 +516,7 @@ theorem not_isDualFFInt_l34 :
       intro h0
       apply hF₀1
       exact (Subgroup.map_eq_bot_iff_of_injective _ (MulAut.congr ε).injective).mp h0)
-  rw [Subgroup.card_map_of_injective (MulAut.congr ε).injective, commV_map_congr',
+  rw [Subgroup.card_map_of_injective (MulAut.congr ε).injective, commV_map_congr_equiv,
     Subgroup.card_map_of_injective ε.injective] at hlt
   exact absurd hoff (not_le.mpr hlt)
 

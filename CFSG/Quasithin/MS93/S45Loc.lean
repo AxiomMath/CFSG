@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S45Vtx
 public import CFSG.Quasithin.MS93.S4ABasic
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -29,16 +30,6 @@ structure Ctx (M T L : Subgroup G) (φ : ↥M →* ↥(StatedSL 3 F)) : Prop whe
   exStr : ∃ α α' : Vtx (puAmalgam hyp.le), IsCritical _ α α' ∧ IsStraight _ α α'
   s43 : ∀ α α' : Vtx (puAmalgam hyp.le), IsCritical _ α α' → ¬ Vv _ α ≤ Qv _ (geo _ α' α 2)
 
-theorem charP_two_of_card_eq_two_pow {n : ℕ} (hF : Fintype.card F = 2 ^ n) : CharP F 2 := by
-  obtain ⟨m, hp, hm⟩ := FiniteField.card F (ringChar F)
-  have hdvd : ringChar F ∣ 2 ^ n := by
-    rw [← hF, hm]
-    exact dvd_pow_self _ (PNat.ne_zero m)
-  have h2 : ringChar F = 2 :=
-    (Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow hdvd)
-  rw [← h2]
-  exact ringChar.charP F
-
 namespace Ctx
 
 variable {M T L : Subgroup G} {φ : ↥M →* ↥(StatedSL 3 F)} (c : Ctx M T L φ)
@@ -49,7 +40,7 @@ theorem full : IsSL3Full M T L :=
 
 theorem charP : CharP F 2 := by
   obtain ⟨n, hn⟩ := c.via.1
-  exact charP_two_of_card_eq_two_pow hn
+  exact SBc17.charP_two_of_card_eq_pow hn
 
 theorem bpos : 0 < critDist (puAmalgam c.hyp.le) := by rw [c.b8]; norm_num
 

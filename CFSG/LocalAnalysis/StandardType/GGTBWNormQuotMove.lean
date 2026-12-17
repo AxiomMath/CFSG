@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyAut
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeALift
 public import CFSG.LocalAnalysis.StandardType.GGPGLToralityCaseB
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherOuterQuotients
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -256,7 +257,7 @@ theorem false_of_normalizing_move (hc : IsScalarQuot c S) [Nonempty κ] [Finite 
     rw [hu, ← mul_assoc, ← map_mul, inv_mul_cancel, map_one, one_mul]
     rfl
   obtain ⟨u₁, hu₁⟩ := hBeq (ay' * ax' ^ k) (y₀ * x₀ ^ k) fun l => by
-    rw [map_mul, map_pow, MulAut.mul_apply, TypeA.induced_pow ψ hax k, hay]
+    rw [map_mul, map_pow, MulAut.mul_apply, induced_pow ψ hax k, hay]
     rfl
   have hu₁GL : (B (ay' * ax' ^ k) : GL κ K) =
       GeneralLinearGroup.scalar κ u₁ * ((y₀ : GL κ K) * (x₀ : GL κ K) ^ k) := by

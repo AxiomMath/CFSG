@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.TorusPrelim
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -8,11 +11,10 @@ namespace CFSG.LocalAnalysis.EvenBN.U4
 
 open Subgroup CFSG.Open CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
   CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo mem_normalizer_inf
-  card_sup_mul_card_inf_eq upperSL lowerSL diagSL mkSL exists_eq_mkSL mem_upperSL_iff
-  mem_lowerSL_iff unipotent_mem_upperSL lowerUnipotent_mem_lowerSL lowerUnipotent
-  coe_lowerUnipotent coe_mkSL coe_diagSL mkSL_inv coe_mkSL_conj_unipotent units_inv_ne_self
-  diagSL_inv transvection_eq_unipotent_or_lowerUnipotent eq_upperSL_or_eq_lowerSL
+open CFSG.LocalAnalysis.EvenBN.Common (prodFactorOne prodFactorTwo upperSL lowerSL diagSL mkSL
+  exists_eq_mkSL mem_upperSL_iff mem_lowerSL_iff unipotent_mem_upperSL lowerUnipotent_mem_lowerSL
+  lowerUnipotent coe_lowerUnipotent coe_mkSL coe_diagSL mkSL_inv coe_mkSL_conj_unipotent
+  units_inv_ne_self diagSL_inv transvection_eq_unipotent_or_lowerUnipotent eq_upperSL_or_eq_lowerSL
   exists_mulEquiv_eq_diagSL mem_normalizer_of_conj_mem map_mem_normalizer_map)
 open CFSG.SL2MinimalFaithful (unipotent coe_unipotent)
 open scoped MatrixGroups
@@ -25,7 +27,7 @@ theorem mem_upperSL_sup_lowerSL (A : SL(2, k)) : A ∈ upperSL k ⊔ lowerSL k :
   induction A using Matrix.SL2.transvection_induction with
   | htransvec i j h c =>
     rcases transvection_eq_unipotent_or_lowerUnipotent h c with e | e <;> rw [e]
-    exacts [mem_sup_left (unipotent_mem_upperSL c), mem_sup_right (lowerUnipotent_mem_lowerSL c)]
+    exacts [Subgroup.mem_sup_left (unipotent_mem_upperSL c), Subgroup.mem_sup_right (lowerUnipotent_mem_lowerSL c)]
   | hmul A B hA hB => exact mul_mem hA hB
 
 variable [CharP k 2]
@@ -135,13 +137,13 @@ theorem le_sup_map_conj_of_conj_eq_inv {G : Type*} [Group G] [Finite k] [CharP k
     rintro _ ⟨s, hs, rfl⟩
     simp only [hH, mem_comap, hφ, MonoidHom.coe_comp, Function.comp_apply,
       MulEquiv.coe_toMonoidHom, MulEquiv.symm_apply_apply, coe_subtype]
-    exact mem_sup_left hs
+    exact Subgroup.mem_sup_left hs
   have h2 : S₀.map (MulAut.conj (ψ r')).toMonoidHom ≤ H := by
     rintro _ ⟨_, ⟨s, hs, rfl⟩, rfl⟩
     simp only [hH, mem_comap, hφ, MonoidHom.coe_comp, Function.comp_apply,
       MulEquiv.coe_toMonoidHom, MulAut.conj_apply, ← map_inv, ← map_mul,
       MulEquiv.symm_apply_apply, coe_subtype, coe_mul, coe_inv]
-    exact mem_sup_right ⟨s, hs, rfl⟩
+    exact Subgroup.mem_sup_right ⟨s, hs, rfl⟩
   intro y hy
   have : ψ ⟨y, hy⟩ ∈ H := sup_le h1 h2 (htop ▸ mem_top _)
   simpa [hH, hφ] using this
@@ -151,22 +153,6 @@ end SL2
 section Conj
 
 variable {G : Type*} [Group G]
-
-theorem mem_normalizer_map_conj {H : Subgroup G} {r x : G}
-    (hx : r⁻¹ * x * r ∈ normalizer (H : Set G)) :
-    x ∈ normalizer ((H.map (MulAut.conj r).toMonoidHom : Subgroup G) : Set G) := by
-  rw [← map_equiv_normalizer_eq]
-  exact ⟨_, hx, by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group⟩
-
-theorem mem_map_conj_iff {H : Subgroup G} {r y : G} :
-    y ∈ H.map (MulAut.conj r).toMonoidHom ↔ r⁻¹ * y * r ∈ H := by
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    rw [show r⁻¹ * (r * z * r⁻¹) * r = z by group]
-    exact hz
-  · intro hy
-    exact ⟨_, hy, by simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]; group⟩
 
 end Conj
 
@@ -196,7 +182,7 @@ theorem eq_bot_of_le_E_of_conj (hS : Setting h L η t Q T) {V : Subgroup G}
     (hV : ∀ v ∈ V, miyamotoR1G h L η * v * (miyamotoR1G h L η)⁻¹ ∈ V) : V = ⊥ := by
   refine eq_bot_iff.2 fun v hv => ?_
   rw [← hS.E_inf_E_r1]
-  refine mem_inf.2 ⟨hVE hv, mem_map_conj_iff.2 (hVE ?_)⟩
+  refine mem_inf.2 ⟨hVE hv, mem_map_conj_iff'.2 (hVE ?_)⟩
   have := hV v hv
   rw [hS.R1G_inv] at this ⊢
   exact this
@@ -259,7 +245,7 @@ theorem conj_R1G_mem_Y (hS : Setting h L η t Q T) {y : G} (hy : y ∈ 𝓨) :
     miyamotoR1G h L η * y * (miyamotoR1G h L η)⁻¹ ∈ 𝓨 := by
   obtain ⟨hy₁, hy₂⟩ := mem_inf.1 hy
   refine mem_inf.2 ⟨?_, ⟨y, hy₁, rfl⟩⟩
-  have := mem_map_conj_iff.1 hy₂
+  have := mem_map_conj_iff'.1 hy₂
   rw [hS.R1G_inv] at this ⊢
   exact this
 
@@ -269,7 +255,7 @@ theorem X2_le_normalizer_Y (hS : Setting h L η t Q T) :
   have hZ : prodFactorTwo ψ ≤ normalizer ((CFSG.centerIn 𝓤 : Subgroup G) : Set G) :=
     fun x hx => normalizer_le_normalizer_centerIn _ (hS.X2_le_normalizer_U hx)
   intro x hx
-  refine mem_normalizer_inf (hZ hx) (mem_normalizer_map_conj (hZ ?_))
+  refine mem_normalizer_inf_of_mem (hZ hx) (mem_normalizer_map_conj_of_mem_normalizer (hZ ?_))
   have := (mem_normalizer_iff.1 (inv_mem (Common.le_normalizer_prodFactorTwo ψ hS.R1G_mem_M1))
     x).1 hx
   rwa [inv_inv] at this
@@ -307,7 +293,7 @@ theorem Y_ne_bot (hS : Setting h L η t Q T)
     rintro _ ⟨z, hz, rfl⟩
     exact (mem_normalizer_iff.1 hrF1 z).1 (hZF1 hz)
   have hcardZr : Nat.card Zr = Nat.card Z := card_map_of_injective (MulAut.conj r).injective
-  have h1 := card_sup_mul_card_inf_eq (hS.le_normalizer_of_le_F1 hZF1 hZrF1)
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (hS.le_normalizer_of_le_F1 hZF1 hZrF1)
   intro hY
   rw [hY, card_bot, mul_one, hcardZr] at h1
   have hcardle := Subgroup.card_le_of_le (sup_le hZF1 hZrF1)
@@ -370,7 +356,7 @@ theorem sec5_1_one [Fintype k] (hS : Setting h L η t Q T) (hk : Fintype.card k 
     exact (mem_normalizer_iff.1 hS.t_mem_normalizer_F1 y).1 (hYF1 hy)
   have hcardYt : Nat.card Yt = Nat.card Y := card_map_of_injective (MulAut.conj t).injective
   have hinf := hS.Y_inf_Y_t hk hψt
-  have h1 := card_sup_mul_card_inf_eq (hS.le_normalizer_of_le_F1 hYF1 hYtF1)
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (hS.le_normalizer_of_le_F1 hYF1 hYtF1)
   rw [hinf, card_bot, mul_one, hcardYt] at h1
   have hcardle := Subgroup.card_le_of_le (sup_le hYF1 hYtF1)
   rw [h1, hS.card_F1] at hcardle
@@ -467,7 +453,7 @@ theorem X1_le_centralizer_Y [Fintype k] (hS : Setting h L η t Q T)
   refine (hS.X1_le_W1_sup hk hψA).trans (sup_le (fun w hw => ?_) ?_)
   · rw [mem_centralizer_iff]
     intro y hy
-    exact (mem_centralizer_iff.1 (mem_inf.1 (mem_inf.1 hy).1).2 w (mem_sup_right hw)).symm
+    exact (mem_centralizer_iff.1 (mem_inf.1 (mem_inf.1 hy).1).2 w (Subgroup.mem_sup_right hw)).symm
   · rintro _ ⟨w, hw, rfl⟩
     rw [mem_centralizer_iff]
     intro y hy
@@ -476,7 +462,7 @@ theorem X1_le_centralizer_Y [Fintype k] (hS : Setting h L η t Q T)
       have := hS.conj_R1G_mem_Y hy
       rw [hri] at this ⊢
       exact this
-    have hc := mem_centralizer_iff.1 (mem_inf.1 (mem_inf.1 hy').1).2 w (mem_sup_right hw)
+    have hc := mem_centralizer_iff.1 (mem_inf.1 (mem_inf.1 hy').1).2 w (Subgroup.mem_sup_right hw)
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
     calc y * (r * w * r⁻¹) = r * ((r⁻¹ * y * r) * w) * r⁻¹ := by group
       _ = r * (w * (r⁻¹ * y * r)) * r⁻¹ := by rw [hc]
@@ -503,7 +489,7 @@ theorem sec5_1_two [Fintype k] (hS : Setting h L η t Q T) (hk : Fintype.card k 
   have hmemV' : ∀ x, x ∈ V' ↔ t * x * t⁻¹ ∈ V := fun x => by
     simp [hV', MulAut.conj_apply]
   have hV'Y : V' ≤ Y := fun x hx => by
-    have := mem_map_conj_iff.1 (hV ((hmemV' x).1 hx))
+    have := mem_map_conj_iff'.1 (hV ((hmemV' x).1 hx))
     rwa [show t⁻¹ * (t * x * t⁻¹) * t = x by group] at this
   have hX2V' : prodFactorTwo ψ ≤ normalizer (V' : Set G) := by
     intro x hx
@@ -511,7 +497,7 @@ theorem sec5_1_two [Fintype k] (hS : Setting h L η t Q T) (hk : Fintype.card k 
       have := hS.t_conj_mem_X1 hψt hx
       rw [hti] at this ⊢
       exact this
-    have hN := mem_normalizer_iff.1 (hKV (mem_sup_right hx'))
+    have hN := mem_normalizer_iff.1 (hKV (Subgroup.mem_sup_right hx'))
     rw [mem_normalizer_iff]
     intro v
     rw [hmemV', hmemV', show t * (x * v * x⁻¹) * t⁻¹ =

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsFieldInv
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourOfCommutingInvolutions
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsCentModel
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public noncomputable section
 
@@ -40,7 +41,7 @@ theorem right_sq_of_centralizes_sylow {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     obtain ⟨t₀, ht₀⟩ := torSub_stdGen_le_range hsq ⟨stdGen F ^ 2, mem_zpowers _, false,
       (mul_one _).symm⟩
     have ht₀T : h * t₀ * h⁻¹ ∈ (T : Subgroup (PSL2 F)) := by
-      rw [← hh, mem_smul_sylow_iff, coe_stdSylow, show h⁻¹ * (h * t₀ * h⁻¹) * h = t₀ by group]
+      rw [← hh, GH74.GLS.Bg.L1621.mem_smul_sylow, coe_stdSylow, show h⁻¹ * (h * t₀ * h⁻¹) * h = t₀ by group]
       change Matrix.ProjectiveSpecialLinearGroup.toPGL t₀ ∈ torSub F _
       rw [ht₀]
       exact ⟨stdGen F ^ 2, mem_zpowers _, false, (mul_one _).symm⟩
@@ -265,12 +266,6 @@ theorem dihedral_elements {G : Type*} [Group G] (D₁ : Subgroup G) {m : ℕ} (h
       | succ k ih => rw [pow_succ, ih, hfmul, ← pow_succ]
     rw [h1, DihedralGroup.r_one_pow]
 
-theorem card_sylow_eq (hodd : IsOddPrimePower (Nat.card F)) (hsq : IsSquare (-1 : F))
-    (hq4 : Nat.card F % 4 = 1) (T : Sylow 2 (PSL2 F)) : Nat.card T = 2 ^ twoVal F := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [Sylow.card_eq_multiplicity, ← Sylow.card_eq_multiplicity (stdSylow F hodd hsq hq4),
-    coe_stdSylow, card_stdT hodd hsq]
-
 theorem even_of_ringAut {p f : ℕ} (hp : p.Prime) (hF : Nat.card F = p ^ f) {σ : F ≃+* F}
     (hσ : σ * σ = 1) (hσ1 : σ ≠ 1) : Even f := by
   have h2 : orderOf σ = 2 := orderOf_eq_prime (by rw [pow_two]; exact hσ) hσ1
@@ -313,7 +308,7 @@ theorem l2A_case_linear {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f
     exact (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two (by
       have := Finite.one_lt_card (α := F); omega)).mp h8
   have hm2 : 2 ≤ m := by
-    have h := card_sylow_eq hodd hsqF hq4 T
+    have h := GSThmB.FieldOrd.card_sylow hodd hsqF hq4 T
     rw [hTcard] at h
     have := Nat.pow_right_injective (le_refl 2) h
     omega
@@ -403,7 +398,7 @@ theorem l2A_case_field {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
     have h8 : 2 ^ 3 ∣ Nat.card F - 1 := by rw [hF]; exact eight_dvd_of_even hp hp2 hfe
     exact (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_two (by
       have := Finite.one_lt_card (α := F); omega)).mp h8
-  have hTc := card_sylow_eq hodd hsqF hq4 T
+  have hTc := GSThmB.FieldOrd.card_sylow hodd hsqF hq4 T
   have h8 : 8 ≤ Nat.card T := by
     rw [hTc]
     calc 8 = 2 ^ 3 := by norm_num
@@ -482,7 +477,7 @@ theorem l2A_case_field {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
   have hT''le : Nat.card T'' ≤ 2 ^ twoVal F := by
     obtain ⟨S, hS⟩ := hT''2.exists_le_sylow
     calc Nat.card T'' ≤ Nat.card S := Subgroup.card_le_of_le hS
-      _ = 2 ^ twoVal F := card_sylow_eq hodd hsqF hq4 S
+      _ = 2 ^ twoVal F := GSThmB.FieldOrd.card_sylow hodd hsqF hq4 S
   have hT''eq : Nat.card T'' = 2 ^ (Nat.card (PSL2 F)).factorization 2 := by
     rw [psl2_factorization_two hodd hq4]
     apply le_antisymm hT''le
@@ -491,7 +486,7 @@ theorem l2A_case_field {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
   set TS : Sylow 2 (PSL2 F) := Sylow.ofCard T'' hT''eq
   have hTS : (TS : Subgroup (PSL2 F)) = T'' := Sylow.coe_ofCard _ _
   have hTSmap : (TS : Subgroup (PSL2 F)).map (incl F) = T' := by rw [hTS, hT''map]
-  have hTS8 : 8 ≤ Nat.card TS := by rw [card_sylow_eq hodd hsqF hq4 TS, ← hTc]; exact h8
+  have hTS8 : 8 ≤ Nat.card TS := by rw [GSThmB.FieldOrd.card_sylow hodd hsqF hq4 TS, ← hTc]; exact h8
   have hET : ∀ y ∈ E, ∀ t ∈ (TS : Subgroup (PSL2 F)), y * incl F t = incl F t * y := by
     intro y hy t ht
     have htT' : incl F t ∈ T' := by rw [← hTSmap]; exact ⟨t, ht, rfl⟩

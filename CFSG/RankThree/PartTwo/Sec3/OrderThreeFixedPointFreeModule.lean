@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.RankTwoShapes.FixedPointFreeThree
 import CFSG.LocalAnalysis.ComponentInitial.SmallLinearIsomorphisms
 import CFSG.Sporadic.J1
 import CFSG.LieType.Simplicity.Classical
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -15,12 +17,6 @@ open Subgroup CFSG.Assembly.LowTwoRank
 section Fixed
 
 variable {K V : Type*} [Group K] [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem add_self_eq_zero_of_zmod_two (w : V) : w + w = 0 := by
-  rw [← two_smul (ZMod 2) w, show (2 : ZMod 2) = 0 from rfl, zero_smul]
-
-theorem neg_eq_self_of_zmod_two (w : V) : -w = w :=
-  (neg_eq_of_add_eq_zero_right (add_self_eq_zero_of_zmod_two w))
 
 theorem add_add_eq_zero_of_fixedPointFree (ρ : Representation (ZMod 2) K V) {x : K}
     (hx3 : x ^ 3 = 1) (hCV : ∀ v, ρ x v = v → v = 0) (w : V) :
@@ -102,15 +98,15 @@ theorem apply_eq_self_of_fixedPointFree_three (ρ : Representation (ZMod 2) K V)
   have hodd : Fintype.card F • v = v := by
     obtain ⟨k, hk⟩ := hFodd
     rw [← Nat.card_eq_fintype_card, hk, add_smul, one_smul, mul_comm, mul_smul, two_smul,
-      add_self_eq_zero_of_zmod_two, smul_zero, zero_add]
+      f2_add_self, smul_zero, zero_add]
   rw [hodd] at hsum
   have hadd : T (ρ x v) + T (ρ (x ^ 2) v) = T (ρ x v + ρ (x ^ 2) v) := by
     simp only [hT, map_add, Finset.sum_add_distrib]
   have hxv : ρ x v + ρ (x ^ 2) v = v := by
     have h := add_add_eq_zero_of_fixedPointFree ρ hx3 hCV v
-    rw [add_assoc, add_eq_zero_iff_eq_neg, neg_eq_self_of_zmod_two] at h
+    rw [add_assoc, add_eq_zero_iff_eq_neg, neg_eq_self'] at h
     exact h.symm
-  rw [add_assoc, hadd, hxv, add_eq_zero_iff_eq_neg, neg_eq_self_of_zmod_two] at hsum
+  rw [add_assoc, hadd, hxv, add_eq_zero_iff_eq_neg, neg_eq_self'] at hsum
   have hTv : T v = v := hsum.symm
   rw [← hTv, hT]
   simp only [map_sum]
@@ -477,7 +473,7 @@ theorem exists_fourGroup_psl_two {K : Type} [Group K] {p f : ℕ}
     e'.trans (projectiveSpecialLinearGroupEquivStatedProj 2 F).symm
   have : Fintype F := Fintype.ofFinite F
   have hpF : ((p : ℕ) : F) = 0 := by
-    have h0 := FiniteField.cast_card_eq_zero F
+    have h0 := Nat.cast_card_eq_zero F
     rw [← Nat.card_eq_fintype_card, hF, Nat.cast_pow] at h0
     exact (pow_eq_zero_iff (by omega)).mp h0
   have h2 : (2 : F) ≠ 0 := by

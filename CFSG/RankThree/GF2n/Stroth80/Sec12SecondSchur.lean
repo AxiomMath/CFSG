@@ -105,7 +105,7 @@ theorem commutators_mem_of_irreducible {G : Type} [Group G] [Finite G]
         have h1 : M₀.π (r * a * r⁻¹) = Φ ⟨r, hr⟩ (M₀.π a) := hφπ ⟨r, hRH hr⟩ a haQ
         show r * a * r⁻¹ ∈ Q ∧ M₀.π (r * a * r⁻¹) ∈ W
         exact ⟨hyQ, by rw [h1]; exact hW ⟨r, hr⟩ _ ha.2⟩
-      exact Subgroup.eq_of_le_of_card_ge hle (by rw [card_conjSubgroup])
+      exact Subgroup.eq_of_le_of_card_ge hle (by rw [natCard_conjSubgroup])
     rcases hirr A hZA hAQ hinv with hA | hA
     · left
       rw [eq_bot_iff]

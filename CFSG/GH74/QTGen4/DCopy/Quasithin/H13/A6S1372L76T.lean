@@ -180,7 +180,7 @@ theorem card_tildeU_a7_F4 (hfix : fixV (autSec (autOn K (conjClosure S.V3 H)) �
       ((fsuV1 T V).subgroupOf (conjClosure S.V3 H)))) = Nat.card (Sec
         (⊤ : Subgroup ↥(conjClosure S.V3 H)) ((fsuV1 T V).subgroupOf (conjClosure S.V3 H))) := by
     rw [C.top_F4, Subgroup.card_top]
-  rw [← e1, Nat.card_congr (Equiv.ofBijective _ ⟨hβi, hβs⟩), A6L76T.card_secKer7]
+  rw [← e1, Nat.card_congr (Equiv.ofBijective _ ⟨hβi, hβs⟩), T325.card_a7Four_sec]
 
 include C in
 

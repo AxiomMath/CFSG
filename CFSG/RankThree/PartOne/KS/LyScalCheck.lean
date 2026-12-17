@@ -1,8 +1,9 @@
 module
 
-public import Certificates.Certificate14986
 public import CFSG.RankThree.PartOne.KS.ScalFiveCheck
 public import CFSG.Sporadic.Ly
+import Certificates.Kernel.GLQ.LyScalFacts
+public import CFSG.RankThree.PartOne.KS.LyScalInputs
 
 public section
 
@@ -12,9 +13,6 @@ open CFSG.SectionRank CFSG.SectionRank.Native CFSG.Blueprint CFSG.Sporadic.GLQ C
   CFSG.RankThree.PartOne.KS.ScalFive
 open scoped Matrix
 
-theorem lyScal_check : lyScalCheck = true :=
-  Certificates.certificate14986
-
 theorem exM_lt : ∀ i j, lyData.exM i j < 5 := by decide +kernel
 
 theorem exS_lt : ∀ i j, lyData.exS i j < 5 := by decide +kernel
@@ -22,8 +20,6 @@ theorem exS_lt : ∀ i j, lyData.exS i j < 5 := by decide +kernel
 theorem rT_lt : lyData.rT < 5 := by decide
 
 theorem exM_zero_one : lyData.exM 0 1 = 1 := by decide
-
-theorem iQ_lt : ∀ j, lyData.iQ j < lyData.nreg := by decide +kernel
 
 theorem iZ_lt : lyData.iZ < lyData.nreg := by decide
 
@@ -46,9 +42,9 @@ theorem rT_cube : ((lyData.rT : ℕ) : ZMod 5) ^ 3 ≠ 1 := by decide +kernel
 
 theorem factorization_card_Ly_five :
     (Nat.card NativeSporadic.Ly).factorization 5 = 6 := by
-  rw [CFSG.Sporadic.Ly.card_Ly,
+  rw [CFSG.Sporadic.Ly.card_Ly',
     show 51765179004000000 = 5 ^ 6 * 3312971456256 by norm_num,
-    Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
+    Nat.factorization_mul (by positivity) (by positivity), add_apply,
     Nat.Prime.factorization_pow Nat.prime_five, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -111,11 +107,11 @@ theorem lyScal_regsRep (h : lyScalCheck = true) :
 theorem lyScal_rel :
     ScalRel (fun j => Rg (lyData.iQ j)) (Rg lyData.iZ) (Rg lyData.iS) (Rg lyData.iT) lyData.Mm
       lyData.Sm 0 1 lyData.cs ((lyData.rT : ℕ) : ZMod 5) lyData.ct := by
-  have h : lyScalCheck = true := lyScal_check
+  have h : lyScalCheck = true := CertificateChecks.KernelGLQ.LyScalK.facts14986
   have hrels : relsOK (opsP 5 111) lyData lyRegs = true := by
     simp only [lyScalCheck, Bool.and_eq_true] at h
     exact h.2
-  exact relsOK_sound lyData φLy_injective (lyScal_regsRep h).2 iQ_lt iZ_lt iS_lt iT_lt exM_lt
+  exact relsOK_sound lyData φLy_injective (lyScal_regsRep h).2 CertificateChecks.KernelGLQ.LyScalK.lt_iQ iZ_lt iS_lt iT_lt exM_lt
     exS_lt rT_lt Mm_isUnit_det exM_zero_one hrels
 
 theorem lyKernelTrivial :
@@ -137,7 +133,7 @@ theorem lyKernelTrivial :
     simp only [hιe]
     exact lyScal_rel
   have hfin : Finite NativeSporadic.Ly :=
-    Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Ly.card_Ly]; norm_num)
+    Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Ly.card_Ly']; norm_num)
   exact hrel.kernelTrivial Sm_ne_one rT_sq rT_cube factorization_card_Ly_five.le π hπ hC hpg
 
 end Inst

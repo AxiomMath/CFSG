@@ -12,13 +12,14 @@ noncomputable abbrev endo (g : SL6) : Module.End F4 V6 :=
   Matrix.toLin' (g : Matrix (Fin 6) (Fin 6) F4)
 
 theorem endo_apply (g : SL6) (v : V6) : endo g v = (g : Matrix (Fin 6) (Fin 6) F4) *ᵥ v :=
-  Matrix.toLin'_apply _ _
+  Matrix.mulVecLin_apply _ _
 
 theorem endo_pow (g : SL6) (k : ℕ) : endo (g ^ k) = endo g ^ k := by
-  rw [endo, Matrix.SpecialLinearGroup.coe_pow, Matrix.toLin'_pow]
+  rw [endo, Matrix.SpecialLinearGroup.coe_pow, Matrix.toLin'_apply', Matrix.mulVecLin_pow]
+  rfl
 
 theorem endo_mul (g h : SL6) : endo (g * h) = endo g * endo h := by
-  rw [endo, Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin'_mul]
+  rw [endo, Matrix.SpecialLinearGroup.coe_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
   rfl
 
 theorem exists_omega : ∃ ω : F4, ω ^ 2 + ω + 1 = 0 := by

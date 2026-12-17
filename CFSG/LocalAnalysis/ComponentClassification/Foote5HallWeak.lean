@@ -160,12 +160,12 @@ theorem card_le_four_of_weak
     exact ⟨Sylow.ofCard T h, Sylow.coe_ofCard _ _⟩
   have hB3 := Goldschmidt75.corollaryB3 T' (hT' ▸ hS₀T) (by rw [hT']; exact hsc) hN
   obtain ⟨hle, hp, hmax⟩ := hB3
-  obtain ⟨B, hB, hS₀B⟩ := FooteLit.exists_isSylowOf_ge_of_le hle hp
+  obtain ⟨B, hB, hS₀B⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge hle hp
   have hBeq : B = S₀ := hmax B hB.le hB.isPGroup hS₀B
   rw [hBeq] at hB
   have hPM : P ≤ normalClosure (S₀ : Set G) :=
     hP.le.trans (normalClosure_mono (show (D : Set G) ⊆ S₀ from hDS₀))
-  obtain ⟨k, -, hk⟩ := FooteLit.exists_conj_le_of_isSylowOf hB hPM hP.isPGroup
+  obtain ⟨k, -, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hB hPM hP.isPGroup
   have hEk : E.map (MulAut.conj k⁻¹).toMonoidHom ≤ D := by
     rintro _ ⟨x, hx, rfl⟩
     have h1 : (MulAut.conj k⁻¹).toMonoidHom x ∈ S₀ := by simpa using hk x (hEP hx)

@@ -9,6 +9,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockGroups
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenTwelveSolvSigmaBlockRest
 import CFSG.Quasithin.Vol2.Ch7Prop711Grp
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -30,10 +31,6 @@ private theorem false_of_subsingleton_isQuasisimple {X : Type} [Group X]
   have hsub : Subsingleton (X ⧸ Subgroup.center X) :=
     (QuotientGroup.mk'_surjective (Subgroup.center X)).subsingleton
   exact (not_subsingleton_iff_nontrivial.mpr hq.2.toNontrivial) hsub
-
-omit [Finite K] [CharP K 2] in
-private theorem subsingleton_statedSp_zero : Subsingleton (StatedSp 0 K) :=
-  ⟨fun _ _ => Subtype.ext (Subsingleton.elim (α := GL (Fin 0 ⊕ Fin 0) K) _ _)⟩
 
 private noncomputable def resEquiv {I : Set ℕ} (hI : ∀ i ∈ I, i ≤ 3) (t : ℕ)
     {j : Fin 4} (hj : (j : ℕ) = 0) :
@@ -98,12 +95,12 @@ private theorem not_isQuasisimple_res {I : Set ℕ} (hI : ∀ i ∈ I, i ≤ 3)
     exact CFSG.Quasithin.H13.Prop711.not_isPerfect_statedSp_two hK ⟨hq2.1⟩
   · have e := resPermThree (K := K) hI hK (t := 2) rfl (j := 0) rfl
     have hq3 : CFSG.Open.IsQuasisimple (Equiv.Perm (Fin 3)) := hq.of_mulEquiv e.symm
-    exact CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen.TwelveSigma.not_isPerfect_perm_fin_three
+    exact not_isPerfect_perm_three
       ⟨hq3.1⟩
   · have hsub : Subsingleton
         ↥(spFlagLeviCoordBlock (K := K) hI 3 (0 : Fin 4)) := by
       rw [spFlagLeviCoordBlock_of_eq_zero hI 3 rfl]
-      have : Subsingleton (StatedSp (3 - 3) K) := subsingleton_statedSp_zero
+      have : Subsingleton (StatedSp (3 - 3) K) := WeakClosure81.wc85s0_subsingleton_statedSp_zero
       exact (MonoidHom.ofInjective (f := spFlagResEmb (r := 3) (K := K) 3)
         (spFlagResEmb_injective 3)).symm.injective.subsingleton
     exact false_of_subsingleton_isQuasisimple hq hsub
@@ -129,7 +126,7 @@ private theorem block_eq_bot_or_isLeviBlock {I : Set ℕ} (hI : ∀ i ∈ I, i �
           omega
         subst ht3
         rw [spFlagLeviCoordBlock_of_eq_zero hI 3 hj0]
-        have : Subsingleton (StatedSp (3 - 3) K) := subsingleton_statedSp_zero
+        have : Subsingleton (StatedSp (3 - 3) K) := WeakClosure81.wc85s0_subsingleton_statedSp_zero
         have : Subsingleton ↥(spFlagResEmb (r := 3) (K := K) 3).range :=
           (MonoidHom.ofInjective (f := spFlagResEmb (r := 3) (K := K) 3)
             (spFlagResEmb_injective 3)).symm.injective.subsingleton
@@ -183,7 +180,7 @@ private theorem block_not_isL2 {I : Set ℕ} (hI : ∀ i ∈ I, i ≤ 3)
         (Subgroup.center ↥(spFlagLeviCoordBlock (K := K) hI t j))
         (Subgroup.center ↥(Matrix.SpecialLinearGroup.toGL :
           Matrix.SpecialLinearGroup (Fin m) (ZMod 2) →* GL (Fin m) (ZMod 2)).range)
-        eB (CFSG.AGLEmbedding.LeviBlock.map_center_mulEquiv eB)
+        eB (center_map_mulEquiv eB)
       exact hnot (CFSG.Blueprint.LieModel.of_mulEquiv eQ hL2)
     · exact absurd (spFlagLeviCoordBlock_of_not_mem hI t hj0 hj) hB
 
@@ -238,10 +235,10 @@ private theorem censusAlt_flagLevi {I : Set ℕ} (hI : ∀ i ∈ I, i ≤ 3)
   let eTop := Subgroup.topEquiv (G := B)
   let eQ1 : (↥(flagLevi (K := K) hI t j) ⧸ center ↥(flagLevi (K := K) hI t j)) ≃*
       (↥(⊤ : Subgroup B) ⧸ center ↥(⊤ : Subgroup B)) :=
-    QuotientGroup.congr _ _ eSub (CFSG.AGLEmbedding.LeviBlock.map_center_mulEquiv eSub)
+    QuotientGroup.congr _ _ eSub (center_map_mulEquiv eSub)
   let eQ2 : (↥(⊤ : Subgroup B) ⧸ center ↥(⊤ : Subgroup B)) ≃*
       (B ⧸ center B) :=
-    QuotientGroup.congr _ _ eTop (CFSG.AGLEmbedding.LeviBlock.map_center_mulEquiv eTop)
+    QuotientGroup.congr _ _ eTop (center_map_mulEquiv eTop)
   have hL2' : IsL2 (B ⧸ center B) n :=
     CFSG.Blueprint.LieModel.of_mulEquiv (eQ1.trans eQ2) hL2
   have hqTop : CFSG.Open.IsQuasisimple ↥(⊤ : Subgroup B) := hq.of_mulEquiv eSub.symm
@@ -412,14 +409,14 @@ private theorem three_dvd_card_quotient_center_flagLevi {I : Set ℕ} (hI : ∀ 
     (Subgroup.center ↥(spFlagLeviCoordBlock (K := K) hI t j))
     (Subgroup.center ↥(Matrix.SpecialLinearGroup.toGL :
       Matrix.SpecialLinearGroup (Fin m) (ZMod 2) →* GL (Fin m) (ZMod 2)).range)
-    eB (CFSG.AGLEmbedding.LeviBlock.map_center_mulEquiv eB)
+    eB (center_map_mulEquiv eB)
   have h3B : 3 ∣ Nat.card (↥(spFlagLeviCoordBlock (K := K) hI t j) ⧸
       center ↥(spFlagLeviCoordBlock (K := K) hI t j)) := by
     rw [Nat.card_congr eQ.toEquiv]
     exact h3
   let eQ2 := QuotientGroup.congr
     (Subgroup.center ↥(flagLevi (K := K) hI t j)) (Subgroup.center B) eS
-    (CFSG.AGLEmbedding.LeviBlock.map_center_mulEquiv eS)
+    (center_map_mulEquiv eS)
   rw [Nat.card_congr eQ2.toEquiv]
   exact h3B
 
@@ -505,7 +502,7 @@ theorem hasLeviDataX_of_psp_three_one {S : Type} [Group S] [Finite S]
     h.statedClassicalModel (t := .PSp) (n := 3) (p := 2) (f := 1) (by decide)
   have hK2 : Nat.card K = 2 := by simpa using hKcard
   have : CharP K 2 :=
-    CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq (f := 1) (by simpa using hKcard)
+    HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by simpa using hKcard)
   have hscal : (StatedScalars (Fin 3 ⊕ Fin 3) K).subgroupOf (StatedSp 3 K) = ⊥ :=
     CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSp_eq_bot
   let eS : S ≃* StatedSp 3 K :=

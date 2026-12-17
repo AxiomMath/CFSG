@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotOddCore
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotPositionPerfect
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotPositionCenter
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -130,23 +131,7 @@ theorem commutator_centralizer_pinnedElt_highRoot_E7 [Finite K] [CharP K 2]
     exact congrArg (fun H => H.subgroupOf (adjointGroup .E7 K))
       centralizer_pinnedX_highRoot_inf_eq_e7PosXSpan
   rw [h]
-  exact CFSG.SeitzReduction.commutator_subgroupOf_eq_self hsub (commutator_e7PosXSpan hq)
-
-theorem map_conj_centralizer_singleton_E7 {G : Type*} [Group G] (n x : G) :
-    (centralizer ({x} : Set G)).map (MulAut.conj n).toMonoidHom =
-      centralizer ({n * x * n⁻¹} : Set G) := by
-  ext g
-  rw [mem_map_equiv, MulAut.conj_symm_apply, mem_centralizer_singleton_iff,
-    mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc g * (n * x * n⁻¹) = n * (n⁻¹ * g * n * x) * n⁻¹ := by group
-      _ = n * (x * (n⁻¹ * g * n)) * n⁻¹ := by rw [h]
-      _ = n * x * n⁻¹ * g := by group
-  · intro h
-    calc n⁻¹ * g * n * x = n⁻¹ * (g * (n * x * n⁻¹)) * n := by group
-      _ = n⁻¹ * (n * x * n⁻¹ * g) * n := by rw [h]
-      _ = x * (n⁻¹ * g * n) := by group
+  exact commutator_subgroupOf_self hsub (commutator_e7PosXSpan hq)
 
 theorem commutator_centralizer_e7Rep_zero [Finite K] [CharP K 2] (hq : 4 ≤ Nat.card K) :
     ⁅centralizer ({e7Rep K 0} : Set (adjointGroup .E7 K)),
@@ -154,7 +139,7 @@ theorem commutator_centralizer_e7Rep_zero [Finite K] [CharP K 2] (hq : 4 ≤ Nat
       centralizer ({e7Rep K 0} : Set (adjointGroup .E7 K)) := by
   obtain ⟨n, hn⟩ := E8Pilot.exists_conj_pinnedElt_highRoot_eq (K := K) (Or.inr (Or.inl rfl))
     (e7RepFrames_isRoot 0 _ List.mem_cons_self)
-  rw [e7Rep_zero_eq_pinnedElt, ← hn, ← map_conj_centralizer_singleton_E7, ← map_commutator,
+  rw [e7Rep_zero_eq_pinnedElt, ← hn, ← map_conj_cen, ← map_commutator,
     commutator_centralizer_pinnedElt_highRoot_E7 hq]
 
 end CFSG.SeitzReduction.E7Pilot

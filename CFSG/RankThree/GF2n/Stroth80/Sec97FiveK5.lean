@@ -86,7 +86,7 @@ theorem comm_LB_pointT_mem_Vt (hc : Ctx M Q Z B) {n : ℕ} {t : G} (hs : Sec9Hyp
   have hSY : LB M Q B ⊓ Y ≤ S := by
     intro b hb
     refine ⟨(le_Rt (M := M) (LB M Q B) ht) hb.1, fun y hy => ?_⟩
-    exact sec39_Z_le_Vt ((mem_CQtGrp.mp (Subgroup.mem_inf.mp hy).2).2 b hb)
+    exact aux_Z_le_Vt ((mem_CQtGrp.mp (Subgroup.mem_inf.mp hy).2).2 b hb)
   have hle : LB M Q B ≤ S := by
     rw [h4.2.2]
     exact sup_le hSX hSY
@@ -120,7 +120,7 @@ theorem sec97K5_of_K13 (h34 : Stroth34Statement) (h91b : Stroth91bStatement)
     have hlL : l ∈ LB M Q B := hl.1
     have hlv : ⁅l, v⁆ ∈ Z := (Ctx.mem_CN.mp hl.2).2 v hv
     have hdcent : d ∈ Subgroup.centralizer (Z : Set G) :=
-      Subgroup.centralizer_le (sec39_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t))
+      Subgroup.centralizer_le (aux_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t))
         (Subgroup.mem_inf.mp hd.1).2
     have hld : ⁅l, d⁆ ∈ Z ⊔ B :=
       hc.comm_LB_inf_QB_mem_sup hlL ⟨(Subgroup.mem_inf.mp hd.1).1, hd.2⟩
@@ -139,7 +139,7 @@ theorem sec97K5_of_K13 (h34 : Stroth34Statement) (h91b : Stroth91bStatement)
     obtain ⟨d, hd, v, hv, rfl⟩ :=
       exists_mul_of_mem_sup_of_le_normalizer (H := Wt Q V ⊓ QB B) (K := V) hnorm hx'
     have hdcent : d ∈ Subgroup.centralizer (Z : Set G) :=
-      Subgroup.centralizer_le (sec39_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t))
+      Subgroup.centralizer_le (aux_Z_le_Vt (M := M) (L := LB M Q B) (B := B) (t := t))
         (Subgroup.mem_inf.mp hd.1).2
     have hdQB : d ∈ QB B := hd.2
     have hdQ : d ∈ Q := (Subgroup.mem_inf.mp hd.1).1

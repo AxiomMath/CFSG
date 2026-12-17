@@ -40,16 +40,12 @@ theorem gff_map_fixed (m : X ≃* Y) (ψ : MulAut X) (φ : MulAut Y)
     apply m.injective
     rw [← h, m.apply_symm_apply, hy]
 
-theorem gff_fixed_conj (g a : MulAut Y) :
-    ggAutFixedSubgroup (g * a * g⁻¹) = (ggAutFixedSubgroup a).map g.toMonoidHom :=
-  (gff_map_fixed g a (g * a * g⁻¹) fun x => by simp).symm
-
 theorem gff_nonempty_equiv_fixed {C Z : Type*} [Group C] [Group Z] (m : X ≃* C) (ψ : MulAut X)
     (g σ : MulAut C) (h : ∀ x, (g * σ * g⁻¹) (m x) = m (ψ x))
     (E : Z ≃* ↥(ggAutFixedSubgroup σ)) : Nonempty (↥(ggAutFixedSubgroup ψ) ≃* Z) := by
   have h1 : (ggAutFixedSubgroup ψ).map m.toMonoidHom =
       (ggAutFixedSubgroup σ).map g.toMonoidHom :=
-    (gff_map_fixed m ψ _ h).trans (gff_fixed_conj g σ)
+    (gff_map_fixed m ψ _ h).trans (gdt_fixed_conj g σ)
   exact ⟨((Subgroup.equivMapOfInjective _ m.toMonoidHom m.injective).trans
     ((MulEquiv.subgroupCongr h1).trans
       (Subgroup.equivMapOfInjective _ g.toMonoidHom g.injective).symm)).trans E.symm⟩

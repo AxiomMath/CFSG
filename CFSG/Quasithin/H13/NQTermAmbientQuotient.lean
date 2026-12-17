@@ -14,16 +14,6 @@ namespace CFSG.Quasithin.H13.NQTerm
 open Subgroup CFSG.Open
 open scoped Pointwise
 
-theorem comap_pCore_eq_of_isPGroup_ker {U V : Type*} [Group U] [Group V] [Finite U] {p : ℕ}
-    (f : U →* V) (hf : Function.Surjective f) (hk : IsPGroup p f.ker) :
-    (CFSG.pCore p V).comap f = CFSG.pCore p U := by
-  apply le_antisymm
-  · exact le_sSup ⟨(CFSG.pCore_normal (p := p) (G := V)).comap f,
-      (CFSG.pCore_isPGroup (p := p) (G := V)).comap_of_ker_isPGroup f hk⟩
-  · rw [← Subgroup.map_le_iff_le_comap]
-    exact le_sSup ⟨(CFSG.pCore_normal (p := p) (G := U)).map f hf,
-      (CFSG.pCore_isPGroup (p := p) (G := U)).map f⟩
-
 theorem exists_pCore_quotient_mulEquiv {U V : Type*} [Group U] [Group V] [Finite U] {p : ℕ}
     (f : U →* V) (hf : Function.Surjective f) (hk : IsPGroup p f.ker) :
     ∃ e : (U ⧸ CFSG.pCore p U) ≃* (V ⧸ CFSG.pCore p V),
@@ -31,7 +21,7 @@ theorem exists_pCore_quotient_mulEquiv {U V : Type*} [Group U] [Group V] [Finite
   have hg : Function.Surjective ((QuotientGroup.mk' (CFSG.pCore p V)).comp f) :=
     (QuotientGroup.mk'_surjective _).comp hf
   have hker : CFSG.pCore p U = ((QuotientGroup.mk' (CFSG.pCore p V)).comp f).ker := by
-    rw [← MonoidHom.comap_ker, QuotientGroup.ker_mk', comap_pCore_eq_of_isPGroup_ker f hf hk]
+    rw [← MonoidHom.comap_ker, QuotientGroup.ker_mk', L1297.comap_pCore_eq_of_isPGroup_ker f hf hk]
   exact ⟨(QuotientGroup.quotientMulEquivOfEq hker).trans
     (QuotientGroup.quotientKerEquivOfSurjective _ hg), fun _ => rfl⟩
 
@@ -58,35 +48,7 @@ theorem isPGroup_ker_subgroupMap {G G' : Type*} [Group G] [Group G'] {p : ℕ} (
   · have := congrArg Subtype.val hxy
     exact Subtype.ext (Subtype.ext this)
 
-theorem map_mem_cComp_of_isSolvable_ker {G G' : Type*} [Group G] [Group G'] [Finite G] [Finite G']
-    (η : G →* G') (hker : Group.IsSolvable η.ker) {X L : Subgroup G} (hL : L ∈ cComp X) :
-    L.map η ∈ cComp (X.map η) := by
-  have hLX : L ≤ X := le_of_mem_cComp hL
-  have hφk : Group.IsSolvable (η.subgroupMap X).ker := by
-    refine Group.isSolvable_of_isSolvable_injective (f := ((X.subtype.comp
-      (η.subgroupMap X).ker.subtype).codRestrict η.ker fun x =>
-        congrArg Subtype.val (MonoidHom.mem_ker.mp x.2))) fun x y hxy => ?_
-    have := congrArg Subtype.val hxy
-    exact Subtype.ext (Subtype.ext this)
-  have h2 := map_mem_cComp_top (η.subgroupMap X) (η.subgroupMap_surjective X) hφk
-    (subgroupOf_mem_cComp hL)
-  have h3 := map_subtype_mem_cComp h2
-  have heq : ((L.subgroupOf X).map (η.subgroupMap X)).map (X.map η).subtype = L.map η := by
-    rw [Subgroup.map_map]
-    have hc : (X.map η).subtype.comp (η.subgroupMap X) = η.comp X.subtype :=
-      MonoidHom.ext fun _ => rfl
-    rw [hc, ← Subgroup.map_map, Subgroup.map_subgroupOf_eq_of_le hLX]
-  rwa [heq] at h3
-
 variable {K : Type} [Group K] [Finite K]
-
-theorem not_dvd_card_pCore_two_of_ne {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    ¬ p ∣ Nat.card (CFSG.pCore 2 K) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  intro h
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (CFSG.pCore_isPGroup (p := 2) (G := K))
-  rw [hk] at h
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp (hp.dvd_of_dvd_pow h))
 
 
 theorem two_core_quotient_facts
@@ -346,7 +308,7 @@ theorem ambient_quotient_witness_facts {T A X : Subgroup K}
       have hp2X : IsPGroup 2 ↥((CFSG.pCore 2 X).map X.subtype) :=
         (CFSG.pCore_isPGroup (p := 2) (G := X)).map _
       have hTn : T ≤ normalizer (((CFSG.pCore 2 X).map X.subtype : Subgroup K) : Set K) :=
-        hTX.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _)
+        hTX.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map _)
       have hsup := hp2X.to_sup_of_normal_left' hT.1 hTn
       have heq := (hT.1.toSylow hT.2).maximal_isPGroup.eq_of_ge hsup le_sup_right
       exact le_sup_left.trans heq.le

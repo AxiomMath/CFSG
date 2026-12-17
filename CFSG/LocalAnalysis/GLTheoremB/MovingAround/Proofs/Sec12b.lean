@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Leaves
 public import CFSG.LocalAnalysis.GL83PartI.I_32
 public import CFSG.LocalAnalysis.GL83PartI.I_33
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -36,42 +37,12 @@ theorem mul_mem_iSup_of_perm {ι : Sort*} (H : Subgroup G) (K : ι → Subgroup 
     exact ⟨x' * y', mul_mem hx' hy', h2, hh2,
       by rw [← mul_assoc, e1, mul_assoc, e2, ← mul_assoc]⟩
 
-theorem pRank_bot {p : ℕ} (hp : 1 < p) : CFSG.Open.pRank p (⊥ : Subgroup G) = 0 := by
-  unfold CFSG.Open.pRank
-  apply le_antisymm
-  · apply csSup_le'
-    intro k hk
-    obtain ⟨E, hE, -, hcard⟩ := hk
-    have hE' : E = ⊥ := le_bot_iff.1 hE
-    subst hE'
-    rw [Subgroup.card_bot] at hcard
-    rcases Nat.eq_zero_or_pos k with h0 | hpos
-    · exact h0.le
-    · exfalso
-      have := Nat.one_lt_pow hpos.ne' hp
-      omega
-  · exact Nat.zero_le _
-
-omit [Finite G] in
-theorem cent_le_cent_of_mem {F : Subgroup G} {x : G} (hx : x ∈ F) :
-    Subgroup.centralizer (F : Set G) ≤ Subgroup.centralizer ({x} : Set G) := by
-  intro g hg
-  rw [Subgroup.mem_centralizer_iff] at hg ⊢
-  intro y hy
-  rw [Set.mem_singleton_iff] at hy
-  subst hy
-  exact hg y hx
-
 omit [Finite G] in
 theorem layer_le (p : ℕ) (X : Subgroup G) [Finite G] : GLAPLayer p X ≤ X := by
   unfold GLAPLayer
   apply sSup_le
   intro L hL
   exact hL.1
-
-omit [Finite G] in
-theorem comp_le {p : ℕ} {X L : Subgroup G} (h : GLAPComponent p X L) : L ≤ X :=
-  h.1
 
 omit [Finite G] in
 theorem le_kx {p : ℕ} (x : G) (J : Subgroup G) : J ≤ Kx p J x := by
@@ -91,28 +62,6 @@ theorem kx_le_cent {p : ℕ} {x : G} {J : Subgroup G}
   have hy' : y = g⁻¹ * (g * y * g⁻¹) * g := by group
   rw [hy']
   exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.inv_mem _ hgC) (hJ hy)) hgC
-
-theorem cent_ne_top {m p : ℕ} (hS : GLStanding G m p) {a : G} (ha : a ≠ 1) :
-    Subgroup.centralizer ({a} : Set G) ≠ ⊤ := by
-  have := hS.simple
-  intro htop
-  have hac : a ∈ Subgroup.center G := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have hg : g ∈ Subgroup.centralizer ({a} : Set G) := by
-      rw [htop]
-      exact Subgroup.mem_top g
-    rw [Subgroup.mem_centralizer_iff] at hg
-    exact (hg a (Set.mem_singleton a)).symm
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with hc | hc
-  · rw [hc] at hac
-    exact ha (Subgroup.mem_bot.1 hac)
-  · obtain ⟨x, y, hxy⟩ := hS.nonabelian
-    have hx : x ∈ Subgroup.center G := by
-      rw [hc]
-      exact Subgroup.mem_top x
-    rw [Subgroup.mem_center_iff] at hx
-    exact hxy (hx y).symm
 
 end Generic
 
@@ -179,13 +128,6 @@ end Cover
 section Prop121Steps
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isElemAbelian_mono {p : ℕ} {H K : Subgroup G} (hHK : H ≤ K) (hK : IsElemAbelian p K) :
-    IsElemAbelian p H := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => hK.2 x (hHK hx)⟩
-  have h2 := congrArg Subtype.val (hK.1.is_comm.comm (⟨a.1, hHK a.2⟩ : K) ⟨b.1, hHK b.2⟩)
-  exact Subtype.ext h2
 
 theorem exists_ne_one_of_index {F A : Subgroup G} (_hA : A ≤ F) (hidx : (A.subgroupOf F).index = 3)
     {E : Subgroup G} (hEF : E ≤ F) (hE9 : Nat.card E = 9) : ∃ x ∈ A, x ≠ 1 := by
@@ -284,7 +226,7 @@ theorem core_le_W_of_inputs (h123 : Lemma123Statement) (h124 : Lemma124Statement
   have hFA : centBar 3 A K ≤ A := by
     unfold centBar
     exact inf_le_right
-  exact pCore_le_join (hFA.trans (h.pair.1.2.1.1.1.1)) (isElemAbelian_mono hFA hAel) hF2'
+  exact pCore_le_join (hFA.trans (h.pair.1.2.1.1.1.1)) (l119_isElemAbelian_of_le hFA hAel) hF2'
 
 theorem noncommute_of_inputs (h123 : Lemma123Statement) (h124 : Lemma124Statement)
     {m p : ℕ} {B M E A : Subgroup G} {a : G} (h : Cex121 G m p B M E A a) {K : Subgroup G}
@@ -308,7 +250,7 @@ theorem noncommute_of_inputs (h123 : Lemma123Statement) (h124 : Lemma124Statemen
   have hFA : centBar 3 A K ≤ A := by
     unfold centBar
     exact inf_le_right
-  have hFel : IsElemAbelian 3 (centBar 3 A K) := isElemAbelian_mono hFA hAel
+  have hFel : IsElemAbelian 3 (centBar 3 A K) := l119_isElemAbelian_of_le hFA hAel
   have hFM : centBar 3 A K ≤ M := hFA.trans hAM
   obtain ⟨E9, hE9F, hE9⟩ := exists_card_nine hF2'
   have hFne : centBar 3 A K ≠ ⊥ := ne_bot_of_card_nine hE9F hE9
@@ -385,15 +327,15 @@ theorem lemma125_i_of_inputs (h123 : Lemma123Statement) (h124 : Lemma124Statemen
   have hJle : J ≤ K ⊓ Subgroup.centralizer (F : Set G) := layer_le 3 _
   have hJC : J ≤ Subgroup.centralizer (F : Set G) := hJle.trans inf_le_right
   have hJCa : J ≤ Subgroup.centralizer ({a} : Set G) :=
-    hJle.trans (inf_le_left.trans (comp_le hK))
+    hJle.trans (inf_le_left.trans (Lemma124.comp_le_aux hK))
   have hF0 : F ≠ ⊥ := by
     intro hF
     have h0 : CFSG.Open.pRank 3 F = 0 := by
       rw [hF]
-      exact pRank_bot (by norm_num)
+      exact UniquenessCase.PartTwo.s11_TenP_pRank_bot (by norm_num)
     omega
   have hJtop : J ≠ ⊤ := fun hJ =>
-    cent_ne_top hS h.ha.2 (top_le_iff.1 (by rw [← hJ]; exact hJCa))
+    centralizer_singleton_ne_top hS h.ha.2 (top_le_iff.1 (by rw [← hJ]; exact hJCa))
   have hJN : J ≤ Subgroup.normalizer (F : Set G) :=
     fun j hj => Subgroup.centralizer_le_normalizer _ (hJC hj)
   have hWM : W ≤ M := iSup_le fun x => iSup_le fun _ => iSup_le fun _ => inf_le_left

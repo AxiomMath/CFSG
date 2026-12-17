@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.TwE6LeviChar
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.TwE6LeviSubsys
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSetup
 public import CFSG.Monster.B.E6.StdF4RadicalRoots
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -33,22 +35,11 @@ abbrev e6TwGroup (F : Type) [Field F]
     Subgroup (ModGL TwistTag.E6.tag F) :=
   subsystemGroup TwistTag.E6.tag F S
 
-private theorem one_le_exponent_of_card_sq {F : Type} [Field F] [Finite F] {n : ℕ}
-    (hF : Nat.card F = (2 ^ n) ^ 2) : 1 ≤ n := by
-  have h2 : 1 ≤ n * 2 :=
-    CFSG.SeitzReduction.LinearPilot.one_le_of_card_eq_two_pow (K := F) (f := n * 2)
-      (by rw [hF, pow_mul])
-  omega
-
-private theorem charP_two_of_card_sq {F : Type} [Field F] [Finite F] {n : ℕ}
-    (hn : 1 ≤ n) (hF : Nat.card F = (2 ^ n) ^ 2) : CharP F 2 :=
-  CFSG.SeitzReduction.TwistedE6Pilot.charP_two_of_card hn hF
-
 private theorem dvd_card_sub_one_of_dvd_two_pow_add_one {F : Type} [Field F] [Finite F]
     {n p : ℕ} (hF : Nat.card F = (2 ^ n) ^ 2) (hpq : p ∣ 2 ^ n + 1) :
     p ∣ Nat.card F - 1 := by
   rw [hF]
-  exact CFSG.LieType.SeitzGeneration.dvd_sq_sub_one_of_dvd_add_one hpq
+  exact dvd_sq_sub_one_of_dvd_add_one hpq
 
 theorem projective_rank_bound_of_dvd_card_sub_one {F : Type} [Field F] [Finite F] {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (hrF : p ∣ Nat.card F - 1) :
@@ -363,15 +354,15 @@ private theorem A2A1_fixed_bound {F : Type} [Field F] [Finite F] [CharP F 2] {p 
     (fun a ha b hb => (A2A1_comm_L1_N b hb a ha).symm) hinf φ hφN hφL1 hN hL1
     (by rwa [sup_comm]) hGel hGfix
 
-private theorem A2A1_core
+public theorem A2A1_core
     {F : Type} [Field F] [Finite F] {n : ℕ}
     (hF : Nat.card F = (2 ^ n) ^ 2) (σ : F ≃+* F) (hσ : ∀ c, σ c = c ^ (2 ^ n)) {p : ℕ}
     (hp : p.Prime) (hp5 : 5 ≤ p) (hpq : p ∣ 2 ^ n + 1) {E : Subgroup (ModGL TwistTag.E6.tag F)}
     (hE : E ≤ graphFixedParabolicLevi TwistTag.E6 F σ.toRingHom twE6MaxA2A1)
     (hEel : IsElemAbelian p E) : Nat.card E ≤ p ^ 4 := by
   have hp2 : p ≠ 2 := by omega
-  have hn : 1 ≤ n := one_le_exponent_of_card_sq hF
-  have : CharP F 2 := charP_two_of_card_sq hn hF
+  have hn : 1 ≤ n := StandardType.ClassicalPosition.fePSU_f_pos hF
+  have : CharP F 2 := RankThreeUC.torusN_charP_two_of_card hn hF
   have hrF : p ∣ Nat.card F - 1 := dvd_card_sub_one_of_dvd_two_pow_add_one hF hpq
   have hPRL := projective_rank_bound_of_dvd_card_sub_one hp hp2 hrF
   have hsub : E ≤ subsystemGroup TwistTag.E6.tag F {i | i.val ≠ 3} :=
@@ -406,14 +397,6 @@ private theorem A2A1_core
   calc Nat.card E = Nat.card E' := rfl
     _ ≤ p ^ (2 + 1) := hE0
     _ ≤ p ^ 4 := Nat.pow_le_pow_right hp.pos (by norm_num)
-
-theorem card_le_pow_four_graphFixedParabolicLevi_A2A1
-    {F : Type} [Field F] [Finite F] {n : ℕ}
-    (hF : Nat.card F = (2 ^ n) ^ 2) (σ : F ≃+* F) (hσ : ∀ c, σ c = c ^ (2 ^ n)) {p : ℕ}
-    (hp : p.Prime) (hp5 : 5 ≤ p) (hpq : p ∣ 2 ^ n + 1) {E : Subgroup (ModGL TwistTag.E6.tag F)}
-    (hE : E ≤ graphFixedParabolicLevi TwistTag.E6 F σ.toRingHom twE6MaxA2A1)
-    (hEel : IsElemAbelian p E) : Nat.card E ≤ p ^ 4 :=
-  A2A1_core hF σ hσ hp hp5 hpq hE hEel
 
 private theorem eq_one_of_mem_sup_of_commute_of_centralizes {G : Type} [Group G]
     {A B : Subgroup G} (hcomm : ∀ a ∈ A, ∀ b ∈ B, Commute a b)
@@ -744,15 +727,15 @@ private theorem A1A2_fixed_bound {F : Type} [Field F] [Finite F] [CharP F 2] {p 
     (W := e6TwGroup F (twE6Node1 ∪ twE6Node3)) A1A2_commXW hinf (twistEndTw σ)
     (A1A2_twist_X σ) (A1A2_twist_W σ) hX hW' hG hGel hGfix
 
-private theorem A1A2_core
+public theorem A1A2_core
     {F : Type} [Field F] [Finite F] {n : ℕ}
     (hF : Nat.card F = (2 ^ n) ^ 2) (σ : F ≃+* F) (hσ : ∀ c, σ c = c ^ (2 ^ n)) {p : ℕ}
     (hp : p.Prime) (hp5 : 5 ≤ p) (hpq : p ∣ 2 ^ n + 1) {E : Subgroup (ModGL TwistTag.E6.tag F)}
     (hE : E ≤ graphFixedParabolicLevi TwistTag.E6 F σ.toRingHom twE6MaxA1A2)
     (hEel : IsElemAbelian p E) : Nat.card E ≤ p ^ 4 := by
   have hp2 : p ≠ 2 := by omega
-  have hn : 1 ≤ n := one_le_exponent_of_card_sq hF
-  have : CharP F 2 := charP_two_of_card_sq hn hF
+  have hn : 1 ≤ n := StandardType.ClassicalPosition.fePSU_f_pos hF
+  have : CharP F 2 := RankThreeUC.torusN_charP_two_of_card hn hF
   have hrF : p ∣ Nat.card F - 1 := dvd_card_sub_one_of_dvd_two_pow_add_one hF hpq
   have hPRL := projective_rank_bound_of_dvd_card_sub_one hp hp2 hrF
   have hbound := card_le_mul_card_inf_subsystemGroup_A1A2 (F := F) (n := n) hF σ hσ
@@ -782,14 +765,6 @@ private theorem A1A2_core
   calc Nat.card E ≤ p * Nat.card E0 := hbound'
     _ ≤ p * p ^ (1 + 2) := Nat.mul_le_mul_left p hE0bound
     _ = p ^ 4 := by ring
-
-theorem card_le_pow_four_graphFixedParabolicLevi_A1A2
-    {F : Type} [Field F] [Finite F] {n : ℕ}
-    (hF : Nat.card F = (2 ^ n) ^ 2) (σ : F ≃+* F) (hσ : ∀ c, σ c = c ^ (2 ^ n)) {p : ℕ}
-    (hp : p.Prime) (hp5 : 5 ≤ p) (hpq : p ∣ 2 ^ n + 1) {E : Subgroup (ModGL TwistTag.E6.tag F)}
-    (hE : E ≤ graphFixedParabolicLevi TwistTag.E6 F σ.toRingHom twE6MaxA1A2)
-    (hEel : IsElemAbelian p E) : Nat.card E ≤ p ^ 4 :=
-  A1A2_core hF σ hσ hp hp5 hpq hE hEel
 
 
 
@@ -852,7 +827,7 @@ theorem pRank_omegaMinusLevi_le_three {F : Type} [Field F] [Finite F] {n p : ℕ
     (hp : p.Prime) (hp2 : p ≠ 2) (hpq : p ∣ 2 ^ n + 1) :
     CFSG.Open.pRank p
       (⊤ : Subgroup (CFSG.SeitzReduction.TwistedE6Pilot.omegaMinusLevi (σ : F →+* F))) ≤ 3 := by
-  have hn : 1 ≤ n := one_le_exponent_of_card_sq hF
+  have hn : 1 ≤ n := StandardType.ClassicalPosition.fePSU_f_pos hF
   obtain ⟨hqOpen, _hZ, hSCM⟩ := omegaMinusLevi_isQuasisimple_model hF σ hσ hn
   have hT : LieOddRankChev :=
     CFSG.LocalAnalysis.UniquenessCase.UC22.uc22p20x_lieOddRankChev
@@ -867,15 +842,15 @@ theorem pRank_omegaMinusLevi_le_three {F : Type} [Field F] [Finite F] {n p : ℕ
   rw [hS1]
   simp [hP4]
 
-private theorem D4_core
+public theorem D4_core
     {F : Type} [Field F] [Finite F] {n : ℕ}
     (hF : Nat.card F = (2 ^ n) ^ 2) (σ : F ≃+* F) (hσ : ∀ c, σ c = c ^ (2 ^ n)) {p : ℕ}
     (hp : p.Prime) (hp5 : 5 ≤ p) (hpq : p ∣ 2 ^ n + 1) {E : Subgroup (ModGL TwistTag.E6.tag F)}
     (hE : E ≤ graphFixedParabolicLevi TwistTag.E6 F σ.toRingHom twE6MaxD4)
     (hEel : IsElemAbelian p E) : Nat.card E ≤ p ^ 4 := by
   have hp2 : p ≠ 2 := by omega
-  have hn : 1 ≤ n := one_le_exponent_of_card_sq hF
-  have : CharP F 2 := charP_two_of_card_sq hn hF
+  have hn : 1 ≤ n := StandardType.ClassicalPosition.fePSU_f_pos hF
+  have : CharP F 2 := RankThreeUC.torusN_charP_two_of_card hn hF
   have hbound :=
     card_le_mul_card_inf_subsystemGroup_D4 (F := F) (n := n) hF σ hσ hp hp2 hpq hE hEel
   let E' : Subgroup (ModGL TwistTag.E6.tag F) :=
@@ -890,20 +865,12 @@ private theorem D4_core
   have hAcard : Nat.card A = Nat.card E' :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hE'le).toEquiv
   have hA3 : Nat.card A ≤ p ^ 3 :=
-    (CFSG.RankThree.OddKernel.card_le_pow_pRank_of_le hp hAel le_top).trans
+    (RankThreeUC.S15.out1517_of_data421_aux_card_le hp hAel le_top).trans
       (Nat.pow_le_pow_right hp.pos hpr3)
   calc Nat.card E ≤ p * Nat.card E' := hbound
     _ = p * Nat.card A := by rw [hAcard]
     _ ≤ p * p ^ 3 := Nat.mul_le_mul_left p hA3
     _ = p ^ 4 := by ring
-
-theorem card_le_pow_four_graphFixedParabolicLevi_D4
-    {F : Type} [Field F] [Finite F] {n : ℕ}
-    (hF : Nat.card F = (2 ^ n) ^ 2) (σ : F ≃+* F) (hσ : ∀ c, σ c = c ^ (2 ^ n)) {p : ℕ}
-    (hp : p.Prime) (hp5 : 5 ≤ p) (hpq : p ∣ 2 ^ n + 1) {E : Subgroup (ModGL TwistTag.E6.tag F)}
-    (hE : E ≤ graphFixedParabolicLevi TwistTag.E6 F σ.toRingHom twE6MaxD4)
-    (hEel : IsElemAbelian p E) : Nat.card E ≤ p ^ 4 :=
-  D4_core hF σ hσ hp hp5 hpq hE hEel
 
 theorem card_le_pow_four_graphFixedParabolicLevi_of_not_subset
     {F : Type} [Field F] [Finite F] {n : ℕ}
@@ -915,11 +882,11 @@ theorem card_le_pow_four_graphFixedParabolicLevi_of_not_subset
     (hEel : IsElemAbelian p E) : Nat.card E ≤ p ^ 4 := by
   rcases subset_maximalSet_of_ne_univ hJ with h | h | h | h
   · exact absurd h hJA
-  · exact card_le_pow_four_graphFixedParabolicLevi_A2A1 hF σ hσ hp hp5 hpq
+  · exact A2A1_core hF σ hσ hp hp5 hpq
       (hE.trans (graphFixedParabolicLevi_mono h)) hEel
-  · exact card_le_pow_four_graphFixedParabolicLevi_A1A2 hF σ hσ hp hp5 hpq
+  · exact A1A2_core hF σ hσ hp hp5 hpq
       (hE.trans (graphFixedParabolicLevi_mono h)) hEel
-  · exact card_le_pow_four_graphFixedParabolicLevi_D4 hF σ hσ hp hp5 hpq
+  · exact D4_core hF σ hσ hp hp5 hpq
       (hE.trans (graphFixedParabolicLevi_mono h)) hEel
 
 end

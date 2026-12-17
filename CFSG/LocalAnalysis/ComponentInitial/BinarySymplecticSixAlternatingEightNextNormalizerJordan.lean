@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixAlternatingEightNextNormalizerKernel
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public noncomputable section
 
@@ -13,22 +17,12 @@ open Subgroup Module Matrix SymplecticFlag CFSG.Assembly.LowTwoRank FusionOrbits
 open LinearMap (BilinForm)
 open scoped Pointwise
 
-theorem eq_sum_single (u : Fin 3 → ZMod 2) :
-    u = u 0 • Pi.single 0 1 + u 1 • Pi.single 1 1 + u 2 • Pi.single 2 1 := by
-  funext j
-  fin_cases j <;> simp
-
 theorem symThreeDiag_add (B B' : binarySymMatrices 3) :
     symThreeDiag ((B + B' : binarySymMatrices 3) : Matrix (Fin 3) (Fin 3) (ZMod 2)) =
       symThreeDiag (B : Matrix (Fin 3) (Fin 3) (ZMod 2)) +
         symThreeDiag (B' : Matrix (Fin 3) (Fin 3) (ZMod 2)) := by
   funext k
   rfl
-
-theorem symThreeDiag_altLabel (v : Fin 3 → ZMod 2) :
-    symThreeDiag ((DegreeEight.altLabel v : binarySymMatrices 3) :
-      Matrix (Fin 3) (Fin 3) (ZMod 2)) = 0 :=
-  BinarySymThreeOrbit.mem_altSym_iff.1 (altLabel_mem_altSym v)
 
 @[expose] def altDiag : (Fin 3 → ZMod 2) × (Fin 3 → ZMod 2) →+ binarySymMatrices 3 where
   toFun p := DegreeEight.altLabel p.1 + symThreeDiagSection p.2
@@ -45,7 +39,7 @@ theorem altDiag_apply (v w : Fin 3 → ZMod 2) :
 theorem symThreeDiag_altDiag (v w : Fin 3 → ZMod 2) :
     symThreeDiag ((altDiag (v, w) : binarySymMatrices 3) : Matrix (Fin 3) (Fin 3) (ZMod 2)) =
       w := by
-  rw [altDiag_apply, symThreeDiag_add, symThreeDiag_altLabel, symThreeDiag_diagSection, zero_add]
+  rw [altDiag_apply, symThreeDiag_add, CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.AlternatingEight.diag_altLabel, symThreeDiag_diagSection, zero_add]
 
 section Setting
 
@@ -79,12 +73,12 @@ theorem exists_jordan {C₂ : Subgroup G} (hC₂D : C₂ ≤ 𝒟) (hC₂c : Nat
   obtain ⟨ν, -, hν1, -, hν3, -, -, -, -, -, -⟩ :=
     exists_nu_sigma hzC hsup hinf hz hb hnd hV φ he halt
   have hAC₂ : 𝒜 ≤ C₂ := hC₂R ▸ inf_le_left
-  have hz2 := z_mul_self hz
+  have hz2 := mul_self_eq_one_of_orderOf_eq_two hz
   have hzi : z⁻¹ = z := inv_eq_of_mul_eq_one_right hz2
   have := hC₂e.toIsMulCommutative
   let _ : CommGroup C₂ :=
     { (inferInstance : Group C₂) with
-      mul_comm := fun a b => Subtype.ext (mul_comm_of_isElementaryAbelian hC₂e a.2 b.2) }
+      mul_comm := fun a b => Subtype.ext (Sporadic.LySchreier.ea_comm hC₂e a.2 b.2) }
   set νC : C₂ →* Multiplicative ↥BinarySymThreeOrbit.altSym := ν.comp (inclusion hC₂D) with hνC
   set lab : C₂ → binarySymMatrices 3 := fun c =>
     ((Multiplicative.toAdd (νC c) : ↥BinarySymThreeOrbit.altSym) : binarySymMatrices 3) with hlab
@@ -104,7 +98,7 @@ theorem exists_jordan {C₂ : Subgroup G} (hC₂D : C₂ ≤ 𝒟) (hC₂c : Nat
     · intro h
       have h1 : (⟨c, hC₂D c.2⟩ : 𝒟) ∈ ν.ker := by
         rw [hν3, mem_subgroupOf]
-        exact mem_sup_left h
+        exact Subgroup.mem_sup_left h
       rw [MonoidHom.mem_ker] at h1
       change ((Multiplicative.toAdd (ν ⟨c, hC₂D c.2⟩) : ↥BinarySymThreeOrbit.altSym) :
         binarySymMatrices 3) = 0
@@ -122,7 +116,7 @@ theorem exists_jordan {C₂ : Subgroup G} (hC₂D : C₂ ≤ 𝒟) (hC₂c : Nat
       _ = c * tauHom φ he (Multiplicative.ofAdd (lab c)) := by group
   have hlift : ∀ i : Fin 3, ∃ c : C₂, lab c = DegreeEight.altLabel (Pi.single i 1) := by
     intro i
-    obtain ⟨c, hc, hcB⟩ := hC₂lab _ (altLabel_mem_altSym (Pi.single i 1))
+    obtain ⟨c, hc, hcB⟩ := hC₂lab _ (CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.AlternatingEight.AltTranslationData.altLabel_mem_altSym (Pi.single i 1))
     refine ⟨⟨c, hc⟩, ?_⟩
     rw [coe_radLabel_symm_apply, RadicalLabels.zPow_zero, mul_one] at hcB
     have h1 := hνc ⟨c, hc⟩
@@ -132,13 +126,13 @@ theorem exists_jordan {C₂ : Subgroup G} (hC₂D : C₂ ≤ 𝒟) (hC₂c : Nat
   choose x hx using hlift
   have hx2 : ∀ i, x i ^ 2 = 1 := fun i => by
     rw [sq]
-    exact Subtype.ext (mul_self_of_isElementaryAbelian hC₂e (x i).2)
+    exact Subtype.ext (Sporadic.LySchreier.ea_sq hC₂e (x i).2)
   let sC : Multiplicative (Fin 3 → ZMod 2) →* C₂ :=
     MonoidHom.mk' (fun u => x 0 ^ (Multiplicative.toAdd u 0).val *
       x 1 ^ (Multiplicative.toAdd u 1).val * x 2 ^ (Multiplicative.toAdd u 2).val) fun u u' => by
         simp only [toAdd_mul, Pi.add_apply]
-        rw [OddQuadraticFive.pow_val_add_of_sq (hx2 0), OddQuadraticFive.pow_val_add_of_sq (hx2 1),
-          OddQuadraticFive.pow_val_add_of_sq (hx2 2)]
+        rw [pow_val_add_ch611 (hx2 0), pow_val_add_ch611 (hx2 1),
+          pow_val_add_ch611 (hx2 2)]
         ac_rfl
   have hsC : ∀ u, sC (Multiplicative.ofAdd u) =
       x 0 ^ (u 0).val * x 1 ^ (u 1).val * x 2 ^ (u 2).val := fun u => rfl
@@ -150,9 +144,9 @@ theorem exists_jordan {C₂ : Subgroup G} (hC₂D : C₂ ≤ 𝒟) (hC₂c : Nat
   have hlab_s : ∀ u, lab (sC (Multiplicative.ofAdd u)) = DegreeEight.altLabel u := by
     intro u
     rw [hsC, hlab_mul, hlab_mul, hlab_pow, hlab_pow, hlab_pow, hx, hx, hx,
-      OddQuadraticFive.val_nsmul_eq_smul, OddQuadraticFive.val_nsmul_eq_smul,
-      OddQuadraticFive.val_nsmul_eq_smul, ← altLabel_smul, ← altLabel_smul, ← altLabel_smul,
-      ← altLabel_add, ← altLabel_add, ← eq_sum_single]
+      val_nsmul_eq_smul, val_nsmul_eq_smul,
+      val_nsmul_eq_smul, ← altLabel_smul, ← altLabel_smul, ← altLabel_smul,
+      ← altLabel_add, ← altLabel_add, ← Jhat.JBase.single_sum]
   have htmem : ∀ p : Multiplicative ((Fin 3 → ZMod 2) × (Fin 3 → ZMod 2)),
       ((tauHom φ he).comp (AddMonoidHom.toMultiplicative altDiag)) p ∈ C₂ := fun p =>
     hAC₂ ((mem_pullSub_iff φ he).2 ⟨_, rfl⟩)

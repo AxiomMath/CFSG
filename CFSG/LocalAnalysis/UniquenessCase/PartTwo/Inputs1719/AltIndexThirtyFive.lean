@@ -10,6 +10,9 @@ public import CFSG.Quasithin.Vol2.Ch7Bridge326
 public import CFSG.LocalAnalysis.UniquenessCase.UCFront09R912A5
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.MaxParabolicTransport
 import CFSG.GroupTheory.PElementSubgroupSubgroupOf
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -38,7 +41,7 @@ private theorem e9v4_closed : (1 : K5Perm) ∈ e9v4List ∧
       e9v4List.all (fun a => e9v4List.all fun b => decide (a * b ∈ e9v4List)) = true ∧
       e9v4List.all (fun a => decide (a⁻¹ ∈ e9v4List)) = true := by
     decide +kernel
-  exact ⟨of_decide_eq_true h.1, of_all₂ h.2.1, of_all h.2.2⟩
+  exact ⟨of_decide_eq_true h.1, of_all₂ h.2.1, forall_mem_of_all h.2.2⟩
 
 private def e9v4Sub : Subgroup K5Perm := listSub e9v4List e9v4_closed
 
@@ -94,7 +97,7 @@ private def oddList : List K5Perm := stabList.filter (fun x => decide (x ^ 3 = 1
 private theorem oddList_mem_stab : ∀ x ∈ oddList, x ∈ stabSub := by
   have h : oddList.all (fun x => decide (x ∈ stabList)) = true := by decide +kernel
   intro x hx
-  exact mem_stabSub_iff.mpr (of_all h x hx)
+  exact mem_stabSub_iff.mpr (forall_mem_of_all h x hx)
 
 private theorem c456_mem_oddList : c456 ∈ oddList := by
   rw [oddList, List.mem_filter]
@@ -155,7 +158,7 @@ private theorem oUpperTwo_eq_closure_odd :
 private theorem oddList_subset_e9v4Sub : ∀ x ∈ oddList, x ∈ e9v4Sub := by
   have h : oddList.all (fun x => decide (x ∈ e9v4List)) = true := by decide +kernel
   intro x hx
-  exact mem_e9v4Sub.mpr (of_all h x hx)
+  exact mem_e9v4Sub.mpr (forall_mem_of_all h x hx)
 
 private theorem e9Sub_le_closure_odd :
     e9Sub ≤ Subgroup.closure ((oddList.toFinset : Finset K5Perm) : Set K5Perm) := by
@@ -329,7 +332,7 @@ private theorem e9v4Sub_quotient_exp_three :
   have hx : ((x : ↥e9v4Sub) : K5Perm) ∈ e9v4List := mem_listSub.mp x.2
   have h3 : ((x : ↥e9v4Sub) : K5Perm) ^ 3 ∈ v4List := by
     have h : e9v4List.all (fun z => decide (z ^ 3 ∈ v4List)) = true := by decide +kernel
-    exact of_all h _ hx
+    exact forall_mem_of_all h _ hx
   exact Subgroup.mem_subgroupOf.mpr (mem_listSub.mpr h3)
 
 private theorem stabSub_jzero :
@@ -354,7 +357,7 @@ private theorem exists_conj_map_eq_stabSub (Y' : Subgroup K5Alt) (hY' : Y'.index
     ∃ g : K5Alt, Y'.map (MulAut.conj g).toMonoidHom = stabSub.subgroupOf K5Alt := by
   have hY'card : Nat.card Y' = 72 := by
     have h := Subgroup.card_mul_index Y'
-    rw [hY', CFSG.ABGDGroups.card_alternatingGroup_fin_seven] at h
+    rw [hY', card_alt7] at h
     omega
   let Q : Sylow 2 ↥Y' := Classical.choice (Sylow.nonempty (p := 2) (G := ↥Y'))
   let P : Subgroup K5Alt := (Q : Subgroup ↥Y').map Y'.subtype
@@ -368,7 +371,7 @@ private theorem exists_conj_map_eq_stabSub (Y' : Subgroup K5Alt) (hY' : Y'.index
   have hPindex : ¬ 2 ∣ P.index := by
     have h1 : Nat.card P * P.index = 2520 := by
       have := Subgroup.card_mul_index P
-      rwa [CFSG.ABGDGroups.card_alternatingGroup_fin_seven] at this
+      rwa [card_alt7] at this
     have h2 : Nat.card (Q : Subgroup ↥Y') * (Q : Subgroup ↥Y').index = 72 := by
       have := Subgroup.card_mul_index (Q : Subgroup ↥Y')
       rwa [hY'card] at this
@@ -392,10 +395,10 @@ private theorem exists_conj_map_eq_stabSub (Y' : Subgroup K5Alt) (hY' : Y'.index
   have hTindex : ¬ 2 ∣ (taSub.subgroupOf K5Alt).index := by
     have h := Subgroup.card_mul_index (taSub.subgroupOf K5Alt)
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe taSub_le_alt).toEquiv, card_taSub,
-      CFSG.ABGDGroups.card_alternatingGroup_fin_seven] at h
+      card_alt7] at h
     omega
   let Tobj : Sylow 2 K5Alt := hT2.toSylow hTindex
-  obtain ⟨g, hg⟩ := CFSG.Literature.GL52.sylow_eq_map_conj Pobj Tobj
+  obtain ⟨g, hg⟩ := sylow_eq_map_conj Pobj Tobj
   have hg' : taSub.subgroupOf K5Alt = P.map (MulAut.conj g).toMonoidHom := by
     rw [← IsPGroup.toSylow_coe hT2 hTindex, ← IsPGroup.toSylow_coe hP2 hPindex]
     exact hg
@@ -465,7 +468,7 @@ theorem a7_index35_jzero {X : Type} [Group X] [Finite X]
       exact bot_le), hY]
   have hY'card : Nat.card Y' = 72 := by
     have h := Subgroup.card_mul_index Y'
-    rw [hY'index, CFSG.ABGDGroups.card_alternatingGroup_fin_seven] at h
+    rw [hY'index, card_alt7] at h
     omega
   obtain ⟨g, hg⟩ := exists_conj_map_eq_stabSub Y' hY'index
   have h1 : Nonempty (Bar2 (S17.oUpperTwo (Opp 2 Y)) ≃*

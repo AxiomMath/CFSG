@@ -50,15 +50,10 @@ namespace C1Pack153
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ E : Subgroup G} {t : G}
 
-omit [Finite G] in
-theorem R_le_TE (L : LineData153 T M V₁ V₂ E) :
-    T ⊓ Subgroup.centralizer (VZ T M : Set G) ≤ TE153 T E :=
-  inf_le_inf_left T ((Subgroup.centralizer_le L.le_V).trans (Subgroup.centralizer_le_normalizer _))
-
 theorem V_le_TE (h : Hyp153 G T Mc M) (L : LineData153 T M V₁ V₂ E) : VZ T M ≤ TE153 T E := by
   refine le_inf h.VZ_le_T fun v hv => ?_
   refine (Subgroup.centralizer_le_normalizer _) (Subgroup.mem_centralizer_iff.mpr fun e he => ?_)
-  exact F7.isElemAbelian_comm h.elemAbelian (L.le_V he) hv
+  exact StandardType.a8nr_comm_of_mem h.elemAbelian (L.le_V he) hv
 
 omit [Finite G] in
 theorem TE_conj_mem (r66 : Res15366B T Mc M V₁ V₂ E) {g x : G} (hg : g ∈ T)
@@ -130,7 +125,7 @@ theorem V_le_omegaOneCenter_thompsonJ (h : Hyp153 G T Mc M) :
   have hV := h.elemAbelian
   have hVR : VZ T M ≤ T ⊓ Subgroup.centralizer (VZ T M : Set G) :=
     le_inf h.VZ_le_T fun v hv => Subgroup.mem_centralizer_iff.mpr fun a ha =>
-      F7.isElemAbelian_comm hV ha hv
+      StandardType.a8nr_comm_of_mem hV ha hv
   obtain ⟨A₀, hA₀⟩ := exists_isMaxElemAbelian (T ⊓ Subgroup.centralizer (VZ T M : Set G))
   have hVA : ∀ A, IsMaxElemAbelian (T ⊓ Subgroup.centralizer (VZ T M : Set G)) A →
       VZ T M ≤ A := by
@@ -216,7 +211,7 @@ theorem res15367Two (h113 : StageLemma14113) (c : Ctx153 G T Mc M V₁ V₂ t)
   have hSyl : IsSylowTwoOf (TE153 T E) (Subgroup.normalizer (E : Set G) ⊓ M) := by
     rw [inf_comm]
     exact L.sylow
-  exact ⟨isSylowTwoOf_of_normalizer_le (inf_le_right : TE153 T E ≤ _) hNTE hSyl, hbaum_le, hCGS⟩
+  exact ⟨H13.Sec1215.isSylowTwoOf_of_normalizer_le (inf_le_right : TE153 T E ≤ _) hNTE hSyl, hbaum_le, hCGS⟩
 
 end C1Pack153
 

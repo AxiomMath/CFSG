@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.S9TwoA
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -11,54 +13,6 @@ open Subgroup
 section Dihedral
 
 variable {Y : Type*} [Group Y]
-
-theorem conj_zpow_mul_pair {s s' : Y} (hs : s * s = 1) (hs' : s' * s' = 1) (j : ℤ) :
-    s * (s * s') ^ j * s⁻¹ = ((s * s') ^ j)⁻¹ := by
-  have h1 : s * (s * s') * s⁻¹ = (s * s')⁻¹ := by
-    have hsi : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs
-    have hs'i : s'⁻¹ = s' := inv_eq_of_mul_eq_one_right hs'
-    rw [mul_inv_rev, hsi, hs'i, ← mul_assoc, hs, one_mul]
-  have h2 : (MulAut.conj s) ((s * s') ^ j) = ((MulAut.conj s) (s * s')) ^ j := map_zpow _ _ _
-  simp only [MulAut.conj_apply] at h2
-  rw [h2, h1, inv_zpow]
-
-theorem exists_zpow_of_mem_closure_pair {s s' : Y} (hs : s * s = 1) (hs' : s' * s' = 1)
-    {c : Y} (hc : c ∈ closure ({s, s'} : Set Y)) :
-    ∃ j : ℤ, c = (s * s') ^ j ∨ c = (s * s') ^ j * s := by
-  have hsi : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs
-  have hconj : ∀ j : ℤ, s * (s * s') ^ j * s = (s * s') ^ (-j) := by
-    intro j
-    have := conj_zpow_mul_pair hs hs' j
-    rwa [hsi, ← zpow_neg] at this
-  let D : Subgroup Y :=
-    { carrier := {x | ∃ j : ℤ, x = (s * s') ^ j ∨ x = (s * s') ^ j * s}
-      mul_mem' := by
-        rintro x y ⟨i, rfl | rfl⟩ ⟨j, rfl | rfl⟩
-        · exact ⟨i + j, Or.inl (zpow_add _ _ _).symm⟩
-        · exact ⟨i + j, Or.inr (by rw [← mul_assoc, ← zpow_add])⟩
-        · refine ⟨i - j, Or.inr ?_⟩
-          calc (s * s') ^ i * s * (s * s') ^ j
-              = (s * s') ^ i * s * (s * s') ^ j * (s * s) := by rw [hs, mul_one]
-            _ = (s * s') ^ i * (s * (s * s') ^ j * s) * s := by group
-            _ = (s * s') ^ (i - j) * s := by rw [hconj, ← zpow_add, sub_eq_add_neg]
-        · refine ⟨i - j, Or.inl ?_⟩
-          calc (s * s') ^ i * s * ((s * s') ^ j * s)
-              = (s * s') ^ i * (s * (s * s') ^ j * s) := by group
-            _ = (s * s') ^ (i - j) := by rw [hconj, ← zpow_add, sub_eq_add_neg]
-      one_mem' := ⟨0, Or.inl (zpow_zero _).symm⟩
-      inv_mem' := by
-        rintro x ⟨j, rfl | rfl⟩
-        · exact ⟨-j, Or.inl (zpow_neg _ _).symm⟩
-        · refine ⟨j, Or.inr ?_⟩
-          calc ((s * s') ^ j * s)⁻¹ = s * (s * s') ^ (-j) := by rw [mul_inv_rev, hsi, zpow_neg]
-            _ = (s * (s * s') ^ (-j) * s) * s := by rw [mul_assoc _ s s, hs, mul_one]
-            _ = (s * s') ^ j * s := by rw [hconj, neg_neg] }
-  have hle : closure ({s, s'} : Set Y) ≤ D := by
-    rw [closure_le, Set.insert_subset_iff, Set.singleton_subset_iff]
-    refine ⟨⟨0, Or.inr (by rw [zpow_zero, one_mul])⟩, ⟨-1, Or.inr ?_⟩⟩
-    rw [zpow_neg, zpow_one, mul_inv_rev, hsi, inv_eq_of_mul_eq_one_right hs', mul_assoc, hs,
-      mul_one]
-  exact hle hc
 
 theorem sq_eq_one_of_commute_of_mem_closure_pair {s s' : Y} (hs : s * s = 1)
     (hs' : s' * s' = 1) {c : Y} (hc : c ∈ closure ({s, s'} : Set Y)) (hcs : c * s = s * c) :

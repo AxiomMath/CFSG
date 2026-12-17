@@ -60,14 +60,14 @@ theorem conj_B_le_of_conj_LB_eq (hc : Ctx M Q Z B) {n : ℕ} (hw : Width Q Z n) 
   have hyx : y⁻¹ * x ∈ M := M.mul_mem (M.inv_mem hy) hx
   have h1 : conjSubgroup (y⁻¹ * x) (LB M Q B) = LB M Q B := by
     rw [conjSubgroup_mul, h, ← conjSubgroup_mul, inv_mul_cancel, conjSubgroup_one]
-  have h3 := (hc.mem_normalizer_LB_iff' hw hn hno hyx).mp (conjSubgroup_eq_self_iff.mp h1)
-  have h4 : conjSubgroup (y⁻¹ * x) (B ⊔ Z) = B ⊔ Z := conjSubgroup_eq_self_iff.mpr h3
+  have h3 := (hc.mem_normalizer_LB_iff' hw hn hno hyx).mp (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp h1)
+  have h4 : conjSubgroup (y⁻¹ * x) (B ⊔ Z) = B ⊔ Z := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr h3
   have h5 : conjSubgroup x (B ⊔ Z) = conjSubgroup y (B ⊔ Z) := by
     calc conjSubgroup x (B ⊔ Z) = conjSubgroup (y * (y⁻¹ * x)) (B ⊔ Z) := by
           rw [mul_inv_cancel_left]
       _ = conjSubgroup y (B ⊔ Z) := by rw [conjSubgroup_mul, h4]
   calc conjSubgroup x B ≤ conjSubgroup x (B ⊔ Z) := Subgroup.map_mono le_sup_left
-    _ = conjSubgroup y B ⊔ Z := by rw [h5, conjSubgroup_sup', hc.conj_Z_eq hy]
+    _ = conjSubgroup y B ⊔ Z := by rw [h5, Tim77.conjSubgroup_sup_t77, hc.conj_Z_eq hy]
 
 theorem comm_of_le_sup_Z (hc : Ctx M Q Z B) {C C' D D' : Subgroup G} (hD : D ≤ Q)
     (hD' : D' ≤ Q) (hDD' : ∀ u ∈ D, ∀ u' ∈ D', u * u' = u' * u)

@@ -6,6 +6,11 @@ public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeAxB
 import CFSG.GroupTheory.PCore.OpenTransport
 import CFSG.GroupTheory.PCore.Defs
 import CFSG.GroupTheory.PCore.Transport
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -14,77 +19,6 @@ namespace CFSG.StandardType
 open CFSG.Assembly
 
 variable {G : Type*} [Group G]
-
-theorem ggSix_pCore_eq (p : ℕ) (X : Type*) [Group X] :
-    CFSG.Assembly.pCore p X = CFSG.pCore p X :=
-  CFSG.RankThreeCoreUniqueness.Helpers.pCore_eq_sSup (G := X) p
-
-theorem ggSix_pCoreOf_isPGroup (p : ℕ) (H : Subgroup G) : IsPGroup p (pCoreOf p H) := by
-  unfold pCoreOf
-  exact CFSG.pCore_isPGroup.map _
-
-theorem ggSix_pCoreOf_le (p : ℕ) (H : Subgroup G) : pCoreOf p H ≤ H := CFSG.openPCoreOf_le p H
-
-theorem ggSix_le_normalizer_pCoreOf (p : ℕ) (H : Subgroup G) :
-    H ≤ Subgroup.normalizer (pCoreOf p H : Set G) := by
-  refine (Subgroup.normal_subgroupOf_iff_le_normalizer (ggSix_pCoreOf_le p H)).mp ?_
-  unfold pCoreOf Subgroup.subgroupOf
-  rw [Subgroup.comap_map_eq_self_of_injective H.subtype_injective]
-  exact CFSG.pCore_normal
-
-theorem ggSix_eq_one_of_mem_of_odd {P : Subgroup G} (hP : IsPGroup 2 P) {a : G} (ha : a ∈ P)
-    (hodd : Odd (orderOf a)) : a = 1 := by
-  obtain ⟨k, hk⟩ := IsPGroup.iff_orderOf.mp hP ⟨a, ha⟩
-  rw [Subgroup.orderOf_mk] at hk
-  rw [hk] at hodd
-  have hk0 : k = 0 := by
-    by_contra hne
-    exact (Nat.not_even_iff_odd.mpr hodd) (Nat.even_pow.mpr ⟨even_two, hne⟩)
-  rw [hk0, pow_zero] at hk
-  exact orderOf_eq_one_iff.mp hk
-
-theorem ggSix_centralizer_le_normalizer_zpowers (t : G) :
-    Subgroup.centralizer {t} ≤ Subgroup.normalizer (Subgroup.zpowers t : Set G) := by
-  intro n hn
-  rw [Subgroup.mem_centralizer_singleton_iff] at hn
-  have hconj : n * t * n⁻¹ = t := by rw [hn, mul_inv_cancel_right]
-  have hconj' : n⁻¹ * t * n = t := by
-    calc n⁻¹ * t * n = n⁻¹ * (t * n) := by group
-      _ = t := by rw [← hn, inv_mul_cancel_left]
-  rw [Subgroup.mem_normalizer_iff]
-  intro z
-  constructor
-  · rintro ⟨k, rfl⟩
-    exact ⟨k, by simp only [← conj_zpow, hconj]⟩
-  · rintro ⟨k, hk⟩
-    refine ⟨k, ?_⟩
-    have hz : z = n⁻¹ * (n * z * n⁻¹) * n := by group
-    show t ^ k = z
-    have hpow : n⁻¹ * t ^ k * n = (n⁻¹ * t * n) ^ k := by
-      rw [show n⁻¹ * t * n = n⁻¹ * t * n⁻¹⁻¹ by rw [inv_inv], conj_zpow, inv_inv]
-    rw [hz, ← hk, hpow, hconj']
-
-theorem ggSix_normalizer_zpowers_le_centralizer [Finite G] {t : G} (ht : orderOf t = 2) :
-    Subgroup.normalizer (Subgroup.zpowers t : Set G) ≤ Subgroup.centralizer {t} := by
-  classical
-  intro n hn
-  rw [Subgroup.mem_centralizer_singleton_iff]
-  have hmem : n * t * n⁻¹ ∈ Subgroup.zpowers t :=
-    (Subgroup.mem_normalizer_iff.mp hn t).mp (Subgroup.mem_zpowers t)
-  rw [mem_zpowers_iff_mem_range_orderOf, ht, Finset.mem_image] at hmem
-  obtain ⟨i, hi, hit⟩ := hmem
-  rw [Finset.mem_range] at hi
-  interval_cases i
-  · exfalso
-    rw [pow_zero] at hit
-    have ht1 : t = 1 := by
-      have := congrArg (fun y => n⁻¹ * y * n) hit
-      simpa [mul_assoc] using this.symm
-    rw [ht1, orderOf_one] at ht
-    exact absurd ht (by norm_num)
-  · rw [pow_one] at hit
-    calc n * t = n * t * n⁻¹ * n := by group
-      _ = t * n := by rw [← hit]
 
 theorem ggSix_isTwoLocal_normalizer_zpowers [Finite G] {t : G} (ht : orderOf t = 2) :
     IsTwoLocal (Subgroup.normalizer (Subgroup.zpowers t : Set G)) := by
@@ -106,8 +40,8 @@ theorem ggSix_pCoreOf_inf_eq_bot (hYt : Y ≤ Subgroup.centralizer {t})
   set P := pCoreOf 2 (Subgroup.normalizer (Subgroup.zpowers t : Set G))
   have hYN : Y ≤ Subgroup.normalizer (P : Set G) :=
     (hYt.trans (ggSix_centralizer_le_normalizer_zpowers t)).trans
-      (ggSix_le_normalizer_pCoreOf 2 _)
-  refine hY (P ⊓ Y) inf_le_right ((ggSix_pCoreOf_isPGroup 2 _).to_le inf_le_left) ?_
+      (RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 _)
+  refine hY (P ⊓ Y) inf_le_right ((RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 _).to_le inf_le_left) ?_
   intro y hy
   rw [Subgroup.mem_normalizer_iff]
   intro z
@@ -131,9 +65,9 @@ theorem ggSix_commute_of_mem_pCoreOf_inf (ht : orderOf t = 2)
   set P := pCoreOf 2 (Subgroup.normalizer (Subgroup.zpowers t : Set G))
   have hYN : Y ≤ Subgroup.normalizer (P : Set G) :=
     (hYt.trans (ggSix_centralizer_le_normalizer_zpowers t)).trans
-      (ggSix_le_normalizer_pCoreOf 2 _)
+      (RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 _)
   have hxt : x ∈ M ⊓ Subgroup.centralizer {t} :=
-    ⟨hx.2, ggSix_normalizer_zpowers_le_centralizer ht (ggSix_pCoreOf_le 2 _ hx.1)⟩
+    ⟨hx.2, ggSix_normalizer_zpowers_le_centralizer ht (RankThreeCoreUniqueness.Helpers.pCoreOf_le 2 _ hx.1)⟩
   have hc1 : x * y * x⁻¹ * y⁻¹ ∈ P := by
     have h := (Subgroup.mem_normalizer_iff.mp (hYN hy) x⁻¹).mp (P.inv_mem hx.1)
     have := P.mul_mem hx.1 h
@@ -155,9 +89,9 @@ theorem ggSix_eq_one_of_charTwo (hchar : IsCharTwoType G) {b a : G} (ht : orderO
     (hab : a * b = b * a) (ha : Odd (orderOf a)) : a = 1 := by
   set H := Subgroup.normalizer (Subgroup.zpowers t : Set G) with hH
   set P := pCoreOf 2 H with hP
-  have hP2 : IsPGroup 2 P := ggSix_pCoreOf_isPGroup 2 H
+  have hP2 : IsPGroup 2 P := RankThreeCoreUniqueness.Helpers.pCoreOf_isPGroup 2 H
   have hYH : Y ≤ H := hYt.trans (ggSix_centralizer_le_normalizer_zpowers t)
-  have hHP : H ≤ Subgroup.normalizer (P : Set G) := ggSix_le_normalizer_pCoreOf 2 H
+  have hHP : H ≤ Subgroup.normalizer (P : Set G) := RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 H
   have hcop : (Nat.card P).Coprime (Nat.card (Subgroup.zpowers a)) := by
     obtain ⟨k, hk⟩ := hP2.exists_card_eq
     rw [hk, Nat.card_zpowers]
@@ -181,7 +115,7 @@ theorem ggSix_eq_one_of_charTwo (hchar : IsCharTwoType G) {b a : G} (ht : orderO
     (Subgroup.zpowers_le.mpr hab') (Subgroup.zpowers_le.mpr hfix)
   have haP : a ∈ P :=
     hchar H (ggSix_isTwoLocal_normalizer_zpowers ht) ⟨hYH haY, hAB (Subgroup.mem_zpowers a)⟩
-  exact ggSix_eq_one_of_mem_of_odd hP2 haP ha
+  exact eq_one_of_odd_of_mem hP2 haP ha
 
 theorem ggSix_false_of_charTwo (hchar : IsCharTwoType G) {b a : G} (ht : orderOf t = 2)
     (hYt : Y ≤ Subgroup.centralizer {t})

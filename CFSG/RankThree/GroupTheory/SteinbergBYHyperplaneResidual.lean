@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 public import CFSG.RankThree.GroupTheory.SteinbergCEFixedResidual
 import CFSG.GroupTheory.PerfectResidualNodes
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -30,15 +33,9 @@ theorem map_inSubgroup_perfectResidual_of_injective {G' : Type*} [Group G'] [Fin
 theorem normalizer_le_normalizer_inSubgroup_perfectResidual [Finite G] (X : Subgroup G) :
     Subgroup.normalizer (X : Set G) ≤
       Subgroup.normalizer (inSubgroup perfectResidual X : Set G) :=
-  fun g hg => mem_normalizer_of_map_conj_eq (by
+  fun g hg => mem_normalizer_of_map_conj_eq' (by
     rw [map_inSubgroup_perfectResidual_of_injective _ (MulAut.conj g).injective,
-      map_conj_eq_of_mem_normalizer hg])
-
-theorem mem_normalizer_sup {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) :=
-  mem_normalizer_of_map_conj_eq (by
-    rw [Subgroup.map_sup, map_conj_eq_of_mem_normalizer hA, map_conj_eq_of_mem_normalizer hB])
+      map_conj_eq_of_mem_normalizer' hg])
 
 theorem isSolvable_and_not_dvd_sup [Finite G] {p : ℕ} (hp : p.Prime) {N T : Subgroup G}
     (hTN : T ≤ Subgroup.normalizer (N : Set G)) (hNs : Group.IsSolvable N)
@@ -212,7 +209,7 @@ theorem hyperplane_fixed_residual_common_theta_supplement [Finite G] {p : ℕ} (
   have hTp : ¬ p ∣ Nat.card T := fun h => hΘLp (h.trans (Subgroup.card_dvd_of_le inf_le_left))
   obtain ⟨hVs, hVp⟩ := isSolvable_and_not_dvd_sup hp hTNb hNbs hTs hNbp hTp
   have hCLbV : CLb ≤ Subgroup.normalizer (V : Set G) := fun g hg =>
-    mem_normalizer_sup (hCbNb hg.2) (mem_normalizer_inf (hLΘL hg.1) (Subgroup.le_normalizer hg.2))
+    mem_normalizer_sup' (hCbNb hg.2) (mem_normalizer_inf_of_mem (hLΘL hg.1) (Subgroup.le_normalizer hg.2))
   have hUbV : Ub ≤ Subgroup.normalizer (V : Set G) :=
     sup_le hCLbV ((le_sup_left : Nb ≤ V).trans Subgroup.le_normalizer)
   have hPV : P ≤ Subgroup.normalizer (V : Set G) := fun g hg =>
@@ -234,7 +231,7 @@ theorem hyperplane_fixed_residual_common_theta_supplement [Finite G] {p : ℕ} (
     have hmax := (solvable_prime_complement_core_characterization (H := Lb) hp).2.2.2.1
     have hn : ((Lb ⊓ V).subgroupOf Lb).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr fun g hg =>
-        mem_normalizer_inf (Subgroup.le_normalizer hg) (hUbV (hLbUb hg))
+        mem_normalizer_inf_of_mem (Subgroup.le_normalizer hg) (hUbV (hLbUb hg))
     have hs : Group.IsSolvable ((Lb ⊓ V).subgroupOf Lb) := by
       have := hVs
       exact Group.isSolvable_of_isSolvable_injective
@@ -263,9 +260,9 @@ theorem hyperplane_fixed_residual_common_theta_supplement [Finite G] {p : ℕ} (
   have hDLb : D ≤ Subgroup.normalizer (Lb : Set G) := by
     intro d hd
     have hdCLb : d ∈ Subgroup.normalizer (CLb : Set G) :=
-      mem_normalizer_inf (hDL hd) (Subgroup.le_normalizer (hDCb hd))
+      mem_normalizer_inf_of_mem (hDL hd) (Subgroup.le_normalizer (hDCb hd))
     have hdNb : d ∈ Subgroup.normalizer (Nb : Set G) := hCbNb (hDCb hd)
-    exact normalizer_le_normalizer_inSubgroup_perfectResidual Ub (mem_normalizer_sup hdCLb hdNb)
+    exact normalizer_le_normalizer_inSubgroup_perfectResidual Ub (mem_normalizer_sup' hdCLb hdNb)
   have hcomm : ⁅Lb, D⁆ ≤ inSubgroup (aschbacherSolvableCore p) Lb := by
     rw [Subgroup.commutator_le]
     intro x hx d hd
@@ -290,3 +287,24 @@ theorem hyperplane_fixed_residual_common_theta_supplement [Finite G] {p : ℕ} (
   exact ⟨hUbset, le_inf (hPL) hPLb, hLbsup, hDLb, hcomm⟩
 
 end CFSG.RankThree.GroupTheory.SteinbergBY
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec8.Item8KFactsProof
+
+public theorem mem_normalizer_residual_of_commute {G : Type} [Group G] [Finite G] {L : Subgroup G}
+    {a b : G} (ha : a ∈ Subgroup.normalizer (L : Set G)) (hba : b * a = a * b) :
+    a ∈ Subgroup.normalizer
+      (inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({b} : Set G)) : Set G) := by
+  have haC : a ∈ Subgroup.normalizer (Subgroup.centralizer ({b} : Set G) : Set G) :=
+    Subgroup.le_normalizer (Subgroup.mem_centralizer_singleton_iff.mpr hba.symm)
+  have haLb : a ∈ Subgroup.normalizer
+      ((L ⊓ Subgroup.centralizer ({b} : Set G) : Subgroup G) : Set G) := by
+    rw [Subgroup.mem_normalizer_iff]
+    intro y
+    rw [Subgroup.mem_inf, Subgroup.mem_inf, (Subgroup.mem_normalizer_iff.mp ha y),
+      (Subgroup.mem_normalizer_iff.mp haC y)]
+  exact CFSG.RankThree.GroupTheory.SteinbergBY.normalizer_le_normalizer_inSubgroup_perfectResidual
+    _ haLb
+
+end CFSG.RankThree.PartTwo.Sec8.Item8KFactsProof

@@ -3,6 +3,14 @@ module
 public import CFSG.Quasithin.Vol2.Ch4Sec3Sp4Fix
 public import CFSG.Quasithin.Vol2.Ch4Sec3Sp4Z
 public import CFSG.Quasithin.Vol2.Ch4Sec3Sp4ZK
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -56,9 +64,9 @@ theorem false_of_sp4Case2 (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 :
     Subgroup.normalizer_commutator_ge_right Q K
   have hKQ : K ≤ Subgroup.normalizer (Q : Set G) := le_normalizer_pCoreOf 2 K
   have hSU : S ≤ Subgroup.normalizer ((blockU K) : Set G) := fun s hs =>
-    mem_normalizer_commutator ((normalizer_le_normalizer_pCoreOf 2 K) (hSK hs)) (hSK hs)
+    mem_normalizer_commutator' ((normalizer_le_normalizer_pCoreOf 2 K) (hSK hs)) (hSK hs)
   have htS : S.map (MulAut.conj t).toMonoidHom = S :=
-    map_conj_eq_of_mem_normalizer sk.t_normalizer
+    map_conj_eq_self sk.t_normalizer
   have hUtS : Ut ≤ S := hUt ▸ htS ▸ map_conj_mono hUS t
   have hSUt : S ≤ Subgroup.normalizer (Ut : Set G) := by
     rw [hUt]
@@ -72,22 +80,22 @@ theorem false_of_sp4Case2 (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 :
   have htL : t ∈ Subgroup.normalizer (L : Set G) :=
     sk.base.hyp.normal (sk.base.hyp.T_le sk.t_mem)
   have htV : t ∈ Subgroup.normalizer (V : Set G) :=
-    mem_normalizer_commutator
+    mem_normalizer_commutator'
       (normalizer_le_normalizer_omegaOneCenterOf _ (sk.base.le_normalizer_Rp sk.t_mem)) htL
-  have hLt : L.map (MulAut.conj t).toMonoidHom = L := map_conj_eq_of_mem_normalizer htL
-  have hVt : V.map (MulAut.conj t).toMonoidHom = V := map_conj_eq_of_mem_normalizer htV
+  have hLt : L.map (MulAut.conj t).toMonoidHom = L := map_conj_eq_self htL
+  have hVt : V.map (MulAut.conj t).toMonoidHom = V := map_conj_eq_self htV
   have hVUt : V ≤ Ut := hUt ▸ hVt ▸ map_conj_mono hVU t
   have hLV : L ≤ Subgroup.normalizer (V : Set G) := Subgroup.normalizer_commutator_ge_right _ L
   have hLU : L ≤ Subgroup.normalizer ((blockU K) : Set G) := hLK.trans hKU
   have hLQ : L ≤ Subgroup.normalizer (Q : Set G) := hLK.trans hKQ
   have hLUt : L ≤ Subgroup.normalizer (Ut : Set G) := by
     intro l hl
-    apply mem_normalizer_of_map_conj_le
+    apply mem_normalizer_of_map_le
     have hl' : t⁻¹ * l * t ∈ L := by
       have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ htL) l).mp hl
       rwa [inv_inv] at this
     have e : l * t = t * (t⁻¹ * l * t) := by group
-    rw [hUt, ← map_conj_mul, e, map_conj_mul, map_conj_eq_of_mem_normalizer (hLU hl')]
+    rw [hUt, ← conj_map_mul, e, conj_map_mul, map_conj_eq_self (hLU hl')]
   have hZU : blockZ K ≤ blockU K := inf_le_left
   have hZC : blockZ K ≤ Subgroup.centralizer (K : Set G) := inf_le_right
   have hKZ : K ≤ Subgroup.centralizer (blockZ K : Set G) := fun k hk =>
@@ -112,9 +120,9 @@ theorem false_of_sp4Case2 (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 :
   have hKV₁ : ∀ k ∈ K, k ∈ Subgroup.normalizer (V : Set G) →
       k ∈ Subgroup.normalizer (V₁ : Set G) := by
     intro k hk hkV
-    apply mem_normalizer_of_map_conj_le
-    rw [hV₁, Subgroup.map_sup, map_conj_eq_of_mem_normalizer hkV,
-      map_conj_eq_of_mem_normalizer (Subgroup.centralizer_le_normalizer _ (hKZ hk))]
+    apply mem_normalizer_of_map_le
+    rw [hV₁, Subgroup.map_sup, map_conj_eq_self hkV,
+      map_conj_eq_self (Subgroup.centralizer_le_normalizer _ (hKZ hk))]
   have hLV₁ : ∀ l ∈ L, l ∈ Subgroup.normalizer (V₁ : Set G) := fun l hl =>
     hKV₁ l (hLK hl) (hLV hl)
   set αG : K →* GL (Fin 2 ⊕ Fin 2) F := (StatedSp 2 F).subtype.comp α with hαG
@@ -162,7 +170,7 @@ theorem false_of_sp4Case2 (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 :
         have h1 : Subgroup.inclusion hLK l ∈ α.ker :=
           MonoidHom.mem_ker.mpr (Subtype.ext (MonoidHom.mem_ker.mp hl))
         rw [hkerα] at h1
-        have h2 : ((l : L) : G) ∈ Q := (mem_pCoreOf_iff' _).mpr h1
+        have h2 : ((l : L) : G) ∈ Q := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h1
         obtain ⟨k, hk⟩ := (pCoreOf_isPGroup 2 K) ⟨l, h2⟩
         refine ⟨k, Subtype.ext (Subtype.ext ?_)⟩
         have := congrArg Subtype.val hk
@@ -172,7 +180,7 @@ theorem false_of_sp4Case2 (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 :
   have hIrr : ∀ U₁ : Subgroup G, V₁ ≤ U₁ → U₁ ≤ (blockU K) →
       L ≤ Subgroup.normalizer (U₁ : Set G) → ¬ U₁ ≤ V₁ → U₁ = (blockU K) := by
     intro U₁ hVU₁ hU₁U hLU₁ hnot
-    obtain ⟨u₁, hu₁, hu₁V⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+    obtain ⟨u₁, hu₁, hu₁V⟩ := not_le_iff_exists_mem_notMem.mp hnot
     refine le_antisymm hU₁U fun u hu => ?_
     by_cases huV : u ∈ V₁
     · exact hVU₁ huV
@@ -195,7 +203,7 @@ theorem false_of_sp4Case2 (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 :
         group
       rw [e]
       exact U₁.mul_mem (U₁.inv_mem (hVU₁ h2)) h3
-  obtain ⟨c₀, hc0, hc1⟩ := Sp4.exists_ne_zero_ne_one hF
+  obtain ⟨c₀, hc0, hc1⟩ := exists_ne_zero_ne_one hF
   have hfixU : ∀ u ∈ (blockU K), (∀ l ∈ L, ⁅u, l⁆ ∈ V₁) → u ∈ V₁ := by
     intro u hu hcomm
     by_contra huV
@@ -287,10 +295,10 @@ theorem false_of_sp4Case2 (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 :
     have hV₁U₁ : V₁ ≤ U₁ := sup_le_sup_right (le_inf hVU hVUt) _
     have hLU₁ : L ≤ Subgroup.normalizer (U₁ : Set G) := by
       intro l hl
-      apply mem_normalizer_of_map_conj_le
+      apply mem_normalizer_of_map_le
       rw [hU₁, Subgroup.map_sup,
-        map_conj_eq_of_mem_normalizer (mem_normalizer_inf (hLU hl) (hLUt hl)),
-        map_conj_eq_of_mem_normalizer (Subgroup.centralizer_le_normalizer _ (hLZ hl))]
+        map_conj_eq_self (mem_normalizer_inf (hLU hl) (hLUt hl)),
+        map_conj_eq_self (Subgroup.centralizer_le_normalizer _ (hLZ hl))]
     have h1 := hIrr U₁ hV₁U₁ (_root_.sup_le inf_le_left hZU) hLU₁
       (fun h => hnot (le_sup_left.trans h))
     apply hUtC
@@ -302,9 +310,9 @@ theorem false_of_sp4Case2 (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 :
       ⟨hVU hv, hUQ (hVU ((Subgroup.mem_normalizer_iff.mp htV v).mp hv))⟩) _
     have hLU₁ : L ≤ Subgroup.normalizer (U₁ : Set G) := by
       intro l hl
-      apply mem_normalizer_of_map_conj_le
+      apply mem_normalizer_of_map_le
       rw [hU₁, Subgroup.map_sup,
-        map_conj_eq_of_mem_normalizer (Subgroup.centralizer_le_normalizer _ (hLZ hl))]
+        map_conj_eq_self (Subgroup.centralizer_le_normalizer _ (hLZ hl))]
       refine sup_le_sup_right ?_ _
       rintro _ ⟨u, ⟨huU, huQ⟩, rfl⟩
       refine ⟨(Subgroup.mem_normalizer_iff.mp (hLU hl) u).mp huU, ?_⟩
@@ -340,10 +348,10 @@ theorem false_of_sp4Case2 (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 :
       _root_.sup_le (commutator_le_left_of_le_normalizer hLU) hV₁U
     have hLN : L ≤ Subgroup.normalizer ((⁅(blockU K), L⁆ ⊔ V₁ : Subgroup G) : Set G) := by
       intro l hl
-      apply mem_normalizer_of_map_conj_le
+      apply mem_normalizer_of_map_le
       rw [Subgroup.map_sup,
-        map_conj_eq_of_mem_normalizer (Subgroup.normalizer_commutator_ge_right (blockU K) L hl),
-        map_conj_eq_of_mem_normalizer (hLV₁ l hl)]
+        map_conj_eq_self (Subgroup.normalizer_commutator_ge_right (blockU K) L hl),
+        map_conj_eq_self (hLV₁ l hl)]
     have h1 : ⁅(blockU K), L⁆ ⊔ V₁ ≤ V₁ := by
       by_contra hnot
       exact hne (hIrr _ le_sup_right hle hLN hnot)
@@ -417,7 +425,7 @@ theorem false_of_sp4Case2 (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 :
     exact h3
   have hXN : ∀ l : L, f l ∈ Subgroup.normalizer (X : Set (GL (Fin 2 ⊕ Fin 2) F)) := by
     intro l
-    apply mem_normalizer_of_map_conj_le
+    apply mem_normalizer_of_map_le
     rintro _ ⟨x, hx, rfl⟩
     obtain ⟨k, hk, rfl⟩ := hXmem x hx
     have hk' : ((Subgroup.inclusion hLK l * k * (Subgroup.inclusion hLK l)⁻¹ : K) : G) ∈ Ut :=
@@ -435,7 +443,7 @@ theorem false_of_sp4Case2 (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 :
     rw [hbot, Subgroup.mem_bot] at h1
     have h2 : (⟨x, hxK⟩ : K) ∈ α.ker := MonoidHom.mem_ker.mpr (Subtype.ext h1)
     rw [hkerα] at h2
-    exact (mem_pCoreOf_iff' _).mpr h2
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h2
   have hXC : ∀ x ∈ X, (∀ l : L, f l * x = x * f l) → x = 1 := by
     intro x hx hc
     obtain ⟨k, hk, rfl⟩ := hXmem x hx
@@ -453,7 +461,7 @@ theorem false_of_sp4Case2 (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 :
           _ = 1 := by rw [h1, mul_inv_cancel]
       rw [hkerα] at h2
       have h4 : ⁅(k : G), l⁆ ∈ Q := by
-        have := (mem_pCoreOf_iff' _).mpr h2
+        have := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr h2
         simpa [commutatorElement_def, hil] using this
       have h5 : ⁅(k : G), l⁆ ∈ Ut := by
         have h6 : l * (k : G)⁻¹ * l⁻¹ ∈ Ut :=
@@ -467,7 +475,7 @@ theorem false_of_sp4Case2 (hR : L2RankOneSylowFact) (hC : LemmaC53C56Six) (h37 :
     have hkQ : (k : G) ∈ Q := Sp4Z.mem_pCoreOf_of_mem_centralizer hmat k (hV₁tC hkV)
     have h1 : k ∈ α.ker := by
       rw [hkerα]
-      exact (mem_pCoreOf_iff' k).mp hkQ
+      exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 k).mp hkQ
     change ((α k : StatedSp 2 F) : GL (Fin 2 ⊕ Fin 2) F) = 1
     rw [MonoidHom.mem_ker.mp h1]
     rfl

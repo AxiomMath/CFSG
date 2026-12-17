@@ -42,7 +42,7 @@ theorem Ctx.centralizer_Wt_le_Vt (hc : Ctx M Q Z B) (t : G) {x : G} (hx : x ∈ 
     (hxW : ∀ w ∈ Wt Q (Vt M (LB M Q B) B Z t), ⁅x, w⁆ = 1) :
     x ∈ Vt M (LB M Q B) B Z t := by
   obtain ⟨n, γ, M₀, -, h⟩ := stroth_globalModelDataGF hc.hyp
-  exact centralizer_Wt_le_of_quadModel M₀ h.reg sec39_Z_le_Vt (hc.Vt_le_Q t)
+  exact centralizer_Wt_le_of_quadModel M₀ h.reg aux_Z_le_Vt (hc.Vt_le_Q t)
     (fun c _ he => hc.smul_mem_img_Vt h t c he) hx hxW
 
 end CFSG.RankThree.GF2n.Stroth80

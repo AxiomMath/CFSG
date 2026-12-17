@@ -114,7 +114,7 @@ theorem false_of_idx4 [IsSimpleGroup G] (hnonab : ∃ a b : G, a * b ≠ b * a)
     rw [this, h1]
     group
   obtain ⟨P, hPj, hP2, hPcard⟩ := exists_two_subgroup_centralizer hw hF.stab_two
-    (S4.cl_conj_z_ne_zero S haQ hne) (S4.q_cl_conj_z S haQ) hh hjj hj1
+    (Setting.cl_conj_z_ne_zero S haQ hne) (Setting.q_cl_conj_z S haQ) hh hjj hj1
   have hjx : j = (h * a⁻¹) * x * (h * a⁻¹)⁻¹ := by rw [hj, hl]; group
   have hP' : P ≤ centralizer ({(h * a⁻¹) * x * (h * a⁻¹)⁻¹} : Set G) := by rw [← hjx]; exact hPj
   have := card_le_of_isSylowTwoIn hT hP2 hP'

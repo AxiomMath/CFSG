@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154Red
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.L154LinAbs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS09I133Small
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -20,7 +21,7 @@ theorem l154_oddInner_of_ambAlt {S : Type} [Group S] (h : catalogIs S l154AmbAlt
   | alternating n hn =>
     rcases hi with ⟨rfl, -⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩
     · exact oddInner_transport e oddInner_alt5
-    · exact oddInner_transport e oddInner_alt6
+    · exact oddInner_transport e Quasithin.H13.exists_eq_conj_alt_six_ch615
     · exact oddInner_transport e oddInner_alt8
   | lie d =>
     obtain ⟨d1, hv⟩ := d
@@ -46,7 +47,7 @@ theorem l154_false_of_odd_inner {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {Γ : T
     (hyN : y ∈ Subgroup.normalizer (K : Set Γ)) (hyp : y ^ p = 1) (hF : FieldOn p y K)
     (hodd : ∀ φ : MulAut (PSimple p K), Odd (orderOf φ) → ∃ g : PSimple p K, φ = MulAut.conj g) :
     False := by
-  have hα : MI.indAut p K y hyN ^ p = 1 := l154_indAut_pow_eq_one hyN hyp
+  have hα : MI.indAut p K y hyN ^ p = 1 := FP.indAut_pow_eq_one hyN hyp
   have hodd' : Odd (orderOf (MI.indAut p K y hyN)) :=
     Odd.of_dvd_nat (hp.odd_of_ne_two hp2) (orderOf_dvd_of_pow_eq_one hα)
   obtain ⟨g, hg⟩ := hodd _ hodd'

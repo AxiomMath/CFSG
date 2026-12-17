@@ -4,6 +4,7 @@ public import CFSG.GroupTheory.SylowIntersectionControl.AltCore.PartA
 public import CFSG.GroupTheory.SylowIntersectionControl.AltCore.GoodY
 import CFSG.GroupTheory.SylowIntersectionControl.AltCore.BlockSetoid
 import CFSG.GroupTheory.SylowIntersectionControl.AltCore.OrbitCount
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

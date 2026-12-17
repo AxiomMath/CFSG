@@ -11,6 +11,13 @@ import CFSG.RankThree.PartTwo.Sec18.Item183OneProofRem
 import CFSG.RankThree.PartTwo.Sec18.SylowTop
 import CFSG.RankThree.PartTwo.Sec18.SylowFiveOmega
 import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.RankThree.PartTwo.Sec4.T444.L34Shape
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.LocalAnalysis.RankThreeEvenClassification.LocalRank
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.RankThree.PartTwo.KFacts.L34Sections
+import CFSG.Shared.RankThree.PartTwo.Sec19.Step1914E
 
 public section
 
@@ -30,20 +37,20 @@ theorem center_eq_bot_and_card_mulAut {L : Subgroup G} (hLp : ⁅L, L⁆ = L)
     Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ ∧
       Nat.card (MulAut (L ⧸ aschbacherSolvableCore 3 L)) = 241920 := by
   have : IsSimpleGroup (projSL 3 (GaloisField 2 2)) :=
-    Item18ResProof.isSimpleGroup_projSL_three_four
+    Sec20.isSimpleGroup_projSL_three_galois_four
   have : IsSimpleGroup (L ⧸ CFSG.pCore 2 L) := eL.isSimpleGroup
   have : Group.IsPerfect L := Subgroup.isPerfect_iff.mpr hLp
   have : Group.IsPerfect (L ⧸ CFSG.pCore 2 L) := inferInstance
   have hθeq : aschbacherSolvableCore 3 L = CFSG.pCore 2 L :=
-    Sec19.Step1914TriProof.theta_eq_pCore_two_of_isSimpleGroup
+    Sec19.SimsC198.theta_eq_pCore_two_of_simple
   set ι : L ⧸ aschbacherSolvableCore 3 L ≃* L ⧸ CFSG.pCore 2 L :=
     QuotientGroup.quotientMulEquivOfEq hθeq with hι
   have : IsSimpleGroup (L ⧸ aschbacherSolvableCore 3 L) := ι.isSimpleGroup
   have : Group.IsPerfect (L ⧸ aschbacherSolvableCore 3 L) := inferInstance
-  refine ⟨Sec19.Step1914TriProof.center_eq_bot_of_isSimpleGroup_of_isPerfect, ?_⟩
+  refine ⟨center_eq_bot_of_isSimpleGroup_of_isPerfect, ?_⟩
   rw [Nat.card_congr (MulAut.congr ((ι.trans eL).trans
     (KFacts.L34.projSLEquivProjectiveSL 3 (GaloisField 2 2)))).toEquiv]
-  exact KFacts.L34.card_mulAut KFacts.L34.card_galoisField_two_two
+  exact KFacts.L34.card_mulAut card_galoisField_two_two
 
 theorem card_dvd_mul_card_inf_thetaQuotCentralizer {L P : Subgroup G}
     (hAut : Nat.card (MulAut (L ⧸ aschbacherSolvableCore 3 L)) = 241920)
@@ -82,11 +89,11 @@ theorem card_le_of_le_normalizer {A M : Subgroup G} (h : Sec18Std G A M) {E : Su
     (hE : E ≤ Subgroup.normalizer (A : Set G)) (hEa : CFSG.Assembly.IsElemAbelian 3 E) :
     Nat.card E ≤ 27 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (Sec5.isPGroup_of_isElemAbelian hEa)
+  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hEa)
   have h1 : k ≤ CFSG.Assembly.pRank 3 M :=
-    Sec5.le_pRank_of_elemAbelian Nat.prime_three (hE.trans (Rem187QProof.normalizer_le h)) hEa hk
+    HardMathSupport.Solomon.Proving.le_pRank_of Nat.prime_three (hE.trans (Rem187QProof.normalizer_le h)) hEa hk
   have h2 : CFSG.Open.pRank 3 M ≤ 3 :=
-    (pRank_le_localRank_of_isTwoLocal Nat.prime_three h.mem_scriptM.1.1).trans
+    (PartOne.Sec12Two.pRank_le_localRank_of_isTwoLocal Nat.prime_three h.mem_scriptM.1.1).trans
       h.toTheoremFourHyp.localRank_three.le
   have hk3 : k ≤ 3 := h1.trans h2
   rw [hk]
@@ -128,7 +135,7 @@ theorem omegaOne_of_le_normalizer_zpowers (h1812 : Item181_2) (h184 : Item184_1)
   have hAP : A ≤ P := SylowTop.le_of_isSylowOf (Subgroup.le_normalizer (H := A)) hA3 hP
   have hPW : P ≤ Subgroup.normalizer (A : Set G) := hP.le
   have hPc : P ≤ Subgroup.centralizer ({c} : Set G) :=
-    Sec11.le_centralizer_of_le_normalizer_zpowers hc3 hP3 (hPW.trans hWc)
+    Sec12.le_centralizer_of_isPGroup hc3 hP3 (hPW.trans hWc)
   have hPL : P ≤ Subgroup.normalizer (lc H c : Set G) :=
     (hPW.trans hWc).trans (normalizer_zpowers_le_normalizer_lc h1842 hH)
   have hB9 := card_inf_of_sec18H h1812 h184 hH

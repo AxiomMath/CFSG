@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.AS35YRFrameB
 public import CFSG.LargeExtraspecial.OrthoF2PairsCases
 public import CFSG.RankThree.OrthogonalInvolutions.Conjugacy
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_7
 
 public section
 
@@ -24,7 +26,7 @@ theorem exists_polar_eq_one (hq : q.polarBilin.Nondegenerate) {x : V} (hx : x �
   apply hx
   refine hq.1 x fun v => ?_
   rw [polarBilin_apply_apply, polar_comm]
-  rcases Frame.zmod2_cases_YR (polar q v x) with h | h
+  rcases zmod2_cases (polar q v x) with h | h
   · exact h
   · exact absurd h (hcon v)
 
@@ -37,15 +39,15 @@ theorem exists_dual_pair (hq : q.polarBilin.Nondegenerate) {a b : V} (ha : a ≠
     intro h
     apply hab
     have := congrArg (· + b) h
-    simpa [add_assoc, add_self_YR] using this
+    simpa [add_assoc, f2_add_self] using this
   obtain ⟨v₃, h₃⟩ := exists_polar_eq_one hq hab'
   rw [polar_add_right] at h₃
   have hsum : ∀ x y : V, polar q (x + y) a = polar q x a + polar q y a ∧
       polar q (x + y) b = polar q x b + polar q y b := fun x y =>
     ⟨polar_add_left _ _ _ _, polar_add_left _ _ _ _⟩
   have h11 : (1 : ZMod 2) + 1 = 0 := rfl
-  rcases Frame.zmod2_cases_YR (polar q v₁ b) with h1b | h1b <;>
-    rcases Frame.zmod2_cases_YR (polar q v₂ a) with h2a | h2a
+  rcases zmod2_cases (polar q v₁ b) with h1b | h1b <;>
+    rcases zmod2_cases (polar q v₂ a) with h2a | h2a
   · exact ⟨v₁, v₂, h₁, h1b, h2a, h₂⟩
   · refine ⟨v₁, v₂ + v₁, h₁, h1b, ?_, ?_⟩
     · rw [(hsum _ _).1, h2a, h₁, h11]
@@ -53,14 +55,14 @@ theorem exists_dual_pair (hq : q.polarBilin.Nondegenerate) {a b : V} (ha : a ≠
   · refine ⟨v₁ + v₂, v₂, ?_, ?_, h2a, h₂⟩
     · rw [(hsum _ _).1, h₁, h2a, add_zero]
     · rw [(hsum _ _).2, h1b, h₂, h11]
-  · rcases Frame.zmod2_cases_YR (polar q v₃ a) with h3a | h3a
+  · rcases zmod2_cases (polar q v₃ a) with h3a | h3a
     · have h3b : polar q v₃ b = 1 := by rw [h3a, zero_add] at h₃; exact h₃
       refine ⟨v₃ + v₁, v₃, ?_, ?_, h3a, h3b⟩
       · rw [(hsum _ _).1, h3a, h₁, zero_add]
       · rw [(hsum _ _).2, h3b, h1b, h11]
     · have h3b : polar q v₃ b = 0 := by
         rw [h3a] at h₃
-        rcases Frame.zmod2_cases_YR (polar q v₃ b) with h | h
+        rcases zmod2_cases (polar q v₃ b) with h | h
         · exact h
         · rw [h] at h₃; exact absurd h₃ (by decide)
       refine ⟨v₃, v₃ + v₁, h3a, h3b, ?_, ?_⟩

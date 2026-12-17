@@ -44,13 +44,13 @@ theorem sporKRestCover_three_J : SporKRestCover 3 ↥(J ruData) := by
   obtain ⟨E, hk, hM, hc⟩ := kitF_J (ruData ()) CertificateChecks.KernelVec.Ru.hA
     CertificateChecks.KernelVec.Ru.hB Ck.bA Ck.bB Ck.ok3
   exact hM.cover_of_p3c Nat.prime_three
-    (by rw [CFSG.Sporadic.Bridge.Ru.card_J, factorization_three]) hc hk (top_of_seeds rfl rfl)
+    (by rw [Quasithin.H13.LocDbl.RuCert.ru_card, factorization_three]) hc hk (top_of_seeds rfl rfl)
 
 theorem sporKRestCover_five_J : SporKRestCover 5 ↥(J ruData) := by
   obtain ⟨E, hk, hM, hc⟩ := kitF_J (ruData ()) CertificateChecks.KernelVec.Ru.hA
     CertificateChecks.KernelVec.Ru.hB Ck.bA Ck.bB Ck.ok5
   exact hM.cover_of_p3c Nat.prime_five
-    (by rw [CFSG.Sporadic.Bridge.Ru.card_J, factorization_five]) hc hk (top_of_seeds rfl rfl)
+    (by rw [Quasithin.H13.LocDbl.RuCert.ru_card, factorization_five]) hc hk (top_of_seeds rfl rfl)
 
 end CFSG.KD.SporCovF2.Ru
 

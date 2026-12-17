@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.HeldBalStatements
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitLocalBalanceTypes
 public import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Walter.AStar.Subnormal
 
 public section
 
@@ -145,14 +147,6 @@ theorem false_of_centre_le_centre {H : Type} [Group H] [Finite H] {M T : Subgrou
   rw [hQcard] at this
   omega
 
-theorem center_le_fusionZStar (H : Type*) [Group H] : center H ≤ Open.fusionZStar H := by
-  intro x hx
-  show QuotientGroup.mk' _ x ∈ center _
-  rw [Subgroup.mem_center_iff]
-  intro q
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective _ q
-  rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.mp hx y]
-
 theorem ker_eq_bot_of_card_center_four {T P : Type} [Group T] [Group P] [Finite T] [Finite P]
     (hcard : ∀ (K : Type) [Group K], IsL34Type K → Nat.card K = 20160) (hT : IsHeldKType T)
     (hP34 : IsL34Type (P ⧸ Open.fusionZStar P)) (hZP : Nat.card (center P) = 4) (f : T →* P)
@@ -197,7 +191,7 @@ theorem heldKStableCentre_of_centreRows (hRows : L34CentreRows)
   have hTM' : T ≤ M := hTM.trans inf_le_left
   have hMsub : M.IsSubnormal :=
     ((CatalogueBPrimeJoin.pComponent_iff_subnormal_generated_quasisimple 2 M).mp hM).1
-  have hMO : pPrimeCore 2 ↥M = ⊥ := pPrimeCore_eq_bot_of_isSubnormal hO hMsub
+  have hMO : pPrimeCore 2 ↥M = ⊥ := HarrisLit.pPrimeCore_eq_bot_of_isSubnormal hO hMsub
   have hMq : IsQuasisimple ↥M := by
     have h := ((CatalogueBPrimeJoin.pComponent_iff_subnormal_generated_quasisimple 2 M).mp hM).2.2
     exact LocalCores.isQuasisimple_of_mulEquiv
@@ -206,7 +200,7 @@ theorem heldKStableCentre_of_centreRows (hRows : L34CentreRows)
   have htN : t ∈ normalizer (M : Set H) := by
     rw [mem_normalizer_iff]
     intro y
-    rw [← UnbalancedLayer.mem_conjugate_iff, hMt]
+    rw [← SolAltLit.mem_conjugate_iff_conj, hMt]
   set c : MulAut ↥M := M.normalizerMonoidHom ⟨t, htN⟩ with hcdef
   have hcapp : ∀ x : M, ((c x : M) : H) = t * x * t⁻¹ := fun x => rfl
   have hc : ∀ x, c (c x) = x := by
@@ -217,7 +211,7 @@ theorem heldKStableCentre_of_centreRows (hRows : L34CentreRows)
       _ = x := by rw [htt]; group
   have hfixC : fixedSubgroup c = (M ⊓ centralizer ({t} : Set H)).subgroupOf M := by
     ext x
-    rw [LocalAnalysis.ComponentInitial.mem_fixedSubgroup_iff, mem_subgroupOf, mem_inf,
+    rw [CatFC.nfdc_mem_fixedSubgroup, mem_subgroupOf, mem_inf,
       mem_centralizer_singleton_iff]
     constructor
     · intro hx
@@ -253,8 +247,8 @@ theorem heldKStableCentre_of_centreRows (hRows : L34CentreRows)
       have hz : t'⁻¹ * y ∈ center ↥M := (QuotientGroup.eq (s := center ↥M)).mp hty
       have : y = t' * (t'⁻¹ * y) := by group
       rw [this]
-      exact mul_mem (mem_sup_left ht') (mem_sup_right hz)
-    have hT'top : T' = ⊤ := eq_top_of_sup_center_eq_top hMq.1.commutator_eq_top hsup
+      exact mul_mem (Subgroup.mem_sup_left ht') (Subgroup.mem_sup_right hz)
+    have hT'top : T' = ⊤ := eq_top_of_sup_center hMq.1.commutator_eq_top hsup
     have hMT : M ≤ T := fun x hx => by
       have : (⟨x, hx⟩ : ↥M) ∈ T' := hT'top ▸ mem_top _
       exact mem_subgroupOf.mp this
@@ -289,7 +283,7 @@ theorem heldKStableCentre_of_centreRows (hRows : L34CentreRows)
   have : Group.IsPerfect ↥T := hTtype.1
   obtain ⟨eZ⟩ := nonempty_fusionZStar_equiv_of_surjective' f hf hTq hPO
   have hP34 : IsL34Type (↥P ⧸ Open.fusionZStar ↥P) :=
-    LieType.CurtisTits.lieModel_of_mulEquiv eZ hTtype.isL34_fusionZStar
+    Blueprint.LieModel.of_mulEquiv eZ hTtype.isL34_fusionZStar
   have hsimple : IsSimpleGroup (↥M ⧸ center ↥M) := hMq.2.1
   have hcat : Blueprint.Catalog (↥M ⧸ center ↥M) :=
     SectionRank.catalog_of_isKGroupCat_of_surjective hK M (QuotientGroup.mk' (center ↥M))

@@ -76,10 +76,6 @@ theorem getElem!_map' {α β : Type*} [Inhabited α] [Inhabited β] (a : Array �
     (hj : j < a.size) : (a.map f)[j]! = f a[j]! := by
   rw [getElem!_pos _ j (by simpa using hj), Array.getElem_map, getElem!_pos a _ hj]
 
-theorem arr3_get {α : Type*} [Inhabited α] (a b c : α) :
-    (#[a, b, c] : Array α)[0]! = a ∧ (#[a, b, c] : Array α)[1]! = b ∧
-      (#[a, b, c] : Array α)[2]! = c := ⟨rfl, rfl, rfl⟩
-
 section BuildList
 
 variable (init : Array ℕ) (par : Array ℕ) (op : ℕ → Array ℕ → Array ℕ)

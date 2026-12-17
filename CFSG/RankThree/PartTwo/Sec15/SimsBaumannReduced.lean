@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec15.SimsBaumannCases
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,28 +11,6 @@ namespace CFSG.RankThree.PartTwo.Sec15.SimsBaumann
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo CFSG.GH74.GLS
 
 variable {X : Type} [Group X] [Finite X]
-
-private theorem sbred_oResidual_normal (Y : Type*) [Group Y] : (oResidual 2 Y).Normal := by
-  refine ⟨fun x hx g => ?_⟩
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    refine Subgroup.subset_closure ?_
-    have h : orderOf (g * y * g⁻¹) = orderOf y := by
-      simpa using (MulAut.conj g).orderOf_eq y
-    change Nat.Coprime (orderOf (g * y * g⁻¹)) 2
-    rw [h]
-    exact hy
-  | one => simp
-  | mul x y _ _ ihx ihy => simpa [mul_assoc] using Subgroup.mul_mem _ ihx ihy
-  | inv x _ ih => simpa [mul_assoc] using Subgroup.inv_mem _ ih
-
-private theorem sbred_exists_pow_mem {Y : Type*} [Group Y] [Finite Y] (y : Y) :
-    ∃ a : ℕ, y ^ 2 ^ a ∈ oResidual 2 Y := by
-  obtain ⟨a, m, hm, hmn⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos y).ne'
-  refine ⟨a, Subgroup.subset_closure ?_⟩
-  have hdvd : orderOf (y ^ 2 ^ a) ∣ m :=
-    orderOf_dvd_of_pow_eq_one (by rw [← pow_mul, ← hmn, pow_orderOf_eq_one])
-  exact Nat.Coprime.coprime_dvd_left hdvd (Nat.coprime_two_right.mpr hm)
 
 private theorem sbred_pCore_quotient (Y : Type*) [Group Y] :
     CFSG.pCore 2 (Y ⧸ CFSG.pCore 2 Y) = ⊥ := by
@@ -58,17 +37,6 @@ private theorem sbred_pCore_quotient (Y : Type*) [Group Y] :
   rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
   exact hy
 
-private theorem sbred_centralizer_normal {Y : Type*} [Group Y] (N : Subgroup Y) [hN : N.Normal] :
-    (Subgroup.centralizer (N : Set Y)).Normal := by
-  refine ⟨fun c hc g => ?_⟩
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro n hn
-  have hn' : g⁻¹ * n * g ∈ N := by simpa using hN.conj_mem n hn g⁻¹
-  have key := hc _ hn'
-  calc n * (g * c * g⁻¹) = g * ((g⁻¹ * n * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * n * g)) * g⁻¹ := by rw [key]
-    _ = g * c * g⁻¹ * n := by group
-
 private theorem sbred_mem_of_pow {Y : Type*} [Group Y] (N : Subgroup Y) [N.Normal] {x d : Y}
     {n k : ℕ} (hn : Nat.Coprime n 2) (hx : x ^ n ∈ N) (hd : d ^ 2 ^ k ∈ N)
     (hxd : d⁻¹ * x ∈ N) : x ∈ N := by
@@ -89,9 +57,9 @@ private theorem sbred_odd_of_centralizer {Y : Type*} [Group Y] [Finite Y]
     (hY : CFSG.pCore 2 Y = ⊥) {c : Y}
     (hc : c ∈ Subgroup.centralizer (oResidual 2 Y : Set Y)) : Nat.Coprime (orderOf c) 2 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hLn : (oResidual 2 Y).Normal := sbred_oResidual_normal Y
+  have hLn : (oResidual 2 Y).Normal := GH74.Uniqueness.SU.SU4.normal_oResidual Y
   have hCn : (Subgroup.centralizer (oResidual 2 Y : Set Y)).Normal :=
-    sbred_centralizer_normal (oResidual 2 Y)
+    normal_centralizer_of_normal (oResidual 2 Y)
   set C := Subgroup.centralizer (oResidual 2 Y : Set Y)
   have hp : IsPGroup 2 (Y ⧸ oResidual 2 Y) := by
     intro g
@@ -129,45 +97,6 @@ private theorem sbred_odd_of_centralizer {Y : Type*} [Group Y] [Finite Y]
   rw [he1, orderOf_one] at heo
   exact absurd heo (by norm_num)
 
-private theorem sbred_omegaOneCenterOf_normal {Y : Type*} [Group Y] (R : Subgroup Y)
-    [hR : R.Normal] : (CFSG.Quasithin.omegaOneCenterOf R).Normal := by
-  refine ⟨fun x hx g => ?_⟩
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    have hc : g * y * g⁻¹ ∈ Subgroup.centralizer (R : Set Y) := by
-      rw [Subgroup.mem_centralizer_iff]
-      intro r hr
-      have hr' : g⁻¹ * r * g ∈ R := by simpa using hR.conj_mem r hr g⁻¹
-      have key := Subgroup.mem_centralizer_iff.mp hy.1.2 _ hr'
-      calc r * (g * y * g⁻¹) = g * ((g⁻¹ * r * g) * y) * g⁻¹ := by group
-        _ = g * (y * (g⁻¹ * r * g)) * g⁻¹ := by rw [key]
-        _ = g * y * g⁻¹ * r := by group
-    have hsq : (g * y * g⁻¹) ^ 2 = 1 := by
-      calc (g * y * g⁻¹) ^ 2 = g * y ^ 2 * g⁻¹ := conj_pow
-        _ = 1 := by rw [hy.2]; group
-    exact Subgroup.subset_closure ⟨⟨hR.conj_mem y hy.1.1 g, hc⟩, hsq⟩
-  | one => simp
-  | mul x y _ _ ihx ihy => simpa [mul_assoc] using Subgroup.mul_mem _ ihx ihy
-  | inv x _ ih => simpa [mul_assoc] using Subgroup.inv_mem _ ih
-
-private theorem sbred_omegaOneCenterOf_le {Y : Type*} [Group Y] (R : Subgroup Y) :
-    CFSG.Quasithin.omegaOneCenterOf R ≤ CFSG.Quasithin.centerOf R :=
-  (Subgroup.closure_le _).mpr fun _ hx => hx.1
-
-private theorem sbred_isElemAbelian {Y : Type*} [Group Y] (R : Subgroup Y) :
-    CFSG.Open.IsElemAbelian 2 (CFSG.Quasithin.omegaOneCenterOf R) := by
-  have hle := sbred_omegaOneCenterOf_le R
-  have hcomm : ∀ x ∈ CFSG.Quasithin.omegaOneCenterOf R, ∀ y ∈ CFSG.Quasithin.omegaOneCenterOf R,
-      x * y = y * x := fun x hx y hy =>
-    Subgroup.mem_centralizer_iff.mp (hle hy).2 x (hle hx).1
-  refine ⟨⟨⟨fun a b => Subtype.ext (hcomm a a.2 b b.2)⟩⟩, fun x hx => ?_⟩
-  induction hx using Subgroup.closure_induction with
-  | mem y hy => exact hy.2
-  | one => exact one_pow 2
-  | mul x y hx hy ihx ihy =>
-    rw [Commute.mul_pow (hcomm x hx y hy) 2, ihx, ihy, mul_one]
-  | inv x hx ih => rw [inv_pow, ih, inv_one]
-
 theorem isTwoReducedIn_W315 (hq : CFSG.IsQuasisimple ↥(oResidual 2 (X ⧸ CFSG.pCore 2 X)))
     (hWL : ⁅W315 X, oResidual 2 X⁆ ≠ ⊥) :
     CFSG.Quasithin.IsTwoReducedIn ⊤ (W315 X) := by
@@ -176,7 +105,7 @@ theorem isTwoReducedIn_W315 (hq : CFSG.IsQuasisimple ↥(oResidual 2 (X ⧸ CFSG
     sbred_isElemAbelian (CFSG.pCore 2 X), ?_⟩
   intro D _ hDN hD
   have hDn : D.Normal := Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp hDN)
-  have hCWn : (Subgroup.centralizer (W315 X : Set X)).Normal := sbred_centralizer_normal _
+  have hCWn : (Subgroup.centralizer (W315 X : Set X)).Normal := normal_centralizer_of_normal _
   have hQC : CFSG.pCore 2 X ≤ Subgroup.centralizer (W315 X : Set X) := by
     intro q hq'
     rw [Subgroup.mem_centralizer_iff]
@@ -187,7 +116,7 @@ theorem isTwoReducedIn_W315 (hq : CFSG.IsQuasisimple ↥(oResidual 2 (X ⧸ CFSG
     refine hWL ?_
     rw [Subgroup.commutator_comm]
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.mpr h
-  have hLbn : (oResidual 2 (X ⧸ CFSG.pCore 2 X)).Normal := sbred_oResidual_normal _
+  have hLbn : (oResidual 2 (X ⧸ CFSG.pCore 2 X)).Normal := GH74.Uniqueness.SU.SU4.normal_oResidual _
   have hDb : (D.map (QuotientGroup.mk' (CFSG.pCore 2 X))).Normal :=
     hDn.map _ (QuotientGroup.mk'_surjective _)
   rcases CFSG.LocalCores.component_normal_subgroup

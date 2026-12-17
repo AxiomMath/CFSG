@@ -19,7 +19,7 @@ theorem nParam_sup_le_one_alt7_noE {Y : Type} [Group Y] [Finite Y]
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem star_pCoreOf_mulEquiv' {H K : Subgroup G} (hKc : K ∈ cComp H) :
+public theorem star_pCoreOf_mulEquiv' {H K : Subgroup G} (hKc : K ∈ cComp H) :
     Nonempty (↥(E2.star (pCoreOf 2 H) H K) ≃* (↥K ⧸ CFSG.pCore 2 ↥K)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hKH : K ≤ H := le_of_mem_cComp hKc

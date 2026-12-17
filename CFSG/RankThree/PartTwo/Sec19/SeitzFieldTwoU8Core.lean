@@ -212,7 +212,7 @@ theorem eq_top_of_fixed_cent (h : UnitaryFieldData 2 3 K)
   have hMu : (M.map h.bar)ᵀ * M = 1 := by rw [hMdef]; exact hB
   have hσ3 : σ ^ 3 = 1 := by rw [← hσ]; exact pow_orderOf_eq_one σ
   have hK3 : 3 ∣ Nat.card K - 1 := by rw [h.card]; norm_num
-  obtain ⟨ω, hω⟩ := Item19Res5Proof.exists_isPrimitiveRoot_three hK3
+  obtain ⟨ω, hω⟩ := LocalAnalysis.UniquenessCase.UC22.InS3.UC326.SL3G.exists_primitiveRoot_three hK3
   obtain ⟨ι, hι, hιω⟩ := exists_ringHom_omega (L := Q8) h (by norm_num)
     (by rw [card_q8]; norm_num) isPrimitiveRoot_w0 hω
   have hσω : σ (ι w0) = ι w0 := by

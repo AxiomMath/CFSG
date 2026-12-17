@@ -10,7 +10,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdNineSpor
 public import Certificates.Certificate4042
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.LieType.BorelTits.CompleteFlag
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingAction
 public import CFSG.LocalAnalysis.ComponentClassification.BlockMutualRanks
@@ -31,6 +30,11 @@ public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
+import Certificates.Kernel.LocalQT.SR.Nine
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Model
+public import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 
@@ -38,21 +42,13 @@ namespace CFSG.QuasithinUnique.Id2519
 
 open CFSG.SectionRank CFSG.SectionRank.Native CFSG.Blueprint
 
-theorem exists_elemAbelian_nine_J2 :
-    ∃ E : Subgroup NativeSporadic.J2, CFSG.Open.IsElemAbelian 3 E ∧ Nat.card E = 3 ^ 2 :=
-  Certificates.certificate4042.1
-
 theorem hasElemAb_nine_J2 : HasElemAb 3 9 (NativeSporadic.Carrier .J2) := by
-  obtain ⟨E, hE, hcard⟩ := exists_elemAbelian_nine_J2
+  obtain ⟨E, hE, hcard⟩ := CertificateChecks.KernelLocalQT.j2_nine
   have h9 : Nat.card E = 9 := by rw [hcard]; norm_num
   exact ⟨E, hE, h9⟩
 
-theorem exists_elemAbelian_nine_HS :
-    ∃ E : Subgroup NativeSporadic.HS, CFSG.Open.IsElemAbelian 3 E ∧ Nat.card E = 3 ^ 2 :=
-  Certificates.certificate4042.2
-
 theorem hasElemAb_nine_HS : HasElemAb 3 9 (NativeSporadic.Carrier .HS) := by
-  obtain ⟨E, hE, hcard⟩ := exists_elemAbelian_nine_HS
+  obtain ⟨E, hE, hcard⟩ := CertificateChecks.KernelLocalQT.hs_nine
   have h9 : Nat.card E = 9 := by rw [hcard]; norm_num
   exact ⟨E, hE, h9⟩
 

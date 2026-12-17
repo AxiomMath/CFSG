@@ -45,14 +45,14 @@ theorem NN_inf_GG {g : (Module.End K (V K))ˣ} (h1 : g ∈ NN K) (h2 : g ∈ GG 
     intro a
     have hs : (Finsupp.single a (1 : K) : V K) ∈ Piece K (pr a theta) := by
       refine mem_Piece_iff.2 fun b hb => ?_
-      have hne : a ≠ b := fun hab => hb (by rw [hab])
+      have hne : b ≠ a := fun hab => hb (by rw [hab])
       rw [Finsupp.single_apply, ite_eq_right hne]
     have hF := hR (pr a theta) _ (piece_mem_fil hs)
     have hPg := hP (pr a theta) _ hs
     refine Finsupp.ext fun b => ?_
     by_cases hb : pr b theta = pr a theta
     · have h3 := mem_Fil_iff.1 hF b (by omega)
-      rw [Finsupp.sub_apply, sub_eq_zero] at h3
+      rw [sub_apply, sub_eq_zero] at h3
       exact h3
     · rw [mem_Piece_iff.1 hPg b hb, mem_Piece_iff.1 hs b hb]
   have key : ∀ (a : Fin e7Data.d) (b : K),
@@ -111,10 +111,6 @@ theorem units_inv_apply_apply (u : (Module.End K (V K))ˣ) (x : V K) :
     ((u⁻¹ : (Module.End K (V K))ˣ) : Module.End K (V K)) ((u : Module.End K (V K)) x) = x := by
   rw [← mul_apply_eq_comp, Units.inv_mul, one_apply_eq_self]
 
-theorem units_apply_inv_apply (u : (Module.End K (V K))ˣ) (x : V K) :
-    (u : Module.End K (V K)) (((u⁻¹ : (Module.End K (V K))ˣ) : Module.End K (V K)) x) = x := by
-  rw [← mul_apply_eq_comp, Units.mul_inv, one_apply_eq_self]
-
 theorem conj_apply_sub (u E : (Module.End K (V K))ˣ) (x : V K) :
     ((u * E * u⁻¹ : (Module.End K (V K))ˣ) : Module.End K (V K)) ((u : Module.End K (V K)) x) -
       (u : Module.End K (V K)) x = (u : Module.End K (V K)) ((E : Module.End K (V K)) x - x) := by
@@ -127,7 +123,7 @@ theorem conj_apply_sub' (u E : (Module.End K (V K))ˣ) (v : V K) :
         (((u⁻¹ : (Module.End K (V K))ˣ) : Module.End K (V K)) v) -
           ((u⁻¹ : (Module.End K (V K))ˣ) : Module.End K (V K)) v) := by
   have h := conj_apply_sub u E (((u⁻¹ : (Module.End K (V K))ˣ) : Module.End K (V K)) v)
-  rw [units_apply_inv_apply] at h
+  rw [unit_apply_inv_apply] at h
   exact h
 
 theorem xu_sub_coord [CharP K 2] {γ : Fin (Tag.rank .E7) → ℤ} (hγ : IsRoot .E7 γ) (c : K)
@@ -142,7 +138,7 @@ theorem xu_sub_mem_Fil [CharP K 2] {γ : Fin (Tag.rank .E7) → ℤ} (hγ : IsRo
     ((e7Data_valid.xu K γ c : (Module.End K (V K))ˣ) : Module.End K (V K)) x - x ∈
       Fil K (j + MinData.toWeight γ ⬝ᵥ theta) := by
   refine mem_Fil_iff.2 fun b hb => ?_
-  rw [Finsupp.sub_apply, xu_sub_coord hγ c x b]
+  rw [sub_apply, xu_sub_coord hγ c x b]
   by_cases h : pr b γ = 1
   · rw [ite_eq_left h]
     have hlt : pr (shift (-γ) b) theta < j := by
@@ -156,7 +152,7 @@ theorem xu_sub_mem_Piece [CharP K 2] {γ : Fin (Tag.rank .E7) → ℤ} (hγ : Is
     ((e7Data_valid.xu K γ c : (Module.End K (V K))ˣ) : Module.End K (V K)) x - x ∈
       Piece K (i + MinData.toWeight γ ⬝ᵥ theta) := by
   refine mem_Piece_iff.2 fun b hb => ?_
-  rw [Finsupp.sub_apply, xu_sub_coord hγ c x b]
+  rw [sub_apply, xu_sub_coord hγ c x b]
   by_cases h : pr b γ = 1
   · rw [ite_eq_left h]
     have hsh : pr (shift (-γ) b) theta ≠ i := by
@@ -191,7 +187,7 @@ theorem conj_xu_sub_Piece [CharP K 2] {u : (Module.End K (V K))ˣ} (hu : u ∈ G
 theorem single_mem_Piece (a : Fin e7Data.d) :
     (Finsupp.single a (1 : K) : V K) ∈ Piece K (pr a theta) := by
   refine mem_Piece_iff.2 fun b hb => ?_
-  have hne : a ≠ b := fun h => hb (by rw [h])
+  have hne : b ≠ a := fun h => hb (by rw [h])
   rw [Finsupp.single_apply, ite_eq_right hne]
 
 theorem degree_core {Q Qi Y Tt : Module.End K (V K)} {k : ℤ} (hk : k ≠ 0) {i : ℤ}
@@ -220,17 +216,17 @@ theorem degree_core {Q Qi Y Tt : Module.End K (V K)} {k : ℤ} (hk : k ≠ 0) {i
     rw [hTz]
     abel
   refine Finsupp.ext fun b => ?_
-  rw [Finsupp.zero_apply]
+  rw [zero_apply]
   by_cases hb : pr b theta = i + k
   · have hbB : (Y (Qi z - z) - (Qi z - z)) b = 0 := mem_Fil_iff.1 hB b (by omega)
     have hbC : (Q (Y (Qi z) - Qi z) - (Y (Qi z) - Qi z)) b = 0 := mem_Fil_iff.1 hC b (by omega)
     have hmb : (Y (Qi z) - Qi z) b = (Y z - z) b := by
-      rw [hm, Finsupp.add_apply, hbB, add_zero]
+      rw [hm, add_apply, hbB, add_zero]
     have hTb : (Tt z - z) b = 0 := by
       have hbi : pr b theta ≠ i := by omega
-      rw [Finsupp.sub_apply, mem_Piece_iff.1 (hT z hz) b hbi, mem_Piece_iff.1 hz b hbi, sub_zero]
+      rw [sub_apply, mem_Piece_iff.1 (hT z hz) b hbi, mem_Piece_iff.1 hz b hbi, sub_zero]
     have key : (Tt z - z) b = (Y z - z) b := by
-      rw [hTz2, Finsupp.add_apply, hbC, add_zero, hmb]
+      rw [hTz2, add_apply, hbC, add_zero, hmb]
     exact key.symm.trans hTb
   · exact mem_Piece_iff.1 hA b hb
 

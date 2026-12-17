@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.JStarGenericFacts
 public import CFSG.LocalAnalysis.AGLEmbedding.LinTwoCompetitorAux
 public import CFSG.LocalAnalysis.AGLEmbedding.LinTwoReduced
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -61,7 +62,7 @@ theorem JStarTargetCard.pos_of_base {T : Type} [Group T] [Finite T] {p a b : ℕ
 theorem card_inf_of_target {T : Type} [Group T] [Finite T] {p a b : ℕ} [Fact p.Prime]
     (hTc : JStarTargetCard p a b T) {Y : Type} [Group Y] [Finite Y] {K : Subgroup Y} [K.Normal]
     (e : K ≃* T) (Rb : Sylow p Y) : Nat.card ((Rb : Subgroup Y) ⊓ K : Subgroup Y) = p ^ a := by
-  obtain ⟨S, hS⟩ := exists_sylow_map_subtype_eq_inf K Rb
+  obtain ⟨S, hS⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.exists_sylow_inf_normal K Rb
   rw [← hS, Subgroup.card_map_of_injective K.subtype_injective]
   have hes : Function.Surjective (e : K →* T) := e.surjective
   have h := hTc.sylow_card (S.mapSurjective hes)
@@ -74,7 +75,7 @@ theorem three_le_pRank_inf_of_target {T : Type} [Group T] [Finite T] {p b : ℕ}
     {K : Subgroup Y} [K.Normal] (e : K ≃* T) (Rb : Sylow p Y) :
     3 ≤ Open.pRank p ((Rb : Subgroup Y) ⊓ K) := by
   have hp : p.Prime := Fact.out
-  obtain ⟨S, hS⟩ := exists_sylow_map_subtype_eq_inf K Rb
+  obtain ⟨S, hS⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.exists_sylow_inf_normal K Rb
   have hes : Function.Surjective (e : K →* T) := e.surjective
   obtain ⟨E, hES, hE, hEcard⟩ := hT.exists_elem_le_sylow (S.mapSurjective hes)
   rw [Sylow.coe_mapSurjective] at hES
@@ -102,7 +103,7 @@ theorem card_dvd_of_isPGroup_of_target {T : Type} [Group T] [Finite T] {p a b : 
   obtain ⟨e⟩ := hK
   let f : Y →* MulAut T := (MulAut.congr e).toMonoidHom.comp (MulAut.conjNormal (H := K))
   have hinj : Function.Injective (MulAut.conjNormal (H := K) : Y →* MulAut K) := by
-    rw [← MonoidHom.ker_eq_bot_iff, ker_conjNormal_eq_centralizer, hC]
+    rw [← MonoidHom.ker_eq_bot_iff, ker_conjNormal, hC]
   have hf : Function.Injective f := (MulAut.congr e).injective.comp hinj
   have h := hTc.aut_card_dvd (A.map f) (hA.map f)
   rwa [Subgroup.card_map_of_injective hf] at h
@@ -137,7 +138,7 @@ theorem card_le_of_le_socle (h : D1SocleConfig T p P M H R X) (hT : JStarTargetB
     (hS : IsPGroup p S) (hSK : S ≤ K) : Nat.card S ≤ p ^ a := by
   obtain ⟨Rbar, hRbar, -⟩ := h.ext.reducedNongeneration
   have := hKn
-  obtain ⟨T', hT'⟩ := exists_sylow_map_subtype_eq_inf K Rbar
+  obtain ⟨T', hT'⟩ := LocalAnalysis.RankThreeTheoremC.Generic41Spor.exists_sylow_inf_normal K Rbar
   calc Nat.card S ≤ Nat.card ((T' : Subgroup K).map K.subtype) :=
         card_le_card_map_sylow T' hS hSK
     _ = p ^ a := by rw [hT', hRbar]; exact h.card_map_inf hT hTc hKn hKe

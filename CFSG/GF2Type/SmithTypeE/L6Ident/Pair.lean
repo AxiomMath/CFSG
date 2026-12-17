@@ -2,6 +2,11 @@ module
 
 public import CFSG.GF2Type.SmithTypeE.L6Ident.E261
 public import Certificates.Certificate38670
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Certificates.Kernel.SmithL6KWSound
+import Certificates.Kernel.SmithL6K.GlueOp
+import Certificates.Kernel.SmithL6K.GlueT
+import CFSG.Shared.GF2Type.SmithTypeE.LMod.Basic
 
 public section
 
@@ -26,15 +31,9 @@ theorem dec6_two : dec6 2 = Pi.single 1 1 := by
 section Checks
 
 
-theorem stdPairCheck_holds : prChkStd = true := Certificates.certificate38670.1
-
-theorem ord4Check_holds : prChkOrd4 = true := Certificates.certificate38670.2.1
-
-theorem f3Check_holds : prChkF3 = true := Certificates.certificate38670.2.2
-
 theorem stdPair_parts :
     tvPair 0 = (1, 2) ∧ tvPair 31 = (2, 1) ∧ stabRep 6 = 31 ∧ prOrd3 = true := by
-  have h := stdPairCheck_holds
+  have h := CertificateChecks.KernelSmithL6K.prStd_holds
   simp only [prChkStd, Bool.and_eq_true, beq_iff_eq] at h
   exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
 
@@ -72,13 +71,6 @@ theorem pow_four_eq_one_of_apply {α : Type*} (p q : Equiv.Perm α)
 section Commuting
 
 
-theorem tvImg_eq_self_of_commute {k j : Fin 1953} (h : Commute (tvP k) (tvP j)) :
-    tvImg k j = j := by
-  have h1 := mul_tvP_mul_inv (tvP_mem k) j
-  rw [h.eq, mul_inv_cancel_right] at h1
-  have h2 := tvP_injective h1
-  rw [← tvP_apply, ← h2]
-
 theorem commute_tvP_of_conj {g : Equiv.Perm (Fin 1953)} (hg : g ∈ T6) {a b : Fin 1953}
     (h : Commute (tvP (g a)) (tvP (g b))) : Commute (tvP a) (tvP b) := by
   rw [← mul_tvP_mul_inv hg a, ← mul_tvP_mul_inv hg b] at h
@@ -99,7 +91,7 @@ section Ord4
 
 theorem orderOf_ne_three_of_stabCls_ne {a : Fin 1953} (ha : stabCls a ≠ 6) :
     orderOf (tvP 0 * tvP a) ≠ 3 := by
-  have h := ord4Check_holds
+  have h := CertificateChecks.KernelSmithL6K.prOrd4_holds
   simp only [prChkOrd4, List.all_eq_true, List.mem_range, Bool.or_eq_true, beq_iff_eq] at h
   have hx := h a a.2
   simp only [ha, false_or, prOrd4, List.all_eq_true, List.mem_range, beq_iff_eq] at hx
@@ -132,7 +124,7 @@ section Pairs
 
 theorem exists_mem_T6_of_stabCls_six (a : Fin 1953) (ha : stabCls a = 6) :
     ∃ g ∈ T6, g 0 = 0 ∧ g 31 = a := by
-  refine stab_reach (fun j => ∀ hj : j < 1953, stabCls j = 6 →
+  refine CertificateChecks.KernelSmithL6K.reach_stab (fun j => ∀ hj : j < 1953, stabCls j = 6 →
     ∃ g ∈ T6, g 0 = 0 ∧ g 31 = ⟨j, hj⟩) ?_ ?_ a.val a.2 a.2 ha
   · intro v _ hr hv hv6
     refine ⟨1, T6.one_mem, rfl, ?_⟩
@@ -187,29 +179,13 @@ theorem foldl_range_lt (F : ℕ → ℕ → ℕ) (hF : ∀ acc t, acc < 2 ^ t �
     simp only [List.foldl_cons, List.foldl_nil]
     exact hF _ n ih
 
-theorem wedge3_lt (a b c : ℕ) : wedge3 a b c < 2 ^ 20 := by
-  unfold wedge3
-  refine foldl_range_lt _ ?_ 20
-  intro acc t hacc
-  have h2 : 2 ^ (t + 1) = 2 * 2 ^ t := pow_succ' 2 t
-  split
-  split_ifs
-  · exact Nat.or_lt_two_pow (by omega) (by omega)
-  · omega
-
-theorem wt_lt_two_pow (i : ℕ) : wt i < 2 ^ 20 := by
-  unfold wt
-  generalize wB i = p
-  obtain ⟨a, b, c⟩ := p
-  exact wedge3_lt a b c
-
 section Vec
 
 
 theorem inE_of_vec {k : Fin 1953} {i : ℕ} {v : V} (h : tvEquiv k.val v + v = wtV i) :
     InE k.val i := by
   refine ⟨SMG.code v, SMG.code_lt v, ?_⟩
-  rw [← code_tvEquiv k.2 v, ← SMG.code_add, h, wtV, code_decode' (wt_lt_two_pow i)]
+  rw [← code_tvEquiv k.2 v, ← SMG.code_add, h, wtV, code_decode' (K.wt_lt20K i)]
 
 theorem vec_of_inE {k : Fin 1953} {i : ℕ} (h : InE k.val i) :
     ∃ v : V, tvEquiv k.val v + v = wtV i := by
@@ -220,7 +196,7 @@ theorem vec_of_inE {k : Fin 1953} {i : ℕ} (h : InE k.val i) :
 
 theorem fix_of_vec {k : Fin 1953} {i : ℕ} (h : tvEquiv k.val (wtV i) = wtV i) :
     applyCols (tvCols k.val) (wt i) = wt i := by
-  refine eq_of_decode_eq (applyCols_tvCols_lt' k.2 _) (wt_lt_two_pow i) ?_
+  refine eq_of_decode_eq (L6.applyCols_tv_lt k.2 _) (K.wt_lt20K i) ?_
   rw [← tvEquiv_decode k.2]
   exact h
 
@@ -262,11 +238,11 @@ section F3Std
 theorem f3_std {k : Fin 1953} (h0 : Commute (tvP k) (tvP 0)) (h31 : Commute (tvP k) (tvP 31)) :
     ∃ i < 1395, InE k.val i ∧ applyCols (tvCols 0) (wt i) = wt i ∧
       applyCols (tvCols 31) (wt i) = wt i := by
-  have h := f3Check_holds
+  have h := CertificateChecks.KernelSmithL6K.prF3_holds
   simp only [prChkF3, List.all_eq_true, List.mem_range] at h
   have hk := h k k.2
-  have e0 := tvImg_eq_self_of_commute h0
-  have e31 := tvImg_eq_self_of_commute h31
+  have e0 := tvImg_eq_of_commute h0
+  have e31 := tvImg_eq_of_commute h31
   rw [fin_val_zero] at e0
   rw [fin_val_31] at e31
   simp only [e0, e31, beq_self_eq_true, Bool.and_self, Bool.not_true, Bool.false_or,
@@ -386,10 +362,6 @@ theorem eq_top_of_elementary_gen {ι : Type*} [Fintype ι] [DecidableEq ι] [Non
   · intro A B hA hB
     exact S.mul_mem hA hB
 
-theorem card_SL_four : Nat.card SL(4, ZMod 2) = 20160 := by
-  rw [CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (by norm_num), Nat.card_zmod]
-  decide
-
 end Block
 
 section Std
@@ -414,7 +386,7 @@ theorem commute_tvP_of_dot {k j : Fin 1953} (h1 : tvForm k.val ⬝ᵥ tvVec j.va
 
 theorem dot_eq_zero_of_commute {k j : Fin 1953} (h : Commute (tvP k) (tvP j)) :
     tvForm k.val ⬝ᵥ tvVec j.val = 0 ∧ tvForm j.val ⬝ᵥ tvVec k.val = 0 := by
-  have h1 := tvImg_eq_self_of_commute h
+  have h1 := tvImg_eq_of_commute h
   have h2 := tvVec_tvImg (j := k) (a := j)
   have h3 := tvForm_tvImg (j := k) (a := j)
   rw [h1] at h2 h3
@@ -543,7 +515,7 @@ theorem closure_stdComm_eq_range :
 
 theorem card_closure_stdComm : Nat.card (closure (tvP '' stdComm)) = 20160 := by
   rw [closure_stdComm_eq_range,
-    Nat.card_congr (MonoidHom.ofInjective injective_actPerm_embSL).toEquiv.symm, card_SL_four]
+    Nat.card_congr (MonoidHom.ofInjective injective_actPerm_embSL).toEquiv.symm, card_SL_four_two]
 
 theorem card_closure_std : Nat.card (closure (tvP '' {k : Fin 1953 |
     Commute (tvP k) (tvP 0) ∧ Commute (tvP k) (tvP 31)})) = 20160 :=

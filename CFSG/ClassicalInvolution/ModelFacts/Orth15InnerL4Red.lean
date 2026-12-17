@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15InnerL4X
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
 
 public section
 
@@ -11,27 +13,6 @@ open Matrix CFSG.ClassicalInvolution.WeakCT
 open scoped MatrixGroups
 
 variable {F : Type} [Field F]
-
-theorem mem_sup_of_comm {G : Type*} [Group G] {A B : Subgroup G}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {w : G} (hw : w ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, a * b = w := by
-  let S : Subgroup G :=
-    { carrier := {w | ∃ a ∈ A, ∃ b ∈ B, a * b = w}
-      one_mem' := ⟨1, A.one_mem, 1, B.one_mem, mul_one 1⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', A.mul_mem ha ha', b * b', B.mul_mem hb hb', ?_⟩
-        calc a * a' * (b * b') = a * (a' * b) * b' := by group
-          _ = a * (b * a') * b' := by rw [h a' ha' b hb]
-          _ = a * b * (a' * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, A.inv_mem ha, b⁻¹, B.inv_mem hb, ?_⟩
-        calc a⁻¹ * b⁻¹ = (b * a)⁻¹ := by group
-          _ = (a * b)⁻¹ := by rw [h a ha b hb] }
-  have : A ⊔ B ≤ S := sup_le (fun a ha => ⟨a, ha, 1, B.one_mem, mul_one a⟩)
-    (fun b hb => ⟨1, A.one_mem, b, hb, one_mul b⟩)
-  exact this hw
 
 theorem blk_mul (A B C D : SL(2, F)) : blk A B * blk C D = blk (A * C) (B * D) := by
   unfold blk

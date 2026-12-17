@@ -29,7 +29,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicJ2
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
 public import CFSG.Monster.Existence.Defs
 public import CFSG.Open.MonsterY443Defs
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Quasithin.Background.B15P4LayerDict
 public import CFSG.Quasithin.Background.C1GNC124
 public import CFSG.Quasithin.Background.C1PackS1531Top
@@ -42,7 +41,6 @@ public import CFSG.Quasithin.Background.GoldschmidtRankOneFacts
 public import CFSG.Quasithin.Background.GoldschmidtShultI85
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF146Arith
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF146Assemble
-public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF146Cover
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRk2ParMain
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P2L2
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P2Main
@@ -172,18 +170,13 @@ public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Bridge.TableSurj
 public import CFSG.Sporadic.HN.LevelChainSpec
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.McL
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import CFSG.Sporadic.Schreier.LyChain11
-public import CFSG.Walter.PSL2Facts
-public import Certificates.Certificate3085Base
 public import Certificates.Kernel.J4Count.Prim
+public import CFSG.Sporadic.Presentation.LyInputs
 
 public section
 
@@ -220,7 +213,7 @@ theorem pCoreOf_le_kerIn_of_isSylowTwoOf (hTM : T ≤ M) {H₂ : Subgroup G}
     (hsyl : IsSylowTwoOf T H₂) : pCoreOf 2 H₂ ≤ kerIn (H₂ ⊓ M) H₂ := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine le_kerIn_of_le_normalizer (le_inf (CFSG.LieType.BorelTits.pCoreOf_le 2 H₂)
-    ((pCoreOf_two_le_of_isSylowTwoOf hsyl).trans hTM)) ?_
+    ((F53Push.pCoreOf_le_of_sylow hsyl).trans hTM)) ?_
   exact CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H₂
 
 theorem false_of_bender_borel
@@ -234,15 +227,15 @@ theorem false_of_bender_borel
   have hsyl : IsSylowTwoOf T (K ⊔ T) :=
     isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow le_sup_right
   have hsylK : IsSylowTwoOf (T ⊓ K) K :=
-    A312.isSylowTwoOf_inf_of_subnormal (subnormal_of_mem_cComp hKc) hsyl
-  have hpc : pCoreOf 2 K ≤ T ⊓ K := pCoreOf_two_le_of_isSylowTwoOf hsylK
+    L246C127.isSylowTwoOf_inf_of_isSubnormal' (subnormal_of_mem_cComp hKc) hsyl
+  have hpc : pCoreOf 2 K ≤ T ⊓ K := F53Push.pCoreOf_le_of_sylow hsylK
   have hSyl : IsSylowTwoOf (imgJ K (pCoreOf 2 K) (T ⊓ K)) ⊤ := isSylowTwoOf_imgJ hsylK hpc
   have hLat1 : ∀ Y : Subgroup (KBar K), imgJ K (pCoreOf 2 K) (T ⊓ K) ≤ Y → Y ≠ ⊤ →
       Y ≤ Subgroup.normalizer
         ((imgJ K (pCoreOf 2 K) (T ⊓ K) : Subgroup (KBar K)) : Set (KBar K)) := by
     intro Y hUY hY
     have hB' : fusionIsBenderGroup ↥(⊤ : Subgroup (KBar K)) :=
-      fusionIsBenderGroup_congr Subgroup.topEquiv.symm hBen
+      LargeExtraspecial.Asc22.fusionIsBenderGroup_transport Subgroup.topEquiv.symm hBen
     rcases bender_overgroup (A := ⊤) hB' hSyl hUY le_top with h | h
     · exact h
     · exact absurd (top_le_iff.mp h) hY
@@ -358,7 +351,7 @@ theorem false_of_bender_pair_borel
       have h5 : t ∈ Subgroup.normalizer
           ((K.map (MulAut.conj t).toMonoidHom : Subgroup G) : Set G) := hTN htT
       have h6 := Subgroup.mem_normalizer_iff_map_conj_eq.mp h5
-      exact A38.map_conj_eq_iff.mp
+      exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp
         (Subgroup.map_injective (MulAut.conj t).injective (h6.trans rfl))
 
 end SzPS8

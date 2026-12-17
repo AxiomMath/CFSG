@@ -2,6 +2,11 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.Proving.GLAPPrimeCoreBasics
 public import CFSG.HardMathSupport.Timmesfeld.Coordinator.LocalThreeSporadic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -23,43 +28,13 @@ section General
 
 variable {p : ℕ} {K : Type*} [Group K]
 
-theorem eq_of_ne_one_of_card_le_two {G : Type*} [Group G] [Finite G] (h : Nat.card G ≤ 2)
-    {a b : G} (ha : a ≠ 1) (hb : b ≠ 1) : a = b := by
-  by_contra hab
-  have hinj : Function.Injective (![1, a, b] : Fin 3 → G) := by
-    intro i j hij
-    fin_cases i <;> fin_cases j <;> simp_all [eq_comm]
-  have := Nat.card_le_card_of_injective _ hinj
-  rw [Nat.card_fin] at this
-  omega
-
-theorem conj_injective_of_center_eq_bot (hcen : Subgroup.center K = ⊥) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro g hg
-  rw [MonoidHom.mem_ker] at hg
-  have : g ∈ Subgroup.center K := by
-    rw [Subgroup.mem_center_iff]
-    intro y
-    have h := congrArg (fun φ : MulAut K => φ y) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at h
-    rw [mul_inv_eq_iff_eq_mul] at h
-    exact h.symm
-  rw [hcen] at this
-  exact this
-
-theorem mulAut_mul_conj_mul_inv (σ : MulAut K) (t : K) :
-    σ * MulAut.conj t * σ⁻¹ = MulAut.conj (σ t) := by
-  ext z
-  simp [MulAut.conj_apply]
-
 theorem isLocallyOneBalancedAbs_of_parts [Finite K] (hp : p.Prime) (hp2 : p ≠ 2)
     (hcen : Subgroup.center K = ⊥) (hout : Nat.card (Outer K) ≤ 2)
     (h1 : OPrimeCoreTrivialAt p K) (h2 : NoOuterFixesCentralizer p K) :
     IsLocallyOneBalancedAbs p K := by
   intro x hx H hH _
   have hψ : Function.Injective (MulAut.conj : K →* MulAut K) :=
-    conj_injective_of_center_eq_bot hcen
+    conj_injective_of_center_bot hcen
   let q : MulAut K →* Outer K := QuotientGroup.mk' (inner K)
   have hqker : ∀ y : MulAut K, q y = 1 ↔ y ∈ innerAut K := fun y =>
     QuotientGroup.eq_one_iff y
@@ -97,7 +72,7 @@ theorem isLocallyOneBalancedAbs_of_parts [Finite K] (hp : p.Prime) (hp2 : p ≠ 
     have hOB : GLAPPrimeCoreOf p B = ⊥ := by
       have hmap := map_glaPPrimeCoreOf_of_injective p (MulAut.conj : K →* MulAut K) hψ
         (Subgroup.centralizer ({s} : Set K))
-      have hc := map_inf_centralizer_of_injective (MulAut.conj : K →* MulAut K) hψ ⊤ s
+      have hc := map_inf_centralizer_singleton (MulAut.conj : K →* MulAut K) hψ ⊤ s
       rw [top_inf_eq] at hc
       have hrange : (⊤ : Subgroup K).map (MulAut.conj : K →* MulAut K) = innerAut K :=
         MonoidHom.range_eq_map _ |>.symm
@@ -156,7 +131,7 @@ theorem isLocallyOneBalancedAbs_of_parts [Finite K] (hp : p.Prime) (hp2 : p ≠ 
       simpa [mul_assoc] using this
     rw [← h3]
     group
-  rw [mulAut_mul_conj_mul_inv] at hc2
+  rw [Fischer.mul_conj_mul_inv] at hc2
   exact hσt (hψ hc2)
 
 theorem inf_eq_bot_of_coprime_isPGroup {G : Type*} [Group G] [Finite G] (hp : p.Prime)
@@ -295,7 +270,7 @@ theorem OPrimeCoreTrivialAt.of_mulEquiv {K' : Type*} [Group K'] (e : K ≃* K')
   intro s hs
   have hmap := map_glaPPrimeCoreOf_of_injective p e.toMonoidHom e.injective
     (Subgroup.centralizer ({s} : Set K))
-  have hc := map_inf_centralizer_of_injective e.toMonoidHom e.injective ⊤ s
+  have hc := map_inf_centralizer_singleton e.toMonoidHom e.injective ⊤ s
   rw [top_inf_eq, Subgroup.map_top_of_surjective _ e.surjective, top_inf_eq] at hc
   rw [hc] at hmap
   have h' := h (e s) (by rw [← hs]; exact orderOf_injective e.toMonoidHom e.injective s)

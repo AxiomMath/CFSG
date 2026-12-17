@@ -12,6 +12,11 @@ import CFSG.FeitThompson.Local.HallCoreInSigmaCore
 import CFSG.FeitThompson.Local.CommonFixedOddActionFittingBound
 import CFSG.FeitThompson.Local.NormalComplementDerivedIntersection
 public import Mathlib.Tactic.Monotonicity.Lemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.FeitThompson.Statements.KappaCandidateStatements_2
 
 public section
 
@@ -23,22 +28,6 @@ namespace CFSG.FeitThompson
 open Subgroup
 
 variable {G : Type*} [Group G]
-
-theorem eq_and_eq_of_mul_eq_mul_of_inf_eq_bot {S U : Subgroup G} (hSU : S ⊓ U = ⊥)
-    {s s' u u' : G} (hs : s ∈ S) (hs' : s' ∈ S) (hu : u ∈ U) (hu' : u' ∈ U)
-    (h : s * u = s' * u') : s = s' ∧ u = u' := by
-  have h2 : s'⁻¹ * s = u' * u⁻¹ := by
-    have h3 : s' * (u' * u⁻¹) = s := by
-      have h4 : s' * u' * u⁻¹ = s := by rw [← h]; group
-      rw [← h4]; group
-    rw [← h3]; group
-  have ht : s'⁻¹ * s ∈ S ⊓ U :=
-    ⟨S.mul_mem (S.inv_mem hs') hs, h2 ▸ U.mul_mem hu' (U.inv_mem hu)⟩
-  rw [hSU, mem_bot] at ht
-  have hss : s = s' := (inv_mul_eq_one.1 ht).symm
-  refine ⟨hss, ?_⟩
-  rw [hss] at h
-  exact mul_left_cancel h
 
 theorem inf_centralizer_singleton_sup_eq {S U : Subgroup G} {k : G} (hSU : S ⊓ U = ⊥)
     (hkS : k ∈ normalizer (S : Set G)) (hkU : k ∈ normalizer (U : Set G))
@@ -58,7 +47,7 @@ theorem inf_centralizer_singleton_sup_eq {S U : Subgroup G} {k : G} (hSU : S ⊓
     have hrw : (k * s * k⁻¹) * (k * u * k⁻¹) = k * (s * u) * k⁻¹ := by group
     rw [hrw, ← hcomm]
     group
-  obtain ⟨-, hueq⟩ := eq_and_eq_of_mul_eq_mul_of_inf_eq_bot hSU hs0 hs' hu0 hu' hprod
+  obtain ⟨-, hueq⟩ := eq_of_mul_eq_mul hSU hs0 hs' hu0 hu' hprod
   have hu1 : u = 1 := by
     have hmem : u ∈ U ⊓ centralizer ({k} : Set G) := by
       refine ⟨hu0, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
@@ -76,11 +65,6 @@ theorem isHallPiOf_of_isHallPiSubgroup_subgroupOf [Finite G] {π : Set ℕ} {K M
   refine ⟨hKM, fun r hr => ?_, fun r hr => h.notMem_of_mem_primeFactors_index r hr⟩
   refine isPiSubgroup_iff.1 h.isPiSubgroup r ?_
   rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hKM).toEquiv]
-
-theorem isSemidirect_of_isInternalSemidirectProduct {X Y W : Subgroup G}
-    (h : FreeCore.IsInternalSemidirectProduct X Y W) :
-    CFSG.FeitThompson.Prep03.IsSemidirect X Y W :=
-  ⟨h.left_le, h.right_le, h.le_normalizer, h.sup_eq, h.inf_eq_bot⟩
 
 theorem inf_centralizer_commutator_le_commutator_commutator [Finite G] {M K : Subgroup G}
     (hMsolv : Group.IsSolvable ↥M) (hKM : K ≤ M)
@@ -100,7 +84,7 @@ theorem inf_centralizer_commutator_le_commutator_commutator [Finite G] {M K : Su
       = Nat.card ↥(⁅M, M⁆ : Subgroup G) :=
     Nat.card_congr (Subgroup.subgroupOfEquivOfLe hM'M).toEquiv
   have hsup' : (⁅M, M⁆ : Subgroup G).subgroupOf M ⊔ K.subgroupOf M = ⊤ :=
-    CFSG.FeitThompson.Proofs.sup_subgroupOf_eq_top_of_sup_eq hM'M hKM hsup
+    sup_subgroupOf_eq_top_of_sup_eq hM'M hKM hsup
   have hinf' : (⁅M, M⁆ : Subgroup G).subgroupOf M ⊓ K.subgroupOf M = ⊥ := by
     rw [Subgroup.subgroupOf, Subgroup.subgroupOf, ← Subgroup.comap_inf, hinf]
     simp
@@ -115,7 +99,7 @@ theorem inf_centralizer_commutator_le_commutator_commutator [Finite G] {M K : Su
     (by rw [hcardK, hcardH]; exact hcop) hHK
   have hmap := Subgroup.map_mono (f := M.subtype) key
   rwa [← subgroupOf_inf_centralizer hKM, Subgroup.map_subgroupOf_eq_of_le
-    (le_trans inf_le_left hM'M), commutator_subgroupOf hM'M hM'M,
+    (le_trans inf_le_left hM'M), rcs_commutator_subgroupOf hM'M hM'M,
     Subgroup.map_subgroupOf_eq_of_le hM''M] at hmap
 
 end CFSG.FeitThompson
@@ -165,7 +149,7 @@ theorem FBG_kappa_fixed_subgroup_derived_and_hall
       (fun h => hk1 (Subgroup.zpowers_eq_bot.1 h))
     rw [show cent (sigmaCore M) ((zpowers k : Subgroup G) : Set G)
         = sigmaCore M ⊓ centralizer ((zpowers k : Subgroup G) : Set G) from rfl,
-      centralizer_coe_zpowers] at hz
+      centralizer_zpowers_om] at hz
     exact hz
   have hM'U : (⁅M, M⁆ : Subgroup G) = sigmaCore M ⊔ U := hM'eq U hdec hdecE
   have hSU : sigmaCore M ⊓ U = ⊥ :=

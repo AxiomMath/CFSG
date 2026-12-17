@@ -2,6 +2,8 @@ module
 
 public import CFSG.Goldschmidt75.TheoremBa
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YSec4D23
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
 
 public section
 
@@ -59,12 +61,12 @@ theorem exists_mul_mem_normalizer_of_mem_normalizer (hΩ : Assumption41 Ω) {S :
         _ = (n * y * n⁻¹) * (n * z * n⁻¹) := h1
         _ = n * (y * z) * n⁻¹ := by group
     exact mul_left_cancel (mul_right_cancel h2)
-  obtain ⟨Q₁, hQ₁, hWQ₁⟩ := exists_isSylowOf_le hW2 hWC
+  obtain ⟨Q₁, hQ₁, hWQ₁⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hW2 hWC
   obtain ⟨Q₂, hQ₂, hWnQ₂⟩ :=
-    exists_isSylowOf_le (hW2.map _ : IsPGroup 2 (AschbacherTightEmbedding.rightConjugate W n))
+    LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le (hW2.map _ : IsPGroup 2 (AschbacherTightEmbedding.rightConjugate W n))
       hWnC
-  obtain ⟨c, hcC, hc⟩ := L26.IsSylowOf.exists_conj_mem hQ₁ hQ₂
-  obtain ⟨S₁, hS₁, hQ₁S₁⟩ := exists_isSylowOf_le hQ₁.isPGroup (le_top : Q₁ ≤ ⊤)
+  obtain ⟨c, hcC, hc⟩ := ABGTheoremB.V56.exists_mem_conj_of_isSylowOf hQ₁ hQ₂
+  obtain ⟨S₁, hS₁, hQ₁S₁⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hQ₁.isPGroup (le_top : Q₁ ≤ ⊤)
   have hconj : AschbacherTightEmbedding.rightConjugate W (n * c) ≤ S₁ := by
     intro x hx
     rw [mem_rightConjugate_iff] at hx
@@ -110,7 +112,7 @@ theorem MinCounter.isSylowOf_inf_centralizer (h22 : Asc76Lemma22) {S : Subgroup 
   have hV2 : IsPGroup 2 V := hT.isPGroup.to_le hV.le
   have hVC : V ≤ centralizer (Z : Set G) := fun v hv =>
     mem_centralizer_iff.mpr fun z hz => sec4W_mul_comm hΩ hS (hZW hz) (hVW hv)
-  obtain ⟨P, hP, hVP⟩ := exists_isSylowOf_le hV2 (le_inf (hV.le.trans hT.le) hVC)
+  obtain ⟨P, hP, hVP⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hV2 (le_inf (hV.le.trans hT.le) hVC)
   have hTD : T ∈ DSet Ω W := ⟨⟨L, hL, hT⟩, hTW⟩
   obtain ⟨d, hd⟩ := IsBarOf.exists_of_mem hΩ hTD
   obtain ⟨e, he, hde⟩ :=
@@ -121,7 +123,7 @@ theorem MinCounter.isSylowOf_inf_centralizer (h22 : Asc76Lemma22) {S : Subgroup 
     exact hde (by rw [bar_eq_of_same H hS hL hT hT'' hTW hT''W hd he''])
   have hPV : P = V := by
     by_contra hne
-    obtain ⟨T', hT', hPT'⟩ := exists_isSylowOf_le hP.isPGroup (hP.le.trans inf_le_left)
+    obtain ⟨T', hT', hPT'⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hP.isPGroup (hP.le.trans inf_le_left)
     obtain ⟨V', hV'⟩ := Assumption41.exists_rot hΩ hL hT'
     have hVT' : V ≤ T' := hVP.trans hPT'
     have hidx : V.relIndex T' = 2 := by
@@ -132,7 +134,7 @@ theorem MinCounter.isSylowOf_inf_centralizer (h22 : Asc76Lemma22) {S : Subgroup 
       exact Nat.eq_of_mul_eq_mul_right hpos h2
     have hVeq : V = V' := hV'.eq_of_isCyclic hVT' hV.isCyclic hidx
     rw [← hVeq] at hV'
-    obtain ⟨p, hpP, hpV⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hVP (Ne.symm hne))
+    obtain ⟨p, hpP, hpV⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hVP (Ne.symm hne))
     have hT'P : T' ≤ P := by
       intro y hy
       by_cases hyV : y ∈ V
@@ -182,7 +184,7 @@ theorem MinCounter.exists_oddCoreIn_conj_rot (h22 : Asc76Lemma22) {S : Subgroup 
     rwa [e] at h1
   have hP2 : IsPGroup 2 P := hV2.map _
   have hALB : oddCoreIn L ⊓ C ≤ oddCoreIn B := by
-    refine le_oddCoreIn_of_le_normalizer (le_inf (inf_le_left.trans (oddCoreIn_le L))
+    refine AS81.Sec3SHat.le_oddCoreIn_of_odd (le_inf (inf_le_left.trans (Asc76X.oddCoreIn_le L))
       inf_le_right) (fun x hx => ?_)
       ((odd_card_oddCoreIn L).of_dvd_nat (card_dvd_of_le inf_le_left))
     exact inf_le_normalizer_inf (mem_inf.mpr
@@ -195,7 +197,7 @@ theorem MinCounter.exists_oddCoreIn_conj_rot (h22 : Asc76Lemma22) {S : Subgroup 
     obtain ⟨o, ho, r, hr, hbor⟩ := hM.twoNil L hL T hT b hbL
     obtain ⟨k, hk⟩ := hT.isPGroup ⟨r, hr⟩
     have hrk : r ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-    obtain ⟨o', ho', hpow⟩ := exists_mul_pow_eq (le_normalizer_oddCoreIn L (hT.le hr)) ho (2 ^ k)
+    obtain ⟨o', ho', hpow⟩ := pow_mul_mem_coset (le_normalizer_oddCoreIn L (hT.le hr)) ho (2 ^ k)
     have hbk : (b : G) ^ 2 ^ k ∈ oddCoreIn L ⊓ C := by
       refine mem_inf.mpr ⟨?_, pow_mem hbC _⟩
       rw [hbor, hpow, hrk, mul_one]
@@ -218,7 +220,7 @@ theorem MinCounter.exists_oddCoreIn_conj_rot (h22 : Asc76Lemma22) {S : Subgroup 
     exact le_top
   obtain ⟨o, ho, hoP⟩ := exists_conj_le_of_imgOf_le hPB hV2 hP2 himg
   have hOB : oddCoreIn B ≤ oddCoreIn C :=
-    le_oddCoreIn_of_le_normalizer ((oddCoreIn_le B).trans inf_le_right)
+    AS81.Sec3SHat.le_oddCoreIn_of_odd ((Asc76X.oddCoreIn_le B).trans inf_le_right)
       (hCB.trans (normalizer_le_normalizer_oddCoreIn B)) (odd_card_oddCoreIn B)
   exact ⟨o, hOB ho, fun v hv => hoP _ (hmemP v hv)⟩
 
@@ -244,10 +246,10 @@ theorem MinCounter.conj_mem_sup_oddCoreIn_centralizer (h22 : Asc76Lemma22) {S : 
     intro y hy
     rw [mem_rightConjugate_iff, inv_inv] at hy
     have h1 := hoU _ hy
-    have hoY : o ∈ Y := mem_sup_right ho
+    have hoY : o ∈ Y := Subgroup.mem_sup_right ho
     have e : y = o⁻¹ * (o * (c * (c⁻¹ * y * c) * c⁻¹) * o⁻¹) * o := by group
     rw [e]
-    exact mul_mem (mul_mem (inv_mem hoY) (mem_sup_left (hUW h1))) hoY
+    exact mul_mem (mul_mem (inv_mem hoY) (Subgroup.mem_sup_left (hUW h1))) hoY
   apply hle
   rw [mem_rightConjugate_iff, inv_inv]
   have e : c⁻¹ * (c * w * c⁻¹) * c = w := by group
@@ -270,7 +272,7 @@ theorem MinCounter.sec4W_stronglyClosed (h22 : Asc76Lemma22) {S : Subgroup G}
   have hZiff : ∀ x, x ∈ Z ↔ x ∈ omegaOne W := fun x => mem_closure_omegaOne_iff hWab
   have hZW : Z ≤ W := fun x hx => ((hZiff x).mp hx).1
   have hZ : ∀ x ∈ W, x * x = 1 → x ∈ Z := fun x hx hxx => (hZiff x).mpr ⟨hx, hxx⟩
-  obtain ⟨P₀, hP₀⟩ := Asc76X.exists_sylow_eq_of_isSylowOf_top hS
+  obtain ⟨P₀, hP₀⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hS
   have hZP₀ : Z ≤ (P₀ : Subgroup G) := hP₀ ▸ hZW.trans (sec4W_le S)
   have hZsc : CFSG.Open.fusionStronglyClosed (Z : Set G) P₀ := by
     intro a ha x hx
@@ -312,7 +314,7 @@ theorem MinCounter.sec4W_stronglyClosed (h22 : Asc76Lemma22) {S : Subgroup G}
     show n⁻¹ * (ζ * w') * n ∈ Y
     have e : n⁻¹ * (ζ * w') * n = (n⁻¹ * ζ * n) * (c * w₁ * c⁻¹) := by rw [hw₁def]; group
     rw [e]
-    exact mul_mem (mem_sup_left (hZW hζ')) hcw
+    exact mul_mem (Subgroup.mem_sup_left (hZW hζ')) hcw
   have hWO : W ≤ normalizer (oddCoreIn (centralizer (Z : Set G)) : Set G) := by
     intro x hx
     apply le_normalizer_oddCoreIn

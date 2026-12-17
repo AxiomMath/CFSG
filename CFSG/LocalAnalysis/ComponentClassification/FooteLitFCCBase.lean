@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitAut5Transport
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -23,7 +24,7 @@ theorem map_eqLocus (β : MulAut Y) :
   ext y
   rw [mem_map_equiv]
   show β (φ.symm y) = φ.symm y ↔ MulAut.congr φ β y = y
-  rw [Aut5.congr_apply_apply]
+  rw [szT_congr_apply]
   constructor
   · intro h
     rw [h, MulEquiv.apply_symm_apply]
@@ -37,7 +38,7 @@ theorem FCConcl.map {β : MulAut Y} {M : Subgroup Y} (h : FCConcl Y β M) :
   refine ⟨?_, ?_, ?_, ?_⟩
   · rintro _ ⟨m, hm, rfl⟩
     show MulAut.congr φ β (φ m) = φ m
-    rw [Aut5.congr_apply_apply, MulEquiv.symm_apply_apply, h1 m hm]
+    rw [szT_congr_apply, MulEquiv.symm_apply_apply, h1 m hm]
   · rw [← map_eqLocus φ, card_map_of_injective φ.injective, card_map_of_injective φ.injective]
     exact h2
   · intro N' hN'M hN'n hN'1
@@ -66,7 +67,7 @@ theorem FCConcl.map {β : MulAut Y} {M : Subgroup Y} (h : FCConcl Y β M) :
     rw [← map_mul, ← map_mul, hc]
   · intro α' hα'
     have hα : ∀ m ∈ M, (MulAut.congr φ).symm α' m = m := fun m hm => by
-      rw [Aut5.congr_symm_apply_apply, hα' (φ m) ⟨m, hm, rfl⟩, MulEquiv.symm_apply_apply]
+      rw [kg_symm_apply, hα' (φ m) ⟨m, hm, rfl⟩, MulEquiv.symm_apply_apply]
     rcases h4 _ hα with h | h
     · left
       rw [← (MulAut.congr φ).apply_symm_apply α', h, map_one]

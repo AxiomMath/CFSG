@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzN27Cfg
 public import CFSG.Quasithin.EmptyFaithful.SBdK36Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -108,35 +112,6 @@ section Main
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem exists_mul_of_mem_sup {Y S : Subgroup G} (hSY : S ≤ Subgroup.normalizer (Y : Set G))
-    {x : G} (hx : x ∈ Y ⊔ S) : ∃ y ∈ Y, ∃ s ∈ S, x = y * s := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem a ha =>
-    rcases ha with ha | ha
-    · exact ⟨a, ha, 1, S.one_mem, by simp⟩
-    · exact ⟨1, Y.one_mem, a, ha, by simp⟩
-  | one => exact ⟨1, Y.one_mem, 1, S.one_mem, by simp⟩
-  | mul a b _ _ iha ihb =>
-    obtain ⟨y₁, hy₁, s₁, hs₁, rfl⟩ := iha
-    obtain ⟨y₂, hy₂, s₂, hs₂, rfl⟩ := ihb
-    refine ⟨y₁ * (s₁ * y₂ * s₁⁻¹), Y.mul_mem hy₁
-      ((Subgroup.mem_normalizer_iff.mp (hSY hs₁) y₂).mp hy₂), s₁ * s₂, S.mul_mem hs₁ hs₂, ?_⟩
-    group
-  | inv a _ iha =>
-    obtain ⟨y, hy, s, hs, rfl⟩ := iha
-    refine ⟨s⁻¹ * y⁻¹ * s, ?_, s⁻¹, S.inv_mem hs, by group⟩
-    have := (Subgroup.mem_normalizer_iff.mp (hSY (S.inv_mem hs)) y⁻¹).mp (Y.inv_mem hy)
-    simpa using this
-
-omit [Finite G] in
-theorem isPGroup_zpowers_two {X : Type} [Group X] {g : X} {k : ℕ} (h : g ^ 2 ^ k = 1) :
-    IsPGroup 2 (Subgroup.zpowers g) := by
-  have h1 : orderOf g ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
-
 theorem false_of_s3s3 {L Yp S : Subgroup G} (hZ : centerOf L = CFSG.Open.pCoreOf 2 L)
     (hS2 : IsPGroup 2 ↥S) (hSL : S ≤ Subgroup.normalizer (L : Set G))
     (hSY : S ≤ Subgroup.normalizer (Yp : Set G)) (hYL : Yp ≤ L)
@@ -218,7 +193,7 @@ theorem false_of_s3s3 {L Yp S : Subgroup G} (hZ : centerOf L = CFSG.Open.pCoreOf
   have hF1 : ∀ e : Gam, e ^ 3 = 1 → ∃ (y : G) (hy : y ∈ Yp), φ ⟨y, hYS hy⟩ = e := by
     intro e he
     obtain ⟨x, rfl⟩ := hφ e
-    obtain ⟨y, hy, s, hs, hxs⟩ := exists_mul_of_mem_sup hSY x.2
+    obtain ⟨y, hy, s, hs, hxs⟩ := SBd8.mem_sup_of_le_normalizer hSY x.2
     have hx : x = ⟨y, hYS hy⟩ * ⟨s, hSYS hs⟩ := Subtype.ext hxs
     refine ⟨y, hy, ?_⟩
     obtain ⟨k, hk⟩ := hS2' ⟨s, hs⟩
@@ -236,7 +211,7 @@ theorem false_of_s3s3 {L Yp S : Subgroup G} (hZ : centerOf L = CFSG.Open.pCoreOf
     intro p
     obtain ⟨γ, hγ⟩ := signHom_surjective p
     obtain ⟨x, rfl⟩ := hφ γ
-    obtain ⟨y, hy, s, hs, hxs⟩ := exists_mul_of_mem_sup hSY x.2
+    obtain ⟨y, hy, s, hs, hxs⟩ := SBd8.mem_sup_of_le_normalizer hSY x.2
     have hx : x = ⟨y, hYS hy⟩ * ⟨s, hSYS hs⟩ := Subtype.ext hxs
     refine ⟨⟨s, hs⟩, ?_⟩
     have h1 : signHom (φ ⟨y, hYS hy⟩) = 1 := (Gam.pow_three_iff _).mp (hYE y hy)
@@ -276,12 +251,12 @@ theorem false_of_s3s3 {L Yp S : Subgroup G} (hZ : centerOf L = CFSG.Open.pCoreOf
       exact ⟨S.mul_mem (S.mul_mem s.2 hq'.1) (S.inv_mem s.2),
         (Subgroup.mem_normalizer_iff.mp (hSL s.2) q).mp hq'.2⟩
     have hgN : g ∈ Subgroup.normalizer (T' : Set (↥L ⧸ Z)) := by
-      refine mem_normalizer_of_conj_le fun u hu => ?_
+      refine mem_normalizer_of_forall_conj_mem fun u hu => ?_
       have := hρT u hu
       rw [← hg] at this
       simpa [MulAut.conj_apply] using this
     have hgT : g ∈ T' := by
-      have h2g : IsPGroup 2 (Subgroup.zpowers g) := isPGroup_zpowers_two hg2
+      have h2g : IsPGroup 2 (Subgroup.zpowers g) := HSFLit.Sec8.isPGroup_zpowers_of_pow hg2
       have hP : IsPGroup 2 ↥(T' ⊔ Subgroup.zpowers g) :=
         IsPGroup.to_sup_of_normal_left' (K1.isSylowTwoOf_top_iff.mp hTsyl).1 h2g
           (Subgroup.zpowers_le.mpr hgN)
@@ -314,7 +289,7 @@ theorem false_of_s3s3 {L Yp S : Subgroup G} (hZ : centerOf L = CFSG.Open.pCoreOf
             (⟨y, hYL hy⟩ : ↥L)⁻¹) ∈ Z := by
           rw [← hker]
           exact hπζ
-        exact SBc2.mem_centerOf_iff_center.mpr hzc
+        exact C35Pf.mem_centerOf_iff.mpr hzc
       have hζmem : (l : G)⁻¹ * ((s : G) * y * (s : G)⁻¹) * l * y⁻¹ ∈ Yp ⊔ S :=
         hYS (Yp.mul_mem (Yp.mul_mem (Yp.mul_mem (Yp.inv_mem hlY) hsy) hlY) (Yp.inv_mem hy))
       have hζφ := hker₁ _ hζmem hζL

@@ -239,3 +239,28 @@ open Data
 end CaseBParts
 
 end CFSG.LocalAnalysis.EvenBN.U5
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.U5.Data
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial
+open scoped MatrixGroups
+variable {G : Type} [Group G] [Finite G] {f : ℕ} {K : Type} [Field K] {h : UnitaryFieldData 2 f K} {d : Data G h}
+
+public theorem sec39b_A₃_le_D (hd : d.Hyp) {S : Subgroup G} (hP : d.P ≤ S) (ha : d.Sec39a S)
+    (hFD : d.F ≤ d.D) : d.A₃ ≤ d.D := by
+  obtain ⟨_, _, _, _, _, _, _, hA₃, _, _, _, _⟩ := d.sec2_1_two hd.two_le
+  have h2 : d.P ⊓ centralizer (d.I₂ : Set G) ≤ d.D := fun x hx => by
+    have : x ∈ S ⊓ centralizer (d.I₂ : Set G) := ⟨hP hx.1, hx.2⟩
+    rw [← ha.cD₂] at this
+    exact this.1
+  have h5 : d.P ⊓ centralizer (d.I₅ : Set G) ≤ d.D := fun x hx => by
+    have : x ∈ S ⊓ centralizer (d.I₅ : Set G) := ⟨hP hx.1, hx.2⟩
+    rw [← ha.cD₅] at this
+    exact this.1
+  intro x hx
+  rw [hA₃] at hx
+  exact (sup_le (sup_le (hd.A₁_le_F.trans hFD) h2) h5) hx
+
+end CFSG.LocalAnalysis.EvenBN.U5.Data

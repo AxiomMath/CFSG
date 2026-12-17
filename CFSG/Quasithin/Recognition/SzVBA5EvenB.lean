@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.SzVBA5Geo
 public import CFSG.Quasithin.Recognition.SzVBA5Uc
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -12,38 +14,10 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique CFSG.Quasithin CFSG.Q
 
 variable {G : Type} [Group G] [Finite G] {G₀ G₁ G₂ T V : Subgroup G} {z : G}
 
-omit [Finite G] in
-private theorem le_normalizer_of_forall_conj_mem {H U : Subgroup G}
-    (key : ∀ h ∈ H, ∀ w ∈ U, h * w * h⁻¹ ∈ U) : H ≤ Subgroup.normalizer (U : Set G) := by
-  intro h hh
-  rw [Subgroup.mem_normalizer_iff]
-  intro w
-  refine ⟨fun hw => key h hh w hw, fun hw => ?_⟩
-  have := key h⁻¹ (H.inv_mem hh) _ hw
-  simpa [mul_assoc] using this
-
-private theorem mem_or_mul_inv_mem_of_relIndex_two {Q Y : Subgroup G}
-    (h : Q.relIndex Y ≤ 2) {v y : G} (hv : v ∈ Y) (hvQ : v ∉ Q) (hy : y ∈ Y) :
-    y ∈ Q ∨ y * v⁻¹ ∈ Q := by
-  have hpos : 0 < Q.relIndex Y :=
-    Nat.pos_of_dvd_of_pos (Subgroup.relIndex_dvd_card (H := Q) (K := Y)) Nat.card_pos
-  have hdvd : Q.relIndex Y ∣ 2 := by
-    rcases (show Q.relIndex Y = 1 ∨ Q.relIndex Y = 2 by omega) with h1 | h2
-    · rw [h1]
-      exact one_dvd _
-    · rw [h2]
-  obtain ⟨a, -, ha⟩ := Subgroup.relIndex_dvd_two_iff.mp hdvd
-  have hva : v * a ∈ Q := (ha v hv).resolve_right hvQ
-  rcases ha y hy with hya | hyQ
-  · right
-    have e : y * a * (v * a)⁻¹ = y * v⁻¹ := by group
-    simpa only [e] using Q.mul_mem hya (Q.inv_mem hva)
-  · exact Or.inl hyQ
-
 private theorem le_of_relIndex_le_two {Q Y N : Subgroup G} (h : Q.relIndex Y ≤ 2) (hQ : Q ≤ N)
     {a : G} (haY : a ∈ Y) (haQ : a ∉ Q) (haN : a ∈ N) : Y ≤ N := by
   intro y hy
-  rcases mem_or_mul_inv_mem_of_relIndex_two h haY haQ hy with h1 | h2
+  rcases mem_or_mul_inv_mem_of_relIndex_le_two h haY haQ hy with h1 | h2
   · exact hQ h1
   · have e : y = (y * a⁻¹) * a := by group
     rw [e]
@@ -54,7 +28,7 @@ private theorem conj_mem_of_relIndex_le_two {Q U V W : Subgroup G} {z : G}
     (hQW : ∀ q ∈ Q, ∀ a ∈ W, a * q = q * a) (hcomm : ⁅V, W⁆ ≤ Subgroup.zpowers z)
     {v₀ : G} (hv₀ : v₀ ∈ V) (hv₀Q : v₀ ∉ Q) {a : G} (ha : a ∈ W) {y : G} (hy : y ∈ U) :
     a * y * a⁻¹ ∈ U := by
-  rcases mem_or_mul_inv_mem_of_relIndex_two hrel (hVU hv₀) hv₀Q hy with hyQ | hq
+  rcases mem_or_mul_inv_mem_of_relIndex_le_two hrel (hVU hv₀) hv₀Q hy with hyQ | hq
   · have e : a * y * a⁻¹ = y := by
       rw [hQW y hyQ a ha]
       group
@@ -120,10 +94,10 @@ private theorem not_inf_stab_le_T (hC : GeoCtx G₀ G₁ G₂ T V z) {β : Coset
     rw [stab_smul, stab_γ₁ h₂, ← hC.inf_eq, conjSub_inf, F7.conjSub_eq_of_mem hlG₁]
   have hTeq : G₁ ⊓ stab (l • γ₁ G₀ G₁ G₂) = T := by
     refine Subgroup.eq_of_le_of_card_ge hHT ?_
-    exact (by rw [hH, card_conjSub] :
+    exact (by rw [hH, Loc442Q.card_conjSub_eq] :
       Nat.card T = Nat.card (G₁ ⊓ stab (l • γ₁ G₀ G₁ G₂) : Subgroup G)).le
   have hlN : (l : G) ∈ Subgroup.normalizer (T : Set G) :=
-    mem_normalizer_of_conjSub_eq (hH.symm.trans hTeq)
+    SBc13.mem_normalizer_of_conjSub_eq_self (hH.symm.trans hTeq)
   have hlT : (l : G) ∉ T := fun hlT => by
     refine hβ1 (smul_eq_of_mem_stab ?_)
     rw [stab_γ₁ h₂]
@@ -173,11 +147,11 @@ theorem normalizer_Uc {u δ x ω p2 : CosetGeom G₀ G₁ G₂}
   have hUp : IsPGroup 2 (Uc V (γ₀ G₀ G₁ G₂) β) := (pCoreOf_isPGroup 2 _).to_le hUQ
   have hrel := relIndex_pCoreOf_le_two hC D.t_ω hUω hUp
   have hVU : V ≤ Uc V (γ₀ G₀ G₁ G₂) β := V_le_Uc hC hβ
-  obtain ⟨v₀, hv₀V, hv₀Q⟩ := IsConcreteLE.not_le_iff_exists.mp D.hcrit
+  obtain ⟨v₀, hv₀V, hv₀Q⟩ := not_le_iff_exists_mem_notMem.mp D.hcrit
   have hQW : ∀ q ∈ pCoreOf 2 (stab ω), ∀ a ∈ Vv V ω, a * q = q * a := fun q hq a ha' =>
     Subgroup.mem_centralizer_iff.mp (pCoreOf_le_centralizer_Vv hC D.t_ω hq) a ha'
   have hWω : Vv V ω ≤ Subgroup.normalizer (Uc V (γ₀ G₀ G₁ G₂) β : Set G) :=
-    le_normalizer_of_forall_conj_mem fun a haW y hy =>
+    CFSG.le_normalizer_of_conj fun a haW y hy =>
       conj_mem_of_relIndex_le_two hrel hVU hC.klein.z_mem hQW D.comm_le hv₀V hv₀Q haW hy
   have hWQ : ¬ Vv V ω ≤ pCoreOf 2 G₁ := by
     intro hle
@@ -185,7 +159,7 @@ theorem normalizer_Uc {u δ x ω p2 : CosetGeom G₀ G₁ G₂}
     rw [Subgroup.commutator_comm]
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.mpr
       (hle.trans (CosetGeom.pCoreOf_le_centralizer hyp))
-  obtain ⟨a', ha'W, ha'Q⟩ := IsConcreteLE.not_le_iff_exists.mp hWQ
+  obtain ⟨a', ha'W, ha'Q⟩ := not_le_iff_exists_mem_notMem.mp hWQ
   have hT : T ≤ Subgroup.normalizer (Uc V (γ₀ G₀ G₁ G₂) β : Set G) :=
     le_of_relIndex_le_two (F112W.relIndex_pCoreOf_T hyp hC.natS3).le hQ₀ (D.Vω_le_T ha'W) ha'Q
       (hWω ha'W)
@@ -210,7 +184,7 @@ theorem Uc_eq {u δ x ω p2 : CosetGeom G₀ G₁ G₂}
     have hgG₁ : (g : G) ∈ G₁ := by
       have := mem_stab_of_smul_eq hg0
       rwa [stab_γ₀ D.hC.hyp.le₁] at this
-    exact F7.conjSub_eq_of_mem_normalizer (hnorm hgG₁)
+    exact OddAux.conjSub_eq_of_mem_normalizer' (hnorm hgG₁)
   exact (key β hβ).trans (key β' hβ').symm
 
 end CFSG.Quasithin.SzVB

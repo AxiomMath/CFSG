@@ -121,7 +121,7 @@ theorem weakCT3_twistedE6_of_CT {t : StatedLieTag} {n p f : ℕ} (e : ZMod 3 ≃
     refine ⟨nf 0, ⟨nodeHom0 θ (tv 0 1 1), dP0.r_upper 1⟩, ?_⟩
     rw [dP0.ψp_eq 1]
     intro h
-    exact tv_zero_one_one_ne_one ((hρLU 0).1 (h.trans (map_one _).symm))
+    exact WeakCT.tv01_ne_one ((hρLU 0).1 (h.trans (map_one _).symm))
   have m0 : ∀ A, ρL 0 A ∈ U 0 := fun A => (hρLU 0).2.le ⟨A, rfl⟩
   have m1 : ∀ A, ρL 1 A ∈ U 1 := fun A => (hρLU 1).2.le ⟨A, rfl⟩
   have m2 : ∀ A, ρS 0 A ∈ U 2 := fun A => (hρSU 0).2.le ⟨A, rfl⟩

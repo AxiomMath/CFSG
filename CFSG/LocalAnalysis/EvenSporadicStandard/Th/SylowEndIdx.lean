@@ -35,7 +35,7 @@ theorem ThCyc.extremal_type
   have hBLK := H.blk_extremal W W2 hD hAb hZ hR huP
   obtain ⟨-, hcard, -, -, d₁, hd₁, hu⟩ := H.ext_extremal_of_card W W2 hD hAb hZ
     (H.isPGroup_S_sup_Bp W)
-    (sup_le le_sup_left (zpowers_le.2 (mem_sup_right (H.t_mem_Bp W W2)))) le_sup_right
+    (sup_le le_sup_left (zpowers_le.2 (Subgroup.mem_sup_right (H.t_mem_Bp W W2)))) le_sup_right
     (H.S_sup_Bp_le_normalizer W) hR huP
   rcases hu with h | h | h
   · obtain ⟨h1, h2⟩ := H.blk_cons_t W W2 hD hd₁ h hBLK

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16UTorus
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenKRank3Omega
 public import CFSG.Quasithin.Background.RonanF57Nsu
 public import TauCeti.FieldTheory.Finite.Four
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -18,16 +19,9 @@ section Model
 
 variable {K : Type} [Field K] [Finite K] (σ : K ≃+* K)
 
-private theorem s16c4v1_mod_char_two (hK : Nat.card K = 4) : (2 : K) = 0 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hK' : Nat.card K = (2 ^ 1) ^ 2 := by rw [hK]; norm_num
-  have : CharP K 2 :=
-    CFSG.ClassicalGroups.Unitary.charP_of_card_sq (p := 2) (f := 1) hK'
-  exact CharP.cast_eq_zero K 2
-
 private theorem s16c4v1_mod_quadratic_roots (hK : Nat.card K = 4) {ω x : K}
     (hω : ω ^ 2 + ω + 1 = 0) (hx : x ^ 2 + x + 1 = 0) : x = ω ∨ x = ω ^ 2 := by
-  have h2 : (2 : K) = 0 := s16c4v1_mod_char_two hK
+  have h2 : (2 : K) = 0 := two_eq_zero_of_card_four hK
   have hωsum : ω + ω ^ 2 = 1 := by linear_combination -hω + (ω ^ 2 + ω) * h2
   have hω3 : ω ^ 3 = 1 := by linear_combination ω * hω - hω
   have hfac : (x - ω) * (x - ω ^ 2) = 0 := by
@@ -45,7 +39,7 @@ private theorem s16c4v1_mod_sigma_apply (hK : Nat.card K = 4)
     intro h0
     rw [h0] at hω
     simp at hω
-  have h2 : (2 : K) = 0 := s16c4v1_mod_char_two hK
+  have h2 : (2 : K) = 0 := two_eq_zero_of_card_four hK
   have hω1 : ω ≠ 1 := by
     intro h1
     rw [h1] at hω
@@ -138,7 +132,7 @@ private theorem s16c4v1_mod_card_subgroupOf (E : Subgroup (GL (Fin 4) K))
 theorem s16c4v1_card_le_27 (hK : Nat.card K = 4) (hσ : IsUnitaryInvolution σ)
     (E : Subgroup ↥(SUid σ 4)) (hE : IsElemAbelian 3 E) : Nat.card E ≤ 3 ^ 3 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hU : UnitaryFieldData 2 1 K := CFSG.Quasithin.RonanF57.unitaryFieldData_of_card hK
+  have hU : UnitaryFieldData 2 1 K := StandardType.QTwo.qTwoNGB_ufd hK
   have hS : SUid σ 4 = StatedSU 4 (2 ^ 1) K := s16c4v1_mod_suid_eq_statedSU σ hK hσ
   let φ : ↥(SUid σ 4) ≃* ↥(unitarySU 2 1 K 4) := MulEquiv.subgroupCongr hS
   let E₀ : Subgroup ↥(unitarySU 2 1 K 4) := E.map φ.toMonoidHom
@@ -210,7 +204,7 @@ theorem s16c4v1_cover_model (hK : Nat.card K = 4) (hσ : IsUnitaryInvolution σ)
   have hcard₀ : Nat.card E₀ = 3 ^ 3 := by
     show Nat.card (E.map φ.toMonoidHom) = 3 ^ 3
     rw [Subgroup.card_map_of_injective φ.injective, hcard]
-  have hU : UnitaryFieldData 2 1 K := CFSG.Quasithin.RonanF57.unitaryFieldData_of_card hK
+  have hU : UnitaryFieldData 2 1 K := StandardType.QTwo.qTwoNGB_ufd hK
   obtain ⟨s, hs⟩ := s15k_om6_conj_torus hU E₀ hE₀
   obtain ⟨-, hTcard⟩ := s15k_om6_torus hU
   set T := (torusSU 3 4 K).subgroupOf (unitarySU 2 1 K 4) with hT
@@ -235,7 +229,7 @@ theorem s16c4v1_cover_model (hK : Nat.card K = 4) (hσ : IsUnitaryInvolution σ)
     rw [Subgroup.smul_def,
       show (γ₁ : GL (Fin 4) K) = (γ : GL (Fin 4) K) from MulEquiv.subgroupCongr_apply hS γ]
     exact hγv
-  have hγ₁E : IsElemAbelian 3 (Subgroup.zpowers γ₁) := isElemAbelian_zpowers hγ₁3
+  have hγ₁E : IsElemAbelian 3 (Subgroup.zpowers γ₁) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hγ₁3
   obtain ⟨s', hs'⟩ := s15k_om6_conj_torus hU (Subgroup.zpowers γ₁) hγ₁E
   have hmemT : s' * γ₁ * s'⁻¹ ∈ T :=
     Subgroup.mem_subgroupOf.mpr (hs' γ₁ (Subgroup.mem_zpowers γ₁))
@@ -285,7 +279,7 @@ theorem s16c4v1_lin_normalizer (hK : Nat.card K = 4) (hσ : IsUnitaryInvolution 
       ∀ x : Fin 4 → K, A *ᵥ (g • x) = g' • (A *ᵥ x)) :
     ∃ (c : K) (γ : ↥(SUid σ 4)), c ≠ 0 ∧ ∀ x : Fin 4 → K, A *ᵥ x = c • (γ • x) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hU : UnitaryFieldData 2 1 K := CFSG.Quasithin.RonanF57.unitaryFieldData_of_card hK
+  have hU : UnitaryFieldData 2 1 K := StandardType.QTwo.qTwoNGB_ufd hK
   have hS2 : SUid σ 4 = StatedSU 4 2 K := by
     simpa only [pow_one] using s16c4v1_mod_suid_eq_statedSU σ hK hσ
   let u : GL (Fin 4) K := hA.unit
@@ -323,9 +317,9 @@ theorem s16c4v1_lin_normalizer (hK : Nat.card K = 4) (hσ : IsUnitaryInvolution 
     CFSG.Quasithin.RonanF57.mem_NSU_of_map_conj_eq heqSU
   obtain ⟨c, u', hc, hu'unit, hAeq⟩ :=
     CFSG.Quasithin.RonanF57.exists_unitary_scalar_of_mem_NSU hK huN
-  have hbar : (CFSG.Quasithin.RonanF57.unitaryFieldData_of_card hK).bar = (σ : K →+* K) := by
+  have hbar : (StandardType.QTwo.qTwoNGB_ufd hK).bar = (σ : K →+* K) := by
     ext x
-    rw [CFSG.Quasithin.RonanF57.bar_eq_sq]
+    rw [UnitaryFourCover.bar_apply_two]
     exact (s16c4v1_mod_sigma_apply σ hK hσ x).symm
   have hu'unit' : ((u' : Matrix (Fin 4) (Fin 4) K).map σ)ᵀ *
       (u' : Matrix (Fin 4) (Fin 4) K) = 1 := by
@@ -543,7 +537,7 @@ theorem s16c4v1_root_card (hK : Nat.card K = 4) (hσ : IsUnitaryInvolution σ)
       have hneg : c γ = -1 := eq_neg_of_add_eq_zero_left h'
       have hneg1 : (-1 : K) = 1 := by
         rw [neg_eq_iff_add_eq_zero]
-        simpa only [one_add_one_eq_two] using s16c4v1_mod_char_two hK
+        simpa only [one_add_one_eq_two] using two_eq_zero_of_card_four hK
       rw [hneg, hneg1]
   let Ψ : X → {c : K // c = 0 ∨ c = 1} := fun γ => ⟨c γ, hc01 γ⟩
   have hΨ : Function.Injective Ψ := by

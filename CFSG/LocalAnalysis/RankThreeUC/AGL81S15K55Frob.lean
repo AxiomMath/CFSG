@@ -2,6 +2,9 @@ module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.L32Tools
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K534Module
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyGL3Irred_2
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,26 +14,22 @@ open CFSG.QuasithinUnique.Setup.Family
 
 section Hall
 
-theorem card_GL32 : Nat.card GL32 = 168 := by
-  rw [Matrix.card_GL_field, ZMod.card]
-  simp [Fin.prod_univ_succ]
-
 theorem exists_subgroup_card_21 : ∃ F : Subgroup GL32, Nat.card F = 21 := by
   have h7 : Fact (Nat.Prime 7) := ⟨by norm_num⟩
   have := CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.isSimpleGroup_gl32
   obtain ⟨P⟩ : Nonempty (Sylow 7 GL32) := inferInstance
   have hP7 : Nat.card P = 7 := by
-    rw [Sylow.card_eq_multiplicity P, card_GL32]
+    rw [Sylow.card_eq_multiplicity P, RankThreeTheoremC.L32Insp.card_GL]
     have : (168 : ℕ).factorization 7 = 1 := by
       have h168 : (168 : ℕ) = 7 * 24 := by norm_num
-      rw [h168, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      rw [h168, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
         Nat.Prime.factorization_self h7.out,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 7 ∣ 24), add_zero]
     rw [this]
     norm_num
   have hindex : (P : Subgroup GL32).index = 24 := by
     have h := Subgroup.card_mul_index (P : Subgroup GL32)
-    rw [card_GL32] at h
+    rw [RankThreeTheoremC.L32Insp.card_GL] at h
     have : Nat.card (P : Subgroup GL32) = 7 := hP7
     rw [this] at h
     omega
@@ -49,14 +48,14 @@ theorem exists_subgroup_card_21 : ∃ F : Subgroup GL32, Nat.card F = 21 := by
     · have : Nat.card (P : Subgroup GL32) = 1 := by rw [hb]; exact Subgroup.card_bot
       have h7' : Nat.card (P : Subgroup GL32) = 7 := hP7
       omega
-    · have : Nat.card (P : Subgroup GL32) = 168 := by rw [ht, Subgroup.card_top, card_GL32]
+    · have : Nat.card (P : Subgroup GL32) = 168 := by rw [ht, Subgroup.card_top, RankThreeTheoremC.L32Insp.card_GL]
       have h7' : Nat.card (P : Subgroup GL32) = 7 := hP7
       omega
   · refine ⟨Subgroup.normalizer (P : Set GL32), ?_⟩
     have h1 := Sylow.card_eq_index_normalizer P
     rw [h8] at h1
     have h2 := Subgroup.card_mul_index (Subgroup.normalizer (P : Set GL32))
-    rw [card_GL32, ← h1] at h2
+    rw [RankThreeTheoremC.L32Insp.card_GL, ← h1] at h2
     omega
 
 theorem exists_subgroup_card_21_of_equiv {G : Type*} [Group G] {L : Subgroup G} (eL : ↥L ≃* GL32) :
@@ -107,10 +106,6 @@ open CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF CFSG.HardMathSupport.Meierf
   CFSG.LocalAnalysis.RankThreeUC.S15.K534Proof
 
 variable {G : Type*} [Group G] {W : Type*} [AddCommGroup W] [Module (ZMod 2) W]
-
-theorem odd_nsmul_eq_self {n : ℕ} (hn : Odd n) (x : W) : n • x = x := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [add_nsmul, one_nsmul, mul_nsmul, two_nsmul, zmod_two_add_self, nsmul_zero, zero_add]
 
 theorem fixed_eq_zero_of_generation [Finite G] (ρ : Representation (ZMod 2) G W)
     {L F S₀ : Subgroup G} (hF : Odd (Nat.card F))

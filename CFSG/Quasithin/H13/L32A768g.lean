@@ -3,6 +3,13 @@ module
 public import CFSG.Quasithin.H13.L32A768f
 public import CFSG.Quasithin.H13.L32A767t
 public import CFSG.Quasithin.H13.L32AKG1468b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -12,30 +19,6 @@ open CFSG.Open CFSG.Blueprint CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Q
 open scoped MatrixGroups
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
-
-omit [Finite G] in
-theorem mem_of_odd_of_mem_sup {N P : Subgroup G} (hPN : P ≤ Subgroup.normalizer (N : Set G))
-    (hP : IsPGroup 2 P) {y : G} (hy : y ∈ N ⊔ P) (hodd : Odd (orderOf y)) : y ∈ N := by
-  rw [sup_comm, ← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right _ _ hPN] at hy
-  obtain ⟨r, hr, d, hd, rfl⟩ := hy
-  obtain ⟨d', hd', e⟩ := pow_mul_mem_of_le_normalizer (hPN hr) hd (orderOf (r * d))
-  rw [pow_orderOf_eq_one] at e
-  have hrn : r ^ orderOf (r * d) ∈ N := by
-    rw [eq_inv_of_mul_eq_one_left e.symm]
-    exact inv_mem hd'
-  obtain ⟨n, hn⟩ := hP ⟨r, hr⟩
-  have hr2 : r ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
-  have hcop : Nat.Coprime (orderOf (r * d)) (orderOf r) :=
-    Nat.Coprime.coprime_dvd_right (orderOf_dvd_of_pow_eq_one hr2)
-      (Nat.Coprime.pow_right _ (Nat.coprime_two_right.mpr hodd))
-  obtain ⟨m, hm⟩ := exists_pow_eq_self_of_coprime hcop
-  have hrN : r ∈ N := hm ▸ pow_mem hrn m
-  exact mul_mem hrN hd
-
-omit [Finite G] in
-theorem oTwoUpper_sup_le {N P : Subgroup G} (hPN : P ≤ Subgroup.normalizer (N : Set G))
-    (hP : IsPGroup 2 P) : oTwoUpper (N ⊔ P) ≤ N :=
-  (Subgroup.closure_le _).mpr fun _ hx => mem_of_odd_of_mem_sup hPN hP hx.1 hx.2
 
 omit [Finite G] in
 theorem relIndex_centralizer_le_two {u z : G}
@@ -70,11 +53,11 @@ theorem eq_sup_pCoreOf_of_relIndex {L₀ L : Subgroup G} (hL₀L : L₀ ≤ L) {
     hL₀L.trans (le_normalizer_pCoreOf 2 L)
   have hle : L₀ ⊓ pCoreOf 2 L ≤ pCoreOf 2 L₀ :=
     le_pCoreOf_of_le_normalizer 2 inf_le_left
-      (fun x hx => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hx) (hN hx))
+      (fun x hx => mem_normalizer_inf_of (Subgroup.le_normalizer hx) (hN hx))
       ((pCoreOf_isPGroup 2 L).to_le inf_le_right)
   have hsup : L₀ ⊔ pCoreOf 2 L ≤ L := sup_le hL₀L (pCoreOf_le 2 L)
   have e1 : (pCoreOf 2 L).relIndex (L₀ ⊔ pCoreOf 2 L) = (pCoreOf 2 L).relIndex L₀ :=
-    A4.relIndex_sup_eq_of_le_normalizer' hN
+    relIndex_sup_of_le_normalizer_ctl hN
   have e2 : (L₀ ⊓ pCoreOf 2 L).relIndex L₀ = (pCoreOf 2 L).relIndex L₀ := by
     rw [inf_comm]
     exact Subgroup.inf_relIndex_right _ _
@@ -102,9 +85,9 @@ theorem relIndex_le_of_eq_sup {L₀ Q : Subgroup G} {u : G}
       (Subgroup.centralizer ({u} : Set G)).relIndex Q := by
   set C := Subgroup.centralizer ({u} : Set G) with hC
   have hQ'N : L₀ ≤ Subgroup.normalizer ((Q ⊓ C : Subgroup G) : Set G) := fun x hx =>
-    mem_normalizer_inf_of_mem (hQN hx) (Subgroup.le_normalizer (hL₀u hx))
-  have e1 := L32NSet14.card_sup_mul_card_inf hQN
-  have e2 := L32NSet14.card_sup_mul_card_inf hQ'N
+    mem_normalizer_inf_of (hQN hx) (Subgroup.le_normalizer (hL₀u hx))
+  have e1 := TJ1.card_sup_mul_card_inf hQN
+  have e2 := TJ1.card_sup_mul_card_inf hQ'N
   have e3 : L₀ ⊓ (Q ⊓ C) = L₀ ⊓ Q := by
     rw [inf_comm Q C, ← inf_assoc, inf_eq_left.mpr hL₀u]
   rw [e3] at e2
@@ -143,21 +126,6 @@ theorem le_of_relIndex_le_two {T L N : Subgroup G} (hLf : quasithinIsFaithfulLoc
         exact Subgroup.mem_inf.mpr ⟨this, mul_mem hx hx⟩⟩
     exact heq ▸ inf_le_left
 
-omit [Finite G] in
-theorem exists_ne_one_mem_center [Finite G] {T N : Subgroup G} (hT : IsPGroup 2 T) (hNT : N ≤ T)
-    (hTN : T ≤ Subgroup.normalizer (N : Set G)) (hN : N ≠ ⊥) :
-    ∃ w ∈ N, w ≠ 1 ∧ ∀ t ∈ T, t * w = w * t := by
-  have : Group.IsNilpotent T := hT.isNilpotent
-  have hnormal : (N.subgroupOf T).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hTN
-  have hne : N.subgroupOf T ≠ ⊥ := by
-    intro h
-    apply hN
-    rw [← Subgroup.map_subgroupOf_eq_of_le hNT, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  refine ⟨y, hy.1, fun h1 => hy1 (Subtype.ext (Subtype.ext h1)), fun t ht => ?_⟩
-  exact (congrArg Subtype.val (Subgroup.mem_center_iff.mp hy.2 ⟨t, ht⟩) :)
-
 namespace Ctx764
 
 variable (C : Ctx764 G T L V)
@@ -174,7 +142,7 @@ theorem false_of_ru (hTwoRu : KG1468TwoRu)
     (hne : I ≠ kz T V) (hIp : ⁅I, I⁆ = I) (hq : CFSG.IsQuasisimple ↥I)
     (hRu : Nonempty (↥I ⧸ CFSG.pCore 2 ↥I ≃* NativeSporadic.Carrier .Ru)) : False := by
   have h := C.hyp
-  have h13322 := stmt13_3_2_two_of C.h1332
+  have h13322 := CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 C.h1332
   obtain ⟨hVe, hV8, -, hV1, -⟩ := C.hMod G T L V h.hyp h.fsu
   obtain ⟨z, hzV1, hz1, hgen⟩ := exists_gen_of_card_two hV1
   have hHz := hz_eq_centralizer_singleton hzV1 hgen
@@ -218,7 +186,7 @@ theorem false_of_ru (hTwoRu : KG1468TwoRu)
       S ≤ Subgroup.normalizer (V : Set G) ∧ S ≤ Subgroup.centralizer ({z} : Set G) := by
     have hzZ : z ∈ quasithinOmegaOneCenter T := (Subgroup.mem_inf.mp hzV1).2
     have hzCT : z ∈ Subgroup.centralizer (T : Set G) :=
-      quasithinOmegaOneCenter_le_centralizer T hzZ
+      N1246.Z_le_CT T hzZ
     refine ⟨T ⊓ Subgroup.centralizer ({u} : Set G) ⊓ I, A4.isSylowTwoOf_inf_normal hS hIu
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hIu).mp hIn), ?_, ?_⟩
     · exact (inf_le_left.trans inf_le_left).trans (le_sup_right.trans hNV.le)
@@ -231,16 +199,16 @@ theorem false_of_ru (hTwoRu : KG1468TwoRu)
   have hTL : T ≤ Subgroup.normalizer (L : Set G) := h.normalizes h13322
   have hL₀L : L₀ ≤ L :=
     (oTwoUpper_mono (inf_le_right.trans hNV.symm.le)).trans
-      (oTwoUpper_sup_le hTL h.fsu.sylow.1)
+      (S1567.oTwoUpper_sup_le hTL h.fsu.sylow.1)
   have h168 : (pCoreOf 2 L₀).relIndex L₀ = 168 := by
-    rw [Subgroup.relIndex, pCoreOf_subgroupOf_self]
+    rw [Subgroup.relIndex, subgroupOf_pCoreOf_eq]
     show Nat.card (↥L₀ ⧸ CFSG.pCore 2 ↥L₀) = 168
-    rw [Nat.card_congr eL.toEquiv, SL3.card_SL3]
+    rw [Nat.card_congr eL.toEquiv, E9P2.FinL3.card_sl3]
   have h168' : (pCoreOf 2 L).relIndex L = 168 := by
     obtain ⟨θ₀, hθ₀, hker₀⟩ := exists_surj_SL32_of_lieModel h.hyp.linear
     rw [Subgroup.relIndex, ← hker₀]
     show Nat.card (↥L ⧸ θ₀.ker) = 168
-    rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective θ₀ hθ₀).toEquiv, SL3.card_SL3]
+    rw [Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective θ₀ hθ₀).toEquiv, E9P2.FinL3.card_sl3]
   have hLeq := eq_sup_pCoreOf_of_relIndex hL₀L h168 h168'
   have hL₀u : L₀ ≤ Subgroup.centralizer ({u} : Set G) :=
     (oTwoUpper_le _).trans (inf_le_left.trans hIu)
@@ -266,7 +234,7 @@ theorem false_of_ru (hTwoRu : KG1468TwoRu)
     le_of_relIndex_le_two h.hyp.h13.faithful hidx
   have hU0T : u0 T V ≤ T :=
     ((centralizerMod_le_left _ _ _).trans C.fsuU_le_pCoreOf_kz).trans
-      (pCoreOf_kz_le.trans (EscapingLocal.pCoreOf_le_of_isSylowTwoOf
+      (pCoreOf_kz_le_QH.trans (EscapingLocal.pCoreOf_le_of_isSylowTwoOf
         (isSylowTwoOf_of_le h (T_le_hz h C.h63))))
   have huN : u ∈ u0 T V ⊓ Subgroup.centralizer (L : Set G) :=
     Subgroup.mem_inf.mpr ⟨hu, Subgroup.mem_centralizer_iff.mpr fun l hl =>
@@ -276,8 +244,8 @@ theorem false_of_ru (hTwoRu : KG1468TwoRu)
     exact hu1 huN
   have hTN : T ≤ Subgroup.normalizer
       ((u0 T V ⊓ Subgroup.centralizer (L : Set G) : Subgroup G) : Set G) := fun t ht =>
-    mem_normalizer_inf_of_mem (hz_le_normalizer_u0 h C.hMod (T_le_hz h C.h63 ht))
-      (mem_normalizer_centralizer (hTL ht))
+    mem_normalizer_inf_of (hz_le_normalizer_u0 h C.hMod (T_le_hz h C.h63 ht))
+      (mem_normalizer_centralizer_of_mem_normalizer (hTL ht))
   obtain ⟨w, hwN, hw1, hwT⟩ :=
     exists_ne_one_mem_center h.fsu.sylow.1 (inf_le_left.trans hU0T) hTN hNne
   obtain ⟨hwU, hwL⟩ := Subgroup.mem_inf.mp hwN

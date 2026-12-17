@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Walter.J1Props.Janko
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,37 +11,6 @@ namespace CFSG.Quasithin.H13.NQCore
 open CFSG.Walter.J1 CFSG.Walter.J1Props Subgroup
 
 section Action
-
-theorem conj_eq_or_inv_of_normalizes_zpowers {G : Type*} [Group G] {y u : G} {p : ℕ}
-    (hp : p.Prime) (hy : orderOf y = p) (hu : u * u = 1) (hN : u * y * u⁻¹ ∈ zpowers y) :
-    u * y * u⁻¹ = y ∨ u * y * u⁻¹ = y⁻¹ := by
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hN
-  have h1 : y ^ (k * k) = y := by
-    have h0 : u * (u * y * u⁻¹) * u⁻¹ = y := by
-      calc u * (u * y * u⁻¹) * u⁻¹ = (u * u) * y * (u * u)⁻¹ := by group
-        _ = y := by rw [hu]; group
-    have h2 : u * y ^ k * u⁻¹ = (u * y * u⁻¹) ^ k := conj_zpow.symm
-    rw [← hk, h2, ← hk, ← zpow_mul] at h0
-    exact h0
-  have h3 : y ^ (k * k - 1) = 1 := by rw [zpow_sub_one, h1, mul_inv_cancel]
-  have h4 : (p : ℤ) ∣ k * k - 1 := by
-    rw [← hy]
-    exact orderOf_dvd_iff_zpow_eq_one.mpr h3
-  have h5 : (p : ℤ) ∣ (k - 1) * (k + 1) := by
-    convert h4 using 1
-    ring
-  rcases (Nat.prime_iff_prime_int.mp hp).dvd_or_dvd h5 with h | h
-  · left
-    have h6 : y ^ (k - 1) = 1 := by
-      rw [← hy] at h
-      exact orderOf_dvd_iff_zpow_eq_one.mp h
-    rw [← hk, ← sub_add_cancel k 1, zpow_add_one, h6, one_mul]
-  · right
-    have h6 : y ^ (k + 1) = 1 := by
-      rw [← hy] at h
-      exact orderOf_dvd_iff_zpow_eq_one.mp h
-    rw [← hk]
-    exact eq_inv_of_mul_eq_one_left (by rw [← zpow_add_one]; exact h6)
 
 theorem exists_two_centralizing_of_card_eight {G : Type*} [Group G] [Finite G] {U : Subgroup G}
     (hUc : Nat.card U = 8) (hsq : ∀ u ∈ U, u * u = 1) {y : G} {p : ℕ} (hp : p.Prime)
@@ -51,7 +22,7 @@ theorem exists_two_centralizing_of_card_eight {G : Type*} [Group G] [Finite G] {
   have hmemD : ∀ u : U, u ∈ D ↔ (u : G) * y * (u : G)⁻¹ = y := fun u => by
     rw [hD, mem_subgroupOf, mem_centralizer_singleton_iff, commute_iff_eq, hconj]
   have hinvD : ∀ u : U, u ∉ D → (u : G) * y * (u : G)⁻¹ = y⁻¹ := fun u hu =>
-    (conj_eq_or_inv_of_normalizes_zpowers hp hy (hsq u u.2) (hN u u.2)).resolve_left
+    (conj_eq_or_inv hp hy (hsq u u.2) (hN u u.2)).resolve_left
       ((hmemD u).not.mp hu)
   have hD2 : D = ⊤ ∨ D.index = 2 := by
     by_cases htop : D = ⊤
@@ -104,13 +75,6 @@ end Action
 section Janko
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem conj_commute_of_commute (g a b : G) (hab : a * b = b * a) :
-    g * a * g⁻¹ * (g * b * g⁻¹) = g * b * g⁻¹ * (g * a * g⁻¹) := by
-  calc g * a * g⁻¹ * (g * b * g⁻¹) = g * (a * b) * g⁻¹ := by group
-    _ = g * (b * a) * g⁻¹ := by rw [hab]
-    _ = g * b * g⁻¹ * (g * a * g⁻¹) := by group
 
 theorem not_commute_t_of_prime_ge_five (h : JankoHyp₀ G) {y s : G} {p : ℕ} (hp : p.Prime)
     (hp5 : 5 ≤ p) (hy : orderOf y = p) (hs : s * s = 1) (hs1 : s ≠ 1) (hst : s ≠ h.t)
@@ -170,10 +134,10 @@ theorem not_commute_four_of_prime_ge_five (h : JankoHyp₀ G) {y s₁ s₂ : G} 
       _ = g⁻¹ * (g * s₂ * g⁻¹) * g := by rw [hg, he]
       _ = s₂ := by group
   · rw [← hg]
-    exact conj_commute_of_commute g s₂ s₁ hc.symm
+    exact dec_conj_commute g s₂ s₁ hc.symm
   · rw [← hg]
-    exact conj_commute_of_commute g y s₁ hy1
-  · exact conj_commute_of_commute g y s₂ hy2
+    exact dec_conj_commute g y s₁ hy1
+  · exact dec_conj_commute g y s₂ hy2
 
 theorem mul_self_of_sylow_two (h : JankoHyp₀ G) (S : Sylow 2 G) {x : G}
     (hx : x ∈ (S : Subgroup G)) : x * x = 1 := by

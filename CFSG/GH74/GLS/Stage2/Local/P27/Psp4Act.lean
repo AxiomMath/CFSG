@@ -3,6 +3,10 @@ module
 public import CFSG.GH74.GLS.Stage2.Local.P27.Psp4Std
 public import CFSG.GH74.GLS.Stage2.Local.P27.Psp4Part
 public import CFSG.GH74.GLS.Stage2.Local.P27.Psp4Dih1
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic_3
 
 public section
 
@@ -44,7 +48,7 @@ theorem act_z_ne_t (h : Data S P₁ P₂ z t a) : z ≠ t := by
   intro e
   apply h.t_not
   rw [← e]
-  exact mem_sup_left h.z_mem₁
+  exact Subgroup.mem_sup_left h.z_mem₁
 
 theorem act_zpowers_inf (h : Data S P₁ P₂ z t a) : zpowers z ⊓ zpowers t = ⊥ :=
   zpowers_inf_zpowers_of_sq h.z_sq h.t_inv h.act_z_ne_t
@@ -124,12 +128,12 @@ theorem act_US_eq (hc : Canon S P₁ P₂ z t a a₀ b₀ M) :
         unfold rr
         rw [Commute.mul_pow hrel.commute_a_a', conj_pow]
       rw [e]
-      exact mem_sup_left (pow_mem (mem_zpowers _) k)
+      exact Subgroup.mem_sup_left (pow_mem (mem_zpowers _) k)
     · have hba : b₀ * (t * a₀ * t⁻¹) ^ k = (t * a₀ * t⁻¹) ^ k * b₀ :=
         ((show Commute b₀ (t * a₀ * t⁻¹) from hrel.c_ba).pow_right k).eq
       have e1 : t * (a₀ ^ k * b₀) * t⁻¹ = (t * a₀ * t⁻¹) ^ k * (t * b₀ * t⁻¹) := by
         rw [conj_pow]
-        exact Data.σ_mul _ _
+        exact swap_conj_mul _ _
       have e : rr t (a₀ ^ k * b₀) (a₀ ^ k * b₀) =
           (a₀ * (t * a₀ * t⁻¹)) ^ k * (b₀ * (t * b₀ * t⁻¹)) := by
         unfold rr
@@ -139,7 +143,7 @@ theorem act_US_eq (hc : Canon S P₁ P₂ z t a a₀ b₀ M) :
           _ = a₀ ^ k * ((t * a₀ * t⁻¹) ^ k * b₀) * (t * b₀ * t⁻¹) := by rw [hba]
           _ = a₀ ^ k * (t * a₀ * t⁻¹) ^ k * (b₀ * (t * b₀ * t⁻¹)) := by simp only [mul_assoc]
       rw [e]
-      exact mul_mem (mem_sup_left (pow_mem (mem_zpowers _) k)) (mem_sup_right (mem_zpowers _))
+      exact mul_mem (Subgroup.mem_sup_left (pow_mem (mem_zpowers _) k)) (Subgroup.mem_sup_right (mem_zpowers _))
   · refine sup_le ?_ ?_ <;> rw [zpowers_le]
     · exact hd.act_rr_mem_US hc.ha
     · exact hd.act_rr_mem_US hc.hb
@@ -219,7 +223,7 @@ theorem act_AA_inf_US (h : Data S P₁ P₂ z t a) : (zpowers z ⊔ zpowers t) �
   rw [eq_bot_iff]
   rintro g ⟨hg1, hg2⟩
   rw [mem_bot]
-  rcases (mem_sup_of_sq_comm h.z_sq h.t_inv h.part_z_comm_t).1 hg1 with e | e | e | e
+  rcases (OddStandard.SmallF3.Omega.sec11L114_pair_mem h.z_sq h.t_inv h.part_z_comm_t).1 hg1 with e | e | e | e
   · exact e
   · exfalso
     rw [e] at hg2
@@ -230,7 +234,7 @@ theorem act_AA_inf_US (h : Data S P₁ P₂ z t a) : (zpowers z ⊔ zpowers t) �
     exact h.act_US_le_R hg2
   · exfalso
     apply h.t_not
-    have hzR : z ∈ P₁ ⊔ P₂ := mem_sup_left h.z_mem₁
+    have hzR : z ∈ P₁ ⊔ P₂ := Subgroup.mem_sup_left h.z_mem₁
     have et : t = z⁻¹ * g := by rw [e, inv_mul_cancel_left]
     rw [et]
     exact mul_mem (inv_mem hzR) (h.act_US_le_R hg2)
@@ -242,10 +246,10 @@ theorem act_cent_t_eq (h : Data S P₁ P₂ z t a) :
     intro p hp q hq e
     rcases (h.rr_eq_iff hp hq hq hp).1 e with ⟨e1, e2⟩ | ⟨e1, e2⟩
     · rw [e1]
-      exact mem_sup_right (h.act_rr_mem_US hp)
+      exact Subgroup.mem_sup_right (h.act_rr_mem_US hp)
     · rw [e1, ← h.z_mul_rr_right hp]
-      exact mul_mem (mem_sup_left (mem_sup_left (mem_zpowers z)))
-        (mem_sup_right (h.act_rr_mem_US hp))
+      exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers z)))
+        (Subgroup.mem_sup_right (h.act_rr_mem_US hp))
   apply le_antisymm
   · intro g hg
     obtain ⟨hgS, hgc⟩ := mem_inf.1 hg
@@ -258,7 +262,7 @@ theorem act_cent_t_eq (h : Data S P₁ P₂ z t a) :
       have e2 : t * (rr t p q * t) = rr t q p := by
         rw [← mul_assoc, h.rr_mul_t hp hq, mul_assoc, h.t_inv, mul_one]
       exact mul_mem (hmem p hp q hq (e1.symm.trans (hgc.trans e2)))
-        (mem_sup_left (mem_sup_right (mem_zpowers t)))
+        (Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers t)))
   · have hz : z ∈ S ⊓ centralizer ({t} : Set G) :=
       mem_inf.2 ⟨h.z_mem, mem_centralizer_singleton_iff.2 h.part_z_comm_t⟩
     have ht : t ∈ S ⊓ centralizer ({t} : Set G) :=
@@ -268,7 +272,7 @@ theorem act_cent_t_eq (h : Data S P₁ P₂ z t a) :
 theorem US_normal (h : Data S P₁ P₂ z t a) :
     ∀ c ∈ S ⊓ centralizer ({t} : Set G), ∀ d ∈ US P₁ t, c * d * c⁻¹ ∈ US P₁ t := by
   intro c hc d hd
-  rw [h.act_cent_t_eq, mem_sup_iff_of_commute h.act_AA_comm_US] at hc
+  rw [h.act_cent_t_eq, mem_sup_iff_mul_of_commute h.act_AA_comm_US] at hc
   obtain ⟨f, hf, u, hu, rfl⟩ := hc
   have hy : u * d * u⁻¹ ∈ US P₁ t := mul_mem (mul_mem hu hd) (inv_mem hu)
   have e : f * u * d * (f * u)⁻¹ = f * (u * d * u⁻¹) * f⁻¹ := by group
@@ -291,8 +295,8 @@ theorem actual_card (h : Data S P₁ P₂ z t a) :
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hg'
     exact ((show Commute z t from h.part_z_comm_t).zpow_zpow i j).eq
   have hA : Nat.card ↥(zpowers z ⊔ zpowers t) = 4 := by
-    rw [card_sup_of_commute hcomm h.act_zpowers_inf, card_zpowers_of_sq h.z_sq h.z_ne_one,
-      card_zpowers_of_sq h.t_inv h.act_t_ne_one]
+    rw [card_sup_of_commute hcomm h.act_zpowers_inf, card_zpowers_of_involution h.z_sq h.z_ne_one,
+      card_zpowers_of_involution h.t_inv h.act_t_ne_one]
   have h3 : 3 ≤ a := h.P₁_quat.1
   rw [h.act_cent_t_eq, card_sup_of_commute h.act_AA_comm_US h.act_AA_inf_US, hA, h.US_card,
     show a + 1 = (a - 1) + 2 by omega, pow_add]
@@ -306,7 +310,7 @@ theorem US_cls (h : Data S P₁ P₂ z t a) :
   obtain ⟨q, hq, rfl⟩ := h.act_mem_US_iff.1 hd
   have hdR : rr t q q ∈ P₁ ⊔ P₂ := h.rr_mem_R hq hq
   have hdz : rr t q q ≠ z := fun e => h.act_z_not_mem_US (by rw [← e]; exact hd)
-  have hzR : z ∈ P₁ ⊔ P₂ := mem_sup_left h.z_mem₁
+  have hzR : z ∈ P₁ ⊔ P₂ := Subgroup.mem_sup_left h.z_mem₁
   have hzd : z * rr t q q = rr t q q * z := h.z_cent' (h.R_le_S hdR)
   have hqq : q * q = z := h.act_sq_eq_z hq hd2 hd1
   refine ⟨?_, ?_, ?_, ?_⟩

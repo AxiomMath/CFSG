@@ -8,6 +8,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -38,13 +39,6 @@ theorem exists_eq_conj_statedSpMap_of_three_le {r : ℕ} (hr : 3 ≤ r)
 
 end SpAut
 
-theorem nonempty_ringEquiv_of_natCard_eq' {A B : Type} [Field A] [Field B] [Finite A] [Finite B]
-    (h : Nat.card A = Nat.card B) : Nonempty (A ≃+* B) := by
-  have := Fintype.ofFinite A
-  have := Fintype.ofFinite B
-  exact ⟨FiniteField.ringEquivOfCardEq (by rwa [← Nat.card_eq_fintype_card,
-    ← Nat.card_eq_fintype_card])⟩
-
 section Abstract
 
 theorem exists_conj_eq_of_range_eq_fixedSubgroup {k K₀ : Type} [Field k] [Finite k] [CharP k 2]
@@ -54,7 +48,7 @@ theorem exists_conj_eq_of_range_eq_fixedSubgroup {k K₀ : Type} [Field k] [Fini
     (hfix : ∀ x, θ (ε x) = ε x) :
     ∃ (y : P) (ι : K₀ ≃+* k), θ y = y ∧
       ∀ x, y * ε x * y⁻¹ = υ (statedSpMap (ι : K₀ →+* k) r x) := by
-  obtain ⟨ι₀⟩ := nonempty_ringEquiv_of_natCard_eq' (A := K₀) (B := k) hcard
+  obtain ⟨ι₀⟩ := ClassicalInvolution.ModelFacts.nonempty_ringEquiv_of_natCard_eq (F := K₀) (F' := k) hcard
   have hle : ε.range ≤ υ.range := by
     rw [hυr]
     rintro _ ⟨x, rfl⟩

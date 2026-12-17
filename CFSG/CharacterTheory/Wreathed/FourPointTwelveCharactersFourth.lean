@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Wreathed.FourPointTwelveCharactersThird
+import CFSG.Mathlib.Data.Int.Init
 
 public section
 
@@ -163,8 +164,8 @@ theorem Stage1.final (h : D.Valid) (hS : D.Stage1 κ lam γ pβ pκ pl δ q₂ q
     · rw [hsκ, hsl, hsγ] at hZc₁
       have hb := hsq ω hω
       rw [hr1] at hb
-      have hp1 := sign_mul_self hS.pκ_val
-      have hp2 := sign_mul_self hS.pl_val
+      have hp1 := mul_self_of_sign hS.pκ_val
+      have hp2 := mul_self_of_sign hS.pl_val
       rcases hω1 with e | e <;> rw [e] at hZc₁
       · have e2 : D.cs ω = 2 := by linarith
         rw [e2] at hb
@@ -173,7 +174,7 @@ theorem Stage1.final (h : D.Valid) (hS : D.Stage1 κ lam γ pβ pκ pl δ q₂ q
         rw [e2] at hb
         norm_num at hb
     · rw [hsκ, hsl, hsγ] at hZc₁
-      have hδ2 := sign_mul_self hS.δ_val
+      have hδ2 := mul_self_of_sign hS.δ_val
       have hcs : D.cs ω = D.c₁ ω := by
         rcases hω1 with e | e <;> rw [e] at hZc₁ ⊢ <;> linarith
       exact hS.T_ne_rest h hω hcs

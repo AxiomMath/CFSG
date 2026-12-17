@@ -9,13 +9,6 @@ namespace CFSG.Quasithin.H23P4
 
 open CFSG.QuasithinUnique
 
-theorem isSylowTwoOf_top_iff {Γ : Type*} [Group Γ] {S : Subgroup Γ} :
-    IsSylowTwoOf S ⊤ ↔ IsPGroup 2 S ∧ ¬ 2 ∣ S.index := by
-  have h : (S.subgroupOf ⊤).index = S.index := Subgroup.relIndex_top_right (H := S)
-  unfold IsSylowTwoOf
-  rw [h]
-  exact ⟨fun ⟨_, h1, h2⟩ => ⟨h1, h2⟩, fun ⟨h1, h2⟩ => ⟨le_top, h1, h2⟩⟩
-
 @[expose] def NoFiveIndex (Γ : Type*) [Group Γ] : Prop :=
   ∀ S₀ U : Subgroup Γ, IsSylowTwoOf S₀ ⊤ → S₀ ≤ U → ∀ b : ℕ, S₀.relIndex U = 5 ^ b → b = 0
 
@@ -23,7 +16,7 @@ theorem NoFiveIndex.of_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
     (h : NoFiveIndex Y) : NoFiveIndex X := by
   intro S₀ U hS hle b hb
   refine h (S₀.map (e : X →* Y)) (U.map (e : X →* Y)) ?_ (Subgroup.map_mono hle) b ?_
-  · rw [isSylowTwoOf_top_iff] at hS ⊢
+  · rw [X1512.sylow_top_iff] at hS ⊢
     exact ⟨hS.1.map _, by rw [Subgroup.index_map_equiv]; exact hS.2⟩
   · rw [Subgroup.relIndex_map_map_of_injective _ _ e.injective]
     exact hb

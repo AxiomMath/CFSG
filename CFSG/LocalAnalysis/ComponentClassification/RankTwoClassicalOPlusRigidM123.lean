@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aPr
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOFourPerf
 public import CFSG.Timmesfeld.Orders.ClassicalOmega
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofOCoords
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -93,7 +94,7 @@ theorem orthPlus_m123 (h4 : 4 ≤ Nat.card K) {n : ℕ} (hn : 4 ≤ n)
   obtain ⟨k, rfl⟩ : ∃ k, n = k + 2 := ⟨n - 2, by omega⟩
   have hSL : commutator SL(2, K) = ⊤ :=
     (CFSG.ClassicalModels.specialLinear_isPerfect_two_of_four_le_card K h4).commutator_eq_top
-  obtain ⟨t, ht0, ht1⟩ := exists_ne_zero_ne_one h4
+  obtain ⟨t, ht0, ht1⟩ := stab9_exists_mu h4
   obtain ⟨h1, h2, h3⟩ := plusSyl_spec hSL ht0 ht1 k
   have hperf : commutator (StatedOmega (StatedQuadPlus k K)) = ⊤ := by
     rcases (show k = 2 ∨ 3 ≤ k by omega) with rfl | hk

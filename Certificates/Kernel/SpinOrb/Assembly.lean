@@ -6,8 +6,6 @@ public import CFSG.Certificates.Kernel.SpinOrbKSound
 public import CFSG.Certificates.Kernel.Common.ForallTree
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
-public import CFSG.ClassicalInvolution.Models.LinearPairs
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.GH74.GLS.Bg.TwoGroups.Statements
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
@@ -31,11 +29,11 @@ public import CFSG.Monster.B.TwoA.Unitary.Orbit1408Points
 public import CFSG.Quasithin.Vol2.KGFactC31RuRef
 public import CFSG.Quasithin.Vol2.KGFactC31RuRefBase
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.McL
-public import CFSG.Walter.J1Recog
 public import Certificates.Certificate10025
 public import Certificates.Certificate5007
-public import Certificates.Certificate7233Base
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalInvolution.Models.LinearPairs.Intrinsic
 
 public section
 

@@ -75,7 +75,7 @@ theorem onSlpK_conj {mul : Nat → Nat → Nat → Nat → Nat → Nat → Nat}
     CFSG.KC.SlpRel.slpRelK strictB (mul L₀ H₀ cm₀ rm₀) one₀ Nat.beq nz
       [bat cs₀ ds₀ FA (nat_lit 0) (nat_lit 154), bat cs₀ ds₀ FB (nat_lit 0) (nat_lit 154)]
       prog ps ne = true := by
-  simp only [strictB_eq] at h
+  simp only [CFSG.KC.C690.gcSB] at h
   exact h
 
 theorem on_hFA : ∀ c < 154, PV (FA c) := fun c hc =>
@@ -135,7 +135,7 @@ theorem on_exists_of_seeds {H : Type*} [Group H] (hφ : Function.Injective φ) {
     (reps_one (φ := φ))
   have hs := slpRelK_sound (Rep := Reps φ) (frc := strictB) (mul := mul3 LL HH CM RM) (one := ONE)
     (eq := Nat.beq) (nz := onNZ) (init := [batK CS DS FA 0 154, batK CS DS FB 0 154])
-    (gens := [gA, gB]) (fun _ _ _ _ hX hY => reps_mul hX hY) reps_one strictB_eq
+    (gens := [gA, gB]) (fun _ _ _ _ hX hY => reps_mul hX hY) reps_one CFSG.KC.C690.gcSB
     (fun _ _ _ _ hX hY e => hφ (by rw [← hX.2, ← hY.2, Nat.eq_of_beq_eq_true e]))
     (fun _ _ hX hz => onNZ_spec hX hz) hinit hc
   exact on_cfg_map f hf (on_cfg_of_rels _ hs.1 (hs.2 _ List.mem_cons_self))

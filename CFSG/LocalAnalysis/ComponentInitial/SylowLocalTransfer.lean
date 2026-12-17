@@ -80,7 +80,7 @@ theorem sylow_containing_subgroup_local_normal_two_transfer [Finite D] {S : Subg
       exact hx
     have h2 : IsPGroup 2 (zpowers (⟨t, htH⟩ : H)) := IsPGroup.of_card (n := 1) (by
       rw [Nat.card_zpowers, Subgroup.orderOf_mk, ht, pow_one])
-    exact ⟨⟨t, htH⟩, le_pCore hn h2 (mem_zpowers _), rfl⟩
+    exact ⟨⟨t, htH⟩, Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hn h2 (mem_zpowers _), rfl⟩
   obtain ⟨P₁⟩ : Nonempty (Sylow 2 H) := inferInstance
   set P := (P₁ : Subgroup H).map H.subtype with hPdef
   have hPH : P ≤ H := Subgroup.map_subtype_le _

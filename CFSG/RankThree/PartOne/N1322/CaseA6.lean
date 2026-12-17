@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartOne.N1322.Pure
 public import CFSG.RankThree.PartOne.N1322.CaseConj
 public import CFSG.RankThree.PartOne.N1322.CaseInner
 public import CFSG.RankThree.PartOne.N1322.CasePair
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -14,8 +16,6 @@ open CFSG.RepresentationTheory
 
 theorem A6_orders : ∀ σ : alternatingGroup (Fin 6),
     σ ^ 2 = 1 ∨ σ ^ 3 = 1 ∨ σ ^ 4 = 1 ∨ σ ^ 5 = 1 := by decide +kernel
-
-theorem A6_noncomm : ∃ x y : alternatingGroup (Fin 6), x * y ≠ y * x := by decide +kernel
 
 @[expose] def a6₀ : alternatingGroup (Fin 6) :=
   ⟨Equiv.swap 0 1 * Equiv.swap 2 3, by
@@ -58,7 +58,7 @@ theorem case5_false (hN : KF1322ThreeA6Norm) {p : ℕ} [Fact p.Prime] {d : CoreD
     have h2 := orderOf_dvd_iff_pow_eq_one.mp h1
     simpa using congrArg (fun w : Subgroup.center H => (w : H)) h2
   have hnc : ∃ a ∈ H, ∃ b ∈ H, a * b ≠ b * a := by
-    obtain ⟨x, y, hxy⟩ := A6_noncomm
+    obtain ⟨x, y, hxy⟩ := LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
     obtain ⟨a', ha'⟩ := QuotientGroup.mk_surjective (e.symm x)
     obtain ⟨b', hb'⟩ := QuotientGroup.mk_surjective (e.symm y)
     refine ⟨(a' : GL (Fin 3) (ZMod p)), a'.2, (b' : GL (Fin 3) (ZMod p)), b'.2, fun hc => hxy ?_⟩

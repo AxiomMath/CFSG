@@ -34,9 +34,6 @@ theorem cnt_autL_eqP {σ : P10} (hσ : σ ∈ A6Models.autA6) :
       cntL (commLaneK 10 (enc σ)) autK :=
   cnt_autL_eq ⟨σ, hσ⟩
 
-theorem beq_natBeq (a b : ℕ) : (a == b) = Nat.beq a b := by
-  rw [Bool.eq_iff_iff, beq_iff_eq, Nat.beq_eq]
-
 theorem ord5_of_mem {a : List ℕ}
     (ha : a ∈ Core.pslLit.filter fun c => Core.cpow c 5 == Core.cid && c != Core.cid) :
     ∃ Y ∈ A6Models.psl29, code Y = a ∧ ord5T (enc Y) = true := by

@@ -80,7 +80,7 @@ theorem xdatumD (h00 : (0 : Fin 1755) ∈ titsLine (0 : Fin 2925)) :
     obtain ⟨y, rfl⟩ := phiD_surjective g
     exact ⟨y, 1, one_smul _ _, one_smul _ _, (mul_one _).symm⟩
   stab1 y := by
-    rw [smul_xv_iff', mem_range_φ1_iff, dsmul_inl, Sum.inl.injEq, toPermD_phiD]
+    rw [H13.F431.F45.smul_xv_iff, mem_range_φ1_iff, dsmul_inl, Sum.inl.injEq, toPermD_phiD]
     constructor
     · intro h
       have := (mem_titsH_iff).1 h
@@ -88,7 +88,7 @@ theorem xdatumD (h00 : (0 : Fin 1755) ∈ titsLine (0 : Fin 2925)) :
     · intro h
       exact (mem_titsH_iff).2 ⟨y.2, by rw [h]⟩
   stab2 y := by
-    rw [smul_lv_iff', mem_range_φ2_iff, dsmul_inr, Sum.inr.injEq, toPermD_phiD, lineHom_eq_iff]
+    rw [H13.F431.F45.smul_lv_iff, mem_range_φ2_iff, dsmul_inr, Sum.inr.injEq, toPermD_phiD, lineHom_eq_iff]
     constructor
     · intro h
       exact J47.line_fix_of_mem_titsN h

@@ -38,7 +38,7 @@ theorem typeLayer_entrywise_e6W (hD : LieSOutTypeW T tm tf tN) {d : ℕ} (hd : 1
     center_adjointGroup_eq_bot
   have hX : Blueprint.LieModel ↥(adjointGroup Tag.E6 ↥(fixSubfield σ)) .E6 0 2 d :=
     Or.inr (Or.inl ⟨rfl, by decide, hM⟩)
-  exact typeLayer_entrywise σ hsimp (exists_noncomm_of_center_bot hZ) fun hT =>
+  exact typeLayer_entrywise σ hsimp (exists_ne_comm_of_center_eq_bot hZ) fun hT =>
     absurd (hD.det hT hX).1 (by decide)
 
 theorem typeLayer_of_not_mem_e6InndiagW (hD : LieSOutTypeW T tm tf tN) {f : ℕ} (hf : 1 ≤ f)
@@ -151,7 +151,7 @@ theorem lieSOut_e6W (hD : LieSOutTypeW T tm tf tN) : TypeOuterAt T Pc FamE6 := b
       · exact hE.2
       · exact absurd ht' (by decide)
       · exact absurd ht' (by decide)
-    obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := exists_equiv_adjointGroup_of_untwisted hU
+    obtain ⟨F, hFf, hFin, hFcard, ⟨θ⟩⟩ := RankThreeTheoremC.Generic41Spor.I1434Exc.exists_mulEquiv_adjointGroup hU
     rw [hq2] at hFcard
     have hβ3 : MulAut.congr θ α ^ 3 = 1 := by rw [← map_pow, hp.1, map_one]
     by_cases hdiag : MulAut.congr θ α ∈ e6Inndiag F

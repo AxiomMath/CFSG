@@ -36,7 +36,7 @@ theorem mem_of_isolated_gen {J S : Subgroup G} {a : G} (haS : a ∈ S) (haa : a 
     (hcent : ∀ s ∈ S, s * a = a * s) (haK : a ∈ coreActionKernel J) {E : Subgroup G}
     (hES : E ≤ S)
     (hiso : ∀ s ∈ S ⊓ withKernel J, s * s = 1 → (∀ e ∈ E, s * e = e * s) → s ∈ E) : a ∈ E :=
-  hiso a (mem_inf.mpr ⟨haS, mem_sup_right haK⟩) haa fun e he => (hcent e (hES he)).symm
+  hiso a (mem_inf.mpr ⟨haS, Subgroup.mem_sup_right haK⟩) haa fun e he => (hcent e (hES he)).symm
 
 theorem two_lt_card_of_zOne_gen {J S : Subgroup G} (hL : IsL34Type (J ⧸ Open.fusionZStar J))
     (hT : IsSylowTwoIn (S ⊓ J) J) (hS2 : IsPGroup 2 S) (hSN : S ≤ normalizer (J : Set G))
@@ -66,7 +66,7 @@ theorem two_lt_card_of_zOne_gen {J S : Subgroup G} (hL : IsL34Type (J ⧸ Open.f
     apply hTne
     rw [eq_bot_iff]
     intro y hy
-    have h1 : (⟨y, mem_sup_left hy⟩ : P') ∈ T.subgroupOf P' := hy
+    have h1 : (⟨y, Subgroup.mem_sup_left hy⟩ : P') ∈ T.subgroupOf P' := hy
     rw [h, mem_bot] at h1
     rw [mem_bot]
     exact congrArg Subtype.val h1
@@ -76,7 +76,7 @@ theorem two_lt_card_of_zOne_gen {J S : Subgroup G} (hL : IsL34Type (J ⧸ Open.f
   set K := T ⊓ centralizer (E : Set G) with hK
   have hwK : ((w : P') : G) ∈ K := by
     refine mem_inf.mpr ⟨hwT, mem_centralizer_iff.mpr fun e he => ?_⟩
-    have := mem_center_iff.mp hwZ ⟨e, mem_sup_right he⟩
+    have := mem_center_iff.mp hwZ ⟨e, Subgroup.mem_sup_right he⟩
     exact congrArg Subtype.val this
   have hK2 : IsPGroup 2 K := hS2.to_le (inf_le_left.trans inf_le_left)
   have hKnt : Nontrivial K := by
@@ -95,17 +95,17 @@ theorem two_lt_card_of_zOne_gen {J S : Subgroup G} (hL : IsL34Type (J ⧸ Open.f
   have hz2 : (z : G) * (z : G) = 1 := by rw [← pow_two, ← hz', pow_orderOf_eq_one]
   obtain ⟨hzT, hzC⟩ := mem_inf.mp z.2
   have hzE : (z : G) ∈ E := hiso z (mem_inf.mpr ⟨(mem_inf.mp hzT).1,
-    mem_sup_left (mem_inf.mp hzT).2⟩) hz2 fun e he => (mem_centralizer_iff.mp hzC e he).symm
+    Subgroup.mem_sup_left (mem_inf.mp hzT).2⟩) hz2 fun e he => (mem_centralizer_iff.mp hzC e he).symm
   by_contra hle
   push Not at hle
   have hza : (z : G) = a := by
     have hsub : zpowers a ≤ E ⊓ withKernel J :=
-      zpowers_le.mpr (mem_inf.mpr ⟨haE, mem_sup_right haK⟩)
+      zpowers_le.mpr (mem_inf.mpr ⟨haE, Subgroup.mem_sup_right haK⟩)
     have hcard : Nat.card ↥(zpowers a) = 2 := by rw [Nat.card_zpowers, ha2]
     have heq := Subgroup.eq_of_le_of_card_ge hsub (by rw [hcard]; exact hle)
     have hzA : (z : G) ∈ zpowers a := by
       rw [heq]
-      exact mem_inf.mpr ⟨hzE, mem_sup_left (mem_inf.mp hzT).2⟩
+      exact mem_inf.mpr ⟨hzE, Subgroup.mem_sup_left (mem_inf.mp hzT).2⟩
     obtain ⟨k, hk⟩ := mem_zpowers_iff.mp hzA
     rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
     · exfalso
@@ -185,9 +185,9 @@ theorem wGroup_eq_of_not_stronglyIsolated_gen (hGW : GWTwoBalanced G) {J S W : S
         have hsE₁ : s ∉ E₁ := fun h => hsn (hEK h)
         obtain ⟨hE', hE'c⟩ := GrS4.isElemTwo_sup_zpowers hE₁e hss hsE₁
           (fun e he => (hsc e (hEK he)).symm)
-        have hs'E₁ : s' ∉ E₁ := fun h => hs'n (mem_sup_left h)
+        have hs'E₁ : s' ∉ E₁ := fun h => hs'n (Subgroup.mem_sup_left h)
         obtain ⟨hF', hF'c⟩ := GrS4.isElemTwo_sup_zpowers hE₁e hs's hs'E₁
-          (fun e he => (hs'c e (mem_sup_left he)).symm)
+          (fun e he => (hs'c e (Subgroup.mem_sup_left he)).symm)
         have hE'8 : 8 ≤ Nat.card ↥(E₁ ⊔ zpowers s) := by omega
         have hF'8 : 8 ≤ Nat.card ↥(E₁ ⊔ zpowers s') := by omega
         have hFS₁ : E₁ ⊔ zpowers s' ≤ S ⊓ withKernel J :=
@@ -203,7 +203,7 @@ theorem wGroup_eq_of_not_stronglyIsolated_gen (hGW : GWTwoBalanced G) {J S W : S
           intro u hu v hv
           have hle' : E₁ ⊔ zpowers s' ≤ centralizer ({u} : Set G) := by
             refine sup_le (fun w hw => mem_centralizer_singleton_iff.mpr ?_) (zpowers_le.mpr ?_)
-            · exact hE'.1 w (mem_sup_left hw) u hu
+            · exact hE'.1 w (Subgroup.mem_sup_left hw) u hu
             · exact mem_centralizer_singleton_iff.mpr (hs'c u hu)
           exact (mem_centralizer_singleton_iff.mp (hle' hv)).symm
         rw [wGroup_eq_of_commute hGW (hF.1.isAbelianTwoOfRank hF.2.ge)

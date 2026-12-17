@@ -17,9 +17,6 @@ namespace S126L28
 
 open S8E S8F
 
-theorem checks : K0 ∧ C2w ∧ C3w ∧ C4w :=
-  Certificates.certificate7218
-
 @[expose] def uv (u : List Nat) : Fin 8 → ZMod 2 := fun i => (ap u i.val : ZMod 2)
 
 theorem sum_uv {u : List Nat} (hu : Vec u) : ∑ i, uv u i = 0 := by
@@ -393,7 +390,7 @@ theorem p8_facts (hA : ∀ σ ∈ B, ∀ τ ∈ B, σ * τ = τ * σ)
       8 ≤ Nat.card B ∧ ∃ D ≤ B, D.relIndex B = 8 ∧ ∃ E₁ E₂ E₃ : Subgroup (Perm (Fin 8)),
         E₁ ≠ E₂ ∧ E₁ ≠ E₃ ∧ E₂ ≠ E₃ ∧ ∀ E ∈ [E₁, E₂, E₃],
           D ≤ E ∧ E ≤ B ∧ D.relIndex E = 2 ∧ fixD B < fixD E) := by
-  obtain ⟨hK0, hC2, hC3, hC4⟩ := checks
+  obtain ⟨hK0, hC2, hC3, hC4⟩ := Certificates.certificate7218
   have hI : ∀ σ ∈ B, σ ≠ 1 → L σ ∈ INV := fun σ hσ h1 => mem_INV hK0 (hP hσ) (hE σ hσ) h1
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h2 : IsPGroup 2 B := fun σ => ⟨1, by rw [pow_one, sq]; exact Subtype.ext (hE σ σ.2)⟩

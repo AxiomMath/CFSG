@@ -34,7 +34,7 @@ theorem exists_isOrthOvergroup_four (hp : p ≠ 2) [Module.Finite (ZMod p) U]
       ⟨hcard, -, hp5, Q, hQ, hBQ⟩ | ⟨f, i₀, i₁, ζ, hi, hB⟩
   · exact exists_isOrthOvergroup_of_isOrthType_movedGroup hp hD hirr₁ hd₁ horth
   · exact (false_of_mem_smul hp hD hg hζ fun v hv => hgv v (hVB hv)).elim
-  · exact (false_of_card_movedGroup_eq_336 hp hD h4 hp7 hcard hdm).elim
+  · exact (false_of_card_movedGroup_eq_336_aux hp hD h4 hp7 hcard hdm).elim
   · exact exists_isOrthOvergroup_of_card_movedGroup_eq_120 hp hD h4 hp5 hirr₁ hcard
       ⟨Q, hQ, hBQ⟩
   · by_cases hζ2 : ζ * ζ = 1
@@ -64,7 +64,7 @@ theorem exists_isOrthOvergroup_four_special (hp : p ≠ 2) [Module.Finite (ZMod 
       ⟨hcard, -, hp5', Q, hQ, hBQ⟩ | ⟨f, i₀, i₁, ζ, hi, hB⟩
   · exact exists_isOrthOvergroup_special_of_isOrthType hp hD h4 hp5 hr hT horth
   · exact (false_of_mem_smul hp hD hg hζ fun v hv => hgv v (hVB hv)).elim
-  · exact (false_of_card_movedGroup_eq_336 hp hD h4 hp7 hcard hdm).elim
+  · exact (false_of_card_movedGroup_eq_336_aux hp hD h4 hp7 hcard hdm).elim
   · exact absurd hp5 hp5'
   · rcases hB with hB | hB
     · exact exists_isOrthOvergroup_special_of_eq_gmmn (f := f) (i₀ := i₀) (i₁ := i₁) (ζ := ζ)

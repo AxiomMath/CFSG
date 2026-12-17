@@ -34,7 +34,7 @@ theorem conj_lift_props (F₀ : HypFrame Q m) {i j : Fin m} (hij : i ≠ j) (s t
       ∀ r ∈ (F₀.longSL2 hij s t).range.map (MulAut.conj x).toMonoidHom,
         spinAction Q r = 1 → r = 1 := by
   refine ⟨?_, ?_, ?_⟩
-  · rw [map_conj_map, map_longSL2_range, La_range_eq_map_conj hx]
+  · rw [k330c_map_conj_map, map_longSL2_range, La_range_eq_map_conj hx]
   · have hR₀ : ⁅(F₀.longSL2 hij s t).range, (F₀.longSL2 hij s t).range⁆ =
         (F₀.longSL2 hij s t).range :=
       Subgroup.isPerfect_iff.mp (Group.IsPerfect.range _)

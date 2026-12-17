@@ -110,3 +110,18 @@ theorem forall_cfInner_eq_zero_of_conj_eq_neg_of_disjoint_support [Fintype G]
   cfInner_eq_zero_of_conj_eq_neg_of_disjoint_support hR hT hTortho hDE hΨconj hΨE hRD ha hb
 
 end CFSG.FeitThompson
+
+end
+
+namespace CFSG.FeitThompson
+open scoped ComplexConjugate
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+variable {K : Type*} [Fintype K]
+
+public theorem cfInner_zsmul_right (d : ℤ) (f h : K → ℂ) :
+    cfInner f (d • h) = (d : ℂ) * cfInner f h := by
+  rw [← Int.cast_smul_eq_zsmul ℂ d h, cfInner_smul_right]
+  simp
+
+end CFSG.FeitThompson

@@ -13,43 +13,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin CFSG.Q
 open CFSG.Blueprint CFSG.Quasithin.A4 CFSG.Quasithin.H13.Ch4 CFSG.Quasithin.CosetGraph
 open scoped commutatorElement Pointwise
 
-theorem fixesA_of_centralizes_nsbk {G : Type} [Group G] {T L I K : Subgroup G}
-    {m n j : ℕ} {α : ↥K →* GL (Fin n) (ZMod 2)}
-    {β : ↥(uZero I K) →* Multiplicative (Fin j → Fin n → ZMod 2)}
-    (hequi : ∀ (x : ↥K) (u v : ↥(uZero I K)), (v : G) = x * u * (x : G)⁻¹ → ∀ i : Fin j,
-      Multiplicative.toAdd (β v) i =
-        ((α x : GL (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)).mulVec
-          (Multiplicative.toAdd (β u) i))
-    (hV2 : ∀ a : Fin n, a.val < m → ∃ v : ↥(uZero I K), (v : G) ∈ vV T L ∧
-      ∃ i : Fin j, Multiplicative.toAdd (β v) i = Pi.single a 1)
-    (y : ↥K) (hy : ∀ v ∈ vV T L, v * (y : G) = (y : G) * v) :
-    FixesA m ((α y : GL (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) := by
-  intro a ha
-  obtain ⟨v, hvV, i, hi⟩ := hV2 a ha
-  have hconj : (v : G) = (y : G) * (v : G) * (y : G)⁻¹ := by
-    rw [← hy (v : G) hvV, mul_inv_cancel_right]
-  have h := hequi y v v hconj i
-  rw [hi] at h
-  exact h.symm
-
-theorem lowerBlock2_pow_nsbk {n m : ℕ} (h : n = m + 2) (g : GL (Fin n) (ZMod 2))
-    (hg : FixesA m (g : Matrix (Fin n) (Fin n) (ZMod 2))) (k : ℕ) :
-    FixesA m ((g ^ k : GL (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) ∧
-      lowerBlock2 h ((g ^ k : GL (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) =
-        lowerBlock2 h (g : Matrix (Fin n) (Fin n) (ZMod 2)) ^ k := by
-  induction k with
-  | zero =>
-    simp only [pow_zero, Units.val_one]
-    exact ⟨fixesA_one m, lowerBlock2_one h⟩
-  | succ k ih =>
-    obtain ⟨ih1, ih2⟩ := ih
-    have hmul : ((g ^ (k + 1) : GL (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) =
-        ((g ^ k : GL (Fin n) (ZMod 2)) : Matrix (Fin n) (Fin n) (ZMod 2)) *
-          (g : Matrix (Fin n) (Fin n) (ZMod 2)) := by
-      rw [pow_succ, Units.val_mul]
-    rw [hmul]
-    exact ⟨fixesA_mul ih1 hg, by rw [lowerBlock2_mul h ih1 hg, ih2, pow_succ]⟩
-
 variable {G : Type} [Group G] [Finite G] {T M L Mm I H K : Subgroup G} {m k : ℕ}
 
 theorem lemma35KR_of_module (hN31 : NotC31)

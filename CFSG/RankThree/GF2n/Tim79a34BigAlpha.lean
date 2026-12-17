@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Tim79a34BigB
 public import CFSG.RankThree.GF2n.Tim79a34BigAssembly
 public import Certificates.Kernel.J4Count.FixCE
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -18,9 +19,9 @@ variable {G : Type} [Group G]
 
 theorem bigAlpha_conj_sup_of_mem {P B : Subgroup G} {r : G} (hr : r ∈ P) :
     conjSubgroup r B ⊔ P = B ⊔ P := by
-  have h1 : conjSubgroup r P = P := conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hr)
+  have h1 : conjSubgroup r P = P := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer hr)
   have h2 : conjSubgroup r (B ⊔ P) = B ⊔ P :=
-    conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer (Subgroup.mem_sup_right hr))
+    LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.le_normalizer (Subgroup.mem_sup_right hr))
   calc conjSubgroup r B ⊔ P = conjSubgroup r B ⊔ conjSubgroup r P := by rw [h1]
     _ = conjSubgroup r (B ⊔ P) := (Subgroup.map_sup _ _ _).symm
     _ = B ⊔ P := h2
@@ -52,13 +53,6 @@ theorem bigAlpha_conj_eq {M B : Subgroup G}
       _ = conjSubgroup r (conjSubgroup (r⁻¹ * g) B) := conjSubgroup_mul _ _ _
       _ = conjSubgroup r B := by rw [h]
 
-theorem bigAlpha_P_le_M [Finite G] {M V Q P H : Subgroup G} (hc : MinCex M V Q P H) : P ≤ M := by
-  intro p hp
-  have h : p ∈ inSubgroup (pCore 2) M := by
-    rw [← hc.hQ]
-    exact hc.P_le_Q hp
-  exact (inSubgroup_pCore_two M).2.1 h
-
 theorem bigAlpha_key [Finite G] {M V Q P H B : Subgroup G} (hc : MinCex M V Q P H)
     (hBW : B ≤ wOf V H)
     (hBTI : ∀ g ∈ M, B ⊓ conjSubgroup g B = ⊥ ∨ conjSubgroup g B = B)
@@ -69,7 +63,7 @@ theorem bigAlpha_key [Finite G] {M V Q P H B : Subgroup G} (hc : MinCex M V Q P 
   have hBM : B ≤ M := hBW.trans (wOf_le_M_of_minCex hc)
   have hBN : B ≤ Subgroup.normalizer (P : Set G) := fun b hb => hc.M_le_normalizer_P (hBM hb)
   have hPM : P ≤ M := bigAlpha_P_le_M hc
-  obtain ⟨p, hp, b, hb, hxpb⟩ := CFSG.RankThree.GF2n.exists_mul_of_mem_sup hBN hxS
+  obtain ⟨p, hp, b, hb, hxpb⟩ := exists_mul_of_sup hBN hxS
   have hbP : b ∉ P := fun h => hxP (hxpb ▸ P.mul_mem hp h)
   have hx2 : x * x = 1 := by
     have h1 := hc.wOf_isElemAbelian.mul_self_eq_one (hBW (mem_conjSubgroup.mp hxg))
@@ -105,7 +99,7 @@ theorem bigAlpha_assemble [Finite G] {M V Q P H B : Subgroup G} (hc : MinCex M V
   have hSB : wOf V H ⊔ P = B ⊔ P :=
     le_antisymm (sup_le hWle le_sup_right)
       (sup_le (hBW.trans le_sup_left) le_sup_right)
-  have hgP : conjSubgroup g P = P := conjSubgroup_eq_self_iff.mpr (hc.M_le_normalizer_P hg)
+  have hgP : conjSubgroup g P = P := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hc.M_le_normalizer_P hg)
   have hSg : conjSubgroup g (B ⊔ P) = conjSubgroup g B ⊔ P :=
     calc conjSubgroup g (B ⊔ P) = conjSubgroup g B ⊔ conjSubgroup g P := Subgroup.map_sup _ _ _
       _ = conjSubgroup g B ⊔ P := by rw [hgP]
@@ -115,11 +109,11 @@ theorem bigAlpha_assemble [Finite G] {M V Q P H B : Subgroup G} (hc : MinCex M V
     have e : z = g * (g⁻¹ * z * g) * g⁻¹ := by group
     rw [e]
     exact hc.M_le_normalizer_P (M.mul_mem (M.mul_mem hg h1) (M.inv_mem hg))
-  obtain ⟨y, hy, hyP⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨y, hy, hyP⟩ := not_le_iff_exists_mem_notMem.mp hnot
   obtain ⟨hyS, hyS'⟩ := Subgroup.mem_inf.mp hy
   rw [hSB] at hyS hyS'
   rw [hSg, sup_comm] at hyS'
-  obtain ⟨p'', hp'', x, hx, hyx⟩ := CFSG.RankThree.GF2n.exists_mul_of_mem_sup hBgN hyS'
+  obtain ⟨p'', hp'', x, hx, hyx⟩ := exists_mul_of_sup hBgN hyS'
   have hxy : x = p''⁻¹ * y := by rw [hyx]; group
   have hxS : x ∈ P ⊔ B := by
     rw [hxy]
@@ -238,7 +232,7 @@ theorem bigAlpha_mem_W [Finite G] (hH : BigEndHyp M V Q P H) (hf : 2 ^ f = qBar 
     have e : v * (v⁻¹ * p) = p := by group
     rwa [e] at h
   have hz : SpExtras.mat n (GaloisField 2 f) τ *ᵥ β + β = 0 := by
-    apply bigRW_psi_injective (ψ := ψ)
+    apply bigRI_psi_injective (ψ := ψ)
     rw [← hpp, hp1, bigRW_psi_zero]
   have hc0 : c = 0 := by
     rw [hmat, spTrans_mulVec] at hz

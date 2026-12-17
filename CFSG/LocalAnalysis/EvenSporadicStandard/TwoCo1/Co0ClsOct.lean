@@ -42,10 +42,6 @@ theorem sylowSub_le_octStab : sylowSub ≤ octStab :=
     rintro _ ⟨k, rfl⟩
     exact sylowGen_mem_octStab k)
 
-private theorem bvec_oct (j : Fin 24) : bvec 24 255 j = if (j : ℕ) < 8 then 1 else 0 := by
-  revert j
-  decide
-
 theorem permWord_oct₁_of_mem_octStab {σ : Equiv.Perm (Fin 24)} (hσ : σ ∈ octStab) :
     permWord σ (oct₁ : Fin 24 → ZMod 2) = oct₁ := by
   funext i

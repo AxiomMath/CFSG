@@ -7,6 +7,7 @@ public import CFSG.RankThree.PartTwo.Sec11.Item116P2Proof
 public import CFSG.RankThree.PartTwo.Sec11.Item116TheoremOP2
 public import CFSG.RankThree.PartTwo.Sec11.LaterSteps
 public import CFSG.RankThree.PartTwo.Sec13.Item131Transport
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -54,22 +55,6 @@ section Core
 
 variable {G : Type} [Group G]
 
-theorem maximal_subgroupOf_of_le {A C : Subgroup G}
-    (hA : ∀ B : Subgroup G, CFSG.Assembly.IsElemAbelian 3 B → A ≤ B → B = A)
-    (hAe : CFSG.Assembly.IsElemAbelian 3 A) (hAC : A ≤ C) :
-    Maximal (fun B : Subgroup C => CFSG.Assembly.IsElemAbelian 3 B) (A.subgroupOf C) := by
-  have hcomm : ∀ y ∈ A, ∀ z ∈ A, y * z = z * y := fun y hy z hz =>
-    congrArg Subtype.val (hAe.1.is_comm.comm ⟨y, hy⟩ ⟨z, hz⟩)
-  refine ⟨⟨⟨⟨fun y z => Subtype.ext (Subtype.ext ?_)⟩⟩, fun y hy => ?_⟩, fun B hB hAB => ?_⟩
-  · exact hcomm _ (Subgroup.mem_subgroupOf.mp y.2) _ (Subgroup.mem_subgroupOf.mp z.2)
-  · exact Subtype.ext (by simpa using hAe.2 _ (Subgroup.mem_subgroupOf.mp hy))
-  · have hAB' : A ≤ B.map C.subtype := fun x hx =>
-      ⟨⟨x, hAC hx⟩, hAB (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
-    have heq := hA _ (isElemAbelian_map_subtype hB) hAB'
-    intro x hx
-    rw [Subgroup.mem_subgroupOf, ← heq]
-    exact ⟨x, hx, rfl⟩
-
 theorem mk_mem_center_centralizer (a : G) :
     (⟨a, Subgroup.mem_centralizer_singleton_iff.mpr rfl⟩ :
       Subgroup.centralizer ({a} : Set G)) ∈ Subgroup.center (Subgroup.centralizer ({a} : Set G)) :=
@@ -111,10 +96,10 @@ theorem P2Proof.autIn_cases_of_item4_24Used (h424 : Sec4.Item4_24Used) (h45 : Se
   have haC : a ∈ C := hAC haA
   obtain ⟨hYC, hY'⟩ := mem_thetaComponentsIn_iff.mp h.mem_thetaComponentsAt_Y
   have hC4 : SectionFourHyp C := hG.sectionFourHyp
-    (PartOne.EmbeddingFixedResidual.centralizer_ne_top_of_simple hG.nonabelian ha1)
+    (HardMathSupport.Solomon.LocalBalance.centralizer_ne_top_of_simple hG.nonabelian ha1)
   set A' := A.subgroupOf C with hA'def
   have hA'max : Maximal (fun B : Subgroup C => CFSG.Assembly.IsElemAbelian 3 B) A' :=
-    maximal_subgroupOf_of_le h.mem_partTwoF.2.1 hAe hAC
+    Sec13.RonanStep131b.maximal_subgroupOf_of_le h.mem_partTwoF.2.1 hAe hAC
   have h27 : Nat.card A' = 27 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAC).toEquiv, h.card_eq]
   have hEF : partTwoE C = partTwoF C :=
@@ -130,7 +115,7 @@ theorem P2Proof.autIn_cases_of_item4_24Used (h424 : Sec4.Item4_24Used) (h45 : Se
   have hθ : ∀ w : C, w ∈ (aschbacherSolvableCore 3 L').map L'.subtype ↔
       (w : G) ∈ inSubgroup (aschbacherSolvableCore 3) Y := by
     intro w
-    have e1 := inSubgroup_theta_map_subtype_sub L'
+    have e1 := Sec21.inSubgroup_theta_map_subtype L'
     rw [hLmap] at e1
     rw [e1]
     constructor
@@ -205,7 +190,7 @@ theorem P2Proof.autIn_cases_of_item4_24Used (h424 : Sec4.Item4_24Used) (h45 : Se
     rw [hAK]
     refine (Sec13.coe_mem_normalizer_map_iff C).mp ?_
     rw [Subgroup.subgroupOf_map_subtype, inf_of_le_left hdC]
-    exact TheoremO.mem_normalizer_zpowers_of_conj_mem (hWd _ hw' hwa)
+    exact mem_normalizer_zpowers (hWd _ hw' hwa)
   obtain ⟨hAut, -⟩ := h424 C hC4 A' hA'max h27 hEF L' hY' a' ha'3 ha'Z hsec c' hc'A hc'a
     (K.subgroupOf C) hK' hKT' hNK
   obtain ⟨eAut⟩ := Sec13.nonempty_autIn_subgroupOf_equiv C hYC hAC

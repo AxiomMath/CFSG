@@ -15,6 +15,7 @@ public import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
 public import CFSG.RankThree.PerfectCover.HopfCentralCoversSetup
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinBOdd
 import CFSG.RankThree.PartTwo.Census.Carrier.SpinTDOdd
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -290,15 +291,10 @@ section Tables
 
 open CFSG.Assembly.LowTwoRank CFSG.Blueprint.Multiplier
 
-theorem uc22p20f_pow_self_eq_one (m : ℕ) (u : Multiplicative (ZMod m)) : u ^ m = 1 := by
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, nsmul_eq_mul, ZMod.natCast_self, zero_mul]
-  rfl
-
 theorem uc22p20f_pow_eq_one_of_dvd (m k : ℕ) (hk : m ∣ k) (u : Multiplicative (ZMod m)) :
     u ^ k = 1 := by
   obtain ⟨c, rfl⟩ := hk
-  rw [pow_mul, uc22p20f_pow_self_eq_one, one_pow]
+  rw [pow_mul, pow_eq_one_multiplicative_zmod, one_pow]
 
 theorem uc22p20f_zpowers_of_pow_mem_cyclic {A G B : Type*} [Group A] [Group G] [Group B]
     [IsCyclic B] (ψ : A →* G) (f : B →* A) (N : ℕ) (hN : ¬ 3 ∣ N)

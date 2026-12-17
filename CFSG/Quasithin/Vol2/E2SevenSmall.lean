@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Background.E1Solv
 public import CFSG.ThirdParty.QiuzhenCFSG.BaerSuzuki.FinalTheorem
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralGenerators
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConjAction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -25,25 +27,6 @@ theorem eq_one_of_mem_zpowers_of_pow_two_pow {c x : G} (hc : Odd (orderOf c))
   have hcop : Nat.Coprime (orderOf x) (2 ^ k) :=
     Nat.Coprime.pow_right k (Nat.coprime_two_right.mpr h3)
   exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd hcop h2)
-
-omit [Finite G] in
-theorem mem_normalizer_of_forall_commute {U : Subgroup G} {g : G}
-    (hg : ∀ u ∈ U, g * u = u * g) : g ∈ Subgroup.normalizer (U : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have : g * x * g⁻¹ = x := by rw [hg x hx]; group
-    rw [this]
-    exact hx
-  · intro hx
-    have h1 := hg _ hx
-    have h2 : g * x * g⁻¹ = x := by
-      calc g * x * g⁻¹ = g⁻¹ * (g * (g * x * g⁻¹)) := by group
-        _ = g⁻¹ * ((g * x * g⁻¹) * g) := by rw [h1]
-        _ = x := by group
-    rw [← h2]
-    exact hx
 
 theorem Hyp28.isInIHTVC_of_dihedral (h : Hyp28 H T M V) {U : Subgroup G} {v c : G}
     (hUV : U ≤ V) (hv : v ∈ V) (hVU : V ≤ U ⊔ Subgroup.zpowers v) (hcH : c ∈ H)
@@ -179,8 +162,8 @@ theorem Hyp28.isInIHTVC_of_dihedral (h : Hyp28 H T M V) {U : Subgroup G} {v c : 
   have hUker : U ≤ kerIn (M ⊓ I) I := by
     refine le_kerIn_of_le_normalizer (hMI ▸ hUV) ?_
     rw [hIVZ]
-    refine sup_le (fun w hw => mem_normalizer_of_forall_commute fun u hu => hVcomm w hw u (hUV hu))
-      (Subgroup.zpowers_le.mpr (mem_normalizer_of_forall_commute hcU))
+    refine sup_le (fun w hw => normalizer_of_commute fun u hu => hVcomm w hw u (hUV hu))
+      (Subgroup.zpowers_le.mpr (normalizer_of_commute hcU))
   have h2cl : IsSylowTwoOf (pCoreOf 2 (kerIn (M ⊓ I) I)) (kerIn (M ⊓ I) I) := by
     have hKK : pCoreOf 2 (kerIn (M ⊓ I) I) = kerIn (M ⊓ I) I :=
       le_antisymm (CFSG.LieType.BorelTits.pCoreOf_le 2 _)
@@ -373,7 +356,7 @@ theorem Hyp28.exists_isInIHTVC_of_solvable (h : Hyp28 H T M V) (hJ : kerIn M H =
     apply h.not_le_normalizer
     rw [← sup_twoResidual_eq h.minParabolic.isSylow]
     refine sup_le h.normal_T fun y hy => ?_
-    exact mem_normalizer_of_forall_commute fun u hu => (hall u hu y hy).symm
+    exact normalizer_of_commute fun u hu => (hall u hu y hy).symm
   have hVK : V ≤ Subgroup.normalizer (twoResidual H : Set G) := h.le_H.trans hHK
   let : MulDistribMulAction ↥V ↥(twoResidual H) :=
     Subgroup.conjMulDistribMulActionOfLeNormalizer V (twoResidual H) hVK

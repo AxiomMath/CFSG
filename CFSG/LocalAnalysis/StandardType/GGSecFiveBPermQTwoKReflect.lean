@@ -9,7 +9,6 @@ public import CFSG.LocalAnalysis.StandardType.GGTypeAEndInputsBlock
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotThreeLSevenMain
 public import CFSG.LocalAnalysis.StandardType.GGTypeAFarRealize
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcLevi
-public import CFSG.GH74.GLS.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Closed
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Statements
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12.Defs
@@ -28,7 +27,6 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.SeitzReduction.CrossCharInputs
@@ -61,7 +59,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotCatU6Assembly
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotAlignImagesSwap
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotUniqueTypeGraph
 public import CFSG.Monster.B.TwoA.Unitary.Orbit1408Points
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.B1MoreElevenD
 public import CFSG.Quasithin.Background.B1MoreElevenF
@@ -69,7 +66,6 @@ public import CFSG.Quasithin.Background.B1MoreNineG
 public import CFSG.Quasithin.Background.B4ModelsAction
 public import CFSG.Quasithin.Background.B4ModelsIso
 public import CFSG.Quasithin.Background.C2Basic
-public import CFSG.Quasithin.Background.E1
 public import CFSG.Quasithin.Background.E1Sec4
 public import CFSG.Quasithin.Background.E1Sec5
 public import CFSG.Quasithin.Background.E1Sec8
@@ -85,20 +81,16 @@ public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
 public import CFSG.Sporadic.Bridge.LyData
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import CFSG.Sporadic.HN.CertificateBase
 public import CFSG.Sporadic.Ly.ActionBase
-public import CFSG.Sporadic.Ly.CertificateBase
 public import CFSG.Sporadic.Ly.FaithSpec
 public import CFSG.Sporadic.Ly.OrbitSpec
 public import CFSG.Sporadic.Ly.Simple
-public import CFSG.Sporadic.LyBase
-public import CFSG.Sporadic.ON.SimpleBase
-public import CFSG.Sporadic.Presentation.Ly
 public import CFSG.Sporadic.Schreier.LyChain11
 public import CFSG.Sporadic.Schreier.TitsOther
-public import Certificates.Certificate1016Base
 public import Certificates.Certificate1021
-public import Certificates.Certificate3085Base
+public import CFSG.Sporadic.Presentation.LyInputs
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public section
 
@@ -487,10 +479,6 @@ theorem fieldPair_le_commutator_antiTorus
   simpa only [Subgroup.map_commutator, MonoidHom.map_zpowers, Subgroup.map_map,
     GGSecFiveBPermQTwoKFrame.frameHom_ofAdd] using hm
 
-private theorem exists_third (i j : Fin 3) : ∃ k : Fin 3, k ≠ i ∧ k ≠ j := by
-  revert i j
-  decide
-
 theorem reflComm [Finite G]
     {π : Fin 4 ≃ Fin n}
     {ε : Fin m ≃ (Fin (CoordSL.rootPB g).dim × Fin 3) ⊕ Fin d}
@@ -508,7 +496,7 @@ theorem reflComm [Finite G]
   let R := (CFSG.RankThree.CALinearPlane.coordBlockSL (AdjoinRoot g) {i, j}).map
     (κ.comp (CoordSL.theta g ε))
   let t := CoordSL.frameHom κ 1 ε hC hCp (Multiplicative.ofAdd (Pi.single i 1 - Pi.single j 1))
-  obtain ⟨k, hki, hkj⟩ := exists_third i j
+  obtain ⟨k, hki, hkj⟩ := Wreathed.ConditionalFirstFourierRows.exists_third i j
   let Ck := Subgroup.centralizer
     ({SLNS.nsSL ε hC (fun l => ((Pi.single i 1 + Pi.single j 1 : Fin 3 → ZMod 3) l).val),
       SLNS.nsSL ε hC (fun l => ((Pi.single k 1 : Fin 3 → ZMod 3) l).val)} : Set (SL(m, ZMod 2)))

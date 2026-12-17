@@ -7,6 +7,7 @@ import CFSG.RankThree.PartTwo.Sec20.Item20Res6ProofTools
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 import CFSG.GroupTheory.Fitting.LayerTopBot
 import CFSG.RankThree.PartTwo.Late.Item2010
+import CFSG.Shared.LocalAnalysis.RankThreeCoreUniqueness.LocalCore
 
 public section
 
@@ -45,12 +46,12 @@ theorem isSylowOf_sup_oThreePrimeYR (hset : Setting204 G A M L N c T i j P)
   set K₀ := oThreePrimeYR M X T c with hK₀def
   have hR2 : IsPGroup 2 R := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
   have hRK₀ : R ≤ Subgroup.normalizer (K₀ : Set G) :=
-    le_sup_right.trans (Res6.le_normalizer_inSubgroup_pPrimeCore 3 (Y ⊔ R))
-  obtain ⟨S', hS', hRS'⟩ := Sec20.exists_isSylowOf_le hR2 (le_sup_left : R ≤ R ⊔ K₀)
+    le_sup_right.trans (Late.le_normalizer_inSubgroup_pPrimeCore 3 (Y ⊔ R))
+  obtain ⟨S', hS', hRS'⟩ := LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hR2 (le_sup_left : R ≤ R ⊔ K₀)
   have hS'K₀ : S' ⊓ K₀ ≤ R := by
     refine le_of_isPGroup_of_le_oThreePrimeYR hset hX (hS'.isPGroup.to_le inf_le_left)
       inf_le_right fun r hr => ?_
-    exact Sec20.mem_normalizer_inf_of_mem (Subgroup.le_normalizer (hRS' hr)) (hRK₀ hr)
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer (hRS' hr)) (hRK₀ hr)
   have hle : S' ≤ R := by
     intro s hs
     have hs' : s ∈ ((R : Set G) * (K₀ : Set G)) := by
@@ -88,7 +89,7 @@ theorem normalizer_rAlpha_le_normalizer_kAlpha (hset : Setting204 G A M L N c T 
   set π := QuotientGroup.mk' (CFSG.pPrimeCore 3 ↥YR) with hπ
   have hRsyl := isSylowOf_sup_oThreePrimeYR hset hX
   have hRK₀ : R ≤ Subgroup.normalizer (K₀ : Set G) :=
-    le_sup_right.trans (Res6.le_normalizer_inSubgroup_pPrimeCore 3 (Y ⊔ R))
+    le_sup_right.trans (Late.le_normalizer_inSubgroup_pPrimeCore 3 (Y ⊔ R))
   have hRK : R ≤ Subgroup.normalizer (K : Set G) :=
     (CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans (sup_le Subgroup.le_normalizer
       (hset.sylow.le.trans (le_normalizer_normalClosureIn M c)))
@@ -277,7 +278,7 @@ theorem pRank_yAlpha_le_two (hset : Setting204 G A M L N c T i j P)
   have hYRX : YR ≤ X :=
     sup_le (normalClosureIn_le hcX) ((CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans hKTX)
   have hXtop : X ≠ ⊤ :=
-    ne_top_of_pCoreOf_ne_bot hset.nonabelian (pCoreOf_ne_bot_of_isMaximalTwoLocal hX.1)
+    QuasithinUnique.ne_top_of_pCoreOf_ne_bot_of_simple hset.nonabelian (pCoreOf_ne_bot_of_isMaximalTwoLocal hX.1)
   have hYRtop : YR ≠ ⊤ := ne_top_of_le_ne_top hXtop hYRX
   have hS4 := hset.toTheoremFourHyp.sectionFourHyp hYRtop
   have hYR2 : CFSG.Open.pRank p (⊤ : Subgroup ↥YR) ≤ 2 := by

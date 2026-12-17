@@ -11,18 +11,14 @@ open CFSG.Open
 
 namespace CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.L514
 
-theorem signalizerGeneralizedFitting_eq (X : Type*) [Group X] :
-    signalizerGeneralizedFitting X = CFSG.generalizedFitting X :=
-  CFSG.Adapters.signalizerGeneralizedFitting_eq_foundations X
-
 @[expose] def IsFStarSimple (X : Type*) [Group X] : Prop :=
   IsSimpleGroup (CFSG.generalizedFitting X) ∧ ¬ IsMulCommutative (CFSG.generalizedFitting X)
 
 theorem nonempty_mulEquiv_generalizedFitting {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
     Nonempty (↥(CFSG.generalizedFitting X) ≃* ↥(CFSG.generalizedFitting Y)) := by
   obtain ⟨ε⟩ := CFSG.SignalizerFunctorTheorem.TransportA.nonempty_mulEquiv_generalizedFitting e
-  exact ⟨(MulEquiv.subgroupCongr (signalizerGeneralizedFitting_eq X).symm).trans
-    (ε.trans (MulEquiv.subgroupCongr (signalizerGeneralizedFitting_eq Y)))⟩
+  exact ⟨(MulEquiv.subgroupCongr (Adapters.signalizerGeneralizedFitting_eq_foundations X).symm).trans
+    (ε.trans (MulEquiv.subgroupCongr (Adapters.signalizerGeneralizedFitting_eq_foundations Y)))⟩
 
 theorem isFStarSimple_congr {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
     IsFStarSimple X ↔ IsFStarSimple Y := by
@@ -46,10 +42,6 @@ theorem isFStarSimple_of_isSimpleGroup {S : Type*} [Group S] [IsSimpleGroup S]
   exact ⟨Subgroup.topEquiv.isSimpleGroup, fun h => hnc ((isMulCommutative_congr
     (Subgroup.topEquiv (G := S))).mp h)⟩
 
-theorem normal_generalizedFitting (X : Type*) [Group X] : (CFSG.generalizedFitting X).Normal := by
-  rw [CFSG.generalizedFitting_eq_componentClassification]
-  exact CFSG.ComponentClassification.GeneralizedFitting.normal X
-
 theorem isFStarSimple_iff_inSubgroup {Γ : Type*} [Group Γ] (C : Subgroup Γ) :
     IsFStarSimple ↥C ↔ IsSimpleGroup ↥(CFSG.inSubgroup CFSG.generalizedFitting C) ∧
       ¬ IsMulCommutative ↥(CFSG.inSubgroup CFSG.generalizedFitting C) := by
@@ -67,6 +59,6 @@ theorem normal_inSubgroup_generalizedFitting {Γ : Type*} [Group Γ] (C : Subgro
       CFSG.generalizedFitting ↥C :=
     Subgroup.comap_map_eq_self_of_injective C.subtype_injective _
   rw [h]
-  exact normal_generalizedFitting _
+  exact GH74.Uniqueness.SU.SU7.Gen.normal_generalizedFitting _
 
 end CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.L514

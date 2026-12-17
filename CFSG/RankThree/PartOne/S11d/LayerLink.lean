@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.S11d.Facts5
 public import CFSG.RankThree.PartOne.S11d.FourClaimAux
 public import CFSG.GroupTheory.LocalCores.Layer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -27,25 +28,6 @@ theorem isComponentOf_map_subtype_of_isComponent {X : Subgroup G} {K : Subgroup 
     rw [h]
     exact hK.2
 
-theorem coe_mem_normalizer_map_subtype {X : Subgroup G} {K : Subgroup ↥X} {x : ↥X}
-    (hx : x ∈ Subgroup.normalizer (K : Set ↥X)) :
-    (x : G) ∈ Subgroup.normalizer ((K.map X.subtype : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  have hx' : x⁻¹ ∈ Subgroup.normalizer (K : Set ↥X) := Subgroup.inv_mem _ hx
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    exact ⟨x * k * x⁻¹, (Subgroup.mem_normalizer_iff.mp hx k).mp hk, rfl⟩
-  · rintro ⟨k, hk, hkh⟩
-    have hy : x⁻¹ * k * x ∈ K := by
-      have := (Subgroup.mem_normalizer_iff.mp hx' k).mp hk
-      simpa using this
-    refine ⟨x⁻¹ * k * x, hy, ?_⟩
-    have hkh' : (k : G) = (x : G) * h * (x : G)⁻¹ := hkh
-    change (x : G)⁻¹ * (k : G) * (x : G) = h
-    rw [hkh']
-    group
-
 variable [Finite G]
 
 theorem exists_component_le_theta {p : ℕ} (hp : p.Prime) {d : G} {X D ID : Subgroup G}
@@ -68,7 +50,7 @@ theorem exists_component_le_theta {p : ℕ} (hp : p.Prime) {d : G} {X D ID : Sub
     have hne : ID ≠ I := fun h => hno E hE (by rw [h]; exact hEI)
     have hEd : E ≤ Subgroup.centralizer ({d} : Set G) := hE.1.trans hXd
     have hxN : (t₁' : G) ∈ Subgroup.normalizer (E : Set G) :=
-      coe_mem_normalizer_map_subtype (CFSG.LocalCores.layer_le_normalizer hK ht₁')
+      Quasithin.H13.Ch4.E443.coe_mem_normalizer_map (CFSG.LocalCores.layer_le_normalizer hK ht₁')
     have hcommE : ∀ e ∈ E, (t₁' : G) * e * (t₁' : G)⁻¹ * e⁻¹ ∈
         inSubgroup (aschbacherSolvableCore p) (Subgroup.centralizer ({d} : Set G)) := fun e he =>
       S11d.commutator_mem_theta_of_ne hp hID hI hne _ (hDI ht₁D) e (hEI he)

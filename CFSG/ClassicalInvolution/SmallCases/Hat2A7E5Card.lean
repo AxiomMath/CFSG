@@ -24,7 +24,7 @@ theorem natCard_center_quotient_of_witness {L : Subgroup X}
     exact hcov.card_E
   have hZcen : Nat.card (Subgroup.center (↥L ⧸ O)) = 2 := hw.2.1
   have hOZ : O ≤ Z := by
-    rcases CFSG.ComponentClassification.Quasisimple.normal_le_center_or_eq_top hq O with h | h
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hq O with h | h
     · exact h
     · exfalso
       have h1 : Nat.card ↥L = Nat.card (↥L ⧸ O) * Nat.card O :=

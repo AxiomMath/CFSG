@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.Glue.NaturalIrred
 public import CFSG.CGT.PushingUpLit.Transport
 public import CFSG.CGT.PushingUpLit.BHS.TwoSixteen
 public import CFSG.CGT.PushingUpLit.BHS.BlockStatements
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport
 
 public section
 
@@ -143,7 +144,7 @@ theorem isQuasisimple_alternating {k : ℕ} (hk : 5 ≤ k) :
     CFSG.IsQuasisimple (alternatingGroup (Fin k)) :=
   (CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).1
     ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_open _).2
-      (CFSG.CGT.PushingUpLit.BHS.isQuasisimple_alternatingGroup hk))
+      (LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.isQuasisimple_alternatingGroup hk))
 
 variable [Finite L]
 
@@ -229,7 +230,7 @@ variable [Finite Γ]
 theorem isShortGroup_of_isBTBlock (h : BHS.IsBTBlock G T E) (hchar : CFSG.QuasithinUnique.CharTwo E) :
     IsShortGroup ↥E :=
   isShortGroup_of_natural
-    (CFSG.QuasithinUnique.EscapingLocal.isCharacteristicP_of_charTwo hchar) h.residual
+    (Quasithin.Ch3E213M.isCharacteristicP_of_charTwo hchar) h.residual
     (pCore_abelian_of_isBTBlock h) h.type
 
 theorem inClassX_of_isBTBlock (h : BHS.IsBTBlock G T E) (hchar : CFSG.QuasithinUnique.CharTwo E) : InClassX ↥E :=

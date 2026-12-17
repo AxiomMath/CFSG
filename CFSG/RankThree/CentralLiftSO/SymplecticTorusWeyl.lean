@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.CentralLiftSO.SymplecticLift
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl
 import all CFSG.LieType.Universal.SymplecticRoots
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -151,7 +153,7 @@ private theorem isLiftable_sClass :
         exact pow_four_eq_one (sClass_mul_self hS j) (sClass_long hS hadj hj).1
           (sClass_long hS hadj hj).2
     · rw [CFSG.LieType.Universal.Symplectic.coxeterMatrix_of_far r hij.ne hadj (by omega)]
-      exact pow_two_eq_one_of_commute (sClass_mul_self hS i) (sClass_mul_self hS j)
+      exact sq_of_comm (sClass_mul_self hS i) (sClass_mul_self hS j)
         (sClass_comm hS (by omega))
   intro i j
   rcases lt_trichotomy i j with h | rfl | h
@@ -159,7 +161,7 @@ private theorem isLiftable_sClass :
   · rw [CoxeterMatrix.diagonal, pow_one]
     exact sClass_mul_self hS i
   · rw [CoxeterMatrix.symmetric]
-    exact pow_eq_one_comm (key j i h)
+    exact cox_symm (key j i h)
 
 end Coxeter
 

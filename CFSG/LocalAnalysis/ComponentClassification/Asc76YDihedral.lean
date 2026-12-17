@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76YThm3
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Dihedral
 
 public section
 
@@ -19,12 +21,6 @@ structure IsDihedralRot (U R : Subgroup G) : Prop where
   isPGroup : IsPGroup 2 R
   mul_self : ∀ x ∈ R, x ∉ U → x * x = 1
   conj_eq : ∀ x ∈ R, x ∉ U → ∀ u ∈ U, x * u * x⁻¹ = u⁻¹
-
-theorem dihedralGroup_r_or_sr {m : ℕ} (x : DihedralGroup m) :
-    (∃ i, x = DihedralGroup.r i) ∨ ∃ i, x = DihedralGroup.sr i := by
-  rcases x with i | i
-  · exact Or.inl ⟨i, rfl⟩
-  · exact Or.inr ⟨i, rfl⟩
 
 theorem exists_isDihedralRot [Finite G] {R : Subgroup G} (hR : IsDihedralTwoGroup R)
     (hRc : ¬ IsMulCommutative R) : ∃ U, IsDihedralRot U R := by
@@ -53,7 +49,7 @@ theorem exists_isDihedralRot [Finite G] {R : Subgroup G} (hR : IsDihedralTwoGrou
   have hcardU : Nat.card (zpowers ρ) = m := by rw [Nat.card_zpowers, hord]
   have hsr : ∀ x (hx : x ∈ R), x ∉ zpowers ρ → ∃ i, e ⟨x, hx⟩ = DihedralGroup.sr i := by
     intro x hx hxU
-    rcases dihedralGroup_r_or_sr (e ⟨x, hx⟩) with ⟨i, hi⟩ | hi
+    rcases GorensteinWalter.dihedralGroup_cases (e ⟨x, hx⟩) with ⟨i, hi⟩ | hi
     · exfalso
       apply hxU
       have hx' : (⟨x, hx⟩ : R) = r₁ ^ i.val := by
@@ -164,7 +160,7 @@ theorem eq_of_isCyclic (h : IsDihedralRot U R) {U' : Subgroup G} (hle : U' ≤ R
 theorem rightConjugate (h : IsDihedralRot U R) (g : G) :
     IsDihedralRot (rightConjugate U g) (rightConjugate R g) := by
   obtain ⟨ρ, hρ, -⟩ := h.exists_gen
-  refine ⟨rightConjugate_le_rightConjugate h.le g, ?_, ?_, ?_, isPGroup_rightConjugate h.isPGroup g,
+  refine ⟨AschbacherTheorem3.rightConjugate_le_rightConjugate h.le g, ?_, ?_, ?_, isPGroup_rightConjugate h.isPGroup g,
     ?_, ?_⟩
   · rw [← hρ, AschbacherTightEmbedding.rightConjugate, MonoidHom.map_zpowers]
     infer_instance

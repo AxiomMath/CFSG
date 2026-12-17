@@ -33,23 +33,6 @@ theorem component_eq_of_map_eq {p : ℕ} (hp : p.Prime) (ψ : K →* K')
     rw [e1, e2, h]
   exact Subgroup.map_injective (lcEquiv hp ψ A (hψ A)).injective this
 
-omit [Finite K] in
-theorem layer_eq_of_unique {p : ℕ} {A S : Subgroup K}
-    (hS : GLAPComponent p A S) (hall : ∀ T : Subgroup K, GLAPComponent p A T → T = S) :
-    GLAPLayer p A = S := by
-  unfold GLAPLayer
-  apply le_antisymm
-  · exact sSup_le fun T hT => (hall T hT).le
-  · exact le_sSup hS
-
-omit [Finite K] in
-theorem component_ne_bot {p : ℕ} {A S : Subgroup K} (hS : GLAPComponent p A S) : S ≠ ⊥ := by
-  intro h
-  have hnt := isQuasisimple_nontrivial hS.2.2.1.2.2
-  have hbar : barX p A S = ⊥ := by
-    rw [barX, h, Subgroup.bot_subgroupOf, Subgroup.map_bot]
-  exact (Subgroup.nontrivial_iff_ne_bot _).1 hnt hbar
-
 theorem map_inf_centralizer_eq {p : ℕ} (hp : p.Prime) (ψ : K →* K')
     (hψ : ∀ A : Subgroup K, Nat.Coprime p (Nat.card ↥(A ⊓ ψ.ker)))
     {A : Subgroup K} {y : K} (hy : IsPGroup p (Subgroup.zpowers y))

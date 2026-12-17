@@ -18,12 +18,12 @@ theorem isMType_of_mulEquiv {A B : Type} [Group A] [Group B] {p : ℕ} (e : A �
   have hcard : Nat.card ↥(Open.fusionZStar B) = Nat.card ↥(Open.fusionZStar A) := by
     rw [← FooteLit.fusionZStar_map_mulEquiv e,
       Subgroup.card_map_of_injective (f := e.toMonoidHom) e.injective]
-  refine ⟨isTwoQuasisimple_of_mulEquiv e hq, ⟨τ, n, k, GSThmB.OddQuot.lieModel_of_equiv eZ hL⟩,
+  refine ⟨isTwoQuasisimple_of_mulEquiv e hq, ⟨τ, n, k, Blueprint.LieModel.of_mulEquiv eZ hL⟩,
     hcard ▸ hev, fun n k => ⟨fun h => ?_, fun h => ?_⟩⟩
   · rw [hcard]
-    exact (hc n k).1 (GSThmB.OddQuot.lieModel_of_equiv eZ.symm h)
+    exact (hc n k).1 (Blueprint.LieModel.of_mulEquiv eZ.symm h)
   · rw [hcard]
-    exact (hc n k).2 (GSThmB.OddQuot.lieModel_of_equiv eZ.symm h)
+    exact (hc n k).2 (Blueprint.LieModel.of_mulEquiv eZ.symm h)
 
 theorem isMTypeSchur_of_isMType (hGA : TBLit.GriessMultipliersOdd) {H : Type} [Group H]
     {p : ℕ} (hp2 : p ≠ 2) (h : IsMType p H) : IsMTypeSchur p H := by

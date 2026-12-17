@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockDefs
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockBasicAux
+import CFSG.Mathlib.Algebra.Group.Int.Units
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -94,9 +96,6 @@ private theorem eq_one_of_vec_eq_zero : ∀ w : alternatingGroup (Fin 4), w * w 
 private theorem vec_mem (w : alternatingGroup (Fin 4)) : vec w ∈ evenWeight 3 :=
   sum_vec w
 
-private theorem sq_mul : ∀ a b : alternatingGroup (Fin 4), a * a = 1 → b * b = 1 →
-    a * b * (a * b) = 1 := by decide
-
 private theorem sq_or_cube : ∀ x : alternatingGroup (Fin 4), x * x = 1 ∨ x ^ 3 = 1 := by decide
 
 private theorem exists_cube_mul_cube : ∃ t : alternatingGroup (Fin 4), t ^ 3 = 1 ∧
@@ -116,22 +115,13 @@ private theorem exists_commutator_eq : ∀ v : alternatingGroup (Fin 4), v * v =
 private theorem exists_conj_eq : ∀ v w : alternatingGroup (Fin 4), v * v = 1 → w * w = 1 →
     v ≠ 1 → w ≠ 1 → ∃ g, g * v * g⁻¹ = w := by decide
 
-private theorem exists_involution : ∃ v : alternatingGroup (Fin 4), v * v = 1 ∧ v ≠ 1 :=
-  ⟨invol 0, by decide⟩
-
 private def fourGroup : Subgroup (alternatingGroup (Fin 4)) where
   carrier := {σ | σ * σ = 1}
-  mul_mem' {a b} ha hb := sq_mul a b ha hb
+  mul_mem' {a b} ha hb := ComponentClassification.SolMax.altFour_sq_mul a b ha hb
   one_mem' := mul_one 1
   inv_mem' {a} ha := by
     change a⁻¹ * a⁻¹ = 1
     rw [← mul_inv_rev, show a * a = 1 from ha, inv_one]
-
-private theorem eq_one_of_cube_of_two_pow {X : Type*} [Group X] {x : X} {k : ℕ} (h3 : x ^ 3 = 1)
-    (h2 : x ^ 2 ^ k = 1) : x = 1 := by
-  have h := Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h3) (orderOf_dvd_of_pow_eq_one h2)
-  rw [Nat.Coprime.gcd_eq_one (Nat.Coprime.pow_right k (by norm_num))] at h
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h)
 
 private theorem mem_pCore_iff (x : alternatingGroup (Fin 4)) :
     x ∈ CFSG.pCore 2 (alternatingGroup (Fin 4)) ↔ x * x = 1 := by
@@ -141,7 +131,7 @@ private theorem mem_pCore_iff (x : alternatingGroup (Fin 4)) :
     have hk' : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
     rcases sq_or_cube x with h | h
     · exact h
-    · rw [eq_one_of_cube_of_two_pow h hk', mul_one]
+    · rw [eq_one_of_pow_three_pow_two h hk', mul_one]
   · intro hx
     have hn : fourGroup.Normal := ⟨fun n hn g => by
       change g * n * g⁻¹ * (g * n * g⁻¹) = 1
@@ -154,11 +144,6 @@ private theorem mem_pCore_iff (x : alternatingGroup (Fin 4)) :
       fourGroup ≤ CFSG.pCore 2 (alternatingGroup (Fin 4))) hx
 
 private theorem vec_one : vec 1 = 0 := by decide
-
-private theorem mul_comm_of_sq {X : Type*} [Group X] {a b : X} (ha : a * a = 1) (hb : b * b = 1)
-    (hab : a * b * (a * b) = 1) : a * b = b * a := by
-  calc a * b = (a * b)⁻¹ := (inv_eq_of_mul_eq_one_right hab).symm
-    _ = b * a := by rw [mul_inv_rev, inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right hb]
 
 end AlternatingFour
 
@@ -192,7 +177,7 @@ private theorem sq_symm_apply_of_mulEquiv {v : alternatingGroup (Fin 4)} (hv : v
   rw [← Subgroup.coe_mul, ← map_mul, hv, map_one, Subgroup.coe_one]
 
 private theorem blockU_eq_of_mulEquiv : blockU Y = blockQ Y := by
-  refine le_antisymm (commutator_le_left_of_le_normalizer
+  refine le_antisymm (comm_le_of_le_normalizer
     (CFSG.RankThreeCoreUniqueness.Helpers.localGroup_le_normalizer_pCoreOf 2 Y)) fun x hx => ?_
   obtain ⟨hxY, hxx⟩ := (mem_blockQ_of_mulEquiv e x).mp hx
   obtain ⟨w, g, hw, hwg⟩ := exists_commutator_eq (e ⟨x, hxY⟩) (sq_apply_of_mulEquiv e hxx)
@@ -234,7 +219,7 @@ private theorem eq_top_of_isPGroup_quotient (N : Subgroup Y) [N.Normal]
   have hcube : ∀ y : Y, y ^ 3 = 1 → y ∈ N := fun y hy => by
     obtain ⟨k, hk⟩ := hN (y : Y ⧸ N)
     have h3 : (y : Y ⧸ N) ^ 3 = 1 := by rw [← QuotientGroup.mk_pow, hy, QuotientGroup.mk_one]
-    exact (QuotientGroup.eq_one_iff y).mp (eq_one_of_cube_of_two_pow h3 hk)
+    exact (QuotientGroup.eq_one_iff y).mp (eq_one_of_pow_three_pow_two h3 hk)
   obtain ⟨t, ht, hx⟩ := exists_cube_mul_cube
   have hsymm : ∀ c, c ^ 3 = 1 → e.symm c ∈ N := fun c hc =>
     hcube _ (by rw [← map_pow, hc, map_one])
@@ -272,13 +257,13 @@ private theorem isShort2_of_mulEquiv : IsShort2 Y := by
     Or.inr (card_quotient_of_mulEquiv e), ?_, ?_⟩
   · rw [hU]
     refine le_inf le_rfl fun x hx => Subgroup.mem_centralizer_iff.mpr fun y hy => ?_
-    exact mul_comm_of_sq ((hQ y).mp hy).2 ((hQ x).mp hx).2 ((hQ _).mp ((blockQ Y).mul_mem hy hx)).2
+    exact Monster.GMS.mul_comm_of_mul_self_eq_one ((hQ y).mp hy).2 ((hQ x).mp hx).2 ((hQ _).mp ((blockQ Y).mul_mem hy hx)).2
   · intro x hx
     rw [hU] at hx
     rw [sq]
     exact ((hQ x).mp hx).2
   · rw [hZ, hU]
-    obtain ⟨v, hv, hv1⟩ := exists_involution
+    obtain ⟨v, hv, hv1⟩ := A4_exists_involution
     refine bot_lt_iff_ne_bot.mpr fun hbot => hv1 ?_
     have h : ((e.symm v : Y) : G) ∈ blockQ Y :=
       (hQ _).mpr ⟨(e.symm v).2, sq_symm_apply_of_mulEquiv e hv⟩

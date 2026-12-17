@@ -3,6 +3,8 @@ module
 public import Certificates.Kernel.U43C.Checks
 public import Certificates.Kernel.U43.Final
 public import CFSG.Certificates.Kernel.U43.ClassSound
+import CFSG.Init.Data.List.Basic
+import CFSG.Shared.Mathlib.Algebra.BigOperators.Group.Finset.Basic
 
 public section
 
@@ -37,10 +39,6 @@ theorem c9575_dat {t : ℕ} (ht : t < 729) : DatF (uAt t) (UXF t) := by
   rw [getD_irrel hs [] one4]
   unfold uElems build
   exact key.2 t (by omega)
-
-theorem c9575_comm {a b : List ℕ} {A B : ℕ} (ha : DatF a A) (hb : DatF b B) :
-    commutes4 a b = commF A B :=
-  beqDF (mulDF ha hb) (mulDF hb ha)
 
 theorem c9575_cube {a : List ℕ} {A : ℕ} (ha : DatF a A) : (cube4 a == one4) = cubeF A :=
   beqDF (mulDF ha (mulDF ha ha)) oneDF
@@ -108,7 +106,7 @@ theorem uRtCheck_kc : uRtCheck = true := by
   refine ⟨⟨⟨⟨⟨⟨⟨d1, d2⟩, all_range_of fun a ha => all_range_of fun b hb => ?_⟩,
     all_range_of fun a ha => ?_⟩, d3⟩, d4⟩, all_range_of fun e he => ?_⟩,
     distinctCheck_of fun t ht t' ht' h => ?_⟩
-  · rw [c9575_comm (c9575_basis a ha) (c9575_basis b hb)]
+  · rw [U43.commF_eq (c9575_basis a ha) (c9575_basis b hb)]
     exact allBelow_g2 (allBelow_g2 hc (by decide) a ha) (by decide) b hb
   · rw [c9575_cube (c9575_basis a ha)]
     exact allBelow_g2 hq (by decide) a ha
@@ -133,7 +131,7 @@ theorem c9575_kindF {X A : ℕ → ℕ} {b : ℕ} : ∀ (ks : List ℕ) (p : ℕ
         (Bool.rec (motive := fun _ => Bool) true
           (wordOK (convDWord p) && Nat.beq (wconjF A (convDWord p) (X p)) b) (Nat.beq k 3)) =
         true := h
-    obtain ⟨h1, h2⟩ := bAnd_g2 h'
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h'
     cases j with
     | zero =>
       rw [List.getD_cons_zero] at hk
@@ -183,50 +181,8 @@ theorem uZCheck_kc : uZCheck = true := by
     exact h1
   · rw [c9575_cube (c9575_dat hz)]
     exact h2
-  · rw [c9575_comm (c9575_dat hq) (c9575_dat hz)]
+  · rw [U43.commF_eq (c9575_dat hq) (c9575_dat hz)]
     exact allBelow_g2 h3 (by decide) q hq
-
-private theorem c9575_sumBelow_eq (m hi : ℕ) (f : ℕ → ℕ) (hm : m ≤ 64 * hi) :
-    sumBelow m hi f = ∑ i ∈ Finset.range m, f i := by
-  have rec_sum : ∀ (G : ℕ → ℕ) (k : ℕ),
-      Nat.rec (motive := fun _ => ℕ) 0 (fun l ih2 => Nat.add (G l) ih2) k =
-        ∑ l ∈ Finset.range k, G l := by
-    intro G k
-    induction k with
-    | zero =>
-      rw [Finset.sum_range_zero]
-      rfl
-    | succ k ih =>
-      rw [Finset.sum_range_succ, ← ih]
-      exact Nat.add_comm _ _
-  have sel : ∀ (b : Bool) (x : ℕ), Bool.rec (motive := fun _ => ℕ) 0 x b =
-      if b = true then x else 0 := by
-    intro b x
-    cases b <;> rfl
-  have hgen : ∀ h, sumBelow m h f =
-      ∑ i ∈ Finset.range (64 * h), if i < m then f i else 0 := by
-    intro h
-    induction h with
-    | zero =>
-      rw [Nat.mul_zero, Finset.sum_range_zero]
-      rfl
-    | succ h ih =>
-      change Nat.rec (motive := fun _ => ℕ) 0 (fun l ih2 =>
-        Nat.add ((fun i => Bool.rec (motive := fun _ => ℕ) 0 (f i) (Nat.blt i m))
-          (Nat.add (Nat.shiftLeft h 6) l)) ih2) 64 + sumBelow m h f = _
-      rw [rec_sum, ih, Nat.mul_succ, Finset.sum_range_add,
-        Nat.add_comm (Finset.sum (Finset.range 64) _)]
-      refine Nat.add_left_cancel_iff.2 (Finset.sum_congr rfl fun l _ => ?_)
-      have e : Nat.add (Nat.shiftLeft h 6) l = 64 * h + l := by
-        have p : (2 : ℕ) ^ 6 = 64 := rfl
-        change h <<< 6 + l = 64 * h + l
-        rw [Nat.shiftLeft_eq, p]
-        omega
-      simp only [e, sel, Nat.blt_eq]
-  rw [hgen hi, (Nat.add_sub_of_le hm).symm, Finset.sum_range_add]
-  rw [Finset.sum_eq_zero (s := Finset.range (64 * hi - m)) (fun i _ => ite_eq_right (by omega)),
-    Nat.add_zero]
-  exact Finset.sum_congr rfl fun i hi' => ite_eq_left (Finset.mem_range.1 hi')
 
 private theorem c9575_count (p : ℕ → Bool) : ∀ n,
     ∑ i ∈ Finset.range n, Bool.rec (motive := fun _ => ℕ) 0 1 (p i) =
@@ -242,7 +198,7 @@ private theorem c9575_card {n hi a b : ℕ} (K : ℕ → ℕ → Bool) (S : ℕ 
     sumBelow n hi (fun i => Bool.rec (motive := fun _ => ℕ) b a (K (S i) Y)) =
       ((List.range n).filter fun i => K (S i) Y).length := by
   subst ha hb
-  exact (c9575_sumBelow_eq n hi _ hm).trans (c9575_count _ n)
+  exact (Co2HeavyK.sumBelow_eq_sum n hi _ hm).trans (c9575_count _ n)
 
 theorem uCentCheck_kc : uCentCheck = true := by
   obtain ⟨-, -, -, -, -, d6, -, -⟩ := c9575_data
@@ -257,7 +213,7 @@ theorem uCentCheck_kc : uCentCheck = true := by
     c9575_card commF UXF (UXF uB0) (by decide) rfl rfl
   have hf : ((List.range 729).filter fun q => commutes4 (uAt q) (uAt uB0)) =
       (List.range 729).filter fun q => commF (UXF q) (UXF uB0) :=
-    List.filter_congr fun q hq => c9575_comm (c9575_dat (List.mem_range.1 hq)) (c9575_dat hb)
+    List.filter_congr fun q hq => U43.commF_eq (c9575_dat (List.mem_range.1 hq)) (c9575_dat hb)
   unfold uCentCheck
   rw [Bool.and_eq_true, c9575_cube (c9575_dat hb), hf, ← hc, hn]
   exact ⟨h1, rfl⟩

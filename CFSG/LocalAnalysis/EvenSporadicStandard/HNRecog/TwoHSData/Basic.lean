@@ -1,7 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.Words
-public import Certificates.Certificate26770
+import Certificates.Kernel.HN1408.Basic
 
 public section
 
@@ -41,8 +41,6 @@ theorem not_mem_blocks1408_of_swapsZero {T : Table} {g : Equiv.Perm (Fin 1408)}
 section Cert
 
 
-theorem twoHSBasicOK_true : twoHSBasicOK = true := Certificates.certificate26770
-
 private theorem wordA_ok : ∀ l ∈ wordA, 1 ≤ l ∧ l ≤ 7 := by decide
 private theorem wordZ_ok : ∀ l ∈ wordZ, 1 ≤ l ∧ l ≤ 7 := by decide
 private theorem wordB_ok : ∀ l ∈ wordB, 1 ≤ l ∧ l ≤ 7 := by decide
@@ -65,7 +63,7 @@ theorem twoHSBasic_spec :
       (∀ g ∈ P1408, elemA * g = g * elemA) ∧
       elemA ∈ blocks1408 ∧ elemZ ∈ blocks1408 ∧ elemA * elemZ ∈ blocks1408 ∧
       elemB ∉ blocks1408 ∧ elemZ₁ ∉ blocks1408 := by
-  have h := twoHSBasicOK_true
+  have h := KD.HN1408.twoHSBasicOK_of
   simp only [twoHSBasicOK, Bool.and_eq_true, List.all_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨-, hA⟩, hZ⟩, hB⟩, hZ₁⟩, hc⟩, hbA⟩, hbZ⟩, hbAZ⟩, hsB⟩, hsZ₁⟩ := h
   refine ⟨orderOf_eq_two_of_involOK (by norm_num) rep_elemA hA,

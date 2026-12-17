@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7C2Make
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 

@@ -1,6 +1,12 @@
 module
 
 public import CFSG.Walter.J1.GoodCount
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -80,7 +86,7 @@ theorem w_facts {a b : G} (hT : IsFour a b) {A : Subgroup G} (hM : IsMaxInv a b 
       rw [e2] at e1
       calc y * y = (y₁ * y₂)⁻¹ * (y₁ * y₂) := by rw [← hwy, ← e1]
         _ = 1 := inv_mul_cancel _
-    exact hy1 (eq_one_of_mul_self_of_odd (odd_orderOf_of_mem hM.1.1 hy.1) hy2)
+    exact hy1 (eq_one_of_odd_of_mul_self (ABGTheoremB.odd_orderOf_of_mem hM.1.1 hy.1) hy2)
   · have : ν * (y * y₁ * y₂) * ν⁻¹ = y * y₁ * y₂ := by
       calc ν * (y * y₁ * y₂) * ν⁻¹ = (ν * y * ν⁻¹) * (ν * y₁ * ν⁻¹) * (ν * y₂ * ν⁻¹) := by
             group
@@ -113,7 +119,7 @@ theorem nu_mem_normalizer_four {a b ν : G} (hT : IsFour a b) (h1 : ν * a * ν�
     (h2 : ν * b * ν⁻¹ = a * b) :
     ν ∈ Subgroup.normalizer ((GorensteinWalter.kleinFourOfCommutingInvolutions a b
       hT.mul_self_a hT.mul_self_b hT.2.2.2 : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_conj_mem fun z hz => ?_
+  refine mem_normalizer_of_forall fun z hz => ?_
   have hab3 : ν * (a * b) * ν⁻¹ = a := by
     rw [show ν * (a * b) * ν⁻¹ = (ν * a * ν⁻¹) * (ν * b * ν⁻¹) by group, h1, h2, hT.b_mul_mul]
   rw [mem_kleinFour_iff hT.mul_self_a hT.mul_self_b hT.2.2.2] at hz ⊢
@@ -164,7 +170,7 @@ theorem card_oddPart_ne_27 {a b : G} (hT₀ : IsFour a b) {A : Subgroup G} (hM�
     rw [Subgroup.mem_centralizer_iff]
     rintro _ ⟨k, rfl⟩
     exact (Commute.zpow_left hz.symm k).eq
-  have hwB : w ∈ B := hBodd w (hcomm w hwν) (odd_orderOf_of_mem (by rw [hA]; decide) hwA)
+  have hwB : w ∈ B := hBodd w (hcomm w hwν) (ABGTheoremB.odd_orderOf_of_mem (by rw [hA]; decide) hwA)
   have hνB : ν ∈ B := hXB (Subgroup.mem_zpowers ν)
   have hw3 : w ^ 3 = 1 := by
     have e1 : y ^ 3 = 1 := by rw [← ha]; exact pow_card_eq_one_of_mem hy
@@ -186,7 +192,7 @@ theorem card_oddPart_ne_27 {a b : G} (hT₀ : IsFour a b) {A : Subgroup G} (hM�
     exact hνnA ((Subgroup.zpowers_le).mpr (hXwA hzw) hνz)
   have hXwN : Xw ≤ Subgroup.normalizer (Xν : Set G) := by
     rw [Subgroup.zpowers_le]
-    refine mem_normalizer_of_conj_mem fun z hz => ?_
+    refine mem_normalizer_of_forall fun z hz => ?_
     have : w * ν * w⁻¹ = ν := by rw [hwν]; group
     obtain ⟨k, rfl⟩ := hz
     change w * ν ^ k * w⁻¹ ∈ Xν
@@ -347,7 +353,7 @@ theorem card_oddPart_ne_27 {a b : G} (hT₀ : IsFour a b) {A : Subgroup G} (hM�
   set D := Bs ⊔ Bσ
   have hBσN : Bσ ≤ Subgroup.normalizer (Bs : Set G) := by
     intro z hz
-    refine mem_normalizer_of_conj_mem fun u hu => ?_
+    refine mem_normalizer_of_forall fun u hu => ?_
     rw [hBab z hz.1 u hu.1, mul_inv_cancel_right]
     exact hu
   have hdisjB : Disjoint Bs Bσ := by
@@ -363,9 +369,9 @@ theorem card_oddPart_ne_27 {a b : G} (hT₀ : IsFour a b) {A : Subgroup G} (hM�
     Subgroup.eq_of_le_of_card_ge (sup_le (hBsY ▸ le_sup_left) hBσY) (by rw [hDcard, hYcard])
   have hBsσD : Bsσ ≤ D := hDY ▸ hBsσY
   have hDinv : IsInv s σ' D := ⟨by rw [hDcard]; decide,
-    mem_normalizer_sup (mem_normalizer_inf_centralizer hMB'.1.2.1 rfl)
+    conj_sup_mem (mem_normalizer_inf_centralizer hMB'.1.2.1 rfl)
       (mem_normalizer_inf_centralizer hMB'.1.2.1 hTB'.2.2.2.symm),
-    mem_normalizer_sup (mem_normalizer_inf_centralizer hMB'.1.2.2 hTB'.2.2.2)
+    conj_sup_mem (mem_normalizer_inf_centralizer hMB'.1.2.2 hTB'.2.2.2)
       (mem_normalizer_inf_centralizer hMB'.1.2.2 rfl)⟩
   have hBW := h.card_eq_mul hTB' hDinv
   have hle1 : 3 ≤ Nat.card (D ⊓ Subgroup.centralizer ({s} : Set G) : Subgroup G) :=

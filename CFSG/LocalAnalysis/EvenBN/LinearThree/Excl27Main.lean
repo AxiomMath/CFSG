@@ -16,6 +16,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotLeviSp6B3
 public import CFSG.RankThree.PartTwo.Sec12.Notation
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiTypes
 public import CFSG.RankThree.PartTwo.Sec8.Statements
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -155,7 +156,7 @@ theorem not_lieModel_PSL3 (hf : 3 ≤ f) (d : Datum A) {V₁ V₂ Vi : Subgroup 
   have : (CFSG.layer w.Ntil).Characteristic := CFSG.LocalCores.layer_characteristic
   obtain ⟨-, -, hJE, hDE, -, -, hfaith⟩ := id hlayer
   obtain ⟨K', _, _, hK', ⟨η⟩⟩ :=
-    RankThree.PartOne.AUTSL.exists_projectiveSL_equiv_of_lieModel hmodel
+    LinearCover.exists_mulEquiv_projectiveSL_of_lieModel hmodel
   have : Fintype K' := Fintype.ofFinite K'
   have hKK : Nat.card K' = Nat.card K := by rw [hK', hKc]
   obtain ⟨lam, hlam⟩ := exists_ltilEquiv (by omega) w hKc D

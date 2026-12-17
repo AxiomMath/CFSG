@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyP2General
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyBinary
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -10,28 +12,6 @@ namespace CFSG.QuasithinUnique.Setup.Family
 
 open CFSG CFSG.GorensteinWalter CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.LinearFlag CFSG.QuasithinUnique.Setup.X3 CFSG.Quasithin
-
-theorem mem_sup_of_le_normalizer {G : Type*} [Group G] {L A : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (L : Set G)) {z : G} (hz : z ∈ L ⊔ A) :
-    ∃ l ∈ L, ∃ a ∈ A, z = l * a := by
-  let S : Subgroup G :=
-    { carrier := {x | ∃ l ∈ L, ∃ a ∈ A, x = l * a}
-      one_mem' := ⟨1, L.one_mem, 1, A.one_mem, (mul_one 1).symm⟩
-      mul_mem' := by
-        rintro _ _ ⟨l₁, hl₁, a₁, ha₁, rfl⟩ ⟨l₂, hl₂, a₂, ha₂, rfl⟩
-        have hn : a₁ * l₂ * a₁⁻¹ ∈ L := (Subgroup.mem_normalizer_iff.1 (hA ha₁) l₂).1 hl₂
-        refine ⟨l₁ * (a₁ * l₂ * a₁⁻¹), L.mul_mem hl₁ hn, a₁ * a₂, A.mul_mem ha₁ ha₂, ?_⟩
-        group
-      inv_mem' := by
-        rintro _ ⟨l, hl, a, ha, rfl⟩
-        have hn : a⁻¹ * l⁻¹ * a ∈ L := by
-          have := (Subgroup.mem_normalizer_iff.1 (hA (A.inv_mem ha)) l⁻¹).1 (L.inv_mem hl)
-          simpa using this
-        refine ⟨a⁻¹ * l⁻¹ * a, hn, a⁻¹, A.inv_mem ha, ?_⟩
-        group }
-  have hle : L ⊔ A ≤ S := sup_le (fun l hl => ⟨l, hl, 1, A.one_mem, (mul_one l).symm⟩)
-    (fun a ha => ⟨1, L.one_mem, a, ha, (one_mul a).symm⟩)
-  exact hle hz
 
 section AutStructure
 
@@ -158,10 +138,6 @@ theorem commSub_comp_equiv (e' : Hg ≃* G') (ρH : Hg →* (E ≃ₗ[ZMod 2] E)
   · rintro ⟨a, ha, e, rfl⟩
     exact ⟨e' a, Subgroup.mem_map.2 ⟨a, ha, rfl⟩, e, by simp⟩
 
-theorem natCard_map_equiv (e' : Hg ≃* G') (M : Subgroup Hg) :
-    Nat.card (M.map e'.toMonoidHom) = Nat.card M :=
-  (Nat.card_congr (e'.subgroupMap M).toEquiv).symm
-
 theorem transport_offender [Module.Finite (ZMod 2) E] (e' : Hg ≃* G')
     (ρH : Hg →* (E ≃ₗ[ZMod 2] E)) {B : Subgroup Hg} (hB1 : B ≠ ⊥)
     (hBc : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a) (hB2 : ∀ a ∈ B, a * a = 1)
@@ -181,7 +157,7 @@ theorem transport_offender [Module.Finite (ZMod 2) E] (e' : Hg ≃* G')
   · rintro _ ⟨a, ha, rfl⟩
     show e' a * e' a = 1
     rw [← map_mul, hB2 a ha, map_one]
-  · rwa [fixedSub_comp_equiv, natCard_map_equiv]
+  · rwa [fixedSub_comp_equiv, card_map_mulEquiv]
 
 end Transport
 
@@ -316,7 +292,7 @@ theorem primeLinearTwoCover
     (Subgroup.subgroupOfEquivOfLe (le_sup_left : L ≤ L ⊔ A)).trans θ
   have hC : ∀ z : ↥(L ⊔ A), (∀ n ∈ L.subgroupOf (L ⊔ A), z * n = n * z) → z = 1 := by
     intro z hz
-    obtain ⟨l, hl, a, ha, hzla⟩ := mem_sup_of_le_normalizer hA z.2
+    obtain ⟨l, hl, a, ha, hzla⟩ := exists_mul_of_sup hA z.2
     have hzc : ∀ y ∈ L, (z : MulAut W) * y = y * (z : MulAut W) := by
       intro y hy
       have hyN : (⟨y, Subgroup.mem_sup_left hy⟩ : ↥(L ⊔ A)) ∈ L.subgroupOf (L ⊔ A) := hy

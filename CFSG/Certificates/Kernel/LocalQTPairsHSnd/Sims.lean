@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.LocalQTPairsHSnd.ChainW
 public import Certificates.Data.Kernel.LocalQT.PairsH
+import CFSG.Init.Core
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -40,18 +42,10 @@ private theorem getK_eq_getD : ∀ (l : List ℕ) (i : ℕ), getK l i = l.getD i
       rw [getK_eq_getD t, List.getD_cons_succ]
       rfl
 
-private theorem filtL_eq_filter (l : List ℕ) (f : ℕ → Bool) : filtL l f = l.filter f := by
-  induction l with
-  | nil => rfl
-  | cons x l ih =>
-    change Bool.rec (motive := fun _ => List ℕ) (filtL l f) (x :: filtL l f) (f x) = _
-    rw [List.filter_cons, ih]
-    cases f x <;> rfl
-
 private theorem mem_rep {U : List ℕ} {j : ℕ} (e : getK U j ≠ 0) :
     getK U j ∈ filtL U fun u => CFSG.KC.Ord.notB (Nat.beq u 0) := by
   rw [filtL_eq_filter, List.mem_filter]
-  refine ⟨?_, P.notB_iff.2 fun h0 => e (P.beq_iff.1 h0)⟩
+  refine ⟨?_, P.notB_iff.2 fun h0 => e (beq_eq_true.1 h0)⟩
   rw [getK_eq_getD] at e ⊢
   by_cases hjl : j < U.length
   · rw [List.getD_eq_getElem _ _ hjl]
@@ -67,22 +61,6 @@ private theorem lvW_of_chainW : ∀ {prev : List ℕ} {C : List Lvl}, ChainW n p
     · exact h.1
     · exact lvW_of_chainW h.2.2 l hl
 
-private theorem inv_mul_closed {X : Perm (Fin n) → Prop} {x : Perm (Fin n)}
-    (h : ∀ σ, X σ → X (x * σ)) : ∀ σ, X σ → X (x⁻¹ * σ) := by
-  intro σ hσ
-  have hpow : ∀ m : ℕ, X (x ^ m * σ) := by
-    intro m
-    induction m with
-    | zero => rwa [pow_zero, one_mul]
-    | succ m ihm =>
-      rw [pow_succ', mul_assoc]
-      exact h _ ihm
-  have e : x⁻¹ = x ^ (orderOf x - 1) := by
-    rw [inv_eq_iff_mul_eq_one, ← pow_succ', Nat.sub_add_cancel (orderOf_pos x),
-      pow_orderOf_eq_one]
-  rw [e]
-  exact hpow _
-
 private theorem sims_w (hn : n ≤ 32) (S : List ℕ) : ∀ {prev : List ℕ} {C : List Lvl},
     ChainW n prev C → simsGo n S C prev = true →
     (∀ lv ∈ C, ∀ j < n, getK lv.2.1 j ≠ 0 → getK lv.2.1 j ∈ S) →
@@ -97,8 +75,8 @@ private theorem sims_w (hn : n ≤ 32) (S : List ℕ) : ∀ {prev : List ℕ} {C
       rw [eq_bot_iff, Subgroup.closure_le]
       rintro τ ⟨hτS, hτF⟩
       have := h _ hτS
-      rw [P.impB_iff, P.allL_iff, P.beq_iff] at this
-      have e := this fun b hb => P.beq_iff.2 (hτF b hb)
+      rw [P.impB_iff, P.allL_iff, beq_eq_true] at this
+      have e := this fun b hb => beq_eq_true.2 (hτF b hb)
       rw [P.code_one] at e
       rw [SetLike.mem_coe, Subgroup.mem_bot]
       exact P.code_inj hn e
@@ -144,7 +122,7 @@ private theorem sims_w (hn : n ≤ 32) (S : List ℕ) : ∀ {prev : List ℕ} {C
           obtain ⟨j, hj, τ, hτ, e, h', -⟩ := inC_cons_w hn hC hσ
           have ht := htest _ hsS
           rw [P.impB_iff, P.allL_iff] at ht
-          have ht2 := ht fun b hb => P.beq_iff.2 (hsF b hb)
+          have ht2 := ht fun b hb => beq_eq_true.2 (hsF b hb)
           rw [P.allL_iff] at ht2
           have hsτ := ht2 _ (mem_rep e)
           rw [← hτ, P.code_mul hn, inC_iff_w hn hCl] at hsτ
@@ -166,7 +144,7 @@ private theorem sims_w (hn : n ≤ 32) (S : List ℕ) : ∀ {prev : List ℕ} {C
             intro σ hσ
             rw [mul_assoc]
             exact ihx _ (ihy σ hσ)
-          | inv x _ ihx => exact inv_mul_closed ihx
+          | inv x _ ihx => exact inv_pow_closed ihx
         refine fun σ => ⟨fwd σ, fun hσH => ?_⟩
         have := lclosed (σ * σ0⁻¹) (Subgroup.mul_mem _ hσH (Subgroup.inv_mem _ (fwd σ0 hσ0)))
           σ0 hσ0

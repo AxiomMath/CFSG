@@ -48,10 +48,6 @@ theorem phiA_phiB_five : (phiA * phiB) ^ 5 = 1 := by
   revert j
   decide +kernel
 
-theorem eq_of_mem_L0 {α β : MulAut QM} (hα : α ∈ L0) (hβ : β ∈ L0)
-    (h : linePerm α = linePerm β) : α = β :=
-  aut_ext fun j => by rw [hα j.succ, hβ j.succ, h]
-
 theorem closure_phiA_phiB : Subgroup.closure ({phiA, phiB} : Set (MulAut QM)) = L0 := by
   set X := Subgroup.closure ({phiA, phiB} : Set (MulAut QM)) with hX
   have hle : X ≤ L0 := by
@@ -80,7 +76,7 @@ theorem closure_phiA_phiB : Subgroup.closure ({phiA, phiB} : Set (MulAut QM)) = 
     rw [closure_pa_pb]
     exact linePerm_mem_alternatingGroup hα
   obtain ⟨β, hβ, hβα⟩ := hA _ hσ
-  rw [← eq_of_mem_L0 (hle hβ) hα hβα]
+  rw [← J2Frame.eq_of_linePerm_eq (hle hβ) hα hβα]
   exact hβ
 
 theorem card_L0 : Nat.card L0 = 60 := by

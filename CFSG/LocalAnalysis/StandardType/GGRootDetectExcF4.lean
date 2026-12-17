@@ -5,6 +5,7 @@ public import CFSG.LieType.Ree.LargeReeExceptionalFullCentralizer
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
+import CFSG.Mathlib.FieldTheory.Perfect
 
 public section
 
@@ -14,13 +15,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjo
   CFSG.LieType.Universal CFSG.Assembly.LowTwoRank CFSG.LieType.Ree
 
 namespace RootDetectExc
-
-theorem frobeniusEquiv_pow_apply {K : Type} [Field K] [Finite K] [CharP K 2] (n : ℕ) (c : K) :
-    (frobeniusEquiv K 2 ^ n) c = c ^ 2 ^ n := by
-  induction n with
-  | zero => rw [pow_zero, pow_zero, pow_one]; rfl
-  | succ n ih =>
-    rw [pow_succ', RingAut.mul_apply, ih, frobeniusEquiv_def, ← pow_mul, ← pow_succ]
 
 theorem frobeniusEquiv_pow_card {K : Type} [Field K] [Finite K] [CharP K 2] {f : ℕ}
     (hK : Nat.card K = 2 ^ f) : frobeniusEquiv K 2 ^ f = 1 := by

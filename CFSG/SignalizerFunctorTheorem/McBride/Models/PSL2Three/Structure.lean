@@ -12,21 +12,6 @@ namespace CFSG.SignalizerFunctorTheorem.McBride.PSL2Three
 
 variable {Y : Type*} [Group Y] [Finite Y] {f : MulAut Y}
 
-theorem commute_of_mem_fixedFitting {x y : Y} (hx : x ∈ fixedFitting f) (hy : y ∈ fixedFitting f)
-    (hxy : (orderOf x).Coprime (orderOf y)) : Commute x y := by
-  obtain ⟨x', hx', rfl⟩ := hx
-  obtain ⟨y', hy', rfl⟩ := hy
-  have : Group.IsNilpotent ↥(CFSG.fittingSubgroup ↥(signalizerFixedSubgroup f)) := inferInstance
-  have hx2 : orderOf (⟨x', hx'⟩ : ↥(CFSG.fittingSubgroup ↥(signalizerFixedSubgroup f))) =
-      orderOf (x' : Y) := by rw [Subgroup.orderOf_mk, Subgroup.orderOf_coe]
-  have hy2 : orderOf (⟨y', hy'⟩ : ↥(CFSG.fittingSubgroup ↥(signalizerFixedSubgroup f))) =
-      orderOf (y' : Y) := by rw [Subgroup.orderOf_mk, Subgroup.orderOf_coe]
-  have hc : Commute (⟨x', hx'⟩ : ↥(CFSG.fittingSubgroup ↥(signalizerFixedSubgroup f)))
-      ⟨y', hy'⟩ := Group.IsNilpotent.commute_of_orderOf_coprime (by rw [hx2, hy2]; exact hxy)
-  have h := congrArg (fun z : ↥(CFSG.fittingSubgroup ↥(signalizerFixedSubgroup f)) =>
-    ((z : ↥(signalizerFixedSubgroup f)) : Y)) hc.eq
-  exact h
-
 namespace IsA4Subgroup
 
 variable (h : IsA4Subgroup (signalizerFixedSubgroup f))
@@ -57,7 +42,7 @@ theorem fixedFitting_eq : fixedFitting f = h.klein := by
   have hxC : x ∈ signalizerFixedSubgroup f := fixedFitting_le f hx
   have hx2 : x ^ 2 ≠ 1 := fun h2 => hxK ⟨hxC, h2⟩
   obtain ⟨v, hv, hv1⟩ := h.exists_ne_one_mem_klein
-  have hcomm : Commute x v := commute_of_mem_fixedFitting hx (h.klein_le_fixedFitting hv) (by
+  have hcomm : Commute x v := PSL2Even.commute_of_mem_fixedFitting hx (h.klein_le_fixedFitting hv) (by
     rw [h.orderOf_eq_three hxC hx2, h.orderOf_eq_two hv hv1]; norm_num)
   exact hv1 (h.fpf x hxC v hv.1 hx2 hv.2 hcomm.eq)
 

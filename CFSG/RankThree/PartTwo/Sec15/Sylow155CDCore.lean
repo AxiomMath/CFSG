@@ -79,17 +79,6 @@ private theorem mem_normalizer_map_subtype {J : Subgroup Q} {V : Subgroup ↥J} 
     rw [this]
     exact hw
 
-private theorem normal_centralizer_of_normal {Y : Subgroup Q} (hY : Y.Normal) :
-    (Subgroup.centralizer (Y : Set Q)).Normal := by
-  refine ⟨fun n hn g => ?_⟩
-  rw [Subgroup.mem_centralizer_iff] at hn ⊢
-  intro h hh
-  have h1 : g⁻¹ * h * g ∈ Y := by simpa using hY.conj_mem h hh g⁻¹
-  have h2 := hn _ h1
-  calc h * (g * n * g⁻¹) = g * ((g⁻¹ * h * g) * n) * g⁻¹ := by group
-    _ = g * (n * (g⁻¹ * h * g)) * g⁻¹ := by rw [h2]
-    _ = g * n * g⁻¹ * h := by group
-
 variable [Finite Q]
 
 theorem mem_inf_of_mem_centralizer {J₁ J₂ : Subgroup Q}
@@ -228,7 +217,7 @@ theorem eq_one_of_mem_centralizer {J₁ J₂ : Subgroup Q}
   have hord3 : ∀ x : Q, x ∈ Subgroup.centralizer ((J₁ ⊔ J₂ : Subgroup Q) : Set Q) →
       x ^ 3 = 1 → x ∈ J₁ ⊓ J₂ := fun x hx hx3 =>
     mem_inf_of_mem_centralizer hJ h3 hT₁ hT₂ hR4 hx hx3
-  refine eq_one_of_normal_of_cyclic_sylow (normal_centralizer_of_normal hX) hO ?_ ?_ hg hg3
+  refine eq_one_of_normal_of_cyclic_sylow (LocalAnalysis.RankFourTheoremC.normal_centralizer_of_normal' hX) hO ?_ ?_ hg hg3
   ·
     intro P
     exact isCyclic_sylow_three (Z := J₁ ⊓ J₂) h3.le (fun x hx hx3 => hord3 x hx hx3) P

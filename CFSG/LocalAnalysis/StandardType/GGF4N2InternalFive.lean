@@ -156,7 +156,7 @@ theorem exists_pinned_native_highRootSL2 :
     intro c
     apply hV.endo_injective F4
     rw [CFSG.RankThree.PartTwo.Census.Exceptional.endo_simpleSL2, hV.endo_xm,
-      coe_sl2Lower, hV.blockOp_lower]
+      HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, hV.blockOp_lower]
   let rho := (MulAut.conj N).toMonoidHom.comp
     (CFSG.RankThree.PartTwo.Census.Exceptional.simpleSL2 hV F4 j)
   refine ⟨rho, (MulAut.conj N).injective.comp

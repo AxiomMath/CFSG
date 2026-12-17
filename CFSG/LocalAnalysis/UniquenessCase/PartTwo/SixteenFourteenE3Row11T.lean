@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenT3ElevInv
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenFourteenE3Tools
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenFourteenE3GL6
 public import CFSG.GroupTheory.SupCommute
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 

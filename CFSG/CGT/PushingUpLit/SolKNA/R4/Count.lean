@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.Std
 public import CFSG.ClassicalInvolution.Q3.TL3S8BCount
 public import CFSG.ClassicalInvolution.Q3.TL3C11R
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -24,7 +25,7 @@ theorem exists_closure_of_index_two {H H₀ : Subgroup G} (hle : H₀ ≤ H)
   obtain ⟨s, hs, hcl⟩ := h₀
   by_cases hH : H ≤ H₀
   · exact ⟨s, by omega, hcl.trans (le_antisymm hle hH)⟩
-  · obtain ⟨x, hxH, hx⟩ := IsConcreteLE.not_le_iff_exists.mp hH
+  · obtain ⟨x, hxH, hx⟩ := not_le_iff_exists_mem_notMem.mp hH
     have hsH : (s : Set G) ⊆ H := fun y hy =>
       hle (by rw [← hcl]; exact Subgroup.subset_closure hy)
     have hxc : x ∈ Subgroup.closure ((insert x s : Finset G) : Set G) :=
@@ -93,21 +94,6 @@ theorem exists_closure_of_ker_cyclic {H D C : Subgroup G} [IsCyclic C] (hDH : D 
     have h1 := Subgroup.mul_mem _ (hDc (hker _ hmem hFk))
       (Subgroup.zpow_mem _ hg₀c k)
     rwa [show g * (g₀ : G) ^ (-k) * (g₀ : G) ^ k = g by group] at h1
-
-theorem inv_mul_mem_of_relIndex_two {H K : Subgroup G} (hi : H.relIndex K = 2) {a b : G}
-    (ha : a ∈ K) (hb : b ∈ K) (ha' : a ∉ H) (hb' : b ∉ H) : a⁻¹ * b ∈ H := by
-  obtain ⟨a₀, -, h⟩ := Subgroup.relIndex_eq_two_iff'.mp hi
-  have h1 : a₀ * a ∈ H := by
-    rcases h a ha with ⟨h1, -⟩ | ⟨h1, -⟩
-    · exact h1
-    · exact absurd h1 ha'
-  have h2 : a₀ * b ∈ H := by
-    rcases h b hb with ⟨h2, -⟩ | ⟨h2, -⟩
-    · exact h2
-    · exact absurd h2 hb'
-  have e : a⁻¹ * b = (a₀ * a)⁻¹ * (a₀ * b) := by group
-  rw [e]
-  exact H.mul_mem (H.inv_mem h1) h2
 
 end Gen
 
@@ -293,7 +279,7 @@ theorem tightCountRc_of_pm {r : ℕ} {IH : ℕ → Prop} (hr : 4 ≤ r) (hpm : T
     exact hcon
   set F : G → G := fun g => y⁻¹ * (g * y * g⁻¹) with hF
   have hFC : ∀ g ∈ P₀, F g ∈ C := fun g hg =>
-    inv_mul_mem_of_relIndex_two hrel hyS' (hFmem g hg).1 hyC (hFmem g hg).2
+    index_two_inv_mul_mem hrel hyS' (hFmem g hg).1 hyC (hFmem g hg).2
   have hFmul : ∀ g ∈ P₀, ∀ k ∈ P₀, F (g * k) = F g * F k := by
     intro g hg k hk
     have hk' : k * y * k⁻¹ = y * F k := by simp only [hF]; group
@@ -310,7 +296,7 @@ theorem tightCountRc_of_pm {r : ℕ} {IH : ℕ → Prop} (hr : 4 ≤ r) (hpm : T
         _ = y := by rw [h1, mul_one]
     by_cases hsC : s ∈ C
     · exact Subgroup.mem_centralizer_iff.mp hg.2 s hsC
-    · have hs' : y⁻¹ * s ∈ C := inv_mul_mem_of_relIndex_two hrel hyS' hs hyC hsC
+    · have hs' : y⁻¹ * s ∈ C := index_two_inv_mul_mem hrel hyS' hs hyC hsC
       have h1 : g * s * g⁻¹ = s :=
         calc g * s * g⁻¹ = (g * y * g⁻¹) * (g * (y⁻¹ * s) * g⁻¹) := by group
           _ = y * (y⁻¹ * s) := by rw [hgy, hgc g hg _ hs']

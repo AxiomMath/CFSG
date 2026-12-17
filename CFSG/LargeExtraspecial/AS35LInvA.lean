@@ -15,20 +15,12 @@ open CFSG.Blueprint.Fischer (K)
 
 variable {n : ℕ}
 
-theorem vec_add_self (z : Fin n → K) : z + z = 0 := by
-  rw [← two_smul K z, two_eq_zero, zero_smul]
-
-theorem exists_add_frob_eq {t : K} (ht : t = 0 ∨ t = 1) : ∃ c : K, c + frob c = t := by
-  rcases ht with rfl | rfl
-  · exact ⟨0, by rw [map_zero, add_zero]⟩
-  · exact ⟨ω, omega_add_frob⟩
-
 @[expose] noncomputable def invN (e : SUid frob n) (z : Fin n → K) : Fin n → K := e • z + z
 
 theorem invN_apply (e : SUid frob n) (z : Fin n → K) : invN e z = e • z + z := rfl
 
 theorem smul_eq_invN_add (e : SUid frob n) (z : Fin n → K) : e • z = invN e z + z := by
-  rw [invN_apply, add_assoc, vec_add_self, add_zero]
+  rw [invN_apply, add_assoc, Fischer.Classification.O2Mod.vadd_self, add_zero]
 
 theorem invN_add (e : SUid frob n) (a b : Fin n → K) :
     invN e (a + b) = invN e a + invN e b := by
@@ -45,10 +37,10 @@ theorem invN_eq_zero_iff (e : SUid frob n) (z : Fin n → K) : invN e z = 0 ↔ 
   rw [invN_apply]
   constructor
   · intro h
-    calc e • z = e • z + z + z := by rw [add_assoc, vec_add_self, add_zero]
+    calc e • z = e • z + z + z := by rw [add_assoc, Fischer.Classification.O2Mod.vadd_self, add_zero]
       _ = z := by rw [h, zero_add]
   · intro h
-    rw [h, vec_add_self]
+    rw [h, Fischer.Classification.O2Mod.vadd_self]
 
 section Invol
 
@@ -60,8 +52,8 @@ theorem smul_smul_self (z : Fin n → K) : e • e • z = z := by
 
 theorem invN_invN (z : Fin n → K) : invN e (invN e z) = 0 := by
   rw [show invN e z = e • z + z from rfl, invN_add, invN_apply, invN_apply, smul_smul_self he,
-    show z + e • z + (e • z + z) = (z + z) + (e • z + e • z) by abel, vec_add_self,
-    vec_add_self, add_zero]
+    show z + e • z + (e • z + z) = (z + z) + (e • z + e • z) by abel, Fischer.Classification.O2Mod.vadd_self,
+    Fischer.Classification.O2Mod.vadd_self, add_zero]
 
 theorem herm_invN_left (a b : Fin n → K) : herm frob (invN e a) b = herm frob a (invN e b) := by
   have h1 : herm frob (e • a) b = herm frob a (e • b) := by
@@ -135,8 +127,8 @@ theorem invN_eq_of_rank_one {q : Fin n → K} (hq : herm frob q (invN e q) = 1)
     have h0 := hperp _ _ ha' hb'
     have h1 : herm frob (a + c • q) (invN e q) = 0 := by
       rw [herm_invN_swap he, ha', map_zero]
-    have hea : a = (a + c • q) + c • q := by rw [add_assoc, vec_add_self, add_zero]
-    have heb : b = (b + d • q) + d • q := by rw [add_assoc, vec_add_self, add_zero]
+    have hea : a = (a + c • q) + c • q := by rw [add_assoc, Fischer.Classification.O2Mod.vadd_self, add_zero]
+    have heb : b = (b + d • q) + d • q := by rw [add_assoc, Fischer.Classification.O2Mod.vadd_self, add_zero]
     conv_lhs => rw [hea, heb]
     rw [invN_add, invN_smul, herm_add_left, herm_add_right, herm_add_right, herm_smul_right,
       herm_smul_left, herm_smul_left, herm_smul_right, h0, h1, hb', hq]
@@ -181,9 +173,9 @@ theorem exists_frame {q₀ y₀ : Fin n → K} (hq : herm frob q₀ (invN e q₀
   have hxy₀ : herm frob x y₀ = 1 := by rw [hx, herm_invN_left he, hy]
   have hy₀x : herm frob y₀ x = 1 := hy
   obtain ⟨c, hc⟩ :=
-    exists_add_frob_eq ((frob_eq_self_iff _).1 (herm_self_fixed frob frob_frob q₀))
+    AS35K.exists_add_frob_eq ((frob_eq_self_iff _).1 (herm_self_fixed frob frob_frob q₀))
   obtain ⟨c', hc'⟩ :=
-    exists_add_frob_eq ((frob_eq_self_iff _).1 (herm_self_fixed frob frob_frob y₀))
+    AS35K.exists_add_frob_eq ((frob_eq_self_iff _).1 (herm_self_fixed frob frob_frob y₀))
   set q := q₀ + c • p with hqdef
   set y₁ := y₀ + c' • x with hy₁
   set d := herm frob q y₁ with hd

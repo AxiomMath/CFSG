@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Lang.UnitaryAutomorphisms.CubicFrame
+import CFSG.Mathlib.Algebra.Polynomial.Basic
 
 public section
 
@@ -15,10 +16,11 @@ theorem exists_dotProduct_eq {ι : Type} [Fintype ι] [DecidableEq ι] (v : ι �
   classical
   let M : Matrix ι (Fin n) K := Matrix.of v
   have hrank : M.rank = Fintype.card ι := by
-    rw [Matrix.rank_eq_finrank_span_row, finrank_span_eq_card (show LinearIndependent K M.row from hv)]
+    rw [← Matrix.finrank_span_range_row, finrank_span_eq_card (show LinearIndependent K M.row from hv)]
   have hrange : LinearMap.range M.mulVecLin = ⊤ := by
     apply Submodule.eq_top_of_finrank_eq
-    rw [← Matrix.rank, hrank]
+    have h2 : Module.finrank K (LinearMap.range M.mulVecLin) = M.rank := Matrix.finrank_range_mulVecLin M
+    rw [h2, hrank]
     simp
   have : t ∈ LinearMap.range M.mulVecLin := by
     rw [hrange]; trivial
@@ -52,7 +54,7 @@ theorem exists_poly_inv (B : Matrix (Fin n) (Fin n) K) {l : K}
     ∃ b : Polynomial K, Polynomial.aeval B b *
       (c 0 • (1 : Matrix (Fin n) (Fin n) K) + c 1 • B + c 2 • B ^ 2) = 1 := by
   classical
-  have hirr := CFSG.HardMathSupport.Lang.Proving.irreducible_X_pow_three_sub_C hl
+  have hirr := irreducible_X_pow_three_sub_C hl
   set g : Polynomial K := Polynomial.C (c 2) * Polynomial.X ^ 2 + Polynomial.C (c 1) * Polynomial.X +
     Polynomial.C (c 0) with hg
   have hcoef : ∀ k, g.coeff k = if k = 0 then c 0 else if k = 1 then c 1 else if k = 2 then c 2

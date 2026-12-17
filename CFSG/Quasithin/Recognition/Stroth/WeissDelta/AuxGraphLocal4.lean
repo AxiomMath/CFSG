@@ -8,6 +8,7 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1DSC
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki.Local
 import TauCeti.GroupTheory.GroupAction.Transitive
 public import CFSG.Quasithin.Recognition.Stroth.WeissDelta.AuxGraphLocal2
+import CFSG.Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
 
 public section
 
@@ -614,7 +615,7 @@ private theorem isLocalL2_aux_of_two_le [Finite V] [Finite H] {W : ClosedGoodPat
   have : IsSimpleGroup ↥N := MulEquiv.isSimpleGroup eN
   have h2dvd : 2 ∣ Nat.card ↥N := by
     rw [Nat.card_congr eN.toEquiv]
-    exact CFSG.RankThree.PartTwo.Sec4.Census.two_dvd_card_PSL2 (GaloisField 2 m)
+    exact two_dvd_card_PSL2 (GaloisField 2 m)
   have hNne : N ≠ ⊥ := by
     intro hbot
     rw [hbot, Subgroup.card_bot] at h2dvd

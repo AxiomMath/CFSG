@@ -3,6 +3,7 @@ module
 public import CFSG.Foundations.Basic
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -55,7 +56,7 @@ theorem index_centralizer_le [Finite P] (hP : IsPGroup p P) (V : Subgroup P) [V.
   have hpow : ∀ a : V, a ^ p = 1 := fun a => Subtype.ext (by
     rw [SubgroupClass.coe_pow, OneMemClass.coe_one]
     exact elemPow_eq_one_of_isElementaryAbelian (A := V) (a : P) a.2)
-  obtain ⟨e⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary hcomm hpow hV
+  obtain ⟨e⟩ := nonempty_mulEquiv_of_elementary hcomm hpow hV
   have hAut : Nat.card (MulAut V) = (p ^ 2 - 1) * (p ^ 2 - p) := by
     rw [CFSG.SectionRank.Ccomm.card_mulAut_eq_card_GL e, CFSG.SectionRank.Ccomm.card_GL_zmod]
     simp [Fin.prod_univ_succ]

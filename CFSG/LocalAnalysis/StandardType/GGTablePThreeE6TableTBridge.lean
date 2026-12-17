@@ -44,3 +44,19 @@ theorem e6TableTStmt_iff : E6TableTStmt ↔ ∀ v, E6TableTAt v :=
 end CFSG.StandardType.TablePThreeKG
 
 end
+
+namespace CFSG.StandardType.TablePThreeKG
+open CFSG
+open CFSG.Blueprint.Chevalley
+open Certificates.Data.E6TableT
+
+public theorem finite_classSet (l : List Vec) : (classSet l).Finite := by
+  have hrange : {v : Vec | v ∈ l} = Set.range (fun i : Fin l.length => l.get i) := by
+    ext v
+    constructor
+    · intro hv; obtain ⟨i, rfl⟩ := List.mem_iff_get.1 hv; exact ⟨i, rfl⟩
+    · rintro ⟨i, rfl⟩; exact List.get_mem ..
+  have hfin : ({v : Vec | v ∈ l}).Finite := by rw [hrange]; exact Set.finite_range _
+  exact Set.Finite.preimage List.ofFn_injective.injOn hfin
+
+end CFSG.StandardType.TablePThreeKG

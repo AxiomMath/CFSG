@@ -7,6 +7,7 @@ import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompAlgExcCore
 import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterFourSeitzBal2
 import CFSG.LocalAnalysis.StandardType.GGKGroupFusionSeitzExcComp
 import CFSG.RankThree.PartTwo.Sec11.KS11LieProofCent
+import CFSG.Shared.LieType.Simplicity.Exceptional
 
 public section
 
@@ -29,7 +30,7 @@ theorem exists_conj_of_hasNF_zero {F : Type} [Field F] [Finite F] (h2 : ringChar
     CFSG.LieType.SeitzGeneration.ExcWideThree.Parrott.D4Graph.exactNormalAut_eq_conj_of_charTwo
       h2 a
   refine ⟨g * d, ?_⟩
-  rw [CFSG.HardMathSupport.Lang.E6Descent.d4Graph_zero, mul_one, hd, ← map_mul]
+  rw [HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one, hd, ← map_mul]
 
 theorem exists_conj_or_exists_conj_mul_d4Graph {F : Type} [Field F] [Finite F]
     (h2 : ringChar F = 2) {x : MulAut (adjointGroup Tag.D4 F)}
@@ -148,7 +149,7 @@ theorem false_of_component_adjointGroup_G2_eight {F F' : Type} [Field F] [Finite
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hF'3 : 3 ≤ Nat.card F' := by rw [hF']; norm_num
   have hG2simple : IsSimpleGroup ↥(adjointGroup Tag.G2 F') :=
-    CFSG.LieType.SeitzGeneration.isSimpleGroup_adjointGroup_of_isQuasisimple
+    SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple
       (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_g2_of_three_le_card F' hF'3)
   have hsH : IsSimpleGroup ↥(fixSubgroup β) :=
     (MulEquiv.isSimpleGroup_congr eG).2 hG2simple
@@ -234,7 +235,7 @@ theorem exists_mulEquiv_projImage_slPi_of_eq_commutator {F K : Type} [Field F] [
         (CFSG.PGLModel.projImage (Sec4.glPi false 3 (2 ^ 3) K)) := by
     intro y
     have hycomm : Subgroup.inclusion hJ.1 y ∈ commutator ↥(fixSubgroup β) := by
-      rw [← CFSG.StandardType.ggCommutator_subgroupOf (fixSubgroup β)]
+      rw [← ggCommutator_subgroupOf (fixSubgroup β)]
       exact hJH ▸ y.2
     have himg : g y ∈ (commutator ↥(fixSubgroup β)).map φ.toMonoidHom :=
       Subgroup.mem_map_of_mem _ hycomm
@@ -367,7 +368,7 @@ theorem compAlgAtWith_d4Eight_graph {F : Type} [Field F] [Finite F] (hF : Nat.ca
         _ = β * (MulAut.conj s * β ^ j) := by group
         _ = (MulAut.conj s * β ^ j) * β := h1
         _ = MulAut.conj s * β ^ (j + 1) := by group
-    exact CFSG.mulAutConj_injective_of_center_eq_bot center_adjointGroup_eq_bot
+    exact conj_injective_of_center_bot center_adjointGroup_eq_bot
       (mul_right_cancel h2)
   rcases CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterFourSeitz2.graphFix_cases hF hβ3 hA
     with ⟨F', hF'f, hF'fin, hF'card, ⟨eG⟩⟩ | ⟨K, hKf, hKfin, hKcard, ⟨ePGU⟩⟩
@@ -394,7 +395,7 @@ theorem d4EightCompAlgOuter_of_trialityInnerPairs (hB : D4EightTrialityInnerPair
   rintro ⟨d, hv⟩ ⟨q, rfl⟩ hfield
   classical
   let F := ↥(TauCeti.ValidLieTypeIndex.fixedField ⟨.D 4 q, hv⟩)
-  have : Finite F := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField _
+  have : Finite F := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField _
   have : Fact q.p.Prime := ⟨q.prime_p⟩
   have hfieldD : fieldSize (.D 4 q) = q.p ^ q.exponent := TauCeti.PrimePower.card_def q
   have hq8 : q.p ^ q.exponent = 8 := hfieldD ▸ hfield

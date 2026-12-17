@@ -228,7 +228,7 @@ theorem parity (C : FamCtx K1 L2 S Zs (Fin 5)) (hpt : C.D.pt = 4)
     calc C.D.Vf (conjClosure Zs L2) (σ 4) = conjSub a' (C.D.Vf (conjClosure Zs L2) 4) :=
           (hσ 4).symm
       _ = conjSub a' (conjClosure Zs L2) := by rw [hV4]
-      _ = conjClosure Zs L2 := F7.conjSub_eq_of_mem_normalizer (C.hSV ha'S)
+      _ = conjClosure Zs L2 := SzVB.OddAux.conjSub_eq_of_mem_normalizer' (C.hSV ha'S)
       _ = C.D.Vf (conjClosure Zs L2) 4 := hV4.symm
   have hp : ∀ j : Fin 5, j ≠ 0 → j ≠ 4 → ∃ f : Bool, ∀ k : Fin 5, k ≠ 4 →
       xor (decide (σ 0 = k)) (decide (σ j = k)) =

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Recognition.St84.Gen.Sp4qAmalDefs
 
 import CFSG.Quasithin.Recognition.St84.Gen.L3qAmalCoord
 import CFSG.ClassicalGroups.PCoreSection
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -98,11 +99,6 @@ private theorem first_coord_eq_zero_of_conj (c : Sp4VertexCoord L S F) {b : ↥L
       Multiplicative.toAdd (c.γ x) 0 + 0 := by simpa using h1.symm
   exact add_left_cancel h2
 
-private theorem conj_eq_of_mul_eq {b x : G} (h : b * x = x * b) :
-    b * x * b⁻¹ = x := by
-  calc b * x * b⁻¹ = (x * b) * b⁻¹ := by rw [h]
-    _ = x := by rw [mul_assoc, mul_inv_cancel, mul_one]
-
 theorem Sp4VertexCoord.mem_centralizer_iff (c : Sp4VertexCoord L S F) (hSL : S ≤ L)
     (x : ↥(pCoreOf 2 L)) :
     (∀ s ∈ S, s * (x : G) = (x : G) * s) ↔
@@ -114,7 +110,7 @@ theorem Sp4VertexCoord.mem_centralizer_iff (c : Sp4VertexCoord L S F) (hSL : S �
       (c.mem_iff b).mpr ⟨1, by simpa [uOne] using congrArg Subtype.val hb⟩
     have hmat : (c.α b : Matrix (Fin 2) (Fin 2) F) = !![1, 1; 0, 1] := by
       simpa [uOne] using congrArg Subtype.val hb
-    exact second_coord_eq_zero_of_conj c hmat (conj_eq_of_mul_eq (h (b : G) hbS))
+    exact second_coord_eq_zero_of_conj c hmat (ClassicalInvolution.Q3.TL4.Z2W.conj_eq_of_comm (h (b : G) hbS))
   · intro hv s hs
     let sL : ↥L := ⟨s, hSL hs⟩
     obtain ⟨t, ht⟩ := (c.mem_iff sL).mp hs
@@ -170,11 +166,11 @@ theorem Sp4VertexCoord.mem_blockZ_iff (c : Sp4VertexCoord L S F)
     · obtain ⟨b, hb⟩ := c.surjective lOne
       have hmat : (c.α b : Matrix (Fin 2) (Fin 2) F) = !![1, 0; 1, 1] := by
         simpa [lOne] using congrArg Subtype.val hb
-      exact first_coord_eq_zero_of_conj c hmat (conj_eq_of_mul_eq (hcomm b))
+      exact first_coord_eq_zero_of_conj c hmat (ClassicalInvolution.Q3.TL4.Z2W.conj_eq_of_comm (hcomm b))
     · obtain ⟨b, hb⟩ := c.surjective uOne
       have hmat : (c.α b : Matrix (Fin 2) (Fin 2) F) = !![1, 1; 0, 1] := by
         simpa [uOne] using congrArg Subtype.val hb
-      exact second_coord_eq_zero_of_conj c hmat (conj_eq_of_mul_eq (hcomm b))
+      exact second_coord_eq_zero_of_conj c hmat (ClassicalInvolution.Q3.TL4.Z2W.conj_eq_of_comm (hcomm b))
   · rintro ⟨h1, h2⟩
     rw [blockZ, Subgroup.mem_inf]
     refine ⟨?_, Subgroup.mem_centralizer_iff.mpr ?_⟩

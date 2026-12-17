@@ -41,7 +41,7 @@ theorem involution_coset_normalizer_exact_two_power_point_index
       (Nat.card (pointRightCosetSpace H) - 1 = q * (k - 1) →
         ∀ S : Sylow 2 N, ∃ Q : Sylow 2 G, (Q : Subgroup G) = (S : Subgroup N).map N.subtype) := by
   intro M L U q k D T1' T Delta N
-  have hcomm := properStrongEmbeddingCommutingImages_holds G
+  have hcomm := ShultStronglyClosedTI.properStrongEmbeddingCommutingImages G
   have hR1 := smallerR1Full G
   have hpairRank := ((pairStabilizerRankOneTheorem_of_generation hgen) H z h beta hb).1
   obtain ⟨R⟩ : Nonempty (Sylow 2 ↥(localInvolutionPointHull z u ⊓ H)) := inferInstance

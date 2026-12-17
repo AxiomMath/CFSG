@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21r899C
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21r899Odd
 public import CFSG.LocalAnalysis.UniquenessCase.UC22S21r899Three
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -25,24 +27,11 @@ variable {G : Type} [Group G] [Finite G]
     (∀ s r : ℕ, Odd s → s ∣ n → r.Prime → r ∣ 2 ^ s - 1 → ¬ IsStronglyPEmbedded r D.M) →
     (∀ p ∈ D.sig, R899C2Open L n p) → False
 
-theorem uc22r899c2_four_pow_mod (k : ℕ) : 4 ^ k % 3 = 1 := by
-  rw [Nat.pow_mod]
-  simp
-
-theorem uc22r899c2_odd_of_three_dvd {n : ℕ} (h : 3 ∣ 2 ^ n + 1) : Odd n := by
-  rcases Nat.even_or_odd n with ⟨k, rfl⟩ | ho
-  · exfalso
-    have h1 : 2 ^ (k + k) = 4 ^ k := by rw [← two_mul, pow_mul]; norm_num
-    rw [h1] at h
-    have := uc22r899c2_four_pow_mod k
-    omega
-  · exact ho
-
 theorem uc22r899c2_not_three_dvd {n : ℕ} : ¬ 3 ∣ 2 ^ (2 * n) + 1 := by
   intro h
   have h1 : 2 ^ (2 * n) = 4 ^ n := by rw [pow_mul]; norm_num
   rw [h1] at h
-  have := uc22r899c2_four_pow_mod n
+  have := ggNbrLSideRSExc_four_pow_mod n
   omega
 
 theorem uc22r899c2_dvd_two_pow {p k : ℕ} (hp : p.Prime) (h : p ∣ 2 ^ (2 ^ k * p) + 1) :
@@ -91,7 +80,7 @@ theorem uc22r899c2_open {D : Data G} (hSg : UC6S846.SigmaStd D)
   by_cases hp3 : p = 3
   · subst hp3
     rcases hcong with ⟨hL2, hd⟩ | ⟨-, hd⟩
-    · exact Or.inl ⟨hL2, rfl, uc22r899c2_odd_of_three_dvd hd⟩
+    · exact Or.inl ⟨hL2, rfl, odd_of_three_dvd_two_pow_add_one hd⟩
     · exact absurd hd uc22r899c2_not_three_dvd
   by_cases hpn : p ∣ n
   · rcases hcong with ⟨hL2, hd⟩ | ⟨hSz, hd⟩

@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognitionCover
 import CFSG.Walter.Bender1970.S38.Basic
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderBasic
 public import CFSG.LocalAnalysis.ComponentClassification.Quasisimple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -21,42 +23,6 @@ open scoped Pointwise commutatorElement
 section FixedPoints
 
 variable {X : Type*} [Group X] [Finite X]
-
-theorem card_modEq_card_inf_centralizer {p : ℕ} [hp : Fact p.Prime] {x : X} (hx : x ^ p = 1)
-    {Y : Subgroup X} (hxY : x ∈ Subgroup.normalizer (Y : Set X)) :
-    Nat.card Y ≡ Nat.card (Y ⊓ Subgroup.centralizer ({x} : Set X) : Subgroup X) [MOD p] := by
-  classical
-  set R := Subgroup.zpowers x with hR
-  have hRY : R ≤ Subgroup.normalizer (Y : Set X) := Subgroup.zpowers_le.mpr hxY
-  let := Subgroup.conjMulDistribMulActionOfLeNormalizer R Y hRY
-  have hRp : IsPGroup p R := by
-    obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow hp.out).mp
-      (orderOf_dvd_of_pow_eq_one (show x ^ p ^ 1 = 1 by rw [pow_one]; exact hx))
-    exact IsPGroup.of_card (n := j) (by rw [Nat.card_zpowers, hj])
-  have hmod := hRp.card_modEq_card_fixedPoints Y
-  have hsmul : ∀ (r : R) (y : Y), ((r • y : Y) : X) = (r : X) * y * (r : X)⁻¹ := fun r y =>
-    Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe_explicit R Y hRY r y
-  let e : MulAction.fixedPoints R Y ≃
-      (Y ⊓ Subgroup.centralizer ({x} : Set X) : Subgroup X) :=
-    { toFun := fun y => ⟨((y : Y) : X), Subgroup.mem_inf.mpr ⟨(y : Y).2, by
-        rw [Subgroup.mem_centralizer_singleton_iff]
-        have h1 := congrArg Subtype.val (y.2 ⟨x, Subgroup.mem_zpowers x⟩)
-        rw [hsmul] at h1
-        calc ((y : Y) : X) * x = x * (y : Y) * x⁻¹ * x := by rw [h1]
-          _ = x * (y : Y) := by group⟩⟩
-      invFun := fun z => ⟨⟨z, (Subgroup.mem_inf.mp z.2).1⟩, fun r => by
-        apply Subtype.ext
-        rw [hsmul]
-        obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp r.2
-        have hc : Commute x (z : X) :=
-          (Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp z.2).2).symm
-        have hcj : Commute (x ^ j) (z : X) := hc.zpow_left j
-        rw [← hj]
-        change x ^ j * (z : X) * (x ^ j)⁻¹ = z
-        rw [hcj.eq, mul_inv_cancel_right]⟩
-      left_inv := fun y => rfl
-      right_inv := fun z => rfl }
-  rwa [Nat.card_congr e] at hmod
 
 end FixedPoints
 
@@ -73,13 +39,13 @@ theorem center_two_eq_one_of_psu3 (hLq : CFSG.Open.IsQuasisimple L)
   set O := goldschmidtOddCore L with hOdef
   have hOodd : Odd (Nat.card O) := by
     have := CFSG.pPrimeCore_coprime_card (p := 2) (G := L)
-    rw [hOdef, goldschmidtOddCore_eq_pPrimeCore]
+    rw [hOdef, EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local]
     exact Nat.coprime_two_left.mp this
   have hOZ : O ≤ Z := by
-    rcases Quasisimple.normal_le_center_or_eq_top hLq O with hle | htop
+    rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple hLq O with hle | htop
     · exact hle
     · exfalso
-      have h2 := LemmaX.two_dvd_card_of_isQuasisimple hLq
+      have h2 := LocalAnalysis.GLTheoremA.I113.two_dvd_card_of_quasisimple hLq
       rw [← Subgroup.card_top (G := L), ← htop] at h2
       exact (Nat.not_even_iff_odd.mpr hOodd) (even_iff_two_dvd.mpr h2)
   set ψ := QuotientGroup.mk' O with hψdef
@@ -113,16 +79,11 @@ theorem center_two_eq_one_of_psu3 (hLq : CFSG.Open.IsQuasisimple L)
   intro z hz k hk
   have hzQ : ψ z ∈ Subgroup.center (L ⧸ O) := hZQ' ▸ ⟨z, hz, rfl⟩
   rw [hbot, Subgroup.mem_bot, hψdef, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hzQ
-  exact eq_one_of_pow_two_pow_eq_one hOodd hzQ hk
+  exact eq_one_of_two_elem hOodd hzQ hk
 
 end Center
 
 section Sylow
-
-theorem card_map_eq_of_injOn {L M : Type*} [Group L] [Group M] (f : L →* M) {X : Subgroup L}
-    (h : ∀ s ∈ X, ∀ t ∈ X, f s = f t → s = t) : Nat.card (X.map f) = Nat.card X := by
-  rw [← SetLike.coe_sort_coe, Subgroup.coe_map, Nat.card_image_of_injOn h]
-  rfl
 
 theorem eq_four_or_eq_of_modEq {m : ℕ} (hdvd : m ∣ 64) (h4 : 4 ∣ m)
     (hmod : m ≡ 4 [MOD 5]) : m = 4 ∨ m = 64 := by
@@ -192,7 +153,7 @@ theorem psu34_sylow_facts (h32 : S_G32) (hLq : CFSG.Open.IsQuasisimple L)
   rw [← hPB] at hPc
   norm_num at hZc hPc hDc
   have hcardP : Nat.card PT = 64 := by
-    rw [← card_map_eq_of_injOn π hinj, ← hPbcoe]
+    rw [← card_map_eq_of_injOn' π hinj, ← hPbcoe]
     exact hPc
   set ZT := PT ⊓ Subgroup.centralizer (PT : Set L) with hZT
   have hmemZT : ∀ t ∈ PT, π t ∈ ZP → t ∈ ZT := by
@@ -217,7 +178,7 @@ theorem psu34_sylow_facts (h32 : S_G32) (hLq : CFSG.Open.IsQuasisimple L)
   have hinjZT : ∀ s ∈ ZT, ∀ t ∈ ZT, π s = π t → s = t := fun s hs t ht =>
     hinj s hs.1 t ht.1
   have hcardZT : Nat.card ZT = 4 := by
-    rw [← card_map_eq_of_injOn π hinjZT, hmapZT]
+    rw [← card_map_eq_of_injOn' π hinjZT, hmapZT]
     exact hZc
   have hPBnab : ¬ IsMulCommutative PB := by
     intro hab
@@ -258,7 +219,7 @@ theorem psu34_sylow_facts (h32 : S_G32) (hLq : CFSG.Open.IsQuasisimple L)
   have hrbNZ : rb ∈ Subgroup.normalizer (ZP : Set (L ⧸ Z)) :=
     normalizer_le_normalizer_inf_centralizer PB hrbN
   have hZPC : ZP ≤ Subgroup.centralizer ({rb} : Set (L ⧸ Z)) := by
-    have hmod := card_modEq_card_inf_centralizer hrb5 hrbNZ
+    have hmod := CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16h_card_modEq_card_inf_centralizer hrb5 hrbNZ
     rw [hZc] at hmod
     set m := Nat.card (ZP ⊓ Subgroup.centralizer ({rb} : Set (L ⧸ Z)) : Subgroup (L ⧸ Z))
       with hm
@@ -269,7 +230,7 @@ theorem psu34_sylow_facts (h32 : S_G32) (hLq : CFSG.Open.IsQuasisimple L)
     exact heq ▸ inf_le_right
   have hCPb : PB ⊓ Subgroup.centralizer ({rb} : Set (L ⧸ Z)) = ZP := by
     have hZle : ZP ≤ PB ⊓ Subgroup.centralizer ({rb} : Set (L ⧸ Z)) := le_inf inf_le_left hZPC
-    have hmod := card_modEq_card_inf_centralizer hrb5 hrbN
+    have hmod := CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16h_card_modEq_card_inf_centralizer hrb5 hrbN
     rw [hPc] at hmod
     have hdvd : Nat.card (PB ⊓ Subgroup.centralizer ({rb} : Set (L ⧸ Z)) : Subgroup _) ∣
         64 := hPc ▸ Subgroup.card_dvd_of_le inf_le_left
@@ -325,7 +286,7 @@ theorem psu34_sylow_facts (h32 : S_G32) (hLq : CFSG.Open.IsQuasisimple L)
       · rw [← hCPb]
         exact inf_le_inf_right _ hYBP
       · exact le_inf le_sup_right hZPC
-    have hmod := card_modEq_card_inf_centralizer hrb5 hrYB
+    have hmod := CFSG.LocalAnalysis.UniquenessCase.PartTwo.s16h_card_modEq_card_inf_centralizer hrb5 hrYB
     rw [hYC, hZc] at hmod
     have hdvd : Nat.card YB ∣ 64 := hPc ▸ Subgroup.card_dvd_of_le hYBP
     have h4 : 4 ∣ Nat.card YB := hZc ▸ Subgroup.card_dvd_of_le (le_sup_right : ZP ≤ YB)

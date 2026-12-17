@@ -81,13 +81,13 @@ theorem burnsideC137_card_autI_dvd
   have hOL : pCoreOf 2 L ≤ L ⊓ centralizer (U : Set G) :=
     le_inf (pCoreOf_le 2 L) ((le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 L).trans hLX)
       (hn.trans (normalizer_le_normalizer_pCoreOf 2 L)) (pCoreOf_isPGroup 2 L)).trans
-      (C124.pCoreOf_le_centralizer hred))
+      (H13.U3.pCoreOf_le_centralizer_of_reduced hred))
   have h2 : (pCoreOf 2 L).relIndex L = Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) := by
     have hR : (pCoreOf 2 L).subgroupOf L = CFSG.pCore 2 ↥L :=
       Subgroup.comap_map_eq_self_of_injective (Subgroup.subtype_injective L) _
     rw [Subgroup.relIndex, hR, Subgroup.index_eq_card]
   have h1 : Nat.card ↥(autI hU L) = (L ⊓ centralizer (U : Set G)).relIndex L :=
-    card_autOn_eq_relIndex hLU
+    AutOn.card_autOn_eq_relIndex hLU
   rw [h1, ← h2]
   exact Subgroup.relIndex_dvd_of_le_left L hOL
 

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusCentBlocks
 public import CFSG.LieType.SteinbergBREvenSymplecticThreeRank
 import CFSG.RankThree.PartOne.KC.SymplecticInnerPlaneAlt6
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -11,18 +12,6 @@ namespace CFSG.AGLEmbedding.ToralCensus
 open Module Polynomial CFSG.Assembly.LowTwoRank CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LieType.SteinbergBR.EvenSp (planeHom tGL planeHom_mem_statedSp det_of_mem_zpowers
   planeHom_injective tGL_pow_three tGL_ne_one)
-
-theorem card_eq_two_or_four_le (K : Type) [Field K] [Finite K] [CharP K 2] :
-    Nat.card K = 2 ∨ 4 ≤ Nat.card K := by
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  rw [Nat.card_eq_fintype_card, hn]
-  rcases Nat.lt_or_ge (n : ℕ) 2 with h | h
-  · left
-    rw [show (n : ℕ) = 1 by have := n.pos; omega, pow_one]
-  · right
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ (n : ℕ) := Nat.pow_le_pow_right (by norm_num) h
 
 section Torus
 
@@ -93,7 +82,7 @@ theorem perfectNoncycThreeIn_sesqUnitary_alt (hB : B.IsAlt) (hn : B.Nondegenerat
     rw [← map_pow, hy3, map_one]
   have hx1' : ψ (spPlaneHom s K (Pi.mulSingle ⟨0, by omega⟩ tGen)) ≠ 1 :=
     fun h => hx1 (hψ (h.trans (map_one ψ).symm))
-  rcases card_eq_two_or_four_le K with hK2 | hK4
+  rcases natCard_eq_two_or_four_le K with hK2 | hK4
   · rcases (show s = 2 ∨ 3 ≤ s by omega) with rfl | hs3
     · obtain ⟨e4⟩ := CFSG.RankThree.PartOne.nonempty_mulEquiv_sympFour hK2 hB hn (by omega)
       obtain ⟨hq, hodd⟩ := CFSG.RankThree.PartOne.derived_of_mulEquiv_sympFour e4

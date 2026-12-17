@@ -19,7 +19,7 @@ private theorem lr7sf_weyl_lift {G : Type} [Group G] {p : ℕ} [Fact p.Prime]
   have hle : M.toLin.weyl ≤ (ggAutomizer (L ⊔ K) Bs).map (ggLin (p := p) M.model) := by
     have hpar : M.toLin.weyl =
         (Subgroup.closure (M.simple '' Set.univ)).map (ggLin (p := p) M.model) := by
-      rw [show M.toLin.weyl = M.parabL Set.univ from rfl, ggQ2_parabL_eq_map]
+      rw [show M.toLin.weyl = M.parabL Set.univ from rfl, ggQ2fd_parabL_eq]
     rw [hpar]
     refine Subgroup.map_mono ?_
     refine (Subgroup.closure_le (ggAutomizer (L ⊔ K) Bs)).mpr ?_

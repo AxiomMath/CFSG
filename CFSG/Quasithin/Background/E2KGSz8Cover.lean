@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F7TwoInvSz
 public import CFSG.Quasithin.Background.A3StructureDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -9,21 +10,6 @@ namespace CFSG.Quasithin.E2
 
 open CFSG.GH74.Uniqueness.Bender
 open scoped commutatorElement
-
-private theorem three_le_card_of_mem {G : Type*} [Group G] {H : Subgroup G} [Finite H] {a b : G}
-    (ha : a ∈ H) (hb : b ∈ H) (ha1 : a ≠ 1) (hb1 : b ≠ 1) (hab : a ≠ b) : 3 ≤ Nat.card H := by
-  classical
-  have : Fintype H := Fintype.ofFinite H
-  have h1 : (1 : H) ∉ ({⟨a, ha⟩, ⟨b, hb⟩} : Finset H) := by
-    simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨fun h => ha1 (congrArg Subtype.val h).symm, fun h => hb1 (congrArg Subtype.val h).symm⟩
-  have h2 : (⟨a, ha⟩ : H) ∉ ({⟨b, hb⟩} : Finset H) := by
-    simp only [Finset.mem_singleton]
-    exact fun h => hab (congrArg Subtype.val h)
-  have hs : ({1, ⟨a, ha⟩, ⟨b, hb⟩} : Finset H).card = 3 := by
-    rw [Finset.card_insert_of_notMem h1, Finset.card_insert_of_notMem h2, Finset.card_singleton]
-  rw [← hs, Nat.card_eq_fintype_card]
-  exact Finset.card_le_univ _
 
 private theorem eq_of_mem_of_card_eq_four {G : Type*} [Group G] {H H' : Subgroup G} [Finite H]
     (hle : H' ≤ H) (h4 : Nat.card H = 4) {a b : G} (ha : a ∈ H') (hb : b ∈ H') (ha1 : a ≠ 1)

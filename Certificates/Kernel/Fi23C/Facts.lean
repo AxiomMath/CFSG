@@ -322,7 +322,7 @@ theorem uF_succ (f k y : Nat) : uF G (f + 1) k y =
     if k = 0 then y else (if tb G 92 k = 1 then tb G 39 else tb G 40) (uF G f (tb G 91 k) y) := by
   change nIf(Nat.beq k 0, y, strictN (uF G f (tb G 91 k) y) fun z =>
     nIf(Nat.beq (tb G 92 k) 1, tb G 39 z, tb G 40 z)) = _
-  rw [strictN_eq]
+  rw [CFSG.KS.QMdlK.strictN_q]
   by_cases h0 : k = 0
   · subst h0
     rfl
@@ -357,7 +357,7 @@ theorem uInvF_succ (f k x : Nat) : uInvF G (f + 1) k x =
 
 theorem cJ_eq (k x : Nat) : cJ G k x = uF G 31671 k (tb G 43 (uInvF G 31671 k x)) := by
   unfold cJ
-  rw [strictN_eq]
+  rw [CFSG.KS.QMdlK.strictN_q]
 
 noncomputable abbrev GS (s : Nat) : Nat := tb H 8 s
 

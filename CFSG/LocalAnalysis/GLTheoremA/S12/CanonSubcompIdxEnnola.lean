@@ -106,7 +106,7 @@ theorem canonLabel_n_odd_of_idxOver
           rw [hj1, mul_one] at hmj
           exact hmj
         have hE : Nat.card (GaloisField 2 2) = 2 ^ 2 :=
-          CFSG.StandardType.ChevTwo.card_galoisField_two (by norm_num)
+          RankThree.PartTwo.Sec13.KF135Chev2.card_galoisField_two (by norm_num)
         obtain ⟨ψ⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five
           (GaloisField 2 2) (Or.inl (by rw [hE]; norm_num))
         have hcan := Y10GInnLin.linLabelDict_of_ggLabelRigidInput hRig X lab 2 2
@@ -128,7 +128,7 @@ theorem canonLabel_n_odd_of_idxOver
       have hmj : m * j = 1 := Nat.pow_right_injective le_rfl hpoweq
       have hm1 : m = 1 := Nat.dvd_one.mp ⟨j, hmj.symm⟩
       have hE : Nat.card (GaloisField 2 1) = 2 ^ 1 :=
-        CFSG.StandardType.ChevTwo.card_galoisField_two (by norm_num)
+        RankThree.PartTwo.Sec13.KF135Chev2.card_galoisField_two (by norm_num)
       have hcard2 : Nat.card (GaloisField 2 1) = 2 := by rw [hE, pow_one]
       obtain ⟨e8⟩ :=
         CFSG.Adapters.CatalogueFieldBridges.nonempty_projectiveSL_four_mulEquiv_alternating_eight

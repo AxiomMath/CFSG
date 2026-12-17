@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L822R1
 public import CFSG.Sporadic.Recognition.M22MultiplierCert
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In2411Cover
 public import CFSG.Sporadic.SuzOddCore.Outer
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -32,7 +34,7 @@ theorem schurM22_holds :
       rw [hperf]; exact Subgroup.mem_top x
     rw [hbot, Subgroup.mem_bot] at hxt
     exact hx hxt
-  have hcen := CFSG.Sporadic.SuzOddCore.center_eq_bot_of_simple hnc
+  have hcen := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc
   have hZN : Subgroup.center X ≤ N := by
     intro z hz
     have hmem : e (QuotientGroup.mk z) ∈

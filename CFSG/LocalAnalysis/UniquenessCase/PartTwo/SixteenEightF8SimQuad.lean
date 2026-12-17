@@ -38,7 +38,7 @@ private theorem s16g_transpose_mul_eq_of_toBilin_eq {ι : Type} [Fintype ι] [De
   apply Matrix.toBilin'.injective
   rw [← Matrix.toBilin'_comp B g g]
   refine LinearMap.ext₂ fun x y => ?_
-  rw [LinearMap.BilinForm.comp_apply, Matrix.toLin'_apply, Matrix.toLin'_apply]
+  rw [LinearMap.BilinForm.comp_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply]
   exact h x y
 
 private theorem s16g_quad_eq_of_polar_smul {ι : Type} [Fintype ι] [DecidableEq ι] [Nonempty ι]

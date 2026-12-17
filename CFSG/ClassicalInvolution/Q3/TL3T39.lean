@@ -14,6 +14,7 @@ public import CFSG.ClassicalInvolution.Q3.TL3T37
 public import CFSG.ClassicalInvolution.Q3.TL4D1Dis
 public import CFSG.ClassicalInvolution.Q3.TL4Sep2FB
 public import CFSG.ClassicalInvolution.Q3.TL4SepAlphaB
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public section
 

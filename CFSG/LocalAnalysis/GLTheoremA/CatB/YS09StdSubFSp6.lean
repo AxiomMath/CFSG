@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.YS09StdSubF
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.Bridges
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -107,7 +109,7 @@ theorem psi6_injective : Function.Injective psi6 := by
   exact Multiplicative.toAdd.injective (key _ hm)
 
 theorem card_T6 : Nat.card (psi6.range) = 2 ^ 5 := by
-  rw [card_range_eq_of_injective psi6 psi6_injective, Nat.card_congr Multiplicative.toAdd,
+  rw [card_range_of_injective' psi6 psi6_injective, Nat.card_congr Multiplicative.toAdd,
     Nat.card_prod, Nat.card_prod, Nat.card_prod, Nat.card_prod, Nat.card_zmod]
   norm_num
 
@@ -159,7 +161,7 @@ theorem card_center_dvd_two_sp6two (hGA : CFSG.Open.GriessAllModelsStatement) {G
     (h : catalogIs (↥K ⧸ Subgroup.center ↥K) S9.isSp6two) :
     Nat.card (Subgroup.center ↥K) ∣ 2 := by
   obtain ⟨q, hv, hq2, ⟨e⟩⟩ := lieIndex_isSp6two h
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq2.trans (by norm_num))
   rcases CFSG.Models.lieModel_B 3 q hv e with hm | hm
   · rw [h1, h2] at hm

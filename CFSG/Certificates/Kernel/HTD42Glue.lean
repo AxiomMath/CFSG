@@ -50,6 +50,10 @@ public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofL364
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzOther
 public import CFSG.RankThree.PartTwo.Sec4.Item4Res6ProofSeitzRest
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434RowsProofSeitzSz
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -59,79 +63,15 @@ open CFSG.Quasithin CFSG.Open CFSG.AGLEmbedding.D4Two CFSG.KC.D4PlaneP CFSG.KC.H
 open CFSG.RankThree.PartTwo.Sec4.Item434D42 (lineGroup)
 open CFSG.AGLEmbedding.ChevOuter (Pr frobPow phiT phiT_pow_three phiT_ne_conj coe_phiT_pow
   toMat_frobPow rep_mul rep_wordP rep_ext rep_one rep_oneP wordAut)
-open CFSG.LocalAnalysis.GLTheoremA (card_sup_mul_card_inf_of_le_normalizer)
 open CFSG.LocalAnalysis.GLTheoremA.HTD42 (sup_zpowers_card_nine fixed_of_sup_zpowers)
-
-theorem mem_zpowers_cube {G : Type*} [Group G] {x y : G} (hx : x ^ 3 = 1)
-    (hy : y ∈ Subgroup.zpowers x) : y = 1 ∨ y = x ∨ y = x * x := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-  have h3 : x ^ ((3 : ℕ) : ℤ) = 1 := by rw [zpow_natCast]; exact hx
-  have hk := zpow_eq_zpow_emod k h3
-  have hr0 : 0 ≤ k % ((3 : ℕ) : ℤ) := Int.emod_nonneg k (by norm_num)
-  have hr3 : k % ((3 : ℕ) : ℤ) < 3 := Int.emod_lt_of_pos k (by norm_num)
-  rw [hk]
-  obtain ⟨r, hr⟩ : ∃ r : ℕ, k % ((3 : ℕ) : ℤ) = r := ⟨(k % ((3 : ℕ) : ℤ)).toNat, by omega⟩
-  rw [hr]
-  have hr' : r < 3 := by omega
-  interval_cases r
-  · left; simp
-  · right; left; simp
-  · right; right; simp [pow_two]
-
-theorem mem_sup_zpowers {G : Type*} [Group G] {A : Subgroup G} {ξ : G}
-    (hξ : ξ ∈ Subgroup.normalizer (A : Set G)) {x : G} (hx : x ∈ A ⊔ Subgroup.zpowers ξ) :
-    ∃ n ∈ A, ∃ k : ℤ, x = n * ξ ^ k := by
-  have hk : ∀ k : ℤ, ∀ n ∈ A, ξ ^ k * n * (ξ ^ k)⁻¹ ∈ A := fun k n hn =>
-    (Subgroup.mem_normalizer_iff.1 (zpow_mem hξ k) n).1 hn
-  let S : Subgroup G :=
-    { carrier := {x | ∃ n ∈ A, ∃ k : ℤ, x = n * ξ ^ k}
-      mul_mem' := by
-        rintro _ _ ⟨n, hn, k, rfl⟩ ⟨m, hm, l, rfl⟩
-        refine ⟨n * (ξ ^ k * m * (ξ ^ k)⁻¹), A.mul_mem hn (hk k m hm), k + l, ?_⟩
-        rw [zpow_add]
-        group
-      one_mem' := ⟨1, A.one_mem, 0, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨n, hn, k, rfl⟩
-        refine ⟨ξ ^ (-k) * n⁻¹ * (ξ ^ (-k))⁻¹, hk (-k) _ (A.inv_mem hn), -k, ?_⟩
-        group }
-  have hle : A ⊔ Subgroup.zpowers ξ ≤ S := by
-    refine sup_le (fun n hn => ⟨n, hn, 0, by simp⟩) ?_
-    rw [Subgroup.zpowers_le]
-    exact ⟨1, A.one_mem, 1, by simp⟩
-  exact hle hx
-
-theorem mem_normalizer_of_cube {G : Type*} [Group G] {A : Subgroup G} {ξ : G} (hc : ξ ^ 3 = 1)
-    (hcl : ∀ n ∈ A, ξ * n * ξ⁻¹ ∈ A) : ξ ∈ Subgroup.normalizer (A : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨hcl h, fun hm => ?_⟩
-  have h3 := hcl _ (hcl _ hm)
-  have e : ξ * (ξ * (ξ * h * ξ⁻¹) * ξ⁻¹) * ξ⁻¹ = h := by
-    calc _ = ξ ^ 3 * h * (ξ ^ 3)⁻¹ := by simp only [pow_three, mul_assoc, mul_inv_rev]
-      _ = h := by rw [hc, one_mul, inv_one, mul_one]
-  rwa [e] at h3
 
 theorem factorization_three (hA : Nat.card (MulAut lineGroup) = 3 * 211341312) :
     (Nat.card (MulAut lineGroup)).factorization 3 = 5 := by
   rw [hA]
   have h : (3 * 211341312 : ℕ) = 3 ^ 5 * 2609152 := by norm_num
   rw [h, Nat.factorization_mul (by norm_num) (by norm_num)]
-  simp only [Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same]
+  simp only [add_apply, Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same]
   rw [Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
-
-theorem conj_injective (hZ : Subgroup.center lineGroup = ⊥) :
-    Function.Injective (MulAut.conj : lineGroup →* MulAut lineGroup) := by
-  rw [injective_iff_map_eq_one]
-  intro g hg
-  have hgz : g ∈ Subgroup.center lineGroup := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have := congrArg (fun α : MulAut lineGroup => α z) hg
-    simp only [MulAut.conj_apply, MulAut.one_apply] at this
-    exact (mul_inv_eq_iff_eq_mul.1 this).symm
-  rw [hZ, Subgroup.mem_bot] at hgz
-  exact hgz
 
 theorem inv_fix {β : MulAut lineGroup} {z : lineGroup} (h : β z = z) : β⁻¹ z = z := by
   calc β⁻¹ z = β⁻¹ (β z) := by rw [h]
@@ -310,7 +250,7 @@ theorem fix_coset (hZ : Subgroup.center lineGroup = ⊥)
     rw [Subgroup.coe_mul, Units.val_mul, hf1, toMat_mulArr]
   have hnot : f2 ∉ Subgroup.zpowers f1 := by
     intro hmem
-    rcases mem_zpowers_cube hf1' hmem with h | h | h
+    rcases mem_zpowers_cases hf1' hmem with h | h | h
     · exact n2 (arr_eq_of_eq s2 size_oneArr hf2 h1 h)
     · exact n21 (arr_eq_of_eq s2 s1 hf2 hf1 h)
     · exact n2sq (arr_eq_of_eq s2 (size_mulArr _ _) hf2 hsq h)
@@ -345,7 +285,7 @@ theorem card_H (hZ : Subgroup.center lineGroup = ⊥)
         exact inf_le_left
       obtain ⟨p, -, hp⟩ := Subgroup.mem_map.1 (hle (Subgroup.mem_zpowers ξ))
       exact hout p hp.symm
-  have hmul := card_sup_mul_card_inf_of_le_normalizer (Subgroup.zpowers_le.2 hn)
+  have hmul := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (Subgroup.zpowers_le.2 hn)
   rw [hinf, mul_one, card_InnP hZ, hcZ] at hmul
   omega
 
@@ -397,7 +337,7 @@ theorem outerFix_of {ls es : List Nat}
   intro hZ hA α hout h3
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hc := wordAut_cube hL hcX
-  have hn := mem_normalizer_of_cube hc (conj_InnP hL hE hnA hnB)
+  have hn := mem_normalizer_of_pow_three hc (conj_InnP hL hE hnA hnB)
   have hH := card_H hZ hn hc (wordAut_outer hL hfX)
   let S : Sylow 3 (MulAut lineGroup) :=
     Sylow.ofCard (InnP ⊔ Subgroup.zpowers (wordAut xW)) (by rw [hH, factorization_three hA]; norm_num)
@@ -436,7 +376,7 @@ theorem outerFix_of {ls es : List Nat}
   refine ⟨F.map (MulEquiv.toMonoidHom g), ?_, ?_, ?_⟩
   · have hcommF : ∀ x ∈ F, ∀ y ∈ F, x * y = y * x := fun x hx y hy => by
       have := hF.1
-      exact CFSG.LocalAnalysis.GLTheoremA.comm_mem_of_isMulCommutative F hx hy
+      exact comm_mem_of_isMulCommutative F hx hy
     exact CFSG.LocalAnalysis.GLTheoremA.isElemAbelian_map_of_forall _ hgInj hcommF hF.2
   · rw [Subgroup.card_map_of_injective hgInj, hF9]
   · intro x hx

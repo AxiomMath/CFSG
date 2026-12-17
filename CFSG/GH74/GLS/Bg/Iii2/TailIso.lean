@@ -11,15 +11,9 @@ open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem exists_sylow_of_isSylowOf_top {T : Subgroup G} (h : IsSylowOf 2 T ⊤) :
-    ∃ S : Sylow 2 G, (S : Subgroup G) = T := by
-  have h' := isSylowOf_iff.1 h
-  refine ⟨h'.2.1.toSylow ?_, rfl⟩
-  rw [← Subgroup.relIndex_top_right]; exact h'.2.2
-
 theorem false_of_isolated (hG : IsKProperSimple G) {x : G} {T : Subgroup G} (E : ExtData G x T)
     (hiso : ∀ y ∈ T, IsConj x y → y = x) : False := by
-  obtain ⟨S, hS⟩ := exists_sylow_of_isSylowOf_top E.sylow
+  obtain ⟨S, hS⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe E.sylow
   have hxc : ∀ t ∈ (S : Subgroup G), t * x = x * t := fun t ht => by
     rw [hS] at ht
     exact Subgroup.mem_centralizer_singleton_iff.1 (E.le_cent ht)

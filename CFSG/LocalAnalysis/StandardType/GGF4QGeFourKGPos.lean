@@ -30,17 +30,6 @@ open CFSG.Open CFSG.Assembly CFSG.LieType.Universal CFSG.LieType.RootSystem
       | .S2 => GGTableBPosImage p Bs .POmegaMinus 4 f L ∧
           (GGTableBPosImage p Bs .PSU 6 f K ∨ GGTableBPosImage p Bs .POmegaMinus 4 f K)
 
-private theorem exists_weylAction_of_mem_roots' {U : Type*} [Group U] (D : UniversalRootDatum U)
-    (hdiv : D.divisible = ∅) {γ : Fin D.rank → ℤ} (hγ : γ ∈ D.roots) :
-    ∃ (w : (coxeterMatrix D.isFiniteType).Group) (i : Fin D.rank),
-      γ = weylAction D.isFiniteType w (Pi.single i 1) := by
-  change γ ∈ roots D.isFiniteType D.divisible at hγ
-  rw [roots, Set.mem_union, Set.mem_ofPred_eq, Set.mem_ofPred_eq] at hγ
-  rcases hγ with ⟨w, i, rfl⟩ | ⟨w, i, hi, rfl⟩
-  · exact ⟨w, i, rfl⟩
-  · rw [hdiv] at hi
-    simp at hi
-
 private theorem le_iSup_ggRankOneIn_of_tableBPos
     {G : Type} [Group G] {p : ℕ} {Bs X : Subgroup G} {A : Subgroup (MulAut ↥Bs)} {ι : Type}
     {M : CoxeterMatrix ι} (e : M.Group ≃* ↥A)
@@ -55,7 +44,7 @@ private theorem le_iSup_ggRankOneIn_of_tableBPos
   rw [MonoidHom.range_eq_map, ← hgen, ggSub]
   simp only [Subgroup.map_iSup]
   refine iSup₂_le fun γ hγ => ?_
-  obtain ⟨w, i, rfl⟩ := exists_weylAction_of_mem_roots' (ggU t n f).D hdiv hγ
+  obtain ⟨w, i, rfl⟩ := exists_weylAction_of_mem_roots (ggU t n f).D hdiv hγ
   have hlevi := hεlevi w i
   simp only [ggRootLevi] at hlevi
   refine le_trans (Subgroup.map_mono (le_sup_left : (ggU t n f).D.rootGroup

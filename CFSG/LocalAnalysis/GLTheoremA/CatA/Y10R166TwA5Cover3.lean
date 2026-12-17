@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166SUBlocks
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -36,9 +38,6 @@ private theorem coverLin_zero : coverLin (0 : Fin 4 → ZMod 3) = 0 := by
 private theorem coverLin_sum (v : Fin 4 → ZMod 3) : ∑ i, coverLin v i = 0 := by
   simp only [Fin.sum_univ_six, coverLin]
   abel
-
-private theorem zmod_three (a : ZMod 3) : a + a + a = 0 := by
-  fin_cases a <;> decide
 
 omit [Finite F] [CharP F 2] in
 private theorem omega_pow_val_add {ω : F} (hω3 : ω ^ 3 = 1) (a b : ZMod 3) :
@@ -218,7 +217,7 @@ noncomputable abbrev coverSubgroup (h : UnitaryFieldData 2 n F) {ω : F} (hω3 :
     rintro _ ⟨v, rfl⟩
     have h3v : v + v + v = 0 := by
       funext i
-      exact zmod_three (v i)
+      exact zmod_three_add_self (v i)
     have h3 : coverDiag h hω3 hωnorm hω1 v ^ 3 = 1 := by
       rw [show (3 : ℕ) = 2 + 1 by norm_num, pow_succ, pow_two]
       rw [← coverDiag_mul h hω3 hωnorm hω1 v v]
@@ -271,7 +270,7 @@ theorem coverSubgroup_elem (h : UnitaryFieldData 2 n F) {ω : F} (hω3 : ω ^ 3 
   · obtain ⟨v, rfl⟩ := hA
     have h3v : v + v + v = 0 := by
       funext i
-      exact zmod_three (v i)
+      exact zmod_three_add_self (v i)
     calc coverDiag h hω3 hωnorm hω1 v ^ 3
         = coverDiag h hω3 hωnorm hω1 v * coverDiag h hω3 hωnorm hω1 v *
             coverDiag h hω3 hωnorm hω1 v := by
@@ -308,14 +307,10 @@ private theorem coverLin_vB (i : Fin 6) :
     coverLin vB i = if i ∈ ({0, 1, 3} : Finset (Fin 6)) then 0 else 2 := by
   fin_cases i <;> simp [coverLin, vB] <;> decide
 
-private theorem zmod_val_zero : (0 : ZMod 3).val = 0 := rfl
-private theorem zmod_val_one : (1 : ZMod 3).val = 1 := rfl
-private theorem zmod_val_two : (2 : ZMod 3).val = 2 := rfl
-
 omit [Finite F] [CharP F 2] in
 theorem coverEntry_vx {ω : F} : coverEntry (ω := ω) vx = fun _ => ω := by
   funext i
-  rw [coverEntry, coverLin_vx, zmod_val_one, pow_one]
+  rw [coverEntry, coverLin_vx, val_one3, pow_one]
 
 omit [Finite F] [CharP F 2] in
 private theorem coverEntry_vA {ω : F} : coverEntry (ω := ω) vA =
@@ -324,7 +319,7 @@ private theorem coverEntry_vA {ω : F} : coverEntry (ω := ω) vA =
   rw [coverEntry, coverLin_vA]
   by_cases h : i ∈ ({0, 1, 2} : Finset (Fin 6))
   · simp [h]
-  · simp [h, zmod_val_one]
+  · simp [h, CFSG.val_one3]
 
 omit [Finite F] [CharP F 2] in
 private theorem coverEntry_vB {ω : F} : coverEntry (ω := ω) vB =
@@ -333,7 +328,7 @@ private theorem coverEntry_vB {ω : F} : coverEntry (ω := ω) vB =
   rw [coverEntry, coverLin_vB]
   by_cases h : i ∈ ({0, 1, 3} : Finset (Fin 6))
   · simp [h]
-  · simp [h, zmod_val_two]
+  · simp [h, CFSG.val_two3]
 
 
 open CFSG.Open CFSG.ClassicalGroups.UnitaryFlag CFSG.SeitzReduction.UnitaryPilot
@@ -432,7 +427,7 @@ noncomputable abbrev coverSubgroupE (h : UnitaryFieldData 2 n F) {ω : F} (hω3 
     rw [coverDiagE, eExp_add, coverDiag_mul, coverDiagE, coverDiagE]
   inv_mem' := by
     rintro _ ⟨v, rfl⟩
-    have h3v : v + v + v = 0 := by funext i; exact zmod_three (v i)
+    have h3v : v + v + v = 0 := by funext i; exact zmod_three_add_self (v i)
     have h3 : coverDiagE h hω3 hωnorm hω1 v ^ 3 = 1 := by
       rw [coverDiagE, show (3 : ℕ) = 2 + 1 by norm_num, pow_succ, pow_two]
       rw [← coverDiag_mul h hω3 hωnorm hω1 (eExp v) (eExp v)]
@@ -520,7 +515,7 @@ theorem coverSubgroupE_elem (h : UnitaryFieldData 2 n F) {ω : F} (hω3 : ω ^ 3
     have hA' : A = coverDiagE h hω3 hωnorm hω1 v := hv.symm
     rw [hA']
     change coverDiag h hω3 hωnorm hω1 (eExp v) ^ 3 = 1
-    have h3v : v + v + v = 0 := by funext i; exact zmod_three (v i)
+    have h3v : v + v + v = 0 := by funext i; exact zmod_three_add_self (v i)
     rw [show (3 : ℕ) = 2 + 1 by norm_num, pow_succ, pow_two]
     rw [← coverDiag_mul h hω3 hωnorm hω1 (eExp v) (eExp v)]
     rw [← coverDiag_mul h hω3 hωnorm hω1 (eExp v + eExp v) (eExp v)]

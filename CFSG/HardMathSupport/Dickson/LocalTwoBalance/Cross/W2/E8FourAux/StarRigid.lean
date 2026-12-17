@@ -31,7 +31,7 @@ variable {τ : Tag} {L : Type} [Field L] [IsAlgClosed L] {p : ℕ}
 theorem starSet_subset_Γ (S : LangSetup τ L p) (a : Fin τ.rank → Lˣ) : starSet S a ⊆ S.Γ := by
   rintro x ⟨i, -, hx⟩
   exact (inf_le_right : rationalSpan S.ρ S.Γ (rootCharHom a) i ≤ S.Γ)
-    (commutator_self_le_self _ hx)
+    (Subgroup.commutator_le_self _ hx)
 
 @[expose] def NoFrobeniusInnerOn (S : LangSetup τ L p) (X : Set (ModGL τ L)) : Prop :=
   ∀ (r f j : ℕ) [ExpChar L r], r.Prime → S.D.q = r ^ f → 0 < j → j < f →
@@ -62,7 +62,7 @@ theorem rigidOn_of_model (S : LangSetup τ L p) {K : Type} [Field K] [Finite K] 
       baseChangeGL (algebraMap K L) (Units.map (entrywiseHom σ.toRingHom) g) =
         Units.map (entrywiseHom σ') (baseChangeGL (algebraMap K L) g) := fun g => by
     have h1 : σ'.comp (algebraMap K L) = (algebraMap K L).comp σ.toRingHom := RingHom.ext hσ'ι
-    rw [units_map_entrywiseHom_eq_baseChangeGL_self, units_map_entrywiseHom_eq_baseChangeGL_self,
+    rw [Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL,
       baseChangeGL_baseChangeGL, baseChangeGL_baseChangeGL, h1]
   obtain ⟨z, hz⟩ : ∃ z : ModGL τ L, z = S.D.g0⁻¹ * baseChangeGL (algebraMap K L) y *
       Units.map (entrywiseHom σ') S.D.g0 := ⟨_, rfl⟩
@@ -143,9 +143,9 @@ theorem rigidOn_E8
     K).2.2 α
   have hQ : exactQ .E8 K ε = 1 := rfl
   refine ⟨(g : ModGL .E8 K) * rootDiagUnit .E8 a, σ, ?_, fun h => ?_⟩
-  · rw [map_mul, baseChangeGL_rootDiagUnit]
+  · rw [map_mul, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map]
     exact mul_mem (LieType.Chevalley.baseChangeGL_mem_adjointGroup _ g.2)
-      (torusGroup_le_adjointGroup' (rootDiagUnit_mem_torusGroup _))
+      (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup _))
   · rw [hα h, hQ, mul_one, inv_one, mul_one, mul_inv_rev]
     group
 

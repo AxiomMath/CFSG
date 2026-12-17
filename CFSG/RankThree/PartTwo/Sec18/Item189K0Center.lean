@@ -49,7 +49,7 @@ private theorem k0Center_ker_le_theta {L Z : Subgroup G} (_hZL : Z ≤ L)
     (hker : ∀ z : Z, z ∈ ρ.ker ↔ (z : G) ∈ inSubgroup (aschbacherSolvableCore 3) L) :
     ρ.ker ≤ aschbacherSolvableCore 3 ↥Z := by
   have hmax := (solvable_prime_complement_core_characterization (H := ↥Z) Nat.prime_three).2.2.2.1
-  obtain ⟨hθsol, hθ3⟩ := Sec6.theta_solvable_and_not_dvd L
+  obtain ⟨hθsol, hθ3⟩ := Sec4.Item422Proof.inSubgroup_theta_solvable_coprime L
   set ι : ρ.ker →* inSubgroup (aschbacherSolvableCore 3) L :=
     { toFun := fun z => ⟨((z : Z) : G), (hker z).mp z.2⟩
       map_one' := rfl
@@ -78,7 +78,7 @@ theorem nonempty_thetaQuot_equiv_residual_inf_centralizer {L D : Subgroup G}
           ↥(inSubgroup perfectResidual (L ⊓ Subgroup.centralizer (D : Set G)))
       ≃* ↥L ⧸ aschbacherSolvableCore 3 ↥L) := by
   set Z := inSubgroup perfectResidual (L ⊓ Subgroup.centralizer (D : Set G))
-  have hZL : Z ≤ L := (Sec6.inSubgroup_perfectResidual_le _).trans inf_le_left
+  have hZL : Z ≤ L := (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
   set ρ : ↥Z →* ↥L ⧸ aschbacherSolvableCore 3 ↥L :=
     (QuotientGroup.mk' (aschbacherSolvableCore 3 ↥L)).comp (Subgroup.inclusion hZL)
   have hcov := Sec6.le_residual_inf_centralizer_sup_theta hLp hD3 hDC
@@ -131,7 +131,7 @@ theorem K0Setting.isList46_imM (h46 : Sec4.Item4_6) (h : K0Setting G A B X M c)
   obtain ⟨b, hbB, hb1, hb3⟩ := h.exists_mem_B
   have hDC : Subgroup.zpowers b ≤ Sec4.thetaQuotCentralizer K :=
     (Subgroup.zpowers_le.mpr hbB).trans hB
-  have hD3 : IsPGroup 3 (Subgroup.zpowers b) := (CFSG.Open.isElemAbelian_zpowers hb3).isPGroup
+  have hD3 : IsPGroup 3 (Subgroup.zpowers b) := (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hb3).isPGroup
   have hKp : Group.IsPerfect K := CFSG.RankThree.PartTwo.isPerfect_of_mem_thetaComponentsIn hK
   have hKq := quasisimple_of_mem_thetaComponentsIn hK
   have hsub : ({b} : Set G) ⊆ ((Subgroup.zpowers b : Subgroup G) : Set G) :=
@@ -139,8 +139,8 @@ theorem K0Setting.isList46_imM (h46 : Sec4.Item4_6) (h : K0Setting G A B X M c)
   set J := inSubgroup perfectResidual
     (K ⊓ Subgroup.centralizer ((Subgroup.zpowers b : Subgroup G) : Set G))
   have hJb : J ≤ Subgroup.centralizer ({b} : Set G) :=
-    (Sec6.inSubgroup_perfectResidual_le _).trans (inf_le_right.trans (Subgroup.centralizer_le hsub))
-  have hJp : Group.IsPerfect J := Sec6.isPerfect_inSubgroup_perfectResidual _
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans (inf_le_right.trans (Subgroup.centralizer_le hsub))
+  have hJp : Group.IsPerfect J := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
   have hJq := Sec6.isQuasisimple_residual_inf_centralizer hKp hKq hD3 hDC
   have h1 := Sec14.Ronan148H.isList46_of_perfect_le_centralizer h46 h.thm4 hb3 hb1 hJb hJp hJq
   obtain ⟨e1⟩ := nonempty_thetaQuot_equiv_residual_inf_centralizer hKp hKq hD3 hDC

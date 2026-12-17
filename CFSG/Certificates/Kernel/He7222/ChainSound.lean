@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.He7222.Chain
 public import Mathlib.Data.Nat.Bitwise
 import CFSG.Certificates.Kernel.OrbRow.LevelSound
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -16,26 +18,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Prim CFSG.KC.OrbRow CFSG.KS.PF
   (j = 0 → ptR m R 0 = b ∧ T.getD 0 0 = idn) ∧
   (0 < j → pg w m (T.getD j 0) b = ptR m R j ∧ ∃ g < G.length, ∃ par < j,
     T.getD j 0 = pcomp n w m (G.getD g 0) (T.getD par 0))
-
-theorem bIf_iff (c t e : Bool) : Bool.rec (motive := fun _ => Bool) e t c = true ↔
-    (c = true ∧ t = true) ∨ (c = false ∧ e = true) := by
-  cases c <;> simp
-
-theorem testBit_false_of_land {s p : ℕ} (h : Nat.land s (Nat.shiftLeft 1 p) = 0) :
-    s.testBit p = false := by
-  have h' : (s &&& 2 ^ p) = 0 := by
-    rw [← Nat.one_mul (2 ^ p), ← Nat.shiftLeft_eq]
-    exact h
-  have := congrArg (fun x => Nat.testBit x p) h'
-  simp only [Nat.testBit_land, Nat.testBit_two_pow_self, Bool.and_true, Nat.zero_testBit] at this
-  exact this
-
-theorem testBit_lor_one (s p q : ℕ) :
-    (Nat.lor s (Nat.shiftLeft 1 p)).testBit q = (s.testBit q || decide (p = q)) := by
-  have e : Nat.lor s (Nat.shiftLeft 1 p) = (s ||| 2 ^ p) := by
-    rw [← Nat.one_mul (2 ^ p), ← Nat.shiftLeft_eq]
-    rfl
-  rw [e, Nat.testBit_lor, Nat.testBit_two_pow]
 
 theorem treeW_cons (n w m idn : ℕ) (G : List ℕ) (k b : ℕ) (R T : List ℕ) (t : ℕ) (L : List ℕ)
     (j seen : ℕ) : treeW n w m idn G k b R T (t :: L) j seen =
@@ -79,7 +61,7 @@ theorem treeW_sound {n w m idn : ℕ} {G : List ℕ} {k b : ℕ} {R T : List ℕ
     intro j seen hL hj _ h
     have hT : T.length ≤ j := List.drop_eq_nil_iff.mp hL.symm
     have h' : Nat.beq j (lenS R) = true := h
-    rw [lenS_eq] at h'
+    rw [OrbRow.cent_lenS] at h'
     have hjR := Nat.eq_of_beq_eq_true h'
     refine ⟨by omega, fun i hi hi' => absurd hi' (by omega)⟩
   | cons t L ih =>
@@ -104,11 +86,11 @@ theorem treeW_sound {n w m idn : ℕ} {G : List ℕ} {k b : ℕ} {R T : List ℕ
     obtain ⟨hfresh, hcase, hrest⟩ := h
     have hpt : ptR m R j = Nat.land (getS R j) m := by rw [ptR, getS_eq]
     have hnew : seen.testBit (ptR m R j) = false := by
-      rw [hpt]; exact testBit_false_of_land (Nat.eq_of_beq_eq_true hfresh)
+      rw [hpt]; exact land_pow_eq_zero (Nat.eq_of_beq_eq_true hfresh)
     have hseen' : ∀ p, (Nat.lor seen (Nat.shiftLeft 1 (Nat.land (getS R j) m))).testBit p = true ↔
         ∃ i < j + 1, ptR m R i = p := by
       intro p
-      rw [testBit_lor_one, Bool.or_eq_true, hseen p, decide_eq_true_iff, ← hpt]
+      rw [PcReach.testBit_lor_shift, Bool.or_eq_true, hseen p, decide_eq_true_iff, ← hpt]
       constructor
       · rintro (⟨i, hi, hip⟩ | hp)
         · exact ⟨i, by omega, hip⟩
@@ -153,7 +135,7 @@ theorem treeK_sound {n w m idn : ℕ} {G : List ℕ} {b : ℕ} {R T : List ℕ}
   obtain ⟨⟨h0, h1⟩, -⟩ := hall i (Nat.zero_le _) hi
   refine ⟨h0, fun hi0 => ?_⟩
   obtain ⟨hp, g, hg, par, hpar, he⟩ := h1 hi0
-  exact ⟨hp, g, by rw [← lenS_eq]; exact hg, par, hpar, he⟩
+  exact ⟨hp, g, by rw [← OrbRow.cent_lenS]; exact hg, par, hpar, he⟩
 
 @[expose] def SchAt (n w m : ℕ) (G : List ℕ) (b : ℕ) (R T Ref Nn S : List ℕ) (q : ℕ) : Prop :=
   Nat.land (Ref.getD q 0) m < R.length ∧ Nn.getD q 0 < R.length ∧
@@ -174,7 +156,7 @@ theorem schW_sound {n w m : ℕ} {G : List ℕ} {b : ℕ} {R T Ref Nn S : List �
     intro q hL hq h
     have hT : S.length ≤ q := List.drop_eq_nil_iff.mp hL.symm
     have h' : bAnd(Nat.beq q (lenS Ref), Nat.beq q (lenS Nn)) = true := h
-    rw [bAnd_iff, lenS_eq, lenS_eq] at h'
+    rw [bAnd_iff, OrbRow.cent_lenS, OrbRow.cent_lenS] at h'
     have h1 := Nat.eq_of_beq_eq_true h'.1
     have h2 := Nat.eq_of_beq_eq_true h'.2
     exact ⟨by omega, by omega, fun i hi hi' => absurd hi' (by omega)⟩
@@ -198,7 +180,7 @@ theorem schW_sound {n w m : ℕ} {G : List ℕ} {b : ℕ} {R T Ref Nn S : List �
     rw [schW_cons] at h
     simp only [strictB_eqP, bAnd_iff] at h
     obtain ⟨hj, hj', hg, hc, hb, he, hrest⟩ := h
-    simp only [Nat.blt_eq, lenS_eq, getS_eq] at hj hj' hg he
+    simp only [Nat.blt_eq, OrbRow.cent_lenS, getS_eq] at hj hj' hg he
     have hc' : canonK n w m (n * w) s = true := hc
     obtain ⟨h2, h3, hall⟩ := ih (q + 1) hL' hqS hrest
     refine ⟨h2, h3, fun i hi hiS => ?_⟩

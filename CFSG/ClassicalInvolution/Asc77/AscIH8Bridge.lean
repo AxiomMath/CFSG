@@ -79,34 +79,12 @@ section Transfer
 
 variable {K G : Type} [Group K] [Group G] {ψ : K →* G}
 
-theorem ih8_perfect_conjSub {R : Subgroup K} (hR : R ≤ ⁅R, R⁆) (g : K) :
-    conjSub g R ≤ ⁅conjSub g R, conjSub g R⁆ := by
-  unfold conjSub
-  rw [← Subgroup.map_commutator]
-  exact Subgroup.map_mono hR
-
-theorem ih8_mem_normalizer_of_conjSub_eq {H : Subgroup K} {g : K} (h : conjSub g H = H) :
-    g ∈ Subgroup.normalizer (H : Set K) := by
-  have h' : conjSub g⁻¹ H = H := by
-    conv_lhs => rw [← h]
-    exact conjSub_inv_conjSub g H
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    have := conj_mem_conjSub (n := g) hy
-    rwa [h] at this
-  · intro hy
-    have := conj_mem_conjSub (n := g⁻¹) hy
-    rw [h'] at this
-    simpa [mul_assoc] using this
-
 theorem ih8_mem_normalizer_of_map (hker : ψ.ker ≤ Subgroup.center K) {R : Subgroup K}
     (hR : R ≤ ⁅R, R⁆) {g : K}
     (hg : ψ g ∈ Subgroup.normalizer ((R.map ψ : Subgroup G) : Set G)) :
     g ∈ Subgroup.normalizer (R : Set K) := by
   apply ih8_mem_normalizer_of_conjSub_eq
-  apply ih8_eq_of_map_eq ψ hker (ih8_perfect_conjSub hR g) hR
+  apply RouteD.eq_of_map_eq_of_perfect ψ hker (conjSub_le_commutator hR g) hR
   rw [show Subgroup.map ψ (conjSub g R) = conjSub (ψ g) (R.map ψ) from
     map_conj_eq_conjSub_map ψ g R]
   exact conjSub_eq_of_mem_normalizer hg

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcReeClass
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalSetup
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieF4Gen
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -120,7 +122,7 @@ theorem residualMem_t
     fun g hg => mem_cent_iff.2 (mem_centralizer_singleton_iff.1 (mem_inf.1 hg).2)
   obtain ⟨hR₁s, hR₁nc⟩ := isSimpleGroup_rankOneGroupOne hm hK
   have hR₁Γ : rankOneGroupOne K m ≤ F4.reeGamma K m := hR₁C.trans inf_le_left
-  have hR'perf := commutator_subgroupOf_of_perfect hR₁Γ (commutator_eq_self_of_simple hR₁nc)
+  have hR'perf := commutator_subgroupOf_self hR₁Γ (commutator_eq_of_simple hR₁nc)
   have hR'C : (rankOneGroupOne K m).subgroupOf (F4.reeGamma K m) ≤
       cent (⟨sylowL m K 1, ht⟩ : F4.reeGamma K m) := fun r hr =>
     hmemC _ (hR₁C (mem_subgroupOf.1 hr))
@@ -232,7 +234,7 @@ theorem residualMem_t
     hmemC _ (hR₁C hnR)
   have hDcomm : (⟨fam m K 4 1, hQΓ (hQ4 1)⟩ : F4.reeGamma K m) ∈
       ⁅cent (⟨sylowL m K 1, ht⟩ : F4.reeGamma K m), cent ⟨sylowL m K 1, ht⟩⁆ := by
-    have h1 := Exc.conj_mem_commutator_self hnC (hBcomm 1)
+    have h1 := conj_mem_commutator_self hnC (hBcomm 1)
     have e : (⟨fam m K 4 1, hQΓ (hQ4 1)⟩ : F4.reeGamma K m) =
         ⟨weylOne K, hnΓ⟩ * ⟨fam m K 2 1, hQΓ (hQ2' 1)⟩ * (⟨weylOne K, hnΓ⟩ : F4.reeGamma K m)⁻¹ :=
       Subtype.ext (weylOne_conj_fam (n := 2) (n' := 4) (by decide) 1).symm
@@ -258,7 +260,7 @@ theorem residualMem_t
     have hwX : (⟨_, hQΓ (hQ8 (1 / ((g : K) ^ 2 ^ m + 1)))⟩ : F4.reeGamma K m) ∈
         oUpperTwo (cent (⟨sylowL m K 1, ht⟩ : F4.reeGamma K m)) ⊔
           ⁅cent (⟨sylowL m K 1, ht⟩ : F4.reeGamma K m), cent ⟨sylowL m K 1, ht⟩⁆ :=
-      mem_sup_right (hHcomm _)
+      Subgroup.mem_sup_right (hHcomm _)
     have e : (⟨fam m K 8 1, hQΓ (hQ8 1)⟩ : F4.reeGamma K m) =
         ⟨_, hTΓ⟩ * ((⟨_, hQΓ (hQ8 (1 / ((g : K) ^ 2 ^ m + 1)))⟩ : F4.reeGamma K m) *
           (⟨_, hTΓ⟩ : F4.reeGamma K m)⁻¹ *

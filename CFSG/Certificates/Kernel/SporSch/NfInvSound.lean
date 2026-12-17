@@ -45,7 +45,7 @@ theorem nfInv4_sound {w kS BP NS CH NR NL NT BT NQ BQ : Nat} {PS PSI LR Ts LT PT
   have f2 : fld(F, nat_lit 32, nat_lit 65535) = F / 2 ^ (16 * 2) % 65536 := Tab.fld16 F 32
   have f3 : fld(F, nat_lit 48, nat_lit 65535) = F / 2 ^ (16 * 3) % 65536 := Tab.fld16 F 48
   intro x hx
-  simp only [strictN_val]
+  simp only [QMdlK.strictN_q]
   rw [f0, f1, f2, f3, hE, hI 0 (by norm_num) x hx]
   set a := (levT n S base 0 (F / 2 ^ (16 * 0) % 65536))⁻¹ ⟨x, hx⟩
   rw [hI 1 (by norm_num) _ a.2]

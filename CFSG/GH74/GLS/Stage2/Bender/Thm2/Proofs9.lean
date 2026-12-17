@@ -6,6 +6,8 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm2.Stmt9
 public import CFSG.GH74.GLS.Stage2.Signalizer.Prop47
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.GroupTheory.LocalCores.Layer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GH74.GLS.Stage2.Local.Basic
 
 public section
 
@@ -51,7 +53,7 @@ theorem fstar_chain (h : IG_5_12) {p : ℕ} (hp : p.Prime) {W : Subgroup G} (hW 
     by_cases hEq : Y = W
     · rw [← hEq]
       exact hY
-    · have hlt : Y < W ⊓ normalizer (Y : Set G) := lt_inf_normalizer_of_lt hp hW (lt_of_le_of_ne hYW hEq)
+    · have hlt : Y < W ⊓ normalizer (Y : Set G) := lt_inf_normalizer_of_lt' hp hW (lt_of_le_of_ne hYW hEq)
       have hY1 := fstar_up h hp hY hlt.le inf_le_right (hW.to_le inf_le_left)
       exact ih _ hlt inf_le_left hY1
 
@@ -139,7 +141,7 @@ theorem no_component_of_Em_bot {N : Subgroup G} (Y' : Subgroup ↥N)
   have hc2 := CFSG.LocalCores.isComponent_map_mulEquiv e hcomp
   have hlayer : layer ↥(N ⊓ centralizer (Y : Set G)) = ⊥ := by
     have := hE
-    rw [Em_def', Subgroup.map_eq_bot_iff, Subgroup.ker_subtype] at this
+    rw [Final.Thm4.Em_eq, Subgroup.map_eq_bot_iff, Subgroup.ker_subtype] at this
     exact le_bot_iff.mp this
   have hle := CFSG.LocalCores.component_le_layer hc2
   rw [hlayer] at hle
@@ -190,7 +192,7 @@ theorem prop_9_14c_of (h : Lemma9_15) : Prop9_14c := by
   rcases h G z k S M p ctx Q hQ with ha | ⟨-, -, -, hrank⟩
   · exact ha X hXQ hX hz
   · exfalso
-    have h3 := three_le_pRank_S ctx.ctx
+    have h3 := Final.Thm4.three_le_pRank_S ctx.ctx
     omega
 
 end CFSG.GH74.GLS.Stage2.Bender.Thm2

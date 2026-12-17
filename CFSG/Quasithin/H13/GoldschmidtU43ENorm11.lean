@@ -36,13 +36,13 @@ theorem card_Nbar_ne_168 : Nat.card S.Nbar ≠ 168 := by
     rw [hφ, ← map_pow, hr1, map_one]
   have hσ : (MulAut.toPerm ↥MK φ) ^ 7 ^ 1 = 1 := by
     rw [pow_one, ← map_pow, hφ7, map_one]
-  have hmod := Equiv.Perm.card_compl_support_modEq (p := 7) (n := 1) hσ
+  have hmod := Equiv.Perm.card_compl_supportFinset_modEq (p := 7) (n := 1) hσ
   set Fm : Subgroup ↥MK := MonoidHom.eqLocus φ.toMonoidHom (MonoidHom.id ↥MK) with hFm
-  have hfix : (MulAut.toPerm ↥MK φ).supportᶜ.card = Nat.card Fm := by
+  have hfix : (MulAut.toPerm ↥MK φ).supportFinsetᶜ.card = Nat.card Fm := by
     rw [Nat.card_eq_fintype_card, Fintype.card_subtype]
     congr 1
     ext x
-    simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not, Finset.mem_filter,
+    simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not, Finset.mem_filter,
       Finset.mem_univ, true_and]
     exact Iff.rfl
   rw [hfix, Fintype.card_eq_nat_card, hMKc] at hmod

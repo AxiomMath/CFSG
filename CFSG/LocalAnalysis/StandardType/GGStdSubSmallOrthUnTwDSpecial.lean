@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallOrthUnTwDFixed
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallOrthUnSpecial
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -136,7 +138,7 @@ theorem innerConcl_of_special_four (S : FourData Q p A) (h4 : 4 ≤ Nat.card K)
       congrArg Subtype.val (LinearEquiv.congr_fun (MonoidHom.mem_ker.mp hg) ⟨u, hu⟩)
     have hgz : (g : V ≃ₗ[K] V) ∈ Subgroup.zpowers a := by
       refine hE.A_cent g g.2 fun d hd => ?_
-      exact commute_of_fix_orbit hx hh (hcomm g g.2) hgU (commutator_self_le _ (hX hd))
+      exact commute_of_fix_orbit hx hh (hcomm g g.2) hgU (Subgroup.commutator_le_self _ (hX hd))
     by_contra hg1
     have hg1' : (g : V ≃ₗ[K] V) ≠ 1 := fun e => hg1 (Subtype.ext e)
     have hgp : (g : V ≃ₗ[K] V) ^ p = 1 := S.elem.2 _ g.2

@@ -3,6 +3,10 @@ module
 public import CFSG.RankThree.PartOne.KF.LayerCover
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.CoprimeFactorization
 public import CFSG.Adapters.ProjectiveSpecialLinear
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -87,7 +91,7 @@ theorem exists_layerCore_of_cover [Finite G] {p : ℕ} {A L : Subgroup G} {c : G
       have := Subgroup.mem_normalizer_iff.1 (hS₁n hgA₀) s
       exact ⟨_, this.1 hs, rfl⟩
     intro g hg
-    exact mem_normalizer_of_conj_mem (hconj g hg) (fun y hy => by
+    exact mem_normalizer_of_both (hconj g hg) (fun y hy => by
       have := hconj g⁻¹ ((A ⊓ L).inv_mem hg) y hy
       simpa using this)
   have hcn : ∀ y ∈ S₁', c * y * c⁻¹ = y ∧ c⁻¹ * y * c = y := by
@@ -101,7 +105,7 @@ theorem exists_layerCore_of_cover [Finite G] {p : ℕ} {A L : Subgroup G} {c : G
     · rw [mul_assoc, h1]
       group
   have hcnorm : c ∈ Subgroup.normalizer (S₁' : Set G) :=
-    mem_normalizer_of_conj_mem (fun y hy => by rw [(hcn y hy).1]; exact hy)
+    mem_normalizer_of_both (fun y hy => by rw [(hcn y hy).1]; exact hy)
       (fun y hy => by rw [(hcn y hy).2]; exact hy)
   have hAn : A ≤ Subgroup.normalizer (S₁' : Set G) :=
     hA.trans (sup_le (Subgroup.zpowers_le.2 hcnorm) hAL)
@@ -123,11 +127,11 @@ theorem exists_layerCore_of_cover [Finite G] {p : ℕ} {A L : Subgroup G} {c : G
     exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 (hp.dvd_of_dvd_pow hd))
   have hSS : ⁅S, A⁆ = S :=
     CFSG.RankThreeEvenClassification.Helpers.coprime_commutator_idempotent p hp A S₁' hAp hcop hAn
-  obtain ⟨e1⟩ := exists_centerQuotient_mulEquiv eK.symm
+  obtain ⟨e1⟩ := nonempty_center_quot_mulEquiv eK.symm
   obtain ⟨e2⟩ := exists_centerQuotientEquiv_perfectResidual_centralizer hε hq hb'p hbMp hbb
   refine ⟨K, hkL.symm, isQuasisimple_of_mulEquiv eK hKEq, ?_, hAK,
     ⟨S, hSle.trans hS₁'K, hSne, hSp, hSA, hSS.symm⟩, ⟨e1.trans e2⟩⟩
-  rw [← card_center_mulEquiv eK]
+  rw [← card_center_congr eK]
   exact not_dvd_card_center_perfectResidual_centralizer hε hq hb'p hbMp hbb hp hKz
 
 end CFSG.RankThree.PartOne

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_15Common
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_15OuterGen
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -19,7 +20,7 @@ theorem exists_e_of_four [Finite G] {E : Subgroup G} (hE4 : IsFourSubgroup E) {z
   obtain ⟨e, heE, he⟩ : ∃ e ∈ E, e ≠ 1 ∧ e ≠ z := by
     by_contra h'
     push Not at h'
-    have h2 : Nat.card E ≤ 2 := card_le_two_of_forall_eq (a := z) fun b hb => by
+    have h2 : Nat.card E ≤ 2 := ComponentClassification.CatFactsSp4.card_le_two_of_forall (u := z) fun b hb => by
       by_cases hb1 : b = 1
       · exact Or.inl hb1
       · exact Or.inr (h' b hb hb1)
@@ -31,7 +32,7 @@ theorem exists_e_of_four [Finite G] {E : Subgroup G} (hE4 : IsFourSubgroup E) {z
   have hzz : z * z = 1 := by
     have := hE4.1.2 z hz
     rwa [sq] at this
-  have hcomm : e * z = z * e := isElemAbelian_mul_comm hE4.1 heE hz
+  have hcomm : e * z = z * e := IsElemAbelian.comm hE4.1 heE hz
   refine ⟨e, heE, he.1, he.2, hee, hcomm, ?_⟩
   have hle : Subgroup.closure ({z, e} : Set G) ≤ E := by
     rw [Subgroup.closure_le]
@@ -129,7 +130,7 @@ theorem centralizer_inf_eq_zpowers (h : Lv2513 N t zK) (F : K33Facts N.K)
     exists_odd_normalized_of_two hf.sylow hCX hXC htC₁ hf.t_sq hf.t_ne_one hSC'
   have hΓ : IsGamma M Gt := hf.gammaU.isGamma
   obtain ⟨htup, -⟩ := N.tuple_of_overgroup hΓ hf.H_le
-  have hOle : O ≤ oddCoreIn Gt := le_oddCoreIn' (hOC.trans hCX) hXO hOodd
+  have hOle : O ≤ oddCoreIn Gt := SBd14.le_oddCoreIn_of_normalizer (hOC.trans hCX) hXO hOodd
   have hO1 : O = ⊥ := by
     rw [eq_bot_iff]
     intro y hy

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6B4C
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.Y6B4X1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -64,7 +65,7 @@ theorem y6b_E_le_normalizer_M3 (c : Ctx5 G L) (hH : F33Hyp c.s c.e) (hF : c.Fact
 
 theorem y6b_card_W (c : Ctx5 G L) (hH : F33Hyp c.s c.e) (hF : c.Facts5)
     (hRT : c.s.R ≠ c.s.T) : Nat.card ↥(y6bW c) = 256 := by
-  have h := y6e_card_sup_mul_inf (H := y6bE c) (N := M3 c.s)
+  have h := ComponentClassification.GrSLit.GrS4.card_sup_mul_inf_eq_mul_of_normalizes (H := y6bE c) (K := M3 c.s)
     (y6b_E_le_normalizer_M3 c hH hF hRT)
   rw [y6b_E_inf_M3 c hH hRT, y6b_card_E c hH hRT, y6e_card_M3 c hH] at h
   have hF8 : Nat.card ↥(c.s.fr.F) = 8 := by simpa using (y54_F_isE3 hH).2

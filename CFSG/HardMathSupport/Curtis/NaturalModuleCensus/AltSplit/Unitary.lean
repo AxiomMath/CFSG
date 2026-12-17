@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltSplit.Core
 public import CFSG.LieType.Steinberg.CentralExt.UnitaryRankOneLast
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

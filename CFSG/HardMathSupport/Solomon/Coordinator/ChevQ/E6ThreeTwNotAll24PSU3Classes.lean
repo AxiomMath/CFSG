@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwCompUnitary
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -22,14 +24,6 @@ section Abstract
 
 variable {G H : Type*} [Group G] [Group H]
 
-theorem twIsConj_map_iff (e : G ≃* H) {a b : G} : IsConj (e a) (e b) ↔ IsConj a b :=
-  ⟨fun h => by simpa using e.symm.toMonoidHom.map_isConj h,
-    fun h => e.toMonoidHom.map_isConj h⟩
-
-theorem twIsConj_inv {a b : G} (h : IsConj a b) : IsConj a⁻¹ b⁻¹ := by
-  obtain ⟨c, rfl⟩ := isConj_iff.1 h
-  exact isConj_iff.2 ⟨c, conj_inv.symm⟩
-
 theorem twIsConj_apply_of_cube_inner
     (hR : ∀ x y : G, x ^ 3 = 1 → y ^ 3 = 1 → x ≠ 1 → y ≠ 1 → IsConj x x⁻¹ → IsConj y y⁻¹ →
       IsConj x y)
@@ -43,19 +37,19 @@ theorem twIsConj_apply_of_cube_inner
     · rw [h1, map_one]
     · refine hR x (ψ x) hx hψ3 h1 ((MulEquiv.map_ne_one_iff ψ).2 h1) hr ?_
       rw [← map_inv]
-      exact (twIsConj_map_iff ψ).2 hr
-  · have hr' : ¬ IsConj (ψ x) (ψ x)⁻¹ := fun h => hr ((twIsConj_map_iff ψ).1 (by rwa [map_inv]))
+      exact (isConj_map_iff ψ).2 hr
+  · have hr' : ¬ IsConj (ψ x) (ψ x)⁻¹ := fun h => hr ((isConj_map_iff ψ).1 (by rwa [map_inv]))
     refine (hN x (ψ x) hx hψ3 hr hr').resolve_right fun h => hr ?_
     obtain ⟨g, hg⟩ := hψ
     have h2 : IsConj x (ψ (ψ x)) := by
       have h' : IsConj (ψ x)⁻¹ (ψ (ψ x)) := by
         rw [← map_inv]
-        exact (twIsConj_map_iff ψ).2 h
-      have h'' := twIsConj_inv h
+        exact (isConj_map_iff ψ).2 h
+      have h'' := isConj_inv h
       rw [inv_inv] at h''
       exact h''.trans h'
     have h3 : IsConj (ψ x) x := by
-      have h' := (twIsConj_map_iff ψ).2 h2
+      have h' := (isConj_map_iff ψ).2 h2
       rw [hg] at h'
       exact h'.trans (isConj_iff.2 ⟨g⁻¹, by group⟩)
     exact (h.trans h3).symm
@@ -129,12 +123,6 @@ theorem twDet_eq_of_mul_eq_diagonal {A P L : Matrix (Fin 3) (Fin 3) F} {e : Fin 
   rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_diagonal, Fin.prod_univ_three,
     mul_comm A.det] at h
   exact mul_left_cancel₀ hP h
-
-theorem twMul_submatrix_eq {A P : Matrix (Fin 3) (Fin 3) F} {e : Fin 3 → F}
-    (hAP : A * P = P * diagonal e) (τ : Equiv.Perm (Fin 3)) :
-    A * P.submatrix id τ = P.submatrix id τ * diagonal (e ∘ τ) := by
-  rw [← Matrix.submatrix_diagonal_equiv, ← Matrix.submatrix_mul _ _ _ _ _ τ.bijective, ← hAP,
-    Matrix.submatrix_mul _ _ _ _ _ Function.bijective_id, Matrix.submatrix_id_id]
 
 theorem twAdj_submatrix_mul (hF : UnitaryFieldData p n F) {P : Matrix (Fin 3) (Fin 3) F}
     (hPu : (P.map hF.bar)ᵀ * P = 1) (τ : Equiv.Perm (Fin 3)) :
@@ -275,7 +263,7 @@ theorem twExists_unitary_mul_eq_smul_diagonal (hF : UnitaryFieldData p n F)
     have hcyc : HasCyclicVec3 A := hasCyclicVec3_iff.2 ⟨_, linearIndependent_cyclic_of_mul_eq hP
       hAP (linearIndependent_cyclic_diagonal h01 h02 h12)⟩
     exact absurd ((hcyc.det_eq hA3).symm.trans hdet) hu
-  have hAP' := twMul_submatrix_eq hAP τ
+  have hAP' := mul_submatrix hAP τ
   have hPu' := twAdj_submatrix_mul hF hPu τ
   have he0 := twPow_three_eq_of_mul_eq_diagonal hPu' hA3 hAP' 0
   refine ⟨P.submatrix id τ, (e ∘ τ) 0, hPu', he0, ?_⟩
@@ -529,19 +517,19 @@ theorem psu3_order_three_fixed_of_cube_inner
   obtain ⟨⟨hr, hn, -⟩, K, _, _, hK, ⟨e⟩⟩ := hG
   have hF : UnitaryFieldData r n K := ⟨hr, hn, by rw [hK, ← pow_mul, mul_comm]⟩
   have hR : ∀ x y : G, x ^ 3 = 1 → y ^ 3 = 1 → x ≠ 1 → y ≠ 1 → IsConj x x⁻¹ → IsConj y y⁻¹ →
-      IsConj x y := fun x y hx hy hx1 hy1 hxr hyr => (twIsConj_map_iff e).1
+      IsConj x y := fun x y hx hy hx1 hy1 hxr hyr => (isConj_map_iff e).1
     (twIsConj_of_isConj_inv hF hQ (by rw [← map_pow, hx, map_one])
       (by rw [← map_pow, hy, map_one]) ((MulEquiv.map_ne_one_iff e).2 hx1)
-      ((MulEquiv.map_ne_one_iff e).2 hy1) (by rw [← map_inv]; exact (twIsConj_map_iff e).2 hxr)
-      (by rw [← map_inv]; exact (twIsConj_map_iff e).2 hyr))
+      ((MulEquiv.map_ne_one_iff e).2 hy1) (by rw [← map_inv]; exact (isConj_map_iff e).2 hxr)
+      (by rw [← map_inv]; exact (isConj_map_iff e).2 hyr))
   have hN : ∀ x y : G, x ^ 3 = 1 → y ^ 3 = 1 → ¬ IsConj x x⁻¹ → ¬ IsConj y y⁻¹ →
       IsConj x y ∨ IsConj x⁻¹ y := fun x y hx hy hxr hyr => by
     rcases twIsConj_or_of_not_isConj_inv hF hQ (a := e x) (b := e y)
       (by rw [← map_pow, hx, map_one]) (by rw [← map_pow, hy, map_one])
-      (by rw [← map_inv, twIsConj_map_iff]; exact hxr)
-      (by rw [← map_inv, twIsConj_map_iff]; exact hyr) with h | h
-    · exact Or.inl ((twIsConj_map_iff e).1 h)
-    · exact Or.inr ((twIsConj_map_iff e).1 (by rwa [map_inv]))
+      (by rw [← map_inv, isConj_map_iff]; exact hxr)
+      (by rw [← map_inv, isConj_map_iff]; exact hyr) with h | h
+    · exact Or.inl ((isConj_map_iff e).1 h)
+    · exact Or.inr ((isConj_map_iff e).1 (by rwa [map_inv]))
   obtain ⟨j, hj⟩ := isConj_iff.1 (twIsConj_apply_of_cube_inner hR hN ψ hψ hp)
   exact ⟨j, hj.symm⟩
 

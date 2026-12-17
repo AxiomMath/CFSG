@@ -5,6 +5,12 @@ public import CFSG.LocalAnalysis.EvenBN.U5.CaseBBasic
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3B6Four
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.CoprimeProduct
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3M1Nine
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Nilpotent
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -41,24 +47,11 @@ theorem Hyp.sec39e_I₁_le_normalizer_A₃ (hd : d.Hyp) : d.I₁ ≤ normalizer 
 theorem Hyp.sec39e_I₁_le_normalizer_A₁ (hd : d.Hyp) : d.I₁ ≤ normalizer (d.A₁ : Set G) :=
   fun _i hi => hd.normalizer_B₁_le_normalizer_A₁ (hd.I_le_normalizer_B₁ (d.I₁_le_I hi)).1
 
-theorem sec39e_eq_bot_of_odd {X : Subgroup G} (h2 : IsPGroup 2 X) (ho : Odd (Nat.card X)) :
-    X = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.1 h2
-  rw [hk] at ho
-  have hk0 : k = 0 := by
-    by_contra hk0
-    exact (Nat.not_even_iff_odd.2 ho) (by
-      rw [Nat.even_pow]
-      exact ⟨even_two, hk0⟩)
-  rw [hk0, pow_zero] at hk
-  exact Subgroup.eq_bot_of_card_eq X hk
-
 theorem Hyp.sec39e_fpf (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) {a : G}
     (ha : a ∈ d.A₃) (hfix : ∀ i ∈ d.I₁, i * a * i⁻¹ * a⁻¹ ∈ d.A₁) : a ∈ d.A₁ := by
   by_contra hna
   have hNF : ∀ x ∈ d.A₃, x ∈ normalizer (d.F : Set G) := fun x hx =>
-    hd.FA₃_le_normalizer_F hGMS (mem_sup_right hx)
+    hd.FA₃_le_normalizer_F hGMS (Subgroup.mem_sup_right hx)
   have key : ∀ a' ∈ d.A₃, ∀ i ∈ d.I₁, i * a' * i⁻¹ * a'⁻¹ ∈ d.A₁ := by
     intro a' ha' i hi
     by_cases h1 : a' ∈ d.A₁
@@ -70,9 +63,9 @@ theorem Hyp.sec39e_fpf (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hy
         rw [← hF_A₃]; exact mem_inf.2 ⟨proj_eq_one_iff.1 e, ha⟩)
       have hpa'1 : proj d.F ⟨a', hNF a' ha'⟩ ≠ 1 := fun e => h1 (by
         rw [← hF_A₃]; exact mem_inf.2 ⟨proj_eq_one_iff.1 e, ha'⟩)
-      obtain ⟨g, hg, hga⟩ := hd.exists_AB_conj hGMS (proj_mem_bar (mem_sup_right ha))
-        (proj_mem_bar (mem_sup_right ha')) hpa1 hpa'1
-      obtain ⟨n, hnN, rfl⟩ := exists_proj_of_mem_bar hg
+      obtain ⟨g, hg, hga⟩ := hd.exists_AB_conj hGMS (proj_mem_bar (Subgroup.mem_sup_right ha))
+        (proj_mem_bar (Subgroup.mem_sup_right ha')) hpa1 hpa'1
+      obtain ⟨n, hnN, rfl⟩ := G2.ModCoset.exists_proj_of_mem_bar hg
       have hpn : proj d.F ⟨i, hiN⟩ * proj d.F n * (proj d.F ⟨i, hiN⟩)⁻¹ = proj d.F n := by
         rw [← map_inv, ← map_mul, ← map_mul]
         have : (⟨i, hiN⟩ * n * ⟨i, hiN⟩⁻¹ : normalizer (d.F : Set G)) = n :=
@@ -127,7 +120,7 @@ theorem Hyp.sec39e_fpf (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hy
     hd.mem_B₃_of_commutator_mem_A₁ (hd.I_le_normalizer_B₁ (d.I₁_le_I hi))
       fun a' ha' => key a' ha' i hi
   have h2 : IsPGroup 2 d.I₁ := IsPGroup.to_le hd.isPGroup_B₃ (fun i hi => hI i hi)
-  have hbot : d.I₁ = ⊥ := sec39e_eq_bot_of_odd h2
+  have hbot : d.I₁ = ⊥ := eq_bot_of_two_group_odd h2
     (Odd.of_dvd_nat d.odd_card_I (Subgroup.card_dvd_of_le d.I₁_le_I))
   apply hd.centralizer_I₁_ne_top
   rw [hbot]
@@ -224,7 +217,7 @@ theorem Hyp.sec39e_B₆_eq (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : 
   obtain ⟨c, hc, e, he, rfl⟩ :=
     CFSG.LocalAnalysis.EvenBN.TwoF4.exists_mul_inf_centralizer_commutator
       (hd.sec39e_I₁_le_normalizer_B₆ hGMS)
-      (CFSG.LocalAnalysis.EvenBN.TwoF4.isSolvable_of_isPGroup Nat.prime_two d.isPGroup_B₆)
+      (isSolvable_of_isPGroup Nat.prime_two d.isPGroup_B₆)
       (coprime_card_of_odd hodd d.isPGroup_B₆) hs
   have hcB : c ∈ d.B₆ := (mem_inf.1 hc).1
   have hfix : ∀ i ∈ d.I₁, i * c * i⁻¹ = c := fun i hi => by
@@ -347,7 +340,7 @@ theorem Hyp.sec39e_le_or_le (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd :
   · exact Or.inl hYD
   · right
     have hF := sec39e_F_le_D hZ
-    obtain ⟨y, hyY, hyD⟩ := IsConcreteLE.not_le_iff_exists.1 hYD
+    obtain ⟨y, hyY, hyD⟩ := not_le_iff_exists_mem_notMem.1 hYD
     obtain ⟨x₀, hx₀, rfl⟩ : ∃ x₀ ∈ d.D, y = d.t * x₀ := by
       rcases hd.sec39e_B₆_eq hGMS hF (hYB hyY) with h | h
       · exact absurd h hyD
@@ -395,7 +388,7 @@ omit [Finite G] in
 theorem sec39e_mem_of_comm_mem {A : Subgroup G} {s s' : G} (hs : s ∈ normalizer (A : Set G))
     (hs' : s' ∈ normalizer (A : Set G)) (h : s * s' * s⁻¹ * s'⁻¹ ∈ A) :
     (s * s')⁻¹ * (s' * s) ∈ A := by
-  have h1 := proj_mul_comm_of_commutator_mem (A := A) (x := ⟨s, hs⟩) (y := ⟨s', hs'⟩) h
+  have h1 := G2.ModCoset.proj_comm_of_commutator_mem (Z := A) (x := ⟨s, hs⟩) (y := ⟨s', hs'⟩) h
   have h2 : proj A (⟨s, hs⟩ * ⟨s', hs'⟩) = proj A (⟨s', hs'⟩ * ⟨s, hs⟩) := by
     rw [map_mul, map_mul]
     exact h1
@@ -407,8 +400,8 @@ theorem sec39e_comm_cancel {A : Subgroup G} {x w t s : G}
     (hx : x ∈ normalizer (A : Set G)) (hw : w ∈ normalizer (A : Set G))
     (ht : t ∈ normalizer (A : Set G)) (hs : s ∈ normalizer (A : Set G)) (hxwt : x = w * t)
     (h1 : x * s * x⁻¹ * s⁻¹ ∈ A) (h2 : s * w * s⁻¹ * w⁻¹ ∈ A) : s * t * s⁻¹ * t⁻¹ ∈ A := by
-  have c1 := proj_mul_comm_of_commutator_mem (A := A) (x := ⟨x, hx⟩) (y := ⟨s, hs⟩) h1
-  have c2 := proj_mul_comm_of_commutator_mem (A := A) (x := ⟨s, hs⟩) (y := ⟨w, hw⟩) h2
+  have c1 := G2.ModCoset.proj_comm_of_commutator_mem (Z := A) (x := ⟨x, hx⟩) (y := ⟨s, hs⟩) h1
+  have c2 := G2.ModCoset.proj_comm_of_commutator_mem (Z := A) (x := ⟨s, hs⟩) (y := ⟨w, hw⟩) h2
   have hpx : proj A ⟨x, hx⟩ = proj A ⟨w, hw⟩ * proj A ⟨t, ht⟩ := by
     rw [← map_mul]
     congr 1
@@ -492,7 +485,7 @@ theorem Hyp.sec39e_center_le_F (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (h
     exact one_mem _
   obtain ⟨y, hy, a, ha, hz'⟩ := hd.exists_of_mem_FB₃ hzFB
   have haB : ∀ b ∈ d.A₃, b ∈ d.B₆ := fun b hb =>
-    hd.FB₃_le_B₆ hGMS (mem_sup_right (d.A₃_le_B₃ hb))
+    hd.FB₃_le_B₆ hGMS (Subgroup.mem_sup_right (d.A₃_le_B₃ hb))
   rcases hz' with rfl | rfl
   · have haA₁ : a ∈ d.A₁ := by
       refine mem_A₁_of_commute d ha fun b hb => ?_
@@ -510,7 +503,7 @@ theorem Hyp.sec39e_center_le_F (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (h
     apply hd.t_not_mem_centralizer_F hGMS
     have hta : d.t * a ∈ centralizer (d.F : Set G) := by
       refine mem_centralizer_iff.2 fun f hf => ?_
-      have h1 := hzc f (hd.FB₃_le_B₆ hGMS (mem_sup_left hf))
+      have h1 := hzc f (hd.FB₃_le_B₆ hGMS (Subgroup.mem_sup_left hf))
       have h2 : f * y = y * f := hd.F_comm hGMS f hf y hy
       have : y * (f * (d.t * a)) = y * ((d.t * a) * f) := by
         calc y * (f * (d.t * a)) = (y * f) * (d.t * a) := by group
@@ -550,7 +543,7 @@ theorem Hyp.sec39e_le_F_of_comm (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (
   · exfalso
     apply hd.sec39e_not_B₆_le hGMS
     intro s hs
-    have hw : y * a ∈ d.F ⊔ d.A₃ := mul_mem (mem_sup_left hy) (mem_sup_right ha)
+    have hw : y * a ∈ d.F ⊔ d.A₃ := mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right ha)
     have hwN : y * a ∈ normalizer (d.F : Set G) := hd.FA₃_le_normalizer_F hGMS hw
     have hxwt : y * (d.t * a) = (y * a) * d.t := by
       have hta : a * d.t = d.t * a := hd.comm_t (d.A₃_le_P.trans d.P_le_L ha)
@@ -586,8 +579,8 @@ theorem sec39e_conj_pred {B F : Subgroup G} {g : G} (hg : g ∈ normalizer (B : 
     (hY : F ≤ Y ∧ Y ≤ B ∧ ElemAbMod F Y) :
     F ≤ Y.map (MulAut.conj g).toMonoidHom ∧ Y.map (MulAut.conj g).toMonoidHom ≤ B ∧
       ElemAbMod F (Y.map (MulAut.conj g).toMonoidHom) := by
-  have hF : F.map (MulAut.conj g).toMonoidHom = F := map_conj_eq_of_mem_normalizer hgF
-  have hB : B.map (MulAut.conj g).toMonoidHom = B := map_conj_eq_of_mem_normalizer hg
+  have hF : F.map (MulAut.conj g).toMonoidHom = F := map_conj_eq_of_mem_normalizer' hgF
+  have hB : B.map (MulAut.conj g).toMonoidHom = B := map_conj_eq_of_mem_normalizer' hg
   refine ⟨?_, ?_, ?_⟩
   · calc F = F.map (MulAut.conj g).toMonoidHom := hF.symm
       _ ≤ Y.map (MulAut.conj g).toMonoidHom := Subgroup.map_mono hY.1
@@ -606,16 +599,16 @@ theorem Hyp.sec39e_card_B₆ (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd 
     refine le_antisymm (sup_le (hd.sec39e_D_le_B₆ hGMS) (zpowers_le.2
       (hd.FB₃_le_B₆ hGMS d.t_mem_FB₃))) fun s hs => ?_
     rcases hd.sec39e_B₆_eq hGMS hF hs with h | ⟨x, hx, rfl⟩
-    · exact mem_sup_left h
-    · exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left hx)
+    · exact Subgroup.mem_sup_left h
+    · exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left hx)
   have hinf : d.D ⊓ zpowers d.t = ⊥ := by
     refine eq_bot_iff.2 fun x hx => ?_
     obtain ⟨k, hk⟩ := mem_zpowers_iff.1 (mem_inf.1 hx).2
-    rcases zpow_eq_one_or_eq_of_mul_self hd.t_mul_t k with h1 | h1
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hd.t_mul_t k with h1 | h1
     · rw [← hk, h1]
       exact one_mem _
     · exact absurd (h1 ▸ hk ▸ (mem_inf.1 hx).1) (hd.sec39e_t_not_mem_D hGMS hZ hS)
-  have := CFSG.LocalAnalysis.EvenBN.Common.card_sup_mul_card_inf_eq htD
+  have := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf htD
   rw [hsup, hinf, Subgroup.card_bot, mul_one, hd.card_zpowers_t] at this
   rw [this, mul_comm]
 

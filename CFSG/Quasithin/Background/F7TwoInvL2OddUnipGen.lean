@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.PSL2Table.Tori
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,11 +15,11 @@ variable {K : Type} [Field K]
 theorem weyl_conj_unip (t : K) :
     weyl * unip t * weyl⁻¹ =
       SpecialLinearGroup.transvection (Fin.zero_lt_one.ne' : (1 : Fin 2) ≠ 0) (-t) := by
-  apply SL_ext <;> simp [mul_apply_SL, Matrix.adjugate_fin_two, SpecialLinearGroup.transvection_coe]
+  apply SL_ext_entries <;> simp [sl_mul_apply, Matrix.adjugate_fin_two, SpecialLinearGroup.transvection_coe]
 
 theorem transvection_zero_one (c : K) :
     SpecialLinearGroup.transvection (Fin.zero_lt_one.ne : (0 : Fin 2) ≠ 1) c = unip c := by
-  apply SL_ext <;> simp [SpecialLinearGroup.transvection_coe]
+  apply SL_ext_entries <;> simp [SpecialLinearGroup.transvection_coe]
 
 theorem mem_unipotent_iff_exists_unip {x : PSL(2, K)} :
     x ∈ unipotent K ↔ ∃ t : K, x = mk (unip t) := by
@@ -26,7 +27,7 @@ theorem mem_unipotent_iff_exists_unip {x : PSL(2, K)} :
   · rintro ⟨A, ⟨h10, h00, h11⟩, rfl⟩
     refine ⟨(A : Matrix (Fin 2) (Fin 2) K) 0 1, ?_⟩
     congr 1
-    apply SL_ext <;> simp [h10, h00, h11]
+    apply SL_ext_entries <;> simp [h10, h00, h11]
   · rintro ⟨t, rfl⟩
     exact mk_unip_mem_unipotent t
 
@@ -69,8 +70,8 @@ theorem psl2_nonabelian : ∃ x y : PSL(2, K), x * y ≠ y * x := by
   rw [splitWeyl, ← map_mul, ← map_mul, mk_eq_mk_iff] at h
   rcases h with h | h
   · have := congrArg (fun A : SL(2, K) => (A : Matrix (Fin 2) (Fin 2) K) 0 0) h
-    simp [mul_apply_SL] at this
+    simp [sl_mul_apply] at this
   · have := congrArg (fun A : SL(2, K) => (A : Matrix (Fin 2) (Fin 2) K) 0 0) h
-    simp [mul_apply_SL, neg_apply_SL] at this
+    simp [sl_mul_apply, neg_apply_SL] at this
 
 end CFSG.Quasithin.F7Two

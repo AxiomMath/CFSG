@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.B6Defs
 public import CFSG.Quasithin.Background.B2Thompson
 public import CFSG.Quasithin.Background.D2Params
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -91,3 +92,20 @@ universe u in
 end Internal2
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.MS09
+open CFSG.Open
+open CFSG.Quasithin
+open CFSG.LieType.BorelTits
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {G₁ : Subgroup G} {G₂ : Subgroup G} {T : Subgroup G} {V : Subgroup G} {M₂ : Subgroup G}
+
+public theorem conjClosure_le_T (h : D11Hyp G₁ G₂ T V M₂) (hVR₂ : V ≤ pCoreOf 2 G₂) :
+    conjClosure V G₂ ≤ T :=
+  (conjClosure_le fun _g hg v hv =>
+    (Subgroup.mem_normalizer_iff.mp (le_normalizer_pCoreOf 2 G₂ hg) v).mp (hVR₂ hv)).trans
+    (pCoreOf_le_of_isSylowTwoOf h.sylow₂)
+
+end CFSG.Quasithin.MS09

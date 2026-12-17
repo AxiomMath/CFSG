@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.Timmesfeld75.Config
 public import CFSG.CGT.Timmesfeld75.StrongClosure
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -26,7 +27,7 @@ theorem dihedral_central_of_even_order_mem {x y : G} (hx : x * x = 1) (hy : y * 
   have hzinv : ((x * y) ^ m)⁻¹ = (x * y) ^ m := inv_eq_of_mul_eq_one_right hzz
   have hxz : x * (x * y) ^ m = (x * y) ^ m * x := by
     have h1 : x * (x * y) ^ m * x⁻¹ = (x * y) ^ m := by
-      rw [← conj_pow, left_invol_inverts hx hy, inv_pow, hzinv]
+      rw [← conj_pow, dihedral_conj hx hy, inv_pow, hzinv]
     exact mul_inv_eq_iff_eq_mul.1 h1
   have hxw : x * (x * y) = y := by rw [← mul_assoc, hx, one_mul]
   have hyz : y * (x * y) ^ m = (x * y) ^ m * y := by
@@ -45,7 +46,7 @@ theorem dihedral_central_of_even_order_mem {x y : G} (hx : x * x = 1) (hy : y * 
       show 2 * k = m by omega, hzinv, hyz]
   · left
     refine ⟨(x * y) ^ (k + 1), Subgroup.pow_mem _ hw (k + 1), ?_⟩
-    have h1 := inv_pow_mul_mul_pow_of_inverts (left_invol_inverts hx hy) (k + 1)
+    have h1 := inv_pow_mul_mul_pow_of_inverts (dihedral_conj hx hy) (k + 1)
     calc y * (x * y) ^ m = (x * y)⁻¹ * x * (x * y) ^ m := by rw [← invol_eq_inv_mul_mul hy]
       _ = (x * y)⁻¹ * ((x * y) ^ m * x) := by rw [mul_assoc, hxz]
       _ = (x * y)⁻¹ * (x * y) ^ m * x := (mul_assoc _ _ _).symm
@@ -62,8 +63,8 @@ theorem Cfg.odd_orderOf_mul_gen [Finite G] (c : Cfg T T₁)
   swap
   · exact hodd
   exfalso
-  have haa : a * a = 1 := elemAbelian_mul_self c.wc.1 ha
-  have hbb : b * b = 1 := elemAbelian_mul_self c.wc₁.1 hb
+  have haa : a * a = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian c.wc.1 ha
+  have hbb : b * b = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian c.wc₁.1 hb
   have hm0 : 0 < m := by
     have := orderOf_pos (a * b)
     omega

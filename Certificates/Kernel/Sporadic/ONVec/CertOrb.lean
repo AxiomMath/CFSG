@@ -9,8 +9,10 @@ public import CFSG.Certificates.Kernel.Spor.ONNegSound
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Spor.PackFld
 import Mathlib.Tactic.NormNum
-public import CFSG.Certificates.Kernel.Spor.ONMvSound
 public import CFSG.Certificates.Kernel.Spor.ONSplitSound
+public import CFSG.Monster.B.Co2.PermArr
+import CFSG.Shared.Certificates.Kernel.Spor.ONNegSound
+import CFSG.Shared.Mathlib.RingTheory.WittVector.IsPoly
 
 public section
 
@@ -22,47 +24,16 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.ON CFSG.F3.Native CFSG.Sporadic.Fi23.Native
 open CFSG.Sporadic.ON.Native CFSG.ONSchreier.Native CFSG.Sporadic.Th.Native
 open CertificateChecks.KernelSpor
 
-theorem hcA : colsA.size = 154 ∧ ONV.LA.length = 154 ∧
-    ∀ j < 154, colsA[j]! = wOfK (ONV.LA.getD j 0) := by
-  unfold colsA rowsA
-  exact ON.cols_of ONSeedA.eq ON.colsAK (ON.list_eq ONV.LA ONV.CA (allN_spec ON.listA)) rfl
-
-theorem hcB : colsB.size = 154 ∧ ONV.LB.length = 154 ∧
-    ∀ j < 154, colsB[j]! = wOfK (ONV.LB.getD j 0) := by
-  unfold colsB rowsB
-  exact ON.cols_of ONSeedB.eq ON.colsBK (ON.list_eq ONV.LB ONV.CB (allN_spec ON.listB)) rfl
-
-theorem hCA : ∀ j < 154, canon (ONV.LA.getD j 0) = true :=
-  ON.canon_of ON.colsAK (ON.list_eq ONV.LA ONV.CA (allN_spec ON.listA))
-
-theorem hCB : ∀ j < 154, canon (ONV.LB.getD j 0) = true :=
-  ON.canon_of ON.colsBK (ON.list_eq ONV.LB ONV.CB (allN_spec ON.listB))
-
-theorem hroot : digitsW CFSG.ONSchreier.Data.rootDigits = wOfK (key ONV.K 0) := by
-  rw [ONRoot.eq, digitsK_sound ON.rootK]
-
-theorem keys_eq : (vorbit (digitsW CFSG.ONSchreier.Data.rootDigits)).keys =
-    Array.ofFn (n := 245520) fun i => wOfK (key ONV.K i.val) := by
-  unfold vorbit
-  rw [hroot]
-  exact bfsK_keys (SL := 240) (NS := 1023) (SO := ONV.SO) (SOI := ONV.SOI) (NX := ONV.NX)
-    (K := ONV.K) hcA hcB hCA hCB rfl (by norm_num) (ON.pt_of ON.mvAll fun _ => rfl) (by norm_num)
-    (Nat.eq_of_beq_eq_true ON.nx0) (Nat.eq_of_beq_eq_true ON.nx1) ON.ordAll
-    (ON.pt_of ON.sortAll fun _ => rfl)
-
-theorem canon_key : ∀ h < 245520, canon (key ONV.K h) = true := fun h hh =>
-  (mvAt_spec (ON.pt_of ON.mvAll (fun _ => rfl) h hh)).1
-
 theorem key_get {i : Nat} (hi : i < 245520) :
     (vorbit (digitsW CFSG.ONSchreier.Data.rootDigits)).keys[i]! = wOfK (key ONV.K i) := by
-  rw [keys_eq, getElem!_ofFn' hi]
+  rw [ON.keys_eq, getElem!_ofFn' hi]
 
 theorem orbit_ok : orbitOK nPts colsA colsB (vorbit (digitsW CFSG.ONSchreier.Data.rootDigits))
     (posOf (indexOf (vorbit (digitsW CFSG.ONSchreier.Data.rootDigits)).keys) nPts) 3 = true := by
   unfold vorbit posOf
   rw [hroot]
   exact orbitOK_sound (SL := 240) (NS := 1023) (SO := ONV.SO) (SOI := ONV.SOI) (NX := ONV.NX)
-    (K := ONV.K) hcA hcB hCA hCB rfl (by norm_num) (ON.pt_of ON.mvAll fun _ => rfl) (by norm_num)
+    (K := ONV.K) ONLine.colsA_eq ONLine.colsB_eq hCA hCB rfl (by norm_num) (ON.pt_of ON.mvAll fun _ => rfl) (by norm_num)
     (Nat.eq_of_beq_eq_true ON.nx0) (Nat.eq_of_beq_eq_true ON.nx1) ON.ordAll
     (ON.pt_of ON.sortAll fun _ => rfl) 3
 
@@ -90,7 +61,7 @@ theorem ap_tab {t : Table} {T : Nat → Nat} (e : natTab t = tabArr T 245520) :
     rwa [Array.size_map, Array.size_ofFn] at this
   have := congrArg (fun x => x[i]!) e
   unfold natTab tabArr at this
-  rw [getElem!_map' (by rw [hts]; exact hi), getElem!_ofFn' hi] at this
+  rw [CFSG.YGroups.DCE.BigOmega.getElem!_map_lt (by rw [hts]; exact hi), getElem!_ofFn' hi] at this
   unfold ap
   exact this
 
@@ -110,11 +81,6 @@ theorem disc_ok : discOK nPts (vorbit (digitsW CFSG.ONSchreier.Data.rootDigits))
 
 theorem sp_eq : CFSG.ONSchreier.Data.spanIdx = ON.SP.toArray := rfl
 
-theorem toArray_get! {L : List Nat} {t : Nat} (ht : t < L.length) : L.toArray[t]! = L.getD t 0 := by
-  rw [getElem!_pos _ t (by rw [List.size_toArray]; exact ht), List.getElem_toArray,
-    List.getD_eq_getElem?_getD, List.getElem?_eq_getElem ht]
-  rfl
-
 theorem sp_lt : ∀ t < 154, List.getD ON.SP t 0 < 245520 := by
   have h := ON.span_ok
   unfold ON.spanK at h
@@ -125,7 +91,7 @@ theorem sp_len : ON.SP.length = 154 := rfl
 
 theorem span_get {t : Nat} (ht : t < 154) :
     CFSG.ONSchreier.Data.spanIdx[t]! = List.getD ON.SP t 0 := by
-  rw [sp_eq, toArray_get! (by rw [sp_len]; exact ht)]
+  rw [sp_eq, KernelSporSch.RuCt.toArray_getD (by rw [sp_len]; exact ht)]
 
 theorem skl_get {t : Nat} (ht : t < 154) : ON.SKL.getD t 0 = key ONV.K (List.getD ON.SP t 0) := by
   rw [ON.SKL_eq, List.getD_eq_getElem?_getD, List.getElem?_map, List.getD_eq_getElem?_getD,
@@ -144,7 +110,7 @@ theorem spanRows_get {t : Nat} (ht : t < 154) :
     (spanRows (vorbit (digitsW CFSG.ONSchreier.Data.rootDigits)) CFSG.ONSchreier.Data.spanIdx)[t]! =
       wOfK (ON.SKL.getD t 0) := by
   unfold spanRows
-  rw [getElem!_map' (by rw [span_size]; exact ht), span_get ht, key_get (sp_lt t ht), skl_get ht]
+  rw [CFSG.YGroups.DCE.BigOmega.getElem!_map_lt (by rw [span_size]; exact ht), span_get ht, key_get (sp_lt t ht), skl_get ht]
 
 theorem hSR : (spanRows (vorbit (digitsW CFSG.ONSchreier.Data.rootDigits))
       CFSG.ONSchreier.Data.spanIdx).size = 154 ∧ ON.SKL.length = 154 ∧
@@ -162,7 +128,7 @@ theorem rc_unit : ∀ k < 154, mv ON.SKL (at0 ON.RC k) = vmk (2 ^ k) 0 := by
   simp only [bAnd_iff] at h
   intro k hk
   have hk' := allN_spec h.2.2.2 k hk
-  rw [ON.strictB_val] at hk'
+  rw [PackFld.strictB_eqP] at hk'
   obtain ⟨-, h2⟩ := (bAnd_iff _ _).1 hk'
   exact Nat.eq_of_beq_eq_true h2
 
@@ -188,8 +154,8 @@ theorem basis_ok : basisOK (vorbit (digitsW CFSG.ONSchreier.Data.rootDigits))
     (by unfold idW; rw [Array.size_map, hI]) fun k hk => ?_
   have hp : 2 ^ k < 2 ^ 256 := Nat.pow_lt_pow_right (by norm_num) (by omega)
   unfold mulW idW
-  rw [getElem!_map' (by rw [Array.size_map, rowsV_size]; exact hk),
-    getElem!_map' (by rw [rowsV_size]; exact hk), rowsV_get hk, getElem!_map' (by rw [hI]; exact hk)]
+  rw [CFSG.YGroups.DCE.BigOmega.getElem!_map_lt (by rw [Array.size_map, rowsV_size]; exact hk),
+    CFSG.YGroups.DCE.BigOmega.getElem!_map_lt (by rw [rowsV_size]; exact hk), rowsV_get hk, CFSG.YGroups.DCE.BigOmega.getElem!_map_lt (by rw [hI]; exact hk)]
   unfold idM
   rw [getElem!_ofFn' hk]
   change mulVecT _ (wOfK (at0 ON.RC k)) = ofV ⟨1 <<< k, 0⟩

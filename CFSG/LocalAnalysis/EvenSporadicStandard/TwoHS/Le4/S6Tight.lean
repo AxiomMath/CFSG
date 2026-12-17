@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.PerfectLe
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoHS.Le4.Lift
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -11,11 +14,6 @@ namespace CFSG.EvenSporadicStandard.TwoHS
 open Subgroup CFSG.EvenSporadicStandard.HSStd
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-omit [Finite G] in
-theorem isPGroup_zpowers_of_orderOf_eq_four {g : G} (hg : orderOf g = 4) :
-    IsPGroup 2 (zpowers g) :=
-  IsPGroup.of_card (n := 2) (by rw [Nat.card_zpowers, hg]; norm_num)
 
 theorem _root_.CFSG.EvenSporadicStandard.StdHyp.tight_phi (h : StdHyp G L)
     (hZ : ∀ z ∈ center L, z ^ 2 = 1)
@@ -56,7 +54,7 @@ theorem _root_.CFSG.EvenSporadicStandard.StdHyp.tight_phi (h : StdHyp G L)
     rw [this]; exact C.inv_mem hcc
   have hzzZ : (⟨l₂ * l₂, hzzL⟩ : L) ∈ center L := by
     have hmem : l₂ * l₂ ∈ (center L).map L.subtype := by
-      rw [map_center_eq_inf_centralizer]; exact ⟨hzzL, hzzC⟩
+      rw [center_map_subtype_eq_inf_centralizer]; exact ⟨hzzL, hzzC⟩
     obtain ⟨w, hw, hwe⟩ := hmem
     have : w = ⟨l₂ * l₂, hzzL⟩ := Subtype.ext hwe
     rwa [this] at hw
@@ -129,7 +127,7 @@ theorem _root_.CFSG.EvenSporadicStandard.StdHyp.tight_phi (h : StdHyp G L)
         exact Subgroup.zpow_mem _ h3 _
     have hxodd' : Odd (orderOf (x : G)) := by rwa [Subgroup.orderOf_coe]
     have hcomm : (x : G) * s = s * (x : G) :=
-      commute_of_odd_of_mem_normalizer (isPGroup_zpowers_of_orderOf_eq_four hs4) hxodd' hxnorm s
+      commute_of_odd_of_mem_normalizer (isPGroup_zpowers_of_orderOf_four hs4) hxodd' hxnorm s
         (mem_zpowers s)
     have hxs : (x : G) = s * (x : G) * s⁻¹ := by
       calc (x : G) = (x : G) * s * s⁻¹ := by group

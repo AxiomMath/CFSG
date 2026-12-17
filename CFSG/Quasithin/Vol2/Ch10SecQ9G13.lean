@@ -24,7 +24,7 @@ theorem Conf.mem_J_of_orderOf_three' (c : Conf T L I t w J)
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hK : LocalSQTK G := (qtkeCore_of_cat hyp.fsu.nonabelian hyp.fsu.qtke).1
   have hS : SQTKGroup ↥(Subgroup.centralizer ({w} : Set G)) :=
-    InternalSec.sqtkGroup_of_localSQTK hK (pCoreOf_centralizer_ne_bot c.w_ne_one c.w_sq)
+    InternalSec.sqtkGroup_of_localSQTK hK (H13.kzPCoreCentralizerNeBot_kz3 c.w_ne_one c.w_sq)
   have hSQ := SQTKHyp.of_sqtkGroup _ hS
   have hJc := subgroupOf_mem_cComp c.mem
   obtain ⟨e₀⟩ := Ch11.SecA.quotPCore_subgroupOf_equiv (L := J) c.J_le
@@ -85,11 +85,11 @@ theorem Conf.exists_y_of_case3 (c : Conf T L I t w J)
   have hwt : t * w * t⁻¹ ∈ fsuUL T L I := by
     have h1 := c.claim.1
     rw [← SecA.conjugate_commutator_fsuVM (I := I) (SecA.le_fsuM T L c.ht),
-      SecA.mem_conjugate_iff] at h1
+      ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at h1
     exact h1
   obtain ⟨l, hl, hl3, hlc⟩ := exists_three_comm_of_case3 h37 h38 h1011 c.hyp h3 hwt
   refine ⟨t⁻¹ * l * t, ?_, ?_, ?_⟩
-  · rw [SecA.mem_conjugate_iff]
+  · rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
     simpa [mul_assoc] using hl
   · have := orderOf_injective (MulAut.conj t⁻¹).toMonoidHom (MulAut.conj t⁻¹).injective l
     rw [← hl3, ← this]

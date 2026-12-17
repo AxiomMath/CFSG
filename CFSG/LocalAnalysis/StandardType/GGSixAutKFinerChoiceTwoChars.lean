@@ -39,7 +39,7 @@ theorem chars_of_quasisimple (hK : Nat.card K = 2) (hζo : IsPrimitiveRoot ζ 3)
   classical
   set c : Fin F.s → ZMod 3 × ZMod 3 := fun i => (t₁ i, t₂ i) with hc
   have hcomb : ∀ a i, comb2 t₁ t₂ a i = dot3 a (c i) := fun a i => comb2_apply t₁ t₂ a i
-  have hJp : ⁅J', J'⁆ = J' := LayerFacts.ggCommutator_eq_of_isQuasisimple hJq
+  have hJp : ⁅J', J'⁆ = J' := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_commutator_self hJq
   have hsupp : ∀ a, (F.suppSet (comb2 t₁ t₂ a)).card = wt3 c a := fun a => by
     rw [suppSet, wt3]
     simp only [hcomb]

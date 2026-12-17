@@ -89,7 +89,7 @@ theorem thm5NonGenBelowU_of_compGen3
       subst hJR
       have key := hCG G (D.hom l) (D.ker_le_center l) R₁ hR₁ R₂ hR₂ (h24 _ hK) (h24 _ hJΩ)
         hne.symm ⟨Q, hQJ, hQ8, hQN⟩ hv
-        (fun z' hz1 hz2 => commutes_of_twins hΩ hex hK hJΩ hne.symm hz1 hz2) z hz A hA hAKJ hzA
+        (fun z' hz1 hz2 => Q3.Q3T7E9.commutes_of_twin3 hΩ hex hK hJΩ hne.symm hz1 hz2) z hz A hA hAKJ hzA
       refine key.trans (iSup₂_le fun a ha => iSup_le fun ha1 => ?_)
       exact le_iSup₂_of_le a ha (le_iSup_of_le ha1
         (inf_le_inf_left _ (D.comp_le_omegaGen l)))

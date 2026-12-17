@@ -36,7 +36,7 @@ theorem normalizes_of_quotient_normal {p : ℕ} {G : Type} [Group G] [Finite G] 
     exact this
   have hS : (T ⊔ rankThreePrimeCore p M : Subgroup G) =
       (T.subgroupOf M ⊔ primeComplementCore (G := ↥M) p).map M.subtype := by
-    rw [rankThreePrimeCore_eq_map_primeComplementCore, Subgroup.map_sup,
+    rw [stepA_primeCore_eq_map, Subgroup.map_sup,
       Subgroup.map_subgroupOf_eq_of_le hTM]
   have fwd : ∀ u : ↥M, ∀ x : G, x ∈ (T ⊔ rankThreePrimeCore p M : Subgroup G) →
       (u : G) * x * (u : G)⁻¹ ∈ (T ⊔ rankThreePrimeCore p M : Subgroup G) := by

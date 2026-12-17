@@ -7,8 +7,10 @@ public import CFSG.RankThree.PartOne.AUTSL.L4Out
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverFour
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.Walter.Defs
-public import Certificates.Certificate1
-public import Certificates.Certificate2
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -31,14 +33,9 @@ theorem conj_injective [CharP K 2] :
     simp only [MulAut.conj_apply, MulAut.one_apply] at this
     calc z * (y⁻¹ * x) = ((y⁻¹ * x) * z * (y⁻¹ * x)⁻¹) * (y⁻¹ * x) := by rw [this]
       _ = (y⁻¹ * x) * z := by group
-  rw [← scalars_eq_center, LinearCover.scalars_four_eq_bot, Subgroup.mem_bot, inv_mul_eq_one]
+  rw [← scalars_eq_center, SeitzReduction.OmegaPilot.scalars_four_eq_bot_of_charTwo, Subgroup.mem_bot, inv_mul_eq_one]
     at hc
   exact hc.symm
-
-theorem mul_conj_mul_inv {L : Type*} [Group L] (t : MulAut L) (g : L) :
-    t * MulAut.conj g * t⁻¹ = MulAut.conj (t g) := by
-  ext z
-  simp [MulAut.conj_apply]
 
 @[expose] def Uhat (K : Type) [Field K] : Subgroup (MulAut (SpecialLinearGroup (Fin 4) K)) :=
   (Uge K).map MulAut.conj
@@ -96,7 +93,7 @@ omit [Finite K] [CharP K 2] in
 theorem map_conj_Uhat (hTU : T ⊓ InnL (SpecialLinearGroup (Fin 4) K) = Uhat K)
     {t : MulAut (SpecialLinearGroup (Fin 4) K)} (ht : t ∈ T) :
     (Uhat K).map (MulAut.conj t).toMonoidHom = Uhat K := by
-  rw [← hTU, Subgroup.map_inf _ _ _ (MulAut.conj t).injective, map_conj_self_of_mem ht,
+  rw [← hTU, Subgroup.map_inf _ _ _ (MulAut.conj t).injective, ggRCS_map_conj_eq_of_mem ht,
     map_conj_eq_of_mem (InnL_normalizer T) ht]
 
 theorem map_conj_Vhat (hTU : T ⊓ InnL (SpecialLinearGroup (Fin 4) K) = Uhat K) {f : ℕ}
@@ -113,7 +110,7 @@ theorem normalizes_corner (hTU : T ⊓ InnL (SpecialLinearGroup (Fin 4) K) = Uha
   have hmem : t * MulAut.conj (corner X) * t⁻¹ ∈ Vhat K := by
     rw [← map_conj_Vhat hTU hq ht]
     exact ⟨_, ⟨corner X, corner_mem_Vge X, rfl⟩, rfl⟩
-  rw [mul_conj_mul_inv] at hmem
+  rw [Fischer.mul_conj_mul_inv] at hmem
   obtain ⟨w, hw, hw'⟩ := hmem
   have := conj_injective hw'
   rw [this] at hw
@@ -132,7 +129,7 @@ theorem exists_fix_of_mem {t : MulAut (SpecialLinearGroup (Fin 4) K)}
   have h1 : t * MulAut.conj (corner X) = MulAut.conj (corner X) * t :=
     Subgroup.mem_centralizer_iff.1 hxc t rfl
   have h2 : MulAut.conj (t (corner X)) = MulAut.conj (corner X) := by
-    rw [← mul_conj_mul_inv, h1]
+    rw [← Fischer.mul_conj_mul_inv, h1]
     group
   have h3 := conj_injective h2
   rw [act_spec t h X] at h3
@@ -282,7 +279,7 @@ theorem Zhat_ne_bot [Finite K] [CharP K 2] : Zhat K ≠ ⊥ := by
     have hq1 : 1 < Nat.card K := Finite.one_lt_card
     have : 1 < Nat.card K ^ 4 := Nat.one_lt_pow (by norm_num) hq1
     omega
-  obtain ⟨x, hxU, hx1, hxc⟩ := exists_ne_one_mem_center_of_normal hU le_rfl
+  obtain ⟨x, hxU, hx1, hxc⟩ := exists_mem_center_of_normal hU le_rfl
     (fun t ht x hx => mul_mem (mul_mem ht hx) (inv_mem ht)) hne
   intro hZ
   apply hx1

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec13.RonanStep131bM12InvPlan
 import CFSG.RankThree.PartTwo.Sec13.RonanStep131bM12InvTools
+import CFSG.Mathlib.Algebra.Group.Commutator
 
 public section
 
@@ -52,7 +53,7 @@ theorem invPartC_holds : InvPartC := by
   have hnc : ∃ f ∈ F, ∃ e ∈ E, f * e ≠ e * f := by
     by_contra hcon
     push Not at hcon
-    have hsup := isElemAbelian_sup_of_commute hEe hFe (fun e he f hf => (hcon f hf e he).symm)
+    have hsup := HardMathSupport.Solomon.Coordinator.fi_elemAbelian_sup hEe hFe (fun e he f hf => (hcon f hf e he).symm)
     have hEleF : E ≤ F := by
       have h := hD.mem_partTwoF.2.1 _ hsup le_sup_right
       calc E ≤ E ⊔ F := le_sup_left

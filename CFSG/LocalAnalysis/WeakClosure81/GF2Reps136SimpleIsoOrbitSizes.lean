@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136SimpleIsoRanks
 import CFSG.LocalAnalysis.WeakClosure81.GF2RepsConj
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps136SimpleIsoThirdPoint
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -50,7 +51,7 @@ lemma w1369_ta_simple_iso {Λ : Subgroup (MulAut Q)} {k : ℕ} {I : Fin k → Su
     · subst h
       exact secIsoOn_refl (hstab i) (fun g hg x hx => by simpa using hx) bot_le
     · exact hisoAll i j h
-  exact secIsoOn_trans (secIsoOn_trans (w1369_ta_SecIsoOn_symm hi) hij) hj
+  exact secIsoOn_trans (secIsoOn_trans (w16g_secIsoOn_symm hi) hij) hj
 
 lemma w1369_ta_third_triple (hQ : ∀ x : Q, x ^ 2 = 1) {A B C : Subgroup Q}
     (α : ↥A ≃* ↥B) (β : ↥B ≃* ↥C) :
@@ -335,7 +336,7 @@ lemma w1369_ta_orb_ne_three [Finite Q] {Λ N : Subgroup (MulAut Q)}
         exact hmemW _ (w1369_ta_third_mem_triple P hstab hIsimple hend hisoAll hpart
           hA hB hC hAB hAC hBC hα hβ hγ
           (w1369_simple_map hnorm hA hn) (w1369_simple_map hnorm hB hn)
-          (fun h => hAB (w1369_ta_map_injective n h))
+          (fun h => hAB (s16e_two_map_injective n h))
           (hmem_orbit_three hAmem hn) (hmem_orbit_three hBmem hn) e' he')
       · obtain ⟨e', he'⟩ := w1369_ta_exists_equiv
           (w1369_simple_map hnorm hB hn).2.1 (w1369_simple_map hnorm hC hn).2.1
@@ -347,7 +348,7 @@ lemma w1369_ta_orb_ne_three [Finite Q] {Λ N : Subgroup (MulAut Q)}
         exact hmemW _ (w1369_ta_third_mem_triple P hstab hIsimple hend hisoAll hpart
           hA hB hC hAB hAC hBC hα hβ hγ
           (w1369_simple_map hnorm hB hn) (w1369_simple_map hnorm hC hn)
-          (fun h => hBC (w1369_ta_map_injective n h))
+          (fun h => hBC (s16e_two_map_injective n h))
           (hmem_orbit_three hBmem hn) (hmem_orbit_three hCmem hn) e' he')
       · obtain ⟨e', he'⟩ := w1369_ta_exists_equiv
           (w1369_simple_map hnorm hC hn).2.1 (w1369_simple_map hnorm hA hn).2.1
@@ -359,7 +360,7 @@ lemma w1369_ta_orb_ne_three [Finite Q] {Λ N : Subgroup (MulAut Q)}
         exact hmemW _ (w1369_ta_third_mem_triple P hstab hIsimple hend hisoAll hpart
           hA hB hC hAB hAC hBC hα hβ hγ
           (w1369_simple_map hnorm hC hn) (w1369_simple_map hnorm hA hn)
-          (fun h => hAC (w1369_ta_map_injective n h).symm)
+          (fun h => hAC (s16e_two_map_injective n h).symm)
           (hmem_orbit_three hCmem hn) (hmem_orbit_three hAmem hn) e' he')
     exact hmapW (Subgroup.mem_map_of_mem n.toMonoidHom hx)
   have hrkA : rk ↥(w1369_ta_third α) = rk ↥(I 0) :=

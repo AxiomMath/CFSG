@@ -6,6 +6,11 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Defs
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R1Lem47
 public import CFSG.GH74.GLS.Stage1.Thm6.Adapters
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Transfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -18,32 +23,6 @@ open scoped commutatorElement
 section Abs
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_mem_normalizer_of_lt {T Ta : Subgroup G} (hTa : IsPGroup 2 ↥Ta) (hlt : T < Ta) :
-    ∃ x ∈ Ta, x ∉ T ∧ x ∈ normalizer (T : Set G) := by
-  have hnil : Group.IsNilpotent ↥Ta := hTa.isNilpotent
-  have hTle : T ≤ Ta := hlt.le
-  have hH : T.subgroupOf Ta < ⊤ := by
-    rw [lt_top_iff_ne_top]
-    intro htop
-    apply (not_le_of_gt hlt)
-    intro x hx
-    have : (⟨x, hx⟩ : ↥Ta) ∈ T.subgroupOf Ta := by rw [htop]; exact mem_top _
-    exact this
-  have hn := Group.normalizerCondition_of_isNilpotent (G := ↥Ta) (T.subgroupOf Ta) hH
-  obtain ⟨y, hyn, hyH⟩ := IsConcreteLE.exists_of_lt hn
-  refine ⟨y.1, y.2, fun h => hyH h, ?_⟩
-  rw [mem_normalizer_iff]
-  intro t
-  constructor
-  · intro ht
-    exact (mem_normalizer_iff.1 hyn ⟨t, hTle ht⟩).1 ht
-  · intro hxt
-    have htTa : t ∈ Ta := by
-      have h1 : (y : G)⁻¹ * ((y : G) * t * (y : G)⁻¹) * (y : G) ∈ Ta :=
-        mul_mem (mul_mem (inv_mem y.2) (hTle hxt)) y.2
-      simpa [mul_assoc] using h1
-    exact (mem_normalizer_iff.1 hyn ⟨t, htTa⟩).2 hxt
 
 theorem lemma63_abs {z a : G} {S : Subgroup G} (hS2 : IsPGroup 2 ↥S) (hzS : z ∈ S)
     (hzc : ∀ s ∈ S, z * s = s * z) (haS : a ∈ S)
@@ -92,7 +71,7 @@ theorem lemma63_abs {z a : G} {S : Subgroup G} (hS2 : IsPGroup 2 ↥S) (hzS : z 
       have := hextC.eq_of_le hQ2 le_sup_left hQle
       apply hxT
       rw [← this]
-      exact mem_sup_right (mem_zpowers x)
+      exact Subgroup.mem_sup_right (mem_zpowers x)
   · intro g hbS hcon
     have hzb : z ∈ S ⊓ centralizer ({g⁻¹ * a * g} : Set G) :=
       ⟨hzS, Subgroup.mem_centralizer_singleton_iff.2 (hzc _ hbS)⟩
@@ -156,8 +135,8 @@ theorem exists_Q_cyclic {S E : Subgroup G} {a : G} (hS2 : IsPGroup 2 ↥S) (hES 
       intro w
       obtain ⟨s, hs⟩ := QuotientGroup.mk_surjective (w : ↥S ⧸ Qs)
       have hw : orderOf (w : ↥S ⧸ Qs) = 2 := w.2
-      have hsq : (w : ↥S ⧸ Qs) * w = 1 := R1.sq_one_of_orderOf_two hw
-      have hw1 : (w : ↥S ⧸ Qs) ≠ 1 := ne_one_of_orderOf_eq_two hw
+      have hsq : (w : ↥S ⧸ Qs) * w = 1 := mul_self_eq_one_of_orderOf_eq_two hw
+      have hw1 : (w : ↥S ⧸ Qs) ≠ 1 := fendel_ne_one hw
       have hsQ : (s : G) ∉ Q := by
         intro h
         apply hw1
@@ -169,7 +148,7 @@ theorem exists_Q_cyclic {S E : Subgroup G} {a : G} (hS2 : IsPGroup 2 ↥S) (hES 
         rw [hQs, Subgroup.mem_subgroupOf] at h2
         exact h2
       have hnorms : zpowers (s : G) ≤ normalizer (Q : Set G) := by
-        refine zpowers_le.2 (M.mem_normalizer_of_both (fun x hx => hnorm s s.2 x hx) (fun x hx => ?_))
+        refine zpowers_le.2 (mem_normalizer_of_both (fun x hx => hnorm s s.2 x hx) (fun x hx => ?_))
         have := hnorm (s : G)⁻¹ (S.inv_mem s.2) x hx
         simpa using this
       have haQ' : a ∈ Q ⊔ zpowers (s : G) := by
@@ -178,9 +157,9 @@ theorem exists_Q_cyclic {S E : Subgroup G} {a : G} (hS2 : IsPGroup 2 ↥S) (hES 
           ⟨hEQ.trans le_sup_left, sup_le hQS (zpowers_le.2 s.2), hnot⟩
         have := (hmax hmem le_sup_left)
         apply hsQ
-        exact this (mem_sup_right (mem_zpowers _))
+        exact this (Subgroup.mem_sup_right (mem_zpowers _))
       rw [sup_comm] at haQ'
-      obtain ⟨b, hb, q, hq, hab⟩ := M.mem_sup_of_le_normalizer hnorms haQ'
+      obtain ⟨b, hb, q, hq, hab⟩ := mem_sup_of_normalizer hnorms haQ'
       obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hb
       have hs2 : (s : G) ^ (2 : ℤ) ∈ Q := by rw [zpow_two]; exact hss
       rcases Int.even_or_odd' k with ⟨m, rfl | rfl⟩
@@ -230,7 +209,7 @@ theorem ctrl_contra {z a : G} {S : Subgroup G} (hsimple : IsSimpleGroup G)
     refine ⟨?_, ?_⟩
     · rw [commutatorElement_def]
       exact S.mul_mem (S.mul_mem (S.mul_mem hs hs') (S.inv_mem hs)) (S.inv_mem hs')
-    · exact mem_sup_left (Subgroup.commutator_mem_commutator (hSC hs) (hSC hs'))
+    · exact Subgroup.mem_sup_left (Subgroup.commutator_mem_commutator (hSC hs) (hSC hs'))
   have haE : a ∉ E := fun h => hanot h.2
   obtain ⟨Q, hEQ, hQS, haQ, hnorm, hcyc⟩ := exists_Q_cyclic hStop.2.1 hES hcomm haS haE
   have key : ∀ y : G, (∃ g : G, g⁻¹ * a * g = y) → y ∈ S →
@@ -261,7 +240,7 @@ theorem ctrl_contra {z a : G} {S : Subgroup G} (hsimple : IsSimpleGroup G)
       rw [e]
       exact Subgroup.commutator_mem_commutator ((centralizer ({z} : Set G)).inv_mem (hSC haS))
         ((centralizer ({z} : Set G)).inv_mem hCg)
-    exact ⟨S.mul_mem (S.inv_mem haS) hyS, mem_sup_left hmem⟩
+    exact ⟨S.mul_mem (S.inv_mem haS) hyS, Subgroup.mem_sup_left hmem⟩
   obtain ⟨g, hg, hgext⟩ := CFSG.GH74.GLS.Stage1.Thm6.Sec12b.transfer_conj
     CFSG.GH74.GLS.Stage1.Thm6.Sec12.ig_15_15 hsimple hnab hStop hQS hnorm
     (fun h => haQ (h ▸ haS)) hcyc haS haQ
@@ -269,7 +248,7 @@ theorem ctrl_contra {z a : G} {S : Subgroup G} (hsimple : IsSimpleGroup G)
       have hv1 : v ≠ 1 := fun e => hvQ (e ▸ Q.one_mem)
       have h1 : orderOf v ≠ 1 := fun e => hv1 (orderOf_eq_one_iff.1 e)
       have h2 := orderOf_pos v
-      rw [R1.orderOf_two_of_sq_one ha2 ha1]; omega)
+      rw [OddStandard.Solomon75.sca_orderOf_two ha2 ha1]; omega)
     (fun y hyS hy hyext => Or.inr (hEQ (key y hy hyS hyext)))
   have hyS : g⁻¹ * a * g ∈ S := hQS hg
   have h1 := hEQ (key _ ⟨g, rfl⟩ hyS hgext)

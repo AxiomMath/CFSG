@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.Fusion
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -89,40 +90,17 @@ variable {G : Type} [Group G]
 
 theorem isElemAbelian_sup_zpowers {a b : G} (ha : a ^ 3 = 1) (hb : b ^ 3 = 1)
     (hab : a * b = b * a) : IsElemAbelian 3 (zpowers a ⊔ zpowers b) := by
-  refine (isElemAbelian_zpowers ha).sup_of_commute (isElemAbelian_zpowers hb) ?_
+  refine (Quasithin.isElemAbelian_zpowers_of_pow_eq_one ha).sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hb) ?_
   intro u hu v hv
   obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
   obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hv
   exact ((Commute.zpow_zpow (show Commute a b from hab) i j)).eq
-
-theorem card_sup_zpowers_eq_nine [Finite G] {a b : G} (ha : orderOf a = 3) (hb : b ^ 3 = 1)
-    (hba : b ∉ zpowers a) (hab : a * b = b * a) : Nat.card ↥(zpowers a ⊔ zpowers b) = 9 := by
-  rw [CFSG.RankThree.PartOne.Planes.card_sup_zpowers Nat.prime_three (zpowers a) hb hba
-    (fun u hu => ?_), Nat.card_zpowers, ha]
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
-  exact ((show Commute a b from hab).zpow_left i).eq
 
 theorem fixed_of_mem_sup_zpowers {α : MulAut G} {a b : G} (ha : α a = a) (hb : α b = b) :
     ∀ e ∈ zpowers a ⊔ zpowers b, α e = e := by
   have hle : zpowers a ⊔ zpowers b ≤ α.toMonoidHom.eqLocus (MonoidHom.id G) :=
     sup_le (Subgroup.zpowers_le.2 ha) (Subgroup.zpowers_le.2 hb)
   exact fun e he => hle he
-
-theorem pow_three_eq_one_of_orderOf {x : G} (hx : orderOf x = 3) : x ^ 3 = 1 := by
-  rw [← hx]
-  exact pow_orderOf_eq_one x
-
-theorem ne_one_of_orderOf_three {x : G} (hx : orderOf x = 3) : x ≠ 1 := by
-  rintro rfl
-  rw [orderOf_one] at hx
-  omega
-
-theorem orderOf_eq_three {x : G} (h3 : x ^ 3 = 1) (h1 : x ≠ 1) : orderOf x = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  exact orderOf_eq_prime h3 h1
-
-theorem orderOf_conj_eq (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
-  rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
 
 theorem exists_plane_of_hasNoncommPair [Finite G]
     (h : CFSG.RankThree.PartOne.StrongP.HasNoncommPair 3 G) :
@@ -134,8 +112,8 @@ theorem exists_plane_of_hasNoncommPair [Finite G]
   have hyP : y ∈ P := Subgroup.subset_closure (by simp)
   have hx1 : x ≠ 1 := fun h1 => hxy (by rw [h1, one_mul, mul_one])
   have hy1 : y ≠ 1 := fun h1 => hxy (by rw [h1, one_mul, mul_one])
-  have hxo : orderOf x = 3 := orderOf_eq_three hx hx1
-  have hyo : orderOf y = 3 := orderOf_eq_three hy hy1
+  have hxo : orderOf x = 3 := orderOf_eq_three_of_ne_one hx hx1
+  have hyo : orderOf y = 3 := orderOf_eq_three_of_ne_one hy hy1
   have hnt : Nontrivial P := ⟨⟨⟨x, hxP⟩, 1, fun h1 => hx1 (congrArg Subtype.val h1)⟩⟩
   have hZ : Nontrivial (Subgroup.center P) := hP.center_nontrivial
   have h3 : 3 ∣ Nat.card (Subgroup.center P) := by
@@ -149,7 +127,7 @@ theorem exists_plane_of_hasNoncommPair [Finite G]
   obtain ⟨w, hw⟩ := exists_prime_orderOf_dvd_card' (G := Subgroup.center P) 3 h3
   set w' : G := ((w : P) : G) with hw'
   have hwo : orderOf w' = 3 := by rw [hw', Subgroup.orderOf_coe, Subgroup.orderOf_coe, hw]
-  have hw3 : w' ^ 3 = 1 := pow_three_eq_one_of_orderOf hwo
+  have hw3 : w' ^ 3 = 1 := pow_three_of_orderOf hwo
   have hcomm : ∀ u ∈ P, u * w' = w' * u := fun u hu =>
     congrArg Subtype.val ((Subgroup.mem_center_iff.1 w.2 ⟨u, hu⟩))
   by_cases hwx : w' ∈ zpowers x

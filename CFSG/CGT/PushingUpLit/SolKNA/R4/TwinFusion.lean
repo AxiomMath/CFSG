@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.AschTight.Sec19Targets2
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -27,18 +28,6 @@ theorem eq_of_mem_inf_of_four_dvd {Ω : Set (Subgroup G)} (hΩ : HypOmegaGen Ω)
   omega
 
 omit [Finite G] in
-private theorem eq_one_of_odd_of_isPGroup {O P : Subgroup G} (hOodd : Odd (Nat.card ↥O))
-    (hP : IsPGroup 2 ↥P) {g : G} (hgO : g ∈ O) (hgP : g ∈ P) : g = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨g, hgP⟩
-  have h1 : orderOf g ∣ 2 ^ k := by
-    have h := orderOf_dvd_of_pow_eq_one hk
-    rwa [Subgroup.orderOf_mk] at h
-  have h2 : Odd (orderOf g) := Odd.of_dvd_nat hOodd (Subgroup.orderOf_dvd_natCard O hgO)
-  have h3 : Nat.Coprime (orderOf g) (2 ^ k) :=
-    Nat.Coprime.pow_right k (Odd.coprime_two_right h2)
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd h3 h1)
-
-omit [Finite G] in
 theorem exists_conj_eq_of_normal_complement {K O P : Subgroup G} (_hOK : O ≤ K)
     (hOn : ∀ k ∈ K, ∀ o ∈ O, k * o * k⁻¹ ∈ O) (hOodd : Odd (Nat.card ↥O))
     (hP : IsPGroup 2 ↥P) (hPK : P ≤ K) (hKOP : ∀ k ∈ K, ∃ o ∈ O, ∃ s ∈ P, k = o * s) {y k : G}
@@ -55,7 +44,7 @@ theorem exists_conj_eq_of_normal_complement {K O P : Subgroup G} (_hOK : O ≤ K
     rw [e]
     exact O.mul_mem (O.inv_mem ho) hyo
   have hgP : (o⁻¹ * y * o) * y⁻¹ ∈ P := P.mul_mem hwP (P.inv_mem hy)
-  have h1 : (o⁻¹ * y * o) * y⁻¹ = 1 := eq_one_of_odd_of_isPGroup hOodd hP hgO hgP
+  have h1 : (o⁻¹ * y * o) * y⁻¹ = 1 := eq_one_of_mem_of_odd_of_isPGroup hOodd hP hgO hgP
   have hwy : o⁻¹ * y * o = y := mul_inv_eq_one.mp h1
   refine ⟨s, hs, ?_⟩
   calc (o * s)⁻¹ * y * (o * s) = s⁻¹ * (o⁻¹ * y * o) * s := by group

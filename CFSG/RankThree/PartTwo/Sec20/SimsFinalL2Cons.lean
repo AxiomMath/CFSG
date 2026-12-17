@@ -54,7 +54,7 @@ theorem step204FinalL2ZNe_of_threePrime (hKF : KFactL2CentThreePrime)
   have hcY : c ∈ Y := hKY hcK
   have hc := Res6.orderOf_c_of_setting204 hset
   have hO'W : W ≤ Subgroup.normalizer (O' : Set G) :=
-    Res6.le_normalizer_inSubgroup_pPrimeCore 3 W
+    Late.le_normalizer_inSubgroup_pPrimeCore 3 W
   have hO'3 : Nat.Coprime 3 (Nat.card O') := Res6.coprime_card_inSubgroup_pPrimeCore 3 W
   have hker : ∀ w : ↥W, π w = 1 ↔ (w : G) ∈ O' := by
     intro w

@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.SzC4S8Basic
 public import CFSG.Quasithin.EmptyFaithful.SBc8V2
 public import CFSG.Quasithin.EmptyFaithful.SzC4Pair
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -39,11 +43,11 @@ theorem s8b_vectors (h113 : StageLemma14113) (c : Ctx15331 T Mc M V₁ V₂ Yp I
   have hZN : ∀ g ∈ Subgroup.normalizer (c134Q I L : Set G),
       g ∈ Subgroup.normalizer ((centerOf (c134Q I L) : Subgroup G) : Set G) := fun g hg =>
     Subgroup.inf_normalizer_le_normalizer_inf
-      ⟨hg, S153F.mem_normalizer_centralizer_of_mem_normalizer hg⟩
+      ⟨hg, mem_normalizer_centralizer_of_mem_normalizer hg⟩
   have hCS : c134CQ I L ≤ Sgp153 T V₁ := (inf_le_left : c134CQ I L ≤ c134Q I L).trans hQS
   have hSC : Sgp153 T V₁ ≤ Subgroup.normalizer (c134CQ I L : Set G) := fun s hs =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨hQN (hSI hs),
-      S153F.mem_normalizer_centralizer_of_mem_normalizer (hIL (hSI hs))⟩
+      mem_normalizer_centralizer_of_mem_normalizer (hIL (hSI hs))⟩
   have hLZ : L ≤ Subgroup.normalizer ((centerOf (c134Q I L) : Subgroup G) : Set G) :=
     fun l hl => hZN l (hQN (hLI hl))
   have hUZ : ⁅centerOf (c134Q I L), L⁆ ≤ centerOf (c134Q I L) :=
@@ -52,9 +56,9 @@ theorem s8b_vectors (h113 : StageLemma14113) (c : Ctx15331 T Mc M V₁ V₂ Yp I
     hUZ.trans ((inf_le_left : centerOf (c134Q I L) ≤ c134Q I L).trans hQS)
   have hSU : Sgp153 T V₁ ≤
       Subgroup.normalizer ((⁅centerOf (c134Q I L), L⁆ : Subgroup G) : Set G) := fun s hs =>
-    S153H.mem_normalizer_commutator (hZN s (hQN (hSI hs))) (hIL (hSI hs))
+    cf_mem_normalizer_commutator (hZN s (hQN (hSI hs))) (hIL (hSI hs))
   have hC4 : Nat.card ↥(c134CQ I L) = 4 := by
-    rw [s8_card_eq_of_isE2 hE2]
+    rw [H13.card_isE2_kz3 hE2]
     norm_num
   have hCsq : ∀ x ∈ c134CQ I L, x * x = 1 := fun x hx => by
     have := s8_sq_eq_one_of_isE2 hE2 ⟨x, hx⟩
@@ -75,7 +79,7 @@ theorem s8b_vectors (h113 : StageLemma14113) (c : Ctx15331 T Mc M V₁ V₂ Yp I
     exact h.1
   have hYpL : Yp ≤ L := c.c27.Yp_le
   have hc₀V₁ : c₀ ∈ V₁ := by
-    obtain ⟨a, ha, b, hb, hab⟩ := SBd2.exists_mul_of_mem_sup'
+    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup'
       (fun a ha b hb => hVab a (hdec.le₁ ha) b (hdec.le₂ hb)) (by rw [hdec.sup]; exact hc₀V)
     have hbfix : ∀ y ∈ Yp, y * b * y⁻¹ = b := by
       intro y hy

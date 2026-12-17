@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingLocal
 public import CFSG.LocalAnalysis.ComponentInitial.LocalBMaximalPropagation
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -61,7 +64,7 @@ theorem component_eq_alt_fixed {N : ℕ} {τ : Perm (Fin N)} (hτ : τ * τ = 1)
   set L₀ := P.subgroupOf D with hL₀def
   have hL₁ : CFSG.IsPComponent 2 (L₀.map e₁.toMonoidHom) :=
     CFSG.LocalAnalysis.ComponentInitial.isPComponent_map_of_isPComponent 2 e₁
-      (CFSG.LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hP)
+      (GH74.E2.isPComponent_two_of_component hP)
   have hL := CFSG.ComponentClassification.CatalogueBAlternating.pComponent_of_normal_subgroup 2 R
     (L₀.map e₁.toMonoidHom) hL₁
   set L := (L₀.map e₁.toMonoidHom).map R.subtype with hLdef
@@ -103,26 +106,6 @@ theorem component_eq_alt_fixed {N : ℕ} {τ : Perm (Fin N)} (hτ : τ * τ = 1)
             Q)).symm
     exact ⟨((subgroupOfEquivOfLe hPD).symm.trans (eL.trans eA)).trans (Equiv.altCongrHom eT)⟩
 
-theorem conjNormal_injective_of_centralizer_bot {X : Type} [Group X] (W : Subgroup X)
-    [W.Normal] (hC : centralizer (W : Set X) = ⊥) :
-    Function.Injective (MulAut.conjNormal (H := W) : X →* MulAut W) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hcent : x ∈ centralizer (W : Set X) := by
-    rw [mem_centralizer_iff]
-    intro w hw
-    have h3 := congrArg (fun φ : MulAut W => ((φ ⟨w, hw⟩ : W) : X)) hx
-    simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h3
-    calc w * x = (x * w * x⁻¹) * x := by rw [h3]
-      _ = x * w := by group
-  rw [hC] at hcent
-  exact mem_bot.mp hcent
-
-theorem lookup_mulAut_congr_conj {G H : Type*} [Group G] [Group H] (e : G ≃* H) (g : G) :
-    MulAut.congr e (MulAut.conj g) = MulAut.conj (e g) := by
-  ext a
-  simp [MulAut.congr_apply]
-
 theorem lookup_exists_perm_embedding {X : Type} [Group X] (W : Subgroup X) [W.Normal]
     (hC : centralizer (W : Set X) = ⊥) {N : ℕ} (hN : 5 ≤ N) (hN6 : N ≠ 6)
     (e : W ≃* alternatingGroup (Fin N)) :
@@ -135,28 +118,23 @@ theorem lookup_exists_perm_embedding {X : Type} [Group X] (W : Subgroup X) [W.No
     κ.symm.toMonoidHom.comp ((MulAut.congr e).toMonoidHom.comp (MulAut.conjNormal (H := W)))
   refine ⟨ι, ?_, fun w => ?_⟩
   · exact κ.symm.injective.comp ((MulAut.congr e).injective.comp
-      (conjNormal_injective_of_centralizer_bot W hC))
+      (conjNormal_injective_of_centralizer_eq_bot W hC))
   · apply κ.injective
     have h1 : κ (ι (w : X)) = (MulAut.congr e) (MulAut.conj w) := by
       simp [ι, MulAut.conjNormal_val]
-    rw [h1, lookup_mulAut_congr_conj]
+    rw [h1, congr_conj_eq]
     exact (MulAut.conjNormal_val (H := alternatingGroup (Fin N)) (h := e w)).symm
-
-theorem perm_involution_apply_apply {N : ℕ} {τ : Perm (Fin N)} (hτ : τ * τ = 1) (x : Fin N) :
-    τ (τ x) = x := by
-  have h := congrArg (fun f : Perm (Fin N) => f x) hτ
-  simpa using h
 
 theorem perm_involution_ne_self_of_image {N : ℕ} {τ : Perm (Fin N)} (hτ : τ * τ = 1) {a : Fin N}
     (ha : τ a ≠ a) : τ (τ a) ≠ τ a := by
-  rw [perm_involution_apply_apply hτ]
+  rw [sigma_sq_apply hτ]
   exact ha.symm
 
 theorem exists_even_commuting_swap {N : ℕ} {τ : Perm (Fin N)} (hτ : τ * τ = 1) {a c : Fin N}
     (ha : τ a ≠ a) (hc : τ c ≠ c) (hac : c ≠ a) (hacτ : c ≠ τ a) :
     ∃ g : Perm (Fin N), g ∈ alternatingGroup (Fin N) ∧ g * τ = τ * g ∧ g ≠ 1 ∧ g ≠ τ ∧
       ∀ x, g x ≠ x → τ x ≠ x := by
-  have hτ2 := perm_involution_apply_apply hτ
+  have hτ2 := sigma_sq_apply hτ
   have hab : a ≠ τ a := ha.symm
   have hcd : c ≠ τ c := hc.symm
   have had : a ≠ τ c := fun h => hacτ (by rw [h, hτ2])
@@ -201,6 +179,6 @@ theorem eq_swap_of_unique_cycle {N : ℕ} {τ : Perm (Fin N)} (hτ : τ * τ = 1
     rw [hx, swap_apply_of_ne_of_ne hxa hxb]
   · rcases h x hx with h' | h'
     · rw [h', swap_apply_left]
-    · rw [h', perm_involution_apply_apply hτ, swap_apply_right]
+    · rw [h', sigma_sq_apply hτ, swap_apply_right]
 
 end CFSG.OddStandard.AltStdSec

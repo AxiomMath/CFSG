@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.H81A3LinCent
 import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R166Layer
 import CFSG.GroupTheory.PLayer.CentralQuotient
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -47,10 +48,6 @@ theorem coordBlockSL_mono {I J : Finset (Fin 4)} (h : I ⊆ J) :
   rw [mem_coordBlockSL_iff] at hg ⊢
   intro i j hij
   exact hg i j (hij.imp (fun hi hiI => hi (h hiI)) (fun hj hjI => hj (h hjI)))
-
-theorem natCard_quotient_center_congr {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card (A ⧸ Subgroup.center A) = Nat.card (B ⧸ Subgroup.center B) :=
-  Nat.card_congr (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)).toEquiv
 
 theorem diagSL_mul_transvection_ne {d : Fin 4 → F} (hd : ∏ i, d i = 1) {a b : Fin 4}
     (hab : a ≠ b) (hd_ab : d a ≠ d b) :
@@ -157,12 +154,12 @@ theorem eq_of_glaPComponent_centralizer_proj_ySL {K : Subgroup (projectiveSL 4 F
 
 omit hp hp2 hμ in
 theorem isQuasisimple_JH : CFSG.Open.IsQuasisimple ↥(JH F) :=
-  CFSG.ComponentClassification.Components.quasisimple_of_equiv
+  Open.IsQuasisimple.of_mulEquiv
     (mapProjEquiv _ le_rfl).symm (isQuasisimple_coordBlockSL_blockJ hF)
 
 omit hF [Finite F] in
 theorem dvd_card_JH : p ∣ Nat.card (↥(JH F) ⧸ Subgroup.center ↥(JH F)) := by
-  rw [← natCard_quotient_center_congr (mapProjEquiv _ le_rfl)]
+  rw [← card_quotient_center_congr (mapProjEquiv _ le_rfl)]
   exact dvd_card_coordBlockSL_blockJ hp hp2 hμ
 
 omit hF
@@ -237,10 +234,10 @@ theorem glaPLayer_JH_inf_centralizer_ne_bot :
     rw [← hmg, ← hkn, ← map_inv, ← map_mul, ← map_mul]
     exact Subgroup.mem_map_of_mem _ (hnorm m hm k hk)
   have hq : CFSG.Open.IsQuasisimple ↥K₂ :=
-    CFSG.ComponentClassification.Components.quasisimple_of_equiv (mapProjEquiv _ hK₂J).symm
+    Open.IsQuasisimple.of_mulEquiv (mapProjEquiv _ hK₂J).symm
       (isQuasisimple_coordBlockSL (J := blockI) (by decide) hF)
   have hdvd : p ∣ Nat.card (↥K₂ ⧸ Subgroup.center ↥K₂) := by
-    rw [← natCard_quotient_center_congr (mapProjEquiv _ hK₂J)]
+    rw [← card_quotient_center_congr (mapProjEquiv _ hK₂J)]
     have hab : (2 : Fin 4) ≠ 3 := by decide
     refine dvd_card_quotient_center_of_not_commute hp (x := diagSL (t2d μ) (prod_t2d hμ0))
       (y := Matrix.SpecialLinearGroup.transvection hab 1) ?_

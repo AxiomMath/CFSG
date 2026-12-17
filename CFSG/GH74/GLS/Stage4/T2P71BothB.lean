@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Stage4.T2P71BothA
 public import CFSG.GH74.GLS.Stage4.T2P71Nat
 public import CFSG.GH74.GLS.Stage4.T6SylM
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -180,7 +183,7 @@ theorem final_contra (h : T6Ctx N u p) (hq : N.q₁ = N.q₂) {v g : G} (hv : v 
     rwa [sup_bot_eq, Subgroup.card_bot, mul_one] at this
   have hvT : ∀ t ∈ T, v * t * v⁻¹ = t⁻¹ := by
     intro t ht
-    obtain ⟨x, hx, y, hy, rfl⟩ := (mem_sup_iff_of_comm hcomm t).1 ht
+    obtain ⟨x, hx, y, hy, rfl⟩ := (mem_sup_iff_of_comm' hcomm t).1 ht
     have hxy := hcomm x⁻¹ (N.X₁.inv_mem hx) y⁻¹ (N.X₂.inv_mem hy)
     calc v * (x * y) * v⁻¹ = (v * x * v⁻¹) * (v * y * v⁻¹) := by group
       _ = x⁻¹ * y⁻¹ := by rw [hv₁ x hx, hv₂ y hy]
@@ -188,7 +191,7 @@ theorem final_contra (h : T6Ctx N u p) (hq : N.q₁ = N.q₂) {v g : G} (hv : v 
       _ = (x * y)⁻¹ := by rw [mul_inv_rev]
   have hzT : ∀ t ∈ T, t * N.z = N.z * t := by
     intro t ht
-    obtain ⟨x, hx, y, hy, rfl⟩ := (mem_sup_iff_of_comm hcomm t).1 ht
+    obtain ⟨x, hx, y, hy, rfl⟩ := (mem_sup_iff_of_comm' hcomm t).1 ht
     have h1 := z_cent_X₁ h hx
     have h2 := z_cent_X₂ h hy
     calc x * y * N.z = x * (y * N.z) := by group
@@ -198,7 +201,7 @@ theorem final_contra (h : T6Ctx N u p) (hq : N.q₁ = N.q₂) {v g : G} (hv : v 
       _ = N.z * (x * y) := by group
   have hTY : ∀ t ∈ T, ∀ y ∈ Y, t * y = y * t := by
     intro t ht y hy
-    obtain ⟨x, hx, x₂, hx₂, rfl⟩ := (mem_sup_iff_of_comm hcomm t).1 ht
+    obtain ⟨x, hx, x₂, hx₂, rfl⟩ := (mem_sup_iff_of_comm' hcomm t).1 ht
     calc x * x₂ * y = x * (x₂ * y) := by group
       _ = x * (y * x₂) := by rw [hYX₂ y hy x₂ hx₂]
       _ = (x * y) * x₂ := by group
@@ -206,7 +209,7 @@ theorem final_contra (h : T6Ctx N u p) (hq : N.q₁ = N.q₂) {v g : G} (hv : v 
       _ = y * (x * x₂) := by group
   have hCE : ∀ e ∈ T ⊔ Y, e * v = v * e → e ∈ Y := by
     intro e he hev
-    obtain ⟨t, ht, y, hy, rfl⟩ := (mem_sup_iff_of_comm hTY e).1 he
+    obtain ⟨t, ht, y, hy, rfl⟩ := (mem_sup_iff_of_comm' hTY e).1 he
     have h1 : v * (t * y) * v⁻¹ = t⁻¹ * y := by
       calc v * (t * y) * v⁻¹ = (v * t * v⁻¹) * (v * y * v⁻¹) := by group
         _ = t⁻¹ * y := by
@@ -226,7 +229,7 @@ theorem final_contra (h : T6Ctx N u p) (hq : N.q₁ = N.q₂) {v g : G} (hv : v 
         _ = 1 := by group
     have h5 : t = 1 := by
       apply sq_eq_one_of_odd _ h4
-      exact t6_odd_of_pGroup h.prime h.p_ne_two hTp ht
+      exact odd_orderOf_of_isPGroup h.prime h.p_ne_two hTp ht
     rw [h5, one_mul]
     exact hy
   let f : ↥T → ↥Y := fun t => ⟨g * (t : G) * g⁻¹, by

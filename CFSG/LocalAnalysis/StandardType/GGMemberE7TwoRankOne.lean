@@ -66,7 +66,7 @@ theorem point_action_conj
     _ = MulAut.congr e (MulAut.conj n * a.1 * (MulAut.conj n)⁻¹) := by
       rw [ggConjAut_apply]
     _ = MulAut.conj (e n) * MulAut.conj (ρ a) * (MulAut.conj (e n))⁻¹ := by
-      rw [map_mul, map_mul, map_inv, congr_conj, hval]
+      rw [map_mul, map_mul, map_inv, congr_conj', hval]
     _ = MulAut.conj (e n * ρ a * (e n)⁻¹) := by rw [map_mul, map_mul, map_inv]
 
 theorem card_ggOTwoPrime_of_p13

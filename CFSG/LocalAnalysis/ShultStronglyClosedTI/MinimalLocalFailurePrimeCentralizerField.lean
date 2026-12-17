@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureFieldPrimeCore
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailurePrimeCentralizerScalar
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -182,9 +184,9 @@ theorem prime_centralizer_field_case
   ·
     obtain ⟨-, hq₀', -, hEcard', -⟩ :=
       field_prime_core h hcomm hsmallerR1 hbeta ht hproper hQcard hp hpq hy'B hy' hXy'
-    obtain ⟨s', hs'E, hs'1⟩ := exists_mem_ne_one_of_one_lt_card
+    obtain ⟨s', hs'E, hs'1⟩ := CGT.T75JM.exists_ne_one_of_one_lt_card
       (E := Q ⊓ Subgroup.centralizer ({y'} : Set G)) (by rw [hEcard']; omega)
-    obtain ⟨r, hrE, hr1⟩ := exists_mem_ne_one_of_one_lt_card
+    obtain ⟨r, hrE, hr1⟩ := CGT.T75JM.exists_ne_one_of_one_lt_card
       (E := Q ⊓ C) (by rw [hEcard]; omega)
     let s := g⁻¹ * s' * g
     have hsC : s ∈ C := by
@@ -196,7 +198,7 @@ theorem prime_centralizer_field_case
         _ = y * (g⁻¹ * s' * g) := by group
     have hs'D : s' ∈ involutionPointClass z :=
       point_subgroup_class h.local_datum hQclass ⟨hs'E.1, hs'1⟩
-    have hsD : s ∈ involutionPointClass z := conj_mem_pointClass hs'D g
+    have hsD : s ∈ involutionPointClass z := ComponentClassification.AschbacherStrongEmbedding.class_conj_mem hs'D g
     have hsω : rightCosetTranslate H ω s = ω := by
       change rightCosetTranslate H ω (g⁻¹ * s' * g) = ω
       rw [← hgα, rightCosetTranslate_mul, show g * (g⁻¹ * s' * g) = s' * g by group,

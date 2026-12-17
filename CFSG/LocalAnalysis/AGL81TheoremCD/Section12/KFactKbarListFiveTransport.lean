@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -22,7 +24,7 @@ noncomputable def equiv_of_centerQuotient {K S : Type} [Group K] [Group S]
     obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
     refine ⟨a, b, fun h => hab ?_⟩
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
-  have hZ := GL83.I713.center_eq_bot_of_simple hnab
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   exact (QuotientGroup.quotientBot.symm.trans
     (QuotientGroup.quotientMulEquivOfEq hZ).symm).trans e
 
@@ -46,7 +48,7 @@ theorem pRank_top_le_of_centerQuotient {K S : Type} [Group K] [Finite K]
   have hnab : ∃ a b : S, a * b ≠ b * a := by
     obtain ⟨a, b, hab⟩ := hq.2.2
     exact ⟨e a, e b, fun h => hab (e.injective (by simpa only [map_mul] using h))⟩
-  have hZ := GL83.I713.center_eq_bot_of_simple hnab
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp (equiv_of_centerQuotient hq e)]
   exact pRank_top_le_of_inner_le hp hZ hY
 

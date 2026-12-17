@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76RankOneClassSurvive
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76RankOneClassPoint
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -19,7 +20,7 @@ theorem mem_coreActionKernel_of_pRank_le_one' {R : Subgroup G}
     (haR : a ∈ R) (ha : orderOf a = 2) : a ∈ coreActionKernel R := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hq' : IsQuasisimple (↥R ⧸ CFSG.oddCore ↥R) := LocalCores.isQuasisimple_of_mulEquiv
-    (QuotientGroup.quotientMulEquivOfEq (oddCore_eq_pPrimeCore_two ↥R)).symm hRq
+    (QuotientGroup.quotientMulEquivOfEq (BMCase.gmat_oddCore_eq_pPrimeCore_two ↥R)).symm hRq
   obtain ⟨-, z₀, -, huniq, hcen, -⟩ :=
     UnbalancedGS.rank_one_quasisimple_odd_core_quotient_central_cover.{0, 0} hrank hq'
   have ha'2 : orderOf (⟨a, haR⟩ : R) = 2 := by rw [Subgroup.orderOf_mk]; exact ha
@@ -28,7 +29,7 @@ theorem mem_coreActionKernel_of_pRank_le_one' {R : Subgroup G}
     · rw [← QuotientGroup.mk_pow, ← ha'2, pow_orderOf_eq_one, QuotientGroup.mk_one]
     · intro h
       have hO : (⟨a, haR⟩ : R) ∈ CFSG.oddCore ↥R := (QuotientGroup.eq_one_iff _).mp h
-      rw [oddCore_eq_pPrimeCore_two] at hO
+      rw [BMCase.gmat_oddCore_eq_pPrimeCore_two] at hO
       exact not_mem_pPrimeCore_two_of_orderOf ha'2 hO
   have hcentral : (QuotientGroup.mk ⟨a, haR⟩ : ↥R ⧸ CFSG.oddCore ↥R) ∈
       center (↥R ⧸ CFSG.oddCore ↥R) := by
@@ -37,7 +38,7 @@ theorem mem_coreActionKernel_of_pRank_le_one' {R : Subgroup G}
   refine ⟨le_normalizer haR, fun j hj => ?_⟩
   rw [FooteLit.mk_mem_center_iff] at hcentral
   have h1 := hcentral (⟨j, hj⟩ : R)⁻¹
-  rw [oddCore_eq_pPrimeCore_two, mem_pPrimeCore_iff_mem_oddCoreIn] at h1
+  rw [BMCase.gmat_oddCore_eq_pPrimeCore_two, mem_pPrimeCore_iff_mem_oddCoreIn] at h1
   have e : (((((⟨j, hj⟩ : R)⁻¹ * ⟨a, haR⟩)⁻¹ * (⟨a, haR⟩ * (⟨j, hj⟩ : R)⁻¹) : R)) : G) =
       a⁻¹ * j * a * j⁻¹ := by
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
@@ -82,7 +83,7 @@ theorem exists_twoComponent_centralizer_center_ne_bot {K : Subgroup G}
     rw [← pRank_quotient_pPrimeCore ↥R, pRank_eq_of_mulEquiv one_lt_two eR,
       pRank_quotient_pPrimeCore ↥K]
     exact hrank
-  obtain ⟨z, hzR, hz⟩ := RankOneClass.exists_involution hRY
+  obtain ⟨z, hzR, hz⟩ := Sol76T13.exists_orderOf_eq_two_of_isTwoComponentIn hRY
   have hzQ : z ∈ coreActionKernel R :=
     RankOneClass.mem_coreActionKernel_of_pRank_le_one' hRq hRrank hzR hz
   have hz2 : IsPGroup 2 (zpowers z) :=
@@ -91,9 +92,9 @@ theorem exists_twoComponent_centralizer_center_ne_bot {K : Subgroup G}
   obtain ⟨hR₂Y, -, -, ⟨eR₂⟩⟩ :=
     cover_facts hRq inf_le_left (inf_centralizer_sup_oddCoreIn_eq hz2 hzQ')
   set R₂ := oddResidualIn (R ⊓ centralizer ((zpowers z : Subgroup G) : Set G)) with hR₂def
-  have hR₂R : R₂ ≤ R := (Sol76.oddResidualIn_le _).trans inf_le_left
+  have hR₂R : R₂ ≤ R := (FooteLit.oddResidualIn_le _).trans inf_le_left
   have hR₂L : R₂ ≤ twoLayerIn Ct := hR₂R.trans hRL
-  have hR₂perf : ⁅R₂, R₂⁆ = R₂ := UnbalancedCorr.commutator_eq_of_isPComponent hR₂Y.1 hR₂Y.2
+  have hR₂perf : ⁅R₂, R₂⁆ = R₂ := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hR₂Y.1 hR₂Y.2
   have hR₂res : oddResidualIn R₂ = R₂ := oddResidualIn_eq_self_of_isPComponent hR₂Y.1 hR₂Y.2
   have hR₂q : IsQuasisimple (↥R₂ ⧸ pPrimeCore 2 ↥R₂) :=
     isQuasisimple_quotient_of_isPComponent hR₂Y.1 hR₂Y.2
@@ -102,7 +103,7 @@ theorem exists_twoComponent_centralizer_center_ne_bot {K : Subgroup G}
       obtain ⟨n, rfl⟩ := mem_zpowers_iff.mp hg
       exact (Commute.zpow_left (Commute.refl z) n).eq⟩) ⟨1, by rw [hz, pow_one]⟩
   have hzc : ∀ j ∈ R₂, j * z = z * j := fun j hj => by
-    have h1 := (mem_inf.mp (Sol76.oddResidualIn_le _ hj)).2
+    have h1 := (mem_inf.mp (FooteLit.oddResidualIn_le _ hj)).2
     exact (mem_centralizer_iff.mp h1 z (mem_zpowers z)).symm
   have ht2 : IsPGroup 2 (zpowers t) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, ht, pow_one])
@@ -146,7 +147,7 @@ theorem exists_twoComponent_centralizer_center_ne_bot {K : Subgroup G}
       Nat.card (↥X ⧸ Open.fusionZStar ↥X) ≤ Nat.card (↥R₂ ⧸ Open.fusionZStar ↥R₂) := by
     intro X hX hR₂X
     obtain ⟨e1⟩ := nonempty_fusionZStar_equiv_of_reflTransGen (hmoved X hX hR₂X).2
-    obtain ⟨e2⟩ := nonempty_fusionZStar_equiv_of_quotient_equiv (eR₂.trans eR)
+    obtain ⟨e2⟩ := GSThmB.TwoQuot.nonempty_fusionZStar_equiv_of_pPrimeCore_equiv (eR₂.trans eR)
     exact (Nat.card_congr (e1.symm.trans e2.symm).toEquiv).le
   obtain ⟨X, hX, hR₂X, hZX⟩ := RankOneClass.exists_center_ne_bot_of_moves hR₂L hR₂perf hR₂res
     hR₂q hzR₂ hz hzc hcard

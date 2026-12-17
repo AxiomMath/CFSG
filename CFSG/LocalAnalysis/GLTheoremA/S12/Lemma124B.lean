@@ -7,6 +7,11 @@ public import CFSG.LocalAnalysis.GLTheoremA.S6.Lemma62AuxClaim
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Inputs710
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Diag
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Prop122B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.GLTheoremA.Basic_2
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -44,11 +49,11 @@ theorem exists_invariant_sylow_comm (hp : p.Prime) (_hp2 : p ≠ 2) {X M B' : Su
   have hBO : B' ≤ Subgroup.normalizer (GLAPPrimeCoreOf p M : Set G) :=
     hBM.trans (normalizer_le_normalizer_glaPPrimeCoreOf p M)
   have hBX : B' ≤ Subgroup.normalizer ((⁅M, GLAPPrimeCoreOf p M⁆ : Subgroup G) : Set G) :=
-    le_normalizer_commutator hBM hBO
+    le_normalizer_commutator_of hBM hBO
   have hX : ¬ p ∣ Nat.card ↥(⁅M, GLAPPrimeCoreOf p M⁆ : Subgroup G) := fun hd =>
     not_dvd_card_glaPPrimeCoreOf hp M (hd.trans (Subgroup.card_dvd_of_le (comm_primeCore_le_core M)))
   obtain ⟨S, hS, -, hBS⟩ := CFSG.Goldschmidt.G310.exists_invariant_sylow_containing hp Nat.prime_two
-    (isPGroup_of_isElemAbelian hB) hX hBX bot_le (IsPGroup.of_card (n := 0) (by simp))
+    (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hB) hX hBX bot_le (IsPGroup.of_card (n := 0) (by simp))
     Subgroup.le_normalizer_of_normal
   obtain ⟨P, hP⟩ := CFSG.Goldschmidt.G310.exists_sylow_of_fusionIsSylowIn hS
   refine ⟨S, hS.1, hS.2.1, ?_, hBS⟩
@@ -70,7 +75,7 @@ theorem B_not_le_centMod (h : Cfg12 G m p B x L D K) (hin : CommonInputs G p) {M
       have e : ⁅k, b⁆ = k * (b * k⁻¹ * b⁻¹) := by simp only [commutatorElement_def]; group
       rw [e]
       exact K.mul_mem hk ((Subgroup.mem_normalizer_iff.1 (B_norm_K h hb) k⁻¹).1 (K.inv_mem hk))
-    exact inf_primeCore_le hp hKM ⟨h2, h1⟩
+    exact HardMathSupport.Solomon.Proving.inf_glaPrimeCore_le hp hKM ⟨h2, h1⟩
   have hle := Subgroup.card_le_of_le hBD
   have h4 := h.pow_four_le
   rw [h.card_D] at hle
@@ -86,7 +91,7 @@ theorem frattini_cover {M U : Subgroup G} (hU2 : IsPGroup 2 U) (hUX : U ≤ ⁅M
   have hXM : X ≤ M := hXO.trans (Subgroup.map_subtype_le _)
   have hUM : U ≤ M := hUX.trans hXM
   have hMX : M ≤ Subgroup.normalizer (X : Set G) :=
-    le_normalizer_commutator Subgroup.le_normalizer
+    le_normalizer_commutator_of Subgroup.le_normalizer
       (Subgroup.le_normalizer.trans (normalizer_le_normalizer_glaPPrimeCoreOf p M))
   have hN0 : (X.subgroupOf M).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hXM).2 hMX
   have hU0N : U.subgroupOf M ≤ X.subgroupOf M := fun u hu => hUX hu
@@ -113,19 +118,19 @@ theorem layer_covers (hp : p.Prime) {X' M C : Subgroup G} (hM : GLAPComponent p 
     (hcov : M = C ⊔ GLAPPrimeCoreOf p M) : M = GLAPLayer p C ⊔ GLAPPrimeCoreOf p M := by
   obtain ⟨hOC, ⟨e⟩⟩ := cover_facts hp hCM hcov.symm
   have hq : CFSG.Open.IsQuasisimple (PQuot p C) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e.symm (isQuasisimple_pQuot_of_glaPComponent hp hM)
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm (isQuasisimple_pQuot_of_glaPComponent hp hM)
   obtain ⟨-, -, hbar⟩ := glaPLayer_of_isQuasisimple hq
   have hOC' : GLAPPrimeCoreOf p C ≤ GLAPPrimeCoreOf p M := by
     rw [hOC]
     exact inf_le_right
   have h1 : GLAPLayer p C ⊔ GLAPPrimeCoreOf p C = C :=
-    sup_glaPPrimeCoreOf_eq_of_barX_eq_top (layer_le_self p C) hbar
+    sup_glaPPrimeCoreOf_eq_of_barX_eq_top (HardMathSupport.Solomon.Proving.lbUp_layer_le_self p C) hbar
   apply le_antisymm
   · calc M = C ⊔ GLAPPrimeCoreOf p M := hcov
       _ = (GLAPLayer p C ⊔ GLAPPrimeCoreOf p C) ⊔ GLAPPrimeCoreOf p M := by rw [h1]
       _ ≤ GLAPLayer p C ⊔ GLAPPrimeCoreOf p M :=
         sup_le (sup_le le_sup_left (hOC'.trans le_sup_right)) le_sup_right
-  · exact sup_le ((layer_le_self p C).trans hCM) (Subgroup.map_subtype_le _)
+  · exact sup_le ((HardMathSupport.Solomon.Proving.lbUp_layer_le_self p C).trans hCM) (Subgroup.map_subtype_le _)
 
 theorem normal_eq_or_le_centMod (hp : p.Prime) {X M W : Subgroup G} (hM : GLAPComponent p X M) (hWM : W ≤ M)
     (hOW : GLAPPrimeCoreOf p M ≤ W) (hWn : M ≤ Subgroup.normalizer (W : Set G)) :
@@ -183,14 +188,14 @@ theorem closure_cover (hp : p.Prime) {X M N B' : Subgroup G} (hM : GLAPComponent
   have hMO : M ≤ Subgroup.normalizer (GLAPPrimeCoreOf p M : Set G) := Subgroup.le_normalizer.trans hNO
   have hOM : GLAPPrimeCoreOf p M ≤ M := Subgroup.map_subtype_le _
   have hN₀N : N ≤ Subgroup.normalizer ((N ⊓ closureIn B' N : Subgroup G) : Set G) := fun n hn =>
-    mem_normalizer_inf' (Subgroup.le_normalizer hn) (le_normalizer_closureIn_self B' N hn)
+    WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hn) (le_normalizer_closureIn_S4S B' N hn)
   have hWM : (N ⊓ closureIn B' N) ⊔ GLAPPrimeCoreOf p M ≤ M := sup_le (inf_le_left.trans hNM) hOM
   have hMW : M ≤ Subgroup.normalizer (((N ⊓ closureIn B' N) ⊔ GLAPPrimeCoreOf p M : Subgroup G) : Set G) := by
     intro m hm
     have hm' : m ∈ N ⊔ GLAPPrimeCoreOf p M := hcov ▸ hm
     have hle : N ⊔ GLAPPrimeCoreOf p M ≤ Subgroup.normalizer
         (((N ⊓ closureIn B' N) ⊔ GLAPPrimeCoreOf p M : Subgroup G) : Set G) :=
-      sup_le (fun n hn => mem_normalizer_sup' (hN₀N hn) (hMO (hNM hn)))
+      sup_le (fun n hn => mem_normalizer_sup_of_mem (hN₀N hn) (hMO (hNM hn)))
         (fun o ho => Subgroup.le_normalizer (le_sup_right (a := N ⊓ closureIn B' N) ho))
     exact hle hm'
   rcases normal_eq_or_le_centMod hp hM hWM le_sup_right hMW with h | h
@@ -212,7 +217,7 @@ theorem closure_cover (hp : p.Prime) {X M N B' : Subgroup G} (hM : GLAPComponent
             exact hb
           rw [closureIn_eq_iSup_gLBConj]
           exact (le_biSup (fun h => GLBConj h B') (N.inv_mem hn)) this
-        have h2 : b⁻¹ ∈ closureIn B' N := le_closureIn_self B' N (B'.inv_mem hb)
+        have h2 : b⁻¹ ∈ closureIn B' N := T173S.le_closureIn_self B' N (B'.inv_mem hb)
         exact mul_mem h1 h2
     rw [Subgroup.commutator_le]
     intro m hm b hb
@@ -226,7 +231,7 @@ theorem closure_cover (hp : p.Prime) {X M N B' : Subgroup G} (hM : GLAPComponent
       have e2 : ⁅o, b⁆ = o * (b * o⁻¹ * b⁻¹) := by simp only [commutatorElement_def]; group
       rw [e2]
       exact mul_mem ho ((Subgroup.mem_normalizer_iff.1 hbO o⁻¹).1 (inv_mem ho))
-    exact mul_mem (S3.conj_mem_centModSubgroup (Subgroup.le_normalizer (hNM hn))
+    exact mul_mem (P55.conj_mem_centModSubgroup (Subgroup.le_normalizer (hNM hn))
       (L62.glaPPrimeCoreOf_le_centModSubgroup p M hob)) (hcN n hn b hb)
 
 theorem exists_cover_le_closure (hp : p.Prime) {Y M B' U : Subgroup G} (hM : GLAPComponent p Y M)
@@ -246,14 +251,14 @@ theorem exists_cover_le_closure (hp : p.Prime) {Y M B' U : Subgroup G} (hM : GLA
     rwa [e] at h1
   set H : Subgroup G := M ⊓ Subgroup.normalizer (U : Set G) with hHdef
   have hHM : H ≤ M := inf_le_left
-  have hBH : B' ≤ Subgroup.normalizer (H : Set G) := fun b hb => mem_normalizer_inf' (hBM hb) (hBNU hb)
-  have hNM : GLAPLayer p H ≤ M := (layer_le_self p H).trans hHM
+  have hBH : B' ≤ Subgroup.normalizer (H : Set G) := fun b hb => WeakClosure81.seven_twelve_root_mem_normalizer_inf (hBM hb) (hBNU hb)
+  have hNM : GLAPLayer p H ≤ M := (HardMathSupport.Solomon.Proving.lbUp_layer_le_self p H).trans hHM
   have hNcov : M = GLAPLayer p H ⊔ GLAPPrimeCoreOf p M := layer_covers hp hM hHM hcov
-  have hBN : B' ≤ Subgroup.normalizer (GLAPLayer p H : Set G) := fun b hb => mem_normalizer_glaPLayer (hBH hb)
+  have hBN : B' ≤ Subgroup.normalizer (GLAPLayer p H : Set G) := fun b hb => Sec7.mem_normalizer_glaPLayer (hBH hb)
   have h1 := closure_cover hp hM hNM hNcov hBN hBM hBnot
   have hNp := pPrimePerfect_glaPLayer p H
   have hN₀N : GLAPLayer p H ≤ Subgroup.normalizer ((GLAPLayer p H ⊓ closureIn B' (GLAPLayer p H) : Subgroup G) : Set G) :=
-    fun n hn => mem_normalizer_inf' (Subgroup.le_normalizer hn) (le_normalizer_closureIn_self B' _ hn)
+    fun n hn => WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hn) (le_normalizer_closureIn_S4S B' _ hn)
   have hnorm : ((GLAPLayer p H ⊓ closureIn B' (GLAPLayer p H)).subgroupOf (GLAPLayer p H)).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).2 hN₀N
   have hidx : Nat.Coprime ((GLAPLayer p H ⊓ closureIn B' (GLAPLayer p H)).relIndex (GLAPLayer p H)) p :=
@@ -262,7 +267,7 @@ theorem exists_cover_le_closure (hp : p.Prime) {Y M B' U : Subgroup G} (hM : GLA
       ((Nat.Prime.coprime_iff_not_dvd hp).2 (not_dvd_card_glaPPrimeCoreOf hp M)).symm inf_le_left
       (by rw [← h1]; exact hNM) hnorm
   have heq := hNp _ inf_le_left hnorm hidx
-  exact ⟨GLAPLayer p H, layer_le_self p H, hNcov, heq.symm.le.trans inf_le_right⟩
+  exact ⟨GLAPLayer p H, HardMathSupport.Solomon.Proving.lbUp_layer_le_self p H, hNcov, heq.symm.le.trans inf_le_right⟩
 
 omit [Finite G] in
 theorem closureIn_le_cs {B' N U : Subgroup G} (hN : N ≤ Subgroup.normalizer (U : Set G))
@@ -333,7 +338,7 @@ theorem sylow_trivial (h1810 : Input18_10) (hp : p.Prime) {d : G} {M U : Subgrou
       subst hnn
       obtain ⟨k, hk⟩ := (CFSG.pCore_isPGroup (p := p) (G := PQuot p M)) ⟨QuotientGroup.mk' (GLAPPrimeCore p ↥M) n', hn'⟩
       exact ⟨k, congrArg Subtype.val hk⟩
-  exact not_isPGroup_of_isQuasisimple (isQuasisimple_pQuot_of_glaPComponent hp hM) hPG
+  exact RankFourTheoremC.PEmpty.I291Zero.quasisimple_not_isPGroup (isQuasisimple_pQuot_of_glaPComponent hp hM) hPG
 
 theorem oddCore_of_cover (h : Cfg12 G m p B x L D K) (hin : Inputs121 G p) (h1810 : Input18_10) {d : G} (hd : d ∈ D)
     (hd1 : d ≠ 1) {M : Subgroup G} (hM : GLAPComponent p (Subgroup.centralizer ({d} : Set G)) M) (hKM : K ≤ M)

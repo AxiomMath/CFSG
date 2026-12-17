@@ -343,3 +343,15 @@ open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om1Check
   q8Check0Y RT && q8CheckCY RT && tupleCheckY RT && witCheckY RT && pairCheck RT
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2Check
+
+end
+
+namespace CertificateChecks.KernelOm2
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2Data
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om2Check
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Twin1711.Om1Check (reflTab keyF)
+set_option maxRecDepth 400000
+
+public theorem genY_size : (genY (reflTab ())).size = 8 := by simp [genY]
+
+end CertificateChecks.KernelOm2

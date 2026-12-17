@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item229Pre
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -50,7 +52,7 @@ theorem kOf_sup_cases_of_orderOf_eq_four [Finite G] (h222 : Item222) (h228 : Ite
   rcases hX3 hnc with ⟨hYL, hcase, hnU5⟩ | ⟨⟨eU⟩, -⟩
   · rcases hcase with ⟨-, -, -, -, -, -, ⟨e6⟩⟩ | ⟨-, n, hn0, hne', ⟨eY⟩, ⟨eK⟩, -⟩ |
         ⟨-, n, hn0, hne', ⟨eY⟩, -, -⟩ | ⟨-, ⟨eY⟩, -⟩ | ⟨h81, -⟩
-    · rw [card_of_mulEquiv_perm_three e6] at h4Y
+    · rw [card_six_of_equiv e6] at h4Y
       norm_num at h4Y
     ·
       have hn : n = m := eq_of_mulEquiv_projSL_two (by omega) (by omega) (eK.symm.trans eφ)

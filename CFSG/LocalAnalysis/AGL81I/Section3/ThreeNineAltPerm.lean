@@ -74,7 +74,7 @@ theorem altOn_fixed_le_of_centralizer {G : Subgroup (Perm Ω)} {r : Perm Ω}
   fun τ hτ => hr τ (mem_altOn.mp hτ).1 (commute_of_mem_altOn_fixed hτ)
 
 theorem fixed_of_image_eq {σ : Perm Ω} (hσ : σ.IsCycle) {W : Set Ω} (hW : σ '' W = W)
-    (hcard : W.ncard < σ.support.card) {x : Ω} (hxW : x ∈ W) : σ x = x := by
+    (hcard : W.ncard < σ.supportFinset.card) {x : Ω} (hxW : x ∈ W) : σ x = x := by
   by_contra hx
   have hpow : ∀ n : ℕ, (σ ^ n) x ∈ W := by
     intro n
@@ -83,9 +83,9 @@ theorem fixed_of_image_eq {σ : Perm Ω} (hσ : σ.IsCycle) {W : Set Ω} (hW : �
     | succ n ih =>
       rw [pow_succ', Perm.mul_apply]
       exact hW ▸ Set.mem_image_of_mem σ ih
-  have hsub : (σ.support : Set Ω) ⊆ W := by
+  have hsub : (σ.supportFinset : Set Ω) ⊆ W := by
     intro y hy
-    obtain ⟨i, -, hi⟩ := (hσ.sameCycle hx (Perm.mem_support.mp hy)).exists_pow_eq'
+    obtain ⟨i, -, hi⟩ := (hσ.sameCycle hx (Perm.mem_supportFinset_iff.mp hy)).exists_pow_eq'
     exact hi ▸ hpow i
   have h := Set.ncard_le_ncard hsub
   rw [Set.ncard_coe_finset] at h
@@ -138,7 +138,7 @@ theorem alternatingGroup_le_of_plane_of_isCycle_of_orbit {p d : ℕ} [hpf : Fact
     (hRcomm : ∀ a ∈ R, ∀ b ∈ R, a * b = b * a)
     (hnreg : ∀ ω : Ω, Nat.card (orbit R ω) ≠ p ^ 2)
     (hRG : ∀ r ∈ R, r ≠ 1 → altOn {x | r x = x} ≤ G)
-    {σ : Perm Ω} (hσc : σ.IsCycle) (hσd : σ.support.card = d) (hσG : σ ∈ G)
+    {σ : Perm Ω} (hσc : σ.IsCycle) (hσd : σ.supportFinset.card = d) (hσG : σ ∈ G)
     (hσfix : altOn {x | σ x = x} ≤ G) :
     alternatingGroup Ω ≤ G := by
   have hp := hpf.out
@@ -198,11 +198,11 @@ theorem alternatingGroup_le_of_plane_of_isCycle_of_orbit {p d : ℕ} [hpf : Fact
   have horbn : ∀ ω, (orbit R ω).ncard = p := fun ω => by
     rw [← Nat.card_coe_set_eq]
     exact horbp ω
-  have hsuppn : σ.support.card ≤ Fintype.card Ω := Finset.card_le_univ _
+  have hsuppn : σ.supportFinset.card ≤ Fintype.card Ω := Finset.card_le_univ _
   have hfixσ : {x | σ x = x}.ncard = Fintype.card Ω - d := by
-    have hc : {x | σ x = x} = ((σ.support : Set Ω))ᶜ := by
+    have hc : {x | σ x = x} = ((σ.supportFinset : Set Ω))ᶜ := by
       ext x
-      simp [Perm.mem_support]
+      simp [Perm.mem_supportFinset_iff]
     rw [hc, Set.ncard_compl, Set.ncard_coe_finset, hσd, hcardΩ]
   rcases Nat.lt_or_gt_of_ne hdp with hdlt | hdgt
   ·
@@ -211,9 +211,9 @@ theorem alternatingGroup_le_of_plane_of_isCycle_of_orbit {p d : ℕ} [hpf : Fact
       intro ω
       by_contra hcon
       rw [Set.not_nonempty_iff_eq_empty] at hcon
-      have hsub : orbit R ω ⊆ (σ.support : Set Ω) := by
+      have hsub : orbit R ω ⊆ (σ.supportFinset : Set Ω) := by
         intro x hx
-        rw [Finset.mem_coe, Perm.mem_support]
+        rw [Finset.mem_coe, Perm.mem_supportFinset_iff]
         intro hσx
         exact (Set.eq_empty_iff_forall_notMem.mp hcon) x ⟨hSorb ω x hx, hσx⟩
       have h := Set.ncard_le_ncard hsub
@@ -387,7 +387,7 @@ theorem alternatingGroup_le_of_plane_of_isCycle {p d : ℕ} [hpf : Fact p.Prime]
     {G R : Subgroup (Perm Ω)} (hRp : IsPGroup p R) (hRc : Nat.card R = p ^ 2)
     (hRcomm : ∀ a ∈ R, ∀ b ∈ R, a * b = b * a)
     (hRG : ∀ r ∈ R, r ≠ 1 → altOn {x | r x = x} ≤ G)
-    {σ : Perm Ω} (hσc : σ.IsCycle) (hσd : σ.support.card = d) (hσG : σ ∈ G)
+    {σ : Perm Ω} (hσc : σ.IsCycle) (hσd : σ.supportFinset.card = d) (hσG : σ ∈ G)
     (hσfix : altOn {x | σ x = x} ≤ G) :
     alternatingGroup Ω ≤ G := by
   have hnlt : Fintype.card Ω < p ^ 2 := by

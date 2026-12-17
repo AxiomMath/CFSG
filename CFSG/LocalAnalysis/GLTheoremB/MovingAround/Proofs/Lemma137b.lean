@@ -5,6 +5,9 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Prop139
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Sec12a2
 public import CFSG.HardMathSupport.Timmesfeld.Proving.OmegaSmallPiGroup
 public import CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.SmallOmegaFour
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -72,55 +75,6 @@ theorem omegaFour {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {ε : Bool}
       CFSG.HardMathSupport.Timmesfeld.OrthogonalGeneration.statedOmega_quadMinus_two_mulEquiv_alt5⟩
 
 section Alt
-
-theorem eq_one_of_commute_alternatingGroup {n : ℕ} (hn : 5 ≤ n) {σ : Equiv.Perm (Fin n)}
-    (h : ∀ a ∈ alternatingGroup (Fin n), σ * a = a * σ) : σ = 1 := by
-  classical
-  by_contra hne
-  obtain ⟨i, hi⟩ : ∃ i, σ i ≠ i := by
-    by_contra hcon
-    push Not at hcon
-    exact hne (Equiv.ext hcon)
-  set j := σ i with hj
-  obtain ⟨k, hk⟩ : ∃ k : Fin n, k ∉ ({i, j} : Finset (Fin n)) := by
-    have hc : ({i, j} : Finset (Fin n)).card < (Finset.univ : Finset (Fin n)).card := by
-      rw [Finset.card_univ, Fintype.card_fin]
-      have := Finset.card_le_two (a := i) (b := j)
-      omega
-    obtain ⟨e, -, he⟩ := Finset.exists_mem_notMem_of_card_lt_card hc
-    exact ⟨e, he⟩
-  obtain ⟨l, hl⟩ : ∃ l : Fin n, l ∉ ({i, j, k, σ k} : Finset (Fin n)) := by
-    have hc : ({i, j, k, σ k} : Finset (Fin n)).card < (Finset.univ : Finset (Fin n)).card := by
-      rw [Finset.card_univ, Fintype.card_fin]
-      have h1 : ({i, j, k, σ k} : Finset (Fin n)).card ≤ 4 := by
-        refine (Finset.card_insert_le _ _).trans ?_
-        refine (Nat.succ_le_succ (Finset.card_insert_le _ _)).trans ?_
-        refine (Nat.succ_le_succ (Nat.succ_le_succ (Finset.card_le_two))).trans ?_
-        exact le_rfl
-      omega
-    obtain ⟨e, -, he⟩ := Finset.exists_mem_notMem_of_card_lt_card hc
-    exact ⟨e, he⟩
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk hl
-  obtain ⟨hki, hkj⟩ := hk
-  obtain ⟨hli, hlj, hlk, hlσ⟩ := hl
-  have hij : i ≠ j := fun h' => hi h'.symm
-  set a : Equiv.Perm (Fin n) := Equiv.swap i k * Equiv.swap j l with ha
-  have ha_mem : a ∈ alternatingGroup (Fin n) := by
-    rw [Equiv.Perm.mem_alternatingGroup, ha, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap (Ne.symm hki),
-      Equiv.Perm.sign_swap (Ne.symm hlj)]
-    decide
-  have hc := h a ha_mem
-  have h1 : σ (a i) = a (σ i) := by
-    have := congrArg (fun f : Equiv.Perm (Fin n) => f i) hc
-    simpa using this
-  have hai : a i = k := by
-    have e1 : Equiv.swap j l i = i := Equiv.swap_apply_of_ne_of_ne hij (Ne.symm hli)
-    rw [ha, Equiv.Perm.mul_apply, e1, Equiv.swap_apply_left]
-  have haj : a j = l := by
-    have e1 : Equiv.swap j l j = l := Equiv.swap_apply_left j l
-    rw [ha, Equiv.Perm.mul_apply, e1, Equiv.swap_apply_of_ne_of_ne hli hlk]
-  rw [hai, ← hj, haj] at h1
-  exact hlσ h1.symm
 
 theorem sign_eq_neg_one_of_isSwap {n : ℕ} {τ : Equiv.Perm (Fin n)} (hτ : τ.IsSwap) :
     Equiv.Perm.sign τ = -1 := by
@@ -591,7 +545,7 @@ theorem barX_cent_equiv {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {M L T : Subgro
       have hcop : Nat.Coprime p (Nat.card (g.ker.map h)) :=
         (Nat.Prime.coprime_iff_not_dvd hp).2 fun hd => hpR (hd.trans (Subgroup.card_map_dvd _ _))
       have hle2 : g.ker.map h ≤ GLAPPrimeCore p ↥C₀ :=
-        CFSG.le_pPrimeCore_of_normal_coprime hnorm hcop
+        ComponentInitial.le_pPrimeCore hnorm hcop
       rw [hO] at hle2
       have h3 := hle2 (Subgroup.mem_map_of_mem h hj)
       exact MonoidHom.mem_ker.2 (Subgroup.mem_bot.1 h3)
@@ -615,12 +569,12 @@ theorem barX_derivedInf_eq {p : ℕ} {N J : Subgroup G} (hJN : J ≤ N)
     barX p N (derivedInf J) = ⁅barX p N J, barX p N J⁆ := by
   classical
   set S := ⁅barX p N J, barX p N J⁆ with hS
-  have hQJ : ⁅J, J⁆ ≤ J := commutator_le_of_le' le_rfl le_rfl
+  have hQJ : ⁅J, J⁆ ≤ J := Subgroup.commutator_le_of_le le_rfl le_rfl
   have hQ : barX p N ⁅J, J⁆ = S := barX_commutator p hJN hJN
   apply le_antisymm
   · have h1 : derivedInf J ≤ ⁅J, J⁆ := by
       refine (iInf_le _ 1).trans ?_
-      exact (Lemma137.map_commutator_subtype J).le
+      exact (map_commutator_subtype J).le
     calc barX p N (derivedInf J) ≤ barX p N ⁅J, J⁆ := barX_mono p h1
       _ = S := hQ
   ·
@@ -630,7 +584,7 @@ theorem barX_derivedInf_eq {p : ℕ} {N J : Subgroup G} (hJN : J ≤ N)
     have hHJ : H ≤ J := hHQ.trans hQJ
     have hHN : H ≤ N := hHJ.trans hJN
     have hperfH : ⁅H, H⁆ = H := by
-      have h1 : ⁅H, H⁆ ≤ H := commutator_le_of_le' le_rfl le_rfl
+      have h1 : ⁅H, H⁆ ≤ H := Subgroup.commutator_le_of_le le_rfl le_rfl
       have h2 : barX p N ⁅H, H⁆ = S := by
         rw [barX_commutator p hHN hHN, hHS]
         exact hperf
@@ -785,7 +739,7 @@ structure GoodDer (C : Type) [Group C] : Prop where
 
 theorem GoodDer.of_mulEquiv {C C' : Type} [Group C] [Group C'] (e : C ≃* C') (h : GoodDer C) :
     GoodDer C' := by
-  obtain ⟨f⟩ := Lemma137.mulEquiv_commutator e
+  obtain ⟨f⟩ := mulEquiv_commutator e
   refine ⟨f.isSimpleGroup_congr.1 h.simple, fun hc => h.nonab ⟨⟨fun a b => f.injective ?_⟩⟩⟩
   rw [map_mul, map_mul]
   exact hc.is_comm.comm _ _
@@ -916,7 +870,7 @@ theorem pRank_top_X {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {M L : Subgroup G}
   let e1 : (↥L ⧸ CFSG.pCore 2 ↥L) ≃* (↥L ⧸ GLAPPrimeCore p ↥L) :=
     QuotientGroup.quotientMulEquivOfEq (glaPPrimeCore_eq_pCore_two_of_block hp hp2 hLcomp hbl).symm
   rw [CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.one_lt e1]
-  exact Prop139.pRank_top_barOf p L
+  exact Lemma1312b.pRank_top_barOf p L
 
 theorem caseII_data {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {M D L : Subgroup G}
     (hAlt : Lemma118R.Input10_6AltRank) (hOmT : Input9_6OmegaTransv) (hSp : Input3_3SpFacts)
@@ -961,19 +915,6 @@ section Assembly
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem pCoreTwo_le_of_isSubnormal {H K : Subgroup G} (h : IsSubnormal H K) :
-    pCoreOf 2 H ≤ pCoreOf 2 K := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  induction h with
-  | refl H => exact le_rfl
-  | @step H M K hHM hnorm _ ih =>
-    refine le_trans ?_ ih
-    refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-      ((CFSG.LieType.BorelTits.pCoreOf_le 2 H).trans hHM) ?_
-      (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H)
-    exact ((Subgroup.normal_subgroupOf_iff_le_normalizer hHM).1 hnorm).trans
-      (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 H)
-
 omit [Finite G] in
 theorem inf_le_core_of_inf_eq_bot {p : ℕ} {M L T : Subgroup G} (hLM : L ≤ M) (hTM : T ≤ M)
     (h : barX p M T ⊓ barX p M L = ⊥) : T ⊓ L ≤ GLAPPrimeCoreOf p M := by
@@ -1013,7 +954,7 @@ theorem concl_good {p : ℕ} {N J : Subgroup G} (hJN : J ≤ N) {C : Type} [Grou
       rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator ↥⁅Jt, Jt⁆) with h | h
       · exact absurd ((commutator_eq_bot_iff _).1 h) hS2
       · exact h
-    rw [← Lemma137.map_commutator_subtype, hc, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
+    rw [← map_commutator_subtype, hc, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
   have hK := barX_derivedInf_eq hJN hperf
   rw [hK]
   exact ⟨rfl, hS1, hS2⟩
@@ -1032,14 +973,14 @@ theorem istar_component' {p : ℕ} (hp : p.Prime) {M D L : Subgroup G}
   have hsubN : IsSubnormal (Istar p M D) M := istar_isSubnormal p M D
   have hLN : L ≤ Istar p M D := hL.1
   have hLM : L ≤ M := hLN.trans hNM
-  have hsnL : IsSubnormal L M := isSubnormal_trans' hL.2.1 hsubN
+  have hsnL : IsSubnormal L M := GLTheoremA.I142N.isSubnormal_trans' hL.2.1 hsubN
   have hcompQ : IsComponentOf (barX p M L) ⊤ := by
     have e : ↥(barX p M L) ≃* ↥(barX p (Istar p M D) L) :=
       (quotEquivBarX hp hLM hsnL).symm.trans (quotEquivBarX hp hLN hL.2.1)
     refine ⟨le_top, ?_, ?_⟩
     · have := isSubnormal_barX p (C := M) hsnL
       rwa [barX_self] at this
-    · exact CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv e.symm
+    · exact RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv e.symm
         hL.2.2.1.2.2
   have hK_le : barX p M L ≤ ⨆ i : (↥M ⧸ GLAPPrimeCore p ↥M) × {L0 : Subgroup G // Prop139.SummandOf p M D L0},
       GLBConj i.1 (barX p M (i.2 : Subgroup G)) :=
@@ -1052,12 +993,12 @@ theorem istar_component' {p : ℕ} (hp : p.Prime) {M D L : Subgroup G}
   obtain ⟨⟨y, ⟨L0, hL0⟩⟩, hFy⟩ := layer_mem hcompQ hF hK_le
   obtain ⟨⟨g, hg⟩, hgy⟩ := QuotientGroup.mk'_surjective (GLAPPrimeCore p ↥M) y
   subst hgy
-  rw [← barX_gLBConj_eq p hg L0] at hFy
+  rw [← HardMathSupport.Timmesfeld.ComponentBalance.i113g_barX_gLBConj_eq p hg L0] at hFy
   have hL0M : GLBConj g L0 ≤ Istar p M D := by
     refine le_iSup₂_of_le (f := fun g (_ : g ∈ M) => GLBConj g (Iof p M D)) g hg ?_
     exact gLBConj_mono g (le_iSup₂_of_le (f := fun L (_ : Prop139.SummandOf p M D L) => L) L0 hL0 le_rfl)
   have hN2 : GLAPComponent p (Istar p M D) (GLBConj g L0) :=
-    glaPComponent_of_le hp (glaPComponent_conj_mem hL0.1 hg) hL0M hNM
+    glaPComponent_of_le hp (Inputs1115.glaPComponent_conj_of_mem hL0.1 hg) hL0M hNM
   have hbarN : barX p (Istar p M D) L = barX p (Istar p M D) (GLBConj g L0) := by
     have hJ : ∀ (K J : Subgroup G), K ≤ Istar p M D → J ≤ Istar p M D → K ≤ M → J ≤ M →
         barX p M K ≤ barX p M J → barX p (Istar p M D) K ≤ barX p (Istar p M D) J := by
@@ -1094,7 +1035,7 @@ theorem lemma137_ii_iii_of_inputs
   obtain ⟨g, hg, L0, hL0, hLeq⟩ := istar_component' hp hL
   have hLcomp : GLAPComponent p M L := by
     rw [hLeq]
-    exact glaPComponent_conj_mem hL0.1 hg
+    exact Inputs1115.glaPComponent_conj_of_mem hL0.1 hg
   have hLM : L ≤ M := hLcomp.1
   have hsn : IsSubnormal L M := hLcomp.2.1
   obtain ⟨⟨hbl, -, -⟩, -⟩ := (hL133 h).2 L hL
@@ -1118,9 +1059,9 @@ theorem lemma137_ii_iii_of_inputs
       unfold GLAPPrimeCoreOf pCoreOf
       rw [glaPPrimeCore_eq_pCore_two_of_block hp hp2 hLcomp hbl]
     rw [h1]
-    exact (pCoreTwo_le_of_isSubnormal hsn).trans h.hT1
+    exact (Quasithin.H13.A5.pCoreOf_two_le_of_subnormal hsn).trans h.hT1
   have hZ : Subgroup.center ↥(barX p M L) = ⊥ :=
-    Prop139.center_bot_of_mulEquiv (quotEquivBarX hp hLM hsn).symm
+    center_bot_of_mulEquiv (quotEquivBarX hp hLM hsn).symm
       (center_quotient_eq_bot_of_block hp hp2 hLcomp hbl)
   have hOLb : GLAPPrimeCore p ↥(barX p M L) = ⊥ :=
     pPrimeCore_eq_bot_of_equiv (quotEquivBarX hp hLM hsn).symm (glaPPrimeCore_quotient_eq_bot hp)

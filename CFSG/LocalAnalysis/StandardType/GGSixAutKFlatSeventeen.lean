@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFlatStepTwo
 public import CFSG.LocalAnalysis.StandardType.GGSixStepThreeCFSeventeenTable
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -82,7 +83,7 @@ theorem ggSixSeventeenComponentFlat_le (hKF : GGKGroupFusionLayerInputFlat)
     ggLemmaThreeThirteenInput_holds G p hp hp2 (Subgroup.centralizer {b})
       (ggM p B x L D J ⊓ Subgroup.centralizer {b}) _
       (ggStepTwo_kGroup_of_ne_top hctx.1.2.2.1
-        (ggStepTwo_centralizer_ne_top hctx.1.2.1 hpair.2.1))
+        (centralizer_ne_top hctx.1.2.1 hpair.2.1))
       hE0el hE0card (hfusE.inf_in hEC) K hK (fun h => hKM (h.trans inf_le_left))
   have hEM : D.map (MulAut.conj m⁻¹).toMonoidHom ≤ ggM p B x L D J := hfusE.1
   have hH₀C : D.map (MulAut.conj m⁻¹).toMonoidHom ⊔ (K ⊓ ggM p B x L D J) ≤
@@ -92,7 +93,7 @@ theorem ggSixSeventeenComponentFlat_le (hKF : GGKGroupFusionLayerInputFlat)
   have hlayer := ggAutK_layer_ne_bot hpair.isComponentOf_inf hLK hpair.le_ggM hH₀C π hker
   have hWle : ggAutKW D K m ≤ Subgroup.centralizer {b} := sup_le hEC hK.1
   have hWne : ggAutKW D K m ≠ ⊤ := fun h =>
-    ggStepTwo_centralizer_ne_top hctx.1.2.1 hpair.2.1 (top_le_iff.mp (h ▸ hWle))
+    centralizer_ne_top hctx.1.2.1 hpair.2.1 (top_le_iff.mp (h ▸ hWle))
   have hKW : CFSG.Open.IsKGroup W' :=
     (CFSG.ComponentClassification.CatalogueKProper.proper_subgroup_open_isKGroup hctx.1.2.2.1 _
       hWne).of_surjective π hπ
@@ -119,10 +120,10 @@ theorem ggSixSeventeenFlat_isSubnormal (h314 : GGLemmaThreeFourteenInput)
     exact congrArg Subtype.val (mul_comm' (⟨d, hBBs (hDB hd)⟩ : Bs) ⟨b, hpair.1⟩)
   obtain ⟨K, hKc, hLK⟩ := h314 G p hctx.1.2.2.2.2.2.1.1 hctx.1.2.2.2.2.2.1.2.1
     (Subgroup.centralizer {b}) _ D
-    (ggStepTwo_kGroup_of_ne_top hctx.1.2.2.1 (ggStepTwo_centralizer_ne_top hctx.1.2.1 hpair.2.1))
+    (ggStepTwo_kGroup_of_ne_top hctx.1.2.2.1 (centralizer_ne_top hctx.1.2.1 hpair.2.1))
     hDel hDcard (s1.2.1.inf_in hDN) L₁ hpair.isComponentOf_inf
   have hKM := ggSixSeventeenComponentFlat_le hKF hR hctx s1 hpair hKc hLK
-  exact ggIsSubnormal_trans
+  exact IsSubnormal.trans
     (ggIsSubnormal_of_le_of_le hpair.isComponentOf_inf.2.1 hLK (le_inf hKM hKc.1)) hKc.2.1
 
 theorem ggSixSeventeenFlat_fusion_of_witness (h314 : GGLemmaThreeFourteenInput)

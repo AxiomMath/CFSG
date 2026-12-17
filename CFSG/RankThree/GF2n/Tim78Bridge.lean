@@ -43,7 +43,7 @@ theorem tim78_theorem1_of_four_simple [IsSimpleGroup G] (hnonab : ∃ a b : G, a
       tight := tightlyEmbedded_of_isTI H.two hB1 H.ti
       max := by rw [hN]; exact H.max
       fstar := by
-        rw [hN, CFSG.CGT.PushingUpLit.SolKAb.pCoreOf_eq_inSubgroup_pCore]
+        rw [hN, PartTwo.Sec6.pCoreOf_two_eq_inSubgroup]
         exact (CFSG.GH74.inf_centralizer_map_subtype_le_iff _ (CFSG.pCore 2 _)).mpr
           ((isCharacteristicP_iff_generalizedFitting_eq_pCore _ 2).mpr H.fstar) }
   have hP : IsPGroup 2 ↥(⊤ : Subgroup ↥B) :=
@@ -79,7 +79,7 @@ theorem maximalAbelian_of_maximalElemAbelian [IsSimpleGroup G] (hnonab : ∃ a b
   obtain ⟨U', hUU', hU'⟩ := Finite.exists_le_maximal (p := fun U : Subgroup G => U ≤ M ∧
     M ≤ Subgroup.normalizer (U : Set G) ∧ IsMulCommutative U) hU
   suffices hUB : U' = B from hUU'.trans hUB.le
-  have hP2B : IsPGroup 2 B := PartTwo.Sec5.isPGroup_of_isElemAbelian hB.prop.2.2
+  have hP2B : IsPGroup 2 B := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hB.prop.2.2
   have hB1 : B ≠ ⊥ := ne_bot_of_maximal hM.1 hB
   have hN : Subgroup.normalizer (B : Set G) = M :=
     normalizer_eq_of_maximal hM hB1 hP2B hB.prop.2.1
@@ -108,8 +108,8 @@ theorem maximalAbelian_of_maximalElemAbelian [IsSimpleGroup G] (hnonab : ∃ a b
     rw [sq]; exact ((mem_omegaOneSub_iff hU'ab).mp hx).2
   have hMΩ : M ≤ Subgroup.normalizer (PartTwo.omegaOneSub U' : Set G) := by
     intro m hm
-    rw [← conjSubgroup_eq_self_iff, ← omegaOneSub_conj hU'ab m,
-      conjSubgroup_eq_self_iff.mpr (hU'N hm)]
+    rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff, ← omegaOneSub_conj hU'ab m,
+      LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hU'N hm)]
   have hΩM : PartTwo.omegaOneSub U' ≤ M := (PartTwo.omegaOneSub_le U').trans hU'M
   have hBΩ : B ≤ PartTwo.omegaOneSub U' := fun x hx =>
     (mem_omegaOneSub_iff hU'ab).mpr ⟨hBU' hx, by rw [← sq]; exact hB.prop.2.2.2 x hx⟩
@@ -151,9 +151,9 @@ theorem maximalAbelian_of_maximalElemAbelian [IsSimpleGroup G] (hnonab : ∃ a b
       have hne : B ⊓ conjSubgroup g B ≠ ⊥ := fun hbot =>
         hc1 (Subgroup.mem_bot.mp (hbot ▸ (Subgroup.mem_inf.mpr ⟨hcB, hcgB⟩)))
       have hgM : g ∈ M := by
-        rw [← hN, ← conjSubgroup_eq_self_iff]
+        rw [← hN, ← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
         exact conjSubgroup_eq_of_isTI hTI hne
-      rw [conjSubgroup_eq_self_iff.mpr (hU'N hgM)]
+      rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hU'N hgM)]
       exact inf_idem U'
   have H : HypH M U' :=
     { o2 := hO2, max := hM, fstar := hfstar, le := hU'M, normal := hU'N, comm := hU'ab,

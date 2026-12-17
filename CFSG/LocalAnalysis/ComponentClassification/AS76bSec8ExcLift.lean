@@ -3,6 +3,13 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcAction
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoExceptionalSuz
 public import CFSG.LocalAnalysis.ComponentClassification.AssemblyBPredicates
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -31,10 +38,6 @@ theorem isQuasisimple_of_surjective (hP : Group.IsPerfect P) (f : P →* P')
   have := hQ.2
   exact ⟨hP.commutator_eq_top, (centralQuotEquiv hP f hf hker).isSimpleGroup⟩
 
-theorem statedPSL_of_mulEquiv {S S' : Type} [Group S] [Group S'] (e : S ≃* S') {n p f : ℕ}
-    (h : StatedClassicalModel S' .PSL n p f) : StatedClassicalModel S .PSL n p f :=
-  CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm h
-
 end Central
 
 section Inn
@@ -56,7 +59,7 @@ variable (hZC : center C = ⊥)
 include hZC
 
 @[expose] def innEquiv (S : Subgroup C) : ↥S ≃* ↥(inn S) :=
-  S.equivMapOfInjective _ (RankTwoHypIIY.conj_injective_of_center_eq_bot hZC)
+  S.equivMapOfInjective _ (conj_injective_of_center_bot hZC)
 
 omit hZC in
 theorem conj_mem_normalizer_inn {S : Subgroup C} {c : C} (hc : c ∈ normalizer (S : Set C)) :
@@ -97,7 +100,7 @@ theorem isQuasisimple_leviLift_inn {S : Subgroup C} (hperf : ⁅S, S⁆ = S)
   isQuasisimple_of_surjective
     ((Subgroup.isPerfect_iff).2 (commutator_leviLift hψ (inn_le_range S) (commutator_inn hperf)))
     _ (leviLiftPsi_surjective hψ (inn_le_range S) (commutator_inn hperf))
-    (ker_leviLiftPsi_le_center' hψ) (isQuasisimple_of_equiv (innEquiv hZC S) hSq)
+    (ker_leviLiftPsi_le_center' hψ) (RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (innEquiv hZC S) hSq)
 
 @[expose] def quotEquiv_leviLift {S : Subgroup C} (hperf : ⁅S, S⁆ = S) :
     ↥(leviLift ψ (inn S)) ⧸ center ↥(leviLift ψ (inn S)) ≃* ↥S ⧸ center ↥S :=
@@ -115,12 +118,12 @@ theorem exists_mem_of_mem_leviLift {S : Subgroup C} {l : G} (hl : l ∈ leviLift
 theorem odd_card_center_leviLift [Finite G] (hZA : Odd (Nat.card (center A))) {S : Subgroup C}
     (hperf : ⁅S, S⁆ = S) (hSZ : Odd (Nat.card (center ↥S))) :
     Odd (Nat.card (center ↥(leviLift ψ (inn S)))) := by
-  have hinj := RankTwoHypIIY.conj_injective_of_center_eq_bot hZC
+  have hinj := conj_injective_of_center_bot hZC
   have hZA' : Odd (Nat.card (A ⊓ centralizer (A : Set G) : Subgroup G)) := by
-    rwa [RankTwoL3Even.card_inf_centralizer_eq]
+    rwa [card_inf_centralizer_eq_card_center]
   have hS := inn_le_range S
   have hP := commutator_inn hperf
-  refine AS76b.Lemma22.odd_card_of_forall_orderOf_ne_two fun z hz h2 => ?_
+  refine odd_card_of_no_involution fun z hz h2 => ?_
   have hz2 : z ^ 2 = 1 := by rw [← h2, pow_orderOf_eq_one]
   have hz1 : z ≠ 1 := by
     intro h
@@ -151,14 +154,14 @@ theorem odd_card_center_leviLift [Finite G] (hZA : Odd (Nat.card (center A))) {S
   have hy2 : (⟨y, hyS⟩ : ↥S) ^ 2 ^ 1 = 1 := by
     apply Subtype.ext
     simpa using hyy
-  have hy1 := RankTwoL3Even.eq_one_of_odd_of_pow_two (RankTwoL3Even.odd_orderOf_of_mem hSZ hyZ) hy2
+  have hy1 := eq_one_of_odd_orderOf (ABGTheoremB.odd_orderOf_of_mem hSZ hyZ) hy2
   have hψz : ψ ⟨z, le_normalizer (leviLift_le z.2)⟩ = 1 := by
     rw [hy]
     have : y = 1 := congrArg Subtype.val hy1
     rw [this, map_one]
   have hzK := (hψ.eq_one_iff _).1 hψz
-  have hz' := RankTwoL3Even.eq_one_of_odd_of_pow_two
-    (RankTwoL3Even.odd_orderOf_of_mem hZA' (mem_inf.2 ⟨leviLift_le z.2, hzK⟩)) (k := 1)
+  have hz' := eq_one_of_odd_orderOf
+    (ABGTheoremB.odd_orderOf_of_mem hZA' (mem_inf.2 ⟨leviLift_le z.2, hzK⟩)) (n := 1)
     (by rw [pow_one]; exact congrArg Subtype.val hz2)
   exact hz1 (Subtype.ext hz')
 
@@ -196,7 +199,7 @@ theorem layerCentralizer_eq_leviLift' {Q : Subgroup G} (hQA : Q ≤ A)
         mem_normalizer_leviLift (le_normalizer (mem_inf.1 hc).1) (hN c hc)
     have hq' : CFSG.IsQuasisimple ↥((leviLift ψ S).subgroupOf (A ⊓ centralizer (Q : Set G))) :=
       (AssemblyBPredicates.isQuasisimple_iff_native _).1
-        (isQuasisimple_of_equiv (subgroupOfEquivOfLe hLC).symm hq)
+        (RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv (subgroupOfEquivOfLe hLC).symm hq)
     have hcomp : CFSG.IsComponent ((leviLift ψ S).subgroupOf (A ⊓ centralizer (Q : Set G))) :=
       ⟨hq', hn.isSubnormal⟩
     intro l hl
@@ -207,29 +210,6 @@ end Lift
 section D0
 
 variable {C : Type*} [Group C]
-
-theorem map_conj_le_centralizer {S D : Subgroup C} (h : D ≤ centralizer (S : Set C)) (c : C) :
-    D.map (MulAut.conj c).toMonoidHom ≤
-      centralizer ((S.map (MulAut.conj c).toMonoidHom : Subgroup C) : Set C) := by
-  rintro _ ⟨d, hd, rfl⟩
-  rw [mem_centralizer_iff]
-  rintro _ ⟨s, hs, rfl⟩
-  have h1 : s * d = d * s := mem_centralizer_iff.1 (h hd) s hs
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  calc c * s * c⁻¹ * (c * d * c⁻¹) = c * (s * d) * c⁻¹ := by group
-    _ = c * (d * s) * c⁻¹ := by rw [h1]
-    _ = c * d * c⁻¹ * (c * s * c⁻¹) := by group
-
-theorem map_conj_map_conj_inv (U : Subgroup C) (c : C) :
-    (U.map (MulAut.conj c⁻¹).toMonoidHom).map (MulAut.conj c).toMonoidHom = U := by
-  ext y
-  rw [mem_map_equiv, mem_map_equiv, MulAut.conj_symm_apply, MulAut.conj_symm_apply,
-    show c⁻¹⁻¹ * (c⁻¹ * y * c) * c⁻¹ = y by group]
-
-theorem map_conj_inv_map_conj (U : Subgroup C) (c : C) :
-    (U.map (MulAut.conj c).toMonoidHom).map (MulAut.conj c⁻¹).toMonoidHom = U := by
-  have := map_conj_map_conj_inv U c⁻¹
-  rwa [inv_inv] at this
 
 theorem D0Data.conj {x : C} {Z : Subgroup C} (h : D0Data x Z) (c : C) :
     D0Data (c * x * c⁻¹) (Z.map (MulAut.conj c).toMonoidHom) := by
@@ -247,14 +227,14 @@ theorem D0Data.conj {x : C} {Z : Subgroup C} (h : D0Data x Z) (c : C) :
   refine ⟨D₀.map (MulAut.conj c).toMonoidHom, ?_, ?_, map_mono hZ, fun W hWZ hW1 hle => ?_⟩
   · rw [← map_commutator, hperf]
   · have := map_conj_le_centralizer hcent c
-    rwa [hS', map_conj_map_conj_inv] at this
+    rwa [hS', conj_inv_conj] at this
   · refine hW (W.map (MulAut.conj c⁻¹).toMonoidHom) ?_ ?_ ?_
     · have := map_mono (f := (MulAut.conj c⁻¹).toMonoidHom) hWZ
-      rwa [map_conj_inv_map_conj] at this
+      rwa [conj_conj_inv] at this
     · intro h0
       apply hW1
       have := congrArg (Subgroup.map (MulAut.conj c).toMonoidHom) h0
-      rwa [map_conj_map_conj_inv, Subgroup.map_bot] at this
+      rwa [conj_inv_conj, Subgroup.map_bot] at this
     · intro d hd
       have h1 := hle ⟨d, hd, rfl⟩
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at h1

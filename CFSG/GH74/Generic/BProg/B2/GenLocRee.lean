@@ -6,6 +6,9 @@ public import CFSG.GH74.Generic.BProg.B2.ShapeGenS45
 public import CFSG.LieType.Ree.SuzukiReeOuterTwoPart
 public import CFSG.LieType.Simplicity.ReeSmall
 public import CFSG.GH74.Generic.BProg.B2.GenLoc4Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -32,7 +35,7 @@ theorem ReeDatum.map_equiv {T T' : Type} [Group T] [Group T'] (e : T ≃* T') {u
     exact (mem_centralizer_singleton_iff.1 (hF1 hx)).map e.toMonoidHom
   · rintro ⟨x, hx, hxu⟩
     exact hF2 (e.injective hxu ▸ hx)
-  · rw [← CFSG.GH74.GLS.IVK.GHInv.map_centralizer_singleton' e u, hF3, Subgroup.map_sup,
+  · rw [← map_centralizer_singleton_eq e u, hF3, Subgroup.map_sup,
       MonoidHom.map_zpowers]
     rfl
 
@@ -62,42 +65,13 @@ theorem reeGamma_datum {a : ℕ} (ha : 1 ≤ a) {K : Type} [Field K] [Finite K]
 theorem ree_cent_datum {T : Type} [Group T] (h : QShape4 T) :
     ∃ f : ℕ, Odd f ∧ 3 ≤ f ∧ ∀ u : T, orderOf u = 2 → ReeDatum u f := by
   obtain ⟨f, hf⟩ := h
-  obtain ⟨a, K, _, _, _, ha, hK, ⟨e⟩⟩ := ree_model_data' (reeTitsModel_of_lieModel hf)
+  obtain ⟨a, K, _, _, _, ha, hK, ⟨e⟩⟩ := ree_model_data' (ComponentClassification.RankTwoOddLie.reeTitsModel_of_lieModel hf)
   refine ⟨2 * a + 1, ⟨a, rfl⟩, by omega, fun u hu => ?_⟩
   have hu' : orderOf (e u) = 2 := by rw [MulEquiv.orderOf_eq]; exact hu
   have := (reeGamma_datum ha hK (e u) hu').map_equiv e.symm
   simpa using this
 
 end Datum
-
-theorem three_pow_odd_mod_eight {f : ℕ} (hf : Odd f) : 3 ^ f % 8 = 3 := by
-  obtain ⟨a, rfl⟩ := hf
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
-theorem sup_centralizer_eq_top_of_equiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) {a b : X}
-    (h : centralizer ({e a} : Set Y) ⊔ centralizer ({e b} : Set Y) = ⊤) :
-    centralizer ({a} : Set X) ⊔ centralizer ({b} : Set X) = ⊤ := by
-  have := congrArg (Subgroup.map e.symm.toMonoidHom) h
-  rw [Subgroup.map_sup, CFSG.GH74.GLS.IVK.GHInv.map_centralizer_singleton' e.symm (e a),
-    CFSG.GH74.GLS.IVK.GHInv.map_centralizer_singleton' e.symm (e b), MulEquiv.symm_apply_apply,
-    MulEquiv.symm_apply_apply] at this
-  rw [this]
-  exact Subgroup.map_top_of_surjective _ e.symm.surjective
-
-theorem exists_two_ne_one' {J : Type} [Group J] {B : Subgroup J} [Finite B]
-    (h : 2 < Nat.card ↥B) : ∃ t ∈ B, ∃ u ∈ B, t ≠ 1 ∧ u ≠ 1 ∧ t ≠ u := by
-  have := Fintype.ofFinite ↥B
-  have h' : 2 < Fintype.card ↥B := by rwa [Fintype.card_eq_nat_card]
-  obtain ⟨a, b, c, hab, hac, hbc⟩ := Fintype.two_lt_card_iff.1 h'
-  by_cases ha : a = 1
-  · exact ⟨b, b.2, c, c.2, fun h => hab (ha.trans (Subtype.ext h.symm)),
-      fun h => hac (ha.trans (Subtype.ext h.symm)), fun h => hbc (Subtype.ext h)⟩
-  · by_cases hb : b = 1
-    · exact ⟨a, a.2, c, c.2, fun h => ha (Subtype.ext h),
-        fun h => hbc (hb.trans (Subtype.ext h.symm)), fun h => hac (Subtype.ext h)⟩
-    · exact ⟨a, a.2, b, b.2, fun h => ha (Subtype.ext h), fun h => hb (Subtype.ext h),
-        fun h => hab (Subtype.ext h)⟩
 
 theorem cent_four {T : Type} [Group T] {E F : Subgroup T} (hE : CFSG.IsElementaryAbelian 2 ↥E)
     {t x : T} (ht2 : orderOf t = 2) (hFt : F ≤ centralizer ({t} : Set T)) (htE : t ∈ E)
@@ -106,7 +80,7 @@ theorem cent_four {T : Type} [Group T] {E F : Subgroup T} (hE : CFSG.IsElementar
       Nat.card ↥(closure ({t, x} : Set T)) = 4 ∧
       (∀ z ∈ F, z * x = x * z → z ∈ centralizer (closure ({t, x} : Set T) : Set T)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hab, hsq⟩ := WeakSigGen.forall_of_isElementaryAbelian hE
+  obtain ⟨hab, hsq⟩ := GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hE
   have hx2 : orderOf x = 2 := orderOf_eq_prime (by rw [sq]; exact hsq x hx.1) hx1
   have htx : t * x = x * t := hab t htE x hx.1
   have hne : t ≠ x := fun h => htF (h ▸ hx.2)
@@ -132,7 +106,7 @@ theorem ree_sq_aut_inner (h : QShape4 T) {φ : MulAut T} (hφ : φ * φ = 1) :
     φ ∈ (MulAut.conj : T →* MulAut T).range := by
   obtain ⟨f, hf⟩ := h
   have hout := (CFSG.LieType.Ree.SuzukiReeOuterTwoPart.small_Ree_case
-    (reeTitsModel_of_lieModel hf)).1
+    (ComponentClassification.RankTwoOddLie.reeTitsModel_of_lieModel hf)).1
   have : Finite (MulAut T) := MulEquiv.finite_left
   have hpos : 0 < Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer T) :=
     Nat.card_pos
@@ -179,7 +153,7 @@ theorem ree_involution_noncentral (h : QShape4 T) {x : T} (hx : x ≠ 1) :
 omit [Finite T] in
 theorem ree_isSimple (h : QShape4 T) : IsSimpleGroup T := by
   obtain ⟨f, hf⟩ := h
-  exact (CFSG.LieType.Simplicity.fam_2g2_simplicity T 3 f (reeTitsModel_of_lieModel hf)).2
+  exact (CFSG.LieType.Simplicity.fam_2g2_simplicity T 3 f (ComponentClassification.RankTwoOddLie.reeTitsModel_of_lieModel hf)).2
 
 end ModelA
 
@@ -195,7 +169,7 @@ theorem ree_centralizer_le_iSup_four (h : QShape4 T) {E : Subgroup T}
     centralizer ({t} : Set T) ≤
       ⨆ (V : Subgroup T) (_ : V ≤ E) (_ : t ∈ V) (_ : Nat.card ↥V = 4), centralizer (V : Set T) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hab, hsq⟩ := WeakSigGen.forall_of_isElementaryAbelian hE
+  obtain ⟨hab, hsq⟩ := GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hE
   have ht2 : orderOf t = 2 := orderOf_eq_prime (by rw [sq]; exact hsq t htE) ht
   obtain ⟨f, hodd, hf3, hdat⟩ := ree_cent_datum h
   obtain ⟨F, hF1, hF2, hF3, ⟨iso⟩⟩ := hdat t ht2
@@ -216,19 +190,19 @@ theorem ree_centralizer_le_iSup_four (h : QShape4 T) {E : Subgroup T}
     have := Nat.card_le_card_of_surjective _ hsurj
     rw [Nat.card_sum, hcard] at this
     omega
-  obtain ⟨x, hx, y, hy, hx1, hy1, hxy⟩ := exists_two_ne_one' (B := E ⊓ F) (by omega)
+  obtain ⟨x, hx, y, hy, hx1, hy1, hxy⟩ := exists_ne_one_of_two_lt (B := E ⊓ F) (by omega)
   obtain ⟨hx2, hVxE, htVx, hVx4, hVxC⟩ := cent_four hE ht2 hF1 htE hF2 hx hx1
   obtain ⟨hy2, hVyE, htVy, hVy4, hVyC⟩ := cent_four hE ht2 hF1 htE hF2 hy hy1
   have hL1 : centralizer ({(⟨x, hx.2⟩ : ↥F)} : Set ↥F) ⊔
       centralizer ({(⟨y, hy.2⟩ : ↥F)} : Set ↥F) = ⊤ := by
-    refine sup_centralizer_eq_top_of_equiv iso ?_
+    refine ClassicalInvolution.Q3.TL4.E3C269G.sup_centralizer_eq_top_of_equiv iso ?_
     have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
     have hf0 : f ≠ 0 := by omega
     have hq11 : 11 ≤ 3 ^ f := by
       have : 3 ^ 3 ≤ 3 ^ f := Nat.pow_le_pow_right (by norm_num) hf3
       omega
     refine psl2_sup_centralizer_eq_top_mod_eight (p := 3) (f := f) (GaloisField.card 3 f hf0)
-      (by norm_num) hq11 (Or.inl (three_pow_odd_mod_eight hodd)) ?_ ?_ ?_
+      (by norm_num) hq11 (Or.inl (three_pow_mod_eight_of_odd hodd)) ?_ ?_ ?_
     · rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk]; exact hx2
     · rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk]; exact hy2
     · intro hxy'
@@ -268,7 +242,7 @@ theorem ree_sup_centralizer_eq_top (h : QShape4 T) {t u : T} (ht : orderOf t = 2
     centralizer ({t} : Set T) ⊔ centralizer ({u} : Set T) = ⊤ := by
   obtain ⟨n, hsplit⟩ := splitGrp_of_qShape4 h
   obtain ⟨f, hf⟩ := h
-  have hT := reeTitsModel_of_lieModel hf
+  have hT := ComponentClassification.RankTwoOddLie.reeTitsModel_of_lieModel hf
   have hco1 := (CFSG.GH74.GLS.Stage2.Signalizer.Odd87.ree_involution_centralizer hT ht).1
   have hco2 := (CFSG.GH74.GLS.Stage2.Signalizer.Odd87.ree_involution_centralizer hT hu).1
   have hu1 : u ≠ 1 := fun h1 => by rw [h1, orderOf_one] at hu; omega
@@ -278,21 +252,21 @@ theorem ree_sup_centralizer_eq_top (h : QShape4 T) {t u : T} (ht : orderOf t = 2
 theorem genSub_ree (h : QShape4 T) : GenSub T := by
   intro D hD hrk
   have hZ := center_of_qShape4 h
-  obtain ⟨hDab, hDsq⟩ := WeakSigGen.forall_of_isElementaryAbelian hD
+  obtain ⟨hDab, hDsq⟩ := GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hD
   have hDinn : D ≤ (MulAut.conj : T →* MulAut T).range := fun φ hφ =>
     ree_sq_aut_inner h (hDsq φ hφ)
   obtain ⟨hmap, hrank⟩ := map_comap_conj_of_le_inn hZ hDinn
   have hinj := ree_conj_injective h
   set B := D.comap (MulAut.conj : T →* MulAut T) with hBdef
   have hB : CFSG.IsElementaryAbelian 2 ↥B := by
-    refine WeakSigGen.isElementaryAbelian_of_forall (fun b hb c hc => ?_) (fun b hb => ?_)
+    refine GLS.Stage2.Signalizer.Odd87.isElementaryAbelian_two_of_forall (fun b hb c hc => ?_) (fun b hb => ?_)
     · apply hinj
       rw [map_mul, map_mul]
       exact hDab _ hb _ hc
     · apply hinj
       rw [map_mul, map_one]
       exact hDsq _ hb
-  obtain ⟨hBab, hBsq⟩ := WeakSigGen.forall_of_isElementaryAbelian hB
+  obtain ⟨hBab, hBsq⟩ := GLS.C3.Layer1.Back.forall_of_isElementaryAbelian hB
   have hord : ∀ b ∈ B, b ≠ 1 → orderOf b = 2 := fun b hb hb1 => by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     exact orderOf_eq_prime (by rw [sq]; exact hBsq b hb) hb1
@@ -304,7 +278,7 @@ theorem genSub_ree (h : QShape4 T) : GenSub T := by
   · exact gammaSub_inner_two hB (by rw [hrank]; exact h2) hgen
   · refine gammaSub_inner_three hB (by rw [hrank]; exact h3) (fun t ht ht1 => ?_) hgen
     refine ree_centralizer_le_iSup_four h hB ?_ ht ht1
-    rw [WeakSigGen.card_eq_two_pow_pRank hB, hrank, h3]
+    rw [GLS.C3.Layer1.Back.card_eq_two_pow_pRank hB, hrank, h3]
     norm_num
 
 theorem genLoc_ree (h : QShape4 T) : GenLoc T :=

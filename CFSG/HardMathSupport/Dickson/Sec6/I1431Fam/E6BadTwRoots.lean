@@ -38,10 +38,6 @@ theorem isRoot_twTheta : IsRoot .E6 twTheta := by
   rw [e]
   exact isRoot_foldr_reflect _ _
 
-private theorem reflect_neg (i : Fin Tag.E6.rank) (v : Fin Tag.E6.rank → ℤ) :
-    reflect .E6 i (-v) = -reflect .E6 i v := by
-  rw [← reflectHom_apply, map_neg, reflectHom_apply]
-
 private theorem nm_conj_rootGroup {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot .E6 γ)
     (i : Fin Tag.E6.rank) {g : e6Data_valid.minGroup K} (hg : g ∈ e6Data_valid.rootGroup K γ) :
     e6Data_valid.nm K i * g * (e6Data_valid.nm K i)⁻¹ ∈
@@ -59,7 +55,7 @@ private theorem nm_conj_rootPair {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot .E
     refine sup_le (fun x hx => ?_) (fun x hx => ?_)
     · exact Subgroup.mem_sup_left (nm_conj_rootGroup hγ i hx)
     · have h := nm_conj_rootGroup (IsRoot.neg hγ) i hx
-      rw [reflect_neg] at h
+      rw [StandardType.TwE6Per.reflect_neg] at h
       exact Subgroup.mem_sup_right h
   exact hle hg
 

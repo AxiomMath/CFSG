@@ -46,7 +46,7 @@ theorem isIrrRep_of_irr (h : PUHyp M T L) {V : Subgroup (puAmalgam h.le).Univers
   sq v := hsec.sq_eq_one hs v
   pCore m hm := by
     have hmQ : (S512N.eM h.le m : (puAmalgam h.le).Universal) ∈ Qv _ (baseA (puAmalgam h.le)) := by
-      rw [S5B.qv_baseA_eq h, S512N.coe_eM]
+      rw [S5.qv_baseA_eq h, S512N.coe_eM]
       exact (S512N.ofA_mem_imM_iff h.le m).2 hm
     rw [MonoidHom.comp_apply]
     exact hQ _ hmQ
@@ -64,7 +64,7 @@ theorem isIrrRep_of_irr (h : PUHyp M T L) {V : Subgroup (puAmalgam h.le).Univers
     obtain ⟨s, hs1⟩ := exists_ne (1 : S)
     apply hs1
     refine hsec.eq_one_of_fixed hs s fun l hl => ?_
-    rw [S5B.puTrans_L_baseA h] at hl
+    rw [S5.puTrans_L_baseA h] at hl
     obtain ⟨m, hm, hml⟩ := hl
     have h1 := hcon m (Subgroup.mem_subgroupOf.1 hm)
     have hl' : S512N.eM h.le m = l := Subtype.ext hml
@@ -81,7 +81,7 @@ theorem range_le_imL (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a) (hk2 : 2 
   have hLn : (L.subgroupOf M).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
   have hsup : L.subgroupOf M ⊔ (pCoreOf 2 M).subgroupOf M = ⊤ := by
-    rw [← Subgroup.subgroupOf_sup h.L_le (pCoreOf_le' M), ← S5B.eq_sup_pCoreOf h hd hk2,
+    rw [← Subgroup.subgroupOf_sup h.L_le (LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le M), ← S5B.eq_sup_pCoreOf h hd hk2,
       Subgroup.subgroupOf_self]
   have hmem : m ∈ L.subgroupOf M ⊔ (pCoreOf 2 M).subgroupOf M := by
     rw [hsup]; exact Subgroup.mem_top _
@@ -120,7 +120,7 @@ theorem exists_natural (h14 : MS14AS) (hSQ : SQTKQuot)
   have hρM := isIrrRep_of_irr h hsec hs hQ hirr
   have hβα := (adj_baseA_baseB (puAmalgam h.le)).symm
   have hEst : E ≤ stab _ (baseA (puAmalgam h.le)) := hEβ.trans (qv_le_stab_of_adj _ hβα)
-  have hE2 : IsPGroup 2 E := (isPGroup_qv _ h.hyp20 (not_isMVtx_baseB _)).to_le hEβ
+  have hE2 : IsPGroup 2 E := (isPGroup_qv _ h.hyp20 (PU.not_isMVtx_baseB _)).to_le hEβ
   have hAcard := card_map_eq h hv (voSub_le_vv h) hsec hs hirr hEst hE2
   have hAidx := index_fixV_le h hb (voSub_le_vv h) hs hWst hVW hEst hpair
   have hmemR : ∀ g : ↥(stab (puAmalgam h.le) (baseA _)),

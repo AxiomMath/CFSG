@@ -17,17 +17,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.LocalB
   CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.OuterFourInAux CFSG.Blueprint
   CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley Matrix
 
-theorem isEntrywiseProj_unique {n : ℕ} {K : Type} [Field K] (H : Subgroup (GL (Fin n) K))
-    (σ : K ≃+* K) {ψ₁ ψ₂ : MulAut (StatedProj H)} (h₁ : IsEntrywiseProj H σ ψ₁)
-    (h₂ : IsEntrywiseProj H σ ψ₂) : ψ₁ = ψ₂ := by
-  refine MulEquiv.ext fun x => ?_
-  induction x using QuotientGroup.induction_on with
-  | H g =>
-    obtain ⟨g₁, hg₁, e₁⟩ := h₁ g
-    obtain ⟨g₂, hg₂, e₂⟩ := h₂ g
-    have : g₁ = g₂ := Subtype.ext (hg₁.trans hg₂.symm)
-    rw [e₁, e₂, this]
-
 theorem exists_unitaryPSU_model_of_fieldAutU {S : Type} [Group S] {φ : MulAut S}
     (hφ : FieldAutU 3 S φ) :
     ∃ (F : Type) (_ : Field F) (h : UnitaryFieldData 2 3 F) (e : S ≃* unitaryPSU h 3),
@@ -43,7 +32,7 @@ theorem exists_unitaryPSU_model_of_fieldAutU {S : Type} [Group S] {φ : MulAut S
   have hψ : MulAut.congr U.symm (γ * MulAut.congr e φ * γ⁻¹) = psuField h σ := by
     have h1 : IsEntrywiseProj (StatedSU 3 (2 ^ 3) K) σ
         (MulAut.congr U (psuField h σ)) := isEntrywiseProj_congr_psuField h σ
-    have h2 := isEntrywiseProj_unique _ σ hent h1
+    have h2 := KSFourU.U6Bridge.isEntrywiseProj_unique _ σ hent h1
     rw [h2]
     ext x
     simp [MulAut.congr_apply]
@@ -114,10 +103,6 @@ theorem mem_of_isSCp_of_commute {X : Type} [Group X] {B : Subgroup X} (hB : IsSC
   have := hB.2.2 _ le_top hsup le_sup_left
   rw [← this]
   exact Subgroup.mem_sup_right (Subgroup.mem_zpowers e)
-
-theorem isElemAbelian_autImage {X : Type} [Group X] {B K : Subgroup X}
-    (hB : IsElemAbelian 3 B) : IsElemAbelian 3 (autImage B K) :=
-  IsElemAbelian.map (IsElemAbelian.subgroupOf (IsElemAbelian.mono hB inf_le_left) _) _
 
 theorem eq_bot_of_fixedPointFree {G : Type*} [Group G] {D T : Subgroup G} {c : G} [Finite T]
     (hexp : ∀ d ∈ D, d ^ 12 = 1)
@@ -241,7 +226,7 @@ theorem exists_model38 (h : UnitaryFieldData 2 3 F) {σ : F ≃+* F} (hσ : orde
   have := h.finite
   have hσ3 : σ ^ 3 = 1 := by rw [← hσ]; exact pow_orderOf_eq_one σ
   have hK3 : 3 ∣ Nat.card F - 1 := by rw [h.card]; norm_num
-  obtain ⟨ω, hω⟩ := CFSG.RankThree.PartTwo.Sec19.Item19Res5Proof.exists_isPrimitiveRoot_three hK3
+  obtain ⟨ω, hω⟩ := LocalAnalysis.UniquenessCase.UC22.InS3.UC326.SL3G.exists_primitiveRoot_three hK3
   obtain ⟨ι, hι, hιω⟩ := exists_ringHom_omega (L := Q8) h (by norm_num)
     (by rw [card_q8]; norm_num) isPrimitiveRoot_w0 hω
   refine ⟨ι, hι, hιω ▸ hω, ?_⟩

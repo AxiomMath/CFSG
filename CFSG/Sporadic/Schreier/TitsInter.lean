@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Schreier.TitsAutD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public noncomputable section
 
@@ -106,7 +107,7 @@ theorem noOddNormal_inter_centralizer_conj
     rw [Subgroup.coe_subtype] at hr'eq
     simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv, map_mul, map_inv, hr'eq]
   have hcard'' : Nat.card (R''.subgroupOf (Subgroup.centralizer {x})) = Nat.card R := by
-    rw [card_subgroupOf_eq hcent, ← hcardR', ← hmap,
+    rw [natCard_subgroupOf hcent, ← hcardR', ← hmap,
       Subgroup.card_map_of_injective conj_titsD_injective]
   have hall := CTUC_Tits_two_involution_classes_and_centralizer_two_kernels
   have hbot := hall.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2 x hx2 _ hnormal (hcard'' ▸ hodd)

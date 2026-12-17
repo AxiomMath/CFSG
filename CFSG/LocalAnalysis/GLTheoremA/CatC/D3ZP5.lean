@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ZP4
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 set_option linter.unusedSectionVars false
 
@@ -98,7 +99,7 @@ theorem split_all_factors (hK2 : ringChar K ≠ 2) (hg : g ∈ borelGroup Tag.D4
   have := finite_modGL (τ := Tag.D4) (K := K)
   obtain ⟨k₀, hk₀, e₀, he₀⟩ := split_three hK2 hm hm2
   have hn₀ : (ρ k₀ e₀)⁻¹ * m * ρ k₀ e₀ ∈ Subgroup.normalizer (Uk K k₀ : Set (ModGL Tag.D4 K)) := by
-    refine mem_normalizer_of_forall_conj_mem _ fun u hu => ?_
+    refine mem_normalizer_of_forall_mem _ fun u hu => ?_
     obtain ⟨c, rfl⟩ := mem_Uk.1 hu
     obtain ⟨c', hc'⟩ := he₀ c
     rw [hc']

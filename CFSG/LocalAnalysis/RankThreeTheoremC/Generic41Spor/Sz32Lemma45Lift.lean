@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_10Lemmas
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_10Core
 import CFSG.LocalAnalysis.RankThreeTheoremC.InvariantTwoBalance
 import CFSG.LocalAnalysis.RankThreeUC.TheoremDClauseCCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -89,7 +90,7 @@ theorem szg_image_le_normalizer {p : ℕ} [Fact p.Prime] {J M T : Subgroup G}
     have hpg : IsPGroup p (T.subgroupOf J) := hTsyl ▸ Tsyl.isPGroup
     obtain ⟨n, hn, hπn⟩ := typeII_frattini_ker π' (by rw [hπ'ker]; exact hker) hpg hj
     have hnG : (n : G) ∈ normalizer (((T.subgroupOf J : Subgroup ↥J).map J.subtype : Subgroup G) : Set G) :=
-      u3main_mem_normalizer_map hn
+      Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hn
     rw [Subgroup.map_subgroupOf_eq_of_le hT.le] at hnG
     exact ⟨n, Subgroup.mem_subgroupOf.mpr (hNT n hnG), hπn⟩
   have hHtop : H ≠ ⊤ := by
@@ -111,7 +112,7 @@ theorem szg_image_le_normalizer {p : ℕ} [Fact p.Prime] {J M T : Subgroup G}
   obtain ⟨j, hj, rfl⟩ := hv
   have h1 : π' j ∈ H := ⟨j, hj, rfl⟩
   rw [hHeq] at h1
-  have h2 := u3main_mem_normalizer_map h1
+  have h2 := Quasithin.H13.Ch4.E443.coe_mem_normalizer_map h1
   rw [hT'map, ← hRK] at h2
   exact h2
 

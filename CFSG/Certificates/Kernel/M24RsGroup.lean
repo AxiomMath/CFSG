@@ -4,6 +4,11 @@ public import CFSG.Certificates.Kernel.M24RsLemmas
 public import Mathlib.GroupTheory.Index
 import Mathlib.Tactic.Group
 public import Certificates.Data.Kernel.M24Rs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Init.Core
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -39,8 +44,8 @@ theorem isTree_iff (P c l d : ℕ) : isTree P c l d = true ↔
     (0 < d ∧ t8 P (2 * d) = c ∧ t8 P (2 * d + 1) = l) ∨
       (0 < c ∧ t8 P (2 * c) = d ∧ t8 P (2 * c + 1) = l ^^^ 1) := by
   unfold isTree
-  rw [mOr_iff, mAnd_iff, mAnd_iff, mAnd_iff, mAnd_iff, blt_iff, blt_iff, beq_iff, beq_iff, beq_iff,
-    beq_iff]
+  rw [mOr_iff, mAnd_iff, mAnd_iff, mAnd_iff, mAnd_iff, cent_blt, cent_blt, nat_beq_iff, nat_beq_iff, nat_beq_iff,
+    nat_beq_iff]
   rfl
 
 theorem sch_tree {T P k2 nc : ℕ} (ht : chkTable T P k2 nc = true) (gen : ℕ → G) {c l : ℕ}
@@ -235,7 +240,7 @@ theorem relOK_zero (sv : ℕ → G) (Gs : ℕ) : RelOK sv Gs 0 :=
 theorem relOK_getD {sv : ℕ → G} {Gs : ℕ} {L : List ℕ} (h : ∀ y ∈ L, RelOK sv Gs y) (i : ℕ) :
     RelOK sv Gs (L.getD i 0) := by
   rcases Nat.lt_or_ge i L.length with hi | hi
-  · exact h _ (mem_getD hi)
+  · exact h _ (getD_mem hi)
   · rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none hi]
     exact relOK_zero sv Gs
 
@@ -327,7 +332,7 @@ theorem substFits_spec {L : List ℕ} {g ns : ℕ} (h : substFits L g ns = true)
     · have := h.1
       generalize occ (pw y) (pn y) g = q at this ⊢
       obtain ⟨c, p⟩ := q
-      exact (blt_iff _ _).1 this
+      exact (cent_blt _ _).1 this
     · exact ih h.2 y hy
 
 theorem mem_take_pos {L : List ℕ} {p d : ℕ} (h : d ∈ L.take p) : ∃ i < p, ∃ hi : i < L.length, L[i] = d := by
@@ -584,7 +589,7 @@ theorem stepG_inv {sv : ℕ → G} {B : ℕ} {K : Subgroup G} (hB15 : B ≤ 3276
   unfold stepFits at hf
   rcases (show Nat.land r 3 = 0 ∨ Nat.land r 3 = 1 ∨ Nat.land r 3 = 2 ∨ 3 ≤ Nat.land r 3 by omega)
     with h0 | h0 | h0 | h0
-  · have hb : Nat.beq (Nat.land r 3) 0 = true := (beq_iff _ _).2 h0
+  · have hb : Nat.beq (Nat.land r 3) 0 = true := (nat_beq_iff _ _).2 h0
     rw [hb] at h hf ⊢
     dsimp only at h hf ⊢
     unfold stepS at h ⊢
@@ -595,7 +600,7 @@ theorem stepG_inv {sv : ℕ → G} {B : ℕ} {K : Subgroup G} (hB15 : B ≤ 3276
     generalize hs : solveAt (pw (getR A (fld r 18))) (pn (getR A (fld r 18))) p = sl at h ⊢
     obtain ⟨s, ns⟩ := sl
     dsimp only at h ⊢
-    rw [mAnd_iff, mAnd_iff, live_iff, beq_iff] at h
+    rw [mAnd_iff, mAnd_iff, live_iff, nat_beq_iff] at h
     obtain ⟨hok, hg, hc⟩ := h
     refine ⟨hok, ?_⟩
     have := stepS_inv (i := fld r 18) hB15 hinv hg (by rw [hq]; exact hc) hf
@@ -605,32 +610,32 @@ theorem stepG_inv {sv : ℕ → G} {B : ℕ} {K : Subgroup G} (hB15 : B ≤ 3276
     simp only at this
     rw [sub_shl]
     exact this
-  · have hb0 : Nat.beq (Nat.land r 3) 0 = false := by rw [beq_decide, h0]; rfl
-    have hb : Nat.beq (Nat.land r 3) 1 = true := (beq_iff _ _).2 h0
+  · have hb0 : Nat.beq (Nat.land r 3) 0 = false := by rw [cen_beq, h0]; rfl
+    have hb : Nat.beq (Nat.land r 3) 1 = true := (nat_beq_iff _ _).2 h0
     rw [hb0, hb] at h hf ⊢
     dsimp only at h hf ⊢
     unfold stepC at h ⊢
     dsimp only at h ⊢
     refine ⟨h, ?_⟩
     have := stepC_inv (j := fld r 2) (i := fld r 18) (a := fld r 34) (b := fld r 50)
-      (inv := Nat.land (Nat.shiftRight r 66) 1) hB15 hinv ((blt_iff _ _).1 hf)
+      (inv := Nat.land (Nat.shiftRight r 66) 1) hB15 hinv ((cent_blt _ _).1 hf)
     unfold stepC at this
     exact this
-  · have hb0 : Nat.beq (Nat.land r 3) 0 = false := by rw [beq_decide, h0]; rfl
-    have hb1 : Nat.beq (Nat.land r 3) 1 = false := by rw [beq_decide, h0]; rfl
-    have hb : Nat.beq (Nat.land r 3) 2 = true := (beq_iff _ _).2 h0
+  · have hb0 : Nat.beq (Nat.land r 3) 0 = false := by rw [cen_beq, h0]; rfl
+    have hb1 : Nat.beq (Nat.land r 3) 1 = false := by rw [cen_beq, h0]; rfl
+    have hb : Nat.beq (Nat.land r 3) 2 = true := (nat_beq_iff _ _).2 h0
     rw [hb0, hb1, hb] at h ⊢
     dsimp only at h ⊢
     obtain ⟨hA, hB, hK⟩ := hinv
     exact ⟨h, relOK_set hA (relOK_zero sv Gs) _, hB, hK⟩
   · have hb0 : Nat.beq (Nat.land r 3) 0 = false := by
-      rw [beq_decide, decide_eq_false_iff_not]
+      rw [cen_beq, decide_eq_false_iff_not]
       omega
     have hb1 : Nat.beq (Nat.land r 3) 1 = false := by
-      rw [beq_decide, decide_eq_false_iff_not]
+      rw [cen_beq, decide_eq_false_iff_not]
       omega
     have hb : Nat.beq (Nat.land r 3) 2 = false := by
-      rw [beq_decide, decide_eq_false_iff_not]
+      rw [cen_beq, decide_eq_false_iff_not]
       omega
     rw [hb0, hb1, hb] at h
     have h' : false = true := h
@@ -704,7 +709,7 @@ theorem rsChain_inv {sv : ℕ → G} {B : ℕ} {K : Subgroup G} (hB15 : B ≤ 32
     generalize replayG Bk m (true, (A, GA)) = q at h3 hr
     obtain ⟨ok, L, Gf⟩ := q
     dsimp only at h3 hr
-    rw [mAnd_iff, mAnd_iff, beq_iff] at h3
+    rw [mAnd_iff, mAnd_iff, nat_beq_iff] at h3
     obtain ⟨hok, hL, hG⟩ := h3
     have hinv' := (hr hok).2
     rw [eqRL_eq hL, hG] at hinv'

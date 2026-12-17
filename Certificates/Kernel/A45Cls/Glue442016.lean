@@ -5,6 +5,8 @@ public import Certificates.Kernel.A45Cls.Check442016
 public import Certificates.Kernel.A45Cls.Glue218c
 public import CFSG.Certificates.Kernel.A45Cls.OuterSound
 public import CFSG.GH74.KGroups.PermCheck
+import CFSG.Certificates.Kernel.Spor.RawAgree
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 set_option maxRecDepth 400000
 
@@ -63,12 +65,6 @@ theorem K16_eq : Outer442016.K16.B = blC.map Subtype.val := by
   have h := kB16
   rwa [beq_iff_eq] at h
 
-theorem prep_ev16 (c : CV 45) : PRep 45 6 c.1 (ev c) := by
-  intro x
-  rw [ev_apply c x]
-  change pg 6 (mask 6) c.1 x = pg (wC 45) (mask (wC 45)) c.1 x
-  rw [wC45]
-
 theorem wit_of {a : P45} {P : ℕ} (hP : PRep 45 6 P a)
     (hw : nrmInvL P Outer442016.K16.B = true → witL P Outer442016.K16.B = true)
     (hn : ∀ x ∈ Certificates.OmegaOuter.b0Elems (), a * x * a⁻¹ ∈ Certificates.OmegaOuter.b0Elems ()) :
@@ -86,7 +82,7 @@ theorem wit_of {a : P45} {P : ℕ} (hP : PRep 45 6 P a)
     rw [b0Elems_eq] at hy
     obtain ⟨d, hd, e⟩ := List.mem_map.1 hy
     refine anyL_of (x := d.1) ?_ (by rw [K16_eq]; exact List.mem_map_of_mem hd)
-    refine eq22_of_eq hP (prep_ev16 c) (prep_ev16 d) hP ?_
+    refine eq22_of_eq hP (Parrott946.prep_ev c) (Parrott946.prep_ev d) hP ?_
     rw [e]
     group
   obtain ⟨β, hβ, hf⟩ := anyL_spec (hw hnrm)
@@ -97,8 +93,8 @@ theorem wit_of {a : P45} {P : ℕ} (hP : PRep 45 6 P a)
     exact absurd hf Bool.false_ne_true
   · rw [he] at hf
     refine ⟨ev c, by rw [b0Elems_eq]; exact List.mem_map_of_mem hc,
-      comm_of_eq22 hP (prep_ev16 c) he, ?_⟩
-    have h := fixK_eq (prep_pcomp hn45 hP (prep_ev16 c))
+      comm_of_eq22 hP (Parrott946.prep_ev c) he, ?_⟩
+    have h := fixK_eq (prep_pcomp CFSG.KC.Pk442010.hn45' hP (Parrott946.prep_ev c))
     rw [Nat.eq_of_beq_eq_true hf] at h
     exact h.symm
 
@@ -108,11 +104,11 @@ theorem mem_cls {N r : ℕ} {G GI T E D S : ℕ → ℕ} {t : P45}
     (htr : ∀ i < N, treePt 3 N r E D i = true) (hr : r < N) (ht : PRep 45 6 (T r) t)
     (hK : distinctK N (fun i => pkeyK 45 6 ps (T i)) S = true) {g : P45} (hgA : g ∈ A) :
     ∃ i < N, PRep 45 6 (T i) (g * t * g⁻¹) := by
-  obtain ⟨c, hc, -, hcl', -⟩ := conjOrb_reps (g := gA') (t := t) hn45 hh hg hcl htr hr ht
+  obtain ⟨c, hc, -, hcl', -⟩ := conjOrb_reps (g := gA') (t := t) CFSG.KC.Pk442010.hn45' hh hg hcl htr hr ht
     ps_lt hK
-  have hcr : c r = t := prep_eq (hc r hr) ht
+  have hcr : c r = t := Suz27216.suzPrep_eq (hc r hr) ht
   rw [← closure_gA] at hgA
-  obtain ⟨i, hi, e⟩ := conj_closed_A (O := {y | ∃ i < N, c i = y}) (by
+  obtain ⟨i, hi, e⟩ := CFSG.conj_closed (S := {y | ∃ i < N, c i = y}) (by
       rintro _ ⟨k, hk, rfl⟩ _ ⟨i, hi, rfl⟩
       obtain ⟨j, hj, e⟩ := hcl' i hi k hk
       exact ⟨j, hj, e.symm⟩) g hgA t ⟨r, hr, hcr⟩

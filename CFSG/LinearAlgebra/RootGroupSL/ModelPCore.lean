@@ -4,6 +4,7 @@ public import CFSG.LinearAlgebra.RootGroupSL.ModelPDecomp
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 import CFSG.LinearAlgebra.RootGroupSL.SLFacts
 public import CFSG.LinearAlgebra.RootGroupSL.ModelStructure
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -17,29 +18,6 @@ variable {k E VJ V₀ : Type} [Field k] [Field E] [Algebra k E]
   [Module.Finite k E] [Module.Finite E VJ] [Module.Finite k VJ] [Module.Finite k V₀]
 
 
-private lemma add_self_eq_zero_of_charTwo_aux (K : Type*) [Field K] [CharP K 2]
-    {A : Type*} [AddCommGroup A] [Module K A] (x : A) : x + x = 0 := by
-  calc x + x = (1 : K) • x + (1 : K) • x := by rw [one_smul]
-    _ = ((1 : K) + 1) • x := (add_smul _ _ _).symm
-    _ = 0 := by rw [CharTwo.add_self_eq_zero (1 : K), zero_smul]
-
-private theorem le_pCore_of_normal_aux {G : Type*} [Group G] {p : ℕ} {N : Subgroup G}
-    (hN : N.Normal) (hp : IsPGroup p N) : N ≤ CFSG.pCore p G := by
-  rw [CFSG.pCore_eq_iSup]
-  exact le_iSup_of_le N (le_iSup_of_le hN (le_iSup_of_le hp le_rfl))
-
-private theorem le_pCoreOf_of_normal_aux {G : Type*} [Group G] {p : ℕ} {N H : Subgroup G}
-    (hNH : N ≤ H) (hN : (N.subgroupOf H).Normal) (hp : IsPGroup p N) :
-    N ≤ pCoreOf p H := by
-  have hsub : IsPGroup p (N.subgroupOf H) :=
-    hp.of_equiv (Subgroup.subgroupOfEquivOfLe hNH).symm
-  have hcore : N.subgroupOf H ≤ CFSG.pCore p ↥H := by
-    rw [CFSG.pCore_eq_iSup]
-    exact le_iSup_of_le (N.subgroupOf H) (le_iSup_of_le hN (le_iSup_of_le hsub le_rfl))
-  intro x hx
-  refine Subgroup.mem_map.mpr ⟨⟨x, hNH hx⟩, ?_, rfl⟩
-  exact hcore (Subgroup.mem_subgroupOf.mpr hx)
-
 private lemma isPGroup_modelA1 [CharP k 2] : IsPGroup 2 (modelA1 k VJ V₀) := by
   rw [isPGroup_iff_pow_pow_eq_one]
   intro g
@@ -50,7 +28,7 @@ private lemma isPGroup_modelA1 [CharP k 2] : IsPGroup 2 (modelA1 k VJ V₀) := b
   rw [← hφ, pow_two, ← modelA1Elt_add]
   have hzero : φ + φ = 0 := by
     ext w
-    exact add_self_eq_zero_of_charTwo_aux k (φ w)
+    exact add_self_eq_zero_mod k (φ w)
   rw [hzero]
   apply SpecialLinearGroup.ext
   intro p
@@ -114,7 +92,7 @@ theorem pCoreOf_modelP1 [Finite k] [CharP k 2] (_hVJ : 2 ≤ Module.finrank k VJ
         (modelP1 k VJ V₀)).map resP1) := hpO.map resP1
     have hle_core : (((pCoreOf 2 (modelP1 k VJ V₀)).subgroupOf
         (modelP1 k VJ V₀)).map resP1) ≤ CFSG.pCore 2 (SpecialLinearGroup k VJ) :=
-      le_pCore_of_normal_aux hmapnorm hmapP
+      Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hmapnorm hmapP
     have hbot : (((pCoreOf 2 (modelP1 k VJ V₀)).subgroupOf
         (modelP1 k VJ V₀)).map resP1) = ⊥ := by
       rw [pCore_two_specialLinearGroup_eq_bot' (k := k) (X := VJ)] at hle_core
@@ -145,7 +123,7 @@ private lemma isPGroup_modelA2 [CharP k 2] : IsPGroup 2 (modelA2 k VJ V₀) := b
   rw [← hψ, pow_two, ← modelA2Elt_add]
   have hzero : ψ + ψ = 0 := by
     ext v
-    exact add_self_eq_zero_of_charTwo_aux k (ψ v)
+    exact add_self_eq_zero_mod k (ψ v)
   rw [hzero]
   apply SpecialLinearGroup.ext
   intro p
@@ -209,7 +187,7 @@ theorem pCoreOf_modelP2 [Finite k] [CharP k 2] (_hVJ : 2 ≤ Module.finrank k VJ
         (modelP2 k VJ V₀)).map resP2) := hpO.map resP2
     have hle_core : (((pCoreOf 2 (modelP2 k VJ V₀)).subgroupOf
         (modelP2 k VJ V₀)).map resP2) ≤ CFSG.pCore 2 (SpecialLinearGroup k VJ) :=
-      le_pCore_of_normal_aux hmapnorm hmapP
+      Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hmapnorm hmapP
     have hbot : (((pCoreOf 2 (modelP2 k VJ V₀)).subgroupOf
         (modelP2 k VJ V₀)).map resP2) = ⊥ := by
       rw [pCore_two_specialLinearGroup_eq_bot' (k := k) (X := VJ)] at hle_core

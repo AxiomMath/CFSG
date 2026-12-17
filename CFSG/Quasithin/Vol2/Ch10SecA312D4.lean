@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecA312D2
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -21,7 +22,7 @@ theorem case16s (hB₁ : ⁅B₁, B₁⁆ = B₁)
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup (↥B₁ ⧸ V) := φ.isSimpleGroup
   have h1 := dvd_card_of_ext hB₁ hc e hV
-  rw [card_alt5 ⟨φ⟩, ← Subgroup.card_top, card_j2 hL] at h1
+  rw [H13.L32A.C.card_of_isAlt_five ⟨φ⟩, ← Subgroup.card_top, card_j2 hL] at h1
   norm_num at h1
 
 theorem case18s (hB₁ : ⁅B₁, B₁⁆ = B₁)
@@ -32,7 +33,7 @@ theorem case18s (hB₁ : ⁅B₁, B₁⁆ = B₁)
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup (↥B₁ ⧸ V) := φ.isSimpleGroup
   have h1 := dvd_card_of_ext hB₁ hc e (card_of_isZ4StarExtra2 hV)
-  rw [card_alt5 ⟨φ⟩, ← Subgroup.card_top, card_hs hL] at h1
+  rw [H13.L32A.C.card_of_isAlt_five ⟨φ⟩, ← Subgroup.card_top, card_hs hL] at h1
   norm_num at h1
 
 theorem case19s (hB₁ : ⁅B₁, B₁⁆ = B₁)
@@ -52,8 +53,8 @@ theorem case20s (hB₁ : ⁅B₁, B₁⁆ = B₁)
   obtain ⟨φ⟩ := h
   have : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
   have : IsSimpleGroup (ModO2 B₁) := φ.isSimpleGroup
-  have h1 := card_mul_card_modO2_dvd hc e (center_eq_bot (perfect_modO2 hB₁))
-  rw [(CFSG.pCore 2 ↥B₁).card_eq_card_quotient_mul_card_subgroup, h11, card_alt5 ⟨φ⟩,
+  have h1 := card_mul_card_modO2_dvd hc e (center_eq_bot_of_commutator_eq_top (perfect_modO2 hB₁))
+  rw [(CFSG.pCore 2 ↥B₁).card_eq_card_quotient_mul_card_subgroup, h11, H13.L32A.C.card_of_isAlt_five ⟨φ⟩,
     ← Subgroup.card_top, card_ru hL] at h1
   norm_num at h1
 

@@ -43,7 +43,7 @@ theorem exists_conj_fieldAut_of_factor_ne_one (h : UnitaryFieldData ℓ f K) (hn
   have hσp : σ ^ 3 = 1 := by rw [hσdef, ← map_pow, hψ3, map_one]
   have hσord : orderOf σ = 3 := orderOf_eq_prime hσp hσ1
   obtain ⟨-, -, -, -, -, M, hM⟩ :=
-    unitary_prime_semilinear_field_descent' h hn hq Nat.prime_three (by decide) ψ hψord σ rfl hσord
+    RankThree.UnitaryDescent.unitary_prime_semilinear_field_descent_core h hn hq Nat.prime_three (by decide) ψ hψord σ rfl hσord
   refine ⟨σ, primeFormConjHom h ((1 : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) M, hσord, ?_⟩
   rw [← hM]
   group

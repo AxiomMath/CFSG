@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S143KM
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -66,7 +68,7 @@ theorem Setup.isA6Block : IsA6Block (kOf T M (c.Ac hrW hrV hr2)) (c.Ac hrW hrV h
       · exfalso
         have hp2 : IsPGroup 2 ↥((CFSG.Open.pCore 2 ↥K).map q) := by
           rintro ⟨x, k, hk, rfl⟩
-          obtain ⟨m, hm⟩ := pCoreOf_isPGroup 2 K ⟨(k : G), (mem_pCore_iff k).mp hk⟩
+          obtain ⟨m, hm⟩ := pCoreOf_isPGroup 2 K ⟨(k : G), (szN4_mem_pCore_iff k).mp hk⟩
           refine ⟨m, Subtype.ext ?_⟩
           have h1 : (k : G) ^ 2 ^ m = 1 := congrArg Subtype.val hm
           have h2 : k ^ 2 ^ m = 1 := Subtype.ext h1
@@ -75,14 +77,14 @@ theorem Setup.isA6Block : IsA6Block (kOf T M (c.Ac hrW hrV hr2)) (c.Ac hrW hrV h
         rw [h] at hp2
         obtain ⟨n, hn⟩ := hp2.exists_card_eq
         have h360 : Nat.card ↥(⊤ : Subgroup ↥(alternatingGroup (Fin 6))) = 360 := by
-          rw [Subgroup.card_top, card_alt6]
+          rw [Subgroup.card_top, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
         rw [h360] at hn
         have h3 : 3 ∣ 2 ^ n := by rw [← hn]; norm_num
         have := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
         omega
     · rw [hker]
       intro k hk
-      exact (mem_pCore_iff k).mpr (hApc hk)
+      exact (szN4_mem_pCore_iff k).mpr (hApc hk)
   have hpCoreOf : A = pCoreOf 2 K := by
     show A = (CFSG.Open.pCore 2 ↥K).map K.subtype
     rw [hpc, hker, Subgroup.map_subgroupOf_eq_of_le hAK]

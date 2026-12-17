@@ -7,6 +7,9 @@ public import CFSG.Quasithin.H13.NQCoreLocalChar
 public import CFSG.Quasithin.H13.NQRigidB1
 public import CFSG.Quasithin.H13.NQRigidB3
 public import CFSG.Quasithin.H13.NQRigidAsmPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -40,7 +43,7 @@ theorem sylow_structure_of_le_normalizer {T X P : Subgroup G} {p : ℕ} [Fact p.
     exact mem_map_iff_mem (subtype_injective X)
   have hNAX : normalizer (X : Set G) ≤ normalizer (AX : Set G) := by
     rw [hAXdef]
-    exact LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic _
+    exact Holt.General.NoRelevant.normalizer_le_normalizer_map _
   have hNA : ∀ g ∈ normalizer (X : Set G), ∀ a ∈ AX, g * a * g⁻¹ ∈ AX := fun g hg a ha =>
     (mem_normalizer_iff.mp (hNAX hg) a).mp ha
   have hAXT : AX ≤ T := by
@@ -134,11 +137,6 @@ theorem sylow_structure_of_le_normalizer {T X P : Subgroup G} {p : ℕ} [Fact p.
   rw [hqX, ← hAXdef]
   exact ⟨hAXT, hsup, hPTX, hset, hfrat⟩
 
-theorem card_center_congr {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    Nat.card (center A) = Nat.card (center B) := by
-  rw [← Subgroup.map_center_eq e]
-  exact (card_map_of_injective (f := e.toMonoidHom) e.injective).symm
-
 omit [Finite G] in
 theorem mem_normalizer_map_subtype_iff {H : Subgroup G} {K : Subgroup ↥H} {h : ↥H} :
     h ∈ normalizer (K : Set ↥H) ↔
@@ -146,28 +144,14 @@ theorem mem_normalizer_map_subtype_iff {H : Subgroup G} {K : Subgroup ↥H} {h :
   constructor
   · intro hh
     have := Subgroup.mem_map_of_mem H.subtype hh
-    rw [map_subtype_normalizer_eq] at this
+    rw [subgroup_normalizer_map] at this
     exact this.2
   · intro hh
     have h1 : (h : G) ∈ H ⊓ normalizer ((K.map H.subtype : Subgroup G) : Set G) := ⟨h.2, hh⟩
-    rw [← map_subtype_normalizer_eq] at h1
+    rw [← subgroup_normalizer_map] at h1
     obtain ⟨h', hh', he⟩ := h1
     rw [← Subtype.ext he]
     exact hh'
-
-omit [Finite G] in
-theorem le_normalizer_map_subtype {H : Subgroup G} {K B : Subgroup ↥H}
-    (hB : B ≤ normalizer (K : Set ↥H)) :
-    B.map H.subtype ≤ normalizer ((K.map H.subtype : Subgroup G) : Set G) := by
-  rintro _ ⟨b, hb, rfl⟩
-  exact mem_normalizer_map_subtype_iff.mp (hB hb)
-
-omit [Finite G] in
-theorem normal_subgroupOf_map_subtype {H : Subgroup G} {K B : Subgroup ↥H} (hKB : K ≤ B)
-    (hn : (K.subgroupOf B).Normal) :
-    ((K.map H.subtype).subgroupOf (B.map H.subtype)).Normal := by
-  rw [Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.map_mono hKB)]
-  exact le_normalizer_map_subtype ((Subgroup.normal_subgroupOf_iff_le_normalizer hKB).mp hn)
 
 theorem original_XT_orbit_placement_of
     (hCat : QTESylow.StmtCatalogNoncyclicPrimeSylowProduct)
@@ -311,10 +295,10 @@ theorem original_XT_orbit_placement_of
       ((map_subtype_le _).trans hXTH).trans hHN, Or.inl ⟨hKGn, ?_, ?_⟩⟩
     · rw [← hX'map]
       exact Subgroup.map_mono hX'K
-    · exact (NQRigid.pRank_congr hp.one_lt e).trans hrkJ
+    · exact (RankThree.PartOne.Quotient36.pRank_congr_mulEquiv hp.one_lt e).trans hrkJ
   ·
     set N := normalizer (K : Set ↥H) with hNdef
-    have hh₀N : h₀ ∉ N := fun hm => hh₀ (NQRigid.conjugate_eq_self_iff.mpr hm)
+    have hh₀N : h₀ ∉ N := fun hm => hh₀ (OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr hm)
     have hNidx : N.index = 2 := by
       rw [index_eq_two_iff']
       refine ⟨h₀, fun b => ?_⟩
@@ -325,15 +309,15 @@ theorem original_XT_orbit_placement_of
       · refine Or.inl ⟨?_, hb⟩
         have hKb : CFSG.conjugate K b = CFSG.conjugate K h₀ := by
           rcases hdich b with h1 | h1
-          · exact absurd (NQRigid.conjugate_eq_self_iff.mp h1) hb
+          · exact absurd (OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp h1) hb
           · exact h1
         rcases hdich (h₀ * b) with h1 | h1
-        · exact NQRigid.conjugate_eq_self_iff.mp h1
+        · exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp h1
         · exfalso
-          rw [← NQRigid.conjugate_conjugate] at h1
+          rw [← A7.conjugate_conjugate_eq_conjugate_mul] at h1
           have h2 : CFSG.conjugate (CFSG.conjugate K h₀) b = CFSG.conjugate K b := by
             rw [h1, hKb]
-          exact hh₀ (NQRigid.conjugate_injective h2)
+          exact hh₀ (RankThree.PartTwo.Sec14.Res6Order.conjugate_injective h2)
     obtain ⟨t₀, ht₀T, ht₀P, ht₀N⟩ : ∃ t₀ : G, ∃ h : t₀ ∈ T, t₀ ∈ normalizer (P : Set G) ∧
         (⟨t₀, hTH h⟩ : ↥H) ∉ N := by
       by_contra hall
@@ -355,7 +339,7 @@ theorem original_XT_orbit_placement_of
       rw [← hNidx]
       exact index_dvd_of_le hTHN
     set t : ↥H := ⟨t₀, hTH ht₀T⟩ with ht
-    have hKt : CFSG.conjugate K t ≠ K := fun h1 => ht₀N (NQRigid.conjugate_eq_self_iff.mp h1)
+    have hKt : CFSG.conjugate K t ≠ K := fun h1 => ht₀N (OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp h1)
     have htK₂ : CFSG.conjugate K t = CFSG.conjugate K h₀ := by
       rcases hdich t with h1 | h1
       · exact absurd h1 hKt
@@ -378,10 +362,10 @@ theorem original_XT_orbit_placement_of
       have hKy := hdich' y
       have hK₂y : CFSG.conjugate (CFSG.conjugate K t) y = K ∨
           CFSG.conjugate (CFSG.conjugate K t) y = CFSG.conjugate K t := by
-        rw [NQRigid.conjugate_conjugate]
+        rw [A7.conjugate_conjugate_eq_conjugate_mul]
         exact hdich' (t * y)
       have hne : CFSG.conjugate K y ≠ CFSG.conjugate (CFSG.conjugate K t) y := fun h1 =>
-        hKt (NQRigid.conjugate_injective h1).symm
+        hKt (RankThree.PartTwo.Sec14.Res6Order.conjugate_injective h1).symm
       rcases hKy with h1 | h1 <;> rcases hK₂y with h2 | h2
       · exact absurd (h1.trans h2.symm) hne
       · rw [h1, h2]
@@ -400,7 +384,7 @@ theorem original_XT_orbit_placement_of
     have hRYn : (RH.subgroupOf Y).Normal := by
       refine (normal_subgroupOf_iff_le_normalizer hRY).mpr ?_
       rw [← hXTsub]
-      exact NQRigid.subgroupOf_le_normalizer_of_le
+      exact subgroupOf_le_normalizer_subgroupOf
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _)
     have hR2 : IsPGroup 2 RH := by
       rw [hRH, ← comap_subtype]
@@ -457,7 +441,7 @@ theorem original_XT_orbit_placement_of
     · intro r hr hr2
       have : Fact r.Prime := ⟨hr⟩
       let eZ := QuotientGroup.congr _ _ e (Subgroup.map_center_eq e)
-      exact (NQRigid.pRank_congr hr.one_lt eZ).trans_le (hthinJ r hr hr2)
+      exact (RankThree.PartOne.Quotient36.pRank_congr_mulEquiv hr.one_lt eZ).trans_le (hthinJ r hr hr2)
     · rw [← hPK, card_map_of_injective H.subtype_injective]
       exact hP₁card
     · rw [← hPK₂, card_map_of_injective H.subtype_injective]

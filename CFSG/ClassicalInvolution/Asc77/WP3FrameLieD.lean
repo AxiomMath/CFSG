@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.WP3FrameLieC
 import CFSG.ClassicalInvolution.Asc77.AscE187Img
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -29,7 +30,7 @@ theorem isUniqueInvolution_modOdd {N : Subgroup G} {w : G} (hN : N ∈ tqMembers
       (oddQuotMk z ⟨w, C.involution_mem_centralizer hN hw⟩) := by
   have hwE := C.involution_mem_exactCore hN hw
   have hwC := C.involution_mem_centralizer hN hw
-  have hcw := isCentralInvolution_of_isClassicalMember hw
+  have hcw := IsClassicalMember.isCentralInvolution hw
   set Cz : Subgroup G := Subgroup.centralizer ({z} : Set G) with hCz
   set E' : Subgroup ↥Cz := (exactCore z N).subgroupOf Cz with hE'
   have hU : IsUniqueInvolution E' ⟨w, hwC⟩ := by
@@ -124,7 +125,7 @@ theorem K_comp : ∃ R_K ∈ fundamentalSubgroups (C.D.tag C.i₀) (compModel C.
     have e : g * (τ₁ * r * τ₁⁻¹ * r⁻¹) * g⁻¹ =
         (g * τ₁ * g⁻¹) * (g * r * g⁻¹) * (g * τ₁ * g⁻¹)⁻¹ * (g * r * g⁻¹)⁻¹ := by group
     rw [e, map_mul, map_mul, map_mul, map_inv, map_inv]
-    exact ChainFrame.commutator_eq_one_of_comm hcen
+    exact comm_rel hcen
 
 theorem z_mem_exactLayer : z ∈ exactLayer Ω z := by
   have hKcl : IsClassicalMember p f C.K z := isClassicalMember_of_twin C.hΩ C.hK C.hKz
@@ -145,14 +146,14 @@ namespace ChainLift
 theorem t_mem_exactLayer : L.t ∈ exactLayer Ω z :=
   exactCore_le_exactLayer L.hJ (C.involution_mem_exactCore L.hJ L.hJt)
 
-theorem t_sq : L.t * L.t = 1 := (isCentralInvolution_of_isClassicalMember L.hJt).sq
+theorem t_sq : L.t * L.t = 1 := (IsClassicalMember.isCentralInvolution L.hJt).sq
 
 theorem link_z {N : Subgroup G} {w : G} (hN : N ∈ tqMembers Ω z)
     (hw : IsClassicalMember p f N w) :
     ∃ h ∈ exactLayer Ω z, w = h * z * h⁻¹ ∨ w = h * L.t * h⁻¹ := by
   have hwC := C.involution_mem_centralizer hN hw
   have hwY : w ∈ exactLayer Ω z := exactCore_le_exactLayer hN (C.involution_mem_exactCore hN hw)
-  have hwsq := (isCentralInvolution_of_isClassicalMember hw).sq
+  have hwsq := (IsClassicalMember.isCentralInvolution hw).sq
   have hKcl : IsClassicalMember p f C.K z := isClassicalMember_of_twin C.hΩ C.hK C.hKz
   have hKN : C.K ∈ tqMembers Ω z := ⟨C.hK, C.hKtq⟩
   have hzE : z ∈ exactCore z C.K := C.involution_mem_exactCore hKN hKcl
@@ -237,7 +238,7 @@ theorem exists_swap_zt (htrans : ∀ M ∈ Ω, ∃ g : G, conjSub g C.K = M) :
     rwa [e] at h
   obtain ⟨h, hh, hcase⟩ := L.link_z hK''tq (hKcl.conj g₀⁻¹)
   have hhz : h * z * h⁻¹ = z :=
-    conj_eq_of_mem_centralizer_singleton (exactLayer_le_centralizer Ω z hh)
+    t_conj_of_mem_C (exactLayer_le_centralizer Ω z hh)
   rcases hcase with hc | hc
   · exfalso
     have h2 : g₀⁻¹ * z * g₀⁻¹⁻¹ = z := hc.trans hhz

@@ -5,6 +5,7 @@ public import CFSG.Monster.Existence.BabyW3Quot
 public import CFSG.Monster.AxisCount.HSCount
 public import CFSG.Monster.B.CTIB.CoreCensus
 public import CFSG.Monster.Existence.Census.TwoClasses
+import CFSG.Shared.Monster.B.Cbar.FourGroupSpin_2
 
 public section
 
@@ -41,12 +42,12 @@ theorem natCard_op_inf_centralizer_dvd {G : Type*} [Group G] (H : Subgroup G) (t
 @[expose] noncomputable def dW3 :
     SpaceB ≃ₗ[ℚ] SpaceB :=
   Classical.choose
-    (shortInv_transitive rhoEquiv_qP_zero_three_sixty_mem_shortInv tStar_mem_shortInv)
+    (shortInv_transitive rhoEquiv_qP_zero_three_sixty_mem_shortInv CTIB.tStar_mem_shortInv')
 
 theorem dW3_spec :
     dW3 ∈ Gvis ∧ dW3 * rhoEquiv (qP 0 3 60) * dW3⁻¹ = tStar :=
   Classical.choose_spec
-    (shortInv_transitive rhoEquiv_qP_zero_three_sixty_mem_shortInv tStar_mem_shortInv)
+    (shortInv_transitive rhoEquiv_qP_zero_three_sixty_mem_shortInv CTIB.tStar_mem_shortInv')
 
 @[expose] noncomputable def gW3 :
     SpaceB ≃ₗ[ℚ] SpaceB := dW3 * tauB ^ 2
@@ -163,7 +164,7 @@ theorem wQ_ne_zQ : wQ ≠ zQ := by
   intro h
   have h1 : CFSG.Monster.B.Rep4371.pauliQ (false, 63, 0) =
       CFSG.Monster.B.Rep4371.pauliQ (true, 0, 0) := by
-    rw [pauliQ_omega, pauliQ_z]
+    rw [TwoA.Sp8.pauliQ_omega, pauliQ_z]
     exact h
   have h2 := pauliQ_inj (by norm_num) (by norm_num) (by norm_num) (by norm_num) h1
   exact Bool.false_ne_true (congrArg Prod.fst h2)
@@ -210,7 +211,7 @@ theorem y3Bar_ne_xbar :
 theorem mem_Gvis_conj_of_comm_y
     {c : SpaceB ≃ₗ[ℚ] SpaceB} (hc : c ∈ Cgen)
     (hcy : c * yW3 = yW3 * c) : gW3⁻¹ * c * gW3 ∈ Gvis := by
-  refine mem_Gvis_of_comm_xmat (mul_mem (mul_mem (inv_mem gW3_mem_Gmat) (Cgen_le_Gmat hc))
+  refine YGroups.Y443.Overgroup.mem_Gvis_of_mem_Gmat_of_comm (mul_mem (mul_mem (inv_mem gW3_mem_Gmat) (Cgen_le_Gmat hc))
     gW3_mem_Gmat) ?_
   have : gW3⁻¹ * c * gW3 * xmat = xmat * (gW3⁻¹ * c * gW3) := by
     calc gW3⁻¹ * c * gW3 * xmat = gW3⁻¹ * (c * (gW3 * xmat * gW3⁻¹)) * gW3 := by group

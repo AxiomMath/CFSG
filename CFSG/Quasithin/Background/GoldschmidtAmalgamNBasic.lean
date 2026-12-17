@@ -44,6 +44,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
+import Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -132,28 +134,6 @@ theorem nonempty_mulEquiv_perm_of_normalCore_eq_bot {G : Type*} [Group G] [Finit
   have hcard' : Nat.card (Equiv.Perm (Fin n)) = n.factorial := by
     rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
   exact ⟨MulEquiv.ofBijective ψ (hinj.bijective_of_nat_card_le (by rw [hcard, hcard']))⟩
-
-theorem isKleinFour_of_card_eq_four {H : Type*} [Group H] (h4 : Nat.card H = 4)
-    (hsq : ∀ x : H, x ^ 2 = 1) : IsKleinFour H := by
-  refine ⟨h4, ?_⟩
-  rcases (Nat.dvd_prime Nat.prime_two).mp (Monoid.exponent_dvd_of_forall_pow_eq_one hsq) with
-    h | h
-  · have : Subsingleton H := Monoid.exp_eq_one_iff.mp h
-    have := Nat.card_of_subsingleton (1 : H)
-    omega
-  · exact h
-
-theorem nonempty_mulEquiv_klein {H : Type*} [Group H] (h4 : Nat.card H = 4)
-    (hsq : ∀ x : H, x ^ 2 = 1) :
-    Nonempty (H ≃* Multiplicative (ZMod 2) × Multiplicative (ZMod 2)) := by
-  have : IsKleinFour H := isKleinFour_of_card_eq_four h4 hsq
-  have : IsKleinFour (Multiplicative (ZMod 2) × Multiplicative (ZMod 2)) :=
-    isKleinFour_of_card_eq_four (by simp) (by
-      intro x
-      obtain ⟨a, b⟩ := x
-      have ha : ∀ a : Multiplicative (ZMod 2), a ^ 2 = 1 := by decide
-      exact Prod.ext (ha a) (ha b))
-  exact IsKleinFour.nonempty_mulEquiv
 
 theorem nonempty_mulEquiv_klein_subgroup {D : Type*} [Group D] (V : Subgroup D)
     (h4 : Nat.card V = 4) (hsq : ∀ v ∈ V, v ^ 2 = 1) :
@@ -545,45 +525,6 @@ theorem card_sup_le_of_le_normalizer {D : Type*} [Group D] (H N : Subgroup D) [F
   have := Nat.card_le_card_of_surjective f hf
   rwa [Nat.card_prod] at this
 
-theorem mul_comm_of_sq_eq_one {D : Type*} [Group D] {a b : D} (ha : a ^ 2 = 1) (hb : b ^ 2 = 1)
-    (hab : (a * b) ^ 2 = 1) : a * b = b * a := by
-  have hinv : ∀ z : D, z ^ 2 = 1 → z⁻¹ = z := fun z hz =>
-    inv_eq_of_mul_eq_one_right (by simpa [sq] using hz)
-  calc a * b = (a * b)⁻¹ := (hinv _ hab).symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [hinv b hb, hinv a ha]
-
-theorem eq_one_of_mem_of_pow_three {D : Type*} [Group D] {P : Subgroup D} (hP : IsPGroup 2 P)
-    {q : D} (hq : q ∈ P) (h3 : q ^ 3 = 1) : q = 1 := by
-  obtain ⟨k, hk⟩ := hP ⟨q, hq⟩
-  have hk' : q ^ 2 ^ k = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  have h1 : orderOf q ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk'
-  have h2 : orderOf q ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  have hcop : Nat.Coprime 3 (2 ^ k) := Nat.Coprime.pow_right k (by norm_num)
-  have h3' : orderOf q ∣ Nat.gcd 3 (2 ^ k) := Nat.dvd_gcd h2 h1
-  rw [hcop.gcd_eq_one] at h3'
-  exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp h3')
-
-theorem eq_one_or_eq_of_card_two {D : Type*} [Group D] {Q : Subgroup D} (hQ : Nat.card Q = 2)
-    {a x : D} (ha : a ∈ Q) (ha1 : a ≠ 1) (hx : x ∈ Q) : x = 1 ∨ x = a := by
-  by_cases hx1 : x = 1
-  · exact Or.inl hx1
-  · right
-    obtain ⟨y, _, huniq⟩ := (Nat.card_eq_two_iff' (1 : Q)).mp hQ
-    have h1 : (⟨a, ha⟩ : Q) = y := huniq _ (fun h => ha1 (congrArg Subtype.val h))
-    have h2 : (⟨x, hx⟩ : Q) = y := huniq _ (fun h => hx1 (congrArg Subtype.val h))
-    exact congrArg Subtype.val (h2.trans h1.symm)
-
-theorem exists_ne_one_of_card_two {D : Type*} [Group D] {Q : Subgroup D} (hQ : Nat.card Q = 2) :
-    ∃ a ∈ Q, a ≠ 1 := by
-  have h1 : 1 < Nat.card Q := by rw [hQ]; norm_num
-  have : Finite Q := Nat.finite_of_card_ne_zero (by omega)
-  have : Nontrivial Q := Finite.one_lt_card_iff_nontrivial.mp h1
-  obtain ⟨a, ha⟩ := exists_ne (1 : Q)
-  exact ⟨a, a.2, fun h => ha (Subtype.ext h)⟩
-
 theorem exists_mem_not_mem_of_card_lt {D : Type*} [Group D] [Finite D] {Q T : Subgroup D}
     (h : Nat.card Q < Nat.card T) : ∃ t ∈ T, t ∉ Q := by
   by_contra hcon
@@ -597,37 +538,6 @@ theorem exists_mem_not_mem_of_ne_of_card_eq {D : Type*} [Group D] [Finite D] {A 
   push Not at hcon
   have hle : A ≤ B := hcon
   exact hne (Subgroup.eq_of_le_of_card_ge hle (le_of_eq hcard.symm))
-
-theorem eq_or_eq_inv_of_orderOf_four {G : Type*} [Group G] {y z : G} (hy : orderOf y = 4)
-    (hz : z ∈ Subgroup.zpowers y) (hz4 : orderOf z = 4) : z = y ∨ z = y⁻¹ := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  have h4 : y ^ 4 = 1 := by rw [← hy]; exact pow_orderOf_eq_one y
-  have hk : y ^ k = y ^ (k % 4) := by
-    rw [← zpow_mod_orderOf, hy]
-    rfl
-  have hcases : k % 4 = 0 ∨ k % 4 = 1 ∨ k % 4 = 2 ∨ k % 4 = 3 := by omega
-  rcases hcases with h | h | h | h
-  · exfalso
-    rw [hk, h] at hz4
-    simp at hz4
-  · left
-    rw [hk, h]
-    simp
-  · exfalso
-    rw [hk, h] at hz4
-    have hsq : (y ^ (2 : ℤ)) ^ 2 = 1 := by
-      rw [← zpow_natCast, ← zpow_mul]
-      have : y ^ (4 : ℤ) = 1 := by exact_mod_cast h4
-      exact_mod_cast this
-    have hdvd : orderOf (y ^ (2 : ℤ)) ∣ 2 := orderOf_dvd_of_pow_eq_one hsq
-    rw [hz4] at hdvd
-    omega
-  · right
-    rw [hk, h]
-    have : y ^ (3 : ℤ) * y = 1 := by
-      rw [← zpow_add_one]
-      exact_mod_cast h4
-    exact eq_inv_of_mul_eq_one_left this
 
 theorem card_inf_centralizer_eq_two {D : Type*} [Group D] (Q : Subgroup D) [Finite Q]
     (hQ : Nat.card Q = 8) {x : D} (hx3 : orderOf x = 3) (hnorm : ∀ q ∈ Q, x * q * x⁻¹ ∈ Q)
@@ -653,19 +563,6 @@ theorem card_inf_centralizer_eq_two {D : Type*} [Group D] (Q : Subgroup D) [Fini
     intro w hw
     have : w ∈ F := by rw [hFQ]; exact hw
     exact (Subgroup.mem_centralizer_iff.mp this.2) x (Set.mem_singleton x)
-
-theorem eq_one_or_eq_of_mem_zpowers_of_sq_eq_one {D : Type*} [Group D] {ε z : D} (hε : ε ^ 2 = 1)
-    (hz : z ∈ Subgroup.zpowers ε) : z = 1 ∨ z = ε := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  have hk : ε ^ k = ε ^ (k % 2) := by
-    have hord : orderOf ε ∣ 2 := orderOf_dvd_of_pow_eq_one hε
-    have h2 : ε ^ (2 : ℤ) = 1 := by exact_mod_cast hε
-    calc ε ^ k = ε ^ (2 * (k / 2) + k % 2) := by rw [Int.mul_ediv_add_emod]
-      _ = (ε ^ (2 : ℤ)) ^ (k / 2) * ε ^ (k % 2) := by rw [zpow_add, zpow_mul]
-      _ = ε ^ (k % 2) := by rw [h2]; simp
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left; rw [hk, h]; simp
-  · right; rw [hk, h]; simp
 
 theorem exists_hom_of_relIndex_two {D : Type*} [Group D] (G M : Subgroup D)
     (h2 : M.relIndex G = 2) :

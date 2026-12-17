@@ -218,7 +218,7 @@ private theorem rootChar_zipWith_sum {K : Type} [Field K] {c : Fin Tag.E6.rank �
   | [], _ :: _, h, _ => by simp at h
   | _ :: _, [], h, _ => by simp at h
   | v :: B, k :: cs, h, hB => by
-      rw [List.zipWith_cons_cons, List.sum_cons, rootChar_add, rootChar_zsmul,
+      rw [List.zipWith_cons_cons, List.sum_cons, rootChar_add, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul,
         hB v (by simp), one_zpow, one_mul]
       exact rootChar_zipWith_sum B cs (by simpa using h) (fun w hw => hB w (by simp [hw]))
 
@@ -230,7 +230,7 @@ private theorem pow_eq_one_of_comb {K : Type} [Field K] {c : Fin Tag.E6.rank →
   have h1 : rootChar c ((N : ℤ) • (Pi.single j 1)) = 1 := by
     rw [hcomb]
     exact rootChar_zipWith_sum B cs hlen hB
-  rwa [rootChar_zsmul, rootChar_single, zpow_natCast] at h1
+  rwa [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, RankThree.PartOne.KE.CTTorus.rootChar_single, zpow_natCast] at h1
 
 private theorem exists_pow_smul_eq_self_of_mapsTo
     {G X : Type*} [Group G] [MulAction G X]
@@ -762,7 +762,7 @@ theorem exists_dvd_pow_sub_one_of_mem_kernelReflectionGroup
     funext i
     have := congrArg (fun f : Multiplicative (Fin Tag.E6.rank → ℤ) →* Kˣ =>
       f (Multiplicative.ofAdd (Pi.single i 1))) hroot
-    simpa [rootCharHom3, rootChar_single] using this
+    simpa [rootCharHom3, RankThree.PartOne.KE.CTTorus.rootChar_single] using this
   have hρ8 : ρ < 8 := by simpa [e6ThreeReps] using hρ
   have hρ1 : 1 ≤ ρ := Nat.one_le_iff_ne_zero.mpr hρ0
   have hcases : ρ = 1 ∨ ρ = 2 ∨ ρ = 3 ∨ ρ = 4 ∨ ρ = 5 ∨ ρ = 6 ∨ ρ = 7 := by omega

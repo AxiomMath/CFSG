@@ -4,6 +4,7 @@ public import CFSG.Certificates.Kernel.Spor.PK.M11Pk
 public import CFSG.Certificates.Kernel.Spor.PK.Cls
 public import CFSG.Certificates.Kernel.Spor.PK.RawSim
 public import CFSG.Sporadic.Schreier.Enumeration
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -11,20 +12,12 @@ namespace CFSG.KS.PK
 
 open CFSG.Certificates CFSG.Sporadic.Schreier CFSG.KS.M11
 
-private theorem map_idxOf_of_nodup {α β : Type*} [BEq α] [LawfulBEq α] {l : List α}
-    (hl : l.Nodup) (g : Nat → β) :
-    l.map (fun v => g (l.idxOf v)) = (List.range l.length).map g := by
-  apply List.ext_getElem
-  · simp
-  · intro i h1 h2
-    simp [hl.idxOf_getElem]
-
 section
 
 variable {n : Nat} {hn : 1 ≤ n} {F : Nat → Nat → Nat} {NL k : Nat} {bs : Vector (Fin n) k}
   {hbs : bs.toList.Nodup}
 
-private theorem levelTransversals_rawOf (hF : PairsOK n F NL) (i : Fin k) :
+public theorem levelTransversals_rawOf (hF : PairsOK n F NL) (i : Fin k) :
     levelTransversals (rawOf n hn F NL bs hbs) i =
       (List.range (BS.run F (lvAt F NL (bs.toList.map Fin.val) i.val) n
           (bs.get i).val).pts.length).map
@@ -39,7 +32,7 @@ private theorem levelTransversals_rawOf (hF : PairsOK n F NL) (i : Fin k) :
   set s := BS.run F (lvAt F NL (bs.toList.map Fin.val) i.val) n (bs.get i).val with hs
   show ((rawOf n hn F NL bs hbs).orbitSearch i).keys.map
     (fun x => (((rawOf n hn F NL bs hbs).orbitSearch i).transversal? x).getD 1) = _
-  rw [← map_idxOf_of_nodup hnd]
+  rw [← mb_map_idxOf hnd]
   have e := congrArg (List.map fun v => permOf n (BS.trans F s (s.pts.idxOf v))) hkeys
   rw [List.map_map] at e
   rw [← e]
@@ -81,14 +74,6 @@ private theorem permOf_mul4 {f0 f1 f2 f3 : Nat → Nat} (h0 : IsPermN 11 f0) (h1
   exact permOf_congr fun x hx =>
     (fd_enc (fun i hi => lt_of_lt_of_le (h.1 i hi) (by norm_num)) hx).symm
 
-private theorem flatMap_congr_mem {α β : Type*} {l : List α} {f g : α → List β}
-    (h : ∀ x ∈ l, f x = g x) : l.flatMap f = l.flatMap g := by
-  induction l with
-  | nil => rfl
-  | cons a l ih =>
-    rw [List.flatMap_cons, List.flatMap_cons, h a List.mem_cons_self,
-      ih fun x hx => h x (List.mem_cons_of_mem a hx)]
-
 private theorem products_prodsA {F : Nat → Nat → Nat} {s0 s1 s2 s3 : BS}
     (h0 : ∀ k < s0.pts.length, IsPermN 11 (BS.trans F s0 k))
     (h1 : ∀ k < s1.pts.length, IsPermN 11 (BS.trans F s1 k))
@@ -102,8 +87,8 @@ private theorem products_prodsA {F : Nat → Nat → Nat} {s0 s1 s2 s3 : BS}
   rw [products_four]
   unfold prodsA
   simp only [List.map_flatMap, List.map_map]
-  refine flatMap_congr_mem fun k0 hk0 => flatMap_congr_mem fun k1 hk1 =>
-    flatMap_congr_mem fun k2 hk2 => List.map_congr_left fun k3 hk3 => ?_
+  refine List.flatMap_congr fun k0 hk0 => List.flatMap_congr fun k1 hk1 =>
+    List.flatMap_congr fun k2 hk2 => List.map_congr_left fun k3 hk3 => ?_
   exact permOf_mul4 (h0 k0 (List.mem_range.1 hk0)) (h1 k1 (List.mem_range.1 hk1))
     (h2 k2 (List.mem_range.1 hk2)) (h3 k3 (List.mem_range.1 hk3))
 

@@ -158,3 +158,39 @@ theorem cocycleData_layers {u : ↥(graphFixedRootGroup TwistTag.D4 K σ.toRingH
   bound := hb
 
 end CFSG.HardMathSupport.Lang.E27Lie
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Lang.E27Lie
+open scoped commutatorElement
+variable {K : Type} [Field K] [Finite K] (σ : K ≃+* K)
+
+public theorem cov_mem_layerN_zero (x : graphFixedRootGroup TwistTag.D4 K σ.toRingHom) :
+    x ∈ layerN σ 0 ↔ (x : ModGL TwistTag.D4.tag K) ∈ posUnipotent TwistTag.D4.tag K := by
+  rw [mem_layerN]
+  show (x : ModGL TwistTag.D4.tag K) ∈ heightSeries TwistTag.D4.tag K 1 ↔ _
+  rw [heightSeries_one]
+
+end CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3
+
+namespace CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.HardMathSupport.Lang.Triality
+open CFSG.HardMathSupport.Lang.E27Lie
+
+public theorem la_toAdd_layerPhi {K : Type} [Field K] [Finite K] (σ : K ≃+* K) {k : ℕ}
+    (x : layerN σ k) (O : ↥(orbitsAt TwistTag.D4 ((k + 1 : ℕ) : ℤ)))
+    {α : Fin TwistTag.D4.tag.rank → ℤ} (hα : IsRoot TwistTag.D4.tag α ∧ 0 < height α)
+    (hαO : α = repOf TwistTag.D4 ((k + 1 : ℕ) : ℤ) O) :
+    Multiplicative.toAdd (layerPhi σ k x) O =
+      rootCoord hα ((x : graphFixedRootGroup TwistTag.D4 K σ.toRingHom) : ModGL TwistTag.D4.tag K) := by
+  subst hαO
+  rfl
+
+end CFSG.HardMathSupport.Dickson.DefCharOuter.TrialityChar3

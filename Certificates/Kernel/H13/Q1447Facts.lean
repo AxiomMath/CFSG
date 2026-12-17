@@ -5,6 +5,7 @@ public import Certificates.Kernel.H13.Q1447
 public import Certificates.Kernel.H13.Q1447K
 public import Certificates.Kernel.H13.ElemsS7
 import CFSG.Certificates.Kernel.Census.CatFacts.PkEnum
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -22,7 +23,7 @@ set_option maxRecDepth 100000 in
 theorem q1447_s7KB_true : s7KB = true := by
   rw [s7KB_split, q1447_kbHead_true, Bool.true_and, s7E_eq, List.all_map, Function.comp_def]
   simp only [kbX_unpackM]
-  apply CFSG.Certificates.Kernel.PkEnum.all_of_chunks _ _ 240 21 (by rw [s7L_length])
+  apply CFSG.all_of_keyChunks _ _ 240 21 (by rw [s7L_length])
   intro j hj
   interval_cases j
   · exact kbChunk0

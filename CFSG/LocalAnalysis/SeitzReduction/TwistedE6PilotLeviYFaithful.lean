@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.TwistedE6PilotLeviYPsi
 public import CFSG.LieType.Chevalley.C2E6D4Faithful
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -98,7 +100,7 @@ theorem end_eq_one_of_fix {f : Module.End K (RootModule Tag.E6 K)}
   rcases b with i | ⟨β, hβ⟩
   · exact hh i
   · have := hv β hβ
-    rw [C2E6Std.rootVec_eq_single hβ] at this
+    rw [Monster.B.Classical.E6Adjoint.rootVec_eq_single hβ] at this
     exact this
 
 @[expose] noncomputable def d4NatChar (c : Fin 4 → Kˣ) : Fin 4 → Kˣ :=
@@ -128,7 +130,7 @@ theorem d4Psi_of_isD4TorusParam {t : d4Levi K} {c : Fin 4 → Kˣ}
     (hc : IsD4TorusParam (t : ModGL Tag.E6 K) c) : d4Psi K t = torusElt 4 K (d4NatChar c) := by
   refine LinearEquiv.toLinearMap_injective ((Pi.basisFun K (Fin 4 ⊕ Fin 4)).ext fun s => ?_)
   obtain ⟨j, rfl⟩ := exists_natD_eq s
-  rw [Pi.basisFun_apply, LinearEquiv.coe_coe, LinearEquiv.coe_coe, ← d4Phi_vec j, d4Psi_phi,
+  rw [Pi.basisFun_apply, LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, ← d4Phi_vec j, d4Psi_phi,
     d4Phi_vec, d4TorusElt_single, elim_d4NatChar]
   have h : (⟨((t : ModGL Tag.E6 K) : Module.End K (RootModule Tag.E6 K)) (d4Vec K j),
       mem_d4Module_of_mem_subsystemGroup t.2 _ (d4Vec_mem j)⟩ : d4Module K) =
@@ -136,12 +138,6 @@ theorem d4Psi_of_isD4TorusParam {t : d4Levi K} {c : Fin 4 → Kˣ}
     Subtype.ext (by rw [SetLike.val_smul]; exact hc.2 _ (isRoot_rootD j))
   rw [h, map_smul, d4Phi_vec, d4TorusChar]
   simp only [weight_rootD]
-
-theorem d4_eq_one_of_mul_self_eq_one [CharP K 2] {x : K} (h : x * x = 1) : x = 1 := by
-  have h2 : (x - 1) * (x - 1) = 0 := by
-    have h2' : (2 : K) = 0 := CharP.cast_eq_zero K 2
-    linear_combination h - (x - 1) * h2'
-  exact sub_eq_zero.1 (mul_self_eq_zero.1 h2)
 
 theorem natWeight_inl_check : ∀ i k : Fin 4, natWeight (.inl i) k =
     (![![1, 0, 0, 0], ![-1, 1, 0, 0], ![0, -1, 1, 1], ![0, 0, -1, 1]] : Fin 4 → Fin 4 → ℤ) i k := by
@@ -167,7 +163,7 @@ theorem eq_one_of_d4NatChar_eq_one [CharP K 2] {c : Fin 4 → Kˣ} (h : d4NatCha
   have hc22 : c 2 * c 2 = 1 := by
     rw [hc1, inv_one, one_mul, hc32] at e2
     exact e2
-  have hc2 : c 2 = 1 := Units.ext (d4_eq_one_of_mul_self_eq_one
+  have hc2 : c 2 = 1 := Units.ext (RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one
     (by rw [← Units.val_mul, hc22, Units.val_one]))
   funext k
   fin_cases k
@@ -196,33 +192,6 @@ end Torus
 section Weyl
 
 variable {K : Type} [Field K]
-
-theorem d4_list_prod_weylElt_rootVec (ω : List (Fin Tag.E6.rank)) {β : Fin Tag.E6.rank → ℤ}
-    (hβ : IsRoot Tag.E6 β) : ∃ ε : K, ε ≠ 0 ∧
-      (((ω.map fun i => weylElt Tag.E6 K i 1).prod : ModGL Tag.E6 K) :
-        Module.End K (RootModule Tag.E6 K)) (rootVec Tag.E6 K β) =
-      ε • rootVec Tag.E6 K ((coxeterSystem Tag.E6).wordProd ω • β) := by
-  induction ω with
-  | nil => exact ⟨1, one_ne_zero, by simp⟩
-  | cons i ω ih =>
-    obtain ⟨ε, hε, h⟩ := ih
-    refine ⟨ε * ((-1) ^ stringDown Tag.E6 i ((coxeterSystem Tag.E6).wordProd ω • β) *
-      (((1 : Kˣ) ^ (-∑ j, Tag.E6.cartan i j * ((coxeterSystem Tag.E6).wordProd ω • β) j) : Kˣ) :
-        K)), mul_ne_zero hε (by simp), ?_⟩
-    have e : (coxeterSystem Tag.E6).wordProd (i :: ω) • β =
-        reflect Tag.E6 i ((coxeterSystem Tag.E6).wordProd ω • β) := by
-      rw [CoxeterSystem.wordProd_cons, mul_smul]
-      exact simple_smul i _
-    rw [e, List.map_cons, List.prod_cons, Units.val_mul, mul_apply_eq_comp, h, map_smul,
-      weylElt_rootVec i 1 (IsRoot.smul hβ _), smul_smul]
-
-theorem d4_canonicalRep_rootVec (w : WeylGroup Tag.E6) {β : Fin Tag.E6.rank → ℤ}
-    (hβ : IsRoot Tag.E6 β) : ∃ ε : K, ε ≠ 0 ∧
-      (canonicalRep (coxeterSystem Tag.E6) K w : Module.End K (RootModule Tag.E6 K))
-        (rootVec Tag.E6 K β) = ε • rootVec Tag.E6 K (w • β) := by
-  obtain ⟨ω, hω, rfl⟩ := (coxeterSystem Tag.E6).exists_isReduced w
-  rw [canonicalRep_wordProd hω]
-  exact d4_list_prod_weylElt_rootVec ω hβ
 
 end Weyl
 
@@ -262,7 +231,7 @@ theorem xUnit_mem_d4Unipotent (k : Fin 4) (c : K) :
   refine (le_iSup₂_of_le (Pi.single (jD k) 1) ?_ le_rfl :
     rootSubgroup Tag.E6 K (Pi.single (jD k) 1) ≤ parabolicLeviUnipotent Tag.E6 K setD)
       (Subgroup.subset_closure ⟨c, rfl⟩)
-  exact mem_parabolicPosRoots_of (single_mem_parabolicRoots (d4_jD_mem_setD k))
+  exact mem_parabolicPosRoots_of (single_mem_parabolicRoots (C2E6Std.jD_mem_setD k))
     (by rw [height, Finset.sum_pi_single']; simp)
 
 @[expose] noncomputable def d4PsiOnto (H : Subgroup (d4Levi K)) : H → H.map (d4Psi K) :=
@@ -322,7 +291,7 @@ theorem d4_borel_apply_vec_eq_zero {c : ModGL Tag.E6 K} (hc : c ∈ borelGroup T
     {j j' : Fin 8} (h : (labD j).Precedes (labD j')) :
     (c : Module.End K (RootModule Tag.E6 K)) (d4Vec K j) (labD j') = 0 := by
   have := (triangular_borel_structure.{0, 0} Tag.E6 K).2.2.2.2.2.2.2.2.2.1 c hc (labD j') (labD j) h
-  rwa [d4Vec, C2E6Std.rootVec_eq_single (isRoot_rootD j)]
+  rwa [d4Vec, Monster.B.Classical.E6Adjoint.rootVec_eq_single (isRoot_rootD j)]
 
 theorem d4_eq_one_of_torusElt_mem_unipotent {a : Fin 4 → Kˣ} (h : torusElt 4 K a ∈ unipotent 4 K) :
     a = 1 := by
@@ -362,10 +331,10 @@ theorem d4Psi_injective [Finite K] [CharP K 2] : Function.Injective (d4Psi K) :=
       mul_apply_eq_comp]
   have hprec : ∀ j j', rootD j' = w • rootD j → ¬(labD j).Precedes (labD j') := by
     intro j j' hj' hp
-    obtain ⟨ε, hε, hne⟩ := d4_canonicalRep_rootVec (K := K) w (isRoot_rootD j)
+    obtain ⟨ε, hε, hne⟩ := RankThree.E6.canonicalRep_rootVec_E6 (K := K) w (isRoot_rootD j)
     have h0 := d4_borel_apply_vec_eq_zero (mul_mem (inv_mem hbB) (inv_mem hvB)) hp
-    rw [← hn j, d4Vec, hne, ← hj', C2E6Std.rootVec_eq_single (isRoot_rootD j'),
-      Finsupp.smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h0
+    rw [← hn j, d4Vec, hne, ← hj', Monster.B.Classical.E6Adjoint.rootVec_eq_single (isRoot_rootD j'),
+      smul_apply, Finsupp.single_eq_same, smul_eq_mul, mul_one] at h0
     exact hε h0
   have hw1 : w = 1 := eq_one_of_smul_rootD hw (smul_rootD_eq_of_not_precedes hw hprec)
   subst hw1

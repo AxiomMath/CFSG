@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PXC
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog81E6PXT
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -25,7 +28,7 @@ theorem v2_centerQuotient_lt_of_comm {G : Type*} [Group G] [Finite G] {s : G}
   have hvL : padicValNat 2 (Nat.card L) = padicValNat 2 (Nat.card (L ⧸ center L)) +
       padicValNat 2 (Nat.card (center L)) := by
     rw [card_eq_card_quotient_mul_card_subgroup (center L),
-      v2_mul' Nat.card_pos.ne' Nat.card_pos.ne']
+      padic_mul_m22f Nat.card_pos.ne' Nat.card_pos.ne']
   have hvG : padicValNat 2 (Nat.card (L.map C.subtype)) ≤ padicValNat 2 (Nat.card G) := by
     simp only [Nat.padicValNat_def]
     exact (multiplicity_dvd_iff_le (p := 2) Nat.card_pos.ne').mp
@@ -85,18 +88,6 @@ theorem v2_centerQuotient_lt {G : Type*} [Group G] [Finite G] {s : G} (hs : orde
   calc x * s = s * x * s⁻¹ * s := by rw [h1]
     _ = s * x := by group
 
-theorem orderOf_conj_eq {G : Type*} [Group G] (hZ : center G = ⊥) (s : G) :
-    orderOf (MulAut.conj s) = orderOf s := by
-  refine orderOf_injective _ (fun x y hxy => ?_) s
-  have hc : y⁻¹ * x ∈ center G := mem_center_iff.mpr fun g => by
-    have h1 := congrArg (fun φ : MulAut G => φ g) hxy
-    simp only [MulAut.conj_apply] at h1
-    calc g * (y⁻¹ * x) = y⁻¹ * (y * g * y⁻¹) * x := by group
-      _ = y⁻¹ * (x * g * x⁻¹) * x := by rw [h1]
-      _ = y⁻¹ * x * g := by group
-  rw [hZ, mem_bot, inv_mul_eq_one] at hc
-  exact hc.symm
-
 theorem center_fstar_eq_bot (hC : centralizer (generalizedFitting X : Set X) = ⊥) :
     center ↥(generalizedFitting X) = ⊥ := by
   rw [eq_bot_iff]
@@ -128,14 +119,14 @@ theorem p211_of_outer [Finite X] (hC : centralizer (generalizedFitting X : Set X
     (hKt : IsSec8Socle (K ⧸ pPrimeCore 2 K) p f) : False := by
   obtain ⟨N, hN⟩ := exists_derivedSeries_le_of_isSolvable (OuterAutomorphisms.inner _) hsolv
   have hKF : K ≤ generalizedFitting X :=
-    le_fstar_of_perfect hC (MulEquiv.refl _) hN (commutator_eq_of_isPComp hKC hK)
+    le_fstar_of_perfect hC (MulEquiv.refl _) hN (GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hKC hK)
   obtain ⟨-, hKv, hFv⟩ := p211_two_adic hp hp2 hf hJt hDJ hDsyl hbound hKt
   obtain ⟨β, hβ, L, hL, hLv⟩ := exists_fixed_component hC hQS hb hb1 hKC hK hKF
     (center_socle_eq_bot hp hp2 hf hKt)
   have hlt : padicValNat 2 (Nat.card (L ⧸ center L)) < 2 * n := by
     by_cases hin : β ∈ OuterAutomorphisms.inner ↥(generalizedFitting X)
     · obtain ⟨s, rfl⟩ := hin
-      have hs : orderOf s = 2 := (orderOf_conj_eq (center_fstar_eq_bot hC) s).symm.trans hβ
+      have hs : orderOf s = 2 := (LocalAnalysis.UniquenessCase.UC22.orderOf_conj_eq_of_center_eq_bot (center_fstar_eq_bot hC) s).symm.trans hβ
       have h1 := v2_centerQuotient_lt hs L
       rw [hF] at h1
       exact h1
@@ -146,10 +137,10 @@ theorem v2_ordG2 {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) :
     padicValNat 2 (Open.ordG2 q) = 2 * padicValNat 2 (q ^ 2 - 1) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h1 : q ^ 6 ≠ 0 := pow_ne_zero _ (by omega)
-  have h2 : q ^ 6 - 1 ≠ 0 := pow_sub_one_ne_zero (by omega) (by norm_num)
-  have h3 : q ^ 2 - 1 ≠ 0 := pow_sub_one_ne_zero (by omega) (by norm_num)
+  have h2 : q ^ 6 - 1 ≠ 0 := pow_sub_one_ne_zero' (by omega) (by norm_num)
+  have h3 : q ^ 2 - 1 ≠ 0 := pow_sub_one_ne_zero' (by omega) (by norm_num)
   have h6 : q ^ 6 - 1 = (q ^ 2) ^ 3 - 1 := by rw [← pow_mul]
-  rw [Open.ordG2, v2_mul' (mul_ne_zero h1 h2) h3, v2_mul' h1 h2,
+  rw [Open.ordG2, padic_mul_m22f (mul_ne_zero h1 h2) h3, padic_mul_m22f h1 h2,
     v2_odd' hq.pow.not_two_dvd_nat, h6,
     v2_cube_sub hq.pow (le_trans hq3 (Nat.le_self_pow two_ne_zero q))]
   ring
@@ -159,12 +150,12 @@ theorem v2_ordTrialityD4 {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) :
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h0 : q ^ 12 ≠ 0 := pow_ne_zero _ (by omega)
   have h1 : q ^ 8 + q ^ 4 + 1 ≠ 0 := by omega
-  have h2 : q ^ 6 - 1 ≠ 0 := pow_sub_one_ne_zero (by omega) (by norm_num)
-  have h3 : q ^ 2 - 1 ≠ 0 := pow_sub_one_ne_zero (by omega) (by norm_num)
+  have h2 : q ^ 6 - 1 ≠ 0 := pow_sub_one_ne_zero' (by omega) (by norm_num)
+  have h3 : q ^ 2 - 1 ≠ 0 := pow_sub_one_ne_zero' (by omega) (by norm_num)
   have h6 : q ^ 6 - 1 = (q ^ 2) ^ 3 - 1 := by rw [← pow_mul]
   have hodd : Odd (q ^ 8 + q ^ 4 + 1) := (hq.pow.add_odd hq.pow).add_one
-  rw [Open.ordTrialityD4, v2_mul' (mul_ne_zero (mul_ne_zero h0 h1) h2) h3,
-    v2_mul' (mul_ne_zero h0 h1) h2, v2_mul' h0 h1,
+  rw [Open.ordTrialityD4, padic_mul_m22f (mul_ne_zero (mul_ne_zero h0 h1) h2) h3,
+    padic_mul_m22f (mul_ne_zero h0 h1) h2, padic_mul_m22f h0 h1,
     v2_odd' hq.pow.not_two_dvd_nat, v2_odd' hodd.not_two_dvd_nat, h6,
     v2_cube_sub hq.pow (le_trans hq3 (Nat.le_self_pow two_ne_zero q))]
   ring

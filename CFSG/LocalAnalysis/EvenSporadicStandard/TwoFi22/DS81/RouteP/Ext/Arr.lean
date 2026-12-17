@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.RouteP.Ext.Sound
 public import Certificates.Data.RouteP.M24Defect
 public import CFSG.Sporadic.Bridge.TwoGen
+import CFSG.Shared.Certificates.Data.RouteP.M24Defect
 
 public section
 
@@ -25,10 +26,6 @@ theorem hasArr_one : HasArr (1 : Equiv.Perm (Fin 24)) idA := fun i => by
 theorem HasArr.mul {σ τ : Equiv.Perm (Fin 24)} {a b : Array ℕ} (hσ : HasArr σ a)
     (hτ : HasArr τ b) : HasArr (σ * τ) (compA a b) := fun i => by
   rw [compA_getElem_bang a b i.2, Equiv.Perm.mul_apply, hσ, hτ]
-
-theorem HasArr.unique {σ τ : Equiv.Perm (Fin 24)} {a : Array ℕ} (hσ : HasArr σ a)
-    (hτ : HasArr τ a) : σ = τ :=
-  Equiv.ext fun i => Fin.ext (by rw [hσ, hτ])
 
 theorem HasArr.inv_of {σ : Equiv.Perm (Fin 24)} {a b : Array ℕ} (hσ : HasArr σ a)
     (hb : ∀ i < 24, b[i]! < 24 ∧ a[b[i]!]! = i) : HasArr σ⁻¹ b := fun i => by
@@ -143,8 +140,6 @@ theorem edgeStates_forall₂ : ∀ (w : List (ℕ × Bool)), (∀ l ∈ w, l.1 <
     · exact ⟨hst, rfl, hi⟩
 
 
-theorem relWords_letters : ∀ w ∈ relWords, ∀ l ∈ w, l.1 < 2 := by decide
-
 theorem wordProd_relWords (h : relsOK = true) : ∀ w ∈ relWords, wordProd gens w = 1 := by
   intro w hw
   have h1 : wordA w = idA := by
@@ -152,7 +147,7 @@ theorem wordProd_relWords (h : relsOK = true) : ∀ w ∈ relWords, wordProd gen
     simpa using this
   have h2 := hasArr_wordProd w (relWords_letters w hw)
   rw [h1] at h2
-  exact Subtype.ext (HasArr.unique h2 hasArr_one)
+  exact Subtype.ext (Quasithin.H.Mathieu.eq_of_hasArr h2 hasArr_one)
 
 theorem treeOK_spec {tab : Array (List (ℕ × Bool))} (h : treeOK tab = true) :
     ∀ u < 24, ∀ v < 24, u ≠ v →

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LargeExtraspecial.S12InspPSLLbar
 public import CFSG.LargeExtraspecial.S12Fifteen
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_6
 
 public section
 
@@ -241,7 +244,7 @@ theorem meet_of_eq_c (haQ : g * S.z * g⁻¹ ∈ S.QG) (hne : g * S.z * g⁻¹ �
           have : a = P.c' + P.c' := by
             calc a = (a - P.c') + P.c' := (sub_add_cancel a P.c').symm
               _ = P.c' + P.c' := by rw [← h]
-          rw [this, self_add_self]
+          rw [this, f2_add_self]
       obtain ⟨ψ, hψ, hψ1⟩ := exists_functional hnot
       obtain ⟨k, hk, hkw⟩ := P.lift' ψ (a - P.c') (P.W'.sub_mem haW P.hc')
         (hψ _ (mem_span_singleton_self _))

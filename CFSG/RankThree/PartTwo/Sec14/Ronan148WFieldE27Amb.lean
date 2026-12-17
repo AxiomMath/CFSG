@@ -8,6 +8,10 @@ import CFSG.RankThree.PartTwo.Sec14.Ronan148WL3CentConfig
 import CFSG.RankThree.PartTwo.Sec4.LThreePiFieldB
 import CFSG.RankThree.PartTwo.Sec4.LThreePiFrob
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Shared.Mathlib.Algebra.Group.End
+public import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -28,7 +32,7 @@ variable {K : Type} [Field K] {p f : ℕ} {π : Bool}
     (hq2 : 2 < p ^ f) :
     ↥(CFSG.ComponentClassification.OuterAutomorphisms.inner (projImage (slPi π 3 (p ^ f) K))) ≃*
       projImage (slPi π 3 (p ^ f) K) :=
-  (MonoidHom.ofInjective (conj_injective_projImage hK hq hq2)).symm
+  (MonoidHom.ofInjective (Sec11.Item1120V0Bar.conj_injective_projImage hK hq hq2)).symm
 
 theorem coe_innerEquiv_symm (hK : PiField π p f K) (hq : ModThree π (p ^ f)) (hq2 : 2 < p ^ f)
     (m : projImage (slPi π 3 (p ^ f) K)) :
@@ -45,7 +49,7 @@ theorem slAct_innerEquiv (hK : PiField π p f K) (hq : ModThree π (p ^ f)) (hq2
   apply (innerEquiv hK hq hq2).symm.injective
   rw [MulEquiv.symm_apply_apply]
   apply Subtype.ext
-  rw [coe_normalizerMonoidHom, coe_innerEquiv_symm, coe_innerEquiv_symm, mulAut_conj_apply_eq]
+  rw [coe_normalizerMonoidHom, coe_innerEquiv_symm, coe_innerEquiv_symm, conj_apply_eq]
   rfl
 
 end Inner
@@ -109,7 +113,7 @@ theorem fieldB_structure_of_elemAbelian (hK : PiField π p f K) (hq : ModThree �
     · exact Subgroup.mem_sup_left (hpglB a ha y ⟨hy, hys⟩)
     · have hf₀' : f₀' = f₀ := by omega
       subst hf₀'
-      have hψa' : ψa = φ ∨ ψa = φ ^ 2 := eq_or_eq_sq_of_pow hφ hψa
+      have hψa' : ψa = φ ∨ ψa = φ ^ 2 := eq_or_eq_sq_of_pow' hφ hψa
       have hσσ : σ * σ ∈ Subgroup.zpowers σ := mul_mem (Subgroup.mem_zpowers σ)
         (Subgroup.mem_zpowers σ)
       by_cases hsame : ψa = ψ

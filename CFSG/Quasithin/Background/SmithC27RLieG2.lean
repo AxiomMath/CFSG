@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SmithC27RLieBasic
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6ResidualG2
 public import CFSG.Quasithin.Background.SmithB42G2Id
+import CFSG.Mathlib.LinearAlgebra.AffineSpace.AffineSubspace.Defs
 
 public section
 
@@ -47,7 +48,7 @@ theorem maxParabolicMaximal_adjointGroupG2
   refine maxParabolicMaximal_top_of_sylow hU₀ fun M hNM hMt => ?_
   have hUM := Subgroup.le_normalizer.trans hNM
   rw [hN] at hNM ⊢
-  obtain ⟨D, hD, hMD⟩ := exists_isCoatom_ge hMt
+  obtain ⟨D, hD, hMD⟩ := exists_coatom_ge hMt
   obtain ⟨j, rfl⟩ := (hres.2.2.1 D (hUM.trans hMD)).mp (covBy_top_iff.mpr hD)
   have hPC := parabolicSubgroup_le_adjointGroup Tag.G2 K
     {CFSG.QuasithinUnique.Setup.X6.g2Index j}
@@ -60,7 +61,7 @@ theorem nonempty_quasithinG2_mulEquiv_adjointGroup
     {K : Type} [Field K] [Finite K] {a : ℕ} (hK : Nat.card K = 2 ^ a) (ha : 2 ≤ a) :
     Nonempty (↥(quasithinG2 K) ≃* ↥(adjointGroup Tag.G2 K)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP K 2 := CFSG.LieType.BorelTits.charP_of_natCard_eq hK
+  have : CharP K 2 := SectionRank.charP_of_natCard_eq_pow hK
   obtain ⟨e⟩ := B42G2Id.nonempty_quasithinG2_mulEquiv_adjointQuotient hK ha
   exact ⟨e.trans ((QuotientGroup.quotientMulEquivOfEq center_adjointGroup_eq_bot).trans
     QuotientGroup.quotientBot)⟩
@@ -69,7 +70,7 @@ theorem maxParabolicMaximal_quasithinG2
     {K : Type} [Field K] [Finite K] {a : ℕ} (hK : Nat.card K = 2 ^ a) (ha : 2 ≤ a) :
     MaxParabolicMaximal (⊤ : Subgroup ↥(quasithinG2 K)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP K 2 := CFSG.LieType.BorelTits.charP_of_natCard_eq hK
+  have : CharP K 2 := SectionRank.charP_of_natCard_eq_pow hK
   obtain ⟨e⟩ := nonempty_quasithinG2_mulEquiv_adjointGroup hK ha
   exact (maxParabolicMaximal_congr
     (Subgroup.topEquiv.trans (e.symm.trans Subgroup.topEquiv.symm))).mp
@@ -79,7 +80,7 @@ theorem isRadicalParabolic_quasithinG2
     {K : Type} [Field K] [Finite K] {a : ℕ} (hK : Nat.card K = 2 ^ a) (ha : 2 ≤ a) :
     IsRadicalParabolic (⊤ : Subgroup ↥(quasithinG2 K)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : CharP K 2 := CFSG.LieType.BorelTits.charP_of_natCard_eq hK
+  have : CharP K 2 := SectionRank.charP_of_natCard_eq_pow hK
   have : Finite (ModGL Tag.G2 K) := finite_modGL
   obtain ⟨e⟩ := B42G2Id.nonempty_quasithinG2_mulEquiv_adjointQuotient hK ha
   have : Finite ↥(quasithinG2 K) := Finite.of_equiv _ e.symm.toEquiv

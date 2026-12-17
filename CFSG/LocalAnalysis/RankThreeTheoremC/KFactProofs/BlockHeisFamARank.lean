@@ -5,27 +5,13 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockHeisFamARank
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockHeisFamARankCover
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockHeisFamARankLarge
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockHeisRank
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs
 
 open CFSG.Open
-
-theorem heisAR_three_dvd_of_five_dvd {f : ℕ} (h : 5 ∣ 2 ^ f - 1) : 3 ∣ 2 ^ f - 1 := by
-  have h1 : 1 ≤ 2 ^ f := Nat.one_le_two_pow
-  have hsplit : 2 ^ f = 16 ^ (f / 4) * 2 ^ (f % 4) := by
-    rw [show (16 : ℕ) = 2 ^ 4 by norm_num, ← pow_mul, ← pow_add, Nat.div_add_mod]
-  have h5 : 16 ^ (f / 4) % 5 = 1 := by rw [Nat.pow_mod]; norm_num
-  have h3 : 16 ^ (f / 4) % 3 = 1 := by rw [Nat.pow_mod]; norm_num
-  have h2 : 2 ^ f % 5 = 1 := by omega
-  rw [hsplit, Nat.mul_mod, h5, one_mul] at h2
-  have hr : f % 4 = 0 := by
-    have hlt : f % 4 < 4 := Nat.mod_lt _ (by norm_num)
-    generalize f % 4 = k at hlt h2 ⊢
-    interval_cases k <;> simp_all
-  rw [hsplit, hr, pow_zero, mul_one]
-  omega
 
 theorem heisARankFacts_holds
     (hGA : CFSG.Open.GriessAllModelsStatement) : HeisARankFacts := by
@@ -47,7 +33,7 @@ theorem heisARankFacts_holds
       rw [hp5'] at hpq
       have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
       obtain ⟨ζ, hζ⟩ := exists_prime_orderOf_dvd_card' (G := Kˣ) 3
-        (by rw [hunits]; exact heisAR_three_dvd_of_five_dvd hpq)
+        (by rw [hunits]; exact three_dvd_of_five_dvd hpq)
       exact heisAR_false_of_cover hrk Nat.prime_three (by norm_num) hn5
         (Or.inr (by rw [hn5']; norm_num)) hζ ρ hρ
   have hiii : ¬ p ∣ Nat.card (Subgroup.center L) := fun h => hi (h.trans hZ)

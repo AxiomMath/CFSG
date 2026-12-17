@@ -106,15 +106,6 @@ public abbrev CFSG.derivedSubgroup (G : Type*) [Group G] : Subgroup G :=
 
 /-! ### Placeholder definitions used in this file -/
 
-instance {p : ℕ} {G : Type*} [Group G] : (pPrimeCore p G).Normal := by
-  classical
-  simpa [pPrimeCore] using
-    (Subgroup.normal_sSup (G := G)
-      (S := {K : Subgroup G | K.Normal ∧ Nat.Coprime p (Nat.card K)})
-      (by
-        intro K hK
-        exact hK.1))
-
 /-- `𝒪_{p',p}(G)`: the preimage of the `p`-core of `G/𝒪_{p'}(G)`. -/
 @[expose]
 public def CFSG.Op_p'p (p : ℕ) (G : Type*) [Group G] : Subgroup G :=
@@ -157,3 +148,89 @@ We say that a group $G$ has $p$-length one if $G = \mathcal{O}_{p',p,p'}(G)$.
 @[expose]
 public def CFSG.HasPLengthOne (p : ℕ) (G : Type*) [Group G] : Prop :=
   Op_p'pp' p G = ⊤
+
+namespace CFSG.BenderSuzuki.External
+universe u
+
+/-- A normal `q'` complement gives a normal `q`-complement. -/
+public theorem hkt_hasNormalPComplement_of_normal_complement
+    {K : Type u} [Group K] [Finite K]
+    {q : ℕ} [Fact q.Prime]
+    {H R : Subgroup K} [R.Normal]
+    (hcomp : H.IsComplement' R)
+    (hRcop : Nat.Coprime q (Nat.card R))
+    (hHp : IsPGroup q H) :
+    HasNormalPComplement q K := by
+  classical
+  refine ⟨R, inferInstance, hRcop, ?_⟩
+  exact hHp.of_equiv hcomp.QuotientMulEquiv.symm
+
+end CFSG.BenderSuzuki.External
+
+namespace CFSG.LocalAnalysis.ComponentInitial
+open Matrix
+
+public theorem bijective_toGL_three_zmod_two :
+    Function.Bijective (Matrix.SpecialLinearGroup.toGL : SpecialLinearGroup (Fin 3) (ZMod 2) →*
+      GL (Fin 3) (ZMod 2)) := by
+  refine ⟨Matrix.SpecialLinearGroup.toGL_injective, fun g => ?_⟩
+  have hdet : (g : Matrix (Fin 3) (Fin 3) (ZMod 2)).det = 1 := by
+    have hu : IsUnit (g : Matrix (Fin 3) (Fin 3) (ZMod 2)).det := g.isUnit.map Matrix.detMonoidHom
+    obtain ⟨u, hu⟩ := hu
+    rw [← hu]
+    have : u = 1 := Subsingleton.elim _ _
+    rw [this, Units.val_one]
+  exact ⟨⟨g, hdet⟩, Units.ext rfl⟩
+
+end CFSG.LocalAnalysis.ComponentInitial
+
+section
+open CFSG
+open scoped IsMulCommutative
+
+/-- In a commutative group, `Ω₁` is elementary abelian. -/
+public theorem CFSG.IsElementaryAbelian.omega₁_of_isMulCommutative
+    {p : ℕ} [Fact p.Prime]
+    (G : Type*) [Group G] [IsMulCommutative G] :
+    IsElementaryAbelian p (omega₁ (G := G) (p := p)) := by
+  refine
+    { toIsMulCommutative := by infer_instance
+      exponent_dvd_p := ?_ }
+  refine Monoid.exponent_dvd_iff_forall_pow_eq_one.2 ?_
+  intro x
+  apply Subtype.ext
+  exact
+    Subgroup.closure_induction (k := {y : G | y ^ (p ^ 1) = 1})
+      (p := fun z _hz => z ^ p = 1) (x := x) (by
+        intro y hy
+        simpa [pow_one] using hy) (by simp) (by
+        intro y z _ _ hy hz
+        calc
+          (y * z) ^ p = y ^ p * z ^ p := by
+            simpa using mul_pow y z p
+          _ = 1 := by simp [hy, hz]) (by
+        intro y _ hy
+        simp [hy]) x.property
+
+end
+
+namespace CFSG
+
+public theorem _root_.CFSG.Quasithin.H13.U3.L32Mod.det_eq_one_of_zmod_two (D : GL (Fin 3) (ZMod 2)) :
+    (D : Matrix (Fin 3) (Fin 3) (ZMod 2)).det = 1 := by
+  have h := (Matrix.isUnit_iff_isUnit_det _).1 D.isUnit
+  have : ∀ a : ZMod 2, IsUnit a → a = 1 := by decide
+  exact this _ h
+
+end CFSG
+
+namespace CFSG.GH74.Generic.S1.Exo.NoQ8L2
+open Matrix
+variable {K : Type} [Field K]
+
+public theorem scalar_val (u : Kˣ) :
+    ((Matrix.GeneralLinearGroup.scalar (Fin 2) u : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) =
+      (u : K) • (1 : Matrix (Fin 2) (Fin 2) K) := by
+  rw [Matrix.GeneralLinearGroup.coe_scalar, Matrix.scalar_apply, Matrix.smul_one_eq_diagonal]
+
+end CFSG.GH74.Generic.S1.Exo.NoQ8L2

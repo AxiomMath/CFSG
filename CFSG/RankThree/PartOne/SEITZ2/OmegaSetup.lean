@@ -39,7 +39,7 @@ theorem card_K' (h : OmegaSetup K k σ p f₀ b c) : Nat.card K = 2 ^ (p * f₀)
   rw [h.card_K, mul_comm]
 
 theorem charP [Finite K] (h : OmegaSetup K k σ p f₀ b c) : CharP K 2 :=
-  charP_two_of_card h.card_K
+  HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' h.card_K
 
 theorem finrank [Finite K] (h : OmegaSetup K k σ p f₀ b c) : Module.finrank k K = p :=
   finrank_subfield_eq k Nat.prime_two h.one_le h.card_k h.card_K

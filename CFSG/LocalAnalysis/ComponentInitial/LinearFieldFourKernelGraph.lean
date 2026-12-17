@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFieldFourKernelStructure
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public noncomputable section
 
@@ -152,7 +155,7 @@ theorem linear_three_four_graph_field_inverts_full_central_two_kernel {k : Type*
   have hcomm := rootComm_mul_comm η hη hker
   have hγd : ∀ a b : k, j * γ (rootComm η hη a b) * j⁻¹ = (rootComm η hη (b ^ 2) (a ^ 2))⁻¹ := by
     intro a b
-    rw [rootComm, map_commutatorElement, conj_commutatorElement, rootComm,
+    rw [rootComm, map_commutatorElement, conj_commutatorElement_eq, rootComm,
       commutatorElement_inv]
     refine comm_eq η hker ?_ ?_
     · rw [map_mul, map_mul, map_inv, hj, hγ, map_lift, jP_conj_graphFieldP_xP, map_lift]
@@ -187,7 +190,7 @@ theorem linear_three_four_graph_field_inverts_full_central_two_kernel {k : Type*
   have hγk : ∀ a b : k, γ (normComm η hη ω a b) = (normComm η hη ω a b)⁻¹ := by
     intro a b
     have hNc : normComm η hη ω a b ∈ center A := hker _ (map_normComm η hη hω3 hω4 a b)
-    have hγNc : γ (normComm η hη ω a b) ∈ center A := apply_mem_center γ hNc
+    have hγNc : γ (normComm η hη ω a b) ∈ center A := mulAut_mem_center γ hNc
     have e : ∀ x y z : A, j * (x * y * z) * j⁻¹ = (j * x * j⁻¹) * (j * y * j⁻¹) * (j * z * j⁻¹) :=
       fun x y z => by group
     have h2 : j * γ (normComm η hη ω a b) * j⁻¹ = (normComm η hη ω (b ^ 2) (a ^ 2))⁻¹ := by
@@ -199,7 +202,7 @@ theorem linear_three_four_graph_field_inverts_full_central_two_kernel {k : Type*
         show (ω * (ω * b)) ^ 2 = ω * b ^ 2 by linear_combination (ω * b ^ 2) * hω3,
         show (ω * (ω * a)) ^ 2 = ω * a ^ 2 by linear_combination (ω * a ^ 2) * hω3,
         mul_assoc, hcomm (ω * (ω * b ^ 2)), ← mul_assoc]
-    rw [← conj_of_mem_center j hγNc, h2, hswap]
+    rw [← conj_eq_self_of_mem_center j hγNc, h2, hswap]
   set κ₁ := normComm η hη ω 1 1
   set κ₂ := normComm η hη ω ω 1
   let S : Subgroup A :=

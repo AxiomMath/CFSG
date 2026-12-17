@@ -6,6 +6,11 @@ public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.NormalizerClosure
 public import CFSG.LocalAnalysis.SectionRank.DerivedQuotient
 public import CFSG.GroupTheory.InvolutionFixedCentralSylow
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourOfCommutingInvolutions
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -28,41 +33,6 @@ theorem reflTransGen_commFourAdj_symm {B C : Subgroup X}
   | refl => exact Relation.ReflTransGen.refl
   | tail _ hbc ih => exact Relation.ReflTransGen.head (commFourAdj_symm hbc) ih
 
-private theorem isKleinFour_map_conj_aux {B : Subgroup X} (hB : IsKleinFour B) (g : X) :
-    IsKleinFour (B.map (MulAut.conj g).toMonoidHom) := by
-  refine FooteLit.isKleinFour_of_card_eq_four ?_ fun x hx => ?_
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hB.card_four]
-  · obtain ⟨v, hv, rfl⟩ := hx
-    rw [← map_pow, FooteLit.sq_eq_one_of_isKleinFour hB hv, map_one]
-
-private theorem map_conj_le_centralizer_aux {B C : Subgroup X}
-    (h : B ≤ centralizer (C : Set X)) (g : X) :
-    B.map (MulAut.conj g).toMonoidHom ≤
-      centralizer ((C.map (MulAut.conj g).toMonoidHom : Subgroup X) : Set X) := by
-  rintro _ ⟨b, hb, rfl⟩
-  rw [mem_centralizer_iff]
-  rintro _ ⟨c, hc, rfl⟩
-  have hcb : c * b = b * c := mem_centralizer_iff.mp (h hb) c hc
-  simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  calc g * c * g⁻¹ * (g * b * g⁻¹) = g * (c * b) * g⁻¹ := by group
-    _ = g * (b * c) * g⁻¹ := by rw [hcb]
-    _ = g * b * g⁻¹ * (g * c * g⁻¹) := by group
-
-private theorem map_conj_map_conj_aux (E : Subgroup X) (g h : X) :
-    (E.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      E.map (MulAut.conj (g * h)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  group
-
-private theorem map_conj_one_aux (E : Subgroup X) :
-    E.map (MulAut.conj (1 : X)).toMonoidHom = E := by
-  ext x
-  simp
-
 theorem commFourAdj_map_conj {B C : Subgroup X} (h : CommFourAdj X B C) (g : X) :
     CommFourAdj X (B.map (MulAut.conj g).toMonoidHom) (C.map (MulAut.conj g).toMonoidHom) :=
   ⟨isKleinFour_map_conj_aux h.1 g, isKleinFour_map_conj_aux h.2.1 g,
@@ -75,30 +45,6 @@ theorem reflTransGen_commFourAdj_map_conj {B C : Subgroup X}
   induction h with
   | refl => exact Relation.ReflTransGen.refl
   | tail _ hbc ih => exact ih.tail (commFourAdj_map_conj hbc g)
-
-private theorem comm_of_mul_self_aux {A : Subgroup X} (hA2 : ∀ a ∈ A, a * a = 1) {a b : X}
-    (ha : a ∈ A) (hb : b ∈ A) : a * b = b * a := by
-  have hinv : ∀ x ∈ A, x⁻¹ = x := fun x hx => inv_eq_of_mul_eq_one_right (hA2 x hx)
-  calc a * b = (a * b)⁻¹ := (hinv _ (mul_mem ha hb)).symm
-    _ = b⁻¹ * a⁻¹ := mul_inv_rev a b
-    _ = b * a := by rw [hinv a ha, hinv b hb]
-
-private theorem exists_mem_ne_ne_aux [Finite X] {H : Subgroup X} (h : 2 < Nat.card H)
-    (x y : X) : ∃ z ∈ H, z ≠ x ∧ z ≠ y := by
-  by_contra hc
-  have hsub : (H : Set X) ⊆ {x, y} := fun z hz => by
-    by_cases hzx : z = x
-    · exact Or.inl hzx
-    · by_cases hzy : z = y
-      · exact Or.inr hzy
-      · exact (hc ⟨z, hz, hzx, hzy⟩).elim
-  have hle : Nat.card H ≤ 2 := by
-    have e : Nat.card H = (H : Set X).ncard := Nat.card_coe_set_eq (H : Set X)
-    rw [e]
-    calc (H : Set X).ncard ≤ ({x, y} : Set X).ncard := Set.ncard_le_ncard hsub (Set.toFinite _)
-      _ ≤ ({y} : Set X).ncard + 1 := Set.ncard_insert_le x {y}
-      _ = 2 := by rw [Set.ncard_singleton]
-  omega
 
 private theorem mem_centralizer_of_isKleinFour_aux {B : Subgroup X} (hB : IsKleinFour B)
     {w x y : X} (hw : w ∈ B) (hx : x ∈ B) (hw1 : w ≠ 1) (hx1 : x ≠ 1) (hwx : w ≠ x)
@@ -125,7 +71,7 @@ theorem two_lt_card_inf_centralizer [Finite X] {A : Subgroup X} (hA2 : ∀ a ∈
     show (a : X) * b * (f * ((a : X) * b) * f⁻¹) =
       (a : X) * (f * a * f⁻¹) * ((b : X) * (f * b * f⁻¹))
     have hc : f * (a : X) * f⁻¹ * b = b * (f * a * f⁻¹) :=
-      comm_of_mul_self_aux hA2 (hconj a a.2) b.2
+      four_comm hA2 (hconj a a.2) b.2
     calc (a : X) * b * (f * ((a : X) * b) * f⁻¹)
         = (a : X) * (b * (f * a * f⁻¹)) * (f * b * f⁻¹) := by group
       _ = (a : X) * (f * a * f⁻¹ * b) * (f * b * f⁻¹) := by rw [hc]
@@ -171,7 +117,7 @@ private theorem exists_mem_centralizer_ne_aux [Finite X] {A : Subgroup X}
     (hA2 : ∀ a ∈ A, a * a = 1) (hA8 : 8 ≤ Nat.card A) {f : X}
     (hfA : f ∈ normalizer (A : Set X)) (hf : f * f = 1) (c : X) :
     ∃ d ∈ A, d * f = f * d ∧ d ≠ 1 ∧ d ≠ c := by
-  obtain ⟨d, hd, hd1, hdc⟩ := exists_mem_ne_ne_aux (two_lt_card_inf_centralizer hA2 hA8 hfA hf) 1 c
+  obtain ⟨d, hd, hd1, hdc⟩ := exists_mem_ne_ne_of_two_lt (two_lt_card_inf_centralizer hA2 hA8 hfA hf) 1 c
   exact ⟨d, hd.1, mem_centralizer_singleton_iff.mp hd.2, hd1, hdc⟩
 
 theorem exists_reflTransGen_le_of_le_normalizer [Finite X] {A : Subgroup X}
@@ -183,10 +129,10 @@ theorem exists_reflTransGen_le_of_le_normalizer [Finite X] {A : Subgroup X}
   have hF2 : IsPGroup 2 F := IsPGroup.of_card (n := 2) (by rw [hF.card_four]; norm_num)
   have hFsq : ∀ x ∈ F, x * x = 1 := fun x hx => by
     rw [← sq]
-    exact FooteLit.sq_eq_one_of_isKleinFour hF hx
+    exact kleinFour_sq hF hx
   have hF4 : 2 < Nat.card F := by rw [hF.card_four]; norm_num
   have hAeven : Even (Nat.card A) := by
-    obtain ⟨a, haA, ha1, -⟩ := exists_mem_ne_ne_aux (H := A) (by omega) 1 1
+    obtain ⟨a, haA, ha1, -⟩ := exists_mem_ne_ne_of_two_lt (A := A) (by omega) 1 1
     have ha2 : orderOf a = 2 := orderOf_eq_prime (by rw [sq]; exact hA2 a haA) ha1
     exact even_iff_two_dvd.mpr (ha2 ▸ A.orderOf_dvd_natCard haA)
   obtain ⟨c, hcA, hc2, hcF⟩ :=
@@ -199,29 +145,29 @@ theorem exists_reflTransGen_le_of_le_normalizer [Finite X] {A : Subgroup X}
     obtain ⟨d, hdA, hd1, hdc, hdF⟩ := hd
     obtain ⟨E, hE, hEK, -, -⟩ := GorensteinWalter.exists_kleinFour_of_commuting_involutions_le
       (A ⊓ centralizer (F : Set X)) c d ⟨hc1, hcsq⟩ ⟨hd1, by rw [sq]; exact hA2 d hdA⟩
-      (fun h => hdc h.symm) (comm_of_mul_self_aux hA2 hcA hdA) ⟨hcA, hcC⟩
+      (fun h => hdc h.symm) (four_comm hA2 hcA hdA) ⟨hcA, hcC⟩
       ⟨hdA, mem_centralizer_iff.mpr hdF⟩
     have hFE : CommFourAdj X F E := ⟨hF, hEK, le_centralizer_iff.mp (hE.trans inf_le_right)⟩
     exact ⟨E, hE.trans inf_le_left, hEK, Relation.ReflTransGen.single hFE⟩
   have hcF' : c ∉ F := by
     intro hcF'
-    obtain ⟨f, hfF, hf1, hfc⟩ := exists_mem_ne_ne_aux hF4 1 c
+    obtain ⟨f, hfF, hf1, hfc⟩ := exists_mem_ne_ne_of_two_lt hF4 1 c
     obtain ⟨d, hdA, hdf, hd1, hdc⟩ :=
       exists_mem_centralizer_ne_aux hA2 hA8 (hFA hfF) (hFsq f hfF) c
     refine hd ⟨d, hdA, hd1, hdc, fun p hp => ?_⟩
     have hpC := mem_centralizer_of_isKleinFour_aux hF hcF' hfF hc1 hf1 (fun h => hfc h.symm)
-      (comm_of_mul_self_aux hA2 hcA hdA) hdf.symm
+      (four_comm hA2 hcA hdA) hdf.symm
     exact mem_centralizer_iff.mp hpC p hp
-  obtain ⟨f, hfF, hf1, -⟩ := exists_mem_ne_ne_aux hF4 1 1
+  obtain ⟨f, hfF, hf1, -⟩ := exists_mem_ne_ne_of_two_lt hF4 1 1
   have hfc : f ≠ c := fun h => hcF' (h ▸ hfF)
   have hfC : f ∈ centralizer (F : Set X) := mem_centralizer_iff.mpr fun p hp =>
-    comm_of_mul_self_aux hFsq hp hfF
+    four_comm hFsq hp hfF
   obtain ⟨B, hBC, hB, hfB, hcB⟩ := GorensteinWalter.exists_kleinFour_of_commuting_involutions_le
     (centralizer (F : Set X)) f c ⟨hf1, by rw [sq]; exact hFsq f hfF⟩ ⟨hc1, hcsq⟩ hfc
     (hcF f hfF) hfC hcC
   obtain ⟨d, hdA, hdf, hd1, hdc⟩ :=
     exists_mem_centralizer_ne_aux hA2 hA8 (hFA hfF) (hFsq f hfF) c
-  have hcd : c * d = d * c := comm_of_mul_self_aux hA2 hcA hdA
+  have hcd : c * d = d * c := four_comm hA2 hcA hdA
   have hcBC : c ∈ centralizer (B : Set X) := mem_centralizer_of_isKleinFour_aux hB hfB hcB hf1
     hc1 hfc (hcF f hfF) rfl
   have hdBC : d ∈ centralizer (B : Set X) := mem_centralizer_of_isKleinFour_aux hB hfB hcB hf1
@@ -240,7 +186,7 @@ theorem reflTransGen_commFourAdj_of_le_normalizer [Finite X] {A : Subgroup X}
   obtain ⟨E₁, hE₁A, hE₁, h₁⟩ := exists_reflTransGen_le_of_le_normalizer hA2 hA8 hE hEA
   obtain ⟨F₁, hF₁A, hF₁, h₂⟩ := exists_reflTransGen_le_of_le_normalizer hA2 hA8 hF hFA
   have h₃ : CommFourAdj X E₁ F₁ := ⟨hE₁, hF₁, fun x hx => mem_centralizer_iff.mpr fun y hy =>
-    comm_of_mul_self_aux hA2 (hF₁A hy) (hE₁A hx)⟩
+    four_comm hA2 (hF₁A hy) (hE₁A hx)⟩
   exact (h₁.tail h₃).trans (reflTransGen_commFourAdj_symm h₂)
 
 theorem reflTransGen_commFourAdj_of_normal_elemAbelian [Finite X] {S A : Subgroup X}
@@ -256,15 +202,6 @@ theorem not_exists_elemAbelian_of_not_reflTransGen [Finite X] {S E F : Subgroup 
   fun ⟨_, hSA, hA2, hA8⟩ =>
     h (reflTransGen_commFourAdj_of_normal_elemAbelian hSA hA2 hA8 hE hES hF hFS)
 
-private theorem exists_map_conj_le_aux [Finite X] {E : Subgroup X} (hE : IsPGroup 2 E)
-    (S : Sylow 2 X) : ∃ g : X, E.map (MulAut.conj g).toMonoidHom ≤ S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨P, hP⟩ := hE.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq X P S
-  have h : ((g • P : Sylow 2 X) : Subgroup X) =
-      (P : Subgroup X).map (MulAut.conj g).toMonoidHom := rfl
-  exact ⟨g, by rw [← hg, h]; exact Subgroup.map_mono hP⟩
-
 theorem not_isTwoDisconnected_of_gamma_eq_top [Finite X] (S : Sylow 2 X)
     (hconn : ∀ E F : Subgroup X, IsKleinFour E → E ≤ S → IsKleinFour F → F ≤ S →
       Relation.ReflTransGen (CommFourAdj X) E F)
@@ -273,7 +210,7 @@ theorem not_isTwoDisconnected_of_gamma_eq_top [Finite X] (S : Sylow 2 X)
   rintro ⟨B, C, hB, hC, hBC⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hB2 : IsPGroup 2 B := IsPGroup.of_card (n := 2) (by rw [hB.card_four]; norm_num)
-  obtain ⟨g₀, hg₀⟩ := exists_map_conj_le_aux hB2 S
+  obtain ⟨g₀, hg₀⟩ := exists_map_conj_le_join hB2 S
   set E₀ := B.map (MulAut.conj g₀).toMonoidHom
   have hE₀ : IsKleinFour E₀ := isKleinFour_map_conj_aux hB g₀
   let H : Subgroup X :=
@@ -281,16 +218,16 @@ theorem not_isTwoDisconnected_of_gamma_eq_top [Finite X] (S : Sylow 2 X)
         (E₀.map (MulAut.conj g).toMonoidHom)}
       one_mem' := by
         show Relation.ReflTransGen _ E₀ (E₀.map (MulAut.conj (1 : X)).toMonoidHom)
-        exact (congrArg (Relation.ReflTransGen (CommFourAdj X) E₀) (map_conj_one_aux E₀)).mpr
+        exact (congrArg (Relation.ReflTransGen (CommFourAdj X) E₀) (conj_map_one E₀)).mpr
           Relation.ReflTransGen.refl
       mul_mem' := fun {g h} hg hh => by
         show Relation.ReflTransGen _ E₀ (E₀.map (MulAut.conj (g * h)).toMonoidHom)
-        rw [← map_conj_map_conj_aux E₀ g h]
+        rw [← LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul E₀ g h]
         exact hg.trans (reflTransGen_commFourAdj_map_conj hh g)
       inv_mem' := fun {g} hg => by
         show Relation.ReflTransGen _ E₀ (E₀.map (MulAut.conj g⁻¹).toMonoidHom)
         have h := reflTransGen_commFourAdj_map_conj hg g⁻¹
-        rw [map_conj_map_conj_aux E₀ g⁻¹ g, inv_mul_cancel, map_conj_one_aux E₀] at h
+        rw [LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul E₀ g⁻¹ g, inv_mul_cancel, conj_map_one E₀] at h
         exact reflTransGen_commFourAdj_symm h }
   have hΓH : CFSG.Open.properTwoGenCoreGamma (S : Subgroup X) 2 ≤ H := by
     refine (CFSG.ProperTwoGeneratedCore.gamma_le_iff _ _ 2).mpr fun Q hQS hQ g hg => ?_
@@ -308,10 +245,10 @@ theorem not_isTwoDisconnected_of_gamma_eq_top [Finite X] (S : Sylow 2 X)
   have hjoin : ∀ D : Subgroup X, IsKleinFour D → Relation.ReflTransGen (CommFourAdj X) D E₀ := by
     intro D hD
     have hD2 : IsPGroup 2 D := IsPGroup.of_card (n := 2) (by rw [hD.card_four]; norm_num)
-    obtain ⟨x, hx⟩ := exists_map_conj_le_aux hD2 S
+    obtain ⟨x, hx⟩ := exists_map_conj_le_join hD2 S
     have h1 := hconn _ E₀ (isKleinFour_map_conj_aux hD x) hx hE₀ hg₀
     have h2 := reflTransGen_commFourAdj_map_conj h1 x⁻¹
-    rw [map_conj_map_conj_aux D x⁻¹ x, inv_mul_cancel, map_conj_one_aux D] at h2
+    rw [LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul D x⁻¹ x, inv_mul_cancel, conj_map_one D] at h2
     have h3 : Relation.ReflTransGen (CommFourAdj X) E₀
         (E₀.map (MulAut.conj x⁻¹).toMonoidHom) := by
       have hx' : x⁻¹ ∈ H := by rw [hH]; exact mem_top _

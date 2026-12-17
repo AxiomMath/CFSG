@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25E0
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25X10
 public import CFSG.ClassicalInvolution.Q3.Q3T7P25U02
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -171,10 +172,10 @@ noncomputable def TwinLift.map (T : TwinLift e e' zb P) (σ : Y ≃* Y') (h : �
     refine ⟨?_, ?_⟩
     · rintro _ ⟨a, ha, rfl⟩
       show (MulAut.congr σ β) (σ a) = σ a
-      rw [congr_apply', MulEquiv.symm_apply_apply, H1 a ha]
+      rw [szT_congr_apply, MulEquiv.symm_apply_apply, H1 a ha]
     · rintro _ ⟨a, ha, rfl⟩
       show (MulAut.congr σ β) (σ a) = σ a
-      rw [congr_apply', MulEquiv.symm_apply_apply, H2 a ha]
+      rw [szT_congr_apply, MulEquiv.symm_apply_apply, H2 a ha]
 
 end Map
 

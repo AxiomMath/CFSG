@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.IVK.L2.Transport
 public import CFSG.LinearAlgebra.LinearGroups.SmallFieldModels
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -75,25 +76,6 @@ theorem conjNormal_injective_of_pPrimeCore {L : Subgroup H} [L.Normal]
 
 end CbarF
 
-theorem nat_card_mulAut_alternatingGroup_five :
-    Nat.card (MulAut (alternatingGroup (Fin 5))) = 120 := by
-  rw [← Nat.card_eq_of_bijective _
-    (CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 5 le_rfl (by norm_num))]
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  rfl
-
-theorem nat_card_alternatingGroup_five : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
-theorem alternatingGroup_five_central_eq_one (a : alternatingGroup (Fin 5))
-    (h : ∀ b : alternatingGroup (Fin 5), b * a = a * b) : a = 1 := by
-  have hc : a ∈ Subgroup.center (alternatingGroup (Fin 5)) := by
-    rw [Subgroup.mem_center_iff]
-    exact h
-  rw [alternatingGroup.center_eq_bot (by simp), Subgroup.mem_bot] at hc
-  exact hc
-
 theorem cbar_alternating_five {H₁ : Type} [Group H₁] [Finite H₁] (hO : pPrimeCore 2 H₁ = ⊥)
     (hH2 : (Nat.card H₁).factorization 2 = 2)
     (S : Subgroup H₁) (hS4 : Nat.card ↥S = 4)
@@ -114,7 +96,7 @@ theorem cbar_alternating_five {H₁ : Type} [Group H₁] [Finite H₁] (hO : pPr
   obtain ⟨⟨e⟩, -⟩ := CFSG.LinearGroups.five_field_linear_two_alternating_five_model F hq
   let e₅ : ↥L ≃* alternatingGroup (Fin 5) := (CFSG.GH74.GLS.IVK.toPSL eL).trans e
   have hL60 : Nat.card L = 60 := by
-    rw [Nat.card_congr e₅.toEquiv, nat_card_alternatingGroup_five]
+    rw [Nat.card_congr e₅.toEquiv, card_alternatingGroup_fin_five]
   have hcen : ∀ x : L, (∀ y : L, y * x = x * y) → x = 1 := by
     intro x hx
     rw [← e₅.map_eq_one_iff]
@@ -123,7 +105,7 @@ theorem cbar_alternating_five {H₁ : Type} [Group H₁] [Finite H₁] (hO : pPr
     simpa using this
   have hinj := conjNormal_injective_of_pPrimeCore (L := L) hO hL4 hH8 hcen
   have hdvd : Nat.card H₁ ∣ 120 := by
-    rw [← nat_card_mulAut_alternatingGroup_five, ← Nat.card_congr (MulAut.congr e₅).toEquiv]
+    rw [← RankThree.PartTwo.Sec15.Proof15Res8Diag.card_mulAut_five, ← Nat.card_congr (MulAut.congr e₅).toEquiv]
     exact Subgroup.card_dvd_of_injective _ hinj
   have hle : Nat.card H₁ ≤ 120 := Nat.le_of_dvd (by norm_num) hdvd
   have h60 : 60 ∣ Nat.card H₁ := hL60 ▸ hLH

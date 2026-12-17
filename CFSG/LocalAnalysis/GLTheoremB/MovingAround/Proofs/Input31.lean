@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremB.NormalPlane
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.NormalFourExistence
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Counting
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Logic.Relation
 
 public section
 
@@ -28,19 +30,6 @@ omit [Finite G] in
 theorem input31_isPPlane_iff {p : ℕ} {U : Subgroup G} :
     IsPPlane p U ↔ IsElemAbelian p U ∧ Nat.card U = p ^ 2 := Iff.rfl
 
-omit [Finite G] in
-theorem input31_le_centralizer_symm {X Y : Subgroup G}
-    (h : X ≤ Subgroup.centralizer (Y : Set G)) : Y ≤ Subgroup.centralizer (X : Set G) :=
-  fun y hy => Subgroup.mem_centralizer_iff.2 fun _x hx =>
-    (Subgroup.mem_centralizer_iff.1 (h hx) y hy).symm
-
-omit [Finite G] in
-theorem input31_le_centralizer_of_le {X Y Z : Subgroup G}
-    (h : X ≤ Subgroup.centralizer (Y : Set G)) (hZ : Z ≤ Y) :
-    X ≤ Subgroup.centralizer (Z : Set G) :=
-  fun _x hx => Subgroup.mem_centralizer_iff.2 fun z hz =>
-    Subgroup.mem_centralizer_iff.1 (h hx) z (hZ hz)
-
 theorem input31_card_sup_mul_card_inf {X Y : Subgroup G}
     (h : X ≤ Subgroup.centralizer (Y : Set G)) :
     Nat.card (X ⊔ Y : Subgroup G) * Nat.card (X ⊓ Y : Subgroup G) = Nat.card X * Nat.card Y :=
@@ -51,7 +40,7 @@ theorem input31_link {p k : ℕ} [hp : Fact p.Prime] {R X Y : Subgroup G} (hX : 
     (hY : IsEkIn p k R Y) (h : p ^ 2 ≤ Nat.card (X ⊓ Y : Subgroup G)) :
     Input31Link p k R X Y := by
   refine ⟨hX, hY, ?_⟩
-  have hE : IsElemAbelian p (X ⊓ Y : Subgroup G) := isElemAbelian_mono hX.2.1 inf_le_left
+  have hE : IsElemAbelian p (X ⊓ Y : Subgroup G) := RankFourTheoremC.crossRank_isElemAbelian_of_le hX.2.1 inf_le_left
   obtain ⟨m, hm⟩ := exists_card_eq_pow hE.isPGroup
   have hm2 : 2 ≤ m := by
     by_contra hlt
@@ -61,13 +50,6 @@ theorem input31_link {p k : ℕ} [hp : Fact p.Prime] {R X Y : Subgroup G} (hX : 
     exact absurd h (not_le.2 hlt')
   have hle := CFSG.SectionRank.le_pRank hp.out.one_lt (le_refl (X ⊓ Y : Subgroup G)) hE hm
   omega
-
-theorem input31_reflTransGen_symm {α : Type*} {r : α → α → Prop}
-    (hr : ∀ a b, r a b → r b a) {a b : α} (h : Relation.ReflTransGen r a b) :
-    Relation.ReflTransGen r b a := by
-  induction h with
-  | refl => exact Relation.ReflTransGen.refl
-  | tail _ hbc ih => exact Relation.ReflTransGen.head (hr _ _ hbc) ih
 
 theorem input31_card_two_le {p k : ℕ} [hp : Fact p.Prime] (hk : 3 ≤ k) {Q X Y : Subgroup G}
     (hQ : Q ≤ X ⊓ Y) (hQc : Nat.card Q = p ^ (k - 1)) :
@@ -82,7 +64,7 @@ theorem input31_card_inter_of_le_join {p k : ℕ} [hp : Fact p.Prime] (hk : 3 �
     (hX : X ≤ D) (hY : Y ≤ D) (hXc : Nat.card X = p ^ k) (hYc : Nat.card Y = p ^ k) :
     p ^ 2 ≤ Nat.card (X ⊓ Y : Subgroup G) := by
   have hcomm : X ≤ Subgroup.centralizer (Y : Set G) := fun x hx =>
-    Subgroup.mem_centralizer_iff.2 fun y hy => (elemAbelian_comm hD (hX hx) (hY hy)).symm
+    Subgroup.mem_centralizer_iff.2 fun y hy => (StandardType.a8nr_comm_of_mem hD (hX hx) (hY hy)).symm
   have hprod := input31_card_sup_mul_card_inf hcomm
   have hsup : Nat.card (X ⊔ Y : Subgroup G) ≤ p ^ (k + 1) := by
     rw [← hDc]
@@ -165,7 +147,7 @@ theorem input31_Q_exists {p k : ℕ} [hp : Fact p.Prime] (hk : 3 ≤ k) {R U W :
     rw [hCc]
     exact pow_dvd_pow p hkc
   have hCe : IsElemAbelian p (W ⊓ Subgroup.centralizer (U : Set G) : Subgroup G) :=
-    isElemAbelian_mono hWe inf_le_left
+    RankFourTheoremC.crossRank_isElemAbelian_of_le hWe inf_le_left
   obtain ⟨Q, hQC, hQe, hQcard⟩ := exists_le_isElemAbelian_card hCe hCdvd
   exact ⟨Q, hQC.trans inf_le_left, hQC.trans inf_le_right, hQe, hQcard⟩
 
@@ -200,7 +182,7 @@ theorem input31_case_one {p k : ℕ} [hp : Fact p.Prime] (hk : 3 ≤ k) {R U W Q
   have hQUcard : Nat.card (Q ⊓ U : Subgroup G) = 1 := by
     rw [hQU, Subgroup.card_bot]
   have hDe : IsElemAbelian p (Q ⊔ U : Subgroup G) :=
-    isElemAbelian_sup_of_commute hQe hU.1 hQcomm
+    AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hQe hU.1 hQcomm
   have hDR : Q ⊔ U ≤ R := sup_le hQR hUR
   have hDk : Nat.card (Q ⊔ U : Subgroup G) = p ^ (k + 1) := by
     have h := input31_card_sup_mul_card_inf hQcomm
@@ -217,7 +199,7 @@ theorem input31_case_one {p k : ℕ} [hp : Fact p.Prime] (hk : 3 ≤ k) {R U W Q
     exact hx'
   have hQTcard : Nat.card (Q ⊓ T : Subgroup G) = 1 := by
     rw [hTQbot, Subgroup.card_bot]
-  have hZe : IsElemAbelian p (Q ⊔ T : Subgroup G) := isElemAbelian_sup_of_commute hQe hTe hQT
+  have hZe : IsElemAbelian p (Q ⊔ T : Subgroup G) := AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hQe hTe hQT
   have hZcard : Nat.card (Q ⊔ T : Subgroup G) = p ^ k := by
     have h := input31_card_sup_mul_card_inf hQT
     rw [hQcard, hTcard, hQTcard, pow_one, mul_one] at h
@@ -225,14 +207,14 @@ theorem input31_case_one {p k : ℕ} [hp : Fact p.Prime] (hk : 3 ≤ k) {R U W Q
   obtain ⟨S, hSQ, hSe, hScard⟩ := exists_le_isElemAbelian_card hQe (n := k - 2)
     (by rw [hQcard]; exact pow_dvd_pow p (by omega))
   have hUS : U ≤ Subgroup.centralizer (S : Set G) :=
-    input31_le_centralizer_of_le (input31_le_centralizer_symm hQcomm) hSQ
+    input31_le_centralizer_of_le (le_centralizer_symm hQcomm) hSQ
   have hUSbot : U ⊓ S = ⊥ := by
     apply le_bot_iff.1
     intro x hx
     have hx' : x ∈ Q ⊓ U := ⟨hSQ hx.2, hx.1⟩
     rw [hQU] at hx'
     exact hx'
-  have hZ'e : IsElemAbelian p (U ⊔ S : Subgroup G) := isElemAbelian_sup_of_commute hU.1 hSe hUS
+  have hZ'e : IsElemAbelian p (U ⊔ S : Subgroup G) := AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hU.1 hSe hUS
   have hZ'card : Nat.card (U ⊔ S : Subgroup G) = p ^ k := by
     have h := input31_card_sup_mul_card_inf hUS
     rw [hpU, hScard, hUSbot, Subgroup.card_bot, mul_one] at h
@@ -262,7 +244,7 @@ theorem input31_case_p {p k : ℕ} [hp : Fact p.Prime] (hk : 3 ≤ k) {R U W Q :
   have hpU : Nat.card U = p ^ 2 := hU.2
   have hQR : Q ≤ R := hQW.trans hWR
   have hDe : IsElemAbelian p (Q ⊔ U : Subgroup G) :=
-    isElemAbelian_sup_of_commute hQe hU.1 hQcomm
+    AGLEmbedding.d1_isElemAbelian_sup_of_le_centralizer hQe hU.1 hQcomm
   have hDR : Q ⊔ U ≤ R := sup_le hQR hUR
   have hDk : Nat.card (Q ⊔ U : Subgroup G) = p ^ k := by
     have h := input31_card_sup_mul_card_inf hQcomm
@@ -306,7 +288,7 @@ theorem input31_8_holds : Input31_8 := by
     Relation.ReflTransGen.single (input31_link hA' hB' hU2)
   have hsymm : ∀ X Y : Subgroup G, Input31Link p k R X Y → Input31Link p k R Y X :=
     fun X Y h => ⟨h.2.1, h.1, by rw [inf_comm]; exact h.2.2⟩
-  exact hAA'.trans (hmid.trans (input31_reflTransGen_symm (r := Input31Link p k R) hsymm hBB'))
+  exact hAA'.trans (hmid.trans (reflTransGen_symm (r := Input31Link p k R) hsymm hBB'))
 
 
 @[expose] def Input31_GL3Rank : Prop :=
@@ -334,15 +316,10 @@ theorem input31_kconnStep_iff {p k : ℕ} {X U V : Subgroup G} :
     IsKConnStep p k X U V ↔ IsEkIn p k X U ∧ IsEkIn p k X V ∧ U ≤ Subgroup.centralizer (V : Set G) :=
   Iff.rfl
 
-omit [Finite G] in
-theorem input31_le_centralizer_of_elemAbelian {p : ℕ} {E F : Subgroup G}
-    (hE : IsElemAbelian p E) (hF : F ≤ E) : E ≤ Subgroup.centralizer (F : Set G) :=
-  fun _e he => Subgroup.mem_centralizer_iff.2 fun _f hf => elemAbelian_comm hE (hF hf) he
-
 theorem input31_sub_of_card_le {p : ℕ} [hp : Fact p.Prime] {E F : Subgroup G}
     (hE : IsElemAbelian p E) (hF : F ≤ E) {m : ℕ} (hm : p ^ m ≤ Nat.card F) :
     ∃ K : Subgroup G, K ≤ F ∧ IsElemAbelian p K ∧ Nat.card K = p ^ m := by
-  have hFe : IsElemAbelian p F := isElemAbelian_mono hE hF
+  have hFe : IsElemAbelian p F := RankFourTheoremC.crossRank_isElemAbelian_of_le hE hF
   obtain ⟨c, hc⟩ := exists_card_eq_pow hFe.isPGroup
   have hmc : m ≤ c := by
     by_contra hlt
@@ -384,16 +361,16 @@ theorem input31_two_connected {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {R : Subg
   refine input31_kconnected_iff.2 ⟨(input31_isEkIn_iff.1 hA).1,
     (input31_isEkIn_iff.1 hA).2.1, ?_, (input31_isEkIn_iff.1 hB).1,
     (input31_isEkIn_iff.1 hB).2.1, ?_, Or.inr ⟨DA, DB, hDA, hDB,
-      input31_le_centralizer_of_elemAbelian (input31_isEkIn_iff.1 hA).2.1 hDAA, ?_, ?_⟩⟩
+      le_centralizer_of_comm' (input31_isEkIn_iff.1 hA).2.1 hDAA, ?_, ?_⟩⟩
   · rw [(input31_isEkIn_iff.1 hA).2.2]
     exact Nat.pow_le_pow_right hp.pos hAc
   · rw [(input31_isEkIn_iff.1 hB).2.2]
     exact Nat.pow_le_pow_right hp.pos hAc
   · exact Relation.ReflTransGen.tail
       (Relation.ReflTransGen.single (input31_kconnStep_iff.2 ⟨hDA, hUk, hDAU⟩))
-      (input31_kconnStep_iff.2 ⟨hUk, hDB, input31_le_centralizer_symm hDBU⟩)
-  · exact (input31_le_centralizer_of_elemAbelian (input31_isEkIn_iff.1 hB).2.1 hDBB |>
-      input31_le_centralizer_symm)
+      (input31_kconnStep_iff.2 ⟨hUk, hDB, le_centralizer_symm hDBU⟩)
+  · exact (le_centralizer_of_comm' (input31_isEkIn_iff.1 hB).2.1 hDBB |>
+      le_centralizer_symm)
 
 theorem input31_three_connected (hI3 : Input31_3) (hG3 : Input31_GL3Rank) {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) {R : Subgroup G} (hR : IsPGroup p R) {A B : Subgroup G}
@@ -429,16 +406,16 @@ theorem input31_three_connected (hI3 : Input31_3) (hG3 : Input31_GL3Rank) {p : �
   refine input31_kconnected_iff.2 ⟨(input31_isEkIn_iff.1 hA).1,
     (input31_isEkIn_iff.1 hA).2.1, ?_, (input31_isEkIn_iff.1 hB).1,
     (input31_isEkIn_iff.1 hB).2.1, ?_, Or.inr ⟨DA, DB, hDA, hDB,
-      input31_le_centralizer_of_elemAbelian (input31_isEkIn_iff.1 hA).2.1 hDAA, ?_, ?_⟩⟩
+      le_centralizer_of_comm' (input31_isEkIn_iff.1 hA).2.1 hDAA, ?_, ?_⟩⟩
   · rw [(input31_isEkIn_iff.1 hA).2.2]
     exact Nat.pow_le_pow_right hp.pos (by norm_num)
   · rw [(input31_isEkIn_iff.1 hB).2.2]
     exact Nat.pow_le_pow_right hp.pos (by norm_num)
   · exact Relation.ReflTransGen.tail
       (Relation.ReflTransGen.single (input31_kconnStep_iff.2 ⟨hDA, hNk', hDAN⟩))
-      (input31_kconnStep_iff.2 ⟨hNk', hDB, input31_le_centralizer_symm hDBN⟩)
-  · exact (input31_le_centralizer_of_elemAbelian (input31_isEkIn_iff.1 hB).2.1 hDBB |>
-      input31_le_centralizer_symm)
+      (input31_kconnStep_iff.2 ⟨hNk', hDB, le_centralizer_symm hDBN⟩)
+  · exact (le_centralizer_of_comm' (input31_isEkIn_iff.1 hB).2.1 hDBB |>
+      le_centralizer_symm)
 
 theorem input31_6_of (hI3 : Input31_3) (hG3 : Input31_GL3Rank) : Input31_6 := by
   intro G _ _ p hp hp2 R hR

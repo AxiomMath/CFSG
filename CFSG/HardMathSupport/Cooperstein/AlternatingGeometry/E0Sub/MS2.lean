@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.E0Sub.Pieces
 public import CFSG.HardMathSupport.Cooperstein.AlternatingGeometry.E0Sub.AltOn
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Int.Units
 
 public section
 
@@ -22,24 +24,17 @@ variable {N : ℕ} {Δ₀ : Finset (Fin N)} {P : Subgroup (Perm (Fin N))} {ω : 
     Subgroup (Perm (Fin N)) :=
   P ⊔ Subgroup.closure {τ | ∃ x, x ∉ Δ₀ ∧ τ = swap x (ω x)}
 
-theorem perm_apply_inv_self (σ : Perm (Fin N)) (x : Fin N) : σ (σ⁻¹ x) = x :=
-  σ.apply_symm_apply x
-
-theorem apply_apply_of_mul_self {p : Perm (Fin N)} (hp : p * p = 1) (x : Fin N) :
-    p (p x) = x := by
-  simpa [Perm.mul_apply] using congrArg (fun f : Perm (Fin N) => f x) hp
-
 theorem involution_pres {p : Perm (Fin N)} (hp0 : ∀ x, x ∉ Δ₀ → p x = x) (hp2 : p * p = 1) :
     ∀ x, x ∈ Δ₀ ↔ p x ∈ Δ₀ := by
   have key : ∀ x, x ∈ Δ₀ → p x ∈ Δ₀ := fun x hx => by
     by_contra hpx
     have h1 : p (p x) = p x := hp0 _ hpx
-    rw [apply_apply_of_mul_self hp2] at h1
+    rw [sigma_sq_apply hp2] at h1
     exact hpx (h1 ▸ hx)
   intro x
   refine ⟨key x, fun hx => ?_⟩
   have := key _ hx
-  rwa [apply_apply_of_mul_self hp2] at this
+  rwa [sigma_sq_apply hp2] at this
 
 theorem P_comm (h : E0Data Δ₀ P ω) {p q : Perm (Fin N)} (hp : p ∈ P) (hq : q ∈ P) :
     p * q = q * p := by
@@ -73,8 +68,8 @@ theorem eq_of_agree (h : E0Data Δ₀ P ω) {p q : Perm (Fin N)}
   have hqres := involution_pres hq0 hq2
   have hj : p i ∈ Δ₀ := (hpres i).1 hi
   have hji : p i ≠ i := hpf i hi
-  have hpj : p (p i) = i := apply_apply_of_mul_self hp2 i
-  have hqj : q (p i) = i := by rw [hpq]; exact apply_apply_of_mul_self hq2 i
+  have hpj : p (p i) = i := sigma_sq_apply hp2 i
+  have hqj : q (p i) = i := by rw [hpq]; exact sigma_sq_apply hq2 i
   by_cases hxi : x = i
   · rw [hxi, hpq]
   by_cases hxj : x = p i
@@ -126,13 +121,13 @@ theorem IsKleinElt.conj {p γ : Perm (Fin N)} (hp : IsKleinElt Δ₀ p)
   obtain ⟨h0, h2, h1⟩ := hp
   have hγ' : ∀ x, x ∈ Δ₀ ↔ γ⁻¹ x ∈ Δ₀ := fun x => by
     have := hγ (γ⁻¹ x)
-    rw [perm_apply_inv_self] at this
+    rw [evenb_apply_inv_self] at this
     exact this.symm
   refine ⟨fun x hx => ?_, ?_, ?_⟩
   · have : γ⁻¹ x ∉ Δ₀ := fun h' => hx ((hγ' x).2 h')
     show γ (p (γ⁻¹ x)) = x
     rw [h0 _ this]
-    exact perm_apply_inv_self γ x
+    exact evenb_apply_inv_self γ x
   · calc γ * p * γ⁻¹ * (γ * p * γ⁻¹) = γ * (p * p) * γ⁻¹ := by group
       _ = 1 := by rw [h2]; group
   · rcases h1 with h1 | h1
@@ -143,7 +138,7 @@ theorem IsKleinElt.conj {p γ : Perm (Fin N)} (hp : IsKleinElt Δ₀ p)
       intro x hx hfix
       refine h1 (γ⁻¹ x) ((hγ' x).1 hx) ?_
       have h3 : γ (p (γ⁻¹ x)) = x := hfix
-      exact γ.injective (h3.trans (perm_apply_inv_self γ x).symm)
+      exact γ.injective (h3.trans (evenb_apply_inv_self γ x).symm)
 
 theorem P_le_a0 : P ≤ a0 Δ₀ P ω := le_sup_left
 
@@ -172,11 +167,11 @@ theorem swap_mem_a0 {x : Fin N} (hx : x ∉ Δ₀) : swap x (ω x) ∈ a0 Δ₀ 
     rintro s ⟨hs1, hs2⟩
     have hs1' : ∀ x, x ∈ Δ₀ ↔ s⁻¹ x ∈ Δ₀ := fun x => by
       have := hs1 (s⁻¹ x)
-      rw [perm_apply_inv_self] at this
+      rw [evenb_apply_inv_self] at this
       exact this.symm
     refine ⟨hs1', fun x hx => ?_⟩
     have hz : s⁻¹ x ∉ Δ₀ := fun h' => hx ((hs1' x).2 h')
-    have hsz : s (s⁻¹ x) = x := perm_apply_inv_self s x
+    have hsz : s (s⁻¹ x) = x := evenb_apply_inv_self s x
     rcases hs2 _ hz with h2 | h2
     · left
       rw [h2] at hsz
@@ -229,9 +224,6 @@ theorem preserves_of_normalizes (h : E0Data Δ₀ P ω) {γ : Perm (Fin N)}
   have h1 := Finset.card_le_card hsub
   have h2 : ({γ d, ω (γ d)} : Finset (Fin N)).card ≤ 2 := Finset.card_le_two
   omega
-
-theorem mem_omegaOne_iff {a x : Fin N} : x ∈ omegaOne Δ₀ ω a ↔ x = a ∨ x = ω a ∨ x ∈ Δ₀ := by
-  simp [omegaOne]
 
 theorem not_mem_of_not_mem_omegaOne {a x : Fin N} (hx : x ∉ omegaOne Δ₀ ω a) : x ∉ Δ₀ :=
   fun h => hx (mem_omegaOne_iff.2 (Or.inr (Or.inr h)))
@@ -374,15 +366,6 @@ theorem key_support (hΔ : Δ₀.card = 4) {β : Perm (Fin N)} (hβ : ∀ x, x �
     rw [map_mul, map_mul, map_mul, map_inv, map_one]
     exact h'
 
-theorem eq_one_of_pow_three_of_pow_two_pow {M : Type*} [Group M] {ε : M} {k : ℕ}
-    (h3 : ε ^ 3 = 1) (h2 : ε ^ 2 ^ k = 1) : ε = 1 := by
-  have h1 : orderOf ε ∣ 3 := orderOf_dvd_of_pow_eq_one h3
-  have h4 : orderOf ε ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h2
-  have hcop : Nat.Coprime 3 (2 ^ k) := Nat.Coprime.pow_right k (by norm_num)
-  have := Nat.dvd_gcd h1 h4
-  rw [hcop] at this
-  exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 this)
-
 theorem mem_a0_of_two_power (h : E0Data Δ₀ P ω) {a : Fin N} (ha : a ∉ Δ₀) {α : Perm (Fin N)}
     (hα1 : ∀ x, x ∈ Δ₀ ↔ α x ∈ Δ₀) (hα2 : ∀ x, x ∉ omegaOne Δ₀ ω a → α x = x)
     (h3 : ∀ γ : Perm (Fin N), (∀ x, x ∉ Δ₀ → γ x = x) → Perm.sign γ = 1 →
@@ -461,7 +444,7 @@ theorem mem_a0_of_two_power (h : E0Data Δ₀ P ω) {a : Fin N} (ha : a ∉ Δ�
 theorem pres_inv {σ : Perm (Fin N)} (h : ∀ x, x ∈ Δ₀ ↔ σ x ∈ Δ₀) :
     ∀ x, x ∈ Δ₀ ↔ σ⁻¹ x ∈ Δ₀ := fun x => by
   have := h (σ⁻¹ x)
-  rw [perm_apply_inv_self] at this
+  rw [evenb_apply_inv_self] at this
   exact this.symm
 
 theorem pres_mul {σ τ : Perm (Fin N)} (hσ : ∀ x, x ∈ Δ₀ ↔ σ x ∈ Δ₀)
@@ -492,7 +475,7 @@ theorem smul_finset_eq_self_iff (σ : Perm (Fin N)) (D : Finset (Fin N)) :
     ext y
     rw [← Finset.inv_smul_mem_iff]
     have := h (σ⁻¹ y)
-    rw [perm_apply_inv_self] at this
+    rw [evenb_apply_inv_self] at this
     exact this
 
 theorem index_eq_ncard {K : Type*} [Group K] (φ : K →* Perm (Fin N)) (D₀ : Finset (Fin N))
@@ -749,7 +732,7 @@ theorem pCoreOf_le_S (hN : S ≤ Subgroup.normalizer (L₁ : Set G)) :
         hC.t_conj hh₀B hlB, hth₀]
     have h5 := congrArg t hk'
     rw [hC.t_pow hδB, ht, hC.t_one] at h5
-    exact eq_one_of_pow_three_of_pow_two_pow hγ3 h5
+    exact eq_one_of_pow_three_pow_two hγ3 h5
   exact Subgroup.mul_mem S hlS hs
 
 theorem exists_H' (hN : S ≤ Subgroup.normalizer (L₁ : Set G)) :

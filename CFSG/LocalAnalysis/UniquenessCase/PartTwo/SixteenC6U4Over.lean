@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC6U4OverAux2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -31,6 +32,6 @@ theorem s16c6_u4_overgroup {U : Type} [Group U] [Finite U] {n : ℕ} (hn : 1 < n
   have hn2 : 2 ≤ n := by omega
   rcases s16c6_model h hn2 hP' hX' hL2' hXR' with htop | hle
   · exact Or.inl ((s16c6_map_equiv_eq_top_iff e.symm).mp htop)
-  · exact Or.inr ((s16c6_map_equiv_le_iff e.symm).mp hle)
+  · exact Or.inr ((map_le_map_equiv_iff e.symm).mp hle)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

@@ -35,7 +35,7 @@ theorem s168e3_ln_fix_order_seven_of_natural
   intro x _
   obtain ⟨B, hBord, hBx, -⟩ := s168e3_ln_fix_seven_two hn
     (Multiplicative.toAdd (f ⟨x, trivial⟩)) 0
-  let γ : ↥(StatedSL n (ZMod 2)) := ⟨B, FFC.mem_statedSL_zmod B⟩
+  let γ : ↥(StatedSL n (ZMod 2)) := ⟨B, StatedAPI.mem_statedSL_zmod_two B⟩
   have hγord : orderOf γ = 7 := by
     calc orderOf γ = orderOf B := (Subgroup.orderOf_coe γ).symm
          _ = 7 := hBord
@@ -89,7 +89,7 @@ theorem s168e3_concl163F_of_naturalSL_six_seven
     simpa using h
   have hAut : Nat.card (MulAut ↥(lBar V₀ V hV L)) ∣
       2 * Nat.card ↥(lBar V₀ V hV L) :=
-    CFSG.Quasithin.Vol2.Ch10.SecC.C10P4F.card_mulAut_dvd_of_outer hOut
+    RankThree.PartTwo.Sec14.Ronan148K.card_mulAut_dvd_of_outer_dvd hOut
   have hAcard : Nat.card ↥(Mbar D.M V₀ V hV) ∣
       2 * Nat.card ↥(lBar V₀ V hV L) :=
     hEmbedCard.trans hAut

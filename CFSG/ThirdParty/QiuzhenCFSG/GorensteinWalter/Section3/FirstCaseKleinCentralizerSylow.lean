@@ -34,7 +34,7 @@ public theorem firstCase_klein_centralizer_sylow_normalizer_le_Hhat
   let V : Subgroup G := twoCoreOf c.Hhat
   let C : Subgroup G := Subgroup.centralizer ({x} : Set G)
   have hVklein : IsKleinFour V := by
-    simpa [V] using firstCase_klein_V_klein c hklein
+    simpa [V] using twoCoreOf_isKleinFour_of_centralizerStructure c hklein
   have hVcent : V ≤ C := by
     intro v hv
     rw [Subgroup.mem_centralizer_iff]

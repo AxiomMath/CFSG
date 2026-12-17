@@ -74,65 +74,6 @@ private theorem plh_blockU_one_a3_22p (E : ℕ → Submodule K (Fin 4 → K)) :
     blockU K 4 [0, 2, 4] E 1 1 = E 1 ⊔ Vsub 4 2 := by
   simp [blockU, Vsub_self]
 
-omit [Finite K] [CharP K 2] in
-private theorem plh_mem_farSet_a3_22p_iff (x : FlagK K 4) :
-    x ∈ farSet 4 [0, 2, 4] ↔ x.E 2 ⊓ Vsub 4 2 = ⊥ := by
-  have hd : ∀ i, i < ([0, 2, 4] : List ℕ).length →
-      ([0, 2, 4] : List ℕ).getD i 0 ≤ 4 := by
-    intro i hi
-    have hi3 : i < 3 := by simpa using hi
-    interval_cases i <;> decide
-  rw [mem_farSet_iff (K := K) (n := 4) (d := [0, 2, 4]) hd]
-  constructor
-  · intro h
-    have h' := (h 1 (by decide) 2 (by decide)).1 (by decide)
-    simpa using h'
-  · intro h i hi j hj
-    have hi3 : i < 3 := by simpa using hi
-    interval_cases i
-    · constructor
-      · intro _
-        rw [show ([0, 2, 4] : List ℕ).getD 0 0 = 0 from by decide, Vsub_zero, inf_bot_eq]
-      · intro hge
-        have hj4 : j = 4 := by
-          have : 4 ≤ j := by simpa using hge
-          omega
-        subst hj4
-        rw [show ([0, 2, 4] : List ℕ).getD 0 0 = 0 from by decide, Vsub_zero, sup_bot_eq]
-        exact x.top 4 le_rfl
-    · constructor
-      · intro hjc
-        have hj2 : j ≤ 2 := by
-          have : j + 2 ≤ 4 := by simpa using hjc
-          omega
-        exact le_bot_iff.mp ((inf_le_inf_right (Vsub (K := K) 4 2) (x.mono hj2)).trans
-          (le_of_eq h))
-      · intro hge
-        have hj2 : 2 ≤ j := by
-          have : 4 ≤ j + 2 := by simpa using hge
-          omega
-        have htop : x.E j ⊔ Vsub (K := K) 4 2 = ⊤ := by
-          have hsup2 : x.E 2 ⊔ Vsub (K := K) 4 2 = ⊤ := by
-            refine Submodule.eq_top_of_finrank_eq ?_
-            rw [Module.finrank_fin_fun]
-            have hsum := Submodule.finrank_sup_add_finrank_inf_eq (x.E 2)
-              (Vsub (K := K) 4 2)
-            rw [h, finrank_bot, add_zero, FlagK.finrank_E_two,
-              finrank_Vsub (K := K) (n := 4) (c := 2) (by norm_num)] at hsum
-            omega
-          exact top_le_iff.mp (hsup2 ▸ sup_le_sup (x.mono hj2) le_rfl)
-        exact htop
-    · constructor
-      · intro hjc
-        have hj0 : j = 0 := by
-          have : j + 4 ≤ 4 := by simpa using hjc
-          omega
-        subst hj0
-        rw [show ([0, 2, 4] : List ℕ).getD 2 0 = 4 from by decide, Vsub_self, inf_top_eq]
-        exact FlagK.E_zero x
-      · intro _
-        rw [show ([0, 2, 4] : List ℕ).getD 2 0 = 4 from by decide, Vsub_self, sup_top_eq]
-
 theorem genSet_a3_22p_eq :
     genSet K f 4 [0, 2, 4] [] = admSet (AdmS (D22p (K := K) f)) := by
   have hle : ∀ i, i < ([0, 2, 4] : List ℕ).length →

@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.CoverBound
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.CoverCore
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeBridge
+import Certificates.Kernel.OmegaEight.C3006G
+import CFSG.Shared.Certificates.Data.CFSGNative.MonsterB.Co2Chain
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_3
 
 public noncomputable section
 
@@ -25,7 +29,7 @@ theorem gen8_cube (g : Equiv.Perm (Fin 360)) :
     rw [CFSG.Monster.B.Co2.idA_get x.2] at hx
     have h1 : ((x : ℕ) + 120) % 360 < 360 := Nat.mod_lt _ (by norm_num)
     have h2 : (((x : ℕ) + 120) % 360 + 120) % 360 < 360 := Nat.mod_lt _ (by norm_num)
-    rw [← hx, CFSG.Monster.B.Co2.compA_get x.2, e x x.2, CFSG.Monster.B.Co2.compA_get h1,
+    rw [← hx, CertificateChecks.KernelSpor.OddCore.compA_get x.2, e x x.2, CertificateChecks.KernelSpor.OddCore.compA_get h1,
       e _ h1, e _ h2]
     omega
   have h3 : gen 8 * gen 8 * gen 8 = 1 :=
@@ -132,7 +136,7 @@ theorem coe_piU_wordU
 
 theorem rho_facts
     : rhoWord uWord * rhoWord uWord = 1 ∧ rhoWord tuWord * rhoWord tuWord ≠ 1 := by
-  have h := rho_check
+  have h := CertificateChecks.KernelO8.C3006.rho3006
   simp only [Bool.and_eq_true, List.all_eq_true, decide_eq_true_eq, Bool.not_eq_true',
     decide_eq_false_iff_not] at h
   exact ⟨h.1.2, h.2⟩
@@ -202,12 +206,6 @@ theorem nonempty_mulEquiv_of_double_covers_omegaT
     (card_ker_piU_eq q' hq' hker' h2')
   exact ⟨((mulEquivQuotient q hq hker).symm.trans φ).trans (mulEquivQuotient q' hq' hker')⟩
 
-theorem ker_comp_mulEquiv {E X Y : Type*} [Group E] [Group X] [Group Y] (q : E →* X)
-    (e : X ≃* Y) : (e.toMonoidHom.comp q).ker = q.ker := by
-  ext x
-  simp only [MonoidHom.mem_ker, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
-    MulEquiv.map_eq_one_iff]
-
 theorem nonempty_mulEquiv_of_double_covers
     {X X' : Type} [Group X] [Group X']
     (hX : CFSG.Blueprint.LieModel X .POmegaPlus 4 2 1)
@@ -266,18 +264,6 @@ theorem omega8plus_double_cover_unique_of_mem_center
   · rw [← hθ]
     exact mem_map_of_mem _ ht₁
   · rwa [ne_eq, MulEquiv.map_eq_one_iff]
-
-theorem center_omegaT :
-    center omegaT = ⊥ := by
-  rw [eq_bot_iff]
-  intro g hg
-  have hc : (g : Equiv.Perm (Fin 360)) ∈
-      Subgroup.centralizer (omegaT : Set (Equiv.Perm (Fin 360))) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro h hh
-    exact congrArg Subtype.val (mem_center_iff.1 hg ⟨h, hh⟩)
-  rw [centralizer_omegaT, mem_bot] at hc
-  exact mem_bot.2 (Subtype.ext hc)
 
 theorem center_eq_ker_of_lieModel
     {W : Type*} [Group W] {Y : Type} [Group Y]

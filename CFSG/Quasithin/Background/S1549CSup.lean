@@ -14,16 +14,6 @@ namespace S1549C
 
 variable {G : Type} [Group G] [Finite G] {T Mc M : Subgroup G}
 
-omit [Finite G] in
-theorem le_conjClosure_self (L T : Subgroup G) : L ≤ conjClosure L T := fun x hx => by
-  have := mem_conjClosure (Z := L) (H := T) T.one_mem hx
-  simpa using this
-
-omit [Finite G] in
-theorem conjClosure_le_of_le {L T H : Subgroup G} (hL : L ≤ H) (hT : T ≤ H) :
-    conjClosure L T ≤ H :=
-  conjClosure_le fun _ hk _ hz => H.mul_mem (H.mul_mem (hT hk) (hL hz)) (H.inv_mem (hT hk))
-
 theorem eq_sup_of_minimal (h11 : StageLemma14111) (h113 : StageLemma14113) (h : Hyp153 G T Mc M)
     {H : Subgroup G} (hH : Adm T Mc M H)
     (hmin : ∀ H' : Subgroup G, Adm T Mc M H' → H' ≤ H → H' = H)
@@ -34,7 +24,7 @@ theorem eq_sup_of_minimal (h11 : StageLemma14111) (h113 : StageLemma14113) (h : 
   have hY0H : Y0 T Mc M ≤ H := le_sup_left.trans hH.hY0
   have hHMc : H ≤ Mc := C1Pack153.le_mc_of_isHTM153 h11 h hH.hH
   set H' : Subgroup G := conjClosure L T ⊔ Y0 T Mc M ⊔ T with hH'
-  have hH'H : H' ≤ H := sup_le (sup_le (conjClosure_le_of_le hLH hTH) hY0H) hTH
+  have hH'H : H' ≤ H := sup_le (sup_le (E6.conjClosure_le_of_le hLH hTH) hY0H) hTH
   have hTH' : T ≤ H' := le_sup_right
   have hY0T : Y0 T Mc M ⊔ T ≤ H' := sup_le (le_sup_right.trans le_sup_left) le_sup_right
   have hLH' : L ≤ H' := (le_conjClosure_self L T).trans (le_sup_left.trans le_sup_left)

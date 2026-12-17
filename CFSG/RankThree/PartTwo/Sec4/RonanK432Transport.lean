@@ -77,7 +77,7 @@ theorem autWeaklyClosed_congr {S T : Type} [Group S] [Group T] (e : S ≃* T) {�
   have eq1 : MulAut.conj (e x) * MulAut.congr e σ * (MulAut.conj (e x))⁻¹ =
       (MulAut.congr e).toMonoidHom (MulAut.conj x * σ * (MulAut.conj x)⁻¹) := by
     simp only [MulEquiv.toMonoidHom_eq_coe, _root_.MonoidHom.coe_ofClass, map_mul, map_inv]
-    rw [← KFacts.congr_mulAutConj]
+    rw [← congr_mulAutConj]
   rw [eq1] at hy ⊢
   have h1 : MulAut.conj x * σ * (MulAut.conj x)⁻¹ ∈ Subgroup.normalizer
       ((Subgroup.zpowers σ : Subgroup (MulAut S)) : Set (MulAut S)) :=
@@ -98,7 +98,7 @@ theorem OuterRow.of_mulEquiv {S T : Type} [Group S] [Finite S] [Group T] [Finite
     have : σ = MulAut.congr e (MulAut.congr e.symm σ) := by
       ext t; simp
     rw [this, ← hs]
-    exact (KFacts.congr_mulAutConj e s).symm
+    exact (congr_mulAutConj e s).symm
   · exact autWeaklyClosed_congr e.symm hwc
 
 theorem GoodRow.of_mulEquiv {S T : Type} [Group S] [Finite S] [Group T] [Finite T] (e : S ≃* T)

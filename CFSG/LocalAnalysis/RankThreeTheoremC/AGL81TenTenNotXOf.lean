@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ElevenSevenFourL34NoRem
 import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenNineOneThreeWCGammaTools
 public import CFSG.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81CfgData
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -81,7 +83,7 @@ theorem mem_normalizer_of_commutator_mem {I V : Subgroup G}
       exact hxo
     · rw [← he]
       exact pow_orderOf_eq_one _
-  apply TenNineOneThree.mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   intro r hr
   exact hmap ⟨r, hr, by simp [MulAut.conj_apply]⟩
 
@@ -119,7 +121,7 @@ theorem exists_pComponent_not_le_of_cfg {p : ℕ} {P : Sylow p G} {M H Q : Subgr
   obtain ⟨L, hLc, hLX⟩ := hL
   set π := QuotientGroup.mk' (primeComplementCore (G := H) p)
   obtain ⟨Y', hY', hYL⟩ := CFSG.LocalAnalysis.ComponentInitial.exists_isPComponent_of_isComponent
-    p (isComponent_of_isComponentOf_top'' hLc)
+    p (fstar_isComponent_of_open hLc)
   have hYL' : Y'.map π = L := hYL
   have hYY : (Y'.map H.subtype).subgroupOf H = Y' :=
     Subgroup.comap_map_eq_self_of_injective H.subtype_injective _

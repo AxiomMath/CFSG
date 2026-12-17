@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.ReducedGenera
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec7Triple
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -13,47 +14,6 @@ open CFSG.Open CFSG.HardMathSupport.Solomon.UniquenessMaximal
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem isElemAbelian_omegaOneZ' (X : Subgroup G) : IsElemAbelian 2 (omegaOneZ X) := by
-  refine IsElemAbelian.closure_of_commute ?_ ?_
-  · rintro a ⟨ha, _⟩ b ⟨hb, _⟩
-    exact (Sec7.mem_centerOf_iff'.1 ha).2 b (Sec7.mem_centerOf_iff'.1 hb).1
-  · rintro a ⟨_, ha2⟩
-    exact ha2
-
-omit [Finite G] in
-private theorem conj_mem_centralizer_of_normalizer {U : Subgroup G} {g : G}
-    (hg : g ∈ Subgroup.normalizer (U : Set G)) {n : G}
-    (hn : n ∈ Subgroup.centralizer (U : Set G)) :
-    g * n * g⁻¹ ∈ Subgroup.centralizer (U : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hn ⊢
-  intro u hu
-  have hv : g⁻¹ * u * g ∈ U := by
-    have h1 : g * (g⁻¹ * u * g) * g⁻¹ = u := by group
-    exact (Subgroup.mem_normalizer_iff.1 hg (g⁻¹ * u * g)).2 (by rw [h1]; exact hu)
-  have key := hn (g⁻¹ * u * g) hv
-  calc u * (g * n * g⁻¹) = g * ((g⁻¹ * u * g) * n) * g⁻¹ := by group
-    _ = g * (n * (g⁻¹ * u * g)) * g⁻¹ := by rw [key]
-    _ = g * n * g⁻¹ * u := by group
-
-omit [Finite G] in
-private theorem closure_comm_of_gens {gens : Set G} {k : G} (h : ∀ g ∈ gens, g * k = k * g) :
-    ∀ u ∈ Subgroup.closure gens, u * k = k * u := by
-  intro u hu
-  induction hu using Subgroup.closure_induction with
-  | mem g hg => exact h g hg
-  | one => simp
-  | mul a b _ _ ha hb =>
-    calc a * b * k = a * (b * k) := mul_assoc _ _ _
-      _ = a * (k * b) := by rw [hb]
-      _ = a * k * b := (mul_assoc _ _ _).symm
-      _ = k * a * b := by rw [ha]
-      _ = k * (a * b) := mul_assoc _ _ _
-  | inv a _ ha =>
-    calc a⁻¹ * k = a⁻¹ * (k * a) * a⁻¹ := by group
-      _ = a⁻¹ * (a * k) * a⁻¹ := by rw [← ha]
-      _ = k * a⁻¹ := by group
 
 omit [Finite G] in
 private theorem closure_conj_mem {R : Subgroup G} {gens : Set G}
@@ -85,7 +45,7 @@ private theorem exists_sylow_subgroupOf_of_odd {R S : Subgroup G} (hSR : S ≤ R
     rw [h0, mul_zero] at hmul
     exact (Nat.card_pos (α := R)).ne' hmul.symm
   have hfac : (Nat.card R).factorization 2 = n := by
-    rw [← hmul, hcard, Nat.factorization_mul (pow_ne_zero n two_ne_zero) hidx0, Finsupp.add_apply,
+    rw [← hmul, hcard, Nat.factorization_mul (pow_ne_zero n two_ne_zero) hidx0, add_apply,
       Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd hodd, add_zero]
   exact ⟨Sylow.ofCard (S.subgroupOf R) (by rw [hcard, hfac]), Sylow.coe_ofCard _ _⟩
@@ -102,8 +62,8 @@ theorem exists_reduced {R S H : Subgroup G} (hSR : S ≤ R) (hS : IsPGroup 2 S)
   have hZR : omegaOneZ S ≤ R := hZS.trans hSR
   have hZcen : omegaOneZ S ≤ centerOf S := (Subgroup.closure_le _).2 fun _ hx => hx.1
   have hZcomm : ∀ z ∈ omegaOneZ S, ∀ y ∈ S, z * y = y * z := fun z hz y hy =>
-    (Sec7.mem_centerOf_iff'.1 (hZcen hz)).2 y hy
-  have hZsq : ∀ z ∈ omegaOneZ S, z ^ 2 = 1 := (isElemAbelian_omegaOneZ' S).2
+    (RankThree.PartTwo.Sec18.Item187Proof.mem_centerOf_iff.1 (hZcen hz)).2 y hy
+  have hZsq : ∀ z ∈ omegaOneZ S, z ^ 2 = 1 := (isElemAbelian_omegaOneZ S).2
   obtain ⟨gens, hgens⟩ : ∃ gens : Set G,
       gens = {g | ∃ r ∈ R, ∃ z ∈ omegaOneZ S, g = r * z * r⁻¹} := ⟨_, rfl⟩
   have hmem : ∀ g, g ∈ gens ↔ ∃ r ∈ R, ∃ z ∈ omegaOneZ S, g = r * z * r⁻¹ := by
@@ -148,13 +108,13 @@ theorem exists_reduced {R S H : Subgroup G} (hSR : S ≤ R) (hS : IsPGroup 2 S)
     exact Subgroup.subset_closure ((hmem z).2 ⟨1, R.one_mem, z, hz, by group⟩)
   have hRN : R ≤ Subgroup.normalizer ((Subgroup.closure gens : Subgroup G) : Set G) := by
     intro g hg
-    refine Sec7.mem_normalizer_of_conj_mem (fun x hx => hconj g hg x hx) (fun x hx => ?_)
+    refine OddStandard.HigherRank.YamadaG23.y6_mem_normalizer_of_conj (fun x hx => hconj g hg x hx) (fun x hx => ?_)
     have := hconj g⁻¹ (R.inv_mem hg) x hx
     rwa [inv_inv] at this
   have hHcent : H ≤ Subgroup.centralizer ((Subgroup.closure gens : Subgroup G) : Set G) := by
     intro h hh
     rw [Subgroup.mem_centralizer_iff]
-    exact closure_comm_of_gens (fun g hg => (hgenC g hg h hh).symm)
+    exact forall_commute_of_closure (fun g hg => (hgenC g hg h hh).symm)
   refine ⟨Subgroup.closure gens, (Subgroup.closure_le R).2 (fun g hg => hgenR g hg), hRN,
     IsElemAbelian.closure_of_commute hgenComm hgenSq, hZU,
     (Subgroup.closure_le H).2 (fun g hg => hgenH g hg), hHcent, ?_⟩
@@ -198,7 +158,7 @@ theorem exists_reduced {R S H : Subgroup G} (hSR : S ≤ R) (hS : IsPGroup 2 S)
     simpa using h2.symm
   intro k hk
   rw [Subgroup.mem_centralizer_iff]
-  refine closure_comm_of_gens ?_
+  refine forall_commute_of_closure ?_
   intro g hg
   obtain ⟨r, hr, z, hz, rfl⟩ := (hmem g).1 hg
   have hk' : r⁻¹ * k * r ∈ K := by

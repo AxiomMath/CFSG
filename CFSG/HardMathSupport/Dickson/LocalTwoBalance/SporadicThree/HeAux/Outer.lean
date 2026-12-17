@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.HeldB.OuterCent
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -9,25 +10,6 @@ set_option linter.unusedSectionVars false
 namespace CFSG.HardMathSupport.Dickson.LocalTwoBalance.HeAux
 
 open CFSG.Sporadic.HeldB
-
-theorem le_of_relIndex_two_of_odd' {G : Type*} [Group G] [Finite G] {C D O : Subgroup G}
-    (hOC : O ≤ C) (hD : D.relIndex C = 2) (hO : Odd (Nat.card O)) : O ≤ D := by
-  intro o ho
-  have hi : (D.subgroupOf C).index = 2 := hD
-  have hsq : (⟨o, hOC ho⟩ : ↥C) ^ 2 ∈ D.subgroupOf C := Subgroup.sq_mem_of_index_two hi _
-  have hsq' : o ^ 2 ∈ D := by
-    rw [Subgroup.mem_subgroupOf] at hsq
-    simpa using hsq
-  obtain ⟨k, hk⟩ := hO
-  have hm : orderOf o ∣ 2 * k + 1 := by
-    rw [← hk]
-    exact Subgroup.orderOf_dvd_natCard O ho
-  have hpow : o ^ (2 * k + 1) = 1 := orderOf_dvd_iff_pow_eq_one.1 hm
-  have : o = (o ^ 2) ^ (k + 1) := by
-    calc o = o ^ (2 * k + 1) * o := by rw [hpow, one_mul]
-      _ = (o ^ 2) ^ (k + 1) := by rw [← pow_mul, ← pow_succ]; ring_nf
-  rw [this]
-  exact D.pow_mem hsq' _
 
 
 theorem heOuterQuot_class_ge {q : ↥heOuterD ⧸ Subgroup.center ↥heOuterD} (hq : q ≠ 1) :
@@ -71,7 +53,7 @@ theorem heOuterD_central_of_centralizer_le {d : Equiv.Perm (Fin 8330)} (hdP : d 
     rw [Nat.card_zpowers, hd3]
     exact ⟨1, rfl⟩
   have hdD : d ∈ heOuterD :=
-    le_of_relIndex_two_of_odd' ((Subgroup.zpowers_le).2 hdC) heOuterD_relIndex hodd
+    le_of_relIndex_two_of_odd ((Subgroup.zpowers_le).2 hdC) heOuterD_relIndex hodd
       (Subgroup.mem_zpowers d)
   have hXC : Subgroup.centralizer ({d} : Set (Equiv.Perm (Fin 8330))) ⊓ heP ≤ heOuterC := by
     intro x hx

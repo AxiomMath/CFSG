@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotCatEvenOuterClassical
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatEvenExc
+import CFSG.Shared.Adapters.LieModelSimple
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -18,17 +20,17 @@ theorem no_sp2m_component_of_excInput {τ : StatedLieTag} (h : EvenOuterFamilyEx
     (hout : σ ∉ (MulAut.conj : S →* MulAut S).range) {m f : ℕ}
     {D : Subgroup (fixedSubgroup σ)} (hD : IsComponent D) (hDm : LieModel D .PSp m 2 f) :
     False := by
-  have hP := LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD
+  have hP := GH74.E2.isPComponent_two_of_component hD
   have hX := h S n e hadm hmS σ hσ hout D hP
-  have : IsSimpleGroup D := F4Pilot.isSimpleGroup_of_lieModel_PSp hDm
+  have : IsSimpleGroup D := ComponentClassification.GSThmB.Seven.isSimpleGroup_of_lieModel_psp hDm
   obtain ⟨E⟩ :=
     ComponentClassification.GrSLit.nonempty_fusionZStar_equiv_of_simple hP (MulEquiv.refl D)
   rcases hX with ⟨τ', e', hτ', hadm', hm'⟩ | hU
   · obtain ⟨rfl, -, -⟩ :=
-      sp2mEvenTypeDet m D f τ' 0 e' hDm hadm' (LieType.CurtisTits.lieModel_of_mulEquiv E hm')
+      sp2mEvenTypeDet m D f τ' 0 e' hDm hadm' (LieModel.of_mulEquiv E hm')
     exact hτ' (by decide)
   · have h1 := GH74.card_of_lieModel_PSU (by norm_num) (by norm_num)
-      (LieType.CurtisTits.lieModel_of_mulEquiv E hU)
+      (LieModel.of_mulEquiv E hU)
     rw [show Open.ordTwistedA (3 - 1) (3 ^ 1) = 6048 by decide] at h1
     have h8 := two_pow_eight_dvd_card_of_lieModel_PSp hDm
     rw [h1] at h8

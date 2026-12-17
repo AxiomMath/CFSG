@@ -61,7 +61,7 @@ theorem rank_gap_of_bound {a : X} (ha : orderOf a = 2) {J : Subgroup X}
     intro heq
     apply hne
     rw [heq]
-    exact conjugate_eq_self_of_le_centralizer hLb
+    exact StandardType.GGPumpup.conjugate_eq_of_le_centralizer hLb
   obtain ⟨hEA, hE4⟩ := closure_pair_elementary ha hbo hab hab'
   have hET : closure ({a, b} : Set X) ≤ T := by
     rw [closure_le]

@@ -5,6 +5,10 @@ import CFSG.RankThree.PGroups.SolvableFittingSelfCentralizing
 import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.RankThree.PartOne.S9.Sylow.GlobalLemmas
 public import CFSG.RankThree.PartOne.S9.Sylow.ResidualLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -71,7 +75,7 @@ theorem le_endK (p : ℕ) (b : G) (E : Subgroup G) : E ≤ endK p b E := le_conj
 
 theorem E_le_normalizer_endO (s : ℕ) (p : ℕ) (b : G) (E : Subgroup G) :
     E ≤ Subgroup.normalizer (inSubgroup (pCore s) (endK p b E) : Set G) := fun _ hx =>
-  SteinbergBY.le_normalizer_inSubgroup_pCore s _ (le_endK p b E hx)
+  LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore s _ (le_endK p b E hx)
 
 namespace Endgame
 
@@ -126,7 +130,7 @@ theorem active_le_centralizer {s : ℕ} (hs : s.Prime)
     (hact : ⁅E, inSubgroup (pCore s) (endK p b E)⁆ ≠ ⊥) :
     inSubgroup (pCore s) (endK p b E) ≤ Subgroup.centralizer (B : Set G) := by
   set M := inSubgroup (pCore s) (endK p b E) with hM
-  have hMs : IsPGroup s ↥M := SteinbergBY.isPGroup_inSubgroup_pCore s _
+  have hMs : IsPGroup s ↥M := LocalAnalysis.GorensteinLyons.isPGroup_inSubgroup_pCore s _
   have hRM : R ≤ Subgroup.normalizer (M : Set G) := h.R_normalizes_O s
   have hAM : A ≤ Subgroup.normalizer (M : Set G) := h.A_normalizes_O s
   have hBM : B ≤ Subgroup.normalizer (M : Set G) := h.B_normalizes_O s
@@ -172,7 +176,7 @@ theorem active_le_centralizer {s : ℕ} (hs : s.Prime)
     hXM.trans ((SteinbergBY.inSubgroup_pCore_mono h.K_le_L hLK).trans
       ((SteinbergBY.inSubgroup_pCore_mono (theta_le_centralizer p b)
         (centralizer_le_normalizer_theta p b)).trans
-        (SteinbergBY.inSubgroup_pCore_mono (Sec9A.centralizer_le_normalizer_zpowers b)
+        (SteinbergBY.inSubgroup_pCore_mono (ggSix_centralizer_le_normalizer_zpowers b)
           (normalizer_zpowers_le_normalizer_centralizer b))))
   have hRAX : R ⊔ A ≤ Subgroup.normalizer (X : Set G) :=
     sup_le (fun r hr => hXnorm r (hRM hr)) (fun a ha => hXnorm a (hAM ha))
@@ -224,7 +228,7 @@ theorem endP_le_endK (p : ℕ) (b : G) (E : Subgroup G) : endP p b E ≤ endK p 
 
 theorem endK_le_normalizer_endN (p : ℕ) (b : G) (E : Subgroup G) :
     endK p b E ≤ Subgroup.normalizer (endN p b E : Set G) := fun _ hg =>
-  mem_normalizer_iSup fun s => SteinbergBY.le_normalizer_inSubgroup_pCore s.1 _ hg
+  mem_normalizer_iSup fun s => LocalAnalysis.GorensteinLyons.le_normalizer_inSubgroup_pCore s.1 _ hg
 
 theorem endP_le_centralizer (p : ℕ) (b : G) (E : Subgroup G) :
     endP p b E ≤ Subgroup.centralizer (endK p b E : Set G) := by
@@ -232,7 +236,7 @@ theorem endP_le_centralizer (p : ℕ) (b : G) (E : Subgroup G) :
   have hE : E ≤ Subgroup.centralizer (inSubgroup (pCore s.1) (endK p b E) : Set G) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.mp s.2.2
   have hK : endK p b E ≤ Subgroup.centralizer (inSubgroup (pCore s.1) (endK p b E) : Set G) :=
-    conjClosure_le hE fun g hg => mem_normalizer_centralizer_of_mem_normalizer
+    conjClosure_le hE fun g hg => mem_normalizer_centralizer_of_mem
       (SteinbergBY.normalizer_le_normalizer_inSubgroup_pCore s.1 _
         (theta_le_normalizer_endK p b E hg))
   intro x hx
@@ -325,7 +329,7 @@ theorem contradiction : False := by
     rw [this]
     exact hw
   have hKM0n : K ≤ Subgroup.normalizer ((K ⊓ Oc : Subgroup G) : Set G) := fun k hk =>
-    mem_normalizer_of_forall_conj_mem (hKM0 k hk) (fun m hm => by
+    mem_normalizer_of_both (hKM0 k hk) (fun m hm => by
       simpa using hKM0 k⁻¹ (K.inv_mem hk) m hm)
   have hM0cop : Nat.Coprime 2 (Nat.card ↥(K ⊓ Oc)) :=
     Nat.Coprime.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_right)

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.F918P2
 public import CFSG.Quasithin.Vol2.Ch10SecQ1Base
 import CFSG.Models.PGLSimple
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -11,24 +13,6 @@ namespace CFSG.Quasithin
 open CFSG.Assembly.LowTwoRank CFSG.Quasithin.Vol2.Ch10.SecA CFSG.Quasithin.Vol2.Ch10.SecA.C10P01
 
 section Generic
-
-theorem lred3_fourList_congr {X Y : Type} [Group X] [Group Y] (e : X ≃* Y) (h : FourList X) :
-    FourList Y := by
-  rcases h with ⟨n, hn, h | h | h⟩ | ⟨n, hn, h⟩ | ⟨n, hn, h⟩ | h | ⟨n, hn, h⟩ | h | h | h | h | h
-  · exact Or.inl ⟨n, hn, Or.inl (isPSL_congr e h)⟩
-  · exact Or.inl ⟨n, hn, Or.inr (Or.inl (isSz_congr e h))⟩
-  · exact Or.inl ⟨n, hn, Or.inr (Or.inr (isPSU_congr e h))⟩
-  · exact Or.inr (Or.inl ⟨n, hn, isPSL_congr e h⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨n, hn, isPSp4_congr e h⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl (isAlt_congr e h))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨n, hn, IsG2.of_mulEquiv e h⟩))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (isPSU_congr e h))))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (isPSL_congr e h)))))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl (isPSL_congr e h))))))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
-      (isAlt_congr e h)))))))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inr
-      (isSporadic_congr e h)))))))))
 
 variable {Y Γ : Type} [Group Y] [Group Γ]
 
@@ -47,18 +31,12 @@ theorem lred3_cq_equiv (hY : CFSG.IsQuasisimple Y) (π : Γ →* Y) (hπ : Funct
   obtain ⟨e⟩ := nonempty_mulEquiv_of_surjective hΓZ φ hφ
   exact ⟨e.symm⟩
 
-private theorem lred3_scalars_comm' {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-    (H : Subgroup (GL ι K)) :
-    ∀ x ∈ (StatedScalars ι K).subgroupOf H, ∀ y ∈ (StatedScalars ι K).subgroupOf H,
-      x * y = y * x :=
-  CFSG.Open.StatedAPI.statedScalars_subgroupOf_mul_comm H
-
 theorem lred3_cq_stated (hY : CFSG.IsQuasisimple Y) {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type}
     [Field K] (H : Subgroup (GL ι K)) (hsimple : IsSimpleGroup (StatedProj H)) (π : ↥H →* Y)
     (hπ : Function.Surjective π) : Nonempty (Y ⧸ Subgroup.center Y ≃* StatedProj H) := by
   have : ((StatedScalars ι K).subgroupOf H).Normal :=
     Subgroup.Normal.subgroupOf (StatedScalars.normal ι K) _
-  exact lred3_cq_equiv hY π hπ _ (lred3_scalars_comm' H) hsimple
+  exact lred3_cq_equiv hY π hπ _ (Open.StatedAPI.statedScalars_subgroupOf_mul_comm H) hsimple
 
 theorem lred3_cq_simple (hY : CFSG.IsQuasisimple Y) (hΓ : IsSimpleGroup Γ) (π : Γ →* Y)
     (hπ : Function.Surjective π) : Nonempty (Y ⧸ Subgroup.center Y ≃* Γ) := by
@@ -67,13 +45,6 @@ theorem lred3_cq_simple (hY : CFSG.IsQuasisimple Y) (hΓ : IsSimpleGroup Γ) (π
     rw [Subgroup.mem_bot] at hx hy
     rw [hx, hy]) (QuotientGroup.quotientBot (G := Γ)).isSimpleGroup
   exact ⟨e.trans QuotientGroup.quotientBot⟩
-
-private theorem lred3_exists_four {K : Type} [Field K] [Finite K] (h : 4 ≤ Nat.card K) :
-    ∃ s : Finset K, s.card = 4 := by
-  have := Fintype.ofFinite K
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset K)) (n := 4)
-    (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact h)
-  exact ⟨s, hs⟩
 
 theorem lred3_simple_statedProj_sl {K : Type} [Field K] [Finite K] {d : ℕ} (hd : 2 ≤ d)
     (h : 3 ≤ d ∨ 4 ≤ Nat.card K) : IsSimpleGroup (StatedProj (StatedSL d K)) :=
@@ -85,14 +56,10 @@ section Convert
 
 variable {Y : Type} [Group Y]
 
-private theorem lred3_four_le_two_pow {n : ℕ} (hn : 2 ≤ n) : 4 ≤ 2 ^ n :=
-  calc 4 = 2 ^ 2 := by norm_num
-    _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-
 theorem lred3_four_of_sl2 (hY : CFSG.IsQuasisimple Y) {K : Type} [Field K] [Finite K] {n : ℕ}
     (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n) (π : ↥(StatedSL 2 K) →* Y)
     (hπ : Function.Surjective π) : FourList (Y ⧸ Subgroup.center Y) := by
-  have h4 := lred3_four_le_two_pow hn
+  have h4 := four_le_two_pow hn
   obtain ⟨e⟩ := lred3_cq_stated hY (StatedSL 2 K)
     (lred3_simple_statedProj_sl le_rfl (Or.inr (hK ▸ h4))) π hπ
   refine Or.inl ⟨n, hn, Or.inl ⟨⟨Nat.prime_two, by omega, le_rfl, ?_, ?_⟩, K, inferInstance,
@@ -136,7 +103,7 @@ theorem lred3_four_of_sl5 (hY : CFSG.IsQuasisimple Y) {K : Type} [Field K] [Fini
 theorem lred3_four_of_sp4 (hY : CFSG.IsQuasisimple Y) {K : Type} [Field K] [Finite K] {n : ℕ}
     (hn : 2 ≤ n) (hK : Nat.card K = 2 ^ n) (π : ↥(StatedSp 2 K) →* Y)
     (hπ : Function.Surjective π) : FourList (Y ⧸ Subgroup.center Y) := by
-  have h4 := lred3_four_le_two_pow hn
+  have h4 := four_le_two_pow hn
   obtain ⟨e⟩ := lred3_cq_stated hY (StatedSp 2 K)
     (CFSG.ClassicalGroups.Symplectic.isSimpleGroup_statedProj_statedSp K 2 (by norm_num)
       (Or.inl (Or.inr (hK ▸ h4)))) π hπ
@@ -149,7 +116,7 @@ theorem lred3_four_of_sp4 (hY : CFSG.IsQuasisimple Y) {K : Type} [Field K] [Fini
 theorem lred3_four_of_su3 (hY : CFSG.IsQuasisimple Y) {K : Type} [Field K] [Finite K] {m : ℕ}
     (hm : 2 ≤ m) (hK : Nat.card K = (2 ^ m) ^ 2) (π : ↥(StatedSU 3 (2 ^ m) K) →* Y)
     (hπ : Function.Surjective π) : FourList (Y ⧸ Subgroup.center Y) := by
-  have h4 := lred3_four_le_two_pow hm
+  have h4 := four_le_two_pow hm
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hne : ((3 : ℕ), 2 ^ m) ≠ (3, 2) := fun h => by
     have h2 : 2 ^ m = 2 := congrArg Prod.snd h
@@ -162,7 +129,7 @@ theorem lred3_four_of_su3 (hY : CFSG.IsQuasisimple Y) {K : Type} [Field K] [Fini
 theorem lred3_four_of_alt (hY : CFSG.IsQuasisimple Y) {m : ℕ}
     (hm : m = 5 ∨ m = 6 ∨ m = 7) (π : ↥(alternatingGroup (Fin m)) →* Y)
     (hπ : Function.Surjective π) : FourList (Y ⧸ Subgroup.center Y) := by
-  obtain ⟨e⟩ := lred3_cq_simple hY (isSimpleGroup_alt (by omega)) π hπ
+  obtain ⟨e⟩ := lred3_cq_simple hY (QuasithinUnique.Bridge.alt_isSimple (by omega)) π hπ
   rcases hm with rfl | rfl | rfl
   ·
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -214,3 +181,20 @@ theorem lred3_four_of_hatM22 (hY : CFSG.IsQuasisimple Y) {Γ₀ : Type} [Group �
 end Convert
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.B42ListF
+open CFSG.Assembly.LowTwoRank
+variable {X : Type} {Y : Type} [Group X] [Group Y]
+
+public theorem isPSL3_of_cover (hY : CFSG.IsQuasisimple Y)
+    (cq : X ⧸ Subgroup.center X ≃* Y ⧸ Subgroup.center Y) {K : Type} [Field K] [Finite K]
+    {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n) (e : Y ≃* StatedSL 3 K) :
+    IsPSL 3 2 n (X ⧸ Subgroup.center X) := by
+  obtain ⟨eY⟩ := lred3_cq_stated hY (StatedSL 3 K)
+    (lred3_simple_statedProj_sl (by norm_num) (Or.inl le_rfl)) e.symm.toMonoidHom
+    e.symm.surjective
+  exact isPSL3_of_equiv hn hK (cq.trans eY)
+
+end CFSG.Quasithin.B42ListF

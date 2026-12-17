@@ -5,6 +5,8 @@ public import CFSG.LieType.SeitzGeneration.ExcTorusCatTw
 import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossExcE
 public import CFSG.LieType.SeitzGeneration.ExcTorusTwE6Four
 import CFSG.Sporadic.HNSchreier.Algebra
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -59,7 +61,7 @@ theorem abelOrRankFour_twistedE6_of_seven_le {q : TauCeti.PrimePower}
   obtain ⟨φ⟩ := CFSG.TauCetiBridge.Even.chevalleyBridgesAll.twistedE6 q hv _ hK σ hσ
   have hpK : ¬ p ∣ Nat.card (GaloisField q.p (q.exponent * TwistTag.E6.order)) := by
     rw [hK, TauCeti.PrimePower.card_def, ← pow_mul]
-    exact crossExc_not_dvd_pow_of_ne hp q.prime_p hpq
+    exact not_dvd_pow hp q.prime_p hpq
   exact AbelOrRankFour.of_sylow_comm
     (isMulCommutative_sylow_of_mulEquiv (e.trans φ.symm)
       (fun R => isMulCommutative_sylow_derivedCentralQuotient inf_le_left hp

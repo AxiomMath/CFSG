@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherGeneration
 public import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockDefs
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockAFiveInner
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -94,26 +95,12 @@ theorem exists_conj_eq_of_sq_inner {A T : Type*} [Group A] [Group T] {Y : Subgro
       = (y₀ : A) * ((y₀ : A)⁻¹ * t ^ 2 * x * ((y₀ : A)⁻¹ * t ^ 2)⁻¹) * (y₀ : A)⁻¹ := by group
     _ = (y₀ : A) * x * (y₀ : A)⁻¹ := by rw [this]
 
-private theorem ringEquiv_mul_self_of_card_four {K : Type} [Field K] (hK : Nat.card K = 4)
-    (σ : K ≃+* K) : σ * σ = 1 := by
-  obtain ⟨-, -, -, -, hcard, -⟩ := finite_field_automorphism_fixed_field_cardinality
-    Nat.prime_two (by norm_num : 1 ≤ 2) (by rw [hK]; norm_num : Nat.card K = 2 ^ 2)
-  have : Finite (K ≃+* K) := Nat.finite_of_card_ne_zero (by rw [hcard]; norm_num)
-  rw [← pow_two, ← hcard]
-  exact pow_card_eq_one'
-
-private theorem unit_pow_three_of_card_four {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4)
-    (u : Kˣ) : u ^ 3 = 1 := by
-  have h3 : Nat.card Kˣ = 3 := by rw [Nat.card_units, hK]
-  rw [← h3]
-  exact pow_card_eq_one'
-
 theorem sq_inner_projectiveSL_four {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4)
     (β : MulAut (LinearFlag.projectiveSL 4 K)) : ∃ w, β ^ 2 = MulAut.conj w := by
   classical
   obtain ⟨A, σ, ε, hε, rfl⟩ :=
     (LinearFlag.automorphism_generation (n := 4) (K := K) (by norm_num)).2 β
-  have hσ := ringEquiv_mul_self_of_card_four hK σ
+  have hσ := OddStandard.Seitz77.ringAut_mul_self_eq_one hK σ
   obtain ⟨h1, h2, h3, h4, h5, h6, -⟩ :=
     LinearFlag.standard_automorphism_transport (K := K) (n := 4)
   have hff : LinearFlag.fieldAut 4 K σ * LinearFlag.fieldAut 4 K σ = 1 := by
@@ -147,7 +134,7 @@ theorem sq_inner_projectiveSL_four {K : Type} [Field K] [Finite K] (hK : Nat.car
             rw [hδ, h5, h6]; group
         _ = _ := by rw [h3, hff, mul_one, h1]
   set u : Kˣ := GeneralLinearGroup.det B with hu
-  have hu3 := unit_pow_three_of_card_four hK u
+  have hu3 := StandardType.USixTwo.cube_unit_eq_one hK u
   have hdet : ((GeneralLinearGroup.scalar (Fin 4) u⁻¹ * B : GL (Fin 4) K) :
       Matrix (Fin 4) (Fin 4) K).det = 1 := by
     rw [Units.val_mul, det_mul, GeneralLinearGroup.coe_scalar, scalar_apply, det_diagonal,
@@ -171,7 +158,7 @@ theorem sq_inner_projectiveSp {K : Type} [Field K] [Finite K] (hK : Nat.card K =
   classical
   have : NeZero r := ⟨by omega⟩
   obtain ⟨A, σ, rfl⟩ := (SymplecticHigher.automorphism_generation (K := K) hr).2 β
-  have hσ := ringEquiv_mul_self_of_card_four hK σ
+  have hσ := OddStandard.Seitz77.ringAut_mul_self_eq_one hK σ
   set B := A * SymplecticHigher.gspFieldMap σ A with hBdef
   have hsq : (SymplecticHigher.conjAut r K A * SymplecticHigher.fieldAut r K σ) ^ 2 =
       SymplecticHigher.conjAut r K B := by
@@ -181,7 +168,7 @@ theorem sq_inner_projectiveSp {K : Type} [Field K] [Finite K] (hK : Nat.card K =
     rw [← hsq, ← pow_mul, mul_comm, pow_mul, hk, one_pow]
   have hB3 : B ^ 3 ∈ (SymplecticHigher.multiplier r K).ker := by
     rw [MonoidHom.mem_ker, map_pow]
-    exact unit_pow_three_of_card_four hK _
+    exact StandardType.USixTwo.cube_unit_eq_one hK _
   rw [SymplecticHigher.ker_multiplier, Subgroup.mem_subgroupOf] at hB3
   have hinn3 : SymplecticHigher.conjAut r K B ^ 3 =
       MulAut.conj (SymplecticFlag.proj r K ⟨_, hB3⟩) := by
@@ -205,65 +192,5 @@ theorem sq_inner_projectiveSp {K : Type} [Field K] [Finite K] (hK : Nat.card K =
     _ = (SymplecticHigher.conjAut r K B ^ 3) ^ Nat.gcdA 3 (2 ^ k) := by
         rw [_root_.zpow_add, _root_.zpow_mul, _root_.zpow_mul, zpow_natCast, zpow_natCast, hBk,
           _root_.one_zpow, mul_one]
-
-theorem mem_of_mem_normalizer_of_isParabolicTwo {A : Type*} [Group A] [Finite A]
-    {Y P : Subgroup A} (hP : IsParabolicTwo Y P) {y : A} (hy : y ∈ Y)
-    (hyP : y ∈ Subgroup.normalizer (P : Set A)) : y ∈ P := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hPY, T, ⟨hTY, hT2, hTi⟩, hNP⟩ := hP
-  set J := P.subgroupOf Y with hJ
-  let T₀ : Sylow 2 ↥Y := (hT2.comap_of_injective Y.subtype Y.subtype_injective).toSylow hTi
-  have hT₀ : (T₀ : Subgroup ↥Y) = T.subgroupOf Y := IsPGroup.toSylow_coe _ _
-  have hNJ : Subgroup.normalizer ((T₀ : Subgroup ↥Y) : Set ↥Y) ≤ J := by
-    intro g hg
-    rw [hJ, Subgroup.mem_subgroupOf]
-    refine hNP ⟨g.2, Subgroup.mem_normalizer_iff.mpr fun x => ⟨fun hx => ?_, fun hx => ?_⟩⟩
-    · have h1 := (Subgroup.mem_normalizer_iff.mp hg ⟨x, hTY hx⟩).mp
-        (by rw [hT₀, Subgroup.mem_subgroupOf]; exact hx)
-      rw [hT₀, Subgroup.mem_subgroupOf] at h1
-      simpa using h1
-    · have hxY : x ∈ Y := by
-        have h2 := Y.mul_mem (Y.mul_mem (Y.inv_mem g.2) (hTY hx)) g.2
-        simpa [mul_assoc] using h2
-      have h1 := (Subgroup.mem_normalizer_iff.mp hg ⟨x, hxY⟩).mpr
-        (by rw [hT₀, Subgroup.mem_subgroupOf]; simpa using hx)
-      rw [hT₀, Subgroup.mem_subgroupOf] at h1
-      exact h1
-  have hyJ : (⟨y, hy⟩ : ↥Y) ∈ Subgroup.normalizer (J : Set ↥Y) := by
-    rw [Subgroup.mem_normalizer_iff]
-    intro x
-    rw [hJ, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-    exact Subgroup.mem_normalizer_iff.mp hyP x
-  have hTJ : (T₀ : Subgroup ↥Y) ≤ J := Subgroup.le_normalizer.trans hNJ
-  set G' : Subgroup ↥Y := Subgroup.normalizer (J : Set ↥Y) with hG'
-  have hJG : J ≤ G' := Subgroup.le_normalizer
-  have hTG : (T₀ : Subgroup ↥Y) ≤ G' := hTJ.trans hJG
-  let P' : Sylow 2 G' := T₀.subtype hTG
-  set N' : Subgroup G' := J.subgroupOf G' with hN'
-  have hN'n : N'.Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hJG).2 le_rfl
-  have hP'N' : (P' : Subgroup G') ≤ N' := by
-    rw [Sylow.coe_subtype]
-    exact fun x hx => Subgroup.mem_subgroupOf.mpr (hTJ (Subgroup.mem_subgroupOf.mp hx))
-  have hfr := Sylow.normalizer_sup_eq_top' (N := N') P' hP'N'
-  have hx' : (⟨⟨y, hy⟩, hyJ⟩ : G') ∈ Subgroup.normalizer (P' : Set G') ⊔ N' := by
-    rw [hfr]; exact Subgroup.mem_top _
-  obtain ⟨n, hn, m, hm, hnm⟩ := Subgroup.mem_sup_of_normal_right.mp hx'
-  have hn' : (n : ↥Y) ∈ Subgroup.normalizer ((T₀ : Subgroup ↥Y) : Set ↥Y) := by
-    have hc : (P' : Subgroup G') = (T₀ : Subgroup ↥Y).subgroupOf G' := T₀.coe_subtype hTG
-    have : n ∈ Subgroup.normalizer (((T₀ : Subgroup ↥Y).subgroupOf G' : Subgroup G') :
-        Set G') := by
-      rw [← hc]; exact hn
-    rw [← Subgroup.subgroupOf_normalizer_eq hTG] at this
-    exact Subgroup.mem_subgroupOf.mp this
-  have hm' : (m : ↥Y) ∈ J := Subgroup.mem_subgroupOf.mp hm
-  have hyeq : (⟨y, hy⟩ : ↥Y) = (n : ↥Y) * (m : ↥Y) := by
-    have := congrArg Subtype.val hnm
-    simpa using this.symm
-  have hmem : (⟨y, hy⟩ : ↥Y) ∈ J := by
-    rw [hyeq]
-    exact J.mul_mem (hNJ hn') hm'
-  rw [hJ, Subgroup.mem_subgroupOf] at hmem
-  exact hmem
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen.AltTen

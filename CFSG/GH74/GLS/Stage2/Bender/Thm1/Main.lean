@@ -14,6 +14,7 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Tail69
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.L63
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67Main
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67J1
+import CFSG.Shared.GH74.GLS.Stage2.Local.Basic
 
 public section
 
@@ -29,7 +30,7 @@ theorem thm1_of (hQ : QP_exists) (h71 : Prop7_1) : Thm1PrimePower := by
   have hyp : Hyp6A z := hyp6A_of_odd hodd hM hnp
   obtain ⟨M', p, hch⟩ := exists_choice6 ctx.orderOf_z hyp
   have c6 : Ctx6 G z k S M' p := ⟨ctx, hyp, hch⟩
-  have hpz : z ∈ normalizer ((Op p M' : Subgroup G) : Set G) := le_normalizer_Op p M' c6.z_mem
+  have hpz : z ∈ normalizer ((Op p M' : Subgroup G) : Set G) := Thm2.le_normalizer_Op' p M' c6.z_mem
   obtain ⟨Q, hQm⟩ := hQ G z p (Op p M') c6.prime c6.p_ne_two ctx.orderOf_z
     (isPGroup_Op p c6.prime M') hpz c6.not_cen
   have h2 := h71 G z k S M' p c6 Q hQm

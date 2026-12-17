@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartOne.CTP.SeitzExc
 public import CFSG.RankThree.PartOne.K133.ParA
 public import CFSG.RankThree.PartOne.Q1327T.Item7Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -20,7 +21,7 @@ theorem row8U3Item_two : Row8U3Item 2 := by
   obtain ⟨A, hAel, hAcard⟩ := h.exists_image
   have hsimple : IsSimpleGroup (Q ⧸ Subgroup.center Q) := h.quasisimple.2.1
   have hZ : Subgroup.center (Q ⧸ Subgroup.center Q) = ⊥ :=
-    center_eq_bot_of_simple_nonabelian h.quasisimple.2.2
+    center_eq_bot_of_nonabelian h.quasisimple.2.2
   obtain ⟨k, hk⟩ := CTP.card_mulAut_dvd_smallRee (ℓ := 3) rfl (CTP.reeTitsModel_reeG2 1 hX)
   have hinj : Function.Injective (MulAut.conj : (Q ⧸ Subgroup.center Q) →* _) := by
     rw [injective_iff_map_eq_one]

@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3GoldCore
 public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3SixStrong
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Adapters.WholeGroupLayer
 
 public section
 
@@ -39,7 +44,7 @@ theorem isPGroup_of_abelian {G N : Subgroup X} (hNG : N ≤ G)
       simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply] at h1
       rw [h1]
       exact ha.2
-    exact mem_normalizer_of_conj_le (hconj x hx) (by simpa using hconj x⁻¹ (G.inv_mem hx))
+    exact keyRR_mem_normalizer_of (hconj x hx) (by simpa using hconj x⁻¹ (G.inv_mem hx))
   have hNoodd : Odd (Nat.card No) := by
     by_contra h2
     have h2' : 2 ∣ Nat.card No := even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp h2)
@@ -78,7 +83,7 @@ theorem commutator_eq_bot_of_lt (c : Conf46 G T S Q H g) (htop : G ⊔ T = ⊤)
     hc | ⟨-, -, -, -, -, -, -, hMB⟩
   · exact hc
   · exfalso
-    have hGL : G ≤ L := hMG ▸ (hMB.trans (commutator_le_of_le_normalizer hTN))
+    have hGL : G ≤ L := hMG ▸ (hMB.trans (commutator_le_right_of_le_normalizer hTN))
     exact hLG.not_ge hGL
 
 theorem commute_omegaOne_Z (c : Conf46 G T S Q H g) {t z : X} (ht : t ∈ T)
@@ -134,14 +139,14 @@ theorem goldschmidt_one (c : Conf46 G T S Q H g) (htop : G ⊔ T = ⊤) (hO : CF
   rw [hSYc] at hb
   set E := goldschmidtLayer G with hEdef
   have hEc : E.Characteristic := by
-    rw [hEdef, goldschmidtLayer_eq_layer]
+    rw [hEdef, Adapters.goldschmidtLayer_eq_foundations]
     exact CFSG.LocalCores.layer_characteristic
   set EX := E.map G.subtype with hEXdef
   have hEXG : EX ≤ G := Subgroup.map_subtype_le _
   have hEXn : EX.Normal := by
     rw [← Subgroup.normalizer_eq_top_iff, eq_top_iff]
     intro x _
-    exact mem_normalizer_map_of_characteristic _ (by
+    exact mem_normalizer_map_subtype_of_characteristic _ (by
       rw [Subgroup.normalizer_eq_top]; exact Subgroup.mem_top x)
   have hPZ : pCoreOf 2 G ≤ Z₁ := by
     have h1 : CFSG.Open.pCore 2 G ≤ Z₁.subgroupOf G := hb ▸ le_sup_left
@@ -150,13 +155,13 @@ theorem goldschmidt_one (c : Conf46 G T S Q H g) (htop : G ⊔ T = ⊤) (hO : CF
     exact h2.trans inf_le_left
   have hGsup : pCoreOf 2 G ⊔ EX = G := by
     have h1 := congrArg (Subgroup.map G.subtype) ha
-    rwa [Subgroup.map_sup, map_subtype_top] at h1
+    rwa [Subgroup.map_sup, map_top_subtype] at h1
   have hEtop : E = ⊤ := by
     by_contra hne
     have hlt : EX < G := by
       refine lt_of_le_of_ne hEXG fun heq => hne ?_
       apply Subgroup.map_injective G.subtype_injective
-      rw [← hEXdef, heq, map_subtype_top]
+      rw [← hEXdef, heq, map_top_subtype]
     have hc := c.commutator_eq_bot_of_lt htop hO IH hnn hMG hEXn hlt
     have hTC : G ≤ Subgroup.centralizer (T : Set X) := by
       rw [← hGsup]
@@ -168,13 +173,13 @@ theorem goldschmidt_one (c : Conf46 G T S Q H g) (htop : G ⊔ T = ⊤) (hO : CF
     apply c.ne
     rw [rightConjugate_eq_self_iff]
     exact Subgroup.centralizer_le_normalizer _ (hTC c.mem)
-  have hlayer : CFSG.layer G = ⊤ := by rw [← goldschmidtLayer_eq_layer]; exact hEtop
+  have hlayer : CFSG.layer G = ⊤ := by rw [← Adapters.goldschmidtLayer_eq_foundations]; exact hEtop
   refine ⟨hEtop, ?_, ?_, ?_, hcomp⟩
   ·
     have h1 := CFSG.LocalCores.layer_perfect (G := G)
     rw [hlayer] at h1
     have h2 := congrArg (Subgroup.map G.subtype) h1
-    rwa [Subgroup.map_commutator, map_subtype_top] at h2
+    rwa [Subgroup.map_commutator, map_top_subtype] at h2
   ·
     have hsol : Group.IsSolvable (CFSG.Open.pCore 2 G) := by
       have := (CFSG.LieType.BorelTits.pCore_isPGroup 2 (G := G)).isNilpotent

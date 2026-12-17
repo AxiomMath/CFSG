@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveI
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxFiveH
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -21,31 +22,31 @@ theorem false_of_three_fix_of_not_mem (hPump : Sol78.AlternatingPumpUpInput)
     (hpair : Sol78.IsSolomonPair t J 9) (θ : ↥J ⧸ pPrimeCore 2 ↥J ≃* alternatingGroup (Fin 9))
     {c e₀ : X} (he₀ : e₀ ∈ J) (hc2 : c * c = 1) (hcN : c ∈ normalizer (J : Set X))
     (hce : c * e₀⁻¹ ∈ UnbalancedLayer.coreActionKernel J)
-    (hs4 : (coreImage θ he₀).support.card = 4) {Jc : Subgroup X}
+    (hs4 : (coreImage θ he₀).supportFinset.card = 4) {Jc : Subgroup X}
     (hJcJ : Jc ≤ J ⊓ centralizer ({c} : Set X))
     (χ : ↥Jc ⧸ pPrimeCore 2 ↥Jc ≃*
-      alternatingGroup ↥((coreImage θ he₀).supportᶜ : Finset (Fin 9)))
+      alternatingGroup ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9)))
     (hχ : ∀ (x : ↥Jc) (hx : (x : X) ∈ J),
       Perm.ofSubtype ((χ (x : ↥Jc ⧸ pPrimeCore 2 ↥Jc) : alternatingGroup _) :
-        Perm ↥((coreImage θ he₀).supportᶜ : Finset (Fin 9))) = coreImage θ hx)
+        Perm ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9))) = coreImage θ hx)
     {M : Subgroup X} (hMC : M ≤ centralizer ({c} : Set X)) (hJcM : Jc ≤ M) {r : ℕ}
     {θM : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin r)}
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin r)} (hρ : IsPermAction θM ρ) (hr7 : 7 ≤ r)
-    {τ : Perm (Fin r)} (hτ5 : r - τ.support.card = 5)
+    {τ : Perm (Fin r)} (hτ5 : r - τ.supportFinset.card = 5)
     (hJcτ : ∀ (z : X) (hz : z ∈ Jc), ρ ⟨z, le_normalizer (hJcM hz)⟩ ∈
       (fixAlt τ).map (alternatingGroup (Fin r)).subtype)
     (hsurj : ∀ b ∈ fixAlt τ, ∃ (z : X) (hz : z ∈ Jc),
       ρ ⟨z, le_normalizer (hJcM hz)⟩ = (b : Perm (Fin r)))
     (hO : ∀ (z : X) (hz : z ∈ Jc), z ∈ coreNOf Jc → ρ ⟨z, le_normalizer (hJcM hz)⟩ = 1)
     {a : X} (ha2 : a * a = 1) (hac : a * c = c * a) (hat : a * t = t * a)
-    (haM : a ∈ normalizer (M : Set X)) (h3 : (ρ ⟨a, haM⟩).supportᶜ.card = 3)
+    (haM : a ∈ normalizer (M : Set X)) (h3 : (ρ ⟨a, haM⟩).supportFinsetᶜ.card = 3)
     {j₀ : X} (hj₀ : j₀ ∈ J) (haj₀ : a * j₀⁻¹ ∈ UnbalancedLayer.coreActionKernel J)
-    (hj₀4 : (coreImage θ hj₀).support.card ≤ 4)
+    (hj₀4 : (coreImage θ hj₀).supportFinset.card ≤ 4)
     {j' : X} (hj' : j' ∈ Jc) (haj' : a * j'⁻¹ ∈ UnbalancedLayer.coreActionKernel Jc)
     (haJc : a ∉ Jc) : False := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hβ : Fintype.card ↥((coreImage θ he₀).supportᶜ : Finset (Fin 9)) = 5 := by
+  have hβ : Fintype.card ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9)) = 5 := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, hs4]
   let eJc : ↥Jc ⧸ pPrimeCore 2 ↥Jc ≃* alternatingGroup (Fin 5) :=
     χ.trans (Fintype.equivFinOfCardEq hβ).altCongrHom
@@ -57,7 +58,7 @@ theorem false_of_three_fix_of_not_mem (hPump : Sol78.AlternatingPumpUpInput)
   have hjJ : j ∈ J := hJcJ' hjJc
   have hjinv : j⁻¹ = j := inv_eq_of_mul_eq_one_right hj2
   have hyN : a * j⁻¹ ∈ normalizer (M : Set X) := mul_mem haM (inv_mem (hJcN hjJc))
-  have hyfix : ∀ v, v ∉ τ.support → ρ ⟨a * j⁻¹, hyN⟩ v = v := fun v hv =>
+  have hyfix : ∀ v, v ∉ τ.supportFinset → ρ ⟨a * j⁻¹, hyN⟩ v = v := fun v hv =>
     apply_eq_of_mem_cak_of_onto hJcN (by omega) hsurj hO hyN hajK hv
   have hsplit : ρ ⟨a, haM⟩ = ρ ⟨a * j⁻¹, hyN⟩ * ρ ⟨j, hJcN hjJc⟩ := by
     rw [← map_mul]
@@ -69,14 +70,14 @@ theorem false_of_three_fix_of_not_mem (hPump : Sol78.AlternatingPumpUpInput)
   have hjA : ρ ⟨j, hJcN hjJc⟩ ∈ alternatingGroup (Fin r) := by
     rw [← hbje]
     exact bj.2
-  have hjsupp : (ρ ⟨j, hJcN hjJc⟩).support ⊆ τ.supportᶜ := by
+  have hjsupp : (ρ ⟨j, hJcN hjJc⟩).supportFinset ⊆ τ.supportFinsetᶜ := by
     rw [← hbje]
     exact mem_fixAlt.mp hbj
   have hρj2 : ρ ⟨j, hJcN hjJc⟩ * ρ ⟨j, hJcN hjJc⟩ = 1 := by
     rw [← map_mul]
     convert map_one ρ
     exact Subtype.ext hj2
-  have h3' : (ρ ⟨a * j⁻¹, hyN⟩ * ρ ⟨j, hJcN hjJc⟩).supportᶜ.card = 3 := by
+  have h3' : (ρ ⟨a * j⁻¹, hyN⟩ * ρ ⟨j, hJcN hjJc⟩).supportFinsetᶜ.card = 3 := by
     rw [← hsplit]
     exact h3
   obtain ⟨hj4, hy7⟩ := card_support_of_three_fix hyfix hjsupp hjA hρj2 hτ5 h3'
@@ -85,15 +86,15 @@ theorem false_of_three_fix_of_not_mem (hPump : Sol78.AlternatingPumpUpInput)
     have h1 := hχ ⟨j, hjJc⟩ hjJ
     rw [h] at h1
     have h2 : ((χ ((⟨j, hjJc⟩ : ↥Jc) : ↥Jc ⧸ pPrimeCore 2 ↥Jc) :
-        alternatingGroup ↥((coreImage θ he₀).supportᶜ : Finset (Fin 9))) :
-          Perm ↥((coreImage θ he₀).supportᶜ : Finset (Fin 9))) = 1 := by
+        alternatingGroup ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9))) :
+          Perm ↥((coreImage θ he₀).supportFinsetᶜ : Finset (Fin 9))) = 1 := by
       apply Perm.ofSubtype_injective
       rw [h1, map_one]
     have h3 : χ ((⟨j, hjJc⟩ : ↥Jc) : ↥Jc ⧸ pPrimeCore 2 ↥Jc) = 1 := Subtype.ext h2
     rw [MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff] at h3
     have h4 := hO j hjJc ⟨_, h3, rfl⟩
-    have h5 : (ρ ⟨j, hJcN hjJc⟩).support.card = 0 := by
-      rw [h4, Perm.support_one, Finset.card_empty]
+    have h5 : (ρ ⟨j, hJcN hjJc⟩).supportFinset.card = 0 := by
+      rw [h4, Perm.supportFinset_one, Finset.card_empty]
     omega
   have hyK : a * j⁻¹ ∈ UnbalancedLayer.coreActionKernel J :=
     mul_inv_mem_cak_of_four θ he₀ hs4 hJcJ' χ hχ hjJc hj2 hθj hajK hj₀ haj₀ hj₀4
@@ -138,7 +139,7 @@ theorem false_of_three_fix_of_not_mem (hPump : Sol78.AlternatingPumpUpInput)
   have hρ₁c : ρ₁ ⟨c, hCyN hcy⟩ = ε * coreImage θ he₀ * ε⁻¹ := hconj hcy hcN he₀ hce
   have hρ₁j : ρ₁ ⟨j, hCyN hjy⟩ = ε * coreImage θ hjJ * ε⁻¹ :=
     hconj hjy (le_normalizer hjJ) hjJ (by rw [mul_inv_cancel]; exact one_mem _)
-  have hc4 : (ρ₁ ⟨c, hCyN hcy⟩).support.card = 4 := by rw [hρ₁c, Perm.card_support_conj, hs4]
+  have hc4 : (ρ₁ ⟨c, hCyN hcy⟩).supportFinset.card = 4 := by rw [hρ₁c, Perm.card_supportFinset_conj, hs4]
   have hj1 : ρ₁ ⟨j, hCyN hjy⟩ ≠ 1 := by
     rw [hρ₁j]
     intro h
@@ -146,7 +147,7 @@ theorem false_of_three_fix_of_not_mem (hPump : Sol78.AlternatingPumpUpInput)
     calc coreImage θ hjJ = ε⁻¹ * (ε * coreImage θ hjJ * ε⁻¹) * ε := by group
       _ = 1 := by rw [h]; group
   set σy := ρ ⟨a * j⁻¹, hyN⟩ with hσydef
-  have hσy7 : r - σy.support.card = 7 := by omega
+  have hσy7 : r - σy.supportFinset.card = 7 := by omega
   let Hm : Subgroup ↥(normalizer (M : Set X)) :=
     (M ⊓ centralizer ({a * j⁻¹} : Set X)).subgroupOf (normalizer (M : Set X)) ⊓
       ((fixAlt σy).map (alternatingGroup (Fin r)).subtype).comap ρ
@@ -167,7 +168,7 @@ theorem false_of_three_fix_of_not_mem (hPump : Sol78.AlternatingPumpUpInput)
     have hvτ := hjsupp hv
     rw [Finset.mem_compl] at hvτ ⊢
     intro hvy
-    exact (Perm.mem_support.mp hvy) (hyfix v hvτ)
+    exact (Perm.mem_supportFinset_iff.mp hvy) (hyfix v hvτ)
   have hjH : j ∈ H := hHmem j (hJcN hjJc) (hJcM hjJc) hjy ⟨_, hjF, rfl⟩
   refine false_of_alt_seven_of_four (H := ↥H) (ρ.comp (inclusion hHN)) (ρ₁.comp (inclusion hHN₁))
     (by norm_num) (σ := ρ₁ ⟨c, hCyN hcy⟩) ?_ (by omega) ?_ hσy7 ?_ ?_ ?_
@@ -186,10 +187,10 @@ theorem false_of_three_fix_of_not_mem (hPump : Sol78.AlternatingPumpUpInput)
   · intro b hb
     have hbc : (b : Perm (Fin r)) * ρ ⟨a * j⁻¹, hyN⟩ = ρ ⟨a * j⁻¹, hyN⟩ * b := by
       have hd : (b : Perm (Fin r)).Disjoint σy := by
-        rw [Perm.disjoint_iff_disjoint_support]
+        rw [Perm.disjoint_iff_disjoint_supportFinset]
         exact Finset.disjoint_of_subset_left (mem_fixAlt.mp hb) disjoint_compl_left
       exact hd.commute.eq
-    obtain ⟨x, hxy, hxb⟩ := hρ.exists_lift_of_two hyN (isPGroup_zpowers_of_mul_self hy2) hbc
+    obtain ⟨x, hxy, hxb⟩ := hρ.exists_lift_of_two hyN (isPGroup_two_zpowers_of_mul_self hy2) hbc
     have hxρ : ρ ⟨x, le_normalizer x.2⟩ = (b : Perm (Fin r)) := by
       rw [hρ.apply_of_mem (by omega) x, hxb]
     have hxH : (x : X) ∈ H :=

@@ -26,11 +26,6 @@ private theorem card_le_of_isSylowOf_of_isPGroup {p : ℕ} (hp : p.Prime) {P K R
   rw [hk, hP.card_eq]
   exact Nat.pow_le_pow_right hp.pos hkle
 
-omit [Finite X] in
-private theorem card_conjugate_eq_card (A : Subgroup X) (g : X) :
-    Nat.card (conjugate A g) = Nat.card A :=
-  Subgroup.card_map_of_injective (MulAut.conj g⁻¹).injective
-
 theorem IsProductDisconnected.card_le_of_two_le_ncard_omegaFix (h : IsProductDisconnected Z M)
     (hD : DoublyTransitive M) {p : ℕ} (hp : p.Prime) {β : Subgroup X} (hβ : β ∈ omega M)
     (hβM : β ≠ M) {P : Subgroup X} (hP : ABGLocalTools.IsSylowOf p P (M ⊓ β)) {R : Subgroup X}
@@ -53,13 +48,13 @@ theorem IsProductDisconnected.card_le_of_two_le_ncard_omegaFix (h : IsProductDis
   obtain ⟨m, hm, hmβ⟩ := h.exists_mem_conjugate_of_doublyTransitive hD hβ hεΩ hβM hεM
   have hle : conjugate (conjugate R g) m⁻¹ ≤ M ⊓ β := by
     intro x hx
-    have h1 : m⁻¹ * x * m⁻¹⁻¹ ∈ conjugate R g := mem_conjugate_iff.mp hx
+    have h1 : m⁻¹ * x * m⁻¹⁻¹ ∈ conjugate R g := Bender.mem_conjugate_iff_mul_inv.mp hx
     have h2 : m⁻¹ * x * m⁻¹⁻¹ ∈ M ⊓ conjugate β m := by
       rw [hmβ]
       exact le_inf hR'M hR'ε h1
     obtain ⟨h3, h4⟩ := Subgroup.mem_inf.mp h2
     have h5 : x ∈ β := by
-      have := mem_conjugate_iff.mp h4
+      have := Bender.mem_conjugate_iff_mul_inv.mp h4
       have e : m * (m⁻¹ * x * m⁻¹⁻¹) * m⁻¹ = x := by group
       rwa [e] at this
     have h6 : x ∈ M := by
@@ -69,7 +64,7 @@ theorem IsProductDisconnected.card_le_of_two_le_ncard_omegaFix (h : IsProductDis
     exact Subgroup.mem_inf.mpr ⟨h6, h5⟩
   have hRp : IsPGroup p (conjugate (conjugate R g) m⁻¹) := (hR.map _).map _
   have := card_le_of_isSylowOf_of_isPGroup hp hP hle hRp
-  rwa [card_conjugate_eq_card, card_conjugate_eq_card] at this
+  rwa [GLS.Stage1.Thm3.Sec8.conjugate_card, GLS.Stage1.Thm3.Sec8.conjugate_card] at this
 
 theorem IsProductDisconnected.maximal_prop52Cond (hZ : IsInvariantInvolutionSet Z)
     (h : IsProductDisconnected Z M) (hD : DoublyTransitive M) {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)

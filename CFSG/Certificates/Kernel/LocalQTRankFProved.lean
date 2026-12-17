@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.LocalQTEnumFProved
 public import CFSG.Certificates.Kernel.LocalQTRankCheckProved
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.Defs
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -12,18 +14,7 @@ open CFSG.KC.Ord CFSG.KC.LQT.S CFSG.KC.LQT.L CFSG.KC.LQT.PW CFSG.KC.LQT.BC
 open CFSG.KC.LQT.PP CFSG.KC.LQT.BW CFSG.KC.LQT.RW
 open CFSG.KC.LQT.BW.Pf CFSG.KC.LQT.BW.Cl CFSG.KC.LQT.RW.Pf CFSG.KC.LQT.RF.Pf
 open CFSG.QuasithinUnique.K1.SporadicPerm CFSG.QuasithinUnique.Lin2
-open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff beq_iff blt_iff letB_eq)
-
-theorem allL_ltW {W : Nat} {l : List Nat}
-    (h : allL l (fun x => Nat.blt x (Nat.shiftLeft 1 W)) = true) : ∀ x ∈ l, x < 2 ^ W := by
-  rw [allL_eq, List.all_eq_true] at h
-  intro x hx
-  have := h x hx
-  rw [Nat.blt_eq] at this
-  have e : Nat.shiftLeft 1 W = 2 ^ W := by
-    change 1 <<< W = 2 ^ W
-    rw [Nat.shiftLeft_eq, Nat.one_mul]
-  rwa [e] at this
+open CFSG.KC.LQT.P (letB impB allL anyL orB_iff andB_iff notB_iff impB_iff)
 
 theorem rankF_sound_proved {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (ta tb : List Nat)
     (prog qp : List (Nat × Nat)) (d k fuel dd zi K L : Nat)
@@ -36,7 +27,7 @@ theorem rankF_sound_proved {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (ta tb : Lis
         (qp.map fun p => (slpTabsA ta.toArray tb.toArray prog)[p.2]!) fuel).2.1
       (bfsEnumB n (List.range n) (qp.map fun p => (slpTabsA ta.toArray tb.toArray prog)[p.1]!)
         (qp.map fun p => (slpTabsA ta.toArray tb.toArray prog)[p.2]!) fuel).2.2 k := by
-  rw [rankFH, andB_eq, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true,
+  rw [rankFH, Misc.E6Std.andB_eq', Misc.E6Std.andB_eq', Misc.E6Std.andB_eq', Bool.and_eq_true, Bool.and_eq_true,
     Bool.and_eq_true] at h
   obtain ⟨hta, htb, hso, hR⟩ := h
   obtain ⟨hlen, hrep⟩ := slpW_rep hw hta htb hso
@@ -44,21 +35,21 @@ theorem rankF_sound_proved {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (ta tb : Lis
   generalize slpTabsA ta.toArray tb.toArray prog = T at hlen hrep ⊢
   generalize slpW n w (codeK w ta) (codeK w tb) prog = R at hlen hrep hR hp
   dsimp only at hR hp
-  rw [andB_eq, Bool.and_eq_true] at hR
+  rw [Misc.E6Std.andB_eq', Bool.and_eq_true] at hR
   obtain ⟨hqp, hEF⟩ := hR
   simp only [allBs_cons, allBs_nil, Bool.and_true, Bool.and_eq_true] at hEF
   obtain ⟨hnil, hfuel, hk, hpar, hcl, hzi, hz0, hzz, hcen, hcov⟩ := hEF
   have hqp' : qpW n w (List.range n) R qp = true := by
-    rw [qpW, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true] at hqp ⊢
+    rw [qpW, Misc.E6Std.andB_eq', Misc.E6Std.andB_eq', Bool.and_eq_true, Bool.and_eq_true] at hqp ⊢
     refine ⟨hqp.1, hqp.2.1, ?_⟩
     rw [allL_eq, List.all_eq_true]
     intro b hb
-    exact P.blt_iff.2 (List.mem_range.1 hb)
+    exact blt_eq_true.2 (List.mem_range.1 hb)
   have hq1 : ∀ p ∈ qp, p.1 < T.size ∧ p.2 < T.size := by
-    rw [qpW, andB_eq, Bool.and_eq_true, allA_eq, List.all_eq_true] at hqp
+    rw [qpW, Misc.E6Std.andB_eq', Bool.and_eq_true, allA_eq, List.all_eq_true] at hqp
     intro p hp
     have := hqp.1 p hp
-    rw [andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.blt_eq, hlen] at this
+    rw [Misc.E6Std.andB_eq', Bool.and_eq_true, Nat.blt_eq, Nat.blt_eq, hlen] at this
     exact this
   set G := qp.map fun p => T[p.1]! with hGdef
   set Gp := qp.map fun p => (nodeK R p.1, T[p.1]!) with hGpdef
@@ -127,9 +118,9 @@ theorem rankF_sound_proved {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (ta tb : Lis
   rw [lenA_eq] at hzz hcen hcov hp
   rw [hcnt, hcntX] at hzi hcen hcov hp
   have hparlt : ∀ x ∈ EW.1.par.reverse, x < 2 ^ W := fun x hx =>
-    allL_ltW (hparE ▸ hpar) x (List.mem_reverse.1 hx)
+    RB.Pf.allL_lt (hparE ▸ hpar) x (List.mem_reverse.1 hx)
   have hcllt : ∀ x ∈ EW.1.cl.reverse, x < 2 ^ W := fun x hx =>
-    allL_ltW (hclE ▸ hcl) x (List.mem_reverse.1 hx)
+    RB.Pf.allL_lt (hclE ▸ hcl) x (List.mem_reverse.1 hx)
   have hmF : ∀ i k', mulF W qp.length EF i k' =
       mulG (imgW W (codeK W EW.1.par.reverse)) (imgW W (codeK W EW.1.cl.reverse)) qp.length
         (qp.length + qp.length) X.1.size i k' := by
@@ -161,14 +152,14 @@ theorem rankF_sound_proved {n w : Nat} (hw : n ≤ 2 ^ w) (W : Nat) (ta tb : Lis
   apply rankCheck_of_parts (zi := zi) (K := K) (L := L) (g := qp.length) (gi := qp.length)
     (par := X.2.1) (cl := X.2.2) (mul := mulF W qp.length EF)
     (fun i hi k hk => by rw [hmF, (hmul i k hi hk).1]; exact ⟨rfl, (hmul i k hi hk).2⟩)
-  · exact P.blt_iff.1 hzi
-  · rw [notB_eq, Bool.not_eq_true', ← Bool.not_eq_true] at hz0
-    exact fun e => hz0 (P.beq_iff.2 e)
-  · exact P.beq_iff.1 hzz
+  · exact blt_eq_true.1 hzi
+  · rw [Cov.Parse.notB_eq', Bool.not_eq_true', ← Bool.not_eq_true] at hz0
+    exact fun e => hz0 (beq_eq_true.2 e)
+  · exact beq_eq_true.1 hzz
   · intro i hi
     have := allR_true hcen i hi
     rw [Nat.zero_add] at this
-    exact P.beq_iff.1 this
+    exact beq_eq_true.1 this
   · rw [lenA_eq] at hcov
     exact Nat.le_of_ble_eq_true hcov
   · exact hp

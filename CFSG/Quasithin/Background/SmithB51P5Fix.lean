@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.B5Basic
 public import CFSG.Quasithin.Background.P3G2Zorn
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -72,24 +73,6 @@ theorem symDn_facts (m : ℕ) (hm5 : 5 ≤ m) (hm8 : m ≤ 8) :
       G6.permAct m (c3 m hm5) (x03 m) * (x03 m)⁻¹ ≠ G6.allOnes m := by
   interval_cases m <;> decide +revert
 
-theorem mem_zpowers_of_sq {M : Type*} [Group M] {a x : M} (ha : a ^ 2 = 1)
-    (hx : x ∈ Subgroup.zpowers a) : x = 1 ∨ x = a := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-  have h2 : a ^ (2 : ℤ) = 1 := by rw [zpow_ofNat]; exact ha
-  rw [zpow_eq_zpow_emod k h2]
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left
-    rw [h0, zpow_zero]
-  · right
-    rw [h1, zpow_one]
-
-theorem allOnes_sq (m : ℕ) : G6.allOnes m ^ 2 = 1 := by
-  apply Multiplicative.toAdd.injective
-  rw [toAdd_pow, toAdd_one]
-  funext i
-  simp [G6.allOnes]
-  decide
-
 theorem exists_order_three_of_symDn {V : Type} [CommGroup V] {H : Subgroup (MulAut V)}
     {U Z : Subgroup V} {m : ℕ} (hm5 : 5 ≤ m) (hm8 : m ≤ 8) (hS : SymmetricNatural H U Z m) :
     ∃ g ∈ H, g ^ 3 = 1 ∧ (∃ s ∈ U, s ∉ Z ∧ g s * s⁻¹ ∈ Z) ∧ ∃ s ∈ U, g s * s⁻¹ ∉ Z := by
@@ -97,7 +80,7 @@ theorem exists_order_three_of_symDn {V : Type} [CommGroup V] {H : Subgroup (MulA
   obtain ⟨h3, h34c, h34f, h34a, h34b, h03c, h03a, h03b⟩ := symDn_facts m hm5 hm8
   have hker : ∀ x : G6.PermMod m, x ≠ 1 → x ≠ G6.allOnes m → x ∉ (FFModel.symDn m).ker := by
     intro x hx1 hx2 hx
-    rcases mem_zpowers_of_sq (allOnes_sq m) hx.1 with h | h
+    rcases mem_zpowers_of_sq (LocalAnalysis.UniquenessCase.PartTwo.allOnes_sq m) hx.1 with h | h
     · exact hx1 h
     · exact hx2 h
   refine ⟨((π (c3 m hm5) : ↥H) : MulAut V), (π (c3 m hm5)).2, ?_, ?_, ?_⟩

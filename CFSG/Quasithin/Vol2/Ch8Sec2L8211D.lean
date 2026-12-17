@@ -121,19 +121,13 @@ theorem eq_one_of_commute_L22 {σ : Equiv.Perm (Fin 24)} (hσ : σ ∈ mog22plus
     rw [← hs]
     exact hσ.1
 
-theorem L22_le_mog22 : L22 ≤ mog22 := by
-  rw [L22, Subgroup.closure_le]
-  rintro _ (rfl | rfl)
-  · exact lX_mem
-  · exact lY_mem
-
 theorem eq_one_of_commute_imgC_L22
     {q : MulAut W10} (hq : q ∈ (rhoC10 mog22plus le_rfl).range)
     (hc : ∀ p ∈ imgC L22, p * q = q * p) : q = 1 := by
   obtain ⟨⟨σ, hσ⟩, rfl⟩ := hq
   have hσ1 : σ = 1 := by
     refine eq_one_of_commute_L22 hσ fun g hg => ?_
-    have hg22 : g ∈ mog22 := L22_le_mog22 hg
+    have hg22 : g ∈ mog22 := CFSG.Quasithin.H.Code22.L22_le hg
     have hp : rhoC10 mog22plus le_rfl ⟨g, mog22_le_mog22plus hg22⟩ ∈ imgC L22 :=
       ⟨⟨g, hg22⟩, Subgroup.mem_subgroupOf.2 hg, MulEquiv.ext fun _ => rfl⟩
     have h1 := hc _ hp

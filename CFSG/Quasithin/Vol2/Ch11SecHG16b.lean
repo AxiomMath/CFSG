@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.AutOnFixV
 public import CFSG.Quasithin.Vol2.Ch11SecHG16
 public import CFSG.Quasithin.Vol2.Ch11SecHSchur2
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
@@ -80,7 +82,7 @@ theorem exists_two_natural (i : Inp32) [IsMulCommutative ↥(fsuV T I)]
     rw [eq_top_iff]
     rintro u -
     obtain ⟨b, hb, b', hb', hu⟩ := (d.mem_P_iff i).mp u.2
-    obtain ⟨k, hk, t, ht, hkt⟩ := (B19Aux.mem_sup_iff_of_le_normalizer
+    obtain ⟨k, hk, t, ht, hkt⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer'
       (d.c.s.T_le.trans (le_normalizer_oTwoUpper H))).mp (d.c.s.sup_eq.ge (H.inv_mem d.c.hH))
     have hb₁ : h * b' * h⁻¹ ∈ bOf T I H := mem_conjSubgroup_iff.mp hb'
     have hb₀ : t * (h * b' * h⁻¹) * t⁻¹ ∈ bOf T I H := by
@@ -105,7 +107,7 @@ theorem exists_two_natural (i : Inp32) [IsMulCommutative ↥(fsuV T I)]
           (conjAct (pOf T I H h) ⟨k, hkN⟩).toMonoidHom := ⟨⟨_, hb₀P⟩, (hfixR _).mpr hb₀, rfl⟩
     have hueq : u = ⟨b, hbP⟩ * conjAct (pOf T I H h) ⟨k, hkN⟩ ⟨_, hb₀P⟩ := by
       apply Subtype.ext
-      rw [Subgroup.coe_mul, conjAct_apply_coe, hu]
+      rw [Subgroup.coe_mul, M22F.conjAct_apply_m22f, hu]
       exact congrArg (b * ·) hb'eq
     rw [hueq]
     exact Subgroup.mul_mem _
@@ -118,24 +120,24 @@ theorem exists_two_natural (i : Inp32) [IsMulCommutative ↥(fsuV T I)]
     have hvB : (z : G) ∉ bOf T I H := by
       intro hvB
       apply hr
-      refine (conjAct_eq_one_iff _ _).mpr ?_
+      refine (U3.GC137.conjAct_eq_one_iff_gc _ _).mpr ?_
       rw [Subgroup.mem_centralizer_iff]
       intro p hp
-      exact comm_of_isElemAbelian hPab hp (Subgroup.mem_sup_left hvB)
+      exact ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian hPab hp (Subgroup.mem_sup_left hvB)
     ext u
     rw [hfixR]
     constructor
     · intro hu
       have h2 := congrArg Subtype.val (hu _ (Subgroup.mem_zpowers _))
-      rw [conjAct_apply_coe] at h2
+      rw [M22F.conjAct_apply_m22f] at h2
       exact d.mem_B_of_comm i hF hπ hvV hvB u.2 (by
         calc (z : G) * u = (z * u * (z : G)⁻¹) * z := by group
           _ = u * z := by rw [h2])
     · intro hu x hx
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-      refine zpow_apply_eq_of_apply_eq' ?_ k
+      refine zpow_apply_eq_self ?_ k
       apply Subtype.ext
-      rw [conjAct_apply_coe, comm_of_isElemAbelian (SecA.isElemAbelian_fsuV d.c.s.hyp) hvV
+      rw [M22F.conjAct_apply_m22f, ClassicalInvolution.Generic.DeltaClosure.comm_of_mem_elemAbelian (SecA.isElemAbelian_fsuV d.c.s.hyp) hvV
         ((inf_le_left : bOf T I H ≤ fsuV T I) hu), mul_inv_cancel_right]
   have hfixGm : fixV (autOn (oTwoUpper H) (pOf T I H h)) = ⊥ := by
     rw [eq_bot_iff]

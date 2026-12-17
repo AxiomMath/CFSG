@@ -3,6 +3,7 @@ module
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.HardMathSupport.Solomon.Coordinator.C25Bar1
 public import CFSG.LocalAnalysis.SectionRank.SQT
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
 
 public section
 
@@ -14,10 +15,6 @@ open CFSG.Open CFSG.LocalAnalysis.GLTheoremB CFSG.HardMathSupport.Solomon.Unique
 section Ranks
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem c25_isPGroup_of_elemAbelian {E : Subgroup G} (hE : IsElemAbelian 3 E) : IsPGroup 3 ↥E :=
-  CFSG.Open.IsElemAbelian.isPGroup hE
 
 theorem c25_pRank_eq {E : Subgroup G} (hE : IsElemAbelian 3 E) {k : ℕ}
     (hk : Nat.card E = 3 ^ k) : CFSG.pRank 3 ↥E = k := by
@@ -31,18 +28,6 @@ theorem c25_pRank_eq {E : Subgroup G} (hE : IsElemAbelian 3 E) {k : ℕ}
       exact hE.1.is_comm.comm a.1 b.1
     · exact Subtype.ext (by simpa using hE.2 x x.2)
   · rw [Subgroup.card_top, hk]
-
-omit [Finite G] in
-theorem c25_isElemAbelian_map {H : Type*} [Group H] (f : G →* H) {E : Subgroup G}
-    (hE : IsElemAbelian 3 E) : IsElemAbelian 3 (E.map f) := CFSG.Open.IsElemAbelian.map hE _
-
-omit [Finite G] in
-theorem c25_isElemAbelian_subgroupOf {E : Subgroup G} (N : Subgroup G) (hE : IsElemAbelian 3 E) :
-    IsElemAbelian 3 (E.subgroupOf N) := CFSG.Open.IsElemAbelian.subgroupOf hE N
-
-omit [Finite G] in
-theorem c25_isElemAbelian_mono {E F : Subgroup G} (h : E ≤ F) (hF : IsElemAbelian 3 F) :
-    IsElemAbelian 3 E := CFSG.Open.IsElemAbelian.mono hF h
 
 end Ranks
 
@@ -90,7 +75,7 @@ theorem c25_exists_sub {K B : Subgroup G} (hBel : IsElemAbelian 3 B)
       obtain ⟨b, rfl⟩ := hsr
       refine ⟨Subgroup.inclusion hBN b, Subgroup.mem_subgroupOf.2 ⟨b, hs, rfl⟩, rfl⟩
   ·
-    have hEel : IsElemAbelian 3 E := c25_isElemAbelian_mono hEB' hBel
+    have hEel : IsElemAbelian 3 E := Lang.E6Descent.isElemAbelian_mono hEB' hBel
     obtain ⟨m, hm⟩ := (c25_isPGroup_of_elemAbelian hBel).exists_card_eq
     obtain ⟨e, he⟩ := (c25_isPGroup_of_elemAbelian hEel).exists_card_eq
     have hcardE : Nat.card E = Nat.card EB := Subgroup.card_map_of_injective B.subtype_injective
@@ -146,7 +131,7 @@ theorem c25_transfer {K B : Subgroup G} (hBel : IsElemAbelian 3 B)
         barX 3 K Γ := by
     refine iSup₂_le fun S hS => ?_
     obtain ⟨E, hEB, hES, hrk⟩ := c25_exists_sub hBel hBN hS.1 hS.2
-    have hE3 : IsPGroup 3 ↥E := c25_isPGroup_of_elemAbelian (c25_isElemAbelian_mono hEB hBel)
+    have hE3 : IsPGroup 3 ↥E := c25_isPGroup_of_elemAbelian (Lang.E6Descent.isElemAbelian_mono hEB hBel)
     have hEN : E ≤ Subgroup.normalizer (K : Set G) := hEB.trans hBN
     rw [← hES, ← c25_barX_centralizer hEN hE3]
     refine (hτσ E hEB).trans (barX_mono 3 ?_)

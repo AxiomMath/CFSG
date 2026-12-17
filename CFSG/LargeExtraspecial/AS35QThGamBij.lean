@@ -74,7 +74,7 @@ theorem psiC_injective : Function.Injective psiC := by
 theorem bMat_mulVec (g : SUid frob (3 + 2)) (z : Fin 3 → K) :
     bMat g *ᵥ z = π 3 (g • ι 3 z) := by
   rw [bMat, LinearMap.toMatrix'_mulVec, LinearMap.comp_apply, LinearMap.comp_apply,
-    Matrix.toLin'_apply, smul_def]
+    Matrix.toLin'_apply', Matrix.mulVecLin_apply, smul_def]
 
 theorem herm_v₀_smul_ι {g : SUid frob (3 + 2)} {c : K} (hc : c ≠ 0)
     (hg : g • v₀ 3 = c • v₀ 3) (z : Fin 3 → K) : herm frob (v₀ 3) (g • ι 3 z) = 0 := by
@@ -124,7 +124,7 @@ theorem exists_PsiS_eq {g : SUid frob (3 + 2)} {c : K} (hc : c ≠ 0)
   set A : GU3 := toGU3 (δ⁻¹ • B) (unitary_smul hB hfδ) with hAdef
   have hgmA : gm A = δ⁻¹ • B := rfl
   have hdetA : (gm A).det = δ := by
-    rw [hgmA, Matrix.det_smul, Fintype.card_fin, inv_pow, pow_three_K hδ0, inv_one, one_mul]
+    rw [hgmA, Matrix.det_smul, Fintype.card_fin, inv_pow, LocalAnalysis.RankThreeTheoremC.uni_cube hδ0, inv_one, one_mul]
   set g₁ := g * Lsu A⁻¹ with hg₁
   set c₁ := δ⁻¹ * c with hc₁
   have hc₁0 : c₁ ≠ 0 := mul_ne_zero (inv_ne_zero hδ0) hc

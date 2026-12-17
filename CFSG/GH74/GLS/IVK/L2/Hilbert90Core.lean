@@ -63,10 +63,6 @@ theorem tr_smul (σ : F ≃+* F) (A : Matrix (Fin 2) (Fin 2) F) (r : ℕ) (a : F
     tr σ A r (a • w) = ∑ i ∈ Finset.range r, (σ ^ i) a • (Ai σ A i).mulVec (sv σ i w) := by
   simp only [tr, sv_smul, Matrix.mulVec_smul]
 
-theorem sigma_pow_linearIndependent (σ : F ≃+* F) (r : ℕ) (hr : orderOf σ = r) :
-    LinearIndependent F (fun i : Fin r => ((fun u : Fˣ => (σ ^ (i : ℕ)) (u : F)) : Fˣ → F)) :=
-  HardMathSupport.Foote.ModuleExclusions.sigma_pow_linearIndependent σ r hr
-
 theorem span_tr (σ : F ≃+* F) (A : Matrix (Fin 2) (Fin 2) F) (r : ℕ) (hr : orderOf σ = r)
     (hr0 : 0 < r) : Submodule.span F (Set.range (tr σ A r)) = ⊤ := by
   have h : tr σ A r = HardMathSupport.Foote.ModuleExclusions.tr σ A r := funext (tr_eq σ A r)
@@ -77,9 +73,6 @@ theorem speiser (σ : F ≃+* F) (A : Matrix (Fin 2) (Fin 2) F) (r : ℕ) (hr : 
     (hr0 : 0 < r) (hA : Ai σ A r = 1) :
     ∃ B : Matrix (Fin 2) (Fin 2) F, B.det ≠ 0 ∧ A * B.map σ = B :=
   HardMathSupport.Foote.ModuleExclusions.speiser σ A r hr hr0 (by rwa [← Ai_eq])
-
-theorem pow_succ_apply (σ : F ≃+* F) (n : ℕ) (x : F) : (σ ^ (n + 1)) x = σ ((σ ^ n) x) :=
-  HardMathSupport.Foote.ModuleExclusions.pow_succ_apply σ n x
 
 theorem Ai_succ_right (σ : F ≃+* F) (A : Matrix (Fin 2) (Fin 2) F) (n : ℕ) :
     Ai σ A (n + 1) = Ai σ A n * A.map (σ ^ n) := by
@@ -95,20 +88,6 @@ theorem det_Ai_ne_zero (σ : F ≃+* F) (A : Matrix (Fin 2) (Fin 2) F) (hA : A.d
     (Ai σ A n).det ≠ 0 := by
   rw [Ai_eq]
   exact HardMathSupport.Foote.ModuleExclusions.det_Ai_ne_zero σ A hA n
-
-theorem prod_pow_eq_norm [Finite F] (σ : F ≃+* F) (x : F) :
-    ∏ i ∈ Finset.range (orderOf σ), (σ ^ i) x =
-      algebraMap (FixedPoints.subfield (Subgroup.zpowers σ) F) F
-        (Algebra.norm (FixedPoints.subfield (Subgroup.zpowers σ) F) x) :=
-  HardMathSupport.Foote.ModuleExclusions.prod_pow_eq_norm σ x
-
-theorem mem_fixedPoints_subfield_of_apply_eq (σ : F ≃+* F) (x : F) (h : σ x = x) :
-    x ∈ FixedPoints.subfield (Subgroup.zpowers σ) F :=
-  HardMathSupport.Foote.ModuleExclusions.mem_fixedPoints_subfield_of_apply_eq σ x h
-
-theorem exists_prod_pow_eq [Finite F] (σ : F ≃+* F) (c : F) (hc : σ c = c) (hc0 : c ≠ 0) :
-    ∃ l : F, l ≠ 0 ∧ ∏ i ∈ Finset.range (orderOf σ), (σ ^ i) l = c :=
-  HardMathSupport.Foote.ModuleExclusions.exists_prod_pow_eq σ c hc hc0
 
 theorem hilbert90_matrix [Finite F] (σ : F ≃+* F) (A : Matrix (Fin 2) (Fin 2) F) (hA : A.det ≠ 0)
     (c : F) (hc : Ai σ A (orderOf σ) = c • (1 : Matrix (Fin 2) (Fin 2) F)) :

@@ -12,8 +12,8 @@ open Equiv CFSG.Sporadic.Th CFSG.Sporadic.Th.Native
 open CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.Native
 open CFSG.EvenSporadicStandard.TwoFi22 (nonempty_mulEquiv_of_unique unique_double_cover_R332)
 open CFSG.Certificates.CosetEnumeration (evalWord)
-open CFSG.YGroups (YGroup yGen yModelHom yModelHom_yGen range_yModelHom evalWord_congr
-  closure_yGen injective_and_card_of_model)
+open CFSG.YGroups (YGroup yGen yModelHom yModelHom_yGen range_yModelHom closure_yGen
+  injective_and_card_of_model)
 open CFSG.Sporadic.Recognition.Fi22Multiplier (R332 F332 F332_eq f332Word card_R332_le)
 open CFSG.Sporadic.Recognition.YCover (quotMk quotMk_surjective map_evalWord')
 open CFSG.Sporadic.Fi23 (J d Cd center_C card_center_C commutator_C quotCenterEquiv d_zpow)
@@ -32,7 +32,7 @@ theorem y332Hom_evalWord
     (w : List ℕ) (hw : ∀ c ∈ w, c < 9) :
     y332Hom (evalWord (yGen 3 3 2) w) = evalWord y332Perm w := by
   rw [map_evalWord' y332Hom]
-  exact evalWord_congr fun c hc => y332Hom_yGen (hw c hc)
+  exact KC.B433Alt.omS_evalWord_congr fun c hc => y332Hom_yGen (hw c hc)
 
 theorem y332Hom_F332 :
     y332Hom F332 = 1 := by

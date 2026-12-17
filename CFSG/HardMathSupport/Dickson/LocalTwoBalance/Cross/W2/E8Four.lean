@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.E8FourAux.Se
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.ExcInnerE8FourFiveSmall
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialOuterQ3
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.CentralizerTrivialOuterT
+import CFSG.Shared.HardMathSupport.Timmesfeld.LangTorus.BigAnyClassTriQuad
 
 public section
 

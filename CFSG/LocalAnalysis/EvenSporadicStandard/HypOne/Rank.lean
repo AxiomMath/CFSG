@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.LargeEvenClassification.CommutingElementaryProduct
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Finkelstein77.Corollary
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -48,36 +49,13 @@ theorem rowData_of_hasElemAbelianEight {Y : Type*} [Group Y] [Finite Y] (hI : Hy
   obtain ⟨E, hE, hcard⟩ := h
   exact Finkelstein77.RowData.of_elemAbelian_eight hI E hE hcard
 
-theorem eq_one_or_eq_of_mem_zpowers_sq {G : Type*} [Group G] {y g : G} (hy : y ^ 2 = 1)
-    (hg : g ∈ zpowers y) : g = 1 ∨ g = y := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hg
-  have hy' : y ^ (2 : ℤ) = 1 := by rw [zpow_two, ← sq, hy]
-  have hk : y ^ k = y ^ (k % 2) := by
-    conv_lhs => rw [← Int.mul_ediv_add_emod k 2]
-    rw [zpow_add, zpow_mul, hy', one_zpow, one_mul]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [hk, h, zpow_zero]
-  · right
-    rw [hk, h, zpow_one]
-
 theorem isElemAbelian_zpowers_of_orderOf_eq_two {G : Type*} [Group G] {y : G}
     (hy : orderOf y = 2) : IsElemAbelian 2 (zpowers y) ∧ Nat.card (zpowers y) = 2 ^ 1 := by
   have hy2 : y ^ 2 = 1 := by rw [← hy]; exact pow_orderOf_eq_one y
   refine ⟨⟨inferInstance, fun g hg => ?_⟩, by rw [Nat.card_zpowers, hy, pow_one]⟩
-  rcases eq_one_or_eq_of_mem_zpowers_sq hy2 hg with h | h
+  rcases mem_zpowers_of_sq hy2 hg with h | h
   · rw [h, one_pow]
   · rw [h, hy2]
-
-private theorem sq_eq_one_of_orderOf_eq_two {G : Type*} [Group G] {y : G} (hy : orderOf y = 2) :
-    y * y = 1 := by
-  rw [← sq, ← hy]
-  exact pow_orderOf_eq_one y
-
-private theorem ne_one_of_orderOf_eq_two {G : Type*} [Group G] {y : G} (hy : orderOf y = 2) :
-    y ≠ 1 := fun h => by
-  rw [h, orderOf_one] at hy
-  omega
 
 theorem exists_elemAbelian_eight {G : Type*} [Group G] [Finite G] (a b c : G)
     (hab : a * b = b * a) (hac : a * c = c * a) (hbc : b * c = c * b)
@@ -87,13 +65,13 @@ theorem exists_elemAbelian_eight {G : Type*} [Group G] [Finite G] (a b c : G)
     ∃ E : Subgroup G, E ≤ zpowers a ⊔ zpowers b ⊔ zpowers c ∧ IsElemAbelian 2 E ∧
       Nat.card E = 8 := by
   classical
-  have ha2 := sq_eq_one_of_orderOf_eq_two ha
-  have hb2 := sq_eq_one_of_orderOf_eq_two hb
-  have hc2 := sq_eq_one_of_orderOf_eq_two hc
-  have ha1 := ne_one_of_orderOf_eq_two ha
-  have hb1 := ne_one_of_orderOf_eq_two hb
-  have hc1 := ne_one_of_orderOf_eq_two hc
-  have hab1 := ne_one_of_orderOf_eq_two hab2
+  have ha2 := Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf ha
+  have hb2 := Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hb
+  have hc2 := Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hc
+  have ha1 := GH74.GLS.Stage4.Q9.ne_one_of_orderOf_eq_two ha
+  have hb1 := GH74.GLS.Stage4.Q9.ne_one_of_orderOf_eq_two hb
+  have hc1 := GH74.GLS.Stage4.Q9.ne_one_of_orderOf_eq_two hc
+  have hab1 := GH74.GLS.Stage4.Q9.ne_one_of_orderOf_eq_two hab2
   have ha2' : a ^ 2 = 1 := by rw [sq]; exact ha2
   have hb2' : b ^ 2 = 1 := by rw [sq]; exact hb2
   have hc2' : c ^ 2 = 1 := by rw [sq]; exact hc2
@@ -111,9 +89,9 @@ theorem exists_elemAbelian_eight {G : Type*} [Group G] [Finite G] (a b c : G)
   have hdisj : Disjoint (zpowers a) (zpowers b) := by
     rw [disjoint_iff, eq_bot_iff]
     rintro g ⟨hga, hgb⟩
-    rcases eq_one_or_eq_of_mem_zpowers_sq ha2' hga with h | h
+    rcases mem_zpowers_of_sq ha2' hga with h | h
     · exact mem_bot.mpr h
-    · rcases eq_one_or_eq_of_mem_zpowers_sq hb2' hgb with h' | h'
+    · rcases mem_zpowers_of_sq hb2' hgb with h' | h'
       · exact mem_bot.mpr h'
       · exact absurd (h.symm.trans h') hne_ab
   obtain ⟨V, hAV, hBV, hVe, hVc, hVle⟩ :=
@@ -156,7 +134,7 @@ theorem exists_elemAbelian_eight {G : Type*} [Group G] [Finite G] (a b c : G)
   have hdisj2 : Disjoint V (zpowers c) := by
     rw [disjoint_iff, eq_bot_iff]
     rintro g ⟨hgV, hgc⟩
-    rcases eq_one_or_eq_of_mem_zpowers_sq hc2' hgc with h | h
+    rcases mem_zpowers_of_sq hc2' hgc with h | h
     · exact mem_bot.mpr h
     · exfalso
       rw [h] at hgV

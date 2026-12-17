@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22K148NoExc
 import CFSG.LocalAnalysis.UniquenessCase.UC22K148IdL2b
 import CFSG.LocalAnalysis.UniquenessCase.UC22K148Sec
 import CFSG.Adapters.StatedPSLTwo
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -29,7 +30,7 @@ theorem commute_of_forall_apply_eq {L : Subgroup G} [IsSimpleGroup ↥L]
   have hZ : ∀ K : Subgroup G, CFSG.HardMathSupport.Meierfrankenfeld.GeneralFF.IsInvariant ρ K (⊥ : Submodule (ZMod 2) V) := fun _ _ _ v hv => by
     rw [(Submodule.mem_bot _).1 hv, map_zero]
     exact zero_mem _
-  obtain ⟨y, hy, hyf⟩ := IsConcreteLE.not_le_iff_exists.1 hnt
+  obtain ⟨y, hy, hyf⟩ := not_le_iff_exists_mem_notMem.1 hnt
   obtain ⟨l, hl, hly⟩ : ∃ l ∈ L, ρ l y ≠ y := by
     by_contra h
     exact hyf (mem_fixSub.2 fun l hl => Classical.byContradiction fun hne => h ⟨l, hl, hne⟩)
@@ -163,7 +164,7 @@ theorem factorData_of_mulEquiv_perm_five [Finite G] [Finite V] (hρ : Function.I
   rcases component_dichotomy hρ hH hAcomp (hshape A hAcomp) with
     ⟨hin, -⟩ | ⟨hZ, a, ha2, haN, haL, hS5⟩
   · exfalso
-    obtain ⟨g, hgH, hgA⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hQH fun h => by
+    obtain ⟨g, hgH, hgA⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hQH fun h => by
       rw [h] at hA60
       omega)
     obtain ⟨l, hl, hgl⟩ := hin g

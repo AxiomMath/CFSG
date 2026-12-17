@@ -13,28 +13,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.H1420
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4
 open CFSG.HardMathSupport.Solomon.Coordinator (LieOrderBridge sporOrd)
 
-private theorem not_chev_odd_of_card (hb : LieOrderBridge) {T : Type} [Group T] [Finite T]
-    {N : ℕ} (hT : Nat.card T = N) (hN0 : 0 < N)
-    (hN : ∀ q ∈ N.primeFactorsList, q ≠ 2 → q ^ (3 * N.primeFactorsList.count q) ≤ N)
-    (h3 : N ≠ 360 ∧ N ≠ 504 ∧ N ≠ 25920) (h5 : N ≠ 60) {q : ℕ} (hq : q.Prime)
-    (hq2 : q ≠ 2) : ¬ IsChevSimple q T := by
-  set a := N.factorization q
-  have hm : q ^ a * (N / q ^ a) = N := Nat.ordProj_mul_ordCompl_eq_self N q
-  refine I1416QRows.not_isChevSimple_of_card hb hq hq2 (hT.trans hm.symm)
-    (Nat.not_dvd_ordCompl hq hN0.ne') ?_ (fun _ => by rw [hm]; exact h3)
-    (fun _ => by rw [hm]; exact h5)
-  by_cases hqN : q ∣ N
-  · have hk := hN q ((Nat.mem_primeFactorsList hN0.ne').2 ⟨hq, hqN⟩) hq2
-    rw [Nat.primeFactorsList_count_eq] at hk
-    have : q ^ a * q ^ (2 * a) ≤ q ^ a * (N / q ^ a) := by
-      rw [hm, ← pow_add]
-      calc q ^ (a + 2 * a) = q ^ (3 * a) := by ring_nf
-        _ ≤ N := hk
-    exact Nat.le_of_mul_le_mul_left this (pow_pos hq.pos a)
-  · have ha : a = 0 := Nat.factorization_eq_zero_of_not_dvd hqN
-    simp only [ha, mul_zero, pow_zero, Nat.div_one]
-    exact hN0
-
 private theorem fi24p_not_chev_of_prime (hb : LieOrderBridge) {T : Type} [Group T] [Finite T]
     (hT : Nat.card T = 1255205709190661721292800) {q : ℕ} (hq : q.Prime) :
     ¬ IsChevSimple q T := by

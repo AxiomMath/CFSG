@@ -7,6 +7,10 @@ import CFSG.RankThree.CentralCover.FourGroupWitness
 import CFSG.RankThree.PGroups.ZJCenterIntersection
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.GLBCoreNormalizer
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimLieGeneric
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_5
 
 public section
 
@@ -18,7 +22,7 @@ theorem three_le_pRank_of_central_of_exponent {K : Type} [Group K] [Finite K] {p
     (hp : p.Prime) {T Z : Subgroup K} (hZT : Z ≤ T)
     (hZc : Z ≤ Subgroup.centralizer (T : Set K)) (hZcard : Nat.card Z = p ^ 2)
     (hexp : ∀ u ∈ T, u ^ p = 1) (hTZ : ¬ T ≤ Z) : 3 ≤ Open.pRank p T := by
-  obtain ⟨v, hvT, hvZ⟩ := IsConcreteLE.not_le_iff_exists.mp hTZ
+  obtain ⟨v, hvT, hvZ⟩ := not_le_iff_exists_mem_notMem.mp hTZ
   have hv1 : v ≠ 1 := fun h => hvZ (h ▸ Z.one_mem)
   have : Fact p.Prime := ⟨hp⟩
   have hvo : orderOf v = p := orderOf_eq_prime (hexp v hvT) hv1
@@ -40,7 +44,7 @@ theorem three_le_pRank_of_central_of_exponent {K : Type} [Group K] [Finite K] {p
         Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [hpq, Nat.card_zpowers, hvo])
       exact hvZ ((heq ▸ inf_le_left : Subgroup.zpowers v ≤ Z) (Subgroup.mem_zpowers v))
   have hcard : Nat.card (Z ⊔ Subgroup.zpowers v : Subgroup K) = p ^ 3 := by
-    rw [CFSG.RankThree.CentralCover.card_sup_eq_mul_of_le_normalizer hle hdisj, hZcard,
+    rw [inv_card_sup hle hdisj, hZcard,
       Nat.card_zpowers, hvo]
     ring
   have hET : (Z ⊔ Subgroup.zpowers v : Subgroup K) ≤ T :=
@@ -104,7 +108,7 @@ theorem kFactOneLieBorelSolvable_of_torus (hTor : KFactOneLieTorus) :
   rw [heq]
   set N := Subgroup.normalizer ((T : Subgroup K) : Set K) with hN
   have hinj : Function.Injective (MulAut.conj : K →* MulAut K) :=
-    conj_injective_of_center_eq_bot (center_bot_of_simple_nonab hnab)
+    conj_injective_of_center_bot (GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab)
   have hA : Group.IsSolvable (N.map (MulAut.conj : K →* MulAut K)) := by
     refine hF.borel_solvable _ ?_
     rintro α ⟨x, hx, rfl⟩

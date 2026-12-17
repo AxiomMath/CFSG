@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4MF163U3S
 public import CFSG.GH74.GLS.IVK.Proofs2.Lemma41aU3
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -12,9 +13,6 @@ open CFSG.RankThree.PartTwo.KFacts CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher (glAut coe_glAut)
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
-
-theorem eq_one_of_sq_of_cube {c : K} (h2 : c ^ 2 = 1) (h3 : c ^ 3 = 1) : c = 1 := by
-  linear_combination h3 - c * h2
 
 theorem block_of_inv (hq : 2 < p ^ f) (h2 : (2 : K) ≠ 0) {b : MulAut (unitaryPSU h 3)}
     (hb2 : b * b = 1) {l : K} (hl : l ^ 2 = -1) (hlu : h.bar l * l = 1)
@@ -45,7 +43,7 @@ theorem block_of_inv (hq : 2 < p ^ f) (h2 : (2 : K) ≠ 0) {b : MulAut (unitaryP
     have htr := (MF163.trace_eq_of_conj hT).2
     simp [diagonal_mul_diagonal, Fin.sum_univ_three] at htr
     have hc2 : (c : K) ^ 2 = 1 := by linear_combination htr - 2 * (1 - (c : K) ^ 2) * hl
-    rw [eq_one_of_sq_of_cube hc2 hc3', one_smul] at hE
+    rw [fd_eq_one_of_sq_cube hc2 hc3', one_smul] at hE
     have hl1 : l ≠ -1 := fun h1 => h2 (by rw [h1] at hl; linear_combination hl)
     obtain ⟨z1, z2, z3, z4⟩ := MF163.block_of_commute_diag hl1 hE
     exact ⟨G, hb, z1, z2, z3, z4⟩
@@ -60,7 +58,7 @@ theorem block_of_inv (hq : 2 < p ^ f) (h2 : (2 : K) ≠ 0) {b : MulAut (unitaryP
     obtain ⟨htr1, htr2⟩ := MF163.trace_eq_of_conj hT
     simp [diagonal_mul_diagonal, Fin.sum_univ_three] at htr1 htr2
     have hc2 : (c : K) ^ 2 = 1 := by linear_combination htr2 - 2 * (1 - (c : K) ^ 2) * hl
-    rw [eq_one_of_sq_of_cube hc2 hc3'] at htr1
+    rw [fd_eq_one_of_sq_cube hc2 hc3'] at htr1
     have h4 : (2 : K) * (2 * l) = 0 := by linear_combination -htr1
     have hl0' : l = 0 := by
       rcases mul_eq_zero.mp h4 with h | h

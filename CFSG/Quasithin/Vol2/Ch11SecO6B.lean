@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecO6C
 public import CFSG.Quasithin.Vol2.Ch11SecGTShape
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.OddCore
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -388,7 +389,7 @@ theorem exists_not_triv (hD : Case1Data X) (hrF : r ∣ Nat.card (CFSG.fittingSu
     have h1 : (SecG.SL2.wElt ^ 2 : SL(2, ZMod q)) ^ r ^ k = 1 := by
       rw [← hx, ← map_pow, ← MonoidHom.mem_ker, hker]
       exact hxF
-    have hw2 := SecG.SL2.sq_eq_one_of_mem_center (SecG.SL2.wElt_sq_mem_center (k := ZMod q))
+    have hw2 := sq_eq_one_of_mem_center (SecG.SL2.wElt_sq_mem_center (k := ZMod q))
     have hodd : Nat.Coprime (r ^ k) 2 := Nat.Coprime.pow_left _
       ((Nat.coprime_primes Fact.out Nat.prime_two).mpr (by omega))
     have h3 := pow_gcd_eq_one.mpr ⟨h1, hw2⟩

@@ -7,7 +7,6 @@ public section
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
-open CFSG.LocalAnalysis.UniquenessCase.UC6S846 (mem_normalizer_iff_map_conj)
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -17,11 +16,11 @@ theorem le_normalizer_inf_of_permutesPair {D : Data G} {L₁ L₂ : Subgroup G}
     P ≤ normalizer (L₁ : Set G) ⊓ normalizer (L₂ : Set G) := by
   intro x hx
   have hxM : x ∈ D.M := hPM hx
-  rw [Subgroup.mem_inf, mem_normalizer_iff_map_conj, mem_normalizer_iff_map_conj]
+  rw [Subgroup.mem_inf, sz32b_mem_normalizer_iff_map, sz32b_mem_normalizer_iff_map]
   rcases hperm x hxM with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · exact ⟨h1, h2⟩
   · have hsq1 : x ^ 2 ∈ normalizer (L₁ : Set G) := by
-      rw [pow_two, mem_normalizer_iff_map_conj]
+      rw [pow_two, sz32b_mem_normalizer_iff_map]
       have hcomp : MulAut.conj (x * x) = MulAut.conj x * MulAut.conj x :=
         map_mul MulAut.conj x x
       have hto : (MulAut.conj x * MulAut.conj x).toMonoidHom =
@@ -30,7 +29,7 @@ theorem le_normalizer_inf_of_permutesPair {D : Data G} {L₁ L₂ : Subgroup G}
         simp [MulAut.mul_apply]
       rw [hcomp, hto, ← Subgroup.map_map, h1, h2]
     have hsq2 : x ^ 2 ∈ normalizer (L₂ : Set G) := by
-      rw [pow_two, mem_normalizer_iff_map_conj]
+      rw [pow_two, sz32b_mem_normalizer_iff_map]
       have hcomp : MulAut.conj (x * x) = MulAut.conj x * MulAut.conj x :=
         map_mul MulAut.conj x x
       have hto : (MulAut.conj x * MulAut.conj x).toMonoidHom =
@@ -53,6 +52,6 @@ theorem le_normalizer_inf_of_permutesPair {D : Data G} {L₁ L₂ : Subgroup G}
     have hxN2 : x ∈ normalizer (L₂ : Set G) := by
       rw [hx_eq]
       exact (Subgroup.normalizer _).inv_mem ((Subgroup.normalizer _).pow_mem hsq2 j)
-    exact ⟨mem_normalizer_iff_map_conj.1 hxN1, mem_normalizer_iff_map_conj.1 hxN2⟩
+    exact ⟨sz32b_mem_normalizer_iff_map.1 hxN1, sz32b_mem_normalizer_iff_map.1 hxN2⟩
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo

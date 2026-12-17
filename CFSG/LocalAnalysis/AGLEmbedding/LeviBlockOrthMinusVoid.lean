@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockOrthMinusCover
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockSection
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockOrthMinusHas
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -36,12 +37,6 @@ theorem isLieOf_twistedD_cases (c : ℕ) {X : Type} [Group X] (hX : IsLieOf IdxT
     · exact Or.inl ⟨⟨_, hv⟩, ⟨hd, hq⟩, he⟩
   | _ => exact hd.elim
 
-theorem LeviBlock.orthMinus_card_eq_two_pow {K : Type} [Field K] [Finite K] [CharP K 2] :
-    ∃ f : ℕ, Nat.card K = 2 ^ f := by
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  exact ⟨n, by rw [Nat.card_eq_fintype_card, hn]⟩
-
 theorem LeviBlock.exists_hasLeviBlocks_of_twistedD (hZ : OddCenterRest) {Y : Type} [Group Y]
     [Finite Y] {L P : Subgroup Y} (hCP : CompParab L P) (dI : TauCeti.ValidLieTypeIndex)
     (hdI : IdxTwistedD dI.1) (e : ↥L ⧸ Subgroup.center ↥L ≃* (TauCeti.CFSGIndex.lie dI).Group) :
@@ -52,7 +47,7 @@ theorem LeviBlock.exists_hasLeviBlocks_of_twistedD (hZ : OddCenterRest) {Y : Typ
     exists_orthCover_of_twistedD hZ hCP dI hdI e
   have : Finite (((Fin r ⊕ Fin r → K) × (Fin 2 → K)) ≃ₗ[K]
       ((Fin r ⊕ Fin r → K) × (Fin 2 → K))) := finite_orthLinearEquiv
-  obtain ⟨f, hK⟩ := LeviBlock.orthMinus_card_eq_two_pow (K := K)
+  obtain ⟨f, hK⟩ := orthMinus_card_eq_two_pow (F := K)
   refine ⟨_, inferInstance, inferInstance, ρ.toMonoidHom, f, ρ.surjective, ?_,
     fun n q h => (hq n q h).symm.trans hK⟩
   rw [hρ, ← hK]

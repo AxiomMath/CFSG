@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.TCP.Block
 public import CFSG.RankThree.PartOne.TCP.Unip
 public import CFSG.RankThree.PartOne.S11d.PSLRankTwoLow
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -51,18 +53,6 @@ section RankTwo
 
 variable {Y X : Type*} [Group Y] [Group X]
 
-theorem comm_of_mem_zpowers {c a b : Y} (ha : a ∈ Subgroup.zpowers c)
-    (hb : b ∈ Subgroup.zpowers c) : a * b = b * a := by
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  exact ((Commute.refl c).zpow_zpow i j).eq
-
-theorem pow_eq_one_of_mem_zpowers {c a : Y} (ha : a ∈ Subgroup.zpowers c) :
-    a ^ orderOf c = 1 := by
-  obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp ha
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, pow_orderOf_eq_one,
-    one_zpow]
-
 theorem rank_two_range {p : ℕ} (c : Y) (hc : orderOf c = p) (Φ : Y × Y →* X)
     (hΦ : Function.Injective Φ) :
     CFSG.IsElementaryAbelian p ((((Subgroup.zpowers c).prod (Subgroup.zpowers c)).map Φ)) ∧
@@ -78,7 +68,7 @@ theorem rank_two_range {p : ℕ} (c : Y) (hc : orderOf c = p) (Φ : Y × Y →* 
       congr 1
       obtain ⟨hx1, hx2⟩ := Subgroup.mem_prod.mp hx
       obtain ⟨hy1, hy2⟩ := Subgroup.mem_prod.mp hy
-      exact Prod.ext (comm_of_mem_zpowers hx1 hy1) (comm_of_mem_zpowers hx2 hy2)
+      exact Prod.ext (comm_of_zpowers hx1 hy1) (comm_of_zpowers hx2 hy2)
     · refine Monoid.exponent_dvd_of_forall_pow_eq_one fun a => ?_
       obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.mp a.2
       apply Subtype.ext
@@ -87,7 +77,7 @@ theorem rank_two_range {p : ℕ} (c : Y) (hc : orderOf c = p) (Φ : Y × Y →* 
       rw [← hxa, ← map_pow]
       have : x ^ p = 1 := by
         rw [← hc]
-        exact Prod.ext (pow_eq_one_of_mem_zpowers hx1) (pow_eq_one_of_mem_zpowers hx2)
+        exact Prod.ext (pow_orderOf_of_mem hx1) (pow_orderOf_of_mem hx2)
       rw [this, map_one]
   · rw [Subgroup.card_map_of_injective hΦ, Nat.card_congr (Subgroup.prodEquiv _ _).toEquiv,
       Nat.card_prod, Nat.card_zpowers, hc, sq]

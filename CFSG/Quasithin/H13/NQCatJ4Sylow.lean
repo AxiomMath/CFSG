@@ -4,6 +4,9 @@ public import CFSG.Quasithin.H13.NQCatJ4Q
 public import CFSG.Sporadic.J4.QTOutAuto
 public import CFSG.LieType.Chevalley.SylowOpposition
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Sylow
+import Certificates.Kernel.J4Hub.Card
+import CFSG.Shared.Certificates.Kernel.J4Hub.Card
 
 public section
 
@@ -101,13 +104,10 @@ theorem zpowers_le_of_card [Finite G] {A : Subgroup G} (hA : A ≤ closure ({x, 
 
 end ElevenData
 
-theorem card_J4J : Nat.card Sporadic.J4.J = 86775571046077562880 :=
-  Sporadic.J4.card_J Sporadic.J4.j4Facts
-
 theorem index_j4Q :
     j4Q.index = 65195770883604480 := by
   have h := j4Q.card_mul_index
-  rw [j4Data.card_closure, card_J4J] at h
+  rw [j4Data.card_closure, CertificateChecks.KernelJ4Hub.card_J'] at h
   have h' : (11 ^ 3 : ℕ) * 65195770883604480 = 86775571046077562880 := by norm_num
   exact Nat.eq_of_mul_eq_mul_left (by norm_num) (h.trans h'.symm)
 
@@ -124,7 +124,7 @@ theorem exists_conj_of_sylow
     ∃ g : Sporadic.J4.J, (P : Subgroup Sporadic.J4.J) = j4Q.map (MulAut.conj g).toMonoidHom := by
   have : Fact (Nat.Prime 11) := ⟨by norm_num⟩
   obtain ⟨g, hg⟩ := MulAction.exists_smul_eq Sporadic.J4.J j4QSylow P
-  exact ⟨g, by rw [← hg, CFSG.LieType.Chevalley.coe_smul_sylow_eq_map, coe_j4QSylow]⟩
+  exact ⟨g, by rw [← hg, Glauberman.sylow_smul_subgroup_eq_map_conj, coe_j4QSylow]⟩
 
 theorem exists_le_conj
     {R : Subgroup Sporadic.J4.J} (hR : IsPGroup 11 R) :
@@ -180,10 +180,10 @@ theorem exists_eq_conj
   have hβ : ∀ x ∈ Sporadic.J4.QT.P0, (MulAut.conj c * α) x ∈ Sporadic.J4.QT.P0 := by
     intro x hx
     have h1 : α x ∈ ((α • S : Sylow 2 _) : Subgroup Sporadic.J4.J) := by
-      rw [CFSG.LieType.Chevalley.coe_mulAut_smul_sylow]
+      rw [coe_mulAut_smul_sylow]
       exact ⟨x, hx, rfl⟩
     have h2 : c * α x * c⁻¹ ∈ ((c • (α • S) : Sylow 2 _) : Subgroup Sporadic.J4.J) := by
-      rw [CFSG.LieType.Chevalley.coe_smul_sylow_eq_map]
+      rw [Glauberman.sylow_smul_subgroup_eq_map_conj]
       exact ⟨α x, h1, rfl⟩
     rw [hc] at h2
     exact h2

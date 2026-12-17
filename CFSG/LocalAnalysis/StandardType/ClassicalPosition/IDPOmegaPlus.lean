@@ -134,3 +134,24 @@ theorem exists_liftHom_POmegaPlus (n : ℕ) (F : Type) [Field F] [Finite F] [Cha
   exact ⟨{ toFun := ℓ₀, map_one' := hone, map_mul' := hmul }, hℓ₀⟩
 
 end CFSG.StandardType.ClassicalPosition
+
+end
+
+namespace CFSG.StandardType
+open CFSG.LieType.Universal
+open CFSG.StandardType.ClassicalPosition
+
+public lemma a0p_conj_of_lift {F : Type} [Field F] [CharP F 2] {n : ℕ}
+    {X : Type} [Group X] (ψ : spinGroup (Spin.quadPlus n F) →* X)
+    {d : X} {s₀ : spinGroup (Spin.quadPlus n F)}
+    (hsl : IsGLLift (Spin.spinMatrix (Spin.quadPlus n F)) ψ
+      (Spin.spinMatrix (Spin.quadPlus n F) s₀) d) :
+    ∀ u, d⁻¹ * ψ u * d = ψ (s₀ * u * s₀⁻¹) := by
+  intro u
+  obtain ⟨u', hu'j, hu'ψ⟩ := hsl u
+  have h : u' = s₀ * u * s₀⁻¹ :=
+    ClassicalPosition.sAOp_spinMatrix_injective F n (by rw [hu'j]; simp only [map_mul, map_inv])
+  rw [h] at hu'ψ
+  exact hu'ψ
+
+end CFSG.StandardType

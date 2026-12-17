@@ -6,6 +6,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I25_3Elem
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3Red
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3Local
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma514Cover
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Foundations.Catalog
 
 public section
 
@@ -41,7 +43,7 @@ theorem i253_layer (h181 : LocalBalance.Lemma514CoverNs.Input18_1) {Y : Type} [G
   set π := QuotientGroup.mk' (GLAPPrimeCore 3 ↥J) with hπ
   have hker : π.ker ≤ Subgroup.center ↥J := by rw [hπ, QuotientGroup.ker_mk']; exact hOc
   have hQbar : CFSG.Open.IsQuasisimple (barOf 3 J) :=
-    i253_isQuasisimple_of_surj hJq π (QuotientGroup.mk'_surjective _) hker
+    ComponentClassification.CentralTwoKernel.quasisimple_of_surjective hJq π (QuotientGroup.mk'_surjective _) hker
   have hbZ : π b' ∈ Subgroup.center (barOf 3 J) := by
     rw [hZ]; exact Subgroup.mem_zpowers _
   have hπb1 : π b' ≠ 1 := by
@@ -71,7 +73,7 @@ theorem i253_layer (h181 : LocalBalance.Lemma514CoverNs.Input18_1) {Y : Type} [G
       simpa using this
     have := congrArg Subtype.val h1
     simpa using this
-  refine ⟨?_, ⟨u, i253_isPGroup_zpowers huk, ?_, ?_, huπ⟩⟩
+  refine ⟨?_, ⟨u, e34_pGroup_zpowers huk, ?_, ?_, huπ⟩⟩
   · set ι : ↥J →* ↥K := Subgroup.inclusion hJK with hι
     have hιinj : Function.Injective ι := Subgroup.inclusion_injective hJK
     set bK : ↥K := ⟨b, hbK⟩ with hbKdef
@@ -110,7 +112,7 @@ theorem i253_layer (h181 : LocalBalance.Lemma514CoverNs.Input18_1) {Y : Type} [G
           Subgroup.normalizerMonoidHom_apply_apply_coe _ _ _
         rw [this, h1]; group
     have hJsn : IsSubnormal (J.subgroupOf K) fb := by
-      have h1 := isSubnormal_comap' K.subtype hJ.2.1
+      have h1 := IsSubnormal.comap K.subtype hJ.2.1
       have h2 : (K ⊓ Subgroup.centralizer ({b} : Set Y)).comap K.subtype = fb := by
         ext x
         rw [hfb_def, mem_fixSubgroup_i253α]
@@ -122,15 +124,15 @@ theorem i253_layer (h181 : LocalBalance.Lemma514CoverNs.Input18_1) {Y : Type} [G
           refine ⟨x.2, Subgroup.mem_centralizer_singleton_iff.2 h.symm⟩
       rw [h2] at h1
       exact h1
-    have hsn1 : IsSubnormal (J.subgroupOf K ⊓ fa) (fb ⊓ fa) := isSubnormal_inf hJsn fa
+    have hsn1 : IsSubnormal (J.subgroupOf K ⊓ fa) (fb ⊓ fa) := IsSubnormal.inf hJsn fa
     have hX : fa ⊓ Subgroup.centralizer ((Subgroup.zpowers bK : Subgroup ↥K) : Set ↥K) = fb ⊓ fa := by
       rw [← hCD, inf_comm]
     have hsnT : IsSubnormal (T.map ι) (fb ⊓ fa) := by
       have := hTK.2.1
       rw [hM] at this
-      exact isSubnormal_trans' this hsn1
-    have hTle : T.map ι ≤ fb ⊓ fa := CFSG.LocalAnalysis.GLTheoremB.isSubnormal_le' hsnT
-    have hKq' : CFSG.Open.IsQuasisimple ↥(T.map ι) := i253_isQuasisimple_map ι hιinj hTq
+      exact LocalAnalysis.GLTheoremA.I142N.isSubnormal_trans' this hsn1
+    have hTle : T.map ι ≤ fb ⊓ fa := LocalAnalysis.GLTheoremA.I142N.isSubnormal_le hsnT
+    have hKq' : CFSG.Open.IsQuasisimple ↥(T.map ι) := i227rk_isQuasisimple_map ι hιinj hTq
     have h3' : 3 ∣ Nat.card ↥(T.map ι) := by
       rw [Subgroup.card_map_of_injective hιinj]; exact h3T
     have hcomp : GLAPComponent 3 (fa ⊓ Subgroup.centralizer ((Subgroup.zpowers bK : Subgroup ↥K) : Set ↥K))
@@ -138,12 +140,12 @@ theorem i253_layer (h181 : LocalBalance.Lemma514CoverNs.Input18_1) {Y : Type} [G
       rw [hX]
       exact i253_glaPComponent_of_subnormal hTle hsnT hKq' h3'
     have hKK' : CFSG.IsKGroup ↥fa :=
-      isKGroup_of_openIsKGroup (openIsKGroup_of_subgroup (isKGroup_of_openIsKGroup hKK) fa)
+      AGLEmbeddingD2.McLaughlin.cfsgIsKGroup_of_open (openIsKGroup_of_subgroup (AGLEmbeddingD2.McLaughlin.cfsgIsKGroup_of_open hKK) fa)
     have hbfa : bK ∈ fa := by
       rw [hfa_def, mem_fixSubgroup_i253α]; exact hab
     have hQle : Subgroup.zpowers bK ≤ fa := by rw [Subgroup.zpowers_le]; exact hbfa
     have hQp : IsPGroup 3 ↥(Subgroup.zpowers bK) :=
-      i253_isPGroup_zpowers (k := 1) (Subtype.ext (by simpa using hb3'))
+      e34_pGroup_zpowers (k := 1) (Subtype.ext (by simpa using hb3'))
     have h18 := h181 ↥K fa hKK' (Subgroup.zpowers bK) hQle hQp
     have hle : T.map ι ≤ GLAPLayer 3 (fa ⊓ Subgroup.centralizer
         ((Subgroup.zpowers bK : Subgroup ↥K) : Set ↥K)) := le_sSup hcomp

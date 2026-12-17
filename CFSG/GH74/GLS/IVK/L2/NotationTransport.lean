@@ -203,3 +203,34 @@ theorem exists_notation_of_exists (N : L2Notation e) (T : Sylow 2 (MulAut K)) :
 end Conj
 
 end CFSG.GH74.GLS.IVK
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.L1
+open Subgroup
+open CFSG
+open CFSG.GH74
+open CFSG.GH74.GLS
+variable {A : Type} [Group A] [Finite A]
+
+omit [Finite A] in
+public theorem exists_four_le_of_quot {J : Subgroup A} (hZ : center ↥J = ⊥)
+    (hU : ∃ U : Subgroup (↥J ⧸ center ↥J), IVK.IsFourSubgroup U) :
+    ∃ U : Subgroup A, U ≤ J ∧ IVK.IsFourSubgroup U := by
+  obtain ⟨U, hU⟩ := hU
+  let eJ : ↥J ≃* (↥J ⧸ center ↥J) :=
+    QuotientGroup.quotientBot.symm.trans (QuotientGroup.quotientMulEquivOfEq hZ.symm)
+  let f : (↥J ⧸ center ↥J) →* A := J.subtype.comp eJ.symm.toMonoidHom
+  have hf : Function.Injective f := J.subtype_injective.comp eJ.symm.injective
+  obtain ⟨hc, hs⟩ := IVK.isFourSubgroup_props hU
+  refine ⟨U.map f, ?_, IVK.isFourSubgroup_of ?_ ?_ ?_⟩
+  · rintro _ ⟨u, -, rfl⟩
+    exact (eJ.symm u).2
+  · rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩
+    rw [← map_mul, ← map_mul, hc a ha b hb]
+  · rintro _ ⟨a, ha, rfl⟩
+    rw [← map_mul, hs a ha, map_one]
+  · rw [Subgroup.card_map_of_injective hf]
+    exact hU.2
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.L1

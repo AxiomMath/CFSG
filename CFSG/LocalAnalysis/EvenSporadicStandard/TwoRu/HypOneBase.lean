@@ -102,7 +102,7 @@ theorem sq_fix_of_basePtOK (hn : n < 2 ^ 32) {hT hTi : Array Table} {hh : ℕ �
     rw [rep_apply hSR c.2]
     change ((S (X ⟨q.1, hb⟩)) : ℕ) = (X ⟨q.1, hb⟩ : ℕ)
     rw [hcomm hSK, h1]
-  have hany := allIn_eq_true.1 hall c (Nat.zero_le _) c.2
+  have hany := KS.PK.mth_allIn_iff.1 hall c (Nat.zero_le _) c.2
   have hsall : ((q.2.1.map (wordT n (letterTab hT hTi))).all fun s => ap s c == c) = true := by
     simp only [List.all_eq_true, List.mem_map, forall_exists_index, and_imp,
       forall_apply_eq_imp_iff₂, beq_iff_eq]

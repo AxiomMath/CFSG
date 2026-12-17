@@ -6,6 +6,8 @@ public import CFSG.ClassicalGroups.Orthogonal.Matrix
 public import CFSG.LocalAnalysis.StandardType.GGQ2OrthTorusAutBasic
 public import CFSG.LocalAnalysis.StandardType.GGQ2SpBlocksCentExt
 public import CFSG.LocalAnalysis.StandardType.GGQTwoSymplecticFrameDimensions
+import CFSG.Shared.LocalAnalysis.StandardType.GGQ2OrthTorusAutBasic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -147,7 +149,7 @@ private theorem opc_Z_mulVec [Finite K] [CharP K 2] (hK : Nat.card K = 2)
   change opc_Z ζ 0 1 = 1 at h01
   change opc_Z ζ 1 0 = 1 at h10
   change opc_Z ζ 0 0 + opc_Z ζ 1 1 = 1 at hsum
-  rcases SpBlocks.eq_zero_or_eq_one hK (opc_Z ζ 0 0) with h0 | h0
+  rcases eq_zero_or_one_of_card_two hK (opc_Z ζ 0 0) with h0 | h0
   · have h11 : opc_Z ζ 1 1 = 1 := by
       have h := hsum
       rw [h0, zero_add] at h

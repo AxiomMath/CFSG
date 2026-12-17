@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartTwo.Sec16.Item162ResProofUJ
 public import CFSG.RankThree.PartTwo.Sec14.Item148Steps
 public import CFSG.RankThree.PartTwo.Sec15.Item156ProofType
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -47,7 +49,7 @@ theorem exists_hj_of_a5 {c : G} {L : Subgroup G} (h : Sec14Std G A c L)
     alternatingGroup.isSimpleGroup (α := Fin 5) (by simp)
   have hs : IsSimpleGroup (↥J ⧸ CFSG.pCore 2 ↥J) := φ.isSimpleGroup
   have hcardQ : Nat.card (↥J ⧸ CFSG.pCore 2 ↥J) = 60 := by
-    rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_five]
+    rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_fin_five]
   have hnab : ∃ a b : ↥J ⧸ CFSG.pCore 2 ↥J, a * b ≠ b * a := by
     obtain ⟨-, -, a, b, hab⟩ := hq
     obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
@@ -55,7 +57,7 @@ theorem exists_hj_of_a5 {c : G} {L : Subgroup G} (h : Sec14Std G A c L)
     refine ⟨a, b, fun hab' => hab ?_⟩
     rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hab']
   have hZ3 : IsPGroup 3 (Subgroup.center (↥J ⧸ CFSG.pCore 2 ↥J)) := by
-    rw [center_eq_bot_of_isSimpleGroup hs hnab]
+    rw [sd_center_eq_bot_of_simple hs hnab]
     exact IsPGroup.of_bot
   have h3 : 3 ∣ Nat.card (↥J ⧸ CFSG.pCore 2 ↥J) := by
     rw [hcardQ]

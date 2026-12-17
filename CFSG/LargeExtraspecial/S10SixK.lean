@@ -16,12 +16,6 @@ open CFSG.LargeExtraspecial.S4 CFSG.LargeExtraspecial.S6
 
 universe u
 
-theorem exists_act_τ₁_sub : ∃ m : M2, act τ₁ m - m = act σ₂ E00 :=
-  Certificates.certificate19952.1
-
-theorem act_σ₂_ne : act σ₂ E00 ≠ E00 :=
-  Certificates.certificate19952.2
-
 variable {G : Type u} [Group G] [Finite G] {S : Setting G} {g : G} {t : S.O}
 
 theorem finrank_le_four_of_config
@@ -34,7 +28,7 @@ theorem finrank_le_four_of_config
     finrank (ZMod 2) (commSpace (x : S.Qt ≃ₗ[ZMod 2] S.Qt)) ≤ 4 := by
   have hth := mem_Lbar_mul_of_mem_Rbar X.H X.ht hkR
   have hxR := Lbar_le_Rbar X.ht hxL
-  obtain ⟨m, hm⟩ := exists_act_τ₁_sub
+  obtain ⟨m, hm⟩ := CertificateChecks.Batch19952.exists_act_τ₁_sub_0
   set w : Vt S g t := F.φ.symm m with hw
   have hcw : (x : S.Qt ≃ₗ[ZMod 2] S.Qt) w - w =
       S.cl ((k : G) * g * S.z * ((k : G) * g)⁻¹) := by
@@ -57,7 +51,7 @@ theorem finrank_le_four_of_config
       exact (mem_Wt.mp (Vt_le_Wt X.H X.ht1 (cl_a_mem_Vt X.ht))) _ w.2
     exact X.C.comm_le y ⟨hyQ, mem_centralizer_singleton_iff.mpr hya⟩ x hxL
   have hc0 : S.cl ((k : G) * g * S.z * ((k : G) * g)⁻¹) ≠ 0 :=
-    cl_conj_z_ne_zero S (conj_mem_QG' S k.2 X.haQ) (conj_ne_z' S k.2 X.H.conj_ne)
+    Setting.cl_conj_z_ne_zero S (conj_mem_QG' S k.2 X.haQ) (conj_ne_z' S k.2 X.H.conj_ne)
   obtain ⟨k', hk'R, hk'c⟩ := exists_point_of_mem_inf hCE X Y h7 htN htτ ⟨cl_mem_Vt hth, hcτ⟩ hc0
   have hLeq : S.Lbar ((k' : G) * g) = S.Lbar ((k : G) * g) :=
     Lbar_eq_of_cl_eq S (conj_mem_QG' S k.2 X.haQ) (conj_ne_z' S k.2 X.H.conj_ne)
@@ -74,7 +68,7 @@ theorem finrank_le_four_of_config
     have h3 : bV hth = aV X.ht := Subtype.ext h2
     have h4 := congrArg F.φ h3
     rw [bV_eq_resV X hkR hth, F.φ_resV_aV, hπk, F.base] at h4
-    exact act_σ₂_ne h4
+    exact CertificateChecks.Batch19952.act_σ₂_ne_1 h4
   exact finrank_commSpace_le_four hCE Y F' hk'R hπk' (by rw [hk'c]; exact hcP) ⟨hxL, hxN⟩
     (by rw [hLeq]; exact hxc)
 

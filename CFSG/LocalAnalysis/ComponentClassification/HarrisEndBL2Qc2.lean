@@ -69,12 +69,6 @@ theorem mem_X_cases (hs : Setting46e t L p f S w z V i j) {x : X} (hx : x ∈ X�
 
 end Setting46e
 
-theorem EndB.card_le_of_forall_mem_finset {G : Type*} [Group G] {F : Subgroup G}
-    {s : Finset G} (h : ∀ x ∈ F, x ∈ s) : Nat.card F ≤ s.card := by
-  have h1 : Nat.card F = (F : Set G).ncard := Nat.card_coe_set_eq _
-  rw [h1, ← Set.ncard_coe_finset]
-  exact Set.ncard_le_ncard (fun x hx => h x hx) (Finset.finite_toSet s)
-
 namespace Setting46e
 
 theorem tbeta_mem (hs : Setting46e t L p f S w z V i j) {F : Subgroup X} (hFX : F ≤ X₈)
@@ -94,7 +88,7 @@ theorem tbeta_mem (hs : Setting46e t L p f S w z V i j) {F : Subgroup X} (hFX : 
     · exact Or.inr (Or.inr (Or.inr h))
   constructor
   · by_contra h
-    have h1 := EndB.card_le_of_forall_mem_finset (s := ({1, z, t * (β₀ * z)} : Finset X))
+    have h1 := GH74.Uniqueness.SU.SU5.card_le_card_of_subset_finset (F := ({1, z, t * (β₀ * z)} : Finset X))
       fun x hx => by
         rcases hmem x hx with h2 | h2 | h2 | h2
         · rw [h2]; simp
@@ -104,7 +98,7 @@ theorem tbeta_mem (hs : Setting46e t L p f S w z V i j) {F : Subgroup X} (hFX : 
     have h2 : ({1, z, t * (β₀ * z)} : Finset X).card ≤ 3 := Finset.card_le_three
     omega
   · by_contra h
-    have h1 := EndB.card_le_of_forall_mem_finset (s := ({1, t * β₀, t * (β₀ * z)} : Finset X))
+    have h1 := GH74.Uniqueness.SU.SU5.card_le_card_of_subset_finset (F := ({1, t * β₀, t * (β₀ * z)} : Finset X))
       fun x hx => by
         rcases hmem x hx with h2 | h2 | h2 | h2
         · rw [h2]; simp

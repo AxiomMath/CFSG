@@ -112,8 +112,6 @@ public import CFSG.GroupTheory.ABGDGroups.LinearEmbedding
 public import CFSG.GroupTheory.ABGDGroups.WreathedDGroups
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourOfCommutingInvolutions
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2InvolutionFusion
-public import Certificates.Certificate1
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate5
@@ -203,6 +201,8 @@ public import CFSG.Sporadic.Recognition.McLASThreeCount
 public import CFSG.Sporadic.Recognition.McLMultiplierMatrix
 public import CFSG.Sporadic.SuzOddCore.GraphData
 public import CFSG.Sporadic.SuzOddCore.SmallActionData
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -239,7 +239,7 @@ theorem good_of_localRank {M L K Q : Subgroup G}
       rw [h, orderOf_one] at hs2
       omega
     have hz1 : zpowers s ≠ ⊥ := fun h => hs1 (Subgroup.zpowers_eq_bot.1 h)
-    exact (centralizer_singleton_le_normalizer_zpowers s).trans
+    exact (ggCentralizer_le_normalizer_zpowers s).trans
       (Th2.PU3Q.normalizer_le_of_le_cmbar hQ hgam hzC hzp hz1)
 
 theorem good_of_hyp
@@ -261,7 +261,7 @@ theorem cfg_of_hyp
     Cfg M L (cj m L) := by
   obtain ⟨-, -, -, hOut⟩ := rows_data hG h2 hKM hL hLcomp hLeq
   have hg1 : Good M L := good_of_hyp hG h2 hKM hQ hL hLcomp hLeq hgam hm hne
-  have hcjM : cj m M = M := C3.Layer1.Thm1.map_conj_eq_self_of_mem hm
+  have hcjM : cj m M = M := ggRCS_map_conj_eq_of_mem hm
   have hg2 : Good M (cj m L) := by
     have := hg1.conj m
     rwa [hcjM] at this

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.HSubTOmBasic
 
 import CFSG.ClassicalGroups.Orthogonal.NonsingularCount
 import CFSG.LocalAnalysis.SteinbergBVA7BinaryIsometryTwoParts
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
 
 public section
 

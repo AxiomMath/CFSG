@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent_3
 
 public section
 
@@ -11,22 +12,6 @@ open Subgroup
 section NormalizerGrowth
 
 variable {G : Type*} [Group G] [Finite G]
-
-private theorem exists_mem_normalizer_of_lt {H P : Subgroup G} (hP : IsPGroup 2 P) (hHP : H ≤ P)
-    (hne : H ≠ P) : ∃ x ∈ P, x ∉ H ∧ x ∈ normalizer (H : Set G) := by
-  set IP : Subgroup P := H.subgroupOf P with hIP
-  have hIPlt : IP < ⊤ := by
-    refine lt_of_le_of_ne le_top fun htop => hne (le_antisymm hHP fun x hx => ?_)
-    have : (⟨x, hx⟩ : P) ∈ IP := by rw [htop]; trivial
-    exact mem_subgroupOf.mp this
-  have : Group.IsNilpotent P := hP.isNilpotent
-  have hlt : IP < normalizer (IP : Set P) := Group.normalizerCondition_of_isNilpotent IP hIPlt
-  obtain ⟨x, hxN, hxnot⟩ := IsConcreteLE.exists_of_lt hlt
-  refine ⟨x, x.2, fun hx => hxnot (mem_subgroupOf.mpr hx), ?_⟩
-  have hxsub : x ∈ (normalizer (H : Set G)).subgroupOf P := by
-    rw [subgroupOf_normalizer_eq hHP]
-    exact hxN
-  exact mem_subgroupOf.mp hxsub
 
 private theorem eq_of_isPGroup_of_odd_index {T K Q : Subgroup G} {k : ℕ} (hk : Odd k)
     (hTK : Nat.card T * k = Nat.card K) (hTQ : T ≤ Q) (hQK : Q ≤ K) (hQ : IsPGroup 2 Q) :

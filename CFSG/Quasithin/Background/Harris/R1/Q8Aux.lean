@@ -124,24 +124,4 @@ theorem commutator_mem_pCoreOf_of_pow_seven {L : Subgroup G}
     exact (MulAut.congr e).injective (by rw [this, map_one])
   exact commutator_mem_of_conjOTwoQuot_eq_one hN hα hl
 
-theorem le_normalizer_sup_aux {X A B : Subgroup G} (hA : X ≤ Subgroup.normalizer (A : Set G))
-    (hB : X ≤ Subgroup.normalizer (B : Set G)) :
-    X ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have key : ∀ x ∈ X, ∀ y ∈ A ⊔ B, x * y * x⁻¹ ∈ A ⊔ B := by
-    intro x hx
-    have hle : A ⊔ B ≤ (A ⊔ B).comap (MulAut.conj x).toMonoidHom := by
-      refine sup_le (fun a ha => ?_) (fun b hb => ?_)
-      · show x * a * x⁻¹ ∈ A ⊔ B
-        exact Subgroup.mem_sup_left ((Subgroup.mem_normalizer_iff.mp (hA hx) a).mp ha)
-      · show x * b * x⁻¹ ∈ A ⊔ B
-        exact Subgroup.mem_sup_right ((Subgroup.mem_normalizer_iff.mp (hB hx) b).mp hb)
-    intro y hy
-    exact hle hy
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨key x hx y, fun h => ?_⟩
-  have := key x⁻¹ (X.inv_mem hx) _ h
-  simpa [mul_assoc] using this
-
 end CFSG.Quasithin.Background.Harris.R1

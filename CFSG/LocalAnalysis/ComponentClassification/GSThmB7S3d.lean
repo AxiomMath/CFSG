@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5aSecJ
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7Steps
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -100,7 +101,7 @@ theorem mem_normalizer_B2_iff {g : ↥(h.secG0 y)} (hg1 : h.secMk y g ≠ 1)
     have h3 : (⟨(w : X) * g * (w : X)⁻¹, hG⟩ : ↥(h.secG0 y)) = w * g * w⁻¹ := rfl
     rw [h3, map_mul, map_mul, map_inv] at h2
     have hord : orderOf (h.secMk y g) = 2 := orderOf_eq_prime (by rw [pow_two]; exact hg2) hg1
-    rcases eq_one_or_of_mem_zpowers hord h2 with h4 | h4
+    rcases eq_one_or_eq_of_mem_zpowers_two hord h2 with h4 | h4
     · exfalso
       apply hg1
       calc h.secMk y g = (h.secMk y w)⁻¹ * (h.secMk y w * h.secMk y g * (h.secMk y w)⁻¹) *

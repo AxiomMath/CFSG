@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.Sol76LayerFix
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBHyp
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitGeneral
 public import CFSG.LocalAnalysis.ComponentInitial.QuasisimpleOddCenterFourGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -209,7 +210,7 @@ theorem conj_mem_centralizer {q c : ↥Q} (hq : piQ e q ∈ fixSub (phi hx e))
 
 theorem fixSub_le_normalizer :
     fixSub (phi hx e) ≤ normalizer (((CQ Q x).map (piQ e) : Subgroup P) : Set P) := by
-  apply Sol76.le_normalizer_of_forall_conj_mem
+  apply LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem
   rintro y hy _ ⟨c, hc, rfl⟩
   obtain ⟨q, rfl⟩ := piQ_surjective e y
   refine ⟨q * c * q⁻¹, conj_mem_centralizer hx e hy hc, ?_⟩
@@ -250,7 +251,7 @@ theorem le_Lay {K : Subgroup G} (hK : K ≤ Q ⊓ centralizer ({x} : Set G)) (hq
 
 theorem map_CQ_le_normalizer :
     (CQ Q x).map (piQ e) ≤ normalizer ((Jp e x : Subgroup P) : Set P) := by
-  apply Sol76.le_normalizer_of_forall_conj_mem
+  apply LocalAnalysis.EvenBN.G2.le_normalizer_of_conj_mem
   rintro _ ⟨c, hc, rfl⟩ _ ⟨l, hl, rfl⟩
   refine ⟨c * l * c⁻¹, ?_, by rw [map_mul, map_mul, map_inv]⟩
   have hcN := le_normalizer_Lay (Q := Q) (x := x) ⟨c.2, hc⟩
@@ -262,9 +263,9 @@ theorem isSubnormal_Jp : ((Jp e x).subgroupOf (fixSub (phi hx e))).IsSubnormal :
 
 theorem isComponent_Jp [IsSimpleGroup ↥(Lay Q x)] (hLna : ∃ a b : ↥(Lay Q x), a * b ≠ b * a) :
     IsComponent ((Jp e x).subgroupOf (fixSub (phi hx e))) := by
-  have hLZ := FooteLit.center_eq_bot_of_isSimpleGroup hLna
+  have hLZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hLna
   have hLq : IsQuasisimple ↥(Lay Q x) :=
-    LocalAnalysis.ComponentInitial.isQuasisimple_of_isSimpleGroup hLna
+    LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple hLna
   refine ⟨?_, isSubnormal_Jp hx e⟩
   exact LocalCores.isQuasisimple_of_mulEquiv
     ((equivJp e hLZ).trans (subgroupOfEquivOfLe (Jp_le_fixSub hx e)).symm) hLq
@@ -299,10 +300,10 @@ theorem le_Jp_of_isComponent {R : Subgroup P} (hRφ : R ≤ fixSub (phi hx e))
     CFSG.GroupTheory.isSubnormal_subgroupOf_of_le hCD h1
   have hRhM : Rh ≤ R.comap (piQ e) ⊓ CQ Q x := le_inf hRhle hRhC
   have h3 : (Rh.subgroupOf (CQ Q x)).IsSubnormal := by
-    refine CFSG.GroupTheory.isSubnormal_subgroupOf_trans hRhM inf_le_right ?_ ?_
+    refine fj_isSubnormal_subgroupOf_trans hRhM inf_le_right ?_ ?_
     · apply Subgroup.Normal.isSubnormal
       rw [normal_subgroupOf_iff_le_normalizer hRhM]
-      exact inf_le_left.trans (L219.le_normalizer_commutator _ _)
+      exact inf_le_left.trans (Subgroup.normalizer_commutator_ge_right _ _)
     · rwa [inf_subgroupOf_right]
   have hRhq : IsQuasisimple ↥Rh := by
     let g : ↥Rh →* ↥R := ((piQ e).comp Rh.subtype).codRestrict R (fun r => hRhle r.2)

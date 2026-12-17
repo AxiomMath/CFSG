@@ -35,25 +35,25 @@ theorem words_check : wordsCheck localRec levelsS = true := by
   simp only [Bool.and_eq_true, Bool.not_eq_true', Nat.blt_eq] at hm
   obtain ⟨⟨⟨⟨⟨⟨⟨hzz, htt⟩, hz0⟩, ht0⟩, hzm⟩, htm⟩, hcz⟩, hdt⟩ := hm
   have jRep := repT_append cRep dRep
-  have jlen : (cT ++ dT).length = 4 := by rw [List.length_append, cT_len, dT_len]
+  have jlen : (cT ++ dT).length = 4 := by rw [List.length_append, c_len'', dT_len]
   unfold wordsCheck
   simp only [Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true', CFSG.Monster.B.Co2.allLt_iff,
     and_assoc]
-  refine ⟨allInv_of_repT aRep, allInv_of_repT cInitRep, allInv_of_repT dRep,
-    allInv_of_repT dStarRep, allInv_of_repT rRep, allInv_of_repT cRep, allInv_of_repT cStarRep,
-    allInv_of_repT qRep, allInv_of_repT sRep, isInvA_rep wRep, isInvA_rep hRep, aArrs_size, ?_,
+  refine ⟨allInv_of aRep, allInv_of cInitRep, allInv_of dRep,
+    allInv_of dStarRep, allInv_of rRep, allInv_of cRep, allInv_of cStarRep,
+    allInv_of qRep, allInv_of sRep, isInvA_rep wRep, isInvA_rep hRep, aArrs_size, ?_,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [cInitRep.1, cInitT_len]
   · rw [dRep.1, dT_len]
   · rw [dStarRep.1, dStar_len]
   · rw [rRep.1, rT_len]
-  · rw [cRep.1, cT_len]
+  · rw [cRep.1, c_len'']
   · rw [cStarRep.1, cStar_len]
   · rw [qRep.1, qT_len]
   · rw [sRep.1, sT_len]
   · intro k hk
     exact orig_eqA Co2LC.shapeOK.2.2.2.1 Co2LC.binds hk (by norm_num)
-      (repT_get cRep (by rw [cT_len]; exact hk)) (allN_spec orig_c k hk)
+      (repT_get cRep (by rw [c_len'']; exact hk)) (allN_spec orig_c k hk)
   · intro k hk
     exact orig_eqA Co2LD.shapeOK.2.2.2.1 Co2LD.binds hk (by norm_num)
       (repT_get dRep (by rw [dT_len]; exact hk)) (allN_spec orig_d k hk)
@@ -74,15 +74,15 @@ theorem words_check : wordsCheck localRec levelsS = true := by
   · have h := (rep_cmp zRep zRep).1
     rw [Nat.eq_of_beq_eq_true hzz, ← idA_eq] at h
     rw [h]
-    exact eqA_self _ _
+    exact CFSG.KC.B0SuzK.eqA_self _ _
   · have h := (rep_cmp tRep tRep).1
     rw [Nat.eq_of_beq_eq_true htt, ← idA_eq] at h
     rw [h]
-    exact eqA_self _ _
+    exact CFSG.KC.B0SuzK.eqA_self _ _
   · exact ne_of_mat zRep hz0 hzm
   · exact ne_of_mat tRep ht0 htm
   · intro k hk
-    have hk' : k < cT.length := by rw [cT_len]; exact hk
+    have hk' : k < cT.length := by rw [c_len'']; exact hk
     exact eqA_of_mat (rep_cmp (repT_get cRep hk') zRep) (rep_cmp zRep (repT_get cRep hk'))
       (Nat.eq_of_beq_eq_true (allN_spec hcz k hk))
   · intro k hk

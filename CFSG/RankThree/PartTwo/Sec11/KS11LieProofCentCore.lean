@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec11.KS11LieProofTriv
 public import CFSG.RankThree.PartTwo.Sec11.KS11LieProofCentAut
 import CFSG.RankThree.PartTwo.Sec6.Item65UsedTools
+import CFSG.RankThree.PartTwo.Sec13.Item13SetupAt
 
 public section
 
@@ -22,7 +23,7 @@ theorem range_le_of_image {F Q : Type*} [Group F] [Group Q] (K₁ : Subgroup F)
   have hP := hK₁sn.comap ρ
   have hmapcomap : (K₁.comap ρ).map ρ = K₁ := by
     rw [Subgroup.map_comap_eq, inf_eq_right.mpr hle]
-  rcases Sec6.subnormal_le_center_or_eq_top_of_isQuasisimple hQ hP with hPZ | hPtop
+  rcases OddStandard.SmallF3.Omega.subnormal_le_center_or_eq_top_of_isQuasisimple' hQ hP with hPZ | hPtop
   · exfalso
     apply hK₁ne
     have hcomm : ⁅K₁, K₁⁆ = ⊥ := by
@@ -95,21 +96,6 @@ theorem block_mem_image {Y K : Subgroup G} {c : G} (hcN : c ∈ Subgroup.normali
   have hge := range_le_of_image K₁ hK₁sn hK₁p hK₁ne (isQuasisimple_slPi_two hKf hq hq2) ρ hle
   exact (hK₁mem (ρ B)).mp (hge ⟨B, rfl⟩)
 
-omit [Finite G] in
-theorem conj_mem_inSubgroup {K : Subgroup G} {k n : G} (hk : k ∈ K)
-    (hn : n ∈ inSubgroup (aschbacherSolvableCore 3) K) :
-    k * n * k⁻¹ ∈ inSubgroup (aschbacherSolvableCore 3) K := by
-  obtain ⟨m, hm, rfl⟩ := hn
-  refine ⟨⟨k, hk⟩ * m * (⟨k, hk⟩ : K)⁻¹, ?_, rfl⟩
-  exact (inferInstance : (aschbacherSolvableCore 3 K).Normal).conj_mem m hm ⟨k, hk⟩
-
-theorem isSolvable_inSubgroup (K : Subgroup G) :
-    Group.IsSolvable (inSubgroup (aschbacherSolvableCore 3) K) := by
-  have hs := (solvable_prime_complement_core_characterization (H := K) Nat.prime_three).1
-  exact Group.isSolvable_of_isSolvable_injective
-    (f := ((aschbacherSolvableCore 3 K).equivMapOfInjective K.subtype
-      K.subtype_injective).symm.toMonoidHom) (MulEquiv.injective _)
-
 theorem tau_fixes_block {Y K : Subgroup G} {t : G} (htN : t ∈ Subgroup.normalizer (Y : Set G))
     (hKY : K ≤ Y)
     (htK : ∀ k ∈ K, t * k * t⁻¹ * k⁻¹ ∈ inSubgroup (aschbacherSolvableCore 3) K)
@@ -136,7 +122,7 @@ theorem tau_fixes_block {Y K : Subgroup G} {t : G} (htN : t ∈ Subgroup.normali
     rintro _ ⟨m, -, rfl⟩
     exact m.2
   have hNθs : Group.IsSolvable Nθ := by
-    have := isSolvable_inSubgroup K
+    have := isSolvable_inSubgroup_theta K
     have h1 : Group.IsSolvable ((inSubgroup (aschbacherSolvableCore 3) K).subgroupOf Y) :=
       Group.isSolvable_of_isSolvable_injective
         (f := (Subgroup.subgroupOfEquivOfLe (hθK.trans hKY)).toMonoidHom)
@@ -151,10 +137,10 @@ theorem tau_fixes_block {Y K : Subgroup G} {t : G} (htN : t ∈ Subgroup.normali
     obtain ⟨y', hy'K, hy'⟩ := hblk B'
     change ρ (B' * z * B'⁻¹) ∈ Nθ
     refine ⟨y' * n * y'⁻¹, ?_, ?_⟩
-    · exact conj_mem_inSubgroup hy'K hn
+    · exact Sec13.conj_mem_inSubgroup_theta hy'K hn
     · rw [map_mul, map_mul, map_inv, map_mul, map_mul, map_inv, hnz, hmkY_apply, hy']
   have hN'Z : N' ≤ Subgroup.center (slPi π 2 (p ^ f) Kf) := by
-    rcases Sec6.subnormal_le_center_or_eq_top_of_isQuasisimple hQ hN'n.isSubnormal with h | h
+    rcases OddStandard.SmallF3.Omega.subnormal_le_center_or_eq_top_of_isQuasisimple' hQ hN'n.isSubnormal with h | h
     · exact h
     · exfalso
       apply fieldCent_not_isSolvable hQ

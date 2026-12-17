@@ -4,6 +4,7 @@ public import Certificates.Certificate260390
 public import CFSG.Quasithin.Background.SmithB45ExcHSRuLift
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246B42HSPerm
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import Certificates.Kernel.LocalQT.SV.C4126
 
 public section
 
@@ -13,10 +14,6 @@ open CFSG.Quasithin.B45Exc.Tab CFSG.Quasithin.B45Exc.HSRu CFSG.QuasithinUnique.S
   CFSG.QuasithinUnique.Setup.X1 CFSG.QuasithinUnique.Bridge.HSExcl CFSG.Sporadic.SmallOddCore
   CFSG.Sporadic.Schreier CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Blueprint
 open scoped commutatorElement
-
-theorem hs_class_checks :
-    hsClassCheck0 = true ∧ hsClassCheck1 = true ∧ hsClassCheck3 = true ∧ hsFixCheck = true :=
-  Certificates.certificate260390
 
 noncomputable abbrev hsT (k : ℕ) : Equiv.Perm (Fin 3850) := tp 3850 (hsCentTbl k)
 
@@ -32,7 +29,7 @@ theorem hsT_sq {k : ℕ} (hk : k ∈ [5, 12, 21, 34]) : hsT k * hsT k = 1 := by
   exacts [h0, h1, h2, h3]
 
 theorem pRep_hsT {k : ℕ} (hk : k ∈ [5, 12, 21, 34]) : PRep 3850 (hsTP k) (hsT k) :=
-  pRep_hsTP (hs_perm_check.2.2 k (by
+  pRep_hsTP (KD.LQT.C4126.perm.2.2 k (by
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hk ⊢
     rcases hk with rfl | rfl | rfl | rfl <;> simp)) (hsT_sq hk)
 
@@ -66,7 +63,7 @@ section Fix
 
 theorem hs_fix : (fixFinset (hsT 5)).card = 170 ∧ (fixFinset (hsT 12)).card = 30 ∧
     (fixFinset (hsT 21)).card = 350 ∧ (fixFinset (hsT 34)).card = 46 := by
-  have h := hs_class_checks.2.2.2
+  have h := Certificates.certificate260390.2.2.2
   simp only [hsFixCheck, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨h5, h12⟩, h21⟩, h34⟩ := h
   have r : ∀ k ∈ [5, 12, 21, 34], (fixFinset (hsT k)).card = fixCountA 3850 (hsTA k) :=
@@ -104,7 +101,7 @@ theorem hs_order5 : ∃ g ∈ hsP, (hsT 5 * (g * hsT 5 * g⁻¹)) ^ 5 = 1 ∧
   have ht := pRep_hsT (k := 5) (by simp)
   have hy : PRep 3850 (hsInvProd (hsTP 5) hsW0) (hsT 5 * (g * hsT 5 * g⁻¹)) :=
     ht.mul ((hgr.mul ht).mul hgr.inv)
-  exact ⟨g, hg, orderCheck_spec hy hs_class_checks.1⟩
+  exact ⟨g, hg, orderCheck_spec hy Certificates.certificate260390.1⟩
 
 theorem hs_cfg_of_check {k : ℕ} (hk : k ∈ [5, 12, 21, 34]) {wg wx wy : List ℤ}
     (h : cfgCheck 3850 5 (hsInvProd (hsTP k) wg) (pWord 3850 hsGens wx)
@@ -121,11 +118,11 @@ theorem hs_cfg_of_check {k : ℕ} (hk : k ∈ [5, 12, 21, 34]) {wg wx wy : List 
 
 theorem hs_cfg1 : ∃ g ∈ hsP, ∃ x ∈ hsP, ∃ y ∈ hsP, hsT 12 * (g * hsT 12 * g⁻¹) = ⁅x, y⁆ ∧
     x ^ 5 = 1 ∧ Commute ⁅x, y⁆ x ∧ Commute ⁅x, y⁆ y ∧ ⁅x, y⁆ ≠ 1 :=
-  hs_cfg_of_check (by simp) hs_class_checks.2.1
+  hs_cfg_of_check (by simp) Certificates.certificate260390.2.1
 
 theorem hs_cfg3 : ∃ g ∈ hsP, ∃ x ∈ hsP, ∃ y ∈ hsP, hsT 34 * (g * hsT 34 * g⁻¹) = ⁅x, y⁆ ∧
     x ^ 5 = 1 ∧ Commute ⁅x, y⁆ x ∧ Commute ⁅x, y⁆ y ∧ ⁅x, y⁆ ≠ 1 :=
-  hs_cfg_of_check (by simp) hs_class_checks.2.2.1
+  hs_cfg_of_check (by simp) Certificates.certificate260390.2.2.1
 
 end Wit
 

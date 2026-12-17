@@ -12,6 +12,9 @@ public import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Quasithin.Vol2.Ch4Sec4L443E14Iso
 public import CFSG.Quasithin.Vol2.KGFactC31Hex
 public import CFSG.Quasithin.Vol2.KGFactC31Ident
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.Vol2.KGFactC31J4Gen
 
 public section
 
@@ -22,18 +25,6 @@ open Subgroup CFSG.Open CFSG.Quasithin CFSG.Quasithin.H13 CFSG.Blueprint CFSG.Qu
 open CFSG.Quasithin.KGC31
 open CFSG.Assembly.LowTwoRank (StatedSL)
 open scoped IsMulCommutative Matrix
-
-private theorem duad_not_isPGroup_two_of_three_dvd {Γ : Type*} [Group Γ] [Finite Γ]
-    {H : Subgroup Γ} (h3 : 3 ∣ Nat.card ↥H) : ¬ IsPGroup 2 ↥H := by
-  intro h
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp h
-  exact absurd (Nat.Prime.dvd_of_dvd_pow Nat.prime_three (hk ▸ h3)) (by norm_num)
-
-private theorem duad_pCoreOf_eq_of_refData {Γ : Type} [Group Γ] [Finite Γ] {k : ℕ}
-    {v : Fin k → Γ} (hv : EBasis v) {H : Subgroup Γ} (hd : RefData (eSub hv) H)
-    (hE2 : IsPGroup 2 ↥(eSub hv)) (hH2 : ¬ IsPGroup 2 ↥H) : pCoreOf 2 H = eSub hv :=
-  pCoreOf_eq_of_max hd.le hd.norm hE2 hd.simple hH2
 
 private theorem duad_ker_f4Hom {Γ : Type} [Group Γ] {v : Fin 4 → Γ} (hv : EBasis v)
     {M : Subgroup Γ} (hM : M ≤ Duad.f4Stab hv)
@@ -56,7 +47,7 @@ private theorem duad_surjective_f4Hom {Γ : Type} [Group Γ] {v : Fin 4 → Γ} 
     (hdet : ∀ x : ↥M, (Duad.f4Mat (eMat hv ⟨x, (hM x.2).1⟩)).det = 1)
     (hker : (Duad.f4Hom hv hM hdet).ker = (eSub hv).subgroupOf M) (hcard : Nat.card M = 960) :
     Function.Surjective (Duad.f4Hom hv hM hdet) := by
-  have h1 := CFSG.Quasithin.KGC31.card_range_eq hle (Duad.f4Hom hv hM hdet) hker
+  have h1 := card_range_eq hle (Duad.f4Hom hv hM hdet) hker
   rw [card_eSub, hcard] at h1
   have h2 : Nat.card (Duad.f4Hom hv hM hdet).range = Nat.card ↥(StatedSL 2 Duad.F4) := by
     rw [Duad.card_statedSL]; omega
@@ -81,7 +72,7 @@ theorem conclK_of_duad {G : Type} [Group G] [Finite G] {v : Fin 4 → G} (hv : E
     (hcard : Nat.card M = 960) (MK : Subgroup G) : ConclK G M (eSub hv) MK := by
   unfold ConclK
   have hO : pCoreOf 2 M = eSub hv :=
-    duad_pCoreOf_eq_of_refData hv hd (IsPGroup.of_card (n := 4) (card_eSub hv))
+    pCoreOf_eq_of_refData hv hd (IsPGroup.of_card (n := 4) (card_eSub hv))
       (duad_not_isPGroup_two_of_three_dvd (by rw [hcard]; norm_num))
   have hC : M ⊓ Subgroup.centralizer (eSub hv : Set G) ≤ eSub hv :=
     inf_le_right.trans hd.cent
@@ -131,7 +122,7 @@ theorem conclK_of_duad {G : Type} [Group G] [Finite G] {v : Fin 4 → G} (hv : E
   have hFFM : IsFFModule (autOn M (eSub hv)) :=
     FFn.isFFModule_autOn_of_sum (n := 1) (k := 1) (by decide) le_rfl le_rfl hsum
   have hFF : IsFFModule (autOn (Subgroup.normalizer (eSub hv : Set G)) (eSub hv)) :=
-    isFFModule_of_le (autOn_mono' hd.norm) hFFM
+    B1Red.isFFModule_mono (SBc17.autOn_mono_left hd.norm) hFFM
   refine Or.inl ⟨hq, hshape, Or.inl ⟨⟨hcommV, hFF⟩, ?_, ?_, ?_, ?_⟩⟩
   ·
     intro h3

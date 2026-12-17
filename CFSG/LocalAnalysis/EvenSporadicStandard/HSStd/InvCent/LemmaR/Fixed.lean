@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.Util.Perfect
 public import CFSG.LocalAnalysis.EvenSporadicStandard.SolomonRed.Dichotomy
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -26,11 +28,11 @@ theorem setting_le_of_fixedData {K : Type*} [Group K] [Finite K] {z : K} {B S : 
       intro hz
       obtain ⟨x, hxS, hxz, hxn⟩ := exists_commute_not_mem_zpowers
         (isPerfect_of_simple_of_nonab hS.simple hS.nonab) hz h.z_sq h.z_ne
-      exact hxn (hMz x ⟨hxS, Setting.mem_cent_iff.2 hxz⟩)
+      exact hxn (hMz x ⟨hxS, cen_mem_iff.2 hxz⟩)
     have hfix : ∀ w ∈ S, z * w = w * z → w = 1 := by
       intro w hw hwz
-      rcases (mem_zpowers_iff_of_mul_self_eq_one h.z_sq).1
-        (hMz w ⟨hw, Setting.mem_cent_iff.2 hwz.symm⟩) with h1 | h1
+      rcases (wsup_mem_zpowers_iff h.z_sq).1
+        (hMz w ⟨hw, cen_mem_iff.2 hwz.symm⟩) with h1 | h1
       · exact h1
       · exact absurd (h1 ▸ hw) hzS
     obtain ⟨a, ha, b, hb, hab⟩ := hS.nonab

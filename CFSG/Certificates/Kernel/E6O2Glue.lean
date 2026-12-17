@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.E6O2Sound
 public import CFSG.Certificates.Kernel.E6Syl3Glue
 public import CFSG.LieType.SeitzGeneration.ExcWideThree.TwE6O2RegularDefs
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -13,20 +14,11 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.SeitzGeneratio
   CFSG.HardMathSupport.Timmesfeld.CrossChar CFSG.KC.E6Syl3
 
 
-theorem triPairing_e6Shift_pow {b : Fin Tag.E6.rank → ZMod 3} {w : WeylGroup Tag.E6}
-    (hw : w ∈ charStabilizer (triChar b)) (m : ℕ) :
-    triPairing b (e6Shift (w ^ m)) = (m : ZMod 3) * triPairing b (e6Shift w) := by
-  induction m with
-  | zero => rw [pow_zero, e6Shift_one, triPairing_zero, Nat.cast_zero, zero_mul]
-  | succ m ih =>
-    rw [pow_succ', triPairing_e6Shift_mul hw, ih, Nat.cast_succ]
-    ring
-
 theorem o2At_pow {w : WeylGroup Tag.E6} {c : ZMod 3} (m : ℕ) (h : O2At (w ^ m) ((m : ZMod 3) * c)) :
     O2At w c := by
   intro V hV hVS
   refine h V hV fun b hb => ⟨pow_mem (hVS b hb).1 m, ?_⟩
-  rw [triPairing_e6Shift_pow (hVS b hb).1, (hVS b hb).2]
+  rw [HeisD4.pow_charStab_shift (hVS b hb).1, (hVS b hb).2]
   ring
 
 @[expose] noncomputable def tpConj (b : Fin Tag.E6.rank → ZMod 3) (g : WeylGroup Tag.E6) :
@@ -97,18 +89,6 @@ theorem o2At_conj {y : WeylGroup Tag.E6} {c : ZMod 3} (h : O2At y c) (g : WeylGr
   rw [← tpConj_apply]
   exact hk _ (Finset.mem_image_of_mem _ hb)
 
-theorem factorization_E6_two : (51840 : ℕ).factorization 2 = 7 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have e : (51840 : ℕ) = 2 ^ 7 * 405 := by norm_num
-  rw [Nat.factorization_def _ Nat.prime_two, e, Nat.multiplicity_mul (by norm_num) (by norm_num),
-    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
-
-theorem factorization_E6_five : (51840 : ℕ).factorization 5 = 1 := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  have e : (51840 : ℕ) = 5 ^ 1 * 10368 := by norm_num
-  rw [Nat.factorization_def _ (by norm_num), e, Nat.multiplicity_mul (by norm_num) (by norm_num),
-    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd (by norm_num)]
-
 theorem prime_dvd_51840 {p : ℕ} (hp : p.Prime) (h : p ∣ 51840) : p = 2 ∨ p = 3 ∨ p = 5 := by
   have e : (51840 : ℕ) = 2 ^ 7 * 3 ^ 4 * 5 := by norm_num
   rw [e] at h
@@ -152,7 +132,7 @@ theorem e6O2Regular_of_checks {g2 g5 gw : List (List ℕ)} {w2 w3 w5 : List (Lis
       exact o2At_of_sylow (by rw [hcard, hcardW, factorization_E6_two]; norm_num) hcov c2 h c
     · have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
       obtain ⟨hcard, hcov⟩ := exists_subgroup_of_qCheck hq
-      exact o2At_of_sylow (by rw [hcard, hcardW, factorization_E6]; norm_num) hcov c3 h c
+      exact o2At_of_sylow (by rw [hcard, hcardW, factorization_51840]; norm_num) hcov c3 h c
     · have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
       obtain ⟨hcard, hcov⟩ := exists_subgroup_of_subCheck h5
       exact o2At_of_sylow (by rw [hcard, hcardW, factorization_E6_five]; norm_num) hcov c5 h c

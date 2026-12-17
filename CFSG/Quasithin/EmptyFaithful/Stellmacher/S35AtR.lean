@@ -48,7 +48,7 @@ theorem claimR_of_dict (hS : Sit H M S)
     rw [← commutatorElement_inv]
     exact (Vn α' ⊓ Vn γ').inv_mem ((Back.comm_le hS hA c hp hb hv).2 u hu)
   · intro hRZ
-    obtain ⟨v, hv, hvQ⟩ := IsConcreteLE.not_le_iff_exists.mp hp.not_le
+    obtain ⟨v, hv, hvQ⟩ := not_le_iff_exists_mem_notMem.mp hp.not_le
     obtain ⟨hvα, hvm, -⟩ := Back.Vn_le hS hp hb
     have hθ : c.θ ⟨v, hvα hv⟩ ≠ 1 := fun h => hvQ ((c.ker_iff hS hp.vδ' _).mp h)
     obtain ⟨-, hline⟩ := hA α' m γ' c hp.vδ' hb.1 hb.2.1 (Back.facts hp hb).2.2.1

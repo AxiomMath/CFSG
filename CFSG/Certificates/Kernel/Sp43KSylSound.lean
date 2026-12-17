@@ -52,9 +52,6 @@ theorem sylGo_spec {d : ℕ} :
       · simp only [List.getD_cons_succ]
         exact i3 m (by simpa using hm)
 
-theorem powT_ofT {c : ℕ} (hc : InG c) (e : ℕ) : InG (powT c e) ∧ ofT (powT c e) = ofT c ^ e :=
-  powT_spec hc e
-
 theorem keyT_cases (d g g' : ℕ) : keyT d g g' = conjT g g' d ∨
     keyT d g g' = conjT g g' (powT d 2) ∨ keyT d g g' = conjT g g' (powT d 3) ∨
     keyT d g g' = conjT g g' (powT d 4) := by
@@ -75,8 +72,8 @@ theorem keyT_spec {d g g' : ℕ} (hd : InG d) (hd5 : orderOf (ofT d) = 5) (hg : 
       ofT c ∈ (zpowers (ofT d)).map (MulAut.conj (ofT g)).toMonoidHom → keyT d g g' ≤ c := by
   have hc : ∀ k, InG (conjT g g' (powT d k)) ∧ okT (conjT g g' (powT d k)) = true ∧
       ofT (conjT g g' (powT d k)) = ofT g * ofT d ^ k * (ofT g)⁻¹ := fun k =>
-    ⟨inG_conjT hg hg' (powT_ofT hd k).1, okT_conjT hg hg' (powT_ofT hd k).1,
-      by rw [ofT_conjT hg hg' (powT_ofT hd k).1 hgg, (powT_ofT hd k).2]⟩
+    ⟨inG_conjT hg hg' (CFSG.KC.Sp43K.powT_spec hd k).1, okT_conjT hg hg' (CFSG.KC.Sp43K.powT_spec hd k).1,
+      by rw [ofT_conjT hg hg' (CFSG.KC.Sp43K.powT_spec hd k).1 hgg, (CFSG.KC.Sp43K.powT_spec hd k).2]⟩
   have hc1 : conjT g g' d = conjT g g' (powT d 1) := by
     apply ofT_inj (inG_conjT hg hg' hd) (hc 1).1 (okT_conjT hg hg' hd) (hc 1).2.1
     rw [(hc 1).2.2, ofT_conjT hg hg' hd hgg, pow_one]

@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.SteinbergBSExceptionalCharacterTools
 public import CFSG.CharacterTheory.BrauerThirdMainTheorem.Characters
 public import CFSG.GH74.QTGen4.Recog.G23.P7.OpenLeaves
+import CFSG.CharacterTheory.OddOrderBasics.TypeIInduction
+import CFSG.CharacterTheory.Semidihedral.Principal.DihedralSectionQuotientBasis
 
 public section
 
@@ -16,58 +18,12 @@ open scoped Classical
 
 variable {G : Type} [Group G] [Fintype G]
 
-theorem bip_comm (f g : G → ℂ) :
-    BlocksInnerProduct f g = starRingEnd ℂ (BlocksInnerProduct g f) := by
-  unfold BlocksInnerProduct
-  rw [map_mul, map_sum, map_inv₀, Complex.conj_natCast]
-  congr 1
-  refine Finset.sum_congr rfl fun x _ => ?_
-  rw [map_mul, Complex.conj_conj, mul_comm]
-
-theorem bip_add_left (f g h : G → ℂ) :
-    BlocksInnerProduct (f + g) h = BlocksInnerProduct f h + BlocksInnerProduct g h := by
-  unfold BlocksInnerProduct
-  rw [← mul_add, ← Finset.sum_add_distrib]
-  congr 1
-  refine Finset.sum_congr rfl fun x _ => ?_
-  simp only [Pi.add_apply]
-  ring
-
-theorem bip_sub_left (f g h : G → ℂ) :
-    BlocksInnerProduct (f - g) h = BlocksInnerProduct f h - BlocksInnerProduct g h := by
-  unfold BlocksInnerProduct
-  rw [← mul_sub, ← Finset.sum_sub_distrib]
-  congr 1
-  refine Finset.sum_congr rfl fun x _ => ?_
-  simp only [Pi.sub_apply]
-  ring
-
-theorem bip_smul_left (c : ℂ) (f g : G → ℂ) :
-    BlocksInnerProduct (c • f) g = c * BlocksInnerProduct f g := by
-  unfold BlocksInnerProduct
-  simp only [Pi.smul_apply, smul_eq_mul, Finset.mul_sum]
-  refine Finset.sum_congr rfl fun x _ => ?_
-  ring
-
-theorem bip_sub_right (f g h : G → ℂ) :
-    BlocksInnerProduct f (g - h) = BlocksInnerProduct f g - BlocksInnerProduct f h := by
-  rw [bip_comm, bip_sub_left, map_sub, bip_comm f g, bip_comm f h]
-
-theorem bip_smul_right (c : ℂ) (f g : G → ℂ) :
-    BlocksInnerProduct f (c • g) = starRingEnd ℂ c * BlocksInnerProduct f g := by
-  rw [bip_comm, bip_smul_left, map_mul, bip_comm f g]
-
 theorem bip_sum_left {ι : Type*} [Fintype ι] (c : ι → ℂ) (f : ι → G → ℂ) (h : G → ℂ) :
     BlocksInnerProduct (fun x => ∑ i, c i * f i x) h = ∑ i, c i * BlocksInnerProduct (f i) h := by
   unfold BlocksInnerProduct
   simp only [Finset.sum_mul, Finset.mul_sum]
   rw [Finset.sum_comm]
   refine Finset.sum_congr rfl fun i _ => Finset.sum_congr rfl fun x _ => by ring
-
-theorem bip_irr {X Y : G → ℂ} (hX : X ∈ BlocksIrr G) (hY : Y ∈ BlocksIrr G) :
-    BlocksInnerProduct X Y = if X = Y then 1 else 0 := by
-  have h := blocksInnerProduct_irreducible (G := G) ⟨X, hX⟩ ⟨Y, hY⟩
-  simpa only [Subtype.mk.injEq] using h
 
 theorem bip_one : BlocksInnerProduct (fun _ : G => (1 : ℂ)) (fun _ => 1) = 1 := by
   have hG : (Fintype.card G : ℂ) ≠ 0 := Nat.cast_ne_zero.mpr Fintype.card_ne_zero
@@ -84,7 +40,7 @@ theorem bip_two_irr {A B Y : G → ℂ} (hA : A ∈ BlocksIrr G) (hB : B ∈ Blo
     (hY : Y ∈ BlocksIrr G) (a b : ℤ) :
     BlocksInnerProduct ((a : ℂ) • A + (b : ℂ) • B) Y =
       (a : ℂ) * (if A = Y then 1 else 0) + (b : ℂ) * (if B = Y then 1 else 0) := by
-  rw [bip_add_left, bip_smul_left, bip_smul_left, bip_irr hA hY, bip_irr hB hY]
+  rw [Semidihedral.Principal.GL2OddKernel.ip_add_left, Semidihedral.Principal.blocksInnerProduct_left_smul, Semidihedral.Principal.blocksInnerProduct_left_smul, SmallDefect.blocksInnerProduct_irr hA hY, SmallDefect.blocksInnerProduct_irr hB hY]
 
 theorem bessel_four {Y : Fin 4 → G → ℂ} (hY : ∀ i, Y i ∈ BlocksIrr G) (hinj : Function.Injective Y)
     {f : G → ℂ} (hf : f ∈ BlocksVChar G) {N : ℤ} (hN : BlocksInnerProduct f f = (N : ℂ))
@@ -93,7 +49,7 @@ theorem bessel_four {Y : Fin 4 → G → ℂ} (hY : ∀ i, Y i ∈ BlocksIrr G) 
   have hv : ∀ i, Y i ∈ BlocksVChar G := fun i => AddSubgroup.subset_closure (hY i)
   have horth : ∀ i j, BlocksInnerProduct (Y i) (Y j) = if i = j then 1 else 0 := by
     intro i j
-    rw [bip_irr (hY i) (hY j)]
+    rw [SmallDefect.blocksInnerProduct_irr (hY i) (hY j)]
     simp only [hinj.eq_iff]
   have key := blocksInnerProduct_orthonormal_residual Y hv horth f hf c hc
   rw [hN] at key
@@ -227,7 +183,7 @@ theorem geom_contra {f Y0 Y1 Y2 : G → ℂ} (h0 : Y0 ∈ BlocksIrr G) (h1 : Y1 
 theorem rel_of_smul {f Y0 Y3 : G → ℂ} {ε : ℤ} {g : ℂ} (hε : (ε : ℂ) * ε = 1)
     (h : BlocksInnerProduct f ((ε : ℂ) • (Y0 - Y3)) = g) :
     BlocksInnerProduct f Y0 = BlocksInnerProduct f Y3 + (ε : ℂ) * g := by
-  rw [bip_smul_right, bip_sub_right, conj_pm] at h
+  rw [SmallDefect.blocksInnerProduct_smul_right, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_sub_right, conj_pm] at h
   linear_combination (ε : ℂ) * h - (BlocksInnerProduct f Y0 - BlocksInnerProduct f Y3) * hε
 
 theorem decompose {A B Y V : G → ℂ} (hA : A ∈ BlocksIrr G) (hB : B ∈ BlocksIrr G)
@@ -347,7 +303,7 @@ theorem val2_of_orth {H : Subgroup G} {z : G} {χ : Fin 20 → H → ℂ} (hχ :
       _ = ∑ k, c' k * BlocksInnerProduct (psiFun H χ k) w := bip_sum_left c' _ w
       _ = 0 := by
         refine Finset.sum_eq_zero fun k _ => ?_
-        rw [bip_comm, hbw k, map_zero, mul_zero]
+        rw [Wreathed.bip_comm, hbw k, map_zero, mul_zero]
   have hw0 := blocksInnerProduct_self_zero w hww
   intro y hy
   have := congrFun hw0 y
@@ -465,11 +421,11 @@ theorem suzukiCoherent_core {H : Subgroup G} {z : G} {χ : Fin 20 → H → ℂ}
   have hεne : (ε : ℂ) ≠ 0 := by rcases hεpm with rfl | rfl <;> norm_num
   have hbYone : ∀ i, BlocksInnerProduct (Y i) (fun _ : G => (1 : ℂ)) =
       if Y i = (fun _ : G => (1 : ℂ)) then 1 else 0 :=
-    fun i => bip_irr (hYirr i) one_mem_irr
+    fun i => SmallDefect.blocksInnerProduct_irr (hYirr i) one_mem_irr
   have r0 : BlocksInnerProduct (Y 0) (fun _ : G => (1 : ℂ)) =
       BlocksInnerProduct (Y 3) (fun _ : G => (1 : ℂ)) := by
     have h := hbone 5
-    rw [hY5, bip_smul_left, bip_sub_left] at h
+    rw [hY5, Semidihedral.Principal.blocksInnerProduct_left_smul, Semidihedral.Principal.GL2OddKernel.ip_sub_left] at h
     rw [show (if (5 : Fin 15) = 0 ∨ (5 : Fin 15) = 10 then (1 : ℂ) else 0) = 0 by simp] at h
     rcases mul_eq_zero.mp h with h' | h'
     · exact absurd h' hεne
@@ -477,7 +433,7 @@ theorem suzukiCoherent_core {H : Subgroup G} {z : G} {χ : Fin 20 → H → ℂ}
   have r1 : BlocksInnerProduct (Y 1) (fun _ : G => (1 : ℂ)) =
       BlocksInnerProduct (Y 3) (fun _ : G => (1 : ℂ)) := by
     have h := hbone 6
-    rw [hY6, bip_smul_left, bip_sub_left] at h
+    rw [hY6, Semidihedral.Principal.blocksInnerProduct_left_smul, Semidihedral.Principal.GL2OddKernel.ip_sub_left] at h
     rw [show (if (6 : Fin 15) = 0 ∨ (6 : Fin 15) = 10 then (1 : ℂ) else 0) = 0 by simp] at h
     rcases mul_eq_zero.mp h with h' | h'
     · exact absurd h' hεne
@@ -485,7 +441,7 @@ theorem suzukiCoherent_core {H : Subgroup G} {z : G} {χ : Fin 20 → H → ℂ}
   have r2 : BlocksInnerProduct (Y 2) (fun _ : G => (1 : ℂ)) =
       BlocksInnerProduct (Y 3) (fun _ : G => (1 : ℂ)) := by
     have h := hbone 7
-    rw [hY7, bip_smul_left, bip_sub_left] at h
+    rw [hY7, Semidihedral.Principal.blocksInnerProduct_left_smul, Semidihedral.Principal.GL2OddKernel.ip_sub_left] at h
     rw [show (if (7 : Fin 15) = 0 ∨ (7 : Fin 15) = 10 then (1 : ℂ) else 0) = 0 by simp] at h
     rcases mul_eq_zero.mp h with h' | h'
     · exact absurd h' hεne
@@ -518,18 +474,18 @@ theorem suzukiCoherent_core {H : Subgroup G} {z : G} {χ : Fin 20 → H → ℂ}
   have hVbip : ∀ i, BlocksInnerProduct V (Y i) = BlocksInnerProduct (indψ χ 0) (Y i) := by
     intro i
     have h1i : BlocksInnerProduct (fun _ : G => (1 : ℂ)) (Y i) = 0 := by
-      rw [bip_comm, hY1zero i, map_zero]
-    rw [hVdef, bip_sub_left, h1i, sub_zero]
+      rw [Wreathed.bip_comm, hY1zero i, map_zero]
+    rw [hVdef, Semidihedral.Principal.GL2OddKernel.ip_sub_left, h1i, sub_zero]
   have hb0 : BlocksInnerProduct (indψ χ 0) (fun _ : G => (1 : ℂ)) = 1 := by
     rw [hbone 0]
     simp
   have hb0' : BlocksInnerProduct (fun _ : G => (1 : ℂ)) (indψ χ 0) = 1 := by
-    rw [bip_comm, hb0, map_one]
+    rw [Wreathed.bip_comm, hb0, map_one]
   have hPP : BlocksInnerProduct (indψ χ 0) (indψ χ 0) = 3 := by
     rw [hgram 0 0, show psiGram 0 0 = 3 by decide]
     norm_num
   have hVnorm : BlocksInnerProduct V V = 2 := by
-    rw [hVdef, bip_sub_left, bip_sub_right, bip_sub_right, hPP, hb0, hb0', bip_one]
+    rw [hVdef, Semidihedral.Principal.GL2OddKernel.ip_sub_left, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_sub_right, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_sub_right, hPP, hb0, hb0', bip_one]
     norm_num
   obtain ⟨A, B, a, b, hAB, ha, hb, hVeq⟩ :=
     CFSG.blocksVChar_norm_two_signed_irreducibles hVmem hVnorm
@@ -596,10 +552,10 @@ theorem suzukiCoherent_core {H : Subgroup G} {z : G} {χ : Fin 20 → H → ℂ}
   have hX₂ne1 : X₂ ≠ (fun _ : G => (1 : ℂ)) := by
     intro h
     have h1 : BlocksInnerProduct V (fun _ : G => (1 : ℂ)) = (ε₂ : ℂ) := by
-      rw [hVX, h, bip_add_left, bip_smul_left, bip_smul_left, hY1zero 3, bip_one]
+      rw [hVX, h, Semidihedral.Principal.GL2OddKernel.ip_add_left, Semidihedral.Principal.blocksInnerProduct_left_smul, Semidihedral.Principal.blocksInnerProduct_left_smul, hY1zero 3, bip_one]
       ring
     have h2 : BlocksInnerProduct V (fun _ : G => (1 : ℂ)) = 0 := by
-      rw [hVdef, bip_sub_left, hb0, bip_one, sub_self]
+      rw [hVdef, Semidihedral.Principal.GL2OddKernel.ip_sub_left, hb0, bip_one, sub_self]
     rw [h2] at h1
     rcases hε₂ with rfl | rfl <;> norm_num at h1
   have hX₂class : BlocksIsClassFunction X₂ := CFSG.SmallDefect.isClassFunction_of_mem hX₂irr
@@ -611,16 +567,16 @@ theorem suzukiCoherent_core {H : Subgroup G} {z : G} {χ : Fin 20 → H → ℂ}
     rw [hbY3] at h
     exact_mod_cast h.symm
   have b03 : BlocksInnerProduct (Y 0) (Y 3) = 0 := by
-    rw [bip_irr (hYirr 0) (hYirr 3), ite_eq_right (hYinj.ne (by decide : (0 : Fin 4) ≠ 3))]
+    rw [SmallDefect.blocksInnerProduct_irr (hYirr 0) (hYirr 3), ite_eq_right (hYinj.ne (by decide : (0 : Fin 4) ≠ 3))]
   have b13 : BlocksInnerProduct (Y 1) (Y 3) = 0 := by
-    rw [bip_irr (hYirr 1) (hYirr 3), ite_eq_right (hYinj.ne (by decide : (1 : Fin 4) ≠ 3))]
+    rw [SmallDefect.blocksInnerProduct_irr (hYirr 1) (hYirr 3), ite_eq_right (hYinj.ne (by decide : (1 : Fin 4) ≠ 3))]
   have b23 : BlocksInnerProduct (Y 2) (Y 3) = 0 := by
-    rw [bip_irr (hYirr 2) (hYirr 3), ite_eq_right (hYinj.ne (by decide : (2 : Fin 4) ≠ 3))]
+    rw [SmallDefect.blocksInnerProduct_irr (hYirr 2) (hYirr 3), ite_eq_right (hYinj.ne (by decide : (2 : Fin 4) ≠ 3))]
   have b33 : BlocksInnerProduct (Y 3) (Y 3) = 1 := by
-    rw [bip_irr (hYirr 3) (hYirr 3), ite_eq_left rfl]
+    rw [SmallDefect.blocksInnerProduct_irr (hYirr 3) (hYirr 3), ite_eq_left rfl]
   have hc5 : c 5 = -ε := by
     have h := hc 5
-    rw [hY5, bip_smul_left, bip_sub_left, b03, b33] at h
+    rw [hY5, Semidihedral.Principal.blocksInnerProduct_left_smul, Semidihedral.Principal.GL2OddKernel.ip_sub_left, b03, b33] at h
     have h' : ((c 5 : ℤ) : ℂ) = ((-ε : ℤ) : ℂ) := by
       rw [← h]
       push_cast
@@ -628,7 +584,7 @@ theorem suzukiCoherent_core {H : Subgroup G} {z : G} {χ : Fin 20 → H → ℂ}
     exact_mod_cast h'
   have hc6 : c 6 = -ε := by
     have h := hc 6
-    rw [hY6, bip_smul_left, bip_sub_left, b13, b33] at h
+    rw [hY6, Semidihedral.Principal.blocksInnerProduct_left_smul, Semidihedral.Principal.GL2OddKernel.ip_sub_left, b13, b33] at h
     have h' : ((c 6 : ℤ) : ℂ) = ((-ε : ℤ) : ℂ) := by
       rw [← h]
       push_cast
@@ -636,7 +592,7 @@ theorem suzukiCoherent_core {H : Subgroup G} {z : G} {χ : Fin 20 → H → ℂ}
     exact_mod_cast h'
   have hc7 : c 7 = -ε := by
     have h := hc 7
-    rw [hY7, bip_smul_left, bip_sub_left, b23, b33] at h
+    rw [hY7, Semidihedral.Principal.blocksInnerProduct_left_smul, Semidihedral.Principal.GL2OddKernel.ip_sub_left, b23, b33] at h
     have h' : ((c 7 : ℤ) : ℂ) = ((-ε : ℤ) : ℂ) := by
       rw [← h]
       push_cast
@@ -689,8 +645,8 @@ theorem suzukiCoherent_core {H : Subgroup G} {z : G} {χ : Fin 20 → H → ℂ}
     intro k
     have hVk : BlocksInnerProduct (indψ χ k) V =
         (psiGram 0 k : ℂ) - (if k = 0 ∨ k = 10 then 1 else 0) := by
-      rw [hVdef, bip_sub_right, hgram' k 0, hbone k]
-    rw [hX₂eq, bip_smul_right, conj_pm, bip_sub_right, bip_smul_right, conj_pm, hVk, hc k]
+      rw [hVdef, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_sub_right, hgram' k 0, hbone k]
+    rw [hX₂eq, SmallDefect.blocksInnerProduct_smul_right, conj_pm, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_sub_right, SmallDefect.blocksInnerProduct_smul_right, conj_pm, hVk, hc k]
   have hXk : ∀ k : Fin 15, k.val ≠ 0 → BlocksInnerProduct (indψ χ k) X₂ = 0 := by
     intro k h0
     rw [hXind k]
@@ -721,8 +677,8 @@ theorem suzukiCoherent_core {H : Subgroup G} {z : G} {χ : Fin 20 → H → ℂ}
     rw [g00]
     linear_combination (-(ε₂ : ℂ)) * hsq
   have hψ0χ8 : BlocksInnerProduct (psiFun H χ 0) (χ 8) = -1 := by
-    rw [psi0, bip_add_left, bip_sub_left, bip_irr (hirr 0) (hirr 8), bip_irr (hirr 8) (hirr 8),
-      bip_irr (hirr 19) (hirr 8), ite_eq_right (hinj.ne (by decide : (0 : Fin 20) ≠ 8)), ite_eq_left rfl,
+    rw [psi0, Semidihedral.Principal.GL2OddKernel.ip_add_left, Semidihedral.Principal.GL2OddKernel.ip_sub_left, SmallDefect.blocksInnerProduct_irr (hirr 0) (hirr 8), SmallDefect.blocksInnerProduct_irr (hirr 8) (hirr 8),
+      SmallDefect.blocksInnerProduct_irr (hirr 19) (hirr 8), ite_eq_right (hinj.ne (by decide : (0 : Fin 20) ≠ 8)), ite_eq_left rfl,
       ite_eq_right (hinj.ne (by decide : (19 : Fin 20) ≠ 8))]
     ring
   have hfH : ∀ k, BlocksInnerProduct (fun y : H => X₂ y + (ε₂ : ℂ) * χ 8 y) (psiFun H χ k) = 0 := by
@@ -734,8 +690,8 @@ theorem suzukiCoherent_core {H : Subgroup G} {z : G} {χ : Fin 20 → H → ℂ}
     have hfrob : BlocksInnerProduct (indψ χ k) X₂ =
         BlocksInnerProduct (psiFun H χ k) (fun y : H => X₂ y) :=
       blocksInnerProduct_inducedFunction_left H (psiFun H χ k) X₂ hX₂class
-    rw [hfun, bip_add_left, bip_smul_left, bip_comm (fun y : H => X₂ y) (psiFun H χ k),
-      ← hfrob, bip_comm (χ 8) (psiFun H χ k)]
+    rw [hfun, Semidihedral.Principal.GL2OddKernel.ip_add_left, Semidihedral.Principal.blocksInnerProduct_left_smul, Wreathed.bip_comm (fun y : H => X₂ y) (psiFun H χ k),
+      ← hfrob, Wreathed.bip_comm (χ 8) (psiFun H χ k)]
     by_cases hk : k = 0
     · subst hk
       rw [hXk0, hψ0χ8, conj_pm, map_neg, map_one]

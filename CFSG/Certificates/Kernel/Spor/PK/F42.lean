@@ -2,6 +2,8 @@ module
 
 public import CFSG.Certificates.Kernel.Spor.PK.F42Slp
 public import CFSG.Certificates.Kernel.Spor.PK.F42Roots
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -13,13 +15,6 @@ open CFSG.LieType.Multipliers.F42 (Pair eqPM commutes matOf invOf commArr liftOK
 section Checks
 
 variable {L : Array Pair} {LF LI RC : List ℕ} {RL : List (List ℕ)} {R : List (List ℤ)}
-
-private theorem chkBoolRec_nat (b : Bool) (e t : ℕ) :
-    Bool.rec (motive := fun _ => ℕ) e t b = if b = true then t else e := by
-  cases b <;> rfl
-
-private theorem chkBeq_false_iff {a b : ℕ} : Nat.beq a b = false ↔ a ≠ b := by
-  rw [← Bool.not_eq_true, Nat.beq_eq]
 
 private theorem chkWfM_of_can52 {X : Array V} (hX : Can52 X) : wfM X = true := by
   have hw := RowsWF.of_canonM hX
@@ -103,7 +98,7 @@ theorem factorK_pk52 (hL : F42LiftRel LF LI L) (hr : rootsK RL RC = true)
   have hidx := idxR_vecCode hr hR hw
   have hlt := rootIdxG_lt_iff (roots_length hr hR) w
   unfold factorK factorG
-  simp only [letN_eq, andB_eq, chkBoolRec_nat, hidx, Bool.and_eq_true, Nat.blt_eq]
+  simp only [letN_eq, andB_eq, plBrecN, hidx, Bool.and_eq_true, Nat.blt_eq]
   by_cases hc : c = true ∧ isRootBG R w = true
   · have hlt' : rootIdxG R w < 48 := hlt.2 hc.2
     obtain ⟨hX, -, hF, -⟩ := liftRel_get hL hlt'
@@ -198,7 +193,7 @@ theorem wordK_sound {CP : List (ℕ × ℕ)} (hL : F42LiftRel LF LI L) (hr : roo
   have bp := rootAtG_bound hr hR hp'
   have bq := rootAtG_bound hr hR hq'
   have hne : p ≠ q := by
-    rw [notB_eq, Bool.not_eq_true', chkBeq_false_iff] at hpq
+    rw [notB_eq, Bool.not_eq_true', beqF_iff] at hpq
     exact hpq
   have hopp' : oppK RC p q = false := by
     rw [notB_eq, Bool.not_eq_true'] at hopp
@@ -225,7 +220,7 @@ theorem negK_sound (hL : F42LiftRel LF LI L) (hr : rootsK RL RC = true)
   have hi' : i < 48 := by rwa [Nat.blt_eq] at hi
   have hj' : j < 48 := by rwa [Nat.blt_eq] at hj
   have hne : i ≠ j := by
-    rw [notB_eq, Bool.not_eq_true', chkBeq_false_iff] at hij
+    rw [notB_eq, Bool.not_eq_true', beqF_iff] at hij
     exact hij
   have hopp' : oppK RC i j = false := by
     rw [notB_eq, Bool.not_eq_true'] at hopp

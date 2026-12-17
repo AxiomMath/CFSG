@@ -27,7 +27,7 @@ theorem nonempty_alt9_of_quot_center {K : Subgroup G} (hq : CFSG.IsQuasisimple (
   have hZ : Subgroup.center (modTwoCore K) = ⊥ :=
     CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I56.altOddCentreTrivial (modTwoCore K)
       ⟨hq.1.commutator_eq_top, hq.2.1⟩
-      (CFSG.RankThree.PartTwo.Sec15.F153L3C2.odd_card_center_of_pCore_eq_bot hO).not_two_dvd_nat
+      (Quasithin.SteinbergCD.odd_card_center_of_pCore_eq_bot hO).not_two_dvd_nat
       9 (by norm_num) hS
   obtain ⟨e⟩ := hS
   exact ⟨(((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm).trans e⟩
@@ -236,7 +236,7 @@ private theorem comap_center_quotient_eq_of_central_proper {Y : Type} [Group Y]
     Subgroup.comap_map_eq_self (by rwa [QuotientGroup.ker_mk'])
   have hZ : (Subgroup.center ((Y ⧸ N) ⧸ C)).comap (QuotientGroup.mk' C) =
       Subgroup.center (Y ⧸ N) :=
-    CFSG.ComponentClassification.Quasisimple.center_comap_of_central_kernel
+    comap_center_eq_center
       (QuotientGroup.mk' C) (QuotientGroup.mk'_surjective _) (by
         rw [QuotientGroup.ker_mk']
         exact hcentral)

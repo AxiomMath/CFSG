@@ -14,11 +14,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.F151
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremA.I171
 open CFSG.LieType.Chevalley CFSG.Blueprint.Chevalley
 
-private theorem catalogIs_of_mulEquiv {S R : Type} [Group S] [Group R] (e : S ≃* R)
-    {Q : TauCeti.CFSGIndex → Prop} (h : catalogIs R Q) : catalogIs S Q := by
-  obtain ⟨i, hi, ⟨e'⟩⟩ := h
-  exact ⟨i, hi, ⟨e.trans e'⟩⟩
-
 private theorem exists_twE6Idx_of_catalogIs {S : Type} [Group S]
     (h : catalogIs S (onLie (CharTwoOf isTwE6Idx))) :
     ∃ (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.twistedE6 q).Valid),
@@ -75,7 +70,7 @@ theorem twE6Diag_of (hK : T171Sh.ExcKernelCompAction) (hD4 : TwE6D4Inner) (hL : 
       simp only [onLie, TauCeti.LieTypeIndex.characteristic_twistedE6]
       exact hq2, ⟨eCat.symm⟩⟩
   have hnotshapeR : ¬ catalogIs ↥(twistedE6RootGroup K σ) (onLie (I171LieShape p)) :=
-    fun h => hshape (catalogIs_of_mulEquiv eR.symm h)
+    fun h => hshape (GLTheoremB.MovingAround.Lemma1315b.catalogIs_of_equiv eR.symm h)
   have hnot3 : p = 3 → ¬ 3 ∣ q.p ^ q.exponent + 1 := by
     intro hp3 hdvd
     exact hnotshapeR ⟨.lie ⟨TauCeti.LieTypeIndex.twistedE6 q, hv⟩, by

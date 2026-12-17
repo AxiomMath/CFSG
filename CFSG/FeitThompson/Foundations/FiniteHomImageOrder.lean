@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.Index
 import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
 
 namespace CFSG.FeitThompson
 
@@ -24,14 +25,9 @@ theorem natCard_setRange_eq_natCard_range (f : G →* H) :
     Nat.card (Set.range f) = Nat.card f.range :=
   Nat.card_congr (Equiv.subtypeEquivRight fun _ => f.mem_range.symm)
 
-theorem natCard_range_mul_natCard_ker (f : G →* H) :
-    Nat.card f.range * Nat.card f.ker = Nat.card G := by
-  rw [natCard_eq_natCard_range_leftCoset_mul_natCard f.ker, natCard_range_leftCoset,
-    Subgroup.index_ker]
-
 theorem natCard_range_eq_natCard_div_natCard_ker [Finite G] (f : G →* H) :
     Nat.card f.range = Nat.card G / Nat.card f.ker := by
-  rw [← natCard_range_mul_natCard_ker f, Nat.mul_div_cancel _ Nat.card_pos]
+  rw [← HardMathSupport.Dickson.I271.card_range_mul_card_ker_aux f, Nat.mul_div_cancel _ Nat.card_pos]
 
 theorem natCard_setRange_eq_natCard_div_natCard_setOf [Finite G] (f : G →* H) :
     Nat.card (Set.range f) = Nat.card G / Nat.card {g : G | f g = 1} := by

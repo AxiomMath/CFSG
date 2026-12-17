@@ -140,16 +140,6 @@ theorem absIrred_reflLin_E7E8 {τ : Tag}
 
 
 
-set_option maxHeartbeats 400000 in
-theorem excWordProd_smul {τ : Tag} (l : List (Fin τ.rank)) (v : Fin τ.rank → ℤ) :
-    (CoxeterSystem.wordProd (coxeterSystem τ) l) • v =
-      l.foldr (CFSG.Blueprint.Chevalley.reflect τ) v := by
-  induction l with
-  | nil => simp
-  | cons i l ih =>
-      rw [CoxeterSystem.wordProd_cons, mul_smul, ih, CFSG.LieType.Chevalley.simple_smul]
-      rfl
-
 noncomputable def excW0 (τ : Tag) : WeylGroup τ :=
   (coxeterSystem τ).wordProd ((CFSG.LieType.Chevalley.RootOps.longestWord τ).map τ.idx)
 
@@ -157,7 +147,7 @@ set_option maxHeartbeats 800000 in
 theorem excW0_single {τ : Tag} (hτ : τ = Tag.E7 ∨ τ = Tag.E8) (i : Fin τ.rank) :
     excW0 τ • (Pi.single i 1 : Fin τ.rank → ℤ) = -Pi.single i 1 := by
   rcases hτ with rfl | rfl <;> fin_cases i <;>
-    (rw [excW0, excWordProd_smul]; decide +kernel)
+    (rw [excW0, HardMathSupport.Cooperstein.Coordinator.CurtisExc.wordProd_smul']; decide +kernel)
 
 theorem excW0_smul_eq_neg {τ : Tag} (hτ : τ = Tag.E7 ∨ τ = Tag.E8)
     (β : Fin τ.rank → ℤ) : excW0 τ • β = -β := by

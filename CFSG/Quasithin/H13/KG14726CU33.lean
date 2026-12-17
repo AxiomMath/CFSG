@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.KG14726C27
 public import CFSG.GH74.KGroups.U33
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.Quasithin.Background.A3StructureDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -37,7 +38,7 @@ theorem false_of_isPSU_three_three
     IsSimpleGroup.isSimpleGroup_of_surjective eT.symm.toMonoidHom eT.symm.surjective
   have : Nontrivial ↥I := eI.injective.nontrivial
   have : IsSimpleGroup ↥I := IsSimpleGroup.isSimpleGroup_of_surjective eI.toMonoidHom eI.surjective
-  have : I.Normal := inn_normal
+  have : I.Normal := CFSG.mulAut_conj_range_normal
   have hIidx : I.index = 2 := by
     have h2 := I.card_mul_index
     rw [hIcard, hAut] at h2

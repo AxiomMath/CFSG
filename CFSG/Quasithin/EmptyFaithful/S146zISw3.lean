@@ -33,9 +33,9 @@ theorem IsDecP.p_eq_three_of_mIdx_four (S : Setting146 G T M) {PQ : Subgroup G}
   have hUZ : conjClosure (VZ T M) H ≤ Subgroup.normalizer (quasithinOmegaOneCenter T : Set G) :=
     S.conjClosure_le_normalizer_Z hH
   have hUp : IsPGroup 2 (conjClosure (VZ T M) H) :=
-    isPGroup_of_isElemAbelian (S.lemma_14_5_15_two hH)
+    LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' (S.lemma_14_5_15_two hH)
   have hcard : Nat.card (Wsub h91 (uHi T M H H₁)) = 4 := by
-    rw [card_Wsub h91 hi₁, card_tildeOf_eq_relIndex (Z_le_uHi T M H H₁) (hi₁.trans hUZ),
+    rw [card_Wsub h91 hi₁, S146zU.UF3.card_tildeOf_relIndex (Z_le_uHi T M H H₁) (hi₁.trans hUZ),
       HypF98.relIndex_eq_two_pow_mIdx (hUp.to_le hi₁), hr₁]
     norm_num
   have hnt : ∃ w ∈ Wsub h91 (uHi T M H H₁), w ≠ 1 := by

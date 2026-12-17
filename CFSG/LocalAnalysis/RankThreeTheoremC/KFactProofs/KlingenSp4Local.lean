@@ -10,6 +10,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.KlingenSp4LocalSolv
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.KlingenSpFour
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1KlingenThreeDefs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.KlingenSp4LocalLevi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -42,7 +43,7 @@ theorem exists_siegel_data {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {Y : Type} [
     (autCent_xS p hp2)
   refine ⟨(xS p).U.map ι, hdata, hmod, ?_, fun hp3 => ?_⟩
   · intro hle
-    obtain ⟨x, hxN, hxT⟩ := IsConcreteLE.not_le_iff_exists.mp
+    obtain ⟨x, hxN, hxT⟩ := not_le_iff_exists_mem_notMem.mp
       (not_normalizer_xS_le_normalizer_projUnipotent p hp2 (projUnipotent 2 (ZMod p)) rfl)
     refine hxT ?_
     have h1 : ι x ∈ Subgroup.normalizer (((xS p).U.map ι : Subgroup Y) : Set Y) ⊓ ι.range := by
@@ -50,7 +51,7 @@ theorem exists_siegel_data {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {Y : Type} [
       exact ⟨x, hxN, rfl⟩
     have h2 := hle h1
     rw [← hTι] at h2
-    exact (mem_normalizer_map_iff hι _ x).mp h2
+    exact (map_mem_normalizer_map_iff hι _ x).mp h2
   · subst hp3
     rw [normalizer_map_inf_range hι, normalizer_xS 3 hp2]
     have hsol := isSolvable_projStabilizer_two_three

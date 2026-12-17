@@ -56,21 +56,21 @@ theorem b_word : peq 800 (pword 800 s800 (pinvs 800 s800) bWord)
   rw [peq_eq, pword_eq_wordA, pinvs_eq_rawInvs, s800, hw.1, b_get.2 _ hb, eqA_unpack hc hc]
   exact Nat.beq_refl _
 
-theorem q_ok : sideF4QOK = true := by
+public theorem q_ok : sideF4QOK = true := by
   unfold sideF4QOK
   dsimp only
   rw [q_words, q_get.1, show s800.size = 11 from s_get.1]
   decide +kernel
 
-theorem plus_ok : sideF4PlusOK = true := by
+public theorem plus_ok : sideF4PlusOK = true := by
   unfold sideF4PlusOK
   dsimp only
   rw [e_words, b_word]
   decide +kernel
 
-theorem class_ok : sideF4ClassOK = true := by decide +kernel
+public theorem class_ok : sideF4ClassOK = true := by decide +kernel
 
-theorem fam_ok : sideF4FamOK = true := by decide +kernel
+public theorem fam_ok : sideF4FamOK = true := by decide +kernel
 
 end CertificateChecks.Batch26777
 

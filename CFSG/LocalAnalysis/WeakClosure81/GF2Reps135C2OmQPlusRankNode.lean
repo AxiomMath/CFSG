@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmQOrbit
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmPlusInvol
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2OmPlusMono
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2SpCurtisOrbit
+import CFSG.Mathlib.RepresentationTheory.Basic
 
 public section
 
@@ -12,32 +13,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open CFSG.LieType.Universal.Spin CFSG.Quasithin.SmithCurtis
 open CFSG.LieType.RootSystem
-
-private theorem c2slomqrn_finrank_range_conj {G k V : Type*} [Group G] [Field k] [AddCommGroup V]
-    [Module k V] (ρ : Representation k G V) (g y : G) :
-    Module.finrank k (LinearMap.range (ρ (g * y * g⁻¹) - 1)) =
-      Module.finrank k (LinearMap.range (ρ y - 1)) := by
-  have hconj : ρ (g * y * g⁻¹) - 1 = ρ g * (ρ y - 1) * ρ (g⁻¹) := by
-    rw [map_mul, map_mul]
-    have h2 : ρ g * ρ (g⁻¹) = 1 := by rw [← map_mul, mul_inv_cancel, map_one]
-    calc ρ g * ρ y * ρ (g⁻¹) - 1 = (ρ g * ρ y - ρ g) * ρ (g⁻¹) := by rw [sub_mul, h2]
-      _ = ρ g * (ρ y - 1) * ρ (g⁻¹) := by rw [mul_sub, mul_one]
-  have hsurj : Function.Surjective (ρ (g⁻¹)) := fun b =>
-    ⟨ρ g b, by rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one,
-      one_apply_eq_self]⟩
-  have hrange : LinearMap.range (ρ g * (ρ y - 1) * ρ (g⁻¹)) =
-      (LinearMap.range (ρ y - 1)).map (ρ g) := by
-    rw [show ρ g * (ρ y - 1) * ρ (g⁻¹) =
-      (ρ g).comp ((ρ y - 1).comp (ρ (g⁻¹))) from rfl]
-    rw [LinearMap.range_comp, LinearMap.range_comp,
-      LinearMap.range_eq_top.mpr hsurj, Submodule.map_top]
-  have hleft : Function.LeftInverse (ρ (g⁻¹)) (ρ g) := fun v => by
-    rw [← mul_apply_eq_comp, ← map_mul, inv_mul_cancel, map_one, one_apply_eq_self]
-  have hright : Function.RightInverse (ρ (g⁻¹)) (ρ g) := fun v => by
-    rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
-  let e : V ≃ₗ[k] V := LinearEquiv.ofBijective (ρ g) ⟨hleft.injective, hright.surjective⟩
-  rw [hconj, hrange]
-  exact e.finrank_map_eq (LinearMap.range (ρ y - 1))
 
 theorem omq_omPlus_four_le_rank_of_node {n : ℕ} (hn : 5 ≤ n) {F : Type} [Field F] [Finite F]
     [CharP F 2] {k V : Type} [Field k] [CharP k 2] [AddCommGroup V] [Module k V]
@@ -71,7 +46,7 @@ theorem omq_omPlus_four_le_rank_of_node {n : ℕ} (hn : 5 ≤ n) {F : Type} [Fie
   have h4 := le_finrank_range_sub_one_of_mem_orbit (D := D) hσ ht hv x u hu hu_inj
     (by simpa [MulAction.compHom_smul_def, Module.End.smul_def] using hu_move)
   rw [hxw] at h4
-  rw [← c2slomqrn_finrank_range_conj σ g' g]
+  rw [← finrank_range_rep_conj_sub_one σ g' g]
   exact h4
 
 end CFSG.LocalAnalysis.WeakClosure81

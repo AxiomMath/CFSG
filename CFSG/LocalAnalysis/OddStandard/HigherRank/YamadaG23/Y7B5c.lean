@@ -33,7 +33,7 @@ theorem y7b_P7_set_eq (c : Ctx7 G L) (hb : B6Std c) :
 
 theorem y7b_card_P7 (c : Ctx7 G L) (hb : B6Std c) : Nat.card ↥(P7 c.e) = 2 ^ 12 := by
   have hb5 := hb.toB5Std
-  have hcard := card_sup_mul_card_inf_of_le_normalizer (H := M7 c.s) (K := M6 c.e)
+  have hcard := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (X := M7 c.s) (N := M6 c.e)
     (y7b_M7_le_NM6 c hb)
   rw [show M7 c.s ⊓ M6 c.e = M5 c.e by rw [inf_comm, y7b_M6_inf_M7 c hb],
     y7b_card_M7 c hb, y7b_card_M6 c hb5, y7b_card_M5 c hb5] at hcard

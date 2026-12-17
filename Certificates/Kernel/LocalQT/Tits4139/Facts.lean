@@ -3,6 +3,9 @@ module
 public import Certificates.Kernel.LocalQT.Tits4139.K
 public import Certificates.Kernel.SporSch.Tits.Stab2270
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Init.Data.Array.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Package
 
 public section
 
@@ -16,18 +19,13 @@ open CFSG.Monster.B.Co2 CFSG.Certificates CFSG.QuasithinUnique.Setup.X6.TitsLat
 open CertificateChecks.KernelSporSch CertificateChecks.KernelSporSch.TitsStab
 open CertificateChecks.KernelLocalQT
 
-theorem toArray_map_get {f : List Int → Array Nat} {L : List (List Int)} {i : Nat}
-    (hi : i < L.length) : (L.map f).toArray[i]! = f L[i]! := by
-  rw [getElem!_pos _ i (by simpa using hi), getElem!_pos L i hi]
-  simp
-
 theorem sW_len : titsSWords.length = 3 := rfl
 
 theorem sGens : titsSFlagArrs.size = 3 ∧
     ∀ i < 3, titsSFlagArrs[i]! = unpack 8775 14 (TitsSW.W i) := by
   unfold titsSFlagArrs
   refine ⟨by simp [sW_len], fun i hi => ?_⟩
-  rw [toArray_map_get (by rw [sW_len]; exact hi)]
+  rw [CFSG.toArray_map_get' (by rw [sW_len]; exact hi)]
   have hS : titsTFlagArrs.size = 13 ∧ ∀ j < 13, titsTFlagArrs[j]! = unpack 8775 14 (TitsSF.T j) :=
     ⟨tF_size, fun _ hj => tF_get hj⟩
   match i, hi with
@@ -37,7 +35,7 @@ theorem sGens : titsSFlagArrs.size = 3 ∧
 
 theorem repsS_bind : titsSFlagReps.size = 18 ∧
     ∀ c < 18, titsSFlagReps[c]! = pg 14 (mask 14) TitsFS.REP c :=
-  ⟨rfl, fun _ hc => by rw [rSe, unpackW_get hc]⟩
+  ⟨rfl, fun _ hc => by rw [rSe, CFSG.KS.SporSch.unpack_getT hc]⟩
 
 theorem forS : titsSFlagForest = (unpack 8775 14 TitsFS.LAB, unpack 8775 14 TitsFS.DEP,
     unpack 8775 14 TitsFS.PAR, unpack 8775 14 TitsFS.GL) := by
@@ -55,17 +53,14 @@ theorem cntS : (List.range 18).map (labelCount 8775 titsSFlagForest.1) = titsSFl
   dsimp only
   exact (congrArg (List.map · (List.range 18)) (funext (cntK_sound 8775 14 TitsFS.LAB))).trans cS
 
-theorem beqB_eq (a b : Bool) : beqB a b = (a == b) := by
-  cases a <;> cases b <;> rfl
-
 theorem labSet {c : Nat} {L : List Nat} {p : Nat → Bool} (hp : ∀ x, p x = L.contains x)
     (h : allN 8775 (fun x => beqB (Nat.beq (pgW 14 TitsFS.LAB x) c) (memN x L)) = true) :
     allLt 8775 (fun x => ((unpack 8775 14 TitsFS.LAB)[x]! == c) == p x) = true := by
   rw [allLt_iff]
   intro x hx
   have hk := allN_spec h x hx
-  rw [beqB_eq, memN_contains, pgW_eq, ← hp] at hk
-  rw [unpackW_get hx, nat_beq]
+  rw [CFSG.KS.SporSch.beqB_eq, memN_contains, pgW_eq, ← hp] at hk
+  rw [CFSG.KS.SporSch.unpack_getT hx, CFSG.KC.NatBuckets.beqN]
   exact hk
 
 theorem lab0 : allLt 8775 (fun x => (titsSFlagForest.1[x]! == 0) == (x == 0)) = true := by

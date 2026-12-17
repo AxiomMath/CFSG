@@ -2,6 +2,8 @@ module
 
 public import Certificates.Data.Kernel.TwoM22.Check
 import CFSG.Certificates.Kernel.Spor.PcompFacts
+import CFSG.Init.Core
+import CFSG.Init.Prelude
 
 public section
 
@@ -116,18 +118,12 @@ private theorem allFix_iff (w m a b ai bi : Nat) (ks : List (Nat × Nat)) (p : N
       rw [Nat.beq_eq]
       exact h d List.mem_cons_self
 
-private theorem fix1_branch (a b : Bool) :
-    Bool.rec (motive := fun _ => Bool)
-      (Bool.rec (motive := fun _ => Bool) true false b) b a = true ↔
-    (a = true ↔ b = true) := by
-  cases a <;> cases b <;> simp
-
 theorem fix1OK_sound {n w m a b ai bi : Nat} {ks : List (Nat × Nat)} {x0 : Nat}
     (h : fix1OK n w m a b ai bi ks x0 = true) :
     ∀ p < n, ((∀ d ∈ ks, wpt w m a b ai bi d.1 d.2 p = p) ↔ p = x0) := by
   intro p hp
   have hs := CFSG.KS.allN_spec h p hp
-  have hb := (fix1_branch (allFix w m a b ai bi ks p) (Nat.beq p x0)).1 hs
+  have hb := (bIf_not_iff (allFix w m a b ai bi ks p) (Nat.beq p x0)).1 hs
   simp only [Nat.beq_eq, allFix_iff] at hb
   exact hb
 
@@ -160,12 +156,6 @@ private theorem beq_zero_eq_false {a : Nat} (h : a ≠ 0) :
   cases hb : Nat.beq a (nat_lit 0) with
   | false => rfl
   | true => exact absurd (Nat.eq_of_beq_eq_true hb) h
-
-private theorem nIf_beq_eq_ite (a b : Nat) :
-    nIf(Nat.beq a b, nat_lit 1, nat_lit 0) = if a = b then 1 else 0 := by
-  cases hb : Nat.beq a b with
-  | false => rw [ite_eq_right (Nat.ne_of_beq_eq_false hb)]
-  | true => rw [ite_eq_left (Nat.eq_of_beq_eq_true hb)]
 
 private theorem recOK_step {F : Nat → Nat} {G G22 : List Nat} {a b ai bi zW zL k : Nat}
     (h : recOK F G G22 a b ai bi zW zL k = true)
@@ -278,15 +268,6 @@ private theorem closOK_spec {F : Nat → Nat} {G G22 : List Nat} {k e e22 g : Na
         subst hje
         exact ⟨Nat.blt_eq.mp hA, Nat.eq_of_beq_eq_true hB, Nat.eq_of_beq_eq_true hC⟩
 
-private theorem lt_of_succ_lt_rec {f : Nat → Nat} {n : Nat}
-    (hs : ∀ i, i + 1 < n → f i < f (i + 1)) :
-    ∀ {i j : Nat}, i < j → j < n → f i < f j
-  | _, 0, h, _ => absurd h (Nat.not_lt_zero _)
-  | i, j + 1, h, hj => by
-    rcases Nat.lt_succ_iff_lt_or_eq.1 h with h | rfl
-    · exact Nat.lt_trans (lt_of_succ_lt_rec hs h (by omega)) (hs j hj)
-    · exact hs i hj
-
 private theorem rE_inj {F : Nat → Nat} {G G22 : List Nat} {a b ai bi zW zL : Nat}
     (h : ∀ k < 512, recOK F G G22 a b ai bi zW zL k = true)
     {k l : Nat} (hk : k < 512) (hl : l < 512) (he : rE F k = rE F l) : k = l := by
@@ -294,7 +275,7 @@ private theorem rE_inj {F : Nat → Nat} {G G22 : List Nat} {a b ai bi zW zL : N
     intro i hi
     exact Nat.blt_eq.mp (recOK_step (h (i + 1) hi) (beq_zero_eq_false (by omega)))
   have hmono : ∀ {i j : Nat}, i < j → j < 512 → rE F i < rE F j :=
-    lt_of_succ_lt_rec (f := rE F) (n := 512) hs
+    mono_lt (f := rE F) (n := 512) hs
   rcases Nat.lt_trichotomy k l with hlt | heq | hgt
   · have := hmono hlt hl
     omega

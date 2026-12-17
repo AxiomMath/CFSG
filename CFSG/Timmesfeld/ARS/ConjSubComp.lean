@@ -20,11 +20,6 @@ theorem map_conjSub_comp_conj (Φ : G →* K) (R : Subgroup G) (x y : G) :
       (f := (MulAut.conj y).toMonoidHom)]
   rfl
 
-theorem range_comp_conj (Φ : G →* K) (x : G) :
-    (Φ.comp (MulAut.conj x).toMonoidHom).range = Φ.range := by
-  rw [MonoidHom.range_comp, MonoidHom.range_eq_top.mpr (MulAut.conj x).surjective,
-    ← MonoidHom.range_eq_map]
-
 theorem exists_eq_map_conjSub_comp_conj_iff (Φ : G →* K) (R : Subgroup G) (x : G)
     (U : Subgroup K) :
     (∃ y, U = (conjSub R y).map (Φ.comp (MulAut.conj x).toMonoidHom)) ↔

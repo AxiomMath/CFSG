@@ -49,7 +49,7 @@ theorem e1nt_elemAbelian (hNt : StrothNtStatement) (hS1 : Step1Statement)
   have hCN : Nt M (LB M Q B) t = hc.CN t :=
     hNt G M Q Z B hc 4 hsec.width (by norm_num) hsec.noA2 hsec.gen t hsec.mem hsec.notQ
   have hNH : ∀ x ∈ Nt M (LB M Q B) t, x ∈ H0 M Z := fun x hx =>
-    hc.Rt_le_H0 t ((orthE1_Nt_le_Rt M (LB M Q B) t) hx)
+    hc.Rt_le_H0 t ((SubCfg.Nt_le_Rt M (LB M Q B) t) hx)
   have hKF := hKF1 AM.K hq4 AM.S hE8 hhyp (AM.Vsp hc t) hTS hfin
   have hfix : ∀ x (hx : x ∈ Nt M (LB M Q B) t), ∀ v ∈ AM.Vsp hc t,
       AM.φ ⟨x, hNH x hx⟩ v = v := by
@@ -175,7 +175,7 @@ theorem e1nt_minus_trivial (K : Type) [Field K] [Finite K] [CharP K 2] (n : ℕ)
     (π : ↥(StatedOmega (StatedQuadMinus 2 K b c)) →* Multiplicative (AddAut Mv)) : π = 1 := by
   have := ORigid.isSimpleGroup_statedOmega_quadMinus_of_two_le (K := K) (b := b) (c := c)
     (le_refl 2) hirr
-  have hΩ := card_statedOmega_minus_eq_of_two_le (K := K) (m := 2) (le_refl 2) hirr
+  have hΩ := Stroth80.endgK_card (K := K) (m := 2) (le_refl 2) hirr
   have hΩ' : (Nat.card ↥(StatedOmega (StatedQuadMinus 2 K b c)) : ℤ) =
       (Nat.card K : ℤ) ^ 2 * (((Nat.card K : ℤ) ^ 2 + 1) * ((Nat.card K : ℤ) ^ 2 - 1)) := by
     rw [hΩ]
@@ -221,12 +221,6 @@ theorem e1nt_minus_trivial (K : Type) [Field K] [Finite K] [CharP K 2] (n : ℕ)
     rw [MonoidHom.mem_ker] at hg
     rw [hg, MonoidHom.one_apply]
 
-theorem e1nt_normP {G : Type} [Group G] (M L : Subgroup G) (t : G) (r : G)
-    (hr : r ∈ Rt M L t) (x : G) (hx : x ∈ Nt M L t) : r * x * r⁻¹ ∈ Nt M L t := by
-  obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-  exact Subgroup.mem_map.mpr ⟨⟨r, hr⟩ * y * (⟨r, hr⟩ : ↥(Rt M L t))⁻¹,
-    (pCore_normal (p := 2) (G := ↥(Rt M L t))).conj_mem y hy ⟨r, hr⟩, rfl⟩
-
 theorem e1nt_secHyp (hNt : StrothNtStatement) (hS1 : Step1Statement) (hKF1 : ParabolicStatement)
     (G : Type) [Group G] [Finite G] (M Q Z B : Subgroup G) (t : G) (hH : E1Hyp M Q Z B t) :
     SecHyp (Rt M (LB M Q B) t) (Nt M (LB M Q B) t) Q := by
@@ -235,7 +229,7 @@ theorem e1nt_secHyp (hNt : StrothNtStatement) (hS1 : Step1Statement) (hKF1 : Par
   have hCN : Nt M (LB M Q B) t = hc.CN t :=
     hNt G M Q Z B hc 4 hsec.width (by norm_num) hsec.noA2 hsec.gen t hsec.mem hsec.notQ
   obtain ⟨hcomm, hsq⟩ := e1nt_elemAbelian hNt hS1 hKF1 G M Q Z B t hH
-  refine ⟨?_, hcomm, hsq, fun r hr x hx => e1nt_normP M (LB M Q B) t r hr x hx, ?_⟩
+  refine ⟨?_, hcomm, hsq, fun r hr x hx => nt_conj_mem_Rt M (LB M Q B) t r hr x hx, ?_⟩
   · intro x hx
     rw [hCN]
     exact hc.Q_le_CN hsec.mem hx
@@ -297,7 +291,7 @@ theorem ntCentral_of (hNt : StrothNtStatement) (hN : E1NaturalStatement) (hS1 : 
     hNt G M Q Z B hc 4 hsec.width (by norm_num) hsec.noA2 hsec.gen t hsec.mem hsec.notQ
   obtain ⟨hcomm, -⟩ := e1nt_elemAbelian hNt hS1 hKF1 G M Q Z B t hH
   have hPn : ∀ r ∈ Rt M (LB M Q B) t, ∀ x ∈ Nt M (LB M Q B) t,
-      r * x * r⁻¹ ∈ Nt M (LB M Q B) t := fun r hr x hx => e1nt_normP M (LB M Q B) t r hr x hx
+      r * x * r⁻¹ ∈ Nt M (LB M Q B) t := fun r hr x hx => nt_conj_mem_Rt M (LB M Q B) t r hr x hx
   obtain ⟨Mv, hAdd, hAct, κ, hκ⟩ := exists_sectionModule (e1nt_secHyp hNt hS1 hKF1 G M Q Z B t hH)
   obtain ⟨hN1, hN2⟩ := hN G M Q Z B t hH
   obtain ⟨h9, hNcard, hsign⟩ := hH.case

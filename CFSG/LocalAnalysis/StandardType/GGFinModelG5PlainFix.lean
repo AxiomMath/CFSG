@@ -21,22 +21,22 @@ theorem ggG5_phi_canonicalRep_untw
   · change Units.map (entrywiseHom (ggFrobT f))
         (canonicalRep (coxeterSystem Tag.F4) GGL u) =
       canonicalRep (coxeterSystem Tag.F4) GGL u
-    rw [CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL]
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
     exact CFSG.LieType.Chevalley.baseChangeGL_canonicalRep (ggFrobT f) u
   · change Units.map (entrywiseHom (ggFrobT f))
         (canonicalRep (coxeterSystem Tag.E6) GGL u) =
       canonicalRep (coxeterSystem Tag.E6) GGL u
-    rw [CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL]
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
     exact CFSG.LieType.Chevalley.baseChangeGL_canonicalRep (ggFrobT f) u
   · change Units.map (entrywiseHom (ggFrobT f))
         (canonicalRep (coxeterSystem Tag.E7) GGL u) =
       canonicalRep (coxeterSystem Tag.E7) GGL u
-    rw [CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL]
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
     exact CFSG.LieType.Chevalley.baseChangeGL_canonicalRep (ggFrobT f) u
   · change Units.map (entrywiseHom (ggFrobT f))
         (canonicalRep (coxeterSystem Tag.E8) GGL u) =
       canonicalRep (coxeterSystem Tag.E8) GGL u
-    rw [CFSG.LieType.Chevalley.units_map_entrywiseHom_eq_baseChangeGL]
+    rw [HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL]
     exact CFSG.LieType.Chevalley.baseChangeGL_canonicalRep (ggFrobT f) u
 
 theorem ggG5_phi_canonicalRep_twistedE6

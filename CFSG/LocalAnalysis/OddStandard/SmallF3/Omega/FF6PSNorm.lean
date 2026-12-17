@@ -131,7 +131,7 @@ theorem ff6p_star_cent_sim (hQ : Q.Nondegenerate) (h2 : 2 ≤ Module.finrank (ZM
   have hfix : ∀ b ∈ ffB1p hQ fr, ffSimOmegaAct hQ h2 z b = b := by
     intro b hb
     apply ffOmegaToSim_injective hQ
-    rw [ff_omegaToSim_act, hz b hb, mul_assoc, mul_inv_cancel, mul_one]
+    rw [ffOutMono_omegaToSim_act, hz b hb, mul_assoc, mul_inv_cancel, mul_one]
   have hmap : (ffB1p hQ fr).map (ffSimOmegaAct hQ h2 z).toMonoidHom = ffB1p hQ fr := by
     apply le_antisymm
     · intro b hb

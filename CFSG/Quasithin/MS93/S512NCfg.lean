@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.MS93.S512NW
 public import CFSG.Quasithin.MS93.S512NV
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -101,7 +103,7 @@ theorem natHyp (hd : S5.IsSp4Data M T L k F a) :
     exact (S5.nclStab _ _ _).mul_mem ((S5.nclStab _ _ _).inv_mem (hc.zm_δ_le hz)) hx
   zi := hc.relIndex_bSub_δ.le
   ye := Subgroup.commutator_le.2 fun _ hx _ hw =>
-    S310.zm_le_bSub h (isMVtx_baseA _) (hc.commutator_mem_zm hd hx hw)
+    S310.zm_le_bSub h (PU.isMVtx_baseA _) (hc.commutator_mem_zm hd hx hw)
   gen := hc.le_zm_δ_sup_commutator
   zt := hc.commutator_zm_δ_qv_le
 
@@ -134,8 +136,8 @@ theorem commutator_le_dSub (hd : S5.IsSp4Data M T L k F a)
     (Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer
   have hDn : stab _ (baseA (puAmalgam h.le)) ≤
       Subgroup.normalizer (S5.dSub h.le L (baseA _) : Set (puAmalgam h.le).Universal) :=
-    S310.le_normalizer_inf (stab_le_normalizer_qv _ _)
-      (le_normalizer_centralizer (stab_le_normalizer_puTrans h.le hLn _))
+    le_normalizer_inf' (stab_le_normalizer_qv _ _)
+      (le_normalizer_centralizer_of_le_normalizer (stab_le_normalizer_puTrans h.le hLn _))
   have hVn := S310.stab_le_normalizer_nclStab (puAmalgam h.le) (baseA (puAmalgam h.le)) (ZM _ μ₁)
   have hkey : ⁅ZM _ μ₁, S5.nclStab _ (baseA (puAmalgam h.le)) (ZM _ μ₁)⁆ ≤
       S5.dSub h.le L (baseA _) := by
@@ -144,8 +146,8 @@ theorem commutator_le_dSub (hd : S5.IsSp4Data M T L k F a)
   refine commutator_iSup_le (fun g => ?_) fun g => ?_
   · rintro _ ⟨x, hx, rfl⟩
     exact hDn (mul_mem (mul_mem g.2 (hc.zm_μ₁_le_qv.trans (qv_le_stab _ _) hx)) (inv_mem g.2))
-  · have hVg := map_conj_eq_of_mem_normalizer (hVn g.2)
-    have hDg := map_conj_eq_of_mem_normalizer (hDn g.2)
+  · have hVg := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hVn g.2)
+    have hDg := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hDn g.2)
     rw [← hVg, ← Subgroup.map_commutator, ← hDg]
     exact Subgroup.map_mono hkey
 

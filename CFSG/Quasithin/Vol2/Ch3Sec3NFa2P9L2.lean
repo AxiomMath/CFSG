@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2L2Gen
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2PslConj
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -511,7 +512,7 @@ lemma p9_nonsplit_case {F : Type*} [Field F] [Finite F] (q : ℕ) (hF : Nat.card
 lemma p9_four_ne_zero (q : ℕ) [Fact q.Prime] (hq : 3 ≤ q) : (4 : ZMod q) ≠ 0 := by
   have h4 : (4 : ZMod q) = 2 * 2 := by norm_num
   rw [h4]
-  exact mul_ne_zero (psl2_two_ne_zero_zmod q hq) (psl2_two_ne_zero_zmod q hq)
+  exact mul_ne_zero (pks_two_ne_zero q hq) (pks_two_ne_zero q hq)
 
 lemma p9_split_case (q : ℕ) [Fact q.Prime] (hq4 : q % 4 = 1) (h9 : 9 ∣ q - 1) :
     ∃ A : Matrix.SpecialLinearGroup (Fin 2) (ZMod q),
@@ -526,7 +527,7 @@ lemma p9_split_case (q : ℕ) [Fact q.Prime] (hq4 : q % 4 = 1) (h9 : 9 ∣ q - 1
   have hl2 : l ^ 2 = -1 := by
     rw [sq]
     exact hl.symm
-  exact p9_split_exists l t hl2 (psl2_two_ne_zero_zmod q hq3) ht9 ht3
+  exact p9_split_exists l t hl2 (pks_two_ne_zero q hq3) ht9 ht3
 
 lemma p9_nonsplit_case_zmod (q : ℕ) [Fact q.Prime] (hq4 : q % 4 = 3) (h9 : 9 ∣ q + 1) :
     ∃ A : Matrix.SpecialLinearGroup (Fin 2) (ZMod q),
@@ -622,7 +623,7 @@ lemma p9Good_of_mulEquiv {G H : Type*} [Group G] [Group H] (φ : G ≃* H) (a : 
 theorem nfa2_P9L2 : Leaf_P9L2 := by
   intro q hq hq24 h9 Kb _ hKb a ha
   have : Fact q.Prime := ⟨hq⟩
-  obtain ⟨e⟩ := nonempty_mulEquiv_psl_zmod hq hKb
+  obtain ⟨e⟩ := Vol2.Ch10.SecB.psl_two_of_model hq hKb
   have hq3 : 3 ≤ q := by omega
   have hea : orderOf (e a) = 2 := by
     rw [MulEquiv.orderOf_eq]

@@ -52,7 +52,6 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Defs
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Thm210Aux
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Projection
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.SemisimpleFactors
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.IG1114
 public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.TheoremB
@@ -62,6 +61,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
 import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossLinHeisCore
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerComponentDvd
 
 public section
 
@@ -132,7 +132,7 @@ theorem glaPLayer_ne_bot_of_unitary_diag_eq (hF : UnitaryFieldData 2 m F) (hn : 
           (1 : F) • ((P : Matrix (Fin n) (Fin n) F) *ᵥ Pi.single k 1) := fun k hk => by
     change ((GeneralLinearGroup.scalar (Fin n) a⁻¹ * (A : GL (Fin n) F) : GL (Fin n) F) :
       Matrix (Fin n) (Fin n) F) *ᵥ ((P : Matrix (Fin n) (Fin n) F) *ᵥ Pi.single k 1) = _
-    rw [Units.val_mul, GeneralLinearGroup.coe_scalar, TableBUD.scalar_mul_eq_smul, smul_mulVec,
+    rw [Units.val_mul, GeneralLinearGroup.coe_scalar, scalar_mul_eq_smul_mat, smul_mulVec,
       mulVec_mulVec, hAP, ← mulVec_mulVec, diagonal_mulVec_single, ← smul_eq_mul,
       Pi.single_smul', mulVec_smul, smul_smul, hk, Units.val_inv_eq_inv_val, ha,
       inv_mul_cancel₀ (TypeA.PGLTor.diag_ne_zero_of_eq_diagonal ht i)]
@@ -143,7 +143,7 @@ theorem glaPLayer_ne_bot_of_unitary_diag_eq (hF : UnitaryFieldData 2 m F) (hn : 
     hp2 hpq (rescale_pow_eq_one (by omega) hne han hc) (hON.pair hij) (hfix i rfl)
     (hfix j htij.symm)
   rw [hxρ] at hQf
-  exact glaPLayer_ne_bot_of_le_glaLayer hp
+  exact S265G.glaPLayer_ne_bot_of_le_layer hp
     (perfectInLayer_primeFormConjHom hF hp hp2 A hA Q hQf hQc) hQp
 
 theorem card_le_of_unitary_diag_nl (hF : UnitaryFieldData 2 m F) (hn : 3 ≤ n) (hp : p.Prime)

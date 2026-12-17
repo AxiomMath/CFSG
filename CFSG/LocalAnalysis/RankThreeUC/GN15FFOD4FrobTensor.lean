@@ -57,13 +57,13 @@ theorem frobTensorMat_mul (M : G →* Matrix ι ι K) (S : Finset ℕ) (g h : G)
 @[expose] def frobTensorRep (M : G →* Matrix ι ι K) (S : Finset ℕ) :
     Representation k G ((S → ι) → k) where
   toFun g := Matrix.toLin' (frobTensorMat k M S g)
-  map_one' := by rw [frobTensorMat_one]; exact Matrix.toLin'_one
-  map_mul' g h := by rw [frobTensorMat_mul, Matrix.toLin'_mul]; rfl
+  map_one' := by rw [frobTensorMat_one]; exact Matrix.mulVecLin_one
+  map_mul' g h := by rw [frobTensorMat_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]; rfl
 
 theorem frobTensorRep_apply (M : G →* Matrix ι ι K) (S : Finset ℕ) (g : G) (v : (S → ι) → k)
     (x' : S → ι) :
     frobTensorRep k M S g v x' = ∑ x, frobTensorMat k M S g x' x * v x := by
-  simp [frobTensorRep, Matrix.toLin'_apply, Matrix.mulVec, dotProduct]
+  simp [frobTensorRep, Matrix.toLin'_apply', Matrix.mulVec, dotProduct]
 
 theorem finrank_frobTensor (S : Finset ℕ) :
     Module.finrank k ((S → ι) → k) = Fintype.card ι ^ S.card := by
@@ -158,19 +158,6 @@ private theorem subsetExp_lt {n : ℕ} {S : Finset ℕ} (hS : ∀ b ∈ S, b < n
     _ = ∑ b : S, 2 ^ b.1 := by simp [subsetExp]
     _ = ∑ b ∈ S, 2 ^ b := Finset.sum_coe_sort S (fun b => 2 ^ b)
     _ < 2 ^ n := Nat.geomSum_lt (le_refl 2) hS
-
-private theorem sum_pow_two_eq_pred {n : ℕ} {T : Finset ℕ} (hT : ∀ b ∈ T, b < n) :
-    (∑ b ∈ T, 2 ^ b = 2 ^ n - 1) ↔ T = Finset.range n := by
-  have hrange : ∑ b ∈ Finset.range n, 2 ^ b = 2 ^ n - 1 := by
-    have := Nat.geomSum_eq (le_refl 2) n
-    simpa using this
-  constructor
-  · intro h
-    refine Finset.geomSum_injective (le_refl 2) ?_
-    show (∑ b ∈ T, 2 ^ b) = ∑ b ∈ Finset.range n, 2 ^ b
-    rw [h, hrange]
-  · rintro rfl
-    exact hrange
 
 private def sliceVec (S : Finset ℕ) (b : S) (z : S → ι) (v : ι → k) : (S → ι) → k :=
   ∑ j : ι, v j • Pi.single (Function.update z b j) 1
@@ -429,7 +416,7 @@ private theorem kronMat_mem_of_fixed_mod [Fintype K] {n : ℕ} (hK : Fintype.car
       · refine Finset.sum_congr rfl fun U hU => ?_
         rw [Finset.mem_erase] at hU
         have hne : U ≠ ∅ := hU.1
-        simp [hF, Finset.nonempty_iff_ne_empty, hne]
+        simp [hF, ← Finset.ne_empty_iff_nonempty, hne]
       · simp
     rw [hconv, hzero']
   have hzero' : ∀ c : K, ∑ U : Finset S,

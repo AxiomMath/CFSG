@@ -10,6 +10,7 @@ import CFSG.Quasithin.Background.SmithB42G2FNat
 import CFSG.Quasithin.Background.SmithB42L2Sl2
 import CFSG.LocalAnalysis.UniquenessCase.UC22K147Excl
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7Basic
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -37,7 +38,7 @@ theorem k14_5SmallFor_g2 :
   have hirr' := hirr
   obtain ⟨hlt, -, -, hJ⟩ := hirr'
   have : Nontrivial I := by
-    obtain ⟨v, -, hv⟩ := _root_.IsConcreteLE.exists_of_lt hlt
+    obtain ⟨v, -, hv⟩ := _root_.exists_mem_notMem_of_lt hlt
     exact ⟨⟨v, 1, fun h => hv (h ▸ Subgroup.one_mem _)⟩⟩
   have : Nontrivial W := by
     obtain ⟨v, hv⟩ := exists_ne (1 : I)
@@ -93,7 +94,7 @@ theorem k14_5SmallFor_g2 :
   let ρ : Representation (ZMod 2) ↥(cayleyGroup K) W :=
     LinearEquiv.automorphismGroup.toLinearMapMonoidHom.comp π
   have : Fact ρ.IsIrreducible :=
-    ⟨(CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).2 ⟨inferInstance, fun U hU => hirrπ U hU⟩⟩
+    ⟨(QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).2 ⟨inferInstance, fun U hU => hirrπ U hU⟩⟩
   have hntρ : ∃ g, ρ g ≠ 1 := by
     have : Nontrivial ↥(cayleyGroup K) := nontrivial_cayleyGroup (by rw [hKcard]; exact Nat.one_lt_two_pow (by omega))
     obtain ⟨g, hg⟩ := exists_ne (1 : ↥(cayleyGroup K))

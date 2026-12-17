@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartOne.KC.LinearPlaneCore
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -13,24 +14,11 @@ section Nonsplit
 
 variable {n p : ℕ} {F : Type} [Field F]
 
-theorem commute_toLin'_of_mul_comm {R S : GL (Fin n) F} (hRS : R * S = S * R) :
-    Commute (Matrix.toLin' (R : Matrix (Fin n) (Fin n) F))
-      (Matrix.toLin' (S : Matrix (Fin n) (Fin n) F)) := by
-  have h := congrArg (fun T : GL (Fin n) F => Matrix.toLin' (T : Matrix (Fin n) (Fin n) F)) hRS
-  simp only [Units.val_mul, Matrix.toLin'_mul] at h
-  exact h
-
 theorem toLin'_pow_eq_one {S : GL (Fin n) F} (hS : S ^ p = 1) :
     Matrix.toLin' (S : Matrix (Fin n) (Fin n) F) ^ p = 1 := by
-  rw [← Matrix.toLin'_pow, ← Units.val_pow_eq_pow_val, hS, Units.val_one, Matrix.toLin'_one]
+  rw [Matrix.toLin'_apply', ← Matrix.mulVecLin_pow, ← Units.val_pow_eq_pow_val, hS, Units.val_one,
+    Matrix.mulVecLin_one]
   rfl
-
-theorem aeval_X_pow_sub_C_eq_zero {R : GL (Fin n) F} {c : Fˣ}
-    (hR : R ^ p = GeneralLinearGroup.scalar (Fin n) c) :
-    aeval (Matrix.toLin' (R : Matrix (Fin n) (Fin n) F)) (X ^ p - C (c : F)) = 0 := by
-  rw [map_sub, map_pow, aeval_X, aeval_C, ← Matrix.toLin'_pow, ← Units.val_pow_eq_pow_val, hR]
-  ext v i
-  by_cases hi : i = v <;> simp [hi]
 
 theorem mem_primaryFactors_X_pow_sub_C (hn : 0 < n) (hp : p ≠ 0) {R : GL (Fin n) F} {c : Fˣ}
     (hirr : Irreducible (X ^ p - C (c : F))) (hR : R ^ p = GeneralLinearGroup.scalar (Fin n) c) :
@@ -41,19 +29,19 @@ theorem mem_primaryFactors_X_pow_sub_C (hn : 0 < n) (hp : p ≠ 0) {R : GL (Fin 
   · intro h0
     have := congrFun h0 ⟨0, hn⟩
     simp at this
-  · rw [mem_primaryComponent, aeval_X_pow_sub_C_eq_zero hR]
+  · rw [mem_primaryComponent, aeval_pow_sub_C_eq_zero hR]
     rfl
 
 theorem mem_primaryComponent_X_pow_sub_C {R : GL (Fin n) F} {c : Fˣ}
     (hR : R ^ p = GeneralLinearGroup.scalar (Fin n) c) (v : Fin n → F) :
     v ∈ primaryComponent (Matrix.toLin' (R : Matrix (Fin n) (Fin n) F)) (X ^ p - C (c : F)) := by
-  rw [mem_primaryComponent, aeval_X_pow_sub_C_eq_zero hR]
+  rw [mem_primaryComponent, aeval_pow_sub_C_eq_zero hR]
   rfl
 
 theorem squarefree_minpoly_of_irreducible {R : GL (Fin n) F} {c : Fˣ}
     (hirr : Irreducible (X ^ p - C (c : F))) (hR : R ^ p = GeneralLinearGroup.scalar (Fin n) c) :
     Squarefree (minpoly F (Matrix.toLin' (R : Matrix (Fin n) (Fin n) F))) :=
-  squarefree_minpoly_of_aeval_eq_zero hirr.squarefree (aeval_X_pow_sub_C_eq_zero hR)
+  squarefree_minpoly_of_aeval_eq_zero hirr.squarefree (aeval_pow_sub_C_eq_zero hR)
 
 theorem exists_eq_X_sub_C_of_mem_primaryFactors (hp0 : p ≠ 0) {ω : F}
     (hω : IsPrimitiveRoot ω p) {S : GL (Fin n) F} (hS : S ^ p = 1) {a : F[X]}
@@ -62,7 +50,7 @@ theorem exists_eq_X_sub_C_of_mem_primaryFactors (hp0 : p ≠ 0) {ω : F}
   have hirr := irreducible_of_mem_primaryFactors ha
   have hmon := monic_of_mem_primaryFactors ha
   have hdvd : a ∣ X ^ p - C (1 : F) := (mem_primaryFactors.mp ha).2.2.trans
-    (minpoly.dvd F _ (by simp [toLin'_pow_eq_one hS]))
+    (minpoly.dvd F _ (by simp [-Matrix.toLin'_apply', toLin'_pow_eq_one hS]))
   have hne0 : (X ^ p - C (1 : F) : F[X]) ≠ 0 := (monic_X_pow_sub_C (1 : F) hp0).ne_zero
   have hsplit := (X_pow_sub_one_splits hω).of_dvd hne0 hdvd
   have hdeg : a.degree ≠ 0 := fun h0 =>
@@ -103,7 +91,7 @@ theorem le_finrank_primaryComponent (hn : 0 < n) (hp : p ≠ 0) {R S : GL (Fin n
   obtain ⟨y, hy, hy0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot (primaryComponent_ne_bot hsqS ha)
   have h := natDegree_le_finrank_of_stable (mem_primaryFactors_X_pow_sub_C hn hp hirr hR)
     (U := primaryComponent (Matrix.toLin' (S : Matrix (Fin n) (Fin n) F)) a)
-    (fun u hu => apply_mem_primaryComponent (commute_toLin'_of_mul_comm hRS) hu) hy
+    (fun u hu => apply_mem_primaryComponent (commute_toLin'_of_mul_eq hRS) hu) hy
     (mem_primaryComponent_X_pow_sub_C hR y) hy0
   rwa [natDegree_X_pow_sub_C] at h
 
@@ -141,7 +129,7 @@ theorem suppGroup_le_blockImage {S : GL (Fin n) F}
         rw [map_add, hxP, map_sub, hPx]
   have hcomm : SpecialLinearGroup.toGL A * S = S * SpecialLinearGroup.toGL A := by
     refine Units.ext (Matrix.toLin'.injective (LinearMap.ext fun v => ?_))
-    rw [Units.val_mul, Units.val_mul, Matrix.toLin'_mul, Matrix.toLin'_mul]
+    simp only [Units.val_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul]
     change Matrix.toLin' (A : Matrix (Fin n) (Fin n) F) (x v) =
       x (Matrix.toLin' (A : Matrix (Fin n) (Fin n) F) v)
     rw [hA, hA]
@@ -191,7 +179,7 @@ theorem exists_mixing_mem_blockImage (hn : 0 < n) (hp : p ≠ 0) {R S : GL (Fin 
   set xS := Matrix.toLin' (S : Matrix (Fin n) (Fin n) F) with hxS
   have hsqR := squarefree_minpoly_of_irreducible hirr hR
   have hh := mem_primaryFactors_X_pow_sub_C hn hp hirr hR
-  have hcomm : Commute xR xS := commute_toLin'_of_mul_comm hRS
+  have hcomm : Commute xR xS := commute_toLin'_of_mul_eq hRS
   have hex : Commute (primaryProjection xS a') xR := (commute_aeval hcomm _).symm
   have hex' : Commute (primaryProjection xS a) xR := (commute_aeval hcomm _).symm
   have hPR : ∀ v, primaryProjection xR (X ^ p - C (c : F)) v = v := fun v =>
@@ -257,7 +245,7 @@ theorem eq_top_of_nonsplit_blocks_le (hn : 0 < n) (hp2 : 2 ≤ p) (hpF : (p : F)
     by_contra hne
     have hempty : primaryFactors xS = ∅ := by
       by_contra hne'
-      obtain ⟨a, ha⟩ := Finset.nonempty_iff_ne_empty.2 hne'
+      obtain ⟨a, ha⟩ := Finset.ne_empty_iff_nonempty.1 hne'
       exact hne ⟨some ⟨a, ha⟩, hmemA _⟩
     have h1 := sum_primaryProjection hsqS
     rw [hempty, Finset.sum_empty] at h1

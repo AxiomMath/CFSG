@@ -2,6 +2,7 @@ module
 
 public import CFSG.Fischer.Uniq.Counting
 public import CFSG.Fischer.Uniq.Cover
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 

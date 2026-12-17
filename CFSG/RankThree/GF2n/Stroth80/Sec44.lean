@@ -179,9 +179,9 @@ theorem Ctx.exists_solvable_family {G : Type} [Group G] [Finite G] {M Q Z B : Su
         (bar M Q (LB M Q B)) = bar M Q (LB M Q B) := by
       ext x
       obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M) x
-      rw [mk_mem_conj_bar_iff_sec4 hQL d' y, mk_mem_bar_iff_sec4 hQL y, ← hL', hEq]
+      rw [mk_mem_conj_bar_iff hQL d' y, mk_mem_bar_iff hQL y, ← hL', hEq]
     rw [← hd'mk]
-    exact conjSubgroup_eq_self_iff.mp hconj
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hconj
   have hcard : 1 < ({LB M Q B, L'} : Finset (Subgroup G)).card := by
     rw [Finset.card_pair (Ne.symm hL'ne)]
     omega
@@ -272,7 +272,7 @@ theorem Ctx.exists_solvable_family {G : Type} [Group G] [Finite G] {M Q Z B : Su
   · rw [hXeq]
     intro h
     exact hL'ne (Subgroup.eq_of_le_of_card_ge (le_sup_right.trans h.le)
-      (card_conjSubgroup _ _).ge)
+      (natCard_conjSubgroup _ _).ge)
 
 theorem Ctx.false_of_eq_Rt {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
     (h310 : Stroth310Statement) (hCL : ClassicalNonsolvableStatement) (hc : Ctx M Q Z B)

@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.D73ModelQ
 public import CFSG.LargeExtraspecial.DWTrans
 public import CFSG.LargeExtraspecial.AS35Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -19,10 +21,6 @@ noncomputable def comapEquiv {M C : Type*} [Group M] [Group C] (φ : M ≃* C) (
   (MulEquiv.subgroupCongr (by rw [comap_equiv_eq_map_symm']; rfl)).trans
     (φ.symm.subgroupMap K).symm
 
-theorem card_comap_mulEquiv {M C : Type*} [Group M] [Group C] (φ : M ≃* C) (K : Subgroup C) :
-    Nat.card (K.comap φ.toMonoidHom) = Nat.card K :=
-  Nat.card_congr (comapEquiv φ K).toEquiv
-
 @[expose] noncomputable def settingOfCorner {G : Type*} [Group G] [Finite G] {N : ℕ} (hN : 6 ≤ N)
     (z : G) (hz : orderOf z = 2) (φ : centralizer ({z} : Set G) ≃* Ct N (by omega)) :
     Setting G where
@@ -30,7 +28,7 @@ theorem card_comap_mulEquiv {M C : Type*} [Group M] [Group C] (φ : M ≃* C) (K
   orderOf_z := hz
   Q := (Qm (N := N) (by omega)).comap φ.toMonoidHom
   normal := (MonoidHom.normal_ker _).comap _
-  extraspecial := isExtraspecialPGroup_of_mulEquiv (comapEquiv φ _).symm
+  extraspecial := RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv (comapEquiv φ _).symm
     (isExtraspecialPGroup_Qm (N := N) (by omega))
   centralizer_le := by
     intro x hx
@@ -67,7 +65,7 @@ theorem φ_z : φ ⟨z, mem_centralizer_singleton_iff.mpr rfl⟩ = tZero (N := N
   have hc : z' ∈ center (centralizer ({z} : Set G)) :=
     mem_center_iff.mpr fun g => Subtype.ext (mem_centralizer_singleton_iff.mp g.2)
   have hc' : φ z' ∈ center (Ct N _) := by
-    rw [← map_center_of_mulEquiv φ]
+    rw [← center_map_mulEquiv φ]
     exact ⟨z', hc, rfl⟩
   rw [center_Ct (N := N) (by omega), mem_zpowers_tZero_iff] at hc'
   refine hc'.resolve_left fun h => hz1 ?_

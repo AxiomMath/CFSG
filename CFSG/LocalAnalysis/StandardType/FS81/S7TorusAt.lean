@@ -3,11 +3,11 @@ module
 public import CFSG.LocalAnalysis.StandardType.FS81.RootE8Defs
 public import CFSG.LocalAnalysis.StandardType.FS81.S7Model
 public import Certificates.Certificate1952
-public import Certificates.Certificate8064
 public import Certificates.Certificate13691
 import CFSG.LocalAnalysis.StandardType.FS81.RootD6ModelDefs
 import CFSG.HardMathSupport.Timmesfeld.CrossChar.SmallQThreeFactsTwoE
 import CFSG.RankThree.PartOne.KE.E7FiveBlock
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
 
 public section
 
@@ -39,19 +39,6 @@ private theorem isElemAbelian_range_of_exponent {A H : Type*} [CommGroup A] [Gro
 private theorem card_range_of_injective {A H : Type*} [Group A] [Group H] [Finite A]
     (φ : A →* H) (hinj : Function.Injective φ) : Nat.card φ.range = Nat.card A := by
   rw [MonoidHom.range_eq_map, Subgroup.card_map_of_injective hinj, Subgroup.card_top]
-
-private theorem canonicalRep_conj_rootDiagUnit_sq'
-    {τ : Tag} {L : Type} [Field L] {w₀ : WeylGroup τ}
-    (hw₀ : ∀ u : Fin τ.rank → ℤ, w₀ • u = -u) {a : Fin τ.rank → Lˣ}
-    (ha3 : ∀ i, a i ^ 3 = 1) :
-    canonicalRep (coxeterSystem τ) L w₀ * rootDiagUnit τ a *
-      (canonicalRep (coxeterSystem τ) L w₀)⁻¹ = rootDiagUnit τ a ^ 2 := by
-  rw [canonicalRep_conj_rootDiagUnit_of_neg hw₀]
-  have hd3 : rootDiagUnit τ a ^ 3 = 1 := by
-    have h1 : rootDiagUnit τ (a ^ 3) = rootDiagUnit τ a ^ 3 :=
-      map_pow (rootDiagUnitHom τ L) a 3
-    rw [← h1, show a ^ 3 = 1 from funext ha3, rootDiagUnit_one]
-  exact inv_eq_of_mul_eq_one_right (by rw [← pow_succ', hd3])
 
 private theorem exists_elemAbelian_card_eight_of_orderOf_eq_three
     {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.card K = 2)
@@ -87,7 +74,7 @@ private theorem exists_elemAbelian_card_eight_of_orderOf_eq_three
             e8Neg) z = c := fun a ha3 c hc =>
     toral_centralizer_Lang_E8_three 2 (AlgebraicClosure K) (by norm_num) a ha3 1 le_rfl
       (canonicalRep_mem_adjointGroup _ _ _) (s := 2) (by norm_num)
-      (canonicalRep_conj_rootDiagUnit_sq' e8Neg_smul ha3) c hc
+      (SmallQ3.canonicalRep_conj_rootDiagUnit_sq e8Neg_smul ha3) c hc
   let e := langModelEquiv Tag.E8 K (AlgebraicClosure K) g0
   have hxpow : x ^ 3 = 1 := by rw [← hx]; exact pow_orderOf_eq_one x
   have hs_mem : ((e x : langModel Tag.E8 K (AlgebraicClosure K) g0) :
@@ -100,7 +87,7 @@ private theorem exists_elemAbelian_card_eight_of_orderOf_eq_three
     simpa using congrArg (fun m : langModel Tag.E8 K (AlgebraicClosure K) g0 =>
       (m : ModGL Tag.E8 (AlgebraicClosure K))) h1
   obtain ⟨u, hu, y, huy⟩ := exists_conj_dV_twModel
-    (isAlgebraic_zmod_algebraicClosure_of_finite K 2)
+    (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K 2)
     (monomialToralAt_three_of_block a2BlockToral_E8) e8Neg_smul hLang hω hs_mem hs3
   have huM : u ∈ langModel Tag.E8 K (AlgebraicClosure K) g0 := hWM hu
   have hG : ∀ z : Fin Tag.E8.rank → ZMod 3,
@@ -173,7 +160,7 @@ private theorem exists_conj_mem_of_rootSetting
     · exact h.isEm
     · exact h.isEm
   obtain ⟨ι, hιinj, hιrange⟩ := exists_injective_hom_range_eq_of_isEm_eight hEm
-  have hK : Nat.card (GaloisField 2 1) = 2 := natCard_galoisField_two_one
+  have hK : Nat.card (GaloisField 2 1) = 2 := card_galoisField_two_one
   have hxι : x ∈ ι.range := by rw [hιrange]; exact hxY
   obtain ⟨m, hm⟩ := MonoidHom.mem_range.1 hxι
   have hm3 : orderOf m = 3 := by

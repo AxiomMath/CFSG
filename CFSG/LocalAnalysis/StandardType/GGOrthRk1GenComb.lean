@@ -37,54 +37,14 @@ theorem simpleLo_ne_simpleHi {r : ℕ} (hr : 2 ≤ r) (i : Fin r) : simpleLo i �
     omega
 
 private lemma q2cO5c_cartanD_ne_zero_iff {r : ℕ} (hr : 3 ≤ r) {i j : Fin r} (hij : i ≠ j) :
-    CartanMatrix.D r i j ≠ 0 ↔
+    CartanMatrix.D r i.rev j.rev ≠ 0 ↔
       (j.val = i.val + 1 ∧ j.val + 1 < r) ∨ (i.val = j.val + 1 ∧ i.val + 1 < r) ∨
         (i.val + 3 = r ∧ j.val + 1 = r) ∨ (j.val + 3 = r ∧ i.val + 1 = r) := by
-  simp only [CartanMatrix.D, Matrix.of_apply]
-  rw [ite_eq_right hij, ite_eq_right (by omega : ¬ r ≤ 2)]
-  by_cases h1 : i.val + 1 = j.val ∧ j.val + 2 < r
-  · rw [ite_eq_left h1]
-    constructor
-    · intro _; left; omega
-    · intro _; norm_num
-  · rw [ite_eq_right h1]
-    by_cases h2 : j.val + 1 = i.val ∧ i.val + 2 < r
-    · rw [ite_eq_left h2]
-      constructor
-      · intro _; right; left; omega
-      · intro _; norm_num
-    · rw [ite_eq_right h2]
-      by_cases h3 : i.val + 3 = r ∧ (j.val + 2 = r ∨ j.val + 1 = r)
-      · rw [ite_eq_left h3]
-        constructor
-        · intro _
-          rcases h3 with ⟨h3a, h3b | h3b⟩
-          · left; omega
-          · exact Or.inr (Or.inr (Or.inl ⟨h3a, h3b⟩))
-        · intro _; norm_num
-      · rw [ite_eq_right h3]
-        by_cases h4 : j.val + 3 = r ∧ (i.val + 2 = r ∨ i.val + 1 = r)
-        · rw [ite_eq_left h4]
-          constructor
-          · intro _
-            rcases h4 with ⟨h4a, h4b | h4b⟩
-            · right; left; omega
-            · exact Or.inr (Or.inr (Or.inr ⟨h4a, h4b⟩))
-          · intro _; norm_num
-        · rw [ite_eq_right h4]
-          constructor
-          · intro h0; exact absurd rfl h0
-          · rintro (hR | hR | hR | hR)
-            · have hjr : j.val + 2 < r := by
-                by_contra hc
-                exact h3 ⟨by omega, Or.inl (by omega)⟩
-              exact fun _ => h1 ⟨by omega, hjr⟩
-            · have hir : i.val + 2 < r := by
-                by_contra hc
-                exact h4 ⟨by omega, Or.inl (by omega)⟩
-              exact fun _ => h2 ⟨by omega, hir⟩
-            · exact fun _ => h3 ⟨hR.1, Or.inr hR.2⟩
-            · exact fun _ => h4 ⟨hR.1, Or.inr hR.2⟩
+  have hij' : (i : ℕ) ≠ j := fun h => hij (Fin.ext h)
+  have hi := i.isLt
+  have hj := j.isLt
+  simp only [CartanMatrix.D, Matrix.of_apply, Fin.rev_inj, Fin.val_rev]
+  split_ifs <;> omega
 
 theorem ggCoxeterMatrixD_eq_three_iff {r : ℕ} (hr : 3 ≤ r) (i j : Fin r) :
     ggCoxeterMatrixD r i j = 3 ↔
@@ -98,7 +58,7 @@ theorem ggCoxeterMatrixD_eq_three_iff {r : ℕ} (hr : 3 ≤ r) (i j : Fin r) :
     · intro h; exact absurd h (by norm_num)
     · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩ | ⟨h1, h2⟩) <;> omega
   · rw [ite_eq_right hij]
-    by_cases hD : CartanMatrix.D r i j = 0
+    by_cases hD : CartanMatrix.D r i.rev j.rev = 0
     · rw [ite_eq_left hD]
       constructor
       · intro h; exact absurd h (by norm_num)

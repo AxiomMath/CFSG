@@ -20,31 +20,6 @@ section Scalars
 
 variable {F : Type} [Field F] [CharP F 2]
 
-theorem spScalars_eq_bot : spScalars 2 F = ⊥ := by
-  rw [eq_bot_iff]
-  intro g hg
-  rw [Subgroup.mem_subgroupOf, StatedScalars, MonoidHom.mem_range] at hg
-  obtain ⟨c, hc⟩ := hg
-  have hsp := CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl.mem_statedSp_iff.mp g.2
-  rw [← hc, GeneralLinearGroup.coe_scalar] at hsp
-  have hentry := congrFun (congrFun hsp (Sum.inl 0)) (Sum.inr 0)
-  simp [Matrix.scalar_apply, Matrix.mul_apply, Matrix.fromBlocks_apply₁₂,
-    Matrix.diagonal_apply] at hentry
-  have hc2 : (c : F) * c = 1 := by simpa using hentry
-  have h2 : (2 : F) = 0 := CharTwo.two_eq_zero
-  have hsq : ((c : F) + 1) ^ 2 = 0 := by linear_combination hc2 + ((c : F) + 1) * h2
-  have hc1 : (c : F) = 1 := by
-    have := pow_eq_zero_iff (n := 2) (by norm_num) |>.mp hsq
-    rw [add_eq_zero_iff_eq_neg, CharTwo.neg_eq] at this
-    exact this
-  rw [Subgroup.mem_bot]
-  apply Subtype.ext
-  rw [Subgroup.coe_one, ← hc]
-  exact Units.ext (by rw [GeneralLinearGroup.coe_scalar, hc1]; simp)
-
-theorem proj_injective_of_charTwo : Function.Injective (proj 2 F) := by
-  rw [← MonoidHom.ker_eq_bot_iff, ker_proj, spScalars_eq_bot]
-
 end Scalars
 
 section Incl
@@ -128,10 +103,10 @@ variable {F : Type} [Field F] [CharP F 2]
 theorem fieldAut_proj_eq_proj_iff (σ : F ≃+* F) (g : StatedSp 2 F) :
     fieldAut 2 F σ (proj 2 F g) = proj 2 F g ↔ fieldSp 2 F σ g = g := by
   rw [fieldAut_proj]
-  exact proj_injective_of_charTwo.eq_iff
+  exact Quasithin.Sp4.proj_injective.eq_iff
 
 theorem proj_spIncl_injective (σ : F ≃+* F) : Function.Injective ((proj 2 F).comp (spIncl σ)) :=
-  proj_injective_of_charTwo.comp (spIncl_injective σ)
+  Quasithin.Sp4.proj_injective.comp (spIncl_injective σ)
 
 theorem mem_range_proj_spIncl_iff (σ : F ≃+* F) (y : StatedProj (StatedSp 2 F)) :
     y ∈ ((proj 2 F).comp (spIncl σ)).range ↔ fieldAut 2 F σ y = y := by
@@ -139,7 +114,7 @@ theorem mem_range_proj_spIncl_iff (σ : F ≃+* F) (y : StatedProj (StatedSp 2 F
   rw [fieldAut_proj_eq_proj_iff, ← mem_range_spIncl_iff]
   constructor
   · rintro ⟨h, hh⟩
-    exact ⟨h, proj_injective_of_charTwo hh⟩
+    exact ⟨h, Quasithin.Sp4.proj_injective hh⟩
   · rintro ⟨h, rfl⟩
     exact ⟨h, rfl⟩
 
@@ -186,7 +161,7 @@ open CFSG.Adapters.RankTwoModelTransports (glCongr statedProjEquivMapMk)
 
 noncomputable def statedSpEquivProjSpOfCharTwo (k : Type) [Field k] [CharP k 2] :
     StatedSp 2 k ≃* projSp 2 k :=
-  (MulEquiv.ofBijective (proj 2 k) ⟨proj_injective_of_charTwo, proj_surjective⟩).trans
+  (MulEquiv.ofBijective (proj 2 k) ⟨Quasithin.Sp4.proj_injective, proj_surjective⟩).trans
     (statedProjEquivMapMk (StatedSp 2 k))
 
 noncomputable def statedSpCongr {k k' : Type} [Field k] [Field k'] (φ : k ≃+* k') :
@@ -216,3 +191,35 @@ theorem barCentralizer_mulEquiv_projSp {G : Type} [Group G] [Finite G] {L : Subg
 end Models
 
 end CFSG.RankThree.PartTwo.KFacts
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec8.Item812Res2
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.LocalRank
+open CFSG.RankThree.PartTwo
+open CFSG.RankThree.PartTwo.Sec4
+open CFSG.Assembly.LowTwoRank (StatedSp StatedProj)
+open CFSG.Assembly.RankThreeEven (localRank projSp)
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
+variable {F : Type} [Field F] [CharP F 2]
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec6.BThreeCensus.center_statedProj_sp4_eq_bot : Subgroup.center (StatedProj (StatedSp 2 F)) = ⊥ := by
+  set e : StatedSp 2 F ≃* StatedProj (StatedSp 2 F) :=
+    MulEquiv.ofBijective (proj 2 F) ⟨Quasithin.Sp4.proj_injective, proj_surjective⟩
+  rw [eq_bot_iff]
+  intro y hy
+  have hy' : e.symm y ∈ Subgroup.center (StatedSp 2 F) := by
+    rw [Subgroup.mem_center_iff] at hy ⊢
+    intro g
+    apply e.injective
+    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
+    exact hy (e g)
+  rw [LocalAnalysis.RankThreeTheoremC.SmallRankE3.FongLevi.sp6_center_sp2, Subgroup.mem_bot] at hy'
+  rw [Subgroup.mem_bot]
+  have := congrArg e hy'
+  rwa [MulEquiv.apply_symm_apply, map_one] at this
+
+end CFSG.RankThree.PartTwo.Sec8.Item812Res2

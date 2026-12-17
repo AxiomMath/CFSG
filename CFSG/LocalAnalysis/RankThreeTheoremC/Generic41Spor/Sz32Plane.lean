@@ -12,16 +12,6 @@ section Abstract
 
 variable {X : Type*} [Group X]
 
-theorem szd_card_zpowers_x {Q : Subgroup X} {a c y x : X} (hQ : Sz32QFacts Q a c y x) :
-    Nat.card (Subgroup.zpowers x) = 5 := by
-  rw [hQ.x_eq, Nat.card_zpowers,
-    orderOf_pow_of_dvd (by norm_num) (by rw [hQ.ord_c]; norm_num), hQ.ord_c]
-
-theorem szd_x_mem_Z {Q : Subgroup X} {a c y x : X} (hQ : Sz32QFacts Q a c y x) :
-    x ∈ sz32Z a c := by
-  have h : x ∈ Subgroup.zpowers (c ^ 5) := hQ.x_eq ▸ Subgroup.mem_zpowers x
-  exact (le_sup_right : Subgroup.zpowers (c ^ 5) ≤ sz32Z a c) h
-
 theorem szd_y_mem_Om (a c y : X) : y ∈ sz32Om a c y :=
   Subgroup.mem_sup_right (Subgroup.mem_zpowers y)
 

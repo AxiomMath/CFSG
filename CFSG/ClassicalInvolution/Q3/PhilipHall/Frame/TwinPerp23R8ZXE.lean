@@ -56,7 +56,7 @@ theorem ncard_members_eq_six_of_labels {G : Type} [Group G] [Finite G] {Ω : Set
   have hAT' : (A.subgroupOf B).map Ψ ≤ (T.subgroupOf B).map Ψ :=
     Subgroup.map_mono fun b hb => hAT hb
   have hA' : Solomon73.IsE64 ((A.subgroupOf B).map Ψ) :=
-    Sp62Rec.isE64_map_of_injective hΨi (Sp62Rec.isE64_comap_of_injective B.subtype_injective hA
+    Sp62Rec.I1.isE64_map hΨi (Sp62Rec.isE64_comap_of_injective B.subtype_injective hA
       (by rw [Subgroup.range_subtype]; exact hAB))
   have huniq' : ∀ A' ≤ (T.subgroupOf B).map Ψ, Solomon73.IsE64 A' →
       A' = (A.subgroupOf B).map Ψ := by
@@ -71,7 +71,7 @@ theorem ncard_members_eq_six_of_labels {G : Type} [Group G] [Finite G] {Ω : Set
     have h3 := huniq _ (show (A'.comap Ψ).map B.subtype ≤ T by
         rintro _ ⟨b, hb, rfl⟩
         exact Subgroup.mem_subgroupOf.mp (h1 hb))
-      (Sp62Rec.isE64_map_of_injective B.subtype_injective h2)
+      (Sp62Rec.I1.isE64_map B.subtype_injective h2)
     have h4 : A'.comap Ψ = A.subgroupOf B := by
       rw [← Subgroup.comap_map_eq_self_of_injective B.subtype_injective (A'.comap Ψ), h3]
       rfl
@@ -84,7 +84,7 @@ theorem ncard_members_eq_six_of_labels {G : Type} [Group G] [Finite G] {Ω : Set
     intro J hJB
     rw [← Subgroup.map_normalizer_eq_of_bijective _ ⟨hΨi, hΨs⟩,
       Subgroup.map_le_map_iff_of_injective hΨi]
-    exact ⟨ZX.le_normalizer_of_subgroupOf hJB hAB,
+    exact ⟨LocalAnalysis.AGL81TheoremCD.Section8.le_normalizer_of_subgroupOf hJB hAB,
       fun h => (Subgroup.comap_mono (f := B.subtype) h).trans
         (Subgroup.le_normalizer_comap B.subtype)⟩
   have hEC : E ≤ Subgroup.centralizer ({e} : Set G) := D.E_le_B.trans D.B_le

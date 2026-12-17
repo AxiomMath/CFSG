@@ -4,25 +4,19 @@ public import CFSG.Sporadic.Schreier.LyOuter
 public import CFSG.LocalAnalysis.ComponentInitial.OddCoreCorrespondence
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalOuterFixedOddCore
 public import CFSG.Sporadic.SmallOddCore.Assembly
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public noncomputable section
 
 namespace CFSG.Sporadic.LySchreier
 
 open CFSG.Blueprint CFSG.ComponentClassification.OuterAutomorphisms
-open CFSG.ComponentClassification.SymmetricLocal (oddCore_eq_pPrimeCore_two
-  pPrimeCore_eq_bot_of_mulEquiv)
-
-theorem odd_card_oddCore_ly (H : Type*) [Group H] [Finite H] :
-    Odd (Nat.card (CFSG.oddCore H)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [oddCore_eq_pPrimeCore_two]
-  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
+open CFSG.ComponentClassification.SymmetricLocal (pPrimeCore_eq_bot_of_mulEquiv)
 
 theorem oddCore_eq_bot_of_quasisimple_center_two {H : Type*} [Group H] [Finite H]
     (hq : CFSG.IsQuasisimple H) (hZ : Nat.card (Subgroup.center H) = 2)
     (heven : 2 ∣ Nat.card H) : CFSG.oddCore H = ⊥ := by
-  have hodd := odd_card_oddCore_ly H
+  have hodd := ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore H
   rcases CFSG.LocalCores.quasisimple_normal_subgroups hq
       (inferInstance : (CFSG.oddCore H).Normal) with h | h
   · exfalso
@@ -63,7 +57,7 @@ theorem index_generalizedFitting_dvd_two (hF : IsSimpleGroup (CFSG.generalizedFi
   have : (CFSG.generalizedFitting X).Normal :=
     (CFSG.LocalCores.generalized_fitting_characteristic (G := X)).2
   have hC : Subgroup.centralizer (CFSG.generalizedFitting X : Set X) = ⊥ :=
-    CFSG.Sporadic.SmallOddCore.centralizer_generalizedFitting_eq_bot hF hnab
+    ComponentClassification.CatalogueU.centralizer_generalizedFitting_eq_bot_of_simple hF hnab
   have hker : ((QuotientGroup.mk' (inner (CFSG.generalizedFitting X))).comp
       (MulAut.conjNormal : X →* MulAut (CFSG.generalizedFitting X))).ker =
       CFSG.generalizedFitting X := by
@@ -120,7 +114,7 @@ theorem full_group_inner_involution_odd_core (hF : IsSimpleGroup (CFSG.generaliz
     rw [← hs2, ← Subgroup.orderOf_mk s hmem]
     exact orderOf_dvd_natCard _
   have hcore := oddCore_eq_bot_of_quasisimple_center_two hq hZ heven
-  rw [oddCore_eq_pPrimeCore_two] at hcore
+  rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two] at hcore
   have hFC : CFSG.pPrimeCore 2
       ↥(CFSG.generalizedFitting X ⊓ Subgroup.centralizer ({t} : Set X)) = ⊥ :=
     pPrimeCore_eq_bot_of_mulEquiv 2 (infCentralizerEquiv (CFSG.generalizedFitting X) s) hcore
@@ -128,7 +122,7 @@ theorem full_group_inner_involution_odd_core (hF : IsSimpleGroup (CFSG.generaliz
     2 hp).2 t
   rw [hFC, Subgroup.map_bot,
     Subgroup.map_eq_bot_iff_of_injective _ (Subgroup.subtype_injective _)] at key
-  rw [oddCore_eq_pPrimeCore_two]
+  rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
   exact key
 
 end CFSG.Sporadic.LySchreier

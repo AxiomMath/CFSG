@@ -30,7 +30,6 @@ public import CFSG.LocalAnalysis.SeitzReduction.RankOneHypStarU3
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneU3StarLocal
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Bridge
 public import CFSG.LocalAnalysis.UniquenessCase.UCKPAutQuot
-public import CFSG.Quasithin.Background.B1
 public import CFSG.Quasithin.Background.C1GNC124
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C31Steps

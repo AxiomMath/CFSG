@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection9.PFsection9_8.Linear
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 namespace CFSG
 end CFSG
@@ -164,35 +165,6 @@ public theorem quotientSubgroupConjugateByElement_mulEquiv_sec9
     QuotientGroup.mk' (H0.subgroupOf MF) ⟨g⁻¹ * (h : G) * g, hconjMF h⟩
   exact haction h
 
-public theorem conj_inv_mem_of_conj_mem_finite_sec9
-    {G : Type u} [Group G] [Finite G]
-    {MF : Subgroup G} {g : G}
-    (hconjMF : ∀ h : MF, g⁻¹ * (h : G) * g ∈ MF) :
-    ∀ h : MF, g * (h : G) * g⁻¹ ∈ MF := by
-  classical
-  let : Fintype MF := Fintype.ofFinite MF
-  let f : MF → MF := fun h => ⟨g⁻¹ * (h : G) * g, hconjMF h⟩
-  have hf_inj : Function.Injective f := by
-    intro x y hxy
-    apply Subtype.ext
-    have hval := congrArg Subtype.val hxy
-    dsimp [f] at hval
-    calc
-      (x : G) = g * (g⁻¹ * (x : G) * g) * g⁻¹ := by group
-      _ = g * (g⁻¹ * (y : G) * g) * g⁻¹ := by rw [hval]
-      _ = (y : G) := by group
-  have hf_surj : Function.Surjective f := by
-    exact (Fintype.bijective_iff_injective_and_card f).2 ⟨hf_inj, rfl⟩ |>.2
-  intro h
-  rcases hf_surj h with ⟨k, hk⟩
-  have hkval := congrArg Subtype.val hk
-  dsimp [f] at hkval
-  have hk_eq : (k : G) = g * (h : G) * g⁻¹ := by
-    calc
-      (k : G) = g * (g⁻¹ * (k : G) * g) * g⁻¹ := by group
-      _ = g * (h : G) * g⁻¹ := by rw [hkval]
-  simpa [hk_eq] using k.property
-
 public theorem quotientSubgroupConjugateByElement_action_symm_apply_sec9
     {G : Type u} [Group G] [Finite G]
     {MF H0 : Subgroup G}
@@ -231,102 +203,6 @@ public theorem quotientSubgroupConjugateByElement_action_symm_apply_sec9
         apply Subtype.ext
         group
 
-public theorem quotientSubgroupConjugateByElement_symm_sec9
-    {G : Type u} [Group G] [Finite G]
-    {MF H0 : Subgroup G}
-    [hnormal : (H0.subgroupOf MF).Normal]
-    {Q R : Subgroup (MF ⧸ H0.subgroupOf MF)} {g : G}
-    (hQR : quotientSubgroupConjugateByElement MF H0 Q R g) :
-    quotientSubgroupConjugateByElement MF H0 R Q g⁻¹ := by
-  classical
-  rcases hQR with ⟨hconjMF, action, haction, hR⟩
-  have hconjInvMF : ∀ h : MF, g * (h : G) * g⁻¹ ∈ MF :=
-    conj_inv_mem_of_conj_mem_finite_sec9 hconjMF
-  refine ⟨?_, action.symm, ?_, ?_⟩
-  · intro h
-    simpa only [inv_inv] using hconjInvMF h
-  · intro h
-    apply action.injective
-    simp only [MulEquiv.apply_symm_apply]
-    symm
-    calc
-      action (QuotientGroup.mk' (H0.subgroupOf MF)
-          ⟨(g⁻¹)⁻¹ * (h : G) * g⁻¹, by
-            simpa only [inv_inv] using hconjInvMF h⟩) =
-          QuotientGroup.mk' (H0.subgroupOf MF)
-            ⟨g⁻¹ * ((g⁻¹)⁻¹ * (h : G) * g⁻¹) * g,
-              hconjMF ⟨(g⁻¹)⁻¹ * (h : G) * g⁻¹, by
-                simpa only [inv_inv] using hconjInvMF h⟩⟩ :=
-        haction _
-      _ = QuotientGroup.mk' (H0.subgroupOf MF) h := by
-        apply congrArg (QuotientGroup.mk' (H0.subgroupOf MF))
-        apply Subtype.ext
-        group
-  · ext x
-    constructor
-    · intro hxQ
-      refine ⟨action x, ?_, by simp⟩
-      rw [hR]
-      exact ⟨x, hxQ, rfl⟩
-    · rintro ⟨y, hyR, hyx⟩
-      rw [hR] at hyR
-      rcases hyR with ⟨z, hzQ, rfl⟩
-      have hzx : z = x := by
-        simpa using congrArg action hyx
-      simpa [← hzx] using hzQ
-
-public theorem quotientSubgroupConjugateByElement_one_sec9
-    {G : Type u} [Group G] [Finite G]
-    {MF H0 : Subgroup G}
-    [hnormal : (H0.subgroupOf MF).Normal]
-    (Q : Subgroup (MF ⧸ H0.subgroupOf MF)) :
-    quotientSubgroupConjugateByElement MF H0 Q Q (1 : G) := by
-  refine ⟨?_, 1, ?_, ?_⟩
-  · intro h
-    simp
-  · intro h
-    simp
-  · ext x
-    simp [Subgroup.mem_map]
-
-public theorem quotientSubgroupConjugateByElement_trans_sec9
-    {G : Type u} [Group G] [Finite G]
-    {MF H0 : Subgroup G}
-    [hnormal : (H0.subgroupOf MF).Normal]
-    {Q R S : Subgroup (MF ⧸ H0.subgroupOf MF)} {g h : G}
-    (hQR : quotientSubgroupConjugateByElement MF H0 Q R g)
-    (hRS : quotientSubgroupConjugateByElement MF H0 R S h) :
-    quotientSubgroupConjugateByElement MF H0 Q S (g * h) := by
-  rcases hQR with ⟨hconjG, actionG, hactionG, hR⟩
-  rcases hRS with ⟨hconjH, actionH, hactionH, hS⟩
-  let hconjGH : ∀ k : MF, (g * h)⁻¹ * (k : G) * (g * h) ∈ MF := by
-    intro k
-    have hmem := hconjH ⟨g⁻¹ * (k : G) * g, hconjG k⟩
-    simpa [mul_assoc] using hmem
-  refine ⟨hconjGH, actionG.trans actionH, ?_, ?_⟩
-  · intro k
-    calc
-      (actionG.trans actionH) (QuotientGroup.mk' (H0.subgroupOf MF) k) =
-          actionH (actionG (QuotientGroup.mk' (H0.subgroupOf MF) k)) := rfl
-      _ = actionH (QuotientGroup.mk' (H0.subgroupOf MF)
-            ⟨g⁻¹ * (k : G) * g, hconjG k⟩) := by
-          rw [hactionG k]
-      _ = QuotientGroup.mk' (H0.subgroupOf MF)
-            ⟨h⁻¹ * (g⁻¹ * (k : G) * g) * h,
-              hconjH ⟨g⁻¹ * (k : G) * g, hconjG k⟩⟩ := by
-          exact hactionH ⟨g⁻¹ * (k : G) * g, hconjG k⟩
-      _ = QuotientGroup.mk' (H0.subgroupOf MF)
-            ⟨(g * h)⁻¹ * (k : G) * (g * h), hconjGH k⟩ := by
-          congr 1
-          apply Subtype.ext
-          group
-  · calc
-      S = R.map actionH.toMonoidHom := hS
-      _ = (Q.map actionG.toMonoidHom).map actionH.toMonoidHom := by rw [hR]
-      _ = Q.map (actionG.trans actionH).toMonoidHom := by
-          rw [Subgroup.map_map]
-          rfl
-
 public theorem quotientSubgroupConjugateByElement_target_eq_of_same_element_sec9
     {G : Type u} [Group G] [Finite G]
     {MF H0 : Subgroup G}
@@ -352,39 +228,6 @@ public theorem quotientSubgroupConjugateByElement_target_eq_of_same_element_sec9
     R = Q.map actionR.toMonoidHom := hR
     _ = Q.map actionS.toMonoidHom := by rw [haction]
     _ = S := hS.symm
-
-public theorem quotientSubgroupNormalizedBy_of_generator_conjugates_self_sec9
-    {G : Type u} [Group G] [Finite G]
-    {MF H0 W1 : Subgroup G}
-    [hnormal : (H0.subgroupOf MF).Normal]
-    {Q : Subgroup (MF ⧸ H0.subgroupOf MF)}
-    (w0 : W1)
-    (hw0gen : Subgroup.zpowers w0 = ⊤)
-    (hw0Q : quotientSubgroupConjugateByElement MF H0 Q Q (w0 : G)) :
-    quotientSubgroupNormalizedBy MF H0 W1 Q := by
-  let N : Subgroup W1 :=
-    { carrier := {w | quotientSubgroupConjugateByElement MF H0 Q Q (w : G)}
-      one_mem' := by
-        simpa using
-          quotientSubgroupConjugateByElement_one_sec9
-            (MF := MF) (H0 := H0) (Q := Q)
-      mul_mem' := by
-        intro a b ha hb
-        simpa using
-          quotientSubgroupConjugateByElement_trans_sec9 ha hb
-      inv_mem' := by
-        intro a ha
-        simpa using
-          quotientSubgroupConjugateByElement_symm_sec9 ha }
-  intro w
-  have hw0N : w0 ∈ N := by
-    simpa [N] using hw0Q
-  have hwmem : w ∈ Subgroup.zpowers w0 := by
-    rw [hw0gen]
-    exact Subgroup.mem_top w
-  have hwN : w ∈ N :=
-    (Subgroup.zpowers_le_of_mem hw0N) hwmem
-  simpa [N] using hwN
 
 public theorem subgroup_ne_bot_of_prime_card_sec9
     {G : Type u} [Group G] [Finite G]
@@ -552,7 +395,7 @@ public theorem theorem_9_8_weak_orbit_nonidentity_moves_base_sec9
     exact
       theorem_9_8_base_not_W1_normalized_of_case_a_sec9
         H hqpos hHcard hHnorm hcase
-        (quotientSubgroupNormalizedBy_of_generator_conjugates_self_sec9
+        (theorem_9_7_quotientSubgroupNormalizedBy_of_generator_conjugates_self_sec9
           w hwgen hself)
   exact ⟨i, by simpa [base] using hine, by simpa [hiw.symm, base] using hv i⟩
 
@@ -949,7 +792,7 @@ public theorem inertiaSubgroup_eq_top_of_isComplement'_le_sec9
   intro g _hg
   rcases hcomp.2 g with ⟨⟨h, w⟩, hgw⟩
   have hHleI : H ≤ Section1.inertiaSubgroup H θ :=
-    Section1.proposition_1_7_inertia_contains_H H θ hθ
+    Section1.subgroup_le_inertia_of_isClassFunction H θ hθ
   have hhI : (h : G) ∈ Section1.inertiaSubgroup H θ :=
     hHleI h.property
   have hwI : (w : G) ∈ Section1.inertiaSubgroup H θ :=
@@ -1549,66 +1392,6 @@ public theorem inducedCF_isIrreducible_of_inertia_eq_self_sec9
     Section1.proposition_1_5_b_irreducible_rep_orbit_relIndex_canonical
       K ρ hρirr hrel
 
-public theorem inertiaSubgroup_eq_of_semidirect_no_nontrivial_complement_fixed_sec9
-    {L : Type u} [Group L] [Finite L]
-    (K W : Subgroup L) [K.Normal]
-    (hsemi : Section2.IsInternalSemidirectProduct (⊤ : Subgroup L) K W)
-    {X : Section1.ClassFunction K}
-    (hXclass : Section1.IsClassFunction X)
-    (hnoFix :
-      ∀ g : L, g ∈ W → g ≠ 1 →
-        Section1.conjugateOnNormal K X g ≠ X) :
-    Section1.inertiaSubgroup K X = K := by
-  have hKleI : K ≤ Section1.inertiaSubgroup K X := by
-    intro x hx
-    change Section1.conjugateOnNormal K X x = X
-    funext h
-    unfold Section1.conjugateOnNormal
-    change X ((⟨x, hx⟩ : K) * h * (⟨x, hx⟩ : K)⁻¹) = X h
-    exact hXclass ⟨x, hx⟩ h
-  apply le_antisymm
-  · intro g hgI
-    rcases hsemi.mul_surjective g (by trivial) with ⟨k, hkK, w, hwW, hkw⟩
-    have hkI : k ∈ Section1.inertiaSubgroup K X := hKleI hkK
-    have hwI : w ∈ Section1.inertiaSubgroup K X := by
-      have :
-          k⁻¹ * g ∈ Section1.inertiaSubgroup K X :=
-        (Section1.inertiaSubgroup K X).mul_mem
-          ((Section1.inertiaSubgroup K X).inv_mem hkI) hgI
-      simpa [hkw, mul_assoc] using this
-    have hw1 : w = 1 := by
-      by_contra hwne
-      have hfixw : Section1.conjugateOnNormal K X w = X := by
-        simpa [Section1.inertiaSubgroup] using hwI
-      exact hnoFix w hwW hwne hfixw
-    have hgk : g = k := by
-      calc
-        g = k * w := hkw
-        _ = k := by simp [hw1]
-    simpa [hgk] using hkK
-  · exact hKleI
-
-public theorem inducedCF_isIrreducible_of_semidirect_no_nontrivial_complement_fixed_sec9
-    {L : Type u} [Group L] [Finite L]
-    (K W : Subgroup L) [K.Normal]
-    (hsemi : Section2.IsInternalSemidirectProduct (⊤ : Subgroup L) K W)
-    {X : Section1.ClassFunction K}
-    (hXirr : Section1.IsIrreducibleCharacterOnGroup X)
-    (hnoFix :
-      ∀ g : L, g ∈ W → g ≠ 1 →
-        Section1.conjugateOnNormal K X g ≠ X) :
-    Section1.IsIrreducibleCharacterOnGroup (Section1.inducedCF K X) := by
-  rcases hXirr with ⟨n, ρ, hρirr, rfl⟩
-  have hXclass : Section1.IsClassFunction ρ.character := by
-    intro x g
-    simpa [mul_assoc] using Representation.char_conj (ρ := ρ) g x
-  have hIeq :
-      Section1.inertiaSubgroup K ρ.character = K :=
-    inertiaSubgroup_eq_of_semidirect_no_nontrivial_complement_fixed_sec9
-      K W hsemi hXclass hnoFix
-  exact inducedCF_isIrreducible_of_inertia_eq_self_sec9 K
-    ⟨n, ρ, hρirr, rfl⟩ hIeq
-
 public theorem subgroupInKernel'_inducedCF_of_subgroupInKernel'_sec9
     {L : Type u} [Group L] [Finite L]
     (K A : Subgroup L) [K.Normal] [A.Normal] (hAK : A ≤ K)
@@ -1637,47 +1420,6 @@ public theorem subgroupInKernel'_of_inducedCF_sec9
   have hρker : Section1.subgroupInKernel' ρ.character (A.subgroupOf K) :=
     (Section1.proposition_1_6_a K A hAK ρ).mpr hindKer
   simpa [hθeq] using hρker
-
-public theorem subgroupInKernel'_sup_of_irreducible_sec9
-    {L : Type u} [Group L] [Finite L]
-    {θ : Section1.ClassFunction L} {A B : Subgroup L}
-    (hθirr : Section1.IsIrreducibleCharacterOnGroup θ)
-    (hA : Section1.subgroupInKernel' θ A)
-    (hB : Section1.subgroupInKernel' θ B) :
-    Section1.subgroupInKernel' θ (A ⊔ B) := by
-  rcases hθirr with ⟨n, ρ, _hρirr, hθeq⟩
-  subst θ
-  have hAker : Section1.subgroupInRepresentationKernel ρ A :=
-    (Section1.subgroupInKernel'_character_iff_subgroupInRepresentationKernel ρ A).mp hA
-  have hBker : Section1.subgroupInRepresentationKernel ρ B :=
-    (Section1.subgroupInKernel'_character_iff_subgroupInRepresentationKernel ρ B).mp hB
-  let K : Subgroup L :=
-    { carrier := {g | ρ g = 1}
-      one_mem' := by simp
-      mul_mem' := by
-        intro x y hx hy
-        change ρ (x * y) = 1
-        rw [map_mul, hx, hy, one_mul]
-      inv_mem' := by
-        intro x hx
-        change ρ x = 1 at hx
-        change ρ (x⁻¹) = 1
-        have hmul : ρ (x⁻¹) * ρ x = 1 := by
-          rw [← map_mul]
-          simp
-        rw [hx] at hmul
-        simpa using hmul }
-  have hAK : A ≤ K := by
-    intro x hx
-    exact hAker ⟨x, hx⟩
-  have hBK : B ≤ K := by
-    intro x hx
-    exact hBker ⟨x, hx⟩
-  have hsupK : A ⊔ B ≤ K := sup_le hAK hBK
-  apply (Section1.subgroupInKernel'_character_iff_subgroupInRepresentationKernel
-    ρ (A ⊔ B)).mpr
-  intro x
-  exact hsupK x.property
 
 
 

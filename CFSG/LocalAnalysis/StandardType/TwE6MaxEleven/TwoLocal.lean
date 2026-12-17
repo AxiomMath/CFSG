@@ -59,13 +59,6 @@ private theorem three_seven_not_dvd_nativeParabolic {I : Set (Fin 4)} (hI : I �
   rw [card_nativeParabolic_compl] at hdvd
   exact fun h37 => absurd (h37.trans hdvd) (by fin_cases m <;> norm_num [parabolicFinsum])
 
-private theorem nativeParabolic_univ : nativeParabolic (Set.univ : Set (Fin 4)) = stdGroup := by
-  have himg : foldedIndex '' (Set.univ : Set (Fin 4)) = Set.univ := by
-    rw [Set.image_univ, Set.range_eq_univ]
-    exact foldedIndex_bijective.2
-  rw [nativeParabolic_eq, himg]
-  exact (fixed_standard_parabolic_cells TwistTag.E6 K barEquiv).2.2.2.2.2
-
 private theorem three_seven_not_dvd_of_normalizer_sylow {A : Subgroup ↥stdGroup}
     (hA : A ≠ ⊤) (S : Sylow 2 ↥stdGroup)
     (hN : Subgroup.normalizer ((S : Subgroup ↥stdGroup) : Set ↥stdGroup) ≤ A) :
@@ -128,7 +121,7 @@ private theorem three_seven_not_dvd_of_normalizer_sylow {A : Subgroup ↥stdGrou
   refine three_seven_not_dvd_nativeParabolic (I := I) fun hIu => hA ?_
   have hCtop : C = ⊤ := by
     refine Subgroup.map_injective stdGroup.subtype_injective ?_
-    rw [← hD, hI, hIu, nativeParabolic_univ, Subgroup.map_top, Subgroup.subtype_range]
+    rw [← hD, hI, hIu, Monster.B.E6.StdF4.nativeParabolic_univ, Subgroup.map_top, Subgroup.subtype_range]
   have hconj_eq' (b : ↥stdGroup) : MulAut.conj g⁻¹ (MulAut.conj g b) = b := by
     rw [MulAut.conj_apply, MulAut.conj_apply]
     group

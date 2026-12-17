@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.SingleA3.ZTwo.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -36,7 +39,7 @@ theorem z_sq : z ^ 2 = 1 := hd.U_exp z hd.z_mem_U
 
 theorem mem_R_iff {r : G} : r ∈ R ↔ ∃ w ∈ U, ∃ w' ∈ V, w * w' = r := by
   rw [hd.R_eq]
-  exact A3Dich.mem_sup_iff_of_le_normalizer hd.U_norm_V
+  exact mem_sup_iff_mul_of_le_normalizer hd.U_norm_V
 
 theorem U_le_R : U ≤ R := hd.R_eq ▸ le_sup_left
 
@@ -48,17 +51,17 @@ theorem zpowers_le_V : zpowers z ≤ V := zpowers_le.mpr hd.z_mem_V
 
 theorem z_central {r : G} (hr : r ∈ R) : r * z = z * r := by
   have hU : U ≤ centralizer ({z} : Set G) := fun u hu =>
-    Subgroup.mem_centralizer_singleton_iff.mpr (ZTwoAux.comm_of_exp_two hd.U_exp hu hd.z_mem_U)
+    Subgroup.mem_centralizer_singleton_iff.mpr (ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hd.U_exp hu hd.z_mem_U)
   have hV : V ≤ centralizer ({z} : Set G) := fun v hv =>
-    Subgroup.mem_centralizer_singleton_iff.mpr (ZTwoAux.comm_of_exp_two hd.V_exp hv hd.z_mem_V)
+    Subgroup.mem_centralizer_singleton_iff.mpr (ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hd.V_exp hv hd.z_mem_V)
   have : R ≤ centralizer ({z} : Set G) := hd.R_eq ▸ sup_le hU hV
   exact Subgroup.mem_centralizer_singleton_iff.mp (this hr)
 
 theorem U_comm {a b : G} (ha : a ∈ U) (hb : b ∈ U) : a * b = b * a :=
-  comm_of_exp_two hd.U_exp ha hb
+  ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hd.U_exp ha hb
 
 theorem V_comm {a b : G} (ha : a ∈ V) (hb : b ∈ V) : a * b = b * a :=
-  comm_of_exp_two hd.V_exp ha hb
+  ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hd.V_exp ha hb
 
 theorem card_zpowers_z : Nat.card (zpowers z) = 2 := by
   rw [Nat.card_zpowers]
@@ -102,7 +105,7 @@ theorem noncomm {w w' : G} (hw : w ∈ U) (hwz : w ∉ zpowers z) (hw' : w' ∈ 
   have h1 : U ≤ centralizer ({w'} : Set G) := by
     rw [hU]
     refine sup_le (zpowers_le.mpr ?_) (zpowers_le.mpr ?_)
-    · exact mem_centralizer_singleton_iff.mpr (comm_of_exp_two hd.V_exp hd.z_mem_V hw')
+    · exact mem_centralizer_singleton_iff.mpr (ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hd.V_exp hd.z_mem_V hw')
     · exact mem_centralizer_singleton_iff.mpr hcomm
   have hVU : V ≤ centralizer (U : Set G) := by
     intro v hv
@@ -112,7 +115,7 @@ theorem noncomm {w w' : G} (hw : w ∈ U) (hwz : w ∉ zpowers z) (hw' : w' ∈ 
     have hV' : V ≤ centralizer ({u} : Set G) := by
       rw [hV]
       refine sup_le (zpowers_le.mpr ?_) (zpowers_le.mpr ?_)
-      · exact mem_centralizer_singleton_iff.mpr (comm_of_exp_two hd.U_exp hd.z_mem_U hu)
+      · exact mem_centralizer_singleton_iff.mpr (ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hd.U_exp hd.z_mem_U hu)
       · exact mem_centralizer_singleton_iff.mpr hu1.symm
     exact (mem_centralizer_singleton_iff.mp (hV' hv)).symm
   have hRU : R ≤ centralizer (U : Set G) := by
@@ -121,7 +124,7 @@ theorem noncomm {w w' : G} (hw : w ∈ U) (hwz : w ∉ zpowers z) (hw' : w' ∈ 
     intro u hu
     rw [Subgroup.mem_centralizer_iff]
     intro a ha
-    exact comm_of_exp_two hd.U_exp ha hu
+    exact ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hd.U_exp ha hu
   have hUR : U ≤ centralizer (R : Set G) := by
     intro u hu
     rw [Subgroup.mem_centralizer_iff]
@@ -137,7 +140,7 @@ theorem noncomm {w w' : G} (hw : w ∈ U) (hwz : w ∉ zpowers z) (hw' : w' ∈ 
     · intro v hv
       rw [Subgroup.mem_centralizer_iff]
       intro a ha
-      exact comm_of_exp_two hd.V_exp ha hv
+      exact ComponentClassification.Sol76.Sig.comm_of_sq_eq_one_aux hd.V_exp ha hv
   have hVR : V ≤ centralizer (R : Set G) := by
     intro v hv
     rw [Subgroup.mem_centralizer_iff]
@@ -151,7 +154,7 @@ theorem noncomm {w w' : G} (hw : w ∈ U) (hwz : w ∉ zpowers z) (hw' : w' ∈ 
 
 theorem mem_U_or_V_of_sq {r : G} (hr : r ∈ R) (hr2 : r ^ 2 = 1) : r ∈ U ∨ r ∈ V := by
   obtain ⟨w, hw, w', hw', rfl⟩ := hd.mem_R_iff.mp hr
-  have hcomm : w * w' = w' * w := comm_of_sq_eq_one (hd.U_exp w hw) (hd.V_exp w' hw') hr2
+  have hcomm : w * w' = w' * w := EvenSporadicStandard.HNRecog.Section3.comm_of_sq_mul (hd.U_exp w hw) (hd.V_exp w' hw') hr2
   by_cases hwz : w ∈ zpowers z
   · right
     exact V.mul_mem (hd.zpowers_le_V hwz) hw'
@@ -191,7 +194,7 @@ theorem no_sq_one_of_mem_U (β : G ≃* G) (hU : ∀ u ∈ U, β u ∈ V) (hz : 
     calc β r = r⁻¹ * (r * β r * z) * z⁻¹ := by group
       _ = r⁻¹ * 1 * z⁻¹ := by rw [h1]
       _ = r * z := by
-        rw [inv_eq_self_of_sq_eq_one hr2, inv_eq_self_of_sq_eq_one hd.z_sq]
+        rw [sq_eq_one_inv hr2, sq_eq_one_inv hd.z_sq]
         simp
   have hmU : r * z ∈ U := U.mul_mem hrU hd.z_mem_U
   have hmV : r * z ∈ V := hβr ▸ hU r hrU

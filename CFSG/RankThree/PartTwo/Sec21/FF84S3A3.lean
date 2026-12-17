@@ -46,7 +46,7 @@ theorem centralizer_c_eq_map :
 
 theorem formPerm_354_mem : (List.formPerm [3, 5, 4] : P8) ∈ alternatingGroup (Fin 8) := by
   have hd3 : (List.formPerm [3, 5, 4] : P8).IsThreeCycle :=
-    card_support_eq_three_iff.mp (by decide +kernel)
+    card_supportFinset_eq_three_iff.mp (by decide +kernel)
   exact Equiv.Perm.mem_alternatingGroup.2 hd3.sign
 
 end CFSG.RankThree.PartTwo.Sec21.FF84.S3

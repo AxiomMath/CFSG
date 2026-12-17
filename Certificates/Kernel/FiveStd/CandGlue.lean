@@ -1,6 +1,7 @@
 module
 
 public import Certificates.Kernel.FiveStd.NoInvGlue
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -8,7 +9,7 @@ namespace CertificateChecks.FiveStd
 
 open CFSG.KC.FiveStdK CFSG.GH74.GLS.LU.Local.FiveStd CFSG.GH74.GLS.LU.Local.Five
 
-local instance instFact5' : Fact (Nat.Prime 5) := fact5
+local instance instFact5' : Fact (Nat.Prime 5) := CFSG.instFactPrimeFive
 
 local notation "ιF" => Mat.ιF (ZMod 5)
 

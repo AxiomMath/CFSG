@@ -42,3 +42,77 @@ theorem barAut_mk (p : ℕ) (L : Subgroup G) (γ : ↥(Subgroup.normalizer (L : 
   quotAutHom_mk _ _ _ γ x
 
 end CFSG.HardMathSupport.Solomon.LocalBalance
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53Ns
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem barAut_conj {L : Subgroup G} {l : G} (hl : l ∈ L)
+    (hlN : l ∈ Subgroup.normalizer (L : Set G)) :
+    barAut 3 L ⟨l, hlN⟩ = MulAut.conj (QuotientGroup.mk' (GLAPPrimeCore 3 ↥L) ⟨l, hl⟩) := by
+  ext z
+  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective z
+  rw [barAut_mk]
+  change QuotientGroup.mk (L.normalizerMonoidHom ⟨l, hlN⟩ y) =
+    QuotientGroup.mk (⟨l, hl⟩ * y * ⟨l, hl⟩⁻¹)
+  congr 1
+
+end CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53Ns
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator
+open CFSG
+open CFSG.Open
+open CFSG.HardMathSupport.Solomon.LocalBalance
+open scoped commutatorElement
+variable {G : Type} [Group G]
+
+public theorem conj_mem_gLAPPrimeCoreOf_of_mem_normalizer {p : ℕ} {J : Subgroup G} {g : G}
+    (hg : g ∈ Subgroup.normalizer (J : Set G)) {y : G} (hy : y ∈ GLAPPrimeCoreOf p J) :
+    g * y * g⁻¹ ∈ GLAPPrimeCoreOf p J := by
+  obtain ⟨y', hy', rfl⟩ := hy
+  refine ⟨J.normalizerMonoidHom ⟨g, hg⟩ y',
+    map_gLAPPrimeCore_le p (J.normalizerMonoidHom ⟨g, hg⟩) ⟨y', hy', rfl⟩, ?_⟩
+  rfl
+
+end CFSG.HardMathSupport.Solomon.Coordinator
+
+namespace CFSG.HardMathSupport.Solomon.LocalBalance
+open CFSG.Open
+variable {G : Type*} [Group G]
+
+public theorem _root_.CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54Ns.conj_mem_gLAPPrimeCoreOf' {p : ℕ} {J : Subgroup G} {g : G}
+    (hg : g ∈ Subgroup.normalizer (J : Set G)) {y : G} (hy : y ∈ GLAPPrimeCoreOf p J) :
+    g * y * g⁻¹ ∈ GLAPPrimeCoreOf p J := by
+  obtain ⟨y', hy', rfl⟩ := hy
+  refine ⟨J.normalizerMonoidHom ⟨g, hg⟩ y',
+    map_gLAPPrimeCore_le p (J.normalizerMonoidHom ⟨g, hg⟩) ⟨y', hy', rfl⟩, ?_⟩
+  rfl
+
+end CFSG.HardMathSupport.Solomon.LocalBalance
+
+namespace CFSG.HardMathSupport.Solomon.LocalBalance.Lemma510Ns
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G]
+
+end CFSG.HardMathSupport.Solomon.LocalBalance.Lemma510Ns
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG.Open
+open CFSG.HardMathSupport.Solomon.LocalBalance
+open scoped commutatorElement
+
+public theorem i91_barAut_of_mem {G : Type} [Group G] {p : ℕ} {L : Subgroup G} {l : G}
+    (hl : l ∈ L) :
+    barAut p L ⟨l, Subgroup.le_normalizer hl⟩ =
+      MulAut.conj (QuotientGroup.mk (⟨l, hl⟩ : ↥L)) := by
+  ext q
+  induction q using QuotientGroup.induction_on with
+  | H x =>
+    rw [barAut_mk, MulAut.conj_apply, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_inv,
+      ← QuotientGroup.mk_mul]
+    rfl
+
+end CFSG.LocalAnalysis.GLTheoremA

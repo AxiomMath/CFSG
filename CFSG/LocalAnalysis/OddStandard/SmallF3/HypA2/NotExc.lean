@@ -29,8 +29,8 @@ theorem not_evenStandardException_of_inSA (hG2 : G2DerivedU33) {X : Type} [Group
     omega
   ·
     have hM : Models.LieModel X .PSL 4 2 1 :=
-      modelsLieModel_of_statedClassicalModel
-        (statedClassicalModel_of_blueprintLieModel
+      Quasithin.B69K.OddCovers.lieModel_of_stated
+        (LieModel.statedClassicalModel_of_ne_zero
           (by decide) h3)
     exact hnotA ⟨8, by norm_num,
       nonempty_mulEquiv_alternating_eight_of_lieModel
@@ -49,13 +49,13 @@ theorem not_evenStandardException_of_inSA (hG2 : G2DerivedU33) {X : Type} [Group
   ·
     have hPSp : Models.LieModel X .PSp 2 3 1 :=
       lieModel_PSp_two_three_of_lieModel_PSU_four_two
-        X (modelsLieModel_of_statedClassicalModel
-          (statedClassicalModel_of_blueprintLieModel
+        X (Quasithin.B69K.OddCovers.lieModel_of_stated
+          (LieModel.statedClassicalModel_of_ne_zero
             (by decide) h6))
     have hB : Blueprint.LieModel X .PSp 2 3 1 :=
-      blueprintLieModel_of_statedClassicalModel
+      GH74.Filter.lieModel_of_classical
         (by decide)
-        (statedClassicalModel_of_modelsLieModel
+        (LocalAnalysis.RankFourTheoremC.statedClassicalModel_of_lieModel_of_ne_zero
           (by decide) hPSp)
     exact (hodd 3 Nat.prime_three (by norm_num)) ⟨.PSp, 2, 1, hB⟩
   · exact hL34 h7

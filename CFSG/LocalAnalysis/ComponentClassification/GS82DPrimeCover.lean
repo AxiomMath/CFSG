@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.TwoThin.PumpData
 public import CFSG.LocalAnalysis.ComponentClassification.GS82DPrimeBasic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -23,7 +26,7 @@ theorem map_eq_range_swapDiag {t : Y} (ht : orderOf t = 2) {Λ : Subgroup Y}
   have hP := isTwoComponent_map_barMk ht hΛC hΛ
   have hsub :
       ((Λ.map (barMk Y)).subgroupOf (centralizer ({barMk Y t} : Set (barQ Y)))).IsSubnormal :=
-    Components.mathlib_subnormal_of_chain hP.1 Subgroup.IsSubnormal.top
+    Open.IsSubnormal.mathlib hP.1 Subgroup.IsSubnormal.top
   have hΔC : Δ ≤ centralizer ({barMk Y t} : Set (barQ Y)) := by
     rintro _ ⟨x, rfl⟩
     exact swapDiag_mem_centralizer hAB htinv x
@@ -38,7 +41,7 @@ theorem map_eq_range_swapDiag {t : Y} (ht : orderOf t = 2) {Λ : Subgroup Y}
     exact Group.IsPerfect.ofSurjective (f := (subgroupOfEquivOfLe hΛδ).symm.toMonoidHom)
       (subgroupOfEquivOfLe hΛδ).symm.surjective
   rcases Quasisimple.perfect_subnormal_eq_bot_or_eq_top hΔq _
-      (Components.chain_of_mathlib_subnormal hsubΔ) with h | h
+      (Open.IsSubnormal.of_mathlib hsubΔ) with h | h
   · exfalso
     have hbot : Λ.map (barMk Y) = ⊥ :=
       (Subgroup.subgroupOf_eq_bot.mp h).eq_bot_of_le hΛδ
@@ -80,7 +83,7 @@ theorem nonempty_fusionZStarQuot_equiv {t : Y} (ht : orderOf t = 2) {Λ : Subgro
     CatalogueBPrimeJoin.quasisimple_primeCore_quotient_of_equiv 2 (subgroupOfEquivOfLe hΛC)
       (CatalogueBHeldSmallCore.pComponent_coreQuotient_quasisimple 2 _ hΛpc)
   obtain ⟨e₁⟩ := nonempty_centerQuotEquiv_of_surjective hL.1 hΛq ψ hψ
-  have hMsub : M.IsSubnormal := Components.mathlib_subnormal_of_chain hM.1 Subgroup.IsSubnormal.top
+  have hMsub : M.IsSubnormal := Open.IsSubnormal.mathlib hM.1 Subgroup.IsSubnormal.top
   obtain ⟨eM⟩ := hat_equiv_map hMsub
   let eM' : ↥M ⧸ pPrimeCore 2 ↥M ≃* ↥L := eM.trans (MulEquiv.subgroupCongr hML)
   exact ⟨(Sol78.coreQuotientCenterEquiv ↥Λ).symm.trans
@@ -152,8 +155,8 @@ theorem exists_sl2_below {M : Subgroup Y} {L : Subgroup (barQ Y)} (hML : M.map (
   have hvNz : (⟨v, hvZ⟩ : ↥Z) ∈ Nz := by
     have hv2 : (⟨v, hvZ⟩ : ↥Z) ^ (2 ^ 1) = 1 := Subtype.ext (by simpa [pow_two] using hvv)
     refine le_of_isPGroup_of_map_le πZ hπZ hπZk (zpowers ⟨v, hvZ⟩) Nz
-      (isPGroup_zpowers_of_pow_eq_one hv2)
-      (Components.chain_of_mathlib_subnormal (Subgroup.Normal.isSubnormal inferInstance))
+      (Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hv2)
+      (Open.IsSubnormal.of_mathlib (Subgroup.Normal.isSubnormal inferInstance))
       (by rw [hNzmap]; exact le_top) (mem_zpowers _)
   let eNz : ↥Nz ≃* ↥(Nz.map Z.subtype) := Nz.equivMapOfInjective Z.subtype Z.subtype_injective
   refine ⟨Nz.map Z.subtype, (map_subtype_le Nz).trans (inf_le_left.trans inf_le_left),

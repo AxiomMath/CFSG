@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem25H
 public import CFSG.Quasithin.Vol2.Ch12Sec2Lem25I
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -21,7 +23,7 @@ theorem conj_eq_or_inv_of_sq {U : Subgroup G} {h t : G} {p : ℕ} (hp : p.Prime)
     ∃ u ∈ U, t * h * t⁻¹ = u * h ∨ t * h * t⁻¹ = u * h⁻¹ := by
   have hPU : Subgroup.zpowers h ≤ Subgroup.normalizer (U : Set G) :=
     Subgroup.zpowers_le.mpr hhU
-  obtain ⟨u, hu, q, hq, huq⟩ := Lem24.exists_mul_of_mem_sup_normal hPU ht
+  obtain ⟨u, hu, q, hq, huq⟩ := sixK_mem_sup_factor hPU ht
   obtain ⟨j₀, rfl⟩ := Subgroup.mem_zpowers_iff.mp hq
   set j : ℕ := (j₀ % (p : ℤ)).toNat with hjdef
   have hp0 : (0 : ℤ) < p := by exact_mod_cast hp.pos
@@ -33,7 +35,7 @@ theorem conj_eq_or_inv_of_sq {U : Subgroup G} {h t : G} {p : ℕ} (hp : p.Prime)
     rw [← zpow_mod_orderOf, hord, ← zpow_natCast, hjdef, Int.toNat_of_nonneg hj0]
   rw [hhj] at huq
   have htinv : t⁻¹ = t := by rw [inv_eq_iff_mul_eq_one, ht2]
-  obtain ⟨z, hz, hzj⟩ := Lem24.exists_pow_eq_mul_pow hu (Subgroup.pow_mem _ hhU j) j
+  obtain ⟨z, hz, hzj⟩ := exists_pow_eq_mul hu (Subgroup.pow_mem _ hhU j) j
   have hh : h = (t * u * t⁻¹) * z * h ^ (j * j) := by
     calc h = t * t * h * (t * t) := by rw [ht2, one_mul, mul_one]
       _ = t * (t * h * t⁻¹) * t⁻¹ := by rw [htinv]; group
@@ -97,8 +99,8 @@ theorem conj_inv_of_mem_V [Finite G] (h1222 : Stmt12_2_2) {T L V H P U I : Subgr
     hidx, -, hUO, -, hK, hHU, -, -, -, -, -⟩ := hC
   have hTH : T ≤ H := hHs.1.1
   have hVe : IsElemAbelian 2 V := S125.isElemAbelian_of_hyp1223 hH
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hVe
-  have hU2 : IsPGroup 2 U := B2F.isPGroup_of_isElemAbelian hUe
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hVe
+  have hU2 : IsPGroup 2 U := G92.isPGroup_two_of_elem hUe
   obtain ⟨S, rfl⟩ := exists_sylow_coe_eq hH.sylow
   have hUT : U ≤ (S : Subgroup G) :=
     hUO.trans (A7.pCoreOf_le_of_le_normalizer S (hTH.trans Subgroup.le_normalizer))
@@ -159,7 +161,7 @@ theorem conj_inv_of_mem_V [Finite G] (h1222 : Stmt12_2_2) {T L V H P U I : Subgr
         exact U.mul_mem h2 hu₀
     have hVh : CFSG.conjugate V h ≤ U ⊔ V := by
       intro x hx
-      have hxv : h * x * h⁻¹ ∈ V := BlueprintB2.mem_conjugate_iff.mp hx
+      have hxv : h * x * h⁻¹ ∈ V := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hx
       have h2 : h⁻¹ * ((h * x * h⁻¹) * h * (h * x * h⁻¹)⁻¹ * h⁻¹) * h ∈ U := by
         have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hhU) _).mp (hcomm _ hxv)
         rwa [inv_inv] at this
@@ -331,10 +333,10 @@ theorem exists_involution_of_three
     set X := (L ⊔ (S : Subgroup G)) ⊓ Subgroup.centralizer (V : Set G) with hX
     have hX2 : IsPGroup 2 X := by
       intro ⟨x, hx⟩
-      obtain ⟨l, hl, t, ht, hlt⟩ := Lem24.exists_mul_of_mem_sup_normal hH.normalizes hx.1
+      obtain ⟨l, hl, t, ht, hlt⟩ := sixK_mem_sup_factor hH.normalizes hx.1
       obtain ⟨k, hk⟩ := S.isPGroup ⟨t, ht⟩
       have hk' : t ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
-      obtain ⟨z, hz, hzt⟩ := Lem24.exists_pow_eq_mul_pow hl (hH.normalizes ht) (2 ^ k)
+      obtain ⟨z, hz, hzt⟩ := exists_pow_eq_mul hl (hH.normalizes ht) (2 ^ k)
       rw [hk', mul_one] at hzt
       have hzV : z ∈ Subgroup.centralizer (V : Set G) := by
         rw [← hzt, hlt]
@@ -538,7 +540,7 @@ theorem prime_eq_three_of_three
     congrArg Subtype.val (hVe.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   have hUab : ∀ a ∈ U, ∀ b ∈ U, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hUe.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
-  have hU2 : IsPGroup 2 U := B2F.isPGroup_of_isElemAbelian hUe
+  have hU2 : IsPGroup 2 U := G92.isPGroup_two_of_elem hUe
   obtain ⟨S, rfl⟩ := exists_sylow_coe_eq hH.sylow
   have hUT : U ≤ (S : Subgroup G) :=
     hUO.trans (A7.pCoreOf_le_of_le_normalizer S (hTH.trans Subgroup.le_normalizer))
@@ -589,10 +591,10 @@ theorem prime_eq_three_of_three
     omega
   have hBA : Nat.card ↥(U ⊓ CFSG.conjugate V h) = Nat.card ↥(U ⊓ V) := by
     have hf1 : ∀ x ∈ U ⊓ CFSG.conjugate V h, h * x * h⁻¹ ∈ U ⊓ V := fun x hx =>
-      ⟨(Subgroup.mem_normalizer_iff.mp hhU _).mp hx.1, BlueprintB2.mem_conjugate_iff.mp hx.2⟩
+      ⟨(Subgroup.mem_normalizer_iff.mp hhU _).mp hx.1, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mp hx.2⟩
     have hf2 : ∀ x ∈ U ⊓ V, h⁻¹ * x * h ∈ U ⊓ CFSG.conjugate V h := by
       intro x hx
-      refine ⟨?_, BlueprintB2.mem_conjugate_iff.mpr ?_⟩
+      refine ⟨?_, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.mpr ?_⟩
       · have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hhU) _).mp hx.1
         rwa [inv_inv] at this
       · rw [show h * (h⁻¹ * x * h) * h⁻¹ = x by group]

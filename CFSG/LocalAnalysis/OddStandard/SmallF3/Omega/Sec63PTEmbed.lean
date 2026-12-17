@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PFbar
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PTSub
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L34Lift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,7 +26,7 @@ theorem sec63PT_embed_comp {G : Type} [Group G] [Finite G] (Y : Subgroup G) {b�
         K = Vb₀.map Y.subtype := by
   have hι : Function.Injective Y.subtype := Y.subtype_injective
   have hmap : (centralizer ({b₀} : Set ↥Y)).map Y.subtype =
-      Y ⊓ centralizer ({(b₀ : G)} : Set G) := sec63PT_map_subtype_centralizer Y b₀
+      Y ⊓ centralizer ({(b₀ : G)} : Set G) := fi24OutR_map_centralizer Y b₀
   have hcomp : IsComponentIn (Vb₀.map Y.subtype) (Y ⊓ centralizer ({(b₀ : G)} : Set G)) := by
     rw [← hmap]
     exact (sec63PT_isComponentIn_map_iff Y.subtype hι).mpr hc
@@ -72,7 +75,7 @@ theorem sec63PT_embed_two {G : Type} [Group G] (Y : Subgroup G) {V₀ Vb₀ : Su
       intro v hv
       exact Subtype.ext (hyC (v : G) ⟨v, hv, rfl⟩)
   have h := h2 (P.subgroupOf Y) hP' hle'
-  rwa [sec63PT_card_subgroupOf hPY] at h
+  rwa [toAConfig_aux_card hPY] at h
 
 theorem sec63PT_embed_R {G : Type} [Group G] (Y : Subgroup G) {V₀ : Subgroup ↥Y} {b₀ : ↥Y}
     {R₀ : Subgroup ↥Y} (h2 : IsPGroup 2 R₀) (hle : R₀ ≤ V₀ ⊓ centralizer ({b₀} : Set ↥Y))

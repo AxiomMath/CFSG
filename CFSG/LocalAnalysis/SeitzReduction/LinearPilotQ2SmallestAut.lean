@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SmallResidual
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergCCOddNormalCore
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -25,32 +26,11 @@ section Conj
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_centralizer_of_normalizer {X : Subgroup G} {g : G}
-    (hg : g ∈ normalizer (X : Set G)) : g ∈ normalizer (centralizer (X : Set G) : Set G) := by
-  have hX : ∀ x : G, x ∈ X ↔ g * x * g⁻¹ ∈ X := mem_normalizer_iff.1 hg
-  rw [mem_normalizer_iff]
-  intro h
-  simp only [mem_centralizer_iff, SetLike.mem_coe]
-  constructor
-  · intro hh x hx
-    have hx' : g⁻¹ * x * g ∈ X := by
-      have := (hX (g⁻¹ * x * g)).2 (by simpa [mul_assoc] using hx)
-      exact this
-    have h1 := hh _ hx'
-    calc x * (g * h * g⁻¹) = g * ((g⁻¹ * x * g) * h) * g⁻¹ := by group
-      _ = g * (h * (g⁻¹ * x * g)) * g⁻¹ := by rw [h1]
-      _ = g * h * g⁻¹ * x := by group
-  · intro hh x hx
-    have h1 := hh _ ((hX x).1 hx)
-    calc x * h = g⁻¹ * ((g * x * g⁻¹) * (g * h * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * h * g⁻¹) * (g * x * g⁻¹)) * g := by rw [h1]
-      _ = h * x := by group
-
 @[expose] noncomputable def neighbourCentralizerConj (X : Subgroup G) {g : G}
     (hg : g ∈ normalizer (X : Set G)) : MulAut (centralizer (X : Set G)) :=
   ((MulAut.conj g).subgroupMap (centralizer (X : Set G))).trans
     (MulEquiv.subgroupCongr
-      (mem_normalizer_iff_map_conj_eq.1 (mem_normalizer_centralizer_of_normalizer hg)))
+      (mem_normalizer_iff_map_conj_eq.1 (mem_normalizer_centralizer_of_mem_normalizer hg)))
 
 @[simp] theorem coe_neighbourCentralizerConj_apply (X : Subgroup G) {g : G}
     (hg : g ∈ normalizer (X : Set G)) (x : centralizer (X : Set G)) :
@@ -61,7 +41,7 @@ theorem map_oddCore_neighbourCentralizerConj (X : Subgroup G) {g : G}
     (hg : g ∈ normalizer (X : Set G)) :
     (oddCore (centralizer (X : Set G))).map (neighbourCentralizerConj X hg).toMonoidHom =
       oddCore (centralizer (X : Set G)) := by
-  have := OddNormalCore.oddCore_characteristic (centralizer (X : Set G))
+  have := OddStandard.HigherRank.YamadaG23.lit_oddCore_characteristic (centralizer (X : Set G))
   exact Subgroup.characteristic_iff_map_eq.1 this _
 
 @[expose] noncomputable def neighbourQuotConj (X : Subgroup G) {g : G}

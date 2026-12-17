@@ -12,6 +12,8 @@ public import CFSG.HardMathSupport.Timmesfeld.Coordinator.ScopeBFrontier
 import CFSG.RankThree.Native.FiveLocalPCore
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Aux.Defs
 import CFSG.Monster.Griess.ModFive.Lattice
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.RankThree.PartTwo.Sec4.Census.Item44TwoCoverList
 
 public section
 
@@ -45,42 +47,33 @@ private theorem three_pow_three_not_dvd (r s : ℕ) (hr : r ≤ 5) :
   have h3 := hcop.dvd_of_dvd_mul_left hd
   interval_cases r <;> norm_num [Fin.prod_univ_succ] at h3
 
-private theorem factorization_two_monsterBabyOrder :
-    CFSG.Open.monsterBabyOrder.factorization 2 = 41 := by
-  have h : CFSG.Open.monsterBabyOrder = 2 ^ 41 * 1889375872099856765625 := by
-    unfold CFSG.Open.monsterBabyOrder
-    norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
-
 private theorem factorization_five_monsterBabyOrder :
     CFSG.Open.monsterBabyOrder.factorization 5 = 6 := by
   have h : CFSG.Open.monsterBabyOrder = 5 ^ 6 * 265906014798491276235365154816 := by
     unfold CFSG.Open.monsterBabyOrder
     norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_five, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 
 private theorem factorization_two_target :
     (2 ^ 41 * 3 ^ 4 * 5 ^ 6).factorization 2 = 41 := by
   rw [show 2 ^ 41 * 3 ^ 4 * 5 ^ 6 = 2 ^ 41 * (3 ^ 4 * 5 ^ 6) by ring,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 
 private theorem factorization_three_target :
     (2 ^ 41 * 3 ^ 4 * 5 ^ 6).factorization 3 = 4 := by
   rw [show 2 ^ 41 * 3 ^ 4 * 5 ^ 6 = 3 ^ 4 * (2 ^ 41 * 5 ^ 6) by ring,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 
 private theorem factorization_five_target :
     (2 ^ 41 * 3 ^ 4 * 5 ^ 6).factorization 5 = 6 := by
   rw [show 2 ^ 41 * 3 ^ 4 * 5 ^ 6 = 5 ^ 6 * (2 ^ 41 * 3 ^ 4) by ring,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_five, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 
@@ -227,7 +220,7 @@ private theorem card_centralizer_eq_CB_of_mem_zpowers {L : Type} [Group L] [Fini
       bFiveRel.orderOf_z h5k
   have hcard2 : Nat.card (Subgroup.centralizer ({s} : Set NativeSporadic.B)) =
       Nat.card CB := by
-    rw [← CFSG.HardMathSupport.Timmesfeld.SporadicBalance.card_centralizer_conj c s,
+    rw [← natCard_centralizer_conj c s,
       ← hj, hkpow, hcentk]
   rw [← hcard]
   exact hcard2
@@ -242,7 +235,7 @@ private theorem factorization_two_le (hCB : Nat.card CB ∣ Nat.card NativeSpora
       (Nat.card NativeSporadic.B).factorization 2 :=
     (Nat.factorization_le_iff_dvd (d := Nat.card CB) (n := Nat.card NativeSporadic.B)
       Nat.card_pos.ne' Nat.card_pos.ne').mpr hCB 2
-  rw [CFSG.Monster.Existence.card_nativeB, factorization_two_monsterBabyOrder] at hle
+  rw [CFSG.Monster.Existence.card_nativeB, EvenSporadicStandard.Solomon78.factorization_two_monsterBabyOrder] at hle
   exact hle
 
 private theorem factorization_five_le (hCB : Nat.card CB ∣ Nat.card NativeSporadic.B) :
@@ -468,7 +461,7 @@ theorem card_centralizer_dvd_B_of_five_central {L : Type} [Group L] [Finite L]
       Set NativeSporadic.B)) = Nat.card (Subgroup.centralizer ({z} : Set L)) := by
     change Nat.card (Subgroup.centralizer ({(e z : NativeSporadic.Carrier .B)} :
       Set (NativeSporadic.Carrier .B))) = _
-    exact CFSG.HardMathSupport.Timmesfeld.SporadicBalance.card_centralizer_mulEquiv_apply
+    exact card_centralizer_equiv
       (e : L ≃* NativeSporadic.B) z
   have h56' : 5 ^ 6 ∣ Nat.card (Subgroup.centralizer ({(e z : NativeSporadic.B)} :
       Set NativeSporadic.B)) := by

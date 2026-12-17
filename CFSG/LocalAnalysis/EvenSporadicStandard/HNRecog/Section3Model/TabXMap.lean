@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3.HSide.Map
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3Model.TableMaps
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Section3Model.TwoFourAbstract
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeCongrK
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -11,18 +13,6 @@ namespace CFSG.EvenSporadicStandard.HNRecog.Section3Model
 
 open CFSG.EvenSporadicStandard.HNRecog CFSG.EvenSporadicStandard.HNRecog.Section3
 open CFSG.EvenSporadicStandard.HNRecog.TwoHSData
-
-private theorem isConj_map_iff {G G' : Type} [Group G] [Group G'] (e : G ≃* G') (x y : G) :
-    IsConj (e x) (e y) ↔ IsConj x y :=
-  ⟨isConj_of_map_mulEquiv e, isConj_map_mulEquiv e⟩
-
-private theorem mem_Gx_map {H H' : Type} [Group H] [Group H'] (e : H ≃* H') (z x : H) :
-    e x ∈ Gx (e z) ↔ x ∈ Gx z := by
-  rw [mem_Gx, mem_Gx, ← map_mul, ← map_mul, e.injective.eq_iff]
-
-private theorem isConj_congr_left {H : Type} [Group H] {b b' : H} (hb : IsConj b b') (c : H) :
-    IsConj b' c ↔ IsConj b c :=
-  ⟨fun h => hb.trans h, fun h => (isConj_comm.mp hb).trans h⟩
 
 private theorem image_eq_of_mem_iff {H H' : Type} [Group H] [Group H'] (e : H ≃* H')
     {S : Set H} {T : Set H'} (h : ∀ x, e x ∈ T ↔ x ∈ S) : e.toMonoidHom '' S = T := by
@@ -48,7 +38,7 @@ theorem tabXBase_congr {b b' : H} (hb : IsConj b b') (z : H) :
     {c | IsConj b' c ∧ c ∈ Gx z} = {c | IsConj b c ∧ c ∈ Gx z} := by
   ext c
   simp only [Set.mem_ofPred_eq]
-  rw [isConj_congr_left hb c]
+  rw [gamma_isConj_iff hb c]
 
 theorem TableXData.congr {a z b b' z₁ z₁' : H} (ha : a ∈ Subgroup.center H) (hb : IsConj b b')
     (hz₁ : IsConj z₁ z₁') (h : TableXData a z b z₁) : TableXData a z b' z₁' := by
@@ -175,7 +165,7 @@ theorem TableXData.of_map {H' : Type} [Group H'] (e : H ≃* H') {a z b z₁ : H
     exact (stabCard_map_iff (f := e.toMonoidHom) hinj (Gx z) (tabXSet a z b z₁) ![768, 384]).1 himg
   · have h1 := h.o1_mem (e c) (hmem 0 c hc)
     rw [← hR] at h1
-    exact (mem_map_iff e _ c).1 h1
+    exact (mem_map_equiv_iff e _ c).1 h1
   · have h1 := h.o1_card_R (e c) (hmem 0 c hc)
     rwa [← hS1 c, Subgroup.card_map_of_injective hinj] at h1
   · have h1 := h.o1_card_R_X' (e c) (hmem 0 c hc)
@@ -188,7 +178,7 @@ theorem TableXData.of_map {H' : Type} [Group H'] (e : H ≃* H') {a z b z₁ : H
   · intro hcR
     apply h.o2_not_mem (e c) (hmem 1 c hc)
     rw [← hR]
-    exact (mem_map_iff e _ c).2 hcR
+    exact (mem_map_equiv_iff e _ c).2 hcR
   · have h1 := h.o2_R (e c) (hmem 1 c hc)
     rw [← hS1 c] at h1
     exact isElemTwo_of_map hinj h1

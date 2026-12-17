@@ -93,7 +93,7 @@ include hIIb hm hP64 hf
 theorem sigma_not_mem_X : f IIbSyl.sigma ∉ rankTwoX A := by
   intro hσX
   have hS₁ := h.isSylowOf_top_of_mType hP hPC hx hm hP64
-  have hσ2 : f IIbSyl.sigma * f IIbSyl.sigma = 1 := h.mul_self (mem_sup_left hf.sigma_mem)
+  have hσ2 : f IIbSyl.sigma * f IIbSyl.sigma = 1 := h.mul_self (Subgroup.mem_sup_left hf.sigma_mem)
   obtain ⟨y, hyU, -, -⟩ := h.exists_conj_mem_of_thompson_X hS₁ hf.map_S0_le hf.relIndex_S0
     (hf.mem_range IIbSyl.sigma) hf.sigma_not_mem_S0 hσX (fun y k _ => by
       rw [pow_mul, sq, hσ2, one_pow, mul_one, inv_mul_cancel]
@@ -109,12 +109,12 @@ theorem outer_mem_X : x ∈ rankTwoX A := by
   have hVP : R ⊔ T ≤ P := hPC ▸ inf_le_left
   set σ := f IIbSyl.sigma with hσdef
   have hσR : σ ∈ R := hf.sigma_mem
-  have hσP : σ ∈ P := hVP (mem_sup_left hσR)
-  have hσ2 : σ * σ = 1 := h.mul_self (mem_sup_left hσR)
-  have hr₁2 : r₁ * r₁ = 1 := h.mul_self (mem_sup_left hx.r_mem)
+  have hσP : σ ∈ P := hVP (Subgroup.mem_sup_left hσR)
+  have hσ2 : σ * σ = 1 := h.mul_self (Subgroup.mem_sup_left hσR)
+  have hr₁2 : r₁ * r₁ = 1 := h.mul_self (Subgroup.mem_sup_left hx.r_mem)
   have huX : x * σ ∈ rankTwoX A :=
     h.mul_mem_X_of_not_mem hx hxX (h.sigma_not_mem_X hP hPC hx hIIb hm hP64 hf)
-  have huT : x * σ ∈ P ⊔ zpowers x := mul_mem (mem_sup_right (mem_zpowers x)) (mem_sup_left hσP)
+  have huT : x * σ ∈ P ⊔ zpowers x := mul_mem (Subgroup.mem_sup_right (mem_zpowers x)) (Subgroup.mem_sup_left hσP)
   have huP : x * σ ∉ P := fun he => hx.not_mem (by
     have := mul_mem he (inv_mem hσP)
     rwa [mul_inv_cancel_right] at this)
@@ -123,7 +123,7 @@ theorem outer_mem_X : x ∈ rankTwoX A := by
     have hxi : x⁻¹ = x := outer_inv hx
     calc (x * σ) * (x * σ) = (x * σ * x⁻¹) * σ := by rw [hxi]; group
       _ = σ * r₁ * σ := by rw [hxσ]
-      _ = r₁ * (σ * σ) := by rw [h.comm (mem_sup_left hσR) (mem_sup_left hx.r_mem)]; group
+      _ = r₁ * (σ * σ) := by rw [h.comm (Subgroup.mem_sup_left hσR) (Subgroup.mem_sup_left hx.r_mem)]; group
       _ = r₁ := by rw [hσ2, mul_one]
   have hr₁X := h.outer_r_mem_X hx
   have hb : ∀ (y : G) (k : ℕ), y⁻¹ * (x * σ) ^ (2 * k) * y ∈ P ⊔ zpowers x →
@@ -179,7 +179,7 @@ theorem map_S0_eq :
     rw [IIbSyl.c1_eq_g1_mul, map_mul, hf.a]
     exact mul_mem hg₁X hr₁X
   obtain ⟨b₀, b, hb₀N, hb₀3, hb₀tr, hbP, hbV, -, hbc⟩ := h.exists_b hP hPC
-  have hc₁P : f IIbSyl.c1 ∈ P := hf.mem_P IIbSyl.mem_P_c1
+  have hc₁P : f IIbSyl.c1 ∈ P := hf.mem_P IIbSyl.c1_mem_P
   have hc₂P : f IIbSyl.c2 ∈ P := hf.mem_P IIbSyl.mem_P_c2
   have hc₃P : f IIbSyl.c3 ∈ P := hf.mem_P IIbSyl.mem_P_c3
   have hc₁V : f IIbSyl.c1 ∉ R ⊔ T := fun he => IIbSyl.c1_not_mem_V (hf.mem_V_iff.mp he)
@@ -263,7 +263,7 @@ theorem outer_not_isConj : ¬ IsConj x z := by
   have hz1 := hx.z_ne
   have hxX := h.outer_mem_X hP hPC hx hIIb hm hP64 hf
   obtain ⟨k, hkP, hkext, hkC⟩ := h.exists_conj_mem_of_thompson_X hS₁ le_sup_left
-    (outer_relIndex_sup hx) (mem_sup_right (mem_zpowers x)) hx.not_mem hxX (fun y n _ => by
+    (outer_relIndex_sup hx) (Subgroup.mem_sup_right (mem_zpowers x)) hx.not_mem hxX (fun y n _ => by
       rw [pow_mul, sq, hx.sq, one_pow, mul_one, inv_mul_cancel]
       exact one_mem P)
   have hS₁2 : IsPGroup 2 (P ⊔ zpowers x : Subgroup G) := hS₁.isPGroup
@@ -282,7 +282,7 @@ theorem outer_not_isConj : ¬ IsConj x z := by
   have hS₁y : P ⊔ zpowers x ≤ centralizer ({k⁻¹ * x * k} : Set G) :=
     le_centralizer_of_isExtremalIn hS₁2 hzS₁ (hxz.trans hxy) hkext
   have hyz : k⁻¹ * x * k = z := by
-    have hyS : k⁻¹ * x * k ∈ P ⊔ zpowers x := mem_sup_left hkP
+    have hyS : k⁻¹ * x * k ∈ P ⊔ zpowers x := Subgroup.mem_sup_left hkP
     rw [← hf.range] at hyS
     obtain ⟨s, hs⟩ := hyS
     have hcen : ∀ u : IIbSyl, s * u = u * s := by
@@ -300,14 +300,14 @@ theorem outer_not_isConj : ¬ IsConj x z := by
       exact one_mem P
     · rw [← hs, h1, hf.z0]
   have hr₁C : r₁ ∈ (P ⊔ zpowers x) ⊓ centralizer ({x} : Set G) :=
-    mem_inf.mpr ⟨mem_sup_left (hVP (mem_sup_left hx.r_mem)),
+    mem_inf.mpr ⟨Subgroup.mem_sup_left (hVP (Subgroup.mem_sup_left hx.r_mem)),
       mem_centralizer_singleton_iff.mpr hx.r_comm.symm⟩
   obtain ⟨hdS, hdC⟩ := mem_inf.mp (hkC r₁ hr₁C)
   rw [hyz] at hdC
   have hdz : k⁻¹ * r₁ * k * z = z * (k⁻¹ * r₁ * k) := mem_centralizer_singleton_iff.mp hdC
   have hd2 : k⁻¹ * r₁ * k * (k⁻¹ * r₁ * k) = 1 := by
     calc k⁻¹ * r₁ * k * (k⁻¹ * r₁ * k) = k⁻¹ * (r₁ * r₁) * k := by group
-      _ = 1 := by rw [h.mul_self (mem_sup_left hx.r_mem)]; group
+      _ = 1 := by rw [h.mul_self (Subgroup.mem_sup_left hx.r_mem)]; group
   have hd1 : k⁻¹ * r₁ * k ≠ 1 := by
     intro h1
     apply hx.r_ne

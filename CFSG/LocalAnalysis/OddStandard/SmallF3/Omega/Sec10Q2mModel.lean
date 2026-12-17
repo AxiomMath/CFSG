@@ -1,9 +1,10 @@
 module
 
-public import Certificates.Certificate442019
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10ModelF1051
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10PkBasic
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec10TypeDict
+import Certificates.Kernel.A45Cls.CheckInv
+public import Certificates.Data.OmegaQ2m
 
 public section
 
@@ -16,14 +17,10 @@ local notation "P45" => Equiv.Perm (Fin 45)
 
 local notation "z0" => Certificates.OmegaT0.z0 ()
 
-theorem q2m_check_true :
-    Certificates.OmegaQ2m.check () = true :=
-  Certificates.certificate442019
-
 theorem q2m_parts :
     Certificates.OmegaQ2m.conjChk (elemsT QP45) Pk.tA z0 = true ∧
       Certificates.OmegaQ2m.qChk (elemsT QA45) (Certificates.OmegaF1051.q0l ()) z0 = true := by
-  have h := q2m_check_true
+  have h := CertificateChecks.KernelA45.omegaQ2m_check
   simp only [Certificates.OmegaQ2m.check, Bool.and_eq_true] at h
   exact h
 

@@ -4,6 +4,11 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNi
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNA6Gen
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNLift
 public import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Frattini
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,42 +20,8 @@ variable {X X' : Type} [Group X] [Group X'] (e : X ≃* X')
 
 namespace NGM
 
-theorem map_symm_map (H : Subgroup X) :
-    (H.map e.toMonoidHom).map e.symm.toMonoidHom = H := by
-  ext x
-  rw [mem_map_equiv, mem_map_equiv, MulEquiv.symm_symm, MulEquiv.symm_apply_apply]
-
 theorem exists_eq_map (H : Subgroup X') : ∃ K : Subgroup X, H = K.map e.toMonoidHom :=
-  ⟨H.map e.symm.toMonoidHom, by simpa using (map_symm_map e.symm H).symm⟩
-
-theorem map_le_map_equiv_iff {H K : Subgroup X} :
-    H.map e.toMonoidHom ≤ K.map e.toMonoidHom ↔ H ≤ K :=
-  map_le_map_iff_of_injective e.injective
-
-theorem map_inf_equiv (H K : Subgroup X) :
-    (H ⊓ K).map e.toMonoidHom = H.map e.toMonoidHom ⊓ K.map e.toMonoidHom :=
-  map_inf_eq H K _ e.injective
-
-theorem map_normalizer_equiv (H : Subgroup X) :
-    (normalizer (H : Set X)).map e.toMonoidHom =
-      normalizer ((H.map e.toMonoidHom : Subgroup X') : Set X') :=
-  map_equiv_normalizer_eq H e
-
-theorem map_centralizer_equiv (H : Subgroup X) :
-    (centralizer (H : Set X)).map e.toMonoidHom =
-      centralizer ((H.map e.toMonoidHom : Subgroup X') : Set X') := by
-  ext x
-  rw [mem_map_equiv, mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro hx y hy
-    rw [SetLike.mem_coe, mem_map_equiv] at hy
-    apply e.symm.injective
-    rw [map_mul, map_mul]
-    exact hx _ hy
-  · intro hx y hy
-    have h1 := hx (e y) (by rw [SetLike.mem_coe, mem_map_equiv, MulEquiv.symm_apply_apply]; exact hy)
-    have h2 := congrArg e.symm h1
-    rwa [map_mul, map_mul, MulEquiv.symm_apply_apply] at h2
+  ⟨H.map e.symm.toMonoidHom, by simpa using (map_symm_map_equiv e.symm H).symm⟩
 
 theorem map_coreIn_equiv (K H : Subgroup X) :
     (coreIn K H).map e.toMonoidHom = coreIn (K.map e.toMonoidHom) (H.map e.toMonoidHom) := by
@@ -72,12 +43,9 @@ theorem relIndex_map_equiv (H K : Subgroup X) :
     (H.map e.toMonoidHom).relIndex (K.map e.toMonoidHom) = H.relIndex K :=
   relIndex_map_map_of_injective H K e.injective
 
-theorem card_map_equiv (H : Subgroup X) : Nat.card (H.map e.toMonoidHom) = Nat.card H :=
-  card_map_of_injective e.injective
-
 theorem isElemAbelian_map_equiv_iff {p : ℕ} {A : Subgroup X} :
     IsElemAbelian p (A.map e.toMonoidHom) ↔ IsElemAbelian p A :=
-  ⟨fun h => by simpa only [map_symm_map] using h.map e.symm.toMonoidHom, fun h => h.map _⟩
+  ⟨fun h => by simpa only [map_symm_map_equiv] using h.map e.symm.toMonoidHom, fun h => h.map _⟩
 
 theorem normal_map_equiv_iff {K : Subgroup X} : (K.map e.toMonoidHom).Normal ↔ K.Normal :=
   MulEquiv.normal_map_iff
@@ -86,22 +54,10 @@ theorem isSimpleGroup_map_equiv {H : Subgroup X} (h : IsSimpleGroup H) :
     IsSimpleGroup (H.map e.toMonoidHom) :=
   (H.equivMapOfInjective _ e.injective).isSimpleGroup_congr.mp h
 
-theorem map_conj_equiv (n : X) (A : Subgroup X) :
-    (A.map (MulAut.conj n).toMonoidHom).map e.toMonoidHom =
-      (A.map e.toMonoidHom).map (MulAut.conj (e n)).toMonoidHom := by
-  rw [map_map, map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply]
-
-theorem isSylowIn_map_equiv {p : ℕ} {P H : Subgroup X} (h : IsSylowIn p P H) :
-    IsSylowIn p (P.map e.toMonoidHom) (H.map e.toMonoidHom) :=
-  NFA6.isSylowIn_of_map e.symm.injective (by rwa [map_symm_map, map_symm_map])
-
 theorem map_nineFrattini_equiv (Z : Subgroup X) :
     (nineFrattini Z).map e.toMonoidHom = nineFrattini (Z.map e.toMonoidHom) := by
   unfold nineFrattini
-  rw [← NFW.map_frattini_mulEquiv (Z.equivMapOfInjective _ e.injective), map_map, map_map]
+  rw [← map_frattini_mulEquiv (Z.equivMapOfInjective _ e.injective), map_map, map_map]
   rfl
 
 theorem irredOnFrattiniQuot_map_equiv {S Z : Subgroup X} (h : IrredOnFrattiniQuot S Z) :
@@ -128,7 +84,7 @@ theorem irredOnFrattiniQuot_map_equiv {S Z : Subgroup X} (h : IrredOnFrattiniQuo
 theorem twoPTwoIrred_map_equiv {K S Y : Subgroup X} {p : ℕ} (h : TwoPTwoIrred K S Y p) :
     TwoPTwoIrred (K.map e.toMonoidHom) (S.map e.toMonoidHom) (Y.map e.toMonoidHom) p :=
   ⟨NFA6.twoPTwo_of_map (ι := e.symm.toMonoidHom) e.symm.injective
-      (by simpa only [map_symm_map] using h.toTwoPTwo),
+      (by simpa only [map_symm_map_equiv] using h.toTwoPTwo),
     irredOnFrattiniQuot_map_equiv e h.irred⟩
 
 theorem twoPTwoIrred_inf_map_equiv {K T Y : Subgroup X} {p : ℕ} (h : TwoPTwoIrred K (K ⊓ T) Y p) :
@@ -141,7 +97,7 @@ theorem map_core_equiv (T A : Subgroup X) :
     (coreIn (T ⊓ centralizer (A : Set X)) T).map e.toMonoidHom =
       coreIn (T.map e.toMonoidHom ⊓ centralizer ((A.map e.toMonoidHom : Subgroup X') : Set X'))
         (T.map e.toMonoidHom) := by
-  rw [map_coreIn_equiv, map_inf_equiv, map_centralizer_equiv]
+  rw [map_coreIn_equiv, map_inf_equiv, map_centralizer_subgroup]
 
 theorem map_sup_normalizer_equiv (K T : Subgroup X) :
     (K ⊔ (T ⊓ normalizer ((K ⊓ T : Subgroup X) : Set X))).map e.toMonoidHom =
@@ -198,7 +154,7 @@ theorem FiveWit.map_equiv {L1 L2 T A H R Lh : Subgroup X} (h : FiveWit L1 L2 T A
   Lh_norm := by rw [← map_normalizer_equiv]; exact map_mono h.Lh_norm
   simple := isSimpleGroup_map_equiv e h.simple
   inter := by rw [← map_inf_equiv, h.inter, Subgroup.map_bot]
-  cent := by rw [← map_centralizer_equiv, ← map_inf_equiv]; exact map_mono h.cent
+  cent := by rw [← map_centralizer_subgroup, ← map_inf_equiv]; exact map_mono h.cent
   good := exists_good_map_equiv e h.good
   pair := by
     obtain ⟨n, hn, hp, a, ha, b, hb, hab⟩ := h.pair
@@ -362,7 +318,7 @@ theorem NineFifteenBarFacts.map_equiv [Finite X] [Finite X'] {L1 L2 T : Subgroup
     refine h.le_of_normal K ((normal_map_equiv_iff e).mp hK) ⟨e.symm x, ?_, ?_⟩
     · rwa [← mem_map_equiv]
     · rwa [MulEquiv.orderOf_eq]
-  cent := by rw [← Subgroup.map_sup, ← map_centralizer_equiv, h.cent, Subgroup.map_bot]
+  cent := by rw [← Subgroup.map_sup, ← map_centralizer_subgroup, h.cent, Subgroup.map_bot]
   three := by
     obtain ⟨y, hy, hy3⟩ := h.three
     exact ⟨e y, mem_map_of_mem e.toMonoidHom hy, by rw [MulEquiv.orderOf_eq]; exact hy3⟩
@@ -372,7 +328,7 @@ theorem NineFifteenBarFacts.map_equiv [Finite X] [Finite X'] {L1 L2 T : Subgroup
     obtain ⟨A, rfl⟩ := exists_eq_map e A
     rw [map_le_map_equiv_iff] at hAT
     rw [isElemAbelian_map_equiv_iff] at hAe
-    rw [card_map_equiv] at hA4
+    rw [GLTheoremA.H301.card_map_mulEquiv] at hA4
     exact table_map_equiv e (h.table A hAT hAe hA4)
   close := by
     intro U E hUE hET hTE hEe hU4
@@ -381,13 +337,13 @@ theorem NineFifteenBarFacts.map_equiv [Finite X] [Finite X'] {L1 L2 T : Subgroup
     rw [map_le_map_equiv_iff] at hUE hET
     rw [← map_normalizer_equiv, map_le_map_equiv_iff] at hTE
     rw [isElemAbelian_map_equiv_iff] at hEe
-    rw [card_map_equiv] at hU4
+    rw [GLTheoremA.H301.card_map_mulEquiv] at hU4
     exact close_map_equiv e (h.close U E hUE hET hTE hEe hU4)
 
 theorem NineFifteenBarFacts.of_map_equiv [Finite X] [Finite X'] {L1 L2 T : Subgroup X}
     (h : NineFifteenBarFacts X' (L1.map e.toMonoidHom) (L2.map e.toMonoidHom)
       (T.map e.toMonoidHom)) :
     NineFifteenBarFacts X L1 L2 T := by
-  simpa only [map_symm_map] using h.map_equiv e.symm
+  simpa only [map_symm_map_equiv] using h.map_equiv e.symm
 
 end CFSG.LocalAnalysis.WeakClosure81

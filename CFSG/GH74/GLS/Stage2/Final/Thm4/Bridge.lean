@@ -5,6 +5,7 @@ public import CFSG.ClassicalGroups.Symplectic.ProjectivePerfect
 public import CFSG.ClassicalGroups.Symplectic.Simple
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.Basic
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.Closed
+import CFSG.Shared.FeitThompson.OddOrderTheorem
 
 public section
 
@@ -40,9 +41,6 @@ theorem perfect_le_of_le_sup_solvable {K N A : Subgroup X} [K.Normal] (hN : Grou
   rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at hbot
 
 variable [Finite X]
-
-theorem pPrimeCore_solvable : Group.IsSolvable ↥(pPrimeCore 2 X) :=
-  CFSG.FeitThompson.isSolvable_of_odd_natCard _ (Nat.coprime_two_left.mp (pPrimeCore_coprime_card (p := 2) (G := X)))
 
 theorem fitting_quot_eq_bot (hS : IsSimpleGroup ↥(generalizedFitting (X ⧸ pPrimeCore 2 X)))
     (hSp : Group.IsPerfect ↥(generalizedFitting (X ⧸ pPrimeCore 2 X))) :
@@ -229,24 +227,6 @@ section Amb
 
 variable {G : Type} [Group G]
 
-theorem pLayerOf_eq_map (p : ℕ) (H : Subgroup G) :
-    pLayerOf p H = (pLayer ↥H p).map H.subtype := by
-  apply le_antisymm
-  · refine sSup_le fun L hL => ?_
-    obtain ⟨hLH, hL2⟩ := hL
-    rw [← Subgroup.map_subgroupOf_eq_of_le hLH]
-    exact Subgroup.map_mono (le_sSup hL2)
-  · rw [Subgroup.map_le_iff_le_comap]
-    refine sSup_le fun M hM => ?_
-    rw [← Subgroup.map_le_iff_le_comap]
-    refine le_sSup ⟨?_, ?_⟩
-    · rintro _ ⟨m, -, rfl⟩
-      exact m.2
-    · have : (M.map H.subtype).subgroupOf H = M :=
-        Subgroup.comap_map_eq_self_of_injective H.subtype_injective M
-      rw [this]
-      exact hM
-
 variable [Finite G]
 
 theorem layer_of_PSp4 (hP : PSp4_oddCover) (M : Subgroup G) {q : ℕ} (hqodd : Odd q) (hq3 : 3 < q)
@@ -264,7 +244,7 @@ theorem layer_of_PSp4 (hP : PSp4_oddCover) (M : Subgroup G) {q : ℕ} (hqodd : O
   have hpl := pLayer_eq_layer hS' hSp' hK
   refine ⟨hOp, ?_, ?_⟩
   · show pLayerOf 2 M = Em M
-    rw [pLayerOf_eq_map, hpl, Em_eq]
+    rw [P34.pLayerOf_eq_map_P34, hpl, Em_eq]
   · obtain ⟨f, hf, hker, hodd⟩ := exists_cover hS' hK
     have hbot : f.ker = ⊥ :=
       hP ↥(layer ↥M) ↥(generalizedFitting (↥M ⧸ pPrimeCore 2 ↥M)) f hf
@@ -280,3 +260,57 @@ theorem layer_of_PSp4 (hP : PSp4_oddCover) (M : Subgroup G) {q : ℕ} (hqodd : O
 end Amb
 
 end CFSG.GH74.GLS.Stage2.Final.Thm4
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Final.Thm6.L20
+open Subgroup
+open CFSG
+open CFSG.LocalCores
+open CFSG.GH74
+open CFSG.GH74.GLS
+open scoped commutatorElement
+
+public theorem isComponent_map_bar {X : Type} [Group X] [Finite X] {J : Subgroup X} (hJ : IsComponent J) :
+    IsComponent (J.map (QuotientGroup.mk' (pPrimeCore 2 X))) := by
+  have hnot : ¬ J ≤ (QuotientGroup.mk' (pPrimeCore 2 X)).ker := by
+    rw [QuotientGroup.ker_mk']
+    intro hle
+    have hsolv : Group.IsSolvable ↥J := by
+      have := CFSG.GH74.GLS.Stage2.Final.Thm4.pPrimeCore_solvable (X := X)
+      exact Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hle)
+    have := isQuasisimple_nontrivial hJ.1
+    have := hJ.1.1
+    exact Group.IsPerfect.not_isSolvable ↥J hsolv
+  exact ⟨isQuasisimple_map hJ.1 _ hnot, hJ.2.map (QuotientGroup.mk'_surjective _)⟩
+
+end CFSG.GH74.GLS.Stage2.Final.Thm6.L20
+
+namespace CFSG.GH74.GLS.Stage2.Final.Thm6.L20
+open Subgroup
+open CFSG
+open CFSG.LocalCores
+open CFSG.GH74
+open CFSG.GH74.GLS
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+public theorem comp_eq_of_map_eq {Γ Γ' : Subgroup X} (hΓ : IsComponent Γ) (hΓ' : IsComponent Γ')
+    (hmap : Γ.map (QuotientGroup.mk' (pPrimeCore 2 X)) = Γ'.map (QuotientGroup.mk' (pPrimeCore 2 X))) :
+    Γ = Γ' := by
+  rcases distinct_components_commute hΓ hΓ' with h | h
+  · exact h
+  · exfalso
+    obtain ⟨a, ha, b, hb, hab⟩ := OddStandard.AltStdSec.exists_not_comm_of_isComponent (isComponent_map_bar hΓ)
+    apply hab
+    obtain ⟨a', ha', rfl⟩ := ha
+    rw [hmap] at hb
+    obtain ⟨b', hb', rfl⟩ := hb
+    have hcomm := (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h) ha' |> fun hh => hh
+    have h1 : a' * b' = b' * a' := by
+      have := Subgroup.mem_centralizer_iff.mp (hcomm) b' hb'
+      exact this.symm
+    show (QuotientGroup.mk' (pPrimeCore 2 X)) a' * (QuotientGroup.mk' (pPrimeCore 2 X)) b' = _
+    rw [← map_mul, ← map_mul, h1]
+
+end CFSG.GH74.GLS.Stage2.Final.Thm6.L20

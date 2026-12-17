@@ -75,7 +75,7 @@ theorem false_of_binaryNaturalSL (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2)
     {K₁ : Subgroup (MulAut (IntMod C.Wt C.hUe))} (hK₁ : K₁ ≤ C.ψ.range) {n : ℕ}
     (hnat : BinaryNaturalSL K₁ ⊤ ⊥ n 1) : False := by
   have hMod := stmtL32NModule_of_inputs h1332 h1334
-  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (stmt13_3_2_two_of h1332) hMod h1222
+  obtain ⟨V₂, hV2⟩ := Hyp147.exists_V2 C.S.hyp (CFSG.Quasithin.H13.stmt13_3_2_two_of_stmt13_3_2 h1332) hMod h1222
   have htop := G64.BinaryNaturalSL.eq_top hnat
   obtain ⟨K₂, _, _, π₀, E, hK2, hπ₀s, hE⟩ := G64.BinaryNaturalSL.exists_equiv_vec hnat
   have hπ₀i : Function.Injective π₀ := by

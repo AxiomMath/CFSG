@@ -1,7 +1,6 @@
 module
 
 public import CFSG.Monster.B.GSide.Setup
-public import CFSG.Sporadic.B
 
 public noncomputable section
 
@@ -16,11 +15,6 @@ open CFSG.Monster CFSG.Monster.B CFSG.Monster.B.TwoA CFSG.Monster.B.TwoA.Amalgam
 noncomputable def shatEquivB :
     Shat ≃* Blueprint.NativeSporadic.B :=
   (iotaEquiv.trans sEquiv).symm
-
-theorem isSimpleGroup_Shat :
-    IsSimpleGroup Shat := by
-  have := CFSG.Sporadic.B.fam_b_simplicity
-  with_reducible_and_instances exact MulEquiv.isSimpleGroup shatEquivB
 
 theorem natCard_Shat_eq_B :
     Nat.card Shat = Nat.card Blueprint.NativeSporadic.B :=
@@ -38,7 +32,7 @@ theorem nonempty_mulEquiv_B_of_amalgam
       φe ⟨a, ha⟩ = φt j ⟨a, hb⟩) :
     Nonempty (G ≃* Blueprint.NativeSporadic.B) := by
   obtain ⟨Φ, ⟨hΦv, -, -⟩, -⟩ := native_universal_completion φv φe φt hve hvt het
-  have := isSimpleGroup_Shat
+  have := CFSG.Monster.B.TwoA.isSimpleGroup_Shat
   have hker : Φ.ker = ⊥ := by
     rcases (Φ.normal_ker).eq_bot_or_eq_top with h | h
     · exact h

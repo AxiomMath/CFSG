@@ -4,6 +4,9 @@ module
 public import Certificates.Data.Kernel.ExcIns.A8
 public import CFSG.Certificates.Kernel.ExcIns.GrowSound
 public import CFSG.Certificates.Kernel.ExcIns.WitSound
+import CFSG.Init.Data.Nat.Fold
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -75,8 +78,8 @@ theorem chainS_sum (fx D a a' kk : Nat) : ∀ (b : List Nat) (s : Nat),
     have e : chainS fx D a a' kk (bs :: b) s =
         Nat.add (nif (band (Nat.ble a s) (Nat.blt s a')) (qlK fx D bs kk) 0)
           (chainS fx D a a' kk b (Nat.succ s)) := rfl
-    rw [e, List.length_cons, Finset.sum_range_succ', xk_add, Int.natCast_add,
-      chainS_sum fx D a a' kk b (Nat.succ s), nif_eq, band_eq_and, nble_eq, nblt_eq]
+    rw [e, List.length_cons, Finset.sum_range_succ', CFSG.KC.Benes.nadd, Int.natCast_add,
+      chainS_sum fx D a a' kk b (Nat.succ s), nif_eq, band_eq_and, ble_dec, blt_eq_decide]
     simp only [List.getElem!_cons_succ, List.getElem!_cons_zero, Nat.add_zero, Bool.and_eq_true,
       decide_eq_true_eq]
     rw [add_comm]
@@ -94,7 +97,7 @@ theorem expK_sum (K : KT) (t : Nat) : ∀ (b : List Nat) (a : Nat),
   | ba :: b, a => by
     have e : expK K t (ba :: b) a =
         Nat.add (Nat.mul (Nat.succ a) (prK K t ba)) (expK K t b (Nat.succ a)) := rfl
-    rw [e, List.length_cons, Finset.sum_range_succ', xk_add, xk_mul, Int.natCast_add,
+    rw [e, List.length_cons, Finset.sum_range_succ', CFSG.KC.Benes.nadd, CFSG.KC.Benes.nmul, Int.natCast_add,
       Int.natCast_mul, expK_sum K t b (Nat.succ a)]
     simp only [List.getElem!_cons_succ, List.getElem!_cons_zero, Nat.add_zero]
     rw [add_comm]
@@ -182,7 +185,7 @@ theorem coefSum_dvd {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (h : TabsOK m K f
     have hi : i < nroots m := hc (i, a) (by simp)
     have ih := coefSum_dvd h hk' coef (s + (a : Int) * ((tabsK m K).h[i]!)[k']!)
       (fun e he => hc e (List.mem_cons_of_mem _ he))
-    rw [List.foldl_cons, e, xk_add, xk_mul, Int.natCast_add, Int.natCast_mul]
+    rw [List.foldl_cons, e, CFSG.KC.Benes.nadd, CFSG.KC.Benes.nmul, Int.natCast_add, Int.natCast_mul]
     have hd := hK_dvd h hi hk'
     rw [← tabsK_h hi hk'] at hd
     obtain ⟨q1, hq1⟩ := ih
@@ -257,20 +260,20 @@ theorem a8K_sound {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (h : TabsOK m K fx 
   rw [Nat.zero_add] at hhlen
   simp only [Chk.a8OK, Bool.and_eq_true, hbget]
   refine ⟨⟨⟨⟨⟨?_, ?_⟩, ?_⟩, ?_⟩, ?_⟩, ?_⟩
-  · rw [ExcExtK.nat_all_iff]
+  · rw [nat_all_iff]
     intro a ha
     obtain ⟨h1, h2⟩ := hbmem a ha
     rw [Bool.and_eq_true, decide_eq_true_eq]
     exact ⟨h1, h2⟩
-  · rw [ExcExtK.nat_all_iff]
+  · rw [nat_all_iff]
     intro a ha
-    rw [ExcExtK.nat_all_iff]
+    rw [nat_all_iff]
     intro a' ha'
     have hr := gramRow_sound w.b 0 (gramK_sound w.b 0 hgram a (by omega)) a' (by omega)
     rw [Nat.zero_add, Nat.zero_add] at hr
     rw [beq_iff_eq, hpair _ _ (hbmem a ha).1 (hbmem a' ha').1, hr, gramL_eq]
     ring
-  · rw [ExcExtK.nat_all_iff]
+  · rw [nat_all_iff]
     intro i hi
     by_cases hc : c.testBit i = true
     · rw [hc, Bool.not_true, Bool.false_or]
@@ -289,7 +292,7 @@ theorem a8K_sound {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (h : TabsOK m K fx 
       obtain ⟨-, hlt, hle, hk⟩ := hS
       simp only [Bool.and_eq_true, decide_eq_true_eq]
       refine ⟨⟨hlt, hle⟩, ?_⟩
-      rw [ExcExtK.nat_all_iff]
+      rw [nat_all_iff]
       intro kk hkk
       have hkk' := hk kk hkk
       rw [beq_iff_eq, hQ i kk hi hkk, Chk.chainSumN, fold_if_range]
@@ -350,7 +353,7 @@ theorem a8K_sound {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (h : TabsOK m K fx 
       rw [hc]
       rfl
   · exact decide_eq_true hcz
-  · rw [ExcExtK.nat_all_iff]
+  · rw [nat_all_iff]
     intro t ht
     have hX := allN_iff.mp hexp t (by rw [h.hr]; exact ht)
     unfold expT at hX
@@ -393,7 +396,7 @@ theorem a8K_sound {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (h : TabsOK m K fx 
     generalize Chk.evA (tabsK m K) (dim m) t w.cz = A at hev hevA ⊢
     simp only [xk_mod, xk_div] at hX
     omega
-  · rw [ExcExtK.nat_all_iff]
+  · rw [nat_all_iff]
     intro k hk
     have hkl : k < w.hyp.length := by omega
     obtain ⟨hx, hco, hid⟩ := hhy k hkl
@@ -409,7 +412,7 @@ theorem a8K_sound {m : Fin 6} {K : KT} {fx hx fx' hx' : Nat} (h : TabsOK m K fx 
     · obtain ⟨h1, h2⟩ := hcm e he
       rw [Bool.and_eq_true, decide_eq_true_eq, ← h.hr]
       exact ⟨h1, h2⟩
-    · rw [ExcExtK.nat_all_iff]
+    · rw [nat_all_iff]
       intro k' hk'
       have hi := hid k' hk'
       have hd := coefSum_dvd h hk' w.hyp[k].2 0 (fun e he => by rw [← h.hr]; exact (hcm e he).1)

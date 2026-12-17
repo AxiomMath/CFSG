@@ -100,7 +100,7 @@ theorem stage_adjoint_false {n f : ℕ} (hn : 4 ≤ n) (hF : Fintype.card F = 2 
     omega
   have hN' : 2 ^ f ≤ Nat.card E := by
     rw [Nat.card_eq_fintype_card, hE]
-    exact pow_le_pow_right' (by norm_num : (1 : ℕ) ≤ 2) hfs
+    exact pow_le_pow_right (by norm_num : (1 : ℕ) ≤ 2) hfs
   have hcompat' : ∀ d, ∃ A : GL (Fin (n + 1)) F, IsUpperGL A ∧ ∃ (τ : F ≃+* F) (ε : ℕ),
       ∀ g x, δ d (σ g x) = σ (borelStd (n + 1) F A τ ε g) (δ d x) := by
     intro d
@@ -136,7 +136,7 @@ theorem stage_cube_false {f : ℕ} (hF : Fintype.card F = 2 ^ f) (hq : 2 < Finty
     omega
   have hN' : 2 ^ f ≤ Nat.card E := by
     rw [Nat.card_eq_fintype_card, hE]
-    exact pow_le_pow_right' (by norm_num : (1 : ℕ) ≤ 2) hfs
+    exact pow_le_pow_right (by norm_num : (1 : ℕ) ≤ 2) hfs
   have hcompat' : ∀ d, ∃ A : GL (Fin 6) F, IsUpperGL A ∧ ∃ (τ : F ≃+* F) (ε : ℕ),
       ∀ g x, δ d (σ g x) = σ (borelStd 6 F A τ ε g) (δ d x) := by
     intro d
@@ -194,7 +194,7 @@ theorem stage_pair_false {n f e : ℕ} (hn : 4 ≤ n) (hF : Fintype.card F = 2 ^
     omega
   have hN' : 2 ^ e ≤ Nat.card E := by
     rw [Nat.card_eq_fintype_card, hE]
-    exact pow_le_pow_right' (by norm_num : (1 : ℕ) ≤ 2) hes
+    exact pow_le_pow_right (by norm_num : (1 : ℕ) ≤ 2) hes
   have hcompat' : ∀ d, ∃ A : GL (Fin (n + 1)) F, IsUpperGL A ∧ ∃ (τ : F ≃+* F) (ε : ℕ),
       ∀ g x, δ d (σ g x) = σ (borelStd (n + 1) F A τ ε g) (δ d x) := by
     intro d

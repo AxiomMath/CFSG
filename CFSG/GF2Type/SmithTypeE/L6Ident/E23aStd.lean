@@ -4,6 +4,7 @@ public import CFSG.GF2Type.SmithTypeE.L6Ident.E23aModel
 public import CFSG.GF2Type.SmithTypeE.L6.Qa
 public import CFSG.GF2Type.SmithTypeE.L6.Cent
 public import CFSG.LargeExtraspecial.S14SMJLoc
+import CFSG.Shared.LargeExtraspecial.SMod20Basic
 
 public section
 
@@ -30,7 +31,7 @@ theorem cqx_eq_cent2_L6 (h25 : SmithL6E25) (h34a : SmithL6E34a) [IsSimpleGroup G
   refine le_antisymm (fun q hq => ?_) (fun q hq => ?_)
   · obtain ⟨hqQ, hqθ⟩ := mem_inf.mp hq
     have hqθ' : q * (t * u) = t * u * q := mem_centralizer_singleton_iff.mp hqθ
-    have htt : t * t = 1 := SmithQ.mul_self_eq_one_of_isConj S ht
+    have htt : t * t = 1 := Setting.mul_self_of_isConj S ht
     set v := S.cl q with hv
     have h1 : S.rhoL htM (S.rhoL huM v) = v := by
       rw [hv, S.rhoL_cl huM hqQ, S.rhoL_cl htM (S.conj_mem_QG huM hqQ)]
@@ -80,7 +81,7 @@ theorem isExtraspecialPGroup_cent2_L6 (h25 : SmithL6E25) (h34a : SmithL6E34a) [I
     rw [hbot, finrank_bot, pow_zero, mul_one, heq] at hc
     rw [hc] at hcard
     norm_num at hcard
-  exact CFSG.LargeExtraspecial.isExtraspecialPGroup_of_mulEquiv (MulEquiv.subgroupCongr heq)
+  exact RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv (MulEquiv.subgroupCongr heq)
     (S.isExtraspecialPGroup_cqx hθM hθ3 hfix)
 
 @[expose] def c8Pos : Fin 8 → Fin 20 := ![0, 1, 2, 3, 16, 17, 18, 19]

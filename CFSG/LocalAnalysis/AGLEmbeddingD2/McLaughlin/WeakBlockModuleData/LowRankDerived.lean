@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.AGLEmbedding.AscEightFour
 import CFSG.LocalAnalysis.AGLEmbedding.AscEightFive
 import CFSG.LocalAnalysis.AGLEmbedding.AscEightSix
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.OneImageCensus
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -26,7 +27,7 @@ theorem oneImageLowRankResidue_of_clauseO (hLF : LargeFieldParabolic) (h418 : Ag
   have h84 : Asc81bEightFour := asc81bEightFour_of_factorization hfact
   have h85 : Asc81bEightFive := asc81bEightFive_of_factorization hfact
   have h86 : Asc81bEightSix :=
-    asc81bEightSix_of_bhs CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
+    CFSG.AGLEmbedding.asc81bEightSix_of_tenThree CFSG.LocalAnalysis.RankThreeTheoremC.bhsLocalCStar_proved
   have hX : NoXBlockFor G := hD2.noXBlockFor hctx.glob.toD1Global
   have hH := hctx.esc.pRank_H
   have hM4 := hctx.esc.four_le_pRank_M hctx.beta
@@ -43,7 +44,7 @@ theorem oneImageLowRankResidue_of_clauseO (hLF : LargeFieldParabolic) (h418 : Ag
         Subgroup.centralizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M))) + 2 := by
     intro E hEN hEA
     refine pRank_le_pRank_inf_centralizer_add_of_cover Nat.prime_three hEN
-      (fun x hx => ho x (hEN hx) (isPGroup_zpowers_of_pow_eq_one (hEA.2 x hx))) ?_
+      (fun x hx => ho x (hEN hx) (isPGroup_zpowers_four (hEA.2 x hx))) ?_
     omega
   exact hpr.false_of_one_weakSBlock_of_autRank h84 h86 hX hH hM4 hthree hL hk1 hrank
     (exists_order_three_noncentral hL.le (hthree L hL) hZ)

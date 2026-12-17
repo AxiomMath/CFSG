@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.BHS6.SymLocalPerm
 public import CFSG.CGT.PushingUpLit.BHS.CStar
 public import CFSG.CGT.PushingUpLit.BHS6.SixEightGen
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -256,19 +257,6 @@ end Frattini
 section CStar
 
 variable [Finite Γ]
-
-theorem eq_top_of_alt_le_of_odd {H : Subgroup (Equiv.Perm (Fin n))}
-    (hA : alternatingGroup (Fin n) ≤ H) {t : Equiv.Perm (Fin n)} (ht : t ∈ H)
-    (hodd : Equiv.Perm.sign t = -1) : H = ⊤ := by
-  rw [eq_top_iff]
-  intro σ _
-  rcases Int.units_eq_one_or (Equiv.Perm.sign σ) with h | h
-  · exact hA (Equiv.Perm.mem_alternatingGroup.2 h)
-  · have h1 : σ * t ∈ alternatingGroup (Fin n) := by
-      rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, h, hodd]
-      decide
-    have := H.mul_mem (hA h1) (H.inv_mem ht)
-    simpa using this
 
 theorem not_preimG_le_cStarIn {G T : Subgroup Γ} (hT : IsSylowTwoOf T G)
     (hne : cStarIn G T ≠ G) (φ : ↥G →* Equiv.Perm (Fin n)) (hφs : Function.Surjective φ)

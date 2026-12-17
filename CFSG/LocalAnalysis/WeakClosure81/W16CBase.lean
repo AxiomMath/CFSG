@@ -69,7 +69,7 @@ theorem inf_centralizer_conjClosure_eq (h1 : W16One G) (h5 : W16Five G) (h15 : W
     V ⊓ centralizer (conjClosure (U ⊔ V₀) H : Set G) = U ⊔ V₀ := by
   refine le_antisymm ?_ ?_
   · rintro x ⟨hxV, hxC⟩
-    obtain ⟨g₁, hg₁, hg₁M⟩ := IsConcreteLE.not_le_iff_exists.1 hQ.2.1
+    obtain ⟨g₁, hg₁, hg₁M⟩ := not_le_iff_exists_mem_notMem.1 hQ.2.1
     have hxM : x ∈ conjSubgroup M g₁ := centralizer_conjClosure_le_conj h hxC hg₁.1
     have hinf := h.inf_conjSubgroup_eq h1 h5 h15 hS hg₁.2 hg₁M
     rw [← hinf]
@@ -77,7 +77,7 @@ theorem inf_centralizer_conjClosure_eq (h1 : W16One G) (h5 : W16Five G) (h15 : W
   · refine le_inf (sup_le h.le h.hyp.h6.le) fun x hx => ?_
     rw [Subgroup.mem_centralizer_iff]
     intro y hy
-    exact B2F.isElemAbelian_comm (hQ.isElemAbelian h) hy (le_conjClosure (U ⊔ V₀) H hx)
+    exact RankThreeTheoremC.parity_comm (hQ.isElemAbelian h) hy (le_conjClosure (U ⊔ V₀) H hx)
 
 theorem inf_conjClosure_eq_sup (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fifteen G)
     (hS : Std15 G) (h : Cex16 M V₀ V U S) (hQ : Fam16Q M V₀ U R H) :
@@ -86,7 +86,7 @@ theorem inf_conjClosure_eq_sup (h1 : W16One G) (h5 : W16Five G) (h15 : W16Fiftee
   · rintro x ⟨hxV, hxI⟩
     have hx' : x ∈ V ⊓ centralizer (conjClosure (U ⊔ V₀) H : Set G) :=
       Subgroup.mem_inf.2 ⟨hxV, Subgroup.mem_centralizer_iff.2 fun y hy =>
-        B2F.isElemAbelian_comm (hQ.isElemAbelian h) hy hxI⟩
+        RankThreeTheoremC.parity_comm (hQ.isElemAbelian h) hy hxI⟩
     rwa [inf_centralizer_conjClosure_eq h1 h5 h15 hS h hQ] at hx'
   · exact le_inf (sup_le h.le h.hyp.h6.le) (le_conjClosure (U ⊔ V₀) H)
 

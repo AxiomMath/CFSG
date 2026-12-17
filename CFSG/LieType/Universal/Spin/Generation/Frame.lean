@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Universal.Spin.Generation.Eichler
 public import Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,22 +14,6 @@ open scoped commutatorElement
 section Group
 
 variable {G M : Type*} [Group G] [Group M]
-
-private theorem commutatorElement_mul_left {a z : G} (hz : z ∈ Subgroup.center G) (b : G) :
-    ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  have hzb : z * b = b * z := (Subgroup.mem_center_iff.mp hz b).symm
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * z * b * (a * z)⁻¹ * b⁻¹ = a * (z * b) * z⁻¹ * a⁻¹ * b⁻¹ := by group
-    _ = a * (b * z) * z⁻¹ * a⁻¹ * b⁻¹ := by rw [hzb]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-private theorem commutatorElement_mul_right (a : G) {b z : G} (hz : z ∈ Subgroup.center G) :
-    ⁅a, b * z⁆ = ⁅a, b⁆ := by
-  have hza : z * a⁻¹ = a⁻¹ * z := (Subgroup.mem_center_iff.mp hz a⁻¹).symm
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * (b * z) * a⁻¹ * (b * z)⁻¹ = a * b * (z * a⁻¹) * z⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * z) * z⁻¹ * b⁻¹ := by rw [hza]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
 
 theorem eq_top_of_range_le_map [Group.IsPerfect G] (φ : G →* M)
     (hker : φ.ker ≤ Subgroup.center G) {R : Subgroup G} (hR : φ.range ≤ R.map φ) : R = ⊤ := by
@@ -42,7 +27,7 @@ theorem eq_top_of_range_le_map [Group.IsPerfect G] (φ : G →* M)
   intro g₁ _ g₂ _
   obtain ⟨r₁, hr₁, z₁, hz₁, rfl⟩ := key g₁
   obtain ⟨r₂, hr₂, z₂, hz₂, rfl⟩ := key g₂
-  rw [commutatorElement_mul_left hz₁, commutatorElement_mul_right r₁ hz₂, commutatorElement_def]
+  rw [uc22p22j_comm_mul_central hz₁, commutatorElement_mul_of_central_right r₁ hz₂, commutatorElement_def]
   exact mul_mem (mul_mem (mul_mem hr₁ hr₂) (inv_mem hr₁)) (inv_mem hr₂)
 
 end Group

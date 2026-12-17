@@ -732,7 +732,7 @@ private theorem irred_of_complement {L L' E Z W Q : Subgroup G} {n : ℕ} [Finit
   have hAZ : Z ≤ A ⊔ Z := le_sup_right
   have hALE : A ⊔ Z ≤ E := sup_le (hAW.trans hWE) h.Z_le
   have hL'n : L' ≤ Subgroup.normalizer ((A ⊔ Z : Subgroup G) : Set G) :=
-    CFSG.Quasithin.F1.le_normalizer_sup (hL'L.trans hAn) (fun x hx => (h.normal hx).2)
+    A1a.le_normalizer_sup (hL'L.trans hAn) (fun x hx => (h.normal hx).2)
   rcases h.irred (A ⊔ Z) hAZ hALE hL'n with hAZeq | hAZeq
   · left
     have hAZ_le : A ≤ Z := hAZeq ▸ le_sup_left

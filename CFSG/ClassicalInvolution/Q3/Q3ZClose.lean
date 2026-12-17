@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3ZModel
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -14,7 +15,7 @@ theorem lieModel_psp3_of_surjective {G : Type} [Group G] [IsSimpleGroup G]
     (hsurj : Function.Surjective ψ)
     (hker : ψ.ker ≤ Subgroup.center (StatedSp 3 (GaloisField 3 1))) :
     CFSG.Blueprint.LieModel G .PSp 3 3 1 := by
-  have hZ : Subgroup.center G = ⊥ := CoreAssembly.center_eq_bot hnab
+  have hZ : Subgroup.center G = ⊥ := center_eq_bot_of_nonabelian hnab
   have hcen : Subgroup.center (StatedSp 3 (GaloisField 3 1)) ≤ ψ.ker := fun k hk => by
     have h : ψ k ∈ Subgroup.center G := Subgroup.map_center_le_center hsurj ⟨k, hk, rfl⟩
     rw [hZ, Subgroup.mem_bot] at h
@@ -28,7 +29,7 @@ theorem lieModel_psp3_of_surjective {G : Type} [Group G] [IsSimpleGroup G]
     Or.inl ⟨by simp [CFSG.Blueprint.classicalTags],
       CFSG.LieType.Universal.Symplectic.statedClassicalModel_center_quotient 3 (GaloisField 3 1)
         statedLieAdmissible_psp3 (by rw [card_gf3, pow_one])⟩
-  exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hmodel
+  exact Blueprint.LieModel.of_mulEquiv e hmodel
 
 
 theorem oddLieType_of_psi_psp3 {G : Type} [Group G] [Finite G] [IsSimpleGroup G]

@@ -11,11 +11,8 @@ open CFSG CFSG.RankThree.PartTwo.Sec21 CFSG.RankThree.PartTwo.Sec21.FF84
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem Opp_le (p : ℕ) (H : Subgroup G) : Opp p H ≤ H := Subgroup.map_subtype_le _
-
 theorem coprime_card_Opp (p : ℕ) (H : Subgroup G) : Nat.Coprime p (Nat.card (Opp p H)) := by
-  have := CFSG.coprime_card_pPrimeCore p ↥H
+  have := LocalAnalysis.GLTheoremA.MI.pPrimeCore_coprime_card_any p ↥H
   rwa [← Subgroup.card_map_of_injective (Subgroup.subtype_injective H)] at this
 
 omit [Finite G] in

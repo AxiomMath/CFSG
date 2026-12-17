@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch1EightFourInit
 public import CFSG.LocalAnalysis.ComponentClassification.SymmetricLocalEvenLinearSource
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LieType.Simplicity.Classical
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_16
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_19
 
 public section
 
@@ -145,11 +148,11 @@ theorem cases_of_psl42
     isPGroup_of_isE2 h
   have hX2 : ∀ k, ∀ (V : Type) [Group V], IsExtraspecial2 k V → IsPGroup 2 V := fun k V _ h =>
     isPGroup_of_isExtraspecial2 h
-  have hA5 : ∀ (Y : Type) [Group Y], IsAlt 5 Y → Nat.card Y = 60 := fun Y _ h => card_alt5 h
-  have hA6 : ∀ (Y : Type) [Group Y], IsAlt 6 Y → Nat.card Y = 360 := fun Y _ h => card_alt6 h
-  have hA7 : ∀ (Y : Type) [Group Y], IsAlt 7 Y → Nat.card Y = 2520 := fun Y _ h => card_alt7 h
+  have hA5 : ∀ (Y : Type) [Group Y], IsAlt 5 Y → Nat.card Y = 60 := fun Y _ h => H13.L32A.C.card_of_isAlt_five h
+  have hA6 : ∀ (Y : Type) [Group Y], IsAlt 6 Y → Nat.card Y = 360 := fun Y _ h => SBc11.card_of_isAlt_six h
+  have hA7 : ∀ (Y : Type) [Group Y], IsAlt 7 Y → Nat.card Y = 2520 := fun Y _ h => S146zX.card_isAlt_seven h
   have hH6 : ∀ (Y : Type) [Group Y], IsHat Y (alternatingGroup (Fin 6)) → Nat.card Y = 1080 :=
-    fun Y _ h => card_hat6 h
+    fun Y _ h => H13.card_hat_six h
   have hL32 : ∀ (Y : Type) [Group Y], IsPSL 3 2 1 Y → Nat.card Y = 168 := fun Y _ h =>
     card_of_isPSL_three_two h
   rcases h with h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h | h
@@ -159,7 +162,7 @@ theorem cases_of_psl42
     exact (false_of_l2 (h20.symm.trans hc)).elim
   ·
     obtain ⟨f, hf, -, -⟩ := h
-    exact (not_three_dvd_card_of_isSz' hf (by rw [h20]; norm_num)).elim
+    exact (H13.A6.SzCase.not_three_dvd_of_isSz hf (by rw [h20]; norm_num)).elim
   ·
     have := hL32 _ h.1
     rw [h20] at this
@@ -209,7 +212,7 @@ theorem cases_of_psl42
   ·
     rcases h.1 with h | h | h | h | h | h | h
     · obtain ⟨j, hj⟩ := exists_of_card h20
-      rw [card_of_isSporadic_M22' h] at hj
+      rw [Vol2.Ch10.A312C.card_m22 h] at hj
       exact (false_of_two_pow_eq (j := j) (q := 11) (a := 2) (by decide) (by norm_num)
         (by omega)).elim
     · exact (false_of_l34 h h4).elim
@@ -234,7 +237,7 @@ theorem cases_of_psl42
     rcases h.1 with h | h
     · exact (false_of_ext_lt h20 (fun V _ h => isPGroup_of_isZ4StarExtra2 h) hA5 h
         (by norm_num)).elim
-    · exact (false_of_ext_lt h20 (fun V _ h => isPGroup_of_isZ4Cubed h) hL32 h
+    · exact (false_of_ext_lt h20 (fun V _ h => C48Spor.isPGroup_of_isZ4Cubed h) hL32 h
         (by norm_num)).elim
   ·
     rcases h.1 with h | h
@@ -269,7 +272,7 @@ theorem false_of_nonquasi_psl42 {Q : Type} [Group Q] [Finite Q] {B L : Subgroup 
     have h3 : Nat.card OL = Nat.card (CFSG.oddCore ↥L) :=
       Subgroup.card_map_of_injective L.subtype_injective
     rw [h1]
-    exact (h3 ▸ A312.odd_card_oddCore ↥L).of_dvd_nat h2
+    exact (h3 ▸ ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore ↥L).of_dvd_nat h2
   have : (OL.subgroupOf (B ⊔ OL)).Normal := Subgroup.normal_subgroupOf_sup_of_le_normalizer hBO
   have hφ : Nat.card (↥B ⧸ V) = (OL.subgroupOf (B ⊔ OL)).index :=
     Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient B OL hBO).toEquiv

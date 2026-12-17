@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.S
 public import CFSG.LargeExtraspecial.DW2AOutOrth
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ChevTwoInnerRankD4
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.LinHard
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -29,7 +31,7 @@ theorem three_le_rank_of_twistedA_two {r : ℕ} {q : TauCeti.PrimePower}
 theorem autThreePowInner_typeA_two {X : Type} [Group X] {r : ℕ} {q : TauCeti.PrimePower}
     (hv : (TauCeti.LieTypeIndex.A r q).Valid) (hq : q.card = 2)
     (e : X ≃* (TauCeti.CFSGIndex.lie ⟨.A r q, hv⟩).Group) : AutThreePowInner X := by
-  obtain ⟨hp, hf⟩ := primePower_card_two' hq
+  obtain ⟨hp, hf⟩ := primePower_card_two hq
   have hr : 1 ≤ r ∧ (r = 1 → 4 ≤ q.card) :=
     (TauCeti.LieTypeIndex.inStandardRange_iff _).1 ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
   have hA := CFSG.AGLEmbedding.KFactProofs.CoverFive.statedClassicalModel_psl_of_typeA r q hv e
@@ -44,7 +46,7 @@ theorem autThreePowInner_typeA_two {X : Type} [Group X] {r : ℕ} {q : TauCeti.P
 theorem autThreePowInner_typeTwistedA_two {X : Type} [Group X] {r : ℕ} {q : TauCeti.PrimePower}
     (hv : (TauCeti.LieTypeIndex.twistedA r q).Valid) (hq : q.card = 2) (h3 : ¬ 3 ∣ r + 1)
     (e : X ≃* (TauCeti.CFSGIndex.lie ⟨.twistedA r q, hv⟩).Group) : AutThreePowInner X := by
-  obtain ⟨hp, hf⟩ := primePower_card_two' hq
+  obtain ⟨hp, hf⟩ := primePower_card_two hq
   have hr := three_le_rank_of_twistedA_two hv hq
   have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA r q hv e
   rw [hp, hf] at h
@@ -59,7 +61,7 @@ theorem autThreePowInner_typeTwistedA_two {X : Type} [Group X] {r : ℕ} {q : Ta
 theorem autThreePowInner_typeB_two {X : Type} [Group X] {r : ℕ} {q : TauCeti.PrimePower}
     (hv : (TauCeti.LieTypeIndex.B r q).Valid) (hq : q.card = 2)
     (e : X ≃* (TauCeti.CFSGIndex.lie ⟨.B r q, hv⟩).Group) : AutThreePowInner X := by
-  obtain ⟨hp, hf⟩ := primePower_card_two' hq
+  obtain ⟨hp, hf⟩ := primePower_card_two hq
   have hr' : 2 ≤ r ∧ ¬(r = 2 ∧ q.card = 2) :=
     (TauCeti.LieTypeIndex.inStandardRange_iff _).1 ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1
   have hr : 3 ≤ r := by
@@ -73,11 +75,11 @@ theorem autThreePowInner_typeB_two {X : Type} [Group X] {r : ℕ} {q : TauCeti.P
 theorem autThreePowInner_typeD_two {X : Type} [Group X] [Finite X] {r : ℕ}
     {q : TauCeti.PrimePower} (hv : (TauCeti.LieTypeIndex.D r q).Valid) (hq : q.card = 2)
     (hr : 5 ≤ r) (e : X ≃* (TauCeti.CFSGIndex.lie ⟨.D r q, hv⟩).Group) : AutThreePowInner X := by
-  obtain ⟨hp, hf⟩ := primePower_card_two' hq
+  obtain ⟨hp, hf⟩ := primePower_card_two hq
   have h := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeD_even r q hv hp e
   rw [hp, hf] at h
   have h2 := CFSG.LargeExtraspecial.DW.isPGroup_outer_POmegaPlus hr (Or.inl ⟨by decide, h⟩)
-  have : Finite (MulAut X) := CFSG.HardMathSupport.Timmesfeld.Tables.T1b.finite_mulAut_of_finite X
+  have : Finite (MulAut X) := quotFiniteMulAut X
   have : Finite (Outer X) := Finite.of_surjective _ QuotientGroup.mk_surjective
   refine autThreePowInner_of_not_three_dvd_outer fun h3 => ?_
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp h2
@@ -89,7 +91,7 @@ theorem autThreePowInner_typeD_two {X : Type} [Group X] [Finite X] {r : ℕ}
 theorem autThreePowInner_typeTwistedD_two {X : Type} [Group X] {r : ℕ} {q : TauCeti.PrimePower}
     (hv : (TauCeti.LieTypeIndex.twistedD r q).Valid) (hq : q.card = 2)
     (e : X ≃* (TauCeti.CFSGIndex.lie ⟨.twistedD r q, hv⟩).Group) : AutThreePowInner X := by
-  obtain ⟨hp, hf⟩ := primePower_card_two' hq
+  obtain ⟨hp, hf⟩ := primePower_card_two hq
   have h := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD_even r q hv hp e
   rw [hp, hf] at h
   have hr : 4 ≤ r :=
@@ -100,7 +102,7 @@ theorem four_le_pRank_of_typeD4_two {K : Type} [Group K] [Finite K] {q : TauCeti
     (hv : (TauCeti.LieTypeIndex.D 4 q).Valid) (hq : q.card = 2)
     (e : K ⧸ Subgroup.center K ≃* (TauCeti.CFSGIndex.lie ⟨.D 4 q, hv⟩).Group) :
     4 ≤ Open.pRank 3 (⊤ : Subgroup K) := by
-  obtain ⟨hp, hf⟩ := primePower_card_two' hq
+  obtain ⟨hp, hf⟩ := primePower_card_two hq
   have hC := ChevTwoInnerRank.centralCoverFour_D4Two q hv hp hf
   obtain ⟨T⟩ : Nonempty (Sylow 3 K) := inferInstance
   exact (ChevTwoInnerRank.four_le_pRank_sylow_of_centralCoverFour hC e T).trans
@@ -111,7 +113,7 @@ theorem four_le_pRank_of_twistedA_two (hGA : GriessAllModelsStatement) {K : Type
     (hv : (TauCeti.LieTypeIndex.twistedA r q).Valid) (hq : q.card = 2) (h3 : 3 ∣ r + 1)
     (e : K ⧸ Subgroup.center K ≃* (TauCeti.CFSGIndex.lie ⟨.twistedA r q, hv⟩).Group) :
     4 ≤ Open.pRank 3 (⊤ : Subgroup K) := by
-  obtain ⟨hp, hf⟩ := primePower_card_two' hq
+  obtain ⟨hp, hf⟩ := primePower_card_two hq
   have hr := three_le_rank_of_twistedA_two hv hq
   have h := CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA r q hv e
   rw [hp, hf] at h

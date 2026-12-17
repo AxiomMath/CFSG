@@ -9,6 +9,9 @@ public import CFSG.RankThree.PartTwo.Sec17.Item1721ProofRoute
 import CFSG.RankThree.PartTwo.Sec17.Item17Q0Proof
 public import CFSG.RankThree.PartTwo.Sec17.Item1721StepsProofComm
 public import CFSG.RankThree.PartTwo.Sec17.Item1721StepsProofQ0
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -91,13 +94,13 @@ theorem mem_normalizer_inf_L_of_one {G : Type} [Group G] [Finite G] {A : Subgrou
     · have haL : a ∈ A ⊓ L := hab ▸ Subgroup.subset_closure (Set.mem_insert a {b})
       have hbL : b ∈ A ⊓ L := hab ▸ Subgroup.subset_closure (Set.mem_insert_of_mem a rfl)
       rw [heq]
-      exact mem_normalizer_sup (Proof1721.mem_normalizer_oTwoCY0 htY ha (htinv a haL))
+      exact mem_normalizer_sup_of_mem (Proof1721.mem_normalizer_oTwoCY0 htY ha (htinv a haL))
         (Proof1721.mem_normalizer_oTwoCY0 htY hb (htinv b hbL))
     · exact absurd hJ2 hJ
   have hSY := Proof1721.mem_normalizer_inf_of_mk hO2 htY himg
   have hSL : S ⊓ L = (S ⊓ Y₀) ⊓ L := by rw [inf_assoc, inf_eq_right.mpr hs.le_y0]
   rw [hSL]
-  exact Late.le_normalizer_inf (Subgroup.zpowers_le.mpr hSY)
+  exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (Subgroup.zpowers_le.mpr hSY)
     (Subgroup.zpowers_le.mpr (Subgroup.le_normalizer htL)) (Subgroup.mem_zpowers t)
 
 theorem claim1721T_of_one

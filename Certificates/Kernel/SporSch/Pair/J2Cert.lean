@@ -62,13 +62,13 @@ theorem rec_ok (r : RecP) (h : recK 315 9 r = true) : j2RecordOK (toRec 315 9 r)
   change bAnd(permK 315 9 rp, bAnd(lettersK cj, bAnd(Nat.ble (lenK g) (lenK s), bAnd(ltL 315 b,
     bAnd(nodupK b, bAnd(permsK 315 9 s, bAnd(prefK g s,
       Nat.beq (Nat.add (lenK wd) (lenK g)) (lenK s)))))))) = true at h
-  obtain ⟨h1, h⟩ := bAnd_tt h
-  obtain ⟨h2, h⟩ := bAnd_tt h
-  obtain ⟨k1, h⟩ := bAnd_tt h
-  obtain ⟨k2, h⟩ := bAnd_tt h
-  obtain ⟨k3, h⟩ := bAnd_tt h
-  obtain ⟨k4, h⟩ := bAnd_tt h
-  obtain ⟨k5, k6⟩ := bAnd_tt h
+  obtain ⟨h1, h⟩ := Pf.band_t h
+  obtain ⟨h2, h⟩ := Pf.band_t h
+  obtain ⟨k1, h⟩ := Pf.band_t h
+  obtain ⟨k2, h⟩ := Pf.band_t h
+  obtain ⟨k3, h⟩ := Pf.band_t h
+  obtain ⟨k4, h⟩ := Pf.band_t h
+  obtain ⟨k5, k6⟩ := Pf.band_t h
   rw [lenK_eq, lenK_eq] at k1
   rw [lenK_eq, lenK_eq, lenK_eq] at k6
   have hle : g.length ≤ s.length := Nat.le_of_ble_eq_true k1
@@ -115,7 +115,7 @@ theorem recs_ok (rs : List RecP)
   induction rs with
   | nil => simp at hr
   | cons r' rs ih =>
-    obtain ⟨q1, q2⟩ := bAnd_tt h
+    obtain ⟨q1, q2⟩ := Pf.band_t h
     rcases List.mem_cons.1 hr with rfl | hr
     · exact rec_ok _ q1
     · exact ih q2 hr
@@ -129,12 +129,12 @@ theorem all_ok (R : List SylP) (h : sylsK 315 9 R = true) : (R.map (toSyl 315 9)
   induction R with
   | nil => simp at hS
   | cons S' Ss ih =>
-    obtain ⟨h1, h2⟩ := bAnd_tt h
+    obtain ⟨h1, h2⟩ := Pf.band_t h
     rcases List.mem_cons.1 hS with rfl | hS
     · obtain ⟨p, g, rs⟩ := S
       change bAnd(permsK 315 9 g, List.rec (motive := fun _ => Bool) true
         (fun r _ ih2 => bAnd(recK 315 9 r, ih2)) rs) = true at h1
-      obtain ⟨g1, g2⟩ := bAnd_tt h1
+      obtain ⟨g1, g2⟩ := Pf.band_t h1
       simp only [toSyl]
       rw [perms_j2 g1, recs_ok rs g2]
       rfl

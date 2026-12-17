@@ -44,16 +44,16 @@ theorem dbl_inv {a b c d : Fin n} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d
 
 theorem card_support_dbl {a b c d : Fin n} (hab : a ≠ b) (hac : a ≠ c) (had : a ≠ d)
     (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) :
-    (swap a b * swap c d).support.card = 4 := by
+    (swap a b * swap c d).supportFinset.card = 4 := by
   have := hab.symm
   have := hac.symm
   have := had.symm
   have := hbc.symm
   have := hbd.symm
   have := hcd.symm
-  have hset : (swap a b * swap c d).support = {a, b, c, d} := by
+  have hset : (swap a b * swap c d).supportFinset = {a, b, c, d} := by
     ext x
-    rw [Perm.mem_support]
+    rw [Perm.mem_supportFinset_iff]
     simp only [Finset.mem_insert, Finset.mem_singleton]
     by_cases hx1 : x = a
     · subst hx1
@@ -104,18 +104,18 @@ theorem dbl_mul_apply {σ : Perm (Fin n)} {a b c d : Fin n} (hab : a ≠ b) (hac
 theorem card_support_dbl_mul {σ : Perm (Fin n)} {a b c d : Fin n} (hab : a ≠ b) (hac : a ≠ c)
     (had : a ≠ d) (hbc : b ≠ c) (hbd : b ≠ d) (hcd : c ≠ d) (ha : σ a = b) (hb : σ b = a)
     (hc : σ c = d) (hd : σ d = c) :
-    (swap a b * swap c d * σ).support.card + 4 = σ.support.card := by
-  have hset : (swap a b * swap c d * σ).support = σ.support \ {a, b, c, d} := by
+    (swap a b * swap c d * σ).supportFinset.card + 4 = σ.supportFinset.card := by
+  have hset : (swap a b * swap c d * σ).supportFinset = σ.supportFinset \ {a, b, c, d} := by
     ext x
-    rw [Perm.mem_support, Finset.mem_sdiff, Perm.mem_support,
+    rw [Perm.mem_supportFinset_iff, Finset.mem_sdiff, Perm.mem_supportFinset_iff,
       dbl_mul_apply hab hac had hbc hbd hcd ha hb hc hd x]
     simp only [Finset.mem_insert, Finset.mem_singleton]
     by_cases hx : x = a ∨ x = b ∨ x = c ∨ x = d
     · simp [hx]
     · simp [hx]
-  have hsub : ({a, b, c, d} : Finset (Fin n)) ⊆ σ.support := by
+  have hsub : ({a, b, c, d} : Finset (Fin n)) ⊆ σ.supportFinset := by
     intro x hx
-    rw [Perm.mem_support]
+    rw [Perm.mem_supportFinset_iff]
     simp only [Finset.mem_insert, Finset.mem_singleton] at hx
     rcases hx with rfl | rfl | rfl | rfl
     · rw [ha]; exact hab.symm
@@ -137,7 +137,7 @@ theorem card_support_dbl_mul {σ : Perm (Fin n)} {a b c d : Fin n} (hab : a ≠ 
 theorem exists_dbl_decomp {σ : Perm (Fin n)} (h2 : σ * σ = 1) (hs : sign σ = 1) (h1 : σ ≠ 1) :
     ∃ a b c d : Fin n, a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d ∧
       σ a = b ∧ σ b = a ∧ σ c = d ∧ σ d = c ∧
-      (swap a b * swap c d * σ).support.card + 4 = σ.support.card ∧
+      (swap a b * swap c d * σ).supportFinset.card + 4 = σ.supportFinset.card ∧
       (swap a b * swap c d * σ) * (swap a b * swap c d * σ) = 1 ∧
       sign (swap a b * swap c d * σ) = 1 := by
   obtain ⟨a, b, c, d, h12, h1b1, h1b2, h2b1, h2b2, hbb, e1, e2, e3, e4⟩ :=
@@ -181,7 +181,7 @@ theorem CoverSetup.sq_dbl_ne_one (C : CoverSetup n K) (hn : 8 ≤ n) {a b c d : 
     by rw [hx]; exact card_support_dbl hab hac had hbc hbd hcd⟩
 
 theorem CoverSetup.four_dvd_and_sq_eq_one_iff (C : CoverSetup n K) (hn : 8 ≤ n) :
-    ∀ (m : ℕ) (x : K), C.ρ x * C.ρ x = 1 → (C.ρ x).support.card = m →
+    ∀ (m : ℕ) (x : K), C.ρ x * C.ρ x = 1 → (C.ρ x).supportFinset.card = m →
       4 ∣ m ∧ (x * x = 1 ↔ 8 ∣ m) := by
   intro m
   induction m using Nat.strong_induction_on with
@@ -202,8 +202,8 @@ theorem CoverSetup.four_dvd_and_sq_eq_one_iff (C : CoverSetup n K) (hn : 8 ≤ n
         rw [hy, map_mul, map_inv, hxδ, hδ, dbl_inv hab hac had hbc hbd hcd]
       have hxy : x = xδ * y := by rw [hy]; group
       have hy2 : C.ρ y * C.ρ y = 1 := by rw [hρy]; exact hσ'2
-      have hycard : (C.ρ y).support.card + 4 = m := by rw [hρy, hm.symm]; exact hcard
-      obtain ⟨h4y, hyiff⟩ := ih (C.ρ y).support.card (by omega) y hy2 rfl
+      have hycard : (C.ρ y).supportFinset.card + 4 = m := by rw [hρy, hm.symm]; exact hcard
+      obtain ⟨h4y, hyiff⟩ := ih (C.ρ y).supportFinset.card (by omega) y hy2 rfl
       have hfix : ∀ z, (z = a ∨ z = b ∨ z = c ∨ z = d) → (δ * C.ρ x) z = z := fun z hz => by
         rw [hδ, dbl_mul_apply hab hac had hbc hbd hcd ha hb hc hd z]
         simp [hz]
@@ -234,17 +234,17 @@ theorem CoverSetup.four_dvd_and_sq_eq_one_iff (C : CoverSetup n K) (hn : 8 ≤ n
           intro h1y
           rw [h1y, mul_one] at hxx
           exact hxδ2 (hxx ▸ h)
-        have h8 : ¬ 8 ∣ (C.ρ y).support.card := fun h8 => this (hyiff.2 h8)
+        have h8 : ¬ 8 ∣ (C.ρ y).supportFinset.card := fun h8 => this (hyiff.2 h8)
         omega
       · intro h8
-        have h8y : ¬ 8 ∣ (C.ρ y).support.card := by omega
+        have h8y : ¬ 8 ∣ (C.ρ y).supportFinset.card := by omega
         have hyne : y * y ≠ 1 := fun h1y => h8y (hyiff.1 h1y)
         have : y * y = xδ * xδ := C.center_eq_of_ne_one hyc hxδc hyne hxδ2
         rw [hxx, this]
         exact hsq
 
 theorem CoverSetup.sq_eq_one_iff_dvd (C : CoverSetup n K) (hn : 8 ≤ n) {x : K}
-    (hx : C.ρ x * C.ρ x = 1) : x * x = 1 ↔ 8 ∣ (C.ρ x).support.card :=
+    (hx : C.ρ x * C.ρ x = 1) : x * x = 1 ↔ 8 ∣ (C.ρ x).supportFinset.card :=
   ((C.four_dvd_and_sq_eq_one_iff hn _ x hx rfl).2)
 
 end AhatData
@@ -253,7 +253,7 @@ theorem sq_eq_one_iff_dvd_of_doubleCover {n : ℕ} (hn : 8 ≤ n) {K : Type} [Gr
     (hK : IsDoubleCoverOfAlt K n) (π : K →* alternatingGroup (Fin n))
     (hπs : Function.Surjective π) (hπk : π.ker = center K) {x : K}
     (hx : (π x : Perm (Fin n)) * (π x : Perm (Fin n)) = 1) :
-    x * x = 1 ↔ 8 ∣ (π x : Perm (Fin n)).support.card :=
+    x * x = 1 ↔ 8 ∣ (π x : Perm (Fin n)).supportFinset.card :=
   AhatData.CoverSetup.sq_eq_one_iff_dvd (⟨π, hπs, hπk, hK⟩ : AhatData.CoverSetup n K) hn hx
 
 end CFSG.OddStandard.Solomon75

@@ -2,6 +2,10 @@ module
 
 public import CFSG.LieType.BorelTits.Basic
 public import CFSG.Quasithin.Background.A1cTransfer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,10 +17,6 @@ section General
 
 instance gold_pCore_normal (p : ℕ) (G : Type*) [Group G] : (pCore p G).Normal := pCore_normal p
 
-theorem gold_orderOf_conj {G : Type*} [Group G] (a x : G) : orderOf (a * x * a⁻¹) = orderOf x :=
-  (SemiconjBy.orderOf_eq a (show SemiconjBy a x (a * x * a⁻¹) by
-    simp [SemiconjBy, mul_assoc])).symm
-
 theorem gold_relIndex_normalCore_dvd_two {A : Type*} [Group A] {H : Subgroup A}
     (hH : H.index = 3) : H.normalCore.relIndex H ∣ 2 := by
   have : H.FiniteIndex := ⟨by omega⟩
@@ -26,12 +26,6 @@ theorem gold_relIndex_normalCore_dvd_two {A : Type*} [Group A] {H : Subgroup A}
   have h3 : H.normalCore.relIndex H * 3 ∣ 2 * 3 := by
     simpa [Nat.factorial] using h1
   exact Nat.dvd_of_mul_dvd_mul_right (by norm_num) h3
-
-theorem gold_card_perm_fin_three : Nat.card (Equiv.Perm (Fin 3)) = 6 := by
-  rw [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]; rfl
-
-theorem gold_card_multiplicative_zmod_three : Nat.card (Multiplicative (ZMod 3)) = 3 := by
-  simp
 
 theorem gold_mem_of_odd_orderOf_of_index_dvd_two {C : Type*} [Group C] {K : Subgroup C} [K.Normal]
     (hK : K.index ∣ 2) {x : C} (hx : Odd (orderOf x)) : x ∈ K := by
@@ -163,13 +157,6 @@ theorem gold_relIndex_normalCore_le_eight {A : Type*} [Group A] [Finite A] {E Q 
     Subgroup.relIndex_iInf_ne_zero fun x => by rw [hG2 x]; norm_num
   exact (Subgroup.relIndex_le_of_le_left hle hne).trans hbound
 
-theorem gold_comm_of_sq_eq_one {G : Type*} [Group G] (h : ∀ x : G, x ^ 2 = 1) (x y : G) :
-    x * y = y * x := by
-  have hinv : ∀ z : G, z⁻¹ = z := fun z => inv_eq_of_mul_eq_one_right (by simpa [sq] using h z)
-  calc x * y = (x * y)⁻¹ := (hinv _).symm
-    _ = y⁻¹ * x⁻¹ := mul_inv_rev x y
-    _ = y * x := by rw [hinv, hinv]
-
 end General
 
 structure GoldAmalgam (A C B : Type*) [Group A] [Group C] [Group B] where
@@ -284,7 +271,7 @@ theorem oddClosure_map_toA_normal (h2 : X.coreA.index ∣ 2) :
     refine ⟨z, ?_, hz⟩
     show Odd (orderOf z)
     have : orderOf z = orderOf x := by
-      rw [← orderOf_injective X.toA X.toA_injective z, hz, gold_orderOf_conj,
+      rw [← orderOf_injective X.toA X.toA_injective z, hz, Monster.GMS.orderOf_conj_aux,
         orderOf_injective X.toA X.toA_injective x]
     rw [this]
     exact hx
@@ -411,8 +398,8 @@ theorem coreA_index_eq_two_iff (hf : X.IsFaithful) (hA : X.edgeA.index = 3)
     rintro ⟨f⟩
     have h3 := Nat.card_congr e.toEquiv
     have h6 := Nat.card_congr f.toEquiv
-    rw [gold_card_multiplicative_zmod_three] at h3
-    rw [gold_card_perm_fin_three] at h6
+    rw [wreath_card_zmod_three] at h3
+    rw [card_perm_three] at h6
     omega
   · exact ⟨fun _ => he, fun _ => h2⟩
 
@@ -425,8 +412,8 @@ theorem coreA_index_eq_one_iff (hf : X.IsFaithful) (hA : X.edgeA.index = 3)
     rintro ⟨f⟩
     have h3 := Nat.card_congr e.toEquiv
     have h6 := Nat.card_congr f.toEquiv
-    rw [gold_card_multiplicative_zmod_three] at h6
-    rw [gold_card_perm_fin_three] at h3
+    rw [wreath_card_zmod_three] at h6
+    rw [card_perm_three] at h3
     omega
 
 end Finite

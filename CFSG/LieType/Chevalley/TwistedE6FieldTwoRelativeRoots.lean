@@ -4,6 +4,7 @@ public import CFSG.LieType.Chevalley.GraphFixedF4Intertwiner
 public import CFSG.LieType.Chevalley.C2E6NativeF4Coxeter
 public import CFSG.LieType.Chevalley.C2E6StandardFixedBorelOrder
 public import CFSG.LieType.Chevalley.F4FieldTwoEuclid
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public noncomputable section
 
@@ -102,10 +103,6 @@ theorem relProj_permLattice (β : Fin TwistTag.E6.tag.rank → ℤ) :
     relProj (permLattice TwistTag.E6.perm β) = relProj β :=
   e6ToF4_permLattice β
 
-theorem permLattice_permLattice_perm (β : Fin TwistTag.E6.tag.rank → ℤ) :
-    permLattice TwistTag.E6.perm (permLattice TwistTag.E6.perm β) = β :=
-  permLattice_permLattice_rhoE6 β
-
 theorem relProj_add (v w : Fin TwistTag.E6.tag.rank → ℤ) :
     relProj (v + w) = relProj v + relProj w :=
   e6ToF4_add v w
@@ -184,12 +181,6 @@ theorem exists_relWeylTwist_lift
     exact ⟨_, isLift_nativeRefl i⟩
   exact (htop ▸ Subgroup.mem_top w : w ∈ H)
 
-theorem diagramOrbit_eq_pair (α : Fin TwistTag.E6.tag.rank → ℤ) :
-    TwistTag.E6.diagramOrbit α = {α, permLattice TwistTag.E6.perm α} := by
-  have h2 : Finset.range TwistTag.E6.order = {0, 1} := by decide
-  rw [TwistTag.diagramOrbit, h2, Finset.image_insert, Finset.image_singleton, pow_zero, pow_one]
-  rfl
-
 theorem relProj_eq_of_mem_diagramOrbit {α β : Fin TwistTag.E6.tag.rank → ℤ}
     (h : β ∈ TwistTag.E6.diagramOrbit α) : relProj β = relProj α := by
   rw [diagramOrbit_eq_pair, Finset.mem_insert, Finset.mem_singleton] at h
@@ -211,7 +202,7 @@ theorem relFibre_relProj
   · rintro ⟨hγ, hγα⟩
     rcases (hfib γ hγ).1 hγα with h | h <;> rcases hαβ with h' | h' <;> rw [h, h']
     · exact Or.inl rfl
-    · exact Or.inr (permLattice_permLattice_perm β).symm
+    · exact Or.inr (HardMathSupport.Dickson.I271.TabBThreeL1.permLattice_perm_perm β).symm
     · exact Or.inr rfl
     · exact Or.inl rfl
   · rintro (rfl | rfl)
@@ -278,16 +269,6 @@ theorem relFibre_smul
   · rintro ⟨β, ⟨hβ, hβr⟩, rfl⟩
     exact ⟨IsRoot.smul hβ w', by rw [h.2, hβr]⟩
 
-theorem map_conj_eq_of_mem {M : Type*} [Group M] {H : Subgroup M} {g : M} (hg : g ∈ H) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    exact mul_mem (mul_mem hg hy) (inv_mem hg)
-  · intro hx
-    refine ⟨g⁻¹ * x * g, mul_mem (mul_mem (inv_mem hg) hx) hg, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
-
 theorem canonicalRep_mem_fixed
     {w' : WeylGroup TwistTag.E6.tag}
     (hw : w' ∈ relWeylTwist TwistTag.E6) :
@@ -308,7 +289,7 @@ theorem map_conj_relRootGroup
       relRootGroup (w • r) := by
   rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj _).injective,
     (canonical_weyl_root_transport TwistTag.E6.tag K).1 w' _ (relFibre_subset_isRoot r),
-    ← relFibre_smul h, map_conj_eq_of_mem (canonicalRep_mem_fixed h.1)]
+    ← relFibre_smul h, map_conj_self_of_mem (canonicalRep_mem_fixed h.1)]
 
 theorem nativeRep_mem_root
     (i : Fin 4) :

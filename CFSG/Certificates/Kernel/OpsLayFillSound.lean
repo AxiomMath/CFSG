@@ -8,6 +8,7 @@ import CFSG.Certificates.Kernel.OpsLayFusSound
 import CFSG.Certificates.Kernel.OpsRenLSound
 import CFSG.Certificates.Kernel.CosetLat.MatEnc
 import all CFSG.Certificates.Kernel.Spor.OrdSound
+import CFSG.Shared.Certificates.Kernel.Spor.OrdSound
 
 public section
 
@@ -69,22 +70,14 @@ theorem factL_congr {c : Lay} {R R' : List Nat} {K : List Nat}
     simp only [factIn, Bool.and_eq_true] at h
     simp only [factL, evalWL_congr hK u h.1, evalWL_congr hK w h.2]
 
-theorem strictN_fill (y : Nat) (k : Nat → Nat) : CFSG.KC.Loop.strictN y k = k y := by
-  cases y <;> rfl
-
 theorem evalWL_eq_evalOnto (c : Lay) (R : List Nat) :
     ∀ w : Word, evalWL c R w = evalOnto c R w c.ONE
   | [] => rfl
   | (r, e) :: w => by
     have ih := evalWL_eq_evalOnto c R w
     unfold evalOnto at ih ⊢
-    rw [List.foldr_cons, strictN_fill, ← ih]
+    rw [List.foldr_cons, KS.Ord.strictN_eqO, ← ih]
     rfl
-
-theorem evalOnto_append (c : Lay) (R : List Nat) (u w : Word) (X : Nat) :
-    evalOnto c R (u ++ w) X = evalOnto c R u (evalOnto c R w X) := by
-  unfold evalOnto
-  rw [List.foldr_append]
 
 theorem factL_eq_of_segs {c : Lay} {R : List Nat} {n : Nat} {u w : Word} {k m : Nat}
     {W : Nat → Nat} (hok : (wordOK n u && wordOK n w) = true) (hlen : w.length ≤ m * k)

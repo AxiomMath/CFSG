@@ -2,7 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanChevOuterD48Real
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanChevOuterElem
-public import Certificates.Certificate9641
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import Certificates.Kernel.CertF8.Glue9641
+public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanChevOuterD48Check
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -188,8 +191,8 @@ theorem letter_mem_weakCore (hchk : D48Check) {Q : Subgroup X} (hQ : R.Egrp ≤ 
     obtain ⟨hxE, hyE, hFcard⟩ := hF _ hh
     have hm : R.nel j ∈ Subgroup.normalizer
         ((Subgroup.closure {R.hx (nHyp j), R.hy (nHyp j)} : Subgroup X) : Set X) := by
-      apply mem_normalizer_of_conj_mem
-      apply conj_mem_of_gens (S := {R.hx (nHyp j), R.hy (nHyp j)})
+      apply mem_normalizer_of_forall
+      apply EvenSporadicStandard.HNRecog.conj_mem_closure_of_gens (S := {R.hx (nHyp j), R.hy (nHyp j)})
       intro s hs
       simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hs
       rcases hs with rfl | rfl
@@ -262,7 +265,7 @@ theorem letter_mem_weakCore (hchk : D48Check) {Q : Subgroup X} (hQ : R.Egrp ≤ 
 
 theorem letter_mem_weakCore_of_cert {Q : Subgroup X}
     (hQ : R.Egrp ≤ Q) : ∀ k, k < 24 → R.letter k ∈ GLBWeakCore 3 Q :=
-  R.letter_mem_weakCore Certificates.certificate9641 hQ
+  R.letter_mem_weakCore Certificates.Kernel.CertF8.C9641.d48Check hQ
 
 end Main
 

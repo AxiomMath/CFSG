@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,13 +13,6 @@ open CFSG.Open
 @[expose] def OutPLifts (p : ℕ) (K : Type*) [Group K] : Prop :=
   ∀ ξ : MulAut K, (∃ k : K, ξ ^ p = MulAut.conj k) → ∃ k : K, (MulAut.conj k * ξ) ^ p = 1
 
-theorem congr_conj {K K' : Type*} [Group K] [Group K'] (e : K ≃* K') (k : K) :
-    MulAut.congr e (MulAut.conj k) = MulAut.conj (e k) := by
-  apply MulEquiv.ext
-  intro m
-  change e (k * e.symm m * k⁻¹) = e k * m * (e k)⁻¹
-  rw [map_mul, map_mul, map_inv, e.apply_symm_apply]
-
 theorem OutPLifts.of_mulEquiv {p : ℕ} {K K' : Type*} [Group K] [Group K'] (e : K ≃* K')
     (h : OutPLifts p K) : OutPLifts p K' := by
   intro ξ' ⟨k', hk'⟩
@@ -25,11 +20,11 @@ theorem OutPLifts.of_mulEquiv {p : ℕ} {K K' : Type*} [Group K] [Group K'] (e :
   have hξp : ξ ^ p = MulAut.conj (e.symm k') := by
     rw [hξ, ← map_pow, hk']
     apply (MulAut.congr e).injective
-    rw [MulEquiv.apply_symm_apply, congr_conj, e.apply_symm_apply]
+    rw [MulEquiv.apply_symm_apply, congr_conj_eq, e.apply_symm_apply]
   obtain ⟨k, hk⟩ := h ξ ⟨e.symm k', hξp⟩
   refine ⟨e k, ?_⟩
   have := congrArg (MulAut.congr e) hk
-  rw [map_pow, map_mul, congr_conj, hξ, MulEquiv.apply_symm_apply, map_one] at this
+  rw [map_pow, map_mul, congr_conj_eq, hξ, MulEquiv.apply_symm_apply, map_one] at this
   exact this
 
 section Prod
@@ -259,9 +254,6 @@ end Rank
 section Lift
 
 variable {X : Type*} [Group X]
-
-theorem nmh_coe (N : Subgroup X) (y : Subgroup.normalizer (N : Set X)) (c : N) :
-    ((Subgroup.normalizerMonoidHom N y c : N) : X) = (y : X) * c * (y : X)⁻¹ := rfl
 
 theorem commute_pow_of_nmh_pow_eq_one {N : Subgroup X} {y : X}
     (hy : y ∈ Subgroup.normalizer (N : Set X)) {p : ℕ}

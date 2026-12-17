@@ -15,16 +15,6 @@ open scoped commutatorElement
 variable {G : Type} [Group G] [Finite G]
   {M Q Z B X : Subgroup G} {n : ℕ} {V₁ V₂ : Subgroup G} {x : G}
 
-theorem p31_of (hb : Smith1981Below (Nat.card G)) (hc : Ctx M Q Z B)
-    (hS : LinSetup M Q Z B n V₁ V₂) (hn : 3 ≤ n) :
-    ∀ v ∈ Q, v ≠ 1 → (InZClass Z v ↔ v ∈ V₁ ∨ v ∈ V₂) := by
-  obtain ⟨V₁', V₂', hS', -, h31'⟩ := lin31Statement_holds G M Q Z B n V₁ V₂ hb hc hS (by omega)
-  rcases linPair_unique hc hS hS' hn with ⟨e1, e2⟩ | ⟨e1, e2⟩
-  · subst e1; subst e2; exact h31'
-  · intro v hv hv1
-    rw [h31' v hv hv1, e1, e2]
-    exact or_comm
-
 theorem lin212C7_core_V₁ (h28c : Lin28CondStatement) (hb : Smith1981Below (Nat.card G))
     (hc : Ctx M Q Z B) (hS : LinSetup M Q Z B n V₁ V₂) (hn : 3 ≤ n) (hs : Sit M Q Z X x)
     {A : Subgroup G} (hA : IsZConjugate Z A) (hAQ : A ≤ Q) (hAX : A ≤ QB X) (hAV : A ≤ V₁)
@@ -42,11 +32,11 @@ theorem lin212C7_core_V₁ (h28c : Lin28CondStatement) (hb : Smith1981Below (Nat
   obtain ⟨-, htr⟩ := LinSetup.transv_of_conj hc hS hn hcA
   obtain ⟨hd₁, hd₂, hAc⟩ := htr x hxLB hs.notQ
   obtain ⟨hcn₁, hcn₂⟩ := LinSetup.conj_eq_of_le_V₁ hc hS hn hcA hAV hxLB
-  have hxn₁ : x ∈ Subgroup.normalizer (V₁ : Set G) := conjSubgroup_eq_self_iff.mp hcn₁
-  have hxn₂ : x ∈ Subgroup.normalizer (V₂ : Set G) := conjSubgroup_eq_self_iff.mp hcn₂
+  have hxn₁ : x ∈ Subgroup.normalizer (V₁ : Set G) := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hcn₁
+  have hxn₂ : x ∈ Subgroup.normalizer (V₂ : Set G) := LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hcn₂
   have hxLgen : x ∈ Lgen M (LB M Q B) := LinSetup.LB_le_Lgen_of_le_V₁ hc hS hn hcA hAV hxLB
   have hQL : Q ≤ Lgen M (LB M Q B) :=
-    (le_sup_left : Q ≤ Q ⊔ (QB B ⊓ M)).trans (le_Lgen_self M (LB M Q B))
+    (le_sup_left : Q ≤ Q ⊔ (QB B ⊓ M)).trans (le_Lgen_aux M (LB M Q B))
   obtain ⟨R⟩ := exists_restModel hc hS hn
   have hx_inv : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx2
   have hqM : q ∈ M := H.Q_normal.1 hq
@@ -127,7 +117,7 @@ theorem lin212C7_core_V₁ (h28c : Lin28CondStatement) (hb : Smith1981Below (Nat
     (R.M₀.mem_img_iff R.ZV₁ hd.1).mp (by rw [hdb]; exact (R.memW₁ b).mp hbW₁)
   have hdZ : d ∉ Z := fun h => hb0 (by rw [← hdb]; exact (R.M₀.π_ker d hd.1).mpr h)
   have hd1 : d ≠ 1 := fun h => hdZ (h ▸ Z.one_mem)
-  have hdcl : InZClass Z d := (p31_of hb hc hS hn d hd.1 hd1).mpr (Or.inl hdV₁)
+  have hdcl : InZClass Z d := (p31_modules hb hc hS hn d hd.1 hd1).mpr (Or.inl hdV₁)
   obtain ⟨g₁, z₁, hz₁, -, hdz⟩ := hdcl
   obtain ⟨g', hg'Q, hdg'⟩ := stroth_2_6 H hd.1 hdZ ⟨g₁, z₁, hz₁, hdz⟩
   have hA'' : IsZConjugate Z (conjSubgroup g' Z) := ⟨g', rfl⟩

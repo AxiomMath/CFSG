@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6G.C632d
 public import CFSG.LocalAnalysis.UniquenessCase.UC6N588C4
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -58,14 +60,6 @@ theorem L_perfect_of_simple (h620 : m.C620) (hL1 : IsSimpleGroup ↥m.L) : ⁅m.
     · exact h
   exact commutator_self_eq_of_perfect htop
 
-private theorem L_not_le_M_n588 (h619 : m.C619) : ¬ m.L ≤ m.M := by
-  intro hLM
-  apply m.hZ.not_le
-  have : m.H ≤ m.M := by
-    rw [h619]
-    exact sup_le hLM inf_le_right
-  exact this
-
 theorem five_le_r (hr3 : m.r ≠ 3) : 5 ≤ m.r := by
   have h2 := m.hr.two_le
   have hr2 : m.r ≠ 2 := m.d.odd
@@ -80,7 +74,7 @@ theorem L_GL_trivial (h620 : m.C620) (hL1 : IsSimpleGroup ↥m.L)
       ∀ f : ↥m.L →* (GL (Fin d) (ZMod q)) ⧸ center (GL (Fin d) (ZMod q)), f = 1)
     {q : ℕ} (hq : q.Prime) (hqr : q ≠ m.r) :
     ∀ d ≤ 6, ∀ f : ↥m.L →* GL (Fin d) (ZMod q), f = 1 := fun d hd f =>
-  N588.eq_one_of_forall_PGL (N588.commutator_eq_top_of_perfect (m.L_perfect_of_simple h620 hL1))
+  N588.eq_one_of_forall_PGL (commutator_top_of_perfect (m.L_perfect_of_simple h620 hL1))
     (hL3 q hq hqr d hd) f
 
 theorem rCore_le_M {N : Subgroup G} (hEN : m.E ≤ N) : rCore m.r N ≤ m.M := by
@@ -111,7 +105,7 @@ theorem rCore_le_M {N : Subgroup G} (hEN : m.E ≤ N) : rCore m.r N ≤ m.M := b
     exact m.hr.one_lt.ne' h1
   exact (Subgroup.centralizer_le_normalizer _).trans
     ((CFSG.RankThreeCoreUniqueness.Helpers.gamma_normalizer_le 1 m.r m.E _ (map_subtype_le _)
-      (one_le_pRank_of_ne_bot m.hr hBp hBne)).trans m.d.E_gamma)
+      (RankThreeTheoremC.SmallRankE3.n4_one_le_pRank_of_ne_bot m.hr hBp hBne)).trans m.d.E_gamma)
 
 theorem pCore_two_rCore_eq_bot (h619 : m.C619) {N : Subgroup G} (hN : m.A ⊔ m.L ≤ N) :
     (CFSG.pCore 2 ↥(rCore m.r N)).map (rCore m.r N).subtype = ⊥ := by
@@ -124,10 +118,10 @@ theorem pCore_two_rCore_eq_bot (h619 : m.C619) {N : Subgroup G} (hN : m.A ⊔ m.
   have hloc : IsTwoLocal (normalizer (((CFSG.pCore 2 ↥(rCore m.r N)).map
       (rCore m.r N).subtype : Subgroup G) : Set G)) := ⟨_, hT, hTp, rfl⟩
   have hEM : m.E ≤ m.M := fun x hx => m.R_le_M (m.E_le_R hx)
-  have hE2 : 2 ≤ CFSG.Open.pRank m.r m.E := le_pRank_of_elemAbelian m.hr le_rfl m.d.E_el m.d.E_card
+  have hE2 : 2 ≤ CFSG.Open.pRank m.r m.E := GLTheoremA.S11.y10xE_le_pRank m.hr le_rfl m.d.E_el m.d.E_card
   have hle := m.hC m.r m.hr m.d.odd m.E hEM (IsElemAbelian.isPGroup m.d.E_el) hE2 m.d.E_gamma _
     hloc ((m.E_le_A.trans le_sup_left).trans (hN.trans hNT))
-  exact L_not_le_M_n588 m h619 ((le_sup_right.trans hN).trans (hNT.trans hle))
+  exact L_not_le_M m h619 ((le_sup_right.trans hN).trans (hNT.trans hle))
 
 theorem pRank_rCore_le_three (h619 : m.C619) {N : Subgroup G} (hN : m.A ⊔ m.L ≤ N) {q : ℕ}
     (hq : q.Prime) (hq2 : q ≠ 2) : CFSG.Open.pRank q (rCore m.r N) ≤ 3 := by
@@ -157,7 +151,7 @@ theorem pRank_rCore_le_three (h619 : m.C619) {N : Subgroup G} (hN : m.A ⊔ m.L 
       have hON : rCore m.r N ⊔ m.L ≤ normalizer ((rCore m.r N : Subgroup G) : Set G) :=
         sup_le Subgroup.le_normalizer ((le_sup_right.trans hN).trans (le_normalizer_rCore m.r N))
       have hfr := frattini_of_isSylowOf le_sup_left hON hQsyl
-      apply L_not_le_M_n588 m h619
+      apply L_not_le_M m h619
       calc m.L ≤ rCore m.r N ⊔ m.L := le_sup_right
         _ = _ := hfr
         _ ≤ m.M := sup_le hOM (inf_le_right.trans hNQ)

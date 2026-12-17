@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.WeakClosure81.W18ASNineOrthPlus
 public import CFSG.CharacterTheory.Semidihedral.CyclicPairFrattini
 public import CFSG.Quasithin.Background.B5FinSp
 public import CFSG.Quasithin.Vol2.Ch9L34Gam
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.RankThree.PartOne.K159.Klein
 
 public section
 
@@ -36,7 +38,7 @@ theorem rank_toMatrix_sub_one {κ V : Type} [Fintype κ] [DecidableEq κ] [AddCo
 theorem rank_sub_one_eq_finrank {ι : Type} [Fintype ι] [DecidableEq ι] (A : Matrix ι ι K) :
     (A - 1).rank = Module.finrank K (LinearMap.range (Matrix.toLin' A - LinearMap.id)) := by
   rw [← rank_toMatrix_sub_one (Pi.basisFun K ι), LinearMap.toMatrix_eq_toMatrix',
-    LinearMap.toMatrix'_toLin']
+    Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
 
 theorem rank_sub_one_eq_one_of_transvection {ι : Type} [Fintype ι] [DecidableEq ι]
     {A : Matrix ι ι K} (β : (ι → K) →ₗ[K] K) {v : ι → K} (hA : ∀ x, A *ᵥ x = x + β x • v)
@@ -44,11 +46,11 @@ theorem rank_sub_one_eq_one_of_transvection {ι : Type} [Fintype ι] [DecidableE
   have hr : LinearMap.range (Matrix.toLin' A - LinearMap.id) = K ∙ v := by
     apply le_antisymm
     · rintro _ ⟨x, rfl⟩
-      rw [LinearMap.sub_apply, Matrix.toLin'_apply, hA, LinearMap.id_apply, add_sub_cancel_left]
+      rw [LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hA, LinearMap.id_apply, add_sub_cancel_left]
       exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self v)
     · rw [Submodule.span_le, Set.singleton_subset_iff]
       refine ⟨(β x₀)⁻¹ • x₀, ?_⟩
-      rw [LinearMap.sub_apply, Matrix.toLin'_apply, hA, LinearMap.id_apply, add_sub_cancel_left,
+      rw [LinearMap.sub_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply, hA, LinearMap.id_apply, add_sub_cancel_left,
         map_smul, smul_eq_mul, inv_mul_cancel₀ hx₀, one_smul]
   rw [rank_sub_one_eq_finrank, hr, finrank_span_singleton hv]
 
@@ -71,7 +73,7 @@ private theorem glMatrixEquiv_symm_apply (A : GL ι K) (v : ι → K) :
 private theorem glMatrixEquiv_symm_toLin (A : GL ι K) :
     (((mclt_glMatrixEquiv (Pi.basisFun K ι)).symm A : LinearMap.GeneralLinearGroup K (ι → K)) :
       (ι → K) →ₗ[K] (ι → K)) = Matrix.toLin' (A : Matrix ι ι K) :=
-  LinearMap.ext fun v => by rw [glMatrixEquiv_symm_apply, Matrix.toLin'_apply]
+  LinearMap.ext fun v => by rw [glMatrixEquiv_symm_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply]
 
 private theorem rank_toMatrix_glMatrixEquiv_symm {κ : Type} [Fintype κ] [DecidableEq κ]
     (b : Module.Basis κ K (ι → K)) (A : GL ι K) :
@@ -146,19 +148,19 @@ theorem exists_fischerSp_equiv_statedSp {m : ℕ}
     rw [MulEquiv.eq_symm_apply]
     exact congrArg Subtype.val (e₁.apply_symm_apply g)
   have hiso : (bilinIsometryGroup b).map (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2)
-      (Fin (2 * m') → ZMod 2)).toMonoidHom = LinearMap.BilinForm.isometryGroup b := by
+      (Fin (2 * m') → ZMod 2)).toMonoidHom = LinearMap.isometryGroup b := by
     ext e
     constructor
     · rintro ⟨g, hg, rfl⟩
-      rw [LinearMap.BilinForm.mem_isometryGroup_iff]
+      rw [LinearMap.mem_isometryGroup_iff]
       exact mem_bilinIsometryGroup.mp hg
     · intro he
       refine ⟨(LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) _).symm e, ?_,
         (LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) _).apply_symm_apply e⟩
       refine mem_bilinIsometryGroup.mpr ?_
-      rw [LinearMap.BilinForm.mem_isometryGroup_iff] at he
+      rw [LinearMap.mem_isometryGroup_iff] at he
       exact he
-  let e₂ : ↥(bilinIsometryGroup b) ≃* ↥(LinearMap.BilinForm.isometryGroup b) :=
+  let e₂ : ↥(bilinIsometryGroup b) ≃* ↥(LinearMap.isometryGroup b) :=
     ((LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) (Fin (2 * m') → ZMod 2)).subgroupMap
       (bilinIsometryGroup b)).trans (MulEquiv.subgroupCongr hiso)
   refine ⟨((e₁.symm.trans e₂).trans
@@ -232,56 +234,6 @@ theorem oddTranspFactors_orthogonalMinus_zmod_two {k : ℕ} (hk : 2 ≤ k) :
     exact OddTranspFactors.of_statedProj _ (OddTranspFactors.of_statedClassicalModel hM
       (Or.inr (Or.inl ⟨k + 1, 1, Or.inr (Or.inr (Or.inr (Or.inl (Or.inl ⟨by decide, hM⟩))))⟩)))
 
-private theorem quadMinus_reindex {V : Type} [AddCommGroup V] [Module (ZMod 2) V] (k : ℕ)
-    (b : Module.Basis (GLAMinusIdx (k - 1)) (ZMod 2) V) (v : V) :
-    GLAQMinus (k - 1) (1 : ZMod 2) 1 (b.equivFun v) =
-      StatedQuadMinus k (ZMod 2) 1 1
-        ((b.reindex (Equiv.sumAssoc (Fin (k - 1)) (Fin (k - 1)) (Fin 2))).equivFun v) := by
-  set e : (Fin (k - 1) ⊕ Fin (k - 1)) ⊕ Fin 2 ≃ Fin (k - 1) ⊕ (Fin (k - 1) ⊕ Fin 2) :=
-    Equiv.sumAssoc (Fin (k - 1)) (Fin (k - 1)) (Fin 2) with he
-  set w : (Fin (k - 1) ⊕ Fin (k - 1)) ⊕ Fin 2 → ZMod 2 := b.equivFun v with hw
-  have hw' : (b.reindex e).equivFun v = w ∘ e.symm := by
-    funext x
-    simp only [hw, Function.comp_apply, Module.Basis.equivFun_apply,
-      Module.Basis.repr_reindex_apply]
-  rw [hw']
-  change (∑ i : Fin (k - 1), w (Sum.inl (Sum.inl i)) * w (Sum.inl (Sum.inr i))) +
-      w (Sum.inr 0) ^ 2 + 1 * w (Sum.inr 0) * w (Sum.inr 1) + 1 * w (Sum.inr 1) ^ 2 =
-    (∑ i : Fin (k - 1), (w ∘ e.symm) (Sum.inl i) * (w ∘ e.symm) (Sum.inr (Sum.inl i))) +
-      (w ∘ e.symm) (Sum.inr (Sum.inr 0)) ^ 2 +
-      1 * (w ∘ e.symm) (Sum.inr (Sum.inr 0)) * (w ∘ e.symm) (Sum.inr (Sum.inr 1)) +
-      1 * (w ∘ e.symm) (Sum.inr (Sum.inr 1)) ^ 2
-  simp only [he, Function.comp_apply, Equiv.sumAssoc_symm_apply_inl,
-    Equiv.sumAssoc_symm_apply_inr_inl, Equiv.sumAssoc_symm_apply_inr_inr]
-
-private theorem plus_singular {V : Type} [AddCommGroup V] [Module (ZMod 2) V] (k : ℕ)
-    (b : Module.Basis (Fin k ⊕ Fin k) (ZMod 2) V) (Q : QuadraticForm (ZMod 2) V)
-    (hb : ∀ v, Q v = GLAQPlus (ZMod 2) k (b.equivFun v)) :
-    Module.finrank (ZMod 2)
-        (Submodule.span (ZMod 2) (Set.range fun i : Fin k => b (Sum.inl i))) = k ∧
-      ∀ u ∈ Submodule.span (ZMod 2) (Set.range fun i : Fin k => b (Sum.inl i)), Q u = 0 := by
-  have hli : LinearIndependent (ZMod 2) (fun i : Fin k => b (Sum.inl i)) :=
-    b.linearIndependent.comp (fun i : Fin k => Sum.inl i) Sum.inl_injective
-  refine ⟨?_, ?_⟩
-  · rw [finrank_span_eq_card hli, Fintype.card_fin]
-  · intro u hu
-    have hsupp : ((b.repr u).support : Set (Fin k ⊕ Fin k)) ⊆
-        Set.range (fun i : Fin k => Sum.inl i) := by
-      have hu' : u ∈ Submodule.span (ZMod 2)
-          (b '' Set.range (fun i : Fin k => Sum.inl i)) := by
-        simpa only [Set.range_comp'] using hu
-      exact (b.mem_span_image).1 hu'
-    have hzero : ∀ j : Fin k, b.equivFun u (Sum.inr j) = 0 := by
-      intro j
-      have hmem : Sum.inr j ∉ (b.repr u).support := by
-        intro hmem
-        obtain ⟨i, hi⟩ := hsupp hmem
-        exact Sum.inl_ne_inr hi
-      simpa only [Module.Basis.equivFun_apply] using Finsupp.notMem_support_iff.mp hmem
-    rw [hb u]
-    change (∑ i : Fin k, b.equivFun u (Sum.inl i) * b.equivFun u (Sum.inr i)) = 0
-    exact Finset.sum_eq_zero fun i _ => by rw [hzero i, mul_zero]
-
 theorem exists_fischerOrth_equiv {m : ℕ} (hm : 2 ≤ m)
     (Q : QuadraticForm (ZMod 2) (Fin (2 * m) → ZMod 2))
     (hnd : ∀ x, (∀ y, QuadraticMap.polar Q x y = 0) → x = 0)
@@ -303,7 +255,7 @@ theorem exists_fischerOrth_equiv {m : ℕ} (hm : 2 ≤ m)
           (((g : GL (Fin (2 * m)) (ZMod 2)) : Matrix (Fin (2 * m)) (Fin (2 * m)) (ZMod 2)) -
             1).rank := by
   have hQ : (QuadraticMap.polarBilin Q).Nondegenerate :=
-    CFSG.LieType.Universal.Spin.nondegenerate_polarBilin_of_forall hnd
+    nondegenerate_polarBilin hnd
   have hdim : Module.finrank (ZMod 2) (Fin (2 * m) → ZMod 2) = 2 * m :=
     Module.finrank_fin_fun _
   set G := (TauCeti.QuadraticMap.orthogonalGroup Q).comap

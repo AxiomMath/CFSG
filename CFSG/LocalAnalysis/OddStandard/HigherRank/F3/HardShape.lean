@@ -5,6 +5,7 @@ public import CFSG.Blueprint.LieModelAPI
 public import CFSG.Models.Blueprint
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitSchur
 public import CFSG.CharacterTheory.Burnside
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -54,7 +55,7 @@ private lemma false_of_slTwoThree {J : Type} [Group J]
   have : Group.IsSolvable SL(2, ZMod 3) := by
     refine CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow
       (p := 2) (q := 3) (a := 3) (b := 1) Nat.prime_two Nat.prime_three (by norm_num) ?_
-    rw [← Nat.card_eq_fintype_card, card_specialLinearGroup_two_zmod_three]
+    rw [← Nat.card_eq_fintype_card, sl23_card]
     norm_num
   have : Group.IsSolvable (J ⧸ pPrimeCore 2 J) :=
     Group.isSolvable_of_isSolvable_injective (f := e.toMonoidHom) e.injective

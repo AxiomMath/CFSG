@@ -210,7 +210,7 @@ theorem innGoodAt_statedProj_sp {p r ℓ f : ℕ} {K : Type} [Field K] [Finite K
 theorem lieInnGood_symplectic : LieInnGood isSymplecticIdx := by
   intro d p hp hp2 hpc h3 h5 hd
   obtain ⟨r, hr, hne, hcard, ⟨e⟩⟩ := exists_mulEquiv_statedProj_of_isSymplecticIdx hd
-  have : Finite ↥d.fixedField := CFSG.QuasithinUnique.SQTK.finite_validIndex_fixedField d
+  have : Finite ↥d.fixedField := TauCeti.ValidLieTypeIndex.instFiniteSubtypeClosureMemSubfieldFixedField d
   have hℓ : d.characteristic.Prime := d.characteristic_prime
   have hf : 1 ≤ d.fieldExponent := d.fieldExponent_pos
   have hK : Nat.card ↥d.fixedField = d.characteristic ^ d.fieldExponent := by

@@ -238,7 +238,7 @@ public theorem secondCase_linear_omega_equality_index
   have hrelU : (normalizerIn c.U od.A).relIndex c.U = 1 := by
     rw [Subgroup.relIndex_eq_one]
     intro u hu
-    exact ⟨hu, le_normalizer_of_isNormalIn hAnormalU hu⟩
+    exact ⟨hu, le_normalizer_of_isNormalIn_local hAnormalU hu⟩
   have hpod : Odd od.p := by
     have hFleFU : od.F ≤ c.FU := by
       intro x hx

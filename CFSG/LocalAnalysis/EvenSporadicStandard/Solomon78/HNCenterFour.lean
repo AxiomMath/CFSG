@@ -76,7 +76,7 @@ theorem centerInvAt_t4J :
     CenterInvAt t4J := by
   intro z _ hzc
   have hspec := fun {k : ℕ} (hk : k < 800) =>
-    hnFixCheck_spec Certificates.certificate25670 hk
+    hnFixCheck_spec CertificateChecks.Batch25670.hnFixCheck_0 hk
   let ι : Subgroup.centralizer ({t4J} : Set JH) →* C4 :=
     (jR.comp (Subgroup.centralizer ({t4J} : Set JH)).subtype).codRestrict C4
       (fun g => jR_mem_C4 g.2)

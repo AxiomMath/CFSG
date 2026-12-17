@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.AschTight.Sec7L76B
 public import CFSG.ClassicalInvolution.AschTight.Sec7Key
 public import CFSG.ClassicalInvolution.AschTight.Sec7L76A
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -13,18 +14,10 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 
 variable {G : Type} [Group G] [Finite G] {p f : ℕ} [Fact p.Prime] {Ω : Set (Subgroup G)}
 
-theorem conjSub_iSup_eq_of_forall_mem {η : Set (Subgroup G)} {x : G}
-    (h : ∀ U ∈ η, conjSub x U ∈ η) : conjSub x (⨆ U ∈ η, U) = ⨆ U ∈ η, U := by
-  refine conjSub_eq_of_le_self ?_
-  rw [conjSub_le_iff]
-  refine iSup₂_le fun U hU => ?_
-  rw [← conjSub_le_iff]
-  exact le_iSup₂_of_le (f := fun V (_ : V ∈ η) => V) _ (h U hU) le_rfl
-
 theorem two_of_sylow (hΩ : ConjInvariant Ω) {S S' : Sylow 2 G}
     (h2 : ∀ K ∈ Ω, 2 < Nat.card ↥(K ⊓ (S : Subgroup G)) → K ⊓ (S : Subgroup G) ∈ RSet Ω) :
     ∀ K ∈ Ω, 2 < Nat.card ↥(K ⊓ (S' : Subgroup G)) → K ⊓ (S' : Subgroup G) ∈ RSet Ω := by
-  obtain ⟨k, hk⟩ := exists_conjSub_eq_of_sylow S S'
+  obtain ⟨k, hk⟩ := AscP1Nine3.exists_conjSub_eq_sylow S S'
   intro K hK hKS
   have e : K ⊓ (S' : Subgroup G) = conjSub k (conjSub k⁻¹ K ⊓ (S : Subgroup G)) := by
     rw [conjSub_inf, conjSub_conjSub_inv, hk]
@@ -46,9 +39,9 @@ theorem commutator_mem_of_two (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) (h611 : 
   have hηW : ∀ V ∈ η, V ≤ W := fun V hV =>
     hWη ▸ le_iSup₂_of_le (f := fun V (_ : V ∈ η) => V) V hV le_rfl
   obtain ⟨S₁, hS₁⟩ :=
-    (IsPGroup.to_sup_of_normal_right' (isPGroup_of_mem_RSet hR.1) hW2 hR.2).exists_le_sylow
+    (IsPGroup.to_sup_of_normal_right' (isPGroup_of_mem_rSet hR.1) hW2 hR.2).exists_le_sylow
   obtain ⟨S₂, hS₂⟩ :=
-    (IsPGroup.to_sup_of_normal_right' (isPGroup_of_mem_RSet hT.1) hW2 hT.2).exists_le_sylow
+    (IsPGroup.to_sup_of_normal_right' (isPGroup_of_mem_rSet hT.1) hW2 hT.2).exists_le_sylow
   obtain ⟨J, hJ, hTJ⟩ := exists_isSylow2In_of_mem_RSet hT.1
   have h8 := hΩ.eight_le_of_mem_RSet hp hT.1
   have hJS₂ : 2 < Nat.card ↥(J ⊓ (S₂ : Subgroup G)) := by
@@ -68,7 +61,7 @@ theorem commutator_mem_of_two (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) (h611 : 
   have hT₁D : J ⊓ (S₁ : Subgroup G) ∈ DSet Ω W := by
     refine ⟨hT₁, fun x hx => ?_⟩
     rw [mem_normalizer_iff_conjSub_eq, hWη]
-    exact conjSub_iSup_eq_of_forall_mem (h610 S₁ η hη (fun V hV => (hηW V hV).trans hWS₁) _ hT₁
+    exact S1911.conjSub_iSup_eq (h610 S₁ η hη (fun V hV => (hηW V hV).trans hWS₁) _ hT₁
       inf_le_right x hx)
   have hkT := hkey W ⟨η, hη, hWη⟩ _ hT₁D T hT J hJ inf_le_left hTJ.1
   have hRT₁ : ∀ t₁ ∈ J ⊓ (S₁ : Subgroup G), r * t₁ * r⁻¹ * t₁⁻¹ ∈ W := by
@@ -98,18 +91,18 @@ theorem commutator_mem_of_two (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω) (h611 : 
       refine ⟨hNW (hT₁D.2 ht₁), fun y hy => ?_⟩
       rw [Set.mem_singleton_iff] at hy
       subst hy
-      exact comm_mem_symm ((le_sup_left : W ≤ W ⊔ OCW W) (hRT₁ t₁ ht₁))
+      exact comm_mem_swap ((le_sup_left : W ≤ W ⊔ OCW W) (hRT₁ t₁ ht₁))
     · intro w hw
       refine ⟨hNW (Subgroup.le_normalizer hw), fun y hy => ?_⟩
       rw [Set.mem_singleton_iff] at hy
       subst hy
-      exact (le_sup_left : W ≤ W ⊔ OCW W) (comm_mem_of_left_mem hw (hR.2 hr))
+      exact (le_sup_left : W ≤ W ⊔ OCW W) (comm_mem_of_mem hw (hR.2 hr))
     · intro x hx
       refine ⟨hNW (OCW_le_normalizer W hx), fun y hy => ?_⟩
       rw [Set.mem_singleton_iff] at hy
       subst hy
-      exact comm_mem_of_left_mem ((le_sup_right : OCW W ≤ W ⊔ OCW W) hx) hrN
-  exact comm_mem_symm ((hle (hkT ht)).2 r rfl)
+      exact comm_mem_of_mem ((le_sup_right : OCW W ≤ W ⊔ OCW W) hx) hrN
+  exact comm_mem_swap ((hle (hkT ht)).2 r rfl)
 
 theorem isMulCommutative_muGroup_of_two (hp : p ≠ 2) (hΩ : HypOmegaMod p f Ω)
     (h611 : EtaMeets Ω) (h610 : EtaActsR Ω) (h67 : RCommute Ω) (hkey : KeyOn Ω)

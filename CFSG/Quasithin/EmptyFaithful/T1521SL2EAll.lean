@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.T1521SL2EWreath
 public import CFSG.Quasithin.Background.C2A3Orbits
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2Basic
 public import CFSG.LocalAnalysis.ComponentInitial.LocalComponents
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.BenderInterfaces_2
 
 public section
 
@@ -15,20 +16,14 @@ open scoped MatrixGroups
 
 variable {G : Type} [Group G]
 
-theorem isComponentIn_of_isComponentOf' {L X : Subgroup G} (h : IsComponentOf L X) :
-    IsComponentIn L X := by
-  have h1 := CFSG.Assembly.isComponentOf_iff_open.mpr h
-  exact ⟨h.1, (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf h.1).1
-    h1⟩
-
 variable [Finite G]
 
 theorem commutator_conjByElt_eq_bot {X L : Subgroup G} {t : G} (hc : IsComponentOf L X)
     (htX : t ∈ X) (htn : t ∉ Subgroup.normalizer (L : Set G)) : ⁅L, conjByElt t L⁆ = ⊥ := by
-  have hL := isComponentIn_of_isComponentOf' hc
+  have hL := isComponentIn_of_isComponentOf_aux hc
   have hL' : IsComponentIn (conjByElt t L) X := Unc25G2.isComponentIn_map_conj hL htX
   refine (BenderBranch.eq_or_commute_of_isComponentIn hL hL').resolve_left fun h => htn ?_
-  exact mem_normalizer_of_conjByElt_eq h.symm
+  exact mem_normalizer_of_conjByElt_eq_aux h.symm
 
 theorem thompsonJ_le_innerPart_l2_wreath {X S L : Subgroup G} {n : ℕ} (hn : 3 ≤ n)
     (hL : IsPSL 2 2 n ↥L) (hc : IsComponentOf L X) (hSX : S ≤ X)

@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.GF2n.Tim78S43
 public import CFSG.RankThree.GF2n.Tim78S44Aux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -168,13 +171,13 @@ theorem le_Q_of_conj_T_centralizes (hCen : BenderCenterInput) (hU : UnitaryTwoGe
     calc c * a = g * ((g⁻¹ * c * g) * (g⁻¹ * a * g)) * g⁻¹ := by group
       _ = g * ((g⁻¹ * a * g) * (g⁻¹ * c * g)) * g⁻¹ := by rw [← h]
       _ = a * c := by group
-  have hTP : T ≤ Subgroup.normalizer (P : Set G) := le_normalizer_of_comm fun t ht p hp =>
+  have hTP : T ≤ Subgroup.normalizer (P : Set G) := shift_le_normalizer_of_comm fun t ht p hp =>
     (Subgroup.mem_centralizer_iff.mp (H.T_le_centralizer_P ht) p hp).symm
   refine H.le_Q_of_root hCen hU hBgM hEBg (hEP.trans H.P_le_Q) hE ?_
   intro c hcQ hcN a ha
   have hcQ' := hcQ
   rw [H.Q_eq_sup] at hcQ'
-  obtain ⟨p, hp, t, ht, rfl⟩ := exists_mul_of_mem_sup hTP hcQ'
+  obtain ⟨p, hp, t, ht, rfl⟩ := exists_mul_of_sup hTP hcQ'
   have htE : ∀ e ∈ E, t * e * t⁻¹ = e := fun e he => by
     have := Subgroup.mem_centralizer_iff.mp (H.T_le_centralizer_P ht) e (hEP he)
     calc t * e * t⁻¹ = (t * e) * t⁻¹ := rfl
@@ -271,7 +274,7 @@ theorem tim78_4_4 (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput) :
     have hne' : T ⊓ Tg ≠ ⊥ := by rwa [inf_comm]
     obtain ⟨b, hbD, hbB, hb1⟩ := H.exists_mem_B_of_normalizes H.T_le_Q H.B_le_T
       H.M_le_normalizer_T (inf_le_left : T ⊓ Tg ≤ T) hne'
-      (fun t ht => mem_normalizer_inf (Subgroup.le_normalizer ht) (hTNTg ht))
+      (fun t ht => ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer ht) (hTNTg ht))
     have : b ∈ B ⊓ Tg := ⟨hbB, hbD.2⟩
     rw [hBTg, Subgroup.mem_bot] at this
     exact hb1 this
@@ -287,7 +290,7 @@ theorem tim78_4_4 (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput) :
     have hQg : conjSubgroup g Q = Pg ⊔ Tg := by
       rw [H.Q_eq_sup]
       exact Subgroup.map_sup _ _ _
-    have hTgNPg : Tg ≤ Subgroup.normalizer (Pg : Set G) := le_normalizer_of_comm fun s hs a ha =>
+    have hTgNPg : Tg ≤ Subgroup.normalizer (Pg : Set G) := shift_le_normalizer_of_comm fun s hs a ha =>
       H.conj_T_le_centralizer_conj_P g s hs a ha
     have hBgNormal : ∀ m ∈ conjSubgroup g M, ∀ b ∈ Bg, m * b * m⁻¹ ∈ Bg := fun m hm b hb =>
       (Subgroup.mem_normalizer_iff.mp
@@ -317,7 +320,7 @@ theorem tim78_4_4 (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput) :
         rw [e]
         exact hBgNormal s' hs'M _ hw
       rw [hQg] at hs
-      obtain ⟨s₁, hs₁, s₂, hs₂, rfl⟩ := exists_mul_of_mem_sup hTgNPg hs
+      obtain ⟨s₁, hs₁, s₂, hs₂, rfl⟩ := exists_mul_of_sup hTgNPg hs
       have hs₁M : s₁ ∈ conjSubgroup g M := by
         rw [hPgdef, mem_conjSubgroup] at hs₁
         rw [mem_conjSubgroup]
@@ -363,7 +366,7 @@ theorem tim78_4_4 (hCen : BenderCenterInput) (hU : UnitaryTwoGenerationInput) :
     have hne' : T ⊓ Pg ≠ ⊥ := by rwa [inf_comm]
     obtain ⟨u, huD, huB, hu1⟩ := H.exists_mem_B_of_normalizes H.T_le_Q H.B_le_T
       H.M_le_normalizer_T (inf_le_left : T ⊓ Pg ≤ T) hne'
-      (fun t ht => mem_normalizer_inf (Subgroup.le_normalizer ht) (hTNPg ht))
+      (fun t ht => ABGLocalTools.mem_normalizer_inf (Subgroup.le_normalizer ht) (hTNPg ht))
     have huPg : u ∈ Pg := huD.2
     have hTgM : Tg ≤ M := fun s hs =>
       H.normalizer_eq_and_centralizer_le.2 u huB hu1

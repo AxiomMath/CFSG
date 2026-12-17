@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocL3NineE3
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -58,21 +59,6 @@ theorem torus_mem [Finite K] (D : Subgroup (MulAut (LinearFlag.projectiveSL 3 K)
     rw [hax, map_one, mul_one]
   rw [this, LinearFlag.conjAut_proj, slConj_diag3_of_diag u g hg]
 
-theorem exists_cube_root [Finite K] (hK : Nat.card K = 9) (c : Kˣ) : ∃ μ : Kˣ, μ ^ 3 = c := by
-  have : Fintype K := Fintype.ofFinite K
-  have hK' : Fintype.card K = 9 := by rw [Fintype.card_eq_nat_card]; exact hK
-  have hcard : Fintype.card Kˣ = 8 := by rw [Fintype.card_units, hK']
-  have hinj : Function.Injective (fun x : Kˣ => x ^ 3) := by
-    intro x y hxy
-    have h3 : (x / y) ^ 3 = 1 := by rw [div_pow]; simp only at hxy; rw [hxy]; exact div_self' _
-    have h8 : (x / y) ^ 8 = 1 := by rw [← hcard]; exact pow_card_eq_one
-    have h1 : x / y = 1 := by
-      have := pow_gcd_eq_one.2 ⟨h3, h8⟩
-      simpa using this
-    exact div_eq_one.1 h1
-  obtain ⟨μ, hμ⟩ := (Finite.injective_iff_surjective.1 hinj) c
-  exact ⟨μ, hμ⟩
-
 theorem exists_diag_sqrt [Finite K] (hK : Nat.card K = 9) (v : Fin 3 → Kˣ)
     (h1 : IsSquare ((v 0 : K) * v 1)) (h2 : IsSquare ((v 0 : K) * v 2)) :
     ∃ (p : Fin 3 → Kˣ) (lam : Kˣ), (∀ i, ((p i : Kˣ) : K) * p i = lam * v i) ∧ p 0 * p 1 * p 2 = 1 := by
@@ -83,7 +69,7 @@ theorem exists_diag_sqrt [Finite K] (hK : Nat.card K = 9) (v : Fin 3 → Kˣ)
   have hb0 : b ≠ 0 := by
     rintro rfl; simp at hb
   let p' : Fin 3 → Kˣ := ![v 0, Units.mk0 a ha0, Units.mk0 b hb0]
-  obtain ⟨μ, hμ⟩ := exists_cube_root hK (p' 0 * p' 1 * p' 2)⁻¹
+  obtain ⟨μ, hμ⟩ := ComponentClassification.CatFC.PSLSmallGraph3.exists_cube_root hK (p' 0 * p' 1 * p' 2)⁻¹
   refine ⟨fun i => μ * p' i, μ * μ * v 0, ?_, ?_⟩
   · intro i
     fin_cases i
@@ -233,19 +219,6 @@ theorem orth_mem [Finite K] (hK : Nat.card K = 9)
   rw [hx] at hback ⊢
   rw [hback]
   exact (gammaAct D.subtype).mul_mem ((gammaAct D.subtype).mul_mem ((gammaAct D.subtype).inv_mem hP) hy) hP
-
-theorem three_eq_zero_of_card_nine [Finite K] (hK : Nat.card K = 9) : (3 : K) = 0 := by
-  have : Fintype K := Fintype.ofFinite K
-  have hK' : Fintype.card K = 9 := by rw [Fintype.card_eq_nat_card]; exact hK
-  obtain ⟨n, hp, hq⟩ := FiniteField.card K (ringChar K)
-  have hdvd : ringChar K ∣ 9 := by
-    rw [← hK', hq]
-    exact dvd_pow_self _ (by exact n.pos.ne')
-  have h3 : ringChar K ∣ 3 ^ 2 := by simpa using hdvd
-  have : ringChar K = 3 := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).1 (hp.dvd_of_dvd_pow h3)
-  have h := CharP.cast_eq_zero K (ringChar K)
-  rw [this] at h
-  simpa using h
 
 section Word
 

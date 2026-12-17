@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight60FieldSylowOmega
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846b
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -23,27 +27,7 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22 (Bar2)
     s % 3 = 1 ∧ (∀ x ∈ (Q : Subgroup X), τ x = x ^ s) ∧
     τ ^ (3 ^ b) = 1 ∧ ∀ j : ℕ, τ ^ j ∈ inner X → 3 ^ b ∣ j
 
-private theorem omegaOne_le_self {G : Type*} [Group G] (q : ℕ) (K : Subgroup G) :
-    omegaOne q K ≤ K :=
-  (Subgroup.closure_le _).mpr fun _ hx => hx.1
-
-private theorem map_omegaOne {H H' : Type} [Group H] [Group H'] (f : H →* H')
-    {K : Subgroup H} (hf : Set.InjOn f K) (q : ℕ) :
-    (omegaOne q K).map f = omegaOne q (K.map f) := by
-  unfold omegaOne
-  rw [MonoidHom.map_closure]
-  congr 1
-  ext y
-  simp only [Set.mem_image, Set.mem_ofPred_eq, Subgroup.mem_map]
-  constructor
-  · rintro ⟨x, ⟨hxK, hxq⟩, rfl⟩
-    exact ⟨⟨x, hxK, rfl⟩, by rw [← map_pow, hxq, map_one]⟩
-  · rintro ⟨⟨x, hxK, rfl⟩, hy⟩
-    refine ⟨x, ⟨hxK, ?_⟩, rfl⟩
-    have h1 : f (x ^ q) = f 1 := by rw [map_pow, hy, map_one]
-    exact hf (K.pow_mem hxK q) K.one_mem h1
-
-private theorem mem_center_map_subtype_iff {M : Type*} [Group M] (R : Subgroup M)
+public theorem mem_center_map_subtype_iff {M : Type*} [Group M] (R : Subgroup M)
     {x : M} :
     x ∈ (Subgroup.center ↥R).map R.subtype ↔ x ∈ R ∧ ∀ r ∈ R, r * x = x * r := by
   constructor
@@ -73,31 +57,6 @@ private theorem conj_eq_conj_iff {H : Type*} [Group H] {a b : H} :
     have hc := Subgroup.mem_center_iff.mp h (b * x * b⁻¹)
     have ha : a * x * a⁻¹ = (a * b⁻¹) * (b * x * b⁻¹) * (a * b⁻¹)⁻¹ := by group
     rw [ha, ← hc]
-    group
-
-private theorem conj_conj {H : Type*} [Group H] (σ : MulAut H) (h : H) :
-    σ * MulAut.conj h * σ⁻¹ = MulAut.conj (σ h) := by
-  ext x
-  simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.inv_apply, map_mul, map_inv,
-    MulEquiv.apply_symm_apply]
-
-private theorem ker_conj {X : Type*} [Group X] :
-    MonoidHom.ker (MulAut.conj : X →* MulAut X) = Subgroup.center X := by
-  ext g
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro h x
-    have hx := congrFun (congrArg DFunLike.coe h) x
-    simp only [MulAut.conj_apply, MulAut.one_apply] at hx
-    have : g * x = x * g := by
-      have := congrArg (fun t : X => t * g) hx
-      simpa [mul_assoc] using this
-    exact this.symm
-  · intro h
-    ext x
-    rw [MulAut.conj_apply, MulAut.one_apply]
-    have := h x
-    rw [← this]
     group
 
 private theorem inf_center_eq_bot_of_isPGroup {X : Type*} [Group X] [Finite X] {p : ℕ}
@@ -192,7 +151,7 @@ theorem autOmegaCentral_of_fieldSylowData {X : Type} [Group X] [Finite X] {b : �
       (Nat.card_pos (α := ↥(inner X))).ne'
       (Nat.card_pos (α := ↥(Subgroup.center X))).ne'
     have h3 := congrArg (fun f : ℕ →₀ ℕ => f 3) hmul
-    simp only [Finsupp.add_apply] at h3
+    simp only [add_apply] at h3
     rw [← hcardX, hcenter3, add_zero] at h3
     exact h3.symm
   have hcardQbarSylow : Nat.card Qbar = 3 ^ (Nat.card (inner X)).factorization 3 := by
@@ -221,7 +180,7 @@ theorem autOmegaCentral_of_fieldSylowData {X : Type} [Group X] [Finite X] {b : �
   have hτbar : ∀ x ∈ Qbar, τ * x * τ⁻¹ = x ^ s := by
     intro x hx
     obtain ⟨a, ha, rfl⟩ := hx
-    rw [conj_conj τ a, hτ a ha, map_pow]
+    rw [Fischer.mul_conj_mul_inv τ a, hτ a ha, map_pow]
   let π : MulAut X →* Outer X := QuotientGroup.mk' (inner X)
   have hπorder : orderOf (π τ) = 3 ^ b := by
     refine Nat.dvd_antisymm ?_ ?_
@@ -248,7 +207,7 @@ theorem autOmegaCentral_of_fieldSylowData {X : Type} [Group X] [Finite X] {b : �
         (Nat.card_pos (α := Outer X)).ne'
         (Nat.card_pos (α := ↥(inner X))).ne'
       have h3 := congrArg (fun f : ℕ →₀ ℕ => f 3) hmul
-      simp only [Finsupp.add_apply] at h3
+      simp only [add_apply] at h3
       rw [← hA, hOutFactor] at h3
       exact h3
     have hright : (Nat.card Qbar * orderOf τ).factorization 3 =
@@ -257,7 +216,7 @@ theorem autOmegaCentral_of_fieldSylowData {X : Type} [Group X] [Finite X] {b : �
         (Nat.card_pos (α := ↥Qbar)).ne'
         (by rw [horder]; positivity : orderOf τ ≠ 0)
       have h3 := congrArg (fun f : ℕ →₀ ℕ => f 3) hmul
-      simp only [Finsupp.add_apply] at h3
+      simp only [add_apply] at h3
       have hQbarfac : (Nat.card Qbar).factorization 3 = (Nat.card (inner X)).factorization 3 := by
         rw [hcardQbarSylow]
         exact Nat.factorization_pow_self Nat.prime_three
@@ -391,7 +350,7 @@ theorem omegaOne_le_center_of_autOmegaCentral {G : Type} [Group G] [Finite G]
       rw [hcomm_aut]
       group
     have hconj2 : MulAut.conj (ρ m (xq : Bar2 L)) = MulAut.conj (xq : Bar2 L) := by
-      rw [(conj_conj (ρ m) (xq : Bar2 L)).symm, ← hρx_eq]
+      rw [(Fischer.mul_conj_mul_inv (ρ m) (xq : Bar2 L)).symm, ← hρx_eq]
       exact hconj
     have hcenter : ρ m (xq : Bar2 L) * (xq : Bar2 L)⁻¹ ∈ Subgroup.center (Bar2 L) :=
       conj_eq_conj_iff.mp hconj2
@@ -400,7 +359,7 @@ theorem omegaOne_le_center_of_autOmegaCentral {G : Type} [Group G] [Finite G]
     have hu : ρ m (xq : Bar2 L) = QuotientGroup.mk (⟨yG * x * yG⁻¹, hyxyl⟩ : ↥L) := by
       rw [CFSG.LocalAnalysis.UniquenessCase.UC6S846.rhoL_mk L m xq]
       exact congrArg QuotientGroup.mk (Subtype.ext
-        (CFSG.LocalAnalysis.UniquenessCase.UC6S846.rhoL_mk_coe L m xq))
+        (actN_mk_coe L m xq))
     let w : G := yG * x * yG⁻¹ * x⁻¹
     have hwL : w ∈ L := mul_mem hyxyl (inv_mem hxL)
     have hwP : w ∈ P := mul_mem (mul_mem (mul_mem hyP hxP) (inv_mem hyP)) (inv_mem hxP)

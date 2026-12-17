@@ -55,17 +55,10 @@ public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
 public import Certificates.Certificate1952
-public import Certificates.Certificate2261
-public import Certificates.Certificate2262
-public import Certificates.Certificate2263
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate2268
-public import Certificates.Certificate2269
-public import Certificates.Certificate2270
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 import CFSG.LocalAnalysis.StandardType.GGSecFiveBPermQTwoPlacement
 import CFSG.LocalAnalysis.StandardType.GGTypeANbrKappaBase
 import CFSG.LocalAnalysis.StandardType.GGClassicalCentralImageLabel
@@ -185,7 +178,7 @@ private theorem tableP_row_A_cases {p n f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
         · rwa [show n - 2 + 3 = n + 1 by omega] at hpdiv
       · exact Or.inr (Or.inr (Or.inl ⟨hr, h2n, hpdvd⟩))
     · exfalso
-      exact F4H4Lin.not_dvd_both hp hp2 hpf hrow2.1
+      exact not_dvd_both hp hp2 hpf hrow2.1
     · obtain ⟨⟨hn2, hf3⟩, hp7, hr8, hn1⟩ := hspec1
       have hn4 : n = 4 := by omega
       subst hn4
@@ -216,7 +209,7 @@ private theorem tableP_row_A_cases {p n f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
         ⟨rfl, by omega, by rw [hr0, hn]⟩))))
     · exfalso
-      exact F4H4Lin.not_dvd_both hp hp2 hpf hrow2.1
+      exact not_dvd_both hp hp2 hpf hrow2.1
   case E7 =>
     obtain ⟨-, -, hn6, hr0, hn⟩ := h
     exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr (Or.inl
@@ -242,7 +235,7 @@ private theorem tableP_row_D3_cases {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     rw [hr, hn]
   case twD =>
     exfalso
-    exact F4H4Lin.not_dvd_both hp hp2 hpf h.1
+    exact not_dvd_both hp hp2 hpf h.1
   all_goals omega
 
 theorem ggSecFiveBPermLin_not_psl64 {G : Type} [Group G] [Finite G] {J K : Subgroup G}
@@ -323,7 +316,7 @@ theorem ggSecFiveBPermLin_label_K
       rcases F4H4Lin.halfSplit_A rfl hHS₀ with hsub | ⟨ha1, hp3⟩ |
         ⟨hr5, ha2, hc, hp5⟩ | ⟨hr8, ha1, hp7⟩
       · exfalso
-        exact F4H4Lin.not_dvd_both hp hp2 hsub hpdiv
+        exact not_dvd_both hp hp2 hsub hpdiv
       · have ha1' : a = 1 := ha1
         have hf2 : f = 2 := by rw [← h2a, ha1']
         have hlab1 : labX = ⟨.A, rX, 1⟩ := by
@@ -369,7 +362,7 @@ theorem ggSecFiveBPermLin_label_K
           subst h1eq
           exact (killA (by omega) hX hΛX (by omega)).elim
         · obtain ⟨hr, h2n, hpdvd⟩ := h2
-          exact extCase labX.rank labX.n (F4H4Lin.label_eq htagX rfl rfl) h2n hpdvd hr
+          exact extCase labX.rank labX.n (gnhs_lab_eq htagX rfl rfl) h2n hpdvd hr
         · obtain ⟨hn4, hf3, hp7, hXeq⟩ := h3
           subst hXeq
           subst hn4
@@ -423,7 +416,7 @@ theorem ggSecFiveBPermLin_label_K
           exact hp.not_dvd_one (by simpa using hpdiv)
         refine Or.inr (Or.inr (Or.inr (Or.inr ⟨hn4, ?_⟩)))
         refine ⟨labX.n, h2n.symm, ha2, hpdiv, ?_⟩
-        exact F4H4Lin.label_eq htwA hr5 rfl
+        exact gnhs_lab_eq htwA hr5 rfl
     exact ⟨labX, hX, hpred⟩
   · subst hn5
     exfalso
@@ -453,7 +446,7 @@ theorem ggSecFiveBPermLinNbrLabelInput_of_tableP (hRig : GGLabelRigidInput)
     GGSecFiveBPermLinNbrLabelInput := by
   intro G _ _ p B Bs x L D J 𝒦 hR _ n _ _ hn eta _ hLA _ _ f hf hlab K hK𝒦 i0 hKA
   obtain ⟨lab, -, ⟨⟨htag, hrank, hpf⟩, hlabn⟩, hlabL, -⟩ := hlab.exists_label_eq
-  obtain rfl : lab = ⟨.A, n - 1, f⟩ := F4H4Lin.label_eq htag hrank hlabn
+  obtain rfl : lab = ⟨.A, n - 1, f⟩ := gnhs_lab_eq htag hrank hlabn
   obtain ⟨ψ, hψker, hψrange⟩ := exists_sl_centralImage_of_hasLabel hlab.1 hn hf hlabL
   obtain ⟨σJ, hσ, hσJ, hJ, hpJ⟩ :=
     ggSecFiveBPermLin_J_chart hMp hR hn eta hLA hf hpf hψker hψrange hK𝒦 hKA

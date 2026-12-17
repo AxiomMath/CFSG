@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineLFourRankA8
 public import CFSG.LocalAnalysis.SeitzReduction.SporadicRefineLFourFixed
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.In23ExamKHS
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneCatSL2Small
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -21,7 +23,7 @@ theorem hs_card_lt_of_mul_self
   have h : QuasithinUnique.Lin2.RankCert.ElemAbelianLt S 32 :=
     QuasithinUnique.Lin2.RankCert.ElemAbelianLt.of_mulEquiv (Y := NativeSporadic.HS) e
       QuasithinUnique.Lin2.hs_native_rank'
-  refine h E ⟨⟨⟨fun a b => Subtype.ext (mul_comm_of_mul_self hE a.2 b.2)⟩⟩, fun x hx => ?_⟩
+  refine h E ⟨⟨⟨fun a b => Subtype.ext (comm_of_sq hE a.2 b.2)⟩⟩, fun x hx => ?_⟩
   rw [sq]
   exact hE x hx
 
@@ -31,7 +33,7 @@ theorem card_mulAut_dvd_of_lieModel_psl_four_two {X : Type} [Group X]
   have : Finite X := Finite.of_equiv _ φ.symm.toEquiv
   have hXc : Nat.card X = 20160 := by
     rw [Nat.card_congr φ.toEquiv]
-    exact card_alternatingGroup_eight
+    exact card_alt8
   have hZ : center X = ⊥ := by
     obtain ⟨eS⟩ := nonempty_equiv_SL_four_of_lieModel h
     exact center_eq_bot_of_mulEquiv_SL_four (Nat.card_zmod 2) eS

@@ -46,7 +46,7 @@ theorem Ctx.mem_normalizer_conj_LB_of_fix {hc : Ctx M Q Z B} {n : ℕ} {t : G}
   rw [e1]
   refine Subgroup.mul_mem _ ?_ (Subgroup.mem_sup_right (hZn _ hτM z hz))
   have huQ : u ∈ Q := hcC.le hu
-  have huV : u ∈ Vt M (LB M Q B) B Z t := sec39_conjB_le_Vt hm ht hu
+  have huV : u ∈ Vt M (LB M Q B) B Z t := aux_le_Vt hm ht hu
   have hw : M₀.π u ∈ imgSub M₀ (Vt M (LB M Q B) B Z t) hS :=
     mem_imgSub.mpr (M₀.pi_mem_img huV huQ)
   obtain ⟨s, hs'⟩ := (heB _).mp (M₀.pi_mem_img hu huQ)
@@ -92,7 +92,7 @@ theorem Ctx.Rt_le_of_mul_CN (h34 : Stroth34Statement) (ha : Stroth311aStatement)
     have hle : LB M Q B ≤ Rt M (LB M Q B) t := le_Rt (M := M) (LB M Q B) hs.mem
     rw [heq] at hle ⊢
     have hc1 : Nat.card (conjSubgroup m (LB M Q B)) = Nat.card (LB M Q B) :=
-      card_conjSubgroup m _
+      natCard_conjSubgroup m _
     exact (Subgroup.eq_of_le_of_card_ge hle hc1.le).symm
   have hfirst := ha G M Q Z (conjSubgroup m B) hcC n hsC.width hsC.n_gt hsC.noA2 hsC.gen t hsC.mem
     hsC.notQ hRC'

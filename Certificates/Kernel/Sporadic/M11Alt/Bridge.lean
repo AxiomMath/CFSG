@@ -2,9 +2,9 @@ module
 
 public import Certificates.Kernel.Sporadic.M11Alt.Check
 public import CFSG.Certificates.Kernel.Spor.M11Sound
-public import CFSG.Certificates.Kernel.Spor.M11ClassSound
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Sporadic.Schreier.M11Data
+import CFSG.Certificates.Kernel.Spor.PK.M11Class
 
 public section
 
@@ -27,7 +27,7 @@ theorem bY : CFSG.KS.M11.pairsBdd 44 Y = true := by quickRfl
 
 set_option maxRecDepth 100000 in
 theorem pairs : CFSG.KS.M11.pairCntL XL Y = 15840 := by
-  rw [CFSG.KS.M11Class.pairCntL_class cls, Nat.eq_of_beq_eq_true row]
+  rw [CFSG.KS.PK.pairCntL_class' cls, Nat.eq_of_beq_eq_true row]
   rfl
 
 set_option maxRecDepth 20000 in

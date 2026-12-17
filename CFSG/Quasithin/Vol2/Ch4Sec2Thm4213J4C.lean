@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213J4B
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213J4A
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -96,7 +97,7 @@ theorem exists_mem_inf_mul
     rwa [hMp] at this
   have hIn : I ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
     (c.I_le.trans c.normal).trans (normalizer_le_normalizer_pCoreOf 2 L)
-  obtain ⟨i₁, hi₁, o, ho, hko⟩ := (mem_sup_of_le_normalizer hIn).mp (hLI (hLHL hkLH))
+  obtain ⟨i₁, hi₁, o, ho, hko⟩ := (mem_sup_iff_mul_of_le_normalizer hIn).mp (hLI (hLHL hkLH))
   have hoL : o ∈ L := pCoreOf_le 2 L ho
   have hi₁L : i₁ ∈ L := by
     have : i₁ = k * o⁻¹ := by rw [← hko]; group
@@ -118,7 +119,7 @@ theorem exists_mem_inf_mul
     normalizer_le_normalizer_pCoreOf 2 L (c.normal hccM)
   have hLHn : LH ≤ Subgroup.normalizer (pCoreOf 2 L : Set G) :=
     hLHL.trans (le_normalizer_pCoreOf 2 L)
-  obtain ⟨l, hl, o', ho', hx'⟩ := (mem_sup_of_le_normalizer hLHn).mp (c.L_le hx)
+  obtain ⟨l, hl, o', ho', hx'⟩ := (mem_sup_iff_mul_of_le_normalizer hLHn).mp (c.L_le hx)
   rw [← hx']
   have hcl : cc * l⁻¹ * cc⁻¹ = l⁻¹ := by
     have hcomm : Commute l cc := hccK l (c.LH_le hl)

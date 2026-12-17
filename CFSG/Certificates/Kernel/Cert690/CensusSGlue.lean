@@ -6,6 +6,7 @@ public import CFSG.Certificates.Kernel.Cert690.CBaseSound
 public import CFSG.GF2Type.Smith1979W3.Cert690.Census.Good
 public import CFSG.GF2Type.Smith1979W3.Cert690.Census.Interface
 public import CFSG.GF2Type.Smith1979W3.Cert690.Census.MainFacts
+import CFSG.Batteries.Data.List.Basic
 
 public section
 
@@ -53,7 +54,7 @@ theorem cd_vec {x : V₀ ≃ₗ[ZMod 2] V₀} {m : ℕ} (hx : Code.HasCode (x : 
 theorem fix_iff {x : V₀ ≃ₗ[ZMod 2] V₀} {m : ℕ} (hx : Code.HasCode (x : V₀ →ₗ[ZMod 2] V₀) m)
     {b : ℕ} (hb : b < 64) : actS m b = b ↔ x (Code.vec b) = Code.vec b := by
   rw [cd_vec hx]
-  exact ⟨fun h => by rw [h], fun h => vec_injective_of_lt (actS_lt _ _) hb h⟩
+  exact ⟨fun h => by rw [h], fun h => LocalAnalysis.UniquenessCase.PartTwo.s16c1cE_vec_inj (actS_lt _ _) hb h⟩
 
 theorem cd_wvS {Lx : ℕ → V₀ ≃ₗ[ZMod 2] V₀} {L : ℕ → ℕ} :
     ∀ (w : List ℕ) {x : V₀ ≃ₗ[ZMod 2] V₀} {a : ℕ},
@@ -66,7 +67,7 @@ theorem cd_wvS {Lx : ℕ → V₀ ≃ₗ[ZMod 2] V₀} {L : ℕ → ℕ} :
   | q :: w, x, a, hw, hx => by
     have e : wvS L (q :: w) a = wvS L w (mulF a (L q)) := by
       change strictN (mulF a (L q)) (wvS L w) = _
-      rw [strictN_eqS]
+      rw [KS.QMdlK.strictN_q]
     rw [e, List.map_cons, List.prod_cons, ← mul_assoc]
     exact cd_wvS w (fun q' hq' => hw q' (List.mem_cons_of_mem _ hq'))
       (cd_mul hx (hw q List.mem_cons_self))
@@ -83,7 +84,7 @@ theorem cd_wiS {Lx : ℕ → V₀ ≃ₗ[ZMod 2] V₀} {L : ℕ → ℕ} :
   | q :: w, x, a, hw, hx => by
     have e : wiS L (q :: w) a = wiS L w (mulF (L q) a) := by
       change strictN (mulF (L q) a) (wiS L w) = _
-      rw [strictN_eqS]
+      rw [KS.QMdlK.strictN_q]
     rw [e, List.map_cons, List.reverse_cons, List.prod_append, List.prod_singleton, mul_assoc]
     exact cd_wiS w (fun q' hq' => hw q' (List.mem_cons_of_mem _ hq'))
       (cd_mul (hw q List.mem_cons_self) hx)
@@ -100,7 +101,7 @@ theorem pow2_rec {x : V₀ ≃ₗ[ZMod 2] V₀} {m : ℕ} (hx : Code.HasCode (x 
   | n + 1 => by
     change Code.HasCode _ (strictN (Nat.rec (motive := fun _ => Nat) m
       (fun _ ih => strictN ih fun y => mulF y y) n) fun y => mulF y y)
-    rw [strictN_eqS, pow_succ, pow_mul, pow_two]
+    rw [KS.QMdlK.strictN_q, pow_succ, pow_mul, pow_two]
     exact cd_mul (pow2_rec hx n) (pow2_rec hx n)
 
 theorem cd_pow128 {x : V₀ ≃ₗ[ZMod 2] V₀} {m : ℕ} (hx : Code.HasCode (x : V₀ →ₗ[ZMod 2] V₀) m) :
@@ -110,26 +111,8 @@ theorem cd_pow128 {x : V₀ ≃ₗ[ZMod 2] V₀} {m : ℕ} (hx : Code.HasCode (x
 theorem pow128_lt (m : ℕ) : pow128 m < 2 ^ 36 := by
   change strictN (Nat.rec (motive := fun _ => Nat) m (fun _ ih => strictN ih fun y => mulF y y) 6)
     (fun y => mulF y y) < 2 ^ 36
-  rw [strictN_eqS]
+  rw [KS.QMdlK.strictN_q]
   exact mulF_lt _ _
-
-theorem forall₂_mem_left {α β : Type*} {R : α → β → Prop} :
-    ∀ {l₁ : List α} {l₂ : List β}, List.Forall₂ R l₁ l₂ → ∀ a ∈ l₁, ∃ b ∈ l₂, R a b
-  | [], [], .nil, _, ha => absurd ha List.not_mem_nil
-  | x :: _, y :: _, .cons hxy h, a, ha => by
-    rcases List.mem_cons.mp ha with rfl | ha
-    · exact ⟨y, List.mem_cons_self, hxy⟩
-    · obtain ⟨b, hb, hab⟩ := forall₂_mem_left h a ha
-      exact ⟨b, List.mem_cons_of_mem _ hb, hab⟩
-
-theorem forall₂_mem_right {α β : Type*} {R : α → β → Prop} :
-    ∀ {l₁ : List α} {l₂ : List β}, List.Forall₂ R l₁ l₂ → ∀ b ∈ l₂, ∃ a ∈ l₁, R a b
-  | [], [], .nil, _, hb => absurd hb List.not_mem_nil
-  | x :: _, y :: _, .cons hxy h, b, hb => by
-    rcases List.mem_cons.mp hb with rfl | hb
-    · exact ⟨x, List.mem_cons_self, hxy⟩
-    · obtain ⟨a, ha, hab⟩ := forall₂_mem_right h b hb
-      exact ⟨a, List.mem_cons_of_mem _ ha, hab⟩
 
 theorem forall₂_getD {α β : Type*} {R : α → β → Prop} (d₁ : α) (d₂ : β) :
     ∀ {l₁ : List α} {l₂ : List β}, List.Forall₂ R l₁ l₂ → ∀ q < l₁.length,
@@ -382,19 +365,15 @@ theorem mat_zero : Code.mat 0 = 0 := by
   ext i j
   simp [Code.mat, Code.bitZ]
 
-theorem vec_zero' : Code.vec 0 = 0 := by
-  funext i
-  simp [Code.vec, Code.bitZ]
-
 theorem not_cd_mulF_zero {y : V₀ ≃ₗ[ZMod 2] V₀} {u : ℕ}
     (h : Code.HasCode (y : V₀ →ₗ[ZMod 2] V₀) (mulF u 0)) : False := by
   have hm : Code.mat (mulF u 0) = 0 := by rw [mulF_eq, Code.mat_mul, mat_zero, mul_zero]
   have hz : (y : V₀ →ₗ[ZMod 2] V₀) = 0 :=
     LinearMap.toMatrix'.injective (by rw [h, hm, map_zero])
   have h1 : y (Code.vec 1) = y 0 := by
-    rw [map_zero, ← LinearEquiv.coe_coe, hz, LinearMap.zero_apply]
-  have h2 : Code.vec 1 = Code.vec 0 := by rw [vec_zero']; exact y.injective h1
-  exact absurd (vec_injective_of_lt (by norm_num) (by norm_num) h2) (by norm_num)
+    rw [map_zero, ← LinearEquiv.coe_toLinearMap, hz, LinearMap.zero_apply]
+  have h2 : Code.vec 1 = Code.vec 0 := by rw [LocalAnalysis.UniquenessCase.PartTwo.s16c1_vec_zero]; exact y.injective h1
+  exact absurd (LocalAnalysis.UniquenessCase.PartTwo.s16c1cE_vec_inj (by norm_num) (by norm_num) h2) (by norm_num)
 
 theorem vec_foldr {gens : List ℕ} (hR : GRel D G) (hgens : ∀ c ∈ gens, InOS G c) (p : ℕ) :
     ∀ js : List ℕ, (∀ j ∈ js, j < gens.length) →
@@ -411,7 +390,7 @@ theorem vec_foldr {gens : List ℕ} (hR : GRel D G) (hgens : ∀ c ∈ gens, InO
 @[expose] noncomputable def vidx (v : V₀) : ℕ := Classical.choose (exists_vec v)
 
 theorem vidx_vec {p : ℕ} (hp : p < 64) : vidx (Code.vec p) = p :=
-  vec_injective_of_lt (Classical.choose_spec (exists_vec (Code.vec p))).1 hp
+  LocalAnalysis.UniquenessCase.PartTwo.s16c1cE_vec_inj (Classical.choose_spec (exists_vec (Code.vec p))).1 hp
     (Classical.choose_spec (exists_vec (Code.vec p))).2
 
 @[expose] noncomputable def tpE (hD : GrpFacts minus D) (G : GK) (B : SBase) (v : V₀) :
@@ -436,7 +415,7 @@ theorem stab_eq {B : SBase} (hS : SFacts minus D G B) :
   classical
   have hsc := fun k (hk : k < B.nS) => cd_eltC hD hS.rel (hS.stab k hk).2.1
   have hnd : (B.sing.map Code.vec).Nodup :=
-    List.Nodup.map_on (fun x hx y hy h => vec_injective_of_lt (hS.sing_lt x hx)
+    List.Nodup.map_on (fun x hx y hy h => LocalAnalysis.UniquenessCase.PartTwo.s16c1cE_vec_inj (hS.sing_lt x hx)
       (hS.sing_lt y hy) h) hS.nodup
   obtain ⟨h1, h2⟩ := stab_orbit (O := O₀ minus) (Code.vec B.b) B.nS
     (fun k => eltC hD G (fS B.spk k))

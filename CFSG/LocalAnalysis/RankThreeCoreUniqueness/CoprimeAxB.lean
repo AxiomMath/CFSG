@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CoprimeSylowTransitivity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -746,16 +747,6 @@ theorem normalizer_le_normalizer_centralizer
     (Subgroup.centralizer_le_normalizer (subgroup : Set G))).mp
       (Subgroup.normal_subgroupOf_centralizer_normalizer (subgroup : Set G))
 
-theorem common_normalizer_le_normalizer_inf
-    {G : Type*} [Group G] (actingGroup firstGroup secondGroup : Subgroup G)
-    (hfirst : actingGroup ≤ Subgroup.normalizer (firstGroup : Set G))
-    (hsecond : actingGroup ≤ Subgroup.normalizer (secondGroup : Set G)) :
-    actingGroup ≤ Subgroup.normalizer ((firstGroup ⊓ secondGroup : Subgroup G) : Set G) := by
-  apply Subgroup.le_normalizer_iff.mpr
-  intro actingElement hactingElement element helement
-  exact ⟨(Subgroup.le_normalizer_iff.mp hfirst actingElement hactingElement element helement.1),
-    (Subgroup.le_normalizer_iff.mp hsecond actingElement hactingElement element helement.2)⟩
-
 theorem local_core_fixed_subgroup_le
     {G : Type*} [Group G] [Finite G] (prime : ℕ)
     (overgroup actingGroup localGroup : Subgroup G)
@@ -765,13 +756,13 @@ theorem local_core_fixed_subgroup_le
       pCoreOf prime localGroup := by
   let fixedGroup := pCoreOf prime overgroup ⊓ Subgroup.centralizer (actingGroup : Set G)
   have hnormalizes : localGroup ≤ Subgroup.normalizer (fixedGroup : Set G) :=
-    common_normalizer_le_normalizer_inf localGroup (pCoreOf prime overgroup)
+    SignalizerFunctor.Helpers.normalizer_inf_of_le localGroup (pCoreOf prime overgroup)
       (Subgroup.centralizer (actingGroup : Set G))
       (hlocalLe.trans (localGroup_le_normalizer_pCoreOf prime overgroup))
       (hactorNormalizes.trans (normalizer_le_normalizer_centralizer actingGroup))
   apply normal_pGroup_le_pCoreOf prime (fixedGroup ⊓ localGroup) localGroup inf_le_right
   · apply (Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_right).mpr
-    exact common_normalizer_le_normalizer_inf localGroup fixedGroup localGroup
+    exact SignalizerFunctor.Helpers.normalizer_inf_of_le localGroup fixedGroup localGroup
       hnormalizes Subgroup.le_normalizer
   · exact (pCoreOf_isPGroup prime overgroup).of_injective
       (Subgroup.inclusion (show fixedGroup ⊓ localGroup ≤ pCoreOf prime overgroup from
@@ -840,7 +831,7 @@ theorem charTwo_internal_normalizer_core_centralizer_le
       (normalizer_le_normalizer_centralizer (pCoreOf 2 localGroup))
   exact normal_pGroup_le_pCoreOf 2 centralGroup localGroup inf_le_left
     ((Subgroup.normal_subgroupOf_iff_le_normalizer inf_le_left).mpr
-      (common_normalizer_le_normalizer_inf localGroup localGroup
+      (SignalizerFunctor.Helpers.normalizer_inf_of_le localGroup localGroup
         (Subgroup.centralizer (pCoreOf 2 localGroup : Set G))
         Subgroup.le_normalizer hcentralNormalizes)) hcentralPGroup
 
@@ -1163,3 +1154,20 @@ theorem abelian_quotient_core_signalizer_le_kernel
   exact Subgroup.mem_bot.mp himage
 
 end CFSG.RankThreeCoreUniqueness.Helpers
+
+end
+
+namespace CFSG.Quasithin.H13.U3.GC137
+open Subgroup
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G] {X : Subgroup G}
+
+omit [Finite G] in
+public theorem _root_.CFSG.RankThree.PartTwo.Sec18.pCoreOf_subgroupOf189 {K : Subgroup G} (hKX : K ≤ X) :
+    pCoreOf 2 (K.subgroupOf X) = (pCoreOf 2 K).subgroupOf X := by
+  have h := CFSG.RankThreeCoreUniqueness.Helpers.pCoreOf_map_subtype 2 X (K.subgroupOf X)
+  rw [Subgroup.map_subgroupOf_eq_of_le hKX] at h
+  rw [← h]
+  exact (Subgroup.comap_map_eq_self_of_injective X.subtype_injective _).symm
+
+end CFSG.Quasithin.H13.U3.GC137

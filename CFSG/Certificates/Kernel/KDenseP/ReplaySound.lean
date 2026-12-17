@@ -8,12 +8,6 @@ namespace CFSG.KC.KDenseP
 
 open CFSG.KC CFSG.KC.KDense
 
-theorem rpAnd {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> simp [andB]
-
-theorem rpOr {a b : Bool} : orB a b = true ↔ a = true ∨ b = true := by
-  cases a <;> cases b <;> simp [orB]
-
 theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
   cases y <;> rfl
 

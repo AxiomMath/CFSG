@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Der6AGen
 public import CFSG.Quasithin.Background.F7Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Counting
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -15,33 +18,6 @@ namespace SBc13
 section Quot
 
 variable {G : Type} [Group G]
-
-theorem relIndex_pCoreOf (X : Subgroup G) :
-    (pCoreOf 2 X).relIndex X = Nat.card (OTwoQuot X) := by
-  have h : (pCoreOf 2 X).subgroupOf X = CFSG.Open.pCore 2 ↥X :=
-    Subgroup.comap_map_eq_self_of_injective X.subtype_injective _
-  rw [Subgroup.relIndex, h]
-  rfl
-
-theorem mem_normalizer_sup_of_mem_normalizer {B C : Subgroup G} {x : G}
-    (hB : x ∈ Subgroup.normalizer (B : Set G)) (hC : x ∈ Subgroup.normalizer (C : Set G)) :
-    x ∈ Subgroup.normalizer ((B ⊔ C : Subgroup G) : Set G) := by
-  have key : ∀ a : G, a ∈ Subgroup.normalizer (B : Set G) → a ∈ Subgroup.normalizer (C : Set G) →
-      ∀ y ∈ B ⊔ C, a * y * a⁻¹ ∈ B ⊔ C := by
-    intro a haB haC y hy
-    rw [Subgroup.sup_eq_closure] at hy ⊢
-    induction hy using Subgroup.closure_induction with
-    | mem z hz =>
-      rcases hz with hz | hz
-      · exact Subgroup.subset_closure (Or.inl ((Subgroup.mem_normalizer_iff.mp haB z).mp hz))
-      · exact Subgroup.subset_closure (Or.inr ((Subgroup.mem_normalizer_iff.mp haC z).mp hz))
-    | one => simp
-    | mul u v _ _ ihu ihv => simpa [mul_assoc] using Subgroup.mul_mem _ ihu ihv
-    | inv u _ ih => simpa [mul_assoc] using Subgroup.inv_mem _ ih
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  exact ⟨key x hB hC y, fun hy => by
-    simpa [mul_assoc] using key x⁻¹ (Subgroup.inv_mem _ hB) (Subgroup.inv_mem _ hC) _ hy⟩
 
 theorem le_pCoreOf_or_le_sup {X D : Subgroup G} (hDX : D ≤ X)
     (hn : X ≤ Subgroup.normalizer (D : Set G)) (hs : IsSimpleGroup (OTwoQuot X)) :
@@ -90,7 +66,7 @@ theorem le_of_perfect_of_proper_stab {A K₁ K₂ K' C : Subgroup G}
   have hRn : A ≤ Subgroup.normalizer (R : Set G) := le_normalizer_pCoreOf 2 A
   have hR2 : IsPGroup 2 R := pCoreOf_isPGroup 2 A
   have hN₀n : A ≤ Subgroup.normalizer (N₀ : Set G) := fun x hx =>
-    mem_normalizer_sup_of_mem_normalizer (hn₂ hx) (hRn hx)
+    mem_normalizer_sup_of_mem (hn₂ hx) (hRn hx)
   have hN₀C : N₀ ≤ C := sup_le hK₂C hRC
   have hN₀A : N₀ ≤ A := hN₀C.trans hCA
   have hK₂N₀ : K₂ ≤ N₀ := le_sup_left
@@ -113,8 +89,8 @@ theorem le_of_perfect_of_proper_stab {A K₁ K₂ K' C : Subgroup G}
   have hAeq : K₁ ⊔ N₀ = A :=
     le_antisymm (sup_le hK₁A hN₀A) (hA.trans (sup_le_sup_left hK₂N₀ K₁))
   have hidx : N₀.relIndex A = Nat.card (OTwoQuot K₁) := by
-    have h := C5.relIndex_inf_eq_of_le_normalizer hn₁₀
-    rw [h1', relIndex_pCoreOf, hAeq] at h
+    have h := relIndex_inf_eq_of_le_normalizer hn₁₀
+    rw [h1', C1Pack153.relIndex_pCoreOf_eq_card_quot, hAeq] at h
     exact h.symm
   have hnpos : 0 < Nat.card (OTwoQuot K₁) := Nat.card_pos
   have hAC : ¬ A ≤ C := fun h => hK₁C (hK₁A.trans h)
@@ -132,10 +108,10 @@ theorem le_of_perfect_of_proper_stab {A K₁ K₂ K' C : Subgroup G}
     rcases le_pCoreOf_or_le_sup inf_le_left hK'N hs' with h | h
     · exfalso
       have e1 := C5.relIndex_le_of_le_left h K'
-      have e2 := C5.relIndex_inf_eq_of_le_normalizer hn'₀
+      have e2 := relIndex_inf_eq_of_le_normalizer hn'₀
       have e3 : N₀.relIndex (K' ⊔ N₀) ≤ N₀.relIndex C :=
         C5.relIndex_le_of_le le_sup_right (sup_le hK'C hN₀C)
-      rw [relIndex_pCoreOf, hcard] at e1
+      rw [C1Pack153.relIndex_pCoreOf_eq_card_quot, hcard] at e1
       omega
     · have hO : oTwoUpper K' ≤ K' ⊓ N₀ :=
         Der6A.oTwoUpper_le_of_normal_sup inf_le_left

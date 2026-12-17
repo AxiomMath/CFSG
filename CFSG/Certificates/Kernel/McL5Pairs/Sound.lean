@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.McL5Pairs
 public import CFSG.Certificates.Kernel.MaxD2.Sound
 public import CFSG.Certificates.Kernel.Spor.RawCongr
 public import Std.Tactic.BVDecide.Normalize.BitVec
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -19,10 +20,6 @@ theorem getD_get {α : Type} [Inhabited α] {a : Array α} {i : Nat} {d : α} (h
     a.getD i d = a[i]! := by
   rw [getElem!_pos a i h]
   simp [Array.getD, h]
-
-theorem map_get! {α β : Type} [Inhabited α] [Inhabited β] (f : α → β) {a : Array α} {i : Nat}
-    (h : i < a.size) : (a.map f)[i]! = f a[i]! := by
-  rw [getElem!_pos _ i (by simpa using h), Array.getElem_map, getElem!_pos a i h]
 
 theorem perm_of {p q : Nat} (h : perm275 p q = true) :
     permOK 275 9 (mask 9) (275 * 9) p q = true := h
@@ -48,7 +45,7 @@ theorem gensOK_u {gs : Array Tab} {k : Nat} {PS PSI : Nat → Nat} (hs : gs.size
     gensOK gs = true := by
   unfold gensOK invsOK
   simp only [Bool.and_eq_true, beq_iff_eq, Array.size_map, true_and]
-  rw [allBelow_iff']
+  rw [BfsReplay.allBelow_iff]
   intro j hj
   rw [map_get! _ hj, hS j (by omega), inv_u (perm_of (hp j (by omega))),
     inv_comp (perm_of (hp j (by omega)))]
@@ -133,7 +130,7 @@ theorem actOK_of (hn : szOK 275 9 = true) {NG NGI BK BKI : Nat → Nat}
   unfold actOK
   simp only [hns _ hj', Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
   refine ⟨⟨⟨hk', hasInv_u (hnp _ hj')⟩, Nat.eq_of_beq_eq_true hl⟩, ?_⟩
-  rw [allBelow_iff']
+  rw [BfsReplay.allBelow_iff]
   intro l hl4
   have hw := (PK.allN_iff.1 h) l hl4
   rw [getD_get (a := blocks.getD e.1 #[]) (by rw [(hblk _ hi').1]; exact hl4),

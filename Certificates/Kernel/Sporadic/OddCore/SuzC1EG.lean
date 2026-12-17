@@ -5,6 +5,8 @@ public import Certificates.Kernel.Sporadic.OddCore.SuzC1ED
 public import CFSG.Certificates.Kernel.Spor.PEnumSound
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.Array.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -73,16 +75,10 @@ theorem kBE : (ie e3xK (SuzC1EI 0) && cn (SuzC1EI 0)) = true := by quickRfl
 
 theorem kBR : (Nat.beq SuzC1EB.R W0 && Nat.beq SuzC1EN.R W0) = true := by quickRfl
 
-theorem kSz : szOK 1782 11 = true := by quickRfl
-
 theorem negBind : Bool.not (allN 4 (fun j =>
     Nat.beq (Nat.xor (SuzC1ET.G j) 2) (decK (t0Decs.getD j ([], 0))))) = true := by quickRfl
 
 theorem negInv : Bool.not (ie (SuzC1EB.G 4) (Nat.xor (SuzC1EB.GI 4) 1)) = true := by quickRfl
-
-theorem ofFn_get {α : Type} [Inhabited α] {n : Nat} (f : Nat → α) {i : Nat} (hi : i < n) :
-    (Array.ofFn (n := n) fun j => f j.val)[i]! = f i := by
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn]
 
 theorem pqProd (v : Nat) : P (qProd v) (qProdK v) := by
   have key : ∀ l : List Nat, (∀ i ∈ l, i < 6) → ∀ r R, P r R →
@@ -147,51 +143,45 @@ theorem kWords_ok (i : Nat) : ∀ k ∈ kWords.getD i [], k < 10 := by
   · rw [List.getD_eq_default _ _ (by simp [kWords]; omega)]
     decide
 
-theorem and3 {a b c : Bool} (h : (a && b && c) = true) : a = true ∧ b = true ∧ c = true := by
-  cases a <;> cases b <;> cases c <;> simp_all
-
-theorem and2 {a b : Bool} (h : (a && b) = true) : a = true ∧ b = true := by
-  cases a <;> cases b <;> simp_all
-
 theorem bindB {j : Nat} (hj : j < 7) : Nat.beq (SuzC1EB.G j) (b0K j) = true ∧
-    ie (SuzC1EB.G j) (SuzC1EB.GI j) = true ∧ cn (SuzC1EB.GI j) = true := and3 (allN_spec kBB j hj)
+    ie (SuzC1EB.G j) (SuzC1EB.GI j) = true ∧ cn (SuzC1EB.GI j) = true := KernelCo3Pair.and3 (allN_spec kBB j hj)
 
 theorem bindN {j : Nat} (hj : j < 11) : Nat.beq (SuzC1EN.G j) (nt0K j) = true ∧
-    ie (SuzC1EN.G j) (SuzC1EN.GI j) = true ∧ cn (SuzC1EN.GI j) = true := and3 (allN_spec kBN j hj)
+    ie (SuzC1EN.G j) (SuzC1EN.GI j) = true ∧ cn (SuzC1EN.GI j) = true := KernelCo3Pair.and3 (allN_spec kBN j hj)
 
 theorem pT0 {i : Nat} (hi : i < 4) : P t0Tabs[i]! (SuzC1ET.G i) := by
-  rw [show t0Tabs[i]! = t0Tab i from ofFn_get _ hi]
+  rw [show t0Tabs[i]! = t0Tab i from CFSG.KC.Co3Bfs.ofFn_get _ hi]
   exact p_eq (pDec (t0Decs_ok hi).1 (t0Decs_ok hi).2) (allN_spec kBT i hi)
 
 theorem pV0 {j : Nat} (hj : j < 7) : P v0Tabs[j]! (SuzC1EV.G j) := by
-  rw [show v0Tabs[j]! = v0Tab j from ofFn_get _ hj]
+  rw [show v0Tabs[j]! = v0Tab j from CFSG.KC.Co3Bfs.ofFn_get _ hj]
   refine p_eq ?_ (allN_spec kBV j hj)
   unfold v0Tab v0K
   split_ifs with h1 h2 h3
   · have := pT0 h1
-    rwa [show t0Tabs[j]! = t0Tab j from ofFn_get _ h1] at this
+    rwa [show t0Tabs[j]! = t0Tab j from CFSG.KC.Co3Bfs.ofFn_get _ h1] at this
   · exact pw0
   · exact pr1
   · exact ptau
 
 theorem pB0 {j : Nat} (hj : j < 7) : P b0Tabs[j]! (SuzC1EB.G j) := by
-  rw [show b0Tabs[j]! = b0Tab j from ofFn_get _ hj]
+  rw [show b0Tabs[j]! = b0Tab j from CFSG.KC.Co3Bfs.ofFn_get _ hj]
   refine p_eq ?_ (bindB hj).1
   unfold b0Tab b0K
   split_ifs with h1 h2 h3
   · have := pT0 h1
-    rwa [show t0Tabs[j]! = t0Tab j from ofFn_get _ h1] at this
+    rwa [show t0Tabs[j]! = t0Tab j from CFSG.KC.Co3Bfs.ofFn_get _ h1] at this
   · exact pw0
   · exact prho
   · exact ptau
 
 theorem pNT0 {j : Nat} (hj : j < 11) : P nt0Tabs[j]! (SuzC1EN.G j) := by
-  rw [show nt0Tabs[j]! = nt0Tab j from ofFn_get _ hj]
+  rw [show nt0Tabs[j]! = nt0Tab j from CFSG.KC.Co3Bfs.ofFn_get _ hj]
   refine p_eq ?_ (bindN hj).1
   unfold nt0Tab nt0K
   split_ifs with h1
   · have := pV0 h1
-    rwa [show v0Tabs[j]! = v0Tab j from ofFn_get _ h1] at this
+    rwa [show v0Tabs[j]! = v0Tab j from CFSG.KC.Co3Bfs.ofFn_get _ h1] at this
   · exact pDec (nt0Decs_ok _).1 (nt0Decs_ok _).2
 
 theorem pCE3 (i : Nat) : P (ce3Tab i) (decK (ce3Decs.getD i ([], 0))) :=
@@ -199,16 +189,12 @@ theorem pCE3 (i : Nat) : P (ce3Tab i) (decK (ce3Decs.getD i ([], 0))) :=
 
 theorem pK (i : Nat) : P (kTab i) (kK i) := cWord_P _ (kWords_ok i)
 
-theorem map_get {α β : Type} [Inhabited α] [Inhabited β] {A : Array α} (f : α → β) {i : Nat}
-    (hi : i < A.size) : (A.map f)[i]! = f A[i]! := by
-  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_map, getElem!_pos _ i hi]
-
 theorem pB0I {j : Nat} (hj : j < 7) : P b0Invs[j]! (SuzC1EB.GI j) := by
-  rw [show b0Invs[j]! = invTab 1782 b0Tabs[j]! from map_get _ (by simpa [b0Tabs] using hj)]
+  rw [show b0Invs[j]! = invTab 1782 b0Tabs[j]! from CFSG.getElem!_map_g _ (by simpa [b0Tabs] using hj)]
   exact (p_invR (pB0 hj) (bindB hj).2.1 (bindB hj).2.2).1
 
 theorem pNT0I {j : Nat} (hj : j < 11) : P nt0Invs[j]! (SuzC1EN.GI j) := by
-  rw [show nt0Invs[j]! = invTab 1782 nt0Tabs[j]! from map_get _ (by simpa [nt0Tabs] using hj)]
+  rw [show nt0Invs[j]! = invTab 1782 nt0Tabs[j]! from CFSG.getElem!_map_g _ (by simpa [nt0Tabs] using hj)]
   exact (p_invR (pNT0 hj) (bindN hj).2.1 (bindN hj).2.2).1
 
 theorem gT0 : GensOK 1782 11 4 SuzC1ET.G t0Tabs := ⟨by simp [t0Tabs], fun _ hj => pT0 hj⟩
@@ -218,8 +204,8 @@ theorem gV0 : GensOK 1782 11 7 SuzC1EV.G v0Tabs := ⟨by simp [v0Tabs], fun _ hj
 theorem gA4 : GensOK 1782 11 2 SuzC1EA.G #[w0T, rhoT] := by
   refine ⟨rfl, fun j hj => ?_⟩
   interval_cases j
-  · exact p_eq pw0 (and2 kBA).1
-  · exact p_eq prho (and2 kBA).2
+  · exact p_eq pw0 (CFSG.and_of kBA).1
+  · exact p_eq prho (CFSG.and_of kBA).2
 
 theorem gB0 : GensOK 1782 11 7 SuzC1EB.G b0Tabs := ⟨by simp [b0Tabs], fun _ hj => pB0 hj⟩
 
@@ -260,7 +246,7 @@ theorem pConj (i : Nat) : P (t0ConjTab i) (wK tzK (t0ConjWords.getD i [])) :=
 
 theorem pe3x : P e3xT e3xK := cWord_P _ (by decide)
 
-theorem pe3xI : P e3xI (SuzC1EI 0) := (p_invR pe3x (and2 kBE).1 (and2 kBE).2).1
+theorem pe3xI : P e3xI (SuzC1EI 0) := (p_invR pe3x (CFSG.and_of kBE).1 (CFSG.and_of kBE).2).1
 
 theorem pe3 : P e3T e3K := by
   unfold e3T conjTab e3K
@@ -269,3 +255,19 @@ theorem pe3 : P e3T e3K := by
 end CertificateChecks.KernelSpor.SuzC1EG
 
 end
+
+namespace CertificateChecks.KernelSpor.SuzFb
+open CFSG.KS
+open CFSG.KS.Raw
+open CFSG.KS.PEnum
+open CFSG.PSL3Four.Native
+open CertificateChecks.KernelSpor
+open CertificateChecks.KernelSpor.SuzC1EG
+set_option maxRecDepth 400000
+
+public theorem rec_tabs {n w cnt : Nat} {T PL : Nat → Nat} {i : Nat} (hi : i < cnt) :
+    (penumRec n w cnt T PL).tabs[i]! = unpack n w (T i) := by
+  rw [penumRec_eq]
+  exact CFSG.KC.Co3Bfs.ofFn_get (fun i => unpack n w (T i)) hi
+
+end CertificateChecks.KernelSpor.SuzFb

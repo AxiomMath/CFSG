@@ -2,8 +2,9 @@ module
 
 public import CFSG.HardMathSupport.U4FF.Model
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X5bAut
-public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyClassifier
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionSquareFieldAction
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LayerBasic
 
 public section
 
@@ -11,7 +12,6 @@ namespace CFSG.HardMathSupport.U4FF
 
 open CFSG.LocalAnalysis CFSG.LocalAnalysis.RankThreeUC CFSG.LocalAnalysis.EvenBN.U4
   CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroups.UnitaryFlag CFSG.Quasithin
-  CFSG.QuasithinUnique.Setup.Family
 
 variable {S : Type} [CommGroup S] [Finite S]
 
@@ -100,7 +100,7 @@ theorem sup_inf_centralizer_eq_bot (hS : ∀ s : S, s * s = 1) (hL : IsU4Group n
         _ = (x * y * x⁻¹) * l := by group
   · intro y hy
     obtain ⟨hyX, hyC⟩ := Subgroup.mem_inf.mp hy
-    obtain ⟨l, hl, a, ha, rfl⟩ := exists_mul_of_mem_sup_of_normalizer hAN hyX
+    obtain ⟨l, hl, a, ha, rfl⟩ := exists_mul_of_sup hAN hyX
     have hcomm : ∀ l' ∈ L, a * l' * a⁻¹ = l⁻¹ * l' * l := by
       intro l' hl'
       have hc := Subgroup.mem_centralizer_iff.mp hyC l' hl'

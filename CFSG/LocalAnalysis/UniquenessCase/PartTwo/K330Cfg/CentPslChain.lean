@@ -3,38 +3,11 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.CentCnt
 import Mathlib.FieldTheory.Finiteness
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg
-
-private lemma k330c_mod7_cases {Q : ℕ}
-    (hQ : ¬ 7 ∣ Q ∧ ¬ 7 ∣ Q - 1 ∧ ¬ 7 ∣ Q + 1) :
-    Q % 7 = 2 ∨ Q % 7 = 3 ∨ Q % 7 = 4 ∨ Q % 7 = 5 := by
-  have h0 : Q % 7 ≠ 0 := fun h => hQ.1 (Nat.dvd_iff_mod_eq_zero.mpr h)
-  have h1 : Q % 7 ≠ 1 := by
-    intro h
-    exact hQ.2.1 (by
-      refine ⟨Q / 7, ?_⟩
-      have hdm : Q / 7 * 7 + Q % 7 = Q := Nat.div_add_mod' Q 7
-      omega)
-  have h6 : Q % 7 ≠ 6 := by
-    intro h
-    exact hQ.2.2 (by
-      refine ⟨Q / 7 + 1, ?_⟩
-      have hdm : Q / 7 * 7 + Q % 7 = Q := Nat.div_add_mod' Q 7
-      omega)
-  have hlt : Q % 7 < 7 := Nat.mod_lt _ (by norm_num)
-  have hcases : Q % 7 = 0 ∨ Q % 7 = 1 ∨ Q % 7 = 2 ∨ Q % 7 = 3 ∨ Q % 7 = 4 ∨
-      Q % 7 = 5 ∨ Q % 7 = 6 := by omega
-  rcases hcases with h | h | h | h | h | h | h
-  · exact absurd h h0
-  · exact absurd h h1
-  · exact Or.inl h
-  · exact Or.inr (Or.inl h)
-  · exact Or.inr (Or.inr (Or.inl h))
-  · exact Or.inr (Or.inr (Or.inr h))
-  · exact absurd h h6
 
 private lemma k330c_psl_arith {Q n a b u : ℕ}
     (hQ3 : Q % 3 = 2)
@@ -185,7 +158,7 @@ theorem psl_chain {F : Type*} [Field F] [Finite F] {V : Type*} [AddCommGroup V] 
   have hub : Module.finrank F U ≤ Module.finrank F B := by
     rw [hU]
     exact Submodule.finrank_mono inf_le_right
-  have harith := k330c_psl_arith hQ3 (k330c_mod7_cases hQ7) hn' ha_lt hb_lt hua hub
+  have harith := k330c_psl_arith hQ3 (k330c_psu_qres hQ7) hn' ha_lt hb_lt hua hub
     hc1 hc2 hc3 hc4
   refine ⟨harith.1, ?_, ?_⟩
   · intro hBbot

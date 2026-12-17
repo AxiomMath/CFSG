@@ -75,7 +75,7 @@ theorem ggF4N2OmegaK_inner_action
   have hinn (b : Bs) : beta b ∈ (MulAut.conj : K →* MulAut K).range :=
     ggN2Inner_of_fifth hK theta (beta b) (hpow b)
   have hinj : Function.Injective (MulAut.conj : K →* MulAut K) :=
-    CFSG.mulAutConj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   let e : K ≃* (MulAut.conj : K →* MulAut K).range := MonoidHom.ofInjective hinj
   let rho : Bs →* K := e.symm.toMonoidHom.comp
     (beta.codRestrict (MulAut.conj : K →* MulAut K).range hinn)
@@ -139,7 +139,7 @@ theorem ggF4N2OmegaK_Bstar_split
     Bs = Subgroup.zpowers y ⊔ (Bs ⊓ K) ∧ Disjoint (Subgroup.zpowers y) (Bs ⊓ K) := by
   obtain ⟨rho, hrho, hker, _, hrange⟩ := ggF4N2OmegaK_inner_action hR hNbr hL hK
   have hZ := ggN2Center_eq_bot_of_centralImage hK
-  have hinj := CFSG.mulAutConj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   have hyBs : y ∈ Bs := by rw [← ggF4N2_B_eq_Bs hR hL]; exact hNbr.1.2.1
   have hYBs : Subgroup.zpowers y ≤ Bs := Subgroup.zpowers_le.mpr hyBs
   have hYC : Subgroup.zpowers y ≤ Subgroup.centralizer (K : Set G) := by
@@ -370,7 +370,7 @@ theorem ggF4N2OmegaK_plane_basis
   have haInf : (a : G) ∈ Bs ⊓ K := by rw [← hrange]; exact ⟨xB, rfl⟩
   let aB : Bs := ⟨a, haInf.1⟩
   have hself : rho aB = a := by
-    apply CFSG.mulAutConj_injective_of_center_eq_bot (ggN2Center_eq_bot_of_centralImage hK)
+    apply conj_injective_of_center_bot (ggN2Center_eq_bot_of_centralImage hK)
     rw [hrho]
     apply MulEquiv.ext
     intro k

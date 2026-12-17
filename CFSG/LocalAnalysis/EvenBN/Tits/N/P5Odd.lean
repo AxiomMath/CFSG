@@ -119,7 +119,7 @@ theorem normalizes_of_sup_odd {Hs W O : Subgroup Γ} (hWab : IsElemAbelian 2 W) 
         _ = v * o * v⁻¹ * v⁻¹ := e
     rw [mul_right_cancel e']
     exact ho
-  have hy : h * w * h⁻¹ ∈ ((W ⊔ O : Subgroup Γ) : Set Γ) := hN h hh w (mem_sup_left hw)
+  have hy : h * w * h⁻¹ ∈ ((W ⊔ O : Subgroup Γ) : Set Γ) := hN h hh w (Subgroup.mem_sup_left hw)
   rw [coe_mul_of_left_le_normalizer_right W O hWN] at hy
   obtain ⟨w', hw', o, ho, hwo⟩ := Set.mem_mul.1 hy
   have hoo : o ^ 2 = 1 ^ 2 := by

@@ -58,7 +58,7 @@ theorem lieModel_quot_center_of_q8Shape {tg : CFSG.Assembly.LowTwoRank.StatedLie
       Subgroup.center (modelUniv tg k 3 1 Nat.prime_three).K ≃* X ⧸ Subgroup.center X :=
     (QuotientGroup.quotientMulEquivOfEq hkeq.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective ψ' hsurj)
-  exact LieType.CurtisTits.lieModel_of_mulEquiv e
+  exact LieModel.of_mulEquiv e
     (ModelFacts.modelClauseZero tg k 3 1 Nat.prime_three hFT hadm).2
 
 theorem centOmega3_of_lieS4 (h : SecIdLieS4 Φ) : PhilipHall.Frame.CentOmega3 X := by
@@ -91,7 +91,7 @@ theorem linkDichSyl_of_exit (hX : SecIdExitDich3) (hIF : SecIdExitS3IdentF n)
     (hk : SecIdExitS3 (restrictFamily (coreLinkFam R t) (linkGrp R t))) : LinkDichSyl R t := by
   have hΦ := (typeRFam_coreLinkFam hL).restrict (linkGrp R t)
   exact hX _ _ hΦ (oddCore_linkGrp_eq_bot hL) omegaGen_linkRestrict htr hk
-    (hIF _ (natCard_linkGrp_lt hL) _ hΦ (oddCore_linkGrp_eq_bot hL) omegaGen_linkRestrict htr hk)
+    (hIF _ (natCard_linkGrp_lt_of_large hL) _ hΦ (oddCore_linkGrp_eq_bot hL) omegaGen_linkRestrict htr hk)
 
 theorem tfree_at_t (hL : TightLargeHypR 3 n Y R S t) (hcase : LinkS3S4 R t)
     (hOm : OmegaAutOddFreeR) (hX : SecIdExitDich3) (hIF : SecIdExitS3IdentF n)

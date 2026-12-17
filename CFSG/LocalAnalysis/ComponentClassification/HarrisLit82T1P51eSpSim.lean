@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10SpModel
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBUnitaryBCentralizer
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -21,7 +23,7 @@ theorem centralModel_GL_component' {k : Type} [Field k] [Finite k] {ℓ j n : �
   by_cases hsmall : n = 2 ∧ Nat.card k = 3
   · have := CatalogueBGeneralLinear.generalLinear_small_solvable n k
       (Or.inr ⟨hsmall.1, Or.inr hsmall.2⟩)
-    exact absurd hL (CatLeafProof.OddInner.not_isComponent_of_isSolvable L)
+    exact absurd hL (GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable L)
   have h22 : n ≠ 2 ∨ Nat.card k ≠ 2 := Or.inr (by
     rw [hk]
     intro h
@@ -52,8 +54,8 @@ theorem centralModel_unitary_two_component {E W : Type} [Field E] [Finite E] [Ad
   by_cases h3 : ℓ ^ e = 3
   · have := CatalogueBUnitaryIsometry.isometry_two_three_solvable h hsym hnd hsigma hne hW
       (hfix.trans h3)
-    exact absurd hL (CatLeafProof.OddInner.not_isComponent_of_isSolvable L)
-  have hq5 := CatLeafProof.OddInner.five_le_pow hℓ hℓ2 he h3
+    exact absurd hL (GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable L)
+  have hq5 := five_le_pow_of_ne_three hℓ hℓ2 he h3
   have hquasi := CatalogueBUnitaryIsometry.specialIsometry_two_quasisimple h hsym hnd hsigma
     hne hW (by rw [hfix]; omega) (by rw [hfix]; exact h3)
   obtain ⟨-, -, eSL, -⟩ := CatalogueBUnitaryTwo.exists_unitary_two_special_linear_isomorphism
@@ -168,7 +170,7 @@ theorem sim_comp_types {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2) (hf 
       have hEodd : Odd (Nat.card (scalarSquareField (A : Module.End K V))) := by
         rw [hcard]
         exact ((hℓ.odd_of_ne_two hℓ2).pow).pow
-      have := finite_of_odd_card hEodd
+      have := card_odd_finite hEodd
       have : Module.Finite (scalarSquareField (A : Module.End K V)) V :=
         CatalogueBOrthogonalScalarSquareField.evaluationModule_finite (A : Module.End K V)
       obtain ⟨h, -, hsymm, hsep, hiff⟩ := hneg h1

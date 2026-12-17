@@ -11,6 +11,9 @@ public import CFSG.GroupTheory.ABGDGroups.LinearEmbedding
 public import CFSG.RankThree.OddKernel.SimpleQuotient
 public import CFSG.GroupTheory.FrattiniQuotient
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.ConjAct_2
 
 public section
 
@@ -150,7 +153,7 @@ theorem thirteen_le_finrank (h3 : (3 : F) ≠ 0) (hA : ∀ a : A, a ^ 3 = 1)
     have hle : U ≤ U.comap (β : V →ₗ[F] V) := by
       rw [hU, Submodule.span_le]
       rintro _ ⟨b, v, rfl⟩
-      rw [SetLike.mem_coe, Submodule.mem_comap, LinearEquiv.coe_coe, map_sub, hβ]
+      rw [SetLike.mem_coe, Submodule.mem_comap, LinearEquiv.coe_toLinearMap, map_sub, hβ]
       exact Submodule.subset_span ⟨θ b, β v, rfl⟩
     exact hle hu
   have hUβ' : ∀ u ∈ U, β.symm u ∈ U := by
@@ -158,7 +161,7 @@ theorem thirteen_le_finrank (h3 : (3 : F) ≠ 0) (hA : ∀ a : A, a ^ 3 = 1)
     have hle : U ≤ U.comap (β.symm : V →ₗ[F] V) := by
       rw [hU, Submodule.span_le]
       rintro _ ⟨b, v, rfl⟩
-      rw [SetLike.mem_coe, Submodule.mem_comap, LinearEquiv.coe_coe, map_sub]
+      rw [SetLike.mem_coe, Submodule.mem_comap, LinearEquiv.coe_toLinearMap, map_sub]
       have : β.symm (α b v) = α (θ.symm b) (β.symm v) := by
         apply β.injective
         rw [LinearEquiv.apply_symm_apply, hβ, MulEquiv.apply_symm_apply,
@@ -575,17 +578,6 @@ section Critical
 
 variable {G : Type*} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem normal_map_subtype_of_characteristic (N : Subgroup G) [N.Normal] (H : Subgroup N)
-    [hH : H.Characteristic] : (H.map N.subtype).Normal := by
-  refine ⟨fun x hx g => ?_⟩
-  obtain ⟨k, hk, rfl⟩ := hx
-  have hmap := Subgroup.characteristic_iff_map_eq.mp hH (MulAut.conjNormal g)
-  have hk' : MulAut.conjNormal g k ∈ H := by
-    rw [← hmap]
-    exact ⟨k, hk, rfl⟩
-  exact ⟨_, hk', MulAut.conjNormal_apply g k⟩
-
 theorem exists_noncentral_normal_pSubgroup (K : Subgroup G) [K.Normal]
     (hsolv : Group.IsSolvable K) (hK : ¬ K ≤ Subgroup.center G) :
     ∃ p : ℕ, p.Prime ∧ ∃ P : Subgroup G, P.Normal ∧ P ≤ K ∧ IsPGroup p P ∧
@@ -616,15 +608,6 @@ theorem exists_noncentral_normal_pSubgroup (K : Subgroup G) [K.Normal]
   intro k hk
   have : (⟨k, hk⟩ : K) ∈ CFSG.fittingSubgroup K := htop (Subgroup.mem_top _)
   exact hF ⟨⟨k, hk⟩, this, rfl⟩
-
-omit [Finite G] in
-theorem eq_top_of_isPerfect_of_isSolvable_quotient [Group.IsPerfect G] (N : Subgroup G)
-    [N.Normal] (hsol : Group.IsSolvable (G ⧸ N)) : N = ⊤ := by
-  have hperf : Group.IsPerfect (G ⧸ N) :=
-    Group.IsPerfect.ofSurjective (QuotientGroup.mk'_surjective N)
-  by_contra hne
-  have : Nontrivial (G ⧸ N) := QuotientGroup.nontrivial_iff.mpr hne
-  exact Group.IsPerfect.not_isSolvable (G ⧸ N) hsol
 
 theorem exists_critical_subgroup [Group.IsPerfect G] {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
     {P : Subgroup G} [hPn : P.Normal] (hP : IsPGroup p P) (hPZ : ¬ P ≤ Subgroup.center G) :
@@ -946,7 +929,7 @@ theorem pRank_fixedSub_le_localRank {p : ℕ} (hp : p.Prime) (D : Subgroup G) [D
     have := congrArg (fun z : X => (z : G)) hxy
     exact Subtype.ext (Subtype.ext this)
   calc CFSG.pRank p ↥C ≤ CFSG.pRank p ↥X :=
-        CFSG.RankThree.OddKernel.pRank_le_of_injective hp.one_lt f hf
+        ComponentClassification.FooteLit.pRank_le_pRank_of_injective hp.one_lt f hf
     _ = CFSG.Open.pRank p (⊤ : Subgroup ↥X) := CFSG.SectionRank.pRank_eq_open_pRank_top p _
     _ = CFSG.Open.pRank p X :=
         (CFSG.RankThreeCoreUniqueness.Helpers.pRank_subgroup_eq_internal_top p hp.one_lt X).symm
@@ -974,7 +957,7 @@ theorem rank3II_4_20 : Item4_20 := by
       map_eq_one_iff _ e'.injective, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
   have hKodd : Odd (Nat.card K) := by
     rw [hcore]
-    exact CFSG.ABGDGroups.odd_card_oddCore G
+    exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore G
   have hK3 : Nat.Coprime 3 (Nat.card K) := CFSG.pPrimeCore_coprime_card
   have hsimple : IsSimpleGroup (ProjectiveSpecialLinearGroup (Fin 2) F) :=
     Matrix.ProjectiveSpecialLinearGroup.rank_two_simple (by rw [hF]; norm_num)

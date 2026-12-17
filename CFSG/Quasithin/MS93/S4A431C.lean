@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.ML3Sec
 public import CFSG.Quasithin.MS93.S4AVtx
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -67,21 +68,6 @@ section Vec
 
 variable {F : Type} [Field F]
 
-theorem eq_zero_of_forall_mulVec_eq {v : Fin 3 → F}
-    (hv : ∀ g : SL3 F, ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v = v) : v = 0 := by
-  by_contra hne
-  have h1 := hv (rootElt 1 0 1)
-  have h2 := hv (rootElt 2 1 1)
-  have h3 := hv (rootElt 0 2 1)
-  rw [rootElt_mulVec (by decide)] at h1 h2 h3
-  apply hne
-  funext k
-  have e1 := congrFun h1 1
-  have e2 := congrFun h2 2
-  have e3 := congrFun h3 0
-  simp at e1 e2 e3
-  fin_cases k <;> simp_all
-
 theorem mem_of_forall_mulVec_mem {S : Set (Fin 3 → F)}
     (hS : ∀ g : SL3 F, ∀ x ∈ S, ((g : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ x ∈ S)
     {v : Fin 3 → F} (hv : v ∈ S) (hv0 : v ≠ 0) {u : Fin 3 → F} (hu : u ≠ 0) : u ∈ S := by
@@ -135,12 +121,12 @@ theorem isC1_normal (hb : 2 < critDist (puAmalgam h.le)) {α : Vtx (puAmalgam h.
   have hKn : stab (puAmalgam h.le) α ≤ Subgroup.normalizer
       ((⁅Vv (puAmalgam h.le) α, Qv (puAmalgam h.le) α⁆ ⊔ ZM (puAmalgam h.le) α :
         Subgroup _) : Set _) :=
-    (le_inf (le_normalizer_commutator hVn hQn) hZn).trans
+    (le_inf (CFSG.le_normalizer_commutator_of hVn hQn) hZn).trans
       (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   have hPn : stab (puAmalgam h.le) α ≤ Subgroup.normalizer
       ((⁅Vv (puAmalgam h.le) α, stab (puAmalgam h.le) α⁆ ⊔ ZM (puAmalgam h.le) α :
         Subgroup _) : Set _) :=
-    (le_inf (le_normalizer_commutator hVn Subgroup.le_normalizer) hZn).trans
+    (le_inf (CFSG.le_normalizer_commutator_of hVn Subgroup.le_normalizer) hZn).trans
       (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   have hPV : ⁅Vv (puAmalgam h.le) α, stab (puAmalgam h.le) α⁆ ⊔ ZM (puAmalgam h.le) α ≤
       Vv _ α := sup_le hVGV hZV
@@ -160,7 +146,7 @@ theorem isC1_normal (hb : 2 < critDist (puAmalgam h.le)) {α : Vtx (puAmalgam h.
       hKL
   have hCL : ⁅C, Ltil h.le L α⁆ ≤ ZM (puAmalgam h.le) α := by
     have h3 : ⁅⁅Ltil h.le L α, Ltil h.le L α⁆, C⁆ ≤ ZM (puAmalgam h.le) α :=
-      three_subgroups_le (hLs.trans hZn) (hLs.trans hZn) (hCs.trans hZn)
+      covtwoc_three_subgroups_le (hLs.trans hZn) (hLs.trans hZn) (hCs.trans hZn)
         (by rw [Subgroup.commutator_comm (Ltil h.le L α) C]; exact hCLL) hCLL
     rw [ltil_perfect h hα, Subgroup.commutator_comm] at h3
     exact h3
@@ -229,7 +215,7 @@ theorem isC1_normal (hb : 2 < critDist (puAmalgam h.le)) {α : Vtx (puAmalgam h.
         (secVec_eq_zero_iff hnat _).mpr hk
       rw [secVec_mul, secVec_inv, add_neg_eq_zero] at hdiff
       exact hdiff
-    have hp0 := eq_zero_of_forall_mulVec_eq hfix
+    have hp0 := eq_zero_of_fixed hfix
     have hpK := (secVec_eq_zero_iff hnat _).mp hp0
     exact Subgroup.mul_mem _ (hKC hpK) hc
   have hBeq : Bloc h.le L α = C := le_antisymm hBC hCB
@@ -255,7 +241,7 @@ theorem isC1_bloc (hb : 2 < critDist (puAmalgam h.le)) {α : Vtx (puAmalgam h.le
   have hPn : stab (puAmalgam h.le) α ≤ Subgroup.normalizer
       ((⁅Vv (puAmalgam h.le) α, stab (puAmalgam h.le) α⁆ ⊔ ZM (puAmalgam h.le) α :
         Subgroup _) : Set _) :=
-    (le_inf (le_normalizer_commutator hVn Subgroup.le_normalizer) hZn).trans
+    (le_inf (CFSG.le_normalizer_commutator_of hVn Subgroup.le_normalizer) hZn).trans
       (Subgroup.inf_normalizer_le_normalizer_sup _ _)
   have hPV : ⁅Vv (puAmalgam h.le) α, stab (puAmalgam h.le) α⁆ ⊔ ZM (puAmalgam h.le) α ≤
       Vv _ α := sup_le hVGV hZV

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.CGT.PushingUpLit.CGT6.EmbAltStab
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -225,18 +227,18 @@ theorem a7_config (H : Subgroup (alternatingGroup (Fin 7))) [IsSimpleGroup ↥H]
     (hcomm : ∀ h ∈ H, σ * (h : Equiv.Perm (Fin 7)) = (h : Equiv.Perm (Fin 7)) * σ) :
     ∃ p q : Fin 7, p ≠ q ∧ H = altStabilizer 7 {p, q} ∧ σ = Equiv.swap p q := by
   obtain ⟨F, -, hσF, hF⟩ := alt5_config (Or.inl rfl) H hH σ hσ hcomm
-  have hsupp : σ.support ⊆ F := by
+  have hsupp : σ.supportFinset ⊆ F := by
     intro i hi
     by_contra hiF
-    exact (Equiv.Perm.mem_support.mp hi) (hσF i hiF)
-  have h2 := Equiv.Perm.two_le_card_support_of_ne_one hσ
+    exact (Equiv.Perm.mem_supportFinset_iff.mp hi) (hσF i hiF)
+  have h2 := Equiv.Perm.two_le_card_supportFinset_of_ne_one hσ
   have hFc := Finset.card_le_card hsupp
   rcases hF with ⟨hHF, hc⟩ | hc
-  · have hFeq : σ.support = F := Finset.eq_of_subset_of_card_le hsupp (by omega)
-    have hsw : σ.support.card = 2 := by omega
-    obtain ⟨a, b, hab, hσab⟩ := Equiv.Perm.card_support_eq_two.mp hsw
+  · have hFeq : σ.supportFinset = F := Finset.eq_of_subset_of_card_le hsupp (by omega)
+    have hsw : σ.supportFinset.card = 2 := by omega
+    obtain ⟨a, b, hab, hσab⟩ := Equiv.Perm.card_supportFinset_eq_two.mp hsw
     refine ⟨a, b, hab, ?_, hσab⟩
-    rw [hHF, ← hFeq, hσab, Equiv.Perm.support_swap hab]
+    rw [hHF, ← hFeq, hσab, Equiv.Perm.supportFinset_swap hab]
   · omega
 
 theorem a9_config (H : Subgroup (alternatingGroup (Fin 9))) [IsSimpleGroup ↥H]
@@ -249,17 +251,17 @@ theorem a9_config (H : Subgroup (alternatingGroup (Fin 9))) [IsSimpleGroup ↥H]
   rcases hF with ⟨hHF, hc⟩ | hc
   · exact Or.inl ⟨F, by omega, hHF, hσF⟩
   · right
-    have hsupp : σ.support ⊆ F := by
+    have hsupp : σ.supportFinset ⊆ F := by
       intro i hi
       by_contra hiF
-      exact (Equiv.Perm.mem_support.mp hi) (hσF i hiF)
-    have h2 : 2 ∣ σ.support.card := Equiv.Perm.two_dvd_card_support (by rw [pow_two]; exact hσ2)
-    have h2le := Equiv.Perm.two_le_card_support_of_ne_one hσ
-    have hle3 : σ.support.card ≤ 3 := (Finset.card_le_card hsupp).trans (by omega)
-    have hcard : σ.support.card = 2 := by omega
-    obtain ⟨a, b, hab, hσab⟩ := Equiv.Perm.card_support_eq_two.mp hcard
+      exact (Equiv.Perm.mem_supportFinset_iff.mp hi) (hσF i hiF)
+    have h2 : 2 ∣ σ.supportFinset.card := Equiv.Perm.two_dvd_card_supportFinset (by rw [pow_two]; exact hσ2)
+    have h2le := Equiv.Perm.two_le_card_supportFinset_of_ne_one hσ
+    have hle3 : σ.supportFinset.card ≤ 3 := (Finset.card_le_card hsupp).trans (by omega)
+    have hcard : σ.supportFinset.card = 2 := by omega
+    obtain ⟨a, b, hab, hσab⟩ := Equiv.Perm.card_supportFinset_eq_two.mp hcard
     refine ⟨a, b, hab, hσab, fun h hh => ?_⟩
-    have hs : σ.support = {a, b} := by rw [hσab, Equiv.Perm.support_swap hab]
+    have hs : σ.supportFinset = {a, b} := by rw [hσab, Equiv.Perm.supportFinset_swap hab]
     have ha : a ∈ F := hsupp (by rw [hs]; simp)
     have hb : b ∈ F := hsupp (by rw [hs]; simp)
     exact ⟨hfix h hh a ha, hfix h hh b hb⟩
@@ -403,21 +405,9 @@ end Generation
 
 section Pairs
 
-theorem pm4_exists_perm_pair {α : Type*} [DecidableEq α] {p q c d : α} (hpq : p ≠ q)
-    (hcd : c ≠ d) : ∃ ρ : Perm α, ρ p = c ∧ ρ q = d := by
-  refine ⟨swap (swap p c q) d * swap p c, ?_, ?_⟩
-  · have h1 : c ≠ swap p c q := by
-      intro h
-      apply hpq
-      have := congrArg (swap p c) h
-      rwa [swap_apply_right, swap_apply_self] at this
-    rw [Perm.mul_apply, swap_apply_left]
-    exact swap_apply_of_ne_of_ne h1 hcd
-  · rw [Perm.mul_apply, swap_apply_left]
-
 theorem exists_perm_pair (p q : Fin 7) (hpq : p ≠ q) :
     ∃ ρ : Perm (Fin 7), ρ p = 5 ∧ ρ q = 6 :=
-  pm4_exists_perm_pair hpq (by decide)
+  exists_perm_two hpq (by decide)
 
 end Pairs
 

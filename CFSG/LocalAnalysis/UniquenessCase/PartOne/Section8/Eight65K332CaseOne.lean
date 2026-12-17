@@ -31,7 +31,7 @@ theorem centralizer_le_of_normalClosure_le_pPrimeCore_sup {G : Type} [Group G] [
     exact Subgroup.mem_map.mpr
       ⟨⟨z, hzC⟩, hZS (Subgroup.mem_subgroupOf.mpr hz), rfl⟩
   have hS₁M : S₁ ≤ D.M :=
-    CFSG.LocalAnalysis.UniquenessCase.PartOne.Section9.le_of_mem_uniqueSet_of_isPGroup
+    k891hrank_le_of_mem_uniqueSet_of_isPGroup
       D.maxLocal hZU hZS₁ hS₁p
   set O : Subgroup G := (CFSG.pPrimeCore 3 ↥C).map C.subtype with hOdef
   have hOcard : Nat.Coprime 3 (Nat.card O) := by

@@ -5,6 +5,7 @@ public import CFSG.RankThree.GF2n.Stroth80.HeringSec9Lin
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec6NbarGe
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec9Defs
 public import CFSG.RankThree.GF2n.Stroth80.Sec92Basic
+import CFSG.Shared.RankThree.GF2n.Stroth80.Sec39Rt
 
 public section
 
@@ -34,7 +35,7 @@ theorem exists_trivial_on_WV (h34 : Stroth34Statement) {hc : Ctx M Q Z B} {n : �
   have hZQ : Z ≤ Q := hc.hyp.Z_normal.1
   have hVQ : V ≤ Q := hc.Vt_le_Q t
   have hWQ : W ≤ Q := inf_le_left
-  have hZV : Z ≤ V := sec39_Z_le_Vt
+  have hZV : Z ≤ V := aux_Z_le_Vt
   have hVW : V ≤ W := HS6.Vt_le_Wt h34 hc hs5
   have hZW : Z ≤ W := hZV.trans hVW
   have hMQ : ∀ m ∈ M, ∀ x ∈ Q, m * x * m⁻¹ ∈ Q := fun m hm x hx =>

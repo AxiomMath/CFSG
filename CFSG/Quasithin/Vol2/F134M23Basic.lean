@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.F134Basic
 public import CFSG.Walter.W67.W1Basic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,17 +11,6 @@ namespace CFSG.Quasithin.F134
 
 open CFSG.Quasithin.P134
 open scoped Pointwise
-
-theorem exists_pow_lt_three {G : Type*} [Group G] {x v : G} (hx : orderOf x = 3)
-    (hv : v ∈ Subgroup.zpowers x) : ∃ a < 3, x ^ a = v := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
-  have h0 : 0 ≤ k % 3 := Int.emod_nonneg k (by norm_num)
-  have h3 : k % 3 < 3 := Int.emod_lt_of_pos k (by norm_num)
-  refine ⟨(k % 3).toNat, by omega, ?_⟩
-  have h := zpow_mod_orderOf x k
-  rw [hx] at h
-  rw [← zpow_natCast, Int.toNat_of_nonneg h0, ← h]
-  norm_num
 
 theorem prime_not_dvd_nine_mul_two_pow {p k : ℕ} (hp : p.Prime) (h2 : p ≠ 2) (h3 : p ≠ 3) :
     ¬ p ∣ 9 * 2 ^ k := by

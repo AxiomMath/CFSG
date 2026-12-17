@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S10.PlaneSemidirect
 import CFSG.RankThree.GroupTheory.SteinbergBKSpecialTwoExtraspecialQuotients
 import CFSG.RankThree.GroupTheory.SteinbergBKSmallSylowTwoCommutatorOdd
 import CFSG.LocalAnalysis.ComponentInitial.GroupComponents
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -166,7 +167,7 @@ theorem special_factor_package [Finite S] {p : ℕ} (hp : p.Prime) (hp3 : 3 < p)
     rw [← h1]
     rw [hcardZ]
   · refine ⟨E.map X.subtype, Subgroup.map_subtype_le E, ?_, ?_⟩
-    · have := isElemAbelian_iff_isElementaryAbelian.mp hE
+    · have := Open.isElemAbelian_iff_isElementaryAbelian.mp hE
       exact IsElementaryAbelian.map_subtype (H := E)
     · rw [Subgroup.card_map_of_injective X.subtype_injective, hEcard]
 

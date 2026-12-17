@@ -1,7 +1,9 @@
 module
 
-public import Certificates.Certificate25280
 public import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrdersRee
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import Certificates.Kernel.LieOrders.M24
+public import CFSG.LocalAnalysis.EvenSporadicStandard.TwoFi22.DS81.M24CatInputs
 
 public section
 
@@ -34,10 +36,6 @@ theorem mem_primes_of_prime_dvd_card_M24 {q : ℕ} (hq : q.Prime) (hd : q ∣ 24
     · simp [key 11 1 (by norm_num) hd]
   · simp [key 23 1 (by norm_num) hd]
 
-theorem card_eq_of_mulEquiv_zmod {X : Type} [Group X] {p : ℕ} [NeZero p]
-    (e : X ≃* Multiplicative (ZMod p)) : Nat.card X = p := by
-  rw [Nat.card_congr e.toEquiv, Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
-
 theorem lieOrd_ne_card_M24 {t : StatedLieTag} {n p f : ℕ}
     (ht : t ∈ searchTags) (hp : p.Prime) (hf : 1 ≤ f) (hmin : lieMin t ≤ n)
     (hnB : n ≤ lieExp t n + 1) (hadm : lieAdm t p f = true) :
@@ -45,7 +43,7 @@ theorem lieOrd_ne_card_M24 {t : StatedLieTag} {n p f : ℕ}
   intro h
   have hN : (244823040 : ℕ) ≠ 0 := by norm_num
   have hS := lieSearch_sound hN (fun _ hq hd => mem_primes_of_prime_dvd_card_M24 hq hd)
-    Certificates.certificate25280 ht hp hf hmin hnB hadm (h ▸ dvd_rfl)
+    CertificateChecks.KernelLieOrders.m24LieCheck_true ht hp hf hmin hnB hadm (h ▸ dvd_rfl)
   simp [h] at hS
 
 section

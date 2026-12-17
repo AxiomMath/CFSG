@@ -55,7 +55,7 @@ theorem factorization_card_L (h : Config t L) : (Nat.card L).factorization 2 = 3
     have h8 : (2 : ℕ) ^ 3 = 2 ^ (Nat.card (L ⧸ pPrimeCore 2 L)).factorization 2 := by
       rw [← this]; norm_num
     exact (Nat.pow_right_injective le_rfl h8).symm
-  rw [hcard, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'), Finsupp.add_apply,
+  rw [hcard, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'), add_apply,
     hQ, Nat.factorization_eq_zero_of_not_dvd hodd]
 
 theorem card_inf_L (h : Config t L) (T : Sylow 2 ↥(centralizer ({t} : Set X))) :

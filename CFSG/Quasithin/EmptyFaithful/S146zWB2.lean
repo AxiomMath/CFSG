@@ -43,7 +43,7 @@ theorem WreathData.no_elemAbelian_sq {H R J J' : Subgroup G} {ρ : G}
   let f₁ : ↥E →* ↥H ⧸ N := (QuotientGroup.mk' N).comp (Subgroup.inclusion hEH)
   let f₂ : ↥E' →* ↥H ⧸ N := (QuotientGroup.mk' N).comp (Subgroup.inclusion hE'H)
   have hmemN : ∀ x : ↥H, x ∈ N ↔ (x : G) ∈ pCoreOf 2 H := fun x =>
-    SBc16.mem_pCore_iff_coe H x
+    ASVolI.burnsideJ7_mem_pCore_iff H x
   have hcomm : ∀ (a : ↥E) (b : ↥E'), Commute (f₁ a) (f₂ b) := by
     intro a b
     change (QuotientGroup.mk (Subgroup.inclusion hEH a) : ↥H ⧸ N) *

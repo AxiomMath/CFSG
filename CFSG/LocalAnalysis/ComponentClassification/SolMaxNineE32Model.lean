@@ -131,15 +131,15 @@ theorem card_A₀ : Nat.card A₀ = 32 := by
   rw [← h, Nat.card_eq_fintype_card]
   rfl
 
-@[expose] def isM (v : W) : Prop := (encPerm v).support.card = 8 ∧ v.2.2.2.2 = 0
+@[expose] def isM (v : W) : Prop := (encPerm v).supportFinset.card = 8 ∧ v.2.2.2.2 = 0
 
-@[expose] def isTM (v : W) : Prop := (encPerm v).support.card = 8 ∧ v.2.2.2.2 = 1
+@[expose] def isTM (v : W) : Prop := (encPerm v).supportFinset.card = 8 ∧ v.2.2.2.2 = 1
 
 instance (v : W) : Decidable (isM v) := by unfold isM; infer_instance
 
 instance (v : W) : Decidable (isTM v) := by unfold isTM; infer_instance
 
-theorem type_cases : ∀ v : W, v = 0 ∨ v = tW ∨ (encPerm v).support.card = 4 ∨ isM v ∨ isTM v := by
+theorem type_cases : ∀ v : W, v = 0 ∨ v = tW ∨ (encPerm v).supportFinset.card = 4 ∨ isM v ∨ isTM v := by
   decide
 
 theorem isM_mW : isM mW := by decide

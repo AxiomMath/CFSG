@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Item424ProofKFacts
 public import CFSG.RankThree.PartTwo.Sec11.KS11Lie3ProofEight
 public import CFSG.RankThree.PartTwo.Sec21.LangTwistedProofD4SecIrred
+import CFSG.Shared.LieType.Steinberg.G2.Perfect
 
 public section
 
@@ -30,7 +31,7 @@ theorem not_hasType424_g2
     {k : Type} [Field k] [Finite k] :
     ¬ HasType424 (adjointGroup .G2 k) := by
   by_cases hk : 3 ≤ Nat.card k
-  · have : IsSimpleGroup (adjointGroup .G2 k) := isSimpleGroup_g2 hk
+  · have : IsSimpleGroup (adjointGroup .G2 k) := Quasithin.H13.isSimpleGroup_adjointGroup_G2 hk
     have : IsSimpleGroup (⊤ : Subgroup (adjointGroup .G2 k)) :=
       Subgroup.topEquiv.isSimpleGroup
     obtain ⟨u, v, hu1, hu3, hv3, huv, hvu⟩ := g2_exists_e9 k

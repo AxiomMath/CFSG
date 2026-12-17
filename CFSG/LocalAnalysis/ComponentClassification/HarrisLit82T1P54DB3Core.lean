@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P54DBCore
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P54F3Spin
+import CFSG.ClassicalInvolution.SolvableCase.SL2Three
 
 public noncomputable section
 
@@ -34,7 +35,7 @@ theorem exists_commutator_eq_neg_one_sl2 {a b : K} (h : a ^ 2 + b ^ 2 = -1) :
 theorem sq_add_sq_eq_neg_one_of_card_three [Finite K] (hK : Nat.card K = 3) :
     (1 : K) ^ 2 + 1 ^ 2 = -1 := by
   have := Fintype.ofFinite K
-  have h3 : ((Fintype.card K : ℕ) : K) = 0 := FiniteField.cast_card_eq_zero K
+  have h3 : ((Fintype.card K : ℕ) : K) = 0 := Nat.cast_card_eq_zero K
   rw [← Nat.card_eq_fintype_card, hK] at h3
   push_cast at h3
   linear_combination h3
@@ -127,13 +128,13 @@ theorem rawF3_of_block [Finite K] (hK3 : Nat.card K = 3) (hQ : Q ≠ 0) [Finite 
     have e₂ : rblock e Q₁ ⧸ center (rblock e Q₁) ≃*
         StatedOmega Q₁ ⧸ center (StatedOmega Q₁) :=
       QuotientGroup.congr _ _ (rblockEquiv e) (Subgroup.map_center_eq _)
-    exact ⟨τ', n', LieType.CurtisTits.lieModel_of_mulEquiv (e₁.trans e₂).symm h⟩
+    exact ⟨τ', n', Blueprint.LieModel.of_mulEquiv (e₁.trans e₂).symm h⟩
   have huZ := DA.longSL2_neg_one_not_mem_center F hodd hZ hij hki hkj true s
   have hJc' : IsTwoComponentIn (liftJ (spinMatrix Q) (rblock e Q₁))
       (centralizer {F.longSL2 hij true s (-1)}) := by
     rw [centralizer_longSL2_neg_one F hQ hij s]
     exact hJc
-  obtain ⟨eK⟩ := F3.nonempty_sl2_equiv_zmod_three hK3
+  obtain ⟨eK⟩ := ClassicalInvolution.nonempty_mulEquiv_sl2Three_of_natCard_eq_three hK3
   exact ⟨F.longSL2 hij true s (-1), T1.orderOf_longSL2_neg_one F hij hodd true s, huZ,
     (F.longSL2 hij true s).range, _, T1.range_longSL2_le_centralizer F hij true s,
     F3.isSubnormal_range_longSL2_of_odd F hij hodd hrangeE true s,

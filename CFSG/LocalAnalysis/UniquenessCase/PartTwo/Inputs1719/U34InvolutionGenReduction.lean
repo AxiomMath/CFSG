@@ -10,7 +10,6 @@ import CFSG.RankThree.PartTwo.KFacts.KS21U34
 import CFSG.RankThree.PartTwo.Sec19.Item19Res6ProofUnitaryRank
 public import CFSG.CGT.Timmesfeld75.Statements
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.BorelTits.CompleteFlag
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
@@ -42,13 +41,22 @@ import CFSG.StronglyEmbedded.ParityCriterion
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_1_12
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 import CFSG.Walter.Defs
-import Certificates.Certificate1
-import Certificates.Certificate10019
-import Certificates.Certificate10019Base
-import Certificates.Certificate2
-import Certificates.Certificate2201
-import Certificates.Certificate2202
-import Certificates.Certificate3139
+import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutCheckInputs
+import CFSG.Sporadic.Schreier.M22
+meta import CFSG.Sporadic.Schreier.M22
+import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12
+import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+meta import CFSG.Sporadic.Schreier.MathieuOddCoreM12ModelData
+import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+meta import CFSG.Sporadic.Schreier.MathieuOddCoreM22Data
+import CFSG.Sporadic.Schreier.MathieuOddCoreModel
+meta import CFSG.Sporadic.Schreier.MathieuOddCoreModel
+import CFSG.Sporadic.Schreier.MathieuOddCoreOuter
+meta import CFSG.Sporadic.Schreier.MathieuOddCoreOuter
+import Certificates.Data.CFSGNative.J2.Certificate
+import CFSG.Shared.Mathlib.Tactic.Group_2
+import CFSG.Shared.RankThree.PartTwo.Sec19.Item19Res6ProofUnitaryRank
 
 public section
 
@@ -125,40 +133,8 @@ private theorem exists_closure_eq_top_of_conj_self {G : Type*} [Group G] {t : G}
       {t * x₁⁻¹ * t * x₁, t * x₂⁻¹ * t * x₂} by rw [hgen x₁, hgen x₂]]
   exact hx
 
-private theorem suField_barEquiv_not_mem_conj_range :
-    β₀ ∉ (MulAut.conj : SU3 →* MulAut SU3).range := by
-  rintro ⟨s, hs⟩
-  have hbar1 : unitaryFieldData_GF16.barEquiv ≠ 1 := by
-    obtain ⟨c, hc⟩ := unitaryFieldData_GF16.exists_bar_ne
-    intro h
-    apply hc
-    have h' := congrArg (fun σ : GF16 ≃+* GF16 => σ c) h
-    simpa [UnitaryFieldData.barEquiv_apply] using h'
-  have hdesc : psuField unitaryFieldData_GF16 unitaryFieldData_GF16.barEquiv =
-      psuConj unitaryFieldData_GF16 ⟨s, unitarySU_le_unitaryIsom3 s.2⟩ := by
-    ext x
-    induction x using QuotientGroup.induction_on with
-    | H y =>
-      rw [psuField_mk, psuConj_mk]
-      congr 1
-      apply Subtype.ext
-      rw [coe_suField, coe_suConj]
-      have h1 : β₀ y = s * y * s⁻¹ := by
-        rw [← hs]
-        rfl
-      simpa [coe_suField] using congrArg (fun z : SU3 => (z : GL (Fin 3) GF16)) h1
-  exact (CFSG.RankThree.PartTwo.Sec19.Item19Res6Proof.psuField_not_mem_psuConj_range
-    (h := unitaryFieldData_GF16) hbar1) ⟨⟨s, unitarySU_le_unitaryIsom3 s.2⟩, hdesc.symm⟩
-
-private theorem suField_barEquiv_mul_self : β₀ * β₀ = 1 := by
-  rw [← map_mul]
-  have hbar2 : unitaryFieldData_GF16.barEquiv * unitaryFieldData_GF16.barEquiv = 1 := by
-    ext c
-    simp [UnitaryFieldData.barEquiv_apply, UnitaryFieldData.bar_bar]
-  rw [hbar2, map_one]
-
 private theorem suField_barEquiv_ne_one : β₀ ≠ 1 :=
-  fun h => suField_barEquiv_not_mem_conj_range ⟨1, by rw [map_one, h]⟩
+  fun h => WeakClosure81.Asch6.U34.suField_not_mem_range ⟨1, by rw [map_one, h]⟩
 
 private theorem center_SU3_eq_bot : Subgroup.center SU3 = ⊥ := by
   have hcard : Nat.card (unitaryScalars unitaryFieldData_GF16 3) = 1 := by
@@ -183,7 +159,7 @@ theorem k_U34InvolutionGen_of (hin : U34InvGenInner) (hout : U34InvGenOuter) :
     apply hα1
     have h' : MulAut.congr e α = 1 := by simpa [α'] using h
     exact (MulAut.congr e).injective (by rw [h', map_one])
-  have hD := CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv e hXc
+  have hD := Open.StatedAPI.statedClassicalModel_of_mulEquiv e hXc
   have hPα' : ∃ x₁ x₂ : SU3,
       Subgroup.closure {((α') x₁)⁻¹ * x₁, ((α') x₂)⁻¹ * x₂} = ⊤ := by
     by_cases hinner : α' ∈ (MulAut.conj : SU3 →* MulAut SU3).range
@@ -193,7 +169,7 @@ theorem k_U34InvolutionGen_of (hin : U34InvGenInner) (hout : U34InvGenOuter) :
         have hker : MulAut.conj (m * m) = 1 := by
           rw [map_mul, hm, hα2']
         have hmem : m * m ∈ Subgroup.center SU3 := by
-          rw [← CFSG.GroupTheory.ker_conj_eq_center, MonoidHom.mem_ker]
+          rw [← PartOne.Section8.ker_conj, MonoidHom.mem_ker]
           exact hker
         rw [center_SU3_eq_bot] at hmem
         exact Subgroup.mem_bot.mp hmem
@@ -220,13 +196,13 @@ theorem k_U34InvolutionGen_of (hin : U34InvGenInner) (hout : U34InvGenOuter) :
       rw [← hm]
       exact hPm
     · have hordβ : orderOf β₀ = 2 :=
-        orderOf_eq_prime (by rw [pow_two]; exact suField_barEquiv_mul_self)
+        orderOf_eq_prime (by rw [pow_two]; exact WeakClosure81.Asch6.U34.suField_mul_self)
           suField_barEquiv_ne_one
       have hordα : orderOf α' = 2 :=
         orderOf_eq_prime (by rw [pow_two]; exact hα2') hα1'
       have hconj : IsConj β₀ α' :=
         CFSG.CGT.T75A.outer_involutions_conj (f := 2) (by norm_num) hD hordβ hordα
-          suField_barEquiv_not_mem_conj_range hinner
+          WeakClosure81.Asch6.U34.suField_not_mem_range hinner
       obtain ⟨g, hg⟩ := isConj_iff.1 hconj
       obtain ⟨y₁, y₂, hy⟩ := hout
       have hPβ : ∃ y₁ y₂ : SU3,

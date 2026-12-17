@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.Sp48Moved
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentClassification.LocalComponents
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -12,26 +16,9 @@ section Diag
 
 variable {Y : Type} [Group Y]
 
-theorem map_conj_one (K : Subgroup Y) : K.map (MulAut.conj (1 : Y)).toMonoidHom = K := by
-  ext x
-  simp
-
 theorem conj_mem_map_conj {L : Subgroup Y} (u : Y) {l : Y} (hl : l ∈ L) :
     u * l * u⁻¹ ∈ L.map (MulAut.conj u).toMonoidHom :=
   ⟨l, hl, by simp [MulAut.conj_apply]⟩
-
-theorem isComponentOf_map_conj {L : Subgroup Y} (hL : IsComponentOf L ⊤) (u : Y) :
-    IsComponentOf (L.map (MulAut.conj u).toMonoidHom) ⊤ :=
-  (CFSG.ComponentClassification.LocalComponents.equiv_iff (MulAut.conj u) L).mpr hL
-
-theorem commute_of_mem_ne [Finite Y] {L L' : Subgroup Y} (hL : IsComponentOf L ⊤)
-    (hL' : IsComponentOf L' ⊤) (hne : L ≠ L') {a b : Y} (ha : a ∈ L) (hb : b ∈ L') :
-    a * b = b * a := by
-  have h := CFSG.ComponentClassification.LocalComponents.commute_of_ne L L' hL hL' hne
-  have hc : a * b * a⁻¹ * b⁻¹ ∈ ⁅L, L'⁆ := Subgroup.commutator_mem_commutator ha hb
-  rw [h, Subgroup.mem_bot] at hc
-  calc a * b = (a * b * a⁻¹ * b⁻¹) * (b * a) := by group
-    _ = b * a := by rw [hc, one_mul]
 
 theorem map_conj_ne_of_not_mem_normalizer {L : Subgroup Y} {u : Y} (hu : u ^ 3 = 1)
     (hnot : u ∉ Subgroup.normalizer (L : Set Y)) :
@@ -46,11 +33,11 @@ theorem map_conj_ne_of_not_mem_normalizer {L : Subgroup Y} {u : Y} (hu : u ^ 3 =
     rw [hu2] at h2
     simpa using Subgroup.inv_mem _ h2
   · have e1 : (L.map (MulAut.conj u).toMonoidHom).map (MulAut.conj u⁻¹).toMonoidHom = L := by
-      rw [← map_conj_mul, inv_mul_cancel, map_conj_one]
+      rw [← conj_map_mul, inv_mul_cancel, conj_map_one]
     have e2 : (L.map (MulAut.conj (u ^ 2)).toMonoidHom).map (MulAut.conj u⁻¹).toMonoidHom =
         L.map (MulAut.conj u).toMonoidHom := by
       have hh : u⁻¹ * u ^ 2 = u := by rw [pow_two]; group
-      rw [← map_conj_mul, hh]
+      rw [← conj_map_mul, hh]
     calc L = (L.map (MulAut.conj u).toMonoidHom).map (MulAut.conj u⁻¹).toMonoidHom := e1.symm
       _ = (L.map (MulAut.conj (u ^ 2)).toMonoidHom).map (MulAut.conj u⁻¹).toMonoidHom := by
           rw [h]
@@ -159,15 +146,15 @@ theorem mem_normalizer_of_no_perfect_centralizer [Finite Y] (hL : IsComponentOf 
     u ∈ Subgroup.normalizer (L : Set Y) := by
   by_contra hnot
   obtain ⟨h01', h02', h12'⟩ := map_conj_ne_of_not_mem_normalizer hu hnot
-  have hc₁ := isComponentOf_map_conj hL u
-  have hc₂ := isComponentOf_map_conj hL (u ^ 2)
+  have hc₁ := LocalAnalysis.RankThreeUC.S15.isComponentOf_conj_aux hL u
+  have hc₂ := LocalAnalysis.RankThreeUC.S15.isComponentOf_conj_aux hL (u ^ 2)
   have c01 : ∀ a ∈ L, ∀ b ∈ L.map (MulAut.conj u).toMonoidHom, a * b = b * a :=
-    fun a ha b hb => commute_of_mem_ne hL hc₁ h01' ha hb
+    fun a ha b hb => LocalAnalysis.RankFourTheoremC.PEmpty.P64Asm.component_commute hL hc₁ h01' ha hb
   have c02 : ∀ a ∈ L, ∀ b ∈ L.map (MulAut.conj (u ^ 2)).toMonoidHom, a * b = b * a :=
-    fun a ha b hb => commute_of_mem_ne hL hc₂ h02' ha hb
+    fun a ha b hb => LocalAnalysis.RankFourTheoremC.PEmpty.P64Asm.component_commute hL hc₂ h02' ha hb
   have c12 : ∀ a ∈ L.map (MulAut.conj u).toMonoidHom,
       ∀ b ∈ L.map (MulAut.conj (u ^ 2)).toMonoidHom, a * b = b * a :=
-    fun a ha b hb => commute_of_mem_ne hc₁ hc₂ h12' ha hb
+    fun a ha b hb => LocalAnalysis.RankFourTheoremC.PEmpty.P64Asm.component_commute hc₁ hc₂ h12' ha hb
   set f := conjDiag L u c01 c02 c12 with hf
   have hLperf : ⁅(⊤ : Subgroup L), ⊤⁆ = ⊤ := hL.2.2.1
   have hDperf : ⁅f.range, f.range⁆ = f.range := by
@@ -203,18 +190,6 @@ end Diag
 section Irreducible
 
 variable {Y : Type} [Group Y]
-
-theorem conj_mul_inv_mem_centralizer {L : Subgroup Y} {t w : Y}
-    (ht : t ∈ Subgroup.centralizer (L : Set Y)) (hw : w ∈ Subgroup.normalizer (L : Set Y)) :
-    t * w * t⁻¹ * w⁻¹ ∈ Subgroup.centralizer (L : Set Y) := by
-  have hN : Subgroup.normalizer (L : Set Y) ≤
-      Subgroup.normalizer (Subgroup.centralizer (L : Set Y) : Set Y) :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.centralizer_le_normalizer _)).mp
-      (Subgroup.normal_subgroupOf_centralizer_normalizer _)
-  have h1 : w * t⁻¹ * w⁻¹ ∈ Subgroup.centralizer (L : Set Y) :=
-    (Subgroup.mem_normalizer_iff.mp (hN hw) t⁻¹).mp (Subgroup.inv_mem _ ht)
-  have h2 := Subgroup.mul_mem _ ht h1
-  simpa [mul_assoc] using h2
 
 theorem inf_centralizer_eq_bot_of_irreducible {A : Subgroup Y} {t : Y}
     (htA : t ∈ Subgroup.normalizer (A : Set Y))
@@ -274,7 +249,7 @@ theorem le_centralizer_of_irreducible [Finite Y] {A L : Subgroup Y} (hA : IsMulC
   intro a ha
   obtain ⟨x, hx, rfl⟩ :=
     exists_conj_mul_inv_eq hA htA (inf_centralizer_eq_bot_of_irreducible htA hirr hnt) ha
-  exact conj_mul_inv_mem_centralizer htL (hAL hx)
+  exact commutatorElement_mem_centralizer_C8 htL (hAL hx)
 
 end Irreducible
 

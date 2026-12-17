@@ -84,7 +84,7 @@ theorem corootPair_reePsi
     (hβ : IsRoot ReeTag.F4.tag β) (v : Fin ReeTag.F4.tag.rank → ℤ) :
     corootPair β (reePsi a v) =
       (rootExp a β : ℤ) * corootPair (ReeTag.F4.dualRoot β) v := by
-  rw [CFSG.StandardType.LayerCycRoot.corootPair_eq_sum_single hβ (reePsi a v)]
+  rw [Timmesfeld.CrossChar.corootPair_eq_sum hβ (reePsi a v)]
   have hsum : (∑ i : Fin ReeTag.F4.tag.rank,
         reePsi a v i * corootPair β (Pi.single i 1)) =
       ∑ k : Fin ReeTag.F4.tag.rank,
@@ -112,7 +112,7 @@ theorem corootPair_reePsi
         rw [Finset.mul_sum]
         exact Finset.sum_congr rfl fun k _ => by ring
     _ = (rootExp a β : ℤ) * corootPair (ReeTag.F4.dualRoot β) v := by
-        rw [CFSG.StandardType.LayerCycRoot.corootPair_eq_sum_single
+        rw [Timmesfeld.CrossChar.corootPair_eq_sum
           (ReeTag.isRoot_dualRoot hβ) v]
 
 private theorem rootChar_coordTuple
@@ -126,7 +126,7 @@ private theorem rootChar_coordTuple
   rw [CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSGen.prod_zpow_prod_comm
     O Finset.univ c (fun β i => corootPair β (Pi.single i 1)) γ]
   refine Finset.prod_congr rfl fun β hβ => ?_
-  rw [CFSG.StandardType.LayerCycRoot.corootPair_eq_sum_single (hOroot β hβ) γ]
+  rw [Timmesfeld.CrossChar.corootPair_eq_sum (hOroot β hβ) γ]
   congr 1
   exact Finset.sum_congr rfl fun i _ => mul_comm _ _
 

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB8Dihedral
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB83Q3Step4
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -104,13 +106,13 @@ theorem mem_center_R0M (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentralizer) {y 
     exact Subtype.ext d.tau_sq
   have htN : d.c.tau ∈ normalizer ((zpowers d.c.z : Subgroup _) : Set (MulAut _)) := by
     refine centralizer_le_normalizer _ (mem_centralizer_iff.mpr fun w hw => ?_)
-    rcases mem_zpowers_two d.orderOf_cz hw with rfl | rfl
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements d.orderOf_cz hw with rfl | rfl
     · simp
     · exact hzt.symm
   obtain ⟨m, hm, hym⟩ := Eight.mem_sup_zpowers_cases htN ht2 h1
   have key : ∀ u (hu : u ∈ d.RM), d.rh y hy.1 = d.rh u hu → y = u := fun u hu huv =>
     d.rho_inj hCF1 hCF2 hy.1 hu huv
-  rcases mem_zpowers_two d.orderOf_cz hm with rfl | rfl <;> rcases hym with hym | hym
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements d.orderOf_cz hm with rfl | rfl <;> rcases hym with hym | hym
   · left
     exact key 1 (one_mem _) (by rw [hym, d.rh_one])
   · right; right; left
@@ -240,7 +242,7 @@ theorem exists_noncentral_comm_z (hCF1 : CFSec8Simple) (hCF2 : CFSec8InnerCentra
       rw [d.rh_mul (mul_mem (mul_mem (inv_mem hyR) (inv_mem hr.1)) hyR) hr.1,
         d.rh_mul (mul_mem (inv_mem hyR) (inv_mem hr.1)) hyR,
         d.rh_mul (inv_mem hyR) (inv_mem hr.1), d.rh_inv, d.rh_inv]
-    rcases mem_zpowers_two d.orderOf_cz h1 with h3 | h3
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements d.orderOf_cz h1 with h3 | h3
     · left
       refine d.rho_inj hCF1 hCF2 hk (one_mem _) ?_
       rw [show H.rho ⟨y⁻¹ * r⁻¹ * y * r, d.RM_le hk⟩ = d.rh _ hk from rfl, h2, h3]

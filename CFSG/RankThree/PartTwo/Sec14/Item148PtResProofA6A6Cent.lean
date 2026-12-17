@@ -5,6 +5,10 @@ import CFSG.RankThree.PartTwo.Sec14.Item148HJProofCover
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.ComponentClassification.PerfectAutomorphisms
 public import CFSG.RankThree.PartTwo.Sec4.Vocabulary
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -60,13 +64,6 @@ theorem exists_mul_eq [hUn : U.Normal] (hUV : U ⊔ V = ⊤) (g : Γ) :
     rw [Subgroup.normalizer_eq_top_iff.mpr hUn]; exact le_top)] at hg
   obtain ⟨y, hy, v, hv, rfl⟩ := hg
   exact ⟨y, hy, v, hv, rfl⟩
-
-omit [Finite Γ] in
-theorem commute_of_commutator_eq_bot (hUV : ⁅U, V⁆ = ⊥) {y v : Γ} (hy : y ∈ U) (hv : v ∈ V) :
-    y * v = v * y := by
-  have h1 : ⁅y, v⁆ ∈ ⁅U, V⁆ := Subgroup.commutator_mem_commutator hy hv
-  rw [hUV, Subgroup.mem_bot] at h1
-  exact commutatorElement_eq_one_iff_mul_comm.mp h1
 
 omit [Finite Γ] in
 theorem mem_center_of_mem_inf [U.Normal] (hUV' : U ⊔ V = ⊤) (hUV : ⁅U, V⁆ = ⊥) {x : Γ}
@@ -147,7 +144,7 @@ theorem card_eq_of_isTripleCover (hT : Sec4.IsTripleCover ↥U (alternatingGroup
     Nat.card U = 1080 := by
   obtain ⟨hZ, ⟨e⟩⟩ := hT
   have h1 := (Subgroup.center ↥U).card_eq_card_quotient_mul_card_subgroup
-  rw [Nat.card_congr e.toEquiv, hZ, Item148HJ.card_alternatingGroup_six] at h1
+  rw [Nat.card_congr e.toEquiv, hZ, CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h1
   exact h1
 
 theorem eq_or_eq_of_normal [hU : U.Normal] [hV : V.Normal] [Group.IsPerfect Γ]
@@ -227,7 +224,7 @@ theorem eq_or_eq_of_normal [hU : U.Normal] [hV : V.Normal] [Group.IsPerfect Γ]
         obtain ⟨w₂, hw₂, hc₂⟩ := hX y₂ hy₂
         rw [← hXZ] at hc₁ hc₂
         have h1 : ⁅y₁, y₂⁆ = ⁅w₁ * (w₁⁻¹ * y₁), w₂ * (w₂⁻¹ * y₂)⁆ := by group
-        rw [h1, Item148HJ.commutatorElement_mul_central (hcen _ hc₁) (hcen _ hc₂)]
+        rw [h1, commutatorElement_mul_center (hcen _ hc₁) (hcen _ hc₂)]
         exact Subgroup.commutator_mem_commutator hw₁.1 hw₂.1 |> fun h =>
           (Subgroup.commutator_le_self W) h
       have htop : (⊤ : Subgroup Γ) ≤ W := by
@@ -362,7 +359,7 @@ theorem fixed_of_mem_commutator {σ : MulAut Γ} (hcen : centerIn U ≤ Subgroup
     rw [map_commutatorElement]
     have e₁ : σ y₁ = y₁ * (y₁⁻¹ * σ y₁) := by group
     have e₂ : σ y₂ = y₂ * (y₂⁻¹ * σ y₂) := by group
-    rw [e₁, e₂, Item148HJ.commutatorElement_mul_central (hc y₁ hy₁) (hc y₂ hy₂)]
+    rw [e₁, e₂, commutatorElement_mul_center (hc y₁ hy₁) (hc y₂ hy₂)]
   exact hle hx
 
 omit [Finite Γ] in
@@ -435,14 +432,6 @@ theorem mem_commutator_of_mem [hU : U.Normal] [hV : V.Normal] [Group.IsPerfect �
   exact mul_mem hy'c hv'
 
 omit [Finite Γ] in
-theorem commutatorElement_mul_of_commute {y v u : Γ} (hvu : v * u = u * v) :
-    ⁅y * v, u⁆ = ⁅y, u⁆ := by
-  simp only [commutatorElement_def]
-  calc y * v * u * (y * v)⁻¹ * u⁻¹ = y * (v * u) * v⁻¹ * y⁻¹ * u⁻¹ := by group
-    _ = y * (u * v) * v⁻¹ * y⁻¹ * u⁻¹ := by rw [hvu]
-    _ = y * u * y⁻¹ * u⁻¹ := by group
-
-omit [Finite Γ] in
 theorem commutatorElement_mul_of_commute' {y v v' : Γ}
     (h2 : y * (v * v' * v⁻¹) = (v * v' * v⁻¹) * y) : ⁅y * v, v'⁆ = ⁅v, v'⁆ := by
   simp only [commutatorElement_def]
@@ -472,7 +461,7 @@ theorem inf_le_centerIn_of_coprime (e : ↥U ⧸ Subgroup.center ↥U ≃* alter
     have h2 : Nat.card (W.subgroupOf U) = Nat.card ↥(W ⊓ U) := by
       rw [← Subgroup.card_map_of_injective U.subtype_injective, Subgroup.subgroupOf_map_subtype]
     have h4 : Nat.card P = 360 := by
-      rw [ht, Subgroup.card_top, Nat.card_congr e.toEquiv, Item148HJ.card_alternatingGroup_six]
+      rw [ht, Subgroup.card_top, Nat.card_congr e.toEquiv, CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     apply h3
     rw [← h2]
     exact (by norm_num : 3 ∣ 360).trans (h4 ▸ h1)
@@ -507,7 +496,7 @@ theorem eq_bot_of_normal_of_coprime [hU : U.Normal] [hV : V.Normal] (hUV' : U �
     have hyZ : y ∈ centerIn U := mem_centerIn_of_commutator_mem eU hy fun u hu => by
       have h1 : ⁅y * v, u⁆ ∈ ⁅P, U⁆ := Subgroup.commutator_mem_commutator hp hu
       rw [hcU, Subgroup.mem_bot,
-        commutatorElement_mul_of_commute (commute_of_commutator_eq_bot hUV hu hv).symm] at h1
+        commutatorElement_mul_left_of_commute (commute_of_commutator_eq_bot hUV hu hv).symm] at h1
       rw [h1]
       exact one_mem _
     have hvZ : v ∈ centerIn V := mem_centerIn_of_commutator_mem eV hv fun v' hv' => by

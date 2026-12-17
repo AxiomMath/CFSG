@@ -290,19 +290,4 @@ theorem rep_powTab {t : Array ℕ} {g : X₀}
 
 noncomputable def g0Elt : X₀ := wordElt g0Word
 
-theorem conj_comm_iff {G : Type*} [Group G] (d x y : G) :
-    d * x * d⁻¹ * (d * y * d⁻¹) = d * y * d⁻¹ * (d * x * d⁻¹) ↔ x * y = y * x := by
-  have h1 : d * x * d⁻¹ * (d * y * d⁻¹) = d * (x * y) * d⁻¹ := by group
-  have h2 : d * y * d⁻¹ * (d * x * d⁻¹) = d * (y * x) * d⁻¹ := by group
-  rw [h1, h2]
-  constructor
-  · intro h
-    have := mul_left_cancel (mul_right_cancel h)
-    exact this
-  · intro h
-    rw [h]
-
-theorem orderOf_conj' {G : Type*} [Group G] (d g : G) : orderOf (d * g * d⁻¹) = orderOf g := by
-  rw [← MulAut.conj_apply, MulEquiv.orderOf_eq]
-
 end CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.U43Inv

@@ -72,7 +72,7 @@ theorem ggQ2s08_sym {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p = 3) {Bs :
   have hfi_eq : ∀ u, f'' u = f (((ggLin (p := p) ι) ν).symm u) - f u := by
     intro u
     simp only [f'', LinearMap.comp_apply, LinearMap.sub_apply, LinearMap.id_apply,
-      LinearEquiv.coe_coe]
+      LinearEquiv.coe_toLinearMap]
     rw [map_sub]
   have hf''zero : ∀ u, f (((ggLin (p := p) ι) ν).symm u) - f u = 0 := by
     by_contra hcon

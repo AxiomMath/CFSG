@@ -16,12 +16,6 @@ private abbrev projSnd : alternatingGroup (Fin 5) × alternatingGroup (Fin 5) �
     alternatingGroup (Fin 5) :=
   MonoidHom.snd _ _
 
-private theorem isElemAbelian_bot_aux {G : Type*} [Group G] (p : ℕ) :
-    CFSG.Open.IsElemAbelian p (⊥ : Subgroup G) :=
-  ⟨⟨⟨fun a b => Subtype.ext (by
-      rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.mem_bot.1 a.2, Subgroup.mem_bot.1 b.2])⟩⟩,
-    fun x hx => by rw [Subgroup.mem_bot.1 hx, one_pow]⟩
-
 private theorem exists_isPGroup_card_dvd_of_le_pRank {G : Type*} [Group G] [Finite G]
     {p k : ℕ} (hp : p.Prime) (H : Subgroup G) (hk : k ≤ CFSG.Open.pRank p H) :
     ∃ E : Subgroup G, E ≤ H ∧ IsPGroup p E ∧ p ^ k ∣ Nat.card E := by

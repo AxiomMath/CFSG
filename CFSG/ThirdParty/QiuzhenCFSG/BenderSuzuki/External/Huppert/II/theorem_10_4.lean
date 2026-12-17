@@ -26,7 +26,7 @@ open scoped Matrix
 
 universe u
 
-private theorem hermitian_fixedField_finrank_two
+public theorem hermitian_fixedField_finrank_two
     {K : Type u} [Field K] [Finite K] {n : ℕ}
     (J : HermitianForm n K) (q : ℕ)
     (hKcard : Nat.card K = q ^ 2)
@@ -62,16 +62,6 @@ private theorem card_fixedBy_subfield
   change Nat.card k0 = Nat.card {x : K // J.conj x = x}
   exact Nat.card_congr (Set.equivOfEq hset)
 
-/-- The fixed field of a quadratic finite-field Hermitian involution has
-extension degree two. -/
-public theorem huppert_II_10_4_fixedField_finrank_two
-    {K : Type u} [Field K] [Finite K] {n : ℕ}
-    (J : HermitianForm n K) (q : ℕ)
-    (hKcard : Nat.card K = q ^ 2)
-    (hfixed_card : Nat.card {x : K // J.conj x = x} = q) :
-    Module.finrank (FixedBy.subfield K J.conj) K = 2 :=
-  by exact hermitian_fixedField_finrank_two J q hKcard hfixed_card
-
 /-- For a quadratic finite-field Hermitian involution, conjugation is the
 `q`-power Frobenius. This is the fixed-field bridge used in Huppert II.10.4. -/
 public theorem huppert_II_10_4_conj_eq_frobenius
@@ -90,7 +80,7 @@ public theorem huppert_II_10_4_conj_eq_frobenius
   have hfinrank : Module.finrank k0 K = 2 :=
     hermitian_fixedField_finrank_two J q hKcard hfixed_card
   let c : K ≃ₐ[k0] K :=
-    AlgEquiv.ofRingEquiv (f := J.conj) (fun x => x.property)
+    AlgEquiv.ofCommutes (e := J.conj) (fun x => x.property)
   have hc_ne : c ≠ 1 := by
     intro hc
     have hconj : ∀ x : K, J.conj x = x := by
@@ -161,7 +151,7 @@ public theorem huppert_II_10_4_norm_surjective
     apply ha0
     exact congrArg Subtype.val hz
   let au : k0ˣ := Units.mk0 a0 ha00
-  obtain ⟨b, hb⟩ := huppert_II_8_7_norm_surjective k0 K au
+  obtain ⟨b, hb⟩ := FiniteField.unitsMap_norm_surjective k0 K au
   refine ⟨(b : K), Units.ne_zero b, ?_⟩
   have hbval := congrArg (fun z : k0ˣ => (((z : k0) : K))) hb
   have hnorm :

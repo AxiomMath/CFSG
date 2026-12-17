@@ -17,7 +17,7 @@ variable {n : ℕ}
   carrier := {v | ∀ j ∉ A, vcoord v j = 0}
   one_mem' := fun j _ => vcoord_one j
   mul_mem' := fun {u v} hu hv j hj => by rw [vcoord_mul, hu j hj, hv j hj, add_zero]
-  inv_mem' := fun {u} hu j hj => by rw [coreMod_inv_eq]; exact hu j hj
+  inv_mem' := fun {u} hu j hj => by rw [SmithC27.coreMod_inv_eq]; exact hu j hj
 
 theorem coreAct_mem_suppSub {A : Finset (Fin n)} {σ : Equiv.Perm (Fin n)} (hσ : σ ∈ setStab A)
     {v : ↥(coreMod n)} (hv : v ∈ suppSub A) : coreAct n σ v ∈ suppSub A := by
@@ -35,7 +35,7 @@ theorem coreAct_mul_inv_mem_suppSub {A : Finset (Fin n)} {σ : Equiv.Perm (Fin n
   have h : σ⁻¹ j = j := by
     rw [Equiv.Perm.inv_eq_iff_eq]
     exact (hσ j hj).symm
-  rw [vcoord_mul, vcoord_coreAct, h, coreMod_inv_eq]
+  rw [vcoord_mul, vcoord_coreAct, h, SmithC27.coreMod_inv_eq]
   exact CharTwo.add_self_eq_zero _
 
 theorem mem_suppSub_of_norm {A : Finset (Fin n)} {σ : Equiv.Perm (Fin n)}
@@ -186,7 +186,7 @@ theorem exists_coreAct_triCyc_mul_inv (hp : Function.Injective p) {w : ↥(coreM
   intro j
   by_cases hj : j ∈ triSet p
   · obtain ⟨i, rfl⟩ := mem_triSet.1 hj
-    rw [vcoord_mul, vcoord_coreAct, coreMod_inv_eq]
+    rw [vcoord_mul, vcoord_coreAct, SmithC27.coreMod_inv_eq]
     fin_cases i
     · have := triCyc_inv_apply hp 2
       have e : ((2 : Fin 3) + 1) = 0 := rfl

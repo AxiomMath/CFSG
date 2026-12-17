@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalPrimeResidual
 public import CFSG.LocalAnalysis.ComponentClassification.BFailureOddLowerImage
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -10,15 +11,6 @@ namespace CFSG.ComponentClassification.LiteratureLocal
 open CFSG CFSG.ComponentClassification.CatalogueBPrimeJoin
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem eq_top_of_isPGroup_quotient_of_perfect {X : Type*} [Group X] [Finite X]
-    [Group.IsPerfect X] {p : ℕ} [Fact p.Prime] (N : Subgroup X) [N.Normal]
-    (h : IsPGroup p (X ⧸ N)) : N = ⊤ := by
-  rw [← QuotientGroup.subsingleton_iff]
-  by_contra hnt
-  rw [not_subsingleton_iff_nontrivial] at hnt
-  have : Group.IsNilpotent (X ⧸ N) := h.isNilpotent
-  exact Group.IsPerfect.not_isSolvable (X ⧸ N) inferInstance
 
 theorem p_component_commutator_eq_bot_of_le_centralizer {p : ℕ} [Fact p.Prime]
     {S P H : Subgroup G} (hS : IsPGroup p S) (hPn : P.Normal) (hP : IsPGroup p P)
@@ -63,7 +55,7 @@ theorem p_component_commutator_eq_bot_of_le_centralizer {p : ℕ} [Fact p.Prime]
     apply Subtype.ext
     rw [hα, ← hxv, mul_inv_cancel_right]
   have hall := (OutcomeLocal.prime_residual_commuting_fixed_points (p := p) hP
-    (fun N _ hN => eq_top_of_isPGroup_quotient_of_perfect N hN) hS α β hcomm).mp hfix
+    (fun N _ hN => eq_top_of_perfect_pgroup_quotient N hN) hS α β hcomm).mp hfix
   apply Subgroup.commutator_eq_bot_iff_le_centralizer.mpr
   rintro _ ⟨y, hy, rfl⟩
   rw [Subgroup.mem_centralizer_iff]

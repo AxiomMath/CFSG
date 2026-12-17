@@ -7,7 +7,6 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummandTagsSp
 public import CFSG.LocalAnalysis.StandardType.GGRootCentKGSpCent
 public import CFSG.Timmesfeld.ARS.Sec5Maximal
 public import CFSG.Timmesfeld.ARS.Sec5Ten
-public import CFSG.Timmesfeld.RankOne
 
 public section
 
@@ -16,19 +15,6 @@ namespace CFSG.RankThree.GF2n.Smith81.Insp.KFact
 open CFSG.Timmesfeld.ARS CFSG.LieType CFSG.LieType.Universal CFSG.Blueprint CFSG.Assembly.LowTwoRank
   CFSG.LieType.Universal.Symplectic CFSG.LieType.Universal.Symplectic.SpExtras
   CFSG.LargeExtraspecial.A2Mod.Frame
-
-theorem charP_two_of_card {K : Type} [Field K] [Finite K] {f : ℕ} (_hf : 1 ≤ f)
-    (hK : Nat.card K = 2 ^ f) : CharP K 2 := by
-  have := Fintype.ofFinite K
-  have hp := ringChar.charP K
-  obtain ⟨n, hprime, hn⟩ := FiniteField.card K (ringChar K)
-  have h1 : (ringChar K) ∣ 2 ^ f := by
-    rw [← hK, Nat.card_eq_fintype_card, hn]
-    exact dvd_pow_self _ n.ne_zero
-  have h2 : ringChar K = 2 :=
-    (Nat.prime_dvd_prime_iff_eq hprime Nat.prime_two).mp (hprime.dvd_of_dvd_pow h1)
-  rw [h2] at hp
-  exact hp
 
 theorem lt_of_nslType_cartanC {n : ℕ} {i₀ : Fin n}
     (h : NSLType n (Symplectic.cartanC n) i₀) : i₀.val + 1 < n := by

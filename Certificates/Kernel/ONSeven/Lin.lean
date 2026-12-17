@@ -15,10 +15,6 @@ open CertificateChecks.KernelSpor.ON (TT UU TT_lt peq_of peq_false_of)
 open CertificateChecks.KernelSpor.ON3 (LetM)
 open CertificateChecks.KernelSpor.ON8 (L onP sp agree lin_TT lin_UU)
 
-theorem lt_of_L {F : Nat → Nat} (h : L F) {x : Nat} (hx : x < 245520) : F x < 245520 := by
-  obtain ⟨M, hM⟩ := h
-  exact (hM x hx).1
-
 theorem lin_WW {w : List Int} (hw : LetM 7 w) : L (WW w) :=
   lin_word (m := 7) (fun _ hh => ⟨lin_TT hh, lin_UU hh⟩) w hw
 
@@ -37,7 +33,7 @@ theorem pow_get {x : Array Nat} {F : Nat → Nat} (hF : L F) (hx : ∀ i < 24552
     exact CFSG.KS.PW.pid_get' hi
   | e + 1, i, hi => by
     unfold onSevenPow
-    rw [pcomp_get hi, pow_get hF hx e i hi, hx _ (lt_of_L (lin_iter hF e) hi)]
+    rw [pcomp_get hi, pow_get hF hx e i hi, hx _ (ON8.lt_of_L (lin_iter hF e) hi)]
     rfl
 
 theorem peq_of_onP {t u : Array Nat} {F G : Nat → Nat} (hF : L F) (hG : L G)

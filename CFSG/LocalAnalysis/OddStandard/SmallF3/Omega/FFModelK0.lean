@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFModelFix
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2FiveCard
 public import CFSG.CharacterTheory.Burnside
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.CharacterTheory.Burnside
 
 public section
 
@@ -15,13 +17,6 @@ open Subgroup
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 3) V] [FiniteDimensional (ZMod 3) V]
   {Q : QuadraticForm (ZMod 3) V}
-
-private theorem isSolvable_of_natCard {G : Type*} [Group G] [Finite G] {p q a b : ℕ}
-    (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (h : Nat.card G = p ^ a * q ^ b) :
-    Group.IsSolvable G := by
-  have := Fintype.ofFinite G
-  exact CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow hp hq hpq
-    (by rw [← Nat.card_eq_fintype_card]; exact h)
 
 private noncomputable def auxProdEquiv (hQ : Q.Nondegenerate) {t : OGroup Q} (htt : t * t = 1) :
     (OGroup (Q.restrict (fixSp t)) × OGroup (Q.restrict (commSp t))) ≃*
@@ -55,16 +50,6 @@ private theorem auxHom_injective (hQ : Q.Nondegenerate) {t : OGroup Q} (htt : t 
   intro a b hab
   exact Subgroup.inclusion_injective inf_le_right ((auxProdEquiv hQ htt).symm.injective hab)
 
-private theorem aux_finrank_commSp_eq {t : OGroup Q} {r : ℕ} {α : ℤˣ}
-    (hty : invType t = (r, α)) : Module.finrank (ZMod 3) (commSp t) = r := by
-  have h := congrArg Prod.fst hty
-  simpa only [invType, invDim] using h
-
-private theorem aux_quadSign_commSp_eq {t : OGroup Q} {r : ℕ} {α : ℤˣ}
-    (hty : invType t = (r, α)) : quadSign (Q.restrict (commSp t)) = α := by
-  have h := congrArg Prod.snd hty
-  simpa only [invType, invSign] using h
-
 private theorem aux_quadSign_fixSp_eq (hQ : Q.Nondegenerate)
     (hdim : Module.finrank (ZMod 3) V = 6) (hsgn : quadSign Q = 1) {t : OGroup Q}
     (htt : t * t = 1) (hty : invType t = (4, 1)) :
@@ -86,19 +71,19 @@ theorem ff_K0_solvable (hQ : Q.Nondegenerate) (hdim : Module.finrank (ZMod 3) V 
   obtain ⟨_, t, htt, hty, hto⟩ := htype
   have hyx' : projOrthToProjSim Q (toProj Q t) = x := by rw [hto]; exact hyx
   obtain ⟨e, _⟩ := ff_fixEquiv hQ hdim hsgn htt
-  have hdimC : Module.finrank (ZMod 3) (commSp t) = 4 := aux_finrank_commSp_eq hty
+  have hdimC : Module.finrank (ZMod 3) (commSp t) = 4 := sec5la_aux_finrank_commSp_eq hty
   have hsgnC : quadSign (Q.restrict (commSp t)) = 1 := aux_quadSign_commSp_eq hty
   have hdimU : Module.finrank (ZMod 3) (fixSp t) = 2 := by
     have h := finrank_fixSp_add_finrank_commSp (Q := Q) t
     omega
   have hsgnU := aux_quadSign_fixSp_eq hQ hdim hsgn htt hty
   have hsolU : Group.IsSolvable (OGroup (Q.restrict (fixSp t))) :=
-    isSolvable_of_natCard (p := 2) (q := 3) (a := 2) (b := 0)
+    SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 2) (b := 0)
       Nat.prime_two Nat.prime_three (by norm_num)
       (by rw [natCard_oGroup_two_plus (nondegenerate_restrict_fixSp hQ htt) hdimU hsgnU]
           norm_num)
   have hsolW : Group.IsSolvable (OGroup (Q.restrict (commSp t))) :=
-    isSolvable_of_natCard (p := 2) (q := 3) (a := 7) (b := 2)
+    SignalizerFunctorTheorem.NearModels.isSolvable_of_natCard (p := 2) (q := 3) (a := 7) (b := 2)
       Nat.prime_two Nat.prime_three (by norm_num)
       (by rw [natCard_oGroup_four_plus (nondegenerate_restrict_commSp hQ htt) hdimC hsgnC]
           norm_num)

@@ -50,3 +50,30 @@ structure FusionData (L U : Subgroup G) (z : G) (Y : Subgroup G) : Prop where
     ∃ E : Subgroup X, E.Normal ∧ E.index = 2 ∧ z ∉ E
 
 end CFSG.EvenSporadicStandard.J4Std
+
+end
+
+namespace CFSG.EvenSporadicStandard.J4Std.MFusion
+open Subgroup
+open CFSG.EvenSporadicStandard.J4Std
+variable {G : Type} [Group G]
+
+public theorem card_conjSub (g : G) (A : Subgroup G) : Nat.card (conjSub g A) = Nat.card A :=
+  Subgroup.card_map_of_injective (MulAut.conj g).injective
+
+end CFSG.EvenSporadicStandard.J4Std.MFusion
+
+namespace CFSG.EvenSporadicStandard.J4Std
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem mem_conjSub {g x : G} {A : Subgroup G} : x ∈ conjSub g A ↔ g⁻¹ * x * g ∈ A := by
+  unfold conjSub
+  rw [mem_map]
+  constructor
+  · rintro ⟨a, ha, rfl⟩
+    simpa [mul_assoc] using ha
+  · intro h
+    exact ⟨g⁻¹ * x * g, h, by simp [MulAut.conj_apply, mul_assoc]⟩
+
+end CFSG.EvenSporadicStandard.J4Std

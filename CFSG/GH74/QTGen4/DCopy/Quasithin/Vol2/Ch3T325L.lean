@@ -43,7 +43,7 @@ theorem case_one_F4 (h56 : AsB56) (h6 : Vol2.Ch11.TmpL6_3_2_2_six_F4)
   set K := autOn L VM with hKdef
   set I := V₀.subgroupOf VM with hIdef
   have hcommK : commV K = ⊤ := commV_autOn_eq_top hLW c.comm_VM
-  have h1 := b56Case1_of_commV hKJ hn c.quasi_LVM hcommK hcases
+  have h1 := NQS134.b56Case1_of_commV hKJ hn c.quasi_LVM hcommK hcases
   have hF := eq_of_le_quasisimple hKJ hn c.quasi_LVM h1.1
   have h51 := h1.2.1
   rw [hF] at h51
@@ -54,9 +54,9 @@ theorem case_one_F4 (h56 : AsB56) (h6 : Vol2.Ch11.TmpL6_3_2_2_six_F4)
     intro hbot
     have hmem : (⟨x, hV₀VM hxV⟩ : ↥VM) ∈ fixV K := by
       intro k hk
-      obtain ⟨g, hgL, rfl⟩ := Setup.mem_autOn_iff.mp hk
+      obtain ⟨g, hgL, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.mp hk
       apply Subtype.ext
-      rw [coe_conjAct_apply]
+      rw [Ch4.G2Ru.conjAct_apply_coe]
       show (g : G) * x * (g : G)⁻¹ = x
       rw [Subgroup.mem_centralizer_iff.mp hxC (g : G) hgL, mul_inv_cancel_right]
     rw [hbot, Subgroup.mem_bot] at hmem

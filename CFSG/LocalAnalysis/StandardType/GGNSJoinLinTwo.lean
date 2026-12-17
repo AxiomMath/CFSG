@@ -27,7 +27,7 @@ theorem nsLinTwo_component_label (hRig : GGLabelRigidInput) {N : ℕ} (_hN : 6 �
   have hgrp : (ggAutFixedSubgroup (TableB.linConjAut (Fin N) F g)).map e.toMonoidHom =
       CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup
         (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut N F g) := by
-    rw [nsLT2_map_ggAutFixedSubgroup e (TableB.linConjAut (Fin N) F g), hσ]
+    rw [q2cLI_map_ggAutFixedSubgroup e (TableB.linConjAut (Fin N) F g), hσ]
   have hJ₀asm : CFSG.Assembly.IsComponentOf J₀
       (ggAutFixedSubgroup (TableB.linConjAut (Fin N) F g)) :=
     CFSG.Assembly.isComponentOf_iff_open.mpr hJ₀
@@ -46,7 +46,7 @@ theorem nsLinTwo_component_label (hRig : GGLabelRigidInput) {N : ℕ} (_hN : 6 �
   let eQ : (↥J₀ ⧸ Subgroup.center ↥J₀) ≃* (↥T ⧸ Subgroup.center ↥T) :=
     QuotientGroup.congr (Subgroup.center ↥J₀) (Subgroup.center ↥T) eJ hcenter
   have hhasJ : GGHasLabel ⟨.A, m - 1, j⟩ (↥J₀ ⧸ Subgroup.center ↥J₀) :=
-    ggHasLabel_of_mulEquiv eQ.symm hhasT
+    ggTP_hasLabel_of_mulEquiv eQ.symm hhasT
   have hIso := hRig labJ ⟨.A, m - 1, j⟩ (↥J₀ ⧸ Subgroup.center ↥J₀) hΛ hΛT hhas hhasJ
   exact nsLT2_iso_n_le hj hIso
 

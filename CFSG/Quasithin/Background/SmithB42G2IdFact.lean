@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.SmithB42G2Id
 public import CFSG.Quasithin.EmptyFaithful.LRed3Four
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -11,9 +12,9 @@ open CFSG.Open CFSG.Quasithin.Explicit
 
 theorem factG2Cayley_holds : FactG2Cayley := by
   intro K _ _ n hn hK
-  have := B42G2Id.charP_two_of_card hK
+  have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   obtain ⟨c, hc0, hc1⟩ :=
-    B42G2Id.exists_ne_zero_ne_one_of_three_le (K := K) (hK ▸ B42G2Id.three_le_two_pow hn)
+    exists_ne_zero_ne_one_of_three_le (K := K) (hK ▸ B42G2Id.three_le_two_pow hn)
   have hZ : Subgroup.center ↥(cayleyGroup K) = ⊥ := A318Excl.center_cayleyGroup_eq_bot hc0 hc1
   let e₀ : ↥(quasithinG2 K) ≃* ↥(cayleyGroup K) :=
     MulEquiv.subgroupCongr G11.P3G2.quasithinG2_eq_cayleyGroup

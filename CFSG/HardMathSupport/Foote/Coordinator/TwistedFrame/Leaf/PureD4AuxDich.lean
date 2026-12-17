@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.E8.RootData
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.CoordProd
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.Heis.NormalForm
+import CFSG.Shared.HardMathSupport.Foote.Coordinator.SplitFrame.Detect.E8.RootData
 
 public noncomputable section
 
@@ -21,19 +22,6 @@ theorem hr7 : (highRoot Tag.E8) 7 = 2 := by
   rw [← theta_eq]
   decide +kernel
 
-theorem isRoot_hr : IsRoot Tag.E8 (highRoot Tag.E8) := isRoot_highRoot Tag.E8
-
-theorem commute_Uθ_rootSubgroup (K : Type) [Field K] {β : Fin Tag.E8.rank → ℤ}
-    (hβ : IsRoot Tag.E8 β) (hd : β 7 = 0 ∨ β 7 = 1) (s t : K) :
-    Commute (pinnedX Tag.E8 K (highRoot Tag.E8) s) (pinnedX Tag.E8 K β t) := by
-  rw [← theta_eq]
-  obtain ⟨hne, hne'⟩ := theta_ne_of_deg β (mem_rootFinset.2 hβ) hd
-  refine Heis.commute_pinnedX_of_commPairs_nil Tag.E8 K (mem_rootFinset.1 theta_mem) hβ hne hne'
-    ?_ s t
-  refine List.eq_nil_iff_forall_not_mem.2 fun p hp => ?_
-  rw [mem_commPairs] at hp
-  exact commCandidates_theta_data β (mem_rootFinset.2 hβ) hd p hp.1 (mem_rootFinset.2 hp.2)
-
 theorem commute_Uθ_conjSub (K : Type) [Field K] {p : ModGL Tag.E8 K} (hp : p ∈ Pθ Tag.E8 K)
     {β : Fin Tag.E8.rank → ℤ} (hβ : IsRoot Tag.E8 β) (hd : β 7 = 0 ∨ β 7 = 1) :
     ∀ x ∈ Uθ Tag.E8 K, ∀ y ∈ conjSub p (rootSubgroup Tag.E8 K β), x * y = y * x := by
@@ -44,7 +32,7 @@ theorem commute_Uθ_conjSub (K : Type) [Field K] {p : ModGL Tag.E8 K} (hp : p �
     simpa using this
   obtain ⟨s, hs⟩ := mem_rootSubgroup.1 hx'
   obtain ⟨t, ht⟩ := mem_rootSubgroup.1 (mem_conjSub_iff.1 hy)
-  have hc := (commute_Uθ_rootSubgroup K hβ hd s t).eq
+  have hc := (L5.commute_Uθ_rootSubgroup K hβ hd s t).eq
   have hs' : pinnedX Tag.E8 K (highRoot Tag.E8) s = p⁻¹ * x * p := hs
   rw [hs', ht] at hc
   calc x * y = p * ((p⁻¹ * x * p) * (p⁻¹ * y * p)) * p⁻¹ := by group
@@ -98,7 +86,7 @@ theorem comm_mem_Qθ (K : Type) [Field K] {p : ModGL Tag.E8 K} (hp : p ∈ Pθ T
     simp only [commutatorElement_def]
     group
   have hsl := simply_laced_root_commutator_unit.{0} Tag.E8 (Or.inr (Or.inr (Or.inr rfl)))
-    isRoot_hr hβ hne hne'
+    L5.isRoot_hr hβ hne hne'
   have hpQ : p ∈ Subgroup.normalizer (Qθ Tag.E8 K : Set (ModGL Tag.E8 K)) :=
     Pθ_le_normalizer_Qθ Tag.E8 K hp
   have hQconj : ∀ q ∈ Qθ Tag.E8 K, p * q * p⁻¹ ∈ Qθ Tag.E8 K := fun q hq =>
@@ -112,7 +100,7 @@ theorem comm_mem_Qθ (K : Type) [Field K] {p : ModGL Tag.E8 K} (hp : p ∈ Pθ T
       norm_num
     have hD : highRoot Tag.E8 + β ∈ Deg1 Tag.E8 := ⟨hr, hdeg⟩
     rw [hcc, hW]
-    exact hQconj _ (pinnedX_mem_Qθ_of_mem_Deg1 hD W)
+    exact hQconj _ (IrredE6Aux.pinnedX_mem_Qθ_of_Deg1 hD W)
   · have hcm := hsl.2 hr K (pinnedX Tag.E8 K (highRoot Tag.E8) s) (mem_rootSubgroup.2 ⟨s, rfl⟩)
       (pinnedX Tag.E8 K β t) (mem_rootSubgroup.2 ⟨t, rfl⟩)
     have hc1 : ⁅pinnedX Tag.E8 K (highRoot Tag.E8) s, pinnedX Tag.E8 K β t⁆ = 1 :=
@@ -142,7 +130,7 @@ theorem exists_weyl_Uθ (K : Type) [Field K] :
     rw [hρ, rootSL2_uSL_eq]
     congr 1
     rcases pinnedSign_eq Tag.E8 (highRoot Tag.E8) with h | h <;> rw [h] <;> simp
-  obtain ⟨ε, hε, hv⟩ := exists_rootSL2_vSL_eq (K := K) (isRoot_hr)
+  obtain ⟨ε, hε, hv⟩ := exists_rootSL2_vSL_eq (K := K) (L5.isRoot_hr)
   have hε0 : ε ≠ 0 := by
     intro h; rw [h, zero_mul] at hε; exact zero_ne_one hε
   have hV : ∀ z : K, ∃ e : K, ρ (vSL z) = pinnedX Tag.E8 K (-highRoot Tag.E8) e :=
@@ -153,7 +141,7 @@ theorem exists_weyl_Uθ (K : Type) [Field K] :
     rw [hρ, hv, ← mul_assoc, mul_inv_cancel₀ hε0, one_mul]
   refine ⟨m₀, ?_, ?_⟩
   · have : m₀ ∈ (rootSL2 Tag.E8 K (highRoot Tag.E8)).range := ⟨_, rfl⟩
-    rwa [range_rootSL2_of_isRoot isRoot_hr] at this
+    rwa [ComponentClassification.ExcSelector.range_rootSL2_eq L5.isRoot_hr] at this
   · ext x
     constructor
     · intro hx

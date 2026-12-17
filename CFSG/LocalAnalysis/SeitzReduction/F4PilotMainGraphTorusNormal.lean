@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatEvenClassicalPSL
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCatTypeDet
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotRigidityStd
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainGraphTorusGram
+import CFSG.Shared.Adapters.LieModelSimple
 
 public section
 
@@ -24,7 +25,7 @@ variable {X : Type} [Group X] [Finite X]
 omit [Finite X] in
 theorem graphNormal_isComponent_top {f : ℕ} (h : LieModel X .PSp 3 2 f) :
     IsComponent (⊤ : Subgroup X) ∧ LieModel (⊤ : Subgroup X) .PSp 3 2 f := by
-  have hs : IsSimpleGroup X := isSimpleGroup_of_lieModel_PSp h
+  have hs : IsSimpleGroup X := GSThmB.Seven.isSimpleGroup_of_lieModel_psp h
   have hnab : ∃ a b : X, a * b ≠ b * a := by
     by_contra hc
     push Not at hc
@@ -38,7 +39,7 @@ theorem graphNormal_isComponent_top {f : ℕ} (h : LieModel X .PSp 3 2 f) :
   have hq : IsQuasisimple X := (CFSG.LocalCores.isQuasisimple_of_isSimpleGroup hnab).1
   exact ⟨⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv Subgroup.topEquiv.symm hq,
       Subgroup.IsSubnormal.top⟩,
-    CFSG.LieType.CurtisTits.lieModel_of_mulEquiv Subgroup.topEquiv.symm h⟩
+    LieModel.of_mulEquiv Subgroup.topEquiv.symm h⟩
 
 
 theorem graphNormal_false_of_notSp6Components {f : ℕ} (h : LieModel X .PSp 3 2 f)

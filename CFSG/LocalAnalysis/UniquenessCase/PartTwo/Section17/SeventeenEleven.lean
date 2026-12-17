@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.QuasisimpleCentralInvolution
 public import CFSG.Timmesfeld.Bridge.RootSetsConn5
 public import CFSG.Goldschmidt.Steps.LemmaXCore
 public import CFSG.Quasithin.Background.E4Solv
+import CFSG.Shared.Milestones.OO_odd_order_solvable
 
 public section
 
@@ -33,7 +34,7 @@ theorem bBar_pos_of_barSub_ne_bot {D : Data G} {V₀ V L : Subgroup G} {r q : �
     TwelveTwentyThree.isQuasisimple_barSub hV.isElemAbelian hLS hL.2.2 h2 hL1
   obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card'
     (G := ↥(barSub V₀ V hV.isElemAbelian L)) 2
-    (CFSG.Goldschmidt.LemmaX.two_dvd_card_of_isQuasisimple hLbq)
+    (GLTheoremA.I113.two_dvd_card_of_quasisimple hLbq)
   have hO2 : CFSG.pCore 2 (Bar2 L) = ⊥ :=
     CFSG.Timmesfeld.Bridge.pCore_two_quotient_pCore_eq_bot
   have htcent : t ∉ Subgroup.center ↥(barSub V₀ V hV.isElemAbelian L) :=
@@ -59,7 +60,7 @@ theorem bBar_pos_of_barSub_ne_bot {D : Data G} {V₀ V L : Subgroup G} {r q : �
     exact htne (Subtype.ext h1)
   have hA_mem : A ∈ CFSG.Quasithin.E3.aSet 1 (Mbar D.M V₀ V hV.isElemAbelian) := by
     rw [CFSG.Quasithin.E3.aSet_one]
-    exact ⟨hA_le, hA_ne, CFSG.Quasithin.E3.isElemAbelian2_zpowers ht2⟩
+    exact ⟨hA_le, hA_ne, Quasithin.StabLat.isElemAbelian2_zpowers ht2⟩
   have hX_ne : ⁅barSub V₀ V hV.isElemAbelian (UC22.conjClosure D.M L), A⁆ ≠ ⊥ := by
     intro hcomm
     apply htcent
@@ -68,7 +69,7 @@ theorem bBar_pos_of_barSub_ne_bot {D : Data G} {V₀ V L : Subgroup G} {r q : �
     apply Subtype.ext
     have hXle : barSub V₀ V hV.isElemAbelian L ≤
         barSub V₀ V hV.isElemAbelian (UC22.conjClosure D.M L) :=
-      barSub_mono V₀ V hV.isElemAbelian (TwelveTwentyThree.le_conjClosure D.M L)
+      barSub_mono V₀ V hV.isElemAbelian (InS3.Campbell340.le_conjClosure_self D.M L)
     have hlX : (l : MulAut (Vtil V₀ V hV.isElemAbelian)) ∈
         barSub V₀ V hV.isElemAbelian (UC22.conjClosure D.M L) := hXle l.2
     have hcent := (Subgroup.commutator_eq_bot_iff_le_centralizer).1 hcomm hlX

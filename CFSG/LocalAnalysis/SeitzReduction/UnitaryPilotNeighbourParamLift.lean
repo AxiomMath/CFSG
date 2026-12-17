@@ -5,6 +5,11 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourParamTorus
 import CFSG.LieType.Steinberg.CentralExt.SLMilnor
 import CFSG.LieType.Steinberg.CentralExt.PerfectCover
 import CFSG.LocalAnalysis.SeitzReduction.LinearPilotNeighbourStandard
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -59,7 +64,7 @@ theorem exists_surjective_lift_of_ker_le_center' {F : Type} [Field F] [Finite F]
       obtain ⟨x, hx⟩ := hdecomp y
       obtain ⟨x', hx'⟩ := hdecomp z
       have e : ⁅y, z⁆ = ⁅Φ x, Φ x'⁆ := by
-        have h := CFSG.LieType.Steinberg.commutatorElement_mul_mul_of_mem_center hx hx' (Φ x)
+        have h := commutatorElement_mul_central' hx hx' (Φ x)
           (Φ x')
         rwa [inv_mul_cancel_right, inv_mul_cancel_right] at h
       rw [e, ← map_commutatorElement]
@@ -197,8 +202,8 @@ theorem proj_normalizerMonoidHom_torus_eq_unitary [Finite G] (e : L ≃* unitary
   have := h.charP
   set gc : G := ((e.symm (unitaryProj h n (torusDiagSU h c)) : L) : G) with hgc
   have hker : p.ker = center (centralizerPerfectCore X) :=
-    LinearPilot.ker_eq_center_of_surjective_of_center_eq_bot hp hpker
-      (CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot hm)
+    ker_eq_center_of_surjective_of_center_eq_bot hp hpker
+      (LinearPilot.center_projectiveSL_eq_bot' hm)
   set γ := (centralizerPerfectCore X).normalizerMonoidHom ⟨gc, hg⟩ with hγ
   set γb := LinearPilot.descendCenterMulAut p hp hker γ with hγb
   set β := LinearFlag.conjAut m K (unitaryTorusBlockGL eN c) with hβ
@@ -236,7 +241,7 @@ theorem proj_normalizerMonoidHom_torus_eq_unitary [Finite G] (e : L ≃* unitary
   set r := Nat.card Kˣ with hr
   have hrodd : Odd r := by
     rw [hr, Nat.card_units]
-    exact LinearPilot.odd_natCard_sub_one
+    exact odd_card_sub_one_of_charTwo
   have hcr : c ^ r = 1 := by
     apply Subtype.ext
     funext i

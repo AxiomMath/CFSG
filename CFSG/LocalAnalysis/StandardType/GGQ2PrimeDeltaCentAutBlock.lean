@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.SMod20AutReal
 import all CFSG.Fischer.F4
+import CFSG.Init.Core
 
 public section
 
@@ -9,13 +10,9 @@ namespace CFSG.GGQ2Prime
 
 open CFSG.Fischer CFSG.LargeExtraspecial.SMod20.Aut Matrix
 
-private theorem hermStd_single_left_sq (m : Fin 6) (w : W) :
-    hermStd (Pi.single m 1) w = (w m) ^ 2 := by
-  rw [← herm_eq_std]; exact herm_e_left m w
-
 private theorem hermStd_pair_left (a : F4) (m n : Fin 6) (w : W) :
     hermStd (Pi.single m 1 + a • Pi.single n 1) w = (w m) ^ 2 + a * (w n) ^ 2 := by
-  rw [hermStd_add_left, hermStd_smul_left, hermStd_single_left_sq, hermStd_single_left_sq]
+  rw [hermStd_add_left, hermStd_smul_left, Fischer.herm_single_left, Fischer.herm_single_left]
 
 theorem pairVec_ne_zero_and_isotropic {i j : Fin 6} (hij : i ≠ j) {c : F4} (hc : c ≠ 0) :
     (Pi.single i 1 + c • Pi.single j 1 : W) ≠ 0 ∧
@@ -30,10 +27,6 @@ theorem pairVec_ne_zero_and_isotropic {i j : Fin 6} (hij : i ≠ j) {c : F4} (hc
     rw [hui] at this
     exact one_ne_zero this
   · rw [hermStd_pair_left, hui, huj, cube c hc, one_pow, two]
-
-private theorem exists_index_ne_three_of_fin_six :
-    ∀ i j n : Fin 6, ∃ m : Fin 6, m ≠ i ∧ m ≠ j ∧ m ≠ n := by
-  decide
 
 private theorem eq_smul_pair_of_orth {i j : Fin 6} (hij : i ≠ j) {c : F4} (hc : c ≠ 0) {v : W}
     (hv : ∀ x : W, x ≠ 0 → hermStd x x = 0 →
@@ -54,7 +47,7 @@ private theorem eq_smul_pair_of_orth {i j : Fin 6} (hij : i ≠ j) {c : F4} (hc 
       simp [hmi, hmj, hni, hnj]
   have h0 : ∀ n, n ≠ i → n ≠ j → v n = 0 := by
     intro n hni hnj
-    obtain ⟨m, hmi, hmj, hmn⟩ := exists_index_ne_three_of_fin_six i j n
+    obtain ⟨m, hmi, hmj, hmn⟩ := exists_ne_ne_ne i j n
     have e1 := hx 1 one_ne_zero m n hmn hmi hmj hni hnj
     have e2 := hx F4.ω (by decide) m n hmn hmi hmj hni hnj
     rw [hermStd_pair_left] at e1 e2
@@ -158,7 +151,7 @@ private theorem semiVec_block_diag_of_fix_pairs (A : GU0) (φ : F4 ≃+* F4)
     have hκ : κ ≠ 0 := by rw [← e1]; exact hβ0
     exact mul_right_cancel₀ hκ (by rw [e2, mul_comm])
   have hsq : ∀ (x : W) (j : Fin 6), hermStd x (Pi.single j 1) = x j := fun x j => by
-    rw [hermStd_swap, hermStd_single_left_sq]
+    rw [hermStd_swap, Fischer.herm_single_left]
     exact F4.sq_sq _
   have S4 : ∀ j : Fin 6, j ≠ 0 → M j 0 = 0 := by
     intro j hj

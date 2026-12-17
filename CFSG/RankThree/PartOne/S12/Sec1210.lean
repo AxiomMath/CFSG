@@ -7,6 +7,7 @@ import CFSG.RankThree.PartOne.S12.Sec127
 import CFSG.RankThree.PartOne.S12.Sec12Three
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
 import CFSG.RankThree.PartOne.S9.Planes.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -168,7 +169,7 @@ theorem exists_decomp {e : Q} (he : e ∉ B) (q : Q) : ∃ b ∈ B, ∃ a : ℤ,
   have hq : q ∈ B ⊔ Subgroup.zpowers e := by
     rw [h.sup_zpowers_eq_top he]
     trivial
-  obtain ⟨b, hb, z, hz, rfl⟩ := exists_mul_of_mem_sup_of_commute (fun k _ l _ => h.comm k l) hq
+  obtain ⟨b, hb, z, hz, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun k _ l _ => h.comm k l) hq
   obtain ⟨a, rfl⟩ := Subgroup.mem_zpowers_iff.1 hz
   exact ⟨b, hb, a, rfl⟩
 
@@ -446,7 +447,7 @@ theorem node1210_of_inputs (h122b : Node122b) (h124 : Node124) (h124b : Node124b
     zpowers_comm_E h k hk l (pCoreFixed_le p E hl)
   have heq : pCoreFixed p E = E ⊓ L := by
     refine le_antisymm (le_inf (pCoreFixed_le p E) hLB) (fun x hx => ?_)
-    obtain ⟨z, hz, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute hcomm
+    obtain ⟨z, hz, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm
       (hsplit.1 ▸ (Subgroup.mem_inf.1 hx).1)
     have hzL : z ∈ L := by
       have := L.mul_mem (Subgroup.mem_inf.1 hx).2 (L.inv_mem (hLB hb))

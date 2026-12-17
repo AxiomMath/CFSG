@@ -61,7 +61,7 @@ theorem perfectInLayer_entrywiseAdjointAut (τ : Tag) {M : Type} [Field M] [Fini
     obtain ⟨x, y, hxy⟩ := hnc
     exact ⟨eJ.symm x, eJ.symm y, fun h => hxy (by simpa using congrArg eJ h)⟩
   have hq : CFSG.IsQuasisimple ↥J :=
-    LieSemisimple.isQuasisimple_of_isSimpleGroup inferInstance hncJ
+    Quasithin.H13.S126T2.isQuasisimple_of_simple_nc inferInstance hncJ
   have hsol : Group.IsSolvable (↥(fixSubgroup β) ⧸ J.subgroupOf (fixSubgroup β)) := by
     refine Group.isSolvable_of_comm fun a b => ?_
     obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a

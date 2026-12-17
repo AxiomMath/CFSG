@@ -6,10 +6,11 @@ public import Certificates.Certificate2085
 public import Certificates.Certificate2096
 public import Certificates.Certificate2097
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
 public import Certificates.Certificate16041
 public import Certificates.Certificate2107
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public noncomputable section
 
@@ -60,7 +61,7 @@ theorem a6Gen_mem_AH
   apply Fin.ext
   rw [← (prep_natWord hlet) i]
   have h2 := hfix i (by omega)
-  rw [natImgs, map_getElem! _ _ (by rw [a6_parts.1]; exact hk)] at h2
+  rw [natImgs, getElem!_map_of_lt _ _ (by rw [a6_parts.1]; exact hk)] at h2
   exact h2
 
 theorem a6Gen_mem_AJ

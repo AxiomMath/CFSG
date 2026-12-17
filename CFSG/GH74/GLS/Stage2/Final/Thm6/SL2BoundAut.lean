@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.IVK.Lifted.SL2Aut
 public import CFSG.GH74.GLS.IVK.L2.TorusGeneral
 public import CFSG.GH74.GLS.IVK.L2.TorusCentralizer
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.CategoryTheory.Preadditive.Mat
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -15,16 +18,12 @@ open CFSG.Semidihedral.MatrixCoverData (slConjugation slConjugation_toGL)
 
 section Aut
 
-theorem five_le_card_of_odd_gt3 {n : ℕ} (hodd : Odd n) (h3 : 3 < n) : 5 ≤ n := by
-  obtain ⟨k, hk⟩ := hodd
-  omega
-
 variable {F : Type} [Field F] [Finite F]
 
 theorem pPrimeCore_eq_bot_of_equiv {Q : Type} [Group Q] (e : Q ≃* SpecialLinearGroup (Fin 2) F)
     (hodd : Odd (Nat.card F)) (h3 : 3 < Nat.card F) : pPrimeCore 2 Q = ⊥ := by
   have hmap := pPrimeCore_map_iso 2 e
-  rw [pPrimeCore_two_sl2_five hodd (five_le_card_of_odd_gt3 hodd h3)] at hmap
+  rw [pPrimeCore_two_sl2_five hodd (five_le_of_odd_of_three_lt hodd h3)] at hmap
   exact (Subgroup.map_eq_bot_iff_of_injective (pPrimeCore 2 Q) e.injective).1 hmap
 
 omit [Finite F] in
@@ -72,31 +71,12 @@ theorem sq_eq_minusIdentity {Q : Type} [Group Q] (e : Q ≃* SpecialLinearGroup 
     have h4 : e (a * a) = CFSG.Semidihedral.OddFieldSL2.minusIdentity F := Subtype.ext h3
     rwa [map_mul] at h4
 
-theorem card_centralizer_equiv {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q') (a : Q) :
-    Nat.card ↥(centralizer ({a} : Set Q)) = Nat.card ↥(centralizer ({e a} : Set Q')) := by
-  have h : (centralizer ({a} : Set Q)).map e.toMonoidHom = centralizer ({e a} : Set Q') := by
-    ext x
-    rw [Subgroup.mem_map, Subgroup.mem_centralizer_singleton_iff]
-    constructor
-    · rintro ⟨y, hy, rfl⟩
-      rw [Subgroup.mem_centralizer_singleton_iff] at hy
-      show e y * e a = e a * e y
-      rw [← map_mul, ← map_mul, hy]
-    · intro hx
-      refine ⟨e.symm x, ?_, by simp⟩
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      apply e.injective
-      rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-      exact hx
-  rw [← h]
-  exact (Subgroup.card_map_of_injective e.injective).symm
-
 theorem card_centralizer_of_sq_mem_center {Q : Type} [Group Q] (e : Q ≃* SpecialLinearGroup (Fin 2) F)
     (hodd : Odd (Nat.card F)) {a : Q} (ha : a * a ∈ center Q) (hna : a ∉ center Q) :
     Nat.card ↥(centralizer ({a} : Set Q)) =
       if Nat.card F % 4 = 1 then Nat.card F - 1 else Nat.card F + 1 := by
   have hea := sq_eq_minusIdentity e hodd ha hna
-  rw [card_centralizer_equiv e a]
+  rw [card_centralizer_mulEquiv_ex e a]
   obtain ⟨hcyc, hsq, hnsq⟩ := L2Torus.centralizer_cyclic_card hodd (e a) hea
   have hsqiff : IsSquare (-1 : F) ↔ Nat.card F % 4 ≠ 3 := by
     have := Fintype.ofFinite F
@@ -158,7 +138,7 @@ theorem sq_scalar_of_conj_sq_one (c : GL (Fin 2) F)
     simpa using h4
   let u : SpecialLinearGroup (Fin 2) F := ⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two]⟩
   let v : SpecialLinearGroup (Fin 2) F := ⟨!![1, 0; 1, 1], by simp [Matrix.det_fin_two]⟩
-  exact exists_smul_one_of_commute_uv _ (hfix u) (hfix v)
+  exact scalar_of_commute_two _ (hfix u) (hfix v)
 
 omit [Finite F] in
 theorem isSquare_det_of_scalar (c : GL (Fin 2) F) (s : F)

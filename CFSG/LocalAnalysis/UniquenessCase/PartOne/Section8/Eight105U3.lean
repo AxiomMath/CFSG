@@ -8,6 +8,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight105U3Quot
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102AltTen
 import CFSG.GroupTheory.Fitting.LayerProjection
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.OpCoreSylow
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UCFront08
 
 public section
 
@@ -57,18 +58,12 @@ private lemma ncl_image_normal {N B' : Subgroup G}
   have hN₂ : ((ncl N B').subgroupOf N).Normal := ncl_subgroupOf_normal
   exact hN₂.map _ hsurj
 
-omit [Finite G] in
-private lemma ncl_le {N B' : Subgroup G} (hB'N : B' ≤ N) : ncl N B' ≤ N := by
-  rw [ncl, Subgroup.closure_le]
-  rintro y ⟨g, hg, x, hx, rfl⟩
-  exact N.mul_mem (N.mul_mem hg (hB'N hx)) (N.inv_mem hg)
-
 private def quotientMapNcl {N B' : Subgroup G} (hB'N : B' ≤ N)
     [hI : ((relPPrimeCore 3 N).subgroupOf N).Normal] :
     ↥(ncl N B') →*
       ↥(((ncl N B').subgroupOf N).map
         (QuotientGroup.mk' ((relPPrimeCore 3 N).subgroupOf N))) where
-  toFun x := ⟨QuotientGroup.mk' _ ⟨x.1, ncl_le hB'N x.2⟩,
+  toFun x := ⟨QuotientGroup.mk' _ ⟨x.1, ncl_le_self hB'N x.2⟩,
     Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.2 x.2)⟩
   map_one' := by rfl
   map_mul' := by intro a b; rfl
@@ -121,7 +116,7 @@ private lemma quotientMapNcl_ker {N B' : Subgroup G} (hB'N : B' ≤ N)
     rw [mul_one, Subgroup.inv_mem_iff]
     exact Subgroup.mem_subgroupOf.2 (Subgroup.mem_subgroupOf.1 hx)
 
-private lemma kOf8103_le_N {D : Data G} {L P B B' D₀ H N : Subgroup G} {p n : ℕ}
+public lemma kOf8103_le_N {D : Data G} {L P B B' D₀ H N : Subgroup G} {p n : ℕ}
     (c : Ctx8105 D L P B B' D₀ H N p n) : F08.KOf8103 L B ≤ N :=
   c.memH.2.2.1.trans c.memN.2
 
@@ -132,7 +127,7 @@ private lemma kOf8103_le_M {D : Data G} {L P B B' D₀ H N : Subgroup G} {p n : 
 private lemma commutator_kOf8103 (L B : Subgroup G) :
     ⁅F08.KOf8103 L B, F08.KOf8103 L B⁆ = F08.KOf8103 L B := by
   have : Group.IsPerfect ↥(F08.KOf8103 L B) := isPerfect_derInf8 (L ⊓ centralizer (B : Set G))
-  exact CFSG.GroupTheory.commutator_eq_self_of_isPerfect_subgroup
+  exact Subgroup.commutator_eq_self
 
 private lemma ne_top_of_ctx {D : Data G} {L P B B' D₀ H N : Subgroup G} {p n : ℕ}
     (c : Ctx8105 D L P B B' D₀ H N p n) : N ≠ ⊤ := by
@@ -162,21 +157,21 @@ private theorem isU3_map (hU3 : KU3Ident) (h332 : UCK.K332ThreeAb) (hS : KSuzuki
     (((F08.KOf8103 L B).subgroupOf N).map (QuotientGroup.mk' ((relPPrimeCore 3 N).subgroupOf N)))
     ((D₀.subgroupOf N).map (QuotientGroup.mk' ((relPPrimeCore 3 N).subgroupOf N))) n p
     ncl_image_normal ?_ (map_ncl_eq_normalClosure hB'N c.le (kOf8103_le_ncl c))
-    (commutator_map_mk'_eq hKN (commutator_kOf8103 L B))
+    (commutator_map_quot hKN (commutator_kOf8103 L B))
     (isL2_bar2_map_mk' hKN hJN hJ3 (by have := c.two_le; omega) c.notB.2.2) c.two_le c.even
     c.prime c.dvd
     (Subgroup.map_mono fun x hx =>
       Subgroup.mem_subgroupOf.2 (c.le_D₀ (Subgroup.mem_subgroupOf.1 hx)))
     ((card_map_mk'_eq hD₀N hJN hcop).trans c.card_D₀) ?_ ?_
-  · rw [pRank_map_mk'_eq Nat.prime_three (ncl_le hB'N) hJN hJ3]
-    exact pRank_ncl h332 c (Or.inr rfl)
+  · rw [pRank_map_mk'_eq Nat.prime_three (ncl_le_self hB'N) hJN hJ3]
+    exact pRank_ncl_aux h332 c (Or.inr rfl)
   · rintro y ⟨hyX, hyC⟩
     obtain ⟨x, -, rfl⟩ := Subgroup.mem_map.1 hyX
     have hxM : (x : G) ∈ D.M :=
       mem_of_commutator_mem hS c hQ x.2 (commutator_mem_of_mk'_mem_centralizer hD₀N hyC)
     exact mk'_mem_normalizer_map hKN hJN (inf_le_normalizer h332 c ⟨hxM, x.2⟩)
   · intro hXK
-    exact not_ncl_le c ((le_sup_of_map_mk'_eq (ncl_le hB'N) hXK).trans
+    exact not_ncl_le c ((le_sup_of_map_mk'_eq (ncl_le_self hB'N) hXK).trans
       (sup_le (kOf8103_le_M c) (relPPrimeCore_le hS c hQ)))
 
 theorem isU3_ncl (hU3 : KU3Ident) (h332 : UCK.K332ThreeAb) (hS : KSuzukiL2) {D : Data G}
@@ -205,7 +200,7 @@ theorem false_of_sylow (hU3 : KU3Ident) (hF : KU3Facts) (h332 : UCK.K332ThreeAb)
     ncl_image_normal
     (Subgroup.map_mono fun x hx =>
       Subgroup.mem_subgroupOf.2 (kOf8103_le_ncl c (Subgroup.mem_subgroupOf.1 hx)))
-    (commutator_map_mk'_eq hKN (commutator_kOf8103 L B))
+    (commutator_map_quot hKN (commutator_kOf8103 L B))
     (isL2_bar2_map_mk' hKN hJN (prime_not_dvd_card_relPPrimeCore Nat.prime_three N) (by omega)
       c.notB.2.2)
     (isSylowOf_map_mk' hT)

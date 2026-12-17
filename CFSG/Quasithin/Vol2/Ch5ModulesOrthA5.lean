@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch5ModulesOrth
 public import CFSG.Quasithin.H13.A7FiveFixed
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -20,14 +21,14 @@ theorem binaryOrthogonalFour_one_of_alternatingNatural_five {W : Type*} [CommGro
     rw [GaloisField.card 2 2 (by norm_num)]
     norm_num
   have : CharP (GaloisField 2 2) 2 := inferInstance
-  have h4 := f4_pow_four hK4
-  obtain ⟨ω, hω⟩ := f4_exists_omega hK4
+  have h4 := pow_four_eq_self hK4
+  obtain ⟨ω, hω⟩ := LocalAnalysis.GLTheoremA.u42_exists_cube_root hK4
   obtain ⟨e, he⟩ := exists_equiv_alt hω h4 hK4
   obtain ⟨θ, hθ⟩ := exists_herm_equiv (K := GaloisField 2 2) hω h4
   have hAct := FFModel.twistTensor_isActionModel 1
     (Assembly.LowTwoRank.StatedSL 2 (GaloisField 2 2)) (by rw [hK4]; norm_num)
   have hD' : (FFModel.altDn 5).ker.subgroupOf (FFModel.altDn 5).sec = ⊥ := by
-    rw [A7.altDn_five_ker_eq_bot, Subgroup.bot_subgroupOf]
+    rw [altDn5_ker_828, Subgroup.bot_subgroupOf]
   refine ⟨GaloisField 2 2, inferInstance, inferInstance, inferInstance, by rw [hK4]; norm_num,
     π₀.comp e.toMonoidHom, realizesVia_transfer
       (D := FFModel.twistTensor 1 (Assembly.LowTwoRank.StatedSL 2 (GaloisField 2 2)))

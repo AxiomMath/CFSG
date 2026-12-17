@@ -27,15 +27,10 @@ theorem O2Of_mono {X X' : Subgroup G} (h : X ≤ X') : O2Of X ≤ O2Of X' := by
   rw [Subgroup.closure_le]
   intro y hy
   have hy' : (y : G) ∈ O2Of X' :=
-    mem_O2Of_of_coprime (h y.2) (by
+    Final.L26.mem_O2Of_of_odd (h y.2) (by
       have := hy
       simpa [Subgroup.orderOf_coe] using this)
   exact hy'
-
-theorem isDihedral_congr {A B : Type} [Group A] [Group B] (e : A ≃* B) (h : IsDihedral B) :
-    IsDihedral A := by
-  obtain ⟨m, k, hm, hk, ⟨f⟩⟩ := h
-  exact ⟨m, k, hm, hk, ⟨e.trans f⟩⟩
 
 omit [Finite G] in
 theorem dihedral_or_cyclic_of_le {X X' : Subgroup G} (hX : X ≤ X')
@@ -83,7 +78,7 @@ theorem lemma29Alt_of_no_conj {z : G} {k : Kind} {S : Subgroup G} (ctx : Stage2C
     rw [this, Subgroup.card_bot] at h4
     omega
   have hxo : orderOf x = 2 :=
-    orderOf_eq_prime (by rw [pow_two]; exact four_sq_eq_one hU hxU) hx1
+    orderOf_eq_prime (by rw [pow_two]; exact Stage1.Thm3.Sec6.P49T.sq_of_four hU hxU) hx1
   have hnc : IsNonCentralInvolution x := ⟨hxo, fun hc =>
     hz x hxU (P34.isConj_of_isCentralInvolution ctx hc)⟩
   exact lemma29Alt_of_noncentral hk hxU (hND G z k S ctx x hnc) (Or.inl hz)

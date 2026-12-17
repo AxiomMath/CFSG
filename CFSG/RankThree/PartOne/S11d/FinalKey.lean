@@ -84,6 +84,9 @@ public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.theorem_3_4
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection5.Defs
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection6.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -163,7 +166,7 @@ theorem coprime_of_mem_center (h : FinalSetup p A c L a d K x y) :
 
 theorem isTransv_y (h : FinalSetup p A c L a d K x y) : Transv.IsTransv A d y where
   norm := by
-    refine mem_normalizer_of_conj_subset fun e he => ?_
+    refine mem_normalizer_of_forall fun e he => ?_
     have := h.hy.comm_mem e he
     have h2 : y * e * y⁻¹ = (y * e * y⁻¹ * e⁻¹) * e := by group
     rw [h2]
@@ -176,7 +179,7 @@ theorem isTransv_y (h : FinalSetup p A c L a d K x y) : Transv.IsTransv A d y wh
 
 theorem isTransv_x (h : FinalSetup p A c L a d K x y) : Transv.IsTransv A d x where
   norm := by
-    refine mem_normalizer_of_conj_subset fun e he => ?_
+    refine mem_normalizer_of_forall fun e he => ?_
     have := h.hx.comm_mem e he
     have h2 : x * e * x⁻¹ = (x * e * x⁻¹ * e⁻¹) * e := by group
     rw [h2]
@@ -279,7 +282,7 @@ theorem mem_zpowers_c_of_cent_L (h : FinalSetup p A c L a d K x y) {e : G} (heA 
       have hdkm : (d ^ k) ^ m ∈ L := L.pow_mem (zpow_mem h.sit.d_mem_L k) m
       have : a = (a * (d ^ k) ^ m) * ((d ^ k) ^ m)⁻¹ := by group
       rw [this]
-      exact mul_mem (mem_sup_right h3) (inv_mem (mem_sup_left hdkm))
+      exact mul_mem (Subgroup.mem_sup_right h3) (inv_mem (Subgroup.mem_sup_left hdkm))
     exact h.sit.a_field.2.1 h4
 
 theorem orderOf_zeta (h : FinalSetup p A c L a d K x y) :
@@ -303,8 +306,8 @@ theorem vp (hFix : FieldFixedPElements)
   obtain ⟨SL, hSL, -, -, hASL, hyL, -, -⟩ := h.sylow_L
   obtain ⟨SK, hSK, -, -, hASK, hxK, -, -⟩ := h.sylow_K
   set E := inSubgroup perfectResidual (L ⊓ centralizer ({a} : Set G)) with hE
-  have hEL : E ≤ L := (inSubgroup_perfectResidual_le _).trans inf_le_left
-  have hEa : E ≤ centralizer ({a} : Set G) := (inSubgroup_perfectResidual_le _).trans inf_le_right
+  have hEL : E ≤ L := (FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_left
+  have hEa : E ≤ centralizer ({a} : Set G) := (FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_right
   have hKE : inSubgroup perfectResidual (K ⊓ centralizer ({c} : Set G)) = E :=
     fixedRes_eq_of_field h.sit.L_mem.2 h.sit.a_field h.sit'.a_field h.E_le h.K_le_centralizer_a
   have hxA : x ^ p ∈ centralizer (A : Set G) :=
@@ -426,8 +429,8 @@ theorem mem_zpowers_c_of_cent (hFix : FieldFixedPElements) (hKO : OutPCyclic)
       calc p ^ k ≤ p ^ 1 := Nat.pow_le_pow_right hp.pos (by omega)
         _ = p := pow_one p
     have heq := Subgroup.eq_of_le_of_card_ge hle hcard
-    exact hzc' (by rw [heq]; exact mem_sup_right (mem_zpowers z))
-  have hcv : c ∈ zpowers v := hvgen c (mem_sup_left (mem_zpowers c))
+    exact hzc' (by rw [heq]; exact Subgroup.mem_sup_right (mem_zpowers z))
+  have hcv : c ∈ zpowers v := hvgen c (Subgroup.mem_sup_left (mem_zpowers c))
   obtain ⟨s, hs⟩ := mem_zpowers_iff.mp (mem_zpowers_pow_of_pow_eq_one hp hk2 hvk hcv hcp)
   have hup : (v ^ s) ^ p = c := by
     rw [← hs, ← zpow_natCast (v ^ s) p, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast]
@@ -591,7 +594,7 @@ theorem pElement_mem_A_zeta (hFix : FieldFixedPElements) (hKO : OutPCyclic)
       calc (e * ℓ' * e⁻¹) * (e * z' * e⁻¹) = e * (ℓ' * z') * e⁻¹ := by group
         _ = ℓ' * z' := by rw [hu₀e]; group
     have hXL : e * ℓ' * e⁻¹ ∈ L := (mem_normalizer_iff.mp heL ℓ').mp hℓ'
-    have hYC : e * z' * e⁻¹ ∈ centralizer (L : Set G) := conj_mem_centralizer heL hz'
+    have hYC : e * z' * e⁻¹ ∈ centralizer (L : Set G) := centralizer_normalized heL hz'
     set ξ : G := ℓ'⁻¹ * (e * ℓ' * e⁻¹) with hξ
     have hξ' : ξ = z' * (e * z' * e⁻¹)⁻¹ := by
       calc ξ = ℓ'⁻¹ * ((e * ℓ' * e⁻¹) * (e * z' * e⁻¹)) * (e * z' * e⁻¹)⁻¹ := by rw [hξ]; group
@@ -605,7 +608,7 @@ theorem pElement_mem_A_zeta (hFix : FieldFixedPElements) (hKO : OutPCyclic)
     have hXp : ∃ k : ℕ, orderOf (e * ℓ' * e⁻¹) = p ^ k := by
       obtain ⟨k, hk⟩ := hℓ'p
       refine ⟨k, ?_⟩
-      have := CFSG.RankThree.PGroups.orderOf_inv_mul_mul e⁻¹ ℓ'
+      have := orderOf_conj_inv e⁻¹ ℓ'
       simpa [hk] using this
     have hξp : ∃ k : ℕ, orderOf ξ = p ^ k := by
       have hcomm : Commute ℓ'⁻¹ (e * ℓ' * e⁻¹) := by
@@ -687,7 +690,7 @@ theorem pElement_mem_A_zeta (hFix : FieldFixedPElements) (hKO : OutPCyclic)
       have heq : zpowers (y ^ p) = zpowers ℓ' ⊔ zpowers (y ^ p) :=
         Subgroup.eq_of_le_of_card_ge hZP₁ (by rw [hk₁, hZcard', hk'])
       rw [heq]
-      exact mem_sup_left (mem_zpowers ℓ')
+      exact Subgroup.mem_sup_left (mem_zpowers ℓ')
   have hℓ'C : ℓ' ∈ centralizer (A : Set G) := mem_centralizer_iff.mpr hℓ'A
   have hwC : w ∈ centralizer (A : Set G) := mem_centralizer_iff.mpr fun e he => (hwA e he).symm
   have hz'A : z' ∈ centralizer (A : Set G) := by

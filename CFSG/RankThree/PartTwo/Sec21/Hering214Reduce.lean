@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec8.Standing
 import CFSG.LocalAnalysis.SignalizerFunctor.TwoStageSylowNormalizers
 public import CFSG.RankThree.PartTwo.Sec21.Item21Statements
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -135,7 +136,7 @@ theorem exists_fourGroupsMinus_of_pair (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
       exact hT3
     have hAN : A ≤ Subgroup.normalizer ((inSubgroup (aschbacherSolvableCore 3) L : Subgroup G) :
         Set G) :=
-      hPF.AL.trans (SignalizerFunctor.Helpers.normalizer_le_normalizer_characteristic L
+      hPF.AL.trans (normalizer_le_normalizer_map_characteristic L
         (aschbacherSolvableCore 3 ↥L))
     have hodd := Sec8.odd_card_of_le_normalizer hpair.standing.toTheoremFourHyp.localRank_three.le
       hpair.mem_S.1.1 h81 hX3 hAN

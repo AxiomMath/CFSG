@@ -18,6 +18,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16ONorm
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P21a
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P2214a
 public import CFSG.RankThree.PartOne.S8.Statements
+import CFSG.Mathlib.Data.Int.ModEq
 
 public section
 
@@ -56,7 +57,7 @@ theorem k_Table13_8_Omega6Minus_pi_holds_of (hIso : K_Omega6Minus_natIsoMod) :
   obtain ⟨-, e, -, he, -⟩ := exists_coords_of_sumOfNatVia Γ hVia
   have hpq : p ∣ Nat.card K + 1 := by
     rw [hcard]
-    exact CFSG.LocalAnalysis.UniquenessCase.UC22.P2214R.dvd_of_cong hcong
+    exact dvd_of_cong hcong
   obtain ⟨g, hgΩ, hgp, hgx, hgy⟩ := exists_fix_two hpoly hcard hn1 hp hpq
     (fun i => Multiplicative.toAdd (e v) (i₀, i)) (fun i => Multiplicative.toAdd (e v) (i₁, i))
   let t : ↥H := π0 ⟨g, hgΩ⟩

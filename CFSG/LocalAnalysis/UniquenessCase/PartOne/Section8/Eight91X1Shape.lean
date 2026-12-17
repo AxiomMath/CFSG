@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight102Transport
 import CFSG.Adapters.LieModelSimple
 import CFSG.Quasithin.H13.NQTermAmbientQuotient
 import CFSG.GroupTheory.BarImageConj
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UCFront08
 
 public section
 
@@ -17,52 +18,6 @@ open CFSG.LocalAnalysis.UniquenessCase.UC22
 
 open CFSG.LocalAnalysis.UniquenessCase.UC22.F08
 open CFSG.ABGLocalTools (IsSylowOf)
-
-private theorem k891x1shape_exists_conj_eq_of_map_eq {X : Type*} [Group X] [Finite X]
-    {N : Subgroup X} [N.Normal] (hN : ¬ 3 ∣ Nat.card N) {P Q : Subgroup X}
-    (hP : Nat.card P = 3) (hQ : Nat.card Q = 3)
-    (hPQ : P.map (QuotientGroup.mk' N) = Q.map (QuotientGroup.mk' N)) :
-    ∃ x : X, Q = P.map (MulAut.conj x).toMonoidHom := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hQM : Q ≤ N ⊔ Q := le_sup_right
-  have hPM : P ≤ N ⊔ Q := by
-    intro p hp
-    have h1 : QuotientGroup.mk' N p ∈ Q.map (QuotientGroup.mk' N) := hPQ ▸ ⟨p, hp, rfl⟩
-    obtain ⟨q, hq, hqp⟩ := h1
-    have h2 : q⁻¹ * p ∈ N := by
-      rw [← QuotientGroup.eq]
-      exact hqp
-    have h3 : p = q * (q⁻¹ * p) := by group
-    rw [h3]
-    exact Subgroup.mul_mem _ (Subgroup.mem_sup_right hq) (Subgroup.mem_sup_left h2)
-  have hP3 : IsPGroup 3 P := IsPGroup.of_card (n := 1) (by rw [hP, pow_one])
-  have hQ3 : IsPGroup 3 Q := IsPGroup.of_card (n := 1) (by rw [hQ, pow_one])
-  have hrelQ : ¬ 3 ∣ Q.relIndex (N ⊔ Q) := by
-    rw [CFSG.ABGLocalTools.relIndex_sup_eq_relIndex_of_normal]
-    intro h3
-    exact hN (h3.trans (Subgroup.index_dvd_card _))
-  have hrel : P.relIndex (N ⊔ Q) = Q.relIndex (N ⊔ Q) := by
-    have h1 := Subgroup.relIndex_mul_card P (N ⊔ Q)
-    have h2 := Subgroup.relIndex_mul_card Q (N ⊔ Q)
-    rw [inf_eq_left.mpr hPM, hP] at h1
-    rw [inf_eq_left.mpr hQM, hQ] at h2
-    omega
-  have hSP : IsSylowOf 3 P (N ⊔ Q) :=
-    CFSG.ABGLocalTools.isSylowOf_iff.mpr ⟨hPM, hP3, hrel ▸ hrelQ⟩
-  have hSQ : IsSylowOf 3 Q (N ⊔ Q) :=
-    CFSG.ABGLocalTools.isSylowOf_iff.mpr ⟨hQM, hQ3, hrelQ⟩
-  obtain ⟨k, -, hk⟩ := CFSG.ABGLocalTools.IsSylowOf.exists_mem_conj hSP hSQ
-  refine ⟨k, ?_⟩
-  ext x
-  rw [hk x]
-  constructor
-  · intro hx
-    refine ⟨k⁻¹ * x * k, hx, ?_⟩
-    change k * (k⁻¹ * x * k) * k⁻¹ = x
-    group
-  · rintro ⟨y, hy, rfl⟩
-    change k⁻¹ * (k * y * k⁻¹) * k ∈ P
-    simpa [mul_assoc] using hy
 
 private theorem k891x1shape_conj_of_barImage_eq {G : Type} [Group G] [Finite G]
     (L : Subgroup G) {P Q : Subgroup G} (hPL : P ≤ L) (hQL : Q ≤ L)
@@ -77,7 +32,7 @@ private theorem k891x1shape_conj_of_barImage_eq {G : Type} [Group G] [Finite G]
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPL).toEquiv, hP]
   have hQ' : Nat.card (Q.subgroupOf L) = 3 := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hQL).toEquiv, hQ]
-  obtain ⟨x, hx⟩ := k891x1shape_exists_conj_eq_of_map_eq hN hP' hQ' h
+  obtain ⟨x, hx⟩ := RankThree.PartTwo.Sec10.exists_conj_eq_of_map_eq hN hP' hQ' h
   refine ⟨x, x.2, ?_⟩
   have hcomp : L.subtype.comp (MulAut.conj x).toMonoidHom =
       (MulAut.conj (x : G)).toMonoidHom.comp L.subtype := by
@@ -93,13 +48,6 @@ private theorem k891x1shape_conj_of_barImage_eq {G : Type} [Group G] [Finite G]
           rw [Subgroup.map_map]
     _ = P.map (MulAut.conj (x : G)).toMonoidHom := by
           rw [Subgroup.map_subgroupOf_eq_of_le hPL]
-
-private theorem k891x1shape_isPerfect_derInf8 {G : Type} [Group G] [Finite G]
-    (X : Subgroup G) : Group.IsPerfect ↥(F08.DerInf8 X) := by
-  have hperf : Group.IsPerfect ↥((⨅ n : ℕ, Subgroup.derivedSeries ↥X n) : Subgroup ↥X) :=
-    CFSG.perfect_residual_characterization.2.2.1
-  unfold F08.DerInf8
-  exact @Group.IsPerfect.map ↥X G _ _ (⨅ n : ℕ, Subgroup.derivedSeries ↥X n) X.subtype hperf
 
 private theorem k891x1shape_pCore_two_eq_bot_of_perfect_simple {H : Type*} [Group H] [Finite H]
     (hsimple : IsSimpleGroup H) (hperf : Group.IsPerfect H) : CFSG.pCore 2 H = ⊥ := by
@@ -190,7 +138,7 @@ theorem s891_x1_shape
     (by norm_num) hA3
   have hHperf : Group.IsPerfect
       ↥(F08.DerInf8 (⊤ ⊓ centralizer (barImage L A : Set (Bar2 L)))) :=
-    k891x1shape_isPerfect_derInf8 _
+    isPerfect_derInf8 _
   have hHsimple : IsSimpleGroup
       ↥(F08.DerInf8 (⊤ ⊓ centralizer (barImage L A : Set (Bar2 L)))) :=
     CFSG.Blueprint.LieModel.isSimpleGroup_of_mem_classicalTags (by decide) hLie

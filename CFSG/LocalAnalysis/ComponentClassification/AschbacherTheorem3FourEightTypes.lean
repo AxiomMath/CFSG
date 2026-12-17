@@ -7,6 +7,14 @@ public import CFSG.GH74.Bender.Suzuki
 public import CFSG.Walter.J1Props.Elt
 public import CFSG.Dihedral.Glauberman.DicksonMaxUp
 public import CFSG.Walter.Bender1970.S2.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Open.FusionDefs_4
 
 public section
 
@@ -17,36 +25,6 @@ open CFSG.ABGLocalTools
 open CFSG.Open
 open CFSG.SignalizerFunctor.Helpers
 open scoped MatrixGroups
-
-theorem psl2_card_two_part {n : ℕ} (h8 : n % 8 = 3 ∨ n % 8 = 5) :
-    ∃ k, Odd k ∧ n * (n ^ 2 - 1) / 2 = 4 * k := by
-  rcases h8 with h | h
-  · obtain ⟨j, rfl⟩ : ∃ j, n = 8 * j + 3 := ⟨n / 8, by omega⟩
-    refine ⟨(8 * j + 3) * (8 * j ^ 2 + 6 * j + 1), ?_, ?_⟩
-    · exact Odd.mul ⟨4 * j + 1, by ring⟩ ⟨4 * j ^ 2 + 3 * j, by ring⟩
-    · have h1 : (8 * j + 3) ^ 2 - 1 = 8 * (8 * j ^ 2 + 6 * j + 1) := by
-        have : (8 * j + 3) ^ 2 = 8 * (8 * j ^ 2 + 6 * j + 1) + 1 := by ring
-        omega
-      rw [h1]
-      have h2 : (8 * j + 3) * (8 * (8 * j ^ 2 + 6 * j + 1)) =
-          2 * (4 * ((8 * j + 3) * (8 * j ^ 2 + 6 * j + 1))) := by ring
-      rw [h2, Nat.mul_div_cancel_left _ (by norm_num)]
-  · obtain ⟨j, rfl⟩ : ∃ j, n = 8 * j + 5 := ⟨n / 8, by omega⟩
-    refine ⟨(8 * j + 5) * (8 * j ^ 2 + 10 * j + 3), ?_, ?_⟩
-    · exact Odd.mul ⟨4 * j + 2, by ring⟩ ⟨4 * j ^ 2 + 5 * j + 1, by ring⟩
-    · have h1 : (8 * j + 5) ^ 2 - 1 = 8 * (8 * j ^ 2 + 10 * j + 3) := by
-        have : (8 * j + 5) ^ 2 = 8 * (8 * j ^ 2 + 10 * j + 3) + 1 := by ring
-        omega
-      rw [h1]
-      have h2 : (8 * j + 5) * (8 * (8 * j ^ 2 + 10 * j + 3)) =
-          2 * (4 * ((8 * j + 5) * (8 * j ^ 2 + 10 * j + 3))) := by ring
-      rw [h2, Nat.mul_div_cancel_left _ (by norm_num)]
-
-theorem three_pow_odd_mod_eight (m : ℕ) : 3 ^ (2 * m + 1) % 8 = 3 := by
-  have h9 : (3 ^ 2) ^ m % 8 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  rw [pow_succ, pow_mul, Nat.mul_mod, h9]
 
 theorem ordRee_two_part (m : ℕ) : ∃ k, Odd k ∧ ordRee (3 ^ (2 * m + 1)) = 8 * k := by
   obtain ⟨q, hqdef⟩ : ∃ q, q = 3 ^ (2 * m + 1) := ⟨_, rfl⟩
@@ -106,7 +84,7 @@ theorem mem_center_of_sq_eq_one {K : Type} [Group K] [Finite K] {q k : ℕ}
     have := congrArg Subtype.val (hZ2 (z : Q₀) z.2)
     simpa [hz'def] using this
   have hM :=
-    CFSG.ComponentClassification.AschbacherToolkit.Bender.isStronglyEmbedded_of_fusion hSE
+    ShultStronglyClosedTI.native_strong_embedding_of_order_conditions hSE
   obtain ⟨d, hdN, hd⟩ := hM.involutions_conjugate_in (Subgroup.le_normalizer hz'Q)
     ⟨hz'1, hz'2⟩ (Subgroup.le_normalizer hx) ⟨hx1, hx2⟩
   change d⁻¹ * z' * d = x at hd
@@ -144,7 +122,7 @@ theorem center_le_Z (c : ElemCtx G T S Q H g y) :
     rintro _ ⟨z, hz, rfl⟩ x hx
     exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hz ⟨x, hx⟩)
   have hZGN : G ⊔ T ≤ Subgroup.normalizer (ZG : Set X) := fun x hx =>
-    mem_normalizer_map_of_characteristic (Subgroup.center G)
+    mem_normalizer_map_subtype_of_characteristic (Subgroup.center G)
       ((sup_le Subgroup.le_normalizer c.frame.le_normalizer) hx)
   have hZGab : IsMulCommutative ZG := ⟨⟨fun a b => Subtype.ext (hZGc b b.2 a (hZGG a.2))⟩⟩
   have hZG2 : IsPGroup 2 ZG :=
@@ -160,7 +138,7 @@ theorem center_le_Z (c : ElemCtx G T S Q H g y) :
       intro x' hx' z hz
       rw [hZGc z (hle hz) x' hx', mul_inv_cancel_right]
       exact hz
-    exact mem_normalizer_of_conj_le (key x hx) (by simpa using key x⁻¹ (G.inv_mem hx))
+    exact keyRR_mem_normalizer_of (key x hx) (by simpa using key x⁻¹ (G.inv_mem hx))
   have hA : ∀ r ∈ ZG, r ∈ rightConjugate T y ⊔ (T ⊔ rightConjugate T g) →
       r ∈ (T ⊔ rightConjugate T g) ⊓ G := by
     intro r hrZG hrW
@@ -216,7 +194,7 @@ theorem center_facts (c : ElemCtx G T S Q H g y) :
       (Subgroup.center G).map G.subtype ≤ (rightConjugate T y ⊔ (T ⊔ rightConjugate T g)) ⊓ G := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hZ := c.center_le_Z
-  refine ⟨?_, fun x hx => mem_normalizer_map_of_characteristic (Subgroup.center G)
+  refine ⟨?_, fun x hx => mem_normalizer_map_subtype_of_characteristic (Subgroup.center G)
     (Subgroup.le_normalizer hx), fun z hz => ⟨Subgroup.mem_sup_right (hZ hz).1, (hZ hz).2⟩⟩
   have h2 : IsPGroup 2 ((Subgroup.center G).map G.subtype) :=
     (c.sylowFrame.sylow.isPGroup.to_le (c.Z_le_P.trans inf_le_left)).to_le hZ
@@ -246,11 +224,6 @@ theorem false_of_abelian (c : ElemCtx G T S Q H g y)
       _ = (π ⟨a, ha.2⟩)⁻¹ * ((π ⟨b, hb.2⟩)⁻¹ * (π ⟨b, hb.2⟩ * π ⟨a, ha.2⟩)) := by rw [h1]
       _ = 1 := by group
   exact ⟨_, h2, rfl⟩
-
-omit [Finite X] in
-theorem card_eq_mul_center (G : Subgroup X) :
-    Nat.card G = Nat.card (G ⧸ Subgroup.center G) * Nat.card (Subgroup.center G) := by
-  rw [← Subgroup.index_eq_card, mul_comm, Subgroup.card_mul_index]
 
 theorem false_of_card (c : ElemCtx G T S Q H g y)
     (hk : ∃ k, Odd k ∧ Nat.card (G ⧸ Subgroup.center G) ∣ 8 * k) : False := by
@@ -407,7 +380,7 @@ theorem false_of_outer (c : ElemCtx G T S Q H g y)
 theorem false_of_psl2_even (c : ElemCtx G T S Q H g y) {f : ℕ} (hf : 2 ≤ f)
     (eL : (G ⧸ Subgroup.center G) ≃* PSL(2, GaloisField 2 f)) : False := by
   have : Finite (PSL(2, GaloisField 2 f)) := Finite.of_surjective eL eL.surjective
-  have hBB := (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_1
+  have hBB := (Open.bender_psl2_borel_full
     f hf).map_mulEquiv eL.symm
   apply c.false_of_abelian
   intro Q₀
@@ -431,7 +404,7 @@ theorem false_of_unitary (c : ElemCtx G T S Q H g y) (hin : Theorem48Inputs)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have e := c.elem
   have : Finite (PSU3 2 f) := Finite.of_surjective eU eU.surjective
-  have hBB := (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_2
+  have hBB := (CFSG.Open.bender_psu3_borel_full
     f hf).map_mulEquiv eU.symm
   have h2f : 2 ≤ 2 ^ f := le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) hf)
   obtain ⟨hcen2, -, -⟩ := c.center_facts
@@ -512,7 +485,7 @@ theorem false_of_unitary (c : ElemCtx G T S Q H g y) (hin : Theorem48Inputs)
       rw [this, mul_inv_cancel_right]
       exact hx⟩
     have hsimple : IsSimpleGroup (G ⧸ Subgroup.center G) := hq.2
-    have hbot := CFSG.ProperTwoGeneratedCore.Lemma37.CoverExcl.center_eq_bot_of_isSimpleGroup
+    have hbot := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative
       (CFSG.Walter.IsQuasisimple.exists_mul_ne_mul (isQuasisimple_gw hq))
     have hcJ := CFSG.ProperTwoGeneratedCore.Lemma37.CoverExcl.center_quotient_eq_map hZ₀c hbot
     have hcard2 : Nat.card (Subgroup.center (G ⧸ Z₀)) = 2 := by
@@ -542,7 +515,7 @@ theorem false_of_unitary (c : ElemCtx G T S Q H g y) (hin : Theorem48Inputs)
     · obtain ⟨eL⟩ := hL
       have : Finite (CFSG.Theory.Comparator.PSL2Model 2) := Finite.of_surjective eL eL.surjective
       have hBL :=
-        (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_1
+        (Open.bender_psl2_borel_full
           2 le_rfl).map_mulEquiv ((eJ.symm.trans eL).symm)
       obtain ⟨h1, h2⟩ := eq_of_fusionBenderBorel hBB hBL
       rw [h1] at h2
@@ -554,7 +527,7 @@ theorem false_of_unitary (c : ElemCtx G T S Q H g y) (hin : Theorem48Inputs)
       have eS' := (eJ.symm.trans eS).trans (MulEquiv.subgroupCongr hmodelS)
       have : Finite (Sz 1) := Finite.of_surjective eS' eS'.surjective
       have hBS :=
-        (CFSG.Milestones.ctgms_bender_1971_even_rank_one_model_and_strong_embedding_input_4
+        (CFSG.Open.bender_suzuki_borel_full
           1 le_rfl).map_mulEquiv eS'.symm
       obtain ⟨h1, h2⟩ := eq_of_fusionBenderBorel hBB hBS
       rw [h1] at h2

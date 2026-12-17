@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.Eight105Transport
 import CFSG.GroupTheory.PCoreJoin
 import CFSG.Quasithin.H13.NQBlockSinglePrime
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenFortyFiveConfig
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -18,24 +19,6 @@ open CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.PartOne (calK8104)
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem pCoreOf_eq_self {p : ℕ} {H : Subgroup G} (hH : IsPGroup p H) :
-    pCoreOf p H = H :=
-  le_antisymm (CFSG.LieType.BorelTits.pCoreOf_le p H)
-    (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer (r := p) (N := H) (H := H) le_rfl
-      (Subgroup.le_normalizer) hH)
-
-private theorem isPGroup_sup_of_le_normalizer {p : ℕ} [Fact p.Prime] {H K : Subgroup G}
-    (hH : IsPGroup p H) (hK : IsPGroup p K) (h : K ≤ Subgroup.normalizer (H : Set G)) :
-    IsPGroup p ↥(H ⊔ K) := by
-  have h1 := CFSG.GroupTheory.pCoreOf_sup_le_pCoreOf_sup (p := p) (Y := K) (U := H) hH h
-  rw [pCoreOf_eq_self hK] at h1
-  rw [sup_comm H K]
-  have heq : K ⊔ H = pCoreOf p (K ⊔ H) :=
-    le_antisymm h1 (CFSG.LieType.BorelTits.pCoreOf_le p (K ⊔ H))
-  rw [heq]
-  exact CFSG.LieType.BorelTits.pCoreOf_isPGroup p (K ⊔ H)
 
 private theorem pCore_le_of_isSylowOf {X H S : Subgroup G} (hX : IsPGroup 2 X) (hXH : X ≤ H)
     (hHX : H ≤ Subgroup.normalizer (X : Set G)) (hS : IsSylowOf 2 S H) : X ≤ S :=
@@ -50,7 +33,7 @@ private noncomputable def barRho (D : Data G) (L : Subgroup G)
 
 private theorem mem_cen {D : Data G} {L : Subgroup G} {x : G} :
     x ∈ Cen D L ↔ x ∈ D.M ∧ ∀ l ∈ L, x * l * x⁻¹ * l⁻¹ ∈ pCoreOf 2 L :=
-  CFSG.LocalAnalysis.UniquenessCase.PartTwo.mem_centOverO2_iff
+  PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410
 
 private theorem cen_eq_ker {D : Data G} {L : Subgroup G}
     (h : D.M ≤ Subgroup.normalizer (L : Set G)) :
@@ -174,15 +157,6 @@ private theorem exists_isSylowOf_normalized {p : ℕ} [Fact p.Prime] {K Q : Subg
     simpa [mul_assoc] using h
 
 omit [Finite G] in
-private theorem le_normalizer_sup_of_le_normalizer {A B C : Subgroup G}
-    (hB : A ≤ Subgroup.normalizer (B : Set G)) (hC : A ≤ Subgroup.normalizer (C : Set G)) :
-    A ≤ Subgroup.normalizer ((B ⊔ C : Subgroup G) : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hB ha),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hC ha)]
-
-omit [Finite G] in
 private theorem H_le_normalizer_of_isSylowOf_cen {P H K S : Subgroup G}
     (hHset : (H : Set G) = (pCoreOf 2 H : Set G) * (K : Set G) * P)
     (hRN : pCoreOf 2 H ≤ Subgroup.normalizer (S : Set G))
@@ -212,18 +186,18 @@ private theorem inf_cen_isSylow {D : Data G} {L P H K : Subgroup G}
     (CFSG.LieType.BorelTits.pCoreOf_le 2 H).trans (hHM.trans (DM_le_normalizer_cen hN))
   obtain ⟨S', hS', hRS'⟩ := exists_isSylowOf_normalized hR2 hRC
   have hsup : IsPGroup 2 ↥(S' ⊔ pCoreOf 2 H) :=
-    isPGroup_sup_of_le_normalizer (H := S') (K := pCoreOf 2 H) hS'.isPGroup hR2 hRS'
+    RankFourTheoremC.isPGroup_sup_of_le_normalizer (A := S') (B := pCoreOf 2 H) hS'.isPGroup hR2 hRS'
   have hKNS : K ≤ Subgroup.normalizer (S' : Set G) :=
     le_normalizer_of_isSylowOf_cen hN hL hKL hS' hKcomm
   have hPNS : P ≤ Subgroup.normalizer (S' : Set G) :=
     le_normalizer_of_isSylowOf_cen hN hL hPL hS' hPcomm
   have hRN' : pCoreOf 2 H ≤ Subgroup.normalizer ((S' ⊔ pCoreOf 2 H : Subgroup G) : Set G) :=
-    le_normalizer_sup_of_le_normalizer hRS' (Subgroup.le_normalizer)
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hRS' (Subgroup.le_normalizer)
   have hKN' : K ≤ Subgroup.normalizer ((S' ⊔ pCoreOf 2 H : Subgroup G) : Set G) :=
-    le_normalizer_sup_of_le_normalizer hKNS
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hKNS
       (hKH.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H))
   have hPN' : P ≤ Subgroup.normalizer ((S' ⊔ pCoreOf 2 H : Subgroup G) : Set G) :=
-    le_normalizer_sup_of_le_normalizer hPNS
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hPNS
       (hPH.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H))
   have hHN : H ≤ Subgroup.normalizer ((S' ⊔ pCoreOf 2 H : Subgroup G) : Set G) :=
     H_le_normalizer_of_isSylowOf_cen hHset hRN' hKN' hPN'
@@ -471,7 +445,7 @@ private theorem isPGroup_barPreimage {L : Subgroup G} {Y : Subgroup (Bar2 L)}
   have hxY : (uc22p21cPi L ⟨(x : G), hxL⟩) ∈ Y := by
     have h : (uc22p21cPi L ⟨(x : G), hxL⟩) ∈ barImage L (barPreimage L Y) :=
       uc22p21c_mem_barImage.2 ⟨⟨(x : G), hxL⟩, x.2, rfl⟩
-    rwa [barImage_barPreimage] at h
+    rwa [PartTwo.s13_barImage_barPreimage] at h
   obtain ⟨k, hk⟩ := isPGroup_iff_pow_pow_eq_one.mp hY ⟨_, hxY⟩
   have hkG : (x : G) ^ (2 ^ k) ∈ pCoreOf 2 L := by
     have h1 : (uc22p21cPi L (⟨(x : G) ^ (2 ^ k), L.pow_mem hxL (2 ^ k)⟩ : ↥L)) = 1 := by
@@ -571,11 +545,6 @@ private theorem barPreimage_bot_eq_pCoreOf (L : Subgroup G) :
     rw [h1]
     simpa using (QuotientGroup.eq_one_iff _).mpr hz
 
-omit [Finite G] in
-private theorem barImage_pCoreOf_eq_bot (L : Subgroup G) :
-    barImage L (pCoreOf 2 L) = ⊥ := by
-  rw [← barPreimage_bot_eq_pCoreOf L, barImage_barPreimage]
-
 private theorem autOdd_barImage_KP {D : Data G} {L P B : Subgroup G} {p n : ℕ}
     (s : Std8105 D L P B p n) (hF5 : KU45AutOdd) :
     ∀ α : MulAut (Bar2 L), (∃ k : ℕ, α ^ (2 ^ k) = 1) →
@@ -630,24 +599,24 @@ private theorem pCoreOf_eq_bot_of_le_normalizer_barPreimage {D : Data G} {L P B 
     hRC.trans (cen_le_normalizer_barPreimage (D := D) (L := L) (h := s.normal)
       (pCoreOf 2 Y))
   have hsup : IsPGroup 2 ↥(barPreimage L (pCoreOf 2 Y) ⊔ pCoreOf 2 H) :=
-    isPGroup_sup_of_le_normalizer (H := barPreimage L (pCoreOf 2 Y)) (K := pCoreOf 2 H)
+    RankFourTheoremC.isPGroup_sup_of_le_normalizer (A := barPreimage L (pCoreOf 2 Y)) (B := pCoreOf 2 H)
       (isPGroup_barPreimage (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y))
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H) hRN
   have hHN' : H ≤ Subgroup.normalizer
       ((barPreimage L (pCoreOf 2 Y) ⊔ pCoreOf 2 H : Subgroup G) : Set G) :=
-    le_normalizer_sup_of_le_normalizer hHN
+    Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hHN
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H)
   have hkey := hR (barPreimage L (pCoreOf 2 Y) ⊔ pCoreOf 2 H)
-    (sup_le ((uc22p21c_barPreimage_le L (pCoreOf 2 Y)).trans hLDM)
+    (sup_le ((PartTwo.s13_barPreimage_le L (pCoreOf 2 Y)).trans hLDM)
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 H).trans hHM)) hsup hHN' le_sup_right
   have hUWQ : barPreimage L (pCoreOf 2 Y) ≤ pCoreOf 2 L := by
     rw [← inf_cen_eq_pCore (D := D) (L := L) hLDM
       (center_bar2_eq_bot_of_hyp8102 s.hyp)]
-    exact le_inf (uc22p21c_barPreimage_le L (pCoreOf 2 Y))
+    exact le_inf (PartTwo.s13_barPreimage_le L (pCoreOf 2 Y))
       ((le_sup_left.trans hkey.le).trans hRC)
   have hbotY : pCoreOf 2 Y = ⊥ := by
     have h := barImage_mono (M := L) hUWQ
-    rw [barImage_barPreimage, barImage_pCoreOf_eq_bot] at h
+    rw [PartTwo.s13_barImage_barPreimage, UC22.uc22p22u_barImage_pCore] at h
     exact le_bot_iff.mp h
   exact hbotY
 
@@ -783,19 +752,6 @@ private theorem barImage_commutator_le_Uset {D : Data G} {L H K : Subgroup G}
   rw [hconj, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul]
   refine barImage_inf_le_Uset (D := D) (H := H) hHM ?_
   exact uc22p21c_mem_barImage.2 ⟨⟨_, hcL⟩, Subgroup.mem_inf.mpr ⟨hcR, hcL⟩, rfl⟩
-
-omit [Finite G] in
-private theorem kOf8103_le (L B : Subgroup G) : F08.KOf8103 L B ≤ L := by
-  unfold F08.KOf8103 F08.DerInf8
-  exact (Subgroup.map_subtype_le _).trans inf_le_left
-
-private theorem P_le_of_mem_calK8104 {D : Data G} {P K H : Subgroup G}
-    (hH : H ∈ calK8104 D P K) : P ≤ H := by
-  intro x hx
-  have hmem : x ∈ ((pCoreOf 2 H : Set G) * ((K ⊓ H : Subgroup G) : Set G) * P) :=
-    Set.mem_mul.mpr ⟨1, Set.mem_mul.mpr ⟨1, (pCoreOf 2 H).one_mem, 1,
-      (K ⊓ H).one_mem, by simp⟩, x, hx, by simp⟩
-  rwa [← hH.2.2.2] at hmem
 
 private theorem exists_parabolic (hRad : KU45Radical) {D : Data G}
     {L P B H : Subgroup G} {p n : ℕ} (s : Std8105 D L P B p n)
@@ -986,17 +942,17 @@ private theorem pCoreOf_parabolic_eq_Uset (_hRad : KU45Radical) {D : Data G}
   have hY2 : IsPGroup 2 (barPreimage L (pCoreOf 2 X)) :=
     isPGroup_barPreimage (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X)
   have hsup : IsPGroup 2 ↥(barPreimage L (pCoreOf 2 X) ⊔ pCoreOf 2 H) :=
-    isPGroup_sup_of_le_normalizer (H := barPreimage L (pCoreOf 2 X)) (K := pCoreOf 2 H)
+    RankFourTheoremC.isPGroup_sup_of_le_normalizer (A := barPreimage L (pCoreOf 2 X)) (B := pCoreOf 2 H)
       hY2 (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H) hRY
   have hkey := hR (barPreimage L (pCoreOf 2 X) ⊔ pCoreOf 2 H)
-    (sup_le ((uc22p21c_barPreimage_le L (pCoreOf 2 X)).trans hLDM)
+    (sup_le ((PartTwo.s13_barPreimage_le L (pCoreOf 2 X)).trans hLDM)
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 H).trans hHM)) hsup
-    (le_normalizer_sup_of_le_normalizer hHY (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H))
+    (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hHY (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H))
     le_sup_right
   refine le_antisymm ?_ hUX
-  rw [← barImage_barPreimage L (pCoreOf 2 X)]
+  rw [← PartTwo.s13_barImage_barPreimage L (pCoreOf 2 X)]
   exact (barImage_mono (M := L) (le_inf (le_sup_left.trans hkey.le)
-    (uc22p21c_barPreimage_le L (pCoreOf 2 X)))).trans
+    (PartTwo.s13_barPreimage_le L (pCoreOf 2 X)))).trans
     (barImage_inf_le_Uset (D := D) (H := H) hHM)
 
 private theorem barPreimage_pCoreOf_le_R (_hRad : KU45Radical) {D : Data G}
@@ -1034,13 +990,13 @@ private theorem barPreimage_pCoreOf_le_R (_hRad : KU45Radical) {D : Data G}
   have hY2 : IsPGroup 2 (barPreimage L (pCoreOf 2 X)) :=
     isPGroup_barPreimage (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X)
   have hsup : IsPGroup 2 ↥(barPreimage L (pCoreOf 2 X) ⊔ pCoreOf 2 H) :=
-    isPGroup_sup_of_le_normalizer (H := barPreimage L (pCoreOf 2 X)) (K := pCoreOf 2 H)
+    RankFourTheoremC.isPGroup_sup_of_le_normalizer (A := barPreimage L (pCoreOf 2 X)) (B := pCoreOf 2 H)
       hY2 (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H) hRY
   have hkey := hR (barPreimage L (pCoreOf 2 X) ⊔ pCoreOf 2 H)
-    (sup_le ((uc22p21c_barPreimage_le L (pCoreOf 2 X)).trans
+    (sup_le ((PartTwo.s13_barPreimage_le L (pCoreOf 2 X)).trans
       (CFSG.Open.IsSubnormal.le s.hyp.1.1))
       ((CFSG.LieType.BorelTits.pCoreOf_le 2 H).trans hHM)) hsup
-    (le_normalizer_sup_of_le_normalizer hHY (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H))
+    (Quasithin.H13.Ch4.CentK.le_normalizer_sup_centKU5 hHY (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H))
     le_sup_right
   exact le_sup_left.trans hkey.le
 
@@ -1533,9 +1489,9 @@ omit [Finite G] in
 private theorem pCoreOf_le_barImage_inf {L R T : Subgroup G} {X : Subgroup (Bar2 L)}
     (hpre : barPreimage L (pCoreOf 2 X) ≤ R) (hRT : R ≤ T) :
     pCoreOf 2 X ≤ barImage L (T ⊓ L) := by
-  rw [← barImage_barPreimage L (pCoreOf 2 X)]
+  rw [← PartTwo.s13_barImage_barPreimage L (pCoreOf 2 X)]
   exact barImage_mono (M := L)
-    (le_inf (hpre.trans hRT) (uc22p21c_barPreimage_le L (pCoreOf 2 X)))
+    (le_inf (hpre.trans hRT) (PartTwo.s13_barPreimage_le L (pCoreOf 2 X)))
 
 private theorem map_pCoreOf_parabolic_of_mem_T (hBO : KU45BorelOrders) {D : Data G}
     {L P B T : Subgroup G} {p n : ℕ} (s : Std8105 D L P B p n)

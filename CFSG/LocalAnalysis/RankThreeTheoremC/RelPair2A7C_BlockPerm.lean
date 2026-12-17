@@ -35,7 +35,7 @@ theorem a7b_a7Four_le_sup : a7Four ≤ vOne ⊔ zpowers cTwo := by
   intro σ hσ
   obtain ⟨hA, h1, h2, h0⟩ := mem_a7Four_iff.1 hσ
   obtain ⟨i, k, rfl⟩ := a7b_a7Four_cases σ h0 h1 h2 (Perm.mem_alternatingGroup.1 hA)
-  exact mul_mem (mem_sup_left ⟨i, rfl⟩) (mem_sup_right (pow_mem (mem_zpowers _) _))
+  exact mul_mem (Subgroup.mem_sup_left ⟨i, rfl⟩) (Subgroup.mem_sup_right (pow_mem (mem_zpowers _) _))
 
 theorem a7b_card_filter_a7Five : (Finset.univ.filter (fun σ : Perm (Fin 7) =>
     σ 1 = 1 ∧ σ 2 = 2 ∧ Perm.sign σ = 1)).card = 60 := by
@@ -79,7 +79,7 @@ theorem a7b_sevenCycle_pow :
 theorem a7b_alternatingGroup_le_sup : alternatingGroup (Fin 7) ≤ a7Five ⊔ eNine := by
   set J := a7Five ⊔ eNine
   have hz : cOne * a7b_fiveCycle ∈ J :=
-    mul_mem (mem_sup_right cOne_mem_eNine) (mem_sup_left a7b_fiveCycle_mem)
+    mul_mem (Subgroup.mem_sup_right cOne_mem_eNine) (Subgroup.mem_sup_left a7b_fiveCycle_mem)
   have htr : MulAction.IsPretransitive J (Fin 7) := by
     rw [MulAction.isPretransitive_iff_base (0 : Fin 7)]
     intro x
@@ -89,7 +89,7 @@ theorem a7b_alternatingGroup_le_sup : alternatingGroup (Fin 7) ≤ a7Five ⊔ eN
     (by rw [Nat.card_eq_fintype_card, Fintype.card_fin]; norm_num)
   have h3 : (swap (0 : Fin 7) 4 * swap 0 3).IsThreeCycle :=
     Perm.isThreeCycle_swap_mul_swap_same (by decide) (by decide) (by decide)
-  refine Perm.alternatingGroup_le_of_isPreprimitive_of_isThreeCycle_mem hpr h3 (mem_sup_left ?_)
+  refine Perm.alternatingGroup_le_of_isPreprimitive_of_isThreeCycle_mem hpr h3 (Subgroup.mem_sup_left ?_)
   exact mem_a7Five_iff.2 ⟨h3.mem_alternatingGroup, by decide +kernel, by decide +kernel⟩
 
 theorem a7b_mem_a7Five_not_mem_a7Four :

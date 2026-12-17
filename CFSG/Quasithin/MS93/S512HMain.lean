@@ -6,6 +6,13 @@ public import CFSG.Quasithin.MS93.S512FAlt
 public import CFSG.Quasithin.MS93.S512HMod
 public import CFSG.Quasithin.MS93.S512RLem
 public import CFSG.Quasithin.MS93.S512RPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -23,24 +30,24 @@ theorem le_normalizer_commutator_sup {Γ : Type*} [Group Γ] {Z Y X Q R : Subgro
     (hZQ : Z ≤ Subgroup.normalizer (Q : Set Γ)) (hYX : Y ≤ Subgroup.normalizer (X : Set Γ))
     (hXQ : X ≤ Subgroup.centralizer (Q : Set Γ)) (hZR : Z ≤ Subgroup.centralizer (R : Set Γ)) :
     Z ≤ Subgroup.normalizer ((⁅Y, Q⁆ ⊔ R : Subgroup Γ) : Set Γ) := by
-  refine le_normalizer_sup ?_ (hZR.trans (Subgroup.centralizer_le_normalizer _))
-  refine le_normalizer_of_map_conj_le fun z hz => ?_
-  rw [Subgroup.map_commutator, map_conj_eq_of_mem_normalizer (hZQ hz)]
+  refine A1a.le_normalizer_sup ?_ (hZR.trans (Subgroup.centralizer_le_normalizer _))
+  refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun z hz => ?_
+  rw [Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hZQ hz)]
   refine (Subgroup.commutator_mono ?_ le_rfl).trans (commutator_sup_le_left hYX hXQ)
   calc Y.map (MulAut.conj z).toMonoidHom ≤ (Y ⊔ X).map (MulAut.conj z).toMonoidHom :=
         Subgroup.map_mono le_sup_left
-    _ = Y ⊔ X := map_conj_eq_of_mem_normalizer (hZY hz)
+    _ = Y ⊔ X := LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hZY hz)
 
 theorem le_normalizer_iInf_map_conj {Γ : Type*} [Group Γ] (H K : Subgroup Γ) :
     H ≤ Subgroup.normalizer
       ((⨅ t : ↥H, K.map (MulAut.conj (t : Γ)).toMonoidHom : Subgroup Γ) : Set Γ) := by
-  refine le_normalizer_of_map_conj_le fun s hs => ?_
+  refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun s hs => ?_
   rintro _ ⟨x, hx, rfl⟩
   rw [SetLike.mem_coe, Subgroup.mem_iInf] at hx
   rw [Subgroup.mem_iInf]
   intro t
   have h1 := hx ⟨s⁻¹ * t, H.mul_mem (H.inv_mem hs) t.2⟩
-  rw [mem_map_conj] at h1 ⊢
+  rw [mem_map_conj_iff'] at h1 ⊢
   simpa [mul_assoc] using h1
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
@@ -86,7 +93,7 @@ theorem false_of_threeAlt2 (h32 : S32) (hX2 : S33.S33X52) (h52 : S52) (h54 : S54
   set R₂ := ⁅U, ZM _ γ⁆ with hR₂def
   set Y := U ⊓ Qv _ γ with hYdef
   have hρ : ¬ IsMVtx _ ρ := (isMVtx_iff_of_adj _ hμρ).1 hμM
-  have hα : IsMVtx _ (baseA (puAmalgam h.le)) := isMVtx_baseA _
+  have hα : IsMVtx _ (baseA (puAmalgam h.le)) := PU.isMVtx_baseA _
   have hd4 : (puAmalgam h.le).treeGraph.dist (baseA _) α' = 4 := hc.2.1.trans hb4
   obtain ⟨ρ', hαρ', hρ'μ, hgen⟩ := S512F.exists_qv_sup_zm_eq_stab' h hd hc hαβ hq1 hg hx hc55 hμeq
   rw [S512T.eq_geo_one_of_adj h hb4 hcμ hmid hαρ' hρ'μ] at hgen
@@ -107,7 +114,7 @@ theorem false_of_threeAlt2 (h32 : S32) (hX2 : S33.S33X52) (h52 : S52) (h54 : S54
   have hQαμ : Qv _ (baseA (puAmalgam h.le)) ≤ stab _ μ₁ := hQαρ.trans hTμ
   have hT2 : IsPGroup 2 (Qv (puAmalgam h.le) ρ) := isPGroup_qv _ hyp hρ
   have hUn : stab _ μ₁ ≤ Subgroup.normalizer (U : Set (puAmalgam h.le).Universal) :=
-    S5B.stab_le_normalizer_uSub_at h μ₁
+    S510.stab_le_normalizer_uSub h μ₁
   have hUZ : U ≤ ZM _ μ₁ := S5B.uSub_le_zm h.le μ₁
   have hUQα : U ≤ Qv _ (baseA (puAmalgam h.le)) :=
     hUZ.trans (zm_le_qv_of_dist_lt _ hμM (by rw [SimpleGraph.dist_comm]; omega))
@@ -148,7 +155,7 @@ theorem false_of_threeAlt2 (h32 : S32) (hX2 : S33.S33X52) (h52 : S52) (h54 : S54
     have h1 := S33.relIndex_qv_baseA_eq_card h hd hQμα (hT2.to_le hQμρ)
     rw [hbot, Subgroup.card_bot, Subgroup.relIndex_eq_one] at h1
     have : Finite ↥(Qv _ (baseA (puAmalgam h.le))) := by
-      rw [S5B.qv_baseA_eq h]
+      rw [S5.qv_baseA_eq h]
       exact S5B.finite_imM h.le _
     have h2 : Qv _ μ₁ = Qv _ (baseA (puAmalgam h.le)) :=
       Subgroup.eq_of_le_of_card_ge h1 (S5B.card_qv_eq h hμM).ge
@@ -212,7 +219,7 @@ theorem false_of_threeAlt2 (h32 : S32) (hX2 : S33.S33X52) (h52 : S52) (h54 : S54
       rw [hz₀a]
       exact MSP.transv_not_mem_commutator_of_card_two (by rw [hd.nat_card_eq, hk]; rfl) hv0 1
         one_ne_zero
-    rw [S5B.xm_baseA_eq h] at hRX
+    rw [S5.xm_baseA_eq h] at hRX
     intro r hr
     obtain ⟨r₀, hr₀, rfl⟩ := hRX hr
     have hc₀ : (z₀ : G) * r₀ = r₀ * z₀ := by
@@ -236,7 +243,7 @@ theorem false_of_threeAlt2 (h32 : S32) (hX2 : S33.S33X52) (h52 : S52) (h54 : S54
     set E' := (ZM _ γ).map (MulAut.conj t).toMonoidHom with hE'
     have hE'μ : E' ≤ stab _ μ₁ := by
       have := Subgroup.map_mono (f := (MulAut.conj t).toMonoidHom) hZγμ
-      rwa [← stab_smul, (mem_stab _).1 htμ] at this
+      rwa [← PU.stab_smul, (mem_stab _).1 htμ] at this
     have hE'α : E' ≤ Qv _ (baseA (puAmalgam h.le)) := by
       have := Subgroup.map_mono (f := (MulAut.conj t).toMonoidHom) hZγα
       rwa [← qv_smul, (mem_stab _).1 htα] at this
@@ -244,10 +251,10 @@ theorem false_of_threeAlt2 (h32 : S32) (hX2 : S33.S33X52) (h52 : S52) (h54 : S54
       rw [hR₂def, Subgroup.map_commutator, hUt]
     have hYt : (U ⊓ Subgroup.centralizer (ZM _ γ : Set (puAmalgam h.le).Universal)).map
         (MulAut.conj t).toMonoidHom = U ⊓ Subgroup.centralizer (E' : Set _) := by
-      rw [Subgroup.map_inf _ _ _ (MulAut.conj t).injective, hUt, ← PU.centralizer_map_mulEquiv]
+      rw [Subgroup.map_inf _ _ _ (MulAut.conj t).injective, hUt, ← centralizer_map_mulEquiv_toMonoidHom]
     have hrelE' : (Subgroup.centralizer (E' : Set (puAmalgam h.le).Universal)).relIndex U =
         2 ^ k := by
-      rw [hE', PU.centralizer_map_mulEquiv]
+      rw [hE', centralizer_map_mulEquiv_toMonoidHom]
       conv_lhs => rw [← hUt]
       rw [Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj t).injective, hrelE]
     rw [hRt]
@@ -258,7 +265,7 @@ theorem false_of_threeAlt2 (h32 : S32) (hX2 : S33.S33X52) (h52 : S52) (h54 : S54
       have hE2 : IsPGroup 2 E := (hT2.to_le hQαρ).to_le (sup_le hZγα hE'α)
       have hEc : U ⊓ Subgroup.centralizer (E : Set (puAmalgam h.le).Universal) =
           U ⊓ Subgroup.centralizer (ZM _ γ : Set (puAmalgam h.le).Universal) := by
-        rw [hE, S512R.centralizer_sup_eq, ← inf_assoc, inf_right_comm, hYeq, inf_assoc, inf_idem]
+        rw [hE, LocalAnalysis.UniquenessCase.UC22.InS3.UC49.centralizer_sup_eq_inf, ← inf_assoc, inf_right_comm, hYeq, inf_assoc, inf_idem]
       have hrelEE : (Subgroup.centralizer (E : Set (puAmalgam h.le).Universal)).relIndex U =
           2 ^ k := by
         rw [← Subgroup.inf_relIndex_right, inf_comm, hEc, inf_comm, Subgroup.inf_relIndex_right,
@@ -276,7 +283,7 @@ theorem false_of_threeAlt2 (h32 : S32) (hX2 : S33.S33X52) (h52 : S52) (h54 : S54
       have hAB : U ⊓ Subgroup.centralizer (ZM _ γ : Set (puAmalgam h.le).Universal) ≤
           Subgroup.normalizer ((U ⊓ Subgroup.centralizer (E' : Set _) : Subgroup _) :
             Set (puAmalgam h.le).Universal) := by
-        refine S5.le_normalizer_of_commute fun n hn w hw => ?_
+        refine CFSG.q_normalizes_of_comm fun n hn w hw => ?_
         exact (isElemAbelian_zm _ hyp hb0 hμM).1.is_comm.comm ⟨n, hUZ hn.1⟩ ⟨w, hUZ hw.1⟩
           |> congrArg Subtype.val
       have h2 := commutator_sup_le_left hAB (inf_le_right : U ⊓ Subgroup.centralizer
@@ -289,7 +296,7 @@ theorem false_of_threeAlt2 (h32 : S32) (hX2 : S33.S33X52) (h52 : S52) (h54 : S54
   have hSX' : S ≤ X' := by
     intro s hs
     have h1 := Subgroup.mem_iInf.1 hs ⟨1, one_mem _⟩
-    rw [mem_map_conj] at h1
+    rw [mem_map_conj_iff'] at h1
     simpa using h1
   have hRS : R₂ ≤ S := by
     rw [hSdef, le_iInf_iff]
@@ -298,7 +305,7 @@ theorem false_of_threeAlt2 (h32 : S32) (hX2 : S33.S33X52) (h52 : S52) (h54 : S54
       refine le_inf (hR₂t _ (inv_mem t.2)) ?_
       have := Subgroup.map_mono
         (f := (MulAut.conj (t : (puAmalgam h.le).Universal)⁻¹).toMonoidHom) hRXh
-      rwa [map_conj_eq_of_mem_normalizer (hXhn (inv_mem (hTρα t.2)))] at this
+      rwa [LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hXhn (inv_mem (hTρα t.2)))] at this
     have := (map_conj_le_iff (t : (puAmalgam h.le).Universal)⁻¹).1 key
     rwa [inv_inv] at this
   set Z₀ := imM h.le (Zq M L) with hZ₀def
@@ -309,14 +316,14 @@ theorem false_of_threeAlt2 (h32 : S32) (hX2 : S33.S33X52) (h52 : S52) (h54 : S54
   have hRn : stab _ (baseA (puAmalgam h.le)) ≤
       Subgroup.normalizer ((S ⊔ Z₀ : Subgroup _) : Set (puAmalgam h.le).Universal) := by
     rw [← hgen]
-    refine sup_le (le_normalizer_sup (le_normalizer_iInf_map_conj _ _) (hTρα.trans hZ₀n)) ?_
+    refine sup_le (A1a.le_normalizer_sup (le_normalizer_iInf_map_conj _ _) (hTρα.trans hZ₀n)) ?_
     refine le_normalizer_sup_of_commutator_le (hZst.trans hZ₀n) ?_
     rw [Subgroup.commutator_le]
     intro s hs z hz
     rw [← commutatorElement_inv]
     exact Subgroup.mem_sup_right (Z₀.inv_mem (hcommX s (hSX' hs) z hz))
   have hZ₀X : Z₀ ≤ XM _ (baseA (puAmalgam h.le)) := by
-    rw [S5B.xm_baseA_eq h]
+    rw [S5.xm_baseA_eq h]
     exact imM_mono h.le inf_le_left
   have hSXα : S ≤ XM _ (baseA (puAmalgam h.le)) := hSX'.trans (inf_le_left.trans hXX)
   have hSc : Nat.card S < (2 ^ k) ^ 4 := by
@@ -338,19 +345,19 @@ theorem false_of_threeAlt2 (h32 : S32) (hX2 : S33.S33X52) (h52 : S52) (h54 : S54
   have hRc : R₂ ≤ stabCenter _ (baseA (puAmalgam h.le)) := hRS.trans (le_sup_left.trans hcen)
   apply hTY
   rw [hYc]
-  refine le_normalizer_of_map_conj_le fun t ht => ?_
+  refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun t ht => ?_
   have htα : t ∈ stab _ (baseA (puAmalgam h.le)) := hTρα ht
   have htμ : t ∈ stab _ μ₁ := hTμ ht
   have hUt : U.map (MulAut.conj t).toMonoidHom = U := by
     rw [hUdef, ← S5B.uSub_smul h.le hLn, (mem_stab _).1 htμ]
   have hZtμ : (ZM _ γ).map (MulAut.conj t).toMonoidHom ≤ stab _ μ₁ := by
     have := Subgroup.map_mono (f := (MulAut.conj t).toMonoidHom) hZγμ
-    rwa [← stab_smul, (mem_stab _).1 htμ] at this
+    rwa [← PU.stab_smul, (mem_stab _).1 htμ] at this
   have heq : ⁅U, ZM _ γ⁆ = ⁅U, (ZM _ γ).map (MulAut.conj t).toMonoidHom⁆ := by
     conv_rhs => rw [← hUt]
     rw [← Subgroup.map_commutator, ← hR₂def, S512R.map_conj_eq_of_le_stabCenter h hRc htα]
   have key := S5B.uSub_inf_centralizer_eq h hd hμM hZγμ hZtμ heq
-  rw [Subgroup.map_inf _ _ _ (MulAut.conj t).injective, hUt, ← PU.centralizer_map_mulEquiv,
+  rw [Subgroup.map_inf _ _ _ (MulAut.conj t).injective, hUt, ← centralizer_map_mulEquiv_toMonoidHom,
     ← key]
 
 theorem threeAlt2L_holds (h32 : S32) (hX2 : S33.S33X52) (h52 : S52) (h54 : S54)

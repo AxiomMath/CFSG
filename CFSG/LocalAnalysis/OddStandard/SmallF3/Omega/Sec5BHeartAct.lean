@@ -72,7 +72,7 @@ theorem IsPerm6.mul_mem_heartAltSet (h : IsPerm6 φ A H) {σ τ : Equiv.Perm (Fi
   refine ⟨m * m', (normalizer (A : Set G)).mul_mem hm hm', ?_⟩
   intro w hw
   rw [h.conjCoord_mul hm hm' (heartCoord w), hτ w hw]
-  rw [hσ (permVec τ w) (isEvenVec_permVec τ hw)]
+  rw [hσ (permVec τ w) (permVec_even τ hw)]
   exact congrArg heartCoord (sec5b_permVec_mul σ τ w).symm
 
 theorem IsPerm6.inv_mem_heartAltSet (h : IsPerm6 φ A H) {σ : Equiv.Perm (Fin 8)}
@@ -80,7 +80,7 @@ theorem IsPerm6.inv_mem_heartAltSet (h : IsPerm6 φ A H) {σ : Equiv.Perm (Fin 8
   rcases hσ with ⟨m, hm, hσ⟩
   refine ⟨m⁻¹, (normalizer (A : Set G)).inv_mem hm, ?_⟩
   intro w hw
-  have hw' : IsEvenVec (permVec σ⁻¹ w) := isEvenVec_permVec σ⁻¹ hw
+  have hw' : IsEvenVec (permVec σ⁻¹ w) := permVec_even σ⁻¹ hw
   have hfix : permVec σ (permVec σ⁻¹ w) = w := by
     rw [← sec5b_permVec_mul, mul_inv_cancel]
     rfl

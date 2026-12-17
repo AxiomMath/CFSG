@@ -4,7 +4,6 @@ module
 public import CFSG.Quasithin.Background.HMathieuCodeInvInputs
 public import CFSG.Quasithin.H13.A5M12SylBase
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239CoversM11
-public import CFSG.Sporadic.Bridge.M11CheckInputs
 public import CFSG.Sporadic.Bridge.M23Surj
 
 public section

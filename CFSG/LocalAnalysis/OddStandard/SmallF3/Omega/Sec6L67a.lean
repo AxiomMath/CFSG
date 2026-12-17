@@ -27,7 +27,7 @@ theorem sec67_card_sup_zpowers [Finite G] {E : Subgroup G} (hE : CFSG.Open.IsEle
     rw [hx2] at h
     simpa using h
   have hxz : CFSG.Open.IsElemAbelian 2 (Subgroup.zpowers x) :=
-    CFSG.Open.isElemAbelian_zpowers hx1
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one hx1
   have hcomm' : ∀ a ∈ E, ∀ b ∈ Subgroup.zpowers x, a * b = b * a := by
     intro a ha b hb
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hb
@@ -82,7 +82,7 @@ theorem sec67_cent_le_normalizer [Finite G] (h63 : Asc82Lemma63) {t : G} {L : Su
   have hKF' : InFStar (CFSG.conjugate K c) := hKF.conjugate c
   have hEq : K = CFSG.conjugate K c :=
     h63 G t L hS hHyp x hx2 K (CFSG.conjugate K c) hK hKF hK' hKF'
-  exact mem_normalizer_of_conjugate_eq hEq.symm
+  exact CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' hEq.symm
 
 theorem asc82Lemma67a_of (h63 : Asc82Lemma63) (h65 : Asc82Lemma65) : Asc82Lemma67a := by
   intro G _ _ t L hS hL6 hHyp E hE x hx2 h6 K hK hKF

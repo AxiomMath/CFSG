@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Setup
 import CFSG.RankThree.OddKernel.ThreeComplementQuotient
 import CFSG.RankThree.PartOne.S10.EmbeddingTransport
 import CFSG.RankThree.PartOne.N143.CaseB1Theta
+import CFSG.GroupTheory.Fitting.LayerTopBot
 
 public section
 
@@ -47,7 +48,7 @@ theorem section_cover_central_of_high_two_rank {G : Type} [Group G] [Finite G] (
     rwa [show y' = y from Subtype.ext hyy] at hy'
   obtain ⟨hKperf, hCn, hCnil, hCsyl, -, -, -, -, -⟩ :=
     CFSG.SectionRank.minimal_semisimple_cover
-      (CFSG.RankThree.Coprime.layer_eq_top_of_isQuasisimple hM) πK hπKs hmin
+      (WholeGroup.layer_eq_top_of_isQuasisimple hM) πK hπKs hmin
   set C : Subgroup K := (center M).comap πK with hC
   have hCZ : Function.Surjective ((πK.comp C.subtype).codRestrict (center M)
       (fun x => x.2)) := by
@@ -113,12 +114,12 @@ theorem section_cover_central_of_high_two_rank {G : Type} [Group G] [Finite G] (
     have := congrArg iso h
     simpa using this
   obtain ⟨U, hU, hUcard⟩ := hS
-  obtain ⟨hU', hUcard'⟩ := CFSG.RankThree.Coprime.isElementaryAbelian_map_mulEquiv iso.symm hU
+  obtain ⟨hU', hUcard'⟩ := isElementaryAbelian_map_of_mulEquiv iso.symm hU
   have hcent : φ.ker ≤ center (K ⧸ R) :=
     CFSG.RankThree.Coprime.high_two_rank_simple_odd_kernel_centralization m hYperf hYe φ.ker
       hkernil hkerodd hsimple hnonab ⟨_, hU', hUcard'.trans hUcard⟩
   have hYK : CFSG.IsKGroup (K ⧸ R) :=
-    CFSG.RankThree.PartOne.EmbeddingTransport.isKGroup_quotient (isKGroup_subgroup (isKGroup_subgroup hKG H) K) R
+    IsKGroup.quotient (IsKGroup.subgroup (IsKGroup.subgroup hKG H) K) R
   refine ⟨K ⧸ R, inferInstance, inferInstance, φ, hYperf, hYK, hYe, hφs, hcent, hkerodd, ?_⟩
   intro ℓ hℓ hℓ2 hℓZ
   have h1 : ℓ ∣ Nat.card φ.ker * Nat.card R := hCcard ▸ hℓZ.trans hZC

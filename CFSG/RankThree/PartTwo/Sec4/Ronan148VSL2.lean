@@ -6,6 +6,8 @@ import CFSG.Dihedral.Glauberman.DicksonMaxUp
 import CFSG.Goldschmidt.Steps.G310Basic
 import CFSG.RankThree.PartTwo.Sec6.Item612Plus
 import CFSG.RankThree.PartTwo.Sec14.Item148Res8ProofSLTwoMain
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,11 +16,6 @@ namespace CFSG.RankThree.PartTwo.Sec4.Ronan148V
 open Matrix
 
 variable {F₀ : Type} [Field F₀]
-
-theorem two_pow_mod_three_of_odd {m : ℕ} (hm : Odd m) : 2 ^ m % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hm
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
 
 theorem eq_one_of_pow_three_eq_one [Finite F₀] {m : ℕ} (hm : Odd m) (hF : Nat.card F₀ = 2 ^ m)
     {a : F₀} (ha : a ^ 3 = 1) : a = 1 := by
@@ -29,7 +26,7 @@ theorem eq_one_of_pow_three_eq_one [Finite F₀] {m : ℕ} (hm : Odd m) (hF : Na
   have h1 : a ^ (2 ^ m - 1) = 1 := by
     rw [← hF, Nat.card_eq_fintype_card]
     exact FiniteField.pow_card_sub_one_eq_one a ha0
-  have hmod := two_pow_mod_three_of_odd hm
+  have hmod := two_pow_mod_three_odd hm
   have hg : Nat.gcd 3 (2 ^ m - 1) = 1 := by
     have h3 : ¬ 3 ∣ 2 ^ m - 1 := by
       have : 1 ≤ 2 ^ m := Nat.one_le_two_pow
@@ -39,47 +36,6 @@ theorem eq_one_of_pow_three_eq_one [Finite F₀] {m : ℕ} (hm : Odd m) (hF : Na
   rwa [hg, pow_one] at this
 
 variable [CharP F₀ 2]
-
-theorem mul_self_eq_one_of_mulVec_eq {s : SpecialLinearGroup (Fin 2) F₀} {v : Fin 2 → F₀}
-    (hv : v ≠ 0) (hsv : (s : Matrix (Fin 2) (Fin 2) F₀) *ᵥ v = v) : s * s = 1 := by
-  have h2 : (2 : F₀) = 0 := CharP.cast_eq_zero F₀ 2
-  have hdet := s.2
-  rw [Matrix.det_fin_two] at hdet
-  have e0 := congrFun hsv 0
-  have e1 := congrFun hsv 1
-  simp only [mulVec, dotProduct, Fin.sum_univ_two] at e0 e1
-  set a := (s : Matrix (Fin 2) (Fin 2) F₀) 0 0
-  set b := (s : Matrix (Fin 2) (Fin 2) F₀) 0 1
-  set c := (s : Matrix (Fin 2) (Fin 2) F₀) 1 0
-  set d := (s : Matrix (Fin 2) (Fin 2) F₀) 1 1
-  have hD0 : ((a - 1) * (d - 1) - b * c) * v 0 = 0 := by
-    linear_combination (d - 1) * e0 - b * e1
-  have hD1 : ((a - 1) * (d - 1) - b * c) * v 1 = 0 := by
-    linear_combination (a - 1) * e1 - c * e0
-  have hD : (a - 1) * (d - 1) - b * c = 0 := by
-    by_contra hD
-    apply hv
-    funext i
-    fin_cases i
-    · exact (mul_eq_zero.mp hD0).resolve_left hD
-    · exact (mul_eq_zero.mp hD1).resolve_left hD
-  have htr : a + d = 0 := by linear_combination -hD + hdet + h2
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_one]
-  ext i j
-  fin_cases i <;> fin_cases j
-  · simp only [Matrix.mul_apply, Fin.sum_univ_two]
-    show a * a + b * c = 1
-    linear_combination -hdet + a * htr - h2
-  · simp only [Matrix.mul_apply, Fin.sum_univ_two]
-    show a * b + b * d = 0
-    linear_combination b * htr
-  · simp only [Matrix.mul_apply, Fin.sum_univ_two]
-    show c * a + d * c = 0
-    linear_combination c * htr
-  · simp only [Matrix.mul_apply, Fin.sum_univ_two]
-    show c * b + d * d = 1
-    linear_combination -hdet + d * htr - h2
 
 omit [CharP F₀ 2] in
 theorem eq_one_of_fixes_two {g : SpecialLinearGroup (Fin 2) F₀} {v u : Fin 2 → F₀}
@@ -337,7 +293,7 @@ theorem commute_of_mem_normalizer {m : ℕ} (hm : Odd m)
     have hSodd : Odd (Nat.card S) := by
       rw [hcardS]
       exact Odd.pow (hp.odd_of_ne_two hp2)
-    have hprod := Sec6.card_sup_mul_card_inf (Subgroup.zpowers_le.mpr hsS)
+    have hprod := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (Subgroup.zpowers_le.mpr hsS)
     have hAodd : Odd (Nat.card (Subgroup.zpowers s)) := by
       rw [Nat.card_zpowers, orderOf_eq_prime hs3 hs1]
       decide

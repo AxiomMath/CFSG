@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanG28LocalQ
+import Certificates.Kernel.CertF8.Glue9557
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 set_option linter.unusedSectionVars false
 
@@ -19,13 +21,13 @@ attribute [local irreducible] txL tU tZ tO tzc gW
 variable {K : Type} [Field K] [Finite K] [CharP K 2] (M : G28Model K)
 
 theorem cert_q1 : qOK txL tzc tB1 tY1 = true :=
-  Certificates.certificate9557.2.2.2.2.2.2.2.1
+  Certificates.Kernel.CertF8.C9557.checks9557.2.2.2.2.2.2.2.1
 
 theorem cert_q2 : qOK txL tzc tB2 tY2 = true :=
-  Certificates.certificate9557.2.2.2.2.2.2.2.2.1
+  Certificates.Kernel.CertF8.C9557.checks9557.2.2.2.2.2.2.2.2.1
 
 theorem cert_g : gOK tzc txL[tB1]! txL[tB2]! gW = true :=
-  Certificates.certificate9557.2.2.2.2.2.2.2.2.2
+  Certificates.Kernel.CertF8.C9557.checks9557.2.2.2.2.2.2.2.2.2
 
 @[expose] noncomputable def gElt (j : ℕ) : adjointGroup .G2 K := M.wordElt gW[j]!
 
@@ -61,15 +63,15 @@ theorem gElt_conj_z {j : ℕ} (hj : j < 4) :
   obtain ⟨-, -, h3, -⟩ := hg j hj
   rw [← gInv_eq M hj]
   have hv : Valid (mulCode (mulCode (wordCode gW[j]!) tzc) (wordCode (gW[j]!).reverse)) :=
-    valid_mulCode (valid_mulCode (valid_wordCode _) valid_tzc) (valid_wordCode _)
+    valid_mulCode (valid_mulCode (valid_wordCode _) Certificates.Kernel.CertF8.valid_tzc) (valid_wordCode _)
   have hrho : M.rho (gElt M j * zE M * gInv M j) =
       decode (mulCode (mulCode (wordCode gW[j]!) tzc) (wordCode (gW[j]!).reverse)) :=
-    M.rho_mul_code (valid_mulCode (valid_wordCode _) valid_tzc) (valid_wordCode _)
-      (M.rho_mul_code (valid_wordCode _) valid_tzc (rho_gElt M j) (rho_zE M)) (rho_gInv M j)
+    M.rho_mul_code (valid_mulCode (valid_wordCode _) Certificates.Kernel.CertF8.valid_tzc) (valid_wordCode _)
+      (M.rho_mul_code (valid_wordCode _) Certificates.Kernel.CertF8.valid_tzc (rho_gElt M j) (rho_zE M)) (rho_gInv M j)
   rcases h3 with h | h
-  · exact Or.inl ((M.eq_iff_codes hv valid_tzc hrho (rho_zE M)).2 h)
-  · exact Or.inr ((M.eq_iff_codes hv (valid_mulCode valid_tzc valid_tzc) hrho
-      (M.rho_mul_code valid_tzc valid_tzc (rho_zE M) (rho_zE M))).2 h)
+  · exact Or.inl ((M.eq_iff_codes hv Certificates.Kernel.CertF8.valid_tzc hrho (rho_zE M)).2 h)
+  · exact Or.inr ((M.eq_iff_codes hv (valid_mulCode Certificates.Kernel.CertF8.valid_tzc Certificates.Kernel.CertF8.valid_tzc) hrho
+      (M.rho_mul_code Certificates.Kernel.CertF8.valid_tzc Certificates.Kernel.CertF8.valid_tzc (rho_zE M) (rho_zE M))).2 h)
 
 theorem gElt_conj_b {j : ℕ} (hj : j < 4) : ∃ t < 9,
     gElt M j * bE M (bIdx j) * (gElt M j)⁻¹ = zE M ^ (t / 3) * bE M (bIdx j) ^ (t % 3) := by
@@ -80,7 +82,7 @@ theorem gElt_conj_b {j : ℕ} (hj : j < 4) : ∃ t < 9,
   have hb : Valid txL[bIdx j]! := valid_txL (bIdx_lt j)
   have hbj : (if j < 2 then txL[tB1]! else txL[tB2]!) = txL[bIdx j]! := (txL_bIdx j).symm
   rw [hbj] at h4
-  obtain ⟨hp1, hp1'⟩ := M.rho_pow (zE M) valid_tzc (rho_zE M) (t / 3)
+  obtain ⟨hp1, hp1'⟩ := M.rho_pow (zE M) Certificates.Kernel.CertF8.valid_tzc (rho_zE M) (t / 3)
   obtain ⟨hp2, hp2'⟩ := M.rho_pow (bE M (bIdx j)) hb (rho_bE M (bIdx_lt j)) (t % 3)
   have hrho : M.rho (gElt M j * bE M (bIdx j) * gInv M j) =
       decode (mulCode (mulCode (wordCode gW[j]!) txL[bIdx j]!) (wordCode (gW[j]!).reverse)) :=
@@ -118,7 +120,7 @@ theorem gElt_normalizes_QX {j : ℕ} (hj : j < 4) :
 theorem conj_gElt_mem_normalizer {j : ℕ} (hj : j < 4) :
     (MulAut.conj (gElt M j) : MulAut (adjointGroup .G2 K)) ∈
       Subgroup.normalizer (QA M (bIdx j) : Set (MulAut (adjointGroup .G2 K))) :=
-  mem_normalizer_of_conj_le fun x hx => by
+  mem_normalizer_of_forall fun x hx => by
     obtain ⟨q, hq, rfl⟩ := hx
     refine ⟨gElt M j * q * (gElt M j)⁻¹, gElt_normalizes_QX M hj q hq, ?_⟩
     simp [map_mul, map_inv]

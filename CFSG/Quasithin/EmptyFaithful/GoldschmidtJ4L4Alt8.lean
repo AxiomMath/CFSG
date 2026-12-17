@@ -15,10 +15,6 @@ open Equiv
 
 local notation "A₈" => alternatingGroup (Fin 8)
 
-theorem card_alt8 : Nat.card A₈ = 20160 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  decide
-
 theorem exists_order_fifteen : ∃ g : A₈, orderOf g = 15 := by
   let σ : Perm (Fin 8) := c[0, 1, 2, 3, 4] * c[5, 6, 7]
   have hs : σ ∈ alternatingGroup (Fin 8) := by
@@ -46,29 +42,10 @@ theorem exists_order_five : ∃ g : A₈, orderOf g = 5 := by
   have : Fact (Nat.Prime 5) := ⟨Nat.prime_five⟩
   exact orderOf_eq_prime (by decide +kernel) (by decide +kernel)
 
-theorem exists_noncomm : ∃ a b : A₈, a * b ≠ b * a := by
-  let σ : Perm (Fin 8) := c[0, 1, 2]
-  let τ : Perm (Fin 8) := c[1, 2, 3]
-  have h1 : σ ∈ alternatingGroup (Fin 8) := by
-    rw [Perm.mem_alternatingGroup]
-    decide +kernel
-  have h2 : τ ∈ alternatingGroup (Fin 8) := by
-    rw [Perm.mem_alternatingGroup]
-    decide +kernel
-  have hne : σ * τ ≠ τ * σ := by decide +kernel
-  exact ⟨⟨σ, h1⟩, ⟨τ, h2⟩, fun h => hne (congrArg Subtype.val h)⟩
-
-theorem card_mulAut : Nat.card (MulAut A₈) = 40320 := by
-  have h := CFSG.GroupTheory.AutAlternating.aut_alternatingGroup_bijective_conj 8 (by norm_num)
-    (by norm_num)
-  rw [← Nat.card_congr (Equiv.ofBijective _ h)]
-  rw [Nat.card_eq_fintype_card, Fintype.card_perm, Fintype.card_fin]
-  decide
-
 theorem card_le_of_isPGroup_mulAut {H : Subgroup (MulAut A₈)} (hH : IsPGroup 2 H) :
     Nat.card H ≤ 128 := by
   obtain ⟨k, hk⟩ := hH.exists_card_eq
-  have hdvd : 2 ^ k ∣ 40320 := hk ▸ card_mulAut ▸ Subgroup.card_subgroup_dvd_card H
+  have hdvd : 2 ^ k ∣ 40320 := hk ▸ LocalAnalysis.GLTheoremB.MovingAround.BalanceFromYS.card_mulAut_alt8 ▸ Subgroup.card_subgroup_dvd_card H
   have hk7 : k ≤ 7 := by
     by_contra h
     push Not at h

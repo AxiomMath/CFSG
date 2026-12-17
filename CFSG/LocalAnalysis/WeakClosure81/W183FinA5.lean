@@ -7,6 +7,8 @@ import CFSG.GH74.KGroups.AutModelIndexTwo
 import CFSG.Goldschmidt.Steps.Sec8Basic
 import CFSG.Quasithin.Background.P4InspEndAbs
 public import CFSG.GH74.KGroups.Generic6
+import CFSG.Shared.GH74.KGroups.L27
+import CFSG.Shared.Goldschmidt.Steps.Sec8Basic
 
 public section
 
@@ -214,15 +216,6 @@ private theorem w183finA5A5Model {Y : Type} [Group Y]
   rw [Subgroup.card_top, nat_card_alternatingGroup, Nat.card_perm, Nat.card_fin]
   decide
 
-private theorem w183finA5L32Model {Y : Type} [Group Y]
-    (L : Subgroup Y) (hL : IsL3 ↥L 1) :
-    ∃ M : AutModel ↥L (Equiv.Perm (Fin 8)), M.P = L27.QP.originalSubgroup ∧
-      M.A = L27.QA.originalSubgroup ∧ Nat.card M.A = 2 * Nat.card M.P := by
-  obtain ⟨e⟩ := L27.equiv_of_lieModel3 hL
-  obtain ⟨M, hP, hA⟩ := L27.autModel e
-  refine ⟨M, hP, hA, ?_⟩
-  rw [hP, hA, card_group _ L27.QA_ok, card_group _ L27.QP_ok, L27.QA_valid.2, L27.QP_valid.2]
-
 private theorem w183finA5L27PLeA : L27.QP.originalSubgroup ≤ L27.QA.originalSubgroup := by
   have hpa : L27.pa ∈ L27.QA.originalSubgroup := by
     rw [L27.QA, CFSG.Sporadic.Schreier.certificate_originalSubgroup]
@@ -261,19 +254,6 @@ private theorem w183finA5ActHomOfMem {H : Type*} [Group H] (N : Subgroup H) [N.N
     M.centralizer_trivial (M.A.mul_mem (M.A.inv_mem hτA) hσA) hcomm
   calc M.actHom N x = (M.e ⟨x, hx⟩ : G) * ((M.e ⟨x, hx⟩ : G)⁻¹ * M.actHom N x) := by group
     _ = (M.e ⟨x, hx⟩ : G) := by rw [hone, mul_one]
-
-private theorem w183finA5KleinData {Y : Type*} [Group Y] [Finite Y] {A : Subgroup Y}
-    (h4 : Nat.card A = 4) (hel : IsElemAbelian 2 A) :
-    ∃ a b : Y, a ∈ A ∧ b ∈ A ∧ a ≠ 1 ∧ b ≠ 1 ∧ a ≠ b ∧ a * a = 1 ∧ b * b = 1 ∧
-      a * b = b * a ∧ ∀ x ∈ A, x = 1 ∨ x = a ∨ x = b ∨ x = a * b := by
-  obtain ⟨x, y, hx1, hy1, hxy⟩ :=
-    CFSG.Quasithin.G11.P4InspEnd.p4inspend_two_ne_one (P := A) (by omega)
-  have ha1 : (x : Y) ≠ 1 := fun h => hx1 (Subtype.ext h)
-  have hb1 : (y : Y) ≠ 1 := fun h => hy1 (Subtype.ext h)
-  have hab : (x : Y) ≠ y := fun h => hxy (Subtype.ext h)
-  exact ⟨x, y, x.2, y.2, ha1, hb1, hab, CFSG.Goldschmidt.Sec8.mul_self_eq_one hel x.2,
-    CFSG.Goldschmidt.Sec8.mul_self_eq_one hel y.2, CFSG.Goldschmidt.Sec8.comm hel x.2 y.2,
-    fun z hz => CFSG.Goldschmidt.Sec8.mem_four hel h4 x.2 y.2 hz ha1 hb1 hab⟩
 
 private theorem w183finA5MemV4OfMap {n : ℕ} {Y : Type*} [Group Y]
     (ψ : Y →* Equiv.Perm (Fin n)) {a b x : Y}
@@ -347,7 +327,7 @@ theorem finA5_holds : FinA5 := by
         obtain ⟨y, hy⟩ := hfb.2 ⟨g, hg⟩
         exact ⟨y, congrArg Subtype.val hy⟩
       obtain ⟨a, b, haA, hbA, ha1, hb1, hab, ha2, hb2, hcomm, hmem⟩ :=
-        w183finA5KleinData hA4 hAel
+        w183KleinData hA4 hAel
       have hψa2 : ψ a * ψ a = 1 := by rw [← map_mul, ha2, map_one]
       have hψb2 : ψ b * ψ b = 1 := by rw [← map_mul, hb2, map_one]
       have hψa1 : ψ a ≠ 1 := fun h => ha1 (hψinj (by rw [h, map_one]))
@@ -417,7 +397,7 @@ theorem finRk2_holds : FinRk2 := by
       Nat.card_congr (Subgroup.equivMapOfInjective A ψ hψinj).toEquiv
     rw [hcard]
     exact w183finA5CardLeFourOfRank2B w183finA5_s5_rank2B hB hmem
-  · obtain ⟨M, hMP, hMA, h2⟩ := w183finA5L32Model L hL3
+  · obtain ⟨M, hMP, hMA, h2⟩ := w183L32Model L hL3
     let ψ := M.actHom L
     have hψinj : Function.Injective ψ := M.actHom_injective L hC
     have hB : IsElemAbelian 2 (A.map ψ) := IsElemAbelian.map hAel ψ
@@ -441,7 +421,7 @@ theorem finG3A5_holds
   have hPA : M.P ≤ M.A := by rw [hMA]; exact le_top
   let ψ := M.actHom L
   have hψinj : Function.Injective ψ := M.actHom_injective L hC
-  obtain ⟨a, b, haA, hbA, ha1, hb1, hab, ha2, hb2, hcomm, hmem⟩ := w183finA5KleinData hcard hel
+  obtain ⟨a, b, haA, hbA, ha1, hb1, hab, ha2, hb2, hcomm, hmem⟩ := w183KleinData hcard hel
   have hψa2 : ψ a * ψ a = 1 := by rw [← map_mul, ha2, map_one]
   have hψb2 : ψ b * ψ b = 1 := by rw [← map_mul, hb2, map_one]
   have hψa1 : ψ a ≠ 1 := fun h => ha1 (hψinj (by rw [h, map_one]))
@@ -547,11 +527,11 @@ theorem finG3L32_holds
     (hel : IsElemAbelian 2 A)
     (hTI1 : ∀ t ∈ A, t ≠ 1 → ∀ g ∈ L, g * t = t * g → ∀ a ∈ A, g * a = a * g) : False := by
   have := hLn
-  obtain ⟨M, hMP, hMA, h2⟩ := w183finA5L32Model L hL
+  obtain ⟨M, hMP, hMA, h2⟩ := w183L32Model L hL
   have hPA : M.P ≤ M.A := by rw [hMP, hMA]; exact w183finA5L27PLeA
   let ψ := M.actHom L
   have hψinj : Function.Injective ψ := M.actHom_injective L hC
-  obtain ⟨a, b, haA, hbA, ha1, hb1, hab, ha2, hb2, hcomm, hmem⟩ := w183finA5KleinData hcard hel
+  obtain ⟨a, b, haA, hbA, ha1, hb1, hab, ha2, hb2, hcomm, hmem⟩ := w183KleinData hcard hel
   have hψa2 : ψ a * ψ a = 1 := by rw [← map_mul, ha2, map_one]
   have hψb2 : ψ b * ψ b = 1 := by rw [← map_mul, hb2, map_one]
   have hψa1 : ψ a ≠ 1 := fun h => ha1 (hψinj (by rw [h, map_one]))

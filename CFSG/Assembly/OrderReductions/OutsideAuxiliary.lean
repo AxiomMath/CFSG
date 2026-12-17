@@ -2,6 +2,8 @@ module
 
 public import CFSG.Assembly.OrderReductions.OutsideCentralizer
 public import CFSG.Assembly.OrderReductions.SolvableMaximal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -151,8 +153,8 @@ theorem internal_maximal_intersection_le_point {group : Type*} [Group group] [Fi
     (show internal_subgroup ⊓ internal_subgroup.map (MulAut.conj second.val).toMonoidHom ≤
       internal_subgroup.map (MulAut.conj conjugator).toMonoidHom from identity ▸ inf_le_right)
   rw [Subgroup.map_inf _ _ _ Subtype.val_injective,
-    CFSG.OrderReductions.StrongEmbeddingInheritance.map_conjugate,
-    CFSG.OrderReductions.StrongEmbeddingInheritance.map_conjugate,
+    Timmesfeld.RankOne.map_map_conj,
+    Timmesfeld.RankOne.map_map_conj,
     Subgroup.subgroupOf_map_subtype] at image_le
   have moved_eq := component_smul_of_conjugates point inside outside inside_mem conjugator.val conjugates_ambient
   have conjugate_le : (componentStabilizer point ⊓ extension).map

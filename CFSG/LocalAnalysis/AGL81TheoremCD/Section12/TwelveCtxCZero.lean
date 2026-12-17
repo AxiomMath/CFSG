@@ -10,6 +10,8 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeASix
 import CFSG.CGT.PushingUpLit.Glue.LocalFactorization
 import CFSG.HardMathSupport.Curtis.UnitaryLevi.PLTypeHolds
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81CZeroThreeSolv
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -136,7 +138,7 @@ theorem cZero_inf_nonempty_of_twoLocalPhaseThree
     exact cZero_nonempty_of_hasWGen hXM hW
   have hQ : CFSG.pCore 2 (↥(barM M (normalizer (pCoreOf 2 H : Set G) ⊓ L)) ⧸
       CFSG.pCore 2 ↥(barM M (normalizer (pCoreOf 2 H : Set G) ⊓ L))) = ⊥ :=
-    pCore_quotient_pCore_eq_bot' 2
+    Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot 2
   have hX : ¬ InClassXBlock L := (hT.nineThree_not_one hK h85 hD2 hL).1
   have hSy : ¬ IsSylowTwoOf (pCoreOf 2 H ⊓ L) L :=
     hT.not_isSylowTwoOf_inf hK h85 hD2 hL
@@ -169,7 +171,7 @@ theorem cZero_inf_nonempty_of_twelveCtx
   have hT : CFSG.AGLEmbedding.TwoLocalPhaseThree M H := h.twoLocalPhaseThree
   have hK : Open.IsKGroup ↥M :=
     CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper h.cstar.kProper
-      (twoLocal_ne_top h.cstar.nonab M h.maxLocal.1)
+      (RankThreeEvenClassification.Helpers.twoLocal_ne_top h.cstar.nonab M h.maxLocal.1)
   have h85 : Asc81bEightFive :=
     CFSG.AGLEmbedding.asc81bEightFive_of_factorization
       (CFSG.CGT.PushingUpLit.Glue.aschbacherLocalFactorization_of_bhs
@@ -279,7 +281,7 @@ private theorem three_dvd_card_of_nineThreeFive {M H L : Subgroup G}
       exact hcop.dvd_of_dvd_mul_right (by simpa using hC72)
     obtain ⟨k, -, hk8⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h8
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    exact hC'ne (CZeroThreePerfect.eq_bot_of_perfect_of_isPGroup (IsPGroup.of_card hk8) hC'p)
+    exact hC'ne (ne_bot_of_commutator_eq_self (IsPGroup.of_card hk8) hC'p)
 
 private theorem three_dvd_card_of_nineThreeSix {M H L : Subgroup G}
     {C' : Subgroup ↥(barM M (H ⊓ L))}
@@ -386,7 +388,7 @@ theorem three_dvd_card_oUpperTwo_of_perfect_member {M H : Subgroup G}
     exact hCp
   rw [← hC'card]
   have hsolv : Group.IsSolvable (barM M (H ⊓ L)) → False := fun hs => by
-    have := CZeroThreePerfect.eq_bot_of_perfect_of_isSolvable hC'p
+    have := eq_bot_of_commutator_eq hC'p
     exact hC'ne this
   exact three_dvd_card_of_image hT hK h85 hNX hPL hPar hSp h5 hA hL hNS hC'card hC'ne hC'p
     hCsn hCP hCne hCp hCsn hsolv (hT.nineThree hK h93 hL)
@@ -403,7 +405,7 @@ theorem three_dvd_card_oUpperTwo_of_twelveCtx
   have hT : CFSG.AGLEmbedding.TwoLocalPhaseThree M H := h.twoLocalPhaseThree
   have hK : Open.IsKGroup ↥M :=
     CFSG.LocalAnalysis.GLTheoremB.isKGroup_of_isKProper h.cstar.kProper
-      (twoLocal_ne_top h.cstar.nonab M h.maxLocal.1)
+      (RankThreeEvenClassification.Helpers.twoLocal_ne_top h.cstar.nonab M h.maxLocal.1)
   have h85 : Asc81bEightFive :=
     CFSG.AGLEmbedding.asc81bEightFive_of_factorization
       (CFSG.CGT.PushingUpLit.Glue.aschbacherLocalFactorization_of_bhs

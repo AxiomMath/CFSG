@@ -8,6 +8,7 @@ import CFSG.Quasithin.EmptyFaithful.S1421QA13aL34
 import CFSG.Quasithin.Vol2.Ch10SecA312AA
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourEnumSpec
 public import Certificates.Data.CFSGNative.PSL3Four.Certificate
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -19,19 +20,6 @@ open CFSG.PSL3Four.Native
 open CFSG.Quasithin.Vol2.Ch11.SecS.C11P9A
 
 variable {K : Type} [Group K] [Finite K]
-
-omit [Finite K] in
-private theorem card_eq_20160_of_isPSL (hK : CFSG.Quasithin.IsPSL 3 2 2 K) :
-    Nat.card K = 20160 := by
-  obtain ⟨-, K₀, hF₀, hFin₀, hK₀card, ⟨e₀⟩⟩ := hK
-  let : Field K₀ := hF₀
-  let : Finite K₀ := hFin₀
-  have hK₀ : Nat.card K₀ = 4 := by rw [hK₀card]; norm_num
-  rw [Nat.card_congr (e₀.trans
-    ((CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 3 K₀).symm.trans
-      (CFSG.LocalAnalysis.ComponentInitial.LinearCover.projectiveSpecialLinearEquivProjectiveSL
-        3 K₀))).toEquiv,
-    CFSG.Quasithin.Vol2.Ch11.SecS.C11P9A.card_projectiveSL_four hK₀]
 
 private theorem card_eq_64_of_sylow_two {K : Type} [Group K] [Finite K]
     {U Y : Subgroup K} (hcardK : Nat.card K = 20160)
@@ -65,7 +53,7 @@ private theorem exists_sylow_two_card_64 (hK : CFSG.Quasithin.IsPSL 3 2 2 K)
       CFSG.QuasithinUnique.IsSylowTwoOf U ⊤ := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcardK : Nat.card K = 20160 := card_eq_20160_of_isPSL hK
+  have hcardK : Nat.card K = 20160 := Quasithin.QA13a.card_psl34 hK
   obtain ⟨P⟩ := (Sylow.nonempty (p := 2) (G := ↥Y))
   let U : Subgroup K := P.map Y.subtype
   have hUY : U ≤ Y := Subgroup.map_subtype_le _
@@ -97,7 +85,7 @@ theorem l34_eq_top_of_dvd_card (hK : CFSG.Quasithin.IsPSL 3 2 2 K)
     {Y : Subgroup K} (h64 : 64 ∣ Nat.card Y) (h9 : 9 ∣ Nat.card Y) : Y = ⊤ := by
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hcardK : Nat.card K = 20160 := card_eq_20160_of_isPSL hK
+  have hcardK : Nat.card K = 20160 := Quasithin.QA13a.card_psl34 hK
   have hsimp : IsSimpleGroup K :=
     (CFSG.LieType.Simplicity.fam_PSL_simplicity K 3 2 2 hK).2
   obtain ⟨U, hUY, hU2, hUcard, hUtop⟩ := exists_sylow_two_card_64 hK h64
@@ -488,7 +476,7 @@ private theorem l34_aut_inf_S_eq_bot
       have e : s⁻¹ * (s * b * s⁻¹) * (s⁻¹)⁻¹ = b := by group
       rwa [e] at h
   have hDnorm : S₃' ≤ Subgroup.normalizer (D : Set (Equiv.Perm (Fin 42))) :=
-    Subgroup.le_normalizer_inf hS₃'normB (hS₃'S.trans Subgroup.le_normalizer)
+    section13_le_normalizer_inf hS₃'normB (hS₃'S.trans Subgroup.le_normalizer)
   have hD3 : ¬ 3 ∣ Nat.card ↥D := by
     obtain ⟨k, hk⟩ := hD2.exists_card_eq
     intro h3

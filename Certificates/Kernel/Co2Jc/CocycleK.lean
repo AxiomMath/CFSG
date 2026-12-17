@@ -2,6 +2,10 @@ module
 
 public import CFSG.Sporadic.Co2Jc.Native.Cocycle
 public import Certificates.Kernel.Co2Jc.Gen
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -57,13 +61,8 @@ theorem rowStep_eq (k : Nat) (first tail : List Nat) :
     rowStep k first tail = rowStepK k first tail := by
   simp only [rowStep, rowStepK, gl_eq]
 
-theorem bit_beq (v b : Nat) : Nat.beq (Nat.land (Nat.shiftRight v b) 1) 1 = v.testBit b := by
-  rw [Nat.land_eq, Nat.shiftRight_eq', Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow,
-    Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (v / 2 ^ b) with h | h <;> simp [h]; rfl
-
 theorem preMaskVec_eq (k v : Nat) : preMaskVec k v = preMaskVecK k v := by
-  simp only [preMaskVec, preMaskVecK, preMask, preMaskK, bit_beq]
+  simp only [preMaskVec, preMaskVecK, preMask, preMaskK, CFSG.beq_bit]
   congr
   funext rho
   congr
@@ -138,19 +137,13 @@ theorem splitRowsK_eq_of (D : List (List Nat)) (h : ∀ i < 25, relRows rels[i]!
 @[expose] noncomputable def splitMaskC (lo : Nat) : Bool :=
   (List.range' lo 30).all fun u => xorRowsS splitRowsK (combSplit[u]!) == splitRes u
 
-theorem shiftRight_land_one (x i : Nat) :
-    Nat.land (Nat.shiftRight x i) 1 = if x.testBit i then 1 else 0 := by
-  rw [Nat.land_eq, Nat.shiftRight_eq', Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow,
-    Nat.testBit_eq_decide_div_mod_eq]
-  rcases Nat.mod_two_eq_zero_or_one (x / 2 ^ i) with h | h <;> simp [h]
-
 theorem parS_eq (x : Nat) : ∀ k, parS k x =
     (List.range k).foldl (fun acc i => if x.testBit i then acc ^^^ 1 else acc) 0
   | 0 => rfl
   | k + 1 => by
     rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, ← parS_eq x k]
     change Nat.xor (parS k x) (Nat.land (Nat.shiftRight x k) 1) = _
-    rw [shiftRight_land_one]
+    rw [CFSG.ExcExtK.land_one_bit]
     cases x.testBit k
     · simp
     · simp
@@ -250,11 +243,6 @@ theorem splitSolK_of_F (h : splitSolF = true) (hg : gamma0 < 2 ^ 300) : splitSol
   rw [← parFold9_eq hlt, beq_iff_eq, ← Nat.beq_eq]
   exact h r hr
 
-theorem beq_land_one (m i : Nat) :
-    Nat.beq (Nat.land (Nat.shiftRight m i) 1) 1 = m.testBit i := by
-  rw [shiftRight_land_one]
-  cases m.testBit i <;> rfl
-
 theorem xorRowsFrom_eq : ∀ (rows : List Nat) (i m : Nat),
     xorRowsFrom i rows m = xorRowsS rows (Nat.shiftRight m i)
   | [], _, _ => rfl
@@ -265,7 +253,7 @@ theorem xorRowsFrom_eq : ∀ (rows : List Nat) (i m : Nat),
       (Nat.beq (Nat.land (Nat.shiftRight m i) 1) 1)
     have e : Nat.shiftRight (Nat.shiftRight m i) 1 = Nat.shiftRight m (i + 1) := by
       simp only [Nat.shiftRight_eq', Nat.shiftRight_add]
-    rw [e, beq_land_one]
+    rw [e, CFSG.beq_bit]
     cases m.testBit i
     · simp
     · rfl
@@ -367,22 +355,19 @@ theorem parS_two_pow_low (i : Nat) : ∀ m, m ≤ i → parS m (2 ^ i) = 0
   | 0, _ => rfl
   | m + 1, h => by
     change Nat.xor (parS m (2 ^ i)) (Nat.land (Nat.shiftRight (2 ^ i) m) 1) = 0
-    rw [parS_two_pow_low i m (by omega), shiftRight_land_one, Nat.testBit_two_pow]
+    rw [parS_two_pow_low i m (by omega), CFSG.ExcExtK.land_one_bit, Nat.testBit_two_pow]
     split
     · next h' =>
       simp only [decide_eq_true_eq] at h'
       omega
     · rfl
 
-theorem co2jc_testBit_false {x n i : Nat} (hx : x < 2 ^ n) (h : n ≤ i) : x.testBit i = false :=
-  Nat.testBit_lt_two_pow (Nat.lt_of_lt_of_le hx (Nat.pow_le_pow_right Nat.two_pos h))
-
 theorem dotG_two_pow (hg : gamma0 < 2 ^ 300) (i : Nat) : dotG (2 ^ i) = bitG i gamma0 := by
-  rw [dotG, bitG, shiftRight_land_one]
+  rw [dotG, bitG, CFSG.ExcExtK.land_one_bit]
   by_cases h : gamma0.testBit i
   · simp only [h, ↓reduceIte]
     have hi : i < 300 := Nat.lt_of_not_le fun hc => by
-      have hf := co2jc_testBit_false hg hc
+      have hf := CFSG.bit_hi hg hc
       rw [hf] at h
       exact Bool.false_ne_true h
     have e : Nat.land (2 ^ i) gamma0 = 2 ^ i := by
@@ -460,7 +445,7 @@ theorem bitG_xor (i x y : Nat) : bitG i (x ^^^ y) = bitG i x ^^^ bitG i y := by
   cases (1 : Nat).testBit m <;> simp
 
 theorem bitG_zero (i : Nat) : bitG i 0 = 0 := by
-  rw [bitG, shiftRight_land_one, Nat.zero_testBit]
+  rw [bitG, CFSG.ExcExtK.land_one_bit, Nat.zero_testBit]
   rfl
 
 theorem bitG_foldr (i : Nat) {f F : Nat → Nat → Nat}
@@ -486,7 +471,7 @@ theorem bitG_selG (i : Nat) (f : Nat → Nat) (x : Nat) : bitG i (selG f x) =
 
 theorem bitG_gRow (k b rho : Nat) (h : rho < 10) :
     bitG rho (gRow k b) = bitG (100 * k + 10 * b + rho) gamma0 := by
-  rw [bitG, bitG, shiftRight_land_one, shiftRight_land_one, gRow, Nat.land_eq, Nat.testBit_and,
+  rw [bitG, bitG, CFSG.ExcExtK.land_one_bit, CFSG.ExcExtK.land_one_bit, gRow, Nat.land_eq, Nat.testBit_and,
     Nat.shiftRight_eq', Nat.testBit_shiftRight]
   have h1 : Nat.testBit 1023 rho = true := by
     have := Nat.testBit_two_pow_sub_one 10 rho
@@ -509,22 +494,13 @@ theorem foldr_congr_mem {f g : Nat → Nat → Nat} :
       foldr_congr_mem l fun b hb => h b (List.mem_cons_of_mem a hb),
       h a (List.mem_cons.2 (Or.inl rfl))]
 
-theorem lt_of_mem_ten {a : Nat} (h : a ∈ ten) : a < 10 := by
-  simp [ten] at h
-  omega
-
-theorem ten_map_get (f : Nat → Nat) {a : Nat} (h : a < 10) : (ten.map f)[a]! = f a := by
-  have e : ten = List.range 10 := rfl
-  have hl : a < ((List.range 10).map f).length := by simpa using h
-  rw [e, getElem!_pos _ a hl, List.getElem_map, List.getElem_range]
-
 theorem decodeG_step (k v t : Nat) :
     decodeG (selG (gRow k) v ^^^ selG (fun r => njK k (2 ^ r)) t) =
       rowStepK k (preMaskVecD k v) (decodeG t) := by
   rw [decodeG, rowStepK]
   apply List.map_congr_left
   intro rho hrho
-  have hr := lt_of_mem_ten hrho
+  have hr := CFSG.Sporadic.Co2Jc.mem_ten_lt hrho
   rw [bitG_xor, preMaskVecD, ten_map_get _ hr]
   congr 1
   · rw [bitG_selG, preMaskD]
@@ -532,8 +508,8 @@ theorem decodeG_step (k v t : Nat) :
     rw [bitG_gRow k b rho hr]
   · rw [bitG_selG]
     refine foldr_congr_mem ten fun rhop hp acc => ?_
-    rw [decodeG, ten_map_get _ (lt_of_mem_ten hp), beq_land_one, bitG, bitG, shiftRight_land_one,
-      shiftRight_land_one]
+    rw [decodeG, ten_map_get _ (CFSG.Sporadic.Co2Jc.mem_ten_lt hp), CFSG.beq_bit, bitG, bitG, CFSG.ExcExtK.land_one_bit,
+      CFSG.ExcExtK.land_one_bit]
     cases t.testBit rhop <;> cases (njK k (2 ^ rhop)).testBit rho <;> simp
 
 theorem rowActD_walk (j : Nat) : ∀ w, rowActD w j = (decodeG (dotWalk w j).1, (dotWalk w j).2)

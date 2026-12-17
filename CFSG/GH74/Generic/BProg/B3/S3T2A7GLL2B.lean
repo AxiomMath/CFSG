@@ -4,6 +4,7 @@ public import CFSG.GH74.Generic.BProg.B2.GenLocL2Small
 public import CFSG.RankThree.PartOne.S9.Planes.Basic
 public import CFSG.LocalAnalysis.ComponentClassification.CentralCoverLemmasAFaithful
 public import CFSG.GH74.Generic.BProg.B3.ObsPump
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -42,7 +43,7 @@ theorem mem_centralizer_of_inner_small {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
     have h1 : (⟨n, hnL⟩ : ↥M) ∈ CFSG.Assembly.Dichotomy.involutionOddCore (⟨f₀, hf₀⟩ : ↥M) :=
       LocalBalance.subgroupOf_involutionOddCore_le ⟨f₀, hf₀⟩ (Subgroup.mem_subgroupOf.mpr hn)
     exact map_involutionOddCore_le φ (MonoidHom.rangeRestrict_surjective _)
-      (isPGroup_zpowers_of_mul_self_eq_one (Subtype.ext hf2 : (⟨f₀, hf₀⟩ : ↥M) * ⟨f₀, hf₀⟩ = 1))
+      (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq (Subtype.ext hf2 : (⟨f₀, hf₀⟩ : ↥M) * ⟨f₀, hf₀⟩ = 1))
       (Subgroup.mem_map_of_mem φ h1)
   set t : ↥L ⧸ center ↥L := QuotientGroup.mk ⟨l, hl⟩ with ht
   have hρf : rhoL L ⟨f₀, hf₀⟩ = MulAut.conj t := by
@@ -88,7 +89,7 @@ theorem mem_centralizer_of_inner_small {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
   obtain ⟨-, -, -, -, F, _, _, -, ⟨e⟩⟩ :=
     CFSG.ComponentClassification.AutL2Facts.lieModel_psl2_data hT
   have hZ := B2.GenLocL2Small.center_trivial e
-  have hinj := B2.GenLocL2Small.conj_injective_of_center hZ
+  have hinj := conj_injective_of_center_trivial hZ
   have hbot : CFSG.Assembly.Dichotomy.involutionOddCore (φ ⟨f₀, hf₀⟩) = ⊥ := by
     rw [eq_bot_iff]
     intro h hh
@@ -100,7 +101,7 @@ theorem mem_centralizer_of_inner_small {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2
           ↥(CFSG.Assembly.Dichotomy.involutionOddCore (φ ⟨f₀, hf₀⟩)))
         rwa [Subgroup.orderOf_mk] at this)
     have hcomm : h * φ ⟨f₀, hf₀⟩ = φ ⟨f₀, hf₀⟩ * h := by
-      have := CFSG.GH74.GLS.Prop27.involutionOddCore_le_centralizer (φ ⟨f₀, hf₀⟩) hh
+      have := ClassicalInvolution.ModelFacts.Orth15.involutionOddCore_le_centralizer' (φ ⟨f₀, hf₀⟩) hh
       exact (mem_centralizer_singleton_iff.mp this)
     have hodd' : Odd (orderOf (h : MulAut (↥L ⧸ center ↥L))) := by
       rwa [Subgroup.orderOf_coe]

@@ -97,7 +97,7 @@ theorem alt_involution_comm (n : ℕ) (hn : n = 10 ∨ n = 11) (s : Perm (Fin n)
     ∃ u v : Perm (Fin n), sign u = 1 ∧ sign v = 1 ∧ u * s = s * u ∧ v * s = s * v ∧
       u * v * u⁻¹ * v⁻¹ = s := by
   obtain ⟨b, hb1, hb2, hct⟩ :=
-    CFSG.EvenSporadicStandard.HSStd.Zassenhaus.Outer.cycleType_eq_replicate_two s hs2 hs1
+    M24Std.KForm.Mod.cycleType_eq_replicate_two' s hs2 hs1
   have hbeven : Even b := by
     by_contra hodd
     rw [Nat.not_even_iff_odd] at hodd

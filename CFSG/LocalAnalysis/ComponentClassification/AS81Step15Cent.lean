@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS81AutRad
 public import CFSG.LocalAnalysis.ComponentClassification.AS81Step15Points
+import CFSG.LocalAnalysis.ComponentClassification.StandardSubgroupAPI
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AS76bInputs
+import CFSG.Shared.Mathlib.Algebra.CharP.CharAndCard
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -96,7 +100,7 @@ theorem exists_mem_inv_mul_mem_centralizer {A H : Subgroup G} (hq : CFSG.Open.Is
   have hO := oddCore_le_center hq.1 hq.2
   have : Finite cv.k := Nat.finite_of_card_ne_zero (by rw [cv.card_k]; omega)
   have : CharP cv.k 2 := charP_two_of_card cv.card_k
-  have hH₀ : IsPGroup 2 (H.subgroupOf A) := (isPGroup_two_of_isElemAbelian hH).comap_subtype
+  have hH₀ : IsPGroup 2 (H.subgroupOf A) := (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hH).comap_subtype
   obtain ⟨T, hT⟩ := hH₀.exists_le_sylow
   obtain ⟨φ, hφs, hφk, hφT⟩ := cv.exists_std hO T
   have hkerodd : Odd (Nat.card φ.ker) := by rw [hφk]; exact hodd
@@ -163,7 +167,7 @@ theorem centralizer_eq_sup_oddCoreIn (hF : Frame G A A R g E F) (hL : TypeL34 (r
       AS76b.oddCoreIn (centralizer (E : Set G)) ≤ centralizer (A : Set G) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hstd := hF.base.hyp.standard
-  have hKte := AS76b.tightlyEmbedded_centralizer hstd
+  have hKte := standardComponentIsStandard.tightlyEmbedded_centralizer hstd
   have hNK := AS76b.normalizer_centralizer_eq hstd
   have hR := hF.sylowR
   have hRA : R ≤ centralizer (A : Set G) := hR.le
@@ -174,8 +178,8 @@ theorem centralizer_eq_sup_oddCoreIn (hF : Frame G A A R g E F) (hL : TypeL34 (r
     have := card_eq_card_inf_mul hRA hF.R_le_E hF.E_le hRA1
     rw [hF.cardE, hF.cardR] at this
     omega
-  have hHe : IsElemAbelian 2 (E ⊓ A) := AS76b.IsElemAbelian.mono hF.elemE inf_le_left
-  have hE2 : IsPGroup 2 E := isPGroup_two_of_isElemAbelian hF.elemE
+  have hHe : IsElemAbelian 2 (E ⊓ A) := IsElemAbelian.mono hF.elemE inf_le_left
+  have hE2 : IsPGroup 2 E := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.elemE
   have hEC : E ≤ centralizer (E : Set G) := fun x hx =>
     mem_centralizer_iff.mpr fun y hy => hcomm y hy x hx
   have hR1 : R ≠ ⊥ := AS76b.isSylowOf_ne_bot_of_even hR hKte.1
@@ -204,7 +208,7 @@ theorem centralizer_eq_sup_oddCoreIn (hF : Frame G A A R g E F) (hL : TypeL34 (r
       mem_centralizer_iff.mp ((centralizer (E : Set G)).mul_mem (inv_mem (hEC hh.1)) hc) x
         (hF.R_le_E hx)
     have hQ : IsPGroup 2 ↥(R ⊔ zpowers (h⁻¹ * c)) :=
-      hR.isPGroup.to_sup_of_normal_left' (AS76b.isPGroup_zpowers_of_pow_eq_one hd2)
+      hR.isPGroup.to_sup_of_normal_left' (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hd2)
         (zpowers_le.mpr (centralizer_le_normalizer _ hdR))
     have heq := hR.eq_of_le le_sup_left (sup_le hRA (zpowers_le.mpr hd)) hQ
     have hdR' : h⁻¹ * c ∈ R := by
@@ -246,15 +250,15 @@ theorem centralizer_eq_sup_oddCoreIn (hF : Frame G A A R g E F) (hL : TypeL34 (r
     exact Subgroup.card_le_of_le hKO
   have hOE : O ⊓ E = ⊥ := AS76b.oddCoreIn_inf_eq_bot hE2
   have hON : E ≤ normalizer (O : Set G) := fun e he => AS76b.le_normalizer_oddCoreIn C (hEC he)
-  have hsup := card_sup_mul_card_inf hON
+  have hsup := card_sup_mul_card_inf_ch62 hON
   rw [hOE, card_bot, mul_one, hF.cardE] at hsup
-  have hle : O ⊔ E ≤ C := sup_le (AS76b.oddCoreIn_le C) hEC
+  have hle : O ⊔ E ≤ C := sup_le (Asc76X.oddCoreIn_le C) hEC
   have hcardle := Subgroup.card_le_of_le hle
   rw [hsup] at hcardle
   have hEq : O ⊔ E = C := Subgroup.eq_of_le_of_card_ge hle (by rw [hsup, hKcard]; omega)
   refine ⟨by rw [sup_comm, hEq], by omega, ?_⟩
   intro o ho
-  have hoC : o ∈ C := AS76b.oddCoreIn_le C ho
+  have hoC : o ∈ C := Asc76X.oddCoreIn_le C ho
   obtain ⟨h, hh, hd⟩ := hdec o hoC
   have hodd_o : Odd (orderOf o) :=
     (AS76b.odd_card_oddCoreIn C).of_dvd_nat (Subgroup.orderOf_dvd_natCard _ ho)
@@ -269,7 +273,7 @@ theorem centralizer_eq_sup_oddCoreIn (hF : Frame G A A R g E F) (hL : TypeL34 (r
   have hzp : zpowers h ≤ centralizer (A : Set G) :=
     zpowers_le.mpr (by simpa using inv_mem hhA)
   have hz2 : IsPGroup 2 (zpowers h) :=
-    AS76b.isPGroup_zpowers_of_pow_eq_one (n := 1) (by rw [pow_one]; exact hHe.2 h hh)
+    GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two (k := 1) (by rw [pow_one]; exact hHe.2 h hh)
   have hbot := inf_eq_bot_of_odd_center hzp hz2 hodd
   have hh1 : h = 1 := by
     have : h ∈ zpowers h ⊓ A := ⟨mem_zpowers h, hh.2⟩

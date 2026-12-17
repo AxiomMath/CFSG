@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11Case2Nat
 public import CFSG.Quasithin.Vol2.Ch3Sec3S6Sylow
 public import CFSG.Quasithin.Background.G64Statement
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -48,7 +49,7 @@ private theorem s16c11_v1_relIndex_wr63 :
 
 private theorem s16c11_v1_index_sylow_odd : ¬ 2 ∣ sylowS6.index := by
   have h1 := Subgroup.card_mul_index sylowS6
-  rw [S6Syl.card_sylowS6, S6Syl.card_perm_six] at h1
+  rw [S6Syl.card_sylowS6, card_perm_six] at h1
   have h2 : sylowS6.index = 45 := by omega
   rw [h2]
   decide

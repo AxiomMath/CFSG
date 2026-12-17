@@ -2,6 +2,8 @@ module
 
 public import CFSG.HardMathSupport.Meierfrankenfeld.LieOdd.L2Arith
 public import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -81,36 +83,10 @@ theorem lin_le_three_pow {c k e₀ e : ℕ} (hk : 1 ≤ k) (he₀ : 1 ≤ e₀) 
     have hce : c ≤ c * e := Nat.le_mul_of_pos_right c he1
     nlinarith
 
-theorem orderOf_two_zmod_five : orderOf (2 : ZMod 5) = 4 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m <;> decide
-
 theorem orderOf_two_zmod_eleven : orderOf (2 : ZMod 11) = 10 := by
   rw [orderOf_eq_iff (by norm_num)]
   refine ⟨by decide, fun m hm hm0 => ?_⟩
   interval_cases m <;> decide
-
-theorem orderOf_two_zmod_thirteen : orderOf (2 : ZMod 13) = 12 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m <;> decide
-
-theorem orderOf_two_zmod_seventeen : orderOf (2 : ZMod 17) = 8 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m <;> decide
-
-theorem orderOf_two_zmod_nineteen : orderOf (2 : ZMod 19) = 18 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m <;> decide
-
-theorem orderOf_two_zmod_three : orderOf (2 : ZMod 3) = 2 := by
-  rw [orderOf_eq_iff (by norm_num)]
-  refine ⟨by decide, fun m hm hm0 => ?_⟩
-  interval_cases m
-  decide
 
 theorem card_aut_pspn_lt {p e r : ℕ} [hpf : Fact p.Prime] (hp2 : p ≠ 2) (hr : 2 ≤ r)
     (he : 1 ≤ e) (h2 : ¬ (r = 2 ∧ p ^ e ≤ 7)) (h3 : ¬ (r = 3 ∧ p ^ e = 3))

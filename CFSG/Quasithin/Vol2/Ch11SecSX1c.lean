@@ -27,7 +27,7 @@ theorem xOne_not_le_sectionCentralizer (hPGL : FactPGL34Levi) (hN : NatFacts)
   have hL₁Y : LOf L V₁ ≤ Y := h.L₁_le_K.trans hKY
   have hK₀Y : k0Of K P₂ ≤ Y := (k0Of_le K P₂).trans hKY
   have hSY := h.isSylowTwoOf_inf_sup hN h1102 hc
-  have hOY : pCoreOf 2 Y ≤ T ⊓ K := pCoreOf_two_le_of_isSylowTwoOf hSY
+  have hOY : pCoreOf 2 Y ≤ T ⊓ K := F53Push.pCoreOf_le_of_sylow hSY
   have hQs := isSolvable_pCoreOf_two Y
   have hQ₁ : pCoreOf 2 Y ≤ Subgroup.normalizer (LOf L V₁ : Set G) :=
     hOY.trans (inf_le_left.trans h.T_le_normalizer_L₁)
@@ -50,7 +50,7 @@ theorem xOne_not_le_sectionCentralizer (hPGL : FactPGL34Levi) (hN : NatFacts)
     intro B hBK hBp hQB hBne heq
     apply hBne
     refine le_antisymm hBK ?_
-    have h1 := le_sup_of_modO2Image_le hKY (hBK.trans hKY) (heq ▸ hKR)
+    have h1 := H13.le_sup_of_modO2Image_le hKY (hBK.trans hKY) (heq ▸ hKR)
     calc K = perfectCore K := (perfectCore_eq_self_of_perfect h.perfect).symm
       _ ≤ perfectCore (B ⊔ pCoreOf 2 Y) := perfectCore_mono h1
       _ = B := perfectCore_sup_eq hBp hQs hQB
@@ -80,7 +80,7 @@ theorem xOne_not_le_sectionCentralizer (hPGL : FactPGL34Levi) (hN : NatFacts)
     · exfalso
       rw [orderOf_eq_one_iff, hx', QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at h1
       have hxO : x ∈ pCoreOf 2 Y := by
-        rw [pCoreOf_two_eq_map]
+        rw [C2A3Orbits.pCoreOf_eq_map_pCore]
         exact ⟨_, h1, rfl⟩
       obtain ⟨k, hk⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y) ⟨x, hxO⟩
       have hk' : x ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk

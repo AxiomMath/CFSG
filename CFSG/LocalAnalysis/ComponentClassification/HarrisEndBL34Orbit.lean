@@ -94,7 +94,7 @@ theorem EndB.not_conj_tbeta (hKF : AutPSL2FusionInput) (hs : Setting46e t L p f 
     apply hs.beta.not_mem
     have hβeq : w ^ (orderOf w / 2) * t ^ i * z ^ j = z⁻¹ := eq_inv_of_mul_eq_one_left h
     rw [hβeq]
-    exact inv_mem (mem_sup_right hs.lemma45.z_mem.1)
+    exact inv_mem (Subgroup.mem_sup_right hs.lemma45.z_mem.1)
   have h3 : O.ncard = 3 := by
     rw [heq, Set.ncard_insert_of_notMem, Set.ncard_pair]
     · intro h

@@ -2,6 +2,12 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.ExtraspecialFixedCentralizer
 public import CFSG.LocalAnalysis.ComponentInitial.SelfCentralizingCoreAutomorphisms
+import CFSG.Mathlib.GroupTheory.Abelianization.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Abelianization.Defs
 
 public noncomputable section
 
@@ -10,29 +16,6 @@ namespace CFSG.GroupTheory
 open Subgroup CFSG.LocalAnalysis.ComponentInitial
   CFSG.LocalAnalysis.ComponentInitial.ExtraspecialFixed
 open scoped commutatorElement
-
-theorem commutatorElement_mul_mem_center {G : Type*} [Group G] (x y : G) {c d : G}
-    (hc : c ∈ center G) (hd : d ∈ center G) : ⁅x * c, y * d⁆ = ⁅x, y⁆ := by
-  have hc' : ∀ g : G, c * g * c⁻¹ = g := fun g => by
-    rw [← mem_center_iff.1 hc g, mul_inv_cancel_right]
-  have hd' : ∀ g : G, d * g * d⁻¹ = g := fun g => by
-    rw [← mem_center_iff.1 hd g, mul_inv_cancel_right]
-  calc ⁅x * c, y * d⁆ = x * (c * (y * d) * c⁻¹) * x⁻¹ * d⁻¹ * y⁻¹ := by
-        simp only [commutatorElement_def]; group
-    _ = x * y * (d * x⁻¹ * d⁻¹) * y⁻¹ := by rw [hc']; group
-    _ = ⁅x, y⁆ := by rw [hd', commutatorElement_def]
-
-theorem mulAut_apply_eq_of_mem_center {Q : Type*} [Group Q] (hcard : Nat.card (center Q) = 2)
-    (ψ : MulAut Q) {z : Q} (hz : z ∈ center Q) : ψ z = z := by
-  have hψz : ψ z ∈ center Q := mem_center_iff.2 fun r => by
-    obtain ⟨s, rfl⟩ := ψ.surjective r
-    rw [← map_mul, ← map_mul, mem_center_iff.1 hz s]
-  by_cases h1 : z = 1
-  · rw [h1, map_one]
-  · have hne : (⟨ψ z, hψz⟩ : center Q) ≠ 1 := fun h => h1 (ψ.injective
-      ((congrArg Subtype.val h).trans (map_one ψ).symm))
-    have hne' : (⟨z, hz⟩ : center Q) ≠ 1 := fun h => h1 (congrArg Subtype.val h)
-    exact congrArg Subtype.val (eq_of_ne_one_of_card_eq_two hcard hne hne')
 
 theorem map_mulAut_eq_of_isPGroup {p : ℕ} [Fact p.Prime] {H : Type*} [Group H] [Finite H]
     {Q : Subgroup H} [hQn : Q.Normal] (hQp : IsPGroup p Q) (hsimple : IsSimpleGroup (H ⧸ Q))
@@ -68,11 +51,11 @@ theorem commutator_eq_top_of_isSimpleGroup {G : Type*} [Group G] (hsimple : IsSi
 abbrev extraspecialQuotientModule {Q : Type*} [Group Q] (hQ : IsExtraspecialPGroup 2 Q) :
     Module (ZMod 2) (Additive (Group.Abelianization Q)) :=
   AddCommGroup.zmodModule fun v => by
-    obtain ⟨x, rfl⟩ := exists_ofMul_of v
+    obtain ⟨x, rfl⟩ := RankThree.Literature.FSmith.exists_ofMul_of v
     rw [← ofMul_pow, ← map_pow]
     have hx : x ^ 2 ∈ commutator Q :=
       hQ.2.1 ▸ sq_mem_center hQ.2.1.le (fun z hz => by
-        have := pow_two_eq_one_of_card_eq_two hQ.2.2.2 ⟨z, hz⟩
+        have := sq_eq_one_of_card_two hQ.2.2.2 ⟨z, hz⟩
         exact congrArg Subtype.val this) x
     rw [← Group.Abelianization.ker_of] at hx
     rw [MonoidHom.mem_ker.1 hx]
@@ -87,11 +70,11 @@ variable {Q : Type*} [Group Q] [Module (ZMod 2) (Additive (Group.Abelianization 
   toFun ψ := (MonoidHom.toAdditive (Group.Abelianization.map (ψ : Q →* Q))).toZModLinearMap 2
   map_one' := by
     refine LinearMap.ext fun v => ?_
-    obtain ⟨q, rfl⟩ := exists_ofMul_of v
+    obtain ⟨q, rfl⟩ := RankThree.Literature.FSmith.exists_ofMul_of v
     rfl
   map_mul' ψ ψ' := by
     refine LinearMap.ext fun v => ?_
-    obtain ⟨q, rfl⟩ := exists_ofMul_of v
+    obtain ⟨q, rfl⟩ := RankThree.Literature.FSmith.exists_ofMul_of v
     rfl
 
 @[expose] def autAbelianizationGL :
@@ -181,7 +164,7 @@ theorem extraspecial_centralizer_inner_automorphisms {H : Type*} [Group H] [Fini
     by_contra hall
     simp only [not_exists, ne_eq, not_not] at hall
     rcases hirr (Submodule.span (ZMod 2) {π x₁}) (fun h w hw => by
-      obtain ⟨q, rfl⟩ := exists_ofMul_of w
+      obtain ⟨q, rfl⟩ := RankThree.Literature.FSmith.exists_ofMul_of w
       exact (hall h q).symm ▸ hw) with h | h
     · have hx : π x₁ ∈ Submodule.span (ZMod 2) {π x₁} := Submodule.subset_span rfl
       rw [h, Submodule.mem_bot] at hx
@@ -255,7 +238,7 @@ theorem extraspecial_centralizer_inner_automorphisms {H : Type*} [Group H] [Fini
           have hne' : (⟨⁅x₁, y₁⁆, hc (commutatorElement_mem_commutator x₁ y₁)⟩ : center Q) ≠ 1 :=
             fun h => hxy (congrArg Subtype.val h)
           have hzeq : z = ⁅x₁, y₁⁆ :=
-            congrArg Subtype.val (eq_of_ne_one_of_card_eq_two hcard hne hne')
+            congrArg Subtype.val (eq_of_ne_one_of_card_two hcard hne hne')
           rw [hzeq, hcomm_eq]
           change Q.subtype ⁅n₁, n₂⁆ ∈ N
           rw [map_commutatorElement, hNdef, _root_.commutator_def]
@@ -305,8 +288,8 @@ theorem extraspecial_centralizer_inner_automorphisms {H : Type*} [Group H] [Fini
   have hφb : autAbelianizationGL ψ ∈ bilinIsometryGroup b := by
     rw [mem_bilinIsometryGroup]
     intro u v
-    obtain ⟨x, rfl⟩ := exists_ofMul_of u
-    obtain ⟨y, rfl⟩ := exists_ofMul_of v
+    obtain ⟨x, rfl⟩ := RankThree.Literature.FSmith.exists_ofMul_of u
+    obtain ⟨y, rfl⟩ := RankThree.Literature.FSmith.exists_ofMul_of v
     change b (((autAbelianizationGL ψ : LinearMap.GeneralLinearGroup (ZMod 2)
       (Additive (Group.Abelianization Q))) : Module.End (ZMod 2) (Additive (Group.Abelianization Q))) (π x))
       (((autAbelianizationGL ψ : LinearMap.GeneralLinearGroup (ZMod 2)
@@ -322,7 +305,7 @@ theorem extraspecial_centralizer_inner_automorphisms {H : Type*} [Group H] [Fini
     intro h
     apply Units.ext
     refine LinearMap.ext fun v => ?_
-    obtain ⟨q, rfl⟩ := exists_ofMul_of v
+    obtain ⟨q, rfl⟩ := RankThree.Literature.FSmith.exists_ofMul_of v
     change ((autAbelianizationGL ψ : LinearMap.GeneralLinearGroup (ZMod 2)
       (Additive (Group.Abelianization Q))) : Module.End (ZMod 2) (Additive (Group.Abelianization Q)))
         (((conjGL h : LinearMap.GeneralLinearGroup (ZMod 2)
@@ -381,7 +364,7 @@ theorem extraspecial_centralizer_inner_automorphisms {H : Type*} [Group H] [Fini
     change Multiplicative.toAdd (Group.Abelianization.lift (χ.comp ℓ) (Group.Abelianization.of q)) = _
     rw [Group.Abelianization.lift_apply_of]
     rfl
-  obtain ⟨q₀, hq₀⟩ := exists_ofMul_of ((b.toDual hb).symm ℓV)
+  obtain ⟨q₀, hq₀⟩ := RankThree.Literature.FSmith.exists_ofMul_of ((b.toDual hb).symm ℓV)
   have hψq₀ : ∀ q : Q, α₁ q = q₀ * q * (q₀ : H)⁻¹ := by
     intro q
     have h : b (π q₀) (π q) = ℓV (π q) := by
@@ -421,7 +404,7 @@ theorem extraspecial_centralizer_inner_automorphisms {H : Type*} [Group H] [Fini
       rw [_root_.commutator_def, Subgroup.commutator_le]
       intro x _ y _
       change α₂ ⁅x, y⁆ = ⁅x, y⁆
-      have h := commutatorElement_mul_mem_center x y (hcentral x) (hcentral y)
+      have h := comm_mul_central x y (hcentral x) (hcentral y)
       rw [mul_inv_cancel_left, mul_inv_cancel_left] at h
       rw [map_commutatorElement, h]
     rw [hperf] at hle
@@ -433,3 +416,21 @@ theorem extraspecial_centralizer_inner_automorphisms {H : Type*} [Group H] [Fini
   rw [h1, h2, hα₂1, mul_one, map_mul]
 
 end CFSG.GroupTheory
+
+end
+
+namespace CFSG.ComponentClassification.AS81.Sec2
+
+public theorem alt5_derivedSeries_eq_top (n : ℕ) : Subgroup.derivedSeries (alternatingGroup (Fin 5)) n = ⊤ := by
+  have hs : IsSimpleGroup (alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
+  have hnab : ¬ IsMulCommutative (alternatingGroup (Fin 5)) := by
+    intro h
+    have h1 := alternatingGroup.center_eq_bot (α := Fin 5) (by simp)
+    rw [Subgroup.center_eq_top_iff.mpr h] at h1
+    exact bot_ne_top h1.symm
+  have hperf := CFSG.GroupTheory.commutator_eq_top_of_isSimpleGroup hs hnab
+  induction n with
+  | zero => exact Subgroup.derivedSeries_zero _
+  | succ m ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, hperf]
+
+end CFSG.ComponentClassification.AS81.Sec2

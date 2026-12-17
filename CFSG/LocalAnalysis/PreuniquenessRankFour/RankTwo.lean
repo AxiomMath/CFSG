@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.PreuniquenessRankFour.Confinement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -9,15 +11,6 @@ open CFSG.Open
 namespace CFSG.PreuniquenessRankFour.Helpers
 
 universe u
-
-theorem power_kernel_characteristic
-    {source : Type u} [CommGroup source] (exponent : ℕ) :
-    (powMonoidHom exponent : source →* source).ker.Characteristic := by
-  apply Subgroup.characteristic_iff_map_le.mpr
-  intro equivalence element helement
-  obtain ⟨lift, hlift, rfl⟩ := helement
-  change equivalence lift ^ exponent = 1
-  rw [← map_pow, show lift ^ exponent = 1 from hlift, map_one]
 
 theorem elementary_abelian_sup_of_commuting
     {ambient : Type u} [Group ambient]

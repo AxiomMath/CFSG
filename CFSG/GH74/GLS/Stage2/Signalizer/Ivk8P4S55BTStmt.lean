@@ -79,3 +79,27 @@ open scoped commutatorElement
     ∀ J : Subgroup (HBar H), BridgeB k p H P g J → F (↥J ⧸ center ↥J) → False
 
 end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.BT
+
+end
+
+namespace CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.BT.OutS
+open Subgroup
+open CFSG
+open CFSG.ComponentClassification.OuterAutomorphisms
+
+public theorem _root_.CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.BT.OutL.outTwoNilp_of_equiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y')
+    (h : OutTwoNilp Y') : OutTwoNilp Y := by
+  obtain ⟨O, hOn, hIO, hodd, h2⟩ := h
+  refine ⟨O.comap (MulAut.congr e).toMonoidHom, Subgroup.Normal.comap hOn _, ?_, ?_, ?_⟩
+  · rintro _ ⟨y, rfl⟩
+    rw [mem_comap, MulEquiv.coe_toMonoidHom, congr_conj]
+    exact hIO ⟨e y, rfl⟩
+  · intro w hw
+    obtain ⟨m, hm, y', hy'⟩ := hodd _ hw
+    refine ⟨m, hm, e.symm y', (MulAut.congr e).injective ?_⟩
+    rw [congr_conj, MulEquiv.apply_symm_apply, hy', MulEquiv.coe_toMonoidHom, map_pow]
+  · intro y
+    obtain ⟨n, hn⟩ := h2 (MulAut.congr e y)
+    exact ⟨n, by rw [mem_comap, MulEquiv.coe_toMonoidHom, map_pow]; exact hn⟩
+
+end CFSG.GH74.GLS.Stage2.Signalizer.Ivk8.BT.OutS

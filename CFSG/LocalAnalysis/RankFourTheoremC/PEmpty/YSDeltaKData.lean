@@ -107,7 +107,6 @@ public import CFSG.Quasithin.Background.B216Quotient
 public import CFSG.Quasithin.Background.B5Basic
 public import CFSG.Quasithin.Background.B5CompA
 public import CFSG.Quasithin.Background.B5CompB
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E3OffenderB
 public import CFSG.Quasithin.Background.F9FiveStruct
@@ -117,7 +116,6 @@ public import CFSG.Quasithin.Background.GoldschmidtRankOneFacts
 public import CFSG.Quasithin.Background.InternalSecAutOn
 public import CFSG.Quasithin.Background.InternalSecB4
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112ListC
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S1421Defs
@@ -149,64 +147,31 @@ public import CFSG.RankThree.PartTwo.Sec19.Item194Used
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.OrderCheckF
 public import CFSG.RankThree.PartTwo.Sec4.T444.Basic
 public import CFSG.RankThree.PartTwo.Sec4.T444.Statement
-public import CFSG.Sporadic.Fi24
 public import CFSG.Sporadic.Recognition.HNMultiplier
 public import CFSG.Sporadic.Recognition.LyonsAmalgamModelYAut
 public import CFSG.Sporadic.Recognition.LyonsFinalDist2
-public import CFSG.Sporadic.Suz
-public import CFSG.Walter.J1Props
-public import Certificates.Certificate125220
-public import Certificates.Certificate125221
-public import Certificates.Certificate125222
-public import Certificates.Certificate125223
-public import Certificates.Certificate125340
-public import Certificates.Certificate125341
-public import Certificates.Certificate125342
-public import Certificates.Certificate125343
-public import Certificates.Certificate125344
-public import Certificates.Certificate125345
-public import Certificates.Certificate125346
-public import Certificates.Certificate125347
-public import Certificates.Certificate125348
-public import Certificates.Certificate125349
-public import Certificates.Certificate125350
-public import Certificates.Certificate125351
-public import Certificates.Certificate125360
-public import Certificates.Certificate125361
-public import Certificates.Certificate125362
-public import Certificates.Certificate125363
-public import Certificates.Certificate125364
-public import Certificates.Certificate125365
-public import Certificates.Certificate125366
-public import Certificates.Certificate125367
-public import Certificates.Certificate125368
-public import Certificates.Certificate125369
-public import Certificates.Certificate125370
-public import Certificates.Certificate125371
-public import Certificates.Certificate125372
-public import Certificates.Certificate125373
-public import Certificates.Certificate125374
-public import Certificates.Certificate125502
-public import Certificates.Certificate13635
 public import Certificates.Certificate13696
-public import Certificates.Certificate19760
-public import Certificates.Certificate19761
 public import Certificates.Certificate19954
 public import Certificates.Certificate41505
 public import Certificates.Certificate41506
 public import Certificates.Certificate41507
-public import Certificates.Certificate41508
-public import Certificates.Certificate6109
 public import Certificates.Certificate8000
 public import Certificates.Certificate8153
 public import Certificates.Certificate8156
 public import Certificates.Certificate8157
 public import Certificates.Certificate8160
 public import Certificates.Certificate9415
-public import Certificates.Certificate9435
-public import Certificates.Certificate9550
-public import Certificates.Certificate9551
-public import Certificates.Certificate9552
+public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Fi22FiveData
+public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.J3SylowGroup
+public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON11_13.ElevenCheckDefs
+public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON5_7.Gen7.Data
+public import CFSG.LocalAnalysis.AGLEmbedding.Norton.MON5_7.ThreeBInputs
+public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.ElevenRotCheckDefs
+public import CFSG.Sporadic.Recognition.LyonsAS44McLInputs
+public import Certificates.Data.TitsFiveLocal
+public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3ThreeInputs
+public meta import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.Co3ThreeInputs
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -262,7 +227,7 @@ theorem ysPEmptyStrongOfPlaneLocals_of_delta (hLin : I291P65.KD29LinUni)
     (stepL628_of_kfacts RankThreeTheoremC.KFactProofs.SmallRank.ZA628.kFactZAction628_holds h65)
     (stepL629_of_kfacts RankThreeTheoremC.KFactProofs.SmallRank.ZA629.kFactZAction629_holds)
     (stepL630_of_inputs RankThreeTheoremC.KFactProofs.SmallRank.ZA629.kFactZAction629_holds h65 h630)
-    (stepL631_of_kfacts CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    (stepL631_of_kfacts AGLEmbedding.kFactCatalogSchreier
       RankThreeTheoremC.KFactProofs.Stroth.InnerAction.kFactInnerAction_holds)
 
 end YS09

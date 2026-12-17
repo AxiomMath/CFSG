@@ -13,18 +13,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-private theorem ggMarkingAll_not_of_not {X : Type*} [Group X] {S : LargeEvenLabel → Prop}
-    (h : ¬ LargeEvenMarking X fun lab _ _ _ _ _ => S lab) :
-    GGMarkingAll (K := X) fun lab _ _ _ _ _ => ¬ S lab := by
-  intro P hP
-  obtain ⟨hX, lab, hlab, hraw⟩ := hP
-  by_cases hS : S lab
-  · exact absurd ⟨hX, lab, hlab, largeEvenRawDatum_mono
-      (fun _ _ _ _ ⟨hs, hna, θ, _⟩ => ⟨hs, hna, θ, hS⟩) hraw⟩ h
-  · refine ⟨hX, lab, hlab, largeEvenRawDatum_mono ?_ hraw⟩
-    rintro R _ I F ⟨hs, hna, θ, hθ⟩
-    exact ⟨hs, hna, θ, hθ, hS⟩
-
 section Unitary
 
 theorem ggStdSubTwA2ScalarInput_of_tablePThree
@@ -67,12 +55,12 @@ theorem ggStdSubTwA2ScalarInput_of_tablePThree
         have hU := ggTablePThree_twoGroup (k := 4) hI (by norm_num) hm4.le hNL hE
           (Or.inr ⟨hEcard, hEZ⟩)
         exact (hU5 ↥L hcomm (ggAutsOf L B hNL) δ (J.subgroupOf L) hdat hAcard hM hJA2' hZ') hU
-      exact ggMarkingAll_mono (fun lab R _ I F θ hh hc => hh ⟨hc.1, hc.2.1, hc.2.2.1⟩)
+      exact NbrLangTypeA.ggMarkingAll_mono (fun lab R _ I F θ hh hc => hh ⟨hc.1, hc.2.1, hc.2.2.1⟩)
         (ggMarkingAll_not_of_not hnotc)
     · refine fun P hP => largeEvenMarking_mono (fun lab R _ I F θ hh => ⟨hh, fun hc => ?_⟩) hP
       exact hAcard hc.2.2.2
-  have hAll := ggMarkingAll_and hKG (ggMarkingAll_and hNc hNd)
-  refine ggMarkingAll_mono (fun lab R _ I F θ hh hsp => ?_) hAll
+  have hAll := ggL45_markingAll_and hKG (ggL45_markingAll_and hNc hNd)
+  refine NbrLangTypeA.ggMarkingAll_mono (fun lab R _ I F θ hh hsp => ?_) hAll
   rcases hh.1 hsp with h | h | h | h
   · exact Or.inl h
   · exact Or.inr h

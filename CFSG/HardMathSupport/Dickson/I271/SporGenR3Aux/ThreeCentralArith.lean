@@ -2,6 +2,8 @@ module
 
 public import CFSG.Open.OrderForm
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.FiveCentralArith
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -77,17 +79,6 @@ theorem ordTwistedA_three_false {p f m : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (hm 
   exact key p (by rcases hpl with rfl | rfl | rfl | rfl | rfl <;> simp) m
     (List.mem_range.2 (by omega)) f (List.mem_range.2 (by omega)) hm hf h3m h3q hd h12
 
-theorem coprime_sub_one {q : ℕ} (hq : 1 ≤ q) : Nat.Coprime q (q - 1) := by
-  have h : Nat.Coprime (q - 1) ((q - 1) + 1) := by simp
-  rw [Nat.sub_add_cancel hq] at h
-  exact h.symm
-
-theorem add_one_dvd_sq_sub_one {q : ℕ} (hq : 1 ≤ q) : q + 1 ∣ q ^ 2 - 1 := by
-  obtain ⟨r, rfl⟩ : ∃ r, q = r + 1 := ⟨q - 1, by omega⟩
-  refine ⟨r, ?_⟩
-  have : (r + 1) ^ 2 = (r + 1 + 1) * r + 1 := by ring
-  omega
-
 theorem pow_dvd_orderE6 {q : ℕ} (hq : 2 ≤ q) : q ^ 36 ∣ orderE6 q := by
   have hg : Nat.gcd 3 (q - 1) ∣ q ^ 36 * (q ^ 12 - 1) * (q ^ 9 - 1) * (q ^ 8 - 1) * (q ^ 6 - 1) *
       (q ^ 5 - 1) * (q ^ 2 - 1) :=
@@ -106,7 +97,7 @@ theorem pow_dvd_orderE6 {q : ℕ} (hq : 2 ≤ q) : q ^ 36 ∣ orderE6 q := by
 theorem pow_dvd_orderTwistedE6 {q : ℕ} (hq : 2 ≤ q) : q ^ 36 ∣ orderTwistedE6 q := by
   have hg : Nat.gcd 3 (q + 1) ∣ q ^ 36 * (q ^ 12 - 1) * (q ^ 9 + 1) * (q ^ 8 - 1) * (q ^ 6 - 1) *
       (q ^ 5 + 1) * (q ^ 2 - 1) :=
-    Dvd.dvd.mul_left ((Nat.gcd_dvd_right _ _).trans (add_one_dvd_sq_sub_one (by omega))) _
+    Dvd.dvd.mul_left ((Nat.gcd_dvd_right _ _).trans (succ_dvd_sq_sub_one (by omega))) _
   have hcop : Nat.Coprime (q ^ 36) (Nat.gcd 3 (q + 1)) :=
     Nat.Coprime.pow_left 36
       (Nat.Coprime.coprime_dvd_right (Nat.gcd_dvd_right _ _) (by simp))

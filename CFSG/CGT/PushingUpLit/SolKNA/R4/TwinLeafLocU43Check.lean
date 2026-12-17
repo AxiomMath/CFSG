@@ -180,3 +180,13 @@ structure Data where
 @[expose] def repsOK (D : Data) : Bool := D.reps.toList.all repOK
 
 end CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf.LocU43.Check
+
+end
+
+namespace CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf.LocU43
+open CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf.LocU43.Check
+
+public theorem size_squares (pts : Array (Array ℕ)) : (squares pts).size = pts.size := by
+  simp [squares]
+
+end CFSG.CGT.PushingUpLit.SolKNA.R4.TwinLeaf.LocU43

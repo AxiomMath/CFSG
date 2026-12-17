@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixAutStructurePSp
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticHigherAutomorphismData
 
 public section
 
@@ -19,7 +22,7 @@ section Fixed
 
 theorem fieldAut_proj_elt (σ : K ≃+* K) (ρ : RootSubgroupIndex n) (c : K) :
     fieldAut n K σ (proj n K (elt ρ c)) = proj n K (elt ρ (σ c)) := by
-  rw [fieldAut_proj, fieldSp_elt]
+  rw [fieldAut_proj, spFieldSp_elt]
 
 theorem fieldAut_fixes_elt_one (σ : K ≃+* K) (ρ : RootSubgroupIndex n) :
     fieldAut n K σ (proj n K (elt ρ 1)) = proj n K (elt ρ 1) := by
@@ -31,22 +34,14 @@ section Torus
 
 variable [Finite K] [CharP K 2]
 
-theorem exists_unit_mul_self (u : Kˣ) : ∃ s : Kˣ, s * s = u := by
-  obtain ⟨s, hs⟩ := FiniteField.isSquare_of_char_two (ringChar.eq K 2) (u : K)
-  have hs0 : s ≠ 0 := by
-    rintro rfl
-    rw [mul_zero] at hs
-    exact u.ne_zero hs
-  exact ⟨Units.mk0 s hs0, Units.ext (by rw [Units.val_mul, Units.val_mk0, hs])⟩
-
 theorem exists_character_eq (ρ : RootSubgroupIndex n) (u : Kˣ) :
     ∃ d : Fin n → Kˣ, ρ.character d = u := by
   cases ρ with
   | positiveLong i =>
-    obtain ⟨s, hs⟩ := exists_unit_mul_self u
+    obtain ⟨s, hs⟩ := exists_sq_eq_unit u
     exact ⟨Pi.mulSingle i s, by simp [hs]⟩
   | negativeLong i =>
-    obtain ⟨s, hs⟩ := exists_unit_mul_self u
+    obtain ⟨s, hs⟩ := exists_sq_eq_unit u
     refine ⟨Pi.mulSingle i s⁻¹, ?_⟩
     simp only [RootSubgroupIndex.character_negativeLong, Pi.mulSingle_eq_same]
     rw [← mul_inv, hs, inv_inv]
@@ -81,14 +76,6 @@ section OrdThree
   | .difference i j _ => k ≠ i ∧ k ≠ j
   | .positiveSum i j _ => k ≠ i ∧ k ≠ j
   | .negativeSum i j _ => k ≠ i ∧ k ≠ j
-
-theorem exists_ne_ne (hn : 3 ≤ n) (i j : Fin n) : ∃ k : Fin n, k ≠ i ∧ k ≠ j := by
-  have hcard : ({i, j} : Finset (Fin n)).card < (Finset.univ : Finset (Fin n)).card := by
-    rw [Finset.card_univ, Fintype.card_fin]
-    exact lt_of_le_of_lt Finset.card_le_two (by omega)
-  obtain ⟨k, -, hk⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
-  exact ⟨k, hk⟩
 
 theorem exists_avoids (hn : 3 ≤ n) (ρ : RootSubgroupIndex n) : ∃ k, Avoids k ρ := by
   cases ρ with

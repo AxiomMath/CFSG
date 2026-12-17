@@ -7,6 +7,9 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Cardinality
 import CFSG.LinearAlgebra.LinearGroups.Perfect
 import CFSG.LinearAlgebra.LinearGroups.TameProjectiveSubgroups
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -50,22 +53,6 @@ section Central
 
 variable {G : Type*} [Group G]
 
-private theorem commutatorElement_mul_central_left {a b z : G} (hz : z ∈ Subgroup.center G) :
-    ⁅a * z, b⁆ = ⁅a, b⁆ := by
-  have hz' : ∀ g : G, g * z = z * g := Subgroup.mem_center_iff.1 hz
-  simp only [commutatorElement_def]
-  calc a * z * b * (a * z)⁻¹ * b⁻¹ = a * (z * b) * z⁻¹ * a⁻¹ * b⁻¹ := by group
-    _ = a * (b * z) * z⁻¹ * a⁻¹ * b⁻¹ := by rw [← hz' b]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-private theorem commutatorElement_mul_central_right {a b z : G} (hz : z ∈ Subgroup.center G) :
-    ⁅a, b * z⁆ = ⁅a, b⁆ := by
-  have hz' : ∀ g : G, g * z = z * g := Subgroup.mem_center_iff.1 hz
-  simp only [commutatorElement_def]
-  calc a * (b * z) * a⁻¹ * (b * z)⁻¹ = a * b * (z * a⁻¹) * z⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * z) * z⁻¹ * b⁻¹ := by rw [← hz' a⁻¹]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
 private theorem eq_top_of_sup_center_eq_top [Group.IsPerfect G] {H : Subgroup G}
     (h : H ⊔ Subgroup.center G = ⊤) : H = ⊤ := by
   rw [eq_top_iff]
@@ -73,7 +60,7 @@ private theorem eq_top_of_sup_center_eq_top [Group.IsPerfect G] {H : Subgroup G}
     refine Subgroup.commutator_le.2 fun g₁ _ g₂ _ => ?_
     obtain ⟨y, hy, z, hz, rfl⟩ := Subgroup.mem_sup_of_normal_right.1 (h ▸ Subgroup.mem_top g₁)
     obtain ⟨y', hy', z', hz', rfl⟩ := Subgroup.mem_sup_of_normal_right.1 (h ▸ Subgroup.mem_top g₂)
-    rw [commutatorElement_mul_central_left hz, commutatorElement_mul_central_right hz']
+    rw [StandardType.TwoLocalAt.commutatorElement_mul_center_left hz, StandardType.TwoLocalAt.commutatorElement_mul_center_right hz']
     exact H.mul_mem (H.mul_mem (H.mul_mem hy hy') (H.inv_mem hy)) (H.inv_mem hy')
   rw [Group.IsPerfect.commutator_eq_top] at hc
   exact hc
@@ -142,7 +129,7 @@ theorem eq_top_of_primitive_prime (hF : Nat.card F = p ^ f)
       exact hns (Group.isSolvable_of_comm fun a b => (IsCyclic.commGroup (α := ↥Hb)).mul_comm a b)
     · exfalso
       have : NeZero z := ⟨by omega⟩
-      have := CFSG.LinearGroups.isSolvable_dihedralGroup z
+      have := isSolvable_dihedralGroup z
       exact hns (Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective)
     · exfalso
       have : Group.IsSolvable (alternatingGroup (Fin 4)) :=

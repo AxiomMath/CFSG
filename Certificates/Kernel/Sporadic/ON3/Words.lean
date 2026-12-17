@@ -5,6 +5,7 @@ public import Certificates.Kernel.Sporadic.ON3.Defs
 public import CFSG.Certificates.Kernel.Spor.PWord
 public import CFSG.Sporadic.Schreier.ONCheckLocalInputs
 public import Certificates.Kernel.Sporadic.ON.Minus2124
+import CFSG.Init.Data.Array.Basic
 
 public section
 
@@ -14,9 +15,6 @@ namespace CertificateChecks.KernelSpor.ON3
 
 open CFSG.ONSchreier CFSG.ONSchreier.Native CFSG.KS.TW CFSG.KS.PW CFSG.KS.Words
 open CertificateChecks.KernelSpor.ON (TT UU TT_lt UU_lt perm_facts' qon_eq')
-
-theorem blt_of {a b : Nat} (h : a < b) : Nat.blt a b = true := by
-  simpa using h
 
 theorem qon_size : qonStrongArrs.size = 7 := by
   rw [qon_eq', Array.size_ofFn]
@@ -29,7 +27,7 @@ theorem qon_letters : LettersOK 245520 7 qonStrongArrs qonInvArrs TT UU := by
   intro j hj x hx
   refine ⟨?_, ?_, TT_lt hx, UU_lt hx⟩
   · rw [qon_get hj]
-    exact ofFn_get' (f := TT j) hx
+    exact CFSG.ofFnGet (f := TT j) hx
   · unfold qonInvArrs pinvs
     rw [getElem!_pos _ j (by simpa [qon_size] using hj), Array.getElem_map,
       ← getElem!_pos qonStrongArrs j (by simpa [qon_size] using hj), qon_get hj]

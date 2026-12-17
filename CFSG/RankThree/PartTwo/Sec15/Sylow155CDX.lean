@@ -15,6 +15,7 @@ import CFSG.RankThree.PartTwo.Sec12.Item124Bar
 import CFSG.RankThree.PartTwo.Sec6.Item68
 import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
 public import CFSG.RankThree.PartTwo.Sec15.Item1511ProofTools
+import CFSG.Shared.RankThree.PartTwo.Sec4.Sporadic.Item415
 
 public section
 
@@ -28,16 +29,6 @@ variable {G : Type} [Group G] [Finite G]
 section CP
 
 
-private theorem isZCentral_of_isThreeCentralIn {L : Subgroup G}
-    (hJ : Nonempty (↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* CFSG.Blueprint.NativeSporadic.J2))
-    {d : G} (hd1 : d ≠ 1) (hd : IsThreeCentralIn L d) : IsZCentral L d := by
-  have h415 : Sec4.Item4_15 := Sec4.Sporadic.rank3II_4_15
-  obtain ⟨hdL, S, hS1, hS2⟩ := hd
-  obtain ⟨-, -, hθ3, -⟩ :=
-    solvable_prime_complement_core_characterization (H := ↥L) Nat.prime_three
-  obtain ⟨hSy, hZ⟩ := center_sylow_eq_zpowers_of_quot_j2 h415 hθ3 hJ hdL hd1 S hS1 hS2
-  exact ⟨_, hSy, hZ⟩
-
 private theorem map_mem_lbMembers_of_ne {A L : Subgroup G} {c a : G} (hS : Sec14Std G A c L)
     {K K₁ : Subgroup G} (hK : K ∈ Ronan148D.lbMembers A a) (hK₁ : K₁ ∈ Ronan148D.lbMembers A a)
     (hne₁ : K₁ ≠ K) {g : G} (hg : g ∈ Subgroup.centralizer ({a} : Set G)) :
@@ -48,7 +39,7 @@ private theorem map_mem_lbMembers_of_ne {A L : Subgroup G} {c a : G} (hS : Sec14
   have hne₁' : K' ≠ K₁ := fun heq => hK'X (heq ▸ hK₁)
   obtain ⟨hKa, D, b, d, Lb, hD, haD, hc, hDK⟩ := hK
   obtain ⟨hK₁a, D₁, b₁, d₁, L₁, hD₁, haD₁, hc₁, hD₁K⟩ := hK₁
-  have hK' : K' ∈ thetaComponentsAt 3 a := Sec6.map_conj_mem_thetaComponentsAt hg hKa
+  have hK' : K' ∈ thetaComponentsAt 3 a := Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hg hKa
   have hKC : K ≤ Subgroup.centralizer ({a} : Set G) := le_centralizer_of_mem_thetaComponentsAt hKa
   have hAS := Ronan148D.le_sup_of_ne hS hKa hK₁a (Ne.symm hne₁) hD haD hc hDK hD₁ haD₁ hc₁ hD₁K
   exact Ronan148D.false_of_le_commute hS hD hc hKa hDK hg hAS
@@ -82,7 +73,7 @@ theorem exists_cp_of_ncard_six (h134 : Item134) (h48 : Sec4.Item4_8) {A L : Subg
   have hRa : Sec15R G A a La := Proof1511.sec15R_point h haΩ hLaA
   obtain ⟨d', hd'A, hd'1, hd'L, S, hd'S, hSd'⟩ :=
     exists_three_central_of_j2 hRa.toSec14Std.toSec13Data hJa
-  have hd'Z : IsZCentral La d' := isZCentral_of_isThreeCentralIn hJa hd'1 ⟨hd'L, S, hd'S, hSd'⟩
+  have hd'Z : IsZCentral La d' := Liebeck1515.isZCentral_of_isThreeCentralIn hJa hd'1 ⟨hd'L, S, hd'S, hSd'⟩
   have hca' : IsLBConfig A (Subgroup.closure {a, d'}) a d' La :=
     Proof15Res11.isLBConfig_of hRa hJa hd'Z
   have hBa' : IsHyperplane A (Subgroup.closure {a, d'}) :=

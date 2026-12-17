@@ -47,7 +47,7 @@ theorem card_fixed_POmegaPlus {K : Type} [Group K] [Finite K] {n ℓ f : ℕ}
   have hβp : β ^ p = 1 := by rw [hβdef, ← map_pow, hαp, map_one]
   have hβout : β ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner
       (matrixProjectiveDerived Q) :=
-    fun hin => hαin ((congr_mem_inner_iff θ α).mp hin)
+    fun hin => hαin ((HardMathSupport.Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv θ α).mp hin)
   have hβ1 : β ≠ 1 := fun h1 =>
     hβout (h1 ▸ (CFSG.ComponentClassification.OuterAutomorphisms.inner _).one_mem)
   have hβord : orderOf β = p := orderOf_eq_prime hβp hβ1

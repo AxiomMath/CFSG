@@ -61,7 +61,7 @@ theorem summand_bounds (hW : ∀ w : W, w ^ 2 = 1) {p N : ℕ} (hp : p.Prime) (h
     intro hEq
     rw [hEq, Subgroup.relIndex_self] at hDidx
     exact hp.ne_one hDidx.symm
-  obtain ⟨c, hcZ, hcD⟩ := _root_.IsConcreteLE.exists_of_lt hDlt
+  obtain ⟨c, hcZ, hcD⟩ := _root_.exists_mem_notMem_of_lt hDlt
   have hcenter : D ⊔ Subgroup.zpowers c = center ↥H := by
     have hle : D ⊔ Subgroup.zpowers c ≤ center ↥H :=
       sup_le hDZ (Subgroup.zpowers_le.2 hcZ)
@@ -89,7 +89,7 @@ theorem summand_bounds (hW : ∀ w : W, w ^ 2 = 1) {p N : ℕ} (hp : p.Prime) (h
     have h1 : M ⊓ fixV ((Subgroup.zpowers c).map H.subtype) ≤
         M ⊓ fixV ((center ↥H).map H.subtype) := by
       refine le_inf inf_le_left ?_
-      rw [← hcenter, Subgroup.map_sup, FixVLat.fixV_sup_eq]
+      rw [← hcenter, Subgroup.map_sup, RankThree.S4Free.Stell.fixV_sup_eq_inf]
       have h1 : M ⊓ fixV ((Subgroup.zpowers c).map H.subtype) ≤ M := inf_le_left
       exact le_inf (h1.trans hMD) inf_le_right
     exact le_antisymm (hfree ▸ h1) bot_le

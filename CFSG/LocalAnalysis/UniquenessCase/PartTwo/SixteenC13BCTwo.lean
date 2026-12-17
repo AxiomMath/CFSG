@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC13BCLift
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC13BCFix3
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC2MSetting
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC2MMembers
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -14,27 +15,9 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem s16c13bc_perm3_comm :
-    ∀ κ c : Equiv.Perm (Fin 3), c ^ 3 = 1 → c ≠ 1 → κ * c = c * κ → κ ^ 3 = 1 := by
-  decide
-
 private theorem s16c13bc_perm3_conj :
     ∀ κ c : Equiv.Perm (Fin 3), c ^ 3 = 1 → κ * c * κ⁻¹ = c ∨ κ * c * κ⁻¹ = c⁻¹ := by
   decide
-
-private theorem s16c13bc_mem_stabSub_of_map_eq {T : Type*} [CommGroup T] {W : Subgroup T}
-    {e : MulAut T} (h : W.map e.toMonoidHom = W) : e ∈ stabSub W := by
-  intro u
-  constructor
-  · intro hu
-    have hu' : e u ∈ W.map e.toMonoidHom := by rw [h]; exact hu
-    obtain ⟨w, hw, hwu⟩ := Subgroup.mem_map.1 hu'
-    have : w = u := e.injective hwu
-    rw [← this]
-    exact hw
-  · intro hu
-    have hu' : e u ∈ W.map e.toMonoidHom := Subgroup.mem_map.2 ⟨u, hu, rfl⟩
-    rwa [h] at hu'
 
 theorem s16c13bc_case168_2 (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 2 V}
     (hc : Counterex16 D ⊥ V L hV)
@@ -79,7 +62,7 @@ theorem s16c13bc_case168_2 (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 2
       have hmsup : m ∈ kBar D.M ⊥ V hV L ⊔ L₀ := by
         rw [hdir.2.2]
         exact hm
-      obtain ⟨κ, hκ, ℓ, hℓ, rfl⟩ := s16c2m_exists_mul_of_mem_sup hKL0 hmsup
+      obtain ⟨κ, hκ, ℓ, hℓ, rfl⟩ := GroupTheory.exists_mul_of_mem_sup_of_commute hKL0 hmsup
       have hℓz : ℓ * (z : MulAut (Vtil ⊥ V hV)) = (z : MulAut (Vtil ⊥ V hV)) * ℓ :=
         (hKL0 z z.2 ℓ hℓ).symm
       have h1 : κ * ℓ * (z : MulAut (Vtil ⊥ V hV)) * (κ * ℓ)⁻¹ =
@@ -132,7 +115,7 @@ theorem s16c13bc_case168_2 (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 2
     have hwsup : w ∈ kBar D.M ⊥ V hV L ⊔ L₀ := by
       rw [hdir.2.2]
       exact hwM
-    obtain ⟨κ, hκ, ℓ, hℓ, hκℓ⟩ := s16c2m_exists_mul_of_mem_sup hKL0 hwsup
+    obtain ⟨κ, hκ, ℓ, hℓ, hκℓ⟩ := GroupTheory.exists_mul_of_mem_sup_of_commute hKL0 hwsup
     have hκℓc : κ * ℓ = ℓ * κ := hKL0 κ hκ ℓ hℓ
     have hℓz : ℓ * (z : MulAut (Vtil ⊥ V hV)) = (z : MulAut (Vtil ⊥ V hV)) * ℓ :=
       (hKL0 z z.2 ℓ hℓ).symm
@@ -146,7 +129,7 @@ theorem s16c13bc_case168_2 (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 2
           _ = κ * (z : MulAut (Vtil ⊥ V hV)) * ℓ := by rw [mul_assoc]
       exact (mul_right_cancel h1).symm
     have hκ3 : κ ^ 3 = 1 := by
-      have h1 := s16c13bc_perm3_comm (e ⟨κ, hκ⟩) (e z) hec3 hec1 (by
+      have h1 := perm_three_cube_of_comm (e ⟨κ, hκ⟩) (e z) hec3 hec1 (by
         rw [← map_mul, ← map_mul]
         congr 1
         exact Subtype.ext hκz)
@@ -179,7 +162,7 @@ theorem s16c13bc_case168_2 (D : Data G) {V L : Subgroup G} {hV : IsElemAbelian 2
       have h1 := hact ⟨w, hwM⟩ a
       rw [hπ, Equiv.Perm.one_apply, ha] at h1
       exact h1
-    exact s16c13bc_mem_stabSub_of_map_eq hmap
+    exact s16n9b_mem_stabSub_of_map_eq hmap
   have hJ0 : J₀ ≠ ⊥ := by
     have h1 := F.irr₀.2.1
     rw [F.fix, inf_bot_eq] at h1

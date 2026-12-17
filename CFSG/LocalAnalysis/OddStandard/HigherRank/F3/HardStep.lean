@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.F3.HardComp
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.F3.HardLayer
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.F3.HardMType
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.F3.HardCaseII
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -13,26 +14,6 @@ namespace CFSG.OddStandard.HigherRank.F3
 
 open Subgroup CFSG CFSG.ComponentClassification.HarrisLit
 open CFSG.ASVolI.ChIJK (IsComponentIn)
-
-theorem pPrimeCore_eq_bot_of_oddCore {Q : Type*} [Group Q] (h : CFSG.oddCore Q = ⊥) :
-    pPrimeCore 2 Q = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [CFSG.oddCore_eq_piCore] at h
-  rwa [CFSG.pPrimeCore_eq_piCore]
-
-private theorem mem_centralizer_mul {G : Type} [Group G] {a b x : G}
-    (ha : x ∈ centralizer ({a} : Set G)) (hb : x ∈ centralizer ({b} : Set G)) :
-    x ∈ centralizer ({a * b} : Set G) :=
-  Subgroup.mem_centralizer_singleton_iff.mpr
-    (Commute.mul_right (Subgroup.mem_centralizer_singleton_iff.mp ha)
-      (Subgroup.mem_centralizer_singleton_iff.mp hb))
-
-private theorem catalog_quotCenter {G : Type} [Group G] (hK : Assembly.KProper Blueprint.Catalog G)
-    {M : Subgroup G} (hM : M ≠ ⊤) (hq : CFSG.IsQuasisimple ↥M) :
-    Blueprint.Catalog (↥M ⧸ center ↥M) := by
-  have : IsSimpleGroup (↥M ⧸ center ↥M) := hq.2.1
-  exact KCore.KProperNonab.catalogue_of_surjective SectionRank.catalog_isoInvariant hK M hM
-    hq.2.2 (QuotientGroup.mk' (center ↥M)) (QuotientGroup.mk'_surjective _)
 
 theorem false_of_ambient (hH : Harris82Theorem1KProper) (hL : CFSG.StandardType.GGLBalanceInput)
     (hbr : Assembly.CatalogImp Blueprint.Catalog Assembly.InCatalog) (hKR : T1.KnownRowThree)
@@ -58,11 +39,11 @@ theorem false_of_ambient (hH : Harris82Theorem1KProper) (hL : CFSG.StandardType.
     rwa [hw2] at this
   have hν₂w : ν₂ = ν₁ * w := by rw [hw, ← mul_assoc, hsq, one_mul]
   have hNtop : centralizer ({ν₁} : Set G) ≠ ⊤ :=
-    StandardType.centralizer_singleton_ne_top_of_isSimpleGroup hnab hν₁ne
+    centralizer_ne_top hnab hν₁ne
   have hKgrp : CFSG.Open.lBalanceIsKGroup ↥(centralizer ({ν₁} : Set G)) :=
     StandardType.lBalanceIsKGroup_of_kProper (Assembly.KProper.of_catalogImp hbr hK) hNtop
   have hO : pPrimeCore 2 ↥(centralizer ({ν₁} : Set G)) = ⊥ :=
-    pPrimeCore_eq_bot_of_oddCore (hbal ν₁ h₁)
+    ComponentClassification.SolMax.FiveFHe.pPrimeCore_two_eq_bot_of_oddCore (hbal ν₁ h₁)
   have hν₁N : ν₁ ∈ centralizer ({ν₁} : Set G) := Subgroup.mem_centralizer_singleton_iff.mpr rfl
   have hν₂N : ν₂ ∈ centralizer ({ν₁} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.mpr h₁₂.symm
@@ -104,7 +85,7 @@ theorem false_of_ambient (hH : Harris82Theorem1KProper) (hL : CFSG.StandardType.
           Subgroup.mem_centralizer_singleton_iff.mpr
             ((Subgroup.mem_centralizer_iff.mp (h hx)) ν₂ (hBKB hν₂B)).symm
         rw [hw]
-        exact mem_centralizer_mul (hKA.1 hx) hxν₂
+        exact ClassicalInvolution.RouteD.mem_centralizer_mul (hKA.1 hx) hxν₂
     have hBKA : B ≤ KA := by
       rw [hKAB]
       exact hBKB
@@ -112,11 +93,11 @@ theorem false_of_ambient (hH : Harris82Theorem1KProper) (hL : CFSG.StandardType.
     have hν₂KA : ν₂ ∈ KA := hBKA hν₂B
     have hBν₂ : B ≤ centralizer ({ν₂} : Set G) := fun b hb => by
       rw [hν₂w]
-      exact mem_centralizer_mul (hBN hb) (hB.1 hb)
+      exact ClassicalInvolution.RouteD.mem_centralizer_mul (hBN hb) (hB.1 hb)
     have hBY : IsComponentIn B (KA ⊓ centralizer ({ν₂} : Set G)) :=
       isComponentIn_of_le_of_le hB (le_inf hBKA hBν₂) (fun x hx => by
         rw [hw]
-        exact mem_centralizer_mul (hKA.1 (Subgroup.mem_inf.mp hx).1) (Subgroup.mem_inf.mp hx).2)
+        exact ClassicalInvolution.RouteD.mem_centralizer_mul (hKA.1 (Subgroup.mem_inf.mp hx).1) (Subgroup.mem_inf.mp hx).2)
     have hL' : IsComponentIn (B.subgroupOf KA) (centralizer {(⟨ν₂, hν₂KA⟩ : ↥KA)}) :=
       isComponentIn_subgroupOf_inf hν₂KA hBY
     have hc1 : (⟨ν₁, hν₁KA⟩ : ↥KA) ∈ center ↥KA := by
@@ -134,7 +115,7 @@ theorem false_of_ambient (hH : Harris82Theorem1KProper) (hL : CFSG.StandardType.
         Subgroup.mem_centralizer_singleton_iff.mpr
           (congrArg Subtype.val ((Subgroup.mem_center_iff.mp hz) ⟨x, hx⟩))
       rw [hw]
-      exact mem_centralizer_mul (hKA.1 hx) hxν₂
+      exact ClassicalInvolution.RouteD.mem_centralizer_mul (hKA.1 hx) hxν₂
     have hne : KA ≠ ⊤ := by
       intro htop
       apply hNtop
@@ -143,7 +124,7 @@ theorem false_of_ambient (hH : Harris82Theorem1KProper) (hL : CFSG.StandardType.
       rwa [htop] at this
     have hmL : Blueprint.LieModel (↥(B.subgroupOf KA) ⧸ center ↥(B.subgroupOf KA))
         .POmegaPlus n 3 1 :=
-      lieModel_quotCenter_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hBKA).symm hmB
+      SeitzReduction.LinearPilot.lieModel_quotient_center_congr (Subgroup.subgroupOfEquivOfLe hBKA).symm hmB
     exact false_of_component hH hnab hK hcat h₁ hKA hν₁KA
       (isMTypeSchur_of_caseII hKR hC3 hC4 hKA.2.1 (catalog_quotCenter hK hne hKA.2.1) hc1 hc1o
         hz2 hzc hL' hν₂B hn hmL)

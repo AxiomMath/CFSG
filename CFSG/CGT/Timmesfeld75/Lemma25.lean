@@ -40,8 +40,8 @@ theorem zStarCase_of_commutative {K : Type*} [Group K] (h : ∀ a b : K, a * b =
 theorem four_le_card_of_isElemAbelian {G : Type*} [Group G] {T : Subgroup G}
     (hT : IsElemAbelian 2 T) [Finite T] (hTbot : T ≠ ⊥) (h2 : Nat.card T ≠ 2) :
     4 ≤ Nat.card T := by
-  have : Fact (IsPGroup 2 T) := ⟨isPGroup_two_of_isElemAbelian hT⟩
-  obtain ⟨n, hn⟩ := (isPGroup_two_of_isElemAbelian hT).exists_card_eq
+  have : Fact (IsPGroup 2 T) := ⟨Quasithin.G92.isPGroup_two_of_elem hT⟩
+  obtain ⟨n, hn⟩ := (Quasithin.G92.isPGroup_two_of_elem hT).exists_card_eq
   rcases n with _ | _ | n
   · exact absurd (Subgroup.card_eq_one.1 (by simpa using hn)) hTbot
   · exact absurd (by simpa using hn) h2

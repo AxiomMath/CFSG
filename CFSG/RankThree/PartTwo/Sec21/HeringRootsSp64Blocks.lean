@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.HeringRootsSp64Model
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -47,7 +48,7 @@ theorem idOutside_of_perfect {P : Subgroup Sp} (hP : Group.IsPerfect P)
           · intro h
             exact absurd (Finset.mem_univ x) h }
     intro g hg
-    exact perfect_hom_trivial hP f ⟨g, hg⟩
+    exact StandardType.GGHalf.perfect_hom_eq_one hP f ⟨g, hg⟩
   intro g hg i j hij
   rcases hij with hi | hj
   · by_cases hji : j = i
@@ -125,7 +126,7 @@ theorem exists_component_map (φ : Sp ≃* Sp) (b : Sp)
         (Y.map (Subgroup.centralizer ({b} : Set Sp)).subtype).map φ.toMonoidHom := by
   have hC : (Subgroup.centralizer ({b} : Set Sp)).map φ.toMonoidHom =
       Subgroup.centralizer ({φ b} : Set Sp) := by
-    rw [map_centralizer_mulEquiv, Set.image_singleton]
+    rw [ggKGLe_map_centralizer, Set.image_singleton]
   let e : Subgroup.centralizer ({b} : Set Sp) ≃* Subgroup.centralizer ({φ b} : Set Sp) :=
     (MulEquiv.subgroupMap φ _).trans (MulEquiv.subgroupCongr hC)
   refine ⟨Y.map e.toMonoidHom, CFSG.LocalCores.isComponent_map_mulEquiv e hY, ?_⟩
@@ -249,7 +250,7 @@ theorem subgroupOf_S3 : leviSL3.range.subgroupOf C3 = d3.toHomUnits.ker := by
 
 theorem d3_eq_one_of_perfect {P : Subgroup Sp} (hP : Group.IsPerfect P) (hPC : P ≤ C3) {g : Sp}
     (hg : g ∈ P) : d3.toHomUnits ⟨g, hPC hg⟩ = 1 := by
-  have h := perfect_hom_trivial hP (d3.comp (Subgroup.inclusion hPC)) ⟨g, hg⟩
+  have h := StandardType.GGHalf.perfect_hom_eq_one hP (d3.comp (Subgroup.inclusion hPC)) ⟨g, hg⟩
   apply Units.ext
   exact h
 
@@ -265,7 +266,7 @@ theorem components_std2 {Y : Subgroup C3} (hY : CFSG.IsComponent Y) :
       intro g hg
       rw [MonoidHom.mem_ker]
       apply Units.ext
-      simpa using perfect_hom_trivial hP (d3.comp P.subtype) ⟨g, hg⟩)
+      simpa using StandardType.GGHalf.perfect_hom_eq_one hP (d3.comp P.subtype) ⟨g, hg⟩)
   have hmem : Y ∈ {K : Subgroup C3 | CFSG.IsComponent K} := hY
   rw [key] at hmem
   obtain ⟨-, rfl⟩ := hmem

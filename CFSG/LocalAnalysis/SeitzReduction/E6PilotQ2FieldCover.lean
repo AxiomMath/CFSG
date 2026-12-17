@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotCoverFamilyNeighbour
 public import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotNeighbourParamLift
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotMainRows
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -73,17 +74,6 @@ theorem exists_map_eq_mul_self_eq_one [Finite E] {p : E →* D} (hker : p.ker �
     _ = y₀ * (y₀ * w⁻¹) * w⁻¹ := by rw [hwi y₀]
     _ = z * (w * w)⁻¹ := by rw [hzdef]; group
     _ = 1 := by rw [hww, mul_inv_cancel]
-
-theorem ker_comp_symm {X Y Z : Type*} [Group X] [Group Y] [Group Z] (ψ : X ≃* Y) (p : X →* Z) :
-    (p.comp ψ.symm.toMonoidHom).ker = p.ker.map ψ.toMonoidHom := by
-  ext y
-  constructor
-  · intro hy
-    exact ⟨ψ.symm y, hy, by simp⟩
-  · rintro ⟨x, hx, rfl⟩
-    have hx' : p x = 1 := hx
-    rw [MonoidHom.mem_ker]
-    simpa using hx'
 
 end Lift
 
@@ -257,7 +247,7 @@ theorem tripleRoot_mem_orthRoots (N : E6Neighbour) : tripleRoot ∈ orthRoots N.
   ⟨isRoot_tripleRoot, iform_root_tripleRoot N⟩
 
 theorem neg_tripleRoot_mem_orthRoots (N : E6Neighbour) : -tripleRoot ∈ orthRoots N.root :=
-  ⟨IsRoot.neg isRoot_tripleRoot, by rw [iform_neg_right_E6, iform_root_tripleRoot, neg_zero]⟩
+  ⟨IsRoot.neg isRoot_tripleRoot, by rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.KSConn.iform_neg_right_E6, iform_root_tripleRoot, neg_zero]⟩
 
 variable (K : Type) [Field K]
 
@@ -267,7 +257,7 @@ variable (K : Type) [Field K]
 variable {K}
 
 theorem tripleRootSL2_le_levi (N : E6Neighbour) : tripleRootSL2 K ≤ N.levi K := by
-  refine Subgroup.subgroupOf_mono _ (rootSpan_mono_E6 ?_)
+  refine Subgroup.subgroupOf_mono _ (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.twLine_rootSpan_mono ?_)
   intro γ hγ
   rcases hγ with rfl | hγ
   · exact tripleRoot_mem_orthRoots N
@@ -426,7 +416,7 @@ theorem TwoCover.exists_section_levi {E : Subgroup G} (h : TwoCover σ e .high E
       have := nb_data (by cases N <;> simp_all) (hJ hj)
       exact ⟨this.2.1, this.2.2⟩
   refine (h.toNeighbour N).exists_section_of_sl6 hΨ (x := x) fun y hy =>
-    conj_rep_mem_map_fixBasisSL (S := S) ?_ (rootSpan_mono_E6 himage (hy0 y hy))
+    conj_rep_mem_map_fixBasisSL (S := S) ?_ (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.twLine_rootSpan_mono himage (hy0 y hy))
   rintro γ ⟨j, hj, rfl | rfl⟩
   · exact ⟨_, _, nbLo_ne_nbHi N j, (hx j hj).2, rfl⟩
   · exact ⟨_, _, (nbLo_ne_nbHi N j).symm, (hx j hj).1, rfl⟩

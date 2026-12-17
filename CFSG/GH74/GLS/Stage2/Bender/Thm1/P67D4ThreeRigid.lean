@@ -60,7 +60,7 @@ theorem rootChar_powA_zpow (hFr : ∀ c, Fr c = c ^ q) {ε : ℤ} (hε : ε = 1 
     rcases hε with rfl | rfl <;> simp
   have h1 : (d4T36A ^ n) *ᵥ u = (ε ^ n) • ((d4T36M ε ^ n) *ᵥ u) := by
     rw [d4T36M, smul_pow, Matrix.smul_mulVec, smul_smul, hεn, one_smul]
-  rw [h1, rootChar_zsmul, rootChar_pow_mulVec_of_mem_fixedCharTuples hFr ha n u,
+  rw [h1, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, rootChar_pow_mulVec_of_mem_fixedCharTuples hFr ha n u,
     ← zpow_natCast, ← _root_.zpow_mul]
   congr 1
   push_cast
@@ -243,9 +243,9 @@ def sigmaTrivialSubgroup {E : Type*} [Group E] (β : E →* (Fin TwistTag.D4.tag
   carrier := {e | ∀ α : Fin TwistTag.D4.tag.rank → ℤ, α ∈ trialitySigma i → rootChar (β e) α = 1}
   one_mem' := fun α _ => by rw [map_one]; exact CTTorus.rootChar_one α
   mul_mem' := fun {a b} ha hb α hα => by
-    rw [map_mul, CTTorus.rootChar_mul, ha α hα, hb α hα, one_mul]
+    rw [map_mul, ClassicalInvolution.ModelFacts.Levi.rootChar_mul, ha α hα, hb α hα, one_mul]
   inv_mem' := fun {a} ha α hα => by
-    rw [map_inv, rootChar_inv_apply, ha α hα, inv_one]
+    rw [map_inv, HardMathSupport.C14Torus.rootChar_inv_left, ha α hα, inv_one]
 
 theorem sigmaTrivialSubgroup_card_le {E : Type*} [Group E] [Finite E] {r : ℕ} (hr : r.Prime)
     (hcard : Nat.card E = r ^ 2) (β : E →* (Fin TwistTag.D4.tag.rank → Lˣ)) (i : Fin 4)

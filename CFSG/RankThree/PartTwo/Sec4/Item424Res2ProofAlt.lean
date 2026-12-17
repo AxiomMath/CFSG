@@ -6,6 +6,7 @@ public import CFSG.RankThree.PartTwo.Sec4.Item423Res2ProofA7
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res2ProofA8
 public import CFSG.RankThree.PartTwo.Sec4.Item423Res2ProofA9
 public import CFSG.RankThree.PartTwo.Sec4.Item423ResProofCensusAlt
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -30,7 +31,7 @@ theorem normalizerMonoidHom_pow_four {Y : Type*} [Group Y] {F : Subgroup Y} {r :
     apply h2
     have h1 := congrArg (fun σ : MulAut F => ((σ ⟨x, hx⟩ : F) : Y)) h
     simp only [MulAut.one_apply] at h1
-    rw [← map_pow, Sec4.normalizerMonoidHom_apply_coe] at h1
+    rw [← map_pow, StandardType.GGRootNorm.coe_normalizerMonoidHom] at h1
     exact h1
 
 @[expose] def rSix : Perm (Fin 6) := swap 0 3 * swap 1 4 * swap 2 5 * swap 4 5
@@ -94,19 +95,19 @@ theorem exists_pow_four_alt6 {X : Type} [Group X] (e : X ≃* alternatingGroup (
     {D : Subgroup X} (hD9 : Nat.card D = 9) :
     ∃ σ ∈ autIn (⊤ : Subgroup X) D, σ ^ 4 = 1 ∧ σ ^ 2 ≠ 1 := by
   obtain ⟨ρ, hρ, h4, h2⟩ := exists_pow_four_F06
-  exact exists_pow_four_of_conj e Res423Two.factorization_card_alt6 card_F06 hρ h4 h2 hD9
+  exact exists_pow_four_of_conj e Item434Alt.factorization_alternating_six card_F06 hρ h4 h2 hD9
 
 theorem exists_pow_four_alt7 {X : Type} [Group X] (e : X ≃* alternatingGroup (Fin 7))
     {D : Subgroup X} (hD9 : Nat.card D = 9) :
     ∃ σ ∈ autIn (⊤ : Subgroup X) D, σ ^ 4 = 1 ∧ σ ^ 2 ≠ 1 :=
-  exists_pow_four_of_conj e Res423Two.factorization_card_alt7 Res423Two.card_eNine7
+  exists_pow_four_of_conj e KFacts.factorization_alternating_seven Res423Two.card_eNine7
     Res423Two.rho7_mem Res423Two.rho7_pow_four Res423Two.rho7_sq_ne_one hD9
 
 theorem exists_pow_four_alt8 {X : Type} [Group X] (e : X ≃* alternatingGroup (Fin 8))
     {D : Subgroup X} (hD9 : Nat.card D = 9) :
     ∃ σ ∈ autIn (⊤ : Subgroup X) D, σ ^ 4 = 1 ∧ σ ^ 2 ≠ 1 := by
   obtain ⟨ρ, hρ, h4, h2⟩ := exists_pow_four_F08
-  exact exists_pow_four_of_conj e Res423Two.factorization_card_alt8 Res423Two.card_F08 hρ h4 h2
+  exact exists_pow_four_of_conj e KC.A8Part.alt8_fact3 Res423Two.card_F08 hρ h4 h2
     hD9
 
 theorem isSolvable_centralizer_alt9 {X : Type} [Group X] [Finite X]
@@ -115,13 +116,13 @@ theorem isSolvable_centralizer_alt9 {X : Type} [Group X] [Finite X]
     (hD9 : Nat.card D = 9) {c : X} (hcD : c ∈ D) (hc1 : c ≠ 1) :
     Group.IsSolvable (Subgroup.centralizer ({c} : Set X)) := by
   set D₁ := D.map e.toMonoidHom with hD₁
-  have hD₁e : CFSG.Assembly.IsElemAbelian 3 D₁ := Res423Two.isElemAbelian_map' _ hD.prop
+  have hD₁e : CFSG.Assembly.IsElemAbelian 3 D₁ := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hD.prop
   have hD₁9 : Nat.card D₁ = 9 := by rw [hD₁, Subgroup.card_map_of_injective e.injective, hD9]
   have hmax : ∀ E : Subgroup (alternatingGroup (Fin 9)), CFSG.Assembly.IsElemAbelian 3 E →
       D₁ ≤ E → E ≤ D₁ := by
     intro E hE hDE
     have hEe : CFSG.Assembly.IsElemAbelian 3 (E.map e.symm.toMonoidHom) :=
-      Res423Two.isElemAbelian_map' _ hE
+      LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hE
     have hDE' : D ≤ E.map e.symm.toMonoidHom := by
       intro x hx
       exact ⟨e x, hDE ⟨x, hx, rfl⟩, e.symm_apply_apply x⟩
@@ -132,7 +133,7 @@ theorem isSolvable_centralizer_alt9 {X : Type} [Group X] [Finite X]
   set D₂ := (D₁.map (alternatingGroup (Fin 9)).subtype).map (MulAut.conj g⁻¹).toMonoidHom
     with hD₂
   have hD₂e : CFSG.Assembly.IsElemAbelian 3 D₂ :=
-    Res423Two.isElemAbelian_map' _ (Res423Two.isElemAbelian_map' _ hD₁e)
+    LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ (LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map _ hD₁e)
   have hDc : ∀ a ∈ D₂, ∀ b ∈ D₂, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hD₂e.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)
   set c₂ : Perm (Fin 9) := MulAut.conj g⁻¹ ((e c : alternatingGroup (Fin 9)) : Perm (Fin 9))

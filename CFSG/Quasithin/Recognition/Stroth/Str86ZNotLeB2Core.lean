@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Nilpotent
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 public section
 
@@ -100,11 +101,6 @@ theorem eq_of_commutator_le_of_fixedPointFree [Finite G] {Q Z : Subgroup G} {ω 
   rw [hxz]
   exact z.2
 
-theorem mem_conj_smul_iff' {g x : G} {R : Subgroup G} :
-    x ∈ MulAut.conj g • R ↔ g⁻¹ * x * g ∈ R := by
-  rw [Subgroup.mem_pointwise_smul_iff_inv_smul_mem]
-  simp [MulAut.smul_def]
-
 private theorem inf_conj_mul_iff {R A Z : Subgroup G} (hZR : Z ≤ R) (hcomm : ⁅R, A⁆ ≤ Z)
     {g a x : G} (hgZ : g ∈ Subgroup.normalizer (Z : Set G)) (ha : a ∈ A) (hx : x ∈ R) :
     (g⁻¹ * (a⁻¹ * x * a) * g ∈ R ↔ g⁻¹ * x * g ∈ R) := by
@@ -156,7 +152,7 @@ theorem inf_conj_eq_iInf_of_transitive {H B S Q R A Z : Subgroup G} (_hBH : B �
     rw [e1, hBRmem b hsb, hBRmem _ hq']
     exact inf_conj_mul_iff hZR hcomm (hHZ hg) ha hx
   ext x
-  simp only [Subgroup.mem_inf, Subgroup.mem_iInf, mem_conj_smul_iff']
+  simp only [Subgroup.mem_inf, Subgroup.mem_iInf, H13.AS91.mem_conj_smul]
   constructor
   · rintro ⟨hx, hxg⟩ h hh
     by_cases hhB : h ∈ B

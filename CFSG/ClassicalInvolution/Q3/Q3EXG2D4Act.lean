@@ -102,19 +102,6 @@ theorem not_three_dvd_oddCoreOf (hO3 : LocalOddThreeFree3 Ω w) :
   rw [this]
   exact hO3
 
-theorem mem_oddCoreOf_of_mk_eq3 {x : G} {u v : G} (hu : u ∈ locLayer Ω x)
-    (hv : v ∈ locLayer Ω x)
-    (h : QuotientGroup.mk' (classicalInvolutionOddCore ↥(locLayer Ω x)) ⟨u, hu⟩ =
-      QuotientGroup.mk' (classicalInvolutionOddCore ↥(locLayer Ω x)) ⟨v, hv⟩) :
-    u * v⁻¹ ∈ Asc77.oddCoreOf (locLayer Ω x) := by
-  have h1 := QuotientGroup.eq_iff_div_mem.mp h
-  have hm : u * v⁻¹ ∈ locLayer Ω x := Subgroup.mul_mem _ hu (Subgroup.inv_mem _ hv)
-  refine Asc77.mem_oddCoreOf_iff.mpr ⟨hm, ?_⟩
-  have e : (⟨u * v⁻¹, hm⟩ : ↥(locLayer Ω x)) = ⟨u, hu⟩ / ⟨v, hv⟩ :=
-    Subtype.ext (by simp [div_eq_mul_inv])
-  rw [e]
-  exact h1
-
 theorem lift_trivial3 (hΩ : InClass3 Ω) (hex : ExactMembers3 Ω) (hP1 : LocalOddCentral Ω {w})
     (hO3 : LocalOddThreeFree3 Ω w) {n : G}
     (hn : ∀ x ∈ layerX Ω w, n * x * n⁻¹ * x⁻¹ ∈ Asc77.oddCoreOf (locLayer Ω w)) :
@@ -327,7 +314,7 @@ theorem Pkg3.lemmaA (P : Pkg3 a t n Ω w) (hΩ : InClass3 Ω) (hex : ExactMember
     obtain ⟨hxY, g, hg⟩ := hxmem x hx
     have hφx : φ (mk ⟨x, hxY⟩) = mk ⟨x, hxY⟩ := by rw [← hg]; exact h1 g
     rw [hφ, actQuot3_mk] at hφx
-    exact mem_oddCoreOf_of_mk_eq3 (Asc77.S24.conj_mem_of_mem_normalizer _ hsN hxY) hxY hφx
+    exact NDB.G2S.mem_oddCoreOf_of_mk_eq (Asc77.S24.conj_mem_of_mem_normalizer _ hsN hxY) hxY hφx
   · right
     refine lift_trivial3 hΩ hex P.p1 P.o3 ?_
     intro x hx
@@ -357,7 +344,7 @@ theorem Pkg3.lemmaA (P : Pkg3 a t n Ω w) (hΩ : InClass3 Ω) (hex : ExactMember
         _ = (mk ⟨aa, haY⟩ * mk ⟨aa, haY⟩) * mk ⟨x, hxY⟩ *
             (mk ⟨aa, haY⟩ * mk ⟨aa, haY⟩)⁻¹ := by group
         _ = mk ⟨x, hxY⟩ := by rw [hmka2]; group
-    have h3 := mem_oddCoreOf_of_mk_eq3 hu' hxY key
+    have h3 := NDB.G2S.mem_oddCoreOf_of_mk_eq hu' hxY key
     have e : (s * aa) * x * (s * aa)⁻¹ * x⁻¹ = s * (aa * x * aa⁻¹) * s⁻¹ * x⁻¹ := by group
     rw [e]
     exact h3

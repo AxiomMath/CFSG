@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch3g316Gen
 public import CFSG.Quasithin.Vol2.Ch3g316Foc
 public import CFSG.Quasithin.Vol2.Ch3g316L2
 public import CFSG.Quasithin.Vol2.Ch3g316A5
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -34,7 +36,7 @@ theorem e23_gen (he23 : E2.E23Nonsolvable) {H T M₂ V D : Subgroup G}
       B6.isSylowTwoOf_inf_normal hmp.isSylow (twoResidual_le H) (le_normalizer_twoResidual H)
     refine sylow_le_sup_of_fusion (K := twoResidual H) (P := T ⊓ twoResidual H)
       (Q := pCoreOf 2 (twoResidual H)) (D := D) hPsyl (twoResidual_twoResidual H)
-      (B6.pCoreOf_two_le_of_isSylowTwoOf hPsyl) (le_normalizer_pCoreOf 2 (twoResidual H)) hab ?_
+      (pCoreOf_le_of_isSylowTwoOf hPsyl) (le_normalizer_pCoreOf 2 (twoResidual H)) hab ?_
     intro t ht y hy
     exact hC t ht (hmem t ht) y hy
   · have hA5 : ∀ L ∈ I, E2.IsA5Module L := by
@@ -49,8 +51,8 @@ theorem e23_gen (he23 : E2.E23Nonsolvable) {H T M₂ V D : Subgroup G}
         obtain ⟨t, -, ht⟩ := hconj L hL L₀ hL₀
         rcases htype L₀ hL₀ with ⟨n, hn⟩ | h0
         · have h1 := Ch3n317A5.card_of_isL2Natural hn
-          rw [← ht, Ch3n317A5.card_conjAut, Ch3n317A5.card_of_isA5Module h] at h1
-          exact Ch3n317A5.two_pow_mul_ne_120 n h1.symm
+          rw [← ht, B1.card_conjAut, GE23.card_isA5Module h] at h1
+          exact two_pow_mul_ne_120 n h1.symm
         · exact hL₀a h0
     exact a5_gen hV hmp hred hJ hKJ I hIcard hJI hcomm hind hA5 (h3 hA5).2 hDP hDN hD
 

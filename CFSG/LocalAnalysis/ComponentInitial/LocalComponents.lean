@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AssemblyBPredicates
 public import CFSG.GroupTheory.LocalCores.PrimeSetCore
 public import CFSG.Foundations.QuasisimpleMulEquiv
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -17,53 +20,10 @@ theorem isQuasisimple_congr {H : Type*} [Group H] (e : G ≃* H) :
     CFSG.IsQuasisimple G ↔ CFSG.IsQuasisimple H :=
   ⟨fun h => h.of_mulEquiv e.symm, fun h => h.of_mulEquiv e⟩
 
-theorem quasisimple_normal_subgroups {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q)
-    {N : Subgroup Q} (hN : N.Normal) : N = ⊤ ∨ N ≤ center Q := by
-  obtain ⟨hperf, hsimple, -⟩ := hQ
-  have hNmap : (N.map (QuotientGroup.mk' (center Q))).Normal :=
-    hN.map _ (QuotientGroup.mk'_surjective _)
-  have := hsimple
-  rcases hNmap.eq_bot_or_eq_top with h | h
-  · right
-    intro n hn
-    have : (QuotientGroup.mk' (center Q)) n = 1 := by
-      rw [← mem_bot, ← h]
-      exact mem_map_of_mem _ hn
-    rwa [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at this
-  · left
-    have hdecomp : ∀ x : Q, ∃ n ∈ N, n⁻¹ * x ∈ center Q := fun x => by
-      have hx : (QuotientGroup.mk' (center Q)) x ∈ N.map (QuotientGroup.mk' (center Q)) := by
-        rw [h]; exact mem_top _
-      obtain ⟨n, hn, hnx⟩ := hx
-      refine ⟨n, hn, ?_⟩
-      rw [← QuotientGroup.eq]
-      exact hnx
-    have hle : commutator Q ≤ N := by
-      rw [commutator_def]
-      refine (commutator_le).2 fun x _ y _ => ?_
-      obtain ⟨n, hn, hzx⟩ := hdecomp x
-      obtain ⟨m, hm, hzy⟩ := hdecomp y
-      have hx : x = n * (n⁻¹ * x) := by group
-      have hy : y = m * (m⁻¹ * y) := by group
-      rw [hx, hy, CentralExtensions.commutator_mul_center_left _ _ _ hzx,
-        CentralExtensions.commutator_mul_center_right _ _ _ hzy]
-      exact N.mul_mem (N.mul_mem (N.mul_mem hn hm) (N.inv_mem hn)) (N.inv_mem hm)
-    exact eq_top_iff.2 (hperf.commutator_eq_top ▸ hle)
-
 theorem quasisimple_normal_subgroups_assembly {Q : Type*} [Group Q]
     (hQ : CFSG.Assembly.IsQuasisimple Q) {N : Subgroup Q} (hN : N.Normal) :
     N = ⊤ ∨ N ≤ center Q :=
-  quasisimple_normal_subgroups ((AssemblyBPredicates.isQuasisimple_iff_native Q).1 hQ) hN
-
-theorem perfect_double_commutator {P X : Subgroup G} (hP : ⁅P, P⁆ = P)
-    (h : ⁅⁅P, X⁆, P⁆ = ⊥) : ⁅P, X⁆ = ⊥ := by
-  have h' : ⁅⁅X, P⁆, P⁆ = ⊥ := by rw [commutator_comm X P]; exact h
-  have h3 := commutator_commutator_eq_bot_of_rotate h h'
-  rwa [hP] at h3
-
-theorem perfect_central_quotient_automorphism_faithful (L : Type*) [Group L]
-    [Group.IsPerfect L] : Function.Injective (PerfectAutomorphisms.centerQuotientHom L) :=
-  PerfectAutomorphisms.centerQuotientHom_injective L
+  LocalCores.quasisimple_normal_subgroups ((AssemblyBPredicates.isQuasisimple_iff_native Q).1 hQ) hN
 
 theorem central_extension_derived {H : Type*} [Group H] {A : Subgroup H} [A.Normal]
     (hA : A ≤ center H) [Group.IsPerfect (H ⧸ A)] :
@@ -72,13 +32,13 @@ theorem central_extension_derived {H : Type*} [Group H] {A : Subgroup H} [A.Norm
   have hker : (QuotientGroup.mk' A).ker ≤ center H := by rw [QuotientGroup.ker_mk']; exact hA
   have hsurj := QuotientGroup.mk'_surjective A
   refine ⟨?_, CentralExtensions.derived_perfect _ hsurj hker, ?_⟩
-  · have hmap := CentralExtensions.derived_map_eq_top (QuotientGroup.mk' A) hsurj
+  · have hmap := derived_map_eq_top (QuotientGroup.mk' A) hsurj
     have hcomap := Subgroup.comap_map_eq (QuotientGroup.mk' A) (commutator H)
     rw [hmap, Subgroup.comap_top, QuotientGroup.ker_mk'] at hcomap
     exact hcomap.symm
   · intro y
     have hy : y ∈ (commutator H).map (QuotientGroup.mk' A) := by
-      rw [CentralExtensions.derived_map_eq_top (QuotientGroup.mk' A) hsurj]; exact mem_top y
+      rw [derived_map_eq_top (QuotientGroup.mk' A) hsurj]; exact mem_top y
     obtain ⟨x, hx, rfl⟩ := hy
     exact ⟨⟨x, hx⟩, rfl⟩
 
@@ -104,24 +64,15 @@ theorem component_subnormal_lift [Finite G] {H : Subgroup G} (hH : H.IsSubnormal
   ⟨(isQuasisimple_congr (K.equivMapOfInjective H.subtype H.subtype_injective)).1 hK.1,
     hK.2.trans' hH⟩
 
-theorem assembly_isSubnormal_trans {L M K : Subgroup G} (hLM : CFSG.Assembly.IsSubnormal L M)
-    (hMK : CFSG.Assembly.IsSubnormal M K) : CFSG.Assembly.IsSubnormal L K :=
-  hLM.trans hMK
-
 theorem component_subnormal_lift_assembly {H K : Subgroup G}
     (hH : CFSG.Assembly.IsSubnormal H ⊤) (hK : CFSG.Assembly.IsComponentOf K H) :
     CFSG.Assembly.IsComponentOf K ⊤ :=
-  ⟨le_top, assembly_isSubnormal_trans hK.2.1 hH, hK.2.2⟩
-
-theorem isComponent_map_of_isComponent {H : Type*} [Group H] (f : G ≃* H) {K : Subgroup G}
-    (hK : CFSG.IsComponent K) : CFSG.IsComponent (K.map f.toMonoidHom) :=
-  ⟨(isQuasisimple_congr (K.equivMapOfInjective f.toMonoidHom f.injective)).1 hK.1,
-    hK.2.map f.surjective⟩
+  ⟨le_top, Assembly.IsSubnormal.trans hK.2.1 hH, hK.2.2⟩
 
 theorem isComponent_map_iff {H : Type*} [Group H] (f : G ≃* H) (K : Subgroup G) :
     CFSG.IsComponent (K.map f.toMonoidHom) ↔ CFSG.IsComponent K := by
-  refine ⟨fun h => ?_, isComponent_map_of_isComponent f⟩
-  have h' := isComponent_map_of_isComponent f.symm h
+  refine ⟨fun h => ?_, LocalCores.isComponent_map_mulEquiv f⟩
+  have h' := LocalCores.isComponent_map_mulEquiv f.symm h
   rwa [Subgroup.map_map, show f.symm.toMonoidHom.comp f.toMonoidHom = MonoidHom.id G from by
     ext; simp, Subgroup.map_id] at h'
 
@@ -130,9 +81,9 @@ theorem component_isomorphism [Finite G] {H : Type*} [Group H] [Finite H] (f : G
       ∃ e : {K : Subgroup G // CFSG.IsComponent K} ≃ {L : Subgroup H // CFSG.IsComponent L},
         ∀ K, (e K : Subgroup H) = (K : Subgroup G).map f.toMonoidHom := by
   refine ⟨fun K => (isComponent_map_iff f K).symm, ?_⟩
-  refine ⟨{ toFun := fun K => ⟨K.1.map f.toMonoidHom, isComponent_map_of_isComponent f K.2⟩
+  refine ⟨{ toFun := fun K => ⟨K.1.map f.toMonoidHom, LocalCores.isComponent_map_mulEquiv f K.2⟩
             invFun := fun L => ⟨L.1.map f.symm.toMonoidHom,
-              isComponent_map_of_isComponent f.symm L.2⟩
+              LocalCores.isComponent_map_mulEquiv f.symm L.2⟩
             left_inv := fun K => Subtype.ext ?_
             right_inv := fun L => Subtype.ext ?_ }, fun K => rfl⟩
   · change (K.1.map f.toMonoidHom).map f.symm.toMonoidHom = K.1
@@ -170,7 +121,7 @@ theorem component_normal_subgroup [Finite G] {K N : Subgroup G} (hK : CFSG.IsCom
       Subgroup.range_subtype] at h
     exact h
   have hNK : (N.subgroupOf K).Normal := hN.subgroupOf K
-  rcases quasisimple_normal_subgroups hK.1 hNK with h | h
+  rcases LocalCores.quasisimple_normal_subgroups hK.1 hNK with h | h
   · left
     rwa [Subgroup.subgroupOf_eq_top] at h
   · right
@@ -191,7 +142,7 @@ theorem quasisimple_central_quotient {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisim
   obtain ⟨hperf, hsimple, hnab⟩ := hQ
   have hsurj := QuotientGroup.mk'_surjective A
   have hker : (QuotientGroup.mk' A).ker ≤ center Q := by rw [QuotientGroup.ker_mk']; exact hA
-  have hcomap := Quasisimple.center_comap_of_central_kernel (QuotientGroup.mk' A) hsurj hker
+  have hcomap := comap_center_eq_center (QuotientGroup.mk' A) hsurj hker
   have hmap : center (Q ⧸ A) = (center Q).map (QuotientGroup.mk' A) := by
     rw [← hcomap, Subgroup.map_comap_eq_self_of_surjective hsurj]
   let φ := (QuotientGroup.mk' (center (Q ⧸ A))).comp (QuotientGroup.mk' A)
@@ -215,16 +166,9 @@ theorem quasisimple_central_extension_derived {H : Type*} [Group H] {A : Subgrou
   exact CentralExtensions.derived_quasisimple hHA (QuotientGroup.mk' A)
     (QuotientGroup.mk'_surjective A) hker
 
-theorem quasisimple_subnormal_subgroups {Q : Type*} [Group Q] (hQ : CFSG.IsQuasisimple Q)
-    {H : Subgroup Q} (hH : H.IsSubnormal) : H = ⊤ ∨ H ≤ center Q := by
-  have hQA := (AssemblyBPredicates.isQuasisimple_iff_native Q).2 hQ
-  have hchain := (AssemblyBPredicates.isSubnormal_iff_open H ⊤).1
-    ((AssemblyBPredicates.isSubnormal_top_iff_mathlib H).2 hH)
-  exact (Quasisimple.subnormal_le_center_or_eq_top hQA H hchain).symm
-
 theorem quasisimple_homomorphic_images {Q H : Type*} [Group Q] [Group H]
     (hQ : CFSG.IsQuasisimple Q) (f : Q →* H) : f.range = ⊥ ∨ CFSG.IsQuasisimple f.range := by
-  rcases quasisimple_normal_subgroups hQ f.normal_ker with h | h
+  rcases LocalCores.quasisimple_normal_subgroups hQ f.normal_ker with h | h
   · left
     rw [MonoidHom.range_eq_bot_iff, ← MonoidHom.ker_eq_top_iff]
     exact h
@@ -282,7 +226,7 @@ theorem isPComponent_map_of_isPComponent {H : Type*} [Group H] (p : ℕ) (f : G 
   have hmapmap : ∀ J : Subgroup G, (J.map f.toMonoidHom).map (QuotientGroup.mk' _) =
       (J.map (QuotientGroup.mk' (CFSG.pPrimeCore p G))).map fb.toMonoidHom := fun J => by
     rw [Subgroup.map_map, Subgroup.map_map, hcomm]
-  refine ⟨K.map fb.toMonoidHom, isComponent_map_of_isComponent fb hK, hLs.map f.surjective, ?_,
+  refine ⟨K.map fb.toMonoidHom, LocalCores.isComponent_map_mulEquiv fb hK, hLs.map f.surjective, ?_,
     fun J' hJ' hJ's => ?_⟩
   · rw [hmapmap, hLK]
   · set J := J'.map f.symm.toMonoidHom
@@ -345,3 +289,205 @@ theorem component_quotient_image [Finite G] {N : Subgroup G} [N.Normal] {K : Sub
     exact h
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.Sec6.SsOrth
+open CFSG
+open Subgroup
+variable {G : Type*} [Group G]
+
+public theorem isComponent_subgroupOf_of_open {N I : Subgroup G} (hI : CFSG.Open.IsComponentOf I N) :
+    CFSG.IsComponent (I.subgroupOf N) :=
+  (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hI.1).1
+    (CFSG.Assembly.isComponentOf_iff_open.2 hI)
+
+end CFSG.HardMathSupport.Dickson.Sec6.SsOrth
+
+namespace CFSG.RankThree.PartOne.Sec1511
+open CFSG
+open CFSG.LocalCores
+variable {H : Type} [Group H] [Finite H]
+
+public theorem le_pPrimeCore_of_isSubnormal_p {p : ℕ} [Fact p.Prime] {N : Subgroup H} (hN : N.IsSubnormal)
+    (hcop : Nat.Coprime p (Nat.card N)) : N ≤ pPrimeCore p H := by
+  have htop : pPrimeCore p N = ⊤ :=
+    top_unique (le_sSup ⟨inferInstance, by rwa [Subgroup.card_top]⟩)
+  have h := CFSG.LocalCores.prime_set_core_subnormal_intersection {q : Nat.Primes | q.val ≠ p} hN
+  rw [← pPrimeCore_eq_piCore, ← pPrimeCore_eq_piCore, htop, ← MonoidHom.range_eq_map,
+    Subgroup.range_subtype] at h
+  exact inf_eq_left.mp h.symm
+
+end CFSG.RankThree.PartOne.Sec1511
+
+namespace CFSG.LieType.Chevalley
+open CFSG.LocalAnalysis.ComponentInitial
+
+public theorem pComponent_quasisimple_of_ambient {M : Type*} [Group M] {X : Subgroup M} {ℓ : ℕ}
+    (h : ∀ L : Subgroup M, L ≤ X → CFSG.IsPComponent ℓ (L.subgroupOf X) → CFSG.IsQuasisimple L)
+    (J : Subgroup X) (hJ : CFSG.IsPComponent ℓ J) : CFSG.IsQuasisimple J := by
+  have hJL : (J.map X.subtype).subgroupOf X = J :=
+    Subgroup.comap_map_eq_self_of_injective X.subtype_injective J
+  have hq := h (J.map X.subtype) (Subgroup.map_subtype_le J) (by rw [hJL]; exact hJ)
+  exact (isQuasisimple_congr (J.equivMapOfInjective X.subtype X.subtype_injective)).2 hq
+
+end CFSG.LieType.Chevalley
+
+namespace CFSG.LocalAnalysis.ComponentInitial
+
+public theorem _root_.CFSG.GH74.Generic.S1.isQuasisimple_range_of_ker {Q H : Type*} [Group Q] [Group H]
+    (hQ : CFSG.IsQuasisimple Q) (f : Q →* H) (hf : f.ker ≤ Subgroup.center Q) :
+    CFSG.IsQuasisimple f.range := by
+  rcases quasisimple_homomorphic_images hQ f with h | h
+  · exfalso
+    have hcen : ∀ x : Q, x ∈ Subgroup.center Q := fun x => hf (by
+      have hx : f x ∈ f.range := ⟨x, rfl⟩
+      rw [h, Subgroup.mem_bot] at hx
+      exact hx)
+    obtain ⟨a, b, hab⟩ := hQ.2.2
+    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
+    obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
+    apply hab
+    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
+      Subgroup.mem_center_iff.mp (hcen y) x]
+  · exact h
+
+end CFSG.LocalAnalysis.ComponentInitial
+
+namespace CFSG.OddStandard.GlueAlt
+open Subgroup
+
+public theorem pPrimeCore_eq_bot_of_card_center_two {L : Type*} [Group L] [Finite L]
+    (hq : CFSG.IsQuasisimple L) (hZ : Nat.card (center L) = 2) : CFSG.pPrimeCore 2 L = ⊥ := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hc := CFSG.pPrimeCore_coprime_card (p := 2) (G := L)
+  rcases LocalCores.quasisimple_normal_subgroups hq
+      (CFSG.pPrimeCore_normal (p := 2) (G := L)) with htop | hle
+  · exfalso
+    rw [htop, Subgroup.card_top] at hc
+    have h2 : 2 ∣ Nat.card L := by
+      have := Subgroup.card_subgroup_dvd_card (center L)
+      rwa [hZ] at this
+    exact absurd (Nat.Coprime.eq_one_of_dvd hc h2) (by norm_num)
+  · have hd : Nat.card (CFSG.pPrimeCore 2 L) ∣ 2 := by
+      have := Subgroup.card_dvd_of_le hle
+      rwa [hZ] at this
+    rcases (Nat.dvd_prime Nat.prime_two).1 hd with h | h
+    · exact Subgroup.card_eq_one.1 h
+    · rw [h] at hc
+      exact absurd hc (by norm_num)
+
+end CFSG.OddStandard.GlueAlt
+
+namespace CFSG.ComponentClassification.SolMax.HeGen
+
+public theorem pLayer_map_mulEquiv {H K : Type*} [Group H] [Group K] [Finite H] [Finite K] (p : ℕ)
+    (hp : p.Prime) (ψ : H ≃* K) : (pLayer H p).map ψ.toMonoidHom = pLayer K p := by
+  have hT := LocalAnalysis.ComponentInitial.p_component_isomorphism_transport p hp ψ
+  have hT' := LocalAnalysis.ComponentInitial.p_component_isomorphism_transport p hp ψ.symm
+  apply le_antisymm
+  · rw [Subgroup.map_le_iff_le_comap]
+    refine sSup_le fun L hL => ?_
+    rw [← Subgroup.map_le_iff_le_comap]
+    exact le_sSup ((hT.1 L).1 hL)
+  · refine sSup_le fun L hL => ?_
+    have h1 : (L.map ψ.symm.toMonoidHom).map ψ.toMonoidHom = L := by
+      rw [Subgroup.map_map]
+      convert L.map_id
+      ext x
+      simp
+    rw [← h1]
+    exact Subgroup.map_mono (le_sSup ((hT'.1 L).1 hL))
+
+end CFSG.ComponentClassification.SolMax.HeGen
+
+namespace CFSG.QuasithinUnique.Setup.Family
+open CFSG.LocalAnalysis.ComponentInitial
+
+public theorem quasisimple_range_centerQuotientEquiv {Q H : Type*} [Group Q] [Group H]
+    (hQ : CFSG.IsQuasisimple Q) (ρ : Q →* H) (h0 : ρ.range ≠ ⊥) :
+    CFSG.IsQuasisimple ρ.range ∧
+      Nonempty ((ρ.range ⧸ Subgroup.center ρ.range) ≃* (Q ⧸ Subgroup.center Q)) := by
+  have hker : ρ.ker ≤ Subgroup.center Q := by
+    rcases LocalCores.quasisimple_normal_subgroups hQ ρ.normal_ker with h | h
+    · exact absurd (by rw [MonoidHom.range_eq_bot_iff, ← MonoidHom.ker_eq_top_iff]; exact h) h0
+    · exact h
+  obtain ⟨hqs, -, hmap⟩ := quasisimple_central_quotient hQ hker
+  let e₁ : Q ⧸ ρ.ker ≃* ρ.range := QuotientGroup.quotientKerEquivRange ρ
+  refine ⟨(isQuasisimple_congr e₁).1 hqs, ⟨?_⟩⟩
+  have hc : (Subgroup.center (Q ⧸ ρ.ker)).map e₁.toMonoidHom = Subgroup.center ρ.range :=
+    Subgroup.map_center_eq e₁
+  have h1 : (Q ⧸ ρ.ker) ⧸ Subgroup.center (Q ⧸ ρ.ker) ≃* ρ.range ⧸ Subgroup.center ρ.range :=
+    QuotientGroup.congr _ _ e₁ hc
+  have h2 : (Q ⧸ ρ.ker) ⧸ (Subgroup.center Q).map (QuotientGroup.mk' ρ.ker) ≃*
+      Q ⧸ Subgroup.center Q :=
+    QuotientGroup.quotientQuotientEquivQuotient ρ.ker (Subgroup.center Q) hker
+  have h3 : (Q ⧸ ρ.ker) ⧸ Subgroup.center (Q ⧸ ρ.ker) ≃*
+      (Q ⧸ ρ.ker) ⧸ (Subgroup.center Q).map (QuotientGroup.mk' ρ.ker) :=
+    QuotientGroup.quotientMulEquivOfEq hmap
+  exact h1.symm.trans (h3.trans h2)
+
+end CFSG.QuasithinUnique.Setup.Family
+
+namespace CFSG.StandardType
+open CFSG.Assembly
+
+public theorem _root_.CFSG.StandardType.SporadicShape.gk1_isComponentOf_map_mulEquiv {H H' : Type*} [Group H] [Group H'] (φ : H ≃* H')
+    {K C : Subgroup H} (h : IsComponentOf K C) :
+    IsComponentOf (K.map φ.toMonoidHom) (C.map φ.toMonoidHom) := by
+  obtain ⟨hKC, hs, hq⟩ := h
+  refine ⟨Subgroup.map_mono hKC, IsSubnormal.map φ.toMonoidHom hs, ?_⟩
+  rw [CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native] at hq ⊢
+  exact (CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_congr
+    (K.equivMapOfInjective φ.toMonoidHom φ.injective)).1 hq
+
+end CFSG.StandardType
+
+namespace CFSG.ComponentClassification.OddSelector
+open Subgroup
+open CFSG.LocalAnalysis.ComponentInitial
+variable {k : Type} [Field k] [Finite k]
+
+omit [Finite k] in
+public theorem eq_top_of_isComponent_quasisimple {X : Type*} [Group X] (hX : CFSG.IsQuasisimple X)
+    {B : Subgroup X} (hB : CFSG.IsComponent B) : B = ⊤ := by
+  rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hX hB.2 with h | h
+  · exact h
+  · exfalso
+    have : Nontrivial B := CFSG.LocalCores.isQuasisimple_nontrivial hB.1
+    have hcomm : ∀ a b : B, a * b = b * a := fun a b => Subtype.ext
+      (mem_center_iff.1 (h a.2) b).symm
+    have : Group.IsPerfect B := hB.1.1
+    exact Group.IsPerfect.not_isSolvable B (Group.isSolvable_of_comm hcomm)
+
+end CFSG.ComponentClassification.OddSelector
+
+namespace CFSG.ComponentClassification.HarrisLit.T1.SporRow
+open CFSG
+open Subgroup
+
+public theorem isComponentOf_map {S : Type*} [Group S] {t : S}
+    {B : Subgroup ↥(centralizer ({t} : Set S))} (hB : IsComponent B) :
+    Assembly.IsComponentOf (B.map (centralizer ({t} : Set S)).subtype)
+      (centralizer ({t} : Set S)) := by
+  rw [LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf
+    (map_subtype_le B)]
+  have h : (B.map (centralizer ({t} : Set S)).subtype).subgroupOf (centralizer ({t} : Set S)) =
+      B := Subgroup.comap_map_eq_self_of_injective (centralizer ({t} : Set S)).subtype_injective B
+  rw [h]
+  exact hB
+
+end CFSG.ComponentClassification.HarrisLit.T1.SporRow
+
+namespace CFSG.ComponentClassification.SolMax.FiveCat.Spor
+
+public theorem isComponentOf_map_subtype {M : Type*} [Group M] {K : Subgroup M} {B : Subgroup ↥K}
+    (hB : IsComponent B) : Assembly.IsComponentOf (B.map K.subtype) K := by
+  refine (LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf
+    (Subgroup.map_subtype_le B)).mpr ?_
+  have h : (B.map K.subtype).subgroupOf K = B :=
+    Subgroup.comap_map_eq_self_of_injective K.subtype_injective B
+  rw [h]
+  exact hB
+
+end CFSG.ComponentClassification.SolMax.FiveCat.Spor

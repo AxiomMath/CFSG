@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.VolIC113d1
 public import CFSG.Quasithin.Vol2.Ch4Sec3C64Coord
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L246C123CentralZero
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Shared.Quasithin.EmptyFaithful.S1469Inputs
 
 public section
 
@@ -17,24 +18,12 @@ namespace Gold14610
 
 variable {G : Type} [Group G]
 
-theorem wOf1469_eq_blockU [Finite G] {K : Subgroup G} (hK : IsShort2 K) :
-    wOf1469 K = blockU K := by
-  have hUQ : blockU K ≤ blockQ K ⊓ Subgroup.centralizer (blockQ K : Set G) := hK.2.2.1.1
-  apply le_antisymm
-  · have hA : omegaOneCenterOf (pCoreOf 2 K) ≤ pCoreOf 2 K :=
-      (Subgroup.closure_le _).mpr (fun _ hx => hx.1.1)
-    exact Subgroup.commutator_mono hA le_rfl
-  · have hUA : blockU K ≤ omegaOneCenterOf (pCoreOf 2 K) := fun x hx =>
-      Subgroup.subset_closure ⟨hUQ hx, hK.2.2.1.2 x hx⟩
-    calc blockU K = ⁅blockU K, K⁆ := (C1.commutator_blockU hK).symm
-      _ ≤ ⁅omegaOneCenterOf (pCoreOf 2 K), K⁆ := Subgroup.commutator_mono hUA le_rfl
-
 variable [Finite G]
 
 theorem card_blockU_alt6 {K : Subgroup G} (hA : IsAltBlockType K 6) :
     Nat.card (blockU K) = 2 ^ 4 ∨ Nat.card (blockU K) = 2 ^ 5 := by
   obtain ⟨hsh, α, hα⟩ := hA
-  have : IsMulCommutative ↥(blockU K) := VolI.isMulCommutative_blockU hsh
+  have : IsMulCommutative ↥(blockU K) := ModC.isMulCommutative_blockU hsh
   have h1 := (VolI.Cover6.ofBlock hsh α hα).card_eq
   have h2 := (VolI.Cover6.ofBlock hsh α hα).card_Z_le
   have h3 : 0 < Nat.card (VolI.Cover6.ofBlock hsh α hα).Z := Nat.card_pos

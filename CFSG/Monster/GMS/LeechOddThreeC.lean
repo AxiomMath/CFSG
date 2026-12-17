@@ -2,6 +2,8 @@ module
 
 public import CFSG.Monster.GMS.LeechOddSetup
 public import CFSG.Monster.GMS.Facts.Section4Coh
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -28,7 +30,7 @@ theorem threeC_isConj
   have hconj : IsConj t (h * t * h⁻¹) := isConj_iff.2 ⟨h, rfl⟩
   have ht₁H : h * t * h⁻¹ ∈ Subgroup.centralizer ({b} : Set G) ⊓
       Subgroup.centralizer ({x} : Set G) := mul_mem (mul_mem hh ht) (inv_mem hh)
-  have ht₁2 : orderOf (h * t * h⁻¹) = 2 := by rw [orderOf_conj_eq]; exact ht2
+  have ht₁2 : orderOf (h * t * h⁻¹) = 2 := by rw [orderOf_conj_aux]; exact ht2
   refine IsConj.trans ?_ hconj.symm
   by_cases hQ : h * t * h⁻¹ ∈ leechQ w
   · rcases orderOf_eq_two_mem_leechQ I.sls I.tableV I.leech hG hwB hQ ht₁2 with h1 | h1 | h1

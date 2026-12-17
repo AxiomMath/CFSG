@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.SecondPointPSL2
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.SmallRankOneLinTwo
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -76,9 +77,9 @@ theorem normalizerThreeLines_of_equiv {p : ℕ} [Fact p.Prime] {Q K : Type} [Gro
   obtain ⟨n₁, hn₁, n₂, hn₂, h1, h2, h3⟩ := h (Sylow.mapSurjective (f := e.toMonoidHom) e.surjective S)
     (e t) (by rw [hS]; exact ⟨t, ht, rfl⟩) (by simpa using ht1)
   refine ⟨e.symm n₁, ?_, e.symm n₂, ?_, fun heq => h1 ?_, fun heq => h2 ?_, fun heq => h3 ?_⟩
-  · rw [← psl2_mem_normalizer_map e, MulEquiv.apply_symm_apply]
+  · rw [← mem_normalizer_map_mulEquiv e, MulEquiv.apply_symm_apply]
     rwa [hS] at hn₁
-  · rw [← psl2_mem_normalizer_map e, MulEquiv.apply_symm_apply]
+  · rw [← mem_normalizer_map_mulEquiv e, MulEquiv.apply_symm_apply]
     rwa [hS] at hn₂
   · have h' := congrArg (Subgroup.map e.toMonoidHom) heq
     rw [MonoidHom.map_zpowers, MonoidHom.map_zpowers] at h'

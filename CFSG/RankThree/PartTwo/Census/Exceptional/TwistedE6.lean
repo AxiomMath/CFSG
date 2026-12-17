@@ -8,6 +8,7 @@ import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.LieType
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.GraphTwisted
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.AmbientGroup
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Frobenius
 
 public section
 
@@ -103,7 +104,7 @@ theorem frob_mem_quadField (c : quadField d) :
 @[expose] noncomputable def quadFrob : quadField d →+* quadField d :=
   ((d.1.frobeniusEquiv : d.1.Closure →+* d.1.Closure).comp (quadField d).subtype).codRestrict
     (quadField d) fun c => by
-      rw [RingHom.comp_apply, RingEquiv.coe_toRingHom, ValidLieTypeIndex.frobeniusEquiv_apply]
+      rw [RingHom.comp_apply, RingHom.coe_coe, ValidLieTypeIndex.frobeniusEquiv_apply]
       exact frob_mem_quadField d c
 
 theorem coe_quadFrob (c : quadField d) :
@@ -160,18 +161,9 @@ theorem te6Ambient_injective : Function.Injective (te6Ambient d) := by
   exact dblHom_injective _ (TauCeti.GeneralLinear.IntegralPointsPresentation.map_injective _ _
     (f := (quadField d).subtype) Subtype.val_injective h)
 
-theorem graphPermE6_eq' (i : Fin 6) : graphPermE6 i = TwistTag.E6.perm i := by
-  fin_cases i
-  · rw [show ((fun i => i) ⟨0, by decide⟩ : Fin 6) = 0 from rfl, graphPermE6_apply_zero]; rfl
-  · rw [show ((fun i => i) ⟨1, by decide⟩ : Fin 6) = 1 from rfl, graphPermE6_apply_one]; rfl
-  · rw [show ((fun i => i) ⟨2, by decide⟩ : Fin 6) = 2 from rfl, graphPermE6_apply_two]; rfl
-  · rw [show ((fun i => i) ⟨3, by decide⟩ : Fin 6) = 3 from rfl, graphPermE6_apply_three]; rfl
-  · rw [show ((fun i => i) ⟨4, by decide⟩ : Fin 6) = 4 from rfl, graphPermE6_apply_four]; rfl
-  · rw [show ((fun i => i) ⟨5, by decide⟩ : Fin 6) = 5 from rfl, graphPermE6_apply_five]; rfl
-
 theorem graphPermE6_cast (i : Fin (Tag.rank .E6)) :
     graphPermE6 (Fin.cast rank_E6 i) = Fin.cast rank_E6 (rhoPerm i) :=
-  graphPermE6_eq' _
+  TauCetiBridge.Twisted.graphPermE6_eq _
 
 theorem steinberg_rootSubgroupPoints (k : Fin 6 ⊕ Fin 6) (c : d.1.Closure) :
     d.steinberg (E6DoubledMinuscule.rootSubgroupPoints k d.1.Closure (Multiplicative.ofAdd c)) =
@@ -269,7 +261,7 @@ theorem four_le_twoLocalOddRank_twistedE6Index [Finite (FixedPointCandidate d.st
         (fun g hg => mem_center_of_toQuot_eq_one (te6Embed_injective d) hC hg) hinj
         (ringChar_fixedField_eq_two hq) htt ht3 ht2)
   · exact four_le_twoLocalOddRank_of_four_commuting_SL2 (K := d.1.fixedField)
-      (by rw [fintype_card_fixedField]; exact hq)
+      (by rw [card_fixedField_eq]; exact hq)
       (fun i => (toQuot (te6Embed d) hC).comp (te6SL2 (quadFrob d) (quadIncl d) hj i)) hinj hcomm
 
 end Rank

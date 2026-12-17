@@ -177,8 +177,8 @@ private theorem phi_conj_lower (hc : Ctx M Q Z B) {k : G}
     show k * (u * w * u⁻¹) * k⁻¹ = k * u * k⁻¹ * (k * w * k⁻¹) * (k * u * k⁻¹)⁻¹
     group)
   have e3 := hk ⟨_, hv⟩ ⟨_, hv'⟩ rfl
-  rw [hus, Timmesfeld.ARS.NaturalModule.lowerElt_mulVec, hw] at e1
-  rw [hs', Timmesfeld.ARS.NaturalModule.lowerElt_mulVec, hk w ⟨_, hw'⟩ rfl, hw] at e2
+  rw [hus, Timmesfeld.Bridge.Higman.lowerElt_mulVec, hw] at e1
+  rw [hs', Timmesfeld.Bridge.Higman.lowerElt_mulVec, hk w ⟨_, hw'⟩ rfl, hw] at e2
   rw [e1, e2] at e3
   have h1 : s' = β * s := by
     have := congrFun e3 1

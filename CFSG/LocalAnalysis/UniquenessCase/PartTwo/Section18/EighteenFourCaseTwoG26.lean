@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenFourCaseTwoDelta
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenFourCaseThree
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section18.EighteenFourCaseTwo
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -19,7 +20,7 @@ theorem A5Data18.component_le_Opp_five {D : Data G} {V₀ V L J : Subgroup G}
     (c : A5Data18 D V₀ V L) (hJ : J ∈ calC D.M) : J ≤ Opp 5 D.M := by
   have hJM : J ≤ D.M := s13_le_of_mem_calC hJ
   have hJperf : ⁅J, J⁆ = J := hJ.2.1
-  have hJcomp : CFSG.IsComponent (barImage D.M J) := s13_barImage_isComponent hJ
+  have hJcomp : CFSG.IsComponent (barImage D.M J) := UC22.uc22p22l_barImage_isComponent hJ
   have hJleO : J ≤ oTwoEOf D.M := by
     intro x hx
     have hxM : x ∈ D.M := hJM hx
@@ -99,11 +100,11 @@ theorem A5Config18.gap_18_4_ii_G26 (c : A5Config18 D V₀ V L K)
     CFSG.RankThree.PartOne.pElementSubgroup 5 (⊤ : Subgroup (Bar2 D.M))
   let φ : Bar2 D.M →* MulAut W :=
     (barSub (⊥ : Subgroup G) V hV D.M).subtype.comp (bar2ActTilHom hV hMS h2M)
-  have hXbar : barSub ⊥ V hV X0 = Xb := s16c7_barSub_sup ⊥ V hV hLstab hKstab
+  have hXbar : barSub ⊥ V hV X0 = Xb := s16h_uelem_barSub_sup ⊥ V hV hLstab hKstab
   have hlayerQ : layer ≤ Q := by
     have hL := c.pair.data.barImage_le_pElementSubgroup c.pair.mem_calC_L
     have hK := c.pair.data.barImage_le_pElementSubgroup c.pair.mem_calC
-    calc layer = barImage D.M L ⊔ barImage D.M K := s13_barImage_sup hLM hKM
+    calc layer = barImage D.M L ⊔ barImage D.M K := UC22.u4x_barImage_sup hLM hKM
       _ ≤ Q := sup_le hL hK
   have hφmk : ∀ (x : ↥D.M) (hgs : (x : G) ∈ stabTil ⊥ V),
       φ (QuotientGroup.mk' (CFSG.pCore 2 ↥D.M) x) =
@@ -142,7 +143,7 @@ theorem A5Config18.gap_18_4_ii_G26 (c : A5Config18 D V₀ V L K)
       Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.2 hgK), ?_⟩
     rw [hφmk ⟨(g : G), hgM⟩ (hMS hgM)]
     exact hgact
-  have hlayerEq : layer = barImage D.M L ⊔ barImage D.M K := s13_barImage_sup hLM hKM
+  have hlayerEq : layer = barImage D.M L ⊔ barImage D.M K := UC22.u4x_barImage_sup hLM hKM
   have hXle : Xb ≤ layer.map φ := by
     refine sup_le ?_ ?_
     · intro x hx
@@ -164,7 +165,7 @@ theorem A5Config18.gap_18_4_ii_G26 (c : A5Config18 D V₀ V L K)
   have hKbarAlt : IsAlt ↥(barSub ⊥ V hV K) 5 :=
     isAlt_barSub_of_isAlt_bar2 hp125 c.pair.mem_calC c.barSubK c.pair.alt_K
   have hAzL : Subgroup.center ↥(barSub ⊥ V hV L) = ⊥ :=
-    CFSG.ABGLocalTools.center_eq_bot_of_mulEquiv hLbarAlt.some
+    GorensteinWalter.center_eq_bot_of_mulEquiv hLbarAlt.some
       (alternatingGroup.center_eq_bot (by norm_num))
   have hdisjBar : barSub ⊥ V hV L ⊓ barSub ⊥ V hV K = ⊥ := by
     refine eq_bot_iff.mpr ?_
@@ -259,7 +260,7 @@ theorem A5Config18.gap_18_4_ii_G26 (c : A5Config18 D V₀ V L K)
   have hkerLayer : ∀ q ∈ layer, φ q = 1 → q = 1 := by
     intro q hq hq1
     have hq' : q ∈ barImage D.M L ⊔ barImage D.M K := by
-      rw [← s13_barImage_sup hLM hKM]
+      rw [← UC22.u4x_barImage_sup hLM hKM]
       exact hq
     let eprod := CFSG.Quasithin.Vol2.Ch10.SecE.prodEquivSup hcommLayer hdisjLayer
     let p : ↥(barImage D.M L) × ↥(barImage D.M K) := eprod.symm ⟨q, hq'⟩
@@ -350,7 +351,7 @@ theorem A5Config18.gap_18_4_ii_G26 (c : A5Config18 D V₀ V L K)
   have ht2 : t ^ 2 = 1 := by
     rw [← htord]
     exact pow_orderOf_eq_one t
-  have hKinst := hK1 W (s15_Infra_vtil_sq_eq_one (⊥ : Subgroup G) V hV) Xb
+  have hKinst := hK1 W (s15_LP_vtil_sq_eq_one (⊥ : Subgroup G) V hV) Xb
     (Subgroup.normalizer (Xb : Set (MulAut W))) Subgroup.le_normalizer le_rfl hX hsum
     t (hMbarN ht) htne ht2 htquot
   obtain ⟨y, hyord⟩ := exists_prime_orderOf_dvd_card'

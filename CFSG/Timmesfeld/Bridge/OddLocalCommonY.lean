@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Timmesfeld.Bridge.OddLocalCommonBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -90,7 +92,7 @@ theorem exists_sylow_of_commute [Finite G] {a b c : G} (ha : a * a = 1) (hb : b 
   have h2 : ∀ u ∈ ({a, b, c} : Set G), u * u = 1 := by
     rintro u (rfl | rfl | rfl) <;> assumption
   have hP : IsPGroup 2 (Subgroup.closure ({a, b, c} : Set G)) :=
-    isPGroup_two_of_mul_self fun g hg => mul_self_eq_one_of_mem_closure hpair h2 hg
+    isPGroup_of_mul_self fun g hg => mul_self_eq_one_of_mem_closure hpair h2 hg
   obtain ⟨S, hS⟩ := hP.exists_le_sylow
   exact ⟨S, hS (Subgroup.subset_closure (by simp)), hS (Subgroup.subset_closure (by simp)),
     hS (Subgroup.subset_closure (by simp))⟩
@@ -257,10 +259,10 @@ theorem exists_yData (hn1 : 1 < n) (h14 : OddTranspThirdKind) (h16 : OddTranspZS
     have hz'2 : z' * z' = 1 := Subtype.ext hzz
     have hle : Subgroup.zpowers z' ≤ Subgroup.center Y := Subgroup.zpowers_le.mpr hz'c
     have hP' : IsPGroup 2 (Subgroup.zpowers z') := by
-      refine isPGroup_two_of_mul_self fun g hg => ?_
+      refine isPGroup_of_mul_self fun g hg => ?_
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hg
       rw [← zpow_add, ← two_mul, zpow_mul, zpow_two, hz'2, one_zpow]
-    exact CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup (Subgroup.normal_of_le_center hle)
+    exact Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup (Subgroup.normal_of_le_center hle)
       hP' (Subgroup.mem_zpowers z')
   have hz'1 : z' ≠ 1 := fun h => hz1 (congrArg Subtype.val h)
   set d' : Y := ⟨d, mem_yGroup_of_mem hd hdS⟩ with hd'

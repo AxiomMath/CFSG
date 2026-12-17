@@ -28,7 +28,7 @@ theorem exists_isElemAbelian_card_nine_le_centralizer
     exact ⟨E, hEQ.trans hQ.le, fun g hg => by
       rw [Subgroup.mem_centralizer_iff]
       intro y hy
-      exact (((CFSG.GH74.Uniqueness.SU.SU1.isElemAbelian_iff).mp hEea).1 g hg y
+      exact (((EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff).mp hEea).1 g hg y
         (hYE hy)).symm, hEea, by rw [hEcard]; norm_num⟩
   · obtain ⟨E, hEinf, hEea, hEcard⟩ :=
       CFSG.GH74.Uniqueness.SU.SU1.exists_isElemAbelian_of_le_pRank (p := 3) (k := 2)

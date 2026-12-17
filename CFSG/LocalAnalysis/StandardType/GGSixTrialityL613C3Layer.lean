@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixTrialityL613C3Levi
+import CFSG.Init.Data.Fin.Basic
 
 public section
 

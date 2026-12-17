@@ -1,6 +1,8 @@
 module
 
 public import CFSG.OddTranspositions.PartFour.ThirteenListThreeFischerFi23
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -24,18 +26,18 @@ theorem exists_local_product_embedding :
   have hτ : Function.Injective τ := by
     rw [injective_iff_map_eq_one]
     intro a ha
-    rcases z2_cases a with rfl | rfl
+    rcases zmodTwo_cases a with rfl | rfl
     · rfl
     · exact (tR_ne_one (by simpa only [τ, z2Hom_ofAdd_one] using ha)).elim
   have hcomm : ∀ a x, Commute (τ a) (fromFi23 x) := by
     intro a x
-    rcases z2_cases a with rfl | rfl
+    rcases zmodTwo_cases a with rfl | rfl
     · simp
     · rw [show τ (Multiplicative.ofAdd 1) = tR from z2Hom_ofAdd_one .., fromFi23_apply]
       exact (commute_tR_of_mem_MR (fi23EquivJMR.symm x).2).symm
   have hτrange : τ.range ≤ Subgroup.zpowers tR := by
     rintro _ ⟨a, rfl⟩
-    rcases z2_cases a with rfl | rfl
+    rcases zmodTwo_cases a with rfl | rfl
     · exact Subgroup.one_mem _
     · change tR ∈ Subgroup.zpowers tR
       exact Subgroup.mem_zpowers _

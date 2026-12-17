@@ -33,12 +33,12 @@ theorem R_le_centralizer (M : QPlusModel K σ) {β : Fin Tag.G2.rank → ℤ} (h
     M.R β ≤ M.gamma ⊓ Subgroup.centralizer {rootDiagUnit .G2 a} := by
   have hβ' : β ∈ rootCharKernel a := ⟨hβ, ha⟩
   have hnβ : -β ∈ rootCharKernel a :=
-    ⟨IsRoot.neg hβ, by rw [rootChar_neg_eq_inv, ha, inv_one]⟩
+    ⟨IsRoot.neg hβ, by rw [ClassicalInvolution.ModelFacts.twistedE6_rootChar_neg, ha, inv_one]⟩
   have hle : rootRankOneGroup .G2 K₂ β ≤ toralCentralizer .G2 K₂ a := by
     rw [(exceptional_Lang_root_rank_one_torus_transport .G2 K₂ hβ).1]
     exact sup_le
-      ((rootSubgroup_le_rootSpan hβ').trans (rootSpan_rootCharKernel_le_toralCentralizer a))
-      ((rootSubgroup_le_rootSpan hnβ).trans (rootSpan_rootCharKernel_le_toralCentralizer a))
+      ((Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hβ').trans (rootSpan_rootCharKernel_le_toralCentralizer a))
+      ((Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hnβ).trans (rootSpan_rootCharKernel_le_toralCentralizer a))
   exact fun x hx => ⟨hx.2, (hle hx.1).2⟩
 
 theorem rootReflection_smul_eq_refl (L : Type) [Field L] {α δ : Fin Tag.G2.rank → ℤ}

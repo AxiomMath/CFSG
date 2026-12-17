@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommSpHat
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81ParabCommLinTransferS3
 import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockLinData
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.RootSp2
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_4
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 
@@ -61,7 +65,7 @@ theorem cutHom_resLevi (hmax : ∀ c ∈ I, c ≤ t) {b : ℕ} (hb : b ∈ I) (c
 include hI in
 theorem resHom_resLevi (htI : t ∈ I) (hmax : ∀ c ∈ I, c ≤ t) (c : StatedSp (r - t) K) :
     spFlagResHom hI htI (resLevi hI hmax c) = c :=
-  resHom_resEmb hI htI hmax c
+  LeviBlock.spFlagResHom_resEmb hI htI hmax c
 
 variable (htI : t ∈ I) (hmax : ∀ c ∈ I, c ≤ t)
 
@@ -113,7 +117,7 @@ theorem spResBlock_cases (m : ℕ) :
       Nonempty (↥(spResBlock K m) ≃* Equiv.Perm (Fin 3)) := by
   classical
   rcases Nat.eq_zero_or_pos m with rfl | hm
-  · have := subsingleton_statedSp_zero (K := K)
+  · have := WeakClosure81.wc85s0_subsingleton_statedSp_zero (K := K)
     exact Or.inl inferInstance
   by_cases hs : m = 1 ∧ Nat.card K = 2
   · obtain ⟨rfl, hK⟩ := hs
@@ -175,7 +179,7 @@ theorem toHat_cutLevi_mem_wSup {b : ℕ} (hb : b ∈ I)
       refine ⟨s', ?_⟩
       simp only [hψ, MonoidHom.comp_apply]
       rw [leviHom_conj_cut hI₀ htI hmax hb q, hs']
-    have h := range_le_wSup (CFSG.AGLEmbedding.pCore_quotient_pCore_eq_bot' (X := ↥P) 2)
+    have h := range_le_wSup (Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot (G := ↥P) 2)
       (MonoidHom.id (Matrix.SpecialLinearGroup (Fin (b - spFlagPrev I b)) K))
       Function.surjective_id (C.toHat.comp ψ) (by rw [MonoidHom.ker_id]; exact bot_le) hnorm
       (isQuasisimple_or_perm_three hk (MulEquiv.refl _))
@@ -202,7 +206,7 @@ theorem toHat_resLevi_mem_wSup {c : StatedSp (r - t) K} (hc : c ∈ spResBlock K
         (spResBlock_normal (K := K) (r - t)).conj_mem _ d.2 _⟩, ?_⟩
       simp only [hψ, MonoidHom.comp_apply, Subgroup.coe_subtype]
       rw [leviHom_conj_res hI₀ htI hmax]
-    have h := range_le_wSup (CFSG.AGLEmbedding.pCore_quotient_pCore_eq_bot' (X := ↥P) 2)
+    have h := range_le_wSup (Quasithin.SteinbergBS.pCore_quotient_pCore_eq_bot (G := ↥P) 2)
       (MonoidHom.id ↥(spResBlock K (r - t))) Function.surjective_id (C.toHat.comp ψ)
       (by rw [MonoidHom.ker_id]; exact bot_le) hnorm hS
     exact h ⟨⟨c, hc⟩, rfl⟩

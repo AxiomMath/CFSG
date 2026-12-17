@@ -23,19 +23,6 @@ theorem isSec_zZero {X P Z : Subgroup G} (h : PushHyp X P Z) : IsSec X (zZero X 
     have := h.elemAbelian.2 x hx
     rw [this]; exact (zZero X Z).one_mem
 
-theorem eq_one_of_odd_orderOf_of_mem_pCoreOf {X : Subgroup G} {x : G} (hx : x ∈ pCoreOf 2 X)
-    (hodd : Odd (orderOf x)) : x = 1 := by
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 X))
-    ⟨x, hx⟩
-  rw [Subgroup.orderOf_mk] at hk
-  rw [hk] at hodd
-  have : k = 0 := by
-    by_contra hk0
-    have : Even (2 ^ k) := (Nat.even_pow.mpr ⟨even_two, hk0⟩)
-    exact (Nat.not_even_iff_odd.mpr hodd) this
-  rw [this, pow_zero, orderOf_eq_one_iff] at hk
-  exact hk
-
 theorem eq_one_of_odd_of_acts_trivially {X P Z : Subgroup G} (h : PushHyp X P Z) {x : G}
     (hxX : x ∈ X) (hx : Odd (orderOf x))
     (hact : ∀ z ∈ Z, x * z * x⁻¹ * z⁻¹ ∈ zZero X Z) : x = 1 := by
@@ -67,7 +54,7 @@ theorem eq_one_of_odd_of_acts_trivially {X P Z : Subgroup G} (h : PushHyp X P Z)
     rw [Subgroup.mem_bot] at this
     calc z * x = (x * z * x⁻¹ * z⁻¹) * (z * x) := by rw [this, one_mul]
       _ = x * z := by group
-  exact eq_one_of_odd_orderOf_of_mem_pCoreOf (h.mem_core_of_centralizes hxX hcen) hx
+  exact Setting1422.eq_one_of_odd_of_mem_pCoreOf (h.mem_core_of_centralizes hxX hcen) hx
 
 
 theorem mem_ker_conjHom_iff {X P Z : Subgroup G} (h : PushHyp X P Z) (g : ↥X) :
@@ -153,29 +140,6 @@ theorem exists_hom_sl2 {Γ : Type*} [Group Γ] {F : Type*} [Field F]
     rw [map_mul, ← hA, ← hA, ← hA, map_mul]
 
 
-omit [Finite G] in
-theorem mem_centralizer_subgroupOf_iff {B X : Subgroup G} (hBX : B ≤ X) (x : ↥X) :
-    x ∈ Subgroup.centralizer ((B.subgroupOf X : Subgroup X) : Set X) ↔
-      (x : G) ∈ Subgroup.centralizer (B : Set G) := by
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h b hb
-    exact congrArg Subtype.val (h ⟨b, hBX hb⟩ hb)
-  · intro h b hb
-    exact Subtype.ext (h b hb)
-
-omit [Finite G] in
-theorem isSylowTwoOf_top_subgroupOf {X P : Subgroup G} (hP : IsSylowTwoOf P X) :
-    IsSylowTwoOf (P.subgroupOf X) (⊤ : Subgroup ↥X) := by
-  refine ⟨le_top, hP.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hP.1).symm, ?_⟩
-  show ¬ 2 ∣ (P.subgroupOf X).relIndex ⊤
-  rw [Subgroup.relIndex_top_right]
-  exact hP.2.2
-
-omit [Finite G] in
-theorem isElemAbelian_subgroupOf {X Z : Subgroup G} (hZ : IsElemAbelian 2 Z) :
-    IsElemAbelian 2 (Z.subgroupOf X) := CFSG.Open.IsElemAbelian.subgroupOf hZ X
-
 theorem mem_centralizer_oddOrder_iff {X : Subgroup G} (v : ↥X) :
     v ∈ Subgroup.centralizer
       ((CFSG.QuasithinUnique.Setup.oddOrderSubgroup (⊤ : Subgroup ↥X) : Subgroup ↥X) : Set ↥X) ↔
@@ -229,9 +193,9 @@ theorem baumannC_of_coords {X P Z : Subgroup G} (h : PushHyp X P Z) (hP : P ≠ 
   have hβ : ∀ v : ↥(Z.subgroupOf X),
       β v = c (hs.proj ⟨(v : ↥X).1, Subgroup.mem_subgroupOf.mp v.2⟩) := fun v => rfl
   obtain ⟨ρ, -, hset⟩ := exists_natQuotSetting_of_sl2' (R := P.subgroupOf X) (M := M)
-    (V := Z.subgroupOf X) (isSylowTwoOf_top_subgroupOf h.sylow)
+    (V := Z.subgroupOf X) (isSylowTwoOf_top_subgroupOf' h.sylow)
     (not_normal_subgroupOf hP hPX hnc) hRM hlt hmax
-    (isElemAbelian_subgroupOf h.elemAbelian)
+    (RankThree.GF2n.Stroth80.recog_isElemAbelian_subgroupOf h.elemAbelian)
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hZX).mpr h.normal)
     α hαs (by
       ext g

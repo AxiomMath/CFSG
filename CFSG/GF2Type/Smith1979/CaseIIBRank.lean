@@ -3,6 +3,8 @@ module
 public import CFSG.GF2Type.Smith1979.CaseIIBAlt
 public import CFSG.GF2Type.Smith1979.CaseIIBCtx
 public import Mathlib.FieldTheory.Finiteness
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
 
 public section
 
@@ -28,10 +30,6 @@ theorem Ctx.nonempty_aux (C : Ctx q a E L) : Nonempty (Aux q a E) := by
   obtain ⟨b, hb⟩ := C.exists_partner
   exact ⟨⟨F.projection E hF.symm, b, fun e he => Submodule.projection_apply_of_mem_right _ he,
     Submodule.sub_projection_mem hF.symm, hb⟩⟩
-
-private theorem zmod2_cases' (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
 
 namespace Aux
 
@@ -96,7 +94,7 @@ end Aux
   zero_mem' := ⟨1, one_mem L, X.vec_one⟩
   smul_mem' := by
     rintro c _ ⟨s, hs, rfl⟩
-    rcases zmod2_cases' c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · exact ⟨1, one_mem L, by rw [zero_smul]; exact X.vec_one⟩
     · exact ⟨s, hs, by rw [one_smul]⟩
 
@@ -198,7 +196,7 @@ theorem Tfun_add₁ (C : Ctx q a E L) (X : Aux q a E) (w₁ w₁' w₂ w₃ : Ws
 omit [FiniteDimensional (ZMod 2) V] in
 theorem Tfun_smul₁ (C : Ctx q a E L) (X : Aux q a E) (c : ZMod 2) (w₁ w₂ w₃ : Wsp C X) :
     Tfun C X (c • w₁) w₂ w₃ = c • Tfun C X w₁ w₂ w₃ := by
-  rcases zmod2_cases' c with rfl | rfl
+  rcases zmod2_cases c with rfl | rfl
   · simp [Tfun, Sv_zero]
   · simp
 
@@ -265,7 +263,7 @@ theorem Tform_self₂ (C : Ctx q a E L) (X : Aux q a E) (x y : Wsp C X) : Tform 
   have hy : (y : V) ∈ Asp q a := Wsp_le_A C X y.2
   have hE : s y - y ∈ E := C.sub_A s hs y (mem_Asp.mp hy)
   have h1 : q (s y - y) = polar q (y : V) (s y - y) := by
-    rw [polar_sub_right, polar_self_eq_zero, sub_zero, polar_comm q (y : V) (s y),
+    rw [polar_sub_right, polar_self_zmod, sub_zero, polar_comm q (y : V) (s y),
       ZModModule.sub_eq_add, QuadraticMap.map_add q (s y) y, C.q_apply s hs y,
       ZModModule.add_self, zero_add]
   rw [← h1]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec19.SimsSolEvenEightP
 public import CFSG.LargeExtraspecial.S9FiveB
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -86,7 +87,7 @@ theorem Q0_le_Q (I : Finset (Fin 8)) : Q0 D I ≤ CFSG.Open.pCoreOf 2 M := fun _
 
 theorem x_mem_Q0 {x : G} (hx : x ∈ CFSG.Open.pCoreOf 2 M) {I : Finset (Fin 8)}
     (hI : I.card = 4) (hπ : Multiplicative.toAdd (D.piQ ⟨x, hx⟩) = barInd I) : x ∈ Q0 D I :=
-  ⟨hx, hπ ▸ barInd_mem_qbar0 hI (card_compl_eight hI)⟩
+  ⟨hx, hπ ▸ barInd_mem_qbar0 hI (card_compl_four hI)⟩
 
 theorem Q0_le_of_normalized (hrbot : Rc X = ⊥) {x : G} (hx : x ∈ CFSG.Open.pCoreOf 2 M)
     {I : Finset (Fin 8)} (hI : I.card = 4)
@@ -163,7 +164,7 @@ theorem normalizer_le_M_of_Q0_le (hR : Nat.card ↥(Rc X) ≤ 2) {x : G}
     (hπ : Multiplicative.toAdd (D.piQ ⟨x, hx⟩) = barInd I) {Y : Subgroup G}
     (hYQ : Y ≤ CFSG.Open.pCoreOf 2 M) (hQ0Y : Q0 D I ≤ Y) :
     Subgroup.normalizer (Y : Set G) ≤ M := by
-  have hIc := card_compl_eight hI
+  have hIc := card_compl_four hI
   have hIe : Even I.card := by rw [hI]; decide
   have hIce : Even Iᶜ.card := by rw [hIc]; decide
   have hx1 : x ≠ 1 := x_ne_one D hx hI (by norm_num) hπ
@@ -247,7 +248,7 @@ theorem commSq_le_Q (hR : Nat.card ↥(Rc X) ≤ 2) {x : G} (hx : x ∈ CFSG.Ope
     {I : Finset (Fin 8)} (hI : I.card = 4)
     (hπ : Multiplicative.toAdd (D.piQ ⟨x, hx⟩) = barInd I) :
     commSq x ≤ CFSG.Open.pCoreOf 2 M := by
-  have hIc := card_compl_eight hI
+  have hIc := card_compl_four hI
   have hPM := P_le_M D hR hx hI hπ
   have hθ : ∀ p ∈ CFSG.Open.pCoreOf 2 (CGOf x), ∀ hpM : p ∈ M, C.θ ⟨p, hpM⟩ ∈ klein8 I :=
     fun p hp hpM => theta_P_le D hR hx hI hπ
@@ -296,7 +297,7 @@ theorem P_inf_Q_le_Q0 (hR : Nat.card ↥(Rc X) ≤ 2) {x : G} (hx : x ∈ CFSG.O
     (hπ : Multiplicative.toAdd (D.piQ ⟨x, hx⟩) = barInd I) (hKM : ¬ CGOf x ≤ M) :
     CFSG.Open.pCoreOf 2 (CGOf x) ⊓ CFSG.Open.pCoreOf 2 M ≤ Q0 D I := by
   classical
-  have hIc := card_compl_eight hI
+  have hIc := card_compl_four hI
   have hIe : Even I.card := by rw [hI]; decide
   have hIce : Even Iᶜ.card := by rw [hIc]; decide
   intro q hq
@@ -364,7 +365,7 @@ theorem Q0_le_P (hR : Nat.card ↥(Rc X) ≤ 2) {x : G} (hx : x ∈ CFSG.Open.pC
     (hπ : Multiplicative.toAdd (D.piQ ⟨x, hx⟩) = barInd I) (hKM : ¬ CGOf x ≤ M) :
     Q0 D I ≤ CFSG.Open.pCoreOf 2 (CGOf x) := by
   classical
-  have hIc := card_compl_eight hI
+  have hIc := card_compl_four hI
   have hIe : Even I.card := by rw [hI]; decide
   have hIce : Even Iᶜ.card := by rw [hIc]; decide
   have hrbot := rc_eq_bot D hR hx hI hπ hKM
@@ -439,7 +440,7 @@ theorem Q0_le_P (hR : Nat.card ↥(Rc X) ≤ 2) {x : G} (hx : x ∈ CFSG.Open.pC
 
 theorem card_Q0 (hrbot : Rc X = ⊥) {I : Finset (Fin 8)} (hI : I.card = 4) :
     Nat.card ↥(Q0 D I) = 2 ^ 5 := by
-  have hIc := card_compl_eight hI
+  have hIc := card_compl_four hI
   have hIe : Even I.card := by rw [hI]; decide
   have hIce : Even Iᶜ.card := by rw [hIc]; decide
   have h := D.card_eq_card_inf_R_mul (Q0_le_Q D I)
@@ -476,7 +477,7 @@ theorem card_P (hR : Nat.card ↥(Rc X) ≤ 2) {x : G} (hx : x ∈ CFSG.Open.pCo
     Nat.card ↥(CFSG.Open.pCoreOf 2 (CGOf x)) = 2 ^ 9 := by
   have h := C.card_eq_card_inf_mul hR (P_le_M D hR hx hI hπ)
   rw [P_inf_Q_eq_Q0 D hR hx hI hπ hKM, theta_P_eq D hR hx hI hπ hKM,
-    card_klein8 hI (card_compl_eight hI), card_Q0 D (rc_eq_bot D hR hx hI hπ hKM) hI] at h
+    card_klein8 hI (card_compl_four hI), card_Q0 D (rc_eq_bot D hR hx hI hπ hKM) hI] at h
   rw [h]
   norm_num
 
@@ -555,7 +556,7 @@ theorem centralizer_le_M_or_extraspecial (hR : Nat.card ↥(Rc X) ≤ 2) {x : G}
     · have : a = xP := Subtype.ext h
       rw [this]
       exact Subgroup.mem_zpowers xP
-  refine LargeExtraspecial.S9.isExtraspecialPGroup_of_center (isPGroup_pCoreOf' _)
+  refine Quasithin.RonanF95.isExtraspecial_of_pairing (LocalAnalysis.UniquenessCase.UC6S846.isPGroup_pCoreOf _)
     (Z := Subgroup.zpowers xP) ?_ ?_ ?_ ?_ ?_ ?_
   · rw [Nat.card_zpowers]
     have : orderOf xP = orderOf x := Subgroup.orderOf_mk x hxP

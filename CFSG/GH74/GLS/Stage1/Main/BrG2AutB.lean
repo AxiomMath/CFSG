@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage1.Main.BrG2AutA
 public import CFSG.GH74.GLS.Stage1.Main.BrTwoClassT
 public import CFSG.GH74.GLS.Stage1.Main.BrTwoClassU
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -44,13 +46,6 @@ theorem congr_phi_apply (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
   show hatEquivSL hodd h5 e (phi K s hs ((hatEquivSL hodd h5 e).symm (e k))) = _
   rw [this, phi_mk]
   rfl
-
-omit [Finite Y] in
-theorem phi_one (K : Subgroup Y) (h : (1 : Y) ∈ normalizer (K : Set Y)) : phi K 1 h = 1 := by
-  ext x
-  obtain ⟨k, rfl⟩ := hatMk_surjective K x
-  rw [phi_mk]
-  simp
 
 omit [Finite Y] in
 theorem phi_pow (K : Subgroup Y) {g : Y} (hg : g ∈ normalizer (K : Set Y)) (m : ℕ) :
@@ -110,7 +105,7 @@ theorem not_inducesInner_of_outer (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card
       simp only [map_mul] at h''
       exact h''
 
-    have h1 := sq_eq_one_of_mem_center_sl2 hcen
+    have h1 := center_mul_self hcen
     have h2 : ((⟨k, hkK⟩ : ↥K) * ⟨k, hkK⟩) * (⟨k, hkK⟩ * ⟨k, hkK⟩) = 1 := by
       apply e.injective
       simp only [map_mul, map_one]
@@ -208,7 +203,7 @@ theorem pglQuot_of_outer {Y : Type} [Group Y] [Finite Y] {K : Subgroup Y} {F : T
     have hγ2 : ∃ m : ℕ, MulAut.congr e' (phi K g hgN) ^ (2 ^ m) = 1 := by
       obtain ⟨m, hm⟩ := hg2
       refine ⟨m, ?_⟩
-      rw [← map_pow, ← phi_pow K hgN, phi_congr K hm (pow_mem hgN _) (one_mem _), phi_one, map_one]
+      rw [← map_pow, ← phi_pow K hgN, phi_congr K hm (pow_mem hgN _) (one_mem _), IVK.Lifted.phi_one_aux, map_one]
     have hr : (gammaOf hodd h3 (MulAut.congr e' (phi K g hgN))).right = 1 := by
       rcases hfix with ⟨n, hn, hv, c, hcK, hco, hgc⟩ | hmod
       · refine field_part_trivial_big hodd h3 hn hv (c := eS ⟨c, hcK⟩) ?_ _ ?_ hγ2
@@ -255,7 +250,7 @@ theorem central_of_card_le_two {Y : Type} [Group Y] [Finite Y] {N B : Subgroup Y
   obtain ⟨hz1, ho1⟩ := hzN n hn hn1
   obtain ⟨hz2, ho2⟩ := hzN _ hbn hb1
   have hmem : n ∈ Subgroup.zpowers (b * n * b⁻¹) := by rw [hz2]; exact hn
-  rcases eq_one_or_of_mem_zpowers_two ho2 hmem with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_two ho2 hmem with h | h
   · exact absurd h hn1
   · exact h.symm
 

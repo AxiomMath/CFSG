@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGKGForkExcNorm
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyExcWeylReflectionOfFixedPoints
 public import CFSG.LieType.Chevalley.LangWeylInvolutionReflections
+import CFSG.Mathlib.Data.Int.ModEq
 
 public section
 
@@ -21,7 +22,7 @@ theorem ggKGEr_zeta_zpow_eq {L : Type} [Field L] {p : ℕ} [NeZero p] {ζ : Lˣ}
     push_cast
     rw [ZMod.natCast_zmod_val]
   have h1 : ζ ^ N = ζ ^ (z.val : ℤ) :=
-    CFSG.RankThree.PartOne.KLR.zpow_eq_zpow_of_modEq hζ.pow_eq_one hmod
+    zpow_eq_zpow_of_modEq hζ.pow_eq_one hmod
   rwa [zpow_natCast] at h1
 
 noncomputable def ggKGEr_tupleOf {τ : Tag} {K : Type} [Field K] {p : ℕ}

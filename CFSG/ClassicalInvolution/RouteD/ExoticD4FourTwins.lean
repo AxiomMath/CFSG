@@ -156,7 +156,7 @@ theorem exists_noncommuting_outer (S : RouteDSetup p f K z)
   obtain ⟨L', hL'⟩ := exists_corr_right hΩ D hsc hS
   refine ⟨L', hout ▸ ⟨hL'.1, hL'.2.2 ▸ Subgroup.map_le_range _ _⟩,
     fun h => hSne (corr_unique_left hperf hL' (h ▸ hR)), fun h => hSnc ?_⟩
-  exact (corr_commutes hΩ hP1 hperf hL' hR).mp (commutes_symm h)
+  exact (corr_commutes hΩ hP1 hperf hL' hR).mp (Commutes.symm h)
 
 omit [Finite G] in
 theorem commutes_of_twin {Ω : Set (Subgroup G)} {N T L : Subgroup G}

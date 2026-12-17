@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.GMS.S365Normal
 public import CFSG.Monster.GMS.S365One
 public import CFSG.Monster.GMS.S365Three
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -26,12 +27,6 @@ variable {G : Type} [Group G] {d₀ : B} {a z₀ : G}
 theorem mem_leechQ_conj_iff' {w w' g₀ : G} (hg₀ : g₀ * w * g₀⁻¹ = w') (x : G) :
     g₀ * x * g₀⁻¹ ∈ leechQ w' ↔ x ∈ leechQ w := by
   rw [← hg₀, mem_leechQ_conj_iff, show g₀⁻¹ * (g₀ * x * g₀⁻¹) * g₀ = x by group]
-
-theorem conj_comm {g₀ x w : G} (h : x * w = w * x) :
-    g₀ * x * g₀⁻¹ * (g₀ * w * g₀⁻¹) = g₀ * w * g₀⁻¹ * (g₀ * x * g₀⁻¹) := by
-  calc g₀ * x * g₀⁻¹ * (g₀ * w * g₀⁻¹) = g₀ * (x * w) * g₀⁻¹ := by group
-    _ = g₀ * (w * x) * g₀⁻¹ := by rw [h]
-    _ = g₀ * w * g₀⁻¹ * (g₀ * x * g₀⁻¹) := by group
 
 theorem conj_of_pivot {x y t x' y' t' w w' g₀ h : G} (hK : IsKlein x y) (hK' : IsKlein x' y')
     (hw : w ∈ cosetSet x y t) (hw' : w' ∈ cosetSet x' y' t') (hg₀ : g₀ * w * g₀⁻¹ = w')
@@ -77,7 +72,7 @@ theorem eightGroupLines_of_four
     obtain ⟨g₀, hg₀⟩ := isConj_iff.1 (hw.symm.trans hw')
     have hy₁C : g₀ * y * g₀⁻¹ ∈ Subgroup.centralizer ({w'} : Set G) := by
       rw [Subgroup.mem_centralizer_singleton_iff, ← hg₀]
-      exact conj_comm hyw
+      exact RankThree.PartTwo.Sec21.FF81.conj_commute hyw
     have hy'C : y' ∈ Subgroup.centralizer ({w'} : Set G) :=
       Subgroup.mem_centralizer_singleton_iff.2 hyw'
     have hxy₁ : g₀ * x * g₀⁻¹ * (g₀ * y * g₀⁻¹) = g₀ * y * g₀⁻¹ * (g₀ * x * g₀⁻¹) := by

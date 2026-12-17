@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5CentBasic
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec3Lemma33Struct
 public import CFSG.LocalAnalysis.OddStandard.Solomon75Sec5BaseF4
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.GLS.Basic
 
 public section
 
@@ -67,7 +69,7 @@ theorem exists_K0_normalizer_inf_ne_bot {s r : X} {Zs : Subgroup X}
       hM₂c.map_conj (Subgroup.le_normalizer hrCs)
     have hEBM₂' : EB ≤ M₂.map (MulAut.conj r).toMonoidHom := fun e he =>
       ⟨e, hEM₂ he, by simp [MulAut.conj_apply, hrEB e he]⟩
-    exact mem_normalizer_of_map_conj_eq
+    exact Stage2.Signalizer.Odd87.mem_normalizer_of_map_conj_eq
       (eq_of_isPCompIn_of_le hM₂'.isPCompIn hM₂c.isPCompIn hEBM₂' hEM₂ hEBq)
   have hcovM : EB.subgroupOf M₂ ⊔ pPrimeCore 2 ↥M₂ = ⊤ := by
     have hEBc : IsDoubleCoverOfAlt (↥EB ⧸ pPrimeCore 2 ↥EB) n :=
@@ -79,13 +81,13 @@ theorem exists_K0_normalizer_inf_ne_bot {s r : X} {Zs : Subgroup X}
     have := pow_orderOf_eq_one r
     rwa [hr2] at this
   have hrOM : r ∈ normalizer (pPrimeCoreOf 2 M₂ : Set X) :=
-    normalizer_le_normalizer_pPrimeCoreOf M₂ hrM₂
+    RankThree.PartTwo.Sec15.Sylow155R1.normalizer_le_normalizer_pPrimeCoreOf_two M₂ hrM₂
   have hEBle : EB ≤ M₂ := hEM₂
   have hrcent : ∀ m ∈ M₂, ⁅m, r⁆ ∈ oddCoreOf M₂ := by
     intro m hm
     have hcov' : EB ⊔ pPrimeCoreOf 2 M₂ = M₂ := (covers_subgroupOf_iff hEBle).1 hcovM
     have hm' : m ∈ pPrimeCoreOf 2 M₂ ⊔ EB := by rw [sup_comm, hcov']; exact hm
-    obtain ⟨o, ho, e, he, rfl⟩ := (CFSG.SignalizerFunctor.Helpers.mem_sup_of_normalizing
+    obtain ⟨o, ho, e, he, rfl⟩ := (mem_sup_of_normalizing
       (pPrimeCoreOf 2 M₂) EB (fun x hx => le_normalizer_oddCoreOf M₂ (hEBle hx)) m).1 hm'
     have hre : r * e = e * r := by
       have := hrEB e he
@@ -123,7 +125,7 @@ theorem exists_K0_normalizer_inf_ne_bot {s r : X} {Zs : Subgroup X}
     simpa [mul_assoc] using this
   have hrE₂ : r ∈ normalizer (E₂ : Set X) :=
     oTwoPrimeOf_normalizes (A := Subgroup.zpowers r) (H := M₂ ⊓ centralizer (Zs : Set X))
-      ((Subgroup.zpowers_le).2 (mem_normalizer_inf hrM₂ hrCZ)) (Subgroup.mem_zpowers r)
+      ((Subgroup.zpowers_le).2 (LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hrM₂ hrCZ)) (Subgroup.mem_zpowers r)
   have hcentE₂ : ∀ b ∈ E₂, ⁅b, r⁆ ∈ oddCoreOf E₂ := by
     intro b hb
     refine inf_oddCoreOf_le hE₂M₂ ⟨?_, hrcent b (hE₂M₂ hb)⟩

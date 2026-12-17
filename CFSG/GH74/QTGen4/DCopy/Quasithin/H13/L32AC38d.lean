@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.H13.L32AC38d
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A74
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GH74.QTGen4.DCopy.Quasithin.H13.StatementsL2
 
 public section
 
@@ -84,7 +86,7 @@ theorem pCoreOf_l1_centralizes_F4 (h1332 : Stmt13_3_2_F4) (h1334 : A6.Stmt13_3_4
     exact secMk_comm_of_commutator_mem (hzfix _ (Subgroup.mem_sup_left hp'))
   have hxX : xt * zt * xt⁻¹ ∈ X :=
     ⟨(Subgroup.mem_normalizer_iff.mp hxVt zt).mp hzX.1,
-      (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer' hxP) zt).mp hzX.2⟩
+      (Subgroup.mem_normalizer_iff.mp (mem_normalizer_centralizer_of_mem_normalizer hxP) zt).mp hzX.2⟩
   have hz1 : zt ≠ 1 := fun h => hzV1 (secMk_eq_one_iff.mp h)
   have hxz1 : xt * zt * xt⁻¹ ≠ 1 := fun h => hz1 (by
     have : zt = xt⁻¹ * (xt * zt * xt⁻¹) * xt := by group

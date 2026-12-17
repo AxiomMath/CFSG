@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.BlockRank
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GenericLayerReductionLift
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.LocalAnalysis.ComponentClassification.Helpers
 
 public section
 
@@ -36,7 +38,7 @@ theorem block_image (C : Subgroup X) [C.Normal] (ρ : X →* W) (hρC : ρ.ker �
     have : Function.Surjective (φ.comp ψρ) := hφ ▸ hψC
     exact Function.Surjective.of_comp this
   refine ⟨φ, hφs, ?_⟩
-  rcases quasisimple_normal_le_center_or_eq_top' hLb (MonoidHom.normal_ker φ) with h | h
+  rcases ClassicalInvolution.Q3.Q3T.normal_le_center_or_eq_top_qs hLb (MonoidHom.normal_ker φ) with h | h
   · exact h
   · exfalso
     apply hnC
@@ -147,7 +149,7 @@ theorem factor_mem_center {L₁ L₂ : Subgroup W} (h₁ : IsComponentOf L₁ �
     refine Subgroup.mem_subgroupOf.mpr ⟨?_, L₁.mul_mem (L₁.mul_mem g.2 x.2) (L₁.inv_mem g.2)⟩
     exact hNn g (Subgroup.mem_sup_left g.2) x (Subgroup.mem_subgroupOf.mp hx).1⟩
   have hle : N₁ ≤ Subgroup.center ↥L₁ := by
-    rcases CFSG.AGLEmbeddingD2.McLaughlin.TightPairAndPureRank.quasisimple_normal_le_center_or_eq_top'
+    rcases ClassicalInvolution.Q3.Q3T.normal_le_center_or_eq_top_qs
       hq hN₁n with h | h
     · exact h
     · exfalso
@@ -222,9 +224,9 @@ theorem eq_one_of_three_pow_of_normal_sup {L₁ L₂ : Subgroup W} (h₁ : IsCom
   have hZa := Subgroup.orderOf_dvd_natCard (L₁ ⊓ Subgroup.centralizer (L₁ : Set W)) ha
   have hZb := Subgroup.orderOf_dvd_natCard (L₂ ⊓ Subgroup.centralizer (L₂ : Set W)) hb
   have hc1 : Nat.card ↥(L₁ ⊓ Subgroup.centralizer (L₁ : Set W)) = Nat.card (Subgroup.center ↥L₁) :=
-    CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.card_inf_centralizer_eq_card_center L₁
+    card_inf_centralizer_eq_card_center L₁
   have hc2 : Nat.card ↥(L₂ ⊓ Subgroup.centralizer (L₂ : Set W)) = Nat.card (Subgroup.center ↥L₂) :=
-    CFSG.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.card_inf_centralizer_eq_card_center L₂
+    card_inf_centralizer_eq_card_center L₂
   rw [hc1] at hZa
   rw [hc2] at hZb
   have hcop : Nat.Coprime (Nat.card (Subgroup.center ↥L₁) * Nat.card (Subgroup.center ↥L₂)) 3 := by

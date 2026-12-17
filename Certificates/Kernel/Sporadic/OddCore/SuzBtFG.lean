@@ -11,7 +11,9 @@ import CFSG.Certificates.Kernel.Spor.PcompFacts
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.IntervalCases
 public import CFSG.Sporadic.Co1.Module.TwoBCert
-public import CFSG.Sporadic.Co1.Module.TwoBCertBase
+import CFSG.Init.Core
+import CFSG.Init.Prelude
+import CFSG.Shared.Sporadic.SuzOddCore.InvCentralizers
 
 public section
 
@@ -46,7 +48,7 @@ theorem kTauB : allN 4 (fun i => Bool.not (allN 16 (fun q => Bool.not (allN 3 (f
 theorem not_allN_not_iff {n : Nat} {f : Nat → Bool} :
     Bool.not (allN n (fun q => Bool.not (f q))) = true ↔ ∃ q < n, f q = true := by
   constructor
-  · exact exists_of_not_allN_not
+  · exact SporSch.CF67K.sylK_exists
   · rintro ⟨q, hq, hf⟩
     cases e : allN n (fun q => Bool.not (f q))
     · rfl
@@ -54,24 +56,15 @@ theorem not_allN_not_iff {n : Nat} {f : Nat → Bool} :
       rw [hf] at this
       exact absurd this Bool.false_ne_true
 
-theorem bIf_true {c a b : Bool} (hc : c = true) : bIf(c, a, b) = a := by
-  rw [CFSG.KS.Raw.Orb.bIf_eq, ite_eq_left hc]
-
 theorem bIf_false {c a b : Bool} (hc : c ≠ true) : bIf(c, a, b) = b := by
   rw [CFSG.KS.Raw.Orb.bIf_eq, ite_eq_right hc]
 
-theorem bAnd_iff {a b : Bool} : bAnd(a, b) = true ↔ a = true ∧ b = true := by
-  rw [CFSG.KS.Raw.Orb.bAnd_eq, Bool.and_eq_true]
-
 theorem bOr_iff {a b : Bool} : bIf(a, true, b) = true ↔ a = true ∨ b = true := by
   by_cases h : a = true
-  · rw [bIf_true h]
+  · rw [CFSG.q125bIfT h]
     exact ⟨fun _ => Or.inl h, fun _ => rfl⟩
   · rw [bIf_false h]
     exact ⟨Or.inr, fun h' => h'.resolve_left h⟩
-
-theorem not_true_iff {a : Bool} : Bool.not a = true ↔ ¬ a = true := by
-  cases a <;> simp
 
 noncomputable abbrev TT : Subgroup (Equiv.Perm (Fin 1782)) := genSub 1782 4 t0Gen
 
@@ -268,7 +261,7 @@ theorem le_TT {G : Nat → Nat} {gp : Nat → Equiv.Perm (Fin 1782)}
     genSub 1782 4 gp ≤ TT := by
   refine Subgroup.closure_le _ |>.2 ?_
   rintro _ ⟨j, hj, rfl⟩
-  obtain ⟨q, hq, hm⟩ := exists_of_not_allN_not (CFSG.KS.Raw.Orb.allN_iff.1 h j hj)
+  obtain ⟨q, hq, hm⟩ := SporSch.CF67K.sylK_exists (CFSG.KS.Raw.Orb.allN_iff.1 h j hj)
   exact mem_of_btKey TT_le hgT hbT hpT (cnt_lt hq) (hle (gp_mem hj)) (mov_base hbT (hg j hj) hm)
 
 theorem l1_le_TT : genSub 1782 4 lgp ≤ TT := le_TT l1_le hgL SuzBtFF.kLT
@@ -297,13 +290,13 @@ theorem inf_eq : genSub 1782 4 lgp ⊓ genSub 1782 4 m21gp = ZZ := by
     have h := CFSG.KS.Raw.Orb.allN_iff.1 SuzBtFF.kLM i hi
     by_cases hc : czT i = true
     · exact (mem_ZZ_iff hi).2 hc
-    · rw [bIf_false hc, not_true_iff, bAnd_iff, inLT_iff hi, inMT_iff hi] at h
+    · rw [bIf_false hc, Bool.not_iff_not, CFSG.band_true, inLT_iff hi, inMT_iff hi] at h
       exact absurd ⟨hl, hm⟩ h
   · intro hz
     obtain ⟨i, hi, rfl⟩ := el_cover (Subgroup.mem_inf.1 hz).2
     have hc := (mem_ZZ_iff hi).1 hz
     have h := CFSG.KS.Raw.Orb.allN_iff.1 SuzBtFF.kLM i hi
-    rw [bIf_true hc, bAnd_iff, inLT_iff hi, inMT_iff hi] at h
+    rw [CFSG.q125bIfT hc, CFSG.band_true, inLT_iff hi, inMT_iff hi] at h
     exact h
 
 theorem inv_mem {x : Equiv.Perm (Fin 1782)} (hx : x ∈ TT) (h2 : x * x = 1) (h1 : x ≠ 1) :
@@ -313,9 +306,9 @@ theorem inv_mem {x : Equiv.Perm (Fin 1782)} (hx : x ∈ TT) (h2 : x * x = 1) (h1
   have hm := el_mul hi hi
   have hc : bAnd(Bool.not (Nat.beq (btDep (btRec SuzBtT0.R i)) 0),
       Nat.beq (btDep (btRec SuzBtT0.R (mulT i i))) 0) = true := by
-    rw [bAnd_iff, not_true_iff, Nat.beq_eq, Nat.beq_eq, el_one hi, el_one hm.1, hm.2]
+    rw [CFSG.band_true, Bool.not_iff_not, Nat.beq_eq, Nat.beq_eq, el_one hi, el_one hm.1, hm.2]
     exact ⟨h1, h2⟩
-  rw [bIf_true hc, bOr_iff, inLT_iff hi, inMT_iff hi] at h
+  rw [CFSG.q125bIfT hc, bOr_iff, inLT_iff hi, inMT_iff hi] at h
   exact h
 
 theorem not_mem_ZZ {i : Nat} (hi : i < 64) (h : el i ∉ ZZ) : czT i ≠ true :=
@@ -326,10 +319,10 @@ theorem noncomm {x y : Equiv.Perm (Fin 1782)} (hx : x ∈ genSub 1782 4 lgp) (hx
   obtain ⟨i, hi, rfl⟩ := el_cover (l1_le_TT hx)
   obtain ⟨j, hj, rfl⟩ := el_cover (m21_le_TT hy)
   have h := CFSG.KS.Raw.Orb.allN_iff.1 SuzBtFF.kNC i hi
-  rw [bIf_true (bAnd_iff.2 ⟨(inLT_iff hi).2 hx, not_true_iff.2 (not_mem_ZZ hi hxz)⟩)] at h
+  rw [CFSG.q125bIfT (CFSG.band_true.2 ⟨(inLT_iff hi).2 hx, Bool.not_iff_not.2 (not_mem_ZZ hi hxz)⟩)] at h
   have h' := CFSG.KS.Raw.Orb.allN_iff.1 h j hj
-  rw [bIf_true (bAnd_iff.2 ⟨(inMT_iff hj).2 hy, not_true_iff.2 (not_mem_ZZ hj hyz)⟩),
-    not_true_iff, Nat.beq_eq] at h'
+  rw [CFSG.q125bIfT (CFSG.band_true.2 ⟨(inMT_iff hj).2 hy, Bool.not_iff_not.2 (not_mem_ZZ hj hyz)⟩),
+    Bool.not_iff_not, Nat.beq_eq] at h'
   intro e
   apply h'
   rw [← (el_mul hi hj).2, ← (el_mul hj hi).2] at e
@@ -343,9 +336,9 @@ theorem card_cent {x : Equiv.Perm (Fin 1782)}
   have h := CFSG.KS.Raw.Orb.allN_iff.1 SuzBtFF.kCen i hi
   have hn : ncT i = true := by
     unfold ncT
-    rw [bAnd_iff, bOr_iff, inLT_iff hi, inMT_iff hi, not_true_iff]
+    rw [CFSG.band_true, bOr_iff, inLT_iff hi, inMT_iff hi, Bool.not_iff_not]
     exact ⟨hx, not_mem_ZZ hi hxz⟩
-  rw [bIf_true hn, Nat.beq_eq] at h
+  rw [CFSG.q125bIfT hn, Nat.beq_eq] at h
   rw [← h]
   refine card_states (fun y => y ∈ Subgroup.centralizer ({el i} : Set _) ⊓ TT) _
     (fun _ h => (Subgroup.mem_inf.1 h).2) fun j hj => ?_
@@ -373,7 +366,7 @@ theorem k_inf_l1 : genSub 1782 2 kgp ⊓ genSub 1782 4 lgp = ⊥ := by
   · rw [bIf_false h0] at h
     obtain ⟨p, hp, hpe⟩ := btKey_cover hgL hbL hpL SuzBtZF.kL1Hd hl
     have h' := CFSG.KS.Raw.Orb.allN_iff.1 h p hp
-    rw [not_true_iff, Nat.beq_eq] at h'
+    rw [Bool.not_iff_not, Nat.beq_eq] at h'
     exact absurd (CFSG.KS.PF.eq_of_fields (by norm_num) (ptFacts (hpK s hs)).canon
       (ptFacts (hpL p hp)).canon fun t ht => by rw [he ⟨t, ht⟩, hpe ⟨t, ht⟩]) h'
 
@@ -427,7 +420,7 @@ theorem hfixM21 : ∀ h ∈ genSub 1782 4 m21gp, (∀ t, h (c1Base t) = c1Base t
 
 theorem tau_conj {i : Nat} (hi : i < 4) :
     decPerm tauDec * lgp i * (decPerm tauDec)⁻¹ ∈ genSub 1782 4 m21gp := by
-  obtain ⟨q, hq, he⟩ := exists_of_not_allN_not (CFSG.KS.Raw.Orb.allN_iff.1 kTauB i hi)
+  obtain ⟨q, hq, he⟩ := SporSch.CF67K.sylK_exists (CFSG.KS.Raw.Orb.allN_iff.1 kTauB i hi)
   have hq' : q < SuzBtM21.cnt := by
     rw [SuzBtFF.kM21Cnt]
     exact hq

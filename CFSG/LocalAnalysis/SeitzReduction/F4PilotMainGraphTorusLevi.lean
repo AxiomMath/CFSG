@@ -49,10 +49,6 @@ theorem rootChar_c3TorusParam_c3ToF4 (t : Fin 3 → Kˣ) (γ : Fin 3 → ℤ) :
   simp only [ofMul_mul, ofMul_zpow, ofMul_inv]
   module
 
-theorem c3Torus_sp6ParamA_apply (a : Kˣ) : sp6ParamA K a = ![a, 1, 1] := by
-  funext i
-  fin_cases i <;> simp [sp6ParamA]
-
 theorem c3Torus_sp6ParamM2_apply (a b : Kˣ) : sp6ParamM2 K (a, b) = ![a, b, 1] := by
   funext i
   fin_cases i <;> simp [sp6ParamM2]
@@ -213,17 +209,17 @@ theorem map_c3LeviEquiv_sp6TorusA :
     refine c3Torus_mem_inf_of_param (sp6ParamA K a) fun j hj => ?_
     simp only [Finset.mem_insert, Finset.mem_singleton] at hj
     rcases hj with rfl | rfl
-    · rw [c3TorusParam_apply_one, c3Torus_sp6ParamA_apply]
+    · rw [c3TorusParam_apply_one, sp6ParamA_apply]
       simp
-    · rw [c3TorusParam_apply_two, c3Torus_sp6ParamA_apply]
+    · rw [c3TorusParam_apply_two, sp6ParamA_apply]
       simp
   · intro x hx
     obtain ⟨hxT, hxD⟩ := Subgroup.mem_inf.1 hx
     obtain ⟨b, hb, hbx⟩ := mem_leviTorus.1 (mem_subgroupOf.1 hxT)
     have e := c3Torus_eq_c3LeviEquiv_of_param (x := ⟨x, hxD⟩) hbx.symm (sp6ParamA K (b 3))
-      (by rw [c3TorusParam_apply_one, c3Torus_sp6ParamA_apply, hb 1 (by simp)]; simp)
-      (by rw [c3TorusParam_apply_two, c3Torus_sp6ParamA_apply, hb 2 (by simp)]; simp)
-      (by rw [c3TorusParam_apply_three, c3Torus_sp6ParamA_apply]; simp)
+      (by rw [c3TorusParam_apply_one, sp6ParamA_apply, hb 1 (by simp)]; simp)
+      (by rw [c3TorusParam_apply_two, sp6ParamA_apply, hb 2 (by simp)]; simp)
+      (by rw [c3TorusParam_apply_three, sp6ParamA_apply]; simp)
     exact ⟨⟨x, hxD⟩, ⟨_, ⟨b 3, mem_top _, rfl⟩, e.symm⟩, rfl⟩
 
 theorem map_c3LeviEquiv_sp6TorusM2 :

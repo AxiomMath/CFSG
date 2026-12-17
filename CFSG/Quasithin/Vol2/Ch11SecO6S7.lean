@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecO6S1
 public import CFSG.Quasithin.Vol2.Ch11SecO6B
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -143,7 +144,7 @@ theorem inverts_of_perfect (hD : Case1Data X) (hX : ⁅(⊤ : Subgroup X), (⊤ 
   have htop : S.map ψ = ⊤ := by
     rcases SecD.O6S.le_center_or_eq_top_of_normal (by rw [Nat.card_zmod]; omega)
       (hSn.map ψ hψ) with h | h
-    · exact absurd (SecG.SL2.sq_eq_one_of_mem_center (h ⟨w, hwS, hw⟩))
+    · exact absurd (sq_eq_one_of_mem_center (h ⟨w, hwS, hw⟩))
         (wElt_sq_ne_one (p := q) (by omega))
     · exact h
   have hall : ∀ x : X, x ∈ S := fun x => by

@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_3.Exc
 public import CFSG.Quasithin.Vol2.Ch3B513NSp4
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.Quasithin.Background.SmithB45L2Class
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -498,8 +499,8 @@ theorem not_mem_aSet_three_of_le {F : Type} [Field F] [Fintype F] [CharP F 2]
         rw [h3]
   have hA₀card : Nat.card A₀ = Nat.card A := by
     rw [← hAmap, Subgroup.card_map_of_injective (innerPsi_injective φ x),
-      CFSG.Quasithin.B513N.card_toSubgroup]
-  have hAp : IsPGroup 2 ↥A := E3.isPGroup_of_isElemAbelian2 hAe
+      card_toSubgroup]
+  have hAp : IsPGroup 2 ↥A := IsElemAbelian2.isPGroup hAe
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).mp hAp
   by_cases hsmall : Nat.card A ≤ 4
   · have hk2 : k ≤ 2 := by
@@ -528,7 +529,7 @@ theorem not_mem_aSet_three_of_le {F : Type} [Field F] [Fintype F] [CharP F 2]
       exact Subgroup.map_mono hB₀le
     have hcardB : Nat.card B = Nat.card B₀ := by
       rw [hB, Subgroup.card_map_of_injective (innerPsi_injective φ x),
-        CFSG.Quasithin.B513N.card_toSubgroup]
+        card_toSubgroup]
     have hm : E3.mQuot A B < 3 := by
       have hrel : B.relIndex A * Nat.card B = Nat.card A := by
         have h := Subgroup.relIndex_mul_card (H := B) (K := A)

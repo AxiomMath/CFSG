@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Junction.Induct
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Induction.Open
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

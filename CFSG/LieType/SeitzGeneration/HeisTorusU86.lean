@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.HeisTorusUDefs
 public import CFSG.LieType.SeitzGeneration.HeisTorusIdent
+import CFSG.Mathlib.RingTheory.OreLocalization.Ring
 
 public section
 
@@ -65,13 +66,10 @@ theorem ug86_exists_kappa (h : UnitaryFieldData ℓ f K) (hr : r.Prime) (hne : �
 @[expose] def ug86_diag [NeZero r] (ζ : K) (k : Fin r) : K :=
   ζ ^ ((Equiv.swap (0 : Fin r) 1 k : Fin r) : ℕ)
 
-theorem ug86_val_one [NeZero r] (hr : 2 ≤ r) : ((1 : Fin r) : ℕ) = 1 := by
-  rw [Fin.val_one', Nat.mod_eq_of_lt (by omega)]
-
 theorem ug86_zero_ne_one [NeZero r] (hr : 2 ≤ r) : (0 : Fin r) ≠ 1 := by
   intro h
   have h' := congrArg Fin.val h
-  rw [ug86_val_one hr, Fin.val_zero] at h'
+  rw [Fin.val_one_of_two_le hr, Fin.val_zero] at h'
   exact zero_ne_one h'
 
 theorem ug86_prod_diag [NeZero r] [Fact r.Prime] (hr : 5 ≤ r) {ζ : K} (hζ : ζ ^ r = 1) :
@@ -101,7 +99,7 @@ theorem ug86_sum_diag [NeZero r] {ζ : K} (hζ : IsPrimitiveRoot ζ r) (hr : 5 �
     (hi : (i : ℕ) + 1 < r) :
     ∑ a : Fin r, ζ ^ ((i : ℕ) * (a : ℕ)) * ug86_diag ζ a = (ζ - 1) * (1 - ζ ^ (i : ℕ)) := by
   have h10 := ug86_zero_ne_one (r := r) (by omega)
-  have hv1 := ug86_val_one (r := r) (by omega)
+  have hv1 := Fin.val_one_of_two_le (m := r) (by omega)
   have key : ∀ a : Fin r, ζ ^ ((i : ℕ) * (a : ℕ)) * ug86_diag ζ a =
       (ζ ^ ((i : ℕ) + 1)) ^ (a : ℕ) + (if a = 0 then ζ - 1 else 0) +
         (if a = 1 then ζ ^ (i : ℕ) * (1 - ζ) else 0) := by

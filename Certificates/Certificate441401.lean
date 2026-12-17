@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.OddStandard.SwapPartner.TwHSFusionInputs
 import Certificates.Kernel.HS3850.Fus441401
 import Certificates.Kernel.HS3850.SmallFacts
 import CFSG.Certificates.Kernel.L34KSnd.Tab
+import CFSG.Shared.Certificates.Kernel.Misc.RuInvCov
 
 namespace CertificateChecks.Batch441401
 
@@ -13,10 +14,10 @@ open CFSG.KD.HS3850.Fus CFSG.PSL3Four.Native CFSG.OddStandard.AltStdSec.SwapPart
 
 theorem fusFix_eq (p : Nat) : fusFix (unpack 3850 12 p) = fx p := by
   unfold fusFix countBelow
-  rw [← List.countP_eq_length_filter, countP_nfix]
+  rw [← List.countP_eq_length_filter, KernelSporSch.J3KT.countP_fix]
   rfl
 
-theorem holds : fusionCheck = true := by
+public theorem holds : fusionCheck = true := by
   obtain ⟨he1, ce1, he2, ce2⟩ := e_parts
   obtain ⟨hk, hG0, hG1, hsz, hgi⟩ := (by simpa only [bAnd_iff] using fus_gens :
     Nat.beq FB.k 2 = true ∧ Nat.beq (FB.G 0) (wfoldR lq e1Letters) = true ∧
@@ -70,7 +71,7 @@ theorem holds : fusionCheck = true := by
   have hsize : (penumRec 3850 12 FB.cnt FB.T FB.PL).tabs.size = 210 := by
     simp [penumRec, hcnt]
   rw [hsize, CFSG.KD.LQT.HN.cent_size (by norm_num), CFSG.KD.LQT.HN.cent_perm (by norm_num) cu,
-    hb0, comp_pc' cB cB, idTab_idn, beq_pc' (cn_pc cB cB) cIdn', fusUTab, hu, comp_pc' cu cB,
+    hb0, comp_pc' cB cB, CFSG.KD.LQT.HN.idTab_eq, beq_pc' (cn_pc cB cB) CFSG.KD.LQT.HO.cIdn, fusUTab, hu, comp_pc' cu cB,
     fusFix_eq, fusFix_eq, Nat.eq_of_beq_eq_true r2]
   simp [Nat.ne_of_beq_eq_false hfix]
 
@@ -81,9 +82,5 @@ public section
 namespace Certificates
 
 open CertificateChecks
-
-open CFSG.OddStandard.AltStdSec.SwapPartner in
-theorem certificate441401 : (fusionCheck = true) :=
-  CertificateChecks.Batch441401.holds
 
 end Certificates

@@ -26,12 +26,6 @@ theorem ggEq_of_isSubnormal_of_isSimpleGroup {C M : Subgroup G}
       exact le_bot_iff.mp fun x hx => (Subgroup.disjoint_def.mp h) hx (hAB hx) ▸ Subgroup.mem_bot.mpr rfl
     · exact le_antisymm hAB (Subgroup.subgroupOf_eq_top.mp h)
 
-theorem ggCommutator_subgroupOf (A : Subgroup G) : (⁅A, A⁆ : Subgroup G).subgroupOf A =
-    commutator ↥A := by
-  have hmap : (commutator ↥A).map A.subtype = ⁅A, A⁆ := by
-    rw [commutator_def, Subgroup.map_commutator, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  rw [← hmap, Subgroup.subgroupOf, Subgroup.comap_map_eq_self_of_injective A.subtype_injective]
-
 @[expose] noncomputable def ggCommutatorEquiv (A : Subgroup G) :
     ↥(⁅A, A⁆ : Subgroup G) ≃* ↥(commutator ↥A) :=
   ((Subgroup.equivMapOfInjective (commutator ↥A) A.subtype A.subtype_injective).trans
@@ -44,11 +38,11 @@ theorem ggComponent_eq_commutator {A C : Subgroup G} (hC : IsComponentOf C A)
   have hCA : C ≤ ⁅A, A⁆ := by
     rw [← ggComponent_perfect hC]
     exact Subgroup.commutator_mono hC.1 hC.1
-  have hsub := ggIsSubnormal_inf hC.2.1 ⁅A, A⁆
+  have hsub := IsSubnormal.inf hC.2.1 ⁅A, A⁆
   have hAA : (⁅A, A⁆ : Subgroup G) ≤ A := Subgroup.commutator_le.mpr fun a ha b hb =>
     A.mul_mem (A.mul_mem (A.mul_mem ha hb) (A.inv_mem ha)) (A.inv_mem hb)
   rw [inf_eq_left.mpr hCA, inf_eq_right.mpr hAA] at hsub
-  exact ggEq_of_isSubnormal_of_isSimpleGroup hsub hs (ggComponent_ne_bot hC)
+  exact ggEq_of_isSubnormal_of_isSimpleGroup hsub hs (ne_bot_of_isComponentOf' hC)
 
 theorem ggMap_commutator_of_surjective {G' : Type} [Group G'] (f : G →* G')
     (hf : Function.Surjective f) : (commutator G).map f = commutator G' := by
@@ -140,10 +134,10 @@ theorem ggSeitzExc_quotComponent_equiv
     rw [MonoidHom.range_comp, Subgroup.range_subtype]
   let eρ : ↥M ≃* ↥(M.map π) := (MonoidHom.ofInjective hρ).trans (MulEquiv.subgroupCongr hρr)
   have hMbs : IsSimpleGroup ↥(M.map π) := eρ.symm.isSimpleGroup
-  have hsub := ggIsSubnormal_inf hC.2.1 (M.map π)
+  have hsub := IsSubnormal.inf hC.2.1 (M.map π)
   rw [inf_eq_left.mpr hCM, top_inf_eq] at hsub
   have hCeq : C = M.map π :=
-    ggEq_of_isSubnormal_of_isSimpleGroup hsub hMbs (ggComponent_ne_bot hC)
+    ggEq_of_isSubnormal_of_isSimpleGroup hsub hMbs (ne_bot_of_isComponentOf' hC)
   exact ⟨(MulEquiv.subgroupCongr hCeq).trans (eρ.symm.trans eM)⟩
 
 end Hyp

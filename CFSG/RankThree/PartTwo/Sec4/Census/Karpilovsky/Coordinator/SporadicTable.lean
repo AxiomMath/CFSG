@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverList
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.PrimaryCells
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.KernelTrivialBridge
 public import CFSG.Sporadic.Bridge.Catalogue
+import CFSG.Shared.RankThree.PerfectCover.HopfFormula
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -15,10 +17,6 @@ open CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster
 @[expose] def NativeSporadicMultipliers : Prop :=
   ∀ s : TauCeti.SporadicName,
     Nat.card (hopfMultiplier (NativeSporadic.Carrier s)) = sporadicMultiplierOrder s
-
-theorem sporadicMultiplierOrder_dvd_twelve (s : TauCeti.SporadicName) :
-    sporadicMultiplierOrder s ∣ 12 := by
-  cases s <;> decide
 
 theorem sporadicMultiplierOrder_ne_zero (s : TauCeti.SporadicName) :
     sporadicMultiplierOrder s ≠ 0 := by
@@ -34,8 +32,8 @@ theorem not_dvd_sporadicMultiplierOrder {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
 theorem sporadicMultipliers_of_native
     (h : NativeSporadicMultipliers) : SporadicMultipliers := by
   refine ⟨fun s => ?_, h .ONan⟩
-  obtain ⟨e⟩ := CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group s
-  exact (card_hopfMultiplier_eq_of_mulEquiv e).symm.trans (h s)
+  obtain ⟨e⟩ := PartOne.TCB.nonempty_carrier_mulEquiv_group s
+  exact (OddStandard.ONanRec.B2.card_hopfMultiplier_congr e).symm.trans (h s)
 
 structure NativeRowCells (s : TauCeti.SporadicName) : Prop where
   two : PrimaryCentralKernelOrder (NativeSporadic.Carrier s) 2

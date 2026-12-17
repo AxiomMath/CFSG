@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.Harada.L27.A5Basic
 public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent.Radical
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -12,12 +14,7 @@ open scoped commutatorElement
 
 private theorem card_of_equiv_a5 {X : Type*} [Group X] (F : Subgroup X)
     (eF : F ≃* alternatingGroup (Fin 5)) : Nat.card F = 60 := by
-  rw [Nat.card_congr eF.toEquiv, card_alternatingGroup_five]
-
-private theorem orderOf_of_mul_self_eq_one {X : Type*} [Group X] {v : X} (hv2 : v * v = 1)
-    (hv : v ≠ 1) : orderOf v = 2 := by
-  rw [orderOf_eq_prime_iff]
-  exact ⟨by rwa [pow_two], hv⟩
+  rw [Nat.card_congr eF.toEquiv, card_alternatingGroup_fin_five]
 
 theorem not_mem_solvableRadical {X : Type*} [Group X] [Finite X] (P : Subgroup X)
     (hP : P ⊓ CFSG.solvableRadical X = ⊥) {v : X} (hv : v ≠ 1)
@@ -106,7 +103,7 @@ theorem card_centralizer_le_one_twenty {X : Type*} [Group X] [Finite X] (F : Sub
       _ = 60 := hcardF
       _ ≤ 120 := by norm_num
   · have hv1 : v ≠ 1 := fun h => hvF (h ▸ F.one_mem)
-    have horder : orderOf v = 2 := orderOf_of_mul_self_eq_one hv2 hv1
+    have horder : orderOf v = 2 := orderOf_eq_two' hv2 hv1
     have hzpc : Nat.card (Subgroup.zpowers v) = 2 := by rw [Nat.card_zpowers, horder]
     have hcardF : Nat.card F = 60 := card_of_equiv_a5 F eF
     have hcomm : ∀ a : F, ∀ b : Subgroup.zpowers v, Commute ((a : X)) ((b : X)) := by
@@ -146,7 +143,7 @@ theorem eq_one_of_commute_of_normal_solvable {X : Type*} [Group X] (F : Subgroup
   have hSn : S.Normal := inferInstance
   intro s hsS hvs
   have hv1 : v ≠ 1 := fun h => hvS (h ▸ S.one_mem)
-  have horder : orderOf v = 2 := orderOf_of_mul_self_eq_one hv2 hv1
+  have horder : orderOf v = 2 := orderOf_eq_two' hv2 hv1
   have hs_mem : s ∈ F ⊔ Subgroup.zpowers v := hC s hvs.symm
   have hcomm : ∀ a : F, ∀ b : Subgroup.zpowers v, Commute ((a : X)) ((b : X)) := by
     intro a b

@@ -81,7 +81,7 @@ private theorem rhoL_piBarInf_fix_of_orderOf {K : Subgroup G} {b : G}
     rw [QuotientGroup.mk'_apply, rhoL_mk]
     apply congrArg QuotientGroup.mk
     apply Subtype.ext
-    rw [rhoL_mk_coe]
+    rw [actN_mk_coe]
   have hclass' : (QuotientGroup.mk' (Subgroup.center (Bar2 K))) v =
       (QuotientGroup.mk' (Subgroup.center (Bar2 K))) u := by
     rw [hrho]
@@ -175,7 +175,7 @@ private theorem exists_mul_mem_inf_centralizer_of_pCoreOf {K : Subgroup G} {b x 
     infer_instance
   have hRnorm : R ≤ Subgroup.normalizer (N : Set G) := by
     rw [Subgroup.zpowers_le]
-    exact (CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    exact (Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.pCore 2 ↥K)) hb
   have hN2 : IsPGroup 2 N := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K
   have : Group.IsNilpotent ↥N := hN2.isNilpotent
@@ -193,32 +193,6 @@ private theorem exists_mul_mem_inf_centralizer_of_pCoreOf {K : Subgroup G} {b x 
       (X := K) (N := N) (R := R) hNX hNnormal hRnorm hsolv hcop hxK hxR
   exact ⟨n, hnN, by simpa [R] using hyinf⟩
 
-private theorem exists_mem_centralizer_of_pCoreOf {K : Subgroup G} {b x : G}
-    (hb : b ∈ Subgroup.normalizer (K : Set G)) (hbodd : Odd (orderOf b))
-    (hxK : x ∈ K) (hfix : b * x * b⁻¹ * x⁻¹ ∈ CFSG.Open.pCoreOf 2 K) :
-    ∃ y : ↥K, (y : G) ∈ Subgroup.centralizer ({b} : Set G) ∧
-      QuotientGroup.mk' (CFSG.pCore 2 ↥K) y =
-        QuotientGroup.mk' (CFSG.pCore 2 ↥K) (⟨x, hxK⟩ : ↥K) := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let N : Subgroup G := CFSG.Open.pCoreOf 2 K
-  have hNX : N ≤ K := CFSG.LieType.BorelTits.pCoreOf_le 2 K
-  obtain ⟨n, hnN, hyinf⟩ := exists_mul_mem_inf_centralizer_of_pCoreOf hb hbodd hxK hfix
-  have hncore : (⟨n, hNX hnN⟩ : ↥K) ∈ CFSG.pCore 2 ↥K :=
-    (CFSG.mem_openPCoreOf_iff (p := 2) (H := K) ⟨n, hNX hnN⟩).mp (by simpa [N] using hnN)
-  let y : ↥K := ⟨x * n, (Subgroup.mem_inf.mp hyinf).1⟩
-  refine ⟨y, ?_, ?_⟩
-  · rw [Subgroup.mem_centralizer_singleton_iff]
-    exact ((Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hyinf).2) b
-      (Subgroup.mem_zpowers b)).symm
-  · rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_iff_div_mem]
-    have hconj : (⟨x, hxK⟩ : ↥K) * ⟨n, hNX hnN⟩ * (⟨x, hxK⟩ : ↥K)⁻¹ ∈
-        CFSG.pCore 2 ↥K :=
-      (CFSG.pCore_normal (G := ↥K)).conj_mem _ hncore _
-    convert hconj using 1
-    ext
-    simp [y, div_eq_mul_inv, mul_assoc]
-
 private theorem exists_mem_centralizer_of_piBarInf_fixed {K : Subgroup G} {b : G}
     (hq : CFSG.Open.IsQuasisimple (Bar2 K))
     (hc : Subgroup.center (Bar2 K) = ⊥)
@@ -227,7 +201,7 @@ private theorem exists_mem_centralizer_of_piBarInf_fixed {K : Subgroup G} {b : G
     ∃ y : ↥K, (y : G) ∈ Subgroup.centralizer ({b} : Set G) ∧
       piBarInf K y = piBarInf K x := by
   obtain ⟨y, hyC, hyimage⟩ :=
-    exists_mem_centralizer_of_pCoreOf hb hbodd x.2
+    exists_mul_mem_inf_centralizer_of_pCore hb hbodd x.2
       (conj_mem_pCoreOf_of_piBarInf_fixed hq hc hb hfix)
   refine ⟨y, hyC, ?_⟩
   have hmk : QuotientGroup.mk' (CFSG.solvableRadical ↥K) y =
@@ -423,8 +397,8 @@ theorem exists_conj_le_centralizer_of_sylow_fixed {M K : Subgroup G} (hK : K ∈
     exists_sylow_le_sylowPreimage K b P hq hc hb hbodd hfix hr hr2
   have hW : IsPGroup r (X.subgroupOf K) :=
     hX.of_equiv (Subgroup.subgroupOfEquivOfLe hXK).symm
-  obtain ⟨c, -, hcS⟩ := CFSG.QuasiDihedralFusion.exists_conj_le_sylow
-    (H := ↥K) (K := ⊤) S' le_top (X.subgroupOf K) le_top hW
+  obtain ⟨c, -, hcS⟩ := Asc75.exists_conj_le_sylow
+    (G := ↥K) (K := ⊤) S' le_top (X.subgroupOf K) le_top hW
   refine ⟨(c : ↥K), c.2, ?_⟩
   intro y hy
   obtain ⟨x, hx, rfl⟩ := hy

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.Generic.BProg.B2.GenLocL4ExtGen
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -135,12 +136,6 @@ theorem four_class_std {c : F} (hc : ¬ IsSquare c) (h2 : (2 : F) ≠ 0) (g : Ma
         ext r k
         fin_cases r <;> fin_cases k <;> simp [xs]
 
-theorem conj_inv_mul_conj (B : GL (Fin 4) F) (X Y : Matrix (Fin 4) (Fin 4) F) :
-    (((B⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * X * (B : Matrix (Fin 4) (Fin 4) F)) *
-        (((B⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * Y * (B : Matrix (Fin 4) (Fin 4) F)) =
-      ((B⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * (X * Y) * (B : Matrix (Fin 4) (Fin 4) F) := by
-  simp only [Matrix.mul_assoc, Units.mul_inv_cancel_left]
-
 theorem four_class {c : F} (hc : ¬ IsSquare c) (h2 : (2 : F) ≠ 0) (B : GL (Fin 4) F)
     (i N : Matrix (Fin 4) (Fin 4) F) {s : F} (hs : s ≠ 0)
     (hi : i * (B : Matrix (Fin 4) (Fin 4) F) = (B : Matrix (Fin 4) (Fin 4) F) * i0 c)
@@ -164,16 +159,16 @@ theorem four_class {c : F} (hc : ¬ IsSquare c) (h2 : (2 : F) ≠ 0) (B : GL (Fi
     rw [hg', hB']
     simp only [Matrix.mul_assoc, Units.mul_inv_cancel_left, Units.mul_inv_cancel_right]
   have e1 : g' * i0 c = i0 c * g' := by
-    rw [hI0, hg', hB', conj_inv_mul_conj, conj_inv_mul_conj, hgi]
+    rw [hI0, hg', hB', CFSG.conj_mul_conj, CFSG.conj_mul_conj, hgi]
   have hxs' : xs = s⁻¹ • (B' * N * (B : Matrix (Fin 4) (Fin 4) F)) := by
     rw [hxs, Matrix.mul_smul, Matrix.smul_mul]
   have e2 : g' * xs = xs * g' := by
     have e3 : g' * (B' * N * (B : Matrix (Fin 4) (Fin 4) F)) =
         (B' * N * (B : Matrix (Fin 4) (Fin 4) F)) * g' := by
-      rw [hg', hB', conj_inv_mul_conj, conj_inv_mul_conj, hgN]
+      rw [hg', hB', CFSG.conj_mul_conj, CFSG.conj_mul_conj, hgN]
     rw [hxs', Matrix.mul_smul, Matrix.smul_mul, e3]
   have e4 : g' * g' = l • (1 : Matrix (Fin 4) (Fin 4) F) := by
-    rw [hg', hB', conj_inv_mul_conj, hg2]
+    rw [hg', hB', CFSG.conj_mul_conj, hg2]
     simp only [Matrix.mul_smul, Matrix.smul_mul, Matrix.mul_one, Units.inv_mul]
   obtain ⟨μ, hμ, h | h | h | h⟩ := four_class_std hc h2 g' e1 e2 hl e4
   · refine ⟨μ, hμ, Or.inl ?_⟩

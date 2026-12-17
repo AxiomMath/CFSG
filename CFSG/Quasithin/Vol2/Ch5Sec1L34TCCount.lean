@@ -5,6 +5,9 @@ public import Mathlib.Algebra.Order.Ring.Star
 public import Mathlib.RingTheory.WittVector.IsPoly
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -35,25 +38,13 @@ theorem cm_apply (g : MulAut W) (w : W) : cm g w = g w * w⁻¹ := rfl
 theorem cm_eq_one_iff {g : MulAut W} {w : W} : cm g w = 1 ↔ g w = w := by
   rw [cm_apply, mul_inv_eq_one]
 
-theorem mem_fixV_zpowers {g : MulAut W} {w : W} : w ∈ fixV (Subgroup.zpowers g) ↔ g w = w :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
 theorem ker_cm (g : MulAut W) : (cm g).ker = fixV (Subgroup.zpowers g) := by
   ext w
-  rw [MonoidHom.mem_ker, cm_eq_one_iff, mem_fixV_zpowers]
+  rw [MonoidHom.mem_ker, cm_eq_one_iff, mem_fixV_zpowers_iff_apply]
 
 theorem index_fixV_eq (g : MulAut W) :
     (fixV (Subgroup.zpowers g)).index = Nat.card (cm g).range := by
   rw [← ker_cm, Subgroup.index_ker]
-
-theorem apply_apply_of_comm {g h : MulAut W} (hgh : g * h = h * g) (w : W) :
-    g (h w) = h (g w) := by
-  show (g * h) w = (h * g) w
-  rw [hgh]
-
-theorem apply_three {g : MulAut W} (hg : g ^ 3 = 1) (w : W) : g (g (g w)) = w := by
-  have h := congrArg (fun f : MulAut W => f w) hg
-  simpa only [pow_succ, pow_zero, one_mul, MulAut.mul_apply, MulAut.one_apply] using h
 
 theorem apply_tr3 {g : MulAut W} (hg : g ^ 3 = 1) (w : W) : g (tr3 g w) = tr3 g w := by
   simp only [tr3_apply, map_mul, apply_three hg]
@@ -77,11 +68,6 @@ theorem tr3_comm {g h : MulAut W} (hgh : g * h = h * g) (w : W) :
     tr3 g (tr3 h w) = tr3 h (tr3 g w) := by
   rw [tr3_apply h w, map_mul, map_mul, ← apply_tr3_of_comm hgh, ← apply_tr3_of_comm hgh,
     ← apply_tr3_of_comm hgh, tr3_apply h]
-
-theorem pow_eq_one_of_dvd {p m : ℕ} (h : p ∣ 2 ^ m - 1) : (2 : ZMod p) ^ m = 1 := by
-  have h1 := (ZMod.natCast_eq_zero_iff (2 ^ m - 1) p).mpr h
-  rwa [Nat.cast_sub Nat.one_le_two_pow, Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one,
-    sub_eq_zero] at h1
 
 theorem six_le_of_dvd {p n k : ℕ} (hp : p.Prime) (hn : Odd n) (hpn : p ∣ 2 ^ n - 1)
     (hk : k ≠ 0) (h3 : 3 ∣ 2 ^ k - 1) (hpk : p ∣ 2 ^ k - 1) : 6 ≤ k := by
@@ -263,18 +249,15 @@ theorem two_pow_six_le_card [Finite W] (h2 : ∀ w : W, w ^ 2 = 1) {y d : MulAut
     _ = Nat.card Z₁ := hk.symm
     _ ≤ Nat.card Z := Subgroup.card_le_of_le fun u hu => hZ₁Z u hu
 
-theorem mul_self_eq_one' (h2 : ∀ w : W, w ^ 2 = 1) (w : W) : w * w = 1 := by
-  rw [← sq, h2]
-
 theorem eq_of_mul_eq_one' (h2 : ∀ w : W, w ^ 2 = 1) {a b : W} (h : a * b = 1) : a = b := by
   have h1 := congrArg (· * b) h
-  simp only [mul_assoc, mul_self_eq_one' h2, mul_one, one_mul] at h1
+  simp only [mul_assoc, mul_self_eq_one_of_sq h2, mul_one, one_mul] at h1
   exact h1
 
 theorem eq_one_of_tr3 (h2 : ∀ w : W, w ^ 2 = 1) {y b : MulAut W} (hb3 : b ^ 3 = 1)
     (hyb : y * b = b * y) {u : W} (hy : tr3 y u = 1) (hb : tr3 b u = 1)
     (h3 : tr3 (y * b) u = 1) (h4 : tr3 (y * b * b) u = 1) : u = 1 := by
-  have hs := mul_self_eq_one' h2
+  have hs := mul_self_eq_one_of_sq h2
   have hyy : y (y u) = u * y u := by
     rw [tr3_apply] at hy
     exact (eq_of_mul_eq_one' h2 hy).symm
@@ -316,7 +299,7 @@ theorem eq_one_of_tr3 (h2 : ∀ w : W, w ^ 2 = 1) {y b : MulAut W} (hb3 : b ^ 3 
 @[expose] def ySub (y g : MulAut W) : Subgroup W := (fixV (Subgroup.zpowers g)).map (cm y)
 
 theorem mem_ySub {y g : MulAut W} {u : W} : u ∈ ySub y g ↔ ∃ x, g x = x ∧ y x * x⁻¹ = u := by
-  simp only [ySub, Subgroup.mem_map, mem_fixV_zpowers, cm_apply]
+  simp only [ySub, Subgroup.mem_map, mem_fixV_zpowers_iff_apply, cm_apply]
 
 variable {y g : MulAut W}
 
@@ -394,7 +377,7 @@ theorem two_pow_eighteen_le_index [Finite W] (h2 : ∀ w : W, w ^ 2 = 1) {b d : 
     intro g hF hcg hbot
     have hgy : ∀ w : W, g w = w → y w = w := by
       intro w hw
-      have h1 : cm y w ∈ ySub y g := Subgroup.mem_map_of_mem _ (mem_fixV_zpowers.mpr hw)
+      have h1 : cm y w ∈ ySub y g := Subgroup.mem_map_of_mem _ (mem_fixV_zpowers_iff_apply.mpr hw)
       rw [hbot, Subgroup.mem_bot, cm_eq_one_iff] at h1
       exact h1
     have hrev : ∀ x : MulAut W, (∀ w : W, g w = w → x w = w) →
@@ -402,12 +385,12 @@ theorem two_pow_eighteen_le_index [Finite W] (h2 : ∀ w : W, w ^ 2 = 1) {b d : 
         ∀ w : W, x w = w → y w = w := by
       intro x hx hcx w hw
       have hle : fixV (Subgroup.zpowers g) ≤ fixV (Subgroup.zpowers x) := fun v hv =>
-        mem_fixV_zpowers.mpr (hx v (mem_fixV_zpowers.mp hv))
+        mem_fixV_zpowers_iff_apply.mpr (hx v (mem_fixV_zpowers_iff_apply.mp hv))
       have heq := Subgroup.eq_of_le_of_card_ge hle (by rw [hcx, hcg])
       have hw' : w ∈ fixV (Subgroup.zpowers g) := by
         rw [heq]
-        exact mem_fixV_zpowers.mpr hw
-      exact hgy w (mem_fixV_zpowers.mp hw')
+        exact mem_fixV_zpowers_iff_apply.mpr hw
+      exact hgy w (mem_fixV_zpowers_iff_apply.mp hw')
     have hb' := hrev b (fun w hw => (hF w (hgy w hw) hw).1) hc2
     have h3' := hrev (y * b) (fun w hw => (hF w (hgy w hw) hw).2.1) hc3
     have h4' := hrev (y * b * b) (fun w hw => (hF w (hgy w hw) hw).2.2) hc4

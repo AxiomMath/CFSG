@@ -59,7 +59,7 @@ theorem exists_three_group_centralizing {G : Type*} [Group G] [Finite G] {x : G}
     omega
   have hTnil : Group.IsNilpotent ↥(T : Subgroup G) := T.isPGroup.isNilpotent
   obtain ⟨⟨n, hnT⟩, hnN, hnX⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hnXn : n ∉ zpowers x := fun h => hnX (Subgroup.mem_subgroupOf.2 h)
   have hnnorm : n * x * n⁻¹ ∈ zpowers x := by
     have h1 : (⟨x, hXT (Subgroup.mem_zpowers x)⟩ : ↥(T : Subgroup G)) ∈

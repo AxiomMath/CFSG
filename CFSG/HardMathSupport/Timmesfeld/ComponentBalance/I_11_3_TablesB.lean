@@ -1,6 +1,12 @@
 module
 
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_11_3_TablesA
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_10
 
 public section
 
@@ -21,19 +27,19 @@ theorem trace_eq_zero_of_pow_two (x : SL(2,K)) (k : ℕ) (hx : x ^ 2 ^ k = 1) :
     have : x = 1 := by simpa using hx
     subst this
     simp only [sl2_one_00, sl2_one_11]
-    linear_combination two_eq_zero (K := K)
+    linear_combination RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K (K := K)
   | succ k ih =>
     have h := ih (x * x) (by rw [← sq, ← pow_mul, ← pow_succ']; exact hx)
     simp only [sl2_mul_00, sl2_mul_11] at h
-    have hdet := sl2_det x
+    have hdet := entries_det x
     have : (x 0 0 + x 1 1) ^ 2 = 0 := by
-      linear_combination h + 2 * hdet + two_eq_zero (K := K)
+      linear_combination h + 2 * hdet + RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K (K := K)
     exact pow_eq_zero_iff (two_ne_zero) |>.mp this
 
 theorem upper_tri_pow_three [Finite K] (hK : Nat.card K % 3 = 2) (x : SL(2,K)) (hc : x 1 0 = 0)
     (hx3 : x ^ 3 = 1) : x = 1 := by
-  have h2 : (2 : K) = 0 := two_eq_zero
-  have hdet := sl2_det x
+  have h2 : (2 : K) = 0 := RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K
+  have hdet := entries_det x
   rw [hc] at hdet
   have hcube : x * x * x = 1 := by rw [← pow_three']; exact hx3
   have e00 := congrArg (fun g : SL(2,K) => g 0 0) hcube
@@ -55,14 +61,14 @@ theorem upper_tri_pow_three [Finite K] (hK : Nat.card K % 3 = 2) (x : SL(2,K)) (
   have e01 := congrArg (fun g : SL(2,K) => g 0 1) hcube
   simp [hc, hp1, h11] at e01
   have hb : x 0 1 = 0 := by linear_combination e01 - (x 0 1) * h2
-  apply sl2_ext <;> simp [hc, hp1, h11, hb]
+  apply ext_entries <;> simp [hc, hp1, h11, hb]
 
 theorem trace_conj_tU_mul_tU (g : SL(2,K)) :
     (g * tU 1 * g⁻¹ * tU 1 : SL(2,K)) 0 0 + (g * tU 1 * g⁻¹ * tU 1 : SL(2,K)) 1 1 = g 1 0 ^ 2 := by
-  have hdet := sl2_det g
+  have hdet := entries_det g
   simp only [sl2_mul_00, sl2_mul_01, sl2_mul_10, sl2_mul_11, sl2_inv_00, sl2_inv_01, sl2_inv_10,
     sl2_inv_11, tU_00, tU_01, tU_10, tU_11]
-  linear_combination 2 * hdet + (1 - g 1 0 ^ 2) * two_eq_zero (K := K)
+  linear_combination 2 * hdet + (1 - g 1 0 ^ 2) * RankThree.GF2n.Smith81.A5Cube.two_eq_zero_K (K := K)
 
 theorem exists_involution_of_isPGroup {G : Type*} [Group G] (S : Subgroup G) (hS : IsPGroup 2 S)
     (hS1 : S ≠ ⊥) : ∃ s ∈ S, s ≠ 1 ∧ s * s = 1 := by
@@ -106,7 +112,7 @@ theorem eq_one_of_normalizes_two_group [Finite K] (hK : Nat.card K % 3 = 2) (S :
   rw [h2, this]; group
 
 theorem slFieldAut_tU (σ : K ≃+* K) (a : K) : slFieldAut σ (tU a) = tU (σ a) := by
-  apply sl2_ext <;> simp [slFieldAut_apply]
+  apply ext_entries <;> simp [slFieldAut_apply]
 
 theorem cocycle_of_pow_three [Finite K] (g : SL(2,K)) (σ : K ≃+* K)
     (h : (MulAut.conj g * slFieldAut σ) ^ 3 = 1) :
@@ -138,7 +144,7 @@ theorem cocycle_of_pow_three [Finite K] (g : SL(2,K)) (σ : K ≃+* K)
     exact tU_injective this
   refine ⟨hσ3, ?_⟩
   have hφ3' : ∀ A, φ (φ (φ A)) = A := fun A => by
-    apply sl2_ext <;> simp [hφ, slFieldAut_apply, hσ3]
+    apply ext_entries <;> simp [hφ, slFieldAut_apply, hσ3]
   have hmem : M ∈ Subgroup.center SL(2,K) := by
     rw [Subgroup.mem_center_iff]
     intro A
@@ -146,7 +152,7 @@ theorem cocycle_of_pow_three [Finite K] (g : SL(2,K)) (σ : K ≃+* K)
     rw [hφ3'] at this
     rw [mul_inv_eq_iff_eq_mul] at this
     exact this.symm
-  rwa [center_eq_bot, Subgroup.mem_bot] at hmem
+  rwa [center_sl_eq_bot, Subgroup.mem_bot] at hmem
 
 theorem indep_two (σ : K ≃+* K) (hσ : ∃ d, σ d ≠ d) (Y Z : K)
     (h : ∀ c, Y * c + Z * σ c = 0) : Y = 0 ∧ Z = 0 := by
@@ -207,7 +213,7 @@ theorem act_cube (g : SL(2,K)) (σ : K ≃+* K) (hσ3 : ∀ x, σ (σ (σ x)) = 
 theorem det2_act (g : SL(2,K)) (σ : K ≃+* K) (u v : Fin 2 → K) :
     det2 (act g σ u) (act g σ v) = σ (det2 u v) := by
   simp only [det2, act, map_sub, map_mul]
-  linear_combination (σ (u 0) * σ (v 1) - σ (u 1) * σ (v 0)) * sl2_det g
+  linear_combination (σ (u 0) * σ (v 1) - σ (u 1) * σ (v 0)) * entries_det g
 
 @[expose] def tvec (g : SL(2,K)) (σ : K ≃+* K) (c : K) (v : Fin 2 → K) : Fin 2 → K :=
   c • v + σ c • act g σ v + σ (σ c) • act g σ (act g σ v)
@@ -298,7 +304,7 @@ theorem exists_fixing_matrix [Finite K] (g : SL(2,K)) (σ : K ≃+* K) (hσ : �
   have a1 := fun i => congrFun hw1 i
   have a2 := fun i => congrFun hw2' i
   simp only [act, Pi.smul_apply, smul_eq_mul] at a1 a2
-  apply sl2_ext
+  apply ext_entries
   · simp only [sl2_mul_00, slFieldAut_apply, sl2Mk_00, sl2Mk_10]; exact a1 0
   · simp only [sl2_mul_01, slFieldAut_apply, sl2Mk_01, sl2Mk_11]; exact a2 0
   · simp only [sl2_mul_10, slFieldAut_apply, sl2Mk_00, sl2Mk_10]; exact a1 1
@@ -315,7 +321,7 @@ theorem exists_fixing_matrix [Finite K] (g : SL(2,K)) (σ : K ≃+* K) (hσ : �
     exact ⟨-a, by rw [← tU_inv]; group⟩
 
 theorem slFieldAut_wSL (σ : K ≃+* K) : slFieldAut σ (wSL : SL(2,K)) = wSL := by
-  apply sl2_ext <;> simp [slFieldAut_apply]
+  apply ext_entries <;> simp [slFieldAut_apply]
 
 theorem sl2_outer_order_three [Finite K] (β : MulAut SL(2,K)) (h3 : β ^ 3 = 1)
     (hni : ∀ g, β ≠ MulAut.conj g) :
@@ -389,18 +395,13 @@ namespace CFSG.HardMathSupport.Timmesfeld.ComponentBalance
 open scoped MatrixGroups
 open SL2Char2 CFSG.Open
 
-theorem two_pow_odd_mod_three {n : ℕ} (hn : Odd n) : 2 ^ n % 3 = 2 := by
-  obtain ⟨m, rfl⟩ := hn
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 theorem IsL2TwoPowOdd.eq_one_of_normalizes {L : Type*} [Group L] (h : IsL2TwoPowOdd L)
     (S : Subgroup L) (hS : IsPGroup 2 S) (hS1 : S ≠ ⊥) (g : L) (hg3 : g ^ 3 = 1)
     (hgS : ∀ s ∈ S, g * s * g⁻¹ ∈ S) : g = 1 := by
   obtain ⟨n, hn, hn1, ⟨e⟩⟩ := h.exists_mulEquiv_sl2
   have hK : Nat.card (GaloisField 2 n) % 3 = 2 := by
     rw [GaloisField.card 2 n (by omega)]
-    exact two_pow_odd_mod_three hn
+    exact two_pow_mod_three_odd hn
   have hS2 : IsPGroup 2 (S.map e.toMonoidHom) := hS.map _
   have hS21 : S.map e.toMonoidHom ≠ ⊥ := by
     intro hb
@@ -418,7 +419,7 @@ theorem table113_T3 : ∀ (L : Type) [Group L] [Finite L], IsL2TwoPowOdd L → �
       Nat.card H ≤ 3 ∧ H ⊓ innerAut113 L = ⊥ := by
   intro L _ _ h H S hH hS hS1 hHS
   have hinn := h.le_innerAut_of_isPGroup_two S hS
-  have hinj := conj_injective_of_center_eq_bot h.center_eq_bot
+  have hinj := conj_injective_of_center_bot h.center_eq_bot
   have hbot : H ⊓ innerAut113 L = ⊥ := by
     rw [Subgroup.eq_bot_iff_forall]
     rintro x ⟨hxH, g, rfl⟩

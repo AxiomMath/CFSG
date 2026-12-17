@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S16OFixW
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -49,7 +50,7 @@ theorem exists_ts_span (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0) (S : AddSubgr
     | add x y hx hy h h' =>
         rw [QuadraticMap.map_add (quadMinus 3 F b c) x y, h, h', step2 x hx y hy]
         ring
-    | smul r x _ h => rw [map_smul_eq_sq, h, mul_zero]
+    | smul r x _ h => rw [ClassicalGroups.Orthogonal.map_smul_eq_sq, h, mul_zero]
   have hdim : Module.finrank F U ≤ 2 := by
     by_contra hlt
     push Not at hlt

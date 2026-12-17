@@ -3,6 +3,8 @@ module
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L56Quot
 public import CFSG.CGT.PushingUpLit.LIT.Foote.L56Comm
 public import CFSG.CGT.PushingUpLit.LIT.Foote.Top
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,14 +15,6 @@ open CFSG.ComponentClassification.AschbacherTheorem3 (Frame)
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem rightConjugate_subgroupOf' (A H : Subgroup G) (y : ↥H) :
-    rightConjugate (A.subgroupOf H) y = (rightConjugate A (y : G)).subgroupOf H := by
-  ext z
-  rw [mem_rightConjugate_iff, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf,
-    mem_rightConjugate_iff]
-  rfl
 
 omit [Finite G] in
 theorem subgroupOf_mono' {H A B : Subgroup G} (h : A ≤ B) : A.subgroupOf H ≤ B.subgroupOf H :=
@@ -78,7 +72,7 @@ theorem commutator_le_of_weakly_closed_sub {H J T S O W : Subgroup G} (hJH : J �
   have hWTO' : W.subgroupOf H ≤ T.subgroupOf H ⊔ O.subgroupOf H := by
     intro x hx
     obtain ⟨t, ht, o, ho, hto⟩ :=
-      exists_mul_of_mem_sup (hTH.trans hON) (hWTO (Subgroup.mem_subgroupOf.1 hx))
+      mem_sup_prod (hTH.trans hON) (hWTO (Subgroup.mem_subgroupOf.1 hx))
     have e : x = (⟨t, hTH ht⟩ : ↥H) * ⟨o, hOH ho⟩ := Subtype.ext hto.symm
     rw [e]
     exact Subgroup.mul_mem_sup ht ho
@@ -86,9 +80,9 @@ theorem commutator_le_of_weakly_closed_sub {H J T S O W : Subgroup G} (hJH : J �
     (S := S.subgroupOf H) (O := O.subgroupOf H) (W := W.subgroupOf H) hF htop' hS'
     (subgroupOf_mono' hTS) (subgroupOf_mono' hOJ) (subgroupOf_mono' hOS)
     (subgroupOf_mono' hTW) (subgroupOf_mono' hWS) hWTO' hwc' hq
-  rw [← commutator_subgroupOf hJH hTH] at key
+  rw [← commutator_subgroupOf_insp hJH hTH] at key
   intro x hx
-  have hxH : x ∈ H := commutator_le_of_le hJH hTH hx
+  have hxH : x ∈ H := commutator_le_M hJH hTH hx
   exact Subgroup.mem_subgroupOf.1 (key (show (⟨x, hxH⟩ : ↥H) ∈ (⁅J, T⁆).subgroupOf H from hx))
 
 theorem isQuasisimple_image {H J : Subgroup G} (hJ : QBlock J) (hJH : J ≤ H)

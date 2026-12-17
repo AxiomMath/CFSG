@@ -2,32 +2,11 @@ module
 
 public import CFSG.Assembly.Subnormal
 public import CFSG.Assembly.LowTwoRankDefs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
 namespace CFSG.GH74.GLS.Stage2.Signalizer.Odd87
-
-theorem open_isSubnormal_of_subnormal {X : Type*} [Group X] {A B : Subgroup X} (hAB : A ≤ B)
-    (h : (A.subgroupOf B).IsSubnormal) : CFSG.Open.IsSubnormal A B :=
-  (CFSG.Open.IsSubnormal.iff_subgroupOf hAB).2 h
-
-theorem open_isSubnormal_trans {X : Type*} [Group X] {A B C : Subgroup X}
-    (h₁ : CFSG.Open.IsSubnormal A B) (h₂ : CFSG.Open.IsSubnormal B C) :
-    CFSG.Open.IsSubnormal A C :=
-  h₁.trans h₂
-
-theorem isSubnormal_subgroupOf_map {G H : Type*} [Group G] [Group H] (f : G →* H)
-    {I C : Subgroup G} (hIC : I ≤ C) (h : (I.subgroupOf C).IsSubnormal) :
-    ((I.map f).subgroupOf (C.map f)).IsSubnormal := by
-  have h1 := h.map (f.subgroupMap_surjective C)
-  have h2 : (I.subgroupOf C).map (f.subgroupMap C) = (I.map f).subgroupOf (C.map f) := by
-    ext ⟨n, hn⟩
-    constructor
-    · rintro ⟨⟨g, hgC⟩, hg, hgn⟩
-      exact ⟨g, hg, congrArg Subtype.val hgn⟩
-    · rintro ⟨g, hgI, rfl⟩
-      exact ⟨⟨g, hIC hgI⟩, hgI, Subtype.ext rfl⟩
-  rwa [h2] at h1
 
 theorem map_centralizer_center_le {G : Type*} [Group G] (s' : G) :
     (Subgroup.centralizer {s'}).map (QuotientGroup.mk' (Subgroup.center G)) ≤
@@ -66,7 +45,7 @@ theorem open_isSubnormal_image_centralizer {G : Type} [Group G] (I' : Subgroup G
     (hsub : (I'.subgroupOf (Subgroup.centralizer {s'})).IsSubnormal) :
     CFSG.Open.IsSubnormal (I'.map (QuotientGroup.mk' (Subgroup.center G)))
       (Subgroup.centralizer {QuotientGroup.mk' (Subgroup.center G) s'}) :=
-  open_isSubnormal_trans
+  Open.IsSubnormal.trans
     (open_isSubnormal_of_subnormal (Subgroup.map_mono hI')
       (isSubnormal_subgroupOf_map _ hI' hsub))
     (CFSG.Open.IsSubnormal.step (map_centralizer_center_le s')

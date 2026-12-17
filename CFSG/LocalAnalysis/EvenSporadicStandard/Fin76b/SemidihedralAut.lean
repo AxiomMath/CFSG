@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CharacterTheory.Semidihedral.ElementOrders
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -57,7 +58,7 @@ theorem mulAut_r_mem_zpowers {n : ℕ} (hn : 4 ≤ n) (φ : MulAut (Semidihedral
   obtain ⟨⟨i, e⟩, hie⟩ := (coordinateEquiv n hn3).symm.surjective (φ (r n))
   change element n hn3 i e = φ (r n) at hie
   rw [← hie] at hord ⊢
-  rcases exponent_cases e with rfl | rfl
+  rcases zmod2_cases e with rfl | rfl
   · rw [element_eq]
     simp
   · exfalso

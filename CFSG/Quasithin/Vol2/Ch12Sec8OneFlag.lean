@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneExist
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneFlagLin
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagOrder
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -10,21 +13,6 @@ namespace CFSG.Quasithin.H13
 
 open CFSG.Open CFSG.Blueprint Subgroup
 open scoped IsMulCommutative
-
-theorem relIndex_map_dvd {G H : Type*} [Group G] [Group H] (f : G →* H) {A B : Subgroup G}
-    (hAB : A ≤ B) : (A.map f).relIndex (B.map f) ∣ A.relIndex B := by
-  have key : (A.subgroupOf B).map (f.subgroupMap B) = (A.map f).subgroupOf (B.map f) := by
-    ext ⟨y, hy⟩
-    simp only [Subgroup.mem_map, Subgroup.mem_subgroupOf]
-    constructor
-    · rintro ⟨⟨b, hb⟩, hbA, hbe⟩
-      refine ⟨b, hbA, ?_⟩
-      have := congrArg Subtype.val hbe
-      exact this
-    · rintro ⟨a, haA, rfl⟩
-      exact ⟨⟨a, hAB haA⟩, haA, rfl⟩
-  rw [Subgroup.relIndex, Subgroup.relIndex, ← key]
-  exact Subgroup.index_map_dvd _ (f.subgroupMap_surjective B)
 
 section Lin
 
@@ -60,12 +48,6 @@ section Elem
 
 variable {G : Type} [Group G]
 
-theorem autOn_mono {X Y V : Subgroup G} (h : X ≤ Y) : autOn X V ≤ autOn Y V :=
-  CFSG.Quasithin.AutOn.autOn_mono h
-
-theorem isPGroup_autOn {T V : Subgroup G} (hT : IsPGroup 2 T) : IsPGroup 2 (autOn T V) :=
-  CFSG.Quasithin.AutOn.isPGroup_autOn hT
-
 variable {V : Subgroup G} [IsMulCommutative ↥V]
 
 @[expose, instance_reducible] noncomputable def zmodModuleOf (h2 : ∀ v ∈ V, v ^ 2 = 1) :
@@ -99,7 +81,7 @@ theorem tinv_comparable [Finite G] {T : Subgroup G} {n : ℕ} (h2 : ∀ v ∈ V,
     (autOn T V).map (linHom (V := ↥V)) with hSdef
   have hSp : IsPGroup 2 S := by
     rw [hSdef]
-    exact (isPGroup_autOn hT).map (linHom (V := ↥V))
+    exact (autOn_isPGroup hT).map (linHom (V := ↥V))
   have hScard : Nat.card S = 2 ^ Flag.tri n := by
     rw [hSdef, Subgroup.card_map_of_injective linHom_injective, hS]
   have hrank : Module.finrank (ZMod 2) (Additive ↥V) = n := by
@@ -182,7 +164,7 @@ theorem card_autOn_le [Finite G] {T V : Subgroup G} [IsMulCommutative ↥V] {n :
     have h3 : Nat.card (Additive ↥V) = 2 ^ n := hVn
     exact Nat.pow_right_injective le_rfl (h1.symm.trans h3)
   have h := (Flag.flag_main n hrank ((autOn T V).map (linHom (V := ↥V)))
-    ((isPGroup_autOn hT).map (linHom (V := ↥V)))).1
+    ((autOn_isPGroup hT).map (linHom (V := ↥V)))).1
   rwa [Subgroup.card_map_of_injective linHom_injective] at h
 
 theorem tri_eq (n : ℕ) : Flag.tri n = n * (n - 1) / 2 := by
@@ -202,7 +184,7 @@ theorem card_autOn_sylow (h1222 : Stmt12_2_2) [Finite G] {T L V : Subgroup G} {n
     rw [card_eq_of_binaryNaturalSL hnat hn, tri_eq]
     exact dvd_mul_right _ _
   have hLT : 2 ^ Flag.tri n ∣ Nat.card (autOn (L ⊔ T) V) :=
-    hL.trans (Subgroup.card_dvd_of_le (autOn_mono le_sup_left))
+    hL.trans (Subgroup.card_dvd_of_le (SBc17.autOn_mono_left le_sup_left))
   have hodd : ¬ 2 ∣ (autOn T V).relIndex (autOn (L ⊔ T) V) := by
     intro h2
     apply h.hyp.sylow.2
@@ -213,7 +195,7 @@ theorem card_autOn_sylow (h1222 : Stmt12_2_2) [Finite G] {T L V : Subgroup G} {n
     rw [Subgroup.relIndex_subgroupOf (sup_le hLV hTV)] at e1
     exact h2.trans (e1.trans (Subgroup.relIndex_dvd_index_of_le le_sup_right))
   have hmul := Subgroup.relIndex_mul_card (autOn T V) (autOn (L ⊔ T) V)
-  rw [inf_eq_left.2 (autOn_mono le_sup_right)] at hmul
+  rw [inf_eq_left.2 (SBc17.autOn_mono_left le_sup_right)] at hmul
   have hcop : Nat.Coprime (2 ^ Flag.tri n) ((autOn T V).relIndex (autOn (L ⊔ T) V)) :=
     Nat.Coprime.pow_left _ ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).2 hodd)
   have hdvd : 2 ^ Flag.tri n ∣ Nat.card (autOn T V) := by
@@ -243,10 +225,6 @@ section Exist
 
 variable {G : Type} [Group G]
 
-theorem zmod_two_cases (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide
-
 theorem card_mulAut_le [Finite G] {V : Subgroup G} [IsMulCommutative ↥V] {n : ℕ}
     (h2 : ∀ v ∈ V, v ^ 2 = 1) (hVn : Nat.card V = 2 ^ n) (hn : 1 ≤ n) :
     Nat.card (MulAut ↥V) ≤ 2 ^ (n * (n - 1) / 2) * ∏ j ∈ Finset.Icc 2 n, (2 ^ j - 1) := by
@@ -273,7 +251,7 @@ theorem card_mulAut_le [Finite G] {V : Subgroup G} [IsMulCommutative ↥V] {n : 
       (fun x : Matrix.SpecialLinearGroup (Fin n) (ZMod 2) => Matrix.SpecialLinearGroup.toGL x)
       ⟨Matrix.SpecialLinearGroup.toGL_injective, fun g => ?_⟩)).symm
     have hdet : (g : Matrix (Fin n) (Fin n) (ZMod 2)).det = 1 :=
-      Flag.zmod_two_eq_one ((Matrix.isUnit_iff_isUnit_det _).1 g.isUnit).ne_zero
+      zmod_two_eq_one ((Matrix.isUnit_iff_isUnit_det _).1 g.isUnit).ne_zero
     exact ⟨⟨g, hdet⟩, Units.ext rfl⟩
   have h4 := CFSG.LocalAnalysis.ComponentInitial.LinearFlag.card_SL_eq (K := ZMod 2) hn
   rw [Nat.card_zmod] at h4
@@ -319,7 +297,7 @@ theorem exist1282g (h1222 : Stmt12_2_2) : Exist1282g := by
   have ha : a₁ ∉ (ZMod 2) ∙ a₂ := by
     intro hmem
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.1 hmem
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · rw [zero_smul] at hc
       apply hv₁1
       have := congrArg (fun x : Additive ↥V => ((Additive.toMul x : ↥V) : G)) hc
@@ -332,7 +310,7 @@ theorem exist1282g (h1222 : Stmt12_2_2) : Exist1282g := by
       exact hv₁
   obtain ⟨f, hf1, hf2⟩ := Submodule.exists_le_ker_of_notMem ha
   have hfa₂ : f a₂ = 0 := LinearMap.mem_ker.1 (hf2 (Submodule.mem_span_singleton_self a₂))
-  have hfa₁ : f a₁ = 1 := Flag.zmod_two_eq_one hf1
+  have hfa₁ : f a₁ = 1 := zmod_two_eq_one hf1
   let τ0 : Additive ↥V →ₗ[ZMod 2] Additive ↥V := LinearMap.id + f.smulRight a₂
   have hτ0 : ∀ x, τ0 x = x + f x • a₂ := fun x => rfl
   have hinv : Function.Involutive τ0 := by
@@ -356,7 +334,7 @@ theorem exist1282g (h1222 : Stmt12_2_2) : Exist1282g := by
     have e : α x = x * Additive.toMul (f (Additive.ofMul x) • a₂) := by
       show Additive.toMul (τ0 (Additive.ofMul x)) = _
       rw [hτ0, toMul_add, toMul_ofMul]
-    rcases zmod_two_cases (f (Additive.ofMul x)) with h0 | h1
+    rcases zmod2_cases (f (Additive.ofMul x)) with h0 | h1
     · left
       rw [e, h0, zero_smul, toMul_zero, mul_one]
     · right

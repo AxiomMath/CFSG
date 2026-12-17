@@ -4,6 +4,8 @@ public import CFSG.Walter.Assembly
 public import CFSG.Walter.J1.Defs
 public import CFSG.Walter.ReeOrder.JTMain
 public import CFSG.LinearAlgebra.LinearGroups.SmallFieldModels
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.FeitThompson.OddOrderTheorem_3
 
 public section
 
@@ -28,22 +30,6 @@ open scoped MatrixGroups
   (∃ a b : G, a * b ≠ b * a) → Nonempty (Ward.ReeTypeHyp G) ∨
     Nonempty (G ≃* CFSG.Open.walterJ1)
 
-theorem index_ne_two_of_isSimpleGroup {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
-    (hnonab : ∃ a b : G, a * b ≠ b * a) (H : Subgroup G) : H.index ≠ 2 := by
-  intro h2
-  have hN : H.Normal := Subgroup.normal_of_index_eq_two h2
-  rcases hN.eq_bot_or_eq_top with hb | ht
-  · subst hb
-    rw [Subgroup.index_bot] at h2
-    obtain ⟨a, b, hab⟩ := hnonab
-    have hcomm : ∀ x y : G, x * y = y * x := by
-      have hc : IsCyclic G := isCyclic_of_prime_card (p := 2) (by rw [h2])
-      exact fun x y => hc.commGroup.mul_comm x y
-    exact hab (hcomm a b)
-  · subst ht
-    rw [Subgroup.index_top] at h2
-    omega
-
 theorem jrStrongHyp_of
     (hW : Walter67Hyp) (hJ1 : J1RecogHyp) (hJT : JTThreeHyp) :
     JRStrongHyp := by
@@ -60,7 +46,7 @@ theorem jrStrongHyp_of
       (GaloisField 5 1) (by simpa using GaloisField.card 5 1 one_ne_zero)).1
     exact Or.inr (hJ1 G ⟨hS, hJR.2.1, t, ht, K, hKC, htK, hC, e.trans eA⟩)
   ·
-    let h : JT.JTHyp G := ⟨p, f, h5', hJR.2.1, index_ne_two_of_isSimpleGroup hnonab, t, ht, K,
+    let h : JT.JTHyp G := ⟨p, f, h5', hJR.2.1, index_ne_two_of_simple hnonab, t, ht, K,
       hKC, htK, hC, e⟩
     have hp2 : p ≠ 2 := by
       rintro rfl

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec1Lem5FB
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -10,43 +12,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.Quasithin
 open CFSG.LieType.BorelTits
 
 variable {G : Type} [Group G] [Finite G] {T M L V H : Subgroup G} {n : ℕ}
-
-theorem mem_zpowers_of_pow_three_ch615 {Q : Type*} [Group Q] [Finite Q] [IsCyclic Q] {w z : Q}
-    (hw3 : w ^ 3 = 1) (hw1 : w ≠ 1) (hz3 : z ^ 3 = 1) : z ∈ Subgroup.zpowers w := by
-  classical
-  have := Fintype.ofFinite Q
-  have hcard := IsCyclic.card_pow_eq_one_le (α := Q) (n := 3) (by norm_num)
-  have hw2 : w ^ 2 ≠ 1 := by
-    intro h
-    apply hw1
-    have : w = w ^ 3 * (w ^ 2)⁻¹ := by group
-    rw [this, hw3, h, inv_one, one_mul]
-  have hww : w ≠ w ^ 2 := by
-    intro h
-    apply hw1
-    have : w = w ^ 2 * w⁻¹ := by group
-    rw [this, ← h, mul_inv_cancel]
-  by_contra hz
-  have hz0 : z ≠ 1 := fun h => hz (h ▸ Subgroup.one_mem _)
-  have hzw : z ≠ w := fun h => hz (h ▸ Subgroup.mem_zpowers w)
-  have hzw2 : z ≠ w ^ 2 := fun h => hz (h ▸ Subgroup.pow_mem _ (Subgroup.mem_zpowers w) 2)
-  have hsub : ({z, 1, w, w ^ 2} : Finset Q) ⊆ Finset.univ.filter (fun a : Q => a ^ 3 = 1) := by
-    intro a ha
-    simp only [Finset.mem_insert, Finset.mem_singleton] at ha
-    simp only [Finset.mem_filter, Finset.mem_univ, true_and]
-    rcases ha with rfl | rfl | rfl | rfl
-    · exact hz3
-    · exact one_pow 3
-    · exact hw3
-    · rw [← pow_mul, mul_comm, pow_mul, hw3, one_pow]
-  have h4 : ({z, 1, w, w ^ 2} : Finset Q).card = 4 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_pair hww]
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨hw1.symm, hw2.symm⟩
-    · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-      exact ⟨hz0, hzw, hzw2⟩
-  have := Finset.card_le_card hsub
-  omega
 
 namespace Cx615C
 
@@ -73,9 +38,9 @@ theorem false_of_centralizes_ch615 (h432 : Stmt4_3_2) (c : Cx615C G T M L V H n)
   have hloc : IsTwoLocal (Subgroup.normalizer (Subgroup.zpowers z : Set G)) :=
     ⟨_, hPne, hP2, rfl⟩
   have hTz : ∀ t ∈ T, t ∈ Subgroup.normalizer (Subgroup.zpowers z : Set G) := fun t ht =>
-    mem_normalizer_zpowers_ch615 (Subgroup.mem_centralizer_iff.mp hz.2.1 t ht)
+    LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (Subgroup.mem_centralizer_iff.mp hz.2.1 t ht)
   have hLT : L ⊔ T ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) :=
-    sup_le (fun l hl => mem_normalizer_zpowers_ch615 (Subgroup.mem_centralizer_iff.mp hzL l hl))
+    sup_le (fun l hl => LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm (Subgroup.mem_centralizer_iff.mp hzL l hl))
       hTz
   have hNM := le_of_isUniqueM_of_le_twoLocal (h.isUniqueM h432) hLT hloc
   have hsup : T ⊔ twoResidual H = H := sup_twoResidual_eq c.toCx615.isSylowTwoOf
@@ -84,7 +49,7 @@ theorem false_of_centralizes_ch615 (h432 : Stmt4_3_2) (c : Cx615C G T M L V H n)
   rw [← hsup]
   refine sup_le (fun t ht => hNM (hTz t ht)) (fun k hk => hNM ?_)
   have hkz := Subgroup.mem_centralizer_iff.mp (hKz hk) z rfl
-  exact mem_normalizer_zpowers_ch615 hkz.symm
+  exact LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm hkz.symm
 
 theorem mem_zpowers_of_autI_borelL_ch615 (c : Cx615C G T M L V H n)
     (hU : IsElemAbelian 2 (UX615 T L H)) {x y : MulAut (IntMod (UX615 T L H) hU)}

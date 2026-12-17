@@ -214,7 +214,7 @@ theorem faithful_involution_eigenspace_extremal_trace_centralization {K V : Type
       linear_combination h
     have hord : (ρ r) ^ orderOf r = 1 := by rw [← map_pow, pow_orderOf_eq_one, map_one]
     have hres1 : (ρ r).restrict (mapsTo_eigenspace (hcomm rc rc.2) (ev 1)) = 1 :=
-      CFSG.Section1.finite_order_eq_one_of_trace_eq_finrank _ (orderOf_pos r).ne'
+      BenderGlauberman.finite_order_eq_one_of_trace_eq_finrank _ (orderOf_pos r).ne'
         (restrict_pow_eq_one _ _ hord) hT1
     have hall : ρ r = 1 := by
       ext v

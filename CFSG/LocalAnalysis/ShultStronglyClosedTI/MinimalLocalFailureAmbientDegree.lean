@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureAmbientDegreeOrderFour
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.InvolutionCountingDihedralSupport
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.MinimalLocalFailureMixedClass
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -90,10 +92,10 @@ theorem minimalLocalFailure_pair_involution_ambient_degree_formulas
   have hz := hdatum.distinguished_order
   have huH : u ∈ H := pairPointStabilizer_le_point H beta huB
   have heven' : ∀ r s : G, IsConj z r → IsConj z s → Even (orderOf (r * s)) → Commute r s :=
-    fun r s hr hs => heven r s (mem_pointClass_iff_isConj.mpr hr) (mem_pointClass_iff_isConj.mpr hs)
+    fun r s hr hs => heven r s (ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mpr hr) (ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mpr hs)
   have hprod' : ∀ r s : G, IsConj z r → IsConj z s → r ≠ s → Commute r s → IsConj z (r * s) :=
-    fun r s hr hs hne hrs => mem_pointClass_iff_isConj.mp
-      (hprod r s (mem_pointClass_iff_isConj.mpr hr) (mem_pointClass_iff_isConj.mpr hs) hne hrs)
+    fun r s hr hs hne hrs => ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mp
+      (hprod r s (ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mpr hr) (ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff.mpr hs) hne hrs)
   obtain ⟨hvanish, -, hzpairs, hformula⟩ :=
     InvolutionCounting.involution_pair_dihedral_support_and_odd_product_bijection hz hu hzu
       heven' hprod' hmixed
@@ -105,7 +107,7 @@ theorem minimalLocalFailure_pair_involution_ambient_degree_formulas
     apply Nat.card_congr
     refine Equiv.subtypeEquivRight fun p => ?_
     simp only [InvolutionCounting.mem_oddProductPairs, Set.mem_inter_iff,
-      mem_pointClass_iff_isConj, SetLike.mem_coe, and_assoc]
+      ProperTwoGeneratedCore.CosetNormalizer.mem_involutionPointClass_iff, SetLike.mem_coe, and_assoc]
   have hCu : d * Nat.card (H ⊓ Y : Subgroup G) = Nat.card Y := by
     change Nat.card {omega : rightCosetSpace H | rightCosetTranslate H omega u = omega} * _ = _
     rw [hΔorbit]
@@ -116,7 +118,7 @@ theorem minimalLocalFailure_pair_involution_ambient_degree_formulas
   have huHcard : Nat.card (conjugacyWithin H u) * Nat.card (H ⊓ Y : Subgroup G) =
       Nat.card H := by
     have hmul := Subgroup.card_mul_index ((Subgroup.centralizer ({u} : Set G)).subgroupOf H)
-    rw [card_subgroupOf_eq, ← conjugacyWithin_card_eq_centralizer_index, inf_comm] at hmul
+    rw [Monster.B.TwoA.Fischer.natCard_subgroupOf, ← conjugacyWithin_card_eq_centralizer_index, inf_comm] at hmul
     rw [mul_comm]
     exact hmul
   have hGn : Nat.card H * n = Nat.card G := by

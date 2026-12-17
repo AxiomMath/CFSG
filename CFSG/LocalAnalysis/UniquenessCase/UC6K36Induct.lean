@@ -7,6 +7,10 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.PartOneSixSeven
 import CFSG.LocalAnalysis.UniquenessCase.UC6K36Rank
 import CFSG.LocalAnalysis.UniquenessCase.UC6K36Comp
 import CFSG.Walter.AStar.Subnormal
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -20,27 +24,10 @@ open CFSG.ASVolI.ChIJK (F4)
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem eq_one_or_eq_of_mem_zpowers {t x : G} (ht : orderOf t = 2) (hx : x ∈ zpowers t) :
-    x = 1 ∨ x = t := by
-  obtain ⟨n, hn⟩ := hx
-  have hn' : t ^ n = x := hn
-  have h1 : t ^ (n % (orderOf t : ℤ)) = t ^ n := zpow_mod_orderOf t n
-  rw [ht] at h1
-  have h2 : (((2 : ℕ) : ℤ)) = 2 := rfl
-  rw [h2] at h1
-  rcases Int.emod_two_eq_zero_or_one n with h | h
-  · left
-    rw [← hn', ← h1, h]
-    simp
-  · right
-    rw [← hn', ← h1, h]
-    simp
-
-omit [Finite G] in
 theorem eq_of_zpowers_eq_of_orderOf_two {t t' : G} (ht : orderOf t = 2) (ht' : orderOf t' = 2)
     (h : zpowers t = zpowers t') : t = t' := by
   have h1 : t ∈ zpowers t' := h ▸ mem_zpowers t
-  rcases eq_one_or_eq_of_mem_zpowers ht' h1 with h2 | h2
+  rcases eq_one_or_eq_of_mem_zpowers_two ht' h1 with h2 | h2
   · rw [h2, orderOf_one] at ht
     omega
   · exact h2
@@ -50,7 +37,7 @@ theorem eq_zpowers_of_le_zpowers {t : G} (ht : orderOf t = 2) {Q : Subgroup G} (
     (hle : Q ≤ zpowers t) : Q = zpowers t := by
   obtain ⟨q, hq1⟩ := (Subgroup.ne_bot_iff_exists_ne_one).1 hQ
   have hqG : (q : G) ≠ 1 := fun h => hq1 (Subtype.ext h)
-  rcases eq_one_or_eq_of_mem_zpowers ht (hle q.2) with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_two ht (hle q.2) with h | h
   · exact absurd h hqG
   · refine le_antisymm hle ?_
     rw [Subgroup.zpowers_le]
@@ -73,7 +60,7 @@ theorem false_of_isQuasisimple_sup {K L₁ L₂ : Subgroup G} (hq : CFSG.IsQuasi
   have hL₂K : L₂ ≤ K := hsup ▸ le_sup_right
   have hL₂N : L₂ ≤ normalizer (L₁ : Set G) := by
     intro x hx
-    refine mem_normalizer_of_map_conj_eq ?_
+    refine mem_normalizer_of_map_conj_eq' ?_
     ext z
     constructor
     · rintro ⟨y, hy, rfl⟩
@@ -159,7 +146,7 @@ theorem mul_comm_of_pCoreOf_eq {t : G} (ht : orderOf t = 2) (hQ : pCoreOf 2 M = 
   have htQ : t ∈ pCoreOf 2 M := hQ ▸ mem_zpowers t
   have h1 : m * t * m⁻¹ ∈ pCoreOf 2 M := (Subgroup.mem_normalizer_iff.1 hn t).1 htQ
   rw [hQ] at h1
-  rcases eq_one_or_eq_of_mem_zpowers ht h1 with h2 | h2
+  rcases eq_one_or_eq_of_mem_zpowers_two ht h1 with h2 | h2
   · have h3 : t = 1 := by
       calc t = m⁻¹ * (m * t * m⁻¹) * m := by group
         _ = 1 := by rw [h2]; group
@@ -174,7 +161,7 @@ theorem pCoreOf_le_pCoreOf_inf {X : Subgroup G} (hQX : pCoreOf 2 M ≤ X) :
   have hQnorm : ((pCoreOf 2 M).subgroupOf (X ⊓ M)).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hQXM]
     exact inf_le_right.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M)
-  exact le_pCoreOf_of_normal hQXM hQnorm (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M)
+  exact Quasithin.H13.NQBlock.le_pCoreOf_of_subgroupOf_normal hQXM hQnorm (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M)
 
 theorem perfect_le_of_le_sup_sup {N P : Subgroup G} (hP : Group.IsPerfect P)
     (hEN : E ≤ normalizer (N : Set G)) (hQN : pCoreOf 2 M ≤ normalizer (N : Set G))
@@ -190,7 +177,7 @@ theorem perfect_le_of_le_sup_sup {N P : Subgroup G} (hP : Group.IsPerfect P)
     intro e he'
     have hsup : pCoreOf 2 M ⊔ N = sSup {pCoreOf 2 M, N} := (sSup_pair).symm
     rw [hsup]
-    refine mem_normalizer_sSup (fun A hA => ?_)
+    refine sk_mem_normalizer_sSup (fun A hA => ?_)
     rcases hA with rfl | rfl
     · exact CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 M (h.E_le he')
     · exact hEN he'

@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.YS09I133
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -16,26 +18,10 @@ private theorem four_dvd_two_pow_pow {e N : ℕ} (h : 2 ≤ e * N) : 4 ∣ (2 ^ 
   rw [h4]
   exact Nat.pow_dvd_pow 2 h
 
-private theorem four_dvd_two_pow {e : ℕ} (h : 2 ≤ e) : 4 ∣ 2 ^ e := by
-  have h4 : (4 : ℕ) = 2 ^ 2 := by norm_num
-  rw [h4]
-  exact Nat.pow_dvd_pow 2 h
-
 private theorem four_dvd_mul_div {a Y g : ℕ} (hg : g ∣ Y) (ha : 4 ∣ a) : 4 ∣ a * Y / g := by
   apply Nat.dvd_div_of_mul_dvd
   rw [mul_comm g 4]
   exact mul_dvd_mul ha hg
-
-private theorem sub_one_dvd_sq_sub_one (Q : ℕ) : Q - 1 ∣ Q ^ 2 - 1 := by
-  simpa using Nat.sub_dvd_pow_sub_pow Q 1 2
-
-private theorem add_one_dvd_sq_sub_one (Q : ℕ) : Q + 1 ∣ Q ^ 2 - 1 := by
-  cases Q with
-  | zero => simp
-  | succ k =>
-    refine ⟨k, ?_⟩
-    have h : (k + 1) ^ 2 = (k + 1 + 1) * k + 1 := by ring
-    rw [h, Nat.add_sub_cancel]
 
 private theorem card_eq_two_pow {q : TauCeti.PrimePower} (hq : q.p = 2) :
     1 ≤ q.exponent ∧ q.card = 2 ^ q.exponent := by
@@ -71,7 +57,7 @@ private theorem four_dvd_lieOrderFormula (d : TauCeti.LieTypeIndex) (hv : d.Vali
     have hmem : (2 : ℕ) ∈ Finset.Icc 2 (r + 1) := Finset.mem_Icc.2 ⟨le_refl _, by omega⟩
     have hY : Nat.gcd (r + 1) (q.card - 1) ∣ ∏ i ∈ Finset.Icc 2 (r + 1), (q.card ^ i - 1) :=
       dvd_trans (Nat.gcd_dvd_right _ _)
-        (dvd_trans (sub_one_dvd_sq_sub_one q.card)
+        (dvd_trans (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q.card)
           (Finset.dvd_prod_of_mem (fun i : ℕ => q.card ^ i - 1) hmem))
     have h4 : 4 ∣ q.card ^ (r * (r + 1) / 2) := by
       rcases Nat.lt_or_ge r 2 with hr | hr
@@ -91,7 +77,7 @@ private theorem four_dvd_lieOrderFormula (d : TauCeti.LieTypeIndex) (hv : d.Vali
     have hmem : (2 : ℕ) ∈ Finset.Icc 2 (r + 1) := Finset.mem_Icc.2 ⟨le_refl _, by omega⟩
     have hsq : q.card + 1 ∣
         ∏ i ∈ Finset.Icc 2 (r + 1), (if Even i then q.card ^ i - 1 else q.card ^ i + 1) := by
-      refine dvd_trans (add_one_dvd_sq_sub_one q.card) ?_
+      refine dvd_trans (RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd q.card) ?_
       have := Finset.dvd_prod_of_mem
         (fun i : ℕ => if Even i then q.card ^ i - 1 else q.card ^ i + 1) hmem
       simpa using this
@@ -111,7 +97,7 @@ private theorem four_dvd_lieOrderFormula (d : TauCeti.LieTypeIndex) (hv : d.Vali
       have := Finset.dvd_prod_of_mem (fun i : ℕ => q.card ^ (2 * i) - 1) hmem
       simpa using this
     have hY := dvd_trans (Nat.gcd_dvd_right 2 (q.card - 1))
-      (dvd_trans (sub_one_dvd_sq_sub_one q.card) hsq)
+      (dvd_trans (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q.card) hsq)
     have h4 : 4 ∣ q.card ^ (r * r) := four_dvd_card_pow hq (by nlinarith)
     unfold lieOrderFormula orderBC
     exact four_dvd_mul_div hY h4
@@ -151,7 +137,7 @@ private theorem four_dvd_lieOrderFormula (d : TauCeti.LieTypeIndex) (hv : d.Vali
     have hq : q.p = 2 := by simpa [TauCeti.LieTypeIndex.characteristic_E6] using hc
     have h36 : 4 ∣ q.card ^ 36 := four_dvd_card_pow hq (by norm_num)
     have hY : Nat.gcd 3 (q.card - 1) ∣ q.card ^ 2 - 1 :=
-      dvd_trans (Nat.gcd_dvd_right _ _) (sub_one_dvd_sq_sub_one q.card)
+      dvd_trans (Nat.gcd_dvd_right _ _) (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q.card)
     have h4 : 4 ∣ q.card ^ 36 * (q.card ^ 12 - 1) * (q.card ^ 9 - 1) * (q.card ^ 8 - 1) *
         (q.card ^ 6 - 1) * (q.card ^ 5 - 1) :=
       ((((h36.mul_right _).mul_right _).mul_right _).mul_right _).mul_right _
@@ -161,7 +147,7 @@ private theorem four_dvd_lieOrderFormula (d : TauCeti.LieTypeIndex) (hv : d.Vali
     have hq : q.p = 2 := by simpa [TauCeti.LieTypeIndex.characteristic_E7] using hc
     have h63 : 4 ∣ q.card ^ 63 := four_dvd_card_pow hq (by norm_num)
     have hY : Nat.gcd 2 (q.card - 1) ∣ q.card ^ 2 - 1 :=
-      dvd_trans (Nat.gcd_dvd_right _ _) (sub_one_dvd_sq_sub_one q.card)
+      dvd_trans (Nat.gcd_dvd_right _ _) (UniquenessCase.PartOne.Theorem82E3.pred_dvd_sq_sub_one q.card)
     have h4 : 4 ∣ q.card ^ 63 * (q.card ^ 18 - 1) * (q.card ^ 14 - 1) * (q.card ^ 12 - 1) *
         (q.card ^ 10 - 1) * (q.card ^ 8 - 1) * (q.card ^ 6 - 1) :=
       ((((((h63.mul_right _).mul_right _).mul_right _).mul_right _).mul_right _).mul_right _)
@@ -186,7 +172,7 @@ private theorem four_dvd_lieOrderFormula (d : TauCeti.LieTypeIndex) (hv : d.Vali
     have hq : q.p = 2 := by simpa [TauCeti.LieTypeIndex.characteristic_twistedE6] using hc
     have h36 : 4 ∣ q.card ^ 36 := four_dvd_card_pow hq (by norm_num)
     have hY : Nat.gcd 3 (q.card + 1) ∣ q.card ^ 2 - 1 :=
-      dvd_trans (Nat.gcd_dvd_right _ _) (add_one_dvd_sq_sub_one q.card)
+      dvd_trans (Nat.gcd_dvd_right _ _) (RankThree.PartTwo.Sec13.K135GL12.gl12kE_add_one_dvd q.card)
     have h4 : 4 ∣ q.card ^ 36 * (q.card ^ 12 - 1) * (q.card ^ 9 + 1) * (q.card ^ 8 - 1) *
         (q.card ^ 6 - 1) * (q.card ^ 5 + 1) :=
       ((((h36.mul_right _).mul_right _).mul_right _).mul_right _).mul_right _

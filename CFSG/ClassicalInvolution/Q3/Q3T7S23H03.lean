@@ -8,6 +8,7 @@ public import CFSG.ClassicalInvolution.Q3.Q3TY14
 public import CFSG.ClassicalInvolution.ModelFacts.TG3OrthTags
 public import CFSG.ClassicalInvolution.Q3.Q3VF4Row
 public import CFSG.LieType.Chevalley.E7SupportedBruhat
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -55,7 +56,7 @@ theorem twinCentralSU3 (hadm : StatedLieAdmissible .PSU 4 3 1) : TwinCentralAt 3
   have hc : φ x' * (φ x)⁻¹ ∈ Subgroup.center (Su (GaloisField 3 (2 * 1)) 3 1 4) := by
     have hxinv : (φ x)⁻¹ = φ x := by rw [← map_inv, inv_eq_of_mul_eq_one_right hx2]
     rw [hxinv, ← map_mul, ← hcomm x hx x' hx']
-    exact (CFSG.ClassicalInvolution.ModelFacts.Orth15.mulEquiv_mem_center_iff φ _).mpr hxx'
+    exact (mem_center_mulEquiv_iff φ _).mpr hxx'
   obtain ⟨R'', hR'', hcomm''⟩ := T7L.exists_longRootU_comm_ab hK hp2 hω hσω hRφ hR'φ hneφ
     (x := φ x) (x' := φ x') ⟨x, hx, rfl⟩ (by rw [← map_mul, hx2, map_one])
     (fun h => hx1 (φ.injective (h.trans (map_one φ).symm))) ⟨x', hx', rfl⟩
@@ -207,17 +208,17 @@ open scoped MatrixGroups commutatorElement
 
 theorem twinCentralSpin7_3 : TwinCentralAt 3 .POmegaOdd 3 1 := by
   have hn3 : 3 ≤ 3 := le_rfl
-  have h2 : (2 : GaloisField 3 1) ≠ 0 := Q3W.two_ne_zero_gf3
+  have h2 : (2 : GaloisField 3 1) ≠ 0 := two_ne_zero_gf3
   have hdim : Module.finrank (GaloisField 3 1) (Fin 3 ⊕ Fin 3 ⊕ Unit → GaloisField 3 1) =
       2 * 3 + 1 := by
     rw [Module.finrank_fintype_fun_eq_card, Fintype.card_sum, Fintype.card_sum, Fintype.card_fin,
       Fintype.card_unit]
   show TwinCentralOn .POmegaOdd ⟨spinGroup (quadOdd 3 (GaloisField 3 1)),
     oddDatum 3 (GaloisField 3 1)⟩
-  exact twinCentralOn_of_spin3 Q3W.odd_gf3 (nondegenerate_polarBilin_quadOdd 3 _ h2)
+  exact twinCentralOn_of_spin3 Quasithin.Ch3E213M.OLB.odd_card_gf3 (nondegenerate_polarBilin_quadOdd 3 _ h2)
     (range_spinAction_quadOdd h2 hn3) (centerScalar_quadOdd h2 hn3) (by omega)
     (fun F₁ F₂ h => by
-      have := finrank_eq_eight_of_proj Q3W.odd_gf3 F₁ F₂ h
+      have := finrank_eq_eight_of_proj Quasithin.Ch3E213M.OLB.odd_card_gf3 F₁ F₂ h
       omega)
     _ (Q3TWY.centralQuot3_odd hn3)
 
@@ -230,7 +231,7 @@ theorem twinCentralD4M_3 (hadm : StatedLieAdmissible .POmegaMinus 4 3 1) :
       Fintype.card_fin]
   show TwinCentralOn .POmegaMinus ⟨spinGroup (quadMinus 4 (GaloisField 3 1) (minusCoeffs 3 1).1
     (minusCoeffs 3 1).2), Twisted.minusDatum 4 (minusCoeffs_irr 3 1)⟩
-  exact twinCentralOn_of_spin3 Q3W.odd_gf3
+  exact twinCentralOn_of_spin3 Quasithin.Ch3E213M.OLB.odd_card_gf3
     (nondegenerate_polarBilin_quadMinus_of_finite 4 _ (minusCoeffs_irr 3 1))
     (range_spinAction_quadMinus hn4 (minusCoeffs_irr 3 1))
     (centerScalar_quadMinus hn4 (minusCoeffs_irr 3 1)) (by omega)
@@ -257,13 +258,13 @@ theorem twinCentralD4P_3 : TwinCentralAt 3 .POmegaPlus 4 1 := by
     have hd : TwinDatumOn .POmegaPlus ⟨spinGroup (quadPlus 4 (GaloisField 3 1)),
         plusDatum 4 (GaloisField 3 1) hn3⟩ R R' x x' :=
       { mem := hR, mem' := hR', ne := hne, comm := hcomm, hx := hx, hx' := hx',
-        cx := fund_involution_central3 Q3W.odd_gf3 cq hR hx hx2 hx1,
-        cx' := fund_involution_central3 Q3W.odd_gf3 cq hR' hx' hx'2 hx'1, nx := hx1, nx' := hx'1,
+        cx := fund_involution_central3 Quasithin.Ch3E213M.OLB.odd_card_gf3 cq hR hx hx2 hx1,
+        cx' := fund_involution_central3 Quasithin.Ch3E213M.OLB.odd_card_gf3 cq hR' hx' hx'2 hx'1, nx := hx1, nx' := hx'1,
         same := hc }
     obtain ⟨σ, hσ, -, hord⟩ := Q3TD.exists_ordinary_datum3 hd hx2 hx'2
     have hneσ : R.map σ.toMonoidHom ≠ R'.map σ.toMonoidHom := fun h =>
       hne (Subgroup.map_injective σ.injective h)
-    obtain ⟨R'', hR'', hcomm''⟩ := exists_fund_comm_ab_of_ord3 Q3W.odd_gf3
+    obtain ⟨R'', hR'', hcomm''⟩ := exists_fund_comm_ab_of_ord3 Quasithin.Ch3E213M.OLB.odd_card_gf3
       (nondegenerate_polarBilin_quadPlus 4 _) (by omega) _ cq (hσ R hR) (hσ R' hR') hneσ
       (x := σ x) (x' := σ x') ⟨x, hx, rfl⟩ (by rw [← map_mul, hx2, map_one])
       (fun h => hx1 (σ.injective (by rw [h, map_one]))) ⟨x', hx', rfl⟩

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.BlockLift
 public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I56.BridgeAbstract
 import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.FFBlockLiftBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,10 +23,6 @@ variable {X : Type*} [Group X]
 
 @[expose] def liftBlock (K Kb : Subgroup X) : Subgroup X :=
   Subgroup.closure (liftBlockGens K Kb)
-
-private theorem orderOf_conj_eq' (g x : X) : orderOf (g * x * g⁻¹) = orderOf x := by
-  have := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
-  simpa [MulAut.conj_apply] using this
 
 theorem liftBlock_le {K Kb : Subgroup X} (hKb : Kb ≤ K) : liftBlock K Kb ≤ K := by
   refine (Subgroup.closure_le K).2 ?_
@@ -64,16 +62,7 @@ theorem liftBlock_le_closure_odd (K Kb : Subgroup X) :
   refine (Subgroup.closure_le _).2 ?_
   rintro _ ⟨k, hk, b, hb, hodd, rfl⟩
   refine Subgroup.subset_closure ⟨Subgroup.subset_closure ⟨k, hk, b, hb, hodd, rfl⟩, ?_⟩
-  rw [orderOf_conj_eq']; exact hodd
-
-theorem normal_subgroupOf_of_forall_conj_mem {K Y : Subgroup X} (hYK : Y ≤ K)
-    (hn : ∀ k ∈ K, ∀ y ∈ Y, k * y * k⁻¹ ∈ Y) : (Y.subgroupOf K).Normal := by
-  refine (Subgroup.normal_subgroupOf_iff_le_normalizer hYK).2 fun k hk => ?_
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  refine ⟨hn k hk h, fun hh => ?_⟩
-  have := hn k⁻¹ (K.inv_mem hk) _ hh
-  simpa [mul_assoc] using this
+  rw [Monster.GMS.orderOf_conj_aux]; exact hodd
 
 end LiftBlock
 
@@ -110,7 +99,7 @@ theorem IsLiftedBlock.le_normalizer (hY : IsLiftedBlock T K Y) :
 
 omit [Finite X] in
 theorem IsLiftedBlock.normal_subgroupOf (hY : IsLiftedBlock T K Y) : (Y.subgroupOf K).Normal :=
-  normal_subgroupOf_of_forall_conj_mem hY.le hY.norm
+  normal_of_normIn hY.le hY.norm
 
 theorem IsLiftedBlock.inf_le_pCoreOf_top (hX : GNSetting X T) (hY : IsLiftedBlock T K Y) :
     Y ⊓ gnC T ≤ pCoreOf 2 (⊤ : Subgroup X) :=

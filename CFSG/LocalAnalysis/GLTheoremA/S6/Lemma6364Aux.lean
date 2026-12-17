@@ -39,12 +39,6 @@ theorem isDirectZpowersInf_of_cent {B L : Subgroup G} {x : G} (hx : x ∈ B)
   rw [inf_centModSubgroup_eq_zpowers hx h] at hsup hinf
   exact ⟨hsup, hinf⟩
 
-theorem pRank_eq_of_card (hp : p.Prime) {B : Subgroup G} (hB : IsElemAbelian p B) {k : ℕ}
-    (hk : Nat.card B = p ^ k) : CFSG.Open.pRank p B = k :=
-  le_antisymm
-    (CFSG.SectionRank.pRank_le hp.one_lt fun _E hEB _ => hk ▸ Subgroup.card_le_of_le hEB)
-    (CFSG.SectionRank.le_pRank hp.one_lt le_rfl hB hk)
-
 theorem glaPLayer_sup_eq (hp : p.Prime) {L B : Subgroup G} (hL : GLAPComponent p L L)
     (hBL : B ≤ Subgroup.normalizer (L : Set G)) (hB : IsPGroup p B) :
     GLAPLayer p (L ⊔ B) = L := by

@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage1.Main.BrBaseTransport
 public import CFSG.GH74.GLS.Stage1.Main.BrBaseModel
 public import CFSG.GH74.GLS.Stage1.Main.BrModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -30,7 +32,7 @@ theorem term7_data (hII : II4_4_4_center) (h41 : Prop4_1) {G : Type} [Group G] [
   have hXC : K₁ ⊔ K₂ ⊔ S ≤ centralizer ({z} : Set G) :=
     sup_le (sup_le hM.K₁_le hM.K₂_le) hs.sylow.le
   have hcomps := comps_of_std4 hII h41 hs
-  have hLB := LBar_eq_imgBar hII h41 hs
+  have hLB := LBar_eq_pair_of_std4 hII h41 hs
   have hSp : IsPGroup 2 ↥S := hs.sylow.isPGroup
   have hSOz : ∀ s ∈ S, s ∈ Oz z → s = 1 := fun s hs' hz =>
     eq_one_of_mem_pgroup_oddCore hSp hs' hz
@@ -76,9 +78,9 @@ theorem card_sup_zpowers_le_four {Gs : Type} [Group Gs] {t w : Gs} (ht : t * t =
       (({1, t, w, t * w} : Finset Gs) : Set Gs) := by
     intro x hx
     obtain ⟨a, ha, b, hb, rfl⟩ :=
-      CFSG.GH74.GLS.Stage1.Thm3.Sec8.Basic.mem_sup_of_commute' hcomm hx
-    rcases eq_one_or_eq_of_mem_zpowers_sq ht ha with rfl | rfl <;>
-      rcases eq_one_or_eq_of_mem_zpowers_sq hw hb with rfl | rfl <;> simp
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hx
+    rcases eq_one_or_eq_of_mem_zpowers_of_mul_self ht ha with rfl | rfl <;>
+      rcases eq_one_or_eq_of_mem_zpowers_of_mul_self hw hb with rfl | rfl <;> simp
   have h1 := Set.ncard_le_ncard hsub (Set.toFinite _)
   rw [Set.ncard_coe_finset] at h1
   have h2 : (({1, t, w, t * w} : Finset Gs)).card ≤ 4 := Finset.card_le_four

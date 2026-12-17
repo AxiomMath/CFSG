@@ -8,6 +8,11 @@ import CFSG.Foundations.HigherElementaryThompson
 import CFSG.LocalAnalysis.SectionRank.PRank
 import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 import CFSG.RankThree.PartTwo.NotationBlocks
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -29,13 +34,6 @@ open scoped IsMulCommutative Matrix
 theorem autToEndP_apply (p : ℕ) [Fact p.Prime] {A : Type*} [Group A] [IsElementaryAbelian p A]
     (σ : MulAut A) (x : A) : autToEndP p A σ (Additive.ofMul x) = Additive.ofMul (σ x) :=
   rfl
-
-theorem map_eq_one_of_isPerfect_comm {G M : Type*} [Group G] [Group.IsPerfect G] [CommGroup M]
-    (f : G →* M) (g : G) : f g = 1 := by
-  have h : g ∈ commutator G := by
-    rw [Group.IsPerfect.commutator_eq_top]
-    exact Subgroup.mem_top g
-  exact Group.Abelianization.commutator_le_ker f h
 
 section Action
 
@@ -77,7 +75,7 @@ theorem mem_oddCore_of_frattiniLin_eq_one (h : CriticalAt p D) (hp2 : p ≠ 2)
       exact orderOf_dvd_natCard _
     rw [ht'] at h1
     exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr h1)
-  apply le_oddCore hN hNodd
+  apply ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal hN hNodd
   rw [CriticalAt.mem_frattiniKer_iff]
   ext q
   induction q using QuotientGroup.induction_on with
@@ -139,7 +137,7 @@ theorem finrank_fixed_mat (h : CriticalAt p D) [IsElementaryAbelian p (D ⧸ fra
     ext v
     obtain ⟨x, rfl⟩ := b.equivFun.surjective v
     rw [Submodule.mem_map_equiv, LinearEquiv.symm_apply_apply, Module.End.mem_eigenspace_iff,
-      Module.End.mem_eigenspace_iff, one_smul, one_smul, Matrix.toLin'_apply, frattiniMat_mulVec]
+      Module.End.mem_eigenspace_iff, one_smul, one_smul, Matrix.toLin'_apply', Matrix.mulVecLin_apply, frattiniMat_mulVec]
     exact b.equivFun.injective.eq_iff
   rw [heq, LinearEquiv.finrank_map_eq]
 
@@ -149,7 +147,7 @@ theorem det_frattiniMat_eq_one [Group.IsPerfect G] (h : CriticalAt p D)
     (b : Module.Basis (Fin d) (ZMod p) (Additive (D ⧸ frattini D))) (y : G) :
     (frattiniMat h b y : Matrix (Fin d) (Fin d) (ZMod p)).det = 1 := by
   rw [frattiniMat_coe, LinearMap.det_toMatrix]
-  have := map_eq_one_of_isPerfect_comm ((Units.map LinearMap.det).comp
+  have := Sec19.SimsC198.U48Comp.perfect_hom_eq_one ((Units.map LinearMap.det).comp
     (frattiniLin h).toHomUnits) y
   exact congrArg Units.val this
 
@@ -176,7 +174,7 @@ theorem exists_rep {K : Subgroup G} [K.Normal] (hyp : PartTwoRankThreeHyp G K) :
   obtain ⟨E, -, hE, hEcard⟩ :=
     CFSG.SectionRank.exists_pRank (by norm_num : 1 < 2) (⊤ : Subgroup G)
   rw [h3] at hEcard
-  obtain ⟨eE⟩ := CFSG.SectionRank.Ccomm.nonempty_mulEquiv_of_elementary (p := 2) (W := E)
+  obtain ⟨eE⟩ := nonempty_mulEquiv_of_elementary (p := 2) (W := E)
     (fun a b => hE.1.is_comm.comm a b) (fun a => Subtype.ext (hE.2 a a.2)) hEcard
   set ι : Multiplicative (Fin 3 → ZMod 2) →* G := E.subtype.comp eE.symm.toMonoidHom with hιdef
   have hι : Function.Injective ι := Subtype.val_injective.comp eE.symm.injective
@@ -227,7 +225,7 @@ theorem exists_rep {K : Subgroup G} [K.Normal] (hyp : PartTwoRankThreeHyp G K) :
         _ = ι a * c := by group
     have h1 := pRank_le_localRank_of_centralizes hp hp2 ht hCt
     have h2 := hG.localRank_lt p hp hp3
-    rw [← pRank_congr_mulEquiv hp.one_lt (C.equivMapOfInjective D.subtype D.subtype_injective)]
+    rw [← ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv hp.one_lt (C.equivMapOfInjective D.subtype D.subtype_injective)]
       at h1
     omega
   obtain ⟨hd, ⟨a₀, ⟨ha₀1, ha₀⟩, -⟩, -⟩ := class_two_eight_action_inverting_quotient hp2 hDp
@@ -240,7 +238,7 @@ theorem exists_rep {K : Subgroup G} [K.Normal] (hyp : PartTwoRankThreeHyp G K) :
   have hR := frattiniLin_apply hD
   have hdet : ∀ y, LinearMap.det (R y) = 1 := by
     intro y
-    have := map_eq_one_of_isPerfect_comm ((Units.map LinearMap.det).comp R.toHomUnits) y
+    have := Sec19.SimsC198.U48Comp.perfect_hom_eq_one ((Units.map LinearMap.det).comp R.toHomUnits) y
     exact congrArg Units.val this
   have hneg : R (ι a₀) = -1 := by
     refine LinearMap.ext fun w => ?_

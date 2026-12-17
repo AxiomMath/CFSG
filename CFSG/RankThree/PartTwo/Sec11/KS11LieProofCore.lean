@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec11.KS11LieProofAut
 public import CFSG.RankThree.PartTwo.Sec11.FieldCentRigidProof
 public import CFSG.RankThree.PartTwo.Sec13.Item13Models
 public import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -34,7 +36,7 @@ theorem exists_model {Y K : Subgroup G} {c : G}
       ModThree π (p ^ f) ∧ 2 < p ^ f ∧
       Nonempty (Y ⧸ aschbacherSolvableCore 3 Y ≃* projImage (slPi π 3 (p ^ f) Kf)) := by
   obtain ⟨p, e, hp, he, hiso⟩ := hY
-  obtain ⟨π, Kf, _, hKf, hq, ⟨φ⟩⟩ := Sec13.exists_projImage_model he hiso
+  obtain ⟨π, Kf, _, hKf, hq, ⟨φ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi he hiso
   refine ⟨π, p, e, Kf, inferInstance, hKf, hq, ?_, ⟨φ⟩⟩
   by_contra hle
   have h2 : p ^ e = 2 := by
@@ -48,24 +50,6 @@ theorem exists_model {Y K : Subgroup G} {c : G}
     exact Group.isSolvable_of_isSolvable_injective (f := φ.toMonoidHom) φ.injective
   · change p ^ e % 3 = 1 at hq
     omega
-
-theorem thetaQuotMulAut_pow_three {Y : Subgroup G} {x : G}
-    (hxN : x ∈ Subgroup.normalizer (Y : Set G)) (hx3 : x ^ 3 = 1) :
-    Sec4.thetaQuotMulAut Y (Sec4.compAction Y ⟨x, hxN⟩) ^ 3 = 1 := by
-  have h1 : (⟨x, hxN⟩ : Subgroup.normalizer (Y : Set G)) ^ 3 = 1 :=
-    Subtype.ext (by simpa using hx3)
-  rw [← map_pow, ← map_pow, h1, map_one, map_one]
-
-theorem thetaQuotMulAut_of_mem {Y : Subgroup G} {x : G} (hxY : x ∈ Y)
-    (hxN : x ∈ Subgroup.normalizer (Y : Set G)) :
-    Sec4.thetaQuotMulAut Y (Sec4.compAction Y ⟨x, hxN⟩) =
-      MulAut.conj ((⟨x, hxY⟩ : Y) : Y ⧸ aschbacherSolvableCore 3 Y) := by
-  ext q
-  induction q using QuotientGroup.induction_on with
-  | H z =>
-    rw [Sec4.thetaQuotMulAut_mk, MulAut.conj_apply, ← QuotientGroup.mk_inv,
-      ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul]
-    rfl
 
 theorem core_cases {Y K : Subgroup G} {c : G} (hcN : c ∈ Subgroup.normalizer (Y : Set G))
     (hc3 : c ^ 3 = 1) (hK : K ∈ thetaComponentsIn (Y ⊓ Subgroup.centralizer ({c} : Set G)))
@@ -198,7 +182,7 @@ theorem core_cases {Y K : Subgroup G} {c : G} (hcN : c ∈ Subgroup.normalizer (
           ((ι m' : S) : ProjGenLinGroup (Fin 3) Kf) := congrArg Subtype.val h
       exact Subtype.ext (Subtype.ext h')
     have hFs : Group.IsSolvable F := Group.isSolvable_of_isSolvable_injective hιinj
-    obtain ⟨eF⟩ := fieldCent_nonempty_eqLocus_congr φ τc
+    obtain ⟨eF⟩ := nonempty_eqLocus_congr φ τc
     have hτs : Group.IsSolvable (τc.toMonoidHom.eqLocus
         (MonoidHom.id (Y ⧸ aschbacherSolvableCore 3 Y))) :=
       Group.isSolvable_of_isSolvable_injective (f := eF.toMonoidHom) eF.injective

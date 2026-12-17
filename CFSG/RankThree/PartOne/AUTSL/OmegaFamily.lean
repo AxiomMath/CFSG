@@ -90,13 +90,6 @@ section Helpers
 
 variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V]
 
-theorem map_symm_map_equiv {V' : Type*} [AddCommGroup V'] [Module K V'] (e : V ≃ₗ[K] V')
-    (X : Submodule K V) : (X.map e.toLinearMap).map e.symm.toLinearMap = X := by
-  rw [← Submodule.map_comp]
-  have h : e.symm.toLinearMap.comp e.toLinearMap = LinearMap.id :=
-    LinearMap.ext fun v => e.symm_apply_apply v
-  rw [h, Submodule.map_id]
-
 theorem map_map_symm_equiv {V' : Type*} [AddCommGroup V'] [Module K V'] (e : V ≃ₗ[K] V')
     (X : Submodule K V') : (X.map e.symm.toLinearMap).map e.toLinearMap = X := by
   rw [← Submodule.map_comp]
@@ -120,7 +113,7 @@ theorem map_fix_conj (G T : V ≃ₗ[K] V) (F : Submodule K V) :
           (map_map_symm_equiv G _).symm
       _ = F.map G.toLinearMap := by rw [h]
   · intro h
-    rw [h, map_symm_map_equiv]
+    rw [h, OrthogonalTail.map_symm_map_equiv]
 
 theorem map_eq_iff_forall [FiniteDimensional K V] (e : V ≃ₗ[K] V) (W : Submodule K V) :
     W.map e.toLinearMap = W ↔ ∀ w ∈ W, e w ∈ W := by

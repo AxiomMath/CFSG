@@ -11,7 +11,6 @@ public import Certificates.Certificate3021
 public import Certificates.Certificate3022
 public import Certificates.Certificate3015
 public import Certificates.Certificate3016
-public import Certificates.Certificate3017
 public import Certificates.Certificate3018
 public import Certificates.Certificate3019
 
@@ -54,21 +53,10 @@ theorem cSqrt_eq :
 theorem cSqrt_mem_Gvis :
     cSqrt ∈ Gvis := thetaEquiv_mem_Gvis _
 
-theorem alpha_check : alphaN 1 (false, 70, 5) = (true, 70, 186) :=
-  Certificates.certificate3053
-
 theorem alpha_q :
     conjQ (cosetPair 1) (qP 0 70 5) = qP 1 70 186 := by
-  rw [show qP 0 70 5 = pauliQ (false, 70, 5) from rfl, conjQ_cosetPair, alpha_check]
+  rw [show qP 0 70 5 = pauliQ (false, 70, 5) from rfl, conjQ_cosetPair, CertificateChecks.Batch3053.alpha_check_0]
   rfl
-
-theorem inv_mul_rhoPair_mul (p : Pvis) (r : Q) : p⁻¹ * rhoPair r * p = rhoPair (conjQ p r) := by
-  apply Subtype.ext
-  refine Prod.ext ?_ ?_
-  · show p.1.1⁻¹ * (r : GL SpinIdx ℚ) * p.1.1 = ((conjQ p r : Q) : GL SpinIdx ℚ)
-    exact (coe_conjQ p r).symm
-  · show p.1.2⁻¹ * 1 * p.1.2 = 1
-    rw [mul_one, inv_mul_cancel]
 
 theorem coset_sq_aux {P x y z : Pvis} (hP : P * P = 1)
     (hx : P⁻¹ * x * P = y) (hyx : y * x = z) : (P * x) * (P * x) = z := by
@@ -92,7 +80,7 @@ theorem cSqrt_sq :
     (map_mul rhoPair _ _).symm.trans (congrArg rhoPair hq)
   have hsq : (cosetPair 1 * rhoPair (qP 0 70 5)) * (cosetPair 1 * rhoPair (qP 0 70 5)) =
       rhoPair (qP 0 0 191) :=
-    coset_sq_aux hP (inv_mul_rhoPair_mul (cosetPair 1) (qP 0 70 5)) hyx
+    coset_sq_aux hP (CFSG.Monster.B.Short.inv_mul_rhoPair_mul (cosetPair 1) (qP 0 70 5)) hyx
   rw [cSqrt, ← thetaEquiv_mul, hsq, tStar_eq]
   rfl
 

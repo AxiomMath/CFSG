@@ -6,6 +6,12 @@ import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.AChief.Simple
 import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L64.Central.Basic
 import CFSG.RankThree.PartOne.MB3.FixedPoint
 import CFSG.Timmesfeld.RankOne.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -85,7 +91,7 @@ private lemma centralizes_of_normalizes {z : Γ} (h : Setting A K K₀ z)
     obtain ⟨x, hx, y, hy, hxy⟩ := hT.2.2.2
     exact ⟨⟨x, hx⟩, ⟨y, hy⟩, fun e => hxy (congrArg Subtype.val e)⟩
   have ht3 : t ^ 3 = 1 := by
-    have hc := CFSG.SignalizerFunctorTheorem.Diagonal.center_eq_bot (T := ↥T) hnc
+    have hc := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative (G := ↥T) hnc
     have hmem : t ^ 3 ∈ (⊥ : Subgroup ↥T) := hc ▸ hcenter
     simpa using hmem
   have hcarddvd : Nat.card ↥T ∣ Nat.card K := by
@@ -150,7 +156,7 @@ private lemma exists_moved_component {z : Γ} (h : Setting A K K₀ z) (hne : K�
           rw [← map_conj_mul T a a⁻¹, mul_inv_cancel,
             CFSG.Timmesfeld.RankOne.map_conj_one]
   have hNB : A ≤ Subgroup.normalizer (B : Set Γ) :=
-    le_normalizer_of_conj_mem hconjB
+    le_normalizer_of_forall_conj hconjB
   have hBeq : B = A := h.hgen B hBA hNB hzB
   have hnorm : ∀ a ∈ A, ∀ T ∈ simpleComponents K,
       T.map (MulAut.conj a).toMonoidHom = T := by
@@ -187,11 +193,6 @@ private lemma conj_z_pow_three {z : Γ} (h : Setting A K K₀ z) (a : Γ) :
   group
 
 omit [Finite Γ] in
-private lemma sq_mul_self {c : Γ} (hc : c ^ 3 = 1) : c ^ 2 * c = 1 := by
-  rw [← pow_succ]
-  exact hc
-
-omit [Finite Γ] in
 private lemma self_mul_sq {c : Γ} (hc : c ^ 3 = 1) : c * c ^ 2 = 1 := by
   rw [← pow_succ']
   exact hc
@@ -200,19 +201,6 @@ omit [Finite Γ] in
 private lemma sq_mul_sq {c : Γ} (hc : c ^ 3 = 1) : c ^ 2 * c ^ 2 = c := by
   have h : c ^ 2 * c ^ 2 = c ^ (2 + 2) := (pow_add c 2 2).symm
   rw [h, show 2 + 2 = 4 by norm_num, show (4 : ℕ) = 3 + 1 by norm_num, pow_succ, hc, one_mul]
-
-omit [Finite Γ] in
-private lemma map_conj_sq_ne_of_ne {J : Subgroup Γ} {c : Γ} (hc3 : c ^ 3 = 1)
-    (hne : J.map (MulAut.conj c).toMonoidHom ≠ J) :
-    J.map (MulAut.conj (c ^ 2)).toMonoidHom ≠ J := by
-  intro h2
-  apply hne
-  have h1 : (J.map (MulAut.conj (c ^ 2)).toMonoidHom).map
-      (MulAut.conj c).toMonoidHom = J := by
-    rw [← map_conj_mul, self_mul_sq hc3,
-      CFSG.Timmesfeld.RankOne.map_conj_one]
-  rw [h2] at h1
-  exact h1
 
 omit [Finite Γ] in
 private lemma map_conj_ne_sq {J : Subgroup Γ} {c : Γ} (hc3 : c ^ 3 = 1)
@@ -238,9 +226,9 @@ private lemma away_mem_K {z : Γ} (h : Setting A K K₀ z) {J : Subgroup Γ}
   have hJc2 : J.map (MulAut.conj (c ^ 2)).toMonoidHom ∈ simpleComponents K :=
     map_conj_mem_simpleComponents (h.hK.1 (Subgroup.pow_mem A hcA 2)) hJ
   have ht2 : c * t * c⁻¹ ∈ J.map (MulAut.conj c).toMonoidHom :=
-    conj_mem_map_conj c ht
+    LargeExtraspecial.DW.Sm77.conj_mem_map_conj c ht
   have ht3 : c ^ 2 * t * (c ^ 2)⁻¹ ∈ J.map (MulAut.conj (c ^ 2)).toMonoidHom :=
-    conj_mem_map_conj (c ^ 2) ht
+    LargeExtraspecial.DW.Sm77.conj_mem_map_conj (c ^ 2) ht
   simpa [away] using K.mul_mem (hJc.1 ht2) (hJc2.1 ht3)
 
 private lemma away_commute {z : Γ} (h : Setting A K K₀ z) {J : Subgroup Γ}
@@ -253,9 +241,9 @@ private lemma away_commute {z : Γ} (h : Setting A K K₀ z) {J : Subgroup Γ}
   have hJc2 : J.map (MulAut.conj (c ^ 2)).toMonoidHom ∈ simpleComponents K :=
     map_conj_mem_simpleComponents (h.hK.1 (Subgroup.pow_mem A hcA 2)) hJ
   have ht2 : c * t * c⁻¹ ∈ J.map (MulAut.conj c).toMonoidHom :=
-    conj_mem_map_conj c ht
+    LargeExtraspecial.DW.Sm77.conj_mem_map_conj c ht
   have ht3 : c ^ 2 * t * (c ^ 2)⁻¹ ∈ J.map (MulAut.conj (c ^ 2)).toMonoidHom :=
-    conj_mem_map_conj (c ^ 2) ht
+    LargeExtraspecial.DW.Sm77.conj_mem_map_conj (c ^ 2) ht
   have h2 : Commute (c * t * c⁻¹) x :=
     commute_of_mem_components h hJc hJ hne ht2 hx
   have h3 : Commute (c ^ 2 * t * (c ^ 2)⁻¹) x :=
@@ -273,9 +261,9 @@ private lemma diag_fixed {z : Γ} (h : Setting A K K₀ z) {J : Subgroup Γ}
   have hJc2 : J.map (MulAut.conj (c ^ 2)).toMonoidHom ∈ simpleComponents K :=
     map_conj_mem_simpleComponents (h.hK.1 (Subgroup.pow_mem A hcA 2)) hJ
   have ht2 : c * t * c⁻¹ ∈ J.map (MulAut.conj c).toMonoidHom :=
-    conj_mem_map_conj c ht
+    LargeExtraspecial.DW.Sm77.conj_mem_map_conj c ht
   have ht3 : c ^ 2 * t * (c ^ 2)⁻¹ ∈ J.map (MulAut.conj (c ^ 2)).toMonoidHom :=
-    conj_mem_map_conj (c ^ 2) ht
+    LargeExtraspecial.DW.Sm77.conj_mem_map_conj (c ^ 2) ht
   have hxy : Commute t (c * t * c⁻¹) :=
     commute_of_mem_components h hJ hJc (Ne.symm hne) ht ht2
   have hxz : Commute t (c ^ 2 * t * (c ^ 2)⁻¹) :=
@@ -536,13 +524,13 @@ private lemma step5_meet {z : Γ} (h : Setting A K K₀ z)
     simpa [c'] using not_normalizes_of_conj h hinf hb hJ
   obtain ⟨t, ht, s, hs, hts⟩ := hJ.2.2.2
   have ht2 : c * t * c⁻¹ ∈ J.map (MulAut.conj c).toMonoidHom :=
-    conj_mem_map_conj c ht
+    LargeExtraspecial.DW.Sm77.conj_mem_map_conj c ht
   have ht3 : c ^ 2 * t * (c ^ 2)⁻¹ ∈ J.map (MulAut.conj (c ^ 2)).toMonoidHom :=
-    conj_mem_map_conj (c ^ 2) ht
+    LargeExtraspecial.DW.Sm77.conj_mem_map_conj (c ^ 2) ht
   have hs2 : c' * s * c'⁻¹ ∈ J.map (MulAut.conj c').toMonoidHom :=
-    conj_mem_map_conj c' hs
+    LargeExtraspecial.DW.Sm77.conj_mem_map_conj c' hs
   have hs3 : c' ^ 2 * s * (c' ^ 2)⁻¹ ∈ J.map (MulAut.conj (c' ^ 2)).toMonoidHom :=
-    conj_mem_map_conj (c' ^ 2) hs
+    LargeExtraspecial.DW.Sm77.conj_mem_map_conj (c' ^ 2) hs
   have hJc : J.map (MulAut.conj c).toMonoidHom ∈ simpleComponents K :=
     map_conj_mem_simpleComponents (h.hK.1 hcA) hJ
   have hJc2 : J.map (MulAut.conj (c ^ 2)).toMonoidHom ∈ simpleComponents K :=
@@ -710,7 +698,7 @@ private lemma eq_of_setting {z : Γ} (h : Setting A K K₀ z) : K₀ = K := by
     · intro x hx hpx
       simpa [mul_assoc] using (Subgroup.closure Gen).inv_mem hpx
   have hNB : A ≤ Subgroup.normalizer (B : Set Γ) :=
-    le_normalizer_of_conj_mem hconjB
+    le_normalizer_of_forall_conj hconjB
   have hBeq : B = A := h.hgen B hBA hNB hzB
   let β : Set (Subgroup Γ) := insert T₀
     (insert (T₀.map (MulAut.conj z).toMonoidHom)
@@ -841,7 +829,7 @@ private lemma eq_of_setting {z : Γ} (h : Setting A K K₀ z) : K₀ = K := by
     norm_num
   have : Group.IsPerfect ↥A := Subgroup.isPerfect_iff.mpr h.hA
   have : Group.IsSolvable (Equiv.Perm β) := Equiv.Perm.isSolvable hβcard
-  have hσ1 : σ = 1 := CFSG.ComponentClassification.SolvableKernelContainment.hom_eq_one σ
+  have hσ1 : σ = 1 := hom_eq_one σ
   have hσ1z : σ ⟨z, h.hzA⟩ = (1 : Equiv.Perm β) := by
     simpa using congrArg (fun f : ↥A →* Equiv.Perm β => f ⟨z, h.hzA⟩) hσ1
   have hzfix := congrArg (fun e : Equiv.Perm β => e (⟨T₀, hT₀β⟩ : β)) hσ1z

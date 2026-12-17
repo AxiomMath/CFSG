@@ -8,6 +8,8 @@ public import CFSG.Assembly.QuasithinDefs
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
 public import CFSG.LieType.BorelTits.CompleteFlag
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherBruhat
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public noncomputable section
 
@@ -50,14 +52,12 @@ section Tau
 
 variable [CharP F 2]
 
-theorem two_eq_zero_F : (2 : F) = 0 := CharTwo.two_eq_zero
-
 @[expose] def tauGL (g : StatedSp 2 F) : GL (Fin 2 ⊕ Fin 2) F :=
   ⟨tauMat ((g : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F),
     tauMat (((g⁻¹ : StatedSp 2 F) : GL (Fin 2 ⊕ Fin 2) F) :
       Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F),
     by
-      rw [← tauMat_mul two_eq_zero_F (Sc_of_mem g.1 g.2) (Sc_of_mem (g⁻¹).1 (g⁻¹).2)]
+      rw [← tauMat_mul RankThree.GF2n.Smith81.seg_two (Sc_of_mem g.1 g.2) (Sc_of_mem (g⁻¹).1 (g⁻¹).2)]
       have : ((g : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) *
           (((g⁻¹ : StatedSp 2 F) : GL (Fin 2 ⊕ Fin 2) F) :
             Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) = 1 := by
@@ -65,7 +65,7 @@ theorem two_eq_zero_F : (2 : F) = 0 := CharTwo.two_eq_zero
         simp
       rw [this, tauMat_one],
     by
-      rw [← tauMat_mul two_eq_zero_F (Sc_of_mem (g⁻¹).1 (g⁻¹).2) (Sc_of_mem g.1 g.2)]
+      rw [← tauMat_mul RankThree.GF2n.Smith81.seg_two (Sc_of_mem (g⁻¹).1 (g⁻¹).2) (Sc_of_mem g.1 g.2)]
       have : (((g⁻¹ : StatedSp 2 F) : GL (Fin 2 ⊕ Fin 2) F) :
           Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) *
           ((g : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) = 1 := by
@@ -79,7 +79,7 @@ theorem coe_tauGL (g : StatedSp 2 F) :
 
 theorem tauGL_mem (g : StatedSp 2 F) : tauGL g ∈ StatedSp 2 F := by
   rw [SymplecticTorusWeyl.mem_statedSp_iff, coe_tauGL]
-  exact Sc.to_col (tauMat_sc two_eq_zero_F (Sc_of_mem g.1 g.2))
+  exact Sc.to_col (tauMat_sc RankThree.GF2n.Smith81.seg_two (Sc_of_mem g.1 g.2))
 
 @[expose] def tauSp : StatedSp 2 F →* StatedSp 2 F where
   toFun g := ⟨tauGL g, tauGL_mem g⟩
@@ -96,7 +96,7 @@ theorem tauGL_mem (g : StatedSp 2 F) : tauGL g ∈ StatedSp 2 F := by
       tauMat ((g : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F) *
         tauMat ((h : GL (Fin 2 ⊕ Fin 2) F) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) F)
     rw [Subgroup.coe_mul, Units.val_mul]
-    exact tauMat_mul two_eq_zero_F (Sc_of_mem g.1 g.2) (Sc_of_mem h.1 h.2)
+    exact tauMat_mul RankThree.GF2n.Smith81.seg_two (Sc_of_mem g.1 g.2) (Sc_of_mem h.1 h.2)
 
 theorem coe_tauSp (g : StatedSp 2 F) :
     (((tauSp g : StatedSp 2 F) : GL (Fin 2 ⊕ Fin 2) F) :
@@ -111,7 +111,7 @@ theorem frobAut_apply [Finite F] (a : F) : frobAut F a = a ^ 2 := by
 theorem tauSp_tauSp [Finite F] (g : StatedSp 2 F) :
     tauSp (tauSp g) = fieldSp 2 F (frobAut F) g := by
   apply SymplecticTorusWeyl.statedSp_ext
-  rw [coe_fieldSp, coe_tauSp, coe_tauSp, tauMat_tauMat two_eq_zero_F (Sc_of_mem g.1 g.2)]
+  rw [coe_fieldSp, coe_tauSp, coe_tauSp, tauMat_tauMat RankThree.GF2n.Smith81.seg_two (Sc_of_mem g.1 g.2)]
   ext i j
   simp [frobAut_apply]
 
@@ -190,3 +190,22 @@ theorem fieldAut_eq_one_of_mem_inner [Finite F] {σ : F ≃+* F}
 end Tau
 
 end CFSG.QuasithinUnique.Lin2.Five
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Sp4TorusRed
+open CFSG.LocalAnalysis.ComponentInitial.SymplecticTorusWeyl
+open CFSG.QuasithinUnique.Lin2.Five (tauSp tauPair)
+open scoped Matrix
+variable {K : Type} [Field K] [CharP K 2]
+
+public theorem tauSp_torusHom (s : Fin 2 → Kˣ) :
+    tauSp (torusHom s) = torusHom ![s 0 * s 1, s 0 * (s 1)⁻¹] := by
+  apply statedSp_ext
+  rw [CFSG.QuasithinUnique.Lin2.Five.coe_tauSp, coe_torusHom, coe_torusHom]
+  ext r c
+  rw [CFSG.QuasithinUnique.Lin2.Five.tauMat_apply]
+  rcases r with r | r <;> rcases c with c | c <;> fin_cases r <;> fin_cases c <;>
+    simp [tauPair, mul_comm]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Sp4TorusRed

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanLieOutDiagUnitary
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.EvenCentre
 public import CFSG.LocalAnalysis.AGLEmbedding.BlockFoundationsAux
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -11,12 +14,6 @@ namespace CFSG.HardMathSupport.Curtis.NaturalModuleCensus
 open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique CFSG.AGLEmbedding
 open CFSG.AGLEmbedding.LieOut CFSG.AGLEmbedding.ParabHub CFSG.AGLEmbedding.ParabPrime
   CFSG.LieType.Universal CFSG.LieType.CurtisTits CFSG.LieType.Steinberg
-
-theorem not_sixteen_dvd_card_alt {p : ℕ} (hp : p = 5 ∨ p = 7) :
-    ¬ 16 ∣ Nat.card (alternatingGroup (Fin p)) := by
-  rcases hp with rfl | rfl
-  · rw [nat_card_alt_five]; norm_num
-  · rw [nat_card_alt_seven]; norm_num
 
 theorem exists_quasisimple_of_sl2_hom {Y : Type} [Group Y] [Finite Y] {L J : Subgroup Y}
     (hZ : ∀ z : ↥L, z ∈ Subgroup.center ↥L → (z : Y) ∈ J)
@@ -52,14 +49,14 @@ theorem exists_quasisimple_of_sl2_hom {Y : Type} [Group Y] [Finite Y] {L J : Sub
     refine le_trans ?_ hiJ
     rw [hρ, MonoidHom.range_comp]
     exact Subgroup.map_mono hφR
-  have hcenter : Subgroup.center G = ⊥ := sl2_center_eq_bot
+  have hcenter : Subgroup.center G = ⊥ := center_SL2_eq_bot'
   have hker_bot : ρ.ker = ⊥ := by
     rw [eq_bot_iff]
     intro g hg
     have := hker_ρ hg
     rw [hcenter] at this
     exact this
-  have hGcard : Nat.card G = Nat.card k * (Nat.card k ^ 2 - 1) := card_sl2
+  have hGcard : Nat.card G = Nat.card k * (Nat.card k ^ 2 - 1) := card_specialLinearGroup_two
   have hpG : p ∣ Nat.card ρ.range := by
     have hc := Subgroup.card_ker_mul_card_range ρ
     rw [hker_bot, Subgroup.card_bot, one_mul, hGcard] at hc
@@ -120,10 +117,6 @@ theorem range_le_rankOne_of_hasSL2Node {K : Type} [Group K] {D : UniversalRootDa
     · exact le_sup_right (b := D.rootGroup (-Pi.single i 1)) (hL c)
   exact hle hA
 
-theorem dvd_sq_sub_one_of_dvd {p c : ℕ} (h : p ∣ c - 1) : p ∣ c ^ 2 - 1 := by
-  refine h.trans ?_
-  simpa using Nat.sub_dvd_pow_sub_pow c 1 2
-
 theorem split_exponent {p f : ℕ} (hp57 : p = 5 ∨ p = 7) (hf : 1 ≤ f) (h : p ∣ 2 ^ f - 1) :
     3 ≤ f ∧ (4 ≤ f ∨ (p = 7 ∧ f = 3)) := by
   rcases hp57 with rfl | rfl
@@ -133,10 +126,6 @@ theorem split_exponent {p f : ℕ} (hp57 : p = 5 ∨ p = 7) (hf : 1 ≤ f) (h : 
     rcases Nat.lt_or_ge f 4 with h4 | h4
     · exact ⟨h3, Or.inr ⟨rfl, by omega⟩⟩
     · exact ⟨h3, Or.inl h4⟩
-
-theorem sixteen_dvd_two_pow {f : ℕ} (h : 4 ≤ f) : 16 ∣ 2 ^ f := by
-  calc 16 = 2 ^ 4 := by norm_num
-    _ ∣ 2 ^ f := pow_dvd_pow 2 h
 
 theorem sixteen_or_eight {p f : ℕ} (hp57 : p = 5 ∨ p = 7) (hf : 1 ≤ f) (h : p ∣ 2 ^ f - 1) :
     16 ∣ 2 ^ f ∨ (p = 7 ∧ 2 ^ f = 8) := by

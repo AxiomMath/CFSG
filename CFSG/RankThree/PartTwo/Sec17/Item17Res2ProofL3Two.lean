@@ -5,6 +5,12 @@ import CFSG.RankThree.PartTwo.Sec19.Item19ResProofAutCent
 import CFSG.RankThree.PartTwo.Sec19.Step1915WProofLie3K
 import CFSG.RankThree.PartTwo.Sec19.Step1919NarrowRank
 import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
+import CFSG.Shared.RankThree.PartTwo.Sec6.Item612Plus
 
 public section
 
@@ -16,11 +22,6 @@ open Function
 section Nine
 
 variable {Y : Type} [Group Y]
-
-theorem mulAut_pow_apply (σ : MulAut Y) (n : ℕ) (y : Y) : (σ ^ n) y = (⇑σ)^[n] y := by
-  induction n generalizing y with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, MulAut.mul_apply, ih, iterate_succ_apply]
 
 theorem pow_three_apply_of_card_nine [Finite Y] {S : Subgroup Y} (hS9 : Nat.card S = 9)
     (σ : MulAut Y) (hσS : ∀ s ∈ S, σ s ∈ S) {k : ℕ} (hσ : σ ^ 3 ^ k = 1) :
@@ -63,9 +64,6 @@ theorem pow_three_apply_of_card_nine [Finite Y] {S : Subgroup Y} (hS9 : Nat.card
     interval_cases j <;> norm_num
   rw [mulAut_pow_apply]
   exact isPeriodicPt_iff_minimalPeriod_dvd.mpr h3
-
-theorem pow_eq_pow_mod_three {y : Y} (hy : y ^ 3 = 1) (n : ℕ) : y ^ n = y ^ (n % 3) := by
-  conv_lhs => rw [← Nat.mod_add_div n 3, pow_add, pow_mul, hy, one_pow, mul_one]
 
 theorem eq_of_pow_mul_pow_eq {y z : Y} (hy : orderOf y = 3)
     (hz : z ^ 3 = 1) (hzy : z ∉ Subgroup.zpowers y) {a b a' b' : ℕ} (ha : a < 3) (hb : b < 3)
@@ -126,8 +124,8 @@ theorem norm_eq_one_of_card_nine [Finite Y] {S : Subgroup Y} (hS9 : Nat.card S =
   have hyz : y * σ y = σ y * y := hSab y hy _ hzS
   by_cases hzy : σ y ∈ Subgroup.zpowers y
   · obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp hzy
-    obtain ⟨n, hn⟩ := exists_pow_eq_zpow_of_pow_three hy3 i
-    have hz : σ y = y ^ (n % 3) := by rw [← hi, hn, pow_eq_pow_mod_three hy3]
+    obtain ⟨n, hn⟩ := zpow_eq_pow_nat hy3 i
+    have hz : σ y = y ^ (n % 3) := by rw [← hi, hn, y_pow_eq hy3]
     have hlt : n % 3 < 3 := Nat.mod_lt _ (by norm_num)
     interval_cases h : n % 3
     · exfalso
@@ -138,7 +136,7 @@ theorem norm_eq_one_of_card_nine [Finite Y] {S : Subgroup Y} (hS9 : Nat.card S =
       rw [hz, hz, ← pow_three', hy3]
     · exfalso
       have h1 : σ (σ y) = y := by
-        rw [hz, map_pow, hz, ← pow_mul, pow_eq_pow_mod_three hy3]
+        rw [hz, map_pow, hz, ← pow_mul, y_pow_eq hy3]
         norm_num
       rw [h1, hz] at hσy
       apply hy1
@@ -149,7 +147,7 @@ theorem norm_eq_one_of_card_nine [Finite Y] {S : Subgroup Y} (hS9 : Nat.card S =
     have hz1 : σ y ≠ 1 := fun h => hzy (h ▸ one_mem _)
     have hzo : orderOf (σ y) = 3 := orderOf_eq_prime hz3 hz1
     have hcard : Nat.card (Subgroup.zpowers y ⊔ Subgroup.zpowers (σ y) : Subgroup Y) = 9 := by
-      rw [Sec19.Step1919NarrowRank.card_sup_zpowers_of_orderOf _ hzo hzy
+      rw [Sec20.Res7.card_sup_zpowers _ hzo hzy
         (by rintro _ ⟨k, rfl⟩; exact (Commute.zpow_left hyz k).eq), Nat.card_zpowers, hyo]
     have hle : Subgroup.zpowers y ⊔ Subgroup.zpowers (σ y) ≤ S :=
       sup_le (Subgroup.zpowers_le.mpr hy) (Subgroup.zpowers_le.mpr hzS)
@@ -158,9 +156,9 @@ theorem norm_eq_one_of_card_nine [Finite Y] {S : Subgroup Y} (hS9 : Nat.card S =
     have hwS : σ (σ y) ∈ Subgroup.zpowers y ⊔ Subgroup.zpowers (σ y) := by
       rw [hSeq]; exact hσS _ hzS
     obtain ⟨i, j, hij⟩ := Sec4.exists_zpow_mul_of_mem_sup hyz hwS
-    obtain ⟨a, ha⟩ := exists_pow_eq_zpow_of_pow_three hy3 i
-    obtain ⟨b, hb⟩ := exists_pow_eq_zpow_of_pow_three hz3 j
-    rw [ha, hb, pow_eq_pow_mod_three hy3 a, pow_eq_pow_mod_three hz3 b] at hij
+    obtain ⟨a, ha⟩ := zpow_eq_pow_nat hy3 i
+    obtain ⟨b, hb⟩ := zpow_eq_pow_nat hz3 j
+    rw [ha, hb, y_pow_eq hy3 a, y_pow_eq hz3 b] at hij
     have hcomm : ∀ m n : ℕ, Commute (y ^ m) (σ y ^ n) := fun m n => (Commute.pow_pow hyz m n)
     have key : ∀ a' b' : ℕ, a' < 3 → b' < 3 → σ (σ y) = y ^ a' * σ y ^ b' →
         y * σ y * σ (σ y) = 1 := by
@@ -175,7 +173,7 @@ theorem norm_eq_one_of_card_nine [Finite Y] {S : Subgroup Y} (hS9 : Nat.card S =
           _ = (y ^ (a' * b') * σ y ^ a') * σ y ^ (b' * b') := by rw [(hcomm _ _).symm.eq]
           _ = y ^ (a' * b') * σ y ^ (a' + b' * b') := by rw [mul_assoc, ← pow_add]
       have h4 : y ^ 1 * σ y ^ 0 = y ^ ((a' * b') % 3) * σ y ^ ((a' + b' * b') % 3) := by
-        rw [pow_one, pow_zero, mul_one, ← pow_eq_pow_mod_three hy3, ← pow_eq_pow_mod_three hz3]
+        rw [pow_one, pow_zero, mul_one, ← y_pow_eq hy3, ← y_pow_eq hz3]
         exact h3
       obtain ⟨h5, h6⟩ := eq_of_pow_mul_pow_eq hyo hz3 hzy (by norm_num) (by norm_num)
         (Nat.mod_lt _ (by norm_num)) (Nat.mod_lt _ (by norm_num)) h4
@@ -243,7 +241,7 @@ theorem u32_structure {X : Type} [Group X] [Finite X] {p e : ℕ} [Fact p.Prime]
       (by rw [hS9]; norm_num)).is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩
     exact congrArg Subtype.val h
   have hX72 : Nat.card X = 72 := by
-    obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.exists_projImage_model he hiso
+    obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi he hiso
     have hc := Sec13.card_projImage_slPi_mul_three hK hq
     rw [← Nat.card_congr φ.toEquiv, hq2] at hc
     cases π
@@ -334,7 +332,7 @@ theorem pow_three_eq_one_of_eq_two {X : Type} [Group X] [Finite X] {p e : ℕ} [
     omega
   obtain ⟨Q⟩ : Nonempty (Sylow 2 X) := inferInstance
   have hQ8 : Nat.card (Q : Subgroup X) = 8 := by
-    rw [Sylow.card_eq_multiplicity, hX72, Sec19.Item19ResProof.factorization_seventyTwo_two]
+    rw [Sylow.card_eq_multiplicity, hX72, factorization_seventyTwo_two]
     norm_num
   have hSQ : (S : Subgroup X) ⊔ (Q : Subgroup X) = ⊤ := by
     apply Subgroup.eq_top_of_card_eq
@@ -405,12 +403,12 @@ theorem pow_three_eq_one_of_eq_two {X : Type} [Group X] [Finite X] {p e : ℕ} [
   have hσ3β : σ ^ 3 = β ^ 3 := by
     have h1 : β * MulAut.conj x = MulAut.conj (σ x) * β := by
       rw [← hβx]
-      have := KFacts.mul_mulAutConj_mul_inv β x
+      have := Fischer.mul_conj_mul_inv β x
       calc β * MulAut.conj x = β * MulAut.conj x * β⁻¹ * β := by group
         _ = MulAut.conj (β x) * β := by rw [this]
     have h2 : β * MulAut.conj (σ x) = MulAut.conj (σ (σ x)) * β := by
       rw [← hβσx]
-      have := KFacts.mul_mulAutConj_mul_inv β (σ x)
+      have := Fischer.mul_conj_mul_inv β (σ x)
       calc β * MulAut.conj (σ x) = β * MulAut.conj (σ x) * β⁻¹ * β := by group
         _ = MulAut.conj (β (σ x)) * β := by rw [this]
     calc σ ^ 3 = MulAut.conj x * β * (MulAut.conj x * β) * (MulAut.conj x * β) := by

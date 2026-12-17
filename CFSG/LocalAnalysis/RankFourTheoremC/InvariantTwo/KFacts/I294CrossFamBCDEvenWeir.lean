@@ -64,20 +64,6 @@ section Rank
 
 variable {p : ℕ} [hp : Fact p.Prime] {K : Type} [Field K] [Finite K]
 
-theorem pRank_top_eq_of_sylow_mulEquiv {G G' : Type} [Group G] [Finite G] [Group G'] [Finite G']
-    (P : Sylow p G) (P' : Sylow p G') (φ : P ≃* P') :
-    CFSG.Open.pRank p (⊤ : Subgroup G) = CFSG.Open.pRank p (⊤ : Subgroup G') := by
-  have h1 := (CFSG.SectionRank.pRank_sylow P).1
-  have h2 := (CFSG.SectionRank.pRank_sylow P').1
-  calc CFSG.Open.pRank p (⊤ : Subgroup G) = CFSG.Open.pRank p (P : Subgroup G) := h1.symm
-    _ = CFSG.Open.pRank p (⊤ : Subgroup P) :=
-        CFSG.SectionRank.pRank_eq_pRank_top_subgroup (P : Subgroup G)
-    _ = CFSG.Open.pRank p (⊤ : Subgroup P') :=
-        CFSG.SectionRank.pRank_top_eq_of_mulEquiv hp.out.one_lt φ
-    _ = CFSG.Open.pRank p (P' : Subgroup G') :=
-        (CFSG.SectionRank.pRank_eq_pRank_top_subgroup (P' : Subgroup G')).symm
-    _ = CFSG.Open.pRank p (⊤ : Subgroup G') := h2
-
 theorem le_pRank_statedSp {e : ℕ} (he : 0 < e) (hee : Even e) (hpe : p ∣ Nat.card K ^ e - 1)
     {k r : ℕ} (hk : k * e ≤ 2 * r) :
     k ≤ CFSG.Open.pRank p (⊤ : Subgroup (StatedSp r K)) := by

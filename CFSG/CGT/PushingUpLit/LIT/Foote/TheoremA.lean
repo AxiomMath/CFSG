@@ -12,7 +12,6 @@ public import CFSG.CGT.PushingUpLit.LIT.Foote.ZSub
 public import CFSG.CGT.PushingUpLit.LIT.FooteSplit
 public import CFSG.CGT.PushingUpLit.Statements
 public import CFSG.CGT.PushingUpLit.T2K.Basic
-public import CFSG.Foundations
 public import CFSG.GH74.SectionalRank
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherKnownGroupFacts
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakClosure
@@ -28,7 +27,6 @@ public import CFSG.LocalAnalysis.ComponentInitial.CommutingBlock
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellMotion
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.OddCritical
 public import CFSG.LocalAnalysis.SectionRank.Framework.SylowRank
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Quasithin.Background.A1cModuleCoprime
 public import CFSG.Quasithin.Background.B15P4LayerDict
 public import CFSG.Quasithin.Background.B1MoreElevenB
@@ -37,6 +35,20 @@ public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2Contragredient
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.ProjectiveSemilinear
 public import CFSG.Walter.Defs
+import CFSG.Mathlib.GroupTheory.IsPerfect
+public import CFSG.LocalAnalysis.SignalizerFunctor.AxiomaticZJCharacteristic
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerNormalizerFactorizationComplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -504,7 +516,7 @@ theorem footeTheoremA : FooteTheoremA := by
         let ψ : ↥K →* ↥P := ι.codRestrict P hιP
         have hnil : Group.IsNilpotent ↥P :=
           (CFSG.pCore_isPGroup (p := 2) (G := ↥H ⧸ ρ.ker)).isNilpotent
-        have hψ : ∀ k, ψ k = 1 := fun k => hom_eq_one_of_perfect_of_solvable ψ k
+        have hψ : ∀ k, ψ k = 1 := fun k => eq_one_of_perfect_of_isSolvable ψ k
         have hι1 : ∀ k : ↥K, ι k = 1 := fun k => congrArg Subtype.val (hψ k)
         have hKV' : ∀ k ∈ K, ∀ v ∈ blockU K, k * v = v * k := by
           intro k hk v hv

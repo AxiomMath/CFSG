@@ -10,6 +10,11 @@ import CFSG.Sporadic.Co2Schreier.FullAut
 public import CFSG.RankThree.PartOne.SPOR.Outer
 public import CFSG.RankThree.PartOne.SPOR.OuterB
 public import CFSG.RankThree.PartOne.SPOR.OuterM
+import CFSG.Sporadic.ThSchreier.ThSchreierCase
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SporadicSchreierDispatch
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SporadicSchreierDispatch_2
+import CFSG.Shared.Sporadic.HNSchreier.FullAut
+import CFSG.Shared.Sporadic.Schreier.J4SCatalog
 
 public section
 
@@ -36,14 +41,6 @@ theorem sporadicSchreierCase_of_card_eq_one_or_two {s : TauCeti.SporadicName}
       Nat.card (Outer (NativeSporadic.Carrier s)) = 2) : SporadicSchreierCase s :=
   sporadicSchreierCase_of_outer (isSolvable_of_card_eq_one_or_two h)
 
-theorem sporadicSchreierCase_Co1 :
-    SporadicSchreierCase .Co1 :=
-  sporadicSchreierCase_of_card_eq_one_or_two (Or.inl card_outer_Co1)
-
-theorem sporadicSchreierCase_Co2 :
-    SporadicSchreierCase .Co2 :=
-  sporadicSchreierCase_of_card_eq_one_or_two (Or.inl card_outer_Co2)
-
 theorem sporadicSchreierCase_HN :
     SporadicSchreierCase .HN :=
   sporadicSchreierCase_of_card_eq_one_or_two (Or.inr card_outer_HN)
@@ -52,17 +49,9 @@ theorem sporadicSchreierCase_Ly :
     SporadicSchreierCase .Ly :=
   sporadicSchreierCase_of_card_eq_one_or_two card_outer_Ly
 
-theorem sporadicSchreierCase_Th :
-    SporadicSchreierCase .Th :=
-  sporadicSchreierCase_of_card_eq_one_or_two (Or.inl card_outer_Th)
-
 theorem sporadicSchreierCase_B :
     SporadicSchreierCase .B :=
   sporadicSchreierCase_of_card_eq_one_or_two (Or.inl card_outer_B)
-
-theorem sporadicSchreierCase_J4 :
-    SporadicSchreierCase .J4 :=
-  fun _ _ _ _ _ he => CFSG.Sporadic.J4Schreier.R3E_J4_catalog_Schreier he
 
 theorem sporadicSchreierCase_M :
     SporadicSchreierCase .M :=
@@ -70,11 +59,11 @@ theorem sporadicSchreierCase_M :
 
 theorem schreierFor_catalog :
     CFSG.LocalAnalysis.ComponentInitial.SchreierFor Catalog :=
-  catalogSchreier_of_remaining sporadicSchreierCase_J4
-    sporadicSchreierCase_Co1 sporadicSchreierCase_Co2 sporadicSchreierCase_Fi22
+  catalogSchreier_of_remaining ComponentClassification.CatalogSchreierCases.sporadicSchreierCase_J4
+    ComponentClassification.CatalogSchreierCases.sporadicSchreierCase_Co1 ComponentClassification.CatalogSchreierCases.sporadicSchreierCase_Co2 sporadicSchreierCase_Fi22
     sporadicSchreierCase_Fi23 sporadicSchreierCase_Fi24 sporadicSchreierCase_McL
     sporadicSchreierCase_He sporadicSchreierCase_Suz sporadicSchreierCase_HN
-    sporadicSchreierCase_Ly sporadicSchreierCase_Th sporadicSchreierCase_B
+    sporadicSchreierCase_Ly Sporadic.ThSchreier.sporadicSchreierCase_Th sporadicSchreierCase_B
     sporadicSchreierCase_M
 
 end CFSG.RankThree.PartOne.SPOR

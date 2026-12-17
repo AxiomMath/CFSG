@@ -91,7 +91,7 @@ omit [Finite G] in
 theorem hat_K_eq {G₁ K P : Subgroup G} (hKG : K ≤ G₁) (hPK : P ≤ K)
     (h : ∀ k ∈ K, ∃ x ∈ P, x⁻¹ * k ∈ pCoreOf 2 G₁) :
     imageOTwoQuot G₁ K = imageOTwoQuot G₁ P := by
-  refine le_antisymm (fun u hu => ?_) (q_image_mono hPK)
+  refine le_antisymm (fun u hu => ?_) (imageOTwoQuot_mono hPK)
   obtain ⟨k, hkG, hkK, rfl⟩ := mem_imageOTwoQuot_iff.mp hu
   obtain ⟨x, hxP, hxk⟩ := h k hkK
   have hxG : x ∈ G₁ := hKG (hPK hxP)

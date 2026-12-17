@@ -9,34 +9,24 @@ namespace CFSG.Quasithin.H13
 open CFSG.Fischer
 open scoped Matrix
 
-theorem F4.eq_of_code {a b : F4} (h : a.code = b.code) : a = b := by
-  cases a
-  cases b
-  cases h
-  rfl
-
 theorem F4.cases (c : F4) : c = 0 ∨ c = 1 ∨ c = F4.ω ∨ c = F4.ω + 1 := by
   have h : ∀ c : F4, c.code = (0 : F4).code ∨ c.code = (1 : F4).code ∨ c.code = F4.ω.code ∨
       c.code = (F4.ω + 1).code := by decide
   rcases h c with h | h | h | h
-  · exact Or.inl (F4.eq_of_code h)
-  · exact Or.inr (Or.inl (F4.eq_of_code h))
-  · exact Or.inr (Or.inr (Or.inl (F4.eq_of_code h)))
-  · exact Or.inr (Or.inr (Or.inr (F4.eq_of_code h)))
+  · exact Or.inl (F112R.St84.Heis.F4.ext_code h)
+  · exact Or.inr (Or.inl (F112R.St84.Heis.F4.ext_code h))
+  · exact Or.inr (Or.inr (Or.inl (F112R.St84.Heis.F4.ext_code h)))
+  · exact Or.inr (Or.inr (Or.inr (F112R.St84.Heis.F4.ext_code h)))
 
 @[expose] def frobF4 : F4 ≃+* F4 where
   toFun a := a * a
   invFun a := a * a
-  left_inv a := F4.eq_of_code (by revert a; decide)
-  right_inv a := F4.eq_of_code (by revert a; decide)
-  map_mul' a b := F4.eq_of_code (by revert a b; decide)
-  map_add' a b := F4.eq_of_code (by revert a b; decide)
+  left_inv a := F112R.St84.Heis.F4.ext_code (by revert a; decide)
+  right_inv a := F112R.St84.Heis.F4.ext_code (by revert a; decide)
+  map_mul' a b := F112R.St84.Heis.F4.ext_code (by revert a b; decide)
+  map_add' a b := F112R.St84.Heis.F4.ext_code (by revert a b; decide)
 
 theorem frobF4_apply (a : F4) : frobF4 a = a * a := rfl
-
-theorem card_GL_F4 : Nat.card (GL (Fin 2) F4) = 180 := by
-  rw [Matrix.card_GL_field, F4.card]
-  simp [Fin.prod_univ_two]
 
 theorem card_gammaL2_F4_le : Nat.card (GammaL2 F4) ≤ 360 := by
   have hK : Nat.card F4 = 4 := by rw [Nat.card_eq_fintype_card, F4.card]
@@ -154,7 +144,7 @@ theorem f4b1_omega_mul : ∀ a : F4, f4b1 (F4.ω * a) = xor (f4b0 a) (f4b1 a) :=
 
 theorem eq_zero_of_f4b (a : F4) (h0 : f4b0 a = false) (h1 : f4b1 a = false) : a = 0 := by
   have h : ∀ a : F4, f4b0 a = false → f4b1 a = false → a.code = (0 : F4).code := by decide
-  exact F4.eq_of_code (h a h0 h1)
+  exact F112R.St84.Heis.F4.ext_code (h a h0 h1)
 
 variable {G : Type} [Group G]
 

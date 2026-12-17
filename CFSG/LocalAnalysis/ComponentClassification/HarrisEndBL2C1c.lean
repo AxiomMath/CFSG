@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL2C1b
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -39,7 +41,7 @@ theorem c1_exists_c (hKF : AutPSL2FusionInput) (hKC : AutPSL2CentralizerInput)
     cases this
   have hz2 : z * z = 1 := by rw [← sq, ← hs.setup.z_order, pow_orderOf_eq_one]
   have hxnz : x ∉ zpowers z := fun h => by
-    rcases L415.mem_zpowers_two hz2 h with h1 | h1
+    rcases mem_zpowers_involution hz2 h with h1 | h1
     · exact hx1 h1
     · exact hxz h1
   obtain ⟨v₁, hv₁, hv₁t⟩ := hc.qc_exists_v hKF hSV
@@ -51,7 +53,7 @@ theorem c1_exists_c (hKF : AutPSL2FusionInput) (hKC : AutPSL2CentralizerInput)
     calc z = t⁻¹ * (t * z) := by group
       _ = 1 := by rw [← hv₁t]; group)
   have hST := hc.qc_S_ne hKF hSV
-  obtain ⟨f', hfS, hfT⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hs.setup.T_le hST.symm)
+  obtain ⟨f', hfS, hfT⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hs.setup.T_le hST.symm)
   have hx₂D : f'⁻¹ * x * f' ∈ S ⊓ L := by
     have := hs.setup.conj_mem_D (inv_mem hfS) hxD
     rwa [inv_inv] at this
@@ -190,8 +192,8 @@ theorem false_of_isSylowOf_two (hKF : AutPSL2FusionInput) (hKC : AutPSL2Centrali
       _ = g₀ * x * g₀⁻¹ * (g₀ * u * g₀⁻¹) := by group
   have hP₁2 : IsPGroup 2 ↥((V ⊓ centralizer ({x} : Set X)).map
       (MulAut.conj g₀).toMonoidHom) := (hs.sylow_V.isPGroup.to_le inf_le_left).map _
-  obtain ⟨k₀, hk₀z, hk₀⟩ := GH74.GLS.C3.Layer2.exists_mem_conj_le_of_isSylowOf hVzS hP₁z hP₁2
-  have htV : t ∈ V := hs.le_V (hs.setup.T_le (mem_sup_left (mem_sup_left (mem_zpowers t))))
+  obtain ⟨k₀, hk₀z, hk₀⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hVzS hP₁z hP₁2
+  have htV : t ∈ V := hs.le_V (hs.setup.T_le (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t))))
   have htx : t ∈ V ⊓ centralizer ({x} : Set X) := Subgroup.mem_inf.mpr ⟨htV,
     mem_centralizer_singleton_iff.mpr (mem_centralizer_singleton_iff.mp
       (hs.sylow.le hxD.1)).symm⟩

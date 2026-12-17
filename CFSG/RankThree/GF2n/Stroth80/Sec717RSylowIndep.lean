@@ -7,6 +7,7 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec717RSylow
 import CFSG.RankThree.GF2n.Stroth80.Sec717RSylowIndepSchur
 import CFSG.RankThree.GF2n.Stroth80.Sec717RSylowIndepAgree
 import CFSG.RankThree.GF2n.Stroth80.Sec717TwistKlein
+import CFSG.Mathlib.LinearAlgebra.DFinsupp
 
 public section
 
@@ -269,7 +270,7 @@ theorem sec717RSylow_indep (h34 : Stroth34Statement) (h311a : Stroth311aStatemen
       (x : G), x ∈ Q → M₀.π ((y : G) * x * (y : G)⁻¹) =
         φ ⟨QuotientGroup.mk' (Q.subgroupOf M) y, hy⟩ (M₀.π x) := by
     intro y hy x hx
-    have hyH : (y : G) ∈ H0 M Z := (mk_mem_bar_iff_sec4 hQH y).mp hy
+    have hyH : (y : G) ∈ H0 M Z := (mk_mem_bar_iff hQH y).mp hy
     rw [hφmk y hy hyH]
     exact hφπ ⟨(y : G), hyH⟩ x hx
   obtain ⟨Tt, hTtR, -, -, -⟩ := Ctx.move_Tt_facts hZV hZc hZcard hc hs hp3 hZ0 M₀ hM.card φ hφπ'

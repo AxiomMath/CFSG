@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListRank2
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6Residual
 
 public section
 
@@ -10,7 +11,7 @@ namespace CFSG.Quasithin.Vol2.Ch10.A312LF
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.Setup.X6
 open CFSG.QuasithinUnique.Vol2Native.A312L (modO2EquivOfHom sl2EquivStatedProj sl2_isSimple
-  sl2_nonabelian dInf_eq_perfectCore exists_finset_card_four exists_conj_of_isSylowTwoOf)
+  sl2_nonabelian exists_finset_card_four)
 open Matrix
 
 theorem card_eq_of_sl2_equiv {K K' : Type} [Field K] [Field K'] [Finite K] [Finite K']
@@ -76,7 +77,7 @@ theorem exists_modO2_equiv_of_residual {S : Type} [Group S] [Finite S] {U : Subg
     ∃ j, Nonempty (ModO2 (perfectCore Q) ≃* ModO2 (perfectCore (P j))) := by
   obtain ⟨-, S', hS', hN⟩ := hQ
   have hS'Q : S' ≤ Q := fun s hs => hN ⟨trivial, Subgroup.le_normalizer hs⟩
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf hS' hU
+  obtain ⟨g, hg⟩ := H13.L32A.C.SkPf.exists_map_conj_eq hS' hU
   have hUQ : U ≤ Q.map (MulAut.conj g).toMonoidHom := hg ▸ Subgroup.map_mono hS'Q
   have hQtop' : Q.map (MulAut.conj g).toMonoidHom ≠ ⊤ := by
     intro h
@@ -92,7 +93,7 @@ theorem exists_modO2_equiv_of_residual {S : Type} [Group S] [Finite S] {U : Subg
     exact fun h => hne ((Subgroup.map_eq_bot_iff_of_injective _ (MulAut.conj g).injective).1 h)
   obtain ⟨j, -, hd⟩ := hP.2.2.2.2.1 _ hUQ hQtop' hns
   have hd' : perfectCore (Q.map (MulAut.conj g).toMonoidHom) = perfectCore (P j) := by
-    rw [← dInf_eq_perfectCore, ← dInf_eq_perfectCore, hd]
+    rw [← A5.Kc3G2.dInf_eq_perfectCore', ← A5.Kc3G2.dInf_eq_perfectCore', hd]
   exact ⟨j, ⟨A312.modO2Equiv (((perfectCore Q).equivMapOfInjective _
     (MulAut.conj g).injective).trans (MulEquiv.subgroupCongr (hcore.symm.trans hd')))⟩⟩
 

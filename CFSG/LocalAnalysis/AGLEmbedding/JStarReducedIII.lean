@@ -61,7 +61,7 @@ theorem jStarElimData_center_quotient (h : JStarHyp p n Rb Y₀ Jt Xt φ) {K : S
     (PerfectAutomorphisms.centerQuotientHom K).comp MulAut.conjNormal
   have hρK : ∀ k : K, ρ k = MulAut.conj (QuotientGroup.mk' (Subgroup.center K) k) := by
     intro k
-    rw [← OuterAutomorphisms.centerQuotient_conj]
+    rw [← PerfectAutomorphisms.centerQuotientHom_conj]
     refine congrArg (PerfectAutomorphisms.centerQuotientHom K) ?_
     ext x
     simp [MulAut.conjNormal_apply, MulAut.conj_apply]

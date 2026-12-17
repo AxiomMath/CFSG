@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightOrthBasic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -13,37 +14,11 @@ section Closure
 
 variable {M : Type*} [Group M]
 
-theorem closure_le_centralizer_of_forall_commute {S T : Set M}
-    (h : ∀ s ∈ S, ∀ t ∈ T, s * t = t * s) :
-    closure S ≤ centralizer (closure T : Set M) := by
-  rw [closure_le]
-  intro s hs
-  rw [SetLike.mem_coe, mem_centralizer_iff]
-  intro x hx
-  have hle : closure T ≤ centralizer ({s} : Set M) := by
-    rw [closure_le]
-    intro t ht
-    rw [SetLike.mem_coe, mem_centralizer_singleton_iff]
-    exact (h s hs t ht).symm
-  exact (mem_centralizer_singleton_iff.mp (hle hx))
-
 end Closure
 
 section Eichler
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
-
-theorem eichler_smul_mem_rootGroup_right {u w : V} (hu : Q u = 0) (hw : Q w = 0)
-    (huw : polar Q u w = 0) (t : K) : eichler Q u (t • w) ∈ rootGroup Q w := by
-  have htw : Q (t • w) = 0 := by rw [QuadraticMap.map_smul, hw, smul_zero]
-  have hutw : polar Q u (t • w) = 0 := by rw [polar_smul_right_eq, huw, mul_zero]
-  rw [eichler_eq_eichler_neg hu htw hutw, eichler_smul_left]
-  refine eichler_mem_rootGroup ?_
-  rw [polar_smul_right_eq, polar_neg_right, polar_comm, huw, neg_zero, mul_zero]
-
-theorem eichler_smul_mem_rootGroup_left {u w : V} (huw : polar Q u w = 0) (t : K) :
-    eichler Q u (t • w) ∈ rootGroup Q u :=
-  eichler_mem_rootGroup (by rw [polar_smul_right_eq, huw, mul_zero])
 
 end Eichler
 
@@ -228,7 +203,7 @@ theorem leviFix_le_centralizer_flip (h₁₂ : P₁.Orth P₂) {H H' : Subgroup 
     (hE : ∀ u w : V, eichler Q u w ∈ H) (hE' : ∀ u w : V, eichler Q u w ∈ H') :
     leviFix H P₁ P₂ ≤ centralizer (leviFix H' P₁ (flipPair P₂) : Set (V ≃ₗ[K] V)) := by
   have hf : P₁.Orth (flipPair P₂) := ⟨h₁₂.ef, h₁₂.ee, h₁₂.ff, h₁₂.fe⟩
-  refine (leviFix_le_closure h₁₂ hE).trans ((closure_le_centralizer_of_forall_commute ?_).trans
+  refine (leviFix_le_closure h₁₂ hE).trans ((closure_le_centralizer_closure ?_).trans
     (centralizer_le (leviFix_le_closure hf hE')))
   have e1f2 : polar Q P₁.e P₂.f = 0 := h₁₂.ef
   have e1e2 : polar Q P₁.e P₂.e = 0 := h₁₂.ee
@@ -236,11 +211,11 @@ theorem leviFix_le_centralizer_flip (h₁₂ : P₁.Orth P₂) {H H' : Subgroup 
   have e2f1 : polar Q P₂.e P₁.f = 0 := by rw [polar_comm]; exact h₁₂.fe
   rintro _ (⟨t, rfl⟩ | ⟨t, rfl⟩) _ (⟨s, rfl⟩ | ⟨s, rfl⟩) <;>
     simp only [flipPair_e, flipPair_f]
-  · exact rootGroup_commute (eichler_smul_mem_rootGroup_left e1f2 t)
-      (eichler_smul_mem_rootGroup_left e1e2 s)
+  · exact rootGroup_commute (HardMathSupport.Dickson.Sec6.I1431.OrthL2.eichler_smul_mem_rootGroup_left e1f2 t)
+      (HardMathSupport.Dickson.Sec6.I1431.OrthL2.eichler_smul_mem_rootGroup_left e1e2 s)
   · exact rootGroup_commute (eichler_smul_mem_rootGroup_right P₁.Q_e P₂.Q_f e1f2 t)
-      (eichler_smul_mem_rootGroup_left f2f1 s)
-  · exact rootGroup_commute (eichler_smul_mem_rootGroup_left e2f1 t)
+      (HardMathSupport.Dickson.Sec6.I1431.OrthL2.eichler_smul_mem_rootGroup_left f2f1 s)
+  · exact rootGroup_commute (HardMathSupport.Dickson.Sec6.I1431.OrthL2.eichler_smul_mem_rootGroup_left e2f1 t)
       (eichler_smul_mem_rootGroup_right P₁.Q_e P₂.Q_e e1e2 s)
   · exact rootGroup_commute (eichler_smul_mem_rootGroup_right P₂.Q_e P₁.Q_f e2f1 t)
       (eichler_smul_mem_rootGroup_right P₂.Q_f P₁.Q_f f2f1 s)

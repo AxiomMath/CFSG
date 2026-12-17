@@ -116,18 +116,6 @@ section Frobenius
 
 variable (p : ℕ) [Fact p.Prime] [CharP k p]
 
-theorem entrywiseFrobGL_letterUnit
-    (e : ℕ) (l : Letter τ) (c : k) :
-    entrywiseFrobGL τ k p e (letterUnit τ k l c) = letterUnit τ k l (c ^ p ^ e) := by
-  unfold letterUnit
-  split_ifs
-  · refine Units.ext ?_
-    rw [Units.coe_map, coe_xUnit, coe_xUnit]
-    exact (entrywise_xOp (iterateFrobenius k p e) l.1 c).trans (by rw [iterateFrobenius_def])
-  · refine Units.ext ?_
-    rw [Units.coe_map, coe_yUnit, coe_yUnit]
-    exact (entrywise_yOp (iterateFrobenius k p e) l.1 c).trans (by rw [iterateFrobenius_def])
-
 theorem map_entrywiseFrobGL_subsystemGroup
     [IsAlgClosed k] (e : ℕ) (J : Set (Fin τ.rank)) :
     (subsystemGroup τ k J).map (entrywiseFrobGL τ k p e) = subsystemGroup τ k J := by
@@ -136,26 +124,26 @@ theorem map_entrywiseFrobGL_subsystemGroup
   ext g
   constructor
   · rintro ⟨x, ⟨i, hi, c, rfl | rfl⟩, rfl⟩
-    · exact ⟨i, hi, c ^ p ^ e, Or.inl (entrywiseFrobGL_letterUnit p e (i, true) c)⟩
-    · exact ⟨i, hi, c ^ p ^ e, Or.inr (entrywiseFrobGL_letterUnit p e (i, false) c)⟩
+    · exact ⟨i, hi, c ^ p ^ e, Or.inl (StandardType.F4ExplicitPos.LangPosition.entrywiseFrobGL_letterUnit_no117 p e (i, true) c)⟩
+    · exact ⟨i, hi, c ^ p ^ e, Or.inr (StandardType.F4ExplicitPos.LangPosition.entrywiseFrobGL_letterUnit_no117 p e (i, false) c)⟩
   · rintro ⟨i, hi, c, rfl | rfl⟩
     · set c' := (iterateFrobeniusEquiv k p e).symm c
       have hc : c' ^ p ^ e = c := by
         rw [← iterateFrobenius_def, ← coe_iterateFrobeniusEquiv, RingEquiv.apply_symm_apply]
       exact ⟨xUnit τ k i c', ⟨i, hi, c', Or.inl rfl⟩,
-        (entrywiseFrobGL_letterUnit p e (i, true) c').trans (by rw [hc]; rfl)⟩
+        (StandardType.F4ExplicitPos.LangPosition.entrywiseFrobGL_letterUnit_no117 p e (i, true) c').trans (by rw [hc]; rfl)⟩
     · set c' := (iterateFrobeniusEquiv k p e).symm c
       have hc : c' ^ p ^ e = c := by
         rw [← iterateFrobenius_def, ← coe_iterateFrobeniusEquiv, RingEquiv.apply_symm_apply]
       exact ⟨yUnit τ k i c', ⟨i, hi, c', Or.inr rfl⟩,
-        (entrywiseFrobGL_letterUnit p e (i, false) c').trans (by rw [hc]; rfl)⟩
+        (StandardType.F4ExplicitPos.LangPosition.entrywiseFrobGL_letterUnit_no117 p e (i, false) c').trans (by rw [hc]; rfl)⟩
 
 theorem map_frobTwistGL_subsystemGroup
     [IsAlgClosed k] (e : ℕ) {J : Set (Fin τ.rank)}
     {A : ModGL τ k} (hA : A ∈ Subgroup.normalizer (subsystemGroup τ k J : Set (ModGL τ k))) :
     (subsystemGroup τ k J).map (frobTwistGL τ k p e A) = subsystemGroup τ k J := by
   rw [frobTwistGL, ← Subgroup.map_map, map_entrywiseFrobGL_subsystemGroup,
-    map_conj_eq_of_mem_normalizer hA]
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hA]
 
 @[expose] def supportedFrobTwistAut
     [IsAlgClosed k] (e : ℕ) {J : Set (Fin τ.rank)}
@@ -263,5 +251,36 @@ theorem E7_supported_native_affine_realization_and_Lang
           ∀ g : ModGL Tag.E7 Ω, y * frobTwistGL Tag.E7 Ω ℓ f A g * y⁻¹ =
             h⁻¹ * frobTwistGL Tag.E7 Ω ℓ f A (h * g * h⁻¹) * h :=
   supported_native_affine_realization_and_Lang Tag.E7 Ω J
+
+end CFSG.LieType.AlgebraicGroups
+
+end
+
+namespace CFSG.LieType.AlgebraicGroups
+open scoped CFSG.ConvolutionPoints
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.AlgebraicGroups.SeminaireExp3
+
+public theorem isDomainImage_pinnedXCurve {τ : Tag} {k : Type} [Field k]
+    [IsAlgClosed k]
+    (α : Fin τ.rank → ℤ) :
+    SeminaireExp3.IsDomainImage k
+      (SeminaireExp3.ZariskiGL.pt '' (modGLZariski τ k '' Set.range (pinnedX τ k α))) := by
+  have hbc : ∀ z : Polynomial k →ₐ[k] k,
+      z.comp (unitCo k (wordUnit τ (Polynomial k)
+          (pinnedWord τ (Polynomial k) α Polynomial.X))) =
+        (modGLPoint τ k (pinnedX τ k α (z Polynomial.X))).ofConv := fun z => by
+    rw [comp_unitCo_wordUnit, mapWord_pinnedWord, wordUnit_pinnedWord]
+    rfl
+  refine ⟨Polynomial k, inferInstance, inferInstance, inferInstance, inferInstance,
+    unitCo k (wordUnit τ (Polynomial k) (pinnedWord τ (Polynomial k) α Polynomial.X)), ?_⟩
+  ext y
+  constructor
+  · rintro ⟨_, ⟨_, ⟨c, rfl⟩, rfl⟩, rfl⟩
+    refine ⟨Polynomial.aeval c, ?_⟩
+    show (Polynomial.aeval c).comp _ = _
+    rw [hbc, Polynomial.aeval_X, pt_modGLZariski]
+  · rintro ⟨z, rfl⟩
+    exact ⟨_, ⟨_, ⟨z Polynomial.X, rfl⟩, rfl⟩, by rw [pt_modGLZariski]; exact (hbc z).symm⟩
 
 end CFSG.LieType.AlgebraicGroups

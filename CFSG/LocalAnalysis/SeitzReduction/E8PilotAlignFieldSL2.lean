@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.Steinberg.PartBRankOne
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal
 
 public section
 
@@ -12,50 +14,32 @@ section SL2
 
 variable {K : Type} [Field K]
 
-theorem sl2Upper_add (a b : K) : sl2Upper (a + b) = sl2Upper a * sl2Upper b := by
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [SpecialLinearGroup.coe_mul, coe_sl2Upper, Matrix.mul_apply, Fin.sum_univ_two, add_comm]
-
 theorem sl2Lower_add (a b : K) : sl2Lower (a + b) = sl2Lower a * sl2Lower b := by
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [SpecialLinearGroup.coe_mul, coe_sl2Lower, Matrix.mul_apply, Fin.sum_univ_two, add_comm]
+    simp [SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, Matrix.mul_apply, Fin.sum_univ_two, add_comm]
 
 theorem sl2Upper_zero : sl2Upper (0 : K) = 1 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_sl2Upper]
+  fin_cases i <;> fin_cases j <;> simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
 
 theorem sl2Lower_zero : sl2Lower (0 : K) = 1 := by
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_sl2Lower]
-
-theorem sl2Upper_injective : Function.Injective (sl2Upper : K → SpecialLinearGroup (Fin 2) K) := by
-  intro a b h
-  have := congrFun (congrFun (congrArg (fun M : SpecialLinearGroup (Fin 2) K =>
-    (M : Matrix (Fin 2) (Fin 2) K)) h) 0) 1
-  simpa [coe_sl2Upper] using this
+  fin_cases i <;> fin_cases j <;> simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe]
 
 theorem sl2Lower_injective : Function.Injective (sl2Lower : K → SpecialLinearGroup (Fin 2) K) := by
   intro a b h
   have := congrFun (congrFun (congrArg (fun M : SpecialLinearGroup (Fin 2) K =>
     (M : Matrix (Fin 2) (Fin 2) K)) h) 1) 0
-  simpa [coe_sl2Lower] using this
+  simpa [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe] using this
 
 variable [CharP K 2]
-
-theorem eq_one_of_mul_self_eq_one_of_charTwo {p : K} (h : p * p = 1) : p = 1 := by
-  have h2 : (p - 1) * (p - 1) = 0 := by
-    have : (2 : K) = 0 := CharTwo.two_eq_zero
-    linear_combination h - (p - 1) * this
-  rcases mul_self_eq_zero.1 h2 with h3
-  exact sub_eq_zero.1 h3
 
 theorem eq_sl2Upper_of_commute {g : SpecialLinearGroup (Fin 2) K}
     (hg : g * sl2Upper 1 = sl2Upper 1 * g) :
     g = sl2Upper ((g : Matrix (Fin 2) (Fin 2) K) 0 1) := by
   have hm := congrArg (fun M : SpecialLinearGroup (Fin 2) K => (M : Matrix (Fin 2) (Fin 2) K)) hg
-  simp only [SpecialLinearGroup.coe_mul, coe_sl2Upper] at hm
+  simp only [SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe] at hm
   have e00 := congrFun (congrFun hm 0) 0
   have e01 := congrFun (congrFun hm 0) 1
   simp [Matrix.mul_apply, Fin.sum_univ_two] at e00 e01
@@ -64,15 +48,15 @@ theorem eq_sl2Upper_of_commute {g : SpecialLinearGroup (Fin 2) K}
   have hd : (g : Matrix (Fin 2) (Fin 2) K) 1 1 = (g : Matrix (Fin 2) (Fin 2) K) 0 0 := by
     linear_combination -e01
   rw [hd] at hdet
-  have h1 := eq_one_of_mul_self_eq_one_of_charTwo hdet
+  have h1 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hdet
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_sl2Upper, h1, e00, hd]
+  fin_cases i <;> fin_cases j <;> simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, h1, e00, hd]
 
 theorem eq_sl2Lower_of_commute {g : SpecialLinearGroup (Fin 2) K}
     (hg : g * sl2Lower 1 = sl2Lower 1 * g) :
     g = sl2Lower ((g : Matrix (Fin 2) (Fin 2) K) 1 0) := by
   have hm := congrArg (fun M : SpecialLinearGroup (Fin 2) K => (M : Matrix (Fin 2) (Fin 2) K)) hg
-  simp only [SpecialLinearGroup.coe_mul, coe_sl2Lower] at hm
+  simp only [SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe] at hm
   have e00 := congrFun (congrFun hm 0) 0
   have e10 := congrFun (congrFun hm 1) 0
   simp [Matrix.mul_apply, Fin.sum_univ_two] at e00 e10
@@ -81,9 +65,9 @@ theorem eq_sl2Lower_of_commute {g : SpecialLinearGroup (Fin 2) K}
   have hd : (g : Matrix (Fin 2) (Fin 2) K) 1 1 = (g : Matrix (Fin 2) (Fin 2) K) 0 0 := by
     linear_combination e10
   rw [hd] at hdet
-  have h1 := eq_one_of_mul_self_eq_one_of_charTwo hdet
+  have h1 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one hdet
   ext i j
-  fin_cases i <;> fin_cases j <;> simp [coe_sl2Lower, h1, e00, hd]
+  fin_cases i <;> fin_cases j <;> simp [CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, h1, e00, hd]
 
 omit [CharP K 2] in
 @[expose] def sl2Diag (t : Kˣ) : SpecialLinearGroup (Fin 2) K :=
@@ -105,7 +89,7 @@ theorem coe_sl2Upper_mul_sl2Lower_mul_sl2Upper (u v : K) :
   have h2 : (2 : K) = 0 := CharTwo.two_eq_zero
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [SpecialLinearGroup.coe_mul, coe_sl2Upper, coe_sl2Lower, Matrix.mul_apply,
+    simp [SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, Matrix.mul_apply,
       Fin.sum_univ_two]
   all_goals first | ring1 | linear_combination u * h2
 
@@ -125,7 +109,7 @@ theorem sl2Diag_mul_sl2Upper_mul_inv (t : Kˣ) (b : K) :
   rw [mul_inv_eq_iff_eq_mul]
   have ht := t.ne_zero
   ext i j
-  simp only [SpecialLinearGroup.coe_mul, coe_sl2Diag, coe_sl2Upper]
+  simp only [SpecialLinearGroup.coe_mul, coe_sl2Diag, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe]
   fin_cases i <;> fin_cases j <;>
     simp [Matrix.mul_apply, Fin.sum_univ_two, Units.val_inv_eq_inv_val]
   field_simp
@@ -167,19 +151,19 @@ theorem exists_ringEquiv_of_forall_sl2 {k : Type} [Field k] (ι : k →+* K)
   have hf : ∀ a, β (sl2Upper a) = sl2Upper (f a) := by
     intro a
     apply eq_sl2Upper_of_commute
-    rw [← hx1, ← map_mul, ← map_mul, ← sl2Upper_add, ← sl2Upper_add, add_comm]
+    rw [← hx1, ← map_mul, ← map_mul, ← ClassicalInvolution.Balance.steinberg_sl2Upper_add, ← ClassicalInvolution.Balance.steinberg_sl2Upper_add, add_comm]
   have hg : ∀ a, β (sl2Lower a) = sl2Lower (g a) := by
     intro a
     apply eq_sl2Lower_of_commute
     rw [← hy1, ← map_mul, ← map_mul, ← sl2Lower_add, ← sl2Lower_add, add_comm]
-  have hfadd : ∀ a b, f (a + b) = f a + f b := fun a b => sl2Upper_injective (by
-    rw [← hf, sl2Upper_add, map_mul, hf, hf, ← sl2Upper_add])
-  have hf0 : f 0 = 0 := sl2Upper_injective (by rw [← hf, sl2Upper_zero, map_one])
+  have hfadd : ∀ a b, f (a + b) = f a + f b := fun a b => ComponentClassification.RankTwoClassical.sl2Upper_injective (by
+    rw [← hf, ClassicalInvolution.Balance.steinberg_sl2Upper_add, map_mul, hf, hf, ← ClassicalInvolution.Balance.steinberg_sl2Upper_add])
+  have hf0 : f 0 = 0 := ComponentClassification.RankTwoClassical.sl2Upper_injective (by rw [← hf, sl2Upper_zero, map_one])
   have hg0 : g 0 = 0 := sl2Lower_injective (by rw [← hg, sl2Lower_zero, map_one])
-  have hfι : ∀ c, f (ι c) = ι c := fun c => sl2Upper_injective (by rw [← hf, hx])
+  have hfι : ∀ c, f (ι c) = ι c := fun c => ComponentClassification.RankTwoClassical.sl2Upper_injective (by rw [← hf, hx])
   have hf1 : f 1 = 1 := by simpa using hfι 1
   have hfinj : Function.Injective f := fun a b h =>
-    sl2Upper_injective (β.injective (by rw [hf, hf, h]))
+    ComponentClassification.RankTwoClassical.sl2Upper_injective (β.injective (by rw [hf, hf, h]))
   obtain ⟨c₀, hc₀, hc₁⟩ := hk
   set t : Kˣ := Units.mk0 (ι c₀) (by rwa [ne_eq, map_eq_zero_iff ι ι.injective]) with ht
   have hW1 : β (sl2Weyl 1) = sl2Weyl 1 := by
@@ -193,7 +177,7 @@ theorem exists_ringEquiv_of_forall_sl2 {k : Type} [Field k] (ι : k →+* K)
     have h1 : (t : K) * t = 1 := by
       calc (t : K) * t = (t : K) * (t : K)⁻¹ := by rw [← h]
         _ = 1 := mul_inv_cancel₀ t.ne_zero
-    have h2 := eq_one_of_mul_self_eq_one_of_charTwo h1
+    have h2 := RankThree.PartTwo.Census.eq_one_of_mul_self_eq_one h1
     rw [ht, Units.val_mk0, ← map_one ι] at h2
     exact hc₁ (ι.injective h2)
   have hkey : ∀ a : K, a ≠ 0 → f a * g a⁻¹ = 1 := by
@@ -205,7 +189,7 @@ theorem exists_ringEquiv_of_forall_sl2 {k : Type} [Field k] (ι : k →+* K)
       rw [← h1]; group
     have h3 := congrFun (congrFun (congrArg (fun X : SpecialLinearGroup (Fin 2) K =>
       (X : Matrix (Fin 2) (Fin 2) K)) h2) 0) 0
-    simp [SpecialLinearGroup.coe_mul, coe_sl2Upper, coe_sl2Lower, coe_sl2Diag, Matrix.mul_apply,
+    simp [SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, coe_sl2Diag, Matrix.mul_apply,
       Fin.sum_univ_two, Units.val_inv_eq_inv_val] at h3
     have h4 : (1 + f a * g a⁻¹) * ((t : K) - (t : K)⁻¹) = 0 := by
       linear_combination h3
@@ -225,7 +209,7 @@ theorem exists_ringEquiv_of_forall_sl2 {k : Type} [Field k] (ι : k →+* K)
     have h1 := congrArg β (sl2Diag_mul_sl2Upper_mul_inv (Units.mk0 a ha) b)
     rw [map_mul, map_mul, map_inv, hDf, hf, hf, sl2Diag_mul_sl2Upper_mul_inv, Units.val_mk0,
       Units.val_mk0] at h1
-    exact (sl2Upper_injective h1).symm
+    exact (ComponentClassification.RankTwoClassical.sl2Upper_injective h1).symm
   have hfmul : ∀ a b, f (a * b) = f a * f b := by
     intro a b
     by_cases ha : a = 0

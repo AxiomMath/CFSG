@@ -4,6 +4,10 @@ public import CFSG.Quasithin.Recognition.RuRank3TitsSylInputs
 public import CFSG.Sporadic.FischerOddCore.ClosureSearchSpec
 public import Certificates.Data.Kernel.SporSch.OrbRec
 import CFSG.Certificates.Kernel.Spor.Loops
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.GetElem
+import CFSG.Shared.Init.Data.Array.Lemmas
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 public section
 
@@ -61,15 +65,6 @@ variable {n : ℕ} {gens : Array (Array ℕ)}
 theorem orbLabels_eq (n : ℕ) (gens : Array (Array ℕ)) :
     (orbLabels n gens).1 =
       (forIn (m := Id) [:n] (Array.replicate n n, (#[] : Array ℕ)) (oStep n gens)).1 := rfl
-
-theorem get_set (a : Array ℕ) {i j : ℕ} (v : ℕ) (hj : j < a.size) :
-    (a.set! i v)[j]! = if j = i then v else a[j]! := by
-  rw [getElem!_pos _ j (by rw [size_set!']; exact hj), getElem!_pos a j hj]
-  simp only [Array.set!_eq_setIfInBounds]
-  rw [Array.getElem_setIfInBounds hj]
-  by_cases h : j = i
-  · simp [h]
-  · simp [h, Ne.symm h]
 
 theorem nodup_push {q : Array ℕ} {y : ℕ} (hq : q.toList.Nodup) (hy : y ∉ q) :
     (q.push y).toList.Nodup := by
@@ -161,7 +156,7 @@ theorem k_spec {c s x : ℕ} {lab0 : Array ℕ} (hcn : c ≠ n)
     have hyq : ga gens k x ∉ b.2 := fun hm => by
       rw [hlab _ hy, ite_eq_left hm] at hyn
       exact hcn hyn
-    refine ⟨by rw [size_set!', hsz], fun y hm => ?_, nodup_push hnd hyq,
+    refine ⟨by rw [Fi22LH.size_set!, hsz], fun y hm => ?_, nodup_push hnd hyq,
       Array.mem_push.2 (Or.inl hs), fun z hz => ?_, by rw [Array.size_push]; omega,
       fun i hi => ?_, fun k' hk' hk'n => ?_⟩
     · rcases Array.mem_push.1 hm with hm | rfl
@@ -234,7 +229,7 @@ theorem bfs_spec {c s : ℕ} {lab : Array ℕ} (hcn : c ≠ n) (hsn : s < n) (hL
     (forIn (m := Id) [:n] (lab.set! s c, #[s], 0) (qStep n gens c)).1.size = n ∧
       ∀ z < n, (forIn (m := Id) [:n] (lab.set! s c, #[s], 0) (qStep n gens c)).1[z]! =
         if L z = c then c else lab[z]! := by
-  have hQ := q_spec (st := (lab.set! s c, #[s], 0)) (s := s) hcn hcl h0 ⟨by rw [size_set!', hsize],
+  have hQ := q_spec (st := (lab.set! s c, #[s], 0)) (s := s) hcn hcl h0 ⟨by rw [Fi22LH.size_set!, hsize],
     fun y hy => by
       rw [Array.mem_singleton] at hy
       subst hy

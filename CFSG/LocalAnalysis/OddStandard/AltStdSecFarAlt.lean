@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecFarPerm
 public import CFSG.LocalAnalysis.OddStandard.AltStdBalAct
 public import CFSG.LocalAnalysis.OddStandard.AltStdSecStdAlt
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -87,11 +90,11 @@ theorem card_support_eq_four_of_bounds (hα : 15 ≤ Fintype.card α) {π : Perm
     (h2 : π * π = 1)
     (hlo : (Fintype.card α - 4).factorial ≤ 2 * Nat.card (centralizer ({π} : Set (Perm α))))
     (hhi : Nat.card (centralizer ({π} : Set (Perm α))) ≤ 8 * (Fintype.card α - 4).factorial) :
-    π.support.card = 4 := by
+    π.supportFinset.card = 4 := by
   set N := Fintype.card α with hN
   set k := Multiset.card π.cycleType with hk
   have hs := card_support_eq_two_mul_card_cycleType h2
-  have hle : π.support.card ≤ N := Finset.card_le_univ _
+  have hle : π.supportFinset.card ≤ N := Finset.card_le_univ _
   rw [nat_card_centralizer_of_mul_self h2, ← hk, ← hN] at hlo hhi
   have hX : 0 < (N - 4).factorial := Nat.factorial_pos _
   rcases (by omega : k = 0 ∨ k = 1 ∨ k = 2 ∨ 3 ≤ k) with h0 | h1 | h2' | h3
@@ -128,9 +131,9 @@ theorem card_support_eq_four_of_fourteen (hα : Fintype.card α = 14) {π : Perm
     (h2 : π * π = 1)
     (hdvd : (Fintype.card α - 4).factorial ∣ 2 * Nat.card (centralizer ({π} : Set (Perm α))))
     (hhi : Nat.card (centralizer ({π} : Set (Perm α))) ≤ 8 * (Fintype.card α - 4).factorial) :
-    π.support.card = 4 := by
+    π.supportFinset.card = 4 := by
   have hs := card_support_eq_two_mul_card_cycleType h2
-  have hle : π.support.card ≤ Fintype.card α := Finset.card_le_univ _
+  have hle : π.supportFinset.card ≤ Fintype.card α := Finset.card_le_univ _
   rw [nat_card_centralizer_of_mul_self h2, hα] at hdvd hhi
   rw [hα] at hle
   obtain ⟨k, hk⟩ : ∃ k, Multiset.card π.cycleType = k := ⟨_, rfl⟩
@@ -143,9 +146,9 @@ theorem card_support_eq_four_of_thirteen (hα : Fintype.card α = 13) {π : Perm
     (h2 : π * π = 1)
     (hdvd : (Fintype.card α - 4).factorial ∣ 2 * Nat.card (centralizer ({π} : Set (Perm α))))
     (hhi : Nat.card (centralizer ({π} : Set (Perm α))) ≤ 8 * (Fintype.card α - 4).factorial) :
-    π.support.card = 4 := by
+    π.supportFinset.card = 4 := by
   have hs := card_support_eq_two_mul_card_cycleType h2
-  have hle : π.support.card ≤ Fintype.card α := Finset.card_le_univ _
+  have hle : π.supportFinset.card ≤ Fintype.card α := Finset.card_le_univ _
   rw [nat_card_centralizer_of_mul_self h2, hα] at hdvd hhi
   rw [hα] at hle
   obtain ⟨k, hk⟩ : ∃ k, Multiset.card π.cycleType = k := ⟨_, rfl⟩
@@ -156,8 +159,8 @@ theorem card_support_eq_four_of_thirteen (hα : Fintype.card α = 13) {π : Perm
 
 omit [Fintype α] in
 theorem mem_support_iff_of_comm [Fintype α] {π σ : Perm α} (h : σ * π = π * σ) (x : α) :
-    x ∈ π.support ↔ σ x ∈ π.support := by
-  rw [Perm.mem_support, Perm.mem_support]
+    x ∈ π.supportFinset ↔ σ x ∈ π.supportFinset := by
+  rw [Perm.mem_supportFinset_iff, Perm.mem_supportFinset_iff]
   have e : π (σ x) = σ (π x) := by
     have := DFunLike.congr_fun h x
     simp only [Perm.mul_apply] at this
@@ -165,24 +168,24 @@ theorem mem_support_iff_of_comm [Fintype α] {π σ : Perm α} (h : σ * π = π
   rw [e]
   exact ⟨fun h1 h2 => h1 (σ.injective h2), fun h1 h2 => h1 (by rw [h2])⟩
 
-theorem exists_swap_mul_swap {π : Perm α} (h2 : π * π = 1) (h4 : π.support.card = 4) :
+theorem exists_swap_mul_swap {π : Perm α} (h2 : π * π = 1) (h4 : π.supportFinset.card = 4) :
     ∃ a b c d : α, a ≠ b ∧ a ≠ c ∧ a ≠ d ∧ b ≠ c ∧ b ≠ d ∧ c ≠ d ∧
-      π = swap a b * swap c d ∧ π.support = {a, b, c, d} := by
+      π = swap a b * swap c d ∧ π.supportFinset = {a, b, c, d} := by
   have hpp : ∀ x, π (π x) = x := apply_apply_of_mul_self h2
-  obtain ⟨a, ha⟩ : π.support.Nonempty := Finset.card_pos.1 (by omega)
-  have hab : π a ≠ a := Perm.mem_support.1 ha
-  have hb : π a ∈ π.support := Perm.mem_support.2 (by rw [hpp a]; exact hab.symm)
-  have hcard : ((π.support.erase a).erase (π a)).card = 2 := by
+  obtain ⟨a, ha⟩ : π.supportFinset.Nonempty := Finset.card_pos.1 (by omega)
+  have hab : π a ≠ a := Perm.mem_supportFinset_iff.1 ha
+  have hb : π a ∈ π.supportFinset := Perm.mem_supportFinset_iff.2 (by rw [hpp a]; exact hab.symm)
+  have hcard : ((π.supportFinset.erase a).erase (π a)).card = 2 := by
     rw [Finset.card_erase_of_mem (Finset.mem_erase.2 ⟨hab, hb⟩), Finset.card_erase_of_mem ha, h4]
-  obtain ⟨c, hc⟩ : ((π.support.erase a).erase (π a)).Nonempty := Finset.card_pos.1 (by omega)
+  obtain ⟨c, hc⟩ : ((π.supportFinset.erase a).erase (π a)).Nonempty := Finset.card_pos.1 (by omega)
   simp only [Finset.mem_erase] at hc
   obtain ⟨hcb, hca, hcs⟩ := hc
-  have hcc : π c ≠ c := Perm.mem_support.1 hcs
-  have hd : π c ∈ π.support := Perm.mem_support.2 (by rw [hpp c]; exact hcc.symm)
+  have hcc : π c ≠ c := Perm.mem_supportFinset_iff.1 hcs
+  have hd : π c ∈ π.supportFinset := Perm.mem_supportFinset_iff.2 (by rw [hpp c]; exact hcc.symm)
   have hda : π c ≠ a := fun h => hcb (by rw [← h, hpp c])
   have hdb : π c ≠ π a := fun h => hca (π.injective h)
   refine ⟨a, π a, c, π c, hab.symm, hca.symm, hda.symm, hcb.symm, hdb.symm, hcc.symm, ?_, ?_⟩
-  · have hsupp : π.support = {a, π a, c, π c} := by
+  · have hsupp : π.supportFinset = {a, π a, c, π c} := by
       symm
       apply Finset.eq_of_subset_of_card_le
       · intro x hx
@@ -211,10 +214,10 @@ theorem exists_swap_mul_swap {π : Perm α} (h2 : π * π = 1) (h4 : π.support.
     by_cases hxd : x = π c
     · subst hxd
       rw [swap_apply_right, swap_apply_of_ne_of_ne hca hcb, hpp]
-    have hxs : x ∉ π.support := by
+    have hxs : x ∉ π.supportFinset := by
       rw [hsupp]
       simp [hxa, hxb, hxc, hxd]
-    rw [Perm.notMem_support.1 hxs, swap_apply_of_ne_of_ne hxc hxd, swap_apply_of_ne_of_ne hxa hxb]
+    rw [Perm.notMem_supportFinset_iff.1 hxs, swap_apply_of_ne_of_ne hxc hxd, swap_apply_of_ne_of_ne hxa hxb]
   · symm
     apply Finset.eq_of_subset_of_card_le
     · intro x hx
@@ -385,7 +388,7 @@ theorem false_of_alt (hN : 13 ≤ N) {X : Subgroup Y} [X.Normal]
     rw [← Nat.card_congr (MonoidHom.ofInjective hfLinj).toEquiv] at h2
     rw [← hLcard]
     exact Nat.mul_dvd_mul_left 2 h2
-  have h4 : π.support.card = 4 := by
+  have h4 : π.supportFinset.card = 4 := by
     rcases (by omega : N = 13 ∨ N = 14 ∨ 15 ≤ N) with h13 | h14 | h15
     · exact card_support_eq_four_of_thirteen (hcard.trans h13) hπ2
         (by rw [hcard, ← hCP]; exact hdvd) (by rw [hcard, ← hCP]; omega)
@@ -395,7 +398,7 @@ theorem false_of_alt (hN : 13 ≤ N) {X : Subgroup Y} [X.Normal]
         (by rw [hcard, ← hCP]; omega) (by rw [hcard, ← hCP]; omega)
   obtain ⟨a, b, c, d, hab, hac, had, hbc, hbd, hcd, hπe, hsupp⟩ := exists_swap_mul_swap hπ2 h4
   have hsL : IsSimpleGroup L := isSimpleGroup_of_alt (by omega) eL
-  have hfix : ∀ l : L, ∀ x ∈ π.support, fL l x = x := by
+  have hfix : ∀ l : L, ∀ x ∈ π.supportFinset, fL l x = x := by
     intro l x hx
     refine fixes_of_simple fL (fun l y => mem_support_iff_of_comm (hfLc l) y) ?_ l hx
     rw [h4]
@@ -440,7 +443,7 @@ theorem false_of_alt (hN : 13 ≤ N) {X : Subgroup Y} [X.Normal]
       have pd : (swap a b * swap c d) d = c := by
         rw [Perm.mul_apply, swap_apply_right, swap_apply_of_ne_of_ne hac.symm hbc.symm]
       rw [pa, pb, pc, pd]
-      exact swap_mul_swap_comm_of_ne hab.symm hbd hac.symm hcd
+      exact Permutation.SymmetricCoxeter.swap_mul_swap_comm hab.symm hbd hac.symm hcd
     calc (swap a d * swap b c) * π = π * (swap a d * swap b c) * π⁻¹ * π := by rw [e1]
       _ = π * (swap a d * swap b c) := by group
   have hπρ : π ≠ swap a d * swap b c := by
@@ -464,14 +467,14 @@ theorem false_of_alt (hN : 13 ≤ N) {X : Subgroup Y} [X.Normal]
     rw [hαx] at h5
     calc (x : Y) * t = (t * x * t⁻¹) * t := by rw [h5]
       _ = t * x := by group
-  have hdisj : ∀ (l : L) (σ : Perm (Fin N)), (∀ x, x ∉ π.support → σ x = x) →
+  have hdisj : ∀ (l : L) (σ : Perm (Fin N)), (∀ x, x ∉ π.supportFinset → σ x = x) →
       fL l * σ = σ * fL l := by
     intro l σ hσ
     refine Perm.Disjoint.commute (fun x => ?_)
-    by_cases hx : x ∈ π.support
+    by_cases hx : x ∈ π.supportFinset
     · exact Or.inl (hfix l x hx)
     · exact Or.inr (hσ x hx)
-  have hcomm_L : ∀ x : X, (∀ y, y ∉ π.support →
+  have hcomm_L : ∀ x : X, (∀ y, y ∉ π.supportFinset →
       ((ψ x : alternatingGroup (Fin N)) : Perm (Fin N)) y = y) →
       (x : Y) ∈ centralizer (L : Set Y) := by
     intro x hx
@@ -484,8 +487,8 @@ theorem false_of_alt (hN : 13 ≤ N) {X : Subgroup Y} [X.Normal]
       exact h1
     have h3 := congrArg Subtype.val (ψ.injective h2)
     simpa using h3
-  have hπfix : ∀ y, y ∉ π.support → π y = y := fun y hy => Perm.notMem_support.1 hy
-  have hρfix : ∀ y, y ∉ π.support → (swap a d * swap b c) y = y := by
+  have hπfix : ∀ y, y ∉ π.supportFinset → π y = y := fun y hy => Perm.notMem_supportFinset_iff.1 hy
+  have hρfix : ∀ y, y ∉ π.supportFinset → (swap a d * swap b c) y = y := by
     intro y hy
     rw [hsupp] at hy
     simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hy

@@ -48,23 +48,6 @@ theorem mem_XP_of_commTT (hg : gensOK = true) {w : List ℕ} (hw : wordOK w = tr
   have hz : Rep 1408 (tabW wordZ) elemZ := rep_elemW_of_gensOK hg (by decide)
   exact (commTT_iff (rep_elemW_of_gensOK hg hw) hz).1 h
 
-theorem commute_of_mem_closure {Γ : Type*} [Group Γ] {s : Set Γ} {a : Γ}
-    (h : ∀ g ∈ s, g * a = a * g) {x : Γ} (hx : x ∈ closure s) : x * a = a * x := by
-  have hle : closure s ≤ centralizer ({a} : Set Γ) := by
-    rw [closure_le]
-    intro y hy
-    exact mem_centralizer_singleton_iff.2 (h y hy)
-  exact mem_centralizer_singleton_iff.1 (hle hx)
-
-theorem mem_derivedOf_comm {Γ : Type} [Group Γ] {K : Subgroup Γ} {p q : Γ} (hp : p ∈ K)
-    (hq : q ∈ K) : p * q * p⁻¹ * q⁻¹ ∈ derivedOf K := by
-  refine mem_derivedOf_iff.mpr ⟨K.mul_mem (K.mul_mem (K.mul_mem hp hq) (K.inv_mem hp))
-    (K.inv_mem hq), ?_⟩
-  have h : ⁅(⟨p, hp⟩ : ↥K), ⟨q, hq⟩⁆ ∈ _root_.commutator ↥K := by
-    rw [_root_.commutator_def]
-    exact Subgroup.commutator_mem_commutator (mem_top _) (mem_top _)
-  exact h
-
 theorem enum_N (h : enumW invCap 7680 [xC1, xC2] = true) :
     IsEnumSet 1408 (subgroupList invCap [xC1, xC2])
       (closure ({elemW xC1, elemW xC2} : Set (Equiv.Perm (Fin 1408))) : Set _) := by

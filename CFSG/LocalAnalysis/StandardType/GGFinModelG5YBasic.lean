@@ -26,14 +26,8 @@ private theorem g5_canonicalRep_conj_charTwo
         (canonicalRep (coxeterSystem τ) M a)⁻¹ =
       canonicalRep (coxeterSystem τ) M (a * b * a⁻¹) := by
   rw [CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_inv_of_charTwo,
-    ← CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo,
-    ← CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo]
-
-private theorem g5_permLattice_permCongr_one {τ : Tag} {R : ℕ} (h : R = τ.rank)
-    (v : Fin τ.rank → ℤ) :
-    permLattice ((finCongr h).permCongr (1 : Equiv.Perm (Fin R))) v = v := by
-  subst h
-  rfl
+    ← KG87B.canonicalRep_mul_two,
+    ← KG87B.canonicalRep_mul_two]
 
 private theorem g5_permLattice_sub_smul {τ : Tag} (σ : Equiv.Perm (Fin τ.rank))
     (v : Fin τ.rank → ℤ) (c : ℤ) (β : Fin τ.rank → ℤ) :
@@ -125,7 +119,7 @@ theorem ggG5_Y_mul
     {t : StatedLieTag} {p f : ℕ} {ht : GGExcFive t} (F : GGLangFrame t p f ht)
     (u v : WeylGroup (langTag t)) : ggG5_Y F (u * v) = ggG5_Y F u * ggG5_Y F v := by
   unfold ggG5_Y
-  rw [CFSG.RankThree.Chevalley.EvenF4QPlus.canonicalRep_mul_of_charTwo]
+  rw [KG87B.canonicalRep_mul_two]
   group
 
 theorem ggG5_Y_one
@@ -286,25 +280,25 @@ theorem ggG5_w_eq_one_of_eps
     intro x
     rw [one_smul]
     have h := hw x
-    rw [heps, one_smul, piB_F4, g5_permLattice_permCongr_one] at h
+    rw [heps, one_smul, piB_F4, permLattice_permCongr_one_aux] at h
     simpa [ggGraphLat] using h
   · apply FaithfulSMul.eq_of_smul_eq_smul (α := Fin (langTag .E6).rank → ℤ)
     intro x
     rw [one_smul]
     have h := hw x
-    rw [piB_E6_of_dvd f hdvd, heps, one_smul, g5_permLattice_permCongr_one] at h
+    rw [piB_E6_of_dvd f hdvd, heps, one_smul, permLattice_permCongr_one_aux] at h
     simpa [ggGraphLat] using h
   · apply FaithfulSMul.eq_of_smul_eq_smul (α := Fin (langTag .E7).rank → ℤ)
     intro x
     rw [one_smul]
     have h := hw x
-    rw [heps, one_smul, piB_E7, g5_permLattice_permCongr_one] at h
+    rw [heps, one_smul, piB_E7, permLattice_permCongr_one_aux] at h
     simpa [ggGraphLat] using h
   · apply FaithfulSMul.eq_of_smul_eq_smul (α := Fin (langTag .E8).rank → ℤ)
     intro x
     rw [one_smul]
     have h := hw x
-    rw [heps, one_smul, piB_E8, g5_permLattice_permCongr_one] at h
+    rw [heps, one_smul, piB_E8, permLattice_permCongr_one_aux] at h
     simpa [ggGraphLat] using h
   · have hnd : ¬ p ∣ 2 ^ f + 1 := not_dvd_pow_two_add_one_of_dvd hp hp2 f hdvd
     let w' : WeylGroup TwistTag.E6.tag := w

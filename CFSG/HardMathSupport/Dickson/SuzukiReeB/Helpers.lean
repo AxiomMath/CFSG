@@ -2,27 +2,13 @@ module
 
 public import CFSG.HardMathSupport.Solomon.Coordinator.B3LieRes
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerCriterion
+import CFSG.Shared.Open.Defs
 
 public section
 
 namespace CFSG.HardMathSupport.Dickson.SuzukiReeB
 
 open CFSG.HardMathSupport.Solomon.Coordinator
-
-private theorem dickson_open_isQuasisimple {Q : Type*} [Group Q]
-    (h : CFSG.IsQuasisimple Q) : CFSG.Open.IsQuasisimple Q := by
-  obtain ⟨hp, hs, -⟩ := h
-  exact ⟨hp.commutator_eq_top, hs⟩
-
-theorem perfectInLayer_of_isSolvable {S : Type*} [Group S] (β : MulAut S)
-    (h : Group.IsSolvable ↥(fixSubgroup β)) : PerfectInLayer β := by
-  intro P hPC hP
-  have := h
-  have hbot : P ≤ ⊥ := by
-    intro x hx
-    have h1 := LieSemisimple.map_eq_one_of_perfect hPC hP (MonoidHom.id ↥(fixSubgroup β)) x hx
-    exact Subgroup.mem_bot.2 (congrArg Subtype.val h1)
-  exact hbot.trans bot_le
 
 theorem perfectInLayer_of_normal_quasisimple {S : Type*} [Group S] [Finite S] (β : MulAut S)
     {N : Subgroup S} (hN : N ≤ fixSubgroup β) (hNn : (N.subgroupOf (fixSubgroup β)).Normal)
@@ -33,7 +19,7 @@ theorem perfectInLayer_of_normal_quasisimple {S : Type*} [Group S] [Finite S] (�
   have hPN : P ≤ N := LieSemisimple.perfect_le_of_solvable_quotient hN hsol hPC hP
   have hcomp : CFSG.Open.IsComponentOf N (fixSubgroup β) :=
     ⟨hN, CFSG.Open.IsSubnormal.step hN hNn (CFSG.Open.IsSubnormal.refl _),
-      dickson_open_isQuasisimple hq⟩
+      LocalAnalysis.GLTheoremA.T263.DX.open_of_native hq⟩
   exact hPN.trans (le_sSup (show N ∈ {K : Subgroup S | CFSG.Open.IsComponentOf K (fixSubgroup β)}
     from hcomp))
 
@@ -53,8 +39,49 @@ theorem exists_eq_conj_of_mem_range {S : Type*} [Group S] (hZ : Subgroup.center 
   rw [hZ] at hmem
   exact Subgroup.mem_bot.1 hmem
 
-theorem fixSubgroup_conj {S' : Type*} [Group S'] (x : S') :
-    fixSubgroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set S') :=
-  b3Lie_fixSubgroup_conj x
-
 end CFSG.HardMathSupport.Dickson.SuzukiReeB
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.DefCharOuter
+open CFSG.HardMathSupport.Solomon.Coordinator
+open scoped commutatorElement
+
+public theorem perfectInLayer_of_commutator_simple {S : Type*} [Group S] [Finite S]
+    (β : MulAut S) {Γ' : Type*} [Group Γ'] (e : ↥(fixSubgroup β) ≃* Γ')
+    (hs : IsSimpleGroup ↥(commutator Γ')) (hnc : ∃ x y : ↥(commutator Γ'), x * y ≠ y * x) :
+    PerfectInLayer β := by
+  set C := fixSubgroup β with hC
+  have hmap : (commutator ↥C).map e.toMonoidHom = commutator Γ' := by
+    rw [commutator_def, commutator_def, Subgroup.map_commutator,
+      Subgroup.map_top_of_surjective _ e.surjective]
+  let eN : ↥(commutator ↥C) ≃* ↥(commutator Γ') :=
+    ((commutator ↥C).equivMapOfInjective e.toMonoidHom e.injective).trans
+      (MulEquiv.subgroupCongr hmap)
+  have hsC : IsSimpleGroup ↥(commutator ↥C) := eN.isSimpleGroup
+  have hncC : ∃ x y : ↥(commutator ↥C), x * y ≠ y * x := by
+    obtain ⟨x, y, hxy⟩ := hnc
+    exact ⟨eN.symm x, eN.symm y, fun h => hxy (by simpa using congrArg eN h)⟩
+  let N : Subgroup S := (commutator ↥C).map C.subtype
+  have hNC : N.subgroupOf C = commutator ↥C :=
+    Subgroup.comap_map_eq_self_of_injective C.subtype_injective _
+  let eN' : ↥(commutator ↥C) ≃* ↥N :=
+    (commutator ↥C).equivMapOfInjective C.subtype C.subtype_injective
+  have hNn : (N.subgroupOf C).Normal := by rw [hNC]; infer_instance
+  refine CFSG.HardMathSupport.Dickson.SuzukiReeB.perfectInLayer_of_normal_quasisimple β
+    (N := N) (Subgroup.map_subtype_le _) hNn ?_ ?_
+  · have := hsC
+    have hsN : IsSimpleGroup ↥N := eN'.symm.isSimpleGroup
+    have hncN : ∃ x y : ↥N, x * y ≠ y * x := by
+      obtain ⟨x, y, hxy⟩ := hncC
+      exact ⟨eN' x, eN' y, fun h => hxy (by simpa using congrArg eN'.symm h)⟩
+    exact Quasithin.H13.S126T2.isQuasisimple_of_simple_nc hsN hncN
+  · refine Group.isSolvable_of_comm fun x y => ?_
+    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective x
+    obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y
+    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq, hNC]
+    have h1 : (x * y)⁻¹ * (y * x) = ⁅y⁻¹, x⁻¹⁆ := by simp [commutatorElement_def, mul_assoc]
+    rw [h1, commutator_def]
+    exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _)
+
+end CFSG.HardMathSupport.Dickson.DefCharOuter

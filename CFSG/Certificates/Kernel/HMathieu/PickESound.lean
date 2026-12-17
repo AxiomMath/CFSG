@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.HMathieu.PickE
 public import CFSG.Certificates.Kernel.HMathieu.PickKSound
 public import CFSG.Certificates.Kernel.HMathieu.GreedyPSound
 public import CFSG.Certificates.Kernel.HMathieu.FixTabSound
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -20,19 +21,6 @@ theorem testBit_of_two_pow_le {k y : Nat} (h1 : 2 ^ k ≤ y) (h2 : y < 2 ^ (k + 
   rw [hy, Nat.testBit_two_pow_add_eq, Nat.testBit_lt_two_pow hlt]
   rfl
 
-theorem xor_lt_of_two_pow_le {k x b : Nat} (hx1 : 2 ^ k ≤ x) (hx2 : x < 2 ^ (k + 1))
-    (hb1 : 2 ^ k ≤ b) (hb2 : b < 2 ^ (k + 1)) : x ^^^ b < 2 ^ k := by
-  apply Nat.lt_pow_two_of_testBit
-  intro i hi
-  rw [Nat.testBit_xor]
-  rcases Nat.eq_or_lt_of_le hi with rfl | hi
-  · rw [testBit_of_two_pow_le hx1 hx2, testBit_of_two_pow_le hb1 hb2]
-    rfl
-  · have hp : 2 ^ (k + 1) ≤ 2 ^ i := Nat.pow_le_pow_right (by norm_num) hi
-    rw [Nat.testBit_lt_two_pow (lt_of_lt_of_le hx2 hp),
-      Nat.testBit_lt_two_pow (lt_of_lt_of_le hb2 hp)]
-    rfl
-
 theorem reduceBy_ladder : ∀ (n : Nat) (bs : List Nat) (x : Nat), ladderB n bs = true →
     x < 2 ^ n → reduceBy bs x = 0
   | 0, [], x, _, hx => by
@@ -47,7 +35,7 @@ theorem reduceBy_ladder : ∀ (n : Nat) (bs : List Nat) (x : Nat), ladderB n bs 
     by_cases hx' : x < 2 ^ n
     · exact lt_of_le_of_lt (min_le_left _ _) hx'
     · exact lt_of_le_of_lt (min_le_right _ _)
-        (xor_lt_of_two_pow_le (Nat.le_of_not_lt hx') hx h.1.1 h.1.2)
+        (xor_lt_of_pivot (Nat.le_of_not_lt hx') hx h.1.1 h.1.2)
   | 0, _ :: _, _, h, _ => by simp [ladderB] at h
   | _ + 1, [], _, h, _ => by simp [ladderB] at h
 

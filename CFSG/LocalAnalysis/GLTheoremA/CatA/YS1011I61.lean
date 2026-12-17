@@ -6,6 +6,9 @@ public import CFSG.LocalAnalysis.StandardType.Marking
 public import CFSG.Milestones.CL_LIT_Griess_Schur_multipliers_Lie_type
 public import CFSG.LocalAnalysis.GLTheoremA.S4.FullCover.MultBound
 public import CFSG.RankThree.PerfectCover.HopfFormula
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -14,23 +17,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.LocalAnalysis.GLTheoremB
 open CFSG.Blueprint.Multiplier CFSG.Assembly.LowTwoRank
 
-theorem i61_gcd_two_sub_one {n : ℕ} (hn : 1 ≤ n) : Nat.gcd 2 (2 ^ n - 1) = 1 := by
-  have h2 : 2 ∣ 2 ^ n := dvd_pow_self 2 (by omega)
-  have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  have hodd : (2 ^ n - 1) % 2 = 1 := by omega
-  rw [Nat.gcd_rec, hodd, Nat.gcd_one_left]
-
-theorem i61_gcd_four_sub_one {n : ℕ} (hn : 1 ≤ n) : Nat.gcd 4 (2 ^ n - 1) = 1 := by
-  have h2 : 2 ∣ 2 ^ n := dvd_pow_self 2 (by omega)
-  have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  rw [Nat.gcd_rec]
-  have h4 : (2 ^ n - 1) % 4 = 1 ∨ (2 ^ n - 1) % 4 = 3 := by omega
-  rcases h4 with h | h <;> rw [h] <;> norm_num
-
-theorem i61_not_two_dvd_two_pow_add_one {n : ℕ} (hn : 1 ≤ n) : ¬ 2 ∣ 2 ^ n + 1 := by
-  have h2 : 2 ∣ 2 ^ n := dvd_pow_self 2 (by omega)
-  omega
-
 theorem i61_dvd_three_of_dvd_six {n d : ℕ} (hn : 1 ≤ n) (h6 : d ∣ 6) (hq : d ∣ 2 ^ n + 1) :
     d ∣ 3 := by
   have hc : Nat.Coprime d 2 :=
@@ -38,32 +24,17 @@ theorem i61_dvd_three_of_dvd_six {n d : ℕ} (hn : 1 ≤ n) (h6 : d ∣ 6) (hq :
       fun h2 => i61_not_two_dvd_two_pow_add_one hn (h2.trans hq))
   exact Nat.Coprime.dvd_of_dvd_mul_left hc (show d ∣ 2 * 3 from h6)
 
-theorem i61_odd_of_three_dvd_two_pow_add_one {n : ℕ} (h : 3 ∣ 2 ^ n + 1) : Odd n := by
-  rcases Nat.even_or_odd n with ⟨k, rfl⟩ | h'
-  · exfalso
-    have h4 : (2 : ℕ) ^ (k + k) = 4 ^ k := by
-      rw [← two_mul, pow_mul]; norm_num
-    have hm : 4 ^ k % 3 = 1 := by
-      rw [Nat.pow_mod]; norm_num
-    rw [h4] at h
-    omega
-  · exact h'
-
 theorem i61_gen_PSU (n : ℕ) : genericOrders .PSU 6 2 n = (Nat.gcd 6 (2 ^ n + 1), 1) := rfl
 
 theorem i61_gen_twE6 (n : ℕ) : genericOrders .twistedE6 0 2 n = (Nat.gcd 3 (2 ^ n + 1), 1) := rfl
 
-theorem i61_gen_PSp {ℓ n : ℕ} (hn : 1 ≤ n) : genericOrders .PSp ℓ 2 n = (1, 1) := by
-  show (Nat.gcd 2 (2 ^ n - 1), 1) = (1, 1)
-  rw [i61_gcd_two_sub_one hn]
-
 theorem i61_gen_PSL_four {n : ℕ} (hn : 1 ≤ n) : genericOrders .PSL 4 2 n = (1, 1) := by
   show (Nat.gcd 4 (2 ^ n - 1), 1) = (1, 1)
-  rw [i61_gcd_four_sub_one hn]
+  rw [gcd_four_two_pow_sub hn]
 
 theorem i61_gen_E7 {n : ℕ} (hn : 1 ≤ n) : genericOrders .E7 0 2 n = (1, 1) := by
   show (Nat.gcd 2 (2 ^ n - 1), 1) = (1, 1)
-  rw [i61_gcd_two_sub_one hn]
+  rw [gcd_two_two_pow_sub_one hn]
 
 theorem i61_gen_POmegaPlus {ℓ n : ℕ} (hn : 1 ≤ n) :
     genericOrders .POmegaPlus ℓ 2 n = (1, 1) := by
@@ -266,10 +237,6 @@ end Marking
 section Griess
 
 
-theorem i61_card_mult_zmod (n : ℕ) : Nat.card (Multiplicative (ZMod n)) = n := by
-  rw [Nat.card_congr Multiplicative.toAdd]
-  exact Nat.card_zmod n
-
 theorem i61_card_center_dvd_native {Q : Type} [Group Q] [Finite Q]
     (hQ : CFSG.Open.IsQuasisimple Q) {t : CFSG.Assembly.LowTwoRank.StatedLieTag} {n p f a b c d : ℕ}
     (hm : CFSG.Blueprint.LieModel (Q ⧸ Subgroup.center Q) t n p f)
@@ -283,7 +250,7 @@ theorem i61_card_center_dvd_native {Q : Type} [Group Q] [Finite Q]
   rw [← Nat.card_congr
       (CFSG.RankThree.PerfectCover.hopfMultiplierEquivGriess (Q ⧸ Subgroup.center Q)).toEquiv,
     Nat.card_congr e.toEquiv] at h
-  simp only [Nat.card_prod, i61_card_mult_zmod, hg, he] at h
+  simp only [Nat.card_prod, CFSG.card_multiplicative_zmod, hg, he] at h
   exact h
 
 theorem i61_center_eq_bot_of_model {Q : Type} [Group Q] [Finite Q]
@@ -327,7 +294,7 @@ theorem i61At_holds (G : Type) [Group G] [Finite G] : I61At G := by
     · have h1 : lab.n = 1 := by omega
       rw [h1]
       exact odd_one
-    · exact i61_odd_of_three_dvd_two_pow_add_one (h3.trans (hdiv h).2)
+    · exact odd_of_three_dvd_two_pow_add_one (h3.trans (hdiv h).2)
   · obtain ⟨p, hl⟩ := hL
     have hHS : CFSG.Assembly.LargeEvenHalfSplit16 p lab (Subgroup.center ↥K = ⊥) := hl.1
     have hNS : ¬ CFSG.Assembly.LargeEvenSplit16 p lab := hl.2
@@ -340,7 +307,7 @@ theorem i61At_holds (G : Type) [Group G] [Finite G] : I61At G := by
       exfalso
       apply hZ
       rcases hfam with ht | ht | ht | ht | ht
-      · exact i61_center_eq_bot_of_model hQ (i61_model_B hM ht) (i61_gen_PSp hn1)
+      · exact i61_center_eq_bot_of_model hQ (i61_model_B hM ht) (RankThree.GF2n.Tim79a.genericOrders_psp_two_pow_eq_one hn1)
           (i61_exc_PSp (by omega))
       · by_cases hr : lab.rank = 3
         · exact i61_center_eq_bot_of_model hQ (i61_model_D3 hM ht hr) (i61_gen_PSL_four hn1)

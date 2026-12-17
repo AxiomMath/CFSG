@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch11SecDGroup
 public import CFSG.Quasithin.Vol2.Ch11SecDSetup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -12,17 +16,10 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem le_normalizer_iSup {ι : Sort*} {K : Subgroup G} {f : ι → Subgroup G}
-    (h : ∀ i, K ≤ Subgroup.normalizer (f i : Set G)) :
-    K ≤ Subgroup.normalizer ((⨆ i, f i : Subgroup G) : Set G) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_iSup]
-  exact iSup_congr fun i => Subgroup.mem_normalizer_iff_map_conj_eq.mp (h i hk)
-
 theorem normal_of_le {U V₁ X : Subgroup G} (hcomm : ⁅U, U⁆ ≤ V₁) (hV₁X : V₁ ≤ X) (hXU : X ≤ U) :
     U ≤ Subgroup.normalizer (X : Set G) := by
   intro u hu
-  refine mem_normalizer_of_conj (fun x hx => ?_) (fun x hx => ?_)
+  refine mem_normalizer_of_conj' (fun x hx => ?_) (fun x hx => ?_)
   · have hc : ⁅u, x⁆ ∈ V₁ := hcomm (Subgroup.commutator_mem_commutator hu (hXU hx))
     have : u * x * u⁻¹ = ⁅u, x⁆ * x := by rw [commutatorElement_def]; group
     rw [this]
@@ -49,14 +46,6 @@ theorem inf_sup_eq_of_indep {U V₁ A B C : Subgroup G} (hcomm : ⁅U, U⁆ ≤ 
     exact (A ⊔ B).mul_mem (Subgroup.mem_sup_right (B.inv_mem hb)) (Subgroup.mem_sup_left hx.1)
   rw [← hAB]
   exact ⟨hx.1, B.mul_mem hb (hV₁B hcV)⟩
-
-theorem le_normalizer_sup {K A B : Subgroup G} (hA : K ≤ Subgroup.normalizer (A : Set G))
-    (hB : K ≤ Subgroup.normalizer (B : Set G)) :
-    K ≤ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq, Subgroup.map_sup,
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hA hk),
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hB hk)]
 
 variable [DecidableEq (Subgroup G)]
 
@@ -111,11 +100,11 @@ theorem exists_independent_finset {U V₁ K : Subgroup G} {𝒲 : Set (Subgroup 
       (le_iSup₂ (f := fun (X : Subgroup G) (_ : X ∈ 𝒮) => X) W' h))
     obtain ⟨hV₁W', hW'U, hKW'⟩ := hW W' hW'𝒲
     have hKsum : K ≤ Subgroup.normalizer (sumF V₁ 𝒮 : Set G) :=
-      le_normalizer_sup hKV₁ (le_normalizer_iSup fun X => le_normalizer_iSup fun hX =>
+      Ch4.CentK.le_normalizer_sup_centKU5 hKV₁ (le_normalizer_iSup_of_forall fun X => le_normalizer_iSup_of_forall fun hX =>
         (hW X (h𝒮 X hX)).2.2)
     have hmeet : W' ⊓ sumF V₁ 𝒮 = V₁ := by
       rcases hirr W' hW'𝒲 (W' ⊓ sumF V₁ 𝒮) (le_inf hV₁W' le_sup_left) inf_le_left
-          (fun k hk => mem_normalizer_inf (hKW' hk) (hKsum hk)) with h | h
+          (fun k hk => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hKW' hk) (hKsum hk)) with h | h
       · exact h
       · exact absurd (h ▸ inf_le_right) hW'
     have hind' := indepF_insert hcomm hV₁U

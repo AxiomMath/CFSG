@@ -125,7 +125,7 @@ theorem a0OK_true : a0OK rs = true := by
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range]
   refine ⟨fun i hi => ?_, ?_⟩
   · have h := MatL.allN_iff.1 kA0 i hi
-    simp only [MatL.bAnd_eq, Bool.and_eq_true] at h
+    simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at h
     obtain ⟨h5, hc⟩ := h
     rewrite [dK_rs hi]
     refine ⟨⟨CFSG.KC.Co1End.validRows_unpack _, ?_⟩, fun j hj => ?_⟩

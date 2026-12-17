@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Fin11
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S35Fin7
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -24,8 +26,8 @@ theorem mem_sup_zpowers_vp {a b : Fin 5} {w : orth.W} :
   rw [Subgroup.mem_sup]
   constructor
   · rintro ⟨x, hx, y, hy, rfl⟩
-    rcases (mem_zpowers_iff_of_mul_self (vp_mul_self a)).mp hx with rfl | rfl <;>
-      rcases (mem_zpowers_iff_of_mul_self (vp_mul_self b)).mp hy with rfl | rfl <;> simp
+    rcases (mem_zpowers_sq (vp_mul_self a)).mp hx with rfl | rfl <;>
+      rcases (mem_zpowers_sq (vp_mul_self b)).mp hy with rfl | rfl <;> simp
   · rintro (rfl | rfl | rfl | rfl)
     · exact ⟨1, Subgroup.one_mem _, 1, Subgroup.one_mem _, mul_one 1⟩
     · exact ⟨_, Subgroup.mem_zpowers _, 1, Subgroup.one_mem _, mul_one _⟩

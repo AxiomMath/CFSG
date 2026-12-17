@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.ChevTwo.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -32,20 +33,6 @@ theorem pCoreOf_inf_normal_le {Γ : Type} [Group Γ] [Finite Γ] (T : Subgroup �
         simpa [mul_assoc] using this
   exact normalizer_le_normalizer_pCoreOf 2 (C ⊓ T) hcCT
 
-theorem conj_injective_of_center_eq_bot' {K : Type} [Group K] (hZ : Subgroup.center K = ⊥) :
-    Function.Injective (MulAut.conj : K →* MulAut K) := by
-  intro a b hab
-  have hmem : b⁻¹ * a ∈ Subgroup.center K := by
-    rw [Subgroup.mem_center_iff]
-    intro x
-    have hx : a * x * a⁻¹ = b * x * b⁻¹ := by
-      simpa using DFunLike.congr_fun hab x
-    calc x * (b⁻¹ * a) = b⁻¹ * (b * x * b⁻¹) * a := by group
-      _ = b⁻¹ * (a * x * a⁻¹) * a := by rw [hx]
-      _ = b⁻¹ * a * x := by group
-  rw [hZ, Subgroup.mem_bot, inv_mul_eq_one] at hmem
-  exact hmem.symm
-
 theorem oppositeFixed_of_normal {Γ : Type} [Group Γ] [Finite Γ] (T : Subgroup Γ) [T.Normal]
     (hZ : Subgroup.center ↥T = ⊥)
     (hinner : ∀ α : MulAut ↥T, Odd (orderOf α) → α ∈ (MulAut.conj : ↥T →* MulAut ↥T).range)
@@ -60,7 +47,7 @@ theorem oppositeFixed_of_normal {Γ : Type} [Group Γ] [Finite Γ] (T : Subgroup
     have hk' : α ^ (p ^ k) = 1 := congrArg Subtype.val hk
     obtain ⟨i, -, hi⟩ := (Nat.dvd_prime_pow hp).1 (orderOf_dvd_of_pow_eq_one hk')
     exact hinner α (by rw [hi]; exact hpodd.pow)
-  have hinj := conj_injective_of_center_eq_bot' hZ
+  have hinj := conj_inj_of_center_bot hZ
   set R₁ : Subgroup ↥T := R.comap (MulAut.conj : ↥T →* MulAut ↥T) with hR₁
   have hR₁p : IsPGroup p R₁ := hR.comap_of_injective _ hinj
   set S : Subgroup Γ := R₁.map T.subtype with hS

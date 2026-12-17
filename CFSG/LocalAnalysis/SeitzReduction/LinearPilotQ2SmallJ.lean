@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2HR8Kinds
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotOrthFusion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -238,7 +241,7 @@ theorem card_dvd_of_acts_as_linear_two (hset : SeitzSetting G L) {n : ℕ} {K : 
   obtain ⟨x, z, hxz, hz, -, -, -⟩ :=
     exists_conj_eq_mul_transvection_twoSided_two hset (by omega) hK e htC ht
   obtain ⟨g, y, hey, -, -, hg⟩ :=
-    exists_conj_eq_mul_xab' e (le_centralizer_of_mem_centralizer htC) hab ⟨x, z, hz, hxz⟩
+    exists_conj_eq_mul_xab' e (le_centralizer_singleton_of_mem htC) hab ⟨x, z, hz, hxz⟩
   have hy : y = e.symm (xab hab 1) := by rw [← hey, MulEquiv.symm_apply_apply]
   subst hy
   set j : G := ((e.symm (xab hab 1) : L) : G) with hjdef

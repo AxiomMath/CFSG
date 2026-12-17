@@ -31,7 +31,7 @@ theorem outerFixedOrderBoundAt_twistedE6 : OuterFixedOrderBoundAt .twistedE6 := 
   obtain ⟨K', _, _, σ, hcard, hσ, ⟨e⟩⟩ := exists_mulEquiv_graphFixedRootGroup_E6 hchev
   set β : MulAut (twistedE6RootGroup K' σ) := MulAut.congr e α with hβdef
   have hβp : β ^ p = 1 := by rw [hβdef, ← map_pow, hαp, map_one]
-  have hβout : β ∉ twistedE6Inn K' σ := fun hin => hαin ((congr_mem_inner_iff e α).mp hin)
+  have hβout : β ∉ twistedE6Inn K' σ := fun hin => hαin ((Dickson.Sec6.I923.congr_mem_inner_iff_of_equiv e α).mp hin)
   rw [← card_fixedSubgroup_congr e α]
   change ∃ f₀ : ℕ, f = p * f₀ ∧
     Nat.card (fixedSubgroup β) ∣ lieOrderNumerator .twistedE6 0 (ℓ ^ f₀)
@@ -57,7 +57,7 @@ theorem outerFixedOrderBoundAt_twistedE6 : OuterFixedOrderBoundAt .twistedE6 := 
     | succ k ih => rw [pow_succ', MulAut.mul_apply, ih, hx']
   have hconj : Nat.card (fixedSubgroup (β ^ r)) =
       Nat.card (fixedSubgroup (fieldActor (t := TwistTag.E6) σ ε)) :=
-    card_fixedSubgroup_eq_of_intertwine (ψ : twistedE6RootGroup K' σ ≃* twistedE6RootGroup K' σ)
+    LocalAnalysis.UniquenessCase.UCK.SzFix.card_fixed_eq_of_intertwine (ψ : twistedE6RootGroup K' σ ≃* twistedE6RootGroup K' σ)
       (β ^ r) _ fun x => by
         have h := congrArg (fun g : MulAut (twistedE6RootGroup K' σ) => g (ψ x)) hψ
         simpa [MulAut.mul_apply] using h.symm

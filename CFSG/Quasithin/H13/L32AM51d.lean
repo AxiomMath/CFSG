@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.L32AM51a
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -18,7 +20,7 @@ theorem exists_odd_T (S : Setting147 G T L V H) {π : ↥H →* Perm (Fin 8)}
     ∃ t, ∃ ht : t ∈ T, π ⟨t, le_sup_right.trans S.hz.1.1 ht⟩ ∉ alternatingGroup (Fin 8) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hTH : T ≤ H := le_sup_right.trans S.hz.1.1
-  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTH
+  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTH
   by_contra hcon
   push Not at hcon
   set D := (T.subgroupOf H).map π with hD
@@ -30,13 +32,13 @@ theorem exists_odd_T (S : Setting147 G T L V H) {π : ↥H →* Perm (Fin 8)}
     (hTsyl.2.1.comap_of_injective H.subtype H.subtype_injective).map π
   obtain ⟨k, hk⟩ := hD2.exists_card_eq
   have h1 := D.card_mul_index
-  rw [hk, Alt8.card_perm8] at h1
+  rw [hk, CFSG.card_perm8] at h1
   have hk7 : 2 ^ 7 ∣ 2 ^ k := by
     have h2 : 2 ^ 7 ∣ 2 ^ k * D.index := by rw [h1]; norm_num
     exact Nat.Coprime.dvd_of_dvd_mul_right (Nat.Coprime.pow_left 7
       ((Nat.Prime.coprime_iff_not_dvd Nat.prime_two).mpr hDi)) h2
   have hdvd : Nat.card D ∣ 20160 := by
-    rw [← Alt8.card_alt8]
+    rw [← card_alt8]
     exact Subgroup.card_dvd_of_le hDA
   rw [hk] at hdvd
   have := hk7.trans hdvd
@@ -58,7 +60,7 @@ theorem not_inner_of_odd {K : Subgroup G} (hKH : K ≤ H)
   have hβ := indHom_apply πK hπs hkerK hKn hHN ⟨t, ht⟩
   have hpi1 : ∀ x : ↥H, (x : G) ∈ pCoreOf 2 H → π x = 1 := by
     intro x hx
-    rw [← MonoidHom.mem_ker, hker, ← pCoreOf_subgroupOf',
+    rw [← MonoidHom.mem_ker, hker, ← subgroupOf_pCoreOf_eq,
       Subgroup.mem_subgroupOf]
     exact hx
   have hO2 : pCoreOf 2 K ≤ pCoreOf 2 H :=
@@ -112,7 +114,7 @@ theorem exists_coords51 (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.St
       unitriangular 4 (ZMod 2) ⊔ ((l1 T L V).subgroupOf K).map πK = Lin.par 4 2 := by
   have hKH : K ≤ H := le_of_mem_cComp hK
   have hTH : T ≤ H := le_sup_right.trans S.hz.1.1
-  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.fsu.sylow hTH
+  have hTsylH : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo S.hyp.fsu.sylow hTH
   obtain ⟨πK, hπs, hkerK, hD⟩ := exists_pi_sln hP hKH hKn hTsylH
   have hHN : H ≤ Subgroup.normalizer (pCoreOf 2 K : Set G) :=
     hKn.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 K)

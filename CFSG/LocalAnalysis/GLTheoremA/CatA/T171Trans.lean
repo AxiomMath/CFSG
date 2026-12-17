@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267Trans
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10FBase
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.K144PSimple
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Export
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -62,7 +63,7 @@ theorem pSimple_subgroupOf_nonempty (p : ℕ) {L : Subgroup G} (hLX : L ≤ X) :
 theorem chevSimple_subgroupOf {p : ℕ} {L : Subgroup G} (hLX : L ≤ X) (h : IsChevSimple 2 (PSimple p L)) :
     IsChevSimple 2 (PSimple p (L.subgroupOf X)) := by
   obtain ⟨e⟩ := pSimple_subgroupOf_nonempty X p hLX
-  exact CFSG.HardMathSupport.Solomon.Coordinator.LieComp.isChevSimple_congr e.symm h
+  exact I141F.isChevSimple_congr' e.symm h
 
 theorem catalogIs_pSimple_subgroupOf {p : ℕ} {L : Subgroup G} (hLX : L ≤ X) {Q : TauCeti.CFSGIndex → Prop} :
     catalogIs (PSimple p L) Q ↔ catalogIs (PSimple p (L.subgroupOf X)) Q := by
@@ -74,12 +75,6 @@ end Basic
 section Cent
 
 variable {G : Type} [Group G] [Finite G] (X : Subgroup G)
-
-omit [Finite G] in
-theorem map_inf_cent (M D : Subgroup X) :
-    (M ⊓ Subgroup.centralizer (D : Set X)).map X.subtype =
-      M.map X.subtype ⊓ Subgroup.centralizer ((D.map X.subtype : Subgroup G) : Set G) :=
-  S267.map_inf_centralizer_inj X.subtype X.subtype_injective M D
 
 end Cent
 
@@ -110,19 +105,6 @@ theorem glaStdSubPre_map_iff {p : ℕ} (B L D K : Subgroup X) (x : X) :
 
 section Marking
 
-theorem canonical_marking_congr {X Y : Type} [Group X] [Group Y] (f : X ≃* Y)
-    {P : CFSG.Assembly.LargeEvenMarkProp X} {P' : CFSG.Assembly.LargeEvenMarkProp Y}
-    (hPP' : ∀ (lab : CFSG.Assembly.LargeEvenLabel) (R : Type) [Group R] (I F : Set (MulAut R))
-      (θ : Y ⧸ Subgroup.center Y ≃* R), P' lab R I F θ → P lab R I F ((CFSG.StandardType.centerQuotCongr f).trans θ))
-    (h : CFSG.Assembly.LargeEvenMarking Y P') : CFSG.Assembly.LargeEvenMarking X P := by
-  obtain ⟨hY, lab, hlab, hraw⟩ := h
-  have hperf : Group.IsPerfect Y := ⟨hY⟩
-  have hX : commutator X = ⊤ :=
-    (Group.IsPerfect.ofSurjective (f := f.symm.toMonoidHom) f.symm.surjective).commutator_eq_top
-  refine ⟨hX, lab, hlab, CFSG.StandardType.Canonical.largeEvenRawDatum_mono ?_ hraw⟩
-  rintro R _ I F ⟨hs, hna, θ, hθ⟩
-  exact ⟨hs, hna, (CFSG.StandardType.centerQuotCongr f).trans θ, hPP' lab R I F θ hθ⟩
-
 theorem gla_marking_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
     {PA : CFSG.Assembly.LargeEvenMarkProp A} {PB : CFSG.Assembly.LargeEvenMarkProp B}
     (h1 : ∀ (lab : CFSG.Assembly.LargeEvenLabel) (R : Type) [Group R] (I F : Set (MulAut R))
@@ -130,7 +112,7 @@ theorem gla_marking_of_equiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
     (h2 : ∀ (lab : CFSG.Assembly.LargeEvenLabel) (R : Type) [Group R] (I F : Set (MulAut R))
       (θ : A ⧸ Subgroup.center A ≃* R), PA lab R I F θ → PB lab R I F ((CFSG.StandardType.centerQuotCongr e.symm).trans θ)) :
     CFSG.Assembly.LargeEvenMarking A PA ↔ CFSG.Assembly.LargeEvenMarking B PB :=
-  ⟨fun h => canonical_marking_congr e.symm h2 h, fun h => canonical_marking_congr e h1 h⟩
+  ⟨fun h => I2015.canonMarking_congr e.symm h2 h, fun h => I2015.canonMarking_congr e h1 h⟩
 
 theorem largeEvenInduces_transfer {A B R : Type} [Group A] [Group B] [Group R] (e : A ≃* B)
     (θ : B ⧸ Subgroup.center B ≃* R) (φ : MulAut R) (relA : A → A → Prop) (relB : B → B → Prop)

@@ -22,12 +22,12 @@ theorem qhatOf_autI_le_two (h1511 : StageLemma1511) (h : quasithinQTFE14Cat G T 
 
 theorem isSolvable_autI_VZ (h1416 : StageLemma1416) (h : quasithinQTFE14Cat G T Mc)
     (hM : IsMf T Mc M) (hVe : IsElemAbelian 2 (VZ T M)) : Group.IsSolvable ↥(autI hVe M) := by
-  have hred : IsTwoReducedIn M (VZ T M) := (isTwoReducedIn_VZ h hM.1.1).1
+  have hred : IsTwoReducedIn M (VZ T M) := (s14118_isTwoReducedIn h hM.1.1).1
   exact isSolvable_autOn_of_perfectCore_le hred.2.1 ((h1416 G T Mc h).1 M _ hM.1.1 hred)
 
 theorem pCoreOf_autI_VZ (h : quasithinQTFE14Cat G T Mc) (hM : IsMf T Mc M)
     (hVe : IsElemAbelian 2 (VZ T M)) : pCoreOf 2 (autI hVe M) = ⊥ := by
-  have hred : IsTwoReducedIn M (VZ T M) := (isTwoReducedIn_VZ h hM.1.1).1
+  have hred : IsTwoReducedIn M (VZ T M) := (s14118_isTwoReducedIn h hM.1.1).1
   have h1 := autOn_pCore_trivial hred
   have hQX : pCoreOf 2 (autOn M (VZ T M)) ≤ autOn M (VZ T M) := pCoreOf_le 2 _
   exact h1 _ hQX ((Subgroup.normal_subgroupOf_iff_le_normalizer hQX).mpr (le_normalizer_pCoreOf 2 _))
@@ -65,7 +65,7 @@ theorem gen_autI_VZ (h : quasithinQTFE14Cat G T Mc) (hM : InM T M)
       (∀ g ∈ autI hVe M, ∀ z ∈ fixV (autI hVe T), g z ∈ W) → W = ⊤ := by
   intro W hW
   have hMN : M ≤ Subgroup.normalizer (VZ T M : Set G) := le_normalizer_VZ T M
-  have hVT : VZ T M ≤ T := (isTwoReducedIn_VZ h hM).2
+  have hVT : VZ T M ≤ T := (s14118_isTwoReducedIn h hM).2
   have hTN : T ≤ Subgroup.normalizer (VZ T M : Set G) := hM.2.trans hMN
   let ι : IntMod (VZ T M) hVe →* G := ⟨⟨IntMod.val, rfl⟩, IntMod.val_mul⟩
   have h1 : VZ T M ≤ W.map ι := by
@@ -74,7 +74,7 @@ theorem gen_autI_VZ (h : quasithinQTFE14Cat G T Mc) (hM : InM T M)
     set z' : IntMod (VZ T M) hVe := IntMod.mk hVe ⟨z, hzV⟩ with hz'def
     have hz' : z' ∈ fixV (autI hVe T) := by
       rw [mem_fixV_autI hVe hTN]
-      exact (quasithinOmegaOneCenter_le_center T hz).2
+      exact (SzF53B2.B2Base.zb_le_S T hz).2
     have := hW (convI hVe ⟨m, hMN hm⟩) (convI_mem_autI hVe hm (hMN hm)) z' hz'
     refine ⟨_, this, ?_⟩
     show (convI hVe ⟨m, hMN hm⟩ z').val = m * z * m⁻¹
@@ -102,13 +102,10 @@ theorem centralizer_VZ_le_mc (h : quasithinQTFE14Cat G T Mc) :
     Subgroup.centralizer (VZ T M : Set G) ≤ Mc :=
   (Subgroup.centralizer_le (fun _ hz => le_conjClosure _ _ hz)).trans h.centralizer_le_mc
 
-theorem not_le_mc151c (h : quasithinQTFE14Cat G T Mc) (hM : IsMf T Mc M) : ¬ M ≤ Mc :=
-  fun hle => hM.2.1 (hM.1.1.1.2 Mc h.mc_max.1 hle).symm
-
 theorem xc_ne_autI (h : quasithinQTFE14Cat G T Mc) (hM : IsMf T Mc M)
     (hVe : IsElemAbelian 2 (VZ T M)) : ¬ autI hVe M ≤ autI hVe (M ⊓ Mc) := by
   intro hle
-  apply not_le_mc151c h hM
+  apply not_le_mc_of_isMf h hM
   intro m hm
   have hMN : M ≤ Subgroup.normalizer (VZ T M : Set G) := le_normalizer_VZ T M
   obtain ⟨g, hgK, hg⟩ := (mem_autI hVe).1 (hle (convI_mem_autI hVe hm (hMN hm)))
@@ -126,7 +123,7 @@ theorem mem_omegaOneCenter_of_fixV (h : quasithinQTFE14Cat G T Mc) (hM : InM T M
     (hVe : IsElemAbelian 2 (VZ T M)) {z : IntMod (VZ T M) hVe}
     (hz : z ∈ fixV (autI hVe T)) : z.val ∈ quasithinOmegaOneCenter T := by
   have hMN : M ≤ Subgroup.normalizer (VZ T M : Set G) := le_normalizer_VZ T M
-  have hVT : VZ T M ≤ T := (isTwoReducedIn_VZ h hM).2
+  have hVT : VZ T M ≤ T := (s14118_isTwoReducedIn h hM).2
   have hTN : T ≤ Subgroup.normalizer (VZ T M : Set G) := hM.2.trans hMN
   have hc : z.val ∈ Subgroup.centralizer (T : Set G) := (mem_fixV_autI hVe hTN z).1 hz
   have hzT : z.val ∈ T := hVT z.val_mem
@@ -160,7 +157,7 @@ theorem hU_autI (h : quasithinQTFE14Cat G T Mc) (hM : IsMf T Mc M)
     calc (z' : IntMod (VZ T M) hVe).val * m
         = ((m : G) * (z' : IntMod (VZ T M) hVe).val * (m : G)⁻¹) * m := h2.symm
       _ = m * (z' : IntMod (VZ T M) hVe).val := by group
-  have hmc : (m : G) ∈ Mc := centralizer_singleton_le_mc_of_mem_omegaOneCenter h hzZ hz1 hcomm
+  have hmc : (m : G) ∈ Mc := S14110.centralizer_singleton_le_mc h hzZ hz1 hcomm
   exact convI_mem_autI hVe (K := M ⊓ Mc) ⟨hmM, hmc⟩ m.2
 
 
@@ -172,7 +169,7 @@ theorem star_autI (h1414 : StageLemma1414) (h1417 : StageLemma1417)
         ∃ z ∈ fixV (autI hVe T) ⊓ W, g z = x} → False := by
   intro W hWne hWinv hWgen
   have hMN : M ≤ Subgroup.normalizer (VZ T M : Set G) := le_normalizer_VZ T M
-  have hred := (isTwoReducedIn_VZ h hM.1.1).1
+  have hred := (s14118_isTwoReducedIn h hM.1.1).1
   have hJ : thompsonJ T ≤ M ⊓ Subgroup.centralizer (VZ T M : Set G) := by
     by_contra hJ
     rcases h1417 G T Mc h M (VZ T M) hM.1.1 hred hJ (Or.inl hM.2.1) with h1 | h1

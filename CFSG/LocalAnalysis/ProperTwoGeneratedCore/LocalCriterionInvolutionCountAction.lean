@@ -31,19 +31,6 @@ universe u v w
 abbrev orderedDistinctPairs (Ω : Type v) : Type v :=
   {p : Ω × Ω // p.1 ≠ p.2}
 
-theorem card_eq_card_mul_constant_fiber
-    {A : Type u} {B : Type v} [Finite A] [Finite B]
-    (f : A → B) (m : ℕ) (hf : ∀ b : B, Nat.card {a : A // f a = b} = m) :
-    Nat.card A = Nat.card B * m := by
-  classical
-  let := Fintype.ofFinite B
-  calc
-    Nat.card A = Nat.card (Σ b : B, {a : A // f a = b}) :=
-      (Nat.card_congr (Equiv.sigmaFiberEquiv f)).symm
-    _ = ∑ b : B, Nat.card {a : A // f a = b} := Nat.card_sigma
-    _ = Nat.card B * m := by simp only [hf, Finset.sum_const, Finset.card_univ,
-      smul_eq_mul, Nat.card_eq_fintype_card]
-
 theorem orderedDistinctPairs_card (Ω : Type v) [Finite Ω] :
     Nat.card (orderedDistinctPairs Ω) = Nat.card Ω * (Nat.card Ω - 1) := by
   classical

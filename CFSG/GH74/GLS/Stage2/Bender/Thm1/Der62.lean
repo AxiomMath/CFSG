@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Choice
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Closed
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Helpers
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.Stmt6
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -19,7 +20,7 @@ section Small0
 variable {G : Type} [Group G]
 
 theorem Fs_eq_sup (N : Subgroup G) : Fs N = Fm N ⊔ Em N := by
-  rw [Fs_def, Fm_def, Em_def, ← Subgroup.map_sup]
+  rw [Fs_def, Fm_def, Final.Thm4.Em_eq, ← Subgroup.map_sup]
   rfl
 
 theorem Em_le_Fs (N : Subgroup G) : Em N ≤ Fs N := by
@@ -50,18 +51,6 @@ section Small
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem eq_bot_of_pGroup_coprime {X : Subgroup G} {r : ℕ} (hr : r.Prime) (h1 : IsPGroup r ↥X)
-    (h2 : Nat.Coprime r (Nat.card ↥X)) : X = ⊥ := by
-  have : Fact r.Prime := ⟨hr⟩
-  obtain ⟨n, hn⟩ := (IsPGroup.iff_card).mp h1
-  rw [hn] at h2
-  have hn0 : n = 0 := by
-    by_contra hn0
-    have : r ∣ r ^ n := dvd_pow_self r hn0
-    exact hr.one_lt.ne' (Nat.eq_one_of_dvd_one (h2 ▸ Nat.dvd_gcd (dvd_refl r) this))
-  rw [hn0, pow_zero] at hn
-  exact Subgroup.eq_bot_of_card_eq _ hn
-
 theorem eq_bot_of_pGroup_pGroup {X : Subgroup G} {r q : ℕ} (hr : r.Prime) (hq : q.Prime) (hne : r ≠ q)
     (h1 : IsPGroup r ↥X) (h2 : IsPGroup q ↥X) : X = ⊥ := by
   have : Fact q.Prime := ⟨hq⟩
@@ -88,7 +77,7 @@ variable {G : Type} [Group G] [Finite G] {z : G} {k : Kind} {S M N A B : Subgrou
 theorem A_centralizes_Fm (hH : Hyp62 z M N A B r) (hF : Fm N ≤ M) {q : ℕ} (hq : q.Prime)
     (hne : r ≠ q) (hqP : IsPGroup q ↥(Fm N)) : A ≤ centralizer (Fm N : Set G) := by
   have hcomm : ⁅Fm N, A⁆ ≤ Fm N ⊓ Op r M :=
-    commutator_le_inf_of_normalizing (le_trans hF (le_normalizer_Op r M))
+    commutator_le_inf_of_normalizing (le_trans hF (Thm2.le_normalizer_Op' r M))
       (hH.A_le.trans (le_normalizer_Fm N)) hH.A_le_Or le_rfl
   have hcop : Nat.Coprime (Nat.card ↥(Fm N)) (Nat.card ↥(Op r M)) :=
     (coprime_card_of_pGroups hH.prime hq hne (isPGroup_Op r hH.prime M) hqP).symm

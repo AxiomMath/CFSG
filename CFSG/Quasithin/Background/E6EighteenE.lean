@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.E6NineteenB
 public import CFSG.Quasithin.Background.E6EighteenB
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -28,10 +30,10 @@ theorem not_hasA7Component_of_not_dvd {Q : Type*} [Group Q] [Finite Q]
 theorem not_hasA7Component_of_isSimpleGroup {Q : Type*} [Group Q] [Finite Q] [IsSimpleGroup Q]
     (h : Nat.card Q ≠ 2520) : ¬ HasA7Component Q := by
   rintro ⟨B, hB, h7⟩
-  have hBtop := Id2519.isComponent_eq_top_of_isSimpleGroup hB
+  have hBtop := ComponentClassification.OutcomeLocal.isComponent_eq_top_of_isSimpleGroup hB
   subst hBtop
   have hZ : Subgroup.center ↥(⊤ : Subgroup Q) = ⊥ :=
-    Inn.center_eq_bot_of_isQuasisimple_of_simple hB.1
+    GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hB.1
       (Subgroup.topEquiv (G := Q)).isSimpleGroup
   have hc := h7.card_eq
   rw [hZ, Subgroup.card_bot, one_mul, Subgroup.card_top] at hc
@@ -41,15 +43,15 @@ theorem not_hasA7Component_of_commutator_simple {Q : Type*} [Group Q] [Finite Q]
     [IsSimpleGroup ↥(commutator Q)] (h : Nat.card ↥(commutator Q) ≠ 2520) :
     ¬ HasA7Component Q := by
   rintro ⟨B, hB, h7⟩
-  have hBle : B ≤ commutator Q := Id2519.le_commutator_of_isQuasisimple hB.1
-  have htop := Id2519.isComponent_eq_top_of_isSimpleGroup
+  have hBle : B ≤ commutator Q := Monster.B.CTIB.commutator_le_of_isQuasisimple hB.1
+  have htop := ComponentClassification.OutcomeLocal.isComponent_eq_top_of_isSimpleGroup
     (CFSG.LocalCores.component_overgroup hB hBle)
   have hBeq : B = commutator Q := le_antisymm hBle (Subgroup.subgroupOf_eq_top.mp htop)
   have hs : IsSimpleGroup ↥B := by
     rw [hBeq]
     infer_instance
   have hZ : Subgroup.center ↥B = ⊥ :=
-    Inn.center_eq_bot_of_isQuasisimple_of_simple hB.1 hs
+    GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hB.1 hs
   have hc := h7.card_eq
   rw [hZ, Subgroup.card_bot, one_mul, hBeq] at hc
   exact h hc
@@ -66,19 +68,6 @@ theorem simple_nonab_of_mulEquiv {S T : Type*} [Group S] [Group T] (e : S ≃* T
   obtain ⟨a, b, h⟩ := hab
   refine ⟨e.isSimpleGroup_congr.mp hs, e a, e b, fun h' => h (e.injective ?_)⟩
   rw [map_mul, map_mul, h']
-
-theorem center_eq_bot_of_mulEquiv {S T : Type*} [Group S] [Group T] (e : S ≃* T)
-    (h : Subgroup.center S = ⊥) : Subgroup.center T = ⊥ := by
-  rw [eq_bot_iff]
-  intro z hz
-  have hz' : e.symm z ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro g
-    apply e.injective
-    rw [map_mul, map_mul, MulEquiv.apply_symm_apply]
-    exact hz (e g)
-  rw [h, Subgroup.mem_bot] at hz'
-  rw [Subgroup.mem_bot, ← e.apply_symm_apply z, hz', map_one]
 
 theorem fixSubgroup_ne_top {S : Type*} [Group S] {α : MulAut S} (hne : α ≠ 1) :
     Id2519.fixSubgroup α ≠ ⊤ := by
@@ -102,7 +91,7 @@ theorem not_hasA7Component_fix_of_inner {Γ : Type*} [Group Γ] (hZ : Subgroup.c
     ¬ HasA7Component ↥(Id2519.fixSubgroup a) := by
   obtain ⟨x, rfl⟩ := hin
   have hxx : x * x = 1 := by
-    apply Id2519.conj_injective_of_center_bot hZ
+    apply conj_injective_of_center_bot hZ
     rw [map_mul, haa, map_one]
   have hx1 : x ≠ 1 := fun h => ha1 (by rw [h, map_one])
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -147,7 +136,7 @@ theorem noA7Fix_alt6 : NoA7Fix (alternatingGroup (Fin 6)) := by
   omega
 
 theorem noA7Fix_alt7 : NoA7Fix (alternatingGroup (Fin 7)) :=
-  noA7Fix_of_card_le card_alternatingGroup_seven.le
+  noA7Fix_of_card_le card_alt7.le
 
 theorem noA7FixL115NotHe_of
     (hLie : ∀ (X : Type) [Group X] [Finite X], IsSimpleGroup X → (∃ a b : X, a * b ≠ b * a) →
@@ -166,7 +155,7 @@ theorem noA7FixL115NotHe_of
   rcases hcases with hA | hB | hC' | hD' | hE' | hF
   ·
     obtain ⟨hs, hlie, -⟩ := hA
-    have hc : Subgroup.center ↥K = ⊥ := Inn.center_eq_bot_of_isQuasisimple_of_simple hKq hs
+    have hc : Subgroup.center ↥K = ⊥ := GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hKq hs
     let e : Bar.Qbar K ≃* ↥K :=
       (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
     obtain ⟨hs', hab'⟩ := simple_nonab_of_mulEquiv e hKq.2.1 hKq.2.2
@@ -196,7 +185,7 @@ theorem noA7FixL115NotHe_of
       rcases hmodel with h33 | ⟨p, -, hp⟩
       · exact (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 3 3 1 h33).2
       · exact (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 2 p 1 hp).2
-    have hc : Subgroup.center ↥K = ⊥ := Inn.center_eq_bot_of_isQuasisimple_of_simple hKq hs
+    have hc : Subgroup.center ↥K = ⊥ := GH74.L5U5.center_eq_bot_of_isQuasisimple_of_isSimpleGroup hKq hs
     let e : Bar.Qbar K ≃* ↥K :=
       (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
     refine NoA7Fix.of_mulEquiv e.symm ?_

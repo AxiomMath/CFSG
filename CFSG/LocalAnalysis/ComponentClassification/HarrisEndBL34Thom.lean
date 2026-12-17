@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL34E4
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -85,7 +86,7 @@ theorem relIndex_W₀ (hL : LLayer hs π) {W : Subgroup X}
         exact zpow_mem (mem_zpowers A) n
       have hBK : B ∉ zpowers A := by
         intro h
-        rcases EndB.eq_one_or_eq_of_mem_zpowers_sq hA2 h with h | h
+        rcases mem_zpowers_of_sq hA2 h with h | h
         · exact hB1 h
         · apply hAB1
           rw [h, ← sq, hA2]
@@ -112,7 +113,7 @@ theorem relIndex_W₀ (hL : LLayer hs π) {W : Subgroup X}
     have hw'' : φ ⟨b, hbW⟩ ∈ zpowers A := by
       rw [← hw'eq]
       exact hw'
-    rcases EndB.eq_one_or_eq_of_mem_zpowers_sq hA2 hw'' with h | h
+    rcases mem_zpowers_of_sq hA2 hw'' with h | h
     · exact hB1 (show B = 1 from h)
     · apply hAB1
       rw [show B = A from h, ← sq, hA2]
@@ -132,8 +133,8 @@ theorem two_dvd_index_W [IsSimpleGroup X]
   have hWM := hW.le
   have htM := hs.setup.t_mem_centralizer_beta i j
   have hTW : zpowers t ⊔ (S ⊓ L) ⊔ zpowers w ≤ W := hs.beta.lt.le.trans hUW
-  have htW : t ∈ W := hTW (mem_sup_left (mem_sup_left (mem_zpowers t)))
-  have hxW : x ∈ W := hTW (mem_sup_left (mem_sup_right hxD))
+  have htW : t ∈ W := hTW (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t)))
+  have hxW : x ∈ W := hTW (Subgroup.mem_sup_left (Subgroup.mem_sup_right hxD))
   have hxt : x * t = t * x := mem_centralizer_singleton_iff.mp
     (hs.standing.config.le_centralizer (mem_inf.mp hxD).2)
   have ht2 : t ^ 2 = 1 := by rw [← hs.standing.config.orderOf_eq]; exact pow_orderOf_eq_one t
@@ -196,7 +197,7 @@ theorem two_dvd_index_W [IsSimpleGroup X]
   have hτ2' : (c⁻¹ * t * c⁻¹⁻¹) ^ 2 = 1 := by
     rw [sq, show c⁻¹ * t * c⁻¹⁻¹ * (c⁻¹ * t * c⁻¹⁻¹) = c⁻¹ * (t * t) * c⁻¹⁻¹ by group, ← sq, ht2]
     group
-  rcases EndB.eq_one_or_eq_of_mem_zpowers_sq hψ2 hw'' with h | h
+  rcases mem_zpowers_of_sq hψ2 hw'' with h | h
   ·
     exact hL.false_of_conj_inner hZ hQc c⁻¹ hτM ((hL.mem_ker_psi τb).mp h)
   ·

@@ -114,7 +114,7 @@ theorem ggSixLSixSevenConjA3At_POmegaPlus_of_bstar (h : GGSixLSixSevenA3BstarInp
   intro G _ _ p B Bs x L D J n f
   have hBB := h G p B Bs x L D J n f
   by_cases hn : 3 ≤ n
-  · rw [ggU_POmegaPlus_eq hn] at hBB ⊢
+  · rw [ggU_pOmegaPlus hn] at hBB ⊢
     intro ψ hctx hC2 hodd hcomp hA
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨-, hker⟩ := hctx.2.2.2.2.1

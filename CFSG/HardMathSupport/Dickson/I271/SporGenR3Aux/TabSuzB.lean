@@ -3,6 +3,7 @@ module
 public import Certificates.Certificate17322
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.TabSuzDefs
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.SimpleLeaf
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 

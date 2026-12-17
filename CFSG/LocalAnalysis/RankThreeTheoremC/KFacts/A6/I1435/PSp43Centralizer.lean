@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFacts.A6.I1435.PSp43Siegel
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -210,7 +211,7 @@ theorem comap_centralizer_u0 :
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq,
       Subgroup.mem_subgroupOf] at h
     obtain ⟨c, hc⟩ := h
-    rcases units_zmod_three c with rfl | rfl
+    rcases units_three c with rfl | rfl
     · rw [map_one] at hc
       have h1 : (g * u0)⁻¹ * (u0 * g) = 1 := Subtype.ext hc.symm
       exact inv_mul_eq_one.mp h1
@@ -232,10 +233,6 @@ theorem comap_centralizer_u0 :
   · intro h
     rw [h]
 
-theorem card_PSp43 : Nat.card PSp43 = 25920 := by
-  rw [Nat.card_congr psp43EquivU2.toEquiv]
-  exact card_U2_four
-
 theorem card_centralizer_uPSp :
     Nat.card (centralizer ({uPSp (Multiplicative.ofAdd (1, 0, 1))} : Set PSp43)) = 108 := by
   have hu : uPSp (Multiplicative.ofAdd (1, 0, 1)) = π43 u0 := rfl
@@ -246,8 +243,8 @@ theorem card_centralizer_uPSp :
   rw [comap_centralizer_u0] at hidx
   have h1 := Subgroup.card_mul_index H
   have h2 := Subgroup.card_mul_index (centralizer ({u0} : Set (StatedSp 2 (ZMod 3))))
-  rw [card_PSp43] at h1
-  rw [card_centralizer_u0, card_statedSp_two_three, hidx] at h2
+  rw [LieType.Multipliers.U42.card_PSp43] at h1
+  rw [card_centralizer_u0, CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp_two_zmod_three, hidx] at h2
   have hi : H.index = 240 := by omega
   rw [hi] at h1
   omega

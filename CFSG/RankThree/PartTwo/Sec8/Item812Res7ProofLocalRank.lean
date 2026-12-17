@@ -12,14 +12,6 @@ namespace Item812Res7
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem mem_normalizer_of_conj_mem {P : Subgroup G} {g : G}
-    (h : ∀ p ∈ P, g * p * g⁻¹ ∈ P) : g ∈ Subgroup.normalizer (P : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  apply Subgroup.eq_of_le_of_card_ge
-  · rintro _ ⟨p, hp, rfl⟩
-    exact h p hp
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
 omit [Finite G] in
 theorem inv_pow_mul_pow_mem {N : Subgroup G} {y u : G}
     (hyN : y ∈ Subgroup.normalizer (N : Set G)) (hu : y⁻¹ * u ∈ N) :

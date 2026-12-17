@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec4ZtBall
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec4CentGeo
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec4Fan48Def
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec4Rank48
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -13,12 +15,6 @@ namespace CFSG.Quasithin.Fan86
 open SimpleGraph
 
 variable {V G : Type} [Group G] [MulAction G V] {Γ : SimpleGraph V}
-
-theorem mem_normalizer_of_comm {Z : Subgroup G} {x : G} (h : ∀ z ∈ Z, x * z = z * x) :
-    x ∈ Subgroup.normalizer (Z : Set G) := by
-  apply Subgroup.centralizer_le_normalizer (Z : Set G)
-  rw [Subgroup.mem_centralizer_iff]
-  exact fun z hz => (h z hz).symm
 
 theorem fan49_main (F : FanTree Γ G) (h40 : Fan40 F) (h33 : Fan33 F) (h48 : Fan48Two F)
     {T : Track Γ G} (hI : InPiStar T) : ∃ d, ZT T d = ⊥ := by
@@ -46,7 +42,7 @@ theorem fan49_main (F : FanTree Γ G) (h40 : Fan40 F) (h33 : Fan33 F) (h48 : Fan
   have hx₃c : ∀ z ∈ ZT T (a + 1), (x₃ : G) * z = z * x₃ := fun z hz =>
     hcentral x₃ x₃.2 hx₃o z (mem_ZT_iff.1 hz).1
   have hx₃N : (x₃ : G) ∈ Subgroup.normalizer (ZT T (a + 1) : Set G) :=
-    mem_normalizer_of_comm hx₃c
+    normalizer_of_commute hx₃c
   obtain ⟨w, hwH, hwβ, hwα⟩ := hS.exists_swap F hm
   have hnormZ : ∀ w ∈ H, w • T.line.vert (a + 1) = T.line.vert (a + 1) →
       ∀ z ∈ ZT T (a + 1), w * z * w⁻¹ ∈ ZT T (a + 1) := by

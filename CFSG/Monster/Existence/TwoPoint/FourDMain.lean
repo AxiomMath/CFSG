@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.Existence.TwoPoint.FourDGen
 public import CFSG.Monster.Existence.TwoPoint.FourDDelta
+import CFSG.Shared.Sporadic.Th.Certificate
 
 public section
 
@@ -51,7 +52,7 @@ theorem fourD_MGriess
   have hG := gmsF1Type_MGriess_uncond
   obtain ⟨y, hy, -, -, -, h3A, h3C⟩ :=
     oddShapes_MGriess I hex hcard (natCard_cent_tGriess_of hA) hTh
-      CFSG.Monster.Existence.Compat.card_nativeTh exists_hn_two_point'
+      natCard_Th_eq_monsterThOrder exists_hn_two_point'
   have hsep := oddTypesSeparated_MGriess I (hy 0).1 (hy 0).2 (hy 1).1 (hy 1).2 h3A h3C
   obtain ⟨γ₀, hT₀, hgen⟩ := exists_fourD_gamma hcard hC
   obtain ⟨δ₀, hδA, hδt, hδu, hδL, hδ17⟩ := exists_fourD_delta I hex hcard hA hTh

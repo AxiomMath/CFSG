@@ -144,7 +144,7 @@ theorem coprime_relIndex_commutator_sup_of_isParabolicTwo (hOD : KFactLieOutDeri
   have hT' : CFSG.QuasithinUnique.IsSylowTwoOf (T.subgroupOf B) ⊤ :=
     isSylowTwoOf_subgroupOf_top_of_isSylowTwoOf hT
   have hTbar : CFSG.QuasithinUnique.IsSylowTwoOf ((T.subgroupOf B).map q) ⊤ :=
-    isSylowTwoOf_map_top_of_surjective (f := q) hT' (QuotientGroup.mk'_surjective _)
+    Quasithin.H13.Ch4.L3M.isSylowTwoOf_map_top (f := q) hT' (QuotientGroup.mk'_surjective _)
   have hnot : ¬ d ∣ Nat.card (Subgroup.normalizer
       (((T.subgroupOf B).map q) : Set (↥B ⧸ Subgroup.center ↥B))) := by
     intro hdvd
@@ -451,17 +451,10 @@ theorem exists_isSylowOf_le_normalizer_sup {A O S D : Subgroup X} {d : ℕ} (hd 
   exact ⟨D', hD', hD'K.trans inf_le_left⟩
 
 omit [Finite X] in
-private theorem normalizer_le_normalizer_centralizer (B : Subgroup X) :
-    Subgroup.normalizer (B : Set X) ≤
-      Subgroup.normalizer (Subgroup.centralizer (B : Set X) : Set X) :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer
-    (Subgroup.centralizer_le_normalizer (B : Set X))).mp inferInstance
-
-omit [Finite X] in
 private theorem le_normalizer_sup_centralizer {B Y : Subgroup X}
     (hYB : Y ≤ Subgroup.normalizer (B : Set X)) :
     Y ≤ Subgroup.normalizer ((B ⊔ Subgroup.centralizer (B : Set X) : Subgroup X) : Set X) :=
-  (le_inf hYB (hYB.trans (normalizer_le_normalizer_centralizer B))).trans
+  (le_inf hYB (hYB.trans (normalizer_le_normalizer_CE B))).trans
     (Subgroup.inf_normalizer_le_normalizer_sup B (Subgroup.centralizer (B : Set X)))
 
 omit [Finite X] in
@@ -583,8 +576,8 @@ theorem exists_coprime_overgroup_of_mem_weakBlockSet (hOD : KFactLieOutDerived)
     let O := ⁅N, N⁆ ⊔ (B ⊔ Subgroup.centralizer (B : Set (↥M ⧸ CFSG.pCore 2 ↥M)))
     have hcard : Nat.card (barM M (Subgroup.normalizer (pCoreOf 2 H : Set G) ⊓ L)) ∣
         Nat.card (H ⊓ M : Subgroup G) := by
-      have h1 := card_barM_dvd (M := M)
-        (X := Subgroup.normalizer (pCoreOf 2 H : Set G) ⊓ L) (inf_le_right.trans hL.le)
+      have h1 := RankThreeTheoremC.card_barM_dvd (M := M)
+        (L := Subgroup.normalizer (pCoreOf 2 H : Set G) ⊓ L) (inf_le_right.trans hL.le)
       rw [h.normalizer_twoCore_H] at h1 ⊢
       exact h1.trans (Subgroup.card_dvd_of_le (le_inf inf_le_left (inf_le_right.trans hL.le)))
     refine ⟨O, le_sup_right, ?_, ?_, ?_, ?_⟩

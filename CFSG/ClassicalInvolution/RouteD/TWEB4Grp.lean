@@ -53,6 +53,7 @@ public import Certificates.Certificate120
 public import Certificates.Certificate121
 public import Certificates.Certificate122
 public import Certificates.Certificate123
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -74,21 +75,6 @@ section Stable
 
 variable {G X : Type} [Group G] [Group X]
 
-theorem commutator_mul_center_left {a b c : G} (hc : c ∈ Subgroup.center G) :
-    ⁅a * c, b⁆ = ⁅a, b⁆ := by
-  have h : c * b * c⁻¹ = b := mul_inv_eq_iff_eq_mul.mpr (Subgroup.mem_center_iff.mp hc b).symm
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * c * b * (a * c)⁻¹ * b⁻¹ = a * (c * b * c⁻¹) * a⁻¹ * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [h]
-
-theorem commutator_mul_center_right {a b c : G} (hc : c ∈ Subgroup.center G) :
-    ⁅a, b * c⁆ = ⁅a, b⁆ := by
-  have h : c * a⁻¹ * c⁻¹ = a⁻¹ :=
-    mul_inv_eq_iff_eq_mul.mpr (Subgroup.mem_center_iff.mp hc a⁻¹).symm
-  rw [commutatorElement_def, commutatorElement_def]
-  calc a * (b * c) * a⁻¹ * (b * c)⁻¹ = a * b * (c * a⁻¹ * c⁻¹) * b⁻¹ := by group
-    _ = a * b * a⁻¹ * b⁻¹ := by rw [h]
-
 theorem mem_of_stable (θ : G →* X) (hker : θ.ker ≤ Subgroup.center G) (α : G ≃* G) (σ : X ≃* X)
     (hαθ : ∀ y, θ (α y) = σ (θ y)) {R : Subgroup G} (hR : ⁅R, R⁆ = R)
     (hstab : ∀ y ∈ R, σ (θ y) ∈ R.map θ) : ∀ y ∈ R, α y ∈ R := by
@@ -107,7 +93,7 @@ theorem mem_of_stable (θ : G →* X) (hker : θ.ker ≤ Subgroup.center G) (α 
     obtain ⟨r₂, hr₂, c₂, hc₂, h₂⟩ := hdecomp y₂ hy₂
     have e₁ : α.toMonoidHom y₁ = r₁ * c₁ := h₁
     have e₂ : α.toMonoidHom y₂ = r₂ * c₂ := h₂
-    rw [e₁, e₂, commutator_mul_center_left hc₁, commutator_mul_center_right hc₂]
+    rw [e₁, e₂, commutator_mul_central_left hc₁, commutator_mul_center_right hc₂]
     exact R.mul_mem (R.mul_mem (R.mul_mem hr₁ hr₂) (R.inv_mem hr₁)) (R.inv_mem hr₂)
   intro y hy
   exact hle ⟨y, hy, rfl⟩
@@ -136,19 +122,19 @@ theorem exists_layer_leaf (c : TCtx p f .POmegaOdd 4 Ω K z) {M : Subgroup G}
   have hKJ : ∀ a : ℕ, ∀ h : a < 4, 2 ≤ a → Commutes K (nd.J ⟨a, h⟩) := by
     intro a h ha
     rw [← h0]
-    exact nd.commutes_of_not_adj (fin_ne_of_val_ne (by b4_idx)) (by b4_idx)
+    exact nd.commutes_of_not_adj (Fin.ne_of_val_ne (by b4_idx)) (by b4_idx)
   have hJz : ∀ a : ℕ, ∀ h : a < 4, 2 ≤ a → nd.J ⟨a, h⟩ ∈ centralizingMembers Ω {z} :=
     fun a h ha => mem_centralizingMembers_of_commutes (nd.mem _) c.hz.mem
-      (commutes_symm (hKJ a h ha))
+      (Commutes.symm (hKJ a h ha))
   have hJK : ∀ a : ℕ, ∀ h : a < 4, 2 ≤ a → nd.J ⟨a, h⟩ ≠ K := fun a h ha => by
     rw [← h0]
-    exact (nd.ne_J hΩ (fin_ne_of_val_ne (by b4_idx))).symm
+    exact (nd.ne_J hΩ (Fin.ne_of_val_ne (by b4_idx))).symm
   by_cases hQ2 : locImg Ω z (nd.J ⟨2, by omega⟩) ≤ c.d.Q₁
   · refine ⟨⟨3, by omega⟩, by norm_num, hJz 3 (by omega) (by omega), hJK 3 (by omega) (by omega),
       fun hQ3 => ?_⟩
     have := c.eq_of_locImg_le_Q₁ (hJz 2 (by omega) (by omega)) (hJz 3 (by omega) (by omega))
       hQ2 hQ3
-    exact nd.ne_J hΩ (fin_ne_of_val_ne (by b4_idx)) this
+    exact nd.ne_J hΩ (Fin.ne_of_val_ne (by b4_idx)) this
   · exact ⟨⟨2, by omega⟩, by norm_num, hJz 2 (by omega) (by omega), hJK 2 (by omega) (by omega),
       hQ2⟩
 

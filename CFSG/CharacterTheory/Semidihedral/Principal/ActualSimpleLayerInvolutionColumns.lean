@@ -2,6 +2,7 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Principal.ActualSimpleLayerRegularBasis
 public import CFSG.CharacterTheory.Semidihedral.Principal.SectionIntegralColumns
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,10 +13,6 @@ namespace CFSG.Semidihedral.Principal
 open CFSG.TwoRankLowerBound.Helpers CFSG.ComponentClassification.CatalogueSchreierLinearTwo
   CFSG.Semidihedral.SemilinearOuterQuotient CFSG.Semidihedral.SemilinearOddExtensions
   CFSG.Semidihedral.ActualSimpleLayerLocalPackage CFSG.Wreathed CFSG.Open
-
-theorem centralizer_zpowers_eq_centralizer_singleton {G : Type*} [Group G] (t : G) :
-    Subgroup.centralizer (Subgroup.zpowers t : Set G) = Subgroup.centralizer ({t} : Set G) := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
 
 theorem principal_involution_section_integral_basis_columns_of_eq {G : Type*} [Group G]
     [Fintype G] (basis : FiniteIrreducibleCharacterBasis G)
@@ -49,7 +46,7 @@ theorem principal_involution_section_integral_basis_columns_of_eq {G : Type*} [G
           Odd (orderOf c) → ¬ IsConj a t) →
         ∀ j, ∑ χ ∈ coefficientBlock basis (localizedComplexIntegerRing ideal) principal,
           (u χ j : ℂ) * starRingEnd ℂ ((basis.representation χ).character x) = 0) := by
-  rw [← centralizer_zpowers_eq_centralizer_singleton] at hS
+  rw [← centralizer_zpowers_om] at hS
   subst hS
   exact principal_involution_section_integral_basis_columns basis ideal principal hprincipal ht
     localBasis localPrincipal hlocalPrincipal ℓ hℓ b hbmem hbindep d hd

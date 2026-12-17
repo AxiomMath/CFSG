@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscE189OrthMain
 public import CFSG.ClassicalInvolution.ModelFacts.CF3B
 public import CFSG.ClassicalInvolution.Asc77.AscE189D4Sign
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -95,7 +96,7 @@ theorem e189_orth_commuting_three (hodd : Odd (Nat.card K))
   have hker : π.ker ≤ Subgroup.center (spinGroup Q) := ker_spinAction_le_center Q
   have hk2 : ∀ x ∈ π.ker, x * x = 1 := spinAction_ker_sq h2 hQ
   have hk3 : ∀ x ∈ π.ker, x ^ 3 = 1 → x = 1 := fun x hx h3 =>
-    eq_one_of_sq_eq_one_of_pow_three (hk2 x hx) h3
+    eq_one_of_sq_cube (hk2 x hx) h3
   obtain ⟨i₁', fr₁, hL₁, hi₁'⟩ := hcorr F₁ hF₁
   have hπz₁ : π z₁ = fr₁.La (-1) :=
     spinAction_involution_eq hodd hL₁ hz₁ (spinAction_ne_one_of_moved hz₁ h3)
@@ -117,7 +118,7 @@ theorem e189_orth_commuting_three (hodd : Odd (Nat.card K))
     refine eq_of_map_eq_of_gen3_sq π hker hk2 hgen₂ hgen₁ ?_
     have h6 : (conjSub t₁ F₁).map π = conjSubgroup (π t₁) (F₁.map π) := by
       rw [conjSubgroup_eq_map]
-      exact map_conj_map π t₁ F₁
+      exact k330c_map_conj_map π t₁ F₁
     rw [h6, hL₁, h5]
   have hodd' : Odd (Module.finrank K ↥(negSpace (π z₁) ⊓ negSpace (π t₁))) := by
     have hne : ¬ Even (Module.finrank K ↥(negSpace (fr₁.La (-1)) ⊓ negSpace (fr₂.La (-1)))) := by
@@ -147,7 +148,7 @@ theorem e189_orth_commuting_three (hodd : Odd (Nat.card K))
   have hM₂gen : Gen3 (conjSub (y * t₁) F₁) := hgen _ hM₂mem
   have hM₁img : (conjSub y F₁).map π = fr₀.La.range := by
     have h6 : (conjSub y F₁).map π = (F₁.map π).map (MulAut.conj (π y)).toMonoidHom :=
-      map_conj_map π y F₁
+      k330c_map_conj_map π y F₁
     rw [h6, hL₁, ← La_range_eq_map_conj hy]
   set z₂ : spinGroup Q := (y * t₁) * z₁ * (y * t₁)⁻¹ with hz₂def
   have hz₂ : IsUniqueInvolution (conjSub (y * t₁) F₁) z₂ := hz₁.conj (y * t₁)
@@ -288,7 +289,7 @@ theorem e189_orth_projective_three (hodd : Odd (Nat.card K))
   have hker : π.ker ≤ Subgroup.center (spinGroup Q) := ker_spinAction_le_center Q
   have hk2 : ∀ x ∈ π.ker, x * x = 1 := spinAction_ker_sq h2 hQ
   have hk3 : ∀ x ∈ π.ker, x ^ 3 = 1 → x = 1 := fun x hx h3 =>
-    eq_one_of_sq_eq_one_of_pow_three (hk2 x hx) h3
+    eq_one_of_sq_cube (hk2 x hx) h3
   obtain ⟨i₁', fr₁, hL₁, hi₁'⟩ := hcorr F₁ hF₁
   have hπz₁ : π z₁ = fr₁.La (-1) :=
     spinAction_involution_eq hodd hL₁ hz₁ (spinAction_ne_one_of_moved hz₁ h3)
@@ -343,11 +344,11 @@ theorem e189_orth_projective_three (hodd : Odd (Nat.card K))
   have hM₂gen : Gen3 (conjSub y₁ F₁) := hgen _ hM₂mem
   have hM₁img : (conjSub y₀ F₁).map π = frP.La.range := by
     have h6 : (conjSub y₀ F₁).map π = (F₁.map π).map (MulAut.conj (π y₀)).toMonoidHom :=
-      map_conj_map π y₀ F₁
+      k330c_map_conj_map π y₀ F₁
     rw [h6, hL₁, ← La_range_eq_map_conj hy₀]
   have hM₂img : (conjSub y₁ F₁).map π = frM.La.range := by
     have h6 : (conjSub y₁ F₁).map π = (F₁.map π).map (MulAut.conj (π y₁)).toMonoidHom :=
-      map_conj_map π y₁ F₁
+      k330c_map_conj_map π y₁ F₁
     rw [h6, hL₁, ← La_range_eq_map_conj hy₁]
   set zP : spinGroup Q := y₀ * z₁ * y₀⁻¹ with hzP
   set zM : spinGroup Q := y₁ * z₁ * y₁⁻¹ with hzM

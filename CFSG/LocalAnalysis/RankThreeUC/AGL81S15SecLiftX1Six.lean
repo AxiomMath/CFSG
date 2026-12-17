@@ -34,7 +34,7 @@ theorem gnGood_sup_of_normal (hSix : GNSixAll) {T T₁ T₂ L : Subgroup X}
   have hgn₁ := gnSetting_sup_of_normal hX hLn
   have hc := CFSG.Quasithin.IsC118Pair.subgroupOf (le_sup_right : T ≤ L ⊔ T) hg.c118
   have hT : T.subgroupOf (L ⊔ T) ≠ ⊥ := fun h => hc.1 (le_bot_iff.mp
-    ((hc.2.1.trans (CFSG.Quasithin.C1GN.omegaOneCenterOf_le_self _)).trans h.le))
+    ((hc.2.1.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le _)).trans h.le))
   have hJ₁ : GN15.JOutCentralAt (T.subgroupOf (L ⊔ T)) :=
     hSix.2 X T hX L Ls hcomp.1 hlift hLn
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hSix.1 ↥(L ⊔ T) (T.subgroupOf (L ⊔ T)) hgn₁ hT _ _ hc

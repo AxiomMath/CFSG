@@ -30,7 +30,7 @@ theorem InvolutionOddCoreTrivial.of_mulEquiv {Y X : Type} [Group Y] [Group X] (�
     (h : InvolutionOddCoreTrivial X) : InvolutionOddCoreTrivial Y := by
   intro t ht P hP hPn hodd
   have ht' : orderOf (φ t) = 2 := by rw [MulEquiv.orderOf_eq]; exact ht
-  have hmap := map_centralizer_equiv φ t
+  have hmap := t1428_map_centralizer φ t
   have hle : P.map (φ : Y →* X) ≤ centralizer ({φ t} : Set X) := by
     rw [← hmap]
     exact Subgroup.map_mono hP

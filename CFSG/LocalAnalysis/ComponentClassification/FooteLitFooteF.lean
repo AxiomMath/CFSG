@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma43ii
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -32,12 +35,12 @@ theorem footeF_conj {L : Subgroup G}
       rw [MulAut.conj_apply, show g * (g⁻¹ * a * g) * g⁻¹ = a by group] at h1
       have e1 : conjugate B g⁻¹ = B.map (MulAut.conj g).toMonoidHom := by
         ext x
-        rw [mem_conjugate_iff, inv_inv, mem_map_equiv, MulAut.conj_symm_apply]
+        rw [SolAltLit.mem_conjugate_iff_conj, inv_inv, mem_map_equiv, MulAut.conj_symm_apply]
       rw [e1]
       exact h1
     rw [footeF_eq_bot h, footeF_eq_bot h']
     ext x
-    rw [mem_conjugate_iff, mem_bot, mem_bot]
+    rw [SolAltLit.mem_conjugate_iff_conj, mem_bot, mem_bot]
     constructor
     · intro hx
       rw [hx]; group
@@ -51,7 +54,7 @@ theorem le_oddResidualIn_inf_centralizer_sup {A P : Subgroup G} (hP : IsPGroup 2
   set W := A ⊓ centralizer (P : Set G) with hW
   have hcov := le_inf_centralizer_sup_oddCoreIn hP hPA
   have hWN : W ≤ normalizer ((oddResidualIn W ⊔ oddCoreIn A : Subgroup G) : Set G) :=
-    fun x hx => mem_normalizer_sup (mem_normalizer_oddResidualIn (le_normalizer hx))
+    fun x hx => mem_normalizer_sup_of_mem (mem_normalizer_oddResidualIn (le_normalizer hx))
       (mem_normalizer_oddCoreIn (le_normalizer (mem_inf.mp hx).1))
   refine hA.trans ((closure_le _).mpr fun g hg => ?_)
   obtain ⟨hgA, h2⟩ := hg
@@ -66,7 +69,7 @@ theorem footeFixed_le_of_oddResidualIn_le {L B : Subgroup G} {b : G}
   set N := B ⊔ O with hN
   have hON : O ≤ normalizer (B : Set G) := (oddCoreOfCentralizer_le_centralizer b).trans hBN
   have hCN : L ⊓ centralizer ({b} : Set G) ≤ normalizer (N : Set G) := fun x hx =>
-    mem_normalizer_sup (hBN (mem_inf.mp hx).2)
+    mem_normalizer_sup_of_mem (hBN (mem_inf.mp hx).2)
       (mem_normalizer_oddCoreOfCentralizer (mem_inf.mp hx).2)
   rw [footeFixed_eq_oddResidualIn]
   refine (closure_le _).mpr fun g hg => ?_
@@ -127,13 +130,13 @@ theorem footeFixed_eq_footeF (hLB : FooteLBalanceInput) (hGA : TBLit.GriessMulti
       (oddResidualIn_eq_self_of_isPComponent hAmax.1.2.1 hAmax.1.2.2).ge
     have hAcov : A ≤ T ⊔ oddCoreIn A := by
       have h := le_oddResidualIn_inf_centralizer_sup hb2 hbK hAres
-      rwa [centralizer_zpowers_eq] at h
+      rwa [centralizer_zpowers'] at h
     have heven : 2 ∣ Nat.card (A ⧸ pPrimeCore 2 A) := by
       by_contra hodd
       have hsol : Group.IsSolvable (A ⧸ pPrimeCore 2 A) := CFSG.FeitThompson.isSolvable_of_odd_natCard _
         (Nat.odd_iff.mpr (Nat.two_dvd_ne_zero.mp hodd))
       have hq := isQuasisimple_quotient_of_isPComponent hAmax.1.2.1 hAmax.1.2.2
-      obtain ⟨g, h, hgh⟩ := exists_mul_ne_mul_of_isQuasisimple hq
+      obtain ⟨g, h, hgh⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hq
       exact hgh ((IsSimpleGroup.comm_iff_isSolvable.mpr hsol) g h)
     have hTcard : Nat.card (T ⧸ pPrimeCore 2 T) = Nat.card (A ⧸ pPrimeCore 2 A) :=
       card_quotient_eq_of_le_sup hTA hAcov heven

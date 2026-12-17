@@ -3,6 +3,10 @@ module
 public import CFSG.Certificates.Kernel.Fi22Snd.Rows
 public import CFSG.Certificates.Kernel.Fi22Snd.Orbit
 public import Certificates.Data.Kernel.Fi22Search2071
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -19,7 +23,7 @@ private theorem allL_iff {l : List Nat} {f : Nat → Bool} :
     have e : allL (a :: l) f = bAnd(f a, allL l f) := rfl
     rw [e, Orb.bAnd_eq, Bool.and_eq_true, ih, List.forall_mem_cons]
 
-private theorem lenL_eq (l : List Nat) : lenL l = l.length := by
+public theorem lenL_eq (l : List Nat) : lenL l = l.length := by
   induction l with
   | nil => rfl
   | cons a l ih =>
@@ -27,7 +31,7 @@ private theorem lenL_eq (l : List Nat) : lenL l = l.length := by
     rw [e, ih]
     rfl
 
-private theorem getL_eq (l : List Nat) (i : Nat) : getL l i = l.getD i 0 := by
+public theorem getL_eq (l : List Nat) (i : Nat) : getL l i = l.getD i 0 := by
   induction l generalizing i with
   | nil => rfl
   | cons a l ih =>
@@ -40,24 +44,6 @@ private theorem getL_eq (l : List Nat) (i : Nat) : getL l i = l.getD i 0 := by
       rw [hb]
       exact (ih i).trans (List.getD_cons_succ).symm
 
-private theorem beq_iff' (a b : Nat) : Nat.beq a b = true ↔ a = b :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl a⟩
-
-private theorem memL_iff (l : List Nat) (x : Nat) : memL l x = true ↔ x ∈ l := by
-  induction l with
-  | nil => simp [memL]
-  | cons a l ih =>
-    have e : memL (a :: l) x = bIf(Nat.beq a x, true, memL l x) := rfl
-    rw [e, Orb.bIf_eq, List.mem_cons]
-    by_cases h : Nat.beq a x = true
-    · rw [ite_eq_left h]
-      have := (beq_iff' a x).1 h
-      simp [this]
-    · rw [ite_eq_right h, ih]
-      have : ¬ a = x := fun h' => h ((beq_iff' a x).2 h')
-      have h2 : ¬ x = a := fun h' => this h'.symm
-      simp [h2]
-
 private theorem eqL_iff (l m : List Nat) : eqL l m = true ↔ l = m := by
   induction l generalizing m with
   | nil =>
@@ -69,7 +55,7 @@ private theorem eqL_iff (l m : List Nat) : eqL l m = true ↔ l = m := by
     | nil => simp [eqL]
     | cons b m =>
       have e : eqL (a :: l) (b :: m) = bAnd(Nat.beq a b, eqL l m) := rfl
-      rw [e, Orb.bAnd_eq, Bool.and_eq_true, ih, beq_iff']
+      rw [e, Orb.bAnd_eq, Bool.and_eq_true, ih, nat_beq_iff]
       simp
 
 private theorem repsL_eq (N : SNode) : repsL N = N.kids.map Prod.fst := by
@@ -79,8 +65,6 @@ private theorem repsL_eq (N : SNode) : repsL N = N.kids.map Prod.fst := by
   | cons rk ks ih =>
     simp only [List.map_cons]
     rw [← ih]
-
-private theorem land_one (s : Nat) : Nat.land s (nat_lit 1) = s % 2 := Nat.and_one_is_mod s
 
 private theorem base_even (s w : Nat) : (Nat.lor (Nat.sub s (Nat.land s (nat_lit 1)))
     (Nat.shiftLeft (nat_lit 1) (Nat.add w (nat_lit 1)))) % 2 = 0 := by
@@ -135,19 +119,19 @@ private theorem recStep_good {n : Nat} {PL : Nat → Nat} {N : SNode} {M : Nat �
       M (pg 12 4095 (PL (N.pool.getD g 0)) x))
     (e s : Nat) (hs : Good M s) : Good M (recStep n PL N e s) := by
   unfold recStep
-  simp only [CFSG.KC.Pack.strictN_eq]
+  simp only [QMdlK.strictN_q]
   generalize fld(e, nat_lit 0, nat_lit 65535) = w
   generalize fld(e, nat_lit 16, nat_lit 65535) = p
   generalize fld(e, nat_lit 32, nat_lit 65535) = g
   generalize fld(e, nat_lit 48, nat_lit 1) = f
-  simp only [Orb.nIf_eq]
+  simp only [SlpM.chk_nIf]
   split_ifs with h1 h2 h3 h4 h5 h6 h7
   all_goals try exact good_of_even (base_even s w)
   · have hodd : s % 2 = 1 := by rw [← land_one]; exact Nat.eq_of_beq_eq_true h1
     have hw : w < n := Nat.le_of_ble_eq_true h2
     refine good_one hs hodd (hR w ?_ hw)
     rw [← repsL_eq]
-    exact (memL_iff _ _).1 h4
+    exact (S2071.memL_iffC _ _).1 h4
   · have hodd : s % 2 = 1 := by rw [← land_one]; exact Nat.eq_of_beq_eq_true h1
     have hw : w < n := Nat.le_of_ble_eq_true h2
     have hp : s.testBit (p + 1) = true := by rw [← beq_bit]; exact h5
@@ -179,7 +163,7 @@ private theorem recMask_good {n : Nat} {PL : Nat → Nat} {N : SNode} {M : Nat �
       M (pg 12 4095 (PL (N.pool.getD g 0)) x))
     (D : Nat) : Good M (recMask n PL N D) := by
   unfold recMask
-  rw [CFSG.KC.Pack.strictN_eq, CFSG.KC.Pack.foldN_eq]
+  rw [QMdlK.strictN_q, CFSG.KC.Pack.foldN_eq]
   exact foldr_good hR hC (fun i => wd D (Nat.sub (wd D 0) i)) _ _ (good_one_state M)
 
 private theorem kidsOK_iff {nodes : Array SNode} {N : SNode} :
@@ -211,12 +195,12 @@ theorem branchOK_of_branchK {n np k col D T : Nat} {S PL : Nat → Nat} {nodes :
     (h : branchK n S T PL np nodes k col D N = true) :
     branchOK n pool nodes c col N = true := by
   unfold branchK at h
-  obtain ⟨h1, h'⟩ := CFSG.KC.Pack.band_iff.1 h
-  obtain ⟨h2, h'⟩ := CFSG.KC.Pack.band_iff.1 h'
-  obtain ⟨h3, h'⟩ := CFSG.KC.Pack.band_iff.1 h'
-  obtain ⟨h4, h5⟩ := CFSG.KC.Pack.band_iff.1 h'
+  obtain ⟨h1, h'⟩ := band_true.1 h
+  obtain ⟨h2, h'⟩ := band_true.1 h'
+  obtain ⟨h3, h'⟩ := band_true.1 h'
+  obtain ⟨h4, h5⟩ := band_true.1 h'
   rw [CFSG.KC.Pack.strictB_eq] at h5
-  obtain ⟨h5a, h5b⟩ := CFSG.KC.Pack.band_iff.1 h5
+  obtain ⟨h5a, h5b⟩ := band_true.1 h5
   rw [CFSG.KC.Pack.strictB_eq] at h5b
   have h5c := CFSG.KC.Pack.allN_spec h5b
   have hout : N.out = 0 := Nat.eq_of_beq_eq_true h1
@@ -290,23 +274,6 @@ theorem branchOK_of_branchK {n np k col D T : Nat} {S PL : Nat → Nat} {nodes :
       exact Or.inr hm
     · simp [hcw]
 
-private theorem surj_of_inj {n : Nat} {a : Nat → Nat} (hlt : ∀ v < n, a v < n)
-    (hinj : ∀ v < n, ∀ w < n, a v = a w → v = w) : ∀ x < n, ∃ v < n, a v = x := by
-  have hsub : (Finset.range n).image a ⊆ Finset.range n := by
-    intro y hy
-    obtain ⟨v, hv, rfl⟩ := Finset.mem_image.1 hy
-    exact Finset.mem_range.2 (hlt v (Finset.mem_range.1 hv))
-  have hcard : ((Finset.range n).image a).card = (Finset.range n).card :=
-    Finset.card_image_of_injOn fun v hv w hw e =>
-      hinj v (Finset.mem_range.1 hv) w (Finset.mem_range.1 hw) e
-  have heq := Finset.eq_of_subset_of_card_le hsub (le_of_eq hcard.symm)
-  intro x hx
-  have hmem : x ∈ (Finset.range n).image a := by
-    rw [heq]
-    exact Finset.mem_range.2 hx
-  obtain ⟨v, hv, hvx⟩ := Finset.mem_image.1 hmem
-  exact ⟨v, Finset.mem_range.1 hv, hvx⟩
-
 theorem leafOK_of_leafK {n na k D T Cs : Nat} {S AC : Nat → Nat} {N : SNode}
     {nbr : Array (List Nat)} {t : Array Nat} {acc : Array (Array Nat)} {c src : Array Nat}
     (hacc : acc.size = na) (hAC : ∀ i < na, acc[i]! = unpack n 12 (AC i))
@@ -320,7 +287,7 @@ theorem leafOK_of_leafK {n na k D T Cs : Nat} {S AC : Nat → Nat} {N : SNode}
   rw [Orb.bIf_eq] at h
   by_cases ho : Nat.beq N.out 1 = true
   · rw [ite_eq_left ho] at h
-    obtain ⟨hh1, hh2⟩ := CFSG.KC.Pack.band_iff.1 h
+    obtain ⟨hh1, hh2⟩ := band_true.1 h
     have hout : N.out = 1 := Nat.eq_of_beq_eq_true ho
     have hnacc : N.acc < na := Nat.le_of_ble_eq_true hh1
     have hall := CFSG.KC.Pack.allN_spec hh2
@@ -328,7 +295,7 @@ theorem leafOK_of_leafK {n na k D T Cs : Nat} {S AC : Nat → Nat} {N : SNode}
     have ha : ∀ v < n, a v < n ∧
         cget (colourK n S T N.pre k) (a v) = cget Cs v := by
       intro v hv
-      obtain ⟨h1, h2⟩ := CFSG.KC.Pack.band_iff.1 (hall v hv)
+      obtain ⟨h1, h2⟩ := band_true.1 (hall v hv)
       rw [hadef]
       exact ⟨Nat.le_of_ble_eq_true h1, Nat.eq_of_beq_eq_true h2⟩
     have hca : ∀ v < n, c[a v]! = src[v]! := by
@@ -363,9 +330,9 @@ theorem leafOK_of_leafK {n na k D T Cs : Nat} {S AC : Nat → Nat} {N : SNode}
       rw [beq_iff_eq, hAC N.acc hnacc, unpack12_get hi, ← hadef]
       exact hcinj _ (hfull i hi).1 _ (ha i hi).1 (by rw [(hfull i hi).2, hca i hi])
   · rw [ite_eq_right ho] at h
-    obtain ⟨hh1, hh2⟩ := CFSG.KC.Pack.band_iff.1 h
+    obtain ⟨hh1, hh2⟩ := band_true.1 h
     have hout : N.out = 2 := Nat.eq_of_beq_eq_true hh1
-    obtain ⟨hh3, hh4⟩ := CFSG.KC.Pack.band_iff.1 hh2
+    obtain ⟨hh3, hh4⟩ := band_true.1 hh2
     have hv0 : wd D 1 < n := Nat.le_of_ble_eq_true hh3
     have hall := CFSG.KC.Pack.allN_spec hh4
     have hmiss : ∀ w < n, c[w]! ≠ src[wd D 1]! := by

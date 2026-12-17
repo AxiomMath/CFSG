@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S151YC
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -38,7 +39,7 @@ theorem star_general (h118 : TheoremC118) (h126 : TheoremC126)
   have hT0 : T ≠ ⊥ := ne_bot_of_le_ne_bot hSet.z1_ne hZ₁T
   have hST : S ≤ T := s1516_le T Z₁
   obtain ⟨h1ne, h1Z, -⟩ := hC.pair T hT2 hT0
-  have hC1T : C₁ T ≤ centerOf T := h1Z.trans (C1GN.omegaOneCenterOf_le_centerOf T)
+  have hC1T : C₁ T ≤ centerOf T := h1Z.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le T)
   have hcTS : centerOf T ≤ S := fun z hz =>
     ⟨hz.1, Subgroup.mem_centralizer_iff.mpr fun y hy =>
       Subgroup.mem_centralizer_iff.mp hz.2 y (hZ₁T hy)⟩
@@ -63,7 +64,7 @@ theorem star_general (h118 : TheoremC118) (h126 : TheoremC126)
       rw [Set.mem_singleton_iff] at hy
       rw [hy]
       exact hHc (z : G) hzC h hh
-    exact ⟨hHG hh, ya7_centralizer_le_mc hq hzZ (fun h => hz1 (Subtype.ext h)) hhC⟩
+    exact ⟨hHG hh, S14110.centralizer_singleton_le_mc hq hzZ (fun h => hz1 (Subtype.ext h)) hhC⟩
   ·
     left
     obtain ⟨-, -, -, h2ne, h2B, h2char, -⟩ := hC.pair S hS2 hS0
@@ -81,22 +82,6 @@ theorem star_general (h118 : TheoremC118) (h126 : TheoremC126)
     b ∉ Subgroup.centralizer (L : Set G) → b ^ 2 ∈ Subgroup.centralizer (L : Set G) →
     (∀ c ∈ S, ⁅b, c⁆ ∈ Subgroup.centralizer (L : Set G)) →
     a⁻¹ * b ∈ Subgroup.centralizer (L : Set G)
-
-omit [Finite G] in
-theorem centralizer_inf_normal {S L : Subgroup G} (hSN : S ≤ Subgroup.normalizer (L : Set G)) :
-    ((S ⊓ Subgroup.centralizer (L : Set G)).subgroupOf S).Normal := by
-  refine ⟨fun n hn s => ?_⟩
-  rw [Subgroup.mem_subgroupOf] at hn ⊢
-  refine ⟨S.mul_mem (S.mul_mem s.2 hn.1) (S.inv_mem s.2), Subgroup.mem_centralizer_iff.mpr ?_⟩
-  intro l hl
-  have hl' : (s : G)⁻¹ * l * (s : G) ∈ L := by
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem (hSN s.2)) l).mp hl
-    simpa using this
-  have hc := Subgroup.mem_centralizer_iff.mp hn.2 _ hl'
-  calc l * ((s : G) * n * (s : G)⁻¹) = (s : G) * (((s : G)⁻¹ * l * (s : G)) * n) * (s : G)⁻¹ := by
-        group
-    _ = (s : G) * (n * ((s : G)⁻¹ * l * (s : G))) * (s : G)⁻¹ := by rw [hc]
-    _ = ((s : G) * n * (s : G)⁻¹) * l := by group
 
 theorem centS_of_zl2 {S Z X L : Subgroup G} (hSN : S ≤ Subgroup.normalizer (L : Set G))
     (hS2 : IsPGroup 2 ↥S) (hXL : X ≤ L) (hSX : S ≤ Subgroup.normalizer (X : Set G))
@@ -209,3 +194,21 @@ theorem centS_of_zl2 {S Z X L : Subgroup G} (hSN : S ≤ Subgroup.normalizer (L 
       _ = (b₀ : G) * w * x := by rw [mul_assoc]
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
+open Subgroup
+variable {W : Type} [CommGroup W] [Finite W]
+
+public lemma map_conj_eq_of_invariant (T L : Subgroup (MulAut W)) (S : Subgroup ↥L)
+    (hSdef : S = (T ⊓ L).subgroupOf L) (Z : Subgroup ↥L)
+    (hZ : ∀ α : MulAut ↥L, S.map α.toMonoidHom = S → Z.map α.toMonoidHom = Z)
+    (t : MulAut W) (ht : t ∈ T)
+    (htN : t ∈ Subgroup.normalizer (L : Set (MulAut W))) :
+    (Z.map L.subtype).map (MulAut.conj t).toMonoidHom = Z.map L.subtype := by
+  rw [map_conj_map_subtype_eq_map_normalizerMonoidHom L t htN Z]
+  have h := hZ _ (by rw [hSdef]; exact map_normalizerMonoidHom_subgroupOf_inf T L t ht htN)
+  rw [h]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719

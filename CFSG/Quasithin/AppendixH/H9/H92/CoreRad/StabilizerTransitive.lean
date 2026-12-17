@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.AppendixH.H9.H92.CoreRad.StabMat
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -10,40 +12,11 @@ namespace CFSG.ASVolI.ChH
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private theorem exists_linearEquiv_apply_eq_of_ne_local {F W : Type*} [Field F] [AddCommGroup W]
-    [Module F W] [FiniteDimensional F W] {x y : W} (hx : x ≠ 0) (hy : y ≠ 0) :
-    ∃ g : W ≃ₗ[F] W, g x = y := by
-  let f : (F ∙ x) ≃ₗ[F] (F ∙ y) :=
-    (LinearEquiv.toSpanNonzeroSingleton F W x hx).symm ≪≫ₗ
-      (LinearEquiv.toSpanNonzeroSingleton F W y hy)
-  obtain ⟨g, hg⟩ := Submodule.exists_linearEquiv_restrict_eq f
-  refine ⟨g, ?_⟩
-  have h1 := hg ⟨x, Submodule.mem_span_singleton_self x⟩
-  rw [← h1]
-  have h2 : (LinearEquiv.toSpanNonzeroSingleton F W x hx).symm
-      ⟨x, Submodule.mem_span_singleton_self x⟩ = 1 := by
-    rw [LinearEquiv.symm_apply_eq]
-    apply Subtype.ext
-    simp
-  simp [f, h2]
-
-private theorem exists_GL_mulVec_eq_linearEquiv {n : ℕ}
-    (g : (Fin n → ZMod 2) ≃ₗ[ZMod 2] (Fin n → ZMod 2)) :
-    ∃ T : GL (Fin n) (ZMod 2), ∀ x, (T : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ x = g x := by
-  refine ⟨Matrix.GeneralLinearGroup.toLin.symm
-    ((LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) (Fin n → ZMod 2)).symm g),
-    fun x => ?_⟩
-  have h := Matrix.GeneralLinearGroup.toLin_apply
-    (Matrix.GeneralLinearGroup.toLin.symm
-      ((LinearMap.GeneralLinearGroup.generalLinearEquiv (ZMod 2) (Fin n → ZMod 2)).symm g)) x
-  rw [MulEquiv.apply_symm_apply] at h
-  exact h.symm.trans rfl
-
 private theorem exists_linearEquiv_stab_apply_eq {F V : Type*} [Field F] [AddCommGroup V]
     [Module F V] [FiniteDimensional F V] (D : Submodule F V) {w w' : V} (hw : w ∈ D)
     (hw' : w' ∈ D) (hw0 : w ≠ 0) (hw0' : w' ≠ 0) :
     ∃ g : V ≃ₗ[F] V, (∀ x, g x ∈ D ↔ x ∈ D) ∧ g w = w' := by
-  obtain ⟨f, hf⟩ := exists_linearEquiv_apply_eq_of_ne_local (F := F) (W := D)
+  obtain ⟨f, hf⟩ := exists_linearEquiv_apply_eq_of_ne (F := F) (W := D)
     (x := ⟨w, hw⟩) (y := ⟨w', hw'⟩) (fun h => hw0 (congrArg Subtype.val h))
     (fun h => hw0' (congrArg Subtype.val h))
   obtain ⟨g, hg⟩ := Submodule.exists_linearEquiv_restrict_eq (W := D) (W' := D) f
@@ -65,7 +38,7 @@ theorem exists_mem_stabMat_mulVec_eq {n : ℕ} (D : Submodule (ZMod 2) (Fin n �
     ∃ T ∈ stabMat n D, (T : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ w = w' := by
   obtain ⟨g, hg1, hg2⟩ := exists_linearEquiv_stab_apply_eq (F := ZMod 2) (V := Fin n → ZMod 2) D
     hw hw' hw0 hw0'
-  obtain ⟨T, hT⟩ := exists_GL_mulVec_eq_linearEquiv g
+  obtain ⟨T, hT⟩ := exists_gl_mulVec_eq_linearEquiv g
   refine ⟨T, fun x => ?_, ?_⟩
   · rw [hT]
     exact hg1 x

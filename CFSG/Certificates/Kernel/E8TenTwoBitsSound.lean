@@ -24,6 +24,12 @@ import Mathlib.Tactic.NormNum.Parity
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.ReduceModChar
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -32,57 +38,10 @@ namespace CFSG.KC.E8TenTwoBits
 open CFSG.KC CFSG.KC.MonsterConv.Perm E8TenTwo
 open CFSG.HardMathSupport.Foote.Coordinator.TwistedFrame.E8TenAux
 
-theorem xorN (a b : Nat) : Nat.xor a b = a ^^^ b := rfl
-theorem landN (a b : Nat) : Nat.land a b = a &&& b := rfl
-theorem lorN (a b : Nat) : Nat.lor a b = a ||| b := rfl
-theorem shrN (a b : Nat) : Nat.shiftRight a b = a >>> b := rfl
-theorem shlOne (k : Nat) : Nat.shiftLeft 1 k = 2 ^ k := Nat.one_shiftLeft k
-
-theorem nIf_eq (c : Bool) (t e : Nat) :
-    Bool.rec (motive := fun _ => Nat) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem bIf_eq (c t e : Bool) :
-    Bool.rec (motive := fun _ => Bool) e t c = if c = true then t else e := by
-  cases c <;> rfl
-
-theorem strictN_eq (y : Nat) (k : Nat → Nat) : Loop.strictN y k = k y := by
-  cases y <;> rfl
-
-theorem andB_eq (a b : Bool) : andB a b = (a && b) := by
-  cases a <;> rfl
-
-theorem beq_eq_true {a b : Nat} : Nat.beq a b = true ↔ a = b :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => by subst h; exact Nat.beq_refl a⟩
-
-theorem land_one_eq (s : Nat) : s &&& 1 = if s.testBit 0 = true then 1 else 0 := by
-  rw [Nat.and_one_is_mod, Nat.testBit_zero]
-  rcases Nat.mod_two_eq_zero_or_one s with h | h <;> simp [h]
-
-theorem beq_land_one (s : Nat) : Nat.beq (Nat.land s 1) 1 = s.testBit 0 := by
-  rw [landN, land_one_eq]
-  cases s.testBit 0 <;> rfl
-
-theorem beq_bit (x b : Nat) : Nat.beq (Nat.land (Nat.shiftRight x b) 1) 1 = x.testBit b := by
-  rw [beq_land_one, shrN, Nat.testBit_shiftRight, Nat.add_zero]
-
-theorem ones_testBit (W q : Nat) : (ones W).testBit q = decide (q < W) := by
-  rw [Benes.ones_eq, Nat.testBit_two_pow_sub_one]
-
-theorem xor4 (a b c d : Nat) : (a ^^^ b) ^^^ (c ^^^ d) = (a ^^^ c) ^^^ (b ^^^ d) := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  simp only [Nat.testBit_xor]
-  cases a.testBit i <;> cases b.testBit i <;> cases c.testBit i <;> cases d.testBit i <;> rfl
-
-theorem ite_bxor (p q : Bool) (b : Nat) :
-    (if (p ^^ q) = true then b else 0) = (if p = true then b else 0) ^^^ (if q = true then b else 0) := by
-  cases p <;> cases q <;> simp
-
 theorem ite_xor (p q : Bool) (b X Y : Nat) :
     (if (p ^^ q) = true then b else 0) ^^^ (X ^^^ Y) =
       ((if p = true then b else 0) ^^^ X) ^^^ ((if q = true then b else 0) ^^^ Y) := by
-  rw [ite_bxor, xor4]
+  rw [ite_xor_bool, xor_xor_xor]
 
 theorem comb_nil (s : Nat) : comb [] s = 0 := rfl
 
@@ -90,7 +49,7 @@ theorem comb_cons (b : Nat) (B : List Nat) (s : Nat) :
     comb (b :: B) s = (if s.testBit 0 = true then b else 0) ^^^ comb B (s >>> 1) := by
   change Nat.xor (Bool.rec (motive := fun _ => Nat) 0 b (Nat.beq (Nat.land s 1) 1))
     (comb B (Nat.shiftRight s 1)) = _
-  rw [nIf_eq, beq_land_one]
+  rw [nIf_eq, KS.ON.land_one_beq]
   rfl
 
 theorem comb_xor (B : List Nat) : ∀ s t, comb B (s ^^^ t) = comb B s ^^^ comb B t := by
@@ -185,7 +144,7 @@ theorem flaneRec_testBit (k F m : Nat) (hm : m < 2 ^ k) : ∀ n, n ≤ k →
   | succ n ih =>
     intro hn
     change (Bool.rec (motive := fun _ => Nat) _ _ _).testBit m = _
-    rw [nIf_eq, beq_bit, xorN, parB]
+    rw [nIf_eq, beq_bit, CFSG.KC.Benes.nxor, parB]
     split_ifs with hF
     · rw [Nat.testBit_xor, ih (by omega), Benes.idPlane_testBit (by omega), hF, decide_eq_true hm]
     · rw [ih (by omega)]
@@ -221,7 +180,7 @@ theorem cP_pow (F : List Nat) {j : Nat} (hj : j < 20) : cP F (2 ^ j) = colCode F
   | nil => rfl
   | cons f F ih =>
     have e : colCode (f :: F) j = (f >>> j &&& 1) + 2 * colCode F j := rfl
-    rw [cP, e, ih, parB_pow, land_one_eq, Nat.testBit_shiftRight, Nat.add_zero, decide_eq_true hj,
+    rw [cP, e, ih, parB_pow, and_one_eq, Nat.testBit_shiftRight, Nat.add_zero, decide_eq_true hj,
       Bool.true_and]
 
 theorem evalT_cons (O L : Nat) (Ls : List Nat) (T acc : Nat) :
@@ -234,7 +193,7 @@ theorem evalT_cons (O L : Nat) (Ls : List Nat) (T acc : Nat) :
         (Loop.strictN (Nat.land acc L)
           (fun a => evalT O Ls (Nat.div T (Nat.shiftLeft 1 (Nat.shiftLeft 1 Ls.length))) a)))
       0 (Nat.beq T 0) = _
-  rw [nIf_eq, strictN_eq, strictN_eq, shlOne, shlOne]
+  rw [nIf_eq, KS.Ord.strictN_eqO, KS.Ord.strictN_eqO, shlOne, shlOne]
   by_cases h : T = 0
   · rw [ite_eq_left (beq_eq_true.2 h), ite_eq_left h]
   · rw [ite_eq_right (fun h' => h (beq_eq_true.1 h')), ite_eq_right h]
@@ -248,7 +207,7 @@ theorem evalT_sound {O m : Nat} (hO : O.testBit m = true) : ∀ (Ls : List Nat) 
     intro T acc h
     have e : evalT O [] T acc = if T.testBit 0 = true then acc else 0 := by
       change Bool.rec (motive := fun _ => Nat) 0 acc (Nat.beq (Nat.land T 1) 1) = _
-      rw [nIf_eq, beq_land_one]
+      rw [nIf_eq, KS.ON.land_one_beq]
     rw [e] at h
     split_ifs at h with hT
     · exact ⟨h, hT⟩
@@ -279,7 +238,7 @@ theorem cover_cons (k : Nat) (d : List Nat × List Nat × Nat) (D : List (List N
     cover k (d :: D) = evalT (ones (2 ^ k)) (lanes k d.1) d.2.2 (ones (2 ^ k)) ||| cover k D := by
   change Loop.strictN (evalT (ones (Nat.shiftLeft 1 k)) (lanes k d.1) d.2.2 (ones (Nat.shiftLeft 1 k)))
     (fun c => Nat.lor c (cover k D)) = _
-  rw [strictN_eq, shlOne]
+  rw [KS.Ord.strictN_eqO, shlOne]
   rfl
 
 theorem cover_sound (k m : Nat) : ∀ D : List (List Nat × List Nat × Nat), (cover k D).testBit m = true →
@@ -301,7 +260,8 @@ theorem cover_sound (k m : Nat) : ∀ D : List (List Nat × List Nat × Nat), (c
 
 theorem coverOK_sound {D : List (List Nat × List Nat × Nat)} (h : coverOK 20 D = true) {m : Nat}
     (h1 : 0 < m) (h2 : m < 2 ^ 20) : ∃ d ∈ D, d.2.2.testBit (codeL (lanes 20 d.1) m) = true := by
-  have hc := beq_eq_true.1 (h : Nat.beq (cover 20 D) (Nat.xor (ones (Nat.shiftLeft 1 20)) 1) = true)
+  unfold coverOK at h
+  have hc := beq_eq_true.1 h
   have hone : (1 : Nat).testBit m = false := by
     have e : (1 : Nat) = 2 ^ 0 := rfl
     rw [e, Nat.testBit_two_pow, decide_eq_false_iff_not]
@@ -309,7 +269,7 @@ theorem coverOK_sound {D : List (List Nat × List Nat × Nat)} (h : coverOK 20 D
   have hO : (ones (2 ^ 20)).testBit m = true := by
     rw [ones_testBit, decide_eq_true h2]
   have hm : (cover 20 D).testBit m = true := by
-    rw [hc, xorN, shlOne, Nat.testBit_xor, hO, hone]
+    rw [hc, CFSG.KC.Benes.nxor, shlOne, Nat.testBit_xor, hO, hone]
     rfl
   obtain ⟨d, hd, he⟩ := cover_sound 20 m D hm
   exact ⟨d, hd, (evalT_sound hO _ _ _ he).2⟩
@@ -327,13 +287,13 @@ theorem codesIn_sound {O : Nat} {D : List (List Nat × List Nat × Nat)} (h : co
   have h2 := h d hd
   simp only [List.all_eq_true, List.mem_range] at h2
   have h3 := h2 s hs
-  rw [bIf_eq, beq_bit, ite_eq_left hT, andB_eq, Bool.and_eq_true, beq_bit] at h3
+  rw [KS.ON.bIfE, beq_bit, ite_eq_left hT, Fi24G2eS.andB_eqE, Bool.and_eq_true, beq_bit] at h3
   exact ⟨Nat.le_of_ble_eq_true h3.1, h3.2⟩
 
 theorem colsOK_sound {F B C : List Nat} (h : colsOK F B C = true) :
     ∀ j < 20, C.getD j 0 ^^^ 2 ^ j = comb B (colCode F j) := by
   unfold colsOK at h
-  rw [andB_eq, Bool.and_eq_true, beq_eq_true, List.all_eq_true] at h
+  rw [Fi24G2eS.andB_eqE, Bool.and_eq_true, beq_eq_true, List.all_eq_true] at h
   obtain ⟨hlen, hall⟩ := h
   intro j hj
   have hmem : (C[j]'(by omega), j) ∈ List.zip C (List.range 20) := by
@@ -341,20 +301,20 @@ theorem colsOK_sound {F B C : List Nat} (h : colsOK F B C = true) :
     exact ⟨j, by simp [hlen, hj], by simp⟩
   have := beq_eq_true.1 (hall _ hmem)
   rw [getD_of_lt _ _ (by omega)]
-  simpa [xorN, Nat.one_shiftLeft] using this
+  simpa [CFSG.KC.Benes.nxor, Nat.one_shiftLeft] using this
 
 theorem factOK_sound {G : List (List Nat)} {D : List (List Nat × List Nat × Nat)}
     (h : factOK G D = true) {d : List Nat × List Nat × Nat} (hd : d ∈ D) :
     ∃ w ∈ transWords, d.1.length = d.2.1.length ∧ colsOK d.1 d.2.1 (compCols G w) = true := by
   unfold factOK at h
-  rw [andB_eq, Bool.and_eq_true, beq_eq_true, List.all_eq_true] at h
+  rw [Fi24G2eS.andB_eqE, Bool.and_eq_true, beq_eq_true, List.all_eq_true] at h
   obtain ⟨hlen, hall⟩ := h
   obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.1 hd
   have hmem : (transWords[i]'(by omega), D[i]) ∈ List.zip transWords D := by
     rw [List.mem_iff_getElem]
     exact ⟨i, by simp; omega, by simp⟩
   have := hall _ hmem
-  simp only [andB_eq, Bool.and_eq_true, beq_eq_true] at this
+  simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true, beq_eq_true] at this
   exact ⟨_, List.getElem_mem (by omega), this.1, this.2⟩
 
 theorem foldl_bits (l : List (Nat × Nat × Nat)) (a x : Nat)
@@ -365,7 +325,7 @@ theorem foldl_bits (l : List (Nat × Nat × Nat)) (a x : Nat)
   | cons e l ih =>
     rw [List.foldl_cons] at h
     rcases ih _ h with h1 | h1
-    · rw [lorN, shlOne, Nat.testBit_or, Bool.or_eq_true, Nat.testBit_two_pow] at h1
+    · rw [CFSG.KC.Benes.nlor, shlOne, Nat.testBit_or, Bool.or_eq_true, Nat.testBit_two_pow] at h1
       rcases h1 with h1 | h1
       · exact Or.inl h1
       · exact Or.inr ⟨e, List.mem_cons_self, by simpa using h1⟩
@@ -434,7 +394,7 @@ theorem lin_of_cols {F B C : List Nat} (hC : ∀ j < 20, C.getD j 0 ^^^ 2 ^ j = 
     rw [applyCols_pow _ hj, Nat.one_shiftLeft, cP_pow F hj, hC j hj]
   · intro x y hx hy
     rw [applyCols_xor, cP_comb_xor, ← hx, ← hy]
-    exact xor4 _ _ _ _
+    exact xor_xor_xor _ _ _ _
 
 theorem e8TenTwoCheck_of {D : List (List Nat × List Nat × Nat)} (hrat : ratOk () = true)
     (hcols : colsOk () = true) (hwords : wordsOk () = true) (hbfs : bfsOk () = true)

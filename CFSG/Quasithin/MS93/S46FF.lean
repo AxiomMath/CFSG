@@ -5,6 +5,13 @@ public import CFSG.Quasithin.MS93.SkTypes
 public import CFSG.Quasithin.MS93.S4AEA
 public import CFSG.Quasithin.MS93.ML3Split
 public import CFSG.Quasithin.Background.SmithC27RCaseIOrd
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
+import CFSG.Shared.Quasithin.Background.C2Blocks
 
 public section
 
@@ -21,15 +28,7 @@ theorem isQuasisimple_SL3 [Finite F] : CFSG.IsQuasisimple (SL3 F) :=
     (by norm_num) (Or.inl (by norm_num)) (Or.inl (by norm_num))
 
 theorem isPerfect_SL3 : Group.IsPerfect (SL3 F) :=
-  CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
-
-theorem pow_three_eq_one_of_mem_center {g : SL3 F} (hg : g ∈ Subgroup.center (SL3 F)) :
-    g ^ 3 = 1 := by
-  obtain ⟨r, hr, hrg⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hg
-  rw [Fintype.card_fin] at hr
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, ← hrg, ← map_pow, hr, map_one]
-  rfl
+  ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
 
 theorem card_center_SL3_le : Nat.card (Subgroup.center (SL3 F)) ≤ 3 := by
   have e := Matrix.SpecialLinearGroup.center_equiv_rootsOfUnity' (n := Fin 3) (R := F) 0
@@ -38,45 +37,14 @@ theorem card_center_SL3_le : Nat.card (Subgroup.center (SL3 F)) ≤ 3 := by
 
 end SL3
 
-theorem eq_one_of_pow_three {G : Type*} [Monoid G] {g : G} (h3 : g ^ 3 = 1) {e : ℕ}
-    (he : g ^ 2 ^ e = 1) : g = 1 := by
-  have h1 : orderOf g ∣ Nat.gcd 3 (2 ^ e) :=
-    Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one h3) (orderOf_dvd_of_pow_eq_one he)
-  rw [Nat.Coprime.gcd_eq_one (Nat.Coprime.pow_right e (by norm_num)), Nat.dvd_one] at h1
-  exact orderOf_eq_one_iff.mp h1
-
 section Arith
-
-theorem two_pow_mul_odd_eq {x y u v : ℕ} (hu : Odd u) (hv : Odd v)
-    (h : 2 ^ x * u = 2 ^ y * v) : x = y ∧ u = v := by
-  have key : ∀ {x y u v : ℕ}, Odd u → Odd v → 2 ^ x * u = 2 ^ y * v → x ≤ y →
-      x = y ∧ u = v := by
-    intro x y u v hu _ h hxy
-    obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hxy
-    rw [pow_add, mul_assoc] at h
-    have h' : u = 2 ^ d * v := Nat.eq_of_mul_eq_mul_left (by positivity) h
-    rcases Nat.eq_zero_or_pos d with rfl | hd
-    · simpa using h'
-    · exfalso
-      rw [h'] at hu
-      have : Even (2 ^ d * v) := (Nat.even_pow.2 ⟨even_two, hd.ne'⟩).mul_right v
-      exact (Nat.not_even_iff_odd.2 hu) this
-  rcases le_total x y with hxy | hyx
-  · exact key hu hv h hxy
-  · obtain ⟨h1, h2⟩ := key hv hu h.symm hyx
-    exact ⟨h1.symm, h2.symm⟩
-
-theorem odd_two_pow_pow_sub_one {n k : ℕ} (hn : 1 ≤ n) (hk : 1 ≤ k) : Odd ((2 ^ n) ^ k - 1) := by
-  rw [← pow_mul]
-  have hnk : n * k ≠ 0 := by positivity
-  exact Nat.Even.sub_odd Nat.one_le_two_pow (Nat.even_pow.mpr ⟨even_two, hnk⟩) odd_one
 
 theorem card_SL3_two_pow {n : ℕ} (hn : 1 ≤ n) :
     (2 ^ n) ^ 3 * (((2 ^ n) ^ 3 - 1) * ((2 ^ n) ^ 2 - 1)) =
       2 ^ (3 * n) * (((2 ^ n) ^ 3 - 1) * ((2 ^ n) ^ 2 - 1)) ∧
       Odd (((2 ^ n) ^ 3 - 1) * ((2 ^ n) ^ 2 - 1)) :=
   ⟨by rw [← pow_mul, mul_comm n 3],
-    (odd_two_pow_pow_sub_one hn (by norm_num)).mul (odd_two_pow_pow_sub_one hn (by norm_num))⟩
+    (odd_pow_sub_one_two_pow hn (by norm_num)).mul (odd_pow_sub_one_two_pow hn (by norm_num))⟩
 
 theorem eq_of_card_SL3_eq {n m c : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) (hc : Odd c)
     (h : (2 ^ n) ^ 3 * (((2 ^ n) ^ 3 - 1) * ((2 ^ n) ^ 2 - 1)) =
@@ -87,7 +55,7 @@ theorem eq_of_card_SL3_eq {n m c : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) (hc : Odd 
       2 ^ (3 * m) * (c * (((2 ^ m) ^ 3 - 1) * ((2 ^ m) ^ 2 - 1))) := by
     rw [← e1, h, ← pow_mul, mul_comm 3 m, pow_mul]
     ring
-  have := (two_pow_mul_odd_eq o1 (hc.mul o2) h').1
+  have := (CFSG.two_pow_mul_odd_eq o1 (hc.mul o2) h').1
   omega
 
 theorem card_SL3_ne_eight_mul {n c d : ℕ} (hn : 1 ≤ n) (hc : Odd c) (hd : Odd d) (hd21 : 21 < d)
@@ -96,7 +64,7 @@ theorem card_SL3_ne_eight_mul {n c d : ℕ} (hn : 1 ≤ n) (hc : Odd c) (hd : Od
   have h' : 2 ^ (3 * n) * (((2 ^ n) ^ 3 - 1) * ((2 ^ n) ^ 2 - 1)) = 2 ^ 3 * (c * d) := by
     rw [← e1, h]
     ring
-  obtain ⟨h3, hu⟩ := two_pow_mul_odd_eq o1 (hc.mul hd) h'
+  obtain ⟨h3, hu⟩ := CFSG.two_pow_mul_odd_eq o1 (hc.mul hd) h'
   have hn1 : n = 1 := by omega
   subst hn1
   have hc1 : 1 ≤ c := hc.pos
@@ -109,12 +77,12 @@ theorem card_SL3_ne_card_G2 {n m c : ℕ} (hn : 1 ≤ n) (hm : 1 ≤ m) (hc : c 
   have hco : Odd c := by rcases hc with rfl | rfl <;> decide
   obtain ⟨e1, o1⟩ := card_SL3_two_pow hn
   have o2 : Odd (((2 ^ m) ^ 6 - 1) * ((2 ^ m) ^ 2 - 1)) :=
-    (odd_two_pow_pow_sub_one hm (by norm_num)).mul (odd_two_pow_pow_sub_one hm (by norm_num))
+    (odd_pow_sub_one_two_pow hm (by norm_num)).mul (odd_pow_sub_one_two_pow hm (by norm_num))
   have h' : 2 ^ (3 * n) * (((2 ^ n) ^ 3 - 1) * ((2 ^ n) ^ 2 - 1)) =
       2 ^ (6 * m) * (c * (((2 ^ m) ^ 6 - 1) * ((2 ^ m) ^ 2 - 1))) := by
     rw [← e1, h, ← pow_mul, mul_comm 6 m]
     ring
-  obtain ⟨h3, hu⟩ := two_pow_mul_odd_eq o1 (hco.mul o2) h'
+  obtain ⟨h3, hu⟩ := CFSG.two_pow_mul_odd_eq o1 (hco.mul o2) h'
   have hnm : n = 2 * m := by omega
   subst hnm
   set y := (2 ^ m) ^ 2 with hy
@@ -186,7 +154,7 @@ theorem card_ker_cases (hnt : ∃ g v, ρ g v ≠ v) :
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := ↥ρ.ker) 2 (by rw [h2])
     have hg3 : g ^ 3 = 1 :=
-      Subtype.ext (by simpa using pow_three_eq_one_of_mem_center (hle g.2))
+      Subtype.ext (by simpa using ML3.pow_three_eq_one_of_mem_center (hle g.2))
     have := orderOf_dvd_of_pow_eq_one hg3
     rw [hg] at this
     norm_num at this
@@ -197,7 +165,7 @@ theorem rankTwo_range {n : ℕ} (hF : Nat.card F = 2 ^ n) (hnt : ∃ g v, ρ g v
   have hker : ρ.rangeRestrict.ker ≤ Subgroup.center (SL3 F) := by
     rw [MonoidHom.ker_rangeRestrict]
     exact ker_le_center ρ hnt
-  exact isRankTwoLie2Derived_of_mulEquiv
+  exact Vol2.Ch11.SecA.IsRankTwoLie2Derived.of_mulEquiv
     (CFSG.LieType.CurtisTits.centralQuotientEquivOfIsQuasisimple isQuasisimple_SL3
       ρ.rangeRestrict_surjective hker)
     (Or.inl ⟨n, (isPSL_quot_of_equiv_statedSL_three hF
@@ -219,11 +187,11 @@ theorem pow_three_eq_one_of_central (hnt : ∃ g v, ρ g v ≠ v) {c : MulAut V}
   have hcz : ρ z = c := by
     have := congrArg Subtype.val hzc
     rwa [MonoidHom.coe_rangeRestrict] at this
-  rw [← hcz, ← map_pow, pow_three_eq_one_of_mem_center hz, map_one]
+  rw [← hcz, ← map_pow, ML3.pow_three_eq_one_of_mem_center hz, map_one]
 
 theorem cent_range (hnt : ∃ g v, ρ g v ≠ v) : ∀ c ∈ ρ.range, (∀ k ∈ ρ.range, c * k = k * c) →
     ∀ e : ℕ, c ^ 2 ^ e = 1 → c = 1 := fun _ hc hck _ he =>
-  eq_one_of_pow_three (pow_three_eq_one_of_central ρ hnt hc hck) he
+  eq_one_of_pow_three_of_pow_two_pow627 (pow_three_eq_one_of_central ρ hnt hc hck) he
 
 variable [Finite V]
 
@@ -233,7 +201,7 @@ theorem gen_range (hV2 : ∀ v : V, v ^ 2 = 1)
     (hnt : ∃ g v, ρ g v ≠ v) :
     ∃ T : Subgroup (MulAut V), IsSylowTwoOf T ρ.range ∧
       G6.submoduleClosure ρ.range (fixV T) = ⊤ := by
-  obtain ⟨T, hT, -⟩ := A4.exists_isSylowTwoOf_ge (bot_le : ⊥ ≤ ρ.range) IsPGroup.of_bot
+  obtain ⟨T, hT, -⟩ := Loc442Q.exists_sylowTwo_ge (bot_le : ⊥ ≤ ρ.range) IsPGroup.of_bot
   refine ⟨T, hT, ?_⟩
   have hVne : (⊤ : Subgroup V) ≠ ⊥ := by
     obtain ⟨g, v, hv⟩ := hnt
@@ -504,7 +472,7 @@ theorem exists_natCoord (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 F)
     ∃ (F' : Type) (_ : Field F') (_ : Finite F'), Nat.card F' = Nat.card F ∧
       ∃ (σ : SL3 F' ≃* ↥ρ.range) (θ : V ≃* Multiplicative (Fin 3 → F')), IsNatCoord σ θ := by
   obtain ⟨-, -, hcases, -⟩ := h14 V hV2 _ _ (ffHyp_range ρ hSQ hsq hF hV2 hirr hnt hff)
-  have hn : 1 ≤ n := R3c2.one_le_of_natCard_eq_two_pow hF
+  have hn : 1 ≤ n := one_le_of_card_field hF
   have hcard : Nat.card (SL3 F) = Nat.card ρ.ker * Nat.card ρ.range := card_SL3_eq_mul ρ
   have hc13 := card_ker_cases ρ hnt
   set c := Nat.card ρ.ker with hcdef
@@ -553,7 +521,7 @@ theorem exists_natCoord (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 F)
     · apply hne 1
       rw [← h01, h0, top_inf_eq]
   ·
-    rw [SmithC27.card_of_isHat_alt6 hHat] at hcard
+    rw [H13.card_hat_six hHat] at hcard
     exact (card_SL3_ne_eight_mul hn hco (by decide : Odd 135) (by norm_num)
       (by rw [hcard]; norm_num)).elim
   ·
@@ -567,17 +535,17 @@ theorem exists_natCoord (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 F)
     let e := FFC.equivOfRealizes (FFC.altDn_faithful (by norm_num)) hπ
     have hK : Nat.card ρ.range = 360 := by
       rw [← Nat.card_congr e.toEquiv]
-      exact CFSG.QuasithinUnique.Setup.X3.card_alt6
+      exact ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six
     rw [hK] at hcard
     exact card_SL3_ne_eight_mul hn hco (by decide : Odd 45) (by norm_num)
       (by rw [hcard]; norm_num)
   ·
     exfalso
-    have : CharP F'' 2 := FFC.charP_two_of_card_pow hF''
+    have : CharP F'' 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF''
     let e := FFC.equivOfRealizes (FFC.zornQ_faithful _ le_rfl) hπ
     have hK : Nat.card ρ.range = Nat.card (CFSG.Open.quasithinG2 F'') :=
       (Nat.card_congr e.toEquiv).symm
-    rw [hK, SmithC27.card_quasithinG2' hF'', hF''] at hcard
+    rw [hK, card_quasithinG2_1527d hF'', hF''] at hcard
     exact card_SL3_ne_card_G2 hn (by omega) hc13 hcard
   · exact absurd rfl hne
 

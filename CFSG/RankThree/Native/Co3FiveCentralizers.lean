@@ -1,10 +1,11 @@
 module
 
 public import CFSG.RankThree.Native.Co3FiveDefs
-public import CFSG.RankThree.Native.Co3FiveCheck
 public import CFSG.RankThree.Native.PrimeLines
 public import CFSG.Sporadic.Schreier.Co3Order
 public import CFSG.Monster.B.Mathieu.SylowSound
+import Certificates.Kernel.Co3Five.Facts
+public import Certificates.Certificate8122
 
 public noncomputable section
 
@@ -13,8 +14,6 @@ namespace CFSG.RankThree.Native
 open CFSG.Certificates CFSG.Certificates.Native CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
   CFSG.Sporadic.Schreier.Co3 CFSG.Monster.B.Mathieu
 open scoped commutatorElement
-
-theorem co3FiveKeyPts_lt : ∀ p ∈ co3FiveKeyPts, p < 276 := by decide
 
 theorem mem_co3P_of_sift {g : Array ℕ} {G : Equiv.Perm (Fin 276)} (hG : Rep 276 g G)
     (h : siftA 276 (rawLevels 276 co3ChainArrs co3ChainBaseArr) co3ChainBaseArr 0 g = true) :
@@ -56,7 +55,7 @@ structure Co3FiveChainFacts : Prop where
     (List.range 3).any fun i => (co3FiveC25Cert.pts[w]!)[co3FiveC25Rep i]! == q + 1) = true
 
 theorem co3Five_chain_facts : Co3FiveChainFacts := by
-  have h := co3Five_chain_check
+  have h := CertificateChecks.KernelCo3Five.chain_ok
   simp only [co3FiveChainCheck, Bool.and_eq_true, List.all_eq_true, beq_iff_eq,
     decide_eq_true_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, ⟨⟨⟨h20, h21⟩, h22⟩, h23⟩⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩,
@@ -85,13 +84,10 @@ structure Co3FiveQFacts : Prop where
   hValid : allLt 31 (fun j => validA 276 (co3FiveHArr j)) = true
 
 theorem co3Five_Q_facts : Co3FiveQFacts := by
-  have h := co3Five_Q_check
+  have h := CertificateChecks.KernelCo3Five.q_ok
   simp only [co3FiveQCheck, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨⟨hE, hS⟩, hP⟩, hC⟩, hD⟩, hL⟩, hH⟩ := h
   exact ⟨hE, hS, hP, hC, hD, hL, hH⟩
-
-theorem co3FiveLines_get {j : ℕ} (hj : j < 31) : co3FiveLines[j]! = co3FiveLineArr j := by
-  rw [co3FiveLines, getElem!_pos _ j (by simp [hj]), Array.getElem_ofFn]
 
 theorem co3FiveLine_facts (j : Fin 31) :
     validA 276 (co3FiveLineArr j) = true ∧
@@ -100,7 +96,7 @@ theorem co3FiveLine_facts (j : Fin 31) :
     co3FiveQCert.pts.toList.any (eqA 276 (co3FiveLineArr j)) = true := by
   have h := allLt_spec co3Five_Q_facts.lines j.2
   simp only [Bool.and_eq_true, Bool.not_eq_true'] at h
-  rw [co3FiveLines_get j.2] at h
+  rw [CertificateChecks.KernelCo3Five.lines_get j.2] at h
   exact ⟨h.1.1.1, h.1.1.2, h.1.2, h.2⟩
 
 theorem rep_co3FiveLine (j : Fin 31) : Rep 276 (co3FiveLineArr j) (co3FiveLine j) :=
@@ -123,7 +119,7 @@ theorem co3FiveQ_spec :
       permOfArr 276 co3FiveQCert.pts[k]! = x) ∧
     Nat.card co3FiveQ = 125 ∧ ∀ k < co3FiveQCert.pts.size,
       validA 276 co3FiveQCert.pts[k]! = true := by
-  obtain ⟨h1, h2, h3⟩ := enumOK_spec co3FiveKeyPts_lt co3Five_Q_facts.enum
+  obtain ⟨h1, h2, h3⟩ := enumOK_spec CertificateChecks.KernelCo3Five.keysOK co3Five_Q_facts.enum
   exact ⟨h1, h2.trans co3Five_Q_facts.size, h3⟩
 
 theorem co3FiveQ_elem {x : Equiv.Perm (Fin 276)} (hx : x ∈ co3FiveQ) :
@@ -170,7 +166,7 @@ theorem co3FiveQ_pow_five {g : Equiv.Perm (Fin 276)} (hg : g ∈ co3FiveQ) : g ^
 theorem card_co3FiveQ : Nat.card co3FiveQ = 125 := co3FiveQ_spec.2.1
 
 theorem co3FiveLine_mem_Q (j : Fin 31) : co3FiveLine j ∈ co3FiveQ :=
-  enumOK_mem_of_any co3FiveKeyPts_lt co3Five_Q_facts.enum (rep_co3FiveLine j)
+  enumOK_mem_of_any CertificateChecks.KernelCo3Five.keysOK co3Five_Q_facts.enum (rep_co3FiveLine j)
     (co3FiveLine_facts j).2.2.2
 
 theorem co3FiveLine_ne_one (j : Fin 31) : co3FiveLine j ≠ 1 := fun h => by
@@ -197,7 +193,7 @@ theorem exponent_co3FiveQ : Monoid.exponent co3FiveQ = 5 := by
 
 theorem factorization_card_co3P_five : (Nat.card co3P).factorization 5 = 3 := by
   rw [card_co3P, show (495766656000 : ℕ) = 5 ^ 3 * 3966133248 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow (by norm_num : Nat.Prime 5), Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
@@ -221,7 +217,7 @@ theorem co3FiveQ_lines :
     simp only [Bool.or_eq_true, List.any_eq_true, List.mem_range] at h
     rcases h with h | ⟨j, hj, e, he, hje⟩
     · exact absurd ((eqA_iff hkg rep_idA).1 h) hg1
-    · rw [co3FiveLines_get hj] at hje
+    · rw [CertificateChecks.KernelCo3Five.lines_get hj] at hje
       exact ⟨⟨j, hj⟩, e, (eqA_iff hkg (rep_powArr (rep_co3FiveLine ⟨j, hj⟩) e)).1 hje⟩
   · intro j j' k hk hjj'
     have h := allLt_spec (allLt_spec co3Five_Q_facts.dist j.2) j'.2
@@ -229,7 +225,7 @@ theorem co3FiveQ_lines :
     rcases h with h | h
     · exact Fin.ext h
     · have h' := allLt_spec h hk
-      rw [co3FiveLines_get j.2, co3FiveLines_get j'.2, Bool.not_eq_true'] at h'
+      rw [CertificateChecks.KernelCo3Five.lines_get j.2, CertificateChecks.KernelCo3Five.lines_get j'.2, Bool.not_eq_true'] at h'
       have := (eqA_iff (rep_co3FiveLine j) (rep_powArr (rep_co3FiveLine j') k)).2 hjj'
       rw [h'] at this
       exact absurd this Bool.false_ne_true
@@ -301,7 +297,7 @@ structure Co3FiveC25Facts : Prop where
     true
 
 theorem co3Five_C25_facts : Co3FiveC25Facts := by
-  have h := co3Five_C25_check
+  have h := CertificateChecks.KernelCo3Five.c25_ok
   simp only [co3FiveC25Check, Bool.and_eq_true, beq_iff_eq] at h
   obtain ⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6⟩
@@ -331,7 +327,7 @@ theorem co3FiveC25_le_P : co3FiveC25 ≤ co3P := by
   exact mem_co3P_of_sift (rep_c25gen hk) (co3Five_sift_of_mem_gens hk co3FiveC25GenArrs_sub)
 
 theorem card_co3FiveC25 : Nat.card co3FiveC25 = 1500 :=
-  (enumOK_spec co3FiveKeyPts_lt co3Five_C25_facts.enum).2.1.trans co3Five_C25_facts.size
+  (enumOK_spec CertificateChecks.KernelCo3Five.keysOK co3Five_C25_facts.enum).2.1.trans co3Five_C25_facts.size
 
 theorem rep_co3FiveX25Pow {e : ℕ} (he : e < co3FiveX25PowArrs.size) :
     Rep 276 co3FiveX25PowArrs[e]! (co3FiveLine 25 ^ e) := by
@@ -373,7 +369,7 @@ theorem co3FiveC25_eq : co3FiveC25 = Subgroup.centralizer {co3FiveLine 25} ⊓ c
   rw [Nat.sub_add_cancel (Nat.one_le_iff_ne_zero.2 hq0)] at ho
   simp only [List.any_eq_true, List.mem_range, beq_iff_eq] at ho
   obtain ⟨w, hw, i, hi, hwi⟩ := ho
-  obtain ⟨hmem, -, hval⟩ := enumOK_spec co3FiveKeyPts_lt co3Five_C25_facts.enum
+  obtain ⟨hmem, -, hval⟩ := enumOK_spec CertificateChecks.KernelCo3Five.keysOK co3Five_C25_facts.enum
   have hrep : Rep 276 co3FiveC25Cert.pts[w]! (permOfArr 276 co3FiveC25Cert.pts[w]!) :=
     rep_of_validA (hval w hw)
   set h := permOfArr 276 co3FiveC25Cert.pts[w]! with hh
@@ -424,7 +420,7 @@ theorem co3FiveC25_eq : co3FiveC25 = Subgroup.centralizer {co3FiveLine 25} ⊓ c
     (hA.rep_levT hF h1lt hk) hbr _ hk2 hcomm
   rw [mul_inv_cancel_left] at hre
   have hg'C25 : g' ∈ co3FiveC25 :=
-    enumOK_mem_of_mem co3FiveKeyPts_lt co3Five_C25_facts.enum hre he
+    enumOK_mem_of_mem CertificateChecks.KernelCo3Five.keysOK co3Five_C25_facts.enum hre he
   have e : g = h * g' := by rw [hg', mul_inv_cancel_left]
   rw [e]
   exact co3FiveC25.mul_mem hC hg'C25
@@ -436,7 +432,7 @@ theorem co3FiveLine_25_mem_A : co3FiveLine 25 ∈ co3FiveA := by
 theorem co3FiveA_le_C25 : co3FiveA ≤ co3FiveC25 := by
   rw [co3FiveA, Subgroup.closure_le]
   rintro _ ⟨k, hk, rfl⟩
-  exact enumOK_mem_of_any co3FiveKeyPts_lt co3Five_C25_facts.enum (rep_co3agen hk)
+  exact enumOK_mem_of_any CertificateChecks.KernelCo3Five.keysOK co3Five_C25_facts.enum (rep_co3agen hk)
     (allLt_spec co3Five_C25_facts.aMem hk)
 
 theorem co3FiveA_normal : (co3FiveA.subgroupOf co3FiveC25).Normal := by
@@ -444,7 +440,7 @@ theorem co3FiveA_normal : (co3FiveA.subgroupOf co3FiveC25).Normal := by
   apply closure_le_normalizer_closure
   rintro _ ⟨k, hk, rfl⟩ _ ⟨l, hl, rfl⟩
   have h := allLt_spec (allLt_spec co3Five_C25_facts.norm hk) hl
-  have hmem := enumOK_mem_of_any co3FiveKeyPts_lt co3Five_Q_facts.enum
+  have hmem := enumOK_mem_of_any CertificateChecks.KernelCo3Five.keysOK co3Five_Q_facts.enum
     (rep_conjA (enumOK_gens_valid co3Five_C25_facts.enum hk) (rep_co3agen hl)) h
   rwa [← co3FiveAGenArrs_eq] at hmem
 
@@ -462,7 +458,7 @@ theorem co3FiveCentA_eq :
   apply le_antisymm
   · intro g hg
     obtain ⟨hgA, hgC⟩ := Subgroup.mem_inf.1 hg
-    obtain ⟨k, hk, hkg⟩ := enumOK_exists_rep co3FiveKeyPts_lt co3Five_C25_facts.enum hgC
+    obtain ⟨k, hk, hkg⟩ := enumOK_exists_rep CertificateChecks.KernelCo3Five.keysOK co3Five_C25_facts.enum hgC
     rw [co3Five_C25_facts.size] at hk
     have hc : ∀ l < 2, commA 276 co3FiveC25Cert.pts[k]! co3FiveAGenArrs[l]! = true := by
       intro l hl
@@ -516,7 +512,7 @@ structure Co3FiveC0Facts : Prop where
   tValid : validA 276 co3FiveTArr = true
 
 theorem co3Five_C0_facts : Co3FiveC0Facts := by
-  have h := co3Five_C0_check
+  have h := CertificateChecks.KernelCo3Five.c0_ok
   simp only [co3FiveC0Check, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩, h10⟩, h11⟩, h12⟩, h13⟩,
     h14⟩, h15⟩, h16⟩ := h
@@ -559,7 +555,7 @@ theorem co3FiveC0_le_P : co3FiveC0 ≤ co3P := by
   exact mem_co3P_of_sift (rep_c0gen3 hk) (co3Five_sift_of_mem_gens hk co3FiveC0GenArrs_sub)
 
 theorem card_co3FiveC0 : Nat.card co3FiveC0 = 300 :=
-  (enumOK_spec co3FiveKeyPts_lt co3Five_C0_facts.cEnum).2.1.trans co3Five_C0_facts.cSize
+  (enumOK_spec CertificateChecks.KernelCo3Five.keysOK co3Five_C0_facts.cEnum).2.1.trans co3Five_C0_facts.cSize
 
 theorem rep_co3FiveZ : Rep 276 co3FiveZArr (permOfArr 276 co3FiveTArr * co3FiveLine 0 *
     (permOfArr 276 co3FiveTArr)⁻¹) :=
@@ -646,11 +642,11 @@ theorem co3dgen_one : permOfArr 276 co3FiveDGenArrs[1]! = permOfArr 276 co3FiveC
   rw [e]
 
 theorem co3FiveG_mem_C0 : permOfArr 276 co3FiveGArr ∈ co3FiveC0 :=
-  enumOK_mem_of_any co3FiveKeyPts_lt co3Five_C0_facts.cEnum
+  enumOK_mem_of_any CertificateChecks.KernelCo3Five.keysOK co3Five_C0_facts.cEnum
     (rep_of_validA co3Five_C0_facts.gValid) co3Five_C0_facts.gMem
 
 theorem co3FiveK_mem_C0 : permOfArr 276 co3FiveKArr ∈ co3FiveC0 :=
-  enumOK_mem_of_any co3FiveKeyPts_lt co3Five_C0_facts.cEnum
+  enumOK_mem_of_any CertificateChecks.KernelCo3Five.keysOK co3Five_C0_facts.cEnum
     (rep_of_validA co3Five_C0_facts.kValid) co3Five_C0_facts.kMem
 
 theorem c0gen_two_eq_commutator :
@@ -676,19 +672,19 @@ theorem co3FiveD_eq : co3FiveD = Subgroup.closure (permsA 276 co3FiveDGenArrs) :
       rw [co3dgen_one, c0gen_two_eq_commutator]
       exact Subgroup.commutator_mem_commutator co3FiveG_mem_C0 co3FiveK_mem_C0
   · rintro _ ⟨k, hk, rfl⟩ _ ⟨l, hl, rfl⟩
-    exact enumOK_mem_of_any co3FiveKeyPts_lt F.dEnum
+    exact enumOK_mem_of_any CertificateChecks.KernelCo3Five.keysOK F.dEnum
       (rep_conjA (valid_c0gen hk) (rep_co3dgen hl)) (allLt_spec (allLt_spec F.norm hk) hl)
   · rintro _ ⟨k, hk, rfl⟩ _ ⟨l, hl, rfl⟩
-    exact enumOK_mem_of_any co3FiveKeyPts_lt F.dEnum
+    exact enumOK_mem_of_any CertificateChecks.KernelCo3Five.keysOK F.dEnum
       (rep_commutatorA (valid_c0gen hk) (valid_c0gen hl)) (allLt_spec (allLt_spec F.comm hk) hl)
 
 theorem card_co3FiveD : Nat.card co3FiveD = 60 := by
   rw [co3FiveD_eq]
-  exact (enumOK_spec co3FiveKeyPts_lt co3Five_C0_facts.dEnum).2.1.trans co3Five_C0_facts.dSize
+  exact (enumOK_spec CertificateChecks.KernelCo3Five.keysOK co3Five_C0_facts.dEnum).2.1.trans co3Five_C0_facts.dSize
 
 theorem co3FiveD_isSimpleGroup : IsSimpleGroup co3FiveD := by
   rw [co3FiveD_eq]
-  exact isSimpleGroup_of_conjSimpleOK co3FiveKeyPts_lt co3Five_C0_facts.dEnum
+  exact isSimpleGroup_of_conjSimpleOK CertificateChecks.KernelCo3Five.keysOK co3Five_C0_facts.dEnum
     (by rw [co3Five_C0_facts.dSize]; norm_num) co3Five_C0_facts.simple
 
 theorem co3FiveD_nonabelian : ∃ g ∈ co3FiveD, ∃ h ∈ co3FiveD, g * h ≠ h * g := by
@@ -715,7 +711,7 @@ theorem co3FiveCentD_eq :
   apply le_antisymm
   · intro g hg
     obtain ⟨hgD, hgC⟩ := Subgroup.mem_inf.1 hg
-    obtain ⟨k, hk, hkg⟩ := enumOK_exists_rep co3FiveKeyPts_lt F.cEnum hgC
+    obtain ⟨k, hk, hkg⟩ := enumOK_exists_rep CertificateChecks.KernelCo3Five.keysOK F.cEnum hgC
     rw [F.cSize] at hk
     have hc : ∀ l < 2, commA 276 co3FiveC0Cert.pts[k]! co3FiveDGenArrs[l]! = true := by
       intro l hl

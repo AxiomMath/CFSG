@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.AS62C36RigidInputs
 public import CFSG.LargeExtraspecial.AS62Model2
 public import CFSG.Quasithin.Vol2.GoldschmidtF431U42AutP1Emb
+import CFSG.Init.Prelude
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
 
 public section
 
@@ -14,9 +16,6 @@ open CFSG.Quasithin CFSG.Quasithin.H13.F431.U42 CFSG.Quasithin.H13.F431.U42Aut
 @[expose] def RepA (a : Array Nat) (σ : P45) : Prop := RepL a.toList σ
 
 @[expose] def RepE (e : Array Nat × Array Nat) (σ : P45) : Prop := RepA e.1 σ ∧ RepA e.2 σ⁻¹
-
-theorem toList_getD (a : Array Nat) (j : Nat) : a.toList.getD j 0 = a.getD j 0 := by
-  simp [Array.getD_eq_getD_getElem?, List.getD_eq_getElem?_getD]
 
 theorem toList_cmpA (a b : Array Nat) : (cmpA a b).toList = compL a.toList b.toList := by
   simp [cmpA, compL]
@@ -314,9 +313,6 @@ theorem conjMatch_sound {f : Array Nat × Array Nat} {φ : P45} (hf : RepE f φ)
   · exact eq_of_repA' (conjA_sound hf (repA_genA (by norm_num))) (h4 ▸ hu)
   · exact eq_of_repA' (conjA_sound hf (repA_genA (by norm_num))) (h5 ▸ hv)
 
-theorem eq_true_of_not_or {x y : Bool} (h : (!x || y) = true) (hx : x = true) : y = true := by
-  cases x <;> simp_all
-
 theorem repE_vec4 {e0 e1 e2 e3 : Array Nat × Array Nat} {σ0 σ1 σ2 σ3 : P45} (h0 : RepE e0 σ0)
     (h1 : RepE e1 σ1) (h2 : RepE e2 σ2) (h3 : RepE e3 σ3) :
     ∀ i : Fin 4, RepE (![e0, e1, e2, e3] i) (![σ0, σ1, σ2, σ3] i) := by
@@ -403,13 +399,13 @@ theorem rigid_exists_conj
     exact (relOK_iff _ _ (repE_vec5 ea eb ec ed ev) w).2 (hr2 w hw)
   unfold rigidCheck at hR
   dsimp only at hR
-  have h1 := eq_true_of_not_or (Array.all_eq_true'.1 hR _ hma)
+  have h1 := imp_of_or (Array.all_eq_true'.1 hR _ hma)
     (by rw [Bool.and_eq_true]; exact ⟨hl0, hne⟩)
-  have h2 := eq_true_of_not_or (Array.all_eq_true'.1 h1 _ hmb) hl1
-  have h3 := eq_true_of_not_or (Array.all_eq_true'.1 h2 _ hmc) hl2
-  have h4 := eq_true_of_not_or (Array.all_eq_true'.1 h3 _ hmd) hl3
-  have h5 := eq_true_of_not_or (Array.all_eq_true'.1 h4 _ hmu) hr1'
-  have h6 := eq_true_of_not_or (Array.all_eq_true'.1 h5 _ hmv) hr2'
+  have h2 := imp_of_or (Array.all_eq_true'.1 h1 _ hmb) hl1
+  have h3 := imp_of_or (Array.all_eq_true'.1 h2 _ hmc) hl2
+  have h4 := imp_of_or (Array.all_eq_true'.1 h3 _ hmd) hl3
+  have h5 := imp_of_or (Array.all_eq_true'.1 h4 _ hmu) hr1'
+  have h6 := imp_of_or (Array.all_eq_true'.1 h5 _ hmv) hr2'
   obtain ⟨e, hem, hf⟩ := Array.any_eq_true'.1 h6
   obtain ⟨φ, hφB, hφ⟩ := mem_bhTab hem
   exact ⟨φ, hφB, conjMatch_sound hφ ea.1 eb.1 ec.1 ed.1 eu.1 ev.1 hf⟩

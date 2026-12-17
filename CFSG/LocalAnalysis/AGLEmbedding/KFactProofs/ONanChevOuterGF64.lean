@@ -75,8 +75,6 @@ instance : Field GF64 :=
       (by simp only [hi_mul, lo_add, hi_add]; ring))
     ⟨0, 1, by decide⟩
 
-theorem two_eq_zero8 : (2 : GF8) = 0 := by decide
-
 theorem two_eq_zero : (2 : GF64) = 0 := by decide
 
 instance : CharP GF64 2 := CharTwo.of_one_ne_zero_of_two_eq_zero one_ne_zero two_eq_zero
@@ -154,3 +152,14 @@ theorem sigma2_cube : ∀ a : GF64, sigma2 (sigma2 (sigma2 a)) = a := by decide 
 end GF64
 
 end CFSG.AGLEmbedding.ChevOuter
+
+end
+
+namespace CFSG.KC.U38PG
+open CFSG.AGLEmbedding.ChevOuter
+open scoped Matrix
+
+public theorem toNat_inj {a b : GF64} (h : GF64.toNat a = GF64.toNat b) : a = b := by
+  rw [← GF64.ofNat'_toNat a, ← GF64.ofNat'_toNat b, h]
+
+end CFSG.KC.U38PG

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.BorelTits.Flag
+import CFSG.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 
@@ -166,14 +167,11 @@ theorem IsIsometric.apply_mem_perp {F : ReflForm K V} {ρ : H →* Module.End K 
   rw [hρ]
   exact hv w hw
 
-theorem rep_apply_inv_apply (h : H) (v : V) : ρ h (ρ h⁻¹ v) = v := by
-  rw [← mul_apply_eq_comp, ← map_mul, mul_inv_cancel, map_one, one_apply_eq_self]
-
 theorem IsIsometric.apply_mem_perp_of_forall {F : ReflForm K V} {ρ : H →* Module.End K V}
     (hρ : IsIsometric F ρ) {h : H} {W : Submodule K V} (hW : ∀ w ∈ W, ρ h⁻¹ w ∈ W) {v : V}
     (hv : v ∈ F.perp W) : ρ h v ∈ F.perp W := by
   intro w hw
-  rw [← rep_apply_inv_apply ρ h w, hρ]
+  rw [← rep_apply_rep_inv ρ h w, hρ]
   exact hv _ (hW w hw)
 
 theorem exists_mem_notMem_forall_sub_mem [Finite V] (p : ℕ) [Fact p.Prime] [CharP K p]
@@ -195,7 +193,7 @@ theorem exists_mem_notMem_forall_sub_mem [Finite V] (p : ℕ) [Fact p.Prime] [Ch
         rfl }
   have hρ' : ∀ (g : R) (v : B), ρ' g (Submodule.Quotient.mk v) =
       Submodule.Quotient.mk ⟨ρ g v, hB g g.2 v v.2⟩ := fun _ _ => rfl
-  obtain ⟨b, hbB, hbA⟩ := IsConcreteLE.not_le_iff_exists.mp hAB.not_ge
+  obtain ⟨b, hbB, hbA⟩ := not_le_iff_exists_mem_notMem.mp hAB.not_ge
   have : Nontrivial (B ⧸ A') := ⟨⟨Submodule.Quotient.mk ⟨b, hbB⟩, 0, by
     rw [Ne, Submodule.Quotient.mk_eq_zero]
     exact hbA⟩⟩
@@ -311,7 +309,7 @@ theorem apply_mem_isoSeq (hρ : IsIsometric F ρ) (R : Subgroup H) (k : ℕ) {h 
         simpa using (Subgroup.mem_normalizer_iff.mp (inv_mem hh) g).mp hg
       have := ih hh (hu.2 _ hg')
       rwa [map_sub, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp,
-        rep_apply_inv_apply] at this
+        rep_apply_rep_inv] at this
     exact ⟨hΦ h hh v hv.1, hρ.apply_mem_perp_of_forall (fun w hw => hΦ _ (inv_mem hh) w hw) hv.2⟩
 
 theorem isoSeq_eq_of_succ_eq (R : Subgroup H) {k : ℕ}
@@ -369,7 +367,7 @@ theorem perp_isoSeq_triv (hρ : IsIsometric F ρ) (R : Subgroup H) (k : ℕ) {g 
     ρ g v - v ∈ F.perp (isoSeq F ρ R (k + 1)) := by
   intro w hw
   have h1 := hρ g (ρ g⁻¹ w) v
-  rw [rep_apply_inv_apply] at h1
+  rw [rep_apply_rep_inv] at h1
   rw [F.β_sub_right, h1, ← F.β_sub_left]
   exact hv _ (isoSeq_triv F ρ R k (inv_mem hg) hw)
 
@@ -570,7 +568,7 @@ theorem exists_finrank_chain_forall_exists_eq [FiniteDimensional K V] {G : ℕ �
   have hnext : ∀ Y : Submodule K V, ∃ u ∈ M, ∀ h : ∃ k, ¬G k ≤ Y, u ∈ G (Nat.find h) ∧ u ∉ Y := by
     intro Y
     by_cases h : ∃ k, ¬G k ≤ Y
-    · obtain ⟨u, hu, hu'⟩ := IsConcreteLE.not_le_iff_exists.mp (Nat.find_spec h)
+    · obtain ⟨u, hu, hu'⟩ := not_le_iff_exists_mem_notMem.mp (Nat.find_spec h)
       exact ⟨u, hGM _ hu, fun _ => ⟨hu, hu'⟩⟩
     · exact ⟨0, M.zero_mem, fun h' => absurd h' h⟩
   choose next hnextM hnext using hnext
@@ -691,3 +689,95 @@ theorem exists_isotropicChain_refining [FiniteDimensional K V] (W : ℕ → Subm
     (Submodule.mem_sup_right (Submodule.mem_span_singleton_self v))
 
 end CFSG.LieType.BorelTits
+
+end
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.FormCore
+open CFSG.LieType.BorelTits
+variable {F : Type} [Field F] {V : Type} [AddCommGroup V] [Module F V] {Φ : ReflForm F V}
+
+public theorem exists_perp_one (Φ : ReflForm F V) (hσΦ : ∀ c, Φ.σ (Φ.σ c) = c) {x y : V} (hx0 : x ≠ 0)
+    (hy : y ∉ Submodule.span F {x}) : ∃ v', Φ.β x v' = 0 ∧ Φ.β y v' = 1 := by
+  obtain ⟨va, hva⟩ : ∃ v, Φ.β x v = 1 := by
+    obtain ⟨v₁, hv₁⟩ : ∃ v, Φ.β x v ≠ 0 := by
+      by_contra hcon
+      push Not at hcon
+      exact hx0 (Φ.nondeg x hcon)
+    exact ⟨(Φ.β x v₁)⁻¹ • v₁, by rw [Φ.smul_right, inv_mul_cancel₀ hv₁]⟩
+  by_contra hcon
+  push Not at hcon
+  have hzero : ∀ v', Φ.β x v' = 0 → Φ.β y v' = 0 := by
+    intro v' hv'
+    by_contra hne
+    exact hcon ((Φ.β y v')⁻¹ • v') (by rw [Φ.smul_right, hv', mul_zero])
+      (by rw [Φ.smul_right, inv_mul_cancel₀ hne])
+  have hall : ∀ v, Φ.β y v = Φ.β x v * Φ.β y va := by
+    intro v
+    have h1 : Φ.β x (v - Φ.β x v • va) = 0 := by
+      rw [Φ.β_sub_right, Φ.smul_right, hva, mul_one, sub_self]
+    have h2 := hzero _ h1
+    rw [Φ.β_sub_right, Φ.smul_right, sub_eq_zero] at h2
+    exact h2
+  apply hy
+  have : y = Φ.σ (Φ.β y va) • x := by
+    refine sub_eq_zero.1 (Φ.nondeg _ fun v => ?_)
+    rw [Φ.β_sub_left, Φ.smul_left, hσΦ, hall v, mul_comm (Φ.β x v), sub_self]
+  rw [this]
+  exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self x)
+
+end CFSG.HardMathSupport.Solomon.Coordinator.YS08.LieQ.FormCore
+
+namespace CFSG.QuasithinUnique.B113Lie.Sp
+open CFSG.LieType.BorelTits
+universe u v
+variable {K : Type u} {V : Type v} [Field K] [AddCommGroup V] [Module K V] {F : ReflForm K V}
+
+public theorem exists_β_eq_one {u : V} (hu : u ≠ 0) : ∃ v, F.β u v = 1 := by
+  by_contra! h
+  refine hu (F.nondeg u fun v => ?_)
+  by_contra hv
+  exact h ((F.β u v)⁻¹ • v) (by rw [F.smul_right, inv_mul_cancel₀ hv])
+
+end CFSG.QuasithinUnique.B113Lie.Sp
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328
+
+public theorem k328dpuo_eigenvalue_exists {K V : Type} [Field K] [AddCommGroup V] [Module K V]
+    [FiniteDimensional K V] (T : Module.End K V) {ω : K}
+    (hω : ω ^ 2 + ω + 1 = 0) (hω3 : ω ^ 3 = 1) (hT3 : T ^ 3 = 1) (hTne : T ≠ 1) :
+    T.eigenspace ω ≠ ⊥ ∨ T.eigenspace (ω ^ 2) ≠ ⊥ := by
+  by_contra h
+  rw [not_or] at h
+  have hωe : T.eigenspace ω = ⊥ := by simpa using h.1
+  have hω2e : T.eigenspace (ω ^ 2) = ⊥ := by simpa using h.2
+  have hker1 : (T - ω • (1 : Module.End K V)).ker = ⊥ := by
+    rw [← Module.End.eigenspace_def]
+    exact hωe
+  have hker2 : (T - ω ^ 2 • (1 : Module.End K V)).ker = ⊥ := by
+    rw [← Module.End.eigenspace_def]
+    exact hω2e
+  have hinj1 : Function.Injective (T - ω • (1 : Module.End K V)) := by simpa using LinearMap.ker_eq_bot.mp hker1
+  have hinj2 : Function.Injective (T - ω ^ 2 • (1 : Module.End K V)) := by simpa using LinearMap.ker_eq_bot.mp hker2
+  have hsurj1 : Function.Surjective (T - ω • (1 : Module.End K V)) :=
+    LinearMap.injective_iff_surjective.mp hinj1
+  have hsurj2 : Function.Surjective (T - ω ^ 2 • (1 : Module.End K V)) :=
+    LinearMap.injective_iff_surjective.mp hinj2
+  have hfac := k328dpuo_test_poly T hω hω3 hT3
+  let g : Module.End K V := (T - ω • (1 : Module.End K V)) * (T - ω ^ 2 • (1 : Module.End K V))
+  have hsurjG : Function.Surjective g := by
+    rw [show g = (T - ω • (1 : Module.End K V)).comp (T - ω ^ 2 • (1 : Module.End K V)) by
+      simp [g, Module.End.mul_eq_comp]]
+    exact hsurj1.comp hsurj2
+  have hzero : (T - 1) * g = 0 := by
+    rw [show (T - 1) * g = (T - 1) * (T - ω • (1 : Module.End K V)) * (T - ω ^ 2 • (1 : Module.End K V)) by
+      simp [g, mul_assoc]]
+    exact hfac
+  have hTsub : T - 1 = 0 := by
+    ext v
+    obtain ⟨u, hu⟩ := hsurjG v
+    have h1 : ((T - 1) * g) u = 0 := by rw [hzero]; rfl
+    rw [Module.End.mul_eq_comp, LinearMap.comp_apply, hu] at h1
+    exact h1
+  exact hTne (sub_eq_zero.mp hTsub)
+
+end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328

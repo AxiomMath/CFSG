@@ -34,16 +34,12 @@ theorem wordF_lt (w : List (Nat × Bool)) {y : Nat} (hy : y < 3510) : wordF F w 
   | nil => exact hy
   | cons l w ih => exact F_lt l ih
 
-theorem reg_lk {t : Nat} (ht : t < 2) (y : Nat) : reg ljPacked t y = lk (orbT t) y := by
-  unfold reg
-  rw [regT_lt ht]
-
 theorem appK_eq (l : Nat × Bool) (y : Nat) : appK l y = F l y := by
   obtain ⟨i, b⟩ := l
   unfold appK F letterF
   by_cases hi : i = 0
   · subst hi
-    cases b <;> exact (reg_lk (by norm_num) y).symm
+    cases b <;> exact (CertificateChecks.KernelFi22C.reg_lk (by norm_num) y).symm
   · have e : Nat.beq i 0 = false := by
       rw [Bool.eq_false_iff]
       intro h
@@ -51,14 +47,14 @@ theorem appK_eq (l : Nat × Bool) (y : Nat) : appK l y = F l y := by
     rw [e, ite_eq_right hi]
     cases b
     · rfl
-    · exact (reg_lk (by norm_num) y).symm
+    · exact (CertificateChecks.KernelFi22C.reg_lk (by norm_num) y).symm
 
 theorem wordK_eq (w : List (Nat × Bool)) (y : Nat) : wordK w y = wordF F w y := by
   induction w with
   | nil => rfl
   | cons l w ih =>
     change strictN (wordK w y) (fun z => appK l z) = F l (wordF F w y)
-    rw [Raw.Orb.strictN_eq, ih, appK_eq]
+    rw [QMdlK.strictN_q, ih, appK_eq]
 
 theorem nt_eq {c : Nat} (hc : c < 9) {x : Nat} (hx : x < 3510) :
     nt c x = wordF F (fi22Letter c) x := by
@@ -89,7 +85,7 @@ theorem expand_eq : ∀ w : List Nat, (∀ c ∈ w, c < 9) → ∀ {y : Nat}, y 
       unfold expandWord
       rw [List.flatMap_cons]
     change wordF F (expandWord (c :: w)) y = strictN (wordN w y) fun z => nt c z
-    rw [e, wordF_append, Raw.Orb.strictN_eq, ih,
+    rw [e, wordF_append, QMdlK.strictN_q, ih,
       nt_eq (hw c List.mem_cons_self) (by rw [← ih]; exact wordF_lt _ hy)]
 
 theorem relAt_fix {r : Nat} (hr : r < 48) {x : Nat} (hx : x < 3510) : relAtN r x = x := by

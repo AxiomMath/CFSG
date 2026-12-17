@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2OutCover
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec2OutLayer
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -133,7 +134,7 @@ theorem exists_outer_of_outerData (Y : Subgroup G) {P : Type} [Group P] (ρ : �
       _ = t * n⁻¹ := by rw [hmm]
       _ = (û : ↥Y) := by rw [hndef, mul_inv_rev, inv_inv]; group
   refine ⟨((û : ↥Y) : G), ?_, ?_, ((b * m : ↥Y) : G), (b * m).2, ?_⟩
-  · have h1 := CFSG.WholeGroup.layer_map_mulEquiv (fixConjEquiv Y hs hsN)
+  · have h1 := Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer (fixConjEquiv Y hs hsN)
     have h2 : fixConjEquiv Y hs hsN û ∈
         CFSG.layer ↥(Y ⊓ centralizer ({s} : Set G)) := by
       rw [← h1]

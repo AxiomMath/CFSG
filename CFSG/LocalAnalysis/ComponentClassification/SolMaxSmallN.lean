@@ -21,9 +21,9 @@ theorem pumpOracle_of_eleven
     (hN1 : TwoGroupAltCoverExclusion) (hHe : SignalizerHeldPumpExclusionInput) (hn : n = 11) :
     S.PumpOracle := by
   intro c e₀ hcB htc hcN hc he₀ he₀2 hce hs4 hτc hdich
-  by_cases h0 : (coreImage θ he₀).support.card = 0
+  by_cases h0 : (coreImage θ he₀).supportFinset.card = 0
   · exact S.exists_balanced_pump hbal hPump hN1 hcB htc hcN hc he₀ he₀2 hce (by omega) hτc hdich
-  · have hne1 : coreImage θ he₀ ≠ 1 := fun h => h0 (by rw [h, Perm.support_one, Finset.card_empty])
+  · have hne1 : coreImage θ he₀ ≠ 1 := fun h => h0 (by rw [h, Perm.supportFinset_one, Finset.card_empty])
     have h2 : coreImage θ he₀ * coreImage θ he₀ = 1 := by
       have h1 : (⟨e₀, he₀⟩ : ↥J) * ⟨e₀, he₀⟩ = 1 := Subtype.ext he₀2
       have h3 : θ ((⟨e₀, he₀⟩ : ↥J) : ↥J ⧸ pPrimeCore 2 ↥J) *
@@ -77,10 +77,10 @@ theorem balanceLemma_of_eleven
       DaggerAt E a' b' := fun a' ha' ha'1 b' hb' hb'1 L hLC hLpc hLX =>
     S.dagger hbal hPO ha' ha'1 hb' hb'1 hLC hLpc hLX
   have hEC : ∀ c ∈ E ⊔ zpowers y, E ≤ centralizer ({c} : Set X) := fun c hc x hx =>
-    mem_centralizer_singleton_iff.mpr (S.comm_of_mem (mem_sup_left hx) hc)
+    mem_centralizer_singleton_iff.mpr (S.comm_of_mem (Subgroup.mem_sup_left hx) hc)
   exact thetaFunctor_inf_le_of_dagger hbal hE (S.mul_self_of_mem ha) ha1
     (S.mul_self_of_mem hb) hb1 (S.comm_of_mem ha hb) (hEC a ha) (hEC b hb)
-    (hdag a ha ha1 b hb hb1) fun e he he1 => hdag a ha ha1 e (mem_sup_left he) he1
+    (hdag a ha ha1 b hb hb1) fun e he he1 => hdag a ha ha1 e (Subgroup.mem_sup_left he) he1
 
 theorem signalizerSmallDegreeElevenInput_of_inputs
     (hbal : Sol78.BalanceTwoComponentInput) (hPump : Sol78.AlternatingPumpUpInput)

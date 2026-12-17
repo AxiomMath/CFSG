@@ -4,6 +4,7 @@ public import CFSG.Monster.B.GSide.HSylowBetaF4
 public import CFSG.Monster.B.GSide.HSylowCenter
 public import CFSG.Monster.B.TwoA.Amalgam.DistThreeOuterFinal
 public import CFSG.Monster.B.TwoA.Amalgam.DistThreeCentFinal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public noncomputable section
 
@@ -18,14 +19,6 @@ open CFSG.Blueprint.Chevalley
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem mem_center_map_subtype_iff {X : Subgroup G} {z : G} :
-    z ∈ (Subgroup.center X).map X.subtype ↔ z ∈ X ∧ ∀ y ∈ X, z * y = y * z := by
-  constructor
-  · rintro ⟨w, hw, rfl⟩
-    exact ⟨w.2, fun y hy => congrArg Subtype.val (Subgroup.mem_center_iff.1 hw ⟨y, hy⟩).symm⟩
-  · rintro ⟨hz, h⟩
-    exact ⟨⟨z, hz⟩, Subgroup.mem_center_iff.2 fun y => Subtype.ext (h y y.2).symm, rfl⟩
 
 theorem exists_conj_fixed_of_odd {X : Subgroup G} (hX : IsPGroup 2 X) {Ω : Set G}
     (hΩ : Ω.Finite) (hodd : Odd Ω.ncard) (hinv : ∀ x ∈ X, ∀ z ∈ Ω, x * z * x⁻¹ ∈ Ω) :
@@ -338,14 +331,9 @@ theorem commutator_centralizer_le_hc5F
   rw [← hmap, ← Subgroup.map_commutator]
   exact Subgroup.mem_map_of_mem _ hy
 
-theorem cV0_mem_center_H :
-    cV0 ∈ Subgroup.center (vStab cv0) := by
-  rw [center_vStab_cv0]
-  exact Subgroup.mem_zpowers _
-
 theorem beta_mul_self
     (hβ : (β : Shat) = clabelS u) : β * β = 1 :=
-  Subtype.ext (by rw [Subgroup.coe_mul, hβ, Subgroup.coe_one]; exact clabelS_mul_clabelS u)
+  Subtype.ext (by rw [Subgroup.coe_mul, hβ, Subgroup.coe_one]; exact HardMathSupport.Dickson.I271.TabBThreeTri.mul_self_clabelS u)
 
 end Native
 
@@ -406,7 +394,7 @@ theorem natCard_inf_hc5F
 
 theorem mem_hc5ZP {z : vStab cv0} :
     z ∈ hc5ZP u X ↔ z ∈ X ⊓ hc5F u ∧ ∀ y ∈ X ⊓ hc5F u, z * y = y * z :=
-  mem_center_map_subtype_iff
+  s16c167_frame_mem_centerF
 
 theorem hc5ZP_facts
     (hvu : cgraph.dist cv0 u = 3) (hβ : (β : Shat) = clabelS u)
@@ -438,7 +426,7 @@ theorem center_inf_commutator_eq
     (hXβ : X ≤ Subgroup.centralizer {β}) (hX : Nat.card X = 2 ^ 26) :
     (Subgroup.center X).map X.subtype ⊓ ⁅X, X⁆ = hc5ZP u X := by
   ext z
-  rw [Subgroup.mem_inf, mem_center_map_subtype_iff]
+  rw [Subgroup.mem_inf, s16c167_frame_mem_centerF]
   constructor
   · rintro ⟨⟨hzX, hz⟩, hzc⟩
     have hzF : z ∈ hc5F u := commutator_centralizer_le_hc5F hvu hβ

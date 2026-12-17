@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.Statement
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.ModuleChief
 public import CFSG.Quasithin.Background.B1More8
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -12,45 +13,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive
 
 open CFSG.Quasithin Equiv Equiv.Perm
-
-theorem eq_one_of_commute_alt {n : ℕ} (h4 : 4 ≤ n) {π : Perm (Fin n)}
-    (h : ∀ σ ∈ alternatingGroup (Fin n), π * σ = σ * π) : π = 1 := by
-  classical
-  refine Equiv.ext fun i => ?_
-  rw [Equiv.Perm.one_apply]
-  by_contra hne
-  set j := π i with hj
-  have hji : j ≠ i := hne
-  have hcard : ({i, j} : Finset (Fin n)).card < (Finset.univ : Finset (Fin n)).card := by
-    have h2 : ({i, j} : Finset (Fin n)).card ≤ 2 := Finset.card_le_two
-    simp only [Finset.card_univ, Fintype.card_fin]
-    omega
-  obtain ⟨k, -, hk⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hk
-  have hcard' : ({i, j, k} : Finset (Fin n)).card < (Finset.univ : Finset (Fin n)).card := by
-    have h2 : ({i, j, k} : Finset (Fin n)).card ≤ 3 := Finset.card_le_three
-    simp only [Finset.card_univ, Fintype.card_fin]
-    omega
-  obtain ⟨l, -, hl⟩ := Finset.exists_mem_notMem_of_card_lt_card hcard'
-  simp only [Finset.mem_insert, Finset.mem_singleton, not_or] at hl
-  have hjk : j ≠ k := fun h => hk.2 h.symm
-  have hkl : k ≠ l := fun h => hl.2.2 h.symm
-  have hjl : j ≠ l := fun h => hl.2.1 h.symm
-  have hτ : Equiv.swap j k * Equiv.swap k l ∈ alternatingGroup (Fin n) := by
-    rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hjk,
-      Equiv.Perm.sign_swap hkl]
-    decide
-  have h1 := congrArg (fun f : Equiv.Perm (Fin n) => f i) (h _ hτ)
-  simp only [Equiv.Perm.mul_apply] at h1
-  have hτi : Equiv.swap k l i = i := Equiv.swap_apply_of_ne_of_ne (fun h => hk.1 h.symm)
-    (fun h => hl.1 h.symm)
-  have hτi' : Equiv.swap j k i = i := Equiv.swap_apply_of_ne_of_ne (Ne.symm hji)
-    (fun h => hk.1 h.symm)
-  rw [hτi, hτi', ← hj] at h1
-  have hτj : Equiv.swap j k (Equiv.swap k l j) = k := by
-    rw [Equiv.swap_apply_of_ne_of_ne hjk hjl, Equiv.swap_apply_left]
-  rw [hτj] at h1
-  exact hjk h1
 
 variable {V : Type} [CommGroup V] {H : Subgroup (MulAut V)} {n : ℕ} {ψ : ↥H →* Perm (Fin n)}
 
@@ -101,7 +63,7 @@ theorem inf_centSec_eq_bot (h5 : 5 ≤ n) (hψ : Function.Injective ψ)
   set L := altPre ψ with hLdef
   set K := H ⊓ centSec Y₁ Y₀ with hK
   have hKconj : ∀ g ∈ H, ∀ x ∈ K, g * x * g⁻¹ ∈ K := fun g hg x hx =>
-    ⟨H.mul_mem (H.mul_mem hg hx.1) (H.inv_mem hg), conj_mem_centSec (hH₁ hg) (hH₀ hg) hx.2⟩
+    ⟨H.mul_mem (H.mul_mem hg hx.1) (H.inv_mem hg), StabLat.conj_mem_centSec (hH₁ hg) (hH₀ hg) hx.2⟩
   have : IsSimpleGroup ↥L := isSimpleGroup_altPre h5 hψ hA
   have hN : (K.subgroupOf L).Normal :=
     ⟨fun x hx g => Subgroup.mem_subgroupOf.2 (hKconj _ (altPre_le g.2) _

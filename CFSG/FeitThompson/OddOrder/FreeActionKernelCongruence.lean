@@ -4,6 +4,7 @@ public import Mathlib.Algebra.Torsor.Defs
 public import Mathlib.Data.Int.ModEq
 public import Mathlib.GroupTheory.GroupAction.SubMulAction
 public import Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Coset.Card
 
 public section
 
@@ -13,19 +14,6 @@ set_option maxSynthPendingDepth 3
 namespace CFSG.FeitThompson
 
 open MulAction
-
-theorem card_dvd_card_of_forall_stabilizer_eq_bot {A X : Type*} [Group A] [MulAction A X]
-    [Finite A] [Finite X] (h : ∀ x : X, stabilizer A x = ⊥) : Nat.card A ∣ Nat.card X := by
-  classical
-  have := Fintype.ofFinite (orbitRel.Quotient A X)
-  have hcard : Nat.card X = Fintype.card (orbitRel.Quotient A X) * Nat.card A := by
-    refine (Nat.card_congr (selfEquivSigmaOrbits A X)).trans ?_
-    rw [Nat.card_sigma, Finset.sum_congr rfl (g := fun _ => Nat.card A) (fun ω _ => ?_),
-      Finset.sum_const, Finset.card_univ, smul_eq_mul]
-    have hi := index_stabilizer A ω.out
-    rw [h, Subgroup.index_bot] at hi
-    rw [Nat.card_coe_set_eq, ← hi]
-  exact hcard ▸ Dvd.intro_left _ rfl
 
 variable (A K : Type*) [Group A] [Group K] [MulDistribMulAction A K]
 
@@ -54,7 +42,7 @@ theorem card_dvd_card_sub_one_of_smul_eq_self [Finite A] [Finite K]
     (h : ∀ k : K, k ≠ 1 → ∀ a : A, a • k = k → a = 1) :
     Nat.card A ∣ Nat.card K - 1 := by
   rw [← card_nonidentitySubMulAction A K]
-  refine card_dvd_card_of_forall_stabilizer_eq_bot fun x => ?_
+  refine card_dvd_of_stabilizer_eq_bot fun x => ?_
   ext a
   simp only [Subgroup.mem_bot, mem_stabilizer_iff]
   refine ⟨fun ha => h x.1 ((mem_nonidentitySubMulAction A K).1 x.2) a

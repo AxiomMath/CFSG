@@ -34,7 +34,7 @@ theorem injective_conj_pow_of_not_mem_normalizer {r : ℕ} [Fact r.Prime] {t : G
     intro i j hij h
     rw [Subgroup.mem_normalizer_iff_map_conj_eq]
     have hj : t ^ j = t ^ i * t ^ (j - i) := by rw [← pow_add]; congr 1; omega
-    rw [hj, map_conj_mul_eq] at h
+    rw [hj, RankThreeEvenClassification.Helpers.subgroup_map_conj_mul] at h
     exact (Subgroup.map_injective (MulAut.conj (t ^ i)).injective h).symm
   intro i j hij
   simp only at hij
@@ -62,14 +62,6 @@ theorem coe_mem_pCoreOf_two_of_mk_eq_one {M : Subgroup G} (m : M)
   have h2 : (m : G) ∈ (CFSG.pCore 2 ↥M).map M.subtype := ⟨_, h1, rfl⟩
   exact h2
 
-theorem isPGroup_zpowers_of_pow_eq_one {q k : ℕ} {x : G} (hx : x ^ q ^ k = 1) :
-    IsPGroup q (Subgroup.zpowers x) := by
-  rintro ⟨z, hz⟩
-  obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  refine ⟨k, Subtype.ext ?_⟩
-  simp only [SubgroupClass.coe_pow, OneMemClass.coe_one]
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
 theorem le_normalizer_blockClosure {M K L : Subgroup G} (hKM : K ≤ M) :
     K ≤ Subgroup.normalizer (blockClosure M K L : Set G) := by
   refine le_normalizer_of_forall_map_conj_le fun g hg => ?_
@@ -81,7 +73,7 @@ theorem le_normalizer_blockClosure {M K L : Subgroup G} (hKM : K ≤ M) :
     refine iSup_le fun k => ?_
     rw [Subgroup.map_iSup]
     refine iSup_le fun hk => ?_
-    rw [← map_conj_mul_eq]
+    rw [← RankThreeEvenClassification.Helpers.subgroup_map_conj_mul]
     exact le_sup_of_le_right (le_iSup₂_of_le (g * k) (K.mul_mem hg hk) le_rfl)
 
 theorem blockClosure_le_preimage {M K L : Subgroup G} (hKM : K ≤ M)

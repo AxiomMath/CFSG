@@ -73,7 +73,7 @@ theorem Sec4FSetup.conj_mem_B (h : Sec4FSetup t L S z A B φ) {m b : G}
   have hΔΔB : ΔΔ ⊆ (B : Set G) := by
     rintro x ⟨p, q, rfl⟩
     rw [sec4MPt_mul h.data p q]
-    exact h.data.bdata.perm.mem (isEvenVec_add (sec4MV_even p) (sec4MV_even q))
+    exact h.data.bdata.perm.mem (sec1011_isEvenVec_add (sec4MV_even p) (sec4MV_even q))
   have hBle : B ≤ Subgroup.closure ΔΔ := by
     rw [← h.data.bdata.perm.closure_conjClassIn (v := sec4MW 0) (sec4MW_even 0)
       (Or.inr (Or.inr (sec4MW_weight 0)))]
@@ -108,6 +108,6 @@ theorem Sec4FSetup.conj_t_mem_B (h : Sec4FSetup t L S z A B φ) {m : G}
     exact h.pt_none.symm
   rw [hspec, htinv, sec4MPt_mul h.data (h.actHom ⟨m, hm⟩ none) none]
   exact h.data.bdata.perm.mem
-    (isEvenVec_add (sec4MV_even (h.actHom ⟨m, hm⟩ none)) (sec4MV_even none))
+    (sec1011_isEvenVec_add (sec4MV_even (h.actHom ⟨m, hm⟩ none)) (sec4MV_even none))
 
 end CFSG.OddStandard.SmallF3.Omega

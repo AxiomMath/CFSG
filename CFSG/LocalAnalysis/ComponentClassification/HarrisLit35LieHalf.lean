@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35LieCyc
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35LieCover
 public import CFSG.GH74.Generic.GKFUnitary
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Models.Blueprint
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TBLitInputs
 
 public noncomputable section
 
@@ -55,7 +58,7 @@ theorem hat_lieModel_of_lin (h : Config G p w v L K) {τ : StatedLieTag} {n k : 
   have hsq : quotAut h.tau * quotAut h.tau = 1 := by
     ext y
     exact h.quotAut_tau_sq y
-  have hadm := N36.admissible_of_lieModel' hmS
+  have hadm := LieModel.admissible hmS
   set F := fixedSubgroup (quotAut h.tau) with hFdef
   have hc : IsTwoComponentIn (hatOf K L) F := h.isTwoComponentIn_hat h.compLK
   have hpc := (isTwoComponentIn_iff hc.1).mp hc
@@ -68,7 +71,7 @@ theorem hat_lieModel_of_lin (h : Config G p w v L K) {τ : StatedLieTag} {n k : 
     (hatHom_surjective h.L_le)
   obtain ⟨f, hf, hs5, hLsl⟩ := h.slTwo
   obtain ⟨-, -, hQm, -⟩ := Lemma47.sl2_facts h.prime h.ne_two hf hs5 hLsl
-  exact ⟨f, GSThmB.OddQuot.lieModel_of_equiv e hQm⟩
+  exact ⟨f, LieModel.of_mulEquiv e hQm⟩
 
 theorem center_two_of_cover (h : Config G p w v L K) {g m : ℕ} (hm : Odd m) (hg2 : Even g)
     (hg4 : g ∣ 4)
@@ -81,10 +84,10 @@ theorem center_two_of_cover (h : Config G p w v L K) {g m : ℕ} (hm : Odd m) (h
   have hzdvd : Nat.card ↥(center (↥K ⧸ pPrimeCore 2 ↥K)) ∣
       Nat.card (Open.griessHopfMultiplier (↥K ⧸ Open.fusionZStar ↥K)) := by
     rw [Nat.card_congr (LieType.Steinberg.CentralExt.griessHopfMultiplierCongr eZ).toEquiv]
-    exact Center47.card_center_dvd_card_griessHopfMultiplier h.quasisimple_quot
+    exact OddStandard.SmallF3.Omega.l34g_card_center_dvd_hopf h.quasisimple_quot
   have hev := h.even_card_center
   rw [hM] at hzdvd hne
-  obtain ⟨a, ha⟩ := (N36.center_isPGroup (G := ↥K ⧸ pPrimeCore 2 ↥K)
+  obtain ⟨a, ha⟩ := (OddStandard.Solomon75.Sec6L51B.isPGroup_center_of_pPrimeCore_eq_bot (Q := ↥K ⧸ pPrimeCore 2 ↥K)
     (pPrimeCore_quotient_pPrimeCore_eq_bot 2)).exists_card_eq
   rw [ha] at hzdvd hne hev ⊢
   have ha1 : a ≠ 0 := by
@@ -130,13 +133,13 @@ theorem false_of_psl4 (hGA : TBLit.GriessMultipliersAllModels) (h : Config G p w
   obtain ⟨eZ⟩ := h.nonempty_bar_equiv
   have hq := h.quasisimple_quot
   have hmS : Blueprint.LieModel ((↥K ⧸ pPrimeCore 2 ↥K) ⧸ center (↥K ⧸ pPrimeCore 2 ↥K))
-      .PSL 4 p k := GSThmB.OddQuot.lieModel_of_equiv eZ hm
+      .PSL 4 p k := LieModel.of_mulEquiv eZ hm
   have hodd : Odd (p ^ k) := (h.prime.odd_of_ne_two h.ne_two).pow
   have hMcard : Nat.card (Open.griessHopfMultiplier (↥K ⧸ Open.fusionZStar ↥K)) =
       Nat.gcd 4 (p ^ k - 1) * 1 := by
     rw [mul_one, Nat.card_congr (RankThree.PerfectCover.hopfMultiplierEquivGriess _).toEquiv]
     exact GH74.Generic.S1.card_hopfMultiplier_psl_four hGA h.ne_two
-      (GH74.Generic.models_of_blueprint_of_ne_zero (by norm_num) hm)
+      (Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hm)
   have hgev : Even (Nat.gcd 4 (p ^ k - 1)) := by
     obtain ⟨c, hc⟩ := hodd
     exact even_iff_two_dvd.mpr (Nat.dvd_gcd (by norm_num) ⟨c, by omega⟩)
@@ -144,7 +147,7 @@ theorem false_of_psl4 (hGA : TBLit.GriessMultipliersAllModels) (h : Config G p w
   obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := N36.statedClassicalModel_of_lieModel' (.inl rfl) hmS
   have hFodd : Odd (Nat.card F) := hF ▸ hodd
   obtain ⟨π, hπ, hcomp⟩ := GH74.Generic.psl4_cover_of_griess hGA hq
-    (N36.center_isPGroup (pPrimeCore_quotient_pPrimeCore_eq_bot 2)) F hFodd e
+    (OddStandard.Solomon75.Sec6L51B.isPGroup_center_of_pPrimeCore_eq_bot (pPrimeCore_quotient_pPrimeCore_eq_bot 2)) F hFodd e
   have hN : ∀ g : ↥(StatedSL 4 F), g ∈ (StatedScalars (Fin 4) F).subgroupOf (StatedSL 4 F) ↔
       π g ∈ center (↥K ⧸ pPrimeCore 2 ↥K) := by
     intro g
@@ -160,13 +163,13 @@ theorem false_of_psl4 (hGA : TBLit.GriessMultipliersAllModels) (h : Config G p w
       have h2 := congrArg e h1
       rw [hcomp g, map_one] at h2
       exact (QuotientGroup.eq_one_iff g).mp h2
-  have hNc := LieType.Universal.Spin.statedScalars_subgroupOf_le_center (StatedSL 4 F)
+  have hNc := Open.StatedAPI.statedScalars_subgroupOf_le_center (StatedSL 4 F)
   have hN4 : Nat.card ↥((StatedScalars (Fin 4) F).subgroupOf (StatedSL 4 F)) = 4 := by
     rw [← map_center_eq_statedScalars 4 F,
       Subgroup.card_map_of_injective (specialLinearGroupEquivStatedSL 4 F).injective,
       OrderReductions.LinearOrders.card_specialLinear_center F 4 (by norm_num), hF]
     exact hg4
-  refine false_of_cyclicCover π hπ hN hNc hN4 (fun x hx y hy => eq_of_mem_statedScalars hx hy)
+  refine false_of_cyclicCover π hπ hN hNc hN4 (fun x hx y hy => GS82PumpInputs.P4.eq_of_mem_statedScalars hx hy)
     hZ2 h.tilde_isPerfect h.wbar_mem_center h.wbar_mem_tilde h.wbar_ne_one fun P hP hPm => ?_
   obtain ⟨f, hLm⟩ := h.hat_lieModel_of_lin (Or.inl rfl) hmS
   exact not_four_dvd_card_center_of_map hGA π hN hNc h.prime h.ne_two hLm P hP hPm
@@ -179,15 +182,15 @@ theorem false_of_psu4 (hGA : TBLit.GriessMultipliersAllModels) (h : Config G p w
   obtain ⟨eZ⟩ := h.nonempty_bar_equiv
   have hq := h.quasisimple_quot
   have hmS : Blueprint.LieModel ((↥K ⧸ pPrimeCore 2 ↥K) ⧸ center (↥K ⧸ pPrimeCore 2 ↥K))
-      .PSU 4 p k := GSThmB.OddQuot.lieModel_of_equiv eZ hm
+      .PSU 4 p k := LieModel.of_mulEquiv eZ hm
   have hodd : Odd (p ^ k) := (h.prime.odd_of_ne_two h.ne_two).pow
-  have hk : 1 ≤ k := (N36.admissible_of_lieModel' hm).2.1
+  have hk : 1 ≤ k := (LieModel.admissible hm).2.1
   have hMcard : Nat.card (Open.griessHopfMultiplier (↥K ⧸ Open.fusionZStar ↥K)) =
       Nat.gcd 4 (p ^ k + 1) *
         ((exceptionalOrders .PSU 4 p k).1 * (exceptionalOrders .PSU 4 p k).2) := by
     rw [Nat.card_congr (RankThree.PerfectCover.hopfMultiplierEquivGriess _).toEquiv,
       GH74.Generic.card_hopfMultiplier_of_griess hGA
-        (GH74.Generic.models_of_blueprint_of_ne_zero (by norm_num) hm)]
+        (Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hm)]
     have hgen : genericOrders .PSU 4 p k = (Nat.gcd 4 (p ^ k + 1), 1) := rfl
     rw [hgen]
     simp
@@ -198,7 +201,7 @@ theorem false_of_psu4 (hGA : TBLit.GriessMultipliersAllModels) (h : Config G p w
     (Nat.gcd_dvd_left _ _) hMcard hne
   obtain ⟨-, F, _, _, hF, ⟨e⟩⟩ := N36.statedClassicalModel_of_lieModel' (.inr rfl) hmS
   obtain ⟨π, hπ, hcomp⟩ := GH74.Generic.psu4_cover_of_griess hGA hq
-    (N36.center_isPGroup (pPrimeCore_quotient_pPrimeCore_eq_bot 2)) F (p ^ k) hF hodd e
+    (OddStandard.Solomon75.Sec6L51B.isPGroup_center_of_pPrimeCore_eq_bot (pPrimeCore_quotient_pPrimeCore_eq_bot 2)) F (p ^ k) hF hodd e
   have hN : ∀ g : ↥(StatedSU 4 (p ^ k) F),
       g ∈ (StatedScalars (Fin 4) F).subgroupOf (StatedSU 4 (p ^ k) F) ↔
         π g ∈ center (↥K ⧸ pPrimeCore 2 ↥K) := by
@@ -215,11 +218,11 @@ theorem false_of_psu4 (hGA : TBLit.GriessMultipliersAllModels) (h : Config G p w
       have h2 := congrArg e h1
       rw [hcomp g, map_one] at h2
       exact (QuotientGroup.eq_one_iff g).mp h2
-  have hNc := LieType.Universal.Spin.statedScalars_subgroupOf_le_center (StatedSU 4 (p ^ k) F)
+  have hNc := Open.StatedAPI.statedScalars_subgroupOf_le_center (StatedSU 4 (p ^ k) F)
   have hN4 : Nat.card ↥((StatedScalars (Fin 4) F).subgroupOf (StatedSU 4 (p ^ k) F)) = 4 := by
     rw [GH74.Generic.S1.card_scalars_statedSU_four h.prime hk hF]
     exact hg4
-  refine false_of_cyclicCover π hπ hN hNc hN4 (fun x hx y hy => eq_of_mem_statedScalars hx hy)
+  refine false_of_cyclicCover π hπ hN hNc hN4 (fun x hx y hy => GS82PumpInputs.P4.eq_of_mem_statedScalars hx hy)
     hZ2 h.tilde_isPerfect h.wbar_mem_center h.wbar_mem_tilde h.wbar_ne_one fun P hP hPm => ?_
   obtain ⟨f, hLm⟩ := h.hat_lieModel_of_lin (Or.inr rfl) hmS
   exact not_four_dvd_card_center_of_map hGA π hN hNc h.prime h.ne_two hLm P hP hPm

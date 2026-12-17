@@ -39,6 +39,8 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -46,33 +48,6 @@ namespace CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo
 
 open Subgroup
 open scoped commutatorElement
-
-theorem exists_perfect_factors_mul_comm {X : Type*} [Group X] {H K : Subgroup X}
-    (hHK : ⁅H, K⁆ = ⊥) {h k : X} (hh : h ∈ H) (hk : k ∈ K) : h * k = k * h := by
-  have h1 : ⁅h, k⁆ ∈ ⁅H, K⁆ := commutator_mem_commutator hh hk
-  rw [hHK, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
-  exact h1
-
-theorem exists_perfect_factors_le_normalizer {X : Type*} [Group X] {H K : Subgroup X}
-    (hHK : ⁅H, K⁆ = ⊥) : K ≤ Subgroup.normalizer (H : Set X) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have e : k * h * k⁻¹ = h := by
-      rw [← exists_perfect_factors_mul_comm hHK hh hk, mul_inv_cancel_right]
-    rw [e]
-    exact hh
-  · intro hc
-    have hc' : k * h * k⁻¹ * k⁻¹ = k⁻¹ * (k * h * k⁻¹) :=
-      exists_perfect_factors_mul_comm hHK hc (K.inv_mem hk)
-    have e : h = k * h * k⁻¹ := by
-      calc h = k⁻¹ * (k * h * k⁻¹) * k := by group
-        _ = k * h * k⁻¹ * k⁻¹ * k := by rw [← hc']
-        _ = k * h * k⁻¹ := by group
-    rw [e]
-    exact hc
 
 theorem exists_perfect_factors_commutator_commutator_eq_bot {P : Type*} [Group P]
     {K A B : Subgroup P} (hK : ∀ N : Subgroup P, ⁅K, N⁆ = ⊥) (hAB : ⁅A, B⁆ ≤ K) :
@@ -89,7 +64,7 @@ theorem exists_perfect_factors_normal_comap {P X : Type*} [Group P] [Group X]
     (D₁.comap f).Normal := by
   have hle : f.range ≤ Subgroup.normalizer (D₁ : Set X) := by
     rw [← hD]
-    exact sup_le Subgroup.le_normalizer (exists_perfect_factors_le_normalizer hcomm)
+    exact sup_le Subgroup.le_normalizer (ComponentClassification.Sol76.Sig.sig_le_normalizer_of_commutator_eq_bot hcomm)
   refine ⟨fun n hn g => ?_⟩
   have hn' : f n ∈ D₁ := Subgroup.mem_comap.mp hn
   have hfg : f g ∈ f.range := MonoidHom.mem_range.mpr ⟨g, rfl⟩
@@ -97,10 +72,6 @@ theorem exists_perfect_factors_normal_comap {P X : Type*} [Group P] [Group X]
   show f (g * n * g⁻¹) ∈ D₁
   rw [map_mul, map_mul, map_inv]
   exact hg
-
-theorem exists_perfect_factors_map_comap {P X : Type*} [Group P] [Group X] (f : P →* X)
-    {D : Subgroup X} (hD : D ≤ f.range) : (D.comap f).map f = D :=
-  Subgroup.map_comap_eq_self hD
 
 theorem exists_perfect_factors_map_commutator {P X : Type*} [Group P] [Group X] (f : P →* X)
     {D : Subgroup X} (hD : Group.IsPerfect ↥D) (hmap : (D.comap f).map f = D) :
@@ -152,9 +123,9 @@ theorem exists_perfect_factors {P X : Type*} [Group P] [Finite P] [Group X]
     exists_perfect_factors_normal_comap (D₁ := D₂) (D₂ := D₁) f
       (by rw [sup_comm]; exact hD) (by rw [commutator_comm]; exact hcomm)
   have hmap₁ : (D₁.comap f).map f = D₁ :=
-    exists_perfect_factors_map_comap f (le_sup_left.trans hD.le)
+    map_comap_of_le f (le_sup_left.trans hD.le)
   have hmap₂ : (D₂.comap f).map f = D₂ :=
-    exists_perfect_factors_map_comap f (le_sup_right.trans hD.le)
+    map_comap_of_le f (le_sup_right.trans hD.le)
   have hmapP₁ : (⁅D₁.comap f, D₁.comap f⁆).map f = D₁ :=
     exists_perfect_factors_map_commutator f h₁ hmap₁
   have hmapP₂ : (⁅D₂.comap f, D₂.comap f⁆).map f = D₂ :=

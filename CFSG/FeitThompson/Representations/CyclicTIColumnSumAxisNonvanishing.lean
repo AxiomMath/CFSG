@@ -9,6 +9,7 @@ import CFSG.FeitThompson.Representations.CoprimePowerNonprincipalPrimeChars
 import CFSG.FeitThompson.Representations.ConstantValuePuncturedSubgroupInteger
 import CFSG.FeitThompson.Representations.RationalAlgebraicIntegerIsInteger
 public import CFSG.FeitThompson.Definitions.PowerOperationOnClassFunctions
+import CFSG.Shared.FeitThompson.Representations.CharacterValuesAlgebraicIntegers
 
 public section
 
@@ -164,7 +165,7 @@ theorem apply_ne_zero_or_prodCharEta_axis_ne_zero_of_ne_zero (hW : IsCyclicTIPai
     (mul_eq_zero.1 ((hB x hx).symm.trans hh0)).resolve_left hε
   rw [hW.prodCharEtaColSum_apply_eq hσ hq hi₀ j₀ h0] at hcol
   exact not_isIntegral_of_natCast_mul_add_one_eq_zero hq hcol
-    (isIntegral_apply_of_mem_span_Irr
+    (isIntegral_of_mem_span_Irr
       (mem_span_Irr_of_mem_virtualChars (hW.prodCharEta_mem_virtualChars hσ i₀ j₀)) x)
 
 theorem apply_ne_zero_or_prodCharEta_axis_ne_zero (hW : IsCyclicTIPair W W1 W2)

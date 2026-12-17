@@ -291,21 +291,11 @@ theorem basis_character_mem_blocksVChar (l : basis.index) :
   rw [blocksVChar_eq_virtualCharacters, Submodule.mem_toAddSubgroup]
   exact character_mem_virtualCharacters _
 
-theorem blocksInnerProduct_basis (l m : basis.index) :
-    BlocksInnerProduct (basis.representation l).character (basis.representation m).character =
-      if l = m then 1 else 0 := by
-  rw [blocksInnerProduct_eq_characterPairing _ (basis_character_mem_blocksVChar basis m),
-    characterPairing_irreducible _ _ (basis.irreducible l) (basis.irreducible m)]
-  by_cases h : l = m
-  · subst h
-    simp
-  · rw [ite_eq_right (fun h' => h (basis.distinct h')), ite_eq_right h]
-
 theorem blocksInnerProduct_sum_sum (B : Finset basis.index) (a b : basis.index → ℂ) :
     BlocksInnerProduct (fun g => ∑ l ∈ B, a l * (basis.representation l).character g)
       (fun g => ∑ m ∈ B, b m * (basis.representation m).character g) =
       ∑ l ∈ B, a l * starRingEnd ℂ (b l) := by
-  have horth := blocksInnerProduct_basis basis
+  have horth := Wreathed.ConditionalFourier.blocksInnerProduct_basis_character basis
   have hexp : BlocksInnerProduct (fun g => ∑ l ∈ B, a l * (basis.representation l).character g)
       (fun g => ∑ m ∈ B, b m * (basis.representation m).character g) =
       ∑ l ∈ B, ∑ m ∈ B, a l * starRingEnd ℂ (b m) *
@@ -557,24 +547,6 @@ open scoped Classical
 
 variable {H : Type} [Group H] [Fintype H]
 
-theorem blocksInnerProduct_sub_left {G : Type} [Group G] [Fintype G] (f g h : G → ℂ) :
-    BlocksInnerProduct (f - g) h = BlocksInnerProduct f h - BlocksInnerProduct g h := by
-  unfold BlocksInnerProduct
-  rw [← mul_sub, ← Finset.sum_sub_distrib]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro x _
-  rw [Pi.sub_apply, sub_mul]
-
-theorem blocksInnerProduct_sub_right {G : Type} [Group G] [Fintype G] (f g h : G → ℂ) :
-    BlocksInnerProduct f (g - h) = BlocksInnerProduct f g - BlocksInnerProduct f h := by
-  unfold BlocksInnerProduct
-  rw [← mul_sub, ← Finset.sum_sub_distrib]
-  congr 1
-  apply Finset.sum_congr rfl
-  intro x _
-  rw [Pi.sub_apply, map_sub, mul_sub]
-
 omit [Fintype H] in
 theorem sylowConj_sub {P : Subgroup H} (n : Subgroup.normalizer (P : Set H)) (j : ℕ)
     (f g : P → ℂ) : sylowConj n j (f - g) = sylowConj n j f - sylowConj n j g :=
@@ -714,7 +686,7 @@ theorem elementary_sixteen_order_five_principal_gram (P : Sylow 2 H)
     intro a b c d
     rw [blocksInduction_gram basis P e hidx hirr n hnC B hK _ _ (by
       rw [Pi.sub_apply, sixteenChar_one, sixteenChar_one, sub_self])]
-    simp_rw [sylowConj_sub, blocksInnerProduct_sub_left, blocksInnerProduct_sub_right,
+    simp_rw [sylowConj_sub, Semidihedral.Principal.GL2OddKernel.ip_sub_left, Wreathed.SquareRootSmallCharacterRigidity.innerProduct_sub_right,
       blocksInnerProduct_orbit_rep e n r hr hr0]
     rw [Finset.sum_sub_distrib, Finset.sum_sub_distrib, Finset.sum_sub_distrib]
     simp only [sum_fin_five_ite_and]

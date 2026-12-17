@@ -6,32 +6,15 @@ public import CFSG.Quasithin.Background.B69SL2
 import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.CharacterTheory.Wreathed.PrimewisePerfectLift
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
 namespace CFSG.Quasithin.H13.A5
 
 open CFSG.QuasithinUnique CFSG.Quasithin CFSG.Blueprint CFSG.Assembly.LowTwoRank
-
-theorem card_statedSL_two {K : Type} [Field K] [Finite K] :
-    Nat.card ↥(StatedSL 2 K) = Nat.card K * (Nat.card K ^ 2 - 1) :=
-  CFSG.Open.StatedAPI.card_statedSL_two K
-
-theorem card_statedSL_three {K : Type} [Field K] [Finite K] :
-    Nat.card ↥(StatedSL 3 K) =
-      Nat.card K ^ 3 * ((Nat.card K ^ 2 - 1) * (Nat.card K ^ 3 - 1)) :=
-  CFSG.Open.StatedAPI.card_statedSL_three K
-
-theorem card_statedSL_five_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2) :
-    Nat.card ↥(StatedSL 5 K) = 9999360 :=
-  CFSG.Open.StatedAPI.card_statedSL_five_of_card_eq_two hK
-
-theorem card_statedSp_two {K : Type} [Field K] [Finite K] :
-    Nat.card ↥(StatedSp 2 K) =
-      Nat.card K ^ 4 * ((Nat.card K ^ 2 - 1) * (Nat.card K ^ 4 - 1)) := by
-  rw [CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.card_statedSp 2,
-    show Finset.Icc 1 2 = {1, 2} by decide, Finset.prod_pair (by norm_num)]
-  norm_num
 
 theorem sl3_ne_20160 (q : ℕ) : q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) ≠ 20160 := by
   intro h
@@ -56,19 +39,12 @@ theorem sp4_ne_20160 {q : ℕ} (hq : 2 ≤ q) : q ^ 4 * ((q ^ 2 - 1) * (q ^ 4 - 
     norm_num at h3
     omega
 
-theorem two_pow_sq (n : ℕ) : (2 ^ n) ^ 2 = 4 ^ n := by
-  rw [← pow_mul, mul_comm, pow_mul]
-  norm_num
-
 section Types
 
 variable {Y : Type} [Group Y]
 
 theorem isSimpleGroup_of_isPSL34 (h : IsPSL 3 2 2 Y) : IsSimpleGroup Y :=
   (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 3 2 2 h).2
-
-theorem card_of_isPSL34 (h : IsPSL 3 2 2 Y) : Nat.card Y = 20160 :=
-  CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_four h
 
 theorem center_eq_bot_of_isPSL34 (h : IsPSL 3 2 2 Y) : Subgroup.center Y = ⊥ := by
   have := isSimpleGroup_of_isPSL34 h
@@ -79,17 +55,17 @@ theorem center_eq_bot_of_isPSL34 (h : IsPSL 3 2 2 Y) : Subgroup.center Y = ⊥ :
       (Subgroup.mem_center_iff.mp (hc ▸ Subgroup.mem_top b) a)
     let _ : CommGroup Y := { (inferInstance : Group Y) with mul_comm := hcomm }
     have hp := IsSimpleGroup.prime_card (α := Y)
-    rw [card_of_isPSL34 h] at hp
+    rw [Ch1Four.card_of_isPSL_three_four h] at hp
     norm_num at hp
 
 theorem card_quot_center_of_isPSL34 (h : IsPSL 3 2 2 Y) :
     Nat.card (Y ⧸ Subgroup.center Y) = 20160 := by
   rw [Nat.card_congr (QuotientGroup.quotientMulEquivOfEq (center_eq_bot_of_isPSL34 h)).toEquiv,
-    Nat.card_congr (QuotientGroup.quotientBot (G := Y)).toEquiv, card_of_isPSL34 h]
+    Nat.card_congr (QuotientGroup.quotientBot (G := Y)).toEquiv, Ch1Four.card_of_isPSL_three_four h]
 
 theorem isQuasisimple_of_isPSL34 (h : IsPSL 3 2 2 Y) : CFSG.IsQuasisimple Y := by
   have := isSimpleGroup_of_isPSL34 h
-  refine CFSG.LocalAnalysis.ComponentInitial.isQuasisimple_of_isSimpleGroup ?_
+  refine LocalAnalysis.RankThreeTheoremC.zja_isQuasisimple_of_simple ?_
   by_contra hcon
   push Not at hcon
   have hZ := center_eq_bot_of_isPSL34 h
@@ -98,7 +74,7 @@ theorem isQuasisimple_of_isPSL34 (h : IsPSL 3 2 2 Y) : CFSG.IsQuasisimple Y := b
     intro x _
     exact Subgroup.mem_center_iff.mpr fun y => hcon y x
   rw [htop] at hZ
-  have := card_of_isPSL34 h
+  have := Ch1Four.card_of_isPSL_three_four h
   have h1 : Nat.card Y = 1 := by
     rw [← Subgroup.card_top (G := Y), hZ, Subgroup.card_bot]
   omega
@@ -129,20 +105,20 @@ theorem card_le_of_surjective {Γ : Type} [Group Γ] [Finite Γ] (π : Γ →* Y
 theorem false_of_b42Types_L34
     (hG2 : FactG2Cayley) (hY : IsPSL 3 2 2 Y) (h : CFSG.QuasithinUnique.Bridge.B42Types Y) :
     False := by
-  have hc := card_of_isPSL34 hY
+  have hc := Ch1Four.card_of_isPSL_three_four hY
   have hs := isSimpleGroup_of_isPSL34 hY
   have hZ := center_eq_bot_of_isPSL34 hY
   rcases h with ⟨K, _, _, n, hn, hK, ⟨e⟩⟩ | ⟨n, hn, K, _, _, hK, ⟨e⟩⟩ |
       ⟨K, _, _, n, hn, hK, ⟨e⟩⟩ | ⟨K, _, _, n, hn, hK, ⟨e⟩⟩ | ⟨K, _, _, hK, N, hN, ⟨e⟩⟩ |
       ⟨m, hm, ⟨e⟩⟩ | hhat | ⟨K, _, _, n, hK, hn, ⟨e⟩⟩
   ·
-    rw [Nat.card_congr e.toEquiv, card_statedSL_two, hK, two_pow_sq] at hc
-    exact psl22_ne_20160 n hc
+    rw [Nat.card_congr e.toEquiv, GH74.GLS.Stage4.Rest.ng_card_statedSL, hK, two_pow_sq] at hc
+    exact two_pow_mul_ne_20160 n hc
   ·
-    rw [Nat.card_congr e.toEquiv, card_statedSL_three] at hc
+    rw [Nat.card_congr e.toEquiv, card_statedSL_three1527d] at hc
     exact sl3_ne_20160 _ hc
   ·
-    rw [Nat.card_congr e.toEquiv, card_statedSp_two] at hc
+    rw [Nat.card_congr e.toEquiv, SmithC27.card_statedSp_two'] at hc
     have h2 : 2 ≤ Nat.card K := by
       rw [hK]
       exact (Nat.pow_le_pow_right (by norm_num) (by omega : 1 ≤ n)).trans_eq' (by norm_num)
@@ -157,7 +133,7 @@ theorem false_of_b42Types_L34
     have hcG := (CFSG.Timmesfeld.card_chevalleyExceptionalModel_untwisted hG).1 rfl
     obtain ⟨r, hr, hord⟩ := L1295B.two_part_ordG2 (n := n) (by omega)
     rw [hc, hord] at hcG
-    have := CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd (a := 6) (b := n * 6) (r := 315) (s := r)
+    have := eq_of_pow_mul_odd (a := 6) (b := n * 6) (r := 315) (s := r)
       (by decide) hr (by norm_num at hcG ⊢; omega)
     omega
   ·
@@ -190,26 +166,26 @@ theorem false_of_b42Types_L34
     have hP : IsPSU 3 3 1 Y := ⟨⟨Nat.prime_three, le_rfl, le_rfl, hne⟩, GaloisField 3 (2 * 1),
       inferInstance, inferInstance, hK9,
       ⟨((e.trans (MulEquiv.subgroupCongr heq)).trans eD).trans eP.symm⟩⟩
-    rw [L1295B.card_of_isPSU_three_three hP] at hc
+    rw [Vol2.Ch11.SecA.card_of_isPSU_three hP] at hc
     norm_num at hc
   ·
     rw [Nat.card_congr e.toEquiv] at hc
     rcases hm with rfl | rfl | rfl
-    · rw [Ch1Four.card_alt5 ⟨MulEquiv.refl _⟩] at hc
+    · rw [L32A.C.card_of_isAlt_five ⟨MulEquiv.refl _⟩] at hc
       norm_num at hc
-    · rw [Ch1Four.card_alt6 ⟨MulEquiv.refl _⟩] at hc
+    · rw [SBc11.card_of_isAlt_six ⟨MulEquiv.refl _⟩] at hc
       norm_num at hc
-    · rw [Ch1Four.card_alt7 ⟨MulEquiv.refl _⟩] at hc
+    · rw [S146zX.card_isAlt_seven ⟨MulEquiv.refl _⟩] at hc
       norm_num at hc
   ·
-    rw [Ch1Four.card_hat6 hhat] at hc
+    rw [card_hat_six hhat] at hc
     norm_num at hc
   ·
     rcases hn with rfl | rfl
     · obtain ⟨-, K3, _, _, hK3, ⟨e3⟩⟩ := hY
       exact B69.not_equiv_sl_four_psl_three (K := K) (F := K3) hK (by rw [hK3]; norm_num)
         (e.trans (B69.statedSLEquivStatedProj hK 4)) e3
-    · rw [Nat.card_congr e.toEquiv, card_statedSL_five_two hK] at hc
+    · rw [Nat.card_congr e.toEquiv, C124.card_statedSL_five_two hK] at hc
       norm_num at hc
 
 end Types
@@ -222,7 +198,7 @@ theorem false_of_table_L34
     {G L : Subgroup (MulAut V)} (h34 : IsPSL 3 2 2 ↥L)
     (ht : AsB45Table G L) (hqq : qOf G ≤ ((2 : ℚ) : WithTop ℚ)) : False := by
   have hq := isQuasisimple_of_isPSL34 h34
-  have hc := card_of_isPSL34 h34
+  have hc := Ch1Four.card_of_isPSL_three_four h34
   have hcZ := card_quot_center_of_isPSL34 h34
   have : Nontrivial ↥L := CFSG.LocalCores.isQuasisimple_nontrivial hq
   rcases ht with ⟨⟨π, hR⟩, -⟩ | ⟨m, hm, horth, -⟩ | ⟨m, ⟨K, _, _, hK, π, hR⟩, -⟩ |
@@ -230,7 +206,7 @@ theorem false_of_table_L34
       ⟨⟨K, _, _, Γ₀, -, hhat, -, π, hR⟩, -⟩ | ⟨-, hq2⟩ | ⟨⟨x, y, hxy, π, hR⟩, -⟩ | ⟨-, hq2⟩
   ·
     have h1 := card_le_of_surjective (Γ := ↥(alternatingGroup (Fin 7))) π hR.1
-    rw [hc, Ch1Four.card_alt7 ⟨MulEquiv.refl _⟩] at h1
+    rw [hc, S146zX.card_isAlt_seven ⟨MulEquiv.refl _⟩] at h1
     omega
   ·
     obtain ⟨K, _, _, _, hK, π, hR⟩ := horth
@@ -247,7 +223,7 @@ theorem false_of_table_L34
         ((Nat.even_pow' (by omega)).mpr even_two) odd_one)
     rw [hg, Nat.div_one, show 2 * (2 - 1) / 2 = 1 by rfl, pow_one,
       show Finset.Icc 2 2 = {2} by rfl, Finset.prod_singleton, two_pow_sq] at hcZ
-    exact psl22_ne_20160 (2 * m) hcZ
+    exact two_pow_mul_ne_20160 (2 * m) hcZ
   ·
     rcases Nat.lt_or_ge m 2 with hm | hm
     · have hm1 : m = 1 := by
@@ -272,14 +248,14 @@ theorem false_of_table_L34
       have hU : IsPSU 3 2 m (↥L ⧸ Subgroup.center ↥L) :=
         ⟨⟨Nat.prime_two, by omega, le_rfl, hne⟩, K, inferInstance, inferInstance, hK, ⟨e⟩⟩
       have hcU := (CFSG.Timmesfeld.card_statedClassicalModel_two hU).2.1 rfl
-      obtain ⟨r, hr, hord⟩ := L1295B.two_part_ordTwistedA_two (n := m) (by omega)
+      obtain ⟨r, hr, hord⟩ := GroupTheory.two_part_ordTwistedA_two (e := m) (by omega)
       rw [hcZ, show (3 : ℕ) - 1 = 2 by rfl, hord] at hcU
-      have h3 := CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd (a := 6) (b := m * 3) (r := 315)
+      have h3 := eq_of_pow_mul_odd (a := 6) (b := m * 3) (r := 315)
         (s := r) (by decide) hr (by norm_num at hcU ⊢; omega)
       have hm2 : m = 2 := by omega
       subst hm2
       have h62400 : CFSG.Open.ordTwistedA 2 (2 ^ 2) = 62400 := by
-        rw [L1295B.ordTwistedA_two_eq _ (by norm_num)]
+        rw [GoldS146R.ordTwistedA_two_eq' _ (by norm_num)]
         norm_num
       have := (CFSG.Timmesfeld.card_statedClassicalModel_two hU).2.1 rfl
       rw [hcZ, show (3 : ℕ) - 1 = 2 by rfl, h62400] at this
@@ -315,7 +291,7 @@ theorem false_of_table_L34
         inferInstance, hK9, ⟨eP.symm⟩⟩
     have h1 := card_le_of_surjective
       (Γ := ↥⁅CFSG.Open.quasithinG2 K, CFSG.Open.quasithinG2 K⁆) π hR.1
-    rw [hc, L1295B.card_of_isPSU_three_three hP] at h1
+    rw [hc, Vol2.Ch11.SecA.card_of_isPSU_three hP] at h1
     omega
   · exact absurd hq2 (not_lt.2 hqq)
   ·
@@ -345,41 +321,41 @@ theorem false_of_d310Two_L34 {W : Type} [CommGroup W] {L : Subgroup (MulAut W)}
     (h : (∃ n, BinaryNaturalSL L U C 3 n) ∨ (∃ n, BinaryNaturalSp4 L U C n) ∨
       AlternatingNatural L U C 6 ∨ BinaryNaturalSL L U C 4 1 ∨ BinaryNaturalSL L U C 5 1 ∨
       A7Four L U C) : False := by
-  have hc := card_of_isPSL34 h34
+  have hc := Ch1Four.card_of_isPSL_three_four h34
   rcases h with ⟨n, K, _, _, hKc, π, hπ⟩ | ⟨n, K, _, _, hKc, π, hπ⟩ | ⟨π, hπ⟩ |
       ⟨K, _, _, hKc, π, hπ⟩ | ⟨K, _, _, hKc, π, hπ⟩ | ⟨α, π, hπ⟩
   ·
-    have hinj := realizesVia_injective_of_faithful (FFModel.nat_faithful _) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     have h2 : Nat.card ↥L = Nat.card ↥(StatedSL 3 K) :=
       (Nat.card_congr (Equiv.ofBijective π ⟨hinj, hπ.1⟩)).symm
-    rw [h2, card_statedSL_three] at hc
+    rw [h2, card_statedSL_three1527d] at hc
     exact sl3_ne_20160 _ hc
   ·
-    have hinj := realizesVia_injective_of_faithful (FFModel.nat_faithful _) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     have h2 : Nat.card ↥L = Nat.card ↥(StatedSp 2 K) :=
       (Nat.card_congr (Equiv.ofBijective π ⟨hinj, hπ.1⟩)).symm
-    rw [h2, card_statedSp_two] at hc
+    rw [h2, SmithC27.card_statedSp_two'] at hc
     exact sp4_ne_20160 Finite.one_lt_card hc
   ·
     have h1 := card_le_of_surjective (Γ := ↥(alternatingGroup (Fin 6))) π hπ.1
-    rw [hc, Ch1Four.card_alt6 ⟨MulEquiv.refl _⟩] at h1
+    rw [hc, SBc11.card_of_isAlt_six ⟨MulEquiv.refl _⟩] at h1
     omega
   ·
-    have hinj := realizesVia_injective_of_faithful (FFModel.nat_faithful _) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     have hK2 : Nat.card K = 2 := by rw [hKc]; norm_num
     let e : ↥(StatedSL 4 K) ≃* ↥L := MulEquiv.ofBijective π ⟨hinj, hπ.1⟩
     obtain ⟨-, K3, _, _, hK3, ⟨e3⟩⟩ := h34
     exact B69.not_equiv_sl_four_psl_three (K := K) (F := K3) hK2 (by rw [hK3]; norm_num)
       (e.symm.trans (B69.statedSLEquivStatedProj hK2 4)) e3
   ·
-    have hinj := realizesVia_injective_of_faithful (FFModel.nat_faithful _) hπ
+    have hinj := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     have h2 : Nat.card ↥L = Nat.card ↥(StatedSL 5 K) :=
       (Nat.card_congr (Equiv.ofBijective π ⟨hinj, hπ.1⟩)).symm
-    rw [h2, card_statedSL_five_two (by rw [hKc]; norm_num)] at hc
+    rw [h2, C124.card_statedSL_five_two (by rw [hKc]; norm_num)] at hc
     norm_num at hc
   ·
     have h1 := card_le_of_surjective (Γ := ↥(alternatingGroup (Fin 7))) π hπ.1
-    rw [hc, Ch1Four.card_alt7 ⟨MulEquiv.refl _⟩] at h1
+    rw [hc, S146zX.card_isAlt_seven ⟨MulEquiv.refl _⟩] at h1
     omega
 
 theorem false_of_insp4_L34
@@ -400,7 +376,7 @@ theorem false_of_insp4_L34
     have hqhat := lred3_qhatOf_autSec hD rfl hT'
     have hqs := lred3_qOf_autSec hD rfl hT' hq
     have hsv : ∀ v : Sec (⊤ : Subgroup ↥V) ((V ⊓ fixV Mp).subgroupOf V), v ^ 2 = 1 :=
-      CFSG.QuasithinUnique.Bridge.sec_sq_eq_one hexp ⊤ _
+      CGT.PushingUpLit.BHS.sec_sq_eq_one' hexp ⊤ _
     have hLt : CFSG.IsQuasisimple ↥(autSec (autSub Mp V) ⊤ ((V ⊓ fixV Mp).subgroupOf V)) :=
       hb4.2.2.1
     let eK : ↥(resHomOn V hLs).range ≃* ↥(autSub Mp V) :=
@@ -442,7 +418,7 @@ theorem false_of_L34
     False := by
   have hS : IsSimpleGroup (↥K ⧸ CFSG.pCore 2 ↥K) := isSimpleGroup_of_isPSL34 hL
   have hperf : Group.IsPerfect (↥K ⧸ CFSG.pCore 2 ↥K) := (isQuasisimple_of_isPSL34 hL).1
-  have hF := S.hypF918_sup h1323 h1336 h24 hK hKn hKM (L1295B.isQuasisimple_of_simple hperf hS)
+  have hF := S.hypF918_sup h1323 h1336 h24 hK hKn hKM (isQuasisimple_of_perfect_of_isSimpleGroup hperf hS)
   have hHz := S.sup_mem_Hz h1336 hK hKM
   have hTK := S.T_le_normalizer_of_G1 h1336 hKn
   have hSQ : SQTKGroup ↥(K ⊔ (S.L1 ⊔ T)) := by

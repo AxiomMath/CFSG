@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiLayerKernelBasic
 public import CFSG.LocalAnalysis.ComponentInitial.RootPairRestriction
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -49,7 +50,7 @@ theorem exists_mulEquiv_map_eq [Finite M] {p : ℕ} [Fact p.Prime] (e : G ≃* M
     rw [hg]
     change e x ∈ (R : Subgroup G).map e.toMonoidHom ↔ _
     rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply]
-  rw [coe_smul_sylow', Subgroup.mem_map_equiv] at h
+  rw [Glauberman.sylow_smul_subgroup_eq_map_conj, Subgroup.mem_map_equiv] at h
   rw [Subgroup.mem_map_equiv, ← h]
   rfl
 

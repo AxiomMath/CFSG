@@ -7,6 +7,9 @@ public import CFSG.RankThree.GF2n.Tim79a34BigDirectTrans
 public import CFSG.RankThree.GF2n.Tim79a34BigRoot
 public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import Mathlib.GroupTheory.SchurZassenhaus
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -168,7 +171,7 @@ theorem BigEpsCfg.kappa_eq_one [CharP F 2] (h : BigEpsCfg φ a M P Q B) {t : G} 
     apply h.inj
     rw [← hl, hl', h.add]
   by_contra hne
-  have hne' : κ ^ (2 ^ k) ≠ 1 := fun h1 => hne (charTwo_pow_two_pow_eq_one h1)
+  have hne' : κ ^ (2 ^ k) ≠ 1 := fun h1 => hne (eq_one_of_pow_two_pow h1)
   have hsub : κ ^ (2 ^ k) - 1 ≠ 0 := sub_ne_zero.mpr hne'
   have h3 : (κ ^ (2 ^ k) - 1) • x = (l' - l) • a := by
     linear_combination (norm := module) h2
@@ -275,7 +278,7 @@ theorem BigEpsCfg.ratio_eq_one [CharP F 2] (h : BigEpsCfg φ a M P Q B) {t : G} 
     module
   set ρ : F := (spForm a β'')⁻¹ * spForm a β with hρ
   have hρ1 : ρ = 1 := by
-    refine charTwo_pow_two_pow_eq_one (k := k) ?_
+    refine eq_one_of_pow_two_pow (n := k) ?_
     by_contra hne
     have hsub : 1 - ρ ^ (2 ^ k) ≠ 0 := sub_ne_zero.mpr (Ne.symm hne)
     apply hu_notin ((1 - ρ ^ (2 ^ k))⁻¹ * m)
@@ -511,7 +514,7 @@ theorem bigEpsCent_two_elements {G : Type} [Group G] [Finite G] {M V Q P H B : S
     have hw'BP : (w' : G) ∈ B ⊔ (P ⊓ wOf V H) := by
       rw [sup_comm, hPB]
       exact hw'W
-    obtain ⟨b'', hb'', f', hf', hw'eq⟩ := exists_mul_of_mem_sup (S := B) (T := P ⊓ wOf V H)
+    obtain ⟨b'', hb'', f', hf', hw'eq⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := B) (R := P ⊓ wOf V H)
       hcomm hw'BP
     refine ⟨b'', hb'', ?_⟩
     have hq : (((w' : ↥M)⁻¹ * (t * ⟨b, hbM⟩ * t⁻¹) : ↥M) : G) ∈ inSubgroup (pCore 2) M := by
@@ -553,7 +556,7 @@ theorem bigEpsCent_two_elements {G : Type} [Group G] [Finite G] {M V Q P H B : S
     have hw' : (w : G) ∈ B ⊔ (P ⊓ wOf V H) := by
       rw [sup_comm, hPB]
       exact hwW
-    obtain ⟨b, hb, f', hf', hweq⟩ := exists_mul_of_mem_sup (S := B) (T := P ⊓ wOf V H) hcomm hw'
+    obtain ⟨b, hb, f', hf', hweq⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (V := B) (R := P ⊓ wOf V H) hcomm hw'
     have hbM : b ∈ M := hWM (hBW hb)
     have hf'M : f' ∈ M := hWM (Subgroup.mem_inf.mp hf').2
     have hf'Q : f' ∈ inSubgroup (pCore 2) M := by

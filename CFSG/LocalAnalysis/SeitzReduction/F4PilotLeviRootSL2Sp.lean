@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenSymplecticNormalForm
 public import CFSG.RankThree.PartTwo.KFacts.AutPSp4Even
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticHigherAutomorphismData
 
 public section
 
@@ -17,22 +19,6 @@ open CFSG.QuasithinUnique.Lin2.Five (tauSp tauMat tauPair tauAut tauAut_proj)
 section Conj
 
 variable {G : Type*} [Group G]
-
-private theorem map_conj_map_conj (H : Subgroup G) (g h : G) :
-    (H.map (MulAut.conj g).toMonoidHom).map (MulAut.conj h).toMonoidHom =
-      H.map (MulAut.conj (h * g)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-private theorem map_mulAut_map_conj (H : Subgroup G) (g : G) (φ : MulAut G) :
-    (H.map (MulAut.conj g).toMonoidHom).map φ.toMonoidHom =
-      (H.map φ.toMonoidHom).map (MulAut.conj (φ g)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, map_mul, map_inv]
 
 end Conj
 
@@ -53,7 +39,7 @@ theorem isSpRootSL2_spRootSL2 {v : Fin n → ℤ} (hv : v ∈ roots (isFiniteTyp
 theorem IsSpRootSL2.map_conj {H : Subgroup (StatedSp n K)} (hH : IsSpRootSL2 n K H)
     (h : StatedSp n K) : IsSpRootSL2 n K (H.map (MulAut.conj h).toMonoidHom) := by
   obtain ⟨v, hv, g, rfl⟩ := hH
-  exact ⟨v, hv, h * g, map_conj_map_conj _ g h⟩
+  exact ⟨v, hv, h * g, Subgroup.map_conj_map_conj _ g h⟩
 
 theorem IsSpRootSL2.map_of_forall {H : Subgroup (StatedSp n K)} (hH : IsSpRootSL2 n K H)
     (φ : MulAut (StatedSp n K))
@@ -63,15 +49,6 @@ theorem IsSpRootSL2.map_of_forall {H : Subgroup (StatedSp n K)} (hH : IsSpRootSL
   obtain ⟨v, hv, g, rfl⟩ := hH
   obtain ⟨w, hw, he⟩ := hφ v hv
   exact ⟨w, hw, φ g, by rw [map_mulAut_map_conj, he]⟩
-
-theorem fieldSp_elt (σ : K ≃+* K) (r : RootSubgroupIndex n) (c : K) :
-    fieldSp n K σ (elt r c) = elt r (σ c) := by
-  apply mat_injective
-  rw [mat_elt]
-  change (mat n K (elt r c)).map σ = _
-  rw [mat_elt]
-  ext a b
-  cases r <;> simp [E, Matrix.single_apply, Matrix.one_apply, apply_ite σ]
 
 theorem map_fieldSp_rootGroup (σ : K ≃+* K) (v : Fin n → ℤ) :
     (Symplectic.rootGroup n K v).map (fieldSp n K σ).toMonoidHom = Symplectic.rootGroup n K v := by
@@ -100,7 +77,7 @@ theorem IsSpRootSL2.map_fieldSp {H : Subgroup (StatedSp n K)} (hH : IsSpRootSL2 
 theorem center_statedSp_eq_bot_of_charTwo [NeZero n] [CharP K 2] :
     center (StatedSp n K) = ⊥ := by
   rw [Symplectic.center_eq]
-  exact CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.spScalars_eq_bot_of_charTwo
+  exact RankThree.PartOne.AUTSL.spScalars_eq_bot_of_charTwo
 
 @[expose] def negIdx : RootSubgroupIndex n → RootSubgroupIndex n
   | .positiveLong i => .negativeLong i

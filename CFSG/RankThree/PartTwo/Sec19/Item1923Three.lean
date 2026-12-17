@@ -12,6 +12,9 @@ import CFSG.RankThree.PartOne.S15K.ProjSLBridge
 import CFSG.LocalAnalysis.AGLEmbeddingD2.L34BetaHParaK
 public import CFSG.RankThree.PartTwo.Sec19.Item1923Inner
 public import CFSG.RankThree.PartTwo.Sec19.Item1923Rank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.RankThree.PartTwo.Sec19.Item1923Defs
 
 public section
 
@@ -64,31 +67,6 @@ private theorem perfect_of_mem_oTwoComponentsIn {K : Subgroup G} (hK : K ∈ oTw
   have := hp
   exact Group.IsPerfect.ofSurjective (f := (Subgroup.subgroupOfEquivOfLe hKM).toMonoidHom)
     (MulEquiv.surjective _)
-
-private theorem isSimpleGroup_of_isL3OddType {X : Type} [Group X] (hX : IsL3OddType X) :
-    IsSimpleGroup X := by
-  obtain ⟨n, -, ⟨e⟩⟩ := hX
-  have hP := CFSG.RankThree.PartOne.KCLinearSubfield.isSimpleGroup_projectiveSL
-    (K := GaloisField 2 n) (n := 3) (by norm_num)
-  have := hP
-  have h3 := (CFSG.RankThree.PartOne.S15K.projSLEquivProjectiveSL 3
-    (GaloisField 2 n)).isSimpleGroup
-  have := h3
-  exact e.isSimpleGroup
-
-omit [Finite G] in
-private theorem not_mem_of_isPGroup_two {P : Subgroup G} (hP : IsPGroup 2 P) {x : G}
-    (hx : orderOf x = 3) : x ∉ P := by
-  intro hxP
-  obtain ⟨k, hk⟩ := hP ⟨x, hxP⟩
-  have h1 : x ^ 2 ^ k = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  have h2 : 3 ∣ 2 ^ k := by
-    rw [← hx]
-    exact orderOf_dvd_of_pow_eq_one h1
-  have h3 : (3 : ℕ) ∣ 2 := Nat.prime_three.dvd_of_dvd_pow h2
-  norm_num at h3
 
 omit [Finite G] in
 private theorem normalClosureIn_conj_mem {M : Subgroup G} (c : G) {m : G} (hm : m ∈ M) {x : G}
@@ -159,18 +137,6 @@ private theorem three_c_of_orderOf (hc : orderOf c = 3) (hK : K ∈ oTwoComponen
     (R := CFSG.Open.pCoreOf 2 K) inferInstance hRK (CFSG.LieType.BorelTits.pCoreOf_le 2 K)
     hRn hR hPNR
 
-omit [Finite G] in
-private theorem mem_pCore_iff {H : Subgroup G} (x : H) :
-    x ∈ CFSG.pCore 2 H ↔ (x : G) ∈ CFSG.Open.pCoreOf 2 H := by
-  constructor
-  · intro hm
-    exact Subgroup.mem_map_of_mem _ hm
-  · intro hg'
-    obtain ⟨y, hy, hyg⟩ := Subgroup.mem_map.mp hg'
-    have : y = x := Subtype.ext hyg
-    rw [← this]
-    exact hy
-
 private theorem commute_iff_comm_eq_one {Q : Type} [Group Q] (a b : Q) :
     Commute a b ↔ a * b * a⁻¹ * b⁻¹ = 1 :=
   commutatorElement_eq_one_iff_commute.symm
@@ -181,7 +147,7 @@ private theorem commute_mk_iff {H : Subgroup G} (x y : H) :
       (x : G) * (y : G) * (x : G)⁻¹ * (y : G)⁻¹ ∈ CFSG.Open.pCoreOf 2 H := by
   have hcomm : x * y * x⁻¹ * y⁻¹ ∈ CFSG.pCore 2 H ↔
       (x : G) * (y : G) * (x : G)⁻¹ * (y : G)⁻¹ ∈ CFSG.Open.pCoreOf 2 H := by
-    rw [mem_pCore_iff]
+    rw [Quasithin.szN4_mem_pCore_iff]
     rfl
   have e : QuotientGroup.mk' (CFSG.pCore 2 H) x * QuotientGroup.mk' (CFSG.pCore 2 H) y *
       (QuotientGroup.mk' (CFSG.pCore 2 H) x)⁻¹ * (QuotientGroup.mk' (CFSG.pCore 2 H) y)⁻¹ =
@@ -189,34 +155,6 @@ private theorem commute_mk_iff {H : Subgroup G} (x y : H) :
     simp only [map_mul, map_inv]
   rw [commute_iff_comm_eq_one, e]
   exact (QuotientGroup.eq_one_iff _).trans hcomm
-
-omit [Finite G] in
-private theorem mem_normalizer_of_map_conj_eq {K : Subgroup G} {g : G}
-    (h : K.map (MulAut.conj g).toMonoidHom = K) : g ∈ Subgroup.normalizer (K : Set G) := by
-  refine Subgroup.mem_normalizer_iff.mpr fun x => ⟨fun hx => ?_, fun hx => ?_⟩
-  · have hmem : g * x * g⁻¹ ∈ K.map (MulAut.conj g).toMonoidHom :=
-      Subgroup.mem_map_of_mem _ hx
-    rw [h] at hmem
-    exact hmem
-  · have hmem : g * x * g⁻¹ ∈ K.map (MulAut.conj g).toMonoidHom := by
-      rw [h]
-      exact hx
-    obtain ⟨y, hy, hyx⟩ := Subgroup.mem_map.mp hmem
-    have hxy : y = x := by
-      have h2 : g * y * g⁻¹ = g * x * g⁻¹ := hyx
-      simpa using h2
-    rw [← hxy]
-    exact hy
-
-private theorem center_eq_bot_of_simple_nonab {Y : Type} [Group Y] [IsSimpleGroup Y]
-    (hna : ∃ a b : Y, a * b ≠ b * a) : Subgroup.center Y = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Y) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    apply hab
-    have ha : a ∈ Subgroup.center Y := h ▸ Subgroup.mem_top a
-    exact (Subgroup.mem_center_iff.mp ha b).symm
 
 private theorem nonabelian_of_quotient_center {Y : Type} [Group Y]
     (hq : ∃ a b : Y ⧸ Subgroup.center Y, a * b ≠ b * a) : ∃ a b : Y, a * b ≠ b * a := by
@@ -235,7 +173,7 @@ private theorem mem_pCoreOf_of_comm_mod {K' : Subgroup G} (hK'c : K' ∈ oTwoCom
     rw [Subgroup.mem_center_iff]
     intro g
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective g
-    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq, mem_pCore_iff]
+    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq, Quasithin.szN4_mem_pCore_iff]
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     have hyK : (y : G) ∈ K' := y.2
     have ht : k * (y : G) * k⁻¹ * (y : G)⁻¹ ∈ CFSG.Open.pCoreOf 2 K' := by
@@ -250,7 +188,7 @@ private theorem mem_pCoreOf_of_comm_mod {K' : Subgroup G} (hK'c : K' ∈ oTwoCom
     rw [e]
     exact hz
   rw [hcen, Subgroup.mem_bot, QuotientGroup.eq_one_iff] at hkc
-  exact (mem_pCore_iff _).mp hkc
+  exact (Quasithin.szN4_mem_pCore_iff _).mp hkc
 
 private theorem false_of_E81 (h : Hyp1921 G A M N L) {K' : Subgroup G}
     (hK'c : K' ∈ oTwoComponentsIn M) {x : G} (hxK : x ∈ K') (hx3 : orderOf x = 3)
@@ -321,7 +259,7 @@ private theorem false_of_E81 (h : Hyp1921 G A M N L) {K' : Subgroup G}
       exact hkO.2
     have haO : ((a : M) : G) ∈ CFSG.Open.pCoreOf 2 M := by
       have h1 : (xM ^ j)⁻¹ * a ∈ CFSG.pCore 2 M := QuotientGroup.eq.mp hmk
-      have h2 := (mem_pCore_iff _).mp h1
+      have h2 := (Quasithin.szN4_mem_pCore_iff _).mp h1
       have h3 : ((a : M) : G) = x ^ j * ((((xM ^ j)⁻¹ * a : M)) : G) := by
         simp [hxMdef]
       rw [h3]
@@ -396,7 +334,7 @@ private theorem false_of_E81 (h : Hyp1921 G A M N L) {K' : Subgroup G}
     have hdiv : ((a1 : M) : G)⁻¹ * ((a2 : M) : G) ∈ A :=
       mul_mem (inv_mem (Subgroup.mem_subgroupOf.mp ha1)) (Subgroup.mem_subgroupOf.mp ha2)
     have hdivO : ((a1 : M) : G)⁻¹ * ((a2 : M) : G) ∈ CFSG.Open.pCoreOf 2 M := by
-      have h1 := (mem_pCore_iff _).mp (QuotientGroup.eq.mp hmka)
+      have h1 := (Quasithin.szN4_mem_pCore_iff _).mp (QuotientGroup.eq.mp hmka)
       simpa using h1
     have hdiv1 := hAO _ hdiv hdivO
     have ha12 : (a1 : M) = (a2 : M) := by
@@ -414,7 +352,7 @@ private theorem false_of_E81 (h : Hyp1921 G A M N L) {K' : Subgroup G}
     intro h1
     apply not_mem_of_isPGroup_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M) hx3
     have h2 : xM ∈ CFSG.pCore 2 M := (QuotientGroup.eq_one_iff xM).mp h1
-    exact (mem_pCore_iff xM).mp h2
+    exact (Quasithin.szN4_mem_pCore_iff xM).mp h2
   have hcard : Nat.card (AM × L) = 81 := by
     rw [Nat.card_prod, hcardAM, hcardL]
   have hle := Nat.card_le_card_of_injective F hFinj
@@ -464,7 +402,7 @@ private theorem false_of_E9 {Y : Type} [Group Y] [Finite Y] (_hsimp : IsSimpleGr
   have hE' : CFSG.Assembly.IsElemAbelian 3 (θ.range) := ⟨hE'c, hE'e⟩
   have hE'card : Nat.card (θ.range) = 9 := by
     rw [Nat.card_congr (MonoidHom.ofInjective hθi).symm.toEquiv, hP9]
-  have hbdd := CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three
+  have hbdd := PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three
     (⊤ : Subgroup Y)
   have h2 : 2 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup Y) := by
     apply le_csSup hbdd
@@ -515,7 +453,7 @@ private theorem comm_mem_of_barAut_eq_one {K' : Subgroup G} {b : G}
   simp only [MulAut.one_apply] at h2
   rw [Sec3.Sims321.barAut_mk] at h2
   have h3 := QuotientGroup.eq.mp h2
-  have h4 := (mem_pCore_iff _).mp h3
+  have h4 := (Quasithin.szN4_mem_pCore_iff _).mp h3
   simp only [Subgroup.coe_mul, Subgroup.coe_inv] at h4
   have e : b * k * b⁻¹ * k⁻¹ = k * ((b * k * b⁻¹)⁻¹ * k)⁻¹ * k⁻¹ := by group
   have ht' : ((b * k * b⁻¹)⁻¹ * k)⁻¹ ∈ CFSG.Open.pCoreOf 2 K' :=
@@ -533,7 +471,7 @@ private theorem card_le_three_of_elemAbelian {Y : Type} [Group Y] [Finite Y]
     exact hE.2 (g : Y) g.2)⟩
   obtain ⟨n, hn⟩ := hP.exists_card_eq
   have hle : n ≤ CFSG.Open.pRank 3 (⊤ : Subgroup Y) :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three
+    le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three
       (⊤ : Subgroup Y)) ⟨E, le_top, hE, hn⟩
   have hn1 : n ≤ 1 := le_trans hle hpR
   rw [hn]
@@ -622,7 +560,7 @@ private theorem card_inf_le_three (h : Hyp1921 G A M N L) (hKc : K ∈ oTwoCompo
     (QuotientGroup.mk' ((CFSG.Open.pCoreOf 2 M).subgroupOf S)).comp (Subgroup.inclusion hKS)
   have hker : g.ker = CFSG.pCore 2 K := by
     ext x
-    rw [MonoidHom.mem_ker, mem_pCore_iff, pCoreOf_eq_inf_of_mem hKc, Subgroup.mem_inf]
+    rw [MonoidHom.mem_ker, Quasithin.szN4_mem_pCore_iff, pCoreOf_eq_inf_of_mem hKc, Subgroup.mem_inf]
     constructor
     · intro hx
       refine ⟨x.2, ?_⟩
@@ -739,7 +677,7 @@ private theorem false_of_E81_gen (h : Hyp1921 G A M N L) {x : G} (hxM : x ∈ M)
       rw [map_zpow]
       exact hj
     have h1 : (xM ^ j)⁻¹ * a ∈ CFSG.pCore 2 M := (QuotientGroup.eq.mp hmk)
-    have h2 := (mem_pCore_iff _).mp h1
+    have h2 := (Quasithin.szN4_mem_pCore_iff _).mp h1
     have h3 : (x ^ j)⁻¹ * ((a : M) : G) ∈ CFSG.Open.pCoreOf 2 M := by
       simpa [hxMdef] using h2
     have ha1 : ((a : M) : G) = 1 := hinter _ (Subgroup.mem_subgroupOf.mp ha) j h3
@@ -812,7 +750,7 @@ private theorem false_of_E81_gen (h : Hyp1921 G A M N L) {x : G} (hxM : x ∈ M)
     have hdiv : ((a1 : M) : G)⁻¹ * ((a2 : M) : G) ∈ A :=
       mul_mem (inv_mem (Subgroup.mem_subgroupOf.mp ha1)) (Subgroup.mem_subgroupOf.mp ha2)
     have hdivO : ((a1 : M) : G)⁻¹ * ((a2 : M) : G) ∈ CFSG.Open.pCoreOf 2 M := by
-      have h1 := (mem_pCore_iff _).mp (QuotientGroup.eq.mp hmka)
+      have h1 := (Quasithin.szN4_mem_pCore_iff _).mp (QuotientGroup.eq.mp hmka)
       simpa using h1
     have hdiv1 := inf_pCoreOf_eq_one_of_E27 h hdiv hdivO
     have ha12 : (a1 : M) = (a2 : M) := by
@@ -830,7 +768,7 @@ private theorem false_of_E81_gen (h : Hyp1921 G A M N L) {x : G} (hxM : x ∈ M)
     intro h1
     apply not_mem_of_isPGroup_two (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M) hx3
     have h2 : xM ∈ CFSG.pCore 2 M := (QuotientGroup.eq_one_iff xM).mp h1
-    exact (mem_pCore_iff xM).mp h2
+    exact (Quasithin.szN4_mem_pCore_iff xM).mp h2
   have hcard : Nat.card (AM × L') = 81 := by
     rw [Nat.card_prod, hcardAM, hcardL]
   have hle := Nat.card_le_card_of_injective F hFinj
@@ -849,7 +787,7 @@ private theorem comm_mem_of_barAut_fix {K' : Subgroup G} {b : G}
       QuotientGroup.mk (⟨z, hz⟩ : K') := h1
   rw [Sec3.Sims321.barAut_mk] at h2
   have h3 := QuotientGroup.eq.mp h2
-  have h4 := (mem_pCore_iff _).mp h3
+  have h4 := (Quasithin.szN4_mem_pCore_iff _).mp h3
   simp only [Subgroup.coe_mul, Subgroup.coe_inv] at h4
   have e : b * z * b⁻¹ * z⁻¹ = z * ((b * z * b⁻¹)⁻¹ * z)⁻¹ * z⁻¹ := by group
   have ht' : ((b * z * b⁻¹)⁻¹ * z)⁻¹ ∈ CFSG.Open.pCoreOf 2 K' :=
@@ -1163,7 +1101,7 @@ theorem item1923_three_a (kf4 : KF4) (h : Hyp1921 G A M N L) (hF : Facts1922 G A
       rw [← e]
       exact mul_mem (mul_mem (inv_mem hwN) hxN) hwN
     rw [h2] at hwJ
-    exact mem_normalizer_of_map_conj_eq hwJ
+    exact mem_normalizer_of_map_conj_eq_self hwJ
   have hcN : c ∈ Subgroup.normalizer (K : Set G) := hNK c hcN_N hcM
   have hWle := step1923_W_le h hF
   have hWK : ∀ w ∈ planeGroup A L c, w ∈ Subgroup.normalizer (K : Set G) :=
@@ -1306,13 +1244,13 @@ theorem item1923_three_b (kf1 : KF1) (h : Hyp1921 G A M N L) (hF : Facts1922 G A
       rw [← e]
       exact mul_mem (mul_mem (inv_mem (hWN hw)) hxN) (hWN hw)
     rw [h2] at hwJ
-    exact mem_normalizer_of_map_conj_eq hwJ
+    exact mem_normalizer_of_map_conj_eq_self hwJ
   intro m hm
   by_contra hmK
   set K' : Subgroup G := K.map (MulAut.conj m).toMonoidHom with hK'def
   have hK'c : K' ∈ oTwoComponentsIn M := Sec18.map_conj_mem_oTwoComponentsIn hKc hm
   have hK'M : K' ≤ M := le_of_mem_oTwoComponentsIn hK'c
-  have hne : K' ≠ K := fun e => hmK (mem_normalizer_of_map_conj_eq e)
+  have hne : K' ≠ K := fun e => hmK (mem_normalizer_of_map_conj_eq_self e)
   have hpair : ∀ g ∈ M, K.map (MulAut.conj g).toMonoidHom = K ∨
       K.map (MulAut.conj g).toMonoidHom = K' := fun g hg =>
     map_conj_eq_or_eq h.toSec18Std hKc hm hK'def hne hg
@@ -1326,10 +1264,10 @@ theorem item1923_three_b (kf1 : KF1) (h : Hyp1921 G A M N L) (hF : Facts1922 G A
     rcases hpair (w * m) (mul_mem (hWM hw) hm) with h1 | h1
     · exfalso
       apply hmK
-      have hwm : w * m ∈ Subgroup.normalizer (K : Set G) := mem_normalizer_of_map_conj_eq h1
+      have hwm : w * m ∈ Subgroup.normalizer (K : Set G) := mem_normalizer_of_map_conj_eq_self h1
       have hm' := mul_mem (inv_mem (hWK w hw)) hwm
       simpa using hm'
-    · exact mem_normalizer_of_map_conj_eq (e.trans h1)
+    · exact mem_normalizer_of_map_conj_eq_self (e.trans h1)
   have hBK : ∀ b ∈ A ⊓ L, b ∈ Subgroup.normalizer (K : Set G) := by
     intro b hb
     have key : ∀ b' ∈ A ⊓ L, ∀ k ∈ K, b' * k * b'⁻¹ ∈ K := by
@@ -1353,10 +1291,10 @@ theorem item1923_three_b (kf1 : KF1) (h : Hyp1921 G A M N L) (hF : Facts1922 G A
       intro e'
       apply hne
       apply Subgroup.map_injective (f := (MulAut.conj b).toMonoidHom) (MulAut.conj b).injective
-      rw [e', map_conj_eq_of_mem_normalizer (hBK b hb)]
+      rw [e', LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hBK b hb)]
     rcases hpair (b * m) (mul_mem hbM hm) with h1 | h1
     · exact absurd (e.trans h1) hne'
-    · exact mem_normalizer_of_map_conj_eq (e.trans h1)
+    · exact mem_normalizer_of_map_conj_eq_self (e.trans h1)
   have hBN'' : A ⊓ L ≤ Subgroup.normalizer (K' : Set G) := fun b hb => hBK' b hb
   let φ : (A ⊓ L : Subgroup G) →* MulAut (K' ⧸ CFSG.pCore 2 K') :=
     (Sec3.Sims321.barAut K').comp (Subgroup.inclusion hBN'')
@@ -1415,7 +1353,7 @@ theorem item1923_three_b (kf1 : KF1) (h : Hyp1921 G A M N L) (hF : Facts1922 G A
   have hsimp' : IsSimpleGroup (K' ⧸ CFSG.pCore 2 K') := isSimpleGroup_of_isL3OddType hL3'
   have hcen' : Subgroup.center (K' ⧸ CFSG.pCore 2 K') = ⊥ := by
     have := hsimp'
-    exact center_eq_bot_of_simple_nonab (nonabelian_of_quotient_center hq'.2.2)
+    exact center_eq_bot_of_nonabelian (nonabelian_of_quotient_center hq'.2.2)
   rcases hirr φ.ker hclaim with hbot | htop
   ·
     have hinj : Function.Injective φ := by

@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Subnormal
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -210,15 +213,6 @@ section CorollaryB
 variable {Y : Type*} [Group Y] [Finite Y]
 
 omit [Finite Y] in
-theorem isPGroup_zpowers {p j : ℕ} {g : Y} (h : g ^ p ^ j = 1) :
-    IsPGroup p (Subgroup.zpowers g) := by
-  rintro ⟨x, hx⟩
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  refine ⟨j, Subtype.ext ?_⟩
-  show (g ^ k) ^ p ^ j = 1
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, h, one_zpow]
-
-omit [Finite Y] in
 theorem isPGroup_two_sup_zpowers {U : Subgroup Y} [U.Normal] (hU : IsPGroup 2 U) {z : Y}
     (hz : z * z = 1) : IsPGroup 2 ↥(U ⊔ Subgroup.zpowers z) := by
   rintro ⟨x, hx⟩
@@ -256,7 +250,7 @@ theorem exists_not_commute_of_isSubnormal_centralizer {U : Subgroup Y} [U.Normal
   by_contra hcon
   push Not at hcon
   set H : Subgroup Y := Subgroup.centralizer ({z} : Set Y) with hHdef
-  have hJH : J ≤ H := isSubnormal_le hJ
+  have hJH : J ≤ H := IsSubnormal.le hJ
   have hgH : g ∈ H := hJH hgJ
   have hgz : g * z = z * g := Subgroup.mem_centralizer_singleton_iff.mp hgH
   set A : Subgroup Y := U ⊓ H with hAdef
@@ -268,7 +262,7 @@ theorem exists_not_commute_of_isSubnormal_centralizer {U : Subgroup Y} [U.Normal
     exact ⟨Subgroup.Normal.conj_mem n hnA.1 h, H.mul_mem (H.mul_mem hhH (hAH hnA))
       (H.inv_mem hhH)⟩
   have hA2 : IsPGroup 2 A := hU.to_le hAU
-  have hcop : ¬ 3 ∣ Nat.card A := not_three_dvd_card_of_isPGroup_two hA2
+  have hcop : ¬ 3 ∣ Nat.card A := not_three_dvd_of_isPGroup_two hA2
   have hP : IsPGroup 3 (Subgroup.zpowers g) := isPGroup_zpowers hgj
   have hPJ : Subgroup.zpowers g ≤ J := (Subgroup.zpowers_le).mpr hgJ
   have h1 : ⁅A, Subgroup.zpowers g⁆ ≤ J :=
@@ -369,34 +363,11 @@ private theorem sl23_conj_gen : ∀ x y : SL(2, ZMod 3), x ^ 4 = 1 → x ^ 2 ≠
     ∃ w₁ w₂ : SL(2, ZMod 3), y = w₁ * x * w₁⁻¹ ∨ y = (w₁ * x * w₁⁻¹) * (w₂ * x * w₂⁻¹) := by
   decide +kernel
 
-private theorem sl23_pow_twelve : ∀ s : SL(2, ZMod 3), s ^ 12 = 1 := by decide +kernel
-
-private theorem sl23_sq_one : ∀ s : SL(2, ZMod 3), s * s = 1 → s = 1 ∨ s = -1 := by
-  decide +kernel
-
-private theorem sl23_neg_central : ∀ s : SL(2, ZMod 3), s * (-1) = (-1) * s := by
-  decide +kernel
-
-private theorem sl23_one_ne_neg : (1 : SL(2, ZMod 3)) ≠ -1 := by decide +kernel
-
 private def elemT3 : SL(2, ZMod 3) := ⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two_of]⟩
 
 private theorem elemT3_pow : elemT3 ^ 3 = 1 := by decide +kernel
 
 private theorem elemT3_ne : elemT3 ≠ 1 := by decide +kernel
-
-private theorem sl23_pow_four_of_two_power {s : SL(2, ZMod 3)} {k : ℕ} (h : s ^ 2 ^ k = 1) :
-    s ^ 4 = 1 := by
-  have h1 : orderOf s ∣ 12 := orderOf_dvd_of_pow_eq_one (sl23_pow_twelve s)
-  have h2 : orderOf s ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h
-  obtain ⟨a, -, ha⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h2
-  have h3 : a ≤ 2 := by
-    by_contra hlt
-    push Not at hlt
-    have : 2 ^ 3 ∣ orderOf s := by rw [ha]; exact pow_dvd_pow 2 hlt
-    have := this.trans h1
-    omega
-  exact orderOf_dvd_iff_pow_eq_one.mp (by rw [ha]; exact (pow_dvd_pow 2 h3 : 2 ^ a ∣ 2 ^ 2))
 
 variable {Y : Type*} [Group Y] [Finite Y]
 
@@ -441,9 +412,9 @@ theorem exists_mem_inf_of_isSubnormal_centralizer_sl2Three {U : Subgroup Y} [U.N
   have hex2 : ex ^ 2 ≠ 1 := by
     intro h2
     have hcentral : ∀ s : SL(2, ZMod 3), s * ex = ex * s := by
-      rcases sl23_sq_one ex (by rwa [← sq]) with h3 | h3
+      rcases eq_of_mul_self ex (by rwa [← sq]) with h3 | h3
       · intro s; rw [h3]; simp
-      · intro s; rw [h3]; exact sl23_neg_central s
+      · intro s; rw [h3]; exact neg_one_central s
     apply hnc
     have hcomm : ⁅(⟨x₀, hx₀J⟩ : ↥J), g'⁆ ∈ ψ.ker := by
       rw [MonoidHom.mem_ker, map_commutatorElement]
@@ -503,12 +474,6 @@ theorem pow_four_mem_of_isSubnormal_centralizer_sl2Three {U : Subgroup Y} [U.Nor
   rw [← h7]
   exact huU
 
-private theorem eq_one_of_odd_orderOf_of_pow_two {T : Type*} [Group T] {w : T}
-    (hw : Odd (orderOf w)) {k : ℕ} (h : w ^ 2 ^ k = 1) : w = 1 := by
-  have h2 : orderOf w ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one h
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd
-    ((Nat.coprime_two_right.mpr hw).pow_right k) h2)
-
 theorem involution_mem_of_isSubnormal_centralizer_sl2Three {U : Subgroup Y} [U.Normal]
     (hU : IsPGroup 2 U) (hC : Subgroup.centralizer (U : Set Y) ≤ U) {z : Y} (hz : z * z = 1)
     {J : Subgroup Y} (hJ : IsSubnormal J (Subgroup.centralizer ({z} : Set Y))) (hzJ : z ∈ J)
@@ -531,7 +496,7 @@ theorem involution_mem_of_isSubnormal_centralizer_sl2Three {U : Subgroup Y} [U.N
     intro w hw hwU
     obtain ⟨k, hk⟩ := hU ⟨_, hwU⟩
     have : w ^ 2 ^ k = 1 := Subtype.ext (by simpa using congrArg Subtype.val hk)
-    exact eq_one_of_odd_orderOf_of_pow_two (hodd w hw) this
+    exact eq_one_of_odd_orderOf (hodd w hw) this
   have hcomm : u * o = o * u := by
     have h1 : ⁅u, o⁆ ∈ ψ.ker := by
       rw [MonoidHom.mem_ker, map_commutatorElement, show ψ o = 1 from hoker]
@@ -559,7 +524,7 @@ theorem involution_mem_of_isSubnormal_centralizer_sl2Three {U : Subgroup Y} [U.N
     exact hkerU _ hmem (U.mul_mem huU huU)
   have ho2 : o * o = 1 := by rw [hu2, one_mul] at hsq; exact hsq
   have ho1 : o = 1 :=
-    eq_one_of_odd_orderOf_of_pow_two (hodd o hoker) (k := 1) (by simpa [sq] using ho2)
+    eq_one_of_odd_orderOf (hodd o hoker) (n := 1) (by simpa [sq] using ho2)
   have hzu : (⟨z, hzJ⟩ : ↥J) = u := by rw [hzuo, ho1, mul_one]
   have h7 : z = (u : Y) := congrArg Subtype.val hzu
   rw [h7]

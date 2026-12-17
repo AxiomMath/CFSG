@@ -90,11 +90,6 @@ theorem La_neg_one_of_mem_span (fr : Frame Q) {x : V} (hx : x ∈ fr.span) :
   rw [Frame.La_neg_one_apply, ← (Frame.mem_span_iff fr).mp hx, two_smul]
   abel
 
-theorem La_neg_one_of_mem_perp (fr : Frame Q) {x : V} (hx : x ∈ fr.perp) :
-    fr.La (-1) x = x := by
-  rw [Frame.La_neg_one_apply, (Frame.mem_perp_iff fr).mp hx]
-  simp
-
 theorem mem_perp_map_of_smul (fr : Frame Q) {T : V ≃ₗ[F] V}
     (hT : T ∈ TauCeti.QuadraticMap.orthogonalGroup Q) {ε : F} (hε : ε * ε = 1)
     (hTε : ∀ Y, T (fr.incl Y) = ε • fr.incl Y) {r : V} (hr : r ∈ fr.perp) : T r ∈ fr.perp := by

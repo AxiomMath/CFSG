@@ -2,6 +2,10 @@ module
 
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -38,80 +42,12 @@ structure LocalData (t s d : G) (J B W : Subgroup G) : Prop where
   d_inv : ∀ w ∈ W, d * w * d⁻¹ = w⁻¹
   cent_W : ∀ w ∈ W, w ≠ 1 → ∀ x ∈ J, x * w = w * x → x * s = s * x
 
-theorem exists_mul_of_mem_sup {H K : Subgroup G} (hHK : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h)
-    {x : G} (hx : x ∈ H ⊔ K) : ∃ h ∈ H, ∃ k ∈ K, x = h * k := by
-  rw [Subgroup.sup_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem y hy =>
-    rcases hy with hy | hy
-    · exact ⟨y, hy, 1, K.one_mem, (mul_one y).symm⟩
-    · exact ⟨1, H.one_mem, y, hy, (one_mul y).symm⟩
-  | one => exact ⟨1, H.one_mem, 1, K.one_mem, (mul_one 1).symm⟩
-  | mul x y _ _ ihx ihy =>
-    obtain ⟨h₁, hh₁, k₁, hk₁, rfl⟩ := ihx
-    obtain ⟨h₂, hh₂, k₂, hk₂, rfl⟩ := ihy
-    refine ⟨h₁ * h₂, H.mul_mem hh₁ hh₂, k₁ * k₂, K.mul_mem hk₁ hk₂, ?_⟩
-    have hc : k₁ * h₂ = h₂ * k₁ := (hHK h₂ hh₂ k₁ hk₁).symm
-    calc h₁ * k₁ * (h₂ * k₂) = h₁ * (k₁ * h₂) * k₂ := by group
-      _ = h₁ * (h₂ * k₁) * k₂ := by rw [hc]
-      _ = h₁ * h₂ * (k₁ * k₂) := by group
-  | inv x _ ihx =>
-    obtain ⟨h, hh, k, hk, rfl⟩ := ihx
-    refine ⟨h⁻¹, H.inv_mem hh, k⁻¹, K.inv_mem hk, ?_⟩
-    rw [mul_inv_rev]
-    exact (hHK h⁻¹ (H.inv_mem hh) k⁻¹ (K.inv_mem hk)).symm
-
-theorem eq_one_of_mul_self_eq_one_of_odd {x : G} (hx : Odd (orderOf x)) (h2 : x * x = 1) :
-    x = 1 := by
-  have h := orderOf_dvd_of_pow_eq_one (show x ^ 2 = 1 by rw [pow_two]; exact h2)
-  rcases (Nat.dvd_prime Nat.prime_two).mp h with h1 | h1
-  · exact orderOf_eq_one_iff.mp h1
-  · rw [h1] at hx
-    exact absurd hx (by decide)
-
-theorem mem_zpowers_sq_of_odd {x : G} (hx : Odd (orderOf x)) :
-    x ∈ Subgroup.zpowers (x * x) := by
-  obtain ⟨k, hk⟩ := hx
-  refine Subgroup.mem_zpowers_iff.mpr ⟨((k + 1 : ℕ) : ℤ), ?_⟩
-  rw [zpow_natCast, ← pow_two, ← pow_mul]
-  have h : x ^ (2 * (k + 1)) = x ^ (orderOf x) * x := by
-    rw [hk, show 2 * (k + 1) = 2 * k + 1 + 1 by ring, pow_succ]
-  rw [h, pow_orderOf_eq_one, one_mul]
-
-theorem odd_orderOf_mul_of_commute {x y : G} (hxy : Commute x y) (hx : Odd (orderOf x))
-    (hy : Odd (orderOf y)) : Odd (orderOf (x * y)) := by
-  have hdvd : orderOf (x * y) ∣ orderOf x * orderOf y := by
-    apply orderOf_dvd_of_pow_eq_one
-    rw [hxy.mul_pow, pow_mul, pow_orderOf_eq_one, one_pow, one_mul, mul_comm, pow_mul,
-      pow_orderOf_eq_one, one_pow]
-  exact (hx.mul hy).of_dvd_nat hdvd
-
 theorem odd_orderOf_of_mul {x y : G} (hxy : Commute x y) (hxy' : Odd (orderOf (x * y)))
     (hy : Odd (orderOf y)) : Odd (orderOf x) := by
   have h : x = x * y * y⁻¹ := by group
   rw [h]
-  refine odd_orderOf_mul_of_commute ?_ hxy' (by rwa [orderOf_inv])
+  refine GH74.GLS.IVK.odd_orderOf_mul_of_commute ?_ hxy' (by rwa [orderOf_inv])
   exact ((hxy.mul_left (Commute.refl y)).inv_right).symm.symm
-
-theorem zpowers_cases_of_mul_self {x : G} (hx : x * x = 1) :
-    ∀ y ∈ Subgroup.zpowers x, y = 1 ∨ y = x := by
-  intro y hy
-  have hx2 : x ^ 2 = 1 := by rw [pow_two]; exact hx
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have hk := Int.mul_ediv_add_emod k 2
-  rcases Int.emod_two_eq_zero_or_one k with h0 | h1
-  · left
-    rw [← hk, h0, add_zero, zpow_mul, zpow_ofNat, hx2, one_zpow]
-  · right
-    rw [← hk, h1, zpow_add, zpow_mul, zpow_ofNat, hx2, one_zpow, one_mul, zpow_one]
-
-theorem mem_of_index_two_of_odd {X : Type*} [Group X] {Y : Subgroup X} (hY : Y.index = 2)
-    {x : X} (hx : Odd (orderOf x)) : x ∈ Y := by
-  obtain ⟨k, hk⟩ := hx
-  have h1 : x * (x ^ 2) ^ k = 1 := by
-    rw [← pow_mul, ← pow_succ', show 2 * k + 1 = orderOf x by omega, pow_orderOf_eq_one]
-  rw [eq_inv_of_mul_eq_one_left h1]
-  exact Y.inv_mem (Y.pow_mem (Subgroup.sq_mem_of_index_two hY x) k)
 
 variable {t s d : G} {J B W : Subgroup G}
 
@@ -174,7 +110,7 @@ theorem B_comm_W : ∀ x ∈ B, ∀ w ∈ W, x * w = w * x := fun x hx w hw =>
 
 theorem tW_s_comm : ∀ x ∈ Subgroup.zpowers t ⊔ W, x * s = s * x := by
   intro x hx
-  obtain ⟨a, ha, w, hw, rfl⟩ := exists_mul_of_mem_sup h.tW_comm hx
+  obtain ⟨a, ha, w, hw, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.tW_comm hx
   rcases h.zpowers_t_cases a ha with ha1 | ha1 <;> rw [ha1]
   · rw [one_mul]
     exact h.W_comm_s w hw
@@ -188,7 +124,7 @@ theorem tW_le_C : Subgroup.zpowers t ⊔ W ≤ Subgroup.centralizer ({t} : Set G
 
 theorem tW_sq_cases {x : G} (hx : x ∈ Subgroup.zpowers t ⊔ W) (hx2 : x * x = 1) :
     x = 1 ∨ x = t := by
-  obtain ⟨a, ha, w, hw, rfl⟩ := exists_mul_of_mem_sup h.tW_comm hx
+  obtain ⟨a, ha, w, hw, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.tW_comm hx
   have ha2 : a * a = 1 := by
     rcases h.zpowers_t_cases a ha with ha1 | ha1 <;> rw [ha1]
     · exact one_mul 1
@@ -201,12 +137,12 @@ theorem tW_sq_cases {x : G} (hx : x ∈ Subgroup.zpowers t ⊔ W) (hx2 : x * x =
         _ = a * a * (w * w) := by group
     rw [e, ha2, one_mul] at hx2
     exact hx2
-  rw [eq_one_of_mul_self_eq_one_of_odd (h.W_odd w hw) hw2, mul_one]
+  rw [eq_one_of_odd_of_mul_self (h.W_odd w hw) hw2, mul_one]
   exact h.zpowers_t_cases a ha
 
 theorem mem_W_of_odd {x : G} (hx : x ∈ Subgroup.zpowers t ⊔ W) (hodd : Odd (orderOf x)) :
     x ∈ W := by
-  obtain ⟨a, ha, w, hw, rfl⟩ := exists_mul_of_mem_sup h.tW_comm hx
+  obtain ⟨a, ha, w, hw, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.tW_comm hx
   rcases h.zpowers_t_cases a ha with ha1 | ha1
   · rwa [ha1, one_mul]
   · exfalso
@@ -362,7 +298,7 @@ theorem normalizer_cases (W₀ : Subgroup G) (hW₀ : W₀ ≤ W) (hne : W₀ �
     · exact ⟨d⁻¹ * x, hxa, y, hy, 1, 1, by norm_num, by norm_num, by group⟩
 
 theorem d_mul_sq {a : G} (ha : a ∈ Subgroup.zpowers t ⊔ W) : d * a * (d * a) = t := by
-  obtain ⟨a₁, ha₁, w, hw, rfl⟩ := exists_mul_of_mem_sup h.tW_comm ha
+  obtain ⟨a₁, ha₁, w, hw, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.tW_comm ha
   have hdw := h.d_inv w hw
   have hdt : d * t = t * d := (h.t_comm_J d h.d_mem).symm
   have htw : t * w = w * t := h.t_comm_W w hw
@@ -383,7 +319,7 @@ theorem d_mul_sq {a : G} (ha : a ∈ Subgroup.zpowers t ⊔ W) : d * a * (d * a)
 theorem mem_sup_of_odd_of_mem_normalizer (W₀ : Subgroup G) (hW₀ : W₀ ≤ W) (hne : W₀ ≠ ⊥)
     {c : G} (hc : c ∈ Subgroup.centralizer ({t} : Set G))
     (hcN : c ∈ Subgroup.normalizer (W₀ : Set G)) (hodd : Odd (orderOf c)) : c ∈ W ⊔ B := by
-  obtain ⟨x, hx, y, hy, rfl⟩ := exists_mul_of_mem_sup h.JB_comm (h.odd_mem _ hc hodd)
+  obtain ⟨x, hx, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.JB_comm (h.odd_mem _ hc hodd)
   have hyN := h.B_le_normalizer W₀ hW₀ hy
   have hxN : x ∈ Subgroup.normalizer (W₀ : Set G) := by
     have : x = x * y * y⁻¹ := by group
@@ -397,7 +333,7 @@ theorem mem_sup_of_odd_of_mem_normalizer (W₀ : Subgroup G) (hW₀ : W₀ ≤ W
     have hsq : x * x = t := by
       have := h.d_mul_sq hxa
       rwa [mul_inv_cancel_left] at this
-    have hmem := mem_zpowers_sq_of_odd hxodd
+    have hmem := mem_zpowers_mul_self_of_odd hxodd
     rw [hsq] at hmem
     rcases h.zpowers_t_cases _ hmem with h1 | h1
     · rw [h1, one_mul] at hsq
@@ -455,7 +391,7 @@ theorem eq_of_isPGroup_of_le (W₀ : Subgroup G) (hW₀ : W₀ ≤ W) (hne : W�
     have : a * z = (d ^ i)⁻¹ * (d ^ i * a * z * s ^ j) * (s ^ j)⁻¹ := by group
     rw [this]
     exact P.mul_mem (P.mul_mem (P.inv_mem (P.pow_mem hdP i)) hc) (P.inv_mem (P.pow_mem hsP j))
-  obtain ⟨a₁, ha₁, w, hw, rfl⟩ := exists_mul_of_mem_sup h.tW_comm ha
+  obtain ⟨a₁, ha₁, w, hw, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm h.tW_comm ha
   set D8 : Subgroup G := Subgroup.zpowers d ⊔ Subgroup.zpowers s
   have ha₁D : a₁ ∈ D8 := by
     rcases h.zpowers_t_cases a₁ ha₁ with ha1 | ha1 <;> rw [ha1]
@@ -466,7 +402,7 @@ theorem eq_of_isPGroup_of_le (W₀ : Subgroup G) (hW₀ : W₀ ≤ W) (hne : W�
   have hwz : w * z = 1 := by
     have hcomm : Commute w z := (h.B_comm_W z hz w hw).symm
     have hodd : Odd (orderOf (w * z)) :=
-      odd_orderOf_mul_of_commute hcomm (h.W_odd w hw) (h.B_odd z hz)
+      GH74.GLS.IVK.odd_orderOf_mul_of_commute hcomm (h.W_odd w hw) (h.B_odd z hz)
     have ha₁c : Commute a₁ (w * z) := by
       rcases h.zpowers_t_cases a₁ ha₁ with ha1 | ha1 <;> rw [ha1]
       · exact Commute.one_left _

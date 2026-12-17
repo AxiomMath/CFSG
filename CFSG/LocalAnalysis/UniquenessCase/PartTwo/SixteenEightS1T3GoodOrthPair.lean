@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenEightS1T3GoodOrthPairA
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1KitGGroup
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -45,7 +47,7 @@ theorem s16t3_exists_pair_omega {ι K : Type} [Fintype ι] [DecidableEq ι] [Fie
       have hcoe : (a + b) ⬝ᵥ (M *ᵥ a) = 1 := by
         rw [add_dotProduct, h.self, (h.symm b a).trans hab, zero_add]
       rw [transvFun, hcoe, one_smul]
-      have h2a : a + a = 0 := by rw [← two_smul K a, two_eq_zero_K (K := K), zero_smul]
+      have h2a : a + a = 0 := by rw [← two_smul K a, RankThree.GF2n.Smith81.seg_two (K := K), zero_smul]
       rw [show (a + b) + a = (a + a) + b by abel, h2a, zero_add]
     rw [h3]
   have hne : b ≠ a := by
@@ -80,7 +82,7 @@ theorem s16t3_exists_pair_omega {ι K : Type} [Fintype ι] [DecidableEq ι] [Fie
       have hcoe : (c + d) ⬝ᵥ (M *ᵥ c) = 1 := by
         rw [add_dotProduct, h.self, (h.symm d c).trans hcd, zero_add]
       rw [transvFun, hcoe, one_smul]
-      have h2c : c + c = 0 := by rw [← two_smul K c, two_eq_zero_K (K := K), zero_smul]
+      have h2c : c + c = 0 := by rw [← two_smul K c, RankThree.GF2n.Smith81.seg_two (K := K), zero_smul]
       rw [show (c + d) + c = (c + c) + d by abel, h2c, zero_add]
     rw [h3]
   have hnecd : d ≠ c := by

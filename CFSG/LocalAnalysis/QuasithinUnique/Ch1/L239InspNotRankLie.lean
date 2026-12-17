@@ -12,15 +12,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Blueprint CFSG.QuasithinUnique.Setup.Family
 
 section Rank
 
-theorem two_le_pRank_of_not_isCyclic {P : Type} [Group P] [Finite P] {p : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) (hP : IsPGroup p P) (hnc : ¬ IsCyclic P) :
-    2 ≤ CFSG.Open.pRank p (⊤ : Subgroup P) := by
-  have : Fact p.Prime := ⟨hp⟩
-  have : Fact (IsPGroup p P) := ⟨hP⟩
-  obtain ⟨S, -, hScard, hSel⟩ := CFSG.lemma_4_5_a hp2 hnc
-  exact CFSG.SectionRank.le_pRank hp.one_lt le_top
-    ((CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p S).1 hSel) hScard
-
 theorem two_le_pRank_of_surjective {G Q : Type} [Group G] [Finite G] [Group Q] {p : ℕ}
     (hp : p.Prime) (hp2 : p ≠ 2) (f : G →* Q) (hf : Function.Surjective f)
     (h : 2 ≤ CFSG.pRank p Q) : 2 ≤ CFSG.pRank p G := by
@@ -33,7 +24,7 @@ theorem two_le_pRank_of_surjective {G Q : Type} [Group G] [Finite G] [Group Q] {
   have hcycG : ∀ P : Sylow p G, IsCyclic ↥(P : Subgroup G) := by
     intro P
     by_contra hnc
-    have h2 := two_le_pRank_of_not_isCyclic hp hp2 P.isPGroup hnc
+    have h2 := H13.L128P.two_le_pRank_of_not_isCyclic' hp hp2 P.isPGroup hnc
     have h3 := CFSG.SectionRank.pRank_le_map hp.one_lt (P : Subgroup G).subtype
       (P : Subgroup G).subtype_injective ⊤
     have h4 := CFSG.SectionRank.pRank_mono hp.one_lt
@@ -49,7 +40,7 @@ theorem two_le_pRank_of_surjective {G Q : Type} [Group G] [Finite G] [Group Q] {
         fun x => ⟨x, x.2, rfl⟩) : ↥(P' : Subgroup G) →* ↥((P' : Subgroup G).map f)) ?_
     rintro ⟨_, x, hx, rfl⟩
     exact ⟨⟨x, hx⟩, rfl⟩
-  have h1 := CFSG.QuasithinUnique.Id2519.pRank_le_one_of_sylow_cyclic hp hcycQ
+  have h1 := LocalAnalysis.RankFourTheoremC.pRank_le_one_of_sylow_isCyclic hp hcycQ
   rw [CFSG.SectionRank.pRank_eq_open_pRank_top] at h
   omega
 

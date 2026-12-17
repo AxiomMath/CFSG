@@ -6,9 +6,11 @@ public import CFSG.GH74.KGroups.Generic5
 public import CFSG.GH74.KGroups.Checks3
 public meta import CFSG.GH74.KGroups.Checks3
 public meta import CFSG.LocalAnalysis.ComponentClassification.PSL3FourActionData
-public import Certificates.Certificate2022
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallL34RankInputs
-public import Certificates.Certificate2011
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.Census.CatFacts.C2011
+import Certificates.Kernel.Census.CatFacts.C2011K
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -21,24 +23,21 @@ local notation "P42" => Equiv.Perm (Fin 42)
 
 namespace L34
 
-theorem QS_valid : QS.check = true ∧ QS.orderCertificate = 20160 :=
-  Certificates.certificate2011.1
-
 theorem QE_valid : QE.check = true ∧ QE.orderCertificate = 16 :=
-  Certificates.certificate2011.2.1
+  CertificateChecks.KernelCatFacts.facts2011.2.1
 
-theorem QS_ok : ValidSchreier QS := QS_valid.1
+theorem QS_ok : ValidSchreier QS := CertificateChecks.KernelCatFacts.qs_2011K.1
 
 theorem QE_ok : ValidSchreier QE := QE_valid.1
 
 theorem class_ok : classCheck (elemsT QS) g₂ conjugators = true :=
-  Certificates.certificate2011.2.2.1
+  CertificateChecks.KernelCatFacts.facts2011.2.2.1
 
 theorem sq_ok : sqOneCheck (elemsT QE) = true :=
-  Certificates.certificate2011.2.2.2.1
+  CertificateChecks.KernelCatFacts.facts2011.2.2.2.1
 
 theorem indep_ok : indepCheck g₂ g₃ c₁ = true :=
-  Certificates.certificate2011.2.2.2.2
+  CertificateChecks.KernelCatFacts.facts2011.2.2.2.2
 
 theorem QS_eq : QS.originalSubgroup = S := by
   rw [QS, certificate_originalSubgroup]
@@ -117,7 +116,7 @@ open L34
 
 theorem cfL34CoverRank : CFL34CoverRank := by
   intro Y _ _ hperf hZ hL l hl
-  obtain ⟨ψ⟩ := nonempty_equiv_psl34_of_lieModel hL
+  obtain ⟨ψ⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel hL
   let π : Y →* Y ⧸ center Y := QuotientGroup.mk' (center Y)
   have hπ : Function.Surjective π := QuotientGroup.mk'_surjective _
   have hker : π.ker = center Y := QuotientGroup.ker_mk' _
@@ -157,7 +156,7 @@ theorem cfL34CoverRank : CFL34CoverRank := by
     exact (key a ha).2 l hlmem
   · intro a ha
     exact (key a ha).1
-  · rw [card_comap_of_surjective π hπ, hker, hZ, comap_equiv_eq_map_symm',
+  · rw [card_comap_surj π hπ, hker, hZ, comap_equiv_eq_map_symm',
       card_map_of_injective e.symm.injective,
       Nat.card_congr (subgroupOfEquivOfLe QE_le).toEquiv, card_E]
 

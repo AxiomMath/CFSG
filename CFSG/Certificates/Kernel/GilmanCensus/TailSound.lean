@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Certificates.Kernel.GilmanCensus.LoopsSound
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -158,7 +159,7 @@ theorem tailS_eq (mode n : Nat) (AR : Array IVec) (rho : Array Nat) (B : Array (
         refine (adjK_congr _ _ _ (fun i j _ _ => ?_)).trans haadj
         rw [gramB_eq, getRowI, getRowI, hAR])
       refl := fun i hi j hj => by
-        rw [getElem!_eq_getD_toList, getRow, r2]
+        rw [CFSG.get!_nat, getRow, r2]
         exact hlanes i hi j hj
       lines := (lines_eq d).trans (by rw [hd]; exact hlines)
       full := by rw [hRs]; rfl }

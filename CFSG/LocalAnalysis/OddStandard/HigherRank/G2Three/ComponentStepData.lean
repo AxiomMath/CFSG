@@ -11,11 +11,6 @@ namespace CFSG.OddStandard.HigherRank.G2Three
 
 open Subgroup
 
-private lemma mem_centralizer_zpowers_iff {H : Type} [Group H] (u c : H) :
-    c ∈ Subgroup.centralizer ((Subgroup.zpowers u : Subgroup H) : Set H) ↔ c * u = u * c := by
-  rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-  exact Subgroup.mem_centralizer_singleton_iff
-
 theorem Case3Core.isTwoComponentIn_centralizer {G : Type} [Group G] [Finite G] {z : G}
     {K : Subgroup G} (h : Case3Core G z K) (u : ↥(centralizer ({z} : Set G)))
     (_huK : (u : G) ∈ K) (hu4 : orderOf (u : G) = 4)
@@ -39,7 +34,7 @@ theorem Case3Core.isTwoComponentIn_centralizer {G : Type} [Group G] [Finite G] {
     intro k hk
     change k ∈ K.subgroupOf X at hk
     change k ∈ Subgroup.centralizer ((Subgroup.zpowers u : Subgroup ↥X) : Set ↥X)
-    rw [mem_centralizer_zpowers_iff]
+    rw [Walter.J1.JankoHyp.mem_centralizer_zpowers_iff]
     exact Subtype.ext (hcomm (k : G) (Subgroup.mem_subgroupOf.mp hk))
   have hnorm : (L.subgroupOf C).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hLC]
@@ -47,7 +42,7 @@ theorem Case3Core.isTwoComponentIn_centralizer {G : Type} [Group G] [Finite G] {
     change k ∈ Subgroup.centralizer ((Subgroup.zpowers u : Subgroup ↥X) : Set ↥X) at hk
     change k * a * k⁻¹ ∈ K.subgroupOf X
     rw [Subgroup.mem_subgroupOf]
-    have hku : k * u = u * k := (mem_centralizer_zpowers_iff u k).mp hk
+    have hku : k * u = u * k := (Walter.J1.JankoHyp.mem_centralizer_zpowers_iff u k).mp hk
     have hkuG : (k : G) * (u : G) = (u : G) * (k : G) :=
       congrArg (fun x : ↥X => (x : G)) hku
     have hcCent : (k : G) ∈ Subgroup.centralizer ({(u : G)} : Set G) :=

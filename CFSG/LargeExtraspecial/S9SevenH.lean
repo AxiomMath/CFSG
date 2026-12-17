@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S9SevenG
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -109,20 +110,20 @@ theorem exists_hom_perm_three
     ⟨restrictHom (S.O.subtype.comp (S.Lbar g ⊔ S.Lbar ((k : G) * g)).subtype) _
       (fun x _ hu => apply_mem_Ut x.2 hu), fun _ _ => rfl,
       fun x => restrictHom_eq_one_iff _ _ _ x⟩
-  have hne : ρ ⟨ℓ, mem_sup_left hℓL⟩ * ρ ⟨ℓ', mem_sup_right hℓ'L⟩ ≠
-      ρ ⟨ℓ', mem_sup_right hℓ'L⟩ * ρ ⟨ℓ, mem_sup_left hℓL⟩ := by
+  have hne : ρ ⟨ℓ, Subgroup.mem_sup_left hℓL⟩ * ρ ⟨ℓ', Subgroup.mem_sup_right hℓ'L⟩ ≠
+      ρ ⟨ℓ', Subgroup.mem_sup_right hℓ'L⟩ * ρ ⟨ℓ, Subgroup.mem_sup_left hℓL⟩ := by
     intro h
     have h0 := congrArg (fun e => ((e ⟨S.cl (g * S.z * g⁻¹), cl_mem_Ut _⟩ :
       Ut S g (S.Lbar g ⊔ S.Lbar ((k : G) * g))) : S.Qt)) h
     simp only [mul_apply_eq_comp, hρ] at h0
     rw [hℓ'a, map_add, X.apply_cl_a_of_mem_Lbar hℓL, X.apply_cl_b_eq hLO hℓL hℓ,
-      hℓ'a, ← add_assoc, vec_add_self, zero_add] at h0
+      hℓ'a, ← add_assoc, f2_add_self, zero_add] at h0
     have h2 : S.cl (g * S.z * g⁻¹) = 0 := by
       calc S.cl (g * S.z * g⁻¹) = S.cl (g * S.z * g⁻¹) +
             S.cl ((k : G) * g * S.z * ((k : G) * g)⁻¹) -
             S.cl ((k : G) * g * S.z * ((k : G) * g)⁻¹) := (add_sub_cancel_right _ _).symm
         _ = 0 := by rw [← h0, sub_self]
-    exact cl_conj_z_ne_zero S X.hyp4.conj_mem X.hyp4.conj_ne h2
+    exact Setting.cl_conj_z_ne_zero S X.hyp4.conj_mem X.hyp4.conj_ne h2
   have hker : ρ.ker = O.subgroupOf (S.Lbar g ⊔ S.Lbar ((k : G) * g)) := by
     ext x
     rw [MonoidHom.mem_ker, hρ1, mem_subgroupOf]

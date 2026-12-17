@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.StandardType.GGAutKLemmaXi
 public import CFSG.LocalAnalysis.StandardType.GGStructSOneCompHolds
 public import CFSG.LocalAnalysis.StandardType.GGSummandStructAbstract
 public import CFSG.LocalAnalysis.StandardType.GGSixAutKFlatIVInputs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -45,7 +47,7 @@ theorem ggSummandStruct_of_O2 (hE : GGE0InnerDiagInput) (h1c : GGStructSOneComp)
       (ggM p B x L D J ⊓ Subgroup.centralizer {b}) :=
     ggIsSubnormal_of_normal (inf_le_inf_right _ Subgroup.le_normalizer) (ggStepTwo_inf_normal _ b)
   have hKN : IsSubnormal (K ⊓ ggM p B x L D J) (ggM p B x L D J ⊓ Subgroup.centralizer {b}) := by
-    have := ggIsSubnormal_inf hK.2.1 (ggM p B x L D J)
+    have := IsSubnormal.inf hK.2.1 (ggM p B x L D J)
     rwa [inf_comm (Subgroup.centralizer {b}) (ggM p B x L D J)] at this
   have hKNY : K ⊓ ggM p B x L D J ≤ ggM p B x L D J ⊓ Subgroup.centralizer {b} :=
     le_inf inf_le_right (inf_le_left.trans hK.1)
@@ -56,7 +58,7 @@ theorem ggSummandStruct_of_O2 (hE : GGE0InnerDiagInput) (h1c : GGStructSOneComp)
       · exact (ggFalse_of_Xi hchar hp hp2 hfusE hE0el (le_of_eq hE0card.symm) hXi).elim
     exact le_bot_iff.mp ((pCoreOf_le_of_isSubnormal 2 hKN).trans hY.le)
   have hbBs : Subgroup.zpowers b ≤ Bs := (Subgroup.zpowers_le).mpr hb
-  have hAel : IsElemAbelian p (Subgroup.zpowers b) := isElemAbelian_zpowers_of_mem hBsEl hb
+  have hAel : IsElemAbelian p (Subgroup.zpowers b) := LocalAnalysis.GLTheoremA.isElemAbelian_zpowers_of_mem hBsEl hb
   have hAN : Subgroup.zpowers b ≤ Subgroup.normalizer (ggG0 p B x L D J : Set G) :=
     hbBs.trans hBsN
   have hmkA : LargeEvenMarking ↥(ggG0 p B x L D J) (fun _ _ _ I _ θ => ∀ a ∈ Subgroup.zpowers b,
@@ -64,7 +66,7 @@ theorem ggSummandStruct_of_O2 (hE : GGE0InnerDiagInput) (h1c : GGStructSOneComp)
     largeEvenMarking_mono (fun _ _ _ _ _ _ h a ha => h a (hbBs ha)) hmk
   have hcent : Subgroup.centralizer ((Subgroup.zpowers b : Subgroup G) : Set G) ⊓
       ggG0 p B x L D J = ggG0 p B x L D J ⊓ Subgroup.centralizer {b} := by
-    rw [centralizer_zpowers_eq, inf_comm]
+    rw [centralizer_zpowers', inf_comm]
   refine ⟨hO2, ?_, ?_⟩
   ·
     intro P hPKM hPP
@@ -80,7 +82,7 @@ theorem ggSummandStruct_of_O2 (hE : GGE0InnerDiagInput) (h1c : GGStructSOneComp)
   ·
     rintro S ⟨hSc, hSN⟩
     have hE0S := hE G p B Bs x L D J t n f ψ hctx s1 b hb hb1 m hm hEC S hSc
-    refine ⟨hSN, bot_le, ggIsSubnormal_of_le_of_le (ggIsSubnormal_trans hSc.2.1 hH₀Y) hSN hKNY,
+    refine ⟨hSN, bot_le, ggIsSubnormal_of_le_of_le (IsSubnormal.trans hSc.2.1 hH₀Y) hSN hKNY,
       commutator_self_eq_of_isQuasisimple hSc.2.2, hE0S.1, ?_⟩
     intro _
     refine ⟨ggQuasisimple_quot_bot hSc.2.2, ?_⟩
@@ -120,7 +122,7 @@ theorem ggHypRestIIIFlat_of_summandStruct {G : Type} [Group G] [Finite G] {p : �
   have hnorm : D.map (MulAut.conj m⁻¹).toMonoidHom ≤ Subgroup.normalizer (K : Set G) :=
     ggLemmaThreeThirteenInput_holds G p hp hp2 (Subgroup.centralizer {b})
       (ggM p B x L D J ⊓ Subgroup.centralizer {b}) _
-      (ggStepTwo_kGroup_of_ne_top hctx.1.2.2.1 (ggStepTwo_centralizer_ne_top hctx.1.2.1 hb1))
+      (ggStepTwo_kGroup_of_ne_top hctx.1.2.2.1 (centralizer_ne_top hctx.1.2.1 hb1))
       hE0el hE0card (hfusE.inf_in hEC) K hK (fun h => hKM (h.trans inf_le_left))
   have hEM : D.map (MulAut.conj m⁻¹).toMonoidHom ≤ ggM p B x L D J := hfusE.1
   have hH₀C : D.map (MulAut.conj m⁻¹).toMonoidHom ⊔ (K ⊓ ggM p B x L D J) ≤
@@ -138,7 +140,7 @@ theorem ggHypRestIIIFlat_of_summandStruct {G : Type} [Group G] [Finite G] {p : �
     have hle' : ggG0 p B x L D J ⊓ Subgroup.centralizer {b} ≤
         ggM p B x L D J ⊓ Subgroup.centralizer {b} :=
       inf_le_inf_right _ Subgroup.le_normalizer
-    exact ⟨hL₁.1.trans hle', ggIsSubnormal_trans hL₁.2.1
+    exact ⟨hL₁.1.trans hle', IsSubnormal.trans hL₁.2.1
       (ggIsSubnormal_of_normal hle' (ggStepTwo_inf_normal _ b)), hL₁.2.2⟩
   exact ggHypRestIIIFlat_of_ad (@h3 hN)
     (ggAutK_layer_ne_bot hL₁M hLK (hL₁M.1.trans inf_le_left) hH₀C

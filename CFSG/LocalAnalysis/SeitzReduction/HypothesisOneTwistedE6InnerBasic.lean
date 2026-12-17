@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneTwistedE6Rigidity
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneEInnerRoots
 public import CFSG.LocalAnalysis.SeitzReduction.HypothesisOneF4Inner
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -79,7 +80,7 @@ theorem twistHom_pinnedX_eq_of_charTwo
   obtain ⟨ε, hε, h⟩ := diagramMap_conj_pinnedX (K := K) t hα
   have hσ : Units.map (entrywiseHom σ) (pinnedX t.tag K α c) = pinnedX t.tag K α (σ c) :=
     Units.ext (entrywise_pinnedX σ α c)
-  rw [twistHom_apply, hσ, h, eq_one_of_mul_self_eq_one_of_two_eq_zero h2 hε, one_mul]
+  rw [twistHom_apply, hσ, h, eq_one_of_mul_self_eq_one_char_two h2 hε, one_mul]
 
 @[expose] def twistedE6TorusTuple (σ : K →+* K) (i : Fin TwistTag.E6.tag.rank) (u : Kˣ) :
     Fin TwistTag.E6.tag.rank → Kˣ :=
@@ -92,7 +93,7 @@ theorem rootChar_twistedE6TorusTuple (σ : K →+* K) (i : Fin TwistTag.E6.tag.r
       Units.map σ.toMonoidHom u ^ coPair TwistTag.E6.tag (TwistTag.E6.perm i) γ := by
   simp only [rootChar, twistedE6TorusTuple, mul_zpow, Finset.prod_mul_distrib, coPair,
     ← zpow_mul]
-  rw [prod_zpow_eq_zpow_sum, prod_zpow_eq_zpow_sum]
+  rw [StandardType.LayerCycCoroot.prod_zpow_eq_zpow_sum, StandardType.LayerCycCoroot.prod_zpow_eq_zpow_sum]
 
 theorem rootDiagUnit_twistedE6TorusTuple
     (σ : K →+* K) (i : Fin TwistTag.E6.tag.rank)
@@ -189,17 +190,6 @@ theorem zpow_mul_pow_zpow_ne_one {q : ℕ} (hq : 4 ≤ q) {ζ : Kˣ} (hζ : orde
     have := abs_le.2 hm
     linarith
 
-
-theorem coe_orbitH_of_card_two (σ : K →+* K) (a : Fin TwistTag.E6.foldedTag.rank)
-    (ha : (TwistTag.E6.orbit a).card = 2) (u : (orbitField TwistTag.E6 K σ a)ˣ) :
-    (orbitH TwistTag.E6 K σ a u : ModGL TwistTag.E6.tag K) =
-      torusElt TwistTag.E6.tag K (TwistTag.E6.orbitMin a)
-          (Units.map (orbitField TwistTag.E6 K σ a).subtype.toMonoidHom u) *
-        torusElt TwistTag.E6.tag K (TwistTag.E6.perm (TwistTag.E6.orbitMin a))
-          (Units.map (σ.comp (orbitField TwistTag.E6 K σ a).subtype).toMonoidHom u) := by
-  rw [coe_orbitH, ha, show List.range 2 = [0, 1] from rfl]
-  simp only [List.map_cons, List.map_nil, List.prod_cons, List.prod_nil, mul_one, pow_zero,
-    pow_one, Equiv.Perm.one_apply, RingHom.one_def, RingHom.id_comp]
 
 theorem coe_orbitH_of_card_one (σ : K →+* K) (a : Fin TwistTag.E6.foldedTag.rank)
     (ha : (TwistTag.E6.orbit a).card = 1) (u : (orbitField TwistTag.E6 K σ a)ˣ) :
@@ -299,5 +289,31 @@ theorem exists_twistedE6Torus {f : ℕ} (hf : 2 ≤ f) [Finite K] (hK : Nat.card
   · rw [rootChar_twistedE6TorusTuple, hσζ]
     exact zpow_mul_pow_zpow_ne_one hq hζ (abs_coPair_le_two_E6 hργ _)
       (abs_coPair_le_two_E6 hργ _) hργi
+
+end CFSG.SeitzReduction
+
+end
+
+namespace CFSG.SeitzReduction
+open Subgroup
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+variable {K : Type} [Field K]
+
+public theorem twistHom_mem_rootSpan_of_perm [CharP K 2] (σ : K →+* K)
+    {S S' : Set (Fin TwistTag.E6.tag.rank → ℤ)} (hS : ∀ β ∈ S, IsRoot TwistTag.E6.tag β)
+    (hSS' : ∀ β ∈ S, permLattice TwistTag.E6.perm β ∈ S') {z : ModGL TwistTag.E6.tag K}
+    (hz : z ∈ rootSpan TwistTag.E6.tag K S) :
+    twistHom TwistTag.E6 K σ z ∈ rootSpan TwistTag.E6.tag K S' := by
+  have hle : rootSpan TwistTag.E6.tag K S ≤
+      (rootSpan TwistTag.E6.tag K S').comap (twistHom TwistTag.E6 K σ) := by
+    refine iSup₂_le fun β hβ => (Subgroup.closure_le _).2 ?_
+    rintro _ ⟨c, rfl⟩
+    rw [SetLike.mem_coe, Subgroup.mem_comap,
+      twistHom_pinnedX_eq_of_charTwo (CharP.cast_eq_zero K 2) σ (hS β hβ)]
+    exact (le_iSup₂_of_le _ (hSS' β hβ) le_rfl :
+      rootSubgroup TwistTag.E6.tag K _ ≤ rootSpan TwistTag.E6.tag K S')
+      (Subgroup.subset_closure ⟨σ c, rfl⟩)
+  exact hle hz
 
 end CFSG.SeitzReduction

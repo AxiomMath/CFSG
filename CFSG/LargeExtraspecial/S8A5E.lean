@@ -47,18 +47,11 @@ variable {M A N : Subgroup Γ} {t x : Γ} (P : PairData M A N t x)
 include P
 
 omit P in
-theorem comm_zpowers {z z' : Γ} (hz : z ∈ zpowers t) (hz' : z' ∈ zpowers t) :
-    z * z' = z' * z := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hz
-  obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hz'
-  exact ((Commute.refl t).zpow_zpow k j).eq
-
-omit P in
 theorem F₁_eq : CFSG.CGT.Timmesfeld75.conjSubgroup x A ⊓ normalizer (A : Set Γ) =
     CFSG.CGT.Timmesfeld75.conjSubgroup x
       (A ⊓ normalizer (CFSG.CGT.Timmesfeld75.conjSubgroup x⁻¹ A : Set Γ)) := by
   ext b
-  rw [conjSubgroup_inf, mem_inf, mem_inf]
+  rw [RankThree.GF2n.conjSubgroup_inf, mem_inf, mem_inf]
   refine and_congr_right fun _ => ?_
   rw [mem_conjSubgroup]
   constructor

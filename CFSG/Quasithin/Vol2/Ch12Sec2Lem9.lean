@@ -267,41 +267,28 @@ section Main
 
 variable {G : Type} [Group G] [Finite G] {T L V : Subgroup G}
 
-omit [Finite G] in
-theorem omegaOneCenter_le_self' (T : Subgroup G) : quasithinOmegaOneCenter T ≤ T :=
-  (Subgroup.closure_le _).mpr fun _ hz => hz.1.1
-
-omit [Finite G] in
-theorem le_centralizer_omegaOneCenter' (T : Subgroup G) :
-    T ≤ Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) :=
-  Subgroup.le_centralizer_iff.mp ((Subgroup.closure_le _).mpr fun _ hz => hz.1.2)
-
 theorem stmt12_2_9_one (h331 : Stmt3_3_1) (hH : Hyp1223 G T L V)
     (hZL : quasithinOmegaOneCenter T ⊓ Subgroup.centralizer (L : Set G) ≠ ⊥) :
     Subgroup.centralizer (quasithinOmegaOneCenter T : Set G) ≤
       Subgroup.normalizer (L : Set G) := by
   set Z := quasithinOmegaOneCenter T with hZ
   set X := Z ⊓ Subgroup.centralizer (L : Set G) with hX
-  have hXp : IsPGroup 2 X := hH.sylow.1.to_le (inf_le_left.trans (omegaOneCenter_le_self' T))
+  have hXp : IsPGroup 2 X := hH.sylow.1.to_le (inf_le_left.trans (quasithinOmegaOneCenter_le_self T))
   obtain ⟨⟨-, -, huniq⟩, -⟩ :=
     (h331 G T hH.simple hH.nonabelian hH.qtke hH.sylow).2 L hH.maximal hH.quasisimple
   rw [hH.conjClosure_eq] at huniq
-  obtain ⟨N, hNmax, hNle⟩ := exists_maxTwoLocal_ge (L := Subgroup.normalizer (X : Set G))
+  obtain ⟨N, hNmax, hNle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (L := Subgroup.normalizer (X : Set G))
     ⟨X, hZL, hXp, rfl⟩
   have hLX : L ≤ Subgroup.centralizer (X : Set G) := Subgroup.le_centralizer_iff.mp inf_le_right
   have hTX : T ≤ Subgroup.normalizer (X : Set G) := fun t ht =>
     mem_normalizer_inf_centralizer
-      (Subgroup.centralizer_le_normalizer _ (le_centralizer_omegaOneCenter' T ht))
+      (Subgroup.centralizer_le_normalizer _ (A5.T_le_centralizer_omegaOneCenter T ht))
       (hH.normalizes ht)
   have hLTN : L ⊔ T ≤ N := sup_le
     ((hLX.trans (Subgroup.centralizer_le_normalizer _)).trans hNle) (hTX.trans hNle)
   rw [← huniq N hNmax hLTN]
   exact (Subgroup.centralizer_le fun x hx => (inf_le_left : X ≤ Z) hx).trans
     ((Subgroup.centralizer_le_normalizer _).trans hNle)
-
-omit [Finite G] in
-private theorem pCoreOf_subgroupOf_self (L : Subgroup G) :
-    (pCoreOf 2 L).subgroupOf L = CFSG.pCore 2 ↥L := CFSG.openPCoreOf_subgroupOf 2 L
 
 theorem stmt12_2_9_two
     (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2)
@@ -352,7 +339,7 @@ theorem stmt12_2_9_two
       exact Subgroup.le_normalizer_iff_commutator_le_right.mp hJL
     have hq' : CFSG.IsQuasisimple (↥L ⧸ (pCoreOf 2 L).subgroupOf L) :=
       CFSG.LocalCores.isQuasisimple_of_mulEquiv
-        (QuotientGroup.quotientMulEquivOfEq (pCoreOf_subgroupOf_self L).symm) hH.quasisimple
+        (QuotientGroup.quotientMulEquivOfEq (subgroupOf_pCoreOf_eq L).symm) hH.quasisimple
     have hD := commutator_le_pCoreOf_of_solvable hq' hLJL
       (Subgroup.normalizer_commutator_ge_left L (thompsonJ T)) hsolv
     have hJQ : ⁅thompsonJ T, L⁆ ≤ pCoreOf 2 L :=

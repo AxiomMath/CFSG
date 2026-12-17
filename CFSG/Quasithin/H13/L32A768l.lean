@@ -6,6 +6,10 @@ public import CFSG.Quasithin.H13.L32A768d
 public import CFSG.Quasithin.H13.L32A768f
 public import CFSG.Quasithin.H13.L32A768h
 public import CFSG.Quasithin.H13.L32AKG1468b
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -31,7 +35,7 @@ theorem not_comm_le_centralizer_kz (h13314 : A6.Stmt13_3_14) :
   obtain ⟨x, hx⟩ := hβs (Multiplicative.ofAdd ![1, 0])
   have hx0 : Multiplicative.toAdd (β x) ≠ 0 := by
     rw [hx, toAdd_ofAdd]
-    exact f4_e1_ne
+    exact CFSG.Quasithin.H13.L32A.e0_ne_zero
   have hkU : ∀ y : ↥(fsuU T V), (k : G) * y * (k : G)⁻¹ ∈ fsuU T V := fun y =>
     (Subgroup.mem_normalizer_iff.mp (C.H_le_normalizer_U (hKH k.2)) y).mp y.2
   set kx : ↥(fsuU T V) := ⟨_, hkU x⟩ with hkx
@@ -51,7 +55,7 @@ theorem not_comm_le_centralizer_kz (h13314 : A6.Stmt13_3_14) :
   have hyO : (y : G) ∈ pCoreOf 2 (kz T V) := by
     have hle : kz T V ⊓ fsuU T V ≤ pCoreOf 2 (kz T V) :=
       le_pCoreOf_of_le_normalizer 2 inf_le_left
-        (fun g hg => mem_normalizer_inf_of_mem (Subgroup.le_normalizer hg)
+        (fun g hg => mem_normalizer_inf_of (Subgroup.le_normalizer hg)
           (C.H_le_normalizer_U (hKH hg)))
         (hUp.to_le inf_le_right)
     exact hle (Subgroup.mem_inf.mpr ⟨hyK, y.2⟩)
@@ -89,7 +93,7 @@ theorem mem_pCoreOf_of_central {u : G} (hu2 : u ^ 2 = 1) {X : Subgroup G} (huX :
     rw [(hxc.zpow_right k).eq, mul_inv_cancel_right]
     exact Subgroup.zpow_mem_zpowers _ k
   have hp : IsPGroup 2 (Subgroup.zpowers u) := fun y =>
-    ⟨1, Subtype.ext (by simpa using (isElemAbelian_zpowers_of_pow hu2).2 y y.2)⟩
+    ⟨1, Subtype.ext (by simpa using (LocalAnalysis.GLTheoremA.idiag_elemAbelian_zpowers hu2).2 y y.2)⟩
   exact le_pCoreOf_of_le_normalizer 2 (Subgroup.zpowers_le.mpr huX) hN hp
     (Subgroup.mem_zpowers u)
 
@@ -134,7 +138,7 @@ theorem charTwo_centralizer (h13314 : A6.Stmt13_3_14) {z : G} (hzV1 : z ∈ fsuV
       push Not at hne
       exact haU0 (C.mem_u0_of_centralizer_kz h13314 haU hne)
     obtain ⟨w, hwO, hwa⟩ := hnc
-    have h1 := C.comm_Q (pCoreOf_kz_le hwO) haU
+    have h1 := C.comm_Q (pCoreOf_kz_le_QH hwO) haU
     have h2 : a * w * a⁻¹ * w⁻¹ ∈ fsuV1 T V := by
       have := inv_mem h1
       rwa [show (w * a * w⁻¹ * a⁻¹)⁻¹ = a * w * a⁻¹ * w⁻¹ by group] at this
@@ -185,7 +189,7 @@ theorem hypC23_centralizer (hHM : quasithinIsMaxTwoLocal (hz T V)) {u : G} (hu :
   · rw [hNR, inf_comm, ← hyU]
   · refine iSup_le fun P => iSup_le fun hPR => iSup_le fun hP1 => iSup_le fun hPc => ?_
     have hHP : hz T V ≤ Subgroup.normalizer (P : Set G) :=
-      hHR.trans (normalizer_le_normalizer_of_characteristic hPR hPc)
+      hHR.trans (CFSG.normalizer_le_normalizer_of_characteristic_subgroupOf hPR hPc)
     rw [hmax P hP1 ((pCoreOf_isPGroup 2 _).to_le hPR) hHP, inf_comm]
   · have hcc : conjClosure R (hz T V ⊓ Subgroup.centralizer ({u} : Set G)) = R :=
       le_antisymm (conjClosure_le fun g hg r hr =>

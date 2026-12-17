@@ -55,8 +55,8 @@ theorem exists_perm_four_of_wv (c : Ctx p f Ω W) (hTT : Star3T.IsTT (muDelta Ω
   have hvK : v ∈ K₂ ⊓ W := ⟨hR₂K.1 hv.1, hv.2⟩
   obtain ⟨z₁, hz₁⟩ := hΩ.exists_uniqueInvolution hp hq hK₁
   obtain ⟨z₂, hz₂⟩ := hΩ.exists_uniqueInvolution hp hq hK₂
-  have hw2 : w * w = z₁ := sq_eq_involution_of_orderOf_four hz₁ hwK.1 hw4
-  have hv2 : v * v = z₂ := sq_eq_involution_of_orderOf_four hz₂ hvK.1 hv4
+  have hw2 : w * w = z₁ := Uniform.U4.mul_self_eq_of_orderOf_four hz₁ hwK.1 hw4
+  have hv2 : v * v = z₂ := Uniform.U4.mul_self_eq_of_orderOf_four hz₂ hvK.1 hv4
   have f1 : r₁ * w * r₁⁻¹ = w⁻¹ := c.conj_inv ρ₁ hwK
   have f2 : r₁ * v * r₁⁻¹ = v := by
     rw [mul_inv_eq_iff_eq_mul]

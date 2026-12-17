@@ -9,9 +9,7 @@ public import CFSG.Milestones.ASVolI.F4Native
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
 public import CFSG.CharacterTheory.Semidihedral.Local.FourQuaternionAutomorphisms
-public import CFSG.ClassicalGroups
 public import CFSG.GH74.GLS.Bg.Statements
-public import CFSG.GH74.GLS.Defs
 public import CFSG.LieType.Simplicity.Classical
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpExclusion
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpWedge
@@ -25,7 +23,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InS2Gen
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellMotion
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Quasithin.Background.F6Basic
 public import CFSG.Quasithin.Recognition.CertTwoLocalPair
 public import CFSG.Quasithin.Recognition.CertU33Wreath
@@ -36,6 +33,8 @@ public import CFSG.Quasithin.Vol2.GoldschmidtF431TSStd
 public import CFSG.Quasithin.Vol2.GoldschmidtSec53FactsModF4
 public import CFSG.RankThree.PartOne.KC.EvenSymplecticFourRootAxisNormalizers
 public import CFSG.Sporadic.Schreier.J4SSylow
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 

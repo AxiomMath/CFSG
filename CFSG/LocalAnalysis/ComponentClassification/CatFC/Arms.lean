@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1SporNum
 public import CFSG.LocalAnalysis.ComponentInitial.LocalBMaximalPropagation
 public import CFSG.Fischer.Classification.Recognition.PSU6
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
 
 public section
 
@@ -50,7 +52,7 @@ theorem false_of_evenLie_fixedComponent
       LieModel X t n 2 f → Nat.card X ≠ sporOrder s) : False := by
   by_cases hin : σ ∈ (MulAut.conj : S →* MulAut S).range
   · obtain ⟨u, hu⟩ := hin
-    have hκ := mulAut_conj_injective_of_simple hna
+    have hκ := conj_injective_of_simple hna
     have hu2 : orderOf u = 2 := by
       rw [← orderOf_injective _ hκ u, hu]
       exact hσ
@@ -64,14 +66,14 @@ theorem false_of_evenLie_fixedComponent
     let φ := MulEquiv.subgroupCongr hfix
     exact hEI S heven u hu2 (D.map φ.toMonoidHom) (CFSG.LocalCores.isComponent_map_mulEquiv φ hD)
   · have hP : IsPComponent 2 D :=
-      CFSG.LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hD
+      GH74.E2.isPComponent_two_of_component hD
     have hZD : Open.fusionZStar ↥D = center ↥D :=
       fusionZStar_eq_center_of_quasisimple hD.1 (pPrimeCore_ne_top_of_isPComponent hP)
     let e : ↥D ⧸ Open.fusionZStar ↥D ≃* ↥D ⧸ center ↥D := QuotientGroup.quotientMulEquivOfEq hZD
     obtain ⟨τ, n, f, hadm, hmod⟩ := heven
     rcases hEO S τ n f hadm hmod σ hσ hin D hP with
       ⟨τ', n', f', hadm', hmod'⟩ | hA | hU
-    · exact hne2 hadm' (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hmod') hc
+    · exact hne2 hadm' (LieModel.of_mulEquiv e hmod') hc
     · obtain ⟨eA⟩ := hA
       have h360 : Nat.card (↥D ⧸ center ↥D) = 360 := by
         rw [Nat.card_congr (e.symm.trans eA).toEquiv, nat_card_alternatingGroup, Nat.card_fin]
@@ -82,7 +84,7 @@ theorem false_of_evenLie_fixedComponent
     · have hadm3 : StatedLieAdmissible .PSU 3 3 1 :=
         ⟨Nat.prime_three, le_rfl, le_rfl, by decide⟩
       obtain ⟨-, h1, h2⟩ :=
-        hO _ .PSU 3 3 1 hadm3 (CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e hU)
+        hO _ .PSU 3 3 1 hadm3 (LieModel.of_mulEquiv e hU)
       rw [hc] at h1 h2
       exact not_oddLieOrder_sporOrder s ⟨.PSU, 3, 3, 1, Nat.prime_three, by norm_num, hadm3, h1, h2⟩
 

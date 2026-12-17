@@ -144,7 +144,7 @@ theorem fifteen_seven_prime (D : Data G) {V₀ V L : Subgroup G}
   intro hvA
   have hL : barSub V₀ V hV L ≠ ⊥ := s15_Seven_barSub_ne_bot_of_ne_one h.hyp125 hV hw hw1
   have hind := sSupIndep_wStarConj D h hV hL
-  obtain ⟨a, haA, haE⟩ := (IsConcreteLE.lt_iff_le_and_exists.1 hEA).2
+  obtain ⟨a, haA, haE⟩ := (lt_iff_le_and_exists_mem_notMem.1 hEA).2
   have hstabB : ∀ e ∈ A, (wStar D.M V₀ V hV L).map e.toMonoidHom = wStar D.M V₀ V hV L →
       e ∈ B := by
     intro e he hmap
@@ -182,7 +182,7 @@ theorem fifteen_seven (D : Data G) {V₀ V L : Subgroup G}
         x u ∈ wStar D.M V₀ V hV L :=
       fun x hx u hu => ((Subgroup.mem_inf.1 hx).2 u).2 hu
     obtain ⟨w, hw, hw1, hwB⟩ := s15_Lin_exists_ne_one_mem_fixV hP
-      (s15_Infra_vtil_sq_eq_one _ V hV) hW0 hinv
+      (s15_LP_vtil_sq_eq_one _ V hV) hW0 hinv
     have key := fifteen_seven_prime D h hV hAM rfl hBE hEA hw hw1 hwB
     have hfix : fixV E = fixV A := hAfix E hEA.le (by rw [hEq]; exact Nat.one_lt_two)
     exact key.2 (hfix ▸ key.1)

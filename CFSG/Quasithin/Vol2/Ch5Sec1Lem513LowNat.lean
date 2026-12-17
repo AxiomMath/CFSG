@@ -9,6 +9,12 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.B1Basic
 public import CFSG.Quasithin.Background.G64RealizeSec
 public import CFSG.Quasithin.Vol2.Ch5ModulesFFGrp
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Combinatorics.SimpleGraph.IncMatrix
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -18,15 +24,6 @@ open CFSG.Open hiding StatedSL StatedSp
 open CFSG.Blueprint CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank
 open CFSG.Quasithin.SL2Model CFSG.Quasithin.G1
 open scoped MatrixGroups
-
-theorem card_fixed_mulVec_le {F : Type} [Field F] [Finite F] {M : Matrix (Fin 2) (Fin 2) F}
-    (hM : M ≠ 1) : Nat.card {w : Fin 2 → F // M.mulVec w = w} ≤ Nat.card F :=
-  CFSG.Open.StatedAPI.card_mulVec_fixed_le hM
-
-theorem card_eq_card_range_mul_card_ker {C Q : Type*} [Group C] [Group Q] [Finite C]
-    (f : C →* Q) : Nat.card C = Nat.card f.range * Nat.card f.ker := by
-  rw [← Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv,
-    ← Subgroup.card_eq_card_quotient_mul_card_subgroup]
 
 theorem card_natSec (F : Type) [Field F] [Finite F] (d : ℕ) :
     Nat.card (↥(FFModel.nat (StatedSL d F)).sec ⧸
@@ -46,7 +43,7 @@ variable {V : Type} [CommGroup V] [Finite V]
 theorem card_sec_of_binaryNaturalSL {H : Subgroup (MulAut V)} {U Z : Subgroup V} {d a : ℕ}
     (h : BinaryNaturalSL H U Z d a) : Nat.card U = (2 ^ a) ^ d * Nat.card Z := by
   obtain ⟨F, _, _, hF, π, -, hZU, -, -, -, -, -, β, hβs, hβk, -⟩ := h
-  have h1 := card_eq_card_range_mul_card_ker β
+  have h1 := card_le_card_mul_of_hom β
   rw [MonoidHom.range_eq_top.mpr hβs, Subgroup.card_top] at h1
   have hk : β.ker = Z.subgroupOf U := by
     ext u
@@ -120,12 +117,12 @@ theorem card_le_of_fixed_natural {K : Subgroup (MulAut V)} {U Z : Subgroup V} {n
       rw [hg q₁, hg q₂, h12]
     calc Nat.card f.range ≤ Nat.card {w : Fin 2 → F // M.mulVec w = w} :=
           Nat.card_le_card_of_injective g hginj
-      _ ≤ Nat.card F := card_fixed_mulVec_le hM1
+      _ ≤ Nat.card F := card_fixed_le hM1
       _ = 2 ^ n := hF
   have hZC : Nat.card ↥(Z.subgroupOf C) = Nat.card ↥(C ⊓ Z) := by
     rw [← Subgroup.card_map_of_injective C.subtype_injective, Subgroup.subgroupOf_map_subtype,
       inf_comm]
-  calc Nat.card C = Nat.card f.range * Nat.card f.ker := card_eq_card_range_mul_card_ker f
+  calc Nat.card C = Nat.card f.range * Nat.card f.ker := card_le_card_mul_of_hom f
     _ ≤ 2 ^ n * Nat.card ↥(C ⊓ Z) := by
       rw [hker, hZC]
       exact Nat.mul_le_mul_right _ hrange
@@ -133,7 +130,7 @@ theorem card_le_of_fixed_natural {K : Subgroup (MulAut V)} {U Z : Subgroup V} {n
 theorem inv_mul_e12_mul_mem_Rg {F : Type} [Field F] (k : SL(2, F)) (hk : k.1 1 0 = 0) (c : F) :
     k⁻¹ * e12 c * k ∈ Rg F := by
   have hdet : k.1 0 0 * k.1 1 1 = 1 := by
-    have := det_eq_one' k
+    have := entries_det k
     rw [hk, mul_zero, sub_zero] at this
     exact this
   refine mem_Rg.2 ⟨c * k.1 1 1 ^ 2, ?_⟩
@@ -155,11 +152,6 @@ theorem apply_comm_eq_of_sq {a : MulAut V} (hV : ∀ v : V, v ^ 2 = 1) (ha : a ^
     _ = v * (a v)⁻¹ := by rw [haa]
     _ = (a v * v⁻¹)⁻¹ := by rw [mul_inv_rev, inv_inv]
     _ = a v * v⁻¹ := hinv2 _
-
-omit [Finite V] in
-theorem mem_fixV_zpowers_iff {a : MulAut V} {w : V} :
-    w ∈ fixV (Subgroup.zpowers a) ↔ a w = w :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
 
 omit [Finite V] in
 theorem binaryNaturalSL_of_equivariant {K : Subgroup (MulAut V)} {F : Type} [Field F] [Finite F]
@@ -317,7 +309,7 @@ theorem nat_sum_of_nat_nat {K A : Subgroup (MulAut V)} {I : Subgroup V} {n : ℕ
     intro a ha ha1
     have haK := hAK ha
     have hfa : ∀ c ∈ fixV (Subgroup.zpowers a), a c = c := fun c hc =>
-      mem_fixV_zpowers_iff.1 hc
+      Vol2.Ch10.SecB.KL7.mem_fixV_zp.1 hc
     have h1 := card_le_of_fixed_natural hQ haK ha1 le_top hfa
     have h2 := card_le_of_fixed_natural hI haK ha1
       (inf_le_right : fixV (Subgroup.zpowers a) ⊓ I ≤ I) (fun c hc => hfa c hc.1)
@@ -343,12 +335,12 @@ theorem nat_sum_of_nat_nat {K A : Subgroup (MulAut V)} {I : Subgroup V} {n : ℕ
     by_cases ha1 : a = 1
     · rw [ha1, MulAut.one_apply, mul_inv_cancel]
       exact (fixV A).one_mem
-    rw [hAa a ha ha1, mem_fixV_zpowers_iff]
+    rw [hAa a ha ha1, Vol2.Ch10.SecB.KL7.mem_fixV_zp]
     exact apply_comm_eq_of_sq hV (hA2.2 a ha) v
   obtain ⟨F, _, _, hF, πI, hπI⟩ := hI
-  have hchar : CharP F 2 := charP_two_of_card hF
+  have hchar : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF
   have hπIinj : Function.Injective πI :=
-    G64.RealizesVia.injective_of_faithful' (FFModel.nat_faithful _) hπI
+    FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπI
   set eS := specialLinearGroupEquivStatedSL 2 F
   let σ₀ : SL(2, F) →* ↥K := πI.comp eS.toMonoidHom
   have hσ₀inj : Function.Injective σ₀ := hπIinj.comp eS.injective
@@ -361,11 +353,11 @@ theorem nat_sum_of_nat_nat {K A : Subgroup (MulAut V)} {I : Subgroup V} {n : ℕ
   have hBp : IsPGroup 2 B := IsPGroup.of_card hBc
   have hBidx : ¬ 2 ∣ B.index := by
     have h1 := B.card_mul_index
-    rw [hBc, card_SL2, hF] at h1
+    rw [hBc, card_specialLinear_two, hF] at h1
     have h2 : B.index = (2 ^ n) ^ 2 - 1 :=
       Nat.eq_of_mul_eq_mul_left (by positivity) h1
     rw [h2]
-    exact (odd_two_pow_pow_sub_one hn (by norm_num)).not_two_dvd_nat
+    exact (odd_pow_sub_one_two_pow hn (by norm_num)).not_two_dvd_nat
   obtain ⟨g₀, hg₀⟩ := MulAction.exists_smul_eq SL(2, F)
     ((Rg_isPGroup (F := F)).toSylow Rg_index_odd) (hBp.toSylow hBidx)
   have hBR : B = (Rg F).map (MulAut.conj g₀).toMonoidHom := by

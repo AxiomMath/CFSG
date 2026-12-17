@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBF4TwoTorus
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcBasic
 public import CFSG.LieType.Steinberg.Adjoint.Pairs
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -17,17 +18,6 @@ namespace TableBExcTwo
 section Roots
 
 variable {τ : Tag}
-
-theorem iform_self_eq_two_of_isRoot (hsym : ∀ i, τ.symmetrizer i i = 1)
-    {γ : Fin τ.rank → ℤ} (hγ : IsRoot τ γ) : iform γ γ = 2 := by
-  obtain ⟨j, hj⟩ := iform_self_of_isRoot hγ
-  rw [hj, hsym j, mul_one]
-
-theorem iform_neg_left' (x y : Fin τ.rank → ℤ) : iform (-x) y = -iform x y := by
-  rw [← neg_one_zsmul x, iform_smul_left, neg_one_mul]
-
-theorem iform_neg_right' (x y : Fin τ.rank → ℤ) : iform x (-y) = -iform x y := by
-  rw [← neg_one_zsmul y, iform_smul_right, neg_one_mul]
 
 theorem not_isRoot_nsmul_add_nsmul_of_orth (hsym : ∀ i, τ.symmetrizer i i = 1)
     {v w : Fin τ.rank → ℤ} (hv : IsRoot τ v) (hw : IsRoot τ w) (hvw : iform v w = 0) {a b : ℕ}
@@ -48,7 +38,7 @@ theorem ne_and_ne_neg_of_orth (hsym : ∀ i, τ.symmetrizer i i = 1) {v w : Fin 
     rw [h2] at hvw
     exact absurd hvw (by norm_num)
   · rintro rfl
-    rw [iform_neg_left', h2] at hvw
+    rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, h2] at hvw
     exact absurd hvw (by norm_num)
 
 end Roots
@@ -87,15 +77,15 @@ theorem commute_orthGen (F : OrthFrame τ d) {i j : Fin (d + 1)} (hij : i ≠ j)
   rcases hx with ⟨c, rfl⟩ | ⟨c, rfl⟩ <;> rcases hy with ⟨e, rfl⟩ | ⟨e, rfl⟩
   · exact commute_pinnedX_of_iform_eq_zero K F.symm_one hi hj h0 c e
   · exact commute_pinnedX_of_iform_eq_zero K F.symm_one hi (IsRoot.neg hj)
-      (by rw [iform_neg_right', h0, neg_zero]) c e
+      (by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, h0, neg_zero]) c e
   · exact commute_pinnedX_of_iform_eq_zero K F.symm_one (IsRoot.neg hi) hj
-      (by rw [iform_neg_left', h0, neg_zero]) c e
+      (by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, h0, neg_zero]) c e
   · exact commute_pinnedX_of_iform_eq_zero K F.symm_one (IsRoot.neg hi) (IsRoot.neg hj)
-      (by rw [iform_neg_left', iform_neg_right', h0, neg_zero, neg_zero]) c e
+      (by rw [HardMathSupport.Timmesfeld.CrossChar.iform_neg_fst, HardMathSupport.Timmesfeld.CrossChar.iform_neg_snd, h0, neg_zero, neg_zero]) c e
 
 theorem range_rootSL2_frame (F : OrthFrame τ d) (i : Fin (d + 1)) :
     (rootSL2 τ K (F.root i)).range = Subgroup.closure (orthGen K F i) := by
-  rw [CFSG.RankThree.Chevalley.range_rootSL2_of_isRoot (F.isRoot i), rootSubgroup,
+  rw [ComponentClassification.ExcSelector.range_rootSL2_eq (F.isRoot i), rootSubgroup,
     rootSubgroup, ← Subgroup.closure_union]
 
 theorem commute_rootSL2 (F : OrthFrame τ d) {i j : Fin (d + 1)} (hij : i ≠ j) (A B : SL2 K) :
@@ -204,9 +194,6 @@ theorem reflHom_ofAdd (i : Fin d) (v : Fin d → ZMod 3) :
     rw [reflVec_apply_self]
     exact (ofAdd_neg (v j)).symm
   · rw [reflVec_apply_of_ne hji]
-
-theorem castSucc_ne_castSucc' {i j : Fin d} (h : i ≠ j) : i.castSucc ≠ j.castSucc := fun e =>
-  h (Fin.castSucc_injective _ e)
 
 end Reflections
 

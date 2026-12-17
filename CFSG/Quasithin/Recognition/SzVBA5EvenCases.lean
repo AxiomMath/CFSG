@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.SzVBA5EvenC
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -24,7 +25,7 @@ theorem false_of_caseA
       ∃ a ∈ conjClosure V G₂, a ∈ secCentr (pCoreOf 2 G₁) V ∧ w * a * w⁻¹ * a⁻¹ ≠ 1) :
     False := by
   obtain ⟨β, hβ, hβ1, hβnot⟩ := D.EV3
-  obtain ⟨w, hwW, hwQ⟩ := IsConcreteLE.not_le_iff_exists.mp hβnot
+  obtain ⟨w, hwW, hwQ⟩ := not_le_iff_exists_mem_notMem.mp hβnot
   have hw2 : w * w = 1 := by
     have := F7.isElemAbelian_pow_eq_one (D.Wβ_abel β hβ) hwW
     rwa [pow_two] at this
@@ -67,9 +68,9 @@ theorem false_of_caseB
     rwa [e] at this
   have hKN : G₁ ≤ Subgroup.normalizer ((⁅U₀, pCoreOf 2 G₁⁆ : Subgroup G) : Set G) := by
     intro g hg
-    refine mem_normalizer_of_conjSub_eq ?_
-    rw [← conjSub_commutator, F7.conjSub_eq_of_mem_normalizer (hG₁ hg),
-      F7.conjSub_eq_of_mem_normalizer (hQN hg)]
+    refine SBc13.mem_normalizer_of_conjSub_eq_self ?_
+    rw [← conjSub_commutator, OddAux.conjSub_eq_of_mem_normalizer' (hG₁ hg),
+      OddAux.conjSub_eq_of_mem_normalizer' (hQN hg)]
   obtain ⟨β₂, hβ₂, hβ₂1, -⟩ := D.EV3
   have hβ₂ne : β₂ ≠ γ₁ G₀ G₁ G₂ := hβ₂1
   have h01 : γ₁ G₀ G₁ G₂ ∈ nbrs (γ₀ G₀ G₁ G₂) := adj_γ₀_γ₁
@@ -81,7 +82,7 @@ theorem false_of_caseB
   have hKbot : ⁅U₀, pCoreOf 2 G₁⁆ = ⊥ := by
     set K := ⁅U₀, pCoreOf 2 G₁⁆ with hKdef
     have h1 : K ≤ Zv z β₂ := by
-      have h2 : conjSub (g : G) K = K := F7.conjSub_eq_of_mem_normalizer (hKN hgG₁)
+      have h2 : conjSub (g : G) K = K := OddAux.conjSub_eq_of_mem_normalizer' (hKN hgG₁)
       have h3 : conjSub (g : G) K ≤ conjSub (g : G) (Subgroup.zpowers z) := conjSub_mono _ hK
       rw [h2, ← Zv_smul_γ₁ (G₂_le_normalizer_zpowers D.hC) g] at h3
       have hgβ' : g • γ₁ G₀ G₁ G₂ = β₂ := hgβ
@@ -111,7 +112,7 @@ theorem false_of_caseB
   have hVabel : IsElemAbelian 2 (conjClosure V G₂) := by
     have := D.Wβ_abel (γ₁ G₀ G₁ G₂) adj_γ₀_γ₁
     rwa [Vv_γ₁ h₂ hN] at this
-  have hU₀abel : IsElemAbelian 2 U₀ := F7.isElemAbelian_mono hVabel inf_le_right
+  have hU₀abel : IsElemAbelian 2 U₀ := RankThree.PartTwo.Sec5.isElemAbelian_of_le hVabel inf_le_right
   obtain ⟨s, hsU, hsV, hsG₁⟩ := hL2b hG₁ hVU₀ hQcent hU₀abel hs₀U hs₀V hs₀
   obtain ⟨y, hyω, hyC⟩ : ∃ y ∈ Vv V ω, y ∉ Subgroup.centralizer (V : Set G) := by
     by_contra hcon

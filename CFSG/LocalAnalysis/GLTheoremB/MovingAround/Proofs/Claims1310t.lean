@@ -8,6 +8,10 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwCompGen
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwA2Conj
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoIn
 public import CFSG.HardMathSupport.Lang.E6Descent.CenterE6
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs_3
 
 public section
 
@@ -15,8 +19,8 @@ namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Claims1310t
 
 open CFSG.Open CFSG.LocalAnalysis.GLTheoremB
 open CFSG.LieType.Chevalley CFSG.LieType.Seitz
-open CFSG.HardMathSupport.Dickson.I271 (actPre autImage actHom mem_actPre actHom_mk coe_normalizerMonoidHom
-  actPre_le_left centreOf isElemAbelian_actPre eq_top_of_sup_center_eq_top pRank_actPre)
+open CFSG.HardMathSupport.Dickson.I271 (actPre autImage actHom mem_actPre actHom_mk actPre_le_left
+  centreOf isElemAbelian_actPre eq_top_of_sup_center_eq_top pRank_actPre)
 open CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54Ns (gammaPrimeIn)
 open CFSG.HardMathSupport.Solomon.LocalBalance (barOf)
 open CFSG.HardMathSupport.Solomon.Coordinator.ChevQ (IsTwoPow)
@@ -25,23 +29,6 @@ open CFSG.ComponentClassification.TBLit (GriessMultipliersAllModels)
 set_option linter.unusedSectionVars false
 
 section Tools
-
-theorem center_ne_bot_of_mulEquiv {P Q : Type*} [Group P] [Group Q] (e : P ≃* Q)
-    (h : Subgroup.center P ≠ ⊥) : Subgroup.center Q ≠ ⊥ := by
-  intro hQ
-  apply h
-  rw [eq_bot_iff]
-  intro z hz
-  have hz' : e z ∈ Subgroup.center Q := by
-    rw [Subgroup.mem_center_iff] at hz ⊢
-    intro y
-    have h1 := hz (e.symm y)
-    calc y * e z = e (e.symm y * z) := by rw [map_mul, MulEquiv.apply_symm_apply]
-      _ = e (z * e.symm y) := by rw [h1]
-      _ = e z * y := by rw [map_mul, MulEquiv.apply_symm_apply]
-  rw [hQ, Subgroup.mem_bot] at hz'
-  rw [Subgroup.mem_bot]
-  exact e.injective (hz'.trans (map_one e).symm)
 
 theorem closure_fixed_eq_top_of_seitzHyperGamma {S C : Type*} [Group S] [Group C] (e : S ≃* C) {p : ℕ}
     {E : Subgroup (MulAut C)} (h : seitzHyperGamma p E = ⊤) :
@@ -100,14 +87,14 @@ theorem le_gammaPrime_of_fixed_center_three {k : ℕ} {B K : Subgroup X} (hperf 
         QuotientGroup.eq.1 hfix.symm
       rw [centreOf]
       refine Subgroup.mem_map.2 ⟨_, hz, ?_⟩
-      simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv, coe_normalizerMonoidHom]
+      simp only [Subgroup.coe_subtype, Subgroup.coe_mul, Subgroup.coe_inv, CFSG.actN_mk_coe]
     have hcard := CFSG.ComponentClassification.AschbacherTheorem3.FourEight.card_le_of_conj_mem hconj
     have hQel : IsElemAbelian 3 (actPre B K P) := isElemAbelian_actPre P hBel
     have hCel : IsElemAbelian 3 (Subgroup.centralizer ({(x : X)} : Set X) ⊓ actPre B K P) :=
       hQel.mono inf_le_right
-    have hQc := CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoAux.card_eq_pow_pRank
+    have hQc := Claims1116.card_eq_pow_pRank'
       Nat.prime_three hQel
-    have hCc := CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoAux.card_eq_pow_pRank
+    have hCc := Claims1116.card_eq_pow_pRank'
       Nat.prime_three hCel
     have hrk : k ≤ CFSG.Open.pRank 3 (Subgroup.centralizer ({(x : X)} : Set X) ⊓ actPre B K P) := by
       have h1 := hFam P hP
@@ -359,13 +346,13 @@ theorem false_of_twE6Two (hX : Rank3CuResExcSeven)
         3 ^ (4 + CFSG.Open.pRank 3 (barX 3 (Cg u) B ⊓
           Subgroup.centralizer ((barX 3 (Cg u) Kc : Subgroup (↥(Cg u) ⧸ GLAPPrimeCore 3 ↥(Cg u))) :
             Set (↥(Cg u) ⧸ GLAPPrimeCore 3 ↥(Cg u))))) := by
-      rw [CFSG.HardMathSupport.Solomon.Coordinator.i224_card_sup hQD hQDbot, hQcard,
-        CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoAux.card_eq_pow_pRank hp hDel, pow_add]
+      rw [card_sup_of_comm hQD hQDbot, hQcard,
+        Claims1116.card_eq_pow_pRank' hp hDel, pow_add]
     have hQDN : Q ⊔ (barX 3 (Cg u) B ⊓
         Subgroup.centralizer ((barX 3 (Cg u) Kc : Subgroup (↥(Cg u) ⧸ GLAPPrimeCore 3 ↥(Cg u))) :
           Set (↥(Cg u) ⧸ GLAPPrimeCore 3 ↥(Cg u)))) ≤ Subgroup.normalizer (Ub : Set _) :=
       sup_le hQN fun y hy =>
-        CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoAux.mem_normalizer_of_mem_centralizer hUK
+        OddStandard.AltStdSmall4.mem_normalizer_of_mem_centralizer hUK
           (Subgroup.mem_inf.1 hy).2
     have hrk := CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Bal209TwoAux.le_glaTwoLocalRank_of_elemAb
       hp hU1 hU2 hQDN hQDel hQDc

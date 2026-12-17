@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3312KG
 public import CFSG.Quasithin.Background.A4Defs
 public import CFSG.LocalAnalysis.ComponentClassification.OuterAutomorphisms
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.EvenClassicalStrong
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -14,21 +16,6 @@ open CFSG.ComponentClassification.OuterAutomorphisms (inner inner_normal)
 open scoped Pointwise
 
 variable {Q : Type} [Group Q]
-
-theorem conj_map (d : MulAut Q) (x : Q) : MulAut.conj (d x) = d * MulAut.conj x * d⁻¹ := by
-  ext y
-  simp [MulAut.conj_apply, MulAut.mul_apply]
-
-theorem conj_injective (hZ : Subgroup.center Q = ⊥) :
-    Function.Injective (MulAut.conj : Q →* MulAut Q) := by
-  rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
-  intro x hx
-  rw [← hZ]
-  refine Subgroup.mem_center_iff.mpr fun y => ?_
-  have h := congrArg (fun e : MulAut Q => e y) (MonoidHom.mem_ker.mp hx)
-  simp only [MulAut.conj_apply, MulAut.one_apply] at h
-  calc y * x = x * y * x⁻¹ * x := by rw [h]
-    _ = x * y := by group
 
 theorem mem_normalizer_of_conj_mem {B : Subgroup Q} {t : Q}
     (h : MulAut.conj t ∈ MulAction.stabilizer (MulAut Q) B) :
@@ -63,10 +50,10 @@ theorem map_comap_conj {S : Subgroup (MulAut Q)} {d : MulAut Q}
   refine le_antisymm ?_ fun y hy => ⟨d⁻¹ y, ?_, by simp⟩
   · rintro _ ⟨x, hx, rfl⟩
     show MulAut.conj (d x) ∈ S
-    rw [conj_map]
+    rw [StandardType.conj_apply_mulAut]
     exact (Subgroup.mem_normalizer_iff.mp hd _).mp hx
   · show MulAut.conj (d⁻¹ y) ∈ S
-    rw [conj_map]
+    rw [StandardType.conj_apply_mulAut]
     have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hd) _).mp hy
     simpa using this
 
@@ -148,7 +135,7 @@ theorem le_of_le_normalizer_of_odd_index {X : Type*} [Group X] [Finite X] {T B :
     (hT : IsPGroup 2 T) (hTB : T ≤ Subgroup.normalizer (B : Set X)) (hB : ¬ 2 ∣ B.index) :
     T ≤ B := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 : B.relIndex (T ⊔ B) = B.relIndex T := A4.relIndex_sup_eq_of_le_normalizer' hTB
+  have h1 : B.relIndex (T ⊔ B) = B.relIndex T := relIndex_sup_of_le_normalizer_ctl hTB
   have h2 : B.relIndex T ∣ Nat.card T := Subgroup.relIndex_dvd_card B T
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hT
   have h3 : B.relIndex (T ⊔ B) ∣ B.index := Subgroup.relIndex_dvd_index_of_le le_sup_right
@@ -200,36 +187,5 @@ theorem card_of_isExt {X : Type} [Group X] {PV PY : ∀ (V : Type) [Group V], Pr
     Nat.card X = a * b := by
   obtain ⟨V, _, hPV, hPY⟩ := h
   rw [Subgroup.card_eq_card_quotient_mul_card_subgroup V, hY _ hPY, hV _ hPV, mul_comm]
-
-theorem center_eq_bot_of_isSimpleGroup {G : Type*} [Group G] [Finite G] [IsSimpleGroup G]
-    (h : ¬ (Nat.card G).Prime) : Subgroup.center G = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center G) with hZ | hZ
-  · exact hZ
-  · exfalso
-    have hnorm : ∀ x : G, (Subgroup.zpowers x).Normal := fun x => by
-      refine ⟨fun a ha y => ?_⟩
-      have hy : y ∈ Subgroup.center G := hZ ▸ Subgroup.mem_top y
-      rwa [(Subgroup.mem_center_iff.mp hy a).symm, mul_inv_cancel_right]
-    obtain ⟨g, hg⟩ := exists_ne (1 : G)
-    have hg' : Subgroup.zpowers g = ⊤ := by
-      have := hnorm g
-      exact (IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.zpowers g)).resolve_left
-        fun h1 => hg (Subgroup.zpowers_eq_bot.mp h1)
-    have hcard : Nat.card G = orderOf g := by
-      rw [← Nat.card_zpowers, hg', Subgroup.card_top]
-    have hne1 : orderOf g ≠ 1 := by
-      rw [Ne, orderOf_eq_one_iff]
-      exact hg
-    obtain ⟨p, hp, hpd⟩ := Nat.exists_prime_and_dvd hne1
-    have hord : orderOf (g ^ (orderOf g / p)) = p :=
-      orderOf_pow_orderOf_div (orderOf_pos g).ne' hpd
-    have := hnorm (g ^ (orderOf g / p))
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.zpowers (g ^ (orderOf g / p)))
-      with h1 | h1
-    · rw [Subgroup.zpowers_eq_bot.mp h1, orderOf_one] at hord
-      exact hp.one_lt.ne' hord.symm
-    · have h2 := Nat.card_zpowers (g ^ (orderOf g / p))
-      rw [h1, Subgroup.card_top, hord] at h2
-      exact h (by rw [h2]; exact hp)
 
 end CFSG.Quasithin.H13.KG3312

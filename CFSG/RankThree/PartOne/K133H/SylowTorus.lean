@@ -37,3 +37,17 @@ theorem exists_conj_le_of_sylow {G : Type*} [Group G] [Finite G] {p : ℕ} [Fact
   exact s.2
 
 end CFSG.RankThree.PartOne.K133H
+
+end
+
+namespace CFSG.LocalAnalysis.AGL81TheoremCD.Section12
+
+public theorem not_dvd_sub_one_of_dvd_add_one {p d : ℕ} (hp : p.Prime) (hd : d.Prime)
+    (hd2 : d ≠ 2) (hdp : d ∣ p + 1) : ¬ d ∣ p - 1 := by
+  have hp2 : 2 ≤ p := hp.two_le
+  intro h
+  have h2 : d ∣ (p + 1) - (p - 1) := Nat.dvd_sub hdp h
+  rw [show p + 1 - (p - 1) = 2 by omega] at h2
+  exact hd2 ((Nat.prime_dvd_prime_iff_eq hd Nat.prime_two).mp h2)
+
+end CFSG.LocalAnalysis.AGL81TheoremCD.Section12

@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.GH72.Sec4Basic
 import CFSG.Fischer.Aut.Complete
 import CFSG.LocalAnalysis.UniquenessCase.UC22P22uc
 import CFSG.GroupTheory.CoprimeActionSupport.NormalSubgroupSylowJoin
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -40,7 +41,7 @@ private theorem uc22r3t_not_dvd_card_N0 {D : Data G} {L K : Subgroup G} (hL : L 
     exact hqL (hq.dvd_of_dvd_pow h1)
   intro hd
   refine hqsup (hd.trans ?_)
-  rw [← uc22r3t_conjClosure_eq_sup hset]
+  rw [← PartTwo.Inputs1719.FourteenEight.conjClosure_eq_sup_of_conjSetOf_eq hset]
   exact Subgroup.card_dvd_of_le (uc22r3tN0_le_conjClosure D.T D.M L)
 
 private theorem uc22r3t_mem_normalizer_N0 {D : Data G} {L : Subgroup G} (hL : L ∈ calC D.M)
@@ -92,14 +93,14 @@ private theorem uc22r3t_theta_eq_conj_of_mem_conjClosure {M L K : Subgroup G}
   have hLK : L ≤ normalizer (K : Set G) := uc22p22u_calC_normalizes hK hL hne
   have hzmem : z ∈ (L : Set G) * (K : Set G) := by
     rw [← Subgroup.coe_mul_of_left_le_normalizer_right L K hLK,
-      ← uc22r3t_conjClosure_eq_sup hset]
+      ← PartTwo.Inputs1719.FourteenEight.conjClosure_eq_sup_of_conjSetOf_eq hset]
     exact hzX
   obtain ⟨l, hlL, k, hkK, rfl⟩ := Set.mem_mul.1 hzmem
   have hln : l ∈ normalizer (L : Set G) := Subgroup.le_normalizer hlL
   have hkn : k ∈ normalizer (L : Set G) := uc22p22u_calC_normalizes hL hK (Ne.symm hne) hkK
   refine ⟨piBarInf L ⟨l, hlL⟩, ?_⟩
   have hm := inducedQuotInfAut_mul L hln hkn hzn
-  rw [hm, uc22r3t_theta_eq_conj hlL hln,
+  rw [hm, inducedQuotInfAut_eq_conj_piBarInf hlL hln,
     uc22r3t_theta_eq_one_of_mem_ne hL hK (Ne.symm hne) hkK hkn, mul_one]
 
 private theorem uc22r3t_exists_sylow_normalized {D : Data G} {L K : Subgroup G}
@@ -118,7 +119,7 @@ private theorem uc22r3t_exists_sylow_normalized {D : Data G} {L K : Subgroup G}
   have hBp : IsPGroup q (Subgroup.zpowers b) :=
     IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hbo, pow_one])
   obtain ⟨Q, hQN0, hQr, hQfull, hBQ⟩ :=
-    CFSG.HardMathSupport.Solomon.UniquenessMaximal.Sec6E.exists_sylow_normalized_of_not_dvd'
+    exists_sylow_normalized_of_not_dvd
       (p := q) (q := r) (uc22r3tN0 D.T D.M L) (Subgroup.zpowers b) hBp
       (Subgroup.zpowers_le.2 hbN) (uc22r3t_not_dvd_card_N0 hL hK hne hset hq hqL)
   have hNne : Nat.card (uc22r3tN0 D.T D.M L) ≠ 0 :=

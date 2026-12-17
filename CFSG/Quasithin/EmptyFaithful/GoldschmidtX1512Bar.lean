@@ -40,14 +40,9 @@ theorem bar_surjective (H : Subgroup G) (z : OTwoQuot H) : ∃ g ∈ H, bar H g 
   obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective z
   exact ⟨g, g.2, bar_of_mem g.2⟩
 
-theorem pCoreOf_subgroupOf (H : Subgroup G) :
-    (pCoreOf 2 H).subgroupOf H = CFSG.Open.pCore 2 ↥H := by
-  unfold pCoreOf Subgroup.subgroupOf
-  exact Subgroup.comap_map_eq_self_of_injective Subtype.val_injective _
-
 theorem bar_eq_one_iff {H : Subgroup G} {g : G} (hg : g ∈ H) :
     bar H g = 1 ↔ g ∈ pCoreOf 2 H := by
-  rw [bar_of_mem hg, QuotientGroup.eq_one_iff, ← pCoreOf_subgroupOf, Subgroup.mem_subgroupOf]
+  rw [bar_of_mem hg, QuotientGroup.eq_one_iff, ← subgroupOf_pCoreOf_eq, Subgroup.mem_subgroupOf]
 
 theorem bar_eq_iff {H : Subgroup G} {g h : G} (hg : g ∈ H) (hh : h ∈ H) :
     bar H g = bar H h ↔ g⁻¹ * h ∈ pCoreOf 2 H := by

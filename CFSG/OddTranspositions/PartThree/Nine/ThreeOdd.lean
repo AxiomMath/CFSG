@@ -4,6 +4,7 @@ public import CFSG.OddTranspositions.PartThree.Nine.ThreeOddLocal
 public import CFSG.OddTranspositions.PartThree.Nine.Goldschmidt
 public import CFSG.GH74.Uniqueness.Bender.Outer
 public import CFSG.OddTranspositions.WidthSylowSetup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -55,7 +56,7 @@ theorem exists_fixed_conj_of_mem_normalizer {γ : Set G} (hγf : γ.Finite) (hγ
     rw [hyi]
     calc y * (y * ↑r * y) * y = (y * y) * ↑r * (y * y) := by group
       _ = r := by rw [hy2, one_mul, mul_one]
-  obtain ⟨r, hr⟩ := CFSG.GH74.Uniqueness.Bender.exists_fixed_of_odd_card f hf
+  obtain ⟨r, hr⟩ := exists_fixedPoint_of_involutive f hf
     (by rwa [Nat.card_coe_set_eq])
   exact ⟨r, r.2, congrArg Subtype.val hr⟩
 

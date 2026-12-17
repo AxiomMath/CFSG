@@ -28,7 +28,7 @@ theorem gram_similarity (Q : QuadraticForm K (Fin d → K)) (g : similarityPairs
     (coordinateSemilinearMap g.val) (multiplier Q g) (multiplier_spec Q g)
   have h1 : Aᵀ * gram Q * A =
       LinearMap.toMatrix₂' K (Q.polarBilin.compl₁₂ (Matrix.toLin' A) (Matrix.toLin' A)) := by
-    rw [LinearMap.toMatrix₂'_compl₁₂, LinearMap.toMatrix'_toLin']
+    rw [LinearMap.toMatrix₂'_compl₁₂, Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin]
     rfl
   rw [h1]
   ext i j
@@ -41,8 +41,8 @@ theorem gram_similarity (Q : QuadraticForm K (Fin d → K)) (g : similarityPairs
     · subst hl
       simp
     · simp [hl]
-  rw [LinearMap.toMatrix₂'_apply, LinearMap.compl₁₂_apply, Matrix.toLin'_apply,
-    Matrix.toLin'_apply, hs, hs, hform]
+  rw [LinearMap.toMatrix₂'_apply, LinearMap.compl₁₂_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+    Matrix.mulVecLin_apply, hs, hs, hform]
   rfl
 
 theorem isSquare_det_gram_of_field_pair [Finite K] {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -190,7 +190,7 @@ theorem det_gram_coordinateQuadMinus (n : ℕ) (hn : 1 ≤ n) (b c : K) :
       rw [CatalogueBOrthogonalPointData.reindexVectorEquiv_symm_apply]
       simp only [ε, Equiv.trans_apply, Pi.single_apply, (minusIndexEquiv n hn).apply_eq_iff_eq]
     rw [QuadraticMap.polarBilin_apply_apply, coordinateQuadMinus, reindexQuadraticForm]
-    simp only [QuadraticMap.polar, QuadraticMap.comp_apply, LinearEquiv.coe_coe, map_add, hv]
+    simp only [QuadraticMap.polar, QuadraticMap.comp_apply, LinearEquiv.coe_toLinearMap, map_add, hv]
   rw [← det_submatrix_equiv_self ε, hsub, det_fromBlocks_zero₂₁, det_blockDiagonal, det_fin_two_of]
   simp only [det_fin_two_of, Finset.prod_const, Finset.card_univ, Fintype.card_fin]
   ring

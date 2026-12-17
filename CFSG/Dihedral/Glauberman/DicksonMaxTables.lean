@@ -3,6 +3,8 @@ module
 public import CFSG.Dihedral.Glauberman.DicksonMaxQuaternion
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
 import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import Mathlib.GroupTheory.Perm.Closure
 
 
 public section
@@ -129,38 +131,6 @@ open BenderSuzuki.MatrixGroups
   [⟨Equiv.swap 0 1 * Equiv.swap 2 3, Equiv.Perm.mem_alternatingGroup.mpr (by decide)⟩,
     ⟨Equiv.swap 0 2 * Equiv.swap 2 4, Equiv.Perm.mem_alternatingGroup.mpr (by decide)⟩]
 
-theorem card_alternatingFour : Nat.card (alternatingGroup (Fin 4)) = 12 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
-theorem card_alternatingFive : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
-theorem alternatingFour_index_ne_two (M : Subgroup (alternatingGroup (Fin 4))) :
-    M.index ≠ 2 := by
-  classical
-  intro hM
-  have hsq : ∀ g : alternatingGroup (Fin 4), g ^ 3 = 1 → g ∈ M := by
-    intro g hg
-    have h := Subgroup.sq_mem_of_index_two hM (g ^ 2)
-    rw [← pow_mul, show 2 * 2 = 3 + 1 by rfl, pow_succ, hg, one_mul] at h
-    exact h
-  have hsub : Finset.univ.filter (fun g : alternatingGroup (Fin 4) => g ^ 3 = 1) ⊆
-      (M : Set (alternatingGroup (Fin 4))).toFinset := by
-    intro g hg
-    rw [Set.mem_toFinset]
-    exact hsq g (Finset.mem_filter.mp hg).2
-  have hS : (Finset.univ.filter (fun g : alternatingGroup (Fin 4) => g ^ 3 = 1)).card = 9 := by
-    decide
-  have h9 : 9 ≤ Nat.card M := by
-    rw [← hS]
-    have := Finset.card_le_card hsub
-    rwa [← Nat.card_eq_card_toFinset] at this
-  have hmul := M.card_mul_index
-  rw [hM, card_alternatingFour] at hmul
-  omega
-
 theorem closure_a4Gens : Subgroup.closure {x | x ∈ a4Gens} = ⊤ := by
   classical
   set H := Subgroup.closure {x | x ∈ a4Gens}
@@ -176,7 +146,7 @@ theorem closure_a4Gens : Subgroup.closure {x | x ∈ a4Gens} = ⊤ := by
     rwa [orderOf_eq_prime (p := 3) (by decide) (by decide)] at this
   have hdvd : Nat.card H ∣ 12 := by
     have := H.card_subgroup_dvd_card
-    rwa [card_alternatingFour] at this
+    rwa [card_alternatingGroup_four] at this
   have h6 : 6 ∣ Nat.card H := Nat.Coprime.mul_dvd_of_dvd_of_dvd (by decide) h2 h3
   have hcases : Nat.card H = 6 ∨ Nat.card H = 12 := by
     obtain ⟨k, hk⟩ := h6
@@ -188,13 +158,13 @@ theorem closure_a4Gens : Subgroup.closure {x | x ∈ a4Gens} = ⊤ := by
   · exfalso
     apply alternatingFour_index_ne_two H
     have hmul := H.card_mul_index
-    rw [h, card_alternatingFour] at hmul
+    rw [h, card_alternatingGroup_four] at hmul
     omega
-  · rw [← Subgroup.card_eq_iff_eq_top, h, card_alternatingFour]
+  · rw [← Subgroup.card_eq_iff_eq_top, h, card_alternatingGroup_four]
 
 theorem closure_s4Gens : Subgroup.closure {x | x ∈ s4Gens} = ⊤ := by
   have h := Equiv.Perm.closure_cycle_adjacent_swap (isCycle_finRotate (n := 2))
-    (support_finRotate (n := 2)) 0
+    (supportFinset_finRotate (n := 2)) 0
   have he : ({x | x ∈ s4Gens} : Set (Equiv.Perm (Fin 4))) =
       {finRotate (2 + 2), Equiv.swap 0 (finRotate (2 + 2) 0)} := by
     have : (finRotate (2 + 2)) 0 = 1 := by decide
@@ -229,7 +199,7 @@ theorem closure_a5Gens : Subgroup.closure {x | x ∈ a5Gens} = ⊤ := by
     rwa [orderOf_eq_prime (p := 5) (by decide) (by decide)] at this
   have hdvd : Nat.card H ∣ 60 := by
     have := H.card_subgroup_dvd_card
-    rwa [card_alternatingFive] at this
+    rwa [card_alternatingGroup_fin_five] at this
   have h30 : 30 ∣ Nat.card H :=
     Nat.Coprime.mul_dvd_of_dvd_of_dvd (by decide)
       (Nat.Coprime.mul_dvd_of_dvd_of_dvd (by decide) h2 h3) h5
@@ -243,7 +213,7 @@ theorem closure_a5Gens : Subgroup.closure {x | x ∈ a5Gens} = ⊤ := by
   · exfalso
     have hidx : H.index = 2 := by
       have hmul := H.card_mul_index
-      rw [h, card_alternatingFive] at hmul
+      rw [h, card_alternatingGroup_fin_five] at hmul
       omega
     have hN : H.Normal :=
       ⟨fun x hxH g => by
@@ -254,7 +224,7 @@ theorem closure_a5Gens : Subgroup.closure {x | x ∈ a5Gens} = ⊤ := by
       omega
     · rw [ht', Subgroup.index_top] at hidx
       omega
-  · rw [← Subgroup.card_eq_iff_eq_top, h, card_alternatingFive]
+  · rw [← Subgroup.card_eq_iff_eq_top, h, card_alternatingGroup_fin_five]
 
 theorem a4_norm : ∀ g : alternatingGroup (Fin 4), qnorm 0 1 (tableA4 (key g.1)) = (4, 0) := by
   decide

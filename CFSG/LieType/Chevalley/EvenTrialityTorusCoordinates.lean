@@ -4,6 +4,7 @@ public import CFSG.LieType.Chevalley.GraphFixedD4TorusWords
 public import CFSG.LieType.Chevalley.E6ToralGraphInvolution
 public import CFSG.LieType.Chevalley.EvenTrialityParameterData
 public import CFSG.LieType.Chevalley.GraphFixedOrbitParametrization
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public noncomputable section
 
@@ -42,12 +43,9 @@ end Data
 
 variable {σ : K ≃+* K}
 
-theorem ringEquiv_pow_three_apply (σ : K ≃+* K) (c : K) : (σ ^ 3) c = σ (σ (σ c)) :=
-  rfl
-
 theorem norm_mem_trialityFixedField (hσ : σ ^ 3 = 1) (a : K) :
     a * σ a * σ (σ a) ∈ trialityFixedField K σ.toRingHom := by
-  have h3 : σ (σ (σ a)) = a := by rw [← ringEquiv_pow_three_apply, hσ]; rfl
+  have h3 : σ (σ (σ a)) = a := by rw [← iter_three, hσ]; rfl
   rw [mem_trialityFixedField]
   change σ (a * σ a * σ (σ a)) = a * σ a * σ (σ a)
   rw [map_mul, map_mul, h3]
@@ -266,7 +264,7 @@ theorem trialityFixedUnit_norm (hσ : σ ^ 3 = 1) (a : Kˣ) :
 theorem units_map_three (hσ : σ ^ 3 = 1) (a : Kˣ) : σu (σu (σu a)) = a :=
   Units.ext (by
     change σ (σ (σ (a : K))) = a
-    rw [← ringEquiv_pow_three_apply, hσ]
+    rw [← iter_three, hσ]
     rfl)
 
 variable (K) in
@@ -458,7 +456,7 @@ theorem exists_trialityTorusHom_eq
     rw [congrArg Units.val hl3, Units.coe_map, hL1]
     rfl
   have hσL2 : σ L2 = L2 := (congrArg Units.val hl2).symm
-  have h3 : ∀ c : K, σ (σ (σ c)) = c := fun c => by rw [← ringEquiv_pow_three_apply, hσ]; rfl
+  have h3 : ∀ c : K, σ (σ (σ c)) = c := fun c => by rw [← iter_three, hσ]; rfl
   have hL0z : L0 ≠ 0 := (l ⟨0, by decide⟩).ne_zero
   have hL2z : L2 ≠ 0 := (l ⟨2, by decide⟩).ne_zero
   have hσL0z : σ L0 ≠ 0 := (map_ne_zero σ).2 hL0z
@@ -523,7 +521,7 @@ theorem even_triality_faithful_torus_coordinates
         trialityMiddleTorus K σ b * trialityOuterTorus K σ (trialityFixedUnit K σ b)) ∧
     ∀ a : Kˣ, trialityMiddleRep K * trialityOuterTorus K σ a * (trialityMiddleRep K)⁻¹ =
       trialityOuterTorus K σ a * trialityMiddleTorus K σ (trialityNorm σ hσ a) := by
-  have h3 : ∀ c : K, σ (σ (σ c)) = c := fun c => by rw [← ringEquiv_pow_three_apply, hσ]; rfl
+  have h3 : ∀ c : K, σ (σ (σ c)) = c := fun c => by rw [← iter_three, hσ]; rfl
   have hΓ := (even_triality_fixed_group_eq_root_group K (ringChar.eq K 2) σ h3).1
   have hH0 : graphFixedTorus TwistTag.D4 K σ.toRingHom ≤
       graphFixedRootGroup TwistTag.D4 K σ.toRingHom := fun h hh => by
@@ -550,3 +548,80 @@ theorem even_triality_faithful_torus_coordinates
   exact ⟨MulEquiv.ofBijective f hf, fun a b => rfl⟩
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.Quasithin
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {K : Type} [Field K] (σ : K ≃+* K)
+
+public theorem trialityOuterTorus_one : trialityOuterTorus K σ 1 = 1 := by
+  rw [trialityOuterTorus_eq, map_one, map_one, torusElt_one, torusElt_one, torusElt_one]
+  group
+
+end CFSG.Quasithin
+
+namespace CFSG.LocalAnalysis.GLTheoremB.MovingAround.Input289c
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {F : Type} [Field F] {σ : F →+* F}
+
+public theorem trialityMiddleTorus_one (σ : F ≃+* F) : trialityMiddleTorus F σ 1 = 1 := by
+  rw [trialityMiddleTorus, map_one, torusElt_one]
+
+end CFSG.LocalAnalysis.GLTheoremB.MovingAround.Input289c
+
+namespace CFSG.LieType.Chevalley.TrialityCover
+open CFSG.LieType.Chevalley
+variable {K : Type} [Field K] (σ : K ≃+* K)
+
+public theorem fu_injective : Function.Injective (trialityFixedUnit K σ) := fun _ _ h =>
+  Units.ext (Subtype.ext (congrArg (fun u : Kˣ => (u : K)) h))
+
+end CFSG.LieType.Chevalley.TrialityCover
+
+namespace CFSG.RankThree.PartTwo.Sec21.Item219LieProof
+open CFSG.LieType.Chevalley
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K] {σ : K ≃+* K}
+
+public theorem trialityNorm_fixedUnit (hσ3 : σ ^ 3 = 1) (b : (trialityFixedField K σ.toRingHom)ˣ) :
+    trialityNorm σ hσ3 (trialityFixedUnit K σ b) = b ^ 3 := by
+  have hinj : Function.Injective (trialityFixedUnit K σ) :=
+    Units.map_injective (f := (trialityFixedField K σ.toRingHom).subtype.toMonoidHom)
+      Subtype.val_injective
+  apply hinj
+  rw [trialityFixedUnit_norm, units_map_trialityFixedUnit, units_map_trialityFixedUnit, map_pow,
+    pow_succ, pow_two]
+
+end CFSG.RankThree.PartTwo.Sec21.Item219LieProof
+
+namespace CFSG.RankThree.PartTwo.Sec21.Item219LieProof
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+set_option linter.unusedSectionVars false
+variable {K : Type} [Field K] {σ : K ≃+* K}
+
+public theorem trialityTorusHom_one_left (b : (trialityFixedField K σ.toRingHom)ˣ) :
+    trialityTorusHom σ (1, b) = trialityMiddleTorus K σ b := by
+  change trialityOuterTorus K σ 1 * trialityMiddleTorus K σ b = _
+  rw [trialityOuterTorus_eq]
+  simp only [map_one, torusElt_one, one_mul]
+
+end CFSG.RankThree.PartTwo.Sec21.Item219LieProof
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5
+open CFSG.Blueprint
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {K : Type} [Field K] {σ : K ≃+* K}
+
+public theorem trialityTorusHom_fst (a : Kˣ) :
+    trialityTorusHom σ (a, 1) = trialityOuterTorus K σ a := by
+  rw [trialityTorusHom_apply, trialityMiddleTorus, map_one, torusElt_one, mul_one]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5

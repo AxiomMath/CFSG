@@ -2,6 +2,7 @@ module
 
 public import CFSG.Sporadic.Co2Smith.GlRootTrans
 public import CFSG.Sporadic.Co2Smith.GlSteinConc
+import Certificates.Kernel.Co2Smith.Weyl
 
 public section
 
@@ -99,7 +100,7 @@ theorem glCharts_spec :
     (∀ r < 18, ∀ s < 18, Native.stOpp r s = true ∨ Native.glBlockChart (Native.stBlock r s) < 6) ∧
       Native.glBlockChart [3, 9] < 6 ∧ Native.glBlockChart [5, 11] < 6 ∧
       Native.glBlockChart [14, 17] < 6 := by
-  have h := glWeylChart_check
+  have h := CertificateChecks.KernelCo2Smith.weylChart_ok
   simp only [Native.glWeylChartOK, Native.glChartsOK, Bool.and_eq_true, List.all_eq_true,
     List.mem_range, Bool.or_eq_true, decide_eq_true_eq, List.mem_cons, List.not_mem_nil,
     or_false, forall_eq_or_imp, forall_eq] at h

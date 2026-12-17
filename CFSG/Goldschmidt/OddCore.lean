@@ -3,19 +3,13 @@ module
 public import CFSG.Goldschmidt.Setup
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.CentralizerLemmas
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.QuotientStrongClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
 namespace CFSG.Goldschmidt
 
 open CFSG.Open
-
-theorem goldschmidtOddCore_eq_pPrimeCore (H : Type*) [Group H] :
-    goldschmidtOddCore H = pPrimeCore 2 H := by
-  unfold goldschmidtOddCore pPrimeCore
-  congr 1
-  ext N
-  simp only [Set.mem_ofPred_eq, Nat.coprime_two_left]
 
 
 theorem goldschmidtOddCore_quotient_eq_bot (Y : Type*) [Group Y] [Finite Y] :
@@ -25,8 +19,8 @@ theorem goldschmidtOddCore_quotient_eq_bot (Y : Type*) [Group Y] [Finite Y] :
     intro N _ e
     subst e
     exact pPrimeCore_quotient_pPrimeCore_eq_bot 2
-  rw [goldschmidtOddCore_eq_pPrimeCore (Y ⧸ goldschmidtOddCore Y)]
-  exact key _ (goldschmidtOddCore_eq_pPrimeCore Y)
+  rw [EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local (Y ⧸ goldschmidtOddCore Y)]
+  exact key _ (EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local Y)
 
 @[expose] def CoreStatement : Prop :=
   ∀ (Z : Type) [Group Z] [Finite Z] (S : Sylow 2 Z) (A : Subgroup Z), A ≤ S →
@@ -36,16 +30,6 @@ theorem goldschmidtOddCore_quotient_eq_bot (Y : Type*) [Group Y] [Finite Y] :
     A = CFSG.Open.pCore 2 Z ⊔
       Subgroup.closure {t | t ∈ (S : Subgroup Z) ⊓ goldschmidtLayer Z ∧ t ^ 2 = 1} ∧
     ∀ K : Subgroup Z, IsComponentOf K ⊤ → goldschmidtSimpleType (K ⧸ Subgroup.center K)
-
-theorem isMulCommutative_map {Y Z : Type*} [Group Y] [Group Z] {A : Subgroup Y}
-    (hA : IsMulCommutative A) (f : Y →* Z) : IsMulCommutative (A.map f) :=
-  ⟨⟨by
-    rintro ⟨_, a, ha, rfl⟩ ⟨_, b, hb, rfl⟩
-    apply Subtype.ext
-    have h := hA.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩
-    have h' : a * b = b * a := congrArg Subtype.val h
-    show f a * f b = f b * f a
-    rw [← map_mul, ← map_mul, h']⟩⟩
 
 theorem normalClosure_map_eq_top {Y Z : Type*} [Group Y] [Group Z] {A : Subgroup Y}
     (htop : Subgroup.normalClosure (A : Set Y) = ⊤) (f : Y →* Z)
@@ -67,10 +51,35 @@ theorem topStatement_of_coreStatement (h : CoreStatement) : TopStatement := by
   have hAbar : A.map (QuotientGroup.mk' (goldschmidtOddCore Y)) ≤ Sbar := by
     rw [hSbar]
     exact Subgroup.map_mono hAS
-  obtain ⟨h1, h2, h3⟩ := h _ Sbar _ hAbar (isMulCommutative_map hAab _) hclbar
+  obtain ⟨h1, h2, h3⟩ := h _ Sbar _ hAbar (isMulCommutative_map_conjSub hAab _) hclbar
     (normalClosure_map_eq_top htop _ (QuotientGroup.mk'_surjective _))
     (goldschmidtOddCore_quotient_eq_bot Y)
   refine ⟨h1, ?_, h3⟩
   rw [hSbar] at h2
   exact h2
 end CFSG.Goldschmidt
+
+end
+
+namespace CFSG.Goldschmidt.G310
+open CFSG.Open
+variable {M : Type} [Group M] [Finite M]
+
+public theorem goldschmidtOddCore_eq_bot_of_isSubnormal (hO : goldschmidtOddCore M = ⊥)
+    {S : Subgroup M} (hS : S.IsSubnormal) : goldschmidtOddCore S = ⊥ := by
+  have h1 := CFSG.Walter.map_pPrimeCore_le_of_isSubnormal hS
+  rw [← EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local M, hO, le_bot_iff] at h1
+  rw [EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local]
+  exact (Subgroup.map_eq_bot_iff_of_injective _ S.subtype_injective).mp h1
+
+end CFSG.Goldschmidt.G310
+
+namespace CFSG.Goldschmidt.G310
+open CFSG.Open
+variable {M : Type} [Group M] [Finite M]
+
+public theorem goldschmidtOddCore_top_eq_bot (hO : goldschmidtOddCore M = ⊥) :
+    goldschmidtOddCore (⊤ : Subgroup M) = ⊥ :=
+  goldschmidtOddCore_eq_bot_of_isSubnormal hO Subgroup.IsSubnormal.top
+
+end CFSG.Goldschmidt.G310

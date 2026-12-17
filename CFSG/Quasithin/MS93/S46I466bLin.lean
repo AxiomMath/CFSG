@@ -114,12 +114,12 @@ theorem exists_flag_conj {P : Submodule F (Fin 3 → F)} (hP : Module.finrank F 
       x 0 • r + x 1 • (d⁻¹ • w) + x 2 • r' := hM'v
   refine ⟨m⁻¹, ?_, ?_, ?_⟩
   · have e : r = (m : Matrix (Fin 3) (Fin 3) F) *ᵥ ![1, 0, 0] := by rw [hm]; simp
-    rw [e, inv_mulVec_mulVec_SL3]
+    rw [e, mulVec_inv_mulVec]
   · intro p hp
     obtain ⟨a, c, rfl⟩ := mem_plane_iff hP hr hr'P hr0 hr' hp
     have e : a • r + c • r' = (m : Matrix (Fin 3) (Fin 3) F) *ᵥ ![a, 0, c] := by
       rw [hm]; simp
-    rw [e, inv_mulVec_mulVec_SL3]
+    rw [e, mulVec_inv_mulVec]
     rfl
   · intro x hx
     rw [inv_inv, hm, hx, zero_smul, add_zero]
@@ -145,12 +145,12 @@ theorem exists_flag_conj {P : Submodule F (Fin 3 → F)} (hP : Module.finrank F 
     rintro B ⟨hB1, hB2⟩
     refine ⟨fun p hp => ?_, fun x => ?_⟩
     · have h := congrArg (((B⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ ·) (hB1 p hp)
-      simp only [inv_mulVec_mulVec_SL3] at h
+      simp only [mulVec_inv_mulVec] at h
       exact h.symm
     · have h := hB2 (((B⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ x)
-      rw [mulVec_inv_mulVec_SL3] at h
+      rw [mulVec_mulVec_inv] at h
       have h' := hB1 _ h
-      rw [Matrix.mulVec_sub, mulVec_inv_mulVec_SL3] at h'
+      rw [Matrix.mulVec_sub, mulVec_mulVec_inv] at h'
       have e : ((B⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ x - x =
           -(x - ((B⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ x) := by abel
       rw [e]
@@ -188,7 +188,7 @@ theorem inv_mulVec_mem_of_le {P : Submodule F (Fin 3 → F)} [FiniteDimensional 
   rw [← heq] at hp
   obtain ⟨x, hx, hxp⟩ := hp
   have e1 : (A : Matrix (Fin 3) (Fin 3) F) *ᵥ x = p := hxp
-  rw [← e1, inv_mulVec_mulVec_SL3]
+  rw [← e1, mulVec_inv_mulVec]
   exact hx
 
 theorem conj_mem_axisGroup {P : Submodule F (Fin 3 → F)} [FiniteDimensional F P] {A B : SL3 F}
@@ -197,14 +197,14 @@ theorem conj_mem_axisGroup {P : Submodule F (Fin 3 → F)} [FiniteDimensional F 
   obtain ⟨hB1, hB2⟩ := hB
   refine ⟨fun p hp => ?_, fun x => ?_⟩
   · rw [coe_mul_SL3, coe_mul_SL3, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
-      hB1 _ (inv_mulVec_mem_of_le hA hp), mulVec_inv_mulVec_SL3]
+      hB1 _ (inv_mulVec_mem_of_le hA hp), mulVec_mulVec_inv]
   · rw [coe_mul_SL3, coe_mul_SL3, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
     have e : (A : Matrix (Fin 3) (Fin 3) F) *ᵥ ((B : Matrix (Fin 3) (Fin 3) F) *ᵥ
         (((A⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ x)) - x =
         (A : Matrix (Fin 3) (Fin 3) F) *ᵥ ((B : Matrix (Fin 3) (Fin 3) F) *ᵥ
           (((A⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ x) -
           ((A⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ x) := by
-      rw [Matrix.mulVec_sub, mulVec_inv_mulVec_SL3]
+      rw [Matrix.mulVec_sub, mulVec_mulVec_inv]
     rw [e]
     exact hA _ (hB2 _)
 
@@ -245,7 +245,7 @@ theorem exists_rot_of_plane {P : Submodule F (Fin 3 → F)} (hP : Module.finrank
         ((y⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ
           (((rot02 : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ ((y : Matrix (Fin 3) (Fin 3) F) *ᵥ x)
             - (y : Matrix (Fin 3) (Fin 3) F) *ᵥ x) := by
-      rw [Matrix.mulVec_sub, inv_mulVec_mulVec_SL3, coe_mul_SL3, coe_mul_SL3,
+      rw [Matrix.mulVec_sub, mulVec_inv_mulVec, coe_mul_SL3, coe_mul_SL3,
         ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
     rw [e]
     refine hyP _ ?_
@@ -259,7 +259,7 @@ theorem exists_rot_of_plane {P : Submodule F (Fin 3 → F)} (hP : Module.finrank
     obtain ⟨c, hc⟩ := Submodule.mem_span_singleton.mp hmem
     have h2 := congrArg ((y : Matrix (Fin 3) (Fin 3) F) *ᵥ ·) hc
     simp only [Matrix.mulVec_smul, hyr, coe_mul_SL3, ← Matrix.mulVec_mulVec,
-      mulVec_inv_mulVec_SL3] at h2
+      mulVec_mulVec_inv] at h2
     have hmod : n % 3 = 1 ∨ n % 3 = 2 := by omega
     rcases hmod with h | h
     · rw [h, pow_one, rot02_mulVec] at h2
@@ -280,7 +280,7 @@ theorem exists_transv_of_plane [Finite F] {P : Submodule F (Fin 3 → F)}
   obtain ⟨y, hyv, -, hyP⟩ := exists_flag_conj hP (hSP v hv) hv0
   set w₂ := ((y⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ ![0, 0, 1] with hw₂
   have hw₂P : w₂ ∈ P := hyP _ (by simp)
-  have hyw₂ : (y : Matrix (Fin 3) (Fin 3) F) *ᵥ w₂ = ![0, 0, 1] := mulVec_inv_mulVec_SL3 y _
+  have hyw₂ : (y : Matrix (Fin 3) (Fin 3) F) *ᵥ w₂ = ![0, 0, 1] := mulVec_mulVec_inv y _
   obtain ⟨t, ht⟩ : ∃ t : F, t • w₂ ∉ S := by
     by_contra! hall
     have hinj : Function.Injective (fun o : Option F => (match o with
@@ -313,7 +313,7 @@ theorem exists_transv_of_plane [Finite F] {P : Submodule F (Fin 3 → F)}
   · have e : ((y⁻¹ * rootElt 2 0 t * y : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ x - x =
         (t * ((y : Matrix (Fin 3) (Fin 3) F) *ᵥ x) 0) • w₂ := by
       rw [coe_mul_SL3, coe_mul_SL3, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
-        rootElt_mulVec (by decide), Matrix.mulVec_add, inv_mulVec_mulVec_SL3, add_sub_cancel_left,
+        rootElt_mulVec (by decide), Matrix.mulVec_add, mulVec_inv_mulVec, add_sub_cancel_left,
         hw₂, ← Matrix.mulVec_smul]
       congr 1
       funext k
@@ -323,7 +323,7 @@ theorem exists_transv_of_plane [Finite F] {P : Submodule F (Fin 3 → F)}
   · have e : ((y⁻¹ * rootElt 2 0 t * y : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ p =
         p + (t * ((y : Matrix (Fin 3) (Fin 3) F) *ᵥ p) 0) • w₂ := by
       rw [coe_mul_SL3, coe_mul_SL3, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
-        rootElt_mulVec (by decide), Matrix.mulVec_add, inv_mulVec_mulVec_SL3, hw₂,
+        rootElt_mulVec (by decide), Matrix.mulVec_add, mulVec_inv_mulVec, hw₂,
         ← Matrix.mulVec_smul]
       congr 2
       funext k
@@ -333,7 +333,7 @@ theorem exists_transv_of_plane [Finite F] {P : Submodule F (Fin 3 → F)}
   · have e : ((y⁻¹ * rootElt 2 0 t * y : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v =
         v + t • w₂ := by
       rw [coe_mul_SL3, coe_mul_SL3, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
-        rootElt_mulVec (by decide), Matrix.mulVec_add, inv_mulVec_mulVec_SL3, hw₂,
+        rootElt_mulVec (by decide), Matrix.mulVec_add, mulVec_inv_mulVec, hw₂,
         ← Matrix.mulVec_smul, hyv]
       congr 2
       funext k

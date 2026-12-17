@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section19.TorusProd
 public import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.Suzuki.Local
 public import CFSG.Quasithin.SteinbergCCOddPlaneActionBound
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_3
 
 public section
 
@@ -16,7 +17,7 @@ private theorem sz32_card_of_isSz {Y : Type} [Group Y] (hY : IsSz Y 5) :
   obtain ⟨a, ha, hn, ⟨e⟩⟩ :=
     CFSG.LocalAnalysis.EvenBN.GMSK.exists_mulEquiv_sz_of_lieModel_twistedB2 hY
   rw [Nat.card_congr (e.trans (CFSG.SignalizerFunctorTheorem.McBride.SzModel.szEquiv a)).toEquiv,
-    CFSG.SectionRank.card_suzukiMatrixGroup a ha, ← hn]
+    BenderSuzuki.lemma114_suzukiMatrixGroup_card_formula a ha, ← hn]
   norm_num
 
 theorem sz32_normalizer_c31 {Y : Type} [Group Y] [Finite Y]
@@ -85,7 +86,7 @@ theorem sz32_normalizer_c31 {Y : Type} [Group Y] [Finite Y]
     rwa [hAut] at h
   have hfac : (Nat.card Y).factorization 31 = 1 := by
     rw [hcardY, show (32537600 : ℕ) = 31 ^ 1 * 1049600 by norm_num,
-      Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+      Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
       Nat.Prime.factorization_pow (by norm_num : Nat.Prime 31), Finsupp.single_eq_same,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 31 ∣ 1049600), add_zero]
   let S : Sylow 31 Y := Sylow.ofCard C (by rw [hC, hfac]; norm_num)

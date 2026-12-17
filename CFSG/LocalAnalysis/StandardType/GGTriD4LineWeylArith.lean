@@ -11,57 +11,14 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 open scoped commutatorElement
 
-private lemma triD4LineArith_commutatorElement_prod {M N : Type*} [Group M] [Group N]
-    (a₁ a₂ : M) (b₁ b₂ : N) :
-    ⁅(a₁, b₁), (a₂, b₂)⁆ = (⁅a₁, a₂⁆, ⁅b₁, b₂⁆) := by
-  rw [commutatorElement_def, commutatorElement_def]
-  rfl
-
-private lemma triD4LineArith_commutator_mem_N0 (k K : Type) [Field k] [Field K] [Algebra k K]
-    (x y : TriD4LineX k K) : ⁅x, y⁆ ∈ triD4LineN0 k K := by
-  obtain ⟨g, c, h, rfl⟩ := triD4LineMk_surjective k K x
-  obtain ⟨g', c', h', rfl⟩ := triD4LineMk_surjective k K y
-  let a : triD4LineFibre k K := ⟨(g, c), h⟩
-  let b : triD4LineFibre k K := ⟨(g', c'), h'⟩
-  have ha : triD4LineMk k K g c h = QuotientGroup.mk' (triD4LineDiag k K) a := rfl
-  have hb : triD4LineMk k K g' c' h' = QuotientGroup.mk' (triD4LineDiag k K) b := rfl
-  rw [ha, hb, ← map_commutatorElement]
-  have hcomm : ((⁅a, b⁆ : triD4LineFibre k K) : GL (Fin 3) k × Kˣ) = (⁅g, g'⁆, 1) := by
-    have h1 : ((⁅a, b⁆ : triD4LineFibre k K) : GL (Fin 3) k × Kˣ) =
-        ⁅(a : GL (Fin 3) k × Kˣ), (b : GL (Fin 3) k × Kˣ)⁆ :=
-      map_commutatorElement (Subgroup.subtype (triD4LineFibre k K)) a b
-    rw [h1]
-    have hca : (a : GL (Fin 3) k × Kˣ) = (g, c) := rfl
-    have hcb : (b : GL (Fin 3) k × Kˣ) = (g', c') := rfl
-    rw [hca, hcb, triD4LineArith_commutatorElement_prod]
-    have hcc : ⁅c, c'⁆ = 1 := commutatorElement_eq_one_iff_mul_comm.2 (mul_comm c c')
-    simp only [hcc]
-  have hdet : Matrix.GeneralLinearGroup.det ⁅g, g'⁆ =
-      Units.map (Algebra.norm k (S := K)) 1 := by
-    have hmem := (⁅a, b⁆ : triD4LineFibre k K).2
-    rw [hcomm] at hmem
-    exact hmem
-  have hab : ⁅a, b⁆ = ⟨(⁅g, g'⁆, 1), hdet⟩ := Subtype.ext hcomm
-  rw [hab]
-  exact (mem_triD4LineN0_iff k K _).2 ⟨⁅g, g'⁆, hdet, rfl⟩
-
-private lemma triD4LineArith_perfect_of_isQuasisimple {X : Type*} [Group X] {J : Subgroup X}
-    (h : Assembly.IsQuasisimple ↥J) : ⁅J, J⁆ = J := by
-  have hmap : (commutator ↥J).map J.subtype = ⁅J, J⁆ := by
-    unfold commutator
-    rw [Subgroup.map_commutator, Subgroup.map_top, Subgroup.range_subtype]
-  have htop : (commutator ↥J).map J.subtype = J := by
-    rw [h.1, Subgroup.map_top, Subgroup.range_subtype]
-  rwa [hmap] at htop
-
 private lemma triD4LineArith_commutator_eq_N0 (k K : Type) [Field k] [Field K] [Algebra k K] :
     commutator (TriD4LineX k K) = triD4LineN0 k K := by
   refine le_antisymm ?_ ?_
   · unfold commutator
-    exact Subgroup.commutator_le.2 fun x _ y _ => triD4LineArith_commutator_mem_N0 k K x y
+    exact Subgroup.commutator_le.2 fun x _ y _ => triD4Line_commutator_mem_N0 k K x y
   · have hq : Assembly.IsQuasisimple ↥(triD4LineN0 k K) :=
       ((triD4LineN0_unique_component k K (triD4LineN0 k K)).2 rfl).2.2
-    rw [← triD4LineArith_perfect_of_isQuasisimple hq]
+    rw [← commutator_self_eq_of_isQuasisimple hq]
     exact Subgroup.commutator_mono le_top le_top
 
 private lemma triD4LineArith_card_commutator (k K : Type) [Field k] [Field K] [Algebra k K] :

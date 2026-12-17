@@ -168,13 +168,6 @@ theorem exists_spPlaneDecomp_three [Finite K] (h3 : (3 : K) ≠ 0) {E : Subgroup
     Nat.prime_three (by norm_num) hpℓ hA (by rw [hcard]; norm_num)
   exact ⟨h1, h2, h3', h4, h5, h6, h7⟩
 
-theorem exists_ne_one_of_one_lt_card {G : Type*} [Group G] {M : Subgroup G}
-    (h : 1 < Nat.card M) : ∃ t ∈ M, t ≠ 1 := by
-  have : Finite M := Nat.finite_of_card_ne_zero (by omega)
-  have hne : M ≠ ⊥ := (Subgroup.one_lt_card_iff_ne_bot M).1 h
-  obtain ⟨⟨t, ht⟩, ht1⟩ := Subgroup.ne_bot_iff_exists_ne_one.1 hne
-  exact ⟨t, ht, fun h' => ht1 (Subtype.ext h')⟩
-
 theorem spLineSpace_stable_of_comm {E : Subgroup (StatedSp r K)}
     (hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) {M : Subgroup ↥E} (y : ↥E)
     {s : Fin r ⊕ Fin r → K} (hs : s ∈ spLineSpace M) :

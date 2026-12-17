@@ -2,6 +2,11 @@ module
 
 public import Mathlib.GroupTheory.Sylow
 import CFSG.LocalAnalysis.AGLEmbedding.RankRefinedAux
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -20,21 +25,6 @@ theorem forall_conj_inv_eq {L : Subgroup Γ} {w x : Γ}
   rw [show x * (x⁻¹ * y * x) * x⁻¹ = y by group] at h1
   calc w⁻¹ * y * w = w⁻¹ * (w * (x⁻¹ * y * x) * w⁻¹) * w := by rw [h1]
     _ = x⁻¹ * y * x := by group
-
-theorem forall_conj_pow_eq {L : Subgroup Γ} {w x : Γ}
-    (hx : x ∈ Subgroup.normalizer (L : Set Γ)) (h : ∀ y ∈ L, w * y * w⁻¹ = x * y * x⁻¹)
-    (n : ℕ) : ∀ y ∈ L, w ^ n * y * (w ^ n)⁻¹ = x ^ n * y * (x ^ n)⁻¹ := by
-  induction n with
-  | zero => intro y _; simp
-  | succ n ih =>
-    intro y hy
-    have hyn : x ^ n * y * (x ^ n)⁻¹ ∈ L :=
-      (Subgroup.mem_normalizer_iff.mp (Subgroup.pow_mem _ hx n) y).mp hy
-    calc w ^ (n + 1) * y * (w ^ (n + 1))⁻¹ = w * (w ^ n * y * (w ^ n)⁻¹) * w⁻¹ := by
-          rw [pow_succ']; group
-      _ = w * (x ^ n * y * (x ^ n)⁻¹) * w⁻¹ := by rw [ih y hy]
-      _ = x * (x ^ n * y * (x ^ n)⁻¹) * x⁻¹ := h _ hyn
-      _ = x ^ (n + 1) * y * (x ^ (n + 1))⁻¹ := by rw [pow_succ']; group
 
 theorem forall_conj_commutator_eq {L : Subgroup Γ} {w w' x x' : Γ}
     (hx : x ∈ Subgroup.normalizer (L : Set Γ)) (hx' : x' ∈ Subgroup.normalizer (L : Set Γ))
@@ -61,18 +51,6 @@ theorem forall_conj_commutator_eq {L : Subgroup Γ} {w w' x x' : Γ}
     _ = x * y₃ * x⁻¹ := h y₃ hy₃L
     _ = (x * x' * x⁻¹ * x'⁻¹) * y * (x * x' * x⁻¹ * x'⁻¹)⁻¹ := by
         rw [hy₃, hy₂, hy₁]; group
-
-theorem mem_centralizer_of_forall_conj_eq_self {L : Subgroup Γ} {g : Γ}
-    (h : ∀ y ∈ L, g * y * g⁻¹ = y) : g ∈ Subgroup.centralizer (L : Set Γ) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  have h1 := h y hy
-  calc y * g = g * y * g⁻¹ * g := by rw [h1]
-    _ = g * y := by group
-
-theorem sup_centralizer_self_le_normalizer (L : Subgroup Γ) :
-    L ⊔ Subgroup.centralizer (L : Set Γ) ≤ Subgroup.normalizer (L : Set Γ) :=
-  sup_le Subgroup.le_normalizer (Subgroup.centralizer_le_normalizer _)
 
 theorem sup_centralizer_self_le_normalizer_centralizer (L : Subgroup Γ) :
     L ⊔ Subgroup.centralizer (L : Set Γ) ≤
@@ -103,7 +81,7 @@ theorem pow_mem_centralizer_of_mem_sup {L X : Subgroup Γ} {p : ℕ}
   obtain ⟨x, hx, hwx⟩ := exists_forall_conj_eq_of_mem_sup
     (hXL.trans (sup_centralizer_self_le_normalizer_centralizer L)) hw
   have hxN := hXL.trans (sup_centralizer_self_le_normalizer L) hx
-  refine mem_centralizer_of_forall_conj_eq_self fun y hy => ?_
+  refine ggMem_centralizer_of_conj fun y hy => ?_
   rw [forall_conj_pow_eq hxN hwx p y hy, hXp x hx]
   group
 
@@ -116,18 +94,9 @@ theorem commutator_mem_centralizer_of_mem_sup {L X : Subgroup Γ}
   obtain ⟨x, hx, hwx⟩ := exists_forall_conj_eq_of_mem_sup hXC hw
   obtain ⟨x', hx', hwx'⟩ := exists_forall_conj_eq_of_mem_sup hXC hw'
   have hxN := hXL.trans (sup_centralizer_self_le_normalizer L)
-  refine mem_centralizer_of_forall_conj_eq_self fun y hy => ?_
+  refine ggMem_centralizer_of_conj fun y hy => ?_
   rw [forall_conj_commutator_eq (hxN hx) (hxN hx') hwx hwx' y hy, hXab x hx x' hx']
   group
-
-theorem relIndex_sup_right_eq_of_le_normalizer {X C : Subgroup Γ}
-    (hX : X ≤ Subgroup.normalizer (C : Set Γ)) : C.relIndex (X ⊔ C) = C.relIndex X := by
-  set N := Subgroup.normalizer (C : Set Γ)
-  have hCN : C ≤ N := Subgroup.le_normalizer
-  have : (C.subgroupOf N).Normal := Subgroup.normal_in_normalizer
-  have h := Subgroup.relIndex_sup_right (X.subgroupOf N) (C.subgroupOf N)
-  rwa [← Subgroup.subgroupOf_sup hX hCN, Subgroup.relIndex_subgroupOf (sup_le hX hCN),
-    Subgroup.relIndex_subgroupOf hX] at h
 
 end Action
 
@@ -147,7 +116,7 @@ theorem exists_isPGroup_pow_le_relIndex {p : ℕ} [hp : Fact p.Prime] {V C : Sub
     Subgroup.relIndex_mul_card C V
   have hfac : (Nat.card V).factorization p = a + v := by
     rw [← hV, h, Nat.factorization_mul (pow_ne_zero _ hp.out.ne_zero) Nat.card_pos.ne',
-      Finsupp.add_apply, hp.out.factorization_pow, Finsupp.single_eq_same]
+      add_apply, hp.out.factorization_pow, Finsupp.single_eq_same]
   have hBcard : Nat.card B = p ^ (a + v) := by
     rw [hB, Subgroup.card_map_of_injective V.subtype_injective, Sylow.card_eq_multiplicity, hfac]
   obtain ⟨c, hc⟩ := IsPGroup.iff_card.mp (hBp.to_le (inf_le_right : C ⊓ B ≤ B))
@@ -183,8 +152,8 @@ theorem exists_isPGroup_le_inf_sup_centralizer {p : ℕ} [Fact p.Prime] {L X : S
       rwa [mul_inv_cancel_right] at this
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_left ⟨hl, hlW⟩) (Subgroup.mem_sup_right hc)
   have hidx : C.relIndex V = C.relIndex X := by
-    rw [← relIndex_sup_right_eq_of_le_normalizer (inf_le_left.trans hLN), hVC,
-      relIndex_sup_right_eq_of_le_normalizer hXN]
+    rw [← relIndex_sup_right_of_le_normalizer (inf_le_left.trans hLN), hVC,
+      relIndex_sup_right_of_le_normalizer hXN]
   obtain ⟨a, ha⟩ := exists_relIndex_eq_pow_of_isPGroup (H := C) hX
   obtain ⟨B, hBV, hBp, hBidx⟩ := exists_isPGroup_pow_le_relIndex (hidx.trans ha)
   exact ⟨B, hBV, hBp, ha ▸ hBidx⟩

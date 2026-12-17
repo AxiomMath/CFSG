@@ -159,7 +159,7 @@ theorem isStronglyPEmbedded_of_eight73Y_lieModel (hGA : GriessAllModelsStatement
     Subgroup.card_eq_card_quotient_mul_card_subgroup (CFSG.solvableRadical ↥L)
   have hfactL : (Nat.card ↥L).factorization p = 3 := by
     rw [hcardL, Nat.factorization_mul (Nat.card_pos.ne') (Nat.card_pos.ne'),
-      Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hRnot, add_zero, hfactBar]
+      add_apply, Nat.factorization_eq_zero_of_not_dvd hRnot, add_zero, hfactBar]
   have hQcard : p ^ 3 ∣ Nat.card Q := by
     have hQcard' : Nat.card Q = p ^ 3 := by rw [hQ.card_eq, hfactL]
     rw [hQcard']

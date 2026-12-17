@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L822Kz3Steps1b
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -9,15 +10,6 @@ namespace CFSG.Quasithin.H13
 section AutE9
 
 variable {A : Type} [Group A]
-
-theorem kzE9_ne_inv {a : A} (h3 : a ^ 3 = 1) (ha : a ≠ 1) : a ≠ a⁻¹ := by
-  intro h
-  apply ha
-  have hsq : a * a = 1 := by
-    have h' : a * a⁻¹ = 1 := mul_inv_cancel a
-    rwa [← h] at h'
-  have h3a : a ^ 3 = a := by rw [pow_three, hsq, mul_one]
-  exact h3a.symm.trans h3
 
 def kzE9Lines (A : Type) [Group A] [Fintype A] [DecidableEq A] : Finset (Finset A) :=
   (Finset.univ.erase (1 : A)).image (fun a => ({a, a⁻¹} : Finset A))
@@ -52,7 +44,7 @@ theorem kzE9_card_lines_le [Fintype A] [DecidableEq A] (hcard : Fintype.card A =
     intro S hS
     obtain ⟨b, hb, rfl⟩ := Finset.mem_image.mp hS
     have hb1 : b ≠ 1 := (Finset.mem_erase.mp hb).1
-    have hbne : b ≠ b⁻¹ := kzE9_ne_inv (hexp b) hb1
+    have hbne : b ≠ b⁻¹ := ksm_ne_inv_of_three (hexp b) hb1
     have hbinv : b⁻¹ ∈ Finset.univ.erase (1 : A) :=
       Finset.mem_erase.mpr ⟨inv_ne_one.mpr hb1, Finset.mem_univ _⟩
     have hsub : ({b, b⁻¹} : Finset A) ⊆

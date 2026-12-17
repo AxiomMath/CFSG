@@ -75,3 +75,41 @@ theorem fixed_Borel_overgroup_classification
   rfl
 
 end CFSG.LieType.Chevalley
+
+end
+
+namespace CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.ParrottLeviExc.Tri
+open CFSG.Blueprint
+open Subgroup
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+variable {K : Type} [Field K]
+
+public theorem exists_le_graphFixedParabolic_singleton (σ : K ≃+* K)
+    {A : Subgroup (ModGL TwistTag.D4.tag K)}
+    (hBA : graphFixedRootBorel TwistTag.D4 K σ.toRingHom ≤ A)
+    (hAC : A ≤ graphFixedRootGroup TwistTag.D4 K σ.toRingHom)
+    (hA : A ≠ graphFixedRootGroup TwistTag.D4 K σ.toRingHom) :
+    ∃ b : Fin TwistTag.D4.foldedTag.rank,
+      A ≤ graphFixedParabolic TwistTag.D4 K σ.toRingHom {b} := by
+  have hAJ := (fixed_Borel_overgroup_classification TwistTag.D4 K σ A hBA hAC).1
+  obtain ⟨a, ha⟩ : ∃ a : Fin TwistTag.D4.foldedTag.rank,
+      canonicalRep (coxeterSystem TwistTag.D4.tag) K (TwistTag.D4.orbitReflection a) ∉ A := by
+    by_contra h
+    have hJ : {a | canonicalRep (coxeterSystem TwistTag.D4.tag) K
+        (TwistTag.D4.orbitReflection a) ∈ A} = Set.univ :=
+      Set.eq_univ_of_forall fun a => by
+        by_contra ha
+        exact h ⟨a, ha⟩
+    apply hA
+    rw [hAJ, hJ]
+    exact (fixed_standard_parabolic_cells TwistTag.D4 K σ).2.2.2.2.2
+  have hex : ∀ i : Fin TwistTag.D4.foldedTag.rank, ∃ j : Fin TwistTag.D4.foldedTag.rank,
+      ∀ k, k ≠ i → k = j := by decide
+  obtain ⟨b, hb⟩ := hex a
+  refine ⟨b, ?_⟩
+  rw [hAJ]
+  exact ((fixed_standard_parabolic_cells TwistTag.D4 K σ).2.2.2.1 _ {b}).2 fun k hk =>
+    hb k fun h => ha (h ▸ hk)
+
+end CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.ParrottLeviExc.Tri

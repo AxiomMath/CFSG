@@ -178,13 +178,13 @@ theorem cen_beta_aux {b : G} {J B : Subgroup G} {b₁ b₂ : G} (h4 : FF79Sec4 b
   have hmul := Subgroup.card_mul_index (NC (Cen (b₁ * b₂)))
   rw [Subgroup.index_eq_card, hs] at hmul
   have hMv : (Nat.card (Cen (b₁ * b₂))).factorization 3 = 3 := by
-    have := L14.isSylowOf_card hSyl
+    have := TLn.sylowOf_card hSyl
     rw [hcardB] at this
     exact (Nat.pow_right_injective (by norm_num : 2 ≤ 3) this).symm
   have hc0 : Nat.card (NC (Cen (b₁ * b₂))) ≠ 0 := Nat.card_pos.ne'
   have hfac : (Nat.card (Cen (b₁ * b₂))).factorization 3 =
       (Nat.card (NC (Cen (b₁ * b₂)))).factorization 3 + s := by
-    rw [← hmul, Nat.factorization_mul hc0 (by positivity), Finsupp.add_apply,
+    rw [← hmul, Nat.factorization_mul hc0 (by positivity), add_apply,
       Nat.Prime.factorization_pow Nat.prime_three, Finsupp.single_eq_same]
   have h9 : 9 ∣ Nat.card (NC (Cen (b₁ * b₂))) := by
     have := Subgroup.card_dvd_of_le hAH

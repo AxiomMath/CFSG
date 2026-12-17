@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinMaxRank
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_7FinSp4
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bCent
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -45,7 +46,7 @@ theorem card_lt_of_outer
     rw [mem_fixedSubgroup]
     have hx' : (MulAut.conj x : MulAut (antiSp K)) ∈ E := hx
     have h1 : c (θ x) = c x := by
-      have := conj_apply_eq' θ x
+      have := StandardType.conj_apply_mulAut θ x
       rw [hcdef]
       show MulAut.conj (θ x) = MulAut.conj x
       rw [this]

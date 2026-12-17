@@ -42,6 +42,8 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -74,9 +76,9 @@ theorem z2Reg_cycleType {a : Z2Cube} (ha : a ≠ 1) : (z2Reg a).cycleType = {2, 
   have hne : z2Reg a ≠ 1 := fun h => ha (z2Reg_injective (by rw [h, map_one]))
   have hord : orderOf (z2Reg a) = 2 := orderOf_eq_prime hsq hne
   obtain ⟨k, hk⟩ := Perm.cycleType_prime_order (σ := z2Reg a) (by rw [hord]; exact Nat.prime_two)
-  have hsupp : (z2Reg a).support = Finset.univ := by
+  have hsupp : (z2Reg a).supportFinset = Finset.univ := by
     ext x
-    simp only [Perm.mem_support, Finset.mem_univ, iff_true, z2Reg_apply]
+    simp only [Perm.mem_supportFinset_iff, Finset.mem_univ, iff_true, z2Reg_apply]
     intro h
     apply ha
     have := congrArg (fun y => y * x⁻¹) h
@@ -88,19 +90,6 @@ theorem z2Reg_cycleType {a : Z2Cube} (ha : a ≠ 1) : (z2Reg a).cycleType = {2, 
     omega
   rw [hk, hk3, hord]
   rfl
-
-theorem cycleType_viaEmbeddingHom {α β : Type*} [Fintype α] [DecidableEq α] [Fintype β]
-    [DecidableEq β] (ι : α ↪ β) (σ : Perm α) :
-    (Equiv.Perm.viaEmbeddingHom ι σ).cycleType = σ.cycleType := by
-  show (Equiv.Perm.viaEmbedding σ ι).cycleType = σ.cycleType
-  unfold Equiv.Perm.viaEmbedding
-  classical
-  convert Equiv.Perm.cycleType_extendDomain (Equiv.ofInjective ι.1 ι.2) (g := σ) using 3
-
-theorem sign_eq_one_of_cycleType_two_four {n : ℕ} {σ : Perm (Fin n)}
-    (h : σ.cycleType = {2, 2, 2, 2}) : Perm.sign σ = 1 := by
-  rw [Perm.sign_of_cycleType, h]
-  decide
 
 structure AltConfig (n : ℕ) (R : Subgroup (Perm (Fin n))) (B : Set (Fin n)) : Prop where
   card_B : Nat.card ↥B = 8

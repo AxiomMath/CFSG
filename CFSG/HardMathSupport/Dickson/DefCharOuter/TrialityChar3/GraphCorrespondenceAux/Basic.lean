@@ -41,6 +41,9 @@ public import Certificates.Certificate75
 public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.HardMathSupport.Lang.D4Three.NormalForm
+import CFSG.Shared.LieType.AlgebraicGroups.FrobeniusDiagramRealized
 
 public section
 
@@ -109,20 +112,6 @@ section Group
 
 variable {G : Type*} [Group G]
 
-theorem commute_of_conj_eq (A B W : G) (h : A * W * A⁻¹ = B * W * B⁻¹) :
-    A⁻¹ * B * W = W * (A⁻¹ * B) := by
-  calc A⁻¹ * B * W = A⁻¹ * (B * W * B⁻¹) * B := by group
-    _ = A⁻¹ * (A * W * A⁻¹) * B := by rw [h]
-    _ = W * (A⁻¹ * B) := by group
-
-theorem twisted_fixed (P a b c x : G) (hx : x = a⁻¹ * (P * b * P⁻¹))
-    (hF : b⁻¹ * (P * c * P⁻¹) = x) : P * (b * c⁻¹) * P⁻¹ = a * b⁻¹ := by
-  have h1 : P * c * P⁻¹ = b * (a⁻¹ * (P * b * P⁻¹)) := by
-    rw [← hx, ← hF]; group
-  calc P * (b * c⁻¹) * P⁻¹ = (P * b * P⁻¹) * (P * c * P⁻¹)⁻¹ := by group
-    _ = (P * b * P⁻¹) * (b * (a⁻¹ * (P * b * P⁻¹)))⁻¹ := by rw [h1]
-    _ = a * b⁻¹ := by group
-
 end Group
 
 section Matrix
@@ -151,27 +140,6 @@ theorem baseChange_normalForm {K : Type} [Field K] (L : Type) [Field L] (ι : K 
     Subgroup.coe_inv, coe_exactNormalAut, exactQ_zero, coe_d4Graph, h1]
   simp only [map_mul, map_inv, hP, mul_one, inv_one]
   group
-
-theorem baseChangeGL_d4P {K L : Type} [Field K] [Field L] (ι : K →+* L) :
-    baseChangeGL ι (d4P K) = d4P L := baseChangeGL_diagramMap ι TwistTag.D4
-
-theorem cube_expand {G : Type*} [Group G] (x Q : G) :
-    (x * Q) ^ 3 = x * (Q * x * Q⁻¹) * (Q * (Q * x * Q⁻¹) * Q⁻¹) * Q ^ 3 := by
-  rw [pow_three']
-  group
-
-theorem cube_mem {F : Type} [Field F] (ε : ℕ) {x : ModGL Tag.D4 F}
-    (hx : x ∈ adjointGroup Tag.D4 F) :
-    (x * d4P F ^ ε) ^ 3 ∈ adjointGroup Tag.D4 F := by
-  have hconj : ∀ y ∈ adjointGroup Tag.D4 F, d4P F ^ ε * y *
-      (d4P F ^ ε)⁻¹ ∈ adjointGroup Tag.D4 F := fun y hy =>
-    conj_mem_adjointGroup_of_map_eq (map_conj_pow_of_map_conj (d4P F)
-      (map_conj_diagramMap TwistTag.D4 F (Or.inl rfl)) ε) y hy
-  have hP3 : (d4P F ^ ε) ^ 3 = 1 := by
-    rw [← pow_mul, mul_comm, pow_mul, show d4P F ^ 3 = 1 from
-      diagramMap_pow_order TwistTag.D4 F, one_pow]
-  rw [cube_expand, hP3, mul_one]
-  exact mul_mem (mul_mem hx (hconj _ hx)) (hconj _ (hconj _ hx))
 
 theorem cube_eq_one {K L : Type} [Field K] [Finite K] [Field L] (ι : K →+* L)
     (α : MulAut (adjointGroup Tag.D4 K)) (hα3 : α ^ 3 = 1) (g : adjointGroup Tag.D4 K)
@@ -323,17 +291,6 @@ theorem sigma_ne_one {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) (hK : Nat.card K 
   have hp1 : 1 < p ^ f := Nat.one_lt_pow (by omega) hp.one_lt
   rw [hK] at hc'
   nlinarith [hp1, pow_pos (lt_trans Nat.zero_lt_one hp1) 2]
-
-theorem sigma_cube {p f : ℕ} (hK : Nat.card K = (p ^ f) ^ 3) (σ : K ≃+* K)
-    (hσ : ∀ c, σ c = c ^ (p ^ f)) : σ ^ 3 = 1 := by
-  ext c
-  exact ringEquiv_cube_apply_eq hK hσ c
-
-theorem fieldActor_cube {σ : K ≃+* K} (hσ3 : σ ^ 3 = 1) :
-    fieldActor (t := TwistTag.D4) σ σ ^ 3 = 1 := by
-  have h1 : fieldActor (t := TwistTag.D4) σ (σ ^ 3) = fieldActor σ σ ^ 3 :=
-    map_pow (fieldActorHom (t := TwistTag.D4) σ) σ 3
-  rw [← h1, hσ3, fieldActor_one]
 
 theorem fieldActor_not_inner {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f)
     (hK : Nat.card K = (p ^ f) ^ 3) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (p ^ f)) :

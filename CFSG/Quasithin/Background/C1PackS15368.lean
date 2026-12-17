@@ -4,6 +4,8 @@ public import CFSG.Quasithin.EmptyFaithful.T1531In68b
 public import CFSG.Quasithin.Background.C1PackS15367
 public import CFSG.Quasithin.Background.C1PackSL2
 public import CFSG.Quasithin.EmptyFaithful.T1531Close2
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -36,7 +38,7 @@ omit [Finite G] in
 theorem TwoThree.sup {A B : Subgroup G} (hBA : B ≤ Subgroup.normalizer (A : Set G)) (hA : TwoThree A)
     (hB : TwoThree B) : TwoThree (A ⊔ B) := by
   intro p hp hd
-  have h := S143.card_sup_mul_card_inf_of_le_normalizer hBA
+  have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hBA
   have hd' : p ∣ Nat.card A * Nat.card B := by
     rw [← h]
     exact hd.mul_right _
@@ -45,7 +47,7 @@ theorem TwoThree.sup {A B : Subgroup G} (hBA : B ≤ Subgroup.normalizer (A : Se
 omit [Finite G] in
 theorem TwoThree.conj {A : Subgroup G} (hA : TwoThree A) (g : G) : TwoThree (conjSubgroup A g) := by
   intro p hp hd
-  rw [E3.card_conjSubgroup] at hd
+  rw [S153E.card_conjSubgroup153] at hd
   exact hA p hp hd
 
 theorem twoThree_of_relIndex {K : Subgroup G} {n : ℕ} (hn : n = 3 ∨ n = 9)
@@ -108,42 +110,12 @@ section Abstract
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem le_normalizer_sup' {A K L : Subgroup G} (hK : A ≤ Subgroup.normalizer (K : Set G))
-    (hL : A ≤ Subgroup.normalizer (L : Set G)) :
-    A ≤ Subgroup.normalizer ((K ⊔ L : Subgroup G) : Set G) := by
-  have hmap : ∀ g ∈ A, ∀ N : Subgroup G, g ∈ Subgroup.normalizer (N : Set G) →
-      N.map (MulAut.conj g).toMonoidHom = N := by
-    intro g hg N hgN
-    ext y
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      exact (Subgroup.mem_normalizer_iff.mp hgN x).mp hx
-    · intro hy
-      refine ⟨g⁻¹ * y * g, ?_, by simp [mul_assoc]⟩
-      have hg' : g⁻¹ ∈ Subgroup.normalizer (N : Set G) := (Subgroup.normalizer (N : Set G)).inv_mem hgN
-      have := (Subgroup.mem_normalizer_iff.mp hg' y).mp hy
-      simpa using this
-  have key : ∀ g ∈ A, ∀ x ∈ K ⊔ L, g * x * g⁻¹ ∈ K ⊔ L := by
-    intro g hg x hx
-    have hx' : (MulAut.conj g) x ∈ (K ⊔ L).map (MulAut.conj g).toMonoidHom :=
-      Subgroup.mem_map_of_mem _ hx
-    rw [Subgroup.map_sup, hmap g hg K (hK hg), hmap g hg L (hL hg)] at hx'
-    simpa using hx'
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => key g hg x hx, fun hx => ?_⟩
-  have h0 := key g⁻¹ (A.inv_mem hg) _ hx
-  have e : g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x := by group
-  rwa [e] at h0
-
 theorem isSylowTwoOf_of_sup_normal {X P Q₀ T₀ : Subgroup G} (hXP : X ≤ Subgroup.normalizer (P : Set G))
     (hT₀X : T₀ ≤ X) (hT₀2 : IsPGroup 2 T₀) (hTP : T₀ ⊔ P = X) (hQT : Q₀ ≤ T₀) (hQP : Q₀ ≤ P)
     (hQsyl : IsSylowTwoOf Q₀ P) : IsSylowTwoOf T₀ X := by
   refine ⟨hT₀X, hT₀2, ?_⟩
   have hT₀N : T₀ ≤ Subgroup.normalizer (P : Set G) := hT₀X.trans hXP
-  have hprod := S143.card_sup_mul_card_inf_of_le_normalizer hT₀N
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hT₀N
   rw [sup_comm, hTP] at hprod
   have h1 := Subgroup.relIndex_mul_card T₀ X
   rw [inf_eq_left.mpr hT₀X] at h1
@@ -198,7 +170,7 @@ theorem isPGroup_two_of_thompson_factor
   have hQX : Q₀ ≤ X := hQP.trans hPX
   have hJ2 : IsPGroup 2 J := hTE2.to_le hJTE
   have hX3 : ¬ 3 ∣ Nat.card X := by
-    have h := S143.card_sup_mul_card_inf_of_le_normalizer hJP
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hJP
     rw [sup_comm] at h
     intro hd
     have h' : 3 ∣ Nat.card P * Nat.card J := by
@@ -224,10 +196,10 @@ theorem isPGroup_two_of_thompson_factor
   have hXchar : CharTwo X := by
     have hXN : X ≤ Subgroup.normalizer (pCoreOf 2 X : Set G) := le_normalizer_pCoreOf 2 X
     have hXC : X ≤ Subgroup.normalizer
-        (Subgroup.centralizer (pCoreOf 2 X : Set G) : Set G) := B2F.le_normalizer_centralizer hXN
+        (Subgroup.centralizer (pCoreOf 2 X : Set G) : Set G) := B6.le_normalizer_centralizer hXN
     have hXK : X ≤ Subgroup.normalizer
         ((X ⊓ Subgroup.centralizer (pCoreOf 2 X : Set G) : Subgroup G) : Set G) :=
-      B2F.le_normalizer_inf Subgroup.le_normalizer hXC
+      LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer hXC
     have hK2 : IsPGroup 2 ↥(X ⊓ Subgroup.centralizer (pCoreOf 2 X : Set G)) :=
       hCV.to_le (inf_le_right.trans (Subgroup.centralizer_le (hVQ.trans hQpX)))
     exact le_pCoreOf_of_le_normalizer 2 inf_le_left hXK hK2
@@ -301,7 +273,7 @@ theorem isPGroup_two_of_thompson_factor
       exact V₀.one_mem
     obtain ⟨y, hy, z, hz, rfl⟩ := hF f hf hf1
     have hyN : y ∈ Subgroup.normalizer (X : Set G) :=
-      le_normalizer_sup' hYJ (hYD.trans hDP) hy
+      H13.Ch4.CentK.le_normalizer_sup_centKU5 hYJ (hYD.trans hDP) hy
     have hzTE : z ∈ TE := hQTE (hZQ hz)
     have hzT₀ : z ∈ T₀ := ⟨hzTE, hQX (hZQ hz)⟩
     have hzc : ∀ u ∈ T₀, z * u = u * z := fun u hu => hZc z hz u hu.1
@@ -346,7 +318,7 @@ theorem isPGroup_two_of_thompson_factor
     exact hNJ.mono inf_le_right
   have hXn : X ≤ Subgroup.normalizer
       ((X ⊓ Subgroup.centralizer (V₀ : Set G) : Subgroup G) : Set G) :=
-    B2F.le_normalizer_inf Subgroup.le_normalizer (B2F.le_normalizer_centralizer hXV₀)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (B6.le_normalizer_centralizer hXV₀)
   have hX2 : IsPGroup 2 X := isPGroup_two_of_factor inf_le_left inf_le_left hXn hfac hC hN hX3
   exact hX2.to_le hPX
 
@@ -355,15 +327,6 @@ end Abstract
 section Config
 
 variable {G : Type} [Group G] [Finite G] {T Mc M V₁ V₂ E : Subgroup G} {t s : G}
-
-omit [Finite G] in
-theorem relIndex_pCoreOf_eq_card_quot (L : Subgroup G) :
-    (pCoreOf 2 L).relIndex L = Nat.card (OTwoQuot L) := by
-  have h3 : (pCoreOf 2 L).subgroupOf L = CFSG.Open.pCore 2 ↥L := by
-    unfold pCoreOf Subgroup.subgroupOf
-    exact Subgroup.comap_map_eq_self_of_injective L.subtype_injective _
-  show ((pCoreOf 2 L).subgroupOf L).index = _
-  rw [h3, Subgroup.index]
 
 theorem twoThree_Y153 (h1 : Case157One T Mc M) : TwoThree (Y153 Mc M) := by
   obtain ⟨e⟩ := h1.2
@@ -392,7 +355,7 @@ theorem twoThree_GE153 (c : Ctx153 G T Mc M V₁ V₂ t) (r67 : Res15367 T Mc M 
   have hXN : XE153 E ≤ Subgroup.normalizer (YE153 Mc M E : Set G) :=
     ((oTwoUpper_le _).trans (Subgroup.centralizer_le_normalizer _)).trans r67.YE_normal
   have hTN : TE153 T E ≤ Subgroup.normalizer ((YE153 Mc M E ⊔ XE153 E : Subgroup G) : Set G) :=
-    le_normalizer_sup' (inf_le_right.trans r67.YE_normal) (inf_le_right.trans r67.XE_normal)
+    H13.Ch4.CentK.le_normalizer_sup_centKU5 (inf_le_right.trans r67.YE_normal) (inf_le_right.trans r67.XE_normal)
   rw [r67.GE_eq]
   exact TwoThree.sup hTN (TwoThree.sup hXN hY hX) hT
 
@@ -574,7 +537,7 @@ theorem pCore_eq_of (h113 : StageLemma14113) (c : Ctx153 G T Mc M V₁ V₂ t)
     (le_conjClosure (quasithinOmegaOneCenter T) M).trans hV
   have hZc : ∀ z ∈ quasithinOmegaOneCenter T, ∀ u ∈ TE153 T E, z * u = u * z := by
     intro z hz u hu
-    exact (Subgroup.mem_centralizer_iff.mp (quasithinOmegaOneCenter_le_center T hz).2 u hu.1).symm
+    exact (Subgroup.mem_centralizer_iff.mp (SzF53B2.B2Base.zb_le_S T hz).2 u hu.1).symm
   have hZ2 : ∀ z ∈ quasithinOmegaOneCenter T, z * z = 1 := by
     intro z hz
     have := pow_card_eq_one' (G := ↥(quasithinOmegaOneCenter T)) (x := ⟨z, hz⟩)

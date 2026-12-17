@@ -3,6 +3,7 @@ module
 public import CFSG.CharacterTheory.Wreathed.PrincipalSectionColumns
 public import CFSG.CharacterTheory.BlockBasics.Sections
 public import CFSG.CharacterTheory.Wreathed.ConditionalFourierColumnsIntegrality
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -285,7 +286,7 @@ theorem section_rows_family (basis : FiniteIrreducibleCharacterBasis G)
     have hζk := isPrimitiveRoot_pow_div hζ (by positivity) hdvd (by positivity)
     obtain ⟨w, hw1, hw2, hw3, hw4, hw5⟩ := section_rows_of_regular_basis basis ideal principal
       hprincipal hr1 hr (C k)
-      (by rw [hC k, ← CFSG.BlockBasics.centralizer_zpowers_eq_centralizer_singleton])
+      (by rw [hC k, ← centralizer_zpowers_om])
       lb l0 hl0 hζk (hdata k hk lb l0 hl0)
     refine ⟨w, fun χ ℓ => ?_, hw2, hw3, hw4, hw5⟩
     have hle : Algebra.adjoin ℤ ({ζ ^ (2 ^ n / 2 ^ r)} : Set ℂ) ≤

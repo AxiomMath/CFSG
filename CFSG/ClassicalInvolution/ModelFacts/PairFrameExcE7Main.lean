@@ -62,12 +62,8 @@ public import CFSG.ClassicalInvolution.Balance.PassTwoFinal
 public import CFSG.ClassicalInvolution.Generic.InductionMain
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalE6
 public import CFSG.ClassicalInvolution.Models.LinearFrames
-public import CFSG.ClassicalInvolution.Models.LinearPairs
-public import CFSG.ClassicalInvolution.Models.OrthogonalPairs
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.TypeCLayer
-public import CFSG.ClassicalInvolution.Models.Transfer
-public import CFSG.ClassicalInvolution.Models.UnitaryPairs
 public import CFSG.ClassicalInvolution.RouteD.TypeAChain
 public import CFSG.LieType.Ree.SmallReeModelSchreier
 public import CFSG.LocalAnalysis.ComponentClassification.BadTwoComponentSubgroup
@@ -95,10 +91,23 @@ public import CFSG.LocalAnalysis.ComponentInitial.SylowPointRecovery
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageCompletion
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Anisotropic
+public import CFSG.ClassicalInvolution.Models.Transfer.Orthogonal.Standard
+public import CFSG.ClassicalInvolution.Models.Transfer.Unitary
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -321,3 +330,27 @@ theorem pairFrame_e7 (hp2 : p ≠ 2) (hadm : StatedLieAdmissible .E7 0 p e) :
 end Model
 
 end CFSG.ClassicalInvolution.ModelFacts
+
+end
+
+namespace CFSG.ClassicalInvolution.ModelFacts.E7Model
+open CFSG.Blueprint.Chevalley
+open CFSG.LieType.Chevalley
+open CFSG.LieType.Steinberg.Adjoint
+open CFSG.ClassicalInvolution.ModelFacts
+open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley
+open scoped MatrixGroups
+variable {F : Type} [Field F] [Finite F]
+
+omit [Finite F] in
+public theorem mem_stdRankOne_adj_iff {γ : Fin (Tag.rank .E7) → ℤ} (hγ : IsRoot .E7 γ)
+    (r : ↥(adjointGroup .E7 F)) :
+    r ∈ stdRankOne (e7AdjDatum F) γ ↔ ∃ A : SL2 F, (r : ModGL .E7 F) = rootSL2 .E7 F γ A := by
+  have hb := subgroupOf_rootSubgroup_sup_eq (K := F) (rootOperatorFamily .E7) hγ
+  have hL := (exceptional_Lang_root_rank_one_torus_transport .E7 F hγ).1
+  change r ∈ rootGroup (rootOperatorFamily .E7) F γ ⊔
+    rootGroup (rootOperatorFamily .E7) F (-γ) ↔ _
+  rw [← hb, Subgroup.mem_subgroupOf, ← hL, rootRankOneGroup, MonoidHom.mem_range]
+  exact exists_congr fun A => eq_comm
+
+end CFSG.ClassicalInvolution.ModelFacts.E7Model

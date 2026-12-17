@@ -16,6 +16,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitGlaube
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogG2EvenCanonicalField
 public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverFour
 public import CFSG.Sporadic.Schreier.TitsOther
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public noncomputable section
 
@@ -75,9 +77,9 @@ theorem leviData_e6
       (adjointGroup TwistTag.E6.tag K), d ∈ cent j := fun d hd =>
     mem_centralizer_singleton_iff.2
       (Subtype.ext (mem_centralizer_iff.1 (hXL (mem_subgroupOf.1 hd)) _ hj).symm)
-  obtain ⟨t, ht⟩ := E6EvenRootTorus.exists_units_ne_one hm hK
+  obtain ⟨t, ht⟩ := Quasithin.Vol2.Ch11.SecO1.exists_units_ne_one hm hK
   refine
-    { D_perfect := commutator_subgroupOf_of_perfect hXG
+    { D_perfect := commutator_subgroupOf_self hXG
         (E6EvenRootTorus.commutator_thetaRankOneGroup h2 h4)
       D_le := fun d hd => mem_centralizer_iff.2 fun w hw => hw.2.1 d (hXj d hd)
       Q_le := fun s hs => mem_subgroupOf.2 (hHX (mem_subgroupOf.1 hs))
@@ -86,11 +88,11 @@ theorem leviData_e6
       Q_le_H := fun s hs =>
         mem_subgroupOf.2 (E6GraphLevi.thetaTorus_le_torusGroup _ (mem_subgroupOf.1 hs))
       H_comm := fun a ha b hb => Subtype.ext
-        (RootTorus.torusGroup_mul_comm (mem_subgroupOf.1 ha) (mem_subgroupOf.1 hb))
+        (RankThree.Chevalley.commute_of_mem_torusGroup (mem_subgroupOf.1 ha) (mem_subgroupOf.1 hb))
       H_le := fun h hh => by
         rw [← Subgroup.subgroupOf_normalizer_eq hLG]
         exact mem_subgroupOf.2
-          (RootTorus.torusGroup_le_normalizer_subsystemGroup _ (mem_subgroupOf.1 hh))
+          (RankThree.Chevalley.NativeLevi.torusGroup_le_normalizer_subsystemGroup _ (mem_subgroupOf.1 hh))
       L_le := fun l hl => mem_centralizer_iff.2 fun s hs => Subtype.ext
         (mem_centralizer_iff.1 (hXL (hHX (mem_subgroupOf.1 hs))) _ (mem_subgroupOf.1 hl)).symm
       cent_eq := fun c hc => ?_
@@ -107,7 +109,7 @@ theorem leviData_e6
     exact ht (E6GraphLevi.thetaTorusHom_injective h2 (h1.trans (map_one _).symm))
   · rw [Nat.card_congr (subgroupOfEquivOfLe hHG).toEquiv, E6EvenRootTorus.card_thetaTorus h2,
       Nat.card_units, hK]
-    exact E6EvenRootTorus.odd_two_pow_sub_one hm1
+    exact odd_two_pow_sub_one' hm1
   · have hcθ : (c : ModGL TwistTag.E6.tag K) ∈
         centralizer (thetaTorus (RingHom.id K) : Set (ModGL TwistTag.E6.tag K)) := by
       rw [mem_centralizer_iff]

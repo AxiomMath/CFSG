@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35Triv
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit35SporData
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitN36Spor
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.HarrisLitKGField
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -31,7 +36,7 @@ theorem false_of_noTwoCover (h : Config G p w v L K)
     (hN : GH74.Generic.NoTwoCover (↥K ⧸ Open.fusionZStar ↥K)) : False := by
   obtain ⟨eZ⟩ := h.nonempty_bar_equiv
   exact h.false_of_center_eq_bot (hN _ h.quasisimple_quot
-    (N36.center_isPGroup (pPrimeCore_quotient_pPrimeCore_eq_bot 2)) ⟨eZ.symm⟩)
+    (OddStandard.Solomon75.Sec6L51B.isPGroup_center_of_pPrimeCore_eq_bot (pPrimeCore_quotient_pPrimeCore_eq_bot 2)) ⟨eZ.symm⟩)
 
 theorem false_of_odd_hopfMultiplier (h : Config G p w v L K) {X : Type} [Group X]
     (e : ↥K ⧸ Open.fusionZStar ↥K ≃* X)
@@ -62,12 +67,12 @@ theorem exists_comp (h : Config G p w v L K) {s : TauCeti.SporadicName}
   have hO := N36.pPrimeCore_fixedPoints_eq_bot_of_mulAut hna
     (fun i hi => N36.mulAut_oddCore_eq_bot hodd hna e i hi) hσ2
   obtain ⟨hB, hL⟩ := h.isComponent_hat hO
-  have hZ := CatLeaf.center_eq_bot_of_simple hna
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   by_cases hinn : quotAut h.tau ∈ innAut ((↥K ⧸ pPrimeCore 2 ↥K) ⧸ center (↥K ⧸ pPrimeCore 2 ↥K))
   · left
     obtain ⟨t, ht⟩ := hinn
     have ht2 : orderOf t = 2 := by
-      rw [← orderOf_injective _ (Hin.conj_injective_of_center hZ) t, ht]
+      rw [← orderOf_injective _ (conj_inj_of_center_bot hZ) t, ht]
       exact hσ2
     have heq : fixedPoints (quotAut h.tau) = centralizer ({t} : Set ((↥K ⧸ pPrimeCore 2 ↥K) ⧸
         center (↥K ⧸ pPrimeCore 2 ↥K))) := by
@@ -114,7 +119,7 @@ theorem rowFor_spor_of_card {s : TauCeti.SporadicName}
         ∃ q : ℕ, q * (q ^ 2 - 1) = 2 * Nat.card (X ⧸ center X) :=
     fun X _ ⟨k, _, _, hm⟩ => ⟨p ^ k, by
       rw [GSThmB.card_of_lieModel_psl_two h.ne_two hm]
-      exact (two_mul_ordA_one (h.prime.eq_two_or_odd'.resolve_left h.ne_two).pow).symm⟩
+      exact (CatFactsL4U4.two_mul_ordA_one (h.prime.eq_two_or_odd'.resolve_left h.ne_two).pow).symm⟩
   rcases h.exists_comp hodd (eZ.symm.trans e) with ⟨t, ht2, B, hB, hL⟩ |
     ⟨α, hsq, hinn, B, hB, hL⟩
   · obtain ⟨q, hq'⟩ := hcard _ hL

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P51eOrd
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofX10LinGL
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public noncomputable section
 
@@ -21,7 +22,7 @@ open CFSG.LocalAnalysis.ComponentInitial (isComponentOf_iff_isComponent_subgroup
 theorem NotBC3.of_centerQuotient_equiv {p : ℕ} {L M : Type} [Group L] [Group M]
     (e : L ⧸ center L ≃* M ⧸ center M) (h : NotBC3 p M) : NotBC3 p L := by
   obtain ⟨t, n, f, ht, hadm, hM⟩ := h
-  exact ⟨t, n, f, ht, hadm, LieType.CurtisTits.lieModel_of_mulEquiv e.symm hM⟩
+  exact ⟨t, n, f, ht, hadm, Blueprint.LieModel.of_mulEquiv e.symm hM⟩
 
 theorem NotBC3.of_mulEquiv {p : ℕ} {L M : Type} [Group L] [Group M] (e : L ≃* M)
     (h : NotBC3 p M) : NotBC3 p L :=
@@ -54,7 +55,7 @@ theorem notBC3_GL {k : Type} [Field k] [Finite k] {p j : ℕ} (hp : p.Prime) (hp
     (hL : IsComponent L) : NotBC3 p L := by
   by_cases hsmall : n = 1 ∨ n = 2 ∧ (Nat.card k = 2 ∨ Nat.card k = 3)
   · have := CatalogueBGeneralLinear.generalLinear_small_solvable n k hsmall
-    exact absurd hL (CatLeafProof.OddInner.not_isComponent_of_isSolvable L)
+    exact absurd hL (GH74.Uniqueness.SU.SU0.not_isComponent_of_isSolvable L)
   obtain ⟨hn2, -, h23⟩ := CatalogueBGeneralLinear.retained_parameters n k hn hsmall
   obtain ⟨hadm, hm⟩ := X10Lin.centralModel_GL_component_two_le hp hp2 hj hk hn2 h23 hL
   exact ⟨.PSL, n, j, by simp, hadm, hm⟩
@@ -84,7 +85,7 @@ theorem notBC3_glCentralizer {n : ℕ} {K : Type} [Field K] [Finite K] {p f : �
     exact notBC3_of_component_equiv
       (CatalogueBProjectiveQuadratic.matrixCentralizerQuadraticEquiv A lambda hsq)
       (fun M hM => notBC3_GL hp hp2 (j := 2 * f) (by omega)
-        (by rw [CatLeafProof.OddInner.card_extension, hK, ← pow_mul, mul_comm]) hm hM) hL
+        (by rw [P51Q.card_quadExt, hK, ← pow_mul, mul_comm]) hm hM) hL
 
 theorem notBC3_inner_psl {n : ℕ} {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) (hK : Nat.card K = p ^ f) (hadm : StatedLieAdmissible .PSL n p f)
@@ -99,7 +100,7 @@ theorem notBC3_inner_psl {n : ℕ} {K : Type} [Field K] [Finite K] {p f : ℕ} (
       have hn2 : n = 2 := by omega
       have h3' : p ^ f ≠ 3 := fun h => hadm.2.2.2.2 (by rw [hn2, h])
       rw [hK]
-      exact CatLeafProof.OddInner.five_le_pow hp hp2 hf h3'
+      exact five_le_pow_of_ne_three hp hp2 hf h3'
     · exact Or.inl h3
   have hne : innerDiagonalAction n K A ≠ 1 := fun h1 => by
     rw [h1, orderOf_one] at hA

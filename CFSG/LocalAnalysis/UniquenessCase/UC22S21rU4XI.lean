@@ -38,7 +38,7 @@ theorem false_of_uniqueSet (u : U4X D L K n) {Ch : Choice2011 G}
     (hAL : ∀ A : Subgroup G, A ≤ L → Nat.card A = 2 ^ n - 1 → A ∈ uniqueSet D.M)
     (hAK : ∀ A : Subgroup G, A ≤ K → Nat.card A = 2 ^ n - 1 → A ∈ uniqueSet D.M) : False := by
   obtain ⟨b, hb, hbo⟩ := u.exists_r hSg h869 h1930 c hn3
-  have hbN := u4x_B0_le_normalizer c (u.odd_n hSg h869 h1930 c) hb
+  have hbN := Ctx21.B0_le_normalizer c (u.odd_n hSg h869 h1930 c) hb
   obtain ⟨x₀, hx₀, x₁, hx₁, hx₀q, hx₁q, hc₀, hc₁, hc⟩ :=
     u.decomp c hb u.prime_r (u.ne_n hSg h1930 c hb u.prime_r hbo) hbo
   by_cases hc1 : uc22p21cPi D.M ⟨b, c.hBM hb⟩ * (x₀ * x₁)⁻¹ = 1

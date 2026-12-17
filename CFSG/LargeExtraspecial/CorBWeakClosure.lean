@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.S8CorBStatement
 public import CFSG.LargeExtraspecial.S3Eight
 public import CFSG.SignalizerFunctorTheorem.Inheritance.Diagonal
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -33,7 +35,7 @@ theorem CorBList.of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃* Y')
 private theorem center_eq_bot_of_setting {G : Type} [Group G] [IsSimpleGroup G]
     (S : Setting G) : Subgroup.center G = ⊥ := by
   obtain ⟨a, -, b, -, hab⟩ := S.exists_not_commute
-  exact CFSG.SignalizerFunctorTheorem.Diagonal.center_eq_bot ⟨a, b, hab⟩
+  exact GorensteinWalter.Helpers.center_eq_bot_of_noncommutative ⟨a, b, hab⟩
 
 theorem corBList_of_forall_conj_mem_QG (hCorB : TimmesfeldCorBInput) {G : Type} [Group G]
     [Finite G] [IsSimpleGroup G] (S : Setting G)

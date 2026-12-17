@@ -9,8 +9,7 @@ public import CFSG.Monster.B.Fischer.HexadAffineInputs
 public import Certificates.Certificate3032
 public import Certificates.Certificate3030
 public import Certificates.Certificate3031
-public import Certificates.Certificate3017
-public import Certificates.Certificate3029
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -433,8 +432,6 @@ theorem transl_affLin :
   rw [transl, affLin_apply, map_zero]
   rfl
 
-theorem zmod2_cases' : ∀ c : ZMod 2, c = 0 ∨ c = 1 := by decide
-
 theorem affine_classification
     (hA : IsAffineAction A) :
     (∃ t, IsTranslationIso affLin A t) ∨ (∃ t, IsTranslationIso affA A t) := by
@@ -443,7 +440,7 @@ theorem affine_classification
   obtain ⟨b, hb, y, hy, hby⟩ := Submodule.mem_sup.1 hmem
   obtain ⟨x, rfl⟩ := hb
   obtain ⟨μ, rfl⟩ := Submodule.mem_span_singleton.1 hy
-  rcases zmod2_cases' μ with rfl | rfl
+  rcases zmod2_cases μ with rfl | rfl
   · left
     refine ⟨x, (isTranslationIso_iff_d₀₁ isAffineAction_affLin hA x).2 ?_⟩
     rw [transl_affLin, sub_zero, ← hby, zero_smul, add_zero]

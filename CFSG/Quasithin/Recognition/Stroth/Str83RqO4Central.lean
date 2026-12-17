@@ -79,26 +79,6 @@ private theorem exists_odd_orderOf_mem_oTwoRes {K : Subgroup G} (h : oTwoRes K �
   obtain ⟨m, hm, hgm⟩ := hgS.2
   exact hm.of_dvd_nat (orderOf_dvd_of_pow_eq_one hgm)
 
-private theorem exists_arcLMax_above {Y : Subgroup G}
-    (hY : t.ArcL Y) (hY2 : IsPGroup 2 Y) :
-    ∃ X : Subgroup G, t.ArcLMax X ∧ t.MX Y 1 ≤ t.MX X 1 := by
-  classical
-  have : Finite (Subgroup G) :=
-    Finite.of_injective (fun H : Subgroup G => (H : Set G))
-      (fun _ _ h => SetLike.coe_injective h)
-  let s : Set (Subgroup G) :=
-    {Z | t.ArcL Z ∧ IsPGroup 2 Z ∧ t.MX Y 1 ≤ t.MX Z 1}
-  have hsne : s.Nonempty := ⟨Y, hY, hY2, le_rfl⟩
-  obtain ⟨X, hXs, hXmax⟩ :=
-    Set.Finite.exists_maximalFor (f := fun Z : Subgroup G => t.MX Z 1) s
-      (Set.toFinite s) hsne
-  have hXs' : t.ArcL X ∧ IsPGroup 2 X ∧ t.MX Y 1 ≤ t.MX X 1 := by
-    simpa [s] using hXs
-  refine ⟨X, ⟨hXs'.1, hXs'.2.1, ?_⟩, hXs'.2.2⟩
-  intro W hW hW2 hXW
-  have hWs : W ∈ s := ⟨hW, hW2, hXs'.2.2.trans hXW⟩
-  exact hXmax hWs hXW
-
 private theorem MX_QT_eq_of_arcLMax {a f : ℕ}
     (hfr : Frame L1 L2 S a f)
     (hmax : ∀ X : Subgroup G, t.ArcLMax X → IsElemAbelian 2 (t.EX X 1) ∧
@@ -138,22 +118,8 @@ theorem arcLMax_QT {a f : ℕ} (hfr : Frame L1 L2 S a f)
   change IsArcClassMax (t.Gv 1) (t.Gv 0) (t.Gv (-1)) t.K t.x₁ t.QT
   refine ⟨hQ, pCoreOf_isPGroup 2 t.GT, ?_⟩
   intro Y hY hY2 hle
-  obtain ⟨X, hXmax, hYX⟩ := exists_arcLMax_above t hY hY2
+  obtain ⟨X, hXmax, hYX⟩ := exists_arcLMax t hY hY2
   exact hYX.trans (MX_QT_eq_of_arcLMax t hfr hmax hL hXmax (hle.trans hYX))
-
-omit [Finite G] in
-private theorem le_normalizer_commutator {L Q Y : Subgroup G}
-    (hQN : L ≤ normalizer (Q : Set G)) (hYN : L ≤ normalizer (Y : Set G)) :
-    L ≤ normalizer ((⁅Q, Y⁆ : Subgroup G) : Set G) := by
-  intro l hl
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  change Subgroup.map (MulAut.conj l).toMonoidHom ⁅Q, Y⁆ = ⁅Q, Y⁆
-  rw [Subgroup.map_commutator]
-  have hQ : Subgroup.map (MulAut.conj l).toMonoidHom Q = Q :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hQN hl)
-  have hY : Subgroup.map (MulAut.conj l).toMonoidHom Y = Y :=
-    Subgroup.mem_normalizer_iff_map_conj_eq.mp (hYN hl)
-  rw [hQ, hY]
 
 private theorem commutator_QT_zpowers_eq_bot {y : G}
     (hyY : y ∈ t.YX t.QT 1) (hyL : y ∈ t.LX t.QT 1) (hodd : Odd (orderOf y))
@@ -167,7 +133,7 @@ private theorem commutator_QT_zpowers_eq_bot {y : G}
   have hcop : Nat.Coprime (Nat.card (Subgroup.zpowers y)) (Nat.card (t.QT : Subgroup G)) := by
     rw [Nat.card_zpowers, hk]
     exact (Nat.coprime_two_right.mpr hodd).pow_right k
-  have hcomm := CFSG.Quasithin.Vol2.Ch11.SecD.commutator_commutator_eq hzyN hcop
+  have hcomm := H13.coprime_commutator_commutator_eq hzyN hcop
   have h1 : ⁅t.QT, Subgroup.zpowers y⁆ ≤ centerOf (t.LX t.QT 1) :=
     (Subgroup.commutator_mono le_rfl hzyY).trans hW
   have h2 : ⁅centerOf (t.LX t.QT 1), Subgroup.zpowers y⁆ = ⊥ := by
@@ -229,13 +195,13 @@ private theorem commutator_QT_YX_le_center {a f : ℕ}
     exact Subgroup.le_normalizer_iff_commutator_le_left.mp hYQN
   have hWleE : W ≤ t.EX t.QT 1 := hWleQ.trans hQTEX
   have hWnorm : t.LX t.QT 1 ≤ normalizer (W : Set G) :=
-    le_normalizer_commutator (L := t.LX t.QT 1) (Q := t.QT) (Y := t.YX t.QT 1)
+    le_normalizer_commutator_of (H := t.LX t.QT 1) (P := t.QT) (Q := t.YX t.QT 1)
       hLQN (le_normalizer_oTwoRes _)
   have hZnorm : t.LX t.QT 1 ≤ normalizer (centerOf (t.LX t.QT 1) : Set G) :=
     Subgroup.le_normalizer.trans (CFSG.Quasithin.normalizer_le_normalizer_centerOf _)
   have hWZnorm : t.LX t.QT 1 ≤
       normalizer ((W ⊔ centerOf (t.LX t.QT 1) : Subgroup G) : Set G) :=
-    F1.le_normalizer_sup hWnorm hZnorm
+    A1a.le_normalizer_sup hWnorm hZnorm
   have hWZleE : W ⊔ centerOf (t.LX t.QT 1) ≤ t.EX t.QT 1 :=
     sup_le hWleE hnat.Z_le
   rcases hnat.irred (W ⊔ centerOf (t.LX t.QT 1)) le_sup_right hWZleE hWZnorm

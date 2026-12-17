@@ -13,11 +13,6 @@ open CFSG.Walter.Ree.Model
 variable {a : ℕ} {K : Type} [Field K] [Finite K] [CharP K ReeTag.G2.prime]
 
 omit [Finite K] in
-theorem three_eq_zero_of_charP : (3 : K) = 0 := by
-  have h := CharP.cast_eq_zero K ReeTag.G2.prime
-  exact_mod_cast h
-
-omit [Finite K] in
 theorem two_ne_zero_of_charP : (2 : K) ≠ 0 := by
   intro h
   have h2 : ((2 : ℕ) : K) = 0 := by exact_mod_cast h
@@ -346,7 +341,7 @@ theorem core_fix_U (ha : 1 ≤ a)
   have hy1 : y ≠ 1 := by
     rintro rfl
     exact hy (map_one σ)
-  have h3 : (3 : K) = 0 := three_eq_zero_of_charP
+  have h3 : (3 : K) = 0 := ReeTag.smallRee_three_eq_zero
   have f1 : (y + 1) ^ (3 * 3 ^ a + 2) = (σ y + 1) * (y + 1) ^ 2 := by
     rw [pow_add, ← hσ, map_add, map_one]
   have f2 : y ^ (3 * 3 ^ a + 2) = σ y * y ^ 2 := by rw [pow_add, ← hσ]

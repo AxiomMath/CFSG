@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenTwentySixAProof
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.SeventeenTwentyFiveShape
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.J2ThreeCentral
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_3
 
 public section
 
@@ -39,7 +41,7 @@ theorem gap17_26a_threeCentral_of_K
   have hnt : ¬ F08.Thin8 L := by
     intro ht
     have hm3' : Open.pRank 3 L = 2 := by
-      rw [← CFSG.Quasithin.BlueprintB2.pRank_eq_open_pRank]
+      rw [← SectionRank.pRank_coe_eq_openPRank]
       exact hm3
     have h3 : Open.pRank 3 L ≤ 1 := ht 3 Nat.prime_three (by norm_num)
     rw [hm3'] at h3
@@ -112,7 +114,7 @@ theorem gap17_26a_threeCentral_of_K
     D.sylowM.le.trans (le_stabTil hpair.le_normalizer hpair.le_normalizer₀)
   have hYsup : Y = K ⊔ S := by
     change barSub V₀ V hV (L ⊔ D.T) = barSub V₀ V hV L ⊔ barSub V₀ V hV D.T
-    exact s16c7_barSub_sup V₀ V hV hLstab hTstab
+    exact s16h_uelem_barSub_sup V₀ V hV hLstab hTstab
   have hKnormal : (K.subgroupOf Y).Normal := by
     refine (Subgroup.normal_subgroupOf_iff_le_normalizer hKY).2 ?_
     have hKMbar : K ≤ Mbar D.M V₀ V hV := barSub_mono V₀ V hV hLM
@@ -157,7 +159,7 @@ theorem gap17_26a_threeCentral_of_K
   have hinf : (SK.subgroupOf S) ⊓ Subgroup.center ↥S ≠ ⊥ := by
     exact @Group.IsNilpotent.inf_center_ne_bot_of_normal ↥S _ hS2.isNilpotent
       (SK.subgroupOf S) hSKnormal hSKsubne
-  obtain ⟨w, hw, hw1⟩ := Subgroup.exists_mem_ne_one_of_ne_bot hinf
+  obtain ⟨w, hw, hw1⟩ := exists_ne_one_of_ne_bot hinf
   let c₀ : MulAut (Vtil V₀ V hV) := (w : ↥S)
   have hc₀SK : c₀ ∈ SK := Subgroup.mem_subgroupOf.mp hw.1
   have hc₀S : c₀ ∈ S := (show S ⊓ K ≤ S from inf_le_left) hc₀SK

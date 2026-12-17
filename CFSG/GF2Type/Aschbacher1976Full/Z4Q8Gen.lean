@@ -204,7 +204,7 @@ theorem closure_pair_ne_Fz {z : G} (hZ : IsZ4Star z 1) (hz : orderOf z = 2) {a b
     intro x hxF
     rw [← hcl] at hxF
     obtain ⟨-, n, hn, h⟩ := hall x hxF
-    have hn' : n = 1 ∨ n = z := mem_zpowers_two hz hn
+    have hn' : n = 1 ∨ n = z := eq_one_or_eq_of_mem_zpowers_two hz hn
     rcases h with h | h | h | h <;> rcases hn' with hn' | hn' <;> rw [h, hn'] <;> simp [S8]
   have hS8card : S8.card ≤ 8 := by
     have h1 : S8 = [1, a, b, a * b, z, a * z, b * z, a * b * z].toFinset := by
@@ -221,22 +221,10 @@ theorem closure_pair_ne_Fz {z : G} (hZ : IsZ4Star z 1) (hz : orderOf z = 2) {a b
   have hcoe : Nat.card ↥(Fz z) = (Fz z : Set G).ncard := Nat.card_coe_set_eq _
   omega
 
-omit [Finite G] in
-theorem mem_conjugate_iff' {A : Subgroup G} {g x : G} :
-    x ∈ conjugate A g ↔ g * x * g⁻¹ ∈ A := by
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    show g * (g⁻¹ * a * g⁻¹⁻¹) * g⁻¹ ∈ A
-    have e : g * (g⁻¹ * a * g⁻¹⁻¹) * g⁻¹ = a := by group
-    rw [e]
-    exact ha
-  · intro hx
-    exact ⟨g * x * g⁻¹, hx, by simp; group⟩
-
 theorem conjugate_Zc_eq {z : G} (hZ : IsZ4Star z 1) (hz : orderOf z = 2) {g : G}
     (hg : g ∈ Hz z) : conjugate (Zc z) g = Zc z := by
   ext x
-  rw [mem_conjugate_iff']
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
   constructor
   · intro hx
     have h := conj_mem_Zc hZ hz (Subgroup.inv_mem _ hg) hx
@@ -279,7 +267,7 @@ theorem TI_Zc {z : G} (hZ : IsZ4Star z 1) (hz : orderOf z = 2) (g : G) :
         exact hxC
     · rw [h] at hx2
       exact hx2
-  have hgH : g ∈ Hz z := mem_Hz_of_conj_mem_Zc hZ hz (mem_conjugate_iff'.mp hzW)
+  have hgH : g ∈ Hz z := mem_Hz_of_conj_mem_Zc hZ hz (ASVolI.ChIJK.burnsideI2BN_mem_conjugate.mp hzW)
   exact hg (conjugate_Zc_eq hZ hz hgH)
 
 theorem closure_finset_ne_Fz {z : G} (hZ : IsZ4Star z 1) (hz : orderOf z = 2) (s : Finset G)

@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.Stage2.OddAut.LangR
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67G2FieldAux
 public import CFSG.RankThree.Chevalley.SteinbergCFTrialityNoninnerDescent
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -31,11 +33,6 @@ theorem fixSub_inv' (φ : MulAut Y) : fixSub φ⁻¹ = fixSub φ := by
   · intro h
     have := congrArg (fun t => φ⁻¹ t) h
     simpa using this.symm
-
-theorem mulAut_mul_conj_inv (δ : MulAut Y) (g : Y) :
-    δ * (MulAut.conj g)⁻¹ = MulAut.conj (δ g⁻¹) * δ := by
-  refine MulEquiv.ext fun x => ?_
-  simp [MulAut.mul_apply, map_mul, map_inv]
 
 theorem D4NoAbel.conj {φ : MulAut Y} (h : D4NoAbel φ) (β : MulAut Y) :
     D4NoAbel (β * φ * β⁻¹) := by
@@ -127,7 +124,7 @@ theorem d4_outer_three_normal_form {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h
   have : Finite (K ≃+* K) := Nat.finite_of_card_ne_zero (by rw [hcard]; omega)
   have := hcyc
   obtain ⟨k, hk3, hk⟩ := Finset.mem_image.1 (mem_zpowers_iff_mem_range_orderOf.1
-    (mem_zpowers_of_pow_eq_one_of_isCyclic (by norm_num : 0 < 3) hσord hδ3))
+    (mem_zpowers_of_pow_eq_one (by norm_num : 0 < 3) hσord hδ3))
   replace hk : σ ^ k = δ := hk
   have hk3' : k < 3 := by simpa [hσord] using hk3
   have hδ₀3 : fieldActor (t := TwistTag.D4) σ σ ^ 3 = 1 := by
@@ -154,7 +151,7 @@ theorem d4_outer_three_normal_form {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (h
       have h2 : (fieldActor (t := TwistTag.D4) σ σ ^ 2)⁻¹ = fieldActor σ σ := by
         have : fieldActor (t := TwistTag.D4) σ σ ^ 2 * fieldActor σ σ = 1 := by
           rw [← pow_succ]; exact hδ₀3
-        exact inv_eq_of_mul_eq_one_left this
+        exact inv_eq_of_mul_eq_one_right this
       rw [h1, h2]
       exact mulAut_mul_conj_inv _ g
     refine ⟨fieldActor σ σ g⁻¹, ?_, Or.inr hinv⟩

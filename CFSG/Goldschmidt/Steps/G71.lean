@@ -5,6 +5,8 @@ import CFSG.Walter.Bender1970.S5.Tools
 public import CFSG.Goldschmidt.StatementsG
 public import CFSG.Goldschmidt.StatementsG2
 public import CFSG.LocalAnalysis.ComponentClassification.OddCore
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -16,18 +18,9 @@ namespace G71
 
 variable {G : Type} [Group G]
 
-theorem isNormalIn_map_subtype (X : Subgroup G) (N : Subgroup X) [hN : N.Normal] :
-    IsNormalIn (N.map X.subtype) X := by
-  refine ⟨Subgroup.map_subtype_le N, fun h hh k hk => ?_⟩
-  obtain ⟨n, hn, rfl⟩ := Subgroup.mem_map.mp hk
-  exact ⟨⟨h, hh⟩ * n * ⟨h, hh⟩⁻¹, hN.conj_mem n hn ⟨h, hh⟩, rfl⟩
-
-theorem normalClosureIn_isNormalIn (H A : Subgroup G) : IsNormalIn (normalClosureIn H A) H :=
-  isNormalIn_map_subtype H _
-
 theorem normalClosureIn_mono {X Y : Subgroup G} (A : Subgroup G) (hXY : X ≤ Y) :
     normalClosureIn X A ≤ normalClosureIn Y A := by
-  have hN := normalClosureIn_isNormalIn Y A
+  have hN := G55.normalClosureIn_isNormalIn Y A
   have : ((normalClosureIn Y A).comap X.subtype).Normal :=
     ⟨fun n hn x => hN.2 x (hXY x.2) n hn⟩
   rw [normalClosureIn, Subgroup.map_le_iff_le_comap]
@@ -92,13 +85,13 @@ theorem le_centralizer_oddCoreOf_fittingSubgroupOf {K H D : Subgroup G} (hKH : I
       (CFSG.Goldschmidt.oddCoreOf (CFSG.fittingSubgroupOf K) : Set G) := by
   set F := CFSG.fittingSubgroupOf K with hFdef
   set Y := CFSG.Goldschmidt.oddCoreOf F with hYdef
-  have hYF : IsNormalIn Y F := isNormalIn_map_subtype F (goldschmidtOddCore F)
+  have hYF : IsNormalIn Y F := G55.isNormalIn_map_subtype F (goldschmidtOddCore F)
   have hFK : IsNormalIn F K := fittingSubgroupOf_isNormalIn K
   have hYodd : Odd (Nat.card Y) := by
     rw [hYdef, CFSG.Goldschmidt.oddCoreOf, Subgroup.card_map_of_injective F.subtype_injective]
     exact CFSG.ComponentClassification.OddCore.odd_card F
   have hYnil : Group.IsNilpotent Y :=
-    isNilpotent_of_le (CFSG.fittingSubgroupOf_isNilpotent K) hYF.1
+    isNilpotent_of_le (OddStandard.HigherRank.YamadaG23.litFit_nilpotent K) hYF.1
   have hYY : Y ≤ CFSG.fittingSubgroupOf Y :=
     le_fittingSubgroupOf_of_isNormalIn_nilpotent le_rfl
       ⟨le_rfl, fun h hh k hk => Y.mul_mem (Y.mul_mem hh hk) (Y.inv_mem hh)⟩ hYnil
@@ -134,7 +127,7 @@ theorem G71_of (h312 : S_G312) (h64 : S_G64) (h31 : S_G31) : S_G71 := by
   have hrk : ∀ p : ℕ, p.Prime → p ≠ 2 → CFSG.Open.pRank p (qCoreOf H p) ≤ 2 :=
     (h64 G S A hGS a haA ha1 H hH).2.resolve_right (by omega)
   set K := normalClosureIn H A with hKdef
-  have hKH : IsNormalIn K H := normalClosureIn_isNormalIn H A
+  have hKH : IsNormalIn K H := G55.normalClosureIn_isNormalIn H A
   obtain ⟨n, hn⟩ := exists_derivedSeries_succ_eq K
   refine ⟨n, ?_⟩
   set D := (Subgroup.derivedSeries K n).map K.subtype with hDdef

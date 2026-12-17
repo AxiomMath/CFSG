@@ -12,13 +12,14 @@ public import Certificates.Certificate81
 public import Certificates.Certificate119
 public import Certificates.Certificate120
 public import Certificates.Certificate121
-public import Certificates.Certificate8064
 import CFSG.Adapters.TauCetiLieModels
 import CFSG.Adapters.LinearSmallCatalog
 import CFSG.Adapters.StatedPSLTwoSeven
 import CFSG.GH74.Exceptional.LinearFourTwo
 import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -26,16 +27,6 @@ namespace CFSG.StandardType.ChevTwo
 
 open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.Blueprint CFSG.Blueprint.Chevalley TauCeti
 open CFSG.Yardstones.Md0ec50421ce4
-
-theorem lieModel_psl_two_four_of_alternating_five {S : Type}
-    [Group S] (e : S ≃* alternatingGroup (Fin 5)) : CFSG.Blueprint.LieModel S .PSL 2 2 2 := by
-  have hK : Nat.card (GaloisField 2 2) = 4 := by
-    rw [card_galoisField_two (by norm_num)]
-    norm_num
-  obtain ⟨e₅⟩ := CFSG.ClassicalModels.nonempty_statedLinearModel_equiv_alternating_five
-    (GaloisField 2 2) (.inl hK)
-  exact .inl ⟨by simp [classicalTags], ⟨Nat.prime_two, by norm_num, le_rfl, by decide, by decide⟩,
-    GaloisField 2 2, inferInstance, inferInstance, by rw [hK]; norm_num, ⟨e.trans e₅.symm⟩⟩
 
 theorem lieModel_psl_four_two_of_alternating_eight {S : Type} [Group S]
     (e : S ≃* alternatingGroup (Fin 8)) : CFSG.Blueprint.LieModel S .PSL 4 2 1 := by
@@ -107,7 +98,7 @@ theorem chevTwo_cases
     · exact hi.elim
   · rcases ambiguousChev_two_cases hi with ⟨h5, rfl⟩ | ⟨h6, rfl⟩ | ⟨h8, rfl⟩ | ⟨q, hv, hq, rfl⟩ |
         ⟨q, hv, hq, rfl⟩
-    · exact .inl ⟨.PSL, 2, 2, lieModel_psl_two_four_of_alternating_five e⟩
+    · exact .inl ⟨.PSL, 2, 2, OddStandard.Seitz77.lieModel_of_alt e⟩
     · exact .inr (.inl ⟨e⟩)
     · exact .inl ⟨.PSL, 4, 1, lieModel_psl_four_two_of_alternating_eight e⟩
     · exact .inl ⟨.PSL, 3, 1, lieModel_psl_three_two_of_A_one q hv hq e⟩
@@ -122,7 +113,7 @@ theorem marking_b2der {X : Type} [Group X] (hX : commutator X = ⊤)
   have hnab := exists_mul_ne_mul_centerQuot_of_perfect hX inferInstance
   let θ := e.trans e₆.symm
   refine ⟨hX, ⟨.B2der, 0, 1⟩, ⟨le_rfl, rfl, rfl⟩, ZMod 2, inferInstance, inferInstance, hK, ?_⟩
-  exact ⟨θ.symm.isSimpleGroup, nonabelian_of_mulEquiv θ hnab, θ, trivial⟩
+  exact ⟨θ.symm.isSimpleGroup, exists_noncomm_of_mulEquiv' θ hnab, θ, trivial⟩
 
 theorem marking_g2der {X : Type} [Group X] (hX : commutator X = ⊤)
     [IsSimpleGroup (X ⧸ Subgroup.center X)]
@@ -136,14 +127,14 @@ theorem marking_g2der {X : Type} [Group X] (hX : commutator X = ⊤)
   have hnab := exists_mul_ne_mul_centerQuot_of_perfect hX inferInstance
   have : IsSimpleGroup ↥⁅adjointGroup .G2 (ZMod 2), adjointGroup .G2 (ZMod 2)⁆ :=
     φ.symm.isSimpleGroup
-  have hZ := center_eq_bot_of_isSimpleGroup_of_nonabelian (nonabelian_of_mulEquiv φ hnab)
+  have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative (exists_noncomm_of_mulEquiv' φ hnab)
   let ψ : CFSG.Blueprint.DerivedCentralQuotient (adjointGroup .G2 (ZMod 2)) ≃*
       ↥⁅adjointGroup .G2 (ZMod 2), adjointGroup .G2 (ZMod 2)⁆ :=
     (QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot
   obtain ⟨e₁⟩ := centerQuot_commutator_chevGroup_equiv (ZMod 2) .G2
   let θ := (φ.trans ψ.symm).trans e₁.symm
   refine ⟨hX, ⟨.G2der, 0, 1⟩, ⟨le_rfl, rfl, rfl⟩, ZMod 2, inferInstance, inferInstance, hK, ?_⟩
-  exact ⟨θ.symm.isSimpleGroup, nonabelian_of_mulEquiv θ hnab, θ, trivial⟩
+  exact ⟨θ.symm.isSimpleGroup, exists_noncomm_of_mulEquiv' θ hnab, θ, trivial⟩
 
 theorem ys08_holds_legacy :
     YS08Legacy := by

@@ -31,7 +31,7 @@ private theorem exists_mixed_centre_data [Module.Finite (ZMod p) U]
   have hWY : IsCompl (Submodule.span (ZMod p) {c, h c})
       (LinearMap.ker φ ⊓ LinearMap.ker (φ ∘ₗ (h.symm : U →ₗ[ZMod p] U))) :=
     isCompl_span_ker_inf_ker hh hβh
-      (linked_of_not_commute htv hg hβH hh hβh hτ2 hcomm).2.2.2
+      (zs19c_linked_of_not_commute htv hg hβH hh hβh hτ2 hcomm).2.2.2
   obtain ⟨h', h'hH, h'cW, h'cY⟩ :=
     exists_conj_centre_not_mem hn3 hirr htv hprim hg hβH hh hβh hτ1
   exact ⟨h * g * h⁻¹, h c, φ ∘ₗ (h.symm : U →ₗ[ZMod p] U),

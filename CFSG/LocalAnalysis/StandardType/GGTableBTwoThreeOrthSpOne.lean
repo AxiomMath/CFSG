@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwoThreeOrthSpDer
 public import CFSG.LocalAnalysis.StandardType.GGTableBTwoThreeOrthSpVec
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticEndNode
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -16,37 +17,19 @@ section General
 
 variable {G : Type*} [Group G]
 
-theorem commutatorElement_eq_of_commute {a a' d d' : G} (h1 : Commute a a') (h2 : Commute a d)
-    (h3 : Commute a d') (h4 : Commute a' d) (h5 : Commute a' d') :
-    a * d * (a' * d') * (a * d)⁻¹ * (a' * d')⁻¹ = d * d' * d⁻¹ * d'⁻¹ := by
-  have hX : Commute a (d * a' * d' * d⁻¹) :=
-    ((h2.mul_right h1).mul_right h3).mul_right h2.inv_right
-  have hY : Commute a' (d * d' * d⁻¹ * d'⁻¹) :=
-    (((h4.mul_right h5).mul_right h4.inv_right).mul_right h5.inv_right)
-  have e1 : a * d * (a' * d') * (a * d)⁻¹ * (a' * d')⁻¹ =
-      (a * (d * a' * d' * d⁻¹) * a⁻¹) * d'⁻¹ * a'⁻¹ := by group
-  have e2 : d * a' * d' * d⁻¹ * d'⁻¹ * a'⁻¹ = a' * (d * d' * d⁻¹ * d'⁻¹) * a'⁻¹ := by
-    have h1' : d * a' = a' * d := h4.eq.symm
-    have h2' : d' * a' = a' * d' := h5.eq.symm
-    have h3' : d⁻¹ * a' = a' * d⁻¹ := h4.inv_right.eq.symm
-    calc d * a' * d' * d⁻¹ * d'⁻¹ * a'⁻¹ = (d * a') * d' * d⁻¹ * d'⁻¹ * a'⁻¹ := rfl
-      _ = a' * d * d' * d⁻¹ * d'⁻¹ * a'⁻¹ := by rw [h1']
-      _ = a' * (d * d' * d⁻¹ * d'⁻¹) * a'⁻¹ := by group
-  rw [e1, hX.mul_inv_cancel, e2, hY.mul_inv_cancel]
-
 theorem largeEvenLayer_eq_of_commutator_commutator_mem {H D : Subgroup G} (hDH : D ≤ H)
     (hDn : ∀ h ∈ H, ∀ d ∈ D, h * d * h⁻¹ ∈ D)
     (hcomm : ∀ g ∈ ⁅H, H⁆, ∀ g' ∈ ⁅H, H⁆, g * g' * g⁻¹ * g'⁻¹ ∈ D)
     (hD : CFSG.IsQuasisimple D) : LargeEvenLayer H = D ∧ IsComponentOf D H := by
   have hcompD : IsComponentOf D H := by
     refine ⟨hDH, IsSubnormal.step hDH ?_ (IsSubnormal.refl H),
-      (TableBSymp.isQuasisimple_iff _).mpr hD⟩
+      (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mpr hD⟩
     rw [Subgroup.normal_subgroupOf_iff hDH]
     intro d h hd hh
     exact hDn h hh d hd
   have hle : ∀ K' : Subgroup G, IsComponentOf K' H → K' ≤ D := by
     intro K' hK'
-    have hK'q : CFSG.IsQuasisimple K' := (TableBSymp.isQuasisimple_iff _).mp hK'.2.2
+    have hK'q : CFSG.IsQuasisimple K' := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native _).mp hK'.2.2
     have hK'perf : ⁅K', K'⁆ = K' := Subgroup.isPerfect_iff.1 hK'q.1
     have h2 : ⁅⁅K', K'⁆, ⁅K', K'⁆⁆ ≤ D := by
       refine le_trans (Subgroup.commutator_mono (Subgroup.commutator_mono hK'.1 hK'.1)
@@ -73,7 +56,7 @@ theorem eq_zero_of_mulVec_eq_self {g : StatedSp n K} (k : Fin n)
   have e1 := form_mulVec g v (Pi.single (Sum.inl k) 1)
   rw [hv, h1] at e1
   have e2 := form_mulVec g v (Pi.single (Sum.inr k) 1)
-  rw [hv, h2, form_add_right] at e2
+  rw [hv, h2, HardMathSupport.Meierfrankenfeld.LieOdd.form_add_right] at e2
   have e3 : form v (Pi.single (Sum.inl k) 1) = 0 := by linear_combination e2
   have e4 : form v (Pi.single (Sum.inr k) 1) = 0 := by rw [e1, e3]
   rw [form_single_right] at e3 e4

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S10EightOA
 public import CFSG.LargeExtraspecial.S10EightG
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,7 +13,6 @@ namespace CFSG.LargeExtraspecial.S10
 
 open Subgroup Module QuadraticMap CFSG.RankThree.OrthogonalInvolutions
 open CFSG.LargeExtraspecial.S4 CFSG.LargeExtraspecial.S6
-open CFSG.RankThree.Literature.FSmith (zmod2_cases)
 
 universe u
 

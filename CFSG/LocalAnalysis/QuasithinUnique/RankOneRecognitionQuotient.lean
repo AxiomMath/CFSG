@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.QuasithinUnique.RankOneModels
 public import CFSG.LocalAnalysis.QuasithinUnique.EscapingLocalAux
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.QuotientStrongClosure
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -16,24 +18,6 @@ section StrongClosure
 
 variable {G : Type*} [Group G] [Finite G]
 
-theorem mem_normalizer_of_conj_mem {U : Subgroup G} {m : G} (hm : ∀ a ∈ U, m * a * m⁻¹ ∈ U) :
-    m ∈ Subgroup.normalizer (U : Set G) := by
-  have hle : U.map (MulAut.conj m).toMonoidHom ≤ U := by
-    rintro _ ⟨b, hb, rfl⟩
-    exact hm b hb
-  have heq : U.map (MulAut.conj m).toMonoidHom = U :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj m).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  refine ⟨fun ha => hm a ha, fun ha => ?_⟩
-  have h : m * a * m⁻¹ ∈ U.map (MulAut.conj m).toMonoidHom := by
-    rw [heq]
-    exact ha
-  obtain ⟨b, hb, hba⟩ := h
-  have hb' : b = a := (MulAut.conj m).injective hba
-  rwa [← hb']
-
 theorem stronglyClosed_of_le_pGroup {H S R U : Subgroup G} (hS : IsSylowTwoOf S H) (hRH : R ≤ H)
     (hR : IsPGroup 2 R) (hUR : U ≤ R)
     (hcl : ∀ a ∈ U, ∀ g ∈ H, g⁻¹ * a * g ∈ S → g⁻¹ * a * g ∈ U) :
@@ -43,7 +27,7 @@ theorem stronglyClosed_of_le_pGroup {H S R U : Subgroup G} (hS : IsSylowTwoOf S 
     intro a ha
     have h := hcl a ha m⁻¹ (H.inv_mem hmH) (by simpa using hm a (hUR ha))
     simpa using h
-  have hmN := mem_normalizer_of_conj_mem hmU
+  have hmN := mem_normalizer_of_forall hmU
   have hmU' : ∀ a ∈ U, m⁻¹ * a * m ∈ U := fun a ha => by
     have := (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (U : Set G)).inv_mem hmN) a).mp
       ha
@@ -62,7 +46,7 @@ theorem mem_normalizer_of_sylow_conj {H S R U : Subgroup G} {h : G} (hh : h ∈ 
     (hSR : ∀ x ∈ R, h * x * h⁻¹ ∈ S)
     (hcl : ∀ a ∈ U, ∀ g ∈ H, g⁻¹ * a * g ∈ S → g⁻¹ * a * g ∈ U) :
     h ∈ Subgroup.normalizer (U : Set G) :=
-  mem_normalizer_of_conj_mem fun a ha => by
+  mem_normalizer_of_forall fun a ha => by
     have := hcl a ha h⁻¹ (H.inv_mem hh) (by simpa using hSR a (hUR ha))
     simpa using this
 
@@ -186,8 +170,8 @@ theorem central_quotient_action_inner
   have hLN : L ≤ N := le_inf hLH Subgroup.le_normalizer
   have hUN : U ≤ N := le_inf (hUS.trans hS.1) hUL
   have hU2 : IsPGroup 2 U := fun x => ⟨1, Subtype.ext (by simpa using hU.2 x x.2)⟩
-  obtain ⟨R, hR, hUR⟩ := EscapingLocal.exists_isSylowTwoOf_ge hUN hU2
-  obtain ⟨S₁, hS₁, hRS₁⟩ := EscapingLocal.exists_isSylowTwoOf_ge (hR.1.trans hNH) hR.2.1
+  obtain ⟨R, hR, hUR⟩ := Quasithin.Loc442Q.exists_sylowTwo_ge hUN hU2
+  obtain ⟨S₁, hS₁, hRS₁⟩ := Quasithin.Loc442Q.exists_sylowTwo_ge (hR.1.trans hNH) hR.2.1
   have hcl₁ := stronglyClosed_of_le_pGroup hS hS₁.1 hS₁.2.1 (hUR.trans hRS₁) hcl
   have hclR : ∀ a ∈ U, ∀ g ∈ N, g⁻¹ * a * g ∈ R → g⁻¹ * a * g ∈ U := fun a ha g hg hgR =>
     hcl₁ a ha g (hNH hg) (hRS₁ hgR)
@@ -230,7 +214,7 @@ theorem central_quotient_action_inner
       rw [h]
       exact Rbar.not_dvd_index⟩
   have hPbar : IsSylowTwoOf ((Rbar : Subgroup (N ⧸ Z')) ⊓ Lbar) Lbar := by
-    obtain ⟨P, hP⟩ := exists_sylow_map_eq_inf_of_normal (N := Lbar) Rbar
+    obtain ⟨P, hP⟩ := exists_sylow_inf_normal (M := Lbar) Rbar
     exact isSylowTwoOf_iff_exists.mpr ⟨P, hP⟩
   have hUbar_norm : Ubar ≤ Subgroup.normalizer (Lbar : Set (N ⧸ Z')) := by
     intro x _
@@ -241,7 +225,7 @@ theorem central_quotient_action_inner
   have hubar : π u' ∈ Ubar := Subgroup.mem_map_of_mem π (show u' ∈ U.subgroupOf N from hu)
   obtain ⟨pbar, hpbar, hact⟩ := strong_closure_rank_one_action_inner (H := ⊤)
     (S := (Rbar : Subgroup (N ⧸ Z'))) (U := Ubar) (L := Lbar) hSbar hUbar_le
-    (isElemAbelian_map (isElemAbelian_subgroupOf hU) π)
+    (isElemAbelian_map (Quasithin.F112RR.isElemAbelian_subgroupOf hU) π)
     (fun a ha g _ hg => hclbar a ha g hg) le_top hmodelbar hUbar_norm hPbar (π u') hubar
   obtain ⟨p, hp⟩ := hpbar.2
   let c : L ≃* L := conjAutOfNormalizer L (hUL hu)

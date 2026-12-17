@@ -28,7 +28,7 @@ theorem commutator_conjSub_le_pCoreOf {G₁ K₁ : Subgroup G} {s : G} (hK₁ : 
   obtain ⟨eimg⟩ := q_oTwoQuot_equiv_image (subnormal_of_mem_cComp hK₁)
   have : IsSimpleGroup SBc16.L216 := SBc16.isSimpleGroup_L216
   have hs : IsSimpleGroup ↥(imageOTwoQuot G₁ K₁) := (eimg.symm.trans e').isSimpleGroup
-  have hne : K₁ ≠ conjSub s K₁ := fun h => hsN (CosetGeom.mem_normalizer_of_conjSub_eq h.symm)
+  have hne : K₁ ≠ conjSub s K₁ := fun h => hsN (SBc13.mem_normalizer_of_conjSub_eq_self h.symm)
   have h12 : conjSub s K₁ ≤ Subgroup.normalizer (K₁ : Set G) :=
     le_sup_right.trans (SBc16.sup_le_normalizer_of_mem_cComp hK₁ hK₂)
   have h21 : K₁ ≤ Subgroup.normalizer (conjSub s K₁ : Set G) :=
@@ -47,7 +47,7 @@ theorem commutator_conjSub_le_pCoreOf {G₁ K₁ : Subgroup G} {s : G} (hK₁ : 
     rw [hcomm _ ha' _ hb']
     group
   have h2 : a' * b' * a'⁻¹ * b'⁻¹ ∈ CFSG.Open.pCore 2 ↥G₁ := (QuotientGroup.eq_one_iff _).mp h1
-  exact (UF1.mem_openPCore_iff_mem_pCoreOf _).mp h2
+  exact (szN4_mem_pCore_iff _).mp h2
 
 theorem perm_of_conjSub {G₁ K₁ : Subgroup G} {s : G} (hK₁ : K₁ ∈ cComp G₁)
     (hK₂ : conjSub s K₁ ∈ cComp G₁)
@@ -63,8 +63,8 @@ theorem perm_of_conjSub {G₁ K₁ : Subgroup G} {s : G} (hK₁ : K₁ ∈ cComp
     have e : x * (x⁻¹ * z * x) * x⁻¹ = z := by group
     rwa [e] at h3
   rcases SBc13.eq_or_eq_of_mem_cComp_of_le_sup hK₁ hK₂ hC hCle with h | h
-  · exact Or.inl (CosetGeom.mem_normalizer_of_conjSub_eq h)
-  · refine Or.inr (CosetGeom.mem_normalizer_of_conjSub_eq ?_)
+  · exact Or.inl (SBc13.mem_normalizer_of_conjSub_eq_self h)
+  · refine Or.inr (SBc13.mem_normalizer_of_conjSub_eq_self ?_)
     ext z
     rw [mem_conjSub]
     have h1 : s * z * s⁻¹ ∈ conjSub x K₁ ↔ s * z * s⁻¹ ∈ conjSub s K₁ := by rw [h]

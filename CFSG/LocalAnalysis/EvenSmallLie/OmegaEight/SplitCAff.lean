@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Stage1Act
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.SplitCSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -28,7 +30,7 @@ theorem exists_add_of_singular (ε : Eps) (w : V6) :
   refine ⟨toVec 6 s, toVec 6 (vecBits w ^^^ s), ?_, ?_, ?_⟩
   · rw [qfV_toVec ε hs, hs1]; rfl
   · rw [qfV_toVec ε hxs, hs2]; rfl
-  · rw [toVec_xor, toVec_vecBits, ← add_assoc, add_comm (toVec 6 s), add_assoc,
+  · rw [KC.O8.DickPf.dtoVec_xor, toVec_vecBits, ← add_assoc, add_comm (toVec 6 s), add_assoc,
       CharTwo.add_self_eq_zero, add_zero]
 
 namespace Setting
@@ -39,7 +41,7 @@ include hS
 
 theorem conj_t_eq {g : G} (hg : g ∈ normalizer ((Q ⊔ zpowers t : Subgroup G) : Set G)) :
     ∃ v, g * t * g⁻¹ = t * ψ v := by
-  obtain ⟨v, h | h⟩ := hS.mem_E_iff.1 ((mem_normalizer_iff.1 hg t).1 (mem_sup_right
+  obtain ⟨v, h | h⟩ := hS.mem_E_iff.1 ((mem_normalizer_iff.1 hg t).1 (Subgroup.mem_sup_right
     (mem_zpowers t)))
   · exact absurd (h ▸ hS.rad.Q_le_L (hS.rad.ψ_mem v)) (hS.shape.conj_not_mem hS.rad.odd g)
   · exact ⟨v, h⟩
@@ -196,7 +198,7 @@ theorem exists_affF_eq (hZ : ∀ v, v ∈ Zset t Q ψ ↔ qfV ε v = 0)
   obtain ⟨h, hhH, hhQ, hlin⟩ := hO _ hτ
   have hht : h * t = t * h := hS.shape.commute_of_mem hhH
   have hhE : h ∈ normalizer ((Q ⊔ zpowers t : Subgroup G) : Set G) :=
-    mem_normalizer_sup hhQ (mem_normalizer_zpowers hht)
+    mem_normalizer_sup' hhQ (normalizer_zpowers_of_commute hht)
   refine ⟨g₁ * h, mul_mem hg₁ hhE, fun v => ?_⟩
   rw [hS.affF_mul hNQ hg₁ hhE, hS.affF_eq_lin hNQ hhE hht, hlin]
   change A ((A⁻¹ * σ) v) = σ v

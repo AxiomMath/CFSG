@@ -6,6 +6,7 @@ import CFSG.GH74.GLS.IVK.Proofs2.GHInvCent
 import CFSG.LargeExtraspecial.AS35COdd
 import CFSG.LargeExtraspecial.AS35DQ
 import CFSG.LargeExtraspecial.AS35WAlt
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -72,8 +73,8 @@ private theorem false_of_isConj_altX (S : Setting G) {n : ℕ} (h8 : 8 ≤ n) (h
       Fintype.card_fin]
   have hM : Nat.card S.M * 2 = 8 * (n - 4).factorial := by
     have h1 := card_centralizer_altX h8
-    rw [AS35W.card_centralizer_of_isConj hc,
-      ← CFSG.GH74.GLS.IVK.GHInv.card_centralizer_eq_of_mulEquiv e S.z] at h1
+    rw [ASVolI.burnsideF4ja_card_centralizer_of_isConj hc,
+      ← card_centralizer_congr e S.z] at h1
     exact h1
   clear hc e
   interval_cases n
@@ -95,8 +96,8 @@ private theorem false_of_isConj_altY_ten (S : Setting G) (hw : S.width = 2)
     (hc : IsConj (altY (n := 10) (by norm_num)) (e S.z)) : False := by
   apply false_of_card_M_eq_384 S hw
   have h1 := card_centralizer_altY (n := 10) (by norm_num)
-  rw [AS35W.card_centralizer_of_isConj hc,
-    ← CFSG.GH74.GLS.IVK.GHInv.card_centralizer_eq_of_mulEquiv e S.z] at h1
+  rw [ASVolI.burnsideF4ja_card_centralizer_of_isConj hc,
+    ← card_centralizer_congr e S.z] at h1
   change Nat.card ↥(Subgroup.centralizer ({S.z} : Set G)) = 384
   norm_num [Nat.factorial] at h1
   omega

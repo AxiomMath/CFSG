@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Local.P27.L4Defs
 public import CFSG.GH74.GLS.Stage2.Local.Defs
 import CFSG.GH74.GLS.Stage2.Local.P27.Psp4Stage1Cls
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -43,10 +44,6 @@ theorem mem_sup_two_invol {t w : G} (ht2 : t * t = 1) (hw2 : w * w = 1) (htw : t
 
 variable [Finite G]
 
-theorem relIndex_ne_zero' {H K : Subgroup G} : H.relIndex K ≠ 0 := by
-  show (H.subgroupOf K).index ≠ 0
-  exact Subgroup.index_ne_zero_of_finite
-
 theorem l4_S_structure {S R : Subgroup G} {t w : G}
     (hRS : R ≤ S) (hnorm : ∀ s ∈ S, ∀ r ∈ R, s * r * s⁻¹ ∈ R) (ht : t ∈ S) (hw : w ∈ S)
     (ht2 : t * t = 1) (hw2 : w * w = 1) (htw : t * w = w * t) (htR : t ∉ R)
@@ -55,7 +52,7 @@ theorem l4_S_structure {S R : Subgroup G} {t w : G}
   have hconj_t : ∀ k ∈ R, t * k * t⁻¹ ∈ R := fun k hk => hnorm t ht k hk
   have hsq_t : t * t ∈ R := by rw [ht2]; exact one_mem _
   have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht2
-  have hwR : w ∉ R := fun h => hwRt (mem_sup_left h)
+  have hwR : w ∉ R := fun h => hwRt (Subgroup.mem_sup_left h)
   have htwR : t * w ∉ R := by
     intro h
     apply hwRt
@@ -65,12 +62,12 @@ theorem l4_S_structure {S R : Subgroup G} {t w : G}
     rw [← e]
     have := hconj_t _ h
     rw [hti] at this
-    exact mul_mem (mem_sup_left this) (mem_sup_right (mem_zpowers t))
+    exact mul_mem (Subgroup.mem_sup_left this) (Subgroup.mem_sup_right (mem_zpowers t))
   have hNS : R ⊔ zpowers t ≤ S := sup_le hRS ((zpowers_le).2 ht)
   have hRN : R ≤ R ⊔ zpowers t := le_sup_left
   have h1 : R.relIndex (R ⊔ zpowers t) = 2 := by
     rw [Subgroup.relIndex_eq_two_iff]
-    refine ⟨t, mem_sup_right (mem_zpowers t), fun b hb => ?_⟩
+    refine ⟨t, Subgroup.mem_sup_right (mem_zpowers t), fun b hb => ?_⟩
     rcases (Psp4.mem_sup_zpowers_iff hconj_t hsq_t).1 hb with hbR | ⟨k, hk, rfl⟩
     · refine Or.inr ⟨hbR, fun hbt => htR ?_⟩
       have := mul_mem (inv_mem hbR) hbt
@@ -85,7 +82,7 @@ theorem l4_S_structure {S R : Subgroup G} {t w : G}
     exact hwRt (h hw)
   have hmul := Subgroup.relIndex_mul_relIndex R (R ⊔ zpowers t) S hRN hNS
   rw [h1] at hmul
-  have hne0 : (R ⊔ zpowers t).relIndex S ≠ 0 := relIndex_ne_zero'
+  have hne0 : (R ⊔ zpowers t).relIndex S ≠ 0 := fi24in_relIndex_ne_zero
   have h4 : R.relIndex S = 4 := by omega
   have hN2 : (R ⊔ zpowers t).relIndex S = 2 := by omega
   have hNN' : R ⊔ zpowers t ≤ R ⊔ (zpowers t ⊔ zpowers w) :=
@@ -97,13 +94,13 @@ theorem l4_S_structure {S R : Subgroup G} {t w : G}
   have h5 : (R ⊔ zpowers t).relIndex (R ⊔ (zpowers t ⊔ zpowers w)) ≠ 1 := by
     intro h
     rw [Subgroup.relIndex_eq_one] at h
-    exact hwRt (h (mem_sup_right (mem_sup_right (mem_zpowers w))))
+    exact hwRt (h (Subgroup.mem_sup_right (Subgroup.mem_sup_right (mem_zpowers w))))
   have h5' : (R ⊔ zpowers t).relIndex (R ⊔ (zpowers t ⊔ zpowers w)) ≠ 0 :=
-    relIndex_ne_zero'
+    fi24in_relIndex_ne_zero
   have h6 : (R ⊔ (zpowers t ⊔ zpowers w)).relIndex S = 1 := by
     rw [hN2] at hmul2
     have hpos : 0 < (R ⊔ (zpowers t ⊔ zpowers w)).relIndex S :=
-      Nat.pos_of_ne_zero relIndex_ne_zero'
+      Nat.pos_of_ne_zero fi24in_relIndex_ne_zero
     by_contra hne
     have : 2 ≤ (R ⊔ (zpowers t ⊔ zpowers w)).relIndex S := by omega
     have h7 : 2 ≤ (R ⊔ zpowers t).relIndex (R ⊔ (zpowers t ⊔ zpowers w)) := by omega

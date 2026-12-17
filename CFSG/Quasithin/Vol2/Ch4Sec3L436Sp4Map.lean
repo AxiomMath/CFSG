@@ -112,7 +112,7 @@ theorem map_sp4K₂ (K P S V : Subgroup G) :
 
 theorem map_sp4Q₁ (K P S V : Subgroup G) :
     (sp4Q₁ K P S V).map φ = sp4Q₁ (K.map φ) (P.map φ) (S.map φ) (V.map φ) := by
-  rw [sp4Q₁, sp4Q₁, ← Lie2Parabolic.pCoreOf_map_of_injective φ hφ, map_sp4K₂ φ hφ]
+  rw [sp4Q₁, sp4Q₁, ← ASVolI.burnsideB46_pCoreOf_map φ hφ, map_sp4K₂ φ hφ]
 
 @[expose] noncomputable def equivOfMapEq {X : Subgroup G} {X' : Subgroup G'} (h : X.map φ = X') :
     ↥X ≃* ↥X' :=
@@ -251,7 +251,7 @@ include hφ
 theorem Sp4ParConcl.map {n : ℕ} {K P S V : Subgroup G} (h : Sp4ParConcl n K P S V) :
     Sp4ParConcl n (K.map φ) (P.map φ) (S.map φ) (V.map φ) where
   V_eq := by
-    rw [← map_perfectCore φ P, Lie2Parabolic.pCoreOf_map_of_injective φ hφ, ← h.V_eq]
+    rw [← map_perfectCore φ P, ASVolI.burnsideB46_pCoreOf_map φ hφ, ← h.V_eq]
   V_sq := by
     rintro _ ⟨v, hv, rfl⟩
     rw [← map_pow, h.V_sq v hv, map_one]

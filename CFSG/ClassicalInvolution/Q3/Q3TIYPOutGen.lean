@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.TWZPair
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -51,7 +53,7 @@ theorem sq_dichotomy_of_autVac [Group.IsPerfect S] (π : S →* P) (hπ : Functi
         simpa [MulAut.conj_apply] using this
       calc w * θ m = (θ m * w * (θ m)⁻¹) * θ m := by rw [h1]
         _ = θ m * w := by group
-    refine mem_center_of_comm_mem_center fun s => ?_
+    refine CFSG.mem_center_of_forall_commutator_mem_center fun s => ?_
     apply hθk
     rw [MonoidHom.mem_ker, map_commutatorElement]
     exact commutatorElement_eq_one_iff_mul_comm.mpr
@@ -69,7 +71,7 @@ theorem sq_dichotomy_of_autVac [Group.IsPerfect S] (π : S →* P) (hπ : Functi
     calc α * ψ' r = (α * MulAut.conj (θ r) * α⁻¹) * α := by
           show α * MulAut.conj (θ r) = (α * MulAut.conj (θ r) * α⁻¹) * α
           group
-      _ = MulAut.conj (α (θ r)) * α := by rw [mulAut_mul_conj_mul_inv]
+      _ = MulAut.conj (α (θ r)) * α := by rw [mul_conj_mul_inv]
       _ = ψ' r * α := by rw [hT r hr]; rfl
   have hv4 : toInducedAutOn ψ'.range ⟨α, hαN⟩ * toInducedAutOn ψ'.range ⟨α, hαN⟩ *
       (toInducedAutOn ψ'.range ⟨α, hαN⟩ * toInducedAutOn ψ'.range ⟨α, hαN⟩) = 1 := by
@@ -98,7 +100,7 @@ theorem sq_dichotomy_of_autVac [Group.IsPerfect S] (π : S →* P) (hπ : Functi
         (n₁ := ⟨α * α, Subgroup.mul_mem _ hαN hαN⟩) (n₂ := 1)
         (by rw [← hvv, h, map_one]) (hinn g)
       simp only at h1
-      rw [mulAut_mul_conj_mul_inv] at h1
+      rw [mul_conj_mul_inv] at h1
       exact inv_mul_mem_center_of_conj_eq h1.symm
     refine MulEquiv.ext fun g => ?_
     exact eq_of_perfect_of_central hXtop (α * α) (fun y _ => key y) g trivial
@@ -111,7 +113,7 @@ theorem sq_dichotomy_of_autVac [Group.IsPerfect S] (π : S →* P) (hπ : Functi
         (n₂ := ⟨ψ' x, FrameVertex.mem_normalizer_range ψ' x⟩)
         (by rw [← hvv, h, innerHom_apply]) (hinn g)
       simp only at h1
-      rw [mulAut_mul_conj_mul_inv, hψx] at h1
+      rw [mul_conj_mul_inv, hψx] at h1
       have h2 : MulAut.conj (θ x) * MulAut.conj g * (MulAut.conj (θ x))⁻¹ =
           MulAut.conj (θ x * g * (θ x)⁻¹) := by simp [map_mul, map_inv]
       rw [h2] at h1

@@ -3,6 +3,7 @@ module
 
 public import Certificates.Kernel.SporSch.Co2M.Ker
 import CFSG.Certificates.Kernel.Common.Cover
+import CFSG.Init.Data.List.Basic
 
 public section
 
@@ -35,9 +36,9 @@ theorem candOK_eq {k0 k1 : ℕ} (h0 : k0 < 32) (h1 : k1 < 32) :
   obtain ⟨hx1, hx2, hfix, hadd, -, hrl, hrw, haw, -⟩ := wfacts
   have hc := candRep h0 h1
   have hcl : (candT k0 k1).length = 2 := rfl
-  have hX := repT_extend good V_size mmK_eq I22_eq derivD hc (by rewrite [hcl]; exact hx1)
-  have hD := repT_extend good V_size mmK_eq I22_eq derivD dRepL (by exact hx1)
-  have hL := repT_extend good V_size mmK_eq I22_eq localRec.dStrongDerivations hc
+  have hX := repT_extend good CertificateChecks.KernelSpor.Co2Faith.size_ok mmK_eq I22_eq derivD hc (by rewrite [hcl]; exact hx1)
+  have hD := repT_extend good CertificateChecks.KernelSpor.Co2Faith.size_ok mmK_eq I22_eq derivD dRepL (by exact hx1)
+  have hL := repT_extend good CertificateChecks.KernelSpor.Co2Faith.size_ok mmK_eq I22_eq localRec.dStrongDerivations hc
     (by rewrite [hcl]; exact hx2)
   have hks := ksm_ok
   unfold candOK candK
@@ -50,7 +51,7 @@ theorem candOK_eq {k0 k1 : ℕ} (h0 : k0 < 32) (h1 : k1 < 32) :
   rewrite [eD, eL, eR, ed, er]
   congr 1
   congr 1
-  · refine all_congr' fun j hj => ?_
+  · refine CFSG.all_eq_of fun j hj => ?_
     have hj' : j = 6 ∨ j = 7 ∨ j = 8 := by simpa using hj
     have hjl : j < 12 := by omega
     rewrite [eqA_rep (repT_get hX (by rewrite [extP_length, hcl, derivD_len]; omega))
@@ -61,24 +62,24 @@ theorem candOK_eq {k0 k1 : ℕ} (h0 : k0 < 32) (h1 : k1 < 32) :
     rewrite [ej] at e
     rewrite [e]
     rfl
-  · refine allLt_congr' fun i hi => ?_
+  · refine KernelU6.Sec3.allLt_congrN fun i hi => ?_
     have hw := hrw i hi
     have hLl : (extP mmK I22 (candT k0 k1) localRec.dStrongDerivations).length = 7 := by
       rewrite [extP_length, hcl]
       rfl
-    rewrite [eqA_rep (rep_wordArr good V_size mmK_eq I22_eq hL (by rewrite [hLl]; exact hw))
+    rewrite [eqA_rep (rep_wordArr good CertificateChecks.KernelSpor.Co2Faith.size_ok mmK_eq I22_eq hL (by rewrite [hLl]; exact hw))
       (repT_get rRep (by rewrite [r_len]; exact hi)), ← Nat.eq_of_beq_eq_true (allN_spec rg_ok i hi)]
     rfl
-  · refine all_congr' fun w hw => ?_
+  · refine CFSG.all_eq_of fun w hw => ?_
     have hw' : w = addW := by simpa using hw
     subst hw'
-    rewrite [eqA_rep (rep_wordArr good V_size mmK_eq I22_eq hc (by rewrite [hcl]; exact haw))
-      (rep_wordArr good V_size mmK_eq I22_eq dRepL (by exact haw)), Nat.eq_of_beq_eq_true hks.2]
+    rewrite [eqA_rep (rep_wordArr good CertificateChecks.KernelSpor.Co2Faith.size_ok mmK_eq I22_eq hc (by rewrite [hcl]; exact haw))
+      (rep_wordArr good CertificateChecks.KernelSpor.Co2Faith.size_ok mmK_eq I22_eq dRepL (by exact haw)), Nat.eq_of_beq_eq_true hks.2]
     rfl
 
 theorem kerSift_eq {g : Array ℕ} {X X' : ℕ} (hg : Rep 22 co2PackedVecs g X X') {i : ℕ}
     (hb : bindK (PV 0) (KSG i) X X' = true) : g = unpack 2300 12 (KSG i) := by
-  rewrite [hg.1, (bindK_sound good V_size (fun _ hi => V_get hi) rfl hb).1]
+  rewrite [hg.1, (bindK_sound good CertificateChecks.KernelSpor.Co2Faith.size_ok (fun _ hi => V_get hi) rfl hb).1]
   rfl
 
 theorem sift_at {g : Array ℕ} {X X' : ℕ} (hg : Rep 22 co2PackedVecs g X X') {i : ℕ} (hi : i < 4)
@@ -101,7 +102,7 @@ theorem eqA_cmp {a b c d : Array ℕ} {p q r s : ℕ × ℕ} (ha : Rep 22 co2Pac
 
 theorem ker_check : kerCheck kerData = true := by
   obtain ⟨hx1, hx2, hfix, hadd, hsurv, hrl, hrw, haw, hw1, hw2, hw3, hw4⟩ := wfacts
-  have hD := repT_extend good V_size mmK_eq I22_eq derivD dRepL (by exact hx1)
+  have hD := repT_extend good CertificateChecks.KernelSpor.Co2Faith.size_ok mmK_eq I22_eq derivD dRepL (by exact hx1)
   have hDl : (extP mmK I22 dTL derivD).length = 12 := by rewrite [extP_length, derivD_len]; rfl
   have hb := ksg_bind
   have hz0 : centerIdxR.getD 0 0 = 0 := rfl
@@ -144,8 +145,8 @@ theorem ker_check : kerCheck kerData = true := by
     have hc := candRep h0 h1
     have hcl : (candT k0 k1).length = 2 := rfl
     rewrite [Bool.and_eq_true]
-    exact ⟨allInv_of (repT_extend good V_size mmK_eq I22_eq derivD hc (by rewrite [hcl]; exact hx1)),
-      allInv_of (repT_extend good V_size mmK_eq I22_eq localRec.dStrongDerivations hc
+    exact ⟨allInv_of (repT_extend good CertificateChecks.KernelSpor.Co2Faith.size_ok mmK_eq I22_eq derivD hc (by rewrite [hcl]; exact hx1)),
+      allInv_of (repT_extend good CertificateChecks.KernelSpor.Co2Faith.size_ok mmK_eq I22_eq localRec.dStrongDerivations hc
         (by rewrite [hcl]; exact hx2))⟩
   · rewrite [hfix]
     simp only [List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true, decide_eq_true_eq]
@@ -158,13 +159,13 @@ theorem ker_check : kerCheck kerData = true := by
       ⟨by norm_num, e 2 (by norm_num)⟩⟩
   · rewrite [hadd]
     simp only [List.all_cons, List.all_nil, Bool.and_true]
-    exact sift_at (rep_wordArr good V_size mmK_eq I22_eq dRepL (by exact haw)) (by norm_num) hb.2
+    exact sift_at (rep_wordArr good CertificateChecks.KernelSpor.Co2Faith.size_ok mmK_eq I22_eq dRepL (by exact haw)) (by norm_num) hb.2
   · rewrite [zs_get (by norm_num), hz0]
     have h := (leftEnum_facts vok rrecs rgens (le_refl 2048)).1
     unfold enumR
     rewrite [h, LL_get _ (by norm_num), rrecs.zero, I22_eq, permOfMat_idM good.hd good.nodup good.lt,
-      V_size]
-    exact eqA_refl _ _
+      CertificateChecks.KernelSpor.Co2Faith.size_ok]
+    exact CFSG.KC.B0SuzK.eqA_self _ _
   · rewrite [commA_rep (p := (RC 0, RC 2)) (q := zP) hd0 hzz]
     exact hdz1
   · rewrite [commA_rep (p := (RC 1, RC 3)) (q := zP) hd1 hzz]

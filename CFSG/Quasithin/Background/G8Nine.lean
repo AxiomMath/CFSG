@@ -18,7 +18,7 @@ theorem isSubnormal_top_of_isSubnormal_generalizedFitting {X : Subgroup H}
     rw [CFSG.generalizedFitting_eq_componentClassification]
     exact CFSG.ComponentClassification.GeneralizedFitting.normal H
   have hFtop : ((CFSG.generalizedFitting H).subgroupOf ⊤).Normal := hF.subgroupOf ⊤
-  exact A4.subnormal_trans hX (A4.subnormal_of_normal le_top hFtop)
+  exact IsSubnormal.trans hX (A3.subnormal_of_normal le_top hFtop)
 
 theorem layer_le_of_lambda_le {X : Subgroup H}
     (hΛ : lambdaSubgroup (Subgroup.centralizer (X : Set H) ⊓ CFSG.generalizedFitting H) ≤ X)
@@ -46,7 +46,7 @@ theorem g8_9_one (hO2 : CFSG.pCore 2 H = ⊥) {X : Subgroup H}
     (hΛ : lambdaSubgroup (Subgroup.centralizer (X : Set H) ⊓ CFSG.generalizedFitting H) ≤ X)
     (hX : IsSubnormal X (CFSG.generalizedFitting H)) {U : Subgroup H} (hU : IsPGroup 2 U)
     (hUX : U ≤ Subgroup.normalizer (X : Set H)) : U ⊓ Subgroup.centralizer (X : Set H) = ⊥ := by
-  have hXF : X ≤ CFSG.generalizedFitting H := A4.subnormal_le hX
+  have hXF : X ≤ CFSG.generalizedFitting H := IsSubnormal.le hX
   have hEX : CFSG.layer H ≤ X := layer_le_of_lambda_le hΛ hX
   have hFF : CFSG.fittingSubgroup H ≤ CFSG.generalizedFitting H := le_sup_left
   have hsub : CFSG.fittingSubgroup H ⊓ Subgroup.centralizer (X : Set H) ≤

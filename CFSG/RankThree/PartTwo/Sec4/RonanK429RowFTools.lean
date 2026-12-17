@@ -136,21 +136,6 @@ theorem le_of_commutator_mem {C D K : Subgroup S}
   rw [← Subgroup.commutator_eq_self (H := K)]
   exact Subgroup.commutator_le.mpr fun a ha b hb => hcomm a (hKC ha) b (hKC hb)
 
-theorem isPerfect_of_simple {G : Type*} [Group G] [IsSimpleGroup G]
-    (hna : ∃ a b : G, a * b ≠ b * a) : Group.IsPerfect G := by
-  refine ⟨?_⟩
-  have hn : (commutator G).Normal := inferInstance
-  rcases hn.eq_bot_or_eq_top with h | h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    apply hab
-    have hm : ⁅a, b⁆ ∈ commutator G := by
-      rw [commutator_def]
-      exact Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-    rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hm
-    exact hm
-  · exact h
-
 theorem good429_self {D : Subgroup S} [Group.IsPerfect D] {M B : ℕ} (hM : Nat.card D = M)
     (hB : M < B ^ 3) (h64 : M < 2 ^ 64) (hres : residOK M B = true)
     (hD : ¬ IsType429 (D ⧸ CFSG.pCore 2 D)) : Good429 D :=
@@ -159,17 +144,6 @@ theorem good429_self {D : Subgroup S} [Group.IsPerfect D] {M B : ℕ} (hM : Nat.
 end Perfect
 
 section A8
-
-theorem pCore_two_eq_bot_of_simple {D : Type*} [Group D] [Finite D] [IsSimpleGroup D]
-    (hD : ¬ IsPGroup 2 D) : CFSG.pCore 2 D = ⊥ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rcases (inferInstance : (CFSG.pCore 2 D).Normal).eq_bot_or_eq_top with h | h
-  · exact h
-  · exfalso
-    apply hD
-    have h2 : IsPGroup 2 (CFSG.pCore 2 D) := CFSG.pCore_isPGroup
-    have h2' : IsPGroup 2 (⊤ : Subgroup D) := h ▸ h2
-    exact h2'.of_equiv Subgroup.topEquiv
 
 theorem eq_four_of_ordL {q : ℕ} (h1 : q % 3 = 1)
     (h : q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 - 1)) = 60480) : q = 4 := by
@@ -244,7 +218,7 @@ theorem not_isType429_quot_of_simple_20160 {D : Type} [Group D] [Finite D] [IsSi
     have h7 : 7 ∣ 2 ^ n := hn ▸ (by norm_num : 7 ∣ 20160)
     exact absurd ((Nat.prime_dvd_prime_iff_eq (by norm_num) Nat.prime_two).mp
       ((by norm_num : Nat.Prime 7).dvd_of_dvd_pow h7)) (by norm_num)
-  have hO : CFSG.pCore 2 D = ⊥ := pCore_two_eq_bot_of_simple h2
+  have hO : CFSG.pCore 2 D = ⊥ := Quasithin.H13.pCore_eq_bot_of_isSimple h2
   let eQ : D ⧸ CFSG.pCore 2 D ≃* D :=
     (QuotientGroup.quotientMulEquivOfEq hO).trans QuotientGroup.quotientBot
   exact not_isType429_of_card_20160 hD h6 (isType429_congr eQ hT)

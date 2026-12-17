@@ -69,11 +69,4 @@ end Steps
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem isoLThreePi_of_mulEquiv148 {X X' : Type} [Group X] [Group X'] (φ : X ≃* X') {p e : ℕ}
-    [Fact p.Prime] (h : Sec4.IsoLThreePi X' p e) : Sec4.IsoLThreePi X p e := by
-  rcases h with ⟨hq, ⟨ψ⟩⟩ | ⟨hq, ⟨ψ⟩⟩
-  · exact Or.inl ⟨hq, ⟨φ.trans ψ⟩⟩
-  · exact Or.inr ⟨hq, ⟨φ.trans ψ⟩⟩
-
 end CFSG.RankThree.PartTwo.Sec14

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma1547Block
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.TypeScriptLGroup
+import CFSG.CGT.PushingUpLit.BHS6.SixFour
 
 public section
 
@@ -102,10 +103,10 @@ theorem exists_isA4_of_mulEquiv {A : Subgroup G}
         rw [hcomm.mul_pow, hpA3, one_mul, pow_succ, ha2, one_mul] at h'
         simpa using congrArg Subtype.val h'
   refine ⟨Q, hA4, le_antisymm ?_ ?_⟩
-  · exact le_pCoreOf_of_le_normalizer hQle hnorm hA4.isPGroup
+  · exact StandardType.ggLe_pCoreOf_two hQle hnorm hA4.isPGroup
   · intro z hz
-    have hzA : z ∈ A := pCoreOf_le_self A hz
-    obtain ⟨k, hk⟩ := isPGroup_pCoreOf A ⟨z, hz⟩
+    have hzA : z ∈ A := LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le A hz
+    obtain ⟨k, hk⟩ := Quasithin.H13.I1277.pcore_isPGroup A ⟨z, hz⟩
     have hzk : z ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
     have hz3 : z ^ 3 ∈ Q := hA4.cube z hzA
     have hcop : IsCoprime (3 : ℤ) (2 ^ k) := by

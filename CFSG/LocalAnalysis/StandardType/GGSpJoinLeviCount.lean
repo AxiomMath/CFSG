@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSpJoinNbrCentralizer
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinMaxElemRank
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinSingleSupport
 public import CFSG.LocalAnalysis.StandardType.GGSpJoinLeviOfComponent
+import CFSG.LocalAnalysis.ComponentClassification.ExcSelectorComponents
 
 public section
 
@@ -15,15 +16,6 @@ open CFSG.Assembly CFSG.Assembly.LowTwoRank CFSG.LieType.Universal.Symplectic CF
 section Neighbour
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem ggNbr_x_not_mem_centralizer {p : ℕ} {B : Subgroup G} {x : G} {D J : Subgroup G} {y : G}
-    {K : Subgroup G} (hnbr : GGNbr p B x D J y K) : x ∉ Subgroup.centralizer (K : Set G) := by
-  intro hx
-  apply hnbr.2.2.2
-  have hz : Subgroup.zpowers x ≤ Subgroup.centralizer (K : Set G) :=
-    Subgroup.zpowers_le.mpr hx
-  rw [Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (Subgroup.le_centralizer_iff.mp hz)]
-  exact bot_le
 
 theorem ggNbr_y_not_mem_centralizer_left {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
     {y : G} {K : Subgroup G} (hcfg : GGConfig p B Bs x L D J) (hnbr : GGNbr p B x D J y K) :
@@ -55,31 +47,13 @@ theorem ggNbr_y_not_mem_centralizer_left {p : ℕ} {B Bs : Subgroup G} {x : G} {
     nlinarith [hp.two_le]
   exact hp.one_lt.not_ge this
 
-omit [Finite G] in
-theorem ne_bot_of_isQuasisimple {J : Subgroup G} (hJ : CFSG.Assembly.IsQuasisimple ↥J) : J ≠ ⊥ := by
-  intro h
-  have hsub : Subsingleton ↥J := by
-    refine ⟨fun a b => Subtype.ext ?_⟩
-    have ha : (a : G) ∈ (⊥ : Subgroup G) := by
-      rw [← h]
-      exact a.2
-    have hb : (b : G) ∈ (⊥ : Subgroup G) := by
-      rw [← h]
-      exact b.2
-    rw [Subgroup.mem_bot.mp ha, Subgroup.mem_bot.mp hb]
-  have := hJ.2
-  have hq : Subsingleton (↥J ⧸ Subgroup.center ↥J) :=
-    (QuotientGroup.mk_surjective :
-      Function.Surjective (QuotientGroup.mk : ↥J → ↥J ⧸ Subgroup.center ↥J)).subsingleton
-  exact not_subsingleton (↥J ⧸ Subgroup.center ↥J) hq
-
 theorem GGConfig.stdSub_facts {p : ℕ} {B Bs : Subgroup G} {x : G} {L D J : Subgroup G}
     (hcfg : GGConfig p B Bs x L D J) :
     J ≤ L ∧ J ≤ ⁅J, J⁆ ∧ J ≠ ⊥ ∧ J ≤ Subgroup.centralizer (D : Set G) ∧
       CFSG.Assembly.IsSubnormal J (L ⊓ Subgroup.centralizer (D : Set G)) ∧ x ∈ D := by
   have hJcomp : CFSG.Assembly.IsComponentOf J (L ⊓ Subgroup.centralizer (D : Set G)) :=
     hcfg.2.2.1.2.2.2.2.2.1
-  refine ⟨hJcomp.1.trans inf_le_left, ?_, ne_bot_of_isQuasisimple hJcomp.2.2,
+  refine ⟨hJcomp.1.trans inf_le_left, ?_, ComponentClassification.ExcSelector.ne_bot_of_assembly_isQuasisimple hJcomp.2.2,
     hJcomp.1.trans inf_le_right, hJcomp.2.1, hcfg.2.2.1.2.2.2.1⟩
   have h := Subgroup.map_subtype_commutator J
   rw [hJcomp.2.2.1, Subgroup.map_top, Subgroup.range_subtype] at h
@@ -283,7 +257,7 @@ theorem ggSpLeviInputAtNbr_of (hMp : GGInnerDiagMpInput) (hlift : GGSpLiftInput)
     rw [Subgroup.mem_centralizer_iff]
     intro l hl
     exact Subgroup.mem_centralizer_singleton_iff.mp (hLx hl)
-  have hxK' : x ∉ Subgroup.centralizer (K' : Set G) := ggNbr_x_not_mem_centralizer hnbr'
+  have hxK' : x ∉ Subgroup.centralizer (K' : Set G) := not_mem_centralizer_of_nbr hnbr'
   obtain ⟨ψ, g, c, hψinj, hψrange, htr, hc, hxuc⟩ :=
     exists_lift_lam_zero_mul_of_configuration hp hp2 hm3 h2 hBs φ₀ hφ₀inj hφ₀range hnormK'
       hinnerK' hcentK' hrank hA hA' le_sup_left hY hxBs hxL hxK'

@@ -28,7 +28,7 @@ private lemma rootChar_pow_bM_eq_one {τ : Tag} {L : Type} [Field L]
     rootChar t (snf.bM (snf.f i)) ^ (∏ j : Fin n, (snf.a j).natAbs) = 1 := by
   have hbN : rootChar t (snf.bN i : Fin τ.rank → ℤ) = 1 :=
     CFSG.RankThree.PartOne.KE.CTTorus.rootChar_eq_one_of_mem_span ht (snf.bN i).2
-  rw [snf.snf, rootChar_zsmul] at hbN
+  rw [snf.snf, Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul] at hbN
   have hk : rootChar t (snf.bM (snf.f i)) ^ (snf.a i).natAbs = 1 :=
     (pow_natAbs_eq_one (a := rootChar t (snf.bM (snf.f i))) (n := snf.a i)).2 hbN
   obtain ⟨m, hm⟩ :=
@@ -72,7 +72,7 @@ private lemma pow_eq_prod_cochar_coord {τ : Tag} {L : Type} [Field L]
   calc t k ^ (∏ j : Fin n, (snf.a j).natAbs)
       = rootChar t (Pi.single k 1) ^ (∏ j : Fin n, (snf.a j).natAbs) := by rw [hsingle]
     _ = rootChar t (((∏ j : Fin n, (snf.a j).natAbs : ℕ) : ℤ) • Pi.single k 1) := by
-        rw [rootChar_zsmul, zpow_natCast]
+        rw [Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_natCast]
     _ = rootChar t (((∏ j : Fin n, (snf.a j).natAbs : ℕ) : ℤ) •
           ∑ j, ((snf.bM.coord j) (Pi.single k 1)) • snf.bM j) := by
         conv_lhs => rw [hrecon]
@@ -87,7 +87,7 @@ private lemma pow_eq_prod_cochar_coord {τ : Tag} {L : Type} [Field L]
     _ = ∏ j, (rootChar t (snf.bM j) ^ (∏ i : Fin n, (snf.a i).natAbs)) ^
           ((snf.bM.coord j) (Pi.single k 1)) := by
         refine Finset.prod_congr rfl fun j _ => ?_
-        rw [rootChar_zsmul, zpow_mul, zpow_natCast]
+        rw [Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_mul, zpow_natCast]
 
 private lemma pow_eq_prod_cochar {τ : Tag} {L : Type} [Field L]
     {Ψ : Set (Fin τ.rank → ℤ)} {t : Fin τ.rank → Lˣ}

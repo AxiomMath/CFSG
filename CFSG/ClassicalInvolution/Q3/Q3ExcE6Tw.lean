@@ -194,7 +194,7 @@ theorem e6tw_core (hp2 : p ≠ 2) {e : ℕ} (he : 1 ≤ e) (hq3 : p ^ e = 3)
   have hdec' : ∀ g ∈ R, ∃ u' ∈ R, u' ^ 8 = 1 ∧ ∃ a ∈ ⁅R, R⁆, g = u' * a := by
     intro g hg
     obtain ⟨u', hu'T, hu'F, a, ha, rfl⟩ := hdec g hg
-    refine ⟨u', mem_fixedPointsIn.2 ⟨torusGroup_le_adjointGroup hu'T, hu'F⟩, ?_, a, ha, rfl⟩
+    refine ⟨u', mem_fixedPointsIn.2 ⟨LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hu'T, hu'F⟩, ?_, a, ha, rfl⟩
     have := exc3_pow_eq_one_of_fixed_torus e hdn hd2 hu'T hu'F
     rw [hq3] at this
     simpa using this

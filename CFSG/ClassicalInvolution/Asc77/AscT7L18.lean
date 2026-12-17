@@ -65,7 +65,7 @@ theorem exists_conj_x0_u0 [Finite F] (h2 : (2 : F) ≠ 0) {R R' : Subgroup SL(4,
       _ = zneg F * (x0 F * x0 F) := by rw [hzx]; group
       _ = zneg F := by rw [x0_mul_self, mul_one]
   have hz1 := zneg_ne_one h2
-  have hzz := zneg_mul_self (F := F)
+  have hzz := ModelFacts.Orth15.InnerL4.zneg_mul_self (F := F)
   rcases classify_w h2 hw (hw2 ▸ zneg_mem_center) with h | h | h | h | ⟨h, hh, hwh⟩
   · exfalso
     rw [h, mul_one] at hw2

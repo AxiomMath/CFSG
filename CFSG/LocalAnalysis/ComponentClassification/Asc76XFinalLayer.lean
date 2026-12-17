@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XLemma315
 public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.Goldschmidt.Steps.GoldType
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -34,20 +36,9 @@ theorem center_eq_bot_of (hO : ∀ N : Subgroup E, N.Normal → Odd (Nat.card N)
     have h1 := hO _ (hnormal _ (pow_mem hx _)) hyodd
     have h2 : x ^ 2 ^ a ∈ zpowers (x ^ 2 ^ a) := mem_zpowers _
     rwa [h1, mem_bot] at h2
-  have h1 := hO2 _ (hnormal x hx) (isPGroup_zpowers_of_two_element hy)
+  have h1 := hO2 _ (hnormal x hx) (GH74.GLS.Stage1.Thm3.Sec6.G2Syl.IASL2.isPGroup_zpowers_two hy)
   have h2 : x ∈ zpowers x := mem_zpowers x
   rwa [h1, mem_bot] at h2
-
-theorem goldschmidtSimpleType_of_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B)
-    (h : goldschmidtSimpleType B) : goldschmidtSimpleType A := by
-  rcases h with ⟨f, hf, ⟨φ⟩⟩ | ⟨n, hn, ⟨φ⟩⟩ | ⟨f, hf, ⟨φ⟩⟩ | ⟨p, f, hp, hp2, hf, h5, h8, ⟨φ⟩⟩ |
-    ⟨m, hm, hcard⟩ | ⟨⟨φ⟩⟩
-  · exact Or.inl ⟨f, hf, ⟨e.trans φ⟩⟩
-  · exact Or.inr (Or.inl ⟨n, hn, ⟨e.trans φ⟩⟩)
-  · exact Or.inr (Or.inr (Or.inl ⟨f, hf, ⟨e.trans φ⟩⟩))
-  · exact Or.inr (Or.inr (Or.inr (Or.inl ⟨p, f, hp, hp2, hf, h5, h8, ⟨e.trans φ⟩⟩)))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inl ⟨m, hm, (Nat.card_congr e.toEquiv).trans hcard⟩))))
-  · exact Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨e.trans φ⟩))))
 
 omit [Finite E] in
 theorem sq_eq_one_of_mem_omega1 {P : Subgroup E} (hab : IsMulCommutative (omega1 P)) {x : E}
@@ -161,7 +152,7 @@ theorem card_inf_ge_and_exists_conj
   have e : ↥K ⧸ center ↥K ≃* ↥K :=
     (QuotientGroup.quotientMulEquivOfEq (center_component_eq_bot hL hZE hK)).trans
       QuotientGroup.quotientBot
-  have hgold : goldschmidtSimpleType ↥K := goldschmidtSimpleType_of_mulEquiv e.symm (hC K hK)
+  have hgold : goldschmidtSimpleType ↥K := AschbacherTheorem5.DeltaGlobal.goldschmidtSimpleType_of_equiv e.symm (hC K hK)
   have hmap : (CFSG.Goldschmidt.Omega1 (Q : Subgroup ↥K)).map K.subtype = omega1 P ⊓ K := by
     rw [← omega1_inf_eq hab, ← hQ]
     change (Subgroup.closure _).map K.subtype = Subgroup.closure _

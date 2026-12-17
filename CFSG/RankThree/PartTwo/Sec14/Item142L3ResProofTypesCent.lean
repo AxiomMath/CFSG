@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec14.Item142L3ResProofRigid
 public import CFSG.RankThree.PartTwo.Sec14.Item142L3ResProofListBar
 import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 import CFSG.RankThree.PartTwo.Sec13.Item13Models
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
 
 public section
 
@@ -30,24 +32,6 @@ theorem le_orderPoly (π : Bool) (q : ℕ) :
   cases π
   · exact (Nat.sub_le _ _).trans (Nat.le_add_right _ _)
   · exact le_rfl
-
-theorem orderPoly_mono {a b : ℕ} (h : a ≤ b) :
-    a ^ 3 * (a ^ 2 - 1) * (a ^ 3 - 1) ≤ b ^ 3 * (b ^ 2 - 1) * (b ^ 3 - 1) :=
-  Nat.mul_le_mul (Nat.mul_le_mul (Nat.pow_le_pow_left h 3)
-    (Nat.sub_le_sub_right (Nat.pow_le_pow_left h 2) 1))
-    (Nat.sub_le_sub_right (Nat.pow_le_pow_left h 3) 1)
-
-theorem orderPoly_step {a : ℕ} (ha : 2 ≤ a) :
-    a ^ 3 * (a ^ 2 - 1) * (a ^ 3 + 1) < (a + 1) ^ 3 * ((a + 1) ^ 2 - 1) * ((a + 1) ^ 3 - 1) := by
-  have h4 : 4 ≤ (a + 1) ^ 2 := by nlinarith
-  have h1 : a ^ 3 * (a ^ 2 - 1) < (a + 1) ^ 3 * ((a + 1) ^ 2 - 1) :=
-    Nat.mul_lt_mul_of_lt_of_le (Nat.pow_lt_pow_left (Nat.lt_succ_self a) (by norm_num))
-      (Nat.sub_le_sub_right (Nat.pow_le_pow_left (Nat.le_succ a) 2) 1) (by omega)
-  have e : (a + 1) ^ 3 = a ^ 3 + (3 * a ^ 2 + 3 * a) + 1 := by ring
-  have h2 : a ^ 3 + 1 ≤ (a + 1) ^ 3 - 1 := by
-    rw [e, Nat.add_sub_cancel]
-    exact Nat.add_le_add_left (by nlinarith) _
-  exact Nat.mul_lt_mul_of_lt_of_le h1 h2 (by rw [e, Nat.add_sub_cancel]; positivity)
 
 theorem orderPoly_lt (π₁ π₂ : Bool) {q₁ q₂ : ℕ} (h1 : 2 ≤ q₁) (h : q₁ < q₂) :
     q₁ ^ 3 * (q₁ ^ 2 - 1) * cond π₁ (q₁ ^ 3 - 1) (q₁ ^ 3 + 1) <
@@ -167,7 +151,7 @@ theorem cent_of_isoPrime {A L : Subgroup G} {c : G} (h : Sec14Std G A c L)
       ⁅r, l⁆ ∈ inSubgroup (aschbacherSolvableCore 3) L := by
   obtain ⟨x, hxA, hx⟩ := hx
   obtain ⟨hxN, π, p₁, f, K, _, hK, hq, e, y, hyH, hy3, hact⟩ := hx
-  obtain ⟨π₂, K₂, _, hK₂, hq₂, ⟨e₂⟩⟩ := Sec13.exists_projImage_model le_rfl hiso
+  obtain ⟨π₂, K₂, _, hK₂, hq₂, ⟨e₂⟩⟩ := L3Proof.exists_model_of_isoLThreePi le_rfl hiso
   have := hK.finite
   have := hK₂.finite
   have hcard : Nat.card (projImage (slPi π 3 (p₁ ^ f) K)) =

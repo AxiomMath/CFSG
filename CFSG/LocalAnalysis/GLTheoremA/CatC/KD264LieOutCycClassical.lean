@@ -57,7 +57,7 @@ theorem outCycAt_adjointD4_three {K : Type} [Field K] [Finite K] :
       exact hφ'
     rw [hσ1] at hxeq
     interval_cases ε
-    · rw [d4Graph_zero, mul_one] at hxeq
+    · rw [HardMathSupport.Dickson.LocalTwoBalance.Cross.d4Graph_zero_f, mul_one] at hxeq
       obtain ⟨h, hh⟩ := exists_inner_sq_conj_mul_exactNormalAut_one g a
       have hsq : (x : MulAut (adjointGroup Tag.D4 K)) ^ 2 ∈
           innAutDerived (adjointGroup Tag.D4 K) := by

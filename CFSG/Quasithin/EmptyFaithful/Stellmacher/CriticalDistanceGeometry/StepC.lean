@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.StepC1
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.StepC2
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.CriticalDistanceGeometry.LemmaP
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 

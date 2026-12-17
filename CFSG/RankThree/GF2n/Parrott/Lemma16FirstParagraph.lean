@@ -35,12 +35,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {z : G}
 
-omit [Finite G] in
-theorem conj_mem_J_of_mem_H {s j : G} (hsH : s ∈ H z) (hj : j ∈ J z) : s * j * s⁻¹ ∈ J z := by
-  have hHN : H z ≤ Subgroup.normalizer (J z : Set G) :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer (J_le_H (z := z))).mp (J_subgroupOf_normal z)
-  exact (Subgroup.mem_normalizer_iff.mp (hHN hsH) j).mp hj
-
 theorem exists_jconj_commute_of_orderOf_three (hJp : IsPGroup 2 (J z)) {s x₀ : G} (hsH : s ∈ H z)
     (hs3 : orderOf s = 3) {j₀ : G} (hj₀ : j₀ ∈ J z) (hsx : s * x₀ * s⁻¹ = j₀ * x₀ * j₀⁻¹) :
     ∃ j ∈ J z, s * (j * x₀ * j⁻¹) = (j * x₀ * j⁻¹) * s := by
@@ -221,29 +215,29 @@ theorem isElemAbelian_CJ_of_isConj
 
 theorem uvt_mul_sigma1_mul_sigma2_inv :
     u * v * t * (sigma1 * sigma2⁻¹) = sigma1 * sigma2⁻¹ * (u * v * t) := by
-  have hu2 : u⁻¹ = u := inv_eq_of_mul_eq_one_left u_sq
+  have hu2 : u⁻¹ = u := inv_eq_of_mul_eq_one_left CertificateChecks.Parrott946.Alg.u_sq
   have hus2 : u * sigma2 * u⁻¹ = sigma1 := by
-    rw [← sigma1_conj_u]
+    rw [← CertificateChecks.Parrott946.Alg.sigma1_conj_u]
     calc u * (u * sigma1 * u⁻¹) * u⁻¹ = (u * u) * sigma1 * (u * u)⁻¹ := by group
-      _ = sigma1 := by rw [u_sq]; group
+      _ = sigma1 := by rw [CertificateChecks.Parrott946.Alg.u_sq]; group
   have ht : t * (sigma1 * sigma2⁻¹) * t⁻¹ = sigma1 * sigma2⁻¹ := by
     have h2 : t * sigma2⁻¹ = sigma2⁻¹ * t := by
       calc t * sigma2⁻¹ = sigma2⁻¹ * (sigma2 * t) * sigma2⁻¹ := by group
-        _ = sigma2⁻¹ * (t * sigma2) * sigma2⁻¹ := by rw [t_commute_sigma2]
+        _ = sigma2⁻¹ * (t * sigma2) * sigma2⁻¹ := by rw [CertificateChecks.Parrott946.Alg.t_commute_sigma2]
         _ = sigma2⁻¹ * t := by group
     calc t * (sigma1 * sigma2⁻¹) * t⁻¹ = (t * sigma1) * sigma2⁻¹ * t⁻¹ := by group
-      _ = sigma1 * (t * sigma2⁻¹) * t⁻¹ := by rw [t_commute_sigma1]; group
+      _ = sigma1 * (t * sigma2⁻¹) * t⁻¹ := by rw [CertificateChecks.Parrott946.Alg.t_commute_sigma1]; group
       _ = sigma1 * sigma2⁻¹ := by rw [h2]; group
   have hv : v * (sigma1 * sigma2⁻¹) * v⁻¹ = sigma1⁻¹ * sigma2 := by
     calc v * (sigma1 * sigma2⁻¹) * v⁻¹ = (v * sigma1 * v⁻¹) * (v * sigma2 * v⁻¹)⁻¹ := by group
-      _ = sigma1⁻¹ * sigma2 := by rw [sigma1_conj_v, sigma2_conj_v, inv_inv]
+      _ = sigma1⁻¹ * sigma2 := by rw [CertificateChecks.Parrott946.Alg.sigma1_conj_v, CertificateChecks.Parrott946.Alg.sigma2_conj_v, inv_inv]
   have hu : u * (sigma1⁻¹ * sigma2) * u⁻¹ = sigma1 * sigma2⁻¹ := by
     have hc : sigma2⁻¹ * sigma1 = sigma1 * sigma2⁻¹ := by
       calc sigma2⁻¹ * sigma1 = sigma2⁻¹ * (sigma1 * sigma2) * sigma2⁻¹ := by group
-        _ = sigma2⁻¹ * (sigma2 * sigma1) * sigma2⁻¹ := by rw [sigma1_commute_sigma2]
+        _ = sigma2⁻¹ * (sigma2 * sigma1) * sigma2⁻¹ := by rw [CertificateChecks.Parrott946.Alg.sigma1_commute_sigma2]
         _ = sigma1 * sigma2⁻¹ := by group
     calc u * (sigma1⁻¹ * sigma2) * u⁻¹ = (u * sigma1 * u⁻¹)⁻¹ * (u * sigma2 * u⁻¹) := by group
-      _ = sigma2⁻¹ * sigma1 := by rw [sigma1_conj_u, hus2]
+      _ = sigma2⁻¹ * sigma1 := by rw [CertificateChecks.Parrott946.Alg.sigma1_conj_u, hus2]
       _ = sigma1 * sigma2⁻¹ := hc
   calc u * v * t * (sigma1 * sigma2⁻¹)
       = u * (v * (t * (sigma1 * sigma2⁻¹) * t⁻¹) * v⁻¹) * u⁻¹ * (u * v * t) := by group

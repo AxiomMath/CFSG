@@ -26,7 +26,7 @@ theorem lem1219Cartan_of (h331 : Stmt3_3_1) (hB : Lem12211Borel) (hE : E2.E22Sta
   have huniq : IsUniqueMaxOver H T (H ⊓ Subgroup.normalizer (L : Set G)) := by
     subst hS
     exact IsHStar.isUniqueMaxOver S hH hTL
-  have hnot := Ch4.lemma4413NAPGt3_of hE G H T (H ⊓ Subgroup.normalizer (L : Set G)) hyp.simple
+  have hnot := CFSG.Quasithin.H13.Ch4.lemma4413NAPGt3_of_lie hE G H T (H ⊓ Subgroup.normalizer (L : Set G)) hyp.simple
     hyp.nonabelian hyp.qtke hH.1.2 (lt_trans (by norm_num) hlt)
     (isSylowTwoOf_of_isSylowTwo hyp.sylow hH.1.1) huniq C hCM hCo hCi p A hp hp3 hAC hAe hAT
   refine ⟨p, A, hp, hp3, fun x => ⟨1, Subtype.ext ?_⟩, hA1, hAC.trans hCM, hAT, fun hN => ?_⟩

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymmetricThreeFullCosetMiddleSubgroup
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -45,10 +48,6 @@ theorem symThreeSquare_add (ε : ZMod 2) (w v : Fin 3 → ZMod 2) :
   simp only [AddSubgroup.coe_add, coe_symThreeSquare, coe_symThreeSquarePolar, symThreePolar,
     Matrix.add_apply, Matrix.smul_apply, vecMulVec_apply, Pi.add_apply, smul_eq_mul]
   grind
-
-theorem symThreeDiag_vecMulVec_self (w : Fin 3 → ZMod 2) : symThreeDiag (vecMulVec w w) = w := by
-  funext k
-  exact symThree_zmod_mul_self (w k)
 
 theorem vecMulVec_self_eq_zero_iff (w : Fin 3 → ZMod 2) : vecMulVec w w = 0 ↔ w = 0 := by
   revert w
@@ -179,16 +178,6 @@ end SymThreeCentralizerAlgebra
 theorem symThree_commute_iff {G : Type*} [Group G] {x y : G} : x * y = y * x ↔ ⁅x, y⁆ = 1 :=
   commutatorElement_eq_one_iff_commute.symm
 
-theorem symThree_zpow_of_sq_eq_one {G : Type*} [Group G] {z : G} (hz : z ^ 2 = 1) (k : ℤ) :
-    z ^ k = 1 ∨ z ^ k = z := by
-  have h2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two, ← sq, hz]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [← Int.mul_ediv_add_emod k 2, h, add_zero, _root_.zpow_mul, h2, _root_.one_zpow]
-  · right
-    rw [← Int.mul_ediv_add_emod k 2, h, _root_.zpow_add, _root_.zpow_mul, h2, _root_.one_zpow,
-      one_mul, zpow_one]
-
 structure SymThreeCentralizerData (D : Type*) [Group D] where
   A : Subgroup D
   central : A ≤ Subgroup.center D
@@ -276,7 +265,7 @@ theorem z_mem_R : S.z ∈ S.R :=
   le_sup_right (a := S.A) (Subgroup.mem_zpowers S.z)
 
 theorem zpow_z (k : ℤ) : S.z ^ k = 1 ∨ S.z ^ k = S.z :=
-  symThree_zpow_of_sq_eq_one S.z_sq k
+  zpow_sq_eq S.z_sq k
 
 theorem mem_R_iff {x : D} : x ∈ S.R ↔ x ∈ S.A ∨ S.z⁻¹ * x ∈ S.A := by
   constructor
@@ -657,7 +646,7 @@ theorem p₀_commutator_formula : ∃ X : binarySymMatrices 3, (X = 0 ∨ X = sy
     split_ifs with h12
     · exact symThree_commute_iff.1 (S.p₀_commute he h12)
     · have h12' : (S.ν e : Matrix (Fin 3) (Fin 3) (ZMod 2)) 1 2 = 1 :=
-        (MatrixExtension.zmod_two_eq_zero_or_one _).resolve_left h12
+        (zmod2_cases _).resolve_left h12
       have hy : e₁⁻¹ * e ∈ S.E := mul_mem (inv_mem he₁) he
       have hy12 : (S.ν (e₁⁻¹ * e) : Matrix (Fin 3) (Fin 3) (ZMod 2)) 1 2 = 0 := by
         rw [S.ν_mul, ν_inv, AddSubgroup.coe_add, Matrix.add_apply, he₁12, h12']
@@ -864,7 +853,7 @@ theorem mem_E_iff (c : D) : (c ∈ S.C ∧ symThreeDiag (S.ν c) = 0) ↔ c ∈ 
 theorem P_le_C : S.P ≤ S.C := by
   intro x hx
   have hxJ := (S.P_J (S.ν x)).2 ⟨x, hx, rfl⟩
-  rcases MatrixExtension.zmod_two_eq_zero_or_one ((S.ν x : Matrix (Fin 3) (Fin 3) (ZMod 2)) 0 0)
+  rcases zmod2_cases ((S.ν x : Matrix (Fin 3) (Fin 3) (ZMod 2)) 0 0)
     with h0 | h0
   · have hF : symThreeDiag (S.ν x) = 0 := by
       funext k
@@ -982,12 +971,12 @@ theorem sq_formula {ε : ZMod 2} (hε : S.p₀ ^ 2 = S.aE (symThreeSquare ε ![1
   · obtain ⟨k, hk⟩ := symThreeOrbit_surj _ hw
     have hxC := S.iterate_mem_C k
     have hxν : symThreeDiag (S.ν ((S.ρ symThreeSinger)^[k] S.p₀)) = symThreeDiag (S.ν c) := by
-      rw [S.ν_iterate_coe, symThreeDiag_vecMulVec_self, hk]
+      rw [S.ν_iterate_coe, BinarySymThreeOrbit.diag_vecMulVec_self, hk]
     have hy : ((S.ρ symThreeSinger)^[k] S.p₀)⁻¹ * c ∈ S.E := by
       refine (S.mem_E_iff _).1 ⟨mul_mem (inv_mem hxC) hc, ?_⟩
       rw [S.ν_mul, ν_inv, AddSubgroup.coe_add, symThreeDiag_add, hxν]
       funext j
-      exact symThree_zmod_add_self _
+      exact two_add_self _
     have h1 : c ^ 2 = ((S.ρ symThreeSinger)^[k] S.p₀) ^ 2 := by
       conv_lhs => rw [show c = (S.ρ symThreeSinger)^[k] S.p₀ *
         (((S.ρ symThreeSinger)^[k] S.p₀)⁻¹ * c) from (mul_inv_cancel_left _ _).symm]
@@ -997,7 +986,7 @@ theorem sq_formula {ε : ZMod 2} (hε : S.p₀ ^ 2 = S.aE (symThreeSquare ε ![1
     rw [h1, ← S.iterate_sq, hε, S.iterate_aE]
     congr 1
     apply Subtype.ext
-    rcases MatrixExtension.zmod_two_eq_zero_or_one ε with rfl | rfl
+    rcases zmod2_cases ε with rfl | rfl
     · rw [symThreeSquare_zero_left, symThreeSquare_zero_left, symThreeCongr_iterate_singer_zero]
     · rw [show symThreeSquare 1 ![1, 0, 0] = symThreeUnit from Subtype.ext (one_smul _ _),
         symThreeCongr_iterate_singer_unit, coe_symThreeSquare, one_smul, ← hk]
@@ -1110,7 +1099,7 @@ theorem eps_one (hε : S.p₀ ^ 2 = S.aE (symThreeSquare 1 ![1, 0, 0])) :
           rw [S.sq_formula hε (S.iterate_mem_C k)]
           congr 1
           apply Subtype.ext
-          rw [coe_symThreeSquare, one_smul, S.ν_iterate_coe, symThreeDiag_vecMulVec_self]
+          rw [coe_symThreeSquare, one_smul, S.ν_iterate_coe, BinarySymThreeOrbit.diag_vecMulVec_self]
         · rw [aE_zero]
           exact Subgroup.one_mem _
       rw [hBT, ← aE_mul, ← aE_mul, ← aE_mul, ← aE_mul, ← aE_mul, ← aE_mul]
@@ -1249,7 +1238,7 @@ theorem binary_symmetric_three_centralizer_complement_and_square_map
     intro d hd
     obtain ⟨x, hx, e, he, rfl⟩ := Set.mem_mul.1 ((hFE d).1 ((symThree_mem_alt_iff _).2 hd))
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-    rcases symThree_zpow_of_sq_eq_one hz2 k with h | h
+    rcases zpow_sq_eq hz2 k with h | h
     · left
       rw [h, one_mul]
       exact he
@@ -1323,3 +1312,19 @@ theorem binary_symmetric_three_centralizer_complement_and_square_map
     exact exists_congr fun B => and_congr_left fun _ => (symThree_mem_alt_iff B).symm
 
 end CFSG.LocalAnalysis.ComponentInitial
+
+end
+
+namespace CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.Degree64
+open Matrix
+open scoped Pointwise
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem eq_zero_of_symThreeSquare_ones {ε : ZMod 2} (h : symThreeSquare ε (fun _ => 1) = 0) :
+    ε = 0 := by
+  have h1 := congrArg (fun B : ↥(binarySymMatrices 3) => (B : Matrix (Fin 3) (Fin 3) (ZMod 2)) 0 0)
+    h
+  simpa [coe_symThreeSquare, vecMulVec_apply] using h1
+
+end CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.Degree64

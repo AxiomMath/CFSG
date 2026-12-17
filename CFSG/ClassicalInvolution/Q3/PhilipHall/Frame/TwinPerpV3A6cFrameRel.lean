@@ -6,7 +6,6 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3WFB0Main
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23WAe5
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3WFD5
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Basic
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.Th.Max3.Packet
 
 public section
@@ -224,14 +223,14 @@ theorem inv_trich {a₁ a₂ a₃ a₄ y : Y} (H : AE6Hyp n R S t K K' K₃ u₁
     obtain ⟨w, hwmem, hw4⟩ := Asc77.AscL62.exists_orderOf_four_of_cyclic hinf.2.2.1
       (Thompson.isPGroup_of_mem_WSet H.hW).to_inf_right hinf.2.2.2.1
     have hw2 : w * w = zS := Asc77.sq_eq_of_orderOf_four hSz hwmem.1 hw4
-    obtain ⟨k, hk, hprod, -⟩ := frame_relOf H (Mfr_inj H) (Mfr_mem H) (Mfr_surj H) H.hW (tmemOf H)
+    obtain ⟨k, hk, hprod, -⟩ := frame_relOf H (Mfr_inj H) (Mfr_mem H) (Mfr_surj H) H.hW (A6jA.t_mem_W H)
       hSΩ hSD hSz hSK hnb hwmem hw2
     have hkb : ∀ i, k i = (![a₁, a₂, a₃, a₄] : Fin 4 → Y) i ∨
         k i = (![a₁, a₂, a₃, a₄] : Fin 4 → Y) i * t := by
       intro i
       exact eq_or_mul_t_of_comm (q8Of H (Mfr_mem H i)) (frame_fn H fr i).1.1 (hk i).1.1
         (frame_fn H fr i).2 (hk i).2
-        (abelianOf H _ (frame_fn H fr i).1.2 _ (hk i).1.2)
+        (A6jA.W_comm H _ (frame_fn H fr i).1.2 _ (hk i).1.2)
     have := WF.prod4_twist (b := ![a₁, a₂, a₃, a₄]) (b' := k) (stdOf H).datum.hz.sq
       (fun i => (q8Of H (Mfr_mem H i)).z_central _ (frame_fn H fr i).1.1) hkb
     rw [hprod] at this

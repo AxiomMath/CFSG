@@ -5,6 +5,7 @@ public import CFSG.CGT.PushingUpLit.CGT6.EmbHol
 public import CFSG.CGT.PushingUpLit.CGT6.EmbNatAmb
 public import CFSG.CGT.PushingUpLit.CGT6.EmbeddingNodes
 public import CFSG.CGT.PushingUpLit.CGT6.OmegaModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -133,7 +134,7 @@ theorem emb_concl (hMinus : EmbDictMinus) (hArrow : EmbDictArrow) (hOmega : EmbO
     have h1 : xh ∈ autOn (⊤ : Subgroup G) V := hXG hxh
     rw [← map_ambRho V ⊤] at h1
     obtain ⟨g, -, rfl⟩ := h1
-    exact map_mem_normalizer_map (ambRho V) (le_normalizer_conjClosure (show g ∈ Xh.comap (ambRho V) from hxh))
+    exact map_mem_normalizer (ambRho V) (le_normalizer_conjClosure (show g ∈ Xh.comap (ambRho V) from hxh))
   have hVC : V ≤ Subgroup.centralizer (V : Set G) :=
     Subgroup.le_centralizer_iff_isMulCommutative.mpr hV.1
   have hVX : V ≤ Subgroup.normalizer (conjClosure Y (Xh.comap (ambRho V)) : Set G) :=

@@ -16,11 +16,6 @@ namespace CFSG.StandardType.TableCRes
 
 open CFSG.Assembly CFSG.Blueprint CFSG.Assembly.LowTwoRank CFSG.StandardType
 
-private theorem false_of_pow_lt {p a b N : ℕ} (hp : 2 ≤ p) (hab : a < b) (h1 : p ^ b ≤ N)
-    (h2 : N ≤ p ^ a) : False := by
-  have := Nat.pow_lt_pow_right (by omega : 1 < p) hab
-  omega
-
 theorem ggTCTwE6AtLe_of_inputs
     (hR : LangFamilyCompFieldSL) (hL : LangFamilyCompLabel) (hG : GGTCInputG6InnerDiagLangTw)
     (hRC0 : LangNontoralCompField) (hA : TwE6q2OrderThreeCentralizers) : GGTCTwE6AtLe := by

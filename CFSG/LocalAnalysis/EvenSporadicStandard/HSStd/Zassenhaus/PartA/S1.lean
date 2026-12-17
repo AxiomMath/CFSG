@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.Stages
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.Toolbox
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -14,60 +17,11 @@ section Generic
 
 variable {G : Type} [Group G]
 
-theorem mem_Vsub_iff {t u : G} (ht : t * t = 1) (hu : u * u = 1) (htu : t * u = u * t) {y : G} :
-    y ∈ Vsub t u ↔ y = 1 ∨ y = t ∨ y = u ∨ y = t * u := by
-  have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
-  have hui : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu
-  have hut : u * t = t * u := htu.symm
-  have e1 : t * (t * u) = u := by rw [← mul_assoc, ht, one_mul]
-  have e2 : u * (t * u) = t := by rw [← mul_assoc, hut, mul_assoc, hu, mul_one]
-  have e3 : t * u * t = u := by rw [mul_assoc, hut, ← mul_assoc, ht, one_mul]
-  have e4 : t * u * u = t := by rw [mul_assoc, hu, mul_one]
-  have e5 : t * u * (t * u) = 1 := by rw [← mul_assoc, e3, hu]
-  constructor
-  · intro hy
-    let M : Subgroup G :=
-      { carrier := {y | y = 1 ∨ y = t ∨ y = u ∨ y = t * u}
-        one_mem' := Or.inl rfl
-        mul_mem' := by
-          rintro x y (rfl | rfl | rfl | rfl) (rfl | rfl | rfl | rfl) <;>
-            simp [ht, hu, hut, e1, e2, e3, e4, e5]
-        inv_mem' := by
-          rintro x (rfl | rfl | rfl | rfl)
-          · simp
-          · simp [hti]
-          · simp [hui]
-          · simp [mul_inv_rev, hti, hui, hut] }
-    have hle : Vsub t u ≤ M :=
-      sup_le ((zpowers_le).2 (Or.inr (Or.inl rfl))) ((zpowers_le).2 (Or.inr (Or.inr (Or.inl rfl))))
-    exact hle hy
-  · rintro (h | h | h | h) <;> subst h
-    · exact one_mem _
-    · exact mem_sup_left (mem_zpowers _)
-    · exact mem_sup_right (mem_zpowers _)
-    · exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (mem_zpowers _))
-
-theorem commute_Vsub {t u c : G} (h1 : c * t = t * c) (h2 : c * u = u * c) :
-    ∀ y ∈ Vsub t u, c * y = y * c := by
-  have hle : Vsub t u ≤ Cen c :=
-    sup_le ((zpowers_le).2 (mem_Cen.2 h1.symm)) ((zpowers_le).2 (mem_Cen.2 h2.symm))
-  intro y hy
-  exact (mem_Cen.1 (hle hy)).symm
-
 theorem Vsub_comm {t u : G} (htu : t * u = u * t) {y y' : G} (hy : y ∈ Vsub t u)
     (hy' : y' ∈ Vsub t u) : y * y' = y' * y := by
   have ht : ∀ y ∈ Vsub t u, t * y = y * t := commute_Vsub rfl htu
   have hu : ∀ y ∈ Vsub t u, u * y = y * u := commute_Vsub htu.symm rfl
   exact commute_Vsub (ht y hy).symm (hu y hy).symm y' hy'
-
-theorem mem_centralizer_Vsub {t u c : G} :
-    c ∈ centralizer ((Vsub t u : Subgroup G) : Set G) ↔ c * t = t * c ∧ c * u = u * c := by
-  constructor
-  · intro hc
-    exact ⟨(mem_centralizer_iff.1 hc t (mem_sup_left (mem_zpowers t))).symm,
-      (mem_centralizer_iff.1 hc u (mem_sup_right (mem_zpowers u))).symm⟩
-  · rintro ⟨h1, h2⟩
-    exact mem_centralizer_iff.2 fun y hy => (commute_Vsub h1 h2 y hy).symm
 
 theorem mem_normalizer_Vsub [Finite G] {t u g : G} (ht : t * t = 1) (hu : u * u = 1)
     (htu : t * u = u * t) (h1 : g * t * g⁻¹ ∈ Vsub t u) (h2 : g * u * g⁻¹ ∈ Vsub t u) :
@@ -112,37 +66,6 @@ theorem conj_comm_iff {g c s : G} :
       _ = g * (s * c) * g⁻¹ := by rw [h]
       _ = (g * s * g⁻¹) * (g * c * g⁻¹) := by group
 
-theorem commutator_central_mul {v v' a b : G} (hva : v * a = a * v) (hvb : v * b = b * v)
-    (hv'a : v' * a = a * v') (hv'b : v' * b = b * v') (hvv' : v * v' = v' * v) :
-    ⁅v * a, v' * b⁆ = ⁅a, b⁆ := by
-  have cva : Commute v a := hva
-  have cvb : Commute v b := hvb
-  have cv'a : Commute v' a := hv'a
-  have cv'b : Commute v' b := hv'b
-  have cvv : Commute v v' := hvv'
-  have hxy : (v * a) * (v' * b) = (v * v') * (a * b) := by
-    calc (v * a) * (v' * b) = v * (a * v') * b := by group
-      _ = v * (v' * a) * b := by rw [← hv'a]
-      _ = (v * v') * (a * b) := by group
-  have hyx : (v' * b) * (v * a) = (v * v') * (b * a) := by
-    calc (v' * b) * (v * a) = v' * (b * v) * a := by group
-      _ = v' * (v * b) * a := by rw [← hvb]
-      _ = (v' * v) * (b * a) := by group
-      _ = (v * v') * (b * a) := by rw [hvv']
-  have hcomm : Commute (v * v') (a * b * (b * a)⁻¹) :=
-    ((cva.mul_left cv'a).mul_right (cvb.mul_left cv'b)).mul_right
-      (((cvb.mul_left cv'b).mul_right (cva.mul_left cv'a)).inv_right)
-  have key : ⁅v * a, v' * b⁆ = ((v * a) * (v' * b)) * ((v' * b) * (v * a))⁻¹ := by
-    simp only [commutatorElement_def]
-    group
-  rw [key, hxy, hyx, mul_inv_rev, ← mul_assoc]
-  have h2 : (v * v') * (a * b) * (b * a)⁻¹ * (v * v')⁻¹ = a * b * (b * a)⁻¹ := by
-    have := hcomm.mul_inv_cancel
-    simpa [mul_assoc] using this
-  rw [h2]
-  simp only [commutatorElement_def]
-  group
-
 end Generic
 
 structure FusionSetup (G : Type) [Group G] (L A : Subgroup G) (t u : G) : Prop where
@@ -167,10 +90,10 @@ theorem FusionSetup.t_ne (S : FusionSetup G L A t u) : t ≠ 1 := fun h =>
   S.t_nmem (h ▸ one_mem L)
 
 theorem FusionSetup.t_mem_V (_ : FusionSetup G L A t u) : t ∈ Vsub t u :=
-  mem_sup_left (mem_zpowers t)
+  Subgroup.mem_sup_left (mem_zpowers t)
 
 theorem FusionSetup.u_mem_V (_ : FusionSetup G L A t u) : u ∈ Vsub t u :=
-  mem_sup_right (mem_zpowers u)
+  Subgroup.mem_sup_right (mem_zpowers u)
 
 theorem FusionSetup.A_comm_V (S : FusionSetup G L A t u) {a : G} (ha : a ∈ A) :
     ∀ y ∈ Vsub t u, a * y = y * a :=
@@ -333,7 +256,7 @@ theorem fusion_a_core (S : FusionSetup G L A t u)
               simp only [commutatorElement_def]; group
           _ = ⁅v a₁ * (a₁ : G), v a₂ * (a₂ : G)⁆ := by rw [h1, h2]
           _ = ⁅(a₁ : G), (a₂ : G)⁆ := by
-              refine commutator_central_mul ?_ ?_ ?_ ?_ (Vsub_comm S.tu (hv a₁) (hv a₂))
+              refine commutator_eq_of_comm ?_ ?_ ?_ ?_ (Vsub_comm S.tu (hv a₁) (hv a₂))
               · exact (S.A_comm_V a₁.2 _ (hv a₁)).symm
               · exact (S.A_comm_V a₂.2 _ (hv a₁)).symm
               · exact (S.A_comm_V a₁.2 _ (hv a₂)).symm
@@ -559,21 +482,12 @@ set_option linter.unusedSectionVars false
 variable
   {G : Type} [Group G] [Finite G] {L : Subgroup G} {t : G} {E W : Subgroup G} {z : G}
 
-theorem alternatingGroup_six_nonabelian' :
-    ∃ a b : alternatingGroup (Fin 6), a * b ≠ b * a := by
-  refine ⟨⟨Equiv.swap 0 1 * Equiv.swap 1 2, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩,
-    ⟨Equiv.swap 1 2 * Equiv.swap 2 3, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩,
-    fun h => ?_⟩
-  have := congrArg Subtype.val h
-  revert this
-  decide
-
 theorem hcomp_of_equiv {A : Subgroup G} (e : ↥A ≃* MulAut (alternatingGroup (Fin 6))) :
     ∀ α : MulAut ↥A, ∃ b : ↥A, ∀ x : ↥A, α x = b * x * b⁻¹ := by
   intro α
   have : IsSimpleGroup (alternatingGroup (Fin 6)) :=
     alternatingGroup.isSimpleGroup (by simp)
-  obtain ⟨β, hβ⟩ := mulAut_mulAut_eq_conj alternatingGroup_six_nonabelian'
+  obtain ⟨β, hβ⟩ := mulAut_mulAut_eq_conj LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian
     ((e.symm.trans α).trans e)
   refine ⟨e.symm β, fun x => e.injective ?_⟩
   have h1 : e (α x) = (MulAut.conj β) (e x) := by
@@ -614,8 +528,6 @@ theorem PA0.t_mul_u (hb : PAB G L t E W z) (a : PA0 L t E z) : t * a.u = a.u * t
 theorem PA0.orderOf_u (hb : PAB G L t E W z) (a : PA0 L t E z) : orderOf a.u = 2 := by
   have S := PA0.fusionSetup hb a
   exact orderOf_eq_prime (by rw [pow_two]; exact S.u_sq) S.u_ne
-
-theorem PA0.u_mem_L (a : PA0 L t E z) : a.u ∈ L := (a.K₀_le a.u_mem).1
 
 theorem PA0.card_cent_V (hb : PAB G L t E W z) (a : PA0 L t E z) :
     Nat.card (centralizer ((Vsub t a.u : Subgroup G) : Set G)) = 5760 := by

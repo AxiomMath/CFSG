@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2EighteenCfg9Idx
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven2EighteenCfg9Nat
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Basic_4
 
 public section
 
@@ -11,39 +12,6 @@ open CFSG.Quasithin CFSG.Open Subgroup
 
 variable {W : Type} [CommGroup W] [Finite W]
 
-private theorem s16c167_isIrr_action_nontrivial {L : Subgroup (MulAut W)} {V : Subgroup W}
-    (hV : XMod.IsIrr ↥L V) (hc : Nat.card ↥V = 8) :
-    ∃ x ∈ L, ∃ v ∈ V, x v ≠ v := by
-  by_contra hcon
-  have htriv : ∀ x ∈ L, ∀ v ∈ V, x v = v := by
-    intro x hx v hv
-    by_contra hne
-    exact hcon ⟨x, hx, v, hv, hne⟩
-  obtain ⟨x₀, hx₀⟩ := exists_prime_orderOf_dvd_card' (G := ↥V) 2 (by rw [hc]; norm_num)
-  let J : Subgroup W := Subgroup.zpowers (x₀ : W)
-  have hxV : (x₀ : W) ∈ V := x₀.2
-  have hJV : J ≤ V := Subgroup.zpowers_le.mpr hxV
-  have hJcard : Nat.card J = 2 := by
-    change Nat.card (Subgroup.zpowers (x₀ : W)) = 2
-    rw [Nat.card_zpowers, Subgroup.orderOf_coe, hx₀]
-  have hJinv : XMod.IsInv ↥L J := by
-    intro a l hl
-    have hlV : l ∈ V := hJV hl
-    have hfix : (a : MulAut W) l = l := htriv a a.2 l hlV
-    show (a : MulAut W) l ∈ J
-    rw [hfix]; exact hl
-  have hJbot : J ≠ ⊥ := by
-    intro h
-    rw [h, Subgroup.card_bot] at hJcard
-    omega
-  have hJtop : J ≠ V := by
-    intro h
-    rw [h, hc] at hJcard
-    omega
-  rcases hV.2.2 J hJinv bot_le hJV with h | h
-  · exact hJbot h
-  · exact hJtop h
-
 theorem s16c167_natSum3_uniform (hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup (MulAut W)}
     (hL : IsPSL 3 2 1 ↥L) {V V' : Subgroup W} (hV : XMod.IsIrr ↥L V) (hV' : XMod.IsIrr ↥L V')
     (hc : Nat.card ↥V = 8) (hc' : Nat.card ↥V' = 8) {t : MulAut W}
@@ -51,8 +19,8 @@ theorem s16c167_natSum3_uniform (hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup (MulAu
     (hV't : V'.map t.toMonoidHom = V') (h : ∀ v ∈ V', t v = v) : ∀ v ∈ V, t v = v := by
   have hVinv : ∀ x ∈ L, ∀ v ∈ V, x v ∈ V := fun x hx v hv => hV.1 ⟨x, hx⟩ v hv
   have hV'inv : ∀ x ∈ L, ∀ v ∈ V', x v ∈ V' := fun x hx v hv => hV'.1 ⟨x, hx⟩ v hv
-  have hnt : ∃ x ∈ L, ∃ v ∈ V, x v ≠ v := s16c167_isIrr_action_nontrivial hV hc
-  have hnt' : ∃ x ∈ L, ∃ v ∈ V', x v ≠ v := s16c167_isIrr_action_nontrivial hV' hc'
+  have hnt : ∃ x ∈ L, ∃ v ∈ V, x v ≠ v := s16c167_norm_irr_nontrivial hV hc
+  have hnt' : ∃ x ∈ L, ∃ v ∈ V', x v ≠ v := s16c167_norm_irr_nontrivial hV' hc'
   have htL : ∀ y ∈ L, t * y * t⁻¹ ∈ L := by
     intro y hy
     have hmem : (MulAut.conj t).toMonoidHom y ∈ L.map (MulAut.conj t).toMonoidHom :=
@@ -166,7 +134,7 @@ private theorem s16c167_inf_map_eq_bot_of_isIrr {L : Subgroup (MulAut W)} {R : S
     (hR : XMod.IsIrr ↥L R) {t : MulAut W}
     (htn : t ∈ Subgroup.normalizer (L : Set (MulAut W)))
     (hne : R.map t.toMonoidHom ≠ R) : R ⊓ R.map t.toMonoidHom = ⊥ := by
-  have hR' : XMod.IsIrr ↥L (R.map t.toMonoidHom) := isIrr_map htn hR
+  have hR' : XMod.IsIrr ↥L (R.map t.toMonoidHom) := s16c13bc_isIrr_map htn hR
   rcases hR.2.2 (R ⊓ R.map t.toMonoidHom) (hR.1.inf hR'.1) bot_le inf_le_left with h | h
   · exact h
   · exfalso
@@ -200,11 +168,11 @@ theorem s16c167_natSum3_involution (hW : ∀ w : W, w ^ 2 = 1) {L : Subgroup (Mu
       A.map t.toMonoidHom = A → B.map t.toMonoidHom = B →
       B ≤ fixV (Subgroup.zpowers t) → A ≤ fixV (Subgroup.zpowers t) := by
     intro A B hA hB hcA hcB hAt hBt hBle
-    have htriv : ∀ v ∈ B, t v = v := fun v hv => (mem_fixV_zpowers t v).mp (hBle hv)
+    have htriv : ∀ v ∈ B, t v = v := fun v hv => (ASVolI.ChH.mem_fixV_zpowers t v).mp (hBle hv)
     have hone : ∀ v ∈ A, t v = v :=
       s16c167_natSum3_uniform hW hL hA hB hcA hcB hn hAt hBt htriv
     intro v hv
-    exact (mem_fixV_zpowers t v).mpr (hone v hv)
+    exact (ASVolI.ChH.mem_fixV_zpowers t v).mpr (hone v hv)
   by_cases h0 : I₀.map t.toMonoidHom = I₀
   · by_cases h1 : I₁.map t.toMonoidHom = I₁
     · by_cases h2 : I₂.map t.toMonoidHom = I₂

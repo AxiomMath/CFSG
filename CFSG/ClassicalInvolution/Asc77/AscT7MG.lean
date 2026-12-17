@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7JSq
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -33,7 +34,7 @@ theorem twinSqAlphaOn_of_spin_neg (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card
   exfalso
   have : Nontrivial (ι → F) := Module.nontrivial_of_finrank_pos (R := F) (by omega)
   have h3 : 3 ≤ Module.finrank F (ι → F) := by omega
-  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := nb_two_ne_zero_of_odd_card hodd
   have hinj : ∀ r ∈ R, spinAction Q r = 1 → r = 1 :=
     injOn_of_ker_le_center (ker_spinAction_le_center Q) fun r hr hcen =>
       hnc R hpair.mem r hr (ModelFacts.Orth15.mem_center_of_commutators_central fun y => by

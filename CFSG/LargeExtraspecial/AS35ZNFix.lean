@@ -165,8 +165,8 @@ theorem exists_orderOf_mul_eq_three {t : S.O} (ht : t ∈ S.DbarAsc) :
   have hcomm : ∀ s ∈ S.DbarAsc, s * t = t * s := by
     intro s hs
     rcases h.three hs ht with h1 | h2 | h3
-    · exact AS35J.commute_of_orderOf_mul_le_two (mul_self hs) (mul_self ht) (Or.inl h1)
-    · exact AS35J.commute_of_orderOf_mul_le_two (mul_self hs) (mul_self ht) (Or.inr h2)
+    · exact AS35J.commute_of_orderOf_mul_le_two (asc_mul_self_of_mem hs) (asc_mul_self_of_mem ht) (Or.inl h1)
+    · exact AS35J.commute_of_orderOf_mul_le_two (asc_mul_self_of_mem hs) (asc_mul_self_of_mem ht) (Or.inr h2)
     · exact absurd h3 (hall s hs)
   apply h.not_mem_center (d := mkL ht) ht
   rw [mem_center_iff']

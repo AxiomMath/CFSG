@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec14.Ronan148BPSL3Top
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148BPSL3A7
 public import CFSG.RankThree.PartTwo.Sec14.Ronan148BPSL3
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -130,9 +133,9 @@ theorem mem_of_normalizer_map_conj (hZ : Subgroup.center X = ⊥) {K₀ : Subgro
     {k : X} (hk : k ∈ K₀) : σ k ∈ K₀ := by
   have h1 : σ * MulAut.conj k * σ⁻¹ ∈ K₀.map (MulAut.conj : X →* MulAut X) :=
     (Subgroup.mem_normalizer_iff.mp hσ _).mp ⟨k, hk, rfl⟩
-  rw [mulAut_mul_conj'] at h1
+  rw [Fischer.mul_conj_mul_inv] at h1
   obtain ⟨k', hk', hkk⟩ := h1
-  rwa [← PS.conj_injective hZ hkk]
+  rwa [← conj_inj_of_center_bot hZ hkk]
 
 omit [Finite X] in
 theorem inv_of_hyp (hZ : Subgroup.center X = ⊥) {P K₀ Q D : Subgroup _}
@@ -145,8 +148,8 @@ theorem fix_of_mem_centralizer (hZ : Subgroup.center X = ⊥) {D : Subgroup (Mul
     (hx : MulAut.conj x ∈ Subgroup.centralizer (D : Set (MulAut X))) {σ : MulAut X}
     (hσ : σ ∈ D) : σ x = x := by
   have h1 := Subgroup.mem_centralizer_iff.mp hx σ hσ
-  apply PS.conj_injective hZ
-  rw [← mulAut_mul_conj', h1, mul_inv_cancel_right]
+  apply conj_inj_of_center_bot hZ
+  rw [← Fischer.mul_conj_mul_inv, h1, mul_inv_cancel_right]
 
 omit [Finite X] in
 theorem eq_one_of_trivial {P K₀ Q D : Subgroup _}
@@ -154,7 +157,7 @@ theorem eq_one_of_trivial {P K₀ Q D : Subgroup _}
     (htriv : ∀ k ∈ K₀, σ k = k) : σ = 1 := by
   refine hh.faith σ hσ fun a ha => ?_
   obtain ⟨k, hk, rfl⟩ := ha
-  rw [mulAut_mul_conj', htriv k hk, mul_inv_cancel]
+  rw [Fischer.mul_conj_mul_inv, htriv k hk, mul_inv_cancel]
   exact Subgroup.one_mem _
 
 omit [Finite X] in
@@ -182,7 +185,7 @@ omit [Finite X] in
 theorem exists_inv_of_hyp (hZ : Subgroup.center X = ⊥) {P K Q D : Subgroup (MulAut X)}
     (hQ : Q ≤ (MulAut.conj : X →* MulAut X).range) (hh : SigGenHyp P K Q D) :
     ∃ Y : Subgroup X, Y ≠ ⊥ ∧ ¬ 3 ∣ Nat.card Y ∧ ∀ σ ∈ P, Y.map σ.toMonoidHom ≤ Y := by
-  have hinj := PS.conj_injective hZ
+  have hinj := conj_inj_of_center_bot hZ
   have hQi := mem_invariantPiSubgroups_iff.mp hh.inv
   refine ⟨Q.comap MulAut.conj, ?_, ?_, ?_⟩
   · intro hbot
@@ -194,7 +197,7 @@ theorem exists_inv_of_hyp (hZ : Subgroup.center X = ⊥) {P K Q D : Subgroup (Mu
     exact (isPiSubgroup_piCompl_iff Nat.prime_three Q).mp hQi.2.1
   · rintro σ hσ _ ⟨x, hx, rfl⟩
     change MulAut.conj (σ x) ∈ Q
-    rw [← mulAut_mul_conj']
+    rw [← Fischer.mul_conj_mul_inv]
     exact (Subgroup.mem_normalizer_iff.mp (hQi.2.2 hσ) _).mp hx
 
 omit [Finite X] in
@@ -236,7 +239,7 @@ theorem false_of_inner_cent (hZ : Subgroup.center X = ⊥) {P K₀ Q D : Subgrou
     (hcent : ∀ e ∈ E, e ≠ 1 → IsPGroup 3 ↥(K₀ ⊓ Subgroup.centralizer ({e} : Set X)))
     (hPE : ∀ σ ∈ P, ∃ e ∈ E, ∀ k ∈ K₀, σ k = e * k * e⁻¹) : False := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hinj := PS.conj_injective hZ
+  have hinj := conj_inj_of_center_bot hZ
   obtain ⟨hDP, hcard⟩ := hh.hyp
   have hDne : D ≠ ⊥ := by
     intro hD
@@ -351,11 +354,11 @@ theorem sigGenConcl_of_hess
       ∃ w ∈ K₀, w ∈ Subgroup.normalizer (E : Set X) ∧ w * y₀ * w⁻¹ = y₁)
     (hPE : ∀ σ ∈ P, ∃ e ∈ E, ∀ k ∈ K₀, σ k = e * k * e⁻¹) :
     SigGenConcl P (K₀.map (MulAut.conj : X →* MulAut X)) := by
-  have hinj := PS.conj_injective hZ
+  have hinj := conj_inj_of_center_bot hZ
   obtain ⟨p, f, hp, hf, hiso⟩ := hL₀
   set E' := E.subgroupOf K₀ with hE'
   have hEe' : CFSG.Assembly.IsElemAbelian 3 E' :=
-    CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_subgroupOf 3 E K₀ hEe
+    SignalizerFunctor.Helpers.elementary_abelian_subgroupOf 3 E K₀ hEe
   have hE9' : Nat.card E' = 9 := by
     rw [hE', Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEK).toEquiv, hE9]
   have htr' : ∀ y₀ ∈ E', y₀ ≠ 1 → ∀ y₁ ∈ E', y₁ ≠ 1 →
@@ -406,7 +409,7 @@ theorem kf148SigGenL3_of_ident
   intro K Q D hK hQ hh
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨hperf, hZ⟩ := isPerfect_center_of_isLThreePi hL hns
-  have hinj := PS.conj_injective hZ
+  have hinj := conj_inj_of_center_bot hZ
   obtain ⟨hPe, hP9⟩ := autThetaQuot_e9 hA hbA hb1 hAL hsec
   have hP : IsPGroup 3 (Sec4.autThetaQuot A L) := fun g =>
     ⟨1, Subtype.ext (by simpa using hPe.2 g g.2)⟩

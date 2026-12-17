@@ -51,13 +51,6 @@ theorem vec7_one : vec7 α 1 = 0 := by
   rw [← QuotientGroup.mk_one, vec7_mk]
   rfl
 
-theorem card_secKer7 : Nat.card (↥(FFModel.a7Four α).sec ⧸
-    (FFModel.a7Four α).ker.subgroupOf (FFModel.a7Four α).sec) = 2 ^ 4 := by
-  have hbij : Function.Bijective (vec7 α) := ⟨vec7_injective α, fun v =>
-    ⟨QuotientGroup.mk ⟨Multiplicative.ofAdd v, Subgroup.mem_top _⟩, by rw [vec7_mk]; rfl⟩⟩
-  rw [Nat.card_congr (Equiv.ofBijective _ hbij), Nat.card_eq_fintype_card, Fintype.card_fun,
-    ZMod.card, Fintype.card_fin]
-
 namespace Hat3
 
 variable {Q : Type*} [Group Q] [Finite Q] [Group.IsPerfect Q]
@@ -385,7 +378,7 @@ theorem card_tildeU_a7 (hfix : fixV (autSec (autOn K (conjClosure S.V3 H)) ⊤
       ((fsuV1 T V).subgroupOf (conjClosure S.V3 H)))) = Nat.card (Sec
         (⊤ : Subgroup ↥(conjClosure S.V3 H)) ((fsuV1 T V).subgroupOf (conjClosure S.V3 H))) := by
     rw [C.top, Subgroup.card_top]
-  rw [← e1, Nat.card_congr (Equiv.ofBijective _ ⟨hβi, hβs⟩), A6L76T.card_secKer7]
+  rw [← e1, Nat.card_congr (Equiv.ofBijective _ ⟨hβi, hβs⟩), T325.card_a7Four_sec]
 
 include C in
 theorem tilde_eq_a7 (hfix : fixV (autSec (autOn K (conjClosure S.V3 H)) ⊤

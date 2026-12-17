@@ -20,6 +20,4 @@ namespace Certificates
 
 open CertificateChecks
 
-theorem certificate25670 : CFSG.EvenSporadicStandard.Solomon78.hnFixCheck = true := CertificateChecks.Batch25670.hnFixCheck_0
-
 end Certificates

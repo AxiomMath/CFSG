@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Monster.B.TwoA.Amalgam.DistThreeCentImage
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public noncomputable section
 
@@ -167,12 +168,12 @@ theorem ker_pairHom
     · have h2 : Subgroup.inclusion inf_le_left x ∈ ρ.ker := h1
       rw [hker] at h2
       have h3 : ((Subgroup.inclusion inf_le_left x : vStab v) : Shat) ∈
-          Subgroup.zpowers (clabelS v) := (mem_zpowers_subtype_iff _ _).1 h2
+          Subgroup.zpowers (clabelS v) := (mem_zpowers_sub _ _).1 h2
       exact (Subgroup.zpowers_le.2 (clabelS_mem_closure_left v u)) h3
     · have h2 : s⁻¹ * Subgroup.inclusion inf_le_left x ∈ ρ.ker := (ρ.eq_iff).1 (h1.trans hs.symm)
       rw [hker] at h2
       have h3 : ((s⁻¹ * Subgroup.inclusion inf_le_left x : vStab v) : Shat) ∈
-          Subgroup.zpowers (clabelS v) := (mem_zpowers_subtype_iff _ _).1 h2
+          Subgroup.zpowers (clabelS v) := (mem_zpowers_sub _ _).1 h2
       have hsC : (s : Shat) ∈ Subgroup.closure ({clabelS v, clabelS u} : Set Shat) := by
         rw [hsu]
         exact clabelS_mem_closure_right v u

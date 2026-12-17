@@ -15,38 +15,6 @@ open Matrix CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInit
 
 section Small
 
-theorem exists_natCast_of_card_prime {K : Type} [Field K] [Finite K] {p : ℕ} [Fact p.Prime]
-    [CharP K p] (hK : Nat.card K = p) (k : K) : ∃ n : ℕ, (n : K) = k := by
-  let f : ZMod p →+* K := ZMod.castHom (dvd_refl p) K
-  have hbij : Function.Bijective f :=
-    f.injective.bijective_of_nat_card_le (by rw [hK, Nat.card_zmod])
-  obtain ⟨m, rfl⟩ := hbij.2 k
-  refine ⟨m.val, ?_⟩
-  rw [← map_natCast f m.val, ZMod.natCast_zmod_val]
-
-theorem center_cube {K : Type} [Field K] {x : SpecialLinearGroup (Fin 3) K}
-    (hx : x ∈ Subgroup.center (SpecialLinearGroup (Fin 3) K)) : x ^ 3 = 1 := by
-  obtain ⟨r, hr, hrx⟩ := Matrix.SpecialLinearGroup.mem_center_iff.1 hx
-  apply Matrix.SpecialLinearGroup.ext
-  intro i j
-  have hr3 : r ^ 3 = 1 := by simpa using hr
-  have h3 : (x : Matrix (Fin 3) (Fin 3) K) ^ 3 = 1 := by
-    rw [← hrx, ← map_pow, hr3, map_one]
-  have := congrFun (congrFun h3 i) j
-  rwa [← Matrix.SpecialLinearGroup.coe_pow] at this
-
-theorem odd_card_of_pow_three {G : Type*} [Group G] [Finite G] (h : ∀ g : G, g ^ 3 = 1) :
-    Odd (Nat.card G) := by
-  by_contra hne
-  have h2 : 2 ∣ Nat.card G := by
-    rw [Nat.not_odd_iff_even] at hne
-    exact even_iff_two_dvd.1 hne
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' (G := G) 2 h2
-  have h3 : orderOf g ∣ 3 := orderOf_dvd_of_pow_eq_one (h g)
-  rw [hg] at h3
-  omega
-
 theorem card_le_four_SL3 {K : Type} [Field K] (h2 : (2 : K) ≠ 0)
     (T : Subgroup (SpecialLinearGroup (Fin 3) K)) (hT : ∀ x ∈ T, x * x = 1) :
     Nat.card T ≤ 4 := by
@@ -126,7 +94,7 @@ theorem primeLinearThreeExclusion : PrimeLinearThreeExclusionProp := by
     obtain ⟨n, rfl⟩ := hKprime k
     simp
   have hperfSL : Group.IsPerfect (SpecialLinearGroup (Fin 3) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le le_rfl
   obtain ⟨D⟩ := exists_coverData3 hp hp2 hperf hodd hKp e
   have hkerodd : Odd (Nat.card D.φ.ker) :=
     odd_card_of_pow_three fun g => Subtype.ext (by simpa using center_cube (D.ker_central g.1 g.2))

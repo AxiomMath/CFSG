@@ -3,6 +3,12 @@ module
 public import Certificates.Kernel.MonsterExist.ShortKey.Lanes
 public import Certificates.Kernel.MonsterExist.ShortKey.Short
 public import CFSG.Monster.Existence.ELevelCheck
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Co1DceCover
 
 public section
 
@@ -15,73 +21,8 @@ open CFSG.KC CFSG.KC.Loop CFSG.KC.KDense CFSG.Monster CFSG.Monster.B CFSG.Monste
   CFSG.Monster.Spin CFSG.Monster.SpinLattice CFSG.Monster.Griess CFSG.Monster.VisCert
   CFSG.Monster.Existence CFSG.Monster.B.Rep4371 CFSG.Monster.AxisCount
 
-theorem natRec_add_sum (F : ℕ → ℕ) : ∀ k,
-    Nat.rec (motive := fun _ => ℕ) 0 (fun l ih2 => Nat.add (F l) ih2) k =
-      ∑ l ∈ Finset.range k, F l
-  | 0 => by simp
-  | k + 1 => by
-    change F k + Nat.rec (motive := fun _ => ℕ) 0 (fun l ih2 => Nat.add (F l) ih2) k = _
-    rw [natRec_add_sum F k, Finset.sum_range_succ, Nat.add_comm]
-
-theorem sumBelow_g (m : ℕ) (f : ℕ → ℕ) : ∀ hi, sumBelow m hi f =
-    ∑ i ∈ Finset.range (64 * hi), Bool.rec (motive := fun _ => ℕ) 0 (f i) (Nat.blt i m)
-  | 0 => by simp [sumBelow]
-  | hi + 1 => by
-    have e : sumBelow m (hi + 1) f = Nat.add (Nat.rec (motive := fun _ => ℕ) 0 (fun l ih2 =>
-        Nat.add ((fun i => Bool.rec (motive := fun _ => ℕ) 0 (f i) (Nat.blt i m))
-          (Nat.add (Nat.shiftLeft hi 6) l)) ih2) 64) (sumBelow m hi f) := rfl
-    have e2 : ∀ l, Nat.add (Nat.shiftLeft hi 6) l = 64 * hi + l := fun l => by
-      change hi <<< 6 + l = _
-      rw [Nat.shiftLeft_eq, Nat.mul_comm]
-    rw [e, natRec_add_sum, sumBelow_g m f hi, Nat.mul_succ, Finset.sum_range_add]
-    simp only [e2]
-    exact Nat.add_comm _ _
-
-theorem sumBelow_spec {m hi : ℕ} (f : ℕ → ℕ) (hm : m ≤ 64 * hi) :
-    sumBelow m hi f = ∑ i ∈ Finset.range m, f i := by
-  rw [sumBelow_g]
-  obtain ⟨d, hd⟩ : ∃ d, 64 * hi = m + d := ⟨64 * hi - m, by omega⟩
-  rw [hd, Finset.sum_range_add]
-  have h2 : ∑ l ∈ Finset.range d,
-      Bool.rec (motive := fun _ => ℕ) 0 (f (m + l)) (Nat.blt (m + l) m) = 0 := by
-    apply Finset.sum_eq_zero
-    intro l _
-    have hb : Nat.blt (m + l) m = false := by
-      cases e : Nat.blt (m + l) m
-      · rfl
-      · rw [Nat.blt_eq] at e
-        omega
-    rw [hb]
-  rw [h2, Nat.add_zero]
-  apply Finset.sum_congr rfl
-  intro i hi
-  have hb : Nat.blt i m = true := by
-    rw [Nat.blt_eq]
-    exact Finset.mem_range.1 hi
-  rw [hb]
-
-theorem listSum_range (f : ℕ → ℕ) : ∀ n, ((List.range n).map f).sum = ∑ i ∈ Finset.range n, f i
-  | 0 => rfl
-  | n + 1 => by
-    rw [List.range_succ, List.map_append, List.sum_append, listSum_range f n, Finset.sum_range_succ]
-    simp
-
-theorem natRec_and_iff (P : ℕ → Bool) : ∀ n,
-    Nat.rec (motive := fun _ => Bool) true (fun k ih => bAnd(P k, ih)) n = true ↔ ∀ k < n, P k = true
-  | 0 => by simp
-  | n + 1 => by
-    change bAnd(P n, Nat.rec (motive := fun _ => Bool) true (fun k ih => bAnd(P k, ih)) n) = true ↔ _
-    rw [bAnd_true, natRec_and_iff P n]
-    constructor
-    · rintro ⟨h1, h2⟩ k hk
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hk | rfl
-      · exact h2 k hk
-      · exact h1
-    · intro h
-      exact ⟨h n (Nat.lt_succ_self n), fun k hk => h k (Nat.lt_succ_of_lt hk)⟩
-
 theorem bucketsOK_iff (lo n : ℕ) : bucketsOK lo n = true ↔ ∀ k < n, bucketOK (lo + k) = true :=
-  natRec_and_iff (fun k => bucketOK (Nat.add lo k)) n
+  CFSG.allRec_iff (fun k => bucketOK (Nat.add lo k)) n
 
 theorem laneW_fld {W : ℕ} (_hW : 0 < W) (T off n k : ℕ) (hk : k < n) :
     laneW W (fld(T, Nat.mul W off, maskW (Nat.mul W n))) k = laneW W T (off + k) := by
@@ -123,12 +64,12 @@ theorem lane_facts {a : ℕ} (ha : a < 4096) {k : ℕ} (hk : k < cnt a) :
   have h := hb a ha
   unfold bucketOK at h
   dsimp only at h
-  have h2 := (natRec_and_iff _ _).1 h k hk
+  have h2 := (CFSG.allRec_iff _ _).1 h k hk
   unfold laneOK at h2
   dsimp only at h2
   have e1 : laneW (nat_lit 13) (slice SKV (offB (bkt a)) (cntB (bkt a))) k = dAt a k :=
     laneW_slice SKV _ _ k hk
-  rw [e1, bAnd_true, bAnd_true, blt_true] at h2
+  rw [e1, CFSG.band_true, CFSG.band_true, CFSG.blt_eq_true] at h2
   obtain ⟨hd, he, hlt⟩ := h2
   refine ⟨hd, isShortCoord_of_entryOK he, fun hk0 => ?_⟩
   have hk1 : k - 1 < cntB (bkt a) := by
@@ -137,11 +78,11 @@ theorem lane_facts {a : ℕ} (ha : a < 4096) {k : ℕ} (hk : k < cnt a) :
     omega
   rw [bRec_true] at hlt
   rcases hlt with ⟨h0, -⟩ | ⟨-, hlt⟩
-  · exact absurd (beq_true.1 h0) (by omega)
+  · exact absurd (CFSG.beq_eq_true.1 h0) (by omega)
   · have e2 : laneW (nat_lit 13) (slice SKV (offB (bkt a)) (cntB (bkt a))) (Nat.sub k (nat_lit 1)) =
         dAt a (k - 1) := laneW_slice SKV _ _ _ hk1
     rw [e2] at hlt
-    exact blt_true.1 hlt
+    exact CFSG.blt_eq_true.1 hlt
 
 theorem dAt_strictMono {a : ℕ} (ha : a < 4096) {j k : ℕ} (hjk : j < k) (hk : k < cnt a) :
     dAt a j < dAt a k := by
@@ -201,12 +142,12 @@ theorem keyList_nodup : keyList.Nodup := by
 omit hb in
 theorem keyList_length (hc : countOK = true) : keyList.length = 98280 := by
   unfold countOK at hc
-  have hs := beq_true.1 hc
-  rw [sumBelow_spec _ (by norm_num)] at hs
+  have hs := CFSG.beq_eq_true.1 hc
+  rw [CFSG.Certificates.Co1D.sumBelow_spec _ (by norm_num)] at hs
   unfold keyList
   rw [List.length_flatMap]
   simp only [List.length_map, List.length_range]
-  rw [← hs, listSum_range]
+  rw [← hs, CFSG.list_sum_range]
   rfl
 
 theorem memK_iff_mem {x : ℕ} (hx : x < 2 ^ 24) : memK x = true ↔ x ∈ keyList := by

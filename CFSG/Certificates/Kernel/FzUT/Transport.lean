@@ -17,8 +17,6 @@ theorem cj_apply (β σ : MulAut FzUT) (x : FzUT) : cj β σ x = β (σ (β.symm
 theorem cj_beta (β σ : MulAut FzUT) (x : FzUT) : cj β σ (β x) = β (σ x) := by
   rw [cj_apply, MulEquiv.symm_apply_apply]
 
-theorem inZ_map' (β : MulAut FzUT) {z : FzUT} (h : FzInZ z) : FzInZ (β z) := kcInZ_map β h
-
 variable (β : MulAut FzUT) (hβ : ∀ x, β (fzRho0 x) = fzRho0 (β x))
 include hβ
 
@@ -47,7 +45,7 @@ theorem validTriple_cj {t s l : MulAut FzUT} (h : FzValidTriple t s l) :
   t_Z x := by
     obtain ⟨y, rfl⟩ := β.surjective x
     rw [cj_beta, ← map_inv, ← map_mul]
-    exact inZ_map' β (h.t_Z y)
+    exact kcInZ_map β (h.t_Z y)
   t_fix := by rw [card_fix_cj, h.t_fix]
   s_sq x := by simp only [cj_apply, MulEquiv.symm_apply_apply, h.s_sq, MulEquiv.apply_symm_apply]
   s_rho x := by rw [cj_apply, cj_apply, symm_rho β hβ, h.s_rho, hβ]
@@ -68,7 +66,7 @@ theorem validTriple_cj {t s l : MulAut FzUT} (h : FzValidTriple t s l) :
   sl x := by simp only [cj_apply, MulEquiv.symm_apply_apply, h.sl]
   l_Z := by
     obtain ⟨z, hz, hlz⟩ := h.l_Z
-    exact ⟨β z, inZ_map' β hz, by rw [cj_beta]; exact fun h' => hlz (β.injective h')⟩
+    exact ⟨β z, kcInZ_map β hz, by rw [cj_beta]; exact fun h' => hlz (β.injective h')⟩
   l_Q := by
     obtain ⟨x, hx⟩ := h.l_Q
     refine ⟨β x, ?_⟩

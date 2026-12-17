@@ -83,7 +83,7 @@ namespace RGD2
 
 theorem card_U (R : RGD2 n H r₁ r₂ U root) :
     Nat.card U = ((intList 1 (n : ℤ)).map fun k => Nat.card (root k)).prod := by
-  rw [← cardU_card_chainProd root (intList 1 n) (chain_intList_nodup 1 n) R.unique, ← R.carrier_eq]
+  rw [← cardU_card_chainProd root (intList 1 n) (BNPair.intList_nodup 1 n) R.unique, ← R.carrier_eq]
   rfl
 
 theorem card_U_of_card_root (R : RGD2 n H r₁ r₂ U root) {q : ℕ}

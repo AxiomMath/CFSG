@@ -3,21 +3,18 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76PclsLinear
 public import CFSG.RankThree.PartTwo.Sec4.Census.DoubleCoverRanks
 public import CFSG.Adapters.LinearSmallCatalog
-public import CFSG.LieType.Steinberg.Classical.SpinFrame
 public import CFSG.LieType.Steinberg.Families
-public import CFSG.LieType.Universal.Spin.Generation
-public import CFSG.LieType.Universal.Spin.OddCT
-public import CFSG.LieType.Universal.Spin.PlusCT
-public import CFSG.LieType.Universal.Spin.Structure
-public import CFSG.LieType.Universal.SpinOmega
-public import CFSG.LieType.Universal.Unitary
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinearTwoProjectiveFormulas
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.StrongEmbedding
 public import CFSG.LocalAnalysis.ZStar.BrauerSylowFusion
 public import CFSG.LocalAnalysis.ZStar.PrincipalBlockTraceApplication
 public import CFSG.RankThree.PartOne.SLB4A.Basic
-public import CFSG.Walter.J1
 public import TauCeti.LinearAlgebra.CliffordAlgebra.Monomials
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+public import CFSG.LieType.Universal.Spin.Structure.Entries
+public import CFSG.LieType.Universal.Spin.Structure.Levels
+public import CFSG.LieType.Universal.Spin.Structure.Spinor
+public import CFSG.Walter.J1.Local
 
 public section
 
@@ -128,7 +125,7 @@ theorem pRank_le_one_of_alternating_small (hQ : IsQuasisimple Q) (hO : pPrimeCor
   have hle :=
     LocalAnalysis.ComponentInitial.alternating_perfect_central_two_kernel_order_at_most_two
     (by omega) _ (e.surjective.comp (QuotientGroup.mk'_surjective _)) hkerQ.le
-    (by rw [hkerQ]; exact isPGroup_center_of_pPrimeCore_eq_bot hO)
+    (by rw [hkerQ]; exact OddStandard.Solomon75.Sec6L51B.isPGroup_center_of_pPrimeCore_eq_bot hO)
   rw [hkerQ] at hle
   have hz1 : z ≠ 1 := by rintro rfl; rw [orderOf_one] at hz2; omega
   have hge : 2 ≤ Nat.card (center Q) := by

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGIndepFixLineStep2
 public import CFSG.LocalAnalysis.StandardType.GGIndepFixLinePerm
 public import CFSG.LocalAnalysis.StandardType.GGRCMonomialHom
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
 
 public section
 
@@ -11,21 +13,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-private lemma l6km_ext_basis {p : ℕ} [Fact p.Prime] {M : Type} [AddCommGroup M] [Module (ZMod p) M]
-    {n : ℕ} (b : Module.Basis (Fin n) (ZMod p) M) {e₁ e₂ : M ≃ₗ[ZMod p] M}
-    (h : ∀ k, e₁ (b k) = e₂ (b k)) : e₁ = e₂ := by
-  apply LinearEquiv.ext
-  intro v
-  have h' : (e₁ : M →ₗ[ZMod p] M) = (e₂ : M →ₗ[ZMod p] M) := by
-    apply Module.Basis.ext
-    exact h
-  exact congrArg (fun f : M →ₗ[ZMod p] M => f v) h'
-
-private lemma l6km_restrict_apply {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] (T : Submodule (ZMod p) V) (g : ↥(ggLinStab T)) (v : ↥T) :
-    (((ggLinRestrictHom T g) v : ↥T) : V) = (g : V ≃ₗ[ZMod p] V) (v : V) := by
-  simp [ggLinRestrictHom, LinearEquiv.ofSubmodules_apply]
 
 theorem l6km_monomial_setup {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {ι : Type} {h : Fin (N - 1) → V} {α : Fin (N - 1) → Module.Dual (ZMod p) V}
@@ -196,27 +183,10 @@ theorem l6km_monomial_setup {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup 
     intro i u
     change (((ggLinRestrictHom T) (Subgroup.inclusion (ggFixLine_A_le_stab S)
       (Subgroup.inclusion hPA (gi i))) u : V)) = r i (u : V)
-    rw [l6km_restrict_apply]
+    rw [l6f2_restrict_apply]
     rfl
   exact ⟨π, η, hπ, hπker, hψinj, hPcard, hcoord, hn⟩
 
-
-private lemma l6km_two_ne_zero {p : ℕ} [Fact p.Prime] (hp : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h0
-  have hdvd : p ∣ 2 := (ZMod.natCast_eq_zero_iff 2 p).mp h0
-  have hp2 : p = 2 := by
-    have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) hdvd
-    have hge : 2 ≤ p := (Fact.out : p.Prime).two_le
-    omega
-  exact hp hp2
-
-lemma l6km_pair_diag {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] {ι : Type} {h : Fin (N - 1) → V}
-    {α : Fin (N - 1) → Module.Dual (ZMod p) V} {r : Fin (N - 1) → (V ≃ₗ[ZMod p] V)}
-    {s : ι → (V ≃ₗ[ZMod p] V)} {x : V} (S : GGFixLineHyp p N h α r s x)
-    (i : Fin (N - 1)) : α i (h i) = 2 := by
-  rw [S.pair i i]
-  simp [CartanMatrix.A]
 
 lemma l6km_rsq {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {ι : Type} {h : Fin (N - 1) → V}
@@ -225,25 +195,8 @@ lemma l6km_rsq {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     (i : Fin (N - 1)) : r i * r i = 1 := by
   ext v
   change r i (r i v) = v
-  rw [S.r_form i (r i v), S.r_form i v, map_sub, map_smul, l6km_pair_diag S i]
+  rw [S.r_form i (r i v), S.r_form i v, map_sub, map_smul, l6f2_pair_diag S i]
   module
-
-lemma l6km_eq_swap_of {n : ℕ} (τ : Equiv.Perm (Fin n)) {p q : Fin n}
-    (hp : τ p = q) (hq : τ q = p)
-    (hfix : ∀ k, τ k ≠ k → k = p ∨ k = q) : τ = Equiv.swap p q := by
-  ext k
-  by_cases hk : k = p
-  · subst hk
-    rw [hp, Equiv.swap_apply_left]
-  · by_cases hk' : k = q
-    · subst hk'
-      rw [hq, Equiv.swap_apply_right]
-    · have hfixk : τ k = k := by
-        by_contra hne
-        rcases hfix k hne with h | h
-        · exact hk h
-        · exact hk' h
-      rw [hfixk, Equiv.swap_apply_of_ne_of_ne hk hk']
 
 lemma l6km_move_rank_one {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {ι : Type} {h : Fin (N - 1) → V}
@@ -298,8 +251,8 @@ lemma l6km_move_rank_one {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
         have := congrArg Neg.neg hcoef
         simpa using this
       have h2 : (2 : ZMod p) • h i = 0 := by
-        simpa [l6km_pair_diag S i] using hcoef'
-      exact (l6km_two_ne_zero S.odd) ((smul_eq_zero.mp h2).resolve_right (S.indep.ne_zero i))
+        simpa [l6f2_pair_diag S i] using hcoef'
+      exact (two_ne_zero_of_ne_two S.odd) ((smul_eq_zero.mp h2).resolve_right (S.indep.ne_zero i))
     have hmem : ((Afun i : ↥(ggFixLineQ S)) : ↥T ≃ₗ[ZMod p] ↥T) hi - hi ∈
         ggLinMove ((Afun i : ↥(ggFixLineQ S)) : ↥T ≃ₗ[ZMod p] ↥T) := by
       rw [ggLinMove, LinearMap.mem_range]

@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.S267BadExcThreeRank
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSylowE8Five
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcTwoRank
 public import Mathlib.FieldTheory.Finite.Extension
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 

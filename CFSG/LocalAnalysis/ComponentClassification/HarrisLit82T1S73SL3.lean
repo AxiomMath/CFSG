@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1S73Sq
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -29,9 +30,6 @@ theorem sl23_exists_pow_three : ∃ x : SL23, x ^ 3 = 1 ∧ x ≠ 1 ∧ x ≠ -1
 section Iso
 
 variable {J : Type*} [Group J]
-
-theorem card_zmod_three : Nat.card (ZMod 3) = 3 := by
-  rw [Nat.card_eq_fintype_card, ZMod.card]
 
 theorem normal_eq_top_of_mem_sl23 (e : J ≃* SL23) {N : Subgroup J} (hN : N.Normal) {x : J}
     (hxN : x ∈ N) (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1) : N = ⊤ := by

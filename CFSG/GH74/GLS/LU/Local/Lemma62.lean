@@ -8,6 +8,12 @@ public import CFSG.LieType.Catalog.Realization
 public import CFSG.GH74.GLS.LU.Final
 public import CFSG.GH74.GLS.LU.Local.Core
 public import CFSG.GH74.GLS.LU.Local.Core2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.LocalAnalysis.ComponentInitial.EmptyLayerCharTwo
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -29,10 +35,10 @@ theorem quasi₂ (h : LUComps G q z K₁ K₂) : CFSG.IsQuasisimple ↥K₂ :=
   CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe h.comp₂.1) h.comp₂.2.1
 
 theorem perfect₁ (h : LUComps G q z K₁ K₂) : ⁅K₁, K₁⁆ = K₁ :=
-  commutator_self_of_isPerfect K₁ h.quasi₁.1
+  comm_eq_self_of_isPerfect K₁ h.quasi₁.1
 
 theorem perfect₂ (h : LUComps G q z K₁ K₂) : ⁅K₂, K₂⁆ = K₂ :=
-  commutator_self_of_isPerfect K₂ h.quasi₂.1
+  comm_eq_self_of_isPerfect K₂ h.quasi₂.1
 
 theorem cz₁ (h : LUComps G q z K₁ K₂) {k : G} (hk : k ∈ K₁) : k * z = z * k :=
   mem_centralizer_singleton_iff.mp (h.comp₁.1 hk)
@@ -51,10 +57,10 @@ theorem z_mem₂ (h : LUComps G q z K₁ K₂) : z ∈ K₂ := by
   rw [← hy]; exact y.2
 
 theorem isPCompIn₁ [Finite G] (h : LUComps G q z K₁ K₂) : IsPCompIn 2 (Cz z) K₁ :=
-  ⟨h.comp₁.1, CFSG.LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent h.comp₁.2⟩
+  ⟨h.comp₁.1, E2.isPComponent_two_of_component h.comp₁.2⟩
 
 theorem isPCompIn₂ [Finite G] (h : LUComps G q z K₁ K₂) : IsPCompIn 2 (Cz z) K₂ :=
-  ⟨h.comp₂.1, CFSG.LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent h.comp₂.2⟩
+  ⟨h.comp₂.1, E2.isPComponent_two_of_component h.comp₂.2⟩
 
 theorem comm [Finite G] (h : LUComps G q z K₁ K₂) : ∀ a ∈ K₁, ∀ b ∈ K₂, a * b = b * a := by
   have hne : K₁.subgroupOf (Cz z) ≠ K₂.subgroupOf (Cz z) := by
@@ -93,7 +99,7 @@ theorem perm [Finite G] (h : LUComps G q z K₁ K₂) {c : G} (hc : c ∈ Cz z) 
     calc c * z * c⁻¹ = z * c * c⁻¹ := by rw [this]
       _ = z := by group
   have hCc : (Cz z).map (MulAut.conj c).toMonoidHom = Cz z := by
-    rw [CFSG.GH74.GLS.Stage1.Thm2.Recip.map_centralizer_singleton_conj, hcz]
+    rw [map_centralizer_singleton_conj, hcz]
   have h1 := CFSG.GH74.GLS.Stage1.Thm2.Recip.isPCompIn_map_conj h.isPCompIn₁ c
   have h2 := CFSG.GH74.GLS.Stage1.Thm2.Recip.isPCompIn_map_conj h.isPCompIn₂ c
   rw [hCc] at h1 h2
@@ -105,11 +111,6 @@ theorem perm [Finite G] (h : LUComps G q z K₁ K₂) {c : G} (hc : c ∈ Cz z) 
   · exact Or.inl ⟨e1, e2⟩
   · exact Or.inr ⟨e1, e2⟩
   · exact absurd (e1.trans e2.symm) hinj
-
-theorem mem_of_map {H H' : Subgroup G} {c : G} (e : H.map (MulAut.conj c).toMonoidHom = H') {a : G}
-    (ha : a ∈ H) : c * a * c⁻¹ ∈ H' := by
-  rw [← e]
-  exact ⟨a, ha, by simp [MulAut.conj_apply]⟩
 
 theorem perm' [Finite G] (h : LUComps G q z K₁ K₂) :
     ∀ c ∈ centralizer ({z} : Set G),
@@ -142,23 +143,6 @@ theorem pLayerOf_eq [Finite G] (h : LUComps G q z K₁ K₂) : pLayerOf 2 (Cz z)
 
 end LUComps
 
-theorem mem_normalizer_pPrimeCoreOf {X : Subgroup G} {c : G} (hc : c ∈ X) :
-    c ∈ normalizer ((pPrimeCoreOf 2 X : Subgroup G) : Set G) := by
-  have hN : (pPrimeCore 2 ↥X).Normal := inferInstance
-  rw [mem_normalizer_iff]
-  intro a
-  constructor
-  · intro ha
-    obtain ⟨a', ha', rfl⟩ := Subgroup.mem_map.mp ha
-    exact Subgroup.mem_map.mpr ⟨⟨c, hc⟩ * a' * ⟨c, hc⟩⁻¹, hN.conj_mem a' ha' ⟨c, hc⟩, rfl⟩
-  · intro ha
-    obtain ⟨a', ha', hae⟩ := Subgroup.mem_map.mp ha
-    refine Subgroup.mem_map.mpr ⟨⟨c, hc⟩⁻¹ * a' * ⟨c, hc⟩, ?_, ?_⟩
-    · simpa using hN.conj_mem a' ha' ⟨c, hc⟩⁻¹
-    · have : (a' : G) = c * a * c⁻¹ := hae
-      show (c⁻¹ * (a' : G) * c) = a
-      rw [this]; group
-
 theorem odd_orderOf_A0 [Finite G] {z : G} {a : G} (ha : a ∈ A0 z) : Odd (orderOf a) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨a', ha', rfl⟩ := Subgroup.mem_map.mp ha
@@ -185,7 +169,7 @@ variable {q : ℕ} {z : G} {K₁ K₂ : Subgroup G}
 theorem le_centralizer_A0 [Finite G] (h : LUComps G q z K₁ K₂) [IsCyclic ↥(A0 z)] :
     K₁ ⊔ K₂ ≤ centralizer ((A0 z : Subgroup G) : Set G) := by
   have hN : ∀ K : Subgroup G, K ≤ Cz z → K ≤ normalizer ((A0 z : Subgroup G) : Set G) :=
-    fun K hK k hk => mem_normalizer_pPrimeCoreOf (hK hk)
+    fun K hK k hk => Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hK hk)
   exact sup_le (perfect_le_centralizer_of_cyclic h.perfect₁ (hN K₁ h.comp₁.1))
     (perfect_le_centralizer_of_cyclic h.perfect₂ (hN K₂ h.comp₂.1))
 
@@ -505,11 +489,11 @@ theorem diag_le_cj [Finite G] {q : ℕ} {z t g : G} {K₁ K₂ : Subgroup G}
     ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hDX).symm hDq,
       hDnorm.isSubnormal⟩
   have hDc : IsPCompIn 2 X D :=
-    ⟨hDX, CFSG.LocalAnalysis.ComponentInitial.isPComponent_two_of_isComponent hcomp⟩
+    ⟨hDX, E2.isPComponent_two_of_component hcomp⟩
   have hbal := CFSG.GH74.GLS.Stage1.Thm2.Recip.le_pLayerOf_of_isPCompIn_inf hz
     (mem_centralizer_singleton_iff.mpr hzt) hDc
   have hCt : Cz t = (Cz z).map (MulAut.conj g⁻¹).toMonoidHom := by
-    rw [CFSG.GH74.GLS.Stage1.Thm2.Recip.map_centralizer_singleton_conj, inv_inv, hg]
+    rw [map_centralizer_singleton_conj, inv_inv, hg]
   have hpl : pLayerOf 2 (Cz t) = cj K₁ g ⊔ cj K₂ g := by
     rw [hCt, CFSG.GH74.GLS.Stage1.Thm3.Sec4.pLayerOf_cmap g⁻¹ (Cz z), h.pLayerOf_eq]
     show (K₁ ⊔ K₂).map (MulAut.conj g⁻¹).toMonoidHom = _
@@ -536,16 +520,16 @@ theorem lemma62a
       _ = 1 := by rw [hz2]; group
   have hg : c⁻¹⁻¹ * z * c⁻¹ = t₀ := by rw [inv_inv]; exact hcz
   obtain ⟨hsw1, hsw2⟩ := hc.swap_of_not_normalizer ht₀C ht₀n
-  have hts₁ : ∀ k ∈ K₁, t₀ * k * t₀⁻¹ ∈ K₂ := fun k hk => LUComps.mem_of_map hsw1 hk
-  have hts₂ : ∀ k ∈ K₂, t₀ * k * t₀⁻¹ ∈ K₁ := fun k hk => LUComps.mem_of_map hsw2 hk
+  have hts₁ : ∀ k ∈ K₁, t₀ * k * t₀⁻¹ ∈ K₂ := fun k hk => mem_of_map hsw1 hk
+  have hts₂ : ∀ k ∈ K₂, t₀ * k * t₀⁻¹ ∈ K₁ := fun k hk => mem_of_map hsw2 hk
   have htz : t₀ ≠ z := fun h => ht₀n (by rw [h]; exact hc.z_mem_normalizer₁)
   have hKcard : Nat.card K₁ = Nat.card K₂ := hc.card_eq ht₀C ht₀n
   have hKsup : Nat.card ↥(K₁ ⊔ K₂) * 2 = Nat.card K₁ * Nat.card K₂ := by
-    have h1 := card_sup_mul_card_inf_of_commute hc.comm
+    have h1 := card_sup_mul_card_inf_of_forall_commute hc.comm
     rw [hc.inf_eq, Nat.card_zpowers, hz] at h1
     exact h1
   have hA₀n : ∀ c ∈ centralizer ({z} : Set G), c ∈ normalizer ((A0 z : Subgroup G) : Set G) :=
-    fun c hcc => mem_normalizer_pPrimeCoreOf hcc
+    fun c hcc => Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem hcc
   have hDJ := diag_le_cj hc hz ht₀2 hzt hg hts₁ hts₂
   have hmax : ∀ Y : Subgroup G, Y ≠ ⊥ → (∃ r : ℕ, r.Prime ∧ IsPGroup r Y) →
       centralizer ({z} : Set G) ≤ normalizer (Y : Set G) →
@@ -564,7 +548,7 @@ theorem lemma62a
     have := (IsCyclic.isMulCommutative (α := ↥(A0 z))).is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩
     exact congrArg Subtype.val this
   have htn : ∀ a ∈ A0 z, t₀ * a * t₀⁻¹ ∈ A0 z := fun a ha =>
-    (mem_normalizer_iff.mp (mem_normalizer_pPrimeCoreOf ht₀C) a).mp ha
+    (mem_normalizer_iff.mp (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem ht₀C) a).mp ha
   exact inverts_of_fixed_eq_bot ht₀2 hAc htn hfix
 
 theorem lemma62b
@@ -639,7 +623,7 @@ theorem lemma62c
   have hnorm : ((A0 z).subgroupOf M).Normal := by
     refine ⟨fun n hn g => ?_⟩
     have hn' : (n : G) ∈ A0 z := hn
-    exact (mem_normalizer_iff.mp (mem_normalizer_pPrimeCoreOf (hMC g.2)) (n : G)).mp hn'
+    exact (mem_normalizer_iff.mp (Stage2.Signalizer.Odd87.mem_normalizer_pPrimeCoreOf_of_mem (hMC g.2)) (n : G)).mp hn'
   have hcop : Nat.Coprime 2 (Nat.card ↥((A0 z).subgroupOf M)) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hAM).toEquiv]
     exact coprime_card_A0 z

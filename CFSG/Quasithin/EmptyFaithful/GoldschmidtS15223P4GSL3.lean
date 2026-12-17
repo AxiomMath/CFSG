@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtS15223P4GRank
 public import CFSG.Quasithin.H13.NQCatParabolicSL3
 public import CFSG.Quasithin.EmptyFaithful.S146yL3Par
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,23 +15,11 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LocalAnalysis.ComponentInitial
 
 namespace S15223P4.G
 
-theorem not_three_dvd_pow_two_sub_one {n : ℕ} (hn : Odd n) : ¬ 3 ∣ 2 ^ n - 1 := by
-  obtain ⟨k, rfl⟩ := hn
-  have h4 : 4 ^ k % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  have h5 : 2 ^ (2 * k + 1) = 2 * 4 ^ k := by
-    rw [pow_succ, pow_mul]
-    norm_num
-    ring
-  rw [h5]
-  omega
-
 theorem eq_one_of_pow_three {F : Type} [Field F] [Fintype F] {n : ℕ} (hn : Odd n)
     (hF : Fintype.card F = 2 ^ n) {u : Fˣ} (hu : u ^ 3 = 1) : u = 1 := by
   have hcop : Nat.Coprime 3 (Nat.card Fˣ) := by
     rw [Nat.card_units, Nat.card_eq_fintype_card, hF]
-    exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (not_three_dvd_pow_two_sub_one hn)
+    exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (not_three_dvd_two_pow_sub_one hn)
   have h2 : u ^ Nat.card Fˣ = 1 := pow_card_eq_one'
   have := pow_gcd_eq_one.mpr ⟨hu, h2⟩
   rwa [hcop.gcd_eq_one, pow_one] at this
@@ -42,8 +32,8 @@ theorem eq_one_of_mem_solvable {F : Type} [Field F] [Fintype F] {n : ℕ} (hn : 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : CharP F 2 := charP_of_card_eq_prime_pow hF
   obtain ⟨P₀, hP₀⟩ := exists_sylow_unitriangular (K := F) 2 (n := 3) (by norm_num)
-  have hV : IsSylowTwoOf (unitriangular 3 F) ⊤ := hP₀ ▸ isSylowTwoOf_top_of_sylow P₀
-  obtain ⟨g, hg⟩ := exists_conj_map_eq_of_isSylowTwoOf hP hV
+  have hV : IsSylowTwoOf (unitriangular 3 F) ⊤ := hP₀ ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P₀
+  obtain ⟨g, hg⟩ := H13.F431.U42.exists_conj_isSylowTwoOf_top hP hV
   have hU : unitriangular 3 F ≤ Y.map (MulAut.conj g).toMonoidHom := by
     rw [← hg]
     exact Subgroup.map_mono hPY
@@ -70,7 +60,7 @@ theorem eq_one_of_mem_solvable {F : Type} [Field F] [Fintype F] {n : ℕ} (hn : 
   rw [ker_diagHomLin] at hker
   have hyV : (MulAut.conj g) y ∈ unitriangular 3 F := hker
   have h1 : (MulAut.conj g) y = 1 :=
-    S15223P4.G.eq_one_of_isPGroup_two_of_pow_three hV.isPGroup hyV (by
+    CFSG.eq_one_of_pow_three hV.isPGroup hyV (by
       rw [← map_pow, hy3, map_one])
   exact (MulAut.conj g).injective (by rw [h1, map_one])
 

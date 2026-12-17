@@ -17,7 +17,7 @@ theorem quasisimple_primeCore_quotient_of_equiv {G H : Type*} [Group G] [Group H
     (p : ℕ) (e : G ≃* H) (hquasisimple : CFSG.IsQuasisimple (G ⧸ pPrimeCore p G)) :
     CFSG.IsQuasisimple (H ⧸ pPrimeCore p H) := by
   exact CatalogueBAlternating.quasisimple_iff_native.mpr
-    (Components.quasisimple_of_equiv
+    (Open.IsQuasisimple.of_mulEquiv
       (QuotientGroup.congr (pPrimeCore p G) (pPrimeCore p H) e
         (pPrimeCore_map_iso p e)).symm
       (CatalogueBAlternating.quasisimple_iff_native.mp hquasisimple))

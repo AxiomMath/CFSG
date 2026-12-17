@@ -8,13 +8,15 @@ public import CFSG.Certificates.Kernel.TitsN12Sound
 public import Certificates.Kernel.SporSch.Tits.Help
 public import Certificates.Kernel.SporSch.Tits.Inv2266
 public import Certificates.Kernel.TitsOct.Glue
-public import Certificates.Certificate2263
 public import CFSG.Sporadic.Schreier.TitsCentral
 public import CFSG.Certificates.Kernel.SporSch.TitsCntSound
 import CFSG.Certificates.Kernel.Common.Harness
 import CFSG.Certificates.Kernel.Spor.RawSiftK
 import Mathlib.Tactic.IntervalCases
 public import Certificates.Certificate7050Base
+import CFSG.Init.Core
+import Certificates.Kernel.Sporadic.Tits.Final2268
+import CFSG.Shared.Certificates.Kernel.Spor.PK.Basic_2
 
 public section
 
@@ -32,18 +34,6 @@ open CertificateChecks.KernelSporSch.TitsHelp
 open CFSG.KC.TitsN12K CFSG.KC.TitsN12Sound
 open scoped Pointwise
 
-theorem strictB_eq7470 (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem allN_congr7470 {n : Nat} {f g : Nat → Bool} (h : ∀ i < n, f i = g i) :
-    allN n f = allN n g := by
-  cases hg : allN n g
-  · cases hf : allN n f
-    · rfl
-    · have : allN n g = true := allN_of_forall fun i hi => by rw [← h i hi]; exact allN_spec hf i hi
-      rw [this] at hg
-      exact absurd hg (by decide)
-  · exact allN_of_forall fun i hi => by rw [h i hi]; exact allN_spec hg i hi
-
 section Congr
 
 variable {BP : Nat} {f g : Nat → Nat} (hfg : ∀ i < 1755, f i = g i) (hg : ∀ i < 1755, g i < 1755)
@@ -52,12 +42,12 @@ include hfg hg hBP
 
 theorem sqB_congr : sqB BP f = sqB BP g := by
   unfold sqB
-  refine allN_congr7470 fun t ht => ?_
-  rw [strictB_eq7470, strictB_eq7470, hfg _ (hBP t ht), hfg _ (hg _ (hBP t ht))]
+  refine CFSG.KC.U43Case.allN_congr fun t ht => ?_
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, hfg _ (hBP t ht), hfg _ (hg _ (hBP t ht))]
 
 theorem n2T_congr : n2T BP f = n2T BP g := by
   unfold n2T
-  rw [strictB_eq7470, strictB_eq7470, sqB_congr hfg hg hBP, hfg 0 (by norm_num),
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, sqB_congr hfg hg hBP, hfg 0 (by norm_num),
     hfg _ (hg 0 (by norm_num))]
 
 theorem restK_congr {a b : Nat} (ha : a < 1755) (hb : b < 1755) :
@@ -67,7 +57,7 @@ theorem restK_congr {a b : Nat} (ha : a < 1755) (hb : b < 1755) :
 
 theorem swT_congr : swT BP f = swT BP g := by
   unfold swT
-  rw [strictB_eq7470, strictB_eq7470, hfg 1 (by norm_num),
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP, hfg 1 (by norm_num),
     restK_congr hfg hg hBP (a := 3) (b := 4) (by norm_num) (by norm_num),
     restK_congr hfg hg hBP (a := 5) (b := 7) (by norm_num) (by norm_num),
     restK_congr hfg hg hBP (a := 9) (b := 13) (by norm_num) (by norm_num),
@@ -108,11 +98,11 @@ theorem sq_of_sqB_N {a : Array Nat} {g : Equiv.Perm (Fin 1755)} (ha : Rep 1755 a
     (hs : siftA 1755 titsNLevels (baseArr 1755 titsNBase) 0 a = true)
     (hq : sqB TitsN.BP (fun i => a[i]!) = true) : g * g = 1 := by
   obtain ⟨G, hmem, hsep⟩ := chain_group bindsN TitsN.head TitsN.hl (NS := 220) (CH := 8)
-    (by norm_num) TitsN.hs TitsInv.ndN
+    (by norm_num) TitsN.hs TitsCentral.ndNc
   have hgG := (hmem _ _ ha).1 hs
   refine hsep _ (G.mul_mem hgG hgG) fun t ht hb => Fin.ext ?_
   have h1 := allN_spec hq t ht
-  simp only [strictB_eq7470] at h1
+  simp only [CFSG.KS.PF.strictB_eqP] at h1
   rw [← bindsN.2.2.2.2.2.2 t ht] at h1
   have h2 := Nat.eq_of_beq_eq_true h1
   rw [ha.apply hb, ha (g ⟨_, hb⟩)] at h2
@@ -122,7 +112,7 @@ theorem sq_of_sqB_N {a : Array Nat} {g : Equiv.Perm (Fin 1755)} (ha : Rep 1755 a
 theorem sqB_of_sq_N {a : Array Nat} {g : Equiv.Perm (Fin 1755)} (ha : Rep 1755 a g)
     (hsq : g * g = 1) : sqB TitsN.BP (fun i => a[i]!) = true :=
   allN_of_forall fun t ht => by
-    simp only [strictB_eq7470]
+    simp only [CFSG.KS.PF.strictB_eqP]
     have hb := bpN ht
     rw [ha.apply hb, ha (g ⟨_, hb⟩), ← Equiv.Perm.mul_apply, hsq]
     exact Nat.beq_refl _
@@ -138,25 +128,25 @@ theorem survN : survivors5 1755 titsNLevels pN7 =
       (fun i hi => lt_of_eq_of_lt (hP i hi).1 (hP i hi).2) fun _ ht => bpN ht) mN aN EN.all
 
 theorem nBase : (finList 1755 titsNBase).length = 5 := by
-  simp [finList, titsCentral_check.2.2.1]
+  simp [finList, TitsCentral.facts.2.2.1]
 
 theorem pN7_eq {a : Array Nat} {g : Equiv.Perm (Fin 1755)} (ha : Rep 1755 a g) :
     pN7 a = bAnd(in2 1 2 (g 0 : Nat), bAnd(Nat.beq (g (g 0) : Nat) 0,
       sqB TitsN.BP (fun i => a[i]!))) := by
   have e0 : a[0]! = a[((0 : Fin 1755) : Nat)]! := rfl
   unfold pN7 n2T
-  simp only [strictB_eq7470]
+  simp only [CFSG.KS.PF.strictB_eqP]
   rw [e0, ha 0, ha (g 0)]
 
 theorem pN7_sound {a : Array Nat} {g : Equiv.Perm (Fin 1755)} (ha : Rep 1755 a g)
     (hs : siftA 1755 titsNLevels (baseArr 1755 titsNBase) 0 a = true) (h : pN7 a = true) :
     g * g = 1 ∧ ((g 0 : Nat) = 1 ∨ (g 0 : Nat) = 2) ∧ g (g 0) = 0 := by
-  rw [pN7_eq ha, bAnd_iff, bAnd_iff, in2_iff, beq_iff] at h
+  rw [pN7_eq ha, bAnd_iff, bAnd_iff, in2_iff, CFSG.nat_beq_iff] at h
   exact ⟨sq_of_sqB_N ha hs h.2.2, h.1, Fin.ext h.2.1⟩
 
 theorem pN7_of {a : Array Nat} {g : Equiv.Perm (Fin 1755)} (ha : Rep 1755 a g) (hsq : g * g = 1)
     (h0 : (g 0 : Nat) = 1 ∨ (g 0 : Nat) = 2) (h1 : g (g 0) = 0) : pN7 a = true := by
-  rw [pN7_eq ha, bAnd_iff, bAnd_iff, in2_iff, beq_iff, h1]
+  rw [pN7_eq ha, bAnd_iff, bAnd_iff, in2_iff, CFSG.nat_beq_iff, h1]
   exact ⟨h0, rfl, sqB_of_sq_N ha hsq⟩
 
 theorem card_N2 (y : Fin 1755) (hy : y ∈ titsLine 0) (hy0 : y ≠ 0) :
@@ -176,7 +166,7 @@ theorem card_N2 (y : Fin 1755) (hy : y ∈ titsLine 0) (hy0 : y ≠ 0) :
     · rintro ⟨hgN, hsq, h0, hy'⟩
       have hgQ : g ∈ titsQN.originalSubgroup := by rw [titsQN_facts.2.2.1]; exact hgN
       obtain ⟨a, ha, hp⟩ := all5_spec titsN_chainArrays (by norm_num : 0 < 4)
-        titsLocalChains_check.2.2.1 nBase (all5_surv titsNLevels pN7) hgQ
+        Tits2268.chains.2.2.1 nBase (all5_surv titsNLevels pN7) hgQ
       have hpa : pN7 a = true := by
         refine pN7_of ha hsq ?_ ?_
         · rw [h0]
@@ -252,15 +242,6 @@ theorem lines0 (v : Fin 2925) (h0 : (0 : Fin 1755) ∈ titsLine v) (hv : v ≠ 0
   · refine ⟨_, _, ?_, line_mem3 h1 rfl rfl⟩
     simpa [pairB, Bool.or_eq_true, Bool.and_eq_true, beq_iff_eq, or_assoc] using h2
 
-theorem card_line (v : Fin 2925) : (titsLine v).card = 3 := by
-  obtain ⟨h1, h2⟩ := titsLinePt_lt v
-  rw [titsLine_eq, Finset.card_insert_of_notMem, Finset.card_insert_of_notMem,
-    Finset.card_singleton]
-  · simp only [Finset.mem_singleton]
-    exact ne_of_lt h2
-  · simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-    exact ⟨ne_of_lt h1, ne_of_lt (h1.trans h2)⟩
-
 theorem smul_line_iff (g : Equiv.Perm (Fin 1755)) (v w : Fin 2925) :
     g • titsLine v = titsLine w ↔ ∀ x ∈ titsLine v, g x ∈ titsLine w := by
   constructor
@@ -272,7 +253,7 @@ theorem smul_line_iff (g : Equiv.Perm (Fin 1755)) (v w : Fin 2925) :
     · intro x hx
       obtain ⟨y, hy, rfl⟩ := Finset.mem_smul_finset.1 hx
       exact h y hy
-    · rw [Finset.card_smul_finset, card_line, card_line]
+    · rw [Finset.card_smul_finset, CFSG.Quasithin.RuType.J47.card_titsLine, CFSG.Quasithin.RuType.J47.card_titsLine]
 
 theorem swap_iff {arr : Array Nat} {g : Equiv.Perm (Fin 1755)} (ha : Rep 1755 arr g)
     {v : Fin 2925} {a b : Nat} (hab : Pr a b)
@@ -335,13 +316,6 @@ theorem swap_iff {arr : Array Nat} {g : Equiv.Perm (Fin 1755)} (ha : Rep 1755 ar
         rw [hx']
         omega
 
-theorem dist_inl (p : Fin 1755) :
-    CFSG.Quasithin.H13.F45Ru.octGraph.dist (Sum.inl 0) (Sum.inl p) =
-      CFSG.KC.TitsOctK.layAt CFSG.KD.TitsOct.LAY0 p := by
-  have hL := (KernelTitsOct.lay_at KernelTitsOct.lay0).1
-  rw [CFSG.Quasithin.H13.F45Ru.ofCode_zero] at hL
-  exact hL.dist_eq (Sum.inl p)
-
 theorem noFar_iff (LAY : Nat) (f : Nat → Nat) :
     noFar LAY f = true ↔ ∀ p < 1755, CFSG.KC.TitsOctK.layAt LAY p = 8 → f p ≠ p := by
   unfold noFar
@@ -362,7 +336,7 @@ theorem noFar_iff (LAY : Nat) (f : Nat → Nat) :
 theorem noFar_congr {LAY : Nat} {f g : Nat → Nat} (h : ∀ i < 1755, f i = g i) :
     noFar LAY f = noFar LAY g := by
   unfold noFar
-  exact allN_congr7470 fun p hp => by rw [h p hp]
+  exact CFSG.KC.U43Case.allN_congr fun p hp => by rw [h p hp]
 
 theorem far_iff {arr : Array Nat} {g : Equiv.Perm (Fin 1755)} (ha : Rep 1755 arr g) :
     noFar CFSG.KD.TitsOct.LAY0 (fun i => arr[i]!) = false ↔
@@ -389,17 +363,17 @@ theorem survH : survivors5 1755 titsHLevels pH7 = SH.L.map (unpack 1755 11) :=
       (fun i hi => lt_of_eq_of_lt (hP i hi).1 (hP i hi).2) fun _ ht => bpH ht) mH aH zH EH.all
 
 theorem hBase : (finList 1755 titsHBase).length = 5 := by
-  simp [finList, titsCentral_check.2.1]
+  simp [finList, TitsCentral.facts.2.1]
 
 theorem sq_of_sqB_H {a : Array Nat} {g : Equiv.Perm (Fin 1755)} (ha : Rep 1755 a g)
     (hs : siftA 1755 titsHLevels (baseArr 1755 titsHBase) 0 a = true)
     (hq : sqB TitsH.BP (fun i => a[i]!) = true) : g * g = 1 := by
   obtain ⟨G, hmem, hsep⟩ := chain_group bindsH TitsH.head TitsH.hl (NS := 220) (CH := 8)
-    (by norm_num) TitsH.hs TitsInv.ndH
+    (by norm_num) TitsH.hs TitsCentral.ndHc
   have hgG := (hmem _ _ ha).1 hs
   refine hsep _ (G.mul_mem hgG hgG) fun t ht hb => Fin.ext ?_
   have h1 := allN_spec hq t ht
-  simp only [strictB_eq7470] at h1
+  simp only [CFSG.KS.PF.strictB_eqP] at h1
   rw [← bindsH.2.2.2.2.2.2 t ht] at h1
   have h2 := Nat.eq_of_beq_eq_true h1
   rw [ha.apply hb, ha (g ⟨_, hb⟩)] at h2
@@ -409,7 +383,7 @@ theorem sq_of_sqB_H {a : Array Nat} {g : Equiv.Perm (Fin 1755)} (ha : Rep 1755 a
 theorem sqB_of_sq_H {a : Array Nat} {g : Equiv.Perm (Fin 1755)} (ha : Rep 1755 a g)
     (hsq : g * g = 1) : sqB TitsH.BP (fun i => a[i]!) = true :=
   allN_of_forall fun t ht => by
-    simp only [strictB_eq7470]
+    simp only [CFSG.KS.PF.strictB_eqP]
     have hb := bpH ht
     rw [ha.apply hb, ha (g ⟨_, hb⟩), ← Equiv.Perm.mul_apply, hsq]
     exact Nat.beq_refl _
@@ -417,7 +391,7 @@ theorem sqB_of_sq_H {a : Array Nat} {g : Equiv.Perm (Fin 1755)} (ha : Rep 1755 a
 theorem swT_at {BP : Nat} {f : Nat → Nat} {a b : Nat} (hab : Pr a b) (h1 : f 1 = a ∨ f 1 = b) :
     swT BP f = restK BP a b f := by
   unfold swT
-  rw [strictB_eq7470]
+  rw [CFSG.KS.PF.strictB_eqP]
   rcases hab with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;>
     rcases h1 with h | h <;> rw [h] <;> rfl
 
@@ -429,7 +403,7 @@ theorem pH7_iff {arr : Array Nat} {g : Equiv.Perm (Fin 1755)} (ha : Rep 1755 arr
   unfold pH7
   rw [swT_at hab h1]
   unfold restK
-  rw [bAnd_iff, bAnd_iff, bAnd_iff, bAnd_iff, in2_iff, in2_iff, in2_iff, beq_iff]
+  rw [bAnd_iff, bAnd_iff, bAnd_iff, bAnd_iff, in2_iff, in2_iff, in2_iff, CFSG.nat_beq_iff]
   constructor
   · rintro ⟨h2, h3, h4, h5, h6⟩
     exact ⟨⟨h2, h3, h4, h5⟩, sq_of_sqB_H ha hs h6⟩
@@ -453,13 +427,13 @@ theorem N1_eq (v : Fin 2925) {a b : Nat} (hab : Pr a b)
   · rintro ⟨hgH, hsq, hs1, hs2, hfar⟩
     have hgQ : g ∈ titsQH.originalSubgroup := by rw [titsQH_facts.2.2.1]; exact hgH
     obtain ⟨x, hx, hp⟩ := all5_spec titsH_chainArrays (by norm_num : 0 < 4)
-      titsLocalChains_check.1 hBase (all5_surv titsHLevels pH7) hgQ
+      Tits2268.chains.1 hBase (all5_surv titsHLevels pH7) hgQ
     obtain ⟨m1, m2⟩ := (swap_iff hx hab hlv).1 ⟨hs1, hs2⟩
     have hpx : pH7 x = true := by
       unfold pH7
       rw [swT_at hab m1]
       unfold restK
-      rw [bAnd_iff, bAnd_iff, bAnd_iff, bAnd_iff, in2_iff, in2_iff, in2_iff, beq_iff]
+      rw [bAnd_iff, bAnd_iff, bAnd_iff, bAnd_iff, in2_iff, in2_iff, in2_iff, CFSG.nat_beq_iff]
       exact ⟨m2.1, m2.2.1, m2.2.2.1, m2.2.2.2, sqB_of_sq_H hx hsq⟩
     rw [hpx, Bool.not_true, Bool.false_or, anyEq, List.any_eq_true] at hp
     obtain ⟨w, hw, hxw⟩ := hp
@@ -492,7 +466,7 @@ theorem zipK_map {f : Nat → Nat → Bool} {g : Nat → Nat} :
     · exact zipK_map h2 c hc
 
 theorem hasBit_land (m n k : Nat) : hasBit (Nat.land m n) k = (hasBit m k && hasBit n k) := by
-  rw [Raw.Orb.hasBit_eq, Raw.Orb.hasBit_eq, Raw.Orb.hasBit_eq]
+  rw [PK.hasBit_eq, PK.hasBit_eq, PK.hasBit_eq]
   exact Nat.testBit_land m n k
 
 theorem farOK_iff {LAY M c x : Nat} (h : farOK LAY M c x = true) :
@@ -647,7 +621,7 @@ theorem trans_tree {a b : Nat} {E : List (Nat × Nat × Nat)} {R : List Nat} (hR
     ∃ u ∈ titsJ ⊓ titsK, u * sH c * u⁻¹ = sH c' := by
   obtain ⟨r, rfl, hr⟩ := oneOK_spec hR
   unfold covW at hcov
-  simp only [strictB_eq7470] at hcov
+  simp only [CFSG.KS.PF.strictB_eqP] at hcov
   unfold covL at hcov
   have hW : ∀ x ∈ SF.C, in2 a b (gptC TitsH.LR TitsH.TR x 1) = true →
       x ∈ walkK (okW (U 0) (U 1)) E [r] := fun x hx hx1 => by

@@ -19,6 +19,10 @@ public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Quasithin.Vol2.Ch11SecOE5B
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.PreuniquenessRankFour.SamePrimeAction
 
 public section
 
@@ -129,60 +133,6 @@ theorem fail614GNormalizerRank_of_alpha (hS : Setting G) {p : ℕ} {P : Sylow p 
     _ ≤ CFSG.Open.pRank p (M ⊓ normalizer (T : Set G)) :=
         CFSG.SectionRank.pRank_mono hp.one_lt hle
 
-private theorem fail614G_exists_mem_normalizer_not_mem {q : ℕ} [Fact q.Prime] {Q R : Subgroup G}
-    (hR : IsPGroup q R) (hQR : Q < R) : ∃ y ∈ R, y ∈ normalizer (Q : Set G) ∧ y ∉ Q := by
-  have : Group.IsNilpotent R := hR.isNilpotent
-  have hlt : Q.subgroupOf R < ⊤ := by
-    refine lt_of_le_of_ne le_top fun h => hQR.ne ?_
-    exact le_antisymm hQR.le (Subgroup.subgroupOf_eq_top.mp h)
-  have hgrow := Group.normalizerCondition_of_isNilpotent (G := R) _ hlt
-  obtain ⟨y, hyN, hyQ⟩ := IsConcreteLE.exists_of_lt hgrow
-  rw [← Subgroup.subgroupOf_normalizer_eq hQR.le, Subgroup.mem_subgroupOf] at hyN
-  exact ⟨y, y.2, hyN, fun h => hyQ (Subgroup.mem_subgroupOf.mpr h)⟩
-
-private theorem fail614G_lt_inf_normalizer {q : ℕ} [Fact q.Prime] {S T : Subgroup G}
-    (hT : IsPGroup q T) (hST : S < T) : S < T ⊓ normalizer (S : Set G) := by
-  obtain ⟨y, hyT, hyN, hyS⟩ := fail614G_exists_mem_normalizer_not_mem hT hST
-  refine lt_of_le_of_ne (le_inf hST.le le_normalizer) fun h => hyS ?_
-  rw [h]
-  exact mem_inf.mpr ⟨hyT, hyN⟩
-
-omit [Finite G] in
-private theorem fail614G_normalizer_le_normalizer {S S₀ : Subgroup G} (h1 : S₀ ≤ S)
-    (h3 : (S₀.subgroupOf S).Characteristic) :
-    normalizer (S : Set G) ≤ normalizer (S₀ : Set G) := by
-  have key : ∀ g ∈ normalizer (S : Set G), ∀ c ∈ S₀, g * c * g⁻¹ ∈ S₀ := by
-    intro g hg c hc
-    let φ : S ≃* S :=
-      { toFun := fun s => ⟨g * s * g⁻¹, (mem_normalizer_iff.mp hg s).mp s.2⟩
-        invFun := fun s => ⟨g⁻¹ * s * g, (mem_normalizer_iff''.mp hg s).mp s.2⟩
-        left_inv := fun s => Subtype.ext (by simp [mul_assoc])
-        right_inv := fun s => Subtype.ext (by simp [mul_assoc])
-        map_mul' := fun s t => Subtype.ext (by simp [mul_assoc]) }
-    have hc' : (⟨c, h1 hc⟩ : S) ∈ S₀.subgroupOf S := hc
-    exact characteristic_iff_map_le.mp h3 φ (mem_map_of_mem φ.toMonoidHom hc')
-  intro g hg
-  refine mem_normalizer_iff.mpr fun c => ⟨key g hg c, fun hc => ?_⟩
-  simpa [mul_assoc] using key g⁻¹ (inv_mem hg) _ hc
-
-omit [Finite G] in
-private theorem fail614G_le_normalizer_inf {B S T : Subgroup G}
-    (hBT : B ≤ normalizer (T : Set G)) (hBS : B ≤ normalizer (S : Set G)) :
-    B ≤ normalizer ((T ⊓ normalizer (S : Set G) : Subgroup G) : Set G) :=
-  (le_inf hBT (hBS.trans le_normalizer)).trans inf_normalizer_le_normalizer_inf
-
-private theorem fail614G_false_of_card_lt {M B H S H₁ R : Subgroup G}
-    (h : Prop614Extremal M B H S) (hH₁ : IsTwoLocal H₁) (hBH₁ : B ≤ H₁) (hH₁M : ¬ H₁ ≤ M)
-    (hR : IsTwoInvariantIn B (H₁ ⊓ M) R) (hcard : Nat.card S < Nat.card R) : False := by
-  obtain ⟨S₁, hRS₁, hS₁⟩ := exists_isMaxTwoInvariantIn_of_le hR
-  have hlt : Nat.card S < Nat.card S₁ := hcard.trans_le (Subgroup.card_le_of_le hRS₁)
-  have hS₁1 : S₁ ≠ ⊥ := by
-    rintro rfl
-    rw [Subgroup.card_bot] at hlt
-    have : 0 < Nat.card S := Nat.card_pos
-    omega
-  exact h.max H₁ S₁ ⟨hH₁, hBH₁, hH₁M, hS₁, hS₁1⟩ (Or.inl hlt)
-
 theorem fail614GIsMax_top (hS : Setting G) (hD1 : TheoremD1 G) {p : ℕ} {P : Sylow p G}
     {M : Subgroup G} (hsit : SmallRankSituation G p P M) {x z : G}
     (hnr : Fail614NormalizerRankGen p P M (zpowers x ⊔ zpowers z)) {T : Subgroup G}
@@ -196,7 +146,7 @@ theorem fail614GIsMax_top (hS : Setting G) (hD1 : TheoremD1 G) {p : ℕ} {P : Sy
   by_contra hne
   have hlt : T < R := lt_of_le_of_ne hTR (Ne.symm hne)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨y, hyR, hyN, hyT⟩ := fail614G_exists_mem_normalizer_not_mem hR2 hlt
+  obtain ⟨y, hyR, hyN, hyT⟩ := kx_exists_mem_normalizer_not_mem_of_lt hR2 hlt
   set L : Subgroup G := normalizer (T : Set G)
   have hL : IsTwoLocal L := ⟨T, hT1, hT2, rfl⟩
   have hrank : 3 ≤ CFSG.Open.pRank p (L ⊓ M) := by
@@ -232,14 +182,14 @@ theorem fail614GIsMax_self (hS : Setting G) (hD1 : TheoremD1 G) {p : ℕ} {P : S
     exact (hTG.2 R ⟨le_top, hR.2.1, hR.2.2⟩ (hST'.symm.le.trans hSR)).trans hST'.symm
   by_cases hH₁M : normalizer (S : Set G) ≤ M
   ·
-    have hSltR₁ := fail614G_lt_inf_normalizer hR.2.1 hSltR
+    have hSltR₁ := fail614_lt_inf_normalizer hR.2.1 hSltR
     exact hSltR₁.ne (hSmax _ ⟨le_inf (inf_le_left.trans hR.1) (inf_le_right.trans hH₁M),
-      hR.2.1.to_le inf_le_left, fail614G_le_normalizer_inf hR.2.2 hBS⟩ hSltR₁.le).symm
+      hR.2.1.to_le inf_le_left, fail614_le_normalizer_inf hR.2.2 hBS⟩ hSltR₁.le).symm
   ·
-    exact fail614G_false_of_card_lt h ⟨S, h.pair.ne_bot, hS2, rfl⟩ hBS hH₁M
+    exact RankFourTheoremC.PEmpty.false_of_card_lt h ⟨S, h.pair.ne_bot, hS2, rfl⟩ hBS hH₁M
       ⟨le_inf inf_le_right (inf_le_left.trans hT.1.1), hT.1.2.1.to_le inf_le_left,
-        fail614G_le_normalizer_inf hT.1.2.2 hBS⟩
-      (Subgroup.card_lt_of_lt (fail614G_lt_inf_normalizer hT.1.2.1 hSltT))
+        fail614_le_normalizer_inf hT.1.2.2 hBS⟩
+      (Subgroup.card_lt_of_lt (fail614_lt_inf_normalizer hT.1.2.1 hSltT))
 
 theorem fail614G_normalizer_le_of_characteristic (hS : Setting G) (hD1 : TheoremD1 G)
     {p : ℕ} {P : Sylow p G} {M : Subgroup G} (hsit : SmallRankSituation G p P M) {x z : G}
@@ -250,7 +200,7 @@ theorem fail614G_normalizer_le_of_characteristic (hS : Setting G) (hD1 : Theorem
   have hp : p.Prime := sigmaA_prime p hsit.mem_sigmaA
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨⟨hSHM, hS2, hBS⟩, -⟩ := h.pair.isMax
-  have hNN := fail614G_normalizer_le_normalizer h1 h3
+  have hNN := normalizer_le_normalizer_of_characteristic h1 h3
   have hH₁ : IsTwoLocal (normalizer (S₀ : Set G)) := ⟨S₀, h2, hS2.to_le h1, rfl⟩
   obtain ⟨T, hST, hT⟩ := exists_isMaxTwoInvariantIn_of_le
     (⟨hSHM.trans inf_le_right, hS2, hBS⟩ : IsTwoInvariantIn (zpowers x ⊔ zpowers z) M S)
@@ -266,10 +216,10 @@ theorem fail614G_normalizer_le_of_characteristic (hS : Setting G) (hD1 : Theorem
     exact le_of_three_le_pRank_inf hD1 hsit.mem_sigmaA hsit.isCoreMaxLocal hH₁ hrank
   ·
     by_contra hH₁M
-    exact fail614G_false_of_card_lt h hH₁ (hBS.trans hNN) hH₁M
+    exact RankFourTheoremC.PEmpty.false_of_card_lt h hH₁ (hBS.trans hNN) hH₁M
       ⟨le_inf inf_le_right (inf_le_left.trans hT.1.1), hT.1.2.1.to_le inf_le_left,
-        fail614G_le_normalizer_inf hT.1.2.2 (hBS.trans hNN)⟩
-      (Subgroup.card_lt_of_lt ((fail614G_lt_inf_normalizer hT.1.2.1 hSltT).trans_le
+        fail614_le_normalizer_inf hT.1.2.2 (hBS.trans hNN)⟩
+      (Subgroup.card_lt_of_lt ((fail614_lt_inf_normalizer hT.1.2.1 hSltT).trans_le
         (inf_le_inf_left T hNN)))
 
 theorem fail614G_le_of_plane_le (hS : Setting G) {p : ℕ} {P : Sylow p G}
@@ -330,7 +280,7 @@ theorem fail614G_pRank_le_two (hS : Setting G) (hD1 : TheoremD1 G) {p : ℕ} {P 
   by_contra hbig
   push Not at hbig
   have hQrank : 3 ≤ CFSG.Open.pRank p (H ⊓ M) := by
-    have := pRank_eq_of_isSylowOf3 hp hQsyl
+    have := RankFourTheoremC.pRank_eq_of_isSylowOf hp hQsyl
     have h2 := CFSG.SectionRank.pRank_mono hp.one_lt (le_inf hQsyl.le hQM)
     omega
   exact h.not_le

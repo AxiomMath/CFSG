@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256m2
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieCompIdxSymplectic
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I142NBase
 import CFSG.GroupTheory.CenterlessInnerCentralizer
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -18,20 +22,6 @@ section Orders
 theorem defField_eq_kd264FieldSize (d : TauCeti.LieTypeIndex) :
     Inputs256c.defField d = CFSG.LocalAnalysis.GLTheoremA.KD264Lie.fieldSize d := by
   cases d <;> rfl
-
-theorem three_dvd_two_pow_sub_one_of_even {f : ℕ} (hf : Even f) : 3 ∣ 2 ^ f - 1 := by
-  obtain ⟨k, rfl⟩ := hf
-  have h : (2 : ℕ) ^ (k + k) = 4 ^ k := by rw [← two_mul, pow_mul]; norm_num
-  rw [h]
-  simpa using Nat.sub_one_dvd_pow_sub_one 4 k
-
-theorem not_three_dvd_two_pow_add_one_of_even {f : ℕ} (hf : Even f) : ¬ 3 ∣ 2 ^ f + 1 := by
-  intro h
-  have h1 := three_dvd_two_pow_sub_one_of_even hf
-  have hpos : 1 ≤ 2 ^ f := Nat.one_le_two_pow
-  have h2 : 3 ∣ (2 ^ f + 1) - (2 ^ f - 1) := Nat.dvd_sub h h1
-  rw [show 2 ^ f + 1 - (2 ^ f - 1) = 2 by omega] at h2
-  norm_num at h2
 
 theorem three_dvd_sq_sub_one_of_even {f : ℕ} (hf : Even f) : 3 ∣ (2 ^ f) ^ 2 - 1 :=
   (three_dvd_two_pow_sub_one_of_even hf).trans (Nat.sub_one_dvd_pow_sub_one _ 2)
@@ -214,23 +204,6 @@ theorem mem_iSup_of_twoElement_of_commute {G : Type*} [Group G] [Finite G] {ι :
   rw [hmem]
   exact Subgroup.mem_iSup_of_mem i (hP i _ (pow_mem (z i).2 k) ⟨a, h2k _⟩)
 
-theorem commutator_iSup_eq_self_of_perfect {G : Type*} [Group G] {ι : Type*} (P : ι → Subgroup G)
-    (hP : ∀ i, ⁅P i, P i⁆ = P i) : ⁅⨆ i, P i, ⨆ i, P i⁆ = ⨆ i, P i := by
-  refine le_antisymm ?_ (iSup_le fun i => ?_)
-  · rw [Subgroup.commutator_le]
-    intro a ha b hb
-    rw [commutatorElement_def]
-    exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ ha hb) (Subgroup.inv_mem _ ha))
-      (Subgroup.inv_mem _ hb)
-  · calc P i = ⁅P i, P i⁆ := (hP i).symm
-      _ ≤ ⁅⨆ i, P i, ⨆ i, P i⁆ := Subgroup.commutator_mono (le_iSup P i) (le_iSup P i)
-
-theorem fixSubgroup_conj_eq_centralizer_gf4 {X : Type*} [Group X] (g : X) :
-    fixSubgroup (MulAut.conj g) = Subgroup.centralizer ({g} : Set X) := by
-  ext h
-  rw [mem_fixSubgroup, MulAut.conj_apply, mul_inv_eq_iff_eq_mul, Subgroup.mem_centralizer_singleton_iff]
-  exact ⟨fun e => e.symm, fun e => e.symm⟩
-
 end Commuting
 
 section Catalogue
@@ -240,7 +213,7 @@ theorem three_dvd_card_of_isGF4Type {X : Type} [Group X] (h : IsGF4Type X) : 3 �
   obtain ⟨d', hd2, hk, ⟨e⟩⟩ := h
   obtain ⟨t, n, f, hM, hf, -⟩ := Inputs256m.exists_lieModel_two_even_of_gf4 d' hd2 hk e
   rw [CFSG.SeitzReduction.F4Pilot.card_eq_evenLieOrder hM]
-  exact three_dvd_evenLieOrder_of_even (CFSG.SeitzReduction.F4Pilot.statedLieAdmissible_of_lieModel hM) hf
+  exact three_dvd_evenLieOrder_of_even (Blueprint.LieModel.admissible hM) hf
 
 theorem isAltFive_or_isGF4Type_of_catalogueOver {X : Type} [Group X] {j : ℕ} (hj : 1 ≤ j)
     (h : CFSG.LocalAnalysis.GLTheoremA.KD264Lie.CatalogueOver 2 (4 ^ j) X) :
@@ -372,7 +345,7 @@ theorem exists_perfect_twoElement_spSupported {r : ℕ} {K : Type} [Field K] [Fi
       exact ⟨_, le_rfl, Subgroup.isPerfect_iff.1 hperf, fun g hg _ => hg⟩
     · exfalso
       obtain ⟨d, -, hpd, -⟩ := (blocks.selfDual ⟨h, hh⟩ h1 hself).exists_half
-      refine not_three_dvd_two_pow_add_one_of_even (f := 2 * d) ⟨d, by ring⟩ ?_
+      refine not_three_dvd_two_pow_add_one_of_even (n := 2 * d) ⟨d, by ring⟩ ?_
       rwa [← pow_mul] at hpd
   · have hP := blocks.paired ⟨h, hh⟩ (fun e => hself e.symm)
     obtain ⟨φ⟩ := hP.matrixFactor
@@ -417,7 +390,7 @@ theorem twoElement_mem_glaLayer_conj_sp {r : ℕ} (hr : 1 ≤ r) {K : Type} [Fie
   obtain ⟨hcomm, -, hjoin⟩ := blocks.directProduct
   choose P hPA hPperf hP2 using exists_perfect_twoElement_spSupported hK' hsq blocks
   have hs' : s ∈ (Subgroup.centralizer {x}).map (SymplecticFlag.proj r K) := by
-    rw [← blocks.centralizer_eq, ← fixSubgroup_conj_eq_centralizer_gf4]
+    rw [← blocks.centralizer_eq, ← HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj]
     exact hs
   obtain ⟨y, hy, rfl⟩ := hs'
   have hy2 : ∃ n : ℕ, y ^ 2 ^ n = 1 := by
@@ -434,10 +407,10 @@ theorem twoElement_mem_glaLayer_conj_sp {r : ℕ} (hr : 1 ≤ r) {K : Type} [Fie
     exact hy
   have hDperf : ⁅(⨆ O, P O).map (SymplecticFlag.proj r K), (⨆ O, P O).map (SymplecticFlag.proj r K)⁆ =
       (⨆ O, P O).map (SymplecticFlag.proj r K) := by
-    rw [← Subgroup.map_commutator, commutator_iSup_eq_self_of_perfect P hPperf]
+    rw [← Subgroup.map_commutator, Quasithin.A3.commutator_iSup_eq_of_perfect P hPperf]
   have hDle : (⨆ O, P O).map (SymplecticFlag.proj r K) ≤
       fixSubgroup (MulAut.conj (SymplecticFlag.proj r K x)) := by
-    rw [fixSubgroup_conj_eq_centralizer_gf4, blocks.centralizer_eq, ← hjoin]
+    rw [HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj, blocks.centralizer_eq, ← hjoin]
     exact Subgroup.map_mono (iSup_mono hPA)
   have hlayer := CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.perfectInLayer_conj_sp Nat.prime_two (by norm_num) hK' hr Nat.prime_three
     (by norm_num) (by norm_num) x hx _ hDle hDperf
@@ -494,7 +467,7 @@ theorem gf4Gen_statedSp {r : ℕ} (hr : 2 ≤ r) {K : Type} [Field K] [Finite K]
     push Not at h
     exact Group.IsPerfect.not_isMulCommutative _ ⟨⟨fun u v => h u v⟩⟩
   have ht3 : t ^ 3 = 1 :=
-    CFSG.mulAutConj_injective_of_center_eq_bot
+    conj_injective_of_center_bot
       (CFSG.HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnc)
       (by rw [map_pow, ht, hβ3, map_one])
   obtain ⟨x, hx, hx3⟩ := CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.exists_proj_eq_pow_eq_one_sp
@@ -515,7 +488,7 @@ theorem gf4CompsOn_symplectic :
   rintro S _ _ ⟨d, hv⟩ ⟨r, q, hdq, hq4⟩ ⟨eS⟩ β hβ
   simp only at hdq
   subst hdq
-  obtain ⟨hp2, -⟩ := CFSG.LocalAnalysis.GLTheoremA.primePower_eq_of_card_eq (r := 2) (s := 2)
+  obtain ⟨hp2, -⟩ := primePower_eq_of_card_pow (r := 2) (s := 2)
     Nat.prime_two (by norm_num) (hq4.trans (by norm_num))
   have hr2 : 2 ≤ r :=
     ((TauCeti.LieTypeIndex.inStandardRange_iff _).1 ((TauCeti.LieTypeIndex.valid_iff _).1 hv).1).1

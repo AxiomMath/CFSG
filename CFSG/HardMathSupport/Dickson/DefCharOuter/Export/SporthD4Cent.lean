@@ -18,7 +18,7 @@ open CFSG.HardMathSupport.Dickson.DefCharOuter.Export.Sporth
 open CFSG.HardMathSupport.Solomon.Coordinator CFSG.HardMathSupport.Solomon.LocalBalance
   CFSG.Yardstones.Md0ec50421ce4
 open CFSG.Assembly.LowTwoRank
-open CFSG.HardMathSupport.Dickson.I271 (isChevSimple_of_mulEquiv isLTwoTwentySeven_of_mulEquiv)
+open CFSG.HardMathSupport.Dickson.I271 (isLTwoTwentySeven_of_mulEquiv)
 open CFSG.ComponentClassification.CatLeafProof (lieModel_graphFixedRootGroup_trialityD4_odd)
 open CFSG.HardMathSupport.Lang.E6Descent (twistedEntrywiseAut_pow_order
   fixedSubgroup_twistedEntrywiseAut_one)
@@ -216,7 +216,7 @@ theorem outerCentData_alphaOne [CharP K 3] {f : ℕ} (hf : 1 ≤ f) (hK : Nat.ca
   obtain ⟨hchev0, hdvd0, hL270⟩ := excModel_facts (t := .trialityD4) (by decide) (by norm_num)
     hCEM
   exact ofStabilizer_of_fix_eq Nat.prime_three hord hout hZ hfix hJN hJn hJs hncJ hsol hstab
-    (isChevSimple_of_mulEquiv eJ.symm hchev0)
+    (LocalAnalysis.GLTheoremA.I141F.isChevSimple_congr' eJ.symm hchev0)
     (by rw [Nat.card_congr eJ.toEquiv]; exact hdvd0)
     (fun h3 hL => hL270 h3 (isLTwoTwentySeven_of_mulEquiv eJ hL))
 

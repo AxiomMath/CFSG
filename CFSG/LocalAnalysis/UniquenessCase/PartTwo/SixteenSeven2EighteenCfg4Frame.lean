@@ -24,15 +24,6 @@ structure Cfg4Setting (X L : Subgroup (MulAut W)) (Z : Subgroup W) : Prop where
   perm : ∀ π : Equiv.Perm ↥(conjSubs X Z), ∃ g ∈ X, ∀ Y : ↥(conjSubs X Z),
     (Y : Subgroup W).map g.toMonoidHom = (π Y : Subgroup W)
 
-theorem s16c167_cfg4_map_mem {X : Subgroup (MulAut W)} {Z : Subgroup W} {g : MulAut W}
-    (hg : g ∈ X) {Y : Subgroup W} (hY : Y ∈ conjSubs X Z) :
-    Y.map g.toMonoidHom ∈ conjSubs X Z := by
-  obtain ⟨h, hh, rfl⟩ := hY
-  refine ⟨g * h, X.mul_mem hg hh, ?_⟩
-  show (Z.map h.toMonoidHom).map g.toMonoidHom = Z.map (g * h).toMonoidHom
-  rw [Subgroup.map_map]
-  rfl
-
 theorem s16c167_cfg4_transitive {X : Subgroup (MulAut W)} {Z : Subgroup W} {Y Y' : Subgroup W}
     (hY : Y ∈ conjSubs X Z) (hY' : Y' ∈ conjSubs X Z) :
     ∃ g ∈ X, Y.map g.toMonoidHom = Y' := by
@@ -54,24 +45,6 @@ theorem s16c167_cfg4_rk_mem {X : Subgroup (MulAut W)} {Z : Subgroup W} {Y : Subg
   obtain ⟨g, -, rfl⟩ := hY
   exact rk_map_aut_eq Z g
 
-theorem s16c167_cfg4_centSub_conj (x : MulAut W) (Y : Subgroup W) :
-    (centSub Y).map (MulAut.conj x).toMonoidHom = centSub (Y.map x.toMonoidHom) := by
-  ext y
-  simp only [Subgroup.mem_map, mem_centSub]
-  constructor
-  · rintro ⟨z, hz, rfl⟩ u hu
-    obtain ⟨v, hv, rfl⟩ := hu
-    show (x * z * x⁻¹) (x v) = x v
-    simp [MulAut.mul_apply, hz v hv]
-  · intro h
-    refine ⟨x⁻¹ * y * x, ?_, ?_⟩
-    · intro v hv
-      have h1 : y (x v) = x v := h (x v) (Subgroup.mem_map_of_mem _ hv)
-      show (x⁻¹ * y * x) v = v
-      simp [MulAut.mul_apply, h1]
-    · change x * (x⁻¹ * y * x) * x⁻¹ = y
-      group
-
 theorem s16c167_cfg4_perm4_normal {α : Type} [Fintype α] (hα : Fintype.card α = 4)
     (N : Subgroup (Equiv.Perm α)) [N.Normal] (h3 : ∀ x ∈ N, x ^ 3 = 1) : N = ⊥ := by
   classical
@@ -84,12 +57,12 @@ theorem s16c167_cfg4_perm4_normal {α : Type} [Fintype α] (hα : Fintype.card �
     refine Equiv.Perm.isCycle_of_prime_order ?_ ?_
     · rw [hxorder]
       exact Nat.prime_three
-    · have hle := x.support.card_le_univ
+    · have hle := x.supportFinset.card_le_univ
       rw [hα] at hle
       rw [hxorder]
       omega
   have hxthree : x.IsThreeCycle := by
-    rw [← card_support_eq_three_iff]
+    rw [← card_supportFinset_eq_three_iff]
     have h := x.lcm_cycleType
     rw [hxcycle.cycleType, Multiset.lcm_singleton, normalize_eq, hxorder] at h
     exact h
@@ -147,7 +120,7 @@ theorem s16c167_cfg4_stab [Finite W] {X L : Subgroup (MulAut W)} {Z : Subgroup W
   have hcard : Fintype.card ↥C = 4 := by
     rw [← Nat.card_eq_fintype_card, Nat.card_coe_set_eq, F.ncard_eq]
   let : MulAction ↥X ↥C :=
-    { smul := fun g Y => ⟨Y.1.map g.1.toMonoidHom, s16c167_cfg4_map_mem g.2 Y.2⟩
+    { smul := fun g Y => ⟨Y.1.map g.1.toMonoidHom, SevenCfg.map_mem g.2 Y.2⟩
       one_smul := fun Y => by
         apply Subtype.ext
         change Y.1.map (MonoidHom.id W) = Y.1

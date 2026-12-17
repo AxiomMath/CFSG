@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3KBTriple
 public import CFSG.ClassicalInvolution.Q3.Q3NGBoot
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -41,10 +43,10 @@ theorem mem_fourCentralizerImage_of_centralizes (hA : IsElemAbelian 2 A) {a : G}
         ⟨f, hAY hfA⟩ * q = q * QuotientGroup.mk'
           (classicalInvolutionOddCore ↥(centralizingLayer Ω {a})) ⟨f, hAY hfA⟩) :
     q ∈ fourCentralizerImage Ω A a := by
-  have hf2 : f * f = 1 := Q3C.elem_sq hA hfA
-  have ha2 : a * a = 1 := Q3C.elem_sq hA haA
+  have hf2 : f * f = 1 := PhilipHall.Frame.FrameAEmptyPf.elem_sq hA hfA
+  have ha2 : a * a = 1 := PhilipHall.Frame.FrameAEmptyPf.elem_sq hA haA
   obtain ⟨y, hyf, hyq⟩ := Q3Y2.centralizer_mk_le (centralizingLayer Ω {a}) (hAY hfA) hf2 hq
-  have hcomm : a * f = f * a := Q3C.elem_comm hA haA hfA
+  have hcomm : a * f = f * a := DeltaClosure.comm_of_mem_elemAbelian hA haA hfA
   have hF4 := card_closure_pair_eq_four ha2 hf2 ha1 hf1 hfa.symm hcomm
   have hFA : Subgroup.closure ({a, f} : Set G) ≤ A := by
     rw [Subgroup.closure_le]
@@ -183,7 +185,7 @@ theorem range_le_fourCentralizerImage_of_pair (hA : IsElemAbelian 2 A) {a : G} (
   have hk : D.kind k ≠ CompData.sl23 := by
     refine kind_ne_sl23_of_distinct D (hΦ hmK) (hΦ hmK') (fun h => ?_) hζmem hξmem hnc hnc'
     have hmem := mul_mem_oddCoreIn_of_modOddIn_eq3 hw hw' hKY hK'Y h
-    exact hww1 (eq_one_of_mem_of_odd_of_sq (odd_card_oddCoreIn Y) hmem hsqww)
+    exact hww1 (QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd (odd_card_oddCoreIn Y) hmem hsqww)
   have hrange := range_le_of_pair D hk (hΦ hmK) (hΦ hmK') hζmem hξmem hζ2 hξ2 hζ1 hξ1 hζξ hKK'
     hζc hξc hnc hnc'
   refine hrange.trans (sup_le (sup_le ?_ ?_) ?_)

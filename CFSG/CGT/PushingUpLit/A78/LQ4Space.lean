@@ -5,6 +5,7 @@ public import Mathlib.Data.LawfulXor.Basic
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Init.Data.Nat.Bitwise.Basic
 
 public section
 
@@ -79,7 +80,7 @@ theorem foldl_join_min (K : Subgroup (Bits 4)) {l : List ℕ} (hl : ∀ x ∈ l,
     intro u hu hub
     rcases (testBit_join h hv.1 hu).1 hub with h1 | h1
     · exact hK u hu h1
-    · have hxor : u ^^^ v < 16 := xor_lt16 hu hv.1
+    · have hxor : u ^^^ v < 16 := xor_lt_sixteen hu hv.1
       have h2 := hK _ hxor h1
       have h3 : dec4 u = dec4 (u ^^^ v) * dec4 v := by
         rw [← dec4_xor hxor hv.1]
@@ -268,8 +269,8 @@ theorem A0_of_linear (c₀ c₁ c₂ c₃ : ℕ) (h₀ : c₀ < 16) (h₁ : c₁
     have := hq 12 (by decide)
     have e : qv 12 = 0 := by decide
     simpa [mulVec, e, mulVec_zero] using this
-  refine A0_complete c₀ (zero0_of h₀ q1) c₁ (zero0_of h₁ q2) (zero0_of (xor_lt16 h₀ h₁) q3)
-    c₂ (zero0_of h₂ q4) c₃ (zero0_of h₃ q8) (zero0_of (xor_lt16 h₂ h₃) q12) ?_ ?_
+  refine A0_complete c₀ (zero0_of h₀ q1) c₁ (zero0_of h₁ q2) (zero0_of (xor_lt_sixteen h₀ h₁) q3)
+    c₂ (zero0_of h₂ q4) c₃ (zero0_of h₃ q8) (zero0_of (xor_lt_sixteen h₂ h₃) q12) ?_ ?_
   · simp only [okQ, List.any_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq]
     exact ⟨g, hg, fun v hv => hq v hv⟩
   · simp only [okInj, List.all_eq_true, List.mem_range, Bool.or_eq_true, beq_iff_eq, bne_iff_ne,

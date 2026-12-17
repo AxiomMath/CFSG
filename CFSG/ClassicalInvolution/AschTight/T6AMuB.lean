@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.AschTight.T6AMuA
 public import CFSG.ClassicalInvolution.AschTight.MuZ2Closed
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -47,10 +49,10 @@ theorem mem_sup_of_conj_mem_of_mem_centralizer (ht : Setup194 p f K z)
       exact hI.ne_one (by rw [this]; group))
     exact htz (hU.2.2.1 t htK h2)
   have hPK : ∀ y ∈ R ⊔ Subgroup.zpowers t, y ∉ K → y * t ∈ R := fun y hy hyK =>
-    (mem_or_mul_mem_of_mem_sup_zpowers ht2 (hSN htS) hy).resolve_left fun h => hyK (hRK h)
+    (mem_or_mul_mem_of_mem_sup ht2 (hSN htS) hy).resolve_left fun h => hyK (hRK h)
   have hPK' : ∀ y ∈ R ⊔ Subgroup.zpowers t, y ∉ K → y * t⁻¹ ∈ K := fun y hy hyK => by
     rw [hti]; exact hRK (hPK y hy hyK)
-  rcases mem_or_mul_mem_of_mem_sup_zpowers ht2 (hSN htS) hxP with hxR | hxR
+  rcases mem_or_mul_mem_of_mem_sup ht2 (hSN htS) hxP with hxR | hxR
   · exact Subgroup.mem_sup_left (hSKR ⟨hcx, hN c hc x (hRK hxR)⟩)
   · obtain ⟨r, hr⟩ : ∃ r : G, x * t = r := ⟨_, rfl⟩
     rw [hr] at hxR
@@ -75,7 +77,7 @@ theorem mem_sup_of_conj_mem_of_mem_centralizer (ht : Setup194 p f K z)
       rw [_root_.sq, ← ht₁]
       calc c * t * c⁻¹ * (c * t * c⁻¹) = c * (t * t) * c⁻¹ := by group
         _ = 1 := by rw [ht2]; group
-    obtain ⟨m, hmH, hmS⟩ := exists_conj_mem_of_sylow_le S le_sup_left ht₁H ht₁2
+    obtain ⟨m, hmH, hmS⟩ := exists_conj_into_sylow S le_sup_left ht₁H ht₁2
     have hm : m ∈ (((S : Subgroup G) ⊔ K : Subgroup G) : Set G) := hmH
     rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hSKN] at hm
     obtain ⟨s, hs, k, hk', rfl⟩ := Set.mem_mul.mp hm

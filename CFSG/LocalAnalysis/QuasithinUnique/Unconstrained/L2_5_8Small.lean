@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.Setting
 public import CFSG.LieType.Simplicity.Classical
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -52,46 +53,6 @@ structure SmallListCatalogue : Prop where
 
 namespace Unc25Small
 
-theorem statedClassicalModel_psl_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    {n p f : ℕ} (h : StatedClassicalModel Y .PSL n p f) : StatedClassicalModel X .PSL n p f :=
-  CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm h
-
-theorem statedClassicalModel_psp_of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y)
-    {n p f : ℕ} (h : StatedClassicalModel Y .PSp n p f) : StatedClassicalModel X .PSp n p f :=
-  CFSG.Open.StatedAPI.statedClassicalModel_of_mulEquiv e.symm h
-
-theorem normal_pGroup_eq_bot_of_simple {X : Type} [Group X] [Finite X] (hs : IsSimpleGroup X)
-    (hnc : ∃ a b : X, a * b ≠ b * a) {p : ℕ} [Fact p.Prime] (N : Subgroup X) [N.Normal]
-    (hN : IsPGroup p N) : N = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with h | h
-  · exact h
-  · exfalso
-    rw [h] at hN
-    have hX : IsPGroup p X := hN.of_equiv Subgroup.topEquiv
-    obtain ⟨a, b, hab⟩ := hnc
-    have : Nontrivial X := ⟨⟨a, b, fun h => hab (by rw [h])⟩⟩
-    have : Nontrivial (Subgroup.center X) := hX.center_nontrivial
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h2 | h2
-    · obtain ⟨⟨x, hx⟩, hx1⟩ := exists_ne (1 : Subgroup.center X)
-      rw [h2, Subgroup.mem_bot] at hx
-      exact hx1 (Subtype.ext hx)
-    · have : a ∈ Subgroup.center X := by rw [h2]; exact Subgroup.mem_top a
-      exact hab ((Subgroup.mem_center_iff.mp this b).symm)
-
-theorem exists_noncomm_K {G : Type} [Group G] [Finite G] {T M : Subgroup G}
-    {hs : UnconstrainedSetting G T M} (N : Notation25 hs) :
-    ∃ a b : ↥N.K, a * b ≠ b * a := by
-  obtain ⟨-, ⟨⟨-, -, a, b, hab⟩, -⟩⟩ := N.isComp
-  obtain ⟨a', rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b', rfl⟩ := QuotientGroup.mk_surjective b
-  have hnc : a' * b' ≠ b' * a' := fun h =>
-    hab (by rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h])
-  have ha'K : ((a' : ↥N.H) : G) ∈ N.K := Subgroup.mem_subgroupOf.mp a'.2
-  have hb'K : ((b' : ↥N.H) : G) ∈ N.K := Subgroup.mem_subgroupOf.mp b'.2
-  refine ⟨⟨_, ha'K⟩, ⟨_, hb'K⟩, fun h => hnc ?_⟩
-  have := congrArg Subtype.val h
-  exact Subtype.ext (Subtype.ext this)
-
 variable {G : Type} [Group G] [Finite G] {T M : Subgroup G} {hs : UnconstrainedSetting G T M}
 
 theorem smallList_cases {N : Notation25 hs} (h : Lv257 N) :
@@ -99,7 +60,7 @@ theorem smallList_cases {N : Notation25 hs} (h : Lv257 N) :
       IsBorelIn (M ⊓ N.K) N.K) ∨ IsSmallNonA6 ↥N.K := by
   obtain ⟨-, -, -, -, hcases⟩ := h.list252
   have hSM : N.S ≤ M := (N.tuple.sylow_inf.1).trans inf_le_right
-  have hnc := exists_noncomm_K N
+  have hnc := Unc25K1.exists_noncomm_K N
   have hq : IsSimpleGroup ↥N.K → Nonempty ((↥N.K ⧸ CFSG.pCore 2 ↥N.K) ≃* ↥N.K) := by
     intro hsimple
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩

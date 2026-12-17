@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A5S1327zd
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S1327f
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5S1327p
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -49,7 +50,7 @@ theorem pCoreOf_le_UH_of_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4)
   have hTC : T ⊓ Subgroup.centralizer (S.UH H : Set G) = pCoreOf 2 H := by
     apply le_antisymm
     · exact (inf_le_inf_right _ hTH).trans hCU
-    · refine le_inf (pCoreOf_two_le_of_isSylowTwoOf hsyl) ?_
+    · refine le_inf (F53Push.pCoreOf_le_of_sylow hsyl) ?_
       intro q hq
       rw [Subgroup.mem_centralizer_iff]
       intro u hu
@@ -64,7 +65,7 @@ theorem pCoreOf_le_UH_of_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4)
     (S.thompsonJ_not_le_centralizer_UH_F4 h331 h5172 hH hHZ)).2
   rw [B.eqJ] at hJH
   have hcardK : Nat.card ↥(K₁ ⊔ K₂) = 36 := by
-    have := B2F.card_sup_mul_card_inf_of_commute B.comm
+    have := card_sup_mul_card_inf_of_comm B.comm
     rw [B.inf, Subgroup.card_bot, mul_one, (S1417.card_of_actsAsNaturalL2 B.nat₁).1,
       (S1417.card_of_actsAsNaturalL2 B.nat₂).1] at this
     omega
@@ -97,7 +98,7 @@ theorem pCoreOf_le_UH_of_F4 (h331 : Stmt3_3_1_F4) (h1222 : Stmt12_2_2_F4)
 
   have hcardU : Nat.card ↥(S.UH H) = 16 := by
     have hc : ∀ a ∈ commV K₁, ∀ b ∈ commV K₂, a * b = b * a := fun a _ b _ => mul_comm a b
-    have h1 := B2F.card_sup_mul_card_inf_of_commute hc
+    have h1 := card_sup_mul_card_inf_of_comm hc
     rw [D.top, B.commV_inf, Subgroup.card_bot, mul_one,
       (S1417.card_of_actsAsNaturalL2 B.nat₁).2, (S1417.card_of_actsAsNaturalL2 B.nat₂).2,
       Subgroup.card_top] at h1

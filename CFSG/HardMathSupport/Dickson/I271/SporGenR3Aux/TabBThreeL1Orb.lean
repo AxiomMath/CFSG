@@ -6,6 +6,7 @@ public import CFSG.LieType.Chevalley.E6GraphInvertedRootRotation
 public import CFSG.LieType.Chevalley.LargeReeAmbientPositiveCentralizer
 import all CFSG.Fischer.F4
 public import Certificates.Data.TabBThreeL1
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -54,16 +55,8 @@ theorem twistHom_pinnedX_bar {α : Fin TwistTag.E6.tag.rank → ℤ} (hα : IsRo
   have hσ : Units.map (entrywiseHom barHom) (pinnedX TwistTag.E6.tag K α c) =
       pinnedX TwistTag.E6.tag K α (barHom c) :=
     Units.ext (entrywise_pinnedX barHom α c)
-  rw [twistHom_apply, hσ, h, eq_one_of_mul_self_eq_one_of_two_eq_zero CharTwo.two_eq_zero hε,
+  rw [twistHom_apply, hσ, h, eq_one_of_mul_self_eq_one_char_two CharTwo.two_eq_zero hε,
     one_mul, barHom_apply]
-
-theorem permLattice_perm_perm (v : Fin TwistTag.E6.tag.rank → ℤ) :
-    permLattice TwistTag.E6.perm (permLattice TwistTag.E6.perm v) = v := by
-  funext j
-  simp only [permLattice, Function.comp_apply]
-  congr 1
-  revert j
-  decide
 
 theorem commute_pinnedX_perm {α : Fin TwistTag.E6.tag.rank → ℤ} (hα : IsRoot TwistTag.E6.tag α)
     (hρ : permLattice TwistTag.E6.perm α ≠ α) (c d : K) :
@@ -75,7 +68,7 @@ theorem commute_pinnedX_perm {α : Fin TwistTag.E6.tag.rank → ℤ} (hα : IsRo
   rw [one_smul, one_smul] at hnr
   have hne' : α ≠ -permLattice TwistTag.E6.perm α := fun e => by
     have h1 := congrArg height e
-    rw [height_neg, height_permLattice] at h1
+    rw [height_neg, ToralSign.height_permLattice] at h1
     rcases IsRoot.height_pos_or_neg hα with h2 | h2 <;> omega
   exact (simply_laced_root_commutator_unit.{0} TwistTag.E6.tag (Or.inr (Or.inl rfl)) hα
     (hα.permLattice TwistTag.E6.cartan_perm) (Ne.symm hρ) hne').2 hnr K _
@@ -92,7 +85,7 @@ theorem eq_orbitElt {α : Fin TwistTag.E6.tag.rank → ℤ} (hα : IsRoot TwistT
   obtain ⟨huS, huΓ⟩ := Subgroup.mem_inf.1 hu
   have hfix := ((mem_twistedFixedGroup_iff_twistHom TwistTag.E6 K barHom).1 huΓ).2
   by_cases hρ : permLattice TwistTag.E6.perm α = α
-  · rw [diagramOrbit_eq_singleton_of_fixed hρ, Finset.coe_singleton, rootSpan_singleton] at huS
+  · rw [diagramOrbit_eq_singleton_of_fixed hρ, Finset.coe_singleton, Quasithin.SmithCurtis.Chev.rootSpan_singleton] at huS
     obtain ⟨c, rfl⟩ := mem_rootSubgroup.1 huS
     rw [twistHom_pinnedX_bar hα, hρ] at hfix
     exact Or.inl ⟨hρ, c, eq_zero_or_one_of_bar_eq c (pinnedX_injective TwistTag.E6.tag K α hfix),
@@ -100,7 +93,7 @@ theorem eq_orbitElt {α : Fin TwistTag.E6.tag.rank → ℤ} (hα : IsRoot TwistT
   · right
     have hβ : IsRoot TwistTag.E6.tag (permLattice TwistTag.E6.perm α) :=
       hα.permLattice TwistTag.E6.cartan_perm
-    have hβh : height (permLattice TwistTag.E6.perm α) = height α := height_permLattice _ _
+    have hβh : height (permLattice TwistTag.E6.perm α) = height α := ToralSign.height_permLattice _ _
     have hmemO : ∀ γ, γ ∈ [α, permLattice TwistTag.E6.perm α] ↔
         γ ∈ (TwistTag.E6.diagramOrbit α : Set (Fin TwistTag.E6.tag.rank → ℤ)) := by
       intro γ
@@ -188,7 +181,7 @@ theorem exists_param_of_mem {j : Fin 15} {u : ModGL Tag.E6 K}
   · have ho : (orbAt j).1 ≠ (orbAt j).2 := fun h => hρ (hfix h)
     refine ⟨ofK c, ?_, ?_⟩
     · rw [choices, ite_eq_right ho]
-      rcases F4_cases (ofK c) with h | h | h | h <;> rw [h] <;> simp
+      rcases ComponentClassification.AS81.OstromWagner.F4_cases (ofK c) with h | h | h | h <;> rw [h] <;> simp
     · rw [yElt, ite_eq_right ho, toK_ofK, ← hpair ho]
       rfl
 

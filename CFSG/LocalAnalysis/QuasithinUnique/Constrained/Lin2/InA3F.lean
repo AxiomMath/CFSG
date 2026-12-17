@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.General
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Divisibility.Finite
 
 public section
 
@@ -19,7 +21,7 @@ theorem exists_conj_involution {S R F : Subgroup G} (hSR : S ≤ Subgroup.normal
     {s : G} (hs : s ∈ S) (hsR : s ∉ R) (hs2 : s ^ 2 = 1) :
     ∃ f ∈ F, f ≠ 1 ∧ f ^ 2 = 1 ∧ ∃ c ∈ R, c⁻¹ * f * c = s := by
   have hFN : F ≤ Subgroup.normalizer (R : Set G) := hFS.trans hSR
-  obtain ⟨r, hr, f, hf, rfl⟩ := (mem_sup_iff_of_le_normalizer hFN).mp (hRFS ▸ hs)
+  obtain ⟨r, hr, f, hf, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hFN).mp (hRFS ▸ hs)
   have hfN : f ∈ Subgroup.normalizer (R : Set G) := hFN hf
   have hrf : f * r * f⁻¹ ∈ R := (Subgroup.mem_normalizer_iff.mp hfN r).mp hr
   have hf1 : f ≠ 1 := by

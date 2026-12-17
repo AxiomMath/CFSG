@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S1421QA13bHyp
 public import CFSG.Quasithin.H13.A5S136r
 public import CFSG.Quasithin.EmptyFaithful.S1421STDefs
+import CFSG.GroupTheory.PCore.Transport
 
 public section
 
@@ -54,7 +55,7 @@ theorem l34F98Impossible_of_inputs
   have hU := S1421.isMulCommutative_uOfL22_of_hypF98 hF98
   have hL : IsPSL 3 2 2 (↥(oTwoUpper H) ⧸ CFSG.pCore 2 ↥(oTwoUpper H)) :=
     H13.A5.isPSL_of_mulEquiv
-      (QuotientGroup.quotientMulEquivOfEq (A3.pCore_eq_openCore 2 ↥(oTwoUpper H))) cfg.psl
+      (QuotientGroup.quotientMulEquivOfEq (Open.pCore_eq_pCore 2 ↥(oTwoUpper H))) cfg.psl
   have hF := S1421.hypF918_of_cfg st hU cfg.cComp_mem (H13.A5.isQuasisimple_of_isPSL34 hL)
   exact S1421.false_of_hypF918_L34 hA21 hG2 h42 h45 hD310 hF (S1421.sqtkGroup_of_inH st)
     (S1421.le_normalizer_oTwoUpper_of_setting st) hL

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.MS93.S4A441EB6
 import CFSG.Quasithin.MS93.S4A441XG
 import CFSG.Quasithin.MS93.S4A441NoSec
 import CFSG.Quasithin.MS93.S46TypeLin
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -59,7 +60,7 @@ theorem uloc_inf_centralizer_le_of_fail (h2c : C441.S441C2Cent) (hH : Hyp40 h φ
   have hb0 := h.critDist_pos
   have hC := h.centHyp
   obtain ⟨n, hn⟩ := hφ.1
-  have : CharP F 2 := FFC.charP_two_of_card_pow (by rw [Nat.card_eq_fintype_card, hn])
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (by rw [Nat.card_eq_fintype_card, hn])
   have hx : IsMVtx 𝔛 x := hc.1
   have hc' := ms22_iii _ h20 hb0 hC hc
   have hz : IsMVtx 𝔛 z := hc'.1
@@ -181,7 +182,7 @@ theorem s441EndB5_of (h32 : S32) (h43 : S43) : S4A.S441EndB5 := by
   have hdαμ : (puAmalgam h.le).treeGraph.dist α μ = 2 := by
     rw [tdist_comm, ← hgeoμ, dist_geo _ (by rw [hcμ.2.1]; omega)]
   have hdαδ : (puAmalgam h.le).treeGraph.dist α δ = 2 := by
-    have := dist_smul _ l α μ
+    have := PU.dist_smul _ l α μ
     rwa [hlα, hlμ, hdαμ] at this
   obtain ⟨hgeo2, hgeo1⟩ := X441.geo_eq_of_dist_eq h hb hdαδ hdαν hcδ.2.1
   have hfail' : ∀ g' : (puAmalgam h.le).Universal,
@@ -235,7 +236,7 @@ theorem s441EndB6_of (h32 : S32) (h43 : S43) : S4A.S441EndB6 := by
     have := adj_geo _ (u := μ) (w := α) (i := 1) (by omega)
     rwa [show geo (puAmalgam h.le) μ α (1 + 1) = α from geo_of_le _ (by omega)] at this
   have hdαδ : (puAmalgam h.le).treeGraph.dist α δ = 2 := by
-    have := dist_smul _ s μ α
+    have := PU.dist_smul _ s μ α
     rwa [hsμ, hsα, hdμα] at this
   have hXZ : Uloc h.le L μ ⊓ Subgroup.centralizer
       (Qv (puAmalgam h.le) (geo (puAmalgam h.le) μ α 1) : Set (puAmalgam h.le).Universal) ≤
@@ -251,8 +252,8 @@ theorem s441EndB6_of (h32 : S32) (h43 : S43) : S4A.S441EndB6 := by
   have hYc : Uloc h.le L α ⊓ Subgroup.centralizer
       (Qv (puAmalgam h.le) γ : Set (puAmalgam h.le).Universal) ≤
       Subgroup.centralizer (stab (puAmalgam h.le) δ : Set (puAmalgam h.le).Universal) := by
-    have := X441.map_conj_le_centralizer_map hXc s
-    rwa [X441.map_conj_uloc_inf_centralizer h hfull hμ hμσ s, hsμ, hsσ, ← stab_smul,
+    have := map_conj_le_centralizer hXc s
+    rwa [X441.map_conj_uloc_inf_centralizer h hfull hμ hμσ s, hsμ, hsσ, ← PU.stab_smul,
       hsα] at this
   have hdνδ : (puAmalgam h.le).treeGraph.dist ν δ = critDist (puAmalgam h.le) :=
     (ms22_iii _ h20 hb0 hC hcδ).2.1
@@ -272,10 +273,10 @@ theorem s441EndB6_of (h32 : S32) (h43 : S43) : S4A.S441EndB6 := by
   rw [← hε4] at hkZ ⊢
   have hdδε : (puAmalgam h.le).treeGraph.dist δ ε = critDist (puAmalgam h.le) - 2 := by
     rw [tdist_comm, hεdef, dist_geo_right _ (by omega), hdνδ]
-  have hkα : IsMVtx (puAmalgam h.le) (k • α) := (isMVtx_smul _ k α).mpr hα
+  have hkα : IsMVtx (puAmalgam h.le) (k • α) := (PU.isMVtx_smul _ k α).mpr hα
   have hkδ : k • δ = δ := (mem_stab _).mp hk
   have hdkα : (puAmalgam h.le).treeGraph.dist (k • α) δ = 2 := by
-    have := dist_smul _ k α δ
+    have := PU.dist_smul _ k α δ
     rwa [hkδ, hdαδ] at this
   have hcrit : IsCritical (puAmalgam h.le) (k • α) ε := by
     refine ⟨hkα, ?_, hkZ⟩
@@ -301,7 +302,7 @@ theorem s441EndB6_of (h32 : S32) (h43 : S43) : S4A.S441EndB6 := by
       Uloc h.le L α ⊓ Subgroup.centralizer
         (Qv (puAmalgam h.le) γ : Set (puAmalgam h.le).Universal) := by
     rw [← X441.map_conj_uloc_inf_centralizer h hfull hα hαγ k]
-    exact map_conj_eq_of_mem_normalizer (Subgroup.centralizer_le_normalizer _
+    exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (Subgroup.centralizer_le_normalizer _
       (Subgroup.le_centralizer_iff.mp hYc hk))
   have hg₁μ' : g₁⁻¹ • α = μ := by rw [← hg₁μ, inv_smul_smul]
   have hg₁α' : g₁⁻¹ • geo (puAmalgam h.le) α α' 2 = α := by rw [← hg₁α, inv_smul_smul]

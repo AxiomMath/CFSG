@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.W4Thm14_5.Sma
 import CFSG.LieType.Steinberg.CurtisDatum.TorusSums
 import CFSG.LieType.Steinberg.CentralExt.TorusLift
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -43,11 +44,6 @@ private theorem o8m_not_isLeftDescent_simple {B : Type*} {M : CoxeterMatrix B} {
     cs.length_eq_zero_iff.mp (Nat.lt_one_iff.mp hd)
   exact h (cs.simple_injective (by
     rw [eq_inv_of_mul_eq_one_right h0, CoxeterSystem.inv_simple]))
-
-private theorem o8m_mul_self_ne_one_of_ne_one {k : Type*} [Field k] [CharP k 2] {a : k}
-    (ha : a ≠ 1) : a * a ≠ 1 := by
-  rw [← pow_two, sq_ne_one_iff]
-  exact ⟨ha, by simpa [CharTwo.neg_eq] using ha⟩
 
 private theorem o8m_weylAction_s1s2_single_one :
     weylAction (isFiniteType_cartanB (4 - 1))
@@ -223,7 +219,7 @@ theorem o8mDatum_dScalar_short_of_ne (hK : Nat.card K = 2) {V : Type} [AddCommGr
     rw [e, h, inv_inv]
   have hcond : χ h₀ * χ ((minusWeyl 4 hirrQ 2)⁻¹ * h₀⁻¹ * (minusWeyl 4 hirrQ 2)) ≠ 1 := by
     rw [hinv]
-    exact o8m_mul_self_ne_one_of_ne_one hχh₀
+    exact mul_self_ne_one_of_ne_one hχh₀
   have hd := CFSG.LieType.Steinberg.curtisDatumOf_dScalar_eq_zero_of_conj
     (minusDatum_isCTGroupDatum 4 hirrQ (by norm_num))
     (minusDatum_steinbergExtras 4 hirrQ)
@@ -237,11 +233,6 @@ theorem o8mDatum_dScalar_short_of_ne (hK : Nat.card K = 2) {V : Type} [AddCommGr
     (fun _ hγ => CFSG.LieType.Steinberg.isPGroup_minusRootGroup hirrQ hγ) χ (2 : Fin 3)
   have hd'' : (o8mDatum hirrQ).d'Scalar χ 2 = (o8mDatum hirrQ).dScalar χ 2 := hd'
   exact ⟨hd, by rw [hd'']; exact hd⟩
-
-omit [CharP k 2] in
-theorem omMinus_isSimpleRep_trivial (G : Type) [Group G] :
-    IsSimpleRep (Representation.trivial k G k) := by
-  refine ⟨inferInstance, fun W _ => Ideal.eq_bot_or_top W⟩
 
 theorem isCurtisType_omMinus_two_trivial {χ : spinGroup (quadMinus 4 K b c) → k}
     (hχ : ∀ h ∈ (o8mDatum hirrQ).H, χ h = 1) :
@@ -488,5 +479,25 @@ theorem isCurtisType_omMinus_two_natural (hK : Nat.card K = 2) (φ : K →+* k)
       o8mNatural_highestChar_eq_one hirrQ hK φ hh, hχ h hh, one_smul]
   · intro s
     simpa using o8mNatural_heckeT hirrQ hK φ s
+
+end CFSG.LocalAnalysis.WeakClosure81
+
+end
+
+namespace CFSG.LocalAnalysis.WeakClosure81
+open CFSG.Quasithin.SmithCurtis
+open CFSG.LieType.Universal.Spin
+open CFSG.LieType.Universal.Spin.Twisted
+open scoped Matrix TensorProduct
+variable {K : Type} [Field K] [Finite K] [CharP K 2] {b : K} {c : K} (hirrQ : ∀ s : K, s ^ 2 + b * s + c ≠ 0)
+
+public theorem omMinusTwo_n0_sq : (o8mDatum hirrQ).n 0 * (o8mDatum hirrQ).n 0 = 1 := by
+  rw [o8mDatum_n hirrQ 0, minusWeyl_of_lt 4 hirrQ (k := 0) (by norm_num)]
+  rw [(minusFrame 4 b c).toHypFrame.longWeyl_mul_self
+    (succ_ne_of_lt 4 (k := 0) (by norm_num)) true false]
+  have hneg : (-1 : Kˣ) = 1 := by
+    apply Units.ext
+    simp [CharTwo.neg_eq]
+  rw [hneg, map_one]
 
 end CFSG.LocalAnalysis.WeakClosure81

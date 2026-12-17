@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H21
 public import CFSG.Quasithin.Vol2.Ch10SecQ9H28
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -80,7 +82,7 @@ theorem utSL_mul_self : utSL B * utSL B = 1 := by
       Fin (m + k) → ZMod 2) (Fin.natAdd m j)) = fun j => v (Fin.natAdd m j) := by
     funext j
     simp
-  rw [hb, add_assoc, add_self_vec, add_zero]
+  rw [hb, add_assoc, inv_add_self_fin, add_zero]
 
 theorem smul_append_zero {g : Matrix.SpecialLinearGroup (Fin (m + k)) (ZMod 2)}
     (hg : PresStd (g : Matrix (Fin (m + k)) (Fin (m + k)) (ZMod 2))) (w : Fin m → ZMod 2) :

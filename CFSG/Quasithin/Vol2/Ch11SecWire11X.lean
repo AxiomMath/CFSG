@@ -24,8 +24,4 @@ theorem stmt11_5_5 (h11_0_2 : Stmt11_0_2) (h11_4_1 : Stmt11_4_1) (h11_5_1 : Stmt
     Stmt11_5_5 :=
   SecD.stmt11_5_5_of SecD.natV3Fact_holds h11_0_2 h11_4_1 h11_5_1
 
-theorem stmt11_5_7 (h11_5_1 : Stmt11_5_1) (h11_5_7SL3 : SecD.Stmt11_5_7SL3)
-    (h11_5_7Sp4 : SecD.Stmt11_5_7Sp4) : Stmt11_5_7 :=
-  SecD.stmt11_5_7_of_cases h11_5_1 h11_5_7SL3 h11_5_7Sp4
-
 end CFSG.Quasithin.Vol2.Ch11.Wire11

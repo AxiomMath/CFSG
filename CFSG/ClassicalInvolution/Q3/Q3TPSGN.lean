@@ -31,7 +31,7 @@ theorem eq_of_involution_ne (hsingle : ∀ L ∈ Ω, ∃ g : G, L = conjSub g K)
   have key : ∀ M : Subgroup G, ∀ (hM : M ∈ Ω), IsClassicalMember3 M z₁ → M ≠ N →
       M ∈ centralizingMembers Ω {z₁} ∧ locImg Ω z₁ M ≤ c₁.d.Q₁ := by
     intro M hM hzM hMN
-    have hMz : M ∈ centralizingMembers Ω {z₁} := ⟨hM, isSubnormal_le hzM.subnormal⟩
+    have hMz : M ∈ centralizingMembers Ω {z₁} := ⟨hM, Open.IsSubnormal.le hzM.subnormal⟩
     have hfam : locImg Ω z₁ M ∈ locFamily Ω z₁ := mem_locFamily_iff.mpr ⟨M, hMz, rfl⟩
     refine ⟨hMz, ?_⟩
     rcases c₁.d.fam_cases _ hfam with h | h | ⟨R, hR, hMR⟩

@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.I27_1Gen
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,9 +27,6 @@ variable {X : Type} [Group X]
 theorem actHom_mk (K : Subgroup X) (n : ↥(Subgroup.normalizer (K : Set X))) (k : ↥K) :
     actHom K n (QuotientGroup.mk k) =
       (QuotientGroup.mk (K.normalizerMonoidHom n k) : ↥K ⧸ Subgroup.center ↥K) := rfl
-
-theorem coe_normalizerMonoidHom (K : Subgroup X) (n : ↥(Subgroup.normalizer (K : Set X)))
-    (k : ↥K) : (K.normalizerMonoidHom n k : X) = (n : X) * (k : X) * (n : X)⁻¹ := rfl
 
 @[expose] def centreOf (K : Subgroup X) : Subgroup X := (Subgroup.center ↥K).map K.subtype
 
@@ -60,7 +58,7 @@ theorem comm_mem_centreOf_of_fixed (K : Subgroup X) {b : X}
   set w : ↥K := (K.normalizerMonoidHom ⟨b, hb⟩ k)⁻¹ * k with hwdef
   have hw : (w : X) = b * (k : X)⁻¹ * b⁻¹ * k := by
     rw [hwdef]
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv, coe_normalizerMonoidHom]
+    simp only [Subgroup.coe_mul, Subgroup.coe_inv, CFSG.actN_mk_coe]
     group
   have hc : (k : X) * (w : X) = (w : X) * (k : X) :=
     congrArg (fun w : ↥K => (w : X)) (Subgroup.mem_center_iff.1 h1 k)
@@ -118,7 +116,7 @@ theorem actHom_eq_one_of_mem_centralizer (K : Subgroup X) {c : X}
     show (QuotientGroup.mk (K.normalizerMonoidHom _ k) : ↥K ⧸ Subgroup.center ↥K) = _
     congr 1
     apply Subtype.ext
-    rw [coe_normalizerMonoidHom]
+    rw [actN_mk_coe]
     have := Subgroup.mem_centralizer_iff.1 hc (k : X) k.2
     show c * (k : X) * c⁻¹ = (k : X)
     rw [← this]
@@ -234,3 +232,57 @@ theorem card_actPre {B K : Subgroup X} (hperf : commutator ↥K = ⊤)
 end Lift
 
 end CFSG.HardMathSupport.Dickson.I271
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.I271.Amb
+open CFSG.HardMathSupport.Dickson.I271
+variable {X : Type} [Group X]
+
+public theorem _root_.CFSG.HardMathSupport.Dickson.I271.actHom_conj_of_mem (K : Subgroup X) {k : X} (hk : k ∈ K) :
+    actHom K ⟨k, Subgroup.le_normalizer hk⟩ =
+      MulAut.conj (QuotientGroup.mk (⟨k, hk⟩ : ↥K) : ↥K ⧸ Subgroup.center ↥K) := by
+  ext z
+  obtain ⟨z, rfl⟩ := QuotientGroup.mk_surjective z
+  rw [actHom_mk, MulAut.conj_apply, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul,
+    ← QuotientGroup.mk_mul]
+  congr 1
+
+end CFSG.HardMathSupport.Dickson.I271.Amb
+
+namespace CFSG.HardMathSupport.Dickson.I271
+open CFSG.HardMathSupport.Solomon.LocalBalance
+open CFSG.HardMathSupport.Solomon.Coordinator
+variable {X : Type} [Group X]
+
+public theorem exists_inner_of_actHom_mem_innerAut {K : Subgroup X} (hperf : commutator ↥K = ⊤) {a : X}
+    (haN : a ∈ Subgroup.normalizer (K : Set X))
+    (h : actHom K ⟨a, haN⟩ ∈ innerAut (↥K ⧸ Subgroup.center ↥K)) :
+    ∃ k ∈ K, k⁻¹ * a ∈ Subgroup.centralizer (K : Set X) := by
+  obtain ⟨s, hs⟩ := h
+  obtain ⟨k', rfl⟩ := QuotientGroup.mk_surjective s
+  refine ⟨k', k'.2, ?_⟩
+  set kN : ↥(Subgroup.normalizer (K : Set X)) := ⟨k', Subgroup.le_normalizer k'.2⟩ with hkN
+  set n : ↥(Subgroup.normalizer (K : Set X)) := ⟨a, haN⟩ with hn
+  have hk : actHom K kN = MulAut.conj (QuotientGroup.mk k' : ↥K ⧸ Subgroup.center ↥K) :=
+    actHom_conj_of_mem K k'.2
+  have h1 : (kN⁻¹ * n) ∈ (actHom K).ker := by
+    rw [MonoidHom.mem_ker, map_mul, map_inv, hk, hs]
+    exact inv_mul_cancel _
+  have hker : (actHom K).ker =
+      (Subgroup.centralizer (K : Set X)).subgroupOf (Subgroup.normalizer (K : Set X)) :=
+    ker_i271Act hperf (MulEquiv.refl _)
+  rw [hker, Subgroup.mem_subgroupOf] at h1
+  simpa [hkN, hn] using h1
+
+end CFSG.HardMathSupport.Dickson.I271
+
+namespace CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KSU3Core
+open CFSG.Open
+open CFSG.HardMathSupport.Dickson.I271
+
+public theorem isElemAbelian_autImage {X : Type} [Group X] {B K : Subgroup X}
+    (hB : IsElemAbelian 3 B) : IsElemAbelian 3 (autImage B K) :=
+  IsElemAbelian.map (IsElemAbelian.subgroupOf (IsElemAbelian.mono hB inf_le_left) _) _
+
+end CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KSU3Core

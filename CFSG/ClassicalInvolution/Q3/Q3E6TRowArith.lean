@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedE6PerpOrthArith
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Shared.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -44,10 +46,10 @@ theorem plus_impossible3 (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (hqdef : 
     ring
   have hU₂ : ¬ p ∣ 2 * ((q ^ (j + 1 + 1) - 1) * (q ^ (j + 1) + 1) *
       ((q ^ (j + 1) - 1) * (q ^ j + 1))) :=
-    not_dvd_mul hp (not_dvd_two hp hp2) (not_dvd_mul hp
-      (not_dvd_mul hp (pow_sub_one_coprime hp hpq hq1 (by omega))
+    Nat.Prime.not_dvd_mul hp (not_dvd_two hp hp2) (Nat.Prime.not_dvd_mul hp
+      (Nat.Prime.not_dvd_mul hp (pow_sub_one_coprime hp hpq hq1 (by omega))
         (pow_add_one_coprime hp hp2 hpq _))
-      (not_dvd_mul hp (pow_sub_one_coprime hp hpq hq1 (by omega))
+      (Nat.Prime.not_dvd_mul hp (pow_sub_one_coprime hp hpq hq1 (by omega))
         (pow_add_one_coprime hp hp2 hpq _)))
   have hx := pow_eq_of_mul_eq hp (core_coprime hp hp2 hpq hq1) hU₂ (hL.symm.trans (h.trans hR))
   have hj : j = 1 := by
@@ -94,10 +96,10 @@ theorem minus_eq3 (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (hqdef : q = p ^
     ring
   have hU₂ : ¬ p ∣ 2 * ((q ^ (j + 1 + 1 + 1) + 1) * (q ^ (j + 1 + 1) - 1) *
       ((q ^ (j + 1 + 1) + 1) * (q ^ (j + 1) - 1))) :=
-    not_dvd_mul hp (not_dvd_two hp hp2) (not_dvd_mul hp
-      (not_dvd_mul hp (pow_add_one_coprime hp hp2 hpq _)
+    Nat.Prime.not_dvd_mul hp (not_dvd_two hp hp2) (Nat.Prime.not_dvd_mul hp
+      (Nat.Prime.not_dvd_mul hp (pow_add_one_coprime hp hp2 hpq _)
         (pow_sub_one_coprime hp hpq hq1 (by omega)))
-      (not_dvd_mul hp (pow_add_one_coprime hp hp2 hpq _)
+      (Nat.Prime.not_dvd_mul hp (pow_add_one_coprime hp hp2 hpq _)
         (pow_sub_one_coprime hp hpq hq1 (by omega))))
   have hx := pow_eq_of_mul_eq hp (core_coprime hp hp2 hpq hq1) hU₂ (hL.symm.trans (h.trans hR))
   have := Nat.eq_of_mul_eq_mul_left (by omega : 0 < f) hx
@@ -124,7 +126,7 @@ theorem odd_impossible3 (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) (hqdef : q
     rw [e]
     ring
   have hU₂ : ¬ p ∣ 2 * ((q ^ (2 * (j + 1 + 1)) - 1) * (q ^ (2 * (j + 1)) - 1)) :=
-    not_dvd_mul hp (not_dvd_two hp hp2) (not_dvd_mul hp
+    Nat.Prime.not_dvd_mul hp (not_dvd_two hp hp2) (Nat.Prime.not_dvd_mul hp
       (pow_sub_one_coprime hp hpq hq1 (by omega)) (pow_sub_one_coprime hp hpq hq1 (by omega)))
   have hx := pow_eq_of_mul_eq hp (core_coprime hp hp2 hpq hq1) hU₂ (hL.symm.trans (h.trans hR))
   have := Nat.eq_of_mul_eq_mul_left (by omega : 0 < f) hx

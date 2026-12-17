@@ -23,11 +23,6 @@ theorem pt_P_le_centralizer_of_mem (hab : IsMulCommutative (P : Subgroup G)) {a 
   have h := hab.is_comm.comm (⟨a, ha⟩ : (P : Subgroup G)) ⟨g, hg⟩
   exact (congrArg Subtype.val h).symm
 
-theorem pt_isSylowOf_of_le [Fact p.Prime] (Q : Sylow p G) {K : Subgroup G}
-    (hQK : (Q : Subgroup G) ≤ K) : IsSylowOf p (Q : Subgroup G) K :=
-  isSylowOf_iff.mpr ⟨hQK, Q.isPGroup, fun h =>
-    Q.not_dvd_index (h.trans (relIndex_dvd_index_of_le hQK))⟩
-
 theorem pt_isPPoint_of_mem [Fact p.Prime] (hl : PtPoint p P M x) {a : G}
     (ha : a ∈ (P : Subgroup G)) (hao : orderOf a = p) (hC : ¬ centralizer ({a} : Set G) ≤ M) :
     IsPPoint p P M a := by

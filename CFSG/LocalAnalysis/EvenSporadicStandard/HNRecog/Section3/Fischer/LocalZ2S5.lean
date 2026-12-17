@@ -4,6 +4,10 @@ public import Mathlib.GroupTheory.Perm.Fin
 public import Mathlib.GroupTheory.Perm.Cycle.Type
 public import Mathlib.GroupTheory.Perm.Sign
 public import Mathlib.Data.ZMod.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.Perm.ClosureSwap
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -19,62 +23,7 @@ local notation "G5" => Multiplicative (ZMod 2) × Equiv.Perm (Fin 5)
     Set (Multiplicative (ZMod 2) × Equiv.Perm (Fin 5)) :=
   {x | x.1 = ε ∧ x.2.IsSwap}
 
-private theorem z2_mul_self : ∀ ε : Z2, ε * ε = 1 := by decide
-
-private theorem z2_cases : ∀ ε : Z2, ε = 1 ∨ ε = Multiplicative.ofAdd 1 := by decide
-
 private theorem z2_mul_of_ne : ∀ a b : Z2, a ≠ b → a * b = Multiplicative.ofAdd 1 := by decide
-
-private theorem isConj_of_isSwap {τ τ' : Equiv.Perm (Fin 5)} (h : τ.IsSwap) (h' : τ'.IsSwap) :
-    IsConj τ τ' := by
-  obtain ⟨a, b, hab, rfl⟩ := h
-  obtain ⟨c, d, hcd, rfl⟩ := h'
-  exact Equiv.Perm.isConj_swap hab hcd
-
-private theorem isConj_of_cycleType_two_two {π π' : Equiv.Perm (Fin 5)}
-    (h : π.cycleType = ({2, 2} : Multiset ℕ)) (h' : π'.cycleType = ({2, 2} : Multiset ℕ)) :
-    IsConj π π' :=
-  Equiv.Perm.isConj_iff_cycleType_eq.mpr (h.trans h'.symm)
-
-private theorem involution_perm5 (σ : Equiv.Perm (Fin 5)) (hσ : σ ^ 2 = 1) (hσ1 : σ ≠ 1) :
-    σ.IsSwap ∨ σ.cycleType = ({2, 2} : Multiset ℕ) := by
-  have hcyc : σ.cycleType = Multiset.replicate σ.cycleType.card 2 :=
-    Equiv.Perm.cycleType_of_pow_prime_eq_one hσ
-  have hcard : σ.cycleType.card ≤ 2 := by
-    have hsum : (Multiset.replicate σ.cycleType.card 2).sum = σ.support.card := by
-      rw [← hcyc]; exact σ.sum_cycleType
-    have hsum2 : 2 * σ.cycleType.card = σ.support.card := by
-      rw [← hsum, Multiset.sum_replicate, nsmul_eq_mul, Nat.cast_id]
-      ring
-    have hle : σ.support.card ≤ 5 := by
-      simpa using Finset.card_le_univ σ.support
-    omega
-  have hcases : σ.cycleType.card = 0 ∨ σ.cycleType.card = 1 ∨ σ.cycleType.card = 2 := by
-    omega
-  rcases hcases with h0 | h1 | h2
-  · rw [h0] at hcyc
-    simp at hcyc
-    exact absurd hcyc hσ1
-  · left
-    rw [Equiv.Perm.isSwap_iff_cycleType]
-    rw [h1] at hcyc
-    simpa using hcyc
-  · right
-    rw [h2] at hcyc
-    simpa using hcyc
-
-private theorem doubleTransposition_pair :
-    ∃ π₁ π₂ : Equiv.Perm (Fin 5),
-      π₁.cycleType = ({2, 2} : Multiset ℕ) ∧ π₂.cycleType = ({2, 2} : Multiset ℕ) ∧
-        orderOf (π₁ * π₂) = 5 := by
-  refine ⟨Equiv.swap 0 1 * Equiv.swap 2 3,
-    Equiv.swap 0 2 * Equiv.swap 1 4, ?_, ?_, ?_⟩
-  · exact Equiv.Perm.cycleType_swap_mul_swap_of_nodup (by decide)
-  · exact Equiv.Perm.cycleType_swap_mul_swap_of_nodup (by decide)
-  · have : Fact (Nat.Prime 5) := ⟨by decide⟩
-    apply orderOf_eq_prime
-    · decide
-    · decide
 
 theorem eq_swapSet_of_threeTranspositions
     (X : Set (Multiplicative (ZMod 2) × Equiv.Perm (Fin 5)))
@@ -91,15 +40,15 @@ theorem eq_swapSet_of_threeTranspositions
       simpa using this
     have hx2ne : x.2 ≠ 1 := by
       intro h
-      rcases z2_cases x.1 with h1 | h1
+      rcases zmodTwo_cases x.1 with h1 | h1
       · exact hxne1 (Prod.ext h1 h)
       · exact hxneζ (by simpa [zetaZ2S5] using Prod.ext h1 h)
     rcases involution_perm5 x.2 hx2' hx2ne with hswap | hdouble
     · exact hswap
     · exfalso
       obtain ⟨π₁, π₂, hπ1, hπ2, hord⟩ := doubleTransposition_pair
-      obtain ⟨g1, hg1⟩ := isConj_iff.mp (isConj_of_cycleType_two_two hdouble hπ1)
-      obtain ⟨g2, hg2⟩ := isConj_iff.mp (isConj_of_cycleType_two_two hdouble hπ2)
+      obtain ⟨g1, hg1⟩ := isConj_iff.mp (CFSG.isConj_of_cycleType_two_two hdouble hπ1)
+      obtain ⟨g2, hg2⟩ := isConj_iff.mp (CFSG.isConj_of_cycleType_two_two hdouble hπ2)
       set x1 : G5 := ((1 : Z2), g1) * x * ((1 : Z2), g1)⁻¹ with x1def
       set x2 : G5 := ((1 : Z2), g2) * x * ((1 : Z2), g2)⁻¹ with x2def
       have hx1X : x1 ∈ X := hconj _ _ hx

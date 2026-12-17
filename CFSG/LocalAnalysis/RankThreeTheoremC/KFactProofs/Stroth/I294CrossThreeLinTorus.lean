@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.I294CrossThreeLinRCF
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -9,9 +12,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.Bal3
 namespace LinThree
 
 open Module
-
-theorem fin_two_cases (e : Fin 2) : e = 0 ∨ e = 1 := by
-  fin_cases e <;> simp
 
 section Shift
 
@@ -109,7 +109,7 @@ theorem tri_injective {s t : V} (h : ∀ α β : K, α • s + β • t = 0 → 
         _ = 0 := by abel)).1
     exact one_ne_zero this
   intro k k' hkk'
-  rcases zmod3_cases k with rfl | rfl | rfl <;> rcases zmod3_cases k' with rfl | rfl | rfl
+  rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases k with rfl | rfl | rfl <;> rcases RankThree.PartTwo.Sec21.FF79.S3.zmod3_cases k' with rfl | rfl | rfl
   all_goals first
     | rfl
     | (exfalso

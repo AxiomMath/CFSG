@@ -14,10 +14,6 @@ variable {V : Type} [CommGroup V]
 @[expose] noncomputable def plusNil {n : ℕ} (B : SLq n) : Matrix (Fin 2) (Fin 2) (Fq n) :=
   (B : Matrix (Fin 2) (Fin 2) (Fq n))ᵀ - 1
 
-theorem plus_mem_fixV_zpowers_iff {b : MulAut V} {v : V} :
-    v ∈ fixV (Subgroup.zpowers b) ↔ b v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
 namespace PlusCoord
 
 variable {Y : Subgroup (MulAut V)} {n : ℕ} (c : PlusCoord Y n)
@@ -56,7 +52,7 @@ variable {B : SLq n}
 theorem mem_fixV_zpowers_iff' {v : V} :
     v ∈ fixV (Subgroup.zpowers (c.ι₂ B)) ↔
       ∃ w ∈ fixV Y, ∃ M, M * plusNil B = 0 ∧ w * c.vec M = v := by
-  rw [plus_mem_fixV_zpowers_iff]
+  rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp]
   constructor
   · intro h
     obtain ⟨w, hw, M, rfl⟩ := c.exists_decomp v
@@ -78,12 +74,12 @@ theorem mem_commV_zpowers_iff (hN : plusNil B * plusNil B = 0) (hN0 : plusNil B 
           c.ι₂_vec_mul_inv]
       rw [h1]
       refine Subgroup.mem_inf.mpr ⟨?_, c.vec_mem _⟩
-      rw [plus_mem_fixV_zpowers_iff, c.ι₂_vec_eq, Matrix.mul_assoc, hN, Matrix.mul_zero,
+      rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp, c.ι₂_vec_eq, Matrix.mul_assoc, hN, Matrix.mul_zero,
         add_zero]
     obtain ⟨h1, h2⟩ := Subgroup.mem_inf.mp (hle hp)
     obtain ⟨M, rfl⟩ := c.exists_vec h2
     refine ⟨M, ?_, rfl⟩
-    have h3 := (plus_mem_fixV_zpowers_iff.mp h1)
+    have h3 := (Vol2.Ch10.SecB.KL7.mem_fixV_zp.mp h1)
     rw [c.ι₂_vec_eq, c.vec_injective.eq_iff, add_eq_left] at h3
     exact h3
   · rintro ⟨M, hM, rfl⟩
@@ -92,7 +88,7 @@ theorem mem_commV_zpowers_iff (hN : plusNil B * plusNil B = 0) (hN0 : plusNil B 
     exact Subgroup.subset_closure ⟨c.ι₂ B, Subgroup.mem_zpowers _, c.vec X, rfl⟩
 
 theorem commV_zpowers_le : commV (Subgroup.zpowers (c.ι₂ B)) ≤ commV Y :=
-  B19.commV_mono (Subgroup.zpowers_le.mpr (c.ι₂_mem B))
+  H13.Mat.commV_mono_mat (Subgroup.zpowers_le.mpr (c.ι₂_mem B))
 
 theorem commV_zpowers_inf : commV (Subgroup.zpowers (c.ι₂ B)) ⊓ fixV Y = ⊥ := by
   rw [eq_bot_iff]
@@ -139,7 +135,7 @@ theorem natE_of (hN : plusNil B * plusNil B = 0) (hN0 : plusNil B ≠ 0) (hb2 : 
   obtain ⟨σ, τ, hτ, hker⟩ := exists_vecMulVec_of_sq_eq_zero hN hN0
   have hEU : commV (Subgroup.zpowers (c.ι₂ B)) ≤ commV Y := c.commV_zpowers_le
   refine ⟨fun d hd p hp => ?_, c.fac₁Equiv, ?_⟩
-  · refine commV_mapsTo_of_comm (fun x hx => ?_) hp
+  · refine B513N.mem_commV_of_commute (fun x hx => ?_) hp
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
     exact (Commute.zpow_right (c.fac_comm d hd _ ⟨B, rfl⟩) k).eq
   let β' : ↥(commV (Subgroup.zpowers (c.ι₂ B))) →* Multiplicative (Fin 2 → Fq n) :=

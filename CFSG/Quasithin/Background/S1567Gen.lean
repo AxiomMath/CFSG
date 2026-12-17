@@ -116,65 +116,6 @@ theorem frattini_two [Finite G] {X Y P : Subgroup G} (hXY : X ≤ Y)
   rw [e1, e2] at h3
   exact h3
 
-theorem relIndex_inf_eq_relIndex_sup [Finite G] {A N : Subgroup G}
-    (hA : A ≤ Subgroup.normalizer (N : Set G)) : (A ⊓ N).relIndex N = A.relIndex (A ⊔ N) := by
-  have h1 : Nat.card ↥(A ⊔ N) * Nat.card ↥(A ⊓ N) = Nat.card ↥N * Nat.card ↥A := by
-    have := S143.card_sup_mul_card_inf_of_le_normalizer hA
-    rw [sup_comm, inf_comm]
-    exact this
-  have h2 : (A ⊓ N).relIndex N * Nat.card ↥(A ⊓ N ⊓ N) = Nat.card ↥N :=
-    Subgroup.relIndex_mul_card _ _
-  have h3 : A.relIndex (A ⊔ N) * Nat.card ↥(A ⊓ (A ⊔ N)) = Nat.card ↥(A ⊔ N) :=
-    Subgroup.relIndex_mul_card _ _
-  rw [inf_assoc, inf_idem] at h2
-  rw [inf_eq_left.mpr le_sup_left] at h3
-  have hA0 : 0 < Nat.card ↥A := Nat.card_pos
-  have hi0 : 0 < Nat.card ↥(A ⊓ N) := Nat.card_pos
-  have h4 : A.relIndex (A ⊔ N) * (Nat.card ↥A * Nat.card ↥(A ⊓ N)) =
-      (A ⊓ N).relIndex N * (Nat.card ↥A * Nat.card ↥(A ⊓ N)) := by
-    calc A.relIndex (A ⊔ N) * (Nat.card ↥A * Nat.card ↥(A ⊓ N))
-        = (A.relIndex (A ⊔ N) * Nat.card ↥A) * Nat.card ↥(A ⊓ N) := by ring
-      _ = Nat.card ↥(A ⊔ N) * Nat.card ↥(A ⊓ N) := by rw [h3]
-      _ = Nat.card ↥N * Nat.card ↥A := h1
-      _ = ((A ⊓ N).relIndex N * Nat.card ↥(A ⊓ N)) * Nat.card ↥A := by rw [h2]
-      _ = (A ⊓ N).relIndex N * (Nat.card ↥A * Nat.card ↥(A ⊓ N)) := by ring
-  exact (Nat.eq_of_mul_eq_mul_right (Nat.mul_pos hA0 hi0) h4).symm
-
-theorem relIndex_oTwoUpper_eq_two_pow [Finite G] (H : Subgroup G) :
-    ∃ k : ℕ, (oTwoUpper H).relIndex H = 2 ^ k := by
-  have hN : ((oTwoUpper H).subgroupOf H).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer (oTwoUpper_le H)).mpr
-      (le_normalizer_oTwoUpper H)
-  have hp : IsPGroup 2 (↥H ⧸ (oTwoUpper H).subgroupOf H) := by
-    intro x
-    obtain ⟨h, rfl⟩ := QuotientGroup.mk_surjective x
-    obtain ⟨k, hk⟩ := exists_pow_mem_oTwoUpper H h.2
-    refine ⟨k, ?_⟩
-    rw [← QuotientGroup.mk_pow, QuotientGroup.eq_one_iff]
-    exact hk
-  obtain ⟨k, hk⟩ := hp.exists_card_eq
-  exact ⟨k, hk⟩
-
-theorem sup_eq_of_relIndex_two_pow_of_odd {A D X : Subgroup G} (hAX : A ≤ X) (hDX : D ≤ X)
-    (hA : ∃ k : ℕ, A.relIndex X = 2 ^ k) (hD : Odd (D.relIndex X)) : A ⊔ D = X := by
-  have hsup : A ⊔ D ≤ X := sup_le hAX hDX
-  have h1 : (A ⊔ D).relIndex X ∣ A.relIndex X := Subgroup.relIndex_dvd_of_le_left X le_sup_left
-  have h2 : (A ⊔ D).relIndex X ∣ D.relIndex X := Subgroup.relIndex_dvd_of_le_left X le_sup_right
-  obtain ⟨k, hk⟩ := hA
-  rw [hk] at h1
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
-  have hodd : Odd ((A ⊔ D).relIndex X) := hD.of_dvd_nat h2
-  have hj0 : j = 0 := by
-    by_contra hne
-    rw [hj] at hodd
-    exact (Nat.not_even_iff_odd.mpr hodd) (Nat.even_pow.mpr ⟨even_two, hne⟩)
-  rw [hj0, pow_zero, Subgroup.relIndex_eq_one] at hj
-  exact le_antisymm hsup hj
-
-theorem oTwoUpper_oTwoUpper (X : Subgroup G) : oTwoUpper (oTwoUpper X) = oTwoUpper X := by
-  refine le_antisymm (oTwoUpper_le _) ((Subgroup.closure_le _).mpr fun x hx => ?_)
-  exact Subgroup.subset_closure ⟨Subgroup.subset_closure hx, hx.2⟩
-
 theorem not_nonempty_oTwoQuot_equiv_perm_three {X : Subgroup G} (hX : X = oTwoUpper X) :
     ¬ Nonempty (OTwoQuot X ≃* Equiv.Perm (Fin 3)) := by
   rintro ⟨e⟩

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7SecTop
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyBinary
 public import CFSG.Quasithin.Background.SmithB42L2Sl2
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -49,7 +50,7 @@ theorem repOf_ker (θ : V ≃* Multiplicative W) {L : Subgroup (MulAut V)} {φ :
 theorem repOf_irreducible (θ : V ≃* Multiplicative W) [Nontrivial W] {L : Subgroup (MulAut V)}
     (hirr : ∀ J : Subgroup V, (∀ l ∈ L, ∀ v ∈ J, l v ∈ J) → J = ⊥ ∨ J = ⊤)
     {φ : SL(3, F) →* ↥L} (hφ : Function.Surjective φ) : (repOf θ φ).IsIrreducible := by
-  rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff]
+  rw [Setup.SL2Modules.isIrreducible_iff]
   refine ⟨inferInstance, fun U hU => B42L2.irr_map θ hirr U ?_⟩
   rintro _ ⟨l, hl, rfl⟩ u hu
   obtain ⟨x, hx⟩ := hφ ⟨l, hl⟩
@@ -82,12 +83,7 @@ theorem card_le_map [Finite V] (θ : V ≃* Multiplicative W) {G Q : Subgroup (M
     Nat.card W ≤ Nat.card ↥(Q.map (binPsi θ).toMonoidHom) *
       Nat.card {u : W // ∀ a ∈ Q.map (binPsi θ).toMonoidHom, a u = u} := by
   rw [card_fix_map, Subgroup.card_map_of_injective (binPsi θ).injective, ← natCard_eq θ]
-  exact B42L2.card_le_of_offender hQ
-
-theorem quad_map (θ : V ≃* Multiplicative W) {Q : Subgroup (MulAut V)} (hQ : IsQuadratic Q) :
-    ∀ a ∈ Q.map (binPsi θ).toMonoidHom, ∀ b ∈ Q.map (binPsi θ).toMonoidHom, ∀ w : W,
-      b (a w - w) = a w - w :=
-  B42L2.quad_map θ hQ
+  exact ASVolI.burnsideB49x_offender_card hQ
 
 end Rep
 
@@ -103,7 +99,7 @@ theorem exists_cover_core
       ∃ (F : Type) (_ : Field F) (_ : Finite F) (φ : SL(3, F) →* ↥L),
         Nat.card F = 2 ^ f ∧ Cover φ := by
   have hV' : ∀ v : V, v * v = 1 := fun v => by rw [← pow_two]; exact hV v
-  have hirr := Bridge.TypeList.irr_of_isIrrSec hHyp.2.2
+  have hirr := B42Ln.irr_of_isIrrSec hHyp.2.2
   have hodd : Odd (Nat.card (Subgroup.center ↥L)) :=
     Setup.Family.odd_card_center_of_irreducible hV' hirr
   exact ⟨hodd, exists_cover_of_model hHyp.2.1.1 hodd hf hmodel⟩

@@ -9,31 +9,6 @@ namespace CFSG.StandardType
 
 open CFSG CFSG.Assembly
 
-private theorem ggQ2k1_normal_eq_top_or_le_center {Q : Type*} [Group Q]
-    (hQ : CFSG.Assembly.IsQuasisimple Q)
-    {N : Subgroup Q} (hN : N.Normal) : N = ⊤ ∨ N ≤ Subgroup.center Q := by
-  obtain ⟨hp, hs⟩ := hQ
-  have := hN.map (QuotientGroup.mk' (Subgroup.center Q)) (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
-    (N.map (QuotientGroup.mk' (Subgroup.center Q))) with h | h
-  · right
-    rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-  · left
-    have hsup : N ⊔ Subgroup.center Q = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (Subgroup.center Q)) N
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hZ : ⁅Subgroup.center Q, Subgroup.center Q⁆ = ⊥ :=
-      Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (Subgroup.center_le_centralizer _)
-    have hmap : (⊤ : Subgroup Q).map (QuotientGroup.mk' N) =
-        (Subgroup.center Q).map (QuotientGroup.mk' N) := by
-      rw [← hsup, Subgroup.map_sup, QuotientGroup.map_mk'_self, bot_sup_eq]
-    have hcomm : commutator Q ≤ N := by
-      rw [_root_.commutator_def, ← QuotientGroup.ker_mk' N, ← Subgroup.map_eq_bot_iff,
-        Subgroup.map_commutator, hmap, ← Subgroup.map_commutator, hZ, Subgroup.map_bot]
-    rw [hp] at hcomm
-    exact eq_top_iff.mpr hcomm
-
 private theorem ggQ2k1_core_conj {G : Type} [Group G] {p : ℕ} {K : Subgroup G} {g z : G}
     (hg : g ∈ K) (hz : z ∈ LargeEvenPPrimeCoreOf p K) :
     g * z * g⁻¹ ∈ LargeEvenPPrimeCoreOf p K := by
@@ -56,7 +31,7 @@ theorem ggQ2_K1_of_I1 {G : Type} [Group G] [Finite G] (hLB : GGLBalanceInput)
   have hJq : CFSG.Assembly.IsQuasisimple ↥J := hStdSub.1.2.2.2.2.2.1.2.2
   have hJJ : ⁅J, J⁆ = J := commutator_self_eq_of_isQuasisimple hJq
   have hBsL : Bs ≤ Subgroup.normalizer (L : Set G) :=
-    GGDichotomy.le_normalizer_of_innerDiagOn hIDAll.1
+    ggInnerDiagOn_le_normalizer hIDAll.1
   have hcomm : ∀ a ∈ Bs, ∀ b ∈ Bs, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hBsabel.1.is_comm.comm (⟨a, ha⟩ : ↥Bs) ⟨b, hb⟩)
   have hBsJ : Bs ≤ Subgroup.normalizer (J : Set G) :=
@@ -93,7 +68,7 @@ theorem ggQ2_K1_of_I1 {G : Type} [Group G] [Finite G] (hLB : GGLBalanceInput)
       refine ⟨?_, ?_⟩
       · exact J.mul_mem (J.mul_mem g.2 hn.1) (J.inv_mem g.2)
       · exact ggQ2k1_core_conj (hJK g.2) hn.2
-    rcases ggQ2k1_normal_eq_top_or_le_center hJq hNnorm with htop | hle
+    rcases LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups_assembly hJq hNnorm with htop | hle
     · exfalso
       have hJO : J ≤ LargeEvenPPrimeCoreOf p K := fun j hj => by
         have hmem : (⟨j, hj⟩ : ↥J) ∈ (J ⊓ LargeEvenPPrimeCoreOf p K).subgroupOf J := by

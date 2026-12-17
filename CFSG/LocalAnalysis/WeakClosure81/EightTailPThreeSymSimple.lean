@@ -63,7 +63,7 @@ theorem false_of_isSimpleGroup_center_quot_symGp {Y : Type} [Group Y] [Finite Y]
     False := by
   let Z := Subgroup.center Y
   let O := fusionOddCore Y
-  have hZO : Z ≤ O := CFSG.EvenSporadicStandard.Fin76b.le_fusionOddCore hodd
+  have hZO : Z ≤ O := EvenSporadicStandard.M23Std.le_fusionOddCore_of_odd hodd
   have : (O.map (QuotientGroup.mk' Z)).Normal :=
     Subgroup.Normal.map inferInstance (QuotientGroup.mk' Z) (QuotientGroup.mk'_surjective Z)
   rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (O.map (QuotientGroup.mk' Z)) with hbot | htop

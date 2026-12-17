@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.SmithB42LnBase
 public import CFSG.Quasithin.Background.SmithB51LnChief
 public import CFSG.Quasithin.Background.G64Realize
 public import CFSG.Quasithin.Background.B3Q
+import CFSG.Shared.Quasithin.Background.B4HypCore
 
 public section
 

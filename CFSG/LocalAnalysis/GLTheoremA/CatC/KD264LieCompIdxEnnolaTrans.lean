@@ -31,7 +31,7 @@ theorem compIdxEnnolaAt_of_mulEquiv {p : ℕ} {d : TauCeti.LieTypeIndex} {S S' :
     rw [← hconj, h1, map_one]
   set K : Subgroup S := K'.map (e.symm : S' →* S) with hK
   have hfix : (fixSubgroup b).map (e.symm : S' →* S) = fixSubgroup α := by
-    rw [← hconj, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_congr e α,
+    rw [← hconj, GLTheoremB.MovingAround.Inputs256k.fixSubgroup_congr_k e α,
       Subgroup.map_map]
     simp
   have hKcomp : IsComponentOf K (fixSubgroup α) := by

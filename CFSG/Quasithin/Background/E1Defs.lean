@@ -152,3 +152,77 @@ end Families
 end E1
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.E6.E68Proof
+variable {A : Type} {B : Type} [Group A] [Group B]
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec4.RonanK429H.comap_pCore_two_le (ρ : A →* B) (hρ2 : IsPGroup 2 ρ.ker) :
+    (CFSG.pCore 2 B).comap ρ ≤ CFSG.pCore 2 A := by
+  refine le_sSup ⟨inferInstance, ?_⟩
+  intro a
+  obtain ⟨j, hj⟩ := (CFSG.pCore_isPGroup (p := 2) (G := B)) ⟨ρ a, a.2⟩
+  have hker : (a : A) ^ 2 ^ j ∈ ρ.ker := by
+    rw [MonoidHom.mem_ker, map_pow]
+    simpa using congrArg Subtype.val hj
+  obtain ⟨i, hi⟩ := hρ2 ⟨_, hker⟩
+  refine ⟨j + i, Subtype.ext ?_⟩
+  have := congrArg Subtype.val hi
+  simp only [SubmonoidClass.mk_pow, Subgroup.coe_one] at this
+  simp [pow_add, pow_mul, this]
+
+end CFSG.Quasithin.E6.E68Proof
+
+namespace CFSG.LocalAnalysis.RankThreeUC.Section5.OddActorSylowFactorization
+open scoped Pointwise
+variable {X : Type} [Group X] [Finite X]
+
+omit [Finite X] in
+public theorem pCore_quot_bot : CFSG.pCore 2 (X ⧸ CFSG.pCore 2 X) = ⊥ := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  set N := CFSG.pCore 2 X
+  have : N.Normal := CFSG.pCore_normal
+  set K := CFSG.pCore 2 (X ⧸ N)
+  have : K.Normal := CFSG.pCore_normal
+  have hK : IsPGroup 2 K := CFSG.pCore_isPGroup
+  have hN : IsPGroup 2 N := CFSG.pCore_isPGroup
+  have hc : IsPGroup 2 (K.comap (QuotientGroup.mk' N)) := by
+    exact hK.comap_of_ker_isPGroup (QuotientGroup.mk' N) (by rwa [QuotientGroup.ker_mk'])
+  have hle : K.comap (QuotientGroup.mk' N) ≤ N := le_sSup ⟨inferInstance, hc⟩
+  rw [eq_bot_iff]
+  intro y hy
+  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective y
+  have : x ∈ N := hle hy
+  simpa using (QuotientGroup.eq_one_iff x).mpr this
+
+end CFSG.LocalAnalysis.RankThreeUC.Section5.OddActorSylowFactorization
+
+namespace CFSG.Quasithin.Ch3E213M.P3
+
+public theorem card_quotient_pCore_eq {I L : Type*} [Group I] [Group L] {ψ : I →* L}
+    (hψ : Function.Surjective ψ) (hker : ψ.ker = CFSG.pCore 2 I) :
+    Nat.card (I ⧸ CFSG.pCore 2 I) = Nat.card L :=
+  Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hker.symm).trans
+    (QuotientGroup.quotientKerEquivOfSurjective ψ hψ)).toEquiv
+
+end CFSG.Quasithin.Ch3E213M.P3
+
+namespace CFSG.Quasithin.H13.U3.GC137
+open CFSG.Quasithin
+variable {G : Type} [Group G]
+
+public theorem card_quot_of_surj {L : Subgroup G} {K : Type*} [Group K] (α : ↥L →* K)
+    (hs : Function.Surjective α) (hk : α.ker = CFSG.pCore 2 ↥L) :
+    Nat.card (↥L ⧸ CFSG.pCore 2 ↥L) = Nat.card K :=
+  Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hk.symm).trans
+    (QuotientGroup.quotientKerEquivOfSurjective α hs)).toEquiv
+
+end CFSG.Quasithin.H13.U3.GC137
+
+namespace CFSG.LocalAnalysis.WeakClosure81.OddCoreLiftF
+open CFSG.Open
+open Subgroup
+open scoped Pointwise
+
+end CFSG.LocalAnalysis.WeakClosure81.OddCoreLiftF

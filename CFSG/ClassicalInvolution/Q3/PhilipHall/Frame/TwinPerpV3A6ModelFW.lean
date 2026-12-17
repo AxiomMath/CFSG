@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6ModelSmall
 public import Certificates.Certificate517505
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -26,7 +27,7 @@ theorem card_le_length_of_tables {K : Subgroup AE6Om} {C : List Table}
     have hgh' : f g = f h := congrArg Subtype.val hgh
     have hh := hfR h
     rw [← hgh'] at hh
-    exact Subtype.ext (Subtype.ext (rep_unique (hfR g) hh))
+    exact Subtype.ext (Subtype.ext (EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (hfR g) hh))
   calc Nat.card K ≤ Nat.card C.toFinset := Nat.card_le_card_of_injective _ hinj
     _ = C.toFinset.card := by rw [Nat.card_eq_fintype_card, Fintype.card_coe]
     _ ≤ C.length := List.toFinset_card_le C
@@ -125,21 +126,21 @@ theorem card_W0 : Nat.card ae6ModelW = 64 := by
 
 theorem memT_W0 {T : Table} {t : Equiv.Perm (Fin 360)} (hT : Rep 360 T t)
     (ht : t ∈ (wQ ()).originalSubgroup) : memT 360 (allTables (wQ ())) T = true :=
-  (memT_iff (forall₂_allTables degree_lt (wQ ())) hT).mpr
+  (memT_iff (forall₂_allTables n360_lt (wQ ())) hT).mpr
     (List.mem_reverse.mpr ((mem_enumeration_iff (wQ ()) wQ_valid t).mpr ht))
 
 theorem W0_comm : ∀ x ∈ ae6ModelW, ∀ y ∈ ae6ModelW, x * y = y * x := by
   intro x hx y hy
-  obtain ⟨X, hX, hXr⟩ := exists_allTables degree_lt wQ_valid (mem_W0_iff.mp hx)
-  obtain ⟨Y, hY, hYr⟩ := exists_allTables degree_lt wQ_valid (mem_W0_iff.mp hy)
+  obtain ⟨X, hX, hXr⟩ := exists_allTables n360_lt wQ_valid (mem_W0_iff.mp hx)
+  obtain ⟨Y, hY, hYr⟩ := exists_allTables n360_lt wQ_valid (mem_W0_iff.mp hy)
   apply Subtype.ext
   simp only [Subgroup.coe_mul]
-  exact (commT_iff_commute hXr hYr).mp (fw_comm X hX Y hY)
+  exact (OddStandard.commT_iff hXr hYr).mp (fw_comm X hX Y hY)
 
 theorem W0_le_sylow : ae6ModelW ≤ (sQ ()).originalSubgroup.subgroupOf omegaT := by
   intro y hy
-  obtain ⟨Y, hY, hYr⟩ := exists_allTables degree_lt wQ_valid (mem_W0_iff.mp hy)
-  exact Subgroup.mem_subgroupOf.mpr (mem_of_memT_allTables degree_lt sQ_valid hYr (fw_inS Y hY))
+  obtain ⟨Y, hY, hYr⟩ := exists_allTables n360_lt wQ_valid (mem_W0_iff.mp hy)
+  exact Subgroup.mem_subgroupOf.mpr (mem_of_memT_allTables n360_lt sQ_valid hYr (fw_inS Y hY))
 
 theorem twinPair_mem_omegaT {p : Equiv.Perm (Fin 360) × Equiv.Perm (Fin 360)}
     (hp : p ∈ twinPairs ()) :
@@ -163,12 +164,12 @@ theorem twin_le_normalizer_W0 {J : Subgroup AE6Om} (hJ : J ∈ ae6ModelTwins) :
       s * h * s⁻¹ ∈ ae6ModelW := by
     intro s hs h hh
     have hs' := (mem_closure_pair_iff hq).mp ((hpe s).mp hs)
-    obtain ⟨T, hT, hTr⟩ := exists_allTables degree_lt wQ_valid (mem_W0_iff.mp hh)
+    obtain ⟨T, hT, hTr⟩ := exists_allTables n360_lt wQ_valid (mem_W0_iff.mp hh)
     have h1 := fw_norm p hp _ hs' T hT
-    have hrep := rep_conjT (rep_toTable degree_lt (s : Equiv.Perm (Fin 360)))
-      (rep_toTable degree_lt (s : Equiv.Perm (Fin 360))⁻¹) hTr
+    have hrep := rep_conjT (rep_toTable n360_lt (s : Equiv.Perm (Fin 360)))
+      (rep_toTable n360_lt (s : Equiv.Perm (Fin 360))⁻¹) hTr
     rw [mem_W0_iff]
-    have := mem_of_memT_allTables degree_lt wQ_valid hrep h1
+    have := mem_of_memT_allTables n360_lt wQ_valid hrep h1
     simpa using this
   intro s hs
   rw [Subgroup.mem_normalizer_iff]
@@ -182,7 +183,7 @@ theorem card_twin_inf_W0 {J : Subgroup AE6Om} (hJ : J ∈ ae6ModelTwins) :
   obtain ⟨g, hg, rfl⟩ := hJ
   obtain ⟨p, hp, hpe⟩ := twin_eq hg
   have hq := q8Rel_twinPair hp
-  have hn := degree_lt
+  have hn := n360_lt
   obtain ⟨x, hx, hxW, hx2, hx4, hxs⟩ := fw_meet p hp
   have hxo : x ∈ omegaT := twinPair_mem_omegaT hp ((mem_closure_pair_iff hq).mpr hx)
   set xA : AE6Om := ⟨x, hxo⟩ with hxA
@@ -218,7 +219,7 @@ theorem card_twin_inf_W0 {J : Subgroup AE6Om} (hJ : J ∈ ae6ModelTwins) :
     rw [(sqOneT_iff hn (rep_toTable hn x)).mpr h] at hx2
     exact Bool.noConfusion hx2
   have h4 : x ^ 2 ^ (1 + 1) = 1 := by
-    rw [tblEq_iff_eq (rep_toTable hn _) (Rep.idT hn)] at hx4
+    rw [KS.Tbl.tblEq_iff_eq (rep_toTable hn _) (Rep.idT hn)] at hx4
     calc x ^ 2 ^ (1 + 1) = x * x * x * x := by norm_num [pow_succ]
       _ = 1 := hx4
   exact orderOf_eq_prime_pow h2 h4
@@ -284,7 +285,7 @@ theorem exists_frame_elt {p : Equiv.Perm (Fin 360) × Equiv.Perm (Fin 360)}
 theorem admissible_conj (W₁ : Subgroup AE6Om) (hW : AE6Admissible W₁) :
     ∃ c ∈ Subgroup.centralizer ({ae6ModelZ} : Set AE6Om), conjSub c ae6ModelW = W₁ := by
   obtain ⟨hcomm, hcard, htw⟩ := hW
-  have hn := degree_lt
+  have hn := n360_lt
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hK : ae6ModelK ∈ ae6ModelTwins := ⟨1, Subgroup.one_mem _, conjSub_one _⟩
   have hz : ae6ModelZ ∈ W₁ := by
@@ -341,7 +342,7 @@ theorem admissible_conj (W₁ : Subgroup AE6Om) (hW : AE6Admissible W₁) :
     rw [hW₂, ← conjSub_inv_conjSub a ((Subgroup.closure
       ({p.1, p.2} : Set (Equiv.Perm (Fin 360)))).subgroupOf omegaT), ← hinf, hcc,
       (htw _ haT).2]
-  have hlen : (twinPairs ()).length = 4 := sm_k0.2.2
+  have hlen : (twinPairs ()).length = 4 := CertificateChecks.KernelAE6Sm.k0_fact.2.2
   have hpk : ∀ k < 4, (twinPairs ()).getD k (1, 1) ∈ twinPairs () := fun k hk => by
     rw [List.getD_eq_getElem _ _ (by rw [hlen]; exact hk)]
     exact List.getElem_mem _
@@ -373,7 +374,7 @@ theorem admissible_conj (W₁ : Subgroup AE6Om) (hW : AE6Admissible W₁) :
     rw [Subgroup.mem_centralizer_iff] at hgC
     have hc : ∀ t ∈ ({t0, t1, t2, t3} : Set AE6Om),
         commT 360 T (toTable (t : Equiv.Perm (Fin 360))) = true := fun t ht => by
-      rw [commT_iff_commute hTr (rep_toTable hn _)]
+      rw [OddStandard.commT_iff hTr (rep_toTable hn _)]
       have := congrArg Subtype.val (hgC t ht)
       simp only [Subgroup.coe_mul] at this
       exact this.symm
@@ -406,7 +407,7 @@ theorem admissible_conj (W₁ : Subgroup AE6Om) (hW : AE6Admissible W₁) :
           t * y = y * t := fun t h => by
         apply Subtype.ext
         simp only [Subgroup.coe_mul]
-        exact ((commT_iff_commute hYr (rep_toTable hn _)).mp h).symm
+        exact ((OddStandard.commT_iff hYr (rep_toTable hn _)).mp h).symm
       rw [Subgroup.mem_centralizer_iff]
       rintro t (rfl | rfl | rfl | rfl)
       · exact hc _ c0

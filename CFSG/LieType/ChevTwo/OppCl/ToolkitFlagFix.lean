@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LieType.ChevTwo.OppCl.ToolkitBase
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_3
 
 public section
 
@@ -27,12 +29,12 @@ theorem fixFlag_inv (ρ : H →* Module.End F V) (r : Equiv.Perm V) (hr : r ∈ 
     intro g hg
     obtain ⟨x', hx', hx'eq⟩ := h2 g hg
     have h := hx'eq (r v)
-    rw [perm_inv_apply r v] at h
+    rw [sylInvApply r v] at h
     have key : ρ g (r v) = r (ρ x' v) := by
       have h' : r (r⁻¹ (ρ g (r v))) = r (ρ x' v) := congrArg r h
-      rwa [perm_apply_inv r] at h'
+      rwa [sylApplyInv r] at h'
     have hsub : ρ g (r v) - r v = r (ρ x' v - v) := by
-      rw [semilin_map_sub hr, key]
+      rw [FormsCases.semilin_sub hr, key]
     rw [hsub]
     exact ih _ (hv x' hx')
 

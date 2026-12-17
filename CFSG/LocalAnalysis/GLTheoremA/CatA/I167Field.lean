@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I167Defs
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I167FieldBridge
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I167Step0
+import CFSG.Shared.LocalAnalysis.GLTheoremA.S12.Inputs123
 
 public section
 
@@ -47,7 +48,7 @@ theorem type167_of_fieldOn {B X D J : Subgroup Ω} (hp : p.Prime) (hp2 : p ≠ 2
     refine Or.inl ⟨rfl, n, hodd, hcat, Or.inr ?_⟩
     have hr : FldRange .PSL n 1 := ⟨le_rfl, Or.inl ⟨rfl, Or.inl hn5⟩⟩
     have hm := fld_lieModel_of_fieldOn hp hp2 hchev hSc hxp hfield hJx hr
-      (fld_lieModel_of_isLnA hn5 hcat)
+      (exists_label_isLnA_aux1 hn5 hcat)
     simpa using fld_catalogIs_isLnA_of_lieModel (fld_range_mul hp.two_le hr) hm
   ·
     refine Or.inr (Or.inl ⟨rfl, n, heven, hcat, Or.inr ?_⟩)

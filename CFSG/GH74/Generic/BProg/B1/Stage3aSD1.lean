@@ -5,6 +5,7 @@ public import CFSG.GH74.GLS.C3.Layer1.St1RigStep
 public import CFSG.GH74.GLS.C3.Layer1.Th2Pump
 import CFSG.GH74.Generic.S3.PumpLift
 public import CFSG.GH74.Generic.BProg.Assembly
+import CFSG.Walter.W67.W1Prop24B
 
 public section
 
@@ -31,7 +32,7 @@ omit [Finite G] in
 theorem centralizer_le_centralizerSection (K : Subgroup G) :
     centralizer (K : Set G) ≤ centralizerSection K (pPrimeCoreOf 2 K) := fun _ hc =>
   C3.Layer1.Back.mem_centralizerSection_of_centralizes
-    (fun k hk => (Subgroup.mem_centralizer_iff.1 hc k hk).symm) (TwoThin.pPrimeCoreOf_le K)
+    (fun k hk => (Subgroup.mem_centralizer_iff.1 hc k hk).symm) (Stage2.Bender.Thm2.L128.pPrimeCoreOf_le K)
 
 theorem S3PairData.x2 (h : S3PairData G x K) : orderOf x = 2 := h.hJ.1.1.1
 
@@ -60,24 +61,19 @@ theorem S3PairData.center_le (h : S3PairData G x K) : center ↥K ≤ pPrimeCore
     exact congrArg QuotientGroup.mk (Subgroup.mem_center_iff.1 hz g))
   exact (QuotientGroup.eq_one_iff z).1 h1
 
-theorem odd_card_pPrimeCore_two' (X : Type*) [Group X] [Finite X] :
-    Odd (Nat.card (CFSG.pPrimeCore 2 X)) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact Nat.coprime_two_left.mp (CFSG.pPrimeCore_coprime_card (p := 2) (G := X))
-
 theorem S3PairData.odd_center (h : S3PairData G x K) : Odd (Nat.card (center ↥K)) :=
-  (odd_card_pPrimeCore_two' ↥K).of_dvd_nat (Subgroup.card_dvd_of_le h.center_le)
+  (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥K).of_dvd_nat (Subgroup.card_dvd_of_le h.center_le)
 
 theorem S3PairData.two_dvd_card (h : S3PairData G x K) : 2 ∣ Nat.card ↥K := by
   have : IsSimpleGroup (↥K ⧸ pPrimeCore 2 ↥K) := h.simple_hat
   have hev : Even (Nat.card (↥K ⧸ pPrimeCore 2 ↥K)) :=
-    even_card_of_nonabelian_simple (S45.exists_noncomm_of_isQuasisimple h.hatQ)
+    even_card_of_nonabelian_simple (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm h.hatQ)
   exact (even_iff_two_dvd.1 hev).trans (Subgroup.card_quotient_dvd_card _)
 
 theorem S3PairData.pPrimeCore_eq_center (h : S3PairData G x K) : pPrimeCore 2 ↥K = center ↥K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   refine le_antisymm ?_ h.center_le
-  rcases quasisimple_normal_subgroups h.hq (CFSG.pPrimeCore_normal (p := 2) (G := ↥K)) with
+  rcases LocalCores.quasisimple_normal_subgroups h.hq (CFSG.pPrimeCore_normal (p := 2) (G := ↥K)) with
     htop | hle
   · exfalso
     have h1 := CFSG.pPrimeCore_coprime_card (p := 2) (G := ↥K)
@@ -133,7 +129,7 @@ theorem S3PairData.isCompIn_of_comm (h : S3PairData G x K) {y : G} (hy : y ∈ C
         exact inf_le_left
       rw [this]
       exact Subgroup.IsSubnormal.top
-    exact isPCompIn_of_subnormal_block (le_inf le_rfl hKy) hsub h.hq
+    exact S45.diag_isPCompIn (le_inf le_rfl hKy) hsub h.hq
   have hΛK : K = Λ := hΛ.uniq K hKpcK
   rcases hcases with ⟨-, hbar⟩ | ⟨hxn, -⟩
   swap

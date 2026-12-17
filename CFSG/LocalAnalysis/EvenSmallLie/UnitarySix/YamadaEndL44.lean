@@ -120,9 +120,9 @@ theorem rootSL_sup_rootSL_eq_range (k : Fin 3) :
       fin_cases i <;> fin_cases j
       · exact absurd rfl h
       · rw [blockSL2_transvection_zero_one F k h c]
-        exact mem_sup_right (subset_closure ⟨_, c, rfl⟩)
+        exact Subgroup.mem_sup_right (subset_closure ⟨_, c, rfl⟩)
       · rw [blockSL2_transvection_one_zero F k h c]
-        exact mem_sup_left (subset_closure ⟨_, c, rfl⟩)
+        exact Subgroup.mem_sup_left (subset_closure ⟨_, c, rfl⟩)
       · exact absurd rfl h
     | hmul A B hA hB =>
       rw [map_mul]
@@ -236,8 +236,8 @@ theorem pstd_inf_conjR_b :
           hd, hl 0 1 (by decide), hl 0 2 (by decide), hl 0 3 (by decide),
           hl 1 2 (by decide), hl 1 3 (by decide), hl 2 3 (by decide)]
     rw [key]
-    exact mul_mem (mem_sup_left (subset_closure ⟨_, _, rfl⟩))
-      (mem_sup_right (subset_closure ⟨_, _, rfl⟩))
+    exact mul_mem (Subgroup.mem_sup_left (subset_closure ⟨_, _, rfl⟩))
+      (Subgroup.mem_sup_right (subset_closure ⟨_, _, rfl⟩))
   · calc rootSL F 1 0 = conjR (rootSL F 3 2) g :=
           (conjR_rootSL_of_coe_eq_permMatrix F hg 3 2).symm
       _ ≤ conjR (pstd F) g := conjR_mono (rootSL_le_pstd F (by decide)) g
@@ -368,5 +368,22 @@ theorem map_sigmaSL_range_zero :
   rw [← rootSL_sup_rootSL_eq_range, ← rootSL_sup_rootSL_eq_range, Subgroup.map_sup,
     map_sigmaSL_rootSL, map_sigmaSL_rootSL]
   rfl
+
+end CFSG.EvenSmallLie.UnitarySix.YamadaEnd
+
+end
+
+namespace CFSG.EvenSmallLie.UnitarySix.YamadaEnd
+open Subgroup
+open CFSG.ClassicalInvolution.WeakCT
+open scoped MatrixGroups
+
+public theorem sY_mem_msigma (F : Type) [Field F] [Finite F] [CharP F 2] :
+    sY F 0 * sY F 2 ∈ msigma F ∧ sY F 1 ∈ msigma F := by
+  refine ⟨?_, ?_⟩
+  · change sigmaSL F (sY F 0 * sY F 2) = sY F 0 * sY F 2
+    rw [map_mul, sigmaSL_sY_zero, sigmaSL_sY_two]
+    exact (blockSL2_comm 3 0 2 (by decide) _ _).symm
+  · exact sigmaSL_sY_one F
 
 end CFSG.EvenSmallLie.UnitarySix.YamadaEnd

@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.IVK.Lifted32.Classes
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec7.LeafIVK31b
 public import CFSG.LinearAlgebra.SL2MinimalFaithfulMatrix
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
 
 public section
 
@@ -143,19 +146,6 @@ theorem bar_centralizer_le {K : Subgroup G} (haC : a ∈ Cen z) (ha2 : a * a = 1
   exact Pull.mem_barOf hko hkoC
 
 
-theorem sixteen_dvd {r : ℕ} (hr : Odd r) : 16 ∣ r ^ 2 * ((r ^ 2) ^ 2 - 1) := by
-  have h2 : r % 2 = 1 := Nat.odd_iff.1 hr
-  have h16 : ∀ k : ℕ, k < 16 → k % 2 = 1 → k ^ 4 % 16 = 1 := by decide
-  have hmod : (r ^ 2) ^ 2 % 16 = 1 := by
-    have e : (r ^ 2) ^ 2 = r ^ 4 := by ring
-    rw [e, Nat.pow_mod]
-    exact h16 (r % 16) (Nat.mod_lt _ (by norm_num)) (by omega)
-  have hpos : 1 ≤ (r ^ 2) ^ 2 := Nat.one_le_pow _ _ (Nat.one_le_pow _ _ hr.pos)
-  have : 16 ∣ (r ^ 2) ^ 2 - 1 := (Nat.modEq_iff_dvd' hpos).1 (by
-    unfold Nat.ModEq
-    rw [hmod])
-  exact Dvd.dvd.mul_left this _
-
 theorem sixteen_dvd_card_sl2 {F : Type} [Field F] [Finite F] {r : ℕ} (hr : Odd r)
     (hF : Nat.card F = r ^ 2) : 16 ∣ Nat.card (CFSG.Assembly.LowTwoRank.StatedSL 2 F) := by
   rw [← Nat.card_congr (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 F).toEquiv,
@@ -215,7 +205,7 @@ theorem l53_ZW (hII : II4_4_4_center) (_h2A7 : IVK.Lifted.II4_2A7)
   have hSC : S ≤ Cen z := hS.le
   have hK₁ : IsPCompIn 2 (Cen z) K₁ := hstd.comp_isPCompIn (Or.inl rfl)
   have haS : a ∈ S := hctr.elt.mem
-  have ha2 : a * a = 1 := Cls.mul_self_of_orderOf_two hctr.elt.inv
+  have ha2 : a * a = 1 := mul_self_eq_one_of_orderOf_eq_two hctr.elt.inv
   have haK₁ : a ∈ normalizer (K₁ : Set G) := hctr.elt.f₁.1
   have hwS : w ∈ S := (Subgroup.mem_inf.1 hwW).1
   have hwC : w ∈ Cen z := hSC hwS

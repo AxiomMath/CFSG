@@ -37,7 +37,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L122AProved
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238BridgeAlt57Sp4
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.LiftSaturate
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.Open.SplitBNPair
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.B15P4LayerDict
@@ -47,8 +46,6 @@ public import CFSG.Quasithin.Background.B69Cent
 public import CFSG.Quasithin.Background.B69Main
 public import CFSG.Quasithin.Background.B69Stab
 public import CFSG.Quasithin.Background.C4Statement
-public import CFSG.Quasithin.Background.D2
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.E4Solv
 public import CFSG.Quasithin.Background.FFC7G
@@ -111,15 +108,23 @@ public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.RankThree.PartTwo.Sec8.Statements
 public import CFSG.Sporadic.Fi24.Faithful
 public import CFSG.Sporadic.Fi24.SepSpec
-public import CFSG.Sporadic.HN.CertificateBase
-public import CFSG.Sporadic.ON.SimpleBase
 public import CFSG.Sporadic.Recognition.LyonsSimsCover
 public import CFSG.Sporadic.Schreier.J4SCommGenBase1
 public import CFSG.Sporadic.Schreier.J4SNoCompCover
 public import CFSG.Sporadic.Schreier.TitsOther
 public import CFSG.StronglyEmbedded.TheoremSE.BenderLowRank
 public import CFSG.Walter.W67.W2Lemma26A
-public import Certificates.Certificate1016Base
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -143,7 +148,7 @@ theorem covQB_comm_mem {G : Type} [Group G] [Finite G] {Lz : Subgroup G} {y : G}
     l * ⟨y, hyL⟩ * l⁻¹ * ⟨y, hyL⟩⁻¹ ∈ CFSG.pCore 2 ↥Lz := by
   have : (CFSG.pCore 2 ↥Lz).Normal := CFSG.pCore_normal
   have hx : (⟨y, hyL⟩ : ↥Lz)⁻¹ * l⁻¹ * ⟨y, hyL⟩ * l ∈ CFSG.pCore 2 ↥Lz := by
-    rw [mem_pCore_iff_kz2]
+    rw [szN4_mem_pCore_iff]
     simpa using hcomm (l : G) l.2
   have h2 : (l * ⟨y, hyL⟩) * ((⟨y, hyL⟩ : ↥Lz)⁻¹ * l⁻¹ * ⟨y, hyL⟩ * l)⁻¹ * (l * ⟨y, hyL⟩)⁻¹ ∈
       CFSG.pCore 2 ↥Lz :=
@@ -230,7 +235,7 @@ theorem cov_Q_B {G : Type} [Group G] [Finite G] {T Kz Lz : Subgroup G} {y : G}
             ↥(CFSG.Quasithin.modO2Image Kz Lz) ⧸ CFSG.pCore 2 ↥(CFSG.Quasithin.modO2Image Kz Lz)) ∈
           Subgroup.center
             (↥(CFSG.Quasithin.modO2Image Kz Lz) ⧸ CFSG.pCore 2 ↥(CFSG.Quasithin.modO2Image Kz Lz)) := by
-  refine ⟨kzBq_commutator_kz3 hLK hLzperf, covQB_S_le_normalizer hTLz hLK, ?_, ?_⟩
+  refine ⟨Vol2.Ch11.SecS.modO2Image_perfect hLK hLzperf, covQB_S_le_normalizer hTLz hLK, ?_, ?_⟩
   · obtain ⟨e⟩ := modO2_quot_iso_kz3 (Gz := Kz) hLK
     exact IsHat.of_mulEquiv e hLzq
   · have hmem : (QuotientGroup.mk' (CFSG.pCore 2 ↥Kz) ⟨y, hLK hyL⟩ : ↥Kz ⧸ CFSG.pCore 2 ↥Kz) ∈

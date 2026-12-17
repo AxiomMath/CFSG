@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecBInner3
 public import CFSG.Quasithin.Vol2.Ch10SecCCard
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -37,35 +39,25 @@ theorem realizesVia_transport {V W : Type*} [CommGroup V] [CommGroup W] {D : FFM
 
 variable {G : Type} [Group G]
 
-theorem le_normalizer_of_conj_mem {L Y : Subgroup G}
-    (h : ∀ l ∈ L, ∀ y ∈ Y, l * y * l⁻¹ ∈ Y) : L ≤ Subgroup.normalizer (Y : Set G) := by
-  intro l hl
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨fun hy => h l hl y hy, fun hy => ?_⟩
-  have h1 := h l⁻¹ (L.inv_mem hl) _ hy
-  have e : l⁻¹ * (l * y * l⁻¹) * l⁻¹⁻¹ = y := by group
-  rwa [e] at h1
-
 theorem exists_autOnEquiv {L Y W : Subgroup G} (hY : L ≤ Subgroup.normalizer (Y : Set G))
     (hW : L ≤ Subgroup.normalizer (W : Set G))
     (h : ∀ l ∈ L, l ∈ Subgroup.centralizer (Y : Set G) ↔ l ∈ Subgroup.centralizer (W : Set G)) :
     ∃ ψ : ↥(autOn L Y) ≃* ↥(autOn L W), ∀ (l : G) (hl : l ∈ L),
-      ψ ⟨conjAct Y ⟨l, hY hl⟩, SecB.mem_autOn_iff.mpr ⟨⟨l, hY hl⟩, hl, rfl⟩⟩ =
-        ⟨conjAct W ⟨l, hW hl⟩, SecB.mem_autOn_iff.mpr ⟨⟨l, hW hl⟩, hl, rfl⟩⟩ := by
+      ψ ⟨conjAct Y ⟨l, hY hl⟩, SecA.mem_autOn_iff'.mpr ⟨⟨l, hY hl⟩, hl, rfl⟩⟩ =
+        ⟨conjAct W ⟨l, hW hl⟩, SecA.mem_autOn_iff'.mpr ⟨⟨l, hW hl⟩, hl, rfl⟩⟩ := by
   let fY : ↥L →* ↥(autOn L Y) :=
     ((conjAct Y).comp (Subgroup.inclusion hY)).codRestrict (autOn L Y) fun l =>
-      SecB.mem_autOn_iff.mpr ⟨⟨l, hY l.2⟩, l.2, rfl⟩
+      SecA.mem_autOn_iff'.mpr ⟨⟨l, hY l.2⟩, l.2, rfl⟩
   let fW : ↥L →* ↥(autOn L W) :=
     ((conjAct W).comp (Subgroup.inclusion hW)).codRestrict (autOn L W) fun l =>
-      SecB.mem_autOn_iff.mpr ⟨⟨l, hW l.2⟩, l.2, rfl⟩
+      SecA.mem_autOn_iff'.mpr ⟨⟨l, hW l.2⟩, l.2, rfl⟩
   have hsY : Function.Surjective fY := by
     rintro ⟨a, ha⟩
-    obtain ⟨x, hxL, rfl⟩ := SecB.mem_autOn_iff.mp ha
+    obtain ⟨x, hxL, rfl⟩ := SecA.mem_autOn_iff'.mp ha
     exact ⟨⟨x, hxL⟩, rfl⟩
   have hsW : Function.Surjective fW := by
     rintro ⟨a, ha⟩
-    obtain ⟨x, hxL, rfl⟩ := SecB.mem_autOn_iff.mp ha
+    obtain ⟨x, hxL, rfl⟩ := SecA.mem_autOn_iff'.mp ha
     exact ⟨⟨x, hxL⟩, rfl⟩
   have hk : fY.ker = fW.ker := by
     ext l
@@ -77,28 +69,12 @@ theorem exists_autOnEquiv {L Y W : Subgroup G} (hY : L ≤ Subgroup.normalizer (
     (QuotientGroup.quotientMulEquivOfEq hk)).trans
     (QuotientGroup.quotientKerEquivOfSurjective _ hsW), fun l hl => ?_⟩
   have e1 : (QuotientGroup.quotientKerEquivOfSurjective _ hsY).symm
-      ⟨conjAct Y ⟨l, hY hl⟩, SecB.mem_autOn_iff.mpr ⟨⟨l, hY hl⟩, hl, rfl⟩⟩ =
+      ⟨conjAct Y ⟨l, hY hl⟩, SecA.mem_autOn_iff'.mpr ⟨⟨l, hY hl⟩, hl, rfl⟩⟩ =
       QuotientGroup.mk ⟨l, hl⟩ := by
     rw [MulEquiv.symm_apply_eq]
     rfl
   rw [MulEquiv.trans_apply, MulEquiv.trans_apply, e1]
   rfl
-
-theorem le_normalizer_of_comm {X A B : Subgroup G} (hX : ∀ a ∈ X, ∀ b ∈ X, a * b = b * a)
-    (hA : A ≤ X) (hB : B ≤ X) : B ≤ Subgroup.normalizer (A : Set G) := by
-  refine le_trans ?_ (Subgroup.centralizer_le_normalizer _)
-  intro b hb
-  rw [Subgroup.mem_centralizer_iff]
-  intro a ha
-  exact hX a (hA ha) b (hB hb)
-
-theorem zpow_eq_one_or_self {z : G} (hz2 : z ^ 2 = 1) (k : ℤ) : z ^ k = 1 ∨ z ^ k = z := by
-  have h2 : z ^ (2 : ℤ) = 1 := by rw [zpow_two, ← pow_two, hz2]
-  obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [zpow_mul, h2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
 
 theorem mem_sup_zpowers {W : Subgroup G} {z y : G}
     (hN : Subgroup.zpowers z ≤ Subgroup.normalizer (W : Set G)) (hz2 : z ^ 2 = 1)
@@ -110,7 +86,7 @@ theorem mem_sup_zpowers {W : Subgroup G} {z y : G}
   refine ⟨v, hv, ?_⟩
   have hvw' : v * z ^ k = y := hvw
   rw [← hvw']
-  rcases zpow_eq_one_or_self hz2 k with h | h
+  rcases rankBound_zpow_cases hz2 k with h | h
   · left
     rw [h, mul_one]
   · right
@@ -121,12 +97,12 @@ theorem card_sup_zpowers [Finite G] {W : Subgroup G} {z : G} (hzW : z ∉ W) (hz
     Nat.card ↥(W ⊔ Subgroup.zpowers z) = 2 * Nat.card W := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hz1 : z ≠ 1 := fun h => hzW (h ▸ W.one_mem)
-  have e := card_sup_mul_card_inf (H := W) (K := Subgroup.zpowers z) hN
+  have e := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (A := W) (B := Subgroup.zpowers z) hN
   have hbot : W ⊓ Subgroup.zpowers z = ⊥ := by
     rw [eq_bot_iff]
     rintro x ⟨hxW, hxz⟩
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hxz
-    rcases zpow_eq_one_or_self hz2 k with h | h
+    rcases rankBound_zpow_cases hz2 k with h | h
     · rw [h]
       exact Subgroup.one_mem _
     · exact absurd (h ▸ hxW) hzW

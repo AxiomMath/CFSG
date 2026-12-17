@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.TL4ExitDichA
 public import CFSG.ClassicalInvolution.Q3.TL4MF163M12O
 public import CFSG.ClassicalInvolution.Q3.TL4MFMuZ2Cl
+import CFSG.Shared.LocalAnalysis.ComponentClassification.GeneralizedFitting
 
 public section
 
@@ -66,10 +67,10 @@ theorem index_le_two_of_m12
   have hnab : ∃ a b : genFittingFStar X, a * b ≠ b * a :=
     fstar_nonabelian ⟨e₁.symm m12a, e₁.symm m12b, fun h => m12_gens_not_comm (by
       simpa using congrArg e₁ h)⟩
-  obtain ⟨eF⟩ := MFMuZ2.nonempty_fstar_equiv (MFMuZ2.center_fstar_eq_bot hnab)
+  obtain ⟨eF⟩ := MFMuZ2.nonempty_fstar_equiv (PhilipHall.Frame.TwinPerp.Small.SP1.center_genFittingFStar_eq_bot hnab)
   let E : ↥(genFittingFStar X) ≃* ↥NativeSporadic.M12 := eF.trans e₁
   have hC := centralizer_genFittingFStar_eq_bot hnab
-  have : (genFittingFStar X).Normal := genFittingFStar_normal X
+  have : (genFittingFStar X).Normal := Quasithin.G11.SzG11S.B5b.fstar_normal X
   have hinj : Function.Injective (MulAut.conjNormal (G := X) (H := genFittingFStar X)) := by
     rw [← MonoidHom.ker_eq_bot_iff, eq_bot_iff]
     intro x hx

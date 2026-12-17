@@ -11,6 +11,8 @@ public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Data.Matrix.Mul
+import Mathlib.Algebra.CharP.Quotient
 
 public section
 
@@ -197,7 +199,7 @@ theorem exists_eightynine_of_involution {R : Type} [CommRing R] [Finite R] [IsRe
   let φe : R ≃+* R := RingEquiv.ofRingHom φ φ (RingHom.ext hφφ) (RingHom.ext hφφ)
   have hφe : ∀ x, φe x = φ x := fun _ => rfl
   let I' : MaximalSpectrum R :=
-    ⟨I.asIdeal.map φe, Ideal.map_isMaximal_of_equiv φe (p := I.asIdeal)⟩
+    ⟨I.asIdeal.map (φe : R →+* R), Ideal.map_isMaximal_of_equiv φe (p := I.asIdeal)⟩
   have hImax : I.asIdeal.IsMaximal := I.isMaximal
   let : Field (R ⧸ I.asIdeal) := Ideal.Quotient.field I.asIdeal
   have : Finite (R ⧸ I.asIdeal) :=
@@ -227,7 +229,7 @@ theorem exists_eightynine_of_involution {R : Type} [CommRing R] [Finite R] [IsRe
       rfl
     let : Algebra (ZMod 2) (R ⧸ I.asIdeal) := ZMod.algebra _ 2
     let ψa : (R ⧸ I.asIdeal) ≃ₐ[ZMod 2] (R ⧸ I.asIdeal) :=
-      AlgEquiv.ofRingEquiv (f := ψ) (fun x => by
+      AlgEquiv.ofCommutes (e := ψ) (fun x => by
         have := RingHom.ext_zmod ((ψ : (R ⧸ I.asIdeal) →+* (R ⧸ I.asIdeal)).comp
           (algebraMap (ZMod 2) (R ⧸ I.asIdeal))) (algebraMap (ZMod 2) (R ⧸ I.asIdeal))
         exact congrArg (fun f => f x) this)
@@ -283,7 +285,7 @@ theorem exists_eightynine_of_involution {R : Type} [CommRing R] [Finite R] [IsRe
       rw [← Ideal.Quotient.eq_zero_iff_mem, map_sub, h1, map_one, sub_self]
     have h3 : φ (r - 1) ∈ I.asIdeal := by
       have h4 : r - 1 ∈ I.asIdeal.map (φe : R →+* R) := h2
-      rw [Ideal.map_comap_of_equiv, Ideal.mem_comap] at h4
+      rw [Ideal.map_comap_of_equiv, Ideal.mem_comap, RingHom.coe_coe] at h4
       have h5 := hs (r - 1)
       rwa [h5] at h4
     rw [map_sub, map_one] at h3
@@ -304,7 +306,7 @@ theorem exists_eightynine_of_involution {R : Type} [CommRing R] [Finite R] [IsRe
     intro J hJ
     have hJI : J ≠ I := by rintro rfl; exact hI hJ
     let J' : MaximalSpectrum R :=
-      ⟨J.asIdeal.map φe, Ideal.map_isMaximal_of_equiv φe (p := J.asIdeal)⟩
+      ⟨J.asIdeal.map (φe : R →+* R), Ideal.map_isMaximal_of_equiv φe (p := J.asIdeal)⟩
     have hJ'I : J' ≠ I := by
       intro hEq
       apply hI
@@ -333,7 +335,7 @@ theorem exists_eightynine_of_involution {R : Type} [CommRing R] [Finite R] [IsRe
         rw [← Ideal.Quotient.eq_zero_iff_mem, map_sub, h1, map_one, sub_self]
       have h3 : φ (r - 1) ∈ J.asIdeal := by
         have h4 : r - 1 ∈ J.asIdeal.map (φe : R →+* R) := h2
-        rw [Ideal.map_comap_of_equiv, Ideal.mem_comap] at h4
+        rw [Ideal.map_comap_of_equiv, Ideal.mem_comap, RingHom.coe_coe] at h4
         rwa [hs (r - 1)] at h4
       rw [map_sub, map_one] at h3
       rw [← sub_eq_zero, ← map_one (Ideal.Quotient.mk J.asIdeal), ← map_sub,
@@ -547,18 +549,6 @@ end Main
 
 section Quadratic
 
-omit [DecidableEq ι] in
-theorem dotProduct_mulVec_conj (A M : Matrix ι ι K) (x y : ι → K) :
-    (A *ᵥ x) ⬝ᵥ (M *ᵥ (A *ᵥ y)) = x ⬝ᵥ ((Aᵀ * M * A) *ᵥ y) := by
-  rw [Matrix.mulVec_mulVec, ← Matrix.vecMul_transpose, ← Matrix.dotProduct_mulVec,
-    Matrix.mulVec_mulVec, Matrix.mul_assoc]
-
-theorem eq_of_dotProduct_mulVec {A B : Matrix ι ι K}
-    (h : ∀ x y : ι → K, x ⬝ᵥ (A *ᵥ y) = x ⬝ᵥ (B *ᵥ y)) : A = B := by
-  ext i j
-  have := h (Pi.single i 1) (Pi.single j 1)
-  simpa [Matrix.mulVec, dotProduct, Pi.single_apply] using this
-
 end Quadratic
 
 
@@ -575,9 +565,9 @@ theorem exists_quadForm_order_eightynine [CharP K 2] (Q : (ι → K) → K) (M :
   classical
   have hgM : (g.map (RingHom.id K))ᵀ * M * g = M := by
     rw [show g.map (RingHom.id K) = g from Matrix.map_id' g]
-    apply eq_of_dotProduct_mulVec
+    apply matrix_eq_of_dotProduct
     intro x y
-    rw [← dotProduct_mulVec_conj]
+    rw [← dotProduct_conj]
     have h1 := hpolar (g *ᵥ x) (g *ᵥ y)
     have h2 := hpolar x y
     rw [← Matrix.mulVec_add, hgQ, hgQ, hgQ] at h1
@@ -643,7 +633,7 @@ theorem exists_quadForm_order_eightynine [CharP K 2] (Q : (ι → K) → K) (M :
     have := form_of_adj_mul_self θ M hM h1
     rwa [show zM.map θ = zM from Matrix.map_id' zM] at this
   have hzB : ∀ x y : ι → K, (zM *ᵥ x) ⬝ᵥ (M *ᵥ (zM *ᵥ y)) = x ⬝ᵥ (M *ᵥ y) := by
-    intro x y; rw [dotProduct_mulVec_conj, hzform]
+    intro x y; rw [dotProduct_conj, hzform]
   have hneg : ∀ w : ι → K, -w = w := fun w => funext fun i => CharTwo.neg_eq (w i)
   have hQsub : ∀ w : ι → K, Q ((g - 1) *ᵥ w) = (g *ᵥ w) ⬝ᵥ (M *ᵥ w) := by
     intro w

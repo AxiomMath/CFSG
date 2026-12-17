@@ -6,6 +6,7 @@ public import Mathlib.Algebra.Order.Star.Int
 public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
 public import Mathlib.RingTheory.Coalgebra.IsFrobenius
 public import Mathlib.RingTheory.HopfAlgebra.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -45,7 +46,7 @@ theorem exists_moving_transvection (hgen : GenByTransvections G) {W : Submodule 
     rw [tv_apply]
     by_cases haW : a ∈ W
     · exact W.add_mem hw (W.smul_mem _ haW)
-    · rcases zmod2_eq_zero_or_one (φ w) with h0 | h1
+    · rcases zmod2_cases (φ w) with h0 | h1
       · rw [h0, zero_smul, add_zero]
         exact hw
       · exact absurd ⟨φ, a, hφ, ha, ⟨h, Subgroup.subset_closure ht⟩, haW, w, hw, h1⟩ hno
@@ -69,22 +70,6 @@ section Dimension
 
 variable {M : Type*} [AddCommGroup M] [Module (ZMod 2) M] [FiniteDimensional (ZMod 2) M]
 
-theorem finrank_sup_span_of_notMem {X : Submodule (ZMod 2) M} {c : M} (hc : c ∉ X) :
-    finrank (ZMod 2) (X ⊔ span (ZMod 2) {c} : Submodule (ZMod 2) M) = finrank (ZMod 2) X + 1 := by
-  have hc0 : c ≠ 0 := fun h => hc (h ▸ X.zero_mem)
-  have hinf : X ⊓ span (ZMod 2) {c} = ⊥ := by
-    rw [eq_bot_iff]
-    rintro v ⟨hvX, hvc⟩
-    obtain ⟨r, rfl⟩ := mem_span_singleton.mp hvc
-    rcases zmod2_eq_zero_or_one r with rfl | rfl
-    · rw [zero_smul]
-      exact zero_mem _
-    · rw [one_smul] at hvX
-      exact absurd hvX hc
-  have h := finrank_sup_add_finrank_inf_eq X (span (ZMod 2) {c})
-  rw [hinf, finrank_bot, add_zero, finrank_span_singleton hc0] at h
-  exact h
-
 theorem finrank_inf_ker_add_one {X : Submodule (ZMod 2) M} {χ : Dual (ZMod 2) M} {x₁ : M}
     (hx₁ : x₁ ∈ X) (hχx₁ : χ x₁ = 1) :
     finrank (ZMod 2) (X ⊓ LinearMap.ker χ : Submodule (ZMod 2) M) + 1 =
@@ -94,10 +79,10 @@ theorem finrank_inf_ker_add_one {X : Submodule (ZMod 2) M} {χ : Dual (ZMod 2) M
     intro v _
     have hk : v + χ v • x₁ ∈ LinearMap.ker χ := by
       rw [LinearMap.mem_ker, map_add, LinearMap.map_smul, hχx₁, smul_eq_mul, mul_one,
-        zmod2_scalar_add_self]
-    have : v = (v + χ v • x₁) + χ v • x₁ := by rw [add_assoc, zmod2_add_self, add_zero]
+        two_add_self]
+    have : v = (v + χ v • x₁) + χ v • x₁ := by rw [add_assoc, f2_add_self, add_zero]
     rw [this]
-    exact add_mem (mem_sup_right hk) (mem_sup_left (X.smul_mem _ hx₁))
+    exact add_mem (Submodule.mem_sup_right hk) (Submodule.mem_sup_left (X.smul_mem _ hx₁))
   have hker : finrank (ZMod 2) (LinearMap.ker χ) + 1 = finrank (ZMod 2) M := by
     have h := LinearMap.finrank_range_add_finrank_ker χ
     have hrange : LinearMap.range χ = ⊤ := by
@@ -161,7 +146,7 @@ theorem exists_form_eq_zero_eq_one {x x' : V} (hx' : x' ∉ span (ZMod 2) {x}) :
     ∃ ω : Dual (ZMod 2) V, ω x = 0 ∧ ω x' = 1 := by
   obtain ⟨f, hf, hmap⟩ := (span (ZMod 2) {x}).exists_dual_map_eq_bot_of_notMem hx'
     inferInstance
-  refine ⟨f, ?_, (zmod2_eq_zero_or_one _).resolve_left hf⟩
+  refine ⟨f, ?_, (zmod2_cases _).resolve_left hf⟩
   have : f x ∈ (span (ZMod 2) {x}).map f := mem_map_of_mem (mem_span_singleton_self x)
   rwa [hmap, mem_bot] at this
 
@@ -193,24 +178,24 @@ theorem forall_inG_map {x : V} (hx : ∀ φ : Dual (ZMod 2) V, φ x = 0 → InG 
   carrier := {x | ∀ φ : Dual (ZMod 2) V, φ x = 0 → InG G φ x}
   zero_mem' φ _ := inG_zero_right φ
   smul_mem' c x hx := by
-    rcases zmod2_eq_zero_or_one c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · intro φ _
       rw [zero_smul]
       exact inG_zero_right φ
     · rwa [one_smul]
   add_mem' {x x'} hx hx' := by
     intro φ hφ
-    rcases zmod2_eq_zero_or_one (φ x) with h0 | h1
+    rcases zmod2_cases (φ x) with h0 | h1
     · have h0' : φ x' = 0 := by
         rw [map_add, h0, zero_add] at hφ
         exact hφ
       exact (hx φ h0).add_right (hx' φ h0')
     · by_cases hxx : x' ∈ span (ZMod 2) {x}
       · obtain ⟨r, rfl⟩ := mem_span_singleton.mp hxx
-        rcases zmod2_eq_zero_or_one r with rfl | rfl
+        rcases zmod2_cases r with rfl | rfl
         · rw [zero_smul, add_zero] at hφ ⊢
           exact hx φ hφ
-        · rw [one_smul, zmod2_add_self]
+        · rw [one_smul, f2_add_self]
           exact inG_zero_right φ
       · obtain ⟨ω, hωx, hωx'⟩ := exists_form_eq_zero_eq_one hxx
         obtain ⟨hω, hmem⟩ := hx ω hωx
@@ -286,7 +271,7 @@ theorem IsThick.exists_finrank_le (hgen : GenByTransvections G) (hirr : IsIrredu
       obtain ⟨θ₀, hθ₀, hθ₀c⟩ : ∃ θ₀ ∈ J, θ₀ c ≠ 0 := by
         by_contra hne
         exact hcJ fun θ hθ => by_contra fun h => hne ⟨θ, hθ, h⟩
-      have hθ₀c1 : θ₀ c = 1 := (zmod2_eq_zero_or_one _).resolve_left hθ₀c
+      have hθ₀c1 : θ₀ c = 1 := (zmod2_cases _).resolve_left hθ₀c
       have hthick := hXJ.inf_ker hχc hθ₀ hθ₀c1
       have hdimX := finrank_inf_ker_add_one hx₁ hχx₁
       have hχJ : χ ∉ J := fun h => by
@@ -329,7 +314,7 @@ theorem exists_centerForms_apply_eq_one (hbound : ThickBound G d)
   by_contra hno
   have hle : centerForms G x ≤ centerForms G y := fun θ hθ =>
     hψ'.of_dihedral (mem_centerForms.mp hθ) hψ'x
-      ((zmod2_eq_zero_or_one _).resolve_right fun h => hno ⟨θ, hθ, h⟩)
+      ((zmod2_cases _).resolve_right fun h => hno ⟨θ, hθ, h⟩)
   have hthick := isThick_span_pair (G := G) (le_refl _) hle
   have hdim := finrank_sup_span_of_notMem (notMem_span_of_inG hy hψ' hψ'x)
   rw [finrank_span_singleton hx] at hdim
@@ -367,18 +352,18 @@ theorem false_of_moving_of_apply_eq_zero (hbound : ThickBound G d)
     (hk : k ∈ (centerForms G x ⊔ centerForms G y).dualCoannihilator) (hχk : χ k = 1) :
     False := by
   have hχBx : ¬ InG G χ x := fun h => by
-    have := (mem_dualCoannihilator k).mp hk χ (mem_sup_left h)
+    have := (mem_dualCoannihilator k).mp hk χ (Submodule.mem_sup_left h)
     rw [hχk] at this
     exact one_ne_zero this
   have hBxe : ∀ θ ∈ centerForms G x, θ e = 0 := fun θ hθ =>
-    (zmod2_eq_zero_or_one _).resolve_right fun h =>
+    (zmod2_cases _).resolve_right fun h =>
       hχBx ((mem_centerForms.mp hθ).of_dihedral hχe h hχx)
   obtain ⟨θ₁, hθ₁, hθ₁y⟩ := exists_centerForms_apply_eq_one hbound hdx (by omega) hx hy hψ' hψ'x
   have hdJ := le_finrank_inf_add_one hdx hψ' hψ'x hθ₁ hθ₁y
   have hthick := isThick_span_pair (G := G) (J := centerForms G x ⊓ centerForms G y)
     inf_le_left inf_le_right
   have hthick' := hthick.sup_span hχe (fun θ hθ => hBxe θ hθ.1)
-    (mem_sup_right (mem_span_singleton_self y)) hχy
+    (Submodule.mem_sup_right (mem_span_singleton_self y)) hχy
   have hdim2 := finrank_sup_span_of_notMem (notMem_span_of_inG hy hψ' hψ'x)
   rw [finrank_span_singleton hx] at hdim2
   have hJ : centerForms G x ⊓ centerForms G y ≠ ⊥ := by
@@ -397,9 +382,9 @@ theorem false_of_moving_of_apply_eq_zero (hbound : ThickBound G d)
   obtain ⟨u, hu, w, hw, rfl⟩ := mem_sup.mp heX
   obtain ⟨r, rfl⟩ := mem_span_singleton.mp hu
   obtain ⟨s, rfl⟩ := mem_span_singleton.mp hw
-  rcases zmod2_eq_zero_or_one s with rfl | rfl
+  rcases zmod2_cases s with rfl | rfl
   · rw [zero_smul, add_zero] at hχe he
-    rcases zmod2_eq_zero_or_one r with rfl | rfl
+    rcases zmod2_cases r with rfl | rfl
     · rw [zero_smul] at he
       exact he rfl
     · rw [one_smul] at hχe
@@ -415,14 +400,14 @@ theorem false_of_moving_of_apply_eq_one (hbound : ThickBound G d)
     (he : e ≠ 0) (hχy : χ y = 1) {k : V}
     (hk : k ∈ (centerForms G x ⊔ centerForms G y).dualCoannihilator) (hχk : χ k = 1) :
     False := by
-  rcases zmod2_eq_zero_or_one (χ x) with hχx | hχx
+  rcases zmod2_cases (χ x) with hχx | hχx
   · exact false_of_moving_of_apply_eq_zero hbound hdx hd hx hy hψ' hψ'x hχe he hχx hχy hk hχk
-  · have hψ'k : ψ' k = 0 := (mem_dualCoannihilator k).mp hk ψ' (mem_sup_right hψ')
+  · have hψ'k : ψ' k = 0 := (mem_dualCoannihilator k).mp hk ψ' (Submodule.mem_sup_right hψ')
     have hψ'y := hψ'.apply_eq_zero
     refine false_of_moving_of_apply_eq_zero hbound hdx hd hx hy hψ' hψ'x (hχe.conj_tv hψ')
       (add_smul_ne_zero hψ'y he) ?_ ?_ hk ?_
     · rw [LinearMap.add_apply, LinearMap.smul_apply, hχy, one_smul, hχx, hψ'x]
-      exact zmod2_scalar_add_self 1
+      exact two_add_self 1
     · rw [LinearMap.add_apply, LinearMap.smul_apply, hχy, one_smul, hψ'y, add_zero]
     · rw [LinearMap.add_apply, LinearMap.smul_apply, hχk, hψ'k, smul_zero, add_zero]
 
@@ -433,8 +418,8 @@ theorem isGInvariant_dualCoannihilator (hgen : GenByTransvections G) (hbound : T
   by_contra hK
   obtain ⟨χ, e, -, he, hχe, heK, k, hk, hχk⟩ := exists_moving_transvection hgen hK
   obtain ⟨θ₁, hθ₁, hθ₁y⟩ := exists_centerForms_apply_eq_one hbound hdx (by omega) hx hy hψ' hψ'x
-  rcases zmod2_eq_zero_or_one (χ y) with hχy | hχy
-  · rcases zmod2_eq_zero_or_one (χ x) with hχx | hχx
+  rcases zmod2_cases (χ y) with hχy | hχy
+  · rcases zmod2_cases (χ x) with hχx | hχx
     ·
       apply heK
       rw [mem_dualCoannihilator]
@@ -445,15 +430,15 @@ theorem isGInvariant_dualCoannihilator (hgen : GenByTransvections G) (hbound : T
           have := (mem_dualCoannihilator k).mp hk χ hmem
           rw [hχk] at this
           exact one_ne_zero this
-      have h1 : θx e = 0 := (zmod2_eq_zero_or_one _).resolve_right fun h => by
+      have h1 : θx e = 0 := (zmod2_cases _).resolve_right fun h => by
         have hχ := (mem_centerForms.mp hθx).of_dihedral hχe h hχx
-        exact hnot x hχ (mem_sup_left hχ)
-      have h2 : θy e = 0 := (zmod2_eq_zero_or_one _).resolve_right fun h => by
+        exact hnot x hχ (Submodule.mem_sup_left hχ)
+      have h2 : θy e = 0 := (zmod2_cases _).resolve_right fun h => by
         have hχ := (mem_centerForms.mp hθy).of_dihedral hχe h hχy
-        exact hnot y hχ (mem_sup_right hχ)
+        exact hnot y hχ (Submodule.mem_sup_right hχ)
       rw [LinearMap.add_apply, h1, h2, add_zero]
     ·
-      have hθ₁k : θ₁ k = 0 := (mem_dualCoannihilator k).mp hk θ₁ (mem_sup_left hθ₁)
+      have hθ₁k : θ₁ k = 0 := (mem_dualCoannihilator k).mp hk θ₁ (Submodule.mem_sup_left hθ₁)
       have hθ₁x := (mem_centerForms.mp hθ₁).apply_eq_zero
       refine false_of_moving_of_apply_eq_one hbound hdx hd hx hy hψ' hψ'x
         (hχe.conj_tv (mem_centerForms.mp hθ₁)) (add_smul_ne_zero hθ₁x he) ?_ hk ?_
@@ -478,7 +463,7 @@ theorem forall_inG_of_maximal (hgen : GenByTransvections G) (hirr : IsIrreducibl
   have hψ'x : ψ' x = 1 := by
     obtain ⟨r, rfl⟩ := mem_span_singleton.mp hw
     rw [map_smul, smul_eq_mul] at hψ'w
-    rcases zmod2_eq_zero_or_one r with rfl | rfl
+    rcases zmod2_cases r with rfl | rfl
     · rw [zero_mul] at hψ'w
       exact absurd hψ'w zero_ne_one
     · rwa [one_mul] at hψ'w
@@ -492,7 +477,7 @@ theorem forall_inG_of_maximal (hgen : GenByTransvections G) (hirr : IsIrreducibl
         intro θ hθ
         rw [mem_bot]
         ext v
-        exact (mem_dualCoannihilator v).mp (h ▸ mem_top) θ (mem_sup_left hθ)
+        exact (mem_dualCoannihilator v).mp (h ▸ mem_top) θ (Submodule.mem_sup_left hθ)
       rw [hB, finrank_bot] at hdx
       omega
   obtain ⟨θ₁, hθ₁, hθ₁y⟩ := exists_centerForms_apply_eq_one hbound hdx (by omega) hx hy hψ' hψ'x

@@ -3,6 +3,7 @@ module
 public import Mathlib.Data.Matrix.Basic
 public import Mathlib.Algebra.BigOperators.Fin
 public import Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -38,10 +39,6 @@ theorem ite_and_zmod (p q : Bool) :
     (if (p && q) = true then (1 : ZMod 2) else 0) =
       (if p = true then 1 else 0) * (if q = true then 1 else 0) := by
   cases p <;> cases q <;> decide
-
-theorem testBit_ite (c : Bool) (n j : ℕ) :
-    (if c = true then n else 0).testBit j = (c && n.testBit j) := by
-  cases c <;> simp
 
 theorem toMat_bmul (A B : BM) : toMat (bmul A B) = toMat A * toMat B := by
   ext i j

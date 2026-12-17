@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourNormal
 public import CFSG.CGT.PushingUpLit.CGT6.SixSixteenPR
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -75,12 +77,12 @@ theorem AschbacherSixSixteenNormal.rel (h : AschbacherSixSixteenNormal) (hK : KP
   obtain ⟨hYU', hYUs'⟩ := (sylowClause_subgroupOf_iff hYK hUK).mpr ⟨hYU, hYUs⟩
   have hS' : IsSylowOf 2 (S.subgroupOf K)
       (Subgroup.normalizer ((R.subgroupOf K : Subgroup ↥K) : Set ↥K)) := by
-    rw [normalizer_subgroupOf_eq hRK]
+    rw [sub_normalizer_eq hRK]
     exact (isSylowOf_subgroupOf_iff' hSK inf_le_right).mpr hS
   have hSY' : IsSylowOf 2 (S.subgroupOf K ⊓ Subgroup.normalizer
       ((Y.subgroupOf K : Subgroup ↥K) : Set ↥K)) (Subgroup.normalizer
       ((Y.subgroupOf K : Subgroup ↥K) : Set ↥K)) := by
-    rw [normalizer_subgroupOf_eq hYK]
+    rw [sub_normalizer_eq hYK]
     have e : S.subgroupOf K ⊓ (Subgroup.normalizer (Y : Set G) ⊓ K).subgroupOf K =
         (S ⊓ Subgroup.normalizer (Y : Set G)).subgroupOf K := by
       ext x
@@ -145,12 +147,12 @@ theorem AschbacherSixSixteenPR.rel (h : AschbacherSixSixteenPR) (hK : KProper In
   obtain ⟨hYU', hYUs'⟩ := (sylowClause_subgroupOf_iff hYK hUK).mpr ⟨hYU, hYUs⟩
   have hS' : IsSylowOf 2 (S.subgroupOf K)
       (Subgroup.normalizer ((R.subgroupOf K : Subgroup ↥K) : Set ↥K)) := by
-    rw [normalizer_subgroupOf_eq hRK]
+    rw [sub_normalizer_eq hRK]
     exact (isSylowOf_subgroupOf_iff' hSK inf_le_right).mpr hS
   have hSY' : IsSylowOf 2 (S.subgroupOf K ⊓ Subgroup.normalizer
       ((Y.subgroupOf K : Subgroup ↥K) : Set ↥K)) (Subgroup.normalizer
       ((Y.subgroupOf K : Subgroup ↥K) : Set ↥K)) := by
-    rw [normalizer_subgroupOf_eq hYK]
+    rw [sub_normalizer_eq hYK]
     have e : S.subgroupOf K ⊓ (Subgroup.normalizer (Y : Set G) ⊓ K).subgroupOf K =
         (S ⊓ Subgroup.normalizer (Y : Set G)).subgroupOf K := by
       ext x
@@ -167,7 +169,7 @@ theorem AschbacherSixSixteenPR.rel (h : AschbacherSixSixteenPR) (hK : KProper In
   have hPR := h ↥K (CFSG.ComponentClassification.CatalogueKProper.subgroup hK K) hKc
     (Y.subgroupOf K) T' hY' (by rw [hT'] at hcomm ⊢; exact hcomm) (R.subgroupOf K) hR'
     (U₀.subgroupOf K) hU' hUT' hYU' hYUs' (S.subgroupOf K) hS' hSY' hZ'
-  rw [normalizer_subgroupOf_eq hRK, inf_eq_right.mpr hRn, Subgroup.subgroupOf_self] at hPR
+  rw [sub_normalizer_eq hRK, inf_eq_right.mpr hRn, Subgroup.subgroupOf_self] at hPR
   have h1 := congrArg (Subgroup.map K.subtype) hPR
   rw [Subgroup.map_subgroupOf_eq_of_le hRK] at h1
   have h2 := map_oTwoIn_subgroupOf (A := K) (K := K) le_rfl

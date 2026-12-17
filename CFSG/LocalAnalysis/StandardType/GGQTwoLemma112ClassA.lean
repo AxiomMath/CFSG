@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoLemma112K
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.Defs
 
 public section
 
@@ -19,64 +21,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
   (∃ k : ℕ, 2 ≤ k ∧ ∃ e : Fin (3 * k - 1) ≃ {i : Fin n // i ≠ a₀},
       ∀ i j, C (e i) (e j) = CartanMatrix.A (3 * k - 1) i j) ∨
     (∃ e : Fin 6 ≃ {i : Fin n // i ≠ a₀}, ∀ i j, C (e i) (e j) = CartanMatrix.E 6 i j)
-
-private lemma ggQ2xKDd_A_succ (m : ℕ) (i j : Fin m) :
-    CartanMatrix.A (m + 1) (Fin.succ i) (Fin.succ j) = CartanMatrix.A m i j := by
-  rw [CartanMatrix.A, CartanMatrix.A, Matrix.of_apply, Matrix.of_apply]
-  simp only [Fin.val_succ, Fin.succ_inj]
-  split_ifs <;> omega
-
-private lemma ggQ2xKDd_A_castSucc (m : ℕ) (i j : Fin m) :
-    CartanMatrix.A (m + 1) (Fin.castSucc i) (Fin.castSucc j) = CartanMatrix.A m i j := by
-  rw [CartanMatrix.A, CartanMatrix.A, Matrix.of_apply, Matrix.of_apply]
-  simp only [Fin.val_castSucc, Fin.castSucc_inj]
-
-private lemma ggQ2xKDd_A_cast {m n : ℕ} (h : m = n) (i j : Fin m) :
-    CartanMatrix.A n (Fin.cast h i) (Fin.cast h j) = CartanMatrix.A m i j := by
-  subst h
-  rfl
-
-private lemma ggQ2xKDd_A_prev {n : ℕ} {i j : Fin n} (hij : j.val + 1 = i.val) :
-    CartanMatrix.A n i j = -1 := by
-  have hne : i ≠ j := by intro h'; rw [h'] at hij; omega
-  rw [CartanMatrix.A, Matrix.of_apply]
-  rw [ite_eq_right hne, ite_eq_left (Or.inr hij)]
-
-private lemma ggQ2xKDd_A_next {n : ℕ} {i j : Fin n} (hij : i.val + 1 = j.val) :
-    CartanMatrix.A n i j = -1 := by
-  have hne : i ≠ j := by intro h'; rw [h'] at hij; omega
-  rw [CartanMatrix.A, Matrix.of_apply]
-  rw [ite_eq_right hne, ite_eq_left (Or.inl hij)]
-
-lemma ggQ2xKDd_leaf_of_row {n : ℕ} (hn : 2 ≤ n) (M : Matrix (Fin n) (Fin n) ℤ)
-    (a₀ : Fin n)
-    (hprev : ∀ {i j : Fin n}, j.val + 1 = i.val → M i j ≠ 0)
-    (hnext : ∀ {i j : Fin n}, i.val + 1 = j.val → M i j ≠ 0)
-    (h : ∃! c, c ≠ a₀ ∧ M a₀ c ≠ 0) : a₀.val = 0 ∨ a₀.val = n - 1 := by
-  rcases Nat.eq_zero_or_pos a₀.val with h0 | hpos
-  · exact Or.inl h0
-  · by_cases hlast : a₀.val = n - 1
-    · exact Or.inr hlast
-    · exfalso
-      obtain ⟨c, _, huniq⟩ := h
-      have hlt : a₀.val < n - 1 := by have := a₀.isLt; omega
-      have hM1 : M a₀ ⟨a₀.val - 1, by omega⟩ ≠ 0 :=
-        hprev (i := a₀) (j := ⟨a₀.val - 1, by omega⟩) (by simp only; omega)
-      have hM2 : M a₀ ⟨a₀.val + 1, by omega⟩ ≠ 0 :=
-        hnext (i := a₀) (j := ⟨a₀.val + 1, by omega⟩) (by simp only)
-      have hne1 : (⟨a₀.val - 1, by omega⟩ : Fin n) ≠ a₀ := by
-        intro h'; have := congrArg Fin.val h'; simp at this; omega
-      have hne2 : (⟨a₀.val + 1, by omega⟩ : Fin n) ≠ a₀ := by
-        intro h'
-        have h2 : a₀.val + 1 = a₀.val := congrArg Fin.val h'
-        omega
-      have hu1 := huniq _ ⟨hne1, hM1⟩
-      have hu2 := huniq _ ⟨hne2, hM2⟩
-      have hEq : (⟨a₀.val - 1, by omega⟩ : Fin n) = ⟨a₀.val + 1, by omega⟩ :=
-        hu1.trans hu2.symm
-      have h2 : a₀.val - 1 = a₀.val + 1 := by
-        simpa using congrArg Fin.val hEq
-      omega
 
 @[expose] noncomputable def ggQ2xKDd_succAboveEquiv (m : ℕ) (p : Fin (m + 1)) :
     Fin m ≃ {i : Fin (m + 1) // i ≠ p} :=

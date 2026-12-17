@@ -25,20 +25,13 @@ theorem commutator_map_self {H L : Subgroup G} (hLH : L ≤ H) (hL : ⁅L, L⁆ 
     ⁅(L.subgroupOf H).map (QuotientGroup.mk' (CFSG.pCore 2 ↥H)),
       (L.subgroupOf H).map (QuotientGroup.mk' (CFSG.pCore 2 ↥H))⁆ =
       (L.subgroupOf H).map (QuotientGroup.mk' (CFSG.pCore 2 ↥H)) := by
-  rw [← Subgroup.map_commutator, CFSG.GroupTheory.commutator_subgroupOf_eq hLH hLH, hL]
-
-private theorem pRank_le_eM {M : Subgroup G} {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
-    CFSG.Open.pRank p M ≤ S17.eM M := by
-  unfold CFSG.LocalAnalysis.UniquenessCase.PartTwo.S17.eM
-  refine le_csSup ⟨Nat.card G, ?_⟩ ⟨p, hp, hp2, rfl⟩
-  rintro n ⟨q, hq, hq2, rfl⟩
-  exact CFSG.SectionRank.pRank_le_card_of_one_lt hq.one_lt M
+  rw [← Subgroup.map_commutator, qd46_commutator_subgroupOf hLH hLH, hL]
 
 theorem pRank_top_quotient_le {H : Subgroup G} (heM : S17.eM H ≤ 3) {p : ℕ} (hp : p.Prime)
     (hp2 : p ≠ 2) : CFSG.Open.pRank p (⊤ : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)) ≤ 3 := by
   have hq : CFSG.Open.pRank p (⊤ : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)) =
       CFSG.Open.pRank p (⊤ : Subgroup ↥H) :=
-    CFSG.SectionRank.pRank_quotient_two_group (G := ↥H) (P := CFSG.pCore 2 ↥H)
+    Quasithin.H13.Ch4.CentK.pRank_quotient_two_top (Y := ↥H) (N := CFSG.pCore 2 ↥H)
       (CFSG.pCore_isPGroup (p := 2) (G := ↥H)) hp hp2
   rw [hq, ← CFSG.SectionRank.pRank_eq_pRank_top_subgroup (p := p) H]
   exact (pRank_le_eM hp hp2).trans heM
@@ -85,7 +78,7 @@ theorem exists_preimage {H : Subgroup G} (X₁ : Subgroup (↥H ⧸ CFSG.pCore 2
 
 theorem pCore_quotient_eq_bot (H : Subgroup G) :
     CFSG.pCore 2 (↥H ⧸ CFSG.pCore 2 ↥H) = ⊥ := by
-  exact CFSG.RankThree.PartOne.Extract.pCore_two_quotient_eq_bot (H := ↥H)
+  exact Timmesfeld.Bridge.pCore_two_quotient_pCore_eq_bot (H := ↥H)
 
 omit [Finite G] in
 theorem le_of_map_le {H L W : Subgroup G} (hLH : L ≤ H) (hQW : CFSG.Open.pCoreOf 2 H ≤ W)
@@ -150,7 +143,7 @@ theorem isSubnormal_of_map_top {H M L : Subgroup G} (hMH : M ≤ H)
     rw [Subgroup.mem_comap]
     exact Subgroup.mem_map_of_mem φ (show (⟨x, hxH⟩ : ↥H) ∈ L.subgroupOf H from hx)
   have hLsnY : CFSG.Open.IsSubnormal L Y :=
-    CFSG.Goldschmidt.isSubnormal_of_subgroupOf hLY
+    GH74.GLS.Stage2.Signalizer.Odd87.open_isSubnormal_of_subnormal hLY
       (CFSG.GroupTheory.isSubnormal_subgroupOf_of_le hYleM
         (CFSG.Open.IsSubnormal.subgroupOf hL))
   have hYsn : CFSG.Open.IsSubnormal Y H := by

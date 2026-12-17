@@ -5,6 +5,8 @@ public import CFSG.Fischer.Classification.Symplectic.OrthoGen
 
 import CFSG.Fischer.Classification.FischerTypeLocal
 import CFSG.Fischer.Classification.Uniqueness.Triple
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Shared.ClassicalGroups.Orthogonal.Derived
 
 public section
 
@@ -69,7 +71,7 @@ theorem localClass_reflClass_nonempty [FiniteDimensional (ZMod 2) V]
     (LocalClass (reflClass Q) t).Nonempty := by
   obtain ⟨v, hv, htv⟩ := htD
   have ht : ∀ x, (t : V ≃ₗ[ZMod 2] V) x = x + polar Q x v • v := fun x => by
-    rw [htv, reflect_apply_of_map_eq_one hv]
+    rw [htv, LocalAnalysis.ComponentInitial.BinaryStabilizer.reflect_apply_eq_add_of_map_eq_one hv]
   obtain ⟨y, hyv⟩ := exists_polar_eq_one hnd hv
   have hvy : bil Q v y = 1 := by rw [bil_apply, polar_comm]; exact hyv
   obtain ⟨-, hsplit⟩ := CFSG.ClassicalGroups.Alternating.alternating_hyperbolic_splitting

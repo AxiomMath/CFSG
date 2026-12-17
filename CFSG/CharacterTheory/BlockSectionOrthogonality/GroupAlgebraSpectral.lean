@@ -148,7 +148,7 @@ theorem setIdempotent_coeff {G : Type} [Group G] [Fintype G]
   classical
   unfold setIdempotent BlocksIdempotentCoeff
   rw [finsum_mem_eq_finite_toFinset_sum _ hFinite, MonoidAlgebra.coeff_sum]
-  simp [characterIdempotent, Finsupp.finsetSum_apply]
+  simp [characterIdempotent]
 
 theorem representation_setIdempotent {G : Type} [Group G] [Fintype G]
     (characters : Set (G → ℂ)) (hFinite : characters.Finite)

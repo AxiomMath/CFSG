@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotQ2E6UniqueBounds
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotUniqueStep3Graph
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -69,7 +72,7 @@ theorem exists_involution_card_centralizer_dvd_of_inner_quot {t : G} (ht : order
       obtain ⟨w₀, hw₀2, hw₀m⟩ := E6Pilot.exists_sq_eq_one_mul_inv_mem_center hZ hm₀2
       refine ⟨w₀, hw₀2, fun hw₀Z => ?_, fun x _ => hcentral x⟩
       have h1 : (QuotientGroup.mk w₀ : M ⧸ center M) = 1 := (QuotientGroup.eq_one_iff _).2 hw₀Z
-      rw [E6Pilot.mk_eq_of_mul_inv_mem_center hw₀m, hm₀] at h1
+      rw [mk_eq_of_mul_inv_mem_center hw₀m, hm₀] at h1
       have hu1 : u = 1 := by rw [← eM.apply_symm_apply u, h1, map_one]
       rw [hu1, orderOf_one] at hu
       exact absurd hu (by norm_num)
@@ -101,7 +104,7 @@ theorem exists_involution_card_centralizer_dvd_of_inner_quot {t : G} (ht : order
     obtain ⟨m', hm'w, hm'm⟩ := E6Pilot.exists_commute_of_mk_commute hZ hw'2 hcom
     refine ⟨m', mem_centralizer_singleton_iff.2 hm'w.symm, ?_⟩
     simp only [MonoidHom.comp_apply, QuotientGroup.mk'_apply, MulEquiv.coe_toMonoidHom]
-    rw [E6Pilot.mk_eq_of_mul_inv_mem_center hm'm, hq₁]
+    rw [mk_eq_of_mul_inv_mem_center hm'm, hq₁]
   have hleG : (centralizer ({w'} : Set M)).map M.subtype ≤ centralizer ({t} : Set G) := by
     rintro _ ⟨x, hx, rfl⟩
     have hxw := mem_centralizer_singleton_iff.1 hx
@@ -131,8 +134,8 @@ theorem not_inner_quot_E6_row_27 (hset : StandardSetting G L) {f : ℕ} {K : Typ
     normalizerQuotMulAut eM ⟨t, htM⟩ ∉
       (MulAut.conj : adjointGroup .E6 K₂ →* MulAut (adjointGroup .E6 K₂)).range := by
   have hf := one_le_of_natCard_eq_two_pow hK
-  have := finite_of_natCard_eq_two_pow hK₂
-  have := charP_two_of_natCard_eq_two_pow hK₂
+  have := finite_of_card_eq_two_pow hK₂
+  have := charTwo_of_natCard_eq_two_pow hK₂
   intro hin
   obtain ⟨ŵ, hŵ, hdvd⟩ := exists_involution_card_centralizer_dvd_of_inner_quot ht hMp hZ eM htM
     (E6Pilot.orderOf_pinnedX_one_adjointGroup (τ := .E6) (Pi.single (0 : Fin 6) 1)) hin
@@ -159,9 +162,9 @@ theorem inf_centralizer_eq_or_xi_E6_quot_27 (hset : StandardSetting G L) {f : �
           (φ : MulAut (adjointGroup TwistTag.E6.tag K₂)),
           φ * normalizerQuotMulAut eM ⟨t, htM⟩ * φ⁻¹ = MulAut.conj ⟨_, hx⟩ * η := by
   have hf := one_le_of_natCard_eq_two_pow hK
-  have := finite_of_natCard_eq_two_pow hK
-  have := finite_of_natCard_eq_two_pow hK₂
-  have := charP_two_of_natCard_eq_two_pow hK₂
+  have := finite_of_card_eq_two_pow hK
+  have := finite_of_card_eq_two_pow hK₂
+  have := charTwo_of_natCard_eq_two_pow hK₂
   have hOut := isSolvable_outer_of_mulEquiv_F4 e
   have hα2 : normalizerQuotMulAut eM ⟨t, htM⟩ ^ 2 = 1 :=
     E6Pilot.normalizerQuotMulAut_sq_eq_one eM ht htM

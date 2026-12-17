@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartOne.KF.Z2S4Mod
 public import CFSG.RankThree.PartOne.KF.WCtx
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -29,17 +32,9 @@ theorem perm_four_pow_eq_one' (hp : p.Prime) (h5 : 5 ≤ p) (π : Equiv.Perm (Fi
     · have := (Nat.prime_dvd_prime_iff_eq hp Nat.prime_three).mp h4
       omega
 
-theorem perm_four_center : ∀ σ : Equiv.Perm (Fin 4),
-    (∀ τ : Equiv.Perm (Fin 4), τ * σ = σ * τ) → σ = 1 := by
-  decide
-
-theorem mul_self_zmod_two (e : Multiplicative (ZMod 2)) : e * e = 1 := by
-  revert e
-  decide
-
 theorem pow_odd_zmod_two (e : Multiplicative (ZMod 2)) {n : ℕ} (hn : Odd n) : e ^ n = e := by
   obtain ⟨k, rfl⟩ := hn
-  rw [pow_succ, pow_mul, sq, mul_self_zmod_two, one_pow, one_mul]
+  rw [pow_succ, pow_mul, sq, z2_mul_self, one_pow, one_mul]
 
 omit [Field K] in
 theorem act10_one_eq (σ : Equiv.Perm (Fin 4)) [Field K] :
@@ -92,7 +87,7 @@ theorem eq_one_of_normalizes_w10 [Finite K] (hp : p.Prime) (hp5 : 5 ≤ p)
     rw [injective_iff_map_eq_one]
     intro σ hσ
     have hc : α (1, σ) = (η σ, 1) := by rw [hαι]; exact Prod.ext rfl hσ
-    apply perm_four_center
+    apply center_perm_four
     intro τ
     have h1 : α ((1, σ) * (1, τ)) = α ((1, τ) * (1, σ)) := by
       rw [hαmul, hαmul, hc]
@@ -106,7 +101,7 @@ theorem eq_one_of_normalizes_w10 [Finite K] (hp : p.Prime) (hp5 : 5 ≤ p)
         α ((Multiplicative.ofAdd (1 : ZMod 2)), (1 : Equiv.Perm (Fin 4))) = (e, s) :=
       ⟨_, _, rfl⟩
     have hs : s = 1 := by
-      apply perm_four_center
+      apply center_perm_four
       intro τ'
       have hτ : ᾱ (π⁻¹ * τ' * π) = τ' := by
         rw [hπ]
@@ -119,7 +114,7 @@ theorem eq_one_of_normalizes_w10 [Finite K] (hp : p.Prime) (hp5 : 5 ≤ p)
       rw [hαmul, hαmul, hes, hαι, hτ] at h1
       simpa [Prod.mk_mul_mk] using (congrArg Prod.snd h1).symm
     subst hs
-    rcases cases_zmod_two e with rfl | rfl
+    rcases zmodTwo_cases e with rfl | rfl
     · exfalso
       have h1 : α ((Multiplicative.ofAdd (1 : ZMod 2)), (1 : Equiv.Perm (Fin 4))) = α 1 := by
         rw [hes, hα1]
@@ -131,7 +126,7 @@ theorem eq_one_of_normalizes_w10 [Finite K] (hp : p.Prime) (hp5 : 5 ≤ p)
     · exact hes
   have hαe : ∀ e : Multiplicative (ZMod 2), α (e, (1 : Equiv.Perm (Fin 4))) = (e, 1) := by
     intro e
-    rcases cases_zmod_two e with rfl | rfl
+    rcases zmodTwo_cases e with rfl | rfl
     · exact hα1
     · exact hαz
   have hηconj : ∀ σ τ, η (τ * σ * τ⁻¹) = η σ := fun σ τ => by
@@ -211,7 +206,7 @@ theorem closure_refl10 : Subgroup.closure refl10 = ⊤ := by
     exact h3.symm
   rw [eq_top_iff]
   rintro ⟨e, σ⟩ -
-  rcases cases_zmod_two e with rfl | rfl
+  rcases zmodTwo_cases e with rfl | rfl
   · exact hS σ
   · have := H.mul_mem hz (hS σ)
     simpa [Prod.mk_mul_mk] using this

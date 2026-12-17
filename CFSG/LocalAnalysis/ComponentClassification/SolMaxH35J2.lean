@@ -2,7 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxH35Core
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog5CovJ2
-public import Certificates.Certificate23301
+import Certificates.Kernel.J2H35.Glue
+public import Certificates.Data.SolMaxH35J2
 
 public section
 
@@ -11,9 +12,6 @@ namespace CFSG.ComponentClassification.SolMax.H35.J2
 open Subgroup CFSG.Blueprint CFSG.Sporadic.Schreier CFSG.ComponentClassification.GSThmB
 open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.ComponentClassification.J2Cover
 open CFSG.Certificates
-
-theorem j2_h35_check : j2H35Check = true :=
-  Certificates.certificate23301
 
 theorem rep_c {j : ℕ} (hj : j < 2) :
     Rep 315 cent2BStrong[j]! (permOfArr 315 cent2BStrong[j]!) :=
@@ -29,7 +27,7 @@ theorem exists_gh :
     ∃ g h : Equiv.Perm (Fin 315), g ∈ centralizerIn P permA ∧ h ∈ centralizerIn P permA ∧
       g ^ 5 = 1 ∧ h ^ 5 = 1 ∧ g * h * (g * h) = 1 ∧ g * h ≠ 1 ∧
       Nat.card {i : Fin 315 // (g * h) i = i} = 11 := by
-  have h := j2_h35_check
+  have h := CertificateChecks.KernelJ2H35.j2H35Check_true
   simp only [j2H35Check, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true'] at h
   obtain ⟨⟨⟨⟨hg5, hh5⟩, hd2⟩, hd1⟩, hfix⟩ := h
   set A₀ := permOfArr 315 cent2BStrong[0]!

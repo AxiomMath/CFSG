@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticTorus
 public import CFSG.LocalAnalysis.StandardType.GGTableBNoncyclic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -86,9 +88,9 @@ theorem largeEvenQPlus_eq (v : Fin m ⊕ Fin m → K) :
   rfl
 
 theorem largeEvenQPlus_diagGL (u : Fin m → Kˣ) (v : Fin m ⊕ Fin m → K) :
-    LargeEvenQPlus K m ((TauCeti.diagGL (pairedUnits u) : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K)
+    LargeEvenQPlus K m ((Matrix.GeneralLinearGroup.diagonal (pairedUnits u) : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K)
       *ᵥ v) = LargeEvenQPlus K m v := by
-  rw [TauCeti.diagGL_coe]
+  rw [Matrix.GeneralLinearGroup.coe_diagonal_apply]
   simp only [largeEvenQPlus_def, Matrix.mulVec_diagonal, pairedUnits, Sum.elim_inl, Sum.elim_inr]
   refine Finset.sum_congr rfl fun i _ => ?_
   have h : ((u i : Kˣ) : K) * (((u i)⁻¹ : Kˣ) : K) = 1 := Units.mul_inv (u i)
@@ -153,7 +155,7 @@ theorem sumComm_mem_orthPlus :
     rw [this, largeEvenQPlus_comp_sumComm]
 
 theorem diagGL_pairedUnits_mem_orthPlus (u : Fin m → Kˣ) :
-    TauCeti.diagGL (pairedUnits u) ∈ LargeEvenOrthGroup (LargeEvenQPlus K m) :=
+    Matrix.GeneralLinearGroup.diagonal (pairedUnits u) ∈ LargeEvenOrthGroup (LargeEvenQPlus K m) :=
   mem_orthGroup_of_isometry (largeEvenQPlus_diagGL u)
 
 end SplitForm
@@ -214,19 +216,19 @@ theorem largeEvenQPlus_siegelMat [CharP K 2] (i₀ i₁ : Fin m) (c : K) (v : Fi
   rw [h2, smul_zero, add_zero]
 
 theorem diagGL_pairedUnits_conj_siegelGL (u : Fin m → Kˣ) (i₀ i₁ : Fin m) (c : K) :
-    TauCeti.diagGL (pairedUnits u) * siegelGL i₀ i₁ c * (TauCeti.diagGL (pairedUnits u))⁻¹ =
+    Matrix.GeneralLinearGroup.diagonal (pairedUnits u) * siegelGL i₀ i₁ c * (Matrix.GeneralLinearGroup.diagonal (pairedUnits u))⁻¹ =
       siegelGL i₀ i₁ ((u i₀ : K) * (u i₁ : K) * c) := by
   apply Units.ext
-  have hd : ∀ w : Fin m → Kˣ, ((TauCeti.diagGL (pairedUnits w) : GL (Fin m ⊕ Fin m) K) :
+  have hd : ∀ w : Fin m → Kˣ, ((Matrix.GeneralLinearGroup.diagonal (pairedUnits w) : GL (Fin m ⊕ Fin m) K) :
       Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K) = Matrix.fromBlocks
         (Matrix.diagonal fun i => ((w i : Kˣ) : K)) 0 0
         (Matrix.diagonal fun i => (((w i)⁻¹ : Kˣ) : K)) := by
     intro w
-    rw [TauCeti.diagGL_coe, Matrix.fromBlocks_diagonal]
+    rw [Matrix.GeneralLinearGroup.coe_diagonal_apply, Matrix.fromBlocks_diagonal]
     congr 1
     funext x
     rcases x with x | x <;> rfl
-  have hinv : (TauCeti.diagGL (pairedUnits u))⁻¹ = TauCeti.diagGL (pairedUnits u⁻¹) := by
+  have hinv : (Matrix.GeneralLinearGroup.diagonal (pairedUnits u))⁻¹ = Matrix.GeneralLinearGroup.diagonal (pairedUnits u⁻¹) := by
     rw [← pairedHom_apply, ← pairedHom_apply, ← map_inv, ← map_inv]
   rw [Units.val_mul, Units.val_mul, hinv, hd, hd, coe_siegelGL, coe_siegelGL, siegelMat, siegelMat,
     Matrix.fromBlocks_multiply, Matrix.fromBlocks_multiply]
@@ -251,9 +253,9 @@ variable {m p : ℕ} {ζ : Kˣ}
 
 theorem permutationGL_sumComm_conj (u : Fin m → Kˣ) :
     TauCeti.permutationGL (k := K) (Equiv.sumComm (Fin m) (Fin m)) *
-      TauCeti.diagGL (pairedUnits u) *
+      Matrix.GeneralLinearGroup.diagonal (pairedUnits u) *
       (TauCeti.permutationGL (k := K) (Equiv.sumComm (Fin m) (Fin m)))⁻¹ =
-        (TauCeti.diagGL (pairedUnits u))⁻¹ := by
+        (Matrix.GeneralLinearGroup.diagonal (pairedUnits u))⁻¹ := by
   rw [TauCeti.mul_diagGL_of_coe_eq_permMatrix _ (Equiv.sumComm (Fin m) (Fin m))⁻¹
     (TauCeti.permutationGL_coe _), mul_inv_cancel_right, ← map_inv, ← pairedHom_apply, ← map_inv]
   congr 1
@@ -300,33 +302,20 @@ theorem permutationGL_pairSwap_mul_mem_omegaPlus {i k : Fin m} :
   exact hmem
 
 theorem pairSwap_mul_conj (i k : Fin m) (u : Fin m → Kˣ) :
-    TauCeti.permutationGL (k := K) (pairSwap i * pairSwap k) * TauCeti.diagGL (pairedUnits u) *
+    TauCeti.permutationGL (k := K) (pairSwap i * pairSwap k) * Matrix.GeneralLinearGroup.diagonal (pairedUnits u) *
         (TauCeti.permutationGL (k := K) (pairSwap i * pairSwap k))⁻¹ =
-      TauCeti.diagGL (pairedUnits (Function.update (Function.update u k (u k)⁻¹) i
+      Matrix.GeneralLinearGroup.diagonal (pairedUnits (Function.update (Function.update u k (u k)⁻¹) i
         ((Function.update u k (u k)⁻¹) i)⁻¹)) := by
   rw [map_mul, _root_.mul_inv_rev]
   calc TauCeti.permutationGL (pairSwap i) * TauCeti.permutationGL (pairSwap k) *
-        TauCeti.diagGL (pairedUnits u) *
+        Matrix.GeneralLinearGroup.diagonal (pairedUnits u) *
         ((TauCeti.permutationGL (pairSwap k))⁻¹ * (TauCeti.permutationGL (pairSwap i))⁻¹)
       = TauCeti.permutationGL (pairSwap i) * (TauCeti.permutationGL (pairSwap k) *
-          TauCeti.diagGL (pairedUnits u) * (TauCeti.permutationGL (pairSwap k))⁻¹) *
+          Matrix.GeneralLinearGroup.diagonal (pairedUnits u) * (TauCeti.permutationGL (pairSwap k))⁻¹) *
           (TauCeti.permutationGL (pairSwap i))⁻¹ := by group
     _ = _ := by
       rw [permutationGL_pairSwap_conj, pairedUnits_comp_pairSwap, permutationGL_pairSwap_conj,
         pairedUnits_comp_pairSwap]
-
-theorem exists_ne_ne_of_three_le (hm : 3 ≤ m) (i j : Fin m) : ∃ k : Fin m, k ≠ i ∧ k ≠ j := by
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset (Fin m)) ⊆ {i, j} := by
-    intro k _
-    by_cases hki : k = i
-    · simp [hki]
-    · simp [h k hki]
-  have := Finset.card_le_card hsub
-  rw [Finset.card_univ, Fintype.card_fin] at this
-  have := this.trans (Finset.card_le_two (a := i) (b := j))
-  omega
 
 end OmegaPlus
 
@@ -377,7 +366,7 @@ theorem siegelGL_mem_omegaPlus [CharP K 2] (hζ : ζ ^ p = 1) (hζ1 : ζ ≠ 1) 
     rw [sub_ne_zero]
     exact fun h => hζ1 (Units.ext h)
   set c' := c / ((ζ : K) - 1) with hc'
-  have hmem : ⁅TauCeti.diagGL (pairedUnits u), siegelGL i₀ i₁ c'⁆ ∈
+  have hmem : ⁅Matrix.GeneralLinearGroup.diagonal (pairedUnits u), siegelGL i₀ i₁ c'⁆ ∈
       LargeEvenOmega (LargeEvenQPlus K m) :=
     Subgroup.commutator_mem_commutator (diagGL_pairedUnits_mem_orthPlus u)
       (siegelGL_mem_orthPlus i₀ i₁ c')
@@ -445,7 +434,7 @@ theorem ggTorusLift_omegaPlus [Finite K] [CharP K 2] (hp : p.Prime) (hp2 : p ≠
     (fun f hf => eq_one_of_spTorusGL_mem_scalars hζ hζo hodd hf) ?_ (siegelHom i₀ i₁)
     (fun c => siegelGL_mem_omegaPlus hζ hζ1 h01 _) ?_ ?_ ?_
   · intro i j
-    obtain ⟨k, hki, hkj⟩ := exists_ne_ne_of_three_le hm i j
+    obtain ⟨k, hki, hkj⟩ := exists_ne_ne hm i j
     refine ⟨TauCeti.permutationGL (pairSwap i * pairSwap k),
       permutationGL_pairSwap_mul_mem_omegaPlus, ?_, fun hji => ?_⟩
     · exact pairSwap_mul_conj_torusBasis_self hζ hki
@@ -572,7 +561,7 @@ theorem ggTorusLift_omegaMinus [Finite K] [CharP K 2] (hp : p.Prime) (hp2 : p �
     (blockInl.comp (siegelHom i₀ i₁))
     (fun _ => blockInl_mem_omegaMinus b c (siegelGL_mem_omegaPlus hζ hζ1 h01 _)) ?_ ?_ ?_
   · intro i j
-    obtain ⟨k, hki, hkj⟩ := exists_ne_ne_of_three_le hm i j
+    obtain ⟨k, hki, hkj⟩ := exists_ne_ne hm i j
     refine ⟨blockInl (TauCeti.permutationGL (pairSwap i * pairSwap k)),
       blockInl_mem_omegaMinus b c permutationGL_pairSwap_mul_mem_omegaPlus, ?_, fun hji => ?_⟩
     · have h1 : torusBasis (blockInl.comp (spTorusGL (K := K) hζ)) i =
@@ -612,14 +601,6 @@ end OmegaMinus
 
 end TableBSymp
 
-theorem ne_two_of_dvd_two_pow_sub_one' {p n : ℕ} (hn : 1 ≤ n) (hpn : p ∣ 2 ^ n - 1) : p ≠ 2 := by
-  rintro rfl
-  have h2 : 2 ∣ 2 ^ n := dvd_pow_self 2 (by omega)
-  have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  have : 2 ∣ 2 ^ n - (2 ^ n - 1) := Nat.dvd_sub h2 hpn
-  rw [Nat.sub_sub_self h1] at this
-  omega
-
 open TableBSymp in
 theorem largeEvenLabelAll_torusLift_D {lab : LargeEvenLabel} (htag : lab.tag = .D)
     (hlab : LargeEvenInLambda2 lab) (hl : 4 ≤ lab.rank) {p : ℕ} (hp : p.Prime)
@@ -628,7 +609,7 @@ theorem largeEvenLabelAll_torusLift_D {lab : LargeEvenLabel} (htag : lab.tag = .
   obtain ⟨t, l, n⟩ := lab
   dsimp only at htag hl hpn ⊢
   subst htag
-  have hp2 := ne_two_of_dvd_two_pow_sub_one' hlab.1 hpn
+  have hp2 := CFSG.ne_two_of_dvd_two_pow_sub_one hlab.1 hpn
   intro Q hQ
   dsimp only [LargeEvenRawDatum] at hQ ⊢
   split_ifs at hQ ⊢ with h3
@@ -643,7 +624,7 @@ theorem largeEvenLabelAll_torusLift_twD {lab : LargeEvenLabel} (htag : lab.tag =
   obtain ⟨t, l, n⟩ := lab
   dsimp only at htag hl hpn ⊢
   subst htag
-  have hp2 := ne_two_of_dvd_two_pow_sub_one' hlab.1 hpn
+  have hp2 := CFSG.ne_two_of_dvd_two_pow_sub_one hlab.1 hpn
   intro Q hQ
   dsimp only [LargeEvenRawDatum] at hQ ⊢
   split_ifs at hQ ⊢ with h2 h3

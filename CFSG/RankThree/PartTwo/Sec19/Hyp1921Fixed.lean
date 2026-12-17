@@ -23,7 +23,7 @@ theorem mem_map_inf_of_fixed {M L : Subgroup G} (_hO2M : CFSG.Open.pCoreOf 2 L �
     intro x hx
     have h1 := hy x hx
     rw [Sec3.Sims321.barAut_mk, QuotientGroup.eq] at h1
-    convert (CFSG.mem_openPCoreOf_iff _).mpr (Subgroup.inv_mem _ h1) using 1
+    convert (Sec17.PropU.pu_mem_pCoreOf_iff _).mpr (Subgroup.inv_mem _ h1) using 1
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_rev, inv_inv]
   have hN3 : ¬ 3 ∣ Nat.card (CFSG.Open.pCoreOf 2 L) := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -48,7 +48,7 @@ theorem mem_map_inf_of_fixed {M L : Subgroup G} (_hO2M : CFSG.Open.pCoreOf 2 L �
   refine Subgroup.mem_map.mpr ⟨⟨(l : G) * n, hgL⟩,
     Subgroup.mem_subgroupOf.mpr (Subgroup.mem_inf.mpr ⟨hgL, hgM⟩), ?_⟩
   rw [QuotientGroup.mk'_apply, QuotientGroup.eq]
-  refine (CFSG.mem_openPCoreOf_iff _).mp ?_
+  refine (Sec17.PropU.pu_mem_pCoreOf_iff _).mp ?_
   convert Subgroup.inv_mem _ hn using 1
   simp only [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_rev, inv_mul_cancel_right]
 

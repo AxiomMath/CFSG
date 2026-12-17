@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.Eichler
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -17,12 +18,6 @@ variable {V : Type v} [AddCommGroup V] [Module K V]
 abbrev elementaryStabilizer (Q : QuadraticForm K V) (M : Submodule K V) :
     Subgroup (elementaryGroup Q) :=
   MulAction.stabilizer (elementaryGroup Q) M
-
-theorem polar_eq_zero_of_totally_singular {Q : QuadraticForm K V} {M : Submodule K V}
-    (hM : ∀ x ∈ M, Q x = 0) {x y : V} (hx : x ∈ M) (hy : y ∈ M) :
-    polar Q x y = 0 := by
-  rw [polar, hM (x + y) (M.add_mem hx hy), hM x hx, hM y hy]
-  simp
 
 theorem totally_singular_eq_orthogonal [FiniteDimensional K V]
     {Q : QuadraticForm K V} (hQ : Q.polarBilin.Nondegenerate) {M : Submodule K V}

@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylCentData
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylD8Data
 public import CFSG.RankThree.Native.PermEnumeration
+import CFSG.Certificates.Kernel.Spor.RawOrbHead
 
 public section
 
@@ -16,7 +17,7 @@ namespace CertificateChecks.KernelLC.W3220
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KLC.E8 CFSG.EvenSmallLie.OmegaEight
 open CFSG.EvenSmallLie.OmegaEight.Weyl CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native
-open CertificateChecks.KernelLC.W3184 (strictB_eq bindList_spec map_get unpack_get)
+open CertificateChecks.KernelLC.W3184 (bindList_spec map_get)
 
 @[expose] noncomputable def DW : Nat := nat_lit 6215229778066649957086350410782548311986439129836723789740714223843222383020292464404908892795966916407934058744201513869204088935325712202947518720978332358166442021088835157980262530088145103271471879738045832945259680472213073982007774400697154064515992624697183244
 
@@ -63,7 +64,7 @@ theorem cert3220 : (dFixCheck = true)
     simp only [dFixAt, bAnd_iff, Nat.blt_eq] at k
     obtain ⟨k1, k2, k3, k4⟩ := k
     refine ⟨_, k1, ⟨⟨even_of _ k2, by omega⟩, ?_⟩⟩
-    rw [signArrs_get _ k1 (even_of _ k2), unpack_get (by omega)]
+    rw [signArrs_get _ k1 (even_of _ k2), SporSch.unpack_getT (by omega)]
     exact Nat.eq_of_beq_eq_true k4
   · simp only [sOrbitCheck, List.all_eq_true, List.mem_range, List.any_eq_true, Bool.or_eq_true,
       decide_eq_true_eq, Bool.and_eq_true, beq_iff_eq]
@@ -80,7 +81,7 @@ theorem cert3220 : (dFixCheck = true)
       simp only [sOrbAt, bAnd_iff, Nat.blt_eq] at k'
       obtain ⟨k1, k2, k3⟩ := k'
       refine ⟨_, k1, even_of _ k2, ?_⟩
-      rw [signArrs_get _ k1 (even_of _ k2), unpack_get (by omega)]
+      rw [signArrs_get _ k1 (even_of _ k2), SporSch.unpack_getT (by omega)]
       exact Nat.eq_of_beq_eq_true k3
   · simp only [frameReflCheck, allLt_iff, List.any_eq_true, List.mem_range, beq_iff_eq]
     intro i hi
@@ -97,7 +98,7 @@ theorem cert3220 : (dFixCheck = true)
     have k2' := Nat.eq_of_beq_eq_true k2
     simp only [Nat.add_eq] at k2'
     refine ⟨Nat.land w 127, ha, Nat.shiftRight w 7, hb, ?_⟩
-    rw [reflArrs_get _ (by omega), unpack_get (by omega)]
+    rw [reflArrs_get _ (by omega), SporSch.unpack_getT (by omega)]
     change pg 8 255 (E8.RT (112 + w.land 127)) (112 + w.shiftRight 7) = _
     rw [k2', ← (hkp i hi).2, List.getD_eq_getElem _ _ (by omega), getElem!_pos keyPts i (by omega)]
   · simp only [wt2FixCheck, List.all_eq_true, List.mem_range, Bool.or_eq_true, Bool.not_eq_true',

@@ -23,7 +23,7 @@ theorem l34l44_normalizer_le_map {Y X : Type} [Group Y] [Finite Y] [Group X] [Fi
       rw [MonoidHom.mem_ker, map_mul, map_inv, hfs, inv_mul_cancel]
     have h2 := (S : Subgroup Y).mul_mem hs.1 (hker hk)
     rwa [mul_inv_cancel_left] at h2
-  obtain ⟨r, hrR, hro⟩ := GenericShadow3.exists_orderOf_eq_of_one_le_pRank Nat.prime_three h1
+  obtain ⟨r, hrR, hro⟩ := GenericShadow.exists_orderOf_eq_of_one_le_pRank Nat.prime_three h1
   obtain ⟨t, ht, hft⟩ := hR hrR
   have htH : t ∈ R.comap f := Subgroup.mem_comap.mpr (hft ▸ hrR)
   have hLH : IsPGroup 3 ↥(L ⊓ R.comap f) := S.isPGroup.to_le (inf_le_right.trans hHS)

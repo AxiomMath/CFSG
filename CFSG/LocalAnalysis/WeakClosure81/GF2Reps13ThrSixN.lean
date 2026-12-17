@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13ThrIso
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13TwoI
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13ThrW6
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13ThrNU
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -60,7 +61,7 @@ theorem s13_case_three_six_N (h : Cfg133 A t 3)
       (s13_isotypic_commSub h.hW hodd)
   refine ⟨P, hPleO, ⟨3, h.hp, hPleO, ?_, hss,
     Or.inr (Or.inr (Or.inl ⟨hP', hr'⟩))⟩, hP', hr',
-    fun n hn => s13_map_conj_eq_of_normalizes hOP hn⟩
+    fun n hn => s16t_ten_map_conj_eq hOP hn⟩
   rw [hPP]
   exact hPne
 

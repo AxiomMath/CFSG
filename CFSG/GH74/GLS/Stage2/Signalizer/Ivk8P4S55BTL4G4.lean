@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTL4G3
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTL4G
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -14,22 +15,6 @@ open CFSG.LocalAnalysis.ComponentInitial.LinearFlag BS4
 open scoped commutatorElement
 
 variable {F : Type} [Field F]
-
-theorem inv_mul_self (P : GL (Fin 4) F) :
-    ((P⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * (P : Matrix (Fin 4) (Fin 4) F) = 1 := by
-  rw [← Units.val_mul, inv_mul_cancel, Units.val_one]
-
-theorem mul_inv_self (P : GL (Fin 4) F) :
-    (P : Matrix (Fin 4) (Fin 4) F) * ((P⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) = 1 := by
-  rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-
-theorem conj_mul_conj (P : GL (Fin 4) F) (X Y : Matrix (Fin 4) (Fin 4) F) :
-    ((P⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * X * (P : Matrix (Fin 4) (Fin 4) F) *
-      (((P⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * Y * (P : Matrix (Fin 4) (Fin 4) F)) =
-    ((P⁻¹ : GL (Fin 4) F) : Matrix (Fin 4) (Fin 4) F) * (X * Y) *
-      (P : Matrix (Fin 4) (Fin 4) F) := by
-  simp only [Matrix.mul_assoc]
-  rw [← Matrix.mul_assoc (P : Matrix (Fin 4) (Fin 4) F), mul_inv_self, Matrix.one_mul]
 
 theorem det_transpose_mul_ne_zero (P : GL (Fin 4) F) {β : Matrix (Fin 4) (Fin 4) F}
     (hβd : β.det ≠ 0) :
@@ -55,7 +40,7 @@ theorem caseG1 (hK : ringChar F ≠ 2) {H : Subgroup (GL (Fin 4) F)} {B : GL (Fi
       Matrix.mul_assoc]
   · rw [det_bv]
     exact det_transpose_mul_ne_zero P hβd
-  · have e := selfAdj_conj (mul_inv_self P) hBβ
+  · have e := selfAdj_conj (coe_mul_inv P) hBβ
     rw [hPm, diagonal_transpose] at e
     have e' := congrArg bv e
     rwa [map_mul bv (diag4 : Matrix (Fin 4) (Fin 4) F),
@@ -68,7 +53,7 @@ theorem caseG1 (hK : ringChar F ≠ 2) {H : Subgroup (GL (Fin 4) F)} {B : GL (Fi
     rw [coe_cbv, ← bv_diag4, ← hPm, ← map_mul, ← map_mul, conj_mul_conj, conj_mul_conj, hBx]
   · rintro _ ⟨x, hx, rfl⟩
     rw [coe_cbv, ← bv_transpose, ← map_mul, ← map_mul]
-    exact congrArg bv (transpose_conj_mul (mul_inv_self P) (hHβ x hx))
+    exact congrArg bv (transpose_conj_mul (coe_mul_inv P) (hHβ x hx))
 
 end BL4
 

@@ -8,16 +8,6 @@ namespace CFSG.LieType.SeitzGeneration
 
 open CFSG.Open CFSG.AGLEmbeddingD2
 
-theorem isMulCommutative_map {G H : Type*} [Group G] [Group H] (f : G →* H) {T : Subgroup G}
-    (hT : IsMulCommutative T) : IsMulCommutative (T.map f) := by
-  refine IsMulCommutative.of_comm fun a b => ?_
-  obtain ⟨x, hx, hxa⟩ := Subgroup.mem_map.1 a.2
-  obtain ⟨y, hy, hyb⟩ := Subgroup.mem_map.1 b.2
-  apply Subtype.ext
-  show (a : H) * b = b * a
-  have := hT
-  rw [← hxa, ← hyb, ← map_mul, ← map_mul, setLike_mul_comm hx hy]
-
 theorem isMulCommutative_of_mulEquiv_prod {G A B : Type*} [Group G] [CommGroup A] [CommGroup B]
     (e : G ≃* A × B) : IsMulCommutative G :=
   IsMulCommutative.of_comm fun a b => e.injective (by rw [map_mul, map_mul, mul_comm])

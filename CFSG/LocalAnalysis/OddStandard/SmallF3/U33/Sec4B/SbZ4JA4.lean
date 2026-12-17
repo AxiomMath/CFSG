@@ -16,10 +16,6 @@ variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ l
 namespace Ctx4Z
 
 
-private lemma z4jSub_inf (hz : Ctx4Z t L S x₁ x₂ lam rho tau) (A B : Subgroup G) :
-    hz.z4iSub (A ⊓ B) = hz.z4iSub A ⊓ hz.z4iSub B := by
-  ext x; exact Iff.rfl
-
 theorem z4jData (hz : Ctx4Z t L S x₁ x₂ lam rho tau) {Ng V' : Subgroup G} {v₁ v₂ : G}
     (hN : Z4IOdd t tau x₁ x₂ rho Ng) (hV : Ctx4ZV t tau x₁ x₂ lam rho V' v₁ v₂)
     (hv₁ : v₁ ∈ ctxQ t tau x₁ x₂ rho) (hv₂ : v₂ ∈ ctxQ t tau x₁ x₂ rho) :
@@ -40,7 +36,7 @@ theorem z4jData (hz : Ctx4Z t L S x₁ x₂ lam rho tau) {Ng V' : Subgroup G} {v
     rw [hz.wreath.fourGrp_eq_omega.1]
     exact (Subgroup.closure_le (K := baseGrp x₁ x₂)).mpr fun _ ha => ha.1
   have hinf : hz.z4iSub (fourGrp x₁ x₂) ⊓ hz.z4iSub V' = ⊥ := by
-    rw [← z4jSub_inf hz (fourGrp x₁ x₂) V', Subgroup.eq_bot_iff_forall]
+    rw [← z4iSub_inf hz (fourGrp x₁ x₂) V', Subgroup.eq_bot_iff_forall]
     intro x hx
     have hxB : (x : G) ∈ baseGrp x₁ x₂ := hVB hx.1
     have hxbot : (x : G) ∈ (⊥ : Subgroup G) := by

@@ -100,7 +100,7 @@ theorem s16t_case9_frame (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
   obtain ⟨⟨e₀⟩, hL3, hs15, hsum, -⟩ := h9
   have e : ↥(fstarBar D.M V₀ V hV) ≃*
       (Multiplicative (ZMod 7) × ↥(lBar V₀ V hV L) × ↥(lBar V₀ V hV L)) := e₀
-  have hL : IsPSL 3 2 1 ↥(lBar V₀ V hV L) := s16c167_isPSL_of_isL3 hL3
+  have hL : IsPSL 3 2 1 ↥(lBar V₀ V hV L) := s16n9b_isPSL_of_isL3 hL3
   have hcls : Set.ncard {Y : Subgroup (MulAut (Vtil V₀ V hV)) |
       ∃ φ ∈ Mbar D.M V₀ V hV, Y = (barSub V₀ V hV L).map (MulAut.conj φ).toMonoidHom} = 2 := by
     unfold s15 at hs15
@@ -114,7 +114,7 @@ theorem s16t_case9_frame (D : Data G) (h1217 : R1217 D) {V₀ V L : Subgroup G}
     s16n9b_case9_conjSubs_ncard hV hind0' hsup0' hrk0 hrktop
   obtain ⟨hFX, hFn, hself⟩ := s16c167_cfg10_fstar_facts (Mbar D.M V₀ V hV)
   have hSC := s16c167_isPSL_simpleCentreless hL
-  have hperf := s16c167_isPSL_isPerfect hL
+  have hperf := s16h_e3_l3_isPerfect_of_isPSL hL
   have hout := s16c167_isPSL_outer_solvable hL
   have hev := s16c167_isPSL_even_card hL
   have hOutF : Group.IsSolvable (Outer ↥(Fstar (Mbar D.M V₀ V hV))) :=

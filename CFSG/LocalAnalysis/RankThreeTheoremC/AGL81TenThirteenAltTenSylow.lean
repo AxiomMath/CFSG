@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -9,17 +10,13 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen.AltTen
 open Equiv Equiv.Perm
 open scoped commutatorElement
 
-theorem natCard_altTen : Nat.card (alternatingGroup (Fin 10)) = 1814400 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  rfl
-
 theorem card_sylow_five (S : Sylow 5 (alternatingGroup (Fin 10))) :
     Nat.card (S : Subgroup (alternatingGroup (Fin 10))) = 25 := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp S.isPGroup
   have hidx := S.not_dvd_index
   have hmul := (S : Subgroup (alternatingGroup (Fin 10))).card_mul_index
-  rw [natCard_altTen, hk] at hmul
+  rw [card_alt_ten, hk] at hmul
   have hk3 : k ≤ 2 := by
     by_contra h
     have h1 : 5 ^ 3 ∣ 5 ^ k := pow_dvd_pow 5 (by omega)
@@ -112,43 +109,5 @@ theorem swap_iff {B : Finset (Fin 10)} (hB : B.card = 5) {g : Perm (Fin 10)}
     obtain ⟨z, hz, hzx⟩ :=
       Finset.mem_image.mp (himg.symm ▸ Finset.mem_compl.mpr hgx : g x ∈ B.image g)
     exact hxB (g.injective hzx ▸ hz)
-
-theorem isQuasisimple_of_equiv_alt5 {X : Type*} [Group X] (e : X ≃* alternatingGroup (Fin 5)) :
-    CFSG.Open.IsQuasisimple X := by
-  have hs : IsSimpleGroup (alternatingGroup (Fin 5)) :=
-    alternatingGroup.isSimpleGroup (by rw [Nat.card_eq_fintype_card, Fintype.card_fin])
-  have : Nontrivial X := e.symm.injective.nontrivial
-  have : IsSimpleGroup X :=
-    IsSimpleGroup.isSimpleGroup_of_surjective e.symm.toMonoidHom e.symm.surjective
-  have hnab : ∃ a b : X, a * b ≠ b * a := by
-    by_contra hc
-    push Not at hc
-    have h3 : IsMulCommutative (alternatingGroup (Fin 5)) := ⟨⟨fun a b => by
-      apply e.symm.injective
-      rw [map_mul, map_mul, hc]⟩⟩
-    have := (alternatingGroup.isMulCommutative_iff_card_le_three (α := Fin 5)).mp h3
-    rw [Nat.card_fin] at this
-    omega
-  have hcen : Subgroup.center X = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-    · exact h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      exact hab (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b) a)
-  refine ⟨?_, ?_⟩
-  · rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator X) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hnab
-      apply hab
-      rw [← commutatorElement_eq_one_iff_mul_comm]
-      have : ⁅a, b⁆ ∈ commutator X := Subgroup.commutator_mem_commutator (Subgroup.mem_top a)
-        (Subgroup.mem_top b)
-      rw [h] at this
-      exact this
-    · exact h
-  · have f : X ≃* X ⧸ Subgroup.center X :=
-      ((QuotientGroup.quotientMulEquivOfEq hcen).trans QuotientGroup.quotientBot).symm
-    have : Nontrivial (X ⧸ Subgroup.center X) := f.injective.nontrivial
-    exact IsSimpleGroup.isSimpleGroup_of_surjective f.toMonoidHom f.surjective
 
 end CFSG.LocalAnalysis.RankThreeTheoremC.TenThirteen.AltTen

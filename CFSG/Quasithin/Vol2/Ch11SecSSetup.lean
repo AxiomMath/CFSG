@@ -68,7 +68,7 @@ theorem isSylowTwoOf_inf (h : StarHyp G T L I V₁ V₂ X K) :
     le_sup_left (sup_le Subgroup.le_normalizer h.T_le_normalizer_K)
 
 theorem pCoreOf_le_inf (h : StarHyp G T L I V₁ V₂ X K) : pCoreOf 2 K ≤ T ⊓ K :=
-  pCoreOf_two_le_of_isSylowTwoOf h.isSylowTwoOf_inf
+  F53Push.pCoreOf_le_of_sylow h.isSylowTwoOf_inf
 
 theorem pCoreOf_le_T (h : StarHyp G T L I V₁ V₂ X K) : pCoreOf 2 K ≤ T :=
   h.pCoreOf_le_inf.trans inf_le_left

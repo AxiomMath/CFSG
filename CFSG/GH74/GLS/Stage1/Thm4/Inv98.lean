@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm4.Fstar98
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -33,7 +36,7 @@ theorem commutator_zpowers_eq_of_isPComponent {L : Subgroup X} (hL : IsPComponen
       exact (Subgroup.map_mono hLnorm).trans (Subgroup.le_normalizer_map π)
     have hnorm : ((W.map π).subgroupOf Kb).Normal :=
       (normal_subgroupOf_iff_le_normalizer hWb_le).2 hbnorm
-    rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_normal_subgroups hKb.1 hnorm with
+    rcases LocalCores.quasisimple_normal_subgroups hKb.1 hnorm with
       htop | hcen
     · refine le_antisymm hWb_le fun x hx => ?_
       have : (⟨x, hx⟩ : ↥Kb) ∈ (W.map π).subgroupOf Kb := by rw [htop]; exact mem_top _
@@ -82,7 +85,7 @@ theorem mem_of_mem_sup_Oz {c : G} (hc : c ∈ Cz z) (hc2 : c ^ 2 = 1) (hmem : c 
     apply Subtype.ext
     simpa using hc2
   exact mem_of_mem_sup_odd (K := K.subgroupOf (Cz z)) (N := pPrimeCore 2 ↥(Cz z))
-    odd_card_pPrimeCore h2 h3
+    ComponentClassification.Burgoyne.C.odd_card_pPrimeCore h2 h3
 
 theorem mem_K_of_comm_le_Oz {u : G} (hu : u ∈ Cz z) (hu2 : u ^ 2 = 1)
     (hcomm : ⁅K, zpowers u⁆ ≤ Oz z) : u ∈ K := by
@@ -141,7 +144,7 @@ theorem extremal_sylow {u0 : G} (hu0S : u0 ∈ S) (hu02 : orderOf u0 = 2) (hconj
   have hu0A : u0 ∈ S ⊓ centralizer ({u0} : Set G) :=
     ⟨hu0S, Subgroup.mem_centralizer_singleton_iff.2 rfl⟩
   have hu1S : c * u0 * c⁻¹ ∈ S := hTS u0 (hAT hu0A)
-  have hu12 : orderOf (c * u0 * c⁻¹) = 2 := by rw [orderOf_conj_eq']; exact hu02
+  have hu12 : orderOf (c * u0 * c⁻¹) = 2 := by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq]; exact hu02
   have hu1conj : IsConj z (c * u0 * c⁻¹) := hconj.trans (isConj_iff.2 ⟨c, rfl⟩)
   have hu1K : c * u0 * c⁻¹ ∉ K := by
     intro hmem

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Containment
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem5Centralizers
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.LocalAnalysis.ComponentClassification.OddCore
+import CFSG.Shared.Open.AschbacherComponentTypeTheorem5MilestoneDefs
 
 public noncomputable section
 
@@ -10,13 +13,6 @@ open CFSG.Open
 namespace CFSG.ComponentClassification.AschbacherTheorem5
 
 namespace CenterQuotient
-
-theorem eq_one_of_two_pow_of_odd {H : Type*} [Group H] {x : H} {k n : ℕ}
-    (htwo : x ^ (2 ^ k) = 1) (hodd : Odd n) (hn : x ^ n = 1) : x = 1 := by
-  have hcop : (orderOf x).Coprime n :=
-    Nat.Coprime.coprime_dvd_left (orderOf_dvd_of_pow_eq_one htwo)
-      (Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hodd))
-  exact orderOf_eq_one_iff.mp (Nat.Coprime.eq_one_of_dvd hcop (orderOf_dvd_of_pow_eq_one hn))
 
 variable {G : Type*} [Group G]
 
@@ -48,7 +44,7 @@ theorem mk_mem_center_of_mem_core_sup_center (D : Subgroup G) (d : D)
     QuotientGroup.mk' (aschbacherThm5OddCore D) d ∈
       Subgroup.center (D ⧸ aschbacherThm5OddCore D) := by
   obtain ⟨o, ho, z, hz, hoz⟩ := Subgroup.mem_sup_of_normal_right.mp hd
-  have hoD : o ∈ D := core_le D ho
+  have hoD : o ∈ D := AS76b.Lemma22Full.core_le D ho
   have hzD : z ∈ D := by
     have hzeq : z = o⁻¹ * d.val := by rw [← hoz]; group
     rw [hzeq]
@@ -122,7 +118,7 @@ theorem comap_le_oddCore_sup_ker (D : Subgroup G) (M : Subgroup (quotientSubgrou
     rw [MonoidHom.mem_ker]
     have hk' : restriction D x ^ (2 ^ k) = 1 := by
       rw [← map_pow, ← Subgroup.coe_pow, hk, Subgroup.coe_one, map_one]
-    exact eq_one_of_two_pow_of_odd hk' hodd
+    exact eq_one_of_pow_two_pow_of_pow_odd hk' hodd
       (orderOf_dvd_iff_pow_eq_one.mp (Subgroup.orderOf_dvd_natCard M x.2))
   obtain ⟨P⟩ : Nonempty (Sylow 2 N) := inferInstance
   have hPker : ∀ x ∈ (P : Subgroup N), (x : D) ∈ (restriction D).ker := by

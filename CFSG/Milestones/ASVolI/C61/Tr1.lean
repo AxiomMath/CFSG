@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Milestones.ASVolI.C5
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,67 +24,6 @@ theorem burnsideC56_tr_comap_le {X : Subgroup A} {Y : Subgroup B} (hY : Y ≤ X.
   have : f a ∈ X.map f := hY ha
   exact (Subgroup.mem_map_iff_mem hf).mp this
 
-theorem burnsideC56_tr_normalizer (X Y : Subgroup A) :
-    (X ⊓ Subgroup.normalizer (Y : Set A)).map f =
-      X.map f ⊓ Subgroup.normalizer ((Y.map f : Subgroup B) : Set B) := by
-  have key : ∀ a : A, f a ∈ Subgroup.normalizer ((Y.map f : Subgroup B) : Set B) ↔
-      a ∈ Subgroup.normalizer (Y : Set A) := by
-    intro a
-    simp only [Subgroup.mem_normalizer_iff]
-    constructor
-    · intro h y
-      have := h (f y)
-      rwa [Subgroup.mem_map_iff_mem hf, ← map_inv, ← map_mul, ← map_mul,
-        Subgroup.mem_map_iff_mem hf] at this
-    · intro h b
-      constructor
-      · rintro ⟨y, hy, rfl⟩
-        rw [← map_inv, ← map_mul, ← map_mul, Subgroup.mem_map_iff_mem hf]
-        exact (h y).mp hy
-      · intro hb
-        have hbr : f a * b * (f a)⁻¹ ∈ f.range := (Subgroup.map_le_range f Y) hb
-        obtain ⟨y, hy⟩ := hbr
-        have hb' : b = f (a⁻¹ * y * a) := by
-          rw [map_mul, map_mul, map_inv, hy]; group
-        rw [hb'] at hb ⊢
-        refine Subgroup.mem_map_of_mem f ((h _).mpr ?_)
-        rwa [← map_inv, ← map_mul, ← map_mul, Subgroup.mem_map_iff_mem hf] at hb
-  ext b
-  constructor
-  · rintro ⟨a, ⟨haX, haN⟩, rfl⟩
-    exact ⟨Subgroup.mem_map_of_mem f haX, (key a).mpr haN⟩
-  · rintro ⟨⟨a, haX, rfl⟩, hN⟩
-    exact ⟨a, ⟨haX, (key a).mp hN⟩, rfl⟩
-
-theorem burnsideC56_tr_centralizer (X Y : Subgroup A) :
-    (X ⊓ Subgroup.centralizer (Y : Set A)).map f =
-      X.map f ⊓ Subgroup.centralizer ((Y.map f : Subgroup B) : Set B) := by
-  have key : ∀ a : A, f a ∈ Subgroup.centralizer ((Y.map f : Subgroup B) : Set B) ↔
-      a ∈ Subgroup.centralizer (Y : Set A) := by
-    intro a
-    simp only [Subgroup.mem_centralizer_iff]
-    constructor
-    · intro h y hy
-      have := h (f y) (Subgroup.mem_map_of_mem f hy)
-      rw [← map_mul, ← map_mul] at this
-      exact hf this
-    · rintro h _ ⟨y, hy, rfl⟩
-      rw [← map_mul, ← map_mul, h y hy]
-  ext b
-  constructor
-  · rintro ⟨a, ⟨haX, haC⟩, rfl⟩
-    exact ⟨Subgroup.mem_map_of_mem f haX, (key a).mpr haC⟩
-  · rintro ⟨⟨a, haX, rfl⟩, hC⟩
-    exact ⟨a, ⟨haX, (key a).mp hC⟩, rfl⟩
-
-theorem burnsideC56_tr_pCoreOf (p : ℕ) (X : Subgroup A) :
-    pCoreOf p (X.map f) = (pCoreOf p X).map f := by
-  let e : X ≃* (X.map f) := X.equivMapOfInjective f hf
-  have h1 := CFSG.LieType.BorelTits.map_pCore_mulEquiv p e
-  unfold pCoreOf
-  rw [← h1, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-
 theorem burnsideC56_tr_oTwoUpper (X : Subgroup A) :
     oTwoUpper (X.map f) = (oTwoUpper X).map f := by
   unfold oTwoUpper
@@ -103,21 +43,6 @@ theorem burnsideC56_tr_relIndex (X Y : Subgroup A) :
 theorem burnsideC56_tr_card (X : Subgroup A) : Nat.card ↥(X.map f) = Nat.card X :=
   Subgroup.card_map_of_injective hf
 
-theorem burnsideC56_tr_isElemAbelian (p : ℕ) (X : Subgroup A) :
-    IsElemAbelian p (X.map f) ↔ IsElemAbelian p X := by
-  let e : X ≃* (X.map f) := X.equivMapOfInjective f hf
-  unfold IsElemAbelian
-  constructor
-  · rintro ⟨⟨hc⟩, hp⟩
-    refine ⟨⟨⟨fun a b => e.injective (by rw [map_mul, map_mul]; exact hc.comm _ _)⟩⟩, fun a ha => ?_⟩
-    have := hp (f a) (Subgroup.mem_map_of_mem f ha)
-    rw [← map_pow] at this
-    exact hf (this.trans (map_one f).symm)
-  · rintro ⟨⟨hc⟩, hp⟩
-    refine ⟨⟨⟨fun a b => e.symm.injective (by rw [map_mul, map_mul]; exact hc.comm _ _)⟩⟩, ?_⟩
-    rintro _ ⟨a, ha, rfl⟩
-    rw [← map_pow, hp a ha, map_one]
-
 theorem burnsideC56_tr_isPGroup (p : ℕ) (X : Subgroup A) :
     IsPGroup p ↥(X.map f) ↔ IsPGroup p ↥X := by
   let e : X ≃* (X.map f) := X.equivMapOfInjective f hf
@@ -133,7 +58,7 @@ theorem burnsideC56_tr_isSylowTwoOf (X Y : Subgroup A) :
 
 theorem burnsideC56_tr_charTwo (X : Subgroup A) : CharTwo (X.map f) ↔ CharTwo X := by
   unfold CharTwo
-  rw [burnsideC56_tr_pCoreOf hf, ← burnsideC56_tr_centralizer hf,
+  rw [H13.U4Par.pCoreOf_map_of_inj hf, ← map_inf_centralizer_subgroup hf,
     Subgroup.map_le_map_iff_of_injective hf]
 
 omit hf in
@@ -212,13 +137,9 @@ theorem burnsideC56_tr_omegaOneOf (X : Subgroup A) :
   · rintro ⟨a, ⟨haX, h2⟩, rfl⟩
     exact ⟨Subgroup.mem_map_of_mem f haX, by rw [← map_pow, h2, map_one]⟩
 
-theorem burnsideC56_tr_centerOf (X : Subgroup A) : centerOf (X.map f) = (centerOf X).map f := by
-  unfold centerOf
-  rw [burnsideC56_tr_centralizer hf]
-
 theorem burnsideC56_tr_baum (X : Subgroup A) : baum (X.map f) = (baum X).map f := by
   unfold baum omegaOneCenterOf
   rw [burnsideC56_tr_thompsonJ hf, burnsideC56_tr_centerOf hf, burnsideC56_tr_omegaOneOf hf,
-    burnsideC56_tr_centralizer hf]
+    map_inf_centralizer_subgroup hf]
 
 end CFSG.ASVolI

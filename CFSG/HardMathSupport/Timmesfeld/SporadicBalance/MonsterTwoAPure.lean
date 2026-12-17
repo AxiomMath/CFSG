@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.Existence.Defs
 public import CFSG.Monster.GMS.Facts.BabyTables
 public import CFSG.Monster.GMS.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -11,11 +12,6 @@ namespace CFSG.HardMathSupport.Timmesfeld.SporadicBalance
 open CFSG.Monster.Existence CFSG.Monster.GMS CFSG.Blueprint.NativeSporadic CFSG.Blueprint CFSG.Open
 
 variable {K : Type} [Group K]
-
-theorem orderOf_eq_of_isConj'' {a b : K} (h : IsConj a b) : orderOf a = orderOf b := by
-  obtain ⟨c, hc⟩ := isConj_iff.1 h
-  rw [← hc]
-  exact (MulEquiv.orderOf_eq (MulAut.conj c) a).symm
 
 theorem exists_orderOf_nineteen_of_twoPointShape_one [Finite K]
     (hE6 : ∀ (X : Type) [Group X], LieModel X .twistedE6 0 2 1 → 19 ∣ Nat.card X)
@@ -53,8 +49,8 @@ theorem image_of_twoA_pair {X : Type*} [Group X] [Finite K]
       rw [h, orderOf_one] at hδ2
       exact absurd hδ2 (by norm_num)
     · rw [show (δ' : K) = δ from rfl] at h
-      have h2 := orderOf_eq_of_isConj'' hαδ
-      have h3 := orderOf_eq_of_isConj'' hα
+      have h2 := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class hαδ
+      have h3 := EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class hα
       rw [h, ← pow_two, ← hα2, pow_orderOf_eq_one, orderOf_one] at h2
       rw [h2, hα2] at h3
       exact absurd h3 (by norm_num)
@@ -149,7 +145,7 @@ theorem not_twoA_pure_eight [Finite K] (hT3 : BabyTableIII) (hT4 : BabyTableIV)
     {α β γ : K} (hab : α * β = β * α) (hac : α * γ = γ * α) (_hbc : β * γ = γ * β)
     (hα : IsConj a α) (hβ : IsConj a β) (hγ : IsConj a γ) (hαβ : IsConj a (α * β))
     (hαγ : IsConj a (α * γ)) (hβγ : IsConj a (β * γ)) (hαβγ : IsConj a (α * (β * γ))) : False := by
-  have hord : ∀ t, IsConj a t → orderOf t = 2 := fun t ht => (orderOf_eq_of_isConj'' ht).symm.trans ha2
+  have hord : ∀ t, IsConj a t → orderOf t = 2 := fun t ht => (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_class ht).symm.trans ha2
   obtain ⟨-, hZ, ⟨e⟩⟩ := hA α hα
   obtain ⟨π, hker⟩ := @exists_hom_ker_iff K _ B Units.instGroup α (hord α hα) hZ e
   have hcβγ : α * (β * γ) = β * γ * α := by

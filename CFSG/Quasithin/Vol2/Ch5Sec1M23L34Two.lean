@@ -54,7 +54,7 @@ theorem l34_facts
     have := h1.trans hAd
     norm_num at this
   have hY : StatedClassicalModel (ModO2 A) .PSL 3 2 2 :=
-    CFSG.LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) hL3
+    ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) hL3
   obtain ⟨hc, -, hAlt⟩ :=
     CFSG.ComponentClassification.PSL3Four.excludes_alternating_models_stated _ hY
   have hs : IsSimpleGroup (ModO2 A) := (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 3 2 2 hY).2

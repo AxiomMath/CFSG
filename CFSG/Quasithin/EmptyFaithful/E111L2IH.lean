@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.E111L2IG
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -10,14 +12,6 @@ open CFSG.Open CFSG.Quasithin.Vol2.Ch11.SecB E111R
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem mem_normalizer_sup' [Finite G] {g : G} {H K : Subgroup G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  apply mem_normalizer_of_conjSub_eq
-  unfold A1b.conjSub
-  rw [Subgroup.map_sup]
-  exact congrArg₂ (· ⊔ ·) (conjSub_eq_of_mem_normalizer hH) (conjSub_eq_of_mem_normalizer hK)
 
 section Diag
 
@@ -63,8 +57,8 @@ theorem eOneAmb_K (hCV : C ⊔ (A ⊓ Subgroup.normalizer (S : Set G)) = A)
       hd.P_norm) (le_normalizer_conjFam R P)
   have hKNO : K ≤ Subgroup.normalizer (O : Set G) := fun k hk =>
     mem_normalizer_of_conjSub_le
-      (by rintro _ ⟨n, hn, rfl⟩; exact conj_mem_pCoreOf K k hk n hn)
-      (by rintro _ ⟨n, hn, rfl⟩; exact conj_mem_pCoreOf K k⁻¹ (K.inv_mem hk) n hn)
+      (by rintro _ ⟨n, hn, rfl⟩; exact H13.I1277.pcore_normal K k hk n hn)
+      (by rintro _ ⟨n, hn, rfl⟩; exact H13.I1277.pcore_normal K k⁻¹ (K.inv_mem hk) n hn)
   have hOK : O ≤ K := Subgroup.map_subtype_le _
   have hMO : sSup (conjFam R V') ≤ O := M_le_pCoreOf h hd
   obtain ⟨a₀, ha₀, ha₀O⟩ : ∃ a₀ ∈ A, a₀ ∉ O := by
@@ -73,18 +67,18 @@ theorem eOneAmb_K (hCV : C ⊔ (A ⊓ Subgroup.normalizer (S : Set G)) = A)
     have : O.relIndex A = 1 := Subgroup.relIndex_eq_one.mpr fun a ha => hc a ha
     omega
   refine ⟨3, Nat.prime_three, by norm_num, O ⊔ P₄, sup_le hOK hP₄K,
-    fun k hk => mem_normalizer_sup' (hKNO hk) (hKN₄ hk), le_sup_left, ?_, ?_, ?_, ?_, hidx⟩
+    fun k hk => SBc2.mem_normalizer_sup (hKNO hk) (hKN₄ hk), le_sup_left, ?_, ?_, ?_, ?_, hidx⟩
   ·
     intro x hx
-    obtain ⟨o, ho, q, hq, rfl⟩ := exists_mul_of_mem_sup (hP₄K.trans hKNO) hx
+    obtain ⟨o, ho, q, hq, rfl⟩ := SBd8.mem_sup_of_le_normalizer (hP₄K.trans hKNO) hx
     refine ⟨1, ?_⟩
     have hqK := hP₄K hq
     have e : (o * q) ^ 3 ^ 1 = o * (q * o * q⁻¹) * ((q * q) * o * (q * q)⁻¹) * q ^ 3 := by
       rw [pow_one, pow_three, pow_three]
       group
     rw [e]
-    refine O.mul_mem (O.mul_mem (O.mul_mem ho (conj_mem_pCoreOf K q hqK o ho))
-      (conj_mem_pCoreOf K _ (K.mul_mem hqK hqK) o ho)) (hMO (pow_three_mem h hd q hq))
+    refine O.mul_mem (O.mul_mem (O.mul_mem ho (H13.I1277.pcore_normal K q hqK o ho))
+      (H13.I1277.pcore_normal K _ (K.mul_mem hqK hqK) o ho)) (hMO (pow_three_mem h hd q hq))
   ·
     intro s hs
     obtain ⟨m, hm⟩ := pow_two_mem_P₄ h hd hs
@@ -109,7 +103,7 @@ theorem eOneAmb_K (hCV : C ⊔ (A ⊓ Subgroup.normalizer (S : Set G)) = A)
     have hcO : ⁅y, a₀⁆ ∈ O := by
       have e : ⁅y, a₀⁆ = y * (a₀ * y⁻¹ * a₀⁻¹) := by rw [commutatorElement_def]; group
       rw [e]
-      exact O.mul_mem hyO (conj_mem_pCoreOf K a₀ (A_le_K h ha₀) _ (O.inv_mem hyO))
+      exact O.mul_mem hyO (H13.I1277.pcore_normal K a₀ (A_le_K h ha₀) _ (O.inv_mem hyO))
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     obtain ⟨n, hn⟩ := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 K ⟨_, hcO⟩
     apply hy w (hV₀L hw) hwV (congrArg Subtype.val (hV₀.mul_self ⟨w, hw⟩)) n

@@ -12,6 +12,12 @@ public import CFSG.Quasithin.Background.G118Concl9
 public import CFSG.Quasithin.Background.G118Dim
 public import CFSG.Quasithin.Background.G118Hyp
 public import CFSG.Quasithin.Background.G93ApplyStmt
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Quasithin.Background.G93ApplyRestrict
 
 public section
 
@@ -141,7 +147,7 @@ theorem exists_mem_W_not_mem_I (hs : G11Setup B Γ v₁ W X X₀ L) (hI : G116Pr
     push Not at hall
     exact hG.point (hG.nondegenerate v₁ hall)
   have hv₀1 : B v₁ v₀ = 1 := by
-    rcases zmod2_eq_zero_or_one (B v₁ v₀) with h | h
+    rcases zmod2_cases (B v₁ v₀) with h | h
     · exact absurd h hv₀
     · exact h
   have hxy : x * y₀ = y₀ * x := hG.X_comm x hxX y₀ hy₀X
@@ -215,7 +221,7 @@ theorem card_centralizerIn_eq_two_of_not_endTrivial (hs : G11Setup B Γ v₁ W X
     intro y hy hy1
     obtain ⟨f, hf0, hf⟩ := hG.transvection y (mem_centralizerIn_iff.1 hy).1
     have hyw := hf ⟨w, hwW⟩
-    rcases zmod2_eq_zero_or_one (f ⟨w, hwW⟩) with h0 | h1
+    rcases zmod2_cases (f ⟨w, hwW⟩) with h0 | h1
     · exfalso
       rw [h0, zero_smul, add_zero] at hyw
       exact hwI ((hker hy hy1 w).1 hyw)
@@ -315,7 +321,7 @@ theorem g118_apply (hs : G11Setup B Γ v₁ W X X₀ L) (hI : G116Props B Γ v�
       have hg : (g : GLV V) ∈ A ⊔ Y := by
         rw [hAsup]
         exact g.2
-      obtain ⟨a, ha, y, hy, hgay⟩ := mem_sup_of_commute' hAcomm hg
+      obtain ⟨a, ha, y, hy, hgay⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAcomm hg
       refine ⟨⟨a, hAX ha⟩, ha, ⟨y, hYX hy⟩, hy, ?_⟩
       exact Subtype.ext hgay.symm
     have hcompl := Subgroup.isComplement'_of_disjoint_and_mul_eq_univ hdisj hmul
@@ -349,7 +355,7 @@ theorem g118_apply (hs : G11Setup B Γ v₁ W X X₀ L) (hI : G116Props B Γ v�
       have hx : x ∈ A ⊔ Y := by
         rw [hAsup]
         exact hxX
-      obtain ⟨a, ha, y, hy, rfl⟩ := mem_sup_of_commute' hAcomm hx
+      obtain ⟨a, ha, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hAcomm hx
       refine ⟨a, ha, l, hl, fun hal => hxl ?_⟩
       have hyl : y * l = l * y := ((mem_centralizerIn_iff.1 hy).2 l (le_normalClosure Γ L hl))
       calc a * y * l = a * (y * l) := by rw [mul_assoc]
@@ -680,13 +686,13 @@ theorem f4_false_SL (hT : Om4PlusTensor) (hs : G11Setup B Γ v₁ W X X₀ L)
           rw [Subgroup.mem_center_iff]
           intro y
           exact Subtype.ext (((mem_centΓ_iff.1 hhC).2 y y.2))
-        rw [center_eq_bot_of_mulEquiv_alt_five φ, Subgroup.mem_bot] at hz
+        rw [center_eq_bot_five φ, Subgroup.mem_bot] at hz
         have h1 : ((⟨h, hh⟩ : ↥(normalClosure Γ L)) : GLV V) = 1 := congrArg Subtype.val hz
         exact h1
       obtain ⟨eP⟩ := exists_mulEquiv_prod
-        (A := normalClosure Γ L ⊔ centΓ Γ (normalClosure Γ L)) (C := normalClosure Γ L)
-        (D := centΓ Γ (normalClosure Γ L)) le_sup_left le_sup_right hcomm hdis
-        (fun a ha => mem_sup_of_commute' hcomm ha)
+        (X := normalClosure Γ L ⊔ centΓ Γ (normalClosure Γ L)) (A := normalClosure Γ L)
+        (B := centΓ Γ (normalClosure Γ L)) le_sup_left le_sup_right hcomm hdis
+        (fun a ha => HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm ha)
       let e1 : ↥(genFittingFStar ↥Γ) ≃* ↥(normalClosure Γ L ⊔ centΓ Γ (normalClosure Γ L)) :=
         (Subgroup.equivMapOfInjective _ Γ.subtype Γ.subtype_injective).trans
           (MulEquiv.subgroupCongr hmap)
@@ -697,7 +703,7 @@ theorem f4_false_SL (hT : Om4PlusTensor) (hs : G11Setup B Γ v₁ W X X₀ L)
     · rw [hmap]
       intro hXle
       obtain ⟨x₀, hx₀X, hx₀nc⟩ := exists_not_comm_kappa hs D hF hB
-      obtain ⟨h, hh, c, hc, hx₀hc⟩ := mem_sup_of_commute' hcomm (hXle hx₀X)
+      obtain ⟨h, hh, c, hc, hx₀hc⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hXle hx₀X)
       apply hx₀nc
       intro f
       have hcc := centralizer_comm_kappa D (centΓ_le_centralizer hc) f
@@ -759,7 +765,7 @@ theorem f4_false_Sp (hs : G11Setup B Γ v₁ W X X₀ L) (hI : G116Props B Γ v�
   have hx₀I : conjSub x₀ I = I := hI.invariant_X.conjSub_eq hx₀X
   have hcomm : ∀ a ∈ A, ∀ y ∈ centralizerIn X (normalClosure Γ L), a * y = y * a :=
     fun a ha y hy => hG.X_comm a (hAX ha) y (mem_centralizerIn_iff.1 hy).1
-  obtain ⟨a, haA, y, hyY, hx₀ay⟩ := mem_sup_of_commute' hcomm (hAsup ▸ hx₀X)
+  obtain ⟨a, haA, y, hyY, hx₀ay⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm (hAsup ▸ hx₀X)
   have hai : ∀ i ∈ I, a i = x₀ i := by
     intro i hi
     rw [hx₀ay]
@@ -792,7 +798,7 @@ theorem f4_false_Sp (hs : G11Setup B Γ v₁ W X X₀ L) (hI : G116Props B Γ v�
       rw [hga, hhh]
     · have hconj : conjSub a I = I := hAinv.conjSub_eq haA
       have hmemE : f.1 ∈ endCommutant (restrictRange (normalClosure Γ L) I hHI) := by
-        rw [← endOn_eq_endCommutant hHI]
+        rw [← G117.endOn_eq_endCommutant hHI]
         exact f.2
       refine ⟨restrictEquiv a I hconj, restrictEquiv_mem_restrictRange hAinv haA, f.1, hmemE, ?_⟩
       intro h
@@ -871,7 +877,7 @@ theorem k2_false (hT : Om4PlusTensor) (hs : G11Setup B Γ v₁ W X X₀ L)
         (fun h => hq ((endTrivial_iff_card_two D hI0).1 h))
   obtain ⟨m, hKI, hHI, hXcard, hdI, hconc, A, hAX, hAsup, hAfaith, hAcard⟩ :=
     g118_apply hs hI hApply hY2 hd
-  have hsd := selfDual_restrictRange_top hHI hI.selfDual
+  have hsd := G117.selfDual_restrictRange hHI hI.selfDual
   have hscan := g118_scan hconc hsd hdI h3
   have hfix : Nat.card D.F ≠ 2 → fixedSpace X = Submodule.span (ZMod 2) {v₁} := by
     intro hq

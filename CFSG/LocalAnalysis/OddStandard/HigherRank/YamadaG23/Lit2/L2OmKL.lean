@@ -41,7 +41,7 @@ theorem l2_om_kl {K V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V]
     intro j k hjk
     by_cases hj : c j
     · exact hj.mul (hjk.mp hj)
-    · exact CFSG.PSL2Table.isSquare_mul_of_not_isSquare hj (fun hk => hj (hjk.mpr hk))
+    · exact ClassicalInvolution.PhanP.isSquare_mul_of_not_isSquare hj (fun hk => hj (hjk.mpr hk))
   obtain ⟨g, _hgO, hg2, hgx, hgw, hgΩ⟩ :=
     l2_om_sign_family h2 hxO hw0 hwo hwe c hc
   have hwne : ∀ k, w k ≠ 0 := fun k h => hw0 k (by rw [h, QuadraticMap.map_zero])

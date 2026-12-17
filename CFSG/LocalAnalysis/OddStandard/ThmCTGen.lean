@@ -28,7 +28,7 @@ theorem exists_gens_of_card_le {G : Type*} [Group G] [Finite G] :
     by_cases hEq : H = Q
     · exact ⟨s, by omega, hsH.trans hEq⟩
     · obtain ⟨x, hxQ, hxH⟩ :=
-        IsConcreteLE.not_le_iff_exists.mp (fun h => hEq (le_antisymm hHQ h))
+        not_le_iff_exists_mem_notMem.mp (fun h => hEq (le_antisymm hHQ h))
       set H' : Subgroup G := Subgroup.closure ((insert x s : Finset G) : Set G) with hH'
       have hsub : (s : Set G) ⊆ H := by
         rw [← hsH]; exact Subgroup.subset_closure

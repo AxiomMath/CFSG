@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecQ9aShC
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AppEPerm
 import CFSG.LocalAnalysis.QuasithinUnique.CharTwoTransport
 public import CFSG.Quasithin.Background.G2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -74,14 +75,14 @@ theorem card_inf_normalizer_le [Finite G] {J P : Subgroup G}
       (by rw [← Nat.card_eq_fintype_card, hF]; norm_num)
   have hsimp : IsSimpleGroup (↥J ⧸ CFSG.pCore 2 ↥J) := e.isSimpleGroup
   have hcard : Nat.card (↥J ⧸ CFSG.pCore 2 ↥J) = 60 := by
-    rw [Nat.card_congr e.toEquiv, C11P9A.card_SL2_four hF]
+    rw [Nat.card_congr e.toEquiv, card_sl2_four hF]
   set π := QuotientGroup.mk' (CFSG.pCore 2 ↥J) with hπ
   have hπs : Function.Surjective π := QuotientGroup.mk'_surjective _
   set P' := P.subgroupOf J with hP'
   have hQP : CFSG.pCore 2 ↥J ≤ P' := by
     intro x hx
     rw [hP', Subgroup.mem_subgroupOf]
-    refine pCoreOf_two_le_of_isSylowTwoOf hP ⟨x, ?_, rfl⟩
+    refine F53Push.pCoreOf_le_of_sylow hP ⟨x, ?_, rfl⟩
     assumption
   have hker : π.ker = CFSG.pCore 2 ↥J := QuotientGroup.ker_mk' _
   set N' := (J ⊓ Subgroup.normalizer (P : Set G)).subgroupOf J with hN'
@@ -143,13 +144,5 @@ theorem inf_normalizer_eq_sup [Finite G] {J P C : Subgroup G}
 theorem charTwo_of_le [Finite G] {H X : Subgroup G} (hH : QuasithinUnique.CharTwo H)
     (hXH : X ≤ H) (hOX : pCoreOf 2 H ≤ X) : QuasithinUnique.CharTwo X :=
   CFSG.QuasithinUnique.CharTwo.of_pCoreOf_le hH hXH hOX
-
-theorem commutator_eq_bot_of_perfect {A L : Subgroup G} (hL : ⁅L, L⁆ = L)
-    (h : ⁅⁅A, L⁆, L⁆ = ⊥) : ⁅A, L⁆ = ⊥ := by
-  have h1 : ⁅⁅L, A⁆, L⁆ = ⊥ := by rw [Subgroup.commutator_comm L A]; exact h
-  have h3 := Subgroup.commutator_commutator_eq_bot_of_rotate h1 h
-  rw [hL] at h3
-  rw [Subgroup.commutator_comm]
-  exact h3
 
 end CFSG.Quasithin.Vol2.Ch11.SecS.C11AmS

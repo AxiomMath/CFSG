@@ -11,10 +11,6 @@ open Subgroup CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 
 variable {G : Type} [Group G]
 
-theorem ffJP_le_gc {W : Type*} [CommGroup W] (P : Set (Subgroup (MulAut W)))
-    (Y : Subgroup (MulAut W)) : ffJP P Y ≤ Y :=
-  iSup_le fun _ => iSup_le fun _ => iSup_le fun h => h
-
 section Offenders
 
 variable {X V R : Subgroup G} (hV : IsElemAbelian 2 V)
@@ -71,7 +67,7 @@ theorem ffJP_conjIn_eq (hXN : X ≤ normalizer (V : Set G)) (hRX : R ≤ X)
     obtain ⟨A, ⟨hAmax, hAC⟩, rfl⟩ := mem_offenderImages_of_le hV hXN hRX hCR hB hBR
     exact autI_mono hV (le_iSup₂_of_le A hAmax le_rfl)
   · set J₁ := ffJP (C124.offenderImagesConjIn hV X R) (autI hV R) with hJ₁
-    have hJ₁R : J₁ ≤ autI hV R := ffJP_le_gc _ _
+    have hJ₁R : J₁ ≤ autI hV R := B3.ffJP_le _ _
     have hle : thompsonJ R ≤ starPreIn hV R J₁ := by
       refine iSup₂_le fun A hA => ?_
       intro a ha

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneCL
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSU
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherClassicalSchreier
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Ring.Defs
+import CFSG.Mathlib.Data.Finset.Insert
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatalogueBGeneralLinearSmall
 
 public noncomputable section
 
@@ -35,8 +38,8 @@ theorem blkL_unitary {J : Finset (Fin n)} {M : Matrix (Fin n) (Fin n) K}
     (hM : (M.map hu.bar)ᵀ * M = 1) (hMc : M * compInd K J = compInd K J * M) :
     ((blkL (compInd K J) M).map hu.bar)ᵀ * blkL (compInd K J) M = 1 := by
   set c := compInd K J with hcdef
-  have hc : c * c = c := compInd_mul_self J
-  have hcT : cᵀ = c := compInd_transpose J
+  have hc : c * c = c := GH74.GLS.Stage2.Signalizer.Ivk8.kaU4S3_compInd_mul_self J
+  have hcT : cᵀ = c := GH74.GLS.Stage2.Signalizer.Ivk8.kaU4S3_compInd_transpose J
   have hcb : c.map hu.bar = c := compInd_map hu.bar J
   have hMb : M.map hu.bar * c = c * M.map hu.bar := by
     have := congrArg (fun X => X.map hu.bar) hMc
@@ -59,8 +62,8 @@ theorem commutator_le_uBlock_sup {C : Subgroup (StatedSU n (p ^ f) K)} (J : Fins
     (hC : ∀ g ∈ C, ((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * compInd K J =
       compInd K J * ((g : GL (Fin n) K) : Matrix (Fin n) (Fin n) K)) :
     ⁅C, C⁆ ≤ uBlock p f K J ⊔ uBlock p f K Jᶜ := by
-  have hc := compInd_mul_self (K := K) J
-  have hc' : (1 - compInd K J) * (1 - compInd K J) = 1 - compInd K J := one_sub_mul_one_sub hc
+  have hc := GH74.GLS.Stage2.Signalizer.Ivk8.kaU4S3_compInd_mul_self (K := K) J
+  have hc' : (1 - compInd K J) * (1 - compInd K J) = 1 - compInd K J := one_sub_idempotent hc
   have hcom' : ∀ {u : StatedSU n (p ^ f) K}, u ∈ C →
       ((u : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * (1 - compInd K J) =
         (1 - compInd K J) * ((u : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) := by
@@ -106,11 +109,11 @@ theorem commutator_le_uBlock_sup {C : Subgroup (StatedSU n (p ^ f) K)} (J : Fins
       ((u : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = blkL (compInd K I) M →
       (M : Matrix (Fin n) (Fin n) K) * compInd K I = compInd K I * M → u ∈ uBlock p f K I := by
     intro I u hu' hMI
-    have hcI := compInd_mul_self (K := K) I
+    have hcI := GH74.GLS.Stage2.Signalizer.Ivk8.kaU4S3_compInd_mul_self (K := K) I
     refine ⟨?_, ?_⟩
-    · rw [hu', blkL, mul_add, ← mul_assoc, ← hMI, mul_assoc, mul_one_sub_self hcI, mul_zero,
+    · rw [hu', blkL, mul_add, ← mul_assoc, ← hMI, mul_assoc, kaU4S3_idem_pq hcI, mul_zero,
         zero_add, hcI]
-    · rw [hu', blkL, add_mul, mul_assoc, one_sub_mul_self hcI, mul_zero, zero_add, hcI]
+    · rw [hu', blkL, add_mul, mul_assoc, kaU4S3_idem_qp hcI, mul_zero, zero_add, hcI]
   have hgu : ⁅g, h⁆ = u₁ * u₂ := by
     apply Subtype.ext
     apply Units.ext
@@ -118,7 +121,7 @@ theorem commutator_le_uBlock_sup {C : Subgroup (StatedSU n (p ^ f) K)} (J : Fins
     rw [compInd_compl]
     exact (blkL_mul_blkL_one_sub hc hMc).symm
   rw [hgu]
-  exact mul_mem (mem_sup_left (hmem rfl hMc)) (mem_sup_right (hmem rfl hMc'))
+  exact mul_mem (Subgroup.mem_sup_left (hmem rfl hMc)) (Subgroup.mem_sup_right (hmem rfl hMc'))
 
 theorem uBlock_mono {I₁ I₂ : Finset (Fin n)} (hI : I₁ ⊆ I₂) :
     uBlock p f K I₁ ≤ uBlock p f K I₂ := by
@@ -190,7 +193,7 @@ theorem orderOf_projH_uSignSU (h2 : (2 : K) ≠ 0) (hn : 3 ≤ n) {a b : Fin n} 
     rw [this, map_one]
   · intro h1
     obtain ⟨c, hc⟩ := (QuotientGroup.eq_one_iff _).1 h1
-    obtain ⟨k, hk⟩ := PSL.exists_not_mem_pair hn a b
+    obtain ⟨k, hk⟩ := exists_not_mem_pair hn a b
     have hm : ∀ i, ((GeneralLinearGroup.scalar (Fin n) c : GL (Fin n) K) :
         Matrix (Fin n) (Fin n) K) i i = signMat K {a, b} i i := fun i => by rw [hc]; rfl
     have ha := hm a
@@ -234,7 +237,7 @@ theorem blockOK_uBlock (hp2 : p ≠ 2) (hn : 3 ≤ n) {F : Type} [Field F] [Fini
     infer_instance
   by_cases h23 : I.card = 2 ∧ p ^ f = 3
   · left
-    have hs : Group.IsSolvable SL(2, F) := isSolvable_SL_two_of_card_three (by rw [hF, h23.2])
+    have hs : Group.IsSolvable SL(2, F) := CatalogueBOrthogonalFourSplitComponents.specialLinearTwo_three_solvable (by rw [hF, h23.2])
     have e3 := (eI h23.1).trans e₂
     exact Group.isSolvable_of_isSolvable_injective (f := e3.toMonoidHom) e3.injective
   right

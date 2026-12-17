@@ -107,7 +107,7 @@ theorem w135c2_psl_classify_multi {n f s : ℕ} (hn : 2 ≤ n) (hs : 1 ≤ s)
   have hsingle1 : ε r₁ = {(⟨1, by omega⟩ : Fin n)} := by
     rw [Finset.eq_singleton_iff_unique_mem]
     constructor
-    · obtain ⟨a, ha⟩ := Finset.nonempty_iff_ne_empty.mpr h₁
+    · obtain ⟨a, ha⟩ := Finset.ne_empty_iff_nonempty.mp h₁
       have ha1 : a = (⟨1, by omega⟩ : Fin n) := by
         apply Fin.ext
         change (a : ℕ) = 1
@@ -130,7 +130,7 @@ theorem w135c2_psl_classify_multi {n f s : ℕ} (hn : 2 ≤ n) (hs : 1 ≤ s)
   have hsingle2 : ε r₂ = {(⟨1, by omega⟩ : Fin n)} := by
     rw [Finset.eq_singleton_iff_unique_mem]
     constructor
-    · obtain ⟨a, ha⟩ := Finset.nonempty_iff_ne_empty.mpr h₂
+    · obtain ⟨a, ha⟩ := Finset.ne_empty_iff_nonempty.mp h₂
       have ha1 : a = (⟨1, by omega⟩ : Fin n) := by
         apply Fin.ext
         change (a : ℕ) = 1

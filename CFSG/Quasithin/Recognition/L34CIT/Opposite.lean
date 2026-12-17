@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Recognition.L34CIT.Parabolics
 public import CFSG.GroupTheory.WielandtProductBasic
 public import CFSG.GroupTheory.GL52.Basic
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_3
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -10,20 +14,15 @@ namespace CFSG.Quasithin.L34CIT
 
 open Subgroup CFSG.Open
 open scoped Pointwise
-open CFSG.GroupTheory.WielandtProduct (mem_conj_smul_iff)
 
 variable {A : Type} [Group A]
-
-private theorem smul_eq_map (a : A) (H : Subgroup A) :
-    MulAut.conj a • H = H.map (MulAut.conj a).toMonoidHom :=
-  rfl
 
 private theorem smul_smul_conj (a b : A) (H : Subgroup A) :
     MulAut.conj a • (MulAut.conj b • H) = MulAut.conj (a * b) • H := by
   ext x
-  rw [mem_conj_smul_iff (g := a) (H := MulAut.conj b • H),
-    mem_conj_smul_iff (g := b) (H := H),
-    mem_conj_smul_iff (g := a * b) (H := H)]
+  rw [FeitThompson.mem_conj_smul_iff (l := a) (X := MulAut.conj b • H),
+    FeitThompson.mem_conj_smul_iff (l := b) (X := H),
+    FeitThompson.mem_conj_smul_iff (l := a * b) (X := H)]
   constructor
   · intro h; simpa [mul_assoc] using h
   · intro h; simpa [mul_assoc] using h
@@ -38,7 +37,7 @@ private theorem smul_smul_conj (a b : A) (H : Subgroup A) :
 
 private theorem centralizer_conj_smul (a x : A) :
     centralizer ({a * x * a⁻¹} : Set A) = MulAut.conj a • centralizer ({x} : Set A) := by
-  rw [CFSG.GroupTheory.GL52.centralizer_conj, smul_eq_map]
+  rw [Assembly.Dichotomy.centralizer_conj_eq, conj_smul_eq_map']
 
 namespace Config
 
@@ -46,7 +45,7 @@ variable (C : Config A)
 
 theorem centralizer_Z_conj {a v : A} (hv : v ∈ MulAut.conj a • C.Z) (hv1 : v ≠ 1) :
     centralizer ({v} : Set A) = MulAut.conj a • (C.T : Subgroup A) := by
-  have hy : a⁻¹ * v * a ∈ C.Z := (mem_conj_smul_iff (g := a) (H := C.Z) (x := v)).mp hv
+  have hy : a⁻¹ * v * a ∈ C.Z := (FeitThompson.mem_conj_smul_iff (l := a) (X := C.Z) (x := v)).mp hv
   have hy1 : a⁻¹ * v * a ≠ 1 := by
     intro h
     exact hv1 (by rw [show v = a * (a⁻¹ * v * a) * a⁻¹ by group, h, mul_one, mul_inv_cancel])
@@ -57,9 +56,9 @@ theorem centralizer_point_conj {a x : A} (hx : x ∈ MulAut.conj a • C.L)
     (hxZ : x ∉ MulAut.conj a • C.Z) :
     centralizer ({x} : Set A) ⊓ (MulAut.conj a • (C.T : Subgroup A)) =
       MulAut.conj a • C.L := by
-  have hy : a⁻¹ * x * a ∈ C.L := (mem_conj_smul_iff (g := a) (H := C.L) (x := x)).mp hx
+  have hy : a⁻¹ * x * a ∈ C.L := (FeitThompson.mem_conj_smul_iff (l := a) (X := C.L) (x := x)).mp hx
   have hyZ : a⁻¹ * x * a ∉ C.Z := fun h =>
-    hxZ ((mem_conj_smul_iff (g := a) (H := C.Z) (x := x)).mpr h)
+    hxZ ((FeitThompson.mem_conj_smul_iff (l := a) (X := C.Z) (x := x)).mpr h)
   conv_lhs => rw [show x = a * (a⁻¹ * x * a) * a⁻¹ by group]
   rw [centralizer_conj_smul, ← Subgroup.smul_inf, C.centralizer_L _ hy hyZ]
 
@@ -67,9 +66,9 @@ theorem centralizer_line_conj {a y : A} (hy : y ∈ MulAut.conj a • C.M)
     (hyZ : y ∉ MulAut.conj a • C.Z) :
     centralizer ({y} : Set A) ⊓ (MulAut.conj a • (C.T : Subgroup A)) =
       MulAut.conj a • C.M := by
-  have hy' : a⁻¹ * y * a ∈ C.M := (mem_conj_smul_iff (g := a) (H := C.M) (x := y)).mp hy
+  have hy' : a⁻¹ * y * a ∈ C.M := (FeitThompson.mem_conj_smul_iff (l := a) (X := C.M) (x := y)).mp hy
   have hyZ' : a⁻¹ * y * a ∉ C.Z := fun h =>
-    hyZ ((mem_conj_smul_iff (g := a) (H := C.Z) (x := y)).mpr h)
+    hyZ ((FeitThompson.mem_conj_smul_iff (l := a) (X := C.Z) (x := y)).mpr h)
   conv_lhs => rw [show y = a * (a⁻¹ * y * a) * a⁻¹ by group]
   rw [centralizer_conj_smul, ← Subgroup.smul_inf, C.centralizer_M _ hy' hyZ']
 
@@ -97,8 +96,8 @@ theorem inf_le_centralizer_conj (a : A) :
   intro x hx
   rw [Subgroup.mem_centralizer_iff]
   intro y hy
-  have hx' : a⁻¹ * x * a ∈ C.Z := (mem_conj_smul_iff (g := a) (H := C.Z) (x := x)).mp hx
-  have hy' : a⁻¹ * y * a ∈ C.T := (mem_conj_smul_iff (g := a) (H := C.T) (x := y)).mp hy
+  have hx' : a⁻¹ * x * a ∈ C.Z := (FeitThompson.mem_conj_smul_iff (l := a) (X := C.Z) (x := x)).mp hx
+  have hy' : a⁻¹ * y * a ∈ C.T := (FeitThompson.mem_conj_smul_iff (l := a) (X := C.T) (x := y)).mp hy
   have hcomm : (a⁻¹ * y * a) * (a⁻¹ * x * a) = (a⁻¹ * x * a) * (a⁻¹ * y * a) :=
     Subgroup.mem_centralizer_iff.mp (C.inf_le_centralizer hx') _ hy'
   calc y * x = a * ((a⁻¹ * y * a) * (a⁻¹ * x * a)) * a⁻¹ := by group
@@ -482,8 +481,8 @@ private theorem inf_eq_four_of_disjoint {P : Sylow 2 A} (hne : P ≠ C.T)
     by_contra hcon
     push Not at hcon
     obtain ⟨hconL, hconM⟩ := hcon
-    obtain ⟨x, hxD, hxL⟩ := IsConcreteLE.not_le_iff_exists.mp hconL
-    obtain ⟨y, hyD, hyM⟩ := IsConcreteLE.not_le_iff_exists.mp hconM
+    obtain ⟨x, hxD, hxL⟩ := not_le_iff_exists_mem_notMem.mp hconL
+    obtain ⟨y, hyD, hyM⟩ := not_le_iff_exists_mem_notMem.mp hconM
     have hx2 : x * x = 1 := hsq x hxD
     have hy2 : y * y = 1 := hsq y hyD
     have hx1 : x ≠ 1 := fun h => hxL (h ▸ C.L.one_mem)

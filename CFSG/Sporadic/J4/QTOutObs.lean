@@ -3,6 +3,7 @@ module
 public import CFSG.Sporadic.J4.QTOutCoc
 public import CFSG.Sporadic.J4.QTOutLin
 public import CFSG.Sporadic.J4.QTOutObsCheck
+import Certificates.Kernel.J4Q.C4023
 
 public section
 
@@ -86,7 +87,7 @@ theorem no_delta_class (hF : J4Facts) (β : MulAut J)
     have : (fun k : Fin ximgs.size => ((xvs[k.val]!).toVec) ᵥ* (rowsMatrix gRows - 1)) =
         fun k : Fin ximgs.size => (ximgs[k.val]!).toVec := funext hxs
     rw [this]
-    exact tri_indep obs_tri_x
+    exact tri_indep CertificateChecks.KernelJ4Q.ximgs_tri
   have hab : 112 < fvs.size + ximgs.size := by
     have h1 := obs_sizes
     have h2 : ximgs.size = xvs.size := by simp [ximgs]

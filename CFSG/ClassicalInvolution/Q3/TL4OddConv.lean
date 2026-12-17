@@ -67,7 +67,7 @@ theorem mem_secH (hd : TightDatum R S t) {u : Y} (htu : t ∈ Subgroup.centraliz
   apply le_subnormalClosure
   apply Subgroup.subset_closure
   refine ⟨Subgroup.mem_subgroupOf.mpr hd.mem_right, ?_⟩
-  exact Balance.isPGroup_zpowers_of_mul_self_eq_one (Subtype.ext ht2)
+  exact RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq (Subtype.ext ht2)
 
 end Conj
 

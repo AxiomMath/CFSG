@@ -125,3 +125,48 @@ theorem orthogonal_geometry_tail_root_generation {K : Type*} [Field K] {A : Type
     fun hr x y hx0 hy0 hx hy => F.exists_mem_apply_eq hlong hperp hrest hr hx hy hx0 hy0⟩
 
 end CFSG.LocalAnalysis.ComponentInitial.OrthogonalTail
+
+end
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.OrthogonalTail
+open scoped MatrixGroups
+
+public theorem _root_.CFSG.LocalAnalysis.GLTheoremA.prodHom_apply_injective
+    {F : Type} [Field F] {A : Type} [AddCommGroup A] [Module F A] {r : ℕ} :
+    Function.Injective (prodHom (K := F) (r := r) A) := by
+  intro g h hgh
+  apply LinearEquiv.ext
+  intro v
+  have h' := congrArg
+    (fun e : ((Fin r ⊕ Fin r → F) × A) ≃ₗ[F] ((Fin r ⊕ Fin r → F) × A) => e (v, 0)) hgh
+  rw [prodHom_apply, prodHom_apply, LinearEquiv.prodCongr_apply,
+    LinearEquiv.prodCongr_apply] at h'
+  exact (Prod.ext_iff.1 h').1
+
+end CFSG.LocalAnalysis.GLTheoremA
+
+namespace CFSG.LocalAnalysis.GLTheoremA
+open CFSG
+open CFSG.ClassicalGroups.Orthogonal
+open QuadraticMap
+open CFSG.LieType.Universal.Spin
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.LocalAnalysis.ComponentInitial.OrthogonalTail
+
+public theorem orthElementaryGroup_map_prodHom_le
+    {F : Type} [Field F] {A : Type} [AddCommGroup A] [Module F A] {r : ℕ}
+    (qA : QuadraticForm F A) :
+    (orthElementaryGroup (quadPlus r F)).map (prodHom (K := F) (r := r) A) ≤
+      orthElementaryGroup (quadTail r qA) := by
+  rw [orthElementaryGroup, orthElementaryGroup, Subgroup.map_le_iff_le_comap]
+  refine elementaryGroup_le_of_eichler_mem ?_
+  intro u w hu hw
+  rw [Subgroup.mem_comap]
+  change prodHom A (eichler (quadPlus r F) u w) ∈ elementaryGroup (quadTail r qA)
+  rw [prodHom_apply, ← eichler_prod_fst]
+  exact eichler_mem_elementaryGroup _ _ _
+
+end CFSG.LocalAnalysis.GLTheoremA

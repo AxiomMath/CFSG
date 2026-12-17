@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.CyclicKernel
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.CoverUniqueFinal
 public import CFSG.LocalAnalysis.EvenSmallLie.TwoE6.NativeFacts
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -15,21 +17,12 @@ open Subgroup CFSG.Monster.B.TwoA.Amalgam
 
 namespace Stroth21Aux
 
-theorem orderOf_cE'_eq_two :
-    orderOf cE' = 2 := by
-  rw [← Nat.card_zpowers, natCard_zpowers_cE'_eq_two]
-
 theorem cE'_comm
     (y : Eam) : y * cE' = cE' * y := by
   have h : cE' ∈ center Eam := by
     rw [short_F4_derived_standard_perfect_cover.2.2.1]
     exact mem_zpowers _
   exact (mem_center_iff.1 h y)
-
-theorem centralizer_commutator_le :
-    centralizer ((commutator Eam : Subgroup Eam) : Set Eam) ≤ commutator Eam := by
-  rw [centralizer_commutator_Eam]
-  exact zpowers_le.2 cE'_mem_commutator
 
 theorem index_commutator_Eam :
     (commutator Eam).index = 2 :=
@@ -83,7 +76,7 @@ theorem eq_or_eq_of_conj_eq_gen {c : E} (hCD : centralizer (D : Set E) = zpowers
       _ = a⁻¹ * (b * y * b⁻¹) * b := by rw [e]
       _ = a⁻¹ * b * y := by group
   rw [hCD] at hmem
-  rcases CFSG.Monster.B.CTIB.eq_one_or_eq_of_mem_zpowers hc2 hmem with h1 | h1
+  rcases ProperTwoGeneratedCore.involution_zpowers_elements hc2 hmem with h1 | h1
   · left
     calc b = a * (a⁻¹ * b) := by group
       _ = a := by rw [h1, mul_one]
@@ -124,7 +117,7 @@ theorem fourGroupCondition_gen [Finite (MulAut D)] {c : E} (hidx : D.index = 2)
       _ = b * b * y := by group
   rw [hCD] at hb2c
   have hb2 : b * b = 1 := by
-    rcases CFSG.Monster.B.CTIB.eq_one_or_eq_of_mem_zpowers hc2 hb2c with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hc2 hb2c with h | h
     · exact h
     · exact absurd h (hsq b)
   obtain ⟨V, hVE, hV4, hVc, hVconj⟩ := hV b hbE hb2
@@ -178,7 +171,7 @@ theorem fourGroupCondition_gen [Finite (MulAut D)] {c : E} (hidx : D.index = 2)
     have hmem : ((⟨l, hlE⟩ * (φ ⟨l, hlE⟩)⁻¹ : D) : E) ∈ (center D).map D.subtype :=
       ⟨_, hcen, rfl⟩
     rw [hZ, hlv] at hmem
-    rcases CFSG.Monster.B.CTIB.eq_one_or_eq_of_mem_zpowers hc2 hmem with h | h
+    rcases ProperTwoGeneratedCore.involution_zpowers_elements hc2 hmem with h | h
     · exact hv1 h
     · exact hvc h
 
@@ -200,7 +193,7 @@ theorem fourGroupCondition_commutator_Eam
     : FoursGroupCondition (commutator Eam) := by
   have : Finite (MulAut (commutator Eam)) := inferInstance
   exact fourGroupCondition_gen index_commutator_Eam coverOuterLeTwo centralizer_commutator_Eam
-    short_F4_derived_standard_perfect_cover.2.2.2.1 orderOf_cE'_eq_two cE'_mem_commutator
+    short_F4_derived_standard_perfect_cover.2.2.2.1 orderOf_cE'_eq_two CFSG.Monster.B.TwoA.Amalgam.cE'_mem_commutator
     mul_self_ne_cE' fun b hb hb2 => exists_fours_group_of_outer_involution hb hb2
 
 end CFSG.EvenSmallLie.TwoE6

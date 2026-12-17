@@ -19,15 +19,6 @@ open CFSG CFSG.Open CFSG.StandardType CFSG.Blueprint.Chevalley CFSG.LieType.Chev
 
 open scoped Matrix
 
-private lemma modMat_mul {τ : Tag} {p : ℕ} (A B : Matrix (Fin τ.rank) (Fin τ.rank) ℤ) :
-    modMat p (A * B) = modMat p A * modMat p B := by
-  simp only [modMat, Matrix.map_mul]
-
-private lemma modMat_one {τ : Tag} {p : ℕ} :
-    modMat p (1 : Matrix (Fin τ.rank) (Fin τ.rank) ℤ) = 1 := by
-  unfold modMat
-  exact Matrix.map_one _ (Int.cast_zero) (Int.cast_one)
-
 private lemma modMat_weylMatrix_eq_neg_one_F4
     (K : Type) [Field K] [Finite K] [CharP K 2]
     (hpq : 3 ∣ Nat.card K + 1) (E : Subgroup (adjointGroup Tag.F4 K)) (hE : IsElemAbelian 3 E)
@@ -47,7 +38,7 @@ private lemma modMat_weylMatrix_eq_neg_one_F4
         (MulAut.conj g0).toMonoidHom) :
     modMat 3 (weylMatrix w) = -1 := by
   classical
-  have hcount := f4_natCard_eq_torsion (L := AlgebraicClosure K) (p := 3) Nat.prime_three
+  have hcount := HalfMaxF4.natCard_eq_torsion_F4 (L := AlgebraicClosure K) (p := 3) Nat.prime_three
     (by norm_num) E hE hSC w Fr hFr g0 hg0C hg0 hEin
   have hCharL : CharP (AlgebraicClosure K) 2 :=
     charP_of_injective_algebraMap (algebraMap K (AlgebraicClosure K)).injective 2
@@ -244,7 +235,7 @@ theorem exists_langFrame_F4
               Units.map (entrywiseHom Fr) t *
               (canonicalRep (coxeterSystem Tag.F4) (AlgebraicClosure K) w)⁻¹) * g0⁻¹ := by group
         _ = g0 * t * g0⁻¹ := by rw [ht2]
-    obtain ⟨c, hc⟩ := f4_exists_rational_of_fixed (K := K) (L := AlgebraicClosure K) Fr hFr hyC hyΦ
+    obtain ⟨c, hc⟩ := HalfMaxF4.exists_rational_of_fixed_F4 (K := K) (L := AlgebraicClosure K) Fr hFr hyC hyΦ
     have hcE : c ∈ Subgroup.centralizer (E : Set (adjointGroup Tag.F4 K)) := by
       rw [Subgroup.mem_centralizer_iff]
       intro x hx
@@ -473,7 +464,7 @@ theorem exists_realization_F4
         (g0 * canonicalRep (coxeterSystem Tag.F4) (AlgebraicClosure K) v * g0⁻¹) =
         g0 * canonicalRep (coxeterSystem Tag.F4) (AlgebraicClosure K) v * g0⁻¹ :=
       hconj_fixed v
-    obtain ⟨c, hc⟩ := f4_exists_rational_of_fixed (K := K) (L := AlgebraicClosure K) Fr hFr hxC hxF
+    obtain ⟨c, hc⟩ := HalfMaxF4.exists_rational_of_fixed_F4 (K := K) (L := AlgebraicClosure K) Fr hFr hxC hxF
     exact ⟨c, by simpa [hv] using hc⟩
   choose m hm using hex
   refine ⟨ι₀, m, hι₀, hrange, ?_⟩

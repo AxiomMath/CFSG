@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenEightCoreBar
 public import CFSG.LocalAnalysis.WeakClosure81.SevenSixThreeAmb
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -12,24 +14,6 @@ open CFSG.LocalAnalysis.WeakClosure81.SevenK
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem seven_eight_core_pre_zpow_eq_one_or_self {Q : Type} [Group Q] {x : Q}
-    (hx : x * x = 1) (n : ℤ) : x ^ n = 1 ∨ x ^ n = x := by
-  obtain ⟨k, hk | hk⟩ := Int.even_or_odd' n
-  · left
-    rw [hk, zpow_mul]
-    have h2 : x ^ (2 : ℤ) = 1 := by rw [zpow_two, hx]
-    rw [h2, one_zpow]
-  · right
-    rw [hk, zpow_add, zpow_mul]
-    have h2 : x ^ (2 : ℤ) = 1 := by rw [zpow_two, hx]
-    rw [h2, one_zpow, zpow_one, one_mul]
-
-omit [Finite G] in
-private theorem seven_eight_core_pre_relIndex_conjSubgroup (A B : Subgroup G) (k : G) :
-    (conjSubgroup A k).relIndex (conjSubgroup B k) = A.relIndex B := by
-  simp only [CFSG.Quasithin.conjSubgroup]
-  exact Subgroup.relIndex_map_map_of_injective A B (MulAut.conj k⁻¹).injective
 
 omit [Finite G] in
 private theorem seven_eight_core_pre_zpowers_le_centralizer {H J : Subgroup G} {Q : Type}
@@ -53,16 +37,6 @@ private theorem seven_eight_core_pre_zpowers_le_centralizer {H J : Subgroup G} {
     exact hker
   rw [hkq] at h1
   exact (commutatorElement_eq_one_iff_mul_comm.mp h1).symm
-
-private theorem seven_eight_core_pre_inv_commutator_self {Q : Type} [Group Q] {a x : Q}
-    (ha : a * a = 1) : a * ⁅x, a⁆ * a⁻¹ = ⁅x, a⁆⁻¹ := by
-  have hai : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  rw [commutatorElement_def, hai]
-  have hL : a * (x * a * x⁻¹ * a) * a = a * x * a * x⁻¹ := by
-    rw [show a * (x * a * x⁻¹ * a) * a = a * x * a * x⁻¹ * (a * a) by group, ha, mul_one]
-  have hR : (x * a * x⁻¹ * a)⁻¹ = a * x * a * x⁻¹ := by
-    rw [show (x * a * x⁻¹ * a)⁻¹ = a⁻¹ * x * a⁻¹ * x⁻¹ by group, hai]
-  rw [hL, hR]
 
 private theorem seven_eight_core_pre_commutator_zpowers_eq_bot_of_centralizes {Q : Type} [Group Q]
     {Xb : Subgroup Q} {c : Q} (hc : c ∈ Subgroup.centralizer (Xb : Set Q)) :
@@ -90,8 +64,8 @@ theorem hyp76_sup_of_commute {V H E J U U' X : Subgroup G} {p : ℕ} [(J.subgrou
     refine sup_le ?_ ?_
     · exact le_iSup₂_of_le U hU (le_iSup_of_le le_sup_left le_rfl)
     · exact le_iSup₂_of_le U' hU' (le_iSup_of_le le_sup_right le_rfl)
-  · have hUp : IsPGroup 2 U := (isElemAbelian_of_mem_omegaSet h.elemAbelian hU).isPGroup
-    have hU'p : IsPGroup 2 U' := (isElemAbelian_of_mem_omegaSet h.elemAbelian hU').isPGroup
+  · have hUp : IsPGroup 2 U := (nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hU).isPGroup
+    have hU'p : IsPGroup 2 U' := (nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hU').isPGroup
     refine IsPGroup.to_sup_of_normal_right' hUp hU'p ?_
     have hcent : U ≤ Subgroup.centralizer (U' : Set G) := by
       intro u hu
@@ -130,22 +104,6 @@ theorem Hyp78.conjSubgroup_inv_mem_omegaSet {V H E J L : Subgroup G} (h : Hyp78 
   have hmemL : x⁻¹ * g * x ∈ L := h.left_le hmemV
   rw [show g = x * (x⁻¹ * g * x) * x⁻¹ by group]
   exact L.mul_mem (L.mul_mem hxL hmemL) (L.inv_mem hxL)
-
-omit [Finite G] in
-theorem Hyp78.relIndex_eq_two_of_mem_omegaSet {V H E J L : Subgroup G} (h : Hyp78 V H E J L)
-    (hV2 : J.relIndex V = 2) {U : Subgroup G} (hU : U ∈ omegaSet V H E) :
-    J.relIndex U = 2 := by
-  obtain ⟨k, hkK, rfl⟩ := h.transitive U hU
-  have hKleH : kSub V H E ≤ H := kSub_le_of_forall_le h.omega_le
-  have hkH : k ∈ H := hKleH hkK
-  have hJleH : J ≤ H := h.pcore_le.trans (CFSG.LieType.BorelTits.pCoreOf_le 2 H)
-  have hJnormH : H ≤ Subgroup.normalizer (J : Set G) :=
-    le_normalizer_of_subgroupOf_normal hJleH h.jnormal
-  have hJk : conjSubgroup J k = J :=
-    conjSubgroup_eq_iff_mem_normalizer.mpr (hJnormH hkH)
-  have hstep : (conjSubgroup J k).relIndex (conjSubgroup V k) = J.relIndex V :=
-    seven_eight_core_pre_relIndex_conjSubgroup J V k
-  rwa [hJk, hV2] at hstep
 
 omit [Finite G] in
 theorem Hyp78.barSub_le_zpowers_of_mem_omegaSet {V H E J L : Subgroup G} (h : Hyp78 V H E J L)
@@ -200,9 +158,9 @@ theorem Hyp78.faithful_of_mem_omegaSet {V H E J L : Subgroup G} (h : Hyp78 V H E
   obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp (hle hgbar)
   have hu2 : (φ uH) * (φ uH) = 1 := by
     rw [← map_mul, show uH * uH = 1 from Subtype.ext
-      (elemAbelian_mul_self (isElemAbelian_of_mem_omegaSet h.elemAbelian hU) hu), map_one]
+      (Sporadic.Co2Heavy.mul_self_of_isElemAbelian (nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hU) hu), map_one]
   have hEq : φ gH = φ uH := by
-    rcases seven_eight_core_pre_zpow_eq_one_or_self hu2 n with h1 | h1
+    rcases zpow_eq_one_or_eq hu2 n with h1 | h1
     · exfalso
       exact hgJ ((hφ.ker_iff gH).mp (hn.symm.trans h1))
     · exact hn.symm.trans h1
@@ -336,11 +294,11 @@ theorem Hyp78.hyp76_sup {V H E J L : Subgroup G} (h : Hyp78 V H E J L)
   have ha2 : a * a = 1 := by
     show φ ⟨w, hwH⟩ * φ ⟨w, hwH⟩ = 1
     rw [← map_mul, show (⟨w, hwH⟩ : ↥H) * ⟨w, hwH⟩ = 1 from Subtype.ext
-      (elemAbelian_mul_self (isElemAbelian_of_mem_omegaSet h.elemAbelian hUmem) hwU), map_one]
+      (Sporadic.Co2Heavy.mul_self_of_isElemAbelian (nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hUmem) hwU), map_one]
   have ha'2 : a' * a' = 1 := by
     show φ ⟨w', hw'H⟩ * φ ⟨w', hw'H⟩ = 1
     rw [← map_mul, show (⟨w', hw'H⟩ : ↥H) * ⟨w', hw'H⟩ = 1 from Subtype.ext
-      (elemAbelian_mul_self (isElemAbelian_of_mem_omegaSet h.elemAbelian hU'mem) hw'U), map_one]
+      (Sporadic.Co2Heavy.mul_self_of_isElemAbelian (nineTwoA_isElemAbelian_of_mem_omegaSet h.elemAbelian hU'mem) hw'U), map_one]
   have hfaith : ∀ g ∈ conjSubgroup V x⁻¹ ⊔ conjSubgroup V y⁻¹,
       (∀ z ∈ barPre H φ Xb, ⁅g, z⁆ ∈ J) → g ∈ J := by
     intro g hgUU hcomm
@@ -368,12 +326,12 @@ theorem Hyp78.hyp76_sup {V H E J L : Subgroup G} (h : Hyp78 V H E J L)
       hleU' (mem_barSub.mpr ⟨⟨u', hu'H⟩, hu', rfl⟩)
     have hphiu : φ ⟨u, huH⟩ = 1 ∨ φ ⟨u, huH⟩ = a := by
       obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp huZp
-      rcases seven_eight_core_pre_zpow_eq_one_or_self ha2 n with h1 | h1
+      rcases zpow_eq_one_or_eq ha2 n with h1 | h1
       · left; rw [← hn]; exact h1
       · right; rw [← hn]; exact h1
     have hphiu' : φ ⟨u', hu'H⟩ = 1 ∨ φ ⟨u', hu'H⟩ = a' := by
       obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hu'Zp
-      rcases seven_eight_core_pre_zpow_eq_one_or_self ha'2 n with h1 | h1
+      rcases zpow_eq_one_or_eq ha'2 n with h1 | h1
       · left; rw [← hn]; exact h1
       · right; rw [← hn]; exact h1
     have hphi_mul : φ ⟨u * u', hugH⟩ = φ ⟨u, huH⟩ * φ ⟨u', hu'H⟩ := by
@@ -412,7 +370,7 @@ theorem Hyp78.hyp76_sup {V H E J L : Subgroup G} (h : Hyp78 V H E J L)
             exact mem_barSub.mpr ⟨⟨w, hwH⟩, hwL, rfl⟩
           exact hXL haBar
         have hmX : m ∈ Xb := by
-          have hle := commutator_zpowers_le (Y := Xb) (d := a) haNorm
+          have hle := commutator_zpowers_le_of_mem_normalizer (Q₀ := Xb) (x := a) haNorm
           exact hle (Subgroup.commutator_mem_commutator hqX (Subgroup.mem_zpowers a))
         have hm1 : m ≠ 1 := by
           intro h1

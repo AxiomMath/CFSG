@@ -6,8 +6,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen4FNtM22Mod
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen4FNtM22Class
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs16a
 public import CFSG.Blueprint.NativeSporadic
-public import Certificates.Certificate3017
-public import Certificates.Certificate3029
 public import Certificates.Certificate2195
 public import Certificates.Certificate260402
 public import Certificates.Certificate260403
@@ -15,7 +13,6 @@ public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.CGT.Timmesfeld75.L2Pair
 public import CFSG.CGT.Timmesfeld75.ListWCBasic
-public import CFSG.ClassicalGroups
 public import CFSG.Dihedral.FourgroupCycleControl
 public import CFSG.Dihedral.OriginalCentralizerOddCore
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCorePrimeCore
@@ -31,7 +28,6 @@ public import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen4FNtRow
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11V1Restrict
 public import CFSG.Quasithin.Background.A3Structure36A
-public import CFSG.Quasithin.Background.A3Structure36BBase
 public import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 public import CFSG.Quasithin.Background.F9G2
 public import CFSG.Quasithin.Background.F9Geometry
@@ -53,7 +49,10 @@ public import CFSG.RankThree.Asc83Table.PermTables
 public import CFSG.Sporadic.Schreier.M11
 public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
-public import CFSG.Walter.J1
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.ClassicalGroups.Symplectic.Perfect
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -95,43 +94,6 @@ private theorem w183_m22_fix_eq_zero {Γ : Type} [Group Γ] {Q : Type} [AddCommG
     have h1 : Module.finrank (ZMod 2) Q = 1 := by
       rw [← finrank_top (ZMod 2) Q, ← hspan, finrank_span_singleton hq0]
     omega
-
-private theorem w183_m22_finrank_range_norm_congr {Q Q' : Type} [AddCommGroup Q]
-    [Module (ZMod 2) Q] [AddCommGroup Q'] [Module (ZMod 2) Q'] (L : Q ≃ₗ[ZMod 2] Q')
-    {A : Q →ₗ[ZMod 2] Q} {B : Q' →ₗ[ZMod 2] Q'} (h : ∀ x, L (A x) = B (L x)) (n : ℕ) :
-    Module.finrank (ZMod 2) (LinearMap.range (∑ i ∈ Finset.range n, A ^ i)) =
-      Module.finrank (ZMod 2) (LinearMap.range (∑ i ∈ Finset.range n, B ^ i)) := by
-  have key : ∀ x : Q, (L : Q →ₗ[ZMod 2] Q') (A x) = B ((L : Q →ₗ[ZMod 2] Q') x) :=
-    fun x => h x
-  have hpow : ∀ i : ℕ, ∀ x : Q,
-      (L : Q →ₗ[ZMod 2] Q') ((A ^ i) x) = (B ^ i) ((L : Q →ₗ[ZMod 2] Q') x) := by
-    intro i
-    induction i with
-    | zero => intro x; simp
-    | succ i ih =>
-        intro x
-        rw [pow_succ, pow_succ, mul_apply_eq_comp, mul_apply_eq_comp, ih (A x), key x]
-  have hcomp : ∀ x : Q, (L : Q →ₗ[ZMod 2] Q') ((∑ i ∈ Finset.range n, A ^ i) x) =
-      (∑ i ∈ Finset.range n, B ^ i) ((L : Q →ₗ[ZMod 2] Q') x) := by
-    intro x
-    rw [LinearMap.sum_apply, map_sum, LinearMap.sum_apply]
-    exact Finset.sum_congr rfl fun i _ => hpow i x
-  have hmap : (LinearMap.range (∑ i ∈ Finset.range n, A ^ i)).map
-      (L : Q →ₗ[ZMod 2] Q') = LinearMap.range (∑ i ∈ Finset.range n, B ^ i) := by
-    apply le_antisymm
-    · rintro y ⟨x, hx, rfl⟩
-      obtain ⟨z, rfl⟩ := hx
-      rw [hcomp z]
-      exact ⟨(L : Q →ₗ[ZMod 2] Q') z, rfl⟩
-    · intro y hy
-      obtain ⟨z, rfl⟩ := hy
-      refine ⟨(∑ i ∈ Finset.range n, A ^ i) (L.symm z), ⟨L.symm z, rfl⟩, ?_⟩
-      rw [hcomp]
-      congr 1
-      exact L.apply_symm_apply z
-  have h := LinearEquiv.finrank_map_eq L (LinearMap.range (∑ i ∈ Finset.range n, A ^ i))
-  rw [hmap] at h
-  exact h.symm
 
 theorem s16nt_h1_m22
     {Γ : Type} [Group Γ] [Finite Γ]
@@ -190,14 +152,14 @@ theorem s16nt_h1_m22
         intro x
         have hx := hL a' x
         rwa [hψa] at hx
-      rw [w183_m22_finrank_range_norm_congr L (A := ρ a') (B := ρ₀ a) hL' 2, hra]
+      rw [w183_l34Aux2_finrank_range_norm_congr L (A := ρ a') (B := ρ₀ a) hL' 2, hra]
     have hrb' : Module.finrank (ZMod 2)
         (LinearMap.range (∑ i ∈ Finset.range 4, ρ b' ^ i)) = 2 := by
       have hL' : ∀ x : Q, L (ρ b' x) = ρ₀ b (L x) := by
         intro x
         have hx := hL b' x
         rwa [hψb] at hx
-      rw [w183_m22_finrank_range_norm_congr L (A := ρ b') (B := ρ₀ b) hL' 4, hrb]
+      rw [w183_l34Aux2_finrank_range_norm_congr L (A := ρ b') (B := ρ₀ b) hL' 4, hrb]
     rw [hra', hrb', hdim] at hbound
     omega
   · have hra' : Module.finrank (ZMod 2)
@@ -206,7 +168,7 @@ theorem s16nt_h1_m22
         intro x
         have hx := hL a' x
         rwa [hψa] at hx
-      rw [w183_m22_finrank_range_norm_congr L (A := ρ a')
+      rw [w183_l34Aux2_finrank_range_norm_congr L (A := ρ a')
           (B := Representation.dual ρ₀ a) hL' 2,
         s16nt_rank_norm_dual (ρ := ρ₀) (r := 2) ha2, hra]
     have hrb' : Module.finrank (ZMod 2)
@@ -215,7 +177,7 @@ theorem s16nt_h1_m22
         intro x
         have hx := hL b' x
         rwa [hψb] at hx
-      rw [w183_m22_finrank_range_norm_congr L (A := ρ b')
+      rw [w183_l34Aux2_finrank_range_norm_congr L (A := ρ b')
           (B := Representation.dual ρ₀ b) hL' 4,
         s16nt_rank_norm_dual (ρ := ρ₀) (r := 4) hb4, hrb]
     rw [hra', hrb', hdim] at hbound

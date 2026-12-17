@@ -56,7 +56,7 @@ private theorem famExc_e6_outer
   have hcb : (componentRoots (rootCharHom b) j).ncard = 72 := by rw [hbj]; exact hc
   obtain ⟨v, hv⟩ := S.e6_pinnedT_of_prime hN hNL hK hpin hJ hnone hbN j hrb hcb
   have hstab : S.ρ '' componentRoots (famCharHom a) i = componentRoots (famCharHom a) i :=
-    image_componentRoots_eq_of_rank_gt_half S
+    famTwoDHigh_image_componentRoots_eq_of_rank_gt_half S
       (fun γ hγ => rho_mem_kernelRoots_famChar S a hT hγ) i (by rw [hr]; exact hhr)
   have hρ : ∀ γ ∈ componentRoots (rootCharHom b) j,
       S.ρ γ ∈ componentRoots (rootCharHom b) j := by

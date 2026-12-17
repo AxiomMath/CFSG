@@ -9,6 +9,8 @@ import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.LocalAnalysis.ComponentInitial.FieldNineAlternatingSix
 public import CFSG.RankThree.PartTwo.Sec4.Item47CasesOdd
 public import CFSG.RankThree.PartTwo.Sec8.Item82OneProofMax
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -22,23 +24,12 @@ open CFSG.LocalAnalysis
 
 variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} {L : Subgroup G} {a : G}
 
-theorem isElemAbelian_zpowers {X : Type*} [Group X] {p : ℕ} {x : X} (hx : x ^ p = 1) :
-    CFSG.Assembly.IsElemAbelian p (Subgroup.zpowers x) := by
-  refine ⟨⟨⟨fun u v => ?_⟩⟩, fun u hu => ?_⟩
-  · obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp u.2
-    obtain ⟨j, hj⟩ := Subgroup.mem_zpowers_iff.mp v.2
-    apply Subtype.ext
-    simp only [Subgroup.coe_mul]
-    rw [← hi, ← hj, ← zpow_add, ← zpow_add, add_comm]
-  · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, hx, one_zpow]
-
 theorem isElemAbelian_two_sup {X : Type*} [Group X] [Finite X] {p q : X} (hp2 : p ^ 2 = 1)
     (hq2 : q ^ 2 = 1) (hp1 : p ≠ 1) (hq1 : q ≠ 1) (hpq : p ≠ q) (hcomm : p * q = q * p) :
     CFSG.Assembly.IsElemAbelian 2 (Subgroup.zpowers p ⊔ Subgroup.zpowers q) ∧
       Nat.card (Subgroup.zpowers p ⊔ Subgroup.zpowers q : Subgroup X) = 4 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hA : CFSG.Assembly.IsElemAbelian 2 (Subgroup.zpowers p) := isElemAbelian_zpowers hp2
+  have hA : CFSG.Assembly.IsElemAbelian 2 (Subgroup.zpowers p) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hp2
   have hqn : q ∉ Subgroup.zpowers p := by
     intro hq
     obtain ⟨i, hi⟩ := Subgroup.mem_zpowers_iff.mp hq
@@ -84,8 +75,8 @@ theorem exists_xV (h : Hyp81 G A c L a) (_h81 : Nat.card A = 81)
   set E : (L ⧸ aschbacherSolvableCore 3 L) ≃* GorensteinWalter.PSL2 F :=
     e₁.trans (projSLEquivPSL F) with hEdef
   have hZ : Subgroup.center (L ⧸ aschbacherSolvableCore 3 L) = ⊥ :=
-    center_eq_bot_of_mulEquiv_fwd E.symm (GorensteinWalter.psl2_center_eq_bot _)
-  have hinj := Item82OneProof.conj_injective_of_center_eq_bot hZ
+    center_eq_bot_congr E.symm (GorensteinWalter.psl2_center_eq_bot _)
+  have hinj := conj_injective_of_center_bot hZ
   have hf := inducesKind_field_of_pow_three L ha3 h.inducesOuterTheta E
   obtain ⟨σ, -, hcard, ⟨ι⟩⟩ := exists_barCentralizer_mulEquiv_of_field ha3 E hf
   rw [hF] at hcard
@@ -109,7 +100,7 @@ theorem exists_xV (h : Hyp81 G A c L a) (_h81 : Nat.card A = 81)
       (Subgroup.mem_comap.mp hx).1).eq
     apply hinj
     change MulAut.conj (τ x) = MulAut.conj x
-    rw [← mul_mulAutConj_mul_inv]
+    rw [← Fischer.mul_conj_mul_inv]
     change τ * ιc x * τ⁻¹ = ιc x
     rw [hcomm, mul_inv_cancel_right]
   have hx3 : ∀ x ∈ X, x ^ 3 = 1 := by

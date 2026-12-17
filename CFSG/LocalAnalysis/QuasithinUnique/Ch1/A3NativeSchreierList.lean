@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.SporadicSchreierDispatc
 public import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutModel
 public import CFSG.Sporadic.Schreier.TitsOuter
 public import CFSG.Sporadic.Schreier.PairHSPairs
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SporadicSchreierDispatch_3
 
 public section
 
@@ -20,11 +21,6 @@ theorem sporadicSchreierCase_J2 :
     SporadicSchreierCase .J2 :=
   SporadicSchreierDispatch.sporadicSchreierCase_of_outer
     CFSG.ComponentClassification.J2Cover.at_j2_schreier.2.2
-
-theorem sporadicSchreierCase_HS
-    : SporadicSchreierCase .HS :=
-  SporadicSchreierDispatch.sporadicSchreierCase_of_outer
-    CFSG.Sporadic.Schreier.AT_HS_Schreier.2
 
 theorem schreier_simple_of_cases
     (hJ4 : SporadicSchreierCase .J4) (hHe : SporadicSchreierCase .He)
@@ -60,7 +56,7 @@ theorem schreier_simple_of_cases
     · exact SporadicSchreierDispatch.sporadicSchreierCase_J1 S hnonab ⟨e⟩
     · exact sporadicSchreierCase_J2 S hnonab ⟨e⟩
     · exact hJ4 S hnonab ⟨e⟩
-    · exact sporadicSchreierCase_HS S hnonab ⟨e⟩
+    · exact CatalogSchreierCases.sporadicSchreierCase_HS S hnonab ⟨e⟩
     · exact hHe S hnonab ⟨e⟩
     · exact hRu S hnonab ⟨e⟩
 

@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.ModHJ2Core
 public import CFSG.Quasithin.EmptyFaithful.ModHEl
 public import CFSG.Sporadic.Schreier.RuIso
 public import CFSG.Sporadic.Schreier.RuOuter
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -27,12 +28,12 @@ theorem ru_fixing_central
     exact (Subgroup.normal_subgroupOf_iff ruJ_leC).1 ruJ_normal h k hh hk
   · intro x hx
     obtain ⟨hxC, hxJ⟩ := Subgroup.mem_inf.1 hx
-    rw [centralizer_subgroupOf ruJ_le, mem_subgroupOf_iff] at hxJ
+    rw [subgroupOf_centralizer_eq ruJ_le, mem_subgroupOf_iff] at hxJ
     rw [mem_subgroupOf_iff] at hxC ⊢
     exact ruCentralizer_J ⟨hxC, hxJ⟩
   · intro x hx
     obtain ⟨hxN, hxK⟩ := Subgroup.mem_inf.1 hx
-    rw [centralizer_subgroupOf ruK_le, mem_subgroupOf_iff] at hxK
+    rw [subgroupOf_centralizer_eq ruK_le, mem_subgroupOf_iff] at hxK
     rw [mem_subgroupOf_iff] at hxN ⊢
     exact ruCentralizer_K ⟨hxN, hxK⟩
   · rw [← Subgroup.subgroupOf_sup ruC_le ruN_le, ← ruP_eq_sup, Subgroup.subgroupOf_self]

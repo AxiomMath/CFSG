@@ -5,6 +5,8 @@ public import CFSG.Quasithin.H13.L32A727l
 public import CFSG.Quasithin.Background.A1cA133Three
 public import CFSG.Quasithin.H13.L32A727f
 public import CFSG.Quasithin.H13.L32A727g
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Quasithin.Background.A1bPGroups
 
 public section
 
@@ -27,7 +29,7 @@ theorem l1_star_le_of_odd {S : Subgroup (↥H ⧸ CFSG.pCore 2 ↥H)} (hl1H : l1
       rw [← Subgroup.orderOf_mk x hxH]
       exact orderOf_map_dvd _ _
     exact Odd.of_dvd_nat hx.2 h1
-  exact (modO2Image_mono' hle).trans (modO2Image_pre _).le
+  exact (modO2Image_mono hle).trans (modO2Image_pre _).le
 
 theorem exists_card_l1_star_dvd (S : Setting147 G T L V H) (h1222 : Stmt12_2_2)
     (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) :
@@ -323,7 +325,7 @@ theorem exists_move (S : Setting147 G T L V H) (h1222 : Stmt12_2_2)
   have hk3 : k ^ 3 = 1 := by
     obtain ⟨x, hx, rfl⟩ := hk
     simpa using congrArg Subtype.val (hXs.pow_eq_one x hx)
-  have hkinv := E9.ne_inv_of_three hk3 hk1
+  have hkinv := ne_inv_of_three hk3 hk1
   by_contra h
   push Not at h
   have hle : modO2Image H (l1 T L V) ≤

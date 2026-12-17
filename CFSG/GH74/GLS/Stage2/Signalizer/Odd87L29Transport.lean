@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.GLS.Stage2.Local.Concl
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -73,38 +75,6 @@ theorem centralizer_map_of_le_range {f : G' →* G} (hf : Function.Injective f) 
     have h1 := Subgroup.mem_centralizer_iff.mp hc' a ha
     simp only [← map_mul, h1]
 
-theorem map_inf_centralizer_map {f : G' →* G} (hf : Function.Injective f) (Q Xg : Subgroup G') :
-    Q.map f ⊓ centralizer ((Xg.map f : Subgroup G) : Set G) =
-      (Q ⊓ centralizer (Xg : Set G')).map f := by
-  ext c
-  constructor
-  · rintro ⟨⟨q, hq, rfl⟩, hc⟩
-    have hc' : f q ∈ centralizer ((Xg.map f : Subgroup G) : Set G) := hc
-    refine Subgroup.mem_map.mpr ⟨q, Subgroup.mem_inf.mpr ⟨hq, ?_⟩, rfl⟩
-    rw [Subgroup.mem_centralizer_iff] at hc' ⊢
-    intro a ha
-    exact hf (by simpa using hc' (f a) (Subgroup.mem_map_of_mem f ha))
-  · rintro ⟨q, ⟨hq, hqc⟩, rfl⟩
-    have hqc' : q ∈ centralizer (Xg : Set G') := hqc
-    refine Subgroup.mem_inf.mpr ⟨Subgroup.mem_map_of_mem f hq, ?_⟩
-    rw [Subgroup.mem_centralizer_iff] at hqc' ⊢
-    rintro _ ⟨a, ha, rfl⟩
-    simp only [← map_mul, hqc' a ha]
-
-theorem mem_normalizer_map (f : G' →* G) {Q : Subgroup G'} {x : G'}
-    (hx : x ∈ normalizer (Q : Set G')) : f x ∈ normalizer ((Q.map f : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hx ⊢
-  intro y
-  constructor
-  · rintro ⟨q, hq, rfl⟩
-    exact ⟨x * q * x⁻¹, (hx q).mp hq, by simp⟩
-  · rintro ⟨q, hq, hqy⟩
-    refine ⟨x⁻¹ * q * x, ?_, ?_⟩
-    · have e : x * (x⁻¹ * q * x) * x⁻¹ = q := by group
-      exact (hx (x⁻¹ * q * x)).mpr (by rw [e]; exact hq)
-    · simp only [map_mul, map_inv, hqy]
-      group
-
 theorem isSylowOf_map_inj [Finite G] {f : G' →* G} (hf : Function.Injective f)
     {P K : Subgroup G'} (h : CFSG.ABGLocalTools.IsSylowOf 2 P K) :
     CFSG.ABGLocalTools.IsSylowOf 2 (P.map f) (K.map f) := by
@@ -163,7 +133,7 @@ theorem lemma29b_map {f : G' →* G} (hf : Function.Injective f) {U : Subgroup G
   · rw [← map_mul, hv, map_one]
   · rw [hXg, MonoidHom.map_zpowers]
   · exact hXg3.map f
-  · refine Subgroup.mem_inf.mpr ⟨mem_normalizer_map f (Subgroup.mem_inf.mp hxN).1, ?_⟩
+  · refine Subgroup.mem_inf.mpr ⟨ka_map_mem_normalizer f (Subgroup.mem_inf.mp hxN).1, ?_⟩
     have hxc : x ∈ centralizer (U : Set G') := (Subgroup.mem_inf.mp hxN).2
     rw [Subgroup.mem_centralizer_iff] at hxc ⊢
     rintro _ ⟨u, hu, rfl⟩

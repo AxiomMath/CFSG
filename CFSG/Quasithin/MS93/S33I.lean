@@ -2,6 +2,11 @@ module
 
 public import CFSG.Quasithin.MS93.S33Crit
 public import CFSG.Quasithin.MS93.SkItems
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -13,13 +18,6 @@ open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus Sta
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {M T L : Subgroup G}
-
-omit [Finite G] in
-theorem commutator_le_of_le {H K : Subgroup G} (hH : H ≤ M) (hK : K ≤ M) : ⁅H, K⁆ ≤ M := by
-  rw [Subgroup.commutator_le]
-  intro x hx y hy
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem (hH hx) (hK hy)) (inv_mem (hH hx))) (inv_mem (hK hy))
 
 theorem s33i_of_sl3 (h : PUHyp M T L) (hU : IsSL3U M T L) {α' : Vtx (puAmalgam h.le)}
     (hc : IsCritical (puAmalgam h.le) (baseA _) α') {Y : Subgroup (puAmalgam h.le).Universal}
@@ -72,7 +70,7 @@ theorem s33i_of_sl3 (h : PUHyp M T L) (hU : IsSL3U M T L) {α' : Vtx (puAmalgam 
     exact hY'
   have hZim : imM h.le (Z0q M T) = ZM (puAmalgam h.le) (baseA _) :=
     (puAmalgam.zm_baseA h.le).symm
-  have hRM : ⁅E, Z0q M T⁆ ≤ M := commutator_le_of_le (pre_le h.le _) (Z0q_le M T)
+  have hRM : ⁅E, Z0q M T⁆ ≤ M := commutator_le_M (pre_le h.le _) (Z0q_le M T)
   have hRim : imM h.le ⁅E, Z0q M T⁆ = ⁅ZM (puAmalgam h.le) μ, ZM (puAmalgam h.le) (baseA _)⁆ := by
     rw [imM_commutator h.le (pre_le h.le _) (Z0q_le M T), hEim, hZim]
   have hRU : ⁅E, Z0q M T⁆ = ⁅Uq M T L, E⁆ := by
@@ -91,7 +89,7 @@ theorem s33i_of_sl3 (h : PUHyp M T L) (hU : IsSL3U M T L) {α' : Vtx (puAmalgam 
   have hUE : ⁅Uq M T L, E⁆ ≤ E := hRU ▸ hRE
   have hEA := isElemAbelian_zm _ h20 hb hcμ.1
   have hEab : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x :=
-    pre_comm h.le (isMulCommutative_subgroup_iff.mp hEA.1)
+    pre_comm h.le (wsup_isMulCommutative_iff.mp hEA.1)
   have hE2 : ∀ x ∈ E, x ^ 2 = 1 := pre_sq h.le hEA.2
   have hRne : ⁅Uq M T L, E⁆ ≠ ⊥ := by
     intro hbot
@@ -101,7 +99,7 @@ theorem s33i_of_sl3 (h : PUHyp M T L) (hU : IsSL3U M T L) {α' : Vtx (puAmalgam 
   have hYR' : Yp ≤ Subgroup.centralizer ((⁅Uq M T L, E⁆ : Subgroup G) : Set G) := by
     rw [← hRU]
     refine pre_le_centralizer h.le hRM ?_
-    rw [hRim, ← hRc, ← centralizer_map_mulEquiv]
+    rw [hRim, ← hRc, ← map_centralizer_mulAut]
     exact Subgroup.map_mono hYR
   have hYn : ¬ ⁅Uq M T L, Yp⁆ ≤ ⁅Uq M T L, E⁆ := by
     intro hle
@@ -123,7 +121,7 @@ theorem s33i_of_sl3 (h : PUHyp M T L) (hU : IsSL3U M T L) {α' : Vtx (puAmalgam 
       have hf0 : f 0 = 0 := by
         have := hf 1 1 (by simp)
         simpa using this.symm
-      rcases eq_zero_or_eq_one_of_card_eq_two hF2 c with rfl | rfl
+      rcases LocalAnalysis.UniquenessCase.PartTwo.s16k_eq_zero_or_one hF2 c with rfl | rfl
       · rw [zero_smul, zero_smul, hf0]
       · rw [one_smul, one_smul]
     · have hF4 : 4 ≤ Fintype.card F := by
@@ -150,7 +148,7 @@ theorem s33i_of_sl3 (h : PUHyp M T L) (hU : IsSL3U M T L) {α' : Vtx (puAmalgam 
     exact hcardR
   · have hKT : Yp ⊔ E ≤ T := sup_le hYT hET
     have hKM : ⁅Yp ⊔ E, Z0q M T⁆ ≤ M :=
-      commutator_le_of_le (sup_le (pre_le h.le _) (pre_le h.le _)) (Z0q_le M T)
+      commutator_le_M (sup_le (pre_le h.le _) (pre_le h.le _)) (Z0q_le M T)
     rw [← Subgroup.relIndex_map_map_of_injective _ _ hcinj, hRc, ← hRim, Subgroup.map_commutator,
       Subgroup.map_sup, hZμ, hZα', ← hYim, ← hEim, ← hZim,
       ← imM_sup h.le (pre_le h.le _) (pre_le h.le _),

@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.T75JM.N6Cert
 public import CFSG.GroupTheory.AbelianNormalCoprimeComplementLifting
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -32,16 +34,10 @@ theorem altEmb_injective : Function.Injective altEmb := by
   apply permEmb_injective
   exact congrArg Subtype.val h
 
-theorem card_alt6 : Nat.card (alternatingGroup (Fin 6)) = 360 := card_a6
-
-theorem card_alt7 : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Fintype.card_fin, Nat.factorial]
-
 theorem index_range_altEmb : (altEmb.range).index = 7 := by
   have h1 := (altEmb.range).index_mul_card
   have h2 : Nat.card altEmb.range = 360 := by
-    rw [← card_alt6]
+    rw [← ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     exact (Nat.card_congr (MonoidHom.ofInjective altEmb_injective).toEquiv).symm
   rw [h2, card_alt7] at h1
   exact Nat.eq_of_mul_eq_mul_right (by norm_num : 0 < 360) (h1.trans (by norm_num))
@@ -151,7 +147,7 @@ theorem exists_complement_of_hom {G₁ : Type*} [Group G₁]
     obtain ⟨w, hw, rfl⟩ := this
     exact ⟨⟨f w, w, hw, rfl⟩, rfl⟩
   have hKbij : Function.Bijective (fun k : K => ρ (k : G₁)) :=
-    hρK.bijective_of_nat_card_le (by rw [card_alt6]; exact hKcard)
+    hρK.bijective_of_nat_card_le (by rw [ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]; exact hKcard)
   refine ⟨K, ?_, ?_⟩
   · rw [Subgroup.eq_bot_iff_forall]
     rintro x ⟨hxT, hxK⟩

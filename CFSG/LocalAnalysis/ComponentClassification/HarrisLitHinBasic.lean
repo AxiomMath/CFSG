@@ -6,6 +6,7 @@ public import CFSG.GH74.SectionalRank
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsTransport
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitKG
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedGSBRankProjectiveAction
+import CFSG.Shared.Adapters.StatedPSLTwo
 
 public section
 
@@ -80,7 +81,7 @@ variable {C : Subgroup Y} {p m : ℕ}
 
 theorem isSimpleGroup_pLayer (h : Blueprint.LieModel ↥(GSThmB.layerIn C) .PSL 2 p m) :
     IsSimpleGroup ↥(pLayer ↥C 2) :=
-  have := isSimpleGroup_of_lieModel_psl2 h
+  have := Blueprint.LieModel.isSimpleGroup_psl_two h
   (layerInEquiv C).symm.isSimpleGroup
 
 theorem nonabelian_pLayer (h : Blueprint.LieModel ↥(GSThmB.layerIn C) .PSL 2 p m) :
@@ -102,20 +103,6 @@ theorem isComponent_pLayer [Finite Y]
   exact ⟨(LocalCores.isQuasisimple_of_isSimpleGroup (nonabelian_pLayer h)).1,
     (pLayer_two_normal C).isSubnormal⟩
 
-theorem ne_bot_of_isPComponent {X : Type*} [Group X] {K : Subgroup X} (hK : IsPComponent 2 K) :
-    K ≠ ⊥ := by
-  rintro rfl
-  obtain ⟨K', ⟨⟨-, -, a, b, hab⟩, -⟩, -, hmap, -⟩ := hK
-  rw [Subgroup.map_bot] at hmap
-  subst hmap
-  have hsub : Subsingleton (↥(⊥ : Subgroup (X ⧸ pPrimeCore 2 X)) ⧸
-      center ↥(⊥ : Subgroup (X ⧸ pPrimeCore 2 X))) := by
-    refine ⟨fun x y => ?_⟩
-    obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective x
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective y
-    rw [Subsingleton.elim x y]
-  exact hab (Subsingleton.elim _ _)
-
 theorem isPComponent_pLayer (h : Blueprint.LieModel ↥(GSThmB.layerIn C) .PSL 2 p m) :
     IsPComponent 2 (pLayer ↥C 2) := by
   have hs := isSimpleGroup_pLayer h
@@ -132,7 +119,7 @@ theorem isPComponent_pLayer (h : Blueprint.LieModel ↥(GSThmB.layerIn C) .PSL 2
     obtain ⟨-, -, hKs, -⟩ := hK
     exact hKs.subgroupOf
   rcases Subgroup.IsSubnormal.eq_bot_or_top_of_isSimpleGroup hs hsn with hb | ht
-  · exact ((ne_bot_of_isPComponent hK) (by
+  · exact ((GSThmB.Catalog82A10.ne_bot_of_isPComp hK) (by
       rw [eq_bot_iff]
       intro x hx
       have : (⟨x, hKL hx⟩ : ↥(pLayer ↥C 2)) ∈ K.subgroupOf (pLayer ↥C 2) := hx

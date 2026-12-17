@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.SporCov.F2Reg
 public import CFSG.Certificates.Kernel.SporCov.F2Kit
 public import CFSG.Certificates.Kernel.SporCov.PCl
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -10,15 +11,6 @@ namespace CFSG.KD.SporCov
 
 open CFSG.KC.SporCov CFSG.KC.TabMatGrp CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.M1F2 CFSG.KC.Co1F2
   CFSG.KC.F2W
-
-private theorem strictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-private theorem strictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-private theorem andB_eq (a b : Bool) : andB a b = (a && b) := by
-  cases a <;> rfl
 
 theorem letRL_iff (n c : ℕ) : letRL n c = true ↔ c < 4 + n := by
   unfold letRL
@@ -58,7 +50,7 @@ theorem MatP_mwR {f : ℕ → G} {L : ℕ → Bool}
   | c :: w, acc, h => by
     rw [chW_cons, Bool.and_eq_true] at h
     change MatP d (strictN (mulW d (letR MA MAi MB MBi Ms c) acc) (mwR d MA MAi MB MBi Ms w)) = _
-    rw [strictN_eq, MatP_mwR hf w _ h.2, mulW_eq, MatP_mul, hf c h.1, wE_cons, matOf_mul,
+    rw [KC.F2W.strictN_eq, MatP_mwR hf w _ h.2, mulW_eq, MatP_mul, hf c h.1, wE_cons, matOf_mul,
       mul_assoc]
 
 theorem mwR_lt : ∀ (w : List ℕ) (acc : ℕ), acc < 2 ^ (d * d) →
@@ -66,7 +58,7 @@ theorem mwR_lt : ∀ (w : List ℕ) (acc : ℕ), acc < 2 ^ (d * d) →
   | [], _, h => h
   | c :: w, acc, _ => by
     change strictN (mulW d (letR MA MAi MB MBi Ms c) acc) (mwR d MA MAi MB MBi Ms w) < _
-    rw [strictN_eq]
+    rw [KC.F2W.strictN_eq]
     exact mwR_lt w _ (mulW_eq d _ acc ▸ mulF_lt d _ _)
 
 @[expose] noncomputable def fR (a b : G) (g : ℕ → G) (c : ℕ) : G :=
@@ -119,7 +111,7 @@ theorem kitR_sound {d : ℕ} {φ : G →* GL (Fin d) (ZMod 2)} (hφ : Function.I
       (∀ u v, chW (letRL n) u = true → chW (letRL n) v = true → wE f u = wE f v → K u = K v) ∧
       ∀ c < 4, f c = fF a b c := by
   unfold kitR at h
-  rw [strictB_eq, strictB_eq, andB_eq, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true,
+  rw [KC.SurjK.Pf.strictB_m, KC.SurjK.Pf.strictB_m, CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true,
     Bool.and_eq_true] at h
   obtain ⟨h1, h2, hR, hk⟩ := h
   set MAi := powK d MA (Nat.pred eA)
@@ -151,13 +143,6 @@ theorem kitR_sound {d : ℕ} {φ : G →* GL (Fin d) (ZMod 2)} (hφ : Function.I
 
 open CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native
 
-private theorem det_ne_of_mul {d : ℕ} {X Y : Matrix (Fin d) (Fin d) (ZMod 2)} (h : X * Y = 1) :
-    X.det ≠ 0 := by
-  intro h0
-  have := congrArg Matrix.det h
-  rw [Matrix.det_mul, h0, zero_mul, Matrix.det_one] at this
-  exact zero_ne_one this
-
 theorem kitR_J (D : VecData) {csA csB : List Char} {MA MB eA eB : ℕ}
     (hsA : D.seedA = String.ofList csA) (hsB : D.seedB = String.ofList csB)
     (hbA : m1Bind csA D.d MA = true) (hbB : m1Bind csB D.d MB = true) {Ms : List ℕ}
@@ -172,7 +157,7 @@ theorem kitR_J (D : VecData) {csA csB : List Char} {MA MB eA eB : ℕ}
   have hMB := MatP_seedB hsB hbB
   have hdet : (mA D).det ≠ 0 ∧ (mB D).det ≠ 0 := by
     unfold kitR at h
-    rw [strictB_eq, strictB_eq, andB_eq, andB_eq, Bool.and_eq_true, Bool.and_eq_true] at h
+    rw [KC.SurjK.Pf.strictB_m, KC.SurjK.Pf.strictB_m, CertificateChecks.KernelCo1B.andB_eq_and, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Bool.and_eq_true] at h
     refine ⟨det_ne_of_mul (Y := MatP D.d (powK D.d MA (Nat.pred eA))) ?_,
       det_ne_of_mul (Y := MatP D.d (powK D.d MB (Nat.pred eB))) ?_⟩
     · rw [← hMA, ← MatP_mul, Nat.eq_of_beq_eq_true h.1, MatP_id]

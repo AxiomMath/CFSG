@@ -49,7 +49,7 @@ private theorem inSubgroup_layer_map (H : Subgroup G) (φ : G ≃* G) :
     CFSG.inSubgroup CFSG.layer (H.map φ.toMonoidHom) =
       (CFSG.inSubgroup CFSG.layer H).map φ.toMonoidHom := by
   let e : ↥H ≃* ↥(H.map φ.toMonoidHom) := H.equivMapOfInjective φ.toMonoidHom φ.injective
-  have hkey := CFSG.WholeGroup.layer_map_mulEquiv e
+  have hkey := Semidihedral.PerfectLayerNormalization.isomorphism_maps_actual_layer e
   unfold CFSG.inSubgroup
   rw [← hkey, Subgroup.map_map, Subgroup.map_map]
   congr 1

@@ -4,6 +4,9 @@ public import CFSG.Certificates.Kernel.LceSTabSound
 import CFSG.Certificates.Kernel.BindFProof
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Tactic.Positivity.Finset
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Certificates.Kernel.LceSP.Base
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_10
 
 public section
 
@@ -11,7 +14,7 @@ namespace CFSG.Certificates.BindS
 
 open CFSG.KC CFSG.KC.LceS CFSG.KC.Bind CFSG.Certificates.LCE
 
-theorem mget_eq (M g : ℕ) : mget M g = M / 256 ^ g % 256 := HO.wLet_eq M g
+theorem mget_eq (M g : ℕ) : mget M g = M / 256 ^ g % 256 := Co1D.wLet_eq M g
 
 set_option maxRecDepth 100000 in
 theorem allFF_byte : ∀ x < 256, mget allFF x = 255 := by decide
@@ -25,11 +28,11 @@ theorem mset_spec {M x v : ℕ} (h : mset M x v ≠ 0) :
   · intro h
     exact absurd rfl h
   · intro _
-    simp only [HO.andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hc
+    simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hc
     obtain ⟨hM, hv, hx, hb⟩ := hc
     refine ⟨hM, hv, hx, hb, fun y => ?_⟩
     change mget (M - (255 - v) <<< (8 * x)) y = _
-    rw [Nat.shiftLeft_eq, HO.two_pow_eight_mul]
+    rw [Nat.shiftLeft_eq, two_pow_eight_mul]
     rw [mget_eq] at hb
     obtain ⟨q, hq⟩ : ∃ q, M / 256 ^ x = q := ⟨_, rfl⟩
     rw [hq] at hb
@@ -42,7 +45,7 @@ theorem mset_spec {M x v : ℕ} (h : mset M x v ≠ 0) :
       omega
     rw [mget_eq, mget_eq, hsub]
     conv_rhs => rw [hM']
-    rw [HO.byte_concat hr, HO.byte_concat hr]
+    rw [Co1D.byte_concat hr, Co1D.byte_concat hr]
     rcases lt_trichotomy y x with h | rfl | h
     · simp only [h, Nat.ne_of_lt h, ↓reduceIte]
     · simp only [lt_irrefl, ↓reduceIte, Nat.sub_self, pow_zero, Nat.div_one]
@@ -72,7 +75,7 @@ theorem stMap_inv (ST : ℕ → ℕ) : ∀ K, stMap ST K ≠ 0 → ∀ x < 256, 
     · intro h
       change mset (stMap ST K) (Nat.shiftRight (wWord (ST K)) 1) K ≠ 0 at h
       change ∀ x < 256, mget (mset (stMap ST K) (Nat.shiftRight (wWord (ST K)) 1) K) x = 255 ∨ _
-      simp only [HO.andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hc
+      simp only [Fi24G2eS.andB_eqE, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hc
       obtain ⟨hl, hev, hlt⟩ := hc
       have hev' : wWord (ST K) % 2 = 0 := by
         rw [← hev]
@@ -99,23 +102,6 @@ theorem stMap_sound {ST : ℕ → ℕ} {K M : ℕ} (hM : M = stMap ST K) (h0 : M
   rcases stMap_inv ST K h0 g (by omega) with h | h
   · omega
   · exact h
-
-theorem relsSub_sound {G : Type*} [Group G] (pg cg : ℕ → G) {CRT PRT : ℕ → ℕ} {M R PR Hs : ℕ}
-    (h : relsSub CRT PRT M R PR Hs = true)
-    (hM : ∀ g < 128, mget M g < 255 → mget M g < 127 ∧ cg (mget M g) = pg g)
-    (hP : ∀ r < PR, bval pg (wWord (PRT r)) (wLen (PRT r)) = 1)
-    (hPL : ∀ r < PR, ∀ q < wLen (PRT r), wLet (wWord (PRT r)) q < 254) :
-    ∀ r < R, bval cg (wWord (CRT r)) (wLen (CRT r)) = 1 :=
-  CFSG.Certificates.BindL.relsSub_sound' pg cg h hM hP hPL
-
-theorem relsF_sound {G : Type*} [Group G] (pg cg : ℕ → G) {CRT PRT : ℕ → ℕ} {SB ns M R PR Hs : ℕ}
-    (h : relsF CRT PRT SB ns M R PR Hs = true) (hsub : subsOK PRT SB ns false = true)
-    (hSB : ∀ s < ns, Nat.shiftRight (Nat.land (Nat.shiftRight SB (24 * s)) 16777215) 8 < PR)
-    (hM : ∀ g < 128, mget M g < 255 → mget M g < 127 ∧ cg (mget M g) = pg g)
-    (hP : ∀ r < PR, bval pg (wWord (PRT r)) (wLen (PRT r)) = 1)
-    (hPL : ∀ r < PR, wLen (PRT r) < 256 ∧ ∀ q < wLen (PRT r), wLet (wWord (PRT r)) q < 254) :
-    ∀ r < R, bval cg (wWord (CRT r)) (wLen (CRT r)) = 1 :=
-  CFSG.Certificates.BindF.relsF_sound' pg cg h hsub hSB hM hP hPL
 
 end CFSG.Certificates.BindS
 

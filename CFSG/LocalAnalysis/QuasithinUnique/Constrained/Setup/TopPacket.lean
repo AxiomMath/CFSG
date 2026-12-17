@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.TopDefs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -101,30 +102,6 @@ theorem isAltType_three_of_alt4 {P K : Subgroup G} (hK : IsChi0Block P K)
       rw [Nat.card_eq_fintype_card, card_alternatingGroup]
       simp [Nat.factorial]
     omega
-
-theorem le_normalizer_of_commutator_eq_bot {A B : Subgroup G} (h : ⁅A, B⁆ = ⊥) :
-    A ≤ Subgroup.normalizer (B : Set G) := by
-  intro a ha
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  have hc : ∀ b ∈ B, Commute a b := by
-    intro b hb
-    have : ⁅a, b⁆ ∈ (⁅A, B⁆ : Subgroup G) := Subgroup.commutator_mem_commutator ha hb
-    rw [h, Subgroup.mem_bot] at this
-    exact commutatorElement_eq_one_iff_commute.mp this
-  constructor
-  · intro hb
-    rw [show a * b * a⁻¹ = b from by rw [(hc b hb).eq]; group]
-    exact hb
-  · intro hb
-    have hcomm := hc _ hb
-    have h2 : a⁻¹ * (a * b * a⁻¹) * a = a * b * a⁻¹ := by
-      rw [mul_assoc, ← hcomm.eq, ← mul_assoc, inv_mul_cancel, one_mul]
-    have hb2 : b = a * b * a⁻¹ := by
-      calc b = a⁻¹ * (a * b * a⁻¹) * a := by group
-        _ = a * b * a⁻¹ := h2
-    rw [hb2]
-    exact hb
 
 theorem coe_iSup_eq_prod_of_le_two {r : ℕ} (hr : 1 ≤ r) (hr2 : r ≤ 2) (K : Fin r → Subgroup G)
     (h : ∀ i j, i ≠ j → ⁅K i, K j⁆ = ⊥) :

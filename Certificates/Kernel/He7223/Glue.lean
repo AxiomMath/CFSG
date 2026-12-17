@@ -7,6 +7,7 @@ public import CFSG.Certificates.Kernel.Misc.WordPtsGroup
 public import CFSG.Certificates.Kernel.Spor.RawOrbHead
 public import Certificates.Data.Kernel.RouteP.TextSlp
 import CFSG.Certificates.Kernel.RouteP.TextSlp
+import CFSG.Init.Data.String.Bootstrap
 
 public section
 
@@ -45,7 +46,7 @@ theorem decodeWs_splitK {cs : List Char} (hne : cs ≠ []) :
     have := congrArg String.toList h
     simpa using this)
   simp only [decodeWs, h1, ↓reduceIte]
-  rw [CFSG.KS.RouteP.sp_eq, CFSG.KC.Str.splitOn_ofList,
+  rw [CFSG.space_eq, CFSG.KC.Str.splitOn_ofList,
     ← CFSG.KS.RouteP.splitK_eq, List.map_map]
   refine List.map_congr_left fun p _ => ?_
   simp [decodeW]

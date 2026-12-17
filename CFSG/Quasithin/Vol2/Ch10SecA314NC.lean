@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecA314NB
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieF4
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieG2Facts
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X6TitsLattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -28,7 +29,7 @@ theorem not_isAlt_five_perfectCore_g2
       (unique_Chevalley_positive_Sylow (τ := Tag.G2) (K := K) 2).1)
   refine not_isAlt_five_perfectCore_of_equiv e ?_
   refine not_isAlt_five_perfectCore_parabolic hU₀ G2_residualOvergroupsAt (fun j => ?_)
-    (isParabolic2_top_map_equiv e hpa) (map_ne_top_of_equiv e hna)
+    (isParabolic2_top_map_equiv e hpa) (map_ne_top_equiv e hna)
   have hPC : parabolicSubgroup Tag.G2 K {g2Index j} ≤ adjointGroup Tag.G2 K :=
     parabolicSubgroup_le_adjointGroup _ _ _
   refine not_isAlt_five_perfectCore_subgroupOf_of hPC ?_
@@ -80,7 +81,7 @@ theorem not_isAlt_five_perfectCore_d4
       _ ≤ 2 ^ (3 * f) := Nat.pow_le_pow_right (by norm_num) (by omega)
   refine not_isAlt_five_perfectCore_of_equiv e ?_
   refine not_isAlt_five_perfectCore_parabolic hU₀ (triality_residualOvergroupsAt σ) (fun j => ?_)
-    (isParabolic2_top_map_equiv e hpa) (map_ne_top_of_equiv e hna)
+    (isParabolic2_top_map_equiv e hpa) (map_ne_top_equiv e hna)
   refine not_isAlt_five_perfectCore_subgroupOf_of (graphFixedParabolic_le _ _ _ _) ?_
   have hcases : ∀ i : Fin TwistTag.D4.foldedTag.rank, i = D4.fa0 ∨ i = D4.fa1 := by decide
   rcases hcases (d4Index j) with h | h
@@ -115,7 +116,7 @@ theorem not_isAlt_five_perfectCore_f4
   obtain ⟨hF0, hF1⟩ := F4.largeReeParabolicFacts a K ha hK
   refine not_isAlt_five_perfectCore_of_equiv e ?_
   refine not_isAlt_five_perfectCore_parabolic hU₀ (large_Ree_residualOvergroupsAt hK)
-    (fun j => ?_) (isParabolic2_top_map_equiv e hpa) (map_ne_top_of_equiv e hna)
+    (fun j => ?_) (isParabolic2_top_map_equiv e hpa) (map_ne_top_equiv e hna)
   have hPC : F4.reeParabolic K a {f4Index j} ≤ F4.reeGamma K a := reeParabolic_le F4 K a _
   refine not_isAlt_five_perfectCore_subgroupOf_of hPC ?_
   rw [reeParabolic_singleton (t := F4) (K := K) (a := a)]

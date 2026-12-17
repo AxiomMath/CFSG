@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotEightSwapPlusMain
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -36,7 +37,7 @@ variable {K : Type} [Field K] {d m : ℕ} {Q : QuadraticForm K (Fin d → K)} {a
     · simp [h.coordFrameVec_apply_left]
     · simp [h.coordFrameVec_apply_right]
   exists_aux i j := by
-    obtain ⟨k, hki, hkj⟩ := exists_ne_ne_fin hm i j
+    obtain ⟨k, hki, hkj⟩ := exists_ne_ne hm i j
     refine ⟨Pi.single (a k) 1 + Pi.single (b k) 1, ?_, fun s => ⟨?_, ?_⟩⟩
     · rw [QuadraticMap.map_add Q, (h.hyp k).map_left, (h.hyp k).map_right, (h.hyp k).polar_left,
         Pi.single_eq_same, zero_add, zero_add]
@@ -89,7 +90,7 @@ theorem iSup_pairPerp_eq_top_four : ⨆ k : Fin 4, pairPerp (K := K) k = ⊤ := 
   have hlong : ∀ {i j : Fin 4}, i ≠ j → ∀ (s t : Bool) (c : K),
       eichler (coordinateQuadPlus 4 K) (F.vec j t) (c • F.vec i s) ∈ H := by
     intro i j hij s t c
-    obtain ⟨k, hki, hkj⟩ := exists_ne_ne_fin (by norm_num : 3 ≤ 4) i j
+    obtain ⟨k, hki, hkj⟩ := exists_ne_ne (by norm_num : 3 ≤ 4) i j
     refine hin k (hE _ _) (mem_stabSub.2 ⟨?_, ?_⟩)
     · refine eichler_apply_of_polar_eq_zero ?_ ?_
       · rw [hF, IsHypFrame.toHypFrameOfThree_vec, polar_comm]

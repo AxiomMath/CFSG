@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch9Sec4Gv
 public import CFSG.Quasithin.Vol2.Ch9Sec4Xi
 public import CFSG.Quasithin.EmptyFaithful.S152He9W
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,11 +17,6 @@ open scoped commutatorElement
 namespace Om4Pt
 
 variable {K : Type} [Field K]
-
-theorem detPolar_add_right (X Y Y' : Matrix (Fin 2) (Fin 2) K) :
-    detPolarCh6 X (Y + Y') = detPolarCh6 X Y + detPolarCh6 X Y' := by
-  simp only [detPolarCh6, Matrix.add_apply]
-  ring
 
 theorem detPolar_sub_right (X Y Y' : Matrix (Fin 2) (Fin 2) K) :
     detPolarCh6 X (Y - Y') = detPolarCh6 X Y - detPolarCh6 X Y' := by
@@ -116,54 +114,6 @@ theorem map_conj_map_conj (X : Subgroup G) (g a : G) :
   simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
   group
 
-omit [Finite G] in
-theorem mem_normalizer_map_conj {X : Subgroup G} {g y : G}
-    (h : g⁻¹ * y * g ∈ Subgroup.normalizer (X : Set G)) :
-    y ∈ Subgroup.normalizer ((X.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-  have h1 := Ch1Sec3.map_conj_eq_of_mem_normalizer h
-  have h2 := Ch1Sec3.map_conj_eq_of_mem_normalizer (Subgroup.inv_mem _ h)
-  refine Ch1Sec3.mem_normalizer_of_map_conj_le (le_of_eq ?_) (le_of_eq ?_)
-  · rw [map_conj_map_conj, h1]
-  · rw [map_conj_map_conj]
-    have e : g⁻¹ * y⁻¹ * g = (g⁻¹ * y * g)⁻¹ := by group
-    rw [e, h2]
-
-theorem commutatorElement_mul_center {Q : Type*} [Group Q] {a b z₁ z₂ : Q}
-    (h₁ : z₁ ∈ Subgroup.center Q) (h₂ : z₂ ∈ Subgroup.center Q) : ⁅z₁ * a, z₂ * b⁆ = ⁅a, b⁆ := by
-  have c₁ := Subgroup.mem_center_iff.mp h₁
-  have c₂ := Subgroup.mem_center_iff.mp h₂
-  rw [commutatorElement_def, commutatorElement_def, ← c₁ a, ← c₂ b, _root_.mul_inv_rev,
-    _root_.mul_inv_rev]
-  have e3 : z₁ * (b * z₂) = (b * z₂) * z₁ := (c₁ _).symm
-  calc a * z₁ * (b * z₂) * (z₁⁻¹ * a⁻¹) * (z₂⁻¹ * b⁻¹)
-      = a * (z₁ * (b * z₂)) * z₁⁻¹ * a⁻¹ * (z₂⁻¹ * b⁻¹) := by group
-    _ = a * ((b * z₂) * z₁) * z₁⁻¹ * a⁻¹ * (z₂⁻¹ * b⁻¹) := by rw [e3]
-    _ = a * b * (z₂ * a⁻¹) * z₂⁻¹ * b⁻¹ := by group
-    _ = a * b * (a⁻¹ * z₂) * z₂⁻¹ * b⁻¹ := by rw [c₂ a⁻¹]
-    _ = a * b * a⁻¹ * b⁻¹ := by group
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_centralizer (U : Subgroup G) :
-    Subgroup.normalizer (U : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (U : Set G) : Set G) := by
-  intro h hh
-  have key : ∀ g ∈ Subgroup.normalizer (U : Set G), ∀ c ∈ Subgroup.centralizer (U : Set G),
-      g * c * g⁻¹ ∈ Subgroup.centralizer (U : Set G) := by
-    intro g hg c hc'
-    rw [Subgroup.mem_centralizer_iff] at hc' ⊢
-    intro u hu
-    have hu' : g⁻¹ * u * g⁻¹⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.mp
-      (Subgroup.inv_mem _ hg) u).mp hu
-    have h1 := hc' _ hu'
-    calc u * (g * c * g⁻¹) = g * ((g⁻¹ * u * g⁻¹⁻¹) * c) * g⁻¹ := by group
-      _ = g * (c * (g⁻¹ * u * g⁻¹⁻¹)) * g⁻¹ := by rw [h1]
-      _ = g * c * g⁻¹ * u := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨key h hh c, fun hc' => ?_⟩
-  have := key h⁻¹ (Subgroup.inv_mem _ hh) _ hc'
-  simpa [mul_assoc] using this
-
 namespace Setup
 
 namespace IsCoord
@@ -234,7 +184,7 @@ theorem isPGroup_of_solvable (h37c : Vol2Native.A37ForSQTKCat)
   ·
     exfalso
     have hs : Group.IsSolvable ↥((R'.map π).comap π) :=
-      Xi.isSolvable_comap π (by rw [hπk]; exact hNs) (Group.isSolvable_of_surjective
+      isSolvable_comap π (by rw [hπk]; exact hNs) (Group.isSolvable_of_surjective
         (f := π.subgroupMap R') (π.subgroupMap_surjective R'))
     rw [h, Subgroup.comap_top] at hs
     have hLWs : Group.IsSolvable ↥LW :=
@@ -256,7 +206,7 @@ theorem exists_mem_perp_omegaOneCenter
     (Vol2.Ch11.SecS.inf_omegaOneCenter_ne_bot' hfsu.sylow.1 S.hV S.fsuV_le_T S.T_le_normalizer_V
       S.fsuV_ne_bot)
   have hz1 : z ≠ 1 := fun h => hz1' (Subtype.ext h)
-  have hzTC := E3.omegaOneCenter_le_inf_centralizer T hzZ
+  have hzTC := B2F.omegaOneCenter_le_inf_centralizer T hzZ
   obtain ⟨u, huL0, huTv, huLW, hψu1, hψu2⟩ := hc.exists_mem_inf_lPt h37c h38c hK4 hX hv hv1 hsyl
   have hψu : ψ ⟨u, huL0⟩ ∈ Om4Pt.dgM X₀ := by
     rw [← hc.map_lPt hK4 hX]
@@ -320,8 +270,8 @@ theorem prop941_false (h36 : A36ForSQTK) (h312 : A312ForSQTK)
   have hNLv : Nsol ≤ Lv := inf_le_left
   have hLvN : Lv ≤ Subgroup.normalizer (Nsol : Set G) := fun x hx =>
     Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hx,
-      normalizer_le_normalizer_centralizer U (hHU (Subgroup.mem_sup_left hx))⟩
-  have hNsub : IsSubnormal Nsol Lv := A4.subnormal_of_normal hNLv
+      normalizer_le_normalizer_CE U (hHU (Subgroup.mem_sup_left hx))⟩
+  have hNsub : IsSubnormal Nsol Lv := A3.subnormal_of_normal hNLv
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hNLv).mpr hLvN)
   have hWpU' : Wp ≤ U := hWpU
   have hvWp : v ∈ Wp := inV_line_le_perp (e := e) hv
@@ -360,7 +310,7 @@ theorem prop941_false (h36 : A36ForSQTK) (h312 : A312ForSQTK)
     have hN'n : ((Nsol.subgroupOf Lv).map π).Normal := hNn.map π hπs
     have hdec : ∀ x : ↥Lv, ∃ c l : ↥Lv, (c : G) ∈ Nsol ∧ (l : G) ∈ LW ∧ x = c * l := by
       intro x
-      obtain ⟨c, hc', l, hl, hx⟩ := (Ch1Sec3.mem_sup_iff_of_le_normalizer hLWN).mp (hLvU' x.2)
+      obtain ⟨c, hc', l, hl, hx⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hLWN).mp (hLvU' x.2)
       exact ⟨⟨c, hNLv hc'⟩, ⟨l, hLWLv hl⟩, hc', hl, Subtype.ext hx⟩
     have hker : ∀ a b : ↥Lv, π a = π b → ((a⁻¹ * b : ↥Lv) : G) ∈ pCoreOf 2 Lv := by
       intro a b hab
@@ -370,7 +320,7 @@ theorem prop941_false (h36 : A36ForSQTK) (h312 : A312ForSQTK)
     rcases CFSG.LocalCores.quasisimple_normal_subgroups hq hN'n with htop | hcen
     · exfalso
       have hO2R : pCoreOf 2 Lv ≤ solvRad Lv := by
-        refine le_solvRad_of_subnormal (A4.subnormal_of_normal
+        refine le_solvRad_of_subnormal (A3.subnormal_of_normal
           (CFSG.LieType.BorelTits.pCoreOf_le 2 Lv) ((Subgroup.normal_subgroupOf_iff_le_normalizer
             (CFSG.LieType.BorelTits.pCoreOf_le 2 Lv)).mpr
             (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Lv))) ?_
@@ -393,7 +343,7 @@ theorem prop941_false (h36 : A36ForSQTK) (h312 : A312ForSQTK)
         obtain ⟨y, rfl⟩ := hπs b
         obtain ⟨c, l, hcN, hlW, rfl⟩ := hdec x
         obtain ⟨c', l', hcN', hlW', rfl⟩ := hdec y
-        rw [map_mul, map_mul, commutatorElement_mul_center
+        rw [map_mul, map_mul, ggCommutatorElement_center_mul
           (hcen ⟨c, Subgroup.mem_subgroupOf.mpr hcN, rfl⟩)
           (hcen ⟨c', Subgroup.mem_subgroupOf.mpr hcN', rfl⟩), commutatorElement_def]
         have hl : π l ∈ (LW.subgroupOf Lv).map π := ⟨l, Subgroup.mem_subgroupOf.mpr hlW, rfl⟩
@@ -410,7 +360,7 @@ theorem prop941_false (h36 : A36ForSQTK) (h312 : A312ForSQTK)
     obtain ⟨X, hXi, hXLv, hNX, hXs, hXK⟩ := exists_isXi_of_cComp hsqtk.1 hTvG hLv hGvLv hOGv hq
     have hGvX : Gv ≤ Subgroup.normalizer (X : Set G) := hGvLv.trans hNX
     have hLvX : Lv ≤ Subgroup.normalizer (X : Set G) := hLvG.trans hGvX
-    have hXR : X ≤ solvRad Lv := le_solvRad_of_subnormal (A4.subnormal_of_normal hXLv
+    have hXR : X ≤ solvRad Lv := le_solvRad_of_subnormal (A3.subnormal_of_normal hXLv
       ((Subgroup.normal_subgroupOf_iff_le_normalizer hXLv).mpr hLvX)) hXs
     have hRn : LW ≤ Subgroup.normalizer ((LW ⊓ solvRad Lv : Subgroup G) : Set G) := fun l hl =>
       Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hl,
@@ -426,19 +376,19 @@ theorem prop941_false (h36 : A36ForSQTK) (h312 : A312ForSQTK)
       calc X = oTwoUpper X := hXi.1
         _ ≤ Nsol := oTwoUpper_le_of_pow_mem fun x hx => by
           obtain ⟨c, hcN, l, hl, rfl⟩ :=
-            (Ch1Sec3.mem_sup_iff_of_le_normalizer hLWN).mp (hLvU' (hXLv hx))
+            (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hLWN).mp (hLvU' (hXLv hx))
           have hlR : l ∈ solvRad Lv := by
             have := (solvRad Lv).mul_mem ((solvRad Lv).inv_mem (hNsolv hcN)) (hXR hx)
             simpa using this
           obtain ⟨k, hk⟩ := hRp ⟨l, hl, hlR⟩
           have hk' : l ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
           refine ⟨k, ?_⟩
-          have := Xi.mul_pow_mul_inv_mem hcN (hLWN hl) (2 ^ k)
+          have := mul_pow_mul_inv_mem hcN (hLWN hl) (2 ^ k)
           rwa [hk', inv_one, mul_one] at this
     have hXU : X ≤ Subgroup.centralizer (U : Set G) := hXN.trans inf_le_right
     obtain ⟨z, hzV, hzZ, hz1, hzWp, hzd⟩ :=
       hc.exists_mem_perp_omegaOneCenter h37c h38c hK4 hX hv hv1 hsyl
-    have hzTC := E3.omegaOneCenter_le_inf_centralizer T hzZ
+    have hzTC := B2F.omegaOneCenter_le_inf_centralizer T hzZ
     obtain ⟨hvV', c, hcv⟩ := mem_inV.mp hv
     have hc0 : c ≠ 0 := by
       rintro rfl
@@ -480,9 +430,9 @@ theorem prop941_false (h36 : A36ForSQTK) (h312 : A312ForSQTK)
         _ = g * (g⁻¹ * v * g) * x * g⁻¹ := by rw [hg2]; group
         _ = v * (g * x * g⁻¹) := by group
     have hXX' : X ≤ Subgroup.normalizer (X' : Set G) := fun x hx =>
-      mem_normalizer_map_conj (hGvX (hconj x (hXvz x hx)))
+      AGLEmbedding.mem_normalizer_map_conj_of_conj_mem (hGvX (hconj x (hXvz x hx)))
     have hTX' : Tv ≤ Subgroup.normalizer (X' : Set G) := fun t ht => by
-      refine mem_normalizer_map_conj (hGvX (hconj t ?_))
+      refine AGLEmbedding.mem_normalizer_map_conj_of_conj_mem (hGvX (hconj t ?_))
       have htv : t * v = v * t := Subgroup.mem_centralizer_singleton_iff.mp ht.2
       have htz : t * z = z * t := Subgroup.mem_centralizer_iff.mp hzTC.2 t ht.1
       calc t * (v * z) = (t * v) * z := by group

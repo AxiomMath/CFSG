@@ -12,15 +12,6 @@ open CFSG.Quasithin CFSG.Open Subgroup
 
 variable {T : Type} [CommGroup T] [Finite T]
 
-omit [Finite T] in
-private theorem s16t_odd_eq_one_of_fix_summands {ι : Type} {Y : ι → Subgroup T}
-    (hsup : ⨆ i, Y i = ⊤) {x : MulAut T} (h : ∀ i, ∀ v ∈ Y i, x v = v) : x = 1 := by
-  have hle : (⨆ i, Y i) ≤ fixV (Subgroup.zpowers x) :=
-    iSup_le fun i v hv => mem_fixV_zpowers_iff_apply.2 (h i v hv)
-  rw [hsup] at hle
-  ext v
-  exact mem_fixV_zpowers_iff_apply.1 (hle (Subgroup.mem_top v))
-
 theorem s16t_false_of_blocks_odd (hT : ∀ t : T, t ^ 2 = 1) {X B : Subgroup (MulAut T)}
     {ι : Type} [Fintype ι] {Y : ι → Subgroup T} {d : ℕ} (hY : S16tBlocks X Y d)
     (hstab : ∀ φ ∈ X, φ ^ 2 = 1 → ∀ i, (Y i).map φ.toMonoidHom = Y i → ∀ y ∈ Y i, φ y = y)
@@ -108,7 +99,7 @@ theorem s16t_le_mParam_of_blocks (hT : ∀ t : T, t ^ 2 = 1) {X : Subgroup (MulA
     rcases s16n9b_case4_rank_moved hT hY.indep hY.inj hY.rank (hY.perm φ hφX) hC_lt with
       hid | ⟨a, b, hab, hφa, hφb, -⟩
     · have hone : φ = 1 :=
-        s16t_odd_eq_one_of_fix_summands hY.sup fun i v hv => hstab φ hφX hφ2 i (hid i) v hv
+        s16c1610_eq_one_of_fix_summands hY.sup fun i v hv => hstab φ hφX hφ2 i (hid i) v hv
       rw [hone, orderOf_one] at hφ
       omega
     · have h := s16c1610_le_rkIdx_fixV_swap hT (hY.indep.pairwiseDisjoint hab) (hY.rank a)

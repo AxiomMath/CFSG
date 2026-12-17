@@ -10,6 +10,8 @@ import CFSG.LocalAnalysis.UniquenessCase.PartTwo.FifteenThreeK
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section21.ProofsFifteenTorus
 import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section21.ProofsNine
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section8.P812A
+import CFSG.Shared.Open.Defs
+import CFSG.Shared.Open.Defs_8
 
 public section
 
@@ -27,7 +29,7 @@ theorem uc22s2112r34_ree_false (hGA : GriessAllModelsStatement) {D : Data G} {Ch
   obtain ⟨e⟩ := uc22p21k_barInf_equiv_of_calC hL
   have hZ : center (Bar2 L) = ⊥ :=
     CFSG.OddStandard.L2Ree.ree_center_trivial hGA CFSG.TauCetiBridge.typewiseBridges
-      (PartTwo.s15_Three_qs_of_open hL.2.2) (hm.of_mulEquiv e)
+      (Quasithin.E2.isQuasisimple_of_open hL.2.2) (hm.of_mulEquiv e)
   have hZ3 : ¬ 3 ∣ Nat.card (center (Bar2 L)) := by rw [hZ]; simp
   obtain ⟨-, hf3, hr⟩ :=
     CFSG.SectionRank.smallReeModel_rank (LieModel.reeTitsModel hm (by decide)).2
@@ -35,11 +37,11 @@ theorem uc22s2112r34_ree_false (hGA : GriessAllModelsStatement) {D : Data G} {Ch
     rw [← uc22s213_pRank_three_barInf hL.2.2 hZ3]
     omega
   have hstr : CFSG.RankThree.PartOne.IsStronglyPEmbedded 3 D.M :=
-    h82 L ⟨hL.1, hL.2.1, by omega, Or.inl (PartTwo.s15_Three_qs_of_open hL.2.2)⟩
+    h82 L ⟨hL.1, hL.2.1, by omega, Or.inl (Quasithin.E2.isQuasisimple_of_open hL.2.2)⟩
   obtain ⟨e'⟩ := uc22p21k_barInf_equiv_of_center_bot hL.2.2 hZ
   have hS : CFSG.ABGLocalTools.IsSylowOf 2 ((D.T ⊓ normalizer (L : Set G)) ⊓ L) L := by
     rw [inf_assoc, inf_eq_right.2 (le_normalizer : L ≤ normalizer (L : Set G))]
-    exact uc22p2214_isSylowOf_inf D.sylowM hL.1
+    exact ABGLocalTools.IsSylowOf.inf_of_isSubnormal D.sylowM hL.1
   obtain ⟨x, hxC, hx3, hxN⟩ := exists_mem_conjClosure_orderOf_mem_normalizer D.sylowM hL
     Nat.prime_three (by norm_num) hZ3
     (uc22s2112r34_exists_mem_normalizer (D.sylowM.isPGroup.to_le inf_le_left) inf_le_right hS

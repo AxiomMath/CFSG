@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Census.Criteria
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.Coxeter
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -150,14 +152,14 @@ theorem braid_of_pow_three {u c : Y} (hu : u ^ 2 = 1) (hc : c ^ 2 = 1) (h : (u *
     u * c * u = c * u * c := by
   have h1 : u * c * u * (c * u * c) = 1 := by rw [← h, pow_three]; group
   rw [eq_inv_of_mul_eq_one_left h1, mul_inv_rev, mul_inv_rev,
-    CFSG.SectionRank.inv_eq_self_of_sq_eq_one hu, CFSG.SectionRank.inv_eq_self_of_sq_eq_one hc,
+    inv_self_of_sq hu, inv_self_of_sq hc,
     mul_assoc]
 
 theorem klein_conj_fst {u c w : Y} (hu : u ^ 2 = 1) (hc : c ^ 2 = 1)
     (hucu : u * c * u = c * u * c) (hcwc : c * w * c = w * c * w) (huw : u * w = w * u) :
     u * c * (u * w) * (u * c)⁻¹ = c * (u * w) * c * (u * w) := by
-  rw [mul_inv_rev, CFSG.SectionRank.inv_eq_self_of_sq_eq_one hu,
-    CFSG.SectionRank.inv_eq_self_of_sq_eq_one hc]
+  rw [mul_inv_rev, inv_self_of_sq hu,
+    inv_self_of_sq hc]
   calc u * c * (u * w) * (c * u) = u * c * u * w * c * u := by group
     _ = c * u * c * w * c * u := by rw [hucu]
     _ = c * u * (c * w * c) * u := by group
@@ -168,8 +170,8 @@ theorem klein_conj_fst {u c w : Y} (hu : u ^ 2 = 1) (hc : c ^ 2 = 1)
 
 theorem klein_conj_snd {u c w : Y} (hu : u ^ 2 = 1) (hc : c ^ 2 = 1) (huw : u * w = w * u) :
     u * c * (c * (u * w) * c) * (u * c)⁻¹ = u * w := by
-  rw [mul_inv_rev, CFSG.SectionRank.inv_eq_self_of_sq_eq_one hu,
-    CFSG.SectionRank.inv_eq_self_of_sq_eq_one hc]
+  rw [mul_inv_rev, inv_self_of_sq hu,
+    inv_self_of_sq hc]
   have hcc : c * c = 1 := by rw [← sq, hc]
   have huu : u * u = 1 := by rw [← sq, hu]
   calc u * c * (c * (u * w) * c) * (c * u) = u * (c * c) * u * w * (c * c) * u := by group
@@ -231,7 +233,7 @@ theorem four_le_localRank_three_of_coxeter {n : ℕ} (edges : List (Fin n × Fin
     intro h1
     have heq : u = s w := by
       have := eq_inv_of_mul_eq_one_left h1
-      rwa [CFSG.SectionRank.inv_eq_self_of_sq_eq_one (hs w)] at this
+      rwa [inv_self_of_sq (hs w)] at this
     have h2 : (s v * u) ^ 2 = 1 := by
       rw [heq, (hc v w hvw).mul_pow, hs, hs, one_mul]
     have h3 := hord hvu
@@ -285,7 +287,7 @@ theorem four_le_localRank_three_of_coxeter {n : ℕ} (edges : List (Fin n × Fin
         have hcc : c * c = 1 := by rw [← sq, hs]
         rwa [show u * c * (c * s w) = u * (c * c) * s w by group, hcc, mul_one] at h3
       exact (inferInstance : (commutator Y).Normal).conj_mem α hα' c
-    rw [CFSG.SectionRank.inv_eq_self_of_sq_eq_one (hs _)] at h1
+    rw [inv_self_of_sq (hs _)] at h1
     exact hK h1
   let ι : K →* G := e.symm.toMonoidHom
   have hι : Function.Injective ι := e.symm.injective

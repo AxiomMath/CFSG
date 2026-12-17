@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L823Div
 public import CFSG.Quasithin.Vol2.GoldschmidtCh7NormalAct
 public import CFSG.Quasithin.Background.HFL3PRank
 public import CFSG.Quasithin.Background.HFL3Cover
+import CFSG.Shared.Quasithin.Vol2.Ch7Setup
 
 public section
 
@@ -96,13 +97,13 @@ theorem res824L3_holds (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hV, hN⟩ := hmod G T L I hyp.fsu
   have hNM := normalizer_fsuV_le_fsuM h37 h38 h39 hyp.fsu hV hN
-  have hLM := isOver_autI_82 hV hNM
+  have hLM := isOver_autI hV hNM
   obtain ⟨hkn, -, hrkA4, hrkU, hZeq, -, -⟩ := l3_rk_82 h37 h38 h39 hmod h325 hin h711n h734
     h756 hE214 htab hL9 hdiv hres hyp h731 h821 hrow hH hhH hC hV
   subst hkn
   have hk2 : 2 ≤ k := by have := hrow.1; omega
   have hTL : T ≤ Subgroup.normalizer (L : Set G) := le_normalizer_of_case82 h711n hyp hcase
-  have hL0 : fsuL0 T L = L := fsuL0_eq_of_le_normalizer hTL
+  have hL0 : fsuL0 T L = L := Vol2.Ch11.SecS.fsuL0_eq_self_of_le_normalizer hTL
   have hLN : L ≤ Subgroup.normalizer (fsuV T I : Set G) := by
     rw [← hL0]
     exact le_sup_left.trans hN
@@ -118,7 +119,7 @@ theorem res824L3_holds (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
     rw [← hL0]
     exact hL6 _ (autI_mono hV le_top) hAel2 (by omega)
   have hcardA : 2 ^ (3 * k) < Nat.card ↥(autI hV (ch82A (fsuV T I) h)) := by
-    rw [card_eq_two_pow_rk hAel2, hrkA4]
+    rw [B1.card_elemAbelian hAel2, hrkA4]
     exact Nat.pow_lt_pow_right (by norm_num) (by omega)
   have hfixA : fixV (autI hV (ch82A (fsuV T I) h)) =
       (ch82ZI (fsuV T I) h).comap (E3.valHom hV) := by
@@ -167,7 +168,7 @@ theorem res824L3_holds (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
   have hZx : fixV (autI hV (ch82A (fsuV T I) h)) ≤ fixV (Subgroup.zpowers xb) := by
     rw [hfixA]
     intro v hv
-    rw [mem_fixV_zpowers_iff]
+    rw [mem_fixV_zpowers_iff_apply]
     apply Subtype.ext
     show (convI hV ⟨x, hxN⟩ v).val = v.val
     rw [convI_apply_val]
@@ -277,7 +278,7 @@ theorem res824L3_holds (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
     not_dvd_card_inf_centralizer_824 hyp.fsu hTL hV hLN hk2 hK e hLe hne hp hp2 hpN
       (hd.trans (Subgroup.card_dvd_of_le hC'))
   have hVne : fsuV T I ≠ ⊥ := fun hb => hZ1 (le_bot_iff.mp (hb ▸ inf_le_left))
-  have hVp : IsPGroup 2 ↥(fsuV T I) := B2F.isPGroup_of_isElemAbelian hV
+  have hVp : IsPGroup 2 ↥(fsuV T I) := G92.isPGroup_two_of_elem hV
   have h1 := L3Cover.pRank_autI_le_of_not_dvd hV hM'N hpC
   have h2 : CFSG.Open.pRank p M' ≤ 2 :=
     (CFSG.SectionRank.pRank_mono hp.one_lt hM'N).trans

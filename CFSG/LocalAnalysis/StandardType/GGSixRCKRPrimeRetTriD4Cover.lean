@@ -344,7 +344,7 @@ theorem rckReturnedCover_triD4_of_pinnedFrame
       rw [← S.frob.map_rootSubgroup γ hγroot] at hyU
       obtain ⟨u, hu, hstepu⟩ := hyU
       have huSpan : u ∈ rootSpan τ GGL (componentRoots (rootCharHom a) i) :=
-        rootSubgroup_le_rootSpan hγ hu
+        HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hγ hu
       have hstep' : (Ξ (⟨S.D.step u, hY u huSpan⟩ :
           ↥(rootSpan τ GGL (componentRoots (rootCharHom a) i))) : ModGL Tag.D4 GGL) =
           SK.D.step (Ξ ⟨u, huSpan⟩) := hstep u huSpan
@@ -371,7 +371,7 @@ theorem rckReturnedCover_triD4_of_pinnedFrame
         exact hb
       have huSpan : (uA : ModGL τ GGL) ∈
           rootSpan τ GGL (componentRoots (rootCharHom a) i) :=
-        rootSubgroup_le_rootSpan hγ huAU
+        HardMathSupport.Foote.Coordinator.SplitFrame.Heis.rootSubgroup_le_rootSpan_of_mem hγ huAU
       have hstep' : (Ξ (⟨S.D.step (uA : ModGL τ GGL), hY (uA : ModGL τ GGL) huSpan⟩ :
           ↥(rootSpan τ GGL (componentRoots (rootCharHom a) i))) : ModGL Tag.D4 GGL) =
           SK.D.step (Ξ uA) := hstep (uA : ModGL τ GGL) huSpan

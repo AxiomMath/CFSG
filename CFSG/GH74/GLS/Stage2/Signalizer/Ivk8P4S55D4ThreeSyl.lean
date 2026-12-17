@@ -109,7 +109,7 @@ theorem exists_conj_of_fixing {A : Type} [Group A] (Θ : MulAut G →* A)
       rw [← hcard] at h3F
       exact hker3 h3F
     · rw [← hcard, h3, Nat.factorization_mul (Nat.card_pos (α := θ.ker)).ne' (by norm_num),
-        Finsupp.add_apply, Nat.factorization_eq_zero_of_not_dvd hker3,
+        add_apply, Nat.factorization_eq_zero_of_not_dvd hker3,
         Nat.Prime.factorization_self Nat.prime_three, zero_add]
   let Φ' : F := ⟨Φ, hΦF⟩
   let β' : F := ⟨β, hβF⟩

@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KNG2Out
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87FG2
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8KNGen
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -22,9 +25,9 @@ theorem kay_G2 :
   have : Fact p.Prime := ⟨hp⟩
   obtain ⟨F, _, _, hcard, ⟨e⟩⟩ := Ivk47ab.exists_equiv_of_lieModel hm
   have hZ : center Y = ⊥ :=
-    center_eq_bot_of_mulEquiv_target e CFSG.LieType.Chevalley.center_adjointGroup_eq_bot
+    center_bot_of_mulEquiv e CFSG.LieType.Chevalley.center_adjointGroup_eq_bot
   have hinj : Function.Injective (MulAut.conj : Y →* MulAut Y) :=
-    kn_conj_injective_of_center_bot hZ
+    conj_inj_of_center_bot hZ
   have hout : KAOutCyc Y ∧ ∀ x : MulAut Y, ⁅x, α⁆ ∈ innSub Y := by
     by_cases hp3 : p = 3
     · subst hp3
@@ -65,7 +68,7 @@ theorem kay_G2 :
           rintro ⟨g', hg'⟩
           apply hin
           refine kn_mem_innSub.2 ⟨e.symm g', (MulAut.congr e).injective ?_⟩
-          rw [kn_congr_conj, e.apply_symm_apply]
+          rw [congr_conj', e.apply_symm_apply]
           exact hg'
         have hfix : IsSimpleGroup ↥(fixSub (MulAut.congr e α)) ∧
             ∃ x y : ↥(fixSub (MulAut.congr e α)), x * y ≠ y * x :=

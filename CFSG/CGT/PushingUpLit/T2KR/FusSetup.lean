@@ -2,6 +2,10 @@ module
 
 public import CFSG.CGT.PushingUpLit.T2KR.FusFinal
 public import CFSG.CGT.PushingUpLit.T2KR.Assemble
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -22,10 +26,6 @@ open MData (QM)
         ∀ h : G, h * (x * r) * h⁻¹ ∉ blockU L
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isPGroup_two_of_sq_eq_one {B : Subgroup G} (hB : ∀ y ∈ B, y * y = 1) : IsPGroup 2 B :=
-  fun y => ⟨1, Subtype.ext (by simpa [pow_two] using hB y y.2)⟩
 
 theorem exists_fusConfig (h614 : Print614) (hE1 : FooteNonsolvableSimple)
     {L M T : Subgroup G} {n : ℕ} {D : Subgroup G} {g : G} (hs : Sit64 G L M T n D g)
@@ -52,11 +52,11 @@ theorem exists_fusConfig (h614 : Print614) (hE1 : FooteNonsolvableSimple)
   have hVcard : Nat.card ↥(blockU L) = 16 := by
     rw [H.card_V, hF]; norm_num
   have hQcard : Nat.card ↥(QM L M) = 32 := by
-    have := PairFacts.relIndex_mul_card_of_le hP.D_le_Q
+    have := relIndex_mul_card_of_le hP.D_le_Q
     rw [hQD, hD4] at this
     omega
   have hVQrel : (blockU L).relIndex (QM L M) = 2 := by
-    have := PairFacts.relIndex_mul_card_of_le hVQ
+    have := relIndex_mul_card_of_le hVQ
     rw [hVcard, hQcard] at this
     omega
   obtain ⟨x, hxD, hxV⟩ : ∃ x ∈ D, x ∉ blockU L := by
@@ -72,7 +72,7 @@ theorem exists_fusConfig (h614 : Print614) (hE1 : FooteNonsolvableSimple)
     intro q hq
     by_cases hqV : q ∈ blockU L
     · exact Or.inl hqV
-    · exact Or.inr (inv_mul_mem_of_relIndex_two hVQrel hxQ hq hxV hqV)
+    · exact Or.inr (inv_mul_mem_of_not_mem hVQrel hxQ hq hxV hqV)
   have hxg : x * g = g * x := Subgroup.mem_centralizer_iff.1 hs.g_mem x hxD
   have hgx : g⁻¹ * x⁻¹ = x⁻¹ * g⁻¹ := by
     rw [← mul_inv_rev, ← mul_inv_rev, hxg]
@@ -174,7 +174,7 @@ theorem exists_fusConfig (h614 : Print614) (hE1 : FooteNonsolvableSimple)
     have hy' : y ∈ L ⊓ Subgroup.centralizer (blockU L : Set G) := ⟨hy.2, hy.1.2⟩
     rw [H.nat.inf_centralizer_blockU, hO] at hy'
     exact hy'
-  have hB2 : IsPGroup 2 B := isPGroup_two_of_sq_eq_one hP.B_sq
+  have hB2 : IsPGroup 2 B := isPGroup_two_of_sq hP.B_sq
   obtain ⟨k, hkM, hk⟩ := exists_conj_le_of_isPGroup hs.sec6.sec4.sylow hB2 hP.B_le_M
   set T' : Subgroup G := T.map (MulAut.conj k⁻¹).toMonoidHom with hT'
   have hBT' : B ≤ T' := by
@@ -191,7 +191,7 @@ theorem exists_fusConfig (h614 : Print614) (hE1 : FooteNonsolvableSimple)
   have hT'syl : CFSG.ABGLocalTools.IsSylowOf 2 T' ⊤ := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     refine CFSG.ABGLocalTools.isSylowOf_of_card le_top ?_
-    rw [hT', card_map_conj]
+    rw [hT', card_map_mulAutConj]
     exact hs.sec6.sec4.sylowG.card_eq
   exact ⟨T', x, ε, b, hT'syl,
     { n_eq := hn

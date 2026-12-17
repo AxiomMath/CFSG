@@ -24,7 +24,7 @@ private theorem z4i_exists_mem_normalizer_not_mem_of_lt {P S₀ : Subgroup H}
       trivial
     exact mem_subgroupOf.mp hx'
   obtain ⟨y, hyN, hyP⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (G := P) _ hlt')
+    exists_mem_notMem_of_lt (Group.normalizerCondition_of_isNilpotent (G := P) _ hlt')
   refine ⟨y, y.2, fun h => hyP (mem_subgroupOf.mpr h), ?_⟩
   have hy : y ∈ (normalizer (S₀ : Set H)).subgroupOf P := by
     rw [subgroupOf_normalizer_eq hlt.le]

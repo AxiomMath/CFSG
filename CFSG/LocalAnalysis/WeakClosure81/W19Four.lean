@@ -167,7 +167,7 @@ theorem le_normalizer_sup_pCoreOf (c : MinCex193 D V₀ V p X) :
     have hcard : Nat.card ↥H = p ^ a * 2 ^ b := by
       change Nat.card ↥(X ⊔ D.T) = p ^ a * 2 ^ b
       rw [c.hyp.card_sup, ha, hb]
-    exact CFSG.Quasithin.A312Ru.isSolvable_of_card_pq c.hyp.prime Nat.prime_two
+    exact StandardType.ggIsSolvable_of_card_eq_pow_mul_pow c.hyp.prime Nat.prime_two
       c.hyp.odd hcard
   have : Group.IsSolvable ↥H := hHsolv
   have hcoreK : CFSG.pPrimeCore p K = ⊥ := by

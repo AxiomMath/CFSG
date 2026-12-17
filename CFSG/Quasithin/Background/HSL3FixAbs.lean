@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.HSL3Fix
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -105,15 +107,6 @@ theorem eq_map_symm_of_map_eq {V : Type*} [CommGroup V] (e : V ≃* PairMod K) {
     obtain ⟨j, hj, rfl⟩ := hu
     simpa using hj
 
-theorem eq_one_or_eq_of_mem_zpowers {M : Type*} [Group M] {x y : M} (hx : x * x = 1)
-    (hy : y ∈ Subgroup.zpowers x) : y = 1 ∨ y = x := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  rcases Int.even_or_odd k with ⟨m, rfl⟩ | ⟨m, rfl⟩
-  · left
-    rw [← two_mul, zpow_mul, zpow_two, hx, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_two, hx, one_zpow, one_mul, zpow_one]
-
 omit [Finite K] in
 theorem not_V₁_le_zpowers (_hK : Nat.card K = 2) (c : Fin 3 → K) :
     ¬ V₁ K ≤ Subgroup.zpowers (zvec c) := by
@@ -130,7 +123,7 @@ theorem not_V₁_le_zpowers (_hK : Nat.card K = 2) (c : Fin 3 → K) :
     refine Prod.ext ?_ ?_ <;> apply Multiplicative.toAdd.injective <;>
       simp only [Prod.fst_mul, Prod.snd_mul, toAdd_mul, toAdd_ofAdd, Prod.fst_one,
         Prod.snd_one, toAdd_one, zvec, CharTwo.add_self_eq_zero]
-  rcases eq_one_or_eq_of_mem_zpowers hzz
+  rcases mem_zpowers_involution hzz
       (hle (mem_V₁.mpr rfl : ((Multiplicative.ofAdd u, Multiplicative.ofAdd 0) : PairMod K) ∈
         V₁ K)) with h | h
   · apply hu0
@@ -291,7 +284,7 @@ theorem H4_SL3One_fix {V : Type*} [CommGroup V] [Finite V] {H : Subgroup (MulAut
     refine iSup_le fun X => iSup_le fun hXE => iSup_le fun hX1 => ?_
     have hX0 : X ≠ ⊥ := by
       rintro rfl
-      rw [mQuot_bot_eq_rk, hrk] at hX1
+      rw [E3.mQuot_bot_eq_rk, hrk] at hX1
       omega
     intro v hv
     have hmem : e v ∈ fixV (X.map (congrHom e)) := by

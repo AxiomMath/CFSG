@@ -43,7 +43,7 @@ theorem Q_isMax : IsMaxElemAbelian (thompsonJ S) (pCoreOf 2 H) := by
   have h := E.B.su.isMax_DU
   rw [E.hC, bot_sup_eq] at h
   rw [E.pCore_eq]
-  exact (isMaxElemAbelian_iff_of_thompsonJ_le (thompsonJ_le_self S) le_rfl).mpr h
+  exact (isMaxElemAbelian_iff_of_thompsonJ_le (Setup.Campbell.thompsonJ_le_self' S) le_rfl).mpr h
 
 theorem Qx_isMax : IsMaxElemAbelian (thompsonJ S) (conjR (pCoreOf 2 H) x) :=
   C56.isMaxElemAbelian_conjSubgroup E.Q_isMax E.x_normalizer_R

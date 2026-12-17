@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.ChevTwo.Defs
 public import CFSG.HardMathSupport.Cooperstein.StructureLie.OutTwoRank
 public import CFSG.Quasithin.Vol2.GoldschmidtTDOutAbs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -16,13 +17,6 @@ open CFSG.HardMathSupport.Cooperstein.StructureLie (OutTwoRank InnAut TwoRankAt 
 @[expose] def OutOddAbelian (Y : Type) [Group Y] : Prop :=
   ∃ (C : Type) (_ : Group C) (Φ : Outer Y →* C), (∀ a b : C, a * b = b * a) ∧
     Odd (Nat.card Φ.ker) ∧ ∀ S : Subgroup C, (∀ y ∈ S, y ^ 2 = 1) → Nat.card S ≤ 4
-
-theorem finite_mulAut_of_finite (Y : Type) [Group Y] [Finite Y] : Finite (MulAut Y) :=
-  Finite.of_injective (fun α : MulAut Y => (α : Y → Y)) fun _ _ h => MulEquiv.ext (congrFun h)
-
-theorem finite_outer_of_finite (Y : Type) [Group Y] [Finite Y] : Finite (Outer Y) :=
-  haveI := finite_mulAut_of_finite Y
-  Quotient.finite _
 
 theorem card_le_two_of_isCyclic_of_sq {C : Type} [Group C] [Finite C] [IsCyclic C]
     (S : Subgroup C) (hS : ∀ y ∈ S, y ^ 2 = 1) : Nat.card S ≤ 2 := by
@@ -61,7 +55,7 @@ theorem card_le_four_of_prod {C₁ C₂ : Type} [Group C₁] [Group C₂] [Finit
 theorem OutOddAbelian.twoNilpotent {Y : Type} [Group Y] [Finite Y] (h : OutOddAbelian Y) :
     TwoNilpotent (Outer Y) := by
   obtain ⟨C, _, Φ, hC, hodd, -⟩ := h
-  have := finite_outer_of_finite Y
+  have := LocalAnalysis.UniquenessCase.UC22.uc22p22g_finite_outer Y
   refine TwoNilpotent.of_normal_odd Φ.ker hodd (fun a b => ?_)
   apply QuotientGroup.kerLift_injective Φ
   rw [map_mul, map_mul]
@@ -69,7 +63,7 @@ theorem OutOddAbelian.twoNilpotent {Y : Type} [Group Y] [Finite Y] (h : OutOddAb
 
 theorem twoNilpotent_outer_of_commutator_mem_inner {Y : Type} [Group Y] [Finite Y]
     (h : ∀ γ α : MulAut Y, γ * α * γ⁻¹ * α⁻¹ ∈ inner Y) : TwoNilpotent (Outer Y) := by
-  have := finite_outer_of_finite Y
+  have := LocalAnalysis.UniquenessCase.UC22.uc22p22g_finite_outer Y
   refine twoNilpotent_of_comm fun a b => ?_
   induction a using QuotientGroup.induction_on with
   | H γ =>
@@ -134,7 +128,7 @@ theorem OutOddAbelian.of_mulEquiv {X Y : Type} [Group X] [Group Y] (e : X ≃* Y
 
 theorem OutOddAbelian.of_isCyclic {Y : Type} [Group Y] [Finite Y] (h : IsCyclic (Outer Y)) :
     OutOddAbelian Y := by
-  have := finite_outer_of_finite Y
+  have := LocalAnalysis.UniquenessCase.UC22.uc22p22g_finite_outer Y
   refine ⟨Outer Y, inferInstance, MonoidHom.id _, fun a b => (IsCyclic.commGroup).mul_comm a b,
     ?_, fun S hS => ?_⟩
   · rw [MonoidHom.ker_id, Subgroup.card_bot]; exact odd_one

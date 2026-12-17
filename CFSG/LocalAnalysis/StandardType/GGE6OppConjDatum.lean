@@ -12,6 +12,7 @@ public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TwoLeafComponent
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TwoLeafModel
 public import CFSG.LocalAnalysis.StandardType.GGTablePThreeE6TwoDefs
 public import CFSG.LocalAnalysis.StandardType.GGStdSubSmallRuleSpFinAbs
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -38,7 +39,7 @@ private theorem e6_marking_conj {H : Type} [Group H] [Group.IsPerfect H] {f : �
     ⟨⟨Nat.prime_two, hf, rfl⟩, untwistedChevalleyModel_largeEven .E6 hKcard⟩
   have hsimple : IsSimpleGroup
       (LargeEvenCenterQuot (LargeEvenChevH (LargeEvenCartanE 6) K false)) :=
-    CFSG.Timmesfeld.isSimpleGroup_of_lieModel (Or.inr (Or.inl ⟨rfl, by decide, hchev⟩))
+    Evidence.isSimpleGroup_of_lieModel (Or.inr (Or.inl ⟨rfl, by decide, hchev⟩))
   obtain ⟨e⟩ := hQ
   have hntH : Nontrivial (H ⧸ Subgroup.center H) :=
     @Equiv.nontrivial (H ⧸ Subgroup.center H)
@@ -51,8 +52,8 @@ private theorem e6_marking_conj {H : Type} [Group H] [Group.IsPerfect H] {f : �
   refine ⟨hsimple,
     ⟨e a, e b, fun h => hab (e.injective (by simpa only [map_mul] using h))⟩, ?_⟩
   refine ⟨e, rfl, ?_⟩
-  rw [tpq_ggInducedAut_conj]
-  exact conj_mem_largeEvenChevIDImage (LargeEvenCartanE 6) K _ (e (QuotientGroup.mk z))
+  rw [ggL45Nt_inducedAut_conj]
+  exact LocalAnalysis.GLTheoremA.Y10GTri.tri_inn_mem_idImage (LargeEvenCartanE 6) K _ (e (QuotientGroup.mk z))
 
 private theorem twE6_marking_conj {H : Type} [Group H] [Group.IsPerfect H] {f : ℕ} (hf : 1 ≤ f)
     {z : H}
@@ -71,7 +72,7 @@ private theorem twE6_marking_conj {H : Type} [Group H] [Group.IsPerfect H] {f : 
     ⟨⟨Nat.prime_two, hf, rfl⟩, twistedChevalleyModel_largeEven .E6 hKcard⟩
   have hsimple : IsSimpleGroup
       (LargeEvenCenterQuot (LargeEvenTwistedH (LargeEvenCartanE 6) K LargeEvenRhoE6 f)) :=
-    CFSG.Timmesfeld.isSimpleGroup_of_lieModel (Or.inr (Or.inl ⟨rfl, by decide, hchev⟩))
+    Evidence.isSimpleGroup_of_lieModel (Or.inr (Or.inl ⟨rfl, by decide, hchev⟩))
   obtain ⟨e⟩ := hQ
   have hntH : Nontrivial (H ⧸ Subgroup.center H) :=
     @Equiv.nontrivial (H ⧸ Subgroup.center H)
@@ -84,8 +85,8 @@ private theorem twE6_marking_conj {H : Type} [Group H] [Group.IsPerfect H] {f : 
   refine ⟨hsimple,
     ⟨e a, e b, fun h => hab (e.injective (by simpa only [map_mul] using h))⟩, ?_⟩
   refine ⟨e, rfl, ?_⟩
-  rw [tpq_ggInducedAut_conj]
-  exact conj_mem_largeEvenChevIDImage (LargeEvenCartanE 6) K _ (e (QuotientGroup.mk z))
+  rw [ggL45Nt_inducedAut_conj]
+  exact LocalAnalysis.GLTheoremA.Y10GTri.tri_inn_mem_idImage (LargeEvenCartanE 6) K _ (e (QuotientGroup.mk z))
 
 end Helpers
 
@@ -123,7 +124,7 @@ theorem ggTorsionDatum_conj_of_e6Opp
   have hconj3 : (MulAut.conj z) ^ 3 = 1 := by
     rw [← map_pow, hz3, map_one]
   have hcomp : IsComponentOf J (ggAutFixedSubgroup (MulAut.conj z)) := by
-    rw [D4Inner.ggAutFixedSubgroup_conj_eq_centralizer]
+    rw [D4Inner.four_ggAutFixed_conj]
     exact hJc
   unfold GGTorsionDatum
   refine ⟨Nat.prime_three, by norm_num, hconj3, hconj1, hcomp, ?_⟩
@@ -163,7 +164,7 @@ theorem ggE6OppOrderThree_label_two
     ⟨⟨Nat.prime_two, le_rfl, rfl⟩, untwistedChevalleyModel_largeEven .E6 hKcard⟩
   have hsimple : IsSimpleGroup
       (LargeEvenCenterQuot (LargeEvenChevH (LargeEvenCartanE 6) K false)) :=
-    CFSG.Timmesfeld.isSimpleGroup_of_lieModel (Or.inr (Or.inl ⟨rfl, by decide, hchev⟩))
+    Evidence.isSimpleGroup_of_lieModel (Or.inr (Or.inl ⟨rfl, by decide, hchev⟩))
   obtain ⟨θ⟩ := hQ
   have hntH : Nontrivial (H ⧸ Subgroup.center H) :=
     @Equiv.nontrivial (H ⧸ Subgroup.center H)
@@ -188,13 +189,13 @@ theorem ggE6OppOrderThree_label_two
     hlie.chevalleyExceptionalModel (by decide)
   obtain ⟨d, hdchar, hdfield, hd, ⟨e'⟩⟩ := TablePThreeKG.e6TwoLeaf_index_E6 hchevH
   have hcomp : IsComponentOf J (ggAutFixedSubgroup (MulAut.conj z)) := by
-    rw [D4Inner.ggAutFixedSubgroup_conj_eq_centralizer]
+    rw [D4Inner.four_ggAutFixed_conj]
     exact hJc
   have huniq : ∀ Q : Subgroup H,
       IsComponentOf Q (ggAutFixedSubgroup (MulAut.conj z)) → Q = J := by
     intro Q hQ
     have hQ' : IsComponentOf Q (Subgroup.centralizer ({z} : Set H)) := by
-      rwa [D4Inner.ggAutFixedSubgroup_conj_eq_centralizer] at hQ
+      rwa [D4Inner.four_ggAutFixed_conj] at hQ
     have hE : IsComponentOf (LargeEvenLayer (Subgroup.centralizer ({z} : Set H)))
         (Subgroup.centralizer ({z} : Set H)) := by
       rw [← hJ]; exact hJc
@@ -202,8 +203,8 @@ theorem ggE6OppOrderThree_label_two
   have hδI : ggInducedAut θ (MulAut.conj z) ∈
       LargeEvenChevIDImage (LargeEvenCartanE 6) K
         (LargeEvenChevH (LargeEvenCartanE 6) K false) := by
-    rw [tpq_ggInducedAut_conj]
-    exact conj_mem_largeEvenChevIDImage (LargeEvenCartanE 6) K _ (θ (QuotientGroup.mk z))
+    rw [ggL45Nt_inducedAut_conj]
+    exact LocalAnalysis.GLTheoremA.Y10GTri.tri_inn_mem_idImage (LargeEvenCartanE 6) K _ (θ (QuotientGroup.mk z))
   have hconj3 : (MulAut.conj z) ^ 3 = 1 := by
     rw [← map_pow, hz3, map_one]
   have hconj1 : MulAut.conj z ≠ 1 := by

@@ -5,7 +5,6 @@ public import CFSG.Quasithin.Recognition.CertDataTitsOuter
 public meta import CFSG.Sporadic.Schreier.TitsData
 public meta import CFSG.Sporadic.Schreier.TitsArrays
 public meta import CFSG.Sporadic.Schreier.TitsBasic
-public meta import CFSG.Sporadic.Schreier.TitsCertCheck
 public meta import CFSG.Sporadic.Schreier.TitsLocalCheck
 public meta import CFSG.Sporadic.Schreier.TitsEnum
 public meta import CFSG.Sporadic.Schreier.TitsCentralCheckInputs
@@ -64,5 +63,16 @@ open CFSG.Sporadic.Schreier.Tits CFSG.Certificates.Native CFSG.Monster.B.Co2.Nat
     search numInvs prodAt 6 [] 0 = true ∧ outerOK = true
 
 instance : Decidable TitsRankCheck := instDecidableAnd
+
+end CFSG.Quasithin.F112S
+
+end
+
+namespace CFSG.Quasithin.F112S
+
+public theorem prodAt_eq {i j : ℕ} (hi : i < numInvs) (hj : j < numInvs) : prodAt i j = prodIdx i j := by
+  unfold prodAt prodTab
+  rw [getElem!_pos _ i (by simpa using hi), Array.getElem_ofFn,
+    getElem!_pos _ j (by simpa using hj), Array.getElem_ofFn]
 
 end CFSG.Quasithin.F112S

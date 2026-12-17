@@ -15,20 +15,6 @@ section Coord
 
 variable {F : Type} [Field F] {κ : ℕ}
 
-theorem torusN_charP_two_of_card [Finite F] {n : ℕ} (_hn : 1 ≤ n) (hF : Nat.card F = (2 ^ n) ^ 2) :
-    CharP F 2 := by
-  let : Fintype F := Fintype.ofFinite F
-  obtain ⟨p, hp⟩ := CharP.exists F
-  obtain ⟨m, hpm, hm⟩ := FiniteField.card F p
-  have h1 : p ^ (m : ℕ) = 2 ^ (n * 2) := by
-    rw [← hm, ← Nat.card_eq_fintype_card, hF, pow_mul]
-  have h2 : p ∣ 2 ^ (n * 2) := by
-    rw [← h1]
-    exact dvd_pow_self p (PNat.ne_zero m)
-  have hp2 : p = 2 := (Nat.prime_dvd_prime_iff_eq hpm Nat.prime_two).mp (hpm.dvd_of_dvd_pow h2)
-  subst hp2
-  exact hp
-
 instance instIsF2SpaceFinPi [CharP F 2] : IsF2Space (Multiplicative (Fin κ → F)) :=
   ⟨fun v => by
     have h2 : (2 : F) = 0 := by exact_mod_cast CharP.cast_eq_zero F 2

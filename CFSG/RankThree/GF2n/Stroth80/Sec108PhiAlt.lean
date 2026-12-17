@@ -6,6 +6,8 @@ public import CFSG.RankThree.GF2n.Stroth80.Sec108FixBeta
 public import CFSG.LinearAlgebra.SqrtDiag
 public import CFSG.LinearAlgebra.AlternatingSL
 public import CFSG.ClassicalGroups.SpecialLinear.LineStabilizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_2
 
 public section
 
@@ -33,18 +35,6 @@ private noncomputable def deltaLB (D : Sec108Data hc t Y)
     (AM : Smith81.Smith23E1.ActionModel M Q Z) : AddSubgroup (Fin 3 → AM.K) :=
   (Subgroup.toAddSubgroup' (((LB M Q B).subgroupOf (hc.CN t)).map (D.phiHom AM))).map
     (sqrtDiagAddHom AM.K)
-
-private theorem card_toAddSubgroup' {A : Type} [AddGroup A]
-    (S : Subgroup (Multiplicative A)) :
-    Nat.card ↥(Subgroup.toAddSubgroup' S) = Nat.card ↥S := by
-  refine Nat.card_congr ?_
-  refine
-    { toFun := fun x => ⟨Multiplicative.ofAdd x.1,
-        (Subgroup.mem_toAddSubgroup' S x.1).mp x.2⟩
-      invFun := fun y => ⟨(y : Multiplicative A).toAdd,
-        (Subgroup.mem_toAddSubgroup' S (y : Multiplicative A).toAdd).mpr (by simp)⟩
-      left_inv := fun x => Subtype.ext rfl
-      right_inv := fun y => Subtype.ext (by simp) }
 
 private theorem mem_deltaVec_iff (D : Sec108Data hc t Y)
     (AM : Smith81.Smith23E1.ActionModel M Q Z) {v : Fin 3 → AM.K} :
@@ -167,7 +157,7 @@ private theorem sqrtDiag_injOn_range (D : Sec108Data hc t Y)
     rw [hfr, hΔ, AddSubgroup.card_top, Nat.card_fun, Nat.card_fin]
   have hMcard : Nat.card ↥Mset ≤ Nat.card AM.K ^ 3 := by
     change Nat.card ↥(Subgroup.toAddSubgroup' (D.phiHom AM).range) ≤ Nat.card AM.K ^ 3
-    rw [card_toAddSubgroup' (D.phiHom AM).range, AM.glob.card]
+    rw [card_toAddSubgroup_eq (D.phiHom AM).range, AM.glob.card]
     exact D.card_range_phiHom_le AM
   have hcard_ker : Nat.card ↥f.ker ≤ 1 := by
     have hkr := AddSubgroup.card_ker_mul_card_range f
@@ -290,7 +280,7 @@ theorem Sec108Data.sqrtDiag_phiMat_eq_zero (D : Sec108Data hc t Y)
     CFSG.LinearAlgebra.sqrtDiag (D.phiMat AM ⟨n, D.CN_le_H0 hn⟩) = 0 := by
   classical
   have hbot : deltaVec D AM = ⊥ :=
-    (CFSG.LinearAlgebra.eq_bot_or_eq_top_of_specialLinear_invariant (deltaVec D AM)
+    (Quasithin.H13.L32A.C.SL3N.eq_bot_or_eq_top (deltaVec D AM)
       (fun A v hv => deltaVec_invariant D AM A hv)).resolve_right (deltaVec_ne_top D AM)
   have hmem : CFSG.LinearAlgebra.sqrtDiag (D.phiMat AM ⟨n, D.CN_le_H0 hn⟩) ∈ deltaVec D AM :=
     (mem_deltaVec_iff D AM).mpr ⟨⟨n, hn⟩, rfl⟩
@@ -317,7 +307,7 @@ theorem Sec108Data.exists_phiMat_eq (D : Sec108Data hc t Y)
       (Subgroup.inclusion_injective hHle)
   have hXcard : 1 < Nat.card ↥X := by
     change 1 < Nat.card ↥(Subgroup.toAddSubgroup' (D.phiHom AM).range)
-    rw [card_toAddSubgroup' (D.phiHom AM).range]
+    rw [card_toAddSubgroup_eq (D.phiHom AM).range]
     refine lt_of_lt_of_le ?_ hcardle
     calc 1 < 4 ^ 2 := by norm_num
       _ ≤ Nat.card Z ^ 2 := Nat.pow_le_pow_left hc.hyp.q4 2
@@ -326,7 +316,7 @@ theorem Sec108Data.exists_phiMat_eq (D : Sec108Data hc t Y)
     rw [hbot] at hXcard
     rw [AddSubgroup.card_bot] at hXcard
     omega
-  obtain ⟨S₀, hS₀, hS₀ne⟩ := _root_.IsConcreteLE.exists_of_lt (bot_lt_iff_ne_bot.mpr hne_bot)
+  obtain ⟨S₀, hS₀, hS₀ne⟩ := _root_.exists_mem_notMem_of_lt (bot_lt_iff_ne_bot.mpr hne_bot)
   obtain ⟨n₀, hn₀⟩ := (mem_range_iff D AM).mp hS₀
   have hS₀t : S₀ᵀ = -S₀ := by
     rw [← hn₀, CharTwo.neg_eq]
@@ -389,26 +379,9 @@ private theorem card_range_phiHom (D : Sec108Data hc t Y)
     have hle := Nat.card_le_card_of_injective f hf
     simpa [Nat.card_fun] using hle
 
-private theorem root_le_CN (D : Sec108Data hc t Y) : Y ≤ hc.CN t := by
-  have hYQB : Y ≤ QB Y := IsZConjugate.le_QB_self hc.hyp D.sit.conj
-  have hYM : Y ≤ M := ((smith_1_12 D.sit).1).trans inf_le_left
-  intro y hy
-  rw [D.CN_eq]
-  exact Subgroup.mem_sup_right ⟨hYQB hy, hYM hy⟩
-
 private theorem root_le_normalizer_Q (D : Sec108Data hc t Y) :
     Y ≤ Subgroup.normalizer (Q : Set G) :=
   fun _y hy => hc.hyp.Q_normal.2 (((smith_1_12 D.sit).1).trans inf_le_left hy)
-
-private theorem card_root_sup_Q (D : Sec108Data hc t Y) :
-    Nat.card ↥(Y ⊔ Q) = Nat.card Z * Nat.card Q := by
-  have h := card_sup_mul_card_inf_of_normalizer (A := Q) (C := Y) (root_le_normalizer_Q D)
-  rw [inf_comm, (smith_1_12 D.sit).2, Subgroup.card_bot, mul_one] at h
-  obtain ⟨g, hg⟩ := D.sit.conj
-  have hYcard : Nat.card ↥Y = Nat.card Z := by rw [hg, card_conjSubgroup]
-  calc Nat.card ↥(Y ⊔ Q) = Nat.card ↥(Q ⊔ Y) := by rw [sup_comm]
-    _ = Nat.card ↥Q * Nat.card ↥Y := h
-    _ = Nat.card Z * Nat.card Q := by rw [hYcard, mul_comm]
 
 private theorem phiHom_eq_one_of_mem_root (D : Sec108Data hc t Y)
     (AM : Smith81.Smith23E1.ActionModel M Q Z) {y : G} (hy : y ∈ Y)
@@ -442,7 +415,7 @@ private theorem card_ker_phiHom (D : Sec108Data hc t Y)
     Nat.card ↥(D.phiHom AM).ker = Nat.card Z * Nat.card Q := by
   have := hc.normal_Q_in_M
   have hCN : Nat.card ↥(hc.CN t) = Nat.card (bar M Q (hc.CN t)) * Nat.card Q :=
-    (bar_card_mul_card_of_le (Ctx.Q_le_CN hc D.good.1.mem_LB)
+    (Tim37.card_bar_mul_card_of_le (Ctx.Q_le_CN hc D.good.1.mem_LB)
       (fun x hx => hc.Rt_le_M t (Ctx.mem_CN.mp hx).1)).symm
   have hkr := Subgroup.card_ker_mul_card_range (D.phiHom AM)
   rw [hCN, D.card_bar_CN, card_range_phiHom D AM, AM.glob.card] at hkr
@@ -452,42 +425,17 @@ private theorem card_ker_phiHom (D : Sec108Data hc t Y)
     ring
   exact Nat.eq_of_mul_eq_mul_right (pow_pos Nat.card_pos 3) hEq
 
-private theorem card_root_subgroup (D : Sec108Data hc t Y) :
-    Nat.card ↥((Y ⊔ Q).subgroupOf (hc.CN t)) = Nat.card Z * Nat.card Q := by
-  have hYQle : Y ⊔ Q ≤ hc.CN t :=
-    sup_le (root_le_CN D) (hc.Q_le_CN' D.good.1.mem_LB)
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hYQle).toEquiv]
-  exact card_root_sup_Q D
-
-private theorem root_subgroup_le_ker (D : Sec108Data hc t Y)
-    (AM : Smith81.Smith23E1.ActionModel M Q Z) :
-    ((Y ⊔ Q).subgroupOf (hc.CN t)) ≤ (D.phiHom AM).ker := by
-  intro x hx
-  have hxYQ : (x : G) ∈ Y ⊔ Q := Subgroup.mem_subgroupOf.mp hx
-  have hxYQ' : (x : G) ∈ (((Y ⊔ Q : Subgroup G)) : Set G) := hxYQ
-  rw [Subgroup.coe_mul_of_left_le_normalizer_right Y Q (root_le_normalizer_Q D)] at hxYQ'
-  obtain ⟨y, hy, q, hq, hyq⟩ := hxYQ'
-  have hyCN : y ∈ hc.CN t := root_le_CN D hy
-  have hqCN : q ∈ hc.CN t := hc.Q_le_CN' D.good.1.mem_LB hq
-  have hxeq : x = ⟨y, hyCN⟩ * ⟨q, hqCN⟩ := by
-    ext
-    show (x : G) = y * q
-    exact hyq.symm
-  show D.phiHom AM x = 1
-  rw [hxeq, map_mul, phiHom_eq_one_of_mem_root D AM hy hyCN,
-    phiHom_eq_one_of_mem_Q D AM hq hqCN, mul_one]
-
 private theorem ker_phiHom_eq_root (D : Sec108Data hc t Y)
     (AM : Smith81.Smith23E1.ActionModel M Q Z) :
     ((Y ⊔ Q).subgroupOf (hc.CN t)) = (D.phiHom AM).ker := by
-  refine Subgroup.eq_of_le_of_card_ge (root_subgroup_le_ker D AM) ?_
-  rw [card_ker_phiHom D AM, card_root_subgroup D]
+  refine Subgroup.eq_of_le_of_card_ge (sup_root_Q_le_ker D AM) ?_
+  rw [card_ker_phiHom D AM, card_subgroupOf_sup_root_Q D]
 
 private theorem phiMat_eq_zero_of_root_mul (D : Sec108Data hc t Y)
     (AM : Smith81.Smith23E1.ActionModel M Q Z) {n y : G} (hn : n ∈ hc.CN t)
     (hy : y ∈ Y) (hq : y⁻¹ * n ∈ Q) :
     D.phiMat AM ⟨n, D.CN_le_H0 hn⟩ = 0 := by
-  have hyCN : y ∈ hc.CN t := root_le_CN D hy
+  have hyCN : y ∈ hc.CN t := Sec108Data.root_le_CN D hy
   have hqCN : y⁻¹ * n ∈ hc.CN t := hc.Q_le_CN' D.good.1.mem_LB hq
   have hnEq : (⟨n, hn⟩ : ↥(hc.CN t)) = ⟨y, hyCN⟩ * ⟨y⁻¹ * n, hqCN⟩ := by
     ext

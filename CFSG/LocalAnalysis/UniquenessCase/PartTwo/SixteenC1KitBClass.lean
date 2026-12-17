@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1KitBStruct
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Bitwise.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -53,7 +57,7 @@ inductive s16c1b_Reach : List ℕ → Prop
   | cons {xs : List ℕ} {x : ℕ} : s16c1b_Reach xs → x ∈ s16c1b_S0.filter isInv →
       s16c1b_extOK xs x = true → s16c1b_Reach (x :: xs)
 
-private theorem s16c1b_A_length : s16c1b_A.length = 3 := by
+public theorem s16c1b_A_length : s16c1b_A.length = 3 := by
   have h := s16c1b_checkA_ok
   simp only [s16c1b_checkA, Bool.and_eq_true] at h
   exact beq_iff_eq.mp h.1
@@ -153,18 +157,6 @@ theorem s16c1b_eq_Asub_of_inA {A : Subgroup (V₀ ≃ₗ[ZMod 2] V₀)} {xs : Li
     obtain ⟨h, hhA, hhc⟩ := (hspan c).mp hcspan
     rwa [(hgc.eq_iff hhc).mpr rfl]
 
-private theorem s16c1b_mul_assoc (a b c : ℕ) : mul (mul a b) c = mul a (mul b c) := by
-  apply Code.eq_of_mat_eq (mul_lt _ _) (mul_lt _ _)
-  rw [mat_mul, mat_mul, mat_mul, mat_mul, Matrix.mul_assoc]
-
-private theorem s16c1b_mul_one {a : ℕ} (ha : a < 2 ^ 36) : mul a one = a := by
-  apply Code.eq_of_mat_eq (mul_lt _ _) ha
-  rw [mat_mul, mat_one, Matrix.mul_one]
-
-private theorem s16c1b_one_mul {a : ℕ} (ha : a < 2 ^ 36) : mul one a = a := by
-  apply Code.eq_of_mat_eq (mul_lt _ _) ha
-  rw [mat_mul, mat_one, Matrix.one_mul]
-
 private theorem s16c1b_mul_one_eq_one_mul (a : ℕ) : mul a one = mul one a := by
   apply Code.eq_of_mat_eq (mul_lt _ _) (mul_lt _ _)
   rw [mat_mul, mat_mul, mat_one, Matrix.mul_one, Matrix.one_mul]
@@ -201,19 +193,19 @@ private theorem s16c1b_comm_spanC {x : ℕ} :
     · exact s16c1b_comm_spanC (fun z hz => h z (List.mem_cons_of_mem _ hz)) b hb
     · obtain ⟨b', hb', rfl⟩ := List.mem_map.mp hb
       rw [s16c1b_comm_iff]
-      rw [← s16c1b_mul_assoc x b' y,
+      rw [← KC.Misc.O62.cmul_assoc x b' y,
         (s16c1b_comm_iff x b').mp
           (s16c1b_comm_spanC (fun z hz => h z (List.mem_cons_of_mem _ hz)) b' hb'),
-        s16c1b_mul_assoc b' x y,
+        KC.Misc.O62.cmul_assoc b' x y,
         (s16c1b_comm_iff x y).mp (h y List.mem_cons_self),
-        ← s16c1b_mul_assoc b' y x]
+        ← KC.Misc.O62.cmul_assoc b' y x]
 
 private theorem s16c1b_spanC_mul_closed :
     ∀ {xs : List ℕ}, s16c1b_Reach xs → ∀ a ∈ spanC xs, ∀ b ∈ spanC xs, mul a b ∈ spanC xs
   | _, .nil, a, ha, b, hb => by
     simp only [spanC, List.mem_singleton] at ha hb
     rw [ha, hb]
-    rw [s16c1b_mul_one one_lt]
+    rw [KC.Misc.O62.cmul_one one_lt]
     simp [spanC]
   | _, .cons (xs := xs) (x := x) hreach hx hext, a, ha, b, hb => by
     have ih := s16c1b_spanC_mul_closed hreach
@@ -227,17 +219,17 @@ private theorem s16c1b_spanC_mul_closed :
     rcases List.mem_append.mp ha with ha | ha <;> rcases List.mem_append.mp hb with hb | hb
     · exact List.mem_append_left _ (ih a ha b hb)
     · obtain ⟨b', hb', rfl⟩ := List.mem_map.mp hb
-      rw [← s16c1b_mul_assoc a b' x]
+      rw [← KC.Misc.O62.cmul_assoc a b' x]
       exact List.mem_append_right _ (List.mem_map.mpr ⟨mul a b', ih a ha b' hb', rfl⟩)
     · obtain ⟨a', ha', rfl⟩ := List.mem_map.mp ha
-      rw [s16c1b_mul_assoc a' x b, (s16c1b_comm_iff x b).mp (hxcomm b hb),
-        ← s16c1b_mul_assoc a' b x]
+      rw [KC.Misc.O62.cmul_assoc a' x b, (s16c1b_comm_iff x b).mp (hxcomm b hb),
+        ← KC.Misc.O62.cmul_assoc a' b x]
       exact List.mem_append_right _ (List.mem_map.mpr ⟨mul a' b, ih a' ha' b hb, rfl⟩)
     · obtain ⟨a', ha', rfl⟩ := List.mem_map.mp ha
       obtain ⟨b', hb', rfl⟩ := List.mem_map.mp hb
-      rw [s16c1b_mul_assoc a' x (mul b' x), ← s16c1b_mul_assoc x b' x,
-        (s16c1b_comm_iff x b').mp (hxcomm b' hb'), s16c1b_mul_assoc b' x x, hxx,
-        s16c1b_mul_one (s16c1b_spanC_lt hb')]
+      rw [KC.Misc.O62.cmul_assoc a' x (mul b' x), ← KC.Misc.O62.cmul_assoc x b' x,
+        (s16c1b_comm_iff x b').mp (hxcomm b' hb'), KC.Misc.O62.cmul_assoc b' x x, hxx,
+        KC.Misc.O62.cmul_one (s16c1b_spanC_lt hb')]
       exact List.mem_append_left _ (ih a' ha' b' hb')
 
 private theorem s16c1b_spanC_mono {l' : List ℕ}
@@ -253,19 +245,6 @@ private theorem s16c1b_spanC_mono {l' : List ℕ}
     · obtain ⟨e', he', rfl⟩ := List.mem_map.mp he
       exact hclosed e' (s16c1b_spanC_mono hclosed l (fun y hy => h y (List.mem_cons_of_mem _ hy))
         e' he') d (h d List.mem_cons_self)
-
-private theorem s16c1b_isInv_of_coded {x : V₀ ≃ₗ[ZMod 2] V₀} {c : ℕ} (hx : Coded x c)
-    (h2 : x ^ 2 = 1) (h1 : x ≠ 1) : isInv c = true := by
-  have hsq : Coded (x * x) (mul c c) := hx.mul hx
-  rw [← pow_two, h2] at hsq
-  have e1 : mul c c = one := (hsq.eq_iff coded_one).mp rfl
-  have e2 : c ≠ one := fun h => h1 ((hx.eq_iff coded_one).mpr h)
-  simp [isInv, e1, e2]
-
-private theorem s16c1b_comm_of_coded {x y : V₀ ≃ₗ[ZMod 2] V₀} {a b : ℕ} (hx : Coded x a)
-    (hy : Coded y b) (h : x * y = y * x) : comm a b = true := by
-  have e := ((hx.mul hy).eq_iff (hy.mul hx)).mp h
-  simp [Check.comm, e]
 
 private theorem s16c1b_forall₂_exists {l₁ : List (V₀ ≃ₗ[ZMod 2] V₀)} {l₂ : List ℕ}
     (h : List.Forall₂ Coded l₁ l₂) : ∀ c ∈ l₂, ∃ g ∈ l₁, Coded g c := by
@@ -287,7 +266,7 @@ private theorem s16c1b_mem_spanC_self :
     rw [List.mem_cons] at hd
     rcases hd with rfl | hd
     · exact List.mem_append_right _
-        (List.mem_map.mpr ⟨one, s16c1b_one_mem_spanC xs, s16c1b_one_mul hdlt⟩)
+        (List.mem_map.mpr ⟨one, s16c1b_one_mem_spanC xs, KC.Misc.O62.one_cmul hdlt⟩)
     · exact List.mem_append_left _ (s16c1b_mem_spanC_self hd hdlt)
 
 private noncomputable def s16c1b_codeElem (A : Subgroup (V₀ ≃ₗ[ZMod 2] V₀)) (c : ℕ) :
@@ -328,7 +307,7 @@ private theorem s16c1b_greedy_spec (A : Subgroup (V₀ ≃ₗ[ZMod 2] V₀))
     s16c1b_greedyOK A L cs gs := by
   have hcommA : ∀ d e, (∃ g ∈ A, Coded g d) → (∃ g ∈ A, Coded g e) → comm d e = true := by
     rintro d e ⟨gd, hgdA, hgd⟩ ⟨ge, hgeA, hge⟩
-    exact s16c1b_comm_of_coded hgd hge (hcommAb gd hgdA ge hgeA)
+    exact LargeExtraspecial.O62.comm_of_coded hgd hge (hcommAb gd hgdA ge hgeA)
   intro L
   induction L with
   | nil =>
@@ -362,7 +341,7 @@ private theorem s16c1b_greedy_spec (A : Subgroup (V₀ ≃ₗ[ZMod 2] V₀))
       have hcmem : c ∉ spanC cs := fun h => hc (List.mem_toFinset.mpr h)
       have hclt : c < 2 ^ 36 := hgcc.2
       have hcInv : isInv c = true := by
-        refine s16c1b_isInv_of_coded hgcc (hinvA gc hgcA) ?_
+        refine LargeExtraspecial.O62.isInv_of_coded hgcc (hinvA gc hgcA) ?_
         intro h1
         exact hcmem (by rw [(hgcc.eq_iff coded_one).mp h1]; exact s16c1b_one_mem_spanC cs)
       have hext : s16c1b_extOK cs c = true := by
@@ -476,19 +455,6 @@ theorem s16c1b_exists_basis {A : Subgroup (V₀ ≃ₗ[ZMod 2] V₀)} (hA : A �
 
 open CFSG.LargeExtraspecial.O62 CFSG.LargeExtraspecial.O62.Code CFSG.LargeExtraspecial.O62.Check
 
-private theorem s16c1b_and_xor (a b c : ℕ) :
-    (a ^^^ b) &&& c = (a &&& c) ^^^ (b &&& c) := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  simp only [Nat.testBit_and, Nat.testBit_xor]
-  cases a.testBit i <;> cases b.testBit i <;> cases c.testBit i <;> rfl
-
-private theorem s16c1b_shiftr_xor (I J : ℕ) :
-    (I ^^^ J) >>> 1 = (I >>> 1) ^^^ (J >>> 1) := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  simp only [Nat.testBit_shiftRight, Nat.testBit_xor]
-
 private theorem s16c1b_mod_two_succ (a : ℕ) : ((a + 1) % 2 == 1) = !(a % 2 == 1) := by
   rw [Nat.add_mod]
   rcases Nat.mod_two_eq_zero_or_one a with h | h <;> rw [h] <;> decide
@@ -508,7 +474,7 @@ private theorem s16c1b_par_xor (m I J k : ℕ) :
   induction k with
   | zero => unfold s16c1b_par; simp
   | succ k ih =>
-    rw [s16c1b_par_succ, s16c1b_par_succ, s16c1b_par_succ, ih, s16c1b_and_xor, Nat.testBit_xor]
+    rw [s16c1b_par_succ, s16c1b_par_succ, s16c1b_par_succ, ih, xor_and_distrib, Nat.testBit_xor]
     cases (s16c1b_par m I k) <;> cases (s16c1b_par m J k) <;>
       cases (I &&& m).testBit k <;> cases (J &&& m).testBit k <;> rfl
 
@@ -547,16 +513,11 @@ private theorem s16c1b_foldl_or_testBit (L : List ℕ) (p : ℕ → Bool) (g : �
     · rw [ite_eq_left (by decide), ih (acc ||| g I)]
       simp [List.any_cons, hp, Nat.testBit_or, Bool.or_assoc]
 
-private theorem s16c1b_one_shiftl_testBit (I w : ℕ) :
-    (1 <<< I).testBit w = decide (w = I) := by
-  rw [Nat.shiftLeft_eq, Nat.one_mul, Nat.testBit_two_pow]
-  simp [eq_comm]
-
 private theorem s16c1b_any_one_shiftl (p : ℕ → Bool) (w : ℕ) :
     ((List.range 64).any (fun I => p I && (1 <<< I).testBit w)) =
       (decide (w < 64) && p w) := by
   rw [Bool.eq_iff_iff]
-  simp only [List.any_eq_true, List.mem_range, s16c1b_one_shiftl_testBit, Bool.and_eq_true,
+  simp only [List.any_eq_true, List.mem_range, pow_testBit, Bool.and_eq_true,
     decide_eq_true_eq]
   constructor
   · rintro ⟨I, hI, hpI, hwI⟩
@@ -570,24 +531,6 @@ private theorem s16c1b_fixMask_testBit (c w : ℕ) :
   unfold s16c1b_fixMask
   rw [s16c1b_foldl_or_testBit]
   simp only [Nat.zero_testBit, Bool.false_or, s16c1b_any_one_shiftl]
-
-private theorem s16c1b_vec_inj {a b : ℕ} (ha : a < 64) (hb : b < 64) (h : vec a = vec b) :
-    a = b := by
-  apply Nat.eq_of_testBit_eq
-  intro i
-  by_cases hi : i < 6
-  · have h1 := congrFun h ⟨i, hi⟩
-    simp only [vec, bitZ] at h1
-    cases ha' : a.testBit i <;> cases hb' : b.testBit i <;> simp_all
-  · have hai : a < 2 ^ i := by
-      calc a < 64 := ha
-        _ = 2 ^ 6 := by norm_num
-        _ ≤ 2 ^ i := Nat.pow_le_pow_right (by norm_num) (by omega)
-    have hbi : b < 2 ^ i := by
-      calc b < 64 := hb
-        _ = 2 ^ 6 := by norm_num
-        _ ≤ 2 ^ i := Nat.pow_le_pow_right (by norm_num) (by omega)
-    rw [Nat.testBit_eq_false_of_lt hai, Nat.testBit_eq_false_of_lt hbi]
 
 private theorem s16c1b_fixM_one : s16c1b_fixM one = 2 ^ 64 - 1 := by
   unfold s16c1b_fixM
@@ -633,7 +576,7 @@ private theorem s16c1b_act_eq_iff {g : V₀ ≃ₗ[ZMod 2] V₀} {c w : ℕ} (hg
   constructor
   · intro h; rw [← h1, h]
   · intro h
-    apply s16c1b_vec_inj (act_lt c w) hw
+    apply s16c1cE_vec_inj (act_lt c w) hw
     rw [h1, h]
 
 private theorem s16c1b_mem_S0_lt {c : ℕ} (hc : c ∈ s16c1b_S0) : c < 2 ^ 36 := by
@@ -659,37 +602,22 @@ private theorem s16c1b_prodSub_bound {xs : List ℕ} (h : s16c1b_Reach xs) (j : 
   · rw [List.getD_eq_default _ _ hj]
     norm_num
 
-private theorem s16c1b_testBit_two_mul (I j : ℕ) : (2 * I).testBit (j + 1) = I.testBit j := by
-  change (2 ^ 1 * I).testBit (j + 1) = I.testBit j
-  rw [Nat.testBit_two_pow_mul, decide_eq_true (by omega : j + 1 ≥ (1:ℕ)), Bool.true_and,
-    Nat.add_sub_cancel_right]
-
-private theorem s16c1b_testBit_two_mul_zero (I : ℕ) : (2 * I).testBit 0 = false := by
-  change (2 ^ 1 * I).testBit 0 = false
-  rw [Nat.testBit_two_pow_mul, decide_eq_false (by omega : ¬ (0:ℕ) ≥ 1), Bool.false_and]
-
 private theorem s16c1b_testBit_two_mul_one_zero (I : ℕ) : (2 * I + 1).testBit 0 = true := by
   change (2 ^ 1 * I + 1).testBit 0 = true
   rw [Nat.testBit_two_pow_mul_add I (show (1:ℕ) < 2^1 by norm_num),
     ite_eq_left (by omega : (0:ℕ) < 1), Nat.testBit_one_zero]
 
-private theorem s16c1b_testBit_two_mul_one_succ (I j : ℕ) :
-    (2 * I + 1).testBit (j + 1) = I.testBit j := by
-  change (2 ^ 1 * I + 1).testBit (j + 1) = I.testBit j
-  rw [Nat.testBit_two_pow_mul_add I (show (1:ℕ) < 2^1 by norm_num),
-    ite_eq_right (by omega : ¬ (j + 1) < 1), Nat.add_sub_cancel_right]
-
 private theorem s16c1b_shiftr_two_mul (I : ℕ) : (2 * I) >>> 1 = I := by
   apply Nat.eq_of_testBit_eq
   intro j
   rw [Nat.testBit_shiftRight, Nat.add_comm 1 j]
-  exact s16c1b_testBit_two_mul I j
+  exact two_mul_bit_succ I j
 
 private theorem s16c1b_shiftr_two_mul_one (I : ℕ) : (2 * I + 1) >>> 1 = I := by
   apply Nat.eq_of_testBit_eq
   intro j
   rw [Nat.testBit_shiftRight, Nat.add_comm 1 j]
-  exact s16c1b_testBit_two_mul_one_succ I j
+  exact testBit_two_mul_add_one_succ I j
 
 private theorem s16c1b_foldl_prodSub_lt (L : List ℕ) (xs : List ℕ) (I acc : ℕ)
     (hacc : acc < 2 ^ 36) :
@@ -713,13 +641,13 @@ private theorem s16c1b_foldl_mul_left (L : List ℕ) (b : ℕ → Bool) (e : ℕ
     (L.foldl (fun acc j => if b j then mul acc (e j) else acc) x) =
       mul x (L.foldl (fun acc j => if b j then mul acc (e j) else acc) one) := by
   induction L generalizing x with
-  | nil => rw [List.foldl_nil, List.foldl_nil]; exact (s16c1b_mul_one hx).symm
+  | nil => rw [List.foldl_nil, List.foldl_nil]; exact (KC.Misc.O62.cmul_one hx).symm
   | cons j L ih =>
     rw [List.foldl_cons, List.foldl_cons]
     by_cases hb : b j = true
     · rw [ite_eq_left hb, ite_eq_left hb]
       rw [ih (mul x (e j)) (mul_lt x (e j)), ih (mul one (e j)) (mul_lt one (e j))]
-      rw [s16c1b_one_mul (he j), s16c1b_mul_assoc]
+      rw [KC.Misc.O62.one_cmul (he j), KC.Misc.O62.cmul_assoc]
     · rw [ite_eq_right hb, ite_eq_right hb]
       rw [ih x hx]
 
@@ -733,7 +661,7 @@ private theorem s16c1b_prodSub_cons (x : ℕ) (xs : List ℕ) (I : ℕ) (hx : x 
     List.foldl_map]
   have h0 : (if I.testBit 0 then mul one ((x :: xs).getD 0 0) else one) =
       (if I.testBit 0 then x else one) := by
-    by_cases hb : I.testBit 0 = true <;> simp [hb, s16c1b_one_mul hx]
+    by_cases hb : I.testBit 0 = true <;> simp [hb, KC.Misc.O62.one_cmul hx]
   rw [h0]
   have hinner : (fun acc j => if I.testBit (j + 1) then mul acc ((x :: xs).getD (j + 1) 0)
       else acc) = (fun acc j => if (I >>> 1).testBit j then mul acc (xs.getD j 0) else acc) := by
@@ -786,14 +714,14 @@ private theorem s16c1b_mul_mul_x_eq {x P Q : ℕ} (hQ : mul x Q = mul Q x)
     (hPQ : mul x (mul P Q) = mul (mul P Q) x) :
     mul P (mul x Q) = mul x (mul P Q) := by
   calc mul P (mul x Q) = mul P (mul Q x) := by rw [hQ]
-    _ = mul (mul P Q) x := by rw [← s16c1b_mul_assoc]
+    _ = mul (mul P Q) x := by rw [← KC.Misc.O62.cmul_assoc]
     _ = mul x (mul P Q) := hPQ.symm
 
 private theorem s16c1b_mul_xx_yy {x P Q : ℕ} (hx : mul x x = one)
     (hQ : mul x Q = mul Q x) (hPQ : mul x (mul P Q) = mul (mul P Q) x) :
     mul (mul x P) (mul x Q) = mul P Q := by
-  rw [s16c1b_mul_assoc x P (mul x Q), s16c1b_mul_mul_x_eq hQ hPQ,
-    ← s16c1b_mul_assoc x x (mul P Q), hx, s16c1b_one_mul (mul_lt P Q)]
+  rw [KC.Misc.O62.cmul_assoc x P (mul x Q), s16c1b_mul_mul_x_eq hQ hPQ,
+    ← KC.Misc.O62.cmul_assoc x x (mul P Q), hx, KC.Misc.O62.one_cmul (mul_lt P Q)]
 
 private theorem s16c1b_prodSub_mul {xs : List ℕ} (h : s16c1b_Reach xs) :
     ∀ I J, mul (s16c1b_prodSub xs I) (s16c1b_prodSub xs J) = s16c1b_prodSub xs (I ^^^ J) := by
@@ -801,7 +729,7 @@ private theorem s16c1b_prodSub_mul {xs : List ℕ} (h : s16c1b_Reach xs) :
   | nil =>
     intro I J
     rw [s16c1b_prodSub_nil I, s16c1b_prodSub_nil J, s16c1b_prodSub_nil (I ^^^ J),
-      s16c1b_mul_one one_lt]
+      KC.Misc.O62.cmul_one one_lt]
   | @cons xs x hreach hx hext ih =>
     intro I J
     have hxlt : x < 2 ^ 36 := s16c1b_mem_S0_lt (List.mem_filter.mp hx).1
@@ -815,7 +743,7 @@ private theorem s16c1b_prodSub_mul {xs : List ℕ} (h : s16c1b_Reach xs) :
     have hcommP : ∀ K, mul x (s16c1b_prodSub xs K) = mul (s16c1b_prodSub xs K) x :=
       fun K => s16c1b_comm_prodSub hreach hcommall K
     rw [s16c1b_prodSub_cons x xs I hxlt hxsb, s16c1b_prodSub_cons x xs J hxlt hxsb,
-      s16c1b_prodSub_cons x xs (I ^^^ J) hxlt hxsb, s16c1b_shiftr_xor, Nat.testBit_xor,
+      s16c1b_prodSub_cons x xs (I ^^^ J) hxlt hxsb, lp_shr_xor, Nat.testBit_xor,
       ← ih (I >>> 1) (J >>> 1)]
     cases hI : I.testBit 0 <;> cases hJ : J.testBit 0 <;>
       simp only [Bool.xor_false, Bool.xor_true, Bool.not_true,
@@ -826,7 +754,7 @@ private theorem s16c1b_prodSub_mul {xs : List ℕ} (h : s16c1b_Reach xs) :
           (by rw [ih (I >>> 1) (J >>> 1)]; exact hcommP ((I >>> 1) ^^^ (J >>> 1)))]
       | rw [s16c1b_mul_mul_x_eq (hcommP (J >>> 1))
           (by rw [ih (I >>> 1) (J >>> 1)]; exact hcommP ((I >>> 1) ^^^ (J >>> 1)))]
-      | rw [s16c1b_mul_assoc]
+      | rw [KC.Misc.O62.cmul_assoc]
 
 private theorem s16c1b_prodSub_surj {xs : List ℕ} (h : s16c1b_Reach xs) :
     ∀ c ∈ spanC xs, ∃ I, I < 2 ^ xs.length ∧ s16c1b_prodSub xs I = c := by
@@ -846,7 +774,7 @@ private theorem s16c1b_prodSub_surj {xs : List ℕ} (h : s16c1b_Reach xs) :
       · rw [show (x :: xs).length = xs.length + 1 by simp, Nat.pow_succ']
         exact Nat.mul_lt_mul_of_pos_left hI'lt (by norm_num)
       · rw [s16c1b_prodSub_cons x xs (2 * I') hxlt hxsb,
-          ite_eq_right (by rw [s16c1b_testBit_two_mul_zero]; decide), s16c1b_shiftr_two_mul, hI'eq]
+          ite_eq_right (by rw [two_mul_bit0]; decide), s16c1b_shiftr_two_mul, hI'eq]
     · obtain ⟨c', hc', rfl⟩ := List.mem_map.mp hc
       obtain ⟨I', hI'lt, hI'eq⟩ := ih c' hc'
       have hxcomm : mul x c' = mul c' x := by
@@ -874,9 +802,6 @@ private theorem s16c1b_prodSub_zero (xs : List ℕ) : s16c1b_prodSub xs 0 = one 
       rw [List.foldl_cons, ite_eq_right (by rw [Nat.zero_testBit]; decide), ih]
   unfold s16c1b_prodSub
   exact h (List.range xs.length)
-
-private theorem s16c1b_or_not_iff (a b : Bool) : (!a || b) = true ↔ (a = true → b = true) := by
-  cases a <;> cases b <;> simp
 
 private theorem s16c1b_fixM_testBit_of_coded {g : V₀ ≃ₗ[ZMod 2] V₀} {c w : ℕ}
     (hgc : Coded g c) (hcS0 : c ∈ s16c1b_S0) (hinv : mul c c = one) (hw : w < 64) :
@@ -935,9 +860,9 @@ theorem s16c1b_a2Prop_of_fix {A : Subgroup (V₀ ≃ₗ[ZMod 2] V₀)} {xs : Lis
     constructor
     · intro h I hI hp
       exact (s16c1b_fixM_testBit_of_coded (hGI I) (hcS0 I) (hinvC I) hw).mp
-        ((s16c1b_or_not_iff (p I) _).mp (h I hI) hp)
+        ((imp_bool_iff (p I) _).mp (h I hI) hp)
     · intro h I hI
-      exact (s16c1b_or_not_iff (p I) _).mpr fun hp =>
+      exact (imp_bool_iff (p I) _).mpr fun hp =>
         (s16c1b_fixM_testBit_of_coded (hGI I) (hcS0 I) (hinvC I) hw).mpr (h I hI hp)
   have hAeq : ∀ g, g ∈ A ↔ ∃ I ∈ List.range (2 ^ xs.length), g = gI I := by
     intro g

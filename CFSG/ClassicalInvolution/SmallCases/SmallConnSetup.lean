@@ -67,7 +67,6 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.CyclicCongruenceCut
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerImageCompletion
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerPreimages
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompletion
-public import CFSG.LocalAnalysis.SignalizerFunctor
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.FiniteFieldPrimeOrderFixedSubfield
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.OrderThreeNormalizer
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2PSLRangeCentralizer
@@ -79,12 +78,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -94,6 +90,19 @@ public import Certificates.Certificate6
 public import Certificates.Certificate7
 public import Certificates.Certificate8
 public import Certificates.Certificate9
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+public import CFSG.LocalAnalysis.SignalizerFunctor.CoprimeElementaryProjectiveRank
+public import CFSG.LocalAnalysis.SignalizerFunctor.ElementaryAutomorphismEnd
+public import CFSG.LocalAnalysis.SignalizerFunctor.FrattiniQuotientActions
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearPrimeExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.LinearScalarExtension
+public import CFSG.LocalAnalysis.SignalizerFunctor.MinimalIncomplete
+public import CFSG.LocalAnalysis.SignalizerFunctor.PGroupFrattini
+public import CFSG.LocalAnalysis.SignalizerFunctor.RankTransport
+public import CFSG.LocalAnalysis.SignalizerFunctor.SolvableConjugatePairCore
+public import CFSG.LocalAnalysis.SignalizerFunctor.SurjectiveSylowLifting
+public import CFSG.LocalAnalysis.SignalizerFunctor.TwoQuadraticEigenvectorSpan
 
 public section
 
@@ -146,7 +155,7 @@ theorem smallA2Setup_of_inputs (hD : A2Datum p f) (hP1 : A2P1 p f) : SmallA2Setu
   rcases hLD with hLD | hLD
   · have hF : Nat.card (GaloisField p f) = p ^ f := GaloisField.card p f hf.ne'
     obtain ⟨A, Fr, hs₁, hs₂, hne, hnc, -⟩ := hLD.exists_rankFrame
-      (CFSG.ClassicalInvolution.Generic.DeltaClosure.odd_card_galoisField hb.odd hb.five)
+      (odd_card_galoisField hb.odd hb.five)
       (by rw [hF]; exact hb.five) hΩ.conjInvariant h₁ h₂
     exact localOddCentral_of_frame hb hDat hP1 hF Fr hs₁ hs₂ hne hnc
   · have hK : Nat.card (GaloisField p (2 * f)) = (p ^ f) ^ 2 := by
@@ -166,7 +175,7 @@ theorem smallConnectedA2_of_setup (hs : SmallA2Setup p f)
     mk_routeDSetup hp2 hq hz hBelow ((deltaConnected_iff K).mp hΔ) hex hp1
   refine Or.inl (oddLieType_of_lieSystem (f := f) (Ω := 𝒞 K) hp2 hnab ?_)
   rcases exists_shape_or_multi S.ih (mem_conjClass_self K) hz
-    (singleton_not_subset_center hnab hz.ne_one) with ⟨a, t, n, hsh⟩ | hm
+    (not_subset_center_of_ne_one hnab hz.ne_one) with ⟨a, t, n, hsh⟩ | hm
   · exact hshape a t n G hnab K z S hsh
   · exact hmulti G hnab K z S hm
 

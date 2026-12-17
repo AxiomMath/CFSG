@@ -11,6 +11,9 @@ public import CFSG.LocalAnalysis.GLTheoremA.Pump
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartOne.S11d.OutAbstract
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -74,9 +77,9 @@ theorem coreFree_of_inner {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hDC : DefCha
   have hxord : orderOf (Φ (MulAut.conj q)) = p := by
     rw [orderOf_injective Φ hΦinj]
     exact hdp
-  have hS := hDC (↥K ⧸ Subgroup.center ↥K) hq.2 (exists_noncomm_of_isQuasisimple hq) idx ⟨e⟩ p hp
+  have hS := hDC (↥K ⧸ Subgroup.center ↥K) hq.2 (LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hq) idx ⟨e⟩ p hp
     hp2 hchar _ hx hxord (H.map Φ) hinnS
-  rw [← map_inf_centralizer_of_injective Φ hΦinj,
+  rw [← map_inf_centralizer_singleton Φ hΦinj,
     ← map_glaPPrimeCoreOf_of_injective p Φ hΦinj] at hS
   exact (Subgroup.map_eq_bot_iff_of_injective _ hΦinj).1 hS
 
@@ -130,14 +133,6 @@ theorem isCompLocallyBalanced_of_inner {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
   refine eq_bot_iff.2 ?_
   exact (iInf_le_of_le (barAut p K γ) (iInf_le_of_le hdD (iInf_le _ hd1))).trans key.le
 
-theorem center_eq_bot_of_simple {T : Type*} [Group T] [IsSimpleGroup T]
-    (hnc : ∃ a b : T, a * b ≠ b * a) : Subgroup.center T = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center T) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hnc
-    exact hab ((Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b)) a)
-
 theorem not_glaPComponent_of_inner {p : ℕ} (hp : p.Prime) (hKD : KDChevInner p)
     {K : Subgroup X} (hq : CFSG.Open.IsQuasisimple ↥K)
     (hChev : IsChevSimple p (↥K ⧸ Subgroup.center ↥K)) {a k : X} (hk : k ∈ K)
@@ -177,9 +172,9 @@ theorem not_glaPComponent_of_inner {p : ℕ} (hp : p.Prime) (hKD : KDChevInner p
   have hJ' := glaPComponent_subgroupOf hp
     (inf_le_left : K ⊓ Subgroup.centralizer ({a} : Set X) ≤ K) hJ
   rw [hfix] at hJ'
-  have hnc := exists_noncomm_of_isQuasisimple hq
+  have hnc := LocalAnalysis.RankThreeUC.S15.K7145Proof.quotient_center_nonabelian hq
   have : IsSimpleGroup (↥K ⧸ Subgroup.center ↥K) := hq.2
-  have hSz : Subgroup.center (↥K ⧸ Subgroup.center ↥K) = ⊥ := center_eq_bot_of_simple hnc
+  have hSz : Subgroup.center (↥K ⧸ Subgroup.center ↥K) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnc
   have hβp : β ^ p = 1 := by
     rw [hβ, ← map_pow]
     have : π k' ^ p = 1 := by rw [← map_pow]; exact (QuotientGroup.eq_one_iff _).2 hkp
@@ -213,3 +208,45 @@ theorem not_glaPComponent_of_inner {p : ℕ} (hp : p.Prime) (hKD : KDChevInner p
 end Transfer
 
 end CFSG.HardMathSupport.Dickson.I271
+
+end
+
+namespace CFSG.HardMathSupport.Dickson.DefCharOuter.Export.ExcUntwisted
+open CFSG.HardMathSupport.Solomon.LocalBalance
+open scoped commutatorElement
+variable {p : ℕ} {S : Type} [Group S]
+
+public theorem _root_.CFSG.HardMathSupport.Dickson.DefCharOuter.Export.eq_one_of_conj_mem_zpowers [Finite S] (hp : p.Prime) {α : MulAut S} (hα : orderOf α = p)
+    (hout : α ∉ innerAut S) (hZ : Subgroup.center S = ⊥) {x : S}
+    (hx : MulAut.conj x ∈ Subgroup.zpowers α) : x = 1 := by
+  by_contra hx1
+  have hne : MulAut.conj x ≠ 1 := by
+    intro h
+    apply hx1
+    have : x ∈ Subgroup.center S := by
+      rw [Subgroup.mem_center_iff]
+      intro y
+      have := congrArg (fun f : MulAut S => f y) h
+      simp only [MulAut.conj_apply, MulAut.one_apply] at this
+      exact (mul_inv_eq_iff_eq_mul.1 this).symm
+    rwa [hZ, Subgroup.mem_bot] at this
+  have hdvd : orderOf (MulAut.conj x) ∣ p := hα ▸ orderOf_dvd_of_mem_zpowers hx
+  have hord : orderOf (MulAut.conj x) = p := by
+    rcases (Nat.dvd_prime hp).1 hdvd with h | h
+    · exact absurd (orderOf_eq_one_iff.1 h) hne
+    · exact h
+  have hle : Subgroup.zpowers (MulAut.conj x) ≤ Subgroup.zpowers α := Subgroup.zpowers_le.2 hx
+  have hcard : Nat.card (Subgroup.zpowers α) ≤ Nat.card (Subgroup.zpowers (MulAut.conj x)) := by
+    rw [Nat.card_zpowers, Nat.card_zpowers, hord, hα]
+  have heq : Subgroup.zpowers (MulAut.conj x) = Subgroup.zpowers α :=
+    Subgroup.eq_of_le_of_card_ge hle hcard
+  have hαm : α ∈ Subgroup.zpowers (MulAut.conj x) := by
+    rw [heq]
+    exact Subgroup.mem_zpowers α
+  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hαm
+  apply hout
+  refine ⟨x ^ k, ?_⟩
+  rw [map_zpow]
+  exact hk
+
+end CFSG.HardMathSupport.Dickson.DefCharOuter.Export.ExcUntwisted

@@ -82,7 +82,7 @@ theorem exists_stab_of_missing_node (hn : 4 ≤ n)
           spinMatrix_mem_of_range_eq _ (range_spinMatrix_quadMinus hn hirr) k⟩ * Ag⁻¹) := by
       rw [hA, QuotientGroup.mk_mul, QuotientGroup.mk_mul, QuotientGroup.mk_inv, hAg, hπ' k,
         spinToStatedProj_apply]
-    obtain ⟨d, hd⟩ := exists_smul_mulVec_of_mk_eq hek
+    obtain ⟨d, hd⟩ := Open.StatedAPI.exists_smul_mulVec_of_mk_eq hek
     rw [hd]
     refine Submodule.smul_mem _ _ ⟨spinMatrix (quadMinus n F b c) k *ᵥ v, ?_, ?_⟩
     · have hv' : v ∈ eSpanM n (K := F) (j.val + 1) := hv

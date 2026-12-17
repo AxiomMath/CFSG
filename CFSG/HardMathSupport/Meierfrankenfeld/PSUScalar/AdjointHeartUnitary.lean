@@ -98,7 +98,7 @@ theorem card_le_of_adjointHeart_of_le_statedSU {K : Type} [Field K] [Finite K] {
                 conjTr (unitaryInvolution K 2 f) (unipotentMat a₀) := by
               rw [hfix a₀ ha₀A]
           _ = conjTr (unitaryInvolution K 2 f) ((μ a / μ₀) • unipotentMat a₀) := by
-              rw [conjTr_smul]
+              rw [LocalAnalysis.RankThreeUC.qd_conjTr_smul]
           _ = (μ a / μ₀) • unipotentMat a₀ := hself
       exact smul_eq_of_smul_eq_of_ne_zero hN₀ne hσ
     let ν : A → {c : K // unitaryInvolution K 2 f c = c} :=

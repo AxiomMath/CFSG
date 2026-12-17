@@ -131,12 +131,6 @@ theorem comm_y_iff
   · intro h
     rw [h]
 
-theorem card_filter_range (n : ℕ) (P : ℕ → Bool) :
-    ((Finset.range n).filter fun j => P j = true).card = ((List.range n).filter P).length := by
-  rw [Finset.card, Finset.filter_val, Finset.range_val, Multiset.range, Multiset.filter_coe,
-    Multiset.coe_card]
-  simp
-
 theorem perm_psi
     (x : edgeGroup) : perm (psi x) =
     sP * perm x * sP⁻¹ := coe_psi x

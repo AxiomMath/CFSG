@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4S1Torus
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtN204Elem
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -12,46 +14,6 @@ open CFSG.GH74.Uniqueness.Bender
 open CFSG.LieType.BorelTits CFSG.Blueprint CFSG.LieType.Ree
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem sup_pCoreOf_eq_of_normal_of_isSimple {H N : Subgroup G}
-    (hsim : IsSimpleGroup (oTwoQuot ↥H)) (hNH : N ≤ H)
-    (hN : H ≤ Subgroup.normalizer (N : Set G)) (hNQ : ¬ N ≤ pCoreOf 2 H) :
-    N ⊔ pCoreOf 2 H = H := by
-  classical
-  let q : ↥H →* oTwoQuot ↥H := QuotientGroup.mk' (pCore 2 ↥H)
-  have hker : q.ker = (pCoreOf 2 H).subgroupOf H := by
-    rw [QuotientGroup.ker_mk', ← CFSG.openPCoreOf_subgroupOf 2 H]
-  have hNsub : (N.subgroupOf H).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer hNH).mpr hN
-  let Nbar : Subgroup (oTwoQuot ↥H) := (N.subgroupOf H).map q
-  have hNbarNorm : Nbar.Normal := hNsub.map q (QuotientGroup.mk'_surjective _)
-  have hNbarNe : Nbar ≠ ⊥ := by
-    intro hbot
-    apply hNQ
-    intro c hc
-    have hcNsub : (⟨c, hNH hc⟩ : ↥H) ∈ N.subgroupOf H := hc
-    have hq1 : q ⟨c, hNH hc⟩ = 1 := by
-      have hmem : q ⟨c, hNH hc⟩ ∈ Nbar := Subgroup.mem_map_of_mem q hcNsub
-      rw [hbot] at hmem
-      exact Subgroup.mem_bot.mp hmem
-    have hmemker : (⟨c, hNH hc⟩ : ↥H) ∈ q.ker := hq1
-    rw [hker] at hmemker
-    exact Subgroup.mem_subgroupOf.mp hmemker
-  have hNbarTop : Nbar = ⊤ :=
-    (hsim.eq_bot_or_eq_top_of_normal Nbar).resolve_left hNbarNe
-  refine le_antisymm (sup_le hNH (pCoreOf_le 2 H)) fun h hh => ?_
-  let hH : ↥H := ⟨h, hh⟩
-  have hqmem : q hH ∈ Nbar := by rw [hNbarTop]; exact Subgroup.mem_top _
-  obtain ⟨n, hnN, hnq⟩ := Subgroup.mem_map.mp hqmem
-  have hq1 : q (hH * n⁻¹) = 1 := by rw [map_mul, map_inv, hnq, mul_inv_cancel]
-  have hmemker : (hH * n⁻¹ : ↥H) ∈ q.ker := hq1
-  rw [hker] at hmemker
-  have hmemQ : h * (n : G)⁻¹ ∈ pCoreOf 2 H := Subgroup.mem_subgroupOf.mp hmemker
-  have heq : h = (h * (n : G)⁻¹) * (n : G) := by group
-  rw [heq]
-  exact (N ⊔ pCoreOf 2 H).mul_mem (Subgroup.mem_sup_right hmemQ)
-    (Subgroup.mem_sup_left (Subgroup.mem_subgroupOf.mp hnN))
 
 variable {L1 L2 S : Subgroup G} {a : ℕ}
 
@@ -81,11 +43,11 @@ theorem str83G4_mem_of_normal_left (hfr : Str83G4Frame L1 L2 S a)
   have hcore := str83G4_pCoreOf_sup_left hfr
   have hsup : N ⊔ Q1 L1 L2 S = L1 ⊔ S := by
     rw [← hcore]
-    exact sup_pCoreOf_eq_of_normal_of_isSimple (str83G4_isSimpleGroup_left hfr) hNH hN
+    exact sup_eq_of_normal_not_le_pCoreOf (str83G4_isSimpleGroup_left hfr) hNH hN
       (by rwa [hcore])
   have hQN : Q1 L1 L2 S ≤ Subgroup.normalizer (N : Set G) :=
     ((le_sup_right : Q1 L1 L2 S ≤ N ⊔ Q1 L1 L2 S).trans hsup.le).trans hN
-  exact N204.mem_of_odd_of_mem_sup (pCoreOf_isPGroup 2 (P1 L1 L2 S)) hQN (hsup.symm ▸ hg) hodd
+  exact odd_mem_of_sup (pCoreOf_isPGroup 2 (P1 L1 L2 S)) hQN (hsup.symm ▸ hg) hodd
 
 theorem str83G4_mem_of_normal_right (hfr : Str83G4Frame L1 L2 S a)
     {N : Subgroup G} (hNH : N ≤ L2 ⊔ S) (hN : L2 ⊔ S ≤ Subgroup.normalizer (N : Set G))
@@ -93,11 +55,11 @@ theorem str83G4_mem_of_normal_right (hfr : Str83G4Frame L1 L2 S a)
   have hcore := str83G4_pCoreOf_sup_right hfr
   have hsup : N ⊔ Q2 L1 L2 S = L2 ⊔ S := by
     rw [← hcore]
-    exact sup_pCoreOf_eq_of_normal_of_isSimple (str83G4_isSimpleGroup_right hfr) hNH hN
+    exact sup_eq_of_normal_not_le_pCoreOf (str83G4_isSimpleGroup_right hfr) hNH hN
       (by rwa [hcore])
   have hQN : Q2 L1 L2 S ≤ Subgroup.normalizer (N : Set G) :=
     ((le_sup_right : Q2 L1 L2 S ≤ N ⊔ Q2 L1 L2 S).trans hsup.le).trans hN
-  exact N204.mem_of_odd_of_mem_sup (pCoreOf_isPGroup 2 (P2 L1 L2 S)) hQN (hsup.symm ▸ hg) hodd
+  exact odd_mem_of_sup (pCoreOf_isPGroup 2 (P2 L1 L2 S)) hQN (hsup.symm ▸ hg) hodd
 
 theorem str83G4Data_D1_ne_bot (hfr : Str83G4Frame L1 L2 S a)
     (d : Str83G4Data L1 L2 S) : d.D1 ≠ ⊥ := by
@@ -138,7 +100,7 @@ theorem str83G4_oTwoUpper_sup_left (hfr : Str83G4Frame L1 L2 S a)
     (d : Str83G4Data L1 L2 S) : oTwoUpper (L1 ⊔ S) ⊔ Q1 L1 L2 S = L1 ⊔ S := by
   have hcore := str83G4_pCoreOf_sup_left hfr
   rw [← hcore]
-  refine sup_pCoreOf_eq_of_normal_of_isSimple (str83G4_isSimpleGroup_left hfr)
+  refine sup_eq_of_normal_not_le_pCoreOf (str83G4_isSimpleGroup_left hfr)
     (oTwoUpper_le _) (CFSG.Quasithin.le_normalizer_oTwoUpper _) ?_
   rw [hcore]
   intro hle
@@ -159,7 +121,7 @@ theorem str83G4_oTwoUpper_sup_right (hfr : Str83G4Frame L1 L2 S a)
     (d : Str83G4Data L1 L2 S) : oTwoUpper (L2 ⊔ S) ⊔ Q2 L1 L2 S = L2 ⊔ S := by
   have hcore := str83G4_pCoreOf_sup_right hfr
   rw [← hcore]
-  refine sup_pCoreOf_eq_of_normal_of_isSimple (str83G4_isSimpleGroup_right hfr)
+  refine sup_eq_of_normal_not_le_pCoreOf (str83G4_isSimpleGroup_right hfr)
     (oTwoUpper_le _) (CFSG.Quasithin.le_normalizer_oTwoUpper _) ?_
   rw [hcore]
   intro hle

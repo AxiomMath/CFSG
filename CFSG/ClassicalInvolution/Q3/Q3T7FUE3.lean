@@ -60,7 +60,7 @@ theorem isSubnormal_twImage (hΩ : HM MT Ω) {M : Subgroup G} {t : G}
   have hz' := isClassicalMember_of_twin hΩ hM hMt
   have h1 : IsSubnormal (M.subgroupOf (TwC t)) ⊤ :=
     (CFSG.ComponentClassification.LBalance.subnormal_subgroupOf_iff hMC).mpr hz'.subnormal
-  have h2 := CFSG.ComponentClassification.Components.chain_map (twMk t) h1
+  have h2 := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map (twMk t) h1
   rwa [Subgroup.map_top, MonoidHom.range_eq_top.mpr (twMk_surjective t)] at h2
 
 theorem mem_oddCore_of_coe_mem_oddCoreOf (hΩ : HM MT Ω) {M : Subgroup G} {t : G}
@@ -93,23 +93,6 @@ namespace Asc77
 open CFSG.ClassicalInvolution.Asc77
 open CFSG.Open CFSG.ClassicalInvolution.Generic
 variable {G : Type} [Group G] [Finite G]
-
-theorem exists_W_of_hypOmega {Ω : Set (Subgroup G)}
-    (hΩ : HM MT Ω) (S : Sylow 2 G) :
-    ∃ W ∈ WSet Ω, W ≤ (S : Subgroup G) ∧ ∀ s ∈ (S : Subgroup G), conjSub s W = W := by
-  obtain ⟨η, hη, hinv⟩ := (l6_9_proved G Ω hΩ S).1
-  have hS : ∀ U ∈ η, U ≤ (S : Subgroup G) := fun U hU => (hη.1 hU).2
-  have hle : ∀ t ∈ (S : Subgroup G), conjSub t (⨆ U ∈ η, U) ≤ ⨆ U ∈ η, U := by
-    intro t ht
-    rw [conjSub_iSup]
-    refine iSup_le fun U => ?_
-    rw [conjSub_iSup]
-    refine iSup_le fun hU => ?_
-    exact le_iSup₂_of_le (conjSub t U) (hinv t ht U hU) le_rfl
-  refine ⟨⨆ U ∈ η, U, ⟨η, ⟨S, hη, hinv⟩, rfl⟩, iSup₂_le hS, fun s hs => ?_⟩
-  apply le_antisymm (hle s hs)
-  have := conjSub_mono (n := s) (hle s⁻¹ ((S : Subgroup G).inv_mem hs))
-  rwa [conjSub_conjSub_inv] at this
 
 theorem E186Cent2.quot_odd {Ω : Set (Subgroup G)} (hΩ : HM MT Ω) {N : Subgroup G} [N.Normal]
     (hΩ' : HM MT (quotFamily Ω N))

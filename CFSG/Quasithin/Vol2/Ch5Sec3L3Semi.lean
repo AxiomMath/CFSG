@@ -661,7 +661,7 @@ theorem l3facts_six_of_three_le (h527 : Stmt5_2_7) (h531 : Stmt5_3_1)
     have hV₂L : pCoreOf 2 (oTwoUpper H) ≤ L := hV₂S.trans inf_le_right
     obtain ⟨τ, σ, hτ, hσ⟩ := C.exists_semilinear hLG hV₂L hxL hxV
     have hxZ : ∀ y ∈ sec53ZS T L, x * y * x⁻¹ ∈ sec53ZS T L := fun y hy =>
-      conj_mem_centerOf (hTN hxT) hy
+      F112R.St84.u4q_conj_mem_centerOf (hTN hxT) hy
     have hZ : (τ (0, 1)).1 = 0 := by
       have h1 : C.ι (τ (0, 1)) ∈ sec53ZS T L := by
         rw [hτ]

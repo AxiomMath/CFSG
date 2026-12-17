@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoAltDefs
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -75,11 +76,6 @@ theorem conj_mem_kleinFour (g : Perm (Fin 4)) {k : Perm (Fin 4)} (hk : k ∈ kle
   exact hle ⟨k, hk, rfl⟩
 
 variable {α : Type*} [DecidableEq α] (ι : Fin 4 ↪ α)
-
-omit [DecidableEq α] in
-theorem apply_apply_of_commute {φ ψ : Perm α} (h : Commute φ ψ) (x : α) :
-    φ (ψ x) = ψ (φ x) := by
-  rw [← Perm.mul_apply, h.eq, Perm.mul_apply]
 
 theorem exists_kleinFour_of_commute {φ : Perm α}
     (h1 : Commute φ (viaEmbeddingHom ι (swap 0 1 * swap 2 3)))

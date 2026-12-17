@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGDepAThreeDefs
 public import CFSG.LocalAnalysis.StandardType.GGTWPatE8
 public import CFSG.LocalAnalysis.StandardType.GGDepAPattern
+import CFSG.Mathlib.LinearAlgebra.Matrix.Cartan.Basic
 
 public section
 
@@ -12,28 +13,6 @@ open CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-private lemma lr7p_A_symm (n : ℕ) (i j : Fin n) : CartanMatrix.A n i j = CartanMatrix.A n j i := by
-  simp only [CartanMatrix.A, Matrix.of_apply]
-  by_cases hij : i = j
-  · subst hij; rfl
-  · rw [ite_eq_right hij, ite_eq_right (Ne.symm hij)]
-    by_cases h : (i.val + 1 = j.val ∨ j.val + 1 = i.val)
-    · rw [ite_eq_left h, ite_eq_left (h.elim Or.inr Or.inl)]
-    · rw [ite_eq_right h, ite_eq_right (fun hh => h (hh.elim Or.inr Or.inl))]
-
-private lemma lr7p_cartanA_eq_two {n : ℕ} {i j : Fin n}
-    (h : CartanMatrix.A n i j = 2) : i = j := by
-  by_contra hij
-  simp only [CartanMatrix.A, Matrix.of_apply, hij, ite_false] at h
-  split_ifs at h; omega
-
-private lemma lr7p_cartanA_mem (n : ℕ) (i j : Fin n) :
-    CartanMatrix.A n i j = 2 ∨ CartanMatrix.A n i j = -1 ∨ CartanMatrix.A n i j = 0 := by
-  by_cases hij : i = j
-  · subst hij; exact Or.inl (by simp [CartanMatrix.A])
-  · simp only [CartanMatrix.A, Matrix.of_apply, hij, ite_false]
-    split_ifs <;> omega
-
 private lemma lr7p_intCartan_off {Γ : Type*} {M : CoxeterMatrix Γ}
     {C : Matrix Γ Γ ℤ}
     (hC : GGIntCartan M C) {i j : Γ} (hij : i ≠ j) :
@@ -42,10 +21,10 @@ private lemma lr7p_intCartan_off {Γ : Type*} {M : CoxeterMatrix Γ}
     ⟨-, h1, h2, h3⟩ | ⟨-, h1, h2, h3⟩
   · exact Or.inl h1
   · exact Or.inr (Or.inl h1)
-  · rcases l05nDP4_neg_pair_of_mul (Or.inl rfl) h2 h3 h1 with ⟨ha, -⟩ | ⟨ha, -⟩
+  · rcases CFSG.StandardType.int_neg_pair_of_mul_eq (Or.inl rfl) h2 h3 h1 with ⟨ha, -⟩ | ⟨ha, -⟩
     · exact Or.inr (Or.inl ha)
     · exact Or.inr (Or.inr (Or.inl ha))
-  · rcases l05nDP4_neg_pair_of_mul (Or.inr rfl) h2 h3 h1 with ⟨ha, -⟩ | ⟨ha, -⟩
+  · rcases CFSG.StandardType.int_neg_pair_of_mul_eq (Or.inr rfl) h2 h3 h1 with ⟨ha, -⟩ | ⟨ha, -⟩
     · exact Or.inr (Or.inl ha)
     · exact Or.inr (Or.inr (Or.inr ha))
 
@@ -59,10 +38,10 @@ private lemma lr7p_no_neg_three {Γ : Type*} {M : CoxeterMatrix Γ}
     ⟨-, h1, h2, h3'⟩ | ⟨-, h1, h2, h3'⟩
   · omega
   · omega
-  · rcases l05nDP4_neg_pair_of_mul (Or.inl rfl) h2 h3' h1 with ⟨ha, -⟩ | ⟨ha, -⟩
+  · rcases CFSG.StandardType.int_neg_pair_of_mul_eq (Or.inl rfl) h2 h3' h1 with ⟨ha, -⟩ | ⟨ha, -⟩
     · omega
     · omega
-  · rcases l05nDP4_neg_pair_of_mul (Or.inr rfl) h2 h3' h1 with ⟨ha, hb⟩ | ⟨ha, hb⟩
+  · rcases CFSG.StandardType.int_neg_pair_of_mul_eq (Or.inr rfl) h2 h3' h1 with ⟨ha, hb⟩ | ⟨ha, hb⟩
     · omega
     · rw [h3, hb] at hsym
       exact absurd hsym (by decide)
@@ -199,7 +178,7 @@ private theorem lr7p_pattern_abs {L : ℕ} (hL : L = 4 ∨ L = 7)
       · exact h
       · exact absurd h (by norm_num)
       · exact absurd h (by norm_num)
-    rcases l05nDP4_neg_pair_of_mul (Or.inl rfl) hprod.2.1 hprod.2.2 hprod.1 with
+    rcases CFSG.StandardType.int_neg_pair_of_mul_eq (Or.inl rfl) hprod.2.1 hprod.2.2 hprod.1 with
       ⟨hm1, hn2⟩ | ⟨hm2, hn1⟩
     · refine ⟨k, -1, -2, Or.inl ⟨hend, Or.inr (Or.inl ⟨rfl, rfl⟩)⟩, ?_⟩
       intro i
@@ -351,15 +330,15 @@ theorem ggDepAThree_pattern {N : ℕ} (hN : N = 6 ∨ N = 9) {Λ : Type} [Fintyp
           (CK (some (posEquiv j)) (some (posEquiv i)) : ZMod 3) := by
         rw [hJ (posEquiv i) (posEquiv j), hJ (posEquiv j) (posEquiv i)]
         rw [hemb_c0 i, hemb_c0 j]
-        rw [lr7p_A_symm (N - 1) (emb i) (emb j)]
+        rw [cartanA_symm (N - 1) (emb i) (emb j)]
       refine lr7p_cast ?_ ?_ hmod ?_ ?_
       · exact lr7p_intCartan_off hCK (fun h => hne (Option.some.inj h))
-      · rcases lr7p_cartanA_mem (N - 2) i j with h | h | h
+      · rcases l05nDP4_cartanA_mem (N - 2) i j with h | h | h
         · exact Or.inl h
         · exact Or.inr (Or.inr h)
         · exact Or.inr (Or.inl h)
       · intro hb2
-        exact absurd (lr7p_cartanA_eq_two hb2) hij
+        exact absurd (l05nDP4_cartanA_eq_two hb2) hij
       · exact lr7p_no_neg_three hCK hsym (fun h => hne (Option.some.inj h))
   have hL4 : N - 2 = 4 ∨ N - 2 = 7 := by rcases hN with rfl | rfl <;> norm_num
   obtain ⟨k, m, n, hpat, hrow⟩ := lr7p_pattern_abs (L := N - 2) hL4 hM₀ hC₀ hJ₀

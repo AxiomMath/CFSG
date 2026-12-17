@@ -208,9 +208,9 @@ theorem TwoCell.gen (h : TwoCell U H n P) (hU : IsSylowTwoOf U ⊤)
     (hBP : H ⊔ U ≤ P)
     (hatom : ∀ Q : Subgroup S, H ⊔ U ≤ Q → Q ≤ P → Q = H ⊔ U ∨ Q = P) :
     P ≤ (H ⊔ U) ⊔ pElementSubgroup 2 P := by
-  have hUp : U ≤ pElementSubgroup 2 P := le_pElementSubgroup_of_isPGroup h.hUP hU.2.1
+  have hUp : U ≤ pElementSubgroup 2 P := GN516.Indep.le_pElementSubgroup_two_of_isPGroup h.hUP hU.2.1
   have hU'' : U.map (MulAut.conj n).toMonoidHom ≤ pElementSubgroup 2 P := by
-    refine le_pElementSubgroup_of_isPGroup ?_ (hU.2.1.map _)
+    refine GN516.Indep.le_pElementSubgroup_two_of_isPGroup ?_ (hU.2.1.map _)
     rintro _ ⟨u, hu, rfl⟩
     exact P.mul_mem (P.mul_mem hnP (h.hUP hu)) (P.inv_mem hnP)
   rcases hatom ((H ⊔ U) ⊔ pElementSubgroup 2 P) le_sup_left

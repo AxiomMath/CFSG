@@ -43,7 +43,7 @@ theorem exists_E27_of_three_le_twoLocalPrimeRank {G : Type} [Group G] [Finite G]
     exact Nat.pow_dvd_pow 3 h3
   obtain ⟨E₀, hE₀⟩ := Sylow.exists_subgroup_card_pow_prime 3 (G := E) hdvd
   refine ⟨E₀.map E.subtype, P, ?_, ?_, hP2, hP, ?_⟩
-  · exact CFSG.LocalAnalysis.GLTheoremA.isElemAbelian_mono hE (Subgroup.map_subtype_le E₀)
+  · exact GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hE (Subgroup.map_subtype_le E₀)
   · rw [Subgroup.card_map_of_injective E.subtype_injective, hE₀]
   · intro x hx
     obtain ⟨y, -, rfl⟩ := Subgroup.mem_map.1 hx

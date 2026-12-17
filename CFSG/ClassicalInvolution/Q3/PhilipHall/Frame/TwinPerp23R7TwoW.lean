@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp23Defs
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpPf5Std
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S7F0
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -23,8 +24,6 @@ variable {G : Type} [Group G]
 
 private theorem q8_cent : ∀ g p : QuaternionGroup 2, p * p ≠ 1 → g * p = p * g →
     g = 1 ∨ g = p * p ∨ g = p ∨ g = p⁻¹ := by decide +kernel
-
-private theorem q8_four : ∀ p : QuaternionGroup 2, p * p * (p * p) = 1 := by decide
 
 private theorem q8_inv_conj : ∀ p : QuaternionGroup 2, p * p ≠ 1 → ∃ g, g * p * g⁻¹ = p⁻¹ := by
   decide +kernel
@@ -48,7 +47,7 @@ theorem eq_of_commute_of_q8 {R : Subgroup G} (e : ↥R ≃* QuaternionGroup 2) {
 
 theorem sq_sq_eq_one_of_q8 {R : Subgroup G} (e : ↥R ≃* QuaternionGroup 2) {x : G} (hx : x ∈ R) :
     x * x * (x * x) = 1 := by
-  have h := q8_four (e ⟨x, hx⟩)
+  have h := q8_fourth (e ⟨x, hx⟩)
   rw [← map_mul, ← map_mul, ← map_one e] at h
   simpa using congrArg Subtype.val (e.injective h)
 
@@ -69,7 +68,7 @@ theorem eq_mul_or_eq_inv_mul_of_q8 {R₁ R₂ : Subgroup G} (e₁ : ↥R₁ ≃*
     (hx2 : x * x ≠ 1) (hxy : x * x = y * y) (ha : a ∈ R₁ ⊔ R₂) (hax : a * x = x * a)
     (hay : a * y = y * a) (ha2 : a * a = 1) (ha1 : a ≠ 1) (hat : a ≠ x * x) :
     a = x * y ∨ a = x⁻¹ * y := by
-  obtain ⟨r₁, hr₁, r₂, hr₂, rfl⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hc ha
+  obtain ⟨r₁, hr₁, r₂, hr₂, rfl⟩ := ModelFacts.TG3.mem_sup_of_commutes hc ha
   have ht : x * x * (x * x) = 1 := sq_sq_eq_one_of_q8 e₁ hx
   have hti : (x * x)⁻¹ = x * x := inv_eq_of_mul_eq_one_right ht
   have hy2 : y * y ≠ 1 := hxy ▸ hx2
@@ -163,7 +162,7 @@ theorem eq_mul_or_eq_inv_mul_of_twins (hΩ : HypOmegaGen Ω) {L L' : Subgroup G}
     Hat2A7S.T7X.isSylow2In_sup_of_twin hΩ hLΩ hL'Ω hne hzL hzL' hR₁ hR₂ hc
   have hQ2 : IsPGroup 2 ↥(R₁ ⊔ R₂) := hQ.2.1
   obtain ⟨V, hV, hBV⟩ := IsSylow2In.exists_ge hB2 hBM
-  obtain ⟨m, hmM, hmV⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hV hQ
+  obtain ⟨m, hmM, hmV⟩ := Thompson.exists_conj_of_isSylow2In hV hQ
   have hmQ : ∀ {w : G}, w ∈ B → m * w * m⁻¹ ∈ R₁ ⊔ R₂ := fun hw => by
     rw [← hmV]; exact conj_mem_conjSub (hBV hw)
   have hmt : m * t * m⁻¹ = t := by
@@ -180,8 +179,8 @@ theorem eq_mul_or_eq_inv_mul_of_twins (hΩ : HypOmegaGen Ω) {L L' : Subgroup G}
   have hy' : m * y * m⁻¹ ∈ R₂ := by
     rw [← h2]
     exact ⟨hmQ hyB, (Subgroup.mem_normalizer_iff.1 (hMNL' hmM) y).1 (hR₂.1 hy)⟩
-  have hxx : x * x = t := TwinPerp.sq_eq_of_orderOf_four hzL (hR₁.1 hx) ox
-  have hyy : y * y = t := TwinPerp.sq_eq_of_orderOf_four hzL' (hR₂.1 hy) oy
+  have hxx : x * x = t := U4.mul_self_eq_of_orderOf_four hzL (hR₁.1 hx) ox
+  have hyy : y * y = t := U4.mul_self_eq_of_orderOf_four hzL' (hR₂.1 hy) oy
   have hconj : ∀ p q : G, (m * p * m⁻¹) * (m * q * m⁻¹) = m * (p * q) * m⁻¹ := fun p q => by group
   have hinj : ∀ p q : G, m * p * m⁻¹ = m * q * m⁻¹ → p = q := fun p q h => by simpa using h
   have hx'x' : m * x * m⁻¹ * (m * x * m⁻¹) = t := by rw [hconj, hxx, hmt]
@@ -282,7 +281,7 @@ theorem p23WProd_of_wTrans (hT : P23WTrans n) : P23WProd n := by
   rcases hcore with h | h
   · exact ⟨c, hct, h⟩
   · have hx2 : x * x ≠ 1 := by
-      rw [TwinPerp.sq_eq_of_orderOf_four hzL (hR₁.1 hx) ox]; exact hzL.ne_one
+      rw [U4.mul_self_eq_of_orderOf_four hzL (hR₁.1 hx) ox]; exact hzL.ne_one
     obtain ⟨r, hr, hrx⟩ := exists_conj_inv_of_q8 e₁ hx hx2
     have hrt : r ∈ Subgroup.centralizer ({t} : Set Y) :=
       Subgroup.mem_centralizer_singleton_iff.mpr (hzL.commute_of_mem (hR₁.1 hr)).symm

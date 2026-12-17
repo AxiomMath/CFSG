@@ -4,6 +4,7 @@ module
 public import Certificates.Kernel.Parrott946.Checks
 public import Certificates.Kernel.A45Cls.Kit
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallPSp43Model
+import CFSG.Certificates.Kernel.Spor.RawAgree
 
 set_option maxRecDepth 400000
 
@@ -28,7 +29,7 @@ theorem word_mem {ng : ℕ} {G : ℕ → ℕ} {ws : List (List ℕ)}
   have hp := wordK_prep (n := 45) (w := 6) (by norm_num) (by norm_num) (G := KA.G) (g := gA')
     ws[j] fun k hk => prep_gA k (by have := hl k hk; omega)
   rw [← he] at hp
-  rw [List.getD_eq_getElem _ _ hj, prep_eq hg hp]
+  rw [List.getD_eq_getElem _ _ hj, Suz27216.suzPrep_eq hg hp]
   refine ⟨rfl, list_prod_mem fun y hy => ?_⟩
   obtain ⟨k, hk, rfl⟩ := List.mem_map.1 hy
   exact hS k (hl k hk)

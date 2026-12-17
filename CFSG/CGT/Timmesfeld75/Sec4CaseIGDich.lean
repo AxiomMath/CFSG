@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Goldschmidt.Basic
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -23,11 +24,6 @@ open CFSG CFSG.Open CFSG.Goldschmidt
 
 section OddCore
 
-theorem odd_card_goldschmidtOddCore (H : Type*) [Group H] [Finite H] :
-    Odd (Nat.card (goldschmidtOddCore H)) := by
-  rw [goldschmidtOddCore_eq_pPrimeCore]
-  exact Nat.coprime_two_left.1 (pPrimeCore_coprime_card (p := 2) (G := H))
-
 variable {K : Type} [Group K] [Finite K]
 
 theorem odd_card_oddCoreOf (M : Subgroup K) : Odd (Nat.card (oddCoreOf M)) := by
@@ -43,7 +39,7 @@ theorem oddCoreOf_normal {M : Subgroup K} (hM : M.Normal) : (oddCoreOf M).Normal
   refine ⟨fun x hx k => ?_⟩
   obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.1 hx
   have hchar : (goldschmidtOddCore ↥M).Characteristic := by
-    rw [goldschmidtOddCore_eq_pPrimeCore]
+    rw [EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local]
     infer_instance
   let φ : MulAut ↥M := MulAut.conjNormal k
   have hmem : y ∈ (goldschmidtOddCore ↥M).comap φ.toMonoidHom := by
@@ -57,17 +53,6 @@ end OddCore
 section Dichotomy
 
 variable {K : Type} [Group K] [Finite K]
-
-omit [Finite K] in
-theorem exists_pow_two_pow_eq_one_of_mem_sylow (S : Sylow 2 K) {x : K}
-    (hx : x ∈ (S : Subgroup K)) : ∃ j : ℕ, x ^ (2 ^ j) = 1 := by
-  obtain ⟨j, hj⟩ := (IsPGroup.iff_orderOf.1 S.isPGroup) ⟨x, hx⟩
-  refine ⟨j, ?_⟩
-  have h : orderOf x = 2 ^ j := by
-    rw [← Subgroup.orderOf_mk x hx]
-    exact hj
-  rw [← h]
-  exact pow_orderOf_eq_one x
 
 omit [Finite K] in
 theorem pow_two_pow_eq_one_of_le {x : K} {j e : ℕ} (h : x ^ (2 ^ j) = 1) (hje : j ≤ e) :
@@ -104,8 +89,8 @@ theorem normal_of_goldschmidt_of_no_layer (hG : Goldschmidt1974) (S : Sylow 2 K)
   have hnO : n ∈ oddCoreOf M := ⟨_, hn, by simp [hndef]⟩
   have hcomm : Commute (a : K) n := hcent n hnO (a : K) a.2
   have hy : k * x * k⁻¹ = (a : K) * n := by rw [hndef]; group
-  obtain ⟨j, hj⟩ := exists_pow_two_pow_eq_one_of_mem_sylow S (hAS hx)
-  obtain ⟨i, hi⟩ := exists_pow_two_pow_eq_one_of_mem_sylow S (hAS haA')
+  obtain ⟨j, hj⟩ := exists_pow_eq_one_of_mem_sylow S (hAS hx)
+  obtain ⟨i, hi⟩ := exists_pow_eq_one_of_mem_sylow S (hAS haA')
   have hxe : x ^ (2 ^ (i + j)) = 1 := pow_two_pow_eq_one_of_le hj (Nat.le_add_left j i)
   have hae' : (a : K) ^ (2 ^ (i + j)) = 1 := pow_two_pow_eq_one_of_le hi (Nat.le_add_right i j)
   have hye : (k * x * k⁻¹) ^ (2 ^ (i + j)) = 1 := by rw [conj_pow, hxe]; group

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF81P51
+import CFSG.Mathlib.MeasureTheory.Constructions.Cylinders
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
@@ -94,7 +95,7 @@ theorem conjLines_iff {b : G} {L B : Subgroup G}
     rintro v ⟨g, hg, rfl⟩
     obtain ⟨t, ht, htT⟩ := hyp.t0
     refine ⟨g * t, Γ.mul_mem hg ht, ?_⟩
-    rw [Units.val_mul, ← Matrix.mulVec_mulVec, htT, T0_e0, Matrix.mulVec_neg]
+    rw [Units.val_mul, ← Matrix.mulVec_mulVec, htT, Certificates.Kernel.C899051.T0_e0, Matrix.mulVec_neg]
   have hlines : {D | ∃ n ∈ Nor B, conjBy n (Subgroup.zpowers b) = D} = Lv β '' Om Γ := by
     ext D
     constructor
@@ -120,8 +121,8 @@ theorem conjLines_iff {b : G} {L B : Subgroup G}
     have himg : Lv β '' Om Γ = Lv β '' (Om Γ ∩ {v | pos v = true}) := by
       apply le_antisymm
       · rintro _ ⟨v, hv, rfl⟩
-        have hn := mem_nonzeroL _ (ne_zero_of_mem_Om hv)
-        rcases pos_or v hn with hp | hp
+        have hn := Certificates.Kernel.C899051.mem_nonzeroL _ (ne_zero_of_mem_Om hv)
+        rcases Certificates.Kernel.C899051.pos_or v hn with hp | hp
         · exact ⟨v, ⟨hv, hp⟩, rfl⟩
         · exact ⟨-v, ⟨homneg v hv, hp⟩, Lv_neg β v⟩
       · exact Set.image_mono Set.inter_subset_left
@@ -130,7 +131,7 @@ theorem conjLines_iff {b : G} {L B : Subgroup G}
       rcases Lv_eq β (ne_zero_of_mem_Om hw) hvw with h | h
       · exact h.symm
       · exfalso
-        exact not_pos_and v (mem_nonzeroL _ (ne_zero_of_mem_Om hv)) ⟨hpv, h ▸ hpw⟩
+        exact Certificates.Kernel.C899051.not_pos_and v (Certificates.Kernel.C899051.mem_nonzeroL _ (ne_zero_of_mem_Om hv)) ⟨hpv, h ▸ hpw⟩
     rw [himg, hinj.ncard_image, lineCount]
     have : Om Γ ∩ {v | pos v = true} =
         ↑((nonzeroL.filter fun v => (cfgOf Γ).1 (tab v).1 && pos v).toFinset) := by
@@ -141,9 +142,9 @@ theorem conjLines_iff {b : G} {L B : Subgroup G}
     rw [this, Set.ncard_coe_finset]
   have hm : (cfgOf Γ).1 = mD ∨ (cfgOf Γ).1 = mE := by
     rcases cfgOf_good hyp with h | ⟨h, -⟩ | ⟨h, -⟩ | h | h
-    · rw [h, lineCount_mA] at hncard; rcases hbad with h' | h' <;> omega
-    · rw [h, lineCount_mB] at hncard; rcases hbad with h' | h' <;> omega
-    · rw [h, lineCount_mC] at hncard; rcases hbad with h' | h' <;> omega
+    · rw [h, Certificates.Kernel.C899051.lineCount_mA] at hncard; rcases hbad with h' | h' <;> omega
+    · rw [h, Certificates.Kernel.C899051.lineCount_mB] at hncard; rcases hbad with h' | h' <;> omega
+    · rw [h, Certificates.Kernel.C899051.lineCount_mC] at hncard; rcases hbad with h' | h' <;> omega
     · exact Or.inl h
     · exact Or.inr h
   refine ⟨(cfgOf Γ).1, hm, fun v hv => ?_⟩
@@ -157,7 +158,7 @@ theorem conjLines_iff {b : G} {L B : Subgroup G}
       rw [show -w = v by rw [h, neg_neg]] at this
       exact this.2
   · intro h
-    exact ⟨v, (om_iff hyp v).2 ⟨mem_nonzeroL v hv, h⟩, rfl⟩
+    exact ⟨v, (om_iff hyp v).2 ⟨Certificates.Kernel.C899051.mem_nonzeroL v hv, h⟩, rfl⟩
 
 section Coord
 
@@ -303,13 +304,6 @@ theorem wt3_pos : ∀ x0 x1 x2 : ZMod 3, ![x0, x1, x2] ≠ 0 →
 
 theorem hypW_mem : ∀ i : Fin 13, 1 ≤ hypW i ∧ hypW i ≤ 3 := by decide
 
-theorem vec3_eta (x : Fin 3 → ZMod 3) : x = ![x 0, x 1, x 2] := by
-  ext j; fin_cases j <;> rfl
-
-omit [Finite G] in
-theorem conjBy_zp (g y : G) : conjBy g (Subgroup.zpowers y) = Subgroup.zpowers (g * y * g⁻¹) := by
-  rw [conjBy, MonoidHom.map_zpowers]; rfl
-
 omit [Finite G] in
 theorem conjBy_conjBy' (g h : G) (H : Subgroup G) : conjBy g (conjBy h H) = conjBy (g * h) H := by
   rw [conjBy, conjBy, conjBy, Subgroup.map_map]
@@ -439,11 +433,11 @@ theorem geom {b : G} {L B : Subgroup G} {b₁ b₂ b₃ : G}
     have h2 := (hzero _ _ h1).2 (by ext j; fin_cases j <;> rfl)
     exact hypA_ne i t h2
   have hKA := KA_eq m hmL i t
-  have hKL := KL_eq m hmL s hs0 (x 0) (x 1) (x 2) (by rwa [← vec3_eta])
-  rw [← vec3_eta] at hKL
+  have hKL := KL_eq m hmL s hs0 (x 0) (x 1) (x 2) (by rwa [← eq_vec_three])
+  rw [← eq_vec_three] at hKL
   have hwi := hypW_mem i
-  have hwx := wt3_pos (x 0) (x 1) (x 2) (by rwa [← vec3_eta])
-  rw [← vec3_eta] at hwx
+  have hwx := wt3_pos (x 0) (x 1) (x 2) (by rwa [← eq_vec_three])
+  rw [← eq_vec_three] at hwx
   have hzB : n⁻¹ * ε3 b₁ b₂ b₃ (hypZ i) * n⁻¹⁻¹ ∈ B := by
     have : ε3 b₁ b₂ b₃ (hypZ i) ∈ B := by rw [← ε4_emb b]; exact ε4_mem hcl _
     exact (Subgroup.mem_normalizer_iff.mp hg _).mp this

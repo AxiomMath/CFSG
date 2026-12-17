@@ -38,7 +38,7 @@ theorem le_of_le_of_trans {G : Type} [Group G] [Finite G] (hA7 : Step163A7) {A :
     have hLy : Le.map (MulAut.conj y).toMonoidHom = La :=
       map_conj_eq_of_zpowers (sec15R_of_point he' ha hLa) he'.zpowers_mem_omegaA he'.mem_lA
         (Subgroup.mem_inf.mp hy).2 hay
-    rw [← hLy, ← Late.map_conj_eq_of_mem_normalizer
+    rw [← hLy, ← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28
       (Subgroup.le_normalizer (Subgroup.mem_inf.mp hy).1)]
     exact Subgroup.map_mono hLeY
 

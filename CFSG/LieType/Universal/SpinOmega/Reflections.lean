@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.Derived
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -9,18 +10,6 @@ namespace CFSG.LieType.Universal.Spin
 open QuadraticMap CFSG.ClassicalGroups.Orthogonal
 
 variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
-
-theorem reflect_smul_of_ne_zero {t : K} (ht : t ≠ 0) (v : V) :
-    reflect Q (t • v) = reflect Q v := by
-  by_cases hv : Q v = 0
-  · rw [reflect_of_map_eq_zero hv, reflect_of_map_eq_zero (by rw [map_smul_eq_sq, hv, mul_zero])]
-  · have htv : Q (t • v) ≠ 0 := by
-      rw [map_smul_eq_sq]
-      exact mul_ne_zero (pow_ne_zero 2 ht) hv
-    refine LinearEquiv.ext fun x => ?_
-    rw [reflect_apply htv, reflect_apply hv, map_smul_eq_sq, polar_smul_left_eq, smul_smul]
-    congr 2
-    field_simp
 
 section Elementary
 
@@ -45,7 +34,7 @@ theorem reflect_mul_reflect_mem_of_eq_sq_mul {a b : V} (hb : Q b ≠ 0) {t : K} 
   have := conj_mem_elementaryGroup (reflect_mem_orthogonalGroup Q a) hg
   rwa [reflect_inv] at this
 
-private theorem map_hyp (P : HypPair Q) (c : K) : Q (P.e + c • P.f) = c := by
+public theorem map_hyp (P : HypPair Q) (c : K) : Q (P.e + c • P.f) = c := by
   rw [QuadraticMap.map_add Q, map_smul_eq_sq, polar_smul_right_eq, P.Q_e, P.Q_f, P.polar_ef]
   ring
 

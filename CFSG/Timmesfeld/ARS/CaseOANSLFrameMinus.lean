@@ -2,6 +2,7 @@ module
 
 public import CFSG.Timmesfeld.ARS.CaseOANSLFrameC
 public import CFSG.Timmesfeld.RankTwo.LevisMinusNFrame
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -742,32 +743,32 @@ theorem FrameHypM.weyl0j (j : Fin (m + 4 - 1)) {γ : Fin (m + 4 + 2 - 1) → ℤ
     · rw [r00, H.v_d0, H.v_nd0, oaNM_zero]
       exact conj_pmat ρ₀ _ (by decide) (by decide) (by decide) x
     · rw [reflectionB_far hj0, H.v_d0]
-      exact conj_of_commute' (H.commute_oaNM_up_ρ₀ j _)
+      exact twDec_conj_eq_of_commute (H.commute_oaNM_up_ρ₀ j _)
   · refine ⟨fun _ x => ?_, fun hS => absurd (minusLong_neg' hd0) hS.not_long⟩
     rcases hk with rfl | rfl
     · rw [map_neg, r00, neg_neg, H.v_nd0, H.v_d0, oaNM_zero]
       exact conj_pmat ρ₀ _ (by decide) (by decide) (by decide) x
     · rw [map_neg, reflectionB_far hj0, H.v_nd0]
-      exact conj_of_commute' (H.commute_oaNM_up_ρ₀ j _)
+      exact twDec_conj_eq_of_commute (H.commute_oaNM_up_ρ₀ j _)
   · refine ⟨fun hL x => ?_, fun hS p => ?_⟩
     · rcases hk with rfl | rfl
       · rw [reflectionB_far h0j, oaNM_zero, oaPsiL_up]
-        exact conj_of_commute' (H.V _ _)
+        exact twDec_conj_eq_of_commute (H.V _ _)
       · exact oaNM_conj_lastL hirr Θ φ₀ φ₁ ρ₀ ρ₁ hL (single_upB_zero j) (single_upB_one j) j x
     · rcases hk with rfl | rfl
       · rw [reflectionB_far h0j, oaNM_zero, ite_eq_right (show ¬ (0 + 2 = m + 4 + 2) by omega),
           oaPsiS_up]
-        exact conj_of_commute' (H.V _ _)
+        exact twDec_conj_eq_of_commute (H.V _ _)
       · exact oaNM_conj_lastS hirr Θ ρ₀ ρ₁ hS (single_upB_zero j) (single_upB_one j) j p
   · refine ⟨fun hL x => ?_, fun hS p => ?_⟩
     · rcases hk with rfl | rfl
       · rw [map_neg, reflectionB_far h0j, oaNM_zero, oaPsiL_neg_up]
-        exact conj_of_commute' (H.V _ _)
+        exact twDec_conj_eq_of_commute (H.V _ _)
       · exact oaNM_conj_lastL hirr Θ φ₀ φ₁ ρ₀ ρ₁ hL (by simp) (by simp) j x
     · rcases hk with rfl | rfl
       · rw [map_neg, reflectionB_far h0j, oaNM_zero,
           ite_eq_right (show ¬ (0 + 2 = m + 4 + 2) by omega), oaPsiS_neg_up]
-        exact conj_of_commute' (H.V _ _)
+        exact twDec_conj_eq_of_commute (H.V _ _)
       · exact oaNM_conj_lastS hirr Θ ρ₀ ρ₁ hS (by simp) (by simp) j p
 
 theorem FrameHypM.weyl1j (j : Fin (m + 4 - 1)) (hj : j.val ≠ 0) {γ : Fin (m + 4 + 2 - 1) → ℤ}
@@ -811,32 +812,32 @@ theorem FrameHypM.weyl1j (j : Fin (m + 4 - 1)) (hj : j.val ≠ 0) {γ : Fin (m +
     · rw [r11, H.v_d1, H.v_nd1, oaNM_one]
       exact conj_pmat ρ₁ _ (by decide) (by decide) (by decide) x
     · rw [reflectionB_far hj1, H.v_d1]
-      exact conj_of_commute' (H.commute_oaNM_up_ρ₁ j hj _)
+      exact twDec_conj_eq_of_commute (H.commute_oaNM_up_ρ₁ j hj _)
   · refine ⟨fun _ x => ?_, fun hS => absurd (minusLong_neg' hd1) hS.not_long⟩
     rcases hk with rfl | rfl
     · rw [map_neg, r11, neg_neg, H.v_nd1, H.v_d1, oaNM_one]
       exact conj_pmat ρ₁ _ (by decide) (by decide) (by decide) x
     · rw [map_neg, reflectionB_far hj1, H.v_nd1]
-      exact conj_of_commute' (H.commute_oaNM_up_ρ₁ j hj _)
+      exact twDec_conj_eq_of_commute (H.commute_oaNM_up_ρ₁ j hj _)
   · refine ⟨fun hL x => ?_, fun hS p => ?_⟩
     · rcases hk with rfl | rfl
       · rw [reflectionB_far h1j, oaNM_one, oaPsiL_up]
-        exact conj_of_commute' (hsup _ (Or.inl (minusXL_mem hirr (hJL hL) x)) _)
+        exact twDec_conj_eq_of_commute (hsup _ (Or.inl (minusXL_mem hirr (hJL hL) x)) _)
       · exact oaNM_conj_lastL hirr Θ φ₀ φ₁ ρ₀ ρ₁ hL (single_upB_zero j) (single_upB_one j) j x
     · rcases hk with rfl | rfl
       · rw [reflectionB_far h1j, oaNM_one, ite_eq_right (show ¬ (1 + 2 = m + 4 + 2) by omega),
           oaPsiS_up]
-        exact conj_of_commute' (hsup _ (Or.inl (minusXS_mem hirr (hJS hS) p)) _)
+        exact twDec_conj_eq_of_commute (hsup _ (Or.inl (minusXS_mem hirr (hJS hS) p)) _)
       · exact oaNM_conj_lastS hirr Θ ρ₀ ρ₁ hS (single_upB_zero j) (single_upB_one j) j p
   · refine ⟨fun hL x => ?_, fun hS p => ?_⟩
     · rcases hk with rfl | rfl
       · rw [map_neg, reflectionB_far h1j, oaNM_one, oaPsiL_neg_up]
-        exact conj_of_commute' (hsup _ (Or.inr (minusXL_mem hirr (hJL' hL) x)) _)
+        exact twDec_conj_eq_of_commute (hsup _ (Or.inr (minusXL_mem hirr (hJL' hL) x)) _)
       · exact oaNM_conj_lastL hirr Θ φ₀ φ₁ ρ₀ ρ₁ hL (by simp) (by simp) j x
     · rcases hk with rfl | rfl
       · rw [map_neg, reflectionB_far h1j, oaNM_one,
           ite_eq_right (show ¬ (1 + 2 = m + 4 + 2) by omega), oaPsiS_neg_up]
-        exact conj_of_commute' (hsup _ (Or.inr (minusXS_mem hirr (hJS' hS) p)) _)
+        exact twDec_conj_eq_of_commute (hsup _ (Or.inr (minusXS_mem hirr (hJS' hS) p)) _)
       · exact oaNM_conj_lastS hirr Θ ρ₀ ρ₁ hS (by simp) (by simp) j p
 
 theorem FrameHypM.weyl (i j : Fin (m + 4 + 2 - 1)) (hij : i.val < j.val) :

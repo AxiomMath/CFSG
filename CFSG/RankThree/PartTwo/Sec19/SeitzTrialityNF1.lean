@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec19.SeitzTrialityModel
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -59,24 +61,6 @@ theorem mem_of_cube_eq_one_cyclic {G : Type} [Group G] [Finite G] [IsCyclic G] (
     Finset.mem_filter.2 ⟨Finset.mem_univ _, hψ⟩
   rw [← heq] at hmem
   simpa using hmem
-
-theorem nf1_pow_apply {X : Type} [Field X] (σ : X ≃+* X) (q : ℕ) (hq : ∀ c : X, σ c = c ^ q)
-    (k : ℕ) (c : X) : (σ ^ k) c = c ^ (q ^ k) := by
-  induction k with
-  | zero => simp
-  | succ k ih =>
-    rw [show σ ^ (k + 1) = σ * σ ^ k from pow_succ' σ k]
-    show σ ((σ ^ k) c) = c ^ (q ^ (k + 1))
-    rw [ih, map_pow, hq, ← pow_mul, pow_succ, mul_comm (q ^ k) q]
-
-theorem nf1_sigma_pow_three {X : Type} [Field X] [Finite X] (σ : X ≃+* X) (n : ℕ)
-    (hX : Nat.card X = (2 ^ n) ^ 3) (hσ : ∀ c : X, σ c = c ^ (2 ^ n)) : σ ^ 3 = 1 := by
-  classical
-  have := Fintype.ofFinite X
-  refine RingEquiv.ext fun c => ?_
-  show (σ ^ 3) c = c
-  rw [nf1_pow_apply σ (2 ^ n) hσ 3 c, ← hX, Nat.card_eq_fintype_card]
-  exact FiniteField.pow_card c
 
 theorem nf1_lt_pow_three {q : ℕ} (hq : 2 ≤ q) : q < q ^ 3 := by
   have h2 : 2 * 2 ≤ q * q := Nat.mul_le_mul hq hq
@@ -159,18 +143,6 @@ theorem nf1_closure_pair_eq {G : Type} [Group G] (E : Subgroup G) [Finite E]
     · exact hieq
   exact (Subgroup.eq_of_le_of_card_ge hle (hE.trans hcl.symm).le).symm
 
-theorem nf1_conj_injective {H : Type*} [Group H] (hZ : Subgroup.center H = ⊥) :
-    Function.Injective (MulAut.conj : H →* MulAut H) := by
-  intro g g' h
-  have hc : g'⁻¹ * g ∈ Subgroup.center H := Subgroup.mem_center_iff.2 fun x => by
-    have hx := congrArg (fun φ : MulAut H => φ x) h
-    simp only [MulAut.conj_apply] at hx
-    calc x * (g'⁻¹ * g) = g'⁻¹ * (g' * x * g'⁻¹) * g := by group
-      _ = g'⁻¹ * (g * x * g⁻¹) * g := by rw [hx]
-      _ = g'⁻¹ * g * x := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.1 hc).symm
-
 section Model
 
 
@@ -220,7 +192,7 @@ theorem outer_plane_shape (n : ℕ) (hn : 1 ≤ n) (hX : Nat.card X = (2 ^ n) ^ 
   have hcx : MulAut.conj x ∈ E := by rw [hx]; exact hγE
   have hcx3 : MulAut.conj x ^ 3 = 1 := by rw [hx]; exact hγ3
   have hcx1 : MulAut.conj x ≠ 1 := by rw [hx]; exact hγ1
-  have hx3 : x ^ 3 = 1 := nf1_conj_injective hZ (by rw [map_pow, hx, hγ3, map_one])
+  have hx3 : x ^ 3 = 1 := conj_injective_of_center_bot hZ (by rw [map_pow, hx, hγ3, map_one])
   have hx1 : x ≠ 1 := fun h => hcx1 (by rw [h, map_one])
   obtain ⟨β, hβE, hβout⟩ : ∃ β ∈ E, ∀ g : C0 σ, β ≠ MulAut.conj g := by
     push Not at hout

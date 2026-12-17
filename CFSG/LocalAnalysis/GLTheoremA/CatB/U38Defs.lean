@@ -7,7 +7,6 @@ public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.Assembly.QuasithinDefs
 public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma32
@@ -43,6 +42,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.Glauberman.ZJTheorem
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.GW1965RemarkDGroup
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.Lemma29Helpers
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -61,9 +63,9 @@ theorem SylowStr.of_mulEquiv {S R : Type} [Group S] [Group R] (e : S ≃* R) (h 
     SylowStr R := by
   obtain ⟨hp, hc, hz, hsq, hV⟩ := h
   have hcen : (Subgroup.center S).map e.toMonoidHom = Subgroup.center R :=
-    CFSG.LargeExtraspecial.map_center_of_mulEquiv e
+    center_map_mulEquiv e
   have hcen' : (Subgroup.center R).map e.symm.toMonoidHom = Subgroup.center S :=
-    CFSG.LargeExtraspecial.map_center_of_mulEquiv e.symm
+    center_map_mulEquiv e.symm
   refine ⟨hp.of_equiv e, (Nat.card_congr e.toEquiv).symm.trans hc, ?_, ?_, ?_⟩
   · rw [← hcen, Subgroup.card_map_of_injective e.injective, hz]
   · intro z hz'
@@ -84,18 +86,6 @@ theorem SylowStr.of_mulEquiv {S R : Type} [Group S] [Group R] (e : S ≃* R) (h 
     simp
 
 
-theorem map_subtype_center {M : Type*} [Group M] (T : Subgroup M) :
-    (Subgroup.center ↥T).map T.subtype = T ⊓ Subgroup.centralizer (T : Set M) := by
-  ext y
-  simp only [Subgroup.mem_map, Subgroup.mem_center_iff, Subgroup.coe_subtype, Subgroup.mem_inf,
-    Subgroup.mem_centralizer_iff, SetLike.mem_coe]
-  constructor
-  · rintro ⟨r, hr, rfl⟩
-    refine ⟨r.2, fun h hh => ?_⟩
-    exact congrArg Subtype.val (hr ⟨h, hh⟩)
-  · rintro ⟨hyT, hy⟩
-    exact ⟨⟨y, hyT⟩, fun g => Subtype.ext (hy g g.2), rfl⟩
-
 @[expose] def SylowAmb {M : Type} [Group M] (T : Subgroup M) : Prop :=
   IsPGroup 2 T ∧ Nat.card T = 2 ^ 9 ∧
     Nat.card ↥(T ⊓ Subgroup.centralizer (T : Set M)) = 2 ^ 3 ∧
@@ -106,7 +96,7 @@ theorem map_subtype_center {M : Type*} [Group M] (T : Subgroup M) :
 theorem sylowStr_of_amb {M : Type} [Group M] {T : Subgroup M} (h : SylowAmb T) :
     SylowStr ↥T := by
   obtain ⟨hp, hc, hz, hsq, hV⟩ := h
-  have hmap := map_subtype_center T
+  have hmap := center_map_subtype_eq_inf_centralizer T
   refine ⟨hp, hc, ?_, ?_, ?_⟩
   · rw [← Subgroup.card_map_of_injective T.subtype_injective, hmap]; exact hz
   · intro z hz'
@@ -124,7 +114,7 @@ theorem sylowStr_of_amb {M : Type} [Group M] {T : Subgroup M} (h : SylowAmb T) :
 theorem sylowAmb_of_str {M : Type} [Group M] {T : Subgroup M} (h : SylowStr ↥T) :
     SylowAmb T := by
   obtain ⟨hp, hc, hz, hsq, hV⟩ := h
-  have hmap := map_subtype_center T
+  have hmap := center_map_subtype_eq_inf_centralizer T
   refine ⟨hp, hc, ?_, ?_, ?_⟩
   · rw [← hmap, Subgroup.card_map_of_injective T.subtype_injective]; exact hz
   · intro z hz'

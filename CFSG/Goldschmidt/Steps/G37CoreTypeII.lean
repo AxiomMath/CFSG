@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Goldschmidt.Steps.G37CoreTypeI
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.FinalTheorem
 
 public section
 
@@ -25,7 +30,7 @@ theorem eq_bot_of_odd_of_le_normalizer {L W : Subgroup M}
     W = ⊥ := by
   rcases eq_or_le_centralizer_of_le_normalizer hLq hWL hLW with h | h
   · exfalso
-    have h2 := CFSG.Walter.IsQuasisimple.two_dvd_card hLq
+    have h2 := GorensteinWalter.quasisimple_even_card hLq
     rw [← h] at h2
     exact (Nat.not_even_iff_odd.mpr hWodd) (even_iff_two_dvd.mpr h2)
   · rw [← le_bot_iff, ← hLC]
@@ -41,16 +46,6 @@ theorem center_eq_bot_typeII (hO : goldschmidtOddCore M = ⊥) {L : Subgroup M}
     by_contra hk0
     exact (Nat.not_even_iff_odd.mpr hodd) (Nat.even_pow.mpr ⟨even_two, hk0⟩)
   rw [hk0, pow_zero]
-
-omit [Finite M] in
-theorem inf_centralizer_eq_bot_of_center {L : Subgroup M} (hZ : Subgroup.center L = ⊥) :
-    L ⊓ Subgroup.centralizer (L : Set M) = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  obtain ⟨hxL, hxC⟩ := Subgroup.mem_inf.mp hx
-  have h1 : (⟨x, hxL⟩ : L) ∈ Subgroup.center L := (mem_center_iff_mem_centralizer _).mpr hxC
-  rw [hZ, Subgroup.mem_bot] at h1
-  exact congrArg Subtype.val h1
 
 omit [Finite M] in
 theorem isSimpleGroup_of_center_eq_bot {L : Subgroup M} (hLq : GorensteinWalter.IsQuasisimple L)
@@ -128,8 +123,8 @@ theorem typeII_component_not_le {K : Subgroup M} (hK : IsComponentOf K X) (hKL :
   have hyN : Subgroup.zpowers y ≤ Subgroup.normalizer
       ((L ⊔ Subgroup.centralizer (L : Set M) : Subgroup M) : Set M) := by
     rw [Subgroup.zpowers_le]
-    exact CFSG.Walter.mem_normalizer_sup (hKN hy)
-      (normalizer_le_normalizer_centralizer' L (hKN hy))
+    exact mem_normalizer_sup' (hKN hy)
+      (normalizer_le_centralizer_normalizer L (hKN hy))
   have hKLC : K ≤ L ⊔ Subgroup.centralizer (L : Set M) :=
     le_of_perfect_of_le_sup hKp hKy hyN (by
       have : IsMulCommutative (Subgroup.zpowers y) := inferInstance
@@ -149,7 +144,7 @@ theorem typeII_component_not_le {K : Subgroup M} (hK : IsComponentOf K X) (hKL :
     exact ((Subgroup.mem_centralizer_iff.mp hxC) y hyb).symm
   have hKC' : K ≤ Subgroup.centralizer (L : Set M) :=
     le_of_perfect_of_le_sup hKp (le_proj_sup_centralizer hKLC)
-      ((proj_le L K).trans (le_normalizer_centralizer L)) inferInstance
+      ((proj_le L K).trans (le_normalizer_centralizer_self L)) inferInstance
   exact Subgroup.commutator_eq_bot_iff_le_centralizer.mpr hKC'
 
 omit h35 in
@@ -176,7 +171,7 @@ theorem typeII_component_le {K : Subgroup M} (hK : IsComponentOf K X) (hKL : K �
   · left
     have hLE : L ≤ Subgroup.normalizer (E : Set M) := hM ▸ inf_le_right
     rcases eq_or_le_centralizer_of_le_normalizer hL.2.2 (layerIn_le X L) hLE with h | h
-    · have hLX : IsComponentOf L X := isComponentOf_of_le hL (h ▸ layerIn_le_X X L) le_top
+    · have hLX : IsComponentOf L X := Walter.IsComponentOf.of_le hL (h ▸ layerIn_le_X X L) le_top
       exact eq_of_isComponentOf_of_le hK hLX hKL
     · exact absurd (hKE.trans h |>.trans (Subgroup.centralizer_le hKL))
         (not_le_centralizer_self hK.2.2)
@@ -242,9 +237,9 @@ theorem typeII_component_le {K : Subgroup M} (hK : IsComponentOf K X) (hKL : K �
       exact hEN (Subgroup.mem_inf.mpr ⟨x.2, (hCa x).mp hx⟩)
     have hBA : K.subgroupOf L ≤ E.subgroupOf L := fun x hx => hKE hx
     have hBq : GorensteinWalter.IsQuasisimple (K.subgroupOf L) :=
-      CFSG.Walter.isQuasisimple_of_mulEquiv' (Subgroup.subgroupOfEquivOfLe hKL).symm hK.2.2
+      Quasithin.Vol2.Ch11.SecS.KF.gwQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hKL).symm hK.2.2
     have hBsn : ((K.subgroupOf L).subgroupOf (E.subgroupOf L)).IsSubnormal := by
-      have hKE' : IsComponentOf K E := isComponentOf_of_le hK hKE (layerIn_le_X X L)
+      have hKE' : IsComponentOf K E := Walter.IsComponentOf.of_le hK hKE (layerIn_le_X X L)
       have h1 := hKE'.2.1.comap (Subgroup.subgroupOfEquivOfLe hEL).toMonoidHom
       have h2 : (K.subgroupOf L).subgroupOf (E.subgroupOf L) =
           (K.subgroupOf E).comap (Subgroup.subgroupOfEquivOfLe hEL).toMonoidHom := by
@@ -289,7 +284,7 @@ theorem typeII_oddFit_le_sup :
   have hQN : L ⊓ Subgroup.centralizer ({b} : Set M) ≤
       Subgroup.normalizer (qCoreOf Y q.1.1 : Set M) := by
     have : Fact q.1.1.Prime := ⟨hp⟩
-    exact hCaY.trans (CFSG.Walter.normalizer_le_normalizer_map_of_characteristic _)
+    exact hCaY.trans (fit3_normalizer_le_of_characteristic _)
   have hQL : qCoreOf Y q.1.1 ≤ Subgroup.normalizer (L : Set M) :=
     (qCoreOf_le Y _).trans (hYX.trans hXL)
   exact ((g35_subgroup h35 (open_isQuasisimple_iff.mpr hL.2.2) hII hSL hAL hQL).2 b hb hb1 hQN
@@ -352,7 +347,7 @@ theorem typeII_JR_oddFit (hJR : IsGoldJR L) :
   have hRodd : Odd (Nat.card (W.subgroupOf L)) := by
     rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hWL).toEquiv]
     exact hWodd
-  have h2L : 2 ∣ Nat.card L := CFSG.Walter.IsQuasisimple.two_dvd_card hL.2.2
+  have h2L : 2 ∣ Nat.card L := GorensteinWalter.quasisimple_even_card hL.2.2
   have hR := (CFSG.Walter.odd_normal_subgroup_centralizer h2L (Or.inr hJR') hbsq hRodd hRC
     hCR).2 (Or.inr hJR')
   have h3 := congrArg (Subgroup.map L.subtype) hR
@@ -395,7 +390,7 @@ theorem typeII_L2 (hL2 : IsGoldL2 L) :
       V ≤ Subgroup.centralizer ((A ⊓ L : Subgroup M) : Set M) → V = ⊥ := by
     intro V hVL hVodd hVC
     have h1 : V ≤ A ⊓ L := fun x hx => hCAL (Subgroup.mem_inf.mpr ⟨hVL hx, hVC hx⟩)
-    have h2 := inf_eq_bot_of_odd_of_isPGroup hVodd hA2
+    have h2 := LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd hVodd hA2
     rwa [inf_eq_left.mpr h1] at h2
   have hWb : W ≤ L ⊓ Subgroup.centralizer ({b} : Set M) := by
     by_cases hM : L ⊓ Subgroup.normalizer (W : Set M) = L
@@ -418,13 +413,13 @@ theorem typeII_L2 (hL2 : IsGoldL2 L) :
           exact W.mul_mem hw this
         · exact (A ⊓ L).mul_mem ((Subgroup.mem_normalizer_iff.mp (hWA hw) x).mp hx)
             ((A ⊓ L).inv_mem hx)
-      rw [inf_eq_bot_of_odd_of_isPGroup hWodd hA2, le_bot_iff] at hcomm
+      rw [LocalAnalysis.UniquenessCase.UC22.uc22p2214_inf_eq_bot_of_odd hWodd hA2, le_bot_iff] at hcomm
       rw [hcentAL W hWL hWodd (Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm)]
       exact bot_le
   refine ⟨fun y hy => ?_, fun Y₀ hY₀ => ?_, fun Y₀ hY₀ hcomm => ?_⟩
   ·
-    obtain ⟨w, hw, c', hc', hwc⟩ := mem_sup_of_le_normalizer
-      (hWL.trans (le_normalizer_centralizer L)) (le_proj_sup_centralizer hYLC hy)
+    obtain ⟨w, hw, c', hc', hwc⟩ := gmh_exists_mul_of_mem_sup
+      (hWL.trans (le_normalizer_centralizer_self L)) (le_proj_sup_centralizer hYLC hy)
     have hcL : c ∈ Subgroup.centralizer (L : Set M) := (Subgroup.mem_inf.mp hc).2
     refine commutator_mem_centralizer_of_inner (ℓ := w) (m := b) ?_ ?_ (hWL hw) hbL ?_
     · intro x hx

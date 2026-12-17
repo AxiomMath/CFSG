@@ -106,19 +106,6 @@ theorem not_dvd_card_of_perfect {A : Type*} [Group A] [Finite A] [Group.IsPerfec
   apply hM
   rwa [hMtop, Subgroup.card_top]
 
-theorem two_dvd_card_of_symThree {Q : Type} [Group Q] (h : IsSymThreeOrSUThreeTwo Q) :
-    2 ∣ Nat.card Q := by
-  rcases h with ⟨f⟩ | ⟨K, _, _, hK, ⟨f⟩⟩
-  · rw [Nat.card_congr f.some.toEquiv, Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin]
-    decide
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have := CFSG.HardMathSupport.Solomon.Proving.charP_two_of_card_four K hK
-    have h2 := CFSG.SectionRank.OddCover.card_statedSU_three (K := K) (p := 2) (f := 1)
-      (by rw [hK]; norm_num)
-    rw [pow_one] at h2
-    rw [Nat.card_congr f.toEquiv, h2]
-    norm_num
-
 variable {G : Type} [Group G] [Finite G]
 
 theorem not_dvd_card_of_symThree (hSU : KFactSUThreeTwoNoNormalThreePrime) {I : Subgroup G}

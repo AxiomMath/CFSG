@@ -27,8 +27,8 @@ theorem selGo_sound (d : Nat) : ∀ (bs : List Nat) (k : Nat) (P : Nat → Prop)
       exact hcl _ hr b List.mem_cons_self
 
 theorem inFB_sound {x : Nat} (h : inFB x = true) : 0 < x ∧ x < 4096 ∧ x &&& 63 = 0 := by
-  obtain ⟨h1, h⟩ := band_true h
-  obtain ⟨h2, h3⟩ := band_true h
+  obtain ⟨h1, h⟩ := KS.SporSch.Pf.band_t h
+  obtain ⟨h2, h3⟩ := KS.SporSch.Pf.band_t h
   exact ⟨Nat.le_of_ble_eq_true h1, Nat.le_of_ble_eq_true h2, Nat.eq_of_beq_eq_true h3⟩
 
 theorem selA_sound {d : Nat} {B : Array Nat} (h : selA d B = true) : FComb B.toList := by
@@ -46,7 +46,7 @@ theorem gramGo_sound : ∀ (ss : List Nat) (Bs : List (Array Nat)) (ds : List Na
     have e : gramGo (s :: ss) (B :: Bs) (d :: ds) = bAnd(Bool.rec (motive := fun _ => Bool)
         (selA d B) true (Nat.beq (fld(s, 31, 1)) 1), gramGo ss Bs ds) := rfl
     rw [e] at h
-    obtain ⟨h1, h2⟩ := band_true h
+    obtain ⟨h1, h2⟩ := KS.SporSch.Pf.band_t h
     rcases i with _ | i
     · rw [List.getD_cons_zero, List.getD_cons_zero]
       cases hb : Nat.beq (fld(s, 31, 1)) 1

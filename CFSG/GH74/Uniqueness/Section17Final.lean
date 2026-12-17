@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Uniqueness.Section16Stmts
 public import CFSG.GH74.Uniqueness.Section4Residual
 public import CFSG.GH74.Uniqueness.Theorem1Final
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -23,25 +25,6 @@ theorem oTwoIn_conj_mem (M : Subgroup X) {m : X} (hm : m ∈ M) {v : X} (hv : v 
     (pCore_normal (p := 2) (G := ↥M)).conj_mem v' hv' ⟨m, hm⟩, rfl⟩
 
 omit [Finite X] in
-theorem exists_mul_of_sup_eq {O D : Subgroup X} (hDn : ∀ d ∈ D, ∀ v ∈ O, d * v * d⁻¹ ∈ O)
-    {m : X} (hm : m ∈ O ⊔ D) : ∃ v ∈ O, ∃ d ∈ D, m = v * d := by
-  let S : Subgroup X :=
-    { carrier := {m | ∃ v ∈ O, ∃ d ∈ D, m = v * d}
-      mul_mem' := by
-        rintro _ _ ⟨v, hv, d, hd, rfl⟩ ⟨v', hv', d', hd', rfl⟩
-        refine ⟨v * (d * v' * d⁻¹), O.mul_mem hv (hDn d hd v' hv'), d * d', D.mul_mem hd hd', ?_⟩
-        group
-      one_mem' := ⟨1, O.one_mem, 1, D.one_mem, by simp⟩
-      inv_mem' := by
-        rintro _ ⟨v, hv, d, hd, rfl⟩
-        refine ⟨d⁻¹ * v⁻¹ * d⁻¹⁻¹, ?_, d⁻¹, D.inv_mem hd, ?_⟩
-        · exact hDn d⁻¹ (D.inv_mem hd) v⁻¹ (O.inv_mem hv)
-        · group }
-  have hle : O ⊔ D ≤ S := sup_le (fun v hv => ⟨v, hv, 1, D.one_mem, by simp⟩)
-    (fun d hd => ⟨1, O.one_mem, d, hd, by simp⟩)
-  exact hle hm
-
-omit [Finite X] in
 theorem exists_proj {O D : Subgroup X} (hDM : D ≤ M) (hOn : ∀ m ∈ M, ∀ v ∈ O, m * v * m⁻¹ ∈ O)
     (hsup : O ⊔ D = M) (hinf : O ⊓ D = ⊥) :
     ∃ π : ↥M →* ↥D, (∀ d : ↥D, π ⟨(d : X), hDM d.2⟩ = d) ∧
@@ -49,7 +32,7 @@ theorem exists_proj {O D : Subgroup X} (hDM : D ≤ M) (hOn : ∀ m ∈ M, ∀ v
   classical
   have hex : ∀ m : ↥M, ∃ d : ↥D, (m : X) * ((d : ↥D) : X)⁻¹ ∈ O := by
     intro m
-    obtain ⟨v, hv, d, hd, hmd⟩ := exists_mul_of_sup_eq (O := O) (D := D)
+    obtain ⟨v, hv, d, hd, hmd⟩ := mem_sup_of_normalizes (N := O) (A := D)
       (fun d hd v hv => hOn d (hDM hd) v hv) (hsup ▸ m.2 : (m : X) ∈ O ⊔ D)
     refine ⟨⟨d, hd⟩, ?_⟩
     have : (m : X) * d⁻¹ = v := by rw [hmd]; group

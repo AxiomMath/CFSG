@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.Q3TCCp
 public import CFSG.ClassicalInvolution.Q3.Q3NTLemmaD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -42,7 +45,7 @@ theorem uCore_closure_pair {x u : G} (hx : x * x = 1) (hu : u * u = 1) (hxu : x 
     rw [this, inv_eq_of_mul_eq_one_right hu])
   apply le_antisymm
   · refine iSup₂_le fun f hf => iSup_le fun hf1 => ?_
-    rcases mem_closure_pair_cases hx hu hxu hf with h | h | h | h
+    rcases fzfus_mem_four hx hu hxu hf with h | h | h | h
     · exact absurd h hf1
     · rw [h]
       exact le_sup_of_le_left le_sup_left
@@ -166,19 +169,6 @@ theorem commutator_mem_oddCoreIn_layer {Ω : Set (Subgroup G)} (hΩ : ConjInvari
   · exact (centralizingLayer Ω {x}).mul_mem
       (conj_mem_centralizingLayer hΩ hpC hv) ((centralizingLayer Ω {x}).inv_mem hv)
 
-omit [Finite G] in
-theorem eq_one_of_mul_self_eq_one_of_mem_odd {O : Subgroup G} (hodd : Odd (Nat.card O)) {t : G}
-    (ht : t ∈ O) (h : t * t = 1) : t = 1 := by
-  have h1 : orderOf t ∣ Nat.card O := by
-    have := orderOf_dvd_natCard (⟨t, ht⟩ : O)
-    rwa [Subgroup.orderOf_mk] at this
-  have h2 : orderOf t ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h)
-  rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h3 | h3
-  · exact orderOf_eq_one_iff.mp h3
-  · rw [h3] at h1
-    have := Nat.odd_iff.mp hodd
-    omega
-
 theorem commute_involutionOddCore_of_commute_oddCoreIn_layer {Ω : Set (Subgroup G)}
     (hΩ : ConjInvariant Ω) {x v : G} (hv : v ∈ centralizingLayer Ω {x}) (hvv : v * v = 1)
     (hcomm : ∀ q ∈ oddCoreIn (centralizingLayer Ω {x}), v * q = q * v) :
@@ -205,7 +195,7 @@ theorem commute_involutionOddCore_of_commute_oddCoreIn_layer {Ω : Set (Subgroup
       _ = 1 := by rw [huu, hvv, one_mul]
   have hodd : Odd (Nat.card (oddCoreIn (centralizingLayer Ω {x}))) :=
     odd_card_oddCoreIn _
-  have h5 : u * v = 1 := eq_one_of_mul_self_eq_one_of_mem_odd hodd htQ htt
+  have h5 : u * v = 1 := eq_one_of_mul_self_of_odd hodd htQ htt
   have h6 : u = v := by
     have := eq_inv_of_mul_eq_one_left h5
     rw [this, hvinv]
@@ -224,7 +214,7 @@ variable {G : Type} [Group G] [Finite G] {K : Subgroup G} {z : G}
 theorem involutionOddCore_eq_bot_of_member (hR : RouteD3Setup K z) {β : Subgroup G} {t : G}
     (hβ : β ∈ conjClass3 K) (ht : IsClassicalMember3 β t) : involutionOddCore t = ⊥ := by
   have hint := (Q3TC.RouteD3Setup.of_mem_conjClass3 hR hβ ht).intr
-  have hβt : β ≤ Subgroup.centralizer ({t} : Set G) := isSubnormal_le ht.subnormal
+  have hβt : β ≤ Subgroup.centralizer ({t} : Set G) := IsSubnormal.le ht.subnormal
   have h1 : oddCoreIn (Subgroup.centralizer ({t} : Set G)) ≤ oddCoreIn β :=
     le_oddCoreIn_of_normalizes hint (fun n hn => normalizer_oddCoreIn _ (hβt hn))
       (odd_card_oddCoreIn _)
@@ -239,10 +229,10 @@ theorem alphaCore_pair_eq_bot_iff_layer (hR : RouteD3Setup K z) {K₁ L : Subgro
     alphaCore (Subgroup.closure ({z₁, w} : Set G)) = ⊥ ↔
       ∀ q ∈ oddCoreIn (locLayer (conjClass3 K) (z₁ * w)), w * q = q * w := by
   have hΩ := hR.inClass.conjInvariant
-  have h1 : z₁ * z₁ = 1 := Q3NT.mul_self_eq_one_of_orderOf_eq_two hz₁.orderOf_eq_two
-  have h2 : w * w = 1 := Q3NT.mul_self_eq_one_of_orderOf_eq_two hw.orderOf_eq_two
+  have h1 : z₁ * z₁ = 1 := Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hz₁.orderOf_eq_two
+  have h2 : w * w = 1 := Wreathed.CompatibleFamilies.sq_eq_one_of_orderOf hw.orderOf_eq_two
   have h12 : z₁ * w = w * z₁ := (Subgroup.mem_centralizer_singleton_iff.mp (hLz hw.mem)).symm
-  have hLw : L ≤ Subgroup.centralizer ({w} : Set G) := isSubnormal_le hw.subnormal
+  have hLw : L ≤ Subgroup.centralizer ({w} : Set G) := IsSubnormal.le hw.subnormal
   have hLx : L ≤ Subgroup.centralizer ({z₁ * w} : Set G) := by
     intro y hy
     rw [Subgroup.mem_centralizer_singleton_iff]

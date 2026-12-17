@@ -34,9 +34,6 @@ theorem c8K_mulN_eq : ∀ g h : C8FourCode,
     (c8FourMultiply g h).index.val = c8K_mulN g.index.val h.index.val := by
   decide +kernel
 
-theorem c8K_and_eq (a b : Bool) : _root_.Bool.and a b = (a && b) := by
-  cases a <;> rfl
-
 @[expose] noncomputable def c8K_all {α : Type} (p : α → Bool) (L : List α) : Bool :=
   List.rec (motive := fun _ => Bool) true (fun x _ ih => _root_.Bool.and (p x) ih) L
 

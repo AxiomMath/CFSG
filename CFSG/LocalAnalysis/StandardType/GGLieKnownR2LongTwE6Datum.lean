@@ -5,6 +5,7 @@ public import CFSG.LieType.Steinberg.TwistedE6.Datum
 public import CFSG.LieType.HighestRoot.Defs
 public import CFSG.LieType.HighestRoot.RootsBasic
 public import CFSG.LocalAnalysis.SeitzReduction.LongRootPairsRoots
+import CFSG.Shared.Blueprint.Chevalley
 
 public section
 
@@ -13,17 +14,6 @@ namespace CFSG.StandardType.LieKnownR2.Short
 open CFSG.LieType.Universal CFSG.LieType.RootSystem CFSG.LieType.Steinberg
   CFSG.LieType.Steinberg.TwistedE6 CFSG.LieType.HighestRoot CFSG.Blueprint.Chevalley
   CFSG.SeitzReduction
-
-private theorem twE6Datum_isIrreducible_cartan_F4 :
-    CFSG.ClassicalInvolution.ModelFacts.IsIrreducible (Tag.cartan .F4) := by
-  refine CFSG.ClassicalInvolution.ModelFacts.isIrreducible_of_parent
-    (0 : Fin 4) (![0, 0, 1, 2] : Fin 4 → Fin 4) (fun j => j.val) ?_
-  intro j hj
-  fin_cases j
-  · exact (hj rfl).elim
-  · decide
-  · decide
-  · decide
 
 private theorem twE6Datum_eq_highRoot_of_isRoot_maxHeight
     {γ : Fin (Tag.rank .F4) → ℤ} (hγ : IsRoot .F4 γ) (h : ht (highRoot .F4) ≤ ht γ) :
@@ -42,7 +32,7 @@ theorem isHighestRoot_twistedE6
     have h : (twistedDatum k θ).rank = 4 := rfl
     omega
   obtain ⟨r, hr⟩ :=
-    exists_isHighestRoot (twistedDatum k θ) twE6Datum_isIrreducible_cartan_F4 rfl hrank
+    exists_isHighestRoot (twistedDatum k θ) isIrreducible_cartan_F4 rfl hrank
   have hθ : IsRoot .F4 (highRoot .F4) := isRoot_highRoot .F4
   have hθmem : highRoot .F4 ∈ (twistedDatum k θ).roots := by
     rw [twistedDatum_roots]

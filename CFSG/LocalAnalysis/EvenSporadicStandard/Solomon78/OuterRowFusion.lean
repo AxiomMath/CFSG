@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Solomon78.OuterRow
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -24,7 +25,7 @@ theorem outer2_row_not_standard_of_fusion (s : TauCeti.SporadicName)
   obtain ⟨L', K, t, u, hStd', hL', h, hf⟩ := hchain G L hStd hL
   obtain ⟨e⟩ := hL'
   have := h.simpleL
-  have hZ : center L' = ⊥ := center_eq_bot_of_simple_nonabelian h.nonabelianL
+  have hZ : center L' = ⊥ := center_eq_bot_of_nonabelian h.nonabelianL
   have hq : IsSporadic (L' ⧸ center L') s :=
     ⟨((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans e⟩
   have hS : ∀ S : Sylow 2 (centralizer (L' : Set G)), Nat.card S = 2 := fun S =>
@@ -53,7 +54,7 @@ theorem outer2_row_not_standard_exc (s : TauCeti.SporadicName) (c : ℕ) (hchain
   obtain ⟨L', K, t, u, hStd', hL', h⟩ := hchain G L hStd hL
   obtain ⟨e⟩ := hL'
   have := h.simpleL
-  have hZ : center L' = ⊥ := center_eq_bot_of_simple_nonabelian h.nonabelianL
+  have hZ : center L' = ⊥ := center_eq_bot_of_nonabelian h.nonabelianL
   have hq : IsSporadic (L' ⧸ center L') s :=
     ⟨((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).trans e⟩
   have hS : ∀ S : Sylow 2 (centralizer (L' : Set G)), Nat.card S = 2 := fun S =>

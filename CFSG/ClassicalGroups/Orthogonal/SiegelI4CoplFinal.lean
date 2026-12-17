@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalGroups.Orthogonal.SiegelI4CoplPlane
 public import CFSG.ClassicalGroups.Orthogonal.SiegelI4CoplChain
 public import CFSG.ClassicalGroups.Orthogonal.SiegelI4CoplRefl
+import CFSG.Shared.ClassicalGroups.Orthogonal.SiegelI4FamilyPi
 
 public section
 
@@ -49,7 +50,7 @@ theorem fixes_pt_of_orth {a y : N} (hy0 : y ≠ 0) (hya : BN y a = 0) (μ : K) :
 theorem perpPts_le_ker (a : N) (μ : K) :
     perpPts hBN ρ a ≤ LinearMap.ker ((ρ (Tsp hBN a μ) : V →ₗ[K] V) - 1) := by
   refine iSup₂_le fun y hy v hv => ?_
-  rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self,
+  rw [LinearMap.mem_ker, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self,
     fixes_pt_of_orth hs hcopl hy.1 hy.2 μ v hv, sub_self]
 
 theorem sup_pt_eq_of_orth {a x x' : N} (hx : BN x a ≠ 0) (hx' : BN x' a ≠ 0)

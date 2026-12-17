@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem5
+import CFSG.Shared.Quasithin.Vol2.Ch6Sec1Lem10
 
 public section
 
@@ -40,7 +41,7 @@ theorem exists_commutator_eq_ch62 {X : Subgroup G} (hXS : X ≤ ch6S T L V)
         have h1 : ((y : G) * w * (y : G)⁻¹ * w⁻¹) * (x : G) =
             (x : G) * ((y : G) * w * (y : G)⁻¹ * w⁻¹) :=
           Subgroup.mem_centralizer_iff.mp (hXS x.2).2 _ hcy
-        have h2 := B2F.isElemAbelian_comm hV hcx.1 hcy.1
+        have h2 := LocalAnalysis.RankThreeTheoremC.parity_comm hV hcx.1 hcy.1
         calc (x : G) * y * w * ((x : G) * y)⁻¹ * w⁻¹ =
               (x : G) * ((y : G) * w * (y : G)⁻¹ * w⁻¹) * w * (x : G)⁻¹ * w⁻¹ := by group
           _ = ((y : G) * w * (y : G)⁻¹ * w⁻¹) * (x : G) * w * (x : G)⁻¹ * w⁻¹ := by rw [h1]
@@ -89,7 +90,7 @@ theorem frame627_O (h331 : Stmt3_3_1) (h6110 : Stmt6_1_10) {x₀ : G}
     ⁅conjSubgroup V x₀, V⁆ = ch6ZS T L V := by
   set X := conjSubgroup V x₀ with hXdef
   have hV := h.toHyp611.isElemAbelian
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hV
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
   have hXS : X ≤ ch6S T L V := by
     have hXW : X ≤ wClos V 0 T :=
       le_wClos (mem_gammaSet_iff.mpr ⟨hXT, x₀, le_rfl, mQuot_self _⟩)

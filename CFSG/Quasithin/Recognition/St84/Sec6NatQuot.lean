@@ -60,3 +60,23 @@ structure NatQuot (L E Z : Subgroup G) (n : ℕ) : Prop where
     A = Z ∨ A = E
 
 end CFSG.Quasithin.St84
+
+end
+
+namespace CFSG.Quasithin.St84
+
+public theorem z_le_relCent {G : Type} [Group G] {E Z T : Subgroup G}
+    (hZE : Z ≤ E) (hEZ : E ≤ Subgroup.normalizer (Z : Set G))
+    (hTZ : T ≤ Subgroup.normalizer (Z : Set G)) : Z ≤ relCent E Z T := by
+  intro z hz
+  rw [mem_relCent hEZ]
+  refine ⟨hZE hz, fun t ht => ?_⟩
+  have hconj : t * z * t⁻¹ ∈ Z :=
+    (Subgroup.mem_normalizer_iff.mp (hTZ ht) z).mp hz
+  rw [commutatorElement_def]
+  have hconj' : t * z⁻¹ * t⁻¹ ∈ Z := by
+    have := Z.inv_mem hconj
+    simpa [mul_assoc] using this
+  simpa [mul_assoc] using Z.mul_mem hz hconj'
+
+end CFSG.Quasithin.St84

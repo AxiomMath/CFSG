@@ -7,6 +7,11 @@ public import CFSG.FeitThompson.Local.InvariantRankTwoFactorsFixedFreeCycle
 public import CFSG.FeitThompson.Local.CentralSylowFixedFreeCycle
 public import CFSG.FeitThompson.Foundations.CoprimeAutomorphismFaithfulFitting
 public import CFSG.FeitThompson.Foundations.OrderDescentProperSubgroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -59,7 +64,7 @@ theorem commutator_le_fittingOfNormal_of_le_normalizer [Finite G] [Group.IsSolva
   have hKL : K ≤ L := le_sup_left
   have hRL : R ≤ L := le_sup_right
   have hLnorm : L ≤ normalizer (K : Set G) := sup_le le_normalizer hRK
-  have hKn : (K.subgroupOf L).Normal := normal_subgroupOf_of_le_normalizer hKL hLnorm
+  have hKn : (K.subgroupOf L).Normal := resX_normal hKL hLnorm
   have hcompl : (K.subgroupOf L).IsComplement' (R.subgroupOf L) :=
     isComplement'_subgroupOf_sup hRK hdisj
   have hcardK : Nat.card ↥(K.subgroupOf L) = Nat.card ↥K :=
@@ -89,11 +94,11 @@ theorem commutator_le_fittingOfNormal_of_le_normalizer [Finite G] [Group.IsSolva
 theorem le_normalizer_fittingOfNormal (K : Subgroup G) [Finite G] :
     normalizer (K : Set G) ≤ normalizer ((fittingOfNormal K : Subgroup G) : Set G) := by
   rw [← map_fittingRaw_subtype_eq_fittingOfNormal]
-  exact normalizer_le_normalizer_map_subtype K (fittingRaw ↥K)
+  exact normalizer_le_normalizer_map_characteristic K (fittingRaw ↥K)
 
 theorem normal_fittingOfNormal_subgroupOf [Finite G] {K P : Subgroup G} (hPK : P ≤ K)
     (hFP : fittingOfNormal K ≤ P) : ((fittingOfNormal K).subgroupOf P).Normal :=
-  normal_subgroupOf_of_le_normalizer hFP
+  resX_normal hFP
     (hPK.trans ((le_normalizer (H := K)).trans (le_normalizer_fittingOfNormal K)))
 
 theorem fittingOfNormal_eq_of_le [Finite G] {P K : Subgroup G} (hPK : P ≤ K)
@@ -109,7 +114,7 @@ theorem fittingOfNormal_eq_of_le [Finite G] {P K : Subgroup G} (hPK : P ≤ K)
       _ = fittingOfNormal K := map_fittingRaw_subtype_eq_fittingOfNormal K
   · have hnil : Group.IsNilpotent ↥(fittingOfNormal K) := by
       rw [← map_fittingRaw_subtype_eq_fittingOfNormal]
-      exact isNilpotent_map_subtype_fittingRaw K
+      exact isNilpotent_map_fittingRaw K
     have := le_map_fittingRaw_subtype hFP (normal_fittingOfNormal_subgroupOf hPK hFP) hnil
     rwa [map_fittingRaw_subtype_eq_fittingOfNormal] at this
 
@@ -158,12 +163,6 @@ theorem fittingQuotientConj_apply_mk_eq_self [Finite G] {K R S : Subgroup G}
     group
   exact (mem_fittingRaw_iff_coe_mem_fittingOfNormal K _).2 (hco ▸ h hmem)
 
-theorem natCard_lt_of_lt [Finite G] {H K : Subgroup G} (h : H < K) :
-    Nat.card ↥H < Nat.card ↥K := by
-  have := Set.Finite.card_lt_card (s := (H : Set G)) (t := (K : Set G)) (Set.toFinite _)
-    (by exact_mod_cast h)
-  simpa using this
-
 theorem commutator_le_fittingOfNormal_of_le_normalizer_of_natCard_le [Finite G]
     [Group.IsSolvable G] (hodd : Odd (Nat.card G)) (n : ℕ) :
     ∀ K R : Subgroup G, Nat.card ↥K ≤ n → R ≤ normalizer (K : Set G) → Disjoint K R →
@@ -201,7 +200,7 @@ theorem commutator_le_fittingOfNormal_of_le_normalizer_of_natCard_le [Finite G]
       have hFPeq : fittingOfNormal P = fittingOfNormal K :=
         fittingOfNormal_eq_of_le hPK hPnormal hFP
       have hRP : R ≤ normalizer (P : Set G) :=
-        hRK.trans (normalizer_le_normalizer_map_subtype K P')
+        hRK.trans (normalizer_le_normalizer_map_characteristic K P')
       have hdisjP : Disjoint P R := hdisj.mono_left hPK
       have hcopP : (Nat.card ↥P).Coprime (Nat.card ↥R) :=
         hcop.coprime_dvd_left (Subgroup.card_dvd_of_le hPK)
@@ -229,7 +228,7 @@ theorem commutator_le_fittingOfNormal_of_le_normalizer_of_natCard_le [Finite G]
           (by rw [relIndex_fittingOfNormal, ← hN, ha]) hC hcent
       ·
         have hlt' : Nat.card ↥P ≤ n :=
-          Nat.lt_succ_iff.1 (lt_of_lt_of_le (natCard_lt_of_lt hlt) hcard)
+          Nat.lt_succ_iff.1 (lt_of_lt_of_le (SignalizerFunctor.Helpers.subgroup_card_strict_mono hlt) hcard)
         have := ih P R hlt' hRP hdisjP hcopP hCP hcentP
         rwa [hFPeq] at this
     set ρ : ↥R →* MulAut (↥K ⧸ N) := fittingQuotientConj hRK

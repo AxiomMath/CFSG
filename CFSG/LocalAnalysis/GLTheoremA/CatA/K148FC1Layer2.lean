@@ -20,6 +20,16 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotSwapParam
 public import CFSG.LocalAnalysis.StandardType.GGOneFiveDefs
 public import CFSG.RankThree.PartTwo.Sec15.Item156ProofType
 public import CFSG.Timmesfeld.Orders.ExceptionalUntwisted
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.LieOrderBridgeHolds_2
+import CFSG.Shared.LieType.Steinberg.G2.Perfect
+import CFSG.Shared.LocalAnalysis.GLTheoremA.CatA.K148FTwoGlue
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -104,41 +114,6 @@ theorem k148fc1_sl2_eq_one_of_commute {F : Type*} [Field F] [CharP F 2]
     have : g * (a - d) = 0 := by linear_combination c01
     exact sub_eq_zero.1 ((mul_eq_zero.1 this).resolve_left hg)
 
-theorem k148fc1_sl2_nonabelian (F : Type*) [Field F] :
-    ∃ a b : Matrix.SpecialLinearGroup (Fin 2) F, a * b ≠ b * a := by
-  refine ⟨⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two]⟩, ⟨!![1, 0; 1, 1], by simp [Matrix.det_fin_two]⟩, ?_⟩
-  intro h
-  have h00 : (!![1, 1; 0, 1] * !![1, 0; 1, 1] : Matrix (Fin 2) (Fin 2) F) 0 0 =
-      (!![1, 0; 1, 1] * !![1, 1; 0, 1] : Matrix (Fin 2) (Fin 2) F) 0 0 :=
-    congrArg (fun X : Matrix.SpecialLinearGroup (Fin 2) F => (X : Matrix (Fin 2) (Fin 2) F) 0 0) h
-  rw [Matrix.mul_fin_two, Matrix.mul_fin_two] at h00
-  norm_num at h00
-  have : (1 : F) = 0 := by linear_combination h00
-  exact one_ne_zero this
-
-theorem k148fc1_center_eq_bot {X : Type*} [Group X] [IsSimpleGroup X] (hna : ∃ a b : X, a * b ≠ b * a) :
-    Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, b, hab⟩ := hna
-    have hb : b ∈ Subgroup.center X := h ▸ Subgroup.mem_top b
-    exact hab (Subgroup.mem_center_iff.1 hb a)
-
-theorem k148fc1_commutator_self {P : Type*} [Group P] {H : Subgroup P} [IsSimpleGroup ↥H]
-    (hna : ∃ a b : ↥H, a * b ≠ b * a) : ⁅H, H⁆ = H := by
-  have htop : commutator ↥H = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator ↥H) with h | h
-    · exfalso
-      obtain ⟨a, b, hab⟩ := hna
-      have hc := Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [← commutator_def, h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at hc
-      exact hab hc
-    · exact h
-  have hm := Subgroup.map_commutator (⊤ : Subgroup ↥H) ⊤ H.subtype
-  rw [← commutator_def, htop, ← MonoidHom.range_eq_map, Subgroup.range_subtype] at hm
-  exact hm.symm
-
 theorem k148fc1_map_centralizer {A P : Type*} [Group A] [Group P] {F : Subgroup P} (e : A ≃* ↥F) (z : A) :
     (Subgroup.centralizer ({z} : Set A)).map (F.subtype.comp e.toMonoidHom) =
       F ⊓ Subgroup.centralizer ({((e z : ↥F) : P)} : Set P) := by
@@ -159,214 +134,6 @@ theorem k148fc1_map_centralizer {A P : Type*} [Group A] [Group P] {F : Subgroup 
     · show ((e (e.symm ⟨x, hxF⟩) : ↥F) : P) = x
       rw [MulEquiv.apply_symm_apply]
 
-private theorem k148fc1_pquot_not_comm {G : Type} [Group G] [Finite G] {X M : Subgroup G}
-    (hM : GLAPComponent 3 X M) (hc : ∀ a b : PQuot 3 M, a * b = b * a) : False := by
-  obtain ⟨hcQ, hsQ⟩ := CFSG.LocalAnalysis.GLTheoremA.isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hM
-  have := hsQ.toNontrivial
-  have : Nontrivial (PQuot 3 M) :=
-    CFSG.LocalAnalysis.GLTheoremA.K148FTwo.nontrivial_of_quotient (Subgroup.center (PQuot 3 M))
-  have h : commutator (PQuot 3 M) = ⊥ := by
-    rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-    intro x _
-    rw [Subgroup.mem_centralizer_iff]
-    intro y _
-    exact hc y x
-  rw [hcQ] at h
-  exact top_ne_bot h
-
-private theorem k148fc1_card_psimple_of_simple {G : Type} [Group G] [Finite G] {X N M : Subgroup G}
-    (hNX : N ≤ X) (hcomm : ∀ a ∈ X, ∀ b ∈ X, a * b * a⁻¹ * b⁻¹ ∈ N) (hN : IsSimpleGroup ↥N)
-    (h3 : 3 ∣ Nat.card N) (hM : GLAPComponent 3 X M) : Nat.card (PSimple 3 M) = Nat.card N := by
-  classical
-  have hQ := CFSG.LocalAnalysis.GLTheoremA.isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hM
-  obtain ⟨hMX, hIS, -, -⟩ := id hM
-  have hNM : N ≤ M := by
-    have hsub := CFSG.LocalAnalysis.GLTheoremA.K148FTwo.isSubnormal_inf N hIS
-    rw [inf_eq_right.2 hNX] at hsub
-    have := hN
-    rcases CFSG.LocalAnalysis.GLTheoremA.K148FTwo.subnormal_eq_bot_or_top_of_simple N hsub rfl with h0 | h1
-    · exfalso
-      refine k148fc1_pquot_not_comm hM fun x y => ?_
-      obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective x
-      obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective y
-      have hc : (a : G) * b * (a : G)⁻¹ * (b : G)⁻¹ ∈ M ⊓ N :=
-        ⟨M.mul_mem (M.mul_mem (M.mul_mem a.2 b.2) (M.inv_mem a.2)) (M.inv_mem b.2),
-          hcomm a (hMX a.2) b (hMX b.2)⟩
-      rw [h0, Subgroup.mem_bot] at hc
-      have hab : a * b = b * a := by
-        apply Subtype.ext
-        simp only [Subgroup.coe_mul]
-        calc (a : G) * b = (a : G) * b * (a : G)⁻¹ * (b : G)⁻¹ * (b * a) := by group
-          _ = b * a := by rw [hc, one_mul]
-      rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, hab]
-    · calc N = M ⊓ N := h1.symm
-        _ ≤ M := inf_le_left
-  set φ : ↥N →* PQuot 3 M := (QuotientGroup.mk' (GLAPPrimeCore 3 ↥M)).comp (Subgroup.inclusion hNM)
-    with hφ
-  have hsurj : Function.Surjective φ := by
-    have hle : commutator (PQuot 3 M) ≤ φ.range := by
-      rw [commutator_def, Subgroup.commutator_le]
-      intro x _ y _
-      obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective x
-      obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective y
-      refine ⟨⟨(a : G) * b * (a : G)⁻¹ * (b : G)⁻¹, hcomm a (hMX a.2) b (hMX b.2)⟩, ?_⟩
-      rw [hφ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, commutatorElement_def,
-        ← QuotientGroup.mk_inv, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul,
-        ← QuotientGroup.mk_mul]
-      congr 1
-    rw [hQ.1] at hle
-    exact MonoidHom.range_eq_top.1 (top_le_iff.1 hle)
-  have hinj : Function.Injective φ := by
-    rw [← MonoidHom.ker_eq_bot_iff]
-    have := hN
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal φ.ker with h | h
-    · exact h
-    · exfalso
-      have hle : (⊤ : Subgroup ↥N).map (Subgroup.inclusion hNM) ≤ GLAPPrimeCore 3 ↥M := by
-        rintro _ ⟨n, -, rfl⟩
-        have hn : n ∈ φ.ker := h ▸ Subgroup.mem_top n
-        rw [MonoidHom.mem_ker, hφ, MonoidHom.comp_apply, QuotientGroup.mk'_apply] at hn
-        exact (QuotientGroup.eq_one_iff _).1 hn
-      have hcard := Subgroup.card_dvd_of_le hle
-      rw [Subgroup.card_map_of_injective (Subgroup.inclusion_injective hNM), Subgroup.card_top] at hcard
-      have hcop : Nat.Coprime 3 (Nat.card ↥(GLAPPrimeCore 3 ↥M)) := CFSG.pPrimeCore_coprime_card
-      exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).1 hcop (h3.trans hcard)
-  let e₁ : ↥N ≃* PQuot 3 M := MulEquiv.ofBijective φ ⟨hinj, hsurj⟩
-  have : IsSimpleGroup (PQuot 3 M) := e₁.symm.isSimpleGroup
-  have hZ : Subgroup.center (PQuot 3 M) = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (PQuot 3 M)) with h | h
-    · exact h
-    · exfalso
-      refine k148fc1_pquot_not_comm hM fun a b => ?_
-      have hb : b ∈ Subgroup.center (PQuot 3 M) := h ▸ Subgroup.mem_top b
-      exact Subgroup.mem_center_iff.1 hb a
-  show Nat.card (PQuot 3 M ⧸ Subgroup.center (PQuot 3 M)) = Nat.card ↥N
-  rw [Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).toEquiv,
-    Nat.card_congr e₁.symm.toEquiv]
-
-private theorem k148fc1_card_psimple_of_quasisimple {G : Type} [Group G] [Finite G] {X M : Subgroup G}
-    (hXq : CFSG.IsQuasisimple ↥X) (hZ : IsPGroup 3 (Subgroup.center ↥X)) (h3 : 3 ∣ Nat.card X)
-    (hM : GLAPComponent 3 X M) : Nat.card (PSimple 3 M) * Nat.card (Subgroup.center ↥X) = Nat.card X := by
-  classical
-  have hO : GLAPPrimeCore 3 ↥X = ⊥ :=
-    CFSG.RankThree.PartTwo.Sec15.pPrimeCore_three_eq_bot_of_isQuasisimple hXq h3 hZ
-  obtain ⟨hMX, hIS, hMq⟩ := CFSG.LocalAnalysis.GLTheoremA.K148FTwo.pComp_facts hO hM
-  have hsub : (M.subgroupOf X).IsSubnormal := (CFSG.Open.IsSubnormal.iff_subgroupOf hMX).1 hIS
-  have hMeq : M = X := by
-    rcases CFSG.LocalAnalysis.ComponentInitial.quasisimple_subnormal_subgroups hXq hsub with h | h
-    · exact le_antisymm hMX fun x hx => by
-        have : (⟨x, hx⟩ : ↥X) ∈ M.subgroupOf X := h ▸ Subgroup.mem_top _
-        exact this
-    · exfalso
-      obtain ⟨hcM, hsM⟩ := hMq
-      have := hsM.toNontrivial
-      have : Nontrivial ↥M :=
-        CFSG.LocalAnalysis.GLTheoremA.K148FTwo.nontrivial_of_quotient (Subgroup.center ↥M)
-      have hc : commutator ↥M = ⊥ := by
-        rw [commutator_def, Subgroup.commutator_eq_bot_iff_le_centralizer]
-        intro a _
-        rw [Subgroup.mem_centralizer_iff]
-        intro b _
-        have hb : (⟨(b : G), hMX b.2⟩ : ↥X) ∈ Subgroup.center ↥X :=
-          h (Subgroup.mem_subgroupOf.2 b.2)
-        have := Subgroup.mem_center_iff.1 hb ⟨(a : G), hMX a.2⟩
-        exact Subtype.ext (congrArg Subtype.val this).symm
-      rw [hcM] at hc
-      exact top_ne_bot hc
-  subst hMeq
-  let eP : PQuot 3 M ≃* ↥M := (QuotientGroup.quotientMulEquivOfEq hO).trans QuotientGroup.quotientBot
-  let eS : PSimple 3 M ≃* ↥M ⧸ Subgroup.center ↥M :=
-    QuotientGroup.congr (Subgroup.center (PQuot 3 M)) (Subgroup.center ↥M) eP
-      (by rw [← Subgroup.map_center_eq eP])
-  rw [Nat.card_congr eS.toEquiv]
-  exact (Subgroup.card_eq_card_quotient_mul_card_subgroup (Subgroup.center ↥M)).symm
-
-private theorem k148fc1_g2_order_ne {a : ℕ} (ha : 1 ≤ a) :
-    CFSG.Open.ordG2 (2 ^ a) ≠ 60 ∧ ∀ n : ℕ, 1 ≤ n → CFSG.Open.ordG2 (2 ^ a) ≠ 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-  have hodd : Odd (((2 ^ a) ^ 6 - 1) * ((2 ^ a) ^ 2 - 1)) :=
-    (CFSG.LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_sub_one ha (by norm_num)).mul
-      (CFSG.LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_sub_one ha (by norm_num))
-  have heq : CFSG.Open.ordG2 (2 ^ a) = 2 ^ (6 * a) * (((2 ^ a) ^ 6 - 1) * ((2 ^ a) ^ 2 - 1)) := by
-    unfold CFSG.Open.ordG2
-    rw [show 2 ^ (6 * a) = (2 ^ a) ^ 6 by rw [mul_comm, pow_mul], mul_assoc]
-  refine ⟨fun h => ?_, fun n hn h => ?_⟩
-  · rw [heq] at h
-    have h60 : (60 : ℕ) = 2 ^ 2 * 15 := by norm_num
-    rw [h60] at h
-    have := (CFSG.LocalAnalysis.GLTheoremA.CatDistinct.two_pow_mul_odd_inj hodd (by decide) h).1
-    omega
-  · rw [heq] at h
-    have hodd' : Odd ((2 ^ n) ^ 2 - 1) :=
-      CFSG.LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_sub_one hn (by norm_num)
-    obtain ⟨h1, h2⟩ := CFSG.LocalAnalysis.GLTheoremA.CatDistinct.two_pow_mul_odd_inj hodd hodd' h
-    subst h1
-    obtain ⟨r, hr⟩ : ∃ r : ℕ, r = (2 ^ a) ^ 2 := ⟨_, rfl⟩
-    have hr4 : 4 ≤ r := by
-      rw [hr, ← pow_mul]
-      calc 4 = 2 ^ 2 := by norm_num
-        _ ≤ 2 ^ (a * 2) := Nat.pow_le_pow_right (by norm_num) (by omega)
-    have e1 : (2 ^ a) ^ 6 = r ^ 3 := by rw [hr]; ring
-    have e2 : (2 ^ (6 * a)) ^ 2 = r ^ 6 := by rw [hr, ← pow_mul, ← pow_mul, ← pow_mul]; ring_nf
-    rw [e1, ← hr, e2] at h2
-    have h3 : 1 ≤ r ^ 3 := Nat.one_le_pow _ _ (by omega)
-    have h6 : 1 ≤ r ^ 6 := Nat.one_le_pow _ _ (by omega)
-    have hz : ((r : ℤ) ^ 3 - 1) * ((r : ℤ) - 1) = (r : ℤ) ^ 6 - 1 := by
-      have := congrArg (fun x : ℕ => (x : ℤ)) h2
-      push_cast [Nat.cast_sub h3, Nat.cast_sub h6, Nat.cast_sub (show 1 ≤ r by omega)] at this
-      linarith
-    have hr' : (4 : ℤ) ≤ r := by exact_mod_cast hr4
-    nlinarith [sq_nonneg ((r : ℤ) ^ 2), sq_nonneg ((r : ℤ))]
-
-private theorem k148fc1_sl3_card_ne {f : ℕ} (hf : 2 ≤ f) {X z P : ℕ} (ε : Bool)
-    (hX : X = (2 ^ f) ^ 3 * ((2 ^ f) ^ 2 - 1) * cond ε ((2 ^ f) ^ 3 - 1) ((2 ^ f) ^ 3 + 1))
-    (hz : Odd z) (hP : P * z = X) : P ≠ 60 ∧ ∀ n : ℕ, 1 ≤ n → P ≠ 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
-  have hf1 : 1 ≤ f := by omega
-  have hoddX : Odd (((2 ^ f) ^ 2 - 1) * cond ε ((2 ^ f) ^ 3 - 1) ((2 ^ f) ^ 3 + 1)) := by
-    refine (CFSG.LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_sub_one hf1 (by norm_num)).mul ?_
-    cases ε
-    · exact CFSG.LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_add_one hf1 (by norm_num)
-    · exact CFSG.LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_sub_one hf1 (by norm_num)
-  have hX' : X = 2 ^ (3 * f) * (((2 ^ f) ^ 2 - 1) * cond ε ((2 ^ f) ^ 3 - 1) ((2 ^ f) ^ 3 + 1)) := by
-    rw [hX, show 2 ^ (3 * f) = (2 ^ f) ^ 3 by rw [mul_comm, pow_mul], mul_assoc]
-  refine ⟨fun h => ?_, fun n hn h => ?_⟩
-  · rw [h, hX'] at hP
-    have e : 60 * z = 2 ^ 2 * (15 * z) := by ring
-    rw [e] at hP
-    have := (CFSG.LocalAnalysis.GLTheoremA.CatDistinct.two_pow_mul_odd_inj ((by decide : Odd 15).mul hz)
-      hoddX hP).1
-    omega
-  · rw [h, hX'] at hP
-    have hodd' : Odd ((2 ^ n) ^ 2 - 1) :=
-      CFSG.LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_sub_one hn (by norm_num)
-    have e : 2 ^ n * ((2 ^ n) ^ 2 - 1) * z = 2 ^ n * (((2 ^ n) ^ 2 - 1) * z) := by ring
-    rw [e] at hP
-    obtain ⟨h1, h2⟩ := CFSG.LocalAnalysis.GLTheoremA.CatDistinct.two_pow_mul_odd_inj (hodd'.mul hz) hoddX hP
-    subst h1
-    set q := 2 ^ f with hq
-    have hq4 : 4 ≤ q := by
-      rw [hq]
-      calc 4 = 2 ^ 2 := by norm_num
-        _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-    have e6 : (2 ^ (3 * f)) ^ 2 = q ^ 6 := by rw [hq, ← pow_mul, ← pow_mul]; ring_nf
-    rw [e6] at h2
-    have hz1 : 1 ≤ z := hz.pos
-    have hle : ((q ^ 2 - 1) * cond ε (q ^ 3 - 1) (q ^ 3 + 1)) ≤ (q ^ 2 - 1) * (q ^ 3 + 1) := by
-      apply Nat.mul_le_mul_left
-      cases ε <;> simp; omega
-    have hlt : (q ^ 2 - 1) * (q ^ 3 + 1) < q ^ 6 - 1 := by
-      have h2 : 16 ≤ q ^ 2 := by nlinarith
-      have h3 : 64 ≤ q ^ 3 := by nlinarith
-      have e : q ^ 6 = q ^ 3 * q ^ 3 := by ring
-      have e2 : q ^ 3 = q * q ^ 2 := by ring
-      zify [show 1 ≤ q ^ 2 by omega, show 1 ≤ q ^ 6 by nlinarith]
-      nlinarith
-    have hge : q ^ 6 - 1 ≤ (q ^ 6 - 1) * z := Nat.le_mul_of_pos_right _ hz1
-    omega
-
-private theorem k148fc1_three_dvd_sq_sub_one (f : ℕ) : 3 ∣ (2 ^ f) ^ 2 - 1 := by
-  rw [← pow_mul, mul_comm, pow_mul]
-  exact Nat.sub_one_dvd_pow_sub_one (2 ^ 2) f
-
 private theorem k148fc1_layer {P : Type} [Group P] [Finite P] {X M₀ : Subgroup P} [IsSimpleGroup ↥M₀]
     (hna : ∃ a b : ↥M₀, a * b ≠ b * a) (h3 : 3 ∣ Nat.card ↥M₀) (hle : M₀ ≤ X) (hcomm : ⁅X, X⁆ ≤ M₀) :
     GLAPComponent 3 X M₀ ∧ (∀ M : Subgroup P, GLAPComponent 3 X M → M = M₀) ∧ M₀ = ⁅X, X⁆ := by
@@ -382,12 +149,12 @@ private theorem k148fc1_layer {P : Type} [Group P] [Finite P] {X M₀ : Subgroup
       group
     rw [he]
     exact M₀.mul_mem hc hn
-  have hq : CFSG.Open.IsQuasisimple ↥M₀ := GL83.PiGen.isQuasisimple_of_simple_nonabelian hna
+  have hq : CFSG.Open.IsQuasisimple ↥M₀ := HardMathSupport.Solomon.Coordinator.b3Lie_isQuasisimple_of_simple hna
   refine ⟨GL83.PiGen.glaPComponent_of_normal_simple Nat.prime_three hle hnorm hna h3,
     fun M hM => CFSG.LocalAnalysis.GLTheoremA.H81.LinA3.eq_of_glaPComponent_of_commutator_le hle hq hcomm hM,
     ?_⟩
   refine le_antisymm ?_ hcomm
-  calc M₀ = ⁅M₀, M₀⁆ := (k148fc1_commutator_self hna).symm
+  calc M₀ = ⁅M₀, M₀⁆ := (commutator_eq_of_simple hna).symm
     _ ≤ ⁅X, X⁆ := Subgroup.commutator_mono hle hle
 
 private theorem k148fc1_not_inner {P : Type} [Group P] [Finite P] {M₀ : Subgroup P} [IsSimpleGroup ↥M₀]
@@ -423,7 +190,7 @@ private theorem k148fc1_not_inner {P : Type} [Group P] [Finite P] {M₀ : Subgro
         calc y' ^ 3 * m * (y' ^ 3)⁻¹ = y' * (y' * (y' * m * y'⁻¹) * y'⁻¹) * y'⁻¹ := by
               simp only [pow_three, mul_inv_rev, mul_assoc]
           _ = m := h
-      have hZ := k148fc1_center_eq_bot hna
+      have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
       have hmem : y' ^ 3 ∈ Subgroup.center ↥M₀ := Subgroup.mem_center_iff.2 fun m => by
         calc m * y' ^ 3 = y' ^ 3 * m * (y' ^ 3)⁻¹ * y' ^ 3 := by rw [hc m]
           _ = y' ^ 3 * m := by rw [inv_mul_cancel_right]
@@ -445,9 +212,9 @@ private theorem k148fc1_sl2_proj {F : Type} [Field F] [Finite F] [CharP F 2] (h4
     Nonempty (Matrix.SpecialLinearGroup (Fin 2) F ≃* StatedProj (StatedSL 2 F)) ∧
       Nonempty (Matrix.SpecialLinearGroup (Fin 2) F ≃*
         CFSG.Assembly.LargeEvenProj (CFSG.Assembly.LargeEvenSLGroup (Fin 2) F)) := by
-  have := CFSG.SeitzReduction.LinearPilot.isSimpleGroup_specialLinearGroup_two h4
+  have := EvenBN.Common.sl2_isSimpleGroup_of_charTwo h4
   have hZ : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) F) = ⊥ :=
-    k148fc1_center_eq_bot (k148fc1_sl2_nonabelian F)
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative (SL2_not_comm F)
   let e₁ : Matrix.SpecialLinearGroup (Fin 2) F ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) F :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
   let e₂ := e₁.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 F)
@@ -463,14 +230,14 @@ private theorem k148fc1_l2_card_ne {f : ℕ} (hf : 2 ≤ f) :
     (2 ^ (3 * f) * ((2 ^ (3 * f)) ^ 2 - 1) : ℕ) ≠ 60 ∧
       (2 ^ (3 * f) * ((2 ^ (3 * f)) ^ 2 - 1) : ℕ) ≠ 2 ^ f * ((2 ^ f) ^ 2 - 1) := by
   have hodd1 : Odd ((2 ^ (3 * f)) ^ 2 - 1) :=
-    CFSG.LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_sub_one (by omega) (by norm_num)
+    odd_pow_sub_one_two_pow (by omega) (by norm_num)
   have hodd2 : Odd ((2 ^ f) ^ 2 - 1) :=
-    CFSG.LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_sub_one (by omega) (by norm_num)
+    odd_pow_sub_one_two_pow (by omega) (by norm_num)
   refine ⟨fun h => ?_, fun h => ?_⟩
   · rw [show (60 : ℕ) = 2 ^ 2 * 15 by norm_num] at h
-    have := (CFSG.LocalAnalysis.GLTheoremA.CatDistinct.two_pow_mul_odd_inj hodd1 (by decide) h).1
+    have := (two_pow_mul_odd_eq hodd1 (by decide) h).1
     omega
-  · have := (CFSG.LocalAnalysis.GLTheoremA.CatDistinct.two_pow_mul_odd_inj hodd1 hodd2 h).1
+  · have := (two_pow_mul_odd_eq hodd1 hodd2 h).1
     omega
 
 section FieldAut
@@ -482,7 +249,7 @@ theorem k148fc1_fieldAut {F : Type} [Field F] [Finite F] {m : ℕ} (hm : 2 ≤ m
     (φ : MulAut Q) (hφ3 : φ ^ 3 = 1) (hφi : ¬ CFSG.RankThree.PartTwo.KFacts.IsInnerAut φ) :
     K148FFieldAut 3 Q φ := by
   classical
-  have hZ : Subgroup.center Q = ⊥ := k148fc1_center_eq_bot hna
+  have hZ : Subgroup.center Q = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
   have hQ : commutator Q = ⊤ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator Q) with h | h
     · exfalso
@@ -548,34 +315,6 @@ end FieldAut
 section Certified
 
 
-private theorem k148fc1_card_l2n {S : Type} [Group S] [Finite S] {n : ℕ} (h : catalogIs S (isL2n n)) :
-    (n = 2 ∧ Nat.card S = 60) ∨ (1 ≤ n ∧ Nat.card S = 2 ^ n * ((2 ^ n) ^ 2 - 1)) := by
-  obtain ⟨i, hi, ⟨e⟩⟩ := h
-  cases i with
-  | cyclic _ _ => exact (show False from hi).elim
-  | sporadic _ => exact (show False from hi).elim
-  | alternating m hm =>
-    obtain ⟨hn, rfl⟩ : n = 2 ∧ m = 5 := hi
-    left
-    refine ⟨hn, ?_⟩
-    rw [CFSG.LocalAnalysis.GLTheoremA.CatDistinct.card_alternating_of_iso hm e]
-    decide
-  | lie idx =>
-    obtain ⟨d, hv⟩ := idx
-    cases d with
-    | A r q =>
-      rcases r with _ | _ | r
-      · exact (show False from hi).elim
-      · obtain ⟨hp, hn⟩ : q.p = 2 ∧ q.exponent = n := hi
-        right
-        refine ⟨hn ▸ q.exponent_pos, ?_⟩
-        rw [CFSG.HardMathSupport.Solomon.Coordinator.lieOrderBridge_holds ⟨.A 1 q, hv⟩ S ⟨e⟩]
-        show CFSG.Open.orderA 1 q.card = _
-        rw [TauCeti.PrimePower.card_def, hp, hn]
-        exact CFSG.LocalAnalysis.GLTheoremA.CatDistinct.orderA_one_eq (hn ▸ q.exponent_pos)
-      · exact (show False from hi).elim
-    | _ => exact (show False from hi).elim
-
 private theorem k148fc1_g2_long {F : Type} [Field F] [Finite F] {f : ℕ} (hF : Nat.card F = 2 ^ f) (hf : 2 ≤ f)
     {z : CFSG.Blueprint.Chevalley.adjointGroup .G2 F} (hz3 : z ^ 3 = 1)
     {M : Subgroup (CFSG.Blueprint.Chevalley.adjointGroup .G2 F)}
@@ -596,7 +335,7 @@ private theorem k148fc1_g2_long {F : Type} [Field F] [Finite F] {f : ℕ} (hF : 
   have hf1 : 1 ≤ f := by omega
   have h3G : ∀ a : ℕ, 3 ∣ CFSG.Open.ordG2 (2 ^ a) := fun a => by
     unfold CFSG.Open.ordG2
-    exact Dvd.dvd.mul_left (k148fc1_three_dvd_sq_sub_one a) _
+    exact Dvd.dvd.mul_left (three_dvd_sq_sub_one a) _
   by_cases hz1 : z = 1
   ·
     exfalso
@@ -606,17 +345,17 @@ private theorem k148fc1_g2_long {F : Type} [Field F] [Finite F] {f : ℕ} (hF : 
       Subgroup.ext fun x => by simp [Subgroup.mem_centralizer_singleton_iff]
     rw [hXtop] at hM
     have : IsSimpleGroup (CFSG.Blueprint.Chevalley.adjointGroup .G2 F) :=
-      CFSG.QuasithinUnique.Id2519.isSimpleGroup_adjointGroup_g2 (by omega)
+      Quasithin.H13.isSimpleGroup_adjointGroup_G2 (by omega)
     have hN : IsSimpleGroup ↥(⊤ : Subgroup (CFSG.Blueprint.Chevalley.adjointGroup .G2 F)) :=
       Subgroup.topEquiv.isSimpleGroup
     have hcardG : Nat.card ↥(⊤ : Subgroup (CFSG.Blueprint.Chevalley.adjointGroup .G2 F)) =
         CFSG.Open.ordG2 (2 ^ f) := by
       rw [Subgroup.card_top, CFSG.Timmesfeld.ExceptionalOrders.card_adjointGroup_G2, hF]
-    have hPS := k148fc1_card_psimple_of_simple le_rfl (fun a _ b _ => Subgroup.mem_top _) hN
+    have hPS := k148Hold_card_psimple_of_simple le_rfl (fun a _ b _ => Subgroup.mem_top _) hN
       (by rw [hcardG]; exact h3G f) hM
     rw [hcardG] at hPS
-    obtain ⟨h60, hL2⟩ := k148fc1_g2_order_ne hf1
-    rcases k148fc1_card_l2n hL with ⟨-, h⟩ | ⟨hn, h⟩
+    obtain ⟨h60, hL2⟩ := k148Hold_g2_order_ne hf1
+    rcases K148FTwoH.k2h_card_l2n hL with ⟨-, h⟩ | ⟨hn, h⟩
     · exact h60 (hPS.symm.trans h)
     · exact hL2 n hn (hPS.symm.trans h)
   refine ⟨hz1, ?_⟩
@@ -631,7 +370,7 @@ private theorem k148fc1_g2_long {F : Type} [Field F] [Finite F] {f : ℕ} (hF : 
         ((MulAut.conj g : MulAut (CFSG.Blueprint.Chevalley.adjointGroup .G2 F)) :
           CFSG.Blueprint.Chevalley.adjointGroup .G2 F →* CFSG.Blueprint.Chevalley.adjointGroup .G2 F) =
         Subgroup.centralizer ({g * z * g⁻¹} : Set (CFSG.Blueprint.Chevalley.adjointGroup .G2 F)) :=
-      CFSG.RankThree.PartTwo.Sec4.Ronan148S.map_centralizer_singleton_equiv (MulAut.conj g) z
+      t1428_map_centralizer (MulAut.conj g) z
     have hM' := (CFSG.LocalAnalysis.GLTheoremA.T123C.glaPComponent_map_iff hιinj 3 _ _).2 hM
     rw [hCmap] at hM'
     have hL' := (CFSG.LocalAnalysis.GLTheoremA.T123C.catalogIs_pSimple_map_iff hιinj 3 M _).2 hL
@@ -665,11 +404,11 @@ private theorem k148fc1_g2_long {F : Type} [Field F] [Finite F] {f : ℕ} (hF : 
       IsPGroup.of_card (n := 1) (by rw [hzC, pow_one])
     have h3C : 3 ∣ Nat.card ↥(Subgroup.centralizer ({g * z * g⁻¹} : Set (CFSG.Blueprint.Chevalley.adjointGroup .G2 F))) :=
       hzC ▸ Subgroup.card_subgroup_dvd_card _
-    have hPS := k148fc1_card_psimple_of_quasisimple hq hZ3 h3C hM'
+    have hPS := k148Hold_card_psimple_of_quasisimple hq hZ3 h3C hM'
     have hodd : Odd (Nat.card (Subgroup.center ↥(Subgroup.centralizer ({g * z * g⁻¹} : Set (CFSG.Blueprint.Chevalley.adjointGroup .G2 F))))) := by
       rw [hzC]; decide
-    obtain ⟨h60, hL2⟩ := k148fc1_sl3_card_ne hf ε hcardC hodd hPS
-    rcases k148fc1_card_l2n hL' with ⟨-, h⟩ | ⟨hn, h⟩
+    obtain ⟨h60, hL2⟩ := k148Hold_sl3_card_ne hf ε hcardC hodd hPS
+    rcases K148FTwoH.k2h_card_l2n hL' with ⟨-, h⟩ | ⟨hn, h⟩
     · exact h60 h
     · exact hL2 n hn h
   · exact ⟨g, hLg⟩
@@ -698,7 +437,7 @@ private theorem k148fc1_g2_perfect {F : Type} [Field F] [Finite F] {f : ℕ} (hF
       ((MulAut.conj g : MulAut (CFSG.Blueprint.Chevalley.adjointGroup .G2 F)) :
         CFSG.Blueprint.Chevalley.adjointGroup .G2 F →* CFSG.Blueprint.Chevalley.adjointGroup .G2 F) =
       Subgroup.centralizer ({g * w * g⁻¹} : Set (CFSG.Blueprint.Chevalley.adjointGroup .G2 F)) :=
-    CFSG.RankThree.PartTwo.Sec4.Ronan148S.map_centralizer_singleton_equiv (MulAut.conj g) w
+    t1428_map_centralizer (MulAut.conj g) w
   let e : ↥(Subgroup.centralizer ({w} : Set (CFSG.Blueprint.Chevalley.adjointGroup .G2 F))) ≃*
       ↥(Subgroup.centralizer ({g * w * g⁻¹} : Set (CFSG.Blueprint.Chevalley.adjointGroup .G2 F))) :=
     (MulEquiv.subgroupMap (MulAut.conj g) _).trans (MulEquiv.subgroupCongr hCmap)
@@ -860,10 +599,10 @@ theorem k148fc1_core {P : Type} [Group P] [Finite P] {f : ℕ} (hf : 2 ≤ f)
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ (3 * f) := Nat.pow_le_pow_right (by norm_num) (by omega)
   have : IsSimpleGroup (Matrix.SpecialLinearGroup (Fin 2) F') :=
-    CFSG.SeitzReduction.LinearPilot.isSimpleGroup_specialLinearGroup_two h4F'
+    EvenBN.Common.sl2_isSimpleGroup_of_charTwo h4F'
   have : IsSimpleGroup ↥S := eSL.symm.isSimpleGroup
   have hSna : ∃ a b : ↥S, a * b ≠ b * a := by
-    obtain ⟨a, b, hab⟩ := k148fc1_sl2_nonabelian F'
+    obtain ⟨a, b, hab⟩ := SL2_not_comm F'
     exact ⟨eSL a, eSL b, fun h => hab (eSL.injective (by rw [map_mul, map_mul, h]))⟩
   have hcardS : Nat.card ↥S = 2 ^ (3 * f) * ((2 ^ (3 * f)) ^ 2 - 1) := by
     rw [← Nat.card_congr eSL.toEquiv,
@@ -872,7 +611,7 @@ theorem k148fc1_core {P : Type} [Group P] [Finite P] {f : ℕ} (hf : 2 ≤ f)
     norm_num
   have ht₀nS : t₀ ∉ S := by
     intro hmem
-    have hZ := k148fc1_center_eq_bot hSna
+    have hZ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hSna
     have hc : (⟨t₀, hmem⟩ : ↥S) ∈ Subgroup.center ↥S := Subgroup.mem_center_iff.2 fun s =>
       Subtype.ext (Subgroup.mem_centralizer_iff.1 ht₀S s s.2)
     rw [hZ, Subgroup.mem_bot] at hc
@@ -898,7 +637,7 @@ theorem k148fc1_core {P : Type} [Group P] [Finite P] {f : ℕ} (hf : 2 ≤ f)
     (CFSG.RankThree.PartTwo.Sec4.mem_autFix.2 ht₀τ) ht₀3 ht₀1 ht₀np
   have hCc : (Subgroup.centralizer ({t₀} : Set P)).map ((MulAut.conj x : MulAut P) : P →* P) =
       Subgroup.centralizer ({c} : Set P) := by
-    rw [CFSG.RankThree.PartTwo.Sec4.Ronan148S.map_centralizer_singleton_equiv (MulAut.conj x) t₀,
+    rw [t1428_map_centralizer (MulAut.conj x) t₀,
       MulAut.conj_apply, ← hcx]
   have hSle : S ≤ Subgroup.centralizer ({t₀} : Set P) := fun s hs =>
     Subgroup.mem_centralizer_singleton_iff.2 (Subgroup.mem_centralizer_iff.1 ht₀S s hs)
@@ -918,10 +657,10 @@ theorem k148fc1_core {P : Type} [Group P] [Finite P] {f : ℕ} (hf : 2 ≤ f)
     rw [← Nat.card_congr eM.toEquiv, hcardS]
   have h3M₀ : 3 ∣ Nat.card ↥M₀ := by
     rw [hcardM₀]
-    exact Dvd.dvd.mul_left (k148fc1_three_dvd_sq_sub_one _) _
+    exact Dvd.dvd.mul_left (three_dvd_sq_sub_one _) _
   obtain ⟨hM₀comp, hM₀uniq, hM₀eq⟩ := k148fc1_layer hM₀na h3M₀ hM₀le hcommc
   have hO : GLAPPrimeCore 3 ↥M₀ = ⊥ := CFSG.LocalAnalysis.GLTheoremA.K148FTwo.gLAPPrimeCore_eq_bot_of_simple ↥M₀ h3M₀
-  have hZM₀ : Subgroup.center ↥M₀ = ⊥ := k148fc1_center_eq_bot hM₀na
+  have hZM₀ : Subgroup.center ↥M₀ = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hM₀na
   have hαM : ∀ α : MulAut P, α c = c → ∀ m ∈ M₀, α m ∈ M₀ := by
     intro α hα m hm
     have hXα : (Subgroup.centralizer ({c} : Set P)).map (α : P →* P) ≤ Subgroup.centralizer ({c} : Set P) := by
@@ -977,7 +716,7 @@ theorem k148fc1_core {P : Type} [Group P] [Finite P] {f : ℕ} (hf : 2 ≤ f)
     have hdvd : Nat.card (PSimple 3 S') ∣ Nat.card ↥S' :=
       (Subgroup.card_quotient_dvd_card _).trans (Subgroup.card_quotient_dvd_card _)
     refine dvd_trans ?_ hdvd
-    rcases k148fc1_card_l2n hS'L with ⟨-, h⟩ | ⟨hn, h⟩
+    rcases K148FTwoH.k2h_card_l2n hS'L with ⟨-, h⟩ | ⟨hn, h⟩
     · rw [h]; norm_num
     · rw [h]; exact Dvd.dvd.mul_right (dvd_pow_self 2 (by omega)) _
   obtain ⟨s, hs⟩ := exists_prime_orderOf_dvd_card' (G := ↥S') 2 hS'even
@@ -1004,7 +743,7 @@ theorem k148fc1_core {P : Type} [Group P] [Finite P] {f : ℕ} (hf : 2 ≤ f)
       obtain ⟨eP⟩ := CFSG.LocalAnalysis.GLTheoremA.K148FTwo.psimple_nonempty_mulEquiv S' hO hZM₀
       rw [← Nat.card_congr eP.toEquiv] at hcardM₀
       obtain ⟨h60, hL2⟩ := k148fc1_l2_card_ne hf
-      rcases k148fc1_card_l2n hS'L with ⟨-, h⟩ | ⟨-, h⟩
+      rcases K148FTwoH.k2h_card_l2n hS'L with ⟨-, h⟩ | ⟨-, h⟩
       · exact h60 (hcardM₀.symm.trans h)
       · exact hL2 (hcardM₀.symm.trans h)
   have hφi : ¬ CFSG.RankThree.PartTwo.KFacts.IsInnerAut φ :=

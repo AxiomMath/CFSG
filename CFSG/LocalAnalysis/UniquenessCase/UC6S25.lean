@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.UCKInputs
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListA7Iso
 public import CFSG.LocalAnalysis.UniquenessCase.UC6End
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S35
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -13,18 +14,6 @@ namespace CFSG.LocalAnalysis.UniquenessCase.UC6
 open Subgroup CFSG.Open CFSG.ABGLocalTools
 open CFSG.ASVolI.ChIJK (IsWeaklyClosedIn)
 open CFSG.Yardstones.Mf4cdcdf2e013 (Standing4 Setup4 TheoremCAt Theorem614Four)
-
-theorem isElemAbelian_subgroupOf_uc6 {G : Type*} [Group G] {p : ℕ} {K E : Subgroup G}
-    (_hEK : E ≤ K) (hE : CFSG.Open.IsElemAbelian p E) :
-    CFSG.Open.IsElemAbelian p (E.subgroupOf K) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-  · refine Subtype.ext (Subtype.ext ?_)
-    have := hE.1.is_comm.comm ⟨(a : K).1, a.2⟩ ⟨(b : K).1, b.2⟩
-    show ((a : K).1 * (b : K).1 : G) = (b : K).1 * (a : K).1
-    exact congrArg Subtype.val this
-  · apply Subtype.ext
-    have := hE.2 (x : K).1 hx
-    simpa using this
 
 theorem pRank_map_subtype_uc6 {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     (K : Subgroup G) (H : Subgroup ↥K) :
@@ -42,18 +31,10 @@ theorem pRank_map_subtype_uc6 {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.
       obtain ⟨h, hh, hhx⟩ := hEH hx
       have : h = x := Subtype.ext hhx
       exact this ▸ hh
-    exact le_pRank_of_elemAbelian hp hle (isElemAbelian_subgroupOf_uc6 hEK hEel) hcard'
+    exact GLTheoremA.S11.y10xE_le_pRank hp hle (isElemAbelian_subgroupOf_uc6 hEK hEel) hcard'
   · obtain ⟨E, hEH, hEel, hEcard⟩ := CFSG.PreuniquenessRankFour.Helpers.pRank_attained p hp H
-    exact le_pRank_of_elemAbelian hp (Subgroup.map_mono hEH) (IsElemAbelian.map hEel K.subtype)
+    exact GLTheoremA.S11.y10xE_le_pRank hp (Subgroup.map_mono hEH) (IsElemAbelian.map hEel K.subtype)
       (by rw [Subgroup.card_map_of_injective K.subtype_injective, hEcard])
-
-theorem mem_conjugate_iff_uc6 {G : Type*} [Group G] {H : Subgroup G} {g x : G} :
-    x ∈ CFSG.conjugate H g ↔ g * x * g⁻¹ ∈ H := by
-  constructor
-  · rintro ⟨h, hh, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hh
-  · intro hx
-    exact ⟨g * x * g⁻¹, hx, by simp [mul_assoc]⟩
 
 namespace Mz614
 

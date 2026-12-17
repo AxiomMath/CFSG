@@ -5,6 +5,7 @@ public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.GroupTheory.Perm.Cycle.Type
 import Mathlib.Tactic.ReduceModChar
 import Mathlib.Tactic.NormNum.Prime
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -43,9 +44,6 @@ theorem golay_factor_bezout (t : A) :
 end Poly
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V]
-
-theorem binary_add_self (v : V) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v, show (2 : ZMod 2) = 0 from rfl, zero_smul]
 
 @[expose] def invariantRestrictEnd (W : Submodule (ZMod 2) V) (T : Module.End (ZMod 2) V)
     (hW : ∀ w ∈ W, T w ∈ W) : Function.End W :=
@@ -159,7 +157,7 @@ theorem binary_order_twentythree_commuting_fixed_point_free_order_three
     | succ n ih => rw [pow_succ, mul_apply_eq_comp, hv, ih]
   have h7 : ∀ v : V, v + v + v + v + v + v + v = v := by
     intro v
-    simp only [binary_add_self, zero_add]
+    simp only [f2_add_self, zero_add]
   have hF₁fix : ∀ v, T v = v → F₁ v = v := by
     intro v hv
     simp only [hF₁, LinearMap.add_apply, hTn v hv, hv, one_apply_eq_self]

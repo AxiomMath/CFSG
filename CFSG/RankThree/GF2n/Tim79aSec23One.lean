@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.GF2n.Tim79aSec23Min
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.RankThree.GF2n.Tim79aSec22Class
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -42,7 +44,7 @@ theorem barOf_V_sq {u : Hbar V H} (hu : u ∈ barOf V H V) : u ^ 2 = 1 := by
 theorem card_barOf_V_eq_two
     (hV1 : ∀ a ∈ barOf V H V, ∀ b ∈ barOf V H V, a ≠ 1 → b ≠ 1 → a = b) :
     Nat.card (barOf V H V) = 2 := by
-  obtain ⟨d, hdV, hdW⟩ := IsConcreteLE.not_le_iff_exists.mp hc.not_V_le_wOf
+  obtain ⟨d, hdV, hdW⟩ := not_le_iff_exists_mem_notMem.mp hc.not_V_le_wOf
   have hdH : d ∈ H := hc.V_le_H hdV
   have hd1 : piBar V H ⟨d, hdH⟩ ≠ 1 := fun h => hdW ((piBar_eq_one_iff _).1 h)
   have hdm : piBar V H ⟨d, hdH⟩ ∈ barOf V H V := mem_barOf_iff.mpr ⟨_, hdV, rfl⟩
@@ -59,7 +61,7 @@ theorem xBar_le_sup_of_sup_eq {S : Subgroup (Hbar V H)} [S.Normal]
   obtain ⟨a, ha, v, hv, rfl⟩ := hc.exists_conj_of_mem_dbarOf hy
   obtain ⟨x, hx, rfl⟩ := mem_barOf_iff.mp ha
   have hxH : (x : G) ∈ preimOf V H S ⊔ P := by rw [hsup]; exact x.2
-  obtain ⟨n, hn, p, hp, hnp⟩ := exists_mul_of_mem_sup
+  obtain ⟨n, hn, p, hp, hnp⟩ := exists_mul_of_sup
     (fun p hp => normalizer_preimOf (hc.PleH hp)) hxH
   obtain ⟨n', rfl, hnS⟩ := mem_preimOf.mp hn
   have hx' : x = n' * ⟨p, hc.PleH hp⟩ := Subtype.ext hnp
@@ -148,7 +150,7 @@ theorem pCore_two_le_center :
     CFSG.pCore 2 (Xbar V H) ≤ Subgroup.center (Xbar V H) := by
   have := normal_barOf_xOf V H
   have : ((CFSG.pCore 2 (Xbar V H)).map (barOf V H (xOf V H)).subtype).Normal :=
-    normal_map_subtype_of_characteristic _
+    normal_map_of_characteristic _
   set T' := (CFSG.pCore 2 (Xbar V H)).map (barOf V H (xOf V H)).subtype with hT'
   have hT'X : T' ≤ barOf V H (xOf V H) := by
     rintro _ ⟨y, -, rfl⟩
@@ -160,7 +162,7 @@ theorem pCore_two_le_center :
     have h3 : t ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
     simpa using congrArg Subtype.val h3
   have hW2 : IsPGroup 2 (wOf V H) :=
-    CFSG.CGT.Timmesfeld75.isPGroup_two_of_isElemAbelian hc.wOf_isElemAbelian
+    Quasithin.G92.isPGroup_two_of_elem hc.wOf_isElemAbelian
   have hN2 := isPGroup_preimOf h2 hW2
   have hNX := preimOf_le_xOf hT'X
   have hNle : preimOf V H T' ≤ inSubgroup (pCore 2) (xOf V H) :=

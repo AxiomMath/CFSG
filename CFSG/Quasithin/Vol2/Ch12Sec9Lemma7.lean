@@ -124,10 +124,10 @@ theorem lemma12_9_7_of_claim (h1222 : Stmt12_2_2) (hcl : Claim12_9_7) : Lemma12_
     rwa [mul_inv_cancel_left] at h1
   refine ⟨hgM, ?_⟩
   rcases hyp.ti_of_1222 h1222 hgM with h | h
-  · exact SteinbergBS.mem_normalizer_of_conjugate_eq h
+  · exact LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h
   · exfalso
     have hViV : Vi ≤ V ⊓ CFSG.conjugate V g := le_inf hVi.1 fun x hx => by
-      rw [SteinbergBS.mem_conjugate_iff]
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
       exact hVi.1 ((Subgroup.mem_normalizer_iff.1 hg x).1 hx)
     rw [h, le_bot_iff] at hViV
     have h1 := hVi.2.1

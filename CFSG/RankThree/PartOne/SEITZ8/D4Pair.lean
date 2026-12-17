@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartOne.SEITZ8.D4BigCell
 public import CFSG.RankThree.PartOne.SEITZ6.G2Pair
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal_2
 
 public section
 

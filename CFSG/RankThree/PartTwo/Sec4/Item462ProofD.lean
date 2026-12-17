@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Item462ProofTools
 public import CFSG.RankThree.PartTwo.Sec4.Statements423
 import CFSG.RankThree.GroupTheory.ThetaQuotientTransport
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -49,13 +51,6 @@ theorem conj_conj_eq_of_card_three [Finite G] {D : Subgroup G} (hD : Nat.card D 
     rw [hinv]
     calc h * d⁻¹ * h⁻¹ = (h * d * h⁻¹)⁻¹ := by group
       _ = d := by rw [hinv, inv_inv]
-
-omit [Finite G] in
-theorem normalizerMonoidHom_pow_apply_coe {A : Subgroup G} {h : G}
-    (hN : h ∈ Subgroup.normalizer (A : Set G)) (n : ℕ) (x : A) :
-    (((A.normalizerMonoidHom ⟨h, hN⟩ ^ n) x : A) : G) = h ^ n * x * (h ^ n)⁻¹ := by
-  rw [← map_pow, normalizerMonoidHom_apply_coe]
-  rfl
 
 theorem sq_eq_one_of_mem_autIn {A D L : Subgroup G} {a : G}
     (hAe : CFSG.Assembly.IsElemAbelian 3 A) (h27 : Nat.card A = 27) (haA : a ∈ A)
@@ -103,7 +98,7 @@ theorem sq_eq_one_of_mem_autIn {A D L : Subgroup G} {a : G}
       have hN' : Subgroup.zpowers x ≤ Subgroup.normalizer (M : Set G) :=
         (Subgroup.zpowers_le.mpr hxC).trans (Subgroup.centralizer_le_normalizer _)
       rw [GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer M _ hN'
-        (disjoint_zpowers_of_pow_three hx3 hxM), hMc, Nat.card_zpowers,
+        (disjoint_zpowers hx3 hxM), hMc, Nat.card_zpowers,
         orderOf_eq_prime hx3 (fun h1 => hxM (h1 ▸ M.one_mem)), h27]
     have hxA : h * x * h⁻¹ ∈ M ⊔ Subgroup.zpowers x := hAx ▸ hhA x hx
     have hMN : M ≤ Subgroup.normalizer ((Subgroup.zpowers x : Subgroup G) : Set G) :=
@@ -156,11 +151,11 @@ theorem sq_eq_one_of_mem_autIn {A D L : Subgroup G} {a : G}
     intro x hx
     have := congrArg (fun τ : MulAut A => ((τ ⟨x, hx⟩ : A) : G)) hσ4
     simp only [MulAut.one_apply] at this
-    rw [normalizerMonoidHom_pow_apply_coe, hpow 3, hpow 2, hpow 1, hpow 0, pow_zero, one_mul,
+    rw [normalizerMonoidHom_pow_apply, hpow 3, hpow 2, hpow 1, hpow 0, pow_zero, one_mul,
       inv_one, mul_one] at this
     exact this
   ext x
-  rw [normalizerMonoidHom_pow_apply_coe, MulAut.one_apply, hpow 1, hpow 0, pow_zero, one_mul,
+  rw [normalizerMonoidHom_pow_apply, MulAut.one_apply, hpow 1, hpow 0, pow_zero, one_mul,
     inv_one, mul_one]
   obtain ⟨m, hm, hmx⟩ := hMx x x.2
   have hfix := hfixM m hm

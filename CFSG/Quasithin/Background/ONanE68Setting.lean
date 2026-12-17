@@ -19,21 +19,12 @@ section Helpers
 
 variable {G : Type} [Group G]
 
-theorem two_dvd_card_of_quasisimple [Finite G] {L : Subgroup G} (hL : CFSG.IsQuasisimple ↥L) :
-    2 ∣ Nat.card L := by
-  by_contra h
-  have hodd : Odd (Nat.card L) := Nat.odd_iff.2 (Nat.two_dvd_ne_zero.1 h)
-  have hsol : Group.IsSolvable ↥L := CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd
-  have : Nontrivial ↥L := CFSG.LocalCores.isQuasisimple_nontrivial hL
-  have : Group.IsPerfect ↥L := hL.1
-  exact Group.IsPerfect.not_isSolvable ↥L hsol
-
 theorem isComponentIn_conjugate_of_mem {K H : Subgroup G} (hK : IsComponentIn K H) {g : G}
     (hg : g ∈ H) : IsComponentIn (CFSG.conjugate K g) H := by
   have h := BenderBranch.isComponentIn_map (MulAut.conj g⁻¹) hK
   have hH : H.map (MulAut.conj g⁻¹).toMonoidHom = H := by
     ext x
-    rw [mem_map_conj_inv_iff]
+    rw [ProperTwoGeneratedCore.RankOnePair.mem_map_conj_inv_iff]
     exact ⟨fun hx => by simpa [mul_assoc] using H.mul_mem (H.mul_mem (H.inv_mem hg) hx) hg,
       fun hx => H.mul_mem (H.mul_mem hg hx) (H.inv_mem hg)⟩
   rw [hH] at h
@@ -47,7 +38,7 @@ theorem mem_normalizer_of_centralizes_sylow [Finite G] {H Q L : Subgroup G}
   by_contra hnorm
   have hL' : IsComponentIn (CFSG.conjugate L v) H := isComponentIn_conjugate_of_mem hL hvH
   have hne : L ≠ CFSG.conjugate L v := fun h =>
-    hnorm (BenderBranch.conjugate_eq_iff_mem_normalizer.1 h.symm)
+    hnorm (OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.1 h.symm)
   have hcomm : ⁅L, CFSG.conjugate L v⁆ = ⊥ :=
     (BenderBranch.eq_or_commute_of_isComponentIn hL hL').resolve_left hne
   have hP : IsSylowTwoOf (Q ⊓ L) L := RankOneRecog.isSylowTwoOf_inf_of_subnormal hQ hL.1 hL.2.2
@@ -62,7 +53,7 @@ theorem mem_normalizer_of_centralizes_sylow [Finite G] {H Q L : Subgroup G}
     have htP : (t : G) ∈ Q ⊓ L := ht
     have htc : (t : G) ∈ CFSG.conjugate L v := by
       have hvt : v * (t : G) * v⁻¹ = t := by rw [hv _ htP.1, mul_inv_cancel_right]
-      rw [BenderBranch.mem_conjugate_iff, hvt]
+      rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj, hvt]
       exact htP.2
     have hLc : L ≤ Subgroup.centralizer ((CFSG.conjugate L v : Subgroup G) : Set G) :=
       Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm
@@ -128,7 +119,7 @@ theorem lemma115Hyp_of_gamma (h : HypE61 T M V) (hU : U ∈ gammaE64 V M) {z : G
   have hQV : Q ≤ Subgroup.centralizer (V : Set G) := inf_le_right
   have hUV : U ≤ V := hU.1
   have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm h.isElemAbelian ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm h.isElemAbelian ha hb
   have hz2 : z ^ 2 = 1 := h.isElemAbelian.2 z hzV
   have hZ2 : IsPGroup 2 (Subgroup.zpowers z) := by
     rintro ⟨_, k, rfl⟩
@@ -159,10 +150,10 @@ theorem lemma115Hyp_of_gamma (h : HypE61 T M V) (hU : U ∈ gammaE64 V M) {z : G
       ⟨Subgroup.mem_zpowers z, hzT⟩
     rw [h0] at this
     exact this
-  have hNz := CT.charTwo_normalizer_of_inf_center h.qtke.2.1 hTsyl hZ2 hZT
+  have hNz := QuasithinUnique.charTwo_normalizer_of_inf_center h.qtke.2.1 hTsyl hZ2 hZT
   have hCz2 : CharTwo (Subgroup.centralizer ({z} : Set G)) := by
     rw [hCz]
-    exact CT.CharTwo.inf_centralizer hNz Subgroup.le_normalizer hZ2
+    exact CharTwo.inf_centralizer hNz Subgroup.le_normalizer hZ2
   have hzQ : z ∈ Q := hVQ hzV
   have hzC : z ∈ Subgroup.centralizer ({z} : Set G) := Subgroup.mem_centralizer_singleton_iff.2 rfl
   have hUz : U ≤ pCoreOf 2 (H ⊓ Subgroup.centralizer ({z} : Set G)) := by

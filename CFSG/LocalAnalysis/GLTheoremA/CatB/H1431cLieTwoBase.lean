@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.SeitzEqTwo.DescentE
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ChevTwoClBase
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cLieDefs
+import CFSG.Shared.HardMathSupport.Solomon.Coordinator.I14_20LieEnd
 
 public section
 
@@ -33,30 +34,6 @@ theorem lieSTwo_card_sp6two (hLO : LieOrderBridge) {Q : Type} [Group Q] [Finite 
     | _ => exact False.elim hi
   | _ => exact False.elim hi
 
-theorem lieSTwo_card_sp48 (hLO : LieOrderBridge) {Q : Type} [Group Q] [Finite Q]
-    (hcat : catalogIs Q S8.L84.isSp48) : Nat.card Q = 1056706560 := by
-  obtain ⟨i, hi, ⟨f⟩⟩ := hcat
-  cases i with
-  | lie d =>
-    obtain ⟨d, hv⟩ := d
-    cases d with
-    | B n q =>
-      rcases n with _ | _ | _ | n
-      · exact False.elim hi
-      · exact False.elim hi
-      · have hq : q.card = 8 := hi
-        rw [hLO ⟨_, hv⟩ Q ⟨f⟩]
-        show orderBC 2 q.card = 1056706560
-        rw [hq]
-        decide +kernel
-      · exact False.elim hi
-    | _ => exact False.elim hi
-  | _ => exact False.elim hi
-
-theorem lieSTwo_card_pSimple_dvd {S : Type} [Group S] [Finite S] (J : Subgroup S) :
-    Nat.card (PSimple 3 J) ∣ Nat.card S :=
-  (I1431C2.cl_card_psimple_dvd J).trans (Subgroup.card_subgroup_dvd_card J)
-
 theorem lieSTwo_not_sp6two_of_not_dvd (hLO : LieOrderBridge) {S : Type} [Group S] [Finite S]
     {α : MulAut S} (h : ¬ 1451520 ∣ Nat.card S) : ¬ CompOfType S α S9.isSp6two := by
   rintro ⟨J, -, hT⟩
@@ -65,7 +42,7 @@ theorem lieSTwo_not_sp6two_of_not_dvd (hLO : LieOrderBridge) {S : Type} [Group S
 theorem lieSTwo_not_sp48_of_not_dvd (hLO : LieOrderBridge) {S : Type} [Group S] [Finite S]
     {α : MulAut S} (h : ¬ 1056706560 ∣ Nat.card S) : ¬ CompOfType S α S8.L84.isSp48 := by
   rintro ⟨J, -, hT⟩
-  exact h ((lieSTwo_card_sp48 hLO hT).symm ▸ lieSTwo_card_pSimple_dvd J)
+  exact h ((S8.L84.ClsRed.card_sp48 hLO hT).symm ▸ lieSTwo_card_pSimple_dvd J)
 
 theorem lieSTwo_pump_of_sp6two (hLO : LieOrderBridge) {S : Type} [Group S] [Finite S]
     {α : MulAut S} (h : CompOfType S α S9.isSp6two) :
@@ -77,7 +54,7 @@ theorem lieSTwo_pump_of_sp48 (hLO : LieOrderBridge) {S : Type} [Group S] [Finite
     {α : MulAut S} (h : CompOfType S α S8.L84.isSp48) :
     ∃ J : Subgroup S, GLAPComponent 3 (fixSubgroup α) J ∧ 3 ^ 4 ∣ Nat.card (PSimple 3 J) := by
   obtain ⟨J, hJ, hT⟩ := h
-  exact ⟨J, hJ, by rw [lieSTwo_card_sp48 hLO hT]; norm_num⟩
+  exact ⟨J, hJ, by rw [S8.L84.ClsRed.card_sp48 hLO hT]; norm_num⟩
 
 theorem lieSTwo_of_no_pump (hLO : LieOrderBridge) {S : Type} [Group S] [Finite S] {α : MulAut S}
     {R : Prop}
@@ -101,7 +78,7 @@ theorem lieSTwo_three_pow_five_dvd {S : Type} [Group S] [Finite S] {x : S} (hx3 
     (h4 : 3 ^ 4 ∣ Nat.card (PSimple 3 J)) : 3 ^ 5 ∣ Nat.card S := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hJc : J ≤ Subgroup.centralizer ({x} : Set S) := by
-    rw [← I1431C2.cl_fixSubgroup_conj_eq_centralizer]
+    rw [← u42_fix_conj]
     exact hJ.1
   have hxo : orderOf x = 3 := orderOf_eq_prime hx3 hx1
   have hd1 : Nat.card (PQuot 3 J) ∣ Nat.card J := Subgroup.card_quotient_dvd_card _
@@ -183,7 +160,7 @@ theorem lieSTwo_false_of_inner {S : Type} [Group S] [Finite S] (hZ : Subgroup.ce
   obtain ⟨x, rfl⟩ := hinn
   have hx3 : x ^ 3 = 1 := by
     have h : MulAut.conj (x ^ 3) = 1 := by rw [map_pow]; exact hα3
-    exact CFSG.mulAutConj_injective_of_center_eq_bot hZ (h.trans (map_one _).symm)
+    exact conj_injective_of_center_bot hZ (h.trans (map_one _).symm)
   have hx1 : x ≠ 1 := fun h => hα1 (by rw [h, map_one])
   exact h5 (lieSTwo_three_pow_five_dvd hx3 hx1 J hJ h4)
 

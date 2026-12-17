@@ -34,7 +34,7 @@ theorem exists_conj_swap01 (hCMT : normalizer (L : Set G) ⊓ centralizer (V : S
       (∀ (a : G) (ha : a ∈ conjSub y V), S.frame.ρ ⟨a, S.frame.T_le (hyT ha)⟩ = 1 ∨
         S.frame.ρ ⟨a, S.frame.T_le (hyT ha)⟩ = swap 0 1) ∧
       ∃ (a₁ : G) (ha₁ : a₁ ∈ conjSub y V), S.frame.ρ ⟨a₁, S.frame.T_le (hyT ha₁)⟩ = swap 0 1 := by
-  obtain ⟨a₀, ha₀, ha₀C⟩ := IsConcreteLE.not_le_iff_exists.1 hAC
+  obtain ⟨a₀, ha₀, ha₀C⟩ := not_le_iff_exists_mem_notMem.1 hAC
   have ha₀N := S.frame.T_le (hAT ha₀)
   have hρ₀ : S.frame.ρ ⟨a₀, ha₀N⟩ = swap i j :=
     (hρ a₀ ha₀).resolve_left fun h => ha₀C ((frame5_ker_iff S.frame _).1 h)
@@ -238,7 +238,7 @@ theorem false_of_comm_eq (h1222 : Stmt12_2_2) {W : Subgroup G} {y : G}
   set B := C ⊔ zpowers a₁ with hBdef
   have hBA : B ≤ A := sup_le inf_le_left (zpowers_le.2 ha₁)
   have hCB : C ≤ B := le_sup_left
-  have ha₁B : a₁ ∈ B := mem_sup_right (mem_zpowers a₁)
+  have ha₁B : a₁ ∈ B := Subgroup.mem_sup_right (mem_zpowers a₁)
   have hB4 : 4 < Nat.card B := by
     obtain ⟨k, hk⟩ := card_dvd_of_le hCB
     have hk1 : k ≠ 1 := by

@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GH74.Uniqueness.SU.KInputs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -11,20 +13,6 @@ open Subgroup CFSG.GH74.Uniqueness.SU.K
 section Abstract
 
 variable {H : Type} [Group H]
-
-theorem map_center_subtype' (Q : Subgroup H) :
-    (center ↥Q).map Q.subtype = Q ⊓ centralizer (Q : Set H) := by
-  ext a
-  simp only [mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_iff, SetLike.mem_coe,
-    Subgroup.mem_center_iff, Subgroup.coe_subtype]
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    refine ⟨z.2, fun q hq => ?_⟩
-    have := hz ⟨q, hq⟩
-    exact congrArg Subtype.val this
-  · rintro ⟨ha, hc⟩
-    refine ⟨⟨a, ha⟩, fun q => ?_, rfl⟩
-    exact Subtype.ext (hc q q.2)
 
 theorem map_centralizer_inf {N : Type} [Group N] (ι : N →* H) (hι : Function.Injective ι)
     (S E : Subgroup N) :
@@ -46,7 +34,7 @@ theorem map_centralizer_inf {N : Type} [Group N] (ι : N →* H) (hι : Function
 theorem map_center_subgroupOf {N : Subgroup H} (Q : Subgroup H) (hQN : Q ≤ N) :
     ((center ↥(Q.subgroupOf N)).map (Q.subgroupOf N).subtype).map N.subtype =
       (center ↥Q).map Q.subtype := by
-  rw [map_center_subtype', map_center_subtype', inf_comm, map_centralizer_inf N.subtype
+  rw [map_center, map_center, inf_comm, map_centralizer_inf N.subtype
     N.subtype_injective, inf_comm]
   have h1 : (Q.subgroupOf N).map N.subtype = Q := by
     rw [Subgroup.subgroupOf_map_subtype, inf_of_le_left hQN]

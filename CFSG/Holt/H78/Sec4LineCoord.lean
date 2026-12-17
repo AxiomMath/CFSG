@@ -3,6 +3,7 @@ module
 public import CFSG.Holt.H78.Sec4Defs
 public import CFSG.Holt.H78.AltModelSylow
 public import CFSG.Holt.H78.Sections
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -448,17 +449,17 @@ theorem Realizes3.alternatingGroup_inf_stabilizer_le {A : Subgroup G} {x : Ω} {
     [Fintype L] (hx : x ∈ L) (hAL : A ≤ stabilizer G L) (h : Realizes3 A x L) :
     alternatingGroup L ⊓ stabilizer (Perm L) (⟨x, hx⟩ : L) ≤ inducedPerm A L hAL := by
   refine alternatingGroup_inf_stabilizer_le_of_isThreeCycle fun σ hσ hσx => ?_
-  obtain ⟨p, hp⟩ : σ.support.Nonempty := by
-    rw [← Finset.card_pos, hσ.card_support]
+  obtain ⟨p, hp⟩ : σ.supportFinset.Nonempty := by
+    rw [← Finset.card_pos, hσ.card_supportFinset]
     norm_num
-  have hnd := hσ.nodup_iff_mem_support.mpr hp
-  have heq := hσ.eq_swap_mul_swap_iff_mem_support.mpr hp
+  have hnd := hσ.nodup_iff_mem_supportFinset.mpr hp
+  have heq := hσ.eq_swap_mul_swap_iff_mem_supportFinset.mpr hp
   simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
     List.nodup_nil, and_true] at hnd
   obtain ⟨⟨h01, h02⟩, h12⟩ := hnd
   have hpx : p ≠ ⟨x, hx⟩ := by
     rintro rfl
-    exact (Perm.mem_support.mp hp) hσx
+    exact (Perm.mem_supportFinset_iff.mp hp) hσx
   have h1x : σ p ≠ ⟨x, hx⟩ := fun h => hpx (σ.injective (h.trans hσx.symm))
   have h2x : σ (σ p) ≠ ⟨x, hx⟩ := fun h => h1x (σ.injective (h.trans hσx.symm))
   have hne : ∀ {u v : L}, u ≠ v → (u : Ω) ≠ v := fun h h' => h (Subtype.ext h')
@@ -922,13 +923,6 @@ theorem Sec4Setting.odd_card_lineFix (hS : Sec4Setting G Ω) {x : Ω} {L₀ : Se
     rwa [mem_stabilizer_iff.mp h.2] at this
   exact (mem_lineFix.mp hz).2 _ hL _ (Set.smul_mem_smul_set hβ)
 
-omit [Finite G] in
-theorem mem_normalizer_of_conj {Z : Subgroup G} {g : G} (h1 : ∀ z ∈ Z, g * z * g⁻¹ ∈ Z)
-    (h2 : ∀ z ∈ Z, g⁻¹ * z * g⁻¹⁻¹ ∈ Z) : g ∈ Subgroup.normalizer (Z : Set G) := by
-  refine Subgroup.mem_normalizer_iff.mpr fun z => ⟨h1 z, fun hz => ?_⟩
-  have := h2 _ hz
-  simpa [mul_assoc] using this
-
 omit [Finite G] [Fintype Ω] [DecidableEq Ω] in
 theorem eq_bot_of_normal_of_le_stabilizer [FaithfulSMul G Ω] [IsPretransitive G Ω]
     {Z : Subgroup G} (hZ : Z.Normal) {x : Ω} (hZx : Z ≤ stabilizer G x) : Z = ⊥ := by
@@ -961,7 +955,7 @@ theorem Sec4Setting.lineFix_eq_bot [FaithfulSMul G Ω] (hS : Sec4Setting G Ω)
     intro g hg
     have hgx : g • x = x := hg
     have hgx' : g⁻¹ • x = x := mem_stabilizer_iff.mp (Subgroup.inv_mem _ hg)
-    refine mem_normalizer_of_conj (fun z hz => ?_) (fun z hz => ?_)
+    refine keyRR_mem_normalizer_of (fun z hz => ?_) (fun z hz => ?_)
     · have := conj_mem_lineFix hz g
       rwa [hgx] at this
     · have := conj_mem_lineFix hz g⁻¹
@@ -971,7 +965,7 @@ theorem Sec4Setting.lineFix_eq_bot [FaithfulSMul G Ω] (hS : Sec4Setting G Ω)
     have hgx : g • x ∈ L₀ := by rw [← mem_stabilizer_iff.mp hg]; exact Set.smul_mem_smul_set hL₀.2
     have hgx' : g⁻¹ • x ∈ L₀ := by
       rw [← mem_stabilizer_iff.mp (Subgroup.inv_mem _ hg)]; exact Set.smul_mem_smul_set hL₀.2
-    exact mem_normalizer_of_conj (fun z hz => hle hgx hL₀.2 (conj_mem_lineFix hz g))
+    exact keyRR_mem_normalizer_of (fun z hz => hle hgx hL₀.2 (conj_mem_lineFix hz g))
       (fun z hz => hle hgx' hL₀.2 (conj_mem_lineFix hz g⁻¹))
   obtain ⟨y, hy, -, -, -, -, -, -, hyx, -⟩ := exists_four_of_seven_le hL₀l.seven_le x
   obtain ⟨t, ht, htL⟩ := hL₀l.exists_mem_longInvAt hy

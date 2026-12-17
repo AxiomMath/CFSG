@@ -11,6 +11,12 @@ public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneBL2Reduction
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1P58bLift
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Seven
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUClOSign
+import CFSG.RankThree.Classical.SteinbergBJUnitaryTwoBlock
 
 public noncomputable section
 
@@ -23,41 +29,18 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalPointData
 open CFSG.ComponentClassification.Burgoyne.O CFSG.ComponentClassification.Burgoyne.Proj
 open CFSG.ComponentClassification.Burgoyne.C
 open CFSG.ComponentClassification.Burgoyne.PSL (diagGL coe_diagGL isoOrthGL transportGL
-  trans_commutator map_commutator_mulEquiv)
+  trans_commutator)
 open CFSG.GroupTheory.WeirSylow (IsPlusType isPlusType_congr isPlusType_quadPlus
   exists_isometry_quadPlus_or_quadMinus nonempty_isometry_of_not_isPlusType)
 open scoped MatrixGroups commutatorElement
 
 namespace P58b.OLie
 
-theorem isQuasisimple_SL2 {F : Type*} [Field F] (h : ∃ s : Finset F, s.card = 4) :
-    IsQuasisimple SL(2, F) := by
-  have hperf := CFSG.LinearGroups.special_linear_isPerfect (K := F) (n := 2) le_rfl (Or.inr h)
-  obtain ⟨-, hsimple, -⟩ := CFSG.LinearGroups.linear_projective_simple (K := F) (n := 2) le_rfl
-    (Or.inr h)
-  refine ⟨hperf, hsimple, ?_⟩
-  by_contra hab
-  push Not at hab
-  have hle : commutator SL(2, F) ≤ Subgroup.center SL(2, F) := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro x _ y _
-    rw [← QuotientGroup.eq_one_iff]
-    change (QuotientGroup.mk' (Subgroup.center SL(2, F))) ⁅x, y⁆ = 1
-    rw [map_commutatorElement, commutatorElement_def, hab (QuotientGroup.mk' _ x),
-      mul_inv_cancel_right, mul_inv_cancel]
-  have htop : commutator SL(2, F) = ⊤ := hperf.commutator_eq_top
-  rw [htop] at hle
-  have hc : Subgroup.center SL(2, F) = ⊤ := top_le_iff.mp hle
-  have hnt := hsimple.toNontrivial
-  obtain ⟨a, ha⟩ := exists_ne (1 : Matrix.ProjectiveSpecialLinearGroup (Fin 2) F)
-  obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective a
-  exact ha ((QuotientGroup.eq_one_iff g).2 (hc ▸ Subgroup.mem_top g))
-
 theorem factorization_eq_of_mul_two_eq {N p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hk : k ≠ 0)
     (h : N * 2 = p ^ k * ((p ^ k) ^ 2 - 1)) : N.factorization p = k := by
   have hq1 : 1 < (p ^ k) ^ 2 := Nat.one_lt_pow (by norm_num) (Nat.one_lt_pow hk hp.one_lt)
   have hfacP : (N * 2).factorization p = k := by
-    rw [h, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) (by omega), Finsupp.add_apply,
+    rw [h, Nat.factorization_mul (pow_ne_zero _ hp.ne_zero) (by omega), add_apply,
       Nat.Prime.factorization_pow hp, Finsupp.single_eq_same]
     have hcop : Nat.Coprime ((p ^ k) ^ 2 - 1) p :=
       CatLeafProof.coprime_pow_sub_one hp (dvd_pow_self p hk) (Nat.one_le_pow _ _ hp.pos)
@@ -69,7 +52,7 @@ theorem factorization_eq_of_mul_two_eq {N p k : ℕ} (hp : p.Prime) (hp2 : p ≠
     rw [zero_mul] at h
     exact Nat.mul_ne_zero (pow_ne_zero _ hp.ne_zero) (by omega) h.symm
   have hp2' : ¬ p ∣ 2 := fun h => hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).1 h)
-  rwa [Nat.factorization_mul hN two_ne_zero, Finsupp.add_apply,
+  rwa [Nat.factorization_mul hN two_ne_zero, add_apply,
     Nat.factorization_eq_zero_of_not_dvd hp2', add_zero] at hfacP
 
 variable {K : Type} [Field K] [Finite K] {d : ℕ} {w : Fin d → K} (hw : ∀ i, w i ≠ 0)
@@ -125,15 +108,8 @@ theorem nonempty_blockP_equiv_of_minus (hK : ringChar K ≠ 2) {I₁ I₂ : Fins
   let φ := QuadraticMap.IsometryEquiv.orthogonalGroupCongr (i₂.trans i₁.symm)
   let ψ := (Subgroup.equivMapOfInjective (commutator (TauCeti.QuadraticMap.orthogonalGroup
       (CatalogueBLinearHigherB.matrixQuadraticForm (diagGL (wRes_ne_zero hw I₂)))))
-      φ.toMonoidHom φ.injective).trans (MulEquiv.subgroupCongr (map_commutator_mulEquiv φ))
+      φ.toMonoidHom φ.injective).trans (MulEquiv.subgroupCongr (sk_map_commutator φ))
   exact ⟨e₂.trans (ψ.trans e₁.symm)⟩
-
-omit [Field K] [Finite K] in
-theorem exists_card_eq_four [Finite K] (h5 : 5 ≤ Nat.card K) : ∃ s : Finset K, s.card = 4 := by
-  have : Fintype K := Fintype.ofFinite K
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset K)) (n := 4)
-    (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; omega)
-  exact ⟨s, hs⟩
 
 theorem false_of_typeD_model (hO : LieOrderFormulasInput) {X : Type} [Group X] [Finite X]
     (hX : IsQuasisimple X) {p k : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {c t : X} {Q L : Subgroup X}
@@ -152,7 +128,7 @@ theorem false_of_typeD_model (hO : LieOrderFormulasInput) {X : Type} [Group X] [
     comps_of_config hX hp2 hcfg hL htL θ
   have hz2 : orderOf (θ (QuotientGroup.mk t)) = 2 :=
     orderOf_eq_prime (by rw [pow_two]; exact hzz) hz1
-  obtain ⟨T, hT, hθT, hT2 | hT2⟩ := P51e.Orth.exists_lift_sq h2 (by omega) hR hzz
+  obtain ⟨T, hT, hθT, hT2 | hT2⟩ := GSThmB.QPUCl.exists_lift_sq h2 (by omega) hR hzz
   rotate_left
   · rw [hθT] at h₁H h₁ h₂H h₂ hz₂ hz2
     exact false_of_pc hK hp hKc (by omega) hR hT hT2 hz2 h₁H h₁ e₁ h₂H h₂ hz₂
@@ -182,7 +158,7 @@ theorem false_of_typeD_model (hO : LieOrderFormulasInput) {X : Type} [Group X] [
   have hcard : Nat.card (blockP K hw I) * 2 = p ^ k * ((p ^ k) ^ 2 - 1) := by
     have h1 := card_eq_card_pPrimeCore_mul (R := ↥(blockP K hw I))
     rw [Nat.card_congr eQ.toEquiv, hOI, Subgroup.card_bot, one_mul] at h1
-    have hF2 : ringChar (GaloisField p k) ≠ 2 := ringChar_galoisField_ne_two hp2
+    have hF2 : ringChar (GaloisField p k) ≠ 2 := ClassicalInvolution.ModelFacts.ringChar_galoisField_ne_two hp2
     rw [h1, card_PSL_mul_two hF2, GorensteinWalter.sl2_card_formula, hcardF]
   rcases block_psl2_cases hw hK hp hKc hIc h3 h5 hcard with ⟨h3', -⟩ | ⟨h4, hk2, hmI⟩
   · exact absurd hIev (by rw [h3']; decide)
@@ -190,7 +166,7 @@ theorem false_of_typeD_model (hO : LieOrderFormulasInput) {X : Type} [Group X] [
   ·
     have hqR₂ : IsQuasisimple R₂ := LocalCores.isQuasisimple_of_mulEquiv eR₂.symm hq₂
     obtain ⟨eZ⟩ := hZs hqR₂
-    have hLie' := CFSG.LieType.CurtisTits.lieModel_of_mulEquiv
+    have hLie' := Blueprint.LieModel.of_mulEquiv
       (eZ.trans (Sol78.centerQuotCongr eR₂)) hLie
     rw [hk2] at hLie'
     obtain ⟨a, ha⟩ : ∃ a, Iᶜ.card = 2 * a := by
@@ -206,13 +182,13 @@ theorem false_of_typeD_model (hO : LieOrderFormulasInput) {X : Type} [Group X] [
       let eP : blockP K hw I ≃* PSL(2, GaloisField p k) :=
         QuotientGroup.quotientBot.symm.trans
           ((QuotientGroup.quotientMulEquivOfEq hOI.symm).trans eQ)
-      rw [← Sol78.map_center_eq_of_mulEquiv eP.symm, GorensteinWalter.psl2_center_eq_bot,
+      rw [← center_map_mulEquiv eP.symm, GorensteinWalter.psl2_center_eq_bot,
         Subgroup.map_bot]
     apply hcen
-    rw [← Sol78.map_center_eq_of_mulEquiv ψ.symm, hcI, Subgroup.map_bot]
+    rw [← center_map_mulEquiv ψ.symm, hcI, Subgroup.map_bot]
   ·
     have hK5 : 5 ≤ Nat.card K := by
-      have hodd : Odd (Nat.card K) := CatalogueBLinearHigherB.odd_card_of_ringChar_ne_two K hK
+      have hodd : Odd (Nat.card K) := Semidihedral.ProjectiveSL2Cover.odd_card_of_odd_characteristic K hK
       have h3K : 3 ≤ Nat.card K := by
         rw [hKc]
         have h3p : 3 ≤ p := by have := hp.two_le; omega
@@ -221,10 +197,10 @@ theorem false_of_typeD_model (hO : LieOrderFormulasInput) {X : Type} [Group X] [
       obtain ⟨r, hr⟩ := hodd
       omega
     have hqR₂ : IsQuasisimple R₂ :=
-      LocalCores.isQuasisimple_of_mulEquiv g.symm (isQuasisimple_SL2 (exists_card_eq_four hK5))
+      LocalCores.isQuasisimple_of_mulEquiv g.symm (RankThree.Classical.isQuasisimple_SL2 (exists_card_eq_four hK5))
     obtain ⟨eZ⟩ := hZs hqR₂
     let eY : ↥L ⧸ Open.fusionZStar ↥L ≃* PSL(2, K) := eZ.trans (Sol78.centerQuotCongr g)
-    have hadm := LieType.Steinberg.CentralExt.GriessNative.admissible_of_lieModel hLie
+    have hadm := Blueprint.LieModel.admissible hLie
     obtain ⟨-, -, hfac⟩ := hO _ τ' n' p k hadm hLie
     have hPSL : Nat.card PSL(2, K) * 2 = p ^ f * ((p ^ f) ^ 2 - 1) := by
       rw [card_PSL_mul_two hK, GorensteinWalter.sl2_card_formula, hKc]

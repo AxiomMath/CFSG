@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Walter.W67.Section6.Core62H
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -83,7 +84,7 @@ variable {S : Subgroup G} {w : G} (c : CaseC r J y₀ P₀ P₁ S w)
 include c
 
 theorem caseC_w_comm {b : G} (hb : b ∈ P₁) : b * w = w * b :=
-  comm_of_inv (h.caseC_J_inv c) b (h.caseC_P₁_le c hb) w (caseC_w_mem c)
+  abelian_of_inverts (h.caseC_J_inv c) b (h.caseC_P₁_le c hb) w (caseC_w_mem c)
 
 theorem caseC_inf_w : P₁ ⊓ Subgroup.zpowers w = ⊥ := by
   rw [eq_bot_iff]
@@ -115,7 +116,7 @@ theorem caseC_eq_sup (hδ : Nat.card ↥(S ⊓ Subgroup.centralizer ({w} : Set G
   have hle : P₁ ⊔ Subgroup.zpowers w ≤ S ⊓ Subgroup.centralizer ({w} : Set G) :=
     sup_le (h.caseC_P₁_le c) (Subgroup.zpowers_le.mpr (caseC_w_mem c))
   refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
-  rw [card_sup_of_inf_eq_bot hwN (h.caseC_inf_w c), Nat.card_zpowers, hwo, mul_comm]
+  rw [ComponentClassification.AschbacherTheorem3.card_sup_of_le_normalizer hwN (h.caseC_inf_w c), Nat.card_zpowers, hwo, mul_comm]
   exact hδ
 
 theorem caseC_isT_x₀ (hδ : Nat.card ↥(S ⊓ Subgroup.centralizer ({w} : Set G)) ≤
@@ -169,7 +170,7 @@ theorem caseC_P₁_comm {b : G} (hb : b ∈ P₁) {s : G} (hs : s ∈ S) : b * s
       Subgroup.normalizer ((S ⊓ Subgroup.centralizer ({w} : Set G) : Subgroup G) : Set G) :=
     (Subgroup.zpowers_le.mpr hx₀S).trans (h.caseC_normal c)
   obtain ⟨q, hq, x, hx, rfl⟩ := (mem_sup_iff_of_le_normalizer hXN).mp (h.caseC_sup c hs)
-  have hbq : b * q = q * b := comm_of_inv (h.caseC_J_inv c) b (h.caseC_P₁_le c hb) q hq
+  have hbq : b * q = q * b := abelian_of_inverts (h.caseC_J_inv c) b (h.caseC_P₁_le c hb) q hq
   have hbx₀ : b * x₀ = x₀ * b := Subgroup.mem_centralizer_singleton_iff.mp (h.M_le (h.P₁_le_M hb))
   have hbx : b * x = x * b := by
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
@@ -186,7 +187,7 @@ theorem caseC_center_le {z : G} (hz : z ∈ S) (hzC : ∀ s ∈ S, z * s = s * z
 theorem caseC_normalizer_P₁ :
     Subgroup.normalizer (S : Set G) ≤ Subgroup.normalizer (P₁ : Set G) := by
   intro n hn
-  apply JT.mem_normalizer_of_conj_mem
+  apply CGT.PushingUpLit.T2KSW.mem_normalizer_of_forall_conj_mem
   intro b hb
   have hbS : b ∈ S := c.hPS (Subgroup.mem_sup_right hb)
   refine h.caseC_center_le c ((Subgroup.mem_normalizer_iff.mp hn b).mp hbS) fun s hs => ?_

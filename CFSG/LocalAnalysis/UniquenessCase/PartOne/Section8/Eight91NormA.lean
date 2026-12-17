@@ -17,15 +17,11 @@ public import CFSG.GroupTheory.CoprimeActionSupport.Geometry
 public import CFSG.GroupTheory.RegularModuleThree
 public import CFSG.HardMathSupport.Curtis.Coordinator.SeitzOuter.RankCube
 public import CFSG.HardMathSupport.Solomon.Coordinator.InndiagLink
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtFusion
-public import CFSG.LocalAnalysis.AGLEmbedding.MSideAtInner
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieCompetitor
 public import CFSG.LocalAnalysis.AGLEmbedding.OneLieNormalClosure
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVCoreStar
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIaBlock
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Cover
-public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbL34Esc
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMSide
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreeMain
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVIbThreePerf
@@ -67,9 +63,11 @@ public import CFSG.Quasithin.Background.GoldschmidtAmalgamPairCentral
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem516
 public import CFSG.RankThree.OddKernel.CentralCoverComponentModels
 public import Certificates.Certificate19762
-public import Certificates.Certificate19763
 public import Certificates.Certificate9530
-public import Certificates.Certificate9681
+public import Certificates.Data.M11ThreeLocal
+public meta import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanM12CoverData
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UCFront08
 
 public section
 
@@ -82,14 +80,7 @@ open CFSG.LocalAnalysis.UniquenessCase.UC6S846 (SigmaStd)
 open CFSG.LocalAnalysis.UniquenessCase.UC22.F07 (R72)
 
 open CFSG.RankThree.PartOne (IsStronglyPEmbedded)
-open CFSG.LocalAnalysis.UniquenessCase.PartTwo (mem_centOverO2_iff)
 open scoped commutatorElement
-
-private theorem k891norma_five_le {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hp3 : p ≠ 3) :
-    5 ≤ p := by
-  obtain ⟨k, hk⟩ := hp.odd_of_ne_two hp2
-  have h2 : 2 ≤ p := hp.two_le
-  omega
 
 private theorem k891norma_inf_centOverO2_eq_pCore {G : Type} [Group G] [Finite G]
     {D : Data G} {L : Subgroup G} (hL : L ≤ D.M) (hZ : center (Bar2 L) = ⊥) :
@@ -106,7 +97,7 @@ private theorem k891norma_inf_centOverO2_eq_pCore {G : Type} [Group G] [Finite G
           simp [div_eq_mul_inv, mul_assoc]
         have hG : (((l * ⟨x, hxL⟩) / (⟨x, hxL⟩ * l) : ↥L) : G) ∈ pCoreOf 2 L := by
           rw [hcoe]
-          exact (pCoreOf 2 L).inv_mem ((mem_centOverO2_iff.mp hxC).2 l l.2)
+          exact (pCoreOf 2 L).inv_mem ((PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hxC).2 l l.2)
         obtain ⟨p, hp, hpeq⟩ := Subgroup.mem_map.mp hG
         have hp_eq : p = (l * ⟨x, hxL⟩) / (⟨x, hxL⟩ * l) := L.subtype_injective hpeq
         rwa [← hp_eq]
@@ -115,7 +106,7 @@ private theorem k891norma_inf_centOverO2_eq_pCore {G : Type} [Group G] [Finite G
       (QuotientGroup.eq_one_iff _).mp (Subgroup.mem_bot.mp hxcent)
     exact Subgroup.mem_map_of_mem (f := L.subtype) (K := CFSG.pCore 2 ↥L) h1
   · intro x hx
-    rw [mem_centOverO2_iff]
+    rw [PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410]
     refine ⟨hL (CFSG.LieType.BorelTits.pCoreOf_le 2 L hx), ?_⟩
     intro l hl
     have h1 : l * x * l⁻¹ ∈ pCoreOf 2 L :=
@@ -171,7 +162,7 @@ private theorem k891norma_dvd_card_bar2_J {G : Type} [Group G] [Finite G] (D : D
   have hp3 : p ≠ 3 := by
     intro h
     exact hset.notStrong (h ▸ (CFSG.LocalAnalysis.UniquenessCase.UC6S846.sp_of_mem_sig hSg hns hpσ))
-  have hp5 : 5 ≤ p := k891norma_five_le hp hp2 hp3
+  have hp5 : 5 ≤ p := Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3
   have : Fact p.Prime := ⟨hp⟩
   have hpCore : ¬ p ∣ Nat.card (CFSG.pCore 2 ↥L) :=
     CFSG.GroupTheory.not_dvd_card_of_isPGroup (p := 2) (q := p)
@@ -196,38 +187,6 @@ private theorem k891norma_dvd_card_J {G : Type} [Group G] [Finite G] (D : Data G
     (Subgroup.card_quotient_dvd_card (s := CFSG.pCore 2 ↥(F08.DerInf8
       (L ⊓ centralizer (A : Set G)))))
 
-private theorem k891norma_isPerfect_derInf8 {G : Type} [Group G] [Finite G]
-    (X : Subgroup G) : ⁅F08.DerInf8 X, F08.DerInf8 X⁆ = F08.DerInf8 X := by
-  have hperf : Group.IsPerfect ↥((⨅ n : ℕ, Subgroup.derivedSeries ↥X n) : Subgroup ↥X) :=
-    CFSG.perfect_residual_characterization.2.2.1
-  have : Group.IsPerfect ↥((⨅ n : ℕ, Subgroup.derivedSeries ↥X n) : Subgroup ↥X) := hperf
-  have hmap : Group.IsPerfect ↥((⨅ n : ℕ, Subgroup.derivedSeries ↥X n).map X.subtype) :=
-    Group.IsPerfect.map X.subtype
-  rw [F08.DerInf8]
-  exact Subgroup.isPerfect_iff.mp hmap
-
-private theorem k891norma_mem_sup_of_le_normalizer {G : Type} [Group G] {s t : Subgroup G}
-    (h : s ≤ normalizer (t : Set G)) {x : G} :
-    x ∈ s ⊔ t ↔ ∃ y ∈ s, ∃ z ∈ t, y * z = x := by
-  constructor
-  · intro hx
-    rw [Subgroup.sup_eq_closure] at hx
-    refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hx
-    · rintro x (hx | hx)
-      · exact ⟨x, hx, 1, t.one_mem, by simp⟩
-      · exact ⟨1, s.one_mem, x, hx, by simp⟩
-    · exact ⟨1, s.one_mem, 1, t.one_mem, by simp⟩
-    · rintro _ _ _ _ ⟨y₁, hy₁, z₁, hz₁, rfl⟩ ⟨y₂, hy₂, z₂, hz₂, rfl⟩
-      refine ⟨y₁ * y₂, s.mul_mem hy₁ hy₂, (y₂⁻¹ * z₁ * y₂) * z₂, ?_, by simp [mul_assoc]⟩
-      refine t.mul_mem ?_ hz₂
-      simpa only [inv_inv] using
-        (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem (normalizer (t : Set G)) (h hy₂)) z₁).mp hz₁
-    · rintro _ _ ⟨y, hy, z, hz, rfl⟩
-      exact ⟨y⁻¹, s.inv_mem hy, y * z⁻¹ * y⁻¹,
-        (Subgroup.mem_normalizer_iff.mp (h hy) z⁻¹).mp (t.inv_mem hz), by simp [mul_assoc]⟩
-  · rintro ⟨y, hy, z, hz, rfl⟩
-    exact Subgroup.mul_mem_sup hy hz
-
 private theorem k891norma_two_le_pRank_centralizer {G : Type} [Group G] [Finite G] (D : Data G)
     (hSg : SigmaStd D) (hPrime : R891PrimeCore) (L S R A : Subgroup G) (n : ℕ)
     (hset : R891Set D L S n) (hbasic : R891Basic D L S) (hctx : R891Ctx D L S n R A)
@@ -241,7 +200,7 @@ private theorem k891norma_two_le_pRank_centralizer {G : Type} [Group G] [Finite 
   have hp3 : p ≠ 3 := by
     intro h
     exact hset.notStrong (h ▸ (CFSG.LocalAnalysis.UniquenessCase.UC6S846.sp_of_mem_sig hSg hns hpσ))
-  have hp5 : 5 ≤ p := k891norma_five_le hp hp2 hp3
+  have hp5 : 5 ≤ p := Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3
   have hLM : L ≤ D.M := hset.mem.1.le
   have hAM : A ≤ L := hctx.classes.aLe
   have hcardA : Nat.card A = 3 := hctx.classes.aOrder
@@ -251,7 +210,7 @@ private theorem k891norma_two_le_pRank_centralizer {G : Type} [Group G] [Finite 
   have hUcard : Nat.card U = p := by rw [hUcard0, (hrank p hpσ).2, pow_one]
   have hUpg : IsPGroup p U := IsPGroup.of_card (n := 1) (by rw [pow_one]; exact hUcard)
   have hA3 : IsPGroup 3 A := IsPGroup.of_card (n := 1) (by rw [pow_one]; exact hcardA)
-  have hCenM : F08.CentOverO2 D.M L ≤ D.M := fun x hx => (mem_centOverO2_iff.mp hx).1
+  have hCenM : F08.CentOverO2 D.M L ≤ D.M := fun x hx => (PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.mp hx).1
   have hUN : U ≤ normalizer (pCoreOf 2 L : Set G) :=
     (hUle.trans hCenM).trans (hbasic.normal.trans
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 L))
@@ -261,7 +220,7 @@ private theorem k891norma_two_le_pRank_centralizer {G : Type} [Group G] [Finite 
   have hcomm1 : ∀ e ∈ A, ∀ a ∈ U, e * a * e⁻¹ * a⁻¹ ∈ pCoreOf 2 L := by
     intro e he a ha
     have h1 : a * e * a⁻¹ * e⁻¹ ∈ pCoreOf 2 L :=
-      (mem_centOverO2_iff.mp (hUle ha)).2 e (hAM he)
+      (PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.mp (hUle ha)).2 e (hAM he)
     have h2 : e * a * e⁻¹ * a⁻¹ = (a * e * a⁻¹ * e⁻¹)⁻¹ := by group
     rw [h2]
     exact (pCoreOf 2 L).inv_mem h1
@@ -278,7 +237,7 @@ private theorem k891norma_two_le_pRank_centralizer {G : Type} [Group G] [Finite 
     exact (isMulCommutative_iff.mp hUea.1) (eA a) (eA b)
   have hO2cen : pCoreOf 2 L ≤ F08.CentOverO2 D.M L := by
     intro o ho
-    rw [mem_centOverO2_iff]
+    rw [PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410]
     refine ⟨hLM (CFSG.LieType.BorelTits.pCoreOf_le 2 L ho), fun l hl => ?_⟩
     have h1 : l * o * l⁻¹ ∈ pCoreOf 2 L :=
       (Subgroup.mem_normalizer_iff.mp
@@ -326,7 +285,7 @@ private theorem k891norma_two_le_pRank_centralizer {G : Type} [Group G] [Finite 
     have heL : e ∈ L := (Subgroup.zpowers_le.mpr hyL) he
     have heC : e ∈ centralizer (A : Set G) := (Subgroup.zpowers_le.mpr hyC) he
     refine ⟨?_, ?_⟩
-    · obtain ⟨u, huU, o, hoO, huo⟩ := (k891norma_mem_sup_of_le_normalizer hUN).mp (hA'le ha)
+    · obtain ⟨u, huU, o, hoO, huo⟩ := (mem_sup_iff_mul_of_le_normalizer hUN).mp (hA'le ha)
       have hoOe : e * o * e⁻¹ ∈ pCoreOf 2 L :=
         (Subgroup.mem_normalizer_iff.mp
           (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 L heL) o).1 hoO
@@ -340,7 +299,7 @@ private theorem k891norma_two_le_pRank_centralizer {G : Type} [Group G] [Finite 
         rw [← huo]
         change ⁅u * o, e⁆ ∈ pCoreOf 2 L
         rw [commutatorElement_mul_left_eq_conj_mul u o e]
-        refine (pCoreOf 2 L).mul_mem ?_ ((mem_centOverO2_iff.mp (hUle huU)).2 e heL)
+        refine (pCoreOf 2 L).mul_mem ?_ ((PartTwo.Inputs1719.UC410.mem_centOverO2_iff_uc410.mp (hUle huU)).2 e heL)
         exact (Subgroup.mem_normalizer_iff.mp (hUN huU) (o * e * o⁻¹ * e⁻¹)).mp hoO'
       have h2 : e * a * e⁻¹ * a⁻¹ = (a * e * a⁻¹ * e⁻¹)⁻¹ := by group
       rw [h2]
@@ -459,7 +418,7 @@ private theorem k891norma_normalizer_le {G : Type} [Group G] [Finite G] (D : Dat
     ⟨hp, hp2, hsp, hHne, hNM, hrankH⟩
   let J : Subgroup G := F08.DerInf8 (L ⊓ centralizer (A : Set G))
   have hJleX : J ≤ L ⊓ centralizer (A : Set G) := Subgroup.map_subtype_le _
-  have hJperf : ⁅J, J⁆ = J := k891norma_isPerfect_derInf8 (L ⊓ centralizer (A : Set G))
+  have hJperf : ⁅J, J⁆ = J := commutator_derInf8_self (L ⊓ centralizer (A : Set G))
   have hJN : J ≤ normalizer (A : Set G) ⊓ D.M :=
     le_inf (hJleX.trans (inf_le_right.trans (Subgroup.centralizer_le_normalizer (A : Set G))))
       (hJleX.trans (inf_le_left.trans hLM))

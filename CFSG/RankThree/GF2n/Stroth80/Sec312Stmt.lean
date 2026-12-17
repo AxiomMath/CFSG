@@ -59,8 +59,8 @@ theorem stroth44_of_312ab (h34 : Stroth34Statement) (h310 : Stroth310Statement)
     Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hle)
   have hne' : L₁ ⊔ L₂ ≠ LB M Q B := by
     intro hX
-    have hc₁ : Nat.card L₁ = Nat.card (LB M Q B) := hL₁ ▸ card_conjSubgroup m₁ _
-    have hc₂ : Nat.card L₂ = Nat.card (LB M Q B) := hL₂ ▸ card_conjSubgroup m₂ _
+    have hc₁ : Nat.card L₁ = Nat.card (LB M Q B) := hL₁ ▸ natCard_conjSubgroup m₁ _
+    have hc₂ : Nat.card L₂ = Nat.card (LB M Q B) := hL₂ ▸ natCard_conjSubgroup m₂ _
     have e₁ : L₁ = LB M Q B :=
       Subgroup.eq_of_le_of_card_ge (hX ▸ le_sup_left) hc₁.ge
     have e₂ : L₂ = LB M Q B :=

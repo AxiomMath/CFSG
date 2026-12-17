@@ -82,9 +82,6 @@ private theorem hwp_P2 : ∀ pq ∈ perms1P2 ++ perms2P2 ++ perms3P2 ++ perms4P2
     pq.1.length = 8 ∧ (∀ a ∈ pq.1, a < 8) ∧ pq.2.length = 8 ∧ ∀ a ∈ pq.2, a < 8 := by
   decide +kernel
 
-private theorem hwm_P2 : ∀ l ∈ masksN, l.length = 8 ∧ ∀ a ∈ l, a < 2 := by
-  decide +kernel
-
 theorem filter_ok_P2 : ∀ g ∈ dataP2.goodPerms, ∀ l ∈ masksN,
     (∀ r ∈ dataP2.rels, eqPF (evalF (dataP2.gensF ⟨l, (ofWr (⟨0, gp g⟩ : Wr 8)).p, (ofWr (⟨0, gp g⟩ : Wr 8)).q⟩) r)
       oneF) →

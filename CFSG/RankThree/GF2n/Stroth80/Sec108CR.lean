@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.Sec108End
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -12,11 +13,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {M Q Z B : Subgroup G}
   {hc : Ctx M Q Z B} {t : G} {Y : Subgroup G}
-
-private theorem eq_one_of_pow_two_pow {K : Type} [Field K] [CharP K 2] {c : K} {k : ℕ}
-    (h : c ^ 2 ^ k = 1) : c = 1 := by
-  have h1 : (c - 1) ^ 2 ^ k = 0 := by rw [sub_pow_char_pow, h, one_pow, sub_self]
-  exact sub_eq_zero.mp ((pow_eq_zero_iff (pow_ne_zero k two_ne_zero)).mp h1)
 
 omit [Finite G] in
 private theorem gamma_conj_pow {K : Type} [Field K] {γ : G → K} {x : G}
@@ -121,7 +117,7 @@ theorem Sec108Data.exists_root_of_twoElt (D : Sec108Data hc t Y) {x : G} (hx : x
     have h1 : AM.φ (m ^ 2 ^ k) = 1 := (AM.φ_ker _).mpr (by simpa [hm] using h2)
     have h2' := hpow (2 ^ k) (D.nu AM e₀) (LinearMap.mem_range_self _ _)
     rw [h1, FunLike.coe_one_eq_id, id_eq] at h2'
-    refine eq_one_of_pow_two_pow (k := k) (smul_left_injective AM.K he₀ ?_)
+    refine eq_one_of_pow_two_pow (n := k) (smul_left_injective AM.K he₀ ?_)
     simp only [one_smul]
     exact h2'.symm
   obtain ⟨c', hc'⟩ := D.eq_id_add_smul_nu AM m hcomm (fun u hu => by rw [hcU u hu, hc1, one_smul])

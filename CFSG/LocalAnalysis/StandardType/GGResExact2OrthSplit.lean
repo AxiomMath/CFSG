@@ -176,7 +176,7 @@ theorem GGResHyp.fix_iff_centralizer_J_of_orthogonal_split_L
       have hg' : g = (b : G) := by simpa using hg
       subst g
       exact (Subgroup.mem_centralizer_iff.mp hb j hj).symm
-    exact ggResI_automizer_fix b.2 hJC
+    exact ggResII_automizer_fix b.2 hJC
 
 theorem GGResHyp.false_of_exact2_L_orthSplit_twDFour
     {G : Type} [Group G] [Finite G] {p : ℕ} [Fact p.Prime]

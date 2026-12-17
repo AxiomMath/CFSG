@@ -3,6 +3,8 @@ module
 public import CFSG.RankThree.PartOne.CTP.SeitzFineG2
 public import CFSG.LieType.Chevalley.FixedRootCentralizerGeneration
 public import CFSG.LieType.Chevalley.TrialityExactFiniteOrder
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -57,7 +59,7 @@ theorem closure_centralizers_graphFixed_of_conj_borel (t : TwistTag) (k : Type) 
         Subgroup.centralizer ({a} : Set (ModGL t.tag k))) =
       graphFixedRootGroup t k σ.toRingHom := by
   have := finite_modGL (τ := t.tag) (K := k)
-  obtain ⟨y, hyC, hyA⟩ := exists_conj_le_of_not_dvd_index hAC
+  obtain ⟨y, hyC, hyA⟩ := EvenSmallLie.OmegaEight.Stage2.exists_conj_le_of_not_dvd hAC
     (IsElementaryAbelian.isPGroup p A) hidx
   have hA'C : A.map (MulAut.conj y).toMonoidHom ≤ graphFixedRootGroup t k σ.toRingHom := by
     rintro _ ⟨a, ha, rfl⟩
@@ -90,7 +92,7 @@ theorem not_dvd_index_borel_D4 (ℓ f : ℕ) (hℓ : ℓ.Prime) (hf : 1 ≤ f) (
     (K := X) (σ := σ.toRingHom) σ.surjective
   have h1 := Subgroup.index_mul_card ((graphFixedRootBorel TwistTag.D4 X σ.toRingHom).subgroupOf
     (graphFixedRootGroup TwistTag.D4 X σ.toRingHom))
-  rw [card_subgroupOf_of_le (graphFixedRootBorel_le TwistTag.D4 X σ.toRingHom), hB, hT, hU,
+  rw [natCard_subgroupOf_eq_natCard_of_le (graphFixedRootBorel_le TwistTag.D4 X σ.toRingHom), hB, hT, hU,
     hC] at h1
   obtain ⟨m, hm⟩ := hpq
   generalize ℓ ^ f = q at hq2 h1 hm
@@ -149,7 +151,7 @@ theorem closure_centralizers_graphFixed_D4_split (ℓ f : ℕ) (hℓ : ℓ.Prime
     omega
   have hmain := closure_centralizers_graphFixed_of_conj_borel TwistTag.D4 X ℓ p hrp σ hσ3 A hAC
     hcardA hUr hU0 (not_dvd_index_borel_D4 ℓ f hℓ hf X hX σ hσ p Fact.out hp5 hpq)
-  exact closure_centralizers_of_iSup_eq C E₁ hmain
+  exact closure_commute_eq_top_of_iSup C E₁ hmain
 
 end Split
 
@@ -170,7 +172,7 @@ theorem exists_trialityD4_model {q : TauCeti.PrimePower} (hq : q.p = 2) {K : Typ
   rw [hq] at hcardX hσ
   obtain ⟨σ', hσ', hord, -⟩ := finite_graph_field_parameter_fields .D4 Nat.prime_two hf1 X hcardX
   have hσσ' : σ'.toRingHom = σ := RingHom.ext fun c => by
-    rw [RingEquiv.toRingHom_eq_coe, RingEquiv.coe_toRingHom, hσ', hσ]
+    rw [RingEquiv.toRingHom_eq_coe, RingHom.coe_coe, hσ', hσ]
   subst hσσ'
   obtain ⟨-, -, -, -, -, -, -, ⟨E'⟩⟩ :=
     even_triality_exact_automorphism_normal_form hf1 X hcardX σ' hσ'

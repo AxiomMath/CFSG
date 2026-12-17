@@ -13,6 +13,7 @@ import CFSG.RankThree.GroupTheory.SteinbergBYAschCoreConjugacy
 import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Diag.Fixed
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.CommutatorSupLeOfCommutatorLeAndNormalize
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -75,7 +76,7 @@ private theorem two_le_of_map_conj {p : ℕ} [Fact p.Prime] {B B' : Subgroup G} 
   have hkey : (c.S.M ⊓ Subgroup.centralizer (B : Set G)).map
       (MulAut.conj g).toMonoidHom = c.S.M ⊓ Subgroup.centralizer (B' : Set G) := by
     rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj g).injective, hMeq,
-      CFSG.RankThree.GroupTheory.SteinbergBY.map_centralizer_mulEquiv, hmap]
+      map_centralizer_tri, hmap]
   calc 2 ≤ CFSG.Open.pRank p (c.S.M ⊓ Subgroup.centralizer (B' : Set G)) := h
     _ = CFSG.Open.pRank p ((c.S.M ⊓ Subgroup.centralizer (B : Set G)).map
         (MulAut.conj g).toMonoidHom) := by rw [hkey]
@@ -120,8 +121,8 @@ private theorem two_le_of_commuting_pElements {p : ℕ} [Fact p.Prime] (hp2 : p 
     obtain ⟨b, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
     exact ((show Commute e u from hue.symm).zpow_zpow a b).eq
   have hR_elem : CFSG.Open.IsElemAbelian p (Subgroup.zpowers e ⊔ Subgroup.zpowers u) :=
-    CFSG.Open.IsElemAbelian.sup_of_commute (CFSG.Open.isElemAbelian_zpowers he_pow)
-      (CFSG.Open.isElemAbelian_zpowers hu_pow) hcomm_ab
+    CFSG.Open.IsElemAbelian.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one he_pow)
+      (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hu_pow) hcomm_ab
   have hRcard : Nat.card ↥(Subgroup.zpowers e ⊔ Subgroup.zpowers u) = p ^ 2 := by
     obtain ⟨hcard, -⟩ := CFSG.GroupTheory.card_sup_mul_card_inf_of_commute
       (Subgroup.zpowers e) (Subgroup.zpowers u) hcomm_ab
@@ -249,7 +250,7 @@ theorem two_le_pRank_inf_centralizer_A_sup_A_of_exists {p : ℕ} (hp : p ∈ c.s
         intro hmem
         have huLfl : u ∈ t.d.Lf l := Subgroup.zpowers_le.mpr hel hmem
         have hup : IsPGroup p (Subgroup.zpowers u) :=
-          (CFSG.Open.isElemAbelian_zpowers hu_pow).isPGroup
+          (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hu_pow).isPGroup
         have h1 : u = 1 :=
           eq_one_of_isPGroup_of_mem_inf_Lf t.d hp2 hlu huLf huLfl hup (hm1 (l + 1))
         rw [h1, orderOf_one] at huord

@@ -31,7 +31,7 @@ theorem excOuterPair_twE6 (hLow : ExcInnerLowPlanes) {q : PrimePower}
   by_cases hp3 : p = 3
   · subst hp3
     exact (not_rankLE2_cat_twistedE6_three q hv hpq hrk).elim
-  · have hp5 := five_le_of_prime_ne_two_three hp hp2 hp3
+  · have hp5 := Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3
     have hK' : Nat.card K = q.card ^ 2 := by rw [hK, PrimePower.card_def]
     have hσ' : ∀ x, σ x = x ^ q.card := fun x => by rw [hσ, PrimePower.card_def]
     exact ⟨(fieldAutData_twE6_of_subfieldMaximalAll ExcOuterLeOne.subfieldMaximalAllTwE6
@@ -60,7 +60,7 @@ theorem excOuterPair_trialityD4_five (hLow : ExcInnerLowPlanes) {q : PrimePower}
     ExcOuterPair ⟨.trialityD4 q, hv⟩ p := by
   intro hp2 hpd _ hno
   have hp : p.Prime := Fact.out
-  have hp5 := five_le_of_prime_ne_two_three hp hp2 hp3
+  have hp5 := Nat.Prime.five_le_of_ne_two_of_ne_three hp hp2 hp3
   obtain ⟨K, _, _, σ, hK, hσ, -, ⟨e⟩⟩ :=
     CFSG.HardMathSupport.Timmesfeld.CrossChar.exists_catEquiv_trialityD4 q hv
   have hfin : Finite (CFSG.LieType.SeitzGeneration.Cat ⟨.trialityD4 q, hv⟩) :=

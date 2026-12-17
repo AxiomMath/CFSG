@@ -16,17 +16,6 @@ open CFSG.Open (classicalInvolutionOddCore)
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G]
 
-theorem eq_one_of_mem_oddCore_of_sq {Y : Type} [Group Y] [Finite Y] {c : Y}
-    (hc : c ∈ classicalInvolutionOddCore Y) (h : c * c = 1) : c = 1 := by
-  have h2 : orderOf (⟨c, hc⟩ : classicalInvolutionOddCore Y) ∣ 2 :=
-    orderOf_dvd_of_pow_eq_one (Subtype.ext (by simpa [pow_two] using h))
-  have h3 := orderOf_dvd_natCard (⟨c, hc⟩ : classicalInvolutionOddCore Y)
-  rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h4 | h4
-  · exact congrArg Subtype.val (orderOf_eq_one_iff.mp h4)
-  · rw [h4] at h3
-    exact absurd (even_iff_two_dvd.mpr h3)
-      (Nat.not_even_iff_odd.mpr (CFSG.ComponentClassification.OddCore.odd_card _))
-
 theorem commute_of_mk_commute {Ω : Set (Subgroup G)} {x : G} (hP1 : LocalOddCentral Ω {x})
     {u v : G} (hu : u ∈ locLayer Ω x) (hv : v ∈ locLayer Ω x) (hu2 : u * u = 1)
     (hv2 : v * v = 1)
@@ -63,7 +52,7 @@ theorem commute_of_mk_commute {Ω : Set (Subgroup G)} {x : G} (hP1 : LocalOddCen
     rw [hcent, mul_inv_cancel_right] at h1
     calc c * c = c * c⁻¹ := by rw [← h1]
       _ = 1 := mul_inv_cancel c
-  have h1 : c = 1 := eq_one_of_mem_oddCore_of_sq hcO hcc1
+  have h1 : c = 1 := ConnectedA2.eq_one_of_mem_classicalOddCore_of_sq hcO hcc1
   have h2 : (b * a)⁻¹ * (a * b) = 1 := h1
   exact congrArg Subtype.val (inv_mul_eq_one.mp h2).symm
 

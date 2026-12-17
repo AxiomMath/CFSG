@@ -2,7 +2,6 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatRows
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatIncl
-public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatRuCertificate
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatOfFacts
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatRuKInputs
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicRu
@@ -14,13 +13,14 @@ public meta import CFSG.LocalAnalysis.QuasithinUnique.K1.SporadicRu
 public meta import Certificates.Data.CFSGNative.SporLat.Build
 public meta import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatPt
 public meta import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatQuot
-public meta import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatRuCertificate
 public meta import Certificates.Data.CFSGNative.Ru.Data
 public import Certificates.Certificate4034
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.SporLatRuInputs
-public import Certificates.Certificate4080
 public import Certificates.Certificate4143
-public import Certificates.Certificate3172
+import Certificates.Kernel.LocalQT.Base.C4143H
+import Certificates.Kernel.LocalQT.Quot.F4080
+import Certificates.Kernel.RuDc.Facts
+public meta import Certificates.Certificate4034
 
 public section
 
@@ -31,47 +31,20 @@ open CFSG.Sporadic.Ru.Native (ruData)
 open CFSG.Open (pCoreOf)
 open CFSG.QuasithinUnique.Ch1.SporLat.RuCert
 
-theorem ru_facts : Facts ruData 3 := CFSG.Sporadic.Ru.ruFacts
+theorem ru_taL : (tab ruData.n (a ruData)).toArray = ruTaL := A5.Kc3SporRu.ru_ta
 
-theorem ru_ta : (tab ruData.n (a ruData)).toArray = ruTa := by
-  have : tab ruData.n (a ruData) = ruTa.toList := by
-    rw [tab_eq_of_rep (n := ruData.n) _ (a ruData) (rep_a ru_facts.toBaseFacts)]
-    simp [ruTa]
-  rw [this, Array.toArray_toList]
-
-theorem ru_tb : (tab ruData.n (b ruData)).toArray = ruTb := by
-  have : tab ruData.n (b ruData) = ruTb.toList := by
-    rw [tab_eq_of_rep (n := ruData.n) _ (b ruData) (rep_b ru_facts.toBaseFacts)]
-    simp [ruTb]
-  rw [this, Array.toArray_toList]
-
-theorem ru_taL : (tab ruData.n (a ruData)).toArray = ruTaL := ru_ta
-
-theorem ru_tbL : (tab ruData.n (b ruData)).toArray = ruTbL := ru_tb
-
-theorem ru_card : Nat.card (J ruData) = 2 ^ 14 * 8906625 := by
-  have hcard0 : Nat.card (J ruData) = 145926144000 :=
-    (Nat.card_congr (seedEquiv ru_facts.toBaseFacts).toEquiv).symm.trans CFSG.Sporadic.Ru.card_Ru
-  rw [hcard0]; norm_num
-
-theorem ru_cert' : BaseCertS ruData.n ruB
-    (slpTabsA (tab ruData.n (a ruData)).toArray (tab ruData.n (b ruData)).toArray ruProg) ruQp
-    154 187 191 189 193 ruEnum.1 ruEnum.2.1 ruEnum.2.2 14 := by
-  rw [ru_ta, ru_tb]
-  have : slpTabsA ruTa ruTb ruProg = ruSLP := by simp [ruSLP]
-  rw [this]
-  exact ru_cert
+theorem ru_tbL : (tab ruData.n (b ruData)).toArray = ruTbL := A5.Kc3SporRu.ru_tb
 
 @[expose] noncomputable def ruSg : List (J ruData) :=
   ruQp.map fun p => (slpElts (a ruData) (b ruData) ruProg).getD p.1 1
 
 theorem ru_sGens :
     genTabs ruData.n ruSg = ruSTabsL ∧ Nat.card (Subgroup.closure {x | x ∈ ruSg}) = 2 ^ 14 := by
-  have := sGens_of_baseCertS (n := ruData.n) ruB (base_lt ru_facts) (base_property ru_facts)
-    (a ruData) (b ruData) ruProg ru_valid ruQp 154 187 191 189 193 ruEnum.1 ruEnum.2.1 ruEnum.2.2
-    14 ru_cert'
+  have := sGens_of_baseCertS (n := ruData.n) ruB (base_lt CFSG.Sporadic.Ru.ruFacts) (base_property CFSG.Sporadic.Ru.ruFacts)
+    (a ruData) (b ruData) ruProg KD.LQT.C4143.valid ruQp 154 187 191 189 193 ruEnum.1 ruEnum.2.1 ruEnum.2.2
+    14 RuK.ru_cert'
   refine ⟨?_, this.2⟩
-  rw [ruSg, this.1, ru_ta, ru_tb]
+  rw [ruSg, this.1, A5.Kc3SporRu.ru_ta, A5.Kc3SporRu.ru_tb]
   have : slpTabsA ruTa ruTb ruProg = ruSLP := by simp [ruSLP]
   rw [this]
   rfl
@@ -80,16 +53,14 @@ theorem ru_delta_valid : PtValid ruData.n ruDelta := by decide
 
 theorem ruSg_eq : ruSg = ruSgK := rfl
 
-theorem ru_mw_size : ruMw.size = 5 := rfl
-
 @[expose] noncomputable def ruCtx : LatCtx (J ruData) ruData.n (List ℕ) :=
   LatCtx.ofFacts ptLab (PtValid ruData.n) ptLab_lawful ruDelta ru_delta_valid (a ruData)
     (b ruData) ruTaL ruTbL ru_taL ru_tbL (closure_ab ruData) ruLatK ruSg 14 ru_sGens.1 ru_sGens.2
-    8906625 (by rw [ru_card, mul_comm]) ru_lat_cert.1 (by rw [ruSg_eq]; exact ru_lat_cert.2.2.2.1)
+    8906625 (by rw [RuK.ru_card, mul_comm]) Certificates.certificate4034.1 (by rw [ruSg_eq]; exact Certificates.certificate4034.2.2.2.1)
     (fun Z hZ => by
       rw [ruSg_eq] at hZ ⊢
-      obtain ⟨j, hj, e⟩ := ru_lat_cert.2.2.2.2 Z hZ
-      exact ⟨j, by rw [show ruLatK.mw = ruMw from rfl, ru_mw_size]; exact hj, e⟩)
+      obtain ⟨j, hj, e⟩ := Certificates.certificate4034.2.2.2.2 Z hZ
+      exact ⟨j, by rw [show ruLatK.mw = ruMw from rfl, RuK.mw_size]; exact hj, e⟩)
 
 section Ctx
 
@@ -108,8 +79,8 @@ theorem ru_Om_map : ruCtx.D.Om.map (fun o => o.lbl.size) = #[1, 15, 21, 3, 3] :=
 theorem ru_mt_get {j : ℕ} (hj : j < 5) :
     ruCtx.D.mt[j]! = (ruMw[j]!).map (wordTabA #[ruTaL, ruTbL] ruData.n) := by
   change (ruMw.map _)[j]! = (ruMw[j]!).map _
-  rw [getElem!_pos _ j (by rw [Array.size_map, ru_mw_size]; exact hj),
-    getElem!_pos ruMw j (by rw [ru_mw_size]; exact hj)]
+  rw [getElem!_pos _ j (by rw [Array.size_map, RuK.mw_size]; exact hj),
+    getElem!_pos ruMw j (by rw [RuK.mw_size]; exact hj)]
   simp
 
 end Ctx
@@ -123,7 +94,7 @@ theorem ru_orbit_card : ruCtx.D.O.lbl.size = 8906625 :=
 
 theorem ru_J : ruCtx.J = 5 := by
   unfold LatCtx.J
-  rw [ru_D_mw, ru_mw_size]
+  rw [ru_D_mw, RuK.mw_size]
 
 theorem ru_complete : ∀ Z : Subgroup (J ruData), ruCtx.S ≤ Z →
     ∃ j ≤ 5, Z = memberOrTop 5 ruCtx.Y j := by
@@ -148,11 +119,7 @@ theorem ru_member_card (j : ℕ) (hj : j < 5) :
 theorem ru_Y_le_iff {j jj : ℕ} (hj : j < 5) (hjj : jj < 5) :
     ruCtx.Y j ≤ ruCtx.Y jj ↔ jj ∈ ruIncl[j]! := by
   rw [ruCtx.Y_le_iff (by rw [ru_J]; exact hj) (by rw [ru_J]; exact hjj)]
-  exact ru_lat_cert.2.2.1 j hj jj hjj
-
-theorem ru_quot_cert :
-    QuotOK ruData.n ruB ruQuotL1 ruQuot1 ruQuotEnum.1 ruQuotEnum.2.1 ruQuotEnum.2.2 122880 :=
-  Certificates.certificate4080
+  exact Certificates.certificate4034.2.2.1 j hj jj hjj
 
 theorem ru_quotL1 : ruCtx.D.sTabs ++ ruCtx.D.mt[1]! = ruQuotL1 :=
   congrArg (ruLatK.sTabs ++ ·) (ru_mt_get (by decide))
@@ -171,7 +138,7 @@ theorem ru_Ot_size (j : ℕ) (hj : j < 5) : ruOtK[j]!.lbl.size = #[1, 8, 8, 2, 2
 
 theorem ru_row (j : ℕ) (hj : j < 5) : ∃ m ∈ ruMems, MemStmt (ruCtx.Y j) m := by
   have hjJ : j < ruCtx.J := by rw [ru_J]; exact hj
-  have hO2 : O2OK ruCtx.A.act ruCtx.D ruOtK := ru_lat_cert.2.1
+  have hO2 : O2OK ruCtx.A.act ruCtx.D ruOtK := Certificates.certificate4034.2.1
   have hom := ru_Om_size j hj
   have hot := ru_Ot_size j hj
   interval_cases j
@@ -188,8 +155,8 @@ theorem ru_row (j : ℕ) (hj : j < 5) : ∃ m ∈ ruMems, MemStmt (ruCtx.Y j) m 
     · show ruOtK[1]!.lbl.size * 2048 = 2 ^ 14
       rw [hot]; rfl
     · intro N _ hp
-      have h1 := ruCtx.quot_bound hjJ ruB (base_lt ru_facts) (base_property ru_facts) ruQuot1
-        ruQuotEnum.1 ruQuotEnum.2.1 ruQuotEnum.2.2 122880 (by rw [ru_quotL1]; exact ru_quot_cert)
+      have h1 := ruCtx.quot_bound hjJ ruB (base_lt CFSG.Sporadic.Ru.ruFacts) (base_property CFSG.Sporadic.Ru.ruFacts) ruQuot1
+        ruQuotEnum.1 ruQuotEnum.2.1 ruQuotEnum.2.2 122880 (by rw [ru_quotL1]; exact KD.LQT.C4080.quot_cert)
         N hp
       have h2 : Nat.card (ruCtx.Y 1) = 245760 := by
         rw [ru_member_card 1 (by norm_num)]; rfl
@@ -220,7 +187,7 @@ theorem ru_row (j : ℕ) (hj : j < 5) : ∃ m ∈ ruMems, MemStmt (ruCtx.Y j) m 
 theorem ru_S_sylow : IsSylowTwoOf ruCtx.S ⊤ := by
   refine K1.isSylowTwoOf_top_iff.mpr ⟨ruCtx.S_isPGroup, ?_⟩
   have h1 := Subgroup.card_mul_index ruCtx.S
-  rw [ru_card_S, ru_card] at h1
+  rw [ru_card_S, RuK.ru_card] at h1
   have h2 : ruCtx.S.index = 8906625 := by omega
   rw [h2]
   norm_num
@@ -232,7 +199,7 @@ theorem ru_overgroups {X : Type} [Group X] [Finite X] (hX : Nonempty (X ≃* Car
       ∀ (N : Subgroup Y) [N.Normal], IsPGroup 2 (Y ⧸ N) → Nat.card (Y ⧸ N) ≤ m.quot2 := by
   obtain ⟨e⟩ := hX
   have hX' : Nonempty (X ≃* J ruData) :=
-    ⟨e.trans (seedEquiv ru_facts.toBaseFacts)⟩
+    ⟨e.trans (seedEquiv CFSG.Sporadic.Ru.ruFacts.toBaseFacts)⟩
   have hall : ∀ Z : Subgroup (J ruData), ruCtx.S ≤ Z → ∃ j ≤ 5, Z = memberOrTop 5 ruCtx.Y j :=
     ru_complete
   exact overgroups_of_lattice ruCtx.S ru_S_sylow 5 ruCtx.Y ruMems hall (fun j hj => ru_row j hj)

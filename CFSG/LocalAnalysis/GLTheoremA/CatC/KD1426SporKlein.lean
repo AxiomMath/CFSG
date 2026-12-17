@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264AltRank
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.EPilotPosition
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -119,18 +121,6 @@ structure KleinData (x y t1 t2 : G) : Prop where
   yt1 : y * t1 * y⁻¹ = t2
   yt2 : y * t2 * y⁻¹ = t1 * t2
 
-theorem mem_zpowers_of_pow_three {x g : G} (hx : x ^ 3 = 1) (hg : g ∈ Subgroup.zpowers x) :
-    g = 1 ∨ g = x ∨ g = x ^ 2 := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-  have hk : x ^ k = x ^ (k % 3) :=
-    zpow_eq_zpow_emod k (show x ^ (3 : ℤ) = 1 by exact_mod_cast hx)
-  rw [hk]
-  have : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
-  rcases this with h | h | h <;> rw [h]
-  · exact Or.inl (zpow_zero x)
-  · exact Or.inr (Or.inl (zpow_one x))
-  · exact Or.inr (Or.inr (by exact_mod_cast zpow_natCast x 2))
-
 variable {x y t1 t2 : G}
 
 @[expose] def MapsInto (T : Subgroup G) (g : G) : Prop := ∀ t ∈ T, g * t * g⁻¹ ∈ T
@@ -213,7 +203,7 @@ theorem kleinData_spec [Finite G] (h : KleinData x y t1 t2) :
         have e : g = y⁻¹ * x ^ k * y := by rw [hk]; group
         rw [e, (hcm.zpow_right k).eq, inv_mul_cancel_right]
         exact Subgroup.zpow_mem_zpowers x k
-    have hprod := card_sup_mul_card_inf_of_le_normalizer hyNx
+    have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hyNx
     have hcx : Nat.card (Subgroup.zpowers x) = 3 := by
       rw [Nat.card_zpowers, orderOf_eq_prime h.x3 h.x1]
     have hcy : Nat.card (Subgroup.zpowers y) = 3 := by
@@ -279,7 +269,7 @@ theorem klein_of_sylow [Finite G] (hfac : (Nat.card G).factorization 3 = 2)
     intro u
     rw [hT0, Subgroup.mem_map]
     simp [MulAut.conj_apply]
-  refine ⟨T0, KD264Rank.isElemAbelian_map (MulAut.conj g).injective
+  refine ⟨T0, KD264Gen.isElemAbelian_map (MulAut.conj g).injective
     (kleinSub_isElemAbelian h.t12 h.t22 h.tc), ?_, ?_, ?_⟩
   · rw [hT0, Subgroup.card_map_of_injective (MulAut.conj g).injective]
     exact card_kleinSub h.t12 h.t22 h.tc h.t11 h.t21 h.t1t2

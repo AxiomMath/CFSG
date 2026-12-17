@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg.AutBigKit
 public import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -27,25 +29,12 @@ private def k330c_u_mF (ω : K) : Matrix (Fin 3) (Fin 3) K :=
 private def k330c_u_mT (ω : K) : Matrix (Fin 3) (Fin 3) K :=
   Matrix.diagonal (fun i => if i = (2 : Fin 3) then ω else 1)
 
-private lemma k330c_u_om4 {ω : K} (h3 : ω ^ 3 = 1) : ω ^ 4 = ω := by
-  rw [show (4 : ℕ) = 3 + 1 by norm_num, pow_add, h3, one_mul, pow_one]
-
-private lemma k330c_u_om5 {ω : K} (h2 : ω ^ 2 = -1 - ω) (h3 : ω ^ 3 = 1) :
-    ω ^ 5 = -1 - ω := by
-  rw [show (5 : ℕ) = 3 + 2 by norm_num, pow_add, h3, one_mul, h2]
-
-private lemma k330c_u_om6 {ω : K} (h3 : ω ^ 3 = 1) : ω ^ 6 = 1 := by
-  rw [show (6 : ℕ) = 3 + 3 by norm_num, pow_add, h3, mul_one]
-
-private lemma k330c_u_om7 {ω : K} (h3 : ω ^ 3 = 1) : ω ^ 7 = ω := by
-  rw [show (7 : ℕ) = 3 + 4 by norm_num, pow_add, h3, one_mul, k330c_u_om4 h3]
-
-private lemma k330c_u_om8 {ω : K} (h2 : ω ^ 2 = -1 - ω) (h3 : ω ^ 3 = 1) :
+public lemma k330c_u_om8 {ω : K} (h2 : ω ^ 2 = -1 - ω) (h3 : ω ^ 3 = 1) :
     ω ^ 8 = -1 - ω := by
-  rw [show (8 : ℕ) = 3 + 5 by norm_num, pow_add, h3, one_mul, k330c_u_om5 h2 h3]
+  rw [show (8 : ℕ) = 3 + 5 by norm_num, pow_add, h3, one_mul, k330c_om5 h2 h3]
 
-private lemma k330c_u_om9 {ω : K} (h3 : ω ^ 3 = 1) : ω ^ 9 = 1 := by
-  rw [show (9 : ℕ) = 3 + 6 by norm_num, pow_add, h3, one_mul, k330c_u_om6 h3]
+public lemma k330c_u_om9 {ω : K} (h3 : ω ^ 3 = 1) : ω ^ 9 = 1 := by
+  rw [show (9 : ℕ) = 3 + 6 by norm_num, pow_add, h3, one_mul, k330c_om6 h3]
 
 private lemma k330c_u_om10 {ω : K} (h3 : ω ^ 3 = 1) : ω ^ 10 = ω := by
   rw [show (10 : ℕ) = 9 + 1 by norm_num, pow_add, k330c_u_om9 h3, one_mul, pow_one]
@@ -53,17 +42,14 @@ private lemma k330c_u_om10 {ω : K} (h3 : ω ^ 3 = 1) : ω ^ 10 = ω := by
 private lemma k330c_u_om11 {ω : K} (h3 : ω ^ 3 = 1) : ω ^ 11 = ω ^ 2 := by
   rw [show (11 : ℕ) = 9 + 2 by norm_num, pow_add, k330c_u_om9 h3, one_mul]
 
-private lemma k330c_u_om12 {ω : K} (h3 : ω ^ 3 = 1) : ω ^ 12 = 1 := by
-  rw [show (12 : ℕ) = 6 + 6 by norm_num, pow_add, k330c_u_om6 h3, mul_one]
-
-private lemma k330c_u_omega_pow_cube {ω : K} (h3 : ω ^ 3 = 1) (n : ℕ) : (ω ^ n) ^ 3 = 1 := by
-  rw [← pow_mul, Nat.mul_comm, pow_mul, h3, one_pow]
+public lemma k330c_u_om12 {ω : K} (h3 : ω ^ 3 = 1) : ω ^ 12 = 1 := by
+  rw [show (12 : ℕ) = 6 + 6 by norm_num, pow_add, k330c_om6 h3, mul_one]
 
 private lemma k330c_u_mA_cube {ω : K} (h3 : ω ^ 3 = 1) : k330c_u_mA ω ^ 3 = 1 := by
   rw [k330c_u_mA, Matrix.diagonal_pow]
   ext i j
   fin_cases i <;> fin_cases j <;>
-    simp [Pi.pow_apply, h3, k330c_u_omega_pow_cube h3]
+    simp [Pi.pow_apply, h3, cube_pow_eq_one h3]
 
 private lemma k330c_u_mB_cube : k330c_u_mB ^ 3 = (1 : Matrix (Fin 3) (Fin 3) K) := by
   rw [pow_succ, pow_succ, pow_one]
@@ -85,7 +71,7 @@ private lemma k330c_u_mF_mA {ω : K} (_h2 : ω ^ 2 = -1 - ω) (h3 : ω ^ 3 = 1) 
   fin_cases i <;> fin_cases j <;>
     simp [k330c_u_mA, k330c_u_mB, k330c_u_mF, Matrix.diagonal_apply, Matrix.mul_apply] <;>
     ring_nf <;>
-    simp only [h3, k330c_u_om6 h3]
+    simp only [h3, k330c_om6 h3]
 
 private lemma k330c_u_mF_mB {ω : K} (_h2 : ω ^ 2 = -1 - ω) (h3 : ω ^ 3 = 1) :
     k330c_u_mF ω * k330c_u_mB = k330c_u_mA ω * k330c_u_mF ω := by
@@ -93,7 +79,7 @@ private lemma k330c_u_mF_mB {ω : K} (_h2 : ω ^ 2 = -1 - ω) (h3 : ω ^ 3 = 1) 
   fin_cases i <;> fin_cases j <;>
     simp [k330c_u_mA, k330c_u_mB, k330c_u_mF, Matrix.diagonal_apply, Matrix.mul_apply] <;>
     ring_nf <;>
-    simp only [h3, k330c_u_om6 h3]
+    simp only [h3, k330c_om6 h3]
 
 private lemma k330c_u_mB_mul_transpose : k330c_u_mB * k330c_u_mBᵀ =
     (1 : Matrix (Fin 3) (Fin 3) K) := by
@@ -118,7 +104,7 @@ private lemma k330c_u_det_mF {ω : K} (h2 : ω ^ 2 = -1 - ω) (h3 : ω ^ 3 = 1) 
   rw [Matrix.det_fin_three]
   simp [k330c_u_mF]
   ring_nf
-  simp only [h2, h3, k330c_u_om4 h3, k330c_u_om5 h2 h3]
+  simp only [h2, h3, k330c_om4 h3, k330c_om5 h2 h3]
   ring
 
 private lemma k330c_u_det_mT {ω : K} : (k330c_u_mT ω).det = ω := by
@@ -174,7 +160,7 @@ private lemma k330c_u_mA_mB_mA {ω : K} (_h2 : ω ^ 2 = -1 - ω) (h3 : ω ^ 3 = 
   fin_cases i <;> fin_cases j <;>
     simp [k330c_u_mA, k330c_u_mB, Matrix.mul_apply, Fin.sum_univ_three, pow_two] <;>
     ring_nf <;>
-    simp only [h3, k330c_u_om4 h3, k330c_u_om6 h3]
+    simp only [h3, k330c_om4 h3, k330c_om6 h3]
 
 private lemma k330c_u_map_pow_eq_map {q : ℕ} (σ : K →+* K) (hσ : ∀ x : K, σ x = x ^ q)
     (M : Matrix (Fin 3) (Fin 3) K) : M.map (· ^ q) = M.map σ := by
@@ -189,7 +175,7 @@ private lemma k330c_u_mA_unitary (σ : K →+* K) {ω : K} (hω : σ ω = ω ^ 2
     simp [k330c_u_mA, Matrix.mul_apply, Matrix.diagonal_apply,
       map_pow, hω] <;>
     ring_nf <;>
-    simp only [h3, k330c_u_om6 h3]
+    simp only [h3, k330c_om6 h3]
 
 private lemma k330c_u_mB_unitary (σ : K →+* K) :
     ((k330c_u_mB : Matrix (Fin 3) (Fin 3) K).map σ)ᵀ * k330c_u_mB = 1 := by
@@ -216,7 +202,7 @@ private lemma k330c_u_mF_unitary (σ : K →+* K) {ω : K} (hσω : σ ω = ω ^
     simp [k330c_u_mF, Matrix.mul_apply, Fin.sum_univ_three, Matrix.smul_apply,
       smul_eq_mul, map_pow, hσω] <;>
     ring_nf <;>
-    simp only [h2, h3, k330c_u_om4 h3, k330c_u_om5 h2 h3, k330c_u_om6 h3, k330c_u_om8 h2 h3, k330c_u_om10 h3, k330c_u_om12 h3] <;>
+    simp only [h2, h3, k330c_om4 h3, k330c_om5 h2 h3, k330c_om6 h3, k330c_u_om8 h2 h3, k330c_u_om10 h3, k330c_u_om12 h3] <;>
     ring
 
 private lemma k330c_u_smul_one_unitary (σ : K →+* K) {c : K} (hc : σ c * c = 1) :
@@ -605,25 +591,6 @@ private lemma k330c_u_gV_gB {ω : K} (h2 : ω ^ 2 = -1 - ω) (h3 : ω ^ 3 = 1)
 
 end Groups
 
-private theorem k330c_u_hasHeis_of_mulEquiv {J T : Type} [Group J] [Group T] (e : J ≃* T)
-    (h : HasHeis T) : HasHeis J := by
-  obtain ⟨a, b, u, v, hab, ha3, hb3, hcard, hua, hub, hva, hvb⟩ := h
-  refine ⟨e.symm a, e.symm b, e.symm u, e.symm v, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · simpa only [map_mul] using congrArg e.symm hab
-  · simpa only [map_pow, map_one] using congrArg e.symm ha3
-  · simpa only [map_pow, map_one] using congrArg e.symm hb3
-  · rw [show Subgroup.closure ({e.symm a, e.symm b} : Set J) =
-        (Subgroup.closure ({a, b} : Set T)).map e.symm.toMonoidHom by
-      rw [MonoidHom.map_closure]
-      congr 1
-      ext x
-      simp]
-    rw [Subgroup.card_map_of_injective e.symm.injective, hcard]
-  · simpa only [map_mul, map_inv] using congrArg e.symm hua
-  · simpa only [map_mul, map_inv] using congrArg e.symm hub
-  · simpa only [map_mul, map_inv, map_pow] using congrArg e.symm hva
-  · simpa only [map_mul, map_inv, map_pow] using congrArg e.symm hvb
-
 private theorem k330c_u_hasHeis_statedProj (K : Type) [Field K] [Finite K] {p f : ℕ}
     (hp : p.Prime) (hcard : Nat.card K = (p ^ f) ^ 2) (hq : p ^ f % 3 = 2) :
     HasHeis (StatedProj (StatedSU 3 (p ^ f) K)) := by
@@ -692,9 +659,9 @@ private theorem k330c_u_hasHeis_statedProj (K : Type) [Field K] [Finite K] {p f 
     k330c_u_gscalar_mem (q := p ^ f) σ hσ hω0 hω3 (by rw [hσω, ← pow_succ, hω3])⟩
   let Sω2 : H := ⟨k330c_u_gscalar (K := K) (c := ω ^ 2) hω20,
     k330c_u_gscalar_mem (q := p ^ f) σ hσ hω20 (by rw [← pow_mul,
-      show (2 * 3 : ℕ) = 6 by norm_num, k330c_u_om6 hω3]) (by
+      show (2 * 3 : ℕ) = 6 by norm_num, k330c_om6 hω3]) (by
       rw [map_pow, hσω, ← pow_mul, show (2 * 2 : ℕ) = 4 by norm_num, ← pow_add,
-        show (4 + 2 : ℕ) = 6 by norm_num, k330c_u_om6 hω3])⟩
+        show (4 + 2 : ℕ) = 6 by norm_num, k330c_om6 hω3])⟩
   have hSω_mem : Sω ∈ N := by
     rw [Subgroup.mem_subgroupOf, StatedScalars]
     exact ⟨Units.mk0 ω hω0, rfl⟩
@@ -848,6 +815,6 @@ theorem hasHeis_PSU3 {J : Type} [Group J] [Finite J] {p f : ℕ} (e : LieModel J
   obtain ⟨hadm, K, hKfield, hKfin, hKcard, ⟨eJ⟩⟩ := hclass
   let : Field K := hKfield
   let : Finite K := hKfin
-  exact k330c_u_hasHeis_of_mulEquiv eJ (k330c_u_hasHeis_statedProj K hadm.1 hKcard hq)
+  exact k330c_hasHeis_of_mulEquiv eJ (k330c_u_hasHeis_statedProj K hadm.1 hKcard hq)
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.K330Cfg

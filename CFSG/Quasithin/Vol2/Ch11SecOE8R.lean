@@ -91,12 +91,12 @@ theorem exists_equiv_map_eq_U {L T : Subgroup G} [hLn : L.Normal] (hT : IsSylowI
       ((T ⊓ L).subgroupOf L).map e'.toMonoidHom = projUnitriangular 3 K := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨S, hS⟩ := exists_sylow_projUnitriangular (K := K) 2 (n := 3) (by norm_num)
-  have hU₀ : IsSylowTwoOf (projUnitriangular 3 K) ⊤ := hS ▸ isSylowTwoOf_top_of_sylow S
+  have hU₀ : IsSylowTwoOf (projUnitriangular 3 K) ⊤ := hS ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow S
   set U := (T ⊓ L).subgroupOf L with hUdef
   have hTL : IsSylowTwoOf (T ⊓ L) L :=
     B6.isSylowTwoOf_inf_normal (⟨hT.1, hT.2.1, hT.2.2⟩ : IsSylowTwoOf T ⊤) le_top
       (by rw [Subgroup.normalizer_eq_top_iff.mpr hLn])
-  have hU : IsSylowTwoOf U ⊤ := S153M.isSylowTwoOf_subgroupOf_top' hTL
+  have hU : IsSylowTwoOf U ⊤ := isSylowTwoOf_top_subgroupOf' hTL
   have hU₁ := B113Lie.isSylowTwoOf_map_top e.symm hU₀
   obtain ⟨k, -, hk⟩ := (isSylowTwoOf_iff_isSylowOf.1 hU₁).exists_mem_conj
     (isSylowTwoOf_iff_isSylowOf.1 hU)

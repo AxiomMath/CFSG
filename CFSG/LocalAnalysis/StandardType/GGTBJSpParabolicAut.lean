@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentySpCoord
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyReflSp
 public import CFSG.LocalAnalysis.StandardType.GGTBJSpBlockRank
 public import CFSG.LocalAnalysis.StandardType.GGSignedCoordConj
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -291,7 +292,7 @@ theorem TableBSymp.spTorusSp_injective {p m : ℕ} [NeZero p]
   have h := congrArg (fun g : CFSG.Assembly.LargeEvenSpGroup K m =>
     ((g : GL (Fin m ⊕ Fin m) K) : Matrix (Fin m ⊕ Fin m) (Fin m ⊕ Fin m) K)
       (.inl i) (.inl i)) hff
-  simpa only [spTorusSp_coe, spTorusGL_apply, TauCeti.diagGL_coe,
+  simpa only [spTorusSp_coe, spTorusGL_apply, Matrix.GeneralLinearGroup.coe_diagonal_apply,
     Matrix.diagonal_apply, pairedUnits, Sum.elim_inl, ite_true] using h
 
 theorem ggTBJ_sp_isSignedPerm_of_torus_conj {p m : ℕ} (hp : p.Prime)

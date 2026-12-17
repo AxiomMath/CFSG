@@ -50,8 +50,8 @@ theorem E3.exists_sylow_le_centralizer_of_modOdd {G : Type} [Group G] [Finite G]
   have hH'N : H' ≤ Subgroup.normalizer (H : Set G) :=
     sup_le Subgroup.le_normalizer (Subgroup.zpowers_le.mpr (mem_normalizer_of_conjSub_eq hwHe))
   obtain ⟨V, hV, hwV⟩ := IsSylow2In.exists_ge hw2 (le_sup_right : Subgroup.zpowers w ≤ H')
-  have hVH := Sec6Gen.isSylow2In_inf_of_le_normalizer' hV le_sup_left hH'N
-  have hVM := Sec6Gen.isSylow2In_inf_of_le_normalizer' hVH le_sup_left hHM
+  have hVH := Sec7.isSylow2In_inf_of_normal hV le_sup_left hH'N
+  have hVM := Sec7.isSylow2In_inf_of_normal hVH le_sup_left hHM
   refine ⟨V ⊓ H ⊓ M, hVM, fun x hx => ?_⟩
   have hxV : x ∈ V := hx.1.1
   have hxM : x ∈ M := hx.2

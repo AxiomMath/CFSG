@@ -5,6 +5,12 @@ public import CFSG.Quasithin.Background.BlueprintB2Frattini
 public import CFSG.Quasithin.Background.A4Defs
 import CFSG.LocalAnalysis.SectionRank.AmbientRank
 import CFSG.GroupTheory.PCore.Transport
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -16,23 +22,9 @@ variable {G : Type*} [Group G]
 
 namespace BlueprintB2
 
-theorem pCore_eq_open_pCore (p : ℕ) (E : Type*) [Group E] :
-    CFSG.pCore p E = CFSG.Open.pCore p E := (CFSG.Open.pCore_eq_pCore p E).symm
-
 theorem isElemAbelian_iff_isElementaryAbelian (p : ℕ) {A : Subgroup G} :
     CFSG.Open.IsElemAbelian p A ↔ IsElementaryAbelian p A :=
   (CFSG.SectionRank.isElementaryAbelian_iff_isElemAbelian p A).symm
-
-theorem subgroupOf_map_subtype_self {S : Subgroup G} (A : Subgroup S) :
-    (A.map S.subtype).subgroupOf S = A :=
-  Subgroup.comap_map_eq_self_of_injective S.subtype_injective A
-
-theorem map_subtype_le_self {S : Subgroup G} (A : Subgroup S) : A.map S.subtype ≤ S := by
-  rintro _ ⟨a, -, rfl⟩
-  exact a.2
-
-theorem pRank_eq_open_pRank [Finite G] (p : ℕ) (H : Subgroup G) :
-    CFSG.pRank p H = CFSG.Open.pRank p H := CFSG.SectionRank.pRank_coe_eq_openPRank p H
 
 theorem isMaxElemAbelian_iff_mem_elemThompsonFamily [Finite G] {S A : Subgroup G} :
     IsMaxElemAbelian S A ↔ A ≤ S ∧ A.subgroupOf S ∈ elemThompsonFamily S 2 := by
@@ -41,8 +33,8 @@ theorem isMaxElemAbelian_iff_mem_elemThompsonFamily [Finite G] {S A : Subgroup G
   · rintro ⟨hAS, hA, hmax⟩
     refine ⟨hAS, isElementaryAbelian_subgroupOf
       ((isElemAbelian_iff_isElementaryAbelian 2).mp hA), fun B' hB' => ?_⟩
-    rw [card_subgroupOf_eq hAS]
-    have := hmax (B'.map S.subtype) (map_subtype_le_self B')
+    rw [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hAS]
+    have := hmax (B'.map S.subtype) (Subgroup.map_subtype_le B')
       ((isElemAbelian_iff_isElementaryAbelian 2).mpr (isElementaryAbelian_map hB' _))
     rwa [Subgroup.card_map_of_injective S.subtype_injective] at this
   · rintro ⟨hAS, hA', hmax'⟩
@@ -52,7 +44,7 @@ theorem isMaxElemAbelian_iff_mem_elemThompsonFamily [Finite G] {S A : Subgroup G
       exact (isElemAbelian_iff_isElementaryAbelian 2).mpr this
     · have := hmax' (B.subgroupOf S)
         (isElementaryAbelian_subgroupOf ((isElemAbelian_iff_isElementaryAbelian 2).mp hB))
-      rwa [card_subgroupOf_eq hAS, card_subgroupOf_eq hBS] at this
+      rwa [LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hAS, LocalAnalysis.UniquenessCase.PartTwo.card_subgroupOf_of_le hBS] at this
 
 end BlueprintB2
 
@@ -64,8 +56,8 @@ theorem elemThompson_map_subtype_eq_thompsonJ [Finite G] (S : Subgroup G) :
     rw [← Subgroup.map_le_iff_le_comap]
     have hA : IsMaxElemAbelian S (A'.map S.subtype) := by
       rw [BlueprintB2.isMaxElemAbelian_iff_mem_elemThompsonFamily,
-        BlueprintB2.subgroupOf_map_subtype_self]
-      exact ⟨BlueprintB2.map_subtype_le_self A', hA'⟩
+        map_subtype_subgroupOf_eq]
+      exact ⟨Subgroup.map_subtype_le A', hA'⟩
     exact le_iSup₂_of_le (A'.map S.subtype) hA le_rfl
   · refine iSup₂_le fun A hA => ?_
     obtain ⟨hAS, hA'⟩ := BlueprintB2.isMaxElemAbelian_iff_mem_elemThompsonFamily.mp hA
@@ -105,20 +97,6 @@ theorem map_centerTorsion {E E' : Type*} [Group E] [Group E'] (f : E →* E')
     · apply hf
       rw [map_pow, hp, map_one]
 
-theorem map_subtype_centralizer (S : Subgroup G) (T : Subgroup S) :
-    (Subgroup.centralizer (T : Set S)).map S.subtype =
-      S ⊓ Subgroup.centralizer ((T.map S.subtype : Subgroup G) : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    refine ⟨y.2, Subgroup.mem_centralizer_iff.mpr ?_⟩
-    rintro _ ⟨t, ht, rfl⟩
-    exact congrArg Subtype.val (Subgroup.mem_centralizer_iff.mp hy t ht)
-  · rintro ⟨hxS, hx⟩
-    refine ⟨⟨x, hxS⟩, Subgroup.mem_centralizer_iff.mpr ?_, rfl⟩
-    intro t ht
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.mp hx (t : G) ⟨t, ht, rfl⟩)
-
 end BlueprintB2
 
 theorem elemThompsonCenterTorsion_map_subtype_eq_omegaOneCenterOf [Finite G] (S : Subgroup G) :
@@ -130,7 +108,7 @@ theorem elemThompsonCenterTorsion_map_subtype_eq_omegaOneCenterOf [Finite G] (S 
 theorem elemBaumann_map_subtype_eq_baum [Finite G] (S : Subgroup G) :
     (elemBaumann S 2).map S.subtype = baum S := by
   unfold elemBaumann baum
-  rw [BlueprintB2.map_subtype_centralizer,
+  rw [map_subtype_centralizer_eq_inf,
     ← elemThompsonCenterTorsion_map_subtype_eq_omegaOneCenterOf]
 
 theorem isPrimeReduced_iff_open_pCore {E : Type*} [Group E] (p : ℕ) (V : Subgroup E) :
@@ -142,16 +120,6 @@ theorem isPrimeReduced_iff_open_pCore {E : Type*} [Group E] (p : ℕ) (V : Subgr
   with_reducible rfl
 
 namespace BlueprintB2
-
-theorem mem_centralizer_subgroupOf_iff {H V : Subgroup G} (hVH : V ≤ H) (y : H) :
-    y ∈ Subgroup.centralizer ((V.subgroupOf H : Subgroup H) : Set H) ↔
-      (y : G) ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h v hv
-    exact congrArg Subtype.val (h ⟨v, hVH hv⟩ (Subgroup.mem_subgroupOf.mpr hv))
-  · intro h v hv
-    exact Subtype.ext (h (v : G) (Subgroup.mem_subgroupOf.mp hv))
 
 theorem normal_subgroupOf_iff_le_normalizer {H D : Subgroup G} (hDH : D ≤ H) :
     (D.subgroupOf H).Normal ↔ H ≤ Subgroup.normalizer (D : Set G) := by
@@ -177,18 +145,18 @@ theorem isTwoReducedIn_iff_isPrimeReduced_subgroupOf {H V : Subgroup G} :
         BlueprintB2.isElementaryAbelian_subgroupOf
           ((BlueprintB2.isElemAbelian_iff_isElementaryAbelian 2).mp hVe), ?_⟩⟩
     intro D' hD' hDp
-    have hDH : D'.map H.subtype ≤ H := BlueprintB2.map_subtype_le_self D'
+    have hDH : D'.map H.subtype ≤ H := Subgroup.map_subtype_le D'
     have hnorm : H ≤ Subgroup.normalizer ((D'.map H.subtype : Subgroup G) : Set G) := by
       rw [← BlueprintB2.normal_subgroupOf_iff_le_normalizer hDH,
-        BlueprintB2.subgroupOf_map_subtype_self]
+        map_subtype_subgroupOf_eq]
       exact hD'
     have hle : D'.map H.subtype ≤ Subgroup.centralizer (V : Set G) := by
       refine hD _ hDH hnorm ?_
       rintro _ ⟨d, hd, rfl⟩
       obtain ⟨k, hk⟩ := hDp d hd
-      exact ⟨k, (BlueprintB2.mem_centralizer_subgroupOf_iff hVH _).mp hk⟩
+      exact ⟨k, (mem_centralizer_subgroupOf_iff_coe_mem hVH _).mp hk⟩
     intro d hd
-    exact (BlueprintB2.mem_centralizer_subgroupOf_iff hVH d).mpr (hle ⟨d, hd, rfl⟩)
+    exact (mem_centralizer_subgroupOf_iff_coe_mem hVH d).mpr (hle ⟨d, hd, rfl⟩)
   · rintro ⟨hVH, hred⟩
     obtain ⟨hN, hVe, hD'⟩ := (isPrimeReduced_iff_forall 2).mp hred
     refine ⟨hVH, (BlueprintB2.normal_subgroupOf_iff_le_normalizer hVH).mp hN, ?_, ?_⟩
@@ -200,9 +168,9 @@ theorem isTwoReducedIn_iff_isPrimeReduced_subgroupOf {H V : Subgroup G} :
         (BlueprintB2.normal_subgroupOf_iff_le_normalizer hDH).mpr hHD
       have hle := hD' (D.subgroupOf H) hDn fun d hd => by
         obtain ⟨k, hk⟩ := hDp (d : G) (Subgroup.mem_subgroupOf.mp hd)
-        exact ⟨k, (BlueprintB2.mem_centralizer_subgroupOf_iff hVH (d ^ 2 ^ k)).mpr hk⟩
+        exact ⟨k, (mem_centralizer_subgroupOf_iff_coe_mem hVH (d ^ 2 ^ k)).mpr hk⟩
       intro d hd
-      exact (BlueprintB2.mem_centralizer_subgroupOf_iff hVH ⟨d, hDH hd⟩).mp
+      exact (mem_centralizer_subgroupOf_iff_coe_mem hVH ⟨d, hDH hd⟩).mp
         (hle (Subgroup.mem_subgroupOf.mpr hd))
 
 theorem primeReducedAggregate_map_subtype_eq_twoReducedJoin (H : Subgroup G) :
@@ -212,8 +180,8 @@ theorem primeReducedAggregate_map_subtype_eq_twoReducedJoin (H : Subgroup G) :
     refine sSup_le fun V' hV' => ?_
     rw [← Subgroup.map_le_iff_le_comap]
     have hV : IsTwoReducedIn H (V'.map H.subtype) := by
-      rw [isTwoReducedIn_iff_isPrimeReduced_subgroupOf, BlueprintB2.subgroupOf_map_subtype_self]
-      exact ⟨BlueprintB2.map_subtype_le_self V', hV'⟩
+      rw [isTwoReducedIn_iff_isPrimeReduced_subgroupOf, map_subtype_subgroupOf_eq]
+      exact ⟨Subgroup.map_subtype_le V', hV'⟩
     exact le_iSup₂_of_le (V'.map H.subtype) hV le_rfl
   · refine iSup₂_le fun V hV => ?_
     obtain ⟨hVH, hred⟩ := isTwoReducedIn_iff_isPrimeReduced_subgroupOf.mp hV
@@ -247,3 +215,40 @@ theorem pPrimeGen_two_eq_oTwoUpper (X : Subgroup G) :
   simp [Nat.coprime_two_right]
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.QuasithinUnique.Setup.Wreath
+open scoped Pointwise commutatorElement
+open CFSG.Quasithin
+variable {G : Type} [Group G] [Finite G] {P : Subgroup G} {V : Subgroup G}
+
+omit [Finite G] in
+public theorem _root_.CFSG.Quasithin.C58.isTwoReducedIn_top_subgroupOf (hV : IsTwoReducedIn P V) :
+    IsTwoReducedIn (⊤ : Subgroup ↥P) (V.subgroupOf P) := by
+  have hVP : V ≤ P := hV.1
+  have hVn : (V.subgroupOf P).Normal := (Subgroup.normal_subgroupOf_iff_le_normalizer hVP).2 hV.2.1
+  refine ⟨le_top, top_le_iff.mpr (Subgroup.normalizer_eq_top_iff.mpr hVn), ?_, ?_⟩
+  · have hel := hV.2.2.1
+    have := hel.1
+    refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => Subtype.ext ?_⟩
+    · exact setLike_mul_comm (Subgroup.mem_subgroupOf.mp a.2) (Subgroup.mem_subgroupOf.mp b.2)
+    · have := hel.2 _ (Subgroup.mem_subgroupOf.mp hx)
+      simpa using this
+  · intro D' _ hDn hDpow
+    have hDnormal : D'.Normal := Subgroup.normalizer_eq_top_iff.mp (top_le_iff.mp hDn)
+    have hD₀P : D'.map P.subtype ≤ P := Subgroup.map_subtype_le D'
+    have hD₀N : P ≤ Subgroup.normalizer ((D'.map P.subtype : Subgroup G) : Set G) := by
+      rw [← Subgroup.normal_subgroupOf_iff_le_normalizer hD₀P,
+        map_subtype_subgroupOf_eq]
+      exact hDnormal
+    have hres := hV.2.2.2 (D'.map P.subtype) hD₀P hD₀N (by
+      rintro _ ⟨d, hd, rfl⟩
+      obtain ⟨k, hk⟩ := hDpow d hd
+      refine ⟨k, ?_⟩
+      have := (mem_centralizer_subgroupOf_iff_coe_mem hVP (d ^ 2 ^ k)).mp hk
+      simpa using this)
+    intro d hd
+    exact (mem_centralizer_subgroupOf_iff_coe_mem hVP d).mpr (hres ⟨d, hd, rfl⟩)
+
+end CFSG.QuasithinUnique.Setup.Wreath

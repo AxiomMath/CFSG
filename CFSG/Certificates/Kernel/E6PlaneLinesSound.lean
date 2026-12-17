@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.Kernel.E6PlaneLines
 public import CFSG.HardMathSupport.Timmesfeld.CrossChar.E6ThreeSc
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -11,11 +12,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.HardMathSupport.Timmes
   CFSG.HardMathSupport.Timmesfeld.CrossChar CFSG.Blueprint.Chevalley.RootCertificate
   CFSG.LieType.SeitzGeneration.ExcWideThree.E6ShapeKernel
   CFSG.LieType.SeitzGeneration.ExcWideThree.E6DiagRegular
-
-theorem pi_eq_sum_single' (v : Fin Tag.E6.rank → ℤ) :
-    v = ∑ i, v i • (Pi.single i 1 : Fin Tag.E6.rank → ℤ) := by
-  ext j
-  simp [Finset.sum_apply, Pi.single_apply]
 
 @[expose] def triH (b : Fin Tag.E6.rank → ZMod 3) : (Fin Tag.E6.rank → ℤ) →+ ZMod 3 where
   toFun := triPairing b
@@ -30,8 +26,8 @@ theorem triPairing_smul_eq_of_basis' {b b' : Fin Tag.E6.rank → ZMod 3}
     (h : ∀ i, triPairing b (w • (Pi.single i 1 : Fin Tag.E6.rank → ℤ)) =
       triPairing b' (Pi.single i 1)) (v : Fin Tag.E6.rank → ℤ) :
     triPairing b (w • v) = triPairing b' v := by
-  conv_lhs => rw [pi_eq_sum_single' v, Finset.smul_sum]
-  conv_rhs => rw [pi_eq_sum_single' v]
+  conv_lhs => rw [StandardType.NTPlane.pi_eq_sum v, Finset.smul_sum]
+  conv_rhs => rw [StandardType.NTPlane.pi_eq_sum v]
   rw [← triH_apply, ← triH_apply, map_sum, map_sum]
   refine Finset.sum_congr rfl fun i _ => ?_
   rw [smul_comm, map_zsmul, map_zsmul, triH_apply, triH_apply, h i]
@@ -43,7 +39,7 @@ theorem pairZ_castL' {C : RootCertificate .E6} {k : ℕ} (hk : k < C.roots.lengt
   unfold pairZ castL dotL
   rw [vecs_getD C hk, sum_zipWith_ofFn_left]
   refine Finset.sum_congr rfl fun x _ => ?_
-  rw [getD_map_natCast]
+  rw [getD_map_cast]
 
 theorem pairZ_emod_eq_zero_iff' {C : RootCertificate .E6} {k : ℕ}
     (hk : k < C.roots.length) (vec : List ℕ) :
@@ -67,7 +63,7 @@ theorem kernelCount_eq_ncard (a b : List ℕ) :
       {γ | IsRoot .E6 γ ∧ triPairing (vec3 (τ := .E6) a) γ = 0 ∧
         triPairing (vec3 (τ := .E6) b) γ = 0}.ncard := by
   have hNodup : ((List.range e6Certificate.roots.length).map e6Certificate.root).Nodup := by
-    have h := e6Certificate_checkNodup
+    have h := CertificateChecks.Batch113.e6Certificate_checkNodup
     simp only [RootCertificate.checkNodup, decide_eq_true_eq] at h
     exact List.Nodup.of_map (fun v : Fin Tag.E6.rank → ℤ => List.ofFn v)
       (by rw [List.map_map]; exact h)
@@ -88,30 +84,19 @@ theorem kernelCount_eq_ncard (a b : List ℕ) :
   · intro k hk
     simp only [Finset.mem_coe, K, List.mem_toFinset, List.mem_filter, List.mem_range,
       Bool.and_eq_true, decide_eq_true_eq] at hk
-    exact ⟨RootCertificate.isRoot_root e6Certificate_check k hk.1,
+    exact ⟨RootCertificate.isRoot_root CertificateChecks.Batch113.e6Certificate_check k hk.1,
       (pairZ_emod_eq_zero_iff' hk.1 a).1 hk.2.1, (pairZ_emod_eq_zero_iff' hk.1 b).1 hk.2.2⟩
   · intro k₁ k₂ hk₁ hk₂ heq
     simp only [Finset.mem_coe, K, List.mem_toFinset, List.mem_filter, List.mem_range] at hk₁ hk₂
     exact hinj k₁ (List.mem_range.2 hk₁.1) k₂ (List.mem_range.2 hk₂.1) heq
   · intro γ hγ
     obtain ⟨hroot, h1, h2⟩ := hγ
-    obtain ⟨k, hk, hkroot⟩ := (RootCertificate.isRoot_iff e6Certificate_check).1 hroot
+    obtain ⟨k, hk, hkroot⟩ := (RootCertificate.isRoot_iff CertificateChecks.Batch113.e6Certificate_check).1 hroot
     refine ⟨k, ?_, hkroot⟩
     rw [← hkroot] at h1 h2
     simp only [Finset.mem_coe, K, List.mem_toFinset, List.mem_filter, List.mem_range,
       Bool.and_eq_true, decide_eq_true_eq]
     exact ⟨hk, (pairZ_emod_eq_zero_iff' hk a).2 h1, (pairZ_emod_eq_zero_iff' hk b).2 h2⟩
-
-theorem triPairing_comb' (c₀ c₁ : ZMod 3) (b₀ b₁ : Fin Tag.E6.rank → ZMod 3)
-    (v : Fin Tag.E6.rank → ℤ) :
-    triPairing (c₀ • b₀ + c₁ • b₁) v = c₀ * triPairing b₀ v + c₁ * triPairing b₁ v := by
-  simp only [triPairing, Pi.add_apply, Pi.smul_apply, smul_eq_mul, add_mul, Finset.sum_add_distrib,
-    Finset.mul_sum, mul_assoc]
-
-theorem triPairing_single' (b : Fin Tag.E6.rank → ZMod 3) (j : Fin Tag.E6.rank) :
-    triPairing b (Pi.single j 1 : Fin Tag.E6.rank → ℤ) = b j := by
-  have h := triPairing_zsmul_single b 1 j
-  rwa [one_smul, Int.cast_one, mul_one] at h
 
 theorem indep_transport {b₀ b₁ a b' : Fin Tag.E6.rank → ZMod 3} {w0 : WeylGroup .E6}
     (hp0 : ∀ u, triPairing a u = triPairing b₀ (w0 • u))
@@ -125,14 +110,14 @@ theorem indep_transport {b₀ b₁ a b' : Fin Tag.E6.rank → ZMod 3} {w0 : Weyl
     have h2 := hp1 (w0⁻¹ • v)
     rw [smul_inv_smul] at h1 h2
     calc triPairing (c₀ • b₀ + c₁ • b₁) v
-        = c₀ * triPairing b₀ v + c₁ * triPairing b₁ v := triPairing_comb' c₀ c₁ b₀ b₁ v
+        = c₀ * triPairing b₀ v + c₁ * triPairing b₁ v := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.twTriPairing_comb c₀ c₁ b₀ b₁ v
       _ = c₀ * triPairing a (w0⁻¹ • v) + c₁ * triPairing b' (w0⁻¹ • v) := by rw [h1, h2]
       _ = triPairing (c₀ • a + c₁ • b') (w0⁻¹ • v) :=
-            (triPairing_comb' c₀ c₁ a b' (w0⁻¹ • v)).symm
+            (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.twTriPairing_comb c₀ c₁ a b' (w0⁻¹ • v)).symm
       _ = 0 := by rw [h]; simp [triPairing]
   have hbij : c₀ • b₀ + c₁ • b₁ = 0 := by
     funext j
-    rw [← triPairing_single' (c₀ • b₀ + c₁ • b₁) j]
+    rw [← E6O2.tp_smul_single (c₀ • b₀ + c₁ • b₁) j]
     exact hz (Pi.single j 1)
   exact hind c₀ c₁ hbij
 
@@ -284,10 +269,10 @@ theorem shiftFree_rep
   intro w hw
   rw [← hvec] at hw ⊢
   obtain ⟨u, hu, hwu⟩ := exists_mul_mem_kernelPosStabilizer hw
-  obtain ⟨t, ht, hrep⟩ := StabCert3.exists_passing_of_mem e6Certificate_check hScheck hwu
+  obtain ⟨t, ht, hrep⟩ := StabCert3.exists_passing_of_mem CertificateChecks.Batch113.e6Certificate_check hScheck hwu
   rw [hpass, List.mem_singleton] at ht
   subst ht
-  have h1 : w * u = 1 := represents_unique hrep (represents_one e6Certificate_check)
+  have h1 : w * u = 1 := represents_unique hrep (represents_one CertificateChecks.Batch113.e6Certificate_check)
   rw [eq_inv_of_mul_eq_one_left h1]
   exact triPairing_e6Shift_of_mem_kernelWeylGroup (inv_mem hu)
 
@@ -479,7 +464,7 @@ theorem shift_eq_zero_of_checks
   let b' : Fin Tag.E6.rank → ZMod 3 := fun j => triPairing b₁ (w0 • Pi.single j 1)
   have hb'pair : ∀ u, triPairing b' u = triPairing b₁ (w0 • u) := fun u => by
     exact (triPairing_smul_eq_of_basis' (b := b₁) (b' := b') (w := w0)
-      (fun i => by simp [b', triPairing_single']) u).symm
+      (fun i => by simp [b', E6O2.tp_smul_single]) u).symm
   obtain ⟨n, hn, hbn⟩ := exists_vec3OfIndex b'
   have hn729 : n < 729 := hn
   have hb'vec : vec3 (τ := .E6) (digits3 .E6 n) = b' := by

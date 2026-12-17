@@ -89,7 +89,7 @@ theorem local_class_four_group_hull_central_sylow_and_rank
     have hbound := Subgroup.card_le_of_le hle
     rw [hAcard, Nat.card_zpowers, h.distinguished_order] at hbound
     omega
-  obtain ⟨w, hwA, hwZ⟩ := IsConcreteLE.not_le_iff_exists.mp hnotle
+  obtain ⟨w, hwA, hwZ⟩ := not_le_iff_exists_mem_notMem.mp hnotle
   have hwone : w ≠ 1 := fun heq => hwZ (heq ▸ (Subgroup.zpowers z).one_mem)
   have hwz : w ≠ z := fun heq => hwZ (heq ▸ Subgroup.mem_zpowers z)
   have hcommute : Commute z w := by

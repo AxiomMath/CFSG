@@ -7,6 +7,8 @@ public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem523DirectN5
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34Lem523DirectV1
 public import CFSG.RankThree.PartTwo.Sec3.OrderThreeFixedPointFreeModule
 public import CFSG.Adapters.StatedClassicalSmallOrders
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Adapters.StatedClassicalOrders
 
 public section
 
@@ -78,7 +80,7 @@ theorem E_contra (s : Setup521 G T M L V H B D D₃ Z₁ n) (h5114 : Stmt5_1_14_
   classical
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : CharP D'.K 2 :=
-    CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField.char_two_of_card D'.card
+    char_two_of_card D'.card
   have hcl := s.hyp.l34.statedClassicalModel (by decide)
   have hTH : T ≤ H := s.hyp.hyp.hStar.1.1
   have hΩ := (h5114 G T M L V H B D n s.hyp.hyp s.hyp.notation59 s.hyp.module s.hyp.l34).2.1.1
@@ -275,7 +277,7 @@ theorem E_contra (s : Setup521 G T M L V H B D D₃ Z₁ n) (h5114 : Stmt5_1_14_
       norm_num at hp
     obtain ⟨-, K', hK'field, hK'fin, hK'card, ⟨eO⟩⟩ := hcl
     have : CharP K' 2 :=
-      CFSG.ProperTwoGeneratedCore.LocalCriterionSquareField.char_two_of_card hK'card
+      char_two_of_card hK'card
     have hK4 : Nat.card K' = 4 := by rw [hK'card]; norm_num
     have hisoR : Nonempty (↥φ.range ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 3) K') :=
       ⟨eK.symm.trans (eO.trans

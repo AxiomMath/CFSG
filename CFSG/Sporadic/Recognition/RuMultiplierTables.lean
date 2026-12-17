@@ -20,16 +20,16 @@ open CFSG.CosetTable CFSG.LieType.Multipliers CFSG.Sporadic.Presentation.Ru.Exac
 theorem lift_ruGen_surjWord {i : ℕ} (hi : i < 2) :
     FreeGroup.lift ruGen (FreeGroup.mk (toLetters gc ruSpec.surjWords[i]!)) =
       wordG (imgG ruSpec (seedG ruVec)) ruSpec.surjWords[i]! :=
-  lift_ruGen_toLetters _ (Ru.bridge_facts.2.1 i hi)
+  lift_ruGen_toLetters _ (Certificates.certificate9218.2.1 i hi)
 
 theorem lift_ruGen_surjA :
     FreeGroup.lift ruGen (FreeGroup.mk ruP0) = a ruVec := by
   rw [ruP0, lift_ruGen_surjWord (by decide)]
-  exact Ru.bridge_facts.2.2.1
+  exact Certificates.certificate9218.2.2.1
 
 theorem lift_ruGen_surjB :
     FreeGroup.lift ruGen (FreeGroup.mk (toLetters gc ruSpec.surjWords[1]!)) = b ruVec := by
   rw [lift_ruGen_surjWord (by decide)]
-  exact Ru.bridge_facts.2.2.2
+  exact Certificates.certificate9218.2.2.2
 
 end CFSG.Sporadic.Recognition.RuMultiplier

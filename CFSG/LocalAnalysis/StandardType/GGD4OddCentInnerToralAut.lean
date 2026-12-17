@@ -68,7 +68,7 @@ theorem nine_le_card_inf_inner {A : Subgroup (MulAut (Om8 K))} (hA : IsElemAbeli
   have hcomm : ∀ a b : A, a * b = b * a := fun a b => hA.1.is_comm.comm a b
   have hsurj : Function.Surjective fun j : Fin 3 =>
       (QuotientGroup.mk ((⟨α, hαA⟩ : A) ^ (2 * (j : ℕ))) : A ⧸ H) := by
-    refine fun q => Quotient.inductionOn' q fun a => ?_
+    refine fun q => Quotient.inductionOn q fun a => ?_
     obtain ⟨j, hj, hmem⟩ := exists_mul_pow_mem_inner hA hdat hαA hα a.2
     refine ⟨⟨j, hj⟩, (QuotientGroup.eq.2 ?_).symm⟩
     have hα3 : (⟨α, hαA⟩ : A) ^ 3 = 1 := Subtype.ext (by simpa using hA.2 α hαA)

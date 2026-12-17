@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.Uniqueness.Section172Defs
 public import CFSG.GH74.Uniqueness.Section172K
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -56,7 +57,7 @@ theorem ZDSetup.centralizer_D_decomp (S : ZDSetup X Z M) (c : Conf16 Z M) {w : X
   have hE₁G₁ : pPrimeCoreIn c.D ⊓ centralizer ({w} : Set X) ≤ c.D ⊓ centralizer ({w} : Set X) :=
     inf_le_inf_right _ (pPrimeCoreIn_le c.D)
   have htE₁ : c.t ∈ normalizer ((pPrimeCoreIn c.D ⊓ centralizer ({w} : Set X) : Subgroup X) :
-      Set X) := mem_normalizer_inf_of_mem_normalizer htE (Subgroup.le_normalizer htw)
+      Set X) := LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf htE (Subgroup.le_normalizer htw)
   have hE₁odd : Odd (Nat.card ↥(pPrimeCoreIn c.D ⊓ centralizer ({w} : Set X))) :=
     Odd.of_dvd_nat hEodd (Subgroup.card_dvd_of_le inf_le_left)
   have hcomm₁ : ∀ a ∈ c.D ⊓ centralizer ({w} : Set X), a * c.t * a⁻¹ * c.t⁻¹ ∈

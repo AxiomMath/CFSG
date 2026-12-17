@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.AltBig.Defs
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_3
 
 public section
 
@@ -10,14 +12,6 @@ namespace CFSG.QuasithinUnique.L246C127.AltBig
 open Equiv Equiv.Perm Subgroup
 
 variable {α : Type} [Fintype α] [DecidableEq α]
-
-omit [Fintype α] [DecidableEq α] in
-theorem sylApplyInv (σ : Perm α) (z : α) : σ (σ⁻¹ z) = z := by
-  rw [← Perm.mul_apply, mul_inv_cancel, Perm.one_apply]
-
-omit [Fintype α] [DecidableEq α] in
-theorem sylInvApply (σ : Perm α) (z : α) : σ⁻¹ (σ z) = z := by
-  rw [← Perm.mul_apply, inv_mul_cancel, Perm.one_apply]
 
 theorem exists_fpfInv (hα : Even (Fintype.card α)) : Nonempty (FpfInv α) := by
   obtain ⟨r, hr⟩ := hα

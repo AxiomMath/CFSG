@@ -72,7 +72,7 @@ theorem isFirst_inr
     (α : {v : Fin Tag.E6.rank → ℤ // IsRoot Tag.E6 v}) :
     IsFirst (Sum.inr α) ↔ toLex α.1 < toLex (permLattice rhoE6 α.1) := by
   rw [IsFirst, labelRho_inr]
-  simp only [Label.Precedes, Label.weight, height_permLattice, lt_irrefl, false_or, true_and]
+  simp only [Label.Precedes, Label.weight, ToralSign.height_permLattice, lt_irrefl, false_or, true_and]
 
 theorem isFirst_iff_not_isFirst
     {l : Label Tag.E6} (hl : labelRho l ≠ l) :
@@ -99,13 +99,8 @@ theorem isFirst_iff_not_isFirst
       · exact absurd (toLex.injective h1).symm hne
       · exact absurd h1 h
 
-theorem two_eq_zero_K : (2 : K) = 0 := CharTwo.two_eq_zero
-
 theorem omega_add_omega_sq : ω + ω ^ 2 = 1 := by
-  linear_combination C2E6Overlap.omega_sq_add_omega_add_one - two_eq_zero_K
-
-theorem omega_cube : ω ^ 3 = 1 := by
-  linear_combination (ω - 1) * C2E6Overlap.omega_sq_add_omega_add_one
+  linear_combination C2E6Overlap.omega_sq_add_omega_add_one - StdF4.two_eq_zero_K
 
 open _root_.Classical in
 @[expose] def basisVec (l : Label Tag.E6) : V :=
@@ -145,13 +140,13 @@ theorem coordK_of_second {l : Label Tag.E6} (h : labelRho l ≠ l) (hf : ¬IsFir
 theorem basisVec_apply_of_ne {l m : Label Tag.E6} (h₁ : m ≠ l) (h₂ : m ≠ labelRho l) :
     basisVec l m = 0 := by
   by_cases hl : labelRho l = l
-  · rw [basisVec_of_fixed hl, Finsupp.single_apply, ite_eq_right (Ne.symm h₁)]
+  · rw [basisVec_of_fixed hl, Finsupp.single_apply, ite_eq_right h₁]
   · by_cases hf : IsFirst l
-    · rw [basisVec_of_first hl hf, Finsupp.add_apply, Finsupp.single_apply,
-        ite_eq_right (Ne.symm h₁), Finsupp.single_apply, ite_eq_right (Ne.symm h₂), add_zero]
-    · rw [basisVec_of_second hl hf, Finsupp.add_apply, Finsupp.smul_apply, Finsupp.smul_apply,
-        Finsupp.single_apply, ite_eq_right (Ne.symm h₂), Finsupp.single_apply,
-        ite_eq_right (Ne.symm h₁), smul_zero, smul_zero, add_zero]
+    · rw [basisVec_of_first hl hf, add_apply, Finsupp.single_apply,
+        ite_eq_right h₁, Finsupp.single_apply, ite_eq_right h₂, add_zero]
+    · rw [basisVec_of_second hl hf, add_apply, smul_apply, smul_apply,
+        Finsupp.single_apply, ite_eq_right h₂, Finsupp.single_apply,
+        ite_eq_right h₁, smul_zero, smul_zero, add_zero]
 
 theorem labelRho_ne_iff {l : Label Tag.E6} :
     labelRho (labelRho l) ≠ labelRho l ↔ labelRho l ≠ l := by
@@ -161,8 +156,8 @@ theorem labelRho_ne_iff {l : Label Tag.E6} :
 theorem sum_coordK_smul
     (v : V) : ∑ l, coordK v l • basisVec l = v := by
   ext m
-  rw [Finsupp.finsetSum_apply]
-  simp only [Finsupp.smul_apply, smul_eq_mul]
+  rw [sum_apply]
+  simp only [smul_apply, smul_eq_mul]
   have hzero : ∀ l ∈ (Finset.univ : Finset (Label Tag.E6)), l ∉ ({m, labelRho m} : Finset _) →
       coordK v l * basisVec l m = 0 := by
     intro l _ hl
@@ -182,14 +177,14 @@ theorem sum_coordK_smul
       rw [basisVec_of_first hm hf, coordK_of_first hm hf, basisVec_of_second hm' hf',
         coordK_of_second hm' hf', labelRho_labelRho]
       simp [hne]
-      linear_combination ω * (v m + v (labelRho m)) * two_eq_zero_K
+      linear_combination ω * (v m + v (labelRho m)) * StdF4.two_eq_zero_K
     · have hf' : IsFirst (labelRho m) :=
         (isFirst_iff_not_isFirst hm').2 (by rwa [labelRho_labelRho])
       rw [basisVec_of_second hm hf, coordK_of_second hm hf, basisVec_of_first hm' hf',
         coordK_of_first hm' hf', labelRho_labelRho]
       simp [hne]
       linear_combination (v (labelRho m) + v m) * C2E6Overlap.omega_sq_add_omega_add_one -
-        v m * two_eq_zero_K
+        v m * StdF4.two_eq_zero_K
 
 theorem span_basisVec :
     Submodule.span K (Set.range basisVec) = ⊤ := by
@@ -222,7 +217,7 @@ theorem sqV_add (v w : V) : sqV (v + w) = sqV v + sqV w :=
 
 theorem sqV_smul (c : K) (v : V) : sqV (c • v) = c ^ 2 • sqV v := by
   ext l
-  rw [sqV_apply, Finsupp.smul_apply, Finsupp.smul_apply, sqV_apply, smul_eq_mul, smul_eq_mul,
+  rw [sqV_apply, smul_apply, smul_apply, sqV_apply, smul_eq_mul, smul_eq_mul,
     mul_pow]
 
 theorem sqV_sqV (v : V) : sqV (sqV v) = v := by
@@ -250,8 +245,8 @@ theorem fixedMap_single (l : Label Tag.E6) (c : K) :
   ext m
   rw [fixedMap_apply, Finsupp.single_apply, Finsupp.single_apply]
   by_cases h : l = labelRho m
-  · rw [ite_eq_left h, ite_eq_left (by rw [h, labelRho_labelRho])]
-  · rw [ite_eq_right h, ite_eq_right (fun h' => h (by rw [← h', labelRho_labelRho])),
+  · rw [ite_eq_left h.symm, ite_eq_left (by rw [h, labelRho_labelRho])]
+  · rw [ite_eq_right (Ne.symm h), ite_eq_right (fun h' => h (by rw [h', labelRho_labelRho])),
       zero_pow two_ne_zero]
 
 theorem fixedMap_basisVec (l : Label Tag.E6) : fixedMap (basisVec l) = basisVec l := by
@@ -263,7 +258,7 @@ theorem fixedMap_basisVec (l : Label Tag.E6) : fixedMap (basisVec l) = basisVec 
     · rw [basisVec_of_second hl hf, fixedMap_add, fixedMap_smul, fixedMap_smul, fixedMap_single,
         fixedMap_single, labelRho_labelRho, one_pow, ← pow_mul, add_comm]
       have h4 : ω ^ (2 * 2) = ω := by
-        rw [show 2 * 2 = 3 + 1 by rfl, pow_succ, omega_cube, one_mul]
+        rw [show 2 * 2 = 3 + 1 by rfl, pow_succ, Existence.StdOdd.Cert.omega_cube, one_mul]
       rw [h4]
 
 theorem fixedMap_eq_sum

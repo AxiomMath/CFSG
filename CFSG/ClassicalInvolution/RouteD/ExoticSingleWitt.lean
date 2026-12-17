@@ -36,10 +36,10 @@ theorem isHypFam_of_pairs {m : ℕ} (P : Fin m → HypPair Q) (h : ∀ i j, i �
 
 theorem orth_pairs_of_span_le_perp {F₀ F₁ : OFrame Q} (h : F₁.span ≤ F₀.perp) :
     F₀.P.Orth F₁.P ∧ F₀.P.Orth F₁.P' ∧ F₀.P'.Orth F₁.P ∧ F₀.P'.Orth F₁.P' := by
-  obtain ⟨a11, a12, a13, a14⟩ := (mem_perp_iff_four F₀).mp (h F₁.e₁_mem_span)
-  obtain ⟨a21, a22, a23, a24⟩ := (mem_perp_iff_four F₀).mp (h F₁.f₁_mem_span)
-  obtain ⟨a31, a32, a33, a34⟩ := (mem_perp_iff_four F₀).mp (h F₁.e₂_mem_span)
-  obtain ⟨a41, a42, a43, a44⟩ := (mem_perp_iff_four F₀).mp (h F₁.f₂_mem_span)
+  obtain ⟨a11, a12, a13, a14⟩ := (Gaps.mem_perp_frame_iff F₀).mp (h F₁.e₁_mem_span)
+  obtain ⟨a21, a22, a23, a24⟩ := (Gaps.mem_perp_frame_iff F₀).mp (h F₁.f₁_mem_span)
+  obtain ⟨a31, a32, a33, a34⟩ := (Gaps.mem_perp_frame_iff F₀).mp (h F₁.e₂_mem_span)
+  obtain ⟨a41, a42, a43, a44⟩ := (Gaps.mem_perp_frame_iff F₀).mp (h F₁.f₂_mem_span)
   refine ⟨⟨?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_, ?_⟩⟩ <;>
     rw [polar_comm] <;> assumption
 
@@ -97,7 +97,7 @@ theorem exists_frame_in_perp_of_isHypFam {m : ℕ} (hm : 4 ≤ m) (w : Fin m →
     simp [c] at this
     omega
   refine ⟨⟨W j2, W j3, hG⟩, ?_⟩
-  refine span_le_of_gens ?_ ?_ ?_ ?_ <;> rw [mem_perp_iff_four]
+  refine span_le_of_gens ?_ ?_ ?_ ?_ <;> rw [Gaps.mem_perp_frame_iff]
   · exact ⟨hperp j2 le_rfl true true 0, hperp j2 le_rfl true false 0,
       hperp j2 le_rfl true true 1, hperp j2 le_rfl true false 1⟩
   · exact ⟨hperp j2 le_rfl false true 0, hperp j2 le_rfl false false 0,

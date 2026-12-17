@@ -222,7 +222,7 @@ theorem omFixDim_two_or_four {α : MulAut (Om8 K)} (hα3 : α ^ 3 = 1)
   have hd2 : omFixDim ((theta ^ (k + k)) (φ (φ e))) = omFixDim e := by
     have h2 : (MulAut.conj γ * (theta ^ k * φ)) ^ 2 =
         MulAut.conj (γ * (theta ^ k * φ : MulAut (Om8 K)) γ) * (theta ^ (k + k) * (φ * φ)) := by
-      rw [conj_mul_sq, _root_.sq (theta ^ k * φ), mul_assoc, ← mul_assoc φ,
+      rw [LocalAnalysis.SymplecticFourStandard.FieldInvolution.conj_mul_sq, _root_.sq (theta ^ k * φ), mul_assoc, ← mul_assoc φ,
         ← (Commute.pow_left (theta_fieldAutP σ : Commute theta φ) k).eq, mul_assoc,
         ← mul_assoc (theta ^ k), ← pow_add]
     have hα2 : ((MulAut.conj γ * (theta ^ k * φ) : MulAut (Om8 K)) ^ 2) e = e := by

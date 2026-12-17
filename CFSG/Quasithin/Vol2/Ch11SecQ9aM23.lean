@@ -20,7 +20,7 @@ theorem not_isPSU35_of_M23 {Y : Type} [Group Y] (hM : IsSporadic .M23 Y) :
   obtain ⟨e⟩ := hM
   have h2 : Nat.card Y = 10200960 := by
     rw [Nat.card_congr e.toEquiv]
-    exact CFSG.RankThree.Asc83Table.M23.card_M23
+    exact Sporadic.Schreier.m23_card
   omega
 
 theorem false_of_M23 (hL3 : FactList3Table) (hF : Facts12) (hC : CartanFacts) (hF11 : Facts11)

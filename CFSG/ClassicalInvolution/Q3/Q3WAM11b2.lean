@@ -20,7 +20,7 @@ theorem m11_center_eq_bot : Subgroup.center M11T = ⊥ := by
   · exfalso
     have : IsMulCommutative M11T := Subgroup.center_eq_top_iff.1 h
     have hp := Group.is_simple_iff_prime_card.1 hs
-    rw [card_m11_kernel] at hp
+    rw [CFSG.Sporadic.Mathieu.card_M11] at hp
     norm_num at hp
 
 private theorem exists_two_group_card_eight {J : Subgroup M11T} (hJ : Nat.card J = 24) :

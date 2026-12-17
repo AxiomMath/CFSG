@@ -665,20 +665,6 @@ theorem X_order [Finite F] (hF : Odd (Nat.card F)) (x y : F)
   (orderOf_injective (MatrixTorus.originalSlInH F a A hfix)
     (originalSlInH_injective F a A hfix) _).trans (nativeX_order F hF a x y hxy)
 
-theorem U_square : MatrixTorus.originalU F a A hfix ^ 2 = 1 := by
-  change (SemidirectProduct.inl (u F a) : H F a A hfix) ^ 2 = 1
-  rw [← map_pow, u_square, map_one]
-
-theorem U_ne_one : MatrixTorus.originalU F a A hfix ≠ 1 := by
-  intro h
-  have hc := congrArg (residueProjection F a A hfix) h
-  exact (by decide : (Multiplicative.ofAdd (1 : ZMod 2) : C2) ≠ 1) hc
-
-theorem U_ne_Z : MatrixTorus.originalU F a A hfix ≠ MatrixTorus.originalZ F a A hfix := by
-  intro h
-  have hc := congrArg (residueProjection F a A hfix) h
-  exact (by decide : (Multiplicative.ofAdd (1 : ZMod 2) : C2) ≠ 1) hc
-
 theorem Z_square : MatrixTorus.originalZ F a A hfix ^ 2 = 1 := by
   change MatrixTorus.originalSlInH F a A hfix (OddFieldSL2.minusIdentity F) ^ 2 = 1
   rw [← map_pow, OddFieldSL2.minusIdentity_square, map_one]
@@ -723,7 +709,7 @@ theorem U_not_mem_X_zpowers (x y : F) (hxy : x ^ 2 + (a : F) * y ^ 2 = -1) :
     (hxy : x ^ 2 + (a : F) * y ^ 2 = -1) : S0 F a A hfix x y hxy ≃* DihedralGroup 4 :=
   Classical.choice (generatedDihedral_equiv (X F a A hfix x y hxy)
     (MatrixTorus.originalU F a A hfix) (X_order F a A hfix hF x y hxy)
-    (U_square F a A hfix) (U_inverts_X F a A hfix x y hxy)
+    (ActualFourGroupAlignment.originalU_square F a A hfix) (U_inverts_X F a A hfix x y hxy)
     (U_not_mem_X_zpowers F a A hfix x y hxy))
 
 theorem S0_card [Finite F] (hF : Odd (Nat.card F)) (x y : F)
@@ -896,8 +882,8 @@ theorem normalizer_centralizer_X [Finite F] (x y : F)
       Subgroup.zpowers (X F a A hfix x y hxy) :=
   normalizer_eq_centralizer_sup (MatrixTorus.originalZ F a A hfix)
     (MatrixTorus.originalU F a A hfix) (X F a A hfix x y hxy)
-    (Z_central F a A hfix) (Z_square F a A hfix) (U_square F a A hfix)
-    (U_ne_one F a A hfix) (U_ne_Z F a A hfix) (X_conjugates_U F a A hfix x y hxy)
+    (Z_central F a A hfix) (Z_square F a A hfix) (ActualFourGroupAlignment.originalU_square F a A hfix)
+    (ActualFourGroupAlignment.originalU_ne_one F a A hfix) (ActualFourGroupAlignment.originalU_ne_originalZ F a A hfix) (X_conjugates_U F a A hfix x y hxy)
 
 theorem centralizer_le_normalizer_original :
     Subgroup.centralizer {MatrixTorus.originalU F a A hfix} ≤ Normalizer F a A hfix := by
@@ -1504,3 +1490,17 @@ end OriginalNormalizer
 end
 
 end CFSG.Semidihedral.MatrixFourGroupNormalizer
+
+end
+
+namespace CFSG.Semidihedral.AllPrime
+
+public theorem originalSlInH_commute_inr_iff (F : Type) [Field F] (A : Subgroup (F ≃+* F))
+    (b : Fˣ) (hfix : ∀ σ : A, (σ : F ≃+* F) (b : F) = b) (q : A) (X : MatrixCoverData.SL F) :
+    MatrixTorus.originalSlInH F b A hfix X * SemidirectProduct.inr q =
+        SemidirectProduct.inr q * MatrixTorus.originalSlInH F b A hfix X ↔
+      Matrix.SpecialLinearGroup.map (q : F ≃+* F).toRingHom X = X := by
+  rw [← (MatrixFourGroupNormalizer.originalSlInH_injective F b A hfix).eq_iff,
+    ← inr_conj_originalSlInH, mul_inv_eq_iff_eq_mul, eq_comm]
+
+end CFSG.Semidihedral.AllPrime

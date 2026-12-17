@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8P1D10Tr
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8P3WChar
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8P3F92Rel
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8P1D10Cal
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -208,7 +210,7 @@ theorem p1cRel_of (F : FanTree Γ G) (h : Fan71c F L) (h71a : Fan71a F L) (h512 
     by_contra hne1
     have hone : fcomm (S.yEta j) S.c = 1 := by
       obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 hmem
-      rcases zpow_invol hzj n with h1 | h1
+      rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq hzj n with h1 | h1
       · rw [← hn, h1]
       · exact absurd (by rw [← hn, h1]; rfl) hne1
     have hcomm : Commute (S.yEta j) S.c := mul_comm_of_fcomm_eq_one hone

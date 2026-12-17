@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.S
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.SixLieOutOrth
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.WeakBlockModuleData.OrthogonalRank
 public import CFSG.Quasithin.Background.E1Defs
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -18,7 +19,7 @@ theorem autThreePowInner_of_isFiveList {X : Type} [Group X] (h : IsFiveList X) :
   obtain ⟨d, ⟨q, hq, hd⟩, ⟨e⟩⟩ := h
   obtain ⟨d1, hv⟩ := d
   simp only at hd
-  obtain ⟨hp, hf⟩ := primePower_card_two' hq
+  obtain ⟨hp, hf⟩ := primePower_card_two hq
   rcases hd with rfl | rfl | rfl | rfl | rfl
   · have h := CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_even 3 q hv hp
       (by norm_num) e

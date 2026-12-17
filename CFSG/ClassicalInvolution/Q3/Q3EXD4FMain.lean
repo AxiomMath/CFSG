@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3EXD4FCaseI
 public import CFSG.ClassicalInvolution.Q3.Q3EXD4FCA
 public import CFSG.ClassicalInvolution.Q3.Q3EXMain
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -26,7 +27,7 @@ theorem false_of_d4_four3 (hnab : ∃ x y : G, x * y ≠ y * x) (S : D4Ctx3 G K 
   have hΩ : InClass3 Ω := S.setup.inClass
   obtain ⟨hex, -⟩ := S.setup.setup
   have hKΩ : K ∈ Ω := ⟨1, conjSub_one K⟩
-  have hcen := center_eq_bot_of_simple hnab
+  have hcen := center_eq_bot_of_nonabelian hnab
   obtain ⟨M, hM⟩ := outerSet_nonempty_of_shape3 S hKΩ
   obtain ⟨z₀, hz₀⟩ := hΩ.classical K hKΩ
   obtain ⟨Ta, Tb, ya, yb, P, x, hTaΩ, hTbΩ, hcTa, hcTb, hTaN, hTbN, hTab, hyaT, hybT, hya2,
@@ -95,12 +96,12 @@ theorem false_of_d4_four3 (hnab : ∃ x y : G, x * y ≠ y * x) (S : D4Ctx3 G K 
   obtain ⟨Mk, zk, hMk, hzk, hzkcomm, hMkgen⟩ := exists_node_members3 S hKΩ
   have hMkK : ∀ k, Commutes (Mk k) K := fun k =>
     ((hMk k).1.2).resolve_left fun h => (hMk k).2 (by rw [h])
-  have hz₀2 : z₀ * z₀ = 1 := mul_self_of_isClassicalMember3 hz₀
+  have hz₀2 : z₀ * z₀ = 1 := mul_self_eq_one_of_isClassicalMember3 hz₀
   set zz : Option (Fin 4) → G := fun o => o.elim z₀ zk with hzz
   have hzz2 : ∀ o, zz o * zz o = 1 := by
     rintro (_ | k)
     · exact hz₀2
-    · exact mul_self_of_isClassicalMember3 (hzk k)
+    · exact mul_self_eq_one_of_isClassicalMember3 (hzk k)
   have hzzcomm : ∀ o o', zz o * zz o' = zz o' * zz o := by
     rintro (_ | k) (_ | k')
     · rfl
@@ -115,7 +116,7 @@ theorem false_of_d4_four3 (hnab : ∃ x y : G, x * y ≠ y * x) (S : D4Ctx3 G K 
       (zs * z₀⁻¹ ∈ oddCoreIn (Subgroup.centralizer ({u} : Set G)) → False) → False := by
     intro Ns zs hNs hzs hcs hfin
     have hΘN : outerGen Ω K ≤ commModOdd u Ns := hΘ Ns hNs
-    have hzs2 : zs * zs = 1 := mul_self_of_isClassicalMember3 hzs
+    have hzs2 : zs * zs = 1 := mul_self_eq_one_of_isClassicalMember3 hzs
     have hzsinv : zs⁻¹ = zs := inv_eq_of_mul_eq_one_right hzs2
     have hNsC : Ns ≤ Subgroup.centralizer ({u} : Set G) := hNs.1.2
     have hzsC : zs ∈ Subgroup.centralizer ({u} : Set G) := hNsC hzs.mem
@@ -210,7 +211,7 @@ theorem false_of_d4_four3 (hnab : ∃ x y : G, x * y ≠ y * x) (S : D4Ctx3 G K 
   have hzNcl : IsClassicalMember3 (conjSub x K) zN := hzN ▸ hz₀.conj x
   have ht4' : (zN * z₀⁻¹) ^ 4 = 1 := by rw [hzN]; exact ht4
   have htne' : zN * z₀⁻¹ ≠ 1 := by rw [hzN]; exact htne
-  have hzN2 : zN * zN = 1 := mul_self_of_isClassicalMember3 hzNcl
+  have hzN2 : zN * zN = 1 := mul_self_eq_one_of_isClassicalMember3 hzNcl
   have hz₀inv : z₀⁻¹ = z₀ := inv_eq_of_mul_eq_one_right hz₀2
   have hzNinv : zN⁻¹ = zN := inv_eq_of_mul_eq_one_right hzN2
   by_cases hcomm : zN * z₀ = z₀ * zN

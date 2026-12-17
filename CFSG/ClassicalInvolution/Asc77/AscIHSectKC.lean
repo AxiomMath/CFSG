@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalSpinBridge
 public import CFSG.ClassicalInvolution.Models.OrthogonalPairs.Anisotropic.Main
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -181,15 +182,11 @@ theorem hub_comm (hn : 3 ≤ 4) (a b w : F) (hab : a * a + b * b = -1) (hw : 4 *
   refine LinearEquiv.ext fun x => ?_
   simp only [mul_apply_eq_comp, hubFrame_La_neg_one, stdFrame_La_neg_one, blockFlip_tauMap]
 
-theorem exists_fin_four_ne_ne (i j : Fin 4) : ∃ k : Fin 4, k ≠ i ∧ k ≠ j := by
-  revert i j
-  decide
-
 theorem hub_ne_std (hn : 3 ≤ 4) (a b w : F) (hab : a * a + b * b = -1) (hw : 4 * w = 1)
     {i j : Fin 4} (hij : i ≠ j) (s t : Bool) :
     (hubFrame a b w hab hw).La (-1) ≠ ((plusFrame 4 F hn).toFrame hij s t).La (-1) := by
   intro h
-  obtain ⟨k, hki, hkj⟩ := exists_fin_four_ne_ne i j
+  obtain ⟨k, hki, hkj⟩ := uniFour_exists_ne_ne i j
   have h1 := congrArg (fun g : (Idx → F) ≃ₗ[F] (Idx → F) => g (Pi.single (.inl k) 1) (.inl k)) h
   simp [hubFrame_La_neg_one, stdFrame_La_neg_one, tauMap, blockFlip, hki, hkj] at h1
 

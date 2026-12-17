@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Rows
 import CFSG.ClassicalGroups.SpecialLinear.CyclicRootGroups
 import CFSG.Open.StatedZModTwo
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -30,11 +33,6 @@ private def k328r5g_J : Subgroup (GL (Fin 7) (ZMod 2)) :=
   Subgroup.centralizer {k328r5g_z} ⊔ Subgroup.centralizer {k328r5g_t} ⊔
     Subgroup.centralizer {k328r5g_z * k328r5g_t} ⊔
     Subgroup.centralizer {k328r5g_z * k328r5g_t ^ 2}
-
-private theorem k328r5g_comm_mem {G : Type*} [Group G] {J : Subgroup G} {a b : G} (ha : a ∈ J)
-    (hb : b ∈ J) : ⁅a, b⁆ ∈ J := by
-  rw [commutatorElement_def]
-  exact J.mul_mem (J.mul_mem (J.mul_mem ha hb) (J.inv_mem ha)) (J.inv_mem hb)
 
 private theorem k328r5g_mem_t {x : GL (Fin 7) (ZMod 2)} (h : k328r5g_t * x = x * k328r5g_t) :
     x ∈ k328r5g_J :=
@@ -65,13 +63,13 @@ private theorem k328r5g_T12 : k328r5g_T 1 2 ∈ k328r5g_J := by
   obtain ⟨-, -, -, -, -, h16, h62, -, -⟩ := k328r5g_basic
   have e : k328r5g_T 1 2 = ⁅k328r5g_T 1 6, k328r5g_T 6 2⁆ := by decide +kernel
   rw [e]
-  exact k328r5g_comm_mem h16 h62
+  exact commutatorElement_mem h16 h62
 
 private theorem k328r5g_T34 : k328r5g_T 3 4 ∈ k328r5g_J := by
   obtain ⟨-, -, -, -, -, -, -, h36, h64⟩ := k328r5g_basic
   have e : k328r5g_T 3 4 = ⁅k328r5g_T 3 6, k328r5g_T 6 4⁆ := by decide +kernel
   rw [e]
-  exact k328r5g_comm_mem h36 h64
+  exact commutatorElement_mem h36 h64
 
 private theorem k328r5g_det (A : GL (Fin 7) (ZMod 2)) :
     (A : Matrix (Fin 7) (Fin 7) (ZMod 2)).det = 1 := by
@@ -119,19 +117,6 @@ private theorem k328r5g_gen_two : k328r5g_J = ⊤ := by
   · exact h56
   · exact h60
 
-private theorem k328r5g_map_blockDiag3 {F : Type} [Field F] [Fintype F] [DecidableEq F]
-    (ι : ZMod 2 →+* F) (A B C : Matrix (Fin 2) (Fin 2) (ZMod 2)) :
-    ι.mapMatrix (blockDiag3 (ZMod 2) 7 A B C) =
-      blockDiag3 F 7 (ι.mapMatrix A) (ι.mapMatrix B) (ι.mapMatrix C) := by
-  ext i j
-  simp only [RingHom.mapMatrix_apply, Matrix.map_apply, blockDiag3, Matrix.of_apply]
-  split_ifs <;> simp [Matrix.one_apply]
-
-private theorem k328r5g_map_rho {F : Type} [Field F] [Fintype F] [DecidableEq F]
-    (ι : ZMod 2 →+* F) : ι.mapMatrix (rhoOmega (ZMod 2)) = rhoOmega F := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [rhoOmega]
-
 private theorem k328r5g_map_z {F : Type} [Field F] [Fintype F] [DecidableEq F]
     (ι : ZMod 2 →+* F) (z₀ : GL (Fin 7) F)
     (hz : (z₀ : Matrix (Fin 7) (Fin 7) F) =
@@ -140,7 +125,7 @@ private theorem k328r5g_map_z {F : Type} [Field F] [Fintype F] [DecidableEq F]
   apply Units.ext
   rw [hz]
   show ι.mapMatrix (blockDiag3 (ZMod 2) 7 k328r5g_M k328r5g_M k328r5g_M) = _
-  rw [k328r5g_map_blockDiag3, k328r5g_map_rho]
+  rw [k328r5c_map_blockDiag3, k328r4c_map_rho]
 
 private theorem k328r5g_map_t {F : Type} [Field F] [Fintype F] [DecidableEq F]
     (ι : ZMod 2 →+* F) (t₀ : GL (Fin 7) F)
@@ -150,22 +135,7 @@ private theorem k328r5g_map_t {F : Type} [Field F] [Fintype F] [DecidableEq F]
   apply Units.ext
   rw [ht]
   show ι.mapMatrix (blockDiag3 (ZMod 2) 7 k328r5g_M (k328r5g_M ^ 2) 1) = _
-  rw [k328r5g_map_blockDiag3, map_pow, map_one, k328r5g_map_rho]
-
-private theorem k328r5g_map_symm {F : Type} [Field F] (e : ZMod 2 ≃+* F) (g : GL (Fin 7) F) :
-    Matrix.GeneralLinearGroup.map e.toRingHom
-      (Matrix.GeneralLinearGroup.map e.symm.toRingHom g) = g := by
-  refine Units.ext (Matrix.ext fun i j => ?_)
-  rw [Matrix.GeneralLinearGroup.map_apply, Matrix.GeneralLinearGroup.map_apply]
-  exact e.apply_symm_apply _
-
-private theorem k328r5g_map_cent {G G' : Type*} [Group G] [Group G'] (φ : G →* G') (s : G)
-    (s' : G') (hs : φ s = s') :
-    (Subgroup.centralizer {s}).map φ ≤ Subgroup.centralizer {s'} := by
-  rintro _ ⟨x, hx, rfl⟩
-  have hx' : Commute x s := Subgroup.mem_centralizer_singleton_iff.1 hx
-  rw [← hs]
-  exact Subgroup.mem_centralizer_singleton_iff.2 (hx'.map φ)
+  rw [k328r5c_map_blockDiag3, map_pow, map_one, k328r4c_map_rho]
 
 theorem row5_gen (F : Type) [Field F] [Fintype F] [DecidableEq F]
     (hF : Fintype.card F = 2) (z₀ t₀ : GL (Fin 7) F)
@@ -179,7 +149,7 @@ theorem row5_gen (F : Type) [Field F] [Fintype F] [DecidableEq F]
   let e : ZMod 2 ≃+* F := ZMod.ringEquivOfPrime F Nat.prime_two hF
   let φ : GL (Fin 7) (ZMod 2) →* GL (Fin 7) F := Matrix.GeneralLinearGroup.map e.toRingHom
   let ψ : GL (Fin 7) F →* GL (Fin 7) (ZMod 2) := Matrix.GeneralLinearGroup.map e.symm.toRingHom
-  have hφψ : ∀ g, φ (ψ g) = g := k328r5g_map_symm e
+  have hφψ : ∀ g, φ (ψ g) = g := k328r5c_map_symm e
   have hφz : φ k328r5g_z = z₀ := k328r5g_map_z e.toRingHom z₀ hz
   have hφt : φ k328r5g_t = t₀ := k328r5g_map_t e.toRingHom t₀ ht
   have hle : k328r5g_J.map φ ≤ Subgroup.centralizer {z₀} ⊔ Subgroup.centralizer {t₀} ⊔
@@ -187,10 +157,10 @@ theorem row5_gen (F : Type) [Field F] [Fintype F] [DecidableEq F]
     unfold k328r5g_J
     rw [Subgroup.map_sup, Subgroup.map_sup, Subgroup.map_sup]
     refine sup_le_sup (sup_le_sup (sup_le_sup ?_ ?_) ?_) ?_
-    · exact k328r5g_map_cent φ _ _ hφz
-    · exact k328r5g_map_cent φ _ _ hφt
-    · exact k328r5g_map_cent φ _ _ (by rw [map_mul, hφz, hφt])
-    · exact k328r5g_map_cent φ _ _ (by rw [map_mul, map_pow, hφz, hφt])
+    · exact k328r4g_map_cent φ _ _ hφz
+    · exact k328r4g_map_cent φ _ _ hφt
+    · exact k328r4g_map_cent φ _ _ (by rw [map_mul, hφz, hφt])
+    · exact k328r4g_map_cent φ _ _ (by rw [map_mul, map_pow, hφz, hφt])
   unfold GenLeaf
   simp only [hH, top_inf_eq]
   refine top_unique fun g _ => ?_

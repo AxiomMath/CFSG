@@ -119,10 +119,6 @@ theorem card_S0 :
         (miyamotoXGL_mem_P h).2 ⟨hb, by simp only [map_add, map_mul, he, ha]; grind⟩
       exact ⟨hP, (mem_C0_iff_of_mem_P h hP).2 ha⟩
 
-theorem card_sg {M : Subgroup (GL (Fin 4) K)} (hM : M ≤ gramSU h (miyamotoJ4 K)) :
-    Nat.card (sg h M) = Nat.card M :=
-  Nat.card_congr (Subgroup.subgroupOfEquivOfLe hM).toEquiv
-
 theorem C0_le_gramSU : miyamotoA1 h ⊔ miyamotoN1F h ≤ gramSU h (miyamotoJ4 K) :=
   sup_le (miyamotoUnipotent_le_SU h true false)
     ((miyamotoN1F_le_N1 h).trans (miyamotoN1_le_gramSU h))

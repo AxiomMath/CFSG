@@ -16,6 +16,8 @@ import CFSG.Certificates.Kernel.Common.Cover
 import CFSG.Certificates.Kernel.Common.EachUnfold
 import CFSG.Certificates.Kernel.Common.ForallChunks
 import Mathlib.Tactic.IntervalCases
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Shared.Certificates.Kernel.SporSch.Co2M.Seeds
 
 set_option maxRecDepth 400000
 set_option exponentiation.threshold 600
@@ -56,10 +58,6 @@ theorem vp_get {i : Nat} (hi : i < 2300) : co2PackedVecs[i]! = pg 22 (mask 22) V
     List.getElem_toArray, ← h]
   congr 1
   exact e.symm
-
-theorem unpack_get {n w P i : Nat} (hi : i < n) : (unpack n w P)[i]! = pg w (mask w) P i := by
-  rw [getElem!_pos _ i (by simp [unpack, hi])]
-  simp [unpack]
 
 theorem gt0 : transposeRows 22 co2InvGens[0]! = unpackR 22 (WT 108) := by decide +kernel
 theorem gt1 : transposeRows 22 co2InvGens[1]! = unpackR 22 (WT 109) := by decide +kernel
@@ -123,14 +121,10 @@ theorem vec_facts {j : Nat} (hj : j < 5) {i : Nat} (hi : i < 2300) :
   have h := vec_all j hj i hi
   unfold vecK at h
   rw [andK_eq, Bool.and_eq_true] at h
-  have ht := blt_iff.1 h.1
+  have ht := CFSG.blt_eq_true.1 h.1
   refine ⟨ht, ?_⟩
   rw [gt_eq j hj, vecMulN_unpackR, vp_get hi, vp_get ht]
   exact Nat.eq_of_beq_eq_true h.2
-
-theorem unpack_size (n w P : Nat) : (unpack n w P).size = n := by
-  unfold unpack
-  exact Array.size_ofFn
 
 theorem genPerm_of {pt : Array UInt32} (hpt : ∀ i < 2300, (pt[co2PackedVecs[i]!]!).toNat = i)
     {j : Nat} (hj : j < 5) : genPermWith pt j = unpack 2300 12 (PT j) := by
@@ -143,16 +137,8 @@ theorem genPerm_of {pt : Array UInt32} (hpt : ∀ i < 2300, (pt[co2PackedVecs[i]
   rewrite [hv]
   exact hpt _ ht
 
-theorem posTable_ok : ∀ i < 2300, (co2PosTable[co2PackedVecs[i]!]!).toNat = i := by
-  have hpf := Co2Faith.packed_facts
-  have hsz := Co2Faith.size_ok
-  intro i hi
-  exact CFSG.KC.PosTable.posTable_get (by rw [hsz]; exact fun k hk => (hpf k hk).1)
-    (by rw [hsz]; exact fun a ha b hb e => (hpf a ha).2.2 b hb e) (by rw [hsz]; norm_num)
-    (by rw [hsz]; exact hi)
-
 theorem genPerm_eq {j : Nat} (hj : j < 5) : genPermWith co2PosTable j = unpack 2300 12 (PT j) :=
-  genPerm_of posTable_ok hj
+  genPerm_of KernelCo2Smith.hpt hj
 
 theorem genCheckOne_ok {j : Nat} (hj : j < 5) :
     genCheckOne (rawLevels 2300 co2StrongArrs co2BaseArr) co2PosTable j = true := by
@@ -162,8 +148,8 @@ theorem genCheckOne_ok {j : Nat} (hj : j < 5) :
   unfold genCheckOne
   rewrite [genPerm_eq hj]
   simp only [Bool.and_eq_true, beq_iff_eq, allLt_iff]
-  refine ⟨⟨⟨⟨wf_gens j hj, unpack_size _ _ _⟩, by rewrite [hinv]; exact hisinv⟩, fun i hi => ?_⟩, ?_⟩
-  · rewrite [unpack_get hi, (vec_facts hj hi).2]
+  refine ⟨⟨⟨⟨wf_gens j hj, SporSch.RuOrbKS.unpack_sizeR _ _ _⟩, by rewrite [hinv]; exact hisinv⟩, fun i hi => ?_⟩, ?_⟩
+  · rewrite [SporSch.unpack_getT hi, (vec_facts hj hi).2]
     exact rfl
   · exact siftK_soundR Co2A.binds Co2A.perm Co2A.hl rfl (Nat.eq_of_beq_eq_true hh)
       (range_of_permOK hp) (sift_all j hj)

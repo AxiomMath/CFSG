@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154CritS2
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3Fix
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -22,7 +25,7 @@ theorem s16h_exists_Eb_of_blockBound_one_two (D : Data G) {V₀ V L : Subgroup G
   have hpp := D.sig_prime q hq
   obtain ⟨E, hEM, hEab, hEcard⟩ :=
     c23_exists_elemAbelian_card_pow (p := q) (M := D.M) (k := 3) hpp.1
-      (by rw [UC6.groupPRank_eq_pRank]; exact h3)
+      (by rw [UniqueFourCatalog.groupPRank_eq_pRank]; exact h3)
   have hEn := s16h_barSub_le_normalizer_of_s15_le_two D h.hyp151 hs
     (hpp.1.odd_of_ne_two hpp.2) hEM hEab
   have hcard := s16h_card_le_pow_mul_card_inf_preBarSub D h.hyp151 hBB hEM hEab hEn
@@ -45,27 +48,13 @@ theorem s16h_uniqueMax_of_blockBound_one_two (D : Data G) (h61 : UC6.R6_1 D) (h1
   obtain ⟨E, -, hEab, hEX⟩ := s16h_exists_Eb_of_blockBound_one_two D h hs hq h3 hBB
   exact s16h_uniqueMax_of_card_le D h61 h127 h hq h3 hEab hEX
 
-private theorem s16h_card_map_mul_card_inf_ker_cond {H N : Type*} [Group H] [Group N]
-    (f : H →* N) (E : Subgroup H) :
-    Nat.card ↥(E.map f) * Nat.card ↥(E ⊓ f.ker) = Nat.card ↥E := by
-  have h1 : Nat.card ↥(f.ker.subgroupOf E) * Nat.card ↥(E.map f) = Nat.card ↥E := by
-    have h := Subgroup.card_ker_mul_card_range (f.domRestrict E)
-    rw [MonoidHom.ker_domRestrict, MonoidHom.domRestrict_range] at h
-    exact h
-  have h2 : Nat.card ↥(f.ker.subgroupOf E) = Nat.card ↥(E ⊓ f.ker) := by
-    rw [← Subgroup.inf_subgroupOf_left (H := f.ker) (K := E)]
-    exact Nat.card_congr
-      (Subgroup.subgroupOfEquivOfLe (inf_le_left : E ⊓ f.ker ≤ E)).toEquiv
-  rw [h2, mul_comm] at h1
-  exact h1
-
 omit [Finite G] in
-private theorem s16h_card_inf_preBarSub_eq {M V₀ V E : Subgroup G} (hV : IsElemAbelian 2 V)
+public theorem s16h_card_inf_preBarSub_eq {M V₀ V E : Subgroup G} (hV : IsElemAbelian 2 V)
     (hEM : E ≤ M) (hEs : E ≤ stabTil V₀ V) (Xbar : Subgroup (MulAut (Vtil V₀ V hV))) :
     Nat.card ↥(E ⊓ preBarSub M V₀ V hV Xbar) =
       Nat.card ↥(barSub V₀ V hV E ⊓ Xbar) *
         Nat.card ↥((E.subgroupOf (stabTil V₀ V)) ⊓ (actTil V₀ V hV).ker) := by
-  have h1 := s16h_card_map_mul_card_inf_ker_cond (actTil V₀ V hV)
+  have h1 := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker (actTil V₀ V hV)
     ((E.subgroupOf (stabTil V₀ V)) ⊓ Xbar.comap (actTil V₀ V hV))
   rw [Subgroup.map_inf_comap] at h1
   have hker : ((E.subgroupOf (stabTil V₀ V)) ⊓ Xbar.comap (actTil V₀ V hV)) ⊓
@@ -87,7 +76,7 @@ private theorem s16h_card_inf_preBarSub_eq {M V₀ V E : Subgroup G} (hV : IsEle
   rw [hcard4]
   exact h1.symm
 
-private theorem s16h_conj_mem_centSub {W : Type*} [CommGroup W] {U : Subgroup W}
+public theorem s16h_conj_mem_centSub {W : Type*} [CommGroup W] {U : Subgroup W}
     {g φ : MulAut W} (_hg : ∀ u ∈ U, g u ∈ U) (hg' : ∀ u ∈ U, g⁻¹ u ∈ U)
     (hφ : φ ∈ centSub U) : g * φ * g⁻¹ ∈ centSub U := by
   intro u hu
@@ -127,7 +116,7 @@ theorem s16h_uniqueMax_of_fix_two (D : Data G) (h61 : UC6.R6_1 D) (h127 : R127 D
     exact (mem_modNull V₀ V hV _).1 h2
   obtain ⟨E, hEM, hE, hEcard⟩ :=
     c23_exists_elemAbelian_card_pow (p := q) (M := D.M) (k := 3) hpp.1
-      (by rw [UC6.groupPRank_eq_pRank]; exact h3)
+      (by rw [UniqueFourCatalog.groupPRank_eq_pRank]; exact h3)
   have hEn := s16h_barSub_le_normalizer_of_s15_le_two D h.hyp151 hs
     (hpp.1.odd_of_ne_two hpp.2) hEM hE
   have hcard := s16h_card_le_pow_mul_card_inf_preBarSub D h.hyp151 hBB hEM hE hEn
@@ -171,7 +160,7 @@ theorem s16h_uniqueMax_of_fix_two (D : Data G) (h61 : UC6.R6_1 D) (h127 : R127 D
   let K : Subgroup (↥(stabTil V₀ V)) :=
     (E.subgroupOf (stabTil V₀ V)) ⊓ (actTil V₀ V hV).ker
   have hKer1 : Nat.card ↥(barSub V₀ V hV E) * Nat.card ↥K = Nat.card ↥E := by
-    have hh := s16h_card_map_mul_card_inf_ker_cond (actTil V₀ V hV)
+    have hh := EvenSporadicStandard.M24Std.CResH4.natCard_map_mul_natCard_inf_ker (actTil V₀ V hV)
       (E.subgroupOf (stabTil V₀ V))
     have hcardE : Nat.card ↥(E.subgroupOf (stabTil V₀ V)) = Nat.card ↥E :=
       Nat.card_congr (Subgroup.subgroupOfEquivOfLe hEs).toEquiv

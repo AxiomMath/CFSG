@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGK1DDefs
 public import CFSG.LocalAnalysis.StandardType.GGSixLayerPDivOmega
 public import CFSG.LocalAnalysis.StandardType.GGK1DBlocks
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -79,7 +81,7 @@ theorem ggK1Dd_core_family {K : Type} [Field K] [Finite K] [CharP K 2]
     exact IsPGroup.iff_card.mpr ⟨k, by
       rw [Subgroup.card_map_of_injective L.subtype_injective, hk]⟩
   obtain ⟨β, S, hS, hdvd⟩ := LayerPDiv.exists_subCoreFamily_orthCent_pDiv hQ hAO
-    (LayerCores.odd_card_of_isPGroup hp hp2 hAp') hp hp2 hpF
+    (ABGTheoremB.odd_card_of_isPGroup_of_ne_two hp hp2 hAp') hp hp2 hpF
   have hSinf := hS.inf_of_commutator_le (N := ⁅O, O⁆)
     (Subgroup.commutator_mono inf_le_right inf_le_right)
   have hle : (Subgroup.centralizer ((A.map L.subtype) : Set (V ≃ₗ[K] V)) ⊓ O) ⊓ ⁅O, O⁆ ≤
@@ -103,7 +105,7 @@ theorem ggK1Dd_core_family {K : Type} [Field K] [Finite K] [CharP K 2]
   · rw [← hcent]
     exact hSinf.comap L.subtype L.subtype_injective hle
   · intro c
-    rw [LayerPDiv.card_comap_of_le_range L.subtype_injective ((hSinf.1 c).trans hle)]
+    rw [card_comap_eq_of_le_range L.subtype_injective ((hSinf.1 c).trans hle)]
     exact hdvd c
 
 theorem ggK1D_core_dvd_plus {p nf d r : ℕ} {K : Type} [Field K] [Finite K]
@@ -114,8 +116,8 @@ theorem ggK1D_core_dvd_plus {p nf d r : ℕ} {K : Type} [Field K] [Finite K]
     GGK1Dvd p (LargeEvenProj (LargeEvenOmega (LargeEvenQPlus K r)))
       (MulAut.conj (LargeEvenProjMk (LargeEvenOmega (LargeEvenQPlus K r)) x)) := by
   classical
-  have : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hK
-  have hpF : p ∣ Nat.card K ^ 2 - 1 := LayerPDiv.dvd_sq_sub_one (by rw [hK]; exact hdvd)
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
+  have hpF : p ∣ Nat.card K ^ 2 - 1 := dvd_sq_sub_one_of_dvd_sub_one_or_add_one (by rw [hK]; exact hdvd)
   let Qf : QuadraticForm K (Fin r ⊕ Fin r → K) := TableBOrth.qPlusForm K r
   let O : Subgroup ((Fin r ⊕ Fin r → K) ≃ₗ[K] (Fin r ⊕ Fin r → K)) :=
     TauCeti.QuadraticMap.orthogonalGroup Qf
@@ -147,7 +149,7 @@ theorem ggK1D_core_dvd_plus {p nf d r : ℕ} {K : Type} [Field K] [Finite K]
     rw [MulEquiv.symm_apply_apply]
     exact TableBOrth.projMkEquiv_apply hscal x
   have ht : IsPGroup p (Subgroup.zpowers (e x)) :=
-    ggIsPGroup_zpowers_of_pow_eq_one (by rw [← map_pow, hx, map_one])
+    isPGroup_zpowers_four (by rw [← map_pow, hx, map_one])
   intro J hJ
   have hfix : ggFixSub (MulAut.conj (LargeEvenProjMk (LargeEvenOmega (LargeEvenQPlus K r)) x)) =
       Subgroup.centralizer ({LargeEvenProjMk (LargeEvenOmega (LargeEvenQPlus K r)) x} :
@@ -173,8 +175,8 @@ theorem ggK1D_core_dvd_minus {p nf d r : ℕ} {K : Type} [Field K] [Finite K]
       (MulAut.conj (LargeEvenProjMk
         (LargeEvenOmega (LargeEvenQMinus (r - 1) b c)) x)) := by
   classical
-  have : CharP K 2 := CFSG.RankThree.PartOne.charP_two_of_card_eq_pow hK
-  have hpF : p ∣ Nat.card K ^ 2 - 1 := LayerPDiv.dvd_sq_sub_one (by rw [hK]; exact hdvd)
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
+  have hpF : p ∣ Nat.card K ^ 2 - 1 := dvd_sq_sub_one_of_dvd_sub_one_or_add_one (by rw [hK]; exact hdvd)
   let Qf : QuadraticForm K (LargeEvenMinusIdx (r - 1) → K) :=
     TableBOrth.qMinusForm K (r - 1) b c
   let O : Subgroup ((LargeEvenMinusIdx (r - 1) → K) ≃ₗ[K]
@@ -204,7 +206,7 @@ theorem ggK1D_core_dvd_minus {p nf d r : ℕ} {K : Type} [Field K] [Finite K]
     rw [MulEquiv.symm_apply_apply]
     exact TableBOrth.projMkEquiv_apply hscal x
   have ht : IsPGroup p (Subgroup.zpowers (e x)) :=
-    ggIsPGroup_zpowers_of_pow_eq_one (by rw [← map_pow, hx, map_one])
+    isPGroup_zpowers_four (by rw [← map_pow, hx, map_one])
   intro J hJ
   have hfix : ggFixSub (MulAut.conj
       (LargeEvenProjMk (LargeEvenOmega (LargeEvenQMinus (r - 1) b c)) x)) =

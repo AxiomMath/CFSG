@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.ONanBasic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -63,11 +65,6 @@ theorem ncard_coset {D : Submodule (ZMod 2) V} (hD : finrank (ZMod 2) D = r) (v 
     ncard_submodule, hD]
   intro x hx
   exact ⟨x + v, add_add_self x v⟩
-
-theorem natCard_ne [Finite ι] (i : ι) : Nat.card {j : ι // j ≠ i} = Nat.card ι - 1 := by
-  have h : Nat.card {j : ι // j ≠ i} = (({i} : Set ι)ᶜ).ncard := by
-    rw [← Nat.card_coe_set_eq]; rfl
-  rw [h, Set.ncard_compl, Set.ncard_singleton]
 
 theorem IsPartialSpread.natCard_le [Finite ι] (h : IsPartialSpread r D) (hr : 1 ≤ r) :
     Nat.card ι ≤ 2 ^ r + 1 := by

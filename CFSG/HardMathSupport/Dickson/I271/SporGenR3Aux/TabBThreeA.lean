@@ -7,6 +7,7 @@ public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.RkBMFi22Inv
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BThreeA
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterInversion
 public import CFSG.Monster.Existence.MilestoneInputs
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -21,17 +22,6 @@ attribute [-instance] instCommGroupOfIsSimpleGroupOfIsNilpotent
   instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
 section Generic
-
-theorem tabBThree_card_centralizer_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) (x : G) :
-    Nat.card (Subgroup.centralizer ({e x} : Set H)) =
-      Nat.card (Subgroup.centralizer ({x} : Set G)) := by
-  refine (Nat.card_congr (Equiv.subtypeEquiv e.toEquiv fun g => ?_)).symm
-  simp only [Subgroup.mem_centralizer_singleton_iff, MulEquiv.toEquiv_eq_coe, EquivLike.coe_coe]
-  constructor
-  · intro h
-    exact h.map e
-  · intro h
-    exact e.injective (by rw [map_mul, map_mul]; exact h.eq)
 
 theorem tabBThree_shapeRkAt_of_decomp {G : Type} [Group G] [Finite G] {p : ℕ} (hp : p.Prime)
     {Good Rk : ∀ (T : Type) [Group T], Prop} {Q H : Subgroup G} {s : G} (hsp : s ^ p = 1)
@@ -88,7 +78,7 @@ theorem tabBThree_good_rk_fi22 (hOut : SporadicOuterLeTwo) (hSpM : SporadicMulti
     (hcenter : Subgroup.center ↥H = ⊥) (hLq : CFSG.Open.IsQuasisimple ↥H)
     (hpL : 3 ∣ Nat.card ↥H) (eF : ↥H ≃* NativeSporadic.Fi22) :
     GoodSpor 3 [.Fi22] (PSimple 3 H) ∧ RkSpor 3 [.Fi22] (PQuot 3 H) := by
-  have hcore : GLAPPrimeCore 3 ↥H = ⊥ := glaPPrimeCore_eq_bot_of_simple Nat.prime_three hpL
+  have hcore : GLAPPrimeCore 3 ↥H = ⊥ := LocalAnalysis.GLTheoremB.MovingAround.OmegaFacts.pPrimeCore_eq_bot_of_simple Nat.prime_three hpL
   obtain ⟨eB⟩ : Nonempty (NativeSporadic.Fi22 ≃* (TauCeti.CFSGIndex.sporadic .Fi22).Group) :=
     hBr .Fi22
   refine ⟨Or.inr (Or.inr ⟨.Fi22, List.mem_singleton_self _,
@@ -183,7 +173,7 @@ section Baby
 theorem tabBThree_card_centralizer_babyToShat (t : NativeSporadic.B) :
     Nat.card (Subgroup.centralizer ({babyToShat t} : Set Shat)) =
       Nat.card (Subgroup.centralizer ({t} : Set NativeSporadic.B)) := by
-  with_reducible_and_instances exact tabBThree_card_centralizer_equiv babyToShat t
+  with_reducible_and_instances exact card_centralizer_equiv babyToShat t
 
 theorem tabBThree_typeThree_of_inverted {s d : NativeSporadic.B} (hs : orderOf s = 3)
     (hd : BabyInv 0 d) (hinv : d * s * d⁻¹ = s⁻¹) :

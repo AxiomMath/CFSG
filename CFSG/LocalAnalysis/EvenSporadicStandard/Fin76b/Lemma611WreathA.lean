@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.A6Normalizer
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.A6Dihedral
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -16,10 +18,6 @@ theorem dihedral_four_facts (c : DihedralGroup 4) (hc1 : c ≠ 1) (hcc : ∀ x, 
   revert c
   decide
 
-theorem card_alternatingGroup_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup]
-  simp [Nat.factorial]
-
 variable {Γ : Type*} [Group Γ] {N : Subgroup Γ}
 
 theorem card_dvd_eight_of_isPGroup (e : ↥N ≃* alternatingGroup (Fin 6)) {P : Subgroup Γ}
@@ -30,7 +28,7 @@ theorem card_dvd_eight_of_isPGroup (e : ↥N ≃* alternatingGroup (Fin 6)) {P :
   obtain ⟨n, hn⟩ := hP.exists_card_eq
   have h360 : Nat.card P ∣ 360 := by
     have h1 := card_dvd_of_le hPN
-    rwa [Nat.card_congr e.toEquiv, card_alternatingGroup_six] at h1
+    rwa [Nat.card_congr e.toEquiv, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at h1
   have hn3 : n ≤ 3 := by
     by_contra hlt
     have h16 : 2 ^ 4 ∣ 2 ^ n := pow_dvd_pow 2 (by omega)

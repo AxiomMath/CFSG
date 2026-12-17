@@ -13,16 +13,6 @@ namespace S143
 
 variable {G : Type} [Group G]
 
-theorem mk_eq_one_iff_mem_pCoreOf' {K : Subgroup G} (k : ↥K) :
-    (QuotientGroup.mk k : OTwoQuot K) = 1 ↔ (k : G) ∈ pCoreOf 2 K := by
-  rw [QuotientGroup.eq_one_iff]
-  constructor
-  · intro h
-    exact ⟨k, h, rfl⟩
-  · rintro ⟨y, hy, hyk⟩
-    have : y = k := Subtype.ext hyk
-    exact this ▸ hy
-
 variable {K A : Subgroup G}
 
 theorem IsA6Block.conj_mem (h : IsA6Block K A) {k a : G} (hk : k ∈ K) (ha : a ∈ A) :
@@ -72,9 +62,9 @@ theorem IsA6Block.exists_conj_involution (h : IsA6Block K A) {r e : G} (hr : r �
   set qr : OTwoQuot K := QuotientGroup.mk ⟨r, hr⟩ with hqr
   set qe : OTwoQuot K := QuotientGroup.mk ⟨e, he⟩ with hqe
   have hqr1 : qr ≠ 1 := fun h1 => hrA (by
-    rw [hAK]; exact (mk_eq_one_iff_mem_pCoreOf' ⟨r, hr⟩).mp h1)
+    rw [hAK]; exact (He16.mk_eq_one_iff_mem_pCoreOf' ⟨r, hr⟩).mp h1)
   have hqe1 : qe ≠ 1 := fun h1 => heA (by
-    rw [hAK]; exact (mk_eq_one_iff_mem_pCoreOf' ⟨e, he⟩).mp h1)
+    rw [hAK]; exact (He16.mk_eq_one_iff_mem_pCoreOf' ⟨e, he⟩).mp h1)
   have hqr2 : qr * qr = 1 := by
     rw [hqr, ← QuotientGroup.mk_mul, ← QuotientGroup.mk_one]
     congr 1
@@ -161,9 +151,6 @@ theorem IsA6Block.exists_conj_involution (h : IsA6Block K A) {r e : G} (hr : r �
   calc e * (e * (b' : G) * e * (b' : G)⁻¹) = (e * e) * (b' : G) * e * (b' : G)⁻¹ := by group
     _ = (b' : G) * e * (b' : G)⁻¹ := by rw [he2]; group
 
-theorem card_conjSubgroup (A : Subgroup G) (t : G) : Nat.card (conjSubgroup A t) = Nat.card A :=
-  Subgroup.card_map_of_injective (MulAut.conj t⁻¹).injective
-
 end S143
 
 open S143 in
@@ -194,7 +181,7 @@ theorem lemma_14_3_21_three :
       have h1 : VZ T M = conjSubgroup A t := by
         rw [c18.b.v_eq_inf]; exact inf_eq_right.mpr hle
       have h2 := hc.hyp.rank_two
-      rw [h1, card_conjSubgroup, c18.b.A_card] at h2
+      rw [h1, H13.Sec1217.card_conj1217, c18.b.A_card] at h2
       omega
     obtain ⟨e, heAt, heA⟩ := Set.not_subset.mp hnle
     have ha₁ : t * e * t⁻¹ ∈ A := mem_conjSubgroup_iff.mp heAt

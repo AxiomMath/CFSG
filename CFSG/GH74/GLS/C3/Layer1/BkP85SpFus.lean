@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.Generic.S45.LEvSporCfg
 public import CFSG.GH74.Generic.S45.LEvSporEmbed
 public import CFSG.GH74.Generic.S45.LEvSporFacts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Even
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -25,7 +27,7 @@ theorem fusion_transport_dom (ψ : ↥N ≃* ↥W) {x y : G} (hx : x ∈ N) (hy 
         2 ^ k ∣ Nat.card ↥(centralizer ({((ψ ⟨x, hx⟩ : ↥W) : G')} : Set G') ⊓ W) := by
   refine ⟨?_, fun k hk => ?_⟩
   · intro n' hn' h
-    obtain ⟨n, hn, rfl⟩ := Corr.exists_elt ψ hn'
+    obtain ⟨n, hn, rfl⟩ := exists_elt ψ hn'
     apply hynot n hn
     have h1 : ψ (⟨n, hn⟩ * ⟨x, hx⟩ * ⟨n, hn⟩⁻¹) = ψ ⟨y, hy⟩ := by
       rw [map_mul, map_mul, map_inv]
@@ -76,7 +78,7 @@ theorem leaf3_m12_dom {N H K Q : Subgroup G} (hF : M12AutFacts N H) (hHN : H ≤
   ·
     exfalso
     have hd := Subgroup.card_dvd_of_le hKC
-    rw [a5_card e, h, card_cent_conj hc, hcB] at hd
+    rw [card_of_alt5 e, h, card_cent_conj hc, hcB] at hd
     norm_num at hd
   · have hcx : Nat.card ↥(centralizer ({x} : Set G) ⊓ N) = 480 := by
       rw [h, card_cent_conj hc, hcA]
@@ -139,7 +141,7 @@ theorem leaf3_j2_dom {N H K Q E : Subgroup G} (hF : J2AutFacts N H) (hHN : H ≤
   ·
     exfalso
     have hd := Subgroup.card_dvd_of_le hKC
-    rw [a5_card e, h, card_cent_conj hc, hcO] at hd
+    rw [card_of_alt5 e, h, card_cent_conj hc, hcO] at hd
     norm_num at hd
   ·
     have hcx : Nat.card ↥(centralizer ({x} : Set G) ⊓ N) = 480 := by

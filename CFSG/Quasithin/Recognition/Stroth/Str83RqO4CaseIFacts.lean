@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Recognition.Stroth.Str83RqO4Defs
 public import CFSG.Quasithin.Recognition.St84.Sec6NatQuot
 import CFSG.Quasithin.Recognition.Stroth.Str83RqO4Dictionary
 public import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Quasithin.Recognition.Stroth.BenderH7
 
 public section
 
@@ -18,14 +20,6 @@ variable {G : Type} [Group G] [Finite G]
 namespace Track
 
 variable {L1 L2 S : Subgroup G} (t : Track L1 L2 S)
-
-omit [Finite G] in
-private theorem cif_commutator_eq_one {e k : G} (h : k * e * k⁻¹ = e) : ⁅e, k⁆ = 1 := by
-  have hke : k * e = e * k := by
-    calc k * e = k * e * k⁻¹ * k := by group
-      _ = e * k := by rw [h]
-  rw [commutatorElement_def, ← hke]
-  group
 
 private theorem cif_surj {Z : Subgroup G} {k : G}
     (hZc : ∀ x ∈ Z, ∀ y ∈ Z, x * y = y * x) (hk : k ∈ normalizer (Z : Set G))
@@ -111,14 +105,14 @@ theorem caseI_of_centerOf_LX_eq_QT {a f : ℕ}
       e ∈ t.QT := by
     intro e he hfix
     refine hfpf k hkD hk1' e he ?_
-    rw [cif_commutator_eq_one (hfix k hkL hkodd)]
+    rw [comm_eq_one_of_fix (hfix k hkL hkodd)]
     exact one_mem _
   have hQE : t.QT ≤ t.EX t.QT 1 := (le_of_eq hA.symm).trans hnat.Z_le
   have hLN : t.LX t.QT 1 ≤ normalizer (t.QT : Set G) := (oTwoPrime_le _).trans inf_le_left
   have hLG : t.LX t.QT 1 ≤ t.Gv 1 := (oTwoPrime_le _).trans inf_le_right
   have hE1 : t.Zv 1 ⊔ t.QT = t.EX t.QT 1 := by
     rcases hnat.irred (t.Zv 1 ⊔ t.QT) ((le_of_eq hA).trans le_sup_right) (sup_le hZ1 hQE)
-      (F1.le_normalizer_sup (hLG.trans (t.Gv_le_normalizer_Zv 1)) hLN) with h | h
+      (A1a.le_normalizer_sup (hLG.trans (t.Gv_le_normalizer_Zv 1)) hLN) with h | h
     · exfalso
       rw [hA] at h
       have hle : t.Zv 1 ≤ t.QT := le_sup_left.trans h.le
@@ -140,7 +134,7 @@ theorem caseI_of_centerOf_LX_eq_QT {a f : ℕ}
     intro z hz hkz
     have hzQ : z ∈ t.QT := by
       refine hfpf k hkD hk1' z (hZPE (hZ0 hz)) ?_
-      rw [cif_commutator_eq_one hkz]
+      rw [comm_eq_one_of_fix hkz]
       exact one_mem _
     have hm : z ∈ t.Zv 0 ⊓ t.QT := ⟨hz, hzQ⟩
     rw [h0] at hm

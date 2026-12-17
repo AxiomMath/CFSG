@@ -5,6 +5,9 @@ public import CFSG.Walter.J1.A5Sub
 public import CFSG.GroupTheory.CentralizerMap
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import Mathlib.Order.CompletePartialOrder
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -126,7 +129,7 @@ theorem sylow_le_centralizer (S : Sylow 2 G) (htS : h.t ∈ S) :
   exact Subgroup.mem_centralizer_singleton_iff.mpr
     (congrArg Subtype.val (this.is_comm.comm ⟨x, hx⟩ ⟨h.t, htS⟩))
 
-theorem card_F : Nat.card h.F = 60 := A5Sub.card_eq h.iso
+theorem card_F : Nat.card h.F = 60 := card_of_alt5 h.iso
 
 theorem disjoint_zpowers_F : Disjoint (Subgroup.zpowers h.t) h.F := by
   rw [Subgroup.disjoint_def]
@@ -139,7 +142,7 @@ theorem card_centralizer : Nat.card (Subgroup.centralizer ({h.t} : Set G)) = 120
   rw [h.centralizer_eq, sup_comm, GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer,
     h.card_F, Nat.card_zpowers, h.orderOf_t]
   · rw [Subgroup.zpowers_le]
-    refine mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     rw [← h.commute_of_mem_F hx, mul_inv_cancel_right]
     exact hx
   · exact h.disjoint_zpowers_F.symm
@@ -191,7 +194,7 @@ theorem nonabelian : ∃ a b : G, a * b ≠ b * a := by
       simpa [MulAut.conj_apply, mul_assoc] using this
     rwa [← this]
   centralizer_eq := by
-    have := centralizer_singleton_map (MulAut.conj g) h.t
+    have := map_centralizer_singleton_eq (MulAut.conj g) h.t
     rw [MulAut.conj_apply] at this
     rw [← this, h.centralizer_eq, Subgroup.map_sup, MonoidHom.map_zpowers]
     rfl

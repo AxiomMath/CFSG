@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.Background.F6Cyclic
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.LinearTwo
 public import CFSG.GroupTheory.FrobeniusNormalComplement
+import CFSG.Mathlib.Algebra.Star.Basic
+import CFSG.Shared.Quasithin.Background.A4Defs
 
 public section
 
@@ -35,25 +37,6 @@ theorem gl2_core {F : Type*} [Field F] {o₁ o₂ κ₁ κ₂ : GL (Fin 2) F}
     exact hκ₁ (hinv hκo' h2)
 
 variable {D : Type*} [Group D] [Finite D] {G₁ G₂ : Subgroup D}
-
-theorem perm_three_sq_of_two_pow (σ : Equiv.Perm (Fin 3)) {k : ℕ} (hk : σ ^ 2 ^ k = 1) :
-    σ ^ 2 = 1 := by
-  have h6 : orderOf σ ∣ 6 := by
-    have := orderOf_dvd_natCard σ
-    rwa [Nat.card_perm, Nat.card_eq_fintype_card, Fintype.card_fin] at this
-  have h2 : orderOf σ ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
-  obtain ⟨j, -, hj⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 h2
-  have hj1 : j ≤ 1 := by
-    by_contra hj1
-    have h4 : 4 ∣ orderOf σ := by
-      rw [hj, show (4 : ℕ) = 2 ^ 2 by norm_num]
-      exact pow_dvd_pow 2 (by omega)
-    have := h4.trans h6
-    omega
-  have h2' : orderOf σ ∣ 2 := by
-    rw [hj]
-    exact (pow_dvd_pow 2 hj1).trans (by norm_num)
-  exact orderOf_dvd_iff_pow_eq_one.1 h2'
 
 omit [Finite D] in
 theorem inv_mod_pCoreOf (h : IsGoldschmidtTriple G₁ G₂) {x s : D} (hx : x ∈ G₁)
@@ -93,7 +76,7 @@ theorem ker_inf_le_pCoreOf {E : Type*} [Group E] (h : IsGoldschmidtTriple G₁ G
   by_contra hle
   have hn : ((G₁ ⊓ ρ.ker).subgroupOf G₁).Normal :=
     (normal_subgroupOf_iff_le_normalizer inf_le_left).2 (le_normalizer_inf_of_normal G₁)
-  have hL := twoResidual_le_of_isSubnormal h (A4.subnormal_of_normal inf_le_left hn) hle
+  have hL := twoResidual_le_of_isSubnormal h (A3.subnormal_of_normal inf_le_left hn) hle
   have hxL : x ∈ twoResidual G₁ := mem_twoResidual_of_odd hx (by
     have : orderOf x ∣ 3 := orderOf_dvd_of_pow_eq_one hx3
     exact Odd.of_dvd_nat (by decide) this)
@@ -419,7 +402,7 @@ theorem isCyclic_pCore_of_goldschmidt (h : IsGoldschmidtTriple G₁ G₂)
         rwa [card_map_of_injective C.subtype_injective] at this
       exact Nat.Coprime.coprime_dvd_left h1 hMc
     have hLN : twoResidual G ≤ N := by
-      rw [twoResidual_eq_oTwoUpper]
+      rw [twoResidual_eq_oTwoUpper_bridge]
       refine (closure_le _).2 fun x hx => subset_normalClosure ⟨hx.1, ?_⟩
       exact orderOf_dvd_iff_pow_eq_one.1 (orderOf_dvd_three_of_odd hG hx.1 hx.2)
     have hRL : R ≤ twoResidual G' ⊔ N := by

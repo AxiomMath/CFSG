@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.IVK.Lifted.Std6Glue
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec4.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -44,7 +46,7 @@ theorem comm_Pof_Qof_r1 {G : Type} [Group G] [Finite G] {z : G} {S K : Subgroup 
     rw [commutatorElement_def]
     exact S.mul_mem (S.mul_mem (S.mul_mem hp.1 hq.1) (S.inv_mem hp.1)) (S.inv_mem hq.1)
   have hbot : S ⊓ pPrimeCoreOf 2 K = ⊥ :=
-    M.inf_eq_bot_of_pgroup_odd (std6r1_S_pgroup h) (TwoThin.card_pPrimeCoreOf_odd K)
+    RankThree.OddKernel.inf_eq_bot_of_odd (std6r1_S_pgroup h) (Stage2.Signalizer.L52Two.odd_card_O K)
   have h1 : ⁅p, q⁆ ∈ S ⊓ pPrimeCoreOf 2 K := ⟨hS, hOK⟩
   rw [hbot, Subgroup.mem_bot] at h1
   simp only [commutatorElement_def] at h1

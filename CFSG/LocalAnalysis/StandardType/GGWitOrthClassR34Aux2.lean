@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGWitOrthTypeA
 public import CFSG.LocalAnalysis.StandardType.GGWitOrthCrAux
 public import CFSG.LocalAnalysis.StandardType.GGWitOrthCoord
 public import CFSG.LocalAnalysis.StandardType.GGWitOrthPolar
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

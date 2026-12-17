@@ -1,6 +1,10 @@
 module
 
 public import CFSG.Quasithin.Vol2.KGFactG2RuLift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -44,40 +48,6 @@ section ConjQ
 
 variable {Q : Type} [Group Q]
 
-theorem mem_map_conj {X : Subgroup Q} {g y : Q} :
-    y ∈ X.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * y * g ∈ X := by
-  constructor
-  · rintro ⟨z, hz, rfl⟩
-    simpa [MulAut.conj_apply, mul_assoc] using hz
-  · intro h
-    exact ⟨g⁻¹ * y * g, h, by simp [MulAut.conj_apply, mul_assoc]⟩
-
-theorem map_conj_map (X : Subgroup Q) (a b : Q) :
-    (X.map (MulAut.conj a).toMonoidHom).map (MulAut.conj b).toMonoidHom =
-      X.map (MulAut.conj (b * a)).toMonoidHom := by
-  ext y
-  rw [mem_map_conj, mem_map_conj, mem_map_conj, mul_inv_rev]
-  simp only [mul_assoc]
-
-theorem card_map_conj (X : Subgroup Q) (g : Q) :
-    Nat.card (X.map (MulAut.conj g).toMonoidHom) = Nat.card X :=
-  (Nat.card_congr (X.equivMapOfInjective (MulAut.conj g).toMonoidHom
-    (by exact (MulAut.conj g).injective)).toEquiv).symm
-
-theorem mem_normalizer_map_conj {X : Subgroup Q} {g q : Q} :
-    q ∈ Subgroup.normalizer (X.map (MulAut.conj g).toMonoidHom : Set Q) ↔
-      g⁻¹ * q * g ∈ Subgroup.normalizer (X : Set Q) := by
-  simp only [Subgroup.mem_normalizer_iff, mem_map_conj]
-  constructor
-  · intro h y
-    have := h (g * y * g⁻¹)
-    simp only [show g⁻¹ * (g * y * g⁻¹) * g = y by group] at this
-    rw [this]
-    constructor <;> intro h' <;> simpa [mul_assoc] using h'
-  · intro h y
-    rw [h (g⁻¹ * y * g)]
-    constructor <;> intro h' <;> simpa [mul_assoc] using h'
-
 end ConjQ
 
 section Steps
@@ -93,12 +63,6 @@ theorem img_blockU_sq (hB : IsG2Block B) {q : Q} (hq : q ∈ img ψ (blockU B)) 
   have : (⟨u, huK⟩ : ↥K) * ⟨u, huK⟩ = 1 := Subtype.ext (blockU_sq hB.1 hu)
   rw [this, map_one]
 
-omit [Finite Q] in
-theorem isPGroup_of_sq {H : Subgroup Q} (h : ∀ q ∈ H, q * q = 1) : IsPGroup 2 H := by
-  intro q
-  refine ⟨1, Subtype.ext ?_⟩
-  simpa [pow_one, sq] using h q q.2
-
 theorem exists_conj_model (hM : G2RuModel P T W V x ns a) (hrange : ψ.range = P)
     (hker : ψ.ker = Subgroup.center ↥K) (hBK : B ≤ K) (hB : IsG2Block B) {S' : Subgroup G}
     (hS'B : S' ≤ B) (hS'2 : IsPGroup 2 S') :
@@ -108,7 +72,7 @@ theorem exists_conj_model (hM : G2RuModel P T W V x ns a) (hrange : ψ.range = P
   set S₁ := img ψ S' with hS₁
   have hUP : U ≤ P := hrange ▸ img_le_range ψ _
   have hS₁P : S₁ ≤ P := hrange ▸ img_le_range ψ _
-  have hU2 : IsPGroup 2 U := isPGroup_of_sq fun q hq => img_blockU_sq hB hq
+  have hU2 : IsPGroup 2 U := isPGroup_two_of_sq fun q hq => img_blockU_sq hB hq
   have hS₁2 : IsPGroup 2 S₁ :=
     (hS'2.comap_of_injective K.subtype K.subtype_injective).map ψ
   have hS₁U : S₁ ≤ Subgroup.normalizer (U : Set Q) := by
@@ -123,27 +87,27 @@ theorem exists_conj_model (hM : G2RuModel P T W V x ns a) (hrange : ψ.range = P
     rintro _ ⟨u, hu, rfl⟩
     rw [← map_mul, img_blockU_sq hB hu, map_one]
   have hU64 : 64 ≤ Nat.card U := card_img_blockU hker hBK hB
-  obtain ⟨s, hsT, hEs⟩ := hM.e64 _ hET hE2 (by rw [card_map_conj]; exact hU64)
+  obtain ⟨s, hsT, hEs⟩ := hM.e64 _ hET hE2 (by rw [card_map_mulAutConj]; exact hU64)
   refine ⟨s⁻¹ * h, P.mul_mem (P.inv_mem (hM.T_le hsT)) hhP, ?_, ?_, ?_⟩
   · have hle' : U.map (MulAut.conj (s⁻¹ * h)).toMonoidHom ≤ W := by
-      rw [← map_conj_map]
+      rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj]
       intro y hy
       have := Subgroup.map_mono hEs hy
-      rw [map_conj_map, inv_mul_cancel] at this
+      rw [LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj, inv_mul_cancel] at this
       simpa using this
     refine Subgroup.eq_of_le_of_card_ge hle' ?_
-    rw [card_map_conj]
+    rw [card_map_mulAutConj]
     exact hM.card_W.trans hU64
-  · rw [← map_conj_map]
+  · rw [← LocalAnalysis.UniquenessCase.UC22.uc22p22d_map_conj_map_conj]
     intro y hy
-    rw [mem_map_conj, inv_inv] at hy
+    rw [mem_conj_map, inv_inv] at hy
     have h1 : s * y * s⁻¹ ∈ T := hle (Subgroup.map_mono le_sup_left hy)
     have : y = s⁻¹ * (s * y * s⁻¹) * s := by group
     rw [this]
     exact T.mul_mem (T.mul_mem (T.inv_mem hsT) h1) hsT
   · have hle'' : Nat.card U ≤ 64 := by
       have := Subgroup.card_le_of_le hEs
-      rw [card_map_conj, card_map_conj] at this
+      rw [card_map_mulAutConj, card_map_mulAutConj] at this
       exact this.trans hM.card_W
     omega
 
@@ -164,18 +128,18 @@ theorem normal_model (hM : G2RuModel P T W V x ns a) (hrange : ψ.range = P)
   set N := P ⊓ Subgroup.normalizer (W : Set Q) with hN
   have hHN : H ≤ N := by
     intro y hy
-    rw [hH, mem_map_conj] at hy
+    rw [hH, mem_conj_map] at hy
     obtain ⟨b, hb, hbK, he⟩ := exists_of_mem_img ψ hy
     have hbP : ψ ⟨b, hbK⟩ ∈ P := hrange ▸ ⟨_, rfl⟩
     have hyP : y = g * ψ ⟨b, hbK⟩ * g⁻¹ := by rw [he]; group
     refine Subgroup.mem_inf.2 ⟨hyP ▸ P.mul_mem (P.mul_mem hgP hbP) (P.inv_mem hgP), ?_⟩
-    rw [← hgU, mem_normalizer_map_conj, hyP, show g⁻¹ * (g * ψ ⟨b, hbK⟩ * g⁻¹) * g =
+    rw [← hgU, Vol2.Ch11.SecA.mem_normalizer_map_conj, hyP, show g⁻¹ * (g * ψ ⟨b, hbK⟩ * g⁻¹) * g =
       ψ ⟨b, hbK⟩ by group]
     exact map_mem_normalizer_img (k := ⟨b, hbK⟩) (le_normalizer_blockU B hb)
   set H' := H.subgroupOf N with hH'
   have hcH' : Nat.card H' = Nat.card H := Nat.card_congr (Subgroup.subgroupOfEquivOfLe hHN).toEquiv
   have hcH : 387072 ≤ Nat.card H := by
-    rw [hH, card_map_conj]
+    rw [hH, card_map_mulAutConj]
     exact card_img_block hker hBK hB
   have hidx : H'.index ≤ 2 := by
     have h1 := H'.card_mul_index
@@ -212,9 +176,9 @@ theorem lift_model (hM : G2RuModel P T W V x ns a) (hrange : ψ.range = P)
     (k : G) ∈ Subgroup.normalizer (B : Set G) ∧
       ψ k ∈ Subgroup.normalizer (img ψ (blockU B) : Set Q) := by
   refine ⟨lift_normalizer_block hker hBK (commutator_eq_self hB) ?_, ?_⟩
-  · rw [hk, ← mem_normalizer_map_conj]
+  · rw [hk, ← Vol2.Ch11.SecA.mem_normalizer_map_conj]
     exact normal_model hM hrange hker hBK hB hgP hgU hq
-  · rw [hk, ← mem_normalizer_map_conj, hgU]
+  · rw [hk, ← Vol2.Ch11.SecA.mem_normalizer_map_conj, hgU]
     exact hq.2
 
 omit [Finite Q] [Finite G] in

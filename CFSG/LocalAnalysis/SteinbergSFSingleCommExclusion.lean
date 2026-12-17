@@ -68,7 +68,7 @@ theorem singleCommutatorExclusion_of_parts
   have hfr : ∀ g ∈ normalizer (SingleCommParts.Tplus φ (t : G) i : Set G),
       ∃ s ∈ SingleCommParts.S φ (t : G) i, g * s⁻¹ ∈ centralizer ({(t : G)} : Set G) := by
     intro g hg
-    have htT : (t : G) ∈ SingleCommParts.Tplus φ (t : G) i := hQT (mem_sup_right (mem_zpowers _))
+    have htT : (t : G) ∈ SingleCommParts.Tplus φ (t : G) i := hQT (Subgroup.mem_sup_right (mem_zpowers _))
     have hgT : g⁻¹ * (t : G) * g ∈ SingleCommParts.Tplus φ (t : G) i :=
       (mem_normalizer_iff''.mp hg _).mp htT
     obtain ⟨s, hs, hgs⟩ := hKc.slice g hgT

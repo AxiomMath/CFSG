@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.ClassicalPosition.NbrPOmegaMinusLeafGen
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -66,7 +67,7 @@ theorem nbrpmmx_ne_dual {X : Type} [Group X] (n f : ℕ) (ψ : UK n f →* X)
     refine Subgroup.mem_comap.mpr (Subgroup.mem_centralizer_iff.mpr ?_)
     intro s hs
     have hse : (s : Mx n f) ∈ AdS f S := Algebra.subset_adjoin ⟨s, hs, rfl⟩
-    obtain ⟨c_s, hc_s⟩ := mul_e_eq_smul heJ' hdegJ' _ hse
+    obtain ⟨c_s, hc_s⟩ := nbrpomx_mul_e_eq_smul heJ' hdegJ' _ hse
     have hsE : (s : Mx n f) * e' = e' * (s : Mx n f) :=
       (adjoin_comm (S := S) hS _ hse _ heJ'.1).eq
     have hformAdj_mem_S : Fadj n f e' ∈ AdS f S :=
@@ -138,11 +139,11 @@ theorem nbrpmmx_ne_dual {X : Type} [Group X] (n f : ℕ) (ψ : UK n f →* X)
       (Subgroup.centralizer S').comap (ρm n f) :=
     Subgroup.comap_mono (Subgroup.centralizer_le hSe)
   have : Finite (UK n f) :=
-    Finite.of_injective (ρm n f) (nbrpom_spinMatrix_injective n f)
+    Finite.of_injective (ρm n f) (bmstm_hinj n f)
   have hK'compS : IsComponentOf K' ((Subgroup.centralizer S).comap (ρm n f)) :=
     IsComponentOf.of_le_of_le hK'comp hK'H hSe'
   have hJK' : J' = K' :=
-    CFSG.LocalAnalysis.ComponentInitial.eq_of_isComponentOf_le hJ'comp hK'compS hJ'K'
+    QTwo.plh_eq_of_isComponentOf_of_le hJ'comp hK'compS hJ'K'
   exact hKne (by rw [← hK'map, ← hJ'map, hJK'])
 
 end CFSG.StandardType.ClassicalPosition.NbrLeaf

@@ -7,7 +7,6 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Ivk73G4L34
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsSmallL34Out
 public import CFSG.Sporadic.SmallOddCore.Assembly
 public import Certificates.Certificate22200
-public import Certificates.Certificate2022
 public import CFSG.Adapters.LieModelSimple
 public import CFSG.CGT.Timmesfeld75.Cfg214Gen
 public import CFSG.GH74.KGroups.L3EpsNoNormalThree
@@ -56,9 +55,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.W18ASBasic
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
 public import CFSG.Quasithin.Background.A3Structure312
 public import CFSG.Quasithin.Background.B216Quotient
-public import CFSG.Quasithin.Background.B6
 public import CFSG.Quasithin.Background.B6Example
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Dihedral
 public import CFSG.Quasithin.Background.E2Hyp
 public import CFSG.Quasithin.Background.E2SolvTwo
@@ -69,7 +66,6 @@ public import CFSG.Quasithin.Background.F9FiveStruct
 public import CFSG.Quasithin.Background.F9G2
 public import CFSG.Quasithin.Background.F9Geometry
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtF112ListC
-public import CFSG.Quasithin.EmptyFaithful.S14117
 public import CFSG.Quasithin.EmptyFaithful.S14117Coprime
 public import CFSG.Quasithin.EmptyFaithful.S14117Rank
 public import CFSG.Quasithin.EmptyFaithful.S142Statements
@@ -106,6 +102,9 @@ public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.Timmesfeld.Bridge.Connectivity
 public import CFSG.Timmesfeld.Bridge.RootSetsSolv
 public import CFSG.Timmesfeld.Moufang.Three
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourAutomorphisms
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -118,31 +117,12 @@ namespace W183L34
 
 open CFSG.PSL3Four CFSG.ComponentClassification.PSL3Four
 
-private theorem w183finL34_congr_conj {A B : Type*} [Group A] [Group B] (θ : A ≃* B) (m : A) :
-    MulAut.congr θ (MulAut.conj m) = MulAut.conj (θ m) := by
-  ext y
-  simp [MulAut.congr_apply, MulAut.conj_apply]
-
-private theorem w183finL34mem_normalizer_map_iff {G H : Type*} [Group G] [Group H]
-    (ι : G →* H) (hι : Function.Injective ι) (B : Subgroup G) (g : G) :
-    g ∈ Subgroup.normalizer (B : Set G) ↔
-      ι g ∈ Subgroup.normalizer (B.map ι : Set H) := by
-  constructor
-  · intro hg
-    exact Subgroup.le_normalizer_map (H := B) ι (Subgroup.mem_map_of_mem ι hg)
-  · intro hg
-    have hrange : B.map ι ≤ ι.range := Subgroup.map_le_range ι B
-    have h := Subgroup.comap_normalizer_eq_of_le_range (f := ι) (H := B.map ι) hrange
-    rw [Subgroup.comap_map_eq_self_of_injective hι B] at h
-    rw [← h]
-    exact hg
-
 theorem exists_embedding_aut {M : Type} [Group M]
     (hM : IsL3 M 2) :
     ∃ ι : MulAut M →* Equiv.Perm (Fin 42), Function.Injective ι ∧ (∀ φ, ι φ ∈ R) ∧
       (innAutOf M).map ι = S := by
   obtain ⟨θ⟩ :=
-    CFSG.ComponentClassification.CatFactsSmall.nonempty_equiv_psl34_of_lieModel hM
+    EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel hM
   have hA : CFSG.Sporadic.SmallOddCore.AutModel S R := CFSG.GH74.GLS.IVK.l34_autModel
   let ι : MulAut M →* Equiv.Perm (Fin 42) := hA.hom.comp (MulAut.congr θ).toMonoidHom
   have hι : Function.Injective ι := hA.hom_injective.comp (MulAut.congr θ).injective
@@ -150,7 +130,7 @@ theorem exists_embedding_aut {M : Type} [Group M]
   have hconj : ∀ m : M, ι (MulAut.conj m) = (θ m : Equiv.Perm (Fin 42)) := by
     intro m
     show hA.hom (MulAut.congr θ (MulAut.conj m)) = (θ m : Equiv.Perm (Fin 42))
-    rw [w183finL34_congr_conj θ m]
+    rw [congr_conj_eq θ m]
     exact hA.elt_eq (S_le_R (θ m).2) (fun p => by simp [MulAut.conj_apply])
   refine ⟨ι, hι, hRι, ?_⟩
   ext x
@@ -185,7 +165,7 @@ theorem br2NormalConj_of_perm {M : Type} [Group M] (ι : MulAut M →* Equiv.Per
       hg₀eq]
     exact hg1
   · intro p hp
-    rw [w183finL34mem_normalizer_map_iff ι hι (autConj g₀ A) p]
+    rw [GH74.GLS.IVK.mem_normalizer_map_iff ι hι (autConj g₀ A) p]
     rw [show (autConj g₀ A).map ι =
         (A.map ι).map (MulAut.conj (ι g₀)).toMonoidHom from Subgroup.map_map_conj A ι g₀,
       hg₀eq]
@@ -201,15 +181,15 @@ theorem br2DynkinMoves_of_perm {M : Type} [Group M] (ι : MulAut M →* Equiv.Pe
   have hnorm' : P₀.map ι ≤ Subgroup.normalizer (A.map ι : Set (Equiv.Perm (Fin 42))) := by
     intro x hx
     obtain ⟨p, hp, rfl⟩ := Subgroup.mem_map.mp hx
-    exact (w183finL34mem_normalizer_map_iff ι hι A p).mp (hP₀norm hp)
+    exact (GH74.GLS.IVK.mem_normalizer_map_iff ι hι A p).mp (hP₀norm hp)
   have hτdyn' : ActsOnDynkinMod ⊥ S (ι τ) := by
     have hmap := actsOnDynkinMod_map ι hι hτdyn
     rwa [hS] at hmap
   have hnot := h (P₀.map ι) hP₀' (A.map ι) (Subgroup.map_mono hAP)
     (hAel.map ι) (by rw [Subgroup.card_map_of_injective hι]; exact h8)
-    hnorm' (ι τ) (hR τ) ((w183finL34mem_normalizer_map_iff ι hι P₀ τ).mp hτnorm) hτdyn'
+    hnorm' (ι τ) (hR τ) ((GH74.GLS.IVK.mem_normalizer_map_iff ι hι P₀ τ).mp hτnorm) hτdyn'
   intro hτA
-  exact hnot ((w183finL34mem_normalizer_map_iff ι hι A τ).mp hτA)
+  exact hnot ((GH74.GLS.IVK.mem_normalizer_map_iff ι hι A τ).mp hτA)
 
 end W183L34
 

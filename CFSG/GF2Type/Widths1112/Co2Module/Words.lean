@@ -34,43 +34,43 @@ theorem mat2_injective : Function.Injective mat2 := by
 
 set_option maxRecDepth 4000 in
 noncomputable def genA2 : NativeSporadic.Co2 :=
-  (unitsEquiv_gen (D := co2Data ()) co2BaseFacts).symm (SmallF2.a (co2Data ()))
+  (unitsEquiv_gen (D := co2Data ()) Bridge.Co2.baseFacts).symm (SmallF2.a (co2Data ()))
 
 set_option maxRecDepth 4000 in
 noncomputable def genB2 : NativeSporadic.Co2 :=
-  (unitsEquiv_gen (D := co2Data ()) co2BaseFacts).symm (SmallF2.b (co2Data ()))
+  (unitsEquiv_gen (D := co2Data ()) Bridge.Co2.baseFacts).symm (SmallF2.b (co2Data ()))
 
 theorem mat2_genA2 :
     mat2 genA2 = rowsMatrix 22 (w12Co2RowsA ()) := by
-  have h1 := unitsEquiv_val_gen (D := co2Data ()) co2BaseFacts
-    ((unitsEquiv_gen (D := co2Data ()) co2BaseFacts).symm (SmallF2.a (co2Data ())))
+  have h1 := unitsEquiv_val_gen (D := co2Data ()) Bridge.Co2.baseFacts
+    ((unitsEquiv_gen (D := co2Data ()) Bridge.Co2.baseFacts).symm (SmallF2.a (co2Data ())))
   rw [MulEquiv.apply_symm_apply] at h1
-  exact h1.symm.trans ((SmallF2.a_val co2BaseFacts).trans
+  exact h1.symm.trans ((SmallF2.a_val Bridge.Co2.baseFacts).trans
     (SmallF2.rowsMatrix_rowsA (co2Data ())).symm)
 
 theorem mat2_genB2 :
     mat2 genB2 = rowsMatrix 22 (w12Co2RowsB ()) := by
-  have h1 := unitsEquiv_val_gen (D := co2Data ()) co2BaseFacts
-    ((unitsEquiv_gen (D := co2Data ()) co2BaseFacts).symm (SmallF2.b (co2Data ())))
+  have h1 := unitsEquiv_val_gen (D := co2Data ()) Bridge.Co2.baseFacts
+    ((unitsEquiv_gen (D := co2Data ()) Bridge.Co2.baseFacts).symm (SmallF2.b (co2Data ())))
   rw [MulEquiv.apply_symm_apply] at h1
-  exact h1.symm.trans ((SmallF2.b_val co2BaseFacts).trans
+  exact h1.symm.trans ((SmallF2.b_val Bridge.Co2.baseFacts).trans
     (SmallF2.rowsMatrix_rowsB (co2Data ())).symm)
 
 theorem closure_genAB :
     Subgroup.closure ({genA2, genB2} : Set G2) = ⊤ := by
-  have hA : (unitsEquiv_gen (D := co2Data ()) co2BaseFacts).symm (SmallF2.a (co2Data ())) =
+  have hA : (unitsEquiv_gen (D := co2Data ()) Bridge.Co2.baseFacts).symm (SmallF2.a (co2Data ())) =
       genA2 := rfl
-  have hB : (unitsEquiv_gen (D := co2Data ()) co2BaseFacts).symm (SmallF2.b (co2Data ())) =
+  have hB : (unitsEquiv_gen (D := co2Data ()) Bridge.Co2.baseFacts).symm (SmallF2.b (co2Data ())) =
       genB2 := rfl
   rw [eq_top_iff]
   intro u _
-  have hx : (unitsEquiv_gen (D := co2Data ()) co2BaseFacts) u ∈ Subgroup.closure
+  have hx : (unitsEquiv_gen (D := co2Data ()) Bridge.Co2.baseFacts) u ∈ Subgroup.closure
       ({SmallF2.a (co2Data ()), SmallF2.b (co2Data ())} : Set (SmallF2.J (co2Data ()))) := by
     rw [SmallF2.closure_ab]
     trivial
   have key : ∀ x ∈ Subgroup.closure
       ({SmallF2.a (co2Data ()), SmallF2.b (co2Data ())} : Set (SmallF2.J (co2Data ()))),
-      (unitsEquiv_gen (D := co2Data ()) co2BaseFacts).symm x ∈
+      (unitsEquiv_gen (D := co2Data ()) Bridge.Co2.baseFacts).symm x ∈
         Subgroup.closure ({genA2, genB2} : Set G2) := by
     intro x hx
     induction hx using Subgroup.closure_induction with
@@ -84,8 +84,8 @@ theorem closure_genAB :
     | mul x y _ _ hx hy => rw [map_mul]; exact mul_mem hx hy
     | inv x _ hx => rw [map_inv]; exact inv_mem hx
   have := key _ hx
-  have e1 : (unitsEquiv_gen (D := co2Data ()) co2BaseFacts).symm
-      ((unitsEquiv_gen (D := co2Data ()) co2BaseFacts) u) = u :=
+  have e1 : (unitsEquiv_gen (D := co2Data ()) Bridge.Co2.baseFacts).symm
+      ((unitsEquiv_gen (D := co2Data ()) Bridge.Co2.baseFacts) u) = u :=
     MulEquiv.symm_apply_apply _ u
   rw [e1] at this
   exact this

@@ -9,6 +9,13 @@ public import CFSG.Sporadic.SmallOddCore.J2
 public import CFSG.Dihedral.DisconnectedInvolutionGraph.RankOneQuaternionRecognition
 public import CFSG.ClassicalInvolution.Basic
 public import CFSG.ClassicalInvolution.OrderForm
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Adapters.WholeGroupLayer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -17,11 +24,6 @@ namespace CFSG.ComponentClassification.GSLit
 open CFSG Subgroup CFSG.ComponentClassification.UnbalancedLayer
   CFSG.ComponentClassification.UnbalancedCorr
 open scoped commutatorElement
-
-theorem pRank_two_le_of_injective {A B : Type*} [Group A] [Group B] [Finite A] [Finite B]
-    (f : A →* B) (hf : Function.Injective f) : CFSG.pRank 2 A ≤ CFSG.pRank 2 B := by
-  rw [SectionRank.pRank_eq_open_pRank_top, SectionRank.pRank_eq_open_pRank_top]
-  exact SectionRank.pRank_top_le_of_injective (by norm_num) f hf
 
 theorem sylow_cyclic_or_quaternion_of_pRank_eq_one {G : Type*} [Group G] [Finite G]
     (h : CFSG.pRank 2 G = 1) (P : Sylow 2 G) :
@@ -36,7 +38,7 @@ theorem sylow_cyclic_or_quaternion_of_pRank_eq_one {G : Type*} [Group G] [Finite
     have hb : orderOf ((b : P) : G) = 2 := by rw [Subgroup.orderOf_coe]; exact b.2
     have hne' : ((b : P) : G) ∉ zpowers ((a : P) : G) := by
       intro hmem
-      rcases UnbalancedGS.DihedralPair.mem_zpowers_eq_one_or_eq ha hmem with h1 | h1
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements ha hmem with h1 | h1
       · rw [h1, orderOf_one] at hb
         exact absurd hb (by norm_num)
       · exact hne (Subtype.ext (Subtype.ext h1.symm))
@@ -49,10 +51,6 @@ theorem sylow_cyclic_or_quaternion_of_pRank_eq_one {G : Type*} [Group G] [Finite
   · refine Or.inr ⟨k + 2, by omega, ⟨?_⟩⟩
     rw [Nat.add_sub_cancel]
     exact φ.symm
-
-theorem card_alternating_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup]
-  norm_num [Nat.factorial]
 
 theorem card_sylow_two_of_card_eq_2520 {G : Type*} [Group G] [Finite G]
     (h : Nat.card G = 2520) (P : Sylow 2 G) : Nat.card (P : Subgroup G) = 8 := by
@@ -68,7 +66,7 @@ theorem pRank_alternating_seven_le_two : CFSG.pRank 2 (alternatingGroup (Fin 7))
   refine SectionRank.pRank_le (by norm_num) fun E _ hE => ?_
   have hE2 : IsPGroup 2 E := fun g => ⟨1, Subtype.ext (by simpa using hE.2 g g.2)⟩
   obtain ⟨P, hP⟩ := hE2.exists_le_sylow
-  have hP8 := card_sylow_two_of_card_eq_2520 card_alternating_seven P
+  have hP8 := card_sylow_two_of_card_eq_2520 card_alt7 P
   have hdvd : Nat.card E ∣ 2 ^ 3 := by
     rw [show (2 : ℕ) ^ 3 = 8 by norm_num, ← hP8]
     exact Subgroup.card_dvd_of_le hP
@@ -122,7 +120,7 @@ theorem harrisSolomonFritzA7Input_of_full (h : HarrisSolomonFritzInput) :
   obtain ⟨S⟩ : Nonempty (Sylow 2 (L ⧸ pPrimeCore 2 L)) := inferInstance
   exact h X hnonab t ht L hLt hL e7.isSimpleGroup (pRank_two_of_mulEquiv_alternating_seven e7)
     ⟨S, card_sylow_two_of_card_eq_2520
-      (by rw [Nat.card_congr e7.toEquiv, card_alternating_seven]) S⟩ hcyc
+      (by rw [Nat.card_congr e7.toEquiv, card_alt7]) S⟩ hcyc
 
 section Simple
 
@@ -199,10 +197,10 @@ theorem false_of_quaternion_kernel (hCI : ClassicalInvolutionInput)
     have hJx : J ≤ Cx := inf_le_right
     have hxJ : x ∈ J := mem_inf.mpr ⟨hxC, mem_centralizer_singleton_iff.mpr rfl⟩
     have hCxJ : Cx ≤ normalizer (J : Set X) := fun g hg =>
-      normalizer_inf_mem (normalizer_le_normalizer_coreActionKernel L (hN hg)) (le_normalizer hg)
+      mem_normalizer_inf_of_mem (normalizer_le_normalizer_coreActionKernel L (hN hg)) (le_normalizer hg)
     have hJn : (J.subgroupOf Cx).Normal := (normal_subgroupOf_iff_le_normalizer hJx).2 hCxJ
     have hsub : Open.IsSubnormal J Cx :=
-      ClassicalInvolution.isSubnormal_of_normal_subgroupOf hJx hJn
+      Quasithin.A3.subnormal_of_normal hJx hJn
     set x' : coreActionKernel L := ⟨x, hxC⟩ with hx'
     have hx'2 : orderOf x' = 2 := by rw [hx', Subgroup.orderOf_mk]; exact hx
     have hxP2 : IsPGroup 2 (zpowers x') :=
@@ -221,7 +219,7 @@ theorem false_of_quaternion_kernel (hCI : ClassicalInvolutionInput)
       have hconj : (⟨q, hq⟩ : (Q : Subgroup (coreActionKernel L))) * ⟨x', hxQ'⟩ *
           (⟨q, hq⟩ : (Q : Subgroup (coreActionKernel L)))⁻¹ = ⟨x', hxQ'⟩ := by
         rw [hxu]
-        exact hu _ (by rw [ClassicalInvolution.orderOf_conj_eq, ← hxu, Subgroup.orderOf_mk]
+        exact hu _ (by rw [Monster.GMS.orderOf_conj_aux, ← hxu, Subgroup.orderOf_mk]
                        exact hx'2)
       have h1 : ((q : coreActionKernel L) : X) * x * ((q : coreActionKernel L) : X)⁻¹ = x :=
         congrArg (fun w : (Q : Subgroup (coreActionKernel L)) =>
@@ -252,7 +250,7 @@ theorem false_of_quaternion_kernel (hCI : ClassicalInvolutionInput)
     · obtain ⟨eM⟩ := (ClassicalInvolution.isSporadic_congr eF).1 h
       exact false_of_mulEquiv_mathieu hnonab (Or.inr ⟨eM⟩) hz
   ·
-    obtain ⟨c, hc, hcN⟩ := IsConcreteLE.not_le_iff_exists.mp hN
+    obtain ⟨c, hc, hcN⟩ := not_le_iff_exists_mem_notMem.mp hN
     set φ : X ≃* X := MulAut.conj c⁻¹ with hφ
     have hφx : φ x = x := by
       rw [hφ, MulAut.conj_apply, inv_inv]
@@ -266,14 +264,14 @@ theorem false_of_quaternion_kernel (hCI : ClassicalInvolutionInput)
     have hne : L.subgroupOf Cx ≠ L'.subgroupOf Cx := by
       intro heq
       rw [subgroupOf_inj, inf_of_le_left hLx, inf_of_le_left hL'x] at heq
-      exact hcN (mem_normalizer_of_conjugate_eq heq.symm)
+      exact hcN (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq heq.symm)
     obtain ⟨hN1, -, hcomm, -⟩ :=
       (CatalogueBPrimeJoin.distinct_p_components_core_commutation 2 Nat.prime_two _ _ hL
         hL').2 hne
     have hL'C : L' ≤ coreActionKernel L := by
       intro g hg
       have hg' : (⟨g, hL'x hg⟩ : Cx) ∈ L'.subgroupOf Cx := hg
-      refine ⟨mem_normalizer_of_subgroupOf hLx (hN1 hg'), fun j hj => ?_⟩
+      refine ⟨AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hLx (hN1 hg'), fun j hj => ?_⟩
       have hj' : (⟨j, hLx hj⟩ : Cx) ∈ L.subgroupOf Cx := hj
       have h1 := hcomm (commutator_mem_commutator (inv_mem hj') (inv_mem hg'))
       have h2 := mem_map_of_mem Cx.subtype (mem_inf.mp h1).1
@@ -282,7 +280,7 @@ theorem false_of_quaternion_kernel (hCI : ClassicalInvolutionInput)
     have hinj : Function.Injective ((inclusion hL'C).comp
         (L.equivMapOfInjective φ.toMonoidHom φ.injective).toMonoidHom) :=
       (inclusion_injective hL'C).comp (MulEquiv.injective _)
-    have := pRank_two_le_of_injective _ hinj
+    have := GrSLit.GrS5.pRank_le_of_injective' _ hinj
     omega
 
 theorem tripleBranch_of_inputs (hTB : ThompsonBurgoyneInput)

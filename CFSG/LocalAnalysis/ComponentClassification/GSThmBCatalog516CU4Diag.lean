@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog516CU4Tools
 public import CFSG.LocalAnalysis.ComponentClassification.CatFactsL4U4InvClassUd
 public import CFSG.LocalAnalysis.ComponentInitial.OddUnitaryInvolutionSylow
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -106,7 +107,7 @@ theorem diagU_pair [Group.IsPerfect Y]
         Matrix (HypIndex 2 0) (HypIndex 2 0) K) (Sum.inl 0) (Sum.inl 0)) (hσ'i h1)
       simp only [hψ0, OneMemClass.coe_one, Units.val_one, Matrix.smul_apply, one_apply_eq,
         smul_eq_mul, mul_one] at h2
-      exact two_ne_zero_of_odd h hp2 (by linear_combination -h2)
+      exact GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2 (by linear_combination -h2)
     exact concl516_center hZ α _ hfix (Or.inl hperf) (σ'.comp ψ) (fun g => hσ' (ψ g))
       (slQuatI K ^ 2) hcen hne
   · have hout := outer_of_congr e α hα' (not_inner_pair h hx hA hp2 hq hl hAe hAg hee hgg heg)

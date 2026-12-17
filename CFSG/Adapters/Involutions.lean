@@ -7,22 +7,6 @@ public section
 
 namespace CFSG.Adapters
 
-theorem odd_orderOf_of_mem_oddCore {G : Type*} [Group G] [Finite G] {m : G}
-    (hm : m ∈ oddCore G) : Odd (orderOf m) := by
-  have hle : oddCore G ≤ CFSG.pPrimeCore 2 G :=
-    sSup_le fun N hN => le_sSup ⟨hN.1, Nat.coprime_two_left.mpr hN.2⟩
-  have hdvd : orderOf m ∣ Nat.card (CFSG.pPrimeCore 2 G) := by
-    have := orderOf_dvd_natCard (⟨m, hle hm⟩ : CFSG.pPrimeCore 2 G)
-    rwa [Subgroup.orderOf_mk] at this
-  exact Nat.coprime_two_left.mp
-    (Nat.Coprime.of_dvd_right hdvd (CFSG.pPrimeCore_coprime_card (p := 2) (G := G)))
-
-theorem not_mem_oddCore_of_orderOf_eq_two {G : Type*} [Group G] [Finite G] {t : G}
-    (ht : orderOf t = 2) : t ∉ oddCore G := fun h => by
-  have := odd_orderOf_of_mem_oddCore h
-  rw [ht] at this
-  exact (Nat.not_odd_iff_even.mpr even_two) this
-
 theorem eq_centralizer_mul_oddCore {G : Type*} [Group G] [Finite G] {z : G}
     (hz : z * z = 1)
     (hcen : (QuotientGroup.mk z : G ⧸ oddCore G) ∈ Subgroup.center (G ⧸ oddCore G))
@@ -46,7 +30,7 @@ theorem eq_centralizer_mul_oddCore {G : Type*} [Group G] [Finite G] {z : G}
     rw [hm_def, mul_inv_rev, inv_inv, hwinv, hzinv]
     calc z * (z * w) * z = (z * z) * w * z := by group
       _ = w * z := by rw [hz, one_mul]
-  obtain ⟨k, hk⟩ := odd_orderOf_of_mem_oddCore hmK
+  obtain ⟨k, hk⟩ := OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore hmK
   set n := m ^ (k + 1) with hn_def
   have hnK : n ∈ oddCore G := Subgroup.pow_mem _ hmK _
   have hnn : n * n = m := by
@@ -153,3 +137,49 @@ theorem glauberman_zStar {G : Type} [Group G] [Finite G] (S : Sylow 2 G)
   exact ⟨eq_centralizer_mul_oddCore hzz hcen, hcen⟩
 
 end CFSG.Adapters
+
+end
+
+namespace CFSG.LyonsUnitaryFour
+
+end CFSG.LyonsUnitaryFour
+
+namespace CFSG.EvenSporadicStandard.TwoB
+open Subgroup
+
+public theorem exists_conj_mem_sylow_ne {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
+    (hnonab : ∃ a b : G, a * b ≠ b * a) (T : Sylow 2 G) {t : G} (htT : t ∈ (T : Subgroup G))
+    (htc : ∀ s ∈ (T : Subgroup G), s * t = t * s) (ht : orderOf t = 2) :
+    ∃ g : G, g⁻¹ * t * g ∈ (T : Subgroup G) ∧ g⁻¹ * t * g ≠ t := by
+  by_contra hcon
+  have hwc : ∀ g : G, g⁻¹ * ((⟨t, htT⟩ : (T : Subgroup G)) : G) * g ∈ (T : Subgroup G) →
+      g⁻¹ * ((⟨t, htT⟩ : (T : Subgroup G)) : G) * g = ((⟨t, htT⟩ : (T : Subgroup G)) : G) :=
+    fun g hg => by_contra fun hne => hcon ⟨g, hg, hne⟩
+  have hzZ : (⟨t, htT⟩ : (T : Subgroup G)) ∈ center (T : Subgroup G) := by
+    rw [mem_center_iff]
+    intro s
+    exact Subtype.ext (htc s s.2)
+  have ht1 : t ≠ 1 := by
+    rintro rfl
+    rw [orderOf_one] at ht
+    exact absurd ht (by decide)
+  obtain ⟨hfac, -⟩ := CFSG.Adapters.glauberman_zStar T ⟨t, htT⟩ hzZ
+    (by rw [Subgroup.orderOf_mk]; exact ht) hwc
+  have hcore : CFSG.oddCore G = ⊥ := by
+    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (CFSG.oddCore G) with h | h
+    · exact h
+    · exact absurd (h ▸ mem_top t) (CFSG.Adapters.not_mem_oddCore_of_orderOf_eq_two ht)
+  have hcen : t ∈ center G := by
+    rw [mem_center_iff]
+    intro g
+    obtain ⟨c, hc, k, hk, hgck⟩ := hfac g
+    rw [hcore, mem_bot] at hk
+    rw [hk, mul_one] at hgck
+    rw [hgck]
+    exact mem_centralizer_singleton_iff.1 hc
+  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center G) with h | h
+  · exact ht1 (mem_bot.1 (h ▸ hcen))
+  · obtain ⟨a, b, hab⟩ := hnonab
+    exact hab (mem_center_iff.1 (h ▸ mem_top b) a)
+
+end CFSG.EvenSporadicStandard.TwoB

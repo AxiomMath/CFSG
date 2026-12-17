@@ -7,11 +7,11 @@ public import CFSG.Quasithin.Vol2.Ch4Sec4Hyp
 public import CFSG.Quasithin.Background.B5Statement
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
 public import Mathlib.GroupTheory.Frattini
-public import CFSG.Foundations
 public import CFSG.LocalAnalysis.RankThreeCoreUniqueness.CharacteristicPrimeLocal
 public import CFSG.Quasithin.Background.A1bGroups
 public import CFSG.Quasithin.Background.B4Statement
 public import CFSG.Quasithin.H13.StatementsL2
+public import CFSG.Foundations.Catalog
 
 public section
 
@@ -331,3 +331,64 @@ structure Hyp3_2_2 (G : Type) [Group G] [Finite G] (T M Mp V₀ : Subgroup G) : 
             (autOn (conjClosure L T) ⁅V₀, conjClosure L T⁆) ⊤ ⊥)
 
 end CFSG.Quasithin.H13
+
+end
+
+namespace CFSG.Quasithin.H13.TI325
+variable {G : Type} [Group G]
+
+public theorem of_eq_conjClosure {V M : Subgroup G} (h : V = conjClosure V M) : IsTISetUnder V M := by
+  intro g hg hgn
+  refine (hgn ?_).elim
+  rw [h]
+  exact le_normalizer_conjClosure V M hg
+
+end CFSG.Quasithin.H13.TI325
+
+namespace CFSG.Quasithin.H13
+open scoped IsMulCommutative
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem mem_normalizer_of_ti {V M U : Subgroup G} (hTI : IsTISetUnder V M) (hUV : U ≤ V)
+    (hU : U ≠ ⊥) {g : G} (hgM : g ∈ M) (hgU : g ∈ Subgroup.centralizer (U : Set G)) :
+    g ∈ Subgroup.normalizer (V : Set G) := by
+  by_contra hgN
+  apply hU
+  rw [eq_bot_iff, ← hTI g hgM hgN]
+  intro u hu
+  refine Subgroup.mem_inf.2 ⟨hUV hu, ?_⟩
+  have hcomm : g * u = u * g := (Subgroup.mem_centralizer_iff.1 hgU u hu).symm
+  refine ⟨u, hUV hu, ?_⟩
+  change g⁻¹ * u * g⁻¹⁻¹ = u
+  rw [inv_inv, mul_assoc, ← hcomm, ← mul_assoc, inv_mul_cancel, one_mul]
+
+end CFSG.Quasithin.H13
+
+namespace CFSG.Quasithin.H13.TI325
+open CFSG.Open
+variable {G : Type} [Group G] [Finite G]
+
+public theorem of_stmt3_2_5 (h325 : Stmt3_2_5) {T L V₀ : Subgroup G} (hfsu : FSU G T L V₀)
+    (hL : L = conjClosure L T) :
+    IsTISetUnder (conjClosure V₀ T) (Subgroup.normalizer (conjClosure L T : Set G)) := by
+  obtain ⟨-, -, hcases⟩ := h325 G T L V₀ hfsu hL
+  rw [← hL]
+  rcases hcases with ⟨-, hVM⟩ | ⟨hV, -, -, -, hTI⟩ | ⟨-, -, ⟨t, ht, htN⟩, hall⟩
+  · exact of_eq_conjClosure hVM
+  · rw [← hV]
+    exact hTI
+  · exact of_eq_conjClosure (hall t ht htN).1.symm
+
+end CFSG.Quasithin.H13.TI325
+
+namespace CFSG.Quasithin.H13.TI325
+variable {G : Type} [Group G] [Finite G]
+
+public theorem of_stmt3_2_5_of_le_normalizer (h325 : Stmt3_2_5) {T L V₀ : Subgroup G}
+    (hfsu : FSU G T L V₀) (hTL : T ≤ Subgroup.normalizer (L : Set G)) :
+    IsTISetUnder (conjClosure V₀ T) (Subgroup.normalizer (conjClosure L T : Set G)) :=
+  of_stmt3_2_5 h325 hfsu (le_antisymm (le_conjClosure L T)
+    (conjClosure_le fun _ ht l hl => (Subgroup.mem_normalizer_iff.mp (hTL ht) l).mp hl))
+
+end CFSG.Quasithin.H13.TI325

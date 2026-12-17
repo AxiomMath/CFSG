@@ -7,6 +7,13 @@ import CFSG.RankThree.PartTwo.Sec14.Ronan148VOmega6
 import CFSG.RankThree.PartTwo.Sec14.Ronan148VA5Inner
 import CFSG.RankThree.PartTwo.Sec14.Item148PtResProofTools
 public import CFSG.RankThree.PartOne.S12.Sec159Tools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -55,7 +62,7 @@ theorem img148_inf_centralizer_le (hAY : A ≤ Subgroup.normalizer (Y : Set G)) 
       rw [e]
       group
     exact Subgroup.mem_subgroupOf.mp hmem
-  have hp : IsPGroup 3 (Subgroup.zpowers a) := Sec4.Ronan148V.isPGroup_zpowers_of_pow_three ha3
+  have hp : IsPGroup 3 (Subgroup.zpowers a) := LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three ha3
   have hVp : ¬ 3 ∣ Nat.card (pPrimeCoreOf 3 Y) :=
     (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mp (coprime_card_pPrimeCoreOf 3 Y)
   have hUV : Subgroup.zpowers a ≤ Subgroup.normalizer (pPrimeCoreOf 3 Y : Set G) :=
@@ -170,8 +177,8 @@ theorem alpha148_not_mem_center {A Y : Subgroup G} [(ker148 A Y).Normal]
     have := Subgroup.mem_map_of_mem Jq.subtype hz
     rwa [MonoidHom.map_zpowers] at this
   apply had
-  rcases inner_a5_mem_zpowers (alpha148_pow_three hA3 hdA) h1 with h | h | h
-  · rw [alpha148_injective hA3 ha A.one_mem (h.trans alpha148_one'.symm)]
+  rcases eq_one_or_self_or_inv (alpha148_pow_three hA3 hdA) h1 with h | h | h
+  · rw [alpha148_injective hA3 ha A.one_mem (h.trans Ronan148A.alpha148_one_eq.symm)]
     exact one_mem _
   · rw [alpha148_injective hA3 ha hdA h]
     exact Subgroup.mem_zpowers d
@@ -227,7 +234,7 @@ theorem zpowers_mem_omegaA_of_innerON {A L : Subgroup G} {c : G} (hS : Sec14Std 
     (alpha148_not_mem_center hA3 hdA _ hZ ha _ had)
   have hgA : (g : ↥(Y ⊔ A) ⧸ ker148 A Y) ∈
       Subgroup.normalizer (img148 A Y A : Set (↥(Y ⊔ A) ⧸ ker148 A Y)) := by
-    refine Item148HJ.mem_normalizer_of_conj_mem fun x hx => ?_
+    refine mem_normalizer_of_forall fun x hx => ?_
     have hxE : (⟨x, hAJq hx⟩ : ↥Jq) ∈ E := Subgroup.mem_subgroupOf.mpr hx
     have h1 := (Subgroup.mem_normalizer_iff.mp hgN ⟨x, hAJq hx⟩).mp hxE
     have h2 := Subgroup.mem_subgroupOf.mp h1
@@ -244,8 +251,8 @@ theorem zpowers_mem_omegaA_of_innerON {A L : Subgroup G} {c : G} (hS : Sec14Std 
     rw [MonoidHom.map_zpowers] at h2
     simpa using h2
   have hwba : (w : G) * b * (w : G)⁻¹ ∈ Subgroup.zpowers a := by
-    rcases inner_a5_mem_zpowers (alpha148_pow_three hA3 ha) hα with h | h | h
-    · rw [alpha148_injective hA3 hwbA A.one_mem (h.trans alpha148_one'.symm)]
+    rcases eq_one_or_self_or_inv (alpha148_pow_three hA3 ha) hα with h | h | h
+    · rw [alpha148_injective hA3 hwbA A.one_mem (h.trans Ronan148A.alpha148_one_eq.symm)]
       exact one_mem _
     · rw [alpha148_injective hA3 hwbA ha h]
       exact Subgroup.mem_zpowers a
@@ -309,7 +316,7 @@ theorem exists_le_img148_deltaZero_of_innerON (h142 : Concl142S14) {A L : Subgro
   have hd'1 : d' ≠ 1 := by
     intro h
     apply hd1
-    exact alpha148_injective hA3 hdA A.one_mem ((congrArg Subtype.val h).trans alpha148_one'.symm)
+    exact alpha148_injective hA3 hdA A.one_mem ((congrArg Subtype.val h).trans Ronan148A.alpha148_one_eq.symm)
   have hK0N : K0 ≤ Subgroup.normalizer (Subgroup.zpowers u' : Set ↥Jq) := by
     intro k hk
     refine Subgroup.centralizer_le_normalizer _ ?_
@@ -323,7 +330,7 @@ theorem exists_le_img148_deltaZero_of_innerON (h142 : Concl142S14) {A L : Subgro
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact hEab e he u' hu'E
     rw [hCu] at heC
-    obtain ⟨n, hn, k, hk, rfl⟩ := Item148PtRes.exists_mul_of_mem_sup hK0N heC
+    obtain ⟨n, hn, k, hk, rfl⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hK0N heC
     have hkE : k ∈ E := by
       have e1 : k = n⁻¹ * (n * k) := by group
       rw [e1]
@@ -337,7 +344,7 @@ theorem exists_le_img148_deltaZero_of_innerON (h142 : Concl142S14) {A L : Subgro
     have hint : Subgroup.zpowers u' ⊓ (E ⊓ K0) = ⊥ := by
       rw [eq_bot_iff, ← hu0]
       exact fun x hx => ⟨hx.1, hx.2.2⟩
-    have h := card_sup_eq_mul_of_commute hcomm hint
+    have h := card_sup_of_comm hcomm hint
     rw [← hdec, hEc, Nat.card_zpowers, orderOf_eq_prime hu'3 hu'1] at h
     omega
   have hd'3 : Nat.card (Subgroup.zpowers d') = 3 := by
@@ -522,7 +529,7 @@ theorem img148_le_deltaZero_of_innerON (h142 : Concl142S14) {A L : Subgroup G} {
       simpa [Commute, SemiconjBy] using h
     · have := hKp
       exact Group.IsPerfect.ofSurjective (f := eKK.symm.toMonoidHom) eKK.symm.surjective
-    · rw [Nat.card_congr eKK.toEquiv, HJRes2.card_of_isTripleCover_six hKt]
+    · rw [Nat.card_congr eKK.toEquiv, Res7DescFix.card_eq_of_isTripleCover_a6 hKt]
     · intro hEC
       have hxE : (⟨x, hAJα hxA⟩ : ↥(img148 A Y J)) ∈ E := Subgroup.mem_subgroupOf.mpr hxA
       have hyK' : (⟨y, hKJ hyK⟩ : ↥(img148 A Y J)) ∈ K.subgroupOf (img148 A Y J) :=

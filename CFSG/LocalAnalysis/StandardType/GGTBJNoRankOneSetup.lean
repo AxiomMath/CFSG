@@ -82,7 +82,7 @@ theorem ggRankOne_setup {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgro
     exact Subgroup.card_ker_mul_card_range φ₀
   obtain ⟨d₀, hdD, hdx⟩ := exists_mem_not_mem_zpowers hp hDcard hxp hx1
   have hDsup : D = Subgroup.zpowers x ⊔ Subgroup.zpowers d₀ :=
-    eq_sup_zpowers_of_card hp (TableB.isElemAbelian_mono hB hDB) hDcard hxD hx1 hdD hdx
+    eq_sup_zpowers_of_card hp (RankThree.PartTwo.Sec5.isElemAbelian_of_le hB hDB) hDcard hxD hx1 hdD hdx
   let d : ↥B := ⟨d₀, hDB hdD⟩
   let e : MulAut ↥L := φ₀ d
   let bB : ↥B := ⟨b, hbB⟩
@@ -147,7 +147,7 @@ theorem ggRankOne_setup {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgro
     exact ggIsComponentOf_ggFixSub_normalizerMonoidHom (g := (d : G)) (hBL d.2) hcomp'
   have hlabel : GGHasLabel (⟨.A, 1, n⟩ : LargeEvenLabel)
       (↥J' ⧸ Subgroup.center ↥J') :=
-    ggHasLabel_of_mulEquiv
+    ggTP_hasLabel_of_mulEquiv
       (QuotientGroup.congr _ _ (Subgroup.subgroupOfEquivOfLe hJL)
         (Subgroup.map_center_eq _)).symm hJ
   have hAnormJ' : ∀ c ∈ A, ∀ j ∈ J', c j ∈ J' := by

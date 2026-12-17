@@ -63,7 +63,7 @@ theorem IsSylow2In.conj {P M : Subgroup G} (h : IsSylow2In P M) (g : G) :
 
 theorem IsSylow2In.exists_conj [Finite G] {P P' M : Subgroup G} (h : IsSylow2In P M)
     (h' : IsSylow2In P' M) : ∃ c ∈ M, conjSub c P = P' := by
-  obtain ⟨x, hx⟩ := exists_conjSub_eq_of_sylow (G := ↥M) (sylowOf h) (sylowOf h')
+  obtain ⟨x, hx⟩ := AscP1Nine3.exists_conjSub_eq_sylow (G := ↥M) (sylowOf h) (sylowOf h')
   rw [coe_sylowOf, coe_sylowOf] at hx
   refine ⟨x, x.2, ?_⟩
   have hPx : conjSub (x : G) P ≤ M := by
@@ -78,10 +78,6 @@ theorem IsSylow2In.exists_conj [Finite G] {P P' M : Subgroup G} (h : IsSylow2In 
     exact hx
   have h2 := Subgroup.subgroupOf_inj.mp h1
   rwa [inf_eq_left.mpr hPx, inf_eq_left.mpr h'.1] at h2
-
-theorem IsSylow2In.of_le {P M H : Subgroup G} (h : IsSylow2In P H) (hPM : P ≤ M) (hMH : M ≤ H) :
-    IsSylow2In P M :=
-  ⟨hPM, h.2.1, fun V' hV'M hV'2 hle => h.2.2 V' (hV'M.trans hMH) hV'2 hle⟩
 
 theorem isUniqueInvolution_of_isSylow2In [Finite G] {Q M : Subgroup G} {z : G}
     (hQ : IsSylow2In Q M) (hz : IsUniqueInvolution Q z)

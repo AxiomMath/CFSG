@@ -8,27 +8,20 @@ import CFSG.Sporadic.Co1.Module.Involutions
 import CFSG.Sporadic.Co1.Module.TwoB
 public import Certificates.Certificate3015
 public import Certificates.Certificate3016
-public import Certificates.Certificate3017
 public import Certificates.Certificate3018
 public import Certificates.Certificate3019
 public import Certificates.Certificate3020
 public import Certificates.Certificate3021
-public import Certificates.Certificate3024
 public import Certificates.Certificate10032
 public import Certificates.Certificate10033
 public import Certificates.Certificate10034
 public import Certificates.Certificate10035
-public import Certificates.Certificate10069
 public import Certificates.Certificate10070
 public import Certificates.Certificate10073
-public import Certificates.Certificate10074
 public import Certificates.Certificate10075
 public import Certificates.Certificate10077
 public import Certificates.Certificate8955
-public import Certificates.Certificate10070Base
-public import Certificates.Certificate10073Base
-public import Certificates.Certificate10074Base
-import CFSG.Sporadic.Co1.Module.TwoBCertBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -96,8 +89,8 @@ include I I' hG hG' in
 theorem exists_isIsoOn_of_twoB
     (hDC : Co1DoubleCoverTwoB) {t : G} {t' : G'} (ht : IsConj z₀ t)
     (ht' : IsConj z₀' t') : ∃ f : G → G', IsIsoOn f C[t] C[t'] := by
-  obtain ⟨e⟩ := s31_seven I.sls I'.sls I.tableV I'.tableV I.leech I.leechInv co1ModuleUniqueness
-    co1InvolutionFacts co1TwoBFacts (leechTypeUniqueness_of co1ModuleUniqueness hDC) hG hG'
+  obtain ⟨e⟩ := s31_seven I.sls I'.sls I.tableV I'.tableV I.leech I.leechInv CFSG.Monster.GMS.Griess13.Co1Data.co1_module_uniqueness
+    co1InvolutionFacts co1TwoBFacts (leechTypeUniqueness_of CFSG.Monster.GMS.Griess13.Co1Data.co1_module_uniqueness hDC) hG hG'
   obtain ⟨c, hc⟩ := isConj_iff.mp ht
   obtain ⟨c', hc'⟩ := isConj_iff.mp ht'
   have h1 : IsIsoOn (fun x => c⁻¹ * x * c) C[t] C[z₀] := by

@@ -359,3 +359,19 @@ end NatNatExt
 end Module
 
 end CFSG.Quasithin.MS93
+
+end
+
+namespace CFSG.Quasithin.MS93.S46.I467
+open CFSG.Quasithin
+open scoped Matrix
+variable {F : Type} [Field F]
+
+omit [Field F] in
+public theorem mulVec_conj_SL3 [Field F] (y C : SL3 F) (v : Fin 3 → F) :
+    ((y * C * y⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v =
+      (y : Matrix (Fin 3) (Fin 3) F) *ᵥ ((C : Matrix (Fin 3) (Fin 3) F) *ᵥ
+        (((y⁻¹ : SL3 F) : Matrix (Fin 3) (Fin 3) F) *ᵥ v)) := by
+  rw [coe_mul_SL3, coe_mul_SL3, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
+
+end CFSG.Quasithin.MS93.S46.I467

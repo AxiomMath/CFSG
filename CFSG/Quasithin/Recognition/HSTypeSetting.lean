@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Recognition.HSTypeModels
 public import CFSG.Quasithin.Background.A1aFStar
 public import CFSG.Goldschmidt.Steps.Sec89a
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LinearAlgebra.LinearGroups.ProjectiveSimple
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -60,7 +63,7 @@ theorem P_le_M (_h : HSSetting z V) : hsP V ≤ hsM V :=
 
 theorem card_M (h : HSSetting z V) : Nat.card (hsM V) = 64 * 168 := by
   obtain ⟨θ, hθ, hker⟩ := h.two.quot
-  rw [card_eq_card_mul_of_surjective h.P_le_M θ hθ hker, h.card_P, card_SL_three_two]
+  rw [card_eq_card_mul_of_surjective h.P_le_M θ hθ hker, h.card_P, E9P2.FinL3.card_sl3]
 
 theorem mem_H (_h : HSSetting z V) : z ∈ hsH z :=
   Subgroup.mem_centralizer_singleton_iff.mpr rfl
@@ -224,7 +227,7 @@ theorem centralizer_V_eq [Finite G] (h : HSSetting z V) :
     intro y hy
     exact h.P_le_centralizer_V hy
   have := hNn.map θ hθ
-  rcases isSimpleGroup_SL_three_two.eq_bot_or_eq_top_of_normal (N.map θ) with hb | ht
+  rcases ClassicalInvolution.Q3.TL4.isSimpleGroup_sl3Two.eq_bot_or_eq_top_of_normal (N.map θ) with hb | ht
   · intro x hx
     have hxN : (⟨x, hx.1⟩ : ↥(hsM V)) ∈ N := hx.2
     have h1 : θ ⟨x, hx.1⟩ = 1 := by

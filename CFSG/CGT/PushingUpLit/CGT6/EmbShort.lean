@@ -11,14 +11,6 @@ namespace CFSG.CGT.PushingUpLit.CGT6
 open CFSG CFSG.RankThree.PartOne CFSG.CGT.PushingUp CFSG.CGT.PushingUpLit
 open scoped commutatorElement
 
-theorem map_shortU {G : Type} [Group G] (L : Subgroup G) :
-    (shortU ↥L).map L.subtype = ⁅oTwoIn L, L⁆ := by
-  unfold shortU
-  rw [Subgroup.map_commutator]
-  congr 1
-  rw [← MonoidHom.range_eq_map]
-  exact L.range_subtype
-
 theorem eq_one_of_fixes_sum_zero {n : ℕ} (hn : 1 ≤ n) (σ : Equiv.Perm (Fin (2 * n + 1)))
     (h : ∀ v : Fin (2 * n + 1) → ZMod 2, ∑ i, v i = 0 → permActionTwo σ v = v) : σ = 1 := by
   classical

@@ -8,6 +8,9 @@ public import CFSG.LinearAlgebra.MatrixPlanes
 public import CFSG.RankThree.PartOne.KC.LinearSplitInner
 public import Mathlib.LinearAlgebra.Lagrange
 public import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Mathlib.RingTheory.AlgebraicIndependent.Basic
 
 public section
 
@@ -20,28 +23,9 @@ section Helpers
 
 variable {p nf N : ℕ} {K : Type} [Field K] [Finite K]
 
-private lemma cenUS2_one_le_nf (hK : Nat.card K = (2 ^ nf) ^ 2) : 1 ≤ nf := by
-  rcases Nat.eq_zero_or_pos nf with h0 | hpos
-  · exfalso
-    rw [h0] at hK
-    norm_num at hK
-    have := Finite.one_lt_card (α := K)
-    omega
-  · exact hpos
-
-private lemma cenUS2_charP (hK : Nat.card K = (2 ^ nf) ^ 2) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine charP_of_card_eq_prime_pow (f := 2 * nf) ?_
-  rw [← Nat.card_eq_fintype_card, hK, ← pow_mul, mul_comm]
-
-private lemma cenUS2_unitaryData (hK : Nat.card K = (2 ^ nf) ^ 2) :
-    CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 nf K :=
-  ⟨Nat.prime_two, cenUS2_one_le_nf hK, by rw [hK, ← pow_mul, mul_comm]⟩
-
 private lemma cenUS2_cast_p_ne_zero (hp : p.Prime) (hp2 : p ≠ 2)
     (hK : Nat.card K = (2 ^ nf) ^ 2) : (p : K) ≠ 0 := by
-  have : CharP K 2 := cenUS2_charP hK
+  have : CharP K 2 := cenUA_charP hK
   intro hzero
   have h2 : 2 ∣ p := (CharP.cast_eq_zero_iff K 2 p).mp hzero
   rcases (Nat.dvd_prime hp).mp h2 with h | h
@@ -62,7 +46,7 @@ private lemma cenUS2_coprime_add_one (hp : p.Prime) (hp2 : p ≠ 2)
     Nat.Coprime p (2 ^ nf + 1) := by
   have h2n : 2 ≤ 2 ^ nf := by
     calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ nf := Nat.pow_le_pow_right (by norm_num) (cenUS2_one_le_nf hK)
+      _ ≤ 2 ^ nf := Nat.pow_le_pow_right (by norm_num) (cenUA_one_le_nf hK)
   rw [Nat.coprime_iff_gcd_eq_one]
   have hg2 : Nat.gcd p (2 ^ nf + 1) ∣ 2 := by
     have h1 : Nat.gcd p (2 ^ nf + 1) ∣ 2 ^ nf - 1 :=
@@ -85,21 +69,11 @@ private lemma cenUS2_pow_q_eq_self {mu : K} (hdvd : p ∣ 2 ^ nf - 1)
   have h1 : 1 ≤ 2 ^ nf := Nat.one_le_two_pow
   rw [show 2 ^ nf = p * k + 1 by omega, pow_add, pow_mul, hmu, one_pow, one_mul, pow_one]
 
-omit [Finite K] in
-private lemma cenUS2_transpose_aeval {n : ℕ} (M : Matrix (Fin n) (Fin n) K) (g : K[X]) :
-    Matrix.transpose (aeval M g) = aeval (Matrix.transpose M) g := by
-  induction g using Polynomial.induction_on' with
-  | add q r hq hr => simp [map_add, hq, hr]
-  | monomial m c =>
-      rw [Polynomial.aeval_monomial, Polynomial.aeval_monomial]
-      simp only [Algebra.algebraMap_eq_smul_one, Matrix.transpose_smul, Matrix.transpose_pow,
-        Matrix.smul_mul, Matrix.one_mul]
-
 private lemma cenUS2_primaryFactors_linear (hp : p.Prime)
     (hK : Nat.card K = (2 ^ nf) ^ 2) (hdvd : p ∣ 2 ^ nf - 1) {x : GL (Fin N) K}
     (hxp : x ^ p = 1) :
     ∀ a ∈ primaryFactors (ggK1A_glEnd x), ∃ mu : K, mu ^ p = 1 ∧ a = X - C mu := by
-  have : CharP K 2 := cenUS2_charP hK
+  have : CharP K 2 := cenUA_charP hK
   obtain ⟨ζ, hζ⟩ :=
     CFSG.RankThree.PartOne.exists_primitiveRoot_of_dvd_card_sub_one (k := K) hp
       (cenUS2_dvd_card_sub_one hK hdvd)
@@ -143,7 +117,7 @@ private lemma cenUS2_inv_mem_primaryFactors_iff (hp : p.Prime) (hp2 : p ≠ 2)
     (hmu : mu ^ p = 1) :
     ((X - C mu⁻¹ : K[X]) ∈ primaryFactors (ggK1A_glEnd x) ↔
       (X - C mu : K[X]) ∈ primaryFactors (ggK1A_glEnd x)) := by
-  have : CharP K 2 := cenUS2_charP hK
+  have : CharP K 2 := cenUA_charP hK
   have hsq : Squarefree (minpoly K (ggK1A_glEnd x)) :=
     squarefree_minpoly_ggK1A_glEnd (cenUS2_cast_p_ne_zero hp hp2 hK) hxp
   have hmain : ∀ nu : K, nu ^ p = 1 → (X - C nu : K[X]) ∈ primaryFactors (ggK1A_glEnd x) →
@@ -321,7 +295,7 @@ private lemma cenUS2_transpose_map_aeval_poly
     · simp [Matrix.algebraMap_eq_diagonal, Matrix.map_apply, hij]
   have htrans : Matrix.transpose (hU.bar.mapMatrix (aeval M (cenUS2_poly root r))) =
       aeval (M ^ (p - 1)) ((cenUS2_poly root r).map hU.bar) := by
-    rw [hσf, cenUS2_transpose_aeval, hσXt]
+    rw [hσf, cenUA_transpose_aeval, hσXt]
   have hGaeval : aeval (M ^ (p - 1)) ((cenUS2_poly root r).map hU.bar) =
       aeval M (((cenUS2_poly root r).map hU.bar).comp ((X : K[X]) ^ (p - 1))) := by
     have hXp : aeval M ((X : K[X]) ^ (p - 1)) = M ^ (p - 1) := by simp
@@ -391,7 +365,7 @@ private lemma cenUS2_map_pow_transpose_mul (hp : p.Prime)
     {r : P → Kˣ} (hr : ∀ a, (r a : K) ^ p = 1) (hrinv : ∀ a, r (inv a) * r a = 1) :
     Matrix.transpose ((aeval M (cenUS2_poly root r)).map (fun z => z ^ 2 ^ nf)) *
       aeval M (cenUS2_poly root r) = 1 := by
-  have hU : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 nf K := cenUS2_unitaryData hK
+  have hU : CFSG.LocalAnalysis.ComponentInitial.UnitaryFieldData 2 nf K := ClassicalGroups.UnitaryFlag.unitaryFieldDataOfCard hK
   rw [cenUS2_transpose_map_aeval_poly hU hp hmat hxU, ← map_mul]
   exact cenUS2_aeval_poly_comp_mul_self hp hdvd hU hprod hcop hlin hroot hroot_pow hinv_root hr
     hrinv
@@ -402,8 +376,8 @@ private lemma cenUS2_det_eq_one (hp : p.Prime) (hp2 : p ≠ 2)
     (huU : Matrix.transpose ((u : Matrix (Fin N) (Fin N) K).map (· ^ 2 ^ nf)) *
       (u : Matrix (Fin N) (Fin N) K) = 1) :
     (u : Matrix (Fin N) (Fin N) K).det = 1 := by
-  have : CharP K 2 := cenUS2_charP hK
-  have hU := cenUS2_unitaryData hK
+  have : CharP K 2 := cenUA_charP hK
+  have hU := ClassicalGroups.UnitaryFlag.unitaryFieldDataOfCard hK
   have hcop : Nat.gcd p (2 ^ nf + 1) = 1 := cenUS2_coprime_add_one hp hp2 hK hdvd
   have hmapσ : hU.bar.mapMatrix (u : Matrix (Fin N) (Fin N) K) =
       (u : Matrix (Fin N) (Fin N) K).map (· ^ 2 ^ nf) := by
@@ -638,7 +612,7 @@ private lemma cenUS2_subgroup_of_Phi (hp : p.Prime) (hp2 : p ≠ 2)
       T ≤ ggK1A_torsGL x p ∧ T ⊓ LargeEvenScalars (Fin N) K = ⊥ ∧
       Nat.card T = p ^ ((ggK1A_selfDualFactors x).card / 2) := by
   classical
-  have hchar : CharP K 2 := cenUS2_charP hK
+  have hchar : CharP K 2 := cenUA_charP hK
   have hinv_invol : Function.Involutive inv :=
     fun a => hroot (by rw [hinv_root, hinv_root, inv_inv])
   set Gp : Subgroup Kˣ := rootsOfUnity p K with hGp
@@ -687,7 +661,7 @@ private lemma cenUS2_exists_linear_roots (hp : p.Prime)
       Function.Injective root ∧ (∀ a, (root a) ^ p = 1) ∧
         (∀ a, ((a : primaryFactors (ggK1A_glEnd x)) : K[X]) = X - C (root a)) := by
   classical
-  have : CharP K 2 := cenUS2_charP hK
+  have : CharP K 2 := cenUA_charP hK
   have hex : ∀ a : primaryFactors (ggK1A_glEnd x), ∃ mu : K, mu ^ p = 1 ∧
       (a : K[X]) = X - C mu :=
     fun a => cenUS2_primaryFactors_linear hp hK hdvd hxp a a.2
@@ -781,7 +755,7 @@ private lemma cenUS2_construction (hp : p.Prime) (hp2 : p ≠ 2)
       T ≤ ggK1A_torsGL x p ∧ T ⊓ LargeEvenScalars (Fin N) K = ⊥ ∧
       Nat.card T = p ^ ((ggK1A_selfDualFactors x).card / 2) := by
   classical
-  have hchar : CharP K 2 := cenUS2_charP hK
+  have hchar : CharP K 2 := cenUA_charP hK
   let A : Module.End K (Fin N → K) := ggK1A_glEnd x
   let M : Matrix (Fin N) (Fin N) K := (x : Matrix (Fin N) (Fin N) K)
   have hMA : A = Matrix.toLinAlgEquiv' M := by

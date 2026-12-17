@@ -69,7 +69,7 @@ theorem layer_conj_mem [Finite L'] {a : MulAut L'}
 theorem not_isComponentOf_of_solvable {H : Type*} [Group H] {E C : Subgroup H}
     (hE : IsComponentOf E C) (hs : Group.IsSolvable ↥E) : False := by
   have hn : Nontrivial ↥E :=
-    CFSG.LocalCores.isQuasisimple_nontrivial ((TableBSymp.isQuasisimple_iff E).mp hE.2.2)
+    CFSG.LocalCores.isQuasisimple_nontrivial ((ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native E).mp hE.2.2)
   have hp : Group.IsPerfect ↥E := Group.isPerfect_def.mpr hE.2.2.1
   exact Group.IsPerfect.not_isSolvable ↥E hs
 
@@ -82,7 +82,7 @@ theorem not_isComponentOf_of_comm {H : Type*} [Group H] {E C : Subgroup H}
     rw [Subgroup.mem_bot, commutatorElement_def, hc x hx y hy, mul_inv_cancel_right,
       mul_inv_cancel]
   have hn : Nontrivial ↥E :=
-    CFSG.LocalCores.isQuasisimple_nontrivial ((TableBSymp.isQuasisimple_iff E).mp hE.2.2)
+    CFSG.LocalCores.isQuasisimple_nontrivial ((ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native E).mp hE.2.2)
   rw [hbot] at hn
   exact not_nontrivial_iff_subsingleton.mpr inferInstance hn
 
@@ -93,7 +93,7 @@ theorem not_isComponentOf_of_small_classes [Finite K] [Finite L'] {φ : ↥(unit
     (hE : IsComponentOf (LargeEvenLayer (ggFix a)) (ggFix a)) : False := by
   classical
   set E := LargeEvenLayer (ggFix a) with hEdef
-  have hEq : CFSG.IsQuasisimple E := (TableBSymp.isQuasisimple_iff E).mp hE.2.2
+  have hEq : CFSG.IsQuasisimple E := (ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native E).mp hE.2.2
   have hEc : E ≤ cent0 φ (diagHom d σ) := layer_le_cent0 hM ha hE
   have hEn : ∀ c ∈ cent0 φ (diagHom d σ), ∀ x ∈ E, c * x * c⁻¹ ∈ E := fun c hc x hx =>
     layer_conj_mem hE (cent0_le_fix ha hc) hx
@@ -217,3 +217,21 @@ theorem not_isComponentOf_of_small_classes [Finite K] [Finite L'] {φ : ↥(unit
 end CFSG.StandardType.SmallU
 
 end
+
+namespace CFSG.StandardType
+open CFSG
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+
+public theorem isSolvable_blockSU_small {K : Type} [Field K] [Finite K] {d : ℕ}
+    (h : UnitaryFieldData 2 1 K) {I : Finset (Fin d)} (h1 : 1 ≤ I.card)
+    (h3 : I.card ≤ 3) :
+    Group.IsSolvable ↥(TableBUE.blockSU (K := K) (n := 1) I) := by
+  have : Group.IsSolvable ↥(unitarySU 2 1 K I.card) :=
+    SmallU.isSolvable_unitarySU_small h h1 h3
+  let e := TableBUE.blockSUEquiv (K := K) (n := 1) I h
+  exact Group.isSolvable_of_isSolvable_injective (f := e.symm.toMonoidHom)
+    (fun x y hxy => e.symm.injective hxy)
+
+end CFSG.StandardType

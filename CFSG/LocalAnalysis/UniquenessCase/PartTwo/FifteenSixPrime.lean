@@ -39,7 +39,7 @@ theorem s15_Six_exists_order_ker (D : Data G) {V₀ V L : Subgroup G} (h : Hyp12
   have : Fact p.Prime := ⟨hp⟩
   set V₁ := v1Sub D.M V₀ V hV L with hV₁
   have hMs : D.M ≤ stabTil V₁ V :=
-    le_stabTil h.pairFacts.le_normalizer (s15_Infra_le_normalizer_v1Sub h hV)
+    le_stabTil h.pairFacts.le_normalizer (s15_LP_le_normalizer_v1Sub h hV)
   obtain ⟨E, hEM, hE, hEcard⟩ := CFSG.SectionRank.exists_pRank hp.one_lt D.M
   by_contra hno
   let φ : ↥E →* ↥(Mbar D.M V₁ V hV) :=
@@ -144,7 +144,7 @@ theorem s15_Six_star_of_prime (D : Data G) {V₀ V L : Subgroup G} (h : Hyp154 D
   by_contra hv1
   obtain ⟨hvW, hvV'⟩ := Subgroup.mem_inf.1 hv
   have hWV : wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L ≤ V :=
-    sup_le (preTil_le V₀ V hV _) (s15_Infra_v1Sub_le h.hyp151.hyp125 hV)
+    sup_le (preTil_le V₀ V hV _) (s15_LP_v1Sub_le h.hyp151.hyp125 hV)
   have hu : h' * v * h'⁻¹ ∈ V := mem_conjSubgroup_iff.1 hvV'
   have hv2 : ∃ n : ℕ, v ^ (2 ^ n) = 1 := ⟨1, by simpa using hV.2 v (hWV hvW)⟩
   have hcent : centralizer ({v} : Set G) ≤ D.M :=

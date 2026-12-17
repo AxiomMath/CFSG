@@ -19,6 +19,9 @@ public import CFSG.LocalAnalysis.ComponentInitial.KProperSubgroup
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.SectionRank.SQT
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs
 
 public section
 
@@ -145,7 +148,7 @@ theorem two_le_pRank_map (hodd : Odd (Nat.card N)) (hNA : N ≤ centralizer (A :
     2 ≤ Open.pRank 2 (centralizer ((A.map π : Subgroup (G ⧸ N)) : Set (G ⧸ N))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   rw [centralizer_map_eq hodd hNA hAp]
-  obtain ⟨U, hUK, hU, hU4⟩ := exists_four_le_of_two_le_pRank hrank
+  obtain ⟨U, hUK, hU, hU4⟩ := Asc75.exists_card_four hrank
   have hinj : Nat.card (U.map π) = Nat.card U := by
     refine (Nat.card_congr (Equiv.ofBijective _ ⟨fun x y hxy => ?_,
       (QuotientGroup.mk' N).subgroupMap_surjective U⟩)).symm
@@ -158,7 +161,7 @@ theorem two_le_pRank_map (hodd : Odd (Nat.card N)) (hNA : N ≤ centralizer (A :
       rw [pow_one]
       exact Subtype.ext (by simpa using hU.2 u u.2)⟩
     have hbot : U ⊓ N = ⊥ := by
-      refine AschbacherTightEmbedding.two_subgroup_of_odd_eq_bot _ N
+      refine two_in_odd_eq_bot _ N
         (hU2.to_inf_left) hodd inf_le_right
     have : (x : G)⁻¹ * y ∈ U ⊓ N := ⟨U.mul_mem (U.inv_mem x.2) y.2, h1⟩
     rw [hbot, mem_bot, inv_mul_eq_one] at this
@@ -186,7 +189,7 @@ theorem exists_rankTwoHyp_quotient {G : Type} [Group G] [Finite G] {A : Subgroup
       RankTwoStandard.RankTwoHyp (G ⧸ standardComponentOddCore G) B ∧
       standardComponentOddCore (G ⧸ standardComponentOddCore G) = ⊥ ∧
       Nonempty (RankTwoStandard.rankTwoQuot A ≃* RankTwoStandard.rankTwoQuot B) := by
-  have hodd := odd_card_standardComponentOddCore (G := G)
+  have hodd := GMS78.odd_card_standardComponentOddCore' (H := G)
   have hNA := standardComponentOddCore_le_centralizer hH.standard hH.rank
   refine ⟨A.map (QuotientGroup.mk' (standardComponentOddCore G)), ⟨?_, ?_, ?_, ?_⟩,
     standardComponentOddCore_quotient_eq_bot, ⟨quotCenterEquivMap hNA hH.standard.1.1⟩⟩
@@ -216,3 +219,33 @@ theorem rankTwoSporadicStandard_of_odd (h : ∀ s, SporadicCaseOdd s) :
   exact h s _ B hB hodd ⟨f.symm.trans e⟩
 
 end CFSG.ComponentClassification.RankTwoSporadic
+
+end
+
+namespace CFSG.ComponentClassification.RankTwoL3Even
+open Subgroup
+open CFSG.Open
+open CFSG.ComponentClassification.RankTwoSporadic
+open scoped MatrixGroups
+
+public theorem two_le_pRank_centralizer_subgroupOf {G : Type} [Group G] [Finite G] {A W L : Subgroup G}
+    (hWA : W ≤ A) (hLA : L ≤ A) (hrank : 2 ≤ Open.pRank 2 (centralizer (A : Set G))) :
+    2 ≤ Open.pRank 2 (centralizer ((L.subgroupOf (centralizer (W : Set G)) :
+      Subgroup ↥(centralizer (W : Set G))) : Set ↥(centralizer (W : Set G)))) := by
+  obtain ⟨U, hUK, hU, hU4⟩ := Asc75.exists_card_four hrank
+  have hUW : U ≤ centralizer (W : Set G) := hUK.trans (centralizer_le hWA)
+  refine CFSG.SectionRank.le_pRank one_lt_two (E := U.subgroupOf (centralizer (W : Set G)))
+    ?_ ?_ ?_
+  · intro x hx
+    rw [mem_centralizer_iff]
+    intro y hy
+    exact Subtype.ext (mem_centralizer_iff.1 (hUK (mem_subgroupOf.1 hx)) y
+      (hLA (mem_subgroupOf.1 hy)))
+  · refine ⟨⟨⟨fun a b => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => Subtype.ext ?_⟩
+    · have h := congrArg Subtype.val (hU.1.is_comm.comm ⟨a.1.1, a.2⟩ ⟨b.1.1, b.2⟩)
+      simpa using h
+    · simpa using hU.2 _ hx
+  · rw [show (2 : ℕ) ^ 2 = 4 by norm_num, ← hU4]
+    exact Nat.card_congr (subgroupOfEquivOfLe hUW).toEquiv
+
+end CFSG.ComponentClassification.RankTwoL3Even

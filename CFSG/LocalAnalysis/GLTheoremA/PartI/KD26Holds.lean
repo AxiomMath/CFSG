@@ -8,6 +8,10 @@ public import CFSG.RankThree.PartOne.KA.AlternatingPlaneInner
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Monster.B.TwoA.Base.ElemAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -52,38 +56,16 @@ section Counting
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem le_normalizer_of_commute' {S T : Subgroup G} (hc : ∀ s ∈ S, ∀ t ∈ T, s * t = t * s) :
-    S ≤ Subgroup.normalizer (T : Set G) := fun s hs => by
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    have : s * h * s⁻¹ = h := by rw [mul_inv_eq_iff_eq_mul]; exact hc s hs h hh
-    rw [this]
-    exact hh
-  · intro hh
-    have h1 : s * (s * h * s⁻¹) * s⁻¹ = s * h * s⁻¹ := by
-      rw [mul_inv_eq_iff_eq_mul]; exact hc s hs _ hh
-    have h2 : s * h * s⁻¹ = h := by
-      have h3 : s * (s * h * s⁻¹ * s⁻¹) = s * (h * s⁻¹) := by
-        calc s * (s * h * s⁻¹ * s⁻¹) = s * (s * h * s⁻¹) * s⁻¹ := by group
-          _ = s * h * s⁻¹ := h1
-          _ = s * (h * s⁻¹) := by group
-      exact mul_right_cancel (mul_left_cancel h3)
-    rw [← h2]
-    exact hh
-
 theorem card_le_of_meets {p : ℕ} (hp : p.Prime) {D N : Subgroup G} (hD : IsElemAbelian p D)
     (h : ∀ E ≤ D, IsElemAbelian p E → Nat.card E = p ^ 3 → ∃ x ∈ E ⊓ N, x ≠ 1) :
     Nat.card D ≤ p ^ 2 * Nat.card ↥(D ⊓ N) := by
   by_contra hlt
   rw [not_le] at hlt
   obtain ⟨C, hCD, hdisj, hsup⟩ := exists_complement_of_elemAbelian hp hD (inf_le_left : D ⊓ N ≤ D)
-  have hCel : IsElemAbelian p C := isElemAbelian_mono hD hCD
+  have hCel : IsElemAbelian p C := GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hD hCD
   have hnorm : C ≤ Subgroup.normalizer ((D ⊓ N : Subgroup G) : Set G) :=
-    le_normalizer_of_commute' fun c hc x hx => isElemAbelian_commute hD (hCD hc) hx.1
-  have hcard := card_sup_mul_card_inf_of_le_normalizer hnorm
+    q_normalizes_of_comm fun c hc x hx => RankThreeUC.S15.tiPair_comm hD (hCD hc) hx.1
+  have hcard := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hnorm
   rw [hsup, hdisj, Subgroup.card_bot, mul_one] at hcard
   have hIpos : 0 < Nat.card ↥(D ⊓ N) := Nat.card_pos
   have hC2 : p ^ 2 < Nat.card C := by
@@ -91,17 +73,17 @@ theorem card_le_of_meets {p : ℕ} (hp : p.Prime) {D N : Subgroup G} (hD : IsEle
       rw [← hcard, mul_comm]
       exact hlt
     exact Nat.lt_of_mul_lt_mul_left h1
-  obtain ⟨c, hc⟩ := exists_card_eq_pow_of_isElemAbelian hp hCel
+  obtain ⟨c, hc⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hCel
   have hc3 : 3 ≤ c := by
     by_contra hc3
     have : p ^ c ≤ p ^ 2 := Nat.pow_le_pow_right hp.pos (by omega)
     omega
-  have hCp : IsPGroup p C := isPGroup_of_isElemAbelian hCel
+  have hCp : IsPGroup p C := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hCel
   obtain ⟨H', -, hH'⟩ := Sylow.exists_subgroup_le_card_pow_prime_of_le_card hp hCp (n := 3)
     (H := (⊤ : Subgroup ↥C)) (by rw [Subgroup.card_top, hc]; exact Nat.pow_le_pow_right hp.pos hc3)
   set E : Subgroup G := H'.map C.subtype with hE
   have hEC : E ≤ C := Subgroup.map_subtype_le H'
-  obtain ⟨x, hx, hx1⟩ := h E (hEC.trans hCD) (isElemAbelian_mono hCel hEC)
+  obtain ⟨x, hx, hx1⟩ := h E (hEC.trans hCD) (GLTheoremB.MovingAround.l1110_isElemAbelian_of_le hCel hEC)
     (by rw [hE, Subgroup.card_map_of_injective C.subtype_injective, hH'])
   have hxx : x ∈ (D ⊓ N) ⊓ C := ⟨⟨hCD (hEC hx.1), hx.2⟩, hEC hx.1⟩
   rw [hdisj, Subgroup.mem_bot] at hxx
@@ -113,26 +95,13 @@ section Tables
 
 open CFSG.HardMathSupport.Timmesfeld.Coordinator (LieOuterRank)
 
-private theorem card_eq_card_inf_ker_mul_card_map' {A Q : Type*} [Group A] [Group Q] (ψ : A →* Q)
-    (S : Subgroup A) : Nat.card S = Nat.card ↥(S ⊓ ψ.ker) * Nat.card ↥(S.map ψ) := by
-  have h := Subgroup.card_ker_mul_card_range (ψ.comp S.subtype)
-  have hr : (ψ.comp S.subtype).range = S.map ψ := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-  let e : ↥(ψ.comp S.subtype).ker ≃ ↥(S ⊓ ψ.ker) :=
-    { toFun := fun x => ⟨(x.1 : A), x.1.2, x.2⟩
-      invFun := fun y => ⟨⟨y.1, y.2.1⟩, y.2.2⟩
-      left_inv := fun x => rfl
-      right_inv := fun y => rfl }
-  rw [hr] at h
-  rw [← h, Nat.card_congr e]
-
 theorem card_le_of_card_outer_le {S : Type} [Group S] [Finite S] {p : ℕ} (hp : 3 ≤ p)
     (hOut : Nat.card (Outer S) ≤ 4) (D : Subgroup (MulAut S)) :
     Nat.card D ≤ p ^ 2 * Nat.card ↥(D ⊓ inner S) := by
   have : Finite (MulAut S) := MulEquiv.finite_left
   set q : MulAut S →* Outer S := QuotientGroup.mk' (inner S) with hq
   have hker : q.ker = inner S := QuotientGroup.ker_mk' (inner S)
-  have h1 := card_eq_card_inf_ker_mul_card_map' q D
+  have h1 := card_eq_card_inf_ker_mul_card_map q D
   rw [hker] at h1
   have h2 : Nat.card ↥(D.map q) ≤ 4 := (Subgroup.card_le_card_group _).trans hOut
   calc Nat.card D = Nat.card ↥(D ⊓ inner S) * Nat.card ↥(D.map q) := h1
@@ -146,9 +115,9 @@ theorem card_le_of_not_dvd_outer {S : Type} [Group S] [Finite S] {p : ℕ} (hp :
   have : Finite (MulAut S) := MulEquiv.finite_left
   set q : MulAut S →* Outer S := QuotientGroup.mk' (inner S) with hq
   have hker : q.ker = inner S := QuotientGroup.ker_mk' (inner S)
-  have h1 := card_eq_card_inf_ker_mul_card_map' q D
+  have h1 := card_eq_card_inf_ker_mul_card_map q D
   rw [hker] at h1
-  obtain ⟨c, hc⟩ := exists_card_eq_pow_of_isElemAbelian hp hD
+  obtain ⟨c, hc⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hD
   have hdvd : Nat.card ↥(D.map q) ∣ p ^ c :=
     hc ▸ ⟨Nat.card ↥(D ⊓ inner S), by rw [h1, mul_comm]⟩
   obtain ⟨j, -, hjeq⟩ := (Nat.dvd_prime_pow hp).1 hdvd

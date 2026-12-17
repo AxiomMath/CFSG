@@ -29,16 +29,16 @@ theorem w4_cent_X_rho_le (hc : Ctx4 t L S x₁ x₂ lam rho tau) {g : G}
   have htauC : tau ∈ closure ({t, tau} : Set G) := Subgroup.subset_closure (by simp)
   rcases l12_X_cases hc hgX with hN | hN
   · rcases l12_N_cases hc hN with hV | hV
-    · rw [w4_fpf hc0 hV hgρ]
+    · rw [p0b_eq_one_of_commute_rho_of_mem_fourGrp hc0 hV hgρ]
       exact one_mem _
-    · have h1 : tau * g = 1 := w4_fpf hc0 hV (hρτ.mul_right hρg)
+    · have h1 : tau * g = 1 := p0b_eq_one_of_commute_rho_of_mem_fourGrp hc0 hV (hρτ.mul_right hρg)
       rw [eq_inv_of_mul_eq_one_right h1]
       exact inv_mem htauC
   · rcases l12_N_cases hc hN with hV | hV
-    · have h1 : t * g = 1 := w4_fpf hc0 hV (hρt.mul_right hρg)
+    · have h1 : t * g = 1 := p0b_eq_one_of_commute_rho_of_mem_fourGrp hc0 hV (hρt.mul_right hρg)
       rw [eq_inv_of_mul_eq_one_right h1]
       exact inv_mem htC
-    · have h1 : tau * (t * g) = 1 := w4_fpf hc0 hV (hρτ.mul_right (hρt.mul_right hρg))
+    · have h1 : tau * (t * g) = 1 := p0b_eq_one_of_commute_rho_of_mem_fourGrp hc0 hV (hρτ.mul_right (hρt.mul_right hρg))
       have h2 : tau * t * g = 1 := by rw [mul_assoc]; exact h1
       rw [eq_inv_of_mul_eq_one_right h2]
       exact inv_mem (mul_mem htauC htC)
@@ -60,9 +60,9 @@ theorem w4_CO_rho
     have hgρ : g * rho = rho * g := Subgroup.mem_centralizer_singleton_iff.mp hgC
     have hgR : g ∈ ctxR t tau x₁ x₂ := w4_O_le_R hc hgO
     have h1 : g * t * g⁻¹ * t⁻¹ = 1 :=
-      w4_fpf hc0 (hgR.2.1 t htX) (w4_comm_commutator hgρ.symm hρt)
+      p0b_eq_one_of_commute_rho_of_mem_fourGrp hc0 (hgR.2.1 t htX) (w4_comm_commutator hgρ.symm hρt)
     have h2 : g * tau * g⁻¹ * tau⁻¹ = 1 :=
-      w4_fpf hc0 (hgR.2.1 tau htauX) (w4_comm_commutator hgρ.symm hρτ)
+      p0b_eq_one_of_commute_rho_of_mem_fourGrp hc0 (hgR.2.1 tau htauX) (w4_comm_commutator hgρ.symm hρτ)
     exact w4_cent_X_rho_le hc4 (w4_mem_X_of_mem_R hc4 hgR h1 h2) hgρ.symm
   · rw [Subgroup.closure_le]
     intro u hu

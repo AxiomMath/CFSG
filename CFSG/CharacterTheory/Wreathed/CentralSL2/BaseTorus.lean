@@ -486,3 +486,22 @@ theorem splitTorusCharacter_unique (η : Fˣ →* ℂˣ) (z : ℂˣ)
 end Presentation
 
 end CFSG.Wreathed.CentralSL2
+
+end
+
+namespace CFSG.Wreathed.CentralSL2
+open scoped BigOperators Classical
+open Matrix
+open CFSG.Wreathed.CyclicCentralSL2Extension
+open CFSG.ComponentClassification.CatalogueSchreierLinearTwo
+open CFSG.Wreathed.CentralSL2Abelianization
+variable {F : Type} [Field F] {b : Fˣ} {m : ℕ} {hm : 0 < m} {heven : Even m}
+
+public theorem unipotentElement_injective :
+    Function.Injective (unipotentElement F b m hm heven) := by
+  intro s t h
+  have h0 := congrArg (fun g : CentralExtension F b m hm heven => g • (some 0 : Omega F)) h
+  simp only [unipotentElement_smul_some, zero_add, Option.some.injEq] at h0
+  exact h0
+
+end CFSG.Wreathed.CentralSL2

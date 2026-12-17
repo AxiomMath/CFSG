@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.SteinbergCBAlternatingAut
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Recognition.RuTypeSL3
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -48,10 +51,6 @@ theorem card_a5Klein : Nat.card a5Klein = 4 := by
   rw [Nat.card_eq_fintype_card]
   decide +kernel
 
-theorem card_a5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-  rfl
-
 theorem a5Klein_exists_three : ∃ c : alternatingGroup (Fin 5), c ^ 3 = 1 ∧ c ≠ 1 ∧
     (∀ x ∈ a5Klein, c * x * c⁻¹ ∈ a5Klein) ∧ ∀ x ∈ a5Klein, c⁻¹ * x * c ∈ a5Klein := by
   decide +kernel
@@ -60,37 +59,27 @@ theorem a5Klein_two_elt : ∀ b : alternatingGroup (Fin 5),
     (∀ x ∈ a5Klein, b * x * b⁻¹ ∈ a5Klein) → b ^ 4 = 1 → b ∈ a5Klein := by
   decide +kernel
 
-theorem a5_center : ∀ q : alternatingGroup (Fin 5), (∀ x, q * x = x * q) → q = 1 := by
-  decide +kernel
-
 theorem conj_injective_a5 :
     Function.Injective (MulAut.conj : alternatingGroup (Fin 5) →* MulAut _) := by
   rw [injective_iff_map_eq_one]
   intro q hq
-  refine a5_center q fun x => ?_
+  refine alternatingGroup_five_center q fun x => ?_
   have := congrArg (fun φ : MulAut (alternatingGroup (Fin 5)) => φ x) hq
   simp only [MulAut.conj_apply, MulAut.one_apply] at this
   calc q * x = q * x * q⁻¹ * q := by group
     _ = x * q := by rw [this]
 
-theorem card_mulAut_a5 : Nat.card (MulAut (alternatingGroup (Fin 5))) = 120 := by
-  have e5 : Equiv.Perm (Fin 5) ≃* MulAut (alternatingGroup (Fin 5)) :=
-    MulEquiv.ofBijective (SteinbergCB.conjPerm 5) ⟨SteinbergCB.conjPerm_injective (by norm_num),
-      SteinbergCB.conjPerm_surjective (Or.inl rfl)⟩
-  rw [← Nat.card_congr e5.toEquiv, Nat.card_perm, Nat.card_fin]
-  rfl
-
 theorem index_range_conj_a5 :
     (MulAut.conj : alternatingGroup (Fin 5) →* MulAut _).range.index = 2 := by
   have h1 := Subgroup.card_mul_index (MulAut.conj : alternatingGroup (Fin 5) →* MulAut _).range
-  rw [← Nat.card_congr (MonoidHom.ofInjective conj_injective_a5).toEquiv, card_a5,
-    card_mulAut_a5] at h1
+  rw [← Nat.card_congr (MonoidHom.ofInjective conj_injective_a5).toEquiv, card_alternatingGroup_fin_five,
+    StandardType.LieKnownR2.ExcPos.exph_fin_card_mulAut_alt_five] at h1
   omega
 
 theorem a5_pow_four {b : alternatingGroup (Fin 5)} {n : ℕ} (hb : b ^ 2 ^ n = 1) : b ^ 4 = 1 := by
   have h1 : orderOf b ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hb
   have h2 : orderOf b ∣ 4 * 15 := by
-    rw [show (4 * 15 : ℕ) = Nat.card (alternatingGroup (Fin 5)) by rw [card_a5]]
+    rw [show (4 * 15 : ℕ) = Nat.card (alternatingGroup (Fin 5)) by rw [card_alternatingGroup_fin_five]]
     exact orderOf_dvd_natCard b
   obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
   have hcop : Nat.Coprime (orderOf b) 15 := by
@@ -105,7 +94,7 @@ theorem a5_sylow_facts {S : Subgroup (alternatingGroup (Fin 5))} (hS : IsPGroup 
   have h₀ : IsPGroup 2 a5Klein := IsPGroup.of_card (n := 2) (by rw [card_a5Klein]; norm_num)
   have h₀i : ¬ 2 ∣ a5Klein.index := by
     have := Subgroup.card_mul_index a5Klein
-    rw [card_a5Klein, card_a5] at this
+    rw [card_a5Klein, card_alternatingGroup_fin_five] at this
     omega
   obtain ⟨g, rfl⟩ := exists_eq_map_conj_of_sylow h₀ h₀i hS hSi
   have hmem : ∀ x, x ∈ a5Klein.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ a5Klein := by
@@ -157,7 +146,7 @@ theorem sl3_exists_three_R0 : ∃ c : SL(3, ZMod 2), c ^ 3 = 1 ∧ c ≠ 1 ∧
 theorem sl3_pow_eight {b : SL(3, ZMod 2)} {n : ℕ} (hb : b ^ 2 ^ n = 1) : b ^ 8 = 1 := by
   have h1 : orderOf b ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hb
   have h2 : orderOf b ∣ 8 * 21 := by
-    rw [show (8 * 21 : ℕ) = Nat.card SL(3, ZMod 2) by rw [SL3.card_SL3]]
+    rw [show (8 * 21 : ℕ) = Nat.card SL(3, ZMod 2) by rw [E9P2.FinL3.card_sl3]]
     exact orderOf_dvd_natCard b
   obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp h1
   have hcop : Nat.Coprime (orderOf b) 21 := by
@@ -173,7 +162,7 @@ theorem sl3_sylow_facts {S : Subgroup SL(3, ZMod 2)} (hS : IsPGroup 2 S) (hSi : 
   have h₀ : IsPGroup 2 SL3.P0 := IsPGroup.of_card (n := 3) (by rw [SL3.card_P0]; norm_num)
   have h₀i : ¬ 2 ∣ SL3.P0.index := by
     have := Subgroup.card_mul_index SL3.P0
-    rw [SL3.card_P0, SL3.card_SL3] at this
+    rw [SL3.card_P0, E9P2.FinL3.card_sl3] at this
     omega
   obtain ⟨g, rfl⟩ := exists_eq_map_conj_of_sylow h₀ h₀i hS hSi
   have hmem : ∀ (X : Subgroup SL(3, ZMod 2)) x,

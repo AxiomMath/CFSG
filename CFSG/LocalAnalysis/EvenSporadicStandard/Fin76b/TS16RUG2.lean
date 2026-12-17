@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RMY
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RYR0
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS16RN
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -14,11 +18,6 @@ theorem dihedral_conj_inv {G : Type} [Group G] {x y : G} (hyx : y * x * y⁻¹ =
     {a : G} (ha : a ∈ zpowers x) : y * a * y⁻¹ = a⁻¹ := by
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 ha
   rw [← conj_zpow, hyx, inv_zpow]
-
-theorem pow_four_of_mul_self_eq_one {G : Type} [Group G] {g : G} (hg : g * g = 1) :
-    g ^ 4 = 1 := by
-  calc g ^ 4 = (g * g) * (g * g) := by simp only [pow_succ, pow_zero, one_mul, mul_assoc]
-    _ = 1 := by rw [hg, one_mul]
 
 theorem dihedral_pow_four {G : Type} [Group G] {x y : G} (hx4 : x ^ 4 = 1)
     (hy2 : y * y = 1) (hyx : y * x * y⁻¹ = x⁻¹) :
@@ -34,7 +33,7 @@ theorem dihedral_pow_four {G : Type} [Group G] {x y : G} (hx4 : x ^ 4 = 1)
     calc a * y * (a * y) = a * (y * a * y⁻¹) * (y * y) := by group
       _ = 1 := by rw [dihedral_conj_inv hyx ha, hy2]; group
   intro w hw
-  obtain ⟨a, ha, rfl | rfl⟩ := exists_mul_of_mem_sup_sigma' hy2 hA hw
+  obtain ⟨a, ha, rfl | rfl⟩ := CFSG.exists_mul_of_mem_sup_zpowers hy2 hA hw
   · obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 ha
     exact hxk k
   · exact pow_four_of_mul_self_eq_one (hsq a ha)
@@ -75,7 +74,7 @@ theorem exists_cent_64_sigma {s σ v ξ : G} (hS : S16Gen S s z t) (hD : S16LDat
   have hNs : zpowers (s * s) ≤ zpowers s :=
     zpowers_le.2 (mul_mem (mem_zpowers s) (mem_zpowers s))
   have hNA : zpowers (s * s) ≤ A := by rw [hA]; exact le_sup_left
-  have hzA : z ∈ A := by rw [hA]; exact mem_sup_right (mem_zpowers z)
+  have hzA : z ∈ A := by rw [hA]; exact Subgroup.mem_sup_right (mem_zpowers z)
   have hAF : A ≤ centralizer (F : Set G) := fun a ha => mem_centralizer_iff.2 fun f hf =>
     mem_centralizer_iff.1 (c.SC (hAS ha)) f (hFE hf)
   have hAF' : F ≤ centralizer (A : Set G) := fun f hf => mem_centralizer_iff.2 fun a ha =>
@@ -151,7 +150,7 @@ theorem exists_cent_64_sigma {s σ v ξ : G} (hS : S16Gen S s z t) (hD : S16LDat
       (mem_centralizer_singleton_iff.1 (hPσ ha)).symm) k).eq
   have hdisj : ∀ w ∈ A ⊔ F, w ∈ zpowers σ → w = 1 := by
     intro w hw hwσ
-    rcases mem_zpowers_sq_eq_one hσ2 hwσ with h | h
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases hσ2 hwσ with h | h
     · exact h
     · rw [h] at hw
       exact absurd hw hσP
@@ -163,7 +162,7 @@ theorem exists_cent_64_sigma {s σ v ξ : G} (hS : S16Gen S s z t) (hD : S16LDat
     exact orderOf_eq_prime (by rw [pow_two]; exact hσ2) hσ1
   have htA : t ∈ A := by
     rw [hA]
-    refine mem_sup_left ?_
+    refine Subgroup.mem_sup_left ?_
     refine mem_zpowers_iff.2 ⟨2, ?_⟩
     rw [zpow_two]
     calc s * s * (s * s) = s ^ 4 := by simp only [pow_succ, pow_zero, one_mul, mul_assoc]
@@ -199,7 +198,7 @@ theorem exists_cent_64_sigma {s σ v ξ : G} (hS : S16Gen S s z t) (hD : S16LDat
         rw [heq]
         exact hS.hs
       rw [hA] at hsA
-      obtain ⟨a, ha, hsa | hsa⟩ := exists_mul_of_mem_sup_sigma' hS.hz2 hNz hsA
+      obtain ⟨a, ha, hsa | hsa⟩ := CFSG.exists_mul_of_mem_sup_zpowers hS.hz2 hNz hsA
       · rw [← hsa] at ha
         have hc := Subgroup.card_le_of_le (zpowers_le.2 ha)
         rw [Nat.card_zpowers, Nat.card_zpowers, hS.hord, hsDvd] at hc
@@ -240,8 +239,8 @@ theorem exists_cent_64_sigma {s σ v ξ : G} (hS : S16Gen S s z t) (hD : S16LDat
   have hFsup : F ≤ zpowers (v * v) ⊔ zpowers (v * ξ) := by
     rw [hF, closure_le]
     rintro g (rfl | rfl)
-    · exact mem_sup_left (mem_zpowers _)
-    · exact mem_sup_right (mem_zpowers _)
+    · exact Subgroup.mem_sup_left (mem_zpowers _)
+    · exact Subgroup.mem_sup_right (mem_zpowers _)
   have h4F : ∀ f ∈ F, f ^ 4 = 1 := fun f hf =>
     dihedral_pow_four hvv4 hvξ2 hvξconj f (hFsup hf)
   have hPexp : ∀ p ∈ A ⊔ F, p ^ 4 = 1 := by
@@ -250,14 +249,14 @@ theorem exists_cent_64_sigma {s σ v ξ : G} (hS : S16Gen S s z t) (hD : S16LDat
     have hdf : Commute d f := (mem_centralizer_iff.1 (hAF hd) f hf).symm
     rw [hdf.mul_pow, h4A d hd, h4F f hf, one_mul]
   refine ⟨(A ⊔ F) ⊔ zpowers σ, IsPGroup.of_card (n := 6) (by omega), ?_,
-    mem_sup_right (mem_zpowers σ), ?_, ?_, hRtot⟩
-  · refine sup_le ?_ (zpowers_le.2 (mem_normalizer_zpowers_of_conj (Or.inr hD.σ_β)))
+    Subgroup.mem_sup_right (mem_zpowers σ), ?_, ?_, hRtot⟩
+  · refine sup_le ?_ (zpowers_le.2 (Wreathed.ComponentCoverConfinement.mem_normalizer_zpowers_of_conj (Or.inr hD.σ_β)))
     intro a ha
-    exact mem_normalizer_zpowers_of_conj (Or.inl (mul_inv_eq_iff_eq_mul.2
+    exact Wreathed.ComponentCoverConfinement.mem_normalizer_zpowers_of_conj (Or.inl (mul_inv_eq_iff_eq_mul.2
       (mem_centralizer_singleton_iff.1 (hPβ ha))))
   · exact sup_le hPσ (zpowers_le.2 (mem_centralizer_singleton_iff.2 rfl))
   · intro r hr
-    obtain ⟨p, hp, rfl | rfl⟩ := exists_mul_of_mem_sup_sigma' hσ2 hσA hr
+    obtain ⟨p, hp, rfl | rfl⟩ := CFSG.exists_mul_of_mem_sup_zpowers hσ2 hσA hr
     · exact hPexp _ hp
     · have hc : Commute p σ := mem_centralizer_singleton_iff.1 (hPσ hp)
       rw [hc.mul_pow, hPexp p hp, pow_four_of_mul_self_eq_one hσ2, one_mul]

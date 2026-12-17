@@ -5,6 +5,8 @@ public import CFSG.Quasithin.Vol2.Ch12Sec6L20d
 public import CFSG.Quasithin.Vol2.Ch12Sec6Amalgam
 public import CFSG.Quasithin.H13.A6F91General
 public import CFSG.Quasithin.Background.BlueprintB2Bridge
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Quasithin.EmptyFaithful.Setting
 
 public section
 
@@ -48,7 +50,7 @@ theorem weak_e (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h1262 : Theorem12_6_2)
     intro v hv
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
-    exact S126L1b.comm_of_mem hw hv
+    exact comm_of_mem_M₁ hw hv
   have hg4 : S126L20c.Hyp4 V g := ⟨hnotN, hc, hVV⟩
   have hcard := (S126L20d.card_permGrp h331 h1222 h1262 F hH hfus hg4).1
   obtain ⟨hVT, -, -, -⟩ := S126L20.facts h1222 hH
@@ -113,7 +115,7 @@ theorem hypF91 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h3228 : Stmt3_2_2_eight)
     obtain ⟨P, rfl⟩ := exists_sylow_of_quasithinIsSylowTwo hyp.sylow
     exact CFSG.Quasithin.charTwo_of_inH hyp.qtke.2.1 P ⟨hTH, hHz.1.2⟩
   have hO2L : pCoreOf 2 L ≤ T :=
-    (A6.pCoreOf_le_pCoreOf_sup hyp.normalizes).trans (A6.pCoreOf_le_of_sylow hyp.sylow le_sup_right)
+    (U3.pCoreOf_le_pCoreOf_sup_of_le hyp.normalizes).trans (A6.pCoreOf_le_of_sylow hyp.sylow le_sup_right)
   have hCLV : L ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 L := by
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
       (A1a.le_normalizer_inf Subgroup.le_normalizer
@@ -138,7 +140,7 @@ theorem hypF91 (h331 : Stmt3_3_1) (h1222 : Stmt12_2_2) (h3228 : Stmt3_2_2_eight)
     exact inf_le_left
   have hVe : IsElemAbelian 2 V := hred'.2.2.1
   have hker := A6.coreIn_le_pCoreOf_of huniq hTH hHz.2.1 hHchar hHz.2.2
-    (F7.isElemAbelian_mono hVe (preV_le F W5)) hV15.le hCVL hO2L hCL
+    (RankThree.PartTwo.Sec5.isElemAbelian_of_le hVe (preV_le F W5)) hV15.le hCVL hO2L hCL
     (fun y _ hy _ => h6.2.2.1 ▸ hy)
   exact A6.hypF91_of hyp.sylow hyp.faithful hyp.qtke.2.1 hyp.normalizes hred' hQ.symm huniq
     hcard hV15 (preV_le F W5) (S126L19b.T_le_normalizer_V1 h1222 hH) hHz.1 hHz.2.2 hHz.2.1 hker

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch10SecCWF
 public import CFSG.Quasithin.Background.G13Two
 public import CFSG.Quasithin.Vol2.Ch11StatementsInputsAS
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -98,7 +99,7 @@ theorem realizes_natural {e' : ↥Gm ≃* SL(2, F)} {s : ℕ}
     rw [MulEquiv.symm_apply_apply, MulEquiv.symm_apply_apply]
   · rw [toAdd_crd_apply hΘ]
     show e' h • Multiplicative.toAdd (crd Θ u) j = 0
-    rw [hu j hj, smul_eq_mulVec', Matrix.mulVec_zero]
+    rw [hu j hj, slTwoAct_def, Matrix.mulVec_zero]
   · rw [Subgroup.mem_bot] at hm ⊢
     rw [hm]
     show Multiplicative.ofAdd (_ *ᵥ (0 : Fin 2 → F)) = 1
@@ -136,7 +137,7 @@ theorem realizes_natural {e' : ↥Gm ≃* SL(2, F)} {s : ℕ}
         Multiplicative.toAdd (m : Multiplicative (Fin 2 → F)))
     rw [toAdd_crd_apply hΘ, hψ]
     beta_reduce
-    rw [smul_eq_mulVec', ← hm', hci, toAdd_ofAdd]
+    rw [slTwoAct_def, ← hm', hci, toAdd_ofAdd]
     congr 2
     have h3 := specialLinearGroupEquivStatedSL_coe 2 F (eSL.symm γ)
     rw [MulEquiv.apply_symm_apply] at h3

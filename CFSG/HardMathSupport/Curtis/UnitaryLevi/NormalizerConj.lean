@@ -5,46 +5,14 @@ public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherIsotropicRadical
 public import CFSG.LocalAnalysis.SteinbergBNUnitaryThreeOuterInvolutionRigidity
 import all CFSG.LocalAnalysis.SteinbergBNUnitaryThreeOuterInvolutionRigidity
 public import CFSG.RankThree.PartTwo.KFacts.AutPSU
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
 
 public section
 
 namespace CFSG.HardMathSupport.Curtis.UnitaryLevi
 
 open CFSG.Assembly.LowTwoRank
-
-theorem ringEquiv_eq_one_of_pow_three {K : Type} [Field K] [Finite K] (hK : Nat.card K = 4)
-    (φ : K ≃+* K) (h3 : φ ^ 3 = 1) : φ = 1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have hc : Fintype.card K = 4 := by rw [← Nat.card_eq_fintype_card, hK]
-  have h3' : ∀ x, φ (φ (φ x)) = x := fun x => by
-    have := congrArg (fun ψ : K ≃+* K => ψ x) h3
-    simpa [pow_succ] using this
-  ext x
-  show φ x = x
-  by_contra hx
-  have h0 : x ≠ 0 := fun h => hx (by rw [h, map_zero])
-  have h1 : x ≠ 1 := fun h => hx (by rw [h, map_one])
-  have hy0 : φ x ≠ 0 := fun h => h0 (φ.injective (by rw [h, map_zero]))
-  have hy1 : φ x ≠ 1 := fun h => h1 (φ.injective (by rw [h, map_one]))
-  have hz0 : φ (φ x) ≠ 0 := fun h => hy0 (φ.injective (by rw [h, map_zero]))
-  have hz1 : φ (φ x) ≠ 1 := fun h => hy1 (φ.injective (by rw [h, map_one]))
-  have hcard : ({0, 1, x, φ x} : Finset K).card = 4 := by
-    rw [Finset.card_insert_of_notMem, Finset.card_insert_of_notMem, Finset.card_pair (Ne.symm hx)]
-    · simp [h1.symm, hy1.symm]
-    · simp [zero_ne_one, h0.symm, hy0.symm]
-  have huniv : ({0, 1, x, φ x} : Finset K) = Finset.univ :=
-    Finset.eq_univ_of_card _ (hcard.trans hc.symm)
-  have hmem : φ (φ x) ∈ ({0, 1, x, φ x} : Finset K) := huniv ▸ Finset.mem_univ _
-  simp only [Finset.mem_insert, Finset.mem_singleton] at hmem
-  rcases hmem with h | h | h | h
-  · exact hz0 h
-  · exact hz1 h
-  · apply hx
-    have := h3' x
-    rw [h] at this
-    exact this
-  · exact hx (φ.injective h)
 
 
 section Descend
@@ -86,27 +54,6 @@ theorem descendAut_pow_three {P : Type} [Group P] (e : ↥L ⧸ Subgroup.center 
     _ = ℓ := by rw [h3]; simp
 
 end Descend
-
-open scoped commutatorElement in
-theorem eq_of_inv_mul_mem_center {H G : Type*} [Group H] [Group G] [Group.IsPerfect H]
-    (f₁ f₂ : H →* G) (hc : ∀ g, (f₁ g)⁻¹ * f₂ g ∈ Subgroup.center G) : f₁ = f₂ := by
-  let δ : H →* G := MonoidHom.mk' (fun g => (f₁ g)⁻¹ * f₂ g) (fun a b => by
-    have h := Subgroup.mem_center_iff.mp (hc a) (f₁ b)⁻¹
-    simp only [map_mul, mul_inv_rev]
-    calc (f₁ b)⁻¹ * (f₁ a)⁻¹ * (f₂ a * f₂ b)
-        = ((f₁ b)⁻¹ * ((f₁ a)⁻¹ * f₂ a)) * f₂ b := by group
-      _ = (f₁ a)⁻¹ * f₂ a * ((f₁ b)⁻¹ * f₂ b) := by rw [h]; group)
-  have hker : ⁅(⊤ : Subgroup H), ⊤⁆ ≤ δ.ker := by
-    rw [Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact (Subgroup.mem_center_iff.mp (hc a) (δ b)).symm
-  have htop : ⁅(⊤ : Subgroup H), ⊤⁆ = ⊤ := Group.isPerfect_def.mp inferInstance
-  rw [htop] at hker
-  ext g
-  have := hker (Subgroup.mem_top g)
-  rw [MonoidHom.mem_ker] at this
-  exact inv_mul_eq_one.mp this
 
 section Unitary
 

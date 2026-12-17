@@ -12,7 +12,7 @@ open Wr CFSG.ClassicalInvolution.Generic
 
 theorem permAct_eq_of_fix {m : ℕ} {σ : Equiv.Perm (Fin m)} {α : Finset (Fin m)} (h : α.card = 4)
     (b : Bool) (hσ : ∀ x ∈ α, σ x = x) : permAct σ (memBar α h b) = memBar α h b :=
-  TC.Thin.conjSub_eq_of_comm fun s hs => ofPerm_comm_memBar h b hσ s hs
+  TC.Thin.conjSub_eq_of_comm fun s hs => TC.Thin.ofPerm_comm_bar h b hσ s hs
 
 end CFSG.ClassicalInvolution.Q3.AE
 

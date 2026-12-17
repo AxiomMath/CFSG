@@ -3,6 +3,7 @@ module
 public import CFSG.Certificates.Kernel.Spor.PK.NatLetters
 public import CFSG.Certificates.Kernel.Spor.PK.SiftSim
 public import CFSG.Certificates.Kernel.Spor.PK.Cls
+import CFSG.Init.Data.List.BasicAux
 
 public section
 
@@ -10,41 +11,6 @@ namespace CFSG.KS.PK
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Mathieu CFSG.Sporadic.Th.Native CFSG.Perm.Native
   CFSG.Sporadic.Mathieu.Native CFSG.KS.TW
-
-theorem lenU_eq (l : List UInt32) : lenU l = l.length := by
-  induction l with
-  | nil => rfl
-  | cons x l ih =>
-    show Nat.succ (lenU l) = l.length + 1
-    rw [ih]
-
-theorem allLtU_iff (n : Nat) (l : List UInt32) : allLtU n l = true ↔ ∀ x ∈ l, x.toNat < n := by
-  induction l with
-  | nil => exact ⟨fun _ x hx => absurd hx (by simp), fun _ => rfl⟩
-  | cons x l ih =>
-    have h : allLtU n (x :: l) = (Nat.blt x.toNat n && allLtU n l) := by
-      rw [← bAnd_eq]
-      rfl
-    rw [h, Bool.and_eq_true, Nat.blt_eq, ih]
-    simp
-
-theorem allLtN_iff (n : Nat) (l : List Nat) : allLtN n l = true ↔ ∀ x ∈ l, x < n := by
-  induction l with
-  | nil => exact ⟨fun _ x hx => absurd hx (by simp), fun _ => rfl⟩
-  | cons x l ih =>
-    have h : allLtN n (x :: l) = (Nat.blt x n && allLtN n l) := by
-      rw [← bAnd_eq]
-      rfl
-    rw [h, Bool.and_eq_true, Nat.blt_eq, ih]
-    simp
-
-theorem nget_eq (l : List Nat) (i : Nat) : nget l i = l.getD i 0 := by
-  induction l generalizing i with
-  | nil => cases i <;> rfl
-  | cons x l ih =>
-    cases i with
-    | zero => rfl
-    | succ j => exact (ih j).trans List.getD_cons_succ.symm
 
 private theorem mth_itr_lt {n : Nat} {f : Nat → Nat} (hf : ∀ x < n, f x < n) (k : Nat) {x : Nat}
     (hx : x < n) : itr f k x < n := by
@@ -202,9 +168,6 @@ private theorem mth_letF_enc {n w NL : Nat} {Fa : Nat → Nat → Nat} (hw : n <
   rw [h1]
   exact fd_enc (fun j hj => Nat.lt_trans ((hF l hl).1 j hj) hw) hx
 
-private theorem mth_getD_mem {l : List Nat} {i : Nat} (h : i < l.length) : l.getD i 0 ∈ l := by
-  simp [List.getD_eq_getElem?_getD, h]
-
 private structure ChainCond (n : Nat) (F : Nat → Nat → Nat) (NL : Nat) (D : Data)
     (gA gB : Nat → Nat) : Prop where
   sch : ∀ i < D.base.toList.length,
@@ -236,7 +199,7 @@ private theorem mth_natLevels_mem {n NL : Nat} {F : Nat → Nat → Nat} {bs : L
 private theorem mth_levelOK {n NL : Nat} {F : Nat → Nat → Nat} {bs : List Nat}
     (hbs : ∀ b ∈ bs, b < n) (hF : ∀ l < NL, IsPermN n (F l)) {i : Nat} (hi : i < bs.length) :
     LevelOK n F (lvAt F NL bs i) (bs.getD i 0) (BS.run F (lvAt F NL bs i) n (bs.getD i 0)) :=
-  ⟨run_ok (fun l hl => (hF l (lvAt_sub F NL bs i l hl)).1) (hbs _ (mth_getD_mem hi)),
+  ⟨run_ok (fun l hl => (hF l (lvAt_sub F NL bs i l hl)).1) (hbs _ (getD_mem hi)),
     fun l hl => hF l (lvAt_sub F NL bs i l hl)⟩
 
 private theorem mth_natLevels_levelOK {n NL : Nat} {F : Nat → Nat → Nat} {bs : List Nat}
@@ -256,7 +219,7 @@ private theorem mth_natLevels_congr {n NL : Nat} {F G : Nat → Nat → Nat} {bs
   show (lvAt F NL bs i, bs.getD i 0, BS.run F (lvAt F NL bs i) n (bs.getD i 0)) =
     (lvAt G NL bs i, bs.getD i 0, BS.run G (lvAt G NL bs i) n (bs.getD i 0))
   rw [← lvAt_congr hn0 hbs h i]
-  rw [run_congr (hbs _ (mth_getD_mem hi'))
+  rw [run_congr (hbs _ (getD_mem hi'))
     (fun l hl => (hF l (lvAt_sub F NL bs i l hl)).1)
     (fun l hl => h l (lvAt_sub F NL bs i l hl))]
 
@@ -282,7 +245,7 @@ private theorem ChainCond.congr {n NL : Nat} {F G : Nat → Nat → Nat} {D : Da
       BS.run F (lvAt F NL D.base.toList i) n (D.base.toList.getD i 0) =
         BS.run G (lvAt F NL D.base.toList i) n (D.base.toList.getD i 0) := by
     intro i hi
-    exact run_congr (hbs _ (mth_getD_mem hi)) (fun l hl => (hF l (lvAt_sub F NL _ i l hl)).1)
+    exact run_congr (hbs _ (getD_mem hi)) (fun l hl => (hF l (lvAt_sub F NL _ i l hl)).1)
       (fun l hl => h l (lvAt_sub F NL _ i l hl))
   refine ⟨?_, ?_, ?_, ?_, ?_, hc.k_le, ?_, ?_, ?_, ?_⟩
   · intro i hi
@@ -326,17 +289,6 @@ private theorem ChainCond.congr {n NL : Nat} {F G : Nat → Nat → Nat} {D : Da
     show F 0 (F 2 x) = G 0 (G 2 x)
     rw [h 0 (by omega) _ ((hF 2 h2).1 x hx), h 2 h2 x hx]
 
-private theorem mth_allIn_iff {lo hi : Nat} {p : Nat → Bool} :
-    allIn lo hi p = true ↔ ∀ i, lo ≤ i → i < hi → p i = true := by
-  unfold allIn
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  constructor
-  · intro h i hlo hhi
-    have := h ⟨i - lo, by omega⟩ (List.mem_finRange _)
-    simpa [show lo + (i - lo) = i by omega] using this
-  · intro h ⟨k, hk⟩ _
-    simpa using h (lo + k) (by omega) (by omega)
-
 private theorem mth_orderOK_nat {n : Nat} (hn32 : n < 2 ^ 32) {T : Table} {f : Nat → Nat}
     (hT : TR n T f) (p e : Nat) :
     Sporadic.Mathieu.Native.orderOK n T p e = true ↔
@@ -348,10 +300,6 @@ private theorem mth_orderOK_nat {n : Nat} (hn32 : n < 2 ^ 32) {T : Table} {f : N
   apply and_congr Iff.rfl
   rw [← h2]
   cases isIdT n (powT n (p ^ e) T) <;> simp
-
-private theorem mth_arr_get (a : Array Nat) {i : Nat} (h : i < a.size) :
-    a[i]! = a.toList.getD i 0 := by
-  simp [List.getD_eq_getElem?_getD, h]
 
 private theorem mth_native {n : Nat} {D : Data} (hn32 : n < 2 ^ 32) (hn0 : 0 < n)
     (hTA : TR n D.tA (ap D.tA)) (hPA : IsPermN n (ap D.tA))
@@ -462,7 +410,7 @@ private theorem mth_native {n : Nat} {D : Data} (hn32 : n < 2 ^ 32) (hn0 : 0 < n
         have hs := run_ok (n := n) (F := tabF (letters n D))
           (lv := lvAt (tabF (letters n D)) (letters n D).size D.base.toList i)
           (r := D.base.toList.getD i 0)
-          (fun l hl => hF l (lvAt_sub _ _ _ _ l hl)) (hbs _ (mth_getD_mem hi'))
+          (fun l hl => hF l (lvAt_sub _ _ _ _ l hl)) (hbs _ (getD_mem hi'))
         have hT : (trees n D)[i]! = treeOf n (BS.run (tabF (letters n D))
             (lvAt (tabF (letters n D)) (letters n D).size D.base.toList i) n
             (D.base.toList.getD i 0)) := by
@@ -483,26 +431,6 @@ private theorem mth_native {n : Nat} {D : Data} (hn32 : n < 2 ^ 32) (hn0 : 0 < n
   · rw [mth_orderOK_nat hn32 (compT_TR hn32 (hlevTR 0 (by omega)) (hlevTR 2 (by omega)))]
     exact hc.ordXY
 
-private theorem mth_absChain_iff {n NL : Nat} {F : Nat → Nat → Nat} (ps : List (BS × Nat)) :
-    absChain n F NL ps = true ↔ ∀ i (h : i < ps.length),
-      absSch n F (maskL NL ps[i].2) ps[i].1 ((ps.drop (i + 1)).map Prod.fst) = true := by
-  induction ps with
-  | nil => simp [absChain]
-  | cons p ps ih =>
-    rw [absChain, Bool.and_eq_true, ih]
-    constructor
-    · rintro ⟨h0, h1⟩ i hi
-      cases i with
-      | zero => exact h0
-      | succ j => exact h1 j (Nat.lt_of_succ_lt_succ hi)
-    · intro h
-      exact ⟨h 0 (Nat.succ_pos _), fun j hj => h (j + 1) (Nat.succ_lt_succ hj)⟩
-
-private theorem mth_levLast (n w LT NL : Nat) (bs : List Nat) :
-    levLast n w LT NL bs (mask NL) = levMaskAt n w LT NL bs bs.length := by
-  unfold levMaskAt
-  rw [List.take_length]
-
 private theorem mth_packed_chain {n w LT NL : Nat} {D : Data} {gA gB : Nat → Nat}
     (hn16 : n < 2 ^ 16) (hw : n + 1 < 2 ^ w) (hn0 : 0 < n)
     (hL : ∀ l < NL, IsPermN n (letF n w LT l)) (h2 : 2 < NL)
@@ -517,7 +445,7 @@ private theorem mth_packed_chain {n w LT NL : Nat} {D : Data} {gA gB : Nat → N
   unfold chainPart at h
   rw [strictB_eq, levels_eq hn16 hw hL hbs] at h
   simp only [bAnd_eq, strictB_eq, Bool.and_eq_true] at h
-  rw [mth_levLast] at h
+  rw [mb_levLast] at h
   generalize hps : levPairs n w LT NL D.base.toList (mask NL) = ps at h
   obtain ⟨hsch, hmid, hsz, hsA, hsB, hk, hcov, hox, hoy, hoxy⟩ := h
   have hps' : ps = (List.range D.base.toList.length).map fun i =>
@@ -539,7 +467,7 @@ private theorem mth_packed_chain {n w LT NL : Nat} {D : Data} {gA gB : Nat → N
     rw [hps'] at hp
     obtain ⟨i, hi, rfl⟩ := List.mem_map.1 hp
     have hi' := List.mem_range.1 hi
-    exact goodBS_run (hbs _ (mth_getD_mem hi')) (fun l hl => hL l (lvAt_sub _ _ _ _ l hl))
+    exact goodBS_run (hbs _ (getD_mem hi')) (fun l hl => hL l (lvAt_sub _ _ _ _ l hl))
   have hfst : ps.map Prod.fst =
       (natLevels n (letF n w LT) NL D.base.toList).map (fun e => e.2.2) := by
     rw [hps']
@@ -599,17 +527,17 @@ private theorem mth_packed_chain {n w LT NL : Nat} {D : Data} {gA gB : Nat → N
     exact hsA
   · rw [sift_eq hn16 hw hgood hgB, hfst] at hsB
     exact hsB
-  · rw [Nat.ble_eq, lenN_eq] at hk
+  · rw [Nat.ble_eq, SporSch.MOC.lenN_eq'] at hk
     exact hk
   ·
     intro i hik
     have hk' : D.k ≤ D.base.toList.length := by
-      rw [Nat.ble_eq, lenN_eq] at hk
+      rw [Nat.ble_eq, SporSch.MOC.lenN_eq'] at hk
       exact hk
     have hi' : i < ps.length := by rw [hlen]; omega
     rw [allN_iff] at hcov
     have h1 := hcov i hik
-    rw [Bool.and_eq_true, Nat.beq_eq, nget_eq, lget_eq] at h1
+    rw [Bool.and_eq_true, Nat.beq_eq, nget_eq, KC.E3.lget_eq3] at h1
     obtain ⟨h1a, h1b⟩ := h1
     refine ⟨h1a, ?_⟩
     have e1 := hget i hi'
@@ -646,11 +574,6 @@ private theorem mth_packed_chain {n w LT NL : Nat} {D : Data} {gA gB : Nat → N
       exact (hL 0 (by omega)).1 _ ((hL 2 h2).1 x hx)
     · rw [fd_pcomp hn32 w _ _ hx, hblkF, hblkF]
 
-private theorem mth_isPermN_congr {n : Nat} {f g : Nat → Nat} (h : ∀ x < n, f x = g x)
-    (hf : IsPermN n f) : IsPermN n g :=
-  ⟨fun x hx => by rw [← h x hx]; exact hf.1 x hx,
-    fun x hx y hy e => hf.2 x hx y hy (by rw [h x hx, h y hy]; exact e)⟩
-
 theorem mcheck_sound' {n w : Nat} {D : Data} (hD : D.words.size < 2 ^ 31)
     (h : mcheck n w D = true) : check n D = true := by
   unfold mcheck at h
@@ -662,18 +585,18 @@ theorem mcheck_sound' {n w : Nat} {D : Data} (hD : D.words.size < 2 ^ 31)
     have : 2 ^ 16 ≤ 2 ^ 32 := Nat.pow_le_pow_right (by decide) (by decide)
     omega
   have hw : n + 1 < 2 ^ w := by
-    rw [mask_eq] at hnm
+    rw [Raw.Orb.mask_eq'] at hnm
     omega
   obtain ⟨hTA, hPA, hAe, hAie⟩ := mth_table hn16' hw hlA hltA hpA
   obtain ⟨hTB, hPB, hBe, hBie⟩ := mth_table hn16' hw hlB hltB hpB
   have hlen : D.words.toList.length = D.words.size := Array.length_toList
   have hNL : lenW D.words.toList + lenW D.words.toList = 2 * D.words.size := by
-    rw [lenW_eq, hlen]
+    rw [KC.O8.lenW_eq', hlen]
     omega
   have h2' : 2 ≤ D.words.size := by
-    rw [lenW_eq, hlen] at h2
+    rw [KC.O8.lenW_eq', hlen] at h2
     exact h2
-  have hbs : ∀ b ∈ D.base.toList, b < n := (allLtN_iff n _).1 hbase
+  have hbs : ∀ b ∈ D.base.toList, b < n := (SporSch.VOrb.TowerLib.allLtN_iff n _).1 hbase
   have hlet := mth_lettersP hn16' hw hPA hPB hAe hAie hBe hBie hws
   rw [hlet, hAe, hBe, hNL] at hch
   obtain ⟨hsz, hTR⟩ := letters_TR hn32 hTA hPA hTB hPB hws
@@ -690,7 +613,7 @@ theorem mcheck_sound' {n w : Nat} {D : Data} (hD : D.words.size < 2 ^ 31)
   have hL : ∀ l < 2 * D.words.size,
       IsPermN n (letF n w (enc (n * w) (fun l => enc w
         ((lettersFn n (gensT n D.tA D.tB) D.words.toList).getD l id) n) (2 * D.words.size)) l) :=
-    fun l hl => mth_isPermN_congr (fun x hx =>
+    fun l hl => isPermN_congr (fun x hx =>
       (mth_letF_enc (Nat.lt_of_succ_lt hw) hFa hl hx).symm) (hFa l hl)
   have hc := mth_packed_chain hn16' hw hn0 hL (by omega) hbs hPA.1 hPB.1 hch
   have hc' := ChainCond.congr hn0 hbs hL hagree (by omega) hPA.1 hPB.1 hc

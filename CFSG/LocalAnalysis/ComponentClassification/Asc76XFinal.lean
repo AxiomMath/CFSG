@@ -7,6 +7,9 @@ import CFSG.Adapters.WholeGroupLayer
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76BenderFacts
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XGoldschmidt
 public import CFSG.LocalAnalysis.ComponentClassification.Asc76XLemma316
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.GroupTheory.PCore.Defs_2
+import CFSG.Shared.LocalAnalysis.ComponentClassification.AschbacherTightEmbeddingData
 
 public section
 
@@ -41,7 +44,7 @@ variable {G : Type} [Group G] [Finite G]
     (conjAutOf X (show g ∈ normalizer (X : Set G) by
       rw [normalizer_eq_top_iff.mpr hX]
       exact mem_top g))
-    (oddCore_map_mulEquiv' _)
+    (ABGTheoremB.Setting.oddCore_map_mulEquiv_aux _)
 
 theorem conjQuot_mk {X : Subgroup G} (hX : X.Normal) (g : G) (x : X) :
     ((conjQuot hX g) (QuotientGroup.mk' _ x) : ↥X ⧸ CFSG.Open.goldschmidtOddCore ↥X) =
@@ -113,7 +116,7 @@ theorem openPCore_map_eq {E : Type} [Group E] (p : ℕ) (φ : E ≃* E) :
     exact le_iSup_of_le (N.map ψ.toMonoidHom) (le_iSup_of_le (hN.map _ ψ.surjective)
       (le_iSup_of_le (hN2.map _) le_rfl))
   refine le_antisymm (key φ) ?_
-  have h := map_map_symm φ.symm (CFSG.Open.pCore p E)
+  have h := LargeEvenClassification.Helpers.subgroup_map_inverse_mulEquiv φ.symm (CFSG.Open.pCore p E)
   rw [MulEquiv.symm_symm] at h
   calc CFSG.Open.pCore p E = ((CFSG.Open.pCore p E).map φ.symm.toMonoidHom).map φ.toMonoidHom :=
         h.symm
@@ -140,7 +143,7 @@ theorem MinCounter.exists_config {Ω : Set (Subgroup G)} (hM : MinCounter Ω) (h
   obtain ⟨T₀, hT₀⟩ := Sec3Setting.exists_sylow J₀
   have hT₀' := isSylowOf_iff_card.mp hT₀
   have hJ₀X : J₀ ≤ sSup (perp Ω K) := le_sSup (hΩ.mem_perp_of_le_normalizer hJ₀'.1 hJ₀'.2.2)
-  obtain ⟨P, hP, hT₀P⟩ := exists_isSylowOf_le (hT₀'.1.trans hJ₀X) (IsPGroup.of_card hT₀'.2)
+  obtain ⟨P, hP, hT₀P⟩ := LocalAnalysis.UniquenessCase.PartTwo.sylowOf_ge (hT₀'.1.trans hJ₀X) (IsPGroup.of_card hT₀'.2)
   obtain ⟨x, hx, hPx⟩ := exists_conj_of_isSylowOf hgood hP
   have hTS : rightConjugate T₀ x⁻¹ ≤ S := by
     intro y hy
@@ -152,7 +155,7 @@ theorem MinCounter.exists_config {Ω : Set (Subgroup G)} (hM : MinCounter Ω) (h
     exact h1.1
   exact ⟨K, rightConjugate J₀ x⁻¹, R, rightConjugate T₀ x⁻¹, S,
     ⟨hK, adj_rightConjugate_of_mem_normalizer hΩ.conj_mem hJ₀' (inv_mem (hXN hx)), hR,
-      isSylowOf_rightConjugate hT₀ x⁻¹, hS, hRS, hTS, hgood⟩⟩
+      RankTwoSporadic.J2End.isSylowOf_conj hT₀ x⁻¹, hS, hRS, hTS, hgood⟩⟩
 
 theorem MinCounter.false_of_goldschmidt {Ω : Set (Subgroup G)} (hM : MinCounter Ω)
     (hI : Sec3Inputs) (hgold : GoldschmidtTheoremA) : False := by
@@ -165,7 +168,7 @@ theorem MinCounter.false_of_goldschmidt {Ω : Set (Subgroup G)} (hM : MinCounter
     have h1 : (⟨a, ha⟩ : ↥Z) * ⟨b, hb⟩ = ⟨b, hb⟩ * ⟨a, ha⟩ := hZab.1.is_comm.comm _ _
     simpa using congrArg Subtype.val h1
   have hclosed := hc.lemma316 hM hI goldschmidtEscape
-  obtain ⟨P₀, hP₀⟩ := exists_sylow_eq_of_isSylowOf_top hc.sylowS
+  obtain ⟨P₀, hP₀⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hc.sylowS
   have hZP₀ : Z ≤ (P₀ : Subgroup G) := hP₀ ▸ hc.Z_le
   obtain ⟨hGa, hGb, hGc⟩ := hgold G P₀ Z hZP₀ hZab.1 (by rw [hP₀]; exact hclosed)
   set M := normalClosure (Z : Set G) with hMdef
@@ -180,7 +183,7 @@ theorem MinCounter.false_of_goldschmidt {Ω : Set (Subgroup G)} (hM : MinCounter
       Odd (Nat.card N) → N = ⊥ := by
     intro N hN hNodd
     have h : CFSG.oddCore (↥M ⧸ CFSG.Open.goldschmidtOddCore ↥M) = ⊥ :=
-      oddCore_quotient_oddCore ↥M
+      ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot ↥M
     rw [eq_bot_iff, ← h]
     exact le_sSup ⟨hN, hNodd⟩
   set Zb := (Z.subgroupOf M).map π with hZbdef
@@ -272,7 +275,7 @@ theorem MinCounter.false_of_goldschmidt {Ω : Set (Subgroup G)} (hM : MinCounter
     congr 1
     exact Subtype.ext (hZcomm _ haZ _ hbZ)
   have hA1 : A₁ ≠ ⊥ := by
-    obtain ⟨E₄, hE₄R, -, hE₄4⟩ := exists_fourGroup_le (hΩ.rank K hc.mem R hc.sylowR).1
+    obtain ⟨E₄, hE₄R, -, hE₄4⟩ := AS76b.exists_elemAbelian_four (hΩ.rank K hc.mem R hc.sylowR).1
     have hE₄2 : IsPGroup 2 E₄ := IsPGroup.of_card (n := 2) (by rw [hE₄4]; norm_num)
     have hE₄1 : E₄ ≠ ⊥ := fun h => by
       rw [h, card_bot] at hE₄4

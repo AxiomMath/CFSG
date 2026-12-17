@@ -60,16 +60,6 @@ theorem map_U_swap {u : G} (hU : ∀ x ∈ 𝐔[Axis.two], u * x * u⁻¹ ∈ �
     exact hU x hx
   · rw [card_map_of_injective (MulAut.conj u).injective, FCHyp.card_U, FCHyp.card_U]
 
-omit [Finite G] in
-theorem map_C {u : G} (huC : u ∈ 𝐂) : (𝐂).map (MulAut.conj u).toMonoidHom = 𝐂 := by
-  refine le_antisymm ?_ ?_
-  · rintro _ ⟨x, hx, rfl⟩
-    exact mul_mem (mul_mem huC hx) (inv_mem huC)
-  · intro x hx
-    refine ⟨u⁻¹ * x * u, mul_mem (mul_mem (inv_mem huC) hx) huC, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
 omit [Finite K] in
 theorem map_D_swap {u : G} (huC : u ∈ 𝐂) (hU : ∀ x ∈ 𝐔[Axis.two], u * x * u⁻¹ ∈ 𝐔[Axis.one]) :
     (𝐃[Axis.two]).map (MulAut.conj u).toMonoidHom = 𝐃[Axis.one] := by
@@ -87,7 +77,7 @@ theorem map_D_swap {u : G} (huC : u ∈ 𝐂) (hU : ∀ x ∈ 𝐔[Axis.two], u 
 theorem map_B_swap (h : FCHyp L K n φ t) {u : G} (huC : u ∈ 𝐂)
     (hU : ∀ x ∈ 𝐔[Axis.two], u * x * u⁻¹ ∈ 𝐔[Axis.one]) :
     (𝐁[Axis.two]).map (MulAut.conj u).toMonoidHom = 𝐁[Axis.one] := by
-  rw [← h.D_inf_C Axis.two, Subgroup.map_inf_eq _ _ _ (MulAut.conj u).injective, map_C huC,
+  rw [← h.D_inf_C Axis.two, Subgroup.map_inf_eq _ _ _ (MulAut.conj u).injective, GH74.Generic.BProg.B3.S3Sec29D5.map_conj_centralizer huC,
     map_D_swap huC hU, h.D_inf_C Axis.one]
 
 theorem map_B_swap' (h : FCHyp L K n φ t) {u : G} (huC : u ∈ 𝐂)

@@ -3,6 +3,7 @@ module
 public import CFSG.CGT.PushingUpLit.BHS.FourSymA
 public import CFSG.CGT.PushingUpLit.BHSSym.Delta
 public import CFSG.Permutation.SymmetricCoxeter
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -16,12 +17,6 @@ local macro "comm_group" : tactic =>
              abel))
 
 namespace ModId
-
-theorem zmod_two_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
-theorem zmod_two_val_one : (1 : ZMod 2).val = 1 := rfl
 
 theorem pow_mod_two_of_sq {G : Type*} [Group G] {g : G} (hg : g ^ 2 = 1) (m : ℕ) :
     g ^ (m % 2) = g ^ m := by
@@ -97,16 +92,16 @@ theorem chainHom_single (j : Fin k) :
   show ∏ j', u j' ^
     (Multiplicative.toAdd (Multiplicative.ofAdd (Pi.single j 1 : Fin k → ZMod 2)) j').val = u j
   rw [Finset.prod_eq_single j]
-  · simp [zmod_two_val_one]
+  · simp [CFSG.val_one2]
   · intro j' _ hj'
     simp [hj']
   · simp
 
 theorem chainHom_smul_single (i : Fin k) (a : ZMod 2) :
     chainHom u hu (Multiplicative.ofAdd (a • (Pi.single i 1 : Fin k → ZMod 2))) = u i ^ a.val := by
-  rcases zmod_two_cases a with rfl | rfl
+  rcases zmod2_cases a with rfl | rfl
   · simp
-  · rw [one_smul, chainHom_single, zmod_two_val_one, pow_one]
+  · rw [one_smul, chainHom_single, val_one2, pow_one]
 
 @[expose] def reflHom (k : ℕ) (i : Fin k) :
     Multiplicative (Fin k → ZMod 2) →* Multiplicative (Fin k → ZMod 2) where
@@ -169,7 +164,7 @@ theorem chain_action (x : ℕ → MulAut V) (u : ℕ → V) (hu' : ∀ j : Fin k
       chainHom (fun j : Fin k => u j) hu' (reflHom k i (Multiplicative.ofAdd (Pi.single j 1)))
     rw [chainHom_single, reflHom_single, map_mul, chainHom_single, chainHom_smul_single,
       chain_apply_centre x u hadj hfar]
-    split_ifs <;> simp [zmod_two_val_one]
+    split_ifs <;> simp [CFSG.val_one2]
   exact DFunLike.congr_fun h c
 
 end Action
@@ -213,20 +208,6 @@ theorem rootBasis_reflHom (k : ℕ) (i : Fin k) (c : Multiplicative (Fin k → Z
           · exact fun h => by have := congrArg Fin.val h; simp at this; omega
           · exact fun h => by have := congrArg Fin.val h; simp at this; omega
   exact DFunLike.congr_fun h c
-
-theorem mem_fixV_closure_of_forall {V : Type*} [CommGroup V] {S : Set (MulAut V)} {v : V}
-    (h : ∀ s ∈ S, s v = v) : v ∈ fixV (Subgroup.closure S) := by
-  rw [mem_fixV]
-  intro g hg
-  induction hg using Subgroup.closure_induction with
-  | mem s hs => exact h s hs
-  | one => rfl
-  | mul a b _ _ iha ihb =>
-    show a (b v) = v
-    rw [ihb, iha]
-  | inv a _ iha =>
-    calc a⁻¹ v = a⁻¹ (a v) := by rw [iha]
-      _ = v := by simp
 
 end ModId
 
@@ -273,10 +254,10 @@ theorem exists_module_identification {V : Type} [CommGroup V] [Finite V] (hV : �
       intro i
       have h1 : Θ (reflHom k i c) = 1 := by rw [← hact, hc, map_one]
       rw [hrefl, hc, one_mul] at h1
-      rcases zmod_two_cases (cartanHom k (Multiplicative.toAdd c) i) with h | h
+      rcases zmod2_cases (cartanHom k (Multiplicative.toAdd c) i) with h | h
       · exact h
       · exfalso
-        rw [h, zmod_two_val_one, pow_one] at h1
+        rw [h, val_one2, pow_one] at h1
         exact (hx i i.2).ne h1
     have hc0 : Multiplicative.toAdd c = 0 :=
       (cartanHom_bijective hk).1 (by rw [map_zero]; exact funext hN)
@@ -284,7 +265,7 @@ theorem exists_module_identification {V : Type} [CommGroup V] [Finite V] (hV : �
   have hmemU : ∀ j : Fin k, u j ∈ commV E := by
     intro j
     obtain ⟨v, hv⟩ := (hx j j.2).exists_move
-    have h1 := G6.mem_commV_of_mem (hxE j) v
+    have h1 := AGLEmbeddingD2.GN.mem_commV_gen' (hxE j) v
     rw [hv, mul_comm v, mul_inv_cancel_right] at h1
     exact h1
   have hcomm : ∀ g ∈ E, ∀ v : V, g v * v⁻¹ ∈ Θ.range := by
@@ -319,7 +300,7 @@ theorem exists_module_identification {V : Type} [CommGroup V] [Finite V] (hV : �
       exact Θ.range.inv_mem (iha _)
   have hrange : commV E = Θ.range := by
     apply le_antisymm
-    · rw [G6.commV_le_iff]
+    · rw [FixVLat.commV_le_iff]
       exact hcomm
     · rintro _ ⟨c, rfl⟩
       rw [hprod]
@@ -328,7 +309,7 @@ theorem exists_module_identification {V : Type} [CommGroup V] [Finite V] (hV : �
     (MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange.symm)
   refine ⟨(rootBasis k).toMonoidHom.comp θe.symm.toMonoidHom, ?_, ?_, ?_, ?_, ?_⟩
   · intro g hg p hp
-    have h1 : g p * p⁻¹ ∈ commV E := G6.mem_commV_of_mem hg p
+    have h1 : g p * p⁻¹ ∈ commV E := AGLEmbeddingD2.GN.mem_commV_gen' hg p
     have h2 : g p = (g p * p⁻¹) * p := by rw [inv_mul_cancel_right]
     rw [h2]
     exact (commV E).mul_mem h1 hp
@@ -352,7 +333,7 @@ theorem exists_module_identification {V : Type} [CommGroup V] [Finite V] (hV : �
       rw [hci]
       by_cases h : x i v = v
       · simp [h]
-      · rw [ite_eq_right h, zmod_two_val_one, pow_one]
+      · rw [ite_eq_right h, val_one2, pow_one]
         exact ((hx i i.2).step v).resolve_left h
     have hgen : ∀ i : Fin k, x i (v * (Θ (Multiplicative.ofAdd c₀))⁻¹) =
         v * (Θ (Multiplicative.ofAdd c₀))⁻¹ := by

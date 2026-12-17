@@ -16,6 +16,10 @@ import CFSG.GroupTheory.SteinbergCBFTCores
 import CFSG.HardMathSupport.Timmesfeld.LocalTwo.CrossSp
 import CFSG.LieType.Steinberg.CentralExt.PSpMultiplier
 import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieOuterIdxSymplectic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_15
 
 public section
 
@@ -35,44 +39,6 @@ open CFSG.RankThree.PartOne.KCOrthogonal (reciprocalPolynomial)
 
 variable {r g : ℕ} {K : Type} [Field K]
 
-private theorem charP_two_kglSpU [Finite K] (hK : Nat.card K = 2 ^ g) : CharP K 2 := by
-  have := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (p := 2) (f := g) (by rw [Fintype.card_eq_nat_card, hK])
-
-private theorem nontrivial_kglSpU {T : Type*} [Group T] (h : CFSG.Open.IsQuasisimple T) :
-    Nontrivial T := by
-  have := h.2
-  exact (QuotientGroup.mk'_surjective (Subgroup.center T)).nontrivial
-
-private theorem not_isSolvable_kglSpU {T : Type*} [Group T] (h : CFSG.Open.IsQuasisimple T) :
-    ¬ Group.IsSolvable T := by
-  have := nontrivial_kglSpU h
-  have : Group.IsPerfect T := Group.isPerfect_def.mpr h.1
-  exact Group.IsPerfect.not_isSolvable T
-
-private theorem spSupported_eq_bot_kglSpU {x : StatedSp r K}
-    (hsq : Squarefree (minpoly K (spEnd x))) {h : K[X]} (hh : h ∉ primaryFactors (spEnd x)) :
-    spSupported x {h} = ⊥ := by
-  rw [eq_bot_iff]
-  intro u hu
-  rw [Subgroup.mem_bot]
-  apply spLin_injective
-  apply Units.ext
-  rw [map_one]
-  change spEnd u = 1
-  refine ext_primaryComponent hsq (f := spEnd u) (g := 1) fun k hk v hv => ?_
-  rw [one_apply_eq_self]
-  refine (mem_spSupported.mp hu).2 k hk ?_ v hv
-  rw [Set.mem_singleton_iff]
-  rintro rfl
-  exact hh hk
-
-private theorem cyc_ne_kglSpU : (X ^ 2 + X + 1 : K[X]) ≠ X - 1 := fun e => by
-  have h2 : (X ^ 2 + X + 1 : K[X]).natDegree = 2 := by compute_degree!
-  have h1 : (X - 1 : K[X]).natDegree = 1 := by compute_degree!
-  rw [e, h1] at h2
-  omega
-
 private theorem ne_one_kglSpU (hr : 1 ≤ r) {x : StatedSp r K}
     (hh : (X ^ 2 + X + 1 : K[X]) ∈ primaryFactors (spEnd x)) : x ≠ 1 := by
   rintro rfl
@@ -80,20 +46,8 @@ private theorem ne_one_kglSpU (hr : 1 ≤ r) {x : StatedSp r K}
   obtain ⟨hki, hkm, hkd⟩ := mem_primaryFactors.mp hh
   have h1 : spEnd (1 : StatedSp r K) = 1 := by simp [spEnd]
   rw [h1, minpoly.one] at hkd
-  exact cyc_ne_kglSpU (eq_of_monic_of_associated hkm monic_X_sub_one
+  exact phi_ne (eq_of_monic_of_associated hkm monic_X_sub_one
     (hki.associated_of_dvd irreducible_X_sub_one hkd))
-
-private theorem reciprocal_cyc_kglSpU :
-    reciprocalPolynomial (X ^ 2 + X + 1 : K[X]) = X ^ 2 + X + 1 := by
-  have hd : (X ^ 2 + X + 1 : K[X]).natDegree = 2 := by compute_degree!
-  have hX : reflect 2 (X : K[X]) = X := by
-    rw [← pow_one (X : K[X]), reflect_monomial]
-    rfl
-  have h0 : (X ^ 2 + X + 1 : K[X]).coeff 0 = 1 := by simp
-  have hrev : (X ^ 2 + X + 1 : K[X]).reverse = X ^ 2 + X + 1 := by
-    rw [Polynomial.reverse, hd]
-    simp [reflect_add, reflect_monomial, hX]; ring
-  rw [reciprocalPolynomial, h0, hrev, inv_one, map_one, one_mul]
 
 open CFSG.HardMathSupport.Solomon.Coordinator.LieComp in
 private theorem range_su_kglSpU {G : Type*} [Group G] {ℓ f : ℕ} {E W : Type} [Field E]
@@ -117,7 +71,7 @@ private theorem range_su_kglSpU {G : Type*} [Group G] {ℓ f : ℕ} {E W : Type}
       hE hHf hHfl (by omega) hq).1
   obtain ⟨-, -, -, -, hker, -⟩ :=
     CFSG.LinearGroups.unitary_full_group_order hE hHf hHfl rfl (by omega)
-  refine range_comp_eq_commutator φ _ (range_eq_commutator_of_perfect _ hperf
+  refine range_comp_eq_commutator φ _ (lieSEightSp_range_eq_commutator_of_perfect _ hperf
     (CFSG.LinearGroups.unitaryDet Hf) fun u hu => ?_)
   rw [hker] at hu
   exact ⟨⟨u, hu⟩, Subtype.ext rfl⟩
@@ -133,7 +87,7 @@ theorem ggUnitaryOn_sp_unitary {r g : ℕ} {K : Type} [Field K] [Finite K]
     GGUnitaryOn ((⁅spSupported x {X ^ 2 + X + 1}, spSupported x {X ^ 2 + X + 1}⁆).map (proj r K))
       (MulAut.conj (proj r K y)) := by
   classical
-  have := charP_two_kglSpU hK
+  have := charP_two_kglSpC hK
   have : NeZero r := ⟨by omega⟩
   have hπ := CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.proj_bijective_of_charTwo
     (r := r) (K := K)
@@ -142,13 +96,13 @@ theorem ggUnitaryOn_sp_unitary {r g : ℕ} {K : Type} [Field K] [Finite K]
     rw [Ne, CharP.cast_eq_zero_iff K 2]
     norm_num
   have hns : ¬ Group.IsSolvable ↥⁅spSupported x {X ^ 2 + X + 1}, spSupported x {X ^ 2 + X + 1}⁆ :=
-    fun _ => not_isSolvable_kglSpU hT.2.2
+    fun _ => ClassicalInvolution.not_isSolvable_of_open_isQuasisimple hT.2.2
       (Group.isSolvable_of_surjective ((proj r K).subgroupMap_surjective _))
   have hh : (X ^ 2 + X + 1 : K[X]) ∈
       CFSG.RankThree.PartOne.KCPrimary.primaryFactors (spEnd x) := by
     by_contra hX
-    apply (Subgroup.nontrivial_iff_ne_bot _).mp (nontrivial_kglSpU hT.2.2)
-    rw [spSupported_eq_bot_kglSpU (altPrimaryData_spLin h3K hx3).squarefree hX,
+    apply (Subgroup.nontrivial_iff_ne_bot _).mp (ComponentClassification.Quasisimple.nontrivial hT.2.2)
+    rw [spSupported_eq_bot_kglSpF (altPrimaryData_spLin h3K hx3).squarefree hX,
       Subgroup.commutator_bot_left, Subgroup.map_bot]
   have hx1 := ne_one_kglSpU (by omega) hh
   have blocks := (symplectic_cross_prime_primary_centralizer_blocks Nat.prime_two hg1 hK
@@ -159,7 +113,7 @@ theorem ggUnitaryOn_sp_unitary {r g : ℕ} {K : Type} [Field K] [Finite K]
   have : Fact (Irreducible (fac : K[X])) :=
     ⟨(CFSG.RankThree.PartOne.KCPrimary.mem_primaryFactors.mp hh).1⟩
   obtain ⟨_, -, -, _, -, -, -, -, -, hE, -, Hf, hHf, hHfl, -, -, φ, -⟩ :=
-    (blocks.selfDual fac cyc_ne_kglSpU reciprocal_cyc_kglSpU).exists_half
+    (blocks.selfDual fac phi_ne HardMathSupport.Dickson.Sec6.I1431.OrthL2.reciprocalPolynomial_cyclotomic_three).exists_half
   let ψ : ↥(sesqSpecialUnitaryGroup Hf) →* StatedSp r K :=
     (spSupported x {(fac : K[X])}).subtype.comp
       (φ.symm.toMonoidHom.comp (Subgroup.inclusion (sesqSpecialUnitaryGroup_le Hf)))
@@ -181,7 +135,7 @@ theorem ggUnitaryOn_sp_unitary {r g : ℕ} {K : Type} [Field K] [Finite K]
       hψi (hπ.1 (by rw [← hπ'c, ← hπ'c, hst]))]
     exact bot_le
   have hO : ({X ^ 2 + X + 1} : Set K[X]) ∈ reciprocalOrbits (spEnd x) :=
-    ⟨X ^ 2 + X + 1, hh, by dsimp only; rw [reciprocal_cyc_kglSpU, Set.pair_eq_singleton]⟩
+    ⟨X ^ 2 + X + 1, hh, by dsimp only; rw [HardMathSupport.Dickson.Sec6.I1431.OrthL2.reciprocalPolynomial_cyclotomic_three, Set.pair_eq_singleton]⟩
   obtain ⟨y_h, hy_h, hy_hc⟩ :=
     CFSG.LocalAnalysis.GLTheoremA.KD264Lie.exists_mem_spSupported_commute_of_commute blocks
       hxy.symm ⟨_, hO⟩
@@ -209,7 +163,7 @@ theorem ggUnitaryOn_sp_unitary {r g : ℕ} {K : Type} [Field K] [Finite K]
 theorem ggInnerOrUnitaryOnComps_statedSp {r g : ℕ} {K : Type} [Field K] [Finite K]
     (hK : Nat.card K = 2 ^ g) (hg : 3 ∣ 2 ^ g + 1) (hr : 2 ≤ r) :
     GGInnerOrUnitaryOnComps (StatedProj (StatedSp r K)) := by
-  have := charP_two_kglSpU hK
+  have := charP_two_kglSpC hK
   have : NeZero r := ⟨by omega⟩
   have hπ := CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher.proj_bijective_of_charTwo
     (r := r) (K := K)

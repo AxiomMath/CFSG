@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.ZS.DThreeConfig
 import TauCeti.GroupTheory.Coxeter.Matrix
 public import Mathlib.GroupTheory.Perm.Cycle.Type
+import CFSG.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -121,19 +122,12 @@ private lemma swap_isSwap {n : ℕ} (i : Fin n) :
     (Equiv.swap i.castSucc i.succ).IsSwap :=
   Equiv.Perm.swap_isSwap_iff.mpr (Fin.castSucc_lt_succ (i := i)).ne
 
-private lemma isThreeCycle_swap_mul_swap_adj {α : Type*} [Fintype α] [DecidableEq α]
-    {a b c : α} (hab : a ≠ b) (hbc : b ≠ c) (hac : a ≠ c) :
-    (Equiv.swap a b * Equiv.swap b c).IsThreeCycle := by
-  have h3 : (Equiv.swap b a * Equiv.swap b c).IsThreeCycle :=
-    Equiv.Perm.isThreeCycle_swap_mul_swap_same hab.symm hbc hac
-  rwa [Equiv.swap_comm b a] at h3
-
 private lemma orderOf_swap_mul_swap_of_val_succ {n : ℕ} {i j : Fin n}
     (h : (j : ℕ) + 1 = (i : ℕ) ∨ (i : ℕ) + 1 = (j : ℕ)) :
     orderOf (Equiv.swap i.castSucc i.succ * Equiv.swap j.castSucc j.succ) = 3 := by
   rcases h with h | h
   · have hji : j.succ = i.castSucc := Fin.ext (by simpa using h)
-    have h3 := isThreeCycle_swap_mul_swap_adj (a := j.castSucc) (b := j.succ)
+    have h3 := isThreeCycle_swap_mul_swap (a := j.castSucc) (b := j.succ)
       (c := i.succ) (Fin.castSucc_lt_succ (i := j)).ne
       (by rw [hji]; exact (Fin.castSucc_lt_succ (i := i)).ne) (by
         intro hh
@@ -144,7 +138,7 @@ private lemma orderOf_swap_mul_swap_of_val_succ {n : ℕ} {i j : Fin n}
       rw [hji, mul_inv_rev, Equiv.swap_inv, Equiv.swap_inv]
     rw [hprod, orderOf_inv, h3.orderOf]
   · have hij : i.succ = j.castSucc := Fin.ext (by simpa using h)
-    have h3 := isThreeCycle_swap_mul_swap_adj (a := i.castSucc) (b := i.succ)
+    have h3 := isThreeCycle_swap_mul_swap (a := i.castSucc) (b := i.succ)
       (c := j.succ) (Fin.castSucc_lt_succ (i := i)).ne
       (by rw [hij]; exact (Fin.castSucc_lt_succ (i := j)).ne) (by
         intro hh

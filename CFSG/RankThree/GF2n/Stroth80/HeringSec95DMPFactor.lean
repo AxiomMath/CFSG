@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec95DMPDefs
 import CFSG.RankThree.GF2n.Stroth80.KSSec95SL2
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -25,22 +27,6 @@ private theorem s95f_eq_lSL (g : SL(2, K)) (h00 : (g : Matrix (Fin 2) (Fin 2) K)
     g = lSL ((g : Matrix (Fin 2) (Fin 2) K) 1 0) := by
   ext i j
   fin_cases i <;> fin_cases j <;> simp [coe_lSL, lMat, h00, h11, h01]
-
-private theorem s95f_ulu (g : SL(2, K)) (hg : (g : Matrix (Fin 2) (Fin 2) K) 1 0 ≠ 0) :
-    g = uSL (((g : Matrix (Fin 2) (Fin 2) K) 0 0 - 1) / (g : Matrix (Fin 2) (Fin 2) K) 1 0) *
-      lSL ((g : Matrix (Fin 2) (Fin 2) K) 1 0) *
-      uSL (((g : Matrix (Fin 2) (Fin 2) K) 1 1 - 1) / (g : Matrix (Fin 2) (Fin 2) K) 1 0) := by
-  have hdet := g.det_coe
-  rw [Matrix.det_fin_two] at hdet
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_two, coe_uSL, coe_lSL, uMat, lMat]
-  · field_simp
-    ring
-  · field_simp
-    linear_combination -hdet
-  · field_simp
-    ring
 
 private theorem s95f_lSL_one_mul_self [CharP K 2] : lSL (1 : K) * lSL 1 = 1 := by
   have h : (1 : K) + 1 = 0 := CharTwo.add_self_eq_zero 1
@@ -106,18 +92,6 @@ section Rep
 
 variable {K : Type} [Field K] {Mm : Type} [AddCommGroup Mm] [Module K Mm]
 
-private theorem s95f_rho_mul (ρ : SL(2, K) →* (Mm ≃ₗ[K] Mm)) (g h : SL(2, K)) (m : Mm) :
-    ρ (g * h) m = ρ g (ρ h m) := by
-  rw [map_mul]
-  rfl
-
-private theorem s95f_rho_one (ρ : SL(2, K) →* (Mm ≃ₗ[K] Mm)) (m : Mm) : ρ 1 m = m := by
-  rw [map_one]
-  rfl
-
-private theorem s95f_add_self [CharP K 2] (m : Mm) : m + m = 0 := by
-  rw [← two_smul K m, CharTwo.two_eq_zero, zero_smul]
-
 private structure s95f_Setup (ρ : SL(2, K) →* (Mm ≃ₗ[K] Mm)) (X X' : Submodule K Mm) : Prop where
   compl : IsCompl X X'
   up_mem : ∀ a : K, ∀ m, ρ (uSL a) m - m ∈ X
@@ -158,8 +132,8 @@ private theorem s95f_w_apply (S : s95f_Setup ρ X X')
   have h3 : ρ (uSL 1) E = E := S.up_fix 1 E hEX
   have h4 : ρ (lSL 1) y = y := S.lo_fix 1 y hy
   rw [← hEdef, s95f_w, s95f_rho_mul, s95f_rho_mul, h1, map_add, h4, h2, map_add, map_add, h1, h3]
-  have hyy := s95f_add_self (K := K) y
-  have hEE := s95f_add_self (K := K) E
+  have hyy := add_self_charTwo (K := K) y
+  have hEE := add_self_charTwo (K := K) E
   rw [show y + E + (E + (y + E)) = (y + y) + (E + E) + E from by abel, hyy, hEE]
   simp
 

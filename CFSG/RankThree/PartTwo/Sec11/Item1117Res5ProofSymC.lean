@@ -5,6 +5,9 @@ public import CFSG.RankThree.PartTwo.Sec11.Item1117Res5ProofSwapW
 import CFSG.RankThree.PartTwo.Sec11.Item1117ResProofSwap
 import CFSG.RankThree.PartTwo.Sec6.Item65Tools
 public import CFSG.RankThree.PartTwo.Sec11.Item118
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -70,7 +73,7 @@ theorem not_inducesOuterTheta_of_mem {x : G} {L : Subgroup G} (hx : x ∈ L) :
     ¬ Sec4.InducesOuterTheta x L := by
   rintro ⟨hxN, hout⟩
   apply hout
-  have h1 := thetaQuotMulAut_compAction_of_mem L hx
+  have h1 := AGLEmbeddingD2.Wilson.Coordinator.KF418.thetaQuot_eq_conj L hx
   have h2 : (⟨x, hxN⟩ : Subgroup.normalizer (L : Set G)) =
       ⟨x, Subgroup.le_normalizer hx⟩ := rfl
   rw [h2, h1]
@@ -105,7 +108,7 @@ theorem sec11K_eq_of_mem_closure (h : Sec11Data G A c L a R Y d x s r g) {f₀ :
     (hf₀ : f₀ ∈ Subgroup.closure ({c, a} : Set G))
     (hf₀cd : f₀ ∉ Subgroup.closure ({c, d} : Set G)) : sec11K L f₀ = sec11K L a := by
   have hca : c * a = a * c := Item1117Proof.commute_of_mem_A h h.mem_A h.a_mem
-  obtain ⟨i, j, rfl⟩ := Sec12.exists_zpow_mul_zpow_of_mem_closure_pair hca hf₀
+  obtain ⟨i, j, rfl⟩ := exists_zpow_mul_zpow_of_mem_closure_pair hca hf₀
   have ha3 : a ^ 3 = 1 := h.mem_partTwoF.1.2 a h.a_mem
   have hj : ¬ (3 : ℤ) ∣ j := by
     rintro ⟨j', rfl⟩
@@ -275,7 +278,7 @@ theorem isSylowOf_of_swap (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h113 : Item1
     have hzc : z ∈ Subgroup.centralizer ({c} : Set G) :=
       Subgroup.mem_centralizer_singleton_iff.mpr
         ((Subgroup.mem_centralizer_iff.mp hz c h.mem_A).symm)
-    rw [GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers] at hzc
+    rw [centralizer_singleton_eq_centralizer_zpowers] at hzc
     exact Subgroup.centralizer_le_normalizer _ hzc
   have hNCA : Subgroup.normalizer (Subgroup.zpowers c : Set G) ⊓
       Subgroup.normalizer (A : Set G) ≤ Subgroup.normalizer (CA : Set G) := by
@@ -311,7 +314,7 @@ theorem isSylowOf_of_swap (h45 : Sec4.Item4_5) (h97 : Sec9.Item97) (h113 : Item1
   have hgoal : Nat.card R' ≤ Nat.card T := by omega
   have hTN : T ≤ Subgroup.normalizer (Subgroup.zpowers e : Set G) := by
     refine inf_le_right.trans ?_
-    rw [GroupTheory.SteinbergBY.centralizer_singleton_eq_centralizer_zpowers]
+    rw [centralizer_singleton_eq_centralizer_zpowers]
     exact Subgroup.centralizer_le_normalizer _
   exact Item1117StepsProof.isSylowOf_of_card_le hTN (h.isPGroup_sec11P.to_le inf_le_left)
     hstd.isSylowOf hgoal
@@ -354,7 +357,7 @@ theorem pow_three_commutator_x_r_ne_one (h45 : Sec4.Item4_5) (h113 : Item113) (h
   have hRs : ∀ y ∈ R, y ∈ Subgroup.normalizer (Subgroup.zpowers s : Set G) := by
     intro y hy
     rw [← h.inf_centralizer_eq]
-    exact Item1116Proof.mem_normalizer_inf (Subgroup.le_normalizer hy)
+    exact mem_normalizer_inf_of_mem (Subgroup.le_normalizer hy)
       (Sec6.normalizer_le_normalizer_thetaQuotCentralizer L (hRL hy))
   obtain ⟨i, j, hij⟩ := Item1116Proof.exists_zpow_mul_zpow_of_mem_closure (hRs r hrR)
     h.a_mem_closure
@@ -391,7 +394,7 @@ theorem pow_three_commutator_x_r_ne_one (h45 : Sec4.Item4_5) (h113 : Item113) (h
     rw [e]
     exact Subgroup.mul_mem _ (Subgroup.mem_zpowers x) h1
   have hud : u ∈ Subgroup.zpowers d := Item1117Proof.mem_zpowers_of_pow_three_eq_one
-    (Item1117Proof.d_mem_zpowers_x h) (Item1117Proof.orderOf_d h) hux hu3
+    (Item1115Proof.d_mem_zpowers_x h) (Item1117Proof.orderOf_d h) hux hu3
   have hru : r * u = u * r :=
     Item1119Proof.commute_of_mem_zpowers_d h113 h117 h hud (Item1119Proof.R_le_P R g hrR)
   have hxu : x * u = u * x := (Item1117Proof.commute_x_of_mem_zpowers_d h hud).eq
@@ -507,17 +510,17 @@ theorem step1119SymC_of_types (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h97 : S
       · exact hgf.symm
       · exact (Item1117Proof.commute_g_a h).symm
       · exact (Item1119Proof.commute_d h113 h117 h hgP).symm
-    refine Sec10.mem_normalizer_zpowers_of_conj_mem ?_
+    refine mem_normalizer_zpowers ?_
     rw [← hgA c h.mem_A, mul_inv_cancel_right]
     exact Subgroup.mem_zpowers c
   obtain ⟨n, hn3, hgxT⟩ :=
     exists_mul_pow_mem_inf_of_not_commute h45 h113 h117 h hf₀A hf₀cd hgf₀
   have hxc : x * c = c * x :=
-    (Subgroup.mem_centralizer_singleton_iff.mp (Item1117Proof.R_le_centralizer_c h hxR))
+    (Subgroup.mem_centralizer_singleton_iff.mp (Item1119Proof.R_le_centralizer_c h hxR))
   have hwc : g * x ^ n * c ≠ c * (g * x ^ n) := by
     intro hgc
     apply h.g_not_mem
-    refine Sec10.mem_normalizer_zpowers_of_conj_mem ?_
+    refine mem_normalizer_zpowers ?_
     have e1 : g * c * g⁻¹ = (g * x ^ n) * c * (g * x ^ n)⁻¹ := by
       have := (Commute.pow_left (hxc : Commute x c) n).eq
       calc g * c * g⁻¹ = g * (x ^ n * c * (x ^ n)⁻¹) * g⁻¹ := by
@@ -529,12 +532,12 @@ theorem step1119SymC_of_types (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h97 : S
   set T := sec11P R g ⊓ Subgroup.centralizer ({f₀} : Set G) with hTdef
   have hstd₂ := Item1117StepsProof.sec11Std_swap h45 h113 h hf₀A hf₀cd hYe hKYe hstd₁ hQ
   have hKeq := sec11K_eq_of_mem_closure h hf₀ca hf₀cd
-  have hKp : Group.IsPerfect (sec11K L a) := Sec6.isPerfect_inSubgroup_perfectResidual _
+  have hKp : Group.IsPerfect (sec11K L a) := PartOne.EmbeddingFixedResidual.isPerfect_inSubgroup_perfectResidual _
   have hdK : d ∈ sec11K L a := h.toSec11Std.d_mem_sec11K h.inf_eq
   have hd1 : d ≠ 1 := (h.toSec11Std.not_mem_facts h.inf_eq h.closure_eq).2.2
   have hK1 : sec11K L a ≠ ⊥ := fun hb => hd1 (by rw [hb, Subgroup.mem_bot] at hdK; exact hdK)
   have hKa : sec11K L a ≤ Subgroup.centralizer ({a} : Set G) :=
-    (Sec6.inSubgroup_perfectResidual_le _).trans inf_le_right |>.trans' le_rfl
+    (PartOne.FieldFix.inSubgroup_perfectResidual_le_self _).trans inf_le_right |>.trans' le_rfl
   have hKK : sec11K L a ≤ sec11K Ye a :=
     Sec6.le_inSubgroup_perfectResidual_of_isPerfect hKp (le_inf (hKeq ▸ hKYe) hKa)
   obtain ⟨Ya, hYa, hKYa⟩ :=
@@ -613,7 +616,7 @@ theorem step1119SymC_of_types (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8) (h97 : S
     simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hu
     rcases hu with rfl | rfl | rfl
     · exact (Subgroup.mem_centralizer_singleton_iff.mp
-        (Item1117Proof.R_le_centralizer_c h hrR)).symm
+        (Item1119Proof.R_le_centralizer_c h hrR)).symm
     · exact hra.symm
     · exact (Item1119Proof.commute_d h113 h117 h (Item1119Proof.R_le_P R g hrR)).symm
   have hsA : s ∈ A := Subgroup.zpowers_le.mpr h.mem_A (hsc ▸ Subgroup.mem_zpowers s)

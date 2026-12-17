@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.ONan76Coord
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.IntervalCases
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -19,10 +20,6 @@ theorem two_pow_pred_add_self {n : ℕ} (hn : 1 ≤ n) :
     (2 : ZMod (2 ^ n)) ^ (n - 1) + 2 ^ (n - 1) = 0 := by
   rw [← two_mul]
   exact two_mul_two_pow_pred hn
-
-theorem neg_two_pow_pred {n : ℕ} (hn : 1 ≤ n) : -(2 : ZMod (2 ^ n)) ^ (n - 1) = 2 ^ (n - 1) := by
-  rw [neg_eq_iff_add_eq_zero]
-  exact two_pow_pred_add_self hn
 
 @[expose] def act {n : ℕ} (i e : ℕ) (p : Vec n) : Vec n := actT^[e] (actS^[i] p)
 
@@ -245,7 +242,7 @@ theorem nf_trivial_of_comm (hn : 2 ≤ n) (_q : Vec n) {i e : ℕ} (hi : i < 4) 
     (h2 : act i e ((0, 2 ^ (n - 1), 0) : Vec n) = (0, 2 ^ (n - 1), 0)) : i = 0 ∧ e = 0 := by
   have hn1 : 1 ≤ n := by omega
   have hε := two_pow_pred_ne_zero hn1 (n := n)
-  have hneg := neg_two_pow_pred hn1 (n := n)
+  have hneg := neg_two_pow_pred hn1 (m := n)
   have hsub : (0 : ZMod (2 ^ n)) - 2 ^ (n - 1) = 2 ^ (n - 1) := by rw [zero_sub, hneg]
   have hε' : (0 : ZMod (2 ^ n)) ≠ 2 ^ (n - 1) := fun h => hε h.symm
   interval_cases i <;> interval_cases e

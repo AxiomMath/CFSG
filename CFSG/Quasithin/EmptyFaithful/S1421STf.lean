@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S1421STDefs
 public import CFSG.Quasithin.EmptyFaithful.S1421Easy
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -89,9 +90,9 @@ theorem hyp111fInput_of_lemma14212 (h12 : Lemma14212) : Hyp111fInput := by
           have := M.mul_mem (M.mul_mem (M.inv_mem (hTM ht)) hx) (hTM ht)
           simpa [mul_assoc] using this
     have hTL : T ≤ Subgroup.normalizer ((S1421.l2Of T H (yOfL22 T M) : Subgroup G) : Set G) :=
-      F1.le_normalizer_sup (S1421.T_le_normalizer_y hyp) (S1421.T_le_normalizer_s2 hyp hTH)
+      A1a.le_normalizer_sup (S1421.T_le_normalizer_y hyp) (S1421.T_le_normalizer_s2 hyp hTH)
     have hTX : T ≤ Subgroup.normalizer (X : Set G) :=
-      F1.le_normalizer_sup (F1.le_normalizer_sup hTL hTS) hTKM
+      A1a.le_normalizer_sup (A1a.le_normalizer_sup hTL hTS) hTKM
     have hXM : X ≤ M := by
       have hYM := yOfL22_le T M
       have hL2 : S1421.l2Of T H (yOfL22 T M) ≤ M :=

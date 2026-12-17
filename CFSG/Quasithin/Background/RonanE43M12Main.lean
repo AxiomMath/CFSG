@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Background.RonanE43Normal
 public import CFSG.Quasithin.Background.RonanE43Central
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator.M12CoverRow
 public import CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.KernelTrivialBridge
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -15,14 +16,6 @@ open CFSG.Open CFSG.Quasithin CFSG.Quasithin.E3 CFSG.RankThree.PerfectCover
   CFSG.RankThree.PartTwo.Sec4.Census.Karpilovsky.Coordinator
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem conjNormal_mem_center {L : Subgroup G} [L.Normal] (g : G) {z : ↥L}
-    (hz : z ∈ Subgroup.center ↥L) : MulAut.conjNormal g z ∈ Subgroup.center ↥L := by
-  rw [Subgroup.mem_center_iff] at hz ⊢
-  intro w
-  obtain ⟨w', rfl⟩ := (MulAut.conjNormal g).surjective w
-  rw [← map_mul, ← map_mul, hz w']
 
 
 theorem center_eq_bot_of_M12 (hO2 : pCoreOf 2 (⊤ : Subgroup G) = ⊥) {L : Subgroup G}

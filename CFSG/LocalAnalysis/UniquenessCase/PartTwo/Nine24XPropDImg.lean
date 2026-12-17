@@ -5,6 +5,7 @@ import CFSG.GroupTheory.PCoreSurjective
 import CFSG.Adapters.LieModelSimple
 import CFSG.Adapters.LieModelOrders
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.BlockFactsThreeDvd
+import CFSG.Shared.Adapters.LieModelOrders_2
 
 public section
 
@@ -36,12 +37,6 @@ private theorem n924x_coprime_card_I9 (H : Subgroup G) :
     Subgroup.card_map_of_injective H.subtype_injective]
   exact CFSG.pPrimeCore_coprime_card
 
-private theorem n924x_three_dvd_card_isL2 {Y : Type} [Group Y] {m : ℕ} (h : IsL2 Y m) :
-    3 ∣ Nat.card Y := by
-  rw [show Nat.card Y = ordA 1 (2 ^ m) from by
-    simpa [CFSG.EvenSmallLie.CatalogOrders.lieOrd] using h.card_eq_lieOrd (by norm_num)]
-  exact CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.three_dvd_ordA (k := 1) (by norm_num)
-
 private theorem n924x_subgroupOf_I9_le_pCore {H X : Subgroup G} {m : ℕ} (hXH : X ≤ H)
     (hL2 : IsL2 (Bar2 X) m) :
     (F09.I9 H).subgroupOf X ≤ CFSG.pCore 2 ↥X := by
@@ -72,7 +67,7 @@ private theorem n924x_subgroupOf_I9_le_pCore {H X : Subgroup G} {m : ℕ} (hXH :
         Subgroup.subgroupOf_map_subtype]
       exact Subgroup.card_dvd_of_le inf_le_left
     have hcop : Nat.Coprime 3 (Nat.card (F09.I9 H)) := n924x_coprime_card_I9 H
-    have h3 : 3 ∣ Nat.card (Bar2 X) := n924x_three_dvd_card_isL2 hL2
+    have h3 : 3 ∣ Nat.card (Bar2 X) := UC22.three_dvd_card_of_isL2 hL2
     exact absurd (Nat.Coprime.coprime_dvd_right (h3.trans (h1.trans h2)) hcop) (by decide)
 
 theorem isL2_bar2_img9 {H X : Subgroup G} {m : ℕ} (hXH : X ≤ H) (hL2 : IsL2 (Bar2 X) m) :

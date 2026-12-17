@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelUInSwap
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -111,12 +112,6 @@ theorem realizable_of_single (hA : MaxElemAb p A) (F : PieceFrame f n K h p A)
     rw [hs]
     exact Finset.sum_induction _ P hadd hzero fun l _ => hsmul l _
   exact hPs
-
-theorem conj_pow_of_sq {G : Type} [Group G] {σ : G} (hσσ : σ * σ = 1) (a : G) (k : ℕ) :
-    σ * a ^ k * σ = (σ * a * σ) ^ k := by
-  have hσinv : σ⁻¹ = σ := inv_eq_of_mul_eq_one_right hσσ
-  have hc : ∀ b, σ * b * σ = MulAut.conj σ b := fun b => by rw [MulAut.conj_apply, hσinv]
-  rw [hc, hc, map_pow]
 
 end Generators
 
@@ -270,9 +265,9 @@ theorem realizable_twist (hA : MaxElemAb p A) (F : PieceFrame f n K h p A) {g : 
   refine realizable_of_single hA F (w := σu * σ₁) fun k => ?_
   rw [Equiv.Perm.one_apply, hw]
   by_cases hki : k = i
-  · rw [hki, hσiu, conj_pow_of_sq hσσ₁, hσj₁, pairTwist_apply_left]
+  · rw [hki, hσiu, tconj_pow hσσ₁, hσj₁, pairTwist_apply_left]
   · by_cases hkj : k = j
-    · rw [hkj, hσju, conj_pow_of_sq hσσ₁, hσi₁, pairTwist_apply_right u hij]
+    · rw [hkj, hσju, tconj_pow hσσ₁, hσi₁, pairTwist_apply_right u hij]
     · rw [hσku k hki hkj, hσk₁ k hki hkj, pairTwist_apply_of_ne u hki hkj, Units.val_one,
         ZMod.val_one, pow_one]
 

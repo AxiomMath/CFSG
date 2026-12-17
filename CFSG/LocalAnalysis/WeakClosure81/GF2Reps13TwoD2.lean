@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13TwoD1
 public import CFSG.GroupTheory.IndexFourQuotientKernel
 public import CFSG.Quasithin.EmptyFaithful.A38c16BlocksIndep
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -16,29 +19,6 @@ variable {W : Type} [CommGroup W] [Finite W] {t : MulAut W} {P : Subgroup (MulAu
 open CFSG.Quasithin.SzN31
 
 attribute [local irreducible] zmodMulEquivOfGenerator
-
-private theorem w16g_zpowers_eq_one_or_self {A : Type*} [Group A] {t : A} (ht : t * t = 1)
-    {b : A} (hb : b ∈ Subgroup.zpowers t) : b = 1 ∨ b = t := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
-  have h2 : t ^ (2 : ℤ) = 1 := by
-    rw [zpow_ofNat, pow_two]
-    exact ht
-  have hmod := zpow_eq_zpow_emod k h2
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left; rw [hmod, h, zpow_zero]
-  · right; rw [hmod, h, zpow_one]
-
-private theorem w16g_conj_commutator_self_inv {A : Type*} [Group A] {t a : A}
-    (htt : t * t = 1) : t * ⁅a, t⁆ * t⁻¹ = ⁅a, t⁆⁻¹ := by
-  have htinv : t⁻¹ = t := inv_eq_of_mul_eq_one_left htt
-  have h1 : t * ⁅a, t⁆ * t⁻¹ = t * a * t * a⁻¹ := by
-    rw [commutatorElement_def, htinv]
-    calc t * (a * t * a⁻¹ * t) * t = (t * a * t * a⁻¹) * (t * t) := by group
-      _ = (t * a * t * a⁻¹) * 1 := by rw [htt]
-      _ = t * a * t * a⁻¹ := mul_one _
-  have h2 : ⁅a, t⁆⁻¹ = t * a * t * a⁻¹ := by
-    rw [commutatorElement_inv, commutatorElement_def, htinv]
-  rw [h1, h2]
 
 private theorem w16g_exp_three_of_inverts_center {Q : Type} [Group Q] [Finite Q]
     (hQ : Nat.card Q = 27) (hnc : ∃ u v : Q, u * v ≠ v * u) (σ : Q →* Q)
@@ -128,7 +108,7 @@ private theorem w16g_inverts_center_quotient {W : Type} [CommGroup W] [Finite W]
   have hgen : ⁅P, Subgroup.zpowers t⁆ ≤ B := by
     rw [Subgroup.commutator_le]
     intro a ha b hb
-    rcases w16g_zpowers_eq_one_or_self htt hb with hb1 | hbt
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases htt hb with hb1 | hbt
     · rw [hb1]; simp
     · rw [hbt]
       apply Subgroup.mem_map.mpr
@@ -158,23 +138,6 @@ private theorem w16g_inverts_center_quotient {W : Type} [CommGroup W] [Finite W]
   have hφ1 : φ (QuotientGroup.mk' Z x) = 1 := hx
   rw [hφπ x] at hφ1
   rwa [← MonoidHom.mem_ker, QuotientGroup.ker_mk'] at hφ1
-
-private theorem w16g_mem_stabSub_of_mapsTo {V : Type*} [CommGroup V] [Finite V] {U : Subgroup V}
-    {x : MulAut V} (h : ∀ u ∈ U, x u ∈ U) : x ∈ stabSub U := by
-  rw [mem_stabSub]
-  have hmap : U.map x.toMonoidHom = U := by
-    refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-    · rw [Subgroup.map_le_iff_le_comap]
-      intro u hu
-      exact h u hu
-    · rw [Subgroup.card_map_of_injective (K := U) x.injective]
-  intro u
-  constructor
-  · intro hu
-    rw [← hmap] at hu
-    obtain ⟨w, hw, hwx⟩ := Subgroup.mem_map.mp hu
-    rwa [x.injective hwx] at hw
-  · exact h u
 
 private theorem w16g_shift_unique {W : Type*} [CommGroup W] [Finite W] {U : Fin 3 → Subgroup W}
     (hind : iSupIndep U) (hrk : ∀ i, rk ↥(U i) = 2) {x : MulAut W} {d e : Fin 3}
@@ -486,7 +449,7 @@ theorem w16h_central_card_le (h : Cfg132 t P) {z : MulAut W} (hzP : z ∈ P) (hz
   have hP₁_stab : ∀ i, P₁.map P.subtype ≤ stabSub (U i) := by
     intro i x hx
     obtain ⟨y, hy, rfl⟩ := Subgroup.mem_map.mp hx
-    apply w16g_mem_stabSub_of_mapsTo
+    apply RonanH163.mem_stabSub_of_forward
     intro u hu
     have hcx : c y = 0 := hy
     have h1 := hc_spec y i u hu
@@ -518,7 +481,7 @@ theorem w16h_central_card_le (h : Cfg132 t P) {z : MulAut W} (hzP : z ∈ P) (hz
     have hAutLe : ∀ i, Nat.card (MulAut ↥(U i)) ≤ 6 := fun i =>
       Nat.le_of_dvd (by norm_num) (hAut i)
     have hzpStab : ∀ i, Subgroup.zpowers z ≤ stabSub (U i) := fun i =>
-      Subgroup.zpowers_le.mpr (w16g_mem_stabSub_of_mapsTo (hzU i))
+      Subgroup.zpowers_le.mpr (RonanH163.mem_stabSub_of_forward (hzU i))
     let zP : ↥P := ⟨z, hzP⟩
     have hzP₁ : zP ∈ P₁ := by
       rw [MonoidHom.mem_ker]
@@ -867,7 +830,7 @@ theorem w16h_central_card_le (h : Cfg132 t P) {z : MulAut W} (hzP : z ∈ P) (hz
           (Subgroup.closure {x : ↥P | ∃ h : ↥P, x = h * (σ h)⁻¹}).map P.subtype := by
         rw [Subgroup.commutator_le]
         intro a ha b hb
-        rcases w16g_zpowers_eq_one_or_self htt hb with hb1 | hbt
+        rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases htt hb with hb1 | hbt
         · rw [hb1]; simp
         · rw [hbt]
           refine Subgroup.mem_map.mpr ⟨⟨_, hmem ⟨a, ha⟩⟩, ?_, rfl⟩
@@ -981,7 +944,7 @@ theorem w16h_central_extraspecial (h : Cfg132 t P)
       rw [Subgroup.commutator_le]
       intro a ha b hb
       rw [Subgroup.mem_bot]
-      rcases w16g_zpowers_eq_one_or_self htt hb with hb1 | hbt
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases htt hb with hb1 | hbt
       · rw [hb1]; simp
       · rw [hbt]
         rw [commutatorElement_eq_one_iff_mul_comm]

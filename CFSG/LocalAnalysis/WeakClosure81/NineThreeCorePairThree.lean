@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeCorePairBrThree
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeCorePairHp
 public import CFSG.LocalAnalysis.WeakClosure81.NineThreeCorePairInj
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -34,7 +35,7 @@ theorem nine3_pair_three (hc : Nine3Choice V T A K S X p g x)
   have hT₂le : T₂ ≤ conjSubgroup (nineI V K) g := E3.conjSubgroup_mono_left g hT₁le
   have hT₂leU : T₂ ≤ conjSubgroup U g := E3.conjSubgroup_mono_left g (inf_le_left : T₁ ≤ U)
   have hIabelian' : IsElemAbelian 2 (conjSubgroup (nineI V K) g) :=
-    isElemAbelian_conjSubgroup' hI.abelian g
+    Quasithin.conjSubgroup_isElemAbelian hI.abelian g
   have hT₁ : ∀ a ∈ T₁, ∀ b ∈ T₁, a * b = b * a := fun a ha b hb =>
     CFSG.Open.IsElemAbelian.comm hI.abelian (hT₁le ha) (hT₁le hb)
   have hT₁sq : ∀ a ∈ T₁, a * a = 1 := fun a ha => by

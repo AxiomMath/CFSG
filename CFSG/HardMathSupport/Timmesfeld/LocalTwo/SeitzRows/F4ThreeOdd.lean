@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Dickson.LocalTwoBalance.Cross.W2.F4FourAux.As
 public import CFSG.RankThree.Chevalley.SteinbergCAF4CyclotomicThreeSixActors
 public import CFSG.HardMathSupport.Foote.Coordinator.SplitFrame.Arith
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67D4MnSyl
+import CFSG.Shared.LieType.Chevalley.E7SupportedBruhatTorus
 
 public section
 
@@ -102,10 +103,10 @@ theorem torusRootChar_conj_eq_one_of_forall {Ω : Type} [Field Ω] (u : WeylGrou
   refine ⟨hzH, fun α hα => ?_⟩
   obtain ⟨b, hb⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hdT
   have hbi : b κ.i = 1 := by
-    rw [hb, torusRootChar_rootDiagUnit b (isRoot_single Tag.F4 κ.i), rootChar_pi_single] at h1
+    rw [hb, ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit b (isRoot_single Tag.F4 κ.i), rootChar_pi_single] at h1
     exact Units.val_eq_one.1 h1
   have hbj : b κ.j = 1 := by
-    rw [hb, torusRootChar_rootDiagUnit b (isRoot_single Tag.F4 κ.j), rootChar_pi_single] at h2
+    rw [hb, ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit b (isRoot_single Tag.F4 κ.j), rootChar_pi_single] at h2
     exact Units.val_eq_one.1 h2
   obtain ⟨a', ha''⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hzH
   have hconj : rootDiagUnit Tag.F4 b = canonicalRep (coxeterSystem Tag.F4) Ω u *
@@ -116,7 +117,7 @@ theorem torusRootChar_conj_eq_one_of_forall {Ω : Type} [Field Ω] (u : WeylGrou
   have huα : u • α ∈ parabolicRoots Tag.F4 ({κ.i, κ.j} : Set (Fin Tag.F4.rank)) := by
     rw [← hu]
     exact ⟨α, hα, rfl⟩
-  rw [ha'', torusRootChar_rootDiagUnit a' hα.1, ← hchar,
+  rw [ha'', ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit a' hα.1, ← hchar,
     rootChar_eq_one_of_mem_parabolicRoots_of_forall (J := {κ.i, κ.j}) (b := b) (fun j hj => by
       rcases hj with rfl | hj
       · exact hbi
@@ -296,10 +297,10 @@ theorem f4ThreeSixActor_odd {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2)
   obtain ⟨b, hb⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hdH
   obtain ⟨a', ha'⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup ht₀.1
   have hbi : b κ.i = 1 := by
-    rw [hb, torusRootChar_rootDiagUnit b (isRoot_single Tag.F4 κ.i), rootChar_pi_single] at hχi
+    rw [hb, ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit b (isRoot_single Tag.F4 κ.i), rootChar_pi_single] at hχi
     exact Units.val_eq_one.1 hχi
   have hbj : b κ.j = 1 := by
-    rw [hb, torusRootChar_rootDiagUnit b (isRoot_single Tag.F4 κ.j), rootChar_pi_single] at hχj
+    rw [hb, ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit b (isRoot_single Tag.F4 κ.j), rootChar_pi_single] at hχj
     exact Units.val_eq_one.1 hχj
   have hconj : rootDiagUnit Tag.F4 b = canonicalRep (coxeterSystem Tag.F4) Ω u *
       rootDiagUnit Tag.F4 a' * (canonicalRep (coxeterSystem Tag.F4) Ω u)⁻¹ := by
@@ -310,7 +311,7 @@ theorem f4ThreeSixActor_odd {ℓ f : ℕ} (hℓ : ℓ.Prime) (hℓ2 : ℓ ≠ 2)
   have huα : u • α ∈ parabolicRoots Tag.F4 ({κ.i, κ.j} : Set (Fin Tag.F4.rank)) := by
     rw [← hu]
     exact ⟨α, hα, rfl⟩
-  rw [ha', torusRootChar_rootDiagUnit a' hα.1, ← hchar,
+  rw [ha', ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit a' hα.1, ← hchar,
     rootChar_eq_one_of_mem_parabolicRoots_of_forall (J := {κ.i, κ.j}) (b := b) (fun j hj => by
       rcases hj with rfl | hj
       · exact hbi

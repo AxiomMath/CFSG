@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Dickson.Bal207.FamF42Levi
 public import CFSG.HardMathSupport.Dickson.Bal207.FamF42Glue
 public import CFSG.HardMathSupport.Solomon.LocalBalance.I1433.F4TwoMain
 import CFSG.RankThree.Chevalley.SteinbergCFEvenF4StandardParabolic
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -196,7 +197,7 @@ theorem exists_sp3_cover (S : LangSetup Tag.F4 L p₀) (hq2 : S.D.q = 2)
   · rw [MonoidHom.mem_ker] at hy
     have h1 : f (g₀ y) = 1 := congrArg Subtype.val hy
     have h2 : g₀ y ∈ Subgroup.center _ := hker (MonoidHom.mem_ker.2 h1)
-    rw [← comap_center_of_surjective (Group.isPerfect_def.1 hperf) g₀ hg₀ hg₀k]
+    rw [← StandardType.u3main_comap_center_of_surjective (Group.isPerfect_def.1 hperf) g₀ hg₀ hg₀k]
     exact h2
 
 theorem compShape_conj_F4_two {K : Type} [Field K] [Finite K] (hK : Nat.card K = 2)
@@ -263,9 +264,9 @@ theorem compShape_conj_F4_two {K : Type} [Field K] [Finite K] (hK : Nat.card K =
       have hℓp : ringChar (AlgebraicClosure K) ≠ 3 :=
         ringChar_ne_of_pow_eq_one Nat.prime_three hap h1
       have hpL : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 :=
-        natCast_ne_zero_of_ringChar_ne Nat.prime_three hℓp
+        famComp_natCast_ne_zero_of_ringChar_ne Nat.prime_three hℓp
       rcases f4_nonA_casesP Nat.prime_three (by norm_num) S hpL
-          (rootDiagUnit_pow_eq_one_of_forall hap) h1 i hnonA with
+          (Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap) h1 i hnonA with
         ⟨-, hn⟩ | ⟨v, J, hJ, hroots, hr3, -⟩
       · rw [hn18 i] at hn
         omega
@@ -287,7 +288,7 @@ theorem compShape_conj_F4_two {K : Type} [Field K] [Finite K] (hK : Nat.card K =
     have hno : ∀ L : Subgroup ↥(adjointGroup Tag.F4 K),
         ¬ CFSG.Open.IsComponentOf L (fixSubgroup (MulAut.conj x)) := fun L hL => by
       obtain ⟨i, hiq, -⟩ := hcomp L hL
-      exact not_isSolvable_of_isQuasisimple' hiq
+      exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hiq
         (isSolvable_rationalComponent_of_a2a2 S hT hap hω3 hω1 hk3 hk0 hak hA2 hq2 i)
     exact compShape_of_subsingleton _ hlayer (fun L _ hL _ => absurd hL (hno L))
       (fun L hL => absurd hL (hno L))

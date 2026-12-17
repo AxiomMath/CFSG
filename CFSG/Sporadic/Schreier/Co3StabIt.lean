@@ -1,9 +1,12 @@
 module
 
 public import CFSG.Sporadic.Schreier.Co3Sylow
-public import CFSG.Sporadic.Schreier.Co3OrbitTCheck
 public import CFSG.Certificates.Kernel.Spor.PointChainCard
 public import CFSG.Certificates.NativeSetOrbit
+import Certificates.Kernel.SporSch.Co3.StabItP
+public import CFSG.Sporadic.Schreier.Co3OrbitTCheckInputs
+public import CFSG.Sporadic.Schreier.Co3StabItInputs
+public meta import CFSG.Sporadic.Schreier.Co3StabItInputs
 
 public noncomputable section
 
@@ -22,7 +25,7 @@ theorem co3StabItArrs_size : co3StabItArrs.size = 8 := by simp [co3StabItArrs]
 theorem co3StabIt_facts :
     ChainCheckFacts 276 (co3StabItArrs.extract 0 8) co3StabItArrs co3StabItBaseArr
       (wordsArr 8 8 co3StabItDerivations) 4 :=
-  chainCheckFacts co3OrbitT_check.1
+  chainCheckFacts CertificateChecks.KernelSporSch.Co3SIC.facts.1
 
 theorem co3StabItArrays :
     ChainArrays co3StabItChain (co3StabItArrs.extract 0 8) co3StabItArrs co3StabItBaseArr
@@ -30,7 +33,7 @@ theorem co3StabItArrays :
   chainArrays_ofArrays co3StabIt_facts.strong_inv
 
 theorem co3StabIt_valid : ValidSchreier co3StabItChain :=
-  (validSchreier_of_chainOK co3StabItArrays (by norm_num) co3OrbitT_check.1).1
+  (validSchreier_of_chainOK co3StabItArrays (by norm_num) CertificateChecks.KernelSporSch.Co3SIC.facts.1).1
 
 theorem co3StabItChain_baseCount : co3StabItChain.baseCount = 7 := rfl
 
@@ -60,10 +63,10 @@ theorem co3StabItChain_original :
     rintro _ ⟨k, rfl⟩
     have hk : (k : ℕ) < co3StabItArrs.size := by rw [co3StabItArrs_size]; exact k.2
     exact mem_co3P_of_sift (rep_permOfArr (co3StabIt_facts.strong_inv k hk)).1
-      (co3OrbitT_check.2.2.1 k k.2)
+      (CertificateChecks.KernelSporSch.Co3SIC.facts.2.2.1 k k.2)
   have hcard : Nat.card co3StabItChain.originalSubgroup = 495766656000 := by
-    rw [card_originalSubgroup_of_chainOK co3StabItArrays (by norm_num) co3OrbitT_check.1,
-      co3OrbitT_check.2.1]
+    rw [card_originalSubgroup_of_chainOK co3StabItArrays (by norm_num) CertificateChecks.KernelSporSch.Co3SIC.facts.1,
+      CertificateChecks.KernelSporSch.Co3SIC.facts.2.1]
     rfl
   exact Subgroup.eq_of_le_of_card_ge hle (by rw [hcard, card_co3P])
 
@@ -74,7 +77,7 @@ theorem co3StabIt_levSize (i : ℕ) (hi : i < 7) :
   have hs : i < (rawLevels 276 co3StabItArrs co3StabItBaseArr).size := by
     simp only [rawLevels, Array.size_ofFn, hb]
     exact hi
-  rw [← co3OrbitT_check.2.1, rawOrbitSizes, ChainArrays.lev, getElem!_pos _ i hs,
+  rw [← CertificateChecks.KernelSporSch.Co3SIC.facts.2.1, rawOrbitSizes, ChainArrays.lev, getElem!_pos _ i hs,
     List.getD_eq_getElem _ _ (by simpa using hs)]
   simp
 
@@ -99,7 +102,7 @@ theorem co3StabIt_level5 {x : Fin 276}
   have hv := hA.levPts_val hF (i := 5) (by rw [co3StabItChain_baseCount]; omega) (by rw [hsz]; exact hk)
   rw [hpts] at hv
   have h0 : (ChainArrays.lev 276 co3StabItArrs co3StabItBaseArr 5).pos[(x : ℕ)]! = 0 :=
-    co3OrbitT_check.2.2.2 _ hk (by
+    CertificateChecks.KernelSporSch.Co3SIC.facts.2.2.2 _ hk (by
       change (ChainArrays.lev 276 co3StabItArrs co3StabItBaseArr 5).pts[_]! ∈ co3ItNat
       rw [← hv]
       exact hI)
@@ -115,7 +118,7 @@ theorem co3StabIt_card_level6 :
     ⟨6, by rw [co3StabItChain_baseCount]; omega⟩
   have h7 : co3StabItChain.levelSubgroup (6 + 1) = ⊥ :=
     co3StabItChain.levelSubgroup_terminal_eq_bot co3StabIt_valid
-  have ho := (validSchreier_of_chainOK co3StabItArrays (by norm_num) co3OrbitT_check.1).2
+  have ho := (validSchreier_of_chainOK co3StabItArrays (by norm_num) CertificateChecks.KernelSporSch.Co3SIC.facts.1).2
     ⟨6, by rw [co3StabItChain_baseCount]; omega⟩
   rw [co3StabItChain.orbitSize_eq_card] at ho
   rw [show (rawLevels 276 co3StabItArrs co3StabItBaseArr)[((⟨6, by decide⟩ : Fin 7) : ℕ)]!.pts.size

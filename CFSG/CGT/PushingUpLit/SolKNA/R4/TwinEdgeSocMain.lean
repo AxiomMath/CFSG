@@ -4,6 +4,9 @@ public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinEdgeSocQuot
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinEdgeDefs
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinEdgeSocCore
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.TwinEdgeSocSec
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -46,20 +49,6 @@ theorem soc_mem_normalizer_core {K D : Subgroup G} [D.Normal] {y : G}
   exact and_congr_right fun _ => ⟨fun hh => hDn.conj_mem h hh y, fun hh => by
     have := hDn.conj_mem _ hh y⁻¹
     simpa [mul_assoc] using this⟩
-
-theorem soc_mem_normalizer_map {A : Type} [Group A] (φ : G →* A) {H : Subgroup G} {y : G}
-    (hy : y ∈ Subgroup.normalizer (H : Set G)) :
-    φ y ∈ Subgroup.normalizer ((H.map φ : Subgroup A) : Set A) := by
-  rw [Subgroup.mem_normalizer_iff] at hy ⊢
-  intro h
-  constructor
-  · rintro ⟨n, hn, rfl⟩
-    exact ⟨y * n * y⁻¹, (hy n).mp hn, by simp⟩
-  · rintro ⟨m, hm, hmh⟩
-    refine ⟨y⁻¹ * m * y, ?_, ?_⟩
-    · exact (hy (y⁻¹ * m * y)).mpr (by simpa [mul_assoc] using hm)
-    · rw [map_mul, map_mul, map_inv, hmh]
-      group
 
 theorem soc_orderOf_mk {z : G} (hz : z * z = 1) (hZ : z ∉ Subgroup.center G) :
     orderOf (QuotientGroup.mk' (Subgroup.center G) z) = 2 := by
@@ -107,7 +96,7 @@ theorem F2ConfigR.false_of_socleFacts (hr : 4 ≤ r) (hc : F2ConfigR r J L L₀)
   set T₀' : Subgroup G := Subgroup.map L.subtype (T₀ : Subgroup ↥L) with hT₀def
   have hT₀ : IsSylow2In T₀' L := isSylow2In_map_sylow L T₀
   obtain ⟨S₁, hS₁⟩ := hT₀.2.1.exists_le_sylow
-  obtain ⟨g, hg⟩ := exists_conjSub_eq_of_sylow S S₁
+  obtain ⟨g, hg⟩ := AscP1Nine3.exists_conjSub_eq_sylow S S₁
   set M : Subgroup G := conjSub g⁻¹ L with hMdef
   set T : Subgroup G := conjSub g⁻¹ T₀' with hTdef
   have hTS : T ≤ (S : Subgroup G) := by
@@ -200,8 +189,8 @@ theorem F2ConfigR.false_of_socleFacts (hr : 4 ≤ r) (hc : F2ConfigR r J L L₀)
     soc_isSylow2In_commutator (hΔh.twoGroup M hMΔ) hTM
       (le_inf (Subgroup.commutator_mono hTM.1 hTM.1) (hc.soc_commutator_le_of_comm2 hF.comm2 hTM.2.1))
       inf_le_left
-  have hN₁J : ⁅J, J⁆ ⊓ D ≤ J := inf_le_left.trans (soc_commutator_le_self J)
-  have hN₂M : ⁅M, M⁆ ⊓ D ≤ M := inf_le_left.trans (soc_commutator_le_self M)
+  have hN₁J : ⁅J, J⁆ ⊓ D ≤ J := inf_le_left.trans (sd_commutator_self_le J)
+  have hN₂M : ⁅M, M⁆ ⊓ D ≤ M := inf_le_left.trans (sd_commutator_self_le M)
   have hS₁' := soc_isSylow2In_map mk (fun x hx => hmkinj hJΔ x (hN₁J hx)) hS₁
   have hS₂' := soc_isSylow2In_map mk (fun x hx => hmkinj hMΔ x (hN₂M hx)) hS₂
   have hN₁T : (⁅J, J⁆ ⊓ D).map mk ≤ socleOf L₀ := by
@@ -275,9 +264,9 @@ theorem F2ConfigR.false_of_socleFacts (hr : 4 ≤ r) (hc : F2ConfigR r J L L₀)
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ (r - 2) := hn2
   have hRinj : ∀ x ∈ ⁅R, R⁆, mk x = 1 → x = 1 := fun x hx =>
-    hmkinj hJΔ x (hR.1 (soc_commutator_le_self R hx))
+    hmkinj hJΔ x (hR.1 (sd_commutator_self_le R hx))
   have hTinj : ∀ x ∈ ⁅T, T⁆, mk x = 1 → x = 1 := fun x hx =>
-    hmkinj hMΔ x (hTM.1 (soc_commutator_le_self T hx))
+    hmkinj hMΔ x (hTM.1 (sd_commutator_self_le T hx))
   obtain ⟨u, hu, hou⟩ := soc_cyc4_apply (socleOf L₀) hF.cyc4 (Subgroup.mem_map_of_mem _ hzJL)
     (soc_orderOf_mk hzJ.sq hzJZ) hN₁T hN₂T hc₁ hc₂ hn₁ hn₂ hS₁' hS₂'
     ((soc_isCyclic_map mk hRinj).mpr (soc_isCyclic_commutator_of_quat eR))
@@ -286,8 +275,8 @@ theorem F2ConfigR.false_of_socleFacts (hr : 4 ≤ r) (hc : F2ConfigR r J L L₀)
     (by rw [soc_natCard_map mk hTinj]; exact soc_four_le_card_commutator_of_quat eT h4n)
   obtain ⟨j, hj, hju⟩ := (Subgroup.mem_inf.mp hu).1
   obtain ⟨m, hm, hmu⟩ := (Subgroup.mem_inf.mp hu).2
-  have hjR : j ∈ R := soc_commutator_le_self R hj
-  have hmT : m ∈ T := soc_commutator_le_self T hm
+  have hjR : j ∈ R := sd_commutator_self_le R hj
+  have hmT : m ∈ T := sd_commutator_self_le T hm
   have hj2 : j * j ≠ 1 := by
     intro h
     have : u ^ 2 = 1 := by rw [← hju, ← map_pow, pow_two, h, map_one]

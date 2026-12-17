@@ -4,6 +4,7 @@ public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2BigS1
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2BigS2
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2BigS5
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.LinkZ2L2Big3
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -36,7 +37,7 @@ theorem Z2SetR.actsTriv_or_actsTriv_mul_t (hs : Z2SetR r n R S t J u R₀ T₀ P
   have hTF := TightLargeHypR.typeRFam hs.large
   have hK : tightCore R ∈ CoreAssembly.conjClass (tightCore R) := ⟨1, conjSub_one _⟩
   obtain ⟨g, hg⟩ := hs.exists_conj_u
-  have hgu : g⁻¹ * u * g⁻¹⁻¹ = t := inv_conj_of_conj hg
+  have hgu : g⁻¹ * u * g⁻¹⁻¹ = t := ABGTheoremB.TotallyInverted.DataConstruction.inv_conj_of_conj hg
   have hΛtu : conjSub g (linkLayer R t) =
       linkLayerAt (CoreAssembly.conjClass (tightCore R)) J u := hs.conjSub_Λt_swap hg
   have hΛut : conjSub g⁻¹ (linkLayerAt (CoreAssembly.conjClass (tightCore R)) J u) =
@@ -71,7 +72,7 @@ theorem Z2SetR.actsTriv_or_actsTriv_mul_t (hs : Z2SetR r n R S t J u R₀ T₀ P
   have hcN : g⁻¹ * s * g⁻¹⁻¹ ∈ Subgroup.normalizer (linkLayer R t : Set Y) :=
     hs.mem_normalizer_linkLayer hct
   have hc2 : ActsTriv (linkLayer R t) (g⁻¹ * s * g⁻¹⁻¹ * (g⁻¹ * s * g⁻¹⁻¹)) := by
-    have h1 := actsTriv_conj (hT₀triv _ (hS₂T s hs₂)) g⁻¹
+    have h1 := Z2W.actsTriv_conj (hT₀triv _ (hS₂T s hs₂)) g⁻¹
     rwa [hΛut, show g⁻¹ * (s * s) * g⁻¹⁻¹ =
       g⁻¹ * s * g⁻¹⁻¹ * (g⁻¹ * s * g⁻¹⁻¹) by group] at h1
   have hcQ : ∀ q ∈ conjSub g⁻¹ R₁,
@@ -86,7 +87,7 @@ theorem Z2SetR.actsTriv_or_actsTriv_mul_t (hs : Z2SetR r n R S t J u R₀ T₀ P
     group
   rcases actsTriv_or_actsLike_of_concl hQΛ hQ2 eQ hd hcN hc2 hcQ hC with h | h
   · left
-    have h1 := actsTriv_conj h g
+    have h1 := Z2W.actsTriv_conj h g
     rwa [hΛtu, show g * (g⁻¹ * s * g⁻¹⁻¹) * g⁻¹ = s by group] at h1
   · right
     have hdΛ : g⁻¹ * t * g⁻¹⁻¹ ∈ linkLayer R t := hQΛ (conj_mem_conjSub htR₁ g⁻¹)
@@ -94,7 +95,7 @@ theorem Z2SetR.actsTriv_or_actsTriv_mul_t (hs : Z2SetR r n R S t J u R₀ T₀ P
       rw [show g⁻¹ * t * g⁻¹⁻¹ * (g⁻¹ * t * g⁻¹⁻¹) = g⁻¹ * (t * t) * g⁻¹⁻¹ by group,
         hs.t2]
       group
-    have h1 := actsTriv_conj (actsTriv_mul_of_actsLike hdΛ hdd h) g
+    have h1 := Z2W.actsTriv_conj (Z2W.actsTriv_mul_of_actsLike hdΛ hdd h) g
     rwa [hΛtu, show g * (g⁻¹ * s * g⁻¹⁻¹ * (g⁻¹ * t * g⁻¹⁻¹)) * g⁻¹ = s * t by group] at h1
 
 theorem Z2SetR.exists_conj_sup_le (hs : Z2SetR r n R S t J u R₀ T₀ P) {S₂ : Subgroup Y}
@@ -121,13 +122,13 @@ theorem Z2SetR.exists_conj_sup_le (hs : Z2SetR r n R S t J u R₀ T₀ P) {S₂ 
     obtain ⟨c, -, hcV⟩ := hs.exists_conj_le_edgeCent hV2 (hVE.trans inf_le_left)
       (hVE.trans inf_le_right)
     have hcard : Nat.card ↥V ≤ Nat.card ↥(edgeCent (P : Subgroup Y) t u) := by
-      rw [← natCard_conjSub' c V]
+      rw [← NDB.NDBG.card_conjSub c V]
       exact Subgroup.card_le_of_le hcV
     exact (Subgroup.eq_of_le_of_card_ge hAV hcard).symm
   have hB : IsSylow2In (edgeCent (P : Subgroup Y) t u ⊓ Ku) Ku :=
-    Asc77.isSylow2In_inf_of_le_normalizer hAE hKuE hKuN
+    Sec7.isSylow2In_inf_of_normal hAE hKuE hKuN
   have ht2 : IsPGroup 2 ↥(Subgroup.zpowers t) :=
-    Balance.isPGroup_zpowers_of_mul_self_eq_one hs.t2
+    RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hs.t2
   have hS₂tN : S₂ ≤ Subgroup.normalizer ((Subgroup.zpowers t : Subgroup Y) : Set Y) := by
     intro s hs₂
     rw [Subgroup.mem_normalizer_iff]
@@ -135,7 +136,7 @@ theorem Z2SetR.exists_conj_sup_le (hs : Z2SetR r n R S t J u R₀ T₀ P) {S₂ 
     obtain hst := Subgroup.mem_centralizer_singleton_iff.mp (hS₂t hs₂)
     have hc : ∀ w ∈ Subgroup.zpowers t, s * w * s⁻¹ = w := by
       rintro _ ⟨k, rfl⟩
-      exact conj_eq_of_comm ((Commute.zpow_right (show Commute s t from hst) k).eq)
+      exact conj_of_comm ((Commute.zpow_right (show Commute s t from hst) k).eq)
     constructor
     · intro hz
       rw [hc z hz]
@@ -148,13 +149,13 @@ theorem Z2SetR.exists_conj_sup_le (hs : Z2SetR r n R S t J u R₀ T₀ P) {S₂ 
           (Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.inv_mem _ (hS₂t hs₂))).eq
         obtain ⟨k, hk⟩ := hz
         rw [← hk]
-        exact conj_eq_of_comm ((Commute.zpow_right (show Commute s⁻¹ t from hst') k).eq)
+        exact conj_of_comm ((Commute.zpow_right (show Commute s⁻¹ t from hst') k).eq)
       rw [hs']
       exact hz
   have hH₀2 : IsPGroup 2 ↥((S₂ ⊔ Subgroup.zpowers t) ⊓ Ku) :=
     (hS₂2.to_sup_of_normal_right' ht2 hS₂tN).to_le inf_le_left
   obtain ⟨H₁, hH₁, hH₀H₁⟩ := IsSylow2In.exists_ge hH₀2 inf_le_right
-  obtain ⟨k, hk, hkB⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In hH₁ hB
+  obtain ⟨k, hk, hkB⟩ := Thompson.exists_conj_of_isSylow2In hH₁ hB
   have hH₀B : conjSub k ((S₂ ⊔ Subgroup.zpowers t) ⊓ Ku) ≤
       edgeCent (P : Subgroup Y) t u ⊓ Ku := by
     rw [← hkB]

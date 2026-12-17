@@ -32,7 +32,7 @@ theorem good427_of_layer_type {T : ∀ (Q : Type) [Group Q], Prop}
       L ≤ K ∨ ∀ l ∈ L, ∀ k ∈ K, l * k = k * l := by
     intro L hL
     have hLC : L ≤ C := hL.1
-    have hLq : IsQuasisimple L := isQuasisimple_of_open hL.2.2
+    have hLq : IsQuasisimple L := Quasithin.B1Red.isQuasisimple_of_open hL.2.2
     set L' : Subgroup C := L.subgroupOf C
     have hL'c : IsComponent L' :=
       (CFSG.LocalAnalysis.ComponentInitial.isComponentOf_iff_isComponent_subgroupOf hLC).1
@@ -70,7 +70,7 @@ theorem good427_of_layer_type {T : ∀ (Q : Type) [Group Q], Prop}
       infer_instance
     have : Subsingleton T' := QuotientGroup.mk'_surjective (CFSG.pCore 2 K) |>.subsingleton
     exact not_subsingleton T' inferInstance
-  have hLq : IsQuasisimple L := isQuasisimple_of_open hL.2.2
+  have hLq : IsQuasisimple L := Quasithin.B1Red.isQuasisimple_of_open hL.2.2
   set π : K →* T' := QuotientGroup.mk' (CFSG.pCore 2 K)
   set ψ : L →* T' := π.comp (Subgroup.inclusion hLK)
   have hψsn : ψ.range.IsSubnormal := by

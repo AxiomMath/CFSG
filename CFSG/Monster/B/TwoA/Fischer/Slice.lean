@@ -167,3 +167,15 @@ theorem lab_mem_sliceStab {u z : V} (hu : u ∈ Y) (hz : z ∈ Y)
 end IsFischerSlice
 
 end CFSG.Monster.B.TwoA.Fischer
+
+end
+
+namespace CFSG.Monster.B.TwoA.Fischer
+open scoped IsMulCommutative LinearAlgebra.Projectivization
+variable {S : Type*} {V : Type*} [Group S] {act : S →* Equiv.Perm V} {lab : V → S} {Y : Set V}
+
+public theorem _root_.CFSG.Monster.B.TwoA.Fischer.IsFischerSlice.lab_sq (hS : IsFischerSlice act lab Y) {u : V} (hu : u ∈ Y) : lab u ^ 2 = 1 := by
+  rw [← hS.orderOf_lab u hu]
+  exact pow_orderOf_eq_one _
+
+end CFSG.Monster.B.TwoA.Fischer

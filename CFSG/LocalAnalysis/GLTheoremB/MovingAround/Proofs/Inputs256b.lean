@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Inputs256
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.InputsSeitz2
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Claims1116d
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelSporHe7
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -76,13 +80,6 @@ section Generic
 theorem fixedSub_eq {K : Type} [Group K] (x : MulAut K) : Prop1310a5.fixedSub x = fixSubgroup x :=
   Subgroup.ext fun _ => Iff.rfl
 
-theorem alt5_noncomm : ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a := by
-  decide
-
-theorem card_alt5 : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  rfl
-
 theorem isAltType_pSimple {K : Type} [Group K] {L : Subgroup K} (h : IsAltType 5 (barOf 3 L)) :
     IsAltType 5 (PSimple 3 L) :=
   Lemma1315b.isAltType_center_quot le_rfl h
@@ -94,7 +91,7 @@ theorem not_alt5_of_subnormal_top {K : Type} [Group K] [Finite K] (hq : CFSG.Ope
   intro hY5
   obtain ⟨eL⟩ := hL5
   have hqt : CFSG.Open.IsQuasisimple ↥(⊤ : Subgroup K) :=
-    CFSG.SignalizerFunctorTheorem.TransportA.isQuasisimple_of_mulEquiv
+    RankThreeCoreUniqueness.Helpers.quasisimple_of_mulEquiv
       (Subgroup.topEquiv : ↥(⊤ : Subgroup K) ≃* K).symm hq
   rcases SporFacts.eq_or_le_center_of_isSubnormal hqt hY with rfl | hZ
   ·
@@ -104,10 +101,10 @@ theorem not_alt5_of_subnormal_top {K : Type} [Group K] [Finite K] (hq : CFSG.Ope
         Subgroup.map_bot]
     have hK60 : Nat.card K = 60 := by
       rw [← Subgroup.card_top, ← Nat.card_congr ((QuotientGroup.quotientMulEquivOfEq hct).trans
-        QuotientGroup.quotientBot).toEquiv, Nat.card_congr eY.toEquiv, card_alt5]
+        QuotientGroup.quotientBot).toEquiv, Nat.card_congr eY.toEquiv, card_alternatingGroup_fin_five]
     have hdvd : Nat.card (barOf 3 L) ∣ Nat.card L :=
       Subgroup.index_dvd_card (H := GLAPPrimeCore 3 ↥L)
-    rw [Nat.card_congr eL.toEquiv, card_alt5] at hdvd
+    rw [Nat.card_congr eL.toEquiv, card_alternatingGroup_fin_five] at hdvd
     have hLtop : L = ⊤ :=
       Subgroup.eq_top_of_le_card (H := L) (by rw [hK60]; exact Nat.le_of_dvd Nat.card_pos hdvd)
     apply hx
@@ -127,7 +124,7 @@ theorem not_alt5_of_subnormal_top {K : Type} [Group K] [Finite K] (hq : CFSG.Ope
       obtain ⟨u0, rfl⟩ := QuotientGroup.mk'_surjective (GLAPPrimeCore 3 ↥L) u
       obtain ⟨v0, rfl⟩ := QuotientGroup.mk'_surjective (GLAPPrimeCore 3 ↥L) v
       rw [← map_mul, ← map_mul, show u0 * v0 = v0 * u0 from Subtype.ext (hcomm _ u0.2 _ v0.2)]
-    obtain ⟨a, b, hab⟩ := alt5_noncomm
+    obtain ⟨a, b, hab⟩ := RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
     apply hab
     have h2 := congrArg eL (key (eL.symm a) (eL.symm b))
     simpa only [map_mul, MulEquiv.apply_symm_apply] using h2
@@ -183,7 +180,7 @@ theorem type_split (hnl : Prop1116Design.InputAltNotLie)
       · exact Or.inr (Or.inr (Or.inl ⟨f⟩))
     · exfalso
       have h168 := Prop1116Design.card_statedProj_two_seven h7
-      rw [Nat.card_congr eI.toEquiv, card_alt5] at h168
+      rw [Nat.card_congr eI.toEquiv, card_alternatingGroup_fin_five] at h168
       omega
     · omega
     · omega
@@ -241,7 +238,7 @@ theorem good2319_of_pumpup_alt5 (hnl : Prop1116Design.InputAltNotLie)
       rcases hs with rfl | rfl <;> revert hpair <;> decide
     · exfalso
       have h168 := Prop1116Design.card_statedProj_two_seven h7
-      rw [Nat.card_congr eI.toEquiv, card_alt5] at h168
+      rw [Nat.card_congr eI.toEquiv, card_alternatingGroup_fin_five] at h168
       omega
     · omega
     · omega
@@ -446,7 +443,7 @@ theorem good2319_of_pumpup_alt5_holds (hSD : InputSporDownChev3) {J : Type} [Gro
   good2319_of_pumpup_alt5 AltFacts4.inputAltNotLie_holds
     (fun r => PumpDefChar.kdChevDownQ_odd Nat.prime_three (by norm_num) r) hSD
     CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     (CFSG.HardMathSupport.Timmesfeld.Tables.Census.offPair_carrier
       CFSG.HardMathSupport.Timmesfeld.Coordinator.sporadicBMData_holds) hJ5 H hH hP
 
@@ -455,7 +452,7 @@ theorem input25_6A5NonAlt_of_residuals (hSD : InputSporDownChev3) (hGen : InputG
   input25_6A5NonAlt_of_facts AltFacts4.inputAltNotLie_holds
     (fun r => PumpDefChar.kdChevDownQ_odd Nat.prime_three (by norm_num) r) hSD
     CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group
     (CFSG.HardMathSupport.Timmesfeld.Tables.Census.offPair_carrier
       CFSG.HardMathSupport.Timmesfeld.Coordinator.sporadicBMData_holds)
     CrossCharOdd.input3_3_OddChar_holds hGen hGen5 h2
@@ -477,12 +474,12 @@ theorem inputSporDownChev3_of_rows
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hα1 : α ≠ 1 := by
     rintro rfl
-    rw [Claims1116b.fixSubgroup_one_eq_top] at hI
-    obtain ⟨f⟩ := CFSG.LocalAnalysis.GLTheoremA.chevQ_pSimple_top_equiv Nat.prime_three hnc hI
+    rw [GLTheoremA.kdc_fixSubgroup_one] at hI
+    obtain ⟨f⟩ := GLTheoremA.rtd_nonempty_pSimple_equiv_top Nat.prime_three hnc hI
     exact Claims1116c.not_isChevSimple_of_isSporType (Claims1116.isSporType_congr f.symm hs) hq hq2 hchev
   refine ⟨hα1, ?_⟩
   obtain ⟨x, rfl, hxp⟩ := CFSG.HardMathSupport.Solomon.Coordinator.exists_conj_of_pow Nat.prime_three
-    (by norm_num) (Claims1116b.center_eq_bot_of_simple hnc)
+    (by norm_num) (center_eq_bot_of_nonabelian hnc)
     (CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds S hS hnc s hs) α hα
   have hx1 : x ≠ 1 := by
     rintro rfl

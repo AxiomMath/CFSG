@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7Q22Sect
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q22TSF
 public import CFSG.ClassicalInvolution.Q3.Q3T8ThompsonD
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q2204
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -72,9 +74,9 @@ theorem exists_sylow_triple
   set Z₁ := Subgroup.zpowers u₁ with hZ₁
   set Z₂ := Subgroup.zpowers u₂ with hZ₂
   set Z₃ := Subgroup.zpowers u₃ with hZ₃
-  have p₁ : IsPGroup 2 ↥Z₁ := T7A.isPGroup_zpowers_of_orderOf_four h.hu₁.2
-  have p₂ : IsPGroup 2 ↥Z₂ := T7A.isPGroup_zpowers_of_orderOf_four h.hu₂.2
-  have p₃ : IsPGroup 2 ↥Z₃ := T7A.isPGroup_zpowers_of_orderOf_four h.hu₃.2
+  have p₁ : IsPGroup 2 ↥Z₁ := isPGroup_zpowers_of_orderOf_four h.hu₁.2
+  have p₂ : IsPGroup 2 ↥Z₂ := isPGroup_zpowers_of_orderOf_four h.hu₂.2
+  have p₃ : IsPGroup 2 ↥Z₃ := isPGroup_zpowers_of_orderOf_four h.hu₃.2
   have cm : ∀ {a b : G}, a * b = b * a → Commutes (Subgroup.zpowers a) (Subgroup.zpowers b) := by
     intro a b hab x hx y hy
     obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
@@ -343,8 +345,8 @@ theorem closure_rotate
   apply le_antisymm
   · rw [Subgroup.closure_le]
     rintro x (rfl | rfl | rfl)
-    · exact T7B.mem_closure_thd
-    · exact T7B.mem_closure_snd
+    · exact mem_closure_thd
+    · exact mem_closure_snd
     · rw [← Q3T8.Asc77.T7J.comm₁₃ h]
       exact h.mem_B_13
   · rw [Subgroup.closure_le]
@@ -540,7 +542,7 @@ theorem twinFrame_tag_of_model
       exact Subgroup.zpow_mem _ (Subgroup.mem_zpowers ε) m⟩
     have hc₀ : c₀ ∈ Subgroup.center (modelUniv tg k 3 ee Fact.out).K :=
       comap_le_center_of_normal_pGroup hQS.1 M.ψ M.ker_le_center
-        (Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one he2)
+        (isPGroup_two_zpowers_of_sq he2)
         (show M.ψ c₀ ∈ Subgroup.zpowers ε from hψc₀ ▸ Subgroup.mem_zpowers ε)
     
     obtain ⟨κ, hκc, hκeq⟩ : ∃ κ ∈ Subgroup.center (modelUniv tg k 3 ee Fact.out).K,

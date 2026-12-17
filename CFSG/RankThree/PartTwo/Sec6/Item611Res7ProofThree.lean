@@ -81,7 +81,7 @@ theorem exists_lift_invariant {L E T : Subgroup G}
       exact (hmemP ⟨x, hxL⟩).mpr ((hstab _).mp h2)
   have hESN : E ⊔ T ≤ Subgroup.normalizer (N : Set G) :=
     hETL.trans (normalizer_le_normalizer_theta L)
-  obtain ⟨hNsol, hN3⟩ := theta_solvable_and_not_dvd L
+  obtain ⟨hNsol, hN3⟩ := Item422Proof.inSubgroup_theta_solvable_coprime L
   obtain ⟨R, hRP, hR3, hRN, hcov⟩ :=
     exists_invariant_threeLift hNsol hθodd hN3 hNP hPN hP3 hE hT hET hESP hESN
   refine ⟨R, hRP.trans hPhatL, hR3, hRN, ?_⟩

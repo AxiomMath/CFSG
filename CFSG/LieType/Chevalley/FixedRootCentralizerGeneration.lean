@@ -2,6 +2,9 @@ module
 
 public import CFSG.LieType.Chevalley.OrdinaryRootCentralizerGeneration
 public import CFSG.LieType.Chevalley.GraphFixedParabolicLevi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -37,18 +40,6 @@ theorem map_conj_parabolicLevi_le_of_rootSubgroup
         Subgroup.mem_map_of_mem _ hy
       rw [hneg] at hmem
       exact rootSubgroup_single_le_parabolicLevi (Set.mem_image_of_mem δ hj) hmem
-
-theorem map_conj_inv_map_conj {G : Type*} [Group G] (H : Subgroup G) (n : G) :
-    (H.map (MulAut.conj n).toMonoidHom).map (MulAut.conj n⁻¹).toMonoidHom = H := by
-  ext x
-  simp only [Subgroup.mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨_, ⟨y, hy, rfl⟩, rfl⟩
-    have e : n⁻¹ * (n * y * n⁻¹) * n⁻¹⁻¹ = y := by group
-    rwa [e]
-  · intro hx
-    refine ⟨n * x * n⁻¹, ⟨x, hx, rfl⟩, ?_⟩
-    group
 
 theorem exists_longest_fixed_data
     (t : TwistTag) :
@@ -199,10 +190,10 @@ theorem le_iSup_centralizer_of_le_graphFixedParabolicLevi
     rw [hR w₀ _ (isRoot_neg_single t.tag i), smul_neg, hδ, neg_neg]
   have hpos' : ∀ i, (rootSubgroup t.tag k (Pi.single i 1)).map (MulAut.conj n⁻¹).toMonoidHom =
       rootSubgroup t.tag k (-Pi.single (δ i) 1) := fun i => by
-    rw [← map_conj_inv_map_conj (rootSubgroup t.tag k (-Pi.single (δ i) 1)) n, hneg, hδδ]
+    rw [← conj_conj_inv (rootSubgroup t.tag k (-Pi.single (δ i) 1)) n, hneg, hδδ]
   have hneg' : ∀ i, (rootSubgroup t.tag k (-Pi.single i 1)).map (MulAut.conj n⁻¹).toMonoidHom =
       rootSubgroup t.tag k (Pi.single (δ i) 1) := fun i => by
-    rw [← map_conj_inv_map_conj (rootSubgroup t.tag k (Pi.single (δ i) 1)) n, hpos, hδδ]
+    rw [← conj_conj_inv (rootSubgroup t.tag k (Pi.single (δ i) 1)) n, hpos, hδδ]
   set J' := (fun i => t.orbitIndex (δ i)) '' t.orbitUnion J
   have hJJ' : δ '' t.orbitUnion J = t.orbitUnion J' := image_orbitUnion_eq hcomm J
   have hJ'J : δ '' t.orbitUnion J' = t.orbitUnion J := by
@@ -256,7 +247,7 @@ theorem le_iSup_centralizer_of_le_graphFixedParabolicLevi
   have hCX : C ≤ Q ⊔ Q' := by
     have hN : C ≤ Subgroup.normalizer ((Q ⊔ Q' : Subgroup (ModGL t.tag k)) : Set (ModGL t.tag k)) :=
       hgen.trans (sup_le Subgroup.le_normalizer fun m hm =>
-        mem_normalizer_sup_of_mem (hLQ hm) (hLQ' hm))
+        mem_normalizer_sup' (hLQ hm) (hLQ' hm))
     have : ((Q ⊔ Q').subgroupOf C).Normal :=
       (Subgroup.normal_subgroupOf_iff_le_normalizer hXC).2 hN
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal ((Q ⊔ Q').subgroupOf C) with h | h
@@ -314,7 +305,7 @@ theorem fixed_root_invariant_prime_subgroup_centralizer_generation
     exact not_dvd_card_of_isPGroup hrp (hfin r)
   have hA1p : IsPGroup p (A.map (MulAut.conj g'⁻¹).toMonoidHom) :=
     (IsElementaryAbelian.isPGroup p A).map _
-  obtain ⟨y, hy, hyA⟩ := exists_conj_le_of_not_dvd_index hA1 hA1p hindex
+  obtain ⟨y, hy, hyA⟩ := EvenSmallLie.OmegaEight.Stage2.exists_conj_le_of_not_dvd hA1 hA1p hindex
   have hyC : y ∈ graphFixedRootGroup t k σ.toRingHom := graphFixedParabolic_le t k σ.toRingHom J hy
   have hxC : y * g'⁻¹ ∈ graphFixedRootGroup t k σ.toRingHom := mul_mem hyC (inv_mem hgC)
   have hmap : A.map (MulAut.conj (y * g'⁻¹)).toMonoidHom =

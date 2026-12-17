@@ -16,6 +16,9 @@ import CFSG.FeitThompson.Local.PElementNormalSubgroupPLength
 import CFSG.FeitThompson.Local.FittingOverlapPrimeCoreNoncyclic
 import CFSG.FeitThompson.Local.KappaFixedPrimeCentralizerSylowUnique
 import CFSG.FeitThompson.Foundations.NilpotentSylowNormalCharacteristic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -30,11 +33,6 @@ universe u
 
 variable {G : Type u} [Group G]
 
-theorem le_normalizer_commutator (M : Subgroup G) :
-    M ≤ normalizer ((⁅M, M⁆ : Subgroup G) : Set G) :=
-  (Subgroup.normal_subgroupOf_iff_le_normalizer (commutator_le_self M)).1
-    (by rw [← commutator_eq_subgroupOf_commutator]; infer_instance)
-
 theorem map_pComplCore_commutatorEquiv [Finite G] (p : ℕ) (M : Subgroup G) :
     (pComplCore p ↥(_root_.commutator ↥M)).map (commutatorEquiv M : _ →* _)
       = pComplCore p ↥(⁅M, M⁆ : Subgroup G) := by
@@ -48,7 +46,7 @@ theorem le_normalizer_pComplCoreIn_commutator [Finite G] (p : ℕ) (M : Subgroup
     M ≤ normalizer
       ((_root_.CFSG.FeitThompson.pComplCoreIn p (⁅M, M⁆ : Subgroup G) : Subgroup G) : Set G) := by
   rw [_root_.CFSG.FeitThompson.pComplCoreIn_eq]
-  exact le_normalizer_map_subtype_of_characteristic _ (le_normalizer_commutator M)
+  exact le_normalizer_map_subtype_of_characteristic _ (CFSG.le_normalizer_commutator_self M)
 
 theorem not_dvd_natCard_pComplCoreIn_commutator [Finite G] {p : ℕ} (hp : p.Prime)
     (M : Subgroup G) :
@@ -142,10 +140,10 @@ theorem alphaCoreIn_ne_bot_of_ne [Finite G] [IsSimpleGroup G] {p : ℕ}
   have hchar : (R.subgroupOf (⁅M, M⁆ : Subgroup G)).Characteristic :=
     characteristic_of_natCard_eq_pow_factorization hKcard
   have hMnormR : M ≤ normalizer (R : Set G) := by
-    have h1 := normalizer_le_normalizer_map_subtype (⁅M, M⁆ : Subgroup G)
+    have h1 := normalizer_le_normalizer_map_characteristic (⁅M, M⁆ : Subgroup G)
       (R.subgroupOf (⁅M, M⁆ : Subgroup G))
     rw [Subgroup.map_subgroupOf_eq_of_le hRM'] at h1
-    exact le_trans (le_normalizer_commutator M) h1
+    exact le_trans (CFSG.le_normalizer_commutator_self M) h1
   have hMTle : M ≤ T := (hMnormR.trans hNR).trans inf_le_right
   rcases lt_or_eq_of_le hMTle with h | h
   · exact hT.1 (hM.2 T h)
@@ -179,7 +177,7 @@ theorem FNI_shared_rank_two_derived_factor_and_alpha
     commutator_le_pComplCoreIn_sup hp hpodd hG.odd_natCard hG.not_isMulCommutative
       hG.isSolvable_of_ne_top hM hRM' hRcard hrank
   have hfrat : M ≤ (⁅M, M⁆ : Subgroup G) ⊔ normalizer (R : Set G) :=
-    le_sup_normalizer_of_le_normalizer hp (commutator_le_self M) (le_normalizer_commutator M)
+    le_sup_normalizer_of_le_normalizer hp (commutator_le_self M) (CFSG.le_normalizer_commutator_self M)
       hRM' (natCard_eq_pow_factorization_of_le hp hRM hRcard)
   have hMle : M ≤ D ⊔ (M ⊓ T) := by
     refine hfrat.trans (sup_le (hDR.trans (sup_le le_sup_left ?_)) (le_trans hNR le_sup_right))

@@ -7,6 +7,9 @@ public import CFSG.Certificates.Kernel.G24Wit.Sound
 public import CFSG.Quasithin.Recognition.St84.G24BorelFacts
 public import Certificates.Data.ExceptionalSL3
 public import Certificates.Kernel.G24B.RecChecks
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Certificates.Kernel.SporSch.PairJ3FaithSound
+import CFSG.Init.Core
 
 public section
 
@@ -17,32 +20,6 @@ namespace CFSG.KD.G24B
 open CFSG.Fischer CFSG.Quasithin.F112R.St84.G24M CFSG.KC.Misc.Spec CFSG.KC.F2BfsRec
 open CFSG.KC.Misc.G24 (mulF2 oneF2 wordF4 nthV nthL)
 open CFSG.Quasithin.St84.G24Ident (k1 k2 xa xb a1 b1 a2 b2 pc1 pc2)
-
-theorem andB_iff {a b : Bool} : CFSG.KLie.CT.andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> simp [CFSG.KLie.CT.andB]
-
-theorem notB_iff {a : Bool} : CFSG.KLie.CT.notB a = true ↔ a = false := by
-  cases a <;> simp [CFSG.KLie.CT.notB]
-
-theorem allN_iff' {n : ℕ} {f : ℕ → Bool} : CFSG.KLie.CT.allN n f = true ↔ ∀ i < n, f i = true := by
-  induction n with
-  | zero => exact ⟨fun _ i hi => absurd hi (Nat.not_lt_zero i), fun _ => rfl⟩
-  | succ n ih =>
-    change CFSG.KLie.CT.andB (f n) (CFSG.KLie.CT.allN n f) = true ↔ _
-    rw [andB_iff, ih]
-    constructor
-    · rintro ⟨h1, h2⟩ i hi
-      rcases Nat.lt_succ_iff_lt_or_eq.1 hi with h | rfl
-      · exact h2 i h
-      · exact h1
-    · intro h
-      exact ⟨h n (Nat.lt_succ_self n), fun i hi => h i (Nat.lt_succ_of_lt hi)⟩
-
-theorem strictB_eq' (y : ℕ) (k : ℕ → Bool) : CFSG.KC.M1F2.strictB y k = k y := by
-  cases y <;> rfl
-
-theorem beq_iff' {a b : ℕ} : Nat.beq a b = true ↔ a = b :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl a⟩
 
 @[expose] def yW (gs : List Y) (u : List ℕ) : Y := (u.map fun c => gs.getD (c / 2) 1).prod
 
@@ -122,8 +99,6 @@ theorem psi_yY (hC : ChevFacts) (i : Fin 2) (c : F4) :
 theorem ix_val (i : Fin 2) : (CFSG.Quasithin.G2U.ix i).val = i.val := by
   fin_cases i <;> rfl
 
-theorem code_one : (1 : F4).code.val = 1 := by decide
-theorem code_omega : F4.ω.code.val = 2 := by decide
 theorem code_omega2 : (F4.ω * F4.ω).code.val = 3 := by decide
 
 theorem psi_nY (hC : ChevFacts) (i : Fin 2) : psi (nY i) = pkMat 28 (bN i.val) := by
@@ -133,7 +108,7 @@ theorem psi_nY (hC : ChevFacts) (i : Fin 2) : psi (nY i) = pkMat 28 (bN i.val) :
   rfl
 
 theorem psi_hY (hC : ChevFacts) (i : Fin 2) : psi (hY i) = pkMat 28 (bH i.val) := by
-  rw [hC.hY_eq, map_mul, map_mul, map_mul, psi_xY hC, psi_yY hC, psi_nY hC, ix_val, code_omega,
+  rw [hC.hY_eq, map_mul, map_mul, map_mul, psi_xY hC, psi_yY hC, psi_nY hC, ix_val, Quasithin.F112R.St84.J2Model.code_ω,
     code_omega2]
   change _ = pkMat 28 (mulF2 28 _ (mulF2 28 _ (mulF2 28 _ _)))
   rw [pkMat_mulF2, pkMat_mulF2, pkMat_mulF2, mul_assoc, mul_assoc]
@@ -159,22 +134,22 @@ structure GensParts : Prop where
 
 theorem gensParts : GensParts := by
   have h := ch733008_gens
-  simp only [gensK, andB_iff, beq_iff'] at h
+  simp only [gensK, KC.SortTree.andB_true_iff, beq_eq_true] at h
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15⟩
 
 theorem ord3_spec {X : ℕ} (h : ord3K X = true) :
     mulF2 28 (mulF2 28 X X) X = oneF2 28 ∧ X ≠ oneF2 28 := by
-  obtain ⟨h1, h2⟩ := andB_iff.mp h
-  refine ⟨beq_iff'.mp h1, fun e => ?_⟩
-  have h3 := notB_iff.mp h2
+  obtain ⟨h1, h2⟩ := KC.SortTree.andB_true_iff.mp h
+  refine ⟨beq_eq_true.mp h1, fun e => ?_⟩
+  have h3 := KC.U45.notB45.mp h2
   rw [e, Nat.beq_refl] at h3
   exact Bool.noConfusion h3
 
 theorem ord2_spec {X : ℕ} (h : ord2K X = true) : mulF2 28 X X = oneF2 28 ∧ X ≠ oneF2 28 := by
-  obtain ⟨h1, h2⟩ := andB_iff.mp h
-  refine ⟨beq_iff'.mp h1, fun e => ?_⟩
-  have h3 := notB_iff.mp h2
+  obtain ⟨h1, h2⟩ := KC.SortTree.andB_true_iff.mp h
+  refine ⟨beq_eq_true.mp h1, fun e => ?_⟩
+  have h3 := KC.U45.notB45.mp h2
   rw [e, Nat.beq_refl] at h3
   exact Bool.noConfusion h3
 
@@ -215,7 +190,7 @@ theorem orderOf_xbY' (hC : ChevFacts) : orderOf xbY = 2 := by
 theorem commute_of_pk (hC : ChevFacts) {x y : Y} {X Z : ℕ} (hx : psi x = pkMat 28 X)
     (hy : psi y = pkMat 28 Z) (h : commK X Z = true) : Commute x y := by
   refine psi_injective hC ?_
-  rw [map_mul, map_mul, hx, hy, ← pkMat_mulF2, ← pkMat_mulF2, beq_iff'.mp h]
+  rw [map_mul, map_mul, hx, hy, ← pkMat_mulF2, ← pkMat_mulF2, beq_eq_true.mp h]
 
 theorem commute_k1Y_k2Y' (hC : ChevFacts) : Commute k1Y k2Y :=
   commute_of_pk hC (psi_agY hC _) (psi_agY hC _) gensParts.k1k2
@@ -293,8 +268,8 @@ theorem toGL_gB0' (hC : ChevFacts) (k : Fin 4) :
 
 theorem pins_spec {lb ng : ℕ} {CF : ℕ → ℕ} {ws : List (List (Fin 6 × Bool))}
     (h : pinsK lb ng CF ws = true) : ∀ j < ng, genR 28 12 lb ng CF j = blowW (ws.getD j []) := by
-  obtain ⟨-, h2⟩ := andB_iff.mp h
-  exact fun j hj => beq_iff'.mp (allN_iff'.mp h2 j hj)
+  obtain ⟨-, h2⟩ := KC.SortTree.andB_true_iff.mp h
+  exact fun j hj => beq_eq_true.mp (KC.FixBoundK.Pair.fbkP_allN.mp h2 j hj)
 
 theorem recOK_of (hC : ChevFacts) {ng lb N : ℕ} {CF : ℕ → ℕ} {S : Fin ng → Y}
     {ws : List (List (Fin 6 × Bool))} (hSw : ∀ j : Fin ng, S j = agY (ws.getD j.val []))
@@ -354,23 +329,23 @@ theorem paraParts {EQ EA : ℕ → ℕ} {GQ GA : List ℕ} {n : ℕ} {pcB aM dq 
     {nm dj : List ℕ} (h : paraK EQ EA GQ GA n pcB aM dq da nm dj = true) :
     ParaParts EQ EA GQ GA n pcB aM dq da nm dj := by
   unfold paraK at h
-  obtain ⟨h1, h⟩ := andB_iff.mp h
-  obtain ⟨h2, h⟩ := andB_iff.mp h
-  obtain ⟨h3, h⟩ := andB_iff.mp h
-  obtain ⟨h4, h5⟩ := andB_iff.mp h
-  refine ⟨fun j hj => beq_iff'.mp (allN_iff'.mp h1 j hj),
-    fun t ht => beq_iff'.mp (allN_iff'.mp h2 t ht),
-    fun x hx => beq_iff'.mp (allN_iff'.mp h3 x hx), fun s hs => ?_, fun x hx j hj => ?_⟩
-  · have e := allN_iff'.mp h4 s hs
-    rw [strictB_eq'] at e
+  obtain ⟨h1, h⟩ := KC.SortTree.andB_true_iff.mp h
+  obtain ⟨h2, h⟩ := KC.SortTree.andB_true_iff.mp h
+  obtain ⟨h3, h⟩ := KC.SortTree.andB_true_iff.mp h
+  obtain ⟨h4, h5⟩ := KC.SortTree.andB_true_iff.mp h
+  refine ⟨fun j hj => beq_eq_true.mp (KC.FixBoundK.Pair.fbkP_allN.mp h1 j hj),
+    fun t ht => beq_eq_true.mp (KC.FixBoundK.Pair.fbkP_allN.mp h2 t ht),
+    fun x hx => beq_eq_true.mp (KC.FixBoundK.Pair.fbkP_allN.mp h3 x hx), fun s hs => ?_, fun x hx j hj => ?_⟩
+  · have e := KC.FixBoundK.Pair.fbkP_allN.mp h4 s hs
+    rw [KC.SurjK.Pf.strictB_m] at e
     cases hX : Nat.beq (sortedAt 28 12 6 3 EA s) (oneF2 28)
     · rw [hX] at e
       exact Or.inr e
-    · exact Or.inl (beq_iff'.mp hX)
-  · have e := allN_iff'.mp (allN_iff'.mp h5 x hx) j hj
-    rw [strictB_eq'] at e
-    obtain ⟨e1, e2⟩ := andB_iff.mp e
-    exact ⟨Nat.le_of_ble_eq_true e1, beq_iff'.mp e2⟩
+    · exact Or.inl (beq_eq_true.mp hX)
+  · have e := KC.FixBoundK.Pair.fbkP_allN.mp (KC.FixBoundK.Pair.fbkP_allN.mp h5 x hx) j hj
+    rw [KC.SurjK.Pf.strictB_m] at e
+    obtain ⟨e1, e2⟩ := KC.SortTree.andB_true_iff.mp e
+    exact ⟨Nat.le_of_ble_eq_true e1, beq_eq_true.mp e2⟩
 
 @[expose] def gsL {m : ℕ} (S : Fin m → Y) : List Y := List.ofFn S
 
@@ -459,18 +434,18 @@ theorem psi_cY (hC : ChevFacts) (i : Fin 4) : psi (cY i) = pkMat 28 (nthV csK i.
 theorem cos_sq (i : ℕ) (hi : i < 4) : mulF2 28 (nthV csK i) (nthV csK i) = oneF2 28 := by
   have h := ch733008_cosets
   unfold cosK at h
-  exact beq_iff'.mp (allN_iff'.mp (andB_iff.mp h).1 i hi)
+  exact beq_eq_true.mp (KC.FixBoundK.Pair.fbkP_allN.mp (KC.SortTree.andB_true_iff.mp h).1 i hi)
 
 theorem cos_gap {i j : ℕ} (hij : i < j) (hj : j < 4) :
     gapK 28 12 6 10 EQ1.CF 1024 (pairPos i j) (mulF2 28 (nthV csK i) (nthV csK j)) = true := by
   have h := ch733008_cosets
   unfold cosK at h
-  obtain ⟨-, h⟩ := andB_iff.mp h
-  obtain ⟨g1, h⟩ := andB_iff.mp h
-  obtain ⟨g2, h⟩ := andB_iff.mp h
-  obtain ⟨g3, h⟩ := andB_iff.mp h
-  obtain ⟨g4, h⟩ := andB_iff.mp h
-  obtain ⟨g5, g6⟩ := andB_iff.mp h
+  obtain ⟨-, h⟩ := KC.SortTree.andB_true_iff.mp h
+  obtain ⟨g1, h⟩ := KC.SortTree.andB_true_iff.mp h
+  obtain ⟨g2, h⟩ := KC.SortTree.andB_true_iff.mp h
+  obtain ⟨g3, h⟩ := KC.SortTree.andB_true_iff.mp h
+  obtain ⟨g4, h⟩ := KC.SortTree.andB_true_iff.mp h
+  obtain ⟨g5, g6⟩ := KC.SortTree.andB_true_iff.mp h
   rcases (by omega : (i = 0 ∧ j = 1) ∨ (i = 0 ∧ j = 2) ∨ (i = 0 ∧ j = 3) ∨ (i = 1 ∧ j = 2) ∨
     (i = 1 ∧ j = 3) ∨ (i = 2 ∧ j = 3)) with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ |
     ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
@@ -721,7 +696,7 @@ theorem mem_normalizer_of_gens {Q : Subgroup Y} {S : Fin 10 → Y} (hQ : Q = Sub
     rintro _ ⟨m, rfl⟩
     rw [← hQ]
     simpa [MulAut.conj_apply] using hx m
-  refine CFSG.Walter.J1.mem_normalizer_of_conj_mem ?_
+  refine mem_normalizer_of_forall ?_
   intro z hz
   simpa [MulAut.conj_apply] using hmap ⟨z, hz, rfl⟩
 
@@ -843,5 +818,27 @@ theorem borelFacts (hC : ChevFacts) : BorelFacts where
   M2_le_normalizer_Q2 := para_normalizer hC (para2 hC)
   pCoreOf_M1 := para_pCore hC (para1 hC) (Q1_le_closure hC) hC.card_pCoreOf_M1
   pCoreOf_M2 := para_pCore hC (para2 hC) (Q2_le_closure hC) hC.card_pCoreOf_M2
+
+end CFSG.KD.G24B
+
+end
+end
+
+namespace CFSG.KD.G24B
+open CFSG.Fischer
+open CFSG.Quasithin.F112R.St84.G24M
+open CFSG.KC.Misc.Spec
+open CFSG.KC.Misc.G24 (mulF2 oneF2 wordF4 nthV nthL nthLL)
+open CFSG.Quasithin.F112R.St84
+set_option maxRecDepth 100000
+
+public theorem comm_of (_hC : ChevFacts) {w h : Y} {X H : ℕ} (hw : psi w = pkMat 28 X)
+    (hh : psi h = pkMat 28 H) (hc : w * h = h * w) : commK X H = true := by
+  have e : pkMat 28 (mulF2 28 X H) = pkMat 28 (mulF2 28 H X) := by
+    rw [pkMat_mulF2, pkMat_mulF2, ← hw, ← hh, ← map_mul, ← map_mul, hc]
+  have e2 := eq_of_pk (mulF2_lt' _ _) (mulF2_lt' _ _) e
+  unfold commK
+  rw [e2]
+  exact Nat.beq_refl _
 
 end CFSG.KD.G24B

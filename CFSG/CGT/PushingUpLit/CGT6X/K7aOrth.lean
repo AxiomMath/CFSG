@@ -3,6 +3,7 @@ module
 public import Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 public import Mathlib.Tactic.LinearCombination
 public import Mathlib.LinearAlgebra.FiniteDimensional.Basic
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -68,18 +69,13 @@ section CharTwo
 
 variable {F : Type*} [Field F] [CharP F 2]
 
-theorem eq_one_of_sq_eq_one {s : F} (h : s ^ 2 = 1) : s = 1 := by
-  have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
-  have h0 : (s - 1) ^ 2 = 0 := by linear_combination h + (1 - s) * h2
-  exact sub_eq_zero.1 ((pow_eq_zero_iff (by norm_num : (2 : ℕ) ≠ 0)).1 h0)
-
 theorem sq_add_three (a b c : F) : (a + b + c) ^ 2 = a ^ 2 + b ^ 2 + c ^ 2 := by
   have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
   linear_combination (a * b + a * c + b * c) * h2
 
 theorem row_sum_eq_one {M : Matrix (Fin 3) (Fin 3) F} (hM : M * Mᵀ = 1) (i : Fin 3) :
     M i 0 + M i 1 + M i 2 = 1 := by
-  apply eq_one_of_sq_eq_one
+  apply gmb_eq_one_of_sq_eq_one
   have h := congrFun (congrFun hM i) i
   simp only [Matrix.mul_apply, Fin.sum_univ_three, transpose_apply, Matrix.one_apply_eq] at h
   rw [sq_add_three]
@@ -87,7 +83,7 @@ theorem row_sum_eq_one {M : Matrix (Fin 3) (Fin 3) F} (hM : M * Mᵀ = 1) (i : F
 
 theorem col_sum_eq_one {M : Matrix (Fin 3) (Fin 3) F} (hM : Mᵀ * M = 1) (j : Fin 3) :
     M 0 j + M 1 j + M 2 j = 1 := by
-  apply eq_one_of_sq_eq_one
+  apply gmb_eq_one_of_sq_eq_one
   have h := congrFun (congrFun hM j) j
   simp only [Matrix.mul_apply, Fin.sum_univ_three, transpose_apply, Matrix.one_apply_eq] at h
   rw [sq_add_three]

@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.RouteD.TypeTwistedE6AdaptClass
 public import CFSG.ClassicalInvolution.Balance.Theorem5Untouched
 import CFSG.ClassicalInvolution.RouteD.TypeF4TwinP1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -20,45 +23,7 @@ variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] {Ω : Set (Subgroup G)}
 
 section Counting
 
-theorem mem_closure_insert_involution {S : Set G} {c : G} (hc : c * c = 1)
-    (hcS : ∀ s ∈ S, c * s = s * c) {x : G} (hx : x ∈ Subgroup.closure (insert c S)) :
-    x ∈ Subgroup.closure S ∨ ∃ g ∈ Subgroup.closure S, x = g * c :=
-  CFSG.ClassicalInvolution.RouteD.NonClassical.mem_closure_insert_of_involution hc hcS hx
-
 variable [Finite G]
-
-theorem card_closure_insert_eq {S : Set G} {c : G} (hc : c * c = 1)
-    (hcS : ∀ s ∈ S, c * s = s * c) (hnot : c ∉ Subgroup.closure S) :
-    Nat.card (Subgroup.closure (insert c S)) = 2 * Nat.card (Subgroup.closure S) := by
-  have hle := Balance.Theorem5.card_closure_insert_le hc hcS
-  have hFA : Subgroup.closure S ≤ Subgroup.closure (insert c S) :=
-    Subgroup.closure_mono (Set.subset_insert c S)
-  have hdvd : Nat.card (Subgroup.closure S) ∣ Nat.card (Subgroup.closure (insert c S)) :=
-    Subgroup.card_dvd_of_le hFA
-  have hne : Nat.card (Subgroup.closure (insert c S)) ≠ Nat.card (Subgroup.closure S) := by
-    intro h
-    have heq : Subgroup.closure S = Subgroup.closure (insert c S) :=
-      Subgroup.eq_of_le_of_card_ge hFA (by rw [h])
-    exact hnot (heq ▸ Subgroup.subset_closure (Set.mem_insert c S))
-  obtain ⟨k, hk⟩ := hdvd
-  have hpos : 0 < Nat.card (Subgroup.closure S) := Nat.card_pos
-  have hposA : 0 < Nat.card (Subgroup.closure (insert c S)) := Nat.card_pos
-  have hk0 : k ≠ 0 := by
-    rintro rfl
-    rw [mul_zero] at hk
-    omega
-  have hk1 : k ≠ 1 := by
-    rintro rfl
-    rw [mul_one] at hk
-    exact hne hk
-  have hk3 : k ≤ 2 := by
-    by_contra h
-    push Not at h
-    have h3 : Nat.card (Subgroup.closure S) * 3 ≤ Nat.card (Subgroup.closure S) * k :=
-      Nat.mul_le_mul_left _ h
-    omega
-  have hk2 : k = 2 := by omega
-  rw [hk, hk2, mul_comm]
 
 end Counting
 
@@ -70,7 +35,7 @@ theorem mem_center_of_map_eq (hΘ : TE6Chart c nd Θ) {s : Su (GaloisField p (2 
     (hs : Θ s = z) : s ∈ Subgroup.center (Su (GaloisField p (2 * f)) p f 6) := by
   have : Group.IsPerfect (Su (GaloisField p (2 * f)) p f 6) :=
     isPerfect_su_gen c.card_eq c.hq (by norm_num)
-  refine mem_center_of_commutator_mem_center fun y => hΘ.ker_le ?_
+  refine CFSG.mem_center_of_forall_commutator_mem_center fun y => hΘ.ker_le ?_
   rw [MonoidHom.mem_ker, map_commutatorElement, hs, commutatorElement_eq_one_iff_mul_comm]
   exact (Subgroup.mem_centralizer_singleton_iff.mp (hΘ.range_le_centralizer_z ⟨y, rfl⟩)).symm
 
@@ -80,7 +45,7 @@ theorem zEltU_mul_not_mem_center (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) :
         Subgroup.center (Su (GaloisField p (2 * f)) p f 6) := by
   intro hz
   obtain ⟨u, hu⟩ := exists_scalar_of_mem_center
-    (isUnitaryInvolution_unitaryInvolution (p := p) (f := f) (card_galoisField_two_mul_eq hq))
+    (isUnitaryInvolution_unitaryInvolution (p := p) (f := f) (card_K hq))
     (by norm_num : 3 ≤ 6) hz
   have e1 := congrFun (congrFun hu 0) 0
   have e2 := congrFun (congrFun hu 4) 4
@@ -99,7 +64,7 @@ theorem zEltU_mul_not_mem_center (hp2 : p ≠ 2) (hq : 5 ≤ p ^ f) :
       simp only [nodePair, natPair, Finset.mem_insert, Finset.mem_singleton, Fin.ext_iff]
       omega
     simp only [h1, h2]
-  have h2 : (2 : GaloisField p (2 * f)) ≠ 0 := two_ne_zero_of_charP_ne_two hp2
+  have h2 : (2 : GaloisField p (2 * f)) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP hp2
   have := (hm 0).symm.trans (e1.trans e2.symm |>.trans (hm 4))
   simp at this
   apply h2
@@ -111,25 +76,13 @@ section Triple
 
 variable [Finite G]
 
-omit [Finite G] in
-theorem eq_one_or_eq_of_mem_closure_singleton {c x : G} (hc : c * c = 1)
-    (hx : x ∈ Subgroup.closure ({c} : Set G)) : x = 1 ∨ x = c := by
-  rw [← insert_empty_eq] at hx
-  rcases mem_closure_insert_involution hc (S := ∅) (fun s hs => absurd hs (Set.notMem_empty s))
-    hx with h | ⟨g, hg, rfl⟩
-  · rw [Subgroup.closure_empty] at h
-    exact Or.inl (Subgroup.mem_bot.mp h)
-  · rw [Subgroup.closure_empty] at hg
-    rw [Subgroup.mem_bot.mp hg, one_mul]
-    exact Or.inr rfl
-
 theorem card_closure_nodes (c : UCtx p f 5 Ω K z) (nd : UNodes c) :
     Nat.card (Subgroup.closure ({z, nd.w 0, nd.w 2} : Set G)) = 8 := by
   classical
   obtain ⟨Θ, hΘ⟩ := c.exists_te6Chart nd
-  have hz2 : z * z = 1 := DeltaClosure.sq_eq_one c.hz
-  have hw0 : nd.w 0 * nd.w 0 = 1 := DeltaClosure.sq_eq_one (nd.isCl 0 (by norm_num))
-  have hw2 : nd.w 2 * nd.w 2 = 1 := DeltaClosure.sq_eq_one (nd.isCl 2 (by norm_num))
+  have hz2 : z * z = 1 := mul_self_of_isClassicalMember c.hz
+  have hw0 : nd.w 0 * nd.w 0 = 1 := mul_self_of_isClassicalMember (nd.isCl 0 (by norm_num))
+  have hw2 : nd.w 2 * nd.w 2 = 1 := mul_self_of_isClassicalMember (nd.isCl 2 (by norm_num))
   have hzw0 : z * nd.w 0 = nd.w 0 * z := (nd.wz 0 (by norm_num)).symm
   have hzw2 : z * nd.w 2 = nd.w 2 * z := (nd.wz 2 (by norm_num)).symm
   have hw02 : nd.w 0 * nd.w 2 = nd.w 2 * nd.w 0 := nd.wcomm 0 (by norm_num) 2 (by norm_num)
@@ -167,7 +120,7 @@ theorem card_closure_nodes (c : UCtx p f 5 Ω K z) (nd : UNodes c) :
         rw [map_mul, hΘ0, hΘ2, hg, h1]))⟩
   have hN1 : nd.w 0 ∉ Subgroup.closure ({nd.w 2} : Set G) := by
     intro h
-    rcases eq_one_or_eq_of_mem_closure_singleton hw2 h with h1 | h1
+    rcases eq_one_or_eq_of_mem_closure_involution hw2 h with h1 | h1
     · exact hne0 h1
     · refine (hnc 1 ?_).1 rfl
       rw [map_mul, hΘ0, hΘ2, ← h1, hw0]
@@ -177,27 +130,27 @@ theorem card_closure_nodes (c : UCtx p f 5 Ω K z) (nd : UNodes c) :
       intro s hs
       rw [Set.mem_singleton_iff.mp hs]
       exact hw02) h with h1 | ⟨g, hg, hzg⟩
-    · rcases eq_one_or_eq_of_mem_closure_singleton hw2 h1 with h2 | h2
+    · rcases eq_one_or_eq_of_mem_closure_involution hw2 h1 with h2 | h2
       · exact hz1 h2
       · exact zEltU_not_mem_center c.card_eq c.h2 (by norm_num : 3 ≤ 5 + 1)
           (nodePair 5 2 (by norm_num)) (mem_center_of_map_eq hΘ (hΘ2.trans h2.symm))
-    · rcases eq_one_or_eq_of_mem_closure_singleton hw2 hg with h2 | h2
+    · rcases eq_one_or_eq_of_mem_closure_involution hw2 hg with h2 | h2
       · rw [h2, one_mul] at hzg
         exact zEltU_not_mem_center c.card_eq c.h2 (by norm_num : 3 ≤ 5 + 1)
           (nodePair 5 0 (by norm_num)) (mem_center_of_map_eq hΘ (hΘ0.trans hzg.symm))
       · rw [h2] at hzg
         exact (hnc z (by rw [map_mul, hΘ0, hΘ2, hw02]; exact hzg.symm)).2 rfl
   have c1 : Nat.card (Subgroup.closure ({nd.w 2} : Set G)) = 2 := by
-    have h := card_closure_insert_eq (S := (∅ : Set G)) hw2
+    have h := card_closure_insert_of_involution (S := (∅ : Set G)) hw2
       (fun s hs => absurd hs (Set.notMem_empty s))
       (by rw [Subgroup.closure_empty, Subgroup.mem_bot]; exact hne2)
     rwa [insert_empty_eq, Subgroup.closure_empty, Subgroup.card_bot, mul_one] at h
   have c2 : Nat.card (Subgroup.closure (insert (nd.w 0) ({nd.w 2} : Set G))) = 4 := by
-    rw [card_closure_insert_eq hw0 (S := ({nd.w 2} : Set G)) (by
+    rw [card_closure_insert_of_involution hw0 (S := ({nd.w 2} : Set G)) (by
       intro s hs
       rw [Set.mem_singleton_iff.mp hs]
       exact hw02) hN1, c1]
-  rw [card_closure_insert_eq hz2 (S := insert (nd.w 0) ({nd.w 2} : Set G)) (by
+  rw [card_closure_insert_of_involution hz2 (S := insert (nd.w 0) ({nd.w 2} : Set G)) (by
     rintro s (rfl | hs)
     · exact hzw0
     · rw [Set.mem_singleton_iff.mp hs]
@@ -241,9 +194,9 @@ theorem nodes_range (c : UCtx p f 5 Ω K z) (nd : UNodes c) :
 omit [Finite G] in
 theorem nodes_elemAbelian (c : UCtx p f 5 Ω K z) (nd : UNodes c) :
     IsElemAbelian 2 (Subgroup.closure ({z, nd.w 0, nd.w 2} : Set G)) := by
-  have hz2 : z * z = 1 := DeltaClosure.sq_eq_one c.hz
-  have hw0 : nd.w 0 * nd.w 0 = 1 := DeltaClosure.sq_eq_one (nd.isCl 0 (by norm_num))
-  have hw2 : nd.w 2 * nd.w 2 = 1 := DeltaClosure.sq_eq_one (nd.isCl 2 (by norm_num))
+  have hz2 : z * z = 1 := mul_self_of_isClassicalMember c.hz
+  have hw0 : nd.w 0 * nd.w 0 = 1 := mul_self_of_isClassicalMember (nd.isCl 0 (by norm_num))
+  have hw2 : nd.w 2 * nd.w 2 = 1 := mul_self_of_isClassicalMember (nd.isCl 2 (by norm_num))
   have hzw0 : z * nd.w 0 = nd.w 0 * z := (nd.wz 0 (by norm_num)).symm
   have hzw2 : z * nd.w 2 = nd.w 2 * z := (nd.wz 2 (by norm_num)).symm
   have hw02 : nd.w 0 * nd.w 2 = nd.w 2 * nd.w 0 := nd.wcomm 0 (by norm_num) 2 (by norm_num)
@@ -290,13 +243,13 @@ theorem localOddCentral_mul_of_alphaCore [IsSimpleGroup G] (hnab : ∃ a b : G, 
   have hx1 : z * nd.w 0 ≠ 1 := by
     intro h1
     have hzw : z = nd.w 0 := by
-      have h2 : nd.w 0 * nd.w 0 = 1 := DeltaClosure.sq_eq_one (nd.isCl 0 (by norm_num))
+      have h2 : nd.w 0 * nd.w 0 = 1 := mul_self_of_isClassicalMember (nd.isCl 0 (by norm_num))
       calc z = z * (nd.w 0 * nd.w 0) := by rw [h2, mul_one]
         _ = (z * nd.w 0) * nd.w 0 := by rw [mul_assoc]
         _ = nd.w 0 := by rw [h1, one_mul]
     have hle := card_closure_pair_le_four (a := nd.w 0) (b := nd.w 2)
-      (DeltaClosure.sq_eq_one (nd.isCl 0 (by norm_num)))
-      (DeltaClosure.sq_eq_one (nd.isCl 2 (by norm_num)))
+      (mul_self_of_isClassicalMember (nd.isCl 0 (by norm_num)))
+      (mul_self_of_isClassicalMember (nd.isCl 2 (by norm_num)))
       (nd.wcomm 0 (by norm_num) 2 (by norm_num))
     have h8 := card_closure_nodes c nd
     have hset : ({z, nd.w 0, nd.w 2} : Set G) = {nd.w 0, nd.w 2} := by

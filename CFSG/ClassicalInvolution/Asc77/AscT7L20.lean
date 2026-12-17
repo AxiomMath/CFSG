@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT7L19
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15RSpStd
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15RSpAlg
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -15,7 +16,7 @@ open CFSG.ClassicalInvolution.ModelFacts.Orth15.InnerSp
 open CFSG.ClassicalInvolution.ModelFacts.Orth15.InnerL4 (r0 coe_r0)
 open CFSG.ClassicalInvolution.Models.SymplecticPairs
 open CFSG.LieType.Steinberg (sl2Upper sl2Lower)
-open CFSG.LieType.Steinberg.Sp (blockMat coe_sl2Upper coe_sl2Lower mem_closure_sl2)
+open CFSG.LieType.Steinberg.Sp (blockMat mem_closure_sl2)
 open scoped MatrixGroups
 
 namespace T7L
@@ -88,10 +89,10 @@ theorem shortBlock_upper_eq (h2 : (2 : F) ≠ 0) (c : F) :
     apply inv_eq_of_mul_eq_one_right
     apply Subtype.ext
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [coe_sl2Upper, Matrix.mul_apply, Fin.sum_univ_two]
+    fin_cases i <;> fin_cases j <;> simp [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Upper', Matrix.mul_apply, Fin.sum_univ_two]
   rw [eq_v4 x, map_mul, ← Matrix.mulVec_mulVec, mat_tv_mulVec, mat_tv_mulVec, mat_shortBlock_v4,
     hinv]
-  simp only [spForm_add_right, spForm_smul_right', spForm_v4, coe_sl2Upper]
+  simp only [spForm_add_right, spForm_smul_right', spForm_v4, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Upper']
   funext r
   rcases r with r | r <;> fin_cases r <;> simp [v4] <;> (field_simp; ring)
 
@@ -105,10 +106,10 @@ theorem shortBlock_lower_eq (h2 : (2 : F) ≠ 0) (c : F) :
     apply inv_eq_of_mul_eq_one_right
     apply Subtype.ext
     ext i j
-    fin_cases i <;> fin_cases j <;> simp [coe_sl2Lower, Matrix.mul_apply, Fin.sum_univ_two]
+    fin_cases i <;> fin_cases j <;> simp [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Lower', Matrix.mul_apply, Fin.sum_univ_two]
   rw [eq_v4 x, map_mul, ← Matrix.mulVec_mulVec, mat_tv_mulVec, mat_tv_mulVec, mat_shortBlock_v4,
     hinv]
-  simp only [spForm_add_right, spForm_smul_right', spForm_v4, coe_sl2Lower]
+  simp only [spForm_add_right, spForm_smul_right', spForm_v4, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Lower']
   funext r
   rcases r with r | r <;> fin_cases r <;> simp [v4] <;> (field_simp; ring)
 
@@ -146,10 +147,10 @@ theorem top_le_x0_sup_t0 (h2 : (2 : F) ≠ 0) :
     set g : StatedSp 2 F := blk F (sl2Lower (-σ)) (sl2Lower σ) with hgdef
     have hgv : mat 2 F g *ᵥ v = v4 1 1 (-σ) σ := by
       rw [hgdef, hv, mat_blk_v4]
-      simp [coe_sl2Lower]
+      simp [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Lower']
     have hgw : mat 2 F g *ᵥ w = w := by
       rw [hgdef, hw, mat_blk_v4]
-      simp [coe_sl2Lower]
+      simp [CFSG.HardMathSupport.Solomon.Coordinator.LieComp.TriA2.coe_sl2Lower']
     have hgH : g ∈ H := hblk _ _
     have hmem := H.mul_mem (H.mul_mem (H.mul_mem hgH (hA κ)) (H.inv_mem hgH))
       (H.inv_mem (hA κ))

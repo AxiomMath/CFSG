@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartOne.KE.CoreInner
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -79,7 +82,7 @@ theorem coreV_conj_mem {B : Subgroup (MulAut C)}
 theorem coreV_solvable (hp : p.Prime) (hC : Subgroup.center C = ⊥) (B : Subgroup (MulAut C))
     (x : C) : Group.IsSolvable (coreV p B x) := by
   have hinj : Function.Injective (MulAut.conj : C →* MulAut C) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   have := coreR_solvable hp B x
   let f : coreV p B x →* coreR p B x :=
     ((MulAut.conj : C →* MulAut C).comp (coreV p B x).subtype).codRestrict (coreR p B x)
@@ -91,7 +94,7 @@ theorem coreV_solvable (hp : p.Prime) (hC : Subgroup.center C = ⊥) (B : Subgro
 theorem coreV_card (hp : p.Prime) (hC : Subgroup.center C = ⊥) (B : Subgroup (MulAut C))
     (x : C) : ¬ p ∣ Nat.card (coreV p B x) := by
   have hinj : Function.Injective (MulAut.conj : C →* MulAut C) :=
-    conj_injective_of_center_eq_bot hC
+    conj_injective_of_center_bot hC
   intro h
   let f : coreV p B x →* coreR p B x :=
     ((MulAut.conj : C →* MulAut C).comp (coreV p B x).subtype).codRestrict (coreR p B x)
@@ -128,7 +131,7 @@ theorem eta_mul_inv_mem_coreV (hC : Subgroup.center C = ⊥)
   rw [Subgroup.mem_comap]
   have h1 : (MulAut.conj (η d * d⁻¹) : MulAut C) =
       η * (MulAut.conj d * η⁻¹ * (MulAut.conj d)⁻¹) := by
-    rw [map_mul, map_inv, ← aut_mul_conj_mul_inv]
+    rw [map_mul, map_inv, ← Fischer.mul_conj_mul_inv]
     simp only [mul_assoc]
   rw [h1]
   exact mul_mem hη (coreR_conj_mem (conj_mem_coreM hB hd) (inv_mem hη))

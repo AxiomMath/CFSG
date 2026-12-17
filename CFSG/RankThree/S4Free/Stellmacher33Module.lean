@@ -5,6 +5,9 @@ public import CFSG.RankThree.S4Free.StellmacherW
 import CFSG.RankThree.S4Free.StellmacherL24
 import TauCeti.Algebra.Group.Coprime
 public import CFSG.RankThree.S4Free.StellmacherOffender
+import CFSG.Mathlib.Algebra.Star.SelfAdjoint
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.RankThree.S4Free.Basic
 
 public section
 
@@ -82,7 +85,7 @@ theorem commutator_pResidual_eq [Finite K] {V₀ : Subgroup K} [V₀.Normal]
   have hVV₀ : V ≤ V₀ := commutator_le_left _ _
   have hRk : R ≤ kerMod V₀ V' := by
     refine pResidual_le (fun x => ?_)
-    obtain ⟨k, hk⟩ := exists_pow_mem_pResidual 2 x
+    obtain ⟨k, hk⟩ := G6.exists_pow_mem_pResidual 2 x
     refine ⟨k + 1, fun v hv => ?_⟩
     set y := x ^ 2 ^ k with hy
     have ha : y * v * y⁻¹ * v⁻¹ ∈ V := by
@@ -114,23 +117,6 @@ theorem eq_bot_of_commutator_eq_self [Finite K] {p : ℕ} [Fact p.Prime] {V Q : 
       calc V = ⁅V, Q⁆ := h.symm
         _ ≤ ⁅(V ⊔ Q).lowerCentralSeries k, V ⊔ Q⁆ := commutator_mono ih le_sup_right
   exact le_bot_iff.1 (hn ▸ hle n)
-
-theorem exists_conj_mem_of_pow [Finite K] (P : Sylow 2 K) {t : K} {k : ℕ} (ht : t ^ 2 ^ k = 1) :
-    ∃ h : K, h * t * h⁻¹ ∈ (P : Subgroup K) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hz : IsPGroup 2 (zpowers t) := by
-    rintro ⟨g, hg⟩
-    obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hg
-    refine ⟨k, Subtype.ext ?_⟩
-    change (t ^ j) ^ 2 ^ k = 1
-    rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ht, one_zpow]
-  obtain ⟨Q, hQ⟩ := hz.exists_le_sylow
-  obtain ⟨h, hh⟩ := MulAction.exists_smul_eq K Q P
-  refine ⟨h, ?_⟩
-  rw [← hh, Sylow.coe_subgroup_smul]
-  have := Subgroup.smul_mem_pointwise_smul t (MulAut.conj h) (Q : Subgroup K)
-    (hQ (mem_zpowers t))
-  simpa [MulAut.smul_def] using this
 
 @[expose] def ThmA (𝒦 : HostClass) : Prop :=
   ∀ (V : Type u) [CommGroup V] [Finite V], (∀ v : V, v ^ 2 = 1) →
@@ -266,7 +252,7 @@ theorem sq_relIndex_le_of_thmA {𝒦 : HostClass} (hThmA : ThmA.{u} 𝒦) {K : T
       intro hle
       apply hRC
       refine pResidual_le (fun x => ?_)
-      obtain ⟨k₁, hk₁⟩ := exists_pow_mem_pResidual 2 x
+      obtain ⟨k₁, hk₁⟩ := G6.exists_pow_mem_pResidual 2 x
       obtain ⟨k₂, hk₂⟩ := hN2 ⟨ρ.rangeRestrict (x ^ 2 ^ k₁), hle hk₁⟩
       refine ⟨k₁ + k₂, (hker' _).mp ?_⟩
       rw [pow_add, pow_mul, map_pow]

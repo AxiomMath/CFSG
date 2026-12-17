@@ -131,7 +131,7 @@ public theorem lemma115_fixedPoints_card_le_two_of_inverted
       constructor
       · have hx0Stab : x0 ∈ MulAction.stabilizer X alpha :=
           MulAction.mem_stabilizer_iff.mpr hx0Alpha
-        simpa [D, alpha, baseCoset_stabilizer] using hx0Stab
+        simpa [D, alpha, MulAction.stabilizer_quotient] using hx0Stab
       · have hx0Stab : x0 ∈ MulAction.stabilizer X beta :=
           MulAction.mem_stabilizer_iff.mpr hx0Beta
         simpa [D, beta, conjugateCoset_stabilizer, ht.inv_eq_self] using hx0Stab
@@ -144,7 +144,7 @@ public theorem lemma115_fixedPoints_card_le_two_of_inverted
             _ = alpha := hsBeta
         have hstStab : s * t ∈ MulAction.stabilizer X alpha :=
           MulAction.mem_stabilizer_iff.mpr hstAlpha
-        simpa [D, alpha, baseCoset_stabilizer] using hstStab
+        simpa [D, alpha, MulAction.stabilizer_quotient] using hstStab
       · have hstBeta : (s * t) • beta = beta := by
           calc
             (s * t) • beta = s • (t • beta) := by rw [mul_smul]
@@ -231,7 +231,7 @@ public theorem lemma115_fixedPoints_eq_empty_of_commuting_prime
   by_contra hne
   have hnonempty :
       (fixedPointsOfSubgroup X Omega (Subgroup.zpowers x)).Nonempty :=
-    Set.nonempty_iff_ne_empty.mpr hne
+    Set.ne_empty_iff_nonempty.mp hne
   let FixedX := {omega : Omega //
     omega ∈ fixedPointsOfSubgroup X Omega (Subgroup.zpowers x)}
   let omega0 : FixedX := ⟨hnonempty.choose, hnonempty.choose_spec⟩

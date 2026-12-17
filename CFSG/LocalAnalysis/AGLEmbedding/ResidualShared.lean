@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.ResidualTools
 import CFSG.LocalAnalysis.AGLEmbedding.WeakBlockStructure
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 

@@ -26,7 +26,7 @@ theorem quot_fixed (S : Subgroup Gx) (hS2 : IsPGroup 2 S) (X : Submodule (ZMod 2
     rw [finrank_Vx] at h1
     omega
   have hcard : 2 ∣ Nat.card (Vx ⧸ X) := by
-    rw [card_eq_two_pow]; exact dvd_pow_self 2 (by omega)
+    rw [HardMathSupport.U4FF.ClassFinal.natCard_eq_two_pow_finrank_base]; exact dvd_pow_self 2 (by omega)
   obtain ⟨q, hq0, hqfix⟩ := fixed_point_ne hS2 (0 : Vx ⧸ X) (fun h => by
     change quotHom S X hN h 0 = 0; rw [map_zero]) hcard
   obtain ⟨v, rfl⟩ := Submodule.Quotient.mk_surjective X q
@@ -307,7 +307,7 @@ theorem fixSub_ne_bot (S : Subgroup Gx) (hS2 : IsPGroup 2 S) : fixSub S ≠ ⊥ 
   intro h0
   let : MulAction S Vx := actV S
   have hfp := fixed_point_ne hS2 (0 : Vx) (fun h => map_zero (rho (h : Gx))) (show 2 ∣ Nat.card Vx by
-    rw [card_eq_two_pow, finrank_Vx]; norm_num)
+    rw [HardMathSupport.U4FF.ClassFinal.natCard_eq_two_pow_finrank_base, finrank_Vx]; norm_num)
   obtain ⟨a, ha0, hafix⟩ := hfp
   have haX : a ∈ fixSub S := mem_fixSub.2 (fun g hg => hafix ⟨g, hg⟩)
   rw [h0, Submodule.mem_bot] at haX

@@ -3,6 +3,9 @@ module
 public import CFSG.Milestones.ASVolI.F4N.L23b
 import all CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4Reductions
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Milestones.ASVolI.F4Native
 
 public section
 
@@ -17,20 +20,6 @@ theorem burnsideF4n_mem_stabPath_smul {α : RankTwoAmalgam.{0}} {Y : Type} [Grou
   show (∀ i, i ≤ n → x • (g • q) i = (g • q) i) ↔ (∀ i, i ≤ n → (g⁻¹ * x * g) • q i = q i)
   refine forall_congr' fun i => imp_congr_right fun _ => ?_
   rw [GPath.smul_apply, mul_smul, mul_smul, inv_smul_eq_iff]
-
-theorem burnsideF4n_mem_zpowers_conj {G : Type*} [Group G] (g s x : G) :
-    x ∈ Subgroup.zpowers (g * s * g⁻¹) ↔ g⁻¹ * x * g ∈ Subgroup.zpowers s := by
-  simp only [Subgroup.mem_zpowers_iff]
-  constructor
-  · rintro ⟨k, rfl⟩
-    exact ⟨k, by rw [conj_zpow]; group⟩
-  · rintro ⟨k, hk⟩
-    exact ⟨k, by rw [conj_zpow, hk]; group⟩
-
-theorem burnsideF4n_orderOf_conj_mul {G : Type*} [Group G] (g a b : G) :
-    orderOf (g * a * g⁻¹ * (g * b * g⁻¹)) = orderOf (a * b) := by
-  rw [show g * a * g⁻¹ * (g * b * g⁻¹) = g * (a * b) * g⁻¹ by group]
-  exact (SemiconjBy.orderOf_eq g (by simp [SemiconjBy, mul_assoc])).symm
 
 theorem burnsideF4n_N1set_tits_conj {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y]
     (c : α.Completion Y) {cc y : c.Γ} {g s : c.G0} (hgx : g • c.xv = c.xv)
@@ -49,7 +38,7 @@ theorem burnsideF4n_N1set_tits_conj {α : RankTwoAmalgam.{0}} {Y : Type} [Group 
     rw [GPath.smul_apply, GPath.smul_apply, GPath.dist_smul (connected_graph c)]
     exact hqg
   · ext x
-    rw [burnsideF4n_mem_stabPath_smul, hqs, burnsideF4n_mem_zpowers_conj]
+    rw [burnsideF4n_mem_stabPath_smul, hqs, mem_zpowers_conj_iff]
 
 theorem burnsideF4n_cyc2_conj {α : RankTwoAmalgam.{0}} {Y : Type} [Group Y]
     (c : α.Completion Y) {y : c.Γ} {g t : c.G0} (hgx : g • c.xv = c.xv)
@@ -109,7 +98,7 @@ theorem burnsideF4n_Qx_fix {E : Type} [Group E] [Finite E] {p : ℕ} (hp : p.Pri
     (hP : IsLieParabolics p (⊤ : Subgroup E) (⊤ ⊓ (M₁ ⊓ M₂)) (⊤ ⊓ M₁) (⊤ ⊓ M₂)) {Y : Type}
     [Group Y] (c : Cpl M₁ M₂ Y) {g : c.G0} (hg : g ∈ Qu p ⊤ c c.xv) :
     g • c.xv = c.xv ∧ ∀ w ∈ CosetGeom.nbrs c.xv, g • w = w := by
-  have hQ := burnsideF4b_QNormalized p (inferInstance : (⊤ : Subgroup E).Normal) c
+  have hQ := burnsideF4k_QNormalized p (inferInstance : (⊤ : Subgroup E).Normal) c
   have hQx : Qu p ⊤ c c.xv = Qx p ⊤ c := Qvert_baseVert hQ false
   rw [hQx] at hg
   refine ⟨?_, fun w hw => ?_⟩
@@ -125,7 +114,7 @@ theorem burnsideF4n_Ql_fix {E : Type} [Group E] [Finite E] {p : ℕ} (hp : p.Pri
     (hP : IsLieParabolics p (⊤ : Subgroup E) (⊤ ⊓ (M₁ ⊓ M₂)) (⊤ ⊓ M₁) (⊤ ⊓ M₂)) {Y : Type}
     [Group Y] (c : Cpl M₁ M₂ Y) {g : c.G0} (hg : g ∈ Qu p ⊤ c c.lv) :
     g • c.lv = c.lv ∧ ∀ w ∈ CosetGeom.nbrs c.lv, g • w = w := by
-  have hQ := burnsideF4b_QNormalized p (inferInstance : (⊤ : Subgroup E).Normal) c
+  have hQ := burnsideF4k_QNormalized p (inferInstance : (⊤ : Subgroup E).Normal) c
   have hQl : Qu p ⊤ c c.lv = Ql p ⊤ c := Qvert_baseVert hQ true
   rw [hQl] at hg
   refine ⟨?_, fun w hw => ?_⟩
@@ -143,7 +132,7 @@ theorem burnsideF4n_Qc_fix {E : Type} [Group E] [Finite E] {p : ℕ} (hp : p.Pri
     (hg : g ∈ Qu p ⊤ c (f1 (c := c) a₀ • c.lv)) :
     g • (f1 (c := c) a₀ • c.lv) = f1 (c := c) a₀ • c.lv ∧
       ∀ w ∈ CosetGeom.nbrs (f1 (c := c) a₀ • c.lv), g • w = w := by
-  have hQ := burnsideF4b_QNormalized p (inferInstance : (⊤ : Subgroup E).Normal) c
+  have hQ := burnsideF4k_QNormalized p (inferInstance : (⊤ : Subgroup E).Normal) c
   have h1 : Qu p ⊤ c (f1 (c := c) a₀ • c.lv) = conjSub (f1 (c := c) a₀) (Qu p ⊤ c c.lv) :=
     Qvert_smul hQ _ _
   rw [h1, mem_conjSub] at hg
@@ -185,7 +174,7 @@ theorem burnsideF4n_fiber_tits {E : Type} [Group E] [Finite E] {p : ℕ} (hp : p
         rw [ite_eq_left rfl] at h2 ⊢
         exact burnsideF4n_cyc2_conj ρ hgx hgl (hgΓl y hy) h2
       · show orderOf (g * st.1 * g⁻¹ * (g * st.2 * g⁻¹)) = _
-        rw [burnsideF4n_orderOf_conj_mul]
+        rw [orderOf_conj_pair]
         exact hst.2.2)
     (fun g hg => Subgroup.inv_mem _ hg) (fun s hs s' hs' => htr s hs s' hs') hs₀
   rw [h3, h1] at key
@@ -223,7 +212,7 @@ theorem burnsideF4n_fiber_g2d {E : Type} [Group E] [Finite E] {p : ℕ} (hp : p.
         rw [ite_eq_right (by decide)] at h2 ⊢
         exact burnsideF4n_cyc2_conj ρ hgx hgl (hgΓl y hy) h2
       · show orderOf (g * st.1 * g⁻¹ * (g * st.2 * g⁻¹)) = _
-        rw [burnsideF4n_orderOf_conj_mul]
+        rw [orderOf_conj_pair]
         exact hst.2.2)
     (fun g hg => Subgroup.inv_mem _ hg) (fun s hs s' hs' => htr s hs s' hs') hs₀
   rw [h3, h1] at key
@@ -513,7 +502,7 @@ theorem burnsideF4n_F423_four
         Amalgam.Completion.IsEquivalent β.toCompletion β₁.toCompletion ∨
           Amalgam.Completion.IsEquivalent β.toCompletion β₂.toCompletion := by
   have hι := incl_faithful M₁ M₂
-  have hF := burnsideF4n_facts46All h46
+  have hF := burnsideF4k_facts46All h46
   have hιs : (incl M₁ M₂).IsSmall κ.m := burnsideF4b_IotaSmall_of hF h45 κ p f E Gp M₁ M₂ hyp
   by_cases hex : ∃ (Y₂ : Type) (_ : Group Y₂) (ρ₂ : Cpl M₁ M₂ Y₂), ρ₂.IsFaithful ∧
       ρ₂.IsSmall κ.m ∧

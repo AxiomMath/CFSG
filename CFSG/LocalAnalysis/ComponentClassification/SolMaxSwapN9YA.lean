@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxCaseTwoW1
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSwapN9A
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -22,7 +23,7 @@ private def ya_c₃ : alternatingGroup (Fin 5) :=
 private theorem ya_g₀_sq : ya_g₀ * ya_g₀ = 1 := by decide
 
 private theorem ya_g₀_supp :
-    ((ya_g₀ : alternatingGroup (Fin 5)) : Perm (Fin 5)).support.card = 4 := by
+    ((ya_g₀ : alternatingGroup (Fin 5)) : Perm (Fin 5)).supportFinset.card = 4 := by
   decide
 
 private theorem ya_g₀_c₃ : ya_g₀ * ya_c₃ ≠ ya_c₃ * ya_g₀ := by decide
@@ -43,22 +44,11 @@ private theorem ya_alt5_eq_one_of_mem_center {z : alternatingGroup (Fin 5)}
     obtain ⟨a, b, hab⟩ := hne
     exact hab (hall a b)
 
-private theorem ya_odd_orderOf_of_mem {K : Subgroup X} (hK : Odd (Nat.card K)) {x : X}
-    (hx : x ∈ K) : Odd (orderOf x) := by
-  have h := orderOf_dvd_natCard (⟨x, hx⟩ : K)
-  rw [Subgroup.orderOf_mk] at h
-  exact hK.of_dvd_nat h
-
-private theorem ya_odd_card_core [Finite X] (R : Subgroup X) :
-    Odd (Nat.card ((pPrimeCore 2 ↥R).map R.subtype)) := by
-  rw [Subgroup.card_map_of_injective R.subtype_injective]
-  exact Nat.coprime_two_left.mp pPrimeCore_coprime_card
-
 private theorem ya_false_of_involution_mem_core [Finite X] {R : Subgroup X} {a : X}
     (ha : a ∈ (pPrimeCore 2 ↥R).map R.subtype) (ha2 : a * a = 1) (ha1 : a ≠ 1) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have h2 : orderOf a = 2 := orderOf_eq_prime (by rw [sq]; exact ha2) ha1
-  have h3 := ya_odd_orderOf_of_mem (ya_odd_card_core R) ha
+  have h3 := odd_orderOf_of_odd_card (ya_odd_card_core R) ha
   rw [h2] at h3
   exact absurd h3 (by decide)
 
@@ -75,7 +65,7 @@ private theorem ya_mem_core_of_mem_coreActionKernel [Finite X] {V R : Subgroup X
       have h1 := (UnbalancedLayer.mem_coreActionKernel.mp ha).2 (v : X) (hRV v.2)
       have h2 : (v : X)⁻¹ * a⁻¹ * (v : X) * a ∈ R :=
         mul_mem (mul_mem (mul_mem (inv_mem v.2) (inv_mem haR)) v.2) haR
-      obtain ⟨y, hy, hyv⟩ := inf_pPrimeCore_le hRV ⟨h2, h1⟩
+      obtain ⟨y, hy, hyv⟩ := GSThmB.inf_oddCore_le hRV ⟨h2, h1⟩
       have hyv' : (y : X) = (v : X)⁻¹ * a⁻¹ * (v : X) * a := hyv
       have h3 : (⟨a, haR⟩ * v)⁻¹ * (v * ⟨a, haR⟩) = y := by
         apply Subtype.ext
@@ -135,10 +125,6 @@ private theorem ya_mem_core_of_theta_eq_one {M : Subgroup X} {m : ℕ}
   rw [QuotientGroup.eq_one_iff] at h1
   exact ⟨g, h1, rfl⟩
 
-private theorem ya_fixA_le (M : Subgroup X) (e₀ r : X) : fixA M e₀ r ≤ M :=
-  ((GSLit.fixedLayer_le_inf _ (zpowers r)).trans inf_le_left).trans
-    ((GSLit.fixedLayer_le_inf M (zpowers e₀)).trans inf_le_left)
-
 end Helpers
 
 section MSide
@@ -152,7 +138,7 @@ private theorem ya_exists_involution_fixA (hs : Setting t J 9 e E D M)
     {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* alternatingGroup (Fin 9)}
     {ρ : ↥(normalizer (M : Set X)) →* Perm (Fin 9)} (hρ : IsPermAction θ ρ) :
     ∃ (S : Finset (Fin 9)) (σ : Perm (Fin 9)) (a : X) (haA : a ∈ fixA M e₀ r),
-      4 < S.card ∧ σ * σ = 1 ∧ σ.support.card = 4 ∧ σ.support ⊆ S ∧ a * a = 1 ∧
+      4 < S.card ∧ σ * σ = 1 ∧ σ.supportFinset.card = 4 ∧ σ.supportFinset ⊆ S ∧ a * a = 1 ∧
       ρ ⟨a, le_normalizer (ya_fixA_le M e₀ r haA)⟩ = σ ∧
       ∀ b : alternatingGroup (Fin 9), (∀ ω ∉ S, (b : Perm (Fin 9)) ω = ω) →
         ∃ (x : X) (hx : x ∈ fixA M e₀ r),
@@ -166,8 +152,8 @@ private theorem ya_exists_involution_fixA (hs : Setting t J 9 e E D M)
   have he₀J : e₀ ∈ J := S.le hd.e₀E
   have he₀N : e₀ ∈ normalizer (M : Set X) := hJN he₀J
   have he₀2 : e₀ * e₀ = 1 := by rw [← sq]; exact (card_sq_of_klein S.klein).2 e₀ hd.e₀E
-  have he₀4 : (ρ ⟨e₀, he₀N⟩).support.card = 4 := by
-    rw [hπ e₀ he₀J he₀N, Perm.card_support_conj]
+  have he₀4 : (ρ ⟨e₀, he₀N⟩).supportFinset.card = 4 := by
+    rw [hπ e₀ he₀J he₀N, Perm.card_supportFinset_conj]
     exact S.card_support_coreImage_E hd.e₀E hd.e₀1
   obtain ⟨hAle, hApc, ⟨χA⟩⟩ :=
     fixedLayer_facts_of_perm hs.le hs.pc hρ he₀N he₀2 he₀4.le (by omega)
@@ -185,7 +171,7 @@ private theorem ya_exists_involution_fixA (hs : Setting t J 9 e E D M)
   have hre₀ : r ∈ centralizer ({e₀} : Set X) := mem_centralizer_singleton_iff.mpr hd.re₀
   have hrA : r ∈ normalizer (A : Set X) := by
     refine GSLit.mem_normalizer_fixedLayer hrK.1 (centralizer_le_normalizer _ ?_)
-    rw [centralizer_zpowers_eq' e₀]
+    rw [centralizer_zpowers' e₀]
     exact hre₀
   have hrKA : r ∈ UnbalancedLayer.coreActionKernel A := mem_coreActionKernel_of_le hAM hrK hrA
   have hr2 : orderOf r = 2 := orderOf_eq_prime (by rw [sq]; exact hd.r2) hd.r1
@@ -194,7 +180,7 @@ private theorem ya_exists_involution_fixA (hs : Setting t J 9 e E D M)
   have hArA : fixA M e₀ r ≤ A := (GSLit.fixedLayer_le_inf A (zpowers r)).trans inf_le_left
   have hArM : fixA M e₀ r ≤ M := hArA.trans hAM
   obtain ⟨Φ, hΦ⟩ := exists_fixedLayer_coreQuot_equiv hAq (zpowers_le.mpr hrKA) hR2
-  have hcardA : Fintype.card ↥((ρ ⟨e₀, he₀N⟩).supportᶜ : Finset (Fin 9)) = 9 - 4 := by
+  have hcardA : Fintype.card ↥((ρ ⟨e₀, he₀N⟩).supportFinsetᶜ : Finset (Fin 9)) = 9 - 4 := by
     rw [Fintype.card_coe, Finset.card_compl, Fintype.card_fin, he₀4]
   obtain ⟨τM, hτM, ψM, hψM⟩ := exists_image_equiv_of_component (M := M) (Je := A) (by omega)
     (by omega) (by omega) θ hρ (hAM.trans le_normalizer) hAres hcardA χA
@@ -226,13 +212,13 @@ private theorem ya_exists_involution_fixA (hs : Setting t J 9 e E D M)
   have hσ2 : σ * σ = 1 := by
     have h := congrArg (fun z : fixAlt τM => ((z : alternatingGroup (Fin 9)) : Perm (Fin 9))) hψ2
     simpa using h
-  have hσ4 : σ.support.card = 4 := by
+  have hσ4 : σ.supportFinset.card = 4 := by
     have h := card_support_of_le_fixAlt_five (r := 9) (k := 9 - 4) (by omega) (by omega) hτM
       (le_refl (fixAlt τM)) (β := Fin 5) (by simp) ψ5 ya_g₀
     rw [ya_g₀_supp] at h
     exact h
-  have hσS : σ.support ⊆ τM.supportᶜ := mem_fixAlt.mp (ψ5 ya_g₀).2
-  have hS5 : 4 < (τM.supportᶜ).card := by
+  have hσS : σ.supportFinset ⊆ τM.supportFinsetᶜ := mem_fixAlt.mp (ψ5 ya_g₀).2
+  have hS5 : 4 < (τM.supportFinsetᶜ).card := by
     rw [Finset.card_compl, Fintype.card_fin]
     omega
   have hker : ∀ g ∈ fixA M e₀ r, g ∈ UnbalancedLayer.coreActionKernel M → Odd (orderOf g) := by
@@ -243,18 +229,18 @@ private theorem ya_exists_involution_fixA (hs : Setting t J 9 e E D M)
       apply Subtype.ext
       rw [← h2]
       exact h1
-    exact ya_odd_orderOf_of_mem (ya_odd_card_core M) (ya_mem_core_of_theta_eq_one h3)
+    exact odd_orderOf_of_odd_card (ya_odd_card_core M) (ya_mem_core_of_theta_eq_one h3)
   have hρx₀ : ρ ⟨x₀, le_normalizer (hArM hx₀A)⟩ = σ := by
     rw [hρ.apply_of_mem (by omega) ⟨x₀, hArM hx₀A⟩, hx₀]
   obtain ⟨k, -, hkk, hρk⟩ := hρ.exists_pow_involution (H := fixA M e₀ r)
     (hArM.trans le_normalizer) hker hx₀A (by rw [hρx₀]; exact hσ2)
-  refine ⟨τM.supportᶜ, σ, x₀ ^ k, pow_mem hx₀A k, hS5, hσ2, hσ4, hσS, hkk, hρk.trans hρx₀, ?_⟩
+  refine ⟨τM.supportFinsetᶜ, σ, x₀ ^ k, pow_mem hx₀A k, hS5, hσ2, hσ4, hσS, hkk, hρk.trans hρx₀, ?_⟩
   intro b hb
   have hbF : b ∈ fixAlt τM := by
     rw [mem_fixAlt]
     intro ω hω
     by_contra hωF
-    exact (Perm.mem_support.mp hω) (hb ω hωF)
+    exact (Perm.mem_supportFinset_iff.mp hω) (hb ω hωF)
   obtain ⟨g, hg⟩ := ψ5.surjective ⟨b, hbF⟩
   obtain ⟨x, hx, hxg⟩ := hlift g
   refine ⟨x, hx, ?_⟩
@@ -287,7 +273,7 @@ theorem Setting.exists_a9_action (hs : Setting t J n e E D M) (hn : n = 9)
   have ha1 : a ≠ 1 := by
     rintro rfl
     have h1 : σ = 1 := by rw [← hρa]; exact map_one ρ
-    rw [h1, Perm.support_one, Finset.card_empty] at hσ4
+    rw [h1, Perm.supportFinset_one, Finset.card_empty] at hσ4
     exact absurd hσ4 (by decide)
   have ha2' : orderOf a = 2 := orderOf_eq_prime (by rw [sq]; exact ha2) ha1
   have haP : IsPGroup 2 (zpowers a) :=
@@ -337,21 +323,21 @@ theorem Setting.exists_a9_action (hs : Setting t J n e E D M) (hn : n = 9)
         ?_ ?_
       · intro b hb
         obtain ⟨x, hx, hxb⟩ := hlift b hb
-        exact ⟨⟨x, mem_sup_left hx⟩, by rw [hφ]; exact hxb⟩
+        exact ⟨⟨x, Subgroup.mem_sup_left hx⟩, by rw [hφ]; exact hxb⟩
       · intro b hb
         have hbσ : (b : Perm (Fin 9)) * ρ ⟨a, haN⟩ = ρ ⟨a, haN⟩ * b := by rw [hρa]; exact hb
         have hbr : (b : Perm (Fin 9)) * ρ ⟨r, hrN⟩ = ρ ⟨r, hrN⟩ * b := by
           rw [hρr, mul_one, one_mul]
         obtain ⟨x, hxa, hxr, hxb⟩ :=
           hρ.exists_lift_of_two_two haN haP hrN hd.r2 har hbσ hbr
-        have hxG : (x : X) ∈ G := mem_sup_right ⟨⟨x.2, hxa⟩, hxr⟩
+        have hxG : (x : X) ∈ G := Subgroup.mem_sup_right ⟨⟨x.2, hxa⟩, hxr⟩
         exact ⟨⟨x, hxG⟩, by rw [hφ]; exact hxb⟩
     exact MonoidHom.range_eq_top.mp htop
   refine ⟨G, hGN, φ, hsurj, ?_⟩
   intro g hgK
   set K₁ := UnbalancedLayer.coreActionKernel N₁ with hK₁def
   have hnorm : ∀ y ∈ normalizer (N₁ : Set X), ∀ z ∈ K₁, y * z * y⁻¹ ∈ K₁ := fun y hy z hz =>
-    (mem_normalizer_iff.mp (mem_normalizer_coreActionKernel hy) z).mp hz
+    (mem_normalizer_iff.mp (FooteLit.mem_normalizer_coreActionKernel hy) z).mp hz
   have hKn : (K₁.subgroupOf G).Normal := ⟨fun k hk g => hnorm g (hGN g.2) k hk⟩
   have hTn : ((K₁.subgroupOf G).map φ).Normal := hKn.map φ hsurj
   have : IsSimpleGroup (alternatingGroup (Fin 9)) := alternatingGroup.isSimpleGroup (by simp)
@@ -360,7 +346,7 @@ theorem Setting.exists_a9_action (hs : Setting t J n e E D M) (hn : n = 9)
     rw [hT] at h1
     exact Subgroup.mem_bot.mp h1
   · exfalso
-    have haG : a ∈ G := mem_sup_left haA
+    have haG : a ∈ G := Subgroup.mem_sup_left haA
     have h1 : φ ⟨a, haG⟩ ∈ (K₁.subgroupOf G).map φ := by rw [hT]; exact Subgroup.mem_top _
     obtain ⟨g', hg'K, hg'⟩ := h1
     set o : ↥G := (⟨a, haG⟩ : ↥G)⁻¹ * g' with hodef
@@ -372,7 +358,7 @@ theorem Setting.exists_a9_action (hs : Setting t J n e E D M) (hn : n = 9)
       rw [hodef]
       simp
     exact haK (ya_mem_of_mul_odd ha2 (hnorm a (hGN haG) _ hg'K) hg'K hogo
-      (ya_odd_orderOf_of_mem (ya_odd_card_core M) hoO))
+      (odd_orderOf_of_odd_card (ya_odd_card_core M) hoO))
 
 end Exotic
 

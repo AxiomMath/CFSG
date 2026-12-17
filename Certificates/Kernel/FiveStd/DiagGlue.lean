@@ -5,6 +5,8 @@ public import Certificates.Kernel.FiveStd.Diag2
 public import CFSG.Certificates.Kernel.FiveStdKKKSound
 public import CFSG.Certificates.Kernel.FiveStdKDiag2Sound
 public import CFSG.GH74.GLS.LU.Local.FiveStdMat8
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -126,11 +128,6 @@ structure NoInvFacts (r : E) (B : List E) : Prop where
   hcen : ∀ b, validE b = true → (mulE b r = mulE r b ↔ b ∈ B)
   hB : ∀ b ∈ B, mulE b b = oneE → b = oneE ∨ b = zE
 
-theorem fact5 : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-
-theorem hF5 : Nat.card (ZMod 5) = 5 := by
-  rw [Nat.card_eq_fintype_card, ZMod.card]
-
 theorem cb_valid (k : Nat) (hk : k < 5) : ∀ j < CM.getD k 0, validK (f20 (CB.getD k 0) j) = true :=
   fun j hj => (cPt_spec ((clsOK_spec (clsF_eq k ▸ cls_ok k hk)).2.2.2.2.1 j hj)).1
 
@@ -142,7 +139,7 @@ theorem cm01 : CM.getD 0 0 = 100 ∧ CM.getD 1 0 = 100 ∧ CM.getD 2 0 = 600 := 
 theorem rep_facts (k : Nat) (hk : k < 2) :
     RepFacts (decE (RP.getD k 0)) (decL (f20 (if k = 0 then A0 else A1)) 25)
       (decL (f20 (CB.getD k 0)) 100) (decE (IV.getD k 0)) := by
-  have : Fact (Nat.Prime 5) := fact5
+  have : Fact (Nat.Prime 5) := CFSG.instFactPrimeFive
   have hM := Mat.model_ιF (F := ZMod 5)
   obtain ⟨hr, -, -, hcen, -, hv0, hinv⟩ := cls_glue k (by omega)
   have hcm : CM.getD k 0 = 100 := by
@@ -178,8 +175,8 @@ theorem noinv_facts : NoInvFacts (decE (RP.getD 2 0)) (decL (f20 (CB.getD 2 0)) 
   exact ⟨hr, hcen, noInv_sound diag2 hcb⟩
 
 theorem z_central {x : E} (hx : validE x = true) : mulE x zE = mulE zE x := by
-  have : Fact (Nat.Prime 5) := fact5
-  let st := fiveStdSetting (F := ZMod 5) hF5
+  have : Fact (Nat.Prime 5) := CFSG.instFactPrimeFive
+  let st := fiveStdSetting (F := ZMod 5) CFSG.card_zmod_five
   have hmem := Subgroup.mem_centralizer_singleton_iff.1 (st.ι_mem_C hx)
   have hz : validE zE = true := by decide +kernel
   apply st.model.inj _ _ (st.model.valid_mul _ _ hx hz) (st.model.valid_mul _ _ hz hx)
@@ -188,7 +185,7 @@ theorem z_central {x : E} (hx : validE x = true) : mulE x zE = mulE zE x := by
   | exact hmem
 
 theorem cj_z {c : E} (hc : validE c = true) : conjE c zE = zE := by
-  have : Fact (Nat.Prime 5) := fact5
+  have : Fact (Nat.Prime 5) := CFSG.instFactPrimeFive
   have hM := Mat.model_ιF (F := ZMod 5)
   have hz : validE zE = true := by decide +kernel
   apply hM.inj _ _ (hM.valid_conjE hc hz) hz
@@ -206,8 +203,8 @@ theorem x0_mem : 29501 ∈ K1c := by decide +kernel
 theorem t0_valid : validK 409405 = true := by decide +kernel
 
 theorem s_of_normK1 {v : E} (hv : validE v = true) (hn : normK1 v = true) : v.s = false := by
-  have : Fact (Nat.Prime 5) := fact5
-  let st := fiveStdSetting (F := ZMod 5) hF5
+  have : Fact (Nat.Prime 5) := CFSG.instFactPrimeFive
+  let st := fiveStdSetting (F := ZMod 5) CFSG.card_zmod_five
   have hM : Model st.ι := st.model
   cases hs : v.s
   · rfl

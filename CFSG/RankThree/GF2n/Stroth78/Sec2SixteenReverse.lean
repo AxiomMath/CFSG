@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Stroth78.Sec2SixteenNormalizer
 public import CFSG.RankThree.GF2n.Stroth78.Sec2FourLower
 public import CFSG.RankThree.GF2n.Stroth78.Sec2QaIndex
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

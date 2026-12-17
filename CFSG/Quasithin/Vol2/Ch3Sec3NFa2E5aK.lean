@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2E6
 public import CFSG.Quasithin.Vol2.Ch3Sec3NFa2P9b
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -21,7 +23,7 @@ theorem A2Cfg.E5a_of_comm_comm (h36 : A36ForSQTK) (c : A2Cfg G T M L D H K q)
   obtain ⟨hVe, hLV, hTV, -, -, -, -⟩ := L3321.setting_facts c.nf.hyp c.TL
   have hYV : oTwoUpper H ≤ Subgroup.normalizer (vPlus L T : Set G) :=
     (oTwoUpper_le H).trans (c.nf.HLT.trans (sup_le hLV hTV))
-  have hXV : ⁅a2V L T, oTwoUpper H⁆ ≤ a2V L T := commutator_le_left_of_le_normalizer' hYV
+  have hXV : ⁅a2V L T, oTwoUpper H⁆ ≤ a2V L T := comm_le_of_le_normalizer hYV
   have hZV : a2Z T ≤ a2V L T := le_conjClosure _ _
   have hVZ : ∀ v ∈ a2V L T, v ∈ Subgroup.centralizer (a2Z T : Set G) := fun v hv => by
     rw [Subgroup.mem_centralizer_iff]

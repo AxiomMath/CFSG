@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.No5Arith
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.ChevQ
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.L3Char
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -29,7 +31,7 @@ theorem no5_alt {Y : Type} [Group Y] [Finite Y] (hY : IsSimpleGroup Y)
     kdAltDown_holds n 5 hn Nat.prime_five (by norm_num) _ hα5 hα1 _ hI'
   have hm5' : 5 ≤ m := le_trans (le_max_left 5 5) hm5
   have hc1 : Nat.card (PSimple 5 (J.map e.toMonoidHom)) = m.factorial / 2 := by
-    rw [Nat.card_congr eA.toEquiv, YS08.L3Char.card_alt m (by omega)]
+    rw [Nat.card_congr eA.toEquiv, Quasithin.Vol2.Ch10.SecA.card_alt m (by omega)]
   have hc2 : Nat.card (PSimple 5 J) = Nat.card (PSimple 5 (J.map e.toMonoidHom)) :=
     Nat.card_congr eP.toEquiv
   exact factorial_half_ne_co1 hm5' (by rw [← hc1, ← hc2, hcard])

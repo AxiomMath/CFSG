@@ -9,7 +9,6 @@ public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
 public import CFSG.Assembly.QuasithinDefs
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.AGLEmbedding.CaseThreeChevTwo
 public import CFSG.LocalAnalysis.AGLEmbedding.J3MSideDefs
@@ -34,7 +33,6 @@ import CFSG.ClassicalGroups.Symplectic.Simple
 import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Lin2.InA3Five
 import CFSG.LocalAnalysis.SectionRank.SporadicCover
-import CFSG.Permutation.AlternatingAutomorphism
 import CFSG.Quasithin.Background.A1cTransfer
 import CFSG.RankThree.PartTwo.KFacts.AutKindsUnique
 import CFSG.RankThree.PartTwo.Sec12.Notation
@@ -45,6 +43,10 @@ import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltPerm
 import CFSG.RankThree.PartTwo.Sec8.Statements
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 
@@ -60,7 +62,7 @@ theorem exists_elemAbelian_nine_projSp {K : Type} [Field K] [Finite K] [CharP K 
   refine ⟨(CFSG.RankThree.PartTwo.Sec4.Item434SmallTwoIII.sp4E9 K).map
     (CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag.proj 2 K),
     CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 _ _ hab, ?_⟩
-  rw [Subgroup.card_map_of_injective CFSG.RankThree.PartTwo.KFacts.proj_injective_of_charTwo,
+  rw [Subgroup.card_map_of_injective Quasithin.Sp4.proj_injective,
     hcard]
 
 theorem stmtSp48Target : StmtSp48Target := by

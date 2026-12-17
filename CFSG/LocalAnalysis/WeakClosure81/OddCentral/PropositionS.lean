@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.OddCentral.SectionImage
 public import CFSG.CGT.T75H.Bender
 public import CFSG.LocalAnalysis.WeakClosure81.OddCentral.Frame
 public import CFSG.LocalAnalysis.WeakClosure81.OddCentral.MinimalCounterexample
+import CFSG.Shared.Open.FusionDefs
 public section
 namespace CFSG.LocalAnalysis.WeakClosure81.OddCentral
 open CFSG.Quasithin CFSG.Open Subgroup
@@ -82,17 +83,6 @@ instance secCent_normal (A B : Subgroup Y) [hA : A.Normal] [hB : B.Normal] :
 
 @[expose] def secSet (O A B : Subgroup Y) : Set Y :=
   {r | r ∈ O ∧ ∀ a ∈ A, r * a * r⁻¹ * a⁻¹ ∈ B}
-
-theorem odd_card_fusionOddCore (H : Type) [Group H] [Finite H] :
-    Odd (Nat.card (fusionOddCore H)) := by
-  have e : fusionOddCore H = CFSG.pPrimeCore 2 H := by
-    unfold fusionOddCore CFSG.pPrimeCore
-    congr 1
-    ext N
-    exact and_congr Iff.rfl Nat.coprime_two_left.symm
-  rw [e]
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact Nat.coprime_two_left.mp CFSG.pPrimeCore_coprime_card
 
 variable [Finite Y]
 
@@ -473,7 +463,7 @@ theorem propositionS {s d₁ d₂ d₃ t : Y}
     rwa [show g⁻¹ * d 0 * g⁻¹⁻¹ = s by
       show g⁻¹ * d₁ * g⁻¹⁻¹ = s
       rw [← hg]; group] at this
-  have key := propS_aux hD hDc (odd_card_fusionOddCore Y) hdD hdc hdn ht hcO hgen A B hA hB hBA
+  have key := propS_aux hD hDc (OddCoreLiftSC.odd_card_fusionOddCore Y) hdD hdc hdn ht hcO hgen A B hA hB hBA
     hAR hmin
   intro x hx
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx

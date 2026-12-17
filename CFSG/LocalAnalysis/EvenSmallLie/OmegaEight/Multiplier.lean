@@ -1,7 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.Cover
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.MultiplierCheck
+import Certificates.Kernel.OmegaEight.Mult12041
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite_3
 
 public section
 
@@ -16,7 +17,7 @@ theorem coverMap_ker_le_closure {X : Type} [Group X] {ι : Type*} {g : ι → X}
   have hc : closure (PresentedGroup.mk (coverRelators R w) '' R) ≤
       center (PresentedCover R w) :=
     (closure_le _).2 (by rintro _ ⟨r, hr, rfl⟩; exact mk_mem_center w hr)
-  have := normal_of_le_center hc
+  have := Subgroup.normal_of_le_center hc
   intro x hx
   obtain ⟨f, rfl⟩ := PresentedGroup.mk_surjective _ x
   have hf : f ∈ normalClosure R := by
@@ -30,7 +31,7 @@ theorem coverMap_ker_le_closure {X : Type} [Group X] {ι : Type*} {g : ι → X}
 
 theorem sq_rhoWord_of_mem_rels {r : List (Fin 4 × Bool)}
     (hr : r ∈ rels) : rhoWord r ^ 2 = 1 := by
-  have h := relator_sq_check
+  have h := CertificateChecks.KernelO8.Mult12041.relator_sq
   simp only [List.all_eq_true, decide_eq_true_eq] at h
   rw [sq]
   exact h r hr

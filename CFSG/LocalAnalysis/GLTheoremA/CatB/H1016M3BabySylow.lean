@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1016M3BabyData
 import CFSG.Monster.B.Pinned.Primes.Extraspecial
 public import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -18,16 +20,11 @@ variable {G : Type*} [Group G]
 private theorem exists_pow_mul [Finite G] {H : Subgroup G} {g : G} (hg : g ^ 3 = 1)
     (hN : ∀ h ∈ H, g⁻¹ * h * g ∈ H) {y : G} (hy : y ∈ H ⊔ zpowers g) :
     ∃ n < 3, ∃ u ∈ H, y = g ^ n * u := by
-  have hN' : zpowers g ≤ normalizer (H : Set G) := zpowers_le.2 (mem_normalizer_of_conj hN)
+  have hN' : zpowers g ≤ normalizer (H : Set G) := zpowers_le.2 (StandardType.mem_normalizer_of_forall_conj_mem hN)
   rw [sup_comm, ← SetLike.mem_coe, coe_mul_of_left_le_normalizer_right _ _ hN'] at hy
   obtain ⟨a, ha, u, hu, rfl⟩ := Set.mem_mul.1 hy
   obtain ⟨n, rfl⟩ := (Submonoid.mem_powers_iff _ _).1 (mem_powers_iff_mem_zpowers.2 ha)
   exact ⟨n % 3, Nat.mod_lt _ (by norm_num), u, hu, by rw [← pow_eq_pow_mod n hg]⟩
-
-private theorem exists_pow_of_mem [Finite G] {g y : G} (hg : g ^ 3 = 1) (hy : y ∈ zpowers g) :
-    ∃ i < 3, y = g ^ i := by
-  obtain ⟨n, rfl⟩ := (Submonoid.mem_powers_iff _ _).1 (mem_powers_iff_mem_zpowers.2 hy)
-  exact ⟨n % 3, Nat.mod_lt _ (by norm_num), pow_eq_pow_mod n hg⟩
 
 private theorem conj_mem_of_comm {H : Subgroup G} {g : G} (hc : ∀ h ∈ H, h * g = g * h) :
     ∀ h ∈ H, g⁻¹ * h * g ∈ H := fun h hh => by rwa [mul_assoc, hc h hh, inv_mul_cancel_left]
@@ -44,8 +41,8 @@ theorem sylS_le_KThree : sylS ≤ KThree := by
     (zpowers_le.2 hx)
 
 private theorem mem_baseA : ga ∈ baseA ∧ gb ∈ baseA ∧ gc ∈ baseA :=
-  ⟨mem_sup_left (mem_sup_left (mem_zpowers _)), mem_sup_left (mem_sup_right (mem_zpowers _)),
-    mem_sup_right (mem_zpowers _)⟩
+  ⟨Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers _)), Subgroup.mem_sup_left (Subgroup.mem_sup_right (mem_zpowers _)),
+    Subgroup.mem_sup_right (mem_zpowers _)⟩
 
 private theorem gx_inv : gx⁻¹ = gx ^ 2 :=
   inv_eq_of_mul_eq_one_right ((pow_succ' gx 2).symm.trans gens_pow_three.2.2.2)
@@ -73,7 +70,7 @@ private theorem baseA_comm {u v : GL (Fin 8) (ZMod 3)} (hu : u ∈ baseA) (hv : 
 private theorem exists_of_mem_ab {s : GL (Fin 8) (ZMod 3)} (hs : s ∈ zpowers ga ⊔ zpowers gb) :
     ∃ j < 3, ∃ i < 3, s = gb ^ j * ga ^ i := by
   obtain ⟨j, hj, v, hv, rfl⟩ := exists_pow_mul gens_pow_three.2.1 (conj_mem_of_comm comm_a_b) hs
-  obtain ⟨i, hi, rfl⟩ := exists_pow_of_mem gens_pow_three.1 hv
+  obtain ⟨i, hi, rfl⟩ := exists_lt_three_of_mem_zpowers gens_pow_three.1 hv
   exact ⟨j, hj, i, hi, rfl⟩
 
 private theorem exists_of_mem_baseA {s : GL (Fin 8) (ZMod 3)} (hs : s ∈ baseA) :
@@ -118,7 +115,7 @@ private theorem orderOf_gens :
 
 private theorem card_baseA : Nat.card baseA = 27 := by
   have hb : gb ∉ zpowers ga := fun h => by
-    obtain ⟨i, hi, e⟩ := exists_pow_of_mem gens_pow_three.1 h
+    obtain ⟨i, hi, e⟩ := exists_lt_three_of_mem_zpowers gens_pow_three.1 h
     exact gb_ne_pow i hi e
   have hc : gc ∉ zpowers ga ⊔ zpowers gb := fun h => by
     obtain ⟨j, hj, i, hi, e⟩ := exists_of_mem_ab h
@@ -140,7 +137,7 @@ private theorem eq_baseA {D : Subgroup (GL (Fin 8) (ZMod 3))} (hDS : D ≤ sylS)
     (hD : ∀ d ∈ D, ∀ d' ∈ D, d * d' = d' * d) (h27 : 27 ≤ Nat.card D) : D = baseA := by
   refine eq_of_le_of_card_ge ?_ (by rw [card_baseA]; exact h27)
   by_contra hDA
-  obtain ⟨y, hyD, hyA⟩ := IsConcreteLE.not_le_iff_exists.1 hDA
+  obtain ⟨y, hyD, hyA⟩ := not_le_iff_exists_mem_notMem.1 hDA
   obtain ⟨n, hn, u, hu, rfl⟩ := exists_of_mem_sylS (hDS hyD)
   have hn0 : n ≠ 0 := by rintro rfl; rw [pow_zero, one_mul] at hyA; exact hyA hu
   have hcap : baseA ⊓ D ≤ zpowers gb := by

@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.LocDblProfDefs
 public import CFSG.Quasithin.H13.LocDblProfOrbit
 public import CFSG.Quasithin.H13.LocDblProfAbel
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -20,11 +21,11 @@ theorem card_filter_fix_modEq {α : Type*} [DecidableEq α] [Fintype α] (σ : E
     rw [pow_one]
     ext ⟨a, ha⟩
     simp [τ, Equiv.Perm.subtypePerm_pow, hσ]
-  have h1 := Equiv.Perm.card_compl_support_modEq (p := p) (n := 1) hτ
-  have h2 : τ.supportᶜ.card = (s.filter fun a => σ a = a).card := by
+  have h1 := Equiv.Perm.card_compl_supportFinset_modEq (p := p) (n := 1) hτ
+  have h2 : τ.supportFinsetᶜ.card = (s.filter fun a => σ a = a).card := by
     refine Finset.card_bij (fun x _ => x.val) ?_ ?_ ?_
     · intro x hx
-      simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not] at hx
+      simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not] at hx
       simp only [Finset.mem_filter]
       refine ⟨x.2, ?_⟩
       have := congrArg Subtype.val hx
@@ -34,7 +35,7 @@ theorem card_filter_fix_modEq {α : Type*} [DecidableEq α] [Fintype α] (σ : E
     · intro a ha
       simp only [Finset.mem_filter] at ha
       refine ⟨⟨a, ha.1⟩, ?_, rfl⟩
-      simp only [Finset.mem_compl, Equiv.Perm.mem_support, not_not]
+      simp only [Finset.mem_compl, Equiv.Perm.mem_supportFinset_iff, not_not]
       apply Subtype.ext
       simpa [τ] using ha.2
   rw [h2, Fintype.card_coe] at h1
@@ -138,22 +139,6 @@ theorem blockKernel_ne_top [Finite Γ] {F Y : Subgroup Γ}
     have e2 : (⟨y, hy⟩ : ↥Y) • (0 : Fin 24) = a := hy0
     exact hne (e2.trans e1.symm)
   · omega
-
-theorem eq_one_of_isPGroup_three_two {G : Type*} [Group G] {A K : Subgroup G} (hA : IsPGroup 3 A)
-    (hK : IsPGroup 2 K) {y : G} (hyA : y ∈ A) (hyK : y ∈ K) : y = 1 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.1 hA) ⟨y, hyA⟩
-  obtain ⟨l, hl⟩ := (IsPGroup.iff_orderOf.1 hK) ⟨y, hyK⟩
-  rw [Subgroup.orderOf_mk] at hk hl
-  rcases Nat.eq_zero_or_pos k with rfl | hkpos
-  · simpa using hk
-  · exfalso
-    have h3 : 3 ∣ 2 ^ l := by
-      rw [← hl, hk]
-      exact dvd_pow_self 3 hkpos.ne'
-    have := (Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3)
-    omega
 
 theorem sextet_count {F : Subgroup Γ} (hb4 : ∀ p : Fin 24, (orbitSet F p).card = 4) {x : Γ}
     (hnx : x ∈ Subgroup.normalizer (F : Set Γ)) (hx3 : x ^ 3 = 1)

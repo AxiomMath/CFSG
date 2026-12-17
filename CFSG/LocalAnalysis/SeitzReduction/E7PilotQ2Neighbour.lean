@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E7PilotNeighbourStandard
 public import CFSG.LieType.Chevalley.OrthogonalFixedOrbitRankOne
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -39,7 +41,7 @@ theorem adjointGroup_inf_centralizer_highRootSL2_eq_of_charTwo [CharP K 2]
     adjointGroup τ K ⊓ centralizer (highRootSL2 τ K : Set (ModGL τ K)) =
       rootSpan τ K (perpRoots τ) := by
   refine le_antisymm (fun g hg => ?_)
-    (le_inf (rootSpan_le_adjointGroup' _) (rootSpan_perpRoots_le_centralizer_highRootSL2 hτ))
+    (le_inf (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _) (rootSpan_perpRoots_le_centralizer_highRootSL2 hτ))
   obtain ⟨hgC, hgJ⟩ := Subgroup.mem_inf.1 hg
   have hxJ : pinnedX τ K (highRoot τ) 1 ∈ highRootSL2 τ K :=
     rootSubgroup_highRoot_le_highRootSL2 (Subgroup.subset_closure ⟨1, rfl⟩)
@@ -112,7 +114,7 @@ theorem perpLeviFrobDescent_E7_of_finite : E6Pilot.PerpLeviFrobDescent .E7 K := 
   intro d hd hσd
   set ι := algebraMap K (FiniteField.Extension K 2 2) with hι
   obtain ⟨g₀, hg₀, hg₀d⟩ :=
-    E8Pilot.exists_baseChangeGL_eq_of_frob_fixed_E7 (rootSpan_le_adjointGroup' _ hd) hσd
+    E8Pilot.exists_baseChangeGL_eq_of_frob_fixed_E7 (HardMathSupport.Timmesfeld.LangTorus.outer_rootSpan_le_adjoint _ hd) hσd
   refine ⟨g₀, ?_, hg₀d⟩
   rw [← adjointGroup_inf_centralizer_highRootSL2_eq_of_charTwo (Or.inr (Or.inl rfl))]
   refine Subgroup.mem_inf.2 ⟨hg₀, Subgroup.mem_centralizer_iff.2 fun j hj => ?_⟩
@@ -150,7 +152,7 @@ theorem inSubgroup_layer_inf_centralizer_nonsplit_E7_of_finite {G : Type} [Group
       ((perpLevi .E7 K).map e.symm.toMonoidHom).map L.subtype := by
   obtain ⟨hcen, -, hXD⟩ := centralizer_nonsplit_E7_of_finite hXJ hX hcyc
   exact F4Pilot.inSubgroup_layer_inf_centralizer_map_symm e hcen hXD
-    (F4Pilot.le_centralizer_self_of_isCyclic hcyc) isQuasisimple_perpLevi_E7
+    (le_centralizer_self_of_isCyclic hcyc) isQuasisimple_perpLevi_E7
 
 theorem inf_centralizer_nonsplit_E7_of_finite {G : Type} [Group G] {L : Subgroup G}
     (e : L ≃* adjointGroup .E7 K) {X : Subgroup (adjointGroup .E7 K)}
@@ -202,15 +204,15 @@ theorem neighbour_standard_E7_nonsplit_of_finite (hL : standardComponentIsStanda
         Nat.card U ≤ 2) ∧
       standardComponentIsStandard ((D.subgroupOf (centralizer (X : Set G))).map
         (QuotientGroup.mk' (oddCore (centralizer (X : Set G))))) := by
-  have := F4Pilot.finite_of_natCard_eq_two_pow hKc
-  have := F4Pilot.charP_two_of_natCard_eq_two_pow hKc
+  have := finite_of_card_eq_two_pow hKc
+  have := charTwo_of_natCard_eq_two_pow hKc
   have hf := F4Pilot.one_le_of_natCard_eq_two_pow hKc
   obtain ⟨hcent, -, hAD⟩ := centralizer_nonsplit_E7_of_finite hAJ hA hcyc
   have hodd : Odd (Nat.card A) := by
     rw [hA, hKc]
     exact (Nat.even_pow.2 ⟨even_two, by omega⟩).add_one
   exact neighbour_standard_E7_of_centralizer_eq_sup hL htC ht hK hKc e hcent hAD
-    (F4Pilot.le_centralizer_self_of_isCyclic hcyc) hodd hX htX hDe
+    (le_centralizer_self_of_isCyclic hcyc) hodd hX htX hDe
 
 theorem neighbour_standard_E7_nonsplit_two (hL : standardComponentIsStandard L) {t : G}
     (htC : t ∈ centralizer (L : Set G)) (ht : orderOf t = 2)

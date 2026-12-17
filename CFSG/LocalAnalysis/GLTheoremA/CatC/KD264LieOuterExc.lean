@@ -163,7 +163,7 @@ theorem degCount_E6_pos_of_dvd_card {K : Type} [Field K] [Finite K] {p : ℕ}
   have hzero : degCount Tag.E6 (orderOf ((Nat.card K : ℕ) : ZMod p)) = 0 := by omega
   obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := adjointGroup Tag.E6 K) p hcard
   have hzF : IsElemAbelian p (Subgroup.zpowers y) :=
-    CFSG.Open.isElemAbelian_zpowers (by rw [← hy]; exact pow_orderOf_eq_one y)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hy]; exact pow_orderOf_eq_one y)
   have hzcard : Nat.card (Subgroup.zpowers y) = p := by rw [Nat.card_zpowers, hy]
   have h1 := elemAbelian_card_eq_one_of_degCount_zero (τ := Tag.E6) (Or.inl rfl) K hp
     (by omega) hpK rfl hzero hzF
@@ -210,7 +210,7 @@ theorem degCount_E7_pos_of_dvd_card {K : Type} [Field K] [Finite K] {p : ℕ}
   have hzero : degCount Tag.E7 (orderOf ((Nat.card K : ℕ) : ZMod p)) = 0 := by omega
   obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := adjointGroup Tag.E7 K) p hcard
   have hzF : IsElemAbelian p (Subgroup.zpowers y) :=
-    CFSG.Open.isElemAbelian_zpowers (by rw [← hy]; exact pow_orderOf_eq_one y)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hy]; exact pow_orderOf_eq_one y)
   have hzcard : Nat.card (Subgroup.zpowers y) = p := by rw [Nat.card_zpowers, hy]
   have h1 := elemAbelian_card_eq_one_of_degCount_zero (τ := Tag.E7) (Or.inr (Or.inl rfl)) K hp
     (by omega) hpK rfl hzero hzF
@@ -226,7 +226,7 @@ theorem degCount_E8_pos_of_dvd_card {K : Type} [Field K] [Finite K] {p : ℕ}
   have hzero : degCount Tag.E8 (orderOf ((Nat.card K : ℕ) : ZMod p)) = 0 := by omega
   obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := adjointGroup Tag.E8 K) p hcard
   have hzF : IsElemAbelian p (Subgroup.zpowers y) :=
-    CFSG.Open.isElemAbelian_zpowers (by rw [← hy]; exact pow_orderOf_eq_one y)
+    Quasithin.isElemAbelian_zpowers_of_pow_eq_one (by rw [← hy]; exact pow_orderOf_eq_one y)
   have hzcard : Nat.card (Subgroup.zpowers y) = p := by rw [Nat.card_zpowers, hy]
   have h1 := elemAbelian_card_eq_one_of_degCount_zero (τ := Tag.E8) (Or.inr (Or.inr rfl)) K hp
     (by omega) hpK rfl hzero hzF

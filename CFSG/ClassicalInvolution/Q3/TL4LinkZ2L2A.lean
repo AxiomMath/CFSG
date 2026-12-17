@@ -21,7 +21,7 @@ theorem commutator_zpowers_le {G : Type} [Group G] {Λ : Subgroup G} {w : G} (hw
     ⁅Subgroup.zpowers w, Λ⁆ ≤ oddCoreOf Λ := by
   rw [Subgroup.commutator_le]
   intro h hh y hy
-  rcases Bootstrap.mem_zpowers_involution hw2 hh with rfl | rfl
+  rcases OddStandard.SmallF3.Omega.mem_zpowers_two hw2 hh with rfl | rfl
   · rw [commutatorElement_def, one_mul, inv_one, mul_one, mul_inv_cancel]
     exact Subgroup.one_mem _
   · rw [commutatorElement_def]

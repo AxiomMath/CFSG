@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTwelveThreeGroupA
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CNineTwelveThreeGroupB
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -10,33 +11,6 @@ namespace CFSG.LocalAnalysis.RankThreeUC.AGL81C
 open Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem center_map_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (center A).map e.toMonoidHom = center B := by
-  ext y
-  obtain ⟨x, rfl⟩ := e.surjective y
-  rw [Subgroup.mem_map_equiv, MulEquiv.symm_apply_apply, Subgroup.mem_center_iff,
-    Subgroup.mem_center_iff]
-  constructor
-  · intro hx g
-    obtain ⟨g, rfl⟩ := e.surjective g
-    rw [← map_mul, ← map_mul, hx]
-  · intro hx g
-    apply e.injective
-    rw [map_mul, map_mul, hx]
-
-private theorem isExtraspecialPGroup_of_mulEquiv {p : ℕ} {A B : Type*} [Group A] [Group B]
-    (e : A ≃* B) (h : CFSG.IsExtraspecialPGroup p A) : CFSG.IsExtraspecialPGroup p B := by
-  obtain ⟨hp, hcomm, hfrat, hcard⟩ := h
-  have hc : (commutator A).map e.toMonoidHom = commutator B := by
-    rw [_root_.commutator_def, _root_.commutator_def, Subgroup.map_commutator,
-      Subgroup.map_top_of_surjective _ e.surjective]
-  have hf : (frattini A).map e.toMonoidHom = frattini B :=
-    OrderIso.map_radical (MulEquiv.mapSubgroup e)
-  refine ⟨hp.of_equiv e, ?_, ?_, ?_⟩
-  · rw [← hc, hcomm, center_map_mulEquiv]
-  · rw [← hf, hfrat, center_map_mulEquiv]
-  · rw [← center_map_mulEquiv e, Subgroup.card_map_of_injective e.injective, hcard]
 
 private theorem pow_apply_eq_of_forall_eq {A : Type*} [Group A] (α : MulAut A) {D : Subgroup A}
     (h : ∀ x ∈ D, α x = x) (m : ℕ) {x : A} (hx : x ∈ D) : (α ^ m) x = x := by
@@ -157,7 +131,7 @@ theorem omegaOnePSub_of_pElement {R : Subgroup G} (hR : IsPGroup 3 ↥R)
         exact hconj
   · refine Or.inr ⟨hp5, ?_, ?_, ?_⟩
     · rw [hΩ]
-      exact isExtraspecialPGroup_of_mulEquiv
+      exact RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
         (D.equivMapOfInjective R.subtype R.subtype_injective) hDext
     · rw [hcardΩ, hDcard5]
     · rw [hΩ]

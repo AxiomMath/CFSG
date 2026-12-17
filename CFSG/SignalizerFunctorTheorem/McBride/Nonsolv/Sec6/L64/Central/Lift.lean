@@ -3,6 +3,7 @@ module
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.ThreeSubgroups
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L64.Central.Monolith
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.Sec6.L64.Central.Components
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -98,7 +99,7 @@ theorem commutator_liftOf_eq_bot [Finite Γ] (h : Setup p A W Z T)
   have h2 : ⁅⁅liftOf W Z J', liftOf W Z J⁆, liftOf W Z J⁆ = ⊥ := by
     rw [Subgroup.commutator_comm (liftOf W Z J') (liftOf W Z J)]
     exact h1
-  have h3 := CFSG.SignalizerFunctorTheorem.McBride.three_subgroups_lemma h1 h2
+  have h3 := three_subgroup_lemma h1 h2
   rwa [hV] at h3
 
 end

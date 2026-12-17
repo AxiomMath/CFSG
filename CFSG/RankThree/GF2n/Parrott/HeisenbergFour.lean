@@ -109,11 +109,6 @@ section Rep
 
 variable {E : Type*} [Group E] {M : Type*} [AddCommGroup M] [Module (ZMod 2) M]
 
-private theorem add_self_eq_zero' (v : M) : v + v = 0 := by
-  rw [← two_smul (ZMod 2) v]
-  have : (2 : ZMod 2) = 0 := rfl
-  rw [this, zero_smul]
-
 variable (ρ : E →* (M →ₗ[ZMod 2] M))
 
 private theorem mem_ker_sub_one {g : E} {v : M} :
@@ -139,7 +134,7 @@ private theorem rho_normMap {g : E} (hg : g ^ 3 = 1) (v : M) :
   abel
 
 private theorem normMap_of_fixed {g : E} {v : M} (hv : ρ g v = v) : normMap ρ g v = v := by
-  rw [normMap_apply, hv, hv, add_self_eq_zero', zero_add]
+  rw [normMap_apply, hv, hv, ZModModule.add_self, zero_add]
 
 variable {c : E}
 
@@ -192,7 +187,7 @@ private theorem sum_normMap {x : E} (hcc : ∀ g : E, g * c = c * g) (hc3 : c ^ 
       rw [← rho_c_sq ρ hΩ v]; abel, map_zero, map_zero]
   calc _ = (v + v + v) + (ρ x v + ρ x (ρ c v) + ρ x (ρ c (ρ c v))) +
         (ρ x (ρ x v) + ρ x (ρ x (ρ c (ρ c v))) + ρ x (ρ x (ρ c v))) := by abel
-    _ = v := by rw [key1, key2, add_zero, add_zero, add_self_eq_zero', zero_add]
+    _ = v := by rw [key1, key2, add_zero, add_zero, ZModModule.add_self, zero_add]
 
 private noncomputable def rhoEquiv (g : E) : M ≃ₗ[ZMod 2] M :=
   LinearEquiv.ofLinearMap (ρ g) (ρ g⁻¹)
@@ -280,7 +275,7 @@ private theorem ne_one_of_sq [Nontrivial M] (hΩ : ρ c * ρ c + ρ c + 1 = 0) :
   obtain ⟨v, hv⟩ := exists_ne (0 : M)
   apply hv
   have h : v + v + v = 0 := by simpa using rho_c_sq ρ hΩ v
-  rwa [add_self_eq_zero', zero_add] at h
+  rwa [ZModModule.add_self, zero_add] at h
 
 end Rep
 

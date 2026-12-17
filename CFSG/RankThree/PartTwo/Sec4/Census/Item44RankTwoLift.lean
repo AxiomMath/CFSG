@@ -16,6 +16,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
 public import CFSG.LocalAnalysis.RankThreeEvenClassification.ComponentCore
 public import CFSG.Open.QuasithinDefs
 public import CFSG.RankThree.PartTwo.Sec4.StatementsCensus
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -34,8 +36,8 @@ theorem glLeTwoRep_normal_two_odd {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) {G : 
       (Odd (Nat.card N) → ∀ n ∈ N, ρ n = 1) := by
   rcases (by omega : k = 0 ∨ k = 1 ∨ k = 2) with rfl | rfl | rfl
   · exact ⟨fun _ _ _ _ => Subsingleton.elim _ _, fun _ _ _ => Subsingleton.elim _ _⟩
-  · have : Group.IsSolvable (GL (Fin 1) (ZMod p)) := Group.isSolvable_of_comm gl_fin_one_comm
-    have h1 : ∀ g, ρ g = 1 := map_eq_one_of_isPerfect ρ
+  · have : Group.IsSolvable (GL (Fin 1) (ZMod p)) := Group.isSolvable_of_comm GL_one_comm
+    have h1 : ∀ g, ρ g = 1 := HardMathSupport.Curtis.UnitaryLevi.perfect_hom_eq_one ρ
     exact ⟨fun _ n _ g => by rw [h1, h1], fun _ n _ => h1 n⟩
   · exact gl2Rep_normal_two_odd hp5 ρ hN
 
@@ -78,14 +80,14 @@ theorem normal_of_commute_klein {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) {d : �
       ∀ v, Matrix.toLin' (A : Matrix (Fin d) (Fin d) (ZMod p))
         (Matrix.toLin' (B : Matrix (Fin d) (Fin d) (ZMod p)) v) = v := by
     intro A B hAB v
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.mulVec_mulVec, ← Units.val_mul, hAB,
-      Units.val_one, Matrix.one_mulVec]
+    rw [Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply, Matrix.mulVecLin_apply,
+      Matrix.mulVec_mulVec, ← Units.val_mul, hAB, Units.val_one, Matrix.one_mulVec]
   have ha₁a₁ : ∀ v, a₁ (a₁ v) = v := hmat h₁
   have ha₂a₂ : ∀ v, a₂ (a₂ v) = v := hmat h₂
   have ha₁₂ : ∀ v, a₁ (a₂ v) = a₂ (a₁ v) := by
     intro v
-    rw [ha₁, ha₂, Matrix.toLin'_apply, Matrix.toLin'_apply, Matrix.toLin'_apply,
-      Matrix.toLin'_apply, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, ← Units.val_mul,
+    rw [ha₁, ha₂, Matrix.toLin'_apply', Matrix.toLin'_apply', Matrix.mulVecLin_apply,
+      Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec, Matrix.mulVec_mulVec, ← Units.val_mul,
       ← Units.val_mul, h₁₂]
   let W : Fin 2 × Fin 2 → Submodule (ZMod p) (Fin d → ZMod p) := fun i =>
     Module.End.eigenspace a₁ (sgn i.1) ⊓ Module.End.eigenspace a₂ (sgn i.2)
@@ -96,7 +98,7 @@ theorem normal_of_commute_klein {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) {d : �
         (g : Matrix (Fin d) (Fin d) (ZMod p)) *ᵥ v ∈
           Module.End.eigenspace (Matrix.toLin' (T : Matrix (Fin d) (Fin d) (ZMod p))) μ := by
       intro T hgT μ hv
-      rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply] at hv ⊢
+      rw [Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hv ⊢
       have hgT' : (g : Matrix (Fin d) (Fin d) (ZMod p)) * T = T * g := by
         rw [← Units.val_mul, ← Units.val_mul, hgT]
       rw [Matrix.mulVec_mulVec, ← hgT', ← Matrix.mulVec_mulVec, hv, Matrix.mulVec_smul]
@@ -111,8 +113,10 @@ theorem normal_of_commute_klein {p : ℕ} [Fact p.Prime] (hp5 : 5 ≤ p) {d : �
       rintro v ⟨hv₁, hv₂⟩
       have e₁ : a₁ v = (-1 : ZMod p) • v := Module.End.mem_eigenspace_iff.mp hv₁
       have e₂ : a₂ v = (-1 : ZMod p) • v := Module.End.mem_eigenspace_iff.mp hv₂
-      rw [Module.End.mem_eigenspace_iff, Units.val_mul, Matrix.toLin'_mul,
-        LinearMap.comp_apply, ← ha₂, e₂, map_smul, ← ha₁, e₁, smul_smul]
+      rw [Module.End.mem_eigenspace_iff, Units.val_mul, Matrix.toLin'_apply', Matrix.mulVecLin_mul,
+        LinearMap.comp_apply, ← Matrix.toLin'_apply' (T₂ : Matrix (Fin d) (Fin d) (ZMod p)), ← ha₂,
+        e₂, map_smul, ← Matrix.toLin'_apply' (T₁ : Matrix (Fin d) (Fin d) (ZMod p)), ← ha₁, e₁,
+        smul_smul]
       norm_num
   have hspan : ∀ v, v ∈ ⨆ i, W i := by
     intro v
@@ -206,8 +210,8 @@ theorem normal_two_le_center_of_central_four (hp5 : 5 ≤ p) {d : ℕ}
       _ = 1 := by rw [hsq hz₁2 a ha, hsq hz₂2 c hc, one_mul]
   obtain ⟨R, hRQ, hRinj, -, hRN⟩ := exists_lift_two Q hQ2
   have hRN' := hRN hQn
-  obtain ⟨w₁, hw₁, hπ₁⟩ : z₁ ∈ R.map π := by rw [hRQ]; exact mem_sup_left (mem_zpowers z₁)
-  obtain ⟨w₂, hw₂, hπ₂⟩ : z₂ ∈ R.map π := by rw [hRQ]; exact mem_sup_right (mem_zpowers z₂)
+  obtain ⟨w₁, hw₁, hπ₁⟩ : z₁ ∈ R.map π := by rw [hRQ]; exact Subgroup.mem_sup_left (mem_zpowers z₁)
+  obtain ⟨w₂, hw₂, hπ₂⟩ : z₂ ∈ R.map π := by rw [hRQ]; exact Subgroup.mem_sup_right (mem_zpowers z₂)
   have hlift_eq : ∀ r ∈ R, ∀ r' ∈ R, π r = π r' → r = r' := fun r hr r' hr' h =>
     eq_of_mk_eq hRinj hr hr' h
   have hww₁ : w₁ * w₁ = 1 := hlift_eq _ (mul_mem hw₁ hw₁) _ (one_mem R) (by

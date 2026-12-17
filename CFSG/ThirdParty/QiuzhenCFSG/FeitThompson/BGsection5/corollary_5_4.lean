@@ -36,7 +36,7 @@ private theorem CFSG.rank_two_maximal_of_order_p_centralizer_rank_le_two
   have hSZ_elem : IsElementaryAbelian p (Z ⊔ S : Subgroup R) := by
     have hS_le_centZ : S ≤ Subgroup.centralizer (Z : Set R) := by
       exact (Subgroup.le_centralizer_iff).mp hZ_le_C
-    exact isElementaryAbelian_sup_of_le_centralizer' (p := p) (E := Z) (C := S) hS_le_centZ
+    exact CFSG.isElementaryAbelian_sup_of_le_centralizer_local (p := p) (E := Z) (C := S) hS_le_centZ
   have hS_not_le_Z : ¬ S ≤ Z := by
     intro hSZ
     have hC_top : C = ⊤ := by
@@ -96,7 +96,7 @@ private theorem CFSG.rank_two_maximal_of_order_p_centralizer_rank_le_two
       have hk3 : 3 ≤ k := by omega
       let Zsub : Subgroup C := Z.subgroupOf C
       have hZsub_card : Nat.card Zsub = p ^ k := by
-        rw [natCard_subgroupOf_eq Z C hZ_le_C, hk]
+        rw [CFSG.rankThree_card_subgroupOf_eq Z C hZ_le_C, hk]
       have hZsub_elem : IsElementaryAbelian p Zsub :=
         IsElementaryAbelian.subgroupOf (p := p) hZ_le_C
       let : IsElementaryAbelian p Zsub := hZsub_elem
@@ -146,14 +146,14 @@ private theorem CFSG.rank_two_maximal_of_order_p_centralizer_rank_le_two
                 (Subgroup.subgroupOf_sup (A := Z) (A' := S) (B := Z ⊔ S)
                   le_sup_left le_sup_right).symm)
         have hmul := hcomp.card_mul_card
-        rw [natCard_subgroupOf_eq Z (Z ⊔ S) le_sup_left,
-          natCard_subgroupOf_eq S (Z ⊔ S) le_sup_right, hZcard_eq, hc] at hmul
+        rw [CFSG.rankThree_card_subgroupOf_eq Z (Z ⊔ S) le_sup_left,
+          CFSG.rankThree_card_subgroupOf_eq S (Z ⊔ S) le_sup_right, hZcard_eq, hc] at hmul
         simpa [pow_succ, pow_two, Nat.mul_assoc] using hmul.symm
       have hC_rank_ge : 3 ≤ groupRank C := by
         have hSZ_le_C : Z ⊔ S ≤ C := sup_le hZ_le_C hS_le_C
         let Dsub : Subgroup C := (Z ⊔ S : Subgroup R).subgroupOf C
         have hDsub_card : Nat.card Dsub = p ^ 3 := by
-          rw [natCard_subgroupOf_eq (Z ⊔ S : Subgroup R) C hSZ_le_C, hSZ_card_p3]
+          rw [CFSG.rankThree_card_subgroupOf_eq (Z ⊔ S : Subgroup R) C hSZ_le_C, hSZ_card_p3]
         have hDsub_elem : IsElementaryAbelian p Dsub :=
           IsElementaryAbelian.subgroupOf (p := p) hSZ_le_C
         let : IsElementaryAbelian p Dsub := hDsub_elem
@@ -179,8 +179,8 @@ private theorem CFSG.rank_two_maximal_of_order_p_centralizer_rank_le_two
             (Subgroup.subgroupOf_sup (A := Z) (A' := S) (B := Z ⊔ S)
               le_sup_left le_sup_right).symm)
     have hmul := hcomp.card_mul_card
-    rw [natCard_subgroupOf_eq Z (Z ⊔ S) le_sup_left,
-      natCard_subgroupOf_eq S (Z ⊔ S) le_sup_right, hZcard, hc] at hmul
+    rw [CFSG.rankThree_card_subgroupOf_eq Z (Z ⊔ S) le_sup_left,
+      CFSG.rankThree_card_subgroupOf_eq S (Z ⊔ S) le_sup_right, hZcard, hc] at hmul
     simpa [pow_two] using hmul.symm
   have hSZ_mem : Z ⊔ S ∈ elementaryAbelianSubgroupsOfRank p 2 R := ⟨hSZ_card, hSZ_elem⟩
   have hSZ_max : Z ⊔ S ∈ maximalElementaryAbelianSubgroups p R := by
@@ -219,7 +219,7 @@ private theorem CFSG.rank_two_maximal_of_order_p_centralizer_rank_le_two
           exact hB_le_C d.2
         let Dsub : Subgroup C := DmapR.subgroupOf C
         have hDsub_card : Nat.card Dsub = p ^ 3 := by
-          rw [natCard_subgroupOf_eq DmapR C hDmapR_le_C]
+          rw [CFSG.rankThree_card_subgroupOf_eq DmapR C hDmapR_le_C]
           calc
             Nat.card DmapR = Nat.card D := by
               symm

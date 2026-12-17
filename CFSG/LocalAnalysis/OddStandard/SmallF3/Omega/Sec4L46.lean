@@ -158,26 +158,6 @@ theorem sec4_weakly_closed [Finite G] (h43 : Asc82Lemma43) (h46a : Asc82Lemma46a
       · exact Subgroup.zpowers_le.mpr htgm
     exact hD.unique _ (sec4_isMaxElemAbelianIn_conjugate hD.isMax g hle)
 
-private theorem exists_conj_le_sylow_of_isPGroup [Finite G] {H : Subgroup G} (P : Sylow 2 ↥H)
-    {V : Subgroup G} (hVH : V ≤ H) (hVp : IsPGroup 2 V) :
-    ∃ c ∈ H, ∀ x ∈ V, c⁻¹ * x * c ∈ (P : Subgroup ↥H).map H.subtype := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hVp' : IsPGroup 2 (V.subgroupOf H) :=
-    hVp.of_equiv (Subgroup.subgroupOfEquivOfLe hVH).symm
-  obtain ⟨Q, hQ⟩ := hVp'.exists_le_sylow
-  obtain ⟨c, hc⟩ := MulAction.exists_smul_eq H P Q
-  refine ⟨c, c.2, fun x hx => ?_⟩
-  have hxQ : (⟨x, hVH hx⟩ : H) ∈ (Q : Subgroup H) :=
-    hQ (show (⟨x, hVH hx⟩ : H) ∈ V.subgroupOf H from hx)
-  rw [← hc, Sylow.smul_def, Sylow.pointwise_smul_def,
-    Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hxQ
-  have hxP : (⟨(c : G)⁻¹ * x * (c : G),
-      H.mul_mem (H.mul_mem (H.inv_mem c.2) (hVH hx)) c.2⟩ : H) ∈ (P : Subgroup ↥H) := by
-    have h1 : c⁻¹ * (⟨x, hVH hx⟩ : H) * c ∈ (P : Subgroup ↥H) := by
-      simpa [MulAut.conj_inv_apply] using hxQ
-    exact h1
-  exact Subgroup.mem_map_of_mem H.subtype hxP
-
 theorem sec4_fusion_of_weakly_closed [Finite G] {t : G} {S A : Subgroup G}
     (hS : IsSylow2Of S (centralizer ({t} : Set G))) (hA : CFSG.Open.IsElemAbelian 2 A)
     (htA : t ∈ A) (hwc : ∀ g : G, CFSG.conjugate A g ≤ S → CFSG.conjugate A g = A) :
@@ -225,7 +205,7 @@ theorem sec4_fusion_of_weakly_closed [Finite G] {t : G} {S A : Subgroup G}
       simpa [MulAut.conj_inv_apply] using hcc y hy
     have hgc : CFSG.conjugate A (h * c) ≤ S := by rwa [heq]
     have hAm : CFSG.conjugate A (h * c) = A := hwc (h * c) hgc
-    refine ⟨h * c, mem_normalizer_of_conjugate_eq hAm, ?_⟩
+    refine ⟨h * c, CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' hAm, ?_⟩
     have hct : (c : G) * t = t * c :=
       (Subgroup.mem_centralizer_iff.mp hcH t (Set.mem_singleton t)).symm
     have hctc : (c : G) * t * (c : G)⁻¹ = t := by rw [hct]; group

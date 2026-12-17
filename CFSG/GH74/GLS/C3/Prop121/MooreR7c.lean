@@ -24,7 +24,7 @@ theorem R7
   have hex : ∀ k : ℕ, ∃ p : Perm (Fin (n + 1)), k + 4 ≤ n → φ p = g * φ (cs n k) * g⁻¹ := by
     intro k
     by_cases hk : k + 4 ≤ n
-    · obtain ⟨p, hp⟩ := h.P.surj _ (mem_sup_left (h.a_mem_L hk))
+    · obtain ⟨p, hp⟩ := h.P.surj _ (Subgroup.mem_sup_left (h.a_mem_L hk))
       exact ⟨p, fun _ => hp⟩
     · exact ⟨1, fun h' => absurd h' hk⟩
   choose S hS using hex

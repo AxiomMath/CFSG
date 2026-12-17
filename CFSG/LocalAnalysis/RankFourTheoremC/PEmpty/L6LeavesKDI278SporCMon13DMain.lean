@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKDI278SporCMon1
 public import CFSG.LocalAnalysis.RankFourTheoremC.PEmpty.L6LeavesKDI278SporCMon13Bal
 public import CFSG.HardMathSupport.Dickson.BMRows.M13Normal
 public import CFSG.HardMathSupport.Dickson.BMRows.M13L33Invol
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 

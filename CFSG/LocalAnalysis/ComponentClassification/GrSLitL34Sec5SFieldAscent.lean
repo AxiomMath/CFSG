@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SFieldGluing
 public import CFSG.LocalAnalysis.ComponentClassification.GSTopExclusion
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitFieldMirrorReach
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public section
 
@@ -131,7 +132,7 @@ theorem exists_mul_of_isSylowTwoIn_sup {Q R S : Subgroup G} (hRQ : R ≤ normali
   have hRn : (R.subgroupOf (Q ⊔ R)).Normal :=
     (normal_subgroupOf_iff_le_normalizer le_sup_right).mpr (sup_le hQR le_normalizer)
   have hT : LargeExtraspecial.S5.IsSylowTwoIn (S ⊓ R) R :=
-    hS.inf_of_isSubnormal (ClassicalInvolution.isSubnormal_of_normal_subgroupOf le_sup_right hRn)
+    hS.inf_of_isSubnormal (Quasithin.A3.subnormal_of_normal le_sup_right hRn)
   have hT' : LargeExtraspecial.S5.IsSylowTwoIn ((S ⊓ R).subgroupOf (Q ⊔ R))
       (R.subgroupOf (Q ⊔ R)) :=
     ⟨fun z hz => mem_subgroupOf.mpr (mem_subgroupOf.mp hz).2,
@@ -204,7 +205,7 @@ theorem field_wGroup_eq_of_swapped_component
   have hAe := isElemTwo_of_isElemAbelian hA
   obtain ⟨S, hS, hAS⟩ := exists_isSylowTwoIn_ge hAL hAe.isPGroup
   have hS1 : LargeExtraspecial.S5.IsSylowTwoIn (S ⊓ Q) Q :=
-    hS.inf_of_isSubnormal (ClassicalInvolution.isSubnormal_of_normal_subgroupOf le_sup_left
+    hS.inf_of_isSubnormal (Quasithin.A3.subnormal_of_normal le_sup_left
       ((normal_subgroupOf_iff_le_normalizer le_sup_left).mpr
         (sup_le le_normalizer fun x hx => (mem_coreActionKernel.mp (h1 hx)).1)))
   obtain ⟨hZe, hZ16, hW⟩ := wGroup_eq_of_isSylowTwoIn_of_lieModel hB hm htype hS1
@@ -228,7 +229,7 @@ theorem field_wGroup_eq_of_gsWeakCorr (hS : SchreierFor Blueprint.Catalog)
   obtain ⟨R, hR, -⟩ := exists_isSylowTwoIn_ge (bot_le : ⊥ ≤ UnbalancedGS.gsFixedLayer J b)
     IsPGroup.of_bot
   obtain ⟨hZe, hZ16, -⟩ := wGroup_eq_of_isSylowTwoIn_of_lieModel hB hm
-    (LieType.CurtisTits.lieModel_of_mulEquiv φ.symm hJ) hR
+    (Blueprint.LieModel.of_mulEquiv φ.symm hJ) hR
   have hZD : R ⊓ centralizer (R : Set G) ≤ UnbalancedGS.gsFixedLayer J b := inf_le_left.trans hR.le
   have hDJ : UnbalancedGS.gsFixedLayer J b ≤ J :=
     (UnbalancedGS.gsFixedLayer_le_inf J b).trans inf_le_left
@@ -257,7 +258,7 @@ theorem lieModel_fusionZStar_of_lieModel_pPrimeCore {J : Subgroup G} {m : ℕ}
     rw [GH74.KGroups.L3Eps.center_projectiveSL_three_eq_bot, mem_bot] at h1
     exact mem_bot.mpr (ψ.map_eq_one_iff.mp h1)
   obtain ⟨eS⟩ := nonempty_quotient_center_equiv_fusionZStar ↥J
-  exact LieType.CurtisTits.lieModel_of_mulEquiv
+  exact Blueprint.LieModel.of_mulEquiv
     (((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.trans eS) hJ
 
 theorem field_wGroup_eq_of_mirrorStep
@@ -272,7 +273,7 @@ theorem field_wGroup_eq_of_mirrorStep
   obtain ⟨eDY⟩ := Foote5.SolMax.diagonal_fusionZStar_equiv hs hzs hYz hYs hD hDY
   obtain ⟨E, hED, hE, hE8⟩ := exists_isElemTwo_of_three_le_pRank
     (three_le_pRank_of_lieModel_fusionZStar (by omega)
-      (LieType.CurtisTits.lieModel_of_mulEquiv eDY.symm
+      (Blueprint.LieModel.of_mulEquiv eDY.symm
         (lieModel_fusionZStar_of_lieModel_pPrimeCore hY)))
   rw [← field_wGroup_eq_of_swapped_component hB
     (le_normalizer (mem_centralizer_singleton_iff.mpr hzs.symm)) hYz hYs hm hY (hED.trans hDY)
@@ -293,8 +294,8 @@ theorem lieModel_pPrimeCore_of_isTwoComponentIn (hmult : Quasithin.SchurMult2L3)
     exact Group.IsPerfect.ofSurjective (f := (subgroupOfEquivOfLe hY.1).toMonoidHom)
       (subgroupOfEquivOfLe hY.1).surjective
   have hZO := (fusionZStar_eq_fusionOddCore_of_schurMult2L3 hmult (X := Y) hm hL).trans
-    (UnbalancingLocal.fusionOddCore_eq_pPrimeCore Y)
-  exact LieType.CurtisTits.lieModel_of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZO) hL
+    (EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore Y)
+  exact Blueprint.LieModel.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hZO) hL
 
 theorem exists_isElemTwo_of_lieModel_pPrimeCore {J : Subgroup G} {m : ℕ} (hm : 3 ≤ m)
     (hJ : Blueprint.LieModel (J ⧸ pPrimeCore 2 J) .PSL 3 2 m) :

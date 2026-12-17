@@ -3,6 +3,11 @@ module
 public import CFSG.GH74.Uniqueness.SU.SU8Irr
 public import Mathlib.Tactic.Basify
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -12,44 +17,6 @@ open Subgroup CFSG.GH74.Uniqueness.SU.SU8.Irr
 open scoped commutatorElement
 
 namespace UAbs
-
-theorem card_eq_range_mul_ker {A B : Type*} [Group A] [Group B] (f : A →* B) :
-    Nat.card A = Nat.card f.range * Nat.card f.ker := by
-  have h1 := Subgroup.card_mul_index f.ker
-  rw [Subgroup.index_ker] at h1
-  rw [mul_comm]; exact h1.symm
-
-theorem card_le_two_of_forall {Hb : Type} [Group Hb] {z : Hb} {W : Subgroup Hb}
-    (hW : ∀ w ∈ W, w = 1 ∨ w = z) : Nat.card W ≤ 2 := by
-  have h1 : (W : Set Hb) ⊆ {1, z} := by
-    intro w hw
-    rcases hW w hw with h | h
-    · simp [h]
-    · simp [h]
-  have h2 : (W : Set Hb).ncard ≤ ({1, z} : Set Hb).ncard :=
-    Set.ncard_le_ncard h1 (Set.toFinite _)
-  have h3 : ({1, z} : Set Hb).ncard ≤ 2 := by
-    have := Set.ncard_insert_le (1 : Hb) ({z} : Set Hb)
-    rw [Set.ncard_singleton] at this
-    exact this
-  have h4 : Nat.card W = (W : Set Hb).ncard := Nat.card_coe_set_eq (W : Set Hb)
-  omega
-
-theorem inv_conj_mem {X : Type*} [Group X] [Finite X] {A : Subgroup X} {g : X}
-    (h : ∀ a ∈ A, g * a * g⁻¹ ∈ A) : ∀ a ∈ A, g⁻¹ * a * g ∈ A := by
-  have hle : A.map (MulAut.conj g).toMonoidHom ≤ A := by
-    rintro _ ⟨a, ha, rfl⟩
-    exact h a ha
-  have hcard : Nat.card (A.map (MulAut.conj g).toMonoidHom) = Nat.card A :=
-    Subgroup.card_map_of_injective (MulAut.conj g).injective
-  have heq : A.map (MulAut.conj g).toMonoidHom = A :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [hcard])
-  intro a ha
-  rw [← heq] at ha
-  obtain ⟨a', ha', h'⟩ := Subgroup.mem_map.mp ha
-  have h'' : g * a' * g⁻¹ = a := by simpa [MulAut.conj_apply] using h'
-  have : a' = g⁻¹ * a * g := by rw [← h'']; group
-  rw [← this]; exact ha'
 
 theorem exists_proj {Hb : Type} [Group Hb] (K : Subgroup Hb)
     (hKC : K ⊓ centralizer (K : Set Hb) = ⊥) (V : Subgroup Hb)
@@ -262,7 +229,7 @@ theorem M0_sub (d : UData K R Z y z) [K.Normal] :
       rw [step, step2]
       exact M₀.mul_mem (M₀.mul_mem (M₀.mul_mem hm hm') (M₀.inv_mem hm)) (M₀.inv_mem hm')
     have hZM : Z ≤ M₀ := d.hZcomm.trans (Subgroup.commutator_le.mpr hcomm)
-    have := card_le_two_of_forall (z := z) (W := Z) (fun w hw => d.hZC w hw (hZM hw).2)
+    have := RankThree.PartTwo.Census.Carrier.G2Three.card_le_two_of_forall (t := z) (Q := Z) (fun w hw => d.hZC w hw (hZM hw).2)
     have h4 := d.hZcard
     omega
 
@@ -274,7 +241,7 @@ theorem mem_Z_of_comm (d : UData K R Z y z) {r : Hb} (hr : r ∈ R)
     calc g * z * g⁻¹ = (g * z) * g⁻¹ := rfl
       _ = (z * g) * g⁻¹ := by rw [← this]
       _ = z := by group
-  have hyN' := inv_conj_mem (A := R) (g := y) d.hyN
+  have hyN' := conj_mem_inv (H := R) (T := y) d.hyN
   let Y₁ : Subgroup Hb :=
     { carrier := {r | r ∈ R ∧ ∀ s ∈ R, ⁅r, s⁆ = 1 ∨ ⁅r, s⁆ = z}
       mul_mem' := by
@@ -347,7 +314,7 @@ theorem mem_Z_of_comm (d : UData K R Z y z) {r : Hb} (hr : r ∈ R)
       · right
         have : j % ((2 : ℕ) : ℤ) = 1 := by simpa using h0
         rw [this]; simp
-    have := card_le_two_of_forall (z := z) (W := Z) hZW
+    have := RankThree.PartTwo.Census.Carrier.G2Three.card_le_two_of_forall (t := z) (Q := Z) hZW
     have h4 := d.hZcard
     omega
 
@@ -377,7 +344,7 @@ theorem false_of (d : UData K R Z y z) [K.Normal]
     have h1 : Nat.card (ι.ker.map R.subtype) = Nat.card ι.ker :=
       Subgroup.card_map_of_injective R.subtype_injective
     rw [← h1]
-    apply card_le_two_of_forall (z := z)
+    apply RankThree.PartTwo.Census.Carrier.G2Three.card_le_two_of_forall (t := z)
     rintro _ ⟨r, hr, rfl⟩
     have hrC : (r : Hb) ∈ C := (hker r).mp hr
     exact d.M0_sub _ ⟨r.2, hrC⟩

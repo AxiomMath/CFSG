@@ -79,7 +79,7 @@ theorem ffHypA5Sp6_holds : FFHypA5Sp6 := by
       rw [Subgroup.card_map_of_injective X.subtype_injective]
       exact hEcard
     have hPX : E.map X.subtype ≤ X := Subgroup.map_subtype_le E
-    have hQab : IsElemAbelian 3 (Subgroup.zpowers a) := CFSG.Open.isElemAbelian_zpowers ha3
+    have hQab : IsElemAbelian 3 (Subgroup.zpowers a) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one ha3
     have hQcard : Nat.card (Subgroup.zpowers a) = 3 := by
       rw [Nat.card_zpowers, orderOf_eq_prime ha3 ha1]
     have hcenX : ∀ x : G, x ∈ X → (∀ y ∈ X, y * x = x * y) → x = 1 := by

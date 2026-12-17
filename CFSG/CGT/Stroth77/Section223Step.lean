@@ -5,6 +5,7 @@ public import CFSG.CGT.Stroth77.Section223Ext
 public import CFSG.CGT.Stroth77.Section223ExtStep
 public import CFSG.CGT.Stroth77.WeakTransport
 public import CFSG.CGT.Stroth76.NoInvFrame
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -51,7 +52,7 @@ theorem card_add_self_eq_zero_le_four {k : Fin 3 → ℕ} {i : Fin 3} (hi : k i 
 theorem mem_normalizer_of_le_commX {G : Type} [Group G] [Finite G] {D C V : Subgroup G}
     (hDC : D ≤ C) (hCX : C ≤ commX D V) {v : G} (hv : v ∈ V) :
     v ∈ Subgroup.normalizer (C : Set G) := by
-  have h : v⁻¹ ∈ Subgroup.normalizer (C : Set G) := mem_normalizer_of_conj_mem fun x hx => by
+  have h : v⁻¹ ∈ Subgroup.normalizer (C : Set G) := mem_normalizer_of_forall_conj_mem fun x hx => by
     rw [inv_inv, show v⁻¹ * x * v = x * (x⁻¹ * (v⁻¹ * x * v)) by group]
     exact mul_mem hx (hDC ((hCX hx).2 v hv))
   have := inv_mem h

@@ -31,7 +31,7 @@ theorem s2019FixCentralizes_omega_plus_of_mem_E {G : Type} [Group G] {n q f : �
   obtain ⟨hq, -, hn4⟩ := hG.1
   have hgates := orthogonal_large_prime_semilinear_field_and_diagonal_gates G .POmegaPlus
     (Or.inr (Or.inl rfl)) n q f hG K hK e
-  have h2 := two_ne_zero_of_card_eq_pow hq hq2 hK
+  have h2 := two_ne_zero_of_card_eq hq hq2 hK
   set e' := coordinatePlusWitnessEquiv K e
   have : Finite G := Finite.of_equiv _ e.toEquiv.symm
   have : Finite (matrixProjectiveDerived (coordinateQuadPlus n K)) := Finite.of_equiv _ e'.toEquiv

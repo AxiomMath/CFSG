@@ -2,6 +2,9 @@ module
 
 public import Certificates.Data.Kernel.Misc.Ext3362
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneModuleData
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Core
+import CFSG.Shared.Mathlib.Data.Nat.Notation
 
 public section
 
@@ -80,9 +83,6 @@ theorem xor_split {a b c d k : ℕ} (ha : a < 2 ^ k) (hc : c < 2 ^ k) :
   rw [Nat.testBit_xor, Nat.testBit_two_pow_mul_add _ ha, Nat.testBit_two_pow_mul_add _ hc,
     Nat.testBit_two_pow_mul_add _ (Nat.xor_lt_two_pow ha hc), Nat.testBit_xor]
   split <;> simp
-
-theorem xor_lt512 {x y : ℕ} (hx : x < 512) (hy : y < 512) : x ^^^ y < 512 :=
-  Nat.xor_lt_two_pow (n := 9) hx hy
 
 theorem dot3_lt (a b c d e f : ℕ) : dot3 a b c d e f < 2 := Nat.mod_lt _ (by decide)
 
@@ -175,7 +175,7 @@ theorem sm_pmulN {p q : ℕ × ℕ} : Sm (pmulN p q) := by
   unfold pmulN
   refine ⟨mul9_lt _ _, ?_⟩
   rw [add9_eq (mul9_lt _ _) (mul9_lt _ _)]
-  exact xor_lt512 (mul9_lt _ _) (mul9_lt _ _)
+  exact f1_xor_lt (mul9_lt _ _) (mul9_lt _ _)
 
 theorem pmulK_E {p q : ℕ × ℕ} (hp : Sm p) (hq : Sm q) : pmulK (E p) (E q) = E (pmulN p q) := by
   unfold pmulK E pmulN
@@ -227,21 +227,12 @@ theorem relABK_eq {a b x y : ℕ} (ha : a < 512) (hb : b < 512) (hx : x < 512) (
   change Nat.beq (ppowK (pmulK (E (a, x)) (E (b, y))) 7) 273 = _
   rw [← E_one, pmulK_E ⟨ha, hx⟩ ⟨hb, hy⟩, ppowK_E sm_pmulN, beq_E (sm_ppowN _ _) sm_one]
 
-theorem andB_iff {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> simp [andB]
-
-theorem orB_iff {a b : Bool} : orB a b = true ↔ a = true ∨ b = true := by
-  cases a <;> cases b <;> simp [orB]
-
-theorem impB_iff {a b : Bool} : impB a b = true ↔ (a = true → b = true) := by
-  cases a <;> cases b <;> simp [impB]
-
 theorem allN_iff (m : ℕ) (f : ℕ → Bool) : allN m f = true ↔ ∀ i < m, f i = true := by
   induction m with
   | zero => exact ⟨fun _ i hi => absurd hi (Nat.not_lt_zero _), fun _ => rfl⟩
   | succ m ih =>
     change andB (f m) (allN m f) = true ↔ _
-    rw [andB_iff, ih]
+    rw [KS.SlpPc.slw_and, ih]
     constructor
     · rintro ⟨h1, h2⟩ i hi
       rcases Nat.lt_succ_iff_lt_or_eq.mp hi with h | h
@@ -250,20 +241,12 @@ theorem allN_iff (m : ℕ) (f : ℕ → Bool) : allN m f = true ↔ ∀ i < m, f
     · intro h
       exact ⟨h m (Nat.lt_succ_self m), fun i hi => h i (Nat.lt_succ_of_lt hi)⟩
 
-theorem allL_iff (l : List ℕ) (f : ℕ → Bool) : allL l f = true ↔ ∀ x ∈ l, f x = true := by
-  induction l with
-  | nil => simp [allL]
-  | cons x t ih =>
-    change andB (f x) (allL t f) = true ↔ _
-    rw [andB_iff, ih]
-    simp
-
 theorem anyL_iff (l : List ℕ) (f : ℕ → Bool) : anyL l f = true ↔ ∃ x ∈ l, f x = true := by
   induction l with
   | nil => simp [anyL]
   | cons x t ih =>
     change orB (f x) (anyL t f) = true ↔ _
-    rw [orB_iff, ih]
+    rw [KS.SlpPc.slw_or, ih]
     simp
 
 theorem memN_iff (x : ℕ) (l : List ℕ) : memN x l = true ↔ x ∈ l := by
@@ -277,16 +260,13 @@ theorem memN_iff (x : ℕ) (l : List ℕ) : memN x l = true ↔ x ∈ l := by
   | nil => simp
   | cons z t ih =>
     change orB (Nat.beq x z) _ = true ↔ _
-    rw [orB_iff, Nat.beq_eq, List.mem_cons]
+    rw [KS.SlpPc.slw_or, Nat.beq_eq, List.mem_cons]
     exact or_congr Iff.rfl ih
-
-theorem beq_iff' {x y : ℕ} : Nat.beq x y = true ↔ x = y := by
-  rw [Nat.beq_eq]
 
 theorem c3362_sound {a b : ℕ} {XS YS T : List ℕ} (h : c3362 a b XS YS T = true) :
     extCheckG a b = true := by
   unfold c3362 at h
-  simp only [andB_iff, allN_iff, allL_iff, impB_iff, anyL_iff, memN_iff] at h
+  simp only [KS.SlpPc.slw_and, allN_iff, M12Hyp.allL_iff, impB_iff, anyL_iff, memN_iff] at h
   obtain ⟨⟨ha, hb⟩, hX, hY, hT, hXY⟩ := h
   have ha : a < 512 := Nat.le_of_ble_eq_true ha
   have hb : b < 512 := Nat.le_of_ble_eq_true hb
@@ -316,7 +296,7 @@ theorem c3362_sound {a b : ℕ} {XS YS T : List ℕ} (h : c3362 a b XS YS T = tr
   have hm := Nat.le_of_ble_eq_true (hT t ht)
   refine ⟨Nat.shiftRight t 18, hm, ?_⟩
   unfold cobK at hc
-  rw [andB_iff, beq_iff', beq_iff'] at hc
+  rw [KS.SlpPc.slw_and, beq_eq_true, beq_eq_true] at hc
   obtain ⟨h1, h2⟩ := hc
   rw [Bool.and_eq_true, beq_iff_eq, beq_iff_eq, add9_eq (mul9_lt _ _) (mul9_lt _ _),
     add9_eq (mul9_lt _ _) (mul9_lt _ _), ← mulK_eq ha hm, ← mulK_eq hm ha, ← mulK_eq hb hm,

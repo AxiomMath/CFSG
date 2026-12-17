@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42OddClSpArith
 public import CFSG.LocalAnalysis.EvenBN.UnitaryFiveTwo.GomiU42OddClSpBase
+import CFSG.Mathlib.Algebra.Module.Submodule.Ker
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -42,7 +44,7 @@ theorem u42_inner_false {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K]
       have hAA' : (A : Module.End K V) * (A : Module.End K V) = (l ^ 2) • 1 := by
         rw [hAA, hl]
       have hc : IsCompl (eigenPlus l (A : Module.End K V)) (eigenMinus l (A : Module.End K V)) :=
-        isCompl_ker_sub_one_ker_add_one h2' (invSMulOp_mul_self hl0 hAA')
+        isCompl_ker_sq_one h2' (invSMulOp_mul_self hl0 hAA')
       have hsum := Submodule.finrank_add_eq_of_isCompl hc
       obtain ⟨a, hda, -⟩ := CatalogueBAlternatingIsometry.exists_isometryEquiv_symplectic _ haltP hndP
       obtain ⟨b, hdb, -⟩ := CatalogueBAlternatingIsometry.exists_isometryEquiv_symplectic _ haltM hndM
@@ -64,7 +66,7 @@ theorem u42_inner_false {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K] [Finite K]
     have hEodd : Odd (Nat.card (scalarSquareField (A : Module.End K V))) := by
       rw [hcard]
       exact Odd.pow (Odd.pow (by decide))
-    have := finite_of_odd_card hEodd
+    have := card_odd_finite hEodd
     have : Module.Finite (scalarSquareField (A : Module.End K V)) V :=
       CatalogueBOrthogonalScalarSquareField.evaluationModule_finite (A : Module.End K V)
     rcases hε with h1' | h1'
@@ -101,8 +103,7 @@ section SpInner
 open CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
 open CFSG.LocalAnalysis.ComponentInitial.SymplecticHigher
 open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
-open CFSG.ComponentClassification.Burgoyne.Sp (spCent spCentEquiv linA linA_apply linA_mul_self
-  form_similitude)
+open CFSG.ComponentClassification.Burgoyne.Sp (spCent spCentEquiv linA linA_apply linA_mul_self)
 open Matrix
 
 theorem u42_sp_inner_false {r f : ℕ} (hr : 2 ≤ r) (hf : 1 ≤ f) (h2f : r = 2 → 2 ≤ f)
@@ -131,7 +132,7 @@ theorem u42_sp_inner_false {r f : ℕ} (hr : 2 ≤ r) (hf : 1 ≤ f) (h2f : r = 
         Module.End K (Fin r ⊕ Fin r → K)) w) =
         (multiplierUnit A : K) * pairedSympForm K r v w := by
     intro v w
-    rw [linA_apply, linA_apply, form_similitude (multiplierUnit_spec A)]
+    rw [linA_apply, linA_apply, SymplecticHigher.pairedSympForm_mulVec_of_formJ (multiplierUnit_spec A)]
   obtain ⟨h1, h2⟩ := hJ.spCent_constraints (by omega)
   have hcard := Nat.card_congr (spCentEquiv A).toEquiv
   exact u42_inner_false hf hK hr h2f finrank_standard pairedSympForm_isAlt

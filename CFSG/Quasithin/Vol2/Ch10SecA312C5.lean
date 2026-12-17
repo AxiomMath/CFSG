@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecA312C4
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -49,15 +51,15 @@ theorem l3_not_dvd {p r : ℕ} (hp : p.Prime) (hr : r.Prime) (hr2 : r ≠ 2) (hr
   have hdvd : Nat.card L ∣ p ^ 3 * ((p ^ 2 - 1) * (p ^ 3 - 1)) := by
     rcases hL with hL | hL
     · exact card_dvd_of_isPSL3 hL
-    · exact (card_of_isSL3 hL).dvd
+    · exact (Ch11.SecA.C11P9B.card_of_isSL3 hL).dvd
   have hp1 : p - 1 ≠ 0 := by omega
   refine not_pow_succ_dvd hr Nat.card_pos.ne' ((factorization_le_of_dvd hdvd
-    (by rw [sq_sub_one_eq, cube_sub_one_eq]; positivity) r).trans ?_)
-  rw [sq_sub_one_eq, cube_sub_one_eq, factorization_mul_apply (by positivity) (by positivity),
-    factorization_mul_apply (by positivity) (by positivity),
-    factorization_mul_apply hp1 (by positivity), factorization_mul_apply hp1 (by positivity),
-    factorization_eq_zero_of_not_dvd' (fun h => h2 (hr.dvd_of_dvd_pow h)),
-    factorization_eq_zero_of_not_dvd' h1, factorization_eq_zero_of_not_dvd' h3]
+    (by rw [sq_sub_one', H13.NQRigid.cube_sub_one_eq]; positivity) r).trans ?_)
+  rw [sq_sub_one', H13.NQRigid.cube_sub_one_eq, fact_mul (by positivity) (by positivity),
+    fact_mul (by positivity) (by positivity),
+    fact_mul hp1 (by positivity), fact_mul hp1 (by positivity),
+    Nat.factorization_eq_zero_of_not_dvd (fun h => h2 (hr.dvd_of_dvd_pow h)),
+    Nat.factorization_eq_zero_of_not_dvd h1, Nat.factorization_eq_zero_of_not_dvd h3]
   omega
 
 theorem u3_not_dvd {p r : ℕ} [Fact p.Prime] (hr : r.Prime) (hr2 : r ≠ 2) (hrd : r ∣ p - 1)
@@ -70,18 +72,18 @@ theorem u3_not_dvd {p r : ℕ} [Fact p.Prime] (hr : r.Prime) (hr2 : r ≠ 2) (hr
     rcases hL with hL | hL
     · have e : p ^ 3 * ((p ^ 2 - 1) * (p ^ 3 + 1)) =
           p ^ 3 * ((p + 1) * (p - 1)) * ((p + 1) * (p ^ 2 - p + 1)) := by
-        rw [sq_sub_one_eq, cube_add_one_eq]
+        rw [sq_sub_one', cube_add_one_eq]
         ring
       rw [← e]
       exact Dvd.intro _ (card_of_isPSU3 hL)
     · exact (card_of_isSU3 hL).dvd
   refine not_pow_succ_dvd hr Nat.card_pos.ne' ((factorization_le_of_dvd hdvd
     (by positivity) r).trans ?_)
-  rw [factorization_mul_apply (by positivity) (by positivity),
-    factorization_mul_apply (by positivity) (by positivity),
-    factorization_mul_apply (by positivity) hp1, factorization_mul_apply (by positivity) hq,
-    factorization_eq_zero_of_not_dvd' (fun h => h2 (hr.dvd_of_dvd_pow h)),
-    factorization_eq_zero_of_not_dvd' h1, factorization_eq_zero_of_not_dvd' h3]
+  rw [fact_mul (by positivity) (by positivity),
+    fact_mul (by positivity) (by positivity),
+    fact_mul (by positivity) hp1, fact_mul (by positivity) hq,
+    Nat.factorization_eq_zero_of_not_dvd (fun h => h2 (hr.dvd_of_dvd_pow h)),
+    Nat.factorization_eq_zero_of_not_dvd h1, Nat.factorization_eq_zero_of_not_dvd h3]
   omega
 
 theorem l3_not_dvd_p {p : ℕ} (hp : p.Prime) (hL : IsPSL 3 p 1 L ∨ IsSL3 p L) :
@@ -90,7 +92,7 @@ theorem l3_not_dvd_p {p : ℕ} (hp : p.Prime) (hL : IsPSL 3 p 1 L ∨ IsSL3 p L)
   have hdvd : Nat.card L ∣ p ^ 3 * ((p ^ 2 - 1) * (p ^ 3 - 1)) := by
     rcases hL with hL | hL
     · exact card_dvd_of_isPSL3 hL
-    · exact (card_of_isSL3 hL).dvd
+    · exact (Ch11.SecA.C11P9B.card_of_isSL3 hL).dvd
   have h4 : 4 ≤ p ^ 2 := by nlinarith
   have h8 : 8 ≤ p ^ 3 := by nlinarith
   have hs : p ^ 2 - 1 ≠ 0 := by omega
@@ -102,9 +104,9 @@ theorem l3_not_dvd_p {p : ℕ} (hp : p.Prime) (hL : IsPSL 3 p 1 L ∨ IsSL3 p L)
     exact hp.one_lt.ne' (Nat.dvd_one.mp h2)
   refine not_pow_succ_dvd hp Nat.card_pos.ne' ((factorization_le_of_dvd hdvd
     (by positivity) p).trans ?_)
-  rw [factorization_mul_apply (by positivity) (by positivity), factorization_mul_apply hs hc,
+  rw [fact_mul (by positivity) (by positivity), fact_mul hs hc,
     Nat.Prime.factorization_pow hp, Finsupp.single_eq_same,
-    factorization_eq_zero_of_not_dvd' (hnd 2 (by norm_num)),
-    factorization_eq_zero_of_not_dvd' (hnd 3 (by norm_num))]
+    Nat.factorization_eq_zero_of_not_dvd (hnd 2 (by norm_num)),
+    Nat.factorization_eq_zero_of_not_dvd (hnd 3 (by norm_num))]
 
 end CFSG.Quasithin.Vol2.Ch10.A312C

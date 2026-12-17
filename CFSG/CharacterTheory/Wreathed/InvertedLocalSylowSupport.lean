@@ -41,7 +41,7 @@ theorem modelHom_d_conj_x2 (hn : 1 ≤ n) :
   rw [mul_inv_eq_iff_eq_mul, ← map_mul, ← map_mul, ← map_mul]
   congr 1
   rw [Original.d_eq, Original.x2_eq, Original.x_eq, element_swap_mul, element_base_mul,
-    element_base_mul, BrauerWong.half_add_half n hn]
+    element_base_mul, CFSG.Wreathed.vCyclic_twice_half_height n hn]
   simp
 
 theorem modelHom_d_conj_x (hn : 1 ≤ n) :
@@ -51,7 +51,7 @@ theorem modelHom_d_conj_x (hn : 1 ≤ n) :
   rw [mul_inv_eq_iff_eq_mul, ← map_mul, ← map_mul]
   congr 1
   rw [Original.d_eq, Original.x_eq, element_swap_mul, element_base_mul,
-    BrauerWong.half_add_half n hn]
+    CFSG.Wreathed.vCyclic_twice_half_height n hn]
   simp
 
 end Model

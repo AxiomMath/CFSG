@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.GLS.C3.Layer1.BkL114TI
 public import CFSG.GH74.GLS.C3.Layer1.BkL114Mod9
 public import CFSG.GH74.GLS.C3.Layer1.BkL114Mod11
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -39,7 +42,7 @@ theorem strongly_embedded_of_cent {G : Type} [Group G] [Finite G] (hsimp : IsSim
       exact absurd (Nat.Coprime.eq_one_of_dvd pPrimeCore_coprime_card hd) (by norm_num)
   · intro t htN ht2 g hg
     have ht2' : orderOf (g⁻¹ * t * g) = 2 := by
-      have := orderOf_conj_eq g⁻¹ t
+      have := Monster.GMS.orderOf_conj_aux g⁻¹ t
       rw [inv_inv] at this
       rw [this, ht2]
     rcases hfusN t htN ht2 with ⟨c, hcN, hc⟩ | ⟨c, hcN, hc⟩

@@ -2,6 +2,8 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Models.ModelFacts
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.Thm310Aux1
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -62,9 +64,9 @@ theorem cenIn_mem_iPairsY {p : ℕ} {A X Y X₁ X₂ B : Subgroup Γ} (h : NearA
     rw [hcen2]
     exact hCS.sol_eq_bot
   refine Thm32.mem_iPairsY_of ?_ ?_ ?_ ?_ ?_
-  · exact ⟨inf_le_left.trans hX₁.1, Thm32.le_normalizer_inf hX₁.2
+  · exact ⟨inf_le_left.trans hX₁.1, le_normalizer_inf_of_le hX₁.2
       ((sup_le S.D_le_cen_B S.A_le_cen_B).trans Subgroup.le_normalizer)⟩
-  · exact ⟨inf_le_left.trans hX₂.1, Thm32.le_normalizer_inf hX₂.2
+  · exact ⟨inf_le_left.trans hX₂.1, le_normalizer_inf_of_le hX₂.2
       ((sup_le S.D_le_cen_B S.A_le_cen_B).trans Subgroup.le_normalizer)⟩
   · exact S.isChiefFactorOf_cen hns hch'
   · exact S.secCenIn_cen h.solvable_cen hns hch' hsol
@@ -98,10 +100,10 @@ theorem semisimple_pow_five
       · rw [← hDP]
         exact Thm210.projIn_mono J (Subgroup.map_subtype_le _)
       · rw [← hDP]
-        refine Thm210.le_normalizer_of_conj_mem ?_
+        refine le_normalizer_of_forall_conj ?_
         exact Thm210.projIn_conj_mem hdp hJ fun y hy z hz =>
           Thm210.fittingSubgroupOf_conj_mem hy hz
-      · exact Thm210.isNilpotent_projIn hdp hJ hFD (Thm210.isNilpotent_fittingSubgroupOf D)
+      · exact Thm210.isNilpotent_projIn hdp hJ hFD (OddStandard.HigherRank.YamadaG23.litFit_nilpotent D)
     have hw := hPJ hmem
     obtain ⟨f, hf, -, hC₀, -, -⟩ := h.exists_frame_data hJ
     have hcard : Nat.card ↥(fixedFitting f) = 5 :=

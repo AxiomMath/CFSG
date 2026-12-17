@@ -64,7 +64,7 @@ theorem counting' : Nat.card ρH.ker = 2 ^ 11 ∧ ρH.range = P ∧ Nat.card P =
   have hr : Nat.card P ≤ Nat.card ρH.range := Subgroup.card_le_of_le P_le_range_ρH
   have hp := card_P_ge
   have hH := card_H'.le
-  rw [← card_ker_mul_card_range ρH] at hH
+  rw [← CFSG.Semidihedral.AllPrime.SL2Sections.card_ker_mul_card_range ρH] at hH
   have hpos : 0 < Nat.card ρH.range := Nat.card_pos
   have e1 : Nat.card ρH.ker = 2 ^ 11 := by
     by_contra hne
@@ -110,3 +110,13 @@ theorem ncard_class_e1' : (conjOrbit H z).ncard = 1771 := by
 end CertificateChecks.KernelJ4Count
 
 end
+
+namespace CFSG.Sporadic.J4Schreier
+open CFSG.Sporadic.J4
+open MulAction
+
+public theorem orbit_H_eq_Hj
+    (x : Row) : orbit H x = orbit Hj x := by
+  rw [CertificateChecks.KernelJ4Count.H_eq_Hj']
+
+end CFSG.Sporadic.J4Schreier

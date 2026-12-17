@@ -43,7 +43,7 @@ theorem Q2_of_commute_three (F : Frame L1 L2 S D X) {z t : G} (hz : z ∈ P2 L1 
     QuotientGroup.mk' (CFSG.Open.pCore 2 ↥(P2 L1 L2 S)) with hπ
   have hπ1 : ∀ g : ↥(P2 L1 L2 S), π g = 1 ↔ (g : G) ∈ Q2 L1 L2 S := fun g => by
     rw [hπ, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-    exact F1.mem_pCore_iff_coe g
+    exact A38c8.mem_pCore_iff_coe' g
   have hπeq : ∀ g h : ↥(P2 L1 L2 S), π g = π h ↔ (g : G)⁻¹ * (h : G) ∈ Q2 L1 L2 S := fun g h => by
     rw [← inv_mul_eq_one, ← map_inv, ← map_mul, hπ1]; rfl
   have hLP : ∀ {l : G}, l ∈ L2 → l ∈ P2 L1 L2 S := fun hl => (le_sup_left : L2 ≤ P2 L1 L2 S) hl

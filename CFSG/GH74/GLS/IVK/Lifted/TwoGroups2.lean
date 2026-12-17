@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.IVK.Lifted.TwoGroups
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.Closed2
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Quaternion
 
 public section
 
@@ -20,47 +22,6 @@ end SDSq
 section QuatCentr
 
 open Subgroup CFSG QuaternionGroup
-
-theorem quat_cases' {N : ℕ} (g : QuaternionGroup N) : (∃ i, g = a i) ∨ ∃ i, g = xa i := by
-  cases g with
-  | a i => exact Or.inl ⟨i, rfl⟩
-  | xa i => exact Or.inr ⟨i, rfl⟩
-
-theorem natCast_ne_zero_two_mul (N : ℕ) [NeZero N] : ((N : ℕ) : ZMod (2 * N)) ≠ 0 := by
-  intro h
-  have := (ZMod.natCast_eq_zero_iff N (2 * N)).1 h
-  have hpos : 0 < N := Nat.pos_of_ne_zero (NeZero.ne N)
-  have := Nat.le_of_dvd hpos this
-  omega
-
-theorem zmod_add_self_eq_zero (N : ℕ) [NeZero N] (j : ZMod (2 * N)) (h : j + j = 0) :
-    j = 0 ∨ j = (N : ZMod (2 * N)) := by
-  have h1 : ((2 * j.val : ℕ) : ZMod (2 * N)) = 0 := by
-    push_cast
-    rw [ZMod.natCast_zmod_val]
-    linear_combination h
-  have h2 := (ZMod.natCast_eq_zero_iff (2 * j.val) (2 * N)).1 h1
-  have h3 : N ∣ j.val := by
-    obtain ⟨c, hc⟩ := h2
-    exact ⟨c, Nat.eq_of_mul_eq_mul_left (by norm_num : 0 < 2) (by rw [hc]; ring)⟩
-  have hv : j.val < 2 * N := ZMod.val_lt j
-  obtain ⟨c, hc⟩ := h3
-  have hpos : 0 < N := Nat.pos_of_ne_zero (NeZero.ne N)
-  have hc2 : c = 0 ∨ c = 1 := by
-    have : c < 2 := by
-      by_contra hcon
-      push Not at hcon
-      have : N * 2 ≤ N * c := Nat.mul_le_mul_left N hcon
-      omega
-    omega
-  rcases hc2 with rfl | rfl
-  · left
-    have : j.val = 0 := by omega
-    rw [← ZMod.natCast_zmod_val j, this]
-    simp
-  · right
-    have : j.val = N := by omega
-    rw [← ZMod.natCast_zmod_val j, this]
 
 theorem quat_invol (N : ℕ) [NeZero N] (g : QuaternionGroup N) (hg : g * g = 1) (hg1 : g ≠ 1) :
     g = a (N : ZMod (2 * N)) := by
@@ -88,7 +49,7 @@ theorem quat_centr_C (N : ℕ) [NeZero N] (hN2 : 2 ≤ N) (u' : QuaternionGroup 
     rw [Nat.card_eq_fintype_card, QuaternionGroup.card]
   have hN0 := natCast_ne_zero_two_mul N
   have hNpos : 0 < N := Nat.pos_of_ne_zero (NeZero.ne N)
-  rcases quat_cases' u' with ⟨i, rfl⟩ | ⟨i, rfl⟩
+  rcases qg_mem_a_or_xa u' with ⟨i, rfl⟩ | ⟨i, rfl⟩
   · have hi : i + i = (N : ZMod (2 * N)) := by
       rw [a_mul_a] at hu'sq
       exact QuaternionGroup.a.inj hu'sq
@@ -96,7 +57,7 @@ theorem quat_centr_C (N : ℕ) [NeZero N] (hN2 : 2 ≤ N) (u' : QuaternionGroup 
       apply le_antisymm
       · intro g hg
         rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hg
-        rcases quat_cases' g with ⟨j, rfl⟩ | ⟨j, rfl⟩
+        rcases qg_mem_a_or_xa g with ⟨j, rfl⟩ | ⟨j, rfl⟩
         · refine ⟨(j.val : ℤ), ?_⟩
           simp only [zpow_natCast]
           rw [a_one_pow, ZMod.natCast_zmod_val]
@@ -140,7 +101,7 @@ theorem quat_centr_C (N : ℕ) [NeZero N] (hN2 : 2 ≤ N) (u' : QuaternionGroup 
       apply le_antisymm
       · intro g hg
         rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at hg
-        rcases quat_cases' g with ⟨j, rfl⟩ | ⟨j, rfl⟩
+        rcases qg_mem_a_or_xa g with ⟨j, rfl⟩ | ⟨j, rfl⟩
         · rw [a_mul_xa, xa_mul_a] at hg
           have h := QuaternionGroup.xa.inj hg
           have h2 : j + j = 0 := by linear_combination -h

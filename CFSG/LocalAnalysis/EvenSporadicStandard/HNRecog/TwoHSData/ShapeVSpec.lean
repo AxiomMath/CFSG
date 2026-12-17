@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.FixSpec
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.ShapeGlue
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.Sl25Strict
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.Words
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -19,7 +20,7 @@ theorem conjEqOK_spec (hg : gensOK = true) {c : List ℕ} {tx ty : Table}
     (h : conjEqOK c tx ty = true) : elemW c * x * (elemW c)⁻¹ = y := by
   simp only [conjEqOK, Bool.and_eq_true] at h
   obtain ⟨⟨hc, hinv⟩, heq⟩ := h
-  exact (tblEq_iff_eq (rep_conjTab hg hc hinv hx) hy).1 heq
+  exact (KS.Tbl.tblEq_iff_eq (rep_conjTab hg hc hinv hx) hy).1 heq
 
 theorem shapeD5OK_spec (h : shapeD5OK = true) :
     ∃ D : Subgroup (Equiv.Perm (Fin 1408)),
@@ -45,10 +46,10 @@ theorem shapeUOK_spec (h : shapeUOK = true) :
   have hrA : Rep 1408 (tabW wordA) elemA := rep_elemW_of_gensOK hg (by decide)
   have hrz : Rep 1408 (tabW wordZ₁) elemZ₁ := rep_elemW_of_gensOK hg (by decide)
   have hu2 : orderOf (elemW u0Word) = 2 := orderOf_eq_of_primeOrderOK hru hord
-  refine ⟨mul_self_eq_one_of_orderOf_eq_two hu2, ne_one_of_orderOf_eq_two hu2, ?_,
+  refine ⟨mul_self_of_orderOf_eq_two hu2, fendel_ne_one hu2, ?_,
     (commTT_iff hru hrr).1 hcomm, conjEqOK_spec hg hrz hru hconj⟩
   intro hh
-  have := (tblEq_iff_eq hru hrA).2 hh
+  have := (KS.Tbl.tblEq_iff_eq hru hrA).2 hh
   rw [this] at hne
   exact absurd hne (by decide)
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithfulMultiple.L3213Basic
 public import Mathlib.Data.Rat.Floor
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -54,7 +55,7 @@ theorem mul_inv_mem_range_pow_succ {p m j : ℕ} (hj : 1 ≤ j) (hpm : Nat.Copri
     exact inv_mem hn
   have hβp : (y ^ p ^ j) ^ p ∈ N := ⟨y, by rw [powMonoidHom_apply, ← pow_mul, ← pow_succ]⟩
   rw [← hy]
-  exact EmptyFaithfulMultiple.L3213.mem_of_pow_mem_of_pow_mem hpm hβm hβp
+  exact mem_of_pow_mem_of_pow_mem hpm hβm hβp
 
 theorem apply_eq_of_mul_inv_mem_range_pow {p a m : ℕ} (hpm : Nat.Coprime m p)
     (hexp : ∀ x : Q, x ^ p ^ a = 1) (α : MulAut Q) (hα : α ^ m = 1)

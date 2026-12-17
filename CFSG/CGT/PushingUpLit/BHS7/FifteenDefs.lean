@@ -33,32 +33,9 @@ variable {Γ : Type} [Group Γ]
 @[expose] noncomputable def mBar (G T : Subgroup Γ) : Subgroup (MulAut ↥(vSub G T)) :=
   pBar G T ⊓ autOn (cStarIn G T) (vSub G T)
 
-theorem autOn_commutator_eq {V X R : Subgroup Γ}
-    (hX : X ≤ Subgroup.normalizer (V : Set Γ)) (hR : R ≤ Subgroup.normalizer (V : Set Γ)) :
-    autOn ⁅X, R⁆ V = ⁅autOn X V, autOn R V⁆ := by
-  set N : Subgroup Γ := Subgroup.normalizer (V : Set Γ) with hN
-  have h1 : ⁅X, R⁆ ≤ N := Subgroup.commutator_le.mpr fun x hx y hy => by
-    rw [commutatorElement_def]
-    exact N.mul_mem (N.mul_mem (N.mul_mem (hX hx) (hR hy)) (N.inv_mem (hX hx)))
-      (N.inv_mem (hR hy))
-  unfold autOn
-  have h2 : ⁅X, R⁆.subgroupOf N = ⁅X.subgroupOf N, R.subgroupOf N⁆ := by
-    apply Subgroup.map_injective N.subtype_injective
-    rw [Subgroup.map_subgroupOf_eq_of_le h1, Subgroup.map_commutator,
-      Subgroup.map_subgroupOf_eq_of_le hX, Subgroup.map_subgroupOf_eq_of_le hR]
-  rw [h2, Subgroup.map_commutator]
-
 section Fixed
 
 variable {V : Type} [CommGroup V]
-
-theorem mem_fixV_zpowers {a : MulAut V} {v : V} :
-    v ∈ fixV (Subgroup.zpowers a) ↔ a v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
-theorem card_conjSub_aut (g : MulAut V) (X : Subgroup (MulAut V)) :
-    Nat.card (A1b.conjSub g X) = Nat.card X :=
-  Subgroup.card_map_of_injective (MulEquiv.injective (MulAut.conj g))
 
 structure Good41 (B : Subgroup (MulAut V)) : Prop where
   ne_bot : B ≠ ⊥
@@ -81,7 +58,7 @@ theorem Good41.conj {B : Subgroup (MulAut V)} (h : Good41 B) (g : MulAut V) :
     rw [h1] at hx
     rw [hfix]
     exact Subgroup.map_mono h.quad hx
-  · rw [card_conjSub_aut, hfix, Subgroup.card_map_of_injective g.injective]
+  · rw [BHS5.card_conjSub_eq, hfix, Subgroup.card_map_of_injective g.injective]
     exact h.card_eq
   · intro b hb hb1
     have hb' : g⁻¹ * b * g ∈ B := (A1b.mem_conjSub_iff).1 hb
@@ -145,23 +122,23 @@ theorem good41_autOn {V A : Subgroup Γ} (hV : IsElemAbelian 2 V)
     exact h1.symm
   refine ⟨CFSG.CGT.PushingUpLit.BHS5.autOn_ne_bot_of_not_le_centralizer hAN hne,
     isElemAbelian2_of_isQuadratic hV2 hquad, hquad, ?_, ?_⟩
-  · rw [card_autOn_eq_relIndex hAN, card_fixV_autOn_eq hV hAN, ← hrel]
+  · rw [AutOn.card_autOn_eq_relIndex hAN, card_fixV_autOn_eq hV hAN, ← hrel]
     have h3 := Subgroup.relIndex_mul_card (V ⊓ Subgroup.centralizer (A : Set Γ)) V
     rw [inf_of_le_left inf_le_left] at h3
     exact h3.symm
   · intro a ha hne1
     obtain ⟨a', ha'A, rfl⟩ := mem_autOn_iff.1 ha
     have hnc : (a' : Γ) ∉ Subgroup.centralizer (V : Set Γ) := fun h =>
-      hne1 ((conjAct_eq_one_iff V a').2 h)
+      hne1 ((Quasithin.conjAct_eq_one_iff''' V a').2 h)
     have h := hfix a' ha'A hnc
     ext v
-    rw [mem_fixV_zpowers, mem_fixV_autOn_iff hV hAN]
+    rw [Vol2.Ch10.SecB.KL7.mem_fixV_zp, mem_fixV_autOn_iff hV hAN]
     constructor
     · intro h1
       have hv : (v : Γ) ∈ V ⊓ Subgroup.centralizer ({(a' : Γ)} : Set Γ) := by
         refine ⟨v.2, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
         have h2 := congrArg (fun w : ↥V => (w : Γ)) h1
-        simp only [conjAct_apply'] at h2
+        simp only [AutOn.coe_conjAct_apply] at h2
         exact (calc (a' : Γ) * v = ((a' : Γ) * v * (a' : Γ)⁻¹) * a' := by group
           _ = v * a' := by rw [h2]).symm
       rw [← h] at hv
@@ -172,7 +149,7 @@ theorem good41_autOn {V A : Subgroup Γ} (hV : IsElemAbelian 2 V)
         exact ⟨v.2, h1⟩
       have h2 := Subgroup.mem_centralizer_singleton_iff.1 hv.2
       apply Subtype.ext
-      rw [conjAct_apply']
+      rw [AutOn.coe_conjAct_apply]
       calc (a' : Γ) * v * (a' : Γ)⁻¹ = (v * a') * (a' : Γ)⁻¹ := by rw [← h2]
         _ = v := by group
 

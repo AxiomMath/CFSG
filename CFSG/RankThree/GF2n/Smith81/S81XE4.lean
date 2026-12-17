@@ -4,6 +4,7 @@ public import CFSG.RankThree.GF2n.Smith81.S81XD6Geom
 public import CFSG.RankThree.GF2n.Smith81.S81Lane28
 public import CFSG.RankThree.GF2n.Smith81.S81WConjE45
 public import CFSG.RankThree.GF2n.Smith81.S81WTacitFree45
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -25,7 +26,7 @@ theorem e4RootElt_of_inputs
   have hTacit := eTacitE4_of_genByB hGen
   have hK2 : CharP K 2 := by
     obtain ⟨m, -, hZm, -⟩ := hSE.ctx.hyp.cp
-    exact charP_two_of_natCard_pow_two (hg.card.trans hZm)
+    exact HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (hg.card.trans hZm)
   obtain ⟨lam, hlam, hform⟩ := hForm G M Q Z B IH hR hc K γ M₀ hg ψ φ d
   obtain ⟨htL, hne, hRt⟩ := fe2_generic (InCaseE4 (G := G)) 16 (by norm_num)
     (fun y h => h.conj y)

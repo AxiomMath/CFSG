@@ -167,23 +167,6 @@ section Final
 
 variable {ℓ f : ℕ} {K : Type} [Field K]
 
-theorem comm_mul_central {G : Type*} [Group G] (a b u v : G) (hu : u ∈ Subgroup.center G)
-    (hv : v ∈ Subgroup.center G) :
-    (a * u) * (b * v) * (a * u)⁻¹ * (b * v)⁻¹ = a * b * a⁻¹ * b⁻¹ := by
-  have hu' : ∀ g, u * g = g * u := fun g => (Subgroup.mem_center_iff.mp hu g).symm
-  have hv' : ∀ g, v * g = g * v := fun g => (Subgroup.mem_center_iff.mp hv g).symm
-  have c1 : ∀ g, (a * u) * g * (a * u)⁻¹ = a * g * a⁻¹ := by
-    intro g
-    calc (a * u) * g * (a * u)⁻¹ = a * (u * g) * u⁻¹ * a⁻¹ := by
-          simp only [_root_.mul_inv_rev, mul_assoc]
-      _ = a * (g * u) * u⁻¹ * a⁻¹ := by rw [hu' g]
-      _ = a * g * a⁻¹ := by simp only [mul_assoc, mul_inv_cancel, mul_one]
-  rw [c1 (b * v), _root_.mul_inv_rev]
-  calc a * (b * v) * a⁻¹ * (v⁻¹ * b⁻¹) = a * b * (v * a⁻¹) * (v⁻¹ * b⁻¹) := by
-        simp only [mul_assoc]
-    _ = a * b * (a⁻¹ * v) * (v⁻¹ * b⁻¹) := by rw [hv' a⁻¹]
-    _ = a * b * a⁻¹ * b⁻¹ := by simp only [mul_assoc, mul_inv_cancel_left]
-
 end Final
 
 end SU2Gen

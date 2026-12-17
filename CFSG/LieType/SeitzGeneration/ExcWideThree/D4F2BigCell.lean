@@ -33,7 +33,7 @@ theorem d4F2_bigCell_conj_borel {τ : Tag} {K : Type} [Field K] {θ : Fin τ.ran
     have hv : (Finsupp.single (rootLabel hθ.1) (1 : K) : RootModule τ K) = rootVec τ K θ :=
       (rootVec_eq_single hθ.1).symm
     rw [hv, hg, map_mul, map_mul, mul_apply_eq_comp, mul_apply_eq_comp, hv₂, map_smul, hvw,
-      map_smul, map_smul, Finsupp.smul_apply, Finsupp.smul_apply, hz₁]
+      map_smul, map_smul, smul_apply, smul_apply, hz₁]
     simp only [smul_eq_mul]
     ring
   have hθ'eq : θ' = -θ := by
@@ -46,7 +46,7 @@ theorem d4F2_bigCell_conj_borel {τ : Tag} {K : Type} [Field K] {θ : Fin τ.ran
       apply hne
       have h' := h
       simp only [negLabel, rootLabel, Sum.inr.injEq, Subtype.mk.injEq] at h'
-      exact h'
+      exact h'.symm
     rw [this]
     simp
   subst hθ'eq

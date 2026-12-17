@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGCorFourTwoOpenOrth
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyU
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Basic.Finite.Prod
 
 public section
 
@@ -136,7 +139,7 @@ theorem ggTorusSelfCentR_ggBeta {p : ℕ} (hp : p.Prime) {Bs L : Subgroup G} {R 
       exact mul_inv_eq_one.mp h1
     have h2 : (b : G) * l' * b⁻¹ = l' := by
       have := congrArg Subtype.val hml
-      rw [hm, normalizerMonoidHom_coe] at this
+      rw [hm, nmh_coe] at this
       exact this
     calc (b : G) * l' = (b : G) * l' * b⁻¹ * b := by group
       _ = l' * b := by rw [h2]
@@ -168,7 +171,7 @@ theorem not_normalizer_le_of_noInvariantLineSC {p : ℕ} {B Bs : Subgroup G} {x 
   have : Finite R := Finite.of_equiv _ θ.toEquiv
   set β := ggBeta L θ hBsN with hβdef
   have hEN : E ≤ Subgroup.normalizer (L : Set G) := hEBs.trans hBsN
-  have hEA : IsElemAbelian p E := isElemAbelian_mono hBs.2.1 hEBs
+  have hEA : IsElemAbelian p E := RankThree.PartTwo.Sec5.isElemAbelian_of_le hBs.2.1 hEBs
   have hΛcard : Nat.card (ggBeta L θ hEN).range = p := by
     have h1 := card_range_ggBeta_mul_of hp hEA hxE hS.2.2.1 hS.2.2.2.1.1 hS.2.2.2.2 hL θ hEN
     rw [hE, pow_two] at h1
@@ -218,8 +221,8 @@ theorem ggNoInvariantLineSC_unitary {K : Type} [Field K] [Finite K] {n d p : ℕ
         (LargeEvenGUSet (Fin d) K (2 ^ n))) := by
   intro Eh hEhI hEhA h3 hSC Λ hΛ hΛp
   have hZ := TableBUE.center_proj_eq_bot hK hd hdq
-  have hinj := OrthRest.conj_injective hZ
-  have := TableBSymp.finite_mulAut (R := LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n)))
+  have hinj := conj_inj_of_center_bot hZ
+  have := finite_mulAut_82 (G := LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n)))
   have hIn : ∀ φ ∈ Eh, φ ∈ (MulAut.conj : LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n)) →*
       MulAut (LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n)))).range := fun φ hφ =>
     InndiagSU.ggOutdiagPrime_unitary hK hn hd hdq hp hpq hpd φ (hEhI hφ) (hEhA.2 φ hφ)
@@ -274,7 +277,7 @@ theorem ggNoInvariantLineSC_unitary {K : Type} [Field K] [Finite K] {n d p : ℕ
   obtain ⟨w, hw⟩ := hperm σ
   have hwN : MulAut.conj w ∈ Subgroup.normalizer
       (Eh : Set (MulAut (LargeEvenProj (LargeEvenSUGroup (Fin d) K (2 ^ n))))) := by
-    refine NbrLang.mem_normalizer_of_conj_mem fun b hb => ?_
+    refine mem_normalizer_of_forall fun b hb => ?_
     obtain ⟨y, rfl⟩ := hIn b hb
     have hyE : y ∈ E := hb
     obtain ⟨f, rfl⟩ : y ∈ τ.range := by
@@ -297,7 +300,7 @@ theorem recipeUnitary_noInvariantLineSC {d n p : ℕ} (hp : p.Prime) (hpq : p �
       Q R I F ∧ (GGCenterCoprime p R ∧ GGNoInvariantLineSC p R I) := by
   obtain ⟨K, _, _, hK, hQ⟩ := hQ
   refine ⟨K, inferInstance, inferInstance, hK, hQ, ?_⟩
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   exact ⟨ggCenterCoprime_of_centerPrime
       (StdSubRestU.ggCenterPrime_unitary hK hn hd hdq hp hp2 hpd),
     ggNoInvariantLineSC_unitary hK hn hd hdq hp hp2 hpq hpd⟩
@@ -332,7 +335,7 @@ theorem largeEvenLabelAll_noInvariantLineSC_unitary {p : ℕ} (hp : p.Prime)
     subst h hl
     dsimp only [LargeEvenRawDatum] at hQ ⊢
     rw [ite_eq_right (show ¬ (3 = 2) by decide), ite_eq_left (show (3 = 3) from rfl)] at hQ ⊢
-    have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpn
+    have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpn
     refine recipeUnitary_noInvariantLineSC hp hpn hn (by norm_num) (by simp)
       (fun h4 => hp2 ?_) hQ
     have h1 : p ∣ 2 ^ 2 := by norm_num; exact h4

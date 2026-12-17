@@ -10,6 +10,7 @@ import CFSG.Models.PGL
 import CFSG.RankThree.PartTwo.Sec21.Item222ProofStar
 import CFSG.RankThree.PartTwo.Sec21.KS21U4TorusLines
 public import CFSG.LieType.CurtisTits.Conclusion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -70,7 +71,7 @@ theorem notationB8103_map_mulEquiv {G G' : Type} [Group G] [Finite G] [Group G']
         (MulEquiv.subgroupCongr hA').symm
     let e' : Bar2 (F08.KOf8103 ⊤ B) ≃* Bar2 (F08.KOf8103 ⊤ (B.map e.toMonoidHom)) :=
       QuotientGroup.congr _ _ eA (CFSG.pCore_map_iso 2 eA)
-    exact CFSG.LieType.CurtisTits.lieModel_of_mulEquiv e' hL2
+    exact Blueprint.LieModel.of_mulEquiv e' hL2
 
 theorem mem_kOf8103_suQ_suBlock6 {K : Type} [Field K] [Finite K] [CharP K 2]
     (hK : Nat.card K = (2 ^ 2) ^ 2) {ζ : Kˣ}
@@ -108,7 +109,7 @@ theorem mem_kOf8103_suQ_suBlock6 {K : Type} [Field K] [Finite K] [CharP K 2]
         (suQ 5 hK (b6 (unitaryInvolution K 2 2) ζ hζ)) : Set
         (StatedProj (StatedSU 5 (2 ^ 2) K)))) = _
     rw [top_inf_eq,
-      CFSG.RankThree.PartTwo.Sec21.Item222Proof.centralizer_zpowers_eq]
+      centralizer_zpowers']
     rw [← hq.map_centralizer hb3]
     rw [← CFSG.RankThree.PartOne.KFU.map_inSubgroup_perfectResidual (suQ 5 hK)
       (Subgroup.centralizer ({b6 (unitaryInvolution K 2 2) ζ hζ} :

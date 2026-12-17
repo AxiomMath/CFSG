@@ -747,7 +747,7 @@ theorem false_of_nonsplit_lift_nine_three
     let : Fintype K := Fintype.ofFinite K
     have hKcast : (Nat.card K : K) = 0 := by
       rw [Nat.card_eq_fintype_card]
-      exact FiniteField.cast_card_eq_zero (K := K)
+      exact Nat.cast_card_eq_zero K
     have hKmod := Nat.mod_eq_zero_of_dvd
       ((CharP.cast_eq_zero_iff K 2 (Nat.card K)).mp hKcast)
     have hKpos := Finite.one_lt_card (α := K)

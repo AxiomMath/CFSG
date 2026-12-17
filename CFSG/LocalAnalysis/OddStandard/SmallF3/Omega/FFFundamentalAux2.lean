@@ -10,6 +10,7 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFModelK3
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFModelK4
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.FFInduces
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Facts
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -280,5 +281,27 @@ theorem ff_dinv_classify_aux (hGA : CFSG.Open.GriessAllModelsStatement) [Finite 
   obtain ⟨V, _, _, _, Q, hQ, e, hdim, hsgn⟩ := ff_exists_model_six_plus hL
   obtain ⟨x, hs⟩ := ff_exists_induces hQ (Or.inr ⟨hdim, Or.inl hsgn⟩) e hsn
   exact ff_dinv_classify_model_aux hQ hdim hsgn hz e hs hss
+
+end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+
+public theorem ff_kindP_of_dinv {G : Type} [Group G] [Finite G] {L : Subgroup G} {s : G}
+    (hGA : CFSG.Open.GriessAllModelsStatement) (hL : IsOm6P L) (hs2 : orderOf s = 2)
+    (hsn : s ∈ Subgroup.normalizer (L : Set G)) {k : ℕ} (h : DInv L s k) (hk : k < 5) :
+    KindP L s k :=
+  (ff_kindP_iff_dinv_aux (k := k) hGA hL hs2 hsn hk).mpr h
+
+end CFSG.OddStandard.SmallF3.Omega
+
+namespace CFSG.OddStandard.SmallF3.Omega
+
+public theorem ff_dinv_of_kindP {G : Type} [Group G] [Finite G] {L : Subgroup G} {s : G}
+    (hGA : CFSG.Open.GriessAllModelsStatement) (hL : IsOm6P L) (hs2 : orderOf s = 2)
+    (hsn : s ∈ Subgroup.normalizer (L : Set G)) {k : ℕ} (h : KindP L s k) (hk : k < 5) :
+    DInv L s k :=
+  (ff_kindP_iff_dinv_aux (k := k) hGA hL hs2 hsn hk).mp h
 
 end CFSG.OddStandard.SmallF3.Omega

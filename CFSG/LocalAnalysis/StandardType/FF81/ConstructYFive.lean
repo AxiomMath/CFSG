@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.FF81.ConstructYSix
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -324,7 +325,7 @@ theorem FrameSystem.commute_five_or (hA : HypA G 5 b L) (hF : FrameSystem 5 b L 
       · exact hK3c 3 (Or.inl rfl) x hx _ hbα
     exact hle hβmem
   have hK5 : K 5 ≤ ψ3.range := by
-    rw [← hβ, ← map_conj_eq_of_mem_normalizer (hN3 hβc)]
+    rw [← hβ, ← map_conj_eq_self (hN3 hβc)]
     exact Subgroup.map_mono hK6
   have hag4 : ∀ A, ψ3 (blockSL2 (ZMod 2) 5 4 A) = ψL (blockSL2 (ZMod 2) 5 4 A) := fun A => by
     rw [hψ3, hαK6 _ (hmemL 4 A)]

@@ -11,6 +11,7 @@ import CFSG.RankThree.PartTwo.Sec8.Item8KFacts2ProofLink
 import CFSG.RankThree.PartTwo.Sec6.Item612
 import CFSG.RankThree.PartOne.N143.SectionGroup
 public import CFSG.RankThree.PartTwo.KFacts.K71Lift
+import CFSG.CGT.Timmesfeld75.CentralQuotient
 
 public section
 
@@ -87,10 +88,6 @@ theorem eq_of_mk_eq {Y : Subgroup G} {x y : G} (hxY : x ∈ Y) (hyY : y ∈ Y)
   calc x = x * (x⁻¹ * y) := by rw [h2, mul_one]
     _ = y := by group
 
-theorem isElemAbelian_map' {H K : Type*} [Group H] [Group K] {p : ℕ} {S : Subgroup H}
-    (hS : CFSG.Assembly.IsElemAbelian p S) (f : H →* K) :
-    CFSG.Assembly.IsElemAbelian p (S.map f) := CFSG.Open.IsElemAbelian.map hS _
-
 theorem isPerfect_imageModTheta {Y H : Subgroup G} (hHY : H ≤ Y) (hH : Group.IsPerfect H) :
     Group.IsPerfect (imageModTheta Y H) := by
   have : Group.IsPerfect (H.subgroupOf Y) :=
@@ -99,11 +96,6 @@ theorem isPerfect_imageModTheta {Y H : Subgroup G} (hHY : H ≤ Y) (hH : Group.I
   exact Group.IsPerfect.ofSurjective
     (f := (QuotientGroup.mk' (aschbacherSolvableCore 3 Y)).subgroupMap (H.subgroupOf Y))
     ((QuotientGroup.mk' _).subgroupMap_surjective _)
-
-theorem imageModTheta_mono {Y H H' : Subgroup G} (h : H ≤ H') :
-    imageModTheta Y H ≤ imageModTheta Y H' := by
-  rintro _ ⟨x, hx, rfl⟩
-  exact ⟨x, Subgroup.mem_subgroupOf.mpr (h (Subgroup.mem_subgroupOf.mp hx)), rfl⟩
 
 end Item812Res11
 
@@ -243,7 +235,7 @@ theorem fin812BMemY_of
         (Subgroup.mem_subgroupOf.mp hy).1)
     · simpa using h3A _ (Subgroup.mem_subgroupOf.mp hx).1
   have hEab : CFSG.Assembly.IsElemAbelian 3 (imageModTheta Y (A ⊓ Y)) :=
-    isElemAbelian_map' hAYab _
+    CGT.Timmesfeld75.isElemAbelian_map_of_hom hAYab _
   have hE27 : Nat.card (imageModTheta Y (A ⊓ Y)) = 27 := by
     rw [card_imageModTheta_of_pow inf_le_right (fun x hx => h3A x hx.1), Item812Res8.card_inf_Y h]
   have hS0A : S₀.map X.subtype ≤ A ⊓ Y := hS0eq ▸ inf_le_inf_right Y inf_le_left

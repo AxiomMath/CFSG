@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.A5Producer
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.A5Inputs
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.StatementsFSU
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -44,7 +45,7 @@ theorem exists_setting_F4 (h132two : Stmt13_3_2_two_F4) (h132fsu : Stmt13_3_2_th
   have hLTV : L ⊔ T ≤ Subgroup.normalizer (V : Set G) := sup_le hLV hTV
 
   have hNL : Subgroup.normalizer (V : Set G) ≤ Subgroup.normalizer (L : Set G) := by
-    obtain ⟨M', hM', hM'le⟩ := exists_maxTwoLocal_ge
+    obtain ⟨M', hM', hM'le⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
       (⟨V, hVne, hV2, rfl⟩ : IsTwoLocal (Subgroup.normalizer (V : Set G)))
     have := uniqueM.2 M' ⟨hM', hLTV.trans hM'le⟩
     exact this ▸ hM'le
@@ -104,7 +105,7 @@ theorem exists_setting_F4 (h132two : Stmt13_3_2_two_F4) (h132fsu : Stmt13_3_2_th
     obtain ⟨l, hl, t, ht, rfl⟩ := hx
     obtain ⟨a, ha⟩ := h.sylow.1 ⟨t, ht⟩
     have hta : t ^ 2 ^ a = 1 := by simpa using congrArg Subtype.val ha
-    obtain ⟨l', hl', he⟩ := pow_mem_mul_of_normalizes hl (hTN ht) (2 ^ a)
+    obtain ⟨l', hl', he⟩ := exists_pow_eq_mul hl (hTN ht) (2 ^ a)
     rw [hta, mul_one] at he
     have hC : (l * t) ^ 2 ^ a ∈ Subgroup.centralizer (V : Set G) :=
       Subgroup.pow_mem _ hxC _

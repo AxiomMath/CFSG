@@ -16,10 +16,6 @@ theorem card_GL_seven_two :
   rw [Matrix.card_GL_field (𝔽 := ZMod 2) 7]
   simp [ZMod.card, Fin.prod_univ_succ]
 
-theorem card_GL_eight_two :
-    Nat.card (GL (Fin 8) (ZMod 2)) = 2 ^ 28 * 3 ^ 5 * 5 ^ 2 * 7 ^ 2 * 17 * 31 * 127 :=
-  CFSG.OddStandard.Seitz77.card_GL8_two
-
 @[expose] def addPerms (M : Type*) [AddCommGroup M] : Subgroup (Equiv.Perm M) where
   carrier := {σ | ∀ x y, σ (x + y) = σ x + σ y}
   mul_mem' {σ τ} hσ hτ x y := by
@@ -115,7 +111,7 @@ theorem card_stabilizer_lt_of_prime_degree {K Ω : Type*} [Group K] [Finite K] [
   obtain ⟨Q⟩ : Nonempty (Sylow p K) := inferInstance
   have hQ : Nat.card Q = p := by
     rw [Sylow.card_eq_multiplicity, hK, Nat.factorization_mul hp.ne_zero hm0,
-      Finsupp.add_apply, hp.factorization_self, Nat.factorization_eq_zero_of_not_dvd hcop,
+      add_apply, hp.factorization_self, Nat.factorization_eq_zero_of_not_dvd hcop,
       add_zero, pow_one]
   have hQindex : (Q : Subgroup K).index = m := by
     have h := (Q : Subgroup K).index_mul_card

@@ -2,6 +2,9 @@ module
 
 public import CFSG.CGT.PushingUpLit.T2KR.Fus613Field
 public import CFSG.CGT.PushingUpLit.T2KR.MMAct
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.Algebra.CharP.Two
 
 public section
 
@@ -99,7 +102,7 @@ theorem e13_core {e₁ e₂ : Fin 2 → Fq n}
     (hh2 : H.act h e₂ = lam⁻¹ • e₂) (hO : oTwoIn L = blockU L) :
     r * (h * r * h⁻¹) = (h * r * h⁻¹) * r := by
   have hlam0 : lam ≠ 0 := root_ne_zero hlam
-  have h2 : (2 : Fq n) = 0 := two_eq_zero
+  have h2 : (2 : Fq n) = 0 := RankThree.GF2n.Smith81.seg_two
   have h3 : ∀ x : Fin 2 → Fq n, (2 : Fq n) • x = 0 := fun x => by rw [h2, zero_smul]
   have hhM : h ∈ M := H.le hhL
   have hrM : r ∈ M := H.le hrL
@@ -118,7 +121,7 @@ theorem e13_core {e₁ e₂ : Fin 2 → Fq n}
   have htv₁ : IsTv H e₁ e₂ a₁ (lam ^ 2 * 1) := hr.conj_torus hrL hhL hlam0 hh1 hh2
   have htv₂ : IsTv H e₁ e₂ a₂ (lam ^ 2 * (lam ^ 2 * 1)) := htv₁.conj_torus ha₁L hhL hlam0 hh1 hh2
   have hl4 : lam ^ 2 * (lam ^ 2 * 1) = lam := by
-    linear_combination lam * root_cube hlam
+    linear_combination lam * omega_cube hlam
   rw [hl4] at htv₂
   rw [mul_one] at htv₁
   set y := a₂ * (r * a₁) with hy

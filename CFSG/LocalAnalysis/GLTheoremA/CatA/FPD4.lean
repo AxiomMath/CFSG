@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldOmegaPlus
 public import CFSG.LocalAnalysis.StandardType.GGSixAutSteinbergTrialityHolds
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.FPCanon
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -67,20 +68,16 @@ theorem centralMod_innSet_congr {R Γ : Type} [Group R] [Group Γ] (E : R ≃* �
   have e : MulAut.congr E (MulAut.congr E.symm γ) = γ := by ext x; simp [MulAut.congr_apply]
   simpa only [map_mul, map_inv, e] using this
 
-theorem congr_congr_symm' {R Γ : Type} [Group R] [Group Γ] (E : R ≃* Γ) (γ : MulAut Γ) :
-    MulAut.congr E (MulAut.congr E.symm γ) = γ := by
-  ext x; simp [MulAut.congr_apply]
-
 theorem exists_inn_mul_of_congr {R Γ : Type} [Group R] [Group Γ] (E : R ≃* Γ) {α : MulAut R}
     {ι f' : MulAut Γ} (F : Set (MulAut R)) (hι : ι ∈ inner Γ)
     (hf : ∃ f ∈ F, MulAut.congr E f = f') (h : MulAut.congr E α = ι * f') :
     ∃ u ∈ LargeEvenInnSet R, ∃ f ∈ Subgroup.closure F, α = u * f := by
   obtain ⟨f, hf, rfl⟩ := hf
   refine ⟨MulAut.congr E.symm ι, ?_, f, Subgroup.subset_closure hf, ?_⟩
-  · rw [mem_innSet_iff_congr E, congr_congr_symm']
+  · rw [mem_innSet_iff_congr E, OddStandard.SmallF3.Omega.fk_congr_congr_symm]
     exact hι
   · apply (MulAut.congr E).injective
-    rw [map_mul, congr_congr_symm', h]
+    rw [map_mul, OddStandard.SmallF3.Omega.fk_congr_congr_symm, h]
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 

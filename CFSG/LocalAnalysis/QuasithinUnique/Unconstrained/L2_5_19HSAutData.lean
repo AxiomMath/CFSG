@@ -148,3 +148,21 @@ namespace CFSG.QuasithinUnique.Id2519.HSAut
     "6ABB5B47F78BF04E737C8912F08F09"
 
 end CFSG.QuasithinUnique.Id2519.HSAut
+
+end
+
+namespace CFSG.KD.LQT.HO
+open CFSG.QuasithinUnique.Id2519.HSAut
+set_option maxRecDepth 400000
+
+public theorem e1Letters_lt : ∀ l ∈ e1Letters, l < 4 := by decide
+
+end CFSG.KD.LQT.HO
+
+namespace CFSG.KD.LQT.HO
+open CFSG.QuasithinUnique.Id2519.HSAut
+set_option maxRecDepth 400000
+
+public theorem e2Letters_lt : ∀ l ∈ e2Letters, l < 4 := by decide
+
+end CFSG.KD.LQT.HO

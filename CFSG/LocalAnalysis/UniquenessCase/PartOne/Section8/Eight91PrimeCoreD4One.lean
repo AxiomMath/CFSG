@@ -51,7 +51,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCe
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-public import CFSG.ClassicalGroups
 public import CFSG.ClassicalInvolution.Models.SymplecticPairs.ShortRoot
 public import CFSG.Combinatorics.AperiodicCentralInvolution
 public import CFSG.Combinatorics.AperiodicFiveOfSix
@@ -92,7 +91,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6S846d
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 public import CFSG.LocalAnalysis.UniquenessCase.UCR638
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 public import CFSG.RankThree.OddKernel.CentralCoverComponentModels
 public import CFSG.RankThree.OddKernel.CompleteRankComparison
@@ -109,6 +107,8 @@ public import CFSG.RankThree.PartOne.S11d.OutUnitary
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.Sporadic.Schreier.J4SProfileNode
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
 
 public section
 
@@ -118,10 +118,6 @@ open CFSG.Open Subgroup
 open CFSG.Blueprint (LieModel)
 open CFSG.LocalAnalysis.UniquenessCase.UC22
 
-
-private theorem pRank_top_eq_zero_of_not_dvd {X : Type} [Group X] [Finite X] {p : ℕ}
-    (hp : p.Prime) (h : ¬ p ∣ Nat.card X) : CFSG.Open.pRank p (⊤ : Subgroup X) = 0 :=
-  CFSG.pRank_eq_zero_of_not_dvd_card hp h
 
 private theorem pRank_le_one_of_model {X K : Type} [Group X] [Finite X] [Field K] [Finite K]
     {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = (2 ^ n) ^ 3) (σ : K ≃+* K)
@@ -155,7 +151,7 @@ theorem pRank_d4_le_one {X : Type} [Group X] [Finite X] {n : ℕ} (h : Is3D4 X n
       exact h12
     obtain ⟨hn, K, _, _, _, σ, _, hσ, hK, _, ⟨e⟩⟩ := uc22s218_d4_exists_model h
     exact pRank_le_one_of_model hn hK σ hσ hp hp5 hpd' e
-  · rw [pRank_top_eq_zero_of_not_dvd hp hpX]
+  · rw [GLTheoremA.rk2_pRank_eq_zero_of_not_dvd hp hpX]
     exact Nat.zero_le 1
 
 end CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.R891Core

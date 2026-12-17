@@ -42,7 +42,6 @@ public import Certificates.Certificate113
 public import Certificates.Certificate114
 public import Certificates.Certificate117
 public import Certificates.Certificate3951
-public import CFSG.Foundations
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LayerMultiplication
@@ -50,6 +49,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.MinimalBCenter
 public import CFSG.LocalAnalysis.ComponentClassification.OrdinaryComponentJoins
 public import CFSG.LocalAnalysis.ComponentClassification.TwoLayer
 public import CFSG.LocalAnalysis.ComponentClassification.UniversalOrbitBlock
+import CFSG.Mathlib.Order.Hom.PowersetCard
+public import CFSG.Foundations.Catalog
+import CFSG.Shared.LieType.Chevalley.OddF4G2AutomorphismNormalForm
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -62,11 +65,6 @@ open scoped commutatorElement
 section Rigid
 
 variable {τ : Tag} {K : Type} [Field K]
-
-theorem simpleRootSubgroup_le_posUnipotent
-    (i : Fin τ.rank) :
-    rootSubgroup τ K (Pi.single i 1) ≤ posUnipotent τ K :=
-  le_iSup₂_of_le (Pi.single i 1) ⟨isRoot_single τ i, by rw [height_single]; exact one_pos⟩ le_rfl
 
 theorem eq_one_of_exactNormalAut_inner
     {δ : MulAut (adjointGroup τ K)} {a : Fin τ.rank → Kˣ}
@@ -122,7 +120,7 @@ theorem g2N_center
     (hr : ∀ s : K, X g2r s * g2N A B C D E F * X g2r s = g2N A B C D E F)
     (ha : ∀ s : K, X g2a s * g2N A B C D E F * X g2a s = g2N A B C D E F) :
     A = 0 ∧ B = 0 ∧ C = 0 ∧ D = 0 ∧ E = 0 := by
-  obtain ⟨ω, hω0, hω1⟩ := exists_ne_zero_one hK
+  obtain ⟨ω, hω0, hω1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hK
   have hA : A = 0 := by
     have h := (g2N_injective ((conj_a 1 A B C D E F).symm.trans (ha 1))).2.2.1
     simpa using h
@@ -260,7 +258,7 @@ theorem sylowCentralizingAutInner_g2
     exact ⟨u, hu, hcoe ▸ hSu⟩
   · rintro δ hUδ hVδ ⟨w, hwU, hw⟩
     have hδA : δ ∈ unipotentPairAut .G2 K := ⟨hUδ, hVδ⟩
-    obtain ⟨a, σ, hδ⟩ := exists_exactNormalAut_zero_eq_of_even_G2 hK hδA
+    obtain ⟨a, σ, hδ⟩ := RankThree.PartTwo.KFacts.even_G2_exists_exactNormalAut_zero_eq hK hδA
     exact eq_one_of_exactNormalAut_inner hδ hwU hw
 
 end Aut

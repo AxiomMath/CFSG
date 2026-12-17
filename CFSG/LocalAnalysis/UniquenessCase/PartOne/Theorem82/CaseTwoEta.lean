@@ -12,6 +12,7 @@ import all CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoKyNormal
 import all CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoFixedEnd
 import all CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoPoints
 import CFSG.GroupTheory.PGroup.CardCoprime
+import CFSG.Init.Data.Fin.Basic
 
 public section
 
@@ -28,17 +29,17 @@ variable {c : Ctx812E G} (t : CaseTwoTransitive c)
 
 private theorem Lhat_map_conj_le (r : G) (hrM : r ∈ c.S.M) (i : Fin 3) :
     (t.Lhat i).map (MulAut.conj (t.qmk ⟨r, hrM⟩)).toMonoidHom
-      ≤ t.Lhat (t.d.permHom t.hinj (hperm_d t) ⟨r, t.hdM ▸ (show r ∈ t.M from hrM)⟩ i) := by
+      ≤ t.Lhat (t.d.permHom t.hinj (hpermM t) ⟨r, t.hdM ▸ (show r ∈ t.M from hrM)⟩ i) := by
   let rmM : ↥t.M := ⟨r, hrM⟩
   let rmD : ↥t.d.M := ⟨r, t.hdM ▸ (show r ∈ t.M from hrM)⟩
   rintro z ⟨aM, haM, rfl⟩
   obtain ⟨aG, haG, rfl⟩ := Subgroup.mem_map.mp haM
   have hai : (aG : G) ∈ t.d.Lf i := Subgroup.mem_subgroupOf.mp haG
   have hconj : r * (aG : G) * r⁻¹ ∈
-      t.d.Lf (t.d.permHom t.hinj (hperm_d t) rmD i) := by
+      t.d.Lf (t.d.permHom t.hinj (hpermM t) rmD i) := by
     have h : r * (aG : G) * r⁻¹ ∈ (t.d.Lf i).map (MulAut.conj r).toMonoidHom :=
       Subgroup.mem_map.mpr ⟨(aG : G), hai, rfl⟩
-    have hspec := t.d.map_conj_Lf_eq t.hinj (hperm_d t) rmD i
+    have hspec := t.d.map_conj_Lf_eq t.hinj (hpermM t) rmD i
     rw [show (rmD : G) = r from rfl] at hspec
     rw [hspec] at h
     exact h
@@ -46,7 +47,7 @@ private theorem Lhat_map_conj_le (r : G) (hrM : r ∈ c.S.M) (i : Fin 3) :
     c.S.M.mul_mem (c.S.M.mul_mem hrM aG.2) (c.S.M.inv_mem hrM)
   let bM : ↥t.M := ⟨r * (aG : G) * r⁻¹, hconjM⟩
   have hbM : bM ∈
-      (t.d.Lf (t.d.permHom t.hinj (hperm_d t) rmD i)).subgroupOf t.M :=
+      (t.d.Lf (t.d.permHom t.hinj (hpermM t) rmD i)).subgroupOf t.M :=
     Subgroup.mem_subgroupOf.mpr hconj
   refine Subgroup.mem_map.mpr ⟨bM, hbM, ?_⟩
   change t.qmk bM = (t.qmk rmM) * (t.qmk aG) * (t.qmk rmM)⁻¹
@@ -132,7 +133,7 @@ private theorem conj_fixed_components (hK32 : CFSG.LocalAnalysis.UniquenessCase.
     (hRM : R ≤ c.S.M) (hKR : t.Ky ≤ Subgroup.normalizer (R : Set G))
     (hR2 : IsPGroup 2 R) {r : G} (hrR : r ∈ R)
     (hπ : ∀ m : Fin 3,
-      t.d.permHom t.hinj (hperm_d t) ⟨r, t.hdM ▸ (show r ∈ t.M from hRM hrR)⟩ m = m)
+      t.d.permHom t.hinj (hpermM t) ⟨r, t.hdM ▸ (show r ∈ t.M from hRM hrR)⟩ m = m)
     (u : ↥(t.Lhat 0)) :
     let a := diagComp t u
     let σ := MulAut.conj (t.qmk ⟨r, hRM hrR⟩)
@@ -176,11 +177,11 @@ private theorem conj_swap_zero_one_components (hK32 : CFSG.LocalAnalysis.Uniquen
     (hSp : CFSG.CGT.PushingUpLit.CGT6.SporadicThreeCenterSmallPrimes) {R : Subgroup G}
     (hRM : R ≤ c.S.M) (hKR : t.Ky ≤ Subgroup.normalizer (R : Set G))
     (hR2 : IsPGroup 2 R) {r : G} (hrR : r ∈ R)
-    (hπ0 : t.d.permHom t.hinj (hperm_d t)
+    (hπ0 : t.d.permHom t.hinj (hpermM t)
       ⟨r, t.hdM ▸ (show r ∈ t.M from hRM hrR)⟩ 0 = 1)
-    (hπ1 : t.d.permHom t.hinj (hperm_d t)
+    (hπ1 : t.d.permHom t.hinj (hpermM t)
       ⟨r, t.hdM ▸ (show r ∈ t.M from hRM hrR)⟩ 1 = 0)
-    (hπ2 : t.d.permHom t.hinj (hperm_d t)
+    (hπ2 : t.d.permHom t.hinj (hpermM t)
       ⟨r, t.hdM ▸ (show r ∈ t.M from hRM hrR)⟩ 2 = 2)
     (u : ↥(t.Lhat 0)) :
     let a := diagComp t u
@@ -233,11 +234,11 @@ private theorem conj_swap_one_two_components (hK32 : CFSG.LocalAnalysis.Uniquene
     (hSp : CFSG.CGT.PushingUpLit.CGT6.SporadicThreeCenterSmallPrimes) {R : Subgroup G}
     (hRM : R ≤ c.S.M) (hKR : t.Ky ≤ Subgroup.normalizer (R : Set G))
     (hR2 : IsPGroup 2 R) {r : G} (hrR : r ∈ R)
-    (hπ0 : t.d.permHom t.hinj (hperm_d t)
+    (hπ0 : t.d.permHom t.hinj (hpermM t)
       ⟨r, t.hdM ▸ (show r ∈ t.M from hRM hrR)⟩ 0 = 0)
-    (hπ1 : t.d.permHom t.hinj (hperm_d t)
+    (hπ1 : t.d.permHom t.hinj (hpermM t)
       ⟨r, t.hdM ▸ (show r ∈ t.M from hRM hrR)⟩ 1 = 2)
-    (hπ2 : t.d.permHom t.hinj (hperm_d t)
+    (hπ2 : t.d.permHom t.hinj (hpermM t)
       ⟨r, t.hdM ▸ (show r ∈ t.M from hRM hrR)⟩ 2 = 1)
     (u : ↥(t.Lhat 0)) :
     let a := diagComp t u
@@ -296,11 +297,11 @@ private theorem conj_swap_two_zero_components (hK32 : CFSG.LocalAnalysis.Uniquen
     (hSp : CFSG.CGT.PushingUpLit.CGT6.SporadicThreeCenterSmallPrimes) {R : Subgroup G}
     (hRM : R ≤ c.S.M) (hKR : t.Ky ≤ Subgroup.normalizer (R : Set G))
     (hR2 : IsPGroup 2 R) {r : G} (hrR : r ∈ R)
-    (hπ0 : t.d.permHom t.hinj (hperm_d t)
+    (hπ0 : t.d.permHom t.hinj (hpermM t)
       ⟨r, t.hdM ▸ (show r ∈ t.M from hRM hrR)⟩ 0 = 2)
-    (hπ1 : t.d.permHom t.hinj (hperm_d t)
+    (hπ1 : t.d.permHom t.hinj (hpermM t)
       ⟨r, t.hdM ▸ (show r ∈ t.M from hRM hrR)⟩ 1 = 1)
-    (hπ2 : t.d.permHom t.hinj (hperm_d t)
+    (hπ2 : t.d.permHom t.hinj (hpermM t)
       ⟨r, t.hdM ▸ (show r ∈ t.M from hRM hrR)⟩ 2 = 0)
     (u : ↥(t.Lhat 0)) :
     let a := diagComp t u
@@ -380,7 +381,7 @@ private theorem conj_fixed_mem (hK32 : CFSG.LocalAnalysis.UniquenessCase.UCK.K32
     (hRM : R ≤ c.S.M) (hKR : t.Ky ≤ Subgroup.normalizer (R : Set G))
     (hR2 : IsPGroup 2 R) {r : G} (hrR : r ∈ R)
     (hπ : ∀ m : Fin 3,
-      t.d.permHom t.hinj (hperm_d t) ⟨r, t.hdM ▸ (show r ∈ t.M from hRM hrR)⟩ m = m)
+      t.d.permHom t.hinj (hpermM t) ⟨r, t.hdM ▸ (show r ∈ t.M from hRM hrR)⟩ m = m)
     {i : Fin 3} {x : t.Mb} (hx : x ∈ t.Lhat i) :
     (MulAut.conj (t.qmk ⟨r, hRM hrR⟩)) x = x := by
   fin_cases i
@@ -395,11 +396,11 @@ private theorem conj_transposition_mem (hK32 : CFSG.LocalAnalysis.UniquenessCase
     (hSp : CFSG.CGT.PushingUpLit.CGT6.SporadicThreeCenterSmallPrimes) {R : Subgroup G}
     (hRM : R ≤ c.S.M) (hKR : t.Ky ≤ Subgroup.normalizer (R : Set G))
     (hR2 : IsPGroup 2 R) {r : G} (hrR : r ∈ R) (j : Fin 3)
-    (hπj : t.d.permHom t.hinj (hperm_d t)
+    (hπj : t.d.permHom t.hinj (hpermM t)
       ⟨r, t.hdM ▸ (show r ∈ t.M from hRM hrR)⟩ j = j + 1)
-    (hπk : t.d.permHom t.hinj (hperm_d t)
+    (hπk : t.d.permHom t.hinj (hpermM t)
       ⟨r, t.hdM ▸ (show r ∈ t.M from hRM hrR)⟩ (j + 1) = j)
-    (hπi : t.d.permHom t.hinj (hperm_d t)
+    (hπi : t.d.permHom t.hinj (hpermM t)
       ⟨r, t.hdM ▸ (show r ∈ t.M from hRM hrR)⟩ (j + 2) = j + 2) :
     (∀ x : t.Mb, x ∈ t.Lhat j →
         (MulAut.conj (t.qmk ⟨r, hRM hrR⟩)) x = (MulAut.conj t.ybar) x) ∧
@@ -560,9 +561,6 @@ private theorem card_Diag (j : Fin 3) : Nat.card ↥(t.Diag j) = 3 := by
 private theorem fin_ne_succ (j : Fin 3) : j ≠ j + 1 := by
   fin_cases j <;> decide
 
-private theorem fin_add_two_ne (j : Fin 3) : j + 2 ≠ j := by
-  fin_cases j <;> decide
-
 private theorem fin_add_two_ne_succ (j : Fin 3) : j + 2 ≠ j + 1 := by
   fin_cases j <;> decide
 
@@ -645,11 +643,11 @@ private theorem A_succ_succ_le_normalizer
     (hRM : R ≤ c.S.M) (hR2 : IsPGroup 2 R)
     (hKR : t.Ky ≤ Subgroup.normalizer (R : Set G))
     (hO2R : c.L ⊓ t.d.N ≤ R) (i : Fin 3)
-    (hi : ∀ r : ↥R, t.d.permHom t.hinj (hperm_d t)
+    (hi : ∀ r : ↥R, t.d.permHom t.hinj (hpermM t)
       ⟨(r : G), t.hdM ▸ (show (r : G) ∈ t.M from hRM r.2)⟩ i = i) :
     t.d.A (i + 1 + 2) ≤ Subgroup.normalizer (R : Set G) := by
   have hRM' : R ≤ t.d.M := by rwa [t.hdM]
-  let πhom : ↥t.d.M →* Equiv.Perm (Fin 3) := t.d.permHom t.hinj (hperm_d t)
+  let πhom : ↥t.d.M →* Equiv.Perm (Fin 3) := t.d.permHom t.hinj (hpermM t)
   let rmD : ↥R → ↥t.d.M := fun r => ⟨(r : G), t.hdM ▸ (show (r : G) ∈ t.M from hRM r.2)⟩
   have hπR_eq : ∀ r : ↥R, πhom (rmD r) =
       (πhom.comp (Subgroup.inclusion hRM')) r := fun r => by
@@ -683,7 +681,7 @@ private theorem A_succ_succ_le_normalizer
         rw [hswap]; exact Equiv.swap_apply_right j (j + 1)
       have hπi : πhom (rmD ⟨r, hr⟩) (j + 2) = j + 2 := by
         rw [hswap]
-        exact Equiv.swap_apply_of_ne_of_ne (fin_add_two_ne j) (fin_add_two_ne_succ j)
+        exact Equiv.swap_apply_of_ne_of_ne (fin_three_add_two_ne j) (fin_add_two_ne_succ j)
       have hact := conj_transposition_mem t hK32 hGA hSp hRM hKR hR2 hr j hπj hπk hπi
       exact hact.2.2 (t.qmk ⟨a, haM⟩) hqa
   exact commutator_mem_R_of_qmk_fixed t hRM hO2R hr haM hfix
@@ -695,11 +693,11 @@ private theorem Diag_le_normalizer
     (hRM : R ≤ c.S.M) (hR2 : IsPGroup 2 R)
     (hKR : t.Ky ≤ Subgroup.normalizer (R : Set G))
     (hO2R : c.L ⊓ t.d.N ≤ R) (i : Fin 3)
-    (hi : ∀ r : ↥R, t.d.permHom t.hinj (hperm_d t)
+    (hi : ∀ r : ↥R, t.d.permHom t.hinj (hpermM t)
       ⟨(r : G), t.hdM ▸ (show (r : G) ∈ t.M from hRM r.2)⟩ i = i) :
     t.Diag (i + 1) ≤ Subgroup.normalizer (R : Set G) := by
   have hRM' : R ≤ t.d.M := by rwa [t.hdM]
-  let πhom : ↥t.d.M →* Equiv.Perm (Fin 3) := t.d.permHom t.hinj (hperm_d t)
+  let πhom : ↥t.d.M →* Equiv.Perm (Fin 3) := t.d.permHom t.hinj (hpermM t)
   let rmD : ↥R → ↥t.d.M := fun r => ⟨(r : G), t.hdM ▸ (show (r : G) ∈ t.M from hRM r.2)⟩
   have hπR_eq : ∀ r : ↥R, πhom (rmD r) =
       (πhom.comp (Subgroup.inclusion hRM')) r := fun r => by
@@ -761,7 +759,7 @@ private theorem Diag_le_normalizer
         rw [hswap]; exact Equiv.swap_apply_right j (j + 1)
       have hπi : πhom (rmD ⟨r, hr⟩) (j + 2) = j + 2 := by
         rw [hswap]
-        exact Equiv.swap_apply_of_ne_of_ne (fin_add_two_ne j) (fin_add_two_ne_succ j)
+        exact Equiv.swap_apply_of_ne_of_ne (fin_three_add_two_ne j) (fin_add_two_ne_succ j)
       have hact := conj_transposition_mem t hK32 hGA hSp hRM hKR hR2 hr j hπj hπk hπi
       rw [hact.1 (t.qmk a0M) hq0, hact.2.1 (t.qmk ayM) hqay, hqay_eq,
         mulAut_conj_inv_conj t (t.qmk a0M), hcommL']
@@ -783,7 +781,7 @@ private theorem exists_rankTwo_le_normalizer
     ∃ B : Subgroup G, B ≤ t.d.AA ∧ 2 ≤ CFSG.Open.pRank 3 B ∧
       B ≤ Subgroup.normalizer (R : Set G) := by
   have hRM' : R ≤ t.d.M := by rwa [t.hdM]
-  let πhom : ↥t.d.M →* Equiv.Perm (Fin 3) := t.d.permHom t.hinj (hperm_d t)
+  let πhom : ↥t.d.M →* Equiv.Perm (Fin 3) := t.d.permHom t.hinj (hpermM t)
   let rmD : ↥R → ↥t.d.M := fun r => ⟨(r : G), t.hdM ▸ (show (r : G) ∈ t.M from hRM r.2)⟩
   let πR : ↥R →* Equiv.Perm (Fin 3) := πhom.comp (Subgroup.inclusion hRM')
   let : MulAction ↥R (Fin 3) := MulAction.compHom (Fin 3) πR

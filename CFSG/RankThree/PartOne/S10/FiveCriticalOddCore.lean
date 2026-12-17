@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartOne.S10.Defs
 import CFSG.RankThree.PartOne.S10.AmbientTheta
 import CFSG.RankThree.GroupTheory.SteinbergBKSylowTwoCentralQuotient
 import CFSG.LocalAnalysis.ComponentClassification.PerfectAutomorphisms
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -15,7 +16,7 @@ open scoped commutatorElement
 theorem le_normalizer_of_characteristic_subgroupOf {G : Type} [Group G] {A L D : Subgroup G}
     (hAL : A ≤ normalizer (L : Set G)) (hDL : D ≤ L) (hD : (D.subgroupOf L).Characteristic) :
     A ≤ normalizer (D : Set G) := by
-  refine le_normalizer_of_conj_mem_forall fun a ha d hd => ?_
+  refine le_normalizer_of_forall_conj fun a ha d hd => ?_
   have h := Subgroup.characteristic_iff_le_comap.1 hD (L.normalizerMonoidHom ⟨a, hAL ha⟩)
   have h2 : L.normalizerMonoidHom ⟨a, hAL ha⟩ ⟨d, hDL hd⟩ ∈ D.subgroupOf L :=
     h (show (⟨d, hDL hd⟩ : ↥L) ∈ D.subgroupOf L from hd)

@@ -98,7 +98,7 @@ theorem exists_inter_conj_card (hC : Counterexample G D r Abar) {Q : Subgroup G}
       rightConjugate (Subgroup.normalizer (D : Set G)) g := by
     have h := normalizer_two_subgroup_le (rightConjugate Q g) T
       (rightConjugate_tightlyEmbedded Q htight g) hT.isPGroup (hT.le.trans inf_le_left) hT1
-    rwa [← AschbacherTheorem3.rightConjugate_normalizer, hN] at h
+    rwa [← AS81.rightConjugate_normalizer, hN] at h
   exact inf_le_left.trans (inf_le_right.trans hNT)
 
 theorem card_le_of_overlap (hC : Counterexample G D r Abar) {Q : Subgroup G} {k j : Fin r}

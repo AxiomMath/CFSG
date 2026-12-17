@@ -2,7 +2,10 @@ module
 
 public import CFSG.Blueprint.NativeSporadic
 public import CFSG.Sporadic.Mathieu.Simple
-public import CFSG.Sporadic.Mathieu.M12Cert
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import Certificates.Kernel.Sporadic.Mathieu
+public import Certificates.Data.CFSGNative.Mathieu.M12
+public meta import Certificates.Data.CFSGNative.Mathieu.M12
 
 public section
 
@@ -34,7 +37,7 @@ theorem rep_m12b : Rep 12 m12Data.tB m12b := by
   decide
 
 theorem m12_hyp : Hyp NativeSporadic.M12 m12Data m12a m12b :=
-  ⟨by norm_num, closure_pair_eq_top m12_eq _ _, rep_m12a, rep_m12b, m12_check⟩
+  ⟨by norm_num, closure_pair_top m12_eq _ _, rep_m12a, rep_m12b, CertificateChecks.KernelSpor.Mathieu.m12⟩
 
 theorem card_M12 : Nat.card NativeSporadic.M12 = 95040 := by
   rw [card_eq m12_hyp]
@@ -49,3 +52,27 @@ theorem fam_m12_simplicity :
   exact ⟨inferInstance, h.toNontrivial, h⟩
 
 end CFSG.Sporadic.Mathieu
+
+end
+
+namespace CFSG.Quasithin.Gold14610
+
+public theorem m12_noncomm : ∃ a b : ↥CFSG.Blueprint.NativeSporadic.M12, a * b ≠ b * a :=
+  ⟨Sporadic.Mathieu.m12a, Sporadic.Mathieu.m12b, fun h => by
+    have := congrArg Subtype.val h
+    revert this
+    decide⟩
+
+end CFSG.Quasithin.Gold14610
+
+namespace CFSG.ClassicalInvolution.Q3.TL4.ExitTwo.M12
+open CFSG.Blueprint
+open CFSG.Sporadic.Mathieu
+
+public theorem _root_.CFSG.ComponentClassification.M12Cover.m12_gens_mem' : ∀ g ∈ [m12gA, m12gB], g ∈ NativeSporadic.M12 := by
+  intro g hg
+  rcases List.mem_pair.1 hg with rfl | rfl
+  · exact m12a.2
+  · exact m12b.2
+
+end CFSG.ClassicalInvolution.Q3.TL4.ExitTwo.M12

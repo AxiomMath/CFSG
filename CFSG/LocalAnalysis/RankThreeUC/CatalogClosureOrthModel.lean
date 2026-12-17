@@ -13,31 +13,6 @@ open CFSG.LieType.BorelTits CFSG.Assembly.LowTwoRank CFSG.ClassicalGroups.Orthog
   CFSG.LieType.Universal.Spin CFSG.Open CFSG.RankThreeCoreUniqueness.Helpers
   CFSG.LocalAnalysis.RankThreeTheoremC Subgroup Matrix
 
-theorem exists_invariant_singular {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K]
-    [Finite K] (p : ℕ) [Fact p.Prime] [CharP K p] (Φ : QuadForm K (ι → K))
-    {R E : Subgroup (StatedOmega Φ.Q)} (hR : R ≠ ⊥) (hRp : IsPGroup p R)
-    (hE : E ≤ Subgroup.normalizer (R : Set (StatedOmega Φ.Q))) :
-    ∃ W : Submodule K (ι → K), W ≠ ⊥ ∧ (∀ w ∈ W, Φ.Q w = 0) ∧
-      ∀ e ∈ E, ∀ w ∈ W, ((e : GL ι K) : Matrix ι ι K) *ᵥ w ∈ W := by
-  have hQ : ∀ h v, Φ.Q (natRep (StatedOmega Φ.Q) h v) = Φ.Q v := fun h v => by
-    rw [natRep_apply]
-    exact orthGroup_preserves Φ.Q (statedOmega_le_orthGroup Φ.Q h.2) v
-  have hstar : NoQuotientReflection Φ (natRep (StatedOmega Φ.Q)) := fun h Z hZ a ha hQa => by
-    simp only [natRep_apply]
-    exact not_reflection_on_quotient_of_mem_statedOmega Φ h.2 hZ ha hQa
-  have hinj : Function.Injective (natRep (StatedOmega Φ.Q)) := natRep_injective _
-  refine ⟨singSeq Φ (natRep (StatedOmega Φ.Q)) R (Module.finrank K (ι → K)), ?_,
-    fun w hw => isTotallySingular_singSeq Φ _ R _ w hw, fun e he w hw => ?_⟩
-  · intro h0
-    refine hR ((Subgroup.eq_bot_iff_forall R).mpr fun g hg => hinj ?_)
-    refine LinearMap.ext fun v => ?_
-    have := (le_flagKernel_singFlag p hQ hstar R hRp hg).2 (Module.finrank K (ι → K)) v
-      (by rw [singFlag_finrank_succ, h0, Φ.polar.perp_bot]; trivial)
-    rw [singFlag_finrank, h0, Submodule.mem_bot, sub_eq_zero] at this
-    rw [this, map_one, one_apply_eq_self]
-  · have := apply_mem_singSeq hQ R (Module.finrank K (ι → K)) (hE he) hw
-    rwa [natRep_apply] at this
-
 section Closure
 
 variable {ι : Type} [Fintype ι] [DecidableEq ι] {K : Type} [Field K] [Finite K] [CharP K 2]

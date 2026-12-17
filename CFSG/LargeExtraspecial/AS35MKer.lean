@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LargeExtraspecial.AS35MQuotSet
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -54,22 +56,6 @@ theorem commute_conj_iff {x c : G} (hcx : c * x * c⁻¹ = x ∨ c * x * c⁻¹ 
   · rw [h]
   · rw [h]
     exact commute_inv_iff
-
-theorem isPGroup_zpowers_of_pow_prime {H : Type} [Group H] {p : ℕ} (hp : p.Prime) {g : H}
-    (hg : g ^ p = 1) : IsPGroup p (zpowers g) := by
-  rcases (Nat.dvd_prime hp).mp (orderOf_dvd_of_pow_eq_one hg) with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h, pow_zero])
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
-
-theorem eq_one_or_eq_of_mem_zpowers_of_orderOf_two {z y : G} (hz : orderOf z = 2)
-    (hy : y ∈ zpowers z) : y = 1 ∨ y = z := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-  rw [← zpow_mod_orderOf, hz]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [show ((2 : ℕ) : ℤ) = 2 from rfl, h, zpow_zero]
-  · right
-    rw [show ((2 : ℕ) : ℤ) = 2 from rfl, h, zpow_one]
 
 end AS35M
 
@@ -283,7 +269,7 @@ theorem odd_or_odd_mul_z {x : G} (hxM : x ∈ S.M) (hx3 : x ^ 3 = 1) (hN1 : S.Mb
     obtain ⟨-, hcmx, hcmq⟩ := (S.mem_KCx).mp hcmK
     exact S.mem_zpowers_of_commute_cqx hxM hx3
       (mem_inf.mpr ⟨hcmQ, mem_centralizer_singleton_iff.mpr hcmx⟩) hcmq
-  rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_two S.orderOf_z hcmz with h | h
+  rcases eq_one_or_eq_of_mem_zpowers_two S.orderOf_z hcmz with h | h
   · left
     exact Odd.of_dvd_nat hm (orderOf_dvd_of_pow_eq_one h)
   · right

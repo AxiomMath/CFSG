@@ -6,9 +6,12 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.BorelLocal
 public import CFSG.RankThree.PartOne.KS.HSMcL
 public import CFSG.Sporadic.Presentation.McLExact
 public import Certificates.Certificate19764
-public import Certificates.Certificate19765
-public import Certificates.Certificate19766
 import CFSG.RankThree.PartOne.KP.SporadicDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import Certificates.Kernel.MaxD2.McLR.HeisGlue
+import Certificates.Kernel.ThFamC.K19766
+public import Certificates.Data.McLFiveLocalR
+import CFSG.Shared.Certificates.Kernel.MaxD2.McLP.Glue
 
 public section
 
@@ -18,29 +21,23 @@ open CFSG.PSL3Four.Native CFSG.ComponentClassification.PSL3Four CFSG.AGLEmbeddin
 open CFSG.RankThree.Native CFSG.Sporadic.Schreier Certificates.MaxD2Heis
 open CFSG.ComponentClassification.OuterAutomorphisms
 
-theorem mcl_tabs_eq :
-    mclStrongArrs[0]! = mclTabA ∧ mclStrongArrs[1]! = mclTabB ∧
-      CFSG.Sporadic.SmallOddCore.Native.natArr CFSG.Sporadic.SmallOddCore.mclOuterTbl =
-        mclTabU ∧ mclTabA.size = 275 ∧ mclTabB.size = 275 ∧ mclTabU.size = 275 :=
-  Certificates.certificate19766
-
 theorem mcl_tab_a :
     TabRep mclTabA mcl275A := by
   have h := rep_mcl275A
-  rw [mcl_tabs_eq.1] at h
-  exact ⟨mcl_tabs_eq.2.2.2.1, fun i => h i⟩
+  rw [CertificateChecks.KernelThFamC.K19766.facts.1] at h
+  exact ⟨CertificateChecks.KernelThFamC.K19766.facts.2.2.2.1, fun i => h i⟩
 
 theorem mcl_tab_b :
     TabRep mclTabB mcl275B := by
   have h := rep_mcl275B
-  rw [mcl_tabs_eq.2.1] at h
-  exact ⟨mcl_tabs_eq.2.2.2.2.1, fun i => h i⟩
+  rw [CertificateChecks.KernelThFamC.K19766.facts.2.1] at h
+  exact ⟨CertificateChecks.KernelThFamC.K19766.facts.2.2.2.2.1, fun i => h i⟩
 
 theorem mcl_tab_u :
     TabRep mclTabU mcl275U := by
   have h := rep_mcl275U
-  rw [mcl_tabs_eq.2.2.1] at h
-  exact ⟨mcl_tabs_eq.2.2.2.2.2, fun i => h i⟩
+  rw [CertificateChecks.KernelThFamC.K19766.facts.2.2.1] at h
+  exact ⟨CertificateChecks.KernelThFamC.K19766.facts.2.2.2.2.2, fun i => h i⟩
 
 theorem hS_two {a b : Tab} {A B : Equiv.Perm (Fin 275)} (ha : TabRep a A) (hb : TabRep b B) :
     ∀ j, TabRep ((#[a, b] : Array Tab).getD j (idTab 275)) ([A, B].getD j 1) :=
@@ -71,14 +68,6 @@ theorem mclFiveDataR_hS :
       ([mcl275A, mcl275B, mcl275U].getD j 1) :=
   hS_three mcl_tab_a mcl_tab_b mcl_tab_u
 
-theorem mcl_five_check_P :
-    checkHeis mclFiveDataP = true :=
-  Certificates.certificate19764
-
-theorem mcl_five_check_R :
-    checkHeis mclFiveDataR = true :=
-  Certificates.certificate19765
-
 theorem mclP_closure_eq :
     Subgroup.closure {g | g ∈ [mcl275A, mcl275B]} = mcl275P := by
   unfold mcl275P
@@ -102,7 +91,7 @@ theorem mcl_heisData_P :
       have h2 : mclFiveDataP.gT.size = 2 := rfl
       rw [h1, h2])
     (by rw [mclP_closure_eq]; exact card_mclP)
-    ⟨3, 1, by show (3000 : ℕ) = 5 ^ 3 * (2 ^ 3 * 3 ^ 1); norm_num⟩ mcl_five_check_P
+    ⟨3, 1, by show (3000 : ℕ) = 5 ^ 3 * (2 ^ 3 * 3 ^ 1); norm_num⟩ CertificateChecks.KernelMaxD2.McLP.mcl_heis
   rwa [mclP_closure_eq] at h
 
 theorem mcl_heisData_R
@@ -115,18 +104,12 @@ theorem mcl_heisData_R
       have h2 : mclFiveDataR.gT.size = 3 := rfl
       rw [h1, h2])
     (by rw [mclR_closure_eq]; exact hcard)
-    ⟨4, 1, by show (6000 : ℕ) = 5 ^ 3 * (2 ^ 4 * 3 ^ 1); norm_num⟩ mcl_five_check_R
+    ⟨4, 1, by show (6000 : ℕ) = 5 ^ 3 * (2 ^ 4 * 3 ^ 1); norm_num⟩ CertificateChecks.KernelMaxD2.McLR.mcl_heis
   rwa [mclR_closure_eq] at h
 
 theorem orderOf_three_zmod_five : orderOf ((3 : ℕ) : ZMod 5) = 5 - 1 := by
   rw [orderOf_eq_iff (by norm_num)]
   decide
-
-theorem card_mcl275R :
-    Nat.card mcl275R = 1796256000 := by
-  obtain ⟨-, ⟨-, -, -, -, -, -, -, -, -, -, -, hcard⟩⟩ :=
-    CTUC_HS_McL_full_automorphism_permutation_models
-  exact hcard
 
 theorem heisLocal_mclP
     {X : Type*} [Group X]
@@ -148,22 +131,6 @@ theorem heisLocal_mclR
   rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hR₀.1).toEquiv, hR₀.2.1, hcard,
     factorization_eq_of_pow_dvd Nat.prime_five (k := 3) (by norm_num) (by norm_num)
       (by norm_num)]
-
-theorem eq_or_eq_of_between {G : Type*} [Group G] [Finite G] {P B R : Subgroup G}
-    (hPB : P ≤ B) (hBR : B ≤ R) (hcard : Nat.card R = 2 * Nat.card P) : B = P ∨ B = R := by
-  have h1 : Nat.card P ∣ Nat.card B := Subgroup.card_dvd_of_le hPB
-  have h2 : Nat.card B ∣ Nat.card R := Subgroup.card_dvd_of_le hBR
-  obtain ⟨k, hk⟩ := h1
-  have hpos : 0 < Nat.card P := Nat.card_pos
-  rw [hk, hcard] at h2
-  have hk2 : k ∣ 2 := by
-    have : Nat.card P * k ∣ Nat.card P * 2 := by rwa [mul_comm 2] at h2
-    exact Nat.dvd_of_mul_dvd_mul_left hpos this
-  rcases (Nat.dvd_prime Nat.prime_two).1 hk2 with rfl | rfl
-  · left
-    exact (Subgroup.eq_of_le_of_card_ge hPB (by rw [hk, mul_one])).symm
-  · right
-    exact Subgroup.eq_of_le_of_card_ge hBR (by rw [hcard, hk, mul_comm])
 
 theorem d2HeisLocalAt_mcl :
     D2HeisLocalAt (.sporadic .McL) fun p => p = 5 := by

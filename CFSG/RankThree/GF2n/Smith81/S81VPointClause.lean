@@ -51,7 +51,7 @@ theorem point_clauseU (hσ : IsUnitaryInvolution σ) (e' : K ≃+* Fσ σ) (ψ :
       Submodule.span K {e3uWact σ e' g₁ (e3uP0 σ e')} := by
     rw [hfm, ← Submodule.map_comp, hcomp, Submodule.map_comp, hψB, Submodule.map_span,
       Set.image_singleton]
-    simp only [LinearEquiv.coe_coe]
+    simp only [LinearEquiv.coe_toLinearMap]
     rw [← mul_apply_eq_comp, ← map_mul, hhg]
   have hS : (fun a : G => ψ (M₀.π a)) '' (A' : Set G) =
       ((fixAt σ A W').map (ψ : M₀.E →ₗ[K] E3UWspace σ e') : Set (E3UWspace σ e')) := by

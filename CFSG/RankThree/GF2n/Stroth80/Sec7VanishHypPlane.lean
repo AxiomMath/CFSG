@@ -26,7 +26,7 @@ theorem hypPlane_conj_iff (hQn : h ∈ Subgroup.normalizer (Q : Set G))
     have h1 : conjSubgroup h (D ⊔ Z) = conjSubgroup h D ⊔ conjSubgroup h Z := by
       unfold conjSubgroup
       exact Subgroup.map_sup _ _ _
-    rw [h1, conjSubgroup_eq_self_iff.mpr hZn]
+    rw [h1, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr hZn]
   have hcQ : ∀ y, y ∈ Q ↔ h⁻¹ * y * h ∈ Q := fun y => by
     have := Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hQn) y
     rwa [inv_inv] at this

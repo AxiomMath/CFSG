@@ -3,6 +3,7 @@ module
 
 public import CFSG.Monster.B.TwoA.Sp8.A8Base
 public import CFSG.Monster.B.TwoA.Sp8.QuadDataBase
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 @[expose] public noncomputable section
 

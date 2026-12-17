@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.MS93.S46LastAbs
 public import CFSG.Quasithin.MS93.S46End
 public import CFSG.Quasithin.MS93.S4AFMain
+import CFSG.Shared.Quasithin.MS93.SkHyp
 
 public section
 
@@ -39,7 +40,7 @@ theorem i46sCfg_of_i46tCfg (h14 : MS14AS) (hSQ : SQTKQuot) (h463 : I463) (h465 :
     exact ((mem_bloc_iff h hb hα).mp hx).2 l hl
   have hLH : LastHyp (stab (puAmalgam h.le) α) (Qv _ α) (Ltil h.le L α) (Uloc h.le L α)
       (Zloc h.le L α) (ZM _ α) (Vv _ α) ψ :=
-    { fin := finite_stab h hα
+    { fin := S310.finite_stab_of_isMVtx h hα
       surj := hψs
       nat := hψU
       ker := toSL3_eq_one_iff_mem_qv h hφ hα hψU

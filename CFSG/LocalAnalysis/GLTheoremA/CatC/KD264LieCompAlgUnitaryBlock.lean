@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.UnitaryInnerExport
 import all CFSG.HardMathSupport.Solomon.Coordinator.LieComp.UnitaryInnerExport
 public import CFSG.GroupTheory.PerfectLeSupCenter
+import CFSG.Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
 
 public section
 

@@ -3,6 +3,9 @@ module
 public import CFSG.GroupTheory.FrattiniQuotient
 public import CFSG.LocalAnalysis.ComponentInitial.PerfectFixedCentralQuotient
 public import CFSG.LocalAnalysis.ComponentInitial.SwappedQuasisimple
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center_3
 
 public section
 
@@ -117,7 +120,7 @@ theorem extraspecial_cyclic_product_characteristic_exponent_four_layer
       obtain ⟨x, hx, y, hy, rfl⟩ := hDmem d hd
       have hc : Commute x y := (hYD y hy).2 x (hED hx)
       rw [hc.mul_pow, hE4 x hx, one_mul] at hd4
-      exact mul_mem (mem_sup_left hx) (mem_sup_right ((hT4 y hy).1 hd4))
+      exact mul_mem (Subgroup.mem_sup_left hx) (Subgroup.mem_sup_right ((hT4 y hy).1 hd4))
     · intro hd
       exact ⟨hLD hd, hL4 d hd⟩
   have hmemL : ∀ d, d ∈ E ⊔ T ↔ d ∈ D ∧ d ^ 4 = 1 := fun d => by
@@ -132,20 +135,20 @@ theorem extraspecial_cyclic_product_characteristic_exponent_four_layer
     intro a ha b hb
     obtain ⟨x, hx, t, ht, rfl⟩ := hLmem a ha
     obtain ⟨x', hx', t', ht', rfl⟩ := hLmem b hb
-    rw [CFSG.LocalAnalysis.ComponentInitial.commutatorElement_mul_mul_of_commute
+    rw [commutatorElement_mul_mul
       ((hYD t (hTY ht)).2 x' (hED hx')).symm ((hYD t (hTY ht)).2 t' (hTD ht')).symm
       ((hYD t' (hTY ht')).2 x (hED hx)).symm, ← hEE]
     exact commutator_mem_commutator hx hx'
   have hcenter : (center (E ⊔ T : Subgroup G)).map (E ⊔ T).subtype = T := by
     ext w
-    rw [CFSG.LocalAnalysis.ComponentInitial.mem_map_center_iff]
+    rw [Quasithin.SteinbergBQ.mem_map_center_subtype]
     constructor
     · rintro ⟨hw, hwc⟩
       obtain ⟨x, hx, t, ht, rfl⟩ := hLmem w hw
       have hxZ : x ∈ zpowers z := by
         rw [← hZE]
         refine ⟨⟨x, hx⟩, mem_center_iff.2 fun e => Subtype.ext ?_, rfl⟩
-        have h1 := hwc e (mem_sup_left e.2)
+        have h1 := hwc e (Subgroup.mem_sup_left e.2)
         have hte : t * e = e * t := ((hYD t (hTY ht)).2 e (hED e.2)).symm
         change (e : G) * x = x * e
         apply mul_right_cancel (b := t)
@@ -157,7 +160,7 @@ theorem extraspecial_cyclic_product_characteristic_exponent_four_layer
         exact zpow_mem hzT m
       exact mul_mem hxT ht
     · intro hw
-      exact ⟨mem_sup_right hw, fun d hd => (hYD w (hTY hw)).2 d (hLD hd)⟩
+      exact ⟨Subgroup.mem_sup_right hw, fun d hd => (hYD w (hTY hw)).2 d (hLD hd)⟩
   have hchar : ∀ P : Subgroup G, D ≤ P → (D.subgroupOf P).Characteristic →
       ((E ⊔ T).subgroupOf P).Characteristic := by
     intro P _ hP

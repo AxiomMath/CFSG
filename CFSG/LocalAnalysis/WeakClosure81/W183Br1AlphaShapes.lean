@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.W183Br1Alpha
 public import CFSG.LocalAnalysis.WeakClosure81.W183Br1Shape
 import CFSG.LocalAnalysis.WeakClosure81.W183Br1ShapeAux1
 import CFSG.LocalAnalysis.WeakClosure81.W18T189FourBridge
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -258,7 +259,7 @@ theorem br1_alpha_false_L34 (h65f : Asch6_5Four) (hfin : FinG1)
     exact le_top
   have hodd : Odd (Nat.card ↥(Subgroup.center ↥(L₁.subgroupOf Y'))) := by
     have hcenter : Subgroup.center ↥(L₁.subgroupOf Y') = ⊥ :=
-      w183_center_eq_bot_of_simple hLsimple' hLnab'
+      center_eq_bot_of_simple' hLsimple' hLnab'
     rw [hcenter, Subgroup.card_bot]
     norm_num
   have hinner := h65f ↥Y' (Multiplicative V) (multiplicative_sq_eq_one (W := V)) (repOf Y')

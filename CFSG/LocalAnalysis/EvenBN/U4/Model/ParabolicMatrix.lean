@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U4.Model.Torus
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public noncomputable section
 
@@ -12,15 +13,6 @@ open Matrix Subgroup CFSG.LocalAnalysis CFSG.LocalAnalysis.ComponentInitial
 variable {f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData 2 f K)
 
 section Entries
-
-theorem unitary_entry {M : Matrix (Fin 4) (Fin 4) K}
-    (hM : (M.map h.bar)ᵀ * miyamotoJ4 K * M = miyamotoJ4 K) (i j : Fin 4) :
-    h.bar (M 0 i) * M 3 j + h.bar (M 1 i) * M 2 j + h.bar (M 2 i) * M 1 j +
-      h.bar (M 3 i) * M 0 j = miyamotoJ4 K i j := by
-  rw [← hM]
-  simp only [Matrix.mul_apply, Fin.sum_univ_four, Matrix.map_apply, Matrix.transpose_apply]
-  simp [miyamotoJ4]
-  ring
 
 omit [Field K] in
 theorem det_shapeOne {R : Type*} [CommRing R] (M : Matrix (Fin 4) (Fin 4) R) (h02 : M 0 2 = 0)
@@ -54,9 +46,6 @@ theorem coe_miyamotoIHom (p : Kˣ × Kˣ) :
   simp [miyamotoIHom, miyamotoDiag]
 
 variable [CharP K 2]
-
-theorem eq_of_add_eq_zero_of_charTwo {x y : K} (e : x + y = 0) : y = x := by
-  linear_combination e - x * CharTwo.two_eq_zero (R := K)
 
 theorem lowerUnitriangular_eq {M : Matrix (Fin 4) (Fin 4) K}
     (hU : (M.map h.bar)ᵀ * miyamotoJ4 K * M = miyamotoJ4 K)
@@ -136,9 +125,6 @@ theorem bar_eq_of_isometry_two {x y z w ν : K} (hν : ν ≠ 0) (hdet : x * w -
 end Entries
 
 section Levi
-
-theorem miyamotoI1_le_SU : miyamotoI1 h ≤ gramSU h (miyamotoJ4 K) :=
-  (miyamotoI1_le_I h).trans (miyamotoI_le_gramSU h)
 
 theorem miyamotoI2_le_SU : miyamotoI2 h ≤ gramSU h (miyamotoJ4 K) :=
   (miyamotoI2_le_I h).trans (miyamotoI_le_gramSU h)
@@ -392,7 +378,7 @@ theorem exists_mul_of_shapeOne {g : GL (Fin 4) K} (hg : g ∈ gramSU h (miyamoto
   obtain ⟨r22, r23⟩ := cancel_two hΔ0 (x := 1) (y := 0) (by rw [q22]; ring) (by rw [q23]; ring)
   obtain ⟨r32, r33⟩ := cancel_two hΔ0 (x := 0) (y := 1) (by rw [q32]; ring) (by rw [q33]; ring)
   have hAmem : g * (i * n)⁻¹ ∈ gramSU h (miyamotoJ4 K) :=
-    mul_mem hg (inv_mem (mul_mem (miyamotoI1_le_SU h hiI) (miyamotoN1_le_gramSU h hn)))
+    mul_mem hg (inv_mem (mul_mem (miyamotoI1_le_gramSU h hiI) (miyamotoN1_le_gramSU h hn)))
   exact (mem_P_of_lowerUnitriangular h hAmem r00 r01 r02 r03 r11 r12 r13 r22 r23 r33).2.2 r10
 
 theorem exists_mul_of_shapeTwo {g : GL (Fin 4) K} (hg : g ∈ gramSU h (miyamotoJ4 K))

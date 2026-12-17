@@ -8,6 +8,7 @@ public import CFSG.RankThree.PartTwo.Sec14.Item14J2
 public import CFSG.RankThree.PartTwo.Sec21.Item2119End4ProofKF
 public import CFSG.RankThree.PartTwo.Sec6.Item612Core
 import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.RankThree.PartTwo.Sec6.Item612
 
 public section
 
@@ -66,18 +67,14 @@ theorem not_mem_sup_swap {x y z : G} (hxy : x * y = y * x) (hxz : x * z = z * x)
     y ∉ Subgroup.zpowers x ⊔ Subgroup.zpowers z := by
   intro h
   have hzx : z ∉ Subgroup.zpowers x := fun h' => hz (Subgroup.mem_sup_left h')
-  have h9y := Item21LateProof.card_zpowers_sup_zpowers hxy hx3 hy3 hx1 hy
-  have h9z := Item21LateProof.card_zpowers_sup_zpowers hxz hx3 hz3 hx1 hzx
+  have h9y := HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers hxy hx3 hy3 hx1 hy
+  have h9z := HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers hxz hx3 hz3 hx1 hzx
   have hle : Subgroup.zpowers x ⊔ Subgroup.zpowers y ≤ Subgroup.zpowers x ⊔ Subgroup.zpowers z :=
     sup_le le_sup_left (Subgroup.zpowers_le.mpr h)
   have heq := Subgroup.eq_of_le_of_card_ge hle (by rw [h9y, h9z])
   apply hz
   rw [heq]
   exact Subgroup.mem_sup_right (Subgroup.mem_zpowers z)
-
-theorem not_mem_zpowers_symm {x y : G} (hx3 : x ^ 3 = 1) (hy1 : y ≠ 1)
-    (hxy : x ∉ Subgroup.zpowers y) : y ∉ Subgroup.zpowers x := fun h =>
-  hxy (Item21Late2Proof.mem_zpowers_of_mem hx3 h hy1 (Subgroup.mem_zpowers x))
 
 theorem exists_gen2125
     (h211 : Item211) (h2116 : Item2116) (h45 : Sec4.Item4_5) (h48 : Sec4.Item4_8)
@@ -154,9 +151,9 @@ theorem exists_gen2125
     not_mem_sup_swap (hcomm c hcA a haA) (hcomm c hcA e he) (h3 c hcA) (h3 a haA) he3 hc1 hac
       (by rw [sup_comm]; exact heac)
   have h9ce : Nat.card (Subgroup.zpowers c ⊔ Subgroup.zpowers e : Subgroup G) = 9 :=
-    Item21LateProof.card_zpowers_sup_zpowers (hcomm c hcA e he) (h3 c hcA) he3 hc1 hec
+    HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hcomm c hcA e he) (h3 c hcA) he3 hc1 hec
   have h9ae : Nat.card (Subgroup.zpowers a ⊔ Subgroup.zpowers e : Subgroup G) = 9 :=
-    Item21LateProof.card_zpowers_sup_zpowers (hcomm a haA e he) (h3 a haA) he3 ha1 hea
+    HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hcomm a haA e he) (h3 a haA) he3 ha1 hea
   have heTL : Sec4.InducesTypeOn L e 2 :=
     inducesTypeOn_two_gen h45 h66 he he1 hdA hd1 hed hcfg hdL hE.type_d hcED
   have heTX : Sec4.InducesTypeOn X e 2 :=
@@ -172,7 +169,7 @@ theorem exists_gen2125
   have hZJ := center_lBar_eq_bot_of_typeTwo hn0 hne ⟨eXL.trans eL⟩ he3 heTX hdX hd3 hdTX
     (hcomm e he d hdA)
   have hG4 := hpair.standing.toTheoremFourHyp
-  have hC4 := hG4.sectionFourHyp (Sec6.centralizer_ne_top_of_ne_one hG4 he1)
+  have hC4 := hG4.sectionFourHyp (Sec17.Proof1711.centralizer_ne_top hG4 he1)
   have hE27 : Late.IsE27 A := ⟨hAe, h27⟩
   obtain ⟨Y, hY, hIY⟩ :=
     Sec14.exists_mem_thetaComponentsAt_le_residual h48 hC4 hE27 hcA he hc1 hLc hIq
@@ -219,7 +216,7 @@ theorem exists_gen2125
       exact mem_zpowers_of_mem_sup_of_mem_sup (hcomm c hcA e he) (hcomm a haA e he) (h3 c hcA)
         (h3 a haA) he3 he1 hce hae haCE h1 h2
     · rw [Subgroup.zpowers_le]
-      exact ⟨he, Item2119End3Proof.mem_thetaQuotCentralizer_of_mem_thetaComponentsAt hY⟩
+      exact ⟨he, Sec6.mem_thetaQuotCentralizer_of_mem_thetaComponentsAt hY⟩
   have hAI' : A ⊓ inSubgroup perfectResidual (L ⊓ Subgroup.centralizer ({e} : Set G)) =
       Subgroup.zpowers d :=
     inf_eq_zpowers_of_center_eq_bot hcomm h3 h27 hcA he hdA hdI hZI hIc hIe h9ce hdCE
@@ -272,7 +269,7 @@ theorem exists_onPlane_of_offPlane (h45 : Sec4.Item4_5) (h66 : Sec6.Item6_6)
   have hcd : c ∉ Subgroup.zpowers d := fun h => hcL ((Subgroup.zpowers_le.mpr hdL) h)
   have hdc : d ∉ Subgroup.zpowers c := not_mem_zpowers_symm (h3 c hcA) hd1 hcd
   have haCD : a ∉ Subgroup.zpowers c ⊔ Subgroup.zpowers d := not_mem_sup_of_config2119End hE
-  have hB9 := Item21LateProof.card_zpowers_sup_zpowers (hcomm d hdA c hcA) hd3 (h3 c hcA) hd1 hcd
+  have hB9 := HardMathSupport.Solomon.Coordinator.l3b_card_sup_zpowers (hcomm d hdA c hcA) hd3 (h3 c hcA) hd1 hcd
   have haB : a ∉ Subgroup.zpowers d ⊔ Subgroup.zpowers c := by
     rw [sup_comm]
     exact haCD

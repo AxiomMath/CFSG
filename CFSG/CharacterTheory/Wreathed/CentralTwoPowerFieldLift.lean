@@ -1,5 +1,8 @@
 module
 public import CFSG.CharacterTheory.Semidihedral.FixedFieldCentralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public noncomputable section
 namespace CFSG.Wreathed.CentralTwoPowerFieldLift
@@ -513,31 +516,6 @@ theorem preimageProjection_ker {H : Type u} {Q : Type v} [Group H] [Group Q]
   · intro hb
     exact Subtype.ext hb
 
-theorem preimage_card {H : Type u} {Q : Type v} [Group H] [Group Q]
-    (pi : H →* Q) (hpi : Function.Surjective pi) (C : Subgroup Q) :
-    Nat.card (C.comap pi) = Nat.card pi.ker * Nat.card C := by
-  have h := Subgroup.card_ker_mul_card_of_surjective
-    (preimageProjection_surjective pi hpi C)
-  rw [preimageProjection_ker] at h
-  have hker : Nat.card (pi.ker.subgroupOf (C.comap pi)) = Nat.card pi.ker :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (pi.ker_le_comap C)).toEquiv
-  rw [hker] at h
-  exact h.symm
-
-theorem exists_sylow_two_le_of_odd_index {H : Type u} [Group H] [Finite H]
-    (H0 : Subgroup H) (hindex : Odd H0.index) :
-    ∃ S : Sylow 2 H, (S : Subgroup H) ≤ H0 := by
-  let : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let S0 : Sylow 2 H0 := Sylow.nonempty.some
-  let S : Subgroup H := S0.map H0.subtype
-  have hpS : IsPGroup 2 S := S0.isPGroup.map H0.subtype
-  have hS : ¬ 2 ∣ S.index := by
-    rw [Subgroup.index_map_subtype S0.1]
-    exact Nat.prime_two.not_dvd_mul S0.not_dvd_index hindex.not_two_dvd_nat
-  refine ⟨hpS.toSylow hS, ?_⟩
-  rw [IsPGroup.toSylow_coe]
-  exact Subgroup.map_subtype_le S0.1
-
 theorem exists_sylow_two_le_centralizer_of_odd_index {H : Type u} [Group H] [Finite H]
     (H0 E : Subgroup H) (hindex : Odd H0.index)
     (hcentralizer : H0 ≤ Subgroup.centralizer (E : Set H)) :
@@ -683,7 +661,7 @@ theorem H1_card {H : Type v} [Group H]
     (F : Type u) [Field F] [Finite F] (Sigma : Subgroup (F ≃+* F))
     (pi : H →* Gamma F Sigma) (hpi : Function.Surjective pi) :
     Nat.card (H1 F Sigma pi) = Nat.card pi.ker * (Nat.card F * (Nat.card F ^ 2 - 1)) := by
-  rw [preimage_card pi hpi (gammaLinear F Sigma), gammaLinear_card]
+  rw [FixedFieldCentralizer.preimage_card pi hpi (gammaLinear F Sigma), gammaLinear_card]
 
 theorem H_card {H : Type v} [Group H]
     (F : Type u) [Field F] [Finite F] (Sigma : Subgroup (F ≃+* F))
@@ -693,17 +671,13 @@ theorem H_card {H : Type v} [Group H]
   rw [Gamma_card] at h
   exact h.symm
 
-theorem gammaLinear_index (F : Type u) [Field F] [Finite F]
-    (Sigma : Subgroup (F ≃+* F)) : (gammaLinear F Sigma).index = Nat.card Sigma := by
-  rw [(gamma_isComplement F Sigma).symm.index_eq_card, gammaField_card]
-
 theorem linear_preimage_index {H : Type v} [Group H]
     (F : Type u) [Field F] [Finite F] (Sigma : Subgroup (F ≃+* F))
     (pi : H →* Gamma F Sigma) (hpi : Function.Surjective pi)
     (D0 : Subgroup (Gamma F Sigma)) (hD0 : D0 ≤ gammaLinear F Sigma) :
     (D0.comap pi).index = D0.relIndex (gammaLinear F Sigma) * Nat.card Sigma := by
   rw [D0.index_comap_of_surjective hpi,
-    ← Subgroup.relIndex_mul_index hD0, gammaLinear_index]
+    ← Subgroup.relIndex_mul_index hD0, FixedFieldCentralizer.gammaLinear_index]
 
 theorem original_fixed_field_data (p f : ℕ) (hp : p.Prime) (hpodd : Odd p) (hf : 1 ≤ f)
     (F : Type u) [Field F] (hcard : Nat.card F = p ^ f)
@@ -758,7 +732,7 @@ theorem linear_preimage_card_of_card {H : Type v} [Group H]
     (D0 : Subgroup (Gamma F Sigma)) {q0 : ℕ}
     (hcardD0 : Nat.card D0 = q0 * (q0 ^ 2 - 1)) :
     Nat.card (D0.comap pi) = Nat.card pi.ker * q0 * (q0 ^ 2 - 1) := by
-  rw [preimage_card pi hpi D0, hcardD0, Nat.mul_assoc]
+  rw [FixedFieldCentralizer.preimage_card pi hpi D0, hcardD0, Nat.mul_assoc]
 
 @[expose] def coordinateDToGamma (F : Type u) [Field F] [Finite F]
     (Sigma : Subgroup (F ≃+* F)) : coordinateD F →* Gamma F Sigma :=

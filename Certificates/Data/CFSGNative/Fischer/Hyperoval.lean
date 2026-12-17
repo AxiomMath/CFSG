@@ -172,3 +172,27 @@ abbrev Flags := Array Bool
   deltaTabOK (perpTab ()) (deltaTab ())
 
 end CFSG.Fischer.Native
+
+end
+
+namespace CFSG.KC.Misc.Lines
+open CFSG.F4.Native
+open CFSG.Fischer.Native
+set_option exponentiation.threshold 1000
+
+public theorem normTab_get {c : Nat} (hc : c < 4096) : (normTab ())[c]! = normC c := by
+  unfold normTab
+  rw [getElem!_pos _ c (by simpa using hc), Array.getElem_ofFn]
+
+end CFSG.KC.Misc.Lines
+
+namespace CFSG.KC.Misc.Lines
+open CFSG.F4.Native
+open CFSG.Fischer.Native
+set_option exponentiation.threshold 1000
+
+public theorem scaleTab_get (a : Nat) {c : Nat} (hc : c < 4096) : (scaleTab a)[c]! = scaleC a c := by
+  unfold scaleTab
+  rw [getElem!_pos _ c (by simpa using hc), Array.getElem_ofFn]
+
+end CFSG.KC.Misc.Lines

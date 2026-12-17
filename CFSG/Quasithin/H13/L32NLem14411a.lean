@@ -88,11 +88,6 @@ theorem s33_normal_two (N : Subgroup (Equiv.Perm (Fin 3) × Equiv.Perm (Fin 3)))
   rw [hcop.gcd_eq_one] at hd
   exact h1 (orderOf_eq_one_iff.mp (Nat.dvd_one.mp hd))
 
-theorem oTwoUpper_idem {G : Type*} [Group G] (X : Subgroup G) :
-    oTwoUpper (oTwoUpper X) = oTwoUpper X :=
-  le_antisymm (oTwoUpper_le _) ((Subgroup.closure_le _).mpr fun _ hx =>
-    Subgroup.subset_closure ⟨Subgroup.subset_closure hx, hx.2⟩)
-
 section Mat
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] (e : V ≃ₗ[ZMod 2] (Fin 8 → ZMod 2))
@@ -143,10 +138,10 @@ theorem matOf_eq_iff (ψ : V ≃ₗ[ZMod 2] V) (γ : GL (Fin 8) (ZMod 2)) :
     rw [matOf_mulVec]
   · intro h
     apply Units.ext
-    apply Matrix.toLin'.injective
+    apply Matrix.mulVecLin_injective
     apply LinearMap.ext
     intro x
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, matOf_mulVec', h, LinearEquiv.apply_symm_apply]
+    rw [Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, matOf_mulVec', h, LinearEquiv.apply_symm_apply]
 
 theorem matOf_injective : Function.Injective (matOf e) := by
   intro ψ χ h

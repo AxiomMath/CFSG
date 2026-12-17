@@ -40,6 +40,11 @@ public import Mathlib.Tactic.NormNum.Parity
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Topology.Sheaves.Init
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
@@ -53,47 +58,6 @@ namespace CFSG.RankThree.PartTwo
 theorem mem_fixedSubgroupOf {P : Type*} [Group P] (σ : MulAut P) (x : P) :
     x ∈ fixedSubgroupOf σ ↔ σ x = x :=
   Iff.rfl
-
-theorem two_ne_zero_zmod {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) : (2 : ZMod p) ≠ 0 := by
-  intro h
-  have h' : ((2 : ℕ) : ZMod p) = 0 := by exact_mod_cast h
-  rw [ZMod.natCast_eq_zero_iff] at h'
-  have := Nat.le_of_dvd (by norm_num) h'
-  have := hp.two_le
-  omega
-
-theorem not_two_dvd_card_of_odd {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {G : Type*} [Group G]
-    [Finite G] (hG : IsPGroup p G) : ¬ 2 ∣ Nat.card G := by
-  obtain ⟨k, hk⟩ := hG.exists_card_eq
-  rw [hk]
-  intro h
-  have h2 := (Nat.prime_dvd_prime_iff_eq Nat.prime_two (Fact.out : p.Prime)).mp
-    (Nat.prime_two.dvd_of_dvd_pow h)
-  exact hp2 h2.symm
-
-theorem subgroup_commutator_le_center {P : Type*} [Group P]
-    (hclass : commutator P ≤ Subgroup.center P) (C : Subgroup P) :
-    commutator C ≤ Subgroup.center C := by
-  rw [commutator_def, Subgroup.commutator_le]
-  intro x _ y _
-  rw [Subgroup.mem_center_iff]
-  intro z
-  apply Subtype.ext
-  have hxy : ⁅(x : P), (y : P)⁆ ∈ Subgroup.center P := hclass (by
-    rw [commutator_def]
-    exact Subgroup.commutator_mem_commutator (Subgroup.mem_top _) (Subgroup.mem_top _))
-  have hcoe : ((⁅x, y⁆ : C) : P) = ⁅(x : P), (y : P)⁆ := by
-    simp [commutatorElement_def]
-  rw [Subgroup.coe_mul, Subgroup.coe_mul, hcoe]
-  exact Subgroup.mem_center_iff.mp hxy z
-
-theorem zpow_apply_eq_self_of_apply_eq_self {X : Type*} [Group X] {σ : MulAut X} {x : X}
-    (h : σ x = x) (k : ℤ) : (σ ^ k) x = x := by
-  have hσ : σ ∈ MulAction.stabilizer (MulAut X) x := by
-    rw [MulAction.mem_stabilizer_iff, MulAut.smul_def]
-    exact h
-  have := (MulAction.stabilizer (MulAut X) x).zpow_mem hσ k
-  rwa [MulAction.mem_stabilizer_iff, MulAut.smul_def] at this
 
 theorem class_two_eight_action_inverting_quotient {p : ℕ} [hp : Fact p.Prime] (hp2 : p ≠ 2)
     {P : Type*} [Group P] [Finite P] (hP : IsPGroup p P) (hexp : ∀ x : P, x ^ p = 1)
@@ -183,7 +147,7 @@ theorem class_two_eight_action_inverting_quotient {p : ℕ} [hp : Fact p.Prime] 
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hb
         have hb' : (⟨a ^ k, hb⟩ : Z) = ⟨a, Subgroup.mem_zpowers a⟩ ^ k := Subtype.ext (by simp)
         rw [hb', map_zpow]
-        exact zpow_apply_eq_self_of_apply_eq_self hfixa k
+        exact zpow_apply_eq_self hfixa k
       rw [hset] at hmem
       obtain ⟨c, hc, hcx⟩ := hmem
       refine ⟨c, hc ⟨a, Subgroup.mem_zpowers a⟩, ?_⟩
@@ -209,7 +173,7 @@ theorem class_two_eight_action_inverting_quotient {p : ℕ} [hp : Fact p.Prime] 
     have hCC : Nat.card (C ⧸ commutator C) ≤ p ^ 2 := by
       have hC : IsPGroup p C := hP.to_subgroup C
       have hrank := (class_two_small_rank_order_bounds hC (subgroup_pow_eq_one hexp C)
-        (subgroup_commutator_le_center hclass C)).1 (hfix a ha)
+        (commutator_le_center_of_le hclass C)).1 (hfix a ha)
       obtain ⟨k, hk⟩ := (hC.to_quotient (commutator C)).exists_card_eq
       have hk2 := (quotient_commutator_rank hp' (subgroup_pow_eq_one hexp C) hk).2
       rw [hk]

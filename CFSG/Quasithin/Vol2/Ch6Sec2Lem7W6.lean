@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch6Sec2Lem7W2
 public import Certificates.Data.A5
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -34,42 +37,12 @@ theorem sign_c5_627 : Equiv.Perm.sign c5_627 = 1 := by decide
 
 variable {Q : Type} [CommGroup Q]
 
-theorem commV_sup_le627 (A B : Subgroup (MulAut Q)) : commV (A ⊔ B) ≤ commV A ⊔ commV B :=
-  CFSG.Quasithin.FixVLat.commV_sup_le A B
-
-theorem fixV_sup627 (A B : Subgroup (MulAut Q)) : fixV (A ⊔ B) = fixV A ⊓ fixV B :=
-  CFSG.Quasithin.FixVLat.fixV_sup_eq A B
-
-theorem commV_conj627 (A : Subgroup (MulAut Q)) (k : MulAut Q) :
-    commV (A.map (MulAut.conj k).toMonoidHom) = (commV A).map k.toMonoidHom :=
-  CFSG.Quasithin.commV_map_conj_eq A k
-
-theorem fixV_conj627 (A : Subgroup (MulAut Q)) (k : MulAut Q) :
-    fixV (A.map (MulAut.conj k).toMonoidHom) = (fixV A).map k.toMonoidHom :=
-  CFSG.Quasithin.fixV_map_conj_eq A k
-
 theorem card_sup_eq627 [Finite Q] (H K : Subgroup Q) :
     Nat.card ↥(H ⊔ K) = K.relIndex H * Nat.card K := by
   have : K.Normal := Subgroup.normal_of_isMulCommutative K
   have h1 := Subgroup.relIndex_mul_card K (H ⊔ K)
   rw [inf_eq_left.mpr le_sup_right, Subgroup.relIndex_sup_right] at h1
   exact h1.symm
-
-theorem card_sup_le_mul627 [Finite Q] (H K : Subgroup Q) :
-    Nat.card ↥(H ⊔ K) ≤ Nat.card H * Nat.card K := by
-  rw [card_sup_eq627]
-  refine Nat.mul_le_mul_right _ ?_
-  have h1 := Subgroup.relIndex_mul_card K H
-  have h2 : 0 < Nat.card ↥(K ⊓ H) := Nat.card_pos
-  calc K.relIndex H ≤ K.relIndex H * Nat.card ↥(K ⊓ H) := Nat.le_mul_of_pos_right _ h2
-    _ = Nat.card H := h1
-
-theorem card_alt5_627 : Nat.card ↥(alternatingGroup (Fin 5)) = 60 := by
-  have := two_mul_card_alternatingGroup (α := Fin 5)
-  rw [Fintype.card_perm, Fintype.card_fin] at this
-  rw [Nat.card_eq_fintype_card]
-  have h120 : Nat.factorial 5 = 120 := by decide
-  omega
 
 theorem exists_sup_conj_eq627 [Finite (MulAut Q)] {L A : Subgroup (MulAut Q)}
     (φ : ↥L ≃* ↥(alternatingGroup (Fin 5))) (hAL : A ≤ L) (hA4 : Nat.card A = 4)
@@ -162,7 +135,7 @@ theorem exists_sup_conj_eq627 [Finite (MulAut Q)] {L A : Subgroup (MulAut Q)}
       exact h1
     rw [← hgo]
     exact Subgroup.orderOf_dvd_natCard S hgS
-  have hL60 : Nat.card L = 60 := by rw [Nat.card_congr φ.toEquiv, card_alt5_627]
+  have hL60 : Nat.card L = 60 := by rw [Nat.card_congr φ.toEquiv, card_alternatingGroup_fin_five]
   have h4 : 4 ∣ Nat.card S := hA4 ▸ Subgroup.card_dvd_of_le le_sup_left
   have h60 : 60 ∣ Nat.card S := by
     have h12 : 12 ∣ Nat.card S :=
@@ -181,10 +154,10 @@ theorem natural_sl24627 [Finite Q] [Finite (MulAut Q)] {L A : Subgroup (MulAut Q
   classical
   obtain ⟨K, _, _, hK4, π, hπ⟩ := hnat
   have hK4' : Nat.card K = 4 := by simpa using hK4
-  have : CharP K 2 := R3c.charP_two_of_natCard_eq_two_pow hK4
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK4
   have e := FFC.equivOfRealizes (FFModel.nat_faithful _) hπ
   have hSL60 : Nat.card (Matrix.SpecialLinearGroup (Fin 2) K) = 60 := by
-    rw [SL2Model.card_SL2, hK4']
+    rw [card_specialLinear_two, hK4']
     norm_num
   obtain ⟨e₁⟩ := A5Model.sl2_four_equiv_alt5 K hK4' hSL60
   set φ : ↥L ≃* ↥(alternatingGroup (Fin 5)) :=
@@ -192,9 +165,9 @@ theorem natural_sl24627 [Finite Q] [Finite (MulAut Q)] {L A : Subgroup (MulAut Q
   obtain ⟨k, -, hS⟩ := exists_sup_conj_eq627 φ hAL hA4 hAab
   set B := A.map (MulAut.conj k).toMonoidHom with hB
   have hcL : Nat.card (commV L) ≤ 16 := by
-    have h1 : commV L ≤ commV A ⊔ commV B := hS ▸ commV_sup_le627 A B
+    have h1 : commV L ≤ commV A ⊔ commV B := hS ▸ commV_sup_le151c A B
     have h2 : Nat.card (commV B) = Nat.card (commV A) := by
-      rw [hB, commV_conj627, Subgroup.card_map_of_injective k.injective]
+      rw [hB, CGT.PushingUpLit.CGT6.nrr_commV_map_conj, Subgroup.card_map_of_injective k.injective]
     calc Nat.card (commV L) ≤ Nat.card ↥(commV A ⊔ commV B) := Subgroup.card_le_of_le h1
       _ ≤ Nat.card (commV A) * Nat.card (commV B) := card_sup_le_mul627 _ _
       _ ≤ 4 * 4 := Nat.mul_le_mul hcomm (h2 ▸ hcomm)
@@ -222,7 +195,7 @@ theorem natural_sl24627 [Finite Q] [Finite (MulAut Q)] {L A : Subgroup (MulAut Q
     rw [h1, Subgroup.mem_bot] at h2
     exact (Subgroup.mem_bot).mpr (congrArg Subtype.val h2)
   have hM16 : Nat.card (commV L) = 16 := by rw [← hcardM, hZ1, one_mul]
-  have hfL : fixV L = fixV A ⊓ fixV B := hS ▸ fixV_sup627 A B
+  have hfL : fixV L = fixV A ⊓ fixV B := hS ▸ LocalAnalysis.RankThreeUC.fixV_sup_RT A B
   have hidxL : (fixV L).index ≤ 16 := by
     have h2 : (fixV B).index = (fixV A).index := by
       rw [hB, fixV_conj627]

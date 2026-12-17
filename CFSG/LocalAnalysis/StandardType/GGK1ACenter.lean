@@ -11,6 +11,9 @@ public import CFSG.LocalAnalysis.StandardType.GGK1ACenterSUSubOne
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeATransport
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeInner
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T156GUniMat
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -19,17 +22,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly CFSG.Open Polynomial
 open CFSG.RankThree.PartOne.KCPrimary
 open CFSG.LieType.SemisimpleCentralizers.Held CFSG.LieType.SemisimpleCentralizers.HeldLang
-
-private theorem cenD_charP_two {K : Type} [Field K] [Finite K] {m : ℕ}
-    (hK : Nat.card K = 2 ^ m) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (by rw [← Nat.card_eq_fintype_card, hK])
-
-private theorem cenD_natCast_ne_zero {K : Type} [Field K] [CharP K 2] {p : ℕ}
-    (hp : p.Prime) (hp2 : p ≠ 2) : (p : K) ≠ 0 := by
-  intro h0
-  have hdvd : 2 ∣ p := (CharP.cast_eq_zero_iff K 2 p).mp h0
-  exact (hp.odd_of_ne_two hp2).not_two_dvd_nat hdvd
 
 private theorem cenD_coe_pow {X : Type} [Group X] {H : Subgroup X} {x : H} {p : ℕ}
     (hxp : x ^ p = 1) : (x : X) ^ p = 1 := by
@@ -49,23 +41,6 @@ private theorem cenD_su_subset_gu {N nf : ℕ} {K : Type} [Field K] [Finite K] [
     A ∈ LargeEvenGUSet (Fin N) K (2 ^ nf) := by
   obtain ⟨-, hu⟩ := (CFSG.LocalAnalysis.GLTheoremA.FQ.mem_LargeEvenSU_iff (g := nf) A).mp hA
   exact ⟨1, one_ne_zero, by norm_num, by simpa using hu⟩
-
-private theorem cenD_not_dvd_sub_one_of_dvd_add_one {p nf : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
-    (h : p ∣ 2 ^ nf + 1) : ¬ p ∣ 2 ^ nf - 1 := by
-  intro h'
-  have hpow : 1 ≤ 2 ^ nf := Nat.one_le_pow nf 2 (by norm_num)
-  have hplus : ((p : ℤ)) ∣ (2 : ℤ) ^ nf + 1 := by
-    have hZ : ((p : ℤ)) ∣ ((2 ^ nf + 1 : ℕ) : ℤ) := Int.natCast_dvd_natCast.mpr h
-    simpa using hZ
-  have hminus : ((p : ℤ)) ∣ (2 : ℤ) ^ nf - 1 := by
-    have hZ : ((p : ℤ)) ∣ ((2 ^ nf - 1 : ℕ) : ℤ) := Int.natCast_dvd_natCast.mpr h'
-    rwa [Nat.cast_sub hpow, Nat.cast_pow, Nat.cast_ofNat, Nat.cast_one] at hZ
-  have htwo : ((p : ℤ)) ∣ 2 := by
-    have := dvd_sub hplus hminus
-    rwa [show (2 : ℤ) ^ nf + 1 - ((2 : ℤ) ^ nf - 1) = 2 by ring] at this
-  have hp2' : p ∣ 2 := Int.natCast_dvd_natCast.mp htwo
-  have hle : p ≤ 2 := Nat.le_of_dvd (by norm_num) hp2'
-  exact hp2 (le_antisymm hle hp.two_le)
 
 private theorem cenD_pair_ne_three_two {p nf N : ℕ} (hp : p.Prime)
     (hdvd : p ∣ 2 ^ nf - 1 ∨ p ∣ 2 ^ nf + 1) (hRA : ¬ (p ∣ N ∧ p ∣ 2 ^ nf + 1)) :
@@ -151,9 +126,9 @@ theorem ggK1A_core_center {p nf N d : ℕ} {K : Type} [Field K] [Finite K]
         (Set.univ : Set (GL (Fin N) K)))
       (MulAut.conj (LargeEvenProjMk (LargeEvenSLGroup (Fin N) K) xhat)) := by
   intro h2
-  have : CharP K 2 := cenD_charP_two hK
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hsq : Squarefree (minpoly K (ggK1A_glEnd (xhat : GL (Fin N) K))) :=
-    squarefree_minpoly_ggK1A_glEnd (cenD_natCast_ne_zero hp hp2) (cenD_coe_pow hxp)
+    squarefree_minpoly_ggK1A_glEnd (natCast_ne_zero_of_odd hp hp2) (cenD_coe_pow hxp)
   have hN : 3 ≤ N := ggK1A_three_le_of_two_le_rZ hp hp2 hdvd hd hm h2
   rcases hdvd with hsub | hadd
   · have hord : ggMultOrd p nf = 1 := by rw [ggMultOrd, ite_eq_left hsub]
@@ -165,7 +140,7 @@ theorem ggK1A_core_center {p nf N d : ℕ} {K : Type} [Field K] [Finite K]
     have hcard : Nat.card T = p ^ (ggMultDatumA p nf d false m).rZ := by
       rw [hTcard, hcnt]
     exact cenD_linear_of_le hp hK hRA hN hxp hTSL hTtors hTscal hcard h2
-  · have hnot : ¬ p ∣ 2 ^ nf - 1 := cenD_not_dvd_sub_one_of_dvd_add_one hp hp2 hadd
+  · have hnot : ¬ p ∣ 2 ^ nf - 1 := ggNbrK_not_dvd_sub_one hp hp2 hadd
     have hord : ggMultOrd p nf = 2 := by rw [ggMultOrd, ite_eq_right hnot, ite_eq_left hadd]
     obtain ⟨T, hTSL, hTtors, hTscal, hTcard⟩ :=
       ggK1A_exists_torsion_sl_of_dvd_add_one hp hK hadd (cenD_coe_pow hxp)
@@ -190,9 +165,9 @@ theorem ggK1A_uni_core_center {p nf N d : ℕ} {K : Type} [Field K] [Finite K]
     rw [hK, ← pow_mul]
     congr 1
     omega
-  have : CharP K 2 := cenD_charP_two hK'
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK'
   have hsq : Squarefree (minpoly K (ggK1A_glEnd (xhat : GL (Fin N) K))) :=
-    squarefree_minpoly_ggK1A_glEnd (cenD_natCast_ne_zero hp hp2) (cenD_coe_pow hxp)
+    squarefree_minpoly_ggK1A_glEnd (natCast_ne_zero_of_odd hp hp2) (cenD_coe_pow hxp)
   have hN : 3 ≤ N := ggK1A_three_le_of_two_le_rZ hp hp2 hdvd hd hm h2
   rcases hdvd with hsub | hadd
   · have hord : ggMultOrd p nf = 1 := by rw [ggMultOrd, ite_eq_left hsub]
@@ -205,7 +180,7 @@ theorem ggK1A_uni_core_center {p nf N d : ℕ} {K : Type} [Field K] [Finite K]
       rw [hTcard, hk]
     exact cenD_unitary_of_le hp hK hRA hN (cenD_pair_ne_three_two hp (Or.inl hsub) hRA)
       hxp hTSU hTtors hTscal hcard h2
-  · have hnot : ¬ p ∣ 2 ^ nf - 1 := cenD_not_dvd_sub_one_of_dvd_add_one hp hp2 hadd
+  · have hnot : ¬ p ∣ 2 ^ nf - 1 := ggNbrK_not_dvd_sub_one hp hp2 hadd
     have hord : ggMultOrd p nf = 2 := by rw [ggMultOrd, ite_eq_right hnot, ite_eq_left hadd]
     have hNp : ¬ p ∣ N := fun h => hRA ⟨h, hadd⟩
     obtain ⟨T, hTSU, hTtors, hTscal, hTcard⟩ :=

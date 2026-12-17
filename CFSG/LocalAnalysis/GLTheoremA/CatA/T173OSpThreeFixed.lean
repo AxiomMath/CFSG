@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T173OSpThreeFixed3
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -233,7 +235,7 @@ private theorem exists_fixed_vector_of_rotation [CharP F 2] (_hF : Nat.card F = 
     have hbot : primaryComponent (spEnd d) (X ^ 2 + X + 1) ⊓
         primaryComponent (spEnd d) (X - 1) = ⊥ := by
       rw [primaryComponent_quad_eq_normKer, primaryComponent_sub_one_eq_fixSub, inf_comm]
-      exact fixSub_inf_normKer (three_ne_zero_of_charP_two (F := F)) d
+      exact fixSub_inf_normKer (three_ne_zero_char_two (K := F)) d
     have hin : (u : V) ∈ (⊥ : Submodule F V) := by
       rw [← hbot]
       exact Submodule.mem_inf.mpr ⟨u.2, huW1⟩
@@ -437,7 +439,7 @@ private theorem exists_involution_fixedFactor [CharP F 2] (hF : Nat.card F = 2)
     by_contra h
     push Not at h
     refine hu0 ((spForm_nondegenerate (r := ℓ) (K := F)).2 u fun v => ?_)
-    rcases CFSG.HardMathSupport.Curtis.Coordinator.eq_zero_or_eq_one_of_card_eq_two hF
+    rcases eq_zero_or_one_of_card_two hF
       (spForm ℓ F v u) with h0 | h1'
     · exact h0
     · exact absurd h1' (h v)

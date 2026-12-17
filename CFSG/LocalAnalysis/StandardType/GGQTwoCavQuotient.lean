@@ -77,7 +77,7 @@ theorem isComponentOf_markedComponent {J : Subgroup G}
   let f : QTwoCentralizer.quotientCentralizer L D hDL →* R :=
     θ.toMonoidHom.comp (QTwoCentralizer.quotientCentralizer L D hDL).subtype
   have hf : Function.Injective f := θ.injective.comp Subtype.val_injective
-  have hcomp := isComponentOf_map_of_injective f hf
+  have hcomp := E6ThreeModel.isComponentOf_map_of_injective f hf
     (QTwoCentralizer.isComponentOf_componentImage L D hDL hJ)
   have htop : (⊤ : Subgroup (QTwoCentralizer.quotientCentralizer L D hDL)).map f =
       (QTwoCentralizer.quotientCentralizer L D hDL).map θ.toMonoidHom := by

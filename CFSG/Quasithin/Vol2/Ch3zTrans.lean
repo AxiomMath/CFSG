@@ -12,24 +12,6 @@ namespace Ch3z
 
 section Natural
 
-theorem allOnes_sq (n : ℕ) : allOnes n * allOnes n = 1 := by
-  apply Multiplicative.toAdd.injective
-  funext i
-  simp only [toAdd_mul, allOnes, toAdd_ofAdd, Pi.add_apply, toAdd_one, Pi.zero_apply]
-  decide
-
-theorem allOnes_not_mem_core {n : ℕ} (hn : Odd n) : allOnes n ∉ coreMod n := by
-  intro h
-  rw [mem_coreMod] at h
-  simp only [allOnes, toAdd_ofAdd] at h
-  rw [Finset.sum_const, Finset.card_univ, Fintype.card_fin, nsmul_eq_mul, mul_one] at h
-  obtain ⟨k, rfl⟩ := hn
-  have h1 : ((2 * k + 1 : ℕ) : ZMod 2) = 1 := by
-    push_cast
-    rw [show (2 : ZMod 2) = 0 from rfl, zero_mul, zero_add]
-  rw [h1] at h
-  exact one_ne_zero h
-
 @[expose] def allOnesSub (n : ℕ) : Subgroup (PermMod n) where
   carrier := {x | x = 1 ∨ x = allOnes n}
   one_mem' := Or.inl rfl

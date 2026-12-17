@@ -12,6 +12,10 @@ public import CFSG.RankThree.PartOne.N143.Inspect613Even
 public import CFSG.RankThree.PartOne.SEITZX.F4Two
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinBBridge
 public import CFSG.RankThree.PartTwo.Census.Carrier.SpinDBridge
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.RankThree.PartOne.Q1327S.Core
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -51,7 +55,7 @@ theorem row8OddItem_zero : Row8OddItem 0 := by
       simpa [← map_pow] using this
     have : Group.IsNilpotent K := hPg.isNilpotent
     have hsol : Group.IsSolvable K := inferInstance
-    obtain ⟨hKs, a, b, hab⟩ := simple_nonab_of_model hKmodel
+    obtain ⟨hKs, a, b, hab⟩ := Q1327S.simple_of_model hKmodel
     have := hKs
     exact hab ((IsSimpleGroup.comm_iff_isSolvable).2 hsol a b)
   · have hne : ((p : ℕ) : GaloisField q.p q.exponent) ≠ 0 := by
@@ -141,11 +145,11 @@ theorem row8OddAt_leaf7_zero : Row8OddAt (K133.leaf7 0) :=
   Row8OddAt.of_no_plane fun X _ _ hX p hp11 hp A hAel hAcard => by
     obtain ⟨q, hq2, hv, ⟨e0⟩⟩ := hX
     have hp2 : p ≠ 2 := by omega
-    have hmod := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A (r := 1) hv e0
+    have hmod := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA (r := 1) hv e0
     rw [hq2] at hmod
     obtain ⟨-, F, _, _, _, -, ⟨e⟩⟩ := S15K.exists_mulEquiv_sl2_of_model hmod
     have hrk := KFR4.pRank_le_one_of_equiv_sl2 hp hp2 e
-    have h2 := CFSG.LieType.SteinbergBR.le_pRank_of_card hp.one_lt A hAel hAcard
+    have h2 := le_pRank_of_elementaryAbelian hp.one_lt A hAel hAcard
     omega
 
 theorem row8OddAt_leaf7_one :
@@ -178,7 +182,7 @@ theorem row8OddAt_leaf9_zero : Row8OddAt (K133.leaf9 0) :=
   Row8OddAt.of_card (N := 9999360) {2, 3, 5, 7, 31} (by norm_num) (by decide +kernel)
     (by decide +kernel) fun X _ _ hX => by
     obtain ⟨q, hq2, hq1, hv, ⟨e0⟩⟩ := hX
-    have hmod := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e0
+    have hmod := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e0
     rw [hq2, hq1] at hmod
     rw [(CFSG.Timmesfeld.card_statedClassicalModel_two hmod).1 rfl]
     decide +kernel
@@ -187,7 +191,7 @@ theorem row8OddAt_leaf9_one : Row8OddAt (K133.leaf9 1) :=
   Row8OddAt.of_card (N := 20158709760) {2, 3, 5, 7, 31} (by norm_num) (by decide +kernel)
     (by decide +kernel) fun X _ _ hX => by
     obtain ⟨q, hq2, hq1, hv, ⟨e0⟩⟩ := hX
-    have hmod := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e0
+    have hmod := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e0
     rw [hq2, hq1] at hmod
     rw [(CFSG.Timmesfeld.card_statedClassicalModel_two hmod).1 rfl]
     decide +kernel
@@ -196,7 +200,7 @@ theorem row8OddAt_leaf9_two : Row8OddAt (K133.leaf9 2) :=
   Row8OddAt.of_card (N := 163849992929280) {2, 3, 5, 7, 31, 127} (by norm_num)
     (by decide +kernel) (by decide +kernel) fun X _ _ hX => by
     obtain ⟨q, hq2, hq1, hv, ⟨e0⟩⟩ := hX
-    have hmod := CFSG.RankThree.PartOne.N143.statedClassicalModel_of_isoLie_A hv e0
+    have hmod := HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA hv e0
     rw [hq2, hq1] at hmod
     rw [(CFSG.Timmesfeld.card_statedClassicalModel_two hmod).1 rfl]
     decide +kernel
@@ -254,7 +258,7 @@ theorem row8OddAt_leaf7_ten : Row8OddAt (K133.leaf7 10) :=
     have hdvd : p ^ 2 ∣ 17971200 := by
       rw [← card_titsD, ← Nat.card_congr eS.toEquiv, ← hAcard]
       exact Subgroup.card_subgroup_dvd_card A
-    exact KFU.not_sq_dvd_card_titsD hp (by omega) hdvd
+    exact not_sq_dvd_card_tits hp (by omega) hdvd
 
 end Tits
 
@@ -268,7 +272,7 @@ theorem row8OddItem_two : Row8OddItem 2 := by
   obtain ⟨A, hAel, hAcard⟩ := h.exists_image
   have hsimple : IsSimpleGroup (Q ⧸ Subgroup.center Q) := h.quasisimple.2.1
   have hZ : Subgroup.center (Q ⧸ Subgroup.center Q) = ⊥ :=
-    center_eq_bot_of_simple_nonabelian h.quasisimple.2.2
+    center_eq_bot_of_nonabelian h.quasisimple.2.2
   obtain ⟨k, hk⟩ := CTP.card_mulAut_dvd_smallRee (ℓ := 3) rfl (CTP.reeTitsModel_reeG2 1 hX)
   have hinj : Function.Injective (MulAut.conj : (Q ⧸ Subgroup.center Q) →* _) := by
     rw [injective_iff_map_eq_one]

@@ -3,6 +3,8 @@ module
 import CFSG.GroupTheory.WeirSylow.OrthogonalOrders
 import CFSG.RankThree.PartOne.S11d.OrthDicksonOmega
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Section8.K328.Matrix
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
 
 public section
 
@@ -316,7 +318,7 @@ private theorem k328r3c_frame {F : Type} [Field F] (b c : F) {ω : F}
   let Mlin : (Fin 3 ⊕ Fin 3 ⊕ Fin 2 → F) →ₗ[F] (Fin 3 ⊕ Fin 3 ⊕ Fin 2 → F) :=
     Fintype.linearCombination F (Sum.elim vv (Sum.elim ww ![pu, pv]))
   have hM : ∀ x, LinearMap.toMatrix' Mlin *ᵥ x = Mlin x := fun x => by
-    rw [← Matrix.toLin'_apply, Matrix.toLin'_toMatrix']
+    rw [← Matrix.mulVecLin_apply, LinearMap.mulVecLin_toMatrix']
   have hiso : ∀ x, quadMinus 4 F b c (Mlin x) = quadMinus 4 F b c x := fun x =>
     k328r3c_comb_Q b c Z hQ hω1 hω2 hω4 hvv hww hpu hpv hdual hplane x
   have hinj : Function.Injective Mlin := by
@@ -362,9 +364,9 @@ private theorem k328r3c_dvd {F : Type} [Field F] {ι : Type} [Fintype ι] [Decid
     have hc := congrArg (fun g : GL ι F => (g : Matrix ι ι F))
       (Subgroup.mem_centralizer_singleton_iff.1 (hXC x.2))
     have hv' := Module.End.mem_eigenspace_iff.1 hv
-    rw [Matrix.toLin'_apply] at hv'
-    rw [hUdef, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply, Matrix.toLin'_apply,
-      Matrix.mulVec_mulVec]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply] at hv'
+    rw [hUdef, Module.End.mem_eigenspace_iff, Matrix.toLin'_apply', Matrix.toLin'_apply',
+      Matrix.mulVecLin_apply, Matrix.mulVecLin_apply, Matrix.mulVec_mulVec]
     simp only [Units.val_mul] at hc
     rw [← hc, ← Matrix.mulVec_mulVec, hv', Matrix.mulVec_smul]
   let φ : ↥X →* F :=
@@ -372,7 +374,8 @@ private theorem k328r3c_dvd {F : Type} [Field F] {ι : Type} [Fintype ι] [Decid
         ((Matrix.toLin' ((x : GL ι F) : Matrix ι ι F)).restrict (hU x))
       map_one' := k328r3c_det_restrict_one _ (by simp)
       map_mul' := fun x y => k328r3c_det_restrict_mul _ _ _ (by
-        rw [Subgroup.coe_mul, Units.val_mul, Matrix.toLin'_mul]) }
+        rw [Subgroup.coe_mul, Units.val_mul]
+        simp only [Matrix.toLin'_apply', Matrix.mulVecLin_mul]) }
   have hinv : ∀ g, φ g * φ g⁻¹ = 1 := fun g => by rw [← map_mul, mul_inv_cancel, map_one]
   have hker : ⁅X, X⁆ ≤ φ.ker.map X.subtype := by
     refine Subgroup.commutator_le.2 fun g₁ hg₁ g₂ hg₂ => ?_
@@ -394,26 +397,6 @@ private theorem k328r3c_dvd {F : Type} [Field F] {ι : Type} [Fintype ι] [Decid
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   rw [← orderOf_eq_prime hω3 hω1]
   exact orderOf_dvd_of_pow_eq_one hpow
-
-private theorem k328r3c_dickson {K V : Type} [Field K] [Finite K] [AddCommGroup V] [Module K V]
-    [FiniteDimensional K V] [CharP K 2] {Q : QuadraticForm K V}
-    (hQ : (polarBilin Q).Nondegenerate)
-    (hT : ∃ T : Submodule K V, finrank K T = 3 ∧ ∀ x ∈ T, Q x = 0)
-    {g : V ≃ₗ[K] V} (hg : g ∈ TauCeti.QuadraticMap.orthogonalGroup Q) {a : V} (ha : Q a ≠ 0) :
-    g ∈ CFSG.RankThree.Classical2.orthDerived Q ∨
-      g * CFSG.ClassicalGroups.Orthogonal.reflect Q a ∈ CFSG.RankThree.Classical2.orthDerived Q := by
-  let _ : Invertible (Q a) := invertibleOfNonzero ha
-  have hr := TauCeti.QuadraticMap.reflection_mem_orthogonalGroup Q a
-  have hmul := CFSG.RankThree.OrthogonalInvolutions.natCast_finrank_commSpace_mul hQ hg hr
-  rw [CFSG.RankThree.OrthogonalInvolutions.finrank_commSpace_reflection hQ a, Nat.cast_one] at hmul
-  rw [CFSG.ClassicalGroups.Orthogonal.reflect_eq_reflection]
-  have hΩ := CFSG.RankThree.PartOne.FieldFix.omegaGroup_le_orthDerived hQ hT
-  by_cases hev : Even (finrank K (CFSG.RankThree.OrthogonalInvolutions.commSpace g))
-  · exact Or.inl (hΩ ⟨hg, hev⟩)
-  · refine Or.inr (hΩ ⟨mul_mem hg hr, ?_⟩)
-    rw [← ZMod.natCast_eq_zero_iff_even, hmul, ← Nat.cast_one, ← Nat.cast_add,
-      ZMod.natCast_eq_zero_iff_even, Nat.even_add_one]
-    exact hev
 
 private theorem k328r3c_dims {F V : Type} [Field F] [AddCommGroup V] [Module F V]
     [FiniteDimensional F V] (Q : QuadraticForm F V) (hnd : (polarBilin Q).Nondegenerate)
@@ -455,35 +438,6 @@ private theorem k328r3c_dims {F V : Type} [Field F] [AddCommGroup V] [Module F V
     simpa using Module.End.mem_eigenspace_iff.1 ha
   omega
 
-private theorem k328r3c_charTwo {F : Type} [Field F] [Fintype F] (hF : Fintype.card F = 4) :
-    CharP F 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (p := 2) (f := 2) (by rw [hF]; norm_num)
-
-private theorem k328r3c_two_eq_zero {F : Type} [Field F] [Fintype F] (hF : Fintype.card F = 4) :
-    (2 : F) = 0 := by
-  have := k328r3c_charTwo hF
-  exact_mod_cast CharP.cast_eq_zero F 2
-
-private theorem k328r3c_omega_facts {F : Type} [Field F] [Fintype F] (hF : Fintype.card F = 4)
-    (ω : F) (hω : ω ^ 2 + ω + 1 = 0) : ω ≠ 0 ∧ ω ≠ 1 ∧ ω ^ 2 ≠ ω ∧ ω ^ 3 = 1 := by
-  have h2 := k328r3c_two_eq_zero (F := F) hF
-  refine ⟨fun h => ?_, fun h => ?_, fun h => ?_, by linear_combination (ω - 1) * hω⟩
-  · rw [h] at hω
-    exact one_ne_zero (by linear_combination hω)
-  · rw [h] at hω
-    exact one_ne_zero (by linear_combination hω - h2)
-  · exact one_ne_zero (by linear_combination hω - h - ω * h2)
-
-private theorem k328r3c_mem_orth {F : Type} [Field F] (b c : F)
-    {g : GL (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F} (hg : g ∈ StatedOmega (StatedQuadMinus 4 F b c)) :
-    toLinEquiv (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F g ∈
-      TauCeti.QuadraticMap.orthogonalGroup (quadMinus 4 F b c) := by
-  rw [statedOmega_eq_comap (coe_quadMinus 4 F b c), Subgroup.mem_comap] at hg
-  refine (Subgroup.commutator_le.2 fun x hx y hy => ?_) hg
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem hx hy) (inv_mem hx)) (inv_mem hy)
-
 private theorem k328r3c_Z_facts {F : Type} [Field F] {z : GL (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F}
     (hz3 : orderOf z = 3)
     {Z : (Fin 3 ⊕ Fin 3 ⊕ Fin 2 → F) →ₗ[F] (Fin 3 ⊕ Fin 3 ⊕ Fin 2 → F)}
@@ -521,7 +475,7 @@ private theorem k328r3c_conj {F : Type} [Field F] [Fintype F] [DecidableEq F]
       (z : Matrix (Fin 3 ⊕ Fin 3 ⊕ Fin 2) (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F) * M = M *
         Matrix.diagonal
           (Sum.elim (fun _ => ω) (Sum.elim (fun _ => ω ^ 2) fun _ => (1 : F))) := by
-  have h2 := k328r3c_two_eq_zero hF
+  have h2 := two_eq_zero_of_card_eq_four hF
   obtain ⟨hω0, hω1, hω2, hω3⟩ := k328r3c_omega_facts hF ω hω
   have hω21 : ω ^ 2 ≠ 1 := fun h => hω0 (by linear_combination hω - h - h2)
   have hω44 : (ω ^ 2) ^ 2 ≠ 1 := fun h => hω1 (by linear_combination h - ω * hω3)
@@ -529,10 +483,10 @@ private theorem k328r3c_conj {F : Type} [Field F] [Fintype F] [DecidableEq F]
   set Z : (Fin 3 ⊕ Fin 3 ⊕ Fin 2 → F) →ₗ[F] (Fin 3 ⊕ Fin 3 ⊕ Fin 2 → F) :=
     Matrix.toLin' (z : Matrix (Fin 3 ⊕ Fin 3 ⊕ Fin 2) (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F) with hZdef
   have hQ : ∀ v, quadMinus 4 F b c (Z v) = quadMinus 4 F b c v := fun v => by
-    simpa [Z, toLinEquiv_apply, Matrix.toLin'_apply] using
+    simpa [Z, toLinEquiv_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply] using
       TauCeti.QuadraticMap.mem_orthogonalGroup_iff.1 hzO v
   obtain ⟨hZ3, hne⟩ := k328r3c_Z_facts hz3 (Z := Z) fun v => by
-    simp [Z, Matrix.toLin'_apply]
+    simp [Z, Matrix.toLin'_apply']
   have hdim : finrank F (Fin 3 ⊕ Fin 3 ⊕ Fin 2 → F) = 8 := by
     rw [Module.finrank_fintype_fun_eq_card]
     simp
@@ -554,8 +508,8 @@ private theorem k328r3c_conj {F : Type} [Field F] [Fintype F] [DecidableEq F]
       hdecB hw fun t ht => hperp t ht
   obtain ⟨M, hM, hMQ, hMZ⟩ := k328r3c_frame b c hnd Z hQ hω1 hω21 hω44 vv ww pu pv hvv hww hpu hpv
     hdual hplane
-  refine ⟨M, hM, hMQ, Matrix.toLin'.injective (LinearMap.ext fun x => ?_)⟩
-  simp only [Matrix.toLin'_apply, ← Matrix.mulVec_mulVec]
+  refine ⟨M, hM, hMQ, Matrix.mulVecLin_injective (LinearMap.ext fun x => ?_)⟩
+  simp only [Matrix.mulVecLin_apply, ← Matrix.mulVec_mulVec]
   exact hMZ x
 
 private theorem k328r3c_comm_reflect {F : Type} [Field F] (b c : F) {ω : F}
@@ -589,7 +543,7 @@ private theorem k328r3c_conclude {F : Type} [Field F] [Fintype F] [DecidableEq F
     (hg₀ : toLinEquiv (Fin 3 ⊕ Fin 3 ⊕ Fin 2) F g₀ ∈
       TauCeti.QuadraticMap.orthogonalGroup (quadMinus 4 F b c)) (hzg : z * g₀ = g₀ * z₀) :
     ∃ g ∈ StatedOmega (StatedQuadMinus 4 F b c), g * z * g⁻¹ = z₀ := by
-  have := k328r3c_charTwo hF
+  have := burnsideB4h_unq_charP hF
   obtain ⟨hnd, hT⟩ := regular_quadMinus (n := 4) (by norm_num) hbc
   set u : Fin 3 ⊕ Fin 3 ⊕ Fin 2 → F := Pi.single (Sum.inr (Sum.inr 0)) 1 with hu
   have hQu : quadMinus 4 F b c u ≠ 0 := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec15.Item1520StepsProofHyp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -22,8 +23,8 @@ theorem card_inf_dvd_card_quot {A Y : Subgroup G} (hA : CFSG.Assembly.IsElemAbel
     rw [injective_iff_map_eq_one]
     intro a ha
     rw [hρ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff,
-      mem_pCore_two_iff] at ha
-    exact Subtype.ext (eq_one_of_mem_pCoreOf_two ha (hA.2 _ a.2.1))
+      Quasithin.H13.KGFFZ.mem_pCore_iff'] at ha
+    exact Subtype.ext (Quasithin.H13.A6.A6Id.eq_one_of_pow_three ha (hA.2 _ a.2.1))
   rw [Nat.card_congr (MonoidHom.ofInjective hρi).toEquiv]
   exact Subgroup.card_subgroup_dvd_card _
 
@@ -42,7 +43,7 @@ theorem step1522HypMeet_of_hessSub (h1517 : Step1517R) (h1518 : Step1518R) (h138
   obtain ⟨r, e, hr, -, -, -, hYeq, ⟨-, f, -, -, hYiso⟩, -⟩ := hctx.concl1515
   set E : Subgroup ↥L := A.subgroupOf L with hE
   have hEab : CFSG.Assembly.IsElemAbelian 3 E :=
-    isElemAbelian_subgroupOf L hD.isElemAbelian
+    LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614.P614B1.isElemAbelian_subgroupOf L hD.isElemAbelian
   have hE9 : Nat.card ↥E = 9 := by
     rw [hE, ← Subgroup.inf_subgroupOf_right, card_subgroupOf_inf, h9AL]
   set K : Subgroup ↥L := Y.subgroupOf L with hK
@@ -71,7 +72,7 @@ theorem step1522HypMeet_of_hessSub (h1517 : Step1517R) (h1518 : Step1518R) (h138
       (inf_le_right.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y))] at hy
     obtain ⟨k, hk, o, ho, hko⟩ := hy
     refine ⟨⟨⟨k, hk.1⟩, Subgroup.mem_subgroupOf.mpr hk.2⟩, ?_⟩
-    rw [hψ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, mem_pCore_two_iff]
+    rw [hψ, MonoidHom.comp_apply, QuotientGroup.mk'_apply, QuotientGroup.eq, Quasithin.H13.KGFFZ.mem_pCore_iff']
     show (k : G)⁻¹ * (y : G) ∈ CFSG.Open.pCoreOf 2 Y
     rw [← hko]
     simpa using ho
@@ -79,7 +80,7 @@ theorem step1522HypMeet_of_hessSub (h1517 : Step1517R) (h1518 : Step1518R) (h138
     rw [hψ, ← MonoidHom.comap_ker, QuotientGroup.ker_mk']
     exact CFSG.pCore_isPGroup.comap_of_injective _ hι
   have hKN : IsLThreeEpsAt (↥K ⧸ ψ.ker) r f :=
-    IsLThreeEpsAt.of_mulEquiv (QuotientGroup.quotientKerEquivOfSurjective ψ hψs).symm hYiso
+    Main148.isLThreeEpsAt_congr148 (QuotientGroup.quotientKerEquivOfSurjective ψ hψs).symm hYiso
   have hEleK := hHS ↥L m hm1 hisoL h9 E hEab hE9 K hEK ψ.ker hN2 r f hKN
   have hALY : A ⊓ L ≤ A ⊓ Y := fun x hx =>
     ⟨hx.1, Subgroup.mem_subgroupOf.mp

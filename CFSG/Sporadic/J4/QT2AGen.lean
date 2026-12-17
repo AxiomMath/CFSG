@@ -43,22 +43,13 @@ public import Mathlib.Tactic.Polynomial.Basic
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
 namespace CFSG.Sporadic.J4.QT2A
 
 open Subgroup
-
-theorem closure_subset_of_closed {G : Type*} [Group G] [Finite G] (gens : Set G) (s : Set G)
-    (h1 : (1 : G) ∈ s) (hs : ∀ x ∈ s, ∀ g ∈ gens, x * g ∈ s) :
-    (Subgroup.closure gens : Set G) ⊆ s := by
-  intro x hx
-  have hx' : x ∈ Submonoid.closure gens := by
-    rw [← Subgroup.closure_toSubmonoid_of_finite]
-    exact hx
-  exact Submonoid.closure_induction_right (motive := fun x _ => x ∈ s) h1
-    (fun x _ y hy ih => hs x ih y hy) hx'
 
 theorem isPGroup_two_of_no_odd_prime {M : Type*} [Group M] [Finite M]
     (h : ∀ r : ℕ, r.Prime → r ≠ 2 → ¬ r ∣ Nat.card M) : IsPGroup 2 M := by
@@ -114,11 +105,6 @@ theorem not_dvd_card_of_sylow_sub {J : Type*} [Group J] [Finite J] (r : ℕ) [Fa
       have : y ∈ Y.subgroupOf C := hy
       exact this
     exact h y hyY (fun e => hy1 (Subtype.ext e)) hym
-
-theorem relIndex_mul_card_of_le {J : Type*} [Group J] {C Y : Subgroup J} (hYC : Y ≤ C) :
-    Y.relIndex C * Nat.card Y = Nat.card C := by
-  have := Subgroup.relIndex_mul_card Y C
-  rwa [inf_of_le_left hYC] at this
 
 theorem eq_one_of_pgroup_of_zpowers {G : Type*} [Group G] {R : Subgroup G} (hR : IsPGroup 2 R)
     {y : G} (hy3 : orderOf y = 3) {g : G} (hgR : g ∈ R) (hgy : g ∈ Subgroup.zpowers y) :
@@ -534,7 +520,7 @@ theorem card_le_of_sylow_data {G : Type*} [Group G] [Finite G] (L R Y : Subgroup
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hY3 : IsPGroup 3 Y := IsPGroup.of_card (n := 3) (by rw [hY]; norm_num)
   have hidx : ¬ 3 ∣ Y.relIndex L := by
-    have h := relIndex_mul_card_of_le (C := L) (Y := Y) hYL
+    have h := FeitThompson.relIndex_mul_natCard (A := L) (B := Y) hYL
     rw [hY, hL3] at h
     have : Y.relIndex L = k := by omega
     rw [this]

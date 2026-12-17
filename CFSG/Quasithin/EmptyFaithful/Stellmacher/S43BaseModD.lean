@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.S43BaseDict
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.H1Orth
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs.OTwoFixedSquare
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -12,15 +13,6 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.Quasithin.F53Mod Equiv
 open CFSG.LieType.BorelTits
 open CFSG.Quasithin.EmptyFaithful.Stellmacher.OrdinaryProofs
 open scoped commutatorElement
-
-private theorem wtO_two_or_four : ∀ y : orth.W, y ≠ 1 → wtO y = 2 ∨ wtO y = 4 := by
-  decide +kernel
-
-private theorem wtO_gen_four : ∀ y : orth.W, wtO y = 4 →
-    ∃ y₁ y₂ : orth.W, wtO y₁ = 2 ∧ wtO y₂ = 2 ∧ y = y₁ * y₂ := by decide +kernel
-
-private theorem wtO_gen_two : ∀ y : orth.W, wtO y = 2 →
-    ∃ y₁ y₂ : orth.W, wtO y₁ = 4 ∧ wtO y₂ = 4 ∧ y = y₁ * y₂ := by decide +kernel
 
 private theorem wtO_ne_one_of_two : ∀ y : orth.W, wtO y = 2 → y ≠ 1 := by decide +kernel
 
@@ -76,46 +68,10 @@ theorem map_oTwoRes_le_alt {X : Subgroup G} (ψ : ↥X →* Perm (Fin 5)) :
   rw [← this]
   exact hy
 
-theorem alt_le_map_oTwoRes [Finite G] {X : Subgroup G} {ψ : ↥X →* Perm (Fin 5)}
-    (hψ : Function.Surjective ψ) :
-    alternatingGroup (Fin 5) ≤ ((oTwoRes X).subgroupOf X).map ψ := by
-  have hthree : ∀ τ : Perm (Fin 5), τ.IsThreeCycle →
-      ∃ o : G, o ∈ X ∧ (∃ m : ℕ, Odd m ∧ o ^ m = 1) ∧ ∃ ho : o ∈ X, ψ ⟨o, ho⟩ = τ := by
-    intro τ hτ
-    obtain ⟨g, rfl⟩ := hψ τ
-    obtain ⟨j, m', hm', hm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos (g : G)).ne'
-    have hτ3 : ψ g ^ 3 = 1 := by
-      rw [← pow_orderOf_eq_one (ψ g), hτ.orderOf]
-    refine ⟨(g : G) ^ (4 ^ j), X.pow_mem g.2 _, ⟨m', hm', ?_⟩, X.pow_mem g.2 _, ?_⟩
-    · rw [← pow_mul]
-      have : 4 ^ j * m' = 2 ^ j * m' * 2 ^ j := by
-        rw [show (4 : ℕ) = 2 * 2 by norm_num, mul_pow]; ring
-      rw [this, pow_mul, ← hm, pow_orderOf_eq_one, one_pow]
-    · show ψ (g ^ 4 ^ j) = ψ g
-      rw [map_pow]
-      have h4 : ∀ t : ℕ, ψ g ^ (4 ^ t) = ψ g := by
-        intro t
-        induction t with
-        | zero => simp
-        | succ t ih =>
-          rw [pow_succ, pow_mul, ih]
-          have : ψ g ^ 4 = ψ g := by
-            rw [show 4 = 3 + 1 by norm_num, pow_add, hτ3, one_mul, pow_one]
-          exact this
-      exact h4 j
-  rw [← Equiv.Perm.closure_three_cycles_eq_alternating, Subgroup.closure_le]
-  intro τ hτ
-  obtain ⟨o, hoF, hodd, ho, hθo⟩ := hthree τ hτ
-  exact ⟨⟨o, hoF⟩, Subgroup.mem_subgroupOf.mpr (Subgroup.subset_closure ⟨hoF, hodd⟩), hθo⟩
-
 theorem map_oTwoRes_eq_alt [Finite G] {X : Subgroup G} {ψ : ↥X →* Perm (Fin 5)}
     (hψ : Function.Surjective ψ) :
     ((oTwoRes X).subgroupOf X).map ψ = alternatingGroup (Fin 5) :=
   le_antisymm (map_oTwoRes_le_alt ψ) (alt_le_map_oTwoRes hψ)
-
-theorem conj_mem_of_normalizes {X Z : Subgroup G} (h : X ≤ Subgroup.normalizer (Z : Set G))
-    {x z : G} (hx : x ∈ X) (hz : z ∈ Z) : x * z * x⁻¹ ∈ Z :=
-  (Subgroup.mem_normalizer_iff.mp (h hx) z).mp hz
 
 theorem exists_centralizer_quotient {X N Z : Subgroup G}
     (hZ : X ≤ Subgroup.normalizer (Z : Set G)) (hN : X ≤ Subgroup.normalizer (N : Set G)) :

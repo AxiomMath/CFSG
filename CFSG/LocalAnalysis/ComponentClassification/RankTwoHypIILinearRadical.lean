@@ -5,6 +5,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.RankTwoHypIILinearRigid
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSLInnerInvolution
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneLinearField
 import CFSG.LocalAnalysis.ComponentInitial.LinearHigherConjAutInner
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -158,10 +162,6 @@ theorem add_smul_onesVec {u : Fin n → K} {c : K} (h : RadMem K N u c) (a : K) 
   obtain ⟨g, hg, hgN⟩ := h
   exact ⟨g, by rw [hg, radicalMatrix_add_smul_onesVec], hgN⟩
 
-omit [CharP K 2] in
-theorem vec_add_self [CharP K 2] (u : Fin n → K) : u + u = 0 :=
-  funext fun j => by rw [Pi.add_apply, CharTwo.add_self_eq_zero, Pi.zero_apply]
-
 variable [Finite K] (hev : Even n)
   (hN : ∀ g ∈ matrixIsometryGroup (1 : Matrix (Fin n) (Fin n) K), ∀ x ∈ N,
     conjAut n K g * x * (conjAut n K g)⁻¹ ∈ N)
@@ -182,7 +182,7 @@ theorem of_dotProduct_ne_zero {u z : Fin n → K} {c : K} (h : RadMem K N u c)
   have h1 : RadMem K N (u + z) c := (h.conj hN hw0).congr (by rw [hwu]) rfl
   have h2 := h.mul hev h1 hu (by rw [dotProduct_add, hu, hz, add_zero])
   refine h2.congr ?_ ?_
-  · rw [← add_assoc, vec_add_self, zero_add]
+  · rw [← add_assoc, lagVec_add_self, zero_add]
   · rw [CharTwo.add_self_eq_zero, zero_add, dotProduct_add, dotProduct_self_eq_sq, hu,
       zero_pow two_ne_zero, zero_add]
 
@@ -198,7 +198,7 @@ theorem smul {u z : Fin n → K} {c : K} (h : RadMem K N u c) (hu : onesVec ⬝�
   have h2 := h.of_dotProduct_ne_zero hev hN hu hz' (by rw [huz']; exact one_ne_zero)
   have h3 := h1.mul hev h2 hz hz'
   refine h3.congr ?_ ?_
-  · rw [← add_assoc, vec_add_self, zero_add]
+  · rw [← add_assoc, lagVec_add_self, zero_add]
   · rw [huz', huz, CharTwo.add_self_eq_zero, zero_add, dotProduct_add, hzz, zero_add,
       dotProduct_smul, dotProduct_comm z u, huz, smul_eq_mul, mul_one]
 
@@ -228,7 +228,7 @@ theorem exists_root (hn : 4 ≤ n) (hq : 4 ≤ Nat.card K ∨ 5 ≤ n) {u : Fin 
     obtain ⟨z, hz, hyz⟩ := exists_dotProduct_eq_one (by omega) hyd
     have h1 := hy.of_ne_zero hev hN hy0 hz hyz one_ne_zero
     have h2 := hy.mul hev h1 hy0 hy0
-    refine ⟨l + 1, fun h0 => hl (CharTwo.add_eq_zero.mp h0), h2.congr (vec_add_self y) ?_⟩
+    refine ⟨l + 1, fun h0 => hl (CharTwo.add_eq_zero.mp h0), h2.congr (lagVec_add_self y) ?_⟩
     rw [dotProduct_self_eq_sq, hy0, zero_pow two_ne_zero, add_zero]
   by_cases hc1 : c = 1
   · subst hc1
@@ -255,7 +255,7 @@ theorem exists_root (hn : 4 ≤ n) (hq : 4 ≤ Nat.card K ∨ 5 ≤ n) {u : Fin 
       have h2 := h.of_dotProduct_ne_zero hev hN hu hzy0 (by rw [huzy]; exact one_ne_zero)
       have h3 := h1.mul hev h2 hz hzy0
       have hzz : z ⬝ᵥ z = 0 := by rw [dotProduct_self_eq_sq, hz, zero_pow two_ne_zero]
-      have h4 : RadMem K N y 0 := h3.congr (by rw [← add_assoc, vec_add_self, zero_add]) (by
+      have h4 : RadMem K N y 0 := h3.congr (by rw [← add_assoc, lagVec_add_self, zero_add]) (by
         rw [huzy, huz, CharTwo.add_self_eq_zero, zero_add, dotProduct_add, hzz, hzy, add_zero])
       exact key y 0 h4 hy0 hyd zero_ne_one
   · exact key u c h hu hd hc1
@@ -272,12 +272,6 @@ theorem conjAut_mem_inner_of_det {g : GL (Fin n) K} (h : (g : Matrix (Fin n) (Fi
   refine ⟨proj n K g', ?_⟩
   rw [← conjAut_toGL]
   exact congrArg (conjAut n K) (Units.ext rfl)
-
-theorem conjAut_mem_inner_of_det_eq_pow {g : GL (Fin n) K} {t : Kˣ}
-    (h : (g : Matrix (Fin n) (Fin n) K).det = (t : K) ^ n) :
-    conjAut n K g ∈ (MulAut.conj : projectiveSL n K →* MulAut (projectiveSL n K)).range :=
-  CFSG.LocalAnalysis.ComponentInitial.LinearFlag.conjAut_mem_range_conj_of_det_eq_pow (Units.ext (by
-    rw [Matrix.GeneralLinearGroup.val_det_apply, Units.val_pow_eq_pow_val]; exact h))
 
 theorem conjAut_commutator_dualAut (g : GL (Fin n) K) :
     conjAut n K g * dualAut n K * (conjAut n K g)⁻¹ * (dualAut n K)⁻¹ =
@@ -337,30 +331,6 @@ theorem det_one_add_smul_vecMulVec (s : K) (u w : Fin n → K) :
       simp [vecMulVec_apply, mul_assoc],
     vecMulVec_eq Unit, det_one_add_replicateCol_mul_replicateRow, dotProduct_smul, smul_eq_mul]
 
-theorem three_eq_one_of_charTwo [CharP K 2] : (3 : K) = 1 := by
-  linear_combination (CharTwo.two_eq_zero : (2 : K) = 0)
-
-theorem four_eq_zero_of_charTwo [CharP K 2] : (4 : K) = 0 := by
-  linear_combination (2 : K) * (CharTwo.two_eq_zero : (2 : K) = 0)
-
-theorem eq_one_of_pow_four_eq_one [CharP K 2] {t : K} (h : t ^ 4 = 1) : t = 1 := by
-  have h1 : (t + 1) ^ 4 = 0 := by
-    linear_combination h + (2 * t ^ 3 + 3 * t ^ 2 + 2 * t + 1) * (CharTwo.two_eq_zero : (2 : K) = 0)
-  have h2 : t + 1 = 0 := pow_eq_zero_iff (by norm_num) |>.mp h1
-  rwa [CharTwo.add_eq_zero] at h2
-
-theorem exists_ne_zero_ne_one [Finite K] (hq : 4 ≤ Nat.card K) : ∃ t : K, t ≠ 0 ∧ t ≠ 1 := by
-  by_contra hcon
-  push Not at hcon
-  have hsurj : Function.Surjective (fun b : Bool => if b then (1 : K) else 0) := by
-    intro x
-    by_cases hx : x = 0
-    · exact ⟨false, by simp [hx]⟩
-    · exact ⟨true, by simp [hcon x hx]⟩
-  have := Nat.card_le_card_of_surjective _ hsurj
-  rw [Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at this
-  omega
-
 theorem false_of_root_four [Finite K] [CharP K 2] (hq : 4 ≤ Nat.card K)
     {E : Subgroup (MulAut (projectiveSL 4 K))} (hE : CFSG.Open.IsElemAbelian 2 E)
     (hδ : dualAut 4 K ∈ E) {μ : K} {g₀ : GL (Fin 4) K}
@@ -368,7 +338,7 @@ theorem false_of_root_four [Finite K] [CharP K 2] (hq : 4 ≤ Nat.card K)
     (hC : (MulAut.conj : projectiveSL 4 K →* MulAut (projectiveSL 4 K)).range ⊓
       centralizer {conjAut 4 K g₀} ≤ normalizer (E : Set (MulAut (projectiveSL 4 K)))) :
     False := by
-  obtain ⟨t, ht0, ht1⟩ := exists_ne_zero_ne_one hq
+  obtain ⟨t, ht0, ht1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hq
   set s : K := t ^ 4 + 1 with hs
   have hs0 : s ≠ 0 := fun h => ht1 (eq_one_of_pow_four_eq_one (CharTwo.add_eq_zero.mp h))
   set u : Fin 4 → K := ev K 1 + ev K 2 with hu
@@ -387,7 +357,7 @@ theorem false_of_root_four [Finite K] [CharP K 2] (hq : 4 ≤ Nat.card K)
   have hg2 : (g : Matrix (Fin 4) (Fin 4) K)ᵀ *ᵥ onesVec = onesVec := by
     rw [hgA, hA, one_add_smul_vecMulVec_transpose, one_add_smul_vecMulVec_mulVec]
     simp [hu, hw, ev, onesVec_apply, CharTwo.add_self_eq_zero]
-  have hgX := conjAut_mem_inner_of_det_eq_pow (g := g) (t := Units.mk0 t ht0)
+  have hgX := LieType.SeitzGeneration.sgo_conjAut_range (g := g) (μ := Units.mk0 t ht0)
     (by rw [hgA, hdet]; rfl)
   have hmem := commutator_mem hδ hg₀ hC hg1 hg2 hgX
   have hsq := hE.2 _ hmem
@@ -412,7 +382,7 @@ theorem false_of_root_four [Finite K] [CharP K 2] (hq : 4 ≤ Nat.card K)
     simp only [hu, hw, ev, dotProduct_add, dotProduct_smul, dotProduct_single]
     ext k
     fin_cases k <;> simp <;> ring_nf <;>
-      simp [CharTwo.two_eq_zero, three_eq_one_of_charTwo, four_eq_zero_of_charTwo]
+      simp [CharTwo.two_eq_zero, three_eq_one_of_charTwo, four_eq_zero]
   have h31 := congrFun (h3.symm.trans (by rw [hmat, hc1])) 1
   simp [hu, ev, Matrix.scalar_apply] at h31
   exact hs0 h31

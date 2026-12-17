@@ -15,15 +15,11 @@ open scoped commutatorElement
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
 
-theorem cP_one (P : GL (Fin 4) K) : cP P (1 : unitarySU p f K 4) = 1 := by
-  rw [cP, OneMemClass.coe_one, Units.val_one, Matrix.mul_one, ← Units.val_mul, inv_mul_cancel,
-    Units.val_one]
-
 include h in
 theorem isBD_of_mem_C (hp2 : p ≠ 2) (P : GL (Fin 4) K) {l : K} (hl0 : l ≠ 0) {A : GL (Fin 4) K}
     (hAP : (A : Matrix (Fin 4) (Fin 4) K) * P = P * X1 l) {g : unitarySU p f K 4}
     (hg : g ∈ (Subgroup.centralizer {A}).comap (unitarySU p f K 4).subtype) : IsBD (cP P g) :=
-  isBD_of_comm_X1 (two_ne_zero_of_odd h hp2) hl0 ((CSU.mem_C_iff P hAP g).1 hg)
+  isBD_of_comm_X1 (GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2) hl0 ((CSU.mem_C_iff P hAP g).1 hg)
 
 include h in
 theorem det_ul_eq_one (hp2 : p ≠ 2) (P : GL (Fin 4) K) {l : K} (hl0 : l ≠ 0) {A : GL (Fin 4) K}
@@ -39,12 +35,12 @@ theorem det_ul_eq_one (hp2 : p ≠ 2) (P : GL (Fin 4) K) {l : K} (hl0 : l ≠ 0)
       Matrix.det_mul]
   have hinv : ∀ g ∈ C, (ul (cP P g)).det * (ul (cP P g⁻¹)).det = 1 := by
     intro g hg
-    rw [← hmul g hg g⁻¹ (inv_mem hg), mul_inv_cancel, cP_one, ul_one, Matrix.det_one]
+    rw [← hmul g hg g⁻¹ (inv_mem hg), mul_inv_cancel, StabU.cP_one, ul_one, Matrix.det_one]
   let S : Subgroup (unitarySU p f K 4) :=
     { carrier := {g | g ∈ C ∧ (ul (cP P g)).det = 1}
       mul_mem' := fun {a b} ha hb => ⟨mul_mem ha.1 hb.1, by
         rw [hmul a ha.1 b hb.1, ha.2, hb.2, one_mul]⟩
-      one_mem' := ⟨one_mem _, by rw [cP_one, ul_one, Matrix.det_one]⟩
+      one_mem' := ⟨one_mem _, by rw [StabU.cP_one, ul_one, Matrix.det_one]⟩
       inv_mem' := fun {a} ha => ⟨inv_mem ha.1, by
         have := hinv a ha.1
         rwa [ha.2, one_mul] at this⟩ }
@@ -60,10 +56,6 @@ theorem det_ul_eq_one (hp2 : p ≠ 2) (P : GL (Fin 4) K) {l : K} (hl0 : l ≠ 0)
     have h2 := hinv y hy
     linear_combination (ul (cP P y)).det * (ul (cP P y⁻¹)).det * h1 + h2
   exact (hle hZ).2
-
-theorem ul_smul_one (c : K) : ul (c • (1 : Matrix (Fin 4) (Fin 4) K)) = c • 1 := by
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [ul]
 
 include h in
 theorem mul_self_eq_neg_one_U (hp2 : p ≠ 2) (P : GL (Fin 4) K)
@@ -102,7 +94,7 @@ theorem mul_self_eq_neg_one_U (hp2 : p ≠ 2) (P : GL (Fin 4) K)
   all_goals apply hZ1
   all_goals rw [QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
   · have hM := eq_one_of_ul_eq_one h hBD hU h1
-    have : Z = 1 := eq_of_cP_eq P (by rw [hM, cP_one])
+    have : Z = 1 := eq_of_cP_eq P (by rw [hM, StabU.cP_one])
     rw [this]
     exact one_mem _
   · have hBD' : IsBD (-cP P Z) := by

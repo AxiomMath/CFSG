@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitarySixFieldTwoAutModel
+import CFSG.Mathlib.Algebra.Field.Defs
 
 public section
 
@@ -27,12 +28,8 @@ theorem nMat_apply_inl_inr (B : Matrix (Fin 3) (Fin 3) F) (i j : Fin 3) :
     nMat B (sixEquiv (Sum.inl i)) (sixEquiv (Sum.inr j)) = B i j := by
   simp [nMat, reindex_apply]
 
-theorem omega_ne_zero {ω : F} (hω : ω ^ 2 + ω + 1 = 0) : ω ≠ 0 := by
-  rintro rfl
-  simp at hω
-
 include h in
 theorem omega_pow_three {ω : F} (hω : ω ^ 2 + ω + 1 = 0) : ω ^ 3 = 1 :=
-  pow_three_eq_one h (omega_ne_zero hω)
+  GLTheoremA.HDescUniRes.u6cPow3 h (root_ne_zero hω)
 
 end CFSG.LocalAnalysis.ComponentInitial.UnitarySixFieldTwoAut

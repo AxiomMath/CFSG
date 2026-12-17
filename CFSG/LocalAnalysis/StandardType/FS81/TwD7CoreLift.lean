@@ -2,7 +2,6 @@ module
 
 public import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
 public import CFSG.GroupTheory.SupCommute
-public import CFSG.Mathlib.GroupTheory.FiniteCentralizerImage
 public import CFSG.Mathlib.GroupTheory.SectionImage
 public import CFSG.LieType.Simplicity.Exceptional
 public import CFSG.LieType.Chevalley.AdjointCenter
@@ -14,6 +13,7 @@ public import CFSG.GH74.GLS.Stage2.Local.P34Main
 public import CFSG.GH74.GLS.Stage2.Local.P34S5A
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87CoatomAbs
 public import CFSG.GH74.GLS.Stage2.Signalizer.Odd87GenCell
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public noncomputable section
 
@@ -230,7 +230,7 @@ theorem exists_attached_e7_of_core_quotient
   have hJderived : J = ⁅H ⊓ centralizer (R.map H.subtype : Set G),
       H ⊓ centralizer (R.map H.subtype : Set G)⁆ := by
     dsimp only [J]
-    rw [hσD, Subgroup.map_commutator, CFSG.GroupTheory.map_centralizer_subtype]
+    rw [hσD, Subgroup.map_commutator, map_subtype_centralizer_eq_inf]
   exact ⟨J, hJH, heJ, hAdapt, hMglobal, hJderived, η, hη⟩
 
 end CFSG.StandardType.FrameRoute.FS81

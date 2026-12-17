@@ -29,7 +29,7 @@ theorem exists_fixed_subfield (σ : F ≃+* F) (hσ : orderOf σ = 2) :
     rw [h, orderOf_one] at hσ
     norm_num at hσ
   let σA : F ≃ₐ[ZMod (ringChar F)] F :=
-    AlgEquiv.ofRingEquiv (f := σ) (fun x => by
+    AlgEquiv.ofCommutes (e := σ) (fun x => by
       have h : (σ.toRingHom.comp (algebraMap (ZMod (ringChar F)) F) :
           ZMod (ringChar F) →+* F) = algebraMap (ZMod (ringChar F)) F := RingHom.ext_zmod _ _
       exact DFunLike.congr_fun h x)
@@ -81,9 +81,7 @@ theorem exists_fixed_subfield (σ : F ≃+* F) (hσ : orderOf σ = 2) :
     rw [hfinrank] at this
     exact this
   · intro c hc
-    let σF : F ≃ₐ[K] F := {
-      toRingEquiv := σ
-      commutes' := fun x => (hmem x).mp x.property }
+    let σF : F ≃ₐ[K] F := AlgEquiv.ofCommutes σ fun x => (hmem x).mp x.property
     have hσF1 : σF ≠ 1 := by
       intro h
       apply hσ1

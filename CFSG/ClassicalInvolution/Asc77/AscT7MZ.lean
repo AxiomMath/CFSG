@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.Asc77.AscT7MY
 import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterU4Model
 public import CFSG.ClassicalInvolution.Asc77.AscT7JSq
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterGen
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -32,7 +35,7 @@ theorem alphaOf_klein_frameU (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) (hq 
   have hθ'ι' : ∀ x, θ' (ι' x) = MulAut.conj x := by
     intro x
     have h1 : θ' (ι' x) = σ⁻¹ * θ (ι (σ x)) * σ⁻¹⁻¹ := rfl
-    rw [h1, hι, mulAut_conj_conj]
+    rw [h1, hι, mul_conj_mul_inv]
     congr 1
     show σ⁻¹ (σ x) = x
     simp
@@ -63,7 +66,7 @@ theorem twinSqAlpha_psu4 (hp2 : p ≠ 2) (hq5 : 5 ≤ p ^ e)
   have hf : 1 ≤ e := hadm.2.1
   have : NeZero (2 * e) := ⟨by omega⟩
   have hK : Nat.card (GaloisField p (2 * e)) = (p ^ e) ^ 2 :=
-    CFSG.ClassicalInvolution.ModelFacts.UnitaryAut.card_galoisField_two_mul_eq hq5
+    card_K hq5
   obtain ⟨φK, hφK⟩ := CFSG.ClassicalInvolution.RouteD.psu_model_equiv hp2 hadm
   have : Group.IsPerfect (modelUniv .PSU 4 p e Fact.out).K :=
     Group.isPerfect_def.2
@@ -77,7 +80,7 @@ theorem twinSqAlpha_psu4 (hp2 : p ≠ 2) (hq5 : 5 ≤ p ^ e)
     rw [MonoidHom.mem_ker]
     show (QuotientGroup.mk (φK x) : Su (GaloisField p (2 * e)) p e 4 ⧸ _) = 1 ↔ _
     rw [QuotientGroup.eq_one_iff]
-    exact CFSG.ClassicalInvolution.ModelFacts.Orth15.mulEquiv_mem_center_iff φK x
+    exact mem_center_mulEquiv_iff φK x
   have hπ : Function.Surjective π := (QuotientGroup.mk'_surjective _).comp φK.surjective
   intro H _ _ ψ R R' x x' hpair k hkR hkk v hvR hvR' hvv
   have hc : x' * x⁻¹ ∈ Subgroup.center (modelUniv .PSU 4 p e Fact.out).K := by
@@ -115,7 +118,7 @@ theorem twinSqAlpha_psu4 (hp2 : p ≠ 2) (hq5 : 5 ≤ p ^ e)
   have hne' : R.map φK.toMonoidHom ≠ R'.map φK.toMonoidHom := fun h =>
     hpair.ne (Subgroup.map_injective φK.injective h)
   have hc' : φK x' * (φK x)⁻¹ ∈ Subgroup.center (Su (GaloisField p (2 * e)) p e 4) := by
-    have := (CFSG.ClassicalInvolution.ModelFacts.Orth15.mulEquiv_mem_center_iff φK
+    have := (mem_center_mulEquiv_iff φK
       (x' * x⁻¹)).mpr hc
     rwa [map_mul, map_inv] at this
   obtain ⟨Γ, hΓ1, hΓ2⟩ := ModelFacts.Orth15.SqU4.exists_Gamma_U hK hp2 hq5

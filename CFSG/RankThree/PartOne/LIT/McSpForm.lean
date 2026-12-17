@@ -118,7 +118,7 @@ private theorem PlaneForms.form_mu_mul_lam_eq (hP : PlaneForms ωU ωL U L) (hua
     have n3 : ωU c x = -ωU x c := (hP.altU.neg_eq x c).symm
     have n4 : ωU y c = -ωU c y := (hP.altU.neg_eq c y).symm
     have n5 : ωL y c = 0 := hP.vanishL_right y c hcU
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     rw [hτinv x, map_sub, map_smul, N₂.shape x, N₂.shape c, n1, n2, n3, n4, n5, smul_eq_mul]
     ring
   rw [e3, neg_eq_zero] at e2

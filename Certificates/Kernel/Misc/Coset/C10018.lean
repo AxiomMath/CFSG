@@ -4,7 +4,6 @@ public import CFSG.LieType.Multipliers.U62SylowInputs
 public import CFSG.LieType.Multipliers.ProductKernel
 public import CFSG.Certificates.WordSubgroupRel
 public import CFSG.Certificates.Kernel.Misc.Coset.PG
-public import CFSG.Certificates.Kernel.Misc.Coset.MemSound
 public import Certificates.Kernel.Misc.Coset.XU62S81
 public import Certificates.Kernel.Misc.Coset.XU62SR
 import CFSG.Certificates.Kernel.Common.Harness
@@ -16,6 +15,8 @@ public import CFSG.Fischer.T46Simple
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.Open.Defs
+import CFSG.Certificates.Kernel.Misc.Coset.MemProved
+public import CFSG.Certificates.Kernel.Misc.Coset.MemDefs
 
 public section
 
@@ -29,7 +30,7 @@ set_option maxRecDepth 100000
 theorem t81 : sylowRels.map encW = CFSG.KBRoute.XU62S81.rels := by decide +kernel
 
 theorem sylow_card_le : Finite (PG 2 sylowRels) ∧ Nat.card (PG 2 sylowRels) ≤ 81 := by
-  have h := XU62S81.t1
+  have h := CFSG.KBRoute.XU62S81.t1
   unfold CFSG.KBRoute.XU62S81.T1.ok at h
   exact card_le_of_tableOk sylowRels t81 h (by norm_num) CFSG.KBRoute.XU62S81.top rfl
 
@@ -56,7 +57,7 @@ theorem walk3 : Mem.memOK CFSG.KBData.XU62SR_T1v.F 1791081
 
 theorem relations : ∀ u ∈ sylowRels.map (substWord sylowWordsAB),
     PresentedGroup.mk {r : FreeGroup (Fin 2) | r ∈ coverAB.map FreeGroup.mk} (FreeGroup.mk u) = 1 := by
-  have h := XU62SR.t1
+  have h := CFSG.KBRoute.XU62SR.t1
   unfold CFSG.KBRoute.XU62SR.T1.ok at h
   intro u hu
   obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hu
@@ -73,7 +74,7 @@ theorem relations : ∀ u ∈ sylowRels.map (substWord sylowWordsAB),
     · exact ⟨_, walk2⟩
     · exact ⟨_, walk3⟩
   obtain ⟨refs, hw⟩ := hex
-  have hm := Mem.memOK_sound (pgGen coverAB) (sword_rels coverAB tSR) h (by norm_num)
+  have hm := Mem.memOK_sound_proved (pgGen coverAB) (sword_rels coverAB tSR) h (by norm_num)
     CFSG.KBRoute.XU62SR.top (u := encW (sylowRels.map (substWord sylowWordsAB))[k]) (by
       intro l hl
       obtain ⟨x, -, rfl⟩ := List.mem_map.1 hl

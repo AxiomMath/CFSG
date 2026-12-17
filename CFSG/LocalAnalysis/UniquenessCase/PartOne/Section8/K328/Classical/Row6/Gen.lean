@@ -13,17 +13,6 @@ open CFSG.ClassicalGroups.Unitary
 open CFSG.LieType.BorelTits
 open CFSG.LieType.Universal.Unitary (SUid SUid_eq_statedSU)
 
-private theorem k328r6g_conjTr_diagonal {K : Type} [Field K] {σ : K ≃+* K} {n : ℕ}
-    (d : Fin n → K) :
-    CFSG.LieType.Universal.Unitary.conjTr σ (Matrix.diagonal d) =
-      Matrix.diagonal (fun i => σ (d i)) := by
-  ext i j
-  rw [CFSG.LieType.Universal.Unitary.conjTr, Matrix.transpose_apply, Matrix.map_apply,
-    Matrix.diagonal_apply, Matrix.diagonal_apply]
-  by_cases h : i = j
-  · subst h; simp
-  · rw [ite_eq_right (Ne.symm h), map_zero, ite_eq_right h]
-
 private theorem k328r6g_mem_SUid_of_diagonal {K : Type} [Field K] {σ : K ≃+* K} {n : ℕ}
     (d : Fin n → K) (hdet : ∏ i, d i = 1) (hnorm : ∀ i, σ (d i) * d i = 1)
     (z : GL (Fin n) K) (hz : (z : Matrix (Fin n) (Fin n) K) = Matrix.diagonal d) :

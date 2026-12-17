@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafInputs
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafBasic
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -20,7 +23,7 @@ theorem V2Le.mul {a b a' b' : ℕ} (h : V2Le a a') (h' : V2Le b b') : V2Le (a * 
   obtain ⟨hb, hb', hle'⟩ := h'
   refine ⟨mul_ne_zero ha hb, mul_ne_zero ha' hb', ?_⟩
   rw [Nat.factorization_mul ha hb, Nat.factorization_mul ha' hb']
-  simp only [Finsupp.add_apply]
+  simp only [add_apply]
   omega
 
 theorem V2Le.one : V2Le 1 1 := ⟨one_ne_zero, one_ne_zero, le_rfl⟩
@@ -37,24 +40,10 @@ theorem V2Le.prod {ι : Type*} {s : Finset ι} {f g : ι → ℕ} (h : ∀ i ∈
 
 theorem V2Le.rfl' {a : ℕ} (ha : a ≠ 0) : V2Le a a := ⟨ha, ha, le_rfl⟩
 
-theorem factorization_two_of_odd {a : ℕ} (ha : Odd a) : a.factorization 2 = 0 := by
-  apply Nat.factorization_eq_zero_of_not_dvd
-  rw [← even_iff_two_dvd]
-  exact Nat.not_even_iff_odd.mpr ha
-
 theorem V2Le.of_odd {a b : ℕ} (ha : Odd a) (hb : Odd b) : V2Le a b := by
   refine ⟨ha.pos.ne', hb.pos.ne', ?_⟩
   rw [factorization_two_of_odd ha]
   exact Nat.zero_le _
-
-theorem odd_geomSum {y p : ℕ} (hy : Odd y) (hp : Odd p) : Odd (∑ k ∈ Finset.range p, y ^ k) := by
-  rw [Finset.odd_sum_iff_odd_card_odd]
-  have : (Finset.range p).filter (fun k => Odd (y ^ k)) = Finset.range p := by
-    apply Finset.filter_true_of_mem
-    intro k _
-    exact hy.pow
-  rw [this, Finset.card_range]
-  exact hp
 
 theorem factorization_two_pow_sub_one {y p : ℕ} (hy : Odd y) (hy3 : 3 ≤ y) (hp : Odd p) :
     (y ^ p - 1).factorization 2 = (y - 1).factorization 2 := by
@@ -68,11 +57,6 @@ theorem factorization_two_pow_sub_one {y p : ℕ} (hy : Odd y) (hy3 : 3 ≤ y) (
   have hy1 : y - 1 ≠ 0 := by omega
   rw [← hmul, Nat.factorization_mul hy1 hS.pos.ne']
   simp [factorization_two_of_odd hS]
-
-theorem three_le_pow {y p : ℕ} (hy3 : 3 ≤ y) (hp : 1 ≤ p) : 3 ≤ y ^ p :=
-  calc 3 ≤ y := hy3
-    _ = y ^ 1 := (pow_one y).symm
-    _ ≤ y ^ p := Nat.pow_le_pow_right (by omega) hp
 
 theorem factorization_two_pow_add_one {y p : ℕ} (hy : Odd y) (hy3 : 3 ≤ y) (hp : Odd p) :
     (y ^ p + 1).factorization 2 = (y + 1).factorization 2 := by
@@ -95,7 +79,7 @@ theorem factorization_two_pow_add_one {y p : ℕ} (hy : Odd y) (hy3 : 3 ≤ y) (
   have n4 : y + 1 ≠ 0 := by omega
   have f1 := congrArg (fun m => m.factorization 2) h1
   have f2 := congrArg (fun m => m.factorization 2) h2
-  simp only [Nat.factorization_mul n1 n2, Nat.factorization_mul n3 n4, Finsupp.add_apply] at f1 f2
+  simp only [Nat.factorization_mul n1 n2, Nat.factorization_mul n3 n4, add_apply] at f1 f2
   omega
 
 variable {x p : ℕ}

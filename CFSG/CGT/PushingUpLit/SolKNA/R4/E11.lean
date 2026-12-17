@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.SolKNA.R4.C8
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -131,7 +132,7 @@ theorem mem_W_of_comm_U (hB : TightBPrimeBot K S W L) {a : G} (haS : a ∈ (S : 
     a ∈ W := by
   have haV := hd.comm_V_of_comm_U haS hat haU
   have haW : a ∈ Subgroup.centralizer (W : Set G) := by
-    have h := S1911.mem_centralizer_sup_of (H₁ := K ⊓ W) (H₂ := V)
+    have h := mem_centralizer_sup (Z := K ⊓ W) (Z' := V)
       (Subgroup.mem_centralizer_iff.mpr fun u hu => (haU u hu).symm)
       (Subgroup.mem_centralizer_iff.mpr fun v hv => (haV v hv).symm)
     rwa [← hd.sup_eq_inf_sup] at h

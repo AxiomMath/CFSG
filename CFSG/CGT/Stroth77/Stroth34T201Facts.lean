@@ -139,7 +139,7 @@ theorem P0_vec (a b c : ℤ) :
     P0 m (Torus.ofInt _ ![a, b, c]) = Torus.ofInt _ ![a - c, -c, b - c] := by
   have h := matAct_ofInt (k := (StrothTypeIndex.t201 m).k) Type200.ρM (Type200.compat_rho m)
     ![a, b, c]
-  rw [Type200.ρM_mulVec] at h
+  rw [type200_rhoM_mulVec] at h
   exact h
 
 theorem t200_rho_triv_on (ruv rt : Torus (StrothTypeIndex.t201 m).k)

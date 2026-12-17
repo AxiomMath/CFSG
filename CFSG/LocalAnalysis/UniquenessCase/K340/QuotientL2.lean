@@ -6,7 +6,6 @@ public import CFSG.Open.LocalVocabulary
 import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213Typ
 import CFSG.Quasithin.Vol2.Ch11SecE3LieSL2
 public import CFSG.CGT.Timmesfeld75.Statements
-public import CFSG.Foundations
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LocalAnalysis.ComponentClassification.DisjointSolvableKernels
 public import CFSG.LocalAnalysis.ComponentClassification.LBalanceComponentLifts
@@ -23,7 +22,6 @@ public import CFSG.RankThree.PartOne.S12.InputsBase
 import CFSG.CGT.Timmesfeld75.L2Pair
 import CFSG.CGT.Timmesfeld75.ListWCBasic
 import CFSG.Certificates.Kernel.LocalCompTits.Span
-import CFSG.ClassicalGroups
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBAlternatingSymmetric
 import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHeldSmallCorePrimeCore
 import CFSG.LocalAnalysis.ComponentInitial.OrthogonalFamilyLemmasFive
@@ -42,7 +40,6 @@ import CFSG.LocalAnalysis.RankThreeEvenClassification.SignalizerRestrictionCompl
 import CFSG.LocalAnalysis.ShultStronglyClosedTI.SuzukiModelPointStructure
 import CFSG.Quasithin.Background.A3Structure318Red
 import CFSG.Quasithin.Background.A3Structure36A
-import CFSG.Quasithin.Background.A3Structure36BBase
 import CFSG.Quasithin.Background.A3Structure36BPrimeDataBase
 import CFSG.Quasithin.Background.A3Structure36Base
 import CFSG.Quasithin.Background.B1More13A
@@ -63,11 +60,11 @@ import CFSG.StronglyEmbedded.ParityCriterion
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.IV.theorem_3_3
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CPrime
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralAut
-import CFSG.Walter.J1
 import Certificates.Data.CFSGNative.MonsterB.Rep4371Model
 import Certificates.Kernel.J4Count.FixCE
-import Certificates.Kernel.J4Count.FixCPairBase1
-import Certificates.Kernel.J4Count.KFactsBase
+import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+import CFSG.ClassicalGroups.Symplectic.Perfect
 
 public section
 

@@ -277,7 +277,7 @@ theorem Qθ_le_of_Melement (hHG : H ≤ adjointGroup Tag.E8 K)
   obtain ⟨qS, hqS, hκS⟩ : ∃ qS : ModGL Tag.E8 K, qS ∈ Qθ TwClass.e8Ten.tag K ∧
       CoordsAux.κ D qS =
         fun β => if β ∈ CoordsAux.Bset TwClass.e8Ten then CoordsAux.κ D q β else 0 :=
-    CoordsAux.exists_lift D hw hε' (TwCoordsAux.isSig_pB TwClass.e8Ten D hsig)
+    CoordsAux.exists_lift D hw hε' (CoordsAux.isSig_pB TwClass.e8Ten D hsig)
   obtain ⟨qM, hqM, hκM⟩ : ∃ qM : ModGL Tag.E8 K, qM ∈ Qθ TwClass.e8Ten.tag K ∧
       CoordsAux.κ D qM =
         fun β => if β ∈ CoordsAux.Bset TwClass.e8Ten then 0 else CoordsAux.κ D q β :=

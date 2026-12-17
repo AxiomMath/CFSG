@@ -22,7 +22,7 @@ theorem inter_conj_eq_Z (a : ↥(HH T)) (haV : (a : G) ∈ V) (haC : (a : G) ∉
     (hkN : k ∉ Subgroup.normalizer (V : Set G)) :
     V ⊓ conjSubgroup V k = quasithinOmegaOneCenter T := by
   obtain ⟨hτ, hNa⟩ := P.swap_norm a haV haC
-  have hτ2 : (P.ψ a).support.card = 2 := Equiv.Perm.card_support_eq_two.mpr hτ
+  have hτ2 : (P.ψ a).supportFinset.card = 2 := Equiv.Perm.card_supportFinset_eq_two.mpr hτ
   have hk' : P.ψ ⟨k, hkH⟩ * P.ψ a ≠ P.ψ a * P.ψ ⟨k, hkH⟩ := fun hc =>
     hkN ((hNa ⟨k, hkH⟩).mpr hc)
   rcases perm3_coset_cover _ _ (P.ψ ⟨k, hkH⟩) hτ2 hg with h1 | h2 | h3
@@ -53,7 +53,7 @@ theorem V1_inf_conj (a : ↥(HH T)) (haV : (a : G) ∈ V) (haC : (a : G) ∉ CHU
     (hg : P.ψ ⟨g, hk.g_mem⟩ * P.ψ a ≠ P.ψ a * P.ψ ⟨g, hk.g_mem⟩) :
     conjSubgroup V g ⊓ conjSubgroup V ((g : G) * (a : G)) = quasithinOmegaOneCenter T := by
   obtain ⟨hτ, hNa⟩ := P.swap_norm a haV haC
-  have hτ2 : (P.ψ a).support.card = 2 := Equiv.Perm.card_support_eq_two.mpr hτ
+  have hτ2 : (P.ψ a).supportFinset.card = 2 := Equiv.Perm.card_supportFinset_eq_two.mpr hτ
   have hkH : (g : G) * (a : G) * (g : G)⁻¹ ∈ HH T :=
     (HH T).mul_mem ((HH T).mul_mem hk.g_mem a.2) ((HH T).inv_mem hk.g_mem)
   have hkN : (g : G) * (a : G) * (g : G)⁻¹ ∉ Subgroup.normalizer (V : Set G) := by
@@ -81,7 +81,7 @@ theorem comm_a_mem_V0 (a : ↥(HH T)) (haV : (a : G) ∈ V) (haC : (a : G) ∉ C
   have huH : u ∈ HH T := V_le_HH h hZ huV
   have hwVg : w ∈ conjSubgroup V g := (Subgroup.mem_inf.mp hw).1
   have hau : (a : G) * u * (a : G)⁻¹ = u := by
-    have := B2F.isElemAbelian_comm h.toHyp611.isElemAbelian haV huV
+    have := LocalAnalysis.RankThreeTheoremC.parity_comm h.toHyp611.isElemAbelian haV huV
     rw [this]
     group
   have hy : (a : G) * w * (a : G)⁻¹ * w⁻¹ ∈ quasithinOmegaOneCenter T := by

@@ -13,14 +13,10 @@ open CFSG
 
 variable {X : Type*} [Group X] [Finite X]
 
-omit [Finite X] in
-theorem le_oddCore {N : Subgroup X} (hN : N.Normal) (hodd : Odd (Nat.card N)) : N ≤ oddCore X :=
-  le_sSup ⟨hN, hodd⟩
-
 theorem pCore_eq_bot_of_oddCore {q : ℕ} [Fact q.Prime] (hq2 : q ≠ 2) (hO : oddCore X = ⊥) :
     pCore q X = ⊥ := by
   have : (pCore q X).Normal := pCore_normal
-  refine le_bot_iff.mp (hO ▸ le_oddCore this ?_)
+  refine le_bot_iff.mp (hO ▸ ComponentClassification.UnbalancedCatalog.EvenCatalog.le_oddCore_of_normal this ?_)
   obtain ⟨k, hk⟩ := (pCore_isPGroup : IsPGroup q (pCore q X)).exists_card_eq
   rw [hk]
   exact Odd.pow ((Fact.out : q.Prime).odd_of_ne_two hq2)

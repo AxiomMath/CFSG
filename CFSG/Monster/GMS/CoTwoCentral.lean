@@ -3,6 +3,7 @@ module
 public import CFSG.Monster.GMS.CoTwoFacts
 public import CFSG.Monster.GMS.CoTwoLemma
 public import CFSG.Monster.GMS.Leech.Data
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 

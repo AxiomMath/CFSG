@@ -162,14 +162,10 @@ theorem eq_one_of_commute_swap {n : ℕ} (hn : n ≤ 6) {c σ : Equiv.Perm (Fin 
 
 variable {G : Type} [Group G]
 
-theorem card_eq_quot_mul_pCore (J : Subgroup G) :
-    Nat.card ↥J = Nat.card (↥J ⧸ CFSG.pCore 2 ↥J) * Nat.card ↥(CFSG.pCore 2 ↥J) :=
-  Subgroup.card_eq_card_quotient_mul_card_subgroup _
-
 theorem not_five_dvd_card_pCore [Finite G] (J : Subgroup G) :
     ¬ 5 ∣ Nat.card ↥(CFSG.pCore 2 ↥J) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨k, hk⟩ := (isPGroup_pCore J).exists_card_eq
+  obtain ⟨k, hk⟩ := (MS93.isPGroup_pCore_two J).exists_card_eq
   rw [hk]
   intro h
   have h5 : 5 ∣ 2 := Nat.prime_five.dvd_of_dvd_pow h

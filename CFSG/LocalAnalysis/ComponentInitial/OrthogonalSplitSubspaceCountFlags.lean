@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplitFlagTransitivity
+import CFSG.Mathlib.LinearAlgebra.FiniteDimensional.Defs
 
 public section
 
@@ -12,21 +13,6 @@ variable {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
 
 @[expose] def extensionsIn (W : Submodule K V) (S : Set V) : Set (Submodule K V) :=
   {W' | W ≤ W' ∧ finrank K W' = finrank K W + 1 ∧ ∀ x ∈ W', x ∉ W → x ∈ S}
-
-theorem finrank_sup_span_singleton [FiniteDimensional K V] {W : Submodule K V} {x : V}
-    (hx : x ∉ W) : finrank K (W ⊔ K ∙ x : Submodule K V) = finrank K W + 1 := by
-  have hx0 : x ≠ 0 := fun h => hx (h ▸ W.zero_mem)
-  have hinf : W ⊓ K ∙ x = ⊥ := by
-    rw [eq_bot_iff]
-    rintro y ⟨hyW, hyx⟩
-    obtain ⟨c, rfl⟩ := mem_span_singleton.1 hyx
-    by_cases hc : c = 0
-    · rw [hc, zero_smul]
-      exact zero_mem _
-    · exact absurd (by simpa [smul_smul, inv_mul_cancel₀ hc] using W.smul_mem c⁻¹ hyW) hx
-  have h := finrank_sup_add_finrank_inf_eq W (K ∙ x)
-  rw [hinf, finrank_bot, add_zero, finrank_span_singleton hx0] at h
-  exact h
 
 theorem card_mem_not_mem [Finite K] [FiniteDimensional K V] {W W' : Submodule K V}
     (hWW' : W ≤ W') :
@@ -49,7 +35,7 @@ theorem card_vectors_eq_mul_card_extensions [Finite K] [FiniteDimensional K V]
   let _ := Fintype.ofFinite V
   let _ := Fintype.ofFinite (Submodule K V)
   let φ : S → extensionsIn W S := fun x => ⟨W ⊔ K ∙ (x : V), le_sup_left,
-    finrank_sup_span_singleton (hSW x x.2), fun y hy hyW => by
+    finrank_sup_span_of_not_mem (hSW x x.2), fun y hy hyW => by
       obtain ⟨w, hw, z, hz, rfl⟩ := mem_sup.1 hy
       obtain ⟨c, rfl⟩ := mem_span_singleton.1 hz
       have hc : c ≠ 0 := by
@@ -68,10 +54,10 @@ theorem card_vectors_eq_mul_card_extensions [Finite K] [FiniteDimensional K V]
         left_inv := fun x => rfl
         right_inv := fun y => rfl }
     · have h : W ⊔ K ∙ ((x.1 : S) : V) = (W' : Submodule K V) := congrArg Subtype.val x.2
-      exact h ▸ mem_sup_right (mem_span_singleton_self _)
+      exact h ▸ Submodule.mem_sup_right (mem_span_singleton_self _)
     · apply Subtype.ext
       exact eq_of_le_of_finrank_eq (sup_le W'.2.1 ((span_singleton_le_iff_mem _ _).2 y.2.1))
-        (by rw [finrank_sup_span_singleton y.2.2, W'.2.2.1])
+        (by rw [finrank_sup_span_of_not_mem y.2.2, W'.2.2.1])
   have hsig := Nat.card_congr (Equiv.sigmaFiberEquiv φ)
   rw [Nat.card_sigma] at hsig
   rw [← hsig, Finset.sum_congr rfl fun W' _ => hfib W', Finset.sum_const, Finset.card_univ,
@@ -236,3 +222,50 @@ theorem card_flagsWith_le [Finite K] [FiniteDimensional K V] (X : Submodule K V)
   exact h'
 
 end CFSG.LocalAnalysis.ComponentInitial.OrthogonalSplit
+
+end
+
+namespace CFSG.StandardType.ClassicalPosition
+
+public lemma fepome_selfDual_blockMatrixIso_of_basis (K : Type) [Field K] (W : Type)
+    [AddCommGroup W] [Module K W] [FiniteDimensional K W] (m' : ℕ) (Φ : W ≃ₗ[K] (Fin m' → K))
+    (bW : Module.Basis (Fin m') K W) (hbW : ∀ i : Fin m', bW i = Φ.symm (Pi.single i 1)) :
+    ∃ ψ : (W ≃ₗ[K] W) ≃* Matrix.GeneralLinearGroup (Fin m') K,
+      ∀ (e : W ≃ₗ[K] W) (i : Fin m'),
+        Matrix.mulVec ((ψ e : GL (Fin m') K) : Matrix (Fin m') (Fin m') K) (Pi.single i 1) =
+          Φ (e (Φ.symm (Pi.single i 1))) := by
+  let ψ : (W ≃ₗ[K] W) ≃* Matrix.GeneralLinearGroup (Fin m') K :=
+    ((LinearMap.GeneralLinearGroup.generalLinearEquiv K W).symm).trans
+      ((Matrix.GeneralLinearGroup.toLin' bW).symm)
+  refine ⟨ψ, ?_⟩
+  intro e i
+  have htoLin : (Matrix.GeneralLinearGroup.toLin' bW) (ψ e) =
+      (LinearMap.GeneralLinearGroup.generalLinearEquiv K W).symm e := by
+    simp only [ψ, MulEquiv.trans_apply, MulEquiv.apply_symm_apply]
+  have hcoe : ((LinearMap.GeneralLinearGroup.generalLinearEquiv K W).symm e :
+      LinearMap.GeneralLinearGroup K W).toLinearEquiv = e := by
+    change (LinearMap.GeneralLinearGroup.generalLinearEquiv K W)
+      ((LinearMap.GeneralLinearGroup.generalLinearEquiv K W).symm e) = e
+    exact MulEquiv.apply_symm_apply _ _
+  have happ := Matrix.GeneralLinearGroup.toLin'_apply bW (ψ e) (bW i)
+  rw [htoLin, hcoe] at happ
+  rw [Module.Basis.repr_self bW i, hbW i] at happ
+  rw [happ, fepome_selfDual_blockBasis_linearCombination K W m' Φ bW hbW]
+  have harg : (⇑((fun₀ | i => (1 : K)) : Fin m' →₀ K) : Fin m' → K) = Pi.single i 1 :=
+    Finsupp.coe_single i 1
+  rw [harg]
+
+end CFSG.StandardType.ClassicalPosition
+
+namespace CFSG.StandardType.ClassicalPosition
+
+public lemma fepome_selfDual_blockMatrixIso (K : Type) [Field K] (W : Type) [AddCommGroup W]
+    [Module K W] [FiniteDimensional K W] (m' : ℕ) (Φ : W ≃ₗ[K] (Fin m' → K)) :
+    ∃ ψ : (W ≃ₗ[K] W) ≃* Matrix.GeneralLinearGroup (Fin m') K,
+      ∀ (e : W ≃ₗ[K] W) (i : Fin m'),
+        Matrix.mulVec ((ψ e : GL (Fin m') K) : Matrix (Fin m') (Fin m') K) (Pi.single i 1) = Φ (e
+            (Φ.symm (Pi.single i 1))) := by
+  obtain ⟨bW, hbW⟩ := fepome_selfDual_blockBasis K W m' Φ
+  exact fepome_selfDual_blockMatrixIso_of_basis K W m' Φ bW hbW
+
+end CFSG.StandardType.ClassicalPosition

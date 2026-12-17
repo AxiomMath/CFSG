@@ -199,7 +199,7 @@ theorem exists_fixed_four_group_projectiveSL [Finite K] {p f : ℕ} (hp : p.Prim
   classical
   have hodd : Odd (Nat.card K) := by rw [hK]; exact (hp.odd_of_ne_two hp2).pow
   have hK2 : ringChar K ≠ 2 :=
-    CFSG.ComponentClassification.CatalogueBHigherLinearInner.ringChar_ne_two_of_odd_card K hodd
+    ClassicalInvolution.QuaternionStructure.ringChar_ne_two_of_odd_natCard K hodd
   obtain ⟨V₀, hV₀ab, hV₀card, hV₀f, hV₀d⟩ := exists_sign_four_group (K := K) hK2 hn
   have hconj : ∀ (H : GL (Fin n) K) (γ : MulAut (projectiveSL n K)), (∀ v ∈ V₀, γ v = v) →
       β = conjAut n K H * γ * (conjAut n K H)⁻¹ →

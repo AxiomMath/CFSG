@@ -141,7 +141,7 @@ theorem commute_of_conj_entrywise_eq [IsAlgClosed L] (σ' : L →+* L) {t' t₁ 
           (t' * canonicalRep (coxeterSystem τ) L σ)⁻¹ =
         t₁ * canonicalRep (coxeterSystem τ) L ω) :
     σ * ω = ω * σ := by
-  rw [map_mul, W2.E8Lift.units_map_entrywiseHom_canonicalRep] at h
+  rw [map_mul, RankThree.PartOne.KE.frobenius_canonicalRep] at h
   have hΦt := units_map_entrywiseHom_mem_torusGroup σ' ht₁
   obtain ⟨s, hs, hsinv⟩ := E6ThreeInner.exists_torus_mul_canonicalRep_inv ht' σ
   obtain ⟨s₁, hs₁, h1⟩ := E6ThreeInner.exists_torus_mul_canonicalRep_mul ht' hΦt σ ω
@@ -159,7 +159,7 @@ theorem exists_reframe_mul_canonicalRep [IsAlgClosed L] (a : ι → Fin τ.rank 
       canonicalRep (coxeterSystem τ) L ρ * (m * canonicalRep (coxeterSystem τ) L x) *
           (Units.map (entrywiseHom Fr) (canonicalRep (coxeterSystem τ) L ρ))⁻¹ =
         m₁ * canonicalRep (coxeterSystem τ) L (ρ₁ * (ρ * x * ρ⁻¹)) := by
-  rw [W2.E8Lift.units_map_entrywiseHom_canonicalRep]
+  rw [RankThree.PartOne.KE.frobenius_canonicalRep]
   have hnρ := canonicalRep_closure_mem_familyGroup a hρ
   have hnρ₁ := canonicalRep_closure_mem_familyGroup a hρ₁
   have hTM : torusGroup τ L ≤ familyGroup (K := L) a := le_sup_left

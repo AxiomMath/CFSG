@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.TwoGroupCase.Q8
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.ClassicalInvolution.TwoGroupCase.Fusion
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,7 +17,7 @@ section Act
 variable {G : Type*} [Group G]
 
 theorem tl3_oddCore_char [Finite G] (R : Subgroup G) : (oddCore R).Characteristic := by
-  rw [QuaternionStructure.oddCore_eq_pPrimeCore_two]
+  rw [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
   infer_instance
 
 theorem tl3_map_oddCore [Finite G] (R : Subgroup G) (φ : MulAut R) :
@@ -52,10 +53,6 @@ theorem mem_oddCore_iff_coe_mem_oddCoreImg (R : Subgroup G) (u : R) :
     have : u' = u := Subtype.ext hu
     rwa [← this]
 
-theorem tl3_normalizerMonoidHom_coe (R : Subgroup G) (g : Subgroup.normalizer (R : Set G))
-    (r : R) :
-    ((R.normalizerMonoidHom g r : R) : G) = (g : G) * (r : G) * (g : G)⁻¹ := rfl
-
 theorem tl3Act_eq_one_iff [Finite G] (R : Subgroup G) (g : Subgroup.normalizer (R : Set G)) :
     tl3Act R g = 1 ↔ ∀ r ∈ R, ⁅(g : G), r⁆ ∈ oddCoreImg R := by
   constructor
@@ -63,7 +60,7 @@ theorem tl3Act_eq_one_iff [Finite G] (R : Subgroup G) (g : Subgroup.normalizer (
     have h1 := DFunLike.congr_fun h ((⟨r, hr⟩ : R) : R ⧸ oddCore R)
     rw [tl3Act_mk, MulAut.one_apply, QuotientGroup.eq] at h1
     have h2 := (mem_oddCore_iff_coe_mem_oddCoreImg R _).mp h1
-    rw [Subgroup.coe_mul, Subgroup.coe_inv, tl3_normalizerMonoidHom_coe] at h2
+    rw [Subgroup.coe_mul, Subgroup.coe_inv, nmh_coe] at h2
     have h3 := conj_mem_oddCoreImg (Subgroup.le_normalizer hr) ((oddCoreImg R).inv_mem h2)
     have key : ∀ a : G, r * ((a * r * a⁻¹)⁻¹ * r)⁻¹ * r⁻¹ = ⁅a, r⁆ := by
       intro a
@@ -77,7 +74,7 @@ theorem tl3Act_eq_one_iff [Finite G] (R : Subgroup G) (g : Subgroup.normalizer (
     induction q using QuotientGroup.induction_on with
     | H r =>
       rw [tl3Act_mk, MulAut.one_apply, QuotientGroup.eq, mem_oddCore_iff_coe_mem_oddCoreImg,
-        Subgroup.coe_mul, Subgroup.coe_inv, tl3_normalizerMonoidHom_coe]
+        Subgroup.coe_mul, Subgroup.coe_inv, nmh_coe]
       have h2 := conj_mem_oddCoreImg (Subgroup.le_normalizer (R.inv_mem r.2))
         ((oddCoreImg R).inv_mem (h (r : G) r.2))
       have key : ∀ a b : G, b⁻¹ * (⁅a, b⁆)⁻¹ * (b⁻¹)⁻¹ = (a * b * a⁻¹)⁻¹ * b := by
@@ -141,13 +138,6 @@ theorem tl3_natCard_inn (e : M ≃* QuaternionGroup 2) :
   have h2 : Nat.card (M ⧸ K) = 4 := by omega
   rw [← Nat.card_congr (QuotientGroup.quotientKerEquivRange (MulAut.conj : M →* MulAut M)).toEquiv]
   exact h2
-
-theorem tl3_inn_normal : ((MulAut.conj : M →* MulAut M).range).Normal := by
-  refine ⟨fun n hn φ => ?_⟩
-  obtain ⟨m, rfl⟩ := hn
-  refine ⟨φ m, ?_⟩
-  refine MulEquiv.ext fun g => ?_
-  simp [MulAut.conj_apply, MulAut.mul_apply, MulAut.inv_apply]
 
 
 theorem tl3_inn_sup_zpowers_normal [Finite M] (e : M ≃* QuaternionGroup 2) {P : MulAut M} {k : ℕ}

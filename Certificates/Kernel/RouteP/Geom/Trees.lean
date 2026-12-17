@@ -4,6 +4,8 @@ public import Certificates.Kernel.RouteP.Geom.Check
 public import Certificates.Kernel.RouteP.Obj.Glue
 public import CFSG.Certificates.Kernel.RouteP.GeomSound
 public import Certificates.Data.RouteP.Geom
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -35,10 +37,6 @@ theorem geomSizes_get {i : Nat} (hi : i < 7) : geomSizes[i]! = gSize i := by int
 
 theorem geomLevels_get {i : Nat} (hi : i < 7) : geomLevels[i]! = gLev i := by interval_cases i <;> rfl
 
-theorem andB_of {a b : Bool} (ha : a = true) (hb : b = true) : andB a b = true := by
-  rw [ha, hb]
-  rfl
-
 theorem gOrb {i : Nat} (hi : i < 7) : orbOK NWP KAP KBP zpL (gRoot i) (gRounds i) (gSize i) = true := by
   unfold orbOK
   rw [letB_eq']
@@ -47,12 +45,12 @@ theorem gOrb {i : Nat} (hi : i < 7) : orbOK NWP KAP KBP zpL (gRoot i) (gRounds i
   rw [gsel hi] at h1 h2
   have h2' : pcount (Nat.land (closeS NWP KAP KBP zpL (gRounds i) (single (gRoot i))) ptsS) =
       gSize i := h2
-  exact andB_of h1 (by rw [h2']; exact Nat.beq_refl _)
+  exact CFSG.Certificates.LCE.andB_intro h1 (by rw [h2']; exact Nat.beq_refl _)
 
 theorem aOrb : orbOK NWO KAO KBO [-7, -8, -9] 99705 10 3510 = true := by
   unfold orbOK
   rw [letB_eq']
-  exact andB_of gFacts.a_closed (by rw [gFacts.a_count]; exact Nat.beq_refl _)
+  exact CFSG.Certificates.LCE.andB_intro gFacts.a_closed (by rw [gFacts.a_count]; exact Nat.beq_refl _)
 
 theorem hzl : ∀ l ∈ zpLetters, l < 22 := by decide
 
@@ -104,7 +102,7 @@ theorem memTree_iff {n r : Nat} {T : Tree} {letters : Array Table} {lv : Array N
     exact ⟨ap T.pos x, hm.1, hm.2⟩
   · rintro ⟨j, hj, rfl⟩
     simp only [CFSG.Perm.Native.treeOK, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
-    have hat := (allIn_eq_true.1 h.2) j (Nat.zero_le _) hj
+    have hat := (CFSG.KS.PK.mth_allIn_iff.1 h.2) j (Nat.zero_le _) hj
     simp only [treeAt, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hat
     simp only [memTree, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq]
     rw [hat.1.1.2]
@@ -113,7 +111,7 @@ theorem memTree_iff {n r : Nat} {T : Tree} {letters : Array Table} {lv : Array N
 theorem pts_lt_of_treeOK {n r : Nat} {T : Tree} {letters : Array Table} {lv : Array Nat}
     (h : treeOK n r T letters lv = true) {j : Nat} (hj : j < T.pts.size) : ap T.pts j < n := by
   simp only [CFSG.Perm.Native.treeOK, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at h
-  have hat := (allIn_eq_true.1 h.2) j (Nat.zero_le _) hj
+  have hat := (CFSG.KS.PK.mth_allIn_iff.1 h.2) j (Nat.zero_le _) hj
   simp only [treeAt, Bool.and_eq_true, decide_eq_true_eq, beq_iff_eq] at hat
   exact hat.1.1.1
 
@@ -173,7 +171,7 @@ theorem ap_geomLab {i : Nat} (hi : i < 7) {x : Nat} (hx : x < 920808) (h : memS 
   unfold geomLab
   rw [ap_ofFn _ hx]
   simp only
-  rw [firstTree_of hi hx h, toNat_ofNat_lt' (by omega)]
+  rw [firstTree_of hi hx h, CFSG.toNat_ofNat_lt (by omega)]
 
 theorem root_mem {i : Nat} (hi : i < 7) : memS (gS i) (gRoot i) = true :=
   (orb_spec (gRoot_lt hi) hgZ (gOrb hi)).1
@@ -187,7 +185,7 @@ theorem closed_mem {i : Nat} (hi : i < 7) {x : Nat} (hx : x < 920808) (h : memS 
 theorem zpTreesOK_true : zpTreesOK (genTabs ()) (geomTrees (genTabs ())) = true := by
   unfold zpTreesOK
   simp only [Bool.and_eq_true, beq_iff_eq]
-  refine ⟨geomTrees_size, allIn_eq_true.2 fun i _ hi => ?_⟩
+  refine ⟨geomTrees_size, CFSG.KS.PK.mth_allIn_iff.2 fun i _ hi => ?_⟩
   rw [geomTrees_get hi, geomSizes_get hi, geomReps_get hi, (gTree hi).1, beq_self_eq_true,
     Bool.true_and]
   exact (gTree hi).2.1
@@ -196,7 +194,7 @@ theorem labOK_true :
     labOK (genTabs ()) (geomTrees (genTabs ())) (geomLab (geomTrees (genTabs ()))) = true := by
   unfold labOK
   simp only [Bool.and_eq_true]
-  refine ⟨⟨allIn_eq_true.2 fun i _ hi => ?_, allIn_eq_true.2 fun v _ hv => ?_⟩, ?_⟩
+  refine ⟨⟨CFSG.KS.PK.mth_allIn_iff.2 fun i _ hi => ?_, CFSG.KS.PK.mth_allIn_iff.2 fun v _ hv => ?_⟩, ?_⟩
   · rw [beq_iff_eq, geomReps_get hi]
     exact ap_geomLab hi (gRoot_lt hi) (root_mem hi)
   · obtain ⟨i, hi, h⟩ := exists_gS v hv
@@ -205,7 +203,7 @@ theorem labOK_true :
     exact ⟨hi, by rw [mem_gTree_iff hi hv]; exact h⟩
   · rw [Array.all_eq_true]
     intro j hj
-    rw [allIn_eq_true]
+    rw [CFSG.KS.PK.mth_allIn_iff]
     intro v _ hv
     have hl : zpLetters[j] ∈ zpLetters := Array.getElem_mem hj
     obtain ⟨i, hi, h⟩ := exists_gS v hv
@@ -213,11 +211,6 @@ theorem labOK_true :
       rw [hapZ _ hl v hv]
       exact eL_lt (hgZ _ (by rw [hzL]; exact List.mem_map.2 ⟨_, by simp, rfl⟩)) hv
     rw [beq_iff_eq, ap_geomLab hi hgv (closed_mem hi hv h hl), ap_geomLab hi hv h]
-
-theorem memS_land (a b N : Nat) : memS (Nat.land a b) N = (memS a N && memS b N) := by
-  unfold memS
-  change (a &&& b).testBit _ = _
-  rw [Nat.testBit_and]
 
 theorem s1OK_true :
     s1OK (objRun ()).1 (geomTrees (genTabs ())) (treeBFS degree 99705 (objRun ()).1 geomA1Letters) =
@@ -261,11 +254,11 @@ theorem s1OK_true :
         exact hm
       have hX : memS (Nat.land (imgS NWO KAO KBO (-10) (gS 1)) (gS 1))
           (eL NWO KAO KBO (-10) c) = true := by
-        rw [memS_land, memS_imgS hl10 _ hclt, hcS, hm']
+        rw [CFSG.KS.RouteP.memS_land, memS_imgS hl10 _ hclt, hcS, hm']
         rfl
       have ht := gFacts.tau
       rw [gsel (i := 1) (by decide)] at ht
-      rw [← ht, memS_land, Bool.and_eq_true] at hX
+      rw [← ht, CFSG.KS.RouteP.memS_land, Bool.and_eq_true] at hX
       rw [memTree_iff aTree.2.1, aTree.2.2 _ hwlt]
       exact hX.2
     · left

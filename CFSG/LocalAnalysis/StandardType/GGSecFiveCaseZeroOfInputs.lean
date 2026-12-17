@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSecFiveCaseZeroCartan
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveCaseZeroFourJoin
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveReflMaxNotG2
 public import CFSG.LocalAnalysis.StandardType.GGSecFiveReflMaxBasic
+import CFSG.Mathlib.GroupTheory.Coxeter.Matrix
 
 public section
 
@@ -17,11 +18,6 @@ section
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs : Subgroup G} {x : G}
   {L D J : Subgroup G} {𝒦 : Finset (Subgroup G)}
-
-private theorem ggCoxeterMatrixA_M_le_three (n : ℕ) (i j : Fin n) (hij : i ≠ j) :
-    (CoxeterMatrix.A n).M i j ≤ 3 := by
-  simp only [CoxeterMatrix.A, Matrix.of_apply, ite_eq_right hij]
-  split_ifs <;> omega
 
 theorem GGCaseZeroData.join_type (h : GGCaseZeroData p B Bs x L D J 𝒦) :
     (∃ (ι : Type) (M : CoxeterMatrix ι), GGIsWeylMatrix M ∧ GGSimplyLacedConnected M ∧

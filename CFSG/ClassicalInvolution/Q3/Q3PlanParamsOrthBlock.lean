@@ -82,7 +82,7 @@ theorem commute_on_block (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.card F)
     (hEC : elemOn Q S ≤ C) {M : Subgroup (V ≃ₗ[F] V)} (hMs : IsSubnormal M C)
     (hsolv : Group.IsSolvable M) (hodd' : IsOddGenerated M) :
     ∀ x ∈ M, ∀ y ∈ M, ∀ v ∈ S, x (y v) = y (x v) := by
-  have hMC : M ≤ C := CFSG.ClassicalInvolution.isSubnormal_le hMs
+  have hMC : M ≤ C := Open.IsSubnormal.le hMs
   have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card hodd
   by_cases h3 : 3 ≤ Module.finrank F S
   · obtain ⟨𝓗, h𝓗, hcover⟩ := layerGenOn hodd h5 hS h3

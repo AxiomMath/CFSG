@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneOutdiagCases
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneCompNormal
 public import CFSG.LocalAnalysis.StandardType.GGNbrBalance
+import CFSG.Mathlib.Topology.EMetricSpace.PairReduction
 
 public section
 
@@ -14,27 +15,6 @@ open CFSG.Assembly CFSG.Blueprint CFSG.LieType.Universal CFSG.LieType.RootSystem
 section Closure
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_iSup_map_conj (E J : Subgroup G) :
-    E ≤ Subgroup.normalizer
-      ((⨆ (a : G) (_ : a ∈ E), J.map (MulAut.conj a).toMonoidHom : Subgroup G) : Set G) := by
-  intro b hb
-  have key : ∀ c ∈ E,
-      (⨆ (a : G) (_ : a ∈ E), J.map (MulAut.conj a).toMonoidHom).map (MulAut.conj c).toMonoidHom
-        ≤ ⨆ (a : G) (_ : a ∈ E), J.map (MulAut.conj a).toMonoidHom := by
-    intro c hc
-    rw [Subgroup.map_le_iff_le_comap]
-    refine iSup₂_le fun a ha => ?_
-    rw [← Subgroup.map_le_iff_le_comap, Subgroup.map_map]
-    have hca : (MulAut.conj c).toMonoidHom.comp (MulAut.conj a).toMonoidHom =
-        (MulAut.conj (c * a)).toMonoidHom := by
-      ext g
-      simp [MulAut.conj_apply, mul_assoc]
-    rw [hca]
-    exact le_iSup₂ (f := fun (a : G) (_ : a ∈ E) => J.map (MulAut.conj a).toMonoidHom) (c * a)
-      (Subgroup.mul_mem _ hc ha)
-  exact CFSG.LocalAnalysis.ComponentInitial.mem_normalizer_of_conjSub_le (key b hb)
-    (key b⁻¹ (Subgroup.inv_mem _ hb))
 
 theorem eq_iSup_map_conj_of_isQuasisimple {K J : Subgroup G} (hK : CFSG.Assembly.IsQuasisimple ↥K)
     (hJ : CFSG.Assembly.IsQuasisimple ↥J) (hJK : J ≤ K) :

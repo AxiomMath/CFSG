@@ -30,11 +30,6 @@ theorem cycleType_eq_two_two (hα : Fintype.card α = 9) {τ : Perm α} (h1 : τ
   · simp [Nat.factorial] at hc
   · simp [Nat.factorial] at hc
 
-theorem card_support_of_cycleType_eq_two_two {τ : Perm α} (h : τ.cycleType = {2, 2}) :
-    #τ.support = 4 := by
-  rw [← sum_cycleType, h]
-  rfl
-
 theorem card_fixedPoints_of_cycleType_eq_two_two (hα : Fintype.card α = 9) {τ : Perm α}
     (h : τ.cycleType = {2, 2}) : Fintype.card (Function.fixedPoints τ) = 5 := by
   rw [card_fixedPoints, h, hα]
@@ -44,40 +39,6 @@ theorem sign_eq_one_of_cycleType_eq_two_two {τ : Perm α} (h : τ.cycleType = {
     sign τ = 1 := by
   rw [sign_of_cycleType, h]
   decide
-
-theorem sign_eq_neg_one_of_orderOf_eq_four {d : Perm α} (h4 : orderOf d = 4)
-    (hs : #d.support ≤ 4) : sign d = -1 := by
-  have hm : ∀ n ∈ d.cycleType, n = 2 ∨ n = 4 := by
-    intro n hn
-    have h1 : n ∣ 4 := h4 ▸ dvd_of_mem_cycleType hn
-    have h2 : 2 ≤ n := two_le_of_mem_cycleType hn
-    have h3 : n ≤ 4 := Nat.le_of_dvd (by norm_num) h1
-    have : n = 2 ∨ n = 3 ∨ n = 4 := by omega
-    rcases this with rfl | rfl | rfl
-    · exact Or.inl rfl
-    · exact absurd h1 (by norm_num)
-    · exact Or.inr rfl
-  have h4mem : 4 ∈ d.cycleType := by
-    by_contra hno
-    have : d.cycleType.lcm ∣ 2 := Multiset.lcm_dvd.2 fun n hn => by
-      rcases hm n hn with rfl | rfl
-      · exact dvd_rfl
-      · exact absurd hn hno
-    rw [lcm_cycleType, h4] at this
-    omega
-  obtain ⟨m, hm'⟩ := Multiset.exists_cons_of_mem h4mem
-  have hsum : d.cycleType.sum ≤ 4 := (sum_cycleType d).le.trans hs
-  rw [hm', Multiset.sum_cons] at hsum
-  have hm0 : m = 0 := by
-    have : m.sum = 0 := by omega
-    rw [Multiset.sum_eq_zero_iff] at this
-    refine Multiset.eq_zero_of_forall_notMem fun n hn => ?_
-    have := this n hn
-    have h2 := two_le_of_mem_cycleType (hm' ▸ Multiset.mem_cons_of_mem hn : n ∈ d.cycleType)
-    omega
-  rw [sign_of_cycleType, hm', hm0]
-  simp only [Multiset.sum_cons, Multiset.sum_zero, Multiset.card_cons, Multiset.card_zero]
-  exact Odd.neg_one_pow (by decide)
 
 end CycleType
 

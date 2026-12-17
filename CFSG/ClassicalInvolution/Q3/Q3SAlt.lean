@@ -14,7 +14,7 @@ variable {n : ℕ}
 
 theorem IsClassicalMember3.eight_le_card_support
     {z : alternatingGroup (Fin n)} {L : Subgroup (alternatingGroup (Fin n))}
-    (hL : IsClassicalMember3 L z) : 8 ≤ (z : Perm (Fin n)).support.card := by
+    (hL : IsClassicalMember3 L z) : 8 ≤ (z : Perm (Fin n)).supportFinset.card := by
   classical
   obtain ⟨a, ha⟩ : ∃ a : Fin n, (z : Perm (Fin n)) a ≠ a := by
     by_contra h
@@ -49,13 +49,13 @@ theorem IsClassicalMember3.eight_le_card_support
   have hpos : 0 < (MulAction.orbit L a).ncard :=
     Set.ncard_pos (Set.toFinite _) |>.mpr ⟨a, MulAction.mem_orbit_self a⟩
   have h8le : 8 ≤ (MulAction.orbit L a).ncard := Nat.le_of_dvd hpos h8o
-  have hsub : (MulAction.orbit L a : Set (Fin n)) ⊆ ((z : Perm (Fin n)).support : Set (Fin n)) := by
+  have hsub : (MulAction.orbit L a : Set (Fin n)) ⊆ ((z : Perm (Fin n)).supportFinset : Set (Fin n)) := by
     rintro _ ⟨l, rfl⟩
     have hcomm := hL.mul_eq (x := ((l : L) : alternatingGroup (Fin n))) l.2
     have hc : ∀ x : Fin n, ((l : alternatingGroup (Fin n)) : Perm (Fin n)) ((z : Perm (Fin n)) x) =
         (z : Perm (Fin n)) (((l : alternatingGroup (Fin n)) : Perm (Fin n)) x) := fun x =>
       congrArg (fun p : alternatingGroup (Fin n) => (p : Perm (Fin n)) x) hcomm
-    simp only [Finset.mem_coe, Perm.mem_support]
+    simp only [Finset.mem_coe, Perm.mem_supportFinset_iff]
     intro h
     apply ha
     have h' : (z : Perm (Fin n)) (((l : alternatingGroup (Fin n)) : Perm (Fin n)) a) =
@@ -63,8 +63,8 @@ theorem IsClassicalMember3.eight_le_card_support
     rw [← hc a] at h'
     exact ((l : alternatingGroup (Fin n)) : Perm (Fin n)).injective h'
   calc 8 ≤ (MulAction.orbit L a).ncard := h8le
-    _ ≤ ((z : Perm (Fin n)).support : Set (Fin n)).ncard := Set.ncard_le_ncard hsub (Set.toFinite _)
-    _ = (z : Perm (Fin n)).support.card := Set.ncard_coe_finset _
+    _ ≤ ((z : Perm (Fin n)).supportFinset : Set (Fin n)).ncard := Set.ncard_le_ncard hsub (Set.toFinite _)
+    _ = (z : Perm (Fin n)).supportFinset.card := Set.ncard_coe_finset _
 
 end Support
 
@@ -73,7 +73,7 @@ section CycleType
 variable {α : Type*} [Fintype α] [DecidableEq α]
 
 theorem cycleType_eq_replicate_two {σ : Perm α} (h2 : orderOf σ = 2) :
-    ∃ m : ℕ, σ.cycleType = Multiset.replicate m 2 ∧ σ.support.card = 2 * m := by
+    ∃ m : ℕ, σ.cycleType = Multiset.replicate m 2 ∧ σ.supportFinset.card = 2 * m := by
   have hp : (orderOf σ).Prime := by rw [h2]; exact Nat.prime_two
   obtain ⟨k, hk⟩ := Perm.cycleType_prime_order hp
   rw [h2] at hk
@@ -82,7 +82,7 @@ theorem cycleType_eq_replicate_two {σ : Perm α} (h2 : orderOf σ = 2) :
   simp [mul_comm]
 
 theorem even_of_sign_eq_one {σ : Perm α} (h2 : orderOf σ = 2) (hs : Perm.sign σ = 1) :
-    ∃ m : ℕ, σ.cycleType = Multiset.replicate (2 * m) 2 ∧ σ.support.card = 4 * m := by
+    ∃ m : ℕ, σ.cycleType = Multiset.replicate (2 * m) 2 ∧ σ.supportFinset.card = 4 * m := by
   obtain ⟨m, hm, hc⟩ := cycleType_eq_replicate_two h2
   rw [Perm.sign_of_cycleType, hm, Multiset.sum_replicate, Multiset.card_replicate] at hs
   have hs' : (-1 : ℤˣ) ^ (m • 2 + m) = 1 := hs

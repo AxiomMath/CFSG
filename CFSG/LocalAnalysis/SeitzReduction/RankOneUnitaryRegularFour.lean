@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryAffinePerm
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 

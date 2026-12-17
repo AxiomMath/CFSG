@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.SchurZassenhaus
 import CFSG.RankThree.PartOne.S9.OddCore.TorsionCommon
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -163,7 +164,7 @@ theorem exists_complement_of_inner [Finite G] {p : ℕ} (hp : p.Prime) {E Y : Su
     obtain ⟨x, hxY, y, hy, rfl⟩ := hinn e he
     have hxM : x ∈ M := ⟨hxY, y, hy, he⟩
     have hmem : (⟨x, hxM⟩ : M) ∈ N ⊔ H := by rw [hcodisj]; trivial
-    obtain ⟨n, hn, h, hh, hnh⟩ := Torsion37.exists_mul_of_mem_sup_of_commute
+    obtain ⟨n, hn, h, hh, hnh⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
       (fun k hk l _ => by
         apply Subtype.ext
         exact hZcomm (k : G) (Subgroup.mem_subgroupOf.1 hk) (l : G) (hMY l.2)) hmem

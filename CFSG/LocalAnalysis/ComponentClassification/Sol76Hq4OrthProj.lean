@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Hq4OrthCent
 public import CFSG.LocalAnalysis.ComponentClassification.Sol76Hq4Main
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -76,7 +79,7 @@ theorem fourCommuting_of_sq_scalar [Fintype K] [DecidableEq K] [FiniteDimensiona
     ⟨fun i => i.elim0, fun i => i.elim0⟩ (by rw [Fintype.card_fin]; omega)
   have hc2 : c ^ 2 = 1 := by
     have h := map_of_mem (Subgroup.mul_mem _ hg hg) v
-    rw [hc v, map_smul_eq_sq] at h
+    rw [hc v, ClassicalGroups.Orthogonal.map_smul_eq_sq] at h
     exact (mul_eq_right₀ hv).mp h
   rw [pow_two] at hc2
   rcases mul_self_eq_one_iff.mp hc2 with rfl | rfl
@@ -139,11 +142,11 @@ theorem pOmegaPlusCentralizerInput : POmegaPlusCentralizerInput := by
   intro S _ _ n p f hp2 _ hL s hs2 _
   classical
   obtain ⟨⟨hp, -, hn4⟩, K, _, _, hK, ⟨e⟩⟩ :=
-    GriessNative.classical_of_lieModel (t := .POmegaPlus) hL (by decide)
+    LieModel.statedClassicalModel (t := .POmegaPlus) hL (by decide)
   have : Fact p.Prime := ⟨hp⟩
   have : CharP K p := SectionRank.ClassicalOdd.charP_of_card hK
   have := Fintype.ofFinite K
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP p hp2
+  have h2 : (2 : K) ≠ 0 := sl2c_two_ne_zero_of_ne_two p hp2
   have hnd : ∀ v, (∀ w, polar (LieType.Universal.Spin.quadPlus n K) v w = 0) → v = 0 :=
     fun v hv => by
       ext x
@@ -152,7 +155,7 @@ theorem pOmegaPlusCentralizerInput : POmegaPlusCentralizerInput := by
         exact hv _
       · rw [Pi.zero_apply, ← LieType.Universal.Spin.polar_quadPlus_single_inl n K v j]
         exact hv _
-  rw [card_centralizer_mulEquiv e]
+  rw [card_centralizer_congr e]
   exact pow_four_dvd_card_centralizer_statedProj h2 (LieType.Universal.Spin.coe_quadPlus n K) hnd
     (by rw [Fintype.card_sum, Fintype.card_fin]; omega)
     (by rw [← map_mul, hs2, map_one])

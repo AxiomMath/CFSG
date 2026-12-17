@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbZ4JC0
 public import Mathlib.Data.Set.Card
+import CFSG.Mathlib.Data.Nat.Basic
 
 public section
 
@@ -68,21 +69,10 @@ theorem mem_clos {gens : List Nat} {S : Set Nat} (h1 : one ∈ S)
   · intro z hz; rw [List.mem_singleton] at hz; rw [hz]; exact h1
   · exact hy
 
-private theorem testBit_fold_or (l : List Nat) (c y : Nat) :
-    (l.foldl (fun c x => c ||| (1 <<< x)) c).testBit y = (c.testBit y || decide (y ∈ l)) := by
-  induction l generalizing c with
-  | nil => simp
-  | cons a l ih =>
-    rw [List.foldl_cons, ih, Nat.testBit_or, Nat.one_shiftLeft, Nat.testBit_two_pow]
-    have hyx : decide (a = y) = decide (y = a) := by simp [eq_comm]
-    rw [hyx]
-    simp only [List.mem_cons, Bool.decide_or]
-    exact Bool.or_assoc (c.testBit y) (decide (y = a)) (decide (y ∈ l))
-
 private theorem testBit_closSet (l : List Nat) (y : Nat) :
     (closSet l).testBit y = true ↔ y ∈ l := by
   change (l.foldl (fun c x => c ||| (1 <<< x)) 0).testBit y = true ↔ y ∈ l
-  rw [testBit_fold_or]
+  rw [testBit_foldl]
   simp
 
 theorem witness_sound {cl : List Nat} (h : witness cl = true) : Witness {x | x ∈ cl} := by

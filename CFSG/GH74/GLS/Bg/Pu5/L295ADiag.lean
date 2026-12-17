@@ -38,7 +38,7 @@ theorem bar_commutator_eq_bot {t : G} {K K' : Subgroup G}
   have hKsub : (K.subgroupOf (centralizer ({t} : Set G))).IsSubnormal := by
     obtain ⟨_, _, hsub, _⟩ := hK.2
     exact hsub
-  have h2 := barMk_eq_one_of_mem_pPrimeCoreOf hK.1 hKsub h1 hcY
+  have h2 := C3.Layer1.PumpCalc.barMk_eq_one_of_mem_pPrimeCoreOf hK.1 hKsub h1 hcY
   rw [Subgroup.mem_bot]
   change ⁅barMk _ m, barMk _ m'⁆ = 1
   rw [← map_commutatorElement]
@@ -56,21 +56,21 @@ theorem cSec_of_commutators {t v g : G} {L Λ : Subgroup G} (hv : orderOf v = 2)
   set Y := centralizer ({t} : Set G) with hY
   have hs2 : orderOf (sbar v hvt) = 2 := orderOf_sbar hv hvt
   have hsinv : (sbar v hvt)⁻¹ = sbar v hvt := inv_eq_self_of_orderOf_eq_two hs2
-  have hLc : CFSG.IsComponent (bar t L) := isComponent_bar (rr_pcomp hL)
+  have hLc : CFSG.IsComponent (bar t L) := isComponent_bar (IVK.Lifted.rigid_isPCompIn hL)
   have hL' : IsRigidRankOneComp t (cmap v L) := isRigidRankOneComp_cmap hL hvt
   have hne : L ≠ cmap v L := fun h => hvL (Subgroup.mem_normalizer_iff_map_conj_eq.mpr h.symm)
   have hbarL' : bar t (cmap v L) = conjSub (sbar v hvt)⁻¹ (bar t L) := by
     rw [bar_cmap hvt, hsinv]
   have hAB : ⁅bar t L, conjSub (sbar v hvt)⁻¹ (bar t L)⁆ = ⊥ := by
     rw [← hbarL']
-    exact bar_commutator_eq_bot (rr_pcomp hL) (rr_pcomp hL') hne
+    exact bar_commutator_eq_bot (IVK.Lifted.rigid_isPCompIn hL) (IVK.Lifted.rigid_isPCompIn hL') hne
   have hDΛ : ∀ q ∈ (swapDiag hAB).range, q ∈ bar t Λ := by
     rintro _ ⟨⟨x, hx⟩, rfl⟩
     obtain ⟨m, hm, rfl⟩ := hx
     have hmL : (m : G) ∈ L := Subgroup.mem_subgroupOf.mp hm
     obtain ⟨l, hlΛ, o, ho, hlo⟩ := hcov (m : G) hmL
     have hlY : l ∈ Y := hΛt hlΛ
-    have hoY : o ∈ Y := pPrimeCoreOf_le Y ho
+    have hoY : o ∈ Y := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le Y ho
     refine ⟨⟨l, hlY⟩, Subgroup.mem_subgroupOf.mpr hlΛ, ?_⟩
     have ho1 : barMk ↥Y ⟨o, hoY⟩ = 1 := barMk_eq_one_of_mem_pPrimeCoreOf_self ho hoY
     have hl : (⟨l, hlY⟩ : ↥Y) = m * (⟨v, hvt⟩ * m * ⟨v, hvt⟩⁻¹) * ⟨o, hoY⟩ := Subtype.ext hlo
@@ -102,7 +102,7 @@ theorem cSec_of_commutators {t v g : G} {L Λ : Subgroup G} (hv : orderOf v = 2)
   have hgA : sbar g hgt ∈ normalizer ((bar t L : Subgroup _) : Set _) :=
     Subgroup.mem_normalizer_iff_map_conj_eq.mpr (map_conj_bar_of_normalizes hgt hgL)
   have hcent := commute_of_odd_commutators_swapDiag hLc.1 hAB hgs hgA hMq hcomm'
-  refine mem_centralizerSection_of_map_eq (rr_pcomp hL).1 (isPCompIn_two_iff.mp (rr_pcomp hL)).2 hgt ?_
+  refine mem_centralizerSection_of_map_eq (IVK.Lifted.rigid_isPCompIn hL).1 (isPCompIn_two_iff.mp (IVK.Lifted.rigid_isPCompIn hL)).2 hgt ?_
   intro m hm
   have h1 : barMk ↥Y m * barMk ↥Y ⟨g, hgt⟩ = barMk ↥Y ⟨g, hgt⟩ * barMk ↥Y m :=
     hcent (barMk ↥Y m) ⟨m, hm, rfl⟩

@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7ExNbr
 public import CFSG.ClassicalInvolution.Q3.Q3T7M01
 public import CFSG.ClassicalInvolution.Q3.Q3T7P24A01
 public import CFSG.ClassicalInvolution.Q3.Q3T7P25B00
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -216,7 +218,7 @@ theorem exists_twinSylow
   have hTsyl : IsSylow2In T J := hΩ.isSylow2In_of_mem_RSet_of_le hJΩ hT hTJ
   have hT2 : IsPGroup 2 ↥T := hTsyl.2.1
   have hT8 : 8 ≤ Nat.card T := hΩ.eight_le_of_mem_RSet hT
-  have hTc : T ≤ Subgroup.centralizer ({z} : Set G) := le_centralizer_of_le_normalizer hz hTN
+  have hTc : T ≤ Subgroup.centralizer ({z} : Set G) := T3.le_centralizer_of_le_normalizer' hz hTN
   have hTN' : T ≤ Subgroup.normalizer (K' : Set G) :=
     hΩ.le_normalizer_of_le_centralizer hK'Ω hJΩ hJneK'.symm hzK' hTJ hT2 (by omega) hTc
   obtain ⟨R, hRsyl, hRfix⟩ := exists_sylow_normalized hT2 hTN
@@ -295,8 +297,8 @@ theorem exists_twinFrameData
   obtain ⟨u₂, hu₂R', hu₂4⟩ := hΩ.exists_orderOf_eq_four_of_mem_RSet hR'set
   have hu₁K : u₁ ∈ K := hRsyl.1 hu₁R
   have hu₂K' : u₂ ∈ K' := hR'syl.1 hu₂R'
-  have hsq₁ : u₁ * u₁ = z := T7A.sq_eq_of_orderOf_four hz hu₁K hu₁4
-  have hsq₂ : u₂ * u₂ = z := T7A.sq_eq_of_orderOf_four hzK' hu₂K' hu₂4
+  have hsq₁ : u₁ * u₁ = z := Uniform.U4.mul_self_eq_of_orderOf_four hz hu₁K hu₁4
+  have hsq₂ : u₂ * u₂ = z := Uniform.U4.mul_self_eq_of_orderOf_four hzK' hu₂K' hu₂4
   have hc : u₁ * u₂ = u₂ * u₁ := hRR' u₁ hu₁R u₂ hu₂R'
   have hu₁K' : u₁ ∉ K' := fun h => Q3T8.Asc77.T7A.not_mem_inf_of_orderOf_four (hΩ :
       Q3T8.Asc77.HypOmegaMod Ω) hK hK'Ω hne hu₁4 hu₁K h
@@ -332,7 +334,7 @@ theorem exists_twinFrameData
       _ = (u₁ * u₂) * t := by group
   obtain ⟨η, hη, hηinv⟩ :=
       CFSG.ClassicalInvolution.Disconnected.AschTight.Sec6Gen.exists_invariant_mem_etaSet
-      (Q3T7.modU_toGen3 hΩ) S
+      (Q3T6D.hypGen_of_modU hΩ) S
   have hWmem : (⨆ U ∈ η, U) ∈ WSet Ω := ⟨η, ⟨S, hη, hηinv⟩, rfl⟩
   have hzW := Q3T8.Asc77.exists_mem_eta_of_sylow hΩ hη hK hz hRsyl hRS
   have htW := Q3T8.Asc77.exists_mem_eta_of_sylow hΩ hη hJ.1 ht hTsyl hTS
@@ -426,7 +428,7 @@ theorem exists_conj_sylow_pair
       have := hR₀.conj g
       rwa [hgK] at this
     have h1le : conjSub g R₀ ≤ R ⊔ R' := by
-      rw [← hg, conjSub_sup_eq]
+      rw [← hg, AschTight.Sec7.conjSub_sup_eq]
       exact le_sup_left
     have hT2 : IsPGroup 2 ↥((R ⊔ R') ⊓ K) := hP2.to_le inf_le_left
     have hTR : (R ⊔ R') ⊓ K = R := hR.eq_of_le hT2 inf_le_right (le_inf le_sup_left hR.1)
@@ -438,7 +440,7 @@ theorem exists_conj_sylow_pair
       have := hR₀'.conj g
       rwa [hgK'] at this
     have h1le : conjSub g R₀' ≤ R ⊔ R' := by
-      rw [← hg, conjSub_sup_eq]
+      rw [← hg, AschTight.Sec7.conjSub_sup_eq]
       exact le_sup_right
     have hT2 : IsPGroup 2 ↥((R ⊔ R') ⊓ K') := hP2.to_le inf_le_left
     have hTR : (R ⊔ R') ⊓ K' = R' := hR'.eq_of_le hT2 inf_le_right (le_inf le_sup_right hR'.1)
@@ -500,7 +502,7 @@ theorem exists_twinFrameData_of_sylows
   have hTS : conjSub g T₀ ≤ (S₁ : Subgroup G) := hS₀ hT₀S
   obtain ⟨η, hη, hηinv⟩ :=
       CFSG.ClassicalInvolution.Disconnected.AschTight.Sec6Gen.exists_invariant_mem_etaSet
-      (Q3T7.modU_toGen3 hΩ) S₁
+      (Q3T6D.hypGen_of_modU hΩ) S₁
   have hWmem : (⨆ U ∈ η, U) ∈ WSet Ω := ⟨η, ⟨S₁, hη, hηinv⟩, rfl⟩
   have hzW := Q3T8.Asc77.exists_mem_eta_of_sylow hΩ hη hK hz hR₁ hR₁S
   have htW := Q3T8.Asc77.exists_mem_eta_of_sylow hΩ hη hJΩ' ht' hTsyl hTS
@@ -508,8 +510,8 @@ theorem exists_twinFrameData_of_sylows
   intro x hx y hy hx4 hy4
   have hxK : x ∈ K := hR₁.1 hx
   have hyK' : y ∈ K' := hR₂.1 hy
-  have hsqx : x * x = z := T7A.sq_eq_of_orderOf_four hz hxK hx4
-  have hsqy : y * y = z := T7A.sq_eq_of_orderOf_four hzK' hyK' hy4
+  have hsqx : x * x = z := Uniform.U4.mul_self_eq_of_orderOf_four hz hxK hx4
+  have hsqy : y * y = z := Uniform.U4.mul_self_eq_of_orderOf_four hzK' hyK' hy4
   have hcxy : x * y = y * x := hc x hx y hy
   have hxK' : x ∉ K' := fun h => Q3T8.Asc77.T7A.not_mem_inf_of_orderOf_four (hΩ :
       Q3T8.Asc77.HypOmegaMod Ω) hK hK'Ω hne hx4 hxK h
@@ -579,7 +581,7 @@ theorem exists_twinFrameData_at
         hu2 hu1
   obtain ⟨g, hgQ, W, hJ'', ht'', hW, hzW, htW, hfr⟩ :=
     Q3T8.Asc77.exists_twinFrameData_of_sylows hΩ hK hz hK' hne hJ' ht' hR₁ hR₂ hc
-  obtain ⟨x, hx, y, hy, rfl⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hc huR
+  obtain ⟨x, hx, y, hy, rfl⟩ := ModelFacts.TG3.mem_sup_of_commutes hc huR
   have hcxy : x * y = y * x := hc x hx y hy
   have hsq : (x * x) * (y * y) = 1 := by
     calc (x * x) * (y * y) = x * (x * y) * y := by group
@@ -651,7 +653,7 @@ theorem Hyp21.conj
       hzW := conj_mem_conjSub h.hzW
       htW := conj_mem_conjSub h.htW }
   · have := conj_mem_conjSub (n := g) h.hu
-    rwa [T7A.conjSub_sup_eq] at this
+    rwa [AschTight.Sec7.conjSub_sup_eq] at this
   · calc (g * u * g⁻¹) * (g * u * g⁻¹) = g * (u * u) * g⁻¹ := by group
       _ = 1 := by rw [h.hu2]; group
   · intro e
@@ -690,7 +692,7 @@ theorem TwinFrameData.comm_zt
   have h8 := hΩ.eight_le_of_mem_RSet hR
   have htR : t ∈ R := mem_of_isUniqueInvolution_of_isPGroup h.ht hRsyl.1 hRsyl.2.1 (by omega)
   exact (Subgroup.mem_centralizer_singleton_iff.mp
-    (le_centralizer_of_le_normalizer h.hz hRN htR)).symm
+    (T3.le_centralizer_of_le_normalizer' h.hz hRN htR)).symm
 
 theorem TwinFrameData.t_not_mem_closure
     (hΩ
@@ -719,7 +721,7 @@ theorem TwinFrameData.t_not_mem_closure
   have htRR' : t ∈ R ⊔ R' := by
     rw [← heq]
     exact ⟨hTS htT, htQ⟩
-  obtain ⟨x, hx, y, hy, hxy⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hRR' htRR'
+  obtain ⟨x, hx, y, hy, hxy⟩ := ModelFacts.TG3.mem_sup_of_commutes hRR' htRR'
   have hxc : ∀ r ∈ R, r * x = x * r := by
     intro r hr
     have h1 : r * t = t * r := hRT r hr t htT
@@ -783,7 +785,7 @@ theorem twinFrame_isElemAbelian
     : Q3T7M.HM Ω)
     (h : Q3T8.Asc77.TwinFrameData Ω K K' z u J t) :
     IsElemAbelian 2 (Subgroup.closure ({z, u, t} : Set G)) := by
-  have hcomm := T7A.commutes_closure (h.comm_gen hΩ)
+  have hcomm := GH74.GLS.Stage2.Signalizer.Odd87.closure_comm (h.comm_gen hΩ)
   have hsq : ∀ a ∈ ({z, u, t} : Set G), a * a = 1 := by
     intro a ha
     rcases ha with rfl | rfl | rfl
@@ -792,7 +794,7 @@ theorem twinFrame_isElemAbelian
     · exact h.ht.sq
   refine ⟨⟨⟨fun a b => Subtype.ext (hcomm _ a.2 _ b.2)⟩⟩, fun x hx => ?_⟩
   rw [pow_two]
-  exact T7A.sq_closure hsq (h.comm_gen hΩ) x hx
+  exact sq_closure hsq (h.comm_gen hΩ) x hx
 
 theorem twinFrame_natCard_eight
     (hΩ
@@ -831,7 +833,7 @@ theorem twinFrame_natCard_eight
   have hinf : Subgroup.closure ({u, z} : Set G) ⊓ Subgroup.zpowers t = ⊥ := by
     rw [eq_bot_iff]
     intro e he
-    rcases T7A.eq_one_or_eq_of_mem_zpowers ht2 he.2 with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two ht2 he.2 with h1 | h1
     · rw [h1]
       exact Subgroup.one_mem _
     · exfalso
@@ -839,7 +841,7 @@ theorem twinFrame_natCard_eight
       rw [Set.pair_comm]
       rw [← h1]
       exact he.1
-  have hN := T7A.card_sup_mul_card_inf (T7A.le_normalizer_of_commutes hcomm)
+  have hN := LocalAnalysis.UniquenessCase.PartTwo.card_sup_mul_card_inf_of_le_normalizer (T7A.le_normalizer_of_commutes hcomm)
   rw [hinf, Subgroup.card_bot, Nat.card_zpowers, ht2, hD.1, mul_one] at hN
   rw [hcl, sup_comm, hN]
   norm_num

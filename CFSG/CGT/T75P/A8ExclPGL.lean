@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4G2Class
 public import CFSG.RankThree.Classical.SteinbergCFProjectiveElementary
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_3
 
 public section
 
@@ -41,24 +43,6 @@ section Card
 
 variable {Γ : Type*} [Group Γ]
 
-theorem a8x_comm_of_mul_self {x y : Γ} (hx : x * x = 1) (hy : y * y = 1)
-    (hxy : (x * y) * (x * y) = 1) : x * y = y * x := by
-  have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  have hy' : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-  have hxy' : (x * y)⁻¹ = x * y := inv_eq_of_mul_eq_one_right hxy
-  calc x * y = (x * y)⁻¹ := hxy'.symm
-    _ = y⁻¹ * x⁻¹ := _root_.mul_inv_rev x y
-    _ = y * x := by rw [hx', hy']
-
-theorem a8x_isElementaryAbelian_of_mul_self (R : Subgroup Γ) (hR : ∀ x ∈ R, x * x = 1) :
-    CFSG.IsElementaryAbelian 2 R := by
-  refine { is_comm := ⟨fun a b => ?_⟩, exponent_dvd_p := ?_ }
-  · exact Subtype.ext (a8x_comm_of_mul_self (hR a a.2) (hR b b.2) (hR (a * b) (a * b).2))
-  · refine Monoid.exponent_dvd_iff_forall_pow_eq_one.2 fun x => Subtype.ext ?_
-    have h := hR x x.2
-    rw [← sq] at h
-    exact h
-
 variable {F : Type} [Field F]
 
 theorem a8x_card_le_eight_of_linAct (hF : ringChar F ≠ 2) (Φ : SL2 F →* Γ)
@@ -92,7 +76,7 @@ theorem a8x_card_le_eight_of_linAct (hF : ringChar F ≠ 2) (Φ : SL2 F →* Γ)
     rw [← map_mul]
     have hx : x * x = 1 := Subtype.ext (hsq x.1 x.2)
     rw [hx, map_one]
-  have : CFSG.IsElementaryAbelian 2 ψ.range := a8x_isElementaryAbelian_of_mul_self _ hψsq
+  have : CFSG.IsElementaryAbelian 2 ψ.range := GH74.GLS.Th2.Bal.isElementaryAbelian_two_of_sq _ hψsq
   obtain ⟨-, hle4, -⟩ :=
     CFSG.RankThree.Classical.odd_projective_linear_elementary_two_subgroups_and_centralizers F hF
       ψ.range
@@ -134,7 +118,7 @@ theorem a8x_card_le_eight_of_chart (hF : ringChar F ≠ 2) (Φ : SL2 F →* Γ)
     rintro _ ⟨x, hx, rfl⟩
     rw [← map_mul, hsq x hx, map_one]
   have hcomm : ∀ y ∈ E', y * Φ (-1) = Φ (-1) * y := fun y hy =>
-    a8x_comm_of_mul_self (hsq' y hy) hτsq (hsq' _ (E'.mul_mem hy hτ))
+    comm_of_sq_eq_one (hsq' y hy) hτsq (hsq' _ (E'.mul_mem hy hτ))
   rw [hE'card]
   exact a8x_card_le_eight_of_linAct hF Φ hΦ E' hsq' (fun y hy => hlin y (hcomm y hy))
     (fun y hy hc => hcen y (hsq' y hy) hc)

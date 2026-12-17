@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.Blocks
 public import CFSG.Quasithin.EmptyFaithful.SBc17In
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4BlkA
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtH23P4BlkD
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -14,14 +17,6 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G]
 
-theorem le_normalizer_of_forall {L K : Subgroup G} (h : ∀ l ∈ L, ∀ x ∈ K, l * x * l⁻¹ ∈ K) :
-    L ≤ Subgroup.normalizer (K : Set G) := fun l hl => by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨fun hx => h l hl x hx, fun hx => ?_⟩
-  have := h l⁻¹ (inv_mem hl) _ hx
-  simpa [mul_assoc] using this
-
 theorem modData_of_block {L : Subgroup G} {y : G} (hL : IsShort2 L)
     (hyN : y ∈ Subgroup.normalizer (L : Set G)) (hyc : y ∈ SBc17.cMod L) :
     ModData L (blockU L) (blockZ L) y := by
@@ -30,7 +25,7 @@ theorem modData_of_block {L : Subgroup G} {y : G} (hL : IsShort2 L)
     normalizer_le_normalizer_pCoreOf 2 L hyN
   have hnU : ∀ g ∈ Subgroup.normalizer (L : Set G),
       g ∈ Subgroup.normalizer (blockQ L : Set G) → ∀ u ∈ blockU L, g * u * g⁻¹ ∈ blockU L :=
-    fun g hgL hgQ u hu => conj_mem_commutator hgQ hgL hu
+    fun g hgL hgQ u hu => conj_mem_commutator_of_mem_normalizer_D4 hgQ hgL hu
   have hyU : ∀ u ∈ blockU L, y * u * y⁻¹ ∈ blockU L := hnU y hyN hQy
   have hlU : ∀ l ∈ L, ∀ u ∈ blockU L, l * u * l⁻¹ ∈ blockU L := fun l hl =>
     hnU l (Subgroup.le_normalizer hl) (le_normalizer_pCoreOf 2 L hl)
@@ -54,6 +49,6 @@ theorem modData_of_block {L : Subgroup G} {y : G} (hL : IsShort2 L)
     exact Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp (hUQ hu)).2 _
       ((SBc17.mem_cMod.mp hyc).2 l hl)
   · intro W hZW hWU hW
-    exact hL.2.2.2.2.2 W hZW hWU (le_normalizer_of_forall hW)
+    exact hL.2.2.2.2.2 W hZW hWU (CFSG.le_normalizer_of_conj hW)
 
 end CFSG.Quasithin.H23P4

@@ -5,6 +5,9 @@ import CFSG.LocalAnalysis.ABGTheoremB.IV1
 import CFSG.Adapters.SpecialLinearPerfect
 import CFSG.FeitThompson.OddOrderTheorem
 import CFSG.GroupTheory.ABGLocalTools.Criteria
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -19,66 +22,9 @@ section General
 
 variable {G : Type u} [Group G]
 
-private theorem mem_normalizer_of_conj_mem [Finite G] {J : Subgroup G} {g : G}
-    (h : ∀ y ∈ J, g * y * g⁻¹ ∈ J) : g ∈ Subgroup.normalizer (J : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq]
-  apply Subgroup.eq_of_le_of_card_ge
-  · rintro _ ⟨y, hy, rfl⟩
-    exact h y hy
-  · rw [Subgroup.card_map_of_injective (MulAut.conj g).injective]
-
-private theorem isSolvable_sup_of_le_normalizer {A B : Subgroup G}
-    (hBA : B ≤ Subgroup.normalizer (A : Set G)) [Group.IsSolvable A] [Group.IsSolvable B] :
-    Group.IsSolvable (A ⊔ B : Subgroup G) := by
-  have hJA : A ⊔ B ≤ Subgroup.normalizer (A : Set G) := sup_le Subgroup.le_normalizer hBA
-  have hn : (A.subgroupOf (A ⊔ B)).Normal :=
-    (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr hJA
-  have : Group.IsSolvable (A.subgroupOf (A ⊔ B)) :=
-    Group.isSolvable_of_isSolvable_injective
-      (f := (Subgroup.subgroupOfEquivOfLe (le_sup_left : A ≤ A ⊔ B)).toMonoidHom)
-      (MulEquiv.injective _)
-  let f : B →* (A ⊔ B : Subgroup G) ⧸ A.subgroupOf (A ⊔ B) :=
-    (QuotientGroup.mk' _).comp (Subgroup.inclusion le_sup_right)
-  have hf : Function.Surjective f := by
-    intro y
-    obtain ⟨⟨j, hj⟩, rfl⟩ := QuotientGroup.mk'_surjective (A.subgroupOf (A ⊔ B)) y
-    have hj' : j ∈ ((B ⊔ A : Subgroup G) : Set G) := by
-      rw [sup_comm]
-      exact hj
-    rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hBA] at hj'
-    obtain ⟨b, hb, a, ha, rfl⟩ := hj'
-    refine ⟨⟨b, hb⟩, ?_⟩
-    simp only [f, MonoidHom.comp_apply, QuotientGroup.mk'_apply]
-    rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
-    simpa using ha
-  have : Group.IsSolvable ((A ⊔ B : Subgroup G) ⧸ A.subgroupOf (A ⊔ B)) :=
-    Group.isSolvable_of_surjective hf
-  exact Group.isSolvable_of_subgroup_quotient (A.subgroupOf (A ⊔ B))
-
-private theorem oddCore_le_solvableRadical (K : Type*) [Group K] [Finite K] :
-    CFSG.oddCore K ≤ CFSG.solvableRadical K :=
-  le_sSup ⟨inferInstance, CFSG.FeitThompson.isSolvable_of_odd_natCard _ (CFSG.ABGTheoremB.odd_card_oddCore K)⟩
-
-private theorem isSolvable_of_le {J K : Subgroup G} (hJK : J ≤ K) [Group.IsSolvable K] :
-    Group.IsSolvable J :=
-  Group.isSolvable_of_isSolvable_injective (f := Subgroup.inclusion hJK)
-    (Subgroup.inclusion_injective hJK)
-
 private theorem isSolvable_oddCoreIn [Finite G] (K : Subgroup G) :
     Group.IsSolvable (oddCoreIn K) :=
   CFSG.FeitThompson.isSolvable_of_odd_natCard _ (odd_card_oddCoreIn K)
-
-private theorem isSolvable_solvRadIn [Finite G] (K : Subgroup G) :
-    Group.IsSolvable (solvRadIn K) := by
-  have : Group.IsSolvable (CFSG.solvableRadical K) := solvableRadical_isSolvable
-  exact Group.isSolvable_of_isSolvable_injective
-    (f := ((CFSG.solvableRadical K).equivMapOfInjective K.subtype
-      K.subtype_injective).symm.toMonoidHom) (MulEquiv.injective _)
-
-private theorem le_normalizer_solvRadIn (K : Subgroup G) :
-    K ≤ Subgroup.normalizer (solvRadIn K : Set G) := by
-  have : (CFSG.solvableRadical K).Normal := solvableRadical_normal
-  exact CFSG.ABGTheoremB.le_normalizer_map_subtype K _
 
 private theorem le_solvRadIn {K J : Subgroup G} (hJK : J ≤ K)
     (hnorm : K ≤ Subgroup.normalizer (J : Set G)) [Group.IsSolvable J] : J ≤ solvRadIn K := by
@@ -94,7 +40,7 @@ private theorem le_solvRadIn {K J : Subgroup G} (hJK : J ≤ K)
 private theorem normalizer_le_normalizer_solvRadIn [Finite G] (K : Subgroup G) :
     Subgroup.normalizer (K : Set G) ≤ Subgroup.normalizer (solvRadIn K : Set G) := by
   intro n hn
-  apply mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   have hK : ∀ k ∈ K, n * k * n⁻¹ ∈ K := fun k hk => (Subgroup.mem_normalizer_iff.mp hn k).mp hk
   let φ : K →* K :=
     ((MulAut.conj n).toMonoidHom.comp K.subtype).codRestrict K (fun k => hK k k.2)
@@ -115,19 +61,6 @@ private theorem normalizer_le_normalizer_solvRadIn [Finite G] (K : Subgroup G) :
   have hle : (CFSG.solvableRadical K).map φ ≤ CFSG.solvableRadical K := le_sSup ⟨hnorm, hsolv⟩
   rintro _ ⟨y, hy, rfl⟩
   exact ⟨φ y, hle ⟨y, hy, rfl⟩, rfl⟩
-
-private theorem eq_one_of_mem_of_mem_of_odd {A K : Subgroup G} (hA : IsPGroup 2 A)
-    (hK : Odd (Nat.card K)) {g : G} (hgA : g ∈ A) (hgK : g ∈ K) : g = 1 := by
-  obtain ⟨k, hk⟩ := hA ⟨g, hgA⟩
-  have h1 : orderOf g ∣ 2 ^ k :=
-    orderOf_dvd_of_pow_eq_one (by simpa using congrArg Subtype.val hk)
-  exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes
-    (Nat.Coprime.pow_left k (Nat.coprime_two_left.mpr hK)) h1 (Subgroup.orderOf_dvd_natCard K hgK))
-
-private theorem isSylowOf_of_sylow_le [Finite G] {p : ℕ} [Fact p.Prime] (P : Sylow p G)
-    {K : Subgroup G} (hPK : (P : Subgroup G) ≤ K) : IsSylowOf p (P : Subgroup G) K :=
-  isSylowOf_iff.mpr ⟨hPK, P.isPGroup, fun hdvd =>
-    P.not_dvd_index (hdvd.trans (Subgroup.relIndex_dvd_index_of_le hPK))⟩
 
 private theorem eq_top_of_commutator_mem_of_ker_le {L Q : Type*} [Group L] [Group Q]
     {ψ : L →* Q} (hψ : Function.Surjective ψ) (hQ : commutator Q = ⊤) {X : Subgroup L}
@@ -177,18 +110,6 @@ private theorem map_map_center_subtype (K : Subgroup G) (Q : Subgroup K) :
     apply Subtype.ext
     apply Subtype.ext
     exact (Subgroup.mem_centralizer_iff.mp hc) _ ⟨q, q.2, rfl⟩
-
-private theorem map_centralizer_subgroupOf {K P : Subgroup G} (hPK : P ≤ K) :
-    (Subgroup.centralizer ((P.subgroupOf K : Subgroup K) : Set K)).map K.subtype =
-      K ⊓ Subgroup.centralizer (P : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    refine ⟨k.2, Subgroup.mem_centralizer_iff.mpr fun p hp => ?_⟩
-    exact congrArg Subtype.val ((Subgroup.mem_centralizer_iff.mp hk) ⟨p, hPK hp⟩ hp)
-  · rintro ⟨hxK, hx⟩
-    refine ⟨⟨x, hxK⟩, Subgroup.mem_centralizer_iff.mpr fun p hp => ?_, rfl⟩
-    exact Subtype.ext ((Subgroup.mem_centralizer_iff.mp hx) p hp)
 
 private theorem conj_mem_centerOf {P Q : Subgroup G} {k : G}
     (hconj : ∀ y, y ∈ Q ↔ k⁻¹ * y * k ∈ P) {z : G} (hz : z ∈ centerOf P) :
@@ -249,8 +170,8 @@ private theorem centerOf_sylow_eq_centerOf_D (hσ : σ.IsValid) (hN : σ.NStruct
     intro s hs
     rw [σ.mem_N_iff]
     exact Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp hxZ).2 s hs
-  obtain ⟨n, hn, hconj⟩ := (isSylowOf_of_sylow_le σ.S (σ.S_le_N hσ)).exists_mem_conj
-    (isSylowOf_of_sylow_le S₂ hS₂N)
+  obtain ⟨n, hn, hconj⟩ := (Quasithin.F134.LieF4.isSylowOf_of_sylow σ.S (σ.S_le_N hσ)).exists_mem_conj
+    (Quasithin.F134.LieF4.isSylowOf_of_sylow S₂ hS₂N)
   rw [← hN.center_S_eq_center_D]
   set Z := centerOf (σ.S : Subgroup G) with hZ
   have hZS₂ : Z ≤ S₂ := by
@@ -277,10 +198,10 @@ private theorem centerOf_sylow_eq_centerOf_D (hσ : σ.IsValid) (hN : σ.NStruct
       have h := (S₂ : Subgroup G).mul_mem ((S₂ : Subgroup G).inv_mem (hZS₂ hz'Z)) hzS₂
       rwa [inv_mul_cancel_left] at h
     change z' * m ∈ Z
-    rw [eq_one_of_mem_of_mem_of_odd S₂.isPGroup σ.odd_card_ON hmS₂ hm, mul_one]
+    rw [eq_one_of_mem_of_isPGroup_of_odd S₂.isPGroup σ.odd_card_ON hmS₂ hm, mul_one]
     exact hz'Z
   have hnZ : n ∈ Subgroup.normalizer (Z : Set G) :=
-    mem_normalizer_of_conj_mem fun z hz => hb (ha z hz)
+    mem_normalizer_of_forall fun z hz => hb (ha z hz)
   refine le_antisymm hb fun z hz => ?_
   have h1 : n⁻¹ * z * n ∈ Z := by
     have h := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hnZ) z).mp hz
@@ -324,7 +245,7 @@ private theorem mem_solvRadIn_N_of_commutator_mem (hσ : σ.IsValid) (hN : σ.NS
     exact R.mul_mem hr h
   have hNC : σ.N ≤ Subgroup.normalizer (C : Set G) := by
     intro g hg
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     rintro c ⟨hc, hc'⟩
     refine ⟨σ.N.mul_mem (σ.N.mul_mem hg hc) (σ.N.inv_mem hg), fun l hl => ?_⟩
     have hl' : g⁻¹ * l * g⁻¹⁻¹ ∈ σ.L₀ := hconjL _ (σ.N.inv_mem hg) l hl
@@ -356,7 +277,7 @@ private theorem mem_solvRadIn_N_of_commutator_mem (hσ : σ.IsValid) (hN : σ.NS
     have h : (⟨l, hl⟩ : σ.L₀) ∈ R.subgroupOf σ.L₀ := htop ▸ Subgroup.mem_top _
     exact h
   have : Group.IsSolvable R := isSolvable_solvRadIn σ.N
-  have : Group.IsSolvable σ.L₀ := isSolvable_of_le hL₀R
+  have : Group.IsSolvable σ.L₀ := GH74.Uniqueness.Bender.isSolvable_of_le_isSolvable hL₀R
   exact not_isSolvable_SL2 F hq (Group.isSolvable_of_surjective hψ)
 
 private theorem solvRadIn_inf_N_le (hσ : σ.IsValid) (hN : σ.NStructure) {H : Subgroup G}
@@ -364,10 +285,10 @@ private theorem solvRadIn_inf_N_le (hσ : σ.IsValid) (hN : σ.NStructure) {H : 
     solvRadIn H ⊓ σ.N ≤ solvRadIn σ.N := by
   set Y := solvRadIn H ⊓ σ.N with hY
   have : Group.IsSolvable (solvRadIn H) := isSolvable_solvRadIn H
-  have : Group.IsSolvable Y := isSolvable_of_le inf_le_left
+  have : Group.IsSolvable Y := GH74.Uniqueness.Bender.isSolvable_of_le_isSolvable inf_le_left
   have : Group.IsSolvable σ.ON := isSolvable_oddCoreIn σ.N
   have hYON : Y ≤ Subgroup.normalizer (σ.ON : Set G) := inf_le_right.trans σ.N_le_normalizer_ON
-  have : Group.IsSolvable (σ.ON ⊔ Y : Subgroup G) := isSolvable_sup_of_le_normalizer hYON
+  have : Group.IsSolvable (σ.ON ⊔ Y : Subgroup G) := Quasithin.B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer hYON
   have hL₀W : σ.L₀ ≤ Subgroup.normalizer ((σ.ON ⊔ Y : Subgroup G) : Set G) := by
     intro l hl
     obtain ⟨k, hk, o, ho, rfl⟩ := σ.L₀_subset_inf_N_mul_ON hσ hcov hl
@@ -378,7 +299,7 @@ private theorem solvRadIn_inf_N_le (hσ : σ.IsValid) (hN : σ.NStructure) {H : 
     exact Subgroup.mul_mem _ (normalizer_inf_normalizer_le_normalizer_sup σ.ON Y
       ⟨σ.N_le_normalizer_ON hkN, hkY⟩) (Subgroup.le_normalizer (Subgroup.mem_sup_left ho))
   have hV : (σ.ON ⊔ Y) ⊓ σ.L₀ ≤ solvRadIn σ.L₀ := by
-    have : Group.IsSolvable ((σ.ON ⊔ Y) ⊓ σ.L₀ : Subgroup G) := isSolvable_of_le inf_le_left
+    have : Group.IsSolvable ((σ.ON ⊔ Y) ⊓ σ.L₀ : Subgroup G) := GH74.Uniqueness.Bender.isSolvable_of_le_isSolvable inf_le_left
     exact le_solvRadIn inf_le_right ((le_inf hL₀W Subgroup.le_normalizer).trans
       Subgroup.inf_normalizer_le_normalizer_inf)
   have hL₀N : solvRadIn σ.L₀ ≤ solvRadIn σ.N := by
@@ -417,7 +338,7 @@ theorem qgroup_solvRad_of (hσ : σ.IsValid) (hN : σ.NStructure)
   have hSN : ((solvRadIn σ.N : Subgroup G) : Set G) = (Z : Set G) * (σ.ON : Set G) := by
     rw [hN.N_solvRad, hZS, sup_comm]
     exact Subgroup.coe_mul_of_left_le_normalizer_right _ _ hZON
-  have hOS : oddCoreIn H ≤ solvRadIn H := Subgroup.map_mono (oddCore_le_solvableRadical H)
+  have hOS : oddCoreIn H ≤ solvRadIn H := Subgroup.map_mono (oddCore_le_solvableRadical_of_finite H)
   have hHO : H ≤ Subgroup.normalizer (oddCoreIn H : Set G) := le_normalizer_oddCoreIn H
   apply le_antisymm
   ·
@@ -448,11 +369,11 @@ theorem qgroup_solvRad_of (hσ : σ.IsValid) (hN : σ.NStructure)
     have : Group.IsSolvable Z := Group.isSolvable_of_comm fun a b => Subtype.ext
       ((Subgroup.mem_centralizer_iff.mp (Subgroup.mem_inf.mp b.2).2) a (Subgroup.mem_inf.mp a.2).1)
     have : Group.IsSolvable (oddCoreIn H ⊔ Z : Subgroup G) :=
-      isSolvable_sup_of_le_normalizer (hZH.trans hHO)
+      Quasithin.B1Red.isSolvable_sup_of_isSolvable_of_le_normalizer (hZH.trans hHO)
     refine le_solvRadIn (sup_le (oddCoreIn_le H) hZH)
       (hfac.ge.trans (sup_le (le_sup_left.trans Subgroup.le_normalizer) fun g hg => ?_))
     obtain ⟨hgH, hgN⟩ := Subgroup.mem_inf.mp hg
-    apply mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     have hle : oddCoreIn H ⊔ Z ≤ (oddCoreIn H ⊔ Z).comap (MulAut.conj g).toMonoidHom := by
       refine sup_le (fun o ho => ?_) (fun z hz => ?_)
       · rw [Subgroup.mem_comap]
@@ -489,7 +410,7 @@ theorem qgroup_constraint_criterion_of (hσ : σ.IsValid) (hN : σ.NStructure)
   have : Fact r.Prime := ⟨hr⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hSH := hrad H hDH hO hcov
-  have hOS : oddCoreIn H ≤ solvRadIn H := Subgroup.map_mono (oddCore_le_solvableRadical H)
+  have hOS : oddCoreIn H ≤ solvRadIn H := Subgroup.map_mono (oddCore_le_solvableRadical_of_finite H)
   have hHS : H ≤ Subgroup.normalizer (solvRadIn H : Set G) := le_normalizer_solvRadIn H
   have hHO : H ≤ Subgroup.normalizer (oddCoreIn H : Set G) := le_normalizer_oddCoreIn H
   set Z := centerOf σ.D with hZ
@@ -562,9 +483,9 @@ theorem qgroup_constraint_criterion_of (hσ : σ.IsValid) (hN : σ.NStructure)
   rw [h1, h2]
   refine ⟨?_, ?_⟩
   · rw [← isSylowOf_map_subtype_iff H, Subgroup.map_inf_eq _ _ _ H.subtype_injective,
-      map_map_center_subtype, hS', map_centralizer_subgroupOf hPH, ← inf_assoc,
+      map_map_center_subtype, hS', map_subtype_centralizer_subgroupOf hPH, ← inf_assoc,
       inf_eq_left.mpr hZ₁H]
-  · rw [← map_centralizer_subgroupOf hPH, Subgroup.card_map_of_injective H.subtype_injective]
+  · rw [← map_subtype_centralizer_subgroupOf hPH, Subgroup.card_map_of_injective H.subtype_injective]
 
 end Setting
 

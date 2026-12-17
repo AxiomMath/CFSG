@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneSuzukiRadical
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 

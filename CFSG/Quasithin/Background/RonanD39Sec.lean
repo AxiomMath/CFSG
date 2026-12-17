@@ -69,13 +69,6 @@ theorem nS_add_le [Finite Q] {B : Subgroup Γ} {P X Y : Subgroup Q} (hPX : P ≤
   have h7 : rk ↥(Y ⊓ fixMod B P) ≤ rk ↥Y := rk_mono inf_le_left
   omega
 
-theorem rk_map_add_rk_inf_ker {G H : Type*} [Group G] [Group H] [Finite G] [Finite H]
-    (K : Subgroup G) (f : G →* H) : rk ↥(K.map f) + rk ↥(K ⊓ f.ker) = rk ↥K := by
-  have h1 := B1More.card_map_mul_card_inf_ker K f
-  unfold rk
-  simp only [Nat.padicValNat_def]
-  rw [← Nat.multiplicity_mul Nat.card_pos.ne' Nat.card_pos.ne', h1]
-
 theorem nB_map_quotMod [Finite Q] {H B : Subgroup Γ} (hBH : B ≤ H) {P : Subgroup Q}
     (hP : ∀ g : ↥H, ∀ x ∈ P, g • x ∈ P) {X : Subgroup Q} (hPX : P ≤ X) :
     nB (B.subgroupOf H) (X.map (QuotMod.mk P hP)) = nS B P X := by
@@ -103,8 +96,8 @@ theorem nB_map_quotMod [Finite Q] {H B : Subgroup Γ} (hBH : B ≤ H) {P : Subgr
       rw [MonoidHom.mem_ker, map_mul, map_inv, mul_inv_eq_one] at h1
       exact h1
   rw [hmap]
-  have h1 := rk_map_add_rk_inf_ker X mk
-  have h2 := rk_map_add_rk_inf_ker (X ⊓ fixMod B P) mk
+  have h1 := SmithD310U.rk_map_add X mk
+  have h2 := SmithD310U.rk_map_add (X ⊓ fixMod B P) mk
   rw [hker, inf_eq_right.2 hPX] at h1
   rw [hker, inf_eq_right.2 hPF] at h2
   have h3 : rk ↥(X ⊓ fixMod B P) ≤ rk ↥X := rk_mono inf_le_left
@@ -235,7 +228,7 @@ theorem isInv_map_quotMod {H Λ : Subgroup Γ} {P : Subgroup Q}
 theorem rk_comap_quotMod [Finite Q] {H : Subgroup Γ} {P : Subgroup Q}
     (hP : ∀ g : ↥H, ∀ x ∈ P, g • x ∈ P) (J : Subgroup (QuotMod P hP)) :
     rk ↥(J.comap (QuotMod.mk P hP)) = rk ↥J + rk ↥P := by
-  have h1 := rk_map_add_rk_inf_ker (J.comap (QuotMod.mk P hP)) (QuotMod.mk P hP)
+  have h1 := SmithD310U.rk_map_add (J.comap (QuotMod.mk P hP)) (QuotMod.mk P hP)
   rw [Subgroup.map_comap_eq_self_of_surjective (QuotMod.mk_surjective P hP), QuotMod.ker_mk,
     inf_eq_right.2 (fun x hx => by
       change QuotMod.mk P hP x ∈ J

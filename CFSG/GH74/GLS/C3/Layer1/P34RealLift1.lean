@@ -2,6 +2,9 @@ module
 
 public import CFSG.GH74.GLS.C3.Layer1.P34RealCtx
 public import CFSG.GH74.GLS.C3.Layer1.P34RealAut
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -159,7 +162,7 @@ theorem cent_P_iff {t : G} (ht : t ∈ T) :
       obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hb
       have hfz : Commute (act H.KN f) zb := (H.act_f_comm_Pbar hA.z_mem)
       exact (hfz.zpow_zpow i j).eq
-    obtain ⟨a, ha, b, hb, hab⟩ := Back.exists_mul_of_mem_sup_of_commute hcomm hmem
+    obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_comm hcomm hmem
     obtain ⟨i, rfl⟩ := mem_zpowers_iff.1 ha
     obtain ⟨j, rfl⟩ := mem_zpowers_iff.1 hb
     have hT' : f ^ i * z ^ j ∈ T :=
@@ -208,7 +211,7 @@ theorem iso_Ph {h : G} (hh : h ∈ T) (hh2 : h * h = 1) (hhR : h ∉ ((T ⊓ K) 
     obtain ⟨p, hp, w, hw, hpw⟩ := hd'
     have hpC := H.P_le_C hp
     have hpw' : (d : G) = p * w := hpw.symm
-    rcases mem_zpowers_of_mul_self hh2 hw with hw1 | hwh
+    rcases mem_zpowers_involution hh2 hw with hw1 | hwh
     · rw [hw1, mul_one] at hpw'
       have h1 : act H.KN p = act H.KN 1 := by rw [act_one, ← hpw']; exact hd
       have := H.act_inj_P hp (Subgroup.one_mem _) h1

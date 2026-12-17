@@ -4,6 +4,7 @@ public import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofTools
 import CFSG.RankThree.PartTwo.KFacts.KS14MultCore
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 import CFSG.RankThree.PartOne.K1214.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -76,7 +77,7 @@ theorem card_closure_a10 : Nat.card (Subgroup.closure ({a10x, a10y} : Set _)) = 
     intro h hh
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
     exact (Commute.zpow_left a10x_mul_comm k).eq
-  have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (hC.trans (Subgroup.centralizer_le_normalizer _))
   have hx5 : Nat.card (Subgroup.zpowers a10x) = 5 := by rw [Nat.card_zpowers, orderOf_a10x]
   have hy5 : Nat.card (Subgroup.zpowers a10y) = 5 := by rw [Nat.card_zpowers, orderOf_a10y]
@@ -100,7 +101,7 @@ theorem factorization_card_a10 : (Nat.card (alternatingGroup (Fin 10))).factoriz
   rw [KFacts.KS14.card_alternatingGroup_five_seven_ten.2.2,
     show (1814400 : ℕ) = 5 ^ 2 * 72576 by norm_num,
     Nat.factorization_mul (by norm_num) (by norm_num), Nat.Prime.factorization_pow (by norm_num),
-    Finsupp.add_apply, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd (by norm_num),
+    add_apply, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd (by norm_num),
     add_zero]
 
 theorem not_sq_dvd_card_a10 {p : ℕ} (hp : p.Prime) (hp6 : Nat.Coprime 6 p) (hp5 : p ≠ 5) :

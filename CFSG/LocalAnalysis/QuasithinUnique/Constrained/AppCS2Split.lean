@@ -15,7 +15,7 @@ variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 theorem blockQ_comm_abs (hL : IsShort2 L) (h5 : IsAltType L 5) {q : G}
     (hbb : ∀ ℓ ∈ L, q * ℓ * q⁻¹ * ℓ⁻¹ ∈ blockU L)
     (hqC : ∀ u ∈ blockU L, q * u = u * q) {n : G} (hn : n ∈ blockQ L) : q * n = n * q := by
-  have hnL : n ∈ L := C1.blockQ_le L hn
+  have hnL : n ∈ L := Setup.Campbell.blockQ_le_self L hn
   set e : G := q * n * q⁻¹ * n⁻¹ with he
   have heU : e ∈ blockU L := hbb n hnL
   have hcent : ∀ ℓ ∈ L, ℓ * e * ℓ⁻¹ = e := by
@@ -105,7 +105,7 @@ theorem exists_split_abs (hL : IsShort2 L) (h5 : IsAltType L 5) (P : A5Pi L) {q 
     have hαk : P.α k = 1 := Subtype.ext hk
     have hk' : k ∈ P.α.ker := hαk
     rw [P.hαk] at hk'
-    have hkQ : (k : G) ∈ blockQ L := (mem_pCore_iff_mem_blockQ k).1 hk'
+    have hkQ : (k : G) ∈ blockQ L := (ModA5.mem_pCore_iff_mem_blockQ' k).1 hk'
     have hcomm := blockQ_comm_abs hL h5 hbb hqC hkQ
     have hc1 : cU k = 1 := by
       apply Subtype.ext

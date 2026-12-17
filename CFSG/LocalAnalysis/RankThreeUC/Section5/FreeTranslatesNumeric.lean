@@ -8,6 +8,8 @@ import Mathlib.Tactic.Linarith.Frontend
 import Mathlib.Tactic.NormNum.Abs
 import Mathlib.Tactic.NormNum.DivMod
 import Mathlib.Tactic.NormNum.OfScientific
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Shared.Mathlib.Algebra.Ring.GeomSum
 
 public section
 
@@ -26,10 +28,6 @@ theorem sq_succ_le_two_pow {n : ℕ} (hn : 6 ≤ n) : (n + 1) ^ 2 ≤ 2 ^ n := b
   | succ n hn ih =>
     rw [pow_succ 2 n]
     nlinarith
-
-theorem three_dvd_two_pow_sub_one_of_even {e : ℕ} (he : Even e) : 3 ∣ 2 ^ e - 1 := by
-  have := Nat.pow_sub_one_dvd_pow_sub_one 2 (even_iff_two_dvd.mp he)
-  simpa using this
 
 theorem nine_le_of_odd_not_isPrimePow {e : ℕ} (he : 2 < e) (hodd : Odd e)
     (hpp : ¬ IsPrimePow (2 ^ e - 1)) : 9 ≤ e := by

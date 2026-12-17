@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitA7Sec7S2c
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Defs
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public noncomputable section
 
@@ -11,11 +14,6 @@ open CFSG Subgroup
 namespace Sec7
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-theorem comm_eq_one {x g : X} (h : x * g * x⁻¹ * g⁻¹ = 1) : x * g = g * x := by
-  calc x * g = x * g * x⁻¹ * g⁻¹ * (g * x) := by group
-    _ = g * x := by rw [h, one_mul]
 
 namespace Setup
 
@@ -44,7 +42,7 @@ theorem comm_conj_eq {n x g : X} (hn : n ∈ normalizer (C.D₁.Q₁ : Set X))
   have hh := C.conj_mem_Q₁ hn hg
   rw [← h1, show e * x * (n * g * n⁻¹) * (e * x)⁻¹ * (n * g * n⁻¹)⁻¹ =
     e * (x * (n * g * n⁻¹) * x⁻¹) * e⁻¹ * (n * g * n⁻¹)⁻¹ by group,
-    conj_eq_of_comm (C.comm_E0_Q₁ he (C.conj_mem_Q₁ (le_normalizer hx) hh))]
+    conj_of_comm (C.comm_E0_Q₁ he (C.conj_mem_Q₁ (le_normalizer hx) hh))]
 
 theorem comm_of_cong {n x g a : X} (hn : n ∈ normalizer (C.D₁.Q₁ : Set X))
     (hnE : ∀ e ∈ C.E₀, n * e * n⁻¹ = e) (hx : x ∈ C.D₁.Q₁) (hxc : C.Cong (n * x * n⁻¹) x)
@@ -54,7 +52,7 @@ theorem comm_of_cong {n x g a : X} (hn : n ∈ normalizer (C.D₁.Q₁ : Set X))
   obtain ⟨e, he, hex⟩ : ∃ e ∈ C.E₀, n * g * n⁻¹ = e * (a * g) :=
     ⟨n * g * n⁻¹ * (a * g)⁻¹, C.cong_def.mp hc, by group⟩
   rw [hex, C.comm_E0_mul hx he (mul_mem ha hg), C.comm_mul_right hx ha hg] at h
-  refine comm_eq_one ?_
+  refine OddStandard.Harada75.caseIa_comm_of_eq_one ?_
   calc x * a * x⁻¹ * a⁻¹ = (x * a * x⁻¹ * a⁻¹) * (x * g * x⁻¹ * g⁻¹) *
         (x * g * x⁻¹ * g⁻¹)⁻¹ := by group
     _ = 1 := by rw [← h, mul_inv_cancel]
@@ -68,13 +66,13 @@ theorem mem_Fv_of_mem_E₁ {p : X} (hp : p ∈ C.E₁) (hβ : C.beta p = 1) : p 
 
 theorem mem_Fv_of_mem_P₂ {p : X} (hp : p ∈ C.P₂) (hβ : C.beta p = 1) : p ∈ C.Fv := by
   rcases mem_or_of_mem_sup_zpowers C.v'_normalizes_E₁ C.v'_sq_mem hp with h | h
-  · exact mem_sup_left (C.mem_Fv_of_mem_E₁ h hβ)
+  · exact Subgroup.mem_sup_left (C.mem_Fv_of_mem_E₁ h hβ)
   · have hpQ : p ∈ C.D₁.Q₁ := C.P₂_le_Q₁ hp
     have hβ' : C.beta (p * C.v'⁻¹) = 1 := by
       rw [C.beta_mul hpQ (inv_mem C.v'_mem_Q₁), C.beta_inv C.v'_mem_Q₁, hβ, C.beta_v', inv_one,
         mul_one]
     rw [show p = p * C.v'⁻¹ * C.v' by group]
-    exact mul_mem (mem_sup_left (C.mem_Fv_of_mem_E₁ h hβ')) (mem_sup_right (mem_zpowers _))
+    exact mul_mem (Subgroup.mem_sup_left (C.mem_Fv_of_mem_E₁ h hβ')) (Subgroup.mem_sup_right (mem_zpowers _))
 
 theorem mem_Fv_cases_P₃ {p : X} (hp : p ∈ C.P₃) (hβ : C.beta p = 1) :
     p ∈ C.Fv ∨ p * C.w₁'⁻¹ ∈ C.Fv := by
@@ -121,17 +119,6 @@ theorem Fv_comm_w₂ {f : X} (hf : f ∈ C.Fv) : f * C.D₁.w₂ = C.D₁.w₂ *
 
 theorem w₁'_w₂_ne : C.w₁' * C.D₁.w₂ ≠ C.D₁.w₂ * C.w₁' := fun h => C.ne_one_k (by
   rw [← C.comm_w₁'w₂, h]; group)
-
-omit [Finite X] in
-theorem comm_of_mul_comm {f g h : X} (hfh : f * h = h * f)
-    (hx : f * g * h = h * (f * g)) : g * h = h * g := by
-  have : f * (g * h) = f * (h * g) := by
-    calc f * (g * h) = f * g * h := by group
-      _ = h * (f * g) := hx
-      _ = (h * f) * g := by group
-      _ = (f * h) * g := by rw [hfh]
-      _ = f * (h * g) := by group
-  exact mul_left_cancel this
 
 theorem mem_A₁_cases {x : X} (hx : x ∈ C.D₁.Q₁) (hxv : x * C.v' = C.v' * x)
     (hxw : x * C.w₁' = C.w₁' * x) : x ∈ C.Fv ∨ x * C.w₁'⁻¹ ∈ C.Fv := by
@@ -221,7 +208,7 @@ theorem comm_v'_eq {q g : X} (hN : q ∈ normalizer (C.D₁.Q₁ : Set X))
   have e1 : q ^ 2 * g * (q ^ 2)⁻¹ * g⁻¹ = q * (q * g * q⁻¹ * g⁻¹) * q⁻¹ *
       (q * g * q⁻¹ * g⁻¹) := by rw [pow_two]; group
   have e2 : q * (f * C.v') * q⁻¹ = f * (c * C.v') := by
-    rw [conj_mul_eq, hE f hf, hcv]
+    rw [conj_mul_eq_mul_conj, hE f hf, hcv]
   rw [e1, hfd, e2, show q * C.v' * q⁻¹ * C.v'⁻¹ = c by rw [hcv]; group]
   have hfv : C.v' * f = f * C.v' := C.comm_v'_E0 hf
   calc f * (c * C.v') * (f * C.v') = f * c * (C.v' * f) * C.v' := by group
@@ -271,7 +258,7 @@ theorem exists_q₁' : ∃ q ∈ C.S₂, act q C.E₁ = C.G₁ ∧ act q C.G₁ 
           _ = C.F.kF * C.v' := by rw [hc]
       have : (q * S.t) * C.v' * (q * S.t)⁻¹ = C.v' := by
         rw [show (q * S.t) * C.v' * (q * S.t)⁻¹ = q * (S.t * C.v' * S.t⁻¹) * q⁻¹ by group,
-          C.t_v', conj_mul_eq, hE _ C.k_mem_E0, h1', ← mul_assoc, C.kk, one_mul]
+          C.t_v', conj_mul_eq_mul_conj, hE _ C.k_mem_E0, h1', ← mul_assoc, C.kk, one_mul]
       calc q * S.t * C.v' = (q * S.t) * C.v' * (q * S.t)⁻¹ * (q * S.t) := by group
         _ = C.v' * (q * S.t) := by rw [this]
 
@@ -314,7 +301,7 @@ theorem exists_q₂' : ∃ q ∈ C.S₂, act q C.E₁ = C.G₂ ∧ act q C.G₂ 
           _ = C.F.kF * C.v' := by rw [hc]
       have : (q * S.t) * C.v' * (q * S.t)⁻¹ = C.v' := by
         rw [show (q * S.t) * C.v' * (q * S.t)⁻¹ = q * (S.t * C.v' * S.t⁻¹) * q⁻¹ by group,
-          C.t_v', conj_mul_eq, hE _ C.k_mem_E0, h1', ← mul_assoc, C.kk, one_mul]
+          C.t_v', conj_mul_eq_mul_conj, hE _ C.k_mem_E0, h1', ← mul_assoc, C.kk, one_mul]
       calc q * S.t * C.v' = (q * S.t) * C.v' * (q * S.t)⁻¹ * (q * S.t) := by group
         _ = C.v' * (q * S.t) := by rw [this]
 

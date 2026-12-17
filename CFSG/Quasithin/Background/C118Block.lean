@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.C1GNDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellAdapter
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellHull
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellUtil
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -90,7 +91,7 @@ theorem twoResidual_eq_oddOrderSubgroup (H : Subgroup Ω) :
       fun x hx => exists_pow_mem_oddOrderSubgroup hx⟩
   · refine (Subgroup.closure_le _).mpr fun y hy => ?_
     obtain ⟨k, hk⟩ := twoResidual_isTwoQuotient H y hy.1
-    exact mem_of_odd_orderOf_of_pow_mem hy.2 hk
+    exact mem_of_pow_two_mem hy.2 hk
 
 theorem isL2OrA3Block_of_supplement {H : Subgroup Ω} (hchar : CharTwo H) {k : Type} [Field k]
     [Finite k] {S : Sylow 2 ↥H} {ρ : ↥H →* Matrix.SpecialLinearGroup (Fin 2) k}
@@ -111,13 +112,13 @@ theorem isL2OrA3Block_of_supplement {H : Subgroup Ω} (hchar : CharTwo H) {k : T
       have := hV'n (g : ↥H) g.2 (x : ↥H) hx
       exact this⟩
   have hV'e' : CFSG.IsElementaryAbelian 2 V' :=
-    isElementaryAbelian_iff.mpr (isElemAbelian_iff.mp hV'e)
+    RankThree.PartOne.Sec9B.isElementaryAbelian_iff_forall.mpr (B6.isElemAbelian_iff.mp hV'e)
   obtain ⟨hQK, hVE, βo, hβs, hβk, hβe⟩ :=
     natural_center_output_of_supplement h.toIsNatBase hV'S hV'n' hV'e' hSV' hsup
   set L : Subgroup Ω := oddOrderSubgroup H with hLdef
   have hKodd' : (Kodd ↥H).map H.subtype = L := map_Kodd_subtype H
   have hLH : L ≤ H := (Subgroup.closure_le H).mpr fun _ hy => hy.1
-  have hQmap : blockQ H = (CFSG.pCore 2 ↥H).map H.subtype := blockQ_eq_map H
+  have hQmap : blockQ H = (CFSG.pCore 2 ↥H).map H.subtype := HardMathSupport.Curtis.Proving.blockQ_eq_map H
   have hUmap : (⁅blockQ H, L⁆ : Subgroup Ω) = (⁅CFSG.pCore 2 ↥H, Kodd ↥H⁆).map H.subtype := by
     rw [hQmap, ← hKodd', Subgroup.map_commutator]
   have hcentral : (⁅blockQ H, L⁆ : Subgroup Ω) ≤

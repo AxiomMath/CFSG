@@ -4,6 +4,7 @@ public import CFSG.Holt.H78.Sec4CCL
 public import CFSG.Holt.H78.Lemma27Blocks
 import CFSG.Holt.H78.KernelSplit
 import CFSG.Holt.H78.Lemma27Real
+import CFSG.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -68,7 +69,7 @@ theorem boxSupport_eq_empty_of_isNaturalSE (hbox : CCLBox K Λc ε α β) {j : D
   obtain ⟨x⟩ := hbox.nonempty
   have hodd := hbox.odd_card
   obtain ⟨μ, hμ, -⟩ :=
-    CCL.exists_ne_ne_of_three_le (by have := hbox.five_le i; omega) (x i) (x i)
+    exists_ne_of_card_three (by have := hbox.five_le i; omega) (x i) (x i)
   obtain ⟨y, hy, y', hy', -, hw⟩ :=
     CCL.exists_mem_longInvAt_perm_mul_mul_self_eq_one (hodd i) (hbox.five_le i) hμ
   obtain ⟨z, hz⟩ := CCL.exists_forall_mem_longInvAt hodd
@@ -103,7 +104,7 @@ theorem boxSupport_eq_empty_of_isNaturalSE (hbox : CCLBox K Λc ε α β) {j : D
     have h2 := (D.coord_box_eq_iff hbox j).mp h1 i hi
     simpa using h2
   apply hw
-  rw [Perm.mul_apply, key (y' μ), CCL.apply_apply_of_mem_longInv hy'.1]
+  rw [Perm.mul_apply, key (y' μ), apply_apply_of_mem_longInv_perm hy'.1]
 
 omit [Fintype ι'] [DecidableEq ι'] [∀ i, DecidableEq (Λc i)] in
 theorem exists_box_of_forall_mem_swapSet (hbox : CCLBox K Λc ε α β) (w : ∀ l, Perm (D.Ψc l))
@@ -129,9 +130,9 @@ theorem boxSupport_subsingleton_of_alternatingGroup (hbox : CCLBox K Λc ε α �
   by_contra hne
   obtain ⟨x⟩ := hbox.nonempty
   obtain ⟨μ, hμ, -⟩ :=
-    CCL.exists_ne_ne_of_three_le (by have := hbox.five_le i₂; omega) (x i₂) (x i₂)
+    exists_ne_of_card_three (by have := hbox.five_le i₂; omega) (x i₂) (x i₂)
   obtain ⟨ν, hν, -⟩ :=
-    CCL.exists_ne_ne_of_three_le (by have := hbox.five_le i₁; omega) (x i₁) (x i₁)
+    exists_ne_of_card_three (by have := hbox.five_le i₁; omega) (x i₁) (x i₁)
   have hchar := fun z z' => D.coord_box_eq_iff hbox j (x := z) (x' := z')
   have hX : ∀ z, D.coord (ε z) j ≠ D.coord α j ∧ D.coord (ε z) j ≠ D.coord β j := by
     intro z
@@ -200,7 +201,7 @@ theorem eq_of_mem_boxSupport (hbox : CCLBox K Λc ε α β) {i : ι'} {j k : D.�
   have hsing := D.boxSupport_subsingleton_of_alternatingGroup hbox hAk habk
   obtain ⟨x⟩ := hbox.nonempty
   obtain ⟨μ, hμ, -⟩ :=
-    CCL.exists_ne_ne_of_three_le (by have := hbox.five_le i; omega) (x i) (x i)
+    exists_ne_of_card_three (by have := hbox.five_le i; omega) (x i) (x i)
   have hPk : D.coord (ε (Function.update x i μ)) k ≠ D.coord (ε x) k := fun h => by
     have h1 := (D.coord_box_eq_iff hbox k).mp h i hk
     rw [Function.update_self] at h1
@@ -243,7 +244,7 @@ theorem exists_mem_boxSupport (hK : IsStarGroup K X) (hbox : CCLBox K Λc ε α 
   by_contra h
   obtain ⟨x⟩ := hbox.nonempty
   obtain ⟨μ, hμ, -⟩ :=
-    CCL.exists_ne_ne_of_three_le (by have := hbox.five_le i; omega) (x i) (x i)
+    exists_ne_of_card_three (by have := hbox.five_le i; omega) (x i) (x i)
   have hc : D.coord (ε x) = D.coord (ε (Function.update x i μ)) := funext fun j =>
     (CCL.apply_update_eq_of_notMem_coordSupport (not_exists.mp h j) x μ).symm
   have h1 := congrFun (hbox.eq_of_mem_orbit hK ((D.coord_eq_iff _ _).mp hc)) i
@@ -306,7 +307,7 @@ theorem exists_ne_mem_holtDelta_range_rho {k : D.ι} {a b : D.Ψc k} (hab : a �
       ∃ P' ∈ holtDelta (D.ρ k).range (D.Ψc k) a b, P ≠ P' := by
   rcases D.factor k with ⟨hA, h7⟩ | hSE
   · rw [D.holtDelta_range_rho_eq_compl hA hab]
-    obtain ⟨P, hPa, hPb⟩ := CCL.exists_ne_ne_of_three_le (by omega) a b
+    obtain ⟨P, hPa, hPb⟩ := exists_ne_of_card_three (by omega) a b
     obtain ⟨P', hP'a, hP'b, hP'P⟩ := CCL.exists_ne_ne_ne_of_four_le (by omega) a b P
     exact ⟨P, by simp [hPa, hPb], P', by simp [hP'a, hP'b], hP'P.symm⟩
   · obtain ⟨n, i, e, hA⟩ := hSE.exists_isBenderAction

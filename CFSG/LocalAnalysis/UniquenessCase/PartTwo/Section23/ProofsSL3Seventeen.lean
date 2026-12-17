@@ -10,6 +10,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section17.ComponentPermu
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22m
 public import CFSG.GroupTheory.PCoreSurjective
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.ProofsEightPrelim
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartOne.Section8.BarOutInner
+import CFSG.Shared.LocalAnalysis.UniquenessCase.PartOne.Section8.BarOutInner_2
+import CFSG.Shared.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -64,42 +67,6 @@ theorem exists_conj_of_pow_eq_one_of_coprime_outer {L : Subgroup G} {x : G}
   refine ⟨(l : G), l.2, ?_⟩
   rw [← hl] at hq
   simpa [barConjAut_of_mem (L := L) hx] using hq.symm
-
-omit [Finite G] in
-private theorem barAction_eq_conj_mk {K : Subgroup G} {y : G} (hyK : y ∈ K) :
-    barAction K ⟨y, Subgroup.le_normalizer hyK⟩ =
-      MulAut.conj (QuotientGroup.mk ⟨y, hyK⟩) := by
-  apply MulEquiv.ext
-  intro x
-  obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective x
-  rw [barAction_mk, MulAut.conj_apply, ← QuotientGroup.mk_inv, ← QuotientGroup.mk_mul,
-    ← QuotientGroup.mk_mul]
-  rfl
-
-omit [Finite G] in
-private theorem mem_openPCoreOf_commutator_of_barAction_eq_one {K : Subgroup G} {d k : G}
-    (hdN : d ∈ Subgroup.normalizer (K : Set G)) (hk : k ∈ K)
-    (hd : barAction K ⟨d, hdN⟩ = 1) :
-    d * k * d⁻¹ * k⁻¹ ∈ CFSG.Open.pCoreOf 2 K := by
-  have hconj : d * k * d⁻¹ ∈ K := (Subgroup.mem_normalizer_iff.mp hdN k).mp hk
-  have hmem : d * k * d⁻¹ * k⁻¹ ∈ K := K.mul_mem hconj (K.inv_mem hk)
-  have h1 : (QuotientGroup.mk ⟨d * k * d⁻¹, hconj⟩ : Bar2 K) =
-      QuotientGroup.mk ⟨k, hk⟩ := by
-    have h := barAction_mk K ⟨d, hdN⟩ ⟨k, hk⟩
-    rw [hd] at h
-    have h' : ((K.normalizerMonoidHom ⟨d, hdN⟩) ⟨k, hk⟩) = ⟨d * k * d⁻¹, hconj⟩ :=
-      Subtype.ext rfl
-    rw [h'] at h
-    simpa using h.symm
-  have h2 : (QuotientGroup.mk (⟨d * k * d⁻¹ * k⁻¹, hmem⟩ : ↥K) : Bar2 K) = 1 := by
-    have h3 : (⟨d * k * d⁻¹ * k⁻¹, hmem⟩ : ↥K) =
-        ⟨d * k * d⁻¹, hconj⟩ * ⟨k, hk⟩⁻¹ := Subtype.ext (by simp [mul_assoc])
-    rw [h3, QuotientGroup.mk_mul, QuotientGroup.mk_inv, h1]
-    simp
-  have hmemCore : (⟨d * k * d⁻¹ * k⁻¹, hmem⟩ : ↥K) ∈ CFSG.pCore 2 ↥K :=
-    (QuotientGroup.eq_one_iff (N := CFSG.pCore 2 ↥K) _).mp h2
-  exact (CFSG.mem_openPCoreOf_iff (p := 2) (H := K)
-    ⟨d * k * d⁻¹ * k⁻¹, hmem⟩).mpr hmemCore
 
 private theorem exists_centralizing_lift_of_barConjAut {K : Subgroup G} {b : G}
     (hbN : b ∈ Subgroup.normalizer (K : Set G)) {r : ℕ} (hr : r.Prime) (hr2 : r ≠ 2)
@@ -157,7 +124,7 @@ theorem exists_factor_centralizing_bar2 {K : Subgroup G} {b : G}
       Subtype.ext (show b ^ r = 1 from hbr ▸ pow_orderOf_eq_one b)
     rw [← map_pow, h1, map_one]
   have hlr : (QuotientGroup.mk ⟨l, hl⟩ : Bar2 K) ^ r = 1 := by
-    apply P22y.conj_injective_of_center_eq_bot hZ
+    apply conj_inj_of_center_bot hZ
     rw [map_pow, map_one, ← hbar, barConjAut_of_mem hbN, hbrB]
   have hpoint : ∀ y ∈ K, (b * y * b⁻¹) * (l * y * l⁻¹)⁻¹ ∈ CFSG.Open.pCoreOf 2 K := by
     intro y hy
@@ -170,7 +137,7 @@ theorem exists_factor_centralizing_bar2 {K : Subgroup G} {b : G}
     rw [barConjAut_of_mem hbN, barAction_mk, MulAut.conj_apply] at h1
     simp only [← QuotientGroup.mk_mul, ← QuotientGroup.mk_inv] at h1
     rw [QuotientGroup.eq_iff_div_mem] at h1
-    have hx := (CFSG.mem_openPCoreOf_iff (p := 2) (H := K)
+    have hx := (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (p := 2) (H := K)
       ((⟨b * y * b⁻¹, hby⟩ : ↥K) / ⟨l * y * l⁻¹, hly⟩)).mpr h1
     simpa [Subgroup.coe_div, div_eq_mul_inv] using hx
   obtain ⟨a, haK, hcomm, hapow, habar⟩ :=
@@ -261,7 +228,7 @@ private theorem factor_ne_one_of_mem_B0 {D : Data G} {Ch : Choice2011 G} (c : Ct
     simpa using this
   have hKZ : c.K ≤ Subgroup.centralizer (D.Z : Set G) :=
     le_centralizer_Z_of_perfect D Ch h4 h1930 c.toCtx23L
-      ((uc22p21c_Hinf_le (D.M ⊓ c.L)).trans inf_le_left) (uc22p21c_Hinf_perfect _)
+      ((uc22s209_hinf_le (D.M ⊓ c.L)).trans inf_le_left) (uc22p21c_Hinf_perfect _)
   exact hbZ (hKZ (hb_eq ▸ haK))
 
 theorem Ctx2311.exists_factor_of_mem_B0 {D : Data G} {Ch : Choice2011 G} (c : Ctx2311 D Ch)
@@ -291,7 +258,7 @@ theorem Ctx2311.exists_factor_of_mem_B0 {D : Data G} {Ch : Choice2011 G} (c : Ct
     (Nat.Prime.coprime_iff_not_dvd hr).mpr fun hd => hrn (hd.trans hOut)
   obtain ⟨a, haK, hcomm, hapow, hdcomm⟩ :=
     exists_factor_centralizing_bar2 hbN hr hr2 hbr hZ hcop
-  have hKM : c.K ≤ D.M ⊓ c.L := uc22p21c_Hinf_le (D.M ⊓ c.L)
+  have hKM : c.K ≤ D.M ⊓ c.L := uc22s209_hinf_le (D.M ⊓ c.L)
   have haM : a ∈ D.M := (hKM haK).1
   have haL : a ∈ c.L := (hKM haK).2
   have hdML : b * a⁻¹ ∈ D.M ⊓ c.L :=

@@ -73,7 +73,7 @@ theorem isUnipotentPoint_iff_charpoly_map
 
 noncomputable def translatedCharpoly {d : ℕ} (C : Matrix (Fin d) (Fin d) Y)
     (z : WithConv (Y →ₐ[k] k)) : Polynomial Y :=
-  C.charpoly.map (TauCeti.HopfAlgebra.rightTranslationAlgEquiv z⁻¹).toAlgHom.toRingHom -
+  C.charpoly.map (TauCeti.HopfAlgebra.rightTranslationAlgAut z⁻¹).toAlgHom.toRingHom -
     ((Polynomial.X - (1 : Polynomial k)) ^ d).map (algebraMap k Y)
 
 noncomputable def translatedCharpolyIdeal {d : ℕ} (C : Matrix (Fin d) (Fin d) Y)
@@ -100,12 +100,12 @@ theorem translatedCharpolyIdeal_le_ker_iff {d : ℕ} (C : Matrix (Fin d) (Fin d)
         rw [← Polynomial.coeff_map, h, Polynomial.coeff_zero]
       simpa using hzero
   have hτ : g.ofConv.toRingHom.comp
-        (TauCeti.HopfAlgebra.rightTranslationAlgEquiv z⁻¹).toAlgHom.toRingHom =
+        (TauCeti.HopfAlgebra.rightTranslationAlgAut z⁻¹).toAlgHom.toRingHom =
       (g * z⁻¹).ofConv.toRingHom := by
-    have hcomp : g.ofConv.comp (TauCeti.HopfAlgebra.rightTranslationAlgEquiv z⁻¹).toAlgHom =
+    have hcomp : g.ofConv.comp (TauCeti.HopfAlgebra.rightTranslationAlgAut z⁻¹).toAlgHom =
         (g * z⁻¹).ofConv := by
       rw [← TauCeti.HopfAlgebra.toConv_comp_rightTranslationAlgHom (f := g) (g := z⁻¹),
-        WithConv.ofConv_toConv, TauCeti.HopfAlgebra.rightTranslationAlgEquiv_toAlgHom]
+        WithConv.ofConv_toConv, TauCeti.HopfAlgebra.rightTranslationAlgAut_toAlgHom]
     rw [← hcomp]
     rfl
   have hQ : (((Polynomial.X - (1 : Polynomial k)) ^ d).map (algebraMap k Y)).map
@@ -263,7 +263,7 @@ theorem forall_isUnipotentPoint_of_semisimplePart_mem
   have hnonempty : ∀ z : Z', (PrimeSpectrum.zeroLocus (I z : Set Y)).Nonempty := by
     intro z
     obtain ⟨y, hy⟩ := z.2
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro hempty
     have htop : I z = ⊤ := PrimeSpectrum.zeroLocus_empty_iff_eq_top.mp hempty
     have hle : I z ≤ RingHom.ker y.ofConv.toRingHom := (hI z y).mpr hy

@@ -88,23 +88,6 @@ private theorem a7reflection_not_mem_three :
   · exact (by decide : a7reflection ≠ a7a) ha
   · exact (by decide : a7reflection ≠ a7a ^ 2) ha2
 
-private theorem a7_base_odd_centralizer_le_three
-    {X : Subgroup A7}
-    (hXodd : ∀ x : A7, x ∈ X → Odd (orderOf x))
-    (hXcent : X ≤ Subgroup.centralizer ({a7t} : Set A7)) :
-    X ≤ Subgroup.zpowers a7a := by
-  exact aSeven_odd_subgroup_centralizing_a7t_le_zpowers hXodd hXcent
-
-private theorem centralizer_conj_mem
-    {G : Type*} [Group G] (g t x : G)
-    (hx : x ∈ Subgroup.centralizer ({t} : Set G)) :
-    g * x * g⁻¹ ∈ Subgroup.centralizer ({g * t * g⁻¹} : Set G) := by
-  rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
-  calc
-    (g * x * g⁻¹) * (g * t * g⁻¹) = g * (x * t) * g⁻¹ := by group
-    _ = g * (t * x) * g⁻¹ := by rw [hx]
-    _ = (g * t * g⁻¹) * (g * x * g⁻¹) := by group
-
 /-- In the A₇ model, every involution has a cyclic odd torus inverted by an
 outside involution, and the odd part of its centralizer lies in the torus. -/
 public theorem secondCase_reflection_a7_torus
@@ -187,7 +170,7 @@ public theorem secondCase_reflection_a7_torus
         centralizer_conj_mem g t x0 hxcent
       simpa [hgt, MulAut.conj_apply] using hycent
     have hX0T0 : X0 ≤ Subgroup.zpowers a7a :=
-      a7_base_odd_centralizer_le_three hX0odd hX0cent
+      aSeven_odd_subgroup_centralizing_a7t_le_zpowers hX0odd hX0cent
     have hy0 : g * x * g⁻¹ ∈ X0 :=
       Subgroup.mem_map.mpr ⟨x, hx, rfl⟩
     have hy0T0 : g * x * g⁻¹ ∈ Subgroup.zpowers a7a := hX0T0 hy0

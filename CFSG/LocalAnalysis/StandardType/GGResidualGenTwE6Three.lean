@@ -13,12 +13,6 @@ public section
 
 namespace CFSG.StandardType
 
-private theorem resGen3_ggFixG_eq_ggHyperplane {G : Type} [Group G] (Bs : Subgroup G)
-    (r : MulAut ↥Bs) : ggFixG Bs r = ggHyperplane Bs r := by
-  have h : ggFix r = MonoidHom.eqLocus (r : ↥Bs →* ↥Bs) (MonoidHom.id ↥Bs) := by
-    ext b; rfl
-  rw [ggFixG, ggHyperplane, h]
-
 theorem le_iSup_ggRankOneIn_of_rootCompGenAvoiding {G : Type} [Group G] [Finite G] {p : ℕ}
     [Fact p.Prime] {Bs X : Subgroup G} (h : GGRootCompGenAvoiding p Bs X) :
     X ≤ ⨆ r : MulAut ↥Bs, ⨆ (_ : r ∈ ggAutomizer X Bs), ⨆ (_ : GGIsReflection p r),
@@ -31,7 +25,7 @@ theorem le_iSup_ggRankOneIn_of_rootCompGenAvoiding {G : Type} [Group G] [Finite 
       (f := (Subgroup.subgroupOfEquivOfLe hJC).toMonoidHom)
       (Subgroup.subgroupOfEquivOfLe hJC).surjective)
   have hJR : Jt ≤ ggRankOneIn X Bs t := by
-    rw [resGen3_ggFixG_eq_ggHyperplane] at hJC
+    rw [nsRG_ggFixG_eq_ggHyperplane] at hJC
     exact ggL1Ab_perfect_le_ggOTwoPrime_of_le (le_inf hJX hJC) hJperf
   have htA : t ∈ ggAutomizer X Bs := by
     obtain ⟨g, hgJ, hgN, hg⟩ := hind

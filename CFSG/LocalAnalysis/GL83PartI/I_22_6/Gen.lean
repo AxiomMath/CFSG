@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GL83PartI.I_22_6.Center
 public import CFSG.HardMathSupport.Timmesfeld.ComponentBalance.I_6_8
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Open.GeneratedCore
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -57,7 +59,7 @@ theorem IsFam.normSub_le_gamma (hF : IsFam p B 𝒦) (hK₀ : K₀ ∈ 𝒦)
   have hQB : cen B K₀ ⊔ Subgroup.zpowers b ≤ B := sup_le hCB ((Subgroup.zpowers_le).2 hb)
   have hcard : Nat.card (cen B K₀ ⊔ Subgroup.zpowers b : Subgroup G) =
       p * Nat.card (cen B K₀) := card_sup_zpowers hF.elem hCB hb hbC
-  obtain ⟨i, hi⟩ := exists_card_eq_pow (elem_mono hF.elem hCB)
+  obtain ⟨i, hi⟩ := exists_card_eq_pow (IsElemAbelian.mono hF.elem hCB)
   have hi1 : 1 ≤ i := by
     rcases Nat.eq_zero_or_pos i with h0 | h0
     · subst h0
@@ -67,7 +69,7 @@ theorem IsFam.normSub_le_gamma (hF : IsFam p B 𝒦) (hK₀ : K₀ ∈ 𝒦)
     · exact h0
   have hrank : 2 ≤ pRank p (cen B K₀ ⊔ Subgroup.zpowers b) := by
     have h := CFSG.SectionRank.le_pRank hp.one_lt (le_refl (cen B K₀ ⊔ Subgroup.zpowers b))
-      (elem_mono hF.elem hQB) (k := i + 1) (by rw [hcard, hi, pow_succ'])
+      (IsElemAbelian.mono hF.elem hQB) (k := i + 1) (by rw [hcard, hi, pow_succ'])
     omega
   have h1 : normSub (hF.normComm hK hb hbA) ≤
       Subgroup.centralizer ((cen B K₀ ⊔ Subgroup.zpowers b : Subgroup G) : Set G) :=
@@ -86,7 +88,7 @@ theorem IsFam.false_of_stab_le_cen (hodd : p ≠ 2) (hF : IsFam p B 𝒦)
     rw [hB]
     have := hp.two_le
     nlinarith
-  obtain ⟨b, hb, hbA⟩ := exists_not_mem_of_card_lt hlt
+  obtain ⟨b, hb, hbA⟩ := CFSG.exists_not_mem_of_card_lt hlt
   have hsup : B ≤ stab B K₀ ⊔ Subgroup.zpowers b := by
     have hle : stab B K₀ ⊔ Subgroup.zpowers b ≤ B := sup_le hAB ((Subgroup.zpowers_le).2 hb)
     have hc := card_sup_zpowers hF.elem hAB hb hbA
@@ -137,7 +139,7 @@ theorem IsFam.layer_le_gamma (hodd : p ≠ 2) (hF : IsFam p B 𝒦)
   have hC : p ∣ Nat.card (cen B K₀) := hF.dvd_card_cen hSC hK₀ hZ
   have hdvdK : p ∣ Nat.card K₀ := hZ.trans (Subgroup.card_subgroup_dvd_card _)
   have hAB : stab B K₀ ≤ B := inf_le_left
-  obtain ⟨i, hi⟩ := exists_card_eq_pow (elem_mono hF.elem hAB)
+  obtain ⟨i, hi⟩ := exists_card_eq_pow (IsElemAbelian.mono hF.elem hAB)
   obtain ⟨j, hj⟩ := exists_card_eq_pow hF.elem
   have hij : i < j := by
     have hle : i ≤ j := by

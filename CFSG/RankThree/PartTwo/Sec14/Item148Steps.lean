@@ -406,3 +406,25 @@ end Steps
     Sec14Std G A c L → Item148Simple A (lB A)
 
 end CFSG.RankThree.PartTwo.Sec14
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec14.Wales1411W
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open scoped commutatorElement Pointwise
+variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {c : G} [(ker142 A (lB A) c).Normal]
+
+public theorem img_le_normalizer_img {U V : Subgroup G} (hUV : U ≤ Subgroup.normalizer (V : Set G)) :
+    img142 A (lB A) c U ≤ Subgroup.normalizer
+      (img142 A (lB A) c V : Set (↥(kA142 A (lB A) c) ⧸ ker142 A (lB A) c)) := by
+  have h1 : U.subgroupOf (kA142 A (lB A) c) ≤
+      Subgroup.normalizer (V.subgroupOf (kA142 A (lB A) c) : Set ↥(kA142 A (lB A) c)) := by
+    intro u hu
+    refine Subgroup.mem_normalizer_fintype fun v hv => ?_
+    rw [SetLike.mem_coe, Subgroup.mem_subgroupOf] at hv ⊢
+    simpa using (Subgroup.mem_normalizer_iff.mp (hUV (Subgroup.mem_subgroupOf.mp hu)) v).mp hv
+  exact (Subgroup.map_mono h1).trans (Subgroup.le_normalizer_map _)
+
+end CFSG.RankThree.PartTwo.Sec14.Wales1411W

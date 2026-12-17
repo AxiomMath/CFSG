@@ -13,6 +13,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3MFODHyp
 public import CFSG.ClassicalInvolution.Q3.Q3NMM11
 public import CFSG.ClassicalInvolution.Q3.Q3NMSl23
 public import CFSG.ClassicalInvolution.Q3.Q3TIRed
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -45,7 +47,7 @@ theorem fixedOddFree_spinPlus {k : ℕ} (hk : 5 ≤ k) [Finite (spinGroup (quadP
     FixedOddFree (spinGroup (quadPlus k 𝔽₃) ⧸ Subgroup.center (spinGroup (quadPlus k 𝔽₃))) := by
   have hn3 : 3 ≤ k := by omega
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hF3 : Nat.card 𝔽₃ = 3 := ModelFacts.TG3.natCard_galoisField_three
+  have hF3 : Nat.card 𝔽₃ = 3 := Q3Z.natCard_galoisField_three
   have : Group.IsPerfect (spinGroup (quadPlus k 𝔽₃)) := isPerfect_spinGroup_quadPlus hn3
   have hQ := nondegenerate_polarBilin_quadPlus k 𝔽₃
   have hdim : Module.finrank 𝔽₃ (Fin k ⊕ Fin k → 𝔽₃) = 2 * k := by
@@ -55,7 +57,7 @@ theorem fixedOddFree_spinPlus {k : ℕ} (hk : 5 ≤ k) [Finite (spinGroup (quadP
   refine fixedOddFree_of_spin3 hF3 hQ (by omega) (range_spinAction_quadPlus (K := 𝔽₃) hn3) hEq
     (Asc77.liftSim_quadPlus (p := 3) (e := 1) (by norm_num) hk le_rfl _
       (by rw [QuotientGroup.ker_mk']))
-    (ModelFacts.open_isQuasisimple (isQuasisimple_spinGroup_quadPlus hn3)) hZ2 ?_
+    (LocalAnalysis.GLTheoremA.T263.DX.open_of_native (isQuasisimple_spinGroup_quadPlus hn3)) hZ2 ?_
   intro a hg ha
   rcases ha with ha | ha
   · exact oddCoreIn_fixed_conjES_of_sim_involution_n hF3 (by omega) hSL hSLZ hQ hEq ha hg
@@ -68,8 +70,8 @@ theorem fixedOddFree_spinMinus {k : ℕ} (hk : 4 ≤ k)
     FixedOddFree (spinGroup (quadMinus k 𝔽₃ (minusCoeffs 3 1).1 (minusCoeffs 3 1).2) ⧸
       Subgroup.center (spinGroup (quadMinus k 𝔽₃ (minusCoeffs 3 1).1 (minusCoeffs 3 1).2))) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hF3 : Nat.card 𝔽₃ = 3 := ModelFacts.TG3.natCard_galoisField_three
-  have h2 : (2 : 𝔽₃) ≠ 0 := Q3MFOD.two_ne_zero_of_card_three hF3
+  have hF3 : Nat.card 𝔽₃ = 3 := Q3Z.natCard_galoisField_three
+  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_of_card_three hF3
   have hirr := minusCoeffs_irr 3 1
   have : Group.IsPerfect (spinGroup (quadMinus k 𝔽₃ (minusCoeffs 3 1).1 (minusCoeffs 3 1).2)) :=
     isPerfect_spinGroup_quadMinus hk hirr
@@ -82,7 +84,7 @@ theorem fixedOddFree_spinMinus {k : ℕ} (hk : 4 ≤ k)
   refine fixedOddFree_of_spin3 hF3 hQ (by omega) (range_spinAction_quadMinus hk hirr) hEq
     (Asc77.liftSim_quadMinus (p := 3) (e := 1) (by norm_num) hk le_rfl _
       (by rw [QuotientGroup.ker_mk']))
-    (ModelFacts.open_isQuasisimple (isQuasisimple_spinGroup_quadMinus hk hirr)) hZ2 ?_
+    (LocalAnalysis.GLTheoremA.T263.DX.open_of_native (isQuasisimple_spinGroup_quadMinus hk hirr)) hZ2 ?_
   intro a hg ha
   rcases ha with ha | ha
   · exact (false_of_sim_involution_minus h2 hirr (by rw [hF3]; norm_num) (by omega) hQ ha
@@ -108,7 +110,7 @@ theorem fixedOddFree_of_lieModel_pOmegaPlus {k : ℕ} (hk : 5 ≤ k) {S : Type} 
   obtain ⟨ψ, hψ, hker⟩ :=
     Upgrade.lieModelCentralCover _ k 3 1 Nat.prime_three (by norm_num) hFT hadm S hS
   obtain ⟨hSq, -, -, -, -⟩ := Q3NM.centralQuotientData Nat.prime_three hFT hadm S ψ hψ hker
-  have hZ := center_eq_bot_of_isQuasisimple hSq
+  have hZ := LocalAnalysis.GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hSq
   have : Group.IsPerfect (modelUniv .POmegaPlus k 3 1 Nat.prime_three).K :=
     ⟨((ModelFacts.modelClauseZero .POmegaPlus k 3 1 Nat.prime_three hFT hadm).1).1⟩
   have hfz := modelFiniteCenterTwoGroup3 .POmegaPlus k Nat.prime_three hFT hadm
@@ -138,7 +140,7 @@ theorem fixedOddFree_of_lieModel_pOmegaMinus {k : ℕ} (hk : 4 ≤ k) {S : Type}
   obtain ⟨ψ, hψ, hker⟩ :=
     Upgrade.lieModelCentralCover _ k 3 1 Nat.prime_three (by norm_num) hFT hadm S hS
   obtain ⟨hSq, -, -, -, -⟩ := Q3NM.centralQuotientData Nat.prime_three hFT hadm S ψ hψ hker
-  have hZ := center_eq_bot_of_isQuasisimple hSq
+  have hZ := LocalAnalysis.GLTheoremA.HSubT.gu4_center_eq_bot_of_simple hSq
   have : Group.IsPerfect (modelUniv .POmegaMinus k 3 1 Nat.prime_three).K :=
     ⟨((ModelFacts.modelClauseZero .POmegaMinus k 3 1 Nat.prime_three hFT hadm).1).1⟩
   have hfz := modelFiniteCenterTwoGroup3 .POmegaMinus k Nat.prime_three hFT hadm

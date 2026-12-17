@@ -18,12 +18,6 @@ variable {G : Type} [Group G] [Finite G]
 
 namespace Proof155w3
 
-theorem isoLThreePi_of_mulEquiv {X X' : Type} [Group X] [Group X'] {p e : ℕ} [Fact p.Prime]
-    (φ : X ≃* X') (h : Sec4.IsoLThreePi X p e) : Sec4.IsoLThreePi X' p e := by
-  rcases h with ⟨hq, ⟨ψ⟩⟩ | ⟨hq, ⟨ψ⟩⟩
-  · exact Or.inl ⟨hq, ⟨φ.symm.trans ψ⟩⟩
-  · exact Or.inr ⟨hq, ⟨φ.symm.trans ψ⟩⟩
-
 theorem isoLThreePi_two_of_projSL_even {X : Type} [Group X] (k : ℕ)
     (φ : X ≃* CFSG.Assembly.RankThreeEven.projSL 3 (GaloisField 2 (2 * k))) :
     Sec4.IsoLThreePi X 2 (2 * k) := by
@@ -45,7 +39,7 @@ theorem not_isL3TwoPow_of_allPointsHJ {A : Subgroup G} {c : G} {L : Subgroup G}
   have hLeL : Le = L' := (h.chosen136.2 c' hc' L' hL').2 Le hLe.1 h3
   subst hLeL
   rintro ⟨n, -, hiso⟩
-  exact KFacts.KS14.ks17J2NotList.1 2 n (isoLThreePi_of_mulEquiv φ hiso)
+  exact KFacts.KS14.ks17J2NotList.1 2 n (Main148.isoLThreePi_congr φ hiso)
 
 section Read
 

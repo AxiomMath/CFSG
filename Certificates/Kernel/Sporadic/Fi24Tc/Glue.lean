@@ -27,7 +27,13 @@ theorem canonB : Canon3 609961 (RB 24) := CFSG.KS.Dec3.seedDone3_canon (by decid
 
 theorem cmp_all : ∀ q < SD.qk.length,
     cmpM (val (mat3 781 609961 (RB 23)) (mat3 781 609961 (RB 24)) SD) SD q :=
-  cmpM_of_chunks (R := AR) consts rfl canonA canonB struct_ok nchunks fun c hc => chk_all c hc
+by
+  have hm : AR.mul = CFSG.KC.Ord.mul3s AR.d AR.n LO CI AR.rm := by unfold AR MUL; rfl
+  have hc : CFSG.KC.Ord.consts3OK AR.d 11 AR.n LO AR.rm CI AR.one UP = true := by
+    unfold AR; dsimp only; exact consts
+  have h := cmpM_of_chunks (R := AR) (D := SD) hc hm canonA canonB struct_ok nchunks
+    fun c hc => chk_all c hc
+  exact h
 
 theorem facts_all : ∀ g ∈ tcSpec.facts,
     g.Holds (slpRegs (NativeSporadic.decode 3 781 1 NativeSporadic.Fi24primeSeed1)

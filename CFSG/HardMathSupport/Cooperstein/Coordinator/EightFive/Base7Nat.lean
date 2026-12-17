@@ -6,6 +6,8 @@ import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.HeartFix
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.EightFive.Base7Ctx
 public import CFSG.Quasithin.Background.B4Statement
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -31,7 +33,7 @@ theorem eq_one_of_permAct_fix {n : ℕ} (hn : 5 ≤ n) {γ : Perm (Fin n)}
       simp only [Finset.mem_univ, ite_true]
       decide
     have h1 := congrArg (fun x : G6.PermMod n => Multiplicative.toAdd x (γ i)) (h m hmc)
-    simp only [G6.permAct_apply, perm_inv_apply_apply, hm, toAdd_ofAdd, Pi.add_apply] at h1
+    simp only [G6.permAct_apply, ComponentClassification.SolMax.NFOrb.perm_inv_apply, hm, toAdd_ofAdd, Pi.add_apply] at h1
     by_contra hne
     push Not at hne
     rw [Pi.single_eq_same, Pi.single_eq_of_ne (Ne.symm hji), Pi.single_eq_of_ne hne.1,
@@ -89,7 +91,7 @@ theorem isAltNaturalSection_of_case5 {ψ : ↥H →* Perm (Fin 7)} (hψ : Functi
   have C := ctx_autSec (Or.inr rfl) hψ hA hH₀ hH₁ hUL
   have hLJ : autSec L U Z ≤ ffJ (autSec H U Z) := C.le_ffJ hA₀
   have hcardL : Nat.card (autSec L U Z) = 2520 := by
-    rw [C.card_eq, Bridge.card_alt_seven]
+    rw [C.card_eq, card_alt7]
   obtain ⟨⟨n', hn', π, hR, -⟩, -⟩ := h5
   rcases hn' with rfl | rfl
   · exfalso

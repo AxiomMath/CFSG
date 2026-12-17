@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YFRelG
 public import CFSG.GroupTheory.ElemAbelianClosure
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YAG
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.YamadaG23.YTdict1
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -16,33 +17,6 @@ open Subgroup CFSG.Open CFSG.OddStandard.HigherRank.G2Three
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
-
-private theorem f3_four_mul {G : Type} [Group G] {z t x y : G} (hzz : z * z = 1)
-    (htt : t * t = 1) (hzt : t * z = z * t)
-    (hx : x = 1 ∨ x = z ∨ x = t ∨ x = z * t)
-    (hy : y = 1 ∨ y = z ∨ y = t ∨ y = z * t) :
-    x * y = 1 ∨ x * y = z ∨ x * y = t ∨ x * y = z * t := by
-  rcases hx with rfl | rfl | rfl | rfl <;> rcases hy with rfl | rfl | rfl | rfl
-  · left; rw [one_mul]
-  · right; left; rw [one_mul]
-  · right; right; left; rw [one_mul]
-  · right; right; right; rw [one_mul]
-  · right; left; rw [mul_one]
-  · left; rw [hzz]
-  · right; right; right; rfl
-  · right; right; left; rw [← mul_assoc, hzz, one_mul]
-  · right; right; left; rw [mul_one]
-  · right; right; right; rw [hzt]
-  · left; rw [htt]
-  · right; left; rw [← mul_assoc, hzt, mul_assoc, htt, mul_one]
-  · right; right; right; rw [mul_one]
-  · right; right; left; rw [mul_assoc, hzt, ← mul_assoc, hzz, one_mul]
-  · right; left; rw [mul_assoc, htt, mul_one]
-  · left
-    calc (z * t) * (z * t) = z * ((t * z) * t) := by group
-      _ = z * ((z * t) * t) := by rw [hzt]
-      _ = z * (z * (t * t)) := by group
-      _ = 1 := by rw [htt, mul_one, hzz]
 
 private theorem f3_four_inv {G : Type} [Group G] {z t x : G} (hzz : z * z = 1)
     (htt : t * t = 1) (hzt : t * z = z * t)
@@ -70,7 +44,7 @@ private theorem f3_mem_closure_pair {G : Type} [Group G] {w z v : G} (hw : w ^ 2
     · exact Or.inr (Or.inl rfl)
   · exact Or.inl rfl
   · intro x y _ _ hx hy
-    exact f3_four_mul hzz hww hc hx hy
+    exact four_mul hzz hww hc hx hy
   · intro x _ hx
     exact f3_four_inv hzz hww hc hx
 
@@ -89,7 +63,7 @@ private theorem f3_isCyclic_closure_pair_of_mem {G : Type} [Group G] {z a : G}
     · exact Subgroup.mem_zpowers _
   exact Subgroup.isCyclic_of_le hle
 
-private theorem f3_w0_sq {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
+public theorem f3_w0_sq {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
     (s.fr.b₁ * s.fr.b₂) ^ 2 = 1 := by
   have hsrel : SRel s.fr := s3_srel hH.hS hH.hZ s
   have hc : Commute s.fr.b₁ s.fr.b₂ := commutatorElement_eq_one_iff_commute.mp hsrel.b1b2
@@ -111,20 +85,6 @@ private theorem f3_w0_comm {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp 
     _ = (s.fr.b₁ * s.fr.z) * s.fr.b₂ := by group
     _ = (s.fr.z * s.fr.b₁) * s.fr.b₂ := by rw [hzb1]
     _ = s.fr.z * (s.fr.b₁ * s.fr.b₂) := by group
-
-private theorem f3_conj_mem_cen {G : Type} [Group G] {B : Subgroup G} {g v : G}
-    (hg : g ∈ Subgroup.normalizer (B : Set G)) (hv : v ∈ cen B) :
-    g * v * g⁻¹ ∈ cen B := by
-  have hginv : g⁻¹ ∈ Subgroup.normalizer (B : Set G) := Subgroup.inv_mem _ hg
-  rcases Subgroup.mem_inf.mp hv with ⟨hvB, hvC⟩
-  refine Subgroup.mem_inf.mpr ⟨?_, ?_⟩
-  · simpa using (Subgroup.mem_normalizer_iff''.mp hginv v).mp hvB
-  · rw [Subgroup.mem_centralizer_iff] at hvC ⊢
-    intro b hb
-    have hb' : g⁻¹ * b * g ∈ B := (Subgroup.mem_normalizer_iff''.mp hg b).mp hb
-    calc b * (g * v * g⁻¹) = g * ((g⁻¹ * b * g) * v) * g⁻¹ := by group
-      _ = g * (v * (g⁻¹ * b * g)) * g⁻¹ := by rw [hvC (g⁻¹ * b * g) hb']
-      _ = (g * v * g⁻¹) * b := by group
 
 theorem f3_zL_eq_bot {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) : zL L = ⊥ := by
   have hle : zL L ≤ Subgroup.zpowers s.t := by
@@ -377,7 +337,7 @@ theorem f3_exists_tau {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) 
       ∀ w ∈ cen s.fr.B, w ≠ 1 → w ≠ s.fr.z → τ * w * τ⁻¹ = s.fr.z * w := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hmax : IsMaximalIn s.fr.S s.fr.B := hH.hLF.fact14.2.2.1.2.2.1
-  obtain ⟨τ, hτS, hτBmem⟩ := _root_.IsConcreteLE.exists_of_lt hmax.1
+  obtain ⟨τ, hτS, hτBmem⟩ := _root_.exists_mem_notMem_of_lt hmax.1
   have hBS : s.fr.B ≤ s.fr.S := s3_B_le_S s
   have hcoatom : IsCoatom (s.fr.B.subgroupOf s.fr.S) := by
     rw [isCoatom_iff_ge_of_le]
@@ -389,7 +349,7 @@ theorem f3_exists_tau {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) 
       exact Subgroup.mem_subgroupOf.mp this
     · intro K hKne hBK
       by_contra hKB
-      obtain ⟨k, hkK, hkB⟩ := IsConcreteLE.not_le_iff_exists.mp hKB
+      obtain ⟨k, hkK, hkB⟩ := not_le_iff_exists_mem_notMem.mp hKB
       let M : Subgroup G := K.map (Subgroup.subtype s.fr.S)
       have hMS : M ≤ s.fr.S := by
         intro x hx
@@ -422,7 +382,7 @@ theorem f3_exists_tau {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) 
     rw [hcomm]; group
   obtain ⟨w0, hw0V, hzV, hw0ne1, hzne1, hw0nez, hw0sq, hzsq, hw0z, henum⟩ := f3_V_elems hH
   have hτw0 : τ * w0 * τ⁻¹ = s.fr.z * w0 := by
-    have hmem : τ * w0 * τ⁻¹ ∈ cen s.fr.B := f3_conj_mem_cen hτNormB hw0V
+    have hmem : τ * w0 * τ⁻¹ ∈ cen s.fr.B := y7a_conj_mem_cen hτNormB hw0V
     rcases henum (τ * w0 * τ⁻¹) hmem with h1 | hz | hw | hzw
     · exfalso
       have : w0 = 1 := by
@@ -472,5 +432,47 @@ theorem f3_exists_tau {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) 
   · rw [hzw]
     calc τ * (s.fr.z * w0) * τ⁻¹ = (τ * s.fr.z * τ⁻¹) * (τ * w0 * τ⁻¹) := by group
       _ = s.fr.z * (s.fr.z * w0) := by rw [hτz, hτw0]
+
+end CFSG.OddStandard.HigherRank.YamadaG23
+
+end
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.OddStandard.HigherRank.G2Three
+open CFSG.OddStandard.HigherRank.G2Three.Sec1
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+public theorem s5_T_le_NHA {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) :
+    s.T ≤ normIn s.H s.fr.A := by
+  intro x hx
+  refine ⟨s.sylow_T.1 hx, ?_⟩
+  have hx1 : x ∈ e.T₁ := e.T_le hx
+  have hx2 : x⁻¹ ∈ e.T₁ := inv_mem hx1
+  show x ∈ normalizer (s.fr.A : Set G)
+  rw [Subgroup.mem_normalizer_iff]
+  intro a
+  constructor
+  · intro ha
+    exact s3_conj_A s e hH.h32 hx1 ha
+  · intro ha
+    have := s3_conj_A s e hH.h32 hx2 ha
+    simpa [mul_assoc] using this
+
+end CFSG.OddStandard.HigherRank.YamadaG23
+
+namespace CFSG.OddStandard.HigherRank.YamadaG23
+open Subgroup
+open CFSG.Open
+open CFSG.OddStandard.HigherRank.G2Three
+open CFSG.OddStandard.HigherRank.G2Three.Sec1
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {s : Setting3 G L} {e : Setting3.Ext s}
+
+public theorem y4_card_V (hH : F33Hyp s e) : Nat.card ↥(cen s.fr.B) = 4 := by
+  have h := (f3_V_isE2 hH).2
+  norm_num at h
+  exact h
 
 end CFSG.OddStandard.HigherRank.YamadaG23

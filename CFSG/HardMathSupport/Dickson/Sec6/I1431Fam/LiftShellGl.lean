@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.BlocksAut
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.InducedInner
 public import CFSG.HardMathSupport.Dickson.Sec6.I1431Fam.PslType
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -75,7 +76,7 @@ theorem s1431_false_of_lift_blocks_gl (π : Xs →* T) (_hπ : Function.Surjecti
     refine CFSG.LocalCores.isQuasisimple_map (hNq i) π fun hle => ?_
     have hle' : N i ≤ Subgroup.centralizer (N i : Set Xs) := fun x hx =>
       (Subgroup.mem_centralizer_iff).2 fun y hy => (Subgroup.mem_center_iff.mp (hker (hle hx)) y)
-    exact not_le_centralizer_of_isQuasisimple (isQuasisimple_open (hNq i)) hle'
+    exact EvenSmallLie.UnitarySix.YamadaEnd.not_le_centralizer_self_of_quasisimple (LocalAnalysis.GLTheoremA.T263.DX.open_of_native (hNq i)) hle'
   have hk' : ∃ k : ℕ, ∀ x ∈ Subgroup.derivedSeries ↥X k, (x : T) ∈ ⨆ i, N' i := by
     obtain ⟨k, hk⟩ := hk
     have hmemX : ∀ x : ↥C, π (x : Xs) ∈ X := by

@@ -40,7 +40,7 @@ theorem SwapElt.exists_conj_of_conj_mem {w : G} (hw : SwapElt L T R R₂ w)
   have hPG : IsSylowOf 2 P ⊤ := isSylowOf_of_card le_top
     ((Nat.card_congr ((MulAut.conj g).toEquiv.subtypeEquiv fun _ => Iff.rfl)).trans
       hS₁G.card_eq)
-  obtain ⟨S, hSC, hRS⟩ := AS76b.exists_isSylowOf_le (inf_le_right : S₁ ⊓ C ≤ C)
+  obtain ⟨S, hSC, hRS⟩ := RankThree.GF2n.Parrott.lemma34_exists_isSylowOf_ge (inf_le_right : S₁ ⊓ C ≤ C)
     ((hw.isPGroup_sup hS).to_le inf_le_left)
   obtain ⟨k, hkC, hk⟩ := (hPG.of_le hPC le_top).exists_mem_conj hSC
   have hkx : k⁻¹ * x * k = x := by
@@ -154,10 +154,10 @@ theorem SwapElt.false_of_conj_mem_R {w : G} (hw : SwapElt L T R R₂ w) (hS : Sz
     have htx := hcommute t ht hz
     have htx' := hcommute t' ht' hz'
     have h1 : h * t * h⁻¹ * w⁻¹ ∈ R := by
-      refine (hw.mem_sup_iff.mp (hhz t (mem_sup_left ht) htx)).resolve_left fun hth => ?_
+      refine (hw.mem_sup_iff.mp (hhz t (Subgroup.mem_sup_left ht) htx)).resolve_left fun hth => ?_
       exact hzY ⟨t, ht, htx, hth, rfl⟩
     have h2 : h * t' * h⁻¹ * w⁻¹ ∈ R := by
-      refine (hw.mem_sup_iff.mp (hhz t' (mem_sup_left ht') htx')).resolve_left fun hth => ?_
+      refine (hw.mem_sup_iff.mp (hhz t' (Subgroup.mem_sup_left ht') htx')).resolve_left fun hth => ?_
       exact hz'Y ⟨t', ht', htx', hth, rfl⟩
     refine ⟨t * t', mul_mem ht ht', ?_, ?_, hC.mul t ht t' ht'⟩
     · calc t * t' * x = t * (x * t') := by rw [mul_assoc, htx']
@@ -240,7 +240,7 @@ theorem SwapElt.false_of_conj_mem_not_R {w : G} (hw : SwapElt L T R R₂ w)
     exact hw.false_of_conj_mem_R hS h34 hR₂ h4 hne hcomm hC (hall b hb) hbA
       (g := h⁻¹) (by simpa [mul_assoc] using hb)
   have hb₁S : h * b₁ * h⁻¹ * w⁻¹ ∈ R :=
-    (hw.mem_sup_iff.mp (hhz b₁ (mem_sup_left (hS.T_le (Sec3.SzR.gmsA_le_T hb₁)))
+    (hw.mem_sup_iff.mp (hhz b₁ (Subgroup.mem_sup_left (hS.T_le (Sec3.SzR.gmsA_le_T hb₁)))
       (hA₁x b₁ hb₁))).resolve_left hb₁R
   have hstep2 : ∀ u : BinaryGaloisField (2 * a + 1),
       ∃ z ∈ R, z * x = x * z ∧ h * z * h⁻¹ ∈ R ∧ (φ z).1 = u := by
@@ -322,7 +322,7 @@ theorem SwapElt.false_of_conj_mem_not_R {w : G} (hw : SwapElt L T R R₂ w)
       · calc z₀ * b₁ * x = z₀ * (x * b₁) := by rw [mul_assoc, hA₁x b₁ hb₁]
           _ = x * (z₀ * b₁) := by rw [← mul_assoc, hz₀x, mul_assoc]
       · have h1 : h * z₀ * h⁻¹ * w⁻¹ ∈ R :=
-          (hw.mem_sup_iff.mp (hhz z₀ (mem_sup_left hz₀R) hz₀x)).resolve_left hz₀h
+          (hw.mem_sup_iff.mp (hhz z₀ (Subgroup.mem_sup_left hz₀R) hz₀x)).resolve_left hz₀h
         have e : h * (z₀ * b₁) * h⁻¹ =
             (h * z₀ * h⁻¹ * w⁻¹) * (w * (h * b₁ * h⁻¹ * w⁻¹) * w⁻¹) * w ^ 2 := by
           rw [sq]; group

@@ -30,7 +30,7 @@ theorem Hyp167.I_le_conjSubgroup_M (h1 : W16One G) (hS : Std15 G)
   rw [← hNB]
   intro i hi
   have hIab : IsElemAbelian 2 (conjClosure V X) := Hyp167.isElemAbelian_I h1 hS hX hVO
-  have hcomm : i * b = b * i := B2F.isElemAbelian_comm hIab hi hbI
+  have hcomm : i * b = b * i := RankThreeTheoremC.parity_comm hIab hi hbI
   exact CFSG.RankThree.GF2n.Tim77.mem_normalizer_of_commute_of_isTI hTI_B hbB hb1 hcomm
 
 theorem Hyp167.false_of_mQuot_A_le (h1 : W16One G) (hS : Std15 G) (_h152 : Thm152 G)
@@ -84,7 +84,7 @@ theorem Hyp167.false_of_mQuot_A_le (h1 : W16One G) (hS : Std15 G) (_h152 : Thm15
     obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.1 hWelem.isPGroup) ⟨w, hwW⟩
     have ht2 : ∃ k : ℕ, orderOf w = 2 ^ k :=
       ⟨k, by rw [← hk]; exact Subgroup.orderOf_coe ⟨w, hwW⟩⟩
-    exact (FourteenTwo.mem_cTilde_iff_comm.1
+    exact (UniquenessCase.PartTwo.c23ne_mem_cTilde_iff.1
       (hX.cex.mem_cTilde_of_orderOf ⟨hwM, hwCU⟩ ht2)).2.2 v hv
   have hIx : conjSubgroup (conjClosure V X) x = conjClosure V X := by
     rw [conjSubgroup_eq_iff_mem_normalizer]
@@ -111,7 +111,7 @@ theorem Hyp167.false_of_mQuot_A_le (h1 : W16One G) (hS : Std15 G) (_h152 : Thm15
       intro y hy
       rw [Set.mem_singleton_iff] at hy
       rw [hy]
-      exact B2F.isElemAbelian_comm hWelem htW hu
+      exact RankThreeTheoremC.parity_comm hWelem htW hu
     exact hxM (hW_le_Ct.trans (hX.cex.hyp.centralizer_le htV₀ ht1'))
   have hWinfM_eq_one : ⁅conjSubgroup A x ⊓ M, V⁆ = ⊥ := by
     refine le_bot_iff.1 ?_

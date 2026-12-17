@@ -9,16 +9,6 @@ public section
 
 namespace CFSG.Sporadic.Recognition.LyonsSims
 
-theorem comm_of_inverted {G : Type*} [Group G] {A : Subgroup G} {s : G}
-    (hsA : ∀ a ∈ A, s * a * s⁻¹ = a⁻¹) : ∀ a ∈ A, ∀ b ∈ A, a * b = b * a := by
-  intro a ha b hb
-  have h1 : s * (a * b) * s⁻¹ = (a * b)⁻¹ := hsA _ (A.mul_mem ha hb)
-  have h2 : s * (a * b) * s⁻¹ = a⁻¹ * b⁻¹ :=
-    calc s * (a * b) * s⁻¹ = (s * a * s⁻¹) * (s * b * s⁻¹) := by group
-      _ = a⁻¹ * b⁻¹ := by rw [hsA a ha, hsA b hb]
-  have h3 : (a * b)⁻¹ = (b * a)⁻¹ := by rw [← h1, h2, mul_inv_rev]
-  exact inv_injective h3
-
 theorem nonempty_mulEquiv_prod_of_hom_neg_one {C : Type*} [Group C] {s : C}
     (hs : s ∈ Subgroup.center C) (hs2 : s * s = 1) (hs1 : s ≠ 1) (χ : C →* ℤˣ)
     (hχ : χ s = -1) : Nonempty (C ≃* Multiplicative (ZMod 2) × χ.ker) := by

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrTableForms
 public import CFSG.LocalAnalysis.StandardType.GGBstarDeltaUDvdBound
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeLift
 public import CFSG.LocalAnalysis.StandardType.GGRecipeFieldUnitary
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 

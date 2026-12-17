@@ -589,7 +589,7 @@ theorem conj_mem_S₄
   rw [S4_eq_tKernel h.card_K] at hg ⊢
   have hgD : g ∈ F4.reeGamma h.K h.a ⊓ centralizer {invF h.K h.a} := by
     rw [(reeGamma_inf_centralizer_invE_invF h.one_le_a h.card_K).2.2.1, S4_eq_tKernel h.card_K]
-    exact mem_sup_left hg
+    exact Subgroup.mem_sup_left hg
   have hn := htN.conj_mem ⟨g, hgD⟩ (by rwa [mem_subgroupOf]) ⟨d, hd⟩
   rwa [mem_subgroupOf] at hn
 

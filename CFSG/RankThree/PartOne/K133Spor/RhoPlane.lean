@@ -2,7 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.K133Spor.GBarSound
 public import CFSG.RankThree.PartOne.K133Spor.HNHom
-public import Certificates.Certificate14999
+import Certificates.Kernel.K133.GBarFacts
 
 public section
 
@@ -77,7 +77,7 @@ theorem kappa_fix
 theorem rho4_planeFree :
     PlaneFreeGroup rho4.range := by
   intro x y u hx hy hyx hxy hu hux huy
-  have hG : GBarOK := Certificates.certificate14999
+  have hG : GBarOK := CertificateChecks.KernelK133.gbarOK
   have hG' : enumOK 256 colPerms gbarKeys gbarCert = true ∧ gbarCheck 256 gbarCert.pts = true := by
     simpa only [Bool.and_eq_true] using hG
   obtain ⟨henum, hcheck⟩ := hG'

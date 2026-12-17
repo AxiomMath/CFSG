@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieG2ELev
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieG2EInn
 public import CFSG.LocalAnalysis.GLTheoremA.PartI.LevelLieG2EOut
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieG2
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
+import CFSG.Shared.LieType.Steinberg.G2.Perfect
 
 public section
 
@@ -13,14 +15,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA
 open CFSG.Open CFSG.Yardstones.Md0ec50421ce4 CFSG.HardMathSupport.Solomon.Coordinator
   CFSG.LocalAnalysis.GLTheoremA.LevelLieG2E
 open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.Timmesfeld.ExceptionalOrders
-open CFSG.QuasithinUnique.Id2519 (isSimpleGroup_adjointGroup_g2)
-
-private theorem lieRowG2E_nonab {S : Type} [Group S] [IsSimpleGroup S]
-    (hc : ¬ (Nat.card S).Prime) : ∃ a b : S, a * b ≠ b * a := by
-  by_contra h
-  simp only [not_exists, ne_eq, not_not] at h
-  let : CommGroup S := { ‹Group S› with mul_comm := fun a b => h a b }
-  exact hc ((CommGroup.is_simple_iff_prime_card (α := S)).1 ‹IsSimpleGroup S›)
 
 
 theorem downLe_adjointG2_eight {K : Type} [Field K] [Finite K] [CharP K 2] (hK : Nat.card K = 8) :
@@ -40,12 +34,12 @@ theorem downLe_adjointG2_eight {K : Type} [Field K] [Finite K] [CharP K 2] (hK :
   let e : ↥(adjointGroup .G2 K) ≃* (TauCeti.CFSGIndex.lie ⟨.G2 q, hv⟩).Group :=
     ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm.trans eQ
   have : Finite ↥(adjointGroup .G2 K) := inferInstance
-  have : IsSimpleGroup ↥(adjointGroup .G2 K) := isSimpleGroup_adjointGroup_g2 (by rw [hK]; norm_num)
+  have : IsSimpleGroup ↥(adjointGroup .G2 K) := Quasithin.H13.isSimpleGroup_adjointGroup_G2 (by rw [hK]; norm_num)
   have hcard : Nat.card ↥(adjointGroup .G2 K) = 2 ^ 18 * (3 ^ 5 * 7 ^ 2 * 19 * 73) := by
     rw [card_adjointGroup_G2, hK]
     norm_num [CFSG.Open.ordG2]
   have hnc : ∃ a b : ↥(adjointGroup .G2 K), a * b ≠ b * a :=
-    lieRowG2E_nonab (by rw [hcard]; norm_num)
+    exists_noncomm_of_simple_not_prime (by rw [hcard]; norm_num)
   have hp2 : q.p = 2 := primePower_p_eq (r := 2) (e := 3) Nat.prime_two (by norm_num)
     (by rw [hqcard]; norm_num)
   refine downLe_of_chev2 hnc ⟨.G2 q, hv⟩ e (by simpa using hp2) ?_ ?_ ?_

@@ -252,7 +252,7 @@ theorem Good101.card_le_of_centralizes_Q1
   · have hPQ : P ≤ Q := fun x hx => hmemQ x hx fun r hr => hPQ1 x hx r (hcase hr)
     rw [inf_eq_left.mpr hPQ]
     exact Nat.le_mul_of_pos_left _ Nat.card_pos
-  · obtain ⟨r₀, hr₀A, hr₀Q1⟩ := IsConcreteLE.not_le_iff_exists.mp hcase
+  · obtain ⟨r₀, hr₀A, hr₀Q1⟩ := not_le_iff_exists_mem_notMem.mp hcase
     have htM : t ∈ M := hc.LB_le_M ht.mem_LB
     obtain ⟨τ, hτπ, -, -⟩ := hM.linear_of_centralizes htM (hc.LB_centralizes_Z ht.mem_LB)
     let φ : ↥P →* ↥C := commRightHom hC hP (Subgroup.mem_inf.mp hr₀A).2
@@ -275,7 +275,7 @@ theorem Good101.card_le_of_centralizes_Q1
       have h2 : Nat.card ↥C = Nat.card Z := by
         obtain ⟨g, hg⟩ := hC.conj
         rw [hg]
-        exact card_conjSubgroup g Z
+        exact natCard_conjSubgroup g Z
       exact h1.trans (le_of_eq h2)
     calc Nat.card ↥P = Nat.card ↥φ.ker * Nat.card ↥φ.range :=
           (Subgroup.card_ker_mul_card_range φ).symm

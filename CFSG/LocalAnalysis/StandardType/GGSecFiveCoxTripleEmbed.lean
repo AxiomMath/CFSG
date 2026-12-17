@@ -23,7 +23,8 @@ private theorem ct_em_ratExt_toRat {I : Type} [Fintype I] [DecidableEq I]
     (f : Module.End ℤ (I → ℤ)) (v : I → ℤ) :
     ct_em_ratExt f (toRat v) = toRat (f v) := by
   funext k
-  rw [ct_em_ratExt, Matrix.toLin'_apply, toRat_apply, ← LinearMap.toMatrix'_mulVec f v]
+  rw [ct_em_ratExt, Matrix.toLin'_apply', Matrix.mulVecLin_apply, toRat_apply,
+    ← LinearMap.toMatrix'_mulVec f v]
   simp only [Matrix.mulVec, dotProduct, RingHom.mapMatrix_apply, toRat_apply]
   push_cast
   rfl
@@ -32,11 +33,12 @@ private theorem ct_em_ratExt_mul {I : Type} [Fintype I] [DecidableEq I]
     (f g : Module.End ℤ (I → ℤ)) :
     ct_em_ratExt (f * g) = ct_em_ratExt f * ct_em_ratExt g := by
   rw [ct_em_ratExt, ct_em_ratExt, ct_em_ratExt, LinearMap.toMatrix'_mul, map_mul,
-    Matrix.toLin'_mul, Module.End.mul_eq_comp]
+    Matrix.toLin'_apply', Matrix.mulVecLin_mul, Module.End.mul_eq_comp, Matrix.toLin'_apply',
+    Matrix.toLin'_apply']
 
 private theorem ct_em_ratExt_one {I : Type} [Fintype I] [DecidableEq I] :
     ct_em_ratExt (1 : Module.End ℤ (I → ℤ)) = 1 := by
-  rw [ct_em_ratExt, LinearMap.toMatrix'_one, map_one, Matrix.toLin'_one,
+  rw [ct_em_ratExt, LinearMap.toMatrix'_one, map_one, Matrix.toLin'_apply', Matrix.mulVecLin_one,
     Module.End.one_eq_id]
 
 private noncomputable def ct_em_W {I : Type} [Fintype I] [DecidableEq I]

@@ -12,6 +12,8 @@ import CFSG.RankThree.PartTwo.Sec15.Item15Res10ProofV
 import CFSG.RankThree.PartTwo.Sec16.Item162Proof
 import CFSG.RankThree.PartTwo.Sec16.Item163StepsQProof
 public import CFSG.RankThree.PartTwo.Sec15.Item1514StepsQuot
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.RankThree.PartTwo.KFacts.KS14HJBasic
 
 public section
 
@@ -44,13 +46,13 @@ theorem step152SL25OmegaNeR_of_big
     obtain ⟨hSy, hZ⟩ := center_sylow_eq_zpowers_of_quot_j2 h415 hθ3 hJ hdL hd1 S hS1 hS2
     exact ⟨_, hSy, hZ⟩
   have hO2 : CFSG.Open.pCoreOf 2 Lb ≠ ⊥ := fun h0 => hfix (by rw [h0, bot_inf_eq])
-  have hLbtop : Lb ≠ ⊤ := fun htop => Sec6.centralizer_ne_top_of_ne_one hRb.toTheoremFourHyp
+  have hLbtop : Lb ≠ ⊤ := fun htop => Sec17.Proof1711.centralizer_ne_top hRb.toTheoremFourHyp
     hDb.ne_one (top_le_iff.mp (htop ▸ hDb.le_centralizer))
   have hperf := Sec6.isPerfect_of_mem_thetaComponentsAt hDb.mem_thetaComponentsAt
   obtain ⟨eθ⟩ := hJ
   have : IsSimpleGroup CFSG.Blueprint.NativeSporadic.J2 := CFSG.Sporadic.J2.isSimpleGroup_J2
   have hsimp : IsSimpleGroup (↥Lb ⧸ aschbacherSolvableCore 3 ↥Lb) := eθ.isSimpleGroup
-  have h3L : 3 ∣ Nat.card Lb := three_dvd_card_of_thetaQuot_j2 ⟨eθ⟩
+  have h3L : 3 ∣ Nat.card Lb := Sec16.three_dvd_card_of_j2 ⟨eθ⟩
   obtain ⟨eJ⟩ := Sec12.gap128OTwoHJ ↥Lb (hRb.toTheoremFourHyp.sectionFourHyp hLbtop) hperf ⟨eθ⟩
   have hq : CFSG.IsQuasisimple (↥Lb ⧸ CFSG.pCore 2 ↥Lb) :=
     isQuasisimple_of_mulEquiv_nativeJ2 CFSG.Sporadic.J2.isSimpleGroup_J2
@@ -68,7 +70,7 @@ theorem step152SL25OmegaNeR_of_big
     rcases step1515HJListLe_of h148 hbot h134 h48 G A b Lb hRb ⟨eθ⟩ Y₀ hY₀ hLbY₀ with
       h5 | h36 | hON | hfac
     · obtain ⟨e5⟩ := h5
-      rw [Nat.card_congr e5.toEquiv, card_alternatingGroup_five] at hdvd
+      rw [Nat.card_congr e5.toEquiv, card_alternatingGroup_fin_five] at hdvd
       norm_num at hdvd
     · rw [card_of_isTripleCover h36, card_alternatingGroup_six] at hdvd
       norm_num at hdvd

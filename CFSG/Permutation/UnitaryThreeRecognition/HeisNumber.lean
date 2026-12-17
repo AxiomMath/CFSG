@@ -4,19 +4,11 @@ public import Mathlib.Tactic.IntervalCases
 public import Mathlib.Tactic.NormNum.Prime
 public import Mathlib.Tactic.Linarith.Frontend
 public import Mathlib.Tactic.Ring.RingNF
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
 namespace CFSG.UnitaryThreeRecognition.Heisenberg
-
-theorem three_le_prime_pow {p f : ℕ} (hp : p.Prime) (hpodd : p ≠ 2) (hf : 1 ≤ f) :
-    3 ≤ p ^ f := by
-  have h3 : 3 ≤ p := by
-    have := hp.two_le
-    omega
-  calc 3 ≤ p := h3
-    _ = p ^ 1 := (pow_one p).symm
-    _ ≤ p ^ f := Nat.pow_le_pow_right hp.pos hf
 
 theorem gcd_succ_three_le (q : ℕ) : Nat.gcd (q + 1) 3 ≤ 3 :=
   Nat.le_of_dvd (by norm_num) (Nat.gcd_dvd_right _ _)

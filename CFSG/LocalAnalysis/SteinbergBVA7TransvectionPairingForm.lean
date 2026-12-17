@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.SteinbergBVA7TransvectionCenters
 public import CFSG.Quasithin.SteinbergBNA7Transvection
 public import Mathlib.FieldTheory.Finiteness
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.BilinearForm.Properties
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.LinearAlgebra.BilinearForm.Properties_2
 
 public section
 
@@ -34,16 +38,12 @@ theorem mem_transvectionSet {N : Subgroup (LinearMap.GeneralLinearGroup (ZMod 2)
     t ∈ transvectionSet N ↔ t ∈ N ∧ IsBinaryTransvection t :=
   Iff.rfl
 
-theorem zmodTwo_eq_zero_or_eq_one (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
-
 theorem exists_unit_eq_id_add_smulRight {u : V} {f : Dual (ZMod 2) V} (hfu : f u = 0) :
     ∃ n : LinearMap.GeneralLinearGroup (ZMod 2) V,
       (n : Module.End (ZMod 2) V) = LinearMap.id + f.smulRight u := by
   have h : (LinearMap.id + f.smulRight u : Module.End (ZMod 2) V) *
       (LinearMap.id + f.smulRight u) = 1 := by
-    rw [id_add_smulRight_mul hfu, BinaryTransvection.add_self_eq_zero, LinearMap.zero_smulRight,
+    rw [id_add_smulRight_mul hfu, f2_add_self, LinearMap.zero_smulRight,
       add_zero]
     rfl
   exact ⟨⟨_, _, h, h⟩, rfl⟩
@@ -68,20 +68,20 @@ theorem form_apply_eq_of_isometry {β : LinearMap.BilinForm (ZMod 2) V} (hβ : �
     rw [hhn] at this
     simp only [LinearMap.add_apply, LinearMap.id_apply, LinearMap.smulRight_apply, hz, hy,
       zero_smul, add_zero, one_smul, map_add] at this
-    rw [Quasithin.SteinbergBN.isAlt_apply_comm hβ]
+    rw [alt_comm hβ]
     exact add_eq_left.1 this
   obtain ⟨z, hz⟩ : ∃ z, β u z ≠ 0 := by
     by_contra hcon
     push Not at hcon
     exact hu (hnd.1 u hcon)
-  have hz1 : h z = 1 := zmodTwo_eq_one_of_ne_zero fun h0 => hz (hker z h0)
-  rcases zmodTwo_eq_zero_or_eq_one (h x) with hx | hx
+  have hz1 : h z = 1 := zmod_two_eq_one fun h0 => hz (hker z h0)
+  rcases zmod2_cases (h x) with hx | hx
   · rw [hx, hker x hx]
   · have hxz : h (x + z) = 0 := by
       rw [map_add, hx, hz1]
       rfl
     have hsum := hker _ hxz
-    rw [map_add, zmodTwo_eq_one_of_ne_zero hz] at hsum
+    rw [map_add, zmod_two_eq_one hz] at hsum
     rw [hx]
     have key : ∀ a : ZMod 2, a + 1 = 0 → a = 1 := by decide
     exact key _ hsum
@@ -366,7 +366,7 @@ theorem binary_transvection_pairing_form_dichotomy [FiniteDimensional (ZMod 2) V
   refine ⟨⟨?_, exists_form_of_pairing hgen hvφ hspanv hspanφ⟩, fun hpair => ?_, ?_, ?_, ?_⟩
   · rintro ⟨β, hβ, hnd, hNβ⟩ s hs t ht
     rw [← hform β hβ hnd hNβ s hs, ← hform β hβ hnd hNβ t ht,
-      Quasithin.SteinbergBN.isAlt_apply_comm hβ]
+      alt_comm hβ]
   · obtain ⟨β, hP⟩ := exists_form_of_pairing hgen hvφ hspanv hspanφ hpair
     exact ⟨β, hP, fun β' hP' => huniq β' β hP' hP⟩
   · intro β hβ hnd hNβ
@@ -382,10 +382,10 @@ theorem binary_transvection_pairing_form_dichotomy [FiniteDimensional (ZMod 2) V
       mem_centerFunctionals.2 ⟨hφvs, s, (mem_transvectionSet.1 hs).1, hsv⟩
     have hFt : φ t ∈ centerFunctionals N (v t) :=
       mem_centerFunctionals.2 ⟨hφvt, t, (mem_transvectionSet.1 ht).1, htv⟩
-    rcases zmodTwo_eq_zero_or_eq_one (φ s (v t)) with h1 | h1
-    · have h2 : φ t (v s) = 1 := zmodTwo_eq_one_of_ne_zero fun h => hst (h1.trans h.symm)
+    rcases zmod2_cases (φ s (v t)) with h1 | h1
+    · have h2 : φ t (v s) = 1 := zmod_two_eq_one fun h => hst (h1.trans h.symm)
       exact hasCenterFourGroup_of_one_way hvt hFt h2 hFs hφs h1
-    · have h2 : φ t (v s) = 0 := zmodTwo_eq_zero_of_ne_one fun h => hst (h1.trans h.symm)
+    · have h2 : φ t (v s) = 0 := eq_zero_of_ne_one fun h => hst (h1.trans h.symm)
       exact hasCenterFourGroup_of_one_way hvs hFs h1 hFt hφt h2
   · rintro ⟨u, f, g, hu, hli, hfu, hgu, Q, hQ, hQN, -, -⟩ ⟨β, hβ, hnd, hNβ⟩
     have hf0 : f ≠ 0 := by simpa using hli.ne_zero 0

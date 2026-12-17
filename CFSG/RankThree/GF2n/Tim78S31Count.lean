@@ -122,7 +122,7 @@ theorem pairAC : NCPair (conjSubgroup g U) (conjSubgroup x U) := by
            conj := ⟨x * g⁻¹, by rw [← conjSubgroup_mul, inv_mul_cancel_right]⟩
            ne_bot := fun hbot => D.ne_one (by
              have : α ∈ conjSubgroup g U ⊓ Subgroup.normalizer (conjSubgroup x U : Set G) :=
-               Subgroup.mem_inf.mpr ⟨hαA, conjSubgroup_eq_self_iff.mp D.fix⟩
+               Subgroup.mem_inf.mpr ⟨hαA, LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp D.fix⟩
              rwa [hbot, Subgroup.mem_bot] at this) },
     K.exp_conj g, fun h => D.not_comm_CA hCen hU fun c hc a ha => (h a ha c hc).symm⟩
 

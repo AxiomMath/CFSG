@@ -6,6 +6,7 @@ public import Certificates.Kernel.J4Q.KOrbOk
 public import Certificates.Kernel.J4Q.C4027I
 public import Certificates.Kernel.J4Q.D4K
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Certificates.Kernel.J4Q.VOrbBFS
 
 @[expose] public section
 
@@ -56,10 +57,10 @@ theorem kgens_ok : chkKGens = true := by
     have hm := inLK_mem kq_pts
     rw [← d4pts_map] at hm
     obtain ⟨p, hp, hpe⟩ := List.mem_map.1 hm
-    rw [← v2N_inj hpe]
+    rw [← CFSG.KC.J4Q.v2N_inj hpe]
     exact List.mem_eraseDups.1 hp
   have hdiff : differs x0Q1 rootV = true := by
-    rw [differs_eq x0Q1_wf rootV_wf']
+    rw [differs_eq x0Q1_wf rootV_wf]
     exact kq_diff
   have hlet : (CFSG.Sporadic.J4.QT2.kWords.all fun w => w.all fun l => letters.contains l) = true := by
     rw [kqWords_eq]

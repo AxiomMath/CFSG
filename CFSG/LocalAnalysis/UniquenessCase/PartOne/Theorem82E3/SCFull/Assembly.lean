@@ -28,24 +28,10 @@ private theorem orderOf_eq_three_of_mem_Z {c : Ctx812E G} (t : CaseTwoTransitive
   · exact absurd h1 hne
   · exact h3
 
-private theorem zpowers_eq_of_mem_Z {c : Ctx812E G} (t : CaseTwoTransitive c) {z : G}
-    (hz : z ∈ t.Z) (hz1 : z ≠ 1) : t.Z = Subgroup.zpowers z := by
-  have hZ_le : Subgroup.zpowers z ≤ t.Z := Subgroup.zpowers_le.mpr hz
-  refine (Subgroup.eq_of_le_of_card_ge hZ_le ?_).symm
-  simp [t.card_Z, Nat.card_zpowers, orderOf_eq_three_of_mem_Z t hz hz1]
-
 private theorem centralizer_eq_of_mem_Z {c : Ctx812E G} (t : CaseTwoTransitive c) {z : G}
     (hz : z ∈ t.Z) (hz1 : z ≠ 1) :
     Subgroup.centralizer (t.Z : Set G) = Subgroup.centralizer ({z} : Set G) := by
-  rw [zpowers_eq_of_mem_Z t hz hz1, Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
-
-private theorem A_le_AA {c : Ctx812E G} (t : CaseTwoTransitive c) (i : Fin 3) :
-    t.d.A i ≤ t.d.AA := by
-  rw [t.d.AA_def]
-  fin_cases i
-  · exact le_sup_left.trans le_sup_left
-  · exact le_sup_right.trans le_sup_left
-  · exact le_sup_right
+  rw [CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoTransitive.eq_zpowers_of_mem_Z t hz hz1, Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
 
 private theorem orderOf_eq_three_of_mem_A {c : Ctx812E G} (t : CaseTwoTransitive c)
     {i : Fin 3} {a : G} (ha : a ∈ t.d.A i) (ha1 : a ≠ 1) : orderOf a = 3 := by
@@ -60,7 +46,7 @@ private theorem le_centralizer_of_mem_Z_of_central {c : Ctx812E G} (t : CaseTwoT
     {z : G} (hz : z ∈ t.Z) (hz1 : z ≠ 1) {x : G}
     (hxP : x ∈ t.P) (hxc : ∀ g ∈ t.P, g * x = x * g) (hx3 : x ^ 3 = 1) :
     Subgroup.centralizer ({z} : Set G) ≤ Subgroup.centralizer ({x} : Set G) := by
-  have hZeq : t.Z = Subgroup.zpowers z := zpowers_eq_of_mem_Z t hz hz1
+  have hZeq : t.Z = Subgroup.zpowers z := CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoTransitive.eq_zpowers_of_mem_Z t hz hz1
   have hxZ : x ∈ t.Z := t.mem_Z_of_forall_commute hxP hxc hx3
   rw [hZeq] at hxZ
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hxZ
@@ -117,7 +103,7 @@ theorem centralizer_dichotomy_of_mem_Z
     intro x hxP hxc hx3
     exact le_centralizer_of_mem_Z_of_central t hz hz1 hxP hxc hx3
   obtain ⟨i, a, haAi, haz2⟩ := t.d.exists_axis_not_mem_z2Of hAP hn e
-  have haA : a ∈ t.d.AA := A_le_AA t i haAi
+  have haA : a ∈ t.d.AA := Theorem82.CaseTwoTransitive.A_le_AA t i haAi
   have hone : (1 : G) ∈ CFSG.LocalAnalysis.UniquenessCase.UC22.InS3.UC326.z2Of t.P := by
     change (1 : G) ∈ (Subgroup.upperCentralSeries ↥t.P 2).map t.P.subtype
     exact Subgroup.mem_map_of_mem t.P.subtype (Subgroup.one_mem _)
@@ -154,7 +140,7 @@ theorem not_three_dvd_card_of_mem_thetaComponentsAt_of_mem_Z
     {z : G} (hz : z ∈ t.Z) (hz1 : z ≠ 1) {L : Subgroup G}
     (hL : L ∈ CFSG.RankThree.thetaComponentsAt 3 z) : ¬ 3 ∣ Nat.card L := by
   let H : Subgroup G := Subgroup.centralizer ({z} : Set G)
-  have hZeq : t.Z = Subgroup.zpowers z := zpowers_eq_of_mem_Z t hz hz1
+  have hZeq : t.Z = Subgroup.zpowers z := CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.CaseTwoTransitive.eq_zpowers_of_mem_Z t hz hz1
   have hz3 : orderOf z = 3 := orderOf_eq_three_of_mem_Z t hz hz1
   have hHZ : Subgroup.centralizer (t.Z : Set G) = H := by
     change Subgroup.centralizer (t.Z : Set G) = Subgroup.centralizer ({z} : Set G)

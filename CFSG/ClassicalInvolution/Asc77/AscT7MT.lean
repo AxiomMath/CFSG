@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Asc77.AscT7ME
 import CFSG.ClassicalInvolution.Asc77.AscSu4ShapeEng
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Data.Matrix.Basic
 
 public section
 

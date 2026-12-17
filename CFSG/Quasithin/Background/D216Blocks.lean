@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.D216Sub
 public import CFSG.Quasithin.Background.D2Decomp
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -59,30 +60,6 @@ section Blocks
 
 variable {V : Type*} [CommGroup V] [Finite V]
 
-omit [CommGroup V] [Finite V] in
-theorem mem_sup_of_commute216 {H : Type*} [Group H] {K N : Subgroup H}
-    (h : ∀ a ∈ K, ∀ b ∈ N, a * b = b * a) {x : H} (hx : x ∈ K ⊔ N) :
-    ∃ a ∈ K, ∃ b ∈ N, x = a * b := by
-  let S : Subgroup H :=
-    { carrier := {x | ∃ a ∈ K, ∃ b ∈ N, x = a * b}
-      one_mem' := ⟨1, K.one_mem, 1, N.one_mem, by simp⟩
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', K.mul_mem ha ha', b * b', N.mul_mem hb hb', ?_⟩
-        have := h a' ha' b hb
-        calc a * b * (a' * b') = a * (b * a') * b' := by group
-          _ = a * (a' * b) * b' := by rw [← this]
-          _ = a * a' * (b * b') := by group
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, K.inv_mem ha, b⁻¹, N.inv_mem hb, ?_⟩
-        have := h a⁻¹ (K.inv_mem ha) b⁻¹ (N.inv_mem hb)
-        calc (a * b)⁻¹ = b⁻¹ * a⁻¹ := by group
-          _ = a⁻¹ * b⁻¹ := this.symm }
-  have hK : K ≤ S := fun a ha => ⟨a, ha, 1, N.one_mem, by simp⟩
-  have hN : N ≤ S := fun b hb => ⟨1, K.one_mem, b, hb, by simp⟩
-  exact (sup_le hK hN) hx
-
 open Classical in
 structure IsBlocks216 (X : Subgroup (MulAut V)) (I : Finset (Subgroup (MulAut V))) : Prop where
   ne_bot : ∀ L ∈ I, L ≠ ⊥
@@ -100,11 +77,6 @@ end Blocks
 section BlocksUnion
 
 variable {V : Type*} [CommGroup V] [Finite V]
-
-omit [Finite V] in
-theorem commV_mono216 {X X' : Subgroup (MulAut V)} (h : X ≤ X') : commV X ≤ commV X' := by
-  rw [commV_eq_commSub, commV_eq_commSub]
-  exact commSub_mono le_rfl h
 
 open Classical in
 theorem IsBlocks216.union {X G₁ G₂ : Subgroup (MulAut V)} {I₁ I₂ : Finset (Subgroup (MulAut V))}
@@ -125,8 +97,8 @@ theorem IsBlocks216.union {X G₁ G₂ : Subgroup (MulAut V)} {I₁ I₂ : Finse
   have hdisj' : ∀ L ∈ I₂, L ∉ I₁ := fun L hL2 hL1 => hdisj L hL1 hL2
   have hVfix₁ : V₁ ≤ fixV G₂ := commSub_eq_bot_iff.mp hz₂
   have hVfix₂ : V₂ ≤ fixV G₁ := commSub_eq_bot_iff.mp hz₁
-  have hcL₁ : ∀ L ∈ I₁, commV L ≤ V₁ := fun L hL => (commV_mono216 (hLle₁ L hL)).trans hc₁
-  have hcL₂ : ∀ L ∈ I₂, commV L ≤ V₂ := fun L hL => (commV_mono216 (hLle₂ L hL)).trans hc₂
+  have hcL₁ : ∀ L ∈ I₁, commV L ≤ V₁ := fun L hL => (H13.Mat.commV_mono_mat (hLle₁ L hL)).trans hc₁
+  have hcL₂ : ∀ L ∈ I₂, commV L ≤ V₂ := fun L hL => (H13.Mat.commV_mono_mat (hLle₂ L hL)).trans hc₂
   refine
     { ne_bot := fun L hL => ?_
       indec := fun L hL => ?_
@@ -153,8 +125,8 @@ theorem IsBlocks216.union {X G₁ G₂ : Subgroup (MulAut V)} {I₁ I₂ : Finse
       have hAle : (⨆ L' ∈ I₁.erase L, L') ≤ G₁ :=
         iSup₂_le fun L' hL' => hLle₁ L' (Finset.mem_of_mem_erase hL')
       refine (Subgroup.eq_bot_iff_forall _).2 fun x hx => ?_
-      obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute216
-        (K := ⨆ L' ∈ I₁.erase L, L') (N := G₂) (fun a ha b hb => hcomm12 a (hAle ha) b hb) hx.2
+      obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
+        (V := ⨆ L' ∈ I₁.erase L, L') (R := G₂) (fun a ha b hb => hcomm12 a (hAle ha) b hb) hx.2
       have hbG₁ : b ∈ G₁ := by
         have := G₁.mul_mem (G₁.inv_mem (hAle ha)) (hLle₁ L h1 hx.1)
         simpa using this
@@ -170,8 +142,8 @@ theorem IsBlocks216.union {X G₁ G₂ : Subgroup (MulAut V)} {I₁ I₂ : Finse
       have hBle : (⨆ L' ∈ I₂.erase L, L') ≤ G₂ :=
         iSup₂_le fun L' hL' => hLle₂ L' (Finset.mem_of_mem_erase hL')
       refine (Subgroup.eq_bot_iff_forall _).2 fun x hx => ?_
-      obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute216
-        (K := G₁) (N := ⨆ L' ∈ I₂.erase L, L') (fun a ha b hb => hcomm12 a ha b (hBle hb)) hx.2
+      obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm
+        (V := G₁) (R := ⨆ L' ∈ I₂.erase L, L') (fun a ha b hb => hcomm12 a ha b (hBle hb)) hx.2
       have haG₂ : a ∈ G₂ := by
         have := G₂.mul_mem (hLle₂ L h2 hx.1) (G₂.inv_mem (hBle hb))
         simpa using this
@@ -257,7 +229,7 @@ theorem exists_isBlocks216 {r : ℚ} (hr2 : r ≤ 2) :
     | _ n ih =>
       intro X hn hr hJ
       obtain ⟨A₀, hA₀⟩ := QhatStar_nonempty hr hr2
-      have hXne : X ≠ ⊥ := fun hb => ne_bot_of_mem_QhatStar216 hA₀ (le_bot_iff.mp (hb ▸ le_of_mem_QhatStar216 hA₀))
+      have hXne : X ≠ ⊥ := fun hb => ne_bot_of_mem_QhatStar216 hA₀ (le_bot_iff.mp (hb ▸ QhatStar_le hA₀))
       by_cases hdec : HasSumDecomposition X
       · obtain ⟨G₁, G₂, V₁, V₂, hG₁ne, hG₂ne, Q₁, Q₂, hQ, hdisj, hG₁, hG₂, hdir, hc₁, hc₂, hz₁, hz₂⟩ :=
           hdec
@@ -276,9 +248,9 @@ theorem exists_isBlocks216 {r : ℚ} (hr2 : r ≤ 2) :
           rw [hG₂, h]
           simp
         have hG₁X : G₁ ≤ X := by
-          rw [hG₁]; exact iSup₂_le fun A hA => le_of_mem_QhatStar216 (hQ₁sub hA)
+          rw [hG₁]; exact iSup₂_le fun A hA => QhatStar_le (hQ₁sub hA)
         have hG₂X : G₂ ≤ X := by
-          rw [hG₂]; exact iSup₂_le fun A hA => le_of_mem_QhatStar216 (hQ₂sub hA)
+          rw [hG₂]; exact iSup₂_le fun A hA => QhatStar_le (hQ₂sub hA)
         have hle₁ : ∀ A ∈ Q₁, A ≤ G₁ := fun A hA => hG₁ ▸ le_iSup₂ (f := fun A (_ : A ∈ Q₁) => A) A hA
         have hle₂ : ∀ A ∈ Q₂, A ≤ G₂ := fun A hA => hG₂ ▸ le_iSup₂ (f := fun A (_ : A ∈ Q₂) => A) A hA
         have hinf := inf_eq_bot_of_split216 hdir.1 hz₁ hz₂
@@ -366,8 +338,8 @@ theorem exists_isBlocks216 {r : ℚ} (hr2 : r ≤ 2) :
         · rw [Finset.mem_singleton] at hL
           subst hL
           ext A
-          exact ⟨fun h => ⟨h, le_of_mem_QhatStar216 h⟩, fun h => h.1⟩
-        · exact ⟨X, Finset.mem_singleton_self X, le_of_mem_QhatStar216 hA⟩
+          exact ⟨fun h => ⟨h, QhatStar_le h⟩, fun h => h.1⟩
+        · exact ⟨X, Finset.mem_singleton_self X, QhatStar_le hA⟩
   intro X hr hJ
   exact key _ X rfl hr hJ
 

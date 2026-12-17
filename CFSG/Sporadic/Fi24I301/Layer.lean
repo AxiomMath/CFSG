@@ -15,15 +15,6 @@ section Conj
 
 variable {G : Type} [Group G]
 
-private theorem glaPLayer_gLBConj_aux (p : ℕ) (g : G) (X : Subgroup G) :
-    GLAPLayer p (GLBConj g X) = GLBConj g (GLAPLayer p X) := by
-  refine gLBConj_eq_of_forall_ge (F := GLAPLayer p) (fun g X => ?_) g X
-  unfold GLBConj
-  rw [Subgroup.map_le_iff_le_comap]
-  refine sSup_le fun L hL => ?_
-  rw [← Subgroup.map_le_iff_le_comap]
-  exact le_sSup (glaPComponent_gLBConj hL g)
-
 variable [Finite G]
 
 private theorem isTypeWithCenter_of_pQuot_equiv_aux {p : ℕ} {X Y : Subgroup G}
@@ -41,7 +32,7 @@ theorem isTypeWithCenter_glaPLayer_centralizer_of_isConj {p : ℕ}
   have hC : Subgroup.centralizer ({c * x * c⁻¹} : Set G) =
       GLBConj c⁻¹ (Subgroup.centralizer ({x} : Set G)) := by
     rw [← centralizer_singleton_gLBConj, inv_inv]
-  rw [hC, glaPLayer_gLBConj_aux]
+  rw [hC, HardMathSupport.Solomon.UniquenessMaximal.layer_gLBConj]
   exact isTypeWithCenter_of_pQuot_equiv_aux (conjQuotEquiv p c⁻¹ _) h
 
 end Conj

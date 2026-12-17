@@ -67,7 +67,7 @@ theorem radicalCharacteristicCase3_of_q8 (hNP : NoCommutingConjugate)
   intro G _ _ T M H S z hs ht K hK hBe hcl hc3 R hRD hR2 hle
   have hall := hNP G T M H S z hs ht K hK hBe hcl (Or.inr hc3)
   have hD : conjJoin H K = K := by
-    refine le_antisymm (iSup_le fun g => ?_) (le_conjJoin_self H K)
+    refine le_antisymm (iSup_le fun g => ?_) (Setup.Lift.PieceDel.self_le_conjJoin H K)
     have := hall (g : G)⁻¹ (H.inv_mem g.2)
     simp only [CFSG.conjugate, inv_inv] at this
     exact this.le

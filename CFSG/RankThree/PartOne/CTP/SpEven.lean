@@ -36,7 +36,7 @@ theorem hom_injective_of_long_even [Finite F] [CharP F 2] (hF : 4 ≤ Nat.card F
     [Group G] {φ : StatedSp 2 F →* G} (hl : Function.Injective (φ.comp (spBlock F 1))) :
     Function.Injective φ := by
   have hφ1 : (φ.comp (spBlock F 1)) (tv 0 1 (1 : F)) ≠ 1 :=
-    fun h => tv_zero_one_one_ne_one (hl (h.trans (map_one _).symm))
+    fun h => ClassicalInvolution.WeakCT.tv01_ne_one (hl (h.trans (map_one _).symm))
   have hq : IsQuasisimple (StatedSp 2 F) :=
     Symplectic.isQuasisimple 2 F (by norm_num) (Or.inl (Or.inr hF))
   have hker : φ.ker ≤ Subgroup.center (StatedSp 2 F) :=
@@ -430,7 +430,7 @@ private theorem frameMap_exists_ne_one
   refine ⟨a, ⟨x (sroot a) 1, x_mem hE (single_mem_roots a) 1⟩, ?_⟩
   rw [hfmu]
   intro h
-  exact tv_zero_one_one_ne_one (hρa (h.trans (map_one _).symm))
+  exact ClassicalInvolution.WeakCT.tv01_ne_one (hρa (h.trans (map_one _).symm))
 
 private theorem map_on_sroot
     (hE : Steinberg.ChevalleyExtras D F x C O)

@@ -3,6 +3,8 @@ module
 public import CFSG.LargeExtraspecial.DWFldSL2
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Blueprint.Catalog
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -11,30 +13,6 @@ namespace CFSG.LargeExtraspecial.DW
 open Matrix CFSG.Assembly.LowTwoRank CFSG.Blueprint
 
 section Field
-
-theorem charP_two_of_card_eq {K : Type} [Field K] [Finite K] {f : ℕ} (hK : Nat.card K = 2 ^ f) :
-    CharP K 2 := by
-  have := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := f) (by rw [← Nat.card_eq_fintype_card, hK])
-
-theorem exists_ne_zero_ne_one_of_card {K : Type} [Field K] [Finite K] {f : ℕ}
-    (hK : Nat.card K = 2 ^ f) (hf : 2 ≤ f) : ∃ s : K, s ≠ 0 ∧ s ≠ 1 := by
-  by_contra! h
-  have hsurj : Function.Surjective fun b : Bool => if b then (1 : K) else 0 := by
-    intro s
-    by_cases hs : s = 0
-    · exact ⟨false, by simp [hs]⟩
-    · exact ⟨true, by simp [h s hs]⟩
-  have hle := Nat.card_le_card_of_surjective _ hsurj
-  rw [hK, show Nat.card Bool = 2 by simp] at hle
-  have : 2 ^ 2 ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) hf
-  omega
-
-theorem exists_sq_eq_of_charTwo {K : Type} [Field K] [Finite K] [CharP K 2] (a : K) :
-    ∃ μ : K, μ * μ = a := by
-  obtain ⟨μ, hμ⟩ := FiniteField.isSquare_of_char_two (ringChar.eq K 2) a
-  exact ⟨μ, hμ.symm⟩
 
 end Field
 
@@ -104,10 +82,6 @@ section Linear
 
 variable {X : Type} [Group X] {D : Set X}
 
-theorem mem_statedSL_iff_det {n : ℕ} {K : Type} [Field K] {g : GL (Fin n) K} :
-    g ∈ StatedSL n K ↔ (g : Matrix (Fin n) (Fin n) K).det = 1 :=
-  CFSG.Open.StatedAPI.mem_statedSL_iff
-
 theorem false_of_statedProj_statedSL [Finite X] {n : ℕ} {K : Type} [Field K] [Finite K]
     [CharP K 2] {s : K} (hs0 : s ≠ 0) (hs1 : s ≠ 1) (e : X ≃* StatedProj (StatedSL n K))
     (hD : IsTransClass34 D) : False := by
@@ -137,7 +111,7 @@ theorem false_of_statedProj_statedSL [Finite X] {n : ℕ} {K : Type} [Field K] [
       (mul_ne_zero hμ0 hμ0), one_smul]
   have hB'1 : B' ≠ 1 := fun h => hB1 μ (by rw [hM, h])
   obtain ⟨w, u, Hm, hind, hBw, hBu, hHw, hHu, hdet⟩ := exists_plane_transvection hB'2 hB'1 s
-  let C : StatedSL n K := ⟨Matrix.SpecialLinearGroup.toGL ⟨Hm, hdet⟩, mem_statedSL_iff_det.2 hdet⟩
+  let C : StatedSL n K := ⟨Matrix.SpecialLinearGroup.toGL ⟨Hm, hdet⟩, Open.StatedAPI.mem_statedSL_iff.2 hdet⟩
   have hC : (((C : StatedSL n K) : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) = Hm := rfl
   have hCi : (((C⁻¹ : StatedSL n K) : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) * Hm = 1 := by
     rw [← hC]
@@ -160,8 +134,8 @@ theorem false_of_lieModel_PSL [Finite X] {n f : ℕ} (hf : 2 ≤ f) (h : LieMode
     (hD : IsTransClass34 D) : False := by
   rcases h with ⟨-, hcl⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩ | ⟨-, ht, -⟩
   · obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := hcl
-    have := charP_two_of_card_eq hK
-    obtain ⟨s, hs0, hs1⟩ := exists_ne_zero_ne_one_of_card hK hf
+    have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
+    obtain ⟨s, hs0, hs1⟩ := burnsideI23x_exists_ne_zero_one hK hf
     exact false_of_statedProj_statedSL hs0 hs1 e hD
   · exact absurd ht (by decide)
   · exact absurd ht (by decide)

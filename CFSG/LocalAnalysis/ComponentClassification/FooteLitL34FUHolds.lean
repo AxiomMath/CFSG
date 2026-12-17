@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitL34FUSylow
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitL34FUStep
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitGoldschmidt
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PerfectSubgroupLeTwoResidual
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.PerfectSubgroupLeTwoResidual
 
 public section
 
@@ -35,33 +38,7 @@ theorem eq_of_card_eq_two {G : Type*} [Group G] [Finite G] {H : Subgroup G}
     exact absurd rfl hy1
   · rw [Nat.cast_ofNat, h, zpow_one]
 
-theorem eq_one_or_eq_of_mem_zpowers {G : Type*} [Group G] {x y : G} (hx : x * x = 1)
-    (hy : y ∈ zpowers x) : y = 1 ∨ y = x := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-  have h2 : x ^ (2 : ℤ) = 1 := by rw [zpow_two, hx]
-  rw [← Int.mul_ediv_add_emod k 2, zpow_add, zpow_mul, h2, one_zpow, one_mul]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [h, zpow_zero]
-  · right
-    rw [h, zpow_one]
-
 variable {X : Type} [Group X] [Finite X]
-
-theorem mem_twoResidualOf_top [IsSimpleGroup X] (hnab : ∃ a b : X, a * b ≠ b * a) (a : X) :
-    a ∈ GorensteinWalter.twoResidualOf (⊤ : Subgroup X) := by
-  have hcomm : ⁅(⊤ : Subgroup X), (⊤ : Subgroup X)⁆ = (⊤ : Subgroup X) := by
-    rcases (Subgroup.commutator_normal (⊤ : Subgroup X) ⊤).eq_bot_or_eq_top with h | h
-    · exfalso
-      obtain ⟨x, y, hxy⟩ := hnab
-      apply hxy
-      have h1 : ⁅x, y⁆ ∈ ⁅(⊤ : Subgroup X), (⊤ : Subgroup X)⁆ :=
-        Subgroup.commutator_mem_commutator (mem_top x) (mem_top y)
-      rw [h, mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
-      exact h1
-    · exact h
-  have hperf : Group.IsPerfect ↥(⊤ : Subgroup X) := Subgroup.isPerfect_iff.mpr hcomm
-  exact GorensteinWalter.perfect_subgroup_le_twoResidualOf ⊤ ⊤ le_rfl hperf (mem_top a)
 
 theorem card_quotient_R :
     Nat.card (↥R ⧸ S.subgroupOf R) = 12 := by
@@ -165,7 +142,7 @@ theorem exists_index_two
   · rintro _ ⟨w, hwM, rfl⟩ hw2 hcnt
     have hw2' : (w : X) * w = 1 := hw2
     obtain ⟨hw1, hwy⟩ := hexcl w (hfield w hw2' hcnt)
-    rcases eq_one_or_eq_of_mem_zpowers he₂2 (mem_comap.mp hwM) with h | h
+    rcases mem_zpowers_involution he₂2 (mem_comap.mp hwM) with h | h
     · exact hw1 h
     · exact hwy h
 
@@ -180,7 +157,7 @@ theorem not_extremal (h13 : Sol76T13.SolomonThm13Simple)
     (hMfield : ∀ w ∈ M, w * w = 1 → Nat.card (commZStar K w) ≠ 168 * Nat.card (zStarIn K))
     {g : X} (hgM : g⁻¹ * v * g ∈ M) (hext : IsExtremalIn SX (g⁻¹ * v * g)) : False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hKperf : ⁅K, K⁆ = K := UnbalancedCorr.commutator_eq_of_isPComponent hK.1 hK.2
+  have hKperf : ⁅K, K⁆ = K := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hK.1 hK.2
   have hNK := centralizer_le_normalizer h13 hnab hKP hb hK hKmax hKl
   have hbb : b * b = 1 := by rw [← pow_two, ← hb, pow_orderOf_eq_one]
   set w := g⁻¹ * v * g with hwdef
@@ -264,7 +241,7 @@ theorem false_of_isSolomonMaximal
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hb, -, hby, hKb, hKc, -, -⟩ := hT
   have hK : IsTwoComponentIn K (centralizer ({b} : Set X)) := ⟨hKb, hKc⟩
-  have hKperf : ⁅K, K⁆ = K := UnbalancedCorr.commutator_eq_of_isPComponent hK.1 hK.2
+  have hKperf : ⁅K, K⁆ = K := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hK.1 hK.2
   have hNK := centralizer_le_normalizer h13 hnab hKP hb hK hKmax hKl
   obtain ⟨W, hW2, hWC, hvW, hyW, r, hrW, hrv, hr8⟩ :=
     exists_order_sixteen hKperf hKl h16 hb hbK hKb hv hy hvy hvb hby.symm
@@ -279,7 +256,7 @@ theorem false_of_isSolomonMaximal
   have hvS : v ∈ SX := hWS hvW
   have hyS : y ∈ SX := hWS hyW
   have hrS : r ∈ SX := hWS hrW
-  have hS2 : IsPGroup 2 SX := isPGroup_of_isSylowTwoIn hSX
+  have hS2 : IsPGroup 2 SX := GrS5.IsSylowTwoIn.isPGroup hSX
   obtain ⟨T, hT⟩ := exists_sylow_eq h13 hnab hKP hb hK hKmax hKl hbK h16 hv hSX hvS hrS hr8
   obtain ⟨M, hMS, hMidx, hMfield⟩ :=
     exists_index_two hKl (hSXC.trans hNK) hS2 hvS hyS hv hy

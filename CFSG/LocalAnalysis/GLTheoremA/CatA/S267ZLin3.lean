@@ -9,6 +9,9 @@ import CFSG.HardMathSupport.Curtis.Coordinator.TorCenterSL3Order
 import CFSG.LieType.SemisimpleCentralizers.HeldLangCoverLift
 import CFSG.LieType.Steinberg.CentralExt.SLCentrallyClosed
 public import CFSG.Adapters.LinearCatalog
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -32,7 +35,7 @@ theorem mem_range_conj_of_commute_lang {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 
       _ = ((slC B)⁻¹ * slC A * slC B) * slF σ := by group
   obtain ⟨g, hg⟩ := slC_mem_range_conj_of_commute hℓ hf hK hσ h3 h'
   refine ⟨slC B g, ?_⟩
-  rw [← mul_conj_mul_inv, hg, map_mul, map_mul, map_inv]
+  rw [← Fischer.mul_conj_mul_inv, hg, map_mul, map_mul, map_inv]
   group
 
 omit [Finite K] in
@@ -182,7 +185,7 @@ theorem z3Model_sl3 {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) [CharP K ℓ
     ext x
     rfl
   have hφconj : ∀ g, φ (MulAut.conj g) = MulAut.conj (e g) := fun g => by
-    rw [hφa, mul_conj_mul_inv]
+    rw [hφa, Fischer.mul_conj_mul_inv]
   have hrange : (MulAut.conj : SpecialLinearGroup (Fin 3) K →* MulAut (SpecialLinearGroup (Fin 3) K)).range.map
       φ.toMonoidHom = (MulAut.conj).range := by
     ext x

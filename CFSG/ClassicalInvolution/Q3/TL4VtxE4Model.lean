@@ -3,6 +3,9 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.QuaternionBridge.RecogE4
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpField
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogOmegaFullCentralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.LinearAlgebra.Isomorphisms
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -46,29 +49,6 @@ theorem autOddFree_of_oddCore_inf_centralizer {P : Type} [Group P]
     (Subgroup.centralizer ({f} : Set ↥𝒳)).subtype = ⊥
   rw [h3, Subgroup.map_bot]
 
-theorem ringEquiv_eq_one_of_card_two {K : Type} [Field K] (hK : Nat.card K = 2)
-    (φ : K ≃+* K) : φ = 1 := by
-  classical
-  have : Finite K := Nat.finite_of_card_ne_zero (by rw [hK]; norm_num)
-  have h01 : ∀ x : K, x = 0 ∨ x = 1 := by
-    intro x
-    by_contra hx
-    push Not at hx
-    have : Fintype K := Fintype.ofFinite K
-    have h3 : 3 ≤ Nat.card K := by
-      rw [Nat.card_eq_fintype_card, ← Finset.card_univ]
-      have hs : ({0, 1, x} : Finset K).card = 3 := by
-        rw [Finset.card_insert_of_notMem, Finset.card_pair (Ne.symm hx.2)]
-        simp only [Finset.mem_insert, Finset.mem_singleton, not_or]
-        exact ⟨zero_ne_one, Ne.symm hx.1⟩
-      rw [← hs]
-      exact Finset.card_le_univ _
-    omega
-  ext x
-  rcases h01 x with rfl | rfl
-  · simp
-  · simp
-
 theorem autOddFree_of_lieModel_PSp {M : Type} [Group M] [Finite M]
     (h : CFSG.Blueprint.LieModel M .PSp 3 2 1) : Q3NM.AutOddFree M := by
   rcases h with ⟨-, hcl⟩ | ⟨h0, -⟩ | ⟨h0, -⟩ | ⟨h0, -⟩
@@ -86,7 +66,7 @@ theorem autOddFree_of_lieModel_PSp {M : Type} [Group M] [Finite M]
         (show α ∈ spSemilinearAutGroup 3 K by rw [hE]; exact Subgroup.mem_top α)
       by_contra hn
       exact ((SpChain.spInner_mul_fieldAut_not_mem_inner_iff g φ).1 (hgφ ▸ hn))
-        (ringEquiv_eq_one_of_card_two hK2 φ)
+        (StandardType.ggOmW6dB_ringEquiv_eq_one hK2 φ)
     exact even_symplectic_inner_involution_full_centralizer_odd_core (by norm_num) le_rfl hK H hIH
       hαI hα
   all_goals exact absurd h0 (by norm_num)
@@ -125,7 +105,7 @@ theorem oddCoreIn_centralizer_eq_bot_of_exLie {M : Type} [Group M] [Finite M]
     (hM : PhilipHall.QuaternionBridge.ExLie M) (hZ : Subgroup.center M = ⊥) {s : M}
     (hs : orderOf s = 2) : Balance.oddCoreIn (Subgroup.centralizer ({s} : Set M)) = ⊥ := by
   let e : M ≃* ↥(Q3NM.innSubgroup M) :=
-    MonoidHom.ofInjective (Q3NM.conj_injective_of_center_eq_bot hZ)
+    MonoidHom.ofInjective (conj_inj_of_center_bot hZ)
   have hf : orderOf (e s) = 2 := by
     rw [MulEquiv.orderOf_eq]
     exact hs

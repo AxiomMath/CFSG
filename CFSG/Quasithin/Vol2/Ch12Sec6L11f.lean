@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec6L19nf
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -37,8 +38,8 @@ theorem S_eq_Tv (h1222 : Stmt12_2_2) (h1261 : Lemma12_6_1) (hD3 : Lemma12_6_6_9)
         have hsX : s ∈ Subgroup.normalizer ((Lv L v ⊔ Tv T v : Subgroup G) : Set G) :=
           Subgroup.inf_normalizer_le_normalizer_sup _ _ ⟨hsL, hs.2⟩
         have hsR := normalizer_le_normalizer_pCoreOf 2 _ hsX
-        have hsΩ := S126VK.normalizer_le_normalizer_omega _ hsR
-        exact MS93.le_normalizer_commutator_of (M := Subgroup.zpowers s)
+        have hsΩ := normalizer_le_normalizer_quasithinOmegaOneCenter _ hsR
+        exact le_normalizer_commutator_of (H := Subgroup.zpowers s)
           (Subgroup.zpowers_le.2 hsΩ) (Subgroup.zpowers_le.2 hsL) (Subgroup.mem_zpowers s)
       exact ⟨mem_M_of_perm_Delta h1222 hC hLK
         (perm_Delta_of_normalizer h1222 hH hv hβ hsV hsL), hsG⟩
@@ -48,7 +49,7 @@ theorem S_eq_Tv (h1222 : Stmt12_2_2) (h1261 : Lemma12_6_1) (hD3 : Lemma12_6_6_9)
       hTvN
   by_contra hne
   have hlt : Tv T v < S := lt_of_le_of_ne hC.tv_le (Ne.symm hne)
-  obtain ⟨s, hsS, hsN, hsT⟩ := A4.exists_mem_normalizer_not_mem hC.sylow.2.1 hlt
+  obtain ⟨s, hsS, hsN, hsT⟩ := exists_mem_normalizer_ssub_twoGroup hC.sylow.2.1 hlt
   exact hsT (hN ⟨hsS, hsN⟩)
 
 end S126L11f

@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1E9
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Vol2NativeThree
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1Kv
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1Syl
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.BenderInterfaces
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.QTKECore
 
 public section
 
@@ -35,7 +38,7 @@ theorem odd_mem_normalizer_of_cases {H K : Subgroup G} (hKH : K ≤ H)
       rw [Subgroup.map_map, map_mul]
       rfl
     have h1 : K.map (MulAut.conj (1 : G)).toMonoidHom = K := by ext y; simp
-    have hne : K.map (MulAut.conj x).toMonoidHom ≠ K := fun h => hxK (A38.map_conj_eq_iff.mp h)
+    have hne : K.map (MulAut.conj x).toMonoidHom ≠ K := fun h => hxK (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h)
     have hne2 : K.map (MulAut.conj (x ^ 2)).toMonoidHom ≠ K.map (MulAut.conj x).toMonoidHom := by
       intro h
       apply hne
@@ -46,7 +49,7 @@ theorem odd_mem_normalizer_of_cases {H K : Subgroup G} (hKH : K ≤ H)
     have hKx := hmem x hxH
     have hKx2 := hmem (x ^ 2) (H.pow_mem hxH 2)
     rw [h1] at hK1
-    refine A38.map_conj_eq_iff.mp ?_
+    refine LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp ?_
     rcases hK1 with h | h <;> rcases hKx with h' | h' <;> rcases hKx2 with h'' | h''
     · exact absurd (h'.trans h.symm) hne
     · exact absurd (h'.trans h.symm) hne
@@ -77,7 +80,7 @@ theorem le_of_map_ne_bot {X N : Subgroup G} {Sg : Type} [Group Sg] [IsSimpleGrou
     apply hfx
     have : f x ∈ (N.subgroupOf X).map f := ⟨x, hxN, rfl⟩
     rwa [h, Subgroup.mem_bot] at this
-  · refine Sec1216Lv.perfect_le_of_le_sup_two hX hNX hNn (hker.map X.subtype)
+  · refine perfect_le_of_le_sup_two hX hNX hNn (hker.map X.subtype)
       (Subgroup.map_subtype_le _) ?_
     intro x hx
     have hfx : f ⟨x, hx⟩ ∈ (N.subgroupOf X).map f := by rw [h]; exact Subgroup.mem_top _

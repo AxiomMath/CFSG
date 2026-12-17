@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.FFC4Pair
 public import CFSG.Quasithin.Background.FFC4Tr2
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -101,12 +102,6 @@ theorem inf_eq_bot_of_indep {I : Fin 2 → Subgroup W} (hind : iSupIndep I) {i j
     I i ⊓ I j = ⊥ :=
   disjoint_iff.1 (hind.pairwiseDisjoint hij)
 
-theorem iSup_fin_two_eq (I : Fin 2 → Subgroup W) : (⨆ i, I i) = I 0 ⊔ I 1 := by
-  refine le_antisymm (iSup_le fun i => ?_) (sup_le (le_iSup I 0) (le_iSup I 1))
-  fin_cases i
-  · exact le_sup_left
-  · exact le_sup_right
-
 theorem iSup_ne_eq (I : Fin 2 → Subgroup W) (i : Fin 2) :
     (⨆ (j : Fin 2) (_ : j ≠ i), I j) = I (1 - i) := by
   have hj : ∀ i j : Fin 2, j ≠ i → j = 1 - i := by decide
@@ -146,7 +141,7 @@ theorem not_mem_irrPlus_of_two_summands {L : Subgroup (MulAut W)} {I : Fin 2 →
   have hfixed : XMod.fixed ↥L (commV L) = ⊥ := by
     rw [eq_bot_iff]
     intro l hl
-    have hl' : l ∈ I 0 ⊔ I 1 := by rw [← iSup_fin_two_eq, hsup]; exact hl.1
+    have hl' : l ∈ I 0 ⊔ I 1 := by rw [← LocalAnalysis.UniquenessCase.PartTwo.s16c1610_iSup_two, hsup]; exact hl.1
     obtain ⟨y, hy, z, hz, rfl⟩ := Subgroup.mem_sup.1 hl'
     have hyz := fixed_of_two_summands (hinv' 0) (hinv' 1) hI01 hy hz (fun g hg => hl.2 ⟨g, hg⟩)
     have hy1 : y ∈ fixV L ⊓ I 0 :=
@@ -161,23 +156,13 @@ theorem not_mem_irrPlus_of_two_summands {L : Subgroup (MulAut W)} {I : Fin 2 →
   rcases hirr (I 0) (hinv 0) bot_le (hsup ▸ le_iSup I 0) with h0 | h0
   · exact ne_bot_of_nat (by norm_num) (hreal 0) h0
   · have h1 : I 1 ≤ I 0 := by
-      rw [h0, ← hsup, iSup_fin_two_eq]
+      rw [h0, ← hsup, LocalAnalysis.UniquenessCase.PartTwo.s16c1610_iSup_two]
       exact le_sup_right
     have : I 1 = ⊥ := by
       rw [eq_bot_iff, ← hI01]
       exact le_inf h1 le_rfl
     exact ne_bot_of_nat (by norm_num) (hreal 1) this
 
-
-theorem one_le_of_card_field {K : Type} [Field K] [Finite K] {n : ℕ} (h : Nat.card K = 2 ^ n) :
-    1 ≤ n := by
-  by_contra hn
-  have : n = 0 := by omega
-  subst this
-  have h1 : Nat.card K = 1 := by simpa using h
-  have : Nontrivial K := inferInstance
-  have := Finite.one_lt_card_iff_nontrivial.2 this
-  omega
 
 theorem false_of_case_iii {H L : Subgroup (MulAut W)} (hLH : L ≤ H) (hno : ¬ ThreeRank2 ↥H) {n : ℕ}
     (h : SumNatDual L (commV L) n) : False := by
@@ -202,12 +187,12 @@ theorem good_of_natural_alpha {H : Subgroup (MulAut W)} {U Z : Subgroup W}
     rw [hc g g.2]; exact hc
   have hT : (⊤ : Subgroup W) = commV H ⊔ fixV H := by rw [hUc, hα]
   rcases hnat with ⟨n, K, hK, hf, hc, π, hπ⟩ | ⟨m, hm, K, hK, hf, hc, π, hπ⟩
-  · have hinj : Function.Injective π := injective_of_faithful_sec (FFModel.nat_faithful _) hπ
+  · have hinj : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     have hext := RealizesVia.extend hπ hCinv hUZ
     rw [hα] at hext
     refine ⟨Or.inl ⟨n, K, hK, hf, one_le_of_card_field hc, hc,
       ⟨(MulEquiv.ofBijective π ⟨hinj, hπ.1⟩).symm⟩⟩, Or.inl ⟨hT, Or.inl ⟨n, K, hK, hf, hc, π, hext⟩⟩⟩
-  · have hinj : Function.Injective π := injective_of_faithful_sec (FFModel.nat_faithful _) hπ
+  · have hinj : Function.Injective π := FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) hπ
     have hext := RealizesVia.extend hπ hCinv hUZ
     rw [hα] at hext
     refine ⟨Or.inr (Or.inr ⟨m, K, hK, hf, one_le_of_card_field hc, hm, hc,
@@ -221,7 +206,7 @@ theorem good_of_case_ii [Finite W] {H : Subgroup (MulAut W)} (hno : ¬ ThreeRank
   have hα : commV H ⊔ fixV H = ⊤ :=
     hP5.resolve_right (not_mem_irrPlus_of_two_summands hind hsup hreal)
   have hπinj : Function.Injective π :=
-    injective_of_faithful_sec (FFModel.nat_faithful _) (hreal 0)
+    FFModel.RealizesVia.injective_of_faithful_on (FFModel.nat_faithful _) (hreal 0)
   have hnodd : Odd n := by
     by_contra hn
     obtain ⟨ζ, hζ3, hζ1⟩ := exists_unit_order_three hc (Nat.not_odd_iff_even.1 hn)
@@ -264,7 +249,7 @@ theorem good_of_case_ii [Finite W] {H : Subgroup (MulAut W)} (hno : ¬ ThreeRank
       show (I i ⊔ fixV H) ⊓ (fixV H ⊔ (I (1 - i) ⊔ fixV H)) = fixV H
       rw [h2, sup_comm (I i), sup_inf_assoc_of_le _ le_sup_left, hkey i (1 - i) hne, sup_bot_eq]
     · refine le_antisymm le_top ?_
-      rw [← hα, ← hsup, iSup_fin_two_eq]
+      rw [← hα, ← hsup, LocalAnalysis.UniquenessCase.PartTwo.s16c1610_iSup_two]
       refine sup_le (sup_le ?_ ?_) ?_
       · exact le_sup_of_le_right (le_iSup_of_le 0 le_sup_left)
       · exact le_sup_of_le_right (le_iSup_of_le 1 le_sup_left)

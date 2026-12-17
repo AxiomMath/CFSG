@@ -33,8 +33,8 @@ theorem ggNbrLSideRSExc_u2_e6
     have h0 : (3 : L) = 0 := by simpa using h
     rw [h3, h2, zero_add] at h0
     exact one_ne_zero h0
-  have hTp := l154_rootDiagUnit_pow hp3
-  have hle := l154_compRank_le (componentRoots (rootCharHom a) i)
+  have hTp := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hp3
+  have hle := CFSG.HardMathSupport.Timmesfeld.LangTorus.compRank_le_rank (componentRoots (rootCharHom a) i)
   have h6r := hE.1
   have hnonA : ¬ (1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *

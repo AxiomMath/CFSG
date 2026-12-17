@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.ModelOddCentralizerBlocks
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalSp
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -21,28 +22,15 @@ theorem componentOddCore_statedSp_eq_bot [Finite F] (hF : Nat.card F = 3) (a : �
     componentClassificationOddCore (StatedSp a F) = ⊥ := by
   rcases Nat.lt_or_ge a 2 with h | h
   · interval_cases a
-    · have := subsingleton_statedSp_zero (F := F)
+    · have := LocalAnalysis.WeakClosure81.wc85s0_subsingleton_statedSp_zero (K := F)
       exact Subsingleton.elim _ _
     · have h1 := OddCore.equiv_invariant (longBlockEquivOne (K := F))
       rw [componentOddCore_sl2_eq_bot hF, Subgroup.map_bot] at h1
       exact h1.symm
   · exact componentOddCore_eq_bot_of_isQuasisimple
-      (open_isQuasisimple (CFSG.LieType.Universal.Symplectic.isQuasisimple a F (by omega)
+      (LocalAnalysis.GLTheoremA.T263.DX.open_of_native (CFSG.LieType.Universal.Symplectic.isQuasisimple a F (by omega)
         (Or.inr (Or.inl ⟨hF, h⟩))))
       (centerExp_statedSp a 1 F (by rw [hF]; norm_num)).isPGroup
-
-theorem mulVec_mem_minusSpace {i c : StatedSp n F} (hc : c * i = i * c)
-    {v : Fin n ⊕ Fin n → F} (hv : v ∈ minusSpace i) : mat n F c *ᵥ v ∈ minusSpace i := by
-  rw [mem_minusSpace, Matrix.mulVec_mulVec, ← map_mul, ← hc, map_mul, ← Matrix.mulVec_mulVec,
-    mem_minusSpace.1 hv, Matrix.mulVec_neg]
-
-theorem conj_mem_complGroup {i c x : StatedSp n F} (hc : c * i = i * c)
-    (hx : x ∈ complGroup i) : c * x * c⁻¹ ∈ complGroup i := by
-  have hc' : c⁻¹ * i = i * c⁻¹ := (Commute.inv_left (show Commute c i from hc)).eq
-  intro v hv
-  rw [map_mul, map_mul, ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec,
-    mem_complGroup.1 hx _ (mulVec_mem_minusSpace hc' hv), Matrix.mulVec_mulVec, ← map_mul,
-    mul_inv_cancel, map_one, Matrix.one_mulVec]
 
 theorem exists_smul_of_mem_center {x : StatedSp n F} (hx : x ∈ Subgroup.center (StatedSp n F)) :
     ∃ c : F, mat n F x = c • 1 := by
@@ -208,3 +196,24 @@ theorem oddCoreIn_centralizer_eq_bot_of_sp_sq_eq_one [Finite F] (hF : Nat.card F
 end Sp
 
 end CFSG.ClassicalInvolution.Q3
+
+end
+
+namespace CFSG.ClassicalInvolution.Q3.Q3W.EX
+open CFSG.Open hiding StatedLieTag StatedLieAdmissible
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution.RouteD
+open CFSG.Assembly.LowTwoRank
+open CFSG.ClassicalInvolution.RouteD.Exotic
+set_option linter.unusedSectionVars false
+
+public theorem singleClass_of_kind {t : StatedLieTag} {n : ℕ} {c : CompData}
+    (hc : c = CompData.model t n) (hfund : IsFundTag t) (hadm : StatedLieAdmissible t n 3 1)
+    (hG2 : t ≠ .G2) (hD4 : t ≠ .trialityD4) :
+    ∀ R ∈ c.fund, ∀ R' ∈ c.fund, ∃ g, R' = conjSub g R := by
+  subst hc
+  exact CFSG.ClassicalInvolution.ModelFacts.fundamentalSingleClass t n 3 1 Nat.prime_three hfund
+    hadm hG2 hD4
+
+end CFSG.ClassicalInvolution.Q3.Q3W.EX

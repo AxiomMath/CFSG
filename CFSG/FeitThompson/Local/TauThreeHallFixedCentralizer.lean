@@ -8,6 +8,10 @@ import CFSG.FeitThompson.OddOrder.PConfigCoprimeFrobeniusAction
 import CFSG.FeitThompson.Local.OddFrobeniusComplementPrimeSubgroupsNormal
 import CFSG.FeitThompson.Local.CentralSylowFixedFreeCycle
 import CFSG.FeitThompson.Local.ThreePrimeComplementDecomposition
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -45,7 +49,7 @@ theorem FNI_tau_three_hall_fixed_centralizer
   have : IsCyclic ↥E₃ := hsplit.isCyclic_E₃
   have : ((zpowers y).subgroupOf E₃).Characteristic := characteristic_of_isCyclic _
   have hNE₃Y : normalizer (E₃ : Set G) ≤ normalizer ((zpowers y : Subgroup G) : Set G) := by
-    have h := normalizer_le_normalizer_map_subtype E₃ ((zpowers y).subgroupOf E₃)
+    have h := normalizer_le_normalizer_map_characteristic E₃ ((zpowers y).subgroupOf E₃)
     rwa [Subgroup.map_subgroupOf_eq_of_le (hYX.trans hXE₃)] at h
   have hEN : E ≤ normalizer ((zpowers y : Subgroup G) : Set G) :=
     hsplit.outer.le_normalizer.trans hNE₃Y

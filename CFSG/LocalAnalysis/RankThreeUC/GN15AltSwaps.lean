@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.GN15AltFusion
 import CFSG.CGT.PushingUpLit.BHSSym.PermSylow
 import CFSG.LocalAnalysis.AGLEmbeddingD2.GN.Covered
 public import CFSG.LocalAnalysis.RankThreeUC.GN15AltModPair
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -178,12 +179,12 @@ theorem mem_normalizer_gnImg_baum_of_conj_J_le_Q (hX : GNSetting X T) (hL : IsCo
       (S.ρ ⟨l, Subgroup.le_normalizer hl⟩)⁻¹ ∈ S.Q) :
     toStar T l ∈ Subgroup.normalizer (gnImg T (baum T) : Set (X ⧸ gnC T)) := by
   classical
-  apply gnAlt_mem_normalizer_of_forall_conj_mem
+  apply mem_normalizer_of_forall
   rintro _ ⟨x, hx, rfl⟩
   have hxN : x ∈ Subgroup.normalizer (gnPre T L : Set X) := S.baum_le hx
   obtain ⟨j, hj, hjρ⟩ := S.baum_map_mem_J hx
   have hjJ : (j : X) ∈ thompsonJ T := Subgroup.mem_subgroupOf.1 hj
-  have hjB : (j : X) ∈ baum T := B6.thompsonJ_le_baum T hjJ
+  have hjB : (j : X) ∈ baum T := C5.thompsonJ_le_baum' T hjJ
   have hdB : x * (j : X)⁻¹ ∈ baum T := (baum T).mul_mem hx ((baum T).inv_mem hjB)
   have hdN : x * (j : X)⁻¹ ∈ Subgroup.normalizer (gnPre T L : Set X) :=
     Subgroup.mul_mem _ hxN (Subgroup.inv_mem _ j.2)
@@ -203,7 +204,7 @@ theorem mem_normalizer_gnImg_baum_of_conj_J_le_Q (hX : GNSetting X T) (hL : IsCo
   have hconj : toStar T (l * (j : X) * l⁻¹) ∈ gnImg T (thompsonJ T) :=
     S.map_conjSub_thompsonJ_le hX hL hl hJQ ⟨_, hmemc, rfl⟩
   have hconjB : toStar T (l * (j : X) * l⁻¹) ∈ gnImg T (baum T) :=
-    Subgroup.map_mono (B6.thompsonJ_le_baum T) hconj
+    Subgroup.map_mono (C5.thompsonJ_le_baum' T) hconj
   have hdB' : toStar T (x * (j : X)⁻¹) ∈ gnImg T (baum T) := Subgroup.mem_map_of_mem _ hdB
   have hx_eq : toStar T l * toStar T x * (toStar T l)⁻¹ =
       toStar T (x * (j : X)⁻¹) * toStar T (l * (j : X) * l⁻¹) := by

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P09Syl
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,23 +15,6 @@ open scoped Pointwise
 section Abstract
 
 variable {Γ : Type*} [Group Γ]
-
-theorem p05_mem_normalizer_centralizer {g t : Γ} (hg : g * t = t * g) :
-    g ∈ normalizer ((centralizer ({t} : Set Γ) : Subgroup Γ) : Set Γ) := by
-  have hc : Commute g t := hg
-  rw [mem_normalizer_iff]
-  intro h
-  simp only [mem_centralizer_singleton_iff]
-  constructor
-  · intro hh
-    have : Commute (g * h * g⁻¹) t := (hc.mul_left (show Commute h t from hh)).mul_left hc.inv_left
-    exact this
-  · intro hh
-    have h1 : Commute (g * h * g⁻¹) t := hh
-    have h2 : Commute (g⁻¹ * (g * h * g⁻¹) * g) t := (hc.inv_left.mul_left h1).mul_left hc
-    have e : g⁻¹ * (g * h * g⁻¹) * g = h := by group
-    rw [e] at h2
-    exact h2
 
 theorem p05_card_sup_eq [Finite Γ] {K H M' : Subgroup Γ} (hKM : K ≤ M') (hHM : H ≤ M')
     (hn : M' ≤ normalizer (K : Set Γ)) :
@@ -148,7 +132,7 @@ theorem p05_CQ0t_le_sylT (hd : d.Hyp) :
     intro g hg
     exact Subgroup.inf_normalizer_le_normalizer_inf (mem_inf.2
       ⟨d.s56_M_le_normalizer_Q0 (hTM hg),
-        p05_mem_normalizer_centralizer (mem_centralizer_singleton_iff.1 (p09_sylT_le_C hg))⟩)
+        mem_normalizer_centralizer_of_commute (mem_centralizer_singleton_iff.1 (p09_sylT_le_C hg))⟩)
   have hpg : IsPGroup 2 (d.s56Q0 ⊓ centralizer ({d.t} : Set G) ⊔ sylT d : Subgroup G) :=
     hXp.to_sup_of_normal_left' hsyl.2.1 hN
   have heq := hsyl.2.2 _ (sup_le inf_le_right p09_sylT_le_C) hpg le_sup_right
@@ -207,7 +191,7 @@ theorem p05_relIndex_sup (h49 : d.Thm49Statement) (hd : d.Hyp) :
       have hqN : q ∈ d.N := by
         have h := mul_mem hsN (inv_mem (hTN ht'))
         simpa using h
-      exact mul_mem (mem_sup_left (mem_inf.2 ⟨hqN, hq⟩)) (mem_sup_right ht')
+      exact mul_mem (Subgroup.mem_sup_left (mem_inf.2 ⟨hqN, hq⟩)) (Subgroup.mem_sup_right ht')
     · exact sup_le (inf_le_inf_left _ le_sup_left) (le_inf hTN le_sup_right)
   have hn' : d.N ⊓ d.M ≤ normalizer ((d.N ⊓ d.s56Q0 : Subgroup G) : Set G) := by
     intro g hg

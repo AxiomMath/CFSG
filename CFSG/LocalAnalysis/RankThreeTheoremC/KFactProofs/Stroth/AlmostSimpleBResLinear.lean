@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBResMatrix
 public import CFSG.GH74.GLS.Stage2.Bender.Thm1.P67LnLift
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
 
 public section
 
@@ -12,42 +14,11 @@ open CFSG.ComponentClassification.CatalogueBHigherLinearAction (slConjugation)
 
 section Group
 
-theorem pow_three_eq_one_of_braid {G : Type*} [Group G] {a b : G} (ha : a * a = 1)
-    (hb : b * b = 1) (hab : a * b * a = b * a * b) : (a * b) ^ 3 = 1 := by
-  calc (a * b) ^ 3 = (a * b * a) * (b * a * b) := by
-        simp only [pow_succ, pow_zero, one_mul]
-        group
-    _ = (a * b * a) * (a * b * a) := by rw [← hab]
-    _ = a * b * (a * a) * b * a := by group
-    _ = 1 := by
-      rw [ha, mul_one, mul_assoc a b b, hb, mul_one, ha]
-
 end Group
 
 section Glue
 
 variable {K : Type} [Field K]
-
-theorem scalars_pow_three {z : SpecialLinearGroup (Fin 3) K} (hz : z ∈ scalars 3 K) :
-    z ^ 3 = 1 := by
-  obtain ⟨c, hc, hzc⟩ := mem_scalars.1 hz
-  have h : ((z ^ 3 : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = 1 := by
-    rw [Matrix.SpecialLinearGroup.coe_pow, hzc, ← map_pow, ← Units.val_pow_eq_pow_val, hc]
-    simp
-  exact Subtype.ext h
-
-theorem slConjugation_scalar (A : GL (Fin 3) K) {z : SpecialLinearGroup (Fin 3) K}
-    (hz : z ∈ scalars 3 K) : slConjugation 3 K A z = z := by
-  obtain ⟨c, -, hzc⟩ := mem_scalars.1 hz
-  refine Subtype.ext ?_
-  change ((slConjugation 3 K A z : SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
-    (z : Matrix (Fin 3) (Fin 3) K)
-  rw [coe_slConjugation, hzc]
-  have h1 : (A : Matrix (Fin 3) (Fin 3) K) * ((A⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
-      1 := by
-    rw [← Units.val_mul, mul_inv_cancel, Units.val_one]
-  rw [Matrix.scalar_apply, ← Matrix.smul_one_eq_diagonal, Matrix.mul_smul, Matrix.mul_one,
-    Matrix.smul_mul, h1]
 
 end Glue
 
@@ -90,7 +61,7 @@ theorem exists_inverted_three_linear (A : GL (Fin 3) K) (hA : conjAut 3 K A ^ 3 
     have hκc : Commute T κ⁻¹ := (hcent (inv_mem hκ) T)
     have hσ2 : σ T ^ 2 = T ^ 2 := by
       rw [← map_pow, hσ]
-      exact slConjugation_scalar A hT2z
+      exact Quasithin.H13.NQCat.CartanL3.slConjugation_of_mem_scalars A hT2z
     have h1 : κ⁻¹ ^ 2 = 1 := by
       have : T ^ 2 * κ⁻¹ ^ 2 = T ^ 2 := by
         rw [← hκc.mul_pow, ← hσTκ, hσ2]
@@ -98,7 +69,7 @@ theorem exists_inverted_three_linear (A : GL (Fin 3) K) (hA : conjAut 3 K A ^ 3 
     have hκ2 : κ ^ 2 = 1 := by
       have := congrArg (fun x => x⁻¹) h1
       simpa [inv_pow] using this
-    have hκ3 : κ ^ 3 = 1 := scalars_pow_three hκ
+    have hκ3 : κ ^ 3 = 1 := GH74.GLS.IVK.Proofs2.Ivk41R.scalars_pow_three hκ
     have hκ1 : κ = 1 := by
       calc κ = κ ^ 3 * (κ ^ 2)⁻¹ := by group
         _ = 1 := by rw [hκ3, hκ2]; simp
@@ -108,7 +79,7 @@ theorem exists_inverted_three_linear (A : GL (Fin 3) K) (hA : conjAut 3 K A ^ 3 
   have hT'2 : T' * T' = 1 := by
     have : T' * T' = (T ^ 2) ^ 3 := by rw [hT'def]; group
     rw [this]
-    exact scalars_pow_three hT2z
+    exact GH74.GLS.IVK.Proofs2.Ivk41R.scalars_pow_three hT2z
   have hproj : proj 3 K T' = proj 3 K T := by
     rw [hT'def, map_pow]
     calc proj 3 K T ^ 3 = proj 3 K T ^ 2 * proj 3 K T := by group
@@ -173,7 +144,7 @@ theorem exists_inverted_three_linear (A : GL (Fin 3) K) (hA : conjAut 3 K A ^ 3 
     simp only [Matrix.SpecialLinearGroup.coe_mul, hYcoe]
     rw [← hM, hMN, hYm]
     exact braid_of_relations hN2 hN'2 hNN'N hN'NN'
-  have hκ3 : (T' * Y) ^ 3 = 1 := pow_three_eq_one_of_braid hT'2 hY2 hbraid
+  have hκ3 : (T' * Y) ^ 3 = 1 := pow_three_of_braid hT'2 hY2 hbraid
   refine ⟨proj 3 K (T' * Y), ?_, ?_, ?_, ?_⟩
   · rw [conjAut_proj, ← hσ, map_mul, hσT']
     have hσY : σ Y = Y := by

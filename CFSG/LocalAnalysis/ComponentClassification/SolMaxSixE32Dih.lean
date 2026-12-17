@@ -1,6 +1,9 @@
 module
 
 public import CFSG.ClassicalInvolution.TwoGroupCase.FourGroupCentralizer
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_2
 
 public section
 
@@ -10,13 +13,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {X : Type} [Group X] [Finite X]
-
-omit [Finite X] in
-private theorem isPGroup_zpowers_two {a : X} (ha : a * a = 1) : IsPGroup 2 (zpowers a) := by
-  have hdvd : orderOf a ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact ha)
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-  · exact IsPGroup.of_card (n := 0) (by rw [Nat.card_zpowers, h, pow_zero])
-  · exact IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, h, pow_one])
 
 omit [Finite X] in
 private theorem isPGroup_sup_zpowers_two {P : Subgroup X} {x : X} (hP : IsPGroup 2 P)
@@ -30,24 +26,6 @@ private theorem isPGroup_sup_zpowers_two {P : Subgroup X} {x : X} (hP : IsPGroup
   obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hh
   have hxy : Commute x y := (mem_centralizer_singleton_iff.mp (hPx hy)).symm
   exact (hxy.zpow_left k).eq
-
-private theorem exists_conj_le_sylow {H Sc B : Subgroup X} (hSH : Sc ≤ H)
-    (hScard : Nat.card Sc = 2 ^ (Nat.card H).factorization 2) (hBH : B ≤ H)
-    (hB2 : IsPGroup 2 B) : ∃ h ∈ H, ∀ b ∈ B, h * b * h⁻¹ ∈ Sc := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hS₁ : Nat.card (Sc.subgroupOf H) = 2 ^ (Nat.card H).factorization 2 := by
-    rw [Nat.card_congr (subgroupOfEquivOfLe hSH).toEquiv, hScard]
-  have hB₁ : IsPGroup 2 (B.subgroupOf H) := hB2.of_equiv (subgroupOfEquivOfLe hBH).symm
-  obtain ⟨T, hT⟩ := hB₁.exists_le_sylow
-  obtain ⟨h, hh⟩ := MulAction.exists_smul_eq H T (Sylow.ofCard _ hS₁)
-  refine ⟨h, h.2, fun b hb => ?_⟩
-  have key : ((h • T : Sylow 2 H) : Subgroup H) = Sc.subgroupOf H := by
-    rw [hh, Sylow.coe_ofCard]
-  rw [Sylow.coe_subgroup_smul] at key
-  have h1 : MulAut.conj h • (⟨b, hBH hb⟩ : H) ∈ MulAut.conj h • (T : Subgroup H) :=
-    Subgroup.smul_mem_pointwise_smul _ _ _ (hT (show (⟨b, hBH hb⟩ : H) ∈ B.subgroupOf H from hb))
-  rw [key] at h1
-  simpa [MulAut.smul_def, MulAut.conj_apply, mem_subgroupOf] using h1
 
 omit [Finite X] in
 private theorem mem_sup_zpowers_iff {N : Subgroup X} {s : X} (hs2 : s * s = 1)
@@ -93,16 +71,16 @@ private theorem mem_sup_zpowers_iff {N : Subgroup X} {s : X} (hs2 : s * s = 1)
       exact N.one_mem
     exact hle hu
   · rintro (h | h)
-    · exact mem_sup_left h
+    · exact Subgroup.mem_sup_left h
     · have : u = (u * s) * s := by rw [mul_assoc, hs2, mul_one]
       rw [this]
-      exact mul_mem (mem_sup_left h) (mem_sup_right (mem_zpowers s))
+      exact mul_mem (Subgroup.mem_sup_left h) (Subgroup.mem_sup_right (mem_zpowers s))
 
 omit [Finite X] in
 private theorem index_subgroupOf_sup_zpowers {N : Subgroup X} {s : X} (hs2 : s * s = 1)
     (hsN : s ∈ normalizer (N : Set X)) (hsn : s ∉ N) :
     (N.subgroupOf (N ⊔ zpowers s)).index = 2 := by
-  have hsG : s ∈ N ⊔ zpowers s := mem_sup_right (mem_zpowers s)
+  have hsG : s ∈ N ⊔ zpowers s := Subgroup.mem_sup_right (mem_zpowers s)
   rw [Subgroup.index_eq_two_iff]
   refine ⟨⟨s, hsG⟩, fun b => ?_⟩
   have hb := (mem_sup_zpowers_iff hs2 hsN b.1).mp b.2
@@ -150,7 +128,7 @@ private theorem card_eq_pow_of_max {Y Q : Subgroup X} (hQY : Q ≤ Y) (hQ2 : IsP
 
 private theorem factorization_two_mul {n : ℕ} (hn : n ≠ 0) :
     (2 * n).factorization 2 = n.factorization 2 + 1 := by
-  rw [Nat.factorization_mul two_ne_zero hn, Finsupp.add_apply,
+  rw [Nat.factorization_mul two_ne_zero hn, add_apply,
     Nat.Prime.factorization_self Nat.prime_two]
   ring
 
@@ -168,7 +146,7 @@ private theorem exists_conj_into {Y Q : Subgroup X} {s : X}
     rw [card_sup_zpowers hs2 hsQ hsQ', card_sup_zpowers hs2 hYs hsY,
       factorization_two_mul Nat.card_pos.ne', hQcard, pow_succ]
     ring
-  exact exists_conj_le_sylow hDG hDcard hBG hB2
+  exact NineE32.exists_conj_le_of_card hDG hDcard hBG hB2
 
 theorem fusion_core {Y Q : Subgroup X} {s : X}
     (hs2 : s * s = 1) (hsY : s ∉ Y) (hYs : s ∈ normalizer (Y : Set X))
@@ -181,7 +159,7 @@ theorem fusion_core {Y Q : Subgroup X} {s : X}
     sup_le Subgroup.le_normalizer (zpowers_le.mpr hYs)
   have hDG : Q ⊔ zpowers s ≤ Y ⊔ zpowers s := sup_le_sup_right hQY _
   obtain ⟨c, hc, hcu⟩ := exists_conj_into hs2 hsY hYs hQY hQ2 hsQ hQmax
-    (B := zpowers u) (zpowers_le.mpr hu) (isPGroup_zpowers_two hu2)
+    (B := zpowers u) (zpowers_le.mpr hu) (isPGroup_zpowers_of_mul_self hu2)
   have hv : c * u * c⁻¹ ∈ Q ⊔ zpowers s := hcu u (mem_zpowers u)
   have hvQ : c * u * c⁻¹ ∉ Q := fun h =>
     huY ((mem_normalizer_iff.mp (hGN hc) u).mpr (hQY h))
@@ -206,11 +184,11 @@ theorem kernel_two_bound {Y Q : Subgroup X} {s t : X}
   have hDN : Q ⊔ zpowers s ≤ normalizer (Q : Set X) :=
     sup_le Subgroup.le_normalizer (zpowers_le.mpr hsQ)
   have hB2 : IsPGroup 2 (R ⊔ zpowers s : Subgroup X) :=
-    isPGroup_sup_zpowers_two hR2 (isPGroup_zpowers_two hs2) hRs
+    isPGroup_sup_zpowers_two hR2 (isPGroup_zpowers_of_mul_self hs2) hRs
   have hBG : R ⊔ zpowers s ≤ Y ⊔ zpowers s := sup_le_sup_right hRY _
   obtain ⟨c, hc, hcB⟩ := exists_conj_into hs2 hsY hYs hQY hQ2 hsQ hQmax hBG hB2
   have hs' : c * s * c⁻¹ ∈ Q ⊔ zpowers s :=
-    hcB s (mem_sup_right (mem_zpowers s))
+    hcB s (Subgroup.mem_sup_right (mem_zpowers s))
   have hs'Q : c * s * c⁻¹ ∉ Q := fun h =>
     hsY ((mem_normalizer_iff.mp (hGN hc) s).mpr (hQY h))
   have hs'2 : (c * s * c⁻¹) * (c * s * c⁻¹) = 1 := by
@@ -225,7 +203,7 @@ theorem kernel_two_bound {Y Q : Subgroup X} {s t : X}
   have hmap : ∀ x ∈ R, e * x * e⁻¹ ∈ zpowers t := by
     intro x hx
     have hxY : x ∈ Y := hRY hx
-    have hcxD : c * x * c⁻¹ ∈ Q ⊔ zpowers s := hcB x (mem_sup_left hx)
+    have hcxD : c * x * c⁻¹ ∈ Q ⊔ zpowers s := hcB x (Subgroup.mem_sup_left hx)
     have hcxY : c * x * c⁻¹ ∈ Y := (mem_normalizer_iff.mp (hGN hc) x).mp hxY
     have hcxQ : c * x * c⁻¹ ∈ Q := by
       rcases (mem_sup_zpowers_iff hs2 hsQ _).mp hcxD with h | h
@@ -289,18 +267,6 @@ private theorem exists_conj_exp {S : Type} [Group S] {r a : S} {m' : ℕ}
     refine ⟨i' * 2 ^ n, ?_⟩
     push_cast
     ring
-
-private theorem mul_mem_of_index_two {S : Type} [Group S] {H : Subgroup S} (hidx : H.index = 2)
-    {x w : S} (hx : x ∉ H) (hw : w ∉ H) : x * w ∈ H := by
-  obtain ⟨c, hc⟩ := Subgroup.index_eq_two_iff.mp hidx
-  have key : ∀ b : S, b ∉ H → b * c ∈ H := by
-    intro b hb
-    rcases hc b with ⟨h1, -⟩ | ⟨h1, -⟩
-    · exact h1
-    · exact absurd h1 hb
-  have hw' : w⁻¹ ∉ H := fun h' => hw (by simpa using H.inv_mem h')
-  have := H.mul_mem (key x hx) (H.inv_mem (key w⁻¹ hw'))
-  simpa [mul_assoc] using this
 
 private theorem dihedral_aux {S : Type} [Group S] [Finite S] {r z : S}
     (h : FourCentralizer S r z) {Q' : Subgroup S} (hidx : Q'.index = 2) (hrQ : r ∉ Q')
@@ -382,15 +348,15 @@ private theorem fourCentralizer_sup {Q : Subgroup X} {s t : X}
     (htQ : t ∈ Q) (ht2 : t * t = 1) (ht1 : t ≠ 1)
     (htc : ∀ q ∈ Q, q * t = t * q) (hts : s * t = t * s)
     (hR : Q ⊓ centralizer ({s} : Set X) ≤ zpowers t) :
-    FourCentralizer ↥(Q ⊔ zpowers s) ⟨s, mem_sup_right (mem_zpowers s)⟩
-      ⟨t, mem_sup_left htQ⟩ := by
+    FourCentralizer ↥(Q ⊔ zpowers s) ⟨s, Subgroup.mem_sup_right (mem_zpowers s)⟩
+      ⟨t, Subgroup.mem_sup_left htQ⟩ := by
   have hmem := mem_sup_zpowers_iff hs2 hsN
   have hsi : s⁻¹ = s := inv_eq_of_mul_eq_one_right hs2
   have hcen : ∀ q : X, q ∈ Q → q * s = s * q → q = 1 ∨ q = t := by
     intro q hq hqs
     have : q ∈ zpowers t := hR ⟨hq, mem_centralizer_singleton_iff.mpr hqs⟩
     exact (FourCentralizer.mem_zpowers_iff_of_mul_self_eq_one ht2 ht1).mp this
-  refine ⟨hQ2.to_sup_of_normal_left' (isPGroup_zpowers_two hs2) (zpowers_le.mpr hsN),
+  refine ⟨hQ2.to_sup_of_normal_left' (isPGroup_zpowers_of_mul_self hs2) (zpowers_le.mpr hsN),
     Subtype.ext hs2, ?_, Subtype.ext ht2, ?_, ?_, ?_, ?_⟩
   · intro h1
     apply hsQ
@@ -463,9 +429,9 @@ theorem dihedral_conj {Q : Subgroup X} {s t : X}
   have hidx : (Q.subgroupOf (Q ⊔ zpowers s)).index = 2 :=
     index_subgroupOf_sup_zpowers hs2 hsN hsQ
   obtain ⟨d, hd⟩ := dihedral_aux hF hidx
-    (r := ⟨s, mem_sup_right (mem_zpowers s)⟩) (z := ⟨t, mem_sup_left htQ⟩)
+    (r := ⟨s, Subgroup.mem_sup_right (mem_zpowers s)⟩) (z := ⟨t, Subgroup.mem_sup_left htQ⟩)
     (by rw [mem_subgroupOf]; exact hsQ) (by rw [mem_subgroupOf]; exact htQ)
-    (y := ⟨y, mem_sup_left hyQ⟩) (by rw [mem_subgroupOf]; exact hyQ)
+    (y := ⟨y, Subgroup.mem_sup_left hyQ⟩) (by rw [mem_subgroupOf]; exact hyQ)
     (Subtype.ext hy2) (fun h => hy1 (congrArg Subtype.val h))
     (fun h => hyt (congrArg Subtype.val h)) ⟨u, hu⟩
     (by rw [mem_subgroupOf]; exact huQ) (Subtype.ext hu2)

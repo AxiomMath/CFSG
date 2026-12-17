@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorDerangementAction
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionDenominatorSuzukiCommutant
+import CFSG.Mathlib.Algebra.Group.Pointwise.Set.Card
 
 public noncomputable section
 

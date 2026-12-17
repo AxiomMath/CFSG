@@ -3,32 +3,20 @@ module
 public import Certificates.Data.Kernel.ExactGen.Parse
 import all CFSG.LocalAnalysis.ComponentClassification.ExactGenParse
 import all Init.Data.String.Slice
+import all Init.Data.String.Slice.Numeric
 import all Init.Data.String.Search
 import all Init.Data.List.SplitOn.Basic
 import all Init.Data.Char.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Char.Basic
+import CFSG.Init.Data.String.Defs
+import CFSG.Shared.Init.Data.Range.Basic
 
 public section
 
 namespace CFSG.KC.ExactGen
 
 open CFSG.ComponentClassification.SolMax.SwapP2.ExactFin
-
-private theorem forIn_yield {L : List Char}
-    {f : Char → Option Bool × Bool → Id (ForInStep (Option Bool × Bool))}
-    (hf : ∀ c ∈ L, ∀ s, f c s = pure (.yield (none, true))) :
-    ∀ s, forIn L s f = pure (if L = [] then s else (none, true)) := by
-  induction L with
-  | nil => intro s; rfl
-  | cons c L ih =>
-    intro s
-    rw [List.forIn_cons, hf c List.mem_cons_self s]
-    change forIn L (none, true) f = _
-    rw [ih (fun c hc s => hf c (List.mem_cons_of_mem _ hc) s)]
-    simp
-
-private theorem digit_ne {c : Char} (h : c.isDigit = true) : c ≠ '_' := by
-  rintro rfl
-  exact absurd h (by decide)
 
 private theorem isNat_of {r : String.Slice} {ds : List Char} (hr : r.copy.toList = ds)
     (hd : ∀ c ∈ ds, c.isDigit = true) : r.isNat = !ds.isEmpty := by
@@ -37,14 +25,14 @@ private theorem isNat_of {r : String.Slice} {ds : List Char} (hr : r.copy.toList
   rw [forIn_yield]
   · cases ds <;> rfl
   · intro c hc s
-    simp [digit_ne (hd c hc), hd c hc]
+    simp [ne_underscore (hd c hc), hd c hc]
 
 private theorem foldl_digits : ∀ (L : List Char) (acc : Nat), (∀ c ∈ L, c.isDigit = true) →
     L.foldl (fun n c => if c = '_' then n else n * 10 + (c.toNat - '0'.toNat)) acc =
       L.foldl (fun n c => n * 10 + (c.toNat - 48)) acc
   | [], _, _ => rfl
   | c :: L, acc, h => by
-    rw [List.foldl_cons, List.foldl_cons, ite_eq_right (digit_ne (h c List.mem_cons_self))]
+    rw [List.foldl_cons, List.foldl_cons, ite_eq_right (ne_underscore (h c List.mem_cons_self))]
     exact foldl_digits L _ fun c hc => h c (List.mem_cons_of_mem _ hc)
 
 theorem natGo_eq : ∀ (ds : List Char) (_acc : ℕ),
@@ -127,15 +115,6 @@ theorem toInt_ofList {t : List Char} (h : tokOK t = true) : (String.ofList t).to
       simp only [toNat_of hr h (List.cons_ne_nil c ds), Option.map_some, intOfL, minus_eq, hc,
         decide_false, Bool.false_eq_true, ↓reduceIte]
 
-private theorem isEmpty_ofList (t : List Char) : (String.ofList t).isEmpty = t.isEmpty := by
-  cases t with
-  | nil => rfl
-  | cons c t =>
-    rw [List.isEmpty_cons, Bool.eq_false_iff]
-    intro he
-    have e := congrArg String.toList (String.isEmpty_iff.1 he)
-    simp at e
-
 theorem toksGo_eq : ∀ (cs acc : List Char),
     toksGo cs acc = (List.splitOnPPrepend Char.isWhitespace cs acc).filter fun t => !t.isEmpty
   | [], acc => by
@@ -158,7 +137,7 @@ theorem fcTokens_ofList {cs : List Char} (h : intsOK cs = true) :
   rw [String.splitToList_of_valid, String.toList_ofList, List.filter_map]
   have hf : ((fun s : String => !s.isEmpty) ∘ String.ofList) = fun t : List Char => !t.isEmpty := by
     funext t
-    simp only [Function.comp_apply, isEmpty_ofList]
+    simp only [Function.comp_apply, ofList_isEmpty]
   rw [hf, List.map_toArray, List.map_map]
   congr 1
   refine List.map_congr_left fun t ht => ?_
@@ -242,23 +221,20 @@ theorem corr_forIn {α : Type} {f : RdM α} {g : RL α} (hf : Corr f g) :
     · rw [er, e2]
       exact e4
 
-theorem range_size (m : ℕ) : ([:m] : Std.Legacy.Range).size = m := by
-  simp [Std.Legacy.Range.size]
-
 theorem rdList_eq {α : Type} (f : RdM α) : rdList f = (rdNat >>= fun len =>
     forIn (List.range' 0 len) #[] (pushBody f) >>= fun out => pure out.toList) := by
   unfold rdList
-  simp only [Std.Legacy.Range.forIn_eq_forIn_range', range_size]
+  simp only [Std.Legacy.Range.forIn_eq_forIn_range', Misc.Lines.legacyRange_size]
 
 theorem rdArr_eq {α : Type} (f : RdM α) : rdArr f = (rdNat >>= fun len =>
     forIn (List.range' 0 len) #[] (pushBody f) >>= fun out => pure out) := by
   unfold rdArr
-  simp only [Std.Legacy.Range.forIn_eq_forIn_range', range_size]
+  simp only [Std.Legacy.Range.forIn_eq_forIn_range', Misc.Lines.legacyRange_size]
 
 theorem rdPerm_eq (n : ℕ) : rdPerm n =
     (forIn (List.range' 0 n) (Array.mkEmpty n) (pushBody rdNat) >>= fun out => pure out) := by
   unfold rdPerm
-  simp only [Std.Legacy.Range.forIn_eq_forIn_range', range_size]
+  simp only [Std.Legacy.Range.forIn_eq_forIn_range', Misc.Lines.legacyRange_size]
 
 theorem corr_list {α : Type} {f : RdM α} {g : RL α} (hf : Corr f g) : Corr (rdList f) (rlList g) := by
   rw [rdList_eq]

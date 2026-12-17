@@ -47,7 +47,7 @@ theorem false_of_swap (hA : FooteTheoremA) {z₀ : G} (hz : ZData J z₀) (hTwo 
   have h4T : 4 ≤ Nat.card T := by
     obtain ⟨W₀, hWle, hW2, hW4⟩ := hgood.2
     have hWp : IsPGroup 2 W₀ := IsPGroup.of_card (n := 2) (by rw [hW4]; norm_num)
-    have := card_le_of_isSylowOf hT hWle hWp
+    have := ComponentClassification.Asc76.Sec5.card_le_of_isSylowOf hT hWle hWp
     omega
   have hTyN : ∀ u ∈ rightConjugate T y, u ∈ S ∧ u ∈ Subgroup.normalizer
       ((S ⊓ Subgroup.normalizer (T : Set G) : Subgroup G) : Set G) := fun u hu =>
@@ -79,7 +79,7 @@ theorem false_of_swap (hA : FooteTheoremA) {z₀ : G} (hz : ZData J z₀) (hTwo 
   by_cases hR : ∃ u₀ ∈ rightConjugate T y, u₀ ∈ S ⊓ Subgroup.normalizer (T : Set G) ∧ u₀ ≠ 1
   ·
     obtain ⟨u₀, hu₀T, hu₀W, hu₀1⟩ := hR
-    obtain ⟨u, huT, huW⟩ := IsConcreteLE.not_le_iff_exists.1 hnT
+    obtain ⟨u, huT, huW⟩ := not_le_iff_exists_mem_notMem.1 hnT
     refine ⟨u, huT, huW, ?_⟩
     obtain ⟨t, ht, q, hq, hu₀eq⟩ := X_decomp hS hu₀W
     have hqJ : q ∈ J := (Subgroup.mem_inf.1 hq).2

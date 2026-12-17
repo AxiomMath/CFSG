@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33C2FPSL
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33C2FSpMain
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -36,7 +37,7 @@ theorem isTwoNilpExc'_of_mulEquiv {Y Y' : Type} [Group Y] [Group Y'] (e : Y ≃*
     (h : IsTwoNilpExc' Y') : IsTwoNilpExc' Y := by
   rcases h with h | ⟨f, hf, h⟩
   · exact Or.inl (isTwoNilpExc_of_mulEquiv e h)
-  · exact Or.inr ⟨f, hf, GSThmB.OddQuot.lieModel_of_equiv e.symm h⟩
+  · exact Or.inr ⟨f, hf, Blueprint.LieModel.of_mulEquiv e.symm h⟩
 
 theorem twoNilpFor'_of_models {C D : (Y : Type) → [Group Y] → Prop}
     (hmod : ∀ (Y : Type) [Group Y] [Finite Y], C Y →

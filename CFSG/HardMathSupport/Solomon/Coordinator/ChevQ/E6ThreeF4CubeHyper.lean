@@ -146,7 +146,7 @@ theorem commute_iota_rootDiagUnit_torusWord {k K : Type} [Field k] [Finite k] [F
         (fun i => Units.map (algebraMap k K).toMonoidHom (b (e6IndexToF4 i))) := by
     rw [hy, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, coe_phiG,
       e6FixedF4EquivAll_symm_rootDiagUnit b hmem]
-    exact baseChangeGL_rootDiagUnit (algebraMap k K) _
+    exact SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map (algebraMap k K) _
   show _ * _ = _ * _
   apply Subtype.ext
   rw [Subgroup.coe_mul, Subgroup.coe_mul, hcoe, ExcHighThree.coe_torusWord,
@@ -160,7 +160,7 @@ section Two
 theorem e6F4CubeD4Two_of_negHyperplane (h : F4NonToralNegHyperplane) : E6F4CubeD4Two := by
   intro K _ _ hK hs E₀ hE₀F hE₀ hc hN hemp
   have hle : E₀ ≤ (embE6F4 K).range := by
-    rw [range_embE6F4_eq K]
+    rw [ExcHighThree.range_embE6F4 K]
     exact hE₀F
   obtain ⟨hmap, hE₃, hc₃, hN₃⟩ := cube_comap_of_le_range (embE6F4_inj K) hle hE₀ hc hN
   obtain ⟨F, hFE, hFi, D, hw⟩ := h K hK (threeScope_F4_of_E6 hs) _ hE₃ hc₃ hN₃ hemp

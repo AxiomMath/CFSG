@@ -242,26 +242,6 @@ theorem isPGroup_two_of_mul_self (hQ : ∀ q : Q, q * q = 1) (B : Subgroup Q) : 
   have := hQ x
   simpa [pow_two] using this
 
-theorem exists_fixed_of_isPGroup [Finite Q] {S : Subgroup (MulAut Q)} (hS : IsPGroup 2 S)
-    {B : Subgroup Q} (hB : ∀ s ∈ S, ∀ b ∈ B, s b ∈ B) (hBne : B ≠ ⊥) (hB2 : IsPGroup 2 B) :
-    ∃ x ∈ B, x ≠ 1 ∧ ∀ s ∈ S, s x = x := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  let act : MulAction S B :=
-    { smul := fun s u => ⟨(s : MulAut Q) u, hB s s.2 u u.2⟩
-      one_smul := fun u => Subtype.ext rfl
-      mul_smul := fun s t u => Subtype.ext rfl }
-  have hdvd : 2 ∣ Nat.card B := by
-    obtain ⟨n, hn⟩ := hB2.exists_card_eq
-    rcases n with _ | n
-    · exact absurd (Subgroup.card_eq_one.mp (by simpa using hn)) hBne
-    · rw [hn]
-      exact dvd_pow_self 2 (Nat.succ_ne_zero n)
-  have h1 : (1 : B) ∈ MulAction.fixedPoints S B := fun s =>
-    Subtype.ext (map_one (s : MulAut Q))
-  obtain ⟨b, hb, hb1⟩ := hS.exists_fixed_point_of_prime_dvd_card_of_fixed_point B hdvd h1
-  refine ⟨b, b.2, fun h => hb1 (Subtype.ext h.symm), fun s hs => ?_⟩
-  exact congrArg Subtype.val (hb ⟨s, hs⟩)
-
 def fixIn (S : Subgroup (MulAut Q)) (B : Subgroup Q) : Subgroup Q where
   carrier := {x | x ∈ B ∧ ∀ s ∈ S, s x = x}
   one_mem' := ⟨B.one_mem, fun s _ => map_one s⟩
@@ -295,32 +275,6 @@ theorem exists_fixed_two [Finite Q] {S₁ S₂ : Subgroup (MulAut Q)} (h₁ : Is
   obtain ⟨x, hxF, hx1, hx⟩ := exists_fixed_of_isPGroup h₂ hFstab hFne
     (hB2.to_le fun x hx => hx.1)
   exact ⟨x, hxF.1, hx1, hxF.2, hx⟩
-
-theorem card_sup_of_inf_eq_bot {A B : Subgroup Q} (h : A ⊓ B = ⊥) :
-    Nat.card ↥(A ⊔ B) = Nat.card A * Nat.card B := by
-  let f : A × B → ↥(A ⊔ B) := fun p => ⟨(p.1 : Q) * p.2, Subgroup.mul_mem_sup p.1.2 p.2.2⟩
-  have hf : Function.Bijective f := by
-    constructor
-    · rintro ⟨a, b⟩ ⟨a', b'⟩ hab
-      have h1 : (a : Q) * b = a' * b' := congrArg Subtype.val hab
-      have h2 : (a : Q)⁻¹ * a' = b * (b' : Q)⁻¹ := by
-        calc (a : Q)⁻¹ * a' = (a : Q)⁻¹ * (a' * b') * (b' : Q)⁻¹ := by group
-          _ = (a : Q)⁻¹ * (a * b) * (b' : Q)⁻¹ := by rw [← h1]
-          _ = b * (b' : Q)⁻¹ := by group
-      have h3 : (a : Q)⁻¹ * a' ∈ A ⊓ B :=
-        ⟨A.mul_mem (A.inv_mem a.2) a'.2, h2 ▸ B.mul_mem b.2 (B.inv_mem b'.2)⟩
-      rw [h, Subgroup.mem_bot] at h3
-      have ha : a = a' := Subtype.ext (by
-        calc (a : Q) = a * ((a : Q)⁻¹ * a') := by rw [h3, mul_one]
-          _ = a' := by group)
-      subst ha
-      have hb : b = b' := Subtype.ext (mul_left_cancel h1)
-      rw [hb]
-    · rintro ⟨x, hx⟩
-      obtain ⟨a, ha, b, hb, rfl⟩ := Subgroup.mem_sup.1 hx
-      exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
-  rw [← Nat.card_prod]
-  exact (Nat.card_congr (Equiv.ofBijective f hf)).symm
 
 end S153E57
 

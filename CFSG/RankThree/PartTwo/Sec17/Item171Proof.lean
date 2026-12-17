@@ -4,6 +4,10 @@ public import CFSG.RankThree.PartTwo.Sec17.Item172Proof
 public import CFSG.RankThree.PartTwo.Sec17.Item171ProofKFact
 import CFSG.RankThree.PartTwo.Sec14.Item148StepPoint
 import CFSG.RankThree.PartTwo.Sec6.Item68
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -57,36 +61,12 @@ namespace Proof171
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem map_conj_centralizer_singleton (w b : G) :
-    (Subgroup.centralizer ({b} : Set G)).map (MulAut.conj w).toMonoidHom =
-      Subgroup.centralizer ({w * b * w⁻¹} : Set G) := by
-  ext x
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have hy' := Subgroup.mem_centralizer_singleton_iff.mp hy
-    rw [Subgroup.mem_centralizer_singleton_iff]
-    change w * y * w⁻¹ * (w * b * w⁻¹) = w * b * w⁻¹ * (w * y * w⁻¹)
-    calc w * y * w⁻¹ * (w * b * w⁻¹) = w * (y * b) * w⁻¹ := by group
-      _ = w * (b * y) * w⁻¹ := by rw [hy']
-      _ = w * b * w⁻¹ * (w * y * w⁻¹) := by group
-  · intro hx
-    have hx' := Subgroup.mem_centralizer_singleton_iff.mp hx
-    refine ⟨w⁻¹ * x * w, ?_, ?_⟩
-    · show w⁻¹ * x * w ∈ Subgroup.centralizer ({b} : Set G)
-      rw [Subgroup.mem_centralizer_singleton_iff]
-      calc w⁻¹ * x * w * b = w⁻¹ * (x * (w * b * w⁻¹)) * w := by group
-        _ = w⁻¹ * ((w * b * w⁻¹) * x) * w := by rw [hx']
-        _ = b * (w⁻¹ * x * w) := by group
-    · change w * (w⁻¹ * x * w) * w⁻¹ = x
-      group
-
 theorem map_conj_yb171_le {A : Subgroup G} {w : G} (hw : w ∈ Subgroup.normalizer (A : Set G))
     (b : G) : (yb171 A b).map (MulAut.conj w).toMonoidHom ≤ yb171 A (w * b * w⁻¹) := by
   unfold yb171
-  rw [Subgroup.map_sup, Subgroup.map_commutator, Late.map_conj_eq_of_mem_normalizer hw,
+  rw [Subgroup.map_sup, Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hw,
     map_pPrimeCoreOf 3 (MulAut.conj w), HeadProof.map_oPrimeResidualOf,
-    HeadProof.map_conj_delta hw, map_conj_centralizer_singleton]
+    HeadProof.map_conj_delta hw, map_centralizer_conj]
 
 theorem map_conj_yB171_le {A B : Subgroup G} {w : G} (hw : w ∈ Subgroup.normalizer (A : Set G)) :
     (yB171 A B).map (MulAut.conj w).toMonoidHom ≤
@@ -111,7 +91,7 @@ theorem le_yB171_of_gen {A B Y X : Subgroup G} (hB : IsHyperplane A B)
   calc X.map (MulAut.conj w).toMonoidHom
       ≤ (yB171 A B').map (MulAut.conj w).toMonoidHom := Subgroup.map_mono (hX B' hB'h)
     _ ≤ yB171 A (B'.map (MulAut.conj w).toMonoidHom) := map_conj_yB171_le hw
-    _ = yB171 A B := by rw [hB', Late.map_conj_map_conj, mul_inv_cancel, Late.map_conj_one]
+    _ = yB171 A B := by rw [hB', Late.map_conj_map_conj, mul_inv_cancel, LieType.Steinberg.map_conj_one]
 
 theorem deltaZero_le_of_eq {A : Subgroup G} {b : G} (hb : b ∈ A)
     (hK : delta A (lB A) (Subgroup.centralizer ({b} : Set G)) =
@@ -168,10 +148,10 @@ theorem commutator_inf_le_of_le_M (h : Sec17Std G A c L Y₀) {b : G}
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hVb : CFSG.Open.pCoreOf 2 Y₀ ⊓ Subgroup.centralizer ({b} : Set G) ≤
       pPrimeCoreOf 3 (Subgroup.centralizer ({b} : Set G)) := by
-    refine le_pPrimeCoreOf inf_le_right (Late.le_normalizer_inf
+    refine le_pPrimeCoreOf inf_le_right (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf
       (hbM.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 Y₀))
       Subgroup.le_normalizer) ?_
-    exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (not_three_dvd_of_isPGroup_two
+    exact (Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr (Sec21.FF84.S4.not_three_dvd_of_isPGroup_two
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y₀).to_le inf_le_left))
   exact le_sup_of_le_left (Subgroup.commutator_mono hVb
     (Subgroup.zpowers_le.mpr h.toSec13Data.mem_A))
@@ -220,11 +200,11 @@ theorem le_yc_of_cover (h : Sec17Std G A c L Y₀) (hcov : Y₀ ≤ L ⊔ CFSG.O
       Subgroup.normalizer (L : Set G) := by
     intro v hv
     obtain ⟨htypes, huniq⟩ := h.chosen136.2 c hD.zpowers_mem_omegaA L hD.mem_lA
-    have hLv := Sec6.map_conj_mem_thetaComponentsAt hv.2 hD.mem_thetaComponentsAt
+    have hLv := Sec13.conj_mem_thetaComponentsAt_of_mem_centralizer hv.2 hD.mem_thetaComponentsAt
     have h3Lv : 3 ∣ Nat.card (L.map (MulAut.conj v).toMonoidHom) := by
       rw [Subgroup.card_map_of_injective (MulAut.conj v).injective]
       exact three_dvd_card_of_types148 htypes
-    exact mem_normalizer_of_map_conj_eq (huniq _ hLv h3Lv)
+    exact mem_normalizer_of_map_conj_eq_self (huniq _ hLv h3Lv)
   exact le_sup_commutator_of_cover h.mem_y0Star.prop.1.2.1 hcov
     (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 Y₀)
     (h.le_y0.trans (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 Y₀)) hD.le_centralizer
@@ -254,7 +234,7 @@ theorem rank3II_17_1_of {A : Subgroup G} {c : G} {L Y₀ : Subgroup G} (h : Sec1
     · have hcov := cover_of_omega h h1514 (hMeets G A c L Y₀' h) hΩ
       refine ⟨(le_yc_of_cover h hcov).trans (le_iSup_of_le 1 (le_iSup_of_le (one_mem _) ?_)),
         le_delta_of_cover h.toSec13Data h142 h.mem_y0Star.prop.1 h.le_y0 hcov⟩
-      rw [Late.map_conj_one]
+      rw [LieType.Steinberg.map_conj_one]
   have hXB : ∀ B' : Subgroup G, IsHyperplane A B' → X ≤ yB171 A B' := fun B' hB' =>
     sup_le (le_yB171_L h h142 hD0 hcase.2 hB') (commutator_le_yB171 h hComm hB')
   exact le_yB171_of_gen hB hcase.1 hXB

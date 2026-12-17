@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.H13.L32A510
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.H13.L32A59c
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -52,7 +56,7 @@ theorem thompsonJ_not_le_pCoreOf_LT_F4 (h4 : Lemma14_7_4_two_three_F4)
     ¬ thompsonJ T ≤ pCoreOf 2 (L ⊔ T) := by
   intro hJ
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have he := B6.thompsonJ_eq_of_le hJ (pCoreOf_le_of_le C.hyp le_sup_right)
+  have he := GammaExtra.thompsonJ_eq_of_le hJ (pCoreOf_le_of_le C.hyp le_sup_right)
   have hLT : L ⊔ T ≤ Subgroup.normalizer (thompsonJ T : Set G) := by
     rw [← he]
     intro g hg
@@ -70,7 +74,7 @@ theorem thompsonJ_not_le_pCoreOf_LT_F4 (h4 : Lemma14_7_4_two_three_F4)
     rw [le_bot_iff] at h2
     rw [h2, Subgroup.card_bot] at h1
     omega
-  obtain ⟨M, hM, hle⟩ := exists_maxTwoLocal_ge
+  obtain ⟨M, hM, hle⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
     (⟨_, hJ1, hJ2, rfl⟩ : IsTwoLocal (Subgroup.normalizer (thompsonJ T : Set G)))
   have hL13 := C.h1332 G T L C.hyp.hyp.h13 L C.hyp.hyp.h13.faithful
   have hMeq := hL13.2.1.2.2.2 M hM (hLT.trans hle)
@@ -90,7 +94,7 @@ theorem thompsonJ_not_le_centralizer_V_F4 (h4 : Lemma14_7_4_two_three_F4)
   have hle : (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 (L ⊔ T) := by
     refine le_pCoreOf_of_le_normalizer 2 inf_le_left (fun g hg => ?_) S.isPGroup_cent_sup_F4
     exact Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hg,
-      normalizer_le_normalizer_centralizer _ (hLTV hg)⟩
+      normalizer_le_centralizer_normalizer _ (hLTV hg)⟩
   exact (le_inf ((B6.thompsonJ_le T).trans le_sup_right) hJ).trans hle
 
 theorem thompsonJk_not_le_of_F4 (hJR : thompsonJ T ≤ pCoreOf 2 (xL L V₂ ⊔ T))
@@ -108,7 +112,7 @@ theorem thompsonJk_not_le_of_F4 (hJR : thompsonJ T ≤ pCoreOf 2 (xL L V₂ ⊔ 
     by_contra h
     push Not at h
     exact hJV (iSup₂_le fun A hA => h A hA)
-  obtain ⟨a, haA, hav⟩ := IsConcreteLE.not_le_iff_exists.mp hAV
+  obtain ⟨a, haA, hav⟩ := not_le_iff_exists_mem_notMem.mp hAV
   have haT : a ∈ T := hA.1 haA
   have haR : a ∈ pCoreOf 2 (xL L V₂ ⊔ T) := hJR (B6.le_thompsonJ hA haA)
   have haV₂ : ∀ u ∈ V₂, a * u * a⁻¹ = u := fun u hu => by
@@ -224,7 +228,7 @@ theorem thompsonJk_not_le_of_F4 (hJR : thompsonJ T ≤ pCoreOf 2 (xL L V₂ ⊔ 
     rw [← h1]
     exact Nat.mul_le_mul_right _ h2
   have hBe : IsElemAbelian 2 (pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T) ⊓ cjSub x A) :=
-    B2F.isElemAbelian_mono inf_le_right (isElemAbelian_cjSub hA.2.1)
+    Fan86.Sigma3.elem_mono inf_le_right (isElemAbelian_cjSub hA.2.1)
   have ha'B : x * a * x⁻¹ ∈ pCoreOf 2 (L₁Of L (fsuV1 T V) ⊔ T) ⊓ cjSub x A := by
     refine Subgroup.mem_inf.mpr ⟨ha'R₁, mem_cjSub.mpr ?_⟩
     rw [show x⁻¹ * (x * a * x⁻¹) * x = a by group]
@@ -291,14 +295,14 @@ theorem xL_eq_commutator_of_F4 (h4 : Lemma14_7_4_two_three_F4)
   have hn : xL L V₂ ⊔ T ≤
       Subgroup.normalizer ((⁅xL L V₂, thompsonJk 1 T⁆ : Subgroup G) : Set G) :=
     sup_le (Subgroup.normalizer_commutator_ge_left _ _) fun t ht =>
-      A4.mem_normalizer_commutator (hXN ht) (E5.le_normalizer_thompsonJk 1 T ht)
+      mem_normalizer_commutator' (hXN ht) (E5.le_normalizer_thompsonJk 1 T ht)
   have hK := le_pCoreOf_of_normal_of_S3 (C.quot_xT_F4 h4).1 (hle.trans le_sup_left) hn
     (by rw [C.oTwoUpper_xT_F4]; exact hno)
   obtain ⟨φ, hφs, hφk⟩ := (C.quot_xT_F4 h4).1
   have hker : ∀ y : ↥(xL L V₂ ⊔ T), φ y = 1 ↔ (y : G) ∈ pCoreOf 2 (xL L V₂ ⊔ T) := by
     intro y
     rw [← MonoidHom.mem_ker, hφk, ← CFSG.pCore_eq_open]
-    exact C2Six.mem_pCore_two_iff
+    exact KGFFZ.mem_pCore_iff'
 
   have hX2 : ¬ xL L V₂ ≤ pCoreOf 2 (xL L V₂ ⊔ T) := by
     intro h
@@ -313,8 +317,8 @@ theorem xL_eq_commutator_of_F4 (h4 : Lemma14_7_4_two_three_F4)
     have h1 := Subgroup.card_le_of_le hle'
     rw [C.hV2.2.2.2, C.set14_F4.card_V1_F4] at h1
     omega
-  obtain ⟨x₀, hx₀, hx₀O⟩ := IsConcreteLE.not_le_iff_exists.mp hX2
-  obtain ⟨j, hjJ, hjO⟩ := IsConcreteLE.not_le_iff_exists.mp hJk
+  obtain ⟨x₀, hx₀, hx₀O⟩ := not_le_iff_exists_mem_notMem.mp hX2
+  obtain ⟨j, hjJ, hjO⟩ := not_le_iff_exists_mem_notMem.mp hJk
   have hx₀' : x₀ ∈ xL L V₂ ⊔ T := Subgroup.mem_sup_left hx₀
   have hj' : j ∈ xL L V₂ ⊔ T := Subgroup.mem_sup_right (hJT hjJ)
   have hσ1 : φ ⟨x₀, hx₀'⟩ ≠ 1 := fun h => hx₀O ((hker _).mp h)

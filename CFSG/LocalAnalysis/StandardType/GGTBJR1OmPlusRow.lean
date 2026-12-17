@@ -29,7 +29,7 @@ theorem ggTBJ_omPlus_torusJNoncomm
       GGIsReflection p (ggConjAut A h₁) ∧ GGIsReflection p (ggConjAut A h₂) ∧
       ggConjAut A h₁ * ggConjAut A h₂ ≠ ggConjAut A h₂ * ggConjAut A h₁ := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨c, hc⟩ := CFSG.SeitzReduction.F4Pilot.two_dvd_natCard_of_charP_two (K := K)
+  obtain ⟨c, hc⟩ := two_dvd_natCard (K := K)
   have hpos : 0 < Nat.card K := Nat.card_pos
   have hp2 : p ≠ 2 := by
     intro hp2
@@ -96,7 +96,7 @@ theorem ggTBJTorusNoncommAt_of_rowR1OmPlus
   have hSC : ∀ g ∈ Subgroup.centralizer (Bs : Set G), g ^ p = 1 → g ∈ Bs := hcfg.2.1.2.2.2
   obtain ⟨hXc, lab, hlab, hraw⟩ := largeEvenMarking_and_labelAll_simple
     (S := fun lab => GGLabQFour p lab ∧ lab.tag = .D ∧ 4 ≤ lab.rank ∧ p ∣ 2 ^ lab.n - 1)
-    (fun lab _ hs => nbrC_labelAll_guard (ggOmPlusRow_labelAll_adjoint hs.1 hs.2))
+    (fun lab _ hs => tm_labelAll_guard (ggOmPlusRow_labelAll_adjoint hs.1 hs.2))
     (fun _ _ _ _ _ _ hP => hP.1) hL
   obtain ⟨R, _, I, F, -, -, θ, ⟨-, hBsN, h3I⟩, r, m, n, K, _, _, e, hlift, hK, hn, hm, hpn,
     hI⟩ := largeEvenRawDatum_exists hraw

@@ -27,11 +27,11 @@ theorem elementaryActorFixedSubspace_mem (a : A) (x : Additive V) :
 
 @[expose] def elementaryActorFixedSubspaceEquiv (a : A) :
     let : IsElementaryAbelian p (actorFixedSubgroup (I := V) a) :=
-      elementary_subgroup (actorFixedSubgroup (I := V) a)
+      RankThree.PartOne.CTP.isElementaryAbelian_of_subgroup (actorFixedSubgroup (I := V) a)
     Additive (actorFixedSubgroup (I := V) a) ≃ₗ[ZMod p]
       elementaryActorFixedSubspace (V := V) (p := p) a := by
   let : IsElementaryAbelian p (actorFixedSubgroup (I := V) a) :=
-    elementary_subgroup (actorFixedSubgroup (I := V) a)
+    RankThree.PartOne.CTP.isElementaryAbelian_of_subgroup (actorFixedSubgroup (I := V) a)
   let e : Additive (actorFixedSubgroup (I := V) a) ≃+
       elementaryActorFixedSubspace (V := V) (p := p) a :=
     { toFun := fun x => ⟨Additive.ofMul (x.toMul : V),
@@ -47,11 +47,11 @@ theorem elementaryActorFixedSubspace_mem (a : A) (x : Additive V) :
 
 theorem elementaryActorFixedSubspace_finrank (a : A) :
     let : IsElementaryAbelian p (actorFixedSubgroup (I := V) a) :=
-      elementary_subgroup (actorFixedSubgroup (I := V) a)
+      RankThree.PartOne.CTP.isElementaryAbelian_of_subgroup (actorFixedSubgroup (I := V) a)
     Module.finrank (ZMod p) (Additive (actorFixedSubgroup (I := V) a)) =
       Module.finrank (ZMod p) (elementaryActorFixedSubspace (V := V) (p := p) a) := by
   let : IsElementaryAbelian p (actorFixedSubgroup (I := V) a) :=
-    elementary_subgroup (actorFixedSubgroup (I := V) a)
+    RankThree.PartOne.CTP.isElementaryAbelian_of_subgroup (actorFixedSubgroup (I := V) a)
   exact (elementaryActorFixedSubspaceEquiv (V := V) (p := p) a).finrank_eq
 
 theorem elementary_four_fixed_space_bounds [Finite A] [IsElementaryAbelian 2 A]
@@ -64,7 +64,7 @@ theorem elementary_four_fixed_space_bounds [Finite A] [IsElementaryAbelian 2 A]
   refine ⟨?_, klein_four_elementary_finrank_bound hpodd hfixed⟩
   intro a ha
   let : IsElementaryAbelian p (actorFixedSubgroup (I := V) a) :=
-    elementary_subgroup (actorFixedSubgroup (I := V) a)
+    RankThree.PartOne.CTP.isElementaryAbelian_of_subgroup (actorFixedSubgroup (I := V) a)
   rw [← elementaryActorFixedSubspace_finrank (V := V) (p := p) a]
   exact elementary_finrank_le_of_card_le (n := 1) (by simpa only [pow_one] using hfixed a ha)
 
@@ -150,7 +150,7 @@ theorem ambient_vector_bounds_of_group_bounds (P : Subgroup G) (hP : IsPGroup p 
   refine ⟨?_, hbounds.2⟩
   intro w hw
   let : IsElementaryAbelian p (actorFixedSubgroup (I := P ⧸ frattini P) w) :=
-    elementary_subgroup (actorFixedSubgroup (I := P ⧸ frattini P) w)
+    RankThree.PartOne.CTP.isElementaryAbelian_of_subgroup (actorFixedSubgroup (I := P ⧸ frattini P) w)
   rw [← elementaryActorFixedSubspace_finrank (V := P ⧸ frattini P) (p := p) w]
   exact (hbounds.1 w hw).2.2
 

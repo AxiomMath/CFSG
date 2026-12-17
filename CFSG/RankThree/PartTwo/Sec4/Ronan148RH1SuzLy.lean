@@ -33,7 +33,7 @@ theorem good427_suz_A :
       exact orderOf_eq_prime fuseXA_pow fuseXA_ne_one
     refine IsPGroup.of_card (n := 1) ?_
     rw [Nat.card_zpowers, hord, pow_one]
-  exact good427_of_isQuasisimple (isQuasisimple_of_open hq) hZ3 (by rw [card_aSub]; norm_num)
+  exact good427_of_isQuasisimple (Quasithin.B1Red.isQuasisimple_of_open hq) hZ3 (by rw [card_aSub]; norm_num)
 
 theorem good427_suz_C :
     Good427 (centralizer ({yPerm} : Set (Equiv.Perm (Fin 1782))) ⊓ suzM) := by
@@ -76,7 +76,7 @@ theorem noCfgS427_suz :
     rw [CFSG.Sporadic.SuzOddCore.outer_carrier_suz.1]
     norm_num
   refine ⟨noCfgS427_of_subgroupModel (e.trans suzEquivM)
-    (RonanK429H.center_eq_bot_of_simple_nonab hna) (not_three_dvd_outer_of_mulEquiv e hout)
+    (center_eq_bot_of_nonabelian hna) (not_three_dvd_outer_of_mulEquiv e hout)
     good427_suz, noONS427_of_card ?_⟩
   rw [Nat.card_congr e.toEquiv]
   show ¬ (19 * 31 * 343) ∣ Nat.card Blueprint.NativeSporadic.Suz
@@ -96,7 +96,7 @@ theorem good427_ly (k : Blueprint.NativeSporadic.Carrier .Ly) (hk : orderOf k = 
     Good427 (centralizer ({k} : Set (Blueprint.NativeSporadic.Carrier .Ly))) := by
   have : Finite (Blueprint.NativeSporadic.Carrier .Ly) := Nat.finite_of_card_ne_zero (by
     show Nat.card Blueprint.NativeSporadic.Ly ≠ 0
-    rw [CFSG.Sporadic.Ly.card_Ly]
+    rw [CFSG.Sporadic.Ly.card_Ly']
     norm_num)
   have hS : Nonempty (Blueprint.NativeSporadic.Carrier .Ly ≃*
       Blueprint.NativeSporadic.Carrier .Ly) := ⟨MulEquiv.refl _⟩
@@ -105,7 +105,7 @@ theorem good427_ly (k : Blueprint.NativeSporadic.Carrier .Ly) (hk : orderOf k = 
   obtain ⟨x₁, x₂, x₃, St⟩ := D.exists_lyStd
   have hA : Good427 (centralizer ({(x₁ : Blueprint.NativeSporadic.Carrier .Ly)} :
       Set (Blueprint.NativeSporadic.Carrier .Ly))) := by
-    have hq := isQuasisimple_of_open (tabLy_quasisimple D St)
+    have hq := Quasithin.B1Red.isQuasisimple_of_open (Sporadic.LyI301.isQuasisimple_centralizer D St)
     have hZ : IsPGroup 3 (Subgroup.center ↥(centralizer
         ({(x₁ : Blueprint.NativeSporadic.Carrier .Ly)} :
           Set (Blueprint.NativeSporadic.Carrier .Ly)))) := by
@@ -132,11 +132,11 @@ theorem noCfgS427_ly :
   have hout : ¬ 3 ∣ Nat.card (Outer (Blueprint.NativeSporadic.Carrier .Ly)) := by
     rcases RankThree.PartOne.SPOR.card_outer_Ly with h | h <;> rw [h] <;> norm_num
   refine ⟨noCfgS427_of_model (G' := Blueprint.NativeSporadic.Carrier .Ly) e
-    (RonanK429H.center_eq_bot_of_simple_nonab hna) (not_three_dvd_outer_of_mulEquiv e hout)
+    (center_eq_bot_of_nonabelian hna) (not_three_dvd_outer_of_mulEquiv e hout)
     good427_ly, noONS427_of_card ?_⟩
   rw [Nat.card_congr e.toEquiv]
   show ¬ (19 * 31 * 343) ∣ Nat.card Blueprint.NativeSporadic.Ly
-  rw [CFSG.Sporadic.Ly.card_Ly]
+  rw [CFSG.Sporadic.Ly.card_Ly']
   norm_num
 
 end Ly

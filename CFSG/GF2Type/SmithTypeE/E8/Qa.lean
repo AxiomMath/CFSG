@@ -11,7 +11,6 @@ attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 namespace CFSG.GF2Type.SmithTypeE.E8
 
 open Subgroup CFSG.Blueprint CFSG.Open CFSG.LargeExtraspecial CFSG.LargeExtraspecial.S14
-open CFSG.LargeExtraspecial.S14.SME (mem_Qa_iff)
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -32,7 +31,7 @@ theorem mem_commQt_of_mem_Qa (h34a : SmithE8E34a) [IsSimpleGroup G] (S : Setting
     rintro ⟨r, -, hr⟩
     exact h34a G S hw hU _ hxc hxM hxQ (hxc.trans (isConj_iff.mpr ⟨r, hr⟩))
   obtain ⟨r, hr, h | h⟩ :=
-    SMF.mem_commutator_of_mem_Qa S hxM hxQ hvQ ((mem_Qa_iff S g v).mp hv) hno
+    SMF.mem_commutator_of_mem_Qa S hxM hxQ hvQ ((Quasithin.H13.AS91.mem_Qa_iff_conj S g v).mp hv) hno
   · exact (S.mem_commQt_iff hxM).mpr ⟨r, hr, by rw [h]⟩
   · exact (S.mem_commQt_iff hxM).mpr
       ⟨r, hr, by rw [h, S.cl_mul hvQ S.z_mem_QG, S.cl_z, add_zero]⟩

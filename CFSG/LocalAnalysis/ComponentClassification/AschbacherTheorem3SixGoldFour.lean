@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3SixGoldThree
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3FourEightBenderCase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -25,7 +27,7 @@ theorem bender_center {L P : Subgroup X} {n : ℕ} (hB : IsBenderType L n)
   set ψ : (Q : Subgroup L) →* X := L.subtype.comp (Q : Subgroup L).subtype with hψ
   have hψinj : Function.Injective ψ := L.subtype_injective.comp (Q : Subgroup L).subtype_injective
   have hψQ : (⊤ : Subgroup (Q : Subgroup L)).map ψ = P := by
-    rw [← hQ, hψ, ← Subgroup.map_map, map_subtype_top]
+    rw [← hQ, hψ, ← Subgroup.map_map, map_top_subtype]
   have hZ : (Subgroup.center (Q : Subgroup L)).map ψ = P ⊓ Subgroup.centralizer (P : Set X) := by
     ext x
     constructor
@@ -83,7 +85,7 @@ theorem simple_G (c : Conf46 G T S Q H g) (htop : G ⊔ T = ⊤) (hO : CFSG.oddC
   have hpc : CFSG.Open.pCore 2 G = ⊥ := by
     have h1 : (CFSG.Open.pCore 2 G).map G.subtype = ⊥ := hC0
     exact (Subgroup.map_eq_bot_iff_of_injective _ G.subtype_injective).mp h1
-  refine ⟨e.isSimpleGroup, goldschmidtSimpleType_of_mulEquiv
+  refine ⟨e.isSimpleGroup, AschbacherTheorem5.DeltaGlobal.goldschmidtSimpleType_of_equiv
     (QuotientGroup.congr (Subgroup.center G) (Subgroup.center _) e (Subgroup.map_center_eq e))
     htype, center_eq_bot_of_cores hO hpc, hC0, ?_⟩
   rw [hZeq, ← hCdef, hC0, bot_sup_eq]
@@ -380,7 +382,7 @@ theorem bender_of_eq (c : Conf46 G T S Q H g) (htop : G ⊔ T = ⊤) (hO : CFSG.
     apply Nat.eq_of_mul_eq_mul_right (Nat.card_pos (α := G))
     rw [← h1, h2, mul_comm]
   have hTG : ⁅T, G⁆ = G := by
-    have hle : ⁅T, G⁆ ≤ G := commutator_le_of_le_normalizer c.frame.le_normalizer
+    have hle : ⁅T, G⁆ ≤ G := commutator_le_right_of_le_normalizer c.frame.le_normalizer
     have hn : (⁅T, G⁆.subgroupOf G).Normal :=
       Subgroup.normal_subgroupOf_of_le_normalizer (Subgroup.normalizer_commutator_ge_right T G)
     rcases hn.eq_bot_or_eq_top with hbot | htop'

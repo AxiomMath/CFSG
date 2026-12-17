@@ -3,6 +3,8 @@ module
 public import CFSG.Certificates.Kernel.SporCov.Words
 public import CFSG.Certificates.Kernel.SporCov.P3Group
 public import CFSG.LocalAnalysis.StandardType.GGSporKRestDefs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -11,16 +13,6 @@ namespace CFSG.KD.SporCov
 open CFSG.KC.SporCov CFSG.StandardType.SporadicShape
 
 variable {G : Type} [Group G]
-
-theorem conj_ne_one {g v : G} (hv : v ≠ 1) : g * v * g⁻¹ ≠ 1 := by
-  intro e
-  apply hv
-  rw [mul_inv_eq_one] at e
-  exact mul_eq_left.1 e
-
-theorem ne_one_of_not_mem {z v : G} (hv : v ∉ Subgroup.zpowers z) : v ≠ 1 := by
-  rintro rfl
-  exact hv (Subgroup.one_mem _)
 
 theorem P3Rel.sporKRest_cover [Finite G] {p : ℕ} (hp : p.Prime)
     (hval : (Nat.card G).factorization p = 3) {g₁ g₂ z : G} (hR : P3Rel p g₁ g₂ z) (hz : z ≠ 1)
@@ -34,11 +26,11 @@ theorem P3Rel.sporKRest_cover [Finite G] {p : ℕ} (hp : p.Prime)
     congrArg Subtype.val (hE.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
   obtain ⟨g, hzE, hl⟩ := hR.exists_conj_lines hp hz hval (IsPGroup.of_card hcard) hEc hcard
   rcases hgen with hzg | ⟨h₂, hi⟩
-  · exact ⟨_, hzE, conj_ne_one hz, hzg _ (isConj_iff.2 ⟨g, rfl⟩)⟩
+  · exact ⟨_, hzE, ksm_sig_ne_one hz, hzg _ (isConj_iff.2 ⟨g, rfl⟩)⟩
   · rcases hl with h2 | ⟨i, hip, h3⟩
-    · exact ⟨_, h2, conj_ne_one (ne_one_of_not_mem (hR.g₂_not_mem hz)),
+    · exact ⟨_, h2, ksm_sig_ne_one (z1_ne_one (hR.g₂_not_mem hz)),
         h₂ _ (isConj_iff.2 ⟨g, rfl⟩)⟩
-    · exact ⟨_, h3, conj_ne_one (ne_one_of_not_mem (hR.line_not_mem hz i)),
+    · exact ⟨_, h3, ksm_sig_ne_one (z1_ne_one (hR.line_not_mem hz i)),
         hi i hip _ (isConj_iff.2 ⟨g, rfl⟩)⟩
 
 namespace Model

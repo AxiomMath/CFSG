@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.KF.G2Dih
 public import Mathlib.Algebra.Order.Star.Int
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -447,7 +448,7 @@ theorem mulAut_dihedral_eight_eq_one {p : ℕ} (hp : p.Prime) (h5 : 5 ≤ p)
       · rw [h, show (DihedralGroup.r 7 : DihedralGroup 8) = DihedralGroup.r 1 ^ 7 by decide,
           map_pow, h]
         decide
-    have hfix := mulAut_pow_apply_of_apply_eq (τ ^ 2) hsq m
+    have hfix := szh2_pow_apply_eq (τ ^ 2) hsq m
     have hτ' := hτ
     rw [hm, pow_succ', pow_mul] at hτ'
     have h1 := congrArg (fun σ : MulAut (DihedralGroup 8) => σ (DihedralGroup.r 1)) hτ'

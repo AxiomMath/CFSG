@@ -30,7 +30,7 @@ theorem card_le_prime_of_centMod {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {J A :
   have h1 : Nat.card E * Nat.card A < Nat.card E * p ^ 2 :=
     lt_of_le_of_lt (hcard.trans (Nat.mul_le_mul_right _ hWle)) hlt
   have h2 : Nat.card A < p ^ 2 := Nat.lt_of_mul_lt_mul_left h1
-  obtain ⟨k, hk⟩ := exists_card_eq_pow_of_isElemAbelian hp hA
+  obtain ⟨k, hk⟩ := RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow hp hA
   rw [hk] at h2 ⊢
   have hk2 : k < 2 := (Nat.pow_lt_pow_iff_right hp.one_lt).1 h2
   calc p ^ k ≤ p ^ 1 := Nat.pow_le_pow_right hp.pos (by omega)
@@ -120,7 +120,7 @@ theorem mem_zpowers_of_centMod {p : ℕ} {a y : G} {J : Subgroup G} (ha : orderO
   have hap : a ^ p = 1 := by rw [← ha]; exact pow_orderOf_eq_one a
   set S : Subgroup G := Subgroup.zpowers a ⊔ Subgroup.zpowers y with hS
   have hSel : IsElemAbelian p S :=
-    S8.L84.isElemAbelian_sup_of_commute (isElemAbelian_zpowers hap) (isElemAbelian_zpowers hy)
+    RankThreeTheoremC.SmallRankE3.l62_isElemAbelian_sup (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hap) (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hy)
       (fun u hu v hv => by
         obtain ⟨m, rfl⟩ := Subgroup.mem_zpowers_iff.1 hu
         obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hv

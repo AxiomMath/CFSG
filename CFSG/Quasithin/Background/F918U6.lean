@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.F918U4
 public import CFSG.Quasithin.Background.F918U5
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
 
 public section
 
@@ -13,22 +15,10 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique
 open CFSG.Quasithin.B5.Ln (mat dmat)
 open scoped Matrix
 
-private theorem upPos_row_lt_col : ∀ p < 10, D35Chk.upI p < D35Chk.upJ p := by decide
-
 private theorem exists_upPos_of_between : ∀ p < 10, ∀ k : Fin 5, D35Chk.upI p < k → k < D35Chk.upJ p →
     ∃ q < 10, p < q ∧ D35Chk.upI q = k ∧ D35Chk.upJ q = D35Chk.upJ p := by decide
 
-private theorem zmod2_decide_add (a b : ZMod 2) :
-    decide (a + b = 1) = xor (decide (a = 1)) (decide (b = 1)) := by
-  revert a b; decide
-
 private theorem zmod2_eq_zero_of_decide (a : ZMod 2) (h : decide (a = 1) = false) : a = 0 := by
-  revert a; decide
-
-private theorem mat5_add_self (M : Matrix (Fin 5) (Fin 5) (ZMod 2)) : M + M = 0 := by
-  ext i j
-  rw [Matrix.add_apply, Matrix.zero_apply]
-  generalize M i j = a
   revert a; decide
 
 private theorem mul_apply_of_upper {A B : Matrix (Fin 5) (Fin 5) (ZMod 2)} {i j : Fin 5} (hij : i < j)
@@ -56,9 +46,9 @@ private theorem testBit_codeOf_mul {g x : ↥(StatedSL 5 (ZMod 2))} (hg : g ∈ 
     exact zmod2_eq_zero_of_decide _ hb
   simp only [codeOf]
   rw [testBit_codeOfMat _ hp, testBit_codeOfMat _ hp, testBit_codeOfMat _ hp, B5.Ln.mat_mul,
-    mul_apply_of_upper (upPos_row_lt_col p hp) (fun k hk => mem_unitri5.1 hg _ _ hk)
+    mul_apply_of_upper (upI_lt_upJ p hp) (fun k hk => mem_unitri5.1 hg _ _ hk)
       (fun k hk => mem_unitri5.1 hx _ _ hk) (mat_diag_of_mem_unitri5 hg _) (mat_diag_of_mem_unitri5 hx _) hmid]
-  exact zmod2_decide_add _ _
+  exact decide_add_eq_one _ _
 
 theorem codeOf_mul_lt {g x : ↥(StatedSL 5 (ZMod 2))} (hg : g ∈ unitri5) (hx : x ∈ unitri5)
     (hx1 : x ≠ 1) (hbit : (codeOf g).testBit (Nat.log2 (codeOf x)) = true) :

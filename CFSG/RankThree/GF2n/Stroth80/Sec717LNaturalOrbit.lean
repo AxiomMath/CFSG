@@ -48,7 +48,7 @@ theorem sec717L_naturalModule_of (hTyp : Sec717LTypingStatement) {G : Type} [Gro
       (x : G), x ∈ Q → M₀.π ((y : G) * x * (y : G)⁻¹) =
         φ ⟨QuotientGroup.mk' (Q.subgroupOf M) y, hy⟩ (M₀.π x) := by
     intro y hy x hx
-    have hyH : (y : G) ∈ H0 M Z := (mk_mem_bar_iff_sec4 hQH y).mp hy
+    have hyH : (y : G) ∈ H0 M Z := (mk_mem_bar_iff hQH y).mp hy
     rw [hφmk y hy hyH]
     exact hφπ₁ ⟨(y : G), hyH⟩ x hx
   obtain ⟨η₁, hη₁s, hη₁k, θ₁, hθ₁s, hθ₁k, hθ₁e⟩ :=
@@ -63,36 +63,36 @@ theorem sec717L_naturalModule_of (hTyp : Sec717LTypingStatement) {G : Type} [Gro
     MonoidHom.codRestrict
       (MonoidHom.codRestrict ((QuotientGroup.mk' (Q.subgroupOf M)).comp
         (Subgroup.inclusion (hc.Rt_le_M t))) (bar M Q (H0 M Z)) fun x =>
-          (mk_mem_bar_iff_sec4 hQH _).mpr (hRH x.2))
-      _ fun x => Subgroup.mem_subgroupOf.mpr ((mk_mem_bar_iff_sec4 hQR _).mpr x.2)
+          (mk_mem_bar_iff hQH _).mpr (hRH x.2))
+      _ fun x => Subgroup.mem_subgroupOf.mpr ((mk_mem_bar_iff hQR _).mpr x.2)
   let lam : ↥L →* ↥((bar M Q L).subgroupOf (bar M Q (H0 M Z))) :=
     MonoidHom.codRestrict
       (MonoidHom.codRestrict ((QuotientGroup.mk' (Q.subgroupOf M)).comp
         (Subgroup.inclusion (hLH.trans hHM))) (bar M Q (H0 M Z)) fun x =>
-          (mk_mem_bar_iff_sec4 hQH _).mpr (hLH x.2))
-      _ fun x => Subgroup.mem_subgroupOf.mpr ((mk_mem_bar_iff_sec4 hQL _).mpr x.2)
+          (mk_mem_bar_iff hQH _).mpr (hLH x.2))
+      _ fun x => Subgroup.mem_subgroupOf.mpr ((mk_mem_bar_iff hQL _).mpr x.2)
   have hπs : Function.Surjective π := by
     intro r
     obtain ⟨y, hy⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M)
       ((r : ↥(bar M Q (H0 M Z))) : Mbar M Q)
     have hyR : (y : G) ∈ Rt M (LB M Q B) t :=
-      (mk_mem_bar_iff_sec4 hQR y).mp (hy ▸ Subgroup.mem_subgroupOf.mp r.2)
+      (mk_mem_bar_iff hQR y).mp (hy ▸ Subgroup.mem_subgroupOf.mp r.2)
     exact ⟨⟨(y : G), hyR⟩, Subtype.ext (Subtype.ext hy)⟩
   have hlams : Function.Surjective lam := by
     intro l
     obtain ⟨y, hy⟩ := QuotientGroup.mk'_surjective (Q.subgroupOf M)
       ((l : ↥(bar M Q (H0 M Z))) : Mbar M Q)
     have hyL : (y : G) ∈ L :=
-      (mk_mem_bar_iff_sec4 hQL y).mp (hy ▸ Subgroup.mem_subgroupOf.mp l.2)
+      (mk_mem_bar_iff hQL y).mp (hy ▸ Subgroup.mem_subgroupOf.mp l.2)
     exact ⟨⟨(y : G), hyL⟩, Subtype.ext (Subtype.ext hy)⟩
   have hπN : ∀ x, ((π x : ↥(bar M Q (H0 M Z)))) ∈
       (bar M Q (hc.CN t)).subgroupOf (bar M Q (H0 M Z)) ↔ (x : G) ∈ hc.CN t := fun x => by
     rw [Subgroup.mem_subgroupOf]
-    exact mk_mem_bar_iff_sec4 hQN _
+    exact mk_mem_bar_iff hQN _
   have hlamV : ∀ a, ((lam a : ↥(bar M Q (H0 M Z)))) ∈
       (bar M Q Z0).subgroupOf (bar M Q (H0 M Z)) ↔ (a : G) ∈ Z0 := fun a => by
     rw [Subgroup.mem_subgroupOf]
-    exact mk_mem_bar_iff_sec4 hQZ0 _
+    exact mk_mem_bar_iff hQZ0 _
   let η : ↥(Rt M (LB M Q B) t) →* Matrix.SpecialLinearGroup (Fin 4) K :=
     (Matrix.SpecialLinearGroup.map σ.toRingHom).comp (η₁.comp π)
   have hmapinj : ∀ A : Matrix.SpecialLinearGroup (Fin 4) (GaloisField 2 m),

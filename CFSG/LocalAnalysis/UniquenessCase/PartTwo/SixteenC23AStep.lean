@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC23APair
 public import CFSG.Monster.B.Fischer.Fi22Order
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -17,16 +18,10 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-private theorem c23a_rk_subgroupOf_eq {U V : Subgroup G} (h : U ≤ V) :
-    rk ↥(U.subgroupOf V) = rk ↥U := by
-  unfold rk
-  rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe h).toEquiv]
-
-private theorem c23a_mQuot_eq_rk_sub {V U : Subgroup G} (hUV : U ≤ V) :
+public theorem c23a_mQuot_eq_rk_sub {V U : Subgroup G} (hUV : U ≤ V) :
     E3.mQuot V U = rk ↥V - rk ↥U := by
   have h1 := rk_add_rkIdx (U.subgroupOf V)
-  have h2 : rk ↥(U.subgroupOf V) = rk ↥U := c23a_rk_subgroupOf_eq hUV
+  have h2 : rk ↥(U.subgroupOf V) = rk ↥U := WeakClosure81.rk_subgroupOf_eq hUV
   have h3 : rkIdx (U.subgroupOf V) = E3.mQuot V U := (E3.mQuot_eq_rkIdx V U).symm
   rw [h2, h3] at h1
   omega

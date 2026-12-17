@@ -2,24 +2,20 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec1Lem1NmD
 public import Certificates.Certificate7135
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
 namespace CFSG.Quasithin.H13.KGAntiflag
 
 open Certificates.Antiflag Matrix
-open CFSG.Quasithin.SLnTwo (vec_ext_dot matOf matOf_mulVec zmod_two_cases)
+open CFSG.Quasithin.SLnTwo (matOf matOf_mulVec)
 
 section Concrete
 
 variable {n : ℕ}
-
-theorem getD_mem_or {α : Type*} (l : List α) (i : ℕ) (d : α) :
-    l.getD i d ∈ l ∨ l.getD i d = d := by
-  rw [List.getD_eq_getElem?_getD]
-  cases h : l[i]? with
-  | none => exact Or.inr rfl
-  | some x => exact Or.inl (List.mem_of_getElem? h)
 
 theorem mem_globalGens {g : Pt n → Pt n} (hg : g ∈ globalGens n) :
     g = sw ∨ ∃ i j : Fin n, i ≠ j ∧ g = tv i j := by
@@ -155,7 +151,7 @@ theorem exists_compat_sw (hTL : T ≤ Subgroup.normalizer (L : Set G)) :
       rw [S.C₂.inv_add, e, S.C₁.map_mul _ (h₂ _ (S.C₂.inv_mem y)) _ (h₂ _ (S.C₂.inv_mem y'))]
   have hφ : ∀ y, matOf φ *ᵥ y = S.C₁.E (t * S.C₂.inv y * t⁻¹) := fun y => matOf_mulVec φ y
   have hdet : (matOf φ).det = 1 := by
-    rcases zmod_two_cases (matOf φ).det with h0 | h1
+    rcases zmod2_cases (matOf φ).det with h0 | h1
     · exfalso
       obtain ⟨y, hy, hy0⟩ := Matrix.exists_mulVec_eq_zero_iff.2 h0
       rw [hφ] at hy0
@@ -393,7 +389,7 @@ theorem lem1211NormalMax_holds : Lem1211NormalMax := by
     exact rep_inj S h2 hrep
   constructor
   ·
-    rw [IsConcreteLE.lt_iff_le_and_exists]
+    rw [lt_iff_le_and_exists_mem_notMem]
     refine ⟨inf_le_left, ?_⟩
     have hn2 : 1 < n := by have := S.hn; omega
     obtain ⟨b, hbA, hb⟩ : ∃ b ∈ L ⊔ T, b * (a₀ * c₀) * b⁻¹ ≠ a₀ * c₀ := by
@@ -425,7 +421,7 @@ theorem lem1211NormalMax_holds : Lem1211NormalMax := by
     have := Subgroup.mem_centralizer_singleton_iff.1 hb'.2
     rw [this, mul_inv_cancel_right]
   · intro K hK1 hK2
-    obtain ⟨-, k, hkK, hkN⟩ := IsConcreteLE.lt_iff_le_and_exists.1 hK1
+    obtain ⟨-, k, hkK, hkN⟩ := lt_iff_le_and_exists_mem_notMem.1 hK1
     have hkv : k * (a₀ * c₀) * k⁻¹ ≠ a₀ * c₀ := by
       intro h
       apply hkN

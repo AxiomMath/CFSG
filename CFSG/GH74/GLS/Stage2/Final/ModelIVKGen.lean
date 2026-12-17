@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Final.ModelIVKBase
 public import CFSG.GH74.GLS.Stage2.Final.ModelClsFam
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -284,7 +285,7 @@ theorem sp410 [Finite F] (h2 : (2 : F) ≠ 0) (h5 : 5 ≤ Nat.card F) :
       Dat410 (Nat.card F) (yP _) (S : Subgroup (PG (ModelData.sp F))) (tP _) 1 (K1 _) (K2 _) := by
   have hG := goodModel_sp h2 h5
   have hZ : ZsTwo (ModelData.sp F) := zsTwo_sp
-  have hq : Odd (Nat.card F) := ModelSp.odd_card_of_two_ne_zero h2
+  have hq : Odd (Nat.card F) := odd_card_of_two_ne_zero h2
   have hCodd : Odd (Cg (ModelData.sp F)).index := by rw [index_C]; exact hG.odd_index
   have hEn := layer_normal_Cg (ModelData.sp F) h2 hG.qs
   have hord : ∃ i : ℕ, tP (ModelData.sp F) ^ 2 ^ i = 1 := ⟨1, by simpa [pow_two] using tP_sq _⟩

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT8RepEng
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -34,21 +35,6 @@ structure CliqueHooks (Ω : Set (Subgroup G)) (W W4 : Subgroup G) : Prop extends
   conjInv : ∀ (g : G) (K : Subgroup G), K ∈ Ω → conjSub g K ∈ Ω
   conjD : ∀ {R : Subgroup G}, R ∈ DSet Ω W → ∀ {n : G}, n ∈ Subgroup.normalizer (W : Set G) →
     conjSub n R ∈ DSet Ω W
-
-theorem two_mul_card_le_of_le_of_neE {Q : Type*} [Group Q] [Finite Q] {H₀ H₁ : Subgroup Q}
-    (hle : H₀ ≤ H₁) (hne : H₀ ≠ H₁) : 2 * Nat.card H₀ ≤ Nat.card H₁ := by
-  obtain ⟨m, hm⟩ := Subgroup.card_dvd_of_le hle
-  have h0 : 0 < Nat.card H₀ := Nat.card_pos
-  have h1 : 0 < Nat.card H₁ := Nat.card_pos
-  have hm1 : m ≠ 1 := fun h =>
-    hne (Subgroup.eq_of_le_of_card_ge hle (by rw [hm, h, mul_one]))
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    rw [mul_zero] at hm
-    omega
-  have hm2 : 2 ≤ m := by omega
-  rw [hm]
-  exact Nat.mul_le_mul_left _ hm2 |>.trans' (by omega)
 
 theorem U4_le_WE (H : CliqueHooks Ω W W4)
     (ρ : Rep Ω W) : U4E W4 ρ ≤ W :=
@@ -280,7 +266,7 @@ theorem two_pow_card_le_closureE
     have hne : Subgroup.closure (↑S₀ : Set ↥(muGroup Ω W)) ≠
         Subgroup.closure (↑(insert x S₀) : Set ↥(muGroup Ω W)) := fun e =>
       hnot (e ▸ Subgroup.subset_closure (by rw [Finset.coe_insert]; exact Set.mem_insert _ _))
-    have := two_mul_card_le_of_le_of_neE hle hne
+    have := two_mul_card_le_of_le_of_ne hle hne
     rw [Finset.card_insert_of_notMem hx, pow_succ]
     omega
 

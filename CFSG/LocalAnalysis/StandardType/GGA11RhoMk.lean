@@ -213,9 +213,6 @@ private theorem a11rm_pairExp_pow (i j k n : Fin 9) (hij : i ≠ j) (hkn : k ≠
       have hjn : j ≠ n := fun h => h2 (Or.inr (Or.inr (Or.inr h)))
       simpa using a11rm_disjoint_pow i j k n hij hkn hik hin hjk hjn
 
-private theorem a11rm_exists_block_avoid2 :
-    ∀ a b : Fin 12, ∃ l : Fin 4, blk a ≠ l ∧ blk b ≠ l := by decide
-
 private theorem a11rm_exists_block_avoid4 :
     ∀ r t : Fin 11, ∃ l : Fin 4,
       blk r.castSucc ≠ l ∧ blk r.succ ≠ l ∧ blk t.castSucc ≠ l ∧ blk t.succ ≠ l := by
@@ -223,16 +220,16 @@ private theorem a11rm_exists_block_avoid4 :
 
 private noncomputable def a11rm_g {G : Type} [Group G] (Φ : Fin 4 → SL 9 →* G)
     (r : Fin 11) : G :=
-  Φ (Classical.choose (a11rm_exists_block_avoid2 r.castSucc r.succ))
-    (trAt (Classical.choose (a11rm_exists_block_avoid2 r.castSucc r.succ)) r.castSucc r.succ)
+  Φ (Classical.choose (a11rc_exists_block_two r.castSucc r.succ))
+    (trAt (Classical.choose (a11rc_exists_block_two r.castSucc r.succ)) r.castSucc r.succ)
 
 private theorem a11rm_g_eq {G : Type} [Group G] (Φ : Fin 4 → SL 9 →* G) (hΦ : Coherent Φ)
     (r : Fin 11) (l : Fin 4) (hl1 : blk r.castSucc ≠ l) (hl2 : blk r.succ ≠ l) :
     a11rm_g Φ r = Φ l (trAt l r.castSucc r.succ) := by
   unfold a11rm_g
   exact a11rm_coh Φ hΦ _ l _ _ (Fin.castSucc_lt_succ.ne)
-    (Classical.choose_spec (a11rm_exists_block_avoid2 r.castSucc r.succ)).1
-    (Classical.choose_spec (a11rm_exists_block_avoid2 r.castSucc r.succ)).2 hl1 hl2
+    (Classical.choose_spec (a11rc_exists_block_two r.castSucc r.succ)).1
+    (Classical.choose_spec (a11rc_exists_block_two r.castSucc r.succ)).2 hl1 hl2
 
 private theorem a11rm_trAt_mul_trAt_pow (l : Fin 4) (r t : Fin 11)
     (hl1 : blk r.castSucc ≠ l) (hl2 : blk r.succ ≠ l)
@@ -296,9 +293,6 @@ private theorem a11rm_rho_simple {G : Type} [Group G] (Φ : Fin 4 → SL 9 →* 
       (coxeterMatrix (isFiniteType_A 11)).toCoxeterSystem.simple r from typeAWeylEquiv_swap 11 r]
   exact (coxeterMatrix (isFiniteType_A 11)).toCoxeterSystem.lift_apply_simple _ r
 
-private theorem a11rm_exists_block_avoid3 :
-    ∀ a b c : Fin 12, ∃ l : Fin 4, blk a ≠ l ∧ blk b ≠ l ∧ blk c ≠ l := by decide
-
 private theorem a11rm_perm_swap_conj (a b d : Fin 12) (hab : a ≠ b) (had : a ≠ d)
     (hbd : b ≠ d) :
     Equiv.swap b d * Equiv.swap a b * Equiv.swap b d = Equiv.swap a d := by
@@ -333,7 +327,7 @@ private theorem a11rm_rho_step {G : Type} [Group G] (Φ : Fin 4 → SL 9 →* G)
     (hPbd : ∀ l, blk b ≠ l → blk d ≠ l → ρ (Equiv.swap b d) = Φ l (trAt l b d)) :
     ∀ l, blk a ≠ l → blk d ≠ l → ρ (Equiv.swap a d) = Φ l (trAt l a d) := by
   intro l hl_a hl_d
-  obtain ⟨m, hm_a, hm_b, hm_d⟩ := a11rm_exists_block_avoid3 a b d
+  obtain ⟨m, hm_a, hm_b, hm_d⟩ := a11rc_exists_block_three a b d
   have hperm : Equiv.swap a d = Equiv.swap b d * Equiv.swap a b * Equiv.swap b d :=
     (a11rm_perm_swap_conj a b d hab had hbd).symm
   calc ρ (Equiv.swap a d)

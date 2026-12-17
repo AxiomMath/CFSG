@@ -8,6 +8,7 @@ public import CFSG.RankThree.PartTwo.Census.Classical.Bridges
 import CFSG.RankThree.PartTwo.Sec14.Ronan148TOddL3
 import CFSG.RankThree.PartTwo.Sec4.Item47CasesAlt
 import CFSG.HardMathSupport.Solomon.Proving.SU3CentreScalars
+import CFSG.Shared.LieType.Universal.Unitary.Model
 
 public section
 
@@ -79,7 +80,7 @@ theorem exists_pos_isLThreeEpsAt {Q : Type} [Group Q] {p f : ℕ} [Fact p.Prime]
     · let : Fintype (GaloisField p 0) := Fintype.ofFinite _
       obtain ⟨n, hp, hn⟩ := FiniteField.card (GaloisField p 0) p
       have e1 : projSL 3 (GaloisField p 0) ≃* StatedProj (StatedSL 3 (GaloisField p 0)) :=
-        (MulEquiv.subgroupCongr (Census.projImage_statedSL 3 (GaloisField p 0))).symm.trans
+        (MulEquiv.subgroupCongr (PGLModel.projImage_statedSL 3 (GaloisField p 0))).symm.trans
           (Census.statedProjEquivProjImage _).symm
       have hmod : StatedClassicalModel Q .PSL 3 p n :=
         ⟨⟨hp, n.pos, by norm_num, by simp, by simp⟩, GaloisField p 0, inferInstance,
@@ -132,13 +133,13 @@ theorem exists_isLThreeEpsAt_quot_of_isSLThreeEpsAt {Q : Type} [Group Q]
         CFSG.Burnside.finite_group_isSolvable_of_card_eq_prime_pow_mul_prime_pow (a := 3)
           (b := 3) Nat.prime_two Nat.prime_three (by norm_num)
           (by rw [← Nat.card_eq_fintype_card, hcard]; norm_num)
-      exact Sec4.false_of_isQuasisimple_of_isSolvable hq
+      exact Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hq
         (Group.isSolvable_of_surjective (f := φ.symm.toMonoidHom) φ.symm.surjective)
     subst hqm
     have hcen : (Subgroup.center Q).map φ.toMonoidHom =
         (StatedScalars (Fin 3) K).subgroupOf (StatedSU 3 (ringChar K ^ m) K) :=
       (Subgroup.map_center_eq φ).trans
-        (HardMathSupport.Solomon.Proving.center_statedSU_three_eq_scalars hK)
+        (ASVolI.burnsideTA12_center_statedSU_eq hK)
     have hpm : 2 ≤ ringChar K ^ m :=
       hp.two_le.trans (Nat.le_self_pow (by omega) _)
     have hmod : StatedClassicalModel (Q ⧸ Subgroup.center Q) .PSU 3 (ringChar K) m :=
@@ -154,7 +155,7 @@ theorem exists_isLThreeEpsAt_quot_of_isL3Type153 {Q : Type} [Group Q] (hq : CFSG
   · obtain ⟨n, hn, hε'⟩ := exists_pos_isLThreeEpsAt hε
     have hsimple : IsSimpleGroup Q := Main148.isSimpleGroup_of_isLThreeEpsAt148 hn hε'
     obtain ⟨e⟩ := nonempty_centerQuotient_equiv_of_simple hq hsimple (MulEquiv.refl Q)
-    exact ⟨p, n, hp, hn, IsLThreeEpsAt.of_mulEquiv e.symm hε'⟩
+    exact ⟨p, n, hp, hn, Main148.isLThreeEpsAt_congr148 e.symm hε'⟩
   · exact exists_isLThreeEpsAt_quot_of_isSLThreeEpsAt hq hSL
 
 end Glue

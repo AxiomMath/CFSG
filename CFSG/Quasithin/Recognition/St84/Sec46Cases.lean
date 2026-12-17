@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Recognition.St84.Sec4Bounds
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -39,7 +40,7 @@ theorem s46_step1 (X : Setup Γ G) {r : ℕ} (H : X.Sec4Hyp s r) {d₁ : ℕ}
     (hR : ⁅X.Z 1, X.Z (d₁ + 1)⁆ ≤ X.Z 1 ⊓ X.Z (d₁ + 1))
     (hR1 : ⁅X.Z 1, X.Z (d₁ + 1)⁆ ≠ ⊥) : 2 * d₁ + e ≤ r := by
   have hR2 : IsPGroup 2 (⁅X.Z 1, X.Z (d₁ + 1)⁆ : Subgroup G) :=
-    ((pCoreOf_isPGroup' (X.Gi 1)).to_le (X.Z_le_Q 1)).to_le (hR.trans inf_le_left)
+    ((ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le (X.Z_le_Q 1)).to_le (hR.trans inf_le_left)
   simpa using X.le_r_of_fixes H hR2 hR1 (X.le_arcStab_of_le_Z_inf_Z hd₁ he hR)
 
 private theorem sup_Q_le_centralizer_sq (X : Setup Γ G) {i j : ℤ}
@@ -72,7 +73,7 @@ theorem sq_le_centerOf_L (X : Setup Γ G) {i j : ℤ}
     exact mul_inv_eq_iff_eq_mul.mpr
       (Subgroup.mem_centralizer_singleton_iff.mp (X.sup_Q_le_centralizer_sq hR hRelem hy ht))
   have hxL : x₀ ^ 2 ∈ X.L i :=
-    le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi i)) (X.Q_le_Gi i)
+    le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi i)) (X.Q_le_Gi i)
       ((X.Q i).pow_mem (X.Z_le_Q i hx₀) 2)
   refine Subgroup.mem_inf.mpr ⟨hxL, ?_⟩
   rw [show X.L i = Subgroup.closure {g : G | g ∈ X.Gi i ∧ ∃ n : ℕ, g ^ 2 ^ n = 1} from rfl,
@@ -208,7 +209,7 @@ theorem caseA_of (X : Setup Γ G) {r : ℕ} (H : X.Sec4Hyp s r) {d₁ : ℕ}
     have hRfix : ⁅X.Z 1, X.Z 3⁆ ≤ X.arcStab (-1) 5 := by
       simpa using X.le_arcStab_of_le_Z_inf_Z hd₁ hd3 hR
     have hR2 : IsPGroup 2 (⁅X.Z 1, X.Z 3⁆ : Subgroup G) :=
-      ((pCoreOf_isPGroup' (X.Gi 1)).to_le (X.Z_le_Q 1)).to_le (hR.trans inf_le_left)
+      ((ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 1)).to_le (X.Z_le_Q 1)).to_le (hR.trans inf_le_left)
     have hPle := X.le_pCoreOf_arcStab_r H hR2 hRfix
     have harg : (-1 : ℤ) + ((6 : ℕ) : ℤ) = 5 := by norm_num
     rw [harg] at hPle

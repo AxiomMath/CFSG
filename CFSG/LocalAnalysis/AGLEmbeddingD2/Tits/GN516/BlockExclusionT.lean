@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.GN516.BlockExclusion
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.FStarSubnormal
 import CFSG.Quasithin.Background.E1Amb
 import CFSG.Adapters.GeneralizedFittingTop
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Adapters.GeneralizedFittingTop
 
 public section
 
@@ -16,24 +18,9 @@ section Components
 
 variable {Y : Type*} [Group Y]
 
-private theorem le_normalizer_of_conj_mem' {S M : Subgroup Y}
-    (h : ∀ g ∈ S, ∀ x ∈ M, g * x * g⁻¹ ∈ M) : S ≤ Subgroup.normalizer (M : Set Y) := by
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  refine ⟨h g hg y, fun hy => ?_⟩
-  have := h g⁻¹ (S.inv_mem hg) _ hy
-  simpa [mul_assoc] using this
-
-private theorem isComponentOf_conjSub {L : Subgroup Y} (hL : Open.IsComponentOf L ⊤) (t : Y) :
-    Open.IsComponentOf (B6.conjSub t L) ⊤ :=
-  (CFSG.Adapters.isComponentOf_top_iff _).2
-    (CFSG.GorensteinWalter.fstar_isComponentOf_conjugateSubgroup_of_mem
-      ((CFSG.Adapters.isComponentOf_top_iff L).1 hL) t (Subgroup.mem_top t))
-
 variable [Finite Y]
 
-private theorem conjSub_le_centralizer_of_notMem_normalizer {L : Subgroup Y}
+public theorem conjSub_le_centralizer_of_notMem_normalizer {L : Subgroup Y}
     (hL : Open.IsComponentOf L ⊤) {t : Y} (ht : t ∉ Subgroup.normalizer (L : Set Y)) :
     B6.conjSub t L ≤ Subgroup.centralizer (L : Set Y) := by
   have hne : B6.conjSub t L ≠ L := fun h =>
@@ -54,7 +41,7 @@ private theorem commute_of_conjSub_ne {L : Subgroup Y} (hL : Open.IsComponentOf 
 private theorem conjSub_le_normalizer_conjClosure {L W S : Subgroup Y}
     (hL : Open.IsComponentOf L ⊤) (hWL : W ≤ L) (hLW : L ≤ Subgroup.normalizer (W : Set Y))
     (g : Y) : B6.conjSub g L ≤ Subgroup.normalizer (conjClosure W S : Set Y) := by
-  refine le_normalizer_of_conj_mem' fun x hx y hy => ?_
+  refine le_normalizer_of_forall_conj fun x hx y hy => ?_
   have key : conjClosure W S ≤ (conjClosure W S).comap (MulAut.conj x).toMonoidHom := by
     refine conjClosure_le fun s hs w hw => ?_
     rw [Subgroup.mem_comap]
@@ -110,26 +97,6 @@ section Subnormal
 
 variable {G : Type*} [Group G]
 
-private theorem isSubnormal_map {G' : Type*} [Group G'] (f : G →* G') {A B : Subgroup G}
-    (h : IsSubnormal A B) : IsSubnormal (A.map f) (B.map f) :=
-  h.map f
-
-private theorem isSubnormal_inf {A B C : Subgroup G} (h : IsSubnormal A B) (hCB : C ≤ B) :
-    IsSubnormal (A ⊓ C) C :=
-  h.inf_of_le hCB
-
-private theorem isSubnormal_of_le_of_le {A B C : Subgroup G} (h : IsSubnormal A B) (hAC : A ≤ C)
-    (hCB : C ≤ B) : IsSubnormal A C := by
-  simpa [inf_eq_left.2 hAC] using isSubnormal_inf h hCB
-
-private theorem isSubnormal_trans_of {A B C : Subgroup G} (h : IsSubnormal A B)
-    (h' : IsSubnormal B C) : IsSubnormal A C :=
-  h.trans h'
-
-private theorem isSubnormal_of_mathlib {H K : Subgroup G} (hKH : K ≤ H)
-    (h : (K.subgroupOf H).IsSubnormal) : IsSubnormal K H :=
-  (CFSG.Open.IsSubnormal.iff_subgroupOf hKH).2 h
-
 end Subnormal
 
 section BlockCase
@@ -155,9 +122,9 @@ theorem twoResidual_eq_bot_of_blocks_subnormal (hX : GNSetting X T) {W R : Subgr
         _ = twoResidual (W ⊔ R) := hYimg
         _ ≤ W := hYW
     have h1 : IsSubnormal (gnImg T (K i)) (gnImg T H₁) :=
-      isSubnormal_map _ (isSubnormal_of_mathlib hKH (hK i).1.2.2)
+      A3.subnormal_map _ (isSubnormal_of_mathlib hKH (hK i).1.2.2)
     rw [hmap] at h1
-    exact isSubnormal_trans_of (isSubnormal_of_le_of_le h1 hKW le_sup_left) hWsub
+    exact IsSubnormal.trans (A3.subnormal_of_le_of_le h1 hKW le_sup_left) hWsub
   have hbot : twoResidual (W ⊔ R) = ⊥ := by
     have := twoResidual_gnImg_eq_bot_q hX hQH hK hres hKsub
     rwa [hmap] at this

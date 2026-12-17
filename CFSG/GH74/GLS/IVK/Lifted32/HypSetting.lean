@@ -3,6 +3,8 @@ module
 public import CFSG.GH74.GLS.IVK.Lifted32.HypBar
 public import CFSG.GH74.GLS.IVK.Statements.Sec32
 public import CFSG.GH74.GLS.IVK.Lifted.FStarC
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -44,7 +46,7 @@ theorem centralizer_bar_le (hII : II4_4_4_center) (hC : Cfg5 G z S K₁ K₂) :
     exact ⟨zElt z, Subgroup.mem_zpowers _, rfl⟩
   have hO : Oz z ≤ M := by
     intro o ho
-    have hoC : o ∈ Cz z := TwoThin.pPrimeCoreOf_le (Cz z) ho
+    have hoC : o ∈ Cz z := Stage2.Bender.Thm2.L128.pPrimeCoreOf_le (Cz z) ho
     refine ⟨⟨o, hoC⟩, ?_, rfl⟩
     show toBar z ⟨o, hoC⟩ ∈ zpowers (zBar z)
     rw [(toBar_eq_one_iff (c := ⟨o, hoC⟩)).2 ho]
@@ -96,16 +98,6 @@ theorem fstar_eq (hII : II4_4_4_center) (hC : Cfg5 G z S K₁ K₂) :
     exact (h2.trans (centralizer_bar_le hII hC)).trans ((Subgroup.zpowers_le).2 hzK)
   exact le_antisymm (sup_le hF (layer_le hII hC)) ((bar_sup_le_layer hC).trans le_sup_right)
 
-theorem isDoubleCoverOfAlt_of_equiv {Q Q' : Type} [Group Q] [Group Q'] (e : Q ≃* Q') {n : ℕ}
-    (h : IsDoubleCoverOfAlt Q n) : IsDoubleCoverOfAlt Q' n := by
-  obtain ⟨hq, hc, ⟨i⟩⟩ := h
-  refine ⟨CFSG.LocalCores.isQuasisimple_of_mulEquiv e hq, ?_, ?_⟩
-  · rw [← Nat.card_congr (Subgroup.centerCongr e).toEquiv]
-    exact hc
-  · have hc' : (center Q).map (e : Q →* Q') = center Q' := Subgroup.map_center_eq e
-    let e' : Q ⧸ center Q ≃* Q' ⧸ center Q' := QuotientGroup.congr _ _ e hc'
-    exact ⟨e'.symm.trans i⟩
-
 theorem type_bar (h44 : II4_44) (hC : Cfg5 G z S K₁ K₂) {K : Subgroup G} (hK : K = K₁ ∨ K = K₂) :
     HasSL2Model ↥(barOf z K) (fun q => Odd q ∧ 5 ≤ q) ∨ IsDoubleCoverOfAlt ↥(barOf z K) 7 := by
   have hKmem : K ∈ ({K₁, K₂} : Set (Subgroup G)) := by rcases hK with rfl | rfl <;> simp
@@ -152,7 +144,7 @@ theorem center_bar_eq (hII : II4_4_4_center) (h44 : II4_44) (hC : Cfg5 G z S K�
     exact ⟨k, by simpa [z'] using this⟩
   apply le_antisymm
   · rintro _ ⟨⟨x, hx⟩, hxc, rfl⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := M.mem_sup_of_commute hcomm hx
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hx
     have hxc' : ∀ y ∈ barOf z K₁ ⊔ barOf z K₂, y * (a * b) = (a * b) * y := fun y hy =>
       congrArg Subtype.val (Subgroup.mem_center_iff.1 hxc ⟨y, hy⟩)
     have ha' : ∀ u ∈ barOf z K₁, a * u = u * a := by

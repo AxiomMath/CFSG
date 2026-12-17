@@ -6,6 +6,7 @@ public import CFSG.CGT.PushingUpLit.CGT6X.End4Irr
 public import CFSG.CGT.PushingUpLit.CGT6X.End4Perm
 public import CFSG.CGT.PushingUpLit.CGT6.EmbAltRec
 public import CFSG.CGT.PushingUpLit.CGT6.EmbNatLiftArrow
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -14,10 +15,6 @@ namespace CFSG.CGT.PushingUpLit.CGT6X.End4
 open CFSG.CGT.PushingUpLit.CGT6 CFSG.CGT.PushingUpLit.CGT6X.End3 CFSG.CGT.PushingUp
 
 variable {V : Type} [CommGroup V] [Finite V] {G T Y : Subgroup (MulAut V)}
-
-theorem card_alt9 : Nat.card (alternatingGroup (Fin 9)) = 181440 := by
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
-  decide
 
 theorem a9_four_false (hV : ∀ v : V, v ^ 2 = 1) (cfg : EndCfg4 G T Y) (hY2 : YSL Y 2)
     {θ : ↥(CGT6.conjClosure Y G) ≃* alternatingGroup (Fin 9)} {t : MulAut V} (htT : t ∈ T)

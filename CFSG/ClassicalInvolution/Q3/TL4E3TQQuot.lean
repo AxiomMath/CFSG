@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4Conn278Quot
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.QuaternionBridge.QuotientAEmpty
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,18 +15,6 @@ open CFSG.ClassicalInvolution.Q3.PhilipHall.QuaternionBridge
 namespace TQ
 
 variable {X : Type} [Group X] [Finite X] {Φ : Set (Subgroup X)}
-
-omit [Finite X] in
-theorem eq_one_or_eq_of_mem_zpowers {c m : X} (hc : orderOf c = 2)
-    (hm : m ∈ Subgroup.zpowers c) : m = 1 ∨ m = c := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hm
-  rw [← zpow_mod_orderOf, hc]
-  have h : k % ((2 : ℕ) : ℤ) = 0 ∨ k % ((2 : ℕ) : ℤ) = 1 := by omega
-  rcases h with h | h
-  · left
-    rw [h, zpow_zero]
-  · right
-    rw [h, zpow_one]
 
 theorem exists_tightDatum (h : TypeRFam 3 Φ) {A : Subgroup X} (hA : A ∈ Φ) {x : X}
     (hx : IsUniqueInvolution A x) :
@@ -97,7 +86,7 @@ theorem twinQuotDatum :
       _ = (x * x) * (x' * x') := by group
       _ = 1 := by rw [hx.sq, hx'.sq, mul_one]
   have hNc : N ≤ Subgroup.center X := hN ▸ Subgroup.zpowers_le.mpr hc
-  have hN2 : IsPGroup 2 ↥N := hN ▸ Balance.isPGroup_zpowers_of_mul_self_eq_one hc2
+  have hN2 : IsPGroup 2 ↥N := hN ▸ RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq hc2
   have hcN : x * x' ∈ N := hN ▸ Subgroup.mem_zpowers (x * x')
   have hc1 : x * x' ≠ 1 := by
     intro h1
@@ -111,7 +100,7 @@ theorem twinQuotDatum :
   have htN : x ∉ N := by
     intro hxN
     rw [hN] at hxN
-    rcases TQ.eq_one_or_eq_of_mem_zpowers hco hxN with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two hco hxN with h1 | h1
     · exact hx.ne_one h1
     · apply hx'.ne_one
       have h2 : x * 1 = x * x' := by rw [mul_one]; exact h1

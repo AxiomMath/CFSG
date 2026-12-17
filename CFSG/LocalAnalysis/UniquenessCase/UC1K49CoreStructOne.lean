@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC1K49CoreStructBase
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -15,14 +16,6 @@ section Operators
 
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 variable {A0 A1 A2 X Xi S Si : Module.End (ZMod 2) V}
-
-omit [Finite V] in
-theorem caseI_pair0_apply_cube (T : Module.End (ZMod 2) V) (hT : T ^ 3 = 1) (u : V) :
-    T (T (T u)) = u := by
-  have h := congrArg (fun f : Module.End (ZMod 2) V => f u) hT
-  rw [one_apply_eq_self] at h
-  rwa [show T ^ 3 = T * (T * T) by rw [pow_succ, pow_two, mul_assoc],
-    mul_apply_eq_comp, mul_apply_eq_comp] at h
 
 theorem caseI_pair0_e2_sq {T : Module.End (ZMod 2) V} (hT : T ^ 3 = 1) :
     e2 (T ^ 2) = e2 T := by
@@ -834,15 +827,6 @@ theorem caseI_trivial_on_ker (hP : PatI (c.opA 0) (c.opA 1) (c.opA 2)) {i j : �
     {v | ∃ g : ↥H, (g : G) ∈ Lc L x i ∧ ∃ w ∈ LinearMap.ker (e2 (c.opA i)),
       op49 c.chief g w = v}
 
-omit [Finite G] in
-theorem caseI_L_trivial_op_mul (g g' : ↥H) :
-    op49 c.chief (g * g') = op49 c.chief g * op49 c.chief g' := by
-  simp [op49]
-
-omit [Finite G] in
-theorem caseI_L_trivial_op_one : op49 c.chief (1 : ↥H) = 1 := by
-  simp [op49]
-
 theorem caseI_L_trivial_cube {i : ℕ} (hi : i < 3) : (c.opA i) ^ 3 = 1 := by
   have hW := c.wt
   interval_cases i
@@ -865,7 +849,7 @@ theorem caseI_L_trivial_W'_inv (i : ℕ) {g : ↥H} (hg : (g : G) ∈ Lc L x i)
     rw [caseI_L_trivial_W', Submodule.span_le]
     rintro v ⟨g', hg', u, hu, rfl⟩
     exact Submodule.subset_span ⟨g * g', (Lc L x i).mul_mem hg hg', u, hu, by
-      rw [caseI_L_trivial_op_mul c, mul_apply_eq_comp]⟩
+      rw [wt_op_mul c, mul_apply_eq_comp]⟩
   exact hle hw
 
 theorem caseI_L_trivial_W'_fixed (hP : PatI (c.opA 0) (c.opA 1) (c.opA 2)) {i j : ℕ}
@@ -889,7 +873,7 @@ theorem caseI_L_trivial_W'_fixed (hP : PatI (c.opA 0) (c.opA 1) (c.opA 2)) {i j 
     intro v
     have h1 : op49 c.chief (Subgroup.inclusion (c.Lc_H i) (1 : ↥(Lc L x i))) = 1 := by
       rw [map_one]
-      exact caseI_L_trivial_op_one c
+      exact wt_op_one c
     rw [h1]
     simp
   mul_mem' := by
@@ -898,7 +882,7 @@ theorem caseI_L_trivial_W'_fixed (hP : PatI (c.opA 0) (c.opA 1) (c.opA 2)) {i j 
         (op49 c.chief (Subgroup.inclusion (c.Lc_H i) g) - 1)
             (op49 c.chief (Subgroup.inclusion (c.Lc_H i) g') v) +
           (op49 c.chief (Subgroup.inclusion (c.Lc_H i) g') - 1) v := by
-      rw [map_mul, caseI_L_trivial_op_mul c]
+      rw [map_mul, wt_op_mul c]
       simp only [LinearMap.sub_apply, mul_apply_eq_comp, one_apply_eq_self]
       abel
     rw [h1]
@@ -907,8 +891,8 @@ theorem caseI_L_trivial_W'_fixed (hP : PatI (c.opA 0) (c.opA 1) (c.opA 2)) {i j 
     intro g hg v
     have hgg : op49 c.chief (Subgroup.inclusion (c.Lc_H i) g) *
         op49 c.chief (Subgroup.inclusion (c.Lc_H i) g⁻¹) = 1 := by
-      rw [← caseI_L_trivial_op_mul c, ← map_mul, mul_inv_cancel, map_one,
-        caseI_L_trivial_op_one c]
+      rw [← wt_op_mul c, ← map_mul, mul_inv_cancel, map_one,
+        wt_op_one c]
     have hval : op49 c.chief (Subgroup.inclusion (c.Lc_H i) g)
         (op49 c.chief (Subgroup.inclusion (c.Lc_H i) g⁻¹) v) = v := by
       rw [← mul_apply_eq_comp, hgg, one_apply_eq_self]
@@ -927,8 +911,8 @@ theorem caseI_L_trivial_T_normal (i : ℕ) : (caseI_L_trivial_T c i).Normal := b
   intro v
   have hgg : op49 c.chief (Subgroup.inclusion (c.Lc_H i) h) *
       op49 c.chief (Subgroup.inclusion (c.Lc_H i) h⁻¹) = 1 := by
-    rw [← caseI_L_trivial_op_mul c, ← map_mul, mul_inv_cancel, map_one,
-      caseI_L_trivial_op_one c]
+    rw [← wt_op_mul c, ← map_mul, mul_inv_cancel, map_one,
+      wt_op_one c]
   have hval : op49 c.chief (Subgroup.inclusion (c.Lc_H i) h)
       (op49 c.chief (Subgroup.inclusion (c.Lc_H i) h⁻¹) v) = v := by
     rw [← mul_apply_eq_comp, hgg, one_apply_eq_self]
@@ -940,7 +924,7 @@ theorem caseI_L_trivial_T_normal (i : ℕ) : (caseI_L_trivial_T c i).Normal := b
         (op49 c.chief (Subgroup.inclusion (c.Lc_H i) h⁻¹) v)) ∈
         caseI_L_trivial_W' c i :=
     caseI_L_trivial_W'_inv c i h.2 hw
-  rw [map_mul, map_mul, caseI_L_trivial_op_mul c, caseI_L_trivial_op_mul c]
+  rw [map_mul, map_mul, wt_op_mul c, wt_op_mul c]
   simp only [LinearMap.sub_apply, mul_apply_eq_comp, one_apply_eq_self]
   simpa only [LinearMap.sub_apply, map_sub, one_apply_eq_self, hval] using hfix
 

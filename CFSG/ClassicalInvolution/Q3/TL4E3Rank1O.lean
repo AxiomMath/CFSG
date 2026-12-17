@@ -110,7 +110,7 @@ theorem E3Frame.oddCoreOf_orbGen_core_le (hF : E3Frame n R S t J u) :
       (Subgroup.centralizer ({t} : Set Y))).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mpr fun c hc =>
       mem_normalizer_of_conjSub_eq (hF.conjSub_orbGen_core hc)
-  exact Balance.oddCoreIn_le_of_isSubnormal (isSubnormal_of_normal_subgroupOf hle hn)
+  exact Balance.oddCoreIn_le_of_isSubnormal (Quasithin.A3.subnormal_of_normal hle hn)
 
 end Cit3
 

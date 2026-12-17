@@ -6,6 +6,9 @@ public import Certificates.Kernel.SporSch.J3K426.Sift
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.ThmCJ3Check
 import CFSG.Certificates.Kernel.Spor.PcompFacts
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Data.List.Basic
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Certificates.Kernel.Sporadic.OddCore.MulHGlue
 
 public section
 
@@ -17,7 +20,6 @@ open CFSG.EvenSporadicStandard.HypOne.J3 CFSG.EvenSporadicStandard.Fin76b.J3
 open CFSG.Sporadic.SmallOddCore CFSG.Sporadic.SmallOddCore.Native CFSG.Sporadic.Th.Native
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KS.PEnum CFSG.KS.MulH CFSG.KC.BfsPin
 open CertificateChecks.KernelSpor.OddCore
-open CertificateChecks.KernelSpor.J3HypSyl (any_mem all_mem)
 
 theorem base : szOK 6156 13 = true ∧ cK (pidn 6156 13) = true ∧
     CFSG.KS.Prim.idK 6156 13 (mask 13) = true ∧ cK (J3CentP 9) = true ∧
@@ -25,11 +27,6 @@ theorem base : szOK 6156 13 = true ∧ cK (pidn 6156 13) = true ∧
       Nat.beq (J3XS.G j) (pidn 6156 13)))) = true ∧
     Nat.beq J3XS.cnt 256 = true ∧ penumHdK (pidn 6156 13) J3XS.cnt 256 J3XS.T J3XS.PL = true := by
   simpa only [bAnd_iff] using base_ok
-
-theorem hidc : canonK 6156 13 (mask 13) (6156 * 13) (pidn 6156 13) = true := base.2.1
-
-theorem hid : idT 6156 = tabT (unpack 6156 13 (pidn 6156 13)) := by
-  rw [idT_tabT, idK_sound base.2.2.1]
 
 theorem hcnt : J3XS.cnt = 256 := Nat.eq_of_beq_eq_true base.2.2.2.2.2.1
 
@@ -43,7 +40,7 @@ theorem sg_eq : sylXGens = ((List.range 8).map fun j => tabT (unpack 6156 13 (J3
   have h : ∀ j ∈ List.range 8, j3CentTbl (j + 1) = tabT (unpack 6156 13 (J3XS.GI j)) := by
     intro j hj
     have hj' := List.mem_range.1 hj
-    rw [(gen hj').2.1, tbl_unpack (by omega)]
+    rw [(gen hj').2.1, Batch12625.tbl_eq (by omega)]
   unfold sylXGens j3SylowGenTbls
   rw [List.map_congr_left h]
 
@@ -56,7 +53,7 @@ theorem ntX_spec : ∀ r < 8, ∀ i < 2 ^ r, pcTK 6156 13 (mask 13) J3XS.T J3XcP
   intro r hr i hi
   have key : ∀ k, ntX r k = true → 32 * k ≤ i → i < 32 * k + 32 →
       pcTK 6156 13 (mask 13) J3XS.T J3XcP r i = true := fun k h h1 h2 =>
-    slK_spec h i h1 h2 (by rw [shl_one]; exact hi)
+    slK_spec h i h1 h2 (by rw [CFSG.shlOne]; exact hi)
   by_cases h5 : r < 5
   · have h16 : 2 ^ r ≤ 2 ^ 4 := Nat.pow_le_pow_right (by norm_num) (by omega)
     exact key 0 (CFSG.KS.Raw.Orb.allN_iff.1 ntX_lo r h5) (by omega) (by omega)
@@ -158,16 +155,14 @@ theorem syl_eq : sylXList = ((List.range 256).map fE).toArray := by
 theorem hT {i : Nat} (hi : i < 256) : canonK 6156 13 (mask 13) (6156 * 13) (J3XS.T i) = true :=
   penumPt_canon (s_pe i (by rw [hcnt]; exact hi))
 
-theorem t0_eq : t0 = tabT (unpack 6156 13 (J3CentP 9)) := tbl_unpack (by norm_num)
-
 theorem facts25510 : j3OuterCheck = true := by
   unfold j3OuterCheck
-  rw [syl_eq, sg_eq, t0_eq]
+  rw [syl_eq, sg_eq, CertificateChecks.KernelSpor.J3HypSyl.t0_eq]
   simp only [List.any_toArray, List.all_toArray, List.any_map, List.all_map]
   have h9 := base.2.2.2.1
   simp only [Bool.and_eq_true]
   refine ⟨⟨?_, ?_⟩, ?_⟩
-  · refine (any_mem fun i hi => ?_).trans t0_mem
+  · refine (CFSG.any_mem fun i hi => ?_).trans t0_mem
     rw [Function.comp_apply]
     rw [fE, tblEq_unpack (hT (List.mem_range.1 hi)) h9]
   · rw [List.all_eq_true]
@@ -176,9 +171,9 @@ theorem facts25510 : j3OuterCheck = true := by
     have hr := row i hi'
     unfold cenRow commAll at hr
     rw [Function.comp_apply]
-    rw [fE, tblEq_unpack (hT hi') h9, hid, tblEq_unpack (hT hi') hidc]
+    rw [fE, tblEq_unpack (hT hi') h9, CertificateChecks.KernelSpor.J3HypSyl.hid, tblEq_unpack (hT hi') CertificateChecks.KernelSpor.J3HypSyl.hidc]
     refine (congrArg (fun b => !b || Nat.beq (J3XS.T i) (pidn 6156 13) ||
-      Nat.beq (J3XS.T i) (J3CentP 9)) (all_mem fun j hj => ?_)).trans hr
+      Nat.beq (J3XS.T i) (J3CentP 9)) (CFSG.all_congr_mem fun j hj => ?_)).trans hr
     rw [Function.comp_apply]
     rw [commTT_unpack (hT hi') (gen (List.mem_range.1 hj)).1, pc, pc]
   · obtain ⟨i, hi, he⟩ := List.any_eq_true.1 x_mem

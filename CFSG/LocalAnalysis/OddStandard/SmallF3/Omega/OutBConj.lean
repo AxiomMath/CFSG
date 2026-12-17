@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec6Outside
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3L310Conj
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,29 +11,6 @@ namespace CFSG.OddStandard.SmallF3.Omega
 open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
-
-theorem aor_conjugate_centralizer (L : Subgroup G) (g : G) :
-    CFSG.conjugate (centralizer (L : Set G)) g =
-      centralizer ((CFSG.conjugate L g : Subgroup G) : Set G) := by
-  ext x
-  rw [mem_conjugate_iff, Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h y hy
-    have hy' : g * y * g⁻¹ ∈ L := (mem_conjugate_iff L g y).mp hy
-    have h1 : (g * y * g⁻¹) * (g * x * g⁻¹) = (g * x * g⁻¹) * (g * y * g⁻¹) := h _ hy'
-    have h2 : g * (y * x) * g⁻¹ = g * (x * y) * g⁻¹ := by
-      calc g * (y * x) * g⁻¹ = (g * y * g⁻¹) * (g * x * g⁻¹) := by group
-        _ = (g * x * g⁻¹) * (g * y * g⁻¹) := h1
-        _ = g * (x * y) * g⁻¹ := by group
-    exact mul_left_cancel (mul_right_cancel h2)
-  · intro h y hy
-    have hy' : g⁻¹ * y * g ∈ CFSG.conjugate L g := by
-      rw [mem_conjugate_iff]
-      rwa [show g * (g⁻¹ * y * g) * g⁻¹ = y by group]
-    have h1 := h (g⁻¹ * y * g) hy'
-    calc y * (g * x * g⁻¹) = g * ((g⁻¹ * y * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * y * g)) * g⁻¹ := by rw [h1]
-      _ = (g * x * g⁻¹) * y := by group
 
 theorem aor_oddInner_conjugate {L : Subgroup G} (h : Asc82OddInner L) (g : G) :
     Asc82OddInner (CFSG.conjugate L g) := by
@@ -66,7 +44,7 @@ theorem aor_oddInner_conjugate {L : Subgroup G} (h : Asc82OddInner L) (g : G) :
     have h1 : orderOf y' = orderOf y := by
       rw [hy'def]
       rw [show g * y * g⁻¹ = (g⁻¹)⁻¹ * y * g⁻¹ by rw [inv_inv]]
-      exact orderOf_conjugate_eq y g⁻¹
+      exact GF2Type.CenterFour.orderOf_conj_eq' y g⁻¹
     rwa [h1]
   have hy'in : y' ∈ L ⊔ centralizer (L : Set G) := h y' hy'mem hodd'
   have hyconj : y ∈ CFSG.conjugate (L ⊔ centralizer (L : Set G)) g := by
@@ -74,7 +52,7 @@ theorem aor_oddInner_conjugate {L : Subgroup G} (h : Asc82OddInner L) (g : G) :
     simpa [hy'def] using hy'in
   have hsup : CFSG.conjugate (L ⊔ centralizer (L : Set G)) g
       = CFSG.conjugate L g ⊔ centralizer (CFSG.conjugate L g : Set G) := by
-    rw [← aor_conjugate_centralizer L g]
+    rw [← ChengHeld.conjugate_centralizer L g]
     exact Subgroup.map_sup L (centralizer (L : Set G)) _
   rwa [hsup] at hyconj
 

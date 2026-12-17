@@ -71,7 +71,7 @@ instance (σ : Fin 6 → Fin 6) (j i : Fin 6) : Decidable (MapsTotal σ j i) :=
 @[expose] def totalCheck (σ : Perm (Fin 6)) : Bool := totalCheckVec (Vector.ofFn σ)
 
 @[expose] def totalCheckIfSwap (σ : Perm (Fin 6)) : Bool :=
-  if σ.support.card = 2 then totalCheck σ else true
+  if σ.supportFinset.card = 2 then totalCheck σ else true
 
 @[expose] def heartTab (v : Vector (Fin 6) 6) : Vector (Vector (ZMod 2) 4) 4 :=
   tab (heartMatrixOf fun x => v[x])
@@ -142,7 +142,7 @@ instance (σ : Fin 6 → Fin 6) (j i : Fin 6) : Decidable (MapsTotal σ j i) :=
   invCheckOfKron (kronOfTabs (heartTab (Vector.ofFn σ)) (heartTab (totalVec (Vector.ofFn σ))))
 
 @[expose] def invCheckIfThreeCycle (σ : Perm (Fin 6)) : Bool :=
-  if σ.support.card = 3 then invCheckPerm σ else true
+  if σ.supportFinset.card = 3 then invCheckPerm σ else true
 
 @[expose] def cert1 : NortonData (alternatingGroup (Fin 6)) (ZMod 2) 1 where
   terms := []
@@ -369,7 +369,7 @@ instance (σ : Fin 6 → Fin 6) (j i : Fin 6) : Decidable (MapsTotal σ j i) :=
   if Matrix.trace (untab K * untab basisProj) = ω₂ then K else zeroTab16
 
 @[expose] def selectFiveCycle (g : alternatingGroup (Fin 6)) : Vector (Vector FieldFour 16) 16 :=
-  if (g : Perm (Fin 6)).support.card = 5 then selectOmega (kronTab g) else zeroTab16
+  if (g : Perm (Fin 6)).supportFinset.card = 5 then selectOmega (kronTab g) else zeroTab16
 
 @[expose] def addTab {m n : ℕ} {α : Type*} [Add α] (a b : Vector (Vector α n) m) :
     Vector (Vector α n) m :=

@@ -5,6 +5,8 @@ public import Mathlib.Algebra.Module.ZMod
 public import Mathlib.FieldTheory.Finiteness
 public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
 public import Mathlib.RepresentationTheory.Basic
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -303,12 +305,6 @@ theorem natCard_quo [Finite Mg] [V.Normal] (hVP : V ≤ P)
   rw [h2, hcard] at h1
   exact (Nat.eq_of_mul_eq_mul_right hpos h1).symm
 
-theorem finrank_of_natCard {M : Type} [AddCommGroup M] [Module (ZMod 2) M] [Finite M] {d : ℕ}
-    (h : Nat.card M = 2 ^ d) : Module.finrank (ZMod 2) M = d := by
-  have h1 := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := M)
-  rw [Nat.card_zmod, h] at h1
-  exact (Nat.pow_right_injective (le_refl 2) h1).symm
-
 namespace Setup
 
 section Final
@@ -403,8 +399,8 @@ theorem a9_data_of_pq {Mg : Type} [Group Mg] [Finite Mg] (Q P V A : Subgroup Mg)
     inferInstance, inferInstance, inferInstance, e,
     BigA9Data.descend Lb S.actU (S.actU_trivial hQ),
     BigA9Data.descend Lb S.actA (S.actA_trivial hQA), S.kappa,
-    S.rho_injective Lb hQ hnt, BigA9Data.finrank_of_natCard hU,
-    BigA9Data.finrank_of_natCard hA, ?_, fun l hl => S.kappa_span hspan l hl⟩
+    S.rho_injective Lb hQ hnt, Quasithin.H13.C1294.finrank_of_natCard hU,
+    Quasithin.H13.C1294.finrank_of_natCard hA, ?_, fun l hl => S.kappa_span hspan l hl⟩
   intro g x y
   obtain ⟨m, hm, rfl⟩ := BigA9Data.exists_mk Lb g
   rw [BigA9Data.descend_mk, BigA9Data.descend_mk]

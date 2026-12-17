@@ -81,7 +81,7 @@ theorem r846_of_key (hgr : CFSG.Open.GriessAllModelsStatement) (D : Data G) (hSg
       refine ⟨Subgroup.normalizerMonoidHom L m y, ?_, rfl⟩
       show ((Subgroup.normalizerMonoidHom L m y : ↥L) : G) ∈ S
       have hmemR : ((Subgroup.normalizerMonoidHom L m y : ↥L) : G) ∈ R := by
-        rw [rhoL_mk_coe]
+        rw [actN_mk_coe]
         exact R.mul_mem (R.mul_mem hr (hSR hyS)) (R.inv_mem hr)
       have hboth : ((Subgroup.normalizerMonoidHom L m y : ↥L) : G) ∈ R ⊓ L :=
         ⟨hmemR, (Subgroup.normalizerMonoidHom L m y).2⟩

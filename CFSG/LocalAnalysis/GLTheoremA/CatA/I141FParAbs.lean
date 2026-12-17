@@ -45,7 +45,7 @@ theorem commute_of_pPrime_normal_of_le_layer {S : Type} [Group S] [Finite S] {p 
         rw [hCdef]
         refine (le_inf Subgroup.le_normalizer ?_).trans
           Subgroup.inf_normalizer_le_normalizer_inf
-        exact hKN.trans (CFSG.Walter.Huppert.normalizer_le_normalizer_centralizer K)
+        exact hKN.trans (normalizer_le_centralizer_normalizer K)
       have hsup : C ⊔ K = P := by
         rw [sup_comm]
         refine le_antisymm (sup_le hKP hCP) ?_

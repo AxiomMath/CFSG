@@ -240,7 +240,7 @@ theorem relIndex_T2_le (h : A4Act T V y) : h.T2.relIndex T ≤ 2 := by
   by_cases hT : T ≤ h.T2
   · rw [(Subgroup.relIndex_eq_one).2 hT]
     norm_num
-  · obtain ⟨s, hsT, hs⟩ := IsConcreteLE.not_le_iff_exists.1 hT
+  · obtain ⟨s, hsT, hs⟩ := not_le_iff_exists_mem_notMem.1 hT
     have : h.T2.relIndex T = 2 := by
       rw [Subgroup.relIndex_eq_two_iff]
       refine ⟨s, hsT, fun b hb => ?_⟩

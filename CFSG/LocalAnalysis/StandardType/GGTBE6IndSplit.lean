@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTwE6WeylTorusTransferCore
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcSplitLLineE6
 public import CFSG.LocalAnalysis.StandardType.GGTorusWeylFrame
 public import CFSG.LocalAnalysis.StandardType.GGTorusGenExcSplit
+import CFSG.Mathlib.GroupTheory.Coxeter.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public noncomputable section
 
@@ -89,7 +91,7 @@ theorem exists_marked {K L : Type} [Field K] [Finite K] [Group L]
   let : NeZero p := ⟨hp.ne_zero⟩
   obtain ⟨ζ, hζo⟩ := TableBSymp.exists_orderOf_eq_of_dvd (K := K) hpq
   have hζ : ζ ^ p = 1 := hζo ▸ pow_orderOf_eq_one ζ
-  have hdet := isUnit_det_cartan_of_eq hp det_cartan_E6
+  have hdet := isUnit_det_cartan_of_eq hp CFSG.LieType.Chevalley.det_cartan_E6
     ((Nat.coprime_primes Nat.prime_three hp).2 (Ne.symm hp3))
   let E := torusPow .E6 K p
   let ι := CFSG.RankThree.CentralCover.chevTorus .E6 ζ hζ
@@ -103,7 +105,7 @@ theorem exists_marked {K L : Type} [Field K] [Finite K] [Group L]
         ι (Multiplicative.ofAdd (torusAct .E6 p (simple .E6 i) x)) := by
     intro i x
     have h := CFSG.RankThree.CentralCover.weylElt_conj_chevTorus (τ := .E6) ζ hζ i x
-    rw [← torusRefl_eq_torusAct (p := p) NoOffExc.cartan_symm_E6 i x]
+    rw [← torusRefl_eq_torusAct (p := p) LieType.SeitzGeneration.ExcWideThree.rf_cartan_symm i x]
     have hc : CFSG.RankThree.CentralCover.cartanFunctional .E6 p i x =
         ∑ j, (Tag.E6.cartan j i : ZMod p) * x j :=
       CFSG.RankThree.CentralCover.cartanFunctional_apply (τ := .E6) (p := p) i x
@@ -116,7 +118,7 @@ theorem exists_marked {K L : Type} [Field K] [Finite K] [Group L]
     obtain ⟨u, hu, hgu⟩ := ExcWeylGen.exists_mem_closure_reflections_of_normalizes ζ hζ hrange
       (Subgroup.mem_normalizer_iff.mp hg)
     have huR : u ∈ (ExcWeylOuter.torusMulAut .E6 p).range := by
-      rw [ExcWeylOuter.range_torusMulAut NoOffExc.cartan_symm_E6]
+      rw [ExcWeylOuter.range_torusMulAut LieType.SeitzGeneration.ExcWideThree.rf_cartan_symm]
       exact hu
     obtain ⟨v, rfl⟩ := huR
     refine ⟨v, ?_⟩
@@ -130,9 +132,9 @@ theorem exists_marked {K L : Type} [Field K] [Finite K] [Group L]
     refine coxeterMatrix_eq_of_ggIntCartan (isFiniteType_cartan .E6) ?_
     rw [show Tag.E6.cartan = CartanMatrix.E 6 from cartanE_eq 6]
     exact ggIntCartan_E₆
-  obtain ⟨ew, hew⟩ := HdRo7SU.Small.hdRo7SmAAux_groupEquiv_of_eq
+  obtain ⟨ew, hew⟩ := ggOrthA_exists_groupEquiv_of_eq
     (M := (CoxeterMatrix.E₆ : CoxeterMatrix (Fin 6)))
-    (M' := CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan .E6)) hmat.symm
+    (N := CFSG.LieType.RootSystem.coxeterMatrix (isFiniteType_cartan .E6)) hmat.symm
   refine ⟨hnA, ew.trans eA, fun i => ?_⟩
   exact (congrArg (fun w : WeylGroup .E6 => (eA w : MulAut ↥A)) (hew i)).trans (heA i)
 
@@ -150,7 +152,7 @@ theorem torData_aligned {K L : Type} [Field K] [Finite K] [CharP K 2]
   classical
   let : Fact p.Prime := ⟨hp⟩
   let : NeZero p := ⟨hp.ne_zero⟩
-  have hZ : ψ.ker = Subgroup.center L := BstarDesc.ker_eq_center hψ hker
+  have hZ : ψ.ker = Subgroup.center L := ComponentClassification.RankTwoL3Four.ker_eq_center hψ hker
     (center_adjointGroup_eq_bot (τ := .E6) (K := K))
   let ρ : MulAut L →* MulAut (adjointGroup .E6 K) := BstarDesc.descAut hψ hZ
   have hρ : ∀ a l, ρ a (ψ l) = ψ (a l) := BstarDesc.descAut_apply hψ hZ
@@ -202,7 +204,7 @@ theorem torData_aligned {K L : Type} [Field K] [Finite K] [CharP K 2]
     let b : Fin Tag.E6.rank → Kˣ := fun _ => ζ
     have hb : ∀ j, b j ^ p = 1 := fun _ => hζ
     let g : adjointGroup .E6 K := ⟨rootDiagUnit .E6 b,
-      CFSG.RankThree.CentralCover.torusGroup_le_adjointGroup (hfullp b hb)⟩
+      LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (hfullp b hb)⟩
     have hg : g ∈ torusPow .E6 K p := by
       refine ⟨hfullp b hb, Subtype.ext ?_⟩
       change rootDiagUnit .E6 b ^ p = 1
@@ -227,14 +229,14 @@ theorem torData_aligned {K L : Type} [Field K] [Finite K] [CharP K 2]
       refine ⟨(ψ l).2, Subgroup.mem_centralizer_iff.mpr ?_⟩
       intro x hx
       have hxC : x ∈ adjointGroup .E6 K :=
-        CFSG.RankThree.CentralCover.torusGroup_le_adjointGroup hx.1
+        LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hx.1
       let g : adjointGroup .E6 K := ⟨x, hxC⟩
       have hg : g ∈ torusPow .E6 K p := ⟨hx.1, Subtype.ext hx.2⟩
       have ha : Λ g ∈ A := hA ▸ Subgroup.mem_map_of_mem Λ hg
       have hc := congrArg ρ (hl (Λ g) ha)
       rw [map_mul, map_mul, E6ThreeModel.rho_conj hψ hρ, hρΛ] at hc
       have heq : ψ l * g = g * ψ l := by
-        apply (CFSG.mulAutConj_injective_of_center_eq_bot
+        apply (conj_injective_of_center_bot
           (center_adjointGroup_eq_bot (τ := .E6) (K := K)))
         simpa only [map_mul] using hc
       exact congrArg Subtype.val heq.symm
@@ -258,7 +260,7 @@ theorem torData_aligned {K L : Type} [Field K] [Finite K] [CharP K 2]
     change weylElt .E6 K i 1 = (e6Isogeny K (e6Data_valid.nm K i) : ModGL .E6 K)
     rw [← show e6Data_valid.nt K i 1 = e6Data_valid.nm K i by
       rw [e6Data_valid.nt_eq_hm_mul, e6Data_valid.hm_one, one_mul]]
-    exact (CFSG.HardMathSupport.Timmesfeld.CrossChar.e6Isogeny_nt_eq i 1).symm
+    exact (HardMathSupport.Cooperstein.Coordinator.CurtisTw.e6Isogeny_nt i 1).symm
   obtain ⟨hnA, eA, heA⟩ := exists_marked hp hp2 hp3 hpq A Λ hΛ hA
   have hn : ∀ i, MulAut.conj (n i) ∈ Subgroup.normalizer (A : Set (MulAut L)) := by
     intro i

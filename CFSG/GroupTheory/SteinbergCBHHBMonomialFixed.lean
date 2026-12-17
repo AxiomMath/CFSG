@@ -67,9 +67,9 @@ theorem repr_apply_perm_of_fixed (b : Basis X K M) (T : Module.End K M) (π : Eq
     refine Finset.sum_congr rfl fun y _ => ?_
     rw [map_smul, hT]
   have h2 := congrArg (fun v => b.repr v (π x)) h1
-  simp only [hφ, map_sum, map_smul, Basis.repr_self, Finsupp.coe_finsetSum, Finset.sum_apply,
-    Finsupp.smul_apply, Finsupp.single_apply, π.injective.eq_iff, smul_eq_mul] at h2
-  rw [h2, Finset.sum_eq_single x (fun y _ hy => by rw [ite_eq_right hy, mul_zero, mul_zero])
+  simp only [hφ, map_sum, map_smul, Basis.repr_self, FunLike.coe_sum, Finset.sum_apply,
+    _root_.smul_apply, Finsupp.single_apply, π.injective.eq_iff, smul_eq_mul] at h2
+  rw [h2, Finset.sum_eq_single x (fun y _ hy => by rw [ite_eq_right hy.symm, mul_zero, mul_zero])
     (fun h => absurd (Finset.mem_univ x) h), ite_eq_left rfl, mul_one, mul_comm]
 
 @[expose] def fixedSupported (b : Basis X K M) (T : Module.End K M) (Y : Finset X) :

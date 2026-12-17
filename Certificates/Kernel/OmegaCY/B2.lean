@@ -4,6 +4,7 @@ public import Certificates.Kernel.A45Cls.Glue107
 public import Certificates.Kernel.SporSch.Co2M.ThirdGlue
 public import Certificates.Certificate3042Base
 public import Certificates.Certificate3055Base
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 set_option maxRecDepth 400000
 
@@ -66,7 +67,7 @@ theorem bz_at
   have hu : PRep 45 6 (uP j) u := (prep_wvA hlet.1).1
   have hyb : y2p j < 64 := witBounds.2.2.1 j hj
   set y2 := c0 (y2p j) * u with hy2_def
-  have hy2 : PRep 45 6 (y2P j) y2 := prep_pcomp hn45 (hc0 _ hyb).1 hu
+  have hy2 : PRep 45 6 (y2P j) y2 := prep_pcomp CFSG.KC.Pk442010.hn45' (hc0 _ hyb).1 hu
   simp only [Bool.and_eq_true, Bool.not_eq_true'] at hy
   obtain ⟨-, hyout⟩ := hy
   have hy2T0 : y2 ∉ T0 := by
@@ -103,7 +104,7 @@ theorem bz_at
           exact absurd h (by decide)
         · obtain ⟨m, hm, e⟩ := inPts_spec (fun i hi => (hcb i hi).1) ha (hcq k hk).1
           obtain ⟨m', hm', e'⟩ := inPts_spec (fun i hi => (hcb i hi).1) hb'
-            (prep_pcomp hn45 (hcq k hk).1 hy2)
+            (prep_pcomp CFSG.KC.Pk442010.hn45' (hcq k hk).1 hy2)
           exact ⟨e ▸ (hcb m hm).2, e' ▸ (hcb m' hm').2⟩
       rcases hb with ⟨hq, hc⟩ | ⟨c, hc, hcy, rfl⟩
       · exact (key b hq hc).1
@@ -121,7 +122,7 @@ theorem bz_at
     obtain ⟨m, hm, rfl⟩ := hcball a ha
     have h := PK.allN_iff.1 h3 m hm
     rw [Bool.and_eq_true] at h
-    exact (isIdK_iff (prep_pcomp hn45 (hcb m hm).1 (hcb m hm).1)).1 h.1
+    exact (isIdK_iff (prep_pcomp CFSG.KC.Pk442010.hn45' (hcb m hm).1 (hcb m hm).1)).1 h.1
   have hle : B2 ≤ T := by
     intro b hb
     rcases (hmemB b).1 hb with ⟨hq, -⟩ | ⟨c, hc, -, rfl⟩
@@ -149,7 +150,7 @@ theorem bz_at
     rw [e', mul_inv_cancel_right]
     exact (hcb m' hm').2
   have hnorm : ∀ g ∈ T, ∀ b ∈ B2, g * b * g⁻¹ ∈ B2 := by
-    refine fun g hg => conj_closed_A (O := (B2 : Set P45)) ?_ g (hTle hg)
+    refine fun g hg => CFSG.conj_closed (S := (B2 : Set P45)) ?_ g (hTle hg)
     rintro s (⟨k, hk, rfl⟩ | rfl)
     · exact hconjB (prep_t0g k hk) fun m hm => by
         have h := PK.allN_iff.1 h4 m hm
@@ -176,7 +177,7 @@ theorem exists_bz
   have hczi : PRep 45 6 cziP (wvA cziW) := (prep_wvA hlci).1
   have hci : wvA cziW = c⁻¹ := by
     have h := zFacts.2.1
-    rw [isIdK_iff (prep_pcomp hn45 hcz hczi)] at h
+    rw [isIdK_iff (prep_pcomp CFSG.KC.Pk442010.hn45' hcz hczi)] at h
     exact eq_inv_of_mul_eq_one_right h
   rw [hci] at hczi
   have htA : PRep 45 6 (KA.T KA.r0) (Certificates.P43Twin.tA ()) := by
@@ -187,7 +188,7 @@ theorem exists_bz
   have hz : PRep 45 6 zP z := prep_cOf _
   have hzc : z = c * Certificates.P43Twin.tA () * c⁻¹ := by
     rw [mul_assoc]
-    exact eqP_sound zFacts.1 hz (prep_pcomp hn45 hcz (prep_pcomp hn45 htA hczi))
+    exact eqP_sound zFacts.1 hz (prep_pcomp CFSG.KC.Pk442010.hn45' hcz (prep_pcomp CFSG.KC.Pk442010.hn45' htA hczi))
   have hz1 : z ≠ 1 := by
     intro h
     have h2 := fixC_conj (Certificates.P43Twin.tA ()) c
@@ -243,7 +244,7 @@ theorem exists_bz
       _ = c⁻¹ * z * c * (c⁻¹ * w * c) := by group
   obtain ⟨i, hi, hpi⟩ := centA_eq.2.2 _ hmem
   have hX : PRep 45 6 (pcomp 45 6 (mask 6) czP (pcomp 45 6 (mask 6) (CA.T i) cziP)) w := by
-    have h := prep_pcomp hn45 hcz (prep_pcomp hn45 hpi hczi)
+    have h := prep_pcomp CFSG.KC.Pk442010.hn45' hcz (prep_pcomp CFSG.KC.Pk442010.hn45' hpi hczi)
     have e : c * (c⁻¹ * w * c * c⁻¹) = w := by group
     rwa [e] at h
   have hww : w * w ∈ T0 := by
@@ -266,7 +267,7 @@ theorem exists_bz
   · obtain ⟨m, hm, e⟩ := inPts_spec (fun i hi => (hc0 i hi).1) h hX
     exact absurd (e ▸ (hc0 m hm).2) hw0
   · obtain ⟨m, hm, e⟩ := hc0all _ hww
-    rw [inPts_of hm (e ▸ (hc0 m hm).1) (prep_pcomp hn45 hX hX)] at h
+    rw [inPts_of hm (e ▸ (hc0 m hm).1) (prep_pcomp CFSG.KC.Pk442010.hn45' hX hX)] at h
     exact absurd h (by decide)
   · obtain ⟨m, hm, hm'⟩ := exN_spec h
     obtain ⟨k, hk, e⟩ := exN_spec hm'

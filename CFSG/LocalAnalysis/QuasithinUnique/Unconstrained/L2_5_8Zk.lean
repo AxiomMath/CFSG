@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_8Center
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_4
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -27,17 +29,17 @@ theorem eq_of_mem_centerOf_K0 (N : Notation25 hs)
         Subgroup.mem_centralizer_iff.mp hu.2 y hy.1⟩
     exact hSKc u₁ (mem u₁ hu₁ hu₁K) u₂ (mem u₂ hu₂ hu₂K) h1 h2
   · have hc : ∀ a ∈ N.K, ∀ b ∈ CFSG.conjugate N.K s₀, a * b = b * a := fun a ha b hb =>
-      BenderBranch.commute_of_commutator_eq_bot hcomm ha hb
+      commute_of_commutator_eq_bot hcomm ha hb
     have hdich := conj_eq_or_eq N hZ hK0 hcomm
     have hK'' : CFSG.conjugate N.K s₀⁻¹ = CFSG.conjugate N.K s₀ := by
       rcases hdich s₀⁻¹ (N.S.inv_mem hs₀S) with h | h
       · exfalso
         apply hne
         ext x
-        rw [BenderBranch.mem_conjugate_iff]
+        rw [ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
         have key : s₀ * x * s₀⁻¹ ∈ N.K ↔ s₀ * x * s₀⁻¹ ∈ CFSG.conjugate N.K s₀⁻¹ := by
           rw [h]
-        rw [key, BenderBranch.mem_conjugate_iff]
+        rw [key, ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
         have : s₀⁻¹ * (s₀ * x * s₀⁻¹) * s₀⁻¹⁻¹ = x := by group
         rw [this]
       · exact h
@@ -45,7 +47,7 @@ theorem eq_of_mem_centerOf_K0 (N : Notation25 hs)
         u = a * (s₀ * a * s₀⁻¹) := by
       intro u hu huK0
       rw [hK0] at huK0
-      obtain ⟨a, ha, b, hb, rfl⟩ := (BenderBranch.mem_sup_iff_of_commute hc).mp huK0
+      obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hc).mp huK0
       have hus : ∀ t ∈ N.S, t * (a * b) = (a * b) * t := fun t ht =>
         Subgroup.mem_centralizer_iff.mp hu.2 t ht
       have hay : ∀ y ∈ N.SK, a * y = y * a := by
@@ -63,11 +65,11 @@ theorem eq_of_mem_centerOf_K0 (N : Notation25 hs)
       have haZ : a ∈ centerOf N.SK :=
         ⟨haSK, Subgroup.mem_centralizer_iff.mpr fun y hy => (hay y hy).symm⟩
       have hA' : s₀ * a * s₀⁻¹ ∈ CFSG.conjugate N.K s₀ := by
-        rw [← hK'', BenderBranch.mem_conjugate_iff]
+        rw [← hK'', ComponentClassification.SolAltLit.mem_conjugate_iff_conj]
         have : s₀⁻¹ * (s₀ * a * s₀⁻¹) * s₀⁻¹⁻¹ = a := by group
         rw [this]
         exact ha
-      have hB' : s₀ * b * s₀⁻¹ ∈ N.K := BenderBranch.mem_conjugate_iff.mp hb
+      have hB' : s₀ * b * s₀⁻¹ ∈ N.K := ComponentClassification.SolAltLit.mem_conjugate_iff_conj.mp hb
       have hfix : s₀ * (a * b) * s₀⁻¹ = a * b := by
         rw [hus s₀ hs₀S]
         group

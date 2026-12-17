@@ -10,11 +10,12 @@ import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotGlobalGen
 import CFSG.RankThree.PartOne.CTP.SpinCenterEven
 import CFSG.HardMathSupport.Cooperstein.Coordinator.LieInput.SpinPlusModel
 import CFSG.RankThree.PartOne.CTP.SU4EvenBridge
-import CFSG.LieType.Universal.Spin
 import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofComponentLift
 import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddCentralFixed
 import CFSG.LocalAnalysis.StandardType.GGRootCentKGOTwoOmMinusConj
 import CFSG.LocalAnalysis.StandardType.GGRootCentKGOTwoOmPlus
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.LieType.Universal.SpinOmega.Center
 
 public section
 
@@ -35,8 +36,8 @@ theorem rckIIp_false_of_alt_eight_POmegaPlus
   have hcardF : Nat.card F = 2 ^ f :=
     GaloisField.card (p := 2) (n := f) (by omega)
   have hcenter : Subgroup.center (ggU .POmegaPlus (k + 4) f).K = ⊥ :=
-    CFSG.SeitzReduction.OmegaPilot.center_spinGroup_quadPlus_eq_bot'
-      (F := F) (n := k + 4) (by omega)
+    SeitzReduction.SymplecticPilot.q2Omega_center_spinGroup_quadPlus_eq_bot
+      (K := F) (n := k + 4) (by omega)
   have hkerbot : π.ker = ⊥ := by
     rw [eq_bot_iff]
     intro x hx

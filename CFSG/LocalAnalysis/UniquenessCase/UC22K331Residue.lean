@@ -14,6 +14,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22K331HeRu
 import CFSG.LocalAnalysis.UniquenessCase.UC22K331L3Even
 import CFSG.LocalAnalysis.UniquenessCase.UC22K331RankCl
 import CFSG.LocalAnalysis.UniquenessCase.UC22K331RankGap
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 

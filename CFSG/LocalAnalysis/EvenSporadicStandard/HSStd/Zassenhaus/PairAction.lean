@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.Wreath
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -44,22 +46,6 @@ theorem conjAutOf_eq_one_iff (K : Subgroup G) {g : G} (hg : g ∈ normalizer (K 
     rw [conjAutOf_apply, MulAut.one_apply]
     exact mul_inv_eq_iff_eq_mul.2 (h k k.2).eq
 
-theorem map_conj_map_conj (K : Subgroup G) (g h : G) :
-    (K.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      K.map (MulAut.conj (g * h)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext x
-  simp [MulAut.conj_apply, mul_assoc]
-
-theorem map_conj_one (K : Subgroup G) : K.map (MulAut.conj (1 : G)).toMonoidHom = K := by
-  ext x
-  simp [Subgroup.mem_map]
-
-theorem mem_normalizer_iff_map_eq (K : Subgroup G) (g : G) :
-    g ∈ normalizer (K : Set G) ↔ K.map (MulAut.conj g).toMonoidHom = K :=
-  mem_normalizer_iff_map_conj_eq
-
 theorem map_conj_inj {K L : Subgroup G} (g : G) :
     K.map (MulAut.conj g).toMonoidHom = L.map (MulAut.conj g).toMonoidHom ↔ K = L :=
   (Subgroup.map_injective (MulEquiv.injective (MulAut.conj g))).eq_iff
@@ -88,18 +74,6 @@ theorem base_mul_tau_mul_base {A : Type*} [Group A] (a b c d : A) :
 theorem base_mul_tau_mul_base_mul_tau {A : Type*} [Group A] (a b c d : A) :
     (base a b * tau) * (base c d * tau) = base (a * d) (b * c) := by
   rw [← mul_assoc, base_mul_tau_mul_base, mul_assoc, tau_mul_tau, mul_one]
-
-theorem mem_normalizer_of_forall_commute (K : Subgroup G) {g : G} (hc : ∀ k ∈ K, Commute g k) :
-    g ∈ normalizer (K : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rwa [(hc x hx).mul_inv_cancel]
-  · intro hx
-    have h1 := (hc _ hx).eq
-    have e : g * x * g⁻¹ = x := mul_left_cancel (a := g) (by rw [h1]; simp [mul_assoc])
-    rwa [e] at hx
 
 theorem conjAutOf_of_mem (K : Subgroup G) {k : G} (hk : k ∈ K)
     (hg : k ∈ normalizer (K : Set G)) : conjAutOf K hg = MulAut.conj (⟨k, hk⟩ : ↥K) := by
@@ -141,25 +115,25 @@ theorem t_inv : t⁻¹ = t := inv_eq_of_mul_eq_one_right h.t_sq
 theorem map_conj_conj_of_normalizes {p : G} (hpP : p ∈ P) (hp : p ∈ normalizer (K : Set G)) :
     (K.map (MulAut.conj t).toMonoidHom).map (MulAut.conj p).toMonoidHom =
       K.map (MulAut.conj t).toMonoidHom := by
-  rw [map_conj_map_conj]
+  rw [szz_map_conj_mul]
   rcases h.perm (p * t) (mul_mem hpP h.t_mem) with h1 | h1
   · exfalso
     apply h.ne
     apply (map_conj_inj p).1
-    rw [map_conj_map_conj, h1]
+    rw [szz_map_conj_mul, h1]
     exact ((mem_normalizer_iff_map_eq K p).1 hp).symm
   · exact h1
 
 theorem map_conj_conj_of_swaps {p : G} (hpP : p ∈ P)
     (hp : K.map (MulAut.conj p).toMonoidHom = K.map (MulAut.conj t).toMonoidHom) :
     (K.map (MulAut.conj t).toMonoidHom).map (MulAut.conj p).toMonoidHom = K := by
-  rw [map_conj_map_conj]
+  rw [szz_map_conj_mul]
   rcases h.perm (p * t) (mul_mem hpP h.t_mem) with h1 | h1
   · exact h1
   · exfalso
     apply h.ne
     apply (map_conj_inj p).1
-    rw [map_conj_map_conj, h1, hp]
+    rw [szz_map_conj_mul, h1, hp]
 
 theorem map_conj_eq_of_not_mem_normalizer {p : G} (hpP : p ∈ P)
     (hp : p ∉ normalizer (K : Set G)) :
@@ -170,21 +144,21 @@ theorem map_conj_eq_of_not_mem_normalizer {p : G} (hpP : p ∈ P)
 
 theorem tpt_mem_normalizer {p : ↥P} (hp : (p : G) ∈ normalizer (K : Set G)) :
     t * p * t ∈ normalizer (K : Set G) := by
-  rw [mem_normalizer_iff_map_eq, mul_assoc, ← map_conj_map_conj K t ((p : G) * t),
-    ← map_conj_map_conj K p t, h.map_conj_conj_of_normalizes p.2 hp, map_conj_map_conj,
-    h.t_sq, map_conj_one]
+  rw [mem_normalizer_iff_map_eq, mul_assoc, ← szz_map_conj_mul K t ((p : G) * t),
+    ← szz_map_conj_mul K p t, h.map_conj_conj_of_normalizes p.2 hp, szz_map_conj_mul,
+    h.t_sq, map_conj_one']
 
 theorem pt_mem_normalizer {p : ↥P}
     (hp : K.map (MulAut.conj (p : G)).toMonoidHom = K.map (MulAut.conj t).toMonoidHom) :
     (p : G) * t ∈ normalizer (K : Set G) := by
-  rw [mem_normalizer_iff_map_eq, ← map_conj_map_conj K p t]
+  rw [mem_normalizer_iff_map_eq, ← szz_map_conj_mul K p t]
   exact h.map_conj_conj_of_swaps p.2 hp
 
 theorem tp_mem_normalizer {p : ↥P}
     (hp : K.map (MulAut.conj (p : G)).toMonoidHom = K.map (MulAut.conj t).toMonoidHom) :
     t * (p : G) ∈ normalizer (K : Set G) := by
-  rw [mem_normalizer_iff_map_eq, ← map_conj_map_conj K t p, hp, map_conj_map_conj,
-    h.t_sq, map_conj_one]
+  rw [mem_normalizer_iff_map_eq, ← szz_map_conj_mul K t p, hp, szz_map_conj_mul,
+    h.t_sq, map_conj_one']
 
 theorem not_mem_normalizer_of_swaps {p : G}
     (hp : K.map (MulAut.conj p).toMonoidHom = K.map (MulAut.conj t).toMonoidHom) :
@@ -225,7 +199,7 @@ theorem mul_mem_normalizer_of_swaps {p q : ↥P}
     (hp : K.map (MulAut.conj (p : G)).toMonoidHom = K.map (MulAut.conj t).toMonoidHom)
     (hq : K.map (MulAut.conj (q : G)).toMonoidHom = K.map (MulAut.conj t).toMonoidHom) :
     (p : G) * q ∈ normalizer (K : Set G) := by
-  rw [mem_normalizer_iff_map_eq, ← map_conj_map_conj K p q, hq]
+  rw [mem_normalizer_iff_map_eq, ← szz_map_conj_mul K p q, hq]
   exact h.map_conj_conj_of_swaps p.2 hp
 
 open Classical in

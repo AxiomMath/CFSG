@@ -22,8 +22,8 @@ theorem uc22s21rg_pieces_le_or_le {q : ℕ} (hq : q.Prime) (hq2 : q ≠ 2) {M T 
     ∃ 𝓡 : Set (Subgroup (Bar2 M)), sSup 𝓡 = P ∧ ∀ R ∈ 𝓡, R ≤ P ∧ IsPiece q (barImage M T) R ∧
       (barPreimage M (R ⊔ barImage M T) ≤ H₁ ∨ barPreimage M (R ⊔ barImage M T) ≤ H₂) := by
   have hS : IsPGroup 2 ↥(barImage M T) :=
-    isPGroup_map (QuotientGroup.mk' (CFSG.pCore 2 ↥M))
-      (uc22s21rd_isSylowIn_subgroupOf hTM).isPGroup
+    isPGroup_map_L3B2b (QuotientGroup.mk' (CFSG.pCore 2 ↥M))
+      (Quasithin.RonanE111.e2_sylow_subgroupOf_top hTM).isPGroup
   refine ⟨{R | R ≤ P ∧ IsPiece q (barImage M T) R}, uc22s21rc_sSup_pieces hq hq2 hS hP hTP, ?_⟩
   rintro R ⟨hRP, hR⟩
   exact ⟨hRP, hR, uc22s21re_le_or_le hq hq2 hTM hT₁ hT₂ hH hR⟩

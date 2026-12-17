@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearFlagData
 public import Mathlib.LinearAlgebra.Matrix.SchurComplement
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -31,11 +32,6 @@ theorem tv_mulVec (v ψ x : Fin n → F) (h : ψ ⬝ᵥ v = 0) :
     (tv v ψ h : Matrix (Fin n) (Fin n) F) *ᵥ x = x + (ψ ⬝ᵥ x) • v := by
   rw [tv_coe, add_mulVec, one_mulVec, vecMulVec_mulVec, op_smul_eq_smul]
 
-theorem coe_mul_coe_inv (g : SpecialLinearGroup (Fin n) F) :
-    (g : Matrix (Fin n) (Fin n) F) *
-      ((g⁻¹ : SpecialLinearGroup (Fin n) F) : Matrix (Fin n) (Fin n) F) = 1 := by
-  rw [← SpecialLinearGroup.coe_mul, mul_inv_cancel, SpecialLinearGroup.coe_one]
-
 theorem tv_conj (g : SpecialLinearGroup (Fin n) F) (v ψ : Fin n → F) (h : ψ ⬝ᵥ v = 0) :
     g * tv v ψ h * g⁻¹ = tv ((g : Matrix (Fin n) (Fin n) F) *ᵥ v)
       (ψ ᵥ* ((g⁻¹ : SpecialLinearGroup (Fin n) F) : Matrix (Fin n) (Fin n) F))
@@ -44,7 +40,7 @@ theorem tv_conj (g : SpecialLinearGroup (Fin n) F) (v ψ : Fin n → F) (h : ψ 
         exact h) := by
   apply Subtype.ext
   simp only [SpecialLinearGroup.coe_mul, tv_coe, Matrix.mul_add, Matrix.mul_one, add_mul,
-    coe_mul_coe_inv, mul_vecMulVec, vecMulVec_mul]
+    sl_coe_mul_inv, mul_vecMulVec, vecMulVec_mul]
 
 theorem tv_mem_unitriangular {v ψ : Fin n → F} (h : ψ ⬝ᵥ v = 0)
     (hvψ : ∀ a b : Fin n, b ≤ a → v a * ψ b = 0) : tv v ψ h ∈ unitriangular n F := by
@@ -72,13 +68,6 @@ theorem transvection_mem_unitriangular {i j : Fin n} (hij : i < j) :
     · simp [hb]
   · simp [ha]
 
-theorem comm_aux {R : Type*} [Ring R] (p q r : R) (hpp : p * p = 0) (hqq : q * q = 0)
-    (hqp : q * p = 0) (hpq : p * q = r) (hrp : r * p = 0) (hrq : r * q = 0) :
-    (1 + p) * (1 + q) * (1 + -p) * (1 + -q) = 1 + r := by
-  simp only [mul_add, add_mul, mul_neg, neg_mul, mul_one, one_mul, hpp, hqq, hqp, hpq, hrp, hrq,
-    add_zero]
-  abel
-
 theorem commutator_transvection {i a j : Fin n} (hia : i ≠ a) (haj : a ≠ j) (hij : i ≠ j) :
     ⁅SpecialLinearGroup.transvection hia (1 : F), SpecialLinearGroup.transvection haj (1 : F)⁆ =
       SpecialLinearGroup.transvection hij (1 : F) := by
@@ -87,7 +76,7 @@ theorem commutator_transvection {i a j : Fin n} (hia : i ≠ a) (haj : a ≠ j) 
   apply Subtype.ext
   simp only [SpecialLinearGroup.coe_mul, SpecialLinearGroup.transvection_coe]
   rw [← single_neg, ← single_neg]
-  exact comm_aux (single i a (1 : F)) (single a j (1 : F)) (single i j (1 : F))
+  exact HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest4Griess.comm_aux (single i a (1 : F)) (single a j (1 : F)) (single i j (1 : F))
     (single_mul_single_of_ne _ _ _ _ hia.symm _) (single_mul_single_of_ne _ _ _ _ haj.symm _)
     (single_mul_single_of_ne _ _ _ _ hij.symm _) (by rw [single_mul_single_same, one_mul])
     (single_mul_single_of_ne _ _ _ _ hij.symm _) (single_mul_single_of_ne _ _ _ _ haj.symm _)

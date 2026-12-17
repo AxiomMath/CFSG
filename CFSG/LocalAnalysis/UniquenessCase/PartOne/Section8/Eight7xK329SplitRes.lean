@@ -176,7 +176,7 @@ theorem k329_res_lift {H : Type} [Group H] [Finite H] (Z : Subgroup H) [Z.Normal
     have hna : ∃ a b : ↥Yb, a * b ≠ b * a := by
       obtain ⟨a, ha, b, hb, hab⟩ := hYna
       exact ⟨⟨a, ha⟩, ⟨b, hb⟩, fun h => hab (congrArg Subtype.val h)⟩
-    exact Subgroup.isPerfect_iff.1 ⟨(k329_quasisimple_of_simple_nonabelian hYs hna).1⟩
+    exact Subgroup.isPerfect_iff.1 ⟨(GLTheoremA.K144I.openQuasisimple_of_simple hYs hna).1⟩
   have hQmap : (K329Res P).map (QuotientGroup.mk' Z) = Yb := by
     rw [k329_res_map, hPmap]
     exact le_antisymm (Subgroup.map_subtype_le _) (k329_perfect_le_res le_rfl hYperf)

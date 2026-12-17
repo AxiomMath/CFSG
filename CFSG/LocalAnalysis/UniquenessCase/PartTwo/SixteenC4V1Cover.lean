@@ -28,12 +28,6 @@ theorem s16c4v1_exists_E81 (hstd : s16c4v1_Std D) (h3 : 3 ∈ D.sig) :
     CFSG.Open.IsElemAbelian.mono hE (Subgroup.map_subtype_le K), ?_⟩
   rw [Subgroup.card_map_of_injective E.subtype_injective, hK]
 
-private theorem s16c4v1_cov_vec_inv (S : s16c4v1_Sit D V L hV) {v : G} (hv : v ∈ V) :
-    s16c4v1_vec S v⁻¹ = -s16c4v1_vec S v := by
-  have h := s16c4v1_vec_mul S hv (V.inv_mem hv)
-  rw [mul_inv_cancel, s16c4v1_vec_one] at h
-  exact eq_neg_of_add_eq_zero_right h.symm
-
 omit [Finite G] in
 private theorem s16c4v1_cov_odd_orderOf {E : Subgroup G} (hE : IsElemAbelian 3 E) (e : ↥E) :
     Odd (orderOf (e : G)) :=

@@ -78,7 +78,7 @@ theorem exists_conj_mem_cosets_of_involution {x : G} (hxH : x ∈ H z) (hxJ : x 
   · have htu : qH D (tH D * uH D) =
         (⟨u, u_mem_A⟩ : QA45.originalSubgroup) * ⟨t, t_mem_A⟩ := by
       rw [map_mul, qH_tH, qH_uH]
-      exact Subtype.ext t_commute_u
+      exact Subtype.ext CertificateChecks.Parrott946.Alg.t_commute_u
     obtain ⟨k, hk, hc⟩ := key (tH D * uH D) (by rw [htu]; exact h2)
     exact ⟨k, hk, Or.inr (Or.inl hc)⟩
   · have hv : IsConj (⟨v, v_mem_A⟩ : QA45.originalSubgroup)

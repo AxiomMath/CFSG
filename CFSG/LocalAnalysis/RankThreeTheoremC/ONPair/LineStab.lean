@@ -1,7 +1,6 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ONPair.Model
-public import CFSG.Sporadic.ONOddCore.Prim
 public import CFSG.Sporadic.ONOddCore.FaithfulProj
 public import CFSG.Sporadic.HNSchreier.StrongSpec
 public import Certificates.Certificate753503
@@ -9,6 +8,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueSchreierLinear
 public import CFSG.Sporadic.ONOddCore.PrimBase
 public import CFSG.Sporadic.ONOddCore.TreeOrbit
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
+import Certificates.Kernel.Sporadic.ONPrim.Group
+public import CFSG.Sporadic.ONOddCore.PrimPt
+import CFSG.Mathlib.Combinatorics.Quiver.Schreier
 
 public section
 
@@ -175,7 +177,7 @@ end Order
 section Fix
 
 theorem isCoatom_lineStab (ℓ : Fin nL) : IsCoatom (lineStab ℓ) := by
-  have := pl_preprimitive
+  have := CertificateChecks.KernelSpor.ONPrim.preprim
   have : Nontrivial (Fin nL) := Fin.nontrivial_iff_two_le.2 (by norm_num)
   rw [lineStab, Subgroup.isCoatom_comap]
   exact MulAction.IsPreprimitive.isCoatom_stabilizer_of_isPreprimitive Pl ℓ
@@ -185,10 +187,10 @@ theorem hgenP_mem_M1 (h : Fin 2) : hgenP h ∈ M1 := by
   fin_cases h
   · show lineAct (hgenP 0) 0 = 0
     rw [lineAct_hgenP_zero]
-    exact lineSubgroup_fix_zero _ (Subgroup.subset_closure (Set.mem_insert _ _))
+    exact CertificateChecks.KernelSpor.ONPrim.fix_zero _ (Subgroup.subset_closure (Set.mem_insert _ _))
   · show lineAct (hgenP 1) 0 = 0
     rw [lineAct_hgenP_one]
-    exact lineSubgroup_fix_zero _ (Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl))
+    exact CertificateChecks.KernelSpor.ONPrim.fix_zero _ (Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl))
 
 theorem hP_mem_M1 (w : List ℤ) : (⟨hval w, hval_mem w⟩ : Pv) ∈ M1 := by
   rw [hP_eq]
@@ -231,17 +233,13 @@ theorem qtGen_mem_Mflat (h : Fin 4) : qtGen h ∈ Mflat := by
 
 theorem tOut_mem_Mflat : tOut ∈ Mflat := Subgroup.subset_closure (by simp)
 
-theorem qP_three_eq : qP 3 = Quiver.SchreierGraph.evalWord (fun h : Fin 4 => qtGen h)
-    (ptoLetters 4 q4Word) :=
-  Certificates.certificate753503.1
-
 theorem qP_mem_Mflat (i : Fin 4) : qP i ∈ Mflat := by
   fin_cases i
   · exact Subgroup.subset_closure (by simp)
   · exact Subgroup.subset_closure (by simp)
   · exact Subgroup.subset_closure (by simp)
   · show qP 3 ∈ Mflat
-    rw [qP_three_eq]
+    rw [CertificateChecks.Batch753503.q4]
     exact evalWord_mem (fun h => qtGen_mem_Mflat h) _
 
 theorem tOut_apply_ne : (tOut : Equiv.Perm (Fin N)) 0 ≠ 0 :=

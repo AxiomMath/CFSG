@@ -20,25 +20,10 @@ theorem autSub_sup {X Y : Subgroup (MulAut W)} {U : Subgroup W} (h : X ⊔ Y ≤
     autSub_eq_map_resHomOn (le_sup_right : Y ≤ X ⊔ Y) h, ← Subgroup.map_sup,
     ← Subgroup.subgroupOf_sup (le_sup_left : X ≤ X ⊔ Y) (le_sup_right : Y ≤ X ⊔ Y)]
 
-theorem conjAutSub_mul (a b : MulAut W) (X : Subgroup (MulAut W)) :
-    conjAutSub (a * b) X = conjAutSub a (conjAutSub b X) := by
-  ext x
-  simp only [mem_conjAutSub_iff, mul_inv_rev, mul_assoc]
-
 theorem autSub_map_conj {X : Subgroup (MulAut W)} {U : Subgroup W} (g : stabSub U) :
     (autSub X U).map (MulAut.conj (resHom U g)).toMonoidHom =
       autSub (conjAutSub (g : MulAut W) X) U :=
   (CFSG.Quasithin.StabLat.autSub_map_conj_eq g.2).symm
-
-theorem autSub_commute {X Y : Subgroup (MulAut W)} {U : Subgroup W}
-    (h : ∀ x ∈ X, ∀ y ∈ Y, x * y = y * x) :
-    ∀ a ∈ autSub X U, ∀ b ∈ autSub Y U, a * b = b * a := by
-  intro a ha b hb
-  obtain ⟨x, hx, rfl⟩ := mem_autSub.mp ha
-  obtain ⟨y, hy, rfl⟩ := mem_autSub.mp hb
-  rw [← map_mul, ← map_mul]
-  congr 1
-  exact Subtype.ext (h _ hx _ hy)
 
 theorem fixV_autSub_eq {X : Subgroup (MulAut W)} {U : Subgroup W} (h : X ≤ stabSub U) :
     fixV (autSub X U) = (U ⊓ fixV X).subgroupOf U := by
@@ -50,7 +35,7 @@ theorem irrSec_autSub {Mp : Subgroup (MulAut W)} {V : Subgroup W}
     ∀ J : Subgroup ↥V, fixV (autSub Mp V) ≤ J → (∀ k ∈ autSub Mp V, ∀ w ∈ J, k w ∈ J) →
       J = fixV (autSub Mp V) ∨ J = ⊤ := by
   obtain ⟨hinv, -, -, hirr'⟩ := mem_irrPlus_top_iff.mp hirr
-  have hMs : Mp ≤ stabSub V := le_stabSub_of_forall_mem hinv
+  have hMs : Mp ≤ stabSub V := RonanD34.leStab_of_inv hinv
   rw [fixV_autSub_eq hMs]
   intro J hCJ hJ
   have hJinv : ∀ m ∈ Mp, ∀ w ∈ J.map V.subtype, m w ∈ J.map V.subtype := by

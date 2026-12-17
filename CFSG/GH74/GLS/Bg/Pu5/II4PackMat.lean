@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GH74.GLS.IVK.Lifted.SL2Aut
+import CFSG.Mathlib.CategoryTheory.Preadditive.Mat
 
 public section
 
@@ -41,7 +42,7 @@ theorem ii4_sq_scalar_of_slConjugation_sq (G : GL (Fin 2) F)
     simpa using h4
   let u : SpecialLinearGroup (Fin 2) F := ⟨!![1, 1; 0, 1], by simp [Matrix.det_fin_two]⟩
   let v : SpecialLinearGroup (Fin 2) F := ⟨!![1, 0; 1, 1], by simp [Matrix.det_fin_two]⟩
-  exact exists_smul_one_of_commute_uv _ (hcomm u) (hcomm v)
+  exact scalar_of_commute_two _ (hcomm u) (hcomm v)
 
 theorem ii4_mat_sq_of_mem_center {c : SpecialLinearGroup (Fin 2) F}
     (hc : c * c ∈ Subgroup.center (SpecialLinearGroup (Fin 2) F)) :

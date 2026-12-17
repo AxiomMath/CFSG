@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Final.Thm4.Basic
 public import CFSG.FeitThompson.OddOrderTheorem
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.Sylow_4
 
 public section
 
@@ -74,7 +76,7 @@ theorem le_normalizer_Y (M : Subgroup G) :
   rw [Em_sup_Op_eq]
   have hl : (layer ↥M).Characteristic := CFSG.LocalCores.layer_characteristic
   have : (layer ↥M ⊔ pCore 2 ↥M).Normal := Subgroup.sup_normal _ _
-  exact le_normalizer_map_subtype M _
+  exact uc22s218_le_normalizer_map_subtype M _
 
 end Amb0
 

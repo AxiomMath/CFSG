@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Asc77.AscThmA
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -99,7 +100,7 @@ theorem eq_one_of_central_in_component {L : Subgroup G} (hL : IsComponent L) {a 
     by_cases hML : M = L
     · subst hML
       exact hcen y hy
-    · exact mul_comm_of_ne hM hL hML hy ha
+    · exact LocalAnalysis.GLTheoremA.commute_of_comp_ne hM hL hML hy ha
   have hmem : a ∈ Subgroup.centralizer (layer G : Set G) := by
     rw [Subgroup.mem_centralizer_iff]
     intro e he
@@ -114,8 +115,8 @@ theorem commutes_of_not_mem {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ Ω) {
   have hLn : L.Normal := S.component_normal hL
   obtain ⟨L', hL', hL'n, htL', -⟩ := S.exists_normal_component hJ ht
   have hne : L ≠ L' := fun h => htL (h ▸ htL')
-  have htc : ∀ y ∈ L, y * t = t * y := fun y hy => mul_comm_of_ne hL hL' hne hy htL'
-  have hzL' : z ∉ L' := fun h => hnc fun y hy => mul_comm_of_ne hL hL' hne hy h
+  have htc : ∀ y ∈ L, y * t = t * y := fun y hy => LocalAnalysis.GLTheoremA.commute_of_comp_ne hL hL' hne hy htL'
+  have hzL' : z ∉ L' := fun h => hnc fun y hy => LocalAnalysis.GLTheoremA.commute_of_comp_ne hL hL' hne hy h
   have hLle : L ≤ Subgroup.centralizer ({t} : Set G) := fun x hx =>
     Subgroup.mem_centralizer_singleton_iff.mpr (htc x hx)
   have hJL : ∀ y ∈ J, ∀ x ∈ L, y * x = x * y := by
@@ -125,7 +126,7 @@ theorem commutes_of_not_mem {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ Ω) {
       exact (Subgroup.mem_centralizer_iff.mp
         (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h hy) x hx).symm
   have hL'le : L' ≤ Subgroup.centralizer ({z} : Set G) := fun x hx =>
-    Subgroup.mem_centralizer_singleton_iff.mpr (mul_comm_of_ne hL' hL hne.symm hx hzL)
+    Subgroup.mem_centralizer_singleton_iff.mpr (LocalAnalysis.GLTheoremA.commute_of_comp_ne hL' hL hne.symm hx hzL)
   have hKL' : ∀ y ∈ K, ∀ x ∈ L', y * x = x * y := by
     rcases le_or_commutator_eq_bot_of_normal_component S.hp S.hq S.hΩ hK hz hL' hL'n hL'le with
       h | h
@@ -161,12 +162,12 @@ theorem commutes_of_not_mem {K J : Subgroup G} (hK : K ∈ Ω) (hJ : J ∈ Ω) {
       · subst hML
         exact (hJL w hwJ y hy).symm
       · have hMn : M.Normal := S.component_normal hM
-        have hMz : ∀ y ∈ M, y * z = z * y := fun y hy => mul_comm_of_ne hM hL hML hy hzL
+        have hMz : ∀ y ∈ M, y * z = z * y := fun y hy => LocalAnalysis.GLTheoremA.commute_of_comp_ne hM hL hML hy hzL
         have hMle : M ≤ Subgroup.centralizer ({z} : Set G) := fun x hx =>
           Subgroup.mem_centralizer_singleton_iff.mpr (hMz x hx)
         rcases le_or_commutator_eq_bot_of_normal_component S.hp S.hq S.hΩ hK hz hM hMn hMle with
           h | h
-        · exact absurd (fun y hy => mul_comm_of_ne hL hM (Ne.symm hML) hy (h hz.mem)) hnc
+        · exact absurd (fun y hy => LocalAnalysis.GLTheoremA.commute_of_comp_ne hL hM (Ne.symm hML) hy (h hz.mem)) hnc
         · exact Subgroup.mem_centralizer_iff.mp
             (Subgroup.commutator_eq_bot_iff_le_centralizer.mp h hwK) y hy
     have hmem : w ∈ Subgroup.centralizer (layer G : Set G) := by
@@ -201,13 +202,13 @@ theorem simple_of_forall_mem {L : Subgroup G} (hL : IsComponent L)
       obtain ⟨t, ht⟩ := S.hΩ.exists_uniqueInvolution S.hp S.hq hJ
       have htL : t ∈ L := hall J hJ t ht
       have hMle : M ≤ Subgroup.centralizer ({t} : Set G) := fun x hx =>
-        Subgroup.mem_centralizer_singleton_iff.mpr (mul_comm_of_ne hM hL hML hx htL)
+        Subgroup.mem_centralizer_singleton_iff.mpr (LocalAnalysis.GLTheoremA.commute_of_comp_ne hM hL hML hx htL)
       rcases le_or_commutator_eq_bot_of_normal_component S.hp S.hq S.hΩ hJ ht hM hMn hMle with
         h | h
       · exfalso
         have htM : t ∈ M := h ht.mem
         exact ht.ne_one (S.eq_one_of_central_in_component hL htL fun w hw =>
-          mul_comm_of_ne hL hM (Ne.symm hML) hw htM)
+          LocalAnalysis.GLTheoremA.commute_of_comp_ne hL hM (Ne.symm hML) hw htM)
       · exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp h
     have htop : (⊤ : Subgroup G) ≤ Subgroup.centralizer (M : Set G) := by
       rw [← S.hgen]
@@ -250,7 +251,7 @@ theorem l17_3 {K : Subgroup G} (hK : K ∈ Ω) {z : G} (hz : IsUniqueInvolution 
     have h2 : t = g * z * g⁻¹ := ht.eq (hz.conj g)
     rw [h2]
     have := conj_mem_conjSub (n := g) hzL
-    rwa [conjSub_eq_of_normal L g] at this
+    rwa [AscQuot.conjSub_eq_of_normal L g] at this
   · exact S.simple_of_forall_mem hL hall
 
 end Hyp173

@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch12Sec7FinL34PfD
 public import CFSG.Quasithin.Background.B6Defs
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,74 +18,6 @@ variable {Y : Type} [Group Y]
 @[expose] def GoodPair (S E Y₁ : Subgroup Y) : Prop :=
   E ≤ S ∧ E ≤ Y₁ ∧ S ⊓ Subgroup.centralizer (E : Set Y) ≤ Y₁ ∧ IsSylowIn 2 (S ⊓ Y₁) Y₁ ∧
     IsPSL 2 2 2 ↥(oTwoUpper (⊤ : Subgroup (↥Y₁ ⧸ CFSG.pCore 2 ↥Y₁))) ∧ ¬ E ≤ pCoreOf 2 Y₁
-
-theorem map_conj_eq_of_mem_centralizer {E : Subgroup Y} {x : Y}
-    (hx : x ∈ Subgroup.centralizer (E : Set Y)) : E.map (MulAut.conj x).toMonoidHom = E := by
-  ext y
-  constructor
-  · rintro ⟨e, he, rfl⟩
-    have h := Subgroup.mem_centralizer_iff.1 hx e he
-    show x * e * x⁻¹ ∈ E
-    rw [← h, mul_inv_cancel_right]
-    exact he
-  · intro hy
-    refine ⟨y, hy, ?_⟩
-    have h := Subgroup.mem_centralizer_iff.1 hx y hy
-    show x * y * x⁻¹ = y
-    rw [← h, mul_inv_cancel_right]
-
-theorem map_conj_map_conj' (x y : Y) (E : Subgroup Y) :
-    (E.map (MulAut.conj x).toMonoidHom).map (MulAut.conj y).toMonoidHom =
-      E.map (MulAut.conj (y * x)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  congr 1
-  ext z
-  simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  group
-
-theorem centralizer_conj_singleton (g x : Y) :
-    Subgroup.centralizer ({g * x * g⁻¹} : Set Y) =
-      (Subgroup.centralizer ({x} : Set Y)).map (MulAut.conj g).toMonoidHom := by
-  ext y
-  rw [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_map_equiv,
-    Subgroup.mem_centralizer_singleton_iff]
-  simp only [MulAut.conj_symm_apply]
-  constructor
-  · intro h
-    calc g⁻¹ * y * g * x = g⁻¹ * (y * (g * x * g⁻¹)) * g := by group
-      _ = g⁻¹ * ((g * x * g⁻¹) * y) * g := by rw [h]
-      _ = x * (g⁻¹ * y * g) := by group
-  · intro h
-    calc y * (g * x * g⁻¹) = g * ((g⁻¹ * y * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * y * g)) * g⁻¹ := by rw [h]
-      _ = g * x * g⁻¹ * y := by group
-
-theorem map_conj_normalizer (g : Y) (A : Subgroup Y) :
-    (Subgroup.normalizer (A : Set Y)).map (MulAut.conj g).toMonoidHom =
-      Subgroup.normalizer ((A.map (MulAut.conj g).toMonoidHom : Subgroup Y) : Set Y) :=
-  Subgroup.map_equiv_normalizer_eq A (MulAut.conj g)
-
-theorem map_conj_one (E : Subgroup Y) : E.map (MulAut.conj (1 : Y)).toMonoidHom = E := by
-  ext x
-  simp
-
-theorem le_normalizer_inf' {X S₁ S₂ : Subgroup Y}
-    (h₁ : X ≤ Subgroup.normalizer (S₁ : Set Y)) (h₂ : X ≤ Subgroup.normalizer (S₂ : Set Y)) :
-    X ≤ Subgroup.normalizer ((S₁ ⊓ S₂ : Subgroup Y) : Set Y) := by
-  intro g hg
-  have e₁ := Subgroup.mem_normalizer_iff_map_conj_eq.mp (h₁ hg)
-  have e₂ := Subgroup.mem_normalizer_iff_map_conj_eq.mp (h₂ hg)
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq,
-    Subgroup.map_inf _ _ _ (MulAut.conj g).injective, e₁, e₂]
-
-theorem le_normalizer_inf_normal {S K : Subgroup Y} [K.Normal] :
-    S ≤ Subgroup.normalizer ((S ⊓ K : Subgroup Y) : Set Y) :=
-  le_normalizer_inf' Subgroup.le_normalizer
-    (by rw [Subgroup.normalizer_eq_top]; exact le_top)
-
-theorem isPGroup_of_isElemAbelian {R : Subgroup Y} (hR : IsElemAbelian 2 R) : IsPGroup 2 R :=
-  CFSG.Open.IsElemAbelian.isPGroup hR
 
 variable [Finite Y]
 
@@ -165,7 +100,7 @@ theorem isSylowIn_normalizer_inf {S : Subgroup Y} (hS : IsSylowIn 2 S ⊤) :
     IsSylowIn 2 S (Subgroup.normalizer ((S ⊓ oTwoUpper ⊤ : Subgroup Y) : Set Y)) := by
   have : (oTwoUpper (⊤ : Subgroup Y)).Normal := oTwoUpper_top_normal'
   have hle : S ≤ Subgroup.normalizer ((S ⊓ oTwoUpper ⊤ : Subgroup Y) : Set Y) :=
-    le_normalizer_inf_normal
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.self_le_normalizer_inf_normal
   refine ⟨hle, hS.2.1, fun h2 => hS.2.2 ?_⟩
   rw [← Subgroup.relIndex_mul_relIndex S _ ⊤ hle le_top]
   exact h2.mul_right _
@@ -193,11 +128,11 @@ theorem isSylowIn_inf_normalizer_radical (hS : IsSylowIn 2 S ⊤) (hne : R ≠ R
     constructor
     · rintro ⟨hs, hsR⟩
       refine ⟨hs, Subgroup.mem_normalizer_iff_map_conj_eq.2 ?_⟩
-      exact (map_conj_radical_iff hne (le_normalizer_inf_normal hs) hR hR' hRe hR'e hR16 hR'16
+      exact (map_conj_radical_iff hne (LocalAnalysis.RankThreeTheoremC.TenThirteen.self_le_normalizer_inf_normal hs) hR hR' hRe hR'e hR16 hR'16
         hEA).1 (Subgroup.mem_normalizer_iff_map_conj_eq.1 hsR)
     · rintro ⟨hs, hsR'⟩
       refine ⟨hs, Subgroup.mem_normalizer_iff_map_conj_eq.2 ?_⟩
-      exact (map_conj_radical_iff hne (le_normalizer_inf_normal hs) hR hR' hRe hR'e hR16 hR'16
+      exact (map_conj_radical_iff hne (LocalAnalysis.RankThreeTheoremC.TenThirteen.self_le_normalizer_inf_normal hs) hR hR' hRe hR'e hR16 hR'16
         hEA).2 (Subgroup.mem_normalizer_iff_map_conj_eq.1 hsR')
   refine isSylowIn_of_card_le inf_le_right (hS.2.1.to_le inf_le_left) fun Q hPQ hQN hQ => ?_
   have hSKQ : S ⊓ K ≤ Q := fun x hx => hPQ (Subgroup.mem_inf.2 ⟨(Subgroup.mem_inf.1 hx).1, hSKN hx⟩)
@@ -214,13 +149,13 @@ theorem isSylowIn_inf_normalizer_radical (hS : IsSylowIn 2 S ⊤) (hne : R ≠ R
   · have hle : Q.map (MulAut.conj n).toMonoidHom ≤ S ⊓ Subgroup.normalizer (R' : Set Y) := by
       refine le_inf hQn ?_
       have := Subgroup.map_mono (f := (MulAut.conj n).toMonoidHom) hQN
-      rwa [map_conj_normalizer, h] at this
+      rwa [map_normalizer, h] at this
     rw [hcard]
     exact Subgroup.card_le_of_le hle
   · have hle : Q.map (MulAut.conj n).toMonoidHom ≤ S ⊓ Subgroup.normalizer (R : Set Y) := by
       refine le_inf hQn ?_
       have := Subgroup.map_mono (f := (MulAut.conj n).toMonoidHom) hQN
-      rwa [map_conj_normalizer, h] at this
+      rwa [map_normalizer, h] at this
     rw [hcard, ← hSRR']
     exact Subgroup.card_le_of_le hle
 
@@ -259,7 +194,7 @@ theorem goodPair_of_le_radical (hS : IsSylowIn 2 S ⊤) (hne : R ≠ R')
         exact (Subgroup.mem_normalizer_iff.1 hnR x).1 (hER hx)
       · rw [← hns]
         exact h ⟨e, he, rfl⟩
-    · exact ⟨1, by rw [map_conj_one]; exact hER, by rw [map_conj_one]; exact hER'⟩
+    · exact ⟨1, by rw [conj_map_one]; exact hER, by rw [conj_map_one]; exact hER'⟩
   set E' := E.map (MulAut.conj y).toMonoidHom with hE'
   have hE'K : E' ≤ K := hyR.trans (hR.trans inf_le_right)
   have hE'N : E' ≤ Subgroup.normalizer (R' : Set Y) := fun x hx =>
@@ -268,7 +203,7 @@ theorem goodPair_of_le_radical (hS : IsSylowIn 2 S ⊤) (hne : R ≠ R')
   have hG := isPSL_oTwoUpper_quot_of_hom (W := Subgroup.normalizer (R' : Set Y))
     (P := Subgroup.normalizer (R' : Set Y) ⊓ K) (R := R') inf_le_left
     (le_inf Subgroup.le_normalizer (hR'.trans inf_le_right)) le_rfl
-    (isPGroup_of_isElemAbelian hR'e)
+    (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hR'e)
     (fun w hw => by
       obtain ⟨n, hn⟩ := exists_pow_mem_oTwoUpper (⊤ : Subgroup Y) (Subgroup.mem_top w)
       exact ⟨n, Subgroup.mem_inf.2 ⟨Subgroup.pow_mem _ hw _, hn⟩⟩) hπs hπk
@@ -277,7 +212,7 @@ theorem goodPair_of_le_radical (hS : IsSylowIn 2 S ⊤) (hne : R ≠ R')
     fun h => hE'R' fun x hx => hG.2 (Subgroup.mem_inf.2
       ⟨Subgroup.mem_inf.2 ⟨hE'N hx, hE'K hx⟩, h hx⟩)⟩
   obtain ⟨hxS, hxC⟩ := Subgroup.mem_inf.1 hx
-  have hxN := le_normalizer_inf_normal (K := K) hxS
+  have hxN := LocalAnalysis.RankThreeTheoremC.TenThirteen.self_le_normalizer_inf_normal (L := K) hxS
   rcases map_conj_radical hxN hR' hR'e hR'16 hR16 hEA' with h | h
   · exact Subgroup.mem_normalizer_iff_map_conj_eq.2 h
   · exfalso

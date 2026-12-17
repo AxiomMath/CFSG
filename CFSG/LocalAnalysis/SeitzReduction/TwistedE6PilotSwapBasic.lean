@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotSwapCoverConj
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotSwapPieces
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotEndSwapQuasi
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -62,7 +64,7 @@ theorem SwapCover.le_sup (h : SwapCover t T D E) : D ≤ E := by
   intro d hd
   obtain ⟨k, hk, rfl⟩ := h.diag_surj d hd
   rw [← h.sup_eq]
-  exact mul_mem (mem_sup_left hk) (mem_sup_right ⟨k, hk, rfl⟩)
+  exact mul_mem (Subgroup.mem_sup_left hk) (Subgroup.mem_sup_right ⟨k, hk, rfl⟩)
 
 end Structure
 
@@ -221,19 +223,6 @@ theorem SwapCover.piece_dichotomy [Finite G] (h : SwapCover t T D E) {X S : Subg
   intro M hMF hFM
   exact E6Pilot.swapNormal_le_centralizer_or_le φ hφ hker (h.commutator_piece X) hMF hFM
 
-theorem dichotomy_map_conj' {F : Subgroup G} (t : G)
-    (hF : ∀ M : Subgroup G, M ≤ F → F ≤ normalizer (M : Set G) →
-      M ≤ centralizer (F : Set G) ∨ F ≤ M) :
-    ∀ M : Subgroup G, M ≤ F.map (MulAut.conj t).toMonoidHom →
-      F.map (MulAut.conj t).toMonoidHom ≤ normalizer (M : Set G) →
-      M ≤ centralizer (F.map (MulAut.conj t).toMonoidHom : Set G) ∨
-        F.map (MulAut.conj t).toMonoidHom ≤ M := by
-  have hF' : ∀ M : Subgroup G, M ≤ F → F ≤ normalizer (M : Set G) →
-      M ≤ centralizer (F : Set G) ∨ M = F :=
-    fun M hMF hFM => (hF M hMF hFM).imp id fun h => le_antisymm hMF h
-  intro M hMF hFM
-  exact (F4Pilot.dichotomy_map_mulAut (MulAut.conj t) hF' M hMF hFM).imp id fun h => h.ge
-
 theorem SwapCover.piece_eq_or_eq_conj [Finite G] (h : SwapCover t T D E) {T' D' E' : Subgroup G}
     (h' : SwapCover t T' D' E') {X : Subgroup G}
     (hsup : h'.piece X ⊔ (h'.piece X).map (MulAut.conj t).toMonoidHom =
@@ -244,7 +233,7 @@ theorem SwapCover.piece_eq_or_eq_conj [Finite G] (h : SwapCover t T D E) {T' D' 
   E6Pilot.swapEq_or_eq_conj ((map_mono (h.piece_le X)).trans (h.map_le_centralizer_piece X))
     ((map_mono (h'.piece_le X)).trans (h'.map_le_centralizer_piece X)) hsup
     (h.commutator_piece X) (by rw [← map_commutator, h.commutator_piece])
-    (h'.commutator_piece X) hne hqs (dichotomy_map_conj' t hqs)
+    (h'.commutator_piece X) hne hqs (E6Pilot.dichotomy_map_conj t hqs)
 
 theorem SwapCover.sup_le_centralizer_sup (h : SwapCover t T D E) {X Y : Subgroup G}
     (h1 : h.piece Y ≤ centralizer (h.piece X : Set G)) :
@@ -268,11 +257,6 @@ section Transport
 
 variable {G : Type*} [Group G] {t : G} {T D E : Subgroup G}
 
-theorem map_conj_map_conj_of_mul_self (htt : t * t = 1) (H : Subgroup G) :
-    (H.map (MulAut.conj t).toMonoidHom).map (MulAut.conj t).toMonoidHom = H := by
-  rw [F4Pilot.map_conj_map_conj_toMonoidHom, htt]
-  exact F4Pilot.map_conj_one_toMonoidHom H
-
 @[expose] def SwapCover.flip (h : SwapCover t T D E) (htT : t ∈ centralizer (T : Set G))
     (htt : t * t = 1) : SwapCover t T D E where
   Kc := h.Kc.map (MulAut.conj t).toMonoidHom
@@ -292,7 +276,7 @@ theorem map_conj_map_conj_of_mul_self (htt : t * t = 1) (H : Subgroup G) :
       rw [MulAut.conj_apply, inv_inv] at h1
       rw [h1]
       exact hso
-    have h1 := E6Pilot.conj_mem_normalizer_map_conj t (h.normalizer_le _ hs' hso')
+    have h1 := mag568_conj_mem_normalizer_map t (h.normalizer_le _ hs' hso')
     rwa [show t * (t⁻¹ * s * t) * t⁻¹ = s by group] at h1
   diag_mem := by
     rintro _ ⟨k, hk, rfl⟩
@@ -321,23 +305,11 @@ theorem SwapCover.flip_Kc (h : SwapCover t T D E) (htT : t ∈ centralizer (T : 
     (htt : t * t = 1) : (h.flip htT htt).Kc = h.Kc.map (MulAut.conj t).toMonoidHom :=
   rfl
 
-theorem swapMap_conj_eq_of_le_centralizer {H : Subgroup G} (htH : H ≤ centralizer ({t} : Set G)) :
-    H.map (MulAut.conj t).toMonoidHom = H := by
-  refine le_antisymm ?_ fun τ hτ => ⟨τ, hτ, ?_⟩
-  · rintro _ ⟨τ, hτ, rfl⟩
-    have hτt : τ * t = t * τ := mem_centralizer_singleton_iff.1 (htH hτ)
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    rw [← hτt, mul_inv_cancel_right]
-    exact hτ
-  · have hτt : τ * t = t * τ := mem_centralizer_singleton_iff.1 (htH hτ)
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    rw [← hτt, mul_inv_cancel_right]
-
 theorem SwapCover.piece_flip [Finite G] (h : SwapCover t T D E) (htT : t ∈ centralizer (T : Set G))
     (htt : t * t = 1) {X : Subgroup G} (hXt : X ≤ centralizer ({t} : Set G)) :
     (h.flip htT htt).piece X = (h.piece X).map (MulAut.conj t).toMonoidHom := by
   rw [SwapCover.piece, SwapCover.piece, CFSG.Quasithin.map_perfectCore,
-    Subgroup.map_inf_eq _ _ _ (MulAut.conj t).injective, F4Pilot.map_centralizer_mulEquiv,
+    Subgroup.map_inf_eq _ _ _ (MulAut.conj t).injective, map_centralizer_tri,
     swapMap_conj_eq_of_le_centralizer hXt, h.flip_Kc]
 
 @[expose] def SwapCover.conj (h : SwapCover t T D E) (n : G) (hnt : n * t = t * n) :
@@ -346,7 +318,7 @@ theorem SwapCover.piece_flip [Finite G] (h : SwapCover t T D E) (htT : t ∈ cen
   Kc := h.Kc.map (MulAut.conj n).toMonoidHom
   perfect := by rw [← map_commutator, h.perfect]
   le_centralizer := by
-    rw [E6Pilot.map_conj_map_conj_comm (Commute.symm hnt), ← F4Pilot.map_centralizer_mulEquiv]
+    rw [E6Pilot.map_conj_map_conj_comm (Commute.symm hnt), ← map_centralizer_tri]
     exact map_mono h.le_centralizer
   sup_eq := by
     rw [E6Pilot.map_conj_map_conj_comm (Commute.symm hnt), ← Subgroup.map_sup, h.sup_eq]
@@ -358,7 +330,7 @@ theorem SwapCover.piece_flip [Finite G] (h : SwapCover t T D E) (htT : t ∈ cen
       rw [MulAut.conj_apply, inv_inv] at h1
       rw [h1]
       exact hso
-    have h1 := E6Pilot.conj_mem_normalizer_map_conj n (h.normalizer_le _ hs' hso')
+    have h1 := mag568_conj_mem_normalizer_map n (h.normalizer_le _ hs' hso')
     rwa [show n * (n⁻¹ * s * n) * n⁻¹ = s by group] at h1
   diag_mem := by
     rintro _ ⟨k, hk, rfl⟩

@@ -5,6 +5,8 @@ public import CFSG.GH74.GLS.IVK.Proofs2.Lemma44b
 public import CFSG.GH74.Generic.S1.CompIdent
 public import CFSG.GroupTheory.SupZpowersIndexTwo
 public import CFSG.GH74.KGroups.L3EpsOuterLin
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -476,7 +478,7 @@ theorem exists_frame_four_sd {L : Subgroup Q} [L.Normal] {p : ℕ} (hp : p.Prime
       (CFSG.Semidihedral.KleinFourOddKernel.fourSubgroup zS uS).map S.subtype
     rw [CFSG.Semidihedral.KleinFourOddKernel.fourSubgroup, Subgroup.map_sup,
       MonoidHom.map_zpowers, MonoidHom.map_zpowers]
-    exact CFSG.Semidihedral.Local.closure_pair_eq_sup z u
+    exact closure_pair_eq z u
   have hKQS : KQ ≤ S := by
     rw [hKQ_eq]
     exact Subgroup.map_subtype_le K
@@ -502,7 +504,7 @@ theorem exists_frame_four_sd {L : Subgroup Q} [L.Normal] {p : ℕ} (hp : p.Prime
     change (CFSG.Semidihedral.KleinFourOddKernel.fourSubgroup zS wS).map S.subtype = _
     rw [CFSG.Semidihedral.KleinFourOddKernel.fourSubgroup, Subgroup.map_sup,
       MonoidHom.map_zpowers, MonoidHom.map_zpowers]
-    exact (CFSG.Semidihedral.Local.closure_pair_eq_sup z (S.subtype wS)).symm
+    exact (closure_pair_eq z (S.subtype wS)).symm
   have hw_eq : S.subtype wS = ρQ * u := by
     change S.subtype (ρS * uS) = S.subtype ρS * u
     rw [map_mul]
@@ -631,7 +633,7 @@ theorem exists_frame_four_sd {L : Subgroup Q} [L.Normal] {p : ℕ} (hp : p.Prime
     apply Subgroup.map_injective S.subtype_injective
     rw [Subgroup.map_subgroupOf_eq_of_le hWS]
   have hCSW : S ⊓ Subgroup.centralizer (W : Set Q) = W := by
-    have h := CFSG.Semidihedral.Local.centralizer_subgroupOf_eq (H := W) (K := S) hWS
+    have h := StandardSubgroupAPI.centralizer_subgroupOf (L := W) (H := S) hWS
     rw [hW_sub, hCW] at h
     calc S ⊓ Subgroup.centralizer (W : Set Q)
         = ((Subgroup.centralizer (W : Set Q)).subgroupOf S).map S.subtype := by
@@ -713,7 +715,7 @@ theorem exists_frame_four_sd {L : Subgroup Q} [L.Normal] {p : ℕ} (hp : p.Prime
   have hC'W : Subgroup.centralizer (W' : Set ↥S') = W' := by
     simpa using (hNfacts' W' hW').2.1
   have hCS'W : S' ⊓ Subgroup.centralizer (W : Set Q) = W := by
-    have h := CFSG.Semidihedral.Local.centralizer_subgroupOf_eq (H := W) (K := S') hWS'
+    have h := StandardSubgroupAPI.centralizer_subgroupOf (L := W) (H := S') hWS'
     rw [hC'W] at h
     calc S' ⊓ Subgroup.centralizer (W : Set Q)
         = ((Subgroup.centralizer (W : Set Q)).subgroupOf S').map S'.subtype := by
@@ -752,7 +754,7 @@ theorem exists_frame_four_sd {L : Subgroup Q} [L.Normal] {p : ℕ} (hp : p.Prime
       have h : Nat.factorization 6 = Nat.factorization 2 + Nat.factorization 3 := by
         rw [show 6 = 2 * 3 by norm_num,
           Nat.factorization_mul (by norm_num) (by norm_num)]
-      rw [h, Finsupp.add_apply, Nat.Prime.factorization_self Nat.prime_two,
+      rw [h, add_apply, Nat.Prime.factorization_self Nat.prime_two,
         Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 3), add_zero]
     change Nat.factorization 6 2 + (Nat.card ↥M).factorization 2 = 3
     rw [h62, hMfac]

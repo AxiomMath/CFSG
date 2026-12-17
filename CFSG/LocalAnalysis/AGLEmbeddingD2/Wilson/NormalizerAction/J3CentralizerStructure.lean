@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J3CentralizerCard
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.NormalizerAction.J3CentralizerA6
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -9,20 +10,6 @@ namespace CFSG.AGLEmbeddingD2.Wilson.NormalizerAction
 
 open Subgroup CFSG.RankThree.PartTwo.KFacts.K426 CFSG.RankThree.PartTwo.Sec21 CFSG.Blueprint
 open scoped commutatorElement
-
-theorem center_alt6_eq_bot : Subgroup.center (alternatingGroup (Fin 6)) = ⊥ := by
-  have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup (by simp)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (alternatingGroup (Fin 6))) with h | h
-  · exact h
-  · exfalso
-    let g1 : alternatingGroup (Fin 6) :=
-      ⟨Equiv.swap 0 1 * Equiv.swap 2 3, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩
-    let g2 : alternatingGroup (Fin 6) :=
-      ⟨Equiv.swap 1 2 * Equiv.swap 3 4, by rw [Equiv.Perm.mem_alternatingGroup]; decide⟩
-    have hmem : g1 ∈ Subgroup.center (alternatingGroup (Fin 6)) := by rw [h]; exact mem_top _
-    have hc := Subgroup.mem_center_iff.1 hmem g2
-    have hne : g1 * g2 ≠ g2 * g1 := by decide +kernel
-    exact hne hc.symm
 
 theorem center_eq_bot_of_equiv_alt6 {S : Type*} [Group S] (I : Subgroup S)
     (e : ↥I ≃* alternatingGroup (Fin 6)) : Subgroup.center ↥I = ⊥ := by
@@ -33,7 +20,7 @@ theorem center_eq_bot_of_equiv_alt6 {S : Type*} [Group S] (I : Subgroup S)
     intro g
     obtain ⟨u, rfl⟩ := e.surjective g
     rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 ht u]
-  rw [center_alt6_eq_bot, Subgroup.mem_bot] at h1
+  rw [center_alternatingGroup_six, Subgroup.mem_bot] at h1
   exact e.injective (h1.trans (map_one e).symm)
 
 theorem card_mul_le_card_sup_of_disjoint {G : Type*} [Group G] [Finite G] (M K : Subgroup G)

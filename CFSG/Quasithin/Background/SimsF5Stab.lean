@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.SimsF5Form
 public import CFSG.Quasithin.Background.SimsF5Klein
 public import CFSG.Quasithin.Background.SimsF5Omega5
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -134,10 +135,6 @@ theorem bil_snoc (a : Fin 5 → ZMod 3) (c : ZMod 3) (w : Fin 5 → ZMod 3) (d :
   rw [bil_coord, snoc_eq_vec, snoc_eq_vec]
   simp [dotProduct, Fin.sum_univ_five]
 
-theorem qV_smul (c : ZMod 3) (v : V6) : qV (c • v) = c ^ 2 * qV v := by
-  simp only [qV, Pi.smul_apply, smul_eq_mul]
-  ring
-
 theorem x6_eq_snoc : x6 = Fin.snoc (α := fun _ => ZMod 3) 0 1 := by
   funext i
   refine Fin.lastCases ?_ (fun i => ?_) i
@@ -175,11 +172,6 @@ theorem bil_x6_last (u : V6) : bil u x6 = u (Fin.last 5) := bil_x6 u
 theorem mulVec_x6 (M : Matrix (Fin 6) (Fin 6) (ZMod 3)) (i : Fin 6) :
     (M *ᵥ x6) i = M i (Fin.last 5) := by
   rw [x6, xvec, Matrix.mulVec_single_one]
-  rfl
-
-theorem mulVec_xvec (M : Matrix (Fin 6) (Fin 6) (ZMod 3)) (i j : Fin 6) :
-    (M *ᵥ xvec j) i = M i j := by
-  rw [xvec, Matrix.mulVec_single_one]
   rfl
 
 theorem ext6_mulVec_x6 (A : GL (Fin 5) (ZMod 3)) :
@@ -511,37 +503,22 @@ theorem GDot_eq_map_statedOmega : GDot = (CFSG.Open.StatedOmega qV5).map ext6 :=
 theorem eJd_eq_neg_one_of_mem {J : Finset (Fin 6)} {i : Fin 6} (h : i ∈ J) : eJd J i = -1 :=
   ite_eq_left h
 
-theorem eJd_eq_one_of_notMem {J : Finset (Fin 6)} {i : Fin 6} (h : i ∉ J) : eJd J i = 1 :=
-  ite_eq_right h
-
 theorem eJd_insert_of_ne {J : Finset (Fin 6)} {a i : Fin 6} (h : i ≠ a) :
     eJd (insert a J) i = eJd J i := by
   unfold eJd
   simp only [Finset.mem_insert, h, false_or]
-
-theorem eJ_val_mulVec (J : Finset (Fin 6)) (v : V6) :
-    ((eJ J : GL6) : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ v = fun i => eJd J i * v i := by
-  show Matrix.diagonal (eJd J) *ᵥ v = _
-  funext i
-  rw [Matrix.mulVec_diagonal]
-
-theorem eJ_empty : eJ ∅ = 1 := by
-  apply Units.ext
-  show Matrix.diagonal (eJd ∅) = 1
-  rw [← Matrix.diagonal_one]
-  exact congrArg Matrix.diagonal (funext fun i => eJd_eq_one_of_notMem (Finset.notMem_empty i))
 
 theorem eJ_insert (a : Fin 6) (J : Finset (Fin 6)) (ha : a ∉ J) :
     eJ (insert a J) = refl6 (xvec a) (qV_xvec_ne_zero a) * eJ J := by
   apply Units.ext
   apply mat_eq_of_mulVec_eq
   intro x
-  rw [Units.val_mul, ← Matrix.mulVec_mulVec, eJ_val_mulVec, eJ_val_mulVec, refl6_xvec_mulVec]
+  rw [Units.val_mul, ← Matrix.mulVec_mulVec, eJ_mulVec, eJ_mulVec, refl6_xvec_mulVec]
   funext i
   by_cases hi : i = a
   · subst hi
     rw [Function.update_self, eJd_eq_neg_one_of_mem (Finset.mem_insert_self _ _),
-      eJd_eq_one_of_notMem ha]
+      eJd_of_not_mem ha]
     ring
   · rw [Function.update_of_ne hi, eJd_insert_of_ne hi]
 
@@ -551,7 +528,7 @@ theorem eJ_eq_prod (J : Finset (Fin 6)) (hJ : J ⊆ Iset) :
     ∃ l : List ReflVec,
       (∀ v ∈ l, qV v.1 = 1) ∧ l.length = J.card ∧ eJ J = (l.map reflOf).prod := by
   induction J using Finset.induction_on with
-  | empty => exact ⟨[], by simp, by simp, by simp [eJ_empty]⟩
+  | empty => exact ⟨[], by simp, by simp, by simp [mono_eJ_empty]⟩
   | insert a J ha ih =>
     obtain ⟨l, hl, hlen, he⟩ := ih ((Finset.subset_insert a J).trans hJ)
     have hqa : qV (xvec a) = 1 := qV_xvec_of_mem_Iset a (hJ (Finset.mem_insert_self a J))
@@ -578,11 +555,11 @@ theorem eJ_mem_MDot (J : Finset (Fin 6)) (hJ : J ⊆ Iset) (he : Even J.card) : 
 theorem eJ_mulVec_x6 (J : Finset (Fin 6)) (hJ : J ⊆ Iset) :
     ((eJ J : GL6) : Matrix (Fin 6) (Fin 6) (ZMod 3)) *ᵥ x6 = x6 := by
   have h5 : (5 : Fin 6) ∉ J := fun h => absurd (hJ h) (by decide)
-  rw [eJ_val_mulVec]
+  rw [eJ_mulVec]
   funext i
   by_cases hi : i = 5
   · subst hi
-    rw [eJd_eq_one_of_notMem h5, one_mul]
+    rw [eJd_of_not_mem h5, one_mul]
   · have : x6 i = 0 := by simp [x6, xvec, hi]
     rw [this, mul_zero]
 
@@ -591,9 +568,6 @@ theorem eJ_mem_GDot (J : Finset (Fin 6)) (hJ : J ⊆ Iset) (he : Even J.card) : 
 
 theorem zDot_mem_GDot : zDot ∈ GDot :=
   eJ_mem_GDot {0, 1, 2, 3} (by decide) (by decide)
-
-private theorem zmod3_inv_eq_self (c : ZMod 3) (hc : c ≠ 0) : c⁻¹ = c :=
-  inv_eq_of_mul_eq_one_right (by revert c; decide)
 
 theorem qV_x1_sub_x2_ne_zero : qV (x1 - x2) ≠ 0 := by
   rw [qV_x1_sub_x2]
@@ -605,8 +579,8 @@ theorem qV_x6_ne_zero : qV x6 ≠ 0 := by
 
 theorem reflM_mul_reflM_eq_fMat : reflM (x1 - x2) * reflM x6 = fMat := by
   have h1 : (qV (x1 - x2))⁻¹ = -1 :=
-    (zmod3_inv_eq_self _ qV_x1_sub_x2_ne_zero).trans qV_x1_sub_x2
-  have h2 : (qV x6)⁻¹ = -1 := (zmod3_inv_eq_self _ qV_x6_ne_zero).trans qV_x6
+    (m7_inv_self _ qV_x1_sub_x2_ne_zero).trans qV_x1_sub_x2
+  have h2 : (qV x6)⁻¹ = -1 := (m7_inv_self _ qV_x6_ne_zero).trans qV_x6
   unfold reflM
   rw [h1, h2]
   decide
@@ -804,7 +778,7 @@ theorem card_statedProj_O5 :
     (M0DotToPO5_injective.bijective_of_nat_card_le
       (by rw [card_M0Dot, card_statedProj_O5])).2⟩
 
-private theorem exists_eJ_sep : ∀ k l : Fin 6, k ≠ l →
+public theorem exists_eJ_sep : ∀ k l : Fin 6, k ≠ l →
     ∃ J : Finset (Fin 6), J ⊆ Iset ∧ Even J.card ∧ (k ∈ J ↔ l ∉ J) := by
   decide +kernel
 
@@ -818,13 +792,13 @@ theorem offdiag_eq_zero_of_comm {g : GL6} (hc : ∀ h ∈ GDot, g * h = h * g) {
     Matrix.mul_diagonal, Matrix.diagonal_mul] at h
   by_cases hk : k ∈ J
   · have hl : l ∉ J := hiff.1 hk
-    rw [eJd_eq_neg_one_of_mem hk, eJd_eq_one_of_notMem hl] at h
+    rw [eJd_eq_neg_one_of_mem hk, eJd_of_not_mem hl] at h
     have key : ∀ a : ZMod 3, a * 1 = -1 * a → a = 0 := by decide
     exact key _ h
   · have hl : l ∈ J := by
       by_contra hl
       exact hk (hiff.2 hl)
-    rw [eJd_eq_one_of_notMem hk, eJd_eq_neg_one_of_mem hl] at h
+    rw [eJd_of_not_mem hk, eJd_eq_neg_one_of_mem hl] at h
     have key : ∀ a : ZMod 3, a * -1 = 1 * a → a = 0 := by decide
     exact key _ h
 

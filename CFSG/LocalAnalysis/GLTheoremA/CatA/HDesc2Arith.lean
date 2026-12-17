@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.LocalAnalysis.SeitzReduction.CrossCharOdd
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -36,11 +38,6 @@ open Finset
   | .twistedF4, _ => 14
   | .Tits, _ => 14
 
-theorem pow_add_one_le_pow_succ' {q : ℕ} (hq : 2 ≤ q) (d : ℕ) : q ^ d + 1 ≤ q ^ (d + 1) := by
-  rw [pow_succ]
-  have := Nat.one_le_pow d q (by omega)
-  nlinarith
-
 theorem cof_lt_pow {t : StatedLieTag} {n f : ℕ} (hadm : StatedLieAdmissible t n 2 f) :
     lieOrderCofactor t n (2 ^ f) < (2 ^ f) ^ cofE t n := by
   have hf : 1 ≤ f := hadm.2.1
@@ -69,7 +66,7 @@ theorem cof_lt_pow {t : StatedLieTag} {n f : ℕ} (hadm : StatedLieAdmissible t 
   case POmegaMinus =>
     obtain ⟨-, -, hn⟩ := hadm
     have hP := prod_Icc_one_sub_one_lt hq1 (by omega : 1 ≤ n - 1)
-    have hX : q ^ n + 1 ≤ q ^ (n + 1) := pow_add_one_le_pow_succ' hq n
+    have hX : q ^ n + 1 ≤ q ^ (n + 1) := pow_add_one_le hq n
     show (q ^ n + 1) * ∏ i ∈ Icc 1 (n - 1), (q ^ (2 * i) - 1) <
       q ^ (n + 1 + (n - 1) * (n - 1 + 1))
     rw [pow_add]
@@ -123,8 +120,8 @@ theorem cof_lt_pow {t : StatedLieTag} {n f : ℕ} (hadm : StatedLieAdmissible t 
   case twistedE6 =>
     show (q ^ 12 - 1) * (q ^ 9 + 1) * (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 5 + 1) * (q ^ 2 - 1) <
       q ^ 44
-    have h9 := pow_add_one_le_pow_succ' hq 9
-    have h5 := pow_add_one_le_pow_succ' hq 5
+    have h9 := pow_add_one_le hq 9
+    have h5 := pow_add_one_le hq 5
     calc (q ^ 12 - 1) * (q ^ 9 + 1) * (q ^ 8 - 1) * (q ^ 6 - 1) * (q ^ 5 + 1) * (q ^ 2 - 1)
         < q ^ 12 * q ^ 10 * q ^ 8 * q ^ 6 * q ^ 6 * q ^ 2 :=
           Nat.mul_lt_mul_of_le_of_lt (Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul
@@ -134,10 +131,10 @@ theorem cof_lt_pow {t : StatedLieTag} {n f : ℕ} (hadm : StatedLieAdmissible t 
   case trialityD4 =>
     show (q ^ 8 + q ^ 4 + 1) * (q ^ 6 - 1) * (q ^ 2 - 1) < q ^ 17
     have h4 : q ^ 4 + 1 ≤ q ^ 8 := by
-      have : q ^ 4 + 1 ≤ q ^ 5 := pow_add_one_le_pow_succ' hq 4
+      have : q ^ 4 + 1 ≤ q ^ 5 := pow_add_one_le hq 4
       exact this.trans (Nat.pow_le_pow_right (by omega) (by norm_num))
     have h8 : q ^ 8 + q ^ 4 + 1 ≤ q ^ 9 := by
-      have : q ^ 8 + 1 ≤ q ^ 9 := pow_add_one_le_pow_succ' hq 8
+      have : q ^ 8 + 1 ≤ q ^ 9 := pow_add_one_le hq 8
       nlinarith [Nat.one_le_pow 8 q (by omega)]
     calc (q ^ 8 + q ^ 4 + 1) * (q ^ 6 - 1) * (q ^ 2 - 1) < q ^ 9 * q ^ 6 * q ^ 2 :=
           Nat.mul_lt_mul_of_le_of_lt (Nat.mul_le_mul h8 (Nat.sub_le _ _))
@@ -208,7 +205,7 @@ theorem cofE_le {t : StatedLieTag} {n f : ℕ} (hadm : StatedLieAdmissible t n 2
     have h4 : 4 ≤ n := by
       by_contra hlt
       exact hne (Or.inl ⟨rfl, by omega⟩)
-    have h2N := two_mul_tri n
+    have h2N := two_mul_choose n
     have : 4 * (n - 1) ≤ n * (n - 1) := Nat.mul_le_mul_right _ h4
     simp only [cofE, lieSylowExponent]
     omega
@@ -217,7 +214,7 @@ theorem cofE_le {t : StatedLieTag} {n f : ℕ} (hadm : StatedLieAdmissible t n 2
     have h4 : 4 ≤ n := by
       by_contra hlt
       exact hne (Or.inr ⟨rfl, by omega⟩)
-    have h2N := two_mul_tri n
+    have h2N := two_mul_choose n
     have : 4 * (n - 1) ≤ n * (n - 1) := Nat.mul_le_mul_right _ h4
     simp only [cofE, lieSylowExponent]
     omega

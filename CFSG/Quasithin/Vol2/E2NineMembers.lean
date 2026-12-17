@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.E2StatementsAS
 public import CFSG.Quasithin.Background.E2Pair
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -13,13 +17,6 @@ open CFSG.Open CFSG.QuasithinUnique
 namespace E2
 
 variable {G : Type} [Group G] [Finite G] {H T M V : Subgroup G}
-
-omit [Finite G] in
-private theorem mem_normalizer_sup {A B : Subgroup G} {x : G}
-    (hA : x ∈ Subgroup.normalizer (A : Set G)) (hB : x ∈ Subgroup.normalizer (B : Set G)) :
-    x ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff_map_conj_eq] at hA hB ⊢
-  rw [Subgroup.map_sup, hA, hB]
 
 theorem commutator_mem_pCoreOf (h : Hyp28 H T M V) {v j : G} (hv : v ∈ V)
     (hj : j ∈ kerIn M H) : v * j * v⁻¹ * j⁻¹ ∈ pCoreOf 2 H := by
@@ -89,9 +86,9 @@ theorem commutator_kerIn_le (h : Hyp28 H T M V) {g : G} (hg : g ∈ H) :
 
 theorem pCoreOf_le_normalizer (h : Hyp28 H T M V) {g : G} (hg : g ∈ H) :
     pCoreOf 2 H ≤ Subgroup.normalizer ((V ⊔ B6.conjSub g V : Subgroup G) : Set G) := by
-  have hQT : pCoreOf 2 H ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf h.minParabolic.isSylow
+  have hQT : pCoreOf 2 H ≤ T := pCoreOf_le_of_isSylowTwoOf h.minParabolic.isSylow
   intro q hq
-  refine mem_normalizer_sup (h.normal_T (hQT hq)) ?_
+  refine mem_normalizer_sup_of_mem (h.normal_T (hQT hq)) ?_
   have hq' : g⁻¹ * q * g ∈ pCoreOf 2 H := by
     have := (Subgroup.mem_normalizer_iff.mp
       (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H (H.inv_mem hg)) q).mp hq
@@ -263,7 +260,7 @@ theorem charTwo_of_charTwo (h : Hyp28 H T M V) {g : G} (hg : g ∈ H) (hchar : C
       have hk' : (b * q * b⁻¹ * q⁻¹) ^ 2 ^ k = 1 := by simpa using congrArg Subtype.val hk
       exact (commute_of_odd_of_commutator hodd hcomm ⟨k, hk'⟩).symm
     obtain ⟨k, hk⟩ := (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H) ⟨b, hchar hbQ⟩
-    exact eq_one_of_odd_orderOf_of_pow_two_pow hodd (by simpa using congrArg Subtype.val hk)
+    exact eq_one_of_odd_of_pow hodd (by simpa using congrArg Subtype.val hk)
   have hC2 : IsPGroup 2 C := by
     rintro ⟨c, hc⟩
     obtain ⟨a, b, hcab, ha, hb, ⟨k, hk⟩, hbodd⟩ := exists_two_part_odd_part c

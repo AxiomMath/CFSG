@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Sporadic.Co1Patterson.GraphSuborbit
+import CFSG.Mathlib.Data.Set.Card
 
 public section
 
@@ -13,14 +14,6 @@ open Subgroup CFSG.Sporadic.Co1Schreier CFSG.Sporadic.Co1Block CFSG.Sporadic.Sma
   CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.Co1.Module CFSG.Monster.GMS
   CFSG.Sporadic.Co1Patterson.Native
 open CFSG.Blueprint (NativeSporadic.Co1)
-
-theorem ncard_filter_range (p : ℕ → Bool) (n : ℕ) :
-    {i | i < n ∧ p i = true}.ncard = ((List.range n).filter p).length := by
-  classical
-  have hset : {i | i < n ∧ p i = true} = ↑(((List.range n).filter p).toFinset) := by
-    ext i
-    simp
-  rw [hset, Set.ncard_coe_finset, List.toFinset_card_of_nodup ((List.nodup_range).filter _)]
 
 
 @[expose] noncomputable def gensElt (L : List ℕ) (l : ℕ) : NativeSporadic.Co1 := gElt (L.getD l 0)

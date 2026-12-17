@@ -5,6 +5,7 @@ import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThinPf20Cross6Model
 import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmEPf14Ae5Model
 import CFSG.ClassicalInvolution.SmallCases.UpgradeCoverClassical
 import CFSG.Monster.B.TwoA.Census.PermClasses
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -293,7 +294,7 @@ theorem exists_three_elt_moving (α : Finset (Fin 7)) (hα : α.card = 4) {ε : 
       refine Wr.ext (funext fun x => ?_) rfl
       show (a.vec (ρ.symm x) + a.vec x) + (a.vec (ρ.symm ((1 : Equiv.Perm (Fin 7)).symm x)) +
         a.vec ((1 : Equiv.Perm (Fin 7)).symm x)) = 0
-      exact zmod_two_add_self _
+      exact zmod2_add_self _
     rw [this, map_one]
 
 theorem eq_of_mkQ_eq_of_mem_aeSub {a b : Wr 7} (ha : a ∈ aeSub 7) (hb : b ∈ aeSub 7)

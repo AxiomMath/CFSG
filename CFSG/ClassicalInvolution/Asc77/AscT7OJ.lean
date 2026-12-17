@@ -54,7 +54,7 @@ theorem w_comm_La (A : SL(2, F)) : fr.La A * w = w * fr.La A :=
 
 include hwO hws in
 theorem w_comm_swap_La (A : SL(2, F)) : fr.swap.La A * w = w * fr.swap.La A :=
-  mul_comm_of_fix_span fr (fun _ hr => swap_La_fix_perp fr A hr)
+  mul_comm_of_fix_span fr (fun _ hr => Q3.TL4.O264.swap_La_of_mem_perp fr A hr)
     (fun _ hs => swap_La_mem_span fr A hs) hws (fun _ hr => map_mem_perp_of_fix fr hwO hws hr)
 
 end Commute

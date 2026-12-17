@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankFourTheoremC.InvariantTwo.KFacts.I294CrossFamTransfer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -77,7 +78,7 @@ theorem isMulCommutative_of_isPGroup_of_levi (hι : Function.Injective ι)
   refine isMulCommutative_of_isPGroup_of_not_dvd_index' hidx (fun Q hQ => ?_) hP
   let e : M ≃* ι.range := MonoidHom.ofInjective hι
   have h1 : IsPGroup p (Q.map e.symm.toMonoidHom) := hQ.map _
-  exact isMulCommutative_of_map_injective e.symm.toMonoidHom e.symm.injective (hM _ h1)
+  exact isMulCommutative_of_map e.symm.toMonoidHom e.symm.injective (hM _ h1)
 
 theorem le_pRank_centralizer_of_levi (hι : Function.Injective ι) (hidx : ¬ p ∣ ι.range.index)
     {c : ℕ} (hc : ∀ y₀ : M, y₀ ^ p = 1 →

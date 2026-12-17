@@ -3,6 +3,7 @@ module
 public import CFSG.Goldschmidt.Steps.G73Basic
 import CFSG.Walter.Bender1970.S4.Types
 import CFSG.Walter.Bender1970.S4.ComponentTools
+import CFSG.Shared.Walter.Bender1970.S3.Basic
 
 public section
 
@@ -113,7 +114,7 @@ theorem centralizer_le (h31 : S_G31) (h37 : S_G37) (h71 : S_G71) (hG : GoldSetti
   have hJQ₁ : J ≤ normalClosureIn H₁ A :=
     (le_normalClosureIn_self h31 hS hG.elem hJQ).trans (normalClosureIn_mono hJH₁)
   have hJO₁ := (le_centralizer_oddCoreOf_of_le h71 hG h8 ha₁.1 ha₁1 hH₁
-    (commutator_self_of_isComponentOf hJ) hJQ₁).2
+    (G55.commutator_self_eq_of_isComponentOf hJ) hJQ₁).2
   have hJH₁' := isComponentOf_of_le h37 hG ha ha1 hH ha₁.1 hH₁ hJ hJH₁ hJO₁
     fun hJ2 L hL => hch (hJL2 hJ2) a₁ ha₁.1 ha₁1 H₁ hH₁ L hL
   exact CFSG.Walter.isComponentOf_of_le hJH₁' hJC hCH₁
@@ -134,7 +135,7 @@ theorem G73_of (h31 : S_G31) (h37 : S_G37) (h71 : S_G71) : S_G73 := by
     have hKQ₀ : K ≤ normalClosureIn H₀ A :=
       (le_normalClosureIn_self h31 hS hG.elem hK).trans (normalClosureIn_mono hKH₀)
     have hKO₀ := (le_centralizer_oddCoreOf_of_le h71 hG h8 ha₀.1 ha₀1 hH₀
-      (commutator_self_of_isComponentOf hK) hKQ₀).2
+      (G55.commutator_self_eq_of_isComponentOf hK) hKQ₀).2
     have hKH₀' := isComponentOf_of_le h37 hG ha ha1 hH ha₀.1 hH₀ hKH hKH₀ hKO₀
       fun hK2 L hL => hch hK2 a₀ ha₀.1 ha₀1 H₀ hH₀ L hL
     have hK₀ : GorensteinWalter.IsComponentOf K (normalClosureIn H₀ A) :=

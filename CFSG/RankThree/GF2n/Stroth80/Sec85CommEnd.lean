@@ -42,7 +42,7 @@ theorem sec85_centralizer_le_Z0 (h34 : Stroth34Statement) (h51 : Stroth51Stateme
   have htM : t ∈ M := hc.LB_le_M ht
   have hZQ : Z ≤ Q := hc.Z_le_Q
   have hVQ : Vt M (LB M Q B) B Z t ≤ Q := hc.Vt_le_Q t
-  have hZV : Z ≤ Vt M (LB M Q B) B Z t := sec39_Z_le_Vt
+  have hZV : Z ≤ Vt M (LB M Q B) B Z t := aux_Z_le_Vt
   have hRM : Rt M (LB M Q B) t ≤ M := hc.Rt_le_M t
   have hNR : hc.CN t ≤ Rt M (LB M Q B) t := fun y hy => (Ctx.mem_CN.1 hy).1
   have hQZ0 : Q ≤ Z0 := hc.Q_le_centre ht hZ0
@@ -90,7 +90,7 @@ theorem sec85_centralizer_le_Z0 (h34 : Stroth34Statement) (h51 : Stroth51Stateme
   set Tt : M₀.E ≃ₗ[K] M₀.E := φ tH with hTt
   have hTtπ : ∀ y ∈ Q, M₀.π (t * y * t⁻¹) = Tt (M₀.π y) := fun y hy => hφπ tH y hy
   have hTtB : ∀ e f, M₀.B (Tt e) (Tt f) = M₀.B e f := fun e f =>
-    quadModel_B_iso M₀ Tt (hφQ tH) e f
+    Smith81.LinFour.B_eq_of_Qf_eq M₀ Tt (hφQ tH) e f
   set ψ : M₀.E →ₗ[K] M₀.E := (Tt : M₀.E →ₗ[K] M₀.E) - 1 with hψ
   have hψapp : ∀ e, ψ e = Tt e - e := fun e => by simp [hψ]
   have hTt2 : ∀ e, Tt (Tt e) = e := by
@@ -217,7 +217,7 @@ theorem sec85_centralizer_le_Z0 (h34 : Stroth34Statement) (h51 : Stroth51Stateme
     (Sec8V1 M Q Z B t r) rfl rfl rfl rfl rfl rfl
   have hV₁W₁ : Sec8V1 M Q Z B t r ≤ Sec8W1 M Q Z B t r := h53c.1.trans h53c.2.1
   have hBV : B ≤ Vt M (LB M Q B) B Z t := by
-    have h1 := sec39_conjB_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z) (t := t) M.one_mem
+    have h1 := aux_le_Vt (M := M) (L := LB M Q B) (B := B) (Z := Z) (t := t) M.one_mem
       (by rw [conjSubgroup_one]; exact ht)
     rwa [conjSubgroup_one] at h1
   have hAAW1 : A ≤ AW1 := fun e he =>
@@ -235,7 +235,7 @@ theorem sec85_centralizer_le_Z0 (h34 : Stroth34Statement) (h51 : Stroth51Stateme
     set T : M₀.E ≃ₗ[K] M₀.E := φ wH with hT
     have hTπ : ∀ y ∈ Q, M₀.π (w' * y * w'⁻¹) = T (M₀.π y) := fun y hy => hφπ wH y hy
     have hTB : ∀ e f, M₀.B (T e) (T f) = M₀.B e f := fun e f =>
-      quadModel_B_iso M₀ T (hφQ wH) e f
+      Smith81.LinFour.B_eq_of_Qf_eq M₀ T (hφQ wH) e f
     set ν : M₀.E →ₗ[K] M₀.E := (T : M₀.E →ₗ[K] M₀.E) - 1 with hν
     have hνapp : ∀ e, ν e = T e - e := fun e => by simp [hν]
     have hνcomm : ∀ ρ (hρ : ρ ∈ Rt M (LB M Q B) t) e,
@@ -272,7 +272,7 @@ theorem sec85_centralizer_le_Z0 (h34 : Stroth34Statement) (h51 : Stroth51Stateme
           ((hAW1mem _).mpr (Submodule.mem_inf.mp hu.2).2)
       have hSinv : ∀ ρ ∈ Rt M (LB M Q B) t, conjSubgroup ρ S = S := by
         intro ρ hρ
-        refine conjSubgroup_eq_self_iff.mpr (Subgroup.mem_normalizer_fintype fun u hu => ?_)
+        refine LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (Subgroup.mem_normalizer_fintype fun u hu => ?_)
         refine ⟨hQn ρ (hRM hρ) u hu.1, ?_⟩
         obtain ⟨hk, hw⟩ := Submodule.mem_inf.mp hu.2
         show M₀.π (ρ * u * ρ⁻¹) ∈ (LinearMap.ker ν ⊓ AW1 : Submodule K M₀.E)

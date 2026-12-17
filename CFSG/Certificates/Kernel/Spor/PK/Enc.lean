@@ -158,3 +158,30 @@ theorem fd_add_mul {w x v i j : Nat} (hv : v < 2 ^ w) (hx : fd w x i = 0) :
 end CFSG.KS.PK
 
 end
+
+namespace CFSG.SmithE.K
+open CFSG.KS.PK
+set_option exponentiation.threshold 1000
+
+public theorem fd_zero (w j : Nat) : fd w 0 j = 0 := by
+  unfold fd
+  rw [Nat.zero_div, Nat.zero_mod]
+
+end CFSG.SmithE.K
+
+namespace CFSG.KS.PK
+
+public theorem enc_zero_fun (w len : Nat) : enc w (fun _ => 0) len = 0 := by
+  induction len with
+  | zero => rfl
+  | succ len ih => rw [enc_succ, ih, Nat.zero_mul]
+
+end CFSG.KS.PK
+
+namespace CFSG.KS.PK
+
+public theorem inv_fd_or (w a b j : Nat) : fd w (a ||| b) j = fd w a j ||| fd w b j := by
+  unfold fd
+  rw [Nat.or_div_two_pow, Nat.or_mod_two_pow]
+
+end CFSG.KS.PK

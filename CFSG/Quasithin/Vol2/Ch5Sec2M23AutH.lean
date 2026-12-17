@@ -2,6 +2,7 @@ module
 
 public import Certificates.Certificate7108
 public import CFSG.Certificates.Kernel.LocalQTPermSound
+import CFSG.Init.Core
 
 public section
 
@@ -52,7 +53,7 @@ theorem a7Count56_eq :
     intro σ
     have e5 : img (code σ) 5 = ((σ 5 : Fin 7) : ℕ) := img_code h7 σ 5
     have e6 : img (code σ) 6 = ((σ 6 : Fin 7) : ℕ) := img_code h7 σ 6
-    rw [andB_iff, andB_iff, even_code h7, beq_iff, beq_iff, e5, e6]
+    rw [andB_iff, andB_iff, even_code h7, beq_eq_true, beq_eq_true, e5, e6]
     exact ⟨fun ⟨a, b, c⟩ => ⟨a, congrArg Fin.val b, congrArg Fin.val c⟩,
       fun ⟨a, b, c⟩ => ⟨a, Fin.ext b, Fin.ext c⟩⟩
   rw [hc] at h

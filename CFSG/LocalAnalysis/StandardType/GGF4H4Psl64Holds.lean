@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrBalance
 public import CFSG.LocalAnalysis.StandardType.GGF4H4Psl64Card
 public import CFSG.LocalAnalysis.StandardType.GGF4H4Psl64Proj
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -65,7 +66,7 @@ theorem ggF4H4Psl64_of_balance
   have hI : GGThmIHyp p B x L := hres.1.1.1.1
   have hDJ : LargeEvenStdSub p B x L D J := hres.1.1.1.2.2
   have h5 : 5 ∣ 2 ^ f - 1 := hp5 ▸ hpf
-  have h4dvd : 4 ∣ f := ggF4H4Psl64_four_dvd h5
+  have h4dvd : 4 ∣ f := four_dvd_of_five_dvd_two_pow_sub_one h5
   obtain ⟨hJlab, hJcenter⟩ := hJblk.1 hpf hLlab
   have hJcenter3 : Nat.card (Subgroup.center J) = 3 :=
     hJcenter.trans (ggF4H4Psl64_gcd_three h4dvd)

@@ -65,14 +65,6 @@ variable {V : Type} (O : Ops Nat V)
 
 @[expose] noncomputable def runS (prog : List Op) (R : List Nat) : List Nat := prog.foldl (stepS O) R
 
-theorem forceB_eqS (y : Nat) (k : Nat → Bool) : forceB y k = k y := by cases y <;> rfl
-
-theorem forceL_eqS : ∀ (xs : List Nat) (k : List Nat → Bool), forceL xs k = k xs
-  | [], _ => rfl
-  | x :: xs, k => by
-    show forceB x (fun x' => forceL xs fun l => k (x' :: l)) = k (x :: xs)
-    rw [forceB_eqS, forceL_eqS]
-
 theorem runN_eqS : ∀ (prog : List Op) (R : List Nat) (k : List Nat → Bool),
     runN O prog R k = k (runS O prog R)
   | [], _, _ => rfl
@@ -81,10 +73,10 @@ theorem runN_eqS : ∀ (prog : List Op) (R : List Nat) (k : List Nat → Bool),
     cases op with
     | mul i j t =>
       show forceB _ (fun a => forceL _ _) = _
-      rw [forceB_eqS, forceL_eqS, runN_eqS]; rfl
+      rw [J3Rec.forceB_eq, CertificateChecks.KernelCensus.W4Ly.lyForceL_eq, runN_eqS]; rfl
     | pow e i t =>
       show forceB _ (fun a => forceL _ _) = _
-      rw [forceB_eqS, forceL_eqS, runN_eqS]; rfl
+      rw [J3Rec.forceB_eq, CertificateChecks.KernelCensus.W4Ly.lyForceL_eq, runN_eqS]; rfl
 
 @[expose] noncomputable def segOK (seg : List Op) (S S' : List Nat) : Bool :=
   runN O seg S fun R => listEqN R S'

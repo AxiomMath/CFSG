@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Background.E2SeventeenSolv
 public import CFSG.Quasithin.Vol2.Ch3E213MKer
 public import CFSG.LocalAnalysis.QuasithinUnique.CharTwoInheritance
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -19,7 +23,7 @@ variable {G : Type*} [Group G] [Finite G] {H T V U : Subgroup G} {x z : G}
 omit [Finite G] in
 theorem zpowers_x_le_normalizer (d : DihedralPair H T V U x z) :
     Subgroup.zpowers x ≤ Subgroup.normalizer (Subgroup.zpowers z : Set G) := by
-  refine Subgroup.zpowers_le.2 (B6.mem_normalizer_of_forall_mem (fun c hc => ?_) (fun c hc => ?_))
+  refine Subgroup.zpowers_le.2 (r5e_mem_normalizer_of_conj (fun c hc => ?_) (fun c hc => ?_))
   · rw [conj_eq_inv_of_mem_zpowers d.xz hc]
     exact (Subgroup.zpowers z).inv_mem hc
   · have hxi : x⁻¹ = x := inv_eq_of_mul_eq_one_right d.x2
@@ -80,7 +84,7 @@ theorem pCoreOf_dpI_le (d : DihedralPair H T V U x z) : pCoreOf 2 (dpI V z) ≤ 
     rcases Int.emod_two_eq_zero_or_one k with h | h
     · rw [h, zpow_zero, mul_one] at hsO ⊢
       obtain ⟨k', hk'⟩ := exists_pow_two_pow_eq_one hO2 hsO
-      exact eq_one_of_odd_orderOf_of_pow_two_pow hcodd hk'
+      exact eq_one_of_odd_of_pow hcodd hk'
     · exfalso
       rw [h, zpow_one] at hsO
       obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hc
@@ -101,7 +105,7 @@ theorem pCoreOf_dpI_le (d : DihedralPair H T V U x z) : pCoreOf 2 (dpI V z) ≤ 
       rw [e2] at h2
       obtain ⟨k', hk'⟩ := exists_pow_two_pow_eq_one hO2 h2
       have hodd2 : Odd (orderOf (z ^ 2)) := Odd.of_dvd_nat d.zodd (orderOf_pow_dvd 2)
-      have hz2 : z ^ 2 = 1 := eq_one_of_odd_orderOf_of_pow_two_pow hodd2 hk'
+      have hz2 : z ^ 2 = 1 := eq_one_of_odd_of_pow hodd2 hk'
       have hdvd : orderOf z ∣ 2 := orderOf_dvd_of_pow_eq_one hz2
       have h1' : orderOf z = 1 := by
         rcases (Nat.dvd_prime Nat.prime_two).1 hdvd with h | h
@@ -186,7 +190,7 @@ theorem orderOf_eq_three_of_odd (d : DihedralPair H T V U x z) (hV16 : Nat.card 
         _ = z ^ 3 ^ (k - 1) * p := by group
     have hmemP := d.inf_centralizer_dpP_le ⟨hz0I, hC⟩
     obtain ⟨n, hn⟩ := exists_pow_two_pow_eq_one (d.T2.to_le (d.PR.trans d.RT)) hmemP
-    have h1' := eq_one_of_odd_orderOf_of_pow_two_pow
+    have h1' := eq_one_of_odd_of_pow
       (by rw [hz0ord]; decide : Odd (orderOf (z ^ 3 ^ (k - 1)))) hn
     rw [h1', orderOf_one] at hz0ord
     exact absurd hz0ord (by norm_num)
@@ -206,7 +210,7 @@ theorem orderOf_eq_three_of_odd (d : DihedralPair H T V U x z) (hV16 : Nat.card 
     refine (Dvd.dvd.trans ?_ hm'dvd)
     rw [Nat.sub_add_cancel (by omega)]
     exact (pow_dvd_pow 3 hk2 : 3 ^ 2 ∣ 3 ^ k)
-  have h6 := Ch3E213M.six_dvd_of_nine_dvd_two_pow_sub_one h9
+  have h6 := six_dvd_of_nine_dvd_two_pow_sub_one h9
   have hm6 : 6 ≤ m' := Nat.le_of_dvd hm'0 h6
   have : 2 ^ 6 * 2 ≤ 2 ^ m' * 2 := Nat.mul_le_mul_right 2 (Nat.pow_le_pow_right (by norm_num) hm6)
   have h5 : 2 ^ 6 * 2 ≤ 2 ^ 5 := this.trans hm'Z

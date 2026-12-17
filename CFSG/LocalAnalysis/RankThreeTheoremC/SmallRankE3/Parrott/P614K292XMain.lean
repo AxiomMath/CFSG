@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614K292XSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Mathlib.Data.Fintype.Card
 
 public section
 
@@ -77,7 +79,7 @@ theorem le_normalizer_threeFrameIn (M : LModel L π p f K ν) (hν : Function.In
   rw [hplane]
   refine sup_le ?_ ?_
   · rw [Subgroup.zpowers_le]
-    refine mem_normalizer_of_conj_mem fun k hk => ?_
+    refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun k hk => ?_
     obtain ⟨t, ht, rfl⟩ := mem_threeFrameIn.1 hk
     rw [hlift.act t (M.conjBy hlift.mem t) (M.coe_conjBy hlift.mem t),
       coe_mem_threeFrameIn_iff hν, M.coe_conjBy]

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.MS93.S4A43Stmt
 public import CFSG.Quasithin.MS93.S4A42i
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,12 +16,6 @@ open scoped commutatorElement
 section TwoGroup
 
 variable {F : Type} [Field F] [Finite F] [CharP F 2]
-
-theorem finrank_commN_le_two {S : Subgroup (SL3 F)} (hS : IsPGroup 2 S) :
-    Module.finrank F (commN S) ≤ 2 := by
-  obtain ⟨x, hx⟩ := exists_conj_le_sStar hS
-  rw [← finrank_commN_map_conj x S, ← finrank_ln01 (F := F)]
-  exact Submodule.finrank_mono (commN_le_ln01_of_le_sStar hx)
 
 theorem card_commN_le_sq {S : Subgroup (SL3 F)} (hS : IsPGroup 2 S) :
     Nat.card ↥(commN S) ≤ Nat.card F ^ 2 := by
@@ -69,7 +64,7 @@ theorem commutator_vv_ltil_le_of {α β : Vtx (puAmalgam h.le)} (hα : IsMVtx _ 
           (Subgroup.inv_mem _ (ha' v hv)) }
   have hKs : K ≤ stab (puAmalgam h.le) α := fun g hg => hg.1
   have hKn : stab (puAmalgam h.le) α ≤ Subgroup.normalizer (K : Set (puAmalgam h.le).Universal) := by
-    refine le_normalizer_of_map_conj_le fun s hs => ?_
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun s hs => ?_
     rintro _ ⟨k, ⟨hk, hk'⟩, rfl⟩
     refine ⟨?_, fun v hv => ?_⟩
     · exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hs hk) (Subgroup.inv_mem _ hs)
@@ -98,7 +93,7 @@ theorem commutator_vv_ltil_le_of {α β : Vtx (puAmalgam h.le)} (hα : IsMVtx _ 
         Subgroup.normalizer (Qv (puAmalgam h.le) α : Set (puAmalgam h.le).Universal) :=
       stab_le_normalizer_qv _ α
     have h3 : ⁅⁅Ltil h.le L α, Ltil h.le L α⁆, K⁆ ≤ Qv _ α := by
-      refine three_subgroups_le (hLs.trans hQn) (hLs.trans hQn) (hKs.trans hQn) ?_ ?_
+      refine covtwoc_three_subgroups_le (hLs.trans hQn) (hLs.trans hQn) (hKs.trans hQn) ?_ ?_
       · rw [Subgroup.commutator_comm (Ltil h.le L α) K]
         exact hc.trans hO
       · exact hc.trans hO
@@ -237,7 +232,7 @@ theorem concl431_i_ii (hC : CentHyp (puAmalgam h.le)) {F : Type} [Field F] [Fint
     isSL3Full_iff_exists_via.mpr ⟨F, inferInstance, inferInstance, φ, hφ⟩
   obtain ⟨n, hn⟩ := hφ.1
   have hFn : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hn]
-  have : CharP F 2 := FFC.charP_two_of_card_pow hFn
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hFn
   have hq : 2 ≤ Nat.card F := Finite.one_lt_card
   have hc' := ms22_iii _ h20 hb0 hC hc
   have hα := hc.1
@@ -324,7 +319,7 @@ theorem concl431_i_ii (hC : CentHyp (puAmalgam h.le)) {F : Type} [Field F] [Fint
     have hUQ : Usup (puAmalgam h.le) α' (geo (puAmalgam h.le) α' α 1) ≤
         Qv _ (geo (puAmalgam h.le) α' α 1) := by
       rw [Usup, zv_of_isMVtx _ hα']
-      exact commutator_le_of_le ((zm_le_qv_self _ hα' hb0).trans (qv_le_qv _ h20 hα' hα'β'))
+      exact commutator_le_M ((zm_le_qv_self _ hα' hb0).trans (qv_le_qv _ h20 hα' hα'β'))
         le_rfl
     exact Finite.of_injective _ (Subgroup.inclusion_injective hUQ)
   refine ⟨Subgroup.eq_of_le_of_card_ge hR0U (hUcard.trans hR0q.ge), hR0q, ?_⟩

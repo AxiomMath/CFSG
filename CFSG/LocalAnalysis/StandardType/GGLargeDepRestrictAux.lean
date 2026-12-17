@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGLargeFixDefs
 import CFSG.LocalAnalysis.StandardType.GGSecFiveRMModuleConnected
 import CFSG.LocalAnalysis.StandardType.GGSecFiveRMModuleAdj
 import CFSG.LocalAnalysis.StandardType.GGDepARefl
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -12,13 +13,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
-
-lemma l04fD2_pair_diag {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] {h : Fin (N - 1) → V} {α : Fin (N - 1) → Module.Dual (ZMod p) V}
-    {r : Fin (N - 1) → (V ≃ₗ[ZMod p] V)} {T : Type} {s : T → (V ≃ₗ[ZMod p] V)} {x : V}
-    (C : GGLargeDepCase p N h α r s x) (i : Fin (N - 1)) : α i (h i) = 2 := by
-  rw [C.lin.pair i i]
-  simp [CartanMatrix.A]
 
 lemma l04fD2_mem_T_r {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {T : Type} {r : Fin (N - 1) → (V ≃ₗ[ZMod p] V)}
@@ -67,15 +61,6 @@ lemma l04fD2_ssymm {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
   have h4 : s k v = (s k).symm v := by simpa using h3
   exact h4.symm
 
-lemma l04fD2_mem_fix {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] (A : Set (V ≃ₗ[ZMod p] V)) (v : V) :
-    v ∈ ggLinFix A ↔ ∀ a ∈ A, a v = v := Iff.rfl
-
-lemma l04fD2_restrict_apply {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
-    [Module (ZMod p) V] (T : Submodule (ZMod p) V) (g : ↥(ggLinStab T)) (v : ↥T) :
-    (((ggLinRestrictHom T g) v : ↥T) : V) = (g : V ≃ₗ[ZMod p] V) (v : V) := by
-  simp [ggLinRestrictHom]
-
 lemma l04fD2_finite {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {h : Fin (N - 1) → V} {α : Fin (N - 1) → Module.Dual (ZMod p) V}
     {r : Fin (N - 1) → (V ≃ₗ[ZMod p] V)} {T : Type} {s : T → (V ≃ₗ[ZMod p] V)} {x : V}
@@ -87,7 +72,7 @@ lemma l04fD2_h_mem_T {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {h : Fin (N - 1) → V} {α : Fin (N - 1) → Module.Dual (ZMod p) V}
     {r : Fin (N - 1) → (V ≃ₗ[ZMod p] V)} {T : Type} {s : T → (V ≃ₗ[ZMod p] V)} {x : V}
     (C : GGLargeDepCase p N h α r s x) (i : Fin (N - 1)) : h i ∈ ggFixLineT r s := by
-  have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero C.lin.p_ne_two
+  have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two C.lin.p_ne_two
   have hc2 : (-(2 : ZMod p)⁻¹) * 2 = -1 := by
     rw [neg_mul, inv_mul_cancel₀ h2]
   have heq : h i = (-(2 : ZMod p)⁻¹) • (r i (h i) - h i) := by
@@ -199,19 +184,19 @@ lemma l04fD2_fix_A {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
   · intro v hv
     rw [Submodule.mem_bot]
     have hvs : v ∈ ggLinFix (Set.range s) := by
-      rw [l04fD2_mem_fix]
+      rw [l6f2_mem_fix]
       intro a ha
-      exact (l04fD2_mem_fix _ v).mp hv a (Set.mem_union_right _ ha)
+      exact (l6f2_mem_fix _ v).mp hv a (Set.mem_union_right _ ha)
     rw [C.lin.fix_s] at hvs
     obtain ⟨c, rfl⟩ := Submodule.mem_span_singleton.mp hvs
     rcases eq_or_ne c 0 with hc | hc
     · simp [hc]
     · have hx : x ∈ ggLinFix (Set.range r) := by
-        rw [l04fD2_mem_fix]
+        rw [l6f2_mem_fix]
         intro a ha
         obtain ⟨i, rfl⟩ := ha
         have hv' : r i (c • x) = c • x :=
-          (l04fD2_mem_fix _ _).mp hv (r i) (Set.mem_union_left _ (Set.mem_range_self i))
+          (l6f2_mem_fix _ _).mp hv (r i) (Set.mem_union_left _ (Set.mem_range_self i))
         have h1 : c • r i x = c • x := by rw [← map_smul, hv']
         have h2 := congrArg (fun y => c⁻¹ • y) h1
         rw [smul_smul, smul_smul, inv_mul_cancel₀ hc, one_smul, one_smul] at h2
@@ -229,7 +214,7 @@ lemma l04fD2_move_eq_span {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Type}
   have hβ0 : β ≠ 0 := by
     intro hzero
     rw [hzero] at hβc
-    exact (zmod_two_ne_zero hp2) hβc.symm
+    exact (two_ne_zero_of_ne_two hp2) hβc.symm
   have hL : a.toLinearMap - LinearMap.id = (-β).smulRight c := by
     ext v
     change a v - v = (-β) v • c
@@ -237,23 +222,6 @@ lemma l04fD2_move_eq_span {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Type}
     simp only [LinearMap.neg_apply, neg_smul]
     abel
   rw [ggLinMove, hL, LinearMap.range_smulRight_apply (neg_ne_zero.mpr hβ0)]
-
-lemma l04fD2_restrict_refl {p : ℕ} [Fact p.Prime] (hp2 : p ≠ 2) {V : Type}
-    [AddCommGroup V] [Module (ZMod p) V] (T : Submodule (ZMod p) V) (g : ↥(ggLinStab T))
-    {c : V} (hcT : c ∈ T) {β : Module.Dual (ZMod p) V} (hβc : β c = 2)
-    (hform : ∀ v, (g : V ≃ₗ[ZMod p] V) v = v - β v • c) :
-    GGLinRefl (ggLinRestrictHom T g) := by
-  have hform_t : ∀ w : ↥T, ggLinRestrictHom T g w =
-      w - (β.comp T.subtype) w • (⟨c, hcT⟩ : ↥T) := by
-    intro w
-    apply Subtype.ext
-    show ((ggLinRestrictHom T g w : ↥T) : V) = (w : V) - (β.comp T.subtype w) • c
-    rw [l04fD2_restrict_apply, hform]
-    simp [LinearMap.comp_apply, Submodule.subtype_apply]
-  have hβ'c' : (β.comp T.subtype) (⟨c, hcT⟩ : ↥T) = 2 := by
-    simp [LinearMap.comp_apply, Submodule.subtype_apply, hβc]
-  exact (ggDepA_linRefl_iff hp2 (ggLinRestrictHom T g)).mpr
-    ⟨⟨c, hcT⟩, β.comp T.subtype, hβ'c', hform_t⟩
 
 lemma l04fD2_span_h_finrank {p N : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup V]
     [Module (ZMod p) V] {h : Fin (N - 1) → V} {α : Fin (N - 1) → Module.Dual (ZMod p) V}

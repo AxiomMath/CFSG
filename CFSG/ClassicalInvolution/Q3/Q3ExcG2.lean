@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3ExcAdj
 public import CFSG.ClassicalInvolution.Q3.Q3ExcAmalgam
 public import CFSG.LieType.HighestRoot.CentG2Main
 public import CFSG.ClassicalInvolution.Q3.Q3PlanTags
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -24,8 +26,8 @@ theorem exc3_exists_conj_rootGroup_of_member_G2
           rootGroup (rootOperatorFamily .G2) (GaloisField 3 1) (-γ)).map
           (MulAut.conj g⁻¹).toMonoidHom := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hK3 := exc3_natCard_galoisField_three
-  have hK : ringChar (GaloisField 3 1) ≠ 2 := ringChar_ne_two_of_card_eq_three hK3
+  have hK3 := Q3Z.natCard_galoisField_three
+  have hK : ringChar (GaloisField 3 1) ≠ 2 := PhilipHall.Frame.Model1520Aux.ringChar_ne_two_of_card_eq_three hK3
   have : Finite (ModGL .G2 (GaloisField 3 1)) := finite_modGL
   obtain ⟨g, hg⟩ := isConj_iff.mp (g2_isConj_g2z hK h.orderOf_eq_two)
   set a := signTuple .G2 (GaloisField 3 1) g2l with ha_def
@@ -40,7 +42,7 @@ theorem exc3_exists_conj_rootGroup_of_member_G2
   have hXC := toralCentralizer_le_adjointGroup (K := GaloisField 3 1) (τ := .G2) a
   have hL'C : conjSub g L ≤ Subgroup.centralizer
       ({g * z * g⁻¹} : Set ↥(adjointGroup .G2 (GaloisField 3 1))) :=
-    isSubnormal_le hL'.subnormal
+    IsSubnormal.le hL'.subnormal
   obtain ⟨e⟩ := hL'.nonempty_equiv_sl2 hO'
   let eL : SL(2, ZMod 3) ≃* ↥((conjSub g L).map (adjointGroup .G2 (GaloisField 3 1)).subtype) :=
     e.symm.trans ((conjSub g L).equivMapOfInjective (adjointGroup .G2 (GaloisField 3 1)).subtype
@@ -52,7 +54,7 @@ theorem exc3_exists_conj_rootGroup_of_member_G2
     exact Subgroup.mem_subgroupOf.1 this
   have hsubX : IsSubnormal ((conjSub g L).map (adjointGroup .G2 (GaloisField 3 1)).subtype)
       (toralCentralizer .G2 (GaloisField 3 1) a) := by
-    have h1 := CFSG.ComponentClassification.Components.chain_map
+    have h1 := LocalAnalysis.GLTheoremA.I142N.isSubnormal_map
       (adjointGroup .G2 (GaloisField 3 1)).subtype hL'.subnormal
     rwa [hCz, Subgroup.map_subgroupOf_eq_of_le hXC] at h1
   set J := rootSubgroup .G2 (GaloisField 3 1) g2e0 ⊔
@@ -70,7 +72,7 @@ theorem exc3_exists_conj_rootGroup_of_member_G2
     exact le_rootSpan_of_closure_eq_top hK3 hK ha hLX hgen
   have hsubS : IsSubnormal ((conjSub g L).map (adjointGroup .G2 (GaloisField 3 1)).subtype)
       (J ⊔ L₀) := by
-    have h1 := isSubnormal_inf hsubX (J ⊔ L₀)
+    have h1 := IsSubnormal.inf hsubX (J ⊔ L₀)
     rwa [inf_eq_left.mpr hLS, inf_eq_right.mpr (hS ▸ hSX)] at h1
   obtain ⟨-, ⟨eJ⟩, -, -⟩ := odd_arbitrary_root_pair_SL2_p_components .G2 (GaloisField 3 1) hK
     (isRoot_single .G2 g2l)

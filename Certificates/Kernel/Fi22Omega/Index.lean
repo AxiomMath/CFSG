@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.Fi22Omega.Roots
 public import CFSG.Certificates.Kernel.Fi22Omega.Count
 public import CFSG.Certificates.SuborbitCoatom
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -34,7 +35,7 @@ theorem nodeSet_root {b : Nat} (hb : b < 4) :
 
 theorem hGrp_le_P :
     hGrp ≤ fi22P :=
-  hGrp_le.trans i242Y_le_P
+  hGrp_le.trans CFSG.Monster.B.Fischer.i242Y_le_fi22P
 
 theorem node_mem
     {i : Nat} (hi : i < 61776) :
@@ -96,13 +97,13 @@ theorem card_le :
     rw [Subgroup.mem_subgroupOf] at hx
     rw [MulAction.mem_stabilizer_iff, Subgroup.smul_def]
     exact MulAction.mem_stabilizer_iff.1 (i242Y_le_stab hx)
-  have h := card_mul_le_of_cosets hDM cosP (fun j => by
+  have h := CFSG.mul_card_le_of_cosets hDM cosP (fun j => by
       rw [MulAction.mem_stabilizer_iff, Subgroup.smul_def]
       exact cosW_fix j.2)
     (fun i j hij => by
       rw [Subgroup.mem_subgroupOf, Subgroup.coe_mul, Subgroup.coe_inv] at hij
       exact Fin.ext (cosW_inj i.2 j.2 hij))
-  rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe i242Y_le_P).toEquiv] at h
+  rwa [Nat.card_congr (Subgroup.subgroupOfEquivOfLe CFSG.Monster.B.Fischer.i242Y_le_fi22P).toEquiv] at h
 
 theorem nodeSet_inj {i j : Nat} (hi : i < 61776) (hj : j < 61776) (e : nodeSet i = nodeSet j) :
     i = j :=
@@ -158,55 +159,6 @@ theorem blockSets_zero :
     (by rw [blockSets_ncard (by decide)]; decide)
   rw [hy, ← hfwd z hz]
   exact hz
-
-theorem isCoatom_M0 :
-    IsCoatom (MulAction.stabilizer fi22P (ptSet 3510 fi22OmegaU0)) := by
-  have horb := orbit_index.1
-  have hsz : ∀ c : Fin 4, (blockSets c).ncard = ![1, 37800, 22400, 1575] c := by
-    intro c
-    rw [blockSets_ncard c.2]
-    fin_cases c <;> rfl
-  refine isCoatom_stabilizer_of_suborbits (G := fi22P) (ptSet 3510 fi22OmegaU0)
-    (hGrp.subgroupOf fi22P) ?_ (k := 3) (fun c : Fin 4 => blockSets c) blockSets_zero ?_ ?_ ?_ ?_
-    ?_ ?_
-  · intro h hh
-    rw [Subgroup.mem_subgroupOf] at hh
-    rw [MulAction.mem_stabilizer_iff, Subgroup.smul_def]
-    exact hGrp_fix hh
-  · intro c
-    rw [horb]
-    rintro _ ⟨i, ⟨hi, -⟩, rfl⟩
-    exact ⟨i, hi, rfl⟩
-  · intro y hy
-    rw [horb] at hy
-    obtain ⟨i, hi, rfl⟩ := hy
-    exact ⟨⟨_, nodes_blk hi⟩, i, ⟨hi, rfl⟩, rfl⟩
-  · intro c d hcd
-    rw [Set.disjoint_left]
-    rintro _ ⟨i, ⟨hi, hc⟩, rfl⟩ ⟨j, ⟨hj, hd⟩, e⟩
-    have := nodeSet_inj hj hi e
-    subst this
-    exact hcd (Fin.ext (hc.symm.trans hd))
-  · intro c y hy z hz
-    obtain ⟨i, ⟨hi, hc⟩, rfl⟩ := hy
-    obtain ⟨j, ⟨hj, hd⟩, rfl⟩ := hz
-    obtain ⟨a, ha, ea⟩ := nodeSet_eq_root hi
-    obtain ⟨b, hb, eb⟩ := nodeSet_eq_root hj
-    rw [hc] at ea
-    rw [hd] at eb
-    refine ⟨⟨b * a⁻¹, hGrp_le_P (hGrp.mul_mem hb (hGrp.inv_mem ha))⟩, ?_, ?_⟩
-    · rw [Subgroup.mem_subgroupOf]
-      exact hGrp.mul_mem hb (hGrp.inv_mem ha)
-    · rw [Subgroup.smul_def]
-      change (b * a⁻¹) • nodeSet i = nodeSet j
-      rw [ea, eb, smul_smul, inv_mul_cancel_right]
-  · intro T h0 hdvd
-    simp only [hsz] at hdvd
-    revert T
-    decide
-  · refine ⟨1, by decide, ?_⟩
-    rw [← Set.ncard_pos (Set.toFinite _), hsz]
-    decide
 
 end CertificateChecks.KernelFi22Omega
 

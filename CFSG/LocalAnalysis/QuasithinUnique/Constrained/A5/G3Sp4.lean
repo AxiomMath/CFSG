@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.G3L3
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListSp4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -392,7 +393,7 @@ theorem not_isDelta5_perfectCore_of_projSp4 [CharP K 2] {f : ℕ} (hf : Nat.card
       (fun j : Fin 2 => (Q2 K j).map (proj 2 K)) := symplectic_two_residualOvergroupsAt hK
   obtain ⟨P, hP⟩ := exists_sylow_projUnipotent (K := K) 2 (r := 2) (by norm_num)
   have hU : CFSG.QuasithinUnique.IsSylowTwoOf (projUnipotent 2 K) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    hP ▸ Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hinj : ∀ j : Fin 2, ∀ x ∈ perfectCore (Q2 K j), ∀ y ∈ perfectCore (Q2 K j),
       proj 2 K x = proj 2 K y → x = y := fun j x _ y _ h => proj_injective_charTwo h
@@ -411,6 +412,6 @@ theorem not_isDelta5_perfectCore_sp4 {G : Type} [Group G] [Finite G] (L P : Subg
   have : CharP K 2 := finite_field_prime_power_characteristic Nat.prime_two (by omega) hcard
   exact not_isDelta5_perfectCore_of_equiv e
     (not_isDelta5_perfectCore_of_projSp4 hcard hf (isParabolic2_top_map_equiv e hpa)
-      (map_ne_top_of_equiv e hna))
+      (map_ne_top_equiv e hna))
 
 end CFSG.QuasithinUnique.A5.G3

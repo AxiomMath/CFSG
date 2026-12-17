@@ -4,6 +4,7 @@ public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.RingTheory.Polynomial.Cyclotomic.Basic
 public import Mathlib.LinearAlgebra.Eigenspace.Basic
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec12S8ModTora
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 
 public section
 

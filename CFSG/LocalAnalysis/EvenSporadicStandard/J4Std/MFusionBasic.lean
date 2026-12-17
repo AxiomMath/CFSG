@@ -10,19 +10,8 @@ open Subgroup CFSG.EvenSporadicStandard.J4Std
 
 variable {G : Type} [Group G]
 
-theorem mem_conjSub_iff {g x : G} {A : Subgroup G} : x ∈ conjSub g A ↔ g⁻¹ * x * g ∈ A := by
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    show g⁻¹ * (g * a * g⁻¹) * g ∈ A
-    rwa [show g⁻¹ * (g * a * g⁻¹) * g = a by group]
-  · intro h
-    exact ⟨g⁻¹ * x * g, h, by show g * (g⁻¹ * x * g) * g⁻¹ = x; group⟩
-
 theorem conj_mem_conjSub {g a : G} {A : Subgroup G} (ha : a ∈ A) : g * a * g⁻¹ ∈ conjSub g A :=
-  mem_conjSub_iff.2 (by rwa [show g⁻¹ * (g * a * g⁻¹) * g = a by group])
-
-theorem card_conjSub (g : G) (A : Subgroup G) : Nat.card (conjSub g A) = Nat.card A :=
-  Subgroup.card_map_of_injective (MulAut.conj g).injective
+  mem_conjSub.2 (by rwa [show g⁻¹ * (g * a * g⁻¹) * g = a by group])
 
 theorem conj_inv_mem_of_involution {t : G} (ht : t * t = 1) {B : Subgroup G}
     (hn : ∀ b ∈ B, t * b * t⁻¹ ∈ B) {b : G} (hb : b ∈ B) : t⁻¹ * b * t ∈ B := by

@@ -2,6 +2,7 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.AChief.Simple
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.SemisimpleFactors
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -13,21 +14,6 @@ open CFSG.SignalizerFunctorTheorem.McBride.Nonsolv
 namespace CFSG.SignalizerFunctorTheorem.McBride.Near.Lemma27
 
 variable {Γ : Type*} [Group Γ]
-
-theorem eq_bot_or_eq_of_conj_mem {J N : Subgroup Γ} (hJ : IsSimpleGroup J) (hNJ : N ≤ J)
-    (hN : ∀ u ∈ N, ∀ j ∈ J, j * u * j⁻¹ ∈ N) : N = ⊥ ∨ N = J := by
-  have hnorm : (N.subgroupOf J).Normal :=
-    (Subgroup.normal_subgroupOf_iff hNJ).mpr fun p j hp hj => hN p hp j hj
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.subgroupOf J) with h | h
-  · left
-    refine eq_bot_iff.mpr fun x hx => ?_
-    have hx' : (⟨x, hNJ hx⟩ : J) ∈ N.subgroupOf J := hx
-    rw [h, Subgroup.mem_bot] at hx'
-    exact Subgroup.mem_bot.mpr (congrArg Subtype.val hx')
-  · right
-    refine le_antisymm hNJ fun x hx => ?_
-    have hmem : (⟨x, hx⟩ : J) ∈ N.subgroupOf J := by rw [h]; trivial
-    exact hmem
 
 variable [Finite Γ]
 
@@ -80,7 +66,7 @@ theorem simpleComponents_eq_of_isDirectProduct {L : Subgroup Γ} {𝒟 : Set (Su
         refine hL.ext_coord fun D hDm => ?_
         rw [map_one]
         apply Subtype.ext
-        refine AChief.eq_one_of_forall_commute (hD D hDm).1 (hD D hDm).2
+        refine eq_one_of_commute_of_simple (hD D hDm).1 (hD D hDm).2
           (hL.coord hDm ⟨t, htL⟩).2 ?_
         intro d hd
         have hcm : (⟨d, hL.le hDm hd⟩ : L) * ⟨t, htL⟩ = ⟨t, htL⟩ * ⟨d, hL.le hDm hd⟩ :=
@@ -139,7 +125,7 @@ theorem isASimple_of_isDirectProduct {L H : Subgroup Γ} {𝒟 : Set (Subgroup �
         by_contra hcon
         push Not at hcon
         refine hcoord (Subtype.ext ?_)
-        exact AChief.eq_one_of_forall_commute (hD D hDm).1 (hD D hDm).2 d₀.2 hcon
+        exact eq_one_of_commute_of_simple (hD D hDm).1 (hD D hDm).2 d₀.2 hcon
       have htL : t ∈ L := hL.le hDm htD
       have hDconj : ∀ d ∈ D, ∀ g ∈ L, g * d * g⁻¹ ∈ D := fun d hd g hg =>
         (Subgroup.mem_normalizer_iff.mp (hL.le_normalizer hDm hg) d).mp hd

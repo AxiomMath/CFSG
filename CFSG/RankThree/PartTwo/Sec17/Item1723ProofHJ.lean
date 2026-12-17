@@ -11,6 +11,8 @@ import CFSG.RankThree.PartTwo.Sec6.Item612Core
 import CFSG.RankThree.PartTwo.Sec13.Item13Basic
 import CFSG.RankThree.PartTwo.Sec15.Item15Steps
 import CFSG.RankThree.PartTwo.Sec4.Sporadic.Item415
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -27,25 +29,11 @@ namespace TailProof
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem subgroupOf_map_conj {L U : Subgroup G} (hUL : U ≤ L) {y : G} (hy : y ∈ L) :
-    (U.map (MulAut.conj y).toMonoidHom).subgroupOf L =
-      (U.subgroupOf L).map (MulAut.conj (⟨y, hy⟩ : ↥L)).toMonoidHom := by
-  ext z
-  simp only [Subgroup.mem_subgroupOf, Subgroup.mem_map, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply]
-  constructor
-  · rintro ⟨u, hu, hz⟩
-    refine ⟨⟨u, hUL hu⟩, hu, Subtype.ext ?_⟩
-    simpa using hz
-  · rintro ⟨u, hu, rfl⟩
-    exact ⟨u, hu, by simp⟩
-
-omit [Finite G] in
 theorem map_subgroupOf_map_conj {L U : Subgroup G} {X : Type} [Group X] (π : ↥L →* X)
     (hUL : U ≤ L) {y : G} (hy : y ∈ L) :
     ((U.map (MulAut.conj y).toMonoidHom).subgroupOf L).map π =
       ((U.subgroupOf L).map π).map (MulAut.conj (π ⟨y, hy⟩)).toMonoidHom := by
-  rw [subgroupOf_map_conj hUL hy, Subgroup.map_map, Subgroup.map_map]
+  rw [s15_Three_map_conj_subgroupOf hUL hy, Subgroup.map_map, Subgroup.map_map]
   congr 1
   ext z
   simp [map_mul, map_inv]
@@ -59,12 +47,12 @@ theorem map_conj_mem_maxInvariant {A L U : Subgroup G} {g : G}
     Subgroup.normalizer (L : Set G)) (fun V hV y hy => ?_) hU ⟨hgA, hgL⟩
   obtain ⟨hyA, hyL⟩ := Subgroup.mem_inf.mp hy
   refine ⟨?_, ?_, ?_⟩
-  · rw [← Late.map_conj_eq_of_mem_normalizer hyL]
+  · rw [← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hyL]
     exact Subgroup.map_mono hV.1
   · intro q hq
     refine hV.2.1 q ?_
     rwa [Subgroup.card_map_of_injective (MulAut.conj y).injective] at hq
-  · calc A = A.map (MulAut.conj y).toMonoidHom := (Late.map_conj_eq_of_mem_normalizer hyA).symm
+  · calc A = A.map (MulAut.conj y).toMonoidHom := (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hyA).symm
       _ ≤ (Subgroup.normalizer (V : Set G)).map (MulAut.conj y).toMonoidHom :=
           Subgroup.map_mono hV.2.2
       _ = _ := Subgroup.map_equiv_normalizer_eq V (MulAut.conj y)
@@ -93,7 +81,7 @@ theorem Sec17Y1.orbit_of_j2 (h : Sec17Y1 G A c L Y₀ Y₁ S p P)
   have hA : Late.IsE27 A := Late.isE27_of_mem_partTwoE hD.mem_partTwoE
   have hLc : L ≤ Subgroup.centralizer {c} := hD.le_centralizer
   have hLtop : L ≠ ⊤ := fun htop =>
-    Sec6.centralizer_ne_top_of_ne_one hs.toTheoremFourHyp hD.ne_one (top_le_iff.mp (htop ▸ hLc))
+    Proof1711.centralizer_ne_top hs.toTheoremFourHyp hD.ne_one (top_le_iff.mp (htop ▸ hLc))
   have hJ2 : Nonempty (↥L ⧸ CFSG.pCore 2 ↥L ≃* CFSG.Blueprint.NativeSporadic.J2) :=
     Sec12.gap128OTwoHJ ↥L (hs.toTheoremFourHyp.sectionFourHyp hLtop)
       (Sec6.isPerfect_of_mem_thetaComponentsAt hD.mem_thetaComponentsAt) hJ
@@ -157,7 +145,7 @@ theorem Sec17Y1.orbit_of_j2 (h : Sec17Y1 G A c L Y₀ Y₁ S p P)
     exact (le_sup_left : A ⊓ L ≤ T) ⟨Subgroup.mem_subgroupOf.mp hx, x.2⟩
   have hstar : scriptQPiStar A (lB A) L (piOf 2) = maxInvariantPiSubgroups L A (piOf 2) :=
     scriptQPiStar_two_eq fun U hU => (mem_scriptQ_of_hj_point hs.toSec14Std hJ
-      ⟨hU.1.trans (hLc.trans (centralizer_singleton_le_normalizer_zpowers c)),
+      ⟨hU.1.trans (hLc.trans (ggCentralizer_le_normalizer_zpowers c)),
         isPiSubgroup_piCompl_three_of_piOf_two hU.2.1, hU.2.2⟩).1
   have hSL : S ⊓ L ∈ maxInvariantPiSubgroups L A (piOf 2) := hstar ▸ h.inf_L_mem_qStar_two
   obtain ⟨hf, -⟩ := maxInvariant_two_transport π hπs hker hAinv
@@ -174,7 +162,7 @@ theorem Sec17Y1.orbit_of_j2 (h : Sec17Y1 G A c L Y₀ Y₁ S p P)
   have hwL' : ∀ k : ℤ, w ^ k ∈ L := fun k => zpow_mem hwL k
   have hSba : ∀ (a : G) (ha : a ∈ A ⊓ L),
       Sb.map (MulAut.conj (π ⟨a, (Subgroup.mem_inf.mp ha).2⟩)).toMonoidHom = Sb := fun a ha =>
-    Late.map_conj_eq_of_mem_normalizer (hBSb ⟨⟨a, (Subgroup.mem_inf.mp ha).2⟩,
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hBSb ⟨⟨a, (Subgroup.mem_inf.mp ha).2⟩,
       Subgroup.mem_subgroupOf.mpr (Subgroup.mem_inf.mp ha).1, rfl⟩)
   refine ⟨fun g hgA hgL => ?_, fun heq => ?_⟩
   ·
@@ -193,11 +181,11 @@ theorem Sec17Y1.orbit_of_j2 (h : Sec17Y1 G A c L Y₀ Y₁ S p P)
       exact Subtype.ext (by simp)
     have hconj : CFSG.conjugate Sb (π t') =
         Sb.map (MulAut.conj (π ⟨w ^ (-k), hwL' (-k)⟩)).toMonoidHom := by
-      rw [CFSG.conjugate, hinv, map_conj_mul, hSba a⁻¹ hainv]
+      rw [CFSG.conjugate, hinv, map_conj_mul_eq, hSba a⁻¹ hainv]
     set i : ℕ := ((-k) % 3).toNat with hi
     have hwi : w ^ (-k) = w ^ i := by
       have hw3' : w ^ 3 = 1 := by rw [← hw3]; exact pow_orderOf_eq_one w
-      rw [zpow_eq_zpow_emod_three hw3' (-k), hi, ← zpow_natCast,
+      rw [zpow_emod_three hw3' (-k), hi, ← zpow_natCast,
         Int.toNat_of_nonneg (Int.emod_nonneg _ (by norm_num))]
     refine ⟨i, ?_⟩
     have hwi' : (S ⊓ L).map (MulAut.conj (w ^ i)).toMonoidHom ∈
@@ -224,7 +212,7 @@ theorem Sec17Y1.orbit_of_j2 (h : Sec17Y1 G A c L Y₀ Y₁ S p P)
       obtain ⟨x, hxP, -, hxeq⟩ :=
         KFacts.KS14.j2_maxInvariant_two_transitive h415 hJ2 P₀ hBP₀ hB9 hSb hV
       rw [Set.mem_singleton_iff, hxeq, CFSG.conjugate]
-      exact Late.map_conj_eq_of_mem_normalizer (hPN (inv_mem hxP))
+      exact LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hPN (inv_mem hxP))
     have h3 := KFacts.KS14.j2_maxInvariant_two_ncard h415 hJ2 P₀ hBP₀ hB9
     have hle := Set.ncard_le_ncard hsub (Set.finite_singleton Sb)
     rw [h3, Set.ncard_singleton] at hle

@@ -652,7 +652,7 @@ theorem false_of_Nsub_big
   have : Module.Finite K M₀.E := M₀.fin
   have hx0 : x ≠ 0 := P.R_ne x hx
   have hxN : x ∈ P.Nsub x := (P.mem_Nsub hx).mpr ⟨P.mem_D x hx, Or.inr hx⟩
-  obtain ⟨z₀, hz₀N, hz₀⟩ := IsConcreteLE.not_le_iff_exists.mp hbig
+  obtain ⟨z₀, hz₀N, hz₀⟩ := not_le_iff_exists_mem_notMem.mp hbig
   obtain ⟨c, hcR, hxc, hcD⟩ := P.far_exists x hx
   have hcx : M₀.B c x = 0 := by
     rw [Tim79.QuadModel.B_comm c x, hxc, neg_zero]

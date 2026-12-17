@@ -1,6 +1,11 @@
 module
 
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R1Lem48
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -182,7 +187,7 @@ theorem lemma48 (h : Cfg1K G z S P Q F FA) (hF : IsCyclic ↥F)
     have hxzH : x * z * x⁻¹ ∈ zpowers hh := by
       refine (mem_zpowers_iff).2 ⟨i, ?_⟩
       rw [← hi]; exact conj_zpow
-    have := B.cyclic_invol_unique (F := zpowers hh) inferInstance hzH hxzH hz2 hxz2 hz1 hxz1
+    have := cyc_inv_unique (F := zpowers hh) inferInstance hzH hxzH hz2 hxz2 hz1 hxz1
     exact hxz this.symm
   have hgh : g * hh = hh * g := by
     calc g * hh = (g * hh * g⁻¹ * hh⁻¹) * (hh * g) := by group
@@ -201,7 +206,7 @@ theorem lemma48 (h : Cfg1K G z S P Q F FA) (hF : IsCyclic ↥F)
     exact this.symm
   have hN2 : 2 ∣ Nat.card ↥V := by
     have h1 := Subgroup.card_dvd_of_le (zpowers_le.2 hzV)
-    rwa [Nat.card_zpowers, orderOf_two_of_sq_one hz2 hz1] at h1
+    rwa [Nat.card_zpowers, OddStandard.Solomon75.sca_orderOf_two hz2 hz1] at h1
   obtain ⟨M, hM⟩ := hN2
   have hNpos : 0 < Nat.card ↥V := Nat.card_pos
   have hM0 : M ≠ 0 := by omega
@@ -210,10 +215,10 @@ theorem lemma48 (h : Cfg1K G z S P Q F FA) (hF : IsCyclic ↥F)
     rw [← pow_add, show M + M = Nat.card ↥V by omega]; exact hgN
   have hgM1 : g ^ M ≠ 1 := pow_ne_one_of_lt_orderOf hM0 (by omega)
   have htz : g ^ M = z :=
-    B.cyclic_invol_unique hVcyc (V.pow_mem hgV M) hzV hgM2 hz2 hgM1 hz1
+    cyc_inv_unique hVcyc (V.pow_mem hgV M) hzV hgM2 hz2 hgM1 hz1
   have hhR : hh ∉ P ⊔ Q := by
     intro hmem
-    obtain ⟨p, hp, q, hq, hpq⟩ := mem_sup_of_commute (fun a ha b hb => h.PQ_comm a ha b hb) hmem
+    obtain ⟨p, hp, q, hq, hpq⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun a ha b hb => h.PQ_comm a ha b hb) hmem
     have hcpq : Commute p q := h.PQ_comm p hp q hq
     have hhM : hh ^ M = x * z * x⁻¹ := by
       rw [hhdef, conj_pow, htz]

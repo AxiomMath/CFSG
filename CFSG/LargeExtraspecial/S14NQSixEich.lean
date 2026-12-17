@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LargeExtraspecial.S14NQSixGeom
+import CFSG.Mathlib.NumberTheory.NumberField.InfinitePlace.TotallyRealComplex
+import CFSG.Shared.LargeExtraspecial.OrthoF2Eichler
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_7
 
 public section
 
@@ -54,11 +58,11 @@ theorem comm_ab : eichler q e₁ e₂ * eichler q e₁ f₂ = eichler q e₁ f�
   rw [eichler_mul B.e₁e₂ B.e₁f₂, eichler_mul B.e₁f₂ B.e₁e₂, add_comm]
 
 theorem comm_ab' : eichler q e₁ e₂ * eichler q f₁ e₂ = eichler q f₁ e₂ * eichler q e₁ e₂ := by
-  rw [eichler_comm B.qe₁ B.qe₂ B.e₁e₂, eichler_comm B.qf₁ B.qe₂ B.f₁e₂,
+  rw [GF2Type.Smith1980Orth.eichler_comm_of_singular B.qe₁ B.qe₂ B.e₁e₂, GF2Type.Smith1980Orth.eichler_comm_of_singular B.qf₁ B.qe₂ B.f₁e₂,
     eichler_mul B.e₂e₁ B.e₂f₁, eichler_mul B.e₂f₁ B.e₂e₁, add_comm]
 
 theorem comm_a'b : eichler q f₁ f₂ * eichler q e₁ f₂ = eichler q e₁ f₂ * eichler q f₁ f₂ := by
-  rw [eichler_comm B.qf₁ B.qf₂ B.f₁f₂, eichler_comm B.qe₁ B.qf₂ B.e₁f₂,
+  rw [GF2Type.Smith1980Orth.eichler_comm_of_singular B.qf₁ B.qf₂ B.f₁f₂, GF2Type.Smith1980Orth.eichler_comm_of_singular B.qe₁ B.qf₂ B.e₁f₂,
     eichler_mul B.f₂f₁ B.f₂e₁, eichler_mul B.f₂e₁ B.f₂f₁, add_comm]
 
 theorem comm_a'b' : eichler q f₁ f₂ * eichler q f₁ e₂ = eichler q f₁ e₂ * eichler q f₁ f₂ := by
@@ -73,20 +77,20 @@ theorem z_apply (x : V) : (eichler q e₁ e₂ * eichler q f₁ f₂) x =
   module
 
 theorem z_e₁ : (eichler q e₁ e₂ * eichler q f₁ f₂) e₁ = f₂ := by
-  rw [B.z_apply, polar_self_zmod2, B.e₁f₁, B.e₁e₂, B.e₁f₂]
+  rw [B.z_apply, polar_self_YR, B.e₁f₁, B.e₁e₂, B.e₁f₂]
   simp only [zero_smul, one_smul, add_zero, zero_add]
   abel_nf; simp only [zsmul_zmod2]; reduce_mod_char; simp
 
 theorem z_f₂ : (eichler q e₁ e₂ * eichler q f₁ f₂) f₂ = f₂ + e₁ := by
-  rw [B.z_apply, polar_self_zmod2, B.f₂e₁, B.f₂f₁, B.f₂e₂]
+  rw [B.z_apply, polar_self_YR, B.f₂e₁, B.f₂f₁, B.f₂e₂]
   simp only [zero_smul, one_smul, add_zero, zero_add]
 
 theorem z_f₁ : (eichler q e₁ e₂ * eichler q f₁ f₂) f₁ = f₁ + e₂ := by
-  rw [B.z_apply, polar_self_zmod2, B.f₁e₁, B.f₁e₂, B.f₁f₂]
+  rw [B.z_apply, polar_self_YR, B.f₁e₁, B.f₁e₂, B.f₁f₂]
   simp only [zero_smul, one_smul, add_zero, zero_add]
 
 theorem z_e₂ : (eichler q e₁ e₂ * eichler q f₁ f₂) e₂ = f₁ := by
-  rw [B.z_apply, polar_self_zmod2, B.e₂e₁, B.e₂f₁, B.e₂f₂]
+  rw [B.z_apply, polar_self_YR, B.e₂e₁, B.e₂f₁, B.e₂f₂]
   simp only [zero_smul, one_smul, add_zero, zero_add]
   abel_nf; simp only [zsmul_zmod2]; reduce_mod_char; simp
 
@@ -146,15 +150,15 @@ theorem f₁_ne_zero : f₁ ≠ 0 := by
 
 theorem a_mem : eichler q e₁ e₂ ∈ invNormalizer (eichler q e₁ e₂ * eichler q f₁ f₂) := by
   refine Or.inr ?_
-  have ha : eichler q e₁ e₂ * eichler q e₁ e₂ = 1 := eichler_mul_self B.e₁e₂
-  have ha' : eichler q f₁ f₂ * eichler q f₁ f₂ = 1 := eichler_mul_self B.f₁f₂
+  have ha : eichler q e₁ e₂ * eichler q e₁ e₂ = 1 := AS35YR.siegel_mul_self B.e₁e₂
+  have ha' : eichler q f₁ f₂ * eichler q f₁ f₂ = 1 := AS35YR.siegel_mul_self B.f₁f₂
   rw [mul_inv_rev, inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right ha', ← mul_assoc,
     ha, one_mul]
 
 theorem a'_mem : eichler q f₁ f₂ ∈ invNormalizer (eichler q e₁ e₂ * eichler q f₁ f₂) := by
   refine Or.inr ?_
-  have ha : eichler q e₁ e₂ * eichler q e₁ e₂ = 1 := eichler_mul_self B.e₁e₂
-  have ha' : eichler q f₁ f₂ * eichler q f₁ f₂ = 1 := eichler_mul_self B.f₁f₂
+  have ha : eichler q e₁ e₂ * eichler q e₁ e₂ = 1 := AS35YR.siegel_mul_self B.e₁e₂
+  have ha' : eichler q f₁ f₂ * eichler q f₁ f₂ = 1 := AS35YR.siegel_mul_self B.f₁f₂
   rw [mul_inv_rev, inv_eq_of_mul_eq_one_right ha, inv_eq_of_mul_eq_one_right ha', mul_assoc,
     mul_assoc, ha', mul_one]
 
@@ -179,7 +183,7 @@ theorem b'_mem : eichler q f₁ e₂ ∈ invNormalizer (eichler q e₁ e₂ * ei
 omit B in
 theorem eichler_smul_mem {H : Subgroup (V ≃ₗ[ZMod 2] V)} {v w : V} (c : ZMod 2)
     (hw : eichler q v w ∈ H) : eichler q v (c • w) ∈ H := by
-  rcases zmod2_eq_zero_or_eq_one c with rfl | rfl
+  rcases A2Mod.zmodTwo_eq_zero_or_one c with rfl | rfl
   · rw [zero_smul, eichler_zero_right]
     exact one_mem H
   · rw [one_smul]
@@ -196,12 +200,12 @@ theorem radFix_e₁_le (hq : q.polarBilin.Nondegenerate) :
   have hue₁ : polar q u e₁ = 0 := by rw [polar_comm]; exact hpu
   rw [hue₁, zero_smul, add_zero] at hu
   have h1 : polar q e₁ (polar q u f₁ • e₁ + polar q u f₂ • e₂) = 0 := by
-    rw [polar_add_right, polar_smul_right, polar_smul_right, polar_self_zmod2, B.e₁e₂,
+    rw [polar_add_right, polar_smul_right, polar_smul_right, polar_self_YR, B.e₁e₂,
       smul_zero, smul_zero, add_zero]
   have h2 : polar q e₁ (polar q u e₂ • f₂) = 0 := by
     rw [polar_smul_right, B.e₁f₂, smul_zero]
   have h3 : polar q e₁ (polar q u f₁ • e₁) = 0 := by
-    rw [polar_smul_right, polar_self_zmod2, smul_zero]
+    rw [polar_smul_right, polar_self_YR, smul_zero]
   have h4 : polar q e₁ (polar q u f₂ • e₂) = 0 := by
     rw [polar_smul_right, B.e₁e₂, smul_zero]
   rw [hu, ← eichler_mul h1 h2, ← eichler_mul h3 h4]
@@ -219,12 +223,12 @@ theorem radFix_f₁_le (hq : q.polarBilin.Nondegenerate) :
   have huf₁ : polar q u f₁ = 0 := by rw [polar_comm]; exact hpu
   rw [huf₁, zero_smul, zero_add] at hu
   have h1 : polar q f₁ (polar q u e₁ • f₁ + polar q u f₂ • e₂) = 0 := by
-    rw [polar_add_right, polar_smul_right, polar_smul_right, polar_self_zmod2, B.f₁e₂,
+    rw [polar_add_right, polar_smul_right, polar_smul_right, polar_self_YR, B.f₁e₂,
       smul_zero, smul_zero, add_zero]
   have h2 : polar q f₁ (polar q u e₂ • f₂) = 0 := by
     rw [polar_smul_right, B.f₁f₂, smul_zero]
   have h3 : polar q f₁ (polar q u e₁ • f₁) = 0 := by
-    rw [polar_smul_right, polar_self_zmod2, smul_zero]
+    rw [polar_smul_right, polar_self_YR, smul_zero]
   have h4 : polar q f₁ (polar q u f₂ • e₂) = 0 := by
     rw [polar_smul_right, B.f₁e₂, smul_zero]
   rw [hu, ← eichler_mul h1 h2, ← eichler_mul h3 h4]

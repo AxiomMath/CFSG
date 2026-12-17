@@ -127,3 +127,37 @@ structure Conf1515HJ {G : Type} [Group G] [Finite G] (A : Subgroup G) (c : G) (L
         F ≤ Subgroup.normalizer (E : Set G)
 
 end CFSG.RankThree.PartTwo.Sec15
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec15.Proof15Res7
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
+
+omit [Finite G] in
+public theorem exists_sylow_of_isZCentral {L : Subgroup G} {d : G} (h : IsZCentral L d) :
+    ∃ hd : d ∈ L, ∃ S : Sylow 3 ↥L, (⟨d, hd⟩ : ↥L) ∈ (S : Subgroup ↥L) ∧
+      (S : Subgroup ↥L) ≤ Subgroup.centralizer {(⟨d, hd⟩ : ↥L)} := by
+  obtain ⟨S, ⟨Q, hQ⟩, hZ⟩ := h
+  have hdS : d ∈ (Subgroup.center S).map S.subtype := hZ ▸ Subgroup.mem_zpowers d
+  obtain ⟨s, hs, rfl⟩ := hdS
+  have hsQ : (s : G) ∈ (Q : Subgroup ↥L).map L.subtype := hQ ▸ s.2
+  obtain ⟨q, hq, hqs⟩ := hsQ
+  have hdL : S.subtype s ∈ L := by
+    change (s : G) ∈ L
+    rw [← hqs]
+    exact q.2
+  refine ⟨hdL, Q, ?_, fun x hx => ?_⟩
+  · have hq' : q = ⟨S.subtype s, hdL⟩ := Subtype.ext hqs
+    rw [← hq']
+    exact hq
+  · rw [Subgroup.mem_centralizer_singleton_iff]
+    have hxS : (x : G) ∈ S := hQ ▸ ⟨x, hx, rfl⟩
+    have hc := congrArg Subtype.val (Subgroup.mem_center_iff.mp hs ⟨x, hxS⟩)
+    apply Subtype.ext
+    simp only [Subgroup.coe_mul] at hc ⊢
+    exact hc
+
+end CFSG.RankThree.PartTwo.Sec15.Proof15Res7

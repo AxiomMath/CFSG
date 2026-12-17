@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Section23.KTab23bSL3Natural
 public import CFSG.ClassicalGroups.Symplectic.Sp6ThreeLocalLevi
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListSp4Block
+import CFSG.Shared.CharacterTheory.Burnside
+import CFSG.Shared.LocalAnalysis.ComponentInitial.SymplecticTorusWeylMatrices
+import CFSG.Shared.LocalAnalysis.UniquenessCase.UC22S20
 
 public section
 
@@ -291,7 +294,7 @@ theorem isSylowTwoOf_StdS6 [Finite K] [CharP K 2] :
     CFSG.QuasithinUnique.IsSylowTwoOf (StdS6 K) ⊤ := by
   obtain ⟨P, hP⟩ := exists_sylow_unipotent (K := K) 2 3
   have hU0 : CFSG.QuasithinUnique.IsSylowTwoOf (unipotent 3 K) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    hP ▸ H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   have h := CFSG.Quasithin.H13.A5.isSylowTwoOf_map hU0 (eSp K).toMonoidHom
   have htop : Subgroup.map (eSp K).toMonoidHom (⊤ : Subgroup ↥(CFSG.Open.StatedSp 3 K)) = ⊤ :=
     Subgroup.map_top_of_surjective (eSp K).toMonoidHom (eSp K).surjective
@@ -1244,7 +1247,7 @@ theorem sp6NaturalLine_holds :
   intro S ℓ Pℓ Tstar hTnorm hT2 hST Good Pstar hmin
   classical
   have hSylS : CFSG.QuasithinUnique.IsSylowTwoOf (S : Subgroup ↥H) ⊤ :=
-    CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow S
+    H13.L32A.C.SkPf.isSylowTwoOf_sylow S
   have hSylStd : CFSG.QuasithinUnique.IsSylowTwoOf (StdS6 K) ⊤ := isSylowTwoOf_StdS6 (K := K)
   obtain ⟨h, -, hconj⟩ :=
     CFSG.QuasithinUnique.IsSylowTwoOf.exists_conj hSylStd hSylS
@@ -1260,7 +1263,7 @@ theorem sp6NaturalLine_holds :
     have h1 : ℓ = CFSG.Quasithin.fixV SH := by
       dsimp [ℓ, SH]
       rw [fixedPointSubgroup_sylow_map S, fixedPointSubgroup_eq_fixV]
-    rw [h1, hSH, fixV_map_conj, fixV_UH6]
+    rw [h1, hSH, H13.fixV_conj627, fixV_UH6]
   have hPℓ : Pℓ = (StdQ6 K {1}).map (MulAut.conj h).toMonoidHom := by
     have hstab : MulAction.stabilizer ↥H
         (((stdIsoSub K 1).map ((h : ↥H) : MulAut V).toMonoidHom : Subgroup V) : Set V) =
@@ -1339,7 +1342,7 @@ theorem sp6NaturalLine_holds :
         (MulAut.conj t).injective])
   have hℓ_t : ∀ t ∈ Tstar, ℓ.map t.toMonoidHom = ℓ := by
     intro t ht
-    rw [hfixV, ← fixV_map_conj SH t, hSH_normal t ht]
+    rw [hfixV, ← H13.fixV_conj627 SH t, hSH_normal t ht]
   have hPℓ_t : ∀ t ∈ Tstar,
       (Pℓ.map H.subtype).map (MulAut.conj t).toMonoidHom = Pℓ.map H.subtype := by
     intro t ht

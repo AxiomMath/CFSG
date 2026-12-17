@@ -91,8 +91,8 @@ theorem isSolomonMember_of_centralizer_le {Y M T : Subgroup X}
       exact mul_mem (inv_mem (hMTC ha)) hx.2
     have hbO : b ∈ FooteLit.oddCoreIn C :=
       Sol76.oddCoreIn_inf_le hCY ⟨FooteLit.oddCoreIn_le_of_isTwoComponentIn ⟨hMY', hMpc⟩ hb, hbC⟩
-    exact mul_mem (mem_sup_right ha) (mem_sup_left hbO)
-  refine ⟨UnbalancedCorr.commutator_eq_of_isPComponent hMY' hMpc, T, hT, hT2, hTM, ?_⟩
+    exact mul_mem (Subgroup.mem_sup_right ha) (Subgroup.mem_sup_left hbO)
+  refine ⟨GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hMY' hMpc, T, hT, hT2, hTM, ?_⟩
   rw [hkey, Sol78.oddResidualIn_eq_oPrimeResidualOf]
   change GH74.GLS.IsPCompIn 2 C (GH74.GLS.oPrimeResidualOf 2 (GH74.GLS.pPrimeCoreOf 2 C ⊔ MT))
   rw [Sol78.oPrimeResidualOf_core_sup_eq hMTC hpc]

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLOrthThree
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUGraphHom
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUGraphTools
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneUThree
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public noncomputable section
 
@@ -62,16 +63,6 @@ theorem graph_prime_props {P Pi : Matrix (Fin n) (Fin n) K} (hPPi : P * Pi = 1)
       _ = (P.map h.bar)ᵀ * P := by
           rw [hPbT, hPPi, Matrix.mul_one, Matrix.mul_one, Matrix.mul_assoc _ _ Dm, hDmU,
             Matrix.mul_one]
-
-theorem uConjAut_of_mem_SU (hn : 1 ≤ n) (g : StatedSU n (p ^ f) K) :
-    uConjAut h hn ⟨(g : GL (Fin n) K), statedSU_le_uU h g.2⟩ =
-      conjProjH (StatedSU n (p ^ f) K) g := by
-  ext x
-  obtain ⟨y, rfl⟩ := projH_surjective x
-  rw [uConjAut_proj]
-  change projH _ _ = projH _ g * projH _ y * (projH _ g)⁻¹
-  rw [← map_mul, ← map_inv, ← map_mul]
-  rfl
 
 @[expose] def signIso {w : Fin n → h.fixedField} (hw : ∀ i, w i ≠ 0) (J : Finset (Fin n))
     (hJ : Even J.card) : iso1 h (diagGL hw) :=
@@ -149,7 +140,7 @@ theorem graph_three_fpf (hp3 : p ^ f = 3) (hn3 : 3 ≤ n) (hn4 : n ≤ 4)
     rw [this, map_one]
     rfl
   have hcg : uConjAut h (by omega) g' = conjProjH (StatedSU n (p ^ f) K) g :=
-    uConjAut_of_mem_SU h (by omega) g
+    LocalAnalysis.RankThreeUC.S15.GN15.FFO.RankCore.uConjAut_coe_SU_eq_conjProjH h (by omega) g
   have hDg : D * g' = g' * D := uCommute_of_odd h hn3 (by rw [hgg, map_one]) hodd
     (by rw [hcg]; exact hxs.symm)
   set Dm := ((D : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) with hDm
@@ -345,7 +336,7 @@ theorem graphOrth_oddCoreIn_eq_bot_three (hp3 : p ^ f = 3) (hn3 : 3 ≤ n) (hn4 
         signConj h hPPi hPiP hs hw hR hij *
         (uConjAut h (by omega) A * uFieldAut h (by omega) (barEq h))⁻¹ =
           signConj h hPPi hPiP hs hw hR hij := by
-      rw [signConj, MonoidHom.comp_apply, PSL.mul_conj_mul_inv, uLift_proj h (by omega) A,
+      rw [signConj, MonoidHom.comp_apply, Fischer.mul_conj_mul_inv, uLift_proj h (by omega) A,
         hfix]
     exact (mul_inv_eq_iff_eq_mul.1 key).symm
   have hsq : ∀ {i j : Fin n} (hij : i ≠ j),

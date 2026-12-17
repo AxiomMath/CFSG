@@ -2,6 +2,9 @@ module
 
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
 public import CFSG.GH74.Generic.S3.Lem34
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -63,40 +66,19 @@ theorem false_of_sl2_le_cyclic_sylow [Finite G] {K S J : Subgroup G} (hS : IsSyl
   have hc : IsCyclic ↥(P.map φ) := isCyclic_of_isPGroup_le hS hcyc hle hPmap
   exact hPnc ((P.equivMapOfInjective φ hφ).isCyclic.2 hc)
 
-theorem ringChar_ne_two_of_card_pow {F : Type} [Field F] [Finite F] {p f : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) (hF : Nat.card F = p ^ f) : ringChar F ≠ 2 := by
-  intro h2
-  have : Fintype F := Fintype.ofFinite F
-  have h := (FiniteField.even_card_iff_char_two (F := F)).mp h2
-  rw [← Nat.card_eq_fintype_card, hF] at h
-  have hodd : (p ^ f) % 2 = 1 := Nat.odd_iff.1 ((hp.odd_of_ne_two hp2).pow)
-  omega
-
-theorem conj_mem_centralizer_of_mem_normalizer {I : Subgroup G} {c : G} (hc : c ∈ normalizer (I : Set G))
-    {d : G} (hd : d ∈ centralizer (I : Set G)) : c * d * c⁻¹ ∈ centralizer (I : Set G) := by
-  apply mem_centralizer_iff.2
-  intro i hi
-  have hi' : c⁻¹ * i * c ∈ I := by
-    have := (mem_normalizer_iff.1 ((normalizer (I : Set G)).inv_mem hc) i).1 hi
-    simpa using this
-  have hd' : (c⁻¹ * i * c) * d = d * (c⁻¹ * i * c) := mem_centralizer_iff.1 hd _ hi'
-  calc i * (c * d * c⁻¹) = c * ((c⁻¹ * i * c) * d) * c⁻¹ := by group
-    _ = c * (d * (c⁻¹ * i * c)) * c⁻¹ := by rw [hd']
-    _ = (c * d * c⁻¹) * i := by group
-
 theorem sylow_inf_centralizer [Finite G] {C T I : Subgroup G} (hT : IsSylowOf 2 T C)
     (hCI : C ≤ normalizer (I : Set G)) :
     IsSylowOf 2 (T ⊓ centralizer (I : Set G)) (C ⊓ centralizer (I : Set G)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hN : C ≤ normalizer ((C ⊓ centralizer (I : Set G) : Subgroup G) : Set G) := by
     intro c hc
-    apply mem_normalizer_of_conj
+    apply mem_normalizer_of_conj'
     · intro i hi
       exact ⟨C.mul_mem (C.mul_mem hc hi.1) (C.inv_mem hc),
-        conj_mem_centralizer_of_mem_normalizer (hCI hc) hi.2⟩
+        HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer (hCI hc) hi.2⟩
     · intro i hi
       exact ⟨C.mul_mem (C.mul_mem (C.inv_mem hc) hi.1) hc, by
-        simpa using conj_mem_centralizer_of_mem_normalizer
+        simpa using HardMathSupport.Solomon.Coordinator.I28_8.Th1J1.conj_mem_centralizer_of_normalizer
           ((normalizer (I : Set G)).inv_mem (hCI hc)) hi.2⟩
   have := hT.inf_of_le_normalizer inf_le_left hN
   rwa [← inf_assoc, inf_eq_left.2 hT.le] at this
@@ -186,7 +168,7 @@ theorem not_isConj_y_x (hclass : B_L3_class) (hsyl : B_L3_sylow) : ¬ IsConj y x
   obtain ⟨F, hFf, hFfin, hFcard, ⟨e⟩⟩ := h.Iv_iso
   have hxJ : x ∈ Iv.map (MulAut.conj c).toMonoidHom := ⟨y, h.y_Iv, by simpa using hc⟩
   exact false_of_two_comps h.comp_w hJ hxJ h.odd_w h.x_mul_self h.x_ne_one h.T_sylow
-    (h.lem34 hclass hsyl).1 (ringChar_ne_two_of_card_pow h.prime.1 h.prime.2.1 hFcard)
+    (h.lem34 hclass hsyl).1 (ringChar_ne_two_of_card h.prime.1 h.prime.2.1 hFcard)
     (e.trans (Iv.equivMapOfInjective _ (MulAut.conj c).injective))
 
 theorem not_isConj_y_yx (hclass : B_L3_class) (hsyl : B_L3_sylow) : ¬ IsConj y (y * x) := by
@@ -198,7 +180,7 @@ theorem not_isConj_y_yx (hclass : B_L3_class) (hsyl : B_L3_sylow) : ¬ IsConj y 
   have hyxJ : y * x ∈ Iv.map (MulAut.conj c).toMonoidHom := ⟨y, h.y_Iv, by simpa using hc⟩
   exact false_of_two_comps h.comp_vw hJ hyxJ h.odd_vw h.yx_mul_self h.yx_ne_one
     (h.T_sylow_vw hclass hsyl) (h.lem35 hsyl).1
-    (ringChar_ne_two_of_card_pow h.prime.1 h.prime.2.1 hFcard)
+    (ringChar_ne_two_of_card h.prime.1 h.prime.2.1 hFcard)
     (e.trans (Iv.equivMapOfInjective _ (MulAut.conj c).injective))
 
 end Nbhd3

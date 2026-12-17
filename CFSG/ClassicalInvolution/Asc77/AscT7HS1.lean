@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.ModelFacts.ClassicalIsFundamentalOrthMain
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Field.MinimalAxioms
 
 public section
 
@@ -47,7 +48,7 @@ theorem four_dvd_finrank_minusSp_of_sq_one [FiniteDimensional F V] (h2 : (2 : F)
     apply algebraMap_injective' Q
     rw [← hzz, hz2', map_one]
   have hchoose : Even (l.length.choose 2) :=
-    (neg_one_pow_eq_one_iff_even (neg_one_ne_one h2)).mp hsign
+    (neg_one_pow_eq_one_iff_even (k328dr_neg_one_ne_one' h2)).mp hsign
   rw [← hlen]
   exact four_dvd_of_even_of_even_choose (hlen ▸ heven) hchoose
 

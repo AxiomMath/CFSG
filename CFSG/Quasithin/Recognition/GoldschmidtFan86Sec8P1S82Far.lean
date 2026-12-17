@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8P1D10Cal
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec8P1S82Ball
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,14 +12,6 @@ namespace CFSG.Quasithin.Fan86
 open SimpleGraph CFSG.Quasithin.F6.GoldAmL3T
 
 variable {V G : Type*} [Group G] [MulAction G V] {Γ : SimpleGraph V}
-
-theorem zpow_eq_one_or_self_of_mul_self {g : G} (hg : g * g = 1) (n : ℤ) :
-    g ^ n = 1 ∨ g ^ n = g := by
-  rcases Int.even_or_odd' n with ⟨q, rfl | rfl⟩
-  · left
-    rw [zpow_mul, zpow_two, hg, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, zpow_two, hg, one_zpow, one_mul, zpow_one]
 
 namespace D10Set
 
@@ -30,7 +24,7 @@ theorem mul_z_alpha_not_mem_zpowers (F : FanTree Γ G) (h : Fan71c F L) {i j : F
   have hd := D.dist_alpha_alpha F h hij
   have hvi := D.valence_alpha F i
   have hvj := D.valence_alpha F j
-  rcases zpow_eq_one_or_self_of_mul_self (L.z_mul_self D.val) n with h1 | h1
+  rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq (L.z_mul_self D.val) n with h1 | h1
   · rw [h1] at hn
     have : L.z (D.alpha i) = L.z (D.alpha j) := by
       have h2 : L.z (D.alpha i) = (L.z (D.alpha j))⁻¹ := eq_inv_of_mul_eq_one_left hn.symm

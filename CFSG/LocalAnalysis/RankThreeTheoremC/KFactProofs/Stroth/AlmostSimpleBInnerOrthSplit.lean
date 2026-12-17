@@ -4,20 +4,13 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimp
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerGLMain
 public import CFSG.RankThree.PartOne.S11d.OrthSplitAbs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimpleBInnerGeneric
+import CFSG.Shared.Mathlib.Algebra.CharP.Invertible
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple
 
 open CFSG CFSG.Open Subgroup
-
-private theorem finite_orthogonalGroup {K : Type} [Field K] [Finite K] {W : Type} [AddCommGroup W]
-    [Module K W] [FiniteDimensional K W] (R : QuadraticForm K W) :
-    Finite ↥(TauCeti.QuadraticMap.orthogonalGroup R) := by
-  have : Finite W := Module.finite_of_finite K
-  have : Finite (W ≃ₗ[K] W) := Finite.of_injective (fun e : W ≃ₗ[K] W => (e : W → W))
-    fun e₁ e₂ h => LinearEquiv.ext (congrFun h)
-  infer_instance
 
 private theorem oddPCoreInClosure_specialLinear_two {K : Type} [Field K] [Finite K] [CharP K 2]
     {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
@@ -45,7 +38,7 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalFourSplit in
 private theorem oddPCoreInClosure_determinantIsometries {K : Type} [Field K] [Finite K]
     [CharP K 2] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) :
     OddPCoreInClosure p (DeterminantIsometries K) := by
-  have : Finite (DeterminantIsometries K) := finite_orthogonalGroup (determinantForm K)
+  have : Finite (DeterminantIsometries K) := GLTheoremA.T123CB.finite_orthogonalGroup (determinantForm K)
   have hJN : (specialImage K).Normal := by
     rw [CFSG.RankThree.PartOne.specialImage_eq_leftRightImage]
     infer_instance

@@ -76,10 +76,10 @@ private theorem d4_not_derived {X : Type} [Group X] [Finite X] (hcen : Subgroup.
   obtain ⟨t, r, n⟩ := lab
   refine ⟨?_, ?_, ?_⟩ <;> intro ht <;> simp only at ht <;> subst ht
   · obtain ⟨-, rfl, rfl⟩ := hlam
-    rw [← hZ, card_of_B2der hM] at h3
+    rw [← hZ, StandardType.TableCRes.tcDict_card_B2der hM] at h3
     norm_num at h3
   · obtain ⟨-, rfl, rfl⟩ := hlam
-    rw [← hZ, card_of_G2der hM] at h3
+    rw [← hZ, StandardType.TableCRes.tcDict_card_G2der hM] at h3
     norm_num at h3
   · obtain ⟨-, rfl, rfl⟩ := hlam
     have hc := CanonTriL.card_of_label_char_two hcen hX rfl
@@ -162,7 +162,7 @@ theorem QSNL.triD4_data (h : QSNL 3 S B T x D K) (hJ : catalogIs (PSimple 3 K) S
     exact ⟨θ.symm a, θ.symm b, fun h' => hab (by simpa using congrArg θ h')⟩
   · show chevAut 3 S _ * chevAut 3 S _ = chevAut 3 S _ * chevAut 3 S _
     rw [← map_mul, ← map_mul]
-    exact congrArg _ (Subtype.ext (isElemAbelian_commute h.cfg.elem hyB heB))
+    exact congrArg _ (Subtype.ext (RankThreeUC.S15.tiPair_comm h.cfg.elem hyB heB))
   ·
     rintro s hs
     obtain ⟨k, hkK, rfl⟩ := Subgroup.mem_map.1 hs

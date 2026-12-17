@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AS76bSec8ExcReeClass
 public import CFSG.LocalAnalysis.ComponentClassification.CatFC.DS81ExTransport
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
 
 public section
 
@@ -72,7 +73,7 @@ theorem lie23To89At_twistedF4 : Lie23To89At .twistedF4 := by
   have ht : sylowL a K 1 ∈ F4.reeGamma K a := (tK_le ha hK') ((mem_tK hK').2 ⟨1, rfl⟩)
   have h89 : 89 ∣ 2 ^ (2 * a + 1) - 1 := by
     rw [← hfa]
-    exact (eightynine_dvd_two_pow_sub_one_iff f).2 h11
+    exact (ClArith.eightynine_dvd_two_pow_sub_one_iff f).2 h11
   have : Fact (Nat.Prime 89) := ⟨by norm_num⟩
   exact prime_dvd_card_centralizer_of_classesCover E (classesCover_ree ha hK' hz ht)
     (ree_exists_order_eightynine_commute ha hK' h89 hz ht) hτ

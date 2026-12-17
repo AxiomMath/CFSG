@@ -5,6 +5,9 @@ public import CFSG.Quasithin.Background.C2Basic
 public import CFSG.Quasithin.Background.B6Basic
 public import CFSG.Quasithin.Background.A4Reduced
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.L238FourSylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -16,29 +19,13 @@ namespace E2
 
 variable {G : Type} [Group G]
 
-theorem mem_normalizer_sup {A B : Subgroup G} {g : G} (hA : g ∈ Subgroup.normalizer (A : Set G))
-    (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊔ B : Subgroup G) : Set G) := by
-  have h1 := B6.conjSub_eq_self hA
-  have h2 := B6.conjSub_eq_self hB
-  refine Subgroup.mem_normalizer_iff_map_conj_eq.mpr ?_
-  have h3 : B6.conjSub g (A ⊔ B) = B6.conjSub g A ⊔ B6.conjSub g B := OrderIso.map_sup _ _ _
-  rw [h1, h2] at h3
-  exact h3
-
-theorem normalizer_le_of_characteristic {S C : Subgroup G} (hCS : C ≤ S)
-    (hchar : (C.subgroupOf S).Characteristic) :
-    Subgroup.normalizer (S : Set G) ≤ Subgroup.normalizer (C : Set G) := by
-  have h := normalizer_le_normalizer_map_of_characteristic (C.subgroupOf S)
-  rwa [Subgroup.map_subgroupOf_eq_of_le hCS] at h
-
 theorem isBlock2_of_normal {Y X L : Subgroup G} (hYX : Y ≤ X)
     (hn : X ≤ Subgroup.normalizer (Y : Set G)) (hL : IsBlock2 Y L) : IsBlock2 X L := by
   have hLY : L ≤ Y := hL.2.1
   have hYsub : IsSubnormal Y X :=
-    A4.subnormal_of_normal hYX (Subgroup.normal_subgroupOf_of_le_normalizer hn)
-  have hsub : IsSubnormal L X := A4.subnormal_trans (IsBlock2.isSubnormal hL) hYsub
-  exact ⟨hL.1, hLY.trans hYX, (isSubnormal_iff_subgroupOf (hLY.trans hYX)).mp hsub⟩
+    A3.subnormal_of_normal hYX (Subgroup.normal_subgroupOf_of_le_normalizer hn)
+  have hsub : IsSubnormal L X := IsSubnormal.trans (IsBlock2.isSubnormal hL) hYsub
+  exact ⟨hL.1, hLY.trans hYX, (IsSubnormal.iff_subgroupOf (hLY.trans hYX)).mp hsub⟩
 
 variable [Finite G]
 
@@ -59,7 +46,7 @@ theorem exists_chi0Block_of_sylow_baum (h129 : ASC129Statement G) {H T M : Subgr
   have hYH : twoResidual H ⊔ baum T ≤ H := sup_le hKH (hST.trans hTH)
   have hHeq : T ⊔ twoResidual H = H := sup_twoResidual_eq hT
   have hYN : H ≤ Subgroup.normalizer ((twoResidual H ⊔ baum T : Subgroup G) : Set G) :=
-    hHeq.symm.le.trans (sup_le (fun t ht => mem_normalizer_sup (hKN (hTH ht)) (hTS ht))
+    hHeq.symm.le.trans (sup_le (fun t ht => mem_normalizer_sup_of_mem (hKN (hTH ht)) (hTS ht))
       (le_sup_left.trans Subgroup.le_normalizer))
   have hSK : baum T ≤ Subgroup.normalizer (twoResidual H : Set G) := hST.trans (hTH.trans hKN)
   have hFK : CharTwo (twoResidual H) := A4.charTwo_of_normal hKH hKN hF
@@ -69,7 +56,7 @@ theorem exists_chi0Block_of_sylow_baum (h129 : ASC129Statement G) {H T M : Subgr
     refine le_inf ?_ (cgsIn_le _ _)
     refine iSup_le fun C => iSup_le fun hCS => iSup_le fun hC0 => iSup_le fun hchar => ?_
     have hTN : T ≤ Subgroup.normalizer (C : Set G) :=
-      hTS.trans (normalizer_le_of_characteristic hCS hchar)
+      hTS.trans (normalizer_le_normalizer_of_characteristic hCS hchar)
     have hlt : H ⊓ Subgroup.normalizer (C : Set G) < H := lt_of_le_of_ne inf_le_left
       fun he => hPU C hCS hC0 hchar (he ▸ inf_le_right)
     exact (inf_le_inf_right _ hYH).trans (hmin.le_of_lt (le_inf hTH hTN) hlt)

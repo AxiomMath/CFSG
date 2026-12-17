@@ -6,6 +6,8 @@ public import CFSG.Quasithin.Vol2.Ch4Sec3C57Use
 public import CFSG.Quasithin.Vol2.Ch4Sec3Lem431
 public import CFSG.Quasithin.H13.NQCatLieOverRank1
 public import CFSG.RankThree.PartOne.KF.U4Model
+import CFSG.Shared.Foundations.Basic_6
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -174,15 +176,6 @@ theorem two_le_pRank_of_elems {p : ℕ} [hp : Fact p.Prime] {K C₁ : Subgroup G
   have := CFSG.SectionRank.le_pRank_of_injective hp1 hcomm₂ hpow₂ hcard₂ F₂ hF₂ hrange
   omega
 
-omit [Finite G] in
-theorem isBlock2_conjugate_of_normalizer {H B : Subgroup G} (hB : IsBlock2 H B) {g : G}
-    (hg : g ∈ Subgroup.normalizer (H : Set G)) : IsBlock2 H (CFSG.conjugate B g) := by
-  have h1 := Setup.Campbell.isBlock2_map_conj hB g⁻¹
-  have h2 : H.map (MulAut.conj g⁻¹).toMonoidHom = H :=
-    BenderBranch.conjugate_eq_iff_mem_normalizer.mpr hg
-  rw [h2] at h1
-  exact h1
-
 end Tools
 
 section RankOne
@@ -193,7 +186,7 @@ theorem isRankOneSylow_of_lin2 {L : Subgroup G} {n : ℕ}
     (hn : 1 < n) (hlin : IsLin2Type L n) : IsRankOneSylow (oTwoQuot ↥L) := by
   obtain ⟨F, _, _, hF, α, hαs, hker, -⟩ := hlin
   have hF' : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hF]
-  have : CharP F 2 := CFSG.Timmesfeld.ClassicalOrders.charP_two_of_card_eq hF'
+  have : CharP F 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hF'
   have h4 : 4 ≤ 2 ^ n := by
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
@@ -266,7 +259,7 @@ theorem isUniqueMaxOver_of_alt3 {B Q : Subgroup G} (h3 : IsAltType B 3) (hQ2 : I
       exact h3'
     exact ⟨⟨x, hx.1⟩, by exact hmem, rfl⟩
   have hidx : Q.relIndex (B ⊔ Q) = 3 := by
-    have h1 := Lin2.card_sup_mul_card_inf hQB
+    have h1 := LocalAnalysis.UniquenessCase.PartTwo.s16t3_card_sup_mul_card_inf_of_le_normalizer hQB
     rw [sup_comm, inf_comm, hBQ, hcardB] at h1
     have h2 := Subgroup.relIndex_mul_card Q (B ⊔ Q)
     rw [inf_of_le_left (le_sup_right : Q ≤ B ⊔ Q)] at h2
@@ -334,7 +327,7 @@ theorem eq_of_isBlock2_of_pRank {H K B₁ B₂ : Subgroup G} (hH : CharTwo H) (h
       intro B hB h3B
       by_contra hyB
       have hB1 : CFSG.conjugate B y ≠ B := fun he =>
-        hyB (BenderBranch.conjugate_eq_iff_mem_normalizer.1 he)
+        hyB (OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.1 he)
       have hBy := isBlock2_conjugate_of_normalizer hB hyN
       have hByy := isBlock2_conjugate_of_normalizer hBy hyN
       have hB2 : CFSG.conjugate (CFSG.conjugate B y) y ≠ CFSG.conjugate B y := fun he =>
@@ -344,8 +337,8 @@ theorem eq_of_isBlock2_of_pRank {H K B₁ B₂ : Subgroup G} (hH : CharTwo H) (h
         apply hB1
         have h1 : CFSG.conjugate (CFSG.conjugate (CFSG.conjugate B y) y) y =
             CFSG.conjugate B y := by rw [he]
-        rw [BenderBranch.conjugate_conjugate, BenderBranch.conjugate_conjugate, ← pow_three, hy3,
-          BenderBranch.conjugate_one] at h1
+        rw [H13.A7.conjugate_conjugate_eq_conjugate_mul, H13.A7.conjugate_conjugate_eq_conjugate_mul, ← pow_three, hy3,
+          ComponentClassification.LiteratureLocal.conjugate_one'] at h1
         exact h1.symm
       have c12 := Subgroup.commutator_eq_bot_iff_le_centralizer.1
         (distinctBlocksCommuteStatement H _ _ hH hB hBy hB1.symm)
@@ -428,12 +421,12 @@ theorem as_E_6_14_of
   have h3L : 3 ∣ Nat.card L := three_dvd_card_of_type htype
   set K := Subgroup.normalizer (W : Set G) with hKdef
   have hK : CFSG.Open.pRank 3 K ≤ 2 :=
-    (A1b.pRank_le_evenRank Nat.prime_three (by norm_num) ⟨W, hW1, hW2, rfl⟩).trans h.qtke.2.2
+    (RankThree.PartOne.Sec12Two.pRank_le_evenRank_of_isTwoLocal Nat.prime_three (by norm_num) ⟨W, hW1, hW2, rfl⟩).trans h.qtke.2.2
   have hHK : H ≤ K := Subgroup.centralizer_le_normalizer _
   have hKH : K ≤ Subgroup.normalizer (H : Set G) := by
     intro g hg
-    rw [← BenderBranch.conjugate_eq_iff_mem_normalizer, hHdef,
-      BenderBranch.conjugate_centralizer, BenderBranch.conjugate_eq_iff_mem_normalizer.2 hg]
+    rw [← OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff, hHdef,
+      ComponentClassification.GSLit.conjugate_centralizer, OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.2 hg]
   have hcase : CFSG.Open.pRank 3 H ≤ 1 ∨
       ∃ y ∈ K, y ∈ Subgroup.normalizer (H : Set G) ∧ y ^ 3 = 1 ∧ y ∉ H := by
     rcases h3 with h3 | ⟨Y, hYN, hY3, hYC⟩
@@ -457,9 +450,9 @@ theorem as_E_6_14_of
     intro g hg
     have hLg := isBlock2_conjugate_of_normalizer hLblock (hKH hg)
     have h3g : 3 ∣ Nat.card (CFSG.conjugate L g) := by
-      rw [BenderBranch.card_conjugate]
+      rw [LocalAnalysis.GorensteinLyons.card_conjugate_wc]
       exact h3L
-    exact BenderBranch.conjugate_eq_iff_mem_normalizer.1
+    exact OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.1
       (eq_of_isBlock2_of_pRank hH hHK hK hLblock hLg h3L h3g hcase).symm
   have hRN : Q ≤ Subgroup.normalizer (L : Set G) := hQsyl.1.trans (hHK.trans hKL)
   have hLB : IsBlock2 (L ⊔ Q) L :=
@@ -470,7 +463,7 @@ theorem as_E_6_14_of
   have hSL : IsSylowTwoOf (Q ⊓ L) L := isSylowTwoOf_inf_of_subnormal' hQsyl hLH hLblock.2.2
   have hO₂L : pCoreOf 2 L ≤ Q :=
     (Setup.Campbell.pCoreOf_le_of_isSubnormal 2 hLH hLblock.2.2).trans
-      (B6.pCoreOf_two_le_of_isSylowTwoOf hQsyl)
+      (pCoreOf_le_of_isSylowTwoOf hQsyl)
   have hum : ∃ N : Subgroup G, CFSG.Quasithin.IsUniqueMaxOver (L ⊔ Q) Q N := by
     rcases htype with ⟨n, hn, hlin⟩ | h3 | h5
     · exact ⟨_, CFSG.Quasithin.H13.Ch4.isUniqueMaxOver_sup hRN
@@ -482,7 +475,7 @@ theorem as_E_6_14_of
   have hC : C5.NoCommonNormal Q (L ⊔ Q) M₀ := by
     intro X hXQ hX1 hHX hMX
     have hX2 : IsPGroup 2 X := hQ2.to_le hXQ
-    obtain ⟨M', hM', hNM'⟩ := exists_maxTwoLocal_ge
+    obtain ⟨M', hM', hNM'⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
       (⟨X, hX1, hX2, rfl⟩ : IsTwoLocal (Subgroup.normalizer (X : Set G)))
     have hM'M : M' = M := hU.2 M' ⟨hM', hMX.trans hNM'⟩
     exact hiM ((le_sup_left.trans hHX).trans (hM'M ▸ hNM'))
@@ -493,7 +486,7 @@ theorem as_E_6_14_of
       exact inf_le_right
     have hO := pCoreOf_ne_bot_of_isShort2 hLblock.1
     have hOp : IsPGroup 2 (pCoreOf 2 L) := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 L
-    obtain ⟨M', hM', hNM'⟩ := exists_maxTwoLocal_ge
+    obtain ⟨M', hM', hNM'⟩ := H13.NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal
       (⟨_, hO, hOp, rfl⟩ : IsTwoLocal (Subgroup.normalizer ((pCoreOf 2 L : Subgroup G) : Set G)))
     have hNLO : Subgroup.normalizer (L : Set G) ≤
         Subgroup.normalizer ((pCoreOf 2 L : Subgroup G) : Set G) :=

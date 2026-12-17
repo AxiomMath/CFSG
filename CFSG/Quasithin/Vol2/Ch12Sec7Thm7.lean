@@ -7,6 +7,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec7Lemmas
 public import CFSG.Quasithin.Background.BlueprintB2Reduced
 import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Shared.Adapters.StatedClassicalOrders
 
 public section
 
@@ -75,3 +76,15 @@ theorem theorem12_7_7_of
   · exact hHe
 
 end CFSG.Quasithin.H13
+
+end
+
+namespace CFSG.Quasithin.H13.S127
+open CFSG.Quasithin
+open scoped IsMulCommutative
+variable {G : Type} [Group G] [Finite G]
+
+public theorem isPGroup_V {T L V : Subgroup G} (h : Hyp1271 G T L V) : IsPGroup 2 V :=
+  fun v => ⟨1, Subtype.ext (by simpa using sq_eq_one_of_mem h.hyp v.2)⟩
+
+end CFSG.Quasithin.H13.S127

@@ -112,7 +112,7 @@ theorem conj_upperElt_of_conj {h : Matrix.SpecialLinearGroup (Fin 2) F} {s β : 
     rw [← hh, inv_mul_cancel_right]
   have e00 := congrArg (fun M : Matrix.SpecialLinearGroup (Fin 2) F =>
     (M : Matrix (Fin 2) (Fin 2) F) 0 0) hh'
-  simp only [Matrix.SpecialLinearGroup.coe_mul, ARS.NaturalModule.coe_upperElt, hH,
+  simp only [Matrix.SpecialLinearGroup.coe_mul, CFSG.Timmesfeld.ARS.CaseH.val_upperElt, hH,
     mul_fin_two, of_apply, cons_val', cons_val_zero, empty_val', cons_val_fin_one] at e00
   have hC : C = 0 := by
     have : β * C = 0 := by linear_combination -e00
@@ -122,7 +122,7 @@ theorem conj_upperElt_of_conj {h : Matrix.SpecialLinearGroup (Fin 2) F} {s β : 
     rfl
   rw [hA, mul_inv_eq_iff_eq_mul]
   ext i j
-  simp only [Matrix.SpecialLinearGroup.coe_mul, ARS.NaturalModule.coe_upperElt, hH]
+  simp only [Matrix.SpecialLinearGroup.coe_mul, CFSG.Timmesfeld.ARS.CaseH.val_upperElt, hH]
   rw [mul_fin_two, mul_fin_two]
   fin_cases i <;> fin_cases j <;>
     simp only [of_apply, cons_val', cons_val_zero, cons_val_one, empty_val', cons_val_fin_one,
@@ -192,7 +192,7 @@ theorem l2TorusIrredStmt : L2TorusIrredStmt := by
     rw [h1, orderOf_one] at hax
     exact absurd hax (by norm_num)
   have htr := trace_eq_one_of_pow_three hax3 hax1
-  rw [Matrix.SpecialLinearGroup.coe_mul, ARS.NaturalModule.coe_upperElt, hX, mul_fin_two] at htr
+  rw [Matrix.SpecialLinearGroup.coe_mul, ARS.CaseH.val_upperElt, hX, mul_fin_two] at htr
   simp only [of_apply, cons_val', cons_val_zero, cons_val_one, empty_val', cons_val_fin_one]
     at htr
   have hsr : s * r = 1 := by linear_combination htr - p * h2
@@ -216,7 +216,7 @@ theorem l2TorusIrredStmt : L2TorusIrredStmt := by
   have hcu : ∀ t, (c (RankOne.upperElt F t) : Matrix (Fin 2) (Fin 2) F) =
       !![1, s⁻¹ * t; 0, 1] := by
     intro t
-    rw [hc, coe_conjMat, ARS.NaturalModule.coe_upperElt, mul_fin_two, mul_fin_two]
+    rw [hc, coe_conjMat, ARS.CaseH.val_upperElt, mul_fin_two, mul_fin_two]
     ext i j
     fin_cases i <;> fin_cases j <;>
       simp only [of_apply, cons_val', cons_val_zero, cons_val_one, empty_val', cons_val_fin_one,

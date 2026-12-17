@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.GTwoFour.CoverRoots
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public noncomputable section
 
@@ -31,7 +33,7 @@ theorem commutator_mem_zpowers_of_additive {K : Type*} [Field K] [CharP K 2] {G 
       add_comm])
   have hadd : ∀ s₁ s₂ s', β (s₁ + s₂) s' = β s₁ s' * β s₂ s' := fun s₁ s₂ s' => by
     rw [← hβ (e := σ (φ s₁) * σ (φ s₂)) (e' := σ (φ s')) (by rw [map_mul, hσ, hσ, hφ]) (hσ _),
-      commutatorElement_mul_left', ← hβdef, ← hβdef, mem_center_iff.1 (hcen s₂ s') (σ (φ s₁)),
+      commutatorElement_mul_left_eq_conj_mul, ← hβdef, ← hβdef, mem_center_iff.1 (hcen s₂ s') (σ (φ s₁)),
       mul_inv_cancel_right]
     exact (mem_center_iff.1 (hcen s₂ s') (β s₁ s')).symm
   have hswap : ∀ s s', β s' s = (β s s')⁻¹ := fun s s' => by
@@ -117,7 +119,7 @@ theorem exists_unit_forall_eq {K : Type} [Field K] [CharP K 2] (hK : Nat.card K 
   · exact Or.inl h0
   by_cases h1 : s = 1
   · exact Or.inr (Or.inl h1)
-  rcases eq_or_eq_sq_of_sq_add hωsq (sq_add_self_add_one hK h0 h1) with h | h
+  rcases root_cases hωsq (sq_add_self_add_one hK h0 h1) with h | h
   · exact Or.inr (Or.inr (Or.inl h))
   · refine Or.inr (Or.inr (Or.inr ?_))
     rw [h]

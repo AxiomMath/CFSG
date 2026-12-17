@@ -8,6 +8,7 @@ public import Mathlib.Data.Nat.Totient
 public import Mathlib.Data.Rat.Floor
 public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -32,12 +33,6 @@ structure H2Cfg (G : Type*) [Group G] (t v : G) (J : Subgroup G) : Prop where
 namespace H2Cfg
 
 variable {G : Type*} [Group G] {t v : G} {J : Subgroup G}
-
-private theorem cfgAux_centralizer_one_eq_top :
-    centralizer ({(1 : G)} : Set G) = ⊤ := by
-  rw [Subgroup.centralizer_eq_top_iff_subset]
-  rintro x rfl
-  exact Subgroup.one_mem _
 
 theorem t_sq (cfg : H2Cfg G t v J) : t * t = 1 := by
   have h := pow_orderOf_eq_one t
@@ -126,7 +121,7 @@ theorem v_ne_one (cfg : H2Cfg G t v J) : v ≠ 1 := by
   intro h
   have htop : centralizer ({t} : Set G) = ⊤ := by
     rw [← cfg.cent_v, h]
-    exact cfgAux_centralizer_one_eq_top
+    exact centralizer_one_eq_top
   have hcomm : ∀ y : G, y * t = t * y := fun y => by
     have hy : y ∈ centralizer ({t} : Set G) := by rw [htop]; exact Subgroup.mem_top y
     exact mem_centralizer_singleton_iff.mp hy
@@ -137,7 +132,7 @@ theorem v_ne_t (cfg : H2Cfg G t v J) : v ≠ t := by
   have h1 : t * v = 1 := by rw [h, cfg.t_sq]
   have htop : centralizer ({t} : Set G) = ⊤ := by
     rw [← cfg.cent_tv, h1]
-    exact cfgAux_centralizer_one_eq_top
+    exact centralizer_one_eq_top
   have hcomm : ∀ y : G, y * t = t * y := fun y => by
     have hy : y ∈ centralizer ({t} : Set G) := by rw [htop]; exact Subgroup.mem_top y
     exact mem_centralizer_singleton_iff.mp hy

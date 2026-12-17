@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec14.Item142L3Res3ProofHom
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LieType.SeitzGeneration.OutdiagHeis
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiDefs
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_8
 
 public section
 
@@ -21,13 +23,6 @@ variable {K : Type} [Field K]
 section Fourier
 
 variable {τ : K} (hτ : τ ^ 3 = 1) (hτ1 : τ ≠ 1)
-
-include hτ hτ1 in
-theorem one_add_tau_add_sq : 1 + τ + τ ^ 2 = 0 := by
-  have h : (τ - 1) * (1 + τ + τ ^ 2) = 0 := by linear_combination hτ
-  rcases mul_eq_zero.mp h with h0 | h0
-  · exact absurd (sub_eq_zero.mp h0) hτ1
-  · exact h0
 
 include hτ in
 theorem fourier_mul_cyc :

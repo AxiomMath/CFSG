@@ -15,7 +15,7 @@ open CFSG.KS.Raw CFSG.KS.SporSch.M24 CFSG.Sporadic.Co1Schreier.Native
 theorem pow_unpack (M : Nat) : ∀ e : Nat, pow (unpack 24 24 M) e = unpack 24 24 (pwK M e)
   | 0 => MatL.unpack_idM.symm
   | e + 1 => by
-    have h : pwK M (e + 1) = CFSG.KC.Co1B.mulWK (pwK M e) M := MatL.strictN_eq _ _
+    have h : pwK M (e + 1) = CFSG.KC.Co1B.mulWK (pwK M e) M := KS.QMdlK.strictN_q _ _
     rw [pow, pow_unpack M e, mul_unpackW, h]
 
 theorem a0Row_eq {rs : List Rows} {D : Nat → Nat}

@@ -44,10 +44,10 @@ variable {k A B : Type} [Field k] [CommRing A] [Algebra k A] [CommRing B] [Algeb
 
 theorem isEtaleAt_ker_of_bijective_tangentMap [Algebra.FiniteType k A]
     [Algebra.FormallySmooth k A] [Algebra.FiniteType k B] (φ : B →ₐ[k] A)
-    (hφ : ∀ b, algebraMap B A b = φ b) (x : A →ₐ[k] k) [(RingHom.ker x).IsPrime]
+    (hφ : ∀ b, algebraMap B A b = φ b) (x : A →ₐ[k] k) [(RingHom.ker x.toRingHom).IsPrime]
     (h : Function.Bijective (tangentMap φ (rfl : x.comp φ = x.comp φ))) :
-    Algebra.IsEtaleAt B (RingHom.ker x) := by
-  set P := RingHom.ker x
+    Algebra.IsEtaleAt B (RingHom.ker x.toRingHom) := by
+  set P := RingHom.ker x.toRingHom
   let L := Localization.AtPrime P
   have hunit : ∀ s : P.primeCompl, IsUnit (x s) := fun s => isUnit_iff_ne_zero.2 s.2
   let xL : L →ₐ[k] k := IsLocalization.liftAlgHom (M := P.primeCompl) (f := x) hunit
@@ -113,7 +113,7 @@ theorem exceptional_Lang_smooth_tangent_isomorphism_open {k : Type} [Field k] [I
       (φ : B →+* A).Etale ∧ IsOpenMap (PrimeSpectrum.comap (φ : B →+* A)) ∧
       ∃ U : Set (PrimeSpectrum B), IsOpen U ∧
         {y : B →ₐ[k] k | ∃ x : A →ₐ[k] k, x.comp φ = y} =
-          {y | (⟨RingHom.ker y, RingHom.ker_isPrime y⟩ : PrimeSpectrum B) ∈ U}) := by
+          {y | (⟨RingHom.ker y.toRingHom, RingHom.ker_isPrime _⟩ : PrimeSpectrum B) ∈ U}) := by
   let : Algebra B A := (φ : B →+* A).toAlgebra
   have hφ : ∀ b, algebraMap B A b = φ b := fun _ => rfl
   have : IsScalarTower k B A := .of_algebraMap_eq fun c => (φ.commutes c).symm
@@ -121,17 +121,18 @@ theorem exceptional_Lang_smooth_tangent_isomorphism_open {k : Type} [Field k] [I
   have : Algebra.FiniteType B A := Algebra.FiniteType.of_restrictScalars_finiteType k B A
   have : Algebra.FinitePresentation B A := Algebra.FinitePresentation.of_finiteType.1 inferInstance
   have hloc : ∀ x : A →ₐ[k] k, Function.Bijective (tangentMap φ (rfl : x.comp φ = x.comp φ)) →
-      (⟨RingHom.ker x, RingHom.ker_isPrime x⟩ : PrimeSpectrum A) ∈ Algebra.etaleLocus B A := by
+      (⟨RingHom.ker x.toRingHom, RingHom.ker_isPrime _⟩ : PrimeSpectrum A) ∈
+        Algebra.etaleLocus B A := by
     intro x hx
-    have := RingHom.ker_isPrime x
+    have := RingHom.ker_isPrime x.toRingHom
     exact isEtaleAt_ker_of_bijective_tangentMap φ hφ x hx
   have hopen : ∀ (C : Type) [CommRing C] [Algebra B C] [Algebra.Etale B C],
       IsOpenMap (PrimeSpectrum.comap (algebraMap B C)) := fun _ _ _ _ =>
     PrimeSpectrum.isOpenMap_comap_of_hasGoingDown_of_finitePresentation
   refine ⟨fun x hx => ?_, fun hall => ?_⟩
-  · have := RingHom.ker_isPrime x
-    have : Algebra.IsEtaleAt B (RingHom.ker x) := hloc x hx
-    obtain ⟨s, hs, hét⟩ := Algebra.exists_etale_of_isEtaleAt (R := B) (RingHom.ker x)
+  · have := RingHom.ker_isPrime x.toRingHom
+    have : Algebra.IsEtaleAt B (RingHom.ker x.toRingHom) := hloc x hx
+    obtain ⟨s, hs, hét⟩ := Algebra.exists_etale_of_isEtaleAt (R := B) (RingHom.ker x.toRingHom)
     have heq : (algebraMap A (Localization.Away s)).comp (φ : B →+* A) =
         algebraMap B (Localization.Away s) := (IsScalarTower.algebraMap_eq B A _).symm
     refine ⟨s, hs, ?_, ?_⟩
@@ -145,9 +146,9 @@ theorem exceptional_Lang_smooth_tangent_isomorphism_open {k : Type} [Field k] [I
       refine Set.eq_univ_of_forall fun p => ?_
       obtain ⟨m, hm, hpm⟩ := Ideal.exists_le_maximal p.asIdeal p.isPrime.ne_top
       obtain ⟨x, hx⟩ := exists_algHom_ker_eq k A m
-      have hspec : p ⤳ (⟨RingHom.ker x, RingHom.ker_isPrime x⟩ : PrimeSpectrum A) := by
+      have hspec : p ⤳ (⟨RingHom.ker x.toRingHom, RingHom.ker_isPrime _⟩ : PrimeSpectrum A) := by
         rw [← PrimeSpectrum.le_iff_specializes]
-        change p.asIdeal ≤ RingHom.ker x
+        change p.asIdeal ≤ RingHom.ker x.toRingHom
         rw [hx]
         exact hpm
       exact hspec.mem_open Algebra.isOpen_etaleLocus (hloc x (hall x))
@@ -157,12 +158,12 @@ theorem exceptional_Lang_smooth_tangent_isomorphism_open {k : Type} [Field k] [I
     simp only [Set.mem_ofPred_eq, Set.mem_range]
     constructor
     · rintro ⟨x, rfl⟩
-      refine ⟨⟨RingHom.ker x, RingHom.ker_isPrime x⟩, PrimeSpectrum.ext ?_⟩
+      refine ⟨⟨RingHom.ker x.toRingHom, RingHom.ker_isPrime x.toRingHom⟩, PrimeSpectrum.ext ?_⟩
       ext b
       simp [RingHom.mem_ker]
     ·
       rintro ⟨q, hq⟩
-      have hle : Ideal.map (φ : B →+* A) (RingHom.ker y) ≤ q.asIdeal := by
+      have hle : Ideal.map (φ : B →+* A) (RingHom.ker y.toRingHom) ≤ q.asIdeal := by
         rw [Ideal.map_le_iff_le_comap]
         have := congrArg PrimeSpectrum.asIdeal hq
         rw [PrimeSpectrum.comap_asIdeal] at this
@@ -170,12 +171,13 @@ theorem exceptional_Lang_smooth_tangent_isomorphism_open {k : Type} [Field k] [I
       obtain ⟨m, hm, hIm⟩ := Ideal.exists_le_maximal _ (ne_top_of_le_ne_top q.isPrime.ne_top hle)
       obtain ⟨x, hx⟩ := exists_algHom_ker_eq k A m
       refine ⟨x, AlgHom.ext fun b => ?_⟩
-      have hb : b - algebraMap k B (y b) ∈ RingHom.ker y := by simp [RingHom.mem_ker]
-      have : φ (b - algebraMap k B (y b)) ∈ RingHom.ker x := by
+      have hb : b - algebraMap k B (y b) ∈ RingHom.ker y.toRingHom := by simp [RingHom.mem_ker]
+      have : φ (b - algebraMap k B (y b)) ∈ RingHom.ker x.toRingHom := by
         rw [hx]
         exact hIm (Ideal.mem_map_of_mem _ hb)
-      rw [RingHom.mem_ker, map_sub, map_sub, AlgHom.commutes, AlgHom.commutes,
-        Algebra.algebraMap_self, RingHom.id_apply, sub_eq_zero] at this
+      rw [RingHom.mem_ker, AlgHom.toRingHom_eq_coe, RingHom.coe_coe, map_sub, map_sub,
+        AlgHom.commutes, AlgHom.commutes, Algebra.algebraMap_self, RingHom.id_apply,
+        sub_eq_zero] at this
       exact this
 
 end CFSG.LieType.AlgebraicGroups

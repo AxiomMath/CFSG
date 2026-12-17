@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.SL2ModulesDensity
 public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 

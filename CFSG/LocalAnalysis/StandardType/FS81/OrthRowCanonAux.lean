@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.FS81.OrthMaxTorus
 public import CFSG.LocalAnalysis.StandardType.FS81.RowFacts
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1OmCBasic
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowX1OmCSub
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -41,7 +42,7 @@ theorem exists_pow_of_commute_rot_of_plane {p : V × V} (hp : MinusPair Q p.1 p.
     have h := congrArg (fun z : V ≃ₗ[ZMod 2] V => z p.1) hcomm.eq
     rw [mul_apply_eq_comp, mul_apply_eq_comp, rot_apply_left hp] at h
     exact h
-  rcases zmod_two_cases α with rfl | rfl <;> rcases zmod_two_cases β with rfl | rfl
+  rcases zmod2_cases α with rfl | rfl <;> rcases zmod2_cases β with rfl | rfl
   · exfalso
     have h0 : g p.1 = 0 := by rw [hga, zero_smul, zero_smul, add_zero]
     have h1 : g p.1 = g 0 := by rw [h0, map_zero]
@@ -69,7 +70,7 @@ theorem exists_pow_of_commute_rot_of_plane {p : V × V} (hp : MinusPair Q p.1 p.
     have hg1 : g p.1 = p.1 + p.2 := by rw [hga, one_smul, one_smul]
     have hg2 : g p.2 = p.1 := by
       rw [hgb, hg1, map_add, rot_apply_left hp, rot_apply_right hp]
-      rw [add_comm p.1 p.2, ← add_assoc, vec_add_self, zero_add]
+      rw [add_comm p.1 p.2, ← add_assoc, add_self_V, zero_add]
     have hrot2 : (rot Q p.1 p.2) ((rot Q p.1 p.2) (c • p.1 + d • p.2)) =
         c • (p.1 + p.2) + d • p.1 := by
       rw [map_add, map_smul, map_smul]
@@ -77,7 +78,7 @@ theorem exists_pow_of_commute_rot_of_plane {p : V × V} (hp : MinusPair Q p.1 p.
       simp only [map_add, map_smul]
       rw [rot_apply_left hp, rot_apply_right hp]
       have h : p.2 + (p.1 + p.2) = p.1 := by
-        rw [add_comm p.1 p.2, ← add_assoc, vec_add_self, zero_add]
+        rw [add_comm p.1 p.2, ← add_assoc, add_self_V, zero_add]
       rw [h]
     rw [hg1, hg2, pow_two, mul_apply_eq_comp, hrot2]
 

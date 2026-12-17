@@ -4,6 +4,9 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerp25Pf2A
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinLayer
 public import CFSG.ClassicalInvolution.Asc77.AscC25H1
 public import CFSG.ClassicalInvolution.Asc77.AscC25Y2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -13,7 +16,6 @@ set_option autoImplicit false
 namespace CFSG.ClassicalInvolution.Q8P.Asc77.P25S
 
 open CFSG.ClassicalInvolution.Asc77.C25Y (GoodFusion)
-open CFSG.ClassicalInvolution.Asc77.C25H (zpow_eq_one_or_self)
 open scoped commutatorElement
 
 open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
@@ -36,7 +38,7 @@ theorem false_of_isolated {a : G} (haS : a ∈ (S : Subgroup G)) (ha2 : a * a = 
   have hiso : ∀ g : G, g * a * g⁻¹ ∈ (S : Subgroup G) → g * a * g⁻¹ = a := by
     intro g hg
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp (hsc g hg)
-    rcases zpow_eq_one_or_self ha2 k with h | h
+    rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq ha2 k with h | h
     · exact absurd (hk.symm.trans h) (hne1 g)
     · exact hk.symm.trans h
   have hzc : ∀ s ∈ (S : Subgroup G), s * a = a * s := by
@@ -60,7 +62,7 @@ theorem comm_of_normalizes_of_trivialOnQuot {M T : Subgroup G} (hT2 : IsPGroup 2
     rw [this]
     exact T.mul_mem hrT (T.inv_mem hr)
   have hodd : ⁅s, r⁆ ∈ oddCoreIn M := hsM.2 r (hTM hr)
-  have h1 := CFSG.ClassicalInvolution.Asc77.C25Y.eq_one_of_mem_isPGroup_of_mem_odd hT2
+  have h1 := eq_one_of_pgroup_of_odd hT2
     (odd_card_oddCoreIn M) hcomm hodd
   have h2 : s * r * s⁻¹ * r⁻¹ = 1 := by
     simpa [commutatorElement_def] using h1
@@ -280,7 +282,7 @@ theorem not_goodFusion (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) {a : G}
     apply hRne
     have h1 : conjSub t' R = R := by
       rw [← h]
-      exact T7F2.conjSub_eq_of_centralizes fun r hr => hyp.hzS r (hyp.hR.2.2 hr)
+      exact Asc77.conjSub_eq_of_forall_commute fun r hr => hyp.hzS r (hyp.hR.2.2 hr)
     rw [← ht'R, h1]
   have ht'z : t' * z = z * t' := hzS t' ht'S
   have hzc : z * t' * z⁻¹ = t' := by
@@ -375,7 +377,7 @@ theorem not_goodFusion (hyp : Hyp25 Ω K K' W S R R' z t u₁ u₂) {a : G}
         g' * e * g'⁻¹ ∈ Subgroup.zpowers a := by
       intro e he g' hg'
       obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp he
-      rcases zpow_eq_one_or_self ha2 k with hk | hk
+      rcases ComponentClassification.HarrisLit.Hin.zpow_eq_one_or_eq ha2 k with hk | hk
       · rw [hk]
         simp only [mul_one, mul_inv_cancel]
         exact Subgroup.one_mem _

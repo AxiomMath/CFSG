@@ -3,18 +3,15 @@ module
 public import CFSG.RankThree.PartTwo.Sec6.Item611Res4ProofE81Tools
 public import CFSG.Sporadic.Recognition.McLASThreeLocalCert
 public import CFSG.RankThree.PartTwo.Sec4.T444.Item434SporMcL9Local
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Shared.Certificates.Kernel.McLAS.ThreeF
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec6.Res611Res4
 
 open CFSG.Sporadic.Schreier (mclP)
-
-theorem factorization_three_mcl : (898128000 : ℕ).factorization 3 = 6 := by
-  have h : (898128000 : ℕ) = 3 ^ 6 * 1232000 := by norm_num
-  rw [h, Nat.factorization_mul (by positivity) (by norm_num), Finsupp.add_apply,
-    Nat.Prime.factorization_pow Nat.prime_three]
-  simp [Nat.factorization_eq_zero_of_not_dvd (show ¬ 3 ∣ 1232000 by norm_num)]
 
 theorem not_forall_comm_of_involution_mclP
     {D : Subgroup mclP}
@@ -68,7 +65,7 @@ theorem e81InvAt_mclP :
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨x, R, T, A, -, -, -, -, hL⟩ :=
     CFSG.Sporadic.Recognition.McLAS.threeLocal_of_embedding mclP.subtype mclP.subtype_injective
-      (Subgroup.range_subtype mclP) CFSG.Sporadic.Recognition.McLAS.threeFacts_cert'
+      (Subgroup.range_subtype mclP) CertificateChecks.KernelMcLAS.threeFacts
       CFSG.Sporadic.Recognition.McLAS.threeLocalCheck_eq_true
   have hT : Nat.card T = 3 ^ (Nat.card mclP).factorization 3 := by
     rw [hL.card_T, CFSG.Sporadic.Schreier.card_mclP, factorization_three_mcl]
@@ -80,7 +77,7 @@ theorem e81InvAt_mclP :
     CFSG.RankThree.PartTwo.Sec4.Item434SporMcL9.exists_klein_basis
   set D := Subgroup.closure (Set.range e) with hD
   have hDe : CFSG.Assembly.IsElemAbelian 3 D :=
-    isElemAbelian_of_le CFSG.RankThree.PartTwo.Sec4.Item434SporGen.isElemAbelian_mclD
+    Sec5.isElemAbelian_of_le CFSG.RankThree.PartTwo.Sec4.Item434SporGen.isElemAbelian_mclD
       ((Subgroup.closure_le _).mpr (Set.range_subset_iff.mpr heD))
   have heD' : ∀ i, e i ∈ D := fun i => Subgroup.subset_closure ⟨i, rfl⟩
   have hsq : ∀ d ∈ D, s ^ 2 * d = d * s ^ 2 := by
@@ -118,7 +115,7 @@ theorem e81InvAt_mclP :
     rw [hcs] at this
     omega
   obtain ⟨t, ht1, ht2, hts⟩ := exists_involution_of_sq hsq hd₀ hmove
-    (fun u hu1 hu2 => not_forall_comm_of_involution_mclP (isPGroup_of_isElemAbelian hDe) hcard
+    (fun u hu1 hu2 => not_forall_comm_of_involution_mclP (Open.IsElemAbelian.isPGroup hDe) hcard
       hu1 hu2)
   have ht0 : t * e 0 * t⁻¹ = e 0 := by rw [hts _ (heD' 0), hs0]
   have ht1' : t * e 1 * t⁻¹ = e 1 := by rw [hts _ (heD' 1), hs1]
@@ -126,7 +123,7 @@ theorem e81InvAt_mclP :
   have ht3' : t * e 3 * t⁻¹ = (e 3)⁻¹ := by rw [hts _ (heD' 3), hs3]
   have htN : t ∈ Subgroup.normalizer (D : Set mclP) := by
     rw [hD]
-    refine mem_normalizer_closure_of_conj_mem ?_
+    refine mem_normalizer_closure ?_
     rintro _ ⟨i, rfl⟩
     fin_cases i
     · change t * e 0 * t⁻¹ ∈ D

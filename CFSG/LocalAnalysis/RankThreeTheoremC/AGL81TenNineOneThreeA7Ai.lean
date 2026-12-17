@@ -155,7 +155,6 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81NineThreeStepsAt
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenNineNormal
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenNineOneHolds
 public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAlt
-public import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeThreeAtProof
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseOne3ACentralBaseXQ
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseThree3LinTwo
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3CentralU
@@ -163,7 +162,6 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.D1CaseTwo3InnerNotQRankTwo
 public import CFSG.LocalAnalysis.RankThreeTheoremC.D1KlingenSp4Main
 public import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3M11Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Sp62Transport
-public import CFSG.Quasithin.Background.F3
 public import CFSG.Quasithin.H13.L32NKGSp6Group
 public import CFSG.Quasithin.H13.Sp62D3
 public import CFSG.Quasithin.Recognition.F4Moufang
@@ -196,6 +194,8 @@ public import Certificates.Certificate12623
 public import Certificates.Certificate14953
 public import Certificates.Certificate5124
 public import Certificates.Certificate8166
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -223,28 +223,6 @@ theorem orderOf_c1 : orderOf c1 = 3 :=
 theorem orderOf_c2 : orderOf c2 = 3 :=
   orderOf_eq_prime (by decide) (by decide)
 
-theorem pow_sixteen_of_isPGroup {T : Subgroup (Perm (Fin 7))} (hT : IsPGroup 2 T) {x : Perm (Fin 7)}
-    (hx : x ∈ T) : x ^ 16 = 1 := by
-  obtain ⟨k, hk⟩ := hT ⟨x, hx⟩
-  have h1 : x ^ 2 ^ k = 1 := by
-    have := congrArg Subtype.val hk
-    simpa using this
-  obtain ⟨m, -, hmo⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one h1)
-  have hc : orderOf x ∣ 5040 := by
-    have := orderOf_dvd_card (x := x)
-    rw [Fintype.card_perm, Fintype.card_fin] at this
-    exact this
-  rw [hmo] at hc
-  have hm4 : m ≤ 4 := by
-    by_contra h
-    have h5 : 2 ^ 5 ∣ 2 ^ m := pow_dvd_pow 2 (by omega)
-    have := h5.trans hc
-    norm_num at this
-  have h16 : orderOf x ∣ 16 := by
-    rw [hmo]
-    exact (pow_dvd_pow 2 hm4).trans (by norm_num)
-  exact orderOf_dvd_iff_pow_eq_one.mp h16
-
 theorem badG_eq_false {T : Subgroup (Perm (Fin 7))}
     (hT : IsPGroup 2 T) (hT1 : T ≠ ⊥) (hE : ∀ x ∈ e9, ∀ t ∈ T, x * t * x⁻¹ ∈ T)
     {g : Perm (Fin 7)} (hg : ∀ t ∈ T, g * t * g⁻¹ ∈ T) : badG g = false := by
@@ -253,7 +231,7 @@ theorem badG_eq_false {T : Subgroup (Perm (Fin 7))}
   obtain ⟨hA, hB⟩ := hc
   have hinv : ∀ s ∈ T, s * s = 1 → s ≠ 1 → s ∈ vInv := fun s hs hss hs1 =>
     hA s hss hs1 fun x hx y hy =>
-      pow_sixteen_of_isPGroup hT (T.mul_mem (hE x hx s hs) (hE y hy s hs))
+      pow_sixteen hT (T.mul_mem (hE x hx s hs) (hE y hy s hs))
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨n, hn⟩ := (IsPGroup.iff_card).1 hT
   have hn0 : n ≠ 0 := by
@@ -281,7 +259,7 @@ theorem badG_eq_false {T : Subgroup (Perm (Fin 7))}
   have huV := hinv _ huT hu2 hu1
   by_contra hbad
   have hbad' : badG g = true := by simpa using hbad
-  exact hB g hbad' t htV huV (pow_sixteen_of_isPGroup hT (T.mul_mem t.2 huT))
+  exact hB g hbad' t htV huV (pow_sixteen hT (T.mul_mem t.2 huT))
 
 section Abstract
 
@@ -398,7 +376,7 @@ abbrev nML : Subgroup G := M ⊓ normalizer (L : Set G)
 
 theorem barOf_mem_normalizer (y : nML M L) :
     barOf M L y ∈ normalizer (barM M L : Set (↥M ⧸ CFSG.pCore 2 ↥M)) := by
-  apply TenNineOneThree.mem_normalizer_of_conj_mem
+  apply mem_normalizer_of_forall
   rintro _ ⟨m, hm, rfl⟩
   refine ⟨Subgroup.inclusion inf_le_left y * m * (Subgroup.inclusion inf_le_left y)⁻¹, ?_, ?_⟩
   · show ((Subgroup.inclusion inf_le_left y * m * (Subgroup.inclusion inf_le_left y)⁻¹ : ↥M) : G) ∈ L
@@ -541,7 +519,7 @@ theorem agl81TenNineOneThreeAiCfg_holds
       have := congrArg Subtype.val h2
       exact (QuotientGroup.eq_one_iff _).mp this
     have h4 : (a : G) ∈ pCoreOf 2 M := ⟨_, h3, rfl⟩
-    exact Subtype.ext (ASevenBlock.eq_one_of_mem_two_three
+    exact Subtype.ext (eq_one_of_isPGroup_two_three
       (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 M) hQ'3 h4 (Subgroup.mem_subgroupOf.mp ha).1)
   set Ealt : Subgroup (alternatingGroup (Fin 7)) :=
     (AN.map (actS e)).comap (alternatingGroup (Fin 7)).subtype with hEalt
@@ -630,7 +608,7 @@ theorem agl81TenNineOneThreeAiCfg_holds
       exact hM2 h''
     apply hL.not_le_normalizer
     intro l hl
-    apply TenNineOneThree.mem_normalizer_of_conj_mem
+    apply mem_normalizer_of_forall
     intro t ht
     have h := hcomm t⁻¹ (S.inv_mem ht) l⁻¹ (L.inv_mem hl)
     have : l * t * l⁻¹ = t * (t⁻¹ * l⁻¹⁻¹ * t⁻¹⁻¹ * l⁻¹) := by group
@@ -649,7 +627,7 @@ theorem agl81TenNineOneThreeAiCfg_holds
       rcases hc with rfl | rfl; exacts [orderOf_c1, orderOf_c2]
     · intro g hg hgQ
       set gN : N := ⟨g, hYN hg⟩
-      have hmap := TenNineOneThree.map_map_conj N.subtype (blockAi σ AN c) gN
+      have hmap := ggStBb_map_map_conj N.subtype (blockAi σ AN c) gN
       simp only [Subgroup.subtype_apply] at hmap
       rw [show (gN : G) = g from rfl] at hmap
       rw [hmap] at hgQ ⊢
@@ -674,7 +652,7 @@ theorem agl81TenNineOneThreeWCQCfg_holds
     (hNX3 : D1NoXBlock3 G) (hE : Asc81bASevenPLRankNX) (h93 : Asc81bNineThree) :
     AGL81TenNineOneThreeWCQCfg G :=
   agl81TenNineOneThreeWCQCfg_of_ai
-    (agl81TenNineOneThreeAiCfg_holds hNX3 hE (asc81bEightSix_of_bhs bhsLocalCStar_proved) h93
+    (agl81TenNineOneThreeAiCfg_holds hNX3 hE (CFSG.AGLEmbedding.asc81bEightSix_of_tenThree bhsLocalCStar_proved) h93
       fun q hv _ => CFSG.RankThree.PartTwo.Sec11.KSListsProof.card_G2_carrier q hv)
 
 end CFSG.LocalAnalysis.RankThreeTheoremC

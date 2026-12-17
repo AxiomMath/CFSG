@@ -5,6 +5,10 @@ import CFSG.RankThree.S4Free.Stellmacher32
 import CFSG.LieType.Ree.SuzukiSimple
 public import CFSG.RankThree.S4Free.Stellmacher24Ext
 public import CFSG.RankThree.S4Free.Stellmacher34Core
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.RankThree.S4Free.Basic
 
 public section
 
@@ -47,19 +51,6 @@ section Host
 variable {G : Type*} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem subgroupOf_map_conj {L Q : Subgroup G} (hQL : Q ≤ L) (x : L) :
-    (Q.map (MulAut.conj (x : G)).toMonoidHom).subgroupOf L =
-      (Q.subgroupOf L).map (MulAut.conj x).toMonoidHom := by
-  ext y
-  simp only [mem_subgroupOf, mem_map, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-  constructor
-  · rintro ⟨q, hq, hqy⟩
-    refine ⟨⟨q, hQL hq⟩, hq, Subtype.ext ?_⟩
-    simpa using hqy
-  · rintro ⟨q, hq, rfl⟩
-    exact ⟨q, hq, by simp⟩
-
-omit [Finite G] in
 theorem szCfg_of_isL24Sz {T W L : Subgroup G} (hT : IsPGroup 2 T)
     (hW : CFSG.Open.IsElemAbelian 2 W) (hWT : W ≤ T) (hTW : T ≤ normalizer (W : Set G))
     (hL : Stell.IsL24Sz T (normalizer (W : Set G)) W L) :
@@ -84,7 +75,7 @@ theorem szCfg_of_isL24Sz {T W L : Subgroup G} (hT : IsPGroup 2 T)
       card_K := hK
       surjective := e.surjective.comp (QuotientGroup.mk'_surjective R)
       ker_eq := ?_ }
-  · refine Stell.isElemAbelian_of_map L.subtype_injective ?_
+  · refine KC.FixBoundK.isElemAbelian_of_map L.subtype_injective ?_
     rw [subgroupOf_map_subtype, inf_of_le_left hWL]
     exact hW
   · rw [hN]
@@ -103,7 +94,7 @@ theorem szCfg_of_isL24Sz {T W L : Subgroup G} (hT : IsPGroup 2 T)
     have hWxL : W.map (MulAut.conj (x : G)).toMonoidHom ≤ L := by
       rintro _ ⟨w, hw, rfl⟩
       exact L.mul_mem (L.mul_mem x.2 (hWL hw)) (L.inv_mem x.2)
-    rwa [subgroupOf_sup hWL hWxL, subgroupOf_map_conj hWL, subgroupOf_self] at h1
+    rwa [subgroupOf_sup hWL hWxL, rckRPirg_subgroupOf_map_conj hWL, subgroupOf_self] at h1
   · ext g
     rw [MonoidHom.mem_ker, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom,
       MulEquiv.map_eq_one_iff, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
@@ -113,17 +104,6 @@ end Host
 section Centralizer
 
 variable {G : Type*} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_map_conj {W : Subgroup G} {p x : G}
-    (hp : x⁻¹ * p * x ∈ normalizer (W : Set G)) :
-    p ∈ normalizer ((W.map (MulAut.conj x).toMonoidHom : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff]
-  intro y
-  rw [Stell33.mem_map_conj_iff, Stell33.mem_map_conj_iff]
-  have e : x⁻¹ * (p * y * p⁻¹) * x = (x⁻¹ * p * x) * (x⁻¹ * y * x) * (x⁻¹ * p * x)⁻¹ := by group
-  rw [e]
-  exact mem_normalizer_iff.mp hp _
 
 theorem comm_mem_oTwoSub {T W L : Subgroup G} (hT : IsPGroup 2 T) (hTi : ¬ 2 ∣ T.index)
     (hTW : T ≤ normalizer (W : Set G)) (hWL : W ≤ L) {x : G} (_hxL : x ∈ L)
@@ -135,7 +115,7 @@ theorem comm_mem_oTwoSub {T W L : Subgroup G} (hT : IsPGroup 2 T) (hTi : ¬ 2 �
     rwa [IsPGroup.toSylow_coe] at h1
   have hPL : oTwo G ⊓ L ≤ oTwoSub L := by
     refine Stell33.le_oTwoSub inf_le_right ?_ ((Stell.oTwo_isPGroup G).to_le inf_le_left)
-    refine Stell33.le_normalizer_of_forall_conj_mem fun g hg y hy => ?_
+    refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun g hg y hy => ?_
     exact ⟨(inferInstance : (oTwo G).Normal).conj_mem _ hy.1 g,
       L.mul_mem (L.mul_mem hg hy.2) (L.inv_mem hg)⟩
   let C : Subgroup G :=
@@ -170,7 +150,7 @@ theorem comm_mem_oTwoSub {T W L : Subgroup G} (hT : IsPGroup 2 T) (hTi : ¬ 2 �
       exact L.mul_mem (hWL this) (L.inv_mem (hWL hw))
   have hWxC : W.map (MulAut.conj x).toMonoidHom ≤ C := by
     intro w hw
-    have hwL : w ∈ L := hsup ▸ mem_sup_right hw
+    have hwL : w ∈ L := hsup ▸ Subgroup.mem_sup_right hw
     refine ⟨hwL, fun q hq => hPL ⟨?_, ?_⟩⟩
     · have := (inferInstance : (oTwo G).Normal).conj_mem _ (inv_mem hq) w
       rw [commutatorElement_def, show q * w * q⁻¹ * w⁻¹ = q * (w * q⁻¹ * w⁻¹) by group]
@@ -179,10 +159,10 @@ theorem comm_mem_oTwoSub {T W L : Subgroup G} (hT : IsPGroup 2 T) (hTi : ¬ 2 �
         refine hTW (hPT ?_)
         have := (inferInstance : (oTwo G).Normal).conj_mem _ hq x⁻¹
         rwa [inv_inv] at this
-      have hqN := mem_normalizer_map_conj hqx
+      have hqN := PartTwo.Sec14.Desc143X.A6.mem_normalizer_map_conj hqx
       rw [commutatorElement_def]
       have h1 := (mem_normalizer_iff.mp hqN w).mp hw
-      have h1L : q * w * q⁻¹ ∈ L := hsup ▸ mem_sup_right h1
+      have h1L : q * w * q⁻¹ ∈ L := hsup ▸ Subgroup.mem_sup_right h1
       exact L.mul_mem h1L (L.inv_mem hwL)
   have hLC : L ≤ C := by
     rw [← hsup]
@@ -216,7 +196,7 @@ theorem commutator_le_oTwoSub {T W L : Subgroup G} (hT : IsPGroup 2 T) (hTi : ¬
   have hPL : oTwo G ⊓ L ≤ oTwoSub L := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     refine Stell33.le_oTwoSub inf_le_right ?_ ((Stell.oTwo_isPGroup G).to_le inf_le_left)
-    refine Stell33.le_normalizer_of_forall_conj_mem fun g hg y hy => ?_
+    refine HardMathSupport.Timmesfeld.Balance.Alt.le_normalizer_of_forward fun g hg y hy => ?_
     exact ⟨(inferInstance : (oTwo G).Normal).conj_mem _ hy.1 g,
       L.mul_mem (L.mul_mem hg hy.2) (L.inv_mem hg)⟩
   exact (le_inf h5 h6).trans hPL

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11AltForced
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -25,30 +26,6 @@ theorem s16c11_alt_relIndex_of_card {G : Type*} [Group G] [Finite G] {T X : Subg
     rw [h2, ← h3]
     ring
   exact Nat.eq_of_mul_eq_mul_right hX0 (Nat.eq_of_mul_eq_mul_left ha h4)
-
-private lemma s16c11_altcount_inf_stabilizer_eq {G : Type} [Group G] {V : Type} [CommGroup V]
-    {ρ : G →* MulAut V} {T X : Subgroup G} {y : V}
-    (hTX : T ≤ X) (h3 : T.relIndex X = 3) (hfix : ∀ t ∈ T, ρ t y = y)
-    (hmov : ∃ g ∈ X, ρ g y ≠ y) :
-    X ⊓ (MulAction.stabilizer (MulAut V) y).comap ρ = T := by
-  set S : Subgroup G := X ⊓ (MulAction.stabilizer (MulAut V) y).comap ρ with hS
-  have hTS : T ≤ S := fun t ht =>
-    Subgroup.mem_inf.2 ⟨hTX ht, Subgroup.mem_comap.2 (by
-      rw [MulAction.mem_stabilizer_iff]
-      exact hfix t ht)⟩
-  have hSX : S ≤ X := inf_le_left
-  have hne : ¬ X ≤ S := by
-    rintro h
-    obtain ⟨g, hgX, hgy⟩ := hmov
-    exact hgy (MulAction.mem_stabilizer_iff.1 (Subgroup.mem_inf.1 (h hgX)).2)
-  have hmul := Subgroup.relIndex_mul_relIndex T S X hTS hSX
-  rw [h3] at hmul
-  have h1 : S.relIndex X ≠ 1 := fun h => hne (Subgroup.relIndex_eq_one.1 h)
-  have hd : S.relIndex X ∣ 3 := ⟨T.relIndex S, by rw [← hmul, mul_comm]⟩
-  have h2 : S.relIndex X = 3 := ((Nat.dvd_prime Nat.prime_three).1 hd).resolve_left h1
-  rw [h2] at hmul
-  have h4 : T.relIndex S = 1 := by omega
-  exact le_antisymm (Subgroup.relIndex_eq_one.1 h4) hTS
 
 private lemma s16c11_altcount_le_of_common {G : Type} [Group G] {T X X' : Subgroup G} {c : G}
     (hTX : T ≤ X) (hTX' : T ≤ X') (h3 : T.relIndex X = 3) (_h3' : T.relIndex X' = 3)

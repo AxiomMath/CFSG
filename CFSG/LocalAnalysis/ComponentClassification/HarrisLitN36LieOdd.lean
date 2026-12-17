@@ -9,6 +9,11 @@ public import CFSG.GH74.Orders.LieType
 public import CFSG.GH74.Generic.GKFTables
 public import CFSG.GH74.Generic.GKFBridge
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitN36MType
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Models.Blueprint
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.LocalAnalysis.ComponentClassification.TBLitInputs
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -34,7 +39,7 @@ theorem pPrimeCore_eq_center_of_quasisimple {L : Type*} [Group L] (hq : IsQuasis
       exact hab (by rw [ha, hb])
     · exact hle
   · intro z hz
-    have hs : center (L ⧸ pPrimeCore 2 L) = ⊥ := CatLeaf.center_eq_bot_of_simple hna
+    have hs : center (L ⧸ pPrimeCore 2 L) = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hna
     have hc : (QuotientGroup.mk z : L ⧸ pPrimeCore 2 L) ∈ center (L ⧸ pPrimeCore 2 L) := by
       rw [mem_center_iff]
       intro w
@@ -79,7 +84,7 @@ theorem quasisimple_bar_of_oddLie
     IsQuasisimple ↥((K.map (QuotientGroup.mk' (center G))).subgroupOf
       (fixedPoints (quotAut τ))) := by
   have := h.simple_bar
-  have hadm := admissible_of_lieModel' hL
+  have hadm := Blueprint.LieModel.admissible hL
   obtain ⟨hσσ, hσ1⟩ := h.quotAut_sq_and_ne_one
   have hc := h.isTwoComponentIn_bar
   exact CatLeaf.fixedTwoComponentsQuasisimple_of_oddLieType h.nonabelian_bar
@@ -94,9 +99,9 @@ theorem bar_center_facts (h : Config G p m τ K)
       Odd (Nat.card ↥(center ↥(K.map (QuotientGroup.mk' (center G))))) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hLb := h.lieModel_bar
-  have := isSimpleGroup_of_lieModel_psl2 hLb
+  have := Blueprint.LieModel.isSimpleGroup_psl_two hLb
   have hOZ := pPrimeCore_eq_center_of_quasisimple hq (nonabelian_of_lieModel_psl2 hLb)
-  refine ⟨hOZ, GSThmB.OddQuot.lieModel_of_equiv (QuotientGroup.quotientMulEquivOfEq hOZ) hLb, ?_⟩
+  refine ⟨hOZ, Blueprint.LieModel.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hOZ) hLb, ?_⟩
   rw [← hOZ]
   exact Nat.coprime_two_left.mp (pPrimeCore_coprime_card (p := 2))
 
@@ -115,7 +120,7 @@ theorem concl_of_charP (hD : L4U4PartialCoverFact) (hGA : TBLit.GriessMultiplier
       h.not_mType τ h.orderOf_eq m h.one_le h.sixteen_dvd K h.comp h.unique h.lieModel, hk⟩))
   obtain ⟨n', k', hPSL | hPSU⟩ := h.exists_even_model hL
   · obtain ⟨hmod, hne⟩ := hPSL
-    have hadm := admissible_of_lieModel' hmod
+    have hadm := Blueprint.LieModel.admissible hmod
     have hk' : 1 ≤ k' := hadm.2.1
     have hn2 : 2 ≤ 2 * n' := hadm.2.2.1
     rcases (by omega : n' = 1 ∨ n' = 2 ∨ 3 ≤ n') with rfl | rfl | hn3
@@ -123,7 +128,7 @@ theorem concl_of_charP (hD : L4U4PartialCoverFact) (hGA : TBLit.GriessMultiplier
       exfalso
       have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
       have hm' : Models.LieModel (G ⧸ center G) .PSL 2 p k' :=
-        GH74.Generic.models_of_blueprint_of_ne_zero (by norm_num) hmod
+        Models.LieModel.of_blueprint_of_ne_zero (by norm_num) hmod
       have hcardM := GH74.Generic.card_hopfMultiplier_of_griess hGA hm'
       have hdvd := GH74.Generic.card_center_dvd_hopfMultiplier h.quasisimple (MulEquiv.refl _)
       rw [hcardM] at hdvd
@@ -167,7 +172,7 @@ theorem concl_of_charP (hD : L4U4PartialCoverFact) (hGA : TBLit.GriessMultiplier
         (statedClassicalModel_of_lieModel' (.inl rfl) hmod) h.ne_two h.orderOf_bar hKC hconj hq
         hLZ hZodd
   · obtain ⟨hmod, hne⟩ := hPSU
-    have hadm := admissible_of_lieModel' hmod
+    have hadm := Blueprint.LieModel.admissible hmod
     have hk' : 1 ≤ k' := hadm.2.1
     have hn3 : 3 ≤ 2 * n' := hadm.2.2.1
     rcases (by omega : n' = 2 ∨ 3 ≤ n') with rfl | hn3
@@ -187,7 +192,7 @@ theorem concl_of_oddLie
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set Kb := K.map (QuotientGroup.mk' (center G)) with hKbdef
   have hKC := h.isTwoComponentIn_bar.1
-  have hadm := admissible_of_lieModel' hL
+  have hadm := Blueprint.LieModel.admissible hL
   set C' := FixedCommutingProduct.fixedSubgroup (quotAut τ) with hC'
   have hKC' : Kb ≤ C' := hKC
   have hqL : IsQuasisimple ↥(Kb.subgroupOf C') := h.quasisimple_bar_of_oddLie hr2 hL
@@ -198,7 +203,7 @@ theorem concl_of_oddLie
       center ↥Kb := Subgroup.map_center_eq eS
   let eQ := QuotientGroup.congr _ _ eS hcS
   have hLm : Blueprint.LieModel (↥(Kb.subgroupOf C') ⧸ center ↥(Kb.subgroupOf C')) .PSL 2 p m :=
-    GSThmB.OddQuot.lieModel_of_equiv eQ.symm hLZ
+    Blueprint.LieModel.of_mulEquiv eQ.symm hLZ
   have hpc : IsPComponent 2 (Kb.subgroupOf C') :=
     (isTwoComponentIn_iff hKC).mp h.isTwoComponentIn_bar
   have hcomp : IsComponent (Kb.subgroupOf C') := by
@@ -210,14 +215,14 @@ theorem concl_of_oddLie
     · exact hC _ p m τ' n' r f' h.prime h.ne_two h.seven_le hr2 hLm hm'
     ·
       exfalso
-      have hs8 := isSimpleGroup_of_lieModel_psl2 h8
+      have hs8 := Blueprint.LieModel.isSimpleGroup_psl_two h8
       have : IsSimpleGroup ↥Kb := eS.symm.isSimpleGroup
       have h504 : Nat.card ↥(Kb.subgroupOf C') = 504 := by
         rw [GH74.card_of_lieModel_PSL (by norm_num) h8]
         decide
       have hZ : center ↥Kb = ⊥ := by
         obtain ⟨a, b, hab⟩ := nonabelian_of_lieModel_psl2 h8
-        exact CatLeaf.center_eq_bot_of_simple
+        exact GorensteinWalter.Helpers.center_eq_bot_of_noncommutative
           ⟨eS a, eS b, fun hc => hab (eS.injective (by rw [map_mul, map_mul, hc]))⟩
       have hcardq : Nat.card (↥Kb ⧸ pPrimeCore 2 ↥Kb) = 504 := by
         rw [hOZ, hZ, Nat.card_congr (QuotientGroup.quotientBot (G := ↥Kb)).toEquiv,

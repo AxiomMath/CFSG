@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SignalizerFunctor.NormalProduct
 public import CFSG.LocalAnalysis.SignalizerFunctor.ThompsonMaxOrder
 import CFSG.LocalAnalysis.SignalizerFunctor.ThompsonCanonical
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 

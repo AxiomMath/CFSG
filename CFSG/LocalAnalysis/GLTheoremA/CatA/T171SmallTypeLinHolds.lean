@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatB.RankFineU
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171SmallTypeLinFive
 import CFSG.Quasithin.H13.A5LNat
 import CFSG.Quasithin.Vol2.Ch12Sec2Lem25N
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 
 public section
@@ -139,14 +140,14 @@ theorem not_smallOrd_Nsub {e : V ≃ₗ[ZMod 2] V} (h3 : e ^ 3 = 1)
     rw [hcenter, Nat.card_congr (QuotientGroup.quotientBot).toEquiv, hcardN]
   rcases hso with h | h <;> rw [hcardq] at h
   · interval_cases c
-    · rw [CFSG.Quasithin.H13.A5.card_GL4] at h; norm_num at h
-    · rw [CFSG.Quasithin.H13.A5.card_GL5] at h; norm_num at h
-    · rw [CFSG.Quasithin.H13.Lem25.card_GL_six] at h; norm_num at h
+    · rw [card_GL_four_two] at h; norm_num at h
+    · rw [natCard_GL_five] at h; norm_num at h
+    · rw [card_GL_six] at h; norm_num at h
     · rw [CFSG.Quasithin.H13.Lem25.card_GL_seven] at h; norm_num at h
   · interval_cases c
-    · rw [CFSG.Quasithin.H13.A5.card_GL4] at h; norm_num at h
-    · rw [CFSG.Quasithin.H13.A5.card_GL5] at h; norm_num at h
-    · rw [CFSG.Quasithin.H13.Lem25.card_GL_six] at h; norm_num at h
+    · rw [card_GL_four_two] at h; norm_num at h
+    · rw [natCard_GL_five] at h; norm_num at h
+    · rw [card_GL_six] at h; norm_num at h
     · rw [CFSG.Quasithin.H13.Lem25.card_GL_seven] at h; norm_num at h
 
 theorem false_of_smallModel_maxrank {m : ℕ} (hV : Module.finrank (ZMod 2) V = m)
@@ -308,7 +309,7 @@ end Lin
 theorem famLin_holds : FamLin := by
   intro n q hv hq h4
   obtain ⟨hp2, hexp⟩ :=
-    CFSG.LocalAnalysis.GLTheoremA.I1431C2.cl_primePower_card_two hq
+    primePower_card_two hq
   have hcl : StatedClassicalModel (TauCeti.CFSGIndex.lie ⟨.A n q, hv⟩).Group
       .PSL (n + 1) q.p q.exponent :=
     (CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_typeA n q hv).2.resolve_right
@@ -328,7 +329,7 @@ theorem famLin_holds : FamLin := by
 theorem famU4_holds : FamU4 := by
   intro q hv hq
   obtain ⟨hp2, hexp⟩ :=
-    CFSG.LocalAnalysis.GLTheoremA.I1431C2.cl_primePower_card_two hq
+    primePower_card_two hq
   have hmod : StatedClassicalModel (TauCeti.CFSGIndex.lie ⟨.twistedA 3 q, hv⟩).Group
       .PSU 4 2 1 := by
     simpa [hp2, hexp] using

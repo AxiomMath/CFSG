@@ -5,6 +5,7 @@ import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.BigOperators.Fin
 public import CFSG.YGroups.Y443.Native.Hom
+import CFSG.Init.Data.Nat.Fold
 
 public section
 
@@ -16,15 +17,6 @@ noncomputable section
 
 variable {m : Fin 6} {T : Chk.Tabs}
 
-private theorem ec_nat_all_eq_true {n : ℕ} {f : (i : ℕ) → i < n → Bool} :
-    Nat.all n f = true ↔ ∀ (i : ℕ) (h : i < n), f i h = true := by
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  constructor
-  · rintro h i hi
-    exact h ⟨i, hi⟩ (List.mem_finRange ⟨i, hi⟩)
-  · rintro h ⟨i, hi⟩ _
-    exact h i hi
-
 private theorem ec_nat_repeat_zero {α : Type*} (f : α → α) (a : α) :
     Nat.repeat f 0 a = a := by simp [Nat.repeat]
 
@@ -35,7 +27,7 @@ private theorem ec_testBit_one_shiftLeft {a b : ℕ} :
     (1 <<< a).testBit b = true ↔ a = b := by
   rw [Nat.one_shiftLeft, Nat.testBit_two_pow, decide_eq_true_eq]
 
-private theorem ec_testBit_trunc_of_lt {r c t : ℕ} (ht : t < r) :
+public theorem ec_testBit_trunc_of_lt {r c t : ℕ} (ht : t < r) :
     (Chk.trunc r c).testBit t = c.testBit t := by
   rw [Chk.trunc, Nat.testBit_land, Nat.testBit_two_pow_sub_one]
   simp [ht]
@@ -48,7 +40,7 @@ private theorem ec_testBit_trunc_of_le {r c t : ℕ} (ht : r ≤ t) :
 private theorem ec_subN_eq {a b : ℕ} : Chk.subN a b = true ↔ a &&& b = a := by
   simp [Chk.subN, beq_iff_eq]
 
-private theorem ec_testBit_of_subN {a b t : ℕ} (h : Chk.subN a b = true)
+public theorem ec_testBit_of_subN {a b t : ℕ} (h : Chk.subN a b = true)
     (ht : a.testBit t = true) : b.testBit t = true := by
   rw [ec_subN_eq] at h
   have hb : (a &&& b).testBit t = true := by rw [h]; exact ht
@@ -103,7 +95,7 @@ private theorem ec_pivN_find {d c : ℕ} (h : Chk.pivN d c < d) :
   have hpa : Chk.pivN d c = a := by simp [Chk.pivN, ha]
   rw [ha, ← hpa]
 
-private theorem ec_pivN_dig_ne_zero {d c : ℕ} (h : Chk.pivN d c < d) :
+public theorem ec_pivN_dig_ne_zero {d c : ℕ} (h : Chk.pivN d c < d) :
     Chk.dig c (Chk.pivN d c) ≠ 0 := by
   have := List.find?_some (ec_pivN_find h)
   rwa [bne_iff_ne] at this
@@ -129,8 +121,8 @@ private theorem ec_line_BΦ {rows : List ℕ} {p : ℕ} {B : Array (Array ℤ)}
   ext i j
   rw [Matrix.mul_apply, Matrix.one_apply]
   simp only [Matrix.of_apply]
-  have h1 := ec_nat_all_eq_true.mp hb i.val i.isLt
-  have h2 := ec_nat_all_eq_true.mp h1 j.val j.isLt
+  have h1 := nat_all_iff.mp hb i.val i.isLt
+  have h2 := nat_all_iff.mp h1 j.val j.isLt
   rw [beq_iff_eq] at h2
   have hcast := ec_zmod_eq_of_sub_emod h2
   push_cast at hcast
@@ -310,7 +302,7 @@ theorem inOK_sound (hT : Chk.tabsOK m T = true) {c cv : ℕ} {coef : List (ℕ �
       have hf := ec_list_foldl_add_cast (l := coef) (A := fun i k => (T.h[i]!)[k]!) k.val 0
       simpa using hf.symm
     rw [hfs]
-    have hk := ec_nat_all_eq_true.mp hcoord k.val k.isLt
+    have hk := nat_all_iff.mp hcoord k.val k.isLt
     rw [beq_iff_eq] at hk
     simp only [vec]
     exact (ec_zmod_eq_of_sub_emod hk).symm
@@ -370,7 +362,7 @@ theorem outOK_sound (hT : Chk.tabsOK m T = true) {c φ cv : ℕ}
   have hkill' : ∀ t : Root m, t ∈ ofMask m c → ψ (coroot m t) = 0 := by
     intro t ht
     have htbit : c.testBit t.val = true := mem_ofMask.mp ht
-    have hk := ec_nat_all_eq_true.mp hkill t.val t.isLt
+    have hk := nat_all_iff.mp hkill t.val t.isLt
     rw [Bool.or_eq_true] at hk
     have hz : (Nat.fold (dim m)
         (fun k _ s => s + (Chk.dig φ k : ℤ) * ((T.h[t.val]!)[k]! : ℤ)) 0 : ℤ) % 3 = 0 := by
@@ -505,7 +497,7 @@ theorem not_isComp_of_discOK (hT : Chk.tabsOK m T = true) {c S : ℕ}
       intro i hi j hj hadj
       have hi' : S'.testBit i.val = true := mem_ofMask.mp hi
       have hsubn : Chk.subN (T.adj[i.val]! &&& Chk.trunc (nroots m) c) S' = true := by
-        have h1 := ec_nat_all_eq_true.mp hcl i.val i.isLt
+        have h1 := nat_all_iff.mp hcl i.val i.isLt
         rw [Bool.or_eq_true] at h1
         rcases h1 with hbad | hgood
         · rw [hi'] at hbad
@@ -823,8 +815,8 @@ theorem indepOK_sound (hT : Chk.tabsOK m T = true) {w : Chk.LinW} {B : Array (Ar
     rw [hv, tabsOK_h hT ⟨Chk.nodeN w i, hw i⟩ l]
     rfl
   have hψv (i j : Fin k) : ψ j (v i) = if i = j then 1 else 0 := by
-    have h1 := ec_nat_all_eq_true.mp h' i.val i.isLt
-    have h2 := ec_nat_all_eq_true.mp h1 j.val j.isLt
+    have h1 := nat_all_iff.mp h' i.val i.isLt
+    have h2 := nat_all_iff.mp h1 j.val j.isLt
     rw [beq_iff_eq] at h2
     have hcast := ec_zmod_eq_of_sub_emod h2
     push_cast at hcast
@@ -870,8 +862,8 @@ theorem invOK_det_ne_zero {k : ℕ} {M : ℕ → ℕ → ℤ} {B : Array (Array 
   have hBM : B' * M' = 1 := by
     ext i j
     rw [Matrix.mul_apply, Matrix.one_apply]
-    have h1 := ec_nat_all_eq_true.mp h' i.val i.isLt
-    have h2 := ec_nat_all_eq_true.mp h1 j.val j.isLt
+    have h1 := nat_all_iff.mp h' i.val i.isLt
+    have h2 := nat_all_iff.mp h1 j.val j.isLt
     rw [beq_iff_eq] at h2
     have hcast := ec_zmod_eq_of_sub_emod h2
     push_cast at hcast
@@ -921,7 +913,7 @@ theorem singOK_det_eq_zero {k : ℕ} {M : ℕ → ℕ → ℤ} {x : Array ℤ}
     exact hlx (Int.dvd_iff_emod_eq_zero.mp ((ZMod.intCast_zmod_eq_zero_iff_dvd (x[l]!) 3).mp hz))
   have hmul : Matrix.mulVec M' x' = 0 := by
     funext i
-    have h1 := ec_nat_all_eq_true.mp hzero i.val i.isLt
+    have h1 := nat_all_iff.mp hzero i.val i.isLt
     rw [beq_iff_eq] at h1
     have hcast := ec_zmod_eq_zero_of_emod h1
     have hsum : Matrix.mulVec M' x' i = ((Nat.fold k (fun l _ s => s + M i l * x[l]!) 0 : ℤ) : ZMod 3) := by

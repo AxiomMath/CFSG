@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4D1MAGL
 public import Mathlib.LinearAlgebra.Matrix.ToLinearEquiv
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -69,7 +71,7 @@ theorem exists_aperm_eq {σ : Equiv.Perm (Fin 8)} (hσ : σ ∈ agl32) :
   have h0 : bin (σ 0) = A₀ *ᵥ bin 0 + b := by rw [bin_zero, mulVec_zero, zero_add]
   have he : ∀ k, bin (σ (ept k)) = A₀ *ᵥ bin (ept k) + b := by
     intro k
-    rw [hcol, add_assoc, two_smul_zero, add_zero]
+    rw [hcol, add_assoc, add_self_v, add_zero]
   have h1 := he 0
   have h2 := he 1
   have h4 := he 2

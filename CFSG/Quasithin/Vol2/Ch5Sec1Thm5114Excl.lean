@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec2Lem328
 public import CFSG.Quasithin.Vol2.KGNatG2Order
 public import CFSG.Quasithin.Background.InternalSecISec
+import CFSG.Shared.Quasithin.Background.AutOnBasics
 
 public section
 
@@ -51,8 +52,8 @@ theorem exists_card_autOn_sup {K T V : Subgroup G} (hKV : K ≤ Subgroup.normali
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hfin : Finite ↥(autOn (K ⊔ T) V) :=
     Finite.of_surjective _ (InternalSec.autOnHom_surjective (sup_le hKV hTV))
-  rw [autOn_sup hKV hTV] at hfin ⊢
-  exact exists_card_sup_eq_mul_pow (Lem328.isPGroup_autOn hT) (autOn_le_normalizer hKV hTV hTK)
+  rw [autOn_sup_eq_sup_autOn hKV hTV] at hfin ⊢
+  exact exists_card_sup_eq_mul_pow (autOn_isPGroup hT) (autOn_le_normalizer hKV hTV hTK)
 
 omit [Finite G] in
 theorem autOn_eq_of_card_eq {K T V : Subgroup G} [Finite ↥(autOn (K ⊔ T) V)]
@@ -198,10 +199,6 @@ theorem prime_dvd_card_of_mem {Ω : Type*} {H : Subgroup (Equiv.Perm Ω)} {p : �
     exact hpow
   rw [← h]
   exact orderOf_dvd_natCard _
-
-theorem eleven_dvd_card_M22 : 11 ∣ Nat.card ↥NativeSporadic.M22 :=
-  prime_dvd_card_of_mem (by norm_num) (Subgroup.mul_mem _ m22A_mem m22B_mem) m22AB_pow
-    m22AB_ne_one
 
 theorem twentyThree_dvd_card_M23 : 23 ∣ Nat.card ↥NativeSporadic.M23 :=
   prime_dvd_card_of_mem (by norm_num) (Subgroup.mul_mem _ m23A_mem m23B_mem) m23AB_pow

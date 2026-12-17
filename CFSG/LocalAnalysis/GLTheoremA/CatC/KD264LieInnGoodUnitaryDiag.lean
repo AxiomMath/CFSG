@@ -5,6 +5,7 @@ public import CFSG.LinearAlgebra.MatrixPlanes
 public import CFSG.LocalAnalysis.GLTheoremA.S3.ChevToolsY
 public import CFSG.LocalAnalysis.StandardType.GGSixStepOneCompNormal
 import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec5.Thm53AuxA3
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -31,7 +32,7 @@ theorem exists_le_fixSubgroup_map_conj_eq {S : Type} [Group S]
     (hZ : Subgroup.center S = ⊥) {β : MulAut S} {J : Subgroup (MulAut S)}
     (hJ : J ≤ inner S ⊓ Subgroup.centralizer ({β} : Set (MulAut S))) :
     ∃ P : Subgroup S, P ≤ fixSubgroup β ∧ P.map (MulAut.conj : S →* MulAut S) = J := by
-  have hinj : Function.Injective (MulAut.conj : S →* MulAut S) := chevToolsY_conj_injective hZ
+  have hinj : Function.Injective (MulAut.conj : S →* MulAut S) := conj_inj_of_center_bot hZ
   have hJinner : J ≤ (MulAut.conj : S →* MulAut S).range :=
     hJ.trans inf_le_left
   refine ⟨J.comap (MulAut.conj : S →* MulAut S), ?_, ?_⟩
@@ -67,7 +68,7 @@ theorem exists_perfect_fixSubgroup_of_onPair (hn : 3 ≤ n) (hne : ¬ (n = 3 ∧
   have H0 := primaryData_of_pow_eq_scalar hp hpℓ hxgl
   obtain ⟨hmem, hgood⟩ := isGoodBlock_of_eigenpair (h := h) hq3 huv hu hv
   have hμp : μ ^ p = 1 := eigenvalue_pow_eq_one hx huv.ne_zero_left hu
-  have hμ : h.bar μ * μ = 1 := bar_eq_inv_of_pow_eq_one h hpq hμp
+  have hμ : h.bar μ * μ = 1 := GH74.GLS.Stage2.Bender.Thm1.uq_norm_of_pow_eq_one h hpq hμp
   obtain ⟨ζ, hζ, hζn⟩ := exists_norm_one_primitiveRoot (h := h) hp hpq
   have hJp : p ∣ Nat.card ((gBlock h x (X - C μ)).map
       (primeFormConjHom h (idGram K n))) :=
@@ -86,9 +87,9 @@ theorem exists_perfect_fixSubgroup_of_onPair (hn : 3 ≤ n) (hne : ¬ (n = 3 ∧
   refine ⟨P, hPle, ?_, ?_⟩
   · have : Group.IsPerfect ↥((gBlock h x (X - C μ)).map
         (primeFormConjHom h (idGram K n))) := hJq.1
-    apply Subgroup.map_injective (chevToolsY_conj_injective hZ)
+    apply Subgroup.map_injective (conj_inj_of_center_bot hZ)
     rw [Subgroup.map_commutator, hPmap, Subgroup.commutator_eq_self]
-  · rw [← Subgroup.card_map_of_injective (chevToolsY_conj_injective hZ), hPmap]
+  · rw [← Subgroup.card_map_of_injective (conj_inj_of_center_bot hZ), hPmap]
     exact hJp
 
 
@@ -261,7 +262,7 @@ theorem exists_onPair_of_nonsplit (hn : 3 ≤ n) (hne : ¬ (n = 3 ∧ ℓ ^ f = 
     intro h0
     have h1 := (CharP.cast_eq_zero_iff K ℓ p).mp h0
     exact hpℓ ((Nat.prime_dvd_prime_iff_eq h.prime hp).mp h1).symm
-  obtain ⟨ω, hω⟩ := exists_primitiveRoot_of_dvd h hp hpq
+  obtain ⟨ω, hω⟩ := KFU.exists_isPrimitiveRoot h hp hpq
   have hRSgl : (R : GL (Fin n) K) * (S : GL (Fin n) K) =
       (S : GL (Fin n) K) * (R : GL (Fin n) K) := congrArg Subtype.val hRS
   have hSgl : (S : GL (Fin n) K) ^ p = 1 := congrArg Subtype.val hS
@@ -275,7 +276,7 @@ theorem exists_onPair_of_nonsplit (hn : 3 ≤ n) (hne : ¬ (n = 3 ∧ ℓ ^ f = 
     have hdn : h.norm (d : K) = 1 := by
       change (d : K) * h.bar (d : K) = 1
       rw [mul_comm]
-      exact bar_eq_inv_of_pow_eq_one h hpq (by
+      exact GH74.GLS.Stage2.Bender.Thm1.uq_norm_of_pow_eq_one h hpq (by
         rw [← Units.val_pow_eq_pow_val, hdp, Units.val_one])
     exact (primeFormConjHom_eq_one_iff_of_ne hn hne S).mpr
       ⟨d, (pow_succ_eq_one_iff_norm h d).mpr hdn, hd⟩
@@ -290,7 +291,7 @@ theorem exists_onPair_of_nonsplit (hn : 3 ≤ n) (hne : ¬ (n = 3 ∧ ℓ ^ f = 
     Submodule.exists_mem_ne_zero_of_ne_bot (primaryComponent_ne_bot H0S.squarefree ha)
   have hv₀eig := mem_primaryComponent_X_sub_C.mp hv₀
   have hν₀p : ν₀ ^ p = 1 := eigenvalue_pow_eq_one hS hv₀0 hv₀eig
-  have hν₀bar : h.bar ν₀ * ν₀ = 1 := bar_eq_inv_of_pow_eq_one h hpq hν₀p
+  have hν₀bar : h.bar ν₀ * ν₀ = 1 := GH74.GLS.Stage2.Bender.Thm1.uq_norm_of_pow_eq_one h hpq hν₀p
   have hsep := separatingLeft_primaryComponent_selfDual H0S ha (dualPoly_X_sub_C_self hν₀bar)
   obtain ⟨e, he_mem, he_on⟩ := exists_orthonormal_triple hsep (le_trans hp3 hdim)
   have hSe : ∀ i, ((toLinU h n S : LinearMap.GeneralLinearGroup K (Fin n → K)) :

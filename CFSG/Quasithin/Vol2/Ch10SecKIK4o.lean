@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10SecKIK4m
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -60,6 +62,6 @@ theorem perfect_comap (hπ : Function.Bijective π) (hLF : autOn L W ≤ F)
       (InternalSec.autOnHom_surjective hLN)
   have hpK : Group.IsPerfect ↥K :=
     Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
-  exact commutator_self_eq hpK.commutator_eq_top
+  exact commutator_self_eq_of_commutator_eq_top hpK.commutator_eq_top
 
 end CFSG.Quasithin.Vol2.Ch10.SecC.C10KH

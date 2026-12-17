@@ -118,7 +118,7 @@ private theorem character_cast_nat
   subst m
   simp [Representation.character]
 
-private theorem isVirtualCharacter_add
+public theorem isVirtualCharacter_add
     {G : Type u} [Group G] {χ ψ : G → ℂ}
     (hχ : Theory.Character.IsVirtualCharacter χ)
     (hψ : Theory.Character.IsVirtualCharacter ψ) :
@@ -149,16 +149,6 @@ private theorem isVirtualCharacter_add
     mrs, nrs, ρrs, Fin.sum_univ_add]
   simp [Fin.addCases_left, Fin.addCases_right, character_cast_nat]
 
-private theorem isVirtualCharacter_zsmul
-    {G : Type u} [Group G] (n : ℤ) {χ : G → ℂ}
-    (hχ : Theory.Character.IsVirtualCharacter χ) :
-    Theory.Character.IsVirtualCharacter (n • χ) := by
-  classical
-  rcases hχ with ⟨r, m, k, ρ, rfl⟩
-  refine ⟨r, fun i => n * m i, k, ρ, ?_⟩
-  ext g
-  simp [Theory.Character.virtualCharacterOfRepresentations, Finset.mul_sum, mul_assoc]
-
 private theorem isVirtualCharacter_finset_sum
     {G : Type u} [Group G] {ι : Type*} [Fintype ι]
     (s : Finset ι) (χ : ι → G → ℂ)
@@ -184,23 +174,7 @@ private theorem isVirtualCharacter_finset_sum
       simp [hi]
 
 
-private theorem isVirtualCharacter_isClassFunction
-    {G : Type u} [Group G] [Finite G]
-    {χ : Section1.ClassFunction G}
-    (hχ : Theory.Character.IsVirtualCharacter χ) :
-    Section1.IsClassFunction χ := by
-  classical
-  rcases hχ with ⟨r, m, n, ρ, rfl⟩
-  intro x g
-  unfold Theory.Character.virtualCharacterOfRepresentations
-  refine Finset.sum_congr rfl ?_
-  intro i _hi
-  have hchar :
-      (ρ i).character (x * g * x⁻¹) = (ρ i).character g := by
-    simpa [mul_assoc] using Representation.char_conj (ρ := ρ i) g x
-  simp [hchar]
-
-private theorem scalarProduct_isVirtualCharacter_eq_int
+public theorem scalarProduct_isVirtualCharacter_eq_int
     {G : Type u} [Group G] [Finite G]
     {χ ψ : Section1.ClassFunction G}
     (hχ : Theory.Character.IsVirtualCharacter χ)
@@ -269,9 +243,9 @@ private theorem CFOn_of_virtualCharacterOn
     (α : Section1.ClassFunction L) :
     virtualCharacterOn L A α → CFOn L A α := by
   intro hα
-  exact ⟨isVirtualCharacter_isClassFunction hα.1, hα.2⟩
+  exact ⟨Section1.isVirtualCharacter_isClassFunction hα.1, hα.2⟩
 
-private theorem dadeTransform_add
+public theorem dadeTransform_add
     {G : Type u} [Group G]
     {A : Set G} {L : Subgroup G} (H : G → Subgroup G)
     (hAL : ∀ a ∈ A, a ∈ L)
@@ -336,7 +310,7 @@ public theorem inducedCF_isVirtualCharacter_of_virtualCharacter
           refine Finset.sum_congr rfl ?_
           intro i hi
           simp [standardizeRepresentation_character,
-            Section1.inducedCF_eq_representation_character]
+            Section1.inducedCF_eq_representation_character_pf15]
 
 public theorem MOfSet_isInternalSemidirectProduct
     {G : Type u} [Group G] [Finite G]
@@ -425,45 +399,7 @@ public theorem MOfSet_isInternalSemidirectProduct
     rcases hle hc with ⟨h0, hh0, x0, hx0, hmul⟩
     exact ⟨h0, hh0, x0, hx0, hmul⟩
 
-private theorem internalSemidirectProduct_mul_unique
-    {G : Type u} [Group G] {C H K : Subgroup G}
-    (h : IsInternalSemidirectProduct C H K)
-    {h₁ h₂ k₁ k₂ : G}
-    (hh₁ : h₁ ∈ H) (hh₂ : h₂ ∈ H)
-    (hk₁ : k₁ ∈ K) (hk₂ : k₂ ∈ K)
-    (hmul : h₁ * k₁ = h₂ * k₂) :
-    h₁ = h₂ ∧ k₁ = k₂ := by
-  have hleft_eq_right : h₂⁻¹ * h₁ = k₂ * k₁⁻¹ := by
-    calc
-      h₂⁻¹ * h₁ = h₂⁻¹ * (h₁ * k₁) * k₁⁻¹ := by
-        simp [mul_assoc]
-      _ = h₂⁻¹ * (h₂ * k₂) * k₁⁻¹ := by
-        rw [hmul]
-      _ = k₂ * k₁⁻¹ := by
-        simp
-  have hmemH : h₂⁻¹ * h₁ ∈ H :=
-    H.mul_mem (H.inv_mem hh₂) hh₁
-  have hmemK : h₂⁻¹ * h₁ ∈ K := by
-    rw [hleft_eq_right]
-    exact K.mul_mem hk₂ (K.inv_mem hk₁)
-  have hbot : h₂⁻¹ * h₁ ∈ (⊥ : Subgroup G) := by
-    have hinf : h₂⁻¹ * h₁ ∈ H ⊓ K :=
-      Subgroup.mem_inf.mpr ⟨hmemH, hmemK⟩
-    simpa [h.inf_eq_bot] using hinf
-  have hh_eq_one : h₂⁻¹ * h₁ = 1 := by
-    simpa using hbot
-  have hh : h₁ = h₂ := by
-    calc
-      h₁ = h₂ * (h₂⁻¹ * h₁) := by
-        simp
-      _ = h₂ := by
-        simp [hh_eq_one]
-  have hk : k₁ = k₂ := by
-    have hmul' := congrArg (fun z : G => h₂⁻¹ * z) hmul
-    simpa [hh, mul_assoc] using hmul'
-  exact ⟨hh, hk⟩
-
-private theorem internalSemidirectProduct_card_mul
+public theorem internalSemidirectProduct_card_mul
     {G : Type u} [Group G] [Finite G] {C H K : Subgroup G}
     (h : IsInternalSemidirectProduct C H K) :
     Nat.card C = Nat.card H * Nat.card K := by
@@ -494,24 +430,6 @@ private theorem internalSemidirectProduct_card_mul
       Nat.card_eq_fintype_card]
     exact Fintype.card_prod H K
   rw [← hcard_equiv, hprod]
-
-private theorem internalSemidirectProduct_left_normal
-    {G : Type u} [Group G] {C H K : Subgroup G}
-    (h : IsInternalSemidirectProduct C H K) :
-    (H.subgroupOf C).Normal := by
-  refine ⟨?_⟩
-  intro y hyH x
-  rcases h.mul_surjective (x : G) x.2 with ⟨h0, hh0, k0, hk0, hx⟩
-  change ((x : G) * (y : G) * (x : G)⁻¹) ∈ H
-  rw [hx]
-  have hky : conjBy k0 (y : G) ∈ H :=
-    h.right_normalizes_left k0 hk0 (y : G) hyH
-  have hcalc :
-      h0 * k0 * (y : G) * (h0 * k0)⁻¹ =
-        h0 * conjBy k0 (y : G) * h0⁻¹ := by
-    simp [conjBy, mul_assoc]
-  rw [hcalc]
-  exact H.mul_mem (H.mul_mem hh0 hky) (H.inv_mem hh0)
 
 private noncomputable def internalSemidirectLeftComponent
     {G : Type u} [Group G] {C H K : Subgroup G}
@@ -749,7 +667,7 @@ private theorem dadeInclusionExclusionSum_isVirtualCharacter
           (((-1 : ℤ) ^ Nat.card B) •
             Section1.inducedCF (MOfSet H L B) (αB B)) := by
     intro B hB
-    exact isVirtualCharacter_zsmul ((-1 : ℤ) ^ Nat.card B)
+    exact Section3.isVirtualCharacter_zsmul_pf39 ((-1 : ℤ) ^ Nat.card B)
       (inducedCF_isVirtualCharacter_of_virtualCharacter
         (MOfSet H L B) (hαB B hB))
   have hsum :
@@ -771,46 +689,8 @@ private theorem dadeInclusionExclusionSum_isVirtualCharacter
     ext g
     simp [dadeInclusionExclusionSum]
   rw [hneg]
-  exact isVirtualCharacter_zsmul (-1) hsum
+  exact Section3.isVirtualCharacter_zsmul_pf39 (-1) hsum
 
-
-private theorem internalDirectProduct_mul_unique
-    {G : Type u} [Group G] {C H K : Subgroup G}
-    (h : IsInternalDirectProduct C H K)
-    {h₁ h₂ k₁ k₂ : G}
-    (hh₁ : h₁ ∈ H) (hh₂ : h₂ ∈ H)
-    (hk₁ : k₁ ∈ K) (hk₂ : k₂ ∈ K)
-    (hmul : h₁ * k₁ = h₂ * k₂) :
-    h₁ = h₂ ∧ k₁ = k₂ := by
-  have hleft_eq_right : h₂⁻¹ * h₁ = k₂ * k₁⁻¹ := by
-    calc
-      h₂⁻¹ * h₁ = h₂⁻¹ * (h₁ * k₁) * k₁⁻¹ := by
-        simp [mul_assoc]
-      _ = h₂⁻¹ * (h₂ * k₂) * k₁⁻¹ := by
-        rw [hmul]
-      _ = k₂ * k₁⁻¹ := by
-        simp
-  have hmemH : h₂⁻¹ * h₁ ∈ H :=
-    H.mul_mem (H.inv_mem hh₂) hh₁
-  have hmemK : h₂⁻¹ * h₁ ∈ K := by
-    rw [hleft_eq_right]
-    exact K.mul_mem hk₂ (K.inv_mem hk₁)
-  have hbot : h₂⁻¹ * h₁ ∈ (⊥ : Subgroup G) := by
-    have hinf : h₂⁻¹ * h₁ ∈ H ⊓ K :=
-      Subgroup.mem_inf.mpr ⟨hmemH, hmemK⟩
-    simpa [h.inf_eq_bot] using hinf
-  have hh_eq_one : h₂⁻¹ * h₁ = 1 := by
-    simpa using hbot
-  have hh : h₁ = h₂ := by
-    calc
-      h₁ = h₂ * (h₂⁻¹ * h₁) := by
-        simp
-      _ = h₂ := by
-        simp [hh_eq_one]
-  have hk : k₁ = k₂ := by
-    have hmul' := congrArg (fun z : G => h₂⁻¹ * z) hmul
-    simpa [hh, mul_assoc] using hmul'
-  exact ⟨hh, hk⟩
 
 private theorem internalSemidirectProduct_mem_left_of_order_coprime_right
     {G : Type u} [Group G] [Finite G] {C H K : Subgroup G}
@@ -878,14 +758,6 @@ public theorem centralizerIn_hInter_eq_hInter_union_singleton
         (by exact Or.inr rfl) hx
     refine Subgroup.mem_inf.mpr ⟨hxB, ?_⟩
     exact (h.centralizer_eq_product ha).left_le hxa
-
-private theorem conjugateIn_symm_early {G : Type u} [Group G] {a b : G}
-    (h : conjugateIn a b) :
-    conjugateIn b a := by
-  rcases h with ⟨x, hx⟩
-  refine ⟨x⁻¹, ?_⟩
-  have hx' := congrArg (fun t : G => x⁻¹ * t * x) hx
-  simpa [conjBy, mul_assoc] using hx'.symm
 
 private theorem normalizerIn_conjBy_mem_hInter
     {G : Type u} [Group G] [Finite G]
@@ -1016,7 +888,7 @@ private theorem hInter_mul_normalizer_mem_dadeSupport_of_right_mem_A
   rcases hs with ⟨b', hb', k, hk, hs_eq⟩
   rw [Set.mem_singleton_iff] at hb'
   subst b'
-  exact ⟨b, hbA, k, hk, by simpa [hs_eq] using conjugateIn_symm_early hconj⟩
+  exact ⟨b, hbA, k, hk, by simpa [hs_eq] using conjugateIn_symm hconj⟩
 
 
   private theorem centralizer_card_eq_mul
@@ -1026,70 +898,6 @@ private theorem hInter_mul_normalizer_mem_dadeSupport_of_right_mem_A
     Nat.card (elementCentralizer a) =
       Nat.card (H a) * Nat.card (centralizerIn L a) :=
   internalSemidirectProduct_card_mul (h.centralizer_eq_product ha)
-
-private theorem mem_elementCentralizer_commute'
-    {G : Type u} [Group G] {a c : G}
-    (hc : c ∈ elementCentralizer a) :
-    a * c = c * a := by
-  unfold elementCentralizer at hc
-  rw [Subgroup.mem_centralizer_iff] at hc
-  exact hc a (by simp)
-
-private theorem mem_elementCentralizer_of_conjBy_eq_self'
-    {G : Type u} [Group G] {a g : G}
-    (hga : conjBy g a = a) :
-    g ∈ elementCentralizer a := by
-  unfold elementCentralizer
-  rw [Subgroup.mem_centralizer_iff]
-  intro z hz
-  rw [Set.mem_singleton_iff] at hz
-  subst z
-  calc
-    a * g = conjBy g a * g := by rw [hga]
-    _ = g * a := by simp [conjBy, mul_assoc]
-
-private theorem conjBy_pow'
-    {G : Type u} [Group G] (x y : G) (n : ℕ) :
-    conjBy x (y ^ n) = conjBy x y ^ n := by
-  simp [conjBy]
-
-private theorem conjBy_mem_H_of_mem_elementCentralizer'
-    {G : Type u} [Group G] [Finite G]
-    {A : Set G} {L : Subgroup G} {H : G → Subgroup G}
-    (h : Hypothesis2 A L H) {a g u : G}
-    (ha : a ∈ A) (hg : g ∈ elementCentralizer a) (hu : u ∈ H a) :
-    conjBy g u ∈ H a := by
-  let C := elementCentralizer a
-  have hprod := h.centralizer_eq_product ha
-  have : ((H a).subgroupOf C).Normal := by
-    simpa [C] using internalSemidirectProduct_left_normal hprod
-  have hmem :=
-    Subgroup.Normal.conj_mem (H := (H a).subgroupOf C)
-      (⟨u, hprod.left_le hu⟩ : C) hu (⟨g, hg⟩ : C)
-  change (((⟨g, hg⟩ : C) * (⟨u, hprod.left_le hu⟩ : C) *
-    (⟨g, hg⟩ : C)⁻¹ : C) : G) ∈ H a at hmem
-  simpa [C, conjBy, mul_assoc] using hmem
-
-private theorem conjBy_mem_cosetProduct_of_mem_elementCentralizer'
-    {G : Type u} [Group G] [Finite G]
-    {A : Set G} {L : Subgroup G} {H : G → Subgroup G}
-    (h : Hypothesis2 A L H) {a g z : G}
-    (ha : a ∈ A) (hg : g ∈ elementCentralizer a)
-    (hz : z ∈ cosetProduct a (H a)) :
-    conjBy g z ∈ cosetProduct a (H a) := by
-  rcases hz with ⟨s, hs, u, hu, rfl⟩
-  rw [Set.mem_singleton_iff] at hs
-  subst s
-  refine ⟨a, by simp, conjBy g u, conjBy_mem_H_of_mem_elementCentralizer' h ha hg hu, ?_⟩
-  calc
-    conjBy g (a * u) = conjBy g a * conjBy g u := by
-      simp [conjBy, mul_assoc]
-    _ = a * conjBy g u := by
-      rw [show conjBy g a = a by
-        calc
-          conjBy g a = g * a * g⁻¹ := rfl
-          _ = a * g * g⁻¹ := by rw [mem_elementCentralizer_commute' hg]
-          _ = a := by simp [mul_assoc]]
 
 private theorem conjBy_base_of_coset_conjEq
     {G : Type u} [Group G] [Finite G]
@@ -1170,11 +978,11 @@ private theorem conjBy_base_of_coset_conjEq
   have hau_comm : Commute a u := by
     exact
       let hcent : u ∈ elementCentralizer a := (h.centralizer_eq_product ha).left_le hu
-      mem_elementCentralizer_commute' hcent
+      mem_elementCentralizer_commute hcent
   have hbv_comm : Commute b v := by
     exact
       let hcent : v ∈ elementCentralizer b := (h.centralizer_eq_product hb).left_le hv
-      mem_elementCentralizer_commute' hcent
+      mem_elementCentralizer_commute hcent
   have hau_pow : (a * u) ^ (N * m) = a := by
     calc
       (a * u) ^ (N * m) = a ^ (N * m) * u ^ (N * m) := hau_comm.mul_pow (N * m)
@@ -1186,7 +994,7 @@ private theorem conjBy_base_of_coset_conjEq
   have hxpow : conjBy x ((a * u) ^ (N * m)) = (b * v) ^ (N * m) := by
     calc
       conjBy x ((a * u) ^ (N * m)) = conjBy x (a * u) ^ (N * m) := by
-        exact conjBy_pow' x (a * u) (N * m)
+        exact conjBy_pow x (a * u) (N * m)
       _ = (b * v) ^ (N * m) := by rw [hconj]
   simpa [hau_pow, hbv_pow] using hxpow
 
@@ -1223,7 +1031,7 @@ private theorem conjugateImage_cosetProduct_eq_of_nonempty_inter
       conjBy (y⁻¹ * x) a = a := by
     exact conjBy_base_of_coset_conjEq h ha ha hu hv hxy_conj
   have hcent : y⁻¹ * x ∈ elementCentralizer a := by
-    exact mem_elementCentralizer_of_conjBy_eq_self' hfix
+    exact mem_elementCentralizer_of_conjBy_eq_self hfix
   ext g
   constructor
   · rintro ⟨s, hs, rfl⟩
@@ -1238,7 +1046,7 @@ private theorem conjugateImage_cosetProduct_eq_of_nonempty_inter
         conjBy_mem_cosetProduct_of_mem_elementCentralizer' h ha hcent' hs
     · simp [conjBy, mul_assoc]
 
-private theorem isVirtualCharacter_neg
+public theorem isVirtualCharacter_neg
     {G : Type u} [Group G]
     {χ : G → ℂ} (hχ : Theory.Character.IsVirtualCharacter χ) :
     Theory.Character.IsVirtualCharacter (-χ) := by
@@ -1252,18 +1060,6 @@ private theorem conjugateIn_refl {G : Type u} [Group G] (g : G) :
     conjugateIn g g := by
   refine ⟨1, ?_⟩
   simp [conjBy]
-
-private theorem conjugateIn_trans {G : Type u} [Group G] {a b c : G}
-    (hab : conjugateIn a b) (hbc : conjugateIn b c) :
-    conjugateIn a c := by
-  rcases hab with ⟨x, hx⟩
-  rcases hbc with ⟨y, hy⟩
-  refine ⟨y * x, ?_⟩
-  calc
-    conjBy (y * x) a = conjBy y (conjBy x a) := by
-      simp [conjBy, mul_assoc]
-    _ = c := by
-      rw [hx, hy]
 
 private theorem alphaBSpec_nonzero_right_mem_A
     {G : Type u} [Group G] {A : Set G} {L : Subgroup G} {H : G → Subgroup G}
@@ -1348,7 +1144,7 @@ private theorem conjugateSet_closed_under_conjugateIn_left
     (hg : g ∈ conjugateSet S) (hyg : conjugateIn y g) :
     y ∈ conjugateSet S := by
   rcases hg with ⟨s, hs, hsg⟩
-  exact ⟨s, hs, conjugateIn_trans hsg (conjugateIn_symm_early hyg)⟩
+  exact ⟨s, hs, conjugateIn_trans hsg (conjugateIn_symm hyg)⟩
 
 private theorem classFunction_eq_of_conjugateInSubgroup
     {G : Type u} [Group G] {L : Subgroup G}
@@ -1417,7 +1213,7 @@ private theorem alphaBSpec_apply_eq_of_mem_support_piece
         simp [conjBy, mul_assoc]
       have hg_b_piece : g ∈ conjugateSet (cosetProduct b (H b)) :=
         conjugateSet_closed_under_conjugateIn_left hxb_piece
-          (conjugateIn_symm_early hg_conj_x)
+          (conjugateIn_symm hg_conj_x)
       have hmeet :
           (conjugateSet (cosetProduct a (H a)) ∩
             conjugateSet (cosetProduct b (H b))).Nonempty :=
@@ -1746,14 +1542,6 @@ public theorem theorem_2_6_transform_constant_on_dade_cosets
         simpa using hdef.1 ha (H a).one_mem
           (by simpa using conjugateIn_refl a)
       exact hvalue.symm
-
-private theorem conjugateIn_symm {G : Type u} [Group G] {a b : G}
-    (h : conjugateIn a b) :
-    conjugateIn b a := by
-  rcases h with ⟨x, hx⟩
-  refine ⟨x⁻¹, ?_⟩
-  have hx' := congrArg (fun t : G => x⁻¹ * t * x) hx
-  simpa [conjBy, mul_assoc] using hx'.symm
 
 private theorem dadeTransform_eq_of_isClassFunction
     {G : Type u} [Group G] [Finite G]
@@ -4503,13 +4291,13 @@ private theorem rightTranslate_H_eq_cosetProduct
   constructor
   · rintro ⟨u, hu, rfl⟩
     have hcomm : a * u = u * a :=
-      mem_elementCentralizer_commute' ((h.centralizer_eq_product ha).left_le hu)
+      mem_elementCentralizer_commute ((h.centralizer_eq_product ha).left_le hu)
     exact ⟨a, by simp, u, hu, hcomm.symm⟩
   · rintro ⟨s, hs, u, hu, rfl⟩
     have hs_eq : s = a := Set.mem_singleton_iff.mp hs
     subst s
     have hcomm : a * u = u * a :=
-      mem_elementCentralizer_commute' ((h.centralizer_eq_product ha).left_le hu)
+      mem_elementCentralizer_commute ((h.centralizer_eq_product ha).left_le hu)
     exact ⟨u, hu, hcomm⟩
 
 private theorem transporterSet_cosetProduct_card_eq_setNormalizer
@@ -5678,105 +5466,32 @@ public theorem theorem_2_6 {G : Type u} [Group G] [Finite G]
   · intro α hα
     exact theorem_2_6_virtual_closure_core A L H h hAL α hα
 
-private theorem proposition_2_7 {G : Type u} [Group G] [Finite G]
-    (A : Set G) (L : Subgroup G) [Finite L] (H : G → Subgroup G)
-    (h : Hypothesis2 A L H) (hAL : ∀ a ∈ A, a ∈ L) :
-    proposition_2_7_statement A L H h hAL := by
-  have hstmt :
-      ∀ (α : Section1.ClassFunction L) (χ : Section1.ClassFunction G),
-        CFOn L A α →
-          Section1.IsClassFunction χ →
-            ∀ ψ : Section1.ClassFunction L,
-              Section1.IsClassFunction ψ →
-                (∀ ⦃a : G⦄, (ha : a ∈ A) →
-                  ψ ⟨a, hAL a ha⟩ = dadeAveragingFunction L H χ ⟨a, hAL a ha⟩) →
-                  Section1.scalarProduct G (dadeTransform H hAL α) χ =
-                    Section1.scalarProduct L α ψ ∧
-                  (constantOnDadeCosets A H χ →
-                    Section1.scalarProduct G (dadeTransform H hAL α) χ =
-                      Section1.scalarProduct L α (Section1.subgroupRestriction L χ)) := by
-    intro α χ hα hχclass ψ _hψclass hψ
-    constructor
-    · calc
-        Section1.scalarProduct G (dadeTransform H hAL α) χ =
-            Section1.scalarProduct L α (dadeAveragingFunction L H χ) := by
-          exact theorem_2_6_inner_product_core A L H h hAL α χ hα hχclass
-        _ = Section1.scalarProduct L α ψ := by
-          exact scalarProduct_right_congr_on_left_support
-            (A := {l : L | (l : G) ∈ A}) (φ := α)
-            (ψ := dadeAveragingFunction L H χ) (χ := ψ)
-            (by
-              intro l hlA
-              exact hα.2 l hlA)
-            (by
-              intro l hlA
-              have hsub : (⟨(l : G), hAL (l : G) hlA⟩ : L) = l := by
-                ext
-                rfl
-              simpa [hsub] using (hψ (a := (l : G)) hlA).symm)
-    · intro hχ
-      exact theorem_2_6_inner_product_restrict_core A L H h hAL α χ hα hχclass hχ
-  simpa [proposition_2_7_statement] using hstmt
-
-
-private theorem proposition_2_11 {G : Type u} [Group G] [Finite G]
-    (A A1 : Set G) (L : Subgroup G) [Finite L] (H : G → Subgroup G) :
-    proposition_2_11_statement A A1 L H := by
-  have hstmt :
-      A1 ⊆ A →
-        L ≤ setNormalizer A1 →
-          Hypothesis2 A L H →
-            Hypothesis2 A1 L H ∧
-              ∀ (hAL : ∀ a ∈ A, a ∈ L) (hA1L : ∀ a ∈ A1, a ∈ L),
-                ∀ α : Section1.ClassFunction L,
-                  CFOn L A1 α →
-                    dadeTransform H hAL α = dadeTransform H hA1L α := by
-    intro hsub hnorm h
-    let hA1 : Hypothesis2 A1 L H := proposition_2_11_hypothesis h hsub hnorm
-    refine ⟨hA1, ?_⟩
-    intro hAL hA1L α hα
-    have hαA : CFOn L A α := by
-      refine ⟨hα.1, ?_⟩
-      intro l hlA
-      exact hα.2 l (by
-        intro hlA1
-        exact hlA (hsub hlA1))
-    ext g
-    by_cases hgA1 : g ∈ dadeSupport A1 H
-    · rcases hgA1 with ⟨a, ha1, h₀, hh₀, hconj⟩
-      have ha : a ∈ A := hsub ha1
-      have hleft :
-          dadeTransform H hAL α g = α ⟨a, hAL a ha⟩ :=
-        ((definition_2_5 A L H h hAL α hαA).1)
-          (g := g) (a := a) (h' := h₀) ha hh₀ hconj
-      have hright :
-          dadeTransform H hA1L α g = α ⟨a, hA1L a ha1⟩ :=
-        ((definition_2_5 A1 L H hA1 hA1L α hα).1)
-          (g := g) (a := a) (h' := h₀) ha1 hh₀ hconj
-      have hsubeq : (⟨a, hAL a ha⟩ : L) = ⟨a, hA1L a ha1⟩ := by
-        ext
-        rfl
-      have hright' :
-          dadeTransform H hA1L α g = α ⟨a, hAL a ha⟩ := by
-        simpa [← hsubeq] using hright
-      exact hleft.trans hright'.symm
-    · have hright : dadeTransform H hA1L α g = 0 :=
-        (definition_2_5 A1 L H hA1 hA1L α hα).2 g hgA1
-      by_cases hgA : g ∈ dadeSupport A H
-      · rcases hgA with ⟨a, ha, h₀, hh₀, hconj⟩
-        have ha1not : a ∉ A1 := by
-          intro ha1
-          exact hgA1 ⟨a, ha1, h₀, hh₀, hconj⟩
-        have hleft :
-            dadeTransform H hAL α g = α ⟨a, hAL a ha⟩ :=
-          ((definition_2_5 A L H h hAL α hαA).1)
-            (g := g) (a := a) (h' := h₀) ha hh₀ hconj
-        have hzero : α ⟨a, hAL a ha⟩ = 0 :=
-          hα.2 ⟨a, hAL a ha⟩ ha1not
-        rw [hleft, hzero, hright]
-      · have hleft : dadeTransform H hAL α g = 0 :=
-          (definition_2_5 A L H h hAL α hαA).2 g hgA
-        rw [hleft, hright]
-  simpa [proposition_2_11_statement] using hstmt
 
 end CFSG.Section2
+
+end
+
+namespace CFSG.BenderSuzuki.PFAppendixIV
+universe u
+open CFSG
+open scoped BigOperators
+open Section1
+
+public theorem lemma_2_b_virtualCharacter_finset_sum
+    {X : Type u} [Group X]
+    {iota : Type*} (s : Finset iota) (Phi : iota → ClassFunction X)
+    (hPhi : ∀ i ∈ s, Theory.Character.IsVirtualCharacter (Phi i)) :
+    Theory.Character.IsVirtualCharacter (s.sum Phi) := by
+  classical
+  induction s using Finset.induction_on with
+  | empty =>
+      refine ⟨0, (fun i => nomatch i), (fun i => nomatch i),
+        (fun i => nomatch i), ?_⟩
+      ext x
+      simp [Theory.Character.virtualCharacterOfRepresentations]
+  | @insert a s ha ih =>
+      have ha' := hPhi a (Finset.mem_insert_self a s)
+      have hs' := ih (fun i hi => hPhi i (Finset.mem_insert_of_mem hi))
+      simpa [Finset.sum_insert ha] using Section2.isVirtualCharacter_add ha' hs'
+
+end CFSG.BenderSuzuki.PFAppendixIV

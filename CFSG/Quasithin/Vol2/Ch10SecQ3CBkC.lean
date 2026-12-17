@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.EscapingLocalAux
 public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CBkA
 public import CFSG.Quasithin.Vol2.Ch11SecA11SL2
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -15,38 +19,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem mem_blockQ_iff {X : Subgroup G} (x : X) :
-    (x : G) ∈ blockQ X ↔ x ∈ CFSG.pCore 2 ↥X := by
-  constructor
-  · rintro ⟨y, hy, hyx⟩
-    have : y = x := Subtype.ext hyx
-    subst this
-    assumption
-  · intro hx
-    exact ⟨x, by assumption, rfl⟩
-
-theorem commutator_zpowers_le {A : Subgroup G} {b : G}
-    (hb : b ∈ Subgroup.normalizer (A : Set G)) : ⁅A, Subgroup.zpowers b⁆ ≤ A :=
-  Subgroup.le_normalizer_iff_commutator_le_left.mp (Subgroup.zpowers_le.mpr hb)
-
-theorem eq_of_two_pow_mul_odd {a b m m' : ℕ} (hm : Odd m) (hm' : Odd m')
-    (h : 2 ^ a * m = 2 ^ b * m') : a = b := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 := congrArg (padicValNat 2) h
-  rw [Nat.padicValNat_def, Nat.padicValNat_def] at h1
-  rwa [Nat.multiplicity_mul (pow_ne_zero _ two_ne_zero) hm.pos.ne',
-    Nat.multiplicity_mul (pow_ne_zero _ two_ne_zero) hm'.pos.ne', Nat.multiplicity_prime_pow,
-    Nat.multiplicity_prime_pow, multiplicity_eq_zero_of_not_dvd hm.not_two_dvd_nat,
-    multiplicity_eq_zero_of_not_dvd hm'.not_two_dvd_nat, add_zero, add_zero] at h1
-
-theorem eq_top_of_isPGroup_quot [Finite G] {X : Subgroup G} (hperf : ⁅X, X⁆ = X)
-    (N : Subgroup X) [N.Normal] (h : IsPGroup 2 (↥X ⧸ N)) : N = ⊤ := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  by_contra hNt
-  have : Nontrivial (↥X ⧸ N) := QuotientGroup.nontrivial_iff.mpr hNt
-  have : Group.IsPerfect ↥X := Subgroup.isPerfect_iff.mpr hperf
-  exact Group.IsPerfect.not_isNilpotent (↥X ⧸ N) h.isNilpotent
 
 section Counting
 
@@ -88,7 +60,7 @@ theorem card_map_sylow [Fintype F] (hn : 1 ≤ n) (hF : Fintype.card F = 2 ^ n)
     have h4 : Even (4 ^ n) := (by decide : Even 4).pow_of_ne_zero (by omega)
     have h1 : 1 ≤ 4 ^ n := Nat.one_le_pow _ _ (by norm_num)
     exact Nat.Even.sub_odd h1 h4 odd_one
-  rw [ha, eq_of_two_pow_mul_odd (Nat.odd_iff.mpr (by omega)) hodd hcard]
+  rw [ha, eq_of_pow_mul_odd (Nat.odd_iff.mpr (by omega)) hodd hcard]
 
 theorem map_le_map_commutator [Fintype F] [CharP F 2]
     (α : ↥X →* Matrix.SpecialLinearGroup (Fin 2) F)
@@ -119,14 +91,14 @@ theorem card_commutator_le [Finite G] [Fintype F] [CharP F 2] (hn : 1 ≤ n)
     {P : Subgroup G} (hP : IsSylowTwoOf P X) (hbP : b ∈ Subgroup.normalizer (P : Set G)) :
     2 ^ n * Nat.card ↥(⁅blockQ X, Subgroup.zpowers b⁆ : Subgroup G) ≤
       Nat.card ↥(⁅P, Subgroup.zpowers b⁆ : Subgroup G) := by
-  have hCP : ⁅P, Subgroup.zpowers b⁆ ≤ P := commutator_zpowers_le hbP
+  have hCP : ⁅P, Subgroup.zpowers b⁆ ≤ P := commutator_zpowers_le_self hbP
   rw [card_eq_mul α hαk (hCP.trans hP.1)]
   refine Nat.mul_le_mul ?_ ?_
   · rw [← card_map_sylow hn hF α hαs hP]
     exact Subgroup.card_le_of_le (map_le_map_commutator α hb hsq hP.2.1 hbP)
   · apply Subgroup.card_le_of_le
     exact le_inf (Subgroup.commutator_mono (EscapingLocal.pCoreOf_le_of_isSylowTwoOf hP) le_rfl)
-      (commutator_zpowers_le (C1.le_normalizer_blockQ X hb))
+      (commutator_zpowers_le_self (C1.le_normalizer_blockQ X hb))
 
 theorem sq_ne_one (hn : 2 ≤ n) (α : ↥X →* Matrix.SpecialLinearGroup (Fin 2) F)
     (hαk : α.ker = CFSG.pCore 2 ↥X) {b : G} (hb : b ∈ X) (hbo : orderOf b = 2 ^ n - 1) :
@@ -221,7 +193,7 @@ theorem blockU_le_of_commutator [Finite G] [Fintype F] (hn : 2 ≤ n) (hF : Fint
       simpa [div_eq_mul_inv, hmem] using hm
     rw [e, ← QuotientGroup.mk_pow, show (m⁻¹ * y) ^ 2 ^ k = 1 from congrArg Subtype.val hk',
       QuotientGroup.mk_one]
-  have htop : N' = ⊤ := eq_top_of_isPGroup_quot hperf N' h2
+  have htop : N' = ⊤ := noTwoQuotient_of_perfect hperf N' h2
   rw [blockU, Subgroup.commutator_le]
   intro x hx y hy
   have : (⟨y, hy⟩ : ↥X) ∈ N' := htop ▸ Subgroup.mem_top _

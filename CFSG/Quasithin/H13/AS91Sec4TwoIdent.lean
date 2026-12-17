@@ -5,6 +5,7 @@ public import CFSG.Quasithin.H13.AS91Sec4TwoFrame
 public import CFSG.Quasithin.H13.AS91Sec4TwoModel
 public import CFSG.Quasithin.Vol2.Ch8Sec2KG
 public import CFSG.Quasithin.Background.SmithB45M22HatHat
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -20,11 +21,6 @@ open CFSG.CharacterTheory.SteinbergBY CFSG.CharacterTheory.SteinbergBY.FieldFour
 open scoped Matrix
 
 variable {G : Type} [Group G] [Finite G] {z : G} {h : HypJ4 G z}
-
-theorem matrix_eq_of_mulVec {A B : Matrix (Fin 6) (Fin 6) FieldFour} (hAB : ∀ x, A *ᵥ x = B *ᵥ x) :
-    A = B :=
-  Matrix.toLin'.injective (LinearMap.ext fun x => by
-    rw [Matrix.toLin'_apply, Matrix.toLin'_apply, hAB])
 
 namespace Data41
 
@@ -219,10 +215,6 @@ theorem conj_mem_cMbar {m : h.setting.O} (hm : m ∈ h.setting.Mbar)
   · rw [D.conj_θ_of_not_comm hm hmθ] at hc
     exact (Commute.inv_right_iff.mp hc)
 
-theorem isQuasisimple_open_of {Q : Type*} [Group Q] (hq : CFSG.IsQuasisimple Q) :
-    CFSG.Open.IsQuasisimple Q :=
-  ⟨(Group.isPerfect_def (G := Q)).1 hq.1, hq.2.1⟩
-
 @[expose] noncomputable def conjAut {K : Subgroup (h.setting.Qt ≃ₗ[ZMod 2] h.setting.Qt)}
     (x : h.setting.Qt ≃ₗ[ZMod 2] h.setting.Qt) (hx : x ∈ normalizer (K : Set _)) : MulAut ↥K :=
   ((MulAut.conj x).subgroupMap K).trans
@@ -289,7 +281,7 @@ theorem sPrime_mem
   obtain ⟨k, hk⟩ : ∃ k : ↥(cMbar h.setting D.θ), α = MulAut.conj k := by
     by_contra hall
     push Not at hall
-    have := hOut ↥(cMbar h.setting D.θ) (isQuasisimple_open_of hLq.1) hLq.2.1 hLq.2.2 α hall θL
+    have := hOut ↥(cMbar h.setting D.θ) (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hLq.1) hLq.2.1 hLq.2.2 α hall θL
       hθLc
     rw [hαθ] at this
     exact hθLinv this
@@ -323,7 +315,7 @@ theorem sPrime_mem
     rfl
   have hρinj : Function.Injective ((toMulAutHom h.setting.Qt).comp (cMbar h.setting D.θ).subtype) :=
     toMulAutHom_injective.comp (cMbar h.setting D.θ).subtype_injective
-  have hcen := hTw ↥(cMbar h.setting D.θ) (isQuasisimple_open_of hLq.1) hLq.2.1 hLq.2.2
+  have hcen := hTw ↥(cMbar h.setting D.θ) (LocalAnalysis.GLTheoremA.T263.DX.open_of_native hLq.1) hLq.2.1 hLq.2.2
     (Multiplicative h.setting.Qt) hcard hsq _ hρinj
   have hymem : toMulAutHom h.setting.Qt y ∈ centralizer
       (((toMulAutHom h.setting.Qt).comp (cMbar h.setting D.θ).subtype).range :

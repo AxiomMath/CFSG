@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.RankThreeTheoremC.PlaneDataLift
 public import CFSG.LocalAnalysis.RankThreeTheoremC.OddCriticalNormal
 import CFSG.FeitThompson.OddOrderTheorem
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -21,13 +22,6 @@ variable {J : Type} [Group J]
 @[expose, instance_reducible] def conjAction (D : Subgroup J) [D.Normal] :
     MulDistribMulAction J D :=
   MulDistribMulAction.compHom D (MulAut.conjNormal : J →* MulAut D)
-
-theorem smul_mem_center {D : Type*} [Group D] [MulDistribMulAction J D] (g : J) {z : D}
-    (hz : z ∈ Subgroup.center D) : g • z ∈ Subgroup.center D := by
-  rw [Subgroup.mem_center_iff] at hz ⊢
-  intro d
-  have h : d = g • (g⁻¹ • d) := (smul_inv_smul g d).symm
-  rw [h, ← smul_mul', ← smul_mul', hz]
 
 @[expose, instance_reducible] def centerAction {D : Type*} [Group D] [MulDistribMulAction J D] :
     MulDistribMulAction J (Subgroup.center D) where
@@ -53,79 +47,6 @@ theorem smul_mem_center {D : Type*} [Group D] [MulDistribMulAction J D] (g : J) 
       rw [mul_smul]
   smul_mul g a b := map_mul (QuotientGroup.map N N (MulDistribMulAction.toMonoidHom D g) (hN g)) a b
   smul_one g := map_one (QuotientGroup.map N N (MulDistribMulAction.toMonoidHom D g) (hN g))
-
-theorem isElementaryAbelian_center (q : ℕ) {D : Type*} [Group D] (hexp : ∀ d : D, d ^ q = 1) :
-    IsElementaryAbelian q (Subgroup.center D) where
-  exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun z => Subtype.ext (by
-    simpa using hexp z)
-
-theorem isElementaryAbelian_quotient_center (q : ℕ) {D : Type*} [Group D]
-    (hexp : ∀ d : D, d ^ q = 1) (hcl : ∀ a b : D, ⁅a, b⁆ ∈ Subgroup.center D) :
-    IsElementaryAbelian q (D ⧸ Subgroup.center D) where
-  is_comm := ⟨fun a b => by
-    induction a using QuotientGroup.induction_on with
-    | H x =>
-      induction b using QuotientGroup.induction_on with
-      | H y =>
-        rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, QuotientGroup.eq]
-        have := hcl y⁻¹ x⁻¹
-        simpa [commutatorElement_def, mul_assoc] using this⟩
-  exponent_dvd_p := Monoid.exponent_dvd_of_forall_pow_eq_one fun a => by
-    induction a using QuotientGroup.induction_on with
-    | H x =>
-      rw [← QuotientGroup.mk_pow, hexp x]
-      rfl
-
-theorem smul_eq_of_inv_smul_mem_center {D : Type*} [Group D] [MulDistribMulAction J D] {p q : ℕ}
-    (hp : p.Prime) (hq : q.Prime) (hpq : p ≠ q) (hexp : ∀ d : D, d ^ q = 1) {u : J}
-    (hu : u ^ p = 1) (hZ : ∀ z ∈ Subgroup.center D, u • z = z)
-    (hx : ∀ x : D, x⁻¹ * (u • x) ∈ Subgroup.center D) (x : D) : u • x = x := by
-  set z : D := x⁻¹ * (u • x) with hz
-  have hzc : u • z = z := hZ z (hx x)
-  have hux : u • x = x * z := by rw [hz, mul_inv_cancel_left]
-  have hk : ∀ k : ℕ, (u ^ k) • x = x * z ^ k := by
-    intro k
-    induction k with
-    | zero => simp
-    | succ k ih =>
-      rw [pow_succ', mul_smul, ih, smul_mul', hux, smul_pow', hzc, pow_succ', mul_assoc]
-  have hzp : z ^ p = 1 := by
-    have := hk p
-    rw [hu, one_smul] at this
-    exact (mul_eq_left.mp this.symm)
-  have hzq : z ^ q = 1 := hexp z
-  have hcop : Nat.Coprime p q := (Nat.coprime_primes hp hq).mpr hpq
-  have hz1 : z = 1 := by
-    have := pow_gcd_eq_one.mpr ⟨hzp, hzq⟩
-    rwa [hcop.gcd_eq_one, pow_one] at this
-  rw [hux, hz1, mul_one]
-
-theorem isElemAbelian_map_subtype {J : Type} [Group J] (D : Subgroup J) (q : ℕ)
-    (E : Subgroup D) (hcomm : ∀ x ∈ E, ∀ y ∈ E, x * y = y * x) (hexp : ∀ d : D, d ^ q = 1) :
-    IsElemAbelian q (E.map D.subtype) := by
-  refine ⟨⟨⟨fun a b => ?_⟩⟩, ?_⟩
-  · obtain ⟨a, ha⟩ := a
-    obtain ⟨b, hb⟩ := b
-    obtain ⟨x, hx, rfl⟩ := ha
-    obtain ⟨y, hy, rfl⟩ := hb
-    apply Subtype.ext
-    change (x : J) * y = y * x
-    exact congrArg Subtype.val (hcomm x hx y hy)
-  · rintro _ ⟨x, -, rfl⟩
-    rw [Subgroup.subtype_apply, ← Subgroup.coe_pow, hexp x, Subgroup.coe_one]
-
-theorem le_card_center_of_exponent {D : Type*} [Group D] [Finite D] [Nontrivial D] (q : ℕ)
-    [Fact q.Prime] (hexp : ∀ d : D, d ^ q = 1) : q ≤ Nat.card (Subgroup.center D) := by
-  have hpg : IsPGroup q D := fun d => ⟨1, by simpa using hexp d⟩
-  have : Nontrivial (Subgroup.center D) := hpg.center_nontrivial
-  obtain ⟨z, hz⟩ := exists_ne (1 : Subgroup.center D)
-  have hzq : z ^ q = 1 := Subtype.ext (by simpa using hexp z)
-  have hord : orderOf z = q :=
-    (Nat.dvd_prime Fact.out).1 (orderOf_dvd_of_pow_eq_one hzq) |>.resolve_left
-      (fun h => hz (orderOf_eq_one_iff.mp h))
-  have hdvd := Subgroup.orderOf_dvd_natCard (Subgroup.center D) z.2
-  rw [Subgroup.orderOf_coe, hord] at hdvd
-  exact Nat.le_of_dvd Nat.card_pos hdvd
 
 theorem false_of_critical {J : Type} [Group J] [Finite J] {p q : ℕ} [Fact p.Prime] [Fact q.Prime]
     (hp5 : 5 ≤ p) (hpq : p ≠ q) {D : Subgroup J} [D.Normal] (hD1 : D ≠ ⊥)

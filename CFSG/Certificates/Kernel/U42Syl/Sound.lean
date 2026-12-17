@@ -4,6 +4,8 @@ public import Certificates.Data.Kernel.U42Syl.Defs
 public import CFSG.Certificates.Kernel.Sp62W.Sound
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Sp62LocalTab
 public import CFSG.Quasithin.H13.L32NKGSp6Group
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_8
 
 public section
 
@@ -21,9 +23,7 @@ theorem RepN.mul {g h : H6} {X Y : ℕ} (hg : RepN g X) (hh : RepN h Y) :
   exact ⟨mulC c d, CFSG.KC.Sp62W.validB_mulC hc hd, hgc.mul hhd,
     CFSG.KC.Sp62W.numC_mulC hc hd⟩
 
-theorem numC_oneC : numC oneC = oneP := by decide
-
-theorem RepN.one : RepN 1 oneP := ⟨oneC, by decide, Rep.one, numC_oneC⟩
+theorem RepN.one : RepN 1 oneP := ⟨oneC, by decide, Rep.one, Sp62F.numC_oneC⟩
 
 theorem RepN.eq {g h : H6} {X : ℕ} (hg : RepN g X) (hh : RepN h X) : g = h := by
   obtain ⟨c, hc, hgc, rfl⟩ := hg
@@ -190,11 +190,6 @@ theorem rep_facts {RW AW BW : List (List ℕ)} {RT : List ℕ}
     rintro _ ⟨c, hc, rfl⟩
     exact hmem c hc
 
-theorem orderOf_five {G : Type*} [Group G] {x : G} (h5 : x ^ 5 = 1) (h1 : x ≠ 1) :
-    orderOf x = 5 := by
-  have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  exact orderOf_eq_prime h5 h1
-
 theorem rec_facts {TW TWI RW AW BW : List (List ℕ)} {TT TI RT : List ℕ}
     (htab : tabK (gensT.map numC) TW TWI TT TI = true)
     (hrep : repK (gensT.map numC) (gensV.map numC) (numC cA) (numC cB) RW RT AW BW = true)
@@ -291,25 +286,10 @@ theorem canon_unique {g h : H6} (hg : orderOf g = 5) (hh : orderOf h = 5)
   rw [hl'] at b
   omega
 
-theorem card_sylow_dvd_cofactor {G : Type*} [Group G] [Finite G] {p N : ℕ} [hp : Fact p.Prime]
-    (hG : Nat.card G = p * N) (hpN : ¬ p ∣ N) : Nat.card (Sylow p G) ∣ N := by
-  obtain ⟨P⟩ := (inferInstance : Nonempty (Sylow p G))
-  have hP : Nat.card P = p := by
-    rw [P.card_eq_multiplicity, hG, Nat.factorization_mul hp.out.ne_zero
-      (by rintro rfl; simp at hpN)]
-    rw [Finsupp.add_apply, hp.out.factorization_self,
-      Nat.factorization_eq_zero_of_not_dvd hpN, add_zero, pow_one]
-  have hidx : P.index = N := by
-    have := P.card_mul_index
-    rw [hP, hG] at this
-    exact Nat.eq_of_mul_eq_mul_left hp.out.pos this
-  rw [← hidx]
-  exact P.card_dvd_index
-
 theorem card_sylow_five_le {G : Type*} [Group G] [Finite G] (hG : Nat.card G = 25920) :
     Nat.card (Sylow 5 G) ≤ 1296 := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
-  obtain ⟨c, hc⟩ := card_sylow_dvd_cofactor (p := 5) (N := 5184) (by rw [hG]) (by norm_num)
+  obtain ⟨c, hc⟩ := card_sylow_dvd (p := 5) (N := 5184) (by rw [hG]) (by norm_num)
   have hm := card_sylow_modEq_one 5 G
   unfold Nat.ModEq at hm
   rcases Nat.lt_or_ge c 4 with h4 | h4
@@ -321,7 +301,7 @@ noncomputable def sylowOf {G : Type*} [Group G] {p : ℕ} [hp : Fact p.Prime] (S
     (hyp : orderOf y = p) : Sylow p S :=
   Sylow.ofCard (Subgroup.zpowers (⟨y, hy⟩ : S)) (by
     rw [Nat.card_zpowers, Subgroup.orderOf_mk, hyp, hS,
-      Nat.factorization_mul hp.out.ne_zero (by rintro rfl; simp at hpN), Finsupp.add_apply,
+      Nat.factorization_mul hp.out.ne_zero (by rintro rfl; simp at hpN), add_apply,
       hp.out.factorization_self, Nat.factorization_eq_zero_of_not_dvd hpN, add_zero, pow_one])
 
 theorem zpowers_eq_of_sylowOf_eq {G : Type*} [Group G] {p : ℕ} [Fact p.Prime] {S : Subgroup G}

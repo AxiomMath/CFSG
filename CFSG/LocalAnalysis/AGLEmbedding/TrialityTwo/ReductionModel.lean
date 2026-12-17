@@ -14,8 +14,6 @@ namespace CFSG.AGLEmbedding.TrialityTwo
 open CFSG.Assembly.LowTwoRank
 open CFSG.ComponentClassification.OuterAutomorphisms (inner)
 
-theorem ordD_four_two : CFSG.Open.ordD 4 (2 ^ 1) = 174182400 := by decide
-
 theorem transport_hypotheses {X P : Type} [Group X] [Group P] (e : X ≃* P) (α : MulAut X)
     (hα : α ∉ inner X) (h3 : α ^ 3 = 1)
     (hfree : ∀ Q : Subgroup X, ⁅Q, Q⁆ = Q → (∀ y ∈ Q, α y = y) → Q = ⊥) :

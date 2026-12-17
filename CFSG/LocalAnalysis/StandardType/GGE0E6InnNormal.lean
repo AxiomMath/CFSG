@@ -104,7 +104,7 @@ theorem ggE0_e6_mem_inn_of_pow
   classical
   have hInnN : (MulAut.conj : ↥(adjointGroup .E6 K) →*
       MulAut ↥(adjointGroup .E6 K)).range.Normal :=
-    AutSt.normal_range_conj (S := ↥(adjointGroup .E6 K))
+    LocalAnalysis.RankThreeTheoremC.Hyp111.normal_range_conj (K := ↥(adjointGroup .E6 K))
   obtain ⟨_, ⟨c, rfl⟩, _, ⟨b, rfl⟩, rfl⟩ :=
     (Subgroup.mem_sup_of_normal_left (hs := hInnN)).mp hβI
   by_cases hp3 : p = 3
@@ -118,18 +118,6 @@ theorem ggE0_e6_mem_inn_of_pow
     exact mem_of_pow_prime_of_pow_three_mem hp hp3 hβp
       (pow_three_mem_of_mul_mem_normal ⟨c, rfl⟩ hd3)
 
-
-private theorem fixSubgroup_conj_eq_centralizer {R : Type} [Group R] (x : R) :
-    fixSubgroup (MulAut.conj x) = Subgroup.centralizer ({x} : Set R) := by
-  ext g
-  rw [mem_fixSubgroup, MulAut.conj_apply, Subgroup.mem_centralizer_singleton_iff]
-  constructor
-  · intro h
-    calc g * x = x * g * x⁻¹ * x := by rw [h]
-      _ = x * g := by group
-  · intro h
-    rw [← h]
-    group
 
 theorem ggE0_e6_normalizes
     {K : Type} [Field K] [Finite K] [CharP K 2] {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
@@ -166,7 +154,7 @@ theorem ggE0_e6_normalizes
     rw [hbot] at hz
     exact Subgroup.mem_bot.mp hz
   have hfix : fixSubgroup β = Subgroup.centralizer ({s} : Set C) :=
-    fixSubgroup_conj_eq_centralizer s
+    LocalAnalysis.GLTheoremA.u42_fix_conj s
   have hX' : CFSG.Open.IsComponentOf X (fixSubgroup β) := by
     rw [hfix]
     exact CFSG.Assembly.isComponentOf_iff_open.mp hX

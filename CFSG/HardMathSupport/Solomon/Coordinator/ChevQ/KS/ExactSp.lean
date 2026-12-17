@@ -4,6 +4,7 @@ public import CFSG.Adapters.ClassicalCatalogReverse
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.Defs
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.RecogF4
 public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4StandardParabolic
+import CFSG.Shared.ClassicalInvolution.Models.SymplecticPairs.TypeCRecognition
 
 public section
 
@@ -48,7 +49,7 @@ open CFSG.ClassicalInvolution.WeakCT (LinearBlockStandardPair)
 open CFSG.ClassicalInvolution.Models.SymplecticPairs (SymplecticBlockStandardPair
   SymplecticBlockPair linearBlockStandardPair_subgroupOf linearBlockStandardPair_le_sup
   symplecticBlockStandardPair_subgroupOf symplecticBlockStandardPair_le_sup
-  symplecticBlockPair_subgroupOf symplecticBlockPair_le_sup iSup_subgroupOf_eq_top)
+  symplecticBlockPair_subgroupOf symplecticBlockPair_le_sup)
 open CFSG.ClassicalInvolution.Generic (Commutes)
 
 set_option linter.unusedSectionVars false
@@ -62,7 +63,7 @@ theorem exists_sp3_cover_f4_C3_even {K : Type} [Field K] [Finite K] [CharP K 2] 
     f4Node_two_ne_three f4_cartan_23 f4_cartan_32 f4_sl3_witness
   obtain ⟨Wsp, hsp⟩ := f4_spPair_even (K := K) hK4
   have hadm : StatedLieAdmissible .PSp 3 2 f := ⟨Nat.prime_two, hf, by norm_num, by simp⟩
-  obtain ⟨Ψ, hker, hrange⟩ := weakCT_symplectic_even_subgroup hadm le_rfl hK hK4
+  obtain ⟨Ψ, hker, hrange⟩ := ClassicalInvolution.WeakCT.spCharts_recog hadm le_rfl hK hK4
     (U := fun k => rankOne (f4Datum K).rootGroup (c3Node k))
     (fun i j hij a ha b hb => by
       obtain ⟨rfl, rfl⟩ := fin3_lt_cases i j hij
@@ -77,30 +78,6 @@ theorem exists_sp3_cover_f4_C3_even {K : Type} [Field K] [Finite K] [CharP K 2] 
   · intro x hx
     exact hker (Subtype.ext (MonoidHom.mem_ker.mp hx))
   · rw [MonoidHom.range_comp, hrange, map_subtype_iSup_c3]
-
-theorem exists_sp3_cover_f4_B3_even {K : Type} [Field K] [Finite K] [CharP K 2] {f : ℕ}
-    (hf : 0 < f) (hK : Nat.card K = 2 ^ f) (hK4 : 4 ≤ Nat.card K) :
-    ∃ Ψ : StatedSp 3 K →* ModGL Tag.F4 K, Ψ.ker ≤ Subgroup.center (StatedSp 3 K) ∧
-      Ψ.range = subsystemGroup .F4 K f4LeviB3 := by
-  obtain ⟨W, hW⟩ := f4_linearPair (K := K) (i := f4Node 0) (j := f4Node 1) (k := f4Node 2)
-    f4Node_zero_ne_one f4_cartan_01 f4_cartan_10 f4_sl3_witness_01
-  obtain ⟨Wsp, hsp⟩ := f4_spPair_even_swap (K := K) hK4
-  have hadm : StatedLieAdmissible .PSp 3 2 f := ⟨Nat.prime_two, hf, by norm_num, by simp⟩
-  obtain ⟨Ψ, hker, hrange⟩ := weakCT_symplectic_even_subgroup hadm le_rfl hK hK4
-    (U := fun k => rankOne (f4Datum K).rootGroup (b3Node k))
-    (fun i j hij a ha b hb => by
-      obtain ⟨rfl, rfl⟩ := fin3_lt_cases i j hij
-      exact f4_commutes_rankOne_zero_two a ha b hb)
-    (fun i j hij hj => by
-      obtain ⟨rfl, rfl⟩ := fin3_adj_cases i j hij hj
-      exact ⟨W, hW⟩)
-    (fun i j hi hj => by
-      obtain ⟨rfl, rfl⟩ := fin3_end_cases i j hi hj
-      exact ⟨Wsp, hsp⟩)
-  refine ⟨(adjointGroup .F4 K).subtype.comp Ψ, ?_, ?_⟩
-  · intro x hx
-    exact hker (Subtype.ext (MonoidHom.mem_ker.mp hx))
-  · rw [MonoidHom.range_comp, hrange, map_subtype_iSup_b3]
 
 section Lane
 
@@ -136,7 +113,7 @@ theorem rationalComponent_sp3_model (S : LangSetup Tag.F4 L p₀) {a : Fin Tag.F
         Ψ0.ker ≤ Subgroup.center (StatedSp 3 ↥(fixSubfield σ)) ∧
           Ψ0.range = subsystemGroup .F4 ↥(fixSubfield σ) J := by
       rcases hJ with rfl | rfl
-      · exact exists_sp3_cover_f4_B3_even (by norm_num) hKcard hK4
+      · exact LocalAnalysis.GLTheoremA.CanonTriL.spRange_f4_B3_even (by norm_num) hKcard hK4
       · exact exists_sp3_cover_f4_C3_even (by norm_num) hKcard hK4
     have hsub : subsystemGroup Tag.F4 ↥(fixSubfield σ) J = rootSpan Tag.F4 ↥(fixSubfield σ) (parabolicRoots Tag.F4 J) :=
       CFSG.RankThree.Chevalley.subsystemGroup_eq_iSup_rootSubgroup (τ := Tag.F4) (J := J) ↥(fixSubfield σ)
@@ -186,7 +163,7 @@ theorem rationalComponent_sp3_model (S : LangSetup Tag.F4 L p₀) {a : Fin Tag.F
     rw [MonoidHom.mem_ker] at hx
     have h1 : f (g0 x) = 1 := congrArg Subtype.val hx
     have h2 : g0 x ∈ Subgroup.center ↥(componentRootSpan (fixSubfield σ) (rootCharHom a) i) := hker h1
-    rw [← comap_center_of_surjective hperfSp g0 hg0surj hg0ker]
+    rw [← StandardType.u3main_comap_center_of_surjective hperfSp g0 hg0surj hg0ker]
     exact h2
   obtain ⟨e1⟩ := nonempty_centralQuotient_mulEquiv hperfSp g hgsurj hgker
   let e2 := QuotientGroup.quotientMulEquivOfEq (CFSG.LieType.Universal.Symplectic.center_eq 3 ↥(fixSubfield σ))

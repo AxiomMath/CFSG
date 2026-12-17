@@ -2,9 +2,6 @@ module
 
 public import CFSG.Certificates.Kernel.BabyMonster.SevenGenFact
 public import CFSG.Certificates.Kernel.BabyMonster.PairSound
-public import CFSG.Certificates.Kernel.BabyMonster.Seeds.All
-public import CFSG.Certificates.Kernel.BabyMonster.Seven.All
-public import CFSG.Certificates.Kernel.BabyMonster.SevenGen.All
 public import Certificates.Kernel.BabyMonster.Chain2
 public import CFSG.Certificates.Kernel.BabyMonster.Seeds.Check0
 public import CFSG.Certificates.Kernel.BabyMonster.Seeds.Check1
@@ -22,6 +19,23 @@ public import CFSG.Certificates.Kernel.BabyMonster.Seven.Check6
 public import CFSG.Certificates.Kernel.BabyMonster.Seven.Check7
 public import CFSG.Certificates.Kernel.BabyMonster.Seven.Check8
 public import CFSG.Certificates.Kernel.BabyMonster.Seven.Check9
+public import CFSG.Certificates.Kernel.BabyMonster.SevenGen.Check0
+public import CFSG.Certificates.Kernel.BabyMonster.SevenGen.Check1
+public import CFSG.Certificates.Kernel.BabyMonster.SevenGen.Check10
+public import CFSG.Certificates.Kernel.BabyMonster.SevenGen.Check2
+public import CFSG.Certificates.Kernel.BabyMonster.SevenGen.Check3
+public import CFSG.Certificates.Kernel.BabyMonster.SevenGen.Check4
+public import CFSG.Certificates.Kernel.BabyMonster.SevenGen.Check5
+public import CFSG.Certificates.Kernel.BabyMonster.SevenGen.Check6
+public import CFSG.Certificates.Kernel.BabyMonster.SevenGen.Check7
+public import CFSG.Certificates.Kernel.BabyMonster.SevenGen.Check8
+public import CFSG.Certificates.Kernel.BabyMonster.SevenGen.Check9
+public import CFSG.Certificates.Kernel.BabyMonster.SevenGen.Comm
+public import CFSG.Certificates.Kernel.BabyMonster.SevenGen.Fix
+public import CFSG.Certificates.Kernel.BabyMonster.SevenGen.Inter0
+public import CFSG.Certificates.Kernel.BabyMonster.SevenGen.Inter1
+public import CFSG.Certificates.Kernel.BabyMonster.SevenGen.Inter2
+public import CFSG.Certificates.Kernel.BabyMonster.SevenGen.Order
 
 public section
 
@@ -44,16 +58,6 @@ theorem p3 {A B D E : List Nat} (C : List Nat) (hA : wfMat A = true) (hB : wfMat
     stripMat A * stripMat B * stripMat D * stripMat E = stripMat C := by
   simpa using stripMat_mul_of_allStrips (Ws := [B, D, E]) (by simp [hB, hD, hE]) hA h
 
-theorem p1one {A B : List Nat} (hA : wfMat A = true) (hB : wfMat B = true)
-    (h : AllStrips [B] A idStrips) : stripMat A * stripMat B = 1 := by
-  simpa using stripMat_mul_eq_one (Ws := [B]) (by simpa using hB) hA h
-
-theorem q11 {A B C D : List Nat} (hA : wfMat A = true) (hB : wfMat B = true)
-    (hC : wfMat C = true) (hD : wfMat D = true) (h : AllStrips2 [B] [D] A C) :
-    stripMat A * stripMat B = stripMat C * stripMat D := by
-  simpa using stripMat_mul_eq_of_allStrips2 (Ws := [B]) (Ds := [D]) (by simpa using hB)
-    (by simpa using hD) hA hC h
-
 theorem g_pows : stripMat Seven.r32 = stripMat Seven.g ^ 2 ∧
     stripMat Seven.r33 = stripMat Seven.g ^ 4 ∧ stripMat Seven.x = stripMat Seven.g ^ 10 ∧
     stripMat Seven.y = stripMat Seven.g ^ 14 := by
@@ -75,7 +79,7 @@ theorem g_pows : stripMat Seven.r32 = stripMat Seven.g ^ 2 ∧
 theorem y_pow_five : stripMat Seven.y ^ 5 = 1 := by
   have e2 := p1 Seven.y2 Seven.wf_y Seven.wf_y (by bm_strips CFSG.KC.BM.Seven.c_y2 69)
   have e4 := p1 Seven.y4 Seven.wf_y2 Seven.wf_y2 (by bm_strips CFSG.KC.BM.Seven.c_y4 69)
-  have h := p1one Seven.wf_y4 Seven.wf_y (by bm_strips CFSG.KC.BM.SevenGen.ord_y5 69)
+  have h := E35.oneA Seven.wf_y4 Seven.wf_y (by bm_strips CFSG.KC.BM.SevenGen.ord_y5 69)
   rw [← e4, ← e2] at h
   have e5 : stripMat Seven.y ^ 5 = stripMat Seven.y * stripMat Seven.y *
       (stripMat Seven.y * stripMat Seven.y) * stripMat Seven.y := by
@@ -130,16 +134,16 @@ theorem bp_eq : stripMat bp =
 theorem factSevenGen_of : FactSevenGen := by
   obtain ⟨-, -, ex, ey⟩ := g_pows
   refine ⟨⟨ex, ey, y_pow_five, notId_sound Seven.wf_x CFSG.KC.BM.SevenGen.ne_x1⟩,
-    ⟨p1one wf_c wf_ci (by bm_strips CFSG.KC.BM.SevenGen.c_ci 69),
+    ⟨E35.oneA wf_c wf_ci (by bm_strips CFSG.KC.BM.SevenGen.c_ci 69),
       (p2 s2 wf_ci Seven.wf_g wf_c (by bm_strips CFSG.KC.BM.SevenGen.c_s2 69)).symm,
       (p2 f wf_ci Seven.wf_x wf_c (by bm_strips CFSG.KC.BM.SevenGen.c_f 69)).symm,
-      q11 Seven.wf_x wf_f wf_f Seven.wf_x (by bm_strips2 CFSG.KC.BM.SevenGen.comm_xf 69)⟩,
+      Fi23Mem.conj1 Seven.wf_x wf_f wf_f Seven.wf_x (by bm_strips2 CFSG.KC.BM.SevenGen.comm_xf 69)⟩,
     ⟨fix_row, move_row⟩,
-    ⟨p1one Seven.wf_g wf_gi (by bm_strips CFSG.KC.BM.SevenGen.c_gi 69),
-      p1one wf_s2 wf_s2i (by bm_strips CFSG.KC.BM.SevenGen.c_s2i 69), ap_eq, bp_eq⟩,
-    p1one wf_H wf_Hi (by bm_strips CFSG.KC.BM.SevenGen.int_HHi 69),
-    q11 Seeds.wf_A1 wf_H wf_H wf_ap (by bm_strips2 CFSG.KC.BM.SevenGen.int_A1 69),
-    q11 Seeds.wf_A2 wf_H wf_H wf_bp (by bm_strips2 CFSG.KC.BM.SevenGen.int_A2 69)⟩
+    ⟨E35.oneA Seven.wf_g wf_gi (by bm_strips CFSG.KC.BM.SevenGen.c_gi 69),
+      E35.oneA wf_s2 wf_s2i (by bm_strips CFSG.KC.BM.SevenGen.c_s2i 69), ap_eq, bp_eq⟩,
+    E35.oneA wf_H wf_Hi (by bm_strips CFSG.KC.BM.SevenGen.int_HHi 69),
+    Fi23Mem.conj1 Seeds.wf_A1 wf_H wf_H wf_ap (by bm_strips2 CFSG.KC.BM.SevenGen.int_A1 69),
+    Fi23Mem.conj1 Seeds.wf_A2 wf_H wf_H wf_bp (by bm_strips2 CFSG.KC.BM.SevenGen.int_A2 69)⟩
 
 end CertificateChecks.KernelBM.SevenGen
 

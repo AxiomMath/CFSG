@@ -20,6 +20,9 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6K332RowsHolds
 public import CFSG.LocalAnalysis.UniquenessCase.UCKInputs3Holds
 import CFSG.RankThree.PartTwo.Sec17.Item17Res10ProofGTwo
 import CFSG.Adapters.RankThreeOutcomesReverse
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -38,11 +41,11 @@ theorem not_isCoverShape_of_isSLThreePiAt
     rcases hcov.2.2 with h | h | h
     · obtain ⟨e⟩ := h
       rw [Nat.card_congr e.toEquiv,
-        CFSG.RankThree.PartTwo.KFacts.KS14.card_alternatingGroup_fin (by norm_num)]
+        card_altGroup (by norm_num)]
       norm_num [Nat.factorial]
     · obtain ⟨e⟩ := h
       rw [Nat.card_congr e.toEquiv,
-        CFSG.RankThree.PartTwo.KFacts.KS14.card_alternatingGroup_fin (by norm_num)]
+        card_altGroup (by norm_num)]
       norm_num [Nat.factorial]
     · obtain ⟨e⟩ := h
       rw [Nat.card_congr e.toEquiv]
@@ -107,7 +110,7 @@ theorem isSLThreePiAt_centralizer_g2_of_not_three
   have hz3' : e z ^ 3 = 1 := by rw [← map_pow, hz3, map_one]
   have hz1' : e z ≠ 1 := by exact fun h => hz1 (e.injective (h.trans (map_one e).symm))
   have hzJ' : e z ∈ J.map e.toMonoidHom := mem_map.mpr ⟨z, hzJ, rfl⟩
-  refine CFSG.RankThree.PartTwo.Sec4.Ronan148H.isSLThreePiAt_of_mulEquiv eJ ?_
+  refine RankThree.PartTwo.Sec4.Res417.isSLThreePiAt_congr eJ ?_
   rcases hg with hS | hM
   · have h3 : p ^ f % 3 = 1 ∨ p ^ f % 3 = 2 := by
       have hnp : ¬ 3 ∣ p := fun h => hp3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).mp h).symm
@@ -253,7 +256,7 @@ theorem kFactK332TypesOut_holds : KFactK332TypesOut := by
         rw [hcard] at hprime
         norm_num at hprime
     refine ⟨hcenter, ?_⟩
-    apply CFSG.LargeExtraspecial.S5.isSolvable_of_card_le_two
+    apply isSolvable_of_card_le_two
     change Nat.card (CFSG.ComponentClassification.OuterAutomorphisms.Outer K) ≤ 2
     rw [hU.card_outer_psu3]
     norm_num
@@ -307,7 +310,7 @@ theorem kFactJ2NoStrong_holds : KFactJ2NoStrong := by
   have hMs : Group.IsSolvable M :=
     CFSG.LocalAnalysis.UniquenessCase.PartOne.Section7.isSolvable_of_isStronglyPEmbedded_three
       CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
-      CFSG.AGLEmbedding.kFactCatalogSchreier_holds hK hO3 (by omega) hM
+      AGLEmbedding.kFactCatalogSchreier hK hO3 (by omega) hM
   obtain ⟨P, hPM⟩ := CFSG.GroupTheory.ThreeTranspositions.exists_sylow_le_of_isStronglyPEmbedded
     Nat.prime_three hM
   have hZcard := (CFSG.RankThree.PartTwo.Sec14.j2_sylow_facts

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3T6D10B
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 

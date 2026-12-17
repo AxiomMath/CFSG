@@ -11,6 +11,12 @@ public import CFSG.Quasithin.Background.F918K8
 public import CFSG.Quasithin.Vol2.Ch1Sec3Lem139Holds
 public import CFSG.Quasithin.Vol2.Ch3Sec3L2qCore
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3313B
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.A134Final_2
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -59,8 +65,8 @@ theorem obl3_3_13D12On_of_nfOn {P : NFSite}
       SmithD39Two.d36c_holds
       (insp5a_of_inputs asA21SQTKSection asB45_holds Vol2.Ch10.SecA.facts10_1_holds
         insp5aNonShape_holds)
-      Vol2Native.a37ForSQTKCat_proved C129Native.a38ForSQTKCat_proved h
-      (h.toSetup331.isUniqueM C129Native.a38ForSQTKCat_proved Vol2Native.a39ForSQTKCat_proved)
+      Vol2Native.a37ForSQTKCat_proved A7.a38ForSQTKCat_holds h
+      (h.toSetup331.isUniqueM A7.a38ForSQTKCat_holds Vol2Native.a39ForSQTKCat_proved)
       hH hO hK hKq hTK hKf hq h24 hmod).elim
   · by_cases hin : InducesInnerOn (T ⊓ Subgroup.normalizer (K : Set G)) K
     · exact (hNF G T M L D H K h hP hH hHLT he hO hK hKq hYK hTK hKf hin hq).elim
@@ -132,13 +138,13 @@ theorem obl3_3_13LTOn_of_D12On {P : NFSite} (h37 : A37ForSQTKCat)
     have h1 : K.map (MulAut.conj t).toMonoidHom ∈ cComp H₀ := map_conj_mem_cComp hK htH
     have h2 : modO2Image H₀ (K.map (MulAut.conj t).toMonoidHom) = modO2Image H₀ K := by
       refine (modO2Image_conj (H := H₀) (L := K) ⟨t, htH⟩).trans ?_
-      refine A38.map_conj_eq_iff.mpr ?_
+      refine LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr ?_
       rw [Subgroup.normalizer_eq_top_iff.mpr hnorm]
       exact Subgroup.mem_top _
-    exact A38.map_conj_eq_iff.mp (modO2Image_injOn H₀ h1 hK h2)
+    exact LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp (modO2Image_injOn H₀ h1 hK h2)
   set Ab' := Ab.map (MulAut.conj tb).toMonoidHom with hAb'
-  have hAb'c : Ab' ∈ cComp (⊤ : Subgroup _) := C2A3Orbits.conj_mem_cComp_top hAbc tb
-  have hne : Ab ≠ Ab' := fun h1 => htbn (A38.map_conj_eq_iff.mp h1.symm)
+  have hAb'c : Ab' ∈ cComp (⊤ : Subgroup _) := C22Pf.map_conj_mem_cComp hAbc tb
+  have hne : Ab ≠ Ab' := fun h1 => htbn (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h1.symm)
   have hcomm' : ∀ a ∈ Ab, ∀ b ∈ Ab', a * b = b * a := by
     intro a ha b hb
     have h1 : Ab ≤ Subgroup.centralizer (Ab' : Set _) :=
@@ -163,7 +169,7 @@ theorem obl3_3_13LTOn_of_D12On {P : NFSite} (h37 : A37ForSQTKCat)
     (Subgroup.equivMapOfInjective Ab (MulAut.conj tb).toMonoidHom
       (MulAut.conj tb).injective).symm.trans eA
   have hAN : Ab ≤ Subgroup.normalizer ((Ab ⊔ Ab' : Subgroup _) : Set _) := fun a ha =>
-    Lem3313B.mem_normalizer_sup (Subgroup.le_normalizer ha) (Subgroup.centralizer_le_normalizer _
+    i183_mem_normalizer_sup (Subgroup.le_normalizer ha) (Subgroup.centralizer_le_normalizer _
       (Subgroup.mem_centralizer_iff.mpr fun b hb => (hcomm' a ha b hb).symm))
   have hTbAT : IsSylowTwoOf Tb (Ab ⊔ Tb) := ⟨le_sup_right, hTb.2.1, fun h2 => hTb.2.2
     (h2.trans (by
@@ -173,9 +179,9 @@ theorem obl3_3_13LTOn_of_D12On {P : NFSite} (h37 : A37ForSQTKCat)
   have hS0 : IsSylowTwoOf (Tb ⊓ (Ab ⊔ Ab')) (Ab ⊔ Ab') :=
     A4.isSylowTwoOf_inf_normal hTbAT (by rw [hsupT]; exact le_sup_left) (sup_le hAN hTbN)
   have hAAN : Ab ⊔ Ab' ≤ Subgroup.normalizer (Ab : Set _) :=
-    sup_le Subgroup.le_normalizer (le_normalizer_of_comm hcomm')
+    sup_le Subgroup.le_normalizer (le_normalizer_of_elementwise_commute hcomm')
   have hAAN' : Ab ⊔ Ab' ≤ Subgroup.normalizer (Ab' : Set _) :=
-    sup_le (le_normalizer_of_comm (fun a ha b hb => (hcomm' b hb a ha).symm))
+    sup_le (le_normalizer_of_elementwise_commute (fun a ha b hb => (hcomm' b hb a ha).symm))
       Subgroup.le_normalizer
   have hS : IsSylowTwoOf (Tb ⊓ Ab) Ab := by
     have h1 := A4.isSylowTwoOf_inf_normal hS0 le_sup_left hAAN
@@ -205,7 +211,7 @@ theorem obl3_3_13LTOn_of_D12On {P : NFSite} (h37 : A37ForSQTKCat)
     · rintro _ ⟨k, hk, rfl⟩
       exact mem_conjClosure (show t₀ ∈ T from ht₀T) hk
   have hKKb : modO2Image H₀ (K ⊔ K') = Ab ⊔ Ab' := by
-    rw [img_sup (le_of_mem_cComp hK) (le_of_mem_cComp hK'c), hK'b]
+    rw [L32A.R727.modO2Image_sup (le_of_mem_cComp hK) (le_of_mem_cComp hK'c), hK'b]
   set Yb := modO2Image H₀ (oTwoUpper H) with hYb
   set Pb := modO2Image H₀ P3 with hPb
   set Db := modO2Image H₀ D with hDb
@@ -213,8 +219,8 @@ theorem obl3_3_13LTOn_of_D12On {P : NFSite} (h37 : A37ForSQTKCat)
     hTH.trans (le_normalizer_oTwoUpper H)
   have hYbA : Yb ≤ Ab ⊔ Ab' := by
     rw [← hKKb]
-    exact img_mono (hYK.trans hKK.le)
-  have hPbY : Pb ≤ Yb := img_mono hP3.1
+    exact L32A.modO2Image_mono (hYK.trans hKK.le)
+  have hPbY : Pb ≤ Yb := L32A.modO2Image_mono hP3.1
   have hPb9 : Nat.card Pb = 9 := by
     rw [← hP3card]
     have hinj : Function.Injective (π.comp (P3.subgroupOf H₀).subtype) := by
@@ -283,7 +289,7 @@ theorem obl3_3_13LTOn_of_D12On {P : NFSite} (h37 : A37ForSQTKCat)
     refine le_antisymm ?_ ?_
     · rw [oTwoUpper, Subgroup.closure_le]
       rintro x ⟨hx, ho⟩
-      exact CZCore.mem_of_odd hTY hT2 (hRYT hx) ho
+      exact Vol2.Ch10.SecD.mem_of_odd_of_mem_sup hTY hT2 (hRYT hx) ho
     · have h1 : oTwoUpper H = oTwoUpper (oTwoUpper H) := hXi.1
       rw [h1]
       exact oTwoUpper_mono hYR
@@ -325,8 +331,8 @@ theorem stmt3_3_13LTOn_of {P : NFSite} (h37 : A37ForSQTKCat) (h38 : A38ForSQTKCa
   suffices hDY : D ≤ Subgroup.normalizer (oTwoUpper H : Set G) by
     intro d hd
     rw [← C1Pack12.oTwoUpper_sup_eq_of_sylow hTsyl]
-    refine A38.map_conj_eq_iff.mp ?_
-    rw [Subgroup.map_sup, A38.map_conj_eq_iff.mpr (hDY hd), A38.map_conj_eq_iff.mpr (h.DN hd)]
+    refine LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp ?_
+    rw [Subgroup.map_sup, LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (hDY hd), LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mpr (h.DN hd)]
   by_contra hDY
   have hO : pCoreOf 2 (H ⊔ D) ≠ ⊥ :=
     (h10 G T M L D h).1 H hH ⟨T, Lem3313.maxOver_eq_of_iso hTsyl φ⟩

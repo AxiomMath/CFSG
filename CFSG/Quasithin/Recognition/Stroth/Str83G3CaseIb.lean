@@ -59,11 +59,11 @@ theorem str83_natural_bottom_of_not_le_q2
     obtain ⟨eL⟩ := hL2
     exact ⟨(oTwoQuotSupEquiv hF.1.symm).trans eL⟩
   obtain ⟨A, hAmax, hAQ2⟩ :=
-    CFSG.Quasithin.Ch3g316.exists_isMaxElemAbelian_not_le_pCoreOf
-      (T := S) (Q := Q2 L1 L2 S) hJ2
+    S15223.exists_isMaxElemAbelian_not_le
+      (Q := S) (O := Q2 L1 L2 S) hJ2
   have hYQ2 : Y ≤ Q2 L1 L2 S := hYZ.trans (A4.omegaOneCenterOf_le (Q2 L1 L2 S))
   have hYc : Y ≤ Subgroup.centralizer (Q2 L1 L2 S : Set G) :=
-    hYZ.trans ((A4.omegaOneCenterOf_le_centerOf (Q2 L1 L2 S)).trans
+    hYZ.trans ((RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le (Q2 L1 L2 S)).trans
       (A4.centerOf_le_centralizer (Q2 L1 L2 S)))
   have hcomm : ⁅Y, A ⊓ Q2 L1 L2 S⁆ = ⊥ :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.mpr

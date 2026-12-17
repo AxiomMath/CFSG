@@ -23,16 +23,13 @@ theorem eq_sup_zpowers_of_relIndex_eq_two [Finite G] {L K : Subgroup G} (hLK : L
   have h1 := Subgroup.relIndex_mul_relIndex L (L ⊔ zpowers x) K le_sup_left hle
   rw [h2] at h1
   have hne : L.relIndex (L ⊔ zpowers x) ≠ 1 := fun h =>
-    hxL (relIndex_eq_one.1 h (mem_sup_right (mem_zpowers x)))
+    hxL (relIndex_eq_one.1 h (Subgroup.mem_sup_right (mem_zpowers x)))
   have hb : (L ⊔ zpowers x).relIndex K = 1 := by
     rcases (Nat.dvd_prime Nat.prime_two).1 (Dvd.intro_left _ h1) with hb | hb
     · exact hb
     · rw [hb] at h1
       omega
   exact le_antisymm (relIndex_eq_one.1 hb) hle
-
-theorem orderOf_eq_two_of_mul_self {x : G} (h : x * x = 1) (h1 : x ≠ 1) : orderOf x = 2 :=
-  orderOf_eq_prime (by rw [sq]; exact h) h1
 
 theorem exists_normalize (σ : ↥(centralizer ({z} : Set G)) ≃* H) {l : H}
     (r : ↥(centralizer ({z} : Set G))) (h : IsConj (σ r) l) :
@@ -336,7 +333,7 @@ theorem exists_tau (hMF : LocModel l T) :
       Subgroup.card_map_of_injective (MulAut.conj (τ : G)).injective
     have hcases : ∀ W : Subgroup G, W ≤ A ⊓ centralizer ({z} : Set G) → IsElemAbelian 2 W →
         Nat.card W = 16 → W.map f = V₁ ∨ W.map f = V₂ := fun W hW heW hcW =>
-      hE16 _ (hmapT W hW) (CFSG.OddStandard.Seitz77.L34.isElemAbelian_map f heW)
+      hE16 _ (hmapT W hW) (KC.FixBoundK.isElemAbelian_map f heW)
         (by rw [hcardmap, hcW])
     obtain ⟨e, heT, he2, hene⟩ := hMF.swap x hxV hxout
     have he'T : ((σ.symm e : ↥(centralizer ({z} : Set G))) : G) ∈

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.QTK.OddTorusL
 import CFSG.RankThree.PartTwo.Census.OddClassical.UnitaryWitness
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -11,9 +12,8 @@ open CFSG.Assembly CFSG.Assembly.LowTwoRank Matrix
 open CFSG.Assembly.RankThreeEven (localRank)
 open CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.RankThree.PartTwo.Census (torusSL torusSL_injective coe_torusSL torusEntries
-  rootsOfUnity_pow_eq_one card_fun_rootsOfUnity card_rootsOfUnity_of_dvd isElemAbelian_range
-  le_localRank_quotient_of_commute diagGL torusEntries_compLeft torusEntries_of_gt prod_torusEntries
-  torusEntries_injective)
+  card_fun_rootsOfUnity le_localRank_quotient_of_commute diagGL torusEntries_compLeft
+  torusEntries_of_gt prod_torusEntries torusEntries_injective)
 
 variable {K : Type} [Field K]
 
@@ -22,13 +22,13 @@ theorem le_localRank_statedSU_torus_odd [Finite K] {p f : ℕ} (h : UnitaryField
     (hcen : m + 1 < n ∨ ¬ r ∣ n) :
     m ≤ localRank r (StatedProj (StatedSU n (p ^ f) K)) := by
   have : Fact p.Prime := ⟨h.prime⟩
-  have h2 := CFSG.RankThree.PartTwo.Census.two_ne_zero_of_unitaryFieldData h hp2
+  have h2 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   have hrK : r ∣ Nat.card Kˣ := by
     rw [Nat.card_units, h.card, pow_mul', sq,
       show p ^ f * p ^ f - 1 = p ^ f * p ^ f - 1 * 1 by rw [mul_one],
       Nat.mul_self_sub_mul_self_eq]
     exact dvd_mul_of_dvd_left hrq _
-  have hμ := card_rootsOfUnity_of_dvd hr hrK
+  have hμ := RankThree.PartTwo.Sec19.Census194.RonanC194.OmegaEven.card_rootsOfUnity_of_dvd' hr hrK
   set μ := rootsOfUnity r K
   set incl := μ.subtype
   set d : (Fin m → μ) →* (Fin n → Kˣ) := (incl.compLeft (Fin n)).comp (torusEntries μ m n)
@@ -75,7 +75,7 @@ theorem le_localRank_statedSU_torus_odd [Finite K] {p f : ℕ} (h : UnitaryField
   set Z := (StatedScalars (Fin n) K).subgroupOf (StatedSU n (p ^ f) K)
   set t : StatedSU n (p ^ f) K := ⟨twoSignGL n K, htmem⟩
   refine le_localRank_quotient_of_commute Z hr (E := ψ'.range)
-    (isElemAbelian_range (fun s => funext fun j => rootsOfUnity_pow_eq_one (s j)) ψ') ?_ ?_
+    (AGLEmbedding.P1Lie.isElemAbelian_range (fun s => funext fun j => rootsOfUnity_pow_eq_one (s j)) ψ') ?_ ?_
     (t := t) ?_ ?_ ?_
   · rw [← Nat.card_congr (MonoidHom.ofInjective hψ').toEquiv]
     exact card_fun_rootsOfUnity hμ

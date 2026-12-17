@@ -24,17 +24,11 @@ abbrev T8 := GF8 × GF8 × GF8 × GF8
 
 @[expose] def tinv (x : T8) : T8 := (x.2.2.2, x.2.1, x.2.2.1, x.1)
 
-theorem gf8_two_eq_zero : (2 : GF8) = 0 := by decide
-
-theorem gf8_sub_eq_add (a b : GF8) : a - b = a + b := by
-  revert a b
-  decide
-
 theorem tdet_tmul (x y : T8) : tdet (tmul x y) = tdet x * tdet y := by
   obtain ⟨a, b, c, d⟩ := x
   obtain ⟨e, f, g, h⟩ := y
   simp only [tdet, tmul]
-  linear_combination (a * c * e * f + b * d * g * h) * gf8_two_eq_zero
+  linear_combination (a * c * e * f + b * d * g * h) * AGLEmbedding.ChevOuter.GF64.two_eq_zero8
 
 abbrev G8 := {x : T8 // tdet x = 1}
 
@@ -74,8 +68,8 @@ instance : Group G8 where
     refine ⟨?_, ?_, ?_, ?_⟩
     · rw [← hx]
       ring
-    · linear_combination (b * d) * gf8_two_eq_zero
-    · linear_combination (a * c) * gf8_two_eq_zero
+    · linear_combination (b * d) * AGLEmbedding.ChevOuter.GF64.two_eq_zero8
+    · linear_combination (a * c) * AGLEmbedding.ChevOuter.GF64.two_eq_zero8
     · rw [← hx]
       ring
 
@@ -221,15 +215,15 @@ theorem frobT_tmul (x y : T8) : frobT (tmul x y) = tmul (frobT x) (frobT y) := b
   obtain ⟨a, b, c, d⟩ := x
   obtain ⟨e, f, g, h⟩ := y
   simp only [frobT, tmul, Prod.mk.injEq]
-  exact ⟨by linear_combination (a * e * b * g) * gf8_two_eq_zero,
-    by linear_combination (a * f * b * h) * gf8_two_eq_zero,
-    by linear_combination (c * e * d * g) * gf8_two_eq_zero,
-    by linear_combination (c * f * d * h) * gf8_two_eq_zero⟩
+  exact ⟨by linear_combination (a * e * b * g) * AGLEmbedding.ChevOuter.GF64.two_eq_zero8,
+    by linear_combination (a * f * b * h) * AGLEmbedding.ChevOuter.GF64.two_eq_zero8,
+    by linear_combination (c * e * d * g) * AGLEmbedding.ChevOuter.GF64.two_eq_zero8,
+    by linear_combination (c * f * d * h) * AGLEmbedding.ChevOuter.GF64.two_eq_zero8⟩
 
 theorem tdet_frobT (x : T8) : tdet (frobT x) = tdet x * tdet x := by
   obtain ⟨a, b, c, d⟩ := x
   simp only [frobT, tdet]
-  linear_combination (-(a * d * b * c)) * gf8_two_eq_zero
+  linear_combination (-(a * d * b * c)) * AGLEmbedding.ChevOuter.GF64.two_eq_zero8
 
 theorem frob_cube (t : GF8) : t * t * (t * t) * (t * t * (t * t)) = t := by
   revert t
@@ -306,10 +300,10 @@ theorem card_mulAut : Nat.card (MulAut G8) = 1512 :=
   toFun A := ⟨((A : Matrix (Fin 2) (Fin 2) GF8) 0 0, (A : Matrix (Fin 2) (Fin 2) GF8) 0 1,
       (A : Matrix (Fin 2) (Fin 2) GF8) 1 0, (A : Matrix (Fin 2) (Fin 2) GF8) 1 1), by
     have h := A.2
-    rw [Matrix.det_fin_two, gf8_sub_eq_add] at h
+    rw [Matrix.det_fin_two, Background.Harris.R1.gf8_sub_eq_add] at h
     exact h⟩
   invFun x := ⟨!![x.1.1, x.1.2.1; x.1.2.2.1, x.1.2.2.2], by
-    rw [Matrix.det_fin_two_of, gf8_sub_eq_add]
+    rw [Matrix.det_fin_two_of, Background.Harris.R1.gf8_sub_eq_add]
     exact x.2⟩
   left_inv A := by
     apply Subtype.ext
@@ -356,3 +350,29 @@ theorem l28AutFact_holds : L28AutFact := by
 end F6
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.AGLEmbedding.KFactProofs.L28Local
+open CFSG.Quasithin.F6.L28Res
+
+public theorem orderOf_g9 : orderOf g9 = 9 := by
+  obtain ⟨-, -, h93, h99⟩ := gen_facts_prod
+  have := orderOf_eq_prime_pow (n := 1) (p := 3) (x := g9) (by simpa using h93)
+    (by simpa using h99)
+  simpa using this
+
+end CFSG.AGLEmbedding.KFactProofs.L28Local
+
+namespace CFSG.LocalAnalysis.RankThreeTheoremC.BlockB.SylowThreeAbelian
+open CFSG.Quasithin.F6.L28Res
+
+public theorem frob_outer (g : G8) : MulAut.conj g ≠ frob := by
+  intro h
+  refine (frob_not_inner g).1 ⟨?_, ?_⟩
+  · rw [← MulAut.conj_apply, h]
+    rfl
+  · rw [← MulAut.conj_apply, h]
+    rfl
+
+end CFSG.LocalAnalysis.RankThreeTheoremC.BlockB.SylowThreeAbelian

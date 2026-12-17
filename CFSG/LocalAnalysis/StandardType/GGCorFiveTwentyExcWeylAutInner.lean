@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyExcWeylOuterTranspo
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyExcWeylReflectionOfFixedPoints
 public import CFSG.LocalAnalysis.StandardType.GGCorFiveTwentyWeylNormDefs
 public import TauCeti.GroupTheory.Coxeter.Length
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.FeitThompson.Local.WielandtFixedPointOrderSolvable
+import CFSG.Monster.B.Classical.E6AdjointLie
 
 public section
 
@@ -59,7 +62,7 @@ theorem iform_eq_pm_one_of_cartan_eq_neg_one (hτ : ∀ i, τ.symmetrizer i i = 
   · exact Or.inr h
   · exfalso
     have hc : Commute (rootReflection (β i)) (rootReflection (β j)) :=
-      rootReflection_commute_of_iform_eq_zero (hβ i) (hβ j) h
+      LieType.Chevalley.rootReflection_commute (hβ i) (hβ j) h
     rw [← hα, ← hα] at hc
     have hc' : Commute (simple τ i) (simple τ j) := by
       have := hc.map α.symm
@@ -83,7 +86,7 @@ theorem weylAut_inner_of_fixCount [Fact p.Prime] (hp2 : p ≠ 2)
     ∃ w : WeylGroup τ, ∀ v, α v = w * v * w⁻¹ := by
   obtain ⟨β, hβ, hα⟩ := exists_rootFamily_of_fixCount hp2 hτ hr α hfix
   obtain ⟨ε, hε, hεc⟩ := hgauge (fun i j => iform (β i) (β j)) (fun i j => iform_comm _ _)
-    (fun i => iform_self_eq_two hτ (hβ i))
+    (fun i => TableBExcTwo.iform_self_eq_two_of_isRoot hτ (hβ i))
     (fun i j hij h0 => iform_eq_zero_of_cartan_eq_zero hτ hβ hα hij h0)
     (fun i j h1 => iform_eq_pm_one_of_cartan_eq_neg_one hτ hβ hα
       (fun h => by subst h; rw [Tag.cartan_self] at h1; omega) h1)
@@ -156,7 +159,7 @@ theorem natCard_fix_torusMulAut_simple [Fact p.Prime] (hp2 : p ≠ 2)
   rw [ExcWeylOuter.torusMulAut_simple hsymm i]
   have h := card_fix_torusReflAut hp hp2 (CFSG.RankThree.CentralCover.cartanFunctional τ p i)
     (Pi.single i 1) (CFSG.RankThree.CentralCover.cartanFunctional_single i)
-  rw [natCard_multiplicative_fin_zmod] at h
+  rw [FeitThompson.natCard_multiplicative_pi_zmod] at h
   have hpr : p ^ τ.rank = p ^ (τ.rank - 1) * p := by
     rw [← pow_succ]
     congr 1
@@ -182,7 +185,7 @@ theorem normInducesInner_range_torusMulAut_of_diagram [Fact p.Prime] (hp2 : p �
   have hfix : ∀ i, Nat.card {f : Multiplicative (Fin τ.rank → ZMod p) //
       ExcWeylOuter.torusMulAut τ p (α (simple τ i)) f = f} = p ^ (τ.rank - 1) := by
     intro i
-    rw [hα (simple τ i), natCard_fix_conj_mulAut]
+    rw [hα (simple τ i), card_fixed_conj]
     exact natCard_fix_torusMulAut_simple hp2 hsymm i
   obtain ⟨w, hw⟩ := weylAut_inner_of_fixCount hp2 hτ hr hgauge hperm α hfix
   refine ⟨ExcWeylOuter.torusMulAut τ p w, MonoidHom.mem_range.mpr ⟨w, rfl⟩, ?_⟩
@@ -194,7 +197,7 @@ theorem normInducesInner_range_torusMulAut_of_diagram [Fact p.Prime] (hp2 : p �
 theorem normInducesInner_range_torusMulAut_E6 [Fact p.Prime] (hp2 : p ≠ 2) :
     NormInducesInner (ExcWeylOuter.torusMulAut Tag.E6 p).range :=
   normInducesInner_range_torusMulAut_of_diagram hp2 (by decide) (by decide)
-    NoOffExc.cartan_symm_E6 exists_sign_gauge_E6 exists_conj_simple_of_cartan_perm_E6
+    LieType.SeitzGeneration.ExcWideThree.rf_cartan_symm exists_sign_gauge_E6 exists_conj_simple_of_cartan_perm_E6
 
 theorem normInducesInner_range_torusMulAut_E7 [Fact p.Prime] (hp2 : p ≠ 2) :
     NormInducesInner (ExcWeylOuter.torusMulAut Tag.E7 p).range :=

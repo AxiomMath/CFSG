@@ -17,27 +17,6 @@ section DiagData
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem x_mem_CxK {x : G} {K : Subgroup G} (hK : K ≤ centralizer ({x} : Set G)) :
-    x ∈ CxK x K := by
-  have hxK : x ∈ centralizer (K : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro k hk
-    exact mem_centralizer_singleton_iff.mp (hK hk)
-  have hxO : x ∈ centralizer ((pPrimeCoreOf 2 K : Subgroup G) : Set G) := by
-    rw [Subgroup.mem_centralizer_iff]
-    intro k hk
-    exact mem_centralizer_singleton_iff.mp (hK (pPrimeCoreOf_le K hk))
-  refine Subgroup.mem_inf.mpr ⟨mem_centralizer_singleton_iff.mpr rfl,
-    Subgroup.centralizer_le_normalizer _ hxK, Subgroup.centralizer_le_normalizer _ hxO, fun k hk => ?_⟩
-  have : x * k = k * x := (mem_centralizer_singleton_iff.mp (hK hk)).symm
-  rw [commutatorElement_def]
-  have h1 : k * x * k⁻¹ * x⁻¹ = 1 := by
-    rw [← this]
-    group
-  rw [h1]
-  exact one_mem _
-
-omit [Finite G] in
 theorem mem_CxK_of_pumpUpLT {x t : G} {K K' : Subgroup G} (hlt : PumpUpLT 2 x K t K') :
     t ∈ CxK x K :=
   Subgroup.mem_inf.mpr ⟨hlt.2.2.1, hlt.2.2.2.1⟩
@@ -228,7 +207,7 @@ theorem step1 (h : DiagData x t K K' Λ hxY) {r : G} (hr : r ∈ centralizer ({t
   rcases h.perm hr hrC with h1 | h1
   · exact Or.inl (h.stab_mem hr hrC h1)
   · right
-    have hxC : x ∈ CxK x K := x_mem_CxK h.hKc.1
+    have hxC : x ∈ CxK x K := Generic.BProg.mem_CxK_self h.hKc.1
     have hxr : x * r ∈ centralizer ({t} : Set G) := mul_mem hxY hr
     have hst : conjSub (sbar (x * r) hxr) (bar t K') = bar t K' := by
       rw [sbar_mul hxY hr, conjSub_mul, h1]
@@ -256,7 +235,7 @@ theorem injective_barMk_comp {P : Subgroup Y} (hP : IsPGroup 2 P) :
     orderOf_dvd_of_pow_eq_one (by simpa using congrArg Subtype.val hk)
   have h2 : orderOf (u : Y) ∣ Nat.card (pPrimeCore 2 Y) := Subgroup.orderOf_dvd_natCard _ hu1
   have hcop : Nat.Coprime (2 ^ k) (Nat.card (pPrimeCore 2 Y)) :=
-    Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr (odd_card_pPrimeCore Y))
+    Nat.Coprime.pow_left _ (Nat.coprime_two_left.mpr (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore Y))
   have : orderOf (u : Y) = 1 := Nat.eq_one_of_dvd_coprimes hcop h1 h2
   exact Subtype.ext (orderOf_eq_one_iff.mp this)
 

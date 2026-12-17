@@ -19,12 +19,6 @@ section AutIn
 
 variable {G : Type*} [Group G]
 
-theorem autIn_eq_range (H X : Subgroup G) :
-    Sec4.autIn H X = (X.normalizerMonoidHom.comp
-      (Subgroup.inclusion (inf_le_right : H ⊓ Subgroup.normalizer (X : Set G) ≤ _))).range := by
-  rw [MonoidHom.range_comp, Subgroup.inclusion_range]
-  rfl
-
 theorem nonempty_autIn_equiv_of_normalizer_eq {H X Y : Subgroup G}
     (hN : H ⊓ Subgroup.normalizer (X : Set G) = H ⊓ Subgroup.normalizer (Y : Set G))
     (hC : ∀ h ∈ H ⊓ Subgroup.normalizer (X : Set G),
@@ -34,7 +28,7 @@ theorem nonempty_autIn_equiv_of_normalizer_eq {H X Y : Subgroup G}
   have hDY : D ≤ Subgroup.normalizer (Y : Set G) := hN ▸ inf_le_right
   let fX : D →* MulAut X := X.normalizerMonoidHom.comp (Subgroup.inclusion inf_le_right)
   let fY : D →* MulAut Y := Y.normalizerMonoidHom.comp (Subgroup.inclusion hDY)
-  have hX : Sec4.autIn H X = fX.range := autIn_eq_range H X
+  have hX : Sec4.autIn H X = fX.range := Sec12.Hering129KH5.autIn_eq_range_comp H X
   have hY : Sec4.autIn H Y = fY.range := by
     rw [MonoidHom.range_comp, Subgroup.inclusion_range, Sec4.autIn]
     congr 1
@@ -160,7 +154,7 @@ theorem map_autIn_top_mk {X : Subgroup Λ} (hX : IsPGroup 3 X) :
     change ((e (X.normalizerMonoidHom ⟨h, hh⟩ (e.symm (e x))) : _) : Λ ⧸ N) =
       π h * (e x : Λ ⧸ N) * (π h)⁻¹
     rw [MulEquiv.symm_apply_apply, he, mkEquivOfIsPGroup_apply, mkEquivOfIsPGroup_apply,
-      Sec4.normalizerMonoidHom_apply_coe, map_mul, map_mul, map_inv]
+      StandardType.GGRootNorm.coe_normalizerMonoidHom, map_mul, map_mul, map_inv]
   ext σ
   constructor
   · rintro ⟨τ, hτ, rfl⟩
@@ -220,12 +214,6 @@ theorem zpowers_inf_eq_bot {c : G} (hc3 : c ^ 3 = 1) {M : Subgroup G} (hcM : c �
   rintro x ⟨hx, hxM⟩
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
   exact (Subgroup.mem_bot).mpr (zpow_eq_one_of_zpow_mem hc3 hcM hxM)
-
-omit [Finite G] in
-theorem card_zpowers_of_pow_three {c : G} (hc3 : c ^ 3 = 1) (hc1 : c ≠ 1) :
-    Nat.card (Subgroup.zpowers c) = 3 := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [Nat.card_zpowers, orderOf_eq_prime hc3 hc1]
 
 theorem zpowers_sup_inf_eq {c : G} (hc3 : c ^ 3 = 1) {M Y : Subgroup G} (hcM : c ∉ M)
     (hYM : Y ≤ M) (hcY : ∀ y ∈ Y, c * y = y * c) :
@@ -356,7 +344,7 @@ theorem eq_zpowers_sup_inf_of_elemAbelian {c : G} (hc3 : c ^ 3 = 1) {S : Subgrou
     exact Subgroup.centralizer_le_normalizer _
       (Subgroup.mem_centralizer_iff.mpr fun s hs => (hcom s hs).symm)
   set Y := X ⊓ S with hYdef
-  have hprod := CFSG.RankThree.PartTwo.Sec6.card_sup_mul_card_inf (hXP.trans hPN)
+  have hprod := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf (hXP.trans hPN)
   rw [hX27, hS27] at hprod
   have hsup : Nat.card (X ⊔ S : Subgroup G) ≤ 81 := by
     have := Subgroup.card_le_of_le (sup_le hXP (le_sup_right : S ≤ Subgroup.zpowers c ⊔ S))
@@ -454,19 +442,6 @@ section Conj
 
 variable {G H : Type*} [Group G] [Group H]
 
-theorem map_conjugate_hom (f : G →* H) (X : Subgroup G) (t : G) :
-    (conjugate X t).map f = conjugate (X.map f) (f t) := by
-  rw [conjugate, conjugate, Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext g
-  simp [map_mul, map_inv]
-
-theorem conjugate_le_of_le {X S : Subgroup G} (hXS : X ≤ S) {t : G}
-    (ht : t ∈ Subgroup.normalizer (S : Set G)) : conjugate X t ≤ S := by
-  rintro _ ⟨x, hx, rfl⟩
-  have := (Subgroup.mem_normalizer_iff.mp (inv_mem ht) x).mp (hXS hx)
-  simpa [MulAut.conj_apply] using this
-
 end Conj
 
 section Lift
@@ -511,7 +486,7 @@ theorem liftIn_conjugate {S : Subgroup Λ} (hS : IsPGroup 3 S)
     (ht : t ∈ Subgroup.normalizer (S : Set Λ)) :
     liftIn S (conjugate Y (QuotientGroup.mk' (aschbacherSolvableCore 3 Λ) t)) =
       conjugate (liftIn S Y) t := by
-  rw [← map_liftIn hY, ← map_conjugate_hom, liftIn_map hS (conjugate_le_of_le (liftIn_le S Y) ht),
+  rw [← map_liftIn hY, ← GH74.GLS.Stage1.Thm2.Recip.IG327B.map_conjugate', liftIn_map hS (conjugate_le_of_le (liftIn_le S Y) ht),
     map_liftIn hY]
 
 theorem setOf_le_card_eq_image_liftIn {S : Subgroup Λ} (hS : IsPGroup 3 S) (n : ℕ) :
@@ -540,3 +515,49 @@ theorem normalizer_map_mk_eq {S : Subgroup Λ} (hS : IsPGroup 3 S) :
 end Lift
 
 end CFSG.RankThree.PartTwo.Sec13
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec21.Item211Res3Proof
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+public theorem card_sup_zpowers_eq_nine {a b : G} (ha3 : a ^ 3 = 1) (hb3 : b ^ 3 = 1) (hb1 : b ≠ 1)
+    (hab : a * b = b * a) (haB : a ∉ Subgroup.zpowers b) :
+    Nat.card (Subgroup.zpowers a ⊔ Subgroup.zpowers b : Subgroup G) = 9 := by
+  have ha1 : a ≠ 1 := fun h => haB (h ▸ Subgroup.one_mem _)
+  have hcomm : ∀ u ∈ Subgroup.zpowers a, ∀ v ∈ Subgroup.zpowers b, u * v = v * u := by
+    intro u hu v hv
+    obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.mp hu
+    obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hv
+    exact (Commute.zpow_zpow hab i j).eq
+  obtain ⟨hcard, -⟩ := CFSG.GroupTheory.card_sup_mul_card_inf_of_commute _ _ hcomm
+  rw [Sec13.zpowers_inf_eq_bot ha3 haB, Subgroup.card_bot, mul_one,
+    Sec13.card_zpowers_of_pow_three ha3 ha1, Sec13.card_zpowers_of_pow_three hb3 hb1] at hcard
+  exact hcard
+
+end CFSG.RankThree.PartTwo.Sec21.Item211Res3Proof
+
+namespace CFSG.RankThree.PartTwo.Sec21.Item218Res2Proof
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+variable {G : Type} [Group G]
+
+public theorem card_sup_eq_nine [Finite G] {A : Subgroup G} (hA : CFSG.Assembly.IsElemAbelian 3 A)
+    {a c : G} (haA : a ∈ A) (hcA : c ∈ A) (ha1 : a ≠ 1) (hca : c ∉ Subgroup.zpowers a) :
+    Nat.card (Subgroup.zpowers a ⊔ Subgroup.zpowers c : Subgroup G) = 9 := by
+  have hc1 : c ≠ 1 := fun h => hca (h ▸ Subgroup.one_mem _)
+  have hcomm : ∀ u ∈ Subgroup.zpowers c, ∀ v ∈ Subgroup.zpowers a, u * v = v * u :=
+    fun u hu v hv => congrArg Subtype.val (hA.1.is_comm.comm
+      ⟨u, Subgroup.zpowers_le.mpr hcA hu⟩ ⟨v, Subgroup.zpowers_le.mpr haA hv⟩)
+  obtain ⟨hcard, -⟩ := CFSG.GroupTheory.card_sup_mul_card_inf_of_commute _ _ hcomm
+  rw [Sec13.zpowers_inf_eq_bot (hA.2 c hcA) hca, Subgroup.card_bot, mul_one,
+    Sec13.card_zpowers_of_pow_three (hA.2 c hcA) hc1,
+    Sec13.card_zpowers_of_pow_three (hA.2 a haA) ha1, sup_comm] at hcard
+  exact hcard
+
+end CFSG.RankThree.PartTwo.Sec21.Item218Res2Proof

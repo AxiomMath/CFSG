@@ -143,7 +143,7 @@ theorem line_lin {M Y : Subgroup G} {e : G} (hD81 : Nat.card D = 81) (h : LineAb
     have hv : ρ eN (ρ n v) = ρ n (ρ eN v) := by
       have := congrArg (fun f : Vec D ≃ₗ[F3] Vec D => f v) hcu
       exact this.symm
-    simp only [epsE, LinearMap.sub_apply, LinearEquiv.coe_coe, LinearMap.id_apply, map_sub]
+    simp only [epsE, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, LinearMap.id_apply, map_sub]
     rw [hv]
   · intro w w' hw hw' hw0 hw'0
     have hwM := (hmemR w).mp hw

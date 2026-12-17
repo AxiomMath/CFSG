@@ -9,8 +9,15 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6S15
 public import CFSG.GroupTheory.SteinbergBKOddNoncyclicRankTwo
 public import CFSG.Holt.Basic
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K47d
-public import CFSG.Walter.Bender1970.S2
-public import CFSG.Walter.PSL2Facts
+import CFSG.Quasithin.Background.BlueprintB2Frattini
+public import CFSG.Walter.Bender1970.S2.AutEven
+public import CFSG.Walter.Bender1970.S2.AutJR
+public import CFSG.Walter.Bender1970.S2.AutOdd
+public import CFSG.Walter.Bender1970.S2.Generation
+public import CFSG.Walter.Bender1970.S2.Involutions
+public import CFSG.Walter.Bender1970.S2.OddCentralizerSubgroup
+public import CFSG.Walter.Bender1970.S2.TwoSubgroup
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT
 
 public section
 
@@ -47,10 +54,10 @@ theorem pRank_zClosure (hK : UCK.K332') (h69 : R6_9 (dataOfSetup4 m.hS m.hU m.S)
     exact m.card_Z
   have hZ'p : IsPGroup m.r Z' :=
     IsPGroup.of_card (n := 1) (by rw [pow_one]; exact hZ'card)
-  obtain ⟨S', hS'syl, hZS'⟩ := exists_isSylowOf_ge (p := m.r) (K := (⊤ : Subgroup ↥N))
+  obtain ⟨S', hS'syl, hZS'⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge (p := m.r) (K := (⊤ : Subgroup ↥N))
     (Q := Z') (fun x _ => trivial) hZ'p
   have hS''p : IsPGroup m.r (S'.map N.subtype) := hS'syl.isPGroup.map _
-  obtain ⟨k, -, hk⟩ := exists_conj_le_of_isSylowOf m.isSylowOf_R_top le_top hS''p
+  obtain ⟨k, -, hk⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup m.isSylowOf_R_top le_top hS''p
   have hsix := m.hZ.sixteen h69
   have hS'comm : ∀ x ∈ S', x ^ m.r = 1 → ∀ y ∈ S', x * y = y * x := by
     intro x hx hxr y hy
@@ -83,19 +90,19 @@ theorem pRank_zClosure (hK : UCK.K332') (h69 : R6_9 (dataOfSetup4 m.hS m.hU m.S)
     intro g hg
     have hZk : CFSG.conjugate m.Z k ≤ m.R := by
       intro y hy
-      have hz : k * y * k⁻¹ ∈ m.Z := mem_conjugate_iff_uc6.1 hy
+      have hz : k * y * k⁻¹ ∈ m.Z := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hy
       have hzS : (⟨k * y * k⁻¹, hZN hz⟩ : ↥N) ∈ S' := hZS' hz
       have := hk _ ⟨_, hzS, rfl⟩
       simpa [mul_assoc] using this
     have hZgk : CFSG.conjugate m.Z ((g : G) * k) ≤ m.R := by
       intro y hy
-      have hz : (g : G) * k * y * ((g : G) * k)⁻¹ ∈ m.Z := mem_conjugate_iff_uc6.1 hy
+      have hz : (g : G) * k * y * ((g : G) * k)⁻¹ ∈ m.Z := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hy
       have hwN : k * y * k⁻¹ ∈ N := by
         have e : k * y * k⁻¹ = (g : G)⁻¹ * ((g : G) * k * y * ((g : G) * k)⁻¹) * g := by group
         rw [e]
         exact N.mul_mem (N.mul_mem (N.inv_mem g.2) (hZN hz)) g.2
       have hw' : (⟨k * y * k⁻¹, hwN⟩ : ↥N) ∈ CFSG.conjugate Z' g := by
-        rw [mem_conjugate_iff_uc6]
+        rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
         show (g : G) * (k * y * k⁻¹) * (g : G)⁻¹ ∈ m.Z
         have e : (g : G) * (k * y * k⁻¹) * (g : G)⁻¹ = (g : G) * k * y * ((g : G) * k)⁻¹ := by
           group
@@ -106,11 +113,11 @@ theorem pRank_zClosure (hK : UCK.K332') (h69 : R6_9 (dataOfSetup4 m.hS m.hU m.S)
     have hk1 := h623 k hZk
     have hk2 := h623 ((g : G) * k) hZgk
     have e1 : ∀ y : G, k * y * k⁻¹ ∈ m.Z ↔ y ∈ m.Z := fun y => by
-      rw [← mem_conjugate_iff_uc6, hk1]
+      rw [← GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, hk1]
     have e2 : ∀ y : G, (g : G) * k * y * ((g : G) * k)⁻¹ ∈ m.Z ↔ y ∈ m.Z := fun y => by
-      rw [← mem_conjugate_iff_uc6, hk2]
+      rw [← GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, hk2]
     ext x
-    rw [mem_conjugate_iff_uc6]
+    rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
     show (g : G) * (x : G) * (g : G)⁻¹ ∈ m.Z ↔ (x : G) ∈ m.Z
     have h1 := e2 (k⁻¹ * (x : G) * k)
     have h2 := e1 (k⁻¹ * (x : G) * k)
@@ -155,7 +162,7 @@ theorem isCyclic_of_le_zClosure (hK : UCK.K332') (h69 : R6_9 (dataOfSetup4 m.hS 
   have hEcard : Nat.card (B.map D.subtype) = m.r ^ 2 := by
     rw [Subgroup.card_map_of_injective D.subtype_injective]
     exact hBcard
-  have h2 := le_pRank_of_elemAbelian m.hr ((map_subtype_le _).trans hD) hEel hEcard
+  have h2 := GLTheoremA.S11.y10xE_le_pRank m.hr ((map_subtype_le _).trans hD) hEel hEcard
   have h1 := m.pRank_zClosure hK h69 h623 hr3 hNtop hZN
   omega
 
@@ -258,7 +265,7 @@ theorem le_normalizer_L_of_mem_calNOf (hK : UCK.K332') (hSch : UCK.KSch)
   have hIN : m.zClosure N ≤ N := m.zClosure_le N
   have hZI := m.Z_le_zClosure hZN
   have hZp : IsPGroup m.r m.Z := IsPGroup.of_card (n := 1) (by rw [pow_one]; exact m.card_Z)
-  obtain ⟨D, hDsyl, hZD⟩ := exists_isSylowOf_ge hZI hZp
+  obtain ⟨D, hDsyl, hZD⟩ := RankThreeTheoremC.zje_exists_isSylowOf_ge hZI hZp
   have hDc : IsCyclic D :=
     m.isCyclic_of_le_zClosure hK h69 h623 hr3 hN.1.1 hZN hDsyl.le hDsyl.isPGroup
   have hfr := frattini_of_isSylowOf hIN (m.le_normalizer_zClosure N) hDsyl

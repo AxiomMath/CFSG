@@ -8,7 +8,7 @@ namespace CFSG.Quasithin.SteinbergCC
 
 open Subgroup
 open scoped commutatorElement
-open CFSG.LocalAnalysis.GorensteinLyons (mem_conjugate_iff_conj_mem mem_normalizer_iff_conjugate_eq)
+open CFSG.LocalAnalysis.GorensteinLyons (mem_normalizer_iff_conjugate_eq)
 
 variable {X : Type*} [Group X]
 
@@ -25,7 +25,7 @@ theorem normalClosure_le_iSup_conjugate {Q P : Subgroup X} [Q.Normal] (hQP : Q �
   obtain ⟨p', hp', q', hq', hpq⟩ := hc
   have hpq : p' * q' = c⁻¹ := hpq
   refine (le_iSup₂ (f := fun q (_ : q ∈ Q) => CFSG.conjugate P q) q' hq') ?_
-  rw [mem_conjugate_iff_conj_mem]
+  rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv]
   have hc' : c = q'⁻¹ * p'⁻¹ := by rw [← mul_inv_rev, hpq, inv_inv]
   rw [hc', show q' * (q'⁻¹ * p'⁻¹ * p * (q'⁻¹ * p'⁻¹)⁻¹) * q'⁻¹ = p'⁻¹ * p * p' by group]
   exact mul_mem (mul_mem (inv_mem hp') hp) hp'
@@ -70,7 +70,7 @@ theorem residual_coprime_complement_normal_generation {r : ℕ} (hr : r.Prime) [
       rw [map_commutator, hQn, hPn]
     have hconj : ∀ q ∈ Q, CFSG.conjugate P q ≤ P ⊔ ⁅Q, P⁆ := by
       intro q hq y hy
-      rw [mem_conjugate_iff_conj_mem] at hy
+      rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hy
       have e : y = (q * y * q⁻¹) * ⁅(q * y * q⁻¹)⁻¹, q⁻¹⁆ := by
         rw [commutatorElement_def]
         group
@@ -134,7 +134,7 @@ theorem residual_coprime_complement_normal_generation {r : ℕ} (hr : r.Prime) [
         exact Nat.Coprime.coprime_dvd_left (Subgroup.orderOf_dvd_natCard P hp) hP
       have hle : (⨆ q ∈ Q, CFSG.conjugate P q) ≤ Y.comap ι := by
         refine iSup₂_le fun q _ y hy => ?_
-        rw [mem_conjugate_iff_conj_mem] at hy
+        rw [GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv] at hy
         have h := hYn.conj_mem _ (hPY hy) q⁻¹
         rwa [show q⁻¹ * (q * y * q⁻¹) * q⁻¹⁻¹ = y by group] at h
       rw [hM, top_le_iff] at hle

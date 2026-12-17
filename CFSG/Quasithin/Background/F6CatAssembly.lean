@@ -6,6 +6,7 @@ public import CFSG.Quasithin.Background.F6CatSmall
 public import CFSG.Quasithin.Background.F6CatIso
 public import CFSG.Quasithin.Background.F6CatL2
 public import CFSG.Quasithin.Background.F6CatTransport
+import CFSG.Mathlib.GroupTheory.Perm.Sign.PermSixPowSix
 
 public section
 
@@ -78,7 +79,7 @@ theorem exists_mem_order_six_of_isExtensionOf {H : Subgroup D}
 theorem not_pow_facts_alternating_six (y : ↥(alternatingGroup (Fin 6)))
     (h : y ^ 6 = 1 ∧ y ^ 2 ≠ 1 ∧ y ^ 3 ≠ 1) : False := by
   have h6 : (y : Equiv.Perm (Fin 6)) ^ 6 = 1 := by simpa using congrArg Subtype.val h.1
-  rcases alternating_six_pow_six y (Equiv.Perm.mem_alternatingGroup.mp y.2) h6 with h2 | h3
+  rcases perm_six_pow_six y (Equiv.Perm.mem_alternatingGroup.mp y.2) h6 with h2 | h3
   · exact h.2.1 (Subtype.ext (by simpa using h2))
   · exact h.2.2 (Subtype.ext (by simpa using h3))
 

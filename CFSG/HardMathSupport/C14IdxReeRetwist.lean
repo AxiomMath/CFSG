@@ -106,7 +106,7 @@ theorem exists_pinned_reeRetwist {L : Type} [Field L]
   let MG : Subgroup (ModGL ReeTag.F4.tag L) := familyGroup a
   have hTadj : ∀ t : Fin ReeTag.F4.tag.rank → Lˣ,
       rootDiagUnit ReeTag.F4.tag t ∈ adjointGroup ReeTag.F4.tag L := fun t =>
-    CFSG.LieType.AlgebraicGroups.torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup t)
+    LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup (rootDiagUnit_mem_torusGroup t)
   have hF_diag : ∀ t : Fin ReeTag.F4.tag.rank → Lˣ,
       ((F ⟨rootDiagUnit ReeTag.F4.tag t, hTadj t⟩ : adjointGroup ReeTag.F4.tag L) :
         ModGL ReeTag.F4.tag L) = rootDiagUnit ReeTag.F4.tag (reeTuple (L := L) a₀ t) := by
@@ -142,7 +142,7 @@ theorem exists_pinned_reeRetwist {L : Type} [Field L]
       adjointGroup ReeTag.F4.tag L := by
     intro i
     exact mul_mem (mul_mem (inv_mem Q.2)
-      (CFSG.LieType.AlgebraicGroups.torusGroup_le_adjointGroup
+      (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup
         (rootDiagUnit_mem_torusGroup (a i)))) Q.2
   have hcomm : ∀ i (t : Fin ReeTag.F4.tag.rank → Lˣ),
       Commute ((Q : ModGL ReeTag.F4.tag L)⁻¹ * di i * (Q : ModGL ReeTag.F4.tag L))
@@ -218,7 +218,7 @@ theorem exists_pinned_reeRetwist {L : Type} [Field L]
   let nv : ModGL ReeTag.F4.tag L := canonicalRep (coxeterSystem ReeTag.F4.tag) L v
   have hnv_eq : nv = canonicalRep (coxeterSystem ReeTag.F4.tag) L u * nw₀ := by
     dsimp [nv, v, nw₀]
-    rw [CFSG.QuasithinUnique.Setup.X6.canonicalRep_mul_charTwo]
+    rw [StandardType.KG87B.canonicalRep_mul_two]
   have hQeq' : (Q : ModGL ReeTag.F4.tag L) =
       (m₀ * canonicalRep (coxeterSystem ReeTag.F4.tag) L u) * nw₀ := by
     calc (Q : ModGL ReeTag.F4.tag L)
@@ -230,7 +230,7 @@ theorem exists_pinned_reeRetwist {L : Type} [Field L]
   have hm₀_adj : m₀ ∈ adjointGroup ReeTag.F4.tag L := by
     have hle : familyGroup a ≤ adjointGroup ReeTag.F4.tag L := by
       rw [familyGroup]
-      exact sup_le (CFSG.LieType.AlgebraicGroups.torusGroup_le_adjointGroup)
+      exact sup_le (LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup)
         (rootSpan_le_adjointGroup L (familyKernel a))
     exact hle hm₀
   let mG : adjointGroup ReeTag.F4.tag L := ⟨m₀, hm₀_adj⟩
@@ -389,7 +389,7 @@ theorem exists_pinned_reeRetwist {L : Type} [Field L]
     apply Subtype.ext
     change nρ * nv = canonicalRep (coxeterSystem ReeTag.F4.tag) L (ρ * v)
     dsimp [nρ, nv, v]
-    simp only [CFSG.QuasithinUnique.Setup.X6.canonicalRep_mul_charTwo]
+    simp only [StandardType.KG87B.canonicalRep_mul_two]
   refine ⟨m, hmM, ρ * v, ?_, ?_, ?_⟩
   · intro g
     rw [hmconj g, ← hnρnv]

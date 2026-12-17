@@ -117,7 +117,7 @@ private theorem isE_of_sup_pCore {i : ℕ} {H T B B' K : Subgroup G} (hT : IsSyl
   have hPR : CFSG.Open.pCore 2 ↥K ≤ CFSG.solvableRadical ↥K := by
     have : Group.IsNilpotent ↥(CFSG.Open.pCore 2 ↥K) :=
       (CFSG.LieType.BorelTits.pCore_isPGroup 2 (G := ↥K)).isNilpotent
-    exact A3.le_solvableRadical inferInstance inferInstance
+    exact Timmesfeld.Bridge.le_solvableRadical' inferInstance inferInstance
   have hR : ∀ Y : Subgroup ↥K,
       Y ⊔ CFSG.solvableRadical ↥K = (Y ⊔ CFSG.Open.pCore 2 ↥K) ⊔ CFSG.solvableRadical ↥K := by
     intro Y
@@ -132,7 +132,7 @@ private theorem isE_of_sup_pCore {i : ℕ} {H T B B' K : Subgroup G} (hT : IsSyl
   have hτQ : E1.tauOf (⊤ : Subgroup ↥K) ((T ⊓ K).subgroupOf K) (B.subgroupOf K) =
       E1.tauOf (⊤ : Subgroup ↥K) ((T ⊓ K).subgroupOf K) (B'.subgroupOf K) := by
     apply tauOf_eq_of_sup_pCore le_top le_top
-    rw [E1.pCoreOf_top_eq]
+    rw [B6.pCoreOf_top]
     exact hsubK
   refine ⟨hKH, ?_, hSK, ?_⟩
   · rw [← hτeq]

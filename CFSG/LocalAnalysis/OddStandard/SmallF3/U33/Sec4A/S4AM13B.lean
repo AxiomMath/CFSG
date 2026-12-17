@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AM13A
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -26,7 +27,7 @@ theorem m13_relIndex_RF (h : L41GPh8 t L S x₁ x₂ lam rho) :
 theorem m13_abel_le (h : L41GPh10 t L S x₁ x₂ lam rho) {A : Subgroup G}
     (hAF : A ≤ l41F t x₁ x₂ rho) (hAc : IsMulCommutative ↥A)
     (hAR : ¬ A ≤ l41R t x₁ x₂ rho) : Nat.card A ≤ 32 := by
-  obtain ⟨a, haA, haR⟩ := IsConcreteLE.not_le_iff_exists.mp hAR
+  obtain ⟨a, haA, haR⟩ := not_le_iff_exists_mem_notMem.mp hAR
   rcases m13_mem_F h.toL41GPh8 (hAF haA) with h1 | ⟨k, hk, hak⟩
   · exact absurd h1 haR
   · have hle : A ⊓ l41R t x₁ x₂ rho ≤ baseGrp x₁ x₂ := by
@@ -142,7 +143,7 @@ theorem m13_cent_F (h : L41GPh10 t L S x₁ x₂ lam rho) :
       have := Subgroup.mul_mem _ hg (Subgroup.inv_mem _ hbC)
       rwa [mul_inv_cancel_right] at this
     rw [hP] at hp
-    rcases pt_eq_one_or_of_mem_zpowers h.hyp.ord_t hp with h1 | h1
+    rcases eq_one_or_eq_of_mem_zpowers_two h.hyp.ord_t hp with h1 | h1
     · rw [h1, one_mul]
       exact hb
     · exfalso

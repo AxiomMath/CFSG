@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellThomp
 import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.CampbellBaumannTools
 import CFSG.Quasithin.SteinbergBQThompsonSeedBaumannCentralizer
 public import CFSG.CGT.PushingUp.TwoLocals
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -18,7 +22,7 @@ variable {G : Type} [Group G]
 
 theorem jIn_eq_elemThompsonIn (P : Subgroup G) : jIn P = elemThompsonIn 2 P := rfl
 
-theorem jIn_le (P : Subgroup G) : jIn P ≤ P := map_subtype_le _
+theorem jIn_le (P : Subgroup G) : jIn P ≤ P := Subgroup.map_subtype_le _
 
 theorem isPGroup_jIn {P : Subgroup G} (hP : IsPGroup 2 P) : IsPGroup 2 (jIn P) :=
   hP.to_le (jIn_le P)
@@ -30,7 +34,7 @@ namespace Nine
 
 theorem pRank_map_injective {H H' : Type*} [Group H] [Group H'] (f : H →* H')
     (hf : Function.Injective f) (A : Subgroup H) (p : ℕ) : pRank p ↥(A.map f) = pRank p ↥A :=
-  (pRank_eq_of_mulEquiv (A.equivMapOfInjective f hf) p).symm
+  (pRank_congr_of_mulEquiv (A.equivMapOfInjective f hf) p).symm
 
 theorem pRank_bot [Finite G] : pRank 2 ↥(⊥ : Subgroup G) = 0 := by
   obtain ⟨A, -, hc⟩ := exists_card_eq_pow_pRank (↥(⊥ : Subgroup G)) 2
@@ -39,47 +43,6 @@ theorem pRank_bot [Finite G] : pRank 2 ↥(⊥ : Subgroup G) = 0 := by
   by_contra h
   have : 1 < 2 ^ pRank 2 ↥(⊥ : Subgroup G) := Nat.one_lt_two_pow h
   omega
-
-theorem card_lt_of_lt [Finite G] {P Q : Subgroup G} (h : P < Q) : Nat.card P < Nat.card Q :=
-  lt_of_le_of_ne (Subgroup.card_le_of_le h.le) fun heq =>
-    h.ne (Subgroup.eq_of_le_of_card_ge h.le heq.ge)
-
-theorem map_map_equiv_symm (c : G ≃* G) (X : Subgroup G) :
-    (X.map c.symm.toMonoidHom).map c.toMonoidHom = X := by
-  rw [Subgroup.map_map]
-  have h : c.toMonoidHom.comp c.symm.toMonoidHom = MonoidHom.id G := by
-    ext x
-    simp
-  rw [h, Subgroup.map_id]
-
-theorem map_map_symm_equiv (c : G ≃* G) (X : Subgroup G) :
-    (X.map c.toMonoidHom).map c.symm.toMonoidHom = X := by
-  rw [Subgroup.map_map]
-  have h : c.symm.toMonoidHom.comp c.toMonoidHom = MonoidHom.id G := by
-    ext x
-    simp
-  rw [h, Subgroup.map_id]
-
-theorem centralizer_map_equiv (c : G ≃* G) (A : Subgroup G) :
-    Subgroup.centralizer ((A.map c.toMonoidHom : Subgroup G) : Set G) =
-      (Subgroup.centralizer (A : Set G)).map c.toMonoidHom := by
-  ext x
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_map_equiv, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro h a ha
-    apply c.injective
-    simpa using h (c a) (Subgroup.mem_map_of_mem c.toMonoidHom ha)
-  · rintro h _ ⟨a, ha, rfl⟩
-    simpa using congrArg c (h a ha)
-
-theorem characteristic_map_equiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    {N : Subgroup X} (hN : N.Characteristic) : (N.map e.toMonoidHom).Characteristic := by
-  rw [Subgroup.characteristic_iff_le_comap]
-  intro φ y hy
-  obtain ⟨x, hx, rfl⟩ := hy
-  have h := Subgroup.mem_comap.mp
-    ((Subgroup.characteristic_iff_le_comap.mp hN) ((e.trans φ).trans e.symm) hx)
-  exact ⟨_, h, by simp⟩
 
 theorem characteristic_subgroupOf_map_equiv (c : G ≃* G) {B S : Subgroup G}
     (h : (B.subgroupOf S).Characteristic) :
@@ -129,7 +92,7 @@ theorem le_of_isSylowOf_of_normal [Finite G] {K S N : Subgroup G} (hS : IsSylowO
 theorem eq_of_inf_normalizer_le [Finite G] {P Q : Subgroup G} (hQ : IsPGroup 2 Q) (hPQ : P ≤ Q)
     (h : Q ⊓ Subgroup.normalizer (P : Set G) ≤ P) : P = Q := by
   by_contra hne
-  obtain ⟨x, hxQ, hxN, hxP⟩ := exists_mem_normalizer_not_mem hQ hPQ hne
+  obtain ⟨x, hxQ, hxN, hxP⟩ := OddStandard.ChengHeld.exists_mem_normalizer_of_lt hQ hPQ hne
   exact hxP (h ⟨hxQ, hxN⟩)
 
 theorem isSylowOf_top_or_exists_gt [Finite G] {S : Subgroup G} (hS : IsPGroup 2 S) :
@@ -141,7 +104,7 @@ theorem isSylowOf_top_or_exists_gt [Finite G] {S : Subgroup G} (hS : IsPGroup 2 
     rw [heq]
     exact hS'top
   · right
-    obtain ⟨x, hxS', hxN, hxS⟩ := exists_mem_normalizer_not_mem hS'top.2.1 hSS' heq
+    obtain ⟨x, hxS', hxN, hxS⟩ := OddStandard.ChengHeld.exists_mem_normalizer_of_lt hS'top.2.1 hSS' heq
     refine ⟨S ⊔ Subgroup.zpowers x,
       hS'top.2.1.to_le (sup_le hSS' (Subgroup.zpowers_le.mpr hxS')),
       sup_le Subgroup.le_normalizer (Subgroup.zpowers_le.mpr hxN),
@@ -197,7 +160,7 @@ theorem jIn_mono_of_pRank_eq [Finite G] {I P : Subgroup G} (hIP : I ≤ P)
 
 theorem isElementaryAbelian_omegaOneCenterIn (P : Subgroup G) :
     IsElementaryAbelian 2 (omegaOneCenterIn P) :=
-  isElementaryAbelian_iff.mpr ⟨fun a ha _ hb =>
+  Sec9B.isElementaryAbelian_iff_forall.mpr ⟨fun a ha _ hb =>
     (mem_omegaOneCenterIn_iff.mp hb).2.1 a (mem_omegaOneCenterIn_iff.mp ha).1,
     fun _ ha => (mem_omegaOneCenterIn_iff.mp ha).2.2⟩
 
@@ -207,7 +170,7 @@ theorem omegaOneCenterIn_le_of_mem_elemFamilyIn [Finite G] {P A : Subgroup G}
   have hE := isElementaryAbelian_omegaOneCenterIn P
   have hcomm : omegaOneCenterIn P ≤ Subgroup.centralizer (A : Set G) := fun z hz =>
     Subgroup.mem_centralizer_iff.mpr fun a ha => (mem_omegaOneCenterIn_iff.mp hz).2.1 a (hAP ha)
-  have hsup := isElementaryAbelian_sup_of_le_centralizer hAe hE hcomm
+  have hsup := LocalAnalysis.SteinbergBT.isElementaryAbelian_sup_of_centralizes hAe hE hcomm
   have hle : Nat.card ↥(A ⊔ omegaOneCenterIn P) ≤ Nat.card ↥A := by
     rw [hAc]
     exact card_le_pow_pRank_of_le (sup_le hAP (omegaOneCenterIn_le P)) hsup
@@ -250,7 +213,7 @@ theorem normalizer_le_normalizer_jIn [Finite G] (P : Subgroup G) :
 theorem eq_of_jIn_eq_of_inf_normalizer_le [Finite G] {T P I : Subgroup G} (hT : IsPGroup 2 T)
     (hPT : P ≤ T) (hJ : jIn P = I) (hN : T ⊓ Subgroup.normalizer (I : Set G) ≤ P) : P = T := by
   by_contra hne
-  obtain ⟨x, hxT, hxN, hxP⟩ := exists_mem_normalizer_not_mem hT hPT hne
+  obtain ⟨x, hxT, hxN, hxP⟩ := OddStandard.ChengHeld.exists_mem_normalizer_of_lt hT hPT hne
   refine hxP (hN ⟨hxT, ?_⟩)
   rw [← hJ]
   exact normalizer_le_normalizer_jIn P hxN
@@ -351,7 +314,7 @@ theorem characteristicCoreStar_map_le [Finite G] (c : G ≃* G) (T : Subgroup G)
   · rw [omegaOneCenterIn_map_equiv, centralizer_map_equiv]
     exact Subgroup.map_mono (centralizer_le_characteristicCoreStar T)
   · have hS : (pushingUpS (T.map c.toMonoidHom)).map c.symm.toMonoidHom = pushingUpS T := by
-      rw [pushingUpS_map_equiv, map_map_symm_equiv]
+      rw [pushingUpS_map_equiv, OddStandard.Solomon75.map_symm_map_mulEquiv]
     have hBS' : B.map c.symm.toMonoidHom ≤ pushingUpS T := by
       rw [← hS]
       exact Subgroup.map_mono hBS
@@ -361,7 +324,7 @@ theorem characteristicCoreStar_map_le [Finite G] (c : G ≃* G) (T : Subgroup G)
       hB1 ((Subgroup.map_eq_bot_iff_of_injective B c.symm.injective).mp h)
     have h := normalizer_le_characteristicCoreStar hB1' hBS' hBc'
     have hN := Subgroup.map_equiv_normalizer_eq (B.map c.symm.toMonoidHom) c
-    rw [map_map_equiv_symm] at hN
+    rw [map_map_symm_self] at hN
     rw [← hN]
     exact Subgroup.map_mono h
 

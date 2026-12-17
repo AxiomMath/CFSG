@@ -2,6 +2,7 @@ module
 
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.FieldTheory.Finite.Basic
+public import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -9,20 +10,15 @@ namespace CFSG.StandardType
 
 variable {G : Type} [Group G]
 
-theorem conj_inv_mem_of_mem_normalizer {A : Subgroup G} {z : G}
-    (hz : z ∈ Subgroup.normalizer (A : Set G)) {a : G} (ha : a ∈ A) : z⁻¹ * a * z ∈ A := by
-  have := (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ hz) a).mp ha
-  rwa [inv_inv] at this
-
 @[expose] def ggCommHom (A : Subgroup G) [IsMulCommutative A] (z : G)
     (hz : z ∈ Subgroup.normalizer (A : Set G)) : A →* A where
   toFun a := ⟨(a : G)⁻¹ * (z⁻¹ * a * z),
-    A.mul_mem (A.inv_mem a.2) (conj_inv_mem_of_mem_normalizer hz a.2)⟩
+    A.mul_mem (A.inv_mem a.2) (inv_conj_mem_of_mem_normalizer hz a.2)⟩
   map_one' := Subtype.ext (by simp)
   map_mul' a b := by
     apply Subtype.ext
-    have hx := conj_inv_mem_of_mem_normalizer hz a.2
-    have hy := conj_inv_mem_of_mem_normalizer hz b.2
+    have hx := inv_conj_mem_of_mem_normalizer hz a.2
+    have hy := inv_conj_mem_of_mem_normalizer hz b.2
     have hc : ((a : G)⁻¹ * (z⁻¹ * a * z)) * (b : G)⁻¹ =
         (b : G)⁻¹ * ((a : G)⁻¹ * (z⁻¹ * a * z)) :=
       setLike_mul_comm (A.mul_mem (A.inv_mem a.2) hx) (A.inv_mem b.2)
@@ -145,7 +141,7 @@ theorem conj_comm_eq_of_card_le [Finite G] {p : ℕ} [hp : Fact p.Prime] {Q A : 
   · rw [hr1]
     group
   obtain ⟨hro, hRz⟩ := orderOf_eq_of_card_le hQp hRQ hRcard hrR hr1
-  have he' : z⁻¹ * e * z ∈ A := conj_inv_mem_of_mem_normalizer hzA he
+  have he' : z⁻¹ * e * z ∈ A := inv_conj_mem_of_mem_normalizer hzA he
   have hzr : z⁻¹ * r * z ∈ R := by
     refine ⟨φ ⟨z⁻¹ * e * z, he'⟩, ⟨⟨z⁻¹ * e * z, he'⟩, rfl⟩, ?_⟩
     show (z⁻¹ * e * z)⁻¹ * (z⁻¹ * (z⁻¹ * e * z) * z) = z⁻¹ * r * z

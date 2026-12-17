@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Theorem236
 public import CFSG.RankThree.PartTwo.Sec21.Implications
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -65,21 +68,6 @@ theorem sixTwelveV_le_lThreeV (E U : Subgroup G) (c : G) : sixTwelveV E U c ≤ 
   intro x hx
   exact ⟨⟨x, hQH hx⟩, hQle (Subgroup.mem_subgroupOf.mpr hx), rfl⟩
 
-theorem mem_normalizer_of_map_conj_eq {L : Subgroup G} {g : G}
-    (h : L.map (MulAut.conj g).toMonoidHom = L) : g ∈ Subgroup.normalizer (L : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← h]
-    exact ⟨x, hx, rfl⟩
-  · intro hx
-    rw [← h] at hx
-    obtain ⟨y, hy, hyx⟩ := hx
-    have hyx' : y = x := by
-      simpa [MulAut.conj_apply] using hyx
-    exact hyx' ▸ hy
-
 theorem lThreeV_le_normalizer [Finite G] {A E U L : Subgroup G} {c : G} (hEA : E ≤ A)
     (hA : ∀ L' ∈ thetaComponentsAt 3 c, A ≤ Subgroup.normalizer (L' : Set G))
     (hL : L ∈ thetaComponentsAt 3 c) : lThreeV E U c ≤ Subgroup.normalizer (L : Set G) := by
@@ -95,10 +83,10 @@ theorem lThreeV_le_normalizer [Finite G] {A E U L : Subgroup G} {c : G} (hEA : E
     have h := map_mem_thetaComponentsAt (MulAut.conj v⁻¹) hL
     rwa [hcv] at h
   have e1 : L.map (MulAut.conj b⁻¹).toMonoidHom = L :=
-    map_conj_eq_of_mem_normalizer (hA L hL (A.inv_mem hbA))
+    map_conj_eq_self (hA L hL (A.inv_mem hbA))
   have e2 : (L.map (MulAut.conj v⁻¹).toMonoidHom).map (MulAut.conj b).toMonoidHom =
       L.map (MulAut.conj v⁻¹).toMonoidHom :=
-    map_conj_eq_of_mem_normalizer (hA _ hL' hbA)
+    map_conj_eq_self (hA _ hL' hbA)
   have e3 : (L.map (MulAut.conj v⁻¹).toMonoidHom).map (MulAut.conj v).toMonoidHom = L := by
     rw [Subgroup.map_map]
     conv_rhs => rw [← Subgroup.map_id L]
@@ -114,7 +102,7 @@ theorem lThreeV_le_normalizer [Finite G] {A E U L : Subgroup G} {c : G} (hEA : E
     simp only [MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply,
       commutatorElement_def]
     group
-  apply mem_normalizer_of_map_conj_eq
+  apply mem_normalizer_of_map_conj_eq_self
   rw [e0, e1, e2, e3]
 
 theorem mem_lThreeStarPairs_of_six_twelve [Finite G] {A E U L : Subgroup G} {c : G}
@@ -145,7 +133,7 @@ theorem le_normalizer_of_item45 [Finite G] (h45 : Item45) (hG : TheoremFourHyp G
       intro g
       have hg : g ∈ C := hC ▸ Subgroup.mem_top g
       exact (Subgroup.mem_centralizer_singleton_iff.mp hg)
-    rw [center_eq_bot_of_simple hG.nonabelian, Subgroup.mem_bot] at hcz
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hG.nonabelian, Subgroup.mem_bot] at hcz
     exact hc1 hcz
   have hC4 : SectionFourHyp C := hG.sectionFourHyp hCtop
   have hA' : IsPGroup 3 (A.subgroupOf C) := by

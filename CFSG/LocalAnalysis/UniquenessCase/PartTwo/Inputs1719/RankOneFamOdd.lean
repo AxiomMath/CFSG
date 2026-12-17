@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec20.SimsAsc1412L2Cent
 import CFSG.RankThree.PartTwo.Sec8.Hering611SPsl2Cent
 import CFSG.Adapters.StatedClassicalOrders
 import CFSG.Adapters.StatedSmallProjOrders
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -20,11 +21,6 @@ private theorem r1fo_psl2 {X : Type} [Group X] {p f : ℕ} (h : LieModel X .PSL 
   obtain ⟨-, F, _, _, hF, ⟨φ⟩⟩ := h.statedClassicalModel (by decide)
   exact ⟨F, inferInstance, inferInstance, hF,
     ⟨φ.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 F).symm⟩⟩
-
-private theorem r1fo_three_le {p f : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hf : 1 ≤ f) :
-    3 ≤ p ^ f := by
-  have := hp.two_le
-  exact le_trans (by omega) (Nat.le_self_pow (by omega) p)
 
 private theorem r1fo_l2_large {X : Type} [Group X] {F : Type} [Field F] [Finite F] {p f : ℕ}
     (hp : p.Prime) (hp5 : 5 ≤ p) (hf : 2 ≤ f) (hF : Nat.card F = p ^ f)
@@ -42,7 +38,7 @@ private theorem r1fo_l3_large {X : Type} [Group X] {p f : ℕ} (hp2 : p ≠ 2)
     (h : LieModel X .PSL 3 p f) : 360 < Nat.card X := by
   have hc := h.statedClassicalModel (by decide)
   obtain ⟨hp, hf1, -⟩ := hc.1
-  have hq := r1fo_three_le hp hp2 hf1
+  have hq := three_le_prime_pow hp hp2 hf1
   rw [CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl (by norm_num) hc,
     show Finset.Icc 2 3 = {2, 3} by decide, Finset.prod_pair (by norm_num)]
   have hg : 0 < Nat.gcd 3 (p ^ f - 1) := Nat.gcd_pos_of_pos_left _ (by norm_num)
@@ -59,8 +55,8 @@ private theorem r1fo_u3_large {X : Type} [Group X] {p f : ℕ} (hp2 : p ≠ 2)
     (h : LieModel X .PSU 3 p f) : 360 < Nat.card X := by
   have hc := h.statedClassicalModel (by decide)
   obtain ⟨hp, hf1, -⟩ := hc.1
-  have hq := r1fo_three_le hp hp2 hf1
-  have key := CFSG.Open.StatedAPI.card_mul_gcd_of_statedClassicalModel_psu_three hc
+  have hq := three_le_prime_pow hp hp2 hf1
+  have key := GH74.Generic.S1.kl5_card_mul_gcd_psu_three hc
   have hg3 : Nat.gcd 3 (p ^ f + 1) ≤ 3 := Nat.gcd_le_left _ (by norm_num)
   have h27 : 27 ≤ (p ^ f) ^ 3 := le_trans (by norm_num) (Nat.pow_le_pow_left hq 3)
   have h9 : 9 ≤ (p ^ f) ^ 2 := le_trans (by norm_num) (Nat.pow_le_pow_left hq 2)
@@ -72,13 +68,6 @@ private theorem r1fo_u3_large {X : Type} [Group X] {p f : ℕ} (hp2 : p ≠ 2)
   generalize Nat.card X * Nat.gcd 3 (p ^ f + 1) = A at key hle'
   generalize (p ^ f) ^ 3 * (((p ^ f) ^ 2 - 1) * ((p ^ f) ^ 3 + 1)) = B at key hN
   omega
-
-private theorem r1fo_isElemAbelian_subgroupOf {Y : Type} [Group Y] {V : Subgroup Y}
-    (hV2 : CFSG.Open.IsElemAbelian 2 V) (H : Subgroup Y) :
-    CFSG.Open.IsElemAbelian 2 (V.subgroupOf H) := by
-  refine ⟨⟨⟨fun x y => Subtype.ext (Subtype.ext ?_)⟩⟩, fun x hx => Subtype.ext ?_⟩
-  · exact congrArg (fun z : ↥V => (z : Y)) (isMulCommutative_iff.mp hV2.1 ⟨x.1.1, x.2⟩ ⟨y.1.1, y.2⟩)
-  · simpa using hV2.2 (x : Y) hx
 
 private theorem r1fo_faithful {Y : Type} [Group Y] {K V H : Subgroup Y} (hKH : K ≤ H)
     (hVf : V ⊓ centralizer (K : Set Y) = ⊥) :

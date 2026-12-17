@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.H13.A7Nat1236Comp
 public import CFSG.Dihedral.Glauberman.DicksonMaxCases
 public import CFSG.LinearAlgebra.LinearGroups.TameProjectiveSubgroups
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Dihedral
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -10,22 +14,17 @@ namespace CFSG.Quasithin.H13.A7
 
 open Subgroup
 
-theorem card_alternating_fin_sl2 (n : ℕ) (hn : 2 ≤ n) :
-    Nat.card (alternatingGroup (Fin n)) = n.factorial / 2 := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 hn
-  rw [nat_card_alternatingGroup, Nat.card_fin]
-
 theorem not_surjective_alternating_six_of_card_lt {H : Type*} [Group H] [Finite H]
     (hH : Nat.card H < 360) (g : H →* alternatingGroup (Fin 6)) : ¬ Function.Surjective g := by
   intro hg
   have h1 := Nat.card_le_card_of_surjective g hg
-  rw [card_alternating_fin_sl2 6 (by norm_num)] at h1
+  rw [Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at h1
   norm_num [Nat.factorial] at h1
   omega
 
 theorem not_surjective_alternating_six_of_isSolvable {H : Type*} [Group H]
     (hH : Group.IsSolvable H) (g : H →* alternatingGroup (Fin 6)) : ¬ Function.Surjective g :=
-  fun hg => not_isSolvable_alternating_six (Group.isSolvable_of_surjective hg)
+  fun hg => not_isSolvable_alt_six (Group.isSolvable_of_surjective hg)
 
 theorem no_prime_card_psl2_eq_360 {r : ℕ} (hr : r.Prime) (hr5 : 5 ≤ r)
     (hc : r * (r ^ 2 - 1) / 2 = 360) : False := by
@@ -70,7 +69,7 @@ theorem inspSL2NoA6_proved : InspSL2NoA6 := by
         rw [MonoidHom.mem_ker, map_mul, map_mul, map_mul, map_inv, map_inv] at hc'
         calc g a * g b = (g a * g b * (g a)⁻¹ * (g b)⁻¹) * (g b * g a) := by group
           _ = g b * g a := by rw [hc', one_mul]
-      apply not_isSolvable_alternating_six
+      apply not_isSolvable_alt_six
       refine Group.isSolvable_of_comm fun x y => ?_
       obtain ⟨a, ha, rfl⟩ : x ∈ h.ker.map g := h1 ▸ mem_top x
       obtain ⟨b, hb, rfl⟩ : y ∈ h.ker.map g := h1 ▸ mem_top y
@@ -103,12 +102,12 @@ theorem inspSL2NoA6_proved : InspSL2NoA6 := by
     exact Group.isSolvable_of_comm fun x y => IsCyclic.commGroup.mul_comm x y
   ·
     have : NeZero z := ⟨by omega⟩
-    have hDs := CFSG.LinearGroups.isSolvable_dihedralGroup z
+    have hDs := isSolvable_dihedralGroup z
     refine not_surjective_alternating_six_of_isSolvable ?_ gbar hgbars
     exact Group.isSolvable_of_surjective (f := e.symm.toMonoidHom) e.symm.surjective
   ·
     refine not_surjective_alternating_six_of_card_lt ?_ gbar hgbars
-    rw [Nat.card_congr e.toEquiv, card_alternating_fin_sl2 4 (by norm_num)]
+    rw [Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_alt 4 (by norm_num)]
     decide
   ·
     refine not_surjective_alternating_six_of_card_lt ?_ gbar hgbars
@@ -116,7 +115,7 @@ theorem inspSL2NoA6_proved : InspSL2NoA6 := by
     decide
   ·
     refine not_surjective_alternating_six_of_card_lt ?_ gbar hgbars
-    rw [Nat.card_congr e.toEquiv, card_alternating_fin_sl2 5 (by norm_num)]
+    rw [Nat.card_congr e.toEquiv, Vol2.Ch10.SecA.card_alt 5 (by norm_num)]
     decide
   ·
     refine not_surjective_alternating_six_of_isSolvable ?_ gbar hgbars
@@ -176,7 +175,7 @@ theorem inspSL2NoA6_proved : InspSL2NoA6 := by
         exact absurd (congrArg Subtype.val h3) (by decide)
     have hc := Nat.card_congr (Equiv.ofBijective g' ⟨hinj, hg's⟩)
     rw [CFSG.Glauberman.Dickson.MaxCases.card_psl2_galoisField' (by omega) one_ne_zero,
-      card_alternating_fin_sl2 6 (by norm_num)] at hc
+      Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at hc
     norm_num [Nat.factorial] at hc
     exact no_prime_card_psl2_eq_360 hr hr5 hc
   ·

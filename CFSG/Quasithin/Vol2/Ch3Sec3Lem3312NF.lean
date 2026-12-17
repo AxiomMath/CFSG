@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3312NE
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3312E
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3312ND
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -83,7 +84,7 @@ theorem oddNorm_case22 (hNorm : FactL2pSylowNorm)
     · subst h
       exact absurd hp (by norm_num)
     · exact h
-  have hOodd := odd_card_oddCore (Q := Q)
+  have hOodd := OddTranspositions.oddCore_odd_cfsg (X := Q)
   have hBO : B ⊓ CFSG.oddCore Q = ⊥ := inf_oddCore_eq_bot htype
   obtain ⟨eB⟩ := hB5
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩

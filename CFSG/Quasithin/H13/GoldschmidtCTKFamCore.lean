@@ -15,10 +15,6 @@ open scoped Pointwise
     Nat.card ↥V = 16 ∧ IsElemAbelian 2 V ∧
     ∃ m : ℕ, Nat.card ↥(Subgroup.normalizer (V : Set S)) = 960 * 2 ^ m
 
-theorem mul_comm_of_isElemAbelian {S : Type*} [Group S] {V : Subgroup S}
-    (h : IsElemAbelian 2 V) {a b : S} (ha : a ∈ V) (hb : b ∈ V) : a * b = b * a :=
-  CFSG.Open.IsElemAbelian.comm h ha hb
-
 theorem exists_orderOf_five_of_card_eq_960 {S : Type} [Group S] {K : Subgroup S}
     (hK : Nat.card ↥K = 960) : ∃ x : S, x ∈ K ∧ orderOf x = 5 := by
   have : Fact (Nat.Prime 5) := ⟨by norm_num⟩

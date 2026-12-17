@@ -8,6 +8,9 @@ import CFSG.Goldschmidt75.OddCore
 import CFSG.OddTranspositions.PartThree.Twelve.Five
 import CFSG.OddTranspositions.PartFour.Fourteen.ShapeTransport
 import CFSG.Goldschmidt75.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.Algebra.Group.Equiv.Defs_2
+import CFSG.Shared.OddTranspositions.HalphaQuotient
 
 public section
 
@@ -86,7 +89,7 @@ theorem commute_conj_of_mem_comap_pCore (hE : IsOddTransp E)
     exact hbK
   have hw2odd : Odd (orderOf (w ^ 2)) := hwodd.of_dvd_nat (orderOf_pow_dvd 2)
   have hw21 : w ^ 2 = 1 :=
-    CFSG.Timmesfeld.Bridge.OddTransp.eq_one_of_isPGroup_of_odd CFSG.pCore_isPGroup hw2 hw2odd
+    Quasithin.F53Push.eq_one_of_odd_of_mem CFSG.pCore_isPGroup hw2 hw2odd
   have hw1 : w = 1 := by
     have hdvd : orderOf w ∣ 2 := orderOf_dvd_of_pow_eq_one hw21
     rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
@@ -591,13 +594,9 @@ theorem localPivot_pivot (hC : HypothesisC D)
       exact hc ((hiff b' hb').mp h1.symm)
 
 omit [Finite G] in
-theorem commute_map_iff (φ : G ≃* G) {a b : G} : Commute (φ a) (φ b) ↔ Commute a b :=
-  ⟨fun h => by simpa using h.map φ.symm, fun h => h.map φ⟩
-
-omit [Finite G] in
 theorem mem_commSet_map_iff (φ : G ≃* G) (hφ : ∀ z, φ z ∈ D ↔ z ∈ D) {a z : G} :
     φ z ∈ commSet D (φ a) ↔ z ∈ commSet D a := by
-  simp only [commSet, Set.mem_ofPred_eq, hφ, commute_map_iff, φ.injective.ne_iff]
+  simp only [commSet, Set.mem_ofPred_eq, hφ, RankThree.PartOne.KFOUT3.commute_map_iff, φ.injective.ne_iff]
 
 omit [Finite G] in
 theorem mem_gammaAt_map_iff (φ : G ≃* G) (hφ : ∀ z, φ z ∈ D ↔ z ∈ D) {x y v z : G} :
@@ -628,18 +627,18 @@ theorem LocalPivot.map {x y v : G} (h : LocalPivot D x y v) (φ : G ≃* G)
     obtain ⟨b, rfl⟩ := φ.surjective w
     obtain ⟨c, hc, hcb, hcomm⟩ := hN b ((mem_gammaAt_map_iff φ hφ).mp hw)
     exact ⟨φ c, (mem_gammaAt_map_iff φ hφ).mpr hc, φ.injective.ne hcb,
-      (commute_map_iff φ).mpr hcomm⟩
+      (RankThree.PartOne.KFOUT3.commute_map_iff φ).mpr hcomm⟩
   · intro w hw
     obtain ⟨b, rfl⟩ := φ.surjective w
     obtain ⟨c, hc, hbc⟩ := hZ b ((mem_gammaAt_map_iff φ hφ).mp hw)
-    exact ⟨φ c, (mem_gammaAt_map_iff φ hφ).mpr hc, fun h => hbc ((commute_map_iff φ).mp h)⟩
+    exact ⟨φ c, (mem_gammaAt_map_iff φ hφ).mpr hc, fun h => hbc ((RankThree.PartOne.KFOUT3.commute_map_iff φ).mp h)⟩
   · intro w hw w' hw' htw
     obtain ⟨b, rfl⟩ := φ.surjective w
     obtain ⟨b', rfl⟩ := φ.surjective w'
     refine congrArg φ (hO b ((mem_gammaAt_map_iff φ hφ).mp hw) b'
       ((mem_gammaAt_map_iff φ hφ).mp hw') fun c hc => ?_)
     have := htw (φ c) ((mem_gammaAt_map_iff φ hφ).mpr hc)
-    simpa only [φ.injective.ne_iff, commute_map_iff] using this
+    simpa only [φ.injective.ne_iff, RankThree.PartOne.KFOUT3.commute_map_iff] using this
 
 theorem localPivot_of_mem (hC : HypothesisC D)
     (hMZ : CFSG.solvableRadical (Halpha D hC.alpha) ≤ Subgroup.center (Halpha D hC.alpha))
@@ -666,7 +665,7 @@ theorem localPivot_of_mem (hC : HypothesisC D)
     rw [← mem_commSet_map_iff φ hφD, MulEquiv.apply_symm_apply, ← hd]
     exact hy
   have hxy' : ¬ Commute (φ.symm x) (φ.symm y) := fun h =>
-    hxy (by simpa using (commute_map_iff φ).mpr h)
+    hxy (by simpa using (RankThree.PartOne.KFOUT3.commute_map_iff φ).mpr h)
   have h := (localPivot_pivot hC hMZ hα hs hn hf hSp hx' hy' hxy').map φ hφD
   rwa [MulEquiv.apply_symm_apply, MulEquiv.apply_symm_apply, ← hd] at h
 

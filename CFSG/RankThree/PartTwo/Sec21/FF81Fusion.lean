@@ -5,6 +5,8 @@ import CFSG.LocalAnalysis.StandardType.GGSixFusion
 import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.PartTwo.Sec21.FF79Vocab
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.RankThree.PartTwo.Sec21.FF79Vocab
 
 @[expose] public section
 
@@ -13,12 +15,6 @@ namespace CFSG.RankThree.PartTwo.Sec21.FF81
 open CFSG.RankThree.PartTwo.Sec21.FF79
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isElemAb_conjBy {p k : ℕ} {B : Subgroup G} (hB : IsElemAb p k B) (g : G) :
-    IsElemAb p k (conjBy g B) :=
-  ⟨CFSG.IsElementaryAbelian.subgroup_map hB.1 _,
-    (Subgroup.card_map_of_injective (MulAut.conj g).injective).trans hB.2⟩
 
 theorem controlsFusionIn_of_unique {p k : ℕ} [Fact p.Prime] {B : Subgroup G}
     (hB : IsElemAb p k B) (P : Sylow p (Nor B))
@@ -39,7 +35,7 @@ theorem controlsFusionIn_of_unique {p k : ℕ} [Fact p.Prime] {B : Subgroup G}
     exact (Subgroup.mem_normalizer_iff.mp hg x).mp (hBP hx)
   have hNP : Subgroup.normalizer (P' : Set G) ≤ Nor B := fun g hg =>
     Subgroup.mem_normalizer_iff_map_conj_eq.mpr (hconj g hg)
-  obtain ⟨Q, hQ0⟩ := CFSG.StandardType.exists_sylow_eq_map_of_normalizer_le P hNP
+  obtain ⟨Q, hQ0⟩ := exists_sylow_eq_map_of_normalizer_le P hNP
   have hQ : (Q : Subgroup G) = P' := hQ0
   have hab : ∀ a ∈ B, ∀ b ∈ B, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (hB.1.toIsMulCommutative.is_comm.comm (⟨a, ha⟩ : B) ⟨b, hb⟩)

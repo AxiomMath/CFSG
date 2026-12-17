@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Background.RonanE111Cmod
 public import CFSG.Quasithin.Background.RonanE111Semi
 public import CFSG.Holt.General.Simple
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.FeitThompson.OddOrderTheorem_3
 
 public section
 
@@ -16,26 +18,6 @@ open scoped commutatorElement
 variable {Q : Type} [Group Q]
 
 section Generation
-
-theorem commutator_conj_mem_of_mem {H K : Subgroup Q} {x : Q} (hx : x ∈ H) {c : Q}
-    (hc : c ∈ ⁅H, K⁆) : x * c * x⁻¹ ∈ ⁅H, K⁆ := by
-  have key : ⁅H, K⁆ ≤ (⁅H, K⁆).comap (MulAut.conj x).toMonoidHom := by
-    refine Subgroup.commutator_le.mpr fun d hd a ha => ?_
-    show x * ⁅d, a⁆ * x⁻¹ ∈ ⁅H, K⁆
-    have e : x * ⁅d, a⁆ * x⁻¹ = ⁅x * d, a⁆ * ⁅x, a⁆⁻¹ := by
-      simp only [commutatorElement_def]
-      group
-    rw [e]
-    exact (⁅H, K⁆).mul_mem (Subgroup.commutator_mem_commutator (H.mul_mem hx hd) ha)
-      ((⁅H, K⁆).inv_mem (Subgroup.commutator_mem_commutator hx ha))
-  exact key hc
-
-theorem conj_mem_sup_of {M₁ M₂ : Subgroup Q} {x : Q}
-    (h₁ : ∀ c ∈ M₁, x * c * x⁻¹ ∈ M₁ ⊔ M₂) (h₂ : ∀ c ∈ M₂, x * c * x⁻¹ ∈ M₁ ⊔ M₂) {c : Q}
-    (hc : c ∈ M₁ ⊔ M₂) : x * c * x⁻¹ ∈ M₁ ⊔ M₂ := by
-  have key : M₁ ⊔ M₂ ≤ (M₁ ⊔ M₂).comap (MulAut.conj x).toMonoidHom :=
-    sup_le (fun c hc => h₁ c hc) (fun c hc => h₂ c hc)
-  exact key hc
 
 theorem perfectCore_top_le_of_two_quotient [Finite Q] (N : Subgroup Q) [N.Normal]
     (h : ∀ y : Q, ∃ k : ℕ, y ^ 2 ^ k ∈ N) : perfectCore (⊤ : Subgroup Q) ≤ N := by
@@ -153,7 +135,7 @@ theorem D_le_commutator_sup {T₀ D Y A : Subgroup Q} {𝒟 : Set (Subgroup Q)} 
     intro c hc
     exact key hc
   have hMconj : ∀ t ∈ T₀, ∀ c ∈ ⁅D, A⁆ ⊔ Y, t * c * t⁻¹ ∈ ⁅D, A⁆ ⊔ Y := fun t ht c hc =>
-    conj_mem_sup_of (x := t) (fun c' hc' => Subgroup.mem_sup_left (hconjT t ht c' hc'))
+    conj_mem_sup_of (g := t) (fun c' hc' => Subgroup.mem_sup_left (hconjT t ht c' hc'))
       (fun y hy => Subgroup.mem_sup_right (‹Y.Normal›.conj_mem y hy t)) hc
   obtain ⟨S₀, hS₀, hS₀nc⟩ := hmove
   have hS₀D : S₀ ≤ D := hSM.le_D S₀ hS₀
@@ -173,7 +155,7 @@ theorem D_le_commutator_sup {T₀ D Y A : Subgroup Q} {𝒟 : Set (Subgroup Q)} 
       have hN : ⁅S₀, A⁆ ⊔ Y ≤ S₀ := sup_le hcS hYS₀
       have hNn : ((⁅S₀, A⁆ ⊔ Y).subgroupOf S₀).Normal := by
         refine normal_subgroupOf_of_conj hN fun s hs n hn => ?_
-        exact conj_mem_sup_of (x := s)
+        exact conj_mem_sup_of (g := s)
           (fun c hc => Subgroup.mem_sup_left (commutator_conj_mem_of_mem hs hc))
           (fun y hy => Subgroup.mem_sup_right (‹Y.Normal›.conj_mem y hy s)) hn
       rcases hSM.simple S₀ hS₀ (⁅S₀, A⁆ ⊔ Y) le_sup_right hN hNn with hY | hS
@@ -298,7 +280,7 @@ theorem exists_involution_of_isComp [Finite Q] {X S : Subgroup Q} (hS : IsComp X
     ∃ x ∈ S, x ≠ 1 ∧ x ^ 2 = 1 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : IsSimpleGroup ↥S := hS.2.2.1
-  have h2 : Even (Nat.card ↥S) := CFSG.Holt.General.even_card_of_isSimpleGroup hS.2.2.2
+  have h2 : Even (Nat.card ↥S) := Walter.even_card_of_isSimpleGroup hS.2.2.2
   obtain ⟨t, ht⟩ := exists_prime_orderOf_dvd_card' (G := ↥S) 2 (even_iff_two_dvd.mp h2)
   have ht1 : t ≠ 1 := by
     intro h

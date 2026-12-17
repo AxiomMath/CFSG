@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen67CentTransport
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Sixteen67CentU3Core
 public import CFSG.LocalAnalysis.UniquenessCase.UCInspL3UG
 public import CFSG.LocalAnalysis.UniquenessCase.UC22L3U3Torus
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public section
 
@@ -44,7 +45,7 @@ theorem isCyclic_and_card_centralizer_of_lieModel_psu {J : Type} [Group J] [Fini
         rw [h, map_one])
       rw [hx1, orderOf_one] at hx
       omega
-    have hcard := card_centralizer_singleton_mulEquiv (G := J)
+    have hcard := card_centralizer_equiv (G := J)
       (H := SU (unitaryInvolution K p f) 3) e' x
     have hle : Nat.card (centralizer ({d} : Set (SU (unitaryInvolution K p f) 3))) ≤
         (p ^ f) ^ 2 - 1 :=

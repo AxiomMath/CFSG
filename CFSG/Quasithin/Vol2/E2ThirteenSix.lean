@@ -130,7 +130,7 @@ theorem ASInputs.as_E_2_13_six_holds : ASInputs.AS_E_2_13_six := by
       exact Q₀.mul_mem (Subgroup.mem_sup_left (Subgroup.mem_subgroupOf.1 ht))
         (Subgroup.mem_sup_right htJ)
     have hVx2 : IsPGroup 2 (B6.conjSub (x : G) V) := by
-      have h2 := B6.isPGroup_of_isElemAbelian h.elem
+      have h2 := G92.isPGroup_two_of_elem h.elem
       exact h2.map _
     obtain ⟨S', hS', hVS'⟩ := B6.exists_isSylowTwoOf_ge hVx2 hVxQ
     have hTQ : IsSylowTwoOf (T ⊓ I) Q₀ := B6.isSylowTwoOf_mono hsyl le_sup_left hQ₀I

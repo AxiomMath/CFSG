@@ -7,6 +7,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section1
 import CFSG.GroupTheory.PrimeCorefreeQuasisimple
 import CFSG.LocalAnalysis.RankThreeCoreUniqueness.SolvableConstraint
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.SubgroupConj
 
 public section
 
@@ -166,7 +167,7 @@ theorem fittingSubgroup_le_pCore_three (hW : primeComplementCore (G := W) 3 = �
   · rw [hp3]
   · have : Fact p.1.1.Prime := ⟨hp⟩
     have hle : CFSG.pCore p.1.1 W ≤ CFSG.pPrimeCore 3 W := by
-      refine CFSG.GroupTheory.le_pPrimeCore_of_normal CFSG.pCore_normal
+      refine LocalAnalysis.ComponentInitial.le_pPrimeCore CFSG.pCore_normal
         ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).2 fun h3 => hp3 ?_)
       obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (CFSG.pCore_isPGroup (p := p.1.1) (G := W))
       rw [hk] at h3
@@ -268,9 +269,6 @@ section Lift
 
 variable {X Y : Type*} [Group X] [Group Y]
 
-theorem isElemAbelian_map {p : ℕ} (f : X →* Y) {E : Subgroup X} (h : IsElemAbelian p E) :
-    IsElemAbelian p (E.map f) := CFSG.Open.IsElemAbelian.map h _
-
 theorem exists_isPGroup_map_eq [Finite X] (f : X →* Y) (A : Subgroup X) (E : Subgroup Y)
     (hE : IsPGroup 3 E) (hle : E ≤ A.map f) :
     ∃ P : Subgroup X, P ≤ A ∧ IsPGroup 3 P ∧ P.map f = E := by
@@ -315,7 +313,7 @@ theorem small_threeSubgroups_map {X Y : Type*} [Group X] [Group Y] [Finite X] [F
   subst hPE
   have hdvd : Nat.card ↥(P.map f) ∣ Nat.card P := P.card_map_dvd f
   have hpos : 0 < Nat.card ↥P := Nat.card_pos
-  have h2 : IsElemAbelian 3 (P.map f) := isElemAbelian_map f hab
+  have h2 : IsElemAbelian 3 (P.map f) := StandardType.ExcFrames.isElemAbelian_map_frame f hab
   exact ⟨h2, (Nat.le_of_dvd hpos hdvd).trans hcard⟩
 
 section Transfer

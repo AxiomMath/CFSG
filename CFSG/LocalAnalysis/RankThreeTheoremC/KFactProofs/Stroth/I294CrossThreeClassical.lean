@@ -12,6 +12,8 @@ import CFSG.Adapters.LinearCatalogStated
 public import CFSG.CharacterTheory.Semidihedral.CyclicPairFrattini
 import CFSG.Monster.B.Fischer.Fi22Order
 import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -56,10 +58,6 @@ theorem I294Cross.card_of_scm {G : Type} [Group G] {t : StatedLieTag} {n p f : �
     exact absurd rfl h.1.2.2.2
   · exact CFSG.ClassicalInvolution.card_statedClassicalModel_of_ne_two hp2 h
 
-theorem I294Cross.not_three_dvd_pow {p f : ℕ} (hp : p.Prime) (hp3 : p ≠ 3) :
-    ¬ 3 ∣ p ^ f := fun h =>
-  hp3 ((Nat.prime_dvd_prime_iff_eq Nat.prime_three hp).1 (Nat.prime_three.dvd_of_dvd_pow h)).symm
-
 section Arithmetic
 
 open CrossArith
@@ -92,7 +90,7 @@ theorem I294Cross.three_pow_five_dvd_ordD {n q : ℕ} (hq : ¬ 3 ∣ q) (hn : 4 
   refine (dvd_ordD_iff hdq hdg).2 ?_
   rcases Nat.lt_or_ge n 5 with h4 | h5
   · obtain rfl : n = 4 := by omega
-    have h4 := three_dvd_pow_two_mul_sub_one hq 2
+    have h4 := ComponentClassification.CatFC.KGHS3.rest_three_dvd_sq hq 2
     have := mul_dvd_mul h4 (three_pow_four_dvd_prod_even hq (k := 3) (by norm_num))
     simpa [pow_succ, mul_comm] using this
   · exact Dvd.dvd.mul_left (three_pow_five_dvd_prod_even hq (k := n - 1) (by omega)) _
@@ -151,16 +149,7 @@ theorem I294Cross.not_isCyclic_of_elemAbelian {X : Type} [Group X] {E : Subgroup
 
 theorem I294Cross.zmod3_two_sq : (2 : ZMod 3) ^ 2 = 1 := by decide
 
-theorem I294Cross.zmod3_two_ne_one : (2 : ZMod 3) ≠ 1 := by decide
-
 theorem I294Cross.zmod3_neg_one : -(1 : ZMod 3) = 2 := by decide
-
-theorem I294Cross.orderOf_natCast_two {q : ℕ} (h : q % 3 = 2) : orderOf (q : ZMod 3) = 2 := by
-  have hq : (q : ZMod 3) = 2 := by
-    rw [← ZMod.natCast_mod, h]; rfl
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  rw [hq]
-  exact orderOf_eq_prime I294Cross.zmod3_two_sq I294Cross.zmod3_two_ne_one
 
 theorem I294Cross.orderOf_neg_natCast_one {q : ℕ} (h : q % 3 = 1) :
     orderOf (-(q : ZMod 3)) = 2 := by
@@ -169,7 +158,7 @@ theorem I294Cross.orderOf_neg_natCast_one {q : ℕ} (h : q % 3 = 1) :
     exact I294Cross.zmod3_neg_one
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   rw [hq]
-  exact orderOf_eq_prime I294Cross.zmod3_two_sq I294Cross.zmod3_two_ne_one
+  exact orderOf_eq_prime I294Cross.zmod3_two_sq zmod3_two_ne_one
 
 theorem I294Cross.false_elemAbelian_psl_two {L : Type} [Group L] [Finite L] {p f : ℕ}
     (hm : StatedClassicalModel L .PSL 2 p f) (hp3 : p ≠ 3) (h27 : 3 ^ 3 ∣ Nat.card L)
@@ -177,7 +166,7 @@ theorem I294Cross.false_elemAbelian_psl_two {L : Type} [Group L] [Finite L] {p f
   have hcard := ((I294Cross.card_of_scm hm).1 rfl)
   obtain ⟨⟨hp, hf, hn2, hne1, hne2⟩, K, _, _, hK, ⟨e⟩⟩ := hm
   have : Fact p.Prime := ⟨hp⟩
-  have hq3 : ¬ 3 ∣ p ^ f := I294Cross.not_three_dvd_pow hp hp3
+  have hq3 : ¬ 3 ∣ p ^ f := not_three_dvd_pow hp hp3
   by_cases h7 : 7 ≤ p ^ f
   · let e' : L ≃* CFSG.BenderSuzuki.MatrixGroups.PSL2MatrixGroup K :=
       e.trans (CFSG.Assembly.LowTwoRank.projectiveSpecialLinearGroupEquivStatedProj 2 K).symm
@@ -218,7 +207,7 @@ theorem I294Cross.false_elemAbelian_psl_three {L : Type} [Group L] [Finite L] {p
     (hLU : ¬ IsLinearOrUnitaryAt 3 L) {E : Subgroup L} (hE : IsElemAbelian 3 E)
     (hEc : Nat.card E = 3 ^ 2) : False := by
   obtain ⟨⟨hp, hf, hn2, hne1, hne2⟩, K, _, _, hK, ⟨e⟩⟩ := hm
-  have hq3 : ¬ 3 ∣ Nat.card K := by rw [hK]; exact I294Cross.not_three_dvd_pow hp hp3
+  have hq3 : ¬ 3 ∣ Nat.card K := by rw [hK]; exact not_three_dvd_pow hp hp3
   by_cases h1 : 3 ∣ Nat.card K - 1
   · exact hLU (Or.inl ⟨3, K, inferInstance, inferInstance, dvd_rfl, h1, ⟨e⟩⟩)
   · have hmod : Nat.card K % 3 = 2 := by omega
@@ -228,7 +217,7 @@ theorem I294Cross.false_elemAbelian_psl_three {L : Type} [Group L] [Finite L] {p
       (K := K) (n := 3) le_rfl Nat.prime_three (by norm_num) h1 hq3
       (E := E.map e'.toMonoidHom) (CFSG.Open.IsElemAbelian.map hE _)
       (by rw [Subgroup.card_map_of_injective e'.injective]; exact hEc)
-    rw [I294Cross.orderOf_natCast_two hmod] at h
+    rw [orderOf_natCast_mod_three_of_two hmod] at h
     omega
 
 theorem I294Cross.false_elemAbelian_psu_three {L : Type} [Group L] [Finite L] {p f : ℕ}
@@ -238,7 +227,7 @@ theorem I294Cross.false_elemAbelian_psu_three {L : Type} [Group L] [Finite L] {p
   obtain ⟨K, _, hU, ⟨e₀⟩, ⟨eP⟩⟩ :=
     CFSG.HardMathSupport.Curtis.Coordinator.SeitzTower.exists_primeFormP_mulEquiv_of_statedModel hm
   obtain ⟨⟨hp, hf, hn3, hne⟩, K', _, _, hK', ⟨e⟩⟩ := hm
-  have hq3 : ¬ 3 ∣ p ^ f := I294Cross.not_three_dvd_pow hp hp3
+  have hq3 : ¬ 3 ∣ p ^ f := not_three_dvd_pow hp hp3
   by_cases h1 : 3 ∣ p ^ f + 1
   · exact hLU (Or.inr ⟨3, p ^ f, K', inferInstance, inferInstance, hK', dvd_rfl, h1, ⟨e⟩⟩)
   · have hmod : p ^ f % 3 = 1 := by omega
@@ -262,7 +251,7 @@ theorem I294Cross.false_of_classical_model {L : Type} [Group L] [Finite L] {t : 
   have hcard := I294Cross.card_of_scm hm
   obtain ⟨hadm, hrest⟩ := id hm
   obtain ⟨hp, hf, hadm⟩ := hadm
-  have hq3 : ¬ 3 ∣ p ^ f := I294Cross.not_three_dvd_pow hp hp3
+  have hq3 : ¬ 3 ∣ p ^ f := not_three_dvd_pow hp hp3
   cases t with
   | PSL =>
     have hn : 2 ≤ n := hadm.1

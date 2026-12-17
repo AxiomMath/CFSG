@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.Background.D2Coprime
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -9,28 +12,6 @@ namespace CFSG.Quasithin
 namespace LRed12
 
 variable {V : Type*} [CommGroup V] [Finite V]
-
-omit [Finite V] in
-private theorem lred12_inv_eq_self (hV : ∀ v : V, v ^ 2 = 1) (v : V) : v⁻¹ = v := by
-  have := hV v
-  rw [pow_two, mul_eq_one_iff_eq_inv] at this
-  exact this.symm
-
-private theorem lred12_eq_one_or_eq_of_mem_zpowers {G : Type*} [Group G] {u : G} (hu2 : u ^ 2 = 1)
-    {x : G} (hx : x ∈ Subgroup.zpowers u) : x = 1 ∨ x = u := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hx
-  have h2 : u ^ (2 : ℤ) = 1 := by simpa using hu2
-  rw [zpow_eq_zpow_emod k h2]
-  rcases Int.emod_two_eq_zero_or_one k with h | h
-  · left
-    rw [h, zpow_zero]
-  · right
-    rw [h, zpow_one]
-
-omit [Finite V] in
-private theorem lred12_apply_apply {u : MulAut V} (hu2 : u ^ 2 = 1) (v : V) : u (u v) = v := by
-  rw [← MulAut.mul_apply, ← pow_two, hu2]
-  rfl
 
 omit [Finite V] in
 private theorem lred12_mul_apply_mul_apply_apply {U : Subgroup V} {z : MulAut V} (hz3 : z ^ 3 = 1)
@@ -60,10 +41,10 @@ private theorem lred12_mem_commSub_of_fixed (hV : ∀ v : V, v ^ 2 = 1) {U : Sub
       _ = z (z v) := rfl
   have h2 := lred12_mul_apply_mul_apply_apply hz3 hUz hfpf hv
   have h3 : z v * z (z v) = v := by
-    rw [← lred12_inv_eq_self hV v]
-    exact eq_inv_of_mul_eq_one_right (by rw [← mul_assoc, lred12_inv_eq_self hV v]; exact h2)
+    rw [← inv_eq_self_of hV v]
+    exact eq_inv_of_mul_eq_one_right (by rw [← mul_assoc, inv_eq_self_of hV v]; exact h2)
   have h4 : u (z v) * (z v)⁻¹ = v := by
-    rw [h1, lred12_inv_eq_self hV (z v), mul_comm, h3]
+    rw [h1, inv_eq_self_of hV (z v), mul_comm, h3]
   rw [← h4]
   exact Subgroup.subset_closure ⟨u, Subgroup.mem_zpowers u, z v, hUz v hv, rfl⟩
 
@@ -76,14 +57,14 @@ theorem commSub_zpowers_eq_inf_fixV_of_inverts (hV : ∀ v : V, v ^ 2 = 1) {U : 
   refine le_antisymm ?_ fun v hv => ?_
   · rw [commSub, Subgroup.closure_le]
     rintro _ ⟨x, hx, w, hw, rfl⟩
-    rcases lred12_eq_one_or_eq_of_mem_zpowers hu2 hx with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hu2 hx with h | h
     · rw [h]
       simp
     · rw [h]
-      refine ⟨U.mul_mem (hUu w hw) (U.inv_mem hw), mem_fixV_zpowers_iff.mpr ?_⟩
-      rw [map_mul, map_inv, lred12_apply_apply hu2, lred12_inv_eq_self hV,
-        lred12_inv_eq_self hV, mul_comm]
-  · exact lred12_mem_commSub_of_fixed hV hz3 huz hUz hfpf hv.1 (mem_fixV_zpowers_iff.mp hv.2)
+      refine ⟨U.mul_mem (hUu w hw) (U.inv_mem hw), mem_fixV_zpowers_iff_apply.mpr ?_⟩
+      rw [map_mul, map_inv, apply_apply_of_sq hu2, inv_eq_self_of hV,
+        inv_eq_self_of hV, mul_comm]
+  · exact lred12_mem_commSub_of_fixed hV hz3 huz hUz hfpf hv.1 (mem_fixV_zpowers_iff_apply.mp hv.2)
 
 theorem rk_eq_two_mul_rk_commSub_of_inverts (hV : ∀ v : V, v ^ 2 = 1) {U : Subgroup V}
     {z u : MulAut V} (hz3 : z ^ 3 = 1) (hu2 : u ^ 2 = 1) (huz : u * z * u⁻¹ = z⁻¹)
@@ -92,7 +73,7 @@ theorem rk_eq_two_mul_rk_commSub_of_inverts (hV : ∀ v : V, v ^ 2 = 1) {U : Sub
     rk U = 2 * rk (commSub U (Subgroup.zpowers u)) := by
   have hinv : ∀ x ∈ Subgroup.zpowers u, ∀ w ∈ U, x w ∈ U := by
     intro x hx w hw
-    rcases lred12_eq_one_or_eq_of_mem_zpowers hu2 hx with h | h
+    rcases eq_one_or_eq_of_mem_zpowers_of_sq_eq_one hu2 hx with h | h
     · rw [h]
       exact hw
     · rw [h]

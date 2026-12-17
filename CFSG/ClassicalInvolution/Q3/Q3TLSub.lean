@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3TLBlock
 public import CFSG.ClassicalInvolution.Q3.Q3TLLin
 public import CFSG.ClassicalInvolution.SmallOrth.Orth3Split
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
 
 public section
 
@@ -37,7 +38,7 @@ theorem orthExtend_comm {G : (Fin 4 ⊕ Fin 4 → K) ≃ₗ[K] (Fin 4 ⊕ Fin 4 
     (hc : IsCompl (plusSp G) (minusSp G)) (φ : plusSp G ≃ₗ[K] plusSp G) :
     orthExtend hc φ * G = G * orthExtend hc φ := by
   refine LinearEquiv.ext fun x => ?_
-  obtain ⟨u, hu, w, hw, rfl⟩ := exists_add_of_isCompl' hc x
+  obtain ⟨u, hu, w, hw, rfl⟩ := exists_decomp_of_isCompl hc x
   have h1 := orthExtend_apply hc φ ⟨u, hu⟩ ⟨w, hw⟩
   have h2 := orthExtend_apply hc φ ⟨u, hu⟩ (-⟨w, hw⟩)
   simp only [Submodule.coe_neg] at h1 h2
@@ -194,7 +195,7 @@ theorem isSubnormal_block : IsSubnormal ((rhoL hc horth h hdim).range ⊔
       ({(QuotientGroup.mk g : StatedProj (StatedOmega (StatedQuadPlus 4 K)))} : Set _)) := by
   rw [← range_blockP_eq g hc horth h hdim]
   exact IsSubnormal.step (range_blockP_le_cZero g hc horth) (blockP_normal_cZero g hc horth)
-    (isSubnormal_of_normal_subgroupOf (cZero_le g) (cZero_normal g))
+    (Quasithin.A3.subnormal_of_normal (cZero_le g) (cZero_normal g))
 
 theorem isSubnormal_rhoL_range : IsSubnormal (rhoL hc horth h hdim).range (Subgroup.centralizer
     ({(QuotientGroup.mk g : StatedProj (StatedOmega (StatedQuadPlus 4 K)))} : Set _)) :=

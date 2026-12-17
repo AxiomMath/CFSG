@@ -4,7 +4,7 @@ public import CFSG.LieType.AlgebraicGroups.TorusTriangularRepresentation
 public import TauCeti.Algebra.AlgebraicGroup.HopfIdeal.Quotient.Image.Smooth
 public import TauCeti.Algebra.Bialgebra.GroupLike.Torsion
 public import TauCeti.Algebra.AlgebraicGroup.Connected.AlgebraicallyClosed
-public import TauCeti.Algebra.AlgebraicGroup.Smooth.AlgebraicallyClosed
+public import TauCeti.Algebra.AlgebraicGroup.Smooth.PerfectField
 public import TauCeti.Algebra.AlgebraicGroup.Torus.Characterization
 public import TauCeti.Algebra.AlgebraicGroup.Representation.UnipotentPoint.Faithful
 public import TauCeti.Algebra.AlgebraicGroup.Representation.UnipotentPoint.Character
@@ -54,8 +54,8 @@ theorem torus_image_of_groupAlgebra
     (geometricallyConnectedCommHopfAlgProperty_iff_connectedSpace k H.obj).mpr
       inferInstance |>.image F
   have hsm : smoothCommHopfAlgProperty k Q.obj := smoothCommHopfAlgProperty.image F
-    (smoothCommHopfAlgProperty_of_isAlgClosed_of_isReduced k H.obj)
-  let : IsReduced Q := (smoothCommHopfAlgProperty_iff_isReduced_of_isAlgClosed k Q.obj).mp hsm
+    (smoothCommHopfAlgProperty_of_perfectField_of_isReduced k H.obj)
+  let : IsReduced Q := (smoothCommHopfAlgProperty_iff_isReduced_of_perfectField k Q.obj).mp hsm
   let : ConnectedSpace (PrimeSpectrum Q) := hc.connectedSpace
   apply torus_of_groupLikeSetSpan_eq_top Q
   exact CoalgHom.groupLikeSetSpan_eq_top_of_surjective

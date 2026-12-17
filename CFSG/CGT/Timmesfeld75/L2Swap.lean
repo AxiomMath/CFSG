@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.Timmesfeld75.L2Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,10 +15,10 @@ section Matrix
 variable {F : Type} [Field F] [CharP F 2]
 
 theorem pow_three_eq_one_of_trace_eq_one {g : SL(2, F)} (h : g 0 0 + g 1 1 = 1) : g ^ 3 = 1 := by
-  have hD := sl2_det g
+  have hD := det_two g
   have h2 : (2 : F) = 0 := CharP.cast_eq_zero F 2
   rw [pow_three]
-  apply sl2_ext
+  apply SL_ext_entries
   all_goals sl2_simp
   · linear_combination (g 0 0 * (g 0 0 + g 1 1 + 1) - 1) * h - (2 * g 0 0 + g 1 1) * hD - h2
   · linear_combination (g 0 1 * (g 0 0 + g 1 1 + 1)) * h - g 0 1 * hD

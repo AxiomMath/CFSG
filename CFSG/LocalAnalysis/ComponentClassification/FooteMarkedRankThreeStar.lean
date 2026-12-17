@@ -53,7 +53,7 @@ private theorem isComponent_subgroupOf_centralizer_conj {A : Subgroup B} {w d : 
   let Cw' : Subgroup B := centralizer ({e w} : Set B)
   let φ : ↥Cw ≃* ↥Cw' :=
     (Cw.equivMapOfInjective e.toMonoidHom heinj).trans
-      (MulEquiv.subgroupCongr (centralizer_singleton_map e w))
+      (MulEquiv.subgroupCongr (map_centralizer_singleton_eq e w))
   have hfix : ∀ x ∈ A, d * x * d⁻¹ = x := by
     intro x hx
     rw [← Subgroup.mem_centralizer_iff.mp hd x hx]
@@ -72,7 +72,7 @@ private theorem isComponent_subgroupOf_centralizer_conj {A : Subgroup B} {w d : 
     exact hxdw.eq
   have hφval : ∀ x : ↥Cw, (φ x : B) = e (x : B) := by
     intro x
-    change ((MulEquiv.subgroupCongr (centralizer_singleton_map e w))
+    change ((MulEquiv.subgroupCongr (map_centralizer_singleton_eq e w))
       (Cw.equivMapOfInjective e.toMonoidHom heinj x) : B) = e (x : B)
     rw [MulEquiv.subgroupCongr_apply, Subgroup.coe_equivMapOfInjective_apply]
     rfl

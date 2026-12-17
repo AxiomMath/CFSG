@@ -6,6 +6,8 @@ public import CFSG.CGT.PushingUpLit.BHS.FourSymC
 public import CFSG.CGT.PushingUpLit.BHSSym.Coxeter
 public import CFSG.CGT.PushingUpLit.BHSSym.Delta
 public import CFSG.CGT.PushingUpLit.BHSSym.Stabilizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -136,7 +138,7 @@ theorem symCore_of_chain {P : Subgroup (MulAut V)} {D : Set (Subgroup (MulAut V)
     refine ⟨θ ⟨g, hgP⟩ a₀, θ ⟨g, hgP⟩ b₀, fun e => hab₀ ((θ ⟨g, hgP⟩).injective e),
       fun b hb => ?_⟩
     rw [hBg] at hb
-    rcases eq_one_or_of_mem_zpowers hy2 hb with h1 | h1
+    rcases mem_zpowers_involution hy2 hb with h1 | h1
     · left
       have : b = 1 := Subtype.ext h1
       rw [this, map_one]
@@ -173,7 +175,7 @@ theorem symCore_of_chain {P : Subgroup (MulAut V)} {D : Set (Subgroup (MulAut V)
     rw [conjSub_zpowers]
     constructor
     · intro hb
-      rcases eq_one_or_of_mem_zpowers hy2 hb with h1 | h1
+      rcases mem_zpowers_involution hy2 hb with h1 | h1
       · left
         have : b = 1 := Subtype.ext h1
         rw [this, map_one]
@@ -350,7 +352,7 @@ theorem SymCore.pt_of_hyp42 (d : SymCore D P m) (h : Hyp42 P D T M) :
     · intro hA'
       have hA'D : A' ∈ D := by
         have := h.conj_mem _ hA'.1 (y : MulAut V)⁻¹ (P.inv_mem y.2)
-        rwa [FourTwoTools.conjSub_inv_conjSub] at this
+        rwa [E1.conjSub_inv_left_cancel] at this
       obtain ⟨hc, hiff⟩ := key A' ⟨hA'D, h.le A' hA'D⟩
       exact ⟨hA'D, hiff.2 hA'.2⟩
   have hC : ∀ x : Equiv.Perm (Fin m),

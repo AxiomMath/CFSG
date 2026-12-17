@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item423ResProofJ2
 import CFSG.RankThree.PartTwo.Sec4.T444.Item4443SLCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -16,10 +19,6 @@ namespace Res462J2Model
 section Counting
 
 variable {G : Type*} [Group G] [Finite G] {E : Subgroup G}
-
-omit [Finite G] in
-theorem coe_normalizer_smul (a : normalizer (E : Set G)) (x : E) :
-    ((a • x : E) : G) = a * x * (a : G)⁻¹ := rfl
 
 theorem card_modEq_card_centralizer_inf {p : ℕ} [Fact p.Prime] {g : G}
     (hg : g ∈ normalizer (E : Set G)) (hord : orderOf g = p) :
@@ -124,7 +123,7 @@ theorem exists_conj_zpowers_xJ
       refine centralizer_le_normalizer_zpowers' zJ ?_
       rw [mem_centralizer_singleton_iff]
       exact mem_centralizer_iff.mp hzC w₁ hw₁
-    have h := Item4443SL.card_sup_mul_card_inf hcomm
+    have h := nfCard_sup_mul_card_inf hcomm
     have hinf : zpowers w₁ ⊓ zpowers zJ = ⊥ := by
       rw [eq_bot_iff]
       intro u hu
@@ -195,15 +194,15 @@ theorem pCore_eq_and_card_normalizer
       centralizer ({a} : Set GJ) := fun a => by
     rw [Subgroup.zpowers_eq_closure, Subgroup.centralizer_closure]
   have hC : (centralizer ({y} : Set S)).map ψ.toMonoidHom = centralizer ({xJ} : Set GJ) := by
-    rw [map_centralizer_singleton, ← hcz, hz, hcz]
+    rw [Wreathed.TwoCommutingComponentCover.centralizer_map_equiv, ← hcz, hz, hcz]
   have hN : (normalizer ((zpowers y : Subgroup S) : Set S)).map ψ.toMonoidHom =
       normalizer ((zpowers xJ : Subgroup GJ) : Set GJ) := by
     rw [← normalizer_zpowers_map, hz]
   have hVC : (inSubgroup (CFSG.pCore 2) (centralizer ({y} : Set S))).map ψ.toMonoidHom = VJ := by
-    rw [inSubgroup_pCore_map, hC, pCore_centralizer_x]
+    rw [Sec21.Item211Lie2Proof.map_inSubgroup_pCore_mulEquiv, hC, pCore_centralizer_x]
   have hVN : (inSubgroup (CFSG.pCore 2) (normalizer ((zpowers y : Subgroup S) : Set S))).map
       ψ.toMonoidHom = VJ := by
-    rw [inSubgroup_pCore_map, hN, pCore_normalizer_x]
+    rw [Sec21.Item211Lie2Proof.map_inSubgroup_pCore_mulEquiv, hN, pCore_normalizer_x]
   refine ⟨Subgroup.map_injective ψ.injective (hVC.trans hVN.symm), ?_⟩
   rw [← Subgroup.card_map_of_injective (f := ψ.toMonoidHom) ψ.injective,
     Subgroup.map_equiv_normalizer_eq, hVC, card_normalizer_VJ]
@@ -233,14 +232,14 @@ theorem k462J2Inner :
   have hVC : V ≤ centralizer ({y} : Set S) := Subgroup.map_subtype_le _
   have hNyV : ∀ n ∈ Ny, n ∈ normalizer (V : Set S) := fun n hn =>
     Step462UAlphaProof.mem_normalizer_inSubgroup_pCore
-      (Step462UAlphaProof.mem_normalizer_centralizer_singleton hn)
+      (mem_normalizer_centralizer_of_mem_normalizer_zpowers hn)
   have hWNV : W ≤ normalizer (V : Set S) := hWC.trans (centralizer_le_normalizer _)
   set W' := W ⊔ V with hW'def
   have hW'2 : IsPGroup 2 W' := IsPGroup.to_sup_of_normal_right' hW2 hV2 hWNV
   have hVW' : V ≤ W' := le_sup_right
   have hW'NV : W' ≤ normalizer (V : Set S) := sup_le hWNV (Subgroup.le_normalizer)
   have hNyW' : Ny ≤ normalizer (W' : Set S) := fun n hn =>
-    Step462UAlphaM12.mem_normalizer_sup (hWN n hn) (hNyV n hn)
+    mem_normalizer_sup' (hWN n hn) (hNyV n hn)
   have hinf : Ny ⊓ W' = V := by
     apply le_antisymm
     · rw [hVN']
@@ -250,7 +249,7 @@ theorem k462J2Inner :
       intro n hn
       exact Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hn, hNyW' hn⟩
     · exact le_inf (hVC.trans (centralizer_le_normalizer_zpowers' y)) hVW'
-  have hprod := Item4443SL.card_sup_mul_card_inf hNyW'
+  have hprod := nfCard_sup_mul_card_inf hNyW'
   rw [hinf, h72] at hprod
   have hdvd : Nat.card (Ny ⊔ W' : Subgroup S) ∣ 720 := by
     rw [← h720']

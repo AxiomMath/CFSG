@@ -4,6 +4,10 @@ public import CFSG.ClassicalGroups.PCoreSection
 public import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Tits.S3AmalgamBound.Permutable
 public import CFSG.Walter.W67.Section6.Util
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
+import CFSG.Shared.Open.LocalVocabulary_7
 
 public section
 
@@ -13,18 +17,6 @@ open Subgroup
 open scoped Pointwise commutatorElement
 
 variable {H : Type}
-
-private theorem eq_one_or_self_of_mem_zpowers_of_mul_self_eq_one [Group H] {s : H}
-    (hs2 : s * s = 1) {y : H} (hy : y ∈ Subgroup.zpowers s) : y = 1 ∨ y = s := by
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-  have h2 : s ^ (2 : ℤ) = 1 := by
-    rw [zpow_ofNat, pow_two]
-    exact hs2
-  rcases Int.even_or_odd k with ⟨m, hm⟩ | ⟨m, hm⟩
-  · left
-    rw [hm, show m + m = 2 * m by ring, zpow_mul, h2, one_zpow]
-  · right
-    rw [hm, zpow_add, zpow_mul, h2, one_zpow, one_mul, zpow_one]
 
 theorem inv_of_mem_commutator_zpowers_of_sq_centralizes [Group H] {A : Subgroup H}
     [IsMulCommutative ↥A] {s : H} (hsN : s ∈ Subgroup.normalizer (A : Set H))
@@ -77,7 +69,7 @@ theorem inv_of_mem_commutator_zpowers_of_sq_centralizes [Group H] {A : Subgroup 
         simpa using hk.symm
       rw [hys, map_zpow, hφs]
       exact Subgroup.mem_zpowers_iff.mpr ⟨k, rfl⟩
-    rcases eq_one_or_self_of_mem_zpowers_of_mul_self_eq_one hα2 hφmem with h1 | h2
+    rcases zpowers_cases hα2 hφmem with h1 | h2
     · have hyfix : y * a * y⁻¹ = a := by
         have h := hφcoe ys ⟨a, ha⟩
         rw [h1] at h
@@ -439,7 +431,7 @@ theorem false_of_commutator_zpowers_eq_bot [Group H] [Finite H]
     rw [hXeq]
     exact sup_le hBnormS hQnormS
   have hSleQ : S ≤ Q := by
-    refine CFSG.ClassicalGroups.PCoreSection.le_pCoreOf hSX ?_ hS2
+    refine ASVolI.ChH.le_pCoreOf_of_isPGroup_normal hSX ?_ hS2
     intro x hx y hy
     exact (Subgroup.mem_normalizer_iff.mp (hXnormS hx) y).1 hy
   have heq : Q = S := le_antisymm hQleS hSleQ

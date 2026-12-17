@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.OddTranspCoreTwo
 public import CFSG.LocalAnalysis.WeakClosure81.SevenElevenCls
 import CFSG.OddTranspositions.PartFour.Fourteen.RootBlockOrth
+import CFSG.Mathlib.Algebra.Field.Action.ConjAct
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -14,22 +17,13 @@ section Symmetries
 
 variable {K : Type} [Field K] [CharP K 2] {m : ℕ} {Q : QuadraticForm K (Fin m → K)}
 
-private theorem polar_self_charTwo (x : Fin m → K) : polar Q x x = 0 := by
-  rw [polar_self, two_nsmul, CharTwo.add_self_eq_zero]
-
-omit [CharP K 2] in
-private theorem ne_zero_of_map_eq_one {x : Fin m → K} (hx : Q x = 1) : x ≠ 0 := by
-  rintro rfl
-  rw [QuadraticMap.map_zero] at hx
-  exact zero_ne_one hx
-
 private theorem symmetryGL_commute_iff (hQ : Q.polarBilin.Nondegenerate) {x y : Fin m → K}
     (hx : Q x = 1) (hy : Q y = 1) :
     symmetryGL Q x * symmetryGL Q y = symmetryGL Q y * symmetryGL Q x ↔ polar Q x y = 0 := by
   have h := mem_centralizer_symmetryGL_iff hQ hy (symmetryGL_mem Q x)
   rw [Subgroup.mem_centralizer_singleton_iff, commute_iff_eq] at h
   rw [h, symmetryGL_mulVec_of_charTwo hx, add_eq_left, smul_eq_zero]
-  simp [ne_zero_of_map_eq_one hx]
+  simp [ne_zero_of_quad_eq_one hx]
 
 private theorem orderOf_symmetryGL_mul (hQ : Q.polarBilin.Nondegenerate) {x y : Fin m → K}
     (hx : Q x = 1) (hy : Q y = 1) (hxy : polar Q x y = 1) :
@@ -65,30 +59,16 @@ section Planes
 
 variable {K : Type} [Field K] [CharP K 2] {m : ℕ} {Q : QuadraticForm K (Fin m → K)}
 
-omit [CharP K 2] in
-private theorem eq_zero_or_one_of_card [Fintype K] (hK : Fintype.card K = 2) (c : K) :
-    c = 0 ∨ c = 1 := by
-  by_contra h
-  push Not at h
-  have : 2 < Fintype.card K :=
-    Fintype.two_lt_card_iff.mpr ⟨0, 1, c, zero_ne_one, h.1.symm, h.2.symm⟩
-  omega
-
-omit [CharP K 2] in
-private theorem map_add_eq (x y : Fin m → K) : Q (x + y) = Q x + Q y + polar Q x y := by
-  rw [polar]
-  ring
-
 private theorem exists_plane_pair [Fintype K] (hK : Fintype.card K = 2) {e f : Fin m → K}
     (hef : polar Q e f = 1) :
     ∃ z w : Fin m → K, z ∈ Submodule.span K {e, f} ∧ w ∈ Submodule.span K {e, f} ∧
       Q z = 1 ∧ polar Q z w = 1 := by
   have he : e ∈ Submodule.span K {e, f} := Submodule.subset_span (by simp)
   have hf : f ∈ Submodule.span K {e, f} := Submodule.subset_span (by simp)
-  rcases eq_zero_or_one_of_card hK (Q e) with h0 | h1
-  · rcases eq_zero_or_one_of_card hK (Q f) with h0' | h1'
+  rcases UniquenessCase.PartTwo.s16k_eq_zero_or_one hK (Q e) with h0 | h1
+  · rcases UniquenessCase.PartTwo.s16k_eq_zero_or_one hK (Q f) with h0' | h1'
     · refine ⟨e + f, e, Submodule.add_mem _ he hf, he, ?_, ?_⟩
-      · rw [map_add_eq, h0, h0', hef, zero_add, zero_add]
+      · rw [StandardType.NoOffOm.quad_add, h0, h0', hef, zero_add, zero_add]
       · rw [polar_add_left, polar_self_charTwo, zero_add, polar_comm, hef]
     · exact ⟨f, e, hf, he, h1', by rw [polar_comm]; exact hef⟩
   · exact ⟨e, f, he, hf, h1, hef⟩
@@ -166,9 +146,9 @@ theorem hasCoreStar_of_isOrthReflection_two {Y : Type} [Group Y] (hZ : Subgroup.
       hp _ _ h02.symm, polar_comm, hp _ _ h03.symm, add_zero, add_zero]
   obtain ⟨c, hc, hc1, hc2, hc3⟩ : ∃ c : Fin m → K, Q c = 1 ∧ polar Q c (z i₁) = 1 ∧
       polar Q c (z i₂) = 1 ∧ polar Q c (z i₃) = 1 := by
-    rcases eq_zero_or_one_of_card hK (Q s) with h0 | h1
+    rcases UniquenessCase.PartTwo.s16k_eq_zero_or_one hK (Q s) with h0 | h1
     · refine ⟨z i₀ + s, ?_, ?_, ?_, ?_⟩
-      · rw [map_add_eq, hz, h0, hs0, add_zero, add_zero]
+      · rw [StandardType.NoOffOm.quad_add, hz, h0, hs0, add_zero, add_zero]
       · rw [polar_add_left, hzz _ _ h01, hs1, zero_add]
       · rw [polar_add_left, hzz _ _ h02, hs2, zero_add]
       · rw [polar_add_left, hzz _ _ h03, hs3, zero_add]

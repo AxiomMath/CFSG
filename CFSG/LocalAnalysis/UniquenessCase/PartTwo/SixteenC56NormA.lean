@@ -13,7 +13,7 @@ namespace OmegaModel
 
 variable {W : Type} [CommGroup W] (S : OmegaModel W)
 
-private theorem eq_of_smul_eq_smul {a b : S.K} (h : ∀ w : W, S.smul a w = S.smul b w) :
+public theorem eq_of_smul_eq_smul {a b : S.K} (h : ∀ w : W, S.smul a w = S.smul b w) :
     a = b := by
   have h1 := congrFun (congrArg S.vec (h (S.ofVec (Pi.single (Sum.inl 0) 1)))) (Sum.inl 0)
   simpa [S.vec_smul, S.vec_ofVec] using h1
@@ -164,3 +164,25 @@ theorem card_fixed_le_of_semilinear {σ : S.K ≃+* S.K} (hσ : σ ≠ RingEquiv
 end OmegaModel
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.OmegaModel
+variable {W : Type} [CommGroup W] (S : OmegaModel W)
+
+public theorem twist_mul_self_eq_one {g : MulAut W} {σ : S.K ≃+* S.K}
+    (hg : ∀ (c : S.K) (w : W), g (S.smul c w) = S.smul (σ c) (g w)) (hg2 : g * g = 1) :
+    σ * σ = 1 := by
+  ext c
+  change σ (σ c) = c
+  apply eq_of_smul_eq_smul S
+  intro w
+  have h1 : g (g (S.smul c w)) = S.smul (σ (σ c)) w := by
+    rw [hg c w, hg (σ c) (g w)]
+    congr 1
+    rw [← MulAut.mul_apply, hg2, MulAut.one_apply]
+  have h2 : g (g (S.smul c w)) = S.smul c w := by
+    rw [← MulAut.mul_apply, hg2, MulAut.one_apply]
+  rw [← h1, h2]
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.OmegaModel

@@ -8,6 +8,11 @@ public import CFSG.Monster.B.TwoA.Base.ElemAut
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.Quasithin.Background.E3Restrict
 public import CFSG.Quasithin.Background.SmithD321SzK
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Assembly.Subnormal
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Quasithin.Background.Module
 
 public section
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719
@@ -23,14 +28,14 @@ theorem inf_conjSub_le_center {K : Subgroup (MulAut W)} {Y : Subgroup (MulAut W)
     (hK : IsComponentOf K Y) {a : MulAut W} (ha : a ∈ Y) (hne : conjSub77 K a ≠ K) :
     K ⊓ conjSub77 K a ≤ (Subgroup.center ↥K).map K.subtype := by
   have hKa : IsComponentOf (conjSub77 K a) Y :=
-    CFSG.LargeExtraspecial.S5.isComponentOf_map_conj hK ha
+    CGT.Foote82.BranchAAux.isComponentOf_conj hK ha
   have hcomm : ⁅conjSub77 K a, K⁆ = ⊥ :=
-    CFSG.LargeExtraspecial.S5.commute_of_isComponentOf_ne hKa hK hne
+    s15_semiBot_commute_of_isComponentOf_ne hKa hK hne
   have hcent : conjSub77 K a ≤ Subgroup.centralizer (K : Set (MulAut W)) :=
     Subgroup.commutator_eq_bot_iff_le_centralizer.mp hcomm
   calc K ⊓ conjSub77 K a ≤ K ⊓ Subgroup.centralizer (K : Set (MulAut W)) :=
         inf_le_inf_left _ hcent
-    _ = (Subgroup.center ↥K).map K.subtype := CFSG.GroupTheory.inf_centralizer_eq_map_center K
+    _ = (Subgroup.center ↥K).map K.subtype := inf_centralizer_self_eq K
 
 omit [Finite W] in
 theorem actOnSub_mul_conj {A X : Subgroup (MulAut W)} {U : Subgroup W}
@@ -76,7 +81,7 @@ theorem w4Lem7_7_of_normalizer_le_centralizer_aux (hW : ∀ w : W, w ^ 2 = 1)
     push Not at h
     exact hAnC h
   have hAel : CFSG.IsElementaryAbelian 2 ↥A :=
-    CFSG.Quasithin.B1.isElementaryAbelian_of_isElemAbelian2 hA.2.2.1
+    CGT.PushingUpLit.CGT6.isElementaryAbelian_two_of hA.2.2.1
   obtain ⟨D, hDleA, hDinf, hDsup⟩ :=
     SevenSevenB.exists_compl_normalizerInA_77 (K := K) hA
   have hinf : B ⊓ D = ⊥ := by
@@ -216,7 +221,7 @@ theorem w4Lem7_7_of_normalizer_le_centralizer_aux (hW : ∀ w : W, w ^ 2 = 1)
         (conjSub77 Pamb (d : MulAut W)).map (MulAut.conj d0).toMonoidHom =
           conjSub77 Pamb (d0 * (d : MulAut W)) := by
       intro d
-      rw [conjSub77, Subgroup.map_map, conjSub77, mulAut_conj_comp]
+      rw [conjSub77, Subgroup.map_map, conjSub77, conj_comp_toMonoidHom]
     calc ⨆ d : ↥D, (conjSub77 Pamb (d : MulAut W)).map (MulAut.conj d0).toMonoidHom
         = ⨆ d : ↥D, conjSub77 Pamb (d0 * (d : MulAut W)) := iSup_congr hcomp
       _ = ⨆ d : ↥D, conjSub77 Pamb (d : MulAut W) :=
@@ -287,7 +292,7 @@ theorem w4Lem7_7_of_normalizer_le_centralizer_aux (hW : ∀ w : W, w ^ 2 = 1)
     obtain ⟨n, hn⟩ := hXp.exists_card_eq
     rw [hn]
     exact hpodd.pow
-  have hB2 : IsPGroup 2 B := (E3.isPGroup_of_isElemAbelian2 hA.2.2.1).to_le hBleA
+  have hB2 : IsPGroup 2 B := (IsElemAbelian2.isPGroup hA.2.2.1).to_le hBleA
   have hker_g : ∀ x : ↥X, g x = 1 → x = 1 := by
     intro x hx
     apply Subtype.ext
@@ -379,7 +384,7 @@ theorem w4Lem7_7_of_normalizer_le_centralizer_aux (hW : ∀ w : W, w ^ 2 = 1)
     exact hpodd.pow
   have hAstar_2 : IsPGroup 2 Astar := by
     have htop : IsPGroup 2 (⊤ : Subgroup ↥A) :=
-      (E3.isPGroup_of_isElemAbelian2 hA.2.2.1).of_equiv Subgroup.topEquiv.symm
+      (IsElemAbelian2.isPGroup hA.2.2.1).of_equiv Subgroup.topEquiv.symm
     have h := htop.map f
     rwa [Subgroup.map_top] at h
   have hYsolv : Group.IsSolvable ↥(Xstar ⊔ Astar) := by
@@ -429,7 +434,7 @@ theorem w4Lem7_7_of_normalizer_le_centralizer_aux (hW : ∀ w : W, w ^ 2 = 1)
         rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_left).toEquiv]
         exact hXstar_odd
       have hdisj : M ⊓ Xstar.subgroupOf (Xstar ⊔ Astar) = ⊥ :=
-        CFSG.GroupTheory.inf_eq_bot_of_isPGroup_two_of_odd hM2 hX'odd
+        RankThree.OddKernel.inf_eq_bot_of_odd hM2 hX'odd
       have hXn : (Xstar.subgroupOf (Xstar ⊔ Astar)).Normal := by
         refine Subgroup.normal_subgroupOf_of_le_normalizer (H := Xstar ⊔ Astar)
           (N := Xstar) (sup_le Subgroup.le_normalizer hAstarN)
@@ -468,14 +473,5 @@ theorem w4Lem7_7_of_normalizer_le_centralizer_aux (hW : ∀ w : W, w ^ 2 = 1)
   exact hAstar_mem2
 
 end SevenSevenA
-
-open SevenSevenA in
-theorem w4Lem7_7_of_normalizer_le_centralizer {W : Type} [CommGroup W] [Finite W]
-    (hW : ∀ w : W, w ^ 2 = 1) {Y K A : Subgroup (MulAut W)} {k : ℕ} [Finite ↥K]
-    (hK : IsComponentOf K Y) (hA : A ∈ E3.aSet k Y)
-    (hlt : ∀ n, Nonempty (ACandidate ↥K n) → n < k)
-    (hNC : A ⊓ Subgroup.normalizer (K : Set (MulAut W)) ≤
-      Subgroup.centralizer (K : Set (MulAut W))) : ⁅A, K⁆ = ⊥ :=
-  w4Lem7_7_of_normalizer_le_centralizer_aux hW hK hA hlt hNC
 
 end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719

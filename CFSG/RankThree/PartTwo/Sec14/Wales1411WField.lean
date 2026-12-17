@@ -6,6 +6,7 @@ import CFSG.RankThree.PartTwo.Sec14.Wales1411WL3Ext
 import CFSG.RankThree.PartTwo.Sec13.Item13Sporadic
 import CFSG.RankThree.PartTwo.Sec12.Item128Bar
 import CFSG.RankThree.PartTwo.Sec14.Item1413Res6ProofL3
+import CFSG.RankThree.PartTwo.Sec15.Item1515StepsProofRead
 
 public section
 
@@ -24,19 +25,6 @@ section Transport
 
 variable {X X' : Type} [Group X] [Group X']
 
-theorem isElemAbelian_map (φ : X ≃* X') {E : Subgroup X} (hE : CFSG.Assembly.IsElemAbelian 3 E) :
-    CFSG.Assembly.IsElemAbelian 3 (E.map φ.toMonoidHom) := by
-  refine ⟨⟨⟨fun u v => ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨u', hu', hu⟩ := u.2
-    obtain ⟨v', hv', hv⟩ := v.2
-    apply Subtype.ext
-    change (u : X') * v = v * u
-    rw [← hu, ← hv, ← map_mul, ← map_mul]
-    exact congrArg φ (congrArg Subtype.val (hE.1.is_comm.comm ⟨u', hu'⟩ ⟨v', hv'⟩))
-  · obtain ⟨y, hy, rfl⟩ := hx
-    change φ y ^ 3 = 1
-    rw [← map_pow, hE.2 y hy, map_one]
-
 theorem trans_map (φ : X ≃* X') {E : Subgroup X}
     (htr : ∀ y₀ ∈ E, y₀ ≠ 1 → ∀ y₁ ∈ E, y₁ ≠ 1 →
       ∃ w ∈ Subgroup.normalizer (E : Set X), w * y₀ * w⁻¹ = y₁) :
@@ -52,13 +40,6 @@ theorem trans_map (φ : X ≃* X') {E : Subgroup X}
     exact Subgroup.mem_map_of_mem _ hw
   · simp only [MulEquiv.coe_toMonoidHom]
     rw [← map_inv, ← map_mul, ← map_mul, hwz]
-
-theorem isoLThreePi_of_mulEquiv (φ : X ≃* X') {p e : ℕ} [Fact p.Prime]
-    (h : Sec4.IsoLThreePi X p e) :
-    Sec4.IsoLThreePi X' p e := by
-  rcases h with ⟨h3, ⟨ψ⟩⟩ | ⟨h3, ⟨ψ⟩⟩
-  · exact Or.inl ⟨h3, ⟨φ.symm.trans ψ⟩⟩
-  · exact Or.inr ⟨h3, ⟨φ.symm.trans ψ⟩⟩
 
 end Transport
 
@@ -179,11 +160,11 @@ theorem isConjIn_of_l3odd_point (h131 : Item131) (h142 : Item142AllS14) (hbot : 
       rw [← hQK]
       exact hQ₀q.1
     have hCH : Subgroup.centralizer ({a} : Set G) ≤ H :=
-      centralizer_singleton_le_normalizer_zpowers a
+      ggCentralizer_le_normalizer_zpowers a
     have hSY : S ≤ Y := hS.prop.1.2
     have hTY : T ≤ Y := hT.prop.1.2
     have hZY : k142 A (lB A) a ⊓ Y ∈ scriptQ A (lB A) :=
-      mem_scriptQ_of_le hKq inf_le_left (le_normalizer_inf hKq.1.2.2 hY.2)
+      mem_scriptQ_of_le hKq inf_le_left (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hKq.1.2.2 hY.2)
     exact (isConjIn_of_le_mem_scriptQ h'.isE27 (hbot G A a La h') hZY inf_le_right hS hT
       (le_inf (le_delta hS.prop.1.1 ((hSY.trans hYa).trans hCH)) hSY)
       (le_inf (le_delta hT.prop.1.1 ((hTY.trans hYa).trans hCH)) hTY)).mono
@@ -198,9 +179,9 @@ theorem isConjIn_of_l3odd_point (h131 : Item131) (h142 : Item142AllS14) (hbot : 
     have hmap := map_lbarEquivPt P hAa
     have hET : ETrans2 (↥(kA142 A (lB A) a) ⧸ ker142 A (lB A) a) (img142 A (lB A) a A) := by
       refine etrans2_of_normal_l3 hKL (img142 A (lB A) a La) (img142 A (lB A) a A) hAL hp2 he
-        (isoLThreePi_of_mulEquiv φ hiso) ?_ ?_ ?_
+        (Sec15.isoLThreePi_of_mulEquiv' φ hiso) ?_ ?_ ?_
       · rw [← hmap]
-        exact isElemAbelian_map φ hEe
+        exact LocalAnalysis.GLTheoremA.KD264Lie.isElemAbelian_three_map φ hEe
       · rw [← hmap, Subgroup.card_map_of_injective φ.injective]
         exact hE9
       · rw [← hmap]

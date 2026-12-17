@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylAct
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.WeylAbelCheck
+import CFSG.Mathlib.Data.Finset.Card
 
 public noncomputable section
 
@@ -317,7 +318,7 @@ theorem card_fixSet_eq {Q : Subgroup (Equiv.Perm (Fin 8))} (hQ : Q ≤ pSub) :
     congr 1
     ext v
     simp
-  rw [h1, card_filter_frameVec, fixEven, ← List.countP_eq_length_filter, countP_range_eq_card']
+  rw [h1, card_filter_frameVec, fixEven, ← List.countP_eq_length_filter, countP_range_eq_card]
   congr 1
   exact Finset.filter_congr fun n hn => mem_fixSet_iff hQ (Finset.mem_range.1 hn)
 

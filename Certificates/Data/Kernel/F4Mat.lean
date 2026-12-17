@@ -63,3 +63,10 @@ open CFSG.KLie.CT CFSG.KC.Loop
 end CFSG.KC.F4M
 
 end
+
+namespace CFSG.KC.CTIBq.Aux
+open CFSG.KC.F4M
+
+public theorem xorN_succ (n : Nat) (f : Nat → Nat) : xorN (n + 1) f = f n ^^^ xorN n f := rfl
+
+end CFSG.KC.CTIBq.Aux

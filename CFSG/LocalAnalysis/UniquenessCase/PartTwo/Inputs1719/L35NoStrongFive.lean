@@ -5,6 +5,7 @@ public import CFSG.CGT.PushingUpLit.CGT6M.FiveHeisStructure
 public import CFSG.CGT.PushingUpLit.CGT6M.FiveDataPSL
 public import CFSG.Adapters.ClassicalCatalogLinearUnitary
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallOrders
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
@@ -52,7 +53,7 @@ theorem k_L35NoStrongFive_of_smallIdent (hSI : CFSG.AGLEmbedding.KFactSmallIdent
   have hQ : CFSG.Open.StatedClassicalModel X .PSL 3 5 1 :=
     CFSG.Blueprint.LieModel.statedClassicalModel_of_ne_zero (by norm_num) hLie
   have hsimple : IsSimpleGroup X :=
-    CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hQ
+    OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hQ
   have hcard : Nat.card X = 372000 :=
     CFSG.Open.StatedAPI.card_of_statedClassicalModel_psl_three_five hQ
   have hd : CFSG.CGT.PushingUpLit.CGT6M.HeisData X :=

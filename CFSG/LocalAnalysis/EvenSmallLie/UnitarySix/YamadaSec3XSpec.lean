@@ -3,6 +3,13 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3DTools
 import CFSG.Certificates.Kernel.RankThree.F2Perm
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaSec3XFacts
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import Certificates.Kernel.UnitarySix.Sec3.F3601
+import Certificates.Kernel.UnitarySix.Sec3.G3600
+import Certificates.Kernel.UnitarySix.Sec3.G3601
+import Certificates.Kernel.UnitarySix.Sec3.Sound.Elt3601
+import Certificates.Kernel.UnitarySix.Sec3.Sound.F3601
+import Certificates.Kernel.UnitarySix.Sec3.Sound.Glue3601
 
 public noncomputable section
 
@@ -17,12 +24,12 @@ open CFSG.RankThree.Native.F2 (validA_of_rep)
 
 @[expose] def pg : Equiv.Perm (Fin 693) := wP [16, 17, 16]
 
-theorem rep_ae : Rep 693 ae pe := rep_wA tabs_check _ (by decide)
+theorem rep_ae : Rep 693 ae pe := rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ (by decide)
 
-theorem rep_ag232 : Rep 693 ag232 pg := rep_wA tabs_check _ (by decide)
+theorem rep_ag232 : Rep 693 ag232 pg := rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ (by decide)
 
 theorem rep_aj₀sq : Rep 693 aj₀sq (pj₀ * pj₀) := by
-  have := rep_wA tabs_check [15, 1, 15, 0, 1, 15, 1, 15, 1, 15, 0, 1, 15, 1] (by decide)
+  have := rep_wA CertificateChecks.KernelU6.Sec3.tabs_k [15, 1, 15, 0, 1, 15, 1, 15, 1, 15, 0, 1, 15, 1] (by decide)
   rwa [show [15, 1, 15, 0, 1, 15, 1, 15, 1, 15, 0, 1, 15, 1] =
     [15, 1, 15, 0, 1, 15, 1] ++ [15, 1, 15, 0, 1, 15, 1] from rfl, wP_append] at this
 
@@ -30,7 +37,7 @@ theorem uA_valid : validA 693 ae = true ∧ validA 693 aj₀sq = true ∧ validA
     (∀ x ∈ chLam.O, validA 693 x = true) ∧ (∀ x ∈ chSig.O, validA 693 x = true) ∧
     (∀ x ∈ chA1.O, validA 693 x = true) ∧ (∀ x ∈ chX1.O, validA 693 x = true) ∧
     ∀ a ∈ nativeA, validA 693 a = true ∧ siftA 693 lvA2 chA2.B 0 a = true := by
-  have h := uA_check
+  have h := CertificateChecks.KernelU6.Sec3.uA_k'
   unfold uACheck at h
   simp only [Bool.and_eq_true, List.all_eq_true, Array.all_eq_true'] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
@@ -112,7 +119,7 @@ theorem any_commFail_false {c : ChainData} (hc : c.GensOK) {a : Array ℕ}
 
 theorem zS_spec : ∀ a ∈ chA2.grp, (∀ w ∈ chS.gens, a * wP w = wP w * a) → a ∈ chZ.grp := by
   intro x hx
-  obtain ⟨a, hX, h⟩ := zS_check x hx
+  obtain ⟨a, hX, h⟩ := CertificateChecks.KernelU6.Sec3.zS_k' x hx
   unfold zSAt commA at h
   simp only [Bool.or_eq_true, Bool.not_eq_true'] at h
   intro hc
@@ -124,7 +131,7 @@ theorem zS_spec : ∀ a ∈ chA2.grp, (∀ w ∈ chS.gens, a * wP w = wP w * a) 
 theorem zA3_spec : ∀ a ∈ chA3.grp, ((∀ w ∈ chA3.gens, a * wP w = wP w * a) → a ∈ chA4.grp) ∧
     (a * pe = pe * a → a ∈ chA4.grp) := by
   intro x hx
-  obtain ⟨a, hX, h⟩ := zA3_check x hx
+  obtain ⟨a, hX, h⟩ := CertificateChecks.KernelU6.Sec3.zA3_k' x hx
   unfold zA3At commA at h
   simp only [Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true'] at h
   obtain ⟨h1, h2⟩ := h
@@ -144,7 +151,7 @@ theorem zA3_spec : ∀ a ∈ chA3.grp, ((∀ w ∈ chA3.gens, a * wP w = wP w * 
 
 theorem a1Gen_spec : (∀ w ∈ chA1.gens, wP w * wP w ∈ chZ.grp) ∧
     ∀ w ∈ chA1.gens, ∀ v ∈ chA1.gens, ⁅wP w, wP v⁆ ∈ chZ.grp := by
-  have h := a1Gen_check
+  have h := CertificateChecks.KernelU6.Sec3.a1Gen_k'
   unfold a1GenCheck at h
   rw [Bool.and_eq_true] at h
   refine ⟨fun w hw => ?_, fun w hw v hv => ?_⟩
@@ -161,7 +168,7 @@ theorem a1Gen_spec : (∀ w ∈ chA1.gens, wP w * wP w ∈ chZ.grp) ∧
 theorem mem_centralizer_grp {c : ChainData} {x : Equiv.Perm (Fin 693)}
     (h : ∀ w ∈ c.gens, x * wP w = wP w * x) :
     x ∈ centralizer (c.grp : Set (Equiv.Perm (Fin 693))) := by
-  have := closure_le_centralizer (s := {x}) (t := {G | ∃ w ∈ c.gens, G = wP w}) (by
+  have := closure_le_centralizer_closure (s := {x}) (t := {G | ∃ w ∈ c.gens, G = wP w}) (by
     rintro a rfl _ ⟨w, hw, rfl⟩
     exact h w hw)
   exact this (subset_closure rfl)
@@ -175,7 +182,7 @@ theorem xComm_spec :
     chK1.grp ≤ centralizer (chZ.grp : Set (Equiv.Perm (Fin 693))) ∧
     chS.grp ≤ centralizer (chZ.grp : Set (Equiv.Perm (Fin 693))) ∧
     chA1.grp ≤ centralizer (chZ.grp : Set (Equiv.Perm (Fin 693))) := by
-  have h := xComm_check
+  have h := CertificateChecks.KernelU6.Sec3.xComm_k
   unfold xCommCheck at h
   simp only [Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩ := h
@@ -261,7 +268,7 @@ theorem a1_spec : ∀ a ∈ chA1.grp, ((∀ w ∈ chA1.gens, a * wP w = wP w * a
     (a * pe = pe * a → a ∈ chX1Z.grp) ∧
     ((∀ w ∈ chX6Z.gens, a * wP w = wP w * a) → a ∈ chA2.grp) := by
   intro x hx
-  obtain ⟨a, hX, h⟩ := a1_check x hx
+  obtain ⟨a, hX, h⟩ := CertificateChecks.KernelU6.Sec3.a1_k' x hx
   unfold a1At commA at h
   simp only [Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true'] at h
   obtain ⟨⟨h1, h4⟩, h5⟩ := h
@@ -282,7 +289,7 @@ theorem a1_spec : ∀ a ∈ chA1.grp, ((∀ w ∈ chA1.gens, a * wP w = wP w * a
 
 theorem a2_spec : ∀ a ∈ chA2.grp, a ∈ chA1.grp → a ∈ chX6Z.grp := by
   intro x hx
-  obtain ⟨a, hX, h⟩ := a2_check x hx
+  obtain ⟨a, hX, h⟩ := CertificateChecks.KernelU6.Sec3.a2_k' x hx
   unfold a2At at h
   simp only [Bool.or_eq_true, Bool.not_eq_true'] at h
   intro ha
@@ -292,7 +299,7 @@ theorem a2_spec : ∀ a ∈ chA2.grp, a ∈ chA1.grp → a ∈ chX6Z.grp := by
   · exact (mem_chX6Z_iff hX).2 h
 
 theorem labA3_inv : ∀ y ∈ chA3.grp, ∀ p : Fin 693, labA3[(y p : ℕ)]! = labA3[(p : ℕ)]! := by
-  have h := labA3_check
+  have h := CertificateChecks.KernelU6.Sec3.labA3_k
   unfold labA3Check at h
   simp only [Bool.and_eq_true] at h
   let H : Subgroup (Equiv.Perm (Fin 693)) :=
@@ -309,7 +316,7 @@ theorem labA3_inv : ∀ y ∈ chA3.grp, ∀ p : Fin 693, labA3[(y p : ℕ)]! = l
 theorem p2_spec : ∀ k ∈ chK1.grp, (∀ w ∈ chA3.gens, k * wP w * k⁻¹ ∈ chA3.grp) →
     k ∈ chP2.grp := by
   intro x hx hn
-  obtain ⟨a, hX, h⟩ := p2_check x hx
+  obtain ⟨a, hX, h⟩ := CertificateChecks.KernelU6.Sec3.p2_k' x hx
   have hv := validA_of_rep hX
   unfold p2At at h
   have hT : (chA3.O.all fun s => labA3[a[s[2]!]!]! == labA3[a[2]!]!) = true :=
@@ -330,7 +337,7 @@ theorem a4_spec : ∀ a ∈ chA4.grp, ((∀ w ∈ chX1.gens, a * wP w = wP w * a
     (a ∈ chA1.grp → a ∈ chZ2S.grp) ∧ ⁅a, pj₀⁆ ∈ chX8.grp ∧ ⁅a, pj₀ * pj₀⁆ ∈ chX8.grp ∧
     ∀ y ∈ chX1.grp, y ≠ 1 → ⁅y, a⁆ ∈ chZ.grp → a ∈ chZ2S.grp := by
   intro x hx
-  obtain ⟨a, hX, h⟩ := a4_check x hx
+  obtain ⟨a, hX, h⟩ := CertificateChecks.KernelU6.Sec3.a4_k' x hx
   have hv := validA_of_rep hX
   unfold a4At commA at h
   simp only [Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true'] at h
@@ -347,7 +354,7 @@ theorem a4_spec : ∀ a ∈ chA4.grp, ((∀ w ∈ chX1.gens, a * wP w = wP w * a
   · exact (mem_chX8_iff (rep_comm hv valid_spec.2.2.2.1 hX rep_aj₀)).2 h3
   · exact (mem_chX8_iff (rep_comm hv uA_valid.2.1 hX rep_aj₀sq)).2 h4
   · intro y hy' hy hyz
-    obtain ⟨b, a', hY, hX', h5j⟩ := a4Pair_check x hx y hy'
+    obtain ⟨b, a', hY, hX', h5j⟩ := CertificateChecks.KernelU6.Sec3.a4Pair_k' x hx y hy'
     unfold a4PairAt at h5j
     simp only [Bool.or_eq_true, Bool.not_eq_true'] at h5j
     rcases h5j with (h | h) | h
@@ -360,17 +367,17 @@ theorem z2s_spec : ∀ b ∈ chZ2S.grp, (∀ y ∈ chX1.grp, ⁅y, b⁆ ∈ chZ.
     (gP 16 * b * (gP 16)⁻¹ ∈ chZ2S.grp → b ∈ chZ.grp) ∧
     (pg * b * pg⁻¹ ∈ chZ2S.grp → b ∈ chZ.grp) := by
   intro x hx
-  obtain ⟨a, hX, h⟩ := z2s_check x hx
+  obtain ⟨a, hX, h⟩ := CertificateChecks.KernelU6.Sec3.z2s_k' x hx
   unfold z2sAt at h
   simp only [Bool.and_eq_true, Bool.or_eq_true, Bool.not_eq_true'] at h
   obtain ⟨h2, h3⟩ := h
   refine ⟨fun y hy => ?_, fun hc => ?_, fun hc => ?_⟩
-  · obtain ⟨b, a', hY, hX', h1⟩ := z2sPair_check x hx y hy
+  · obtain ⟨b, a', hY, hX', h1⟩ := CertificateChecks.KernelU6.Sec3.z2sPair_k' x hx y hy
     unfold z2sPairAt at h1
     exact (mem_chZ_iff (rep_comm (validA_of_rep hY) (validA_of_rep hX') hY hX')).2 h1
   · rcases h2 with h | h
-    · rw [(mem_chZ2S_iff (rep_conj (tabs_spec tabs_check (by norm_num : 16 < 18)).2
-        (rep_gA tabs_check (by norm_num)) hX)).1 hc] at h
+    · rw [(mem_chZ2S_iff (rep_conj (tabs_spec CertificateChecks.KernelU6.Sec3.tabs_k (by norm_num : 16 < 18)).2
+        (rep_gA CertificateChecks.KernelU6.Sec3.tabs_k (by norm_num)) hX)).1 hc] at h
       exact absurd h (by decide)
     · exact (mem_chZ_iff hX).2 h
   · rcases h3 with h | h
@@ -383,7 +390,7 @@ theorem xNorm_spec : chLam.grp ≤ normalizer (chA4.grp : Set (Equiv.Perm (Fin 6
     chSig.grp ≤ normalizer (chA3.grp : Set (Equiv.Perm (Fin 693))) ∧
     pe ∈ normalizer (chA3.grp : Set (Equiv.Perm (Fin 693))) ∧
     pj₀ ∈ normalizer (chA3.grp : Set (Equiv.Perm (Fin 693))) := by
-  have h := xNorm_check
+  have h := CertificateChecks.KernelU6.Sec3.xNorm_k'
   unfold xNormCheck at h
   simp only [Bool.and_eq_true, Array.all_append] at h
   obtain ⟨h1, ⟨h2, h3⟩, h4⟩ := h
@@ -409,7 +416,7 @@ theorem xNorm_spec : chLam.grp ≤ normalizer (chA4.grp : Set (Equiv.Perm (Fin 6
 
 theorem xFix_spec : (∀ p : Fin 693, (∀ w ∈ chA3.gens, wP w p = p) ↔ (p : ℕ) ∈ fixF) ∧
     ∀ p : Fin 693, (p : ℕ) ∈ fixF → ∃ q ∈ qF, wP q p = 0 := by
-  have h := xFix_check
+  have h := CertificateChecks.KernelU6.Sec3.xFix_k
   unfold xFixCheck at h
   simp only [Bool.and_eq_true, List.all_eq_true, List.mem_range, beq_iff_eq] at h
   obtain ⟨h1, h2⟩ := h
@@ -435,7 +442,7 @@ theorem xFix_spec : (∀ p : Fin 693, (∀ w ∈ chA3.gens, wP w p = p) ↔ (p :
     have hmem : qF[j]! ∈ qF := by interval_cases j <;> decide
     refine ⟨qF[j]!, hmem, ?_⟩
     have e1 : fixF[j]! = (p : ℕ) := by rw [getElem!_pos fixF j hj, hjp]
-    have := (rep_wA tabs_check _ hok) p
+    have := (rep_wA CertificateChecks.KernelU6.Sec3.tabs_k _ hok) p
     rw [← e1, hq] at this
     exact Fin.ext this.symm
 
@@ -444,7 +451,7 @@ theorem xWit_spec : prodCheck cwW a4cData = true ∧ prodCheck cjW a4aData = tru
     prodCheck cwW k1pData = true ∧ prodCheck cjW a1cData = true ∧
     prodCheck cjW a2cData = true ∧ prodCheck cwW a12cData = true ∧
     ∀ p ∈ a3eData, eqA 693 (wA [p.1]) (wA (cwW p.2.1 [4, 17] ++ p.2.2)) = true := by
-  have h := xWit_check
+  have h := CertificateChecks.KernelU6.Sec3.xWit_k
   unfold xWitCheck at h
   simp only [Bool.and_eq_true, List.all_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩, h8⟩, h9⟩ := h

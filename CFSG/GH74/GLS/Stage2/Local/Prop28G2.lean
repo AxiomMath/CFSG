@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.Stage2.Local.Prop28Basic
 public import CFSG.GH74.GLS.Stage2.Local.Lemma23e
 public import CFSG.LocalAnalysis.ComponentInitial.TwoPrimeSolvable
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -11,16 +12,12 @@ namespace CFSG.GH74.GLS.Stage2.Local.Prop28
 open Subgroup CFSG CFSG.GH74 CFSG.GH74.GLS CFSG.Blueprint CFSG.Assembly.LowTwoRank
   CFSG.GH74.GLS.Stage12
 
-theorem card_statedSL_two {F : Type} [Field F] [Finite F] :
-    Nat.card (StatedSL 2 F) = Nat.card F * (Nat.card F ^ 2 - 1) :=
-  CFSG.Open.StatedAPI.card_statedSL_two F
-
 theorem isSolvable_of_hasSL2Model_three {L : Type} [Group L] (h : HasSL2Model L (fun q => q = 3)) :
     Group.IsSolvable L := by
   obtain ⟨F, hF, hfin, hq, ⟨e⟩⟩ := h
   have : Finite L := Finite.of_equiv (StatedSL 2 F) e.symm.toEquiv
   have hcard : Nat.card L = 2 ^ 3 * 3 := by
-    rw [Nat.card_congr e.toEquiv, card_statedSL_two, hq]
+    rw [Nat.card_congr e.toEquiv, Stage4.Rest.ng_card_statedSL, hq]
     norm_num
   have : (Nat.card L).primeFactors.card ≤ 2 := by
     rw [hcard, Nat.primeFactors_mul (by norm_num) (by norm_num),
@@ -28,17 +25,12 @@ theorem isSolvable_of_hasSL2Model_three {L : Type} [Group L] (h : HasSL2Model L 
     decide
   exact CFSG.LocalAnalysis.ComponentInitial.isSolvable_of_card_primeFactors_le_two this
 
-theorem le_normalizer_of_comm {Y : Type} [Group Y] {A B : Subgroup Y}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : B ≤ normalizer (A : Set Y) := fun b hb =>
-  (Subgroup.centralizer_le_normalizer (A : Set Y))
-    (Subgroup.mem_centralizer_iff.mpr fun a ha => h a ha b hb)
-
 theorem isSubnormal_of_factor {Y : Type} [Group Y] {A B Lb : Subgroup Y} (hsup : A ⊔ B = Lb)
     (hcomm : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) (hLb : Lb.Normal) : A.IsSubnormal := by
   have hLle : A ≤ Lb := hsup ▸ le_sup_left
   have hN : (A.subgroupOf Lb).Normal := by
     rw [Subgroup.normal_subgroupOf_iff_le_normalizer hLle, ← hsup]
-    exact sup_le Subgroup.le_normalizer (le_normalizer_of_comm hcomm)
+    exact sup_le Subgroup.le_normalizer (LocalAnalysis.WeakClosure81.W183K3.w183K3Dyn_le_normalizer_of_comm hcomm)
   exact Subgroup.IsSubnormal.step A Lb hLle (Subgroup.Normal.isSubnormal hLb) hN
 
 theorem compsGood_of_g2 {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G}

@@ -8,10 +8,6 @@ namespace CFSG.Quasithin.Vol2.Ch10.SecE
 
 open CFSG.Quasithin CFSG.Assembly.LowTwoRank
 
-theorem det_of_mem_statedSL {n : ℕ} {K : Type} [Field K] {g : GL (Fin n) K}
-    (hg : g ∈ StatedSL n K) : (g : Matrix (Fin n) (Fin n) K).det = 1 :=
-  CFSG.Open.StatedAPI.det_of_mem_statedSL hg
-
 theorem mul_self_eq_one_of_binaryNaturalSL {W : Type*} [CommGroup W] {H : Subgroup (MulAut W)}
     {Z : Subgroup W} {n : ℕ} (hn : 1 ≤ n) (h : BinaryNaturalSL H ⊤ Z 2 n) {x : MulAut W}
     (hx : x ∈ H) {u : W} (huZ : u ∉ Z) (hxu : x u = u) : x * x = 1 := by
@@ -40,7 +36,7 @@ theorem mul_self_eq_one_of_binaryNaturalSL {W : Type*} [CommGroup W] {H : Subgro
   have hfix : ((g' : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K).mulVec
       (Multiplicative.toAdd m) = Multiplicative.toAdd m :=
     (congrArg Multiplicative.toAdd he').symm
-  have hsq := mul_self_eq_one_of_mulVec_eq h2 (det_of_mem_statedSL g'.2) hne hfix
+  have hsq := mul_self_eq_one_of_mulVec_eq h2 (Open.StatedAPI.det_of_mem_statedSL g'.2) hne hfix
   have hgg : g' * g' = 1 := Subtype.ext (Units.ext hsq)
   have h3 : π g * π g = 1 := by
     rw [← map_mul, show g * g = 1 from hgg, map_one]

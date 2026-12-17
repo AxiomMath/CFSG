@@ -62,7 +62,7 @@ public theorem brauerSuzukiWall_character_decomposition
     simpa using hswap.symm
   have hbetaPlusVirtual :
       Theory.Character.IsVirtualCharacter (principal + beta) :=
-    Section3.isVirtualCharacter_add
+    Section2.isVirtualCharacter_add
       Section3.isVirtualCharacter_principalCharacter hbetaVirtual
   have hbetaPlusPrincipal :
       Section1.scalarProduct G (principal + beta) principal = 1 := by
@@ -71,18 +71,18 @@ public theorem brauerSuzukiWall_character_decomposition
   have hbetaPlusNorm :
       Section1.scalarProduct G (principal + beta) (principal + beta) = 3 := by
     rw [Section1.scalarProduct_add_left,
-      Section5.scalarProduct_add_right, Section5.scalarProduct_add_right,
+      Section3.sp_add_right, Section3.sp_add_right,
       hprincipalSelf, hprincipalBeta, hbetaPrincipal, hbetaNorm]
     norm_num
   obtain ⟨chiA, epsilonA, hchiAIrr, hchiAInj, hchiANonprincipal,
       hepsilonA, halphaDecomp⟩ :=
-    low_norm_virtual_character_decomposition alpha 2 (Or.inl rfl)
+    BenderSuzuki.External.Suzuki.VI.example3_low_norm_virtual_character_decomposition alpha 2 (Or.inl rfl)
       halphaVirtual halphaPrincipal (by
         convert halphaNorm using 1
         norm_num)
   obtain ⟨chiB, epsilonB, hchiBIrr, hchiBInj, hchiBNonprincipal,
       hepsilonB, hbetaPlusDecomp⟩ :=
-    low_norm_virtual_character_decomposition (principal + beta) 2
+    BenderSuzuki.External.Suzuki.VI.example3_low_norm_virtual_character_decomposition (principal + beta) 2
       (Or.inl rfl) hbetaPlusVirtual hbetaPlusPrincipal
       (by
         convert hbetaPlusNorm using 1
@@ -139,8 +139,8 @@ public theorem brauerSuzukiWall_character_decomposition
       Section1.scalarProduct_add_left,
       zero_add,
       hbetaEq,
-      Section5.scalarProduct_add_right,
-      Section5.scalarProduct_add_right] at halphaBeta
+      Section3.sp_add_right,
+      Section3.sp_add_right] at halphaBeta
     simpa [add_assoc] using halphaBeta
   let other : Fin 2 → Fin 2 := fun i => ⟨1 - i.1, by omega⟩
   have hother_zero : other 0 = 1 := rfl

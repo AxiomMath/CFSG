@@ -8,6 +8,7 @@ import CFSG.LieType.Chevalley.CoordinateFieldBaseChange
 import CFSG.LieType.Chevalley.LangFiniteRootCentralizer
 import CFSG.LieType.Steinberg.Isogeny.TwistedE6
 import CFSG.LocalAnalysis.StandardType.F4ExplicitPos.CommonFactor
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -78,7 +79,7 @@ theorem rckRet_conj_mem_R
     t * r * t⁻¹ ∈ rationalComponent S.ρ S.Γ (rootCharHom a) i := by
   let φ : ModGL τ GGL →* ModGL τ GGL := (MulAut.conj t).toMonoidHom
   have hφ : ∀ g, φ g = t * g * t⁻¹ := fun g => rfl
-  have htM : t ∈ S.D.model := ⟨CFSG.RankThree.PartOne.KE.torusGroup_le_adjointGroup' ht, hFt⟩
+  have htM : t ∈ S.D.model := ⟨LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup ht, hFt⟩
   have hM : S.D.model.map φ ≤ S.D.model := by
     rintro _ ⟨g, hg, rfl⟩
     rw [hφ]
@@ -261,25 +262,6 @@ theorem rckRet_SK_step_conj
   rw [map_mul, map_mul, map_inv, h1, frobGL_pinnedX]
   group
 
-
-private theorem rckRet_eq_of_central_odd {H : Type*} [Group H] {y₁ y₂ : H} {k : ℕ}
-    (hc : y₁ * y₂⁻¹ ∈ Subgroup.center H) (hodd : Odd (orderOf (y₁ * y₂⁻¹)))
-    (h₁ : y₁ ^ 2 ^ k = 1) (h₂ : y₂ ^ 2 ^ k = 1) : y₁ = y₂ := by
-  have hcent : Commute (y₁ * y₂⁻¹) y₂ := (Subgroup.mem_center_iff.mp hc y₂).symm
-  have hceq : (y₁ * y₂⁻¹) * y₂ = y₁ := by group
-  have hpow : (y₁ * y₂⁻¹) ^ 2 ^ k = 1 := by
-    have h : ((y₁ * y₂⁻¹) * y₂) ^ 2 ^ k = 1 := by rw [hceq, h₁]
-    rw [hcent.mul_pow (2 ^ k), h₂, mul_one] at h
-    exact h
-  have hdvd : orderOf (y₁ * y₂⁻¹) ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hpow
-  obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
-  have hm0 : m = 0 := by
-    by_contra hne
-    have h2 : Even (2 ^ m) := Nat.even_pow.2 ⟨even_two, hne⟩
-    rw [← hm] at h2
-    exact (Nat.not_even_iff_odd.2 hodd) h2
-  rw [hm0, pow_zero, orderOf_eq_one_iff] at hm
-  exact mul_inv_eq_one.1 hm
 
 theorem rckRet_transfer_innerDiag
     {M : LieUniversal} (hrg : ∀ γ ∈ M.D.roots, IsPGroup 2 (M.D.rootGroup γ))

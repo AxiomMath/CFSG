@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma414Closed
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3GoldCore
 public import CFSG.Goldschmidt.Final
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitLemma413
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -34,8 +36,8 @@ theorem mem_of_stronglyClosed_of_isSimpleGroup
     rcases (Open.goldschmidtOddCore_normal G).eq_bot_or_eq_top with h1 | h1
     · exact h1
     · exfalso
-      have h2 := odd_card_pPrimeCore_two G
-      rw [← Goldschmidt.goldschmidtOddCore_eq_pPrimeCore, h1, card_top] at h2
+      have h2 := EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore G
+      rw [← EvenSporadicStandard.HNRecog.Harada.goldschmidtOddCore_eq_pPrimeCore_local, h1, card_top] at h2
       exact Nat.not_even_iff_odd.mpr h2 hev
   obtain ⟨hPE, hAeq, -⟩ := AschbacherTheorem3.goldschmidt_core Goldschmidt.topStatement G S' A
     hAS' (isMulCommutative_of_sq_eq_one hA2) hcl' htop hO
@@ -51,7 +53,7 @@ theorem mem_of_stronglyClosed_of_isSimpleGroup
     · rw [hPE]
       exact mem_top x
   · rw [hAeq, h1]
-    exact mem_sup_left (mem_top x)
+    exact Subgroup.mem_sup_left (mem_top x)
 
 theorem foote_lemma_4_14_nonempty
     (h : FooteSec4 G L) (h47 : FooteThm47Statement)
@@ -89,9 +91,9 @@ theorem foote_lemma_4_14_nonempty
   have hinv := mem_of_stronglyClosed_of_isSimpleGroup hSG hAS hA.2.1 hA1' hev hcl
   obtain ⟨V, hV, hVM⟩ := hM.exists_isKleinFour h
   have hVp : IsPGroup 2 V := IsPGroup.of_card (n := 2) (by rw [hV.card_four]; norm_num)
-  obtain ⟨k, hkN, hk⟩ := exists_conj_le_of_isSylowOf hS (hVM.trans le_normalizer) hVp
+  obtain ⟨k, hkN, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hS (hVM.trans le_normalizer) hVp
   obtain ⟨w, hwV, hw1, -, -⟩ := exists_mem_ne_ne (le_of_eq hV.card_four.symm) (1 : G) 1
-  have hw2 : w ^ 2 = 1 := sq_eq_one_of_isKleinFour hV hwV
+  have hw2 : w ^ 2 = 1 := kleinFour_sq hV hwV
   have hw'S : k⁻¹ * w * k ∈ S := hk w hwV
   have hw'M : k⁻¹ * w * k ∈ M := by
     have h1 := (mem_normalizer_iff.mp (inv_mem hkN) w).mp (hVM hwV)

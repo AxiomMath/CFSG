@@ -63,16 +63,6 @@ theorem fpP_of_mem_Sb {x : P6} (hx : x ∈ Sb) (h3 : x ^ 3 = 1) (h1 : x ≠ 1) :
   refine fpR_Sb _ ((mem_Sb x).mp hx) (enc_cube h3) fun h => h1 ?_
   exact R6.enc_inj (h.trans R6.enc_one.symm)
 
-theorem card_Sa' : Nat.card Sa = 24 := by
-  obtain ⟨-, hs, -, -, hsn, -, -, -, -, -⟩ := sizes_ok
-  rw [card_of_list R6.enc_inj Sa saL hsn mem_Sa (fun r hr => (sound_Sa r hr).imp fun x hx => hx.2)]
-  exact hs
-
-theorem card_Sb' : Nat.card Sb = 24 := by
-  obtain ⟨-, -, hs, -, -, hsn, -, -, -, -⟩ := sizes_ok
-  rw [card_of_list R6.enc_inj Sb sbL hsn mem_Sb (fun r hr => (sound_Sb r hr).imp fun x hx => hx.2)]
-  exact hs
-
 section Six
 
 abbrev U6' : Subgroup M6 := D0.subgroupOf A6s
@@ -103,9 +93,9 @@ theorem six_cases' (W : Subgroup M6) (hW : U6' ≤ W) (hWt : W ≠ ⊤) :
     apply Subgroup.map_injective A6s.subtype_injective
     rw [h, Subgroup.map_subgroupOf_eq_of_le D0_le_A6]
   · right; left
-    exact ⟨h, by rw [← hcard, h, card_Sa']⟩
+    exact ⟨h, by rw [← hcard, h, card_Sa]⟩
   · right; right
-    exact ⟨h, by rw [← hcard, h, card_Sb']⟩
+    exact ⟨h, by rw [← hcard, h, card_Sb]⟩
   · exfalso
     apply hWt
     apply Subgroup.map_injective A6s.subtype_injective
@@ -124,14 +114,6 @@ theorem isSylowTwoOf_subgroupOf_top' [Finite A] {S H : Subgroup A} (h : IsSylowT
   rw [Subgroup.relIndex_top_right]
   exact h.2.2
 
-theorem isSylowTwoOf_map_equiv' [Finite A] [Finite B] (e : A ≃* B) {S : Subgroup A}
-    (h : IsSylowTwoOf S ⊤) : IsSylowTwoOf (S.map e.toMonoidHom) ⊤ := by
-  refine ⟨le_top, h.2.1.map _, ?_⟩
-  show ¬ 2 ∣ (S.map e.toMonoidHom).relIndex ⊤
-  rw [Subgroup.relIndex_top_right, Subgroup.index_map_of_bijective (f := e.toMonoidHom) e.bijective]
-  have h1 : ¬ 2 ∣ S.relIndex ⊤ := h.2.2
-  rwa [Subgroup.relIndex_top_right] at h1
-
 end Transport
 
 section Swap
@@ -146,7 +128,7 @@ theorem a6_swap {X U P : Subgroup Y} (hA6 : IsAlt 6 ↥X) (hU : IsSylowTwoOf U X
   obtain ⟨e₀⟩ := hA6
   have hU₁ : IsSylowTwoOf (U.subgroupOf X) ⊤ := isSylowTwoOf_subgroupOf_top' hU
   have hU₂ := isSylowTwoOf_map_equiv' e₀ hU₁
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf_top hU₂ sylow_U6'
+  obtain ⟨g, hg⟩ := H13.L829NK.L32_sylow_conj hU₂ sylow_U6'
   let e : ↥X ≃* M6 := e₀.trans (MulAut.conj g)
   have heU : (U.subgroupOf X).map e.toMonoidHom = U6' := by
     rw [hg, Subgroup.map_map]
@@ -220,7 +202,7 @@ theorem a6_swap {X U P : Subgroup Y} (hA6 : IsAlt 6 ↥X) (hU : IsSylowTwoOf U X
     let Z₁ : Subgroup ↥X := (Sa.subgroupOf A6s).map e.symm.toMonoidHom
     let Z : Subgroup Y := Z₁.map X.subtype
     have hZ₁card : Nat.card ↥Z₁ = 24 := by
-      rw [Subgroup.card_map_of_injective e.symm.injective, card_sub Sa_le_A6, card_Sa']
+      rw [Subgroup.card_map_of_injective e.symm.injective, card_sub Sa_le_A6, card_Sa]
     have hZcard : Nat.card ↥Z = 24 := by
       rw [Subgroup.card_map_of_injective X.subtype_injective]
       exact hZ₁card

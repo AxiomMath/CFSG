@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.FixVLattice
 public import CFSG.Quasithin.Background.FixVZPowersMem
 public import CFSG.Quasithin.Background.D2Params
+import Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -58,11 +59,6 @@ theorem stab_map_of_comm {U : Subgroup V} {a g : MulAut V} (hc : g * a = a * g)
 section Main
 
 variable [Finite V]
-
-omit [Finite V] in
-theorem rk_map_aut_eq (U : Subgroup V) (a : MulAut V) : rk ↥(U.map a.toMonoidHom) = rk ↥U := by
-  unfold rk
-  rw [Subgroup.card_map_of_injective a.injective]
 
 theorem rk_fixV_swap_le {U : Subgroup V} {a : MulAut V} {A₀ : Subgroup (MulAut V)}
     (ha : a * a = 1) (hcomm : ∀ g ∈ A₀, g * a = a * g) (hstab : A₀ ≤ stabSub U)
@@ -178,14 +174,6 @@ theorem exists_complement_of_isElemAbelian2 {A : Subgroup (MulAut V)} (hA : IsEl
       exact Subgroup.mul_mem_sup (A₁.inv_mem ha) (Subgroup.mem_zpowers g)
 
 
-omit [Finite V] in
-theorem mem_fixV_zpowers_iff_apply_eq {g : MulAut V} {v : V} : v ∈ fixV (Subgroup.zpowers g) ↔ g v = v :=
-  CFSG.Quasithin.mem_fixV_zpowers_iff_apply
-
-omit [Finite V] in
-theorem fixV_sup_eq_inf_fixV (A B : Subgroup (MulAut V)) : fixV (A ⊔ B) = fixV A ⊓ fixV B :=
-  CFSG.Quasithin.FixVLat.fixV_sup_eq A B
-
 
 theorem rk_lt_of_lt_isElemAbelian2 {A₁ A : Subgroup (MulAut V)} (hA : IsElemAbelian2 A) (h : A₁ < A) :
     rk ↥A₁ < rk ↥A := by
@@ -243,12 +231,12 @@ theorem rk_commModSub_le {A : Subgroup (MulAut V)} (hA : IsElemAbelian2 A) {U D 
       constructor
       · intro h
         have h' : gg (u : V) * (u : V)⁻¹ = 1 := congrArg Subtype.val h
-        exact ⟨u.2, mem_fixV_zpowers_iff_apply_eq.mpr (mul_inv_eq_one.mp h')⟩
+        exact ⟨u.2, mem_fixV_zpowers_iff_apply.mpr (mul_inv_eq_one.mp h')⟩
       · rintro ⟨-, h⟩
         apply Subtype.ext
         show gg (u : V) * (u : V)⁻¹ = 1
         rw [mul_inv_eq_one]
-        exact mem_fixV_zpowers_iff_apply_eq.mp h
+        exact mem_fixV_zpowers_iff_apply.mp h
     have hKW : W ⊓ fixV (Subgroup.zpowers gg) ≤ W := inf_le_left
     have hrkker : rk ↥φ.ker = rk ↥(W ⊓ fixV (Subgroup.zpowers gg)) := by
       unfold rk
@@ -270,15 +258,15 @@ theorem rk_commModSub_le {A : Subgroup (MulAut V)} (hA : IsElemAbelian2 A) {U D 
       ext u
       constructor
       · rintro ⟨⟨⟨huU, hu1⟩, -⟩, hfix⟩
-        have hgu : gg u = u := mem_fixV_zpowers_iff_apply_eq.mp hfix
+        have hgu : gg u = u := mem_fixV_zpowers_iff_apply.mp hfix
         refine ⟨⟨huU, hfix⟩, fun h hh => ⟨hu1 h hh, ?_⟩⟩
-        exact ⟨hDU (hu1 h hh), mem_fixV_zpowers_iff_apply_eq.mpr (hfixg (hA₁le hh) hgu)⟩
+        exact ⟨hDU (hu1 h hh), mem_fixV_zpowers_iff_apply.mpr (hfixg (hA₁le hh) hgu)⟩
       · rintro ⟨⟨huU, hfix⟩, hu1⟩
         refine ⟨⟨⟨huU, fun h hh => (hu1 h hh).1⟩, ⟨huU, fun x hx => ?_⟩⟩, hfix⟩
         have : x u = u := hfix x hx
         rw [this]; simp
     have hfixA : fixV A = fixV A₁ ⊓ fixV (Subgroup.zpowers gg) := by
-      rw [← hA₁g, fixV_sup_eq_inf_fixV]
+      rw [← hA₁g, RankThree.S4Free.Stell.fixV_sup_eq_inf]
     have hU'fix : U' ⊓ fixV A₁ = U ⊓ fixV A := by
       rw [hfixA, hU', inf_right_comm, inf_assoc]
     have hD'D : rk ↥D' ≤ rk ↥D := rk_mono inf_le_left

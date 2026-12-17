@@ -12,6 +12,8 @@ public import CFSG.RankThree.PartTwo.KFacts.K71Lift
 public import CFSG.RankThree.PartTwo.Sec4.ProjSLEquiv
 public import CFSG.RankThree.PartTwo.Sec6.Item612Local
 public import CFSG.RankThree.PartTwo.Sec6.Statements
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -92,7 +94,7 @@ theorem exists_centralized_lift {L : Subgroup G} {t : G}
     have hθ : (⟨u, huL⟩ : L) ∈ aschbacherSolvableCore 3 L := (QuotientGroup.eq_one_iff _).mp hq1
     obtain ⟨k, hk⟩ := hR3 ⟨u, huR⟩
     have hk' : (⟨u, huL⟩ : L) ^ 3 ^ k = 1 := Subtype.ext (by simpa using congrArg Subtype.val hk)
-    have hu1 : (⟨u, huL⟩ : L) = 1 := KFacts.eq_one_of_mem_aschbacherSolvableCore_of_pow hθ hk'
+    have hu1 : (⟨u, huL⟩ : L) = 1 := Sec11.eq_one_of_mem_theta_of_pow_eq_one hθ hk'
     have hu1' : u = 1 := congrArg Subtype.val hu1
     have : t * r * t⁻¹ = r := by
       have h1 : t * r * t⁻¹ * r⁻¹ = 1 := hu ▸ hu1'
@@ -159,7 +161,7 @@ theorem false_of_field_involution (h45 : Sec4.Item4_5) (h611 : Sec6.Item6_11_1)
   set P : Subgroup (L ⧸ aschbacherSolvableCore 3 L) := Q.map ψ.symm.toMonoidHom with hP
   have hPe : CFSG.Assembly.IsElemAbelian 3 P :=
     CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_map 3 _ Q hQe
-  have hP3 : IsPGroup 3 P := Sec5.isPGroup_of_isElemAbelian hPe
+  have hP3 : IsPGroup 3 P := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hPe
   have hPcard : Nat.card P = 27 := by
     rw [hP, Subgroup.card_map_of_injective ψ.symm.injective]
     exact hQcard
@@ -194,9 +196,9 @@ theorem false_of_field_involution (h45 : Sec4.Item4_5) (h611 : Sec6.Item6_11_1)
     ⟨hA₁max.prop, fun B hB hAB => le_antisymm (hA₁max.2 hB hAB) hAB, R₀, hR₀E,
       (hR₀S₀.trans le_sup_left).trans hBA₁⟩
   have hrk := h611 G hst A₁ hA₁F
-  obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (Sec5.isPGroup_of_isElemAbelian hA₁max.prop)
+  obtain ⟨m, hm⟩ := IsPGroup.iff_card.mp (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hA₁max.prop)
   have hm4 : m ≤ 4 := by
-    have := Sec5.le_pRank_of_elemAbelian Nat.prime_three (le_refl A₁) hA₁max.prop hm
+    have := HardMathSupport.Solomon.Proving.le_pRank_of Nat.prime_three (le_refl A₁) hA₁max.prop hm
     omega
   have hle := Subgroup.card_le_of_le hBA₁
   rw [hBcard, hS₀card, hm] at hle

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatC.YS04BCRes
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.Easy
 public import CFSG.Models.Transport
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.Bridge
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -17,13 +18,7 @@ open CFSG.HardMathSupport.Timmesfeld.Tables.T1b CFSG.HardMathSupport.Timmesfeld.
 theorem exc_blueprint {S : Type} [Group S] {d : ValidLieTypeIndex} {t : StatedLieTag} {p f : ℕ}
     (e : S ≃* (CFSGIndex.lie d).Group) (h : StatedLieAdmissible t 0 p f)
     (hd : CFSG.Models.NamesTag d.1 t p f) : CFSG.Blueprint.LieModel S t 0 p f :=
-  blueprintLieModel_of_models (CFSG.Models.LieModel.of_mulEquiv e.symm (lieModel_lie h d hd))
-
-theorem qEps_card_true (qq : PrimePower) : qEps true qq.card = qq.p ^ qq.exponent - 1 := by
-  simp [qEps, PrimePower.card_def]
-
-theorem qEps_card_false (qq : PrimePower) : qEps false qq.card = qq.p ^ qq.exponent + 1 := by
-  simp [qEps, PrimePower.card_def]
+  blueprintLieModel_of_models (CFSG.Models.LieModel.of_mulEquiv e.symm (RankThree.PartTwo.Sec4.Census.lieModel_lie h d hd))
 
 theorem bc_lie_case (hL : KD26bcLinUni) (hD4 : KD26bcD4) (hE6 : KD26bcE6)
     {S : Type} [Group S] [Finite S] (hs : IsSimpleGroup S) (hna : ∃ a b : S, a * b ≠ b * a)
@@ -48,7 +43,7 @@ theorem bc_lie_case (hL : KD26bcLinUni) (hD4 : KD26bcD4) (hE6 : KD26bcE6)
         hinn).elim
   | twistedA r qq =>
     have hm : CFSG.Blueprint.LieModel S .PSU (r + 1) qq.p qq.exponent :=
-      blueprintLieModel_of_models (lieModel_of_classical
+      blueprintLieModel_of_models (Quasithin.B69K.OddCovers.lieModel_of_stated
         (CFSG.QuasithinUnique.SQTK.statedClassicalModel_twistedA r qq hv e))
     have hLn : IsLnEps S (r + 1) qq.card false := ⟨CFSGIndex.lie ⟨.twistedA r qq, hv⟩, ⟨rfl, rfl⟩, ⟨e⟩⟩
     by_cases hdiv : p ∣ Nat.gcd (r + 1) (qEps false qq.card)
@@ -62,28 +57,28 @@ theorem bc_lie_case (hL : KD26bcLinUni) (hD4 : KD26bcD4) (hE6 : KD26bcE6)
     have hr : 2 ≤ r := hrange.1
     rcases (show r = 2 ∨ 3 ≤ r by omega) with rfl | hr3
     · exact (false_of_outPChain hp (outPChain_of_lieModel hp hp2
-        (blueprintLieModel_of_models (lieModel_of_classical
+        (blueprintLieModel_of_models (Quasithin.B69K.OddCovers.lieModel_of_stated
           (CFSG.QuasithinUnique.SQTK.statedClassicalModel_typeB2 qq hv e))) trivial) D hD hcard
         hinn).elim
     · by_cases hpq : qq.p = 2
       · exact (false_of_outPChain hp (outPChain_of_lieModel hp hp2
-          (blueprintLieModel_of_models (lieModel_of_classical
+          (blueprintLieModel_of_models (Quasithin.B69K.OddCovers.lieModel_of_stated
             (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_even r qq hv hpq hr3 e)))
           trivial) D hD hcard hinn).elim
       · exact (false_of_outPChain hp (outPChain_of_lieModel hp hp2
-          (blueprintLieModel_of_models (lieModel_of_classical
+          (blueprintLieModel_of_models (Quasithin.B69K.OddCovers.lieModel_of_stated
             (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeB_odd r qq hv hpq hr3 e)))
           trivial) D hD hcard hinn).elim
   | C r qq =>
     exact (false_of_outPChain hp (outPChain_of_lieModel hp hp2
-      (blueprintLieModel_of_models (lieModel_of_classical
+      (blueprintLieModel_of_models (Quasithin.B69K.OddCovers.lieModel_of_stated
         (CFSG.QuasithinUnique.SQTK.statedClassicalModel_typeC r qq hv e))) trivial) D hD hcard
       hinn).elim
   | D r qq =>
     by_cases h4 : r = 4
     · subst h4
       have hm : CFSG.Blueprint.LieModel S .POmegaPlus 4 qq.p qq.exponent :=
-        blueprintLieModel_of_models (lieModel_of_classical
+        blueprintLieModel_of_models (Quasithin.B69K.OddCovers.lieModel_of_stated
           (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeD 4 qq hv e))
       by_cases hp3 : p = 3
       · subst hp3
@@ -91,13 +86,13 @@ theorem bc_lie_case (hL : KD26bcLinUni) (hD4 : KD26bcD4) (hE6 : KD26bcE6)
       · exact (false_of_outPChain hp (outPChain_of_lieModel hp hp2 hm
           (fun _ => three_lt_of_ne hp hp2 hp3)) D hD hcard hinn).elim
     · have hm : CFSG.Blueprint.LieModel S .POmegaPlus r qq.p qq.exponent :=
-        blueprintLieModel_of_models (lieModel_of_classical
+        blueprintLieModel_of_models (Quasithin.B69K.OddCovers.lieModel_of_stated
           (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeD r qq hv e))
       exact (false_of_outPChain hp (outPChain_of_lieModel hp hp2 hm (fun h => absurd h h4)) D hD
         hcard hinn).elim
   | twistedD r qq =>
     exact (false_of_outPChain hp (outPChain_of_lieModel hp hp2
-      (blueprintLieModel_of_models (lieModel_of_classical
+      (blueprintLieModel_of_models (Quasithin.B69K.OddCovers.lieModel_of_stated
         (CFSG.RankThree.PartTwo.Census.statedClassicalModel_typeTwistedD r qq hv e))) trivial) D hD
       hcard hinn).elim
   | E6 qq =>

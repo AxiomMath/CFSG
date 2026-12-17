@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSThreeNbrDefs
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummandTagsSpTwo
 public import CFSG.LocalAnalysis.StandardType.GGSixRootCentSummandTagsOmMinus
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_4
 
 public section
 
@@ -83,14 +84,14 @@ theorem sThreeSetting_short_two_three (hK : Nat.card F = 2) (hn : 2 ≤ n)
     rw [hTψ, Nat.card_congr (T.equivMapOfInjective ψ hψ).symm.toEquiv]
     exact dvd_trans (by norm_num) h1
   have hS3 : Nonempty (↥Sψ ≃* Equiv.Perm (Fin 3)) := by
-    obtain ⟨e3⟩ := RCSPSL.nonempty_sl2_equiv_perm (F := F) hK
+    obtain ⟨e3⟩ := LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.Lin.nonempty_mulEquiv_perm_three_of_card_two (K := F) hK
     exact ⟨(S.equivMapOfInjective ψ hψ).symm.trans
       ((MonoidHom.ofInjective (shortBlock_injective h12)).symm.trans e3)⟩
   have hXgen : ggRCSX ψ.range r =
       (Subgroup.centralizer {twoCentralElt (n + 3) 1 2 (0 : F) 1}).map ψ := by
     rw [hXU, ← hC]
   have h1 : ψ.range ⊓ Subgroup.centralizer {r} ≤ ggRCSX ψ.range r := by
-    rw [hr, RCSTSp.range_inf_centralizer_of_injective hψ, hXgen]
+    rw [hr, ggRCQL_range_inf_centralizer hψ, hXgen]
   exact ⟨Q, Sψ, Tψ, h1, hX, hQ2, hSψQ, hTψQ, hSψT, hdQL, hdST, hD, hS3, hTq, hTZ, h3T⟩
 
 theorem sThreeSetting_short_two_three_gen (hK : Nat.card F = 2) (hn : 2 ≤ n)
@@ -152,7 +153,7 @@ theorem sThreeSetting_frame (hK : Nat.card K = 2)
     simp only [hφdef, MonoidHom.comp_apply, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
   rw [hr, ← hφr]
   have h1 : φ.range ⊓ centralizer {φ x} ≤ ggRCSX φ.range (φ x) := by
-    rw [RCSTSp.range_inf_centralizer_of_injective hφ,
+    rw [ggRCQL_range_inf_centralizer hφ,
       RCSTSp.ggRCSX_eq_map_centralizer φ hφ hxC]
   have hRE : rootRadical Q P₁ P₂ ≤ σ.range := hσE ▸ rootRadical_le_elementaryGroup h₁₂
   have hL₁E : leviFix (elementaryGroup Q) P₁ P₂ ≤ σ.range :=
@@ -186,7 +187,7 @@ theorem sThreeSetting_frame (hK : Nat.card K = 2)
     have h := Φ_mono (σ := σ) φ
       (rootRadical_le_commutator_omFix h₁₂ h₁₃ h₂₃ hy₀W hx'W hy₀3 hx'3 hy₀x')
     rwa [Φ_commutator hσ φ (sup_le hRE hL₂E) (sup_le hRE hL₂E), Φ_sup hσ φ hRE hL₂E] at h
-  obtain ⟨e3⟩ := RCSPSL.nonempty_sl2_equiv_perm (F := K) hK
+  obtain ⟨e3⟩ := LocalAnalysis.RankThreeTheoremC.TenThreeThree.ParabComm.Lin.nonempty_mulEquiv_perm_three_of_card_two (K := K) hK
   have eS : ↥AG ≃* Equiv.Perm (Fin 3) := eA.trans e3
   have hdQL : Disjoint QG (AG ⊔ BG) := by
     have h := Φ_disjoint hσ φ hφ (disjoint_rootRadical_sup h₁₂)

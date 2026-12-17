@@ -4,6 +4,7 @@ public import CFSG.GH74.GLS.Stage1.Thm6.Prod.L145Cls
 public import CFSG.GH74.GLS.Stage1.Thm6.Prod.L145Cases
 public import CFSG.GH74.GLS.Stage1.Thm6.Prod.L145Back
 public import CFSG.GH74.GLS.Stage1.Thm6.Prod.M12L144
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -67,7 +68,7 @@ theorem psiG_mem_C (h : M12Data S a b y x) (g : DihedralGroup 4) :
     _ = x * nu a b y x (d8NF g) := by rw [hx]
 
 instance centralInv_centralizer (x : G) [hx : Fact (x * x = 1 ∧ x ≠ 1)] :
-    CentralInv (⟨x, mem_centralizer_self' x⟩ : ↥(centralizer ({x} : Set G))) where
+    CentralInv (⟨x, mem_centralizer_self x⟩ : ↥(centralizer ({x} : Set G))) where
   comm g := Subtype.ext ((Subgroup.mem_centralizer_singleton_iff).1 g.2)
   sq := Subtype.ext hx.out.1
   ne h := hx.out.2 (congrArg Subtype.val h)
@@ -101,7 +102,7 @@ theorem coe_sylowC (o : Out13 G x T V S a b y) :
 
 omit [Finite G] in
 theorem dihData_of_out13 (o : Out13 G x T V S a b y) [Fact (x * x = 1 ∧ x ≠ 1)] :
-    DihData (⟨x, mem_centralizer_self' x⟩ : ↥(centralizer ({x} : Set G))) (psiC o.data) (sylowC o) := by
+    DihData (⟨x, mem_centralizer_self x⟩ : ↥(centralizer ({x} : Set G))) (psiC o.data) (sylowC o) := by
   have h := o.data
   refine ⟨psiC_inj h, ?_, ?_⟩
   · rw [coe_sylowC]
@@ -116,7 +117,7 @@ theorem dihData_of_out13 (o : Out13 G x T V S a b y) [Fact (x * x = 1 ∧ x ≠ 
         rw [← nu_mul h, ← nu_mul h, nu_x h, ← hp]
         exact hcomm
       obtain ⟨δ, l, hδ⟩ := comm_x_even p hpx
-      have hg' : g = psiC h δ * (⟨x, mem_centralizer_self' x⟩ : ↥(centralizer ({x} : Set G))) ^ l.val := by
+      have hg' : g = psiC h δ * (⟨x, mem_centralizer_self x⟩ : ↥(centralizer ({x} : Set G))) ^ l.val := by
         apply Subtype.ext
         rw [hp, hδ, ← nu_mul h]
         simp [psiC_coe, nu]
@@ -125,7 +126,7 @@ theorem dihData_of_out13 (o : Out13 G x T V S a b y) [Fact (x * x = 1 ∧ x ≠ 
         (Subgroup.mem_sup_left (Subgroup.pow_mem _ (Subgroup.mem_zpowers _) _))
     · refine sup_le ?_ ?_
       · rw [Subgroup.zpowers_le]
-        exact (mem_T_iff o).2 ⟨x_mem h, mem_centralizer_self' x⟩
+        exact (mem_T_iff o).2 ⟨x_mem h, mem_centralizer_self x⟩
       · rintro _ ⟨δ, rfl⟩
         exact (mem_T_iff o).2 ⟨nu_mem h _, psiG_mem_C h δ⟩
   · rw [eq_bot_iff]
@@ -165,7 +166,7 @@ theorem exists_conj_psi (o : Out13 G x T V S a b y) {p : NF} (hp : pU p) (hp1 : 
   rw [← hn]; group
 
 theorem cfg_of_out13 (o : Out13 G x T V S a b y) [Fact (x * x = 1 ∧ x ≠ 1)] :
-    Cfg (⟨x, mem_centralizer_self' x⟩ : ↥(centralizer ({x} : Set G))) (psiC o.data) (sylowC o)
+    Cfg (⟨x, mem_centralizer_self x⟩ : ↥(centralizer ({x} : Set G))) (psiC o.data) (sylowC o)
       (fun u => IsConj x (u : G)) := by
   have h := o.data
   have hz : ((psiC h (r 2) : ↥(centralizer ({x} : Set G))) : G) = a ^ 2 * b ^ 2 := by
@@ -184,10 +185,10 @@ theorem cfg_of_out13 (o : Out13 G x T V S a b y) [Fact (x * x = 1 ∧ x ≠ 1)] 
     rw [hy]
     exact isConj_iff.2 ⟨g, hg.symm⟩
   · obtain ⟨g, hg⟩ := x_conj_yx o
-    show IsConj x ((psiC h (sr 0) * ⟨x, mem_centralizer_self' x⟩ : ↥(centralizer ({x} : Set G))) : G)
+    show IsConj x ((psiC h (sr 0) * ⟨x, mem_centralizer_self x⟩ : ↥(centralizer ({x} : Set G))) : G)
     rw [Subgroup.coe_mul, hy]
     exact isConj_iff.2 ⟨g, hg⟩
-  · show IsConj x ((psiC h (r 2) * ⟨x, mem_centralizer_self' x⟩ : ↥(centralizer ({x} : Set G))) : G)
+  · show IsConj x ((psiC h (r 2) * ⟨x, mem_centralizer_self x⟩ : ↥(centralizer ({x} : Set G))) : G)
     rw [Subgroup.coe_mul, psiC_coe, d8NF_r2]
     obtain ⟨q, hq⟩ := pXU_conj (2, 2, 0, 1) (by decide)
     refine isConj_iff.2 ⟨nu a b y x q, ?_⟩
@@ -319,7 +320,7 @@ theorem m12NonCentral_conj (hGW : GorensteinWalter.gorensteinWalterStatement.{0}
       _ = 1 := by rw [h]; group
   have hFu : Fact (g * x * g⁻¹ * (g * x * g⁻¹) = 1 ∧ g * x * g⁻¹ ≠ 1) := ⟨⟨hu2, hu1⟩⟩
   let θ := conjCentralizer g x
-  have hθx : θ ⟨x, mem_centralizer_self' x⟩ = ⟨g * x * g⁻¹, mem_centralizer_self' _⟩ :=
+  have hθx : θ ⟨x, mem_centralizer_self x⟩ = ⟨g * x * g⁻¹, mem_centralizer_self _⟩ :=
     Subtype.ext rfl
   have hcfg := Cfg.map (cfg_of_out13 o) θ hθx (P' := fun u' => IsConj (g * x * g⁻¹) (u' : G))
     (fun c => isConj_conj_iff g x c)

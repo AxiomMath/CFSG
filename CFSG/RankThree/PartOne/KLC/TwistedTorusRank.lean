@@ -7,6 +7,9 @@ public import CFSG.RankThree.PartOne.KE.CTStatement
 public import CFSG.RankThree.Chevalley.G2F4FiniteFieldFixedMatrices
 public import CFSG.LocalAnalysis.SectionRank.SQT
 public import CFSG.LocalAnalysis.SectionRank.PRank
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.RingTheory.Coprime.Basic
+import CFSG.Mathlib.Data.Int.ModEq
 
 public noncomputable section
 
@@ -73,25 +76,11 @@ theorem eigTuple_mul (ξ₁ ξ₂ η₁ η₂ : Lˣ) (U : Fin 2 → Fin τ.rank 
   simp only [eigTuple, Pi.mul_apply, mul_zpow]
   exact mul_mul_mul_comm _ _ _ _
 
-theorem prod_zpow_eq_zpow_sum' {G ι : Type*} [CommGroup G] (ξ : G) (s : Finset ι) (f : ι → ℤ) :
-    ∏ i ∈ s, ξ ^ f i = ξ ^ (∑ i ∈ s, f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => rw [Finset.prod_insert ha, Finset.sum_insert ha, ih, zpow_add]
-
 theorem rootChar_eigTuple (ξ₁ ξ₂ : Lˣ) (U : Fin 2 → Fin τ.rank → ℤ) (v : Fin τ.rank → ℤ) :
     rootChar (eigTuple ξ₁ ξ₂ U) v =
       ξ₁ ^ (∑ i, U 0 i * v i) * ξ₂ ^ (∑ i, U 1 i * v i) := by
   simp only [rootChar, eigTuple, mul_zpow, Finset.prod_mul_distrib, ← zpow_mul]
-  rw [prod_zpow_eq_zpow_sum', prod_zpow_eq_zpow_sum']
-
-omit [Field L] in
-theorem zpow_eq_zpow_of_modEq' {G : Type*} [Group G] {ξ : G} {m : ℕ} (hξ : ξ ^ m = 1) {x y : ℤ}
-    (h : x ≡ y [ZMOD m]) : ξ ^ x = ξ ^ y := by
-  obtain ⟨k, hk⟩ := (Int.modEq_iff_dvd.1 h)
-  have : y = x + m * k := by omega
-  rw [this, zpow_add, zpow_mul, zpow_natCast, hξ, one_zpow, mul_one]
+  rw [prodZpowSum, prodZpowSum]
 
 omit [Field L] in
 theorem zpow_minor_eq_one' {G : Type*} [CommGroup G] {x y : G} {p q p' q' : ℤ}
@@ -107,14 +96,6 @@ theorem zpow_minor_eq_one' {G : Type*} [CommGroup G] {x y : G} {p q p' q' : ℤ}
     exact this
   have h3 : x ^ (p * q') = x ^ (p' * q) := mul_right_cancel (h1.trans h2.symm)
   rw [zpow_sub, h3, mul_inv_cancel]
-
-omit [Field L] in
-theorem zpow_eq_one_of_coprime' {G : Type*} [Group G] {x : G} {m : ℕ} {δ : ℤ} (hx : x ^ m = 1)
-    (hδ : x ^ δ = 1) (hc : IsCoprime δ (m : ℤ)) : x = 1 := by
-  obtain ⟨u, v, huv⟩ := hc
-  have : x = x ^ (u * δ + v * (m : ℤ)) := by rw [huv, zpow_one]
-  rw [this, zpow_add, mul_comm u δ, zpow_mul, hδ, one_zpow, one_mul, mul_comm v, zpow_mul,
-    zpow_natCast, hx, one_zpow]
 
 theorem mem_twistedFixedTuples_of_simple {w : WeylGroup τ} {Fr : L →+* L}
     {a : Fin τ.rank → Lˣ}
@@ -132,7 +113,7 @@ theorem mem_twistedFixedTuples_of_simple {w : WeylGroup τ} {Fr : L →+* L}
   rw [hw, rootChar_sum]
   conv_rhs => rw [hv, rootChar_sum, map_prod]
   refine Finset.prod_congr rfl fun i _ => ?_
-  rw [rootChar_zsmul, rootChar_zsmul, h i, CTTorus.rootChar_single, map_zpow]
+  rw [HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, h i, CTTorus.rootChar_single, map_zpow]
 
 variable [IsAlgClosed L]
 
@@ -178,8 +159,8 @@ theorem exists_hom_twistedTorus_of_eigen {Fr : L →+* L} {q : ℕ} (hFr : ∀ c
       have : U 1 i * U 0 j - U 1 j * U 0 i = -(U 0 i * U 1 j - U 0 j * U 1 i) := by ring
       rw [this, zpow_neg, inv_eq_one] at h2
       exact h2
-    have e1 := zpow_eq_one_of_coprime' hm1 h1 hdet
-    have e2 := zpow_eq_one_of_coprime' hm2' h2' hdet
+    have e1 := zpow_eq_one_of_coprime hm1 h1 hdet
+    have e2 := zpow_eq_one_of_coprime hm2' h2' hdet
     exact Prod.ext (Subtype.ext e1) (Subtype.ext e2)
   · rintro _ ⟨z, rfl⟩
     rw [hφ]
@@ -191,12 +172,12 @@ theorem exists_hom_twistedTorus_of_eigen {Fr : L →+* L} {q : ℕ} (hFr : ∀ c
       Units.ext (by rw [Units.coe_map, Units.val_pow_eq_pow_val]; exact hFr _)
     rw [hFru, mul_pow, ← zpow_natCast, ← zpow_natCast, ← zpow_mul, ← zpow_mul]
     congr 1
-    · refine zpow_eq_zpow_of_modEq' hm1 ?_
+    · refine zpow_eq_zpow_of_modEq hm1 ?_
       have h0 := hfix 0 k
       simp only [hW] at *
       rw [mul_comm]
       exact h0
-    · refine zpow_eq_zpow_of_modEq' hm2' ?_
+    · refine zpow_eq_zpow_of_modEq hm2' ?_
       have h1 := hfix 1 k
       simp only [hW] at *
       rw [mul_comm]

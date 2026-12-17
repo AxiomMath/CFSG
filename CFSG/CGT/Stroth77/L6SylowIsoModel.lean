@@ -2,6 +2,8 @@ module
 
 public import CFSG.CGT.Foote81L6.Bridge.TModel
 public import CFSG.CGT.Stroth77.L6SylowIsoPres
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -155,12 +157,6 @@ section Relations
 
 variable (m : ℕ)
 
-theorem four_mul_two_pow : (4 : ZMod (2 ^ (m + 2))) * 2 ^ m = 0 := by
-  have h : (4 : ZMod (2 ^ (m + 2))) * 2 ^ m = ((2 ^ (m + 2) : ℕ) : ZMod (2 ^ (m + 2))) := by
-    push_cast
-    ring
-  rw [h, ZMod.natCast_self]
-
 theorem two_mul_two_pow_sq (hm : 1 ≤ m) : (2 : ZMod (2 ^ (m + 2))) * (2 ^ m) ^ 2 = 0 := by
   obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
   have h : (2 : ZMod (2 ^ (k + 1 + 2))) * (2 ^ (k + 1)) ^ 2 =
@@ -271,10 +267,10 @@ theorem rel_modC (hm : 1 ≤ m) : ∀ q ∈ eqns201 m (yc (m + 2)) (ya (m + 2)) 
     ext <;> simp [yf, PHat.c, SD.z, hq, hh, tw, hθ] <;> zring
   · left
     rw [yc, ya, yb, tor_mul, tor_mul, tor_pow]
-    ext <;> simp [yf, yuv, tor, hq, tw, hθ, PHat.one_add_one_zmod_two] <;> zring
+    ext <;> simp [yf, yuv, tor, hq, tw, hθ, CFSG.one_add_one_zmod_two] <;> zring
   · left
     rw [ya, tor_inv, tor_pow]
-    ext <;> simp [yf, yt, tor, hq, tw, hθ, PHat.one_add_one_zmod_two] <;> zring
+    ext <;> simp [yf, yt, tor, hq, tw, hθ, CFSG.one_add_one_zmod_two] <;> zring
   · left
     ext <;> simp [yf, yu]
 

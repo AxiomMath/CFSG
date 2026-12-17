@@ -36,7 +36,7 @@ theorem mbar_card_ne_six
     rw [h6]
     norm_num
   have hle : CFSG.Open.pRank 3 (Mbar D.M V₀ V hV) ≤ 1 :=
-    CFSG.LocalAnalysis.RankThreeUC.S15.pRank_le_one_of_not_sq_dvd
+    RankThreeUC.S15.pRank_centre_barO2_normalClosure_le_one_aux_rank
       (Y := MulAut (Vtil V₀ V hV)) Nat.prime_three hnot9
   omega
 
@@ -76,7 +76,7 @@ theorem cyclic_three_rank_six_s1_irreducible
   let J : Subgroup (MulAut W) := C.map A.subtype
   have hC : C.Normal ∧ Odd (Nat.card C) ∧ C.index = 2 := by
     simpa [A, C, Lb] using cyclic_three_rank_six_s1_centralizer D hc hm hs hcyc hrk
-  have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have htop : wTil V₀ V hV L = ⊤ := wTil_eq_top_of_case163_2 hc hs
   have hrk' : rk ↥(⊤ : Subgroup (Vtil V₀ V hV)) = 6 := by
     rw [← htop]
@@ -240,7 +240,7 @@ theorem exists_cyclic_three_rank_six_s1_irreducible
   classical
   obtain ⟨z, e, -, hzmem, hzord, hgen, he, -, -, -⟩ :=
     exists_cyclic_three_rank_six_s1_coordinate_action D hc hs hcyc hrk
-  have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_Infra_vtil_sq_eq_one V₀ V hV
+  have hW : ∀ w : Vtil V₀ V hV, w ^ 2 = 1 := s15_LP_vtil_sq_eq_one V₀ V hV
   have hAN : Mbar D.M V₀ V hV ≤
       Subgroup.normalizer (Subgroup.zpowers z : Set (MulAut (Vtil V₀ V hV))) := by
     intro g hg

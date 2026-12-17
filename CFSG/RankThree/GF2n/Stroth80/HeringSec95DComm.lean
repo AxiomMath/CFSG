@@ -63,12 +63,12 @@ theorem centre_le_conj_N1_95 (cfg : Cfg95 hc n t Z0) (hz : ZPair95 hc t Z0 z) :
   intro c hc0
   have hzi : z⁻¹ ∈ M := M.inv_mem hz.mem
   have hzLi : conjSubgroup z⁻¹ (LB M Q B) = LB M Q B := by
-    rw [conjSubgroup_eq_self_iff]
+    rw [LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
     exact (Subgroup.normalizer ((LB M Q B : Subgroup G) : Set G)).inv_mem
-      (conjSubgroup_eq_self_iff.mp hz.normL)
+      (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hz.normL)
   have hcL : c ∈ LB M Q B := (Subgroup.mem_inf.mp (cfg.centre.1 hc0)).1
   have h1 : z⁻¹ * c * z⁻¹⁻¹ ∈ LB M Q B := by
-    have := conj_mem95 z⁻¹ hcL
+    have := Tim78.mul_mul_inv_mem_conjSubgroup z⁻¹ hcL
     rwa [hzLi] at this
   have h2 : z⁻¹ * c * z⁻¹⁻¹ ∈ hc.CN t := cfg.hbad c hc0 z⁻¹ hzi h1
   rw [mem_conjSubgroup]

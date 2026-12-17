@@ -194,7 +194,7 @@ theorem s13_six_le_rk_of_stable (hW : ∀ w : W, w * w = 1) {P : Subgroup (MulAu
       have hfixj : fixV (Dj j : Subgroup (MulAut W)) =
           (fixV (Dj 0 : Subgroup (MulAut W))).map g.toMonoidHom := by
         rw [hgmap, ← hDj0]
-        exact CFSG.Quasithin.Asc81c.fixV_map_conj (Dj 0 : Subgroup (MulAut W)) g
+        exact Quasithin.fixV_map_conj_eq (Dj 0 : Subgroup (MulAut W)) g
       rw [hfixj, Subgroup.map_inf _ _ _ g.injective, hJmap]
     have hcard := Subgroup.card_map_of_injective (K := F 0) (f := g.toMonoidHom) g.injective
     rw [hGmap] at hcard
@@ -225,7 +225,7 @@ theorem s13_six_le_rk_of_stable (hW : ∀ w : W, w * w = 1) {P : Subgroup (MulAu
     exact stableUnder_inf hJstabZs hfixXstab
   have hF0fix : F 0 ⊓ fixV Zs = ⊥ := by
     change (J ⊓ fixV (Dj 0 : Subgroup (MulAut W))) ⊓ fixV Zs = ⊥
-    rw [hDj0, inf_assoc, ← w16g_fixV_sup X Zs]
+    rw [hDj0, inf_assoc, ← RankThree.S4Free.Stell.fixV_sup_eq_inf X Zs]
     rw [show X ⊔ Zs = E by rw [hE]; exact sup_comm X Zs]
     exact hJfixE
   have hF0free : ∀ u ∈ F 0, z u = u → u = 1 := by
@@ -271,7 +271,7 @@ theorem s13_W6_irreducible (hW : ∀ w : W, w * w = 1) {P : Subgroup (MulAut W)}
     rw [Nat.card_zpowers, hz3]
     norm_num
   have hinf : fixV (Subgroup.zpowers z) ⊓ commSub ⊤ (Subgroup.zpowers z) = ⊥ :=
-    CFSG.Quasithin.Asc81c.fixV_inf_commSub_eq_bot' hW2 hodd
+    EmptyFaithfulMultiple.L15412.fixV_inf_commSub_eq_bot hW2 hodd
   unfold IsIrrOn
   refine ⟨?_, ?_, ?_, ?_⟩
   · rw [bot_lt_iff_ne_bot]

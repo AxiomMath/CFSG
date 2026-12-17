@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.GammaFamiliesBasic
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UPrimeExcL34
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallConfig
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -14,29 +15,6 @@ open CFSG.RankThreeCoreUniqueness.Helpers
 variable {G : Type} [Group G] [Finite G]
 
 namespace L34FF
-
-omit [Finite G] in
-theorem le_normalizer_centralizer_of_normalizes {A B : Subgroup G}
-    (h : A ≤ Subgroup.normalizer (B : Set G)) :
-    A ≤ Subgroup.normalizer (Subgroup.centralizer (B : Set G) : Set G) := by
-  have key : ∀ x ∈ Subgroup.normalizer (B : Set G), ∀ c ∈ Subgroup.centralizer (B : Set G),
-      x * c * x⁻¹ ∈ Subgroup.centralizer (B : Set G) := by
-    intro x hx c hc
-    rw [Subgroup.mem_centralizer_iff]
-    intro b hb
-    have hb' : x⁻¹ * b * x⁻¹⁻¹ ∈ B :=
-      (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (B : Set G)).inv_mem hx) b).mp hb
-    have h1 := Subgroup.mem_centralizer_iff.mp hc _ hb'
-    simp only [inv_inv] at h1
-    calc b * (x * c * x⁻¹) = x * ((x⁻¹ * b * x) * c) * x⁻¹ := by group
-      _ = x * (c * (x⁻¹ * b * x)) * x⁻¹ := by rw [h1]
-      _ = x * c * x⁻¹ * b := by group
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  refine ⟨key x (h hx) c, fun hc => ?_⟩
-  have := key x⁻¹ ((Subgroup.normalizer (B : Set G)).inv_mem (h hx)) _ hc
-  simpa [mul_assoc] using this
 
 omit [Finite G] in
 theorem nclIn_le_of_le_normalizer {X Z Ω : Subgroup G} (hZ : Z ≤ Ω)
@@ -53,25 +31,13 @@ theorem le_centralizer_nclIn {X Z D : Subgroup G} (hXD : X ≤ Subgroup.normaliz
     D ≤ Subgroup.centralizer (nclIn X Z : Set G) := by
   rw [Subgroup.le_centralizer_iff]
   have : ((Subgroup.centralizer (D : Set G)).subgroupOf X).Normal :=
-    Subgroup.normal_subgroupOf_of_le_normalizer (le_normalizer_centralizer_of_normalizes hXD)
+    Subgroup.normal_subgroupOf_of_le_normalizer (le_normalizer_centralizer_of_le_normalizer hXD)
   have hle : Subgroup.normalClosure ((Z.subgroupOf X : Subgroup X) : Set X) ≤
       (Subgroup.centralizer (D : Set G)).subgroupOf X :=
     Subgroup.normalClosure_le_normal fun y hy =>
       Subgroup.le_centralizer_iff.mp hDZ (Subgroup.mem_subgroupOf.mp hy)
   rintro _ ⟨x, hx, rfl⟩
   exact hle hx
-
-omit [Finite G] in
-theorem le_normalizer_inf_of_normalizes_both {S A B : Subgroup G}
-    (hA : S ≤ Subgroup.normalizer (A : Set G))
-    (hB : S ≤ Subgroup.normalizer (B : Set G)) :
-    S ≤ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  intro h hh
-  have h1 := hA hh
-  have h2 := hB hh
-  rw [Subgroup.mem_normalizer_iff] at h1 h2 ⊢
-  intro x
-  exact ⟨fun hx => ⟨(h1 x).mp hx.1, (h2 x).mp hx.2⟩, fun hx => ⟨(h1 x).mpr hx.1, (h2 x).mpr hx.2⟩⟩
 
 omit [Finite G] in
 theorem eq_one_of_pow_three_pow_of_pow_two_pow {M' : Type*} [Monoid M'] {x : M'} {a b : ℕ}
@@ -110,16 +76,6 @@ theorem D1OneSmallData.omegaOneCenterOf_le_twoCore (hd : D1OneSmallData 3 P M H 
   have hxS : x ∈ pCoreOf 2 H :=
     hd.cfg.glob.charTwo H hd.cfg.ext.maxTwoLocal_H.1 ⟨hVH hxV, hxCS⟩
   exact Subgroup.subset_closure ⟨⟨hxS, hxCS⟩, hx2⟩
-
-omit [Finite G] in
-theorem L34FF.le_normalizer_omegaOneCenterOf_pCoreOf_two (H : Subgroup G) :
-    H ≤ Subgroup.normalizer (omegaOneCenterOf (pCoreOf 2 H) : Set G) := by
-  have : ((omegaOneCenterOf (pCoreOf 2 H)).subgroupOf (pCoreOf 2 H)).Characteristic :=
-    Setup.characteristic_omegaOneCenterOf _
-  have h := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
-    ((omegaOneCenterOf (pCoreOf 2 H)).subgroupOf (pCoreOf 2 H))
-  rw [Subgroup.map_subgroupOf_eq_of_le (Setup.omegaOneCenterOf_le _)] at h
-  exact (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 H).trans h
 
 theorem L34FF.eq_one_of_mk_eq_mul (hcenter : Subgroup.center K = ⊥) (hle : R ≤ H ⊓ M)
     (hrbar : (Rbar : Subgroup (H ⧸ primeComplementCore (G := H) 3)) =

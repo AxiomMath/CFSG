@@ -282,7 +282,7 @@ theorem sec7_om4_setup (h34 : Stroth34Statement) (hRoot : Stroth310RootStatement
     · intro h
       obtain ⟨x, hx, hxQ, hxe⟩ := M₀.mem_img.mp h
       obtain ⟨y, hy, z, hz, rfl⟩ :=
-        exists_mul_of_mem_sup (B := Vt M (LB M Q B) B Z t ⊓ QB B) (Z' := Z)
+        LocalAnalysis.RankThreeTheoremC.u3l42_decomp (B := Vt M (LB M Q B) B Z t ⊓ QB B) (C := Z)
         (fun b hb z hz => by
           have := hc.conj_Z_of_mem_Q (hVQ hb.1) hz
           calc b * z = (b * z * b⁻¹) * b := by group

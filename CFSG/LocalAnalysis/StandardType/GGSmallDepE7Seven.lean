@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGCartanReflLift
 public import CFSG.Mathlib.LinearAlgebra.Matrix.GramDetModP
 public import CFSG.Mathlib.LinearAlgebra.Matrix.SignedPathDet
 public import TauCeti.LinearAlgebra.RootSystem.FiniteType.Dynkin
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -36,7 +37,7 @@ theorem ggE7Seven_linearIndependent_of_pair {V : Type} [AddCommGroup V] [Module 
     norm_num
   have hM : ((CartanMatrix.E 7).map (fun x : ℤ => (x : ZMod 7))).det ≠ 0 := by
     rw [hdet]
-    exact zmod_two_ne_zero (p := 7) (by norm_num)
+    exact two_ne_zero_of_ne_two (p := 7) (by norm_num)
   have hg0 : g = 0 := Matrix.eq_zero_of_mulVec_eq_zero hM hmat
   intro i
   simpa using congrFun hg0 i

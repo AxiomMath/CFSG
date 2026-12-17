@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4Conj
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4NotConj
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec4L45Aux
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -18,13 +19,13 @@ theorem sec4_conj_data [Finite G] (h36 : Asc82Lemma36) (h42 : Asc82Lemma42) {t :
     orderOf s = 2 ∧ s ∈ normalizer (L : Set G) ∧ s ∉ centralizer (L : Set G) := by
   obtain ⟨h, rfl⟩ := hs
   refine ⟨?_, sec4_mem_normalizer h36 hctx.toSec3SettingLB (h⁻¹ * t * h) hsc, ?_⟩
-  · rw [orderOf_conjugate_eq, hctx.involution]
+  · rw [GF2Type.CenterFour.orderOf_conj_eq', hctx.involution]
   · intro hscL
     have hcomm : (h⁻¹ * t * h) * t = t * (h⁻¹ * t * h) :=
       (Subgroup.mem_centralizer_iff.mp hsc t (Set.mem_singleton t)).symm
     have hs2 : (h⁻¹ * t * h) * (h⁻¹ * t * h) = 1 := by
       have h1 : orderOf (h⁻¹ * t * h) = 2 := by
-        rw [orderOf_conjugate_eq, hctx.involution]
+        rw [GF2Type.CenterFour.orderOf_conj_eq', hctx.involution]
       have h2 := pow_orderOf_eq_one (h⁻¹ * t * h)
       rwa [h1, pow_two] at h2
     have htC : t ∈ centralizer (L : Set G) := sec4_t_mem_centralizer hctx.toSec3Setting
@@ -34,7 +35,7 @@ theorem sec4_conj_data [Finite G] (h36 : Asc82Lemma36) (h42 : Asc82Lemma42) {t :
       hs2 hctx.involution hcomm
     rcases hcase with h1 | h1
     · have h' : orderOf (h⁻¹ * t * h) = 1 := by rw [h1, orderOf_one]
-      rw [orderOf_conjugate_eq, hctx.involution] at h'
+      rw [GF2Type.CenterFour.orderOf_conj_eq', hctx.involution] at h'
       exact absurd h' (by decide)
     · exact hst h1
 
@@ -57,7 +58,7 @@ theorem sec4_case_i4 [Finite G] (h43 : Asc82Lemma43) (hf43c : Asc82Fact43Class) 
     sec4_t_mem_centralizer (hctx.conjugate h).toSec3Setting
   have hs2 : (h⁻¹ * t * h) * (h⁻¹ * t * h) = 1 := by
     have h1 : orderOf (h⁻¹ * t * h) = 2 := by
-      rw [orderOf_conjugate_eq, hctx.involution]
+      rw [GF2Type.CenterFour.orderOf_conj_eq', hctx.involution]
     have h2 := pow_orderOf_eq_one (h⁻¹ * t * h)
     rwa [h1, pow_two] at h2
   rcases h43res with ⟨l', hl', hl'eq⟩ | ⟨l', hl', hl'eq⟩

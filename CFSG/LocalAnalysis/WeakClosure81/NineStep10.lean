@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.NineLemmaD
 public import CFSG.LocalAnalysis.WeakClosure81.SevenOne
 public import CFSG.Quasithin.Background.E3Weak
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -172,7 +173,7 @@ theorem mem_omegaSet_of_commutator_cClos_ne_bot (hV : Hyp7 V) (hA : IsGConj V A)
   have hzcentW : z ∈ Subgroup.centralizer (W : Set G) := hCW hzC
   have hzcenter : z ∈ centerOf W := ⟨hzW, hzcentW⟩
   have hz2 : z ^ 2 = 1 :=
-    (isElemAbelian_conjSubgroup' (V := V) hV.1 g).2 z (by rw [← hg]; exact hzA)
+    (Quasithin.conjSubgroup_isElemAbelian (E := V) hV.1 g).2 z (by rw [← hg]; exact hzA)
   have hzE : z ∈ nineE V K := by
     show z ∈ omegaOneOf (centerOf W)
     exact Subgroup.subset_closure ⟨hzcenter, hz2⟩

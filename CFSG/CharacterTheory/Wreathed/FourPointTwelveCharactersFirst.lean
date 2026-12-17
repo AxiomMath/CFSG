@@ -2,19 +2,13 @@ module
 
 public import CFSG.CharacterTheory.Wreathed.FourPointTwelveCharactersData
 public import CFSG.CharacterTheory.Wreathed.FourPointThreePairsSupport
+import CFSG.Mathlib.Data.Int.Init
 
 public section
 
 open scoped BigOperators Classical
 
 namespace CFSG.Wreathed.FourPointTwelveCharacters
-
-theorem sign_mul {a b : ℤ} (ha : a = 1 ∨ a = -1) (hb : b = 1 ∨ b = -1) :
-    a * b = 1 ∨ a * b = -1 := by
-  rcases ha with rfl | rfl <;> rcases hb with rfl | rfl <;> norm_num
-
-theorem sign_mul_self {a : ℤ} (ha : a = 1 ∨ a = -1) : a * a = 1 := by
-  rcases ha with rfl | rfl <;> norm_num
 
 theorem eq_of_mul_eq_one {a b : ℤ} (hb : b = 1 ∨ b = -1) (h : a * b = 1) : a = b := by
   rcases hb with rfl | rfl <;> linarith
@@ -29,10 +23,10 @@ theorem gamma_aux {cβ cx cy lβ lx ly δ ε d₀ dβ dx dy dγ : ℤ}
     (h1 : 1 * -1 + cβ * lβ + cx * lx + cy * ly + 2 * δ * (2 * ε) = 0)
     (h2 : 1 * d₀ + cβ * dβ + cx * dx + cy * dy + 2 * δ * dγ = 0)
     (h3 : -1 * d₀ + lβ * dβ + lx * dx + ly * dy + 2 * ε * dγ = 0) (hdγ : 1 ≤ dγ) : False := by
-  have pβ := sign_mul hcβ hlβ
-  have px := sign_mul hcx hlx
-  have py := sign_mul hcy hly
-  have pw := sign_mul hδ hε
+  have pβ := sign_mul_sign hcβ hlβ
+  have px := sign_mul_sign hcx hlx
+  have py := sign_mul_sign hcy hly
+  have pw := sign_mul_sign hδ hε
   have h1' : -1 + cβ * lβ + cx * lx + cy * ly + 4 * (δ * ε) = 0 := by linarith
   have key : cβ * lβ = -1 ∧ cx * lx = -1 ∧ cy * ly = -1 ∧ δ * ε = 1 := by
     rcases pβ with e | e <;> rcases px with e' | e' <;> rcases py with e'' | e'' <;>

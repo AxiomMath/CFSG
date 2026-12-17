@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGLevTwoS2dAuxRank
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -45,7 +46,7 @@ theorem levTwoS2d_sigma_root_zero {p : ℕ} [Fact p.Prime] (n : ℕ) (hn : 4 ≤
       rcases levTwoS2d_sigma_pm n hn c c₀ v with hv | hv <;>
       rcases hsu with rfl | rfl <;> rcases htv with rfl | rfl <;>
       rw [hm, hu, hv] <;> norm_num
-  have hm_zero : m = 0 := levTwoS2d_intCast_eq_zero_of_abs_two hp2 hm_abs hm_zmod
+  have hm_zero : m = 0 := levTwoS2b_intCast_eq_zero_of_abs_two hp2 hm_abs hm_zmod
   have : (m : ℚ) = 0 := by rw [hm_zero]; norm_num
   rw [hm] at this
   push_cast at this

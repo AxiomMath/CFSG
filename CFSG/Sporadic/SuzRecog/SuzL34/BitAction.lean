@@ -179,11 +179,6 @@ theorem l1Elt_two_pow (k : ℕ) (hk : k < 4) :
     hbit 2 (by norm_num), hbit 3 (by norm_num)]
   interval_cases k <;> simp
 
-private theorem l1_elem_abelian (hF1 : F1Prop) :
-    CFSG.Open.IsElemAbelian 2 (decSubgroup l1Decs) := by
-  unfold F1Prop at hF1
-  exact hF1.2.2.2.2.1
-
 theorem l1Decs_closure :
     decSubgroup l1Decs =
       Subgroup.closure ({l1BasisPerm 0, l1BasisPerm 1, l1BasisPerm 2, l1BasisPerm 3} :
@@ -197,7 +192,7 @@ open scoped IsMulCommutative
 
 theorem l1Elt_xor (hF1 : F1Prop) (i j : Fin 16) :
     l1Elt (xor16 i j) = l1Elt i * l1Elt j := by
-  have hEA := l1_elem_abelian hF1
+  have hEA := SuzL34.LocalData.l1_elemAbelian hF1
   have : IsMulCommutative ↥(decSubgroup l1Decs) := hEA.1
   let b : ℕ → ↥(decSubgroup l1Decs) := fun k =>
     if hk : k < 4 then ⟨l1BasisPerm k, l1BasisPerm_mem hk⟩ else 1

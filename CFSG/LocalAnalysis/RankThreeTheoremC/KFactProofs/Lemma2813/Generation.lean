@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Lemma2813.Transv
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -29,13 +30,13 @@ theorem gen_Spt_add_le_std :
   intro g hg
   obtain ⟨h, hh, rfl⟩ := mem_Spt_iff.1 hg
   have hA : tvGL ![1, 0, 0] ![0, 1, 0] (by decide +kernel) ∈ Spt ![1, 0, 0] ⊔ Spt ![0, 1, 0] :=
-    mem_sup_left (tv_tvGL_mem_Spt _ _ _)
+    Subgroup.mem_sup_left (tv_tvGL_mem_Spt _ _ _)
   have hB : tvGL ![0, 1, 0] ![1, 0, 0] (by decide +kernel) ∈ Spt ![1, 0, 0] ⊔ Spt ![0, 1, 0] :=
-    mem_sup_right (tv_tvGL_mem_Spt _ _ _)
+    Subgroup.mem_sup_right (tv_tvGL_mem_Spt _ _ _)
   have hC : tvGL ![1, 0, 0] ![0, 0, 1] (by decide +kernel) ∈ Spt ![1, 0, 0] ⊔ Spt ![0, 1, 0] :=
-    mem_sup_left (tv_tvGL_mem_Spt _ _ _)
+    Subgroup.mem_sup_left (tv_tvGL_mem_Spt _ _ _)
   have hD : tvGL ![0, 1, 0] ![0, 0, 1] (by decide +kernel) ∈ Spt ![1, 0, 0] ⊔ Spt ![0, 1, 0] :=
-    mem_sup_right (tv_tvGL_mem_Spt _ _ _)
+    Subgroup.mem_sup_right (tv_tvGL_mem_Spt _ _ _)
   have hswap : tvGL (![1, 0, 0] + ![0, 1, 0]) ![1, 1, 0] (by decide +kernel) ∈
       Spt ![1, 0, 0] ⊔ Spt ![0, 1, 0] := by
     have : tvGL (![1, 0, 0] + ![0, 1, 0]) ![1, 1, 0] (by decide +kernel) =
@@ -107,7 +108,7 @@ theorem gen_join_top : Spt ![1, 0, 0] ⊔ Spt ![0, 1, 0] ⊔ Spt ![0, 0, 1] = �
   have htv : ∀ (i j : Fin 3) (hij : i ≠ j) (a : ZMod 2),
       Matrix.SpecialLinearGroup.toGL (Matrix.SpecialLinearGroup.transvection hij a) ∈ H := by
     intro i j hij a
-    rcases tv_zmod_two a with rfl | rfl
+    rcases zmod2_cases a with rfl | rfl
     · rw [Matrix.SpecialLinearGroup.transvection_coeff_zero, map_one]
       exact one_mem _
     · have hu := gen_single_perp i j hij
@@ -125,7 +126,7 @@ theorem gen_join_top : Spt ![1, 0, 0] ⊔ Spt ![0, 1, 0] ⊔ Spt ![0, 0, 1] = �
     refine Matrix.SpecialLinearGroup.diagonal_transvection_induction'
       (fun M => Matrix.SpecialLinearGroup.toGL M ∈ H) M ?_ htv ?_
     · intro i j hij c hc
-      rcases tv_zmod_two c with h0 | h1
+      rcases zmod2_cases c with h0 | h1
       · exact absurd h0 hc
       · subst h1
         have : Matrix.SpecialLinearGroup.diag2n hij (1 : ZMod 2) hc = 1 := by
@@ -143,7 +144,7 @@ theorem gen_join_top : Spt ![1, 0, 0] ⊔ Spt ![0, 1, 0] ⊔ Spt ![0, 0, 1] = �
   have hdet : (g : Matrix (Fin 3) (Fin 3) (ZMod 2)).det = 1 := by
     have hu : IsUnit (g : Matrix (Fin 3) (Fin 3) (ZMod 2)).det :=
       (Matrix.isUnit_iff_isUnit_det _).1 g.isUnit
-    rcases tv_zmod_two ((g : Matrix (Fin 3) (Fin 3) (ZMod 2)).det) with h | h
+    rcases zmod2_cases ((g : Matrix (Fin 3) (Fin 3) (ZMod 2)).det) with h | h
     · rw [h] at hu
       exact absurd hu not_isUnit_zero
     · exact h

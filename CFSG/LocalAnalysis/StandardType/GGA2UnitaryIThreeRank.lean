@@ -25,8 +25,8 @@ public import CFSG.RankThree.PartTwo.Sec4.Item47
 public import CFSG.RankThree.PartTwo.Sec4.LThreePiItem411
 public import CFSG.RankThree.PartTwo.Sec4.StatementsGraphField
 public import CFSG.RankThree.PartTwo.Sec8.Statements
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.StronglyEmbedded.ParityCriterion
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -43,18 +43,6 @@ open CFSG.RankThree.PartOne.KCUnitaryModel
   fun R _ I _ => ∀ B : Subgroup (MulAut R), IsElemAbelian 3 B → (∀ x ∈ B, x ∈ I) →
     Nat.card B ≤ b
 
-private theorem ggI1_congr_apply {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (f : MulAut X) (y : Y) : (MulAut.congr e f) y = e (f (e.symm y)) := rfl
-
-private theorem ggI1_congr_symm_symm {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (f : MulAut X) : MulAut.congr e.symm (MulAut.congr e f) = f := by
-  refine MulEquiv.ext fun x => ?_
-  have h1 : (MulAut.congr e.symm (MulAut.congr e f)) x =
-      e.symm ((MulAut.congr e f) (e x)) := by
-    simp
-  rw [h1, ggI1_congr_apply e f (e x), MulEquiv.symm_apply_apply e x]
-  exact MulEquiv.symm_apply_apply e (f x)
-
 private theorem ggI1_key {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 2 ≤ n)
     (hK : Nat.card K = (2 ^ n) ^ 2) :
     GGRawIThreeRankLe 9
@@ -63,7 +51,7 @@ private theorem ggI1_key {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 2 ≤ n
         (LargeEvenGUSet (Fin 3) K (2 ^ n)))
       (LargeEvenMatFieldImage (LargeEvenProjMk (LargeEvenSUGroup (Fin 3) K (2 ^ n)))) := by
   have hn1 : 1 ≤ n := by omega
-  have h : UnitaryFieldData 2 n K := unitaryFieldData_of_card hn1 hK
+  have h : UnitaryFieldData 2 n K := SeitzReduction.TwistedE6Pilot.unitaryFieldData_twistedE6Field hn1 hK
   have hK' : Nat.card K = 2 ^ (2 * n) := by rw [hK, ← pow_mul, mul_comm]
   have h3 : (3 : K) ≠ 0 :=
     CFSG.RankThree.PartTwo.Sec4.three_ne_zero_of_card Nat.prime_two (by norm_num) hK'
@@ -73,7 +61,7 @@ private theorem ggI1_key {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 2 ≤ n
   have hcard : Nat.card B' = Nat.card B :=
     Subgroup.card_map_of_injective (K := B) (MulAut.congr e.symm).injective
   have hB' : IsElemAbelian 3 B' :=
-    CFSG.RankThree.PartTwo.Sec4.isElemAbelian_map (MulAut.congr e.symm).toMonoidHom hB
+    LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map (MulAut.congr e.symm).toMonoidHom hB
   have hB'N : B' ≤ (psuConj h).range := by
     rintro _ ⟨x, hx, rfl⟩
     obtain ⟨M, hM, hgraph⟩ := hBI x hx
@@ -85,7 +73,7 @@ private theorem ggI1_key {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 2 ≤ n
     have hxeq : MulAut.congr e
         (psuConj h ⟨Matrix.GeneralLinearGroup.scalar (Fin 3) u * M, hA⟩) = x := by
       refine MulEquiv.ext fun z => QuotientGroup.induction_on z fun g => ?_
-      rw [ggI1_congr_apply]
+      rw [congr_apply']
       have hes : e.symm (QuotientGroup.mk g :
             CFSG.Open.StatedProj (CFSG.Open.StatedSU 3 (2 ^ n) K)) = (g : unitaryPSU h 3) := by
         have h1 : (QuotientGroup.mk g :
@@ -123,7 +111,7 @@ private theorem ggI1_key {K : Type} [Field K] [Finite K] {n : ℕ} (hn : 2 ≤ n
     refine ⟨⟨Matrix.GeneralLinearGroup.scalar (Fin 3) u * M, hA⟩, ?_⟩
     symm
     rw [← hxeq]
-    exact ggI1_congr_symm_symm e (psuConj h ⟨Matrix.GeneralLinearGroup.scalar (Fin 3) u * M, hA⟩)
+    exact congr_symm_congr e (psuConj h ⟨Matrix.GeneralLinearGroup.scalar (Fin 3) u * M, hA⟩)
   have hfin := CFSG.RankThree.PartTwo.Sec21.Item223CensusProof.card_le_nine_of_le_psuConj_range
     h3 B' hB' hB'N
   omega

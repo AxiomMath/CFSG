@@ -17,6 +17,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec4C8L2p
 public import CFSG.Quasithin.Background.VolII31Holds
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec4Wired
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec2Lem9
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Ch1.InnerCoverTop
 
 public section
 

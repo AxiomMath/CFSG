@@ -18,7 +18,4 @@ theorem card_class :
       22275 :=
   Certificates.certificate2245.1
 
-theorem total : countPair bs 5 wA conds blocks = 2177280 :=
-  Certificates.certificate2245.2
-
 end CFSG.Sporadic.Schreier.PairMcL

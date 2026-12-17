@@ -4,6 +4,12 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.S5Props
 public import CFSG.GroupTheory.LocalCores.Layer
 public import CFSG.GroupTheory.Fitting.CharacteristicP
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.FoursInputs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -47,14 +53,6 @@ theorem aut_inv_of_fixed_point_free (φ : MulAut X) (N : Subgroup X) [Finite N]
   have hx' : (x : X)⁻¹ * φ x = n := congrArg Subtype.val hx
   rw [← hx', map_mul, map_inv, hφφ]
   group
-
-theorem commute_of_aut_inv {φ : MulAut X} {N : Subgroup X}
-    (h : ∀ n ∈ N, φ n = n⁻¹) : ∀ a ∈ N, ∀ b ∈ N, a * b = b * a := by
-  intro a ha b hb
-  have h1 := h _ (N.mul_mem ha hb)
-  rw [map_mul, h a ha, h b hb, mul_inv_rev] at h1
-  have := congrArg (·⁻¹) h1
-  simpa using this.symm
 
 theorem inf_eq_bot_or_le_of_simple (A N : Subgroup X) (hA : IsSimpleGroup A)
     (hN : ∀ a ∈ A, ∀ n ∈ N, a * n * a⁻¹ ∈ N) : N ⊓ A = ⊥ ∨ A ≤ N := by
@@ -238,14 +236,6 @@ end Generic
 
 section Alt5
 
-theorem a5_isSimpleGroup : IsSimpleGroup (alternatingGroup (Fin 5)) :=
-  alternatingGroup.isSimpleGroup (by simp)
-
-theorem a5_nonabelian : ∃ a b : alternatingGroup (Fin 5), a * b ≠ b * a := by decide +kernel
-
-theorem a5_card : Nat.card (alternatingGroup (Fin 5)) = 60 := by
-  rw [Nat.card_eq_fintype_card]; decide +kernel
-
 theorem a5_involution_centralizer_sq :
     ∀ κ : alternatingGroup (Fin 5), κ ≠ 1 → κ * κ = 1 →
       ∀ a : alternatingGroup (Fin 5), a * κ = κ * a → a * a = 1 := by decide +kernel
@@ -303,23 +293,17 @@ variable {X : Type} [Group X] {τ : MulAut X} {u : X}
 
 theorem X5Hyp.simple (H : X5Hyp X τ u) : IsSimpleGroup (autCentralizer τ) := by
   obtain ⟨e⟩ := H.hA
-  have := a5_isSimpleGroup
+  have := isSimpleGroup_alt5
   exact e.isSimpleGroup
 
 theorem X5Hyp.nonabelian (H : X5Hyp X τ u) : ∃ a b : autCentralizer τ, a * b ≠ b * a := by
   obtain ⟨e⟩ := H.hA
-  obtain ⟨a, b, hab⟩ := a5_nonabelian
+  obtain ⟨a, b, hab⟩ := RankThree.PartTwo.Sec15.Y4Core.alternatingGroup_five_nonabelian
   exact ⟨e.symm a, e.symm b, fun h => hab (by simpa using congrArg e h)⟩
 
 theorem X5Hyp.card (H : X5Hyp X τ u) : Nat.card (autCentralizer τ) = 60 := by
   obtain ⟨e⟩ := H.hA
-  rw [Nat.card_congr e.toEquiv, a5_card]
-
-theorem characteristic_map_mem {Y : Type*} [Group Y] (N : Subgroup Y) [hN : N.Characteristic]
-    (φ : MulAut Y) {n : Y} (hn : n ∈ N) : φ n ∈ N := by
-  have h := hN.fixed (φ : Y ≃* Y)
-  have hmem : n ∈ N.comap (φ : Y ≃* Y).toMonoidHom := by rw [h]; exact hn
-  exact hmem
+  rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin_five]
 
 theorem X5Hyp.fitting_eq_bot [Finite X] (H : X5Hyp X τ u) : fittingSubgroup X = ⊥ := by
   rw [fitting_eq_sup_pCore, iSup_eq_bot]
@@ -352,17 +336,13 @@ theorem X5Hyp.le_of_perfect [Finite X] (H : X5Hyp X τ u) (N : Subgroup X)
     simp
   · exact h
 
-theorem layer_normal_of_characteristic : (layer X).Normal := by
-  have : (layer X).Characteristic := LocalCores.layer_characteristic
-  infer_instance
-
 theorem X5Hyp.generalizedFitting_eq_layer [Finite X] (H : X5Hyp X τ u) :
     generalizedFitting X = layer X := by
   rw [generalizedFitting, H.fitting_eq_bot, bot_sup_eq]
 
 theorem X5Hyp.centralizer_layer_eq_bot [Finite X] (H : X5Hyp X τ u) :
     centralizer (layer X : Set X) = ⊥ := by
-  have hE : (layer X).Normal := layer_normal_of_characteristic
+  have hE : (layer X).Normal := ClassicalInvolution.Asc77.AscThmA.normal_layer
   have hZn : (centralizer (layer X : Set X)).Normal := inferInstance
   have hle : centralizer (layer X : Set X) ≤ layer X := by
     rw [← H.generalizedFitting_eq_layer]
@@ -399,7 +379,7 @@ theorem X5Hyp.layer_ne_bot [Finite X] (H : X5Hyp X τ u) : layer X ≠ ⊥ := by
 
 theorem X5Hyp.A_le_layer [Finite X] (H : X5Hyp X τ u) : autCentralizer τ ≤ layer X := by
   have : (layer X).Characteristic := LocalCores.layer_characteristic
-  have hE : (layer X).Normal := layer_normal_of_characteristic
+  have hE : (layer X).Normal := ClassicalInvolution.Asc77.AscThmA.normal_layer
   exact H.le_of_perfect (layer X) (fun n hn => characteristic_map_mem _ τ hn)
     (fun a _ n hn => hE.conj_mem n hn a) LocalCores.layer_perfect H.layer_ne_bot
 
@@ -420,12 +400,6 @@ theorem map_mem_sSup_of_forall (S : Set (Subgroup X)) (f : X →* X)
   intro n hn
   have : sSup S ≤ (sSup S).comap f := sSup_le fun C hC c hc => hf C hC c hc
   exact this hn
-
-theorem isComponent_ne_bot {K : Subgroup X} (hK : IsComponent K) : K ≠ ⊥ := by
-  intro h
-  have := LocalCores.isQuasisimple_nontrivial hK.1
-  rw [h] at this
-  exact not_nontrivial (↥(⊥ : Subgroup X)) this
 
 @[expose] def autImage (τ : MulAut X) (K : Subgroup X) : Subgroup X := K.map (τ : X ≃* X).toMonoidHom
 
@@ -456,7 +430,7 @@ theorem isComponent_autImage {τ : MulAut X} {K : Subgroup X} (hK : IsComponent 
 
 theorem X5Hyp.exists_component_cover [Finite X] {τ : MulAut X} {u : X} (H : X5Hyp X τ u) :
     ∃ K : Subgroup X, IsComponent K ∧ ∀ C : Subgroup X, IsComponent C → C = K ∨ C = autImage τ K := by
-  have hE : (layer X).Normal := layer_normal_of_characteristic
+  have hE : (layer X).Normal := ClassicalInvolution.Asc77.AscThmA.normal_layer
   obtain ⟨K, hK⟩ : ∃ K : Subgroup X, IsComponent K := by
     by_contra hno
     push Not at hno
@@ -504,7 +478,7 @@ theorem X5Hyp.exists_component_cover [Finite X] {τ : MulAut X} {u : X} (H : X5H
     refine H.le_of_perfect _ hτS₁ (fun a ha n hn => hnorm S₁ hS₁c a (hAE ha) n hn)
       (sSup_components_perfect S₁ hS₁c) ?_
     intro h
-    apply isComponent_ne_bot hK
+    apply RankThree.PartTwo.Sec21.FF79.e34_comp_ne_bot hK
     rw [eq_bot_iff, ← h]
     exact le_sSup (show K ∈ S₁ from Or.inl rfl)
   have hC2 : C ∈ S₂ := ⟨hC, hCK, hCτK⟩
@@ -512,7 +486,7 @@ theorem X5Hyp.exists_component_cover [Finite X] {τ : MulAut X} {u : X} (H : X5H
     refine H.le_of_perfect _ hτS₂ (fun a ha n hn => hnorm S₂ hS₂c a (hAE ha) n hn)
       (sSup_components_perfect S₂ hS₂c) ?_
     intro h
-    apply isComponent_ne_bot hC
+    apply RankThree.PartTwo.Sec21.FF79.e34_comp_ne_bot hC
     rw [eq_bot_iff, ← h]
     exact le_sSup hC2
   have hcomm : sSup S₁ ≤ centralizer ((sSup S₂ : Subgroup X) : Set X) := by
@@ -650,24 +624,6 @@ section Pair
 
 variable {X : Type} [Group X] {τ : MulAut X} {u : X}
 
-theorem mem_sup_of_commute {K L : Subgroup X} (h : ∀ x ∈ K, ∀ y ∈ L, x * y = y * x) {e : X}
-    (he : e ∈ K ⊔ L) : ∃ k ∈ K, ∃ l ∈ L, k * l = e := by
-  rw [Subgroup.sup_eq_closure] at he
-  refine Subgroup.closure_induction ?_ ?_ ?_ ?_ he
-  · rintro x (hx | hx)
-    · exact ⟨x, hx, 1, L.one_mem, by simp⟩
-    · exact ⟨1, K.one_mem, x, hx, by simp⟩
-  · exact ⟨1, K.one_mem, 1, L.one_mem, by simp⟩
-  · rintro _ _ _ _ ⟨y₁, hy₁, z₁, hz₁, rfl⟩ ⟨y₂, hy₂, z₂, hz₂, rfl⟩
-    refine ⟨y₁ * y₂, K.mul_mem hy₁ hy₂, z₁ * z₂, L.mul_mem hz₁ hz₂, ?_⟩
-    calc y₁ * y₂ * (z₁ * z₂) = y₁ * (y₂ * z₁) * z₂ := by group
-      _ = y₁ * (z₁ * y₂) * z₂ := by rw [h y₂ hy₂ z₁ hz₁]
-      _ = y₁ * z₁ * (y₂ * z₂) := by group
-  · rintro _ _ ⟨y, hy, z, hz, rfl⟩
-    refine ⟨y⁻¹, K.inv_mem hy, z⁻¹, L.inv_mem hz, ?_⟩
-    calc y⁻¹ * z⁻¹ = (z * y)⁻¹ := by group
-      _ = (y * z)⁻¹ := by rw [← h y hy z hz]
-
 theorem X5Hyp.pair_case [Finite X] (H : X5Hyp X τ u) (K : Subgroup X)
     (hKL : ∀ x ∈ K, ∀ y ∈ autImage τ K, x * y = y * x)
     (hmeet : ∀ x ∈ K, x ∈ autImage τ K → x = 1)
@@ -697,7 +653,7 @@ theorem X5Hyp.pair_case [Finite X] (H : X5Hyp X τ u) (K : Subgroup X)
     exact mul_left_cancel h
   have decomp : ∀ a : X, τ a = a → a ∈ K ⊔ L → ∃ k ∈ K, a = k * τ k := by
     intro a ha hmem
-    obtain ⟨k, hk, l, hl, rfl⟩ := mem_sup_of_commute hKL hmem
+    obtain ⟨k, hk, l, hl, rfl⟩ := exists_mul_of_mem_sup' hKL hmem
     rw [map_mul] at ha
     have h1 : τ l * τ k = k * l := by
       rw [← ha]
@@ -885,7 +841,7 @@ theorem elemAbelian_centralizer_of_X5 (hC : CatE16) {X : Type} [Group X] [Finite
   have hAE := H.A_le_layer
   by_cases hKτ : autImage τ K = K
   · rw [hKτ, sup_idem] at hlayer
-    have hKn : K.Normal := hlayer ▸ layer_normal_of_characteristic
+    have hKn : K.Normal := hlayer ▸ ClassicalInvolution.Asc77.AscThmA.normal_layer
     refine H.single_case hC hτ1 K (fun k hk => ?_) hKc.1 hKc.2 (hKP K hKc.1 hKc.2)
       (by rw [← hlayer]; exact H.centralizer_layer_eq_bot) (hlayer ▸ hAE)
     have h : τ k ∈ autImage τ K := ⟨k, hk, rfl⟩

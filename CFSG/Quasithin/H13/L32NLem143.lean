@@ -21,7 +21,7 @@ theorem lemma1433Five_of_inputs (h1332 : Stmt13_3_2) (h1334 : A6.Stmt13_3_4) :
     rw [hb, Subgroup.card_bot] at hV8
     omega
   obtain ⟨M', hM', hle⟩ :=
-    exists_maxTwoLocal_ge (L := Subgroup.normalizer (V : Set G)) ⟨V, hVne, hV2, rfl⟩
+    NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (L := Subgroup.normalizer (V : Set G)) ⟨V, hVne, hV2, rfl⟩
   have hM'eq := (h13322 G T L hyp.h13 L hyp.h13.faithful).2.2.2 M' hM' (hLTV.trans hle)
   rw [← hM'eq]
   exact hle

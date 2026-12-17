@@ -20,19 +20,12 @@ variable {G : Type} [Group G]
 
 namespace WorkingI
 
-theorem centralizer_singleton_eq_inf_subgroupOf (H : Subgroup G) (t : H) :
-    Subgroup.centralizer ({t} : Set H) =
-      (H ⊓ Subgroup.centralizer ({(t : G)} : Set G)).subgroupOf H := by
-  ext c
-  simp only [Subgroup.mem_centralizer_singleton_iff, Subgroup.mem_subgroupOf, Subgroup.mem_inf,
-    SetLike.coe_mem, true_and, commute_iff_eq, Subtype.ext_iff, Subgroup.coe_mul]
-
 theorem map_oddCore_centralizer_eq_oddCoreIn (H : Subgroup G) (t : H) :
     ((CFSG.oddCore (Subgroup.centralizer ({t} : Set H))).map
       (Subgroup.centralizer ({t} : Set H)).subtype).map H.subtype =
         oddCoreIn (H ⊓ Subgroup.centralizer ({(t : G)} : Set G)) := by
   rw [centralizer_singleton_eq_inf_subgroupOf, oddCoreIn]
-  simp only [CFSG.Wreathed.weakClosure_oddCore_eq_pPrimeCore]
+  simp only [ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two]
   exact CFSG.pPrimeCore_map_subgroupOf 2 _ H inf_le_left
 
 theorem qd_odd_core_commutator_control
@@ -48,7 +41,7 @@ theorem qd_odd_core_commutator_control
   · obtain ⟨fP⟩ := hkP P
     have hcontrol := smaller_simple_recognition_produces_proper_subgroup_odd_core_control
       G hsd H hH hQD.noIndexTwo k hk P fP t ht A hAC hA
-    simpa only [← CFSG.Wreathed.weakClosure_oddCore_eq_pPrimeCore] using hcontrol
+    simpa only [← ComponentClassification.BMCase.gmat_oddCore_eq_pPrimeCore_two] using hcontrol
   · obtain ⟨eP⟩ := hhP P
     exact smaller_wreathed_recognition_gives_proper_subgroup_odd_core_commutator_control
       hrec H (lt_top_iff_ne_top.mpr hH) h hh P eP hQD.involutions_isConj hQD.noIndexTwo

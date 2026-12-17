@@ -3,6 +3,7 @@ module
 public import Certificates.Kernel.LyBase.Facts
 public import Certificates.Kernel.LyBase.EvChk
 public import Certificates.Kernel.LyTr.Tr
+import CFSG.Shared.Certificates.Kernel.LyTr.Tr
 
 public section
 
@@ -29,14 +30,6 @@ theorem fixC_sound {cs : List Nat} (h : fixC cs = true) :
 theorem bCodes_eq (r : List (Fin 6 × Bool)) : bCodes r = (wZ (r.map letIdx)).map lcode := by
   rw [bCodes, wZ, List.map_flatMap, show jC = fun j => (jZ j).map lcode from funext jC_eq]
 
-theorem invW_range {w : List ℤ} (hw : ∀ l ∈ w, l ≠ 0 ∧ l.natAbs ≤ 2) :
-    ∀ l ∈ invW w, l ≠ 0 ∧ l.natAbs ≤ 2 := by
-  intro l hl
-  simp only [invW, List.mem_reverse, List.mem_map] at hl
-  obtain ⟨l', hl', rfl⟩ := hl
-  have := hw l' hl'
-  omega
-
 section Base
 
 variable (hc : ∀ a : Fin Ly0.deg, cL a = (Ly0.cG a : Nat))
@@ -58,7 +51,7 @@ theorem wG_eq_of_fix {u v : List ℤ} (hu : ∀ l ∈ u, l ≠ 0 ∧ l.natAbs �
     intro l hl
     rcases List.mem_append.1 hl with hl | hl
     · exact hu l hl
-    · exact invW_range hv l hl
+    · exact CFSG.Sporadic.Recognition.LyonsSims.LyFinal.invW_mem hv l hl
   have e := wG_eq_one hc hd hbc hz h
   rw [Ly0.wG_append, Ly0.wG_invW Ly0.gens0 fun l hl => (hv l hl).1] at e
   exact mul_inv_eq_one.1 e
@@ -72,7 +65,7 @@ theorem uExp_range {Ut : List ℤ} (hUt : ∀ l ∈ Ut, l ≠ 0 ∧ l.natAbs ≤
   have hm4 := hUt m hm
   split_ifs at hl with hpos
   · exact Ly0.uWords_mem _ (by omega) l hl
-  · exact invW_range (Ly0.uWords_mem _ (by omega)) l hl
+  · exact CFSG.Sporadic.Recognition.LyonsSims.LyFinal.invW_mem (Ly0.uWords_mem _ (by omega)) l hl
 
 theorem wG_uExp {Ut : List ℤ} (hUt : ∀ l ∈ Ut, l ≠ 0 ∧ l.natAbs ≤ 4) :
     Ly0.wG Ly0.gens0 (uExp Ut) = wordG (wordLetter Ly0.uG) Ut := by
@@ -83,7 +76,7 @@ theorem wG_uExp {Ut : List ℤ} (hUt : ∀ l ∈ Ut, l ≠ 0 ∧ l.natAbs ≤ 4)
     have e : uExp (l :: Ut) = (if 0 < l then Ly0.uWords.getD (l.toNat - 1) []
         else invW (Ly0.uWords.getD ((-l).toNat - 1) [])) ++ uExp Ut := by
       simp [uExp, List.flatMap_cons]
-    rw [e, Ly0.wG_append, ih fun l' hl' => hUt l' (List.mem_cons_of_mem _ hl'), wordG_cons']
+    rw [e, Ly0.wG_append, ih fun l' hl' => hUt l' (List.mem_cons_of_mem _ hl'), Fi24F4.wordG_cons']
     congr 1
     by_cases h : 0 < l
     · rw [ite_eq_left h, wordLetter_of_pos _ h, Ly0.uG_def]
@@ -97,7 +90,7 @@ theorem txExp_range {t : List (Fin 5 × Bool)} (ht : ∀ l ∈ t, l.1.val < 4) :
   have hm4 := ht m hm
   split_ifs at hl with hpos
   · exact Glue.txWords_getD_range hm4 l hl
-  · exact invW_range (Glue.txWords_getD_range hm4) l hl
+  · exact CFSG.Sporadic.Recognition.LyonsSims.LyFinal.invW_mem (Glue.txWords_getD_range hm4) l hl
 
 theorem wG_txExp {t : List (Fin 5 × Bool)} (ht : ∀ l ∈ t, l.1.val < 4) :
     Ly0.wG Ly0.gens0 (txExp t) = FreeGroup.lift txP (FreeGroup.mk t) := by
@@ -167,10 +160,6 @@ theorem trSegHolds_of_segFix {sg : TrSeg} (h : segFix sg = true) : TrSegHolds sg
 
 end Holds
 
-theorem trCheck_true : Ly243.trCheck = true := by
-  simp only [Ly243.trCheck, tablesOK_of, permutesOK_of, fixZeroOK_of, kSwapOK_of, txyKerOK_of,
-    txyEnumOK_of, txyCenterOK_of, cosetOK_of, kCompatOK_of, Bool.and_self]
-
 theorem trWordTab_eq : ∀ w : List (Fin 5 × Bool),
     trWordTab w = tabT (unpack 243 8 (wK 243 8 LG (w.map zOf))) ∧ C8 (wK 243 8 LG (w.map zOf))
   | [] => ⟨hid8, base8.2.1⟩
@@ -185,7 +174,7 @@ theorem lift_gg_eq_one {w : List (Fin 5 × Bool)} (h : Nat.beq (wK 243 8 LG (w.m
     FreeGroup.lift (fun i : Fin 5 => Ly243.gg i.val) (FreeGroup.mk w) = 1 := by
   have hr := rep_trWordTab trCheck_true w
   rw [(trWordTab_eq w).1, Nat.eq_of_beq_eq_true h, ← hid8] at hr
-  exact rep_unique hr (Rep.idT (by norm_num))
+  exact CFSG.EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique hr (Rep.idT (by norm_num))
 
 theorem trEvHolds_of_trFix (hc : ∀ a : Fin Ly0.deg, cL a = (Ly0.cG a : Nat))
     (hd : ∀ a : Fin Ly0.deg, dL a = (Ly0.dG a : Nat)) (hbc : RB5Bound) {ev : TrEv}

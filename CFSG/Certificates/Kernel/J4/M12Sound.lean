@@ -8,6 +8,11 @@ public import Mathlib.Data.Sym.Sym2.Init
 public import Mathlib.Data.ZMod.Defs
 public import Mathlib.LinearAlgebra.Matrix.SemiringInverse
 public import Mathlib.Tactic.NormNum.GCD
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public section
 
@@ -24,16 +29,6 @@ open scoped Matrix
 theorem toMat_apply (A : ℕ) (i j : Fin 12) :
     toMat A i j = ((A.testBit (12 * (i : ℕ) + j)).toNat : ZMod 2) := rfl
 
-theorem cast_xor (a b : Bool) : (((a ^^ b).toNat : ℕ) : ZMod 2) = a.toNat + b.toNat := by
-  cases a <;> cases b <;> decide
-
-theorem cast_and (a b : Bool) : (((a && b).toNat : ℕ) : ZMod 2) = a.toNat * b.toNat := by
-  cases a <;> cases b <;> decide
-
-theorem eq_of_cast_eq {a b : Bool} (h : ((a.toNat : ℕ) : ZMod 2) = b.toNat) : a = b := by
-  revert h
-  cases a <;> cases b <;> decide
-
 theorem cast_eq_zero_iff (a : Bool) : ((a.toNat : ℕ) : ZMod 2) = 0 ↔ a = false := by
   cases a <;> decide
 
@@ -47,15 +42,6 @@ theorem cast_recXor (f : ℕ → Bool) : ∀ n : ℕ,
       ZMod 2) = _
     rw [cast_xor, cast_recXor f n, add_comm]
     simp
-
-theorem andB_eq_true {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> decide
-
-theorem beq_eq_true {a b : ℕ} : Nat.beq a b = true ↔ a = b :=
-  ⟨Nat.eq_of_beq_eq_true, fun h => h ▸ Nat.beq_refl a⟩
-
-theorem blt_eq_true {a b : ℕ} : Nat.blt a b = true ↔ a < b := by
-  rw [Nat.blt_eq]
 
 set_option exponentiation.threshold 300
 
@@ -122,18 +108,6 @@ theorem toMat_mul12 (A B : ℕ) : toMat (mul12 A B) = toMat A * toMat B := by
   exact Finset.sum_congr rfl fun k _ => cast_and _ _
 
 @[expose] noncomputable def chain (y : ℕ) : ℕ := sp3 (sp2 (sp1 y))
-
-theorem spG_or (a b s x y : ℕ) :
-    Nat.lor (Nat.land (x ||| y) a) (Nat.shiftLeft (Nat.land (x ||| y) b) s) =
-      Nat.lor (Nat.land x a) (Nat.shiftLeft (Nat.land x b) s) |||
-        Nat.lor (Nat.land y a) (Nat.shiftLeft (Nat.land y b) s) := by
-  apply Nat.eq_of_testBit_eq
-  intro p
-  change ((x ||| y) &&& a ||| ((x ||| y) &&& b) <<< s).testBit p =
-    ((x &&& a ||| (x &&& b) <<< s) ||| (y &&& a ||| (y &&& b) <<< s)).testBit p
-  simp only [Nat.testBit_or, Nat.testBit_and, Nat.testBit_shiftLeft]
-  cases x.testBit p <;> cases y.testBit p <;> cases a.testBit p <;> cases decide (p ≥ s) <;>
-    cases x.testBit (p - s) <;> cases y.testBit (p - s) <;> cases b.testBit (p - s) <;> rfl
 
 theorem sp3_or (x y : ℕ) : sp3 (x ||| y) = sp3 x ||| sp3 y := by
   change ((x ||| y) &&& m3a ||| ((x ||| y) &&& m3b) <<< 11) ||| ((x ||| y) &&& m3c) <<< 22 =
@@ -351,9 +325,6 @@ theorem vecmul_xor (a b M : ℕ) : vecmul (a ^^^ b) M = vecmul a M ^^^ vecmul b 
   eq_of_toVec_eq (vecmul_lt _ _) (Nat.xor_lt_two_pow (vecmul_lt _ _) (vecmul_lt _ _))
     (by rw [toVec_vecmul, toVec_xor, toVec_xor, toVec_vecmul, toVec_vecmul, Matrix.add_vecMul])
 
-theorem mulF_eq (A B : ℕ) : S.mulF A B = mul12 A B := by
-  simp only [S.mulF, F2W.strictN_eq]
-
 theorem chkMul_iff {C A B : ℕ} : chkMul C A B = true ↔ C = mul12 A B := beq_eq_true
 
 theorem chkMul_sound {C A B : ℕ} (h : chkMul C A B = true) : toMat C = toMat A * toMat B := by
@@ -458,7 +429,7 @@ theorem testBit_pv (P i : ℕ) {j : ℕ} (hj : j < 12) : (pv P i).testBit j = P.
 
 theorem ptOK_spec {P : ℕ} (h : ptOK P = true) :
     0 < pv P 0 ∧ pv P 0 < pv P 1 ∧ pv P 1 < pv P 2 ∧ P < 2 ^ 36 ∧ pv P 0 ^^^ pv P 1 = pv P 2 := by
-  simp only [ptOK, andB_eq_true, blt_eq_true, beq_eq_true] at h
+  simp only [ptOK, Certificates.J4Chain.andB_iff, blt_eq_true, beq_eq_true] at h
   exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩
 
 theorem eq_of_pv {P Q : ℕ} (hP : P < 2 ^ 36) (hQ : Q < 2 ^ 36) (h : ∀ i < 3, pv P i = pv Q i) :
@@ -567,7 +538,7 @@ theorem xor_of_xor {a b c : ℕ} (h : a ^^^ b = c) :
 
 theorem chkPt_vec {P g Q h : ℕ} (hP : ptOK P = true) (hQ : ptOK Q = true)
     (hc : chkPt P g Q h = true) : h < 6 ∧ ∀ i < 3, vecmul (pv P i) g = pv Q (sel h i) := by
-  simp only [chkPt, andB_eq_true, blt_eq_true, beq_eq_true] at hc
+  simp only [chkPt, Certificates.J4Chain.andB_iff, blt_eq_true, beq_eq_true] at hc
   obtain ⟨h6, e0, e1⟩ := hc
   obtain ⟨-, -, -, -, hp⟩ := ptOK_spec hP
   obtain ⟨-, -, -, -, hq⟩ := ptOK_spec hQ

@@ -2,15 +2,11 @@ module
 
 public import Mathlib.NumberTheory.Padics.PadicVal.Basic
 public import Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Data.Nat.PadicValNat
 
 public section
 
 namespace CFSG.RankThree.PartTwo.Sec21.Item219LieProof
-
-theorem two_pow_mod_three {n : ℕ} (hn : Even n) : 2 ^ n % 3 = 1 := by
-  obtain ⟨r, hr⟩ := hn
-  rw [hr, ← two_mul, pow_mul, Nat.pow_mod]
-  norm_num
 
 theorem padicValNat_three_eq_one {x : ℕ} (hx : x % 9 = 3 ∨ x % 9 = 6) : padicValNat 3 x = 1 := by
   simp only [Nat.padicValNat_def]
@@ -48,9 +44,6 @@ theorem residues_mod_nine {q : ℕ} (hq : q % 3 = 1) :
       ((hm.pow 8).add (hm.pow 4)).add_right 1
     rw [← k3]
     exact h.symm
-
-theorem padicValNat_sq_add {q : ℕ} (hq : q % 3 = 1) : padicValNat 3 (q ^ 2 + q + 1) = 1 :=
-  padicValNat_three_eq_one (Or.inl (residues_mod_nine hq).1)
 
 theorem padicValNat_torus {q : ℕ} (hq : q % 3 = 1) (hq1 : 1 < q) :
     padicValNat 3 ((q ^ 3 - 1) * (q - 1)) = 2 * padicValNat 3 (q - 1) + 1 := by

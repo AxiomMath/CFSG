@@ -11,15 +11,6 @@ namespace CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf
 
 open CFSG.ClassicalInvolution.Asc77 (IsSylow2In)
 
-theorem card_oddCore_odd (Q : Type) [Group Q] [Finite Q] : Odd (Nat.card (CFSG.oddCore Q)) := by
-  have hle : CFSG.oddCore Q ≤ CFSG.pPrimeCore 2 Q :=
-    sSup_le fun N hN => le_sSup ⟨hN.1, Nat.coprime_two_left.mpr hN.2⟩
-  have hdvd : Nat.card (CFSG.oddCore Q) ∣ Nat.card (CFSG.pPrimeCore 2 Q) :=
-    Subgroup.card_dvd_of_le hle
-  have hcop : Nat.Coprime 2 (Nat.card (CFSG.oddCore Q)) :=
-    Nat.Coprime.coprime_dvd_right hdvd CFSG.pPrimeCore_coprime_card
-  exact Nat.coprime_two_left.mp hcop
-
 theorem padicValNat_card_le_one_of_zStar {Q : Type} [Group Q] [Finite Q]
     {P : Subgroup Q} (hP : IsSylow2In P ⊤) {z : Q} (hzP : z ∈ P) (hz1 : z ≠ 1)
     (hz2 : z * z = 1) (hcent : ∀ p ∈ P, p * z = z * p)
@@ -88,7 +79,7 @@ theorem padicValNat_card_le_one_of_zStar {Q : Type} [Group Q] [Finite Q]
     exact hfin.trans horder
   have hcard_eq : Nat.card Q = Nat.card (CFSG.oddCore Q) * Nat.card (Q ⧸ CFSG.oddCore Q) := by
     rw [← Subgroup.index_eq_card, Subgroup.card_mul_index]
-  have hOodd : Odd (Nat.card (CFSG.oddCore Q)) := card_oddCore_odd Q
+  have hOodd : Odd (Nat.card (CFSG.oddCore Q)) := OddStandard.SmallF3.Omega.ff_odd_card_oddCore Q
   have hOpos : Nat.card (CFSG.oddCore Q) ≠ 0 := hOodd.pos.ne'
   have hm : 0 < Nat.card (Q ⧸ CFSG.oddCore Q) := Nat.card_pos
   rw [hcard_eq, Nat.padicValNat_def]

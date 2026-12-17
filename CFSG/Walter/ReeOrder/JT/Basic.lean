@@ -5,6 +5,7 @@ public import CFSG.GroupTheory.FourGroupOddOrderIdentity
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.KleinFourOfCommutingInvolutions
 public import CFSG.GroupTheory.CentralizerMap
 public import CFSG.Walter.ReeOrder.JT.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -60,50 +61,6 @@ theorem exists_normal_index_eq_of_commute_normalizer [Finite G] {p : ℕ} [Fact 
   refine ⟨B.comap φ.rangeRestrict, (Subgroup.normal_of_isMulCommutative B).comap _, ?_⟩
   rw [Subgroup.index_comap_of_surjective B φ.rangeRestrict_surjective, hBidx]
 
-theorem inv_of_inf_centralizer_eq_bot [Finite G] {u : G} (hu : u * u = 1) {K : Subgroup G}
-    (huK : u ∈ Subgroup.normalizer (K : Set G))
-    (hfix : K ⊓ Subgroup.centralizer ({u} : Set G) = ⊥) :
-    ∀ x ∈ K, u * x * u⁻¹ = x⁻¹ := by
-  classical
-  have huinv : u⁻¹ = u := inv_eq_of_mul_eq_one_right hu
-  have hconjK : ∀ x ∈ K, u * x * u⁻¹ ∈ K := fun x hx =>
-    (Subgroup.mem_normalizer_iff.mp huK x).mp hx
-  let φ : K → K := fun k => ⟨k⁻¹ * (u * k * u⁻¹), K.mul_mem (K.inv_mem k.2) (hconjK _ k.2)⟩
-  have hφ : Function.Injective φ := by
-    intro k l hkl
-    have h : (k : G)⁻¹ * (u * k * u⁻¹) = (l : G)⁻¹ * (u * l * u⁻¹) := congrArg Subtype.val hkl
-    have hm : (l : G) * (k : G)⁻¹ ∈ K ⊓ Subgroup.centralizer ({u} : Set G) := by
-      refine ⟨K.mul_mem l.2 (K.inv_mem k.2), Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
-      have h' : u * ((l : G) * (k : G)⁻¹) * u⁻¹ = (l : G) * (k : G)⁻¹ := by
-        calc u * ((l : G) * (k : G)⁻¹) * u⁻¹ = (u * l * u⁻¹) * (u * k * u⁻¹)⁻¹ := by group
-          _ = (l : G) * (k : G)⁻¹ := by
-            have : u * (l : G) * u⁻¹ = l * ((k : G)⁻¹ * (u * k * u⁻¹)) := by
-              rw [h]; group
-            rw [this]; group
-      calc ((l : G) * (k : G)⁻¹) * u = u * ((l : G) * (k : G)⁻¹) * u⁻¹ * u := by rw [h']
-        _ = u * ((l : G) * (k : G)⁻¹) := by group
-    rw [hfix, Subgroup.mem_bot, mul_inv_eq_one] at hm
-    exact Subtype.ext hm.symm
-  have hφs : Function.Surjective φ := Finite.injective_iff_surjective.mp hφ
-  intro x hx
-  obtain ⟨k, hk⟩ := hφs ⟨x, hx⟩
-  have hk' : (k : G)⁻¹ * (u * k * u⁻¹) = x := congrArg Subtype.val hk
-  rw [← hk']
-  rw [huinv, mul_inv_rev, mul_inv_rev, mul_inv_rev, inv_inv, huinv]
-  simp only [mul_assoc, hu, mul_one]
-
-theorem le_centralizer_of_inv {u : G} {K : Subgroup G}
-    (hinv : ∀ x ∈ K, u * x * u⁻¹ = x⁻¹) : K ≤ Subgroup.centralizer (K : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_centralizer_iff]
-  intro y hy
-  have h1 := hinv _ (K.mul_mem hx hy)
-  rw [show u * (x * y) * u⁻¹ = (u * x * u⁻¹) * (u * y * u⁻¹) by group, hinv x hx,
-    hinv y hy, mul_inv_rev] at h1
-  have := congrArg (·⁻¹) h1
-  simp only [mul_inv_rev, inv_inv] at this
-  exact this
-
 section BrauerWielandt
 
 @[expose, reducible] def conjAct (V K : Subgroup G)
@@ -121,20 +78,6 @@ section BrauerWielandt
   smul_one a := Subtype.ext (by
     change (a : G) * 1 * (a : G)⁻¹ = 1
     group)
-
-theorem inf_centralizer_zpowers (K : Subgroup G) (x : G) :
-    K ⊓ Subgroup.centralizer ((Subgroup.zpowers x : Subgroup G) : Set G) =
-      K ⊓ Subgroup.centralizer ({x} : Set G) := by
-  ext y
-  simp only [Subgroup.mem_inf, Subgroup.mem_centralizer_iff, SetLike.mem_coe,
-    Set.mem_singleton_iff, forall_eq]
-  constructor
-  · rintro ⟨hy, h⟩
-    exact ⟨hy, h x (Subgroup.mem_zpowers x)⟩
-  · rintro ⟨hy, h⟩
-    refine ⟨hy, ?_⟩
-    rintro _ ⟨k, rfl⟩
-    exact ((Commute.zpow_left h k).eq)
 
 theorem card_fixedPointSubgroup_conjAct (V K : Subgroup G)
     (hVK : V ≤ Subgroup.normalizer (K : Set G)) (S : Subgroup V) :
@@ -430,7 +373,7 @@ theorem sylow_le_centralizer (S : Sylow 2 G) (htS : h.t ∈ S) :
       simpa [MulAut.conj_apply, mul_assoc] using this
     rwa [← this]
   centralizer_eq := by
-    have := centralizer_singleton_map (MulAut.conj g) h.t
+    have := map_centralizer_singleton_eq (MulAut.conj g) h.t
     rw [MulAut.conj_apply] at this
     rw [← this, h.centralizer_eq, Subgroup.map_sup, MonoidHom.map_zpowers]
     rfl

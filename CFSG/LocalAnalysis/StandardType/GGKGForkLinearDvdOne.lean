@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGKGForkRows
 public import CFSG.LocalAnalysis.StandardType.GGKGForkLinearOne
 public import CFSG.LocalAnalysis.StandardType.GGKGForkLinearDvd
 public import CFSG.LocalAnalysis.StandardType.GGKGForkLinearDvdRoot
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -31,7 +32,7 @@ private theorem ggKGTo_recipeLinear_rootSL2_dvd {d N p : ℕ} (hp : p.Prime) (hp
     · rw [h0, pow_zero] at hK
       omega
     · exact h0
-  have hp2 : p ≠ 2 := prime_ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_sub_one hm (hK ▸ hpK)
   have hd5 : 5 ≤ d := le_trans hp5 (Nat.le_of_dvd (by omega) hpd)
   have h4 : 4 ≤ Nat.card K := by
     have h1 := Nat.le_of_dvd (by omega) hpK
@@ -40,9 +41,9 @@ private theorem ggKGTo_recipeLinear_rootSL2_dvd {d N p : ℕ} (hp : p.Prime) (hp
   have hI : ∀ φ ∈ LargeEvenMatConjImage (LargeEvenProjMk (LargeEvenSLGroup (Fin d) K)) Set.univ,
       MulAut.congr (recipeEquiv d K) φ ∈ Set.range (conjAut d K) := fun _ hφ =>
     congr_recipeEquiv_mem hφ
-  exact ⟨d - 2, ggTorusLift_of_mulEquiv (recipeEquiv d K)
+  exact ⟨d - 2, TableBF4.ggTorusLift_of_mulEquiv (recipeEquiv d K)
       (ggTorusLift_sub_two hp hpK hd hsec),
-    ggKGOn_torusRootSL2_of_mulEquiv (recipeEquiv d K) hI
+    ggTorusRootSL2_of_mulEquiv (recipeEquiv d K) hI
       (ggTorusRootSL2_psl_dvd hp hp2 hpK hd5 h4)⟩
 
 end TypeA

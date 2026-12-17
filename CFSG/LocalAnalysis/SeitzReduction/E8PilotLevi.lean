@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotLeviHom
 public import CFSG.LieType.Simplicity.Exceptional
 public import CFSG.LieType.Chevalley.AdjointCenter
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 

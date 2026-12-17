@@ -14,12 +14,6 @@ open scoped Matrix
 
 variable {V : Type} [AddCommGroup V] [Module (ZMod 2) V] [Finite V]
 
-private theorem matrix_eq_of_mulVec {ι : Type} [Fintype ι] [DecidableEq ι]
-    {A B : Matrix ι ι (ZMod 2)} (h : ∀ x, A *ᵥ x = B *ᵥ x) : A = B := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  simpa [Matrix.mulVec_single] using this
-
 omit [Finite V] in
 theorem exists_mulEquiv_of_model {ι : Type} [Fintype ι] [DecidableEq ι]
     {X : Subgroup (GL ι (ZMod 2))} {E : Subgroup (GLV V)} (φ : V ≃ₗ[ZMod 2] (ι → ZMod 2))
@@ -33,7 +27,7 @@ theorem exists_mulEquiv_of_model {ι : Type} [Fintype ι] [DecidableEq ι]
       (∀ w : V, (A : Matrix ι ι (ZMod 2)) *ᵥ φ w = (B : Matrix ι ι (ZMod 2)) *ᵥ φ w) → A = B := by
     intro A B h
     apply Units.ext
-    apply matrix_eq_of_mulVec
+    apply Sec19.SimsItem316Small.matrix_ext_mulVec
     intro x
     have := h (φ.symm x)
     rwa [LinearEquiv.apply_symm_apply] at this

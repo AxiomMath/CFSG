@@ -2,6 +2,8 @@ module
 
 public import CFSG.Walter.W67.Section5.P56R1512
 public import CFSG.Walter.W67.Section5.P56N9
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -66,7 +68,7 @@ theorem core_three
     Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun l hl =>
       (Subgroup.mem_centralizer_iff.mp (hLC hl) e he).symm)
   have hCLE : Subgroup.centralizer ({x} : Set G) = L ⊔ s.fr.E := by
-    rw [← hCX, hXdef, Sec52.centralizer_zpowers_eq]
+    rw [← hCX, hXdef, centralizer_zpowers']
   have hTLE : T ≤ L ⊔ s.fr.E := hCLE ▸ hTx
   have hLE : L ⊓ s.fr.E = ⊥ := by
     have hn : ((L ⊓ s.fr.E).subgroupOf L).Normal := ⟨fun n hn g => by
@@ -89,11 +91,11 @@ theorem core_three
     rw [Subgroup.mem_bot]
     exact congrArg Subtype.val this
   have hTEcard : Nat.card (T ⊔ s.fr.E : Subgroup G) = 81 := by
-    rw [Sec54.card_sup_eq_mul hET hTE, hTc, hEX, hXcard]
+    rw [ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot hET hTE, hTc, hEX, hXcard]
   have hTE3 : IsPGroup 3 (T ⊔ s.fr.E : Subgroup G) := IsPGroup.of_card (n := 4) (by
     rw [hTEcard]; norm_num)
   have hLEcard : Nat.card (L ⊔ s.fr.E : Subgroup G) = Nat.card L * 3 := by
-    rw [Sec54.card_sup_eq_mul hEL hLE, hEX, hXcard]
+    rw [ComponentClassification.AschbacherTheorem5.DeltaGlobal.card_sup_of_inf_eq_bot hEL hLE, hEX, hXcard]
   have hTEN : T ⊔ s.fr.E ≤ Subgroup.normalizer (L : Set G) :=
     sup_le (hTLE.trans (sup_le Subgroup.le_normalizer hEL)) hEL
   set T' := L ⊓ (T ⊔ s.fr.E) with hT'def
@@ -157,7 +159,7 @@ theorem core_three
   have hTEc : ∀ t ∈ T, ∀ e ∈ s.fr.E, t * e = e * t := by
     intro t ht e he
     have htx : t ∈ Subgroup.centralizer (X : Set G) := by
-      rw [hXdef, Sec52.centralizer_zpowers_eq]
+      rw [hXdef, centralizer_zpowers']
       exact hTx ht
     rw [← hEX] at htx
     exact (Subgroup.mem_centralizer_iff.mp htx e he).symm
@@ -226,7 +228,7 @@ theorem inf_centralizer_facts
     (Q ⊓ Subgroup.centralizer ({x} : Set G)) ⊓ s.fr.E = ⊥ ∧
       s.fr.E ≤ Subgroup.normalizer
         ((Q ⊓ Subgroup.centralizer ({x} : Set G) : Subgroup G) : Set G) := by
-  refine ⟨?_, fun e he => Sec54.mem_normalizer_inf (hEQ he) (Subgroup.le_normalizer
+  refine ⟨?_, fun e he => mem_normalizer_inf_C (hEQ he) (Subgroup.le_normalizer
     (Subgroup.mem_centralizer_singleton_iff.mpr (Std.E_comm_all s _ he _ hxE)))⟩
   have := f5.inf_E_eq_bot h26i hp hQ3 hBQ
   rw [eq_bot_iff, ← this]

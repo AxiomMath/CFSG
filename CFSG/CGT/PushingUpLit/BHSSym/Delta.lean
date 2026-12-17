@@ -26,18 +26,6 @@ theorem toAdd_rootVec (m : ℕ) (i j k : Fin m) :
     Multiplicative.toAdd ((rootVec m i j : coreMod m) : PermMod m) k =
       (Pi.single i 1 : Fin m → ZMod 2) k + (Pi.single j 1 : Fin m → ZMod 2) k := rfl
 
-theorem toAdd_mul_coreMod {m : ℕ} (v w : coreMod m) (k : Fin m) :
-    Multiplicative.toAdd ((v * w : coreMod m) : PermMod m) k =
-      Multiplicative.toAdd (v : PermMod m) k + Multiplicative.toAdd (w : PermMod m) k := rfl
-
-theorem coreMod_ext {m : ℕ} {v w : coreMod m}
-    (h : ∀ k, Multiplicative.toAdd (v : PermMod m) k = Multiplicative.toAdd (w : PermMod m) k) :
-    v = w := by
-  apply Subtype.ext
-  apply Multiplicative.toAdd.injective
-  funext k
-  exact h k
-
 theorem coreAct_rootVec (m : ℕ) (σ : Equiv.Perm (Fin m)) (i j : Fin m) :
     coreAct m σ (rootVec m i j) = rootVec m (σ i) (σ j) := by
   refine coreMod_ext fun k => ?_

@@ -6,6 +6,11 @@ public import CFSG.Assembly.OrderReductions.FrattiniAutomorphisms
 import CFSG.RankThree.PartTwo.ExponentPrimeSmallRank
 import CFSG.GroupTheory.FrattiniQuotient
 import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
+import CFSG.Mathlib.Combinatorics.Additive.FreimanHom
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.GroupAction.Defs
 
 public section
 
@@ -53,7 +58,7 @@ theorem card_fixedSubgroupOf_frattini_quotient_le {p : ℕ} [Fact p.Prime] (hp2 
       obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hb
       have hb' : (⟨σ ^ k, hb⟩ : Z) = ⟨σ, mem_zpowers σ⟩ ^ k := Subtype.ext (by simp)
       rw [hb', map_zpow]
-      exact zpow_apply_eq_self_of_apply_eq_self hfixσ k
+      exact zpow_apply_eq_self hfixσ k
     rw [hset] at hmem
     obtain ⟨c, hc, hcx⟩ := hmem
     exact ⟨⟨c, hc ⟨σ, mem_zpowers σ⟩⟩, hcx⟩
@@ -261,7 +266,7 @@ theorem class_two_extraspecial_action_bound {p : ℕ} [hp : Fact p.Prime] (hp2 :
     intro s hs1 hs
     refine hbound s hs 4 ?_
     exact (class_two_small_rank_order_bounds (hP.to_subgroup _) (subgroup_pow_eq_one hexp _)
-      (subgroup_commutator_le_center hclass _)).2.2 (hfix s hs1)
+      (commutator_le_center_of_le hclass _)).2.2 (hfix s hs1)
   obtain ⟨hz2, -⟩ := extraspecial_commutator_eq_one_or hS hz
   have hzz : z * z = 1 := by rw [← pow_two, ← hz2, pow_orderOf_eq_one]
   have hzc : z ∈ center S := hz ▸ mem_zpowers z
@@ -358,7 +363,7 @@ theorem class_two_extraspecial_action_bound {p : ℕ} [hp : Fact p.Prime] (hp2 :
     have h2 : CFSG.pRank p (fixedSubgroupOf (ρ s)) ≤ 2 := by omega
     have hsmall := hbound s (hs2 s hso) 2
       ((class_two_small_rank_order_bounds (hP.to_subgroup _) (subgroup_pow_eq_one hexp _)
-        (subgroup_commutator_le_center hclass _)).1 h2)
+        (commutator_le_center_of_le hclass _)).1 h2)
     have h1 := (hminus s hs hso).2.trans (hsubfix s)
     rw [hn] at h1
     norm_num at h1

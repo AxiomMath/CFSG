@@ -8,6 +8,7 @@ public import CFSG.ClassicalInvolution.Balance.Q27D4Parts
 public import CFSG.LieType.SeitzGeneration.ExcHighThree.Killed
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
 public import CFSG.Sporadic.Suz.Simple
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -289,7 +290,7 @@ private lemma rootChar_eq_one_of_two_dvd {L : Type} [Field L]
     rootChar a α = 1 := by
   obtain ⟨m, hm⟩ := hd
   have h1 : rootChar a α = (-1 : Lˣ) ^ (∑ i, α i * (k i : ℤ)) := by
-    rw [rootChar, ← CFSG.LieType.SeitzGeneration.ExcHighThree.prod_zpow_eq_zpow_sum_of_group]
+    rw [rootChar, ← prodZpowSum]
     exact Finset.prod_congr rfl fun i _ => by
       rw [hak i, ← zpow_natCast, ← zpow_mul, mul_comm]
   rw [h1, hm, zpow_mul]
@@ -323,7 +324,7 @@ theorem twLangData_kills_two {K : Type} [Field K] [Finite K] {σ : K ≃+* K} {q
       rootDiagUnit TwistTag.E6.tag a = ψ x ∧ ∀ i, a i ^ 2 = 1 := by
     intro x hx
     obtain ⟨a, ha⟩ :=
-      CFSG.LieType.SeitzGeneration.ExcHighThree.exists_rootDiagUnit_of_mem_torusGroup
+      StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup
         (hψt x hx)
     refine ⟨a, ha, fun i => ?_⟩
     have e1 : rootDiagUnit TwistTag.E6.tag (a ^ 2) = (rootDiagUnit TwistTag.E6.tag a) ^ 2 :=

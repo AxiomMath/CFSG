@@ -1,7 +1,6 @@
 module
 
 public import Certificates.Kernel.BabyMonster.Chain2
-public import CFSG.Certificates.Kernel.BabyMonster.Max2Br.All
 public import CFSG.Certificates.Kernel.BabyMonster.Max2.Check1
 public import CFSG.Certificates.Kernel.BabyMonster.Max2.Check2
 public import CFSG.Certificates.Kernel.BabyMonster.Max2.Check73
@@ -22,6 +21,7 @@ public import CFSG.Certificates.Kernel.BabyMonster.Max2Br.Check6
 public import CFSG.Certificates.Kernel.BabyMonster.Max2Br.Check7
 public import CFSG.Certificates.Kernel.BabyMonster.Max2Br.Check8
 public import CFSG.Certificates.Kernel.BabyMonster.Max2Br.Check9
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -32,19 +32,6 @@ open CFSG.KC.BM CFSG.Monster.B.Dyadic
 set_option maxRecDepth 100000
 
 local notation "MatB" => Matrix (Fin 4370) (Fin 4370) (ZMod 2)
-
-theorem brm1 {A W C : List Nat} (hW : wfMat W = true) (hA : wfMat A = true)
-    (h : AllStrips [W] A C) : stripMat A * stripMat W = stripMat C := by
-  have e := stripMat_mul_of_allStrips (Ws := [W]) (fun X hX => by
-    rw [List.mem_singleton.1 hX]
-    exact hW) hA h
-  rwa [List.map_cons, List.map_nil, List.foldl_cons, List.foldl_nil] at e
-
-theorem br_foldl {M : Type*} [Monoid M] (a : M) (l : List M) :
-    l.foldl (· * ·) a = a * l.prod := by
-  induction l generalizing a with
-  | nil => rw [List.foldl_nil, List.prod_nil, mul_one]
-  | cons x l ih => rw [List.foldl_cons, ih, List.prod_cons, mul_assoc]
 
 @[expose] noncomputable def blockK (b : List Bool) : MatB :=
   (b.map fun l => if l then cK else dK).prod
@@ -172,7 +159,7 @@ theorem wordCD_u (hc : cK = stripMat Max2.r11) (hd : dK = stripMat Max2.r4) :
     simp only [uBlocks, uL, List.map_cons, List.map_nil, br_bba hc hd, br_bab hc hd,
       br_bbb hd, br_abb hc hd]
   have hu : uL.map stripMat = stripMat Max2Br.Lbba :: uL.tail.map stripMat := rfl
-  rw [br_foldl] at h
+  rw [CFSG.br_foldl] at h
   rw [← h, bridgeU_eq, wordCD_flatten, hL, hu, List.prod_cons]
 
 theorem wordCD_v (hc : cK = stripMat Max2.r11) (hd : dK = stripMat Max2.r4) :
@@ -185,7 +172,7 @@ theorem wordCD_v (hc : cK = stripMat Max2.r11) (hd : dK = stripMat Max2.r4) :
     simp only [vBlocks, vL, List.map_cons, List.map_nil, br_bba hc hd, br_bab hc hd,
       br_aba hc hd, br_ba hc hd]
   have hv : vL.map stripMat = stripMat Max2Br.Lbba :: vL.tail.map stripMat := rfl
-  rw [br_foldl] at h
+  rw [CFSG.br_foldl] at h
   rw [← h, bridgeV_eq, wordCD_flatten, hL, hv, List.prod_cons]
 
 theorem br_prodK_eq (l : List MatB) : prodK l = l.prod := by
@@ -218,7 +205,7 @@ theorem qK_bridge : qK CFSG.Monster.B.Bin.bridgeZ = stripMat Max2Br.Zq := by
       Max2.wf_E17, Max2.wf_E20, and_self]
   have h := stripMat_wchain zchain hwf Max2.wf_Xb
   have h22 : CFSG.Monster.B.Bin.bridgeZ.testBit 22 = true := by decide
-  rw [br_foldl] at h
+  rw [CFSG.br_foldl] at h
   rw [← h, qK, br_prodK_ite (fun j => CFSG.Monster.B.Bin.bridgeZ.testBit j), bridgeZ_bits,
     br_prodK_eq, bridgeZ_E]
   simp only [h22, ite_true]
@@ -232,7 +219,7 @@ theorem zq_prod : ZqK = XK * (bridgeZE.map EK).prod := by
       Max2.wf_E4, Max2.wf_E7, Max2.wf_E9, Max2.wf_E10, Max2.wf_E11, Max2.wf_E15, Max2.wf_E16,
       Max2.wf_E17, Max2.wf_E20, and_self]
   have h := stripMat_wchain zchain hwf Max2.wf_Xb
-  rw [br_foldl] at h
+  rw [CFSG.br_foldl] at h
   rw [ZqK, XK, bridgeZE_map]
   exact h.symm
 

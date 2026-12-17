@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GLTheoremB.PQuotientTools
 public import CFSG.RankThree.PartTwo.Sec4.T444.Coprime
 public import CFSG.RankThree.PartOne.S12.Sec1511SPEFStar
 public import CFSG.LocalAnalysis.SectionRank.SubgroupRank
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -100,7 +101,7 @@ theorem exists_lift_normalizer_zpowers {H₀ : Subgroup Hh} (hH₀ : IsStronglyP
   have hc3' : c ^ 3 = 1 := by
     rw [← hc3]
     exact pow_orderOf_eq_one c
-  have hE : IsPGroup 3 (Subgroup.zpowers c) := StrongP.isPGroup_zpowers_of_pow_eq_one hc3'
+  have hE : IsPGroup 3 (Subgroup.zpowers c) := isPGroup_zpowers_four hc3'
   have hne : Subgroup.zpowers c ≠ ⊥ := by
     rw [Ne, Subgroup.zpowers_eq_bot]
     intro h

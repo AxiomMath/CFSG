@@ -2,6 +2,7 @@ module
 
 import CFSG.LocalAnalysis.RankThreeTheoremC.GL83Generic4_1P3U3Lemma42
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -10,11 +11,6 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 open CFSG.Open Subgroup
 
 variable {G : Type} [Group G]
-
-theorem a6vi_inv_conj_zpow (r w : G) (i : ℤ) : r⁻¹ * w ^ i * r = (r⁻¹ * w * r) ^ i := by
-  have h := conj_zpow (i := i) (a := r⁻¹) (b := w)
-  rw [inv_inv] at h
-  exact h.symm
 
 theorem a6vi_normal_form_eq {x u v : G} (hT : (zpowers u ⊔ zpowers v) ⊓ zpowers x = ⊥)
     (h12 : zpowers u ⊓ zpowers v = ⊥) {a b c a' b' c' : ℤ}
@@ -29,10 +25,10 @@ theorem a6vi_normal_form_eq {x u v : G} (hT : (zpowers u ⊔ zpowers v) ⊓ zpow
       refine Subgroup.mem_inf.mpr
         ⟨?_, mul_mem (inv_mem (zpow_mem_zpowers x a')) (zpow_mem_zpowers x a)⟩
       rw [hx]
-      exact mul_mem (mul_mem (mem_sup_left (zpow_mem_zpowers u b'))
-        (mem_sup_right (zpow_mem_zpowers v c')))
-        (inv_mem (mul_mem (mem_sup_left (zpow_mem_zpowers u b))
-          (mem_sup_right (zpow_mem_zpowers v c))))
+      exact mul_mem (mul_mem (Subgroup.mem_sup_left (zpow_mem_zpowers u b'))
+        (Subgroup.mem_sup_right (zpow_mem_zpowers v c')))
+        (inv_mem (mul_mem (Subgroup.mem_sup_left (zpow_mem_zpowers u b))
+          (Subgroup.mem_sup_right (zpow_mem_zpowers v c))))
     rw [hT] at hmem
     exact mem_bot.mp hmem
   have hxa : x ^ a = x ^ a' := by
@@ -66,13 +62,6 @@ theorem a6vi_zpow_eq_of_three {w : G} (hw : orderOf w = 3) {a b : ℤ}
   have h1 : w ^ (a - b) = 1 := by rw [zpow_sub, h, mul_inv_cancel]
   have := orderOf_dvd_iff_zpow_eq_one.mpr h1
   rwa [hw] at this
-
-theorem a6vi_zpow_eq_of_dvd {w : G} (hw : w ^ 3 = 1) {a b : ℤ} (h : (3 : ℤ) ∣ a - b) :
-    w ^ a = w ^ b := by
-  obtain ⟨c, hc⟩ := h
-  have hab : a = b + 3 * c := by linarith
-  rw [hab, zpow_add, zpow_mul, show ((3 : ℤ)) = ((3 : ℕ) : ℤ) by norm_num, zpow_natCast, hw,
-    one_zpow, mul_one]
 
 theorem a6vi_exists_order_three {r x : G} (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1)
     (hxe₁ : Commute x (r * x * r⁻¹)) (hxe₂ : Commute x (r * (r * x * r⁻¹) * r⁻¹))
@@ -133,8 +122,8 @@ theorem a6vi_exists_order_three {r x : G} (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1)
   have dkj := a6vi_zpow_eq_of_three hxo hk
   have dji := a6vi_zpow_eq_of_three he₂o hj
   have dik := a6vi_zpow_eq_of_three he₁o hi
-  have hjk : e₂ ^ j = e₂ ^ k := a6vi_zpow_eq_of_dvd he₂3 (by omega)
-  have hik : e₁ ^ i = e₁ ^ k := a6vi_zpow_eq_of_dvd he₁3 (by omega)
+  have hjk : e₂ ^ j = e₂ ^ k := zpow_eq_of_dvd he₂3 (by omega)
+  have hik : e₁ ^ i = e₁ ^ k := zpow_eq_of_dvd he₁3 (by omega)
   have hc' : r ^ 3 = x ^ k * e₂ ^ k * e₁ ^ k := by rw [hc, ht, hjk, hik, mul_assoc]
   refine ⟨k, ?_⟩
   have hx' : r⁻¹ * x * r = e₂ := by rw [← hre₂]; group
@@ -142,7 +131,7 @@ theorem a6vi_exists_order_three {r x : G} (hx3 : x ^ 3 = 1) (hx1 : x ≠ 1)
   have e : (r * x ^ (-k)) ^ 3 =
       r ^ 3 * (r⁻¹ * (r⁻¹ * x ^ (-k) * r) * r) * (r⁻¹ * x ^ (-k) * r) * x ^ (-k) := by
     rw [pow_three, pow_three]; group
-  rw [e, a6vi_inv_conj_zpow, hx', a6vi_inv_conj_zpow, he₂', hc']
+  rw [e, inv_conj_zpow, hx', inv_conj_zpow, he₂', hc']
   group
 
 end CFSG.LocalAnalysis.RankThreeTheoremC

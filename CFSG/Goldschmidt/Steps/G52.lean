@@ -8,6 +8,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section1
 import CFSG.FeitThompson.OddOrderTheorem
 import CFSG.Goldschmidt.Steps.Balance
 public import CFSG.Goldschmidt.StatementsG
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -18,12 +19,6 @@ open CFSG.GorensteinWalter hiding oddCoreOf
 namespace G52
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem orderOf_eq_two_of_mem {A : Subgroup G} (hA : CFSG.Open.IsElemAbelian 2 A) {a : G}
-    (ha : a ∈ A) (ha1 : a ≠ 1) : orderOf a = 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime (hA.2 a ha) ha1
 
 omit [Finite G] in
 theorem isElemAbelian_conjSub_inf {A : Subgroup G} (hA : CFSG.Open.IsElemAbelian 2 A) (g : G)
@@ -144,7 +139,7 @@ theorem G52_of (h37 : S_G37) : S_G52 := by
   right
   have hFH : generalizedFittingSubgroupOf H ≤ H := generalizedFittingSubgroupOf_le H
   have hVCB : Y ⊔ Subgroup.centralizer (Y : Set G) ≤ M :=
-    (Walter.sup_centralizer_le_normalizer Y).trans hNM
+    (primary_centralizer_join_le_normalizer Y).trans hNM
   have hSF := Walter.subnormalHull_le_generalizedFitting hYF
   have hSsn := Walter.isSubnormal_subnormalHull hYF hYsn
   have hSC := Walter.generalizedFitting_inf_centralizer_subnormalHull_le H Y
@@ -165,17 +160,17 @@ theorem G52_of (h37 : S_G37) : S_G52 := by
         (le_sup_right.trans hVCB)
     have hPC : M ⊓ Subgroup.centralizer ({a} : Set G) ≤
         Subgroup.normalizer (qCoreOf H p : Set G) :=
-      inf_le_right.trans (hCH.trans (le_normalizer_of_isNormalIn hPn))
+      inf_le_right.trans (hCH.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local hPn))
     obtain ⟨⟨hPFM, hPsnM⟩, -⟩ :=
       h37M (qCoreOf H p) hPM hPC (eq_componentLayerOf_sup_of_isPGroup hp hPp hodd)
     rw [hPt] at hPFM hPsnM
     have hNP : Subgroup.normalizer (qCoreOf H p : Set G) = H :=
       normalizer_eq_of_nontrivial_normal_in_coatom hsimple hHco hPn.1 hne
         ((Subgroup.normal_subgroupOf_iff_le_normalizer hPn.1).mpr
-          (le_normalizer_of_isNormalIn hPn))
+          (GorensteinWalter.le_normalizer_of_isNormalIn_local hPn))
     have hSbar : Walter.subnormalHull M (qCoreOf H p) ≤ H :=
       (Walter.subnormalHull_le_sup_centralizer hPFM hPsnM).trans
-        ((Walter.sup_centralizer_le_normalizer _).trans hNP.le)
+        ((primary_centralizer_join_le_normalizer _).trans hNP.le)
     have hpi : ¬ (2 ≤ Nat.card (primesOfOrder (generalizedFittingSubgroupOf H)) ∨
         2 ≤ Nat.card (primesOfOrder (generalizedFittingSubgroupOf M))) := fun hpi =>
       hMH (bender1970_1_7_iii_equalityOfMaximal hsimple H hHco _ hSF hSsn hSC hSB hM hpi
@@ -216,7 +211,7 @@ theorem G52_of (h37 : S_G37) : S_G52 := by
           (Subgroup.le_centralizer_iff.mp hFME)
       have hEC : M ⊓ Subgroup.centralizer ({a} : Set G) ≤
           Subgroup.normalizer (componentLayerOf H : Set G) :=
-        inf_le_right.trans (hCH.trans (le_normalizer_of_isNormalIn (componentLayerOf_isNormalIn H)))
+        inf_le_right.trans (hCH.trans (GorensteinWalter.le_normalizer_of_isNormalIn_local (componentLayerOf_isNormalIn H)))
       obtain ⟨-, h2, -⟩ := h37M (componentLayerOf H) hEHM hEC (componentLayerOf_eq_sup H)
       have hEEM : componentLayerOf H ≤ componentLayerOf M := by
         refine sSup_le fun K hK => ?_

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.K32TableCrit2
 public import CFSG.Goldschmidt.Steps.GoldTypeBender
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -308,7 +309,7 @@ theorem k32_V_le_of_cyclic_sylow {A V J : Subgroup Γ} [J.Normal] (hA : IsA4Bloc
     exact hVJ (k32_V_le_of_inf_ne_bot hA hne)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨v₁, hv₁, v₂, hv₂, h1, h2, h12⟩ :=
-    CFSG.Goldschmidt.GoldType.exists_ne_one_of_two_lt (S := V) (by rw [hA.card_U]; norm_num)
+    exists_ne_one_of_two_lt (B := V) (by rw [hA.card_U]; norm_num)
   have hπ1 : ∀ v ∈ V, QuotientGroup.mk' J v = 1 → v = 1 := by
     intro v hv hπ
     have : v ∈ V ⊓ J := ⟨hv, (QuotientGroup.eq_one_iff v).mp hπ⟩

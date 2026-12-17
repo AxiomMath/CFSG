@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD1426AltSeven
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -66,20 +69,6 @@ omit [Finite Y] in
 theorem alphaHom_pow_eq_one {y : Y} (hy : y ^ 3 = 1) : (alphaHom K hK eK y) ^ 3 = 1 := by
   rw [← map_pow, hy, map_one]
 
-theorem conj_injective (hZ : Subgroup.center S = ⊥) {x x' : S}
-    (h : MulAut.conj x = MulAut.conj x') : x = x' := by
-  have hc : x'⁻¹ * x ∈ Subgroup.center S := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    have hg' : x * g * x⁻¹ = x' * g * x'⁻¹ := by
-      have := DFunLike.congr_fun h g
-      simpa only [MulAut.conj_apply] using this
-    calc g * (x'⁻¹ * x) = x'⁻¹ * (x' * g * x'⁻¹) * x := by group
-      _ = x'⁻¹ * (x * g * x⁻¹) * x := by rw [hg']
-      _ = x'⁻¹ * x * g := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.1 hc).symm
-
 variable (hInn : ∀ α : MulAut S, α ^ 3 = 1 → ∃ x : S, α = MulAut.conj x)
 
 @[expose] noncomputable def psiFun (y : Y) (hy : y ^ 3 = 1) : S :=
@@ -103,7 +92,7 @@ variable (hZ : Subgroup.center S = ⊥)
 
 @[expose] noncomputable def psiB (B : Subgroup Y) (hB : ∀ b ∈ B, b ^ 3 = 1) : B →* S :=
   MonoidHom.mk' (fun b => psiFun K hK eK hInn (b : Y) (hB b b.2)) (fun b c => by
-    apply conj_injective hZ
+    apply eq_of_conj_eq_conj hZ
     rw [map_mul (MulAut.conj), psiFun_spec, psiFun_spec, psiFun_spec, Subgroup.coe_mul,
       map_mul (alphaHom K hK eK)])
 
@@ -166,7 +155,7 @@ theorem psiFun_eq_one_iff (hq : CFSG.Open.IsQuasisimple ↥K) (y : Y) (hy : y ^ 
     calc h' * y = (y * h' * y⁻¹) * y := by rw [h2]
       _ = y * h' := by group
   · intro hc
-    apply conj_injective hZ
+    apply eq_of_conj_eq_conj hZ
     rw [hspec, map_one]
     apply MulEquiv.ext
     intro x
@@ -198,7 +187,7 @@ theorem exists_lift [Finite S] {K : Subgroup Y} (hZp : IsPGroup 3 ↥(Subgroup.c
     obtain ⟨k, hk⟩ := piK_surjective K eK x
     exact ⟨k, hk⟩
   have hQcard : Nat.card (T0.comap π) = 4 * Nat.card Z := by
-    rw [KD264Util.card_comap_eq_mul π T0 hrange, hT0, hker]
+    rw [card_comap_eq π T0 hrange, hT0, hker]
   have h4dvd : 2 ^ 2 ∣ Nat.card (T0.comap π) := by
     rw [hQcard]; exact dvd_mul_right 4 _
   obtain ⟨Q1, hQ1⟩ := Sylow.exists_subgroup_card_pow_prime 2 h4dvd
@@ -232,7 +221,7 @@ theorem exists_lift [Finite S] {K : Subgroup Y} (hZp : IsPGroup 3 ↥(Subgroup.c
     intro h
     have hc := Subgroup.mem_center_iff.1 hz h
     rw [← hc, mul_inv_cancel_right]
-  have hprod := card_sup_mul_card_inf_of_le_normalizer hZnorm
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hZnorm
   rw [hTKbot, Subgroup.card_bot, hTKcard, mul_one] at hprod
   have hsup : TK ⊔ Z = T0.comap π := by
     apply Subgroup.eq_of_le_of_card_ge (sup_le hTKQ hZQ)
@@ -290,12 +279,12 @@ theorem kd1426_core [Finite S] (K B : Subgroup Y) (hK : K.Normal)
   have hmulB : Nat.card B0 * Nat.card ψ.range = Nat.card B := by
     rw [← hcardker]
     exact Subgroup.card_ker_mul_card_range ψ
-  have hR9 : Nat.card ψ.range ≤ 9 := h9 _ (isElemAbelian_range hB ψ)
+  have hR9 : Nat.card ψ.range ≤ 9 := h9 _ (H1017.elemAbelian_range hB ψ)
   have hB0le : Nat.card B0 ≤ 9 := by
     by_contra hlt
     push Not at hlt
     have hB0el : ∀ g ∈ B0, g ^ 3 = 1 := fun g hg => hB3 g (Subgroup.mem_inf.1 hg).1
-    obtain ⟨m, hm⟩ := KD1426AltSeven.card_three_pow hB0el
+    obtain ⟨m, hm⟩ := card_three_pow hB0el
     have hm3 : 3 ≤ m := by
       by_contra h
       push Not at h
@@ -311,7 +300,7 @@ theorem kd1426_core [Finite S] (K B : Subgroup Y) (hK : K.Normal)
     have hEB : E ≤ B := hEB0.trans inf_le_left
     have hEcard : Nat.card E = 3 ^ 3 := by
       rw [hEdef, Subgroup.card_map_of_injective B0.subtype_injective, hE0]
-    have hEel : IsElemAbelian 3 E := isElemAbelian_of_le hEB hB
+    have hEel : IsElemAbelian 3 E := MovingAround.l119_isElemAbelian_of_le hEB hB
     have hEC : ∀ e ∈ E, e ∈ Subgroup.centralizer (K : Set Y) := fun e he =>
       (Subgroup.mem_inf.1 (hEB0 he)).2
     have hKE : K ⊓ Subgroup.centralizer (E : Set Y) = K := by
@@ -323,7 +312,7 @@ theorem kd1426_core [Finite S] (K B : Subgroup Y) (hK : K.Normal)
     have h1 := hH E hEB hEel hEcard
     rw [hKE, hlayer] at h1
     have hKbot : K = ⊥ := h1
-    have hnt := isQuasisimple_nontrivial hq
+    have hnt := ComponentClassification.Quasisimple.nontrivial hq
     exact not_nontrivial_iff_subsingleton.2 (by rw [hKbot]; exact inferInstance) hnt
   have hc81 : 81 ≤ Nat.card B := by norm_num at hcard; exact hcard
   have hB0ge : 9 ≤ Nat.card B0 := by
@@ -340,7 +329,7 @@ theorem kd1426_core [Finite S] (K B : Subgroup Y) (hK : K.Normal)
     rw [← hmulB, hB0eq, hReq]
     norm_num
   have hA_le : B0 ≤ B := inf_le_left
-  have hA_el : IsElemAbelian 3 B0 := isElemAbelian_of_le hA_le hB
+  have hA_el : IsElemAbelian 3 B0 := MovingAround.l119_isElemAbelian_of_le hA_le hB
   have hAC : ∀ a ∈ B0, a ∈ Subgroup.centralizer (K : Set Y) := fun a ha =>
     (Subgroup.mem_inf.1 ha).2
   have hKA : K ⊓ Subgroup.centralizer (B0 : Set Y) = K := by
@@ -449,7 +438,7 @@ theorem kd1426_core [Finite S] (K B : Subgroup Y) (hK : K.Normal)
     intro y hy
     obtain ⟨t, _, rfl⟩ := (hTYmem y).1 hy
     exact t.2
-  have hTYel : IsElemAbelian 2 TY := KD264Rank.isElemAbelian_map K.subtype_injective hTKel
+  have hTYel : IsElemAbelian 2 TY := KD264Gen.isElemAbelian_map K.subtype_injective hTKel
   have hTYcard : Nat.card TY = 4 := by
     rw [hTYdef, Subgroup.card_map_of_injective K.subtype_injective, hTKcard]
   have hnormY : ∀ b ∈ B, ∀ y ∈ TY, b * y * b⁻¹ ∈ TY := by

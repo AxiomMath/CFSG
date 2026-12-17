@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec6P64Gen
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec6P64Grp
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec6P64Lab
 public import CFSG.Quasithin.Recognition.GoldschmidtFan86Sec5P52S
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -28,7 +30,7 @@ theorem fan64 (F : FanTree Γ G) (hΞ : ∃ T : Track Γ G, InXi T) (h61 : Fan61
   have : Finite (Subgroup.closure (zGen L α)) := by
     have := F.finite_nbrStab α
     exact Finite.of_injective (Subgroup.inclusion hK) (Subgroup.inclusion_injective hK)
-  refine ⟨closure_comm hcomm, hα, fun x hx hxo => ?_⟩
+  refine ⟨GroupTheory.TwoWeights.closure_comm hcomm, hα, fun x hx hxo => ?_⟩
   have hxo5 : orderOf x = 5 := by rw [hxo, hα]
   have hxo' : orderOf x = valence Γ α := hxo
   have hxS : x • α = α := MulAction.mem_stabilizer_iff.1 hx
@@ -46,7 +48,7 @@ theorem fan64 (F : FanTree Γ G) (hΞ : ∃ T : Track Γ G, InXi T) (h61 : Fan61
       exact z_sq hδ
     | one => simp
     | mul a b ha hb ha2 hb2 =>
-      have hab := closure_comm hcomm a ha b hb
+      have hab := GroupTheory.TwoWeights.closure_comm hcomm a ha b hb
       calc a * b * (a * b) = a * (b * a) * b := by group
         _ = a * (a * b) * b := by rw [← hab]
         _ = a * a * (b * b) := by group
@@ -55,7 +57,7 @@ theorem fan64 (F : FanTree Γ G) (hΞ : ∃ T : Track Γ G, InXi T) (h61 : Fan61
       rw [← mul_inv_rev, ha2, inv_one]
   have hnorm : ∀ v ∈ Subgroup.closure (zGen L α),
       x * v * x⁻¹ ∈ Subgroup.closure (zGen L α) := by
-    refine conj_mem_closure ?_
+    refine SimsG4.OrthMinus.conj_mem_closure ?_
     rintro _ ⟨δ, hδ, hd, rfl⟩
     refine ⟨x • δ, by rw [F.valence_smul_eq]; exact hδ, ?_, (z_smul hδ x).symm⟩
     have := dist_smul F x α δ
@@ -88,7 +90,7 @@ theorem fan64 (F : FanTree Γ G) (hΞ : ∃ T : Track Γ G, InXi T) (h61 : Fan61
     exact (H.dist l₀ (x • l₀) hne hv0 hv0' (Or.inr hd4)).symm
   have hx5 : x ^ 5 = 1 := by rw [← hxo5]; exact pow_orderOf_eq_one x
   have key := relIndex_centralizer_eq_sixteen (Subgroup.closure (zGen L α)) x z (L.z l₀) hx5
-    (closure_comm hcomm) hsq hnorm hxz hcx hgen
+    (GroupTheory.TwoWeights.closure_comm hcomm) hsq hnorm hxz hcx hgen
   rw [key]
   norm_num
 

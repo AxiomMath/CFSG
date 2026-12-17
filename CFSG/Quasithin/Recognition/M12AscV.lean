@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Recognition.M12AscModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -99,10 +101,10 @@ theorem ascV_le_fSub [Finite G] (hyp : Asc03Hyp G z) {g : G} (hgz : g * z * g⁻
 theorem ascV_le_E [Finite G] (hyp : Asc03Hyp G z) {g : G} (hgz : g * z * g⁻¹ ≠ z)
     (hsQ : g * z * g⁻¹ ∈ ascQ z) : ∀ x ∈ m.ascV hyp hgz hsQ, x ∈ ascE z g := by
   obtain ⟨hzQ', -, -, -, -⟩ := config_of_conj hyp hgz hsQ
-  have hzQg : z ∈ (ascQ z).map (MulAut.conj g).toMonoidHom := (mem_map_conj_iff _ g z).2 hzQ'
+  have hzQg : z ∈ (ascQ z).map (MulAut.conj g).toMonoidHom := (ffTorus_mem_map_conj_iff _ g z).2 hzQ'
   have hzE : z ∈ ascE z g := ⟨(extraspecialAt_ascQ hyp).mem, hzQg⟩
   have hsE : g * z * g⁻¹ ∈ ascE z g :=
-    ⟨hsQ, (mem_map_conj_iff _ g _).2 (by
+    ⟨hsQ, (ffTorus_mem_map_conj_iff _ g _).2 (by
       rw [show g⁻¹ * (g * z * g⁻¹) * g = z by group]
       exact (extraspecialAt_ascQ hyp).mem)⟩
   intro x hx
@@ -144,7 +146,7 @@ theorem exists_q' [Finite G] (hyp : Asc03Hyp G z) {g : G} (hgz : g * z * g⁻¹ 
     ∃ q' ∈ (ascQ z).map (MulAut.conj g).toMonoidHom, q' * z * q'⁻¹ = z * (g * z * g⁻¹) := by
   have hEg := (extraspecialAt_ascQ hyp).conj g
   obtain ⟨hzQ', -, -, -, -⟩ := config_of_conj hyp hgz hsQ
-  have hzQg : z ∈ (ascQ z).map (MulAut.conj g).toMonoidHom := (mem_map_conj_iff _ g z).2 hzQ'
+  have hzQg : z ∈ (ascQ z).map (MulAut.conj g).toMonoidHom := (ffTorus_mem_map_conj_iff _ g z).2 hzQ'
   have hcomm := m.z_comm_conj hyp hgz hsQ
   by_contra hno
   push Not at hno
@@ -173,7 +175,7 @@ theorem E_norm_Q [Finite G] (hyp : Asc03Hyp G z) {g : G} (hgz : g * z * g⁻¹ �
     q * e * q⁻¹ ∈ ascE z g := by
   have hE := extraspecialAt_ascQ hyp
   obtain ⟨hzQ', -, -, -, -⟩ := config_of_conj hyp hgz hsQ
-  have hzQg : z ∈ (ascQ z).map (MulAut.conj g).toMonoidHom := (mem_map_conj_iff _ g z).2 hzQ'
+  have hzQg : z ∈ (ascQ z).map (MulAut.conj g).toMonoidHom := (ffTorus_mem_map_conj_iff _ g z).2 hzQ'
   refine ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ hq he.1) (Subgroup.inv_mem _ hq), ?_⟩
   have hc : q * e * q⁻¹ = (q * e * q⁻¹ * e⁻¹) * e := by group
   rw [hc]
@@ -214,13 +216,13 @@ theorem E_le_conjQ [Finite G] (hyp : Asc03Hyp G z) {g : G} (hgz : g * z * g⁻¹
     refine this ?_
     simpa using he.1
   · refine (m.Q_conj_iff hyp (c2 := g) h e).2 ?_
-    exact (mem_map_conj_iff _ g e).1 he.2
+    exact (ffTorus_mem_map_conj_iff _ g e).1 he.2
   · have hc2 : c * z * c⁻¹ = (q * g) * z * (q * g)⁻¹ := by rw [h, ← hqs]; group
     refine (m.Q_conj_iff hyp hc2 e).2 ?_
     have hE' : q⁻¹ * e * q ∈ ascE z g := by
       have := E_norm_Q hyp hgz hsQ (Subgroup.inv_mem _ hq) he
       simpa using this
-    have := (mem_map_conj_iff _ g _).1 hE'.2
+    have := (ffTorus_mem_map_conj_iff _ g _).1 hE'.2
     rwa [show g⁻¹ * (q⁻¹ * e * q) * g = (q * g)⁻¹ * e * (q * g) by group] at this
 
 theorem mem_E_of_normalizer [Finite G] (hyp : Asc03Hyp G z) {g : G} (hgz : g * z * g⁻¹ ≠ z)
@@ -239,7 +241,7 @@ theorem mem_E_of_normalizer [Finite G] (hyp : Asc03Hyp G z) {g : G} (hgz : g * z
   refine ⟨?_, ?_⟩
   · have h1 := m.E_le_conjQ hyp hgz hsQ (c := n⁻¹) (by simpa using hVz) he
     simpa using h1
-  · refine (mem_map_conj_iff _ g _).2 ?_
+  · refine (ffTorus_mem_map_conj_iff _ g _).2 ?_
     have hc : (n⁻¹ * g) * z * (n⁻¹ * g)⁻¹ ∈ m.ascV hyp hgz hsQ := by
       rw [show (n⁻¹ * g) * z * (n⁻¹ * g)⁻¹ = n⁻¹ * (g * z * g⁻¹) * n by group]
       exact hVs
@@ -266,29 +268,6 @@ theorem exists_fixed_of_cube_eq_id {α : Type*} [Finite α] (f : α → α)
     exact ⟨fun x => hno x.1 x.2⟩
   rw [hfix, Fintype.card_eq_nat_card, hcard] at hmod
   exact absurd hmod (by decide)
-
-theorem mem_normalizer_of_forall_conj_mem [Finite G] {V : Subgroup G} {w : G}
-    (h : ∀ v ∈ V, w * v * w⁻¹ ∈ V) : w ∈ Subgroup.normalizer (V : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  have hle : V.map (MulAut.conj w).toMonoidHom ≤ V := by
-    rintro _ ⟨v, hv, rfl⟩
-    exact h v hv
-  have hcard : Nat.card (V.map (MulAut.conj w).toMonoidHom) = Nat.card V :=
-    (Nat.card_congr (Subgroup.equivMapOfInjective V (MulAut.conj w).toMonoidHom
-      (MulAut.conj w).injective).toEquiv).symm
-  have heq : V.map (MulAut.conj w).toMonoidHom = V :=
-    Subgroup.eq_of_le_of_card_ge hle hcard.ge
-  rw [← heq] at hx
-  obtain ⟨v, hv, hvx⟩ := Subgroup.mem_map.1 hx
-  have hvx' : v = x := by
-    have : w * v * w⁻¹ = w * x * w⁻¹ := by simpa [MulAut.conj_apply] using hvx
-    calc v = w⁻¹ * (w * v * w⁻¹) * w := by group
-      _ = w⁻¹ * (w * x * w⁻¹) * w := by rw [this]
-      _ = x := by group
-  rw [← hvx']
-  exact hv
 
 theorem three_dvd_orderOf_of_cycle {n z s : G} (hz : n * z * n⁻¹ = s) (hs : n * s * n⁻¹ = z * s)
     (hzs : n * (z * s) * n⁻¹ = z) (hsz : s ≠ z) (hzsz : z * s ≠ z) : 3 ∣ orderOf n := by
@@ -370,7 +349,7 @@ theorem exists_order_three_fixing [Finite G] (hyp : Asc03Hyp G z) {g : G}
   have hqzq : q * z * q⁻¹ = z := by rw [hqz]; group
   have hq'sq : q' * s * q'⁻¹ = s := by rw [hq's]; group
   have hqN : q ∈ Subgroup.normalizer (V : Set G) := by
-    refine mem_normalizer_of_forall_conj_mem fun v hv => ?_
+    refine mem_normalizer_of_forall fun v hv => ?_
     rcases (m.mem_ascV hyp hgz hsQ).1 hv with h | h | h | h <;> rw [h]
     · simp
     · rw [hqzq]; exact hzV
@@ -381,7 +360,7 @@ theorem exists_order_three_fixing [Finite G] (hyp : Asc03Hyp G z) {g : G}
           _ = s := by rw [← mul_assoc, hz2, one_mul]
       rw [this]; exact hsV
   have hq'N : q' ∈ Subgroup.normalizer (V : Set G) := by
-    refine mem_normalizer_of_forall_conj_mem fun v hv => ?_
+    refine mem_normalizer_of_forall fun v hv => ?_
     rcases (m.mem_ascV hyp hgz hsQ).1 hv with h | h | h | h <;> rw [h]
     · simp
     · rw [hq'z]; exact hzsV
@@ -460,10 +439,10 @@ theorem exists_order_three_fixing [Finite G] (hyp : Asc03Hyp G z) {g : G}
       exact mul_right_cancel this
   have hVE : ∀ x ∈ V, x ∈ ascE z g := by
     obtain ⟨hzQ', -, -, -, -⟩ := config_of_conj hyp hgz hsQ
-    have hzQg : z ∈ (ascQ z).map (MulAut.conj g).toMonoidHom := (mem_map_conj_iff _ g z).2 hzQ'
+    have hzQg : z ∈ (ascQ z).map (MulAut.conj g).toMonoidHom := (ffTorus_mem_map_conj_iff _ g z).2 hzQ'
     have hzE : z ∈ ascE z g := ⟨(extraspecialAt_ascQ hyp).mem, hzQg⟩
     have hsE : s ∈ ascE z g :=
-      ⟨hsQ, (mem_map_conj_iff _ g s).2 (by
+      ⟨hsQ, (ffTorus_mem_map_conj_iff _ g s).2 (by
         rw [show g⁻¹ * s * g = z by rw [hs]; group]
         exact (extraspecialAt_ascQ hyp).mem)⟩
     intro x hx

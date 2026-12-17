@@ -33,13 +33,10 @@ public import CFSG.LocalAnalysis.SectionRank.EvenCover.Catalog
 public import CFSG.LocalAnalysis.SectionRank.LargeRee.SuzukiData
 public import CFSG.LocalAnalysis.SectionRank.OddCover.CatalogOdd
 public import CFSG.LocalAnalysis.SectionRank.SectionAssemblyBase
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4LocalBase
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.MathieuLocalBase
 public import CFSG.LocalAnalysis.SectionRank.TitsCover
 public import CFSG.LocalAnalysis.ShultStronglyClosedTI.UnitaryRootAutomorphism
 public import CFSG.Monster.Code.Weights
-public import CFSG.Permutation.BurnsideSchur
-public import CFSG.Quasithin.Background.A3Components
 public import CFSG.Quasithin.Background.A3ComponentsAmbient
 public import CFSG.Quasithin.Background.Module
 public import CFSG.RankThree.GF2n.Smith81.InspKFacts
@@ -58,14 +55,12 @@ public import CFSG.RankThree.GF2n.Tim79CentL
 public import CFSG.RankThree.GF2n.Tim79Mod
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Defs
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
-public import CFSG.SignalizerFunctorTheorem.Nonsolvable.SolComponent
 public import CFSG.Sporadic.J4.Simple
-public import CFSG.Sporadic.J4Base
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.Sporadic.Th.Max3.Involutions
-public import Certificates.Certificate10089Base
-public import Certificates.Certificate10091Base
+public import Certificates.Data.CFSGNative.SectionRank.J4Local
+public meta import Certificates.Data.CFSGNative.SectionRank.J4Local
 
 public noncomputable section
 
@@ -389,18 +384,9 @@ theorem commute_tElt_longRootElt : Commute (tElt (K := K)) (longRootElt K : ModG
   exact commute_of_mem_g2RankOne_r tElt_mem_g2RankOne 1
 
 omit [Finite K] in
-theorem coe_uSL_mul_vSL :
-    ((uSL (1 : K) * vSL 1 : SL2 K) : Matrix (Fin 2) (Fin 2) K) = !![0, 1; 1, 1] := by
-  apply Matrix.ext
-  intro i j
-  rw [Matrix.SpecialLinearGroup.coe_mul]
-  fin_cases i <;> fin_cases j <;>
-    simp [uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two]; char2_ring
-
-omit [Finite K] in
 theorem orderOf_uSL_mul_vSL : orderOf (uSL (1 : K) * vSL 1) = 3 := by
   have hA3mat : (((uSL (1 : K) * vSL 1 : SL2 K) : Matrix (Fin 2) (Fin 2) K)) ^ 3 = 1 := by
-    rw [coe_uSL_mul_vSL]
+    rw [SeitzReduction.EPilot.coe_uSL_one_mul_vSL_one]
     apply Matrix.ext
     intro i j
     fin_cases i <;> fin_cases j <;>
@@ -413,7 +399,7 @@ theorem orderOf_uSL_mul_vSL : orderOf (uSL (1 : K) * vSL 1) = 3 := by
   have hAne : uSL (1 : K) * vSL 1 ≠ 1 := by
     intro h
     have h00 := congrArg (fun g : SL2 K => ((g : Matrix (Fin 2) (Fin 2) K) 0 0)) h
-    rw [coe_uSL_mul_vSL, Matrix.SpecialLinearGroup.coe_one] at h00
+    rw [SeitzReduction.EPilot.coe_uSL_one_mul_vSL_one, Matrix.SpecialLinearGroup.coe_one] at h00
     simp at h00
   exact orderOf_eq_prime hA3 hAne
 

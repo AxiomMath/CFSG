@@ -22,8 +22,6 @@ open CertificateChecks.KernelHS100
 
 @[expose] noncomputable def F (j : Nat) : Nat := FV.F j
 
-theorem hsz : szOK 100 7 = true := by quickRfl
-
 theorem permF : allN 82 (fun j => permB 100 7 (F j)) = true := by quickRfl
 
 theorem hnums : Nat.beq EQ.N 125 = true ∧ Nat.beq EQ.ng 2 = true ∧ Nat.beq EA0.N 25 = true ∧

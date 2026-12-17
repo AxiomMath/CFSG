@@ -1,8 +1,9 @@
 module
 
 public import CFSG.Sporadic.Co1Patterson.GraphNative
-public import Certificates.Certificate810305
 public import CFSG.LargeExtraspecial.S12Seven
+import Certificates.Kernel.Co1I301.C810305
+public import CFSG.Sporadic.Co1I301.Inputs
 
 public section
 
@@ -32,13 +33,9 @@ theorem nrep_aC : NRep aRw aNC := by
   rw [nativeEmb_aNC]
   exact rep_iotaA
 
-theorem eq_of_nrep {R : Native.Rows} {x y : NativeSporadic.Co1} (hx : NRep R x) (hy : NRep R y) :
-    x = y :=
-  hx.unique hy
-
 theorem commute_of_nrep {R S : Native.Rows} {x y : NativeSporadic.Co1} (hR : NRep R x)
     (hS : NRep S y) (h : commR R S = true) : x * y = y * x :=
-  eq_of_nrep (hR.mul hS) ((beq_iff_eq.1 h) ▸ hS.mul hR)
+  CFSG.Sporadic.Co1Patterson.NRep.unique (hR.mul hS) ((beq_iff_eq.1 h) ▸ hS.mul hR)
 
 theorem nrep_pow {R : Native.Rows} {x : NativeSporadic.Co1} (hR : NRep R x) :
     ∀ n : ℕ, NRep (Native.pow R n) (x ^ n)
@@ -47,7 +44,7 @@ theorem nrep_pow {R : Native.Rows} {x : NativeSporadic.Co1} (hR : NRep R x) :
 
 theorem eq_one_of_nrep {R : Native.Rows} {x : NativeSporadic.Co1} (hR : NRep R x)
     (h : R = Native.one) : x = 1 :=
-  eq_of_nrep hR (h ▸ NRep.one')
+  CFSG.Sporadic.Co1Patterson.NRep.unique hR (h ▸ NRep.one')
 
 theorem ne_one_of_nrep {R : Native.Rows} {x : NativeSporadic.Co1} (hR : NRep R x)
     (hv : CFSG.Sporadic.Co1.InvNative.validRows R = true) (h : R ≠ Native.one) : x ≠ 1 := by
@@ -61,7 +58,7 @@ theorem validRows_pow {R : Native.Rows} (hR : CFSG.Sporadic.Co1.InvNative.validR
 
 theorem co1RowCheck_parts : chkDag () = true ∧ chkD () = true ∧ chkRoots () = true ∧
     chkOrbit () = true ∧ chkR0 () = true ∧ chkK () = true ∧ chkE () = true := by
-  have h := (Certificates.certificate810305 : co1RowCheck () = true)
+  have h := (CertificateChecks.KernelCo1I301.c810305 : co1RowCheck () = true)
   simp only [co1RowCheck, Bool.and_eq_true] at h
   obtain ⟨⟨⟨⟨⟨⟨h1, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
   exact ⟨h1, h2, h3, h4, h5, h6, h7⟩

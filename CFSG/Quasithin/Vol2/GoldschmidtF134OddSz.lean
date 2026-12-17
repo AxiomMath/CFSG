@@ -14,16 +14,6 @@ open CFSG.Quasithin CFSG.QuasithinUnique CFSG.QuasithinUnique.Vol2Native
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 open CFSG.Blueprint CFSG.LieType.Ree
 
-theorem center_suzukiGroup_eq_bot {a : ℕ} {K : Type} [Field K]
-    [Finite K] (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1)) :
-    Subgroup.center (suzukiGroup a K) = ⊥ := by
-  obtain ⟨-, hnt, hsimp⟩ := suzuki_simple ha hK
-  have hperf := (suzuki_perfect ha hK).2
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center (suzukiGroup a K)) with h | h
-  · exact h
-  · exact absurd (commutator_eq_bot_iff _ |>.1 ((commutator_eq_bot_iff_center_eq_top _).2 h))
-      (Group.IsPerfect.not_isMulCommutative _)
-
 theorem normalizer_of_suzuki_borel {A : Type} [Group A]
     {L B U : Subgroup A} {m p : ℕ} (hp : p.Prime) (hL : CFSG.Blueprint.SuzukiModel ↥L 2 m)
     (hUB : U ≤ B) (hBL : B ≤ L) (hU : IsSylowTwoOf U L)
@@ -75,7 +65,7 @@ theorem facts134Odd_szLocal :
       intro s
       obtain ⟨l, rfl⟩ := e.surjective s
       rw [← map_mul, ← map_mul, hx l]
-    rw [center_suzukiGroup_eq_bot ha hK, Subgroup.mem_bot] at hex
+    rw [Vol2.Ch10.SecD.C10P06.center_suzuki_eq_bot ha hK, Subgroup.mem_bot] at hex
     exact e.injective (hex.trans (map_one e).symm)
   obtain ⟨x, hx⟩ := exists_inner_of_odd_outer hgL hodd hg2
   exact fix_of_inner hZ hU hp (by omega) (hBL hyB) hyo hyN hgU hgy hg2 hx

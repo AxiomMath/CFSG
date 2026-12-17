@@ -19,17 +19,8 @@ section Act
 
 variable {F : Type} [Field F] [CharP F 2]
 
-theorem act_mul (g h : ↥(cayleyGroup F)) (w : Ix3 → F) :
-    g2Act (g * h) w = g2Act g (g2Act h w) := by
-  rw [map_mul]
-  rfl
-
-theorem act_one (w : Ix3 → F) : g2Act (1 : ↥(cayleyGroup F)) w = w := by
-  rw [map_one]
-  rfl
-
 theorem act_inv_apply (g : ↥(cayleyGroup F)) (w : Ix3 → F) : g2Act g⁻¹ (g2Act g w) = w := by
-  rw [← act_mul, inv_mul_cancel, act_one]
+  rw [← Vol2.Ch11.G2Q8.g2Act_mul_apply, inv_mul_cancel, B5.G2D.g2Act_one_apply]
 
 end Act
 
@@ -88,13 +79,13 @@ theorem code_act_wordElem
     code (g2Act (wordElem ws) w₀) = applyW ws := by
   induction ws with
   | nil =>
-    rw [wordElem, act_one]
+    rw [wordElem, B5.G2D.g2Act_one_apply]
     exact code_w₀
   | cons b ws ih =>
     cases b
-    · rw [wordElem, act_mul, act_a, code_mulVec_A', ih]
+    · rw [wordElem, Vol2.Ch11.G2Q8.g2Act_mul_apply, act_a, code_mulVec_A', ih]
       simp [applyW]
-    · rw [wordElem, act_mul, act_b, code_mulVec_B', ih]
+    · rw [wordElem, Vol2.Ch11.G2Q8.g2Act_mul_apply, act_b, code_mulVec_B', ih]
       simp [applyW]
 
 theorem exists_conj
@@ -106,10 +97,10 @@ theorem exists_conj
   · rw [Subgroup.coe_mul, Subgroup.coe_mul, Subgroup.coe_inv]
     exact Subgroup.mul_mem _ (Subgroup.mul_mem _ hg g2b_mem) (Subgroup.inv_mem _ hg)
   · rw [conj_pow, g2b_pow_three, mul_one, mul_inv_cancel]
-  · rw [act_mul, act_mul, act_inv_apply, act_b_w₀]
+  · rw [Vol2.Ch11.G2Q8.g2Act_mul_apply, Vol2.Ch11.G2Q8.g2Act_mul_apply, act_inv_apply, act_b_w₀]
   · obtain ⟨w, hw⟩ := exists_moved_b
     refine ⟨g2Act g w, fun h => hw ?_⟩
-    rw [act_mul, act_mul, act_inv_apply] at h
+    rw [Vol2.Ch11.G2Q8.g2Act_mul_apply, Vol2.Ch11.G2Q8.g2Act_mul_apply, act_inv_apply] at h
     have h2 := congrArg (g2Act g⁻¹) h
     rwa [act_inv_apply, act_inv_apply] at h2
 

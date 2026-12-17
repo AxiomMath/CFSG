@@ -57,7 +57,7 @@ theorem i112c_ext (T : Tables112) (TL : TableL2) (TT : Tables112Types) (TM : Tab
       rcases hcZ with h3' | ⟨h9, -, hC, -⟩
       · exact Or.inl h3'
       · exact Or.inr ⟨h9, hC⟩
-    · exact i112v_ext_sylow TM hL (i116e_isQuasisimple hQcore hLbar) (isKGroup_of_le hQK _) hZ3'
+    · exact i112v_ext_sylow TM hL (i116e_isQuasisimple hQcore hLbar) (Open.IsKGroup.subgroup hQK _) hZ3'
         ht5 hRL hR3 hRmax
 
 end CFSG.LocalAnalysis.GLTheoremA

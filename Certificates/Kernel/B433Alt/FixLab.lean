@@ -1,6 +1,8 @@
 module
 
 public import Certificates.Kernel.B433Alt.FixNode
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 set_option maxRecDepth 100000
 
@@ -38,43 +40,53 @@ theorem rho_apply_of {l : List ℕ} (hw : wInH (wOfL l) = true) (hl : wList (wOf
   rwa [wVal, hl] at this
 
 theorem f0_spec (x : Fin 31671) : CFSG.KD.B4AX.F0.testBit x = decide (d0 x = x) := by
-  have h := Nat.eq_of_beq_eq_true (glChk_iff 0 (by norm_num))
-  change Nat.land (fixedSet 15 (apP CFSG.KD.YMY432F.Nf 15 dWL (idP 15))) allP = CFSG.KD.B4AX.F0 at h
+  have h0 : CFSG.KD.B4AX.f0Chk = true := by
+    have g := glChk_iff 0 (by norm_num)
+    rwa [CFSG.KD.B4AX.glChk, List.getD_cons_zero] at g
+  unfold CFSG.KD.B4AX.f0Chk at h0
+  have h := Nat.eq_of_beq_eq_true h0
   rw [← h, nland, Nat.testBit_and, testBit_allP x.2, Bool.and_true]
+  clear h h0
   unfold fixedSet
-  rw [shl1, nxor, Nat.testBit_xor, Sch.testBit_ones', decide_eq_true (by omega : (x : ℕ) < 2 ^ 15),
+  rw [shl1, nxor, Nat.testBit_xor, E8TenTwoBits.ones_testBit, decide_eq_true (by omega : (x : ℕ) < 2 ^ 15),
     Bool.true_xor]
-  have hrec := Sch.testBit_orRec (fun b => Nat.land (Nat.xor (Nat.shiftRight
-    (apP CFSG.KD.YMY432F.Nf 15 dWL (idP 15)) (Nat.mul b (2 ^ 15))) (idPlane (2 ^ 15) b))
-    (CFSG.KC.MonsterConv.Perm.ones (2 ^ 15))) x 15
   have hdl : ∀ c ∈ dWL, c < 10 := hub_data.2.2.2.1
   have hb : ∀ b < 15, (Nat.land (Nat.xor (Nat.shiftRight (apP CFSG.KD.YMY432F.Nf 15 dWL (idP 15))
       (Nat.mul b (2 ^ 15))) (idPlane (2 ^ 15) b)) (CFSG.KC.MonsterConv.Perm.ones (2 ^ 15))).testBit x =
       ((d0 x : ℕ).testBit b != (x : ℕ).testBit b) := by
     intro b hb
     rw [nland, nxor, nshr, nmul, Nat.testBit_and, Nat.testBit_xor, Nat.testBit_shiftRight,
-      Sch.testBit_ones', decide_eq_true (by omega : (x : ℕ) < 2 ^ 15), Bool.and_true,
+      E8TenTwoBits.ones_testBit, decide_eq_true (by omega : (x : ℕ) < 2 ^ 15), Bool.and_true,
       idPlane_testBit hb, decide_eq_true (by omega : (x : ℕ) < 2 ^ 15), Bool.true_and,
       show b * 2 ^ 15 + (x : ℕ) = 2 ^ 15 * b + x by ring, apP_spec dWL hdl 15 _ b x hb x.2,
       testBit_idP hb (by omega)]
     rfl
+  have e15 : (2 : ℕ) ^ 15 = Nat.shiftLeft (nat_lit 1) (nat_lit 15) := rfl
+  rw [e15] at hb
+  generalize Nat.shiftLeft (nat_lit 1) (nat_lit 15) = M at hb ⊢
+  have hrec := CFSG.orRec_bit (fun b => Nat.land (Nat.xor (Nat.shiftRight
+    (apP CFSG.KD.YMY432F.Nf (nat_lit 15) dWL (idP (nat_lit 15))) (Nat.mul b M)) (idPlane M b))
+    (CFSG.KC.MonsterConv.Perm.ones M)) x 15
   cases hfx : decide (d0 x = x)
   · rw [Bool.not_eq_false']
     rw [decide_eq_false_iff_not] at hfx
     have : ∃ b < 15, (d0 x : ℕ).testBit b ≠ (x : ℕ).testBit b := by
       by_contra hall
       push Not at hall
-      exact hfx (Fin.ext (eq_of_bits (k := 15) (by omega) (by omega) hall))
+      exact hfx (Fin.ext (CFSG.eq_of_testBit_lt (n := 15) (by omega) (by omega) hall))
     obtain ⟨b, hb', hne⟩ := this
-    exact (hrec.2 ⟨b, hb', by rw [hb b hb']; cases h1 : (d0 x : ℕ).testBit b <;>
-      cases h2 : (x : ℕ).testBit b <;> simp_all⟩)
+    have hq' : ((d0 x : ℕ).testBit b != (x : ℕ).testBit b) = true := by
+      clear hb hdl hrec
+      cases h1 : (d0 x : ℕ).testBit b <;> cases h2 : (x : ℕ).testBit b <;> simp_all
+    exact hrec.2 ⟨b, hb', (hb b hb').trans hq'⟩
   · rw [decide_eq_true_iff] at hfx
     rw [Bool.not_eq_true']
     by_contra hne
     rw [Bool.not_eq_false] at hne
     obtain ⟨b, hb', h1⟩ := hrec.1 hne
-    rw [hb b hb', hfx] at h1
-    simp at h1
+    have h1' := (hb b hb').symm.trans h1
+    rw [hfx] at h1'
+    simp at h1'
 
 theorem jL_lt : ∀ c ∈ CFSG.KD.B4AX.jL, c < 10 := by decide
 
@@ -106,7 +118,7 @@ theorem jComm : JComm := by
   unfold CFSG.KD.B4AX.cChkI at h
   rw [hget] at h
   unfold CFSG.KD.B4AX.cChk at h
-  rw [andB_iff] at h
+  rw [B433Alt.stL_andB_eq_true] at h
   obtain ⟨hw, hl⟩ := words_ok.1 c hcj
   have h1 := rho_eq_one_of hw hl h.1
   rw [ev_app, ev_app, ev_app, evalWord_rev, evalWord_cons, evalWord_nil, mul_one,
@@ -136,7 +148,7 @@ theorem jChk_spec : orbitOK 15 (CFSG.KD.B4AX.jL.map CFSG.KD.YMY432F.Nf) CFSG.KD.
   have h := glChk_iff 1 (by norm_num)
   change CFSG.KD.B4AX.jChk = true at h
   unfold CFSG.KD.B4AX.jChk at h
-  simp only [andB_iff] at h
+  simp only [B433Alt.stL_andB_eq_true] at h
   exact ⟨h.1, Nat.eq_of_beq_eq_true h.2.1, h.2.2.1, h.2.2.2⟩
 
 theorem iChk_spec : orbitOK 15 (CFSG.KD.B4AX.jL.map CFSG.KD.YMY432F.Nf) CFSG.KD.B4AX.IW
@@ -148,7 +160,7 @@ theorem iChk_spec : orbitOK 15 (CFSG.KD.B4AX.jL.map CFSG.KD.YMY432F.Nf) CFSG.KD.
   have h := glChk_iff 2 (by norm_num)
   change CFSG.KD.B4AX.iChk = true at h
   unfold CFSG.KD.B4AX.iChk at h
-  simp only [andB_iff] at h
+  simp only [B433Alt.stL_andB_eq_true] at h
   refine ⟨h.1, Nat.eq_of_beq_eq_true h.2.1, h.2.2.1, fun he => ?_⟩
   have h4 := h.2.2.2
   rw [he] at h4

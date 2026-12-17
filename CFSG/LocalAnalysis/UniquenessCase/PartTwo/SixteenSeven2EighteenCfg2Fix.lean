@@ -13,20 +13,10 @@ namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 open scoped commutatorElement
 
-theorem s16c167_stable_of_realizes {W : Type} [CommGroup W] {D : FFModel}
-    {H : Subgroup (MulAut W)} {U Z : Subgroup W} (h : D.Realizes H U Z) : StableUnder H U := by
-  obtain ⟨π, -, -, -, hU, -⟩ := h
-  exact fun x hx u hu => hU ⟨x, hx⟩ u hu
-
 theorem s16c167_stable_natSpn {W : Type} [CommGroup W] {H : Subgroup (MulAut W)}
     {U Z : Subgroup W} {n a : ℕ} (h : NatSpn H U Z n a) : StableUnder H U := by
   obtain ⟨-, K, instK, instFin, -, r⟩ := h
-  exact s16c167_stable_of_realizes r
-
-theorem s16c167_stable_natOmegaMinus {W : Type} [CommGroup W] {H : Subgroup (MulAut W)}
-    {U Z : Subgroup W} {n a : ℕ} (h : NatOmegaMinus H U Z n a) : StableUnder H U := by
-  obtain ⟨-, K, instK, instFin, b, c, -, -, r⟩ := h
-  exact s16c167_stable_of_realizes r
+  exact s16t3_stable_of_realizes r
 
 theorem s16c167_sumOfNat_two {W : Type} [CommGroup W]
     {N : Subgroup (MulAut W) → Subgroup W → Subgroup W → Prop} {H : Subgroup (MulAut W)}
@@ -149,8 +139,8 @@ theorem s16c167_cfg2_fix (D : Data G) {V₀ V : Subgroup G} {hV : IsElemAbelian 
   rcases hfam with ⟨n, hn5, -, -, -, hsum⟩ | ⟨m, hm3, -, -, -, hsum⟩ | ⟨-, -, hsum⟩ |
     ⟨-, -, hsum⟩ | ⟨-, -, hsum⟩
   · obtain ⟨J₀, J₁, h₀, h₁, hi, hj⟩ := s16c167_sumOfNat_two hsum
-    exact s16c167_fixV_eq_bot_of_two (s16c167_stable_of_realizes h₀)
-      (s16c167_stable_of_realizes h₁) (s16c167_cfg2_fix_alt hn5 h₀)
+    exact s16c167_fixV_eq_bot_of_two (s16t3_stable_of_realizes h₀)
+      (s16t3_stable_of_realizes h₁) (s16c167_cfg2_fix_alt hn5 h₀)
       (s16c167_cfg2_fix_alt hn5 h₁) hi hj
   · have := s16c167_inf_fixV_eq_bot_of_sumOfNat (by omega : 2 ≤ m) hsum
     rwa [top_inf_eq] at this

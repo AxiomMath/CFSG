@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeExcActOuterPerfGap
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.InnerQuasisimpleSplit
+import CFSG.Mathlib.Algebra.Field.ULift
 
 public section
 
@@ -77,15 +78,6 @@ section HSLProd
 
 variable {L : Type} [Field L]
 
-theorem innerD4Fix_HSL_eq_prod (u : Lˣ) :
-    (HSL u : SL2 L) = uSL (u : L) * vSL (-(((u⁻¹ : Lˣ) : L))) * uSL (u : L) *
-      (uSL (-1) * vSL (1 : L) * uSL (-1)) := by
-  apply Subtype.ext
-  simp only [Matrix.SpecialLinearGroup.coe_mul]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [HSL, uSL, vSL, Matrix.mul_apply, Fin.sum_univ_two]
-
 end HSLProd
 
 section Unipotent
@@ -114,7 +106,7 @@ theorem rootSL2_HSL_mem_CQ {β : Fin τ.rank → ℤ} (hβ : β ∈ componentRoo
     rw [map_mul, hεσ, map_neg, huσ]
   have hv1 : σ (ε * (1 : L)) = ε * (1 : L) := by
     rw [map_mul, hεσ, map_one]
-  rw [innerD4Fix_HSL_eq_prod, map_mul, map_mul, map_mul, map_mul, map_mul]
+  rw [SeitzReduction.TwistedE6Pilot.HSL_eq_uSL_mul, map_mul, map_mul, map_mul, map_mul, map_mul]
   simp only [rootSL2_uSL_eq, hv]
   refine mul_mem (mul_mem (mul_mem ?_ ?_) ?_) (mul_mem (mul_mem ?_ ?_) ?_)
   · exact pinnedX_mem_CQ hβΨ hku
@@ -142,7 +134,7 @@ theorem rootDiagUnit_coordTuple_mem_CQ {Δ : Finset (Fin τ.rank → ℤ)}
         funext i
         simp [coordTuple, Finset.prod_insert hβs, Pi.mul_apply]
       have hβmem : β ∈ componentRoots χ i := hΔ β (Finset.mem_insert_self β s)
-      rw [hcoord, rootDiagUnit_mul, ← rootSL2_HSL_eq (isRoot_of_mem_componentRoots hβmem)]
+      rw [hcoord, rootDiagUnit_mul, ← StandardType.LangRat.j4e_rootSL2_HSL_eq_rootDiagUnit (isRoot_of_mem_componentRoots hβmem)]
       refine mul_mem (rootSL2_HSL_mem_CQ hβmem σ
         (hc β (Finset.mem_insert_self β s))) ?_
       exact ih (fun γ hγ => hΔ γ (Finset.mem_insert_of_mem hγ))

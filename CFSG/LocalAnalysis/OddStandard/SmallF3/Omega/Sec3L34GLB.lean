@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3Trans
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -30,10 +31,10 @@ theorem l34g_lbal_step [Finite G] (hLB : AschLBalance G) (hA2 : AschA2 G) {v x u
     rw [Subgroup.mem_centralizer_singleton_iff]
     exact (hcomm u huD b hb).symm
   have hle : CFSG.conjugate D x ≤ centralizer ({v, u} : Set G) := by
-    rw [centralizer_pair_eq_inf]
+    rw [l5_centralizer_pair]
     exact le_inf hD'.1 hD'leCu
   have hH' : centralizer ({v, u} : Set G) ≤ centralizer ({v} : Set G) := by
-    rw [centralizer_pair_eq_inf]
+    rw [l5_centralizer_pair]
     exact inf_le_left
   have hD'pair : IsComponentIn (CFSG.conjugate D x) (centralizer ({v, u} : Set G)) :=
     hD'.mono hle hH'

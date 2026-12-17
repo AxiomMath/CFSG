@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.Sp62LocalViso
 public import Certificates.Certificate9540
 import CFSG.Alternating.Multipliers.Carmichael
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -10,15 +12,11 @@ namespace CFSG.AGLEmbedding.KFactProofs.Sp62Local
 
 open CFSG.RankThree.PartTwo.Census.Carrier.Sp6Two
 
-theorem sp62_escape_check :
-    chkAlt = true ∧ relAlt = true ∧ commAlt = true ∧ outW = true :=
-  Certificates.certificate9540
-
 @[expose] def Alt0 : Subgroup H6 := Hgen gensAlt
 
 theorem tabCheck_Alt :
     tabCheck gensAlt 360 (fun _ => true) = true :=
-  sp62_escape_check.1
+  Certificates.certificate9540.1
 
 theorem card_Alt0 : Nat.card Alt0 = 360 :=
   (tabCheck_spec tabCheck_Alt).2.2.1
@@ -40,7 +38,7 @@ theorem Alt0_le_centralizer :
   intro h hh
   rw [Subgroup.mem_centralizer_singleton_iff]
   have hcomm : ∀ c ∈ gensAlt, commB cW0 c = true := by
-    have := sp62_escape_check.2.2.1
+    have := Certificates.certificate9540.2.2.1
     simpa [commAlt] using this
   exact (comm_Hgen_of_gens (rep_elt (genB_isoB genB_cW0)) genB_gensAlt hcomm h hh).symm
 
@@ -50,22 +48,16 @@ theorem elt_cAlt0_not_mem_W0 :
   obtain ⟨t, ht, hrep⟩ := Hgen_rep tabCheck_WD h
   have hgen : genB cAlt0 = true := genB_gensAlt _ (by simp [gensAlt])
   have htc : t = cAlt0 := (hrep.eq_iff (rep_elt (genB_isoB hgen))).1 rfl
-  have hout := sp62_escape_check.2.2.2
+  have hout := Certificates.certificate9540.2.2.2
   simp only [outW, Bool.not_eq_true'] at hout
   rw [htc] at ht
   have := inTab_iff.2 ht
   rw [hout] at this
   exact Bool.false_ne_true this
 
-theorem card_alternatingGroup_fin_six : Nat.card (alternatingGroup (Fin 6)) = 360 := by
-  have h2 := two_mul_nat_card_alternatingGroup (α := Fin 6)
-  simp only [Nat.card_perm, Nat.card_fin] at h2
-  have h6 : Nat.factorial 6 = 720 := by decide
-  omega
-
 theorem nonempty_Alt0_mulEquiv :
     Nonempty (Alt0 ≃* alternatingGroup (Fin 6)) := by
-  have hrel := sp62_escape_check.2.1
+  have hrel := Certificates.certificate9540.2.1
   simp only [relAlt, List.all_eq_true, List.mem_range, Bool.and_eq_true, Bool.or_eq_true,
     decide_eq_true_eq] at hrel
   let code : Fin 4 → List ℕ := fun i => gensAlt.getD i []
@@ -102,7 +94,7 @@ theorem nonempty_Alt0_mulEquiv :
   obtain ⟨φ⟩ := nonempty_mulEquiv_of_isPresentation
     (CFSG.Alternating.Multipliers.isPresentation_carmichael 4)
     (CFSG.Alternating.Multipliers.lift_carmichaelWords_eq_one h3 h2) hcl
-    (by rw [card_Alt0, card_alternatingGroup_fin_six])
+    (by rw [card_Alt0, ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six])
   exact ⟨φ.symm⟩
 
 end CFSG.AGLEmbedding.KFactProofs.Sp62Local

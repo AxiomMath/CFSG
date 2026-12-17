@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch11SecA11Nonquasi
 public import CFSG.Quasithin.Background.A3Structure314
 public import CFSG.Quasithin.Vol2.Ch11SecA11Concl
 public import CFSG.Quasithin.Vol2.Ch11SecA11Ord
+import CFSG.Mathlib.Data.Nat.Prime.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -17,9 +19,9 @@ theorem BarData.isSL2_of_imgOdd (hD : BarData B n) (hBL : B ≤ L) {r : ℕ} (hr
     (hr5 : 5 ≤ r) (hM : IsSL2 r ↥(A313.imgOdd (B.subgroupOf L))) : IsSL2 r ↥B := by
   let eB : ↥(B.subgroupOf L) ≃* ↥B := Subgroup.subgroupOfEquivOfLe hBL
   let e : (↥(B.subgroupOf L) ⧸ CFSG.oddCore ↥(B.subgroupOf L)) ≃* (↥B ⧸ CFSG.oddCore ↥B) :=
-    QuotientGroup.congr _ _ eB (A313.oddCore_map_mulEquiv eB)
+    QuotientGroup.congr _ _ eB (ComponentClassification.AschbacherTheorem3.map_oddCore_equiv eB)
   have h1 := IsSL2.of_mulEquiv e (A314.isSL2_quotient_oddCore hr hr5 hM)
-  have hO : CFSG.oddCore ↥B = ⊥ := hD.odd _ inferInstance (A37.odd_card_oddCore _)
+  have hO : CFSG.oddCore ↥B = ⊥ := hD.odd _ inferInstance (ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _)
   exact IsSL2.of_mulEquiv ((QuotientGroup.quotientMulEquivOfEq hO).trans QuotientGroup.quotientBot)
     h1
 
@@ -27,7 +29,7 @@ theorem concl_of_nonquasi (hD : BarData B n) (hBL : B ≤ L) (h36 : A36Strong L)
     (h : A312Nonquasi B L) : Concl1111 ↥L n := by
   have hnq := A312.not_quasisimple_of_nonquasi h
   obtain ⟨p₀, hp₀, hp₀3, hΛ⟩ := A312.exists_isSL2_oddCore h36 hnq
-  have hr5₀ : 5 ≤ p₀ := A313.five_le_of_prime hp₀ hp₀3
+  have hr5₀ : 5 ≤ p₀ := five_le_of_prime hp₀ hp₀3
   obtain ⟨hconc, hcom, -⟩ := h36
   have hF : CFSG.fittingSubgroup ↥L = CFSG.oddCore ↥L := hcom.1
   have hcase3 : ∀ p : ℕ, NaturalSL2Action p ↥L (CFSG.fittingSubgroup ↥L) →
@@ -64,7 +66,7 @@ theorem concl_of_nonquasi (hD : BarData B n) (hBL : B ≤ L) (h36 : A36Strong L)
     rcases hconc with ⟨hc, -⟩ | ⟨hc, -⟩ | ⟨p, hp, -, hFF, hE, hN⟩ | h4
     · exact absurd hc.1 hnq
     · exact absurd hc.1 hnq
-    · have hpp : p = p₂ := eq_of_mul_sq_sub_one hp.one_lt.le hp₂.one_lt.le
+    · have hpp : p = p₂ := eq_of_mul_sq_sub_one_eq hp.one_lt.le hp₂.one_lt.le
         ((card_of_isSL2 hp (hcase3 p hN)).symm.trans (card_of_isSL2 hp₂ hpSL₂))
       subst hpp
       iterate 14 right

@@ -5,6 +5,8 @@ import CFSG.FeitThompson.Local.PrimeFreeFactorDerivedOrder
 import CFSG.FeitThompson.Foundations.DerivedSubgroupCharacteristic
 import CFSG.FeitThompson.Foundations.HomPreservesGeneratedCommutators
 public import Mathlib.Data.Rat.Floor
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 open Pointwise
 
@@ -16,11 +18,6 @@ set_option autoImplicit true
 set_option maxSynthPendingDepth 3
 
 variable {X : Type*} [Group X] {π : Set ℕ} {K L P : Subgroup X}
-
-theorem commutator_eq_subgroupOf_commutator (L : Subgroup X) :
-    _root_.commutator ↥L = ⁅L, L⁆.subgroupOf L := by
-  rw [Subgroup.subgroupOf, ← Subgroup.map_subtype_commutator L,
-    Subgroup.comap_map_eq_self_of_injective L.subtype_injective]
 
 theorem commutator_le_sup_commutator (hK : K.Normal) (hKL : K ⊔ L = ⊤) :
     _root_.commutator X ≤ K ⊔ ⁅L, L⁆ := by
@@ -44,7 +41,7 @@ theorem IsPiSubgroup.inf_commutator_le_commutator [Finite X] (hP : IsPiSubgroup 
     (hKL : (K : Set X) * (L : Set X) = Set.univ) (hPL : P ≤ L) :
     P ⊓ _root_.commutator X ≤ ⁅L, L⁆ := by
   have := hK
-  have hsup : K ⊔ L = ⊤ := coe_mul_coe_eq_univ_iff_sup_eq_top.mp hKL
+  have hsup : K ⊔ L = ⊤ := coe_mul_eq_univ_iff_sup_eq_top.mp hKL
   intro x hx
   obtain ⟨hxP, hxX'⟩ := hx
   have hxL : x ∈ L := hPL hxP

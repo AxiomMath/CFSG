@@ -30,11 +30,6 @@ theorem gmsLeechCentralizer_of_shape {z : G} (hz : orderOf z = 2)
 
 section Co2
 
-theorem centPair_le_centralizer_t (z t : G) : centPair z t ≤ centralizer ({t} : Set G) := by
-  intro g hg
-  rw [mem_centralizer_iff] at hg
-  exact mem_centralizer_singleton_iff.2 (hg t (mem_sup_right (mem_zpowers t))).symm
-
 noncomputable def centralizerEquivCentPair {L : Subgroup G} {t z : G} (hz : z ∈ L)
     (hCt : centralizer ({t} : Set G) = L) :
     centralizer ({(⟨z, hz⟩ : ↥L)} : Set ↥L) ≃* ↥(centPair z t) :=

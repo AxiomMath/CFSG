@@ -6,6 +6,10 @@ import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 import CFSG.Quasithin.SteinbergCBAlternatingAut
 import CFSG.LocalAnalysis.ComponentInitial.AlternatingLocalComponents
 import CFSG.GroupTheory.LocalCores.Layer.CentralExtension
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Data.Nat.Factorial.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -58,7 +62,7 @@ theorem le_of_three_pow_dvd_card_PSU3 {X : Type} [Group X] {n j : ℕ}
     (h : LieModel X .PSU 3 2 n) (hj : 3 ^ j ∣ Nat.card X) :
     j ≤ 4 + 2 * padicValNat 3 n := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hn := two_le_of_lieModel_PSU3 h
+  have hn := UniquenessCase.UC22.InS3.two_le_of_lieModel_psu3 h
   have hN := card_mul_gcd_of_lieModel_PSU3 h
   set q := 2 ^ n with hq
   have hcop : Nat.Coprime (3 ^ j) (q ^ 3) := by
@@ -88,7 +92,7 @@ theorem card_ne_factorial_div_two_of_lieModel_PSU3 {X : Type} [Group X] {n : ℕ
   intro hX
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hn := two_le_of_lieModel_PSU3 h
+  have hn := UniquenessCase.UC22.InS3.two_le_of_lieModel_psu3 h
   have : Finite X := finite_of_lieModel_PSU3 h
   have hX0 : Nat.card X ≠ 0 := Nat.card_pos.ne'
   have h2k : 2 ∣ k.factorial := Nat.dvd_factorial (by norm_num) (by omega)
@@ -132,10 +136,6 @@ theorem card_ne_factorial_div_two_of_lieModel_PSU3 {X : Type} [Group X] {n : ℕ
     rw [hkX] at hfac
     norm_num [Nat.factorial] at hfac
 
-theorem three_dvd_factorial_div_two {k : ℕ} (hk : 3 ≤ k) : 3 ∣ k.factorial / 2 :=
-  Nat.dvd_div_of_mul_dvd ((show 3 * 2 ∣ Nat.factorial 3 by decide).trans
-    (Nat.factorial_dvd_factorial hk))
-
 theorem not_two_pow_six_dvd_card_of_alt_six {D : Type*} [Group D]
     (η : D ≃* alternatingGroup (Fin 6)) (S : Subgroup D) : ¬ 2 ^ 6 ∣ Nat.card S := by
   intro h
@@ -145,11 +145,6 @@ theorem not_two_pow_six_dvd_card_of_alt_six {D : Type*} [Group D]
     decide
   have := h.trans (hD ▸ Subgroup.card_subgroup_dvd_card S)
   norm_num at this
-
-theorem mul_comm_of_conj_eq {G : Type*} [Group G] {g x : G} (h : g * x * g⁻¹ = x) :
-    g * x = x * g := by
-  calc g * x = g * x * g⁻¹ * g := by group
-    _ = x * g := by rw [h]
 
 open CFSG.LocalAnalysis.ComponentInitial CFSG.ComponentClassification in
 theorem exists_card_eq_factorial_div_two {m : ℕ} (hm : 5 ≤ m) (hm6 : m ≠ 6) {D : Type*}
@@ -162,7 +157,7 @@ theorem exists_card_eq_factorial_div_two {m : ℕ} (hm : 5 ≤ m) (hm6 : m ≠ 6
   have hmemC : ∀ d, d ∈ α.toMonoidHom.eqLocus (MonoidHom.id D) ↔ α d = d := fun d => Iff.rfl
   let β : MulAut (alternatingGroup (Fin m)) := η.symm.trans (α.trans η)
   have hβ : ∀ g, β g = η (α (η.symm g)) := fun g => rfl
-  obtain ⟨σ, hσ⟩ := CFSG.Milestones.alternating_automorphism_permutation hm' β
+  obtain ⟨σ, hσ⟩ := AlternatingAutomorphism.exists_perm_conj_of_degree_eq_five_or_seven_le hm' β
   have hσ' : ∀ g : alternatingGroup (Fin m), (η (α (η.symm g)) : Perm (Fin m)) = σ * g * σ⁻¹ :=
     fun g => hσ g
   have hinj := Quasithin.SteinbergCB.conjPerm_injective (n := m) (by omega)
@@ -207,7 +202,7 @@ theorem exists_card_eq_factorial_div_two {m : ℕ} (hm : 5 ≤ m) (hm6 : m ≠ 6
     constructor
     · intro hd
       rw [hd] at h
-      exact mul_comm_of_conj_eq h.symm
+      exact commute_of_conj_eq h.symm
     · intro hd
       apply η.injective
       apply Subtype.ext
@@ -256,7 +251,7 @@ theorem exists_card_eq_factorial_div_two {m : ℕ} (hm : 5 ≤ m) (hm6 : m ≠ 6
       (CFSG.Assembly.IsSubnormal.step inf_le_right hMN (CFSG.Assembly.IsSubnormal.refl _)),
       hS'q⟩
   obtain ⟨hF5, hS'eq⟩ := ordinary_permutation_local_component_fixed_support (T := ⊤) le_top
-    Nat.prime_two le_top (isPGroup_zpowers_of_orderOf_eq_two hσ2) hcomp
+    Nat.prime_two le_top (isPGroup_zpowers_of_orderOf_two hσ2) hcomp
   classical
   have : Nontrivial (MulAction.fixedPoints (zpowers σ) (Fin m)) :=
     Finite.one_lt_card_iff_nontrivial.1 (by omega)

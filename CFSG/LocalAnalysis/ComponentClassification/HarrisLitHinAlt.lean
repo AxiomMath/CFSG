@@ -24,11 +24,11 @@ theorem card_altOn_le_sixty {n : ℕ} {T : Finset (Fin n)} (hT : T.card ≤ 5) :
       intro g hg
       rw [mem_bot]
       have hs := (mem_altOn.mp hg).2
-      have hc : g.support.card ≤ 1 := (Finset.card_le_card hs).trans (by omega)
-      have hc0 : g.support.card = 0 := by
-        have := Perm.card_support_ne_one g
+      have hc : g.supportFinset.card ≤ 1 := (Finset.card_le_card hs).trans (by omega)
+      have hc0 : g.supportFinset.card = 0 := by
+        have := Perm.card_supportFinset_ne_one g
         omega
-      exact Perm.support_eq_empty_iff.mp (Finset.card_eq_zero.mp hc0)
+      exact Perm.supportFinset_eq_empty_iff.mp (Finset.card_eq_zero.mp hc0)
     rw [hbot, card_bot]
     omega
 
@@ -158,10 +158,10 @@ theorem hinFor_alt :
     refine ⟨e (y * l * y⁻¹), ⟨y * l * y⁻¹, conj_mem_layerIn hyC hl, rfl⟩, ?_⟩
     simp only [MulEquiv.coe_toMonoidHom, map_mul, map_inv, Subgroup.coe_subtype, hey]
   have hLPalt := le_altOn_of_normal hσσ hLPperf hLPs hLPnab hLPC hLPn
-  have hfix6 : 6 ≤ (σ.support)ᶜ.card := by
+  have hfix6 : 6 ≤ (σ.supportFinset)ᶜ.card := by
     by_contra hlt
     push Not at hlt
-    have h60 := card_altOn_le_sixty (T := (σ.support)ᶜ) (by omega)
+    have h60 := card_altOn_le_sixty (T := (σ.supportFinset)ᶜ) (by omega)
     have hle := Subgroup.card_le_of_le hLPalt
     rw [← Nat.card_congr eLP.toEquiv] at hle
     omega
@@ -169,14 +169,14 @@ theorem hinFor_alt :
   let f : Fin 6 → Fin n := fun i => t.orderEmbOfFin htc i
   have hf : Function.Injective f := (t.orderEmbOfFin htc).injective
   have hfσ : ∀ i, σ (f i) = f i := fun i => by
-    have h1 : f i ∈ (σ.support)ᶜ := hts (t.orderEmbOfFin_mem htc i)
-    rw [Finset.mem_compl, Perm.mem_support, not_not] at h1
+    have h1 : f i ∈ (σ.supportFinset)ᶜ := hts (t.orderEmbOfFin_mem htc i)
+    rw [Finset.mem_compl, Perm.mem_supportFinset_iff, not_not] at h1
     exact h1
-  obtain ⟨a, ha⟩ : σ.support.Nonempty := by
-    rw [Finset.nonempty_iff_ne_empty]
+  obtain ⟨a, ha⟩ : σ.supportFinset.Nonempty := by
+    rw [← Finset.ne_empty_iff_nonempty]
     intro h
-    exact hσ1 (Perm.support_eq_empty_iff.mp h)
-  have haσ : σ a ≠ a := Perm.mem_support.mp ha
+    exact hσ1 (Perm.supportFinset_eq_empty_iff.mp h)
+  have haσ : σ a ≠ a := Perm.mem_supportFinset_iff.mp ha
   obtain ⟨E, hEle, hEc, hEsq, hE8, hE'⟩ := exists_elemAbelian_of_points hσσ f hf hfσ haσ
   have hpull : ∀ {E : Subgroup (Perm (Fin n))}, E ≤ alternatingGroup (Fin n) ⊓ centralizer {σ} →
       (∀ x ∈ E, ∀ y ∈ E, x * y = y * x) → (∀ x ∈ E, x * x = 1) → ∀ r : ℕ, 2 ^ r < Nat.card E →
@@ -220,25 +220,25 @@ theorem hinFor_alt :
     rw [h2]
     exact (e y).2
   obtain ⟨b, hb, hba, hbσa⟩ : ∃ b, σ b ≠ b ∧ b ≠ a ∧ b ≠ σ a := by
-    have h2 : σ.support.card ≠ 2 := by
+    have h2 : σ.supportFinset.card ≠ 2 := by
       intro h
-      have hsw := Perm.card_support_eq_two.mp h
+      have hsw := Perm.card_supportFinset_eq_two.mp h
       have := hσA
       rw [mem_alternatingGroup, hsw.sign_eq] at this
       exact absurd this (by decide)
-    have hσa : σ a ∈ σ.support := Perm.apply_mem_support.mpr ha
-    have h3 : 3 ≤ σ.support.card := by
-      have h1 := Perm.card_support_ne_one σ
-      have h2' : 2 ≤ σ.support.card :=
+    have hσa : σ a ∈ σ.supportFinset := Perm.apply_mem_supportFinset.mpr ha
+    have h3 : 3 ≤ σ.supportFinset.card := by
+      have h1 := Perm.card_supportFinset_ne_one σ
+      have h2' : 2 ≤ σ.supportFinset.card :=
         Finset.one_lt_card.mpr ⟨a, ha, σ a, hσa, fun h => haσ h.symm⟩
       omega
-    obtain ⟨b, hb⟩ : ((σ.support.erase a).erase (σ a)).Nonempty := by
+    obtain ⟨b, hb⟩ : ((σ.supportFinset.erase a).erase (σ a)).Nonempty := by
       rw [← Finset.card_pos]
-      have := Finset.pred_card_le_card_erase (s := σ.support) (a := a)
-      have := Finset.pred_card_le_card_erase (s := σ.support.erase a) (a := σ a)
+      have := Finset.pred_card_le_card_erase (s := σ.supportFinset) (a := a)
+      have := Finset.pred_card_le_card_erase (s := σ.supportFinset.erase a) (a := σ a)
       omega
     simp only [Finset.mem_erase] at hb
-    exact ⟨b, Perm.mem_support.mp hb.2.2, hb.2.1, hb.1⟩
+    exact ⟨b, Perm.mem_supportFinset_iff.mp hb.2.2, hb.2.1, hb.1⟩
   obtain ⟨E', hE'le, hE'c, hE'sq, hE'16⟩ := hE' hσA b hb hba hbσa
   exact hpull hE'le hE'c hE'sq 3 (by omega)
 

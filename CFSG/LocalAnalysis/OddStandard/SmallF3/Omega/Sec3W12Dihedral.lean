@@ -2,6 +2,8 @@ module
 
 public import CFSG.GroupTheory.CentralizerMap
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Basic
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -11,21 +13,13 @@ open Subgroup CFSG.Blueprint
 
 variable {G : Type} [Group G]
 
-private theorem conj_pow_mul_eq_inv {a b : G} (ha : a * a = 1) (hb : b * b = 1) (j : ℕ) :
-    a * (a * b) ^ j * a⁻¹ = ((a * b) ^ j)⁻¹ := by
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have h1 : a * (a * b) * a⁻¹ = (a * b)⁻¹ := by
-    rw [mul_inv_rev, ha', hb', ← mul_assoc a a b, ha, one_mul]
-  rw [← conj_pow, h1, inv_pow]
-
 theorem exists_pow_inv_conj_of_odd_orderOf_mul {a b : G} (ha : a * a = 1) (hb : b * b = 1)
     (hodd : Odd (orderOf (a * b))) :
     ∃ n : ℕ, ((a * b) ^ n)⁻¹ * a * (((a * b) ^ n)⁻¹)⁻¹ = b := by
   obtain ⟨m, hm⟩ := hodd
   have hc : (a * b) ^ (2 * m + 1) = 1 := hm ▸ pow_orderOf_eq_one (a * b)
   have h1 : a * (a * b) ^ (m + 1) * a⁻¹ = ((a * b) ^ (m + 1))⁻¹ :=
-    conj_pow_mul_eq_inv ha hb (m + 1)
+    dih_left_pow ha hb (m + 1)
   have h2 : a * (a * b) ^ (m + 1) = ((a * b) ^ (m + 1))⁻¹ * a := by
     calc a * (a * b) ^ (m + 1) = (a * (a * b) ^ (m + 1) * a⁻¹) * a := by group
       _ = ((a * b) ^ (m + 1))⁻¹ * a := by rw [h1]
@@ -52,7 +46,7 @@ theorem exists_pow_involution_of_even_orderOf_mul [Finite G] {a b : G} (ha : a *
     exact hz ▸ pow_orderOf_eq_one _
   have hzinv : ((a * b) ^ n)⁻¹ = (a * b) ^ n := inv_eq_of_mul_eq_one_right hz2
   have hza : a * (a * b) ^ n = (a * b) ^ n * a := by
-    have h1 := conj_pow_mul_eq_inv ha hb n
+    have h1 := dih_left_pow ha hb n
     rw [hzinv] at h1
     exact mul_inv_eq_iff_eq_mul.mp h1
   have hca : Commute ((a * b) ^ n) a := hza.symm
@@ -67,7 +61,7 @@ theorem IsComponentIn.of_conj_centralizer {X : Subgroup G} {x₀ k : G}
     (h : IsComponentIn X (centralizer ({x₀} : Set G))) (hk : k ∈ centralizer (X : Set G)) :
     IsComponentIn X (centralizer ({k * x₀ * k⁻¹} : Set G)) := by
   have hmap := h.map_mulEquiv (MulAut.conj k)
-  rw [CFSG.centralizer_singleton_map (MulAut.conj k) x₀, MulAut.conj_apply] at hmap
+  rw [map_centralizer_singleton_eq (MulAut.conj k) x₀, MulAut.conj_apply] at hmap
   have hX : X.map (MulAut.conj k).toMonoidHom = X := by
     have hfix : ∀ a ∈ X, k * a * k⁻¹ = a := by
       intro a ha

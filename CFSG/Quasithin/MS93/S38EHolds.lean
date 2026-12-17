@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.MS93.S38EMain
 public import CFSG.Quasithin.MS93.FFMain
 public import CFSG.Quasithin.H13.A5S1521b
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -19,10 +23,10 @@ theorem S38E.s38End_holds_of_d6
       rw [Nat.card_eq_fintype_card, Fintype.card_fin]
       norm_num
     have hZ : Subgroup.center P = ⊥ :=
-      center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot h8)
+      kdSporC_center_eq_bot_of_equiv e (alternatingGroup.center_eq_bot h8)
     have h20 : Nat.card (P ⧸ Subgroup.center P) = 20160 := by
-      rw [card_quot_center_eq hZ, ← Nat.card_congr e.toEquiv,
-        H13.card_alternatingGroup_fin 8 (by norm_num)]
+      rw [card_quotient_center_of_eq_bot hZ, ← Nat.card_congr e.toEquiv,
+        Vol2.Ch10.SecA.card_alt 8 (by norm_num)]
       decide
     have hE := (CFSG.ComponentClassification.PSL3Four.excludes_alternating_models_stated
       (P ⧸ Subgroup.center P) (isPSL_three_two_two_of_card hR h20)).2.2 (Fin 8) (by simp)

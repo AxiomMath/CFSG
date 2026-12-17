@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SStdImage
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SStdPair
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SStdSylowShear
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5SStdCentralizer
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public section
 
@@ -49,7 +51,7 @@ theorem isKGroupCat_quotient_pPrimeCore_centralizer [IsSimpleGroup G]
       (Subgroup.centralizer_eq_top_iff_subset.mp htop) (by simp)
     rw [hcenter] at hzmem
     exact hz1 (Subgroup.mem_bot.mp hzmem)
-  exact (CFSG.QuasithinUnique.isKGroupCat_of_kProper hK hne).quotient
+  exact (EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hK hne).quotient
     (pPrimeCore 2 ↥(centralizer ({z} : Set G)))
 
 theorem centralizerCore_subgroupOf_facts {J : Subgroup G} (hst : IsStandardSubgroup J)
@@ -328,7 +330,7 @@ theorem false_of_onan_standard_core
   ·
     obtain ⟨ε, hε⟩ := exists_units_hom_eq_neg_one_of_swap hU htX2 hperfX hQ hQt hKQ
     exact false_of_units_hom_of_isExtremalIn
-      (fun N _ => CFSG.Quasithin.I4.index_ne_two_of_isSimpleGroup hnonab N) P hz hzP hzc hb htP
+      (fun N _ => index_ne_two_of_isSimpleGroup hnonab N) P hz hzP hzc hb htP
       hext hZ' hzt hzzt ε htC hε
 
 theorem false_of_onan_standard

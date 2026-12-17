@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Fischer.Classification.Basic.Reduced
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -57,7 +58,7 @@ theorem Pair.eq_of_forall_commute_iff_of_two (hP : Pair X E)
   have hconj : ∀ g : X, ∀ a ∈ E, ∀ b ∈ E, R a b → R (g * a * g⁻¹) (g * b * g⁻¹) := by
     intro g a _ b _ hab w hw
     have hw' : g⁻¹ * w * g ∈ E := by simpa using Pair.conj_mem hP hw g⁻¹
-    rw [commute_conj_iff, commute_conj_iff]
+    rw [conj_comm_iff_TwoGame, conj_comm_iff_TwoGame]
     exact hab _ hw'
   obtain ⟨K, hKn, hK⟩ := Pair.exists_normal_of_conj_rel hP R hrefl hsymm htrans hconj
   have hmulK : ∀ a ∈ E, ∀ b ∈ E, R a b → a * b ∈ K := by
@@ -69,7 +70,7 @@ theorem Pair.eq_of_forall_commute_iff_of_two (hP : Pair X E)
       exact hrefl c hc
     · have hcb : c * b ≠ b * c := fun h' => hca ((hab c hc).2 h')
       have := hconj (a * c) a ha b hb hab
-      rwa [Pair.mul_conj_eq hP ha hc hca, Pair.mul_conj_eq_conj hP ha hb hc hcb] at this
+      rwa [Pair.conj_mul_left hP ha hc hca, Pair.mul_conj_eq_conj hP ha hb hc hcb] at this
   let V : Set X := {u | u ∈ E ∧ R u x}
   have hVcomm : ∀ u ∈ V, ∀ v ∈ V, u * v = v * u := fun u hu v hv =>
     (htrans u hu.1 x hx v hv.1 hu.2 (hsymm v hv.1 x hx hv.2) u hu.1).1 rfl

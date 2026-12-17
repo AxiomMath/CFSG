@@ -4,6 +4,9 @@ public import CFSG.Quasithin.Background.E1Invariance
 public import CFSG.Quasithin.Background.RonanF713Sylow
 public import CFSG.LocalAnalysis.SectionRank.SQTKTransport
 public import CFSG.Quasithin.Background.F7TwoE2Base
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,24 +16,11 @@ open CFSG.Open CFSG.LieType.BorelTits CFSG.QuasithinUnique CFSG.Quasithin.F7
 
 variable {G : Type*} [Group G]
 
-private theorem subgroupOf_le_subgroupOf_iff' {X Y H : Subgroup G} (hX : X ≤ H) (hY : Y ≤ H) :
-    X.subgroupOf H ≤ Y.subgroupOf H ↔ X ≤ Y := by
-  rw [← Subgroup.map_le_map_iff_of_injective H.subtype_injective,
-    Subgroup.map_subgroupOf_eq_of_le hX, Subgroup.map_subgroupOf_eq_of_le hY]
-
-private theorem map_subgroupOf_subgroupOfEquivOfLe' {K H : Subgroup G} (hK : K ≤ H)
-    (B : Subgroup G) :
-    ((B.subgroupOf H).subgroupOf (K.subgroupOf H)).map
-        (Subgroup.subgroupOfEquivOfLe hK).toMonoidHom = B.subgroupOf K := by
-  ext ⟨x, hx⟩
-  rw [Subgroup.mem_map_equiv, Subgroup.mem_subgroupOf, Subgroup.mem_subgroupOf]
-  exact Iff.rfl
-
 private theorem isElemAbelian_of_map_injective' {K L : Type*} [Group K] [Group L] {p : ℕ}
     {f : K →* L} (hf : Function.Injective f) {B : Subgroup K}
     (h : IsElemAbelian p (B.map f)) : IsElemAbelian p B := by
   refine ⟨⟨⟨fun x y => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · have := E1.commute_of_isElemAbelian h (Subgroup.mem_map_of_mem f x.2)
+  · have := StandardType.a8nr_comm_of_mem h (Subgroup.mem_map_of_mem f x.2)
       (Subgroup.mem_map_of_mem f y.2)
     exact hf (by simpa [map_mul] using this)
   · exact hf (by simpa [map_pow] using h.2 (f x) (Subgroup.mem_map_of_mem f hx))
@@ -46,9 +36,9 @@ theorem isE_subgroupOf_loc {i : ℕ} {H T A K : Subgroup G} [Finite ↥H] (hT : 
     Finite.of_injective (Subgroup.inclusion hK) (Subgroup.inclusion_injective hK)
   have : Finite ↥(K.subgroupOf H) := inferInstance
   unfold E1.IsE
-  rw [← hTK, htau, subgroupOf_le_subgroupOf_iff' ((E1.tauOf_le H T A).trans hT) hTKH,
+  rw [← hTK, htau, subgroupOf_le_subgroupOf_iff_of_le ((E1.tauOf_le H T A).trans hT) hTKH,
     E1.isSylowIn_subgroupOf_iff hTKH hK,
-    ← map_subgroupOf_subgroupOfEquivOfLe' hK A, ← map_subgroupOf_subgroupOfEquivOfLe' hK (T ⊓ K),
+    ← map_subgroupOf_subgroupOfEquivOfLe hK A, ← map_subgroupOf_subgroupOfEquivOfLe hK (T ⊓ K),
     ← E1.eOne_map, ← E1.eTwo_map, E1.card_barO2_map, E1.card_barRad_map]
   exact and_congr ⟨fun _ => le_top, fun _ => hK⟩ Iff.rfl
 
@@ -121,7 +111,7 @@ theorem claimCE1_loc (hC : F7Two.ClaimCE1) {G : Type} [Group G] {X S A H : Subgr
       rw [mem_conjSubgroup_iff] at hz
       exact Subgroup.mem_sup_right (by rw [mem_conjSubgroup_iff]; exact hz)
     have hyP : X.subtype y.1 ∈ A ⊔ conjSubgroup A (X.subtype q) := hle y.2
-    obtain ⟨k, hk⟩ := F7Two.pow_eq_one_of_mem_isPGroup hP hyP
+    obtain ⟨k, hk⟩ := exists_pow_two_pow_eq_one hP hyP
     exact ⟨k, Subtype.ext (Subtype.ext (by simpa using hk))⟩
   have hgen' : twoResidual (H.subgroupOf X) ≤
       Subgroup.closure (F7Two.nonTwoConj (A.subgroupOf X) (H.subgroupOf X)) := hgen

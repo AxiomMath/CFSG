@@ -40,7 +40,7 @@ theorem sqrtOK_spec (hD : GroupData n P pg gg sift) {u : Table} {U : Equiv.Perm 
   obtain ⟨⟨hperm, hR⟩, hsq⟩ := h
   have ry := rep_tp hperm
   exact ⟨tp n y, mem_R_of_sift hD hU2 hUn hu ry hR,
-    (tblEq_iff_eq (Rep.compT ry ry) ha).1 hsq⟩
+    (KS.Tbl.tblEq_iff_eq (Rep.compT ry ry) ha).1 hsq⟩
 
 theorem outerBetaFor_of_zOK (hD : GroupData n P pg gg sift) {u : Table} {U : Equiv.Perm (Fin n)}
     (hu : Rep n u U) (hU2 : U ^ 2 = 1) (hUn : ∀ p ∈ P, U * p * U⁻¹ ∈ P)

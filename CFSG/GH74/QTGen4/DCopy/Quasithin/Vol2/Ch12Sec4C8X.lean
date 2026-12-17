@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec4C8X
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec4C8Fin
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LieType.Simplicity.ExceptionalConverse
 
 public section
 
@@ -53,8 +55,8 @@ theorem exists_offender_autOn_T_F4 (h1229 : Stmt12_2_9_F4) (hpre : Pre1242_F4)
     exact A4.conjAct_eq_one_iff.1 h1
   have hr : Nat.card ↥V ≤ Nat.card (autOn B V) * Nat.card (fixV (autOn B V)) := by
     have h1 := card_le_relIndex_mul_card hf.isElemAbelian hf.le_T hB
-    rwa [← card_autOn_eq_relIndex hBN, ← card_subgroupOf_eq_card_inf,
-      ← fixV_autOn_eq hBN] at h1
+    rwa [← AutOn.card_autOn_eq_relIndex hBN, ← uc22p22w_card_subgroupOf,
+      ← Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hBN] at h1
   exact ⟨B, hBT, hB1, isElemAbelian2_autOn' hB.2.1, hr⟩
 
 theorem autOn_T_not_le_F4 (h1229 : Stmt12_2_9_F4) (hpre : Pre1242_F4)
@@ -88,9 +90,9 @@ theorem hypX1248_of_outer_F4
   have hW : ∀ w : ↥V, w ^ 2 = 1 := fun w => Subtype.ext (by simpa using hf.sq w w.2)
   have hZ2 : Nat.card ↥(V ⊓ Subgroup.centralizer (L : Set G)) = 2 := by
     rw [hf.zV, Nat.card_zpowers, hf.order]
-  have hcommGr : commV (autOn L V) = ⊤ := commV_autOn_eq_top hLV hf.commutator
+  have hcommGr : commV (autOn L V) = ⊤ := Vol2.Ch11.SecB.BK4.commV_autOn_top hLV hf.commutator
   have hfixGr : Nat.card (fixV (autOn L V)) = 2 := by
-    rw [fixV_autOn_eq hLV, card_subgroupOf_eq_card_inf, hZ2]
+    rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLV, uc22p22w_card_subgroupOf, hZ2]
   have hU' : (U.subgroupOf V).index = 2 := hS.hyper
   have hzU : z ∉ U := by
     intro hzU
@@ -99,7 +101,7 @@ theorem hypX1248_of_outer_F4
     exact Subgroup.centralizer_le (Set.singleton_subset_iff.2 hzU)
   have hnot : ¬ fixV (autOn L V) ≤ U.subgroupOf V := by
     intro h
-    rw [fixV_autOn_eq hLV] at h
+    rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLV] at h
     have hz : (⟨z, hf.mem_zV.1⟩ : ↥V) ∈ (Subgroup.centralizer (L : Set G)).subgroupOf V :=
       Subgroup.mem_subgroupOf.2 hf.mem_zV.2
     exact hzU (Subgroup.mem_subgroupOf.1 (h hz))
@@ -108,7 +110,7 @@ theorem hypX1248_of_outer_F4
     · obtain ⟨e⟩ := h3
       have := (isSimpleGroup_sl_zmod_two (m := 3) (by norm_num)).1
       exact e.isSimpleGroup
-    · exact CFSG.Timmesfeld.isSimpleGroup_of_lieModel hU
+    · exact Evidence.isSimpleGroup_of_lieModel hU
   have hker := isPGroup_ker_actHom hLV hf.pCore hs hf.notCent
   rcases hS.quot with h3 | hU
   ·
@@ -130,7 +132,7 @@ theorem hypX1248_of_outer_F4
     exact ⟨X, hX, hX3, hXU, l, ⟨hLV hl.1, hl.2⟩, hlU, hl2⟩
   ·
     have hnat : G2NaturalDerived (autOn L V) ⊤ (fixV (autOn L V)) 1 := by
-      rw [fixV_autOn_eq hLV]
+      rw [Vol2.Ch11.SecA.fixV_autOn_eq_subgroupOf hLV]
       exact hcases.2.1 hU
     have hTL : T ≤ Subgroup.normalizer (L : Set G) := by
       rw [hf.MN]

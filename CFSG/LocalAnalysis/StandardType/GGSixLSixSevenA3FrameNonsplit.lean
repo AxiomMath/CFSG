@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.StandardType.GGSixLSixSevenA3TypeDet
 public import CFSG.LocalAnalysis.StandardType.GGSixLSixSevenA3BlockShape
 public import CFSG.LocalAnalysis.StandardType.GGSixLSixSevenA3BstarRank
 public import CFSG.LocalAnalysis.StandardType.GGSixLSixSevenA3ZeroBlockCount
+import CFSG.Shared.Mathlib.RingTheory.AdjoinRoot
 
 public section
 
@@ -177,7 +178,7 @@ theorem exists_a3_frame_nonsplit {G : Type} [Group G] [Finite G] {p : ℕ} [Fact
     exfalso
     have : CharP (AdjoinRoot g) 2 :=
       charP_of_injective_algebraMap (algebraMap (GaloisField 2 f) (AdjoinRoot g)).injective 2
-    have : Finite (AdjoinRoot g) := finite_adjoinRoot
+    have : Finite (AdjoinRoot g) := AGLEmbedding.ToralCensus.finite_adjoinRoot
     set X := classSet (jointClass T j₀) 1 with hX
     have hrange : (((SLRep.ggFrame ψ A₁).comp (theta g ε)).comp
         (blockSLOn (AdjoinRoot g) X)).range = J := by

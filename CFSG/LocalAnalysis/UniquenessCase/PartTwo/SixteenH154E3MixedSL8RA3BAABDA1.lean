@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedSL8RA3
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154E3MixedSL8RA3BAABDA1B
 public import CFSG.LocalAnalysis.AGLEmbedding.SeitzEqTwo.DescentE
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -50,10 +51,10 @@ theorem s16h_sylow_two_eq_sup_of_aut_card
   have hSylB : CFSG.ABGLocalTools.IsSylowOf 2 (P ⊓ B) B :=
     CFSG.ABGLocalTools.IsSylowOf.inf_of_le_normalizer hPN hBN hNB
   have hZA : A ⊓ Subgroup.centralizer (A : Set (MulAut W)) = ⊥ :=
-    s16h_inf_centralizer_eq_bot_of_center_eq_bot
+    inf_centralizer_eq_bot_of_center_eq_bot
       (s16h_sl28_center_eq_bot_of_isSLn hSL_A)
   have hZB : B ⊓ Subgroup.centralizer (B : Set (MulAut W)) = ⊥ :=
-    s16h_inf_centralizer_eq_bot_of_center_eq_bot
+    inf_centralizer_eq_bot_of_center_eq_bot
       (s16h_sl28_center_eq_bot_of_isSLn hSL_B)
   have hcardAutA : Nat.card (MulAut ↥A) = 1512 := s16h_sl28_card_mulAut_of_isSLn hSL_A
   have hcardAutB : Nat.card (MulAut ↥B) = 1512 := s16h_sl28_card_mulAut_of_isSLn hSL_B

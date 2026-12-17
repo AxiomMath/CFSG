@@ -35,10 +35,10 @@ theorem mem_range_dlin_conj_iff (h310chi : Stroth310ChiStatement) (h52a : Stroth
   have hc0 : cscal hc ρ hs.toSec5.mem u ≠ 0 := fun h =>
     hu1 ((cscal_eq_zero_iff h310chi h52a hMp hS hs hr hZ0 hu).mp h)
   have hgg : ∀ e, (ρ g).toAdd ((ρ g⁻¹).toAdd e) = e := fun e => by
-    rw [← act_mul_apply, mul_inv_cancel]
+    rw [← toAdd_mul_apply, mul_inv_cancel]
     exact act_one_apply _
   have hgg' : ∀ e, (ρ g⁻¹).toAdd ((ρ g).toAdd e) = e := fun e => by
-    rw [← act_mul_apply, inv_mul_cancel]
+    rw [← toAdd_mul_apply, inv_mul_cancel]
     exact act_one_apply _
   have hdu : ∀ e, dmap ρ u e =
       cscal hc ρ hs.toSec5.mem u • dmap ρ (tbar hc hs.toSec5.mem) e := fun e => by
@@ -242,8 +242,8 @@ theorem hasLineProp_of (h310chi : Stroth310ChiStatement) (h52a : Stroth52aStatem
     intro h0
     have hR := bar_mono' (fun y hy => (Ctx.mem_CN.mp hy).1) hv₀N
     have hZ := (delta_eq_zero_iff hCRW hMp hS hs hZ0 hR).mp h0
-    have hZ' : g * u * g⁻¹ ∈ Z0 := (mk_mem_bar_iff_sec4 hQZ0 (gm * um * gm⁻¹)).mp hZ
-    exact hne (conjSubgroup_eq_self_iff.mpr (hTI g hgM u huZ huQ hZ'))
+    have hZ' : g * u * g⁻¹ ∈ Z0 := (mk_mem_bar_iff hQZ0 (gm * um * gm⁻¹)).mp hZ
+    exact hne (LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mpr (hTI g hgM u huZ huQ hZ'))
   obtain ⟨f, y, hf, hy, hqy, hxy⟩ :=
     D.exists_pureT_of_conj h310chi h52a hMp hs hr hp T hZ0 hgM hv₀ hv₀N hΔ0
   refine ⟨f, y, hf, hy, hqy, fun v hv hvN => ?_⟩

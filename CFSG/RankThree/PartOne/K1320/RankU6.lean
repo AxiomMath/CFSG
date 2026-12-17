@@ -9,6 +9,7 @@ public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.Assembly.GL83LieDefs
 public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.RankThree.PartTwo.Census.Classical.EvenUnitary
+import CFSG.Mathlib.RingTheory.RootsOfUnity.Basic
 
 public section
 
@@ -18,12 +19,6 @@ open CFSG CFSG.Assembly CFSG.Assembly.RankThreeEven CFSG.Assembly.LowTwoRank
   CFSG.RankThree.PerfectCover CFSG.RankThree.PartOne CFSG.RankThree.PartOne.KFU
   CFSG.LocalAnalysis.ComponentInitial CFSG.ClassicalGroups.UnitaryFlag Matrix
   CFSG.RankThree.PartTwo.Census
-
-theorem charP_two_of_card_eq_pow {K : Type} [Field K] [Finite K] {m : ℕ}
-    (h : Nat.card K = 2 ^ m) : CharP K 2 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have : Fintype K := Fintype.ofFinite K
-  exact charP_of_card_eq_prime_pow (f := m) (by rw [← Nat.card_eq_fintype_card]; exact h)
 
 theorem card_multiplier_psu_six {f : ℕ} (hf : 2 ≤ f) :
     Nat.card (Blueprint.Multiplier.generic .PSU 6 2 f ×
@@ -63,7 +58,7 @@ theorem exists_torus_swap [Finite K] [CharP K 2] {p f : ℕ} (h : UnitaryFieldDa
       show p ^ f * p ^ f - 1 = p ^ f * p ^ f - 1 * 1 by rw [mul_one],
       Nat.mul_self_sub_mul_self_eq]
     exact dvd_mul_of_dvd_left hrq _
-  have hμ := card_rootsOfUnity_of_dvd hr hrK
+  have hμ := PartTwo.Sec19.Census194.RonanC194.OmegaEven.card_rootsOfUnity_of_dvd' hr hrK
   set μ := rootsOfUnity r K
   set incl := μ.subtype
   set u : (Fin (k + 1) → μ) →* (Fin n → μ) := (torusEntries μ (k + 2) n).comp (dupHom μ k)
@@ -111,7 +106,7 @@ theorem exists_torus_swap [Finite K] [CharP K 2] {p f : ℕ} (h : UnitaryFieldDa
     simp only [t, coe_swapGL, swapBlock, Matrix.add_apply, of_apply, Matrix.one_apply] at h01
     simp at h01
   refine ⟨ψ'.range, t,
-    isElemAbelian_range (fun s => funext fun j => rootsOfUnity_pow_eq_one (s j)) ψ', ?_,
+    AGLEmbedding.P1Lie.isElemAbelian_range (fun s => funext fun j => rootsOfUnity_pow_eq_one (s j)) ψ', ?_,
     orderOf_eq_prime ht2 ht1, ?_⟩
   · rw [← Nat.card_congr (MonoidHom.ofInjective hψ').toEquiv]
     exact card_fun_rootsOfUnity hμ
@@ -146,7 +141,7 @@ theorem four_le_localRank_psu_six_eight
     (hmodel : StatedClassicalModel (I ⧸ Subgroup.center I) .PSU 6 2 3) :
     4 ≤ localRank 3 I := by
   obtain ⟨hadm, K, hKf, hKfin, hK, ⟨e⟩⟩ := id hmodel
-  have hcharK : CharP K 2 := charP_two_of_card_eq_pow (m := 2 * 3) (by rw [hK]; norm_num)
+  have hcharK : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2 * 3) (by rw [hK]; norm_num)
   have hU : UnitaryFieldData 2 3 K := ⟨Nat.prime_two, by norm_num, by rw [hK]; norm_num⟩
   by_cases hZ : Subgroup.center I = ⊥
   · have eI : I ≃* StatedProj (StatedSU 6 (2 ^ 3) K) :=
@@ -180,7 +175,7 @@ theorem four_le_localRank_psu_six_eight
     have hπk : π.ker = Z₀ := QuotientGroup.ker_mk' _
     have hπc : π.ker ≤ Subgroup.center ↥(StatedSU 6 (2 ^ 3) K) := by
       rw [hπk]
-      exact statedScalars_subgroupOf_le_center _
+      exact LieType.SemisimpleCentralizers.HeldLang.suScalars_le_center _
     have hZ₀card : Nat.card Z₀ = 3 := by
       rw [hZ₀, (CFSG.LinearGroups.unitary_scalar_kernel Nat.prime_two hK (by omega)).2.2]
       norm_num
@@ -218,7 +213,7 @@ theorem exists_localRank_four_of_psu_six_ne_three
     (hf3 : f ≠ 3) (hmodel : StatedClassicalModel (I ⧸ Subgroup.center I) .PSU 6 2 f) :
     ∃ r : ℕ, r.Prime ∧ r ≠ 2 ∧ 4 ≤ localRank r I := by
   obtain ⟨-, K, hKf, hKfin, hK, ⟨e⟩⟩ := id hmodel
-  have hcharK : CharP K 2 := charP_two_of_card_eq_pow (m := 2 * f) (by rw [hK]; ring)
+  have hcharK : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 2 * f) (by rw [hK]; ring)
   have hU : UnitaryFieldData 2 f K := ⟨Nat.prime_two, by omega, by rw [hK]; ring⟩
   obtain ⟨s, hs, hs5, hsd⟩ := exists_prime_five_le_dvd_two_pow_add_one hf hf3
   have hn6s : ¬ s ∣ 6 := by

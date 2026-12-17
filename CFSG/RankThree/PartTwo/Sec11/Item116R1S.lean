@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec11.Item116Holes
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,12 +24,12 @@ theorem false_of_R1_of_mem_partTwoS (h45 : Sec4.Item4_5) (hP2b : Item116P2b)
   have hs := h.toSec11StdOfCtx (Or.inr hS)
   have hAe := h.mem_partTwoF.1
   have hA3 : IsPGroup 3 A :=
-    CFSG.RankThreeEvenClassification.Helpers.isElemAbelian_isPGroup 3 A hAe
+    RankThreeCoreUniqueness.Helpers.elementary_isPGroup 3 A hAe
   have hM3 := not_three_dvd_card_inSubgroup_theta
     (Subgroup.centralizer ({a} : Set G))
   have hAM : A ≤ Subgroup.normalizer ((inSubgroup (aschbacherSolvableCore 3)
       (Subgroup.centralizer ({a} : Set G)) : Subgroup G) : Set G) :=
-    (CFSG.RankThreeEvenClassification.Helpers.commutative_plane_le_element_centralizer A hAe.1 a
+    (abelian_actor_le_element_centralizer A hAe.1 a
       h.a_mem).trans (Subgroup.le_normalizer.trans (Sec6.normalizer_le_normalizer_theta _))
   have hbot2 : IsPGroup 2 (⊥ : Subgroup G) := fun g => ⟨0, Subsingleton.elim _ _⟩
   have hAbot : A ≤ Subgroup.normalizer ((⊥ : Subgroup G) : Set G) := by

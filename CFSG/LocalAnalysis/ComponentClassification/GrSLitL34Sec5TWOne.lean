@@ -21,7 +21,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4InputsEndS
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Lemma53
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCorrOddOrbitWitness
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.StrongEmbedding
-public import CFSG.Walter.J1
+public import CFSG.Walter.J1.Local
 
 public section
 
@@ -53,9 +53,9 @@ theorem exists_central_involution_of_outcome {a x : G} {J S W : Subgroup G}
   set Q' : Subgroup G := S' ⊓ coreActionKernel K with hQ'
   have hQ'ne : Q' ≠ ⊥ := by
     rcases hout with hsup | ⟨hne, -⟩
-    · have hJper : ⁅J, J⁆ = J := UnbalancedCorr.commutator_eq_of_isPComponent hJa hJc
+    · have hJper : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hJc
       have haK := mem_coreActionKernel_of_sup_eq hKM hKc (le_normalizer.trans hNJ) hJper
-        (GrS4.not_odd_card_of_isPComponent hJa hJc) hsup haM hJa
+        (HeDB.not_odd_card hJa hJc) hsup haM hJa
       intro hbot
       have : a ∈ Q' := mem_inf.mpr ⟨mem_inf.mpr ⟨haT, (mem_coreActionKernel.mp haK).1⟩, haK⟩
       rw [hbot, mem_bot] at this
@@ -69,7 +69,7 @@ theorem exists_central_involution_of_outcome {a x : G} {J S W : Subgroup G}
         rw [this, card_bot] at h64
         omega
       have hq : a⁻¹ * p * a ∈ conjugate K a := by
-        rw [UnbalancedLayer.mem_conjugate_iff, show a * (a⁻¹ * p * a) * a⁻¹ = p by group]
+        rw [SolAltLit.mem_conjugate_iff_conj, show a * (a⁻¹ * p * a) * a⁻¹ = p by group]
         exact (mem_inf.mp hp).2
       have hqC := conjugate_le_coreActionKernel hKM hKc haM hne hq
       have hqT : a⁻¹ * p * a ∈ T := mul_mem (mul_mem (inv_mem haT) (mem_inf.mp hp).1) haT
@@ -107,14 +107,14 @@ theorem wGroup_eq_of_inf_zStarIn_eq_bot {a x : G} {J S W : Subgroup G}
     gwTwoBalanced_of_locallyTwoBalanced solomonCommutingCoreInput hset.1.2.2.2.2.2.1
   obtain ⟨-, hU3, hL34, -, hSyl, haS, -⟩ := id hset
   obtain ⟨-, -, -, hJa, hJc, -, -⟩ := hU3
-  have hJper : ⁅J, J⁆ = J := UnbalancedCorr.commutator_eq_of_isPComponent hJa hJc
+  have hJper : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hJc
   set M : Subgroup G := normalizer (W : Set G) with hM
   set S' : Subgroup G := T ⊓ normalizer (K : Set G) with hS'
   have haM : a ∈ M := hNJ (hSyl.1 haS)
   have hT2 : IsPGroup 2 T := GrS4.isPGroup_of_isSylowTwoIn hT
   have hS'2 : IsPGroup 2 S' := hT2.to_le inf_le_left
   have hS'N : S' ≤ normalizer (K : Set G) := inf_le_right
-  have hKper : ⁅K, K⁆ = K := UnbalancedCorr.commutator_eq_of_isPComponent hKM hKc
+  have hKper : ⁅K, K⁆ = K := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hKM hKc
   have hTKs := isSylowTwoIn_inf_of_isPComponent hT hKM hKc
   have hS'K : IsSylowTwoIn (S' ⊓ K) K := by
     rwa [hS', inf_assoc, inf_of_le_right (le_normalizer : K ≤ normalizer (K : Set G))]
@@ -154,9 +154,9 @@ theorem wGroup_eq_of_inf_zStarIn_eq_bot {a x : G} {J S W : Subgroup G}
   obtain ⟨f, hfE, hfN⟩ : ∃ f ∈ E, f ∉ normalizer (K : Set G) := by
     by_contra hall
     push Not at hall
-    exact hEN ⟨fun e he => hall e (mem_sup_left he), hall t (mem_sup_right (mem_zpowers t))⟩
+    exact hEN ⟨fun e he => hall e (Subgroup.mem_sup_left he), hall t (Subgroup.mem_sup_right (mem_zpowers t))⟩
   have hfK : conjugate K f ≠ K := fun h =>
-    hfN (UnbalancedLayer.mem_normalizer_of_conjugate_eq h)
+    hfN (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h)
   set E₀ : Subgroup G := E ⊓ normalizer (K : Set G) with hE₀
   have hE₀e : IsElemTwo E₀ := hE.mono inf_le_left
   have hfE₀ : f ∉ E₀ := fun h => hfN (mem_inf.mp h).2
@@ -165,9 +165,9 @@ theorem wGroup_eq_of_inf_zStarIn_eq_bot {a x : G} {J S W : Subgroup G}
   have hEle : E ≤ E₀ ⊔ zpowers f := by
     intro e he
     by_cases heN : e ∈ normalizer (K : Set G)
-    · exact mem_sup_left (mem_inf.mpr ⟨he, heN⟩)
+    · exact Subgroup.mem_sup_left (mem_inf.mpr ⟨he, heN⟩)
     have heK : conjugate K e ≠ K := fun h =>
-      heN (UnbalancedLayer.mem_normalizer_of_conjugate_eq h)
+      heN (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h)
     rcases hTK e (hET he) f (hET hfE) with h | h | h
     · exact absurd h heK
     · exact absurd h hfK
@@ -175,13 +175,13 @@ theorem wGroup_eq_of_inf_zStarIn_eq_bot {a x : G} {J S W : Subgroup G}
         rw [mem_normalizer_iff]
         intro y
         have h1 : f⁻¹ * y * f ∈ conjugate K f ↔ y ∈ K := by
-          rw [UnbalancedLayer.mem_conjugate_iff, show f * (f⁻¹ * y * f) * f⁻¹ = y by group]
-        rw [← h1, ← h, UnbalancedLayer.mem_conjugate_iff,
+          rw [SolAltLit.mem_conjugate_iff_conj, show f * (f⁻¹ * y * f) * f⁻¹ = y by group]
+        rw [← h1, ← h, SolAltLit.mem_conjugate_iff_conj,
           show e * (f⁻¹ * y * f) * e⁻¹ = e * f⁻¹ * y * (e * f⁻¹)⁻¹ by group]
       have hefE : e * f⁻¹ ∈ E₀ := mem_inf.mpr ⟨mul_mem he (inv_mem hfE), hef⟩
       have : e = e * f⁻¹ * f := by group
       rw [this]
-      exact mul_mem (mem_sup_left hefE) (mem_sup_right (mem_zpowers f))
+      exact mul_mem (Subgroup.mem_sup_left hefE) (Subgroup.mem_sup_right (mem_zpowers f))
   have hE₀8 : IsEightGroup E₀ := by
     refine ⟨hE₀e, ?_⟩
     have h1 : Nat.card ↥(E₀ ⊔ zpowers f) ≤ 16 :=
@@ -208,6 +208,6 @@ theorem wGroup_eq_of_inf_zStarIn_eq_bot {a x : G} {J S W : Subgroup G}
   rw [← hWE₀]
   exact wGroup_eq_of_commute hGW (hF.1.isAbelianTwoOfRank hF.2.ge)
     (hE₀8.1.isAbelianTwoOfRank hE₀8.2.ge)
-    (fun u hu v hv => hE.1 u (mem_sup_left hu) v (mem_inf.mp hv).1)
+    (fun u hu v hv => hE.1 u (Subgroup.mem_sup_left hu) v (mem_inf.mp hv).1)
 
 end CFSG.ComponentClassification.GrSLit.GrS5S

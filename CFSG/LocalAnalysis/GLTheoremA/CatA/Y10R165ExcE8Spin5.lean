@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165ExcEngine2
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165Om
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma54
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10R165ExcE8Spin2
+import CFSG.Shared.Mathlib.Algebra.Module.Equiv.Basic
 
 public section
 

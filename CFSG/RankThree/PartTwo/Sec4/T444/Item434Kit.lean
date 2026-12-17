@@ -4,6 +4,9 @@ public import CFSG.RankThree.PartTwo.Sec4.T444.Item434AltCtx
 import CFSG.RankThree.PartTwo.Sec5.Tools
 import CFSG.RankThree.PartTwo.Source.GammaTwoSubgroups
 import CFSG.GroupTheory.QuasisimpleCommutingProductBound
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -95,28 +98,6 @@ theorem mem_range_conj_of_pow_three {X : Type*} [Group X] (hX : ¬ 3 ∣ Nat.car
   rw [hq, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff] at hq1
   exact hq1
 
-theorem conj_injective_of_center_eq_bot {X : Type*} [Group X] (hZ : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  rw [injective_iff_map_eq_one]
-  intro x hx
-  have hc : x ∈ Subgroup.center X := Subgroup.mem_center_iff.mpr fun y => by
-    have h1 := congrArg (fun f : MulAut X => f y) hx
-    change x * y * x⁻¹ = y at h1
-    calc y * x = x * y * x⁻¹ * x := by rw [h1]
-      _ = x * y := by group
-  rw [hZ, Subgroup.mem_bot] at hc
-  exact hc
-
-theorem isElemAbelian_of_map_injective {X Y : Type*} [Group X] [Group Y] {f : X →* Y}
-    (hf : Function.Injective f) {p : ℕ} {P : Subgroup X}
-    (hP : CFSG.Assembly.IsElemAbelian p (P.map f)) : CFSG.Assembly.IsElemAbelian p P := by
-  refine ⟨⟨⟨fun a b => Subtype.ext (hf ?_)⟩⟩, fun x hx => hf ?_⟩
-  · rw [Subgroup.coe_mul, Subgroup.coe_mul, map_mul, map_mul]
-    exact congrArg Subtype.val
-      (hP.1.is_comm.comm ⟨f a, a, a.2, rfl⟩ ⟨f b, b, b.2, rfl⟩)
-  · rw [map_pow, map_one]
-    exact hP.2 _ ⟨x, hx, rfl⟩
-
 section Ctx
 
 variable {G : Type} [Group G] [Finite G] {A M Q : Subgroup G} {X : Type*} [Group X]
@@ -124,7 +105,7 @@ variable {G : Type} [Group G] [Finite G] {A M Q : Subgroup G} {X : Type*} [Group
 theorem normalizer_le (h : Ctx434Core G A M Q) {B : Subgroup G} (hBA : B ≤ A)
     (hB9 : 9 ≤ Nat.card B) : Subgroup.normalizer (B : Set G) ≤ M := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have hBe : CFSG.Assembly.IsElemAbelian 3 B := Source.isElemAbelian_of_le h.isE27.1 hBA
+  have hBe : CFSG.Assembly.IsElemAbelian 3 B := Open.IsElemAbelian.mono h.isE27.1 hBA
   obtain ⟨k, hk⟩ := (h.isE27.isPGroup.to_le hBA).exists_card_eq
   have hk2 : 2 ≤ k := by
     by_contra hlt
@@ -133,9 +114,9 @@ theorem normalizer_le (h : Ctx434Core G A M Q) {B : Subgroup G} (hBA : B ≤ A)
   obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime 3 (G := B) (n := 2)
     (by rw [hk]; exact pow_dvd_pow 3 hk2)
   have hKe : CFSG.Assembly.IsElemAbelian 3 (K.map B.subtype) :=
-    Source.isElemAbelian_of_le hBe (Subgroup.map_subtype_le K)
+    Open.IsElemAbelian.mono hBe (Subgroup.map_subtype_le K)
   have hB2 : 2 ≤ CFSG.Open.pRank 3 B :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three B)
+    le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three B)
       ⟨_, Subgroup.map_subtype_le K, hKe,
         by rw [Subgroup.card_map_of_injective B.subtype_injective, hK]⟩
   exact (normalizer_le_gamma hBA hB2).trans h.gamma_le
@@ -187,7 +168,7 @@ theorem centralizer_layer_eq_bot (h : Ctx434Core G A M Q)
     rw [eq_bot_iff]
     intro x hx
     have hmem : x ∈ layer G ⊓ Subgroup.centralizer (layer G : Set G) := ⟨hCL hx, hx⟩
-    rwa [CFSG.GroupTheory.inf_centralizer_eq_map_center, hZ] at hmem
+    rwa [inf_centralizer_self_eq, hZ] at hmem
   · rw [hC, Subgroup.card_bot] at h3
     omega
 
@@ -210,7 +191,7 @@ theorem false_of_le_centralizer (h : Ctx434Core G A M Q) {B D : Subgroup G} (hBA
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hDM : D ≤ M :=
     hDB.trans ((Subgroup.centralizer_le_normalizer _).trans (normalizer_le h hBA hB9))
-  obtain ⟨k, hk⟩ := (Sec5.isPGroup_of_isElemAbelian hD).exists_card_eq
+  obtain ⟨k, hk⟩ := (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hD).exists_card_eq
   have hk4 : 4 ≤ k := by
     by_contra hlt
     have : 3 ^ k ≤ 3 ^ 3 := Nat.pow_le_pow_right (by norm_num) (by omega)
@@ -218,9 +199,9 @@ theorem false_of_le_centralizer (h : Ctx434Core G A M Q) {B D : Subgroup G} (hBA
   obtain ⟨K, hK⟩ := Sylow.exists_subgroup_card_pow_prime 3 (G := D) (n := 4)
     (by rw [hk]; exact pow_dvd_pow 3 hk4)
   have hKe : CFSG.Assembly.IsElemAbelian 3 (K.map D.subtype) :=
-    Source.isElemAbelian_of_le hD (Subgroup.map_subtype_le K)
+    Open.IsElemAbelian.mono hD (Subgroup.map_subtype_le K)
   have h4 : 4 ≤ CFSG.Open.pRank 3 M :=
-    le_csSup (CFSG.RankThreeEvenClassification.Helpers.pRank_bddAbove 3 Nat.prime_three M)
+    le_csSup (PreuniquenessRankFour.Helpers.pRank_bddAbove 3 Nat.prime_three M)
       ⟨_, (Subgroup.map_subtype_le K).trans hDM, hKe,
         by rw [Subgroup.card_map_of_injective D.subtype_injective, hK]⟩
   rw [h.pRank_eq] at h4
@@ -326,7 +307,7 @@ theorem layer_le_of_fixed_gens (h : Ctx434Core G A M Q)
   have hrange : φ.range ≤ R.map φ := by
     rw [MonoidHom.range_eq_top.mpr (layerQuot_surjective e)]
     exact hS.trans ((Subgroup.closure_le _).mpr hlift)
-  have htop := eq_top_of_range_le_map φ hker hrange
+  have htop := LieType.Universal.Spin.eq_top_of_range_le_map φ hker hrange
   intro x hx
   have hmem : (⟨x, hx⟩ : layer G) ∈ R := by
     rw [htop]
@@ -387,7 +368,7 @@ theorem layer_le_of_normalizer_gens (h : Ctx434Core G A M Q)
   have hrange : φ.range ≤ R.map φ := by
     rw [MonoidHom.range_eq_top.mpr (layerQuot_surjective e)]
     exact hS.trans ((Subgroup.closure_le _).mpr hlift)
-  have htop := eq_top_of_range_le_map φ hker hrange
+  have htop := LieType.Universal.Spin.eq_top_of_range_le_map φ hker hrange
   intro x hx
   have hmem : (⟨x, hx⟩ : layer G) ∈ R := by
     rw [htop]
@@ -405,3 +386,49 @@ theorem false_of_normalizer_gens (h : Ctx434Core G A M Q)
 end Ctx
 
 end CFSG.RankThree.PartTwo.Sec4.Item434Kit
+
+end
+
+namespace CFSG.RankThree.PartTwo.Sec4.Item434SporE81
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open Item434Kit
+open Item434Alt
+variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {M : Subgroup G} {Q : Subgroup G} {X : Type*} [Group X]
+
+public theorem false_of_e81 (h : Ctx434Core G A M Q) (hZ : Subgroup.center (layer G) = ⊥)
+    (e : layer G ⧸ Subgroup.center (layer G) ≃* X) (hcen : Subgroup.center X = ⊥)
+    {P : Subgroup X} (hP : P.map (MulAut.conj : X →* MulAut X) = A.map (quotConj e))
+    {B E : Subgroup X} (hBP : B ≤ P) (hB9 : 9 ≤ Nat.card B)
+    (hE : CFSG.Assembly.IsElemAbelian 3 E) (hE81 : 81 ≤ Nat.card E)
+    (hBE : ∀ b ∈ B, ∀ d ∈ E, b * d = d * b) : False := by
+  set F := B.map (MulAut.conj : X →* MulAut X) with hF
+  have hFA : F ≤ A.map (quotConj e) := hP ▸ Subgroup.map_mono hBP
+  have hF9 : 9 ≤ Nat.card F := by
+    rw [hF, Subgroup.card_map_of_injective (conj_injective_of_center_bot hcen)]
+    exact hB9
+  refine false_of_fixed h hZ e inf_le_left (hF9.trans (card_le_card_inf_comap e hFA)) hE hE81 ?_
+  intro a ha d hd
+  obtain ⟨β, hβ, hβa⟩ := ha.2
+  rw [← hβa, MulAut.conj_apply, hBE β hβ d hd, mul_inv_cancel_right]
+
+end CFSG.RankThree.PartTwo.Sec4.Item434SporE81
+
+namespace CFSG.RankThree.PartTwo.Sec4.Item434Spor
+open CFSG
+open CFSG.RankThree
+open CFSG.RankThree.PartTwo
+open Item434Kit
+open Item434Alt
+variable {G : Type} [Group G] [Finite G] {A : Subgroup G} {M : Subgroup G} {Q : Subgroup G} {X : Type*} [Group X]
+
+public theorem _root_.CFSG.RankThree.PartTwo.Sec4.Item434Cover.card_map_quotConj_eq (h : Ctx434Core G A M Q)
+    (e : layer G ⧸ Subgroup.center (layer G) ≃* X) :
+    Nat.card (A.map (quotConj e)) = Nat.card h.layerStar := by
+  have h1 := card_eq_card_inf_ker_mul_card_map (quotConj e) A
+  rw [ker_quotConj h.isQuasisimple e, h.isE27.2] at h1
+  have h2 := h.card_inf_mul_card_layerStar
+  exact Nat.eq_of_mul_eq_mul_left Nat.card_pos (h1.symm.trans h2.symm)
+
+end CFSG.RankThree.PartTwo.Sec4.Item434Spor

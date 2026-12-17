@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Sylow
 public import CFSG.LocalAnalysis.RankTwoShapes.CentralMovement
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.CentralFourOddCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -33,26 +36,6 @@ namespace CFSG.LyonsUnitaryFour
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem mem_center_iff_of_mulEquiv {A B : Type*} [Group A] [Group B] (ψ : A ≃* B) (x : A) :
-    ψ x ∈ Subgroup.center B ↔ x ∈ Subgroup.center A := by
-  rw [Subgroup.mem_center_iff, Subgroup.mem_center_iff]
-  constructor
-  · intro h g
-    apply ψ.injective
-    rw [map_mul, map_mul, h]
-  · intro h g
-    obtain ⟨a, rfl⟩ := ψ.surjective g
-    rw [← map_mul, ← map_mul, h]
-
-omit [Finite G] in
-theorem mem_commutator_iff_of_mulEquiv {A B : Type*} [Group A] [Group B] (ψ : A ≃* B) (x : A) :
-    ψ x ∈ commutator B ↔ x ∈ commutator A := by
-  have hmap : (commutator A).map ψ.toMonoidHom = commutator B := by
-    rw [map_commutator_eq, MonoidHom.range_eq_top.mpr ψ.surjective, commutator_def]
-  rw [← hmap]
-  exact Subgroup.mem_map_iff_mem ψ.injective
-
-omit [Finite G] in
 theorem unitary_four_sylow_structure {T : Type} [Group T]
     (hT : CFSG.Assembly.LowTwoRank.StatedClassicalModel T .PSU 3 2 2) (S : Sylow 2 G)
     (U : Sylow 2 T) (hSU : Nonempty ((S : Subgroup G) ≃* (U : Subgroup T))) :
@@ -68,15 +51,15 @@ theorem unitary_four_sylow_structure {T : Type} [Group T]
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · rw [Nat.card_congr ψ.toEquiv, hcard]
   · ext y
-    rw [← mem_center_iff_of_mulEquiv ψ, ← mem_commutator_iff_of_mulEquiv ψ, hcz]
+    rw [← mem_center_iff_equiv ψ, ← mem_commutator_iff_of_mulEquiv ψ, hcz]
   · intro y
-    rw [← mem_center_iff_of_mulEquiv ψ,
+    rw [← mem_center_iff_equiv ψ,
       ← CFSG.RankTwoShapes.UnitaryFourW.sq_eq_one_iff_mem_center, ← map_pow]
     constructor
     · intro h; rw [h, map_one]
     · intro h; exact ψ.injective (by rw [h, map_one])
   · intro y
-    rw [← mem_center_iff_of_mulEquiv ψ, map_pow]
+    rw [← mem_center_iff_equiv ψ, map_pow]
     exact CFSG.RankTwoShapes.UnitaryFourW.sq_mem_center _
   · rw [← hZcard]
     exact Nat.card_congr (Subgroup.centerCongr ψ).toEquiv
@@ -177,8 +160,8 @@ theorem lyons_unitary_four_fusion_and_centralizers [IsSimpleGroup G]
   have hSN : Sg ≤ N := Subgroup.le_normalizer
   have hfix : ∀ z ∈ Z, z ≠ 1 → ∀ n ∈ N, n * z * n⁻¹ = z → ∀ w ∈ Z, n * w * n⁻¹ = w :=
     fun z hz hz1 n hn hnz => normalizer_fix_centralizes_center_four S hZcardG hZexpG hz hz1 hn hnz
-  have hconjZ : ∀ n ∈ N, ∀ w ∈ Z, n * w * n⁻¹ ∈ Z := fun n hn w hw => conj_mem_map_center hn hw
-  obtain ⟨z₀, hz₀Z, hz₀1, -⟩ := exists_third_mem_four hZcardG (1 : G)
+  have hconjZ : ∀ n ∈ N, ∀ w ∈ Z, n * w * n⁻¹ ∈ Z := fun n hn w hw => conj_mem_center_map hn hw
+  obtain ⟨z₀, hz₀Z, hz₀1, -⟩ := exists_mem_ne_ne hZcardG (1 : G)
   obtain ⟨y₀, hy₀, hy₀z⟩ := hz₀Z
   have hy₀z' : (y₀ : G) = z₀ := hy₀z
   have hy₀ord : orderOf y₀ = 2 := by

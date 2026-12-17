@@ -12,12 +12,6 @@ set_option maxSynthPendingDepth 3
 
 variable {X Y : Type*} [Group X] [Group Y]
 
-theorem natCard_map_dvd (K : Subgroup X) (f : X →* Y) : Nat.card (K.map f) ∣ Nat.card K := by
-  have hrange : K.map f = (f.comp K.subtype).range := by
-    rw [MonoidHom.range_comp, K.range_subtype]
-  rw [hrange, ← natCard_setRange_eq_natCard_range]
-  exact natCard_setRange_dvd_natCard_domain _
-
 theorem commutator_le_inf_of_sup_normal {D A K : Subgroup X} {p : ℕ} (hp : p.Prime)
     [D.Normal] [Finite A] (hA : IsPGroup p A) (hDA : (D ⊔ A).Normal)
     (hK : Nat.Coprime (Nat.card K) p) (hKA : A ≤ Subgroup.normalizer (K : Set X)) :
@@ -35,8 +29,8 @@ theorem commutator_le_inf_of_sup_normal {D A K : Subgroup X} {p : ℕ} (hp : p.P
   have h2 : ⁅K.map φ, A.map φ⁆ ≤ A.map φ := Subgroup.commutator_le_right _ _
   have hcop : Nat.Coprime (Nat.card (K.map φ)) (Nat.card (A.map φ)) := by
     obtain ⟨n, hn⟩ := hA.exists_card_eq
-    refine Nat.Coprime.coprime_dvd_left (natCard_map_dvd K φ) ?_
-    refine Nat.Coprime.coprime_dvd_right (natCard_map_dvd A φ) ?_
+    refine Nat.Coprime.coprime_dvd_left (Subgroup.card_map_dvd K φ) ?_
+    refine Nat.Coprime.coprime_dvd_right (Subgroup.card_map_dvd A φ) ?_
     rw [hn]
     exact hK.pow_right n
   have hbot : ⁅K.map φ, A.map φ⁆ = ⊥ :=

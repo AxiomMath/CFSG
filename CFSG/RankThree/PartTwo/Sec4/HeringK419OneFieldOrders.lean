@@ -3,6 +3,11 @@ module
 public import CFSG.RankThree.PartTwo.Sec4.Item419Res3ProofOrders
 import CFSG.RankThree.PartTwo.Sec19.Step1911Proof
 import CFSG.RankThree.PartOne.S12K.Rigidity
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Models.PGLOrders
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -34,7 +39,7 @@ theorem card_isType419_explicit {K : Type} [Group K] (h : IsType419 K) :
   · right; right; right; right; left
     obtain ⟨e⟩ := hU
     rw [Nat.card_congr e.toEquiv,
-      CFSG.RankThree.PartTwo.Sec19.Step1911Proof.card_projSU_three_three]
+      PGLModel.card_projSU_three_three]
     norm_num
   · right; left
     have hn : 1 ≤ n := hF4.1.2.1
@@ -50,7 +55,7 @@ theorem card_isType419_explicit {K : Type} [Group K] (h : IsType419 K) :
       CFSG.RankThree.PartTwo.Sec19.Step1911Proof.card_projSp_two (by omega), pow_mul]
   · right; right; right; right; right
     obtain ⟨e⟩ := hA
-    rw [Nat.card_congr e.toEquiv, Res4Three419.card_alternatingGroup_six]
+    rw [Nat.card_congr e.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     norm_num
 
 end Types
@@ -155,17 +160,17 @@ theorem sp4_ne {q : ℕ} (hq : 2 ≤ q) : (q ^ 2 - 1) * (q ^ 4 - 1) ≠ (q ^ 4) 
 theorem card_ne_sl2_general {K : Type} [Group K] (h : IsType419 K) {m : ℕ} (hm : 1 ≤ m) :
     Nat.card K ≠ 2 ^ m * ((2 ^ m) ^ 2 - 1) := by
   intro hK
-  have hodd : Odd ((2 ^ m) ^ 2 - 1) := odd_two_pow_pow_sub_one hm (by norm_num)
+  have hodd : Odd ((2 ^ m) ^ 2 - 1) := odd_pow_sub_one_two_pow hm (by norm_num)
   rcases card_isType419_explicit h with ⟨n, hn, hc⟩ | ⟨n, hn, hc⟩ | hc | ⟨n, hn, hc⟩ | hc | hc
   · have hq : 2 ≤ 2 ^ n := by
       calc 2 = 2 ^ 1 := by norm_num
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)
     have hu : Odd (((2 ^ n) ^ 6 - 1) * ((2 ^ n) ^ 2 - 1)) :=
-      (odd_two_pow_pow_sub_one (by omega) (by norm_num)).mul
-        (odd_two_pow_pow_sub_one (by omega) (by norm_num))
+      (odd_pow_sub_one_two_pow (by omega) (by norm_num)).mul
+        (odd_pow_sub_one_two_pow (by omega) (by norm_num))
     have hc' : Nat.card K = 2 ^ (n * 6) * (((2 ^ n) ^ 6 - 1) * ((2 ^ n) ^ 2 - 1)) := by
       rw [hc, pow_mul]
-    obtain ⟨h1, h2⟩ := eq_of_two_pow_mul_odd hu hodd (hc'.symm.trans hK)
+    obtain ⟨h1, h2⟩ := two_pow_mul_odd_eq hu hodd (hc'.symm.trans hK)
     subst h1
     rw [pow_mul] at h2
     exact g2_ne hq h2
@@ -173,35 +178,35 @@ theorem card_ne_sl2_general {K : Type} [Group K] (h : IsType419 K) {m : ℕ} (hm
       calc 2 = 2 ^ 1 := by norm_num
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)
     have h1' : Odd (2 ^ n - 1) := by
-      simpa using odd_two_pow_pow_sub_one (j := 1) hn le_rfl
+      simpa using odd_pow_sub_one_two_pow (j := 1) hn le_rfl
     have hu : Odd (((2 ^ n) ^ 6 + 1) * ((2 ^ n) ^ 4 - 1) * ((2 ^ n) ^ 3 + 1) * (2 ^ n - 1)) :=
-      (((odd_two_pow_pow_add_one hn (by norm_num)).mul
-        (odd_two_pow_pow_sub_one hn (by norm_num))).mul
-          (odd_two_pow_pow_add_one hn (by norm_num))).mul h1'
+      (((LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_add_one hn (by norm_num)).mul
+        (odd_pow_sub_one_two_pow hn (by norm_num))).mul
+          (LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_add_one hn (by norm_num))).mul h1'
     have hc' : Nat.card K = 2 ^ (n * 12) *
         (((2 ^ n) ^ 6 + 1) * ((2 ^ n) ^ 4 - 1) * ((2 ^ n) ^ 3 + 1) * (2 ^ n - 1)) := by
       rw [hc, pow_mul]
-    obtain ⟨h1, h2⟩ := eq_of_two_pow_mul_odd hu hodd (hc'.symm.trans hK)
+    obtain ⟨h1, h2⟩ := two_pow_mul_odd_eq hu hodd (hc'.symm.trans hK)
     subst h1
     rw [pow_mul] at h2
     exact f4_ne hq h2
-  · obtain ⟨rfl, h3⟩ := eq_of_two_pow_mul_odd (by decide) hodd (hc.symm.trans hK)
+  · obtain ⟨rfl, h3⟩ := two_pow_mul_odd_eq (by decide) hodd (hc.symm.trans hK)
     norm_num at h3
   · have hq : 2 ≤ 2 ^ n := by
       calc 2 = 2 ^ 1 := by norm_num
         _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) (by omega)
     have hu : Odd (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 4 - 1)) :=
-      (odd_two_pow_pow_sub_one (by omega) (by norm_num)).mul
-        (odd_two_pow_pow_sub_one (by omega) (by norm_num))
+      (odd_pow_sub_one_two_pow (by omega) (by norm_num)).mul
+        (odd_pow_sub_one_two_pow (by omega) (by norm_num))
     have hc' : Nat.card K = 2 ^ (n * 4) * (((2 ^ n) ^ 2 - 1) * ((2 ^ n) ^ 4 - 1)) := by
       rw [hc, pow_mul]
-    obtain ⟨h1, h2⟩ := eq_of_two_pow_mul_odd hu hodd (hc'.symm.trans hK)
+    obtain ⟨h1, h2⟩ := two_pow_mul_odd_eq hu hodd (hc'.symm.trans hK)
     subst h1
     rw [pow_mul] at h2
     exact sp4_ne hq h2
-  · obtain ⟨rfl, h3⟩ := eq_of_two_pow_mul_odd (by decide) hodd (hc.symm.trans hK)
+  · obtain ⟨rfl, h3⟩ := two_pow_mul_odd_eq (by decide) hodd (hc.symm.trans hK)
     norm_num at h3
-  · obtain ⟨rfl, h3⟩ := eq_of_two_pow_mul_odd (by decide) hodd (hc.symm.trans hK)
+  · obtain ⟨rfl, h3⟩ := two_pow_mul_odd_eq (by decide) hodd (hc.symm.trans hK)
     norm_num at h3
 
 end CFSG.RankThree.PartTwo.Sec4.Item419Res3

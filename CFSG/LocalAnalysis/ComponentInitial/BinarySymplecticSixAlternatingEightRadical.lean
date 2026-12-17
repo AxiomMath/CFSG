@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixAlternatingEightAction
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymmetricThreeAffineOrbitTwoGroup
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -128,7 +129,7 @@ theorem center_eq (hC : centralizer (R : Set G) = R) :
     simp only [add_eq_left] at h2
     rw [show H.lab ⟨d, hd⟩ = bvec 0 from hl] at h2
     have hs : s = 0 := by
-      rcases zmod_two_cases s with rfl | rfl
+      rcases zmod2_cases s with rfl | rfl
       · rfl
       · rw [one_smul] at h2
         have h3 := congrArg (fun B : binarySymMatrices 3 =>
@@ -151,7 +152,7 @@ theorem sq_mem_R (d : D) : (d : G) ^ 2 ∈ R := by
   have h : H.lab (d * d) = 0 := by
     rw [H.lab_mul]
     funext k
-    exact symThree_zmod_add_self _
+    exact two_add_self _
   have h' := H.mem_of_zLabel _ (d * d).2 h
   rwa [sq]
 
@@ -175,7 +176,7 @@ theorem sqLabel_snd (d : D) (ha : H.lab d ≠ 0) : (H.sqLabel d).2 = 0 := by
   have h2 := congrArg Prod.fst (Multiplicative.ofAdd.injective (θ.symm.injective
     (Subtype.ext h)))
   simp only [left_eq_add] at h2
-  rcases zmod_two_cases (H.sqLabel d).2 with h3 | h3
+  rcases zmod2_cases (H.sqLabel d).2 with h3 | h3
   · exact h3
   · exfalso
     rw [h3, one_smul] at h2
@@ -190,7 +191,7 @@ theorem diag_sqLabel_eq (d d' : D) (h : H.lab d = H.lab d') :
     change H.lab r = 0
     rw [hr, H.lab_mul, H.lab_inv, h]
     funext k
-    exact symThree_zmod_add_self _
+    exact two_add_self _
   obtain ⟨⟨Br, sr⟩, hBr⟩ := BinarySymThreeOrbit.exists_symm θ hrR
   have hd' : (d' : G) = d * r := by rw [hr]; simp
   have hsq : (d' : G) ^ 2 = (d : G) ^ 2 * ((d : G)⁻¹ * r * d) * r := by
@@ -201,14 +202,14 @@ theorem diag_sqLabel_eq (d d' : D) (h : H.lab d = H.lab d') :
   rw [H.sqLabel_eq_of_symm d' hsq.symm]
   have hsr : symThreeDiag ((sr • altLabel (H.lab d) : binarySymMatrices 3) :
       Matrix (Fin 3) (Fin 3) (ZMod 2)) = 0 := by
-    rcases zmod_two_cases sr with rfl | rfl
+    rcases zmod2_cases sr with rfl | rfl
     · rw [zero_smul]
       rfl
     · rw [one_smul, diag_altLabel]
   simp only [Prod.fst_add, AddSubgroup.coe_add, symThreeDiag_add, hsr, add_zero]
   funext k
   simp only [Pi.add_apply]
-  rw [add_assoc, symThree_zmod_add_self, add_zero]
+  rw [add_assoc, two_add_self, add_zero]
 
 theorem sq_mem (d : D) :
     (d : G) ^ 2 ∈ BinarySymThreeOrbit.layerSub θ BinarySymThreeOrbit.altSym := by

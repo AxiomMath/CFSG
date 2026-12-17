@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.EvenOrthSelectorSymmetr
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityFieldCentralizer
 public import CFSG.LocalAnalysis.ComponentClassification.OutcomeLocalCTILinearSocleBasic
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogOmegaHigherRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -64,7 +65,7 @@ theorem field_component {f n : ℕ} (hf : 1 ≤ f) (hK : Nat.card K = 2 ^ f) (hn
     inf_le_inf_right _ (matrixProjective_inner_le_image Q)
   have hXN : CFSG.Assembly.IsComponentOf X N := by
     refine OutcomeLocal.isComponentOf_of_normal_of_comm hNY
-      (fun y hy => OutcomeLocal.mem_normalizer_of_normal_subgroupOf hNC hnormal (hYE hy))
+      (fun y hy => mem_normalizer_of_normal_subgroupOf hNC hnormal (hYE hy))
       (fun x hx hxN y hy hyN => ?_) hX
     have hxZ : x ∈ matrixProjectiveImage Q ⊓ Subgroup.centralizer {α} ⊓
         Subgroup.centralizer (N : Set (MulAut (matrixProjectiveDerived Q))) :=

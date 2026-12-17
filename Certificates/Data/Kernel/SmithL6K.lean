@@ -68,3 +68,16 @@ open CFSG.SmithE (tri applyCols)
   roots.all (fun r => decide (r < n) && isRoot r) && walkT n m edge recs (maskOf roots)
 
 end CFSG.SmithL6.K
+
+end
+
+namespace CertificateChecks.KernelSmithL6K
+open CFSG.SmithL6
+open CFSG.SmithL6.K
+
+public theorem tvApply_eq (k x : Nat) : tvApply k x = tvA (tvPair k) x := by
+  unfold tvApply tvA
+  obtain ⟨v, φ⟩ := tvPair k
+  rfl
+
+end CertificateChecks.KernelSmithL6K

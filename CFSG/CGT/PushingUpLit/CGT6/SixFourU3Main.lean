@@ -4,6 +4,9 @@ public import CFSG.CGT.PushingUpLit.CGT6.SixFourTail3
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourA67
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourU3Mod
 public import CFSG.CGT.PushingUpLit.CGT6.SixFourU3Lift
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -37,25 +40,6 @@ open scoped commutatorElement Pointwise MatrixGroups
         Nat.card ↥(T ⊔ CFSG.CGT.Timmesfeld75.conjSubgroup g T) = 2 ^ s * ((2 ^ s) ^ 2 - 1) →
         U3FrameConcl s Λ T g
 
-theorem coprime_two_pow_sub_one_add_one {n : ℕ} (hn : n ≠ 0) :
-    Nat.Coprime (2 ^ n - 1) (2 ^ n + 1) := by
-  obtain ⟨q, hq⟩ : ∃ q : ℕ, q = 2 ^ n := ⟨_, rfl⟩
-  rw [← hq]
-  have hev : 2 ∣ q := by rw [hq]; exact dvd_pow_self 2 hn
-  have hq1 : 1 ≤ q := by rw [hq]; exact Nat.one_le_two_pow
-  have hg : Nat.gcd (q - 1) (q + 1) ∣ 2 := by
-    have h1 := Nat.gcd_dvd_left (q - 1) (q + 1)
-    have h2 := Nat.gcd_dvd_right (q - 1) (q + 1)
-    have := Nat.dvd_sub h2 h1
-    have e : q + 1 - (q - 1) = 2 := by omega
-    rwa [e] at this
-  rcases (Nat.dvd_prime Nat.prime_two).mp hg with h | h
-  · exact h
-  · exfalso
-    have h1 := Nat.gcd_dvd_left (q - 1) (q + 1)
-    rw [h] at h1
-    omega
-
 section Core
 
 variable {G : Type} [Group G] [Finite G] {Y R : Subgroup G} {T : Sylow 2 G}
@@ -82,7 +66,7 @@ theorem slTailU3_core [R.Normal] (h : EightCtx Y T R) {n s : ℕ} (hn : 2 ≤ n)
   subst hns
   set π : ↥K →* ↥K ⧸ Subgroup.center ↥K := QuotientGroup.mk' (Subgroup.center ↥K) with hπ
   have hOY : oTwoIn Y ≤ R := h.le_R_of_le_centralizerModCore
-    (ThreeFromEight.isPGroup_oTwoIn Y) (EightOneWindow.oTwoIn_le_centralizerModCore Y)
+    (SixThree.isPGroup_oTwoIn Y) (Glue.oTwoIn_le_centralizerModCore Y)
   have hρker : ∀ y : ↥Y, ρ y = 1 ↔ y ∈ pCore 2 ↥Y := by
     intro y
     constructor
@@ -115,7 +99,7 @@ theorem slTailU3_core [R.Normal] (h : EightCtx Y T R) {n s : ℕ} (hn : 2 ≤ n)
   have hL : That ⊔ CFSG.CGT.Timmesfeld75.conjSubgroup (π g) That = ρ.range.map π := by
     rw [← hgen, Subgroup.map_sup]
     congr 1
-    exact (map_map_conj_eq π Jb g).symm
+    exact (Timmesfeld.RankOne.map_map_conj π Jb g).symm
   have hrangeπ : ρ.range.map π = ι'.range := by
     rw [← MonoidHom.range_comp]
     ext x

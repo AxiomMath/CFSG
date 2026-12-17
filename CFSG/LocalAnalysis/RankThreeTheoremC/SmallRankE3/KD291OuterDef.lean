@@ -120,12 +120,6 @@ theorem kd291_four_le_pRank_of_lieModel {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p)
     obtain ⟨-, -, -, hp2, -, -⟩ := hadm
     omega
 
-theorem kd291_aux_LM_exceptional {L : Type} [Group L] {t : StatedLieTag} {p f : ℕ}
-    (ht : t ∈ CFSG.Blueprint.chevalleyExceptionalTags)
-    (hm : CFSG.Blueprint.ChevalleyExceptionalModel L t p f) :
-    CFSG.Blueprint.LieModel L t 0 p f :=
-  Or.inr (Or.inl ⟨rfl, ht, hm⟩)
-
 theorem kd291_lieModel_of_charp {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {L : Type} [Group L]
     (d : TauCeti.ValidLieTypeIndex) (hd : d.1.characteristic = p)
     (e : L ≃* (TauCeti.CFSGIndex.lie d).Group) :
@@ -170,7 +164,7 @@ theorem kd291_lieModel_of_charp {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {L : Ty
     subst hd'
     have hq : q.p ≠ 2 := by omega
     exact ⟨.E6, 0, q.exponent, by decide,
-      kd291_aux_LM_exceptional (t := .E6) (p := q.p) (f := q.exponent) (by decide)
+      GH74.Filter.lieModel_of_chevalley (t := .E6) (p := q.p) (f := q.exponent) (by decide)
         ⟨⟨q.prime_p, q.exponent_pos, rfl⟩,
           CFSG.TauCetiBridge.untwistedModel_of_bridge CFSG.TauCetiBridge.chevalleyBridges.e6
             q hv hq e⟩⟩
@@ -179,7 +173,7 @@ theorem kd291_lieModel_of_charp {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {L : Ty
     subst hd'
     have hq : q.p ≠ 2 := by omega
     exact ⟨.E7, 0, q.exponent, by decide,
-      kd291_aux_LM_exceptional (t := .E7) (p := q.p) (f := q.exponent) (by decide)
+      GH74.Filter.lieModel_of_chevalley (t := .E7) (p := q.p) (f := q.exponent) (by decide)
         ⟨⟨q.prime_p, q.exponent_pos, rfl⟩,
           CFSG.TauCetiBridge.untwistedModel_of_bridge CFSG.TauCetiBridge.chevalleyBridges.e7
             q hv hq e⟩⟩
@@ -188,7 +182,7 @@ theorem kd291_lieModel_of_charp {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {L : Ty
     subst hd'
     have hq : q.p ≠ 2 := by omega
     exact ⟨.E8, 0, q.exponent, by decide,
-      kd291_aux_LM_exceptional (t := .E8) (p := q.p) (f := q.exponent) (by decide)
+      GH74.Filter.lieModel_of_chevalley (t := .E8) (p := q.p) (f := q.exponent) (by decide)
         ⟨⟨q.prime_p, q.exponent_pos, rfl⟩,
           CFSG.TauCetiBridge.untwistedModel_of_bridge CFSG.TauCetiBridge.chevalleyBridges.e8
             q hv hq e⟩⟩
@@ -197,7 +191,7 @@ theorem kd291_lieModel_of_charp {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {L : Ty
     subst hd'
     have hq : q.p ≠ 2 := by omega
     exact ⟨.F4, 0, q.exponent, by decide,
-      kd291_aux_LM_exceptional (t := .F4) (p := q.p) (f := q.exponent) (by decide)
+      GH74.Filter.lieModel_of_chevalley (t := .F4) (p := q.p) (f := q.exponent) (by decide)
         ⟨⟨q.prime_p, q.exponent_pos, rfl⟩,
           CFSG.TauCetiBridge.untwistedModel_of_bridge CFSG.TauCetiBridge.chevalleyBridges.f4
             q hv hq e⟩⟩
@@ -208,7 +202,7 @@ theorem kd291_lieModel_of_charp {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {L : Ty
     have h3 : 3 ≤ q.p ^ q.exponent :=
       Nat.le_trans (by omega : 3 ≤ q.p) (Nat.le_self_pow q.exponent_pos.ne' q.p)
     exact ⟨.G2, 0, q.exponent, by decide,
-      kd291_aux_LM_exceptional (t := .G2) (p := q.p) (f := q.exponent) (by decide)
+      GH74.Filter.lieModel_of_chevalley (t := .G2) (p := q.p) (f := q.exponent) (by decide)
         ⟨⟨q.prime_p, q.exponent_pos, rfl, h3⟩,
           CFSG.TauCetiBridge.untwistedModel_of_bridge CFSG.TauCetiBridge.chevalleyBridges.g2
             q hv hq e⟩⟩
@@ -217,7 +211,7 @@ theorem kd291_lieModel_of_charp {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {L : Ty
     subst hd'
     have hq : q.p ≠ 2 := by omega
     exact ⟨.twistedE6, 0, q.exponent, by decide,
-      kd291_aux_LM_exceptional (t := .twistedE6) (p := q.p) (f := q.exponent) (by decide)
+      GH74.Filter.lieModel_of_chevalley (t := .twistedE6) (p := q.p) (f := q.exponent) (by decide)
         ⟨⟨q.prime_p, q.exponent_pos, rfl⟩,
           CFSG.TauCetiBridge.twistedModel_of_bridge
             CFSG.TauCetiBridge.chevalleyBridges.twistedE6 q hv hq (by decide) e⟩⟩
@@ -226,7 +220,7 @@ theorem kd291_lieModel_of_charp {p : ℕ} (hp : p.Prime) (hp5 : 5 ≤ p) {L : Ty
     subst hd'
     have hq : q.p ≠ 2 := by omega
     exact ⟨.trialityD4, 0, q.exponent, by decide,
-      kd291_aux_LM_exceptional (t := .trialityD4) (p := q.p) (f := q.exponent) (by decide)
+      GH74.Filter.lieModel_of_chevalley (t := .trialityD4) (p := q.p) (f := q.exponent) (by decide)
         ⟨⟨q.prime_p, q.exponent_pos, rfl⟩,
           CFSG.TauCetiBridge.twistedModel_of_bridge
             CFSG.TauCetiBridge.chevalleyBridges.trialityD4 q hv hq (by decide) e⟩⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallSPLZeroIbThreeDefs
 import CFSG.LocalAnalysis.RankThreeTheoremC.GaschutzTransfer
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,24 +11,6 @@ namespace CFSG.AGLEmbedding
 section Transfer
 
 variable {Y : Type*} [Group Y]
-
-theorem le_normalizer_centralizer_ib3 (L : Subgroup Y) :
-    L ≤ Subgroup.normalizer (Subgroup.centralizer (L : Set Y) : Set Y) := by
-  intro l hl
-  rw [Subgroup.mem_normalizer_iff]
-  intro c
-  simp only [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hc h hh
-    have := hc (l⁻¹ * h * l) (L.mul_mem (L.mul_mem (L.inv_mem hl) hh) hl)
-    calc h * (l * c * l⁻¹) = l * ((l⁻¹ * h * l) * c) * l⁻¹ := by group
-      _ = l * (c * (l⁻¹ * h * l)) * l⁻¹ := by rw [this]
-      _ = l * c * l⁻¹ * h := by group
-  · intro hc h hh
-    have := hc (l * h * l⁻¹) (L.mul_mem (L.mul_mem hl hh) (L.inv_mem hl))
-    calc h * c = l⁻¹ * ((l * h * l⁻¹) * (l * c * l⁻¹)) * l := by group
-      _ = l⁻¹ * ((l * c * l⁻¹) * (l * h * l⁻¹)) * l := by rw [this]
-      _ = c * h := by group
 
 variable [Finite Y]
 
@@ -111,7 +94,7 @@ theorem kFactBlockCenterThreeIb_holds : KFactBlockCenterThreeIb := by
   obtain ⟨-, -, -, -, -, -, -, -, hDp, hDPC, hDc, -⟩ := hyp
   refine mem_of_mem_sup_of_perfect hDp hDc (hDPC.trans (sup_le ?_ Subgroup.le_normalizer)) hy3
     hyD hyDC
-  refine le_trans ?_ (le_normalizer_centralizer_ib3 (barM M L))
+  refine le_trans ?_ (le_normalizer_centralizer_self (barM M L))
   rintro _ ⟨m, hm, rfl⟩
   exact Subgroup.mem_map_of_mem _ (Subgroup.mem_subgroupOf.mpr (Subgroup.mem_subgroupOf.mp hm).2)
 

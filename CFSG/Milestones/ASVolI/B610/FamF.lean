@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.C116Three.Swap
 public import CFSG.Milestones.ASVolI.B610.FamD
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -37,7 +38,7 @@ theorem rk_commutator_inf_ge [Finite G] (hFam : burnsideB610_Fam H T V hV F S X 
       rk ↥((⁅V, X i⁆ : Subgroup G) ⊓ Subgroup.centralizer (B : Set G)) + n := by
   have hVi := hFam.commutator_le hHV hi
   have hc : ∀ a ∈ (⁅V, X i⁆ : Subgroup G), ∀ b ∈ V ⊓ Subgroup.centralizer (B : Set G),
-      a * b = b * a := fun a ha b hb => B2F.isElemAbelian_comm hV (hVi ha) hb.1
+      a * b = b * a := fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hV (hVi ha) hb.1
   have h1 := B2F.rk_sup_add_rk_inf_of_commute hc
   have h2 : (⁅V, X i⁆ : Subgroup G) ⊓ (V ⊓ Subgroup.centralizer (B : Set G)) =
       (⁅V, X i⁆ : Subgroup G) ⊓ Subgroup.centralizer (B : Set G) := by
@@ -88,8 +89,8 @@ theorem baum_le_normalizer [Finite G] [Finite F] {n : ℕ} (hn : 1 ≤ n) (hF : 
     {i : ι} (hi : i ∈ S) :
     baum T ≤ Subgroup.normalizer ((X i : Subgroup G) : Set G) := by
   have hHV : H ≤ Subgroup.normalizer (V : Set G) := hred.2.1
-  have hVT : V ≤ T := (MinParabolic.le_pCoreOf_of_isTwoReduced hred).trans
-    (B6.pCoreOf_two_le_of_isSylowTwoOf hT)
+  have hVT : V ≤ T := (A4.le_pCoreOf_of_isTwoReducedIn hred).trans
+    (pCoreOf_le_of_isSylowTwoOf hT)
   have hVi := hFam.commutator_le hHV hi
   have h1 := hFam.rk_commutator_inf_ge hHV hi (hBr i hi)
   have h2 := rk_cent_add hF (D i)
@@ -194,11 +195,11 @@ theorem le_sup_centralizer [Finite G] [Finite F] {n : ℕ} (hF : Nat.card F = 2 
       hw.1.2 hw.2.2⟩
   have r4 := rk_cent_add hF (D i)
   have hc : ∀ a ∈ CBi, ∀ b ∈ CB', a * b = b * a :=
-    fun a ha b hb => B2F.isElemAbelian_comm hV (hVi ha.1) hb.1
+    fun a ha b hb => LocalAnalysis.RankThreeTheoremC.parity_comm hV (hVi ha.1) hb.1
   have r5 := B2F.rk_sup_add_rk_inf_of_commute hc
   have r6 := rk_mono r3
   have hVeq : CBi ⊔ CB' = V :=
-    B2F.eq_of_le_of_rk_le_of_isPGroup (B2F.isPGroup_of_isElemAbelian hV)
+    B2F.eq_of_le_of_rk_le_of_isPGroup (G92.isPGroup_two_of_elem hV)
       (sup_le (inf_le_left.trans hVi) inf_le_left) (by omega)
   rintro v ⟨hvV, hvJ⟩
   have hv : v ∈ ((CBi ⊔ CB' : Subgroup G) : Set G) := by rw [hVeq]; exact hvV

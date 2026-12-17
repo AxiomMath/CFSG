@@ -2,6 +2,7 @@ module
 
 public import CFSG.Monster.GMS.S365CenterLin
 public import CFSG.Monster.GMS.Leech.Forms
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -19,10 +20,6 @@ namespace S365
 section Center
 
 variable {G : Type*} [Group G]
-
-private theorem zmod2_cases' (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
 
 theorem mem_ext_of_central
     {u : G} (L : LeechSystem u) {x y t g₀ h : G} (hxQ : x ∈ leechQ u)
@@ -93,8 +90,8 @@ theorem mem_ext_of_central
     have hg₀xyt : g₀ * (x * y * t) = x * y * t * g₀ :=
       ((Commute.mul_right (show Commute g₀ (x * y) from hg₀xy)
         (show Commute g₀ t from hg₀t))).eq
-    rcases zmod2_cases' (c 0) with h0 | h0 <;> rcases zmod2_cases' (c 1) with h1 | h1 <;>
-      rcases zmod2_cases' (c 2) with h2 | h2 <;> rw [h0, h1, h2] at hc <;>
+    rcases zmod2_cases (c 0) with h0 | h0 <;> rcases zmod2_cases (c 1) with h1 | h1 <;>
+      rcases zmod2_cases (c 2) with h2 | h2 <;> rw [h0, h1, h2] at hc <;>
       simp only [zero_smul, one_smul, zero_add, add_zero] at hc
     · exact ⟨1, Or.inl rfl, one_mem _, by simp, by rw [L.vec_one, ← hc]⟩
     · exact ⟨t, Or.inr (Or.inr (Or.inr (Or.inl rfl))), htQ, hg₀t, hc⟩

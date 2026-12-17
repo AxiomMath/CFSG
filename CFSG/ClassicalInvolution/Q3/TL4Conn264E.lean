@@ -159,7 +159,7 @@ theorem TightStd8R.false_of_ae5_secOrb (hLC : TightLambdaCommR 3 n)
     ⟨_, secImg_mem hXJ, hJXb, rfl⟩
   have hTR : TypeRFam 3 (restrictFamily (secFam Ω (z * t)) Xb) :=
     (h.secFam (x := z * t)).restrict Xb
-  have hRsyl : IsSylow2In R K := Q3CL.T3.isSylow2In_of_mem_RSet_of_le hΩ hK hs.hR.1 hs.hR.2.1
+  have hRsyl : IsSylow2In R K := Sec6Gen.isSylow2In_of_mem_RSet_of_le hΩ hK hs.hR.1 hs.hR.2.1
   have hcommK : ∀ k ∈ K, ⁅t₁, k⁆ ∈ oddCoreOf K := fun k hk =>
     comm_mem_oddCoreOf_of_twoGroup (h.twoGroup K hK) hRsyl hyNK (fun p hp => (hcommR p hp).symm)
       hk

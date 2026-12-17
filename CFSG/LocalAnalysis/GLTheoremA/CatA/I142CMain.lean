@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Meierfrankenfeld.AGL81.I542.AutFactsU33
 public import CFSG.Adapters.TauCetiLieModels
 public import CFSG.Adapters.StatedClassicalSmallOrders
 public import CFSG.Adapters.StatedClassicalUnitaryOrders
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -13,22 +14,6 @@ namespace CFSG.LocalAnalysis.GLTheoremA.I142C
 
 open CFSG.Open CFSG.HardMathSupport.Solomon.Coordinator CFSG.Yardstones.Md0ec50421ce4
 open scoped commutatorElement
-
-theorem centFix_zpowers' {X : Type*} [Group X] (β : MulAut X) :
-    CFSG.LocalAnalysis.GLTheoremA.I142.centFix (Subgroup.zpowers β) = fixSubgroup β := by
-  ext x
-  rw [CFSG.LocalAnalysis.GLTheoremA.I142.mem_centFix, mem_fixSubgroup]
-  constructor
-  · intro h
-    exact h β (Subgroup.mem_zpowers β)
-  · intro hx e he
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 he
-    have hβs : β ∈ MulAction.stabilizer (MulAut X) x := MulAction.mem_stabilizer_iff.2 hx
-    exact MulAction.mem_stabilizer_iff.1 ((MulAction.stabilizer (MulAut X) x).zpow_mem hβs k)
-
-theorem primePower_eq_of_card {q : TauCeti.PrimePower} {r : ℕ} (hr : r.Prime) (h : q.card = r) :
-    q.p = r ∧ q.exponent = 1 :=
-  (Nat.Prime.pow_eq_iff hr).1 ((TauCeti.PrimePower.card_def q).symm.trans h)
 
 theorem chevA_cases (r : ℕ) (q : TauCeti.PrimePower) (hv : (TauCeti.LieTypeIndex.A r q).Valid)
     (h : ambiguousChev 2 (TauCeti.CFSGIndex.lie ⟨TauCeti.LieTypeIndex.A r q, hv⟩)) :
@@ -165,7 +150,7 @@ theorem residualCyc_holds : ResidualCyc := by
           exact CFSG.AGLEmbedding.not_dvd_card_outer_alternatingGroup n hn5 p hp hp2
         obtain ⟨x, rfl⟩ := exists_conj_of_pow_eq_one hp hO hβ
         have hxp : x ^ p = 1 :=
-          conj_injective_of_center hz (by rw [map_pow, map_one]; exact hβ)
+          conj_inj_of_center_bot hz (by rw [map_pow, map_one]; exact hβ)
         have hx1 : x ≠ 1 := fun h => hβ1 (by rw [h, map_one])
         exact perfectInLayer_of_alt n hn e' hp hp2 hxp hx1
       | lie d =>
@@ -193,7 +178,7 @@ theorem residualCyc_holds : ResidualCyc := by
           exact perfectInLayer_conj_u33 hnc hcard hidx h7 hβ hβ1
       | sporadic s => simp [ambiguousChev] at hi
   intro P hP hperf
-  rw [centFix_zpowers'] at hP ⊢
+  rw [centFix_zpowers] at hP ⊢
   exact hPIL P hP hperf
 
 end Cert

@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.ComponentInitial.LinearCoverModel
 public import CFSG.LinearAlgebra.LinearGroups.ProjectiveSimple
 public import CFSG.RankThree.PartTwo.Census.OddClassical.LinearComponent
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel_2
 
 public noncomputable section
 
@@ -58,15 +60,6 @@ theorem mul_self_of_mem_center {n : ℕ} {z : SL(n, ZMod 3)}
   rw [Matrix.SpecialLinearGroup.coe_mul, ← hrz, ← map_mul, hrr, map_one,
     Matrix.SpecialLinearGroup.coe_one]
 
-theorem eq_one_of_mul_self {G : Type*} [Group G] {M : Subgroup G} (hMo : Odd (Nat.card M))
-    {m : G} (hm : m ∈ M) (hmm : m * m = 1) : m = 1 := by
-  have h2 : orderOf m ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [sq, hmm])
-  have hodd : Odd (orderOf m) := hMo.of_dvd_nat (Subgroup.orderOf_dvd_natCard M hm)
-  rcases (Nat.dvd_prime Nat.prime_two).mp h2 with h | h
-  · exact orderOf_eq_one_iff.mp h
-  · rw [h] at hodd
-    exact absurd hodd (by decide)
-
 theorem noOddNormal_top {k : ℕ} (hk : 1 ≤ k) :
     NoOddNormal (⊤ : Subgroup (SL(2 + k, ZMod 3))) := by
   intro M _ hMn hMo
@@ -84,7 +77,7 @@ theorem noOddNormal_top {k : ℕ} (hk : 1 ≤ k) :
     have hmz : m ∈ Subgroup.center _ := by
       rw [← QuotientGroup.eq_one_iff (N := Subgroup.center _)]
       exact (Subgroup.map_eq_bot_iff _).mp h hm
-    exact eq_one_of_mul_self hMo hm (mul_self_of_mem_center hmz)
+    exact QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd hMo hm (mul_self_of_mem_center hmz)
   · exfalso
     obtain ⟨m, hm, hmd⟩ : π (blockInvolution (ZMod 3) k) ∈ M.map π := h ▸ Subgroup.mem_top _
     set d := blockInvolution (ZMod 3) k with hd
@@ -96,7 +89,7 @@ theorem noOddNormal_top {k : ℕ} (hk : 1 ≤ k) :
     have hcc : c⁻¹ * c⁻¹ = 1 := by rw [← _root_.mul_inv_rev, hc2, inv_one]
     have hmc : m = d * c⁻¹ := by rw [hcdef]; group
     have hmm : m * m = 1 := by rw [hmc, hcd.mul_mul_mul_comm, hd2, hcc, one_mul]
-    have hm1 := eq_one_of_mul_self hMo hm hmm
+    have hm1 := QuasithinUnique.Setup.X5.eq_one_of_involution_mem_odd hMo hm hmm
     rw [hcdef, hm1, inv_one, one_mul] at hc
     exact blockInvolution_not_mem_center (K := ZMod 3) (by decide) hk hc
 

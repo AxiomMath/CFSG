@@ -42,13 +42,14 @@ theorem units_zpow_surjective {n : ℤ} (hn : n ≠ 0) : Function.Surjective (fu
     rw [e, zpow_natCast]
     exact Units.ext (by simpa using hz)
 
-@[instance_reducible] def divisibleByUnits : DivisibleBy (Additive Lˣ) ℤ :=
-  divisibleByOfSMulRightSurj (A := Additive Lˣ) (α := ℤ) fun {n} hn a => by
-    obtain ⟨u, hu⟩ := units_zpow_surjective L hn (Additive.toMul a)
-    exact ⟨Additive.ofMul u, by
-      show n • Additive.ofMul u = a
-      rw [← ofMul_zpow]
-      exact congrArg Additive.ofMul hu⟩
+theorem isDivisibleByUnits : IsDivisibleBy (Additive Lˣ) ℕ :=
+  AddGroup.isDivisibleBy_int_iff_isDivisibleBy_nat.1 <|
+    (isDivisibleBy_iff_smul_surjective (Additive Lˣ) ℤ).2 fun {n} hn a => by
+      obtain ⟨u, hu⟩ := units_zpow_surjective L hn (Additive.toMul a)
+      exact ⟨Additive.ofMul u, by
+        show n • Additive.ofMul u = a
+        rw [← ofMul_zpow]
+        exact congrArg Additive.ofMul hu⟩
 
 end Divisible
 
@@ -81,7 +82,7 @@ theorem rootDiagUnit_mem_rootSpan_of_chars {k : ℕ} (J₂ : Finset ℕ) (δ₀ 
         ∃ (c₀ : ℤ) (co : Fin k → ℤ), v = c₀ • δ₀ + ∑ m, co m • δ m)
     (a : Fin τ.rank → Lˣ) (h₀ : rootChar a δ₀ = 1) (hδ : ∀ m, rootChar a (δ m) = 1) :
     rootDiagUnit τ a ∈ rootSpan τ L (parabolicRoots τ {i : Fin τ.rank | i.val ∈ J₂}) := by
-  have := divisibleByUnits L
+  have := isDivisibleByUnits L
   have hker : (coQ τ J₂).ker ≤ (charHom a).ker := by
     intro v hv
     have hQ : ∀ j : Fin τ.rank, j.val ∈ J₂ → ∑ l, τ.cartan j l * v l = 0 := by
@@ -97,7 +98,7 @@ theorem rootDiagUnit_mem_rootSpan_of_chars {k : ℕ} (J₂ : Finset ℕ) (δ₀ 
       show Additive.ofMul (rootChar a (δ m)) = 0
       rw [hδ m]; rfl
     simp only [map_zsmul, h0, hm, smul_zero, Finset.sum_const_zero, add_zero]
-  obtain ⟨H, hH⟩ := (Module.Baer.of_divisible (Additive Lˣ)).extension_property_addMonoidHom
+  obtain ⟨H, hH⟩ := (Module.Baer.of_isDivisibleBy (Additive Lˣ)).extension_property_addMonoidHom
     (QuotientAddGroup.kerLift (coQ τ J₂)) (QuotientAddGroup.kerLift_injective _)
     (QuotientAddGroup.lift (coQ τ J₂).ker (charHom a) hker)
   have hHQ : ∀ v, H (coQ τ J₂ v) = charHom a v := fun v => by

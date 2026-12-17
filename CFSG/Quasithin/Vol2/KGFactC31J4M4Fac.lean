@@ -44,7 +44,7 @@ theorem F4_le_ker : (F4 hM hc).subgroupOf CFSG.Quasithin.KGJ4.M4 ≤ (piM4 hM hc
   · exfalso
     have h1 := Nat.card_le_card_of_surjective _
       ((piM4 hM hc).subgroupMap_surjective ((F4 hM hc).subgroupOf CFSG.Quasithin.KGJ4.M4))
-    rw [h, Subgroup.card_top, card_statedSL5', card_F4_subgroupOf] at h1
+    rw [h, Subgroup.card_top, Open.StatedAPI.card_statedSL_five_zmod_two, card_F4_subgroupOf] at h1
     norm_num at h1
 
 theorem ker_piM4 (hcard : Nat.card ↥CFSG.Quasithin.KGJ4.M4 = 10239344640) :
@@ -52,7 +52,7 @@ theorem ker_piM4 (hcard : Nat.card ↥CFSG.Quasithin.KGJ4.M4 = 10239344640) :
   have hk : Nat.card ↥(piM4 hM hc).ker = 2 ^ 10 := by
     have h1 := (piM4 hM hc).ker.card_mul_index
     rw [Subgroup.index_ker, MonoidHom.range_eq_top.mpr (piM4_surjective hM hc), Subgroup.card_top,
-      card_statedSL5', hcard] at h1
+      Open.StatedAPI.card_statedSL_five_zmod_two, hcard] at h1
     omega
   refine (Subgroup.eq_of_le_of_card_ge (F4_le_ker hM hc) ?_).symm
   rw [hk, card_F4_subgroupOf]
@@ -118,7 +118,7 @@ theorem m4_CE (hcard : Nat.card ↥CFSG.Quasithin.KGJ4.M4 = 10239344640) :
 
 theorem not_isPGroup_M4 : ¬ IsPGroup 2 ↥CFSG.Quasithin.KGJ4.M4 := fun h2 => by
   obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp (h2.of_surjective _ (piM4_surjective hM hc))
-  rw [card_statedSL5'] at hk
+  rw [Open.StatedAPI.card_statedSL_five_zmod_two] at hk
   have h3 : 3 ∣ 2 ^ k := hk ▸ (by norm_num : 3 ∣ 9999360)
   have h4 := Nat.Prime.dvd_of_dvd_pow Nat.prime_three h3
   norm_num at h4

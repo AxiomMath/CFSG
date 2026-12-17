@@ -5,6 +5,13 @@ public import CFSG.Adapters.LinearFieldTransport
 public import CFSG.LocalAnalysis.WeakClosure81.SevenKDefs
 public import CFSG.LocalAnalysis.WeakClosure81.W16PFiveIc
 public import CFSG.LocalAnalysis.WeakClosure81.W16Seventeen
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.LocalAnalysis.WeakClosure81.SevenKDefs
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -24,31 +31,6 @@ structure DichCfg (M V₀ V U S H : Subgroup G) {X : Type} [Group X]
   bar : SevenK.IsBarMap (conjClosure V H) (iSub16 V H) φ
   shape : Shape166 X (SevenK.barSub (conjClosure V H) φ V) (E3.mQuot V (iSub16 V H))
   o2 : ∀ N : Subgroup X, N.Normal → IsPGroup 2 N → N = ⊥
-
-private theorem w16q_odd_card_fusionOddCore (X : Type) [Group X] [Finite X] :
-    Odd (Nat.card (fusionOddCore X)) := by
-  have h : fusionOddCore X = pPrimeCore 2 X := by
-    unfold fusionOddCore pPrimeCore
-    congr 1
-    ext K
-    simp [Nat.coprime_two_left]
-  rw [h]
-  exact Nat.coprime_two_left.1 (pPrimeCore_coprime_card (p := 2) (G := X))
-
-private theorem w16q_odd_sq_two_pow_sub_one {n : ℕ} (hn : 1 ≤ n) :
-    Odd ((2 ^ n) ^ 2 - 1) := by
-  have hpos : 0 < 2 ^ n := by positivity
-  have h3 : 2 ≤ (2 ^ n) ^ 2 := by
-    calc 2 = 2 ^ 1 := by norm_num
-      _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-      _ ≤ (2 ^ n) ^ 2 := by
-        rw [sq]
-        exact Nat.le_mul_of_pos_left _ hpos
-  have h4 : Even ((2 ^ n) ^ 2) := by
-    rw [← pow_mul]
-    exact (Nat.even_pow.2 ⟨even_two, by omega⟩)
-  obtain ⟨k, hk⟩ := h4
-  exact ⟨k - 1, by omega⟩
 
 private theorem w16q_nonempty_psl_equiv_of_isPSL {X : Type} [Group X] {n : ℕ}
     (h : CFSG.Quasithin.IsPSL 2 2 n X) : Nonempty (X ≃* PSL(2, GaloisField 2 n)) := by
@@ -77,7 +59,7 @@ private theorem w16q_mQuot_inf_centralizer_le_mSub {V V₀ : Subgroup G}
         have hbw : w * (b : G) * w⁻¹ = cb * (b : G) := by
           change w * (b : G) * w⁻¹ = (w * (b : G) * w⁻¹ * (b : G)⁻¹) * (b : G)
           group
-        have hacb : (a : G) * cb = cb * (a : G) := B2F.isElemAbelian_comm hV a.2 hbV
+        have hacb : (a : G) * cb = cb * (a : G) := RankThreeTheoremC.parity_comm hV a.2 hbV
         have hconj : (a : G) * cb * (a : G)⁻¹ = cb := by rw [hacb]; group
         show w * ((a * b : V) : G) * w⁻¹ * ((a * b : V) : G)⁻¹ = ca * cb
         rw [Subgroup.coe_mul]
@@ -117,68 +99,6 @@ private theorem w16q_mQuot_inf_centralizer_le_mSub {V V₀ : Subgroup G}
     _ ≤ padicValNat 2 (Nat.card V₀) := padicValNat_two_le_of_dvd (Nat.card_pos.ne') hdvd
     _ = mSub V₀ := rfl
 
-omit [Finite G] in
-private theorem w16q_relIndex_sup_eq_of_le_normalizer {A B : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (A : Set G)) : B.relIndex (A ⊔ B) = B.relIndex A := by
-  unfold Subgroup.relIndex Subgroup.index
-  symm
-  apply Nat.card_congr
-  refine Equiv.ofBijective (Subgroup.quotientSubgroupOfEmbeddingOfLE B
-    (le_sup_left : A ≤ A ⊔ B)) ⟨(Subgroup.quotientSubgroupOfEmbeddingOfLE B
-    (le_sup_left : A ≤ A ⊔ B)).injective, ?_⟩
-  intro q
-  obtain ⟨⟨y, hy⟩, rfl⟩ := QuotientGroup.mk_surjective q
-  have hy' : y ∈ (A : Set G) * (B : Set G) :=
-    (Subgroup.coe_mul_of_right_le_normalizer_left A B hB) ▸ hy
-  obtain ⟨a, ha, b, hb, rfl⟩ := hy'
-  refine ⟨QuotientGroup.mk ⟨a, ha⟩, ?_⟩
-  rw [Subgroup.quotientSubgroupOfEmbeddingOfLE_apply_mk, QuotientGroup.eq,
-    Subgroup.mem_subgroupOf]
-  simpa using hb
-
-private theorem w16q_card_sup_mul_card_inf {X : Type} [Group X] {A N : Subgroup X}
-    (hAN : A ≤ Subgroup.normalizer (N : Set X)) :
-    Nat.card (A ⊔ N : Subgroup X) * Nat.card (A ⊓ N : Subgroup X) =
-      Nat.card A * Nat.card N := by
-  have := Subgroup.normal_subgroupOf_of_le_normalizer hAN
-  have := Subgroup.normal_subgroupOf_sup_of_le_normalizer hAN
-  have e := QuotientGroup.quotientInfEquivProdNormalizerQuotient A N hAN
-  have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf A)
-  have h2 := Subgroup.card_eq_card_quotient_mul_card_subgroup (N.subgroupOf (A ⊔ N))
-  have h3 : Nat.card (N.subgroupOf A) = Nat.card (A ⊓ N : Subgroup X) := by
-    rw [← Subgroup.card_map_of_injective A.subtype_injective, Subgroup.subgroupOf_map_subtype,
-      inf_comm]
-  have h4 : Nat.card (N.subgroupOf (A ⊔ N)) = Nat.card N :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe le_sup_right).toEquiv
-  rw [h2, h4, h1, h3, Nat.card_congr e.toEquiv]
-  ring
-
-omit [Finite G] in
-private theorem w16q_barSub_conjClosure_le_normalClosure {K A : Subgroup G} (hAK : A ≤ K)
-    {X : Type} [Group X] (φ : ↥K →* X) :
-    SevenK.barSub K φ (CFSG.Quasithin.conjClosure A K) ≤
-      Subgroup.normalClosure ((SevenK.barSub K φ A : Subgroup X) : Set X) := by
-  let N : Subgroup X := Subgroup.normalClosure ((SevenK.barSub K φ A : Subgroup X) : Set X)
-  have hNnorm : N.Normal := Subgroup.normalClosure_normal
-  have hNle : SevenK.barSub K φ A ≤ N := Subgroup.le_normalClosure
-  have hL : CFSG.Quasithin.conjClosure A K ≤ (N.comap φ).map K.subtype := by
-    refine CFSG.Quasithin.conjClosure_le fun h hh a ha => ?_
-    let hK : ↥K := ⟨h, hh⟩
-    let aK : ↥K := ⟨a, hAK ha⟩
-    have hφa : φ aK ∈ N := hNle (SevenK.mem_barSub.mpr ⟨aK, ha, rfl⟩)
-    have hconj : φ hK * φ aK * (φ hK)⁻¹ ∈ N := hNnorm.conj_mem (φ aK) hφa (φ hK)
-    refine Subgroup.mem_map.mpr ⟨hK * aK * hK⁻¹, ?_, rfl⟩
-    rw [Subgroup.mem_comap, map_mul, map_mul, map_inv]
-    exact hconj
-  calc SevenK.barSub K φ (CFSG.Quasithin.conjClosure A K)
-      = ((CFSG.Quasithin.conjClosure A K).subgroupOf K).map φ := rfl
-    _ ≤ (((N.comap φ).map K.subtype).subgroupOf K).map φ :=
-        Subgroup.map_mono (Subgroup.subgroupOf_mono K hL)
-    _ = (N.comap φ).map φ := by
-        rw [← Subgroup.comap_subtype ((N.comap φ).map K.subtype) K,
-          Subgroup.comap_map_eq_self_of_injective K.subtype_injective]
-    _ ≤ N := Subgroup.map_comap_le φ N
-
 theorem Cfg1616.mQuot_le_mSub {M V₀ V U S H : Subgroup G} (c : Cfg1616 M V₀ V U S H) :
     E3.mQuot V (iSub16 V H) ≤ mSub V₀ := by
   obtain ⟨g, hgK, hgM⟩ := Set.not_subset.1 c.not_conjClosure_le
@@ -186,7 +106,7 @@ theorem Cfg1616.mQuot_le_mSub {M V₀ V U S H : Subgroup G} (c : Cfg1616 M V₀ 
   have hgC : g ∈ centralizer (U : Set G) := c.conjClosure_le_centralizer hgK
   have hV0_le_I : V₀ ≤ iSub16 V H := le_sup_right.trans c.le_iSub16
   have hW_le_I : conjSubgroup V₀ g ≤ iSub16 V H := by
-    calc conjSubgroup V₀ g ≤ conjSubgroup (iSub16 V H) g := conjSubgroup_mono hV0_le_I g
+    calc conjSubgroup V₀ g ≤ conjSubgroup (iSub16 V H) g := nineThree_conj_mono hV0_le_I g
       _ = iSub16 V H :=
         conjSubgroup_eq_iff_mem_normalizer.mpr
           (le_normalizer_conjClosure (V ⊓ pCoreOf 2 H) H hgH)
@@ -236,7 +156,7 @@ theorem card_le_of_isPGroup_psl {X : Type} [Group X] [Finite X] {n : ℕ} (hn : 
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card (p := 2)).1 hP'
   rw [hk] at hdvd ⊢
   have hcop : Nat.Coprime (2 ^ k) ((2 ^ n) ^ 2 - 1) :=
-    Nat.Coprime.pow_left k (Nat.coprime_two_left.2 (w16q_odd_sq_two_pow_sub_one hn1))
+    Nat.Coprime.pow_left k (Nat.coprime_two_left.2 (StandardType.l02qu6_odd_card_sub_one hn1))
   exact Nat.le_of_dvd (by positivity) (hcop.dvd_of_dvd_mul_right hdvd)
 
 theorem card_le_of_isPGroup_oddCore {X : Type} [Group X] [Finite X] {Y : Subgroup X}
@@ -244,7 +164,7 @@ theorem card_le_of_isPGroup_oddCore {X : Type} [Group X] [Finite X] {Y : Subgrou
     ∀ P : Subgroup X, IsPGroup 2 P → Nat.card P ≤ 2 := by
   intro P hP
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hOodd : Odd (Nat.card (fusionOddCore X)) := w16q_odd_card_fusionOddCore X
+  have hOodd : Odd (Nat.card (fusionOddCore X)) := OddCoreLiftSC.odd_card_fusionOddCore X
   have hcop : Nat.Coprime 2 (Nat.card (fusionOddCore X)) := Nat.coprime_two_left.mpr hOodd
   have hinf : Y ⊓ fusionOddCore X = ⊥ := by
     refine Subgroup.card_eq_one.mp (Nat.eq_one_of_dvd_coprimes hcop ?_ ?_)
@@ -254,7 +174,7 @@ theorem card_le_of_isPGroup_oddCore {X : Type} [Group X] [Finite X] {Y : Subgrou
     have hAN : Y ≤ Subgroup.normalizer (fusionOddCore X : Set X) := by
       rw [Subgroup.normalizer_eq_top]
       exact le_top
-    have h := w16q_card_sup_mul_card_inf hAN
+    have h := nfCard_sup_mul_card_inf hAN
     rw [hX, Subgroup.card_top, hinf, Subgroup.card_bot, mul_one, hY] at h
     exact h
   have hdvd : Nat.card P ∣ Nat.card X := Subgroup.card_subgroup_dvd_card P
@@ -400,7 +320,7 @@ theorem qSub16_le_tSub16_of_inf_le (d : DichCfg M V₀ V U S H φ)
     (inf_le_left.trans d.cfg.min.fam16.1).trans (le_normalizer_conjClosure V H)
   have hrel : (tSub16 V₀ S).relIndex (conjClosure V H ⊔ tSub16 V₀ S) =
       (tSub16 V₀ S ⊓ conjClosure V H).relIndex (conjClosure V H) :=
-    (w16q_relIndex_sup_eq_of_le_normalizer hTN).trans
+    (relIndex_sup_eq_relIndex_of_le_normalizer hTN).trans
       (Subgroup.inf_relIndex_right (H := tSub16 V₀ S) (K := conjClosure V H)).symm
   have hodd : ¬ 2 ∣ (tSub16 V₀ S).relIndex (conjClosure V H ⊔ tSub16 V₀ S) := by
     rw [hrel]
@@ -446,7 +366,7 @@ theorem normalClosure_eq_top (d : DichCfg M V₀ V U S H φ) :
     IsMinFam16.conjClosure_conjClosure_eq d.cfg.one d.cfg.std d.cfg.cex d.cfg.min d.cfg.not_le
   have hVK : V ≤ K := le_conjClosure V H
   have hle : SevenK.barSub K φ K ≤ N := by
-    have h := w16q_barSub_conjClosure_le_normalClosure (K := K) (A := V) hVK φ
+    have h := barSub_conjClosure_le_normalClosure (K := K) (A := V) hVK φ
     rwa [hgen] at h
   have hbarK : SevenK.barSub K φ K = ⊤ := by
     change (K.subgroupOf K).map φ = ⊤

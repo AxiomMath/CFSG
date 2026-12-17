@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.U5.Sec3V
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public noncomputable section
 
@@ -87,7 +91,7 @@ theorem C₄_le_normalizer_Zp (d : Data G h) :
 theorem Hyp.card_C₄ (hd : d.Hyp) : Nat.card (d.P ⊓ centralizer (d.I₄ : Set G) : Subgroup G) =
     (2 ^ f) ^ 2 := by
   obtain ⟨hsup, hinf⟩ := hd.Z₂p_eq
-  have h1 := card_sup_mul_card_inf_eq d.C₄_le_normalizer_Zp
+  have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf d.C₄_le_normalizer_Zp
   rw [← hsup, hinf, Subgroup.card_bot, mul_one, d.card_Z₂p, d.card_Zp] at h1
   have h2 : (2 ^ f) ^ 3 = 2 ^ f * (2 ^ f) ^ 2 := by ring
   rw [h2] at h1
@@ -118,7 +122,7 @@ theorem Hyp.B₄_le_normalizer_tZ₂p (hd : d.Hyp) :
   have hW : ∀ w ∈ d.Z₂p, x * w * x⁻¹ ∈ zpowers d.t ⊔ d.Z₂p := by
     intro w hw
     have hwP : w ∈ d.P := d.Z₂p_le_A₂.trans d.A₂_le_P hw
-    have hy' : x * w * x⁻¹ ∈ d.tP := (mem_normalizer_iff.1 hxN w).1 (mem_sup_right hwP)
+    have hy' : x * w * x⁻¹ ∈ d.tP := (mem_normalizer_iff.1 hxN w).1 (Subgroup.mem_sup_right hwP)
     have hc : ∀ u ∈ d.tP, ⁅x * w * x⁻¹, u⁆ ∈ d.Zp := by
       intro u hu
       have hu' : x⁻¹ * u * x ∈ d.tP := by
@@ -132,16 +136,16 @@ theorem Hyp.B₄_le_normalizer_tZ₂p (hd : d.Hyp) :
       exact hd.commutator_Z₂p_tP_mem hw hu'
     obtain ⟨p, hp, hpe | hpe⟩ := hd.exists_of_mem_zpowers_sup d.P_le_L hy'
     · rw [hpe]
-      refine mem_sup_right ((d.mem_Z₂p_iff hp).2 fun u hu => ?_)
-      have := hc u (mem_sup_right hu)
+      refine Subgroup.mem_sup_right ((d.mem_Z₂p_iff hp).2 fun u hu => ?_)
+      have := hc u (Subgroup.mem_sup_right hu)
       rwa [hpe] at this
     · rw [hpe]
-      refine mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right ((d.mem_Z₂p_iff hp).2
+      refine mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right ((d.mem_Z₂p_iff hp).2
         fun u hu => ?_))
-      have := hc u (mem_sup_right hu)
+      have := hc u (Subgroup.mem_sup_right hu)
       rwa [hpe, commutatorElement_t_mul_left hd.t_mul_t (hd.comm_t (d.P_le_L hp))
         (hd.comm_t (d.P_le_L hu))] at this
-  refine mem_normalizer_of_conj_le fun y hy => ?_
+  refine mem_normalizer_of_forall fun y hy => ?_
   obtain ⟨w, hw, hyw | hyw⟩ := hd.exists_of_mem_zpowers_sup (d.Z₂p_le_A₂.trans d.A₂_le_L) hy <;>
     rw [hyw]
   · exact hW w hw
@@ -149,7 +153,7 @@ theorem Hyp.B₄_le_normalizer_tZ₂p (hd : d.Hyp) :
       have hm := hd.cosetData.inv_mul_conj_mem (d.B₄_le hx)
       have e : x * d.t * x⁻¹ = d.t * (d.t⁻¹ * (x * d.t * x⁻¹)) := by group
       rw [e]
-      exact mul_mem (mem_sup_left (mem_zpowers _)) (mem_sup_right (d.Zp_le_Z₂p hm))
+      exact mul_mem (Subgroup.mem_sup_left (mem_zpowers _)) (Subgroup.mem_sup_right (d.Zp_le_Z₂p hm))
     have e : x * (d.t * w) * x⁻¹ = (x * d.t * x⁻¹) * (x * w * x⁻¹) := by group
     rw [e]
     exact mul_mem hxt (hW w hw)
@@ -226,10 +230,10 @@ theorem Hyp.commutator_B₄_Z₂p_mem (hd : d.Hyp) {w : G} (hw : w ∈ zpowers d
       hd.exists_of_mem_zpowers_sup (d.Z₂p_le_A₂.trans d.A₂_le_L) hx₀
     · exact ⟨1, one_mem _, y, hy, by rw [hx₀y, one_mul]⟩
     · exact ⟨d.t, mem_zpowers _, y, hy, hx₀y⟩
-  have huZ : u ∈ d.ZtP := hd.ZtP_eq ▸ mem_sup_left hu
+  have huZ : u ∈ d.ZtP := hd.ZtP_eq ▸ Subgroup.mem_sup_left hu
   rw [hsup] at hy
-  obtain ⟨z, hz, a, ha, rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hAZp hy
-  have hzZ : z ∈ d.ZtP := hd.ZtP_eq ▸ mem_sup_right hz
+  obtain ⟨z, hz, a, ha, rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hAZp hy
+  have hzZ : z ∈ d.ZtP := hd.ZtP_eq ▸ Subgroup.mem_sup_right hz
   have hfa : ∀ b ∈ d.B₄, a⁻¹ * (b * a * b⁻¹) ∈ d.ZtP := by
     have e : a = (u * z)⁻¹ * (u * (z * a)) := by group
     rw [e]
@@ -255,8 +259,8 @@ theorem Hyp.commutator_B₄_Z₂p_mem (hd : d.Hyp) {w : G} (hw : w ∈ zpowers d
   obtain ⟨y, hy, hwy | hwy⟩ := hd.exists_of_mem_zpowers_sup (d.Z₂p_le_A₂.trans d.A₂_le_L) hw
   all_goals
     rw [hsup] at hy
-    obtain ⟨z', hz', a', ha', rfl⟩ := exists_mul_of_mem_sup_of_le_normalizer hAZp hy
-    have hz'Z : z' ∈ d.ZtP := hd.ZtP_eq ▸ mem_sup_right hz'
+    obtain ⟨z', hz', a', ha', rfl⟩ := ABGTheoremB.exists_mul_of_mem_sup hAZp hy
+    have hz'Z : z' ∈ d.ZtP := hd.ZtP_eq ▸ Subgroup.mem_sup_right hz'
     have hfza := hfixt z' hz'Z a' (hAt ha') (hfA a' ha')
   · rw [hwy]
     exact hfza
@@ -266,7 +270,7 @@ theorem Hyp.commutator_B₄_Z₂p_mem (hd : d.Hyp) {w : G} (hw : w ∈ zpowers d
 theorem Hyp.I₃_le_centralizer_ZtP (hd : d.Hyp) : d.I₃ ≤ centralizer (d.ZtP : Set G) := by
   intro i hi
   rw [hd.ZtP_eq]
-  exact mem_centralizer_sup (mem_centralizer_zpowers (hd.L_le_centralizer (d.pull_le_L _ hi)))
+  exact mem_centralizer_sup (mem_centralizer_zpowers_of (hd.L_le_centralizer (d.pull_le_L _ hi)))
     (hd.I₃_le_centralizer_Zp hi)
 
 theorem Hyp.CB₄I₃_le_centralizer_C₄ (hd : d.Hyp) :
@@ -328,8 +332,8 @@ theorem Hyp.CB₄I₃_le_centralizer_Z₂p_s (hd : d.Hyp) :
     d.CB₄I₃ ≤ centralizer ((d.Z₂p.map (MulAut.conj d.s).toMonoidHom : Subgroup G) : Set G) := by
   have hsN : d.s ∈ normalizer (d.CB₄I₃ : Set G) := by
     rw [hd.CB₄I₃_eq]
-    exact mem_normalizer_sup hd.s_mem_normalizer_V
-      (Subgroup.centralizer_le_normalizer _ (mem_centralizer_zpowers hd.s_mem_K₀.2))
+    exact BenderSuzuki.PFchapter2.chapter2_claim15_mem_normalizer_sup_of_normalizes hd.s_mem_normalizer_V
+      (Subgroup.centralizer_le_normalizer _ (mem_centralizer_zpowers_of hd.s_mem_K₀.2))
   intro c hc
   refine mem_centralizer_iff.2 ?_
   rintro _ ⟨w, hw, rfl⟩

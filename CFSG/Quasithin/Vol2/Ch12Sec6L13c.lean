@@ -180,7 +180,7 @@ theorem lemma12_6_13_of (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Native.A
   have hq := hD6 G T L V F v Kv S hC
   have hSK : S ≤ Subgroup.normalizer (Kv : Set G) := hC.sylow.1.trans hC.normal
   have hsub : IsSubnormal Kv (Kv ⊔ S) :=
-    A4.subnormal_of_normal le_sup_left
+    A3.subnormal_of_normal le_sup_left
       (Subgroup.normal_subgroupOf_of_le_normalizer (sup_le Subgroup.le_normalizer hSK))
   refine ⟨⟨A4.charTwo_sup (S126T2.charTwo_Kv h1222 h36 hC hq) hSK hC.sylow.2.1,
     S126T2.pCoreOf_eq_centralizer h1222 h36 hD2 hC hq⟩, ?_,
@@ -193,9 +193,9 @@ theorem lemma12_6_13_of (h1222 : Stmt12_2_2) (h36 : QuasithinUnique.Vol2Native.A
           (fun k hk => A4.mem_normalizer_inf (Subgroup.le_normalizer hk)
             (le_normalizer_pCoreOf 2 (Kv ⊔ S) ((le_sup_left : Kv ≤ Kv ⊔ S) hk)))
           ((pCoreOf_isPGroup 2 _).to_le inf_le_right)
-      exact (S126T2.mem_pCoreOf_iff z).1 (hle ⟨z.2, hz⟩)
+      exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 z).1 (hle ⟨z.2, hz⟩)
     · intro z hz
-      exact A4.pCoreOf_le_of_subnormal 2 hsub ((S126T2.mem_pCoreOf_iff z).2 hz)
+      exact A4.pCoreOf_le_of_subnormal 2 hsub ((RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 z).2 hz)
   rw [heq]
   exact ⟨inferInstance, S126T2.isSimple_Kv h1222 h36 hC⟩
 

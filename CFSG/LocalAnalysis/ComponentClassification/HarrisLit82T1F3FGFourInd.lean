@@ -4,6 +4,8 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3FGFourSu
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3FGDefs
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1C3Tools
 public import CFSG.GH74.GLS.Balance.OResidual
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public noncomputable section
 
@@ -12,59 +14,6 @@ namespace CFSG.ComponentClassification.HarrisLit.T1.F3FG
 open CFSG Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem isSolvableTwoComponentIn_subgroupOf_le {J A M : Subgroup G} (hJA : J ≤ A)
-    (hAM : A ≤ M) (h : IsSolvableTwoComponentIn J A) :
-    IsSolvableTwoComponentIn (J.subgroupOf M) (A.subgroupOf M) := by
-  have hJM : J ≤ M := hJA.trans hAM
-  let eA : ↥(A.subgroupOf M) ≃* ↥A := subgroupOfEquivOfLe hAM
-  let eJ : ↥(J.subgroupOf M) ≃* ↥J := subgroupOfEquivOfLe hJM
-  refine ⟨fun x hx => hJA hx, ?_, ?_, ?_⟩
-  · have hmap : (J.subgroupOf A).map eA.symm.toMonoidHom =
-        (J.subgroupOf M).subgroupOf (A.subgroupOf M) := by
-      ext x
-      constructor
-      · rintro ⟨y, hy, rfl⟩
-        exact hy
-      · intro hx
-        exact ⟨eA x, hx, eA.symm_apply_apply x⟩
-    rw [← hmap]
-    exact h.2.1.map eA.symm.surjective
-  · apply map_injective M.subtype_injective
-    rw [map_map, map_map]
-    have h1 : M.subtype.comp (J.subgroupOf M).subtype = J.subtype.comp eJ.toMonoidHom :=
-      MonoidHom.ext fun _ => rfl
-    have h2 : M.subtype.comp (A.subgroupOf M).subtype = A.subtype.comp eA.toMonoidHom :=
-      MonoidHom.ext fun _ => rfl
-    rw [h1, h2, ← map_map, ← map_map, pPrimeCore_map_iso 2 eJ, pPrimeCore_map_iso 2 eA]
-    exact h.2.2.1
-  · rcases h.2.2.2 with h1 | h1
-    · obtain ⟨e⟩ := h1
-      exact .inl ⟨(QuotientGroup.congr _ _ eJ (pPrimeCore_map_iso 2 eJ)).trans e⟩
-    · obtain ⟨e⟩ := h1
-      exact .inr ⟨(QuotientGroup.congr _ _ eJ (pPrimeCore_map_iso 2 eJ)).trans e⟩
-
-theorem map_pPrimeCore_of_isSubnormal {D M : Subgroup G} (hDM : D ≤ M)
-    (hD : (D.subgroupOf M).IsSubnormal) :
-    (pPrimeCore 2 ↥D).map D.subtype = D ⊓ (pPrimeCore 2 ↥M).map M.subtype := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have key := CatalogueBHeldSmallCore.primeCore_subnormal_intersection 2 (D.subgroupOf M) hD
-  let e : ↥(D.subgroupOf M) ≃* ↥D := subgroupOfEquivOfLe hDM
-  have h2 : M.subtype.comp (D.subgroupOf M).subtype = D.subtype.comp e.toMonoidHom :=
-    MonoidHom.ext fun _ => rfl
-  calc (pPrimeCore 2 ↥D).map D.subtype
-      = ((pPrimeCore 2 ↥(D.subgroupOf M)).map e.toMonoidHom).map D.subtype := by
-        rw [pPrimeCore_map_iso 2 e]
-    _ = ((pPrimeCore 2 ↥(D.subgroupOf M)).map (D.subgroupOf M).subtype).map M.subtype := by
-        rw [map_map, map_map, h2]
-    _ = (((pPrimeCore 2 ↥M).subgroupOf (D.subgroupOf M)).map (D.subgroupOf M).subtype).map
-          M.subtype := by rw [key]
-    _ = (pPrimeCore 2 ↥M ⊓ D.subgroupOf M).map M.subtype := by rw [subgroupOf_map_subtype]
-    _ = (pPrimeCore 2 ↥M).map M.subtype ⊓ D := by
-        rw [Subgroup.map_inf_eq _ _ _ M.subtype_injective, subgroupOf_map_subtype,
-          inf_eq_left.mpr hDM]
-    _ = D ⊓ (pPrimeCore 2 ↥M).map M.subtype := inf_comm _ _
 
 theorem oPrimeResidual_sup_eq {K L : Subgroup G} (hKp : Group.IsPerfect ↥K)
     (hLK : L ≤ normalizer (K : Set G)) (hO : GH74.GLS.oPrimeResidualOf 2 L ≤ K) :
@@ -153,7 +102,7 @@ theorem isSimpleChevalleyOver_or_m11 (hK3 : KnownRowThree)
       rw [mem_center_iff]
       intro g
       exact mem_centralizer_singleton_iff.mp (hKc.1 (h ▸ mem_top g))
-    rw [CatLeaf.center_eq_bot_of_simple hnonab, mem_bot] at hz₁Z
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnonab, mem_bot] at hz₁Z
     rw [hz₁Z, orderOf_one] at hz₁
     exact absurd hz₁ (by norm_num)
   obtain ⟨eKZ⟩ := L35.nonempty_fusionZStar_quotient_equiv ↥K
@@ -165,7 +114,7 @@ theorem isSimpleChevalleyOver_or_m11 (hK3 : KnownRowThree)
     refine ⟨eKZ.symm a, eKZ.symm b, fun h => hab (eKZ.symm.injective ?_)⟩
     rw [map_mul, map_mul, h]
   have hcatK : Blueprint.Catalog (↥K ⧸ Open.fusionZStar ↥K) :=
-    QuasithinUnique.catalog_of_kProper_of_surjective hKP K hKtop _ hnab
+    EvenSporadicStandard.Induction.Hyp.catalog_of_kProper_of_surjective hKP K hKtop _ hnab
       (QuotientGroup.mk' _) (QuotientGroup.mk'_surjective _)
   obtain ⟨eZ⟩ := FooteLit.nonempty_quotient_fusionZStar_equiv eK
   have hcatN := SectionRank.catalog_of_mulEquiv eZ hcatK
@@ -188,11 +137,11 @@ theorem isSimpleChevalleyOver_or_m11 (hK3 : KnownRowThree)
         (centralizer {(⟨z₂, hz₂N⟩ : ↥(K ⊔ L₂))}) := by
     rcases hL₂ with hL₂ | hL₂
     · exact .inl (isTwoComponentIn_subgroupOf_inf hz₂N
-        ⟨hL₂NC, L219.isSubnormal_subgroupOf_of_le hCN hL₂.2.1, hL₂.2.2⟩)
+        ⟨hL₂NC, subgroupOf_isSubnormal_of_le hCN hL₂.2.1, hL₂.2.2⟩)
     · right
       rw [hcen]
-      apply isSolvableTwoComponentIn_subgroupOf_le hL₂NC inf_le_left
-      refine ⟨hL₂NC, L219.isSubnormal_subgroupOf_of_le hCN hL₂.2.1, ?_, hL₂.2.2.2⟩
+      apply F3L226.isSolvableTwoComponentIn_subgroupOf hL₂NC inf_le_left
+      refine ⟨hL₂NC, subgroupOf_isSubnormal_of_le hCN hL₂.2.1, ?_, hL₂.2.2.2⟩
       have hsplit : (K ⊔ L₂) ⊓ centralizer {z₂} = (K ⊓ W) ⊔ L₂ := by
         apply le_antisymm
         · rintro x ⟨hxN, hxz⟩
@@ -212,7 +161,7 @@ theorem isSimpleChevalleyOver_or_m11 (hK3 : KnownRowThree)
             rw [h1]
             exact mul_mem hxz (inv_mem hlz)
           rw [hx]
-          exact mul_mem (mem_sup_left ⟨hk', hKc.1 hk', hkz⟩) (mem_sup_right hl')
+          exact mul_mem (Subgroup.mem_sup_left ⟨hk', hKc.1 hk', hkz⟩) (Subgroup.mem_sup_right hl')
         · exact sup_le (le_inf (inf_le_left.trans hKN) (inf_le_right.trans inf_le_right))
             hL₂NC
       have hKWn : ((K ⊓ W).subgroupOf W).Normal := by
@@ -223,7 +172,7 @@ theorem isSimpleChevalleyOver_or_m11 (hK3 : KnownRowThree)
       have hAs : (((K ⊔ L₂) ⊓ centralizer {z₂}).subgroupOf W).IsSubnormal := by
         rw [hsplit, subgroupOf_sup inf_le_right hL₂W]
         exact CFSG.GroupTheory.isSubnormal_sup hKWn.isSubnormal hL₂.2.1
-      rw [map_pPrimeCore_of_isSubnormal hCN hAs, ← hL₂.2.2.1]
+      rw [UnbalancedCorr.map_pPrimeCore_eq_inf_of_subgroupOf hCN hAs, ← hL₂.2.2.1]
       apply le_antisymm
       · exact le_inf ((map_subtype_le _).trans hL₂NC) le_rfl
       · exact inf_le_right

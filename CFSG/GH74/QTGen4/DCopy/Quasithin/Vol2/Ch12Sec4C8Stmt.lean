@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec4C8Stmt
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec4Lemma8
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoOfNoComponent
 
 public section
 
@@ -82,7 +83,7 @@ open S1248
 theorem charTwo1248_of_F4 (hNC : NoComp1248_F4) (hOC : OddCore1248_F4) : CharTwo1248_F4 := by
   intro G _ _ T L V hcx hq U hUV hidx hesc
   have hS : Setting G T L V U := ⟨hcx, hq, hUV, hidx, hesc⟩
-  exact QuasithinUnique.DoubleA3.charTwo_of_no_component (hNC G T L V U hS)
+  exact Sec1216Gen.charTwo_of_no_component (hNC G T L V U hS)
     (hOC G T L V U hS)
 
 end CFSG.Quasithin.H13

@@ -2,7 +2,9 @@ module
 
 public meta import Lean
 public meta import Certificates.Data.YamakiPres
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Tactic.Bound.Init
 public import Mathlib.Tactic.ContinuousFunctionalCalculus
 public import Mathlib.Tactic.Finiteness.Attr

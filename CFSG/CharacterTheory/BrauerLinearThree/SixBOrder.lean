@@ -3,6 +3,8 @@ module
 public import CFSG.CharacterTheory.BrauerLinearThree.SixBChar
 public import CFSG.CharacterTheory.BrauerLinearThree.FourGOrder
 public import CFSG.CharacterTheory.BrauerLinearThree.SixBLocal
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -16,16 +18,6 @@ variable {G : Type} [Group G] {F : Type} [Field F] [Finite F] {Z : Subgroup (GL 
   [Z.Normal] {J : G} (φ : Subgroup.centralizer ({J} : Set G) ≃* GL (Fin 2) F ⧸ Z)
   (hZ : Z ≤ CFSG.Assembly.LowTwoRank.StatedScalars (Fin 2) F) (hZodd : Odd (Nat.card Z))
   (h2 : (2 : F) ≠ 0) (hJ : orderOf J = 2)
-
-omit [Field F] [Finite F] in
-theorem ringChar_eq_of_card [Field F] [Finite F] {p f : ℕ} (hp : p.Prime)
-    (hF : Nat.card F = p ^ f) : ringChar F = p := by
-  have hrc : (ringChar F).Prime := CharP.char_is_prime F _
-  obtain ⟨f', hf', hq'⟩ := exists_card_eq_ringChar_pow F
-  have hdvd : ringChar F ∣ p ^ f := by
-    rw [← hF, hq']
-    exact dvd_pow_self _ hf'.ne'
-  exact (Nat.prime_dvd_prime_iff_eq hrc hp).mp (hrc.dvd_of_dvd_pow hdvd)
 
 include φ hZ hZodd h2 hJ in
 theorem exists_six_B_character
@@ -52,10 +44,10 @@ theorem exists_six_B_character
       have h2' : 1 < Nat.card F ^ 2 := Nat.one_lt_pow (by norm_num) hq1
       exact Nat.mul_ne_zero (by omega) (by omega)
     have h1 : (Nat.card G * Nat.card Z).factorization p = (Nat.card G).factorization p := by
-      rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply,
+      rw [Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply,
         Nat.factorization_eq_zero_of_not_dvd ((Nat.Prime.coprime_iff_not_dvd hp).mp hcop.1),
         add_zero]
-    rw [← h1, hcard, mul_assoc, Nat.factorization_mul (by positivity) hne, Finsupp.add_apply,
+    rw [← h1, hcard, mul_assoc, Nat.factorization_mul (by positivity) hne, add_apply,
       Nat.factorization_eq_zero_of_not_dvd ((Nat.Prime.coprime_iff_not_dvd hp).mp hcop.2.2),
       add_zero, hF, ← pow_mul, hp.factorization_pow, Finsupp.single_eq_same]
     ring
@@ -88,7 +80,7 @@ theorem card_centralizer_mul_card_Z_dvd
   have hpodd : Odd p := by
     rcases hp.eq_two_or_odd' with h | h
     · exfalso
-      have hqodd := odd_card_F h2
+      have hqodd := odd_card_of_two_ne_zero h2
       rw [hF, h] at hqodd
       exact (Nat.not_even_iff_odd.mpr hqodd) ((Nat.even_pow' (by omega)).mpr even_two)
     · exact h
@@ -120,11 +112,11 @@ theorem mul_dvd_of_coprime_conditions {c l q : ℕ} (hq : q % 4 = 3)
   intro r
   by_cases hr : r.Prime
   · have hr' := hle r
-    rw [Nat.factorization_mul hX.ne' (by omega), Finsupp.add_apply] at hr'
+    rw [Nat.factorization_mul hX.ne' (by omega), add_apply] at hr'
     by_cases hr2 : r = 2
     · subst hr2
       have hcl : (c * l).factorization 2 ≤ 1 := by
-        rw [Nat.factorization_mul hc.ne' hl0.ne', Finsupp.add_apply,
+        rw [Nat.factorization_mul hc.ne' hl0.ne', add_apply,
           Nat.factorization_eq_zero_of_not_dvd (fun h2 => (Nat.not_even_iff_odd.mpr hlodd)
             (even_iff_two_dvd.mpr h2)), add_zero]
         by_contra hcon
@@ -210,7 +202,7 @@ theorem false_of_prime_dvd_odd_card_centralizer
   have hpodd : Odd p := by
     rcases hp.eq_two_or_odd' with h | h
     · exfalso
-      have hqodd := odd_card_F h2
+      have hqodd := odd_card_of_two_ne_zero h2
       rw [hF, h] at hqodd
       exact (Nat.not_even_iff_odd.mpr hqodd) ((Nat.even_pow' (by omega)).mpr even_two)
     · exact h
@@ -263,7 +255,7 @@ theorem false_of_prime_dvd_odd_card_centralizer
       have hq3ne : Nat.card F ^ 3 ≠ 0 := (pow_pos Nat.card_pos 3).ne'
       have h2' := (Nat.factorization_le_iff_dvd Nat.card_pos.ne'
         (Nat.mul_ne_zero hq3ne Nat.card_pos.ne')).mpr h1 r
-      rwa [Nat.factorization_mul hq3ne Nat.card_pos.ne', Finsupp.add_apply, hF,
+      rwa [Nat.factorization_mul hq3ne Nat.card_pos.ne', add_apply, hF,
         ← pow_mul, hp.factorization_pow, Finsupp.single_eq_of_ne hrp, zero_add] at h2'
     · have h1 := Subgroup.card_dvd_of_le hP₀C
       rw [hcardP₀] at h1
@@ -311,13 +303,13 @@ theorem false_of_prime_dvd_odd_card_centralizer
     have e1 : (m' * c₀ * Nat.card Z).factorization r = m'.factorization r +
         c₀.factorization r + (Nat.card Z).factorization r := by
       rw [Nat.factorization_mul (Nat.mul_ne_zero hm'0 Nat.card_pos.ne') Nat.card_pos.ne',
-        Nat.factorization_mul hm'0 Nat.card_pos.ne', Finsupp.add_apply, Finsupp.add_apply]
+        Nat.factorization_mul hm'0 Nat.card_pos.ne', add_apply, add_apply]
     have e2 : (Nat.card F ^ 3 * (Nat.card F ^ 2 - 1)).factorization r =
         (Nat.card (centerSub φ)).factorization r + (Nat.card Z).factorization r := by
       rw [hq21, Nat.factorization_mul hq3ne (Nat.mul_ne_zero (by omega) (by omega)),
-        Finsupp.add_apply, Nat.factorization_mul (by omega) (by omega), Finsupp.add_apply,
+        add_apply, Nat.factorization_mul (by omega) (by omega), add_apply,
         Nat.factorization_eq_zero_of_not_dvd hrq, add_zero, ← hcZ,
-        Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', Finsupp.add_apply, hF,
+        Nat.factorization_mul Nat.card_pos.ne' Nat.card_pos.ne', add_apply, hF,
         ← pow_mul, hp.factorization_pow, Finsupp.single_eq_of_ne hrp, zero_add]
     simp only [e1, e2, hvQ₀] at hv
     have h1 : 1 ≤ m'.factorization r := (hr.dvd_iff_one_le_factorization hm'0).mp hdvd

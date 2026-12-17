@@ -37,7 +37,7 @@ private theorem heart_dict_of_blocks {φ : (Fin 8 → ZMod 2) → G} {A M : Subg
     refine ⟨Alt, fun v => φ (permVec heartSwap v), hAlt, hd'.toPermModuleMod hM, ?_,
       fun x => ?_, fun x => ?_⟩
     · show z = φ (permVec heartSwap heartZVec)
-      rw [permVec_heartSwap_zVec, hd.add_one _ isEvenVec_heartZVec, ← hz]
+      rw [permVec_heartSwap_zVec, hd.add_one _ s888ZVec_even, ← hz]
     · rw [← heart_image_swap_firstBlock φ] at h₁
       exact Set.ext_iff.mp h₁ x
     · rw [← heart_image_swap_secondBlock φ] at h₂

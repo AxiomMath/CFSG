@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AutL2FactsHarrisShapeStd
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public noncomputable section
 
@@ -19,7 +21,7 @@ theorem exists_closure_map {G G' : Type*} [Group G] [Group G'] (Φ : G ≃* G')
   refine ⟨s.image Φ, (Finset.card_image_le).trans hs, ?_⟩
   rw [Finset.coe_image]
   have := MonoidHom.map_closure Φ.toMonoidHom (s : Set G)
-  rw [hcl, map_map_symm_mulEquiv] at this
+  rw [hcl, map_symm_map'] at this
   exact this.symm
 
 theorem closure_eq_of_le_sylS0 {Q : Subgroup (PGammaL2 F)} (hQ : Q ≤ sylS0 F) :

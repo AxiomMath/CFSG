@@ -10,8 +10,6 @@ public import CFSG.LieType.Multipliers.U43Action
 public import CFSG.LieType.Multipliers.U43BridgeInputs
 public import CFSG.LieType.Multipliers.U62Action
 public import CFSG.LieType.Multipliers.U62Bridge
-public import CFSG.LieType.Multipliers.U62Kernel
-public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeCheckBase
 public import CFSG.LocalAnalysis.EvenSmallLie.OmegaEight.NativeModel
 public import CFSG.LocalAnalysis.EvenSmallLie.Sp6JCondition
 public import CFSG.LocalAnalysis.GLTheoremA.S11.Inputs119
@@ -29,22 +27,11 @@ public import Certificates.Certificate10006
 public import Certificates.Certificate10007
 public import Certificates.Certificate10008
 public import Certificates.Certificate10009
-public import Certificates.Certificate10010
 public import Certificates.Certificate10012
-public import Certificates.Certificate10013
-public import Certificates.Certificate10014
-public import Certificates.Certificate10016
 public import Certificates.Certificate10018
-public import Certificates.Certificate12041
 public import Certificates.Certificate12042
-public import Certificates.Certificate12043
-public import Certificates.Certificate12044
-public import Certificates.Certificate12045
-public import Certificates.Certificate12046
 public import Certificates.Certificate16015
 public import Certificates.Certificate16040
-public import Certificates.Certificate2154
-public import Certificates.Certificate2157
 public import Certificates.Certificate2326
 public import Certificates.Certificate3006
 public import Certificates.Certificate3007
@@ -54,6 +41,14 @@ public import Certificates.Certificate3077
 public import Certificates.Certificate3082
 public import Certificates.Certificate3083
 public import Certificates.Certificate9130
+public import CFSG.LieType.Multipliers.F42Data
+public import CFSG.LieType.Multipliers.G24Data
+public import CFSG.LieType.Multipliers.U43Kernel
+public import CFSG.Sporadic.Schreier.Co3FirstCheckInputs
+public import CFSG.Sporadic.Schreier.Co3OrbitZCheckInputs
+public import Certificates.Certificate10017
+import CFSG.Init.Data.Fin.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -107,9 +102,6 @@ private theorem ldF_ne_ldAL (k : Fin 4) : ldF k ≠ ldAL := fun h =>
 
 private theorem ldF_ne_ldAR (k : Fin 4) : ldF k ≠ ldAR := fun h =>
   Sum.inl_ne_inr (Sum.inr_injective ((minusIndexEquiv 5 (by norm_num)).injective h))
-
-private theorem fin4_cases (k : Fin 4) : k = 0 ∨ k = 1 ∨ k = 2 ∨ k = 3 := by
-  fin_cases k <;> simp
 
 private theorem isU0_or_isU1_or_isA (i : Fin (2 * 5)) : IsU0 i ∨ IsU1 i ∨ IsA i := by
   obtain ⟨s, rfl⟩ := (minusIndexEquiv 5 (by norm_num)).surjective i
@@ -313,11 +305,6 @@ private theorem fix_g2_of (_hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
         Ne.symm (ldE_ne_ldAR 3)⟩
   exact leviFixBar_lift_fixes (F := F) (b := b) (c := c) (hQ' := hQ') X.mem_g2 key
 
-omit [Finite F] [CharP F 2] in
-private theorem inW_flip_right {P₁ P₂ : HypPair (Qc F b c)} {v : Fin (2 * 5) → F}
-    (h : InW P₁ P₂ v) : InW P₁ (flipPair P₂) v :=
-  ⟨h.1, h.2.1, h.2.2.2, h.2.2.1⟩
-
 omit [Finite F] in
 private theorem fix_g3_of (_hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
     (hQ' : ∃ v, Qc F b c v ≠ 0)
@@ -346,7 +333,7 @@ private theorem fix_g3_of (_hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
       exact ⟨Ne.symm (ldF_ne_ldAR 2), Ne.symm (ldE_ne_ldAR 2), Ne.symm (ldF_ne_ldAR 3),
         Ne.symm (ldE_ne_ldAR 3)⟩
   exact leviFixBar_lift_fixes (F := F) (b := b) (c := c) (hQ' := hQ') X.mem_g3
-    (inW_flip_right key)
+    (inW_flip_flip key)
 
 private theorem fix_u_of (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
     (hQ' : ∃ v, Qc F b c v ≠ 0)
@@ -457,28 +444,6 @@ private theorem card_sup_eq_mul_of_disjoint {A B : Subgroup (matrixProjectiveDer
   rw [hAB, Subgroup.card_bot, mul_one] at h
   exact h
 
-private theorem commute_sup_right {G₀ : Type} [Group G₀] {a : G₀} {K L : Subgroup G₀}
-    (hK : ∀ y ∈ K, a * y = y * a) (hL : ∀ y ∈ L, a * y = y * a) :
-    ∀ y ∈ K ⊔ L, a * y = y * a := by
-  intro y hy
-  rw [Subgroup.sup_eq_closure] at hy
-  induction hy using Subgroup.closure_induction with
-  | mem x hx =>
-    rcases hx with hx | hx
-    · exact hK x hx
-    · exact hL x hx
-  | one => simp
-  | mul x z hx hz ihx ihz =>
-    calc a * (x * z) = (a * x) * z := by rw [mul_assoc]
-      _ = (x * a) * z := by rw [ihx]
-      _ = x * (a * z) := by rw [mul_assoc]
-      _ = x * (z * a) := by rw [ihz]
-      _ = x * z * a := by rw [mul_assoc]
-  | inv x hx ihx =>
-    calc a * x⁻¹ = x⁻¹ * (x * a) * x⁻¹ := by group
-      _ = x⁻¹ * (a * x) * x⁻¹ := by rw [ihx]
-      _ = x⁻¹ * a := by group
-
 private theorem card_sup_zpowers (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
     (X : LayerQGenerators (F := F) (b := b) (c := c) (q := q)) :
     Nat.card ↥(Subgroup.zpowers X.g0 ⊔ Subgroup.zpowers X.g2 ⊔ Subgroup.zpowers X.g3 ⊔
@@ -502,7 +467,7 @@ private theorem card_sup_zpowers (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
   have hc0 : ∀ y ∈ Subgroup.zpowers X.g0,
       ∀ z ∈ Subgroup.zpowers X.g2 ⊔ Subgroup.zpowers X.g3, y * z = z * y := by
     intro y hy
-    exact commute_sup_right (fun u hu => hc02 y hy u hu) (fun u hu => hc03 y hy u hu)
+    exact ClassicalInvolution.Q3.TA3.Frame.commute_of_mem_sup (fun u hu => hc02 y hy u hu) (fun u hu => hc03 y hy u hu)
   have h023 : Nat.card ↥(Subgroup.zpowers X.g0 ⊔
       (Subgroup.zpowers X.g2 ⊔ Subgroup.zpowers X.g3)) = q ^ 3 := by
     rw [card_sup_eq_mul_of_disjoint (disjoint_zp0_sup23 hirr hQ' X) hc0, hz0, h23]
@@ -517,9 +482,9 @@ private theorem card_sup_zpowers (hirr : ∀ s : F, s ^ 2 + b * s + c ≠ 0)
       ∀ y ∈ Subgroup.zpowers X.g0 ⊔ (Subgroup.zpowers X.g2 ⊔ Subgroup.zpowers X.g3),
         z * y = y * z := by
     intro z hz y hy
-    refine commute_sup_right (fun u hu => ?_) (fun u hu => ?_) y hy
+    refine ClassicalInvolution.Q3.TA3.Frame.commute_of_mem_sup (fun u hu => ?_) (fun u hu => ?_) y hy
     · exact (hc0u u hu z hz).symm
-    · exact commute_sup_right (fun v hv => (hc2u v hv z hz).symm)
+    · exact ClassicalInvolution.Q3.TA3.Frame.commute_of_mem_sup (fun v hv => (hc2u v hv z hz).symm)
         (fun v hv => (hc3u v hv z hz).symm) u hu
   have h4 : Nat.card ↥((Subgroup.zpowers X.g0 ⊔ (Subgroup.zpowers X.g2 ⊔
       Subgroup.zpowers X.g3)) ⊔ Subgroup.zpowers X.u) = q ^ 4 := by

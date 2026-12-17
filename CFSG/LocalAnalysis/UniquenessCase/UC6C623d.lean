@@ -6,16 +6,14 @@ public import Mathlib.LinearAlgebra.Projectivization.Action
 public import Mathlib.GroupTheory.Sylow
 public import Mathlib.Algebra.Field.ZMod
 public import Mathlib.Data.Nat.Prime.Int
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.UC6
 
 open scoped Matrix
-
-theorem card_gl3 : Nat.card (GL (Fin 3) (ZMod 3)) = 11232 := by
-  have := Matrix.card_GL_field (n := 3) (𝔽 := ZMod 3)
-  simpa [Fin.prod_univ_three] using this
 
 def fixAddSubgroup (M : Matrix (Fin 3) (Fin 3) (ZMod 3)) : AddSubgroup (Fin 3 → ZMod 3) where
   carrier := {v | M *ᵥ v = v}
@@ -154,7 +152,7 @@ theorem exists_normal_cyclic_thirteen {G : Subgroup (GL (Fin 3) (ZMod 3))} (h3 :
     rintro rfl
     simp at hm32
   have hPcard : Nat.card P = 13 := by
-    rw [Sylow.card_eq_multiplicity, hm, Nat.factorization_mul (by norm_num) hm0, Finsupp.add_apply,
+    rw [Sylow.card_eq_multiplicity, hm, Nat.factorization_mul (by norm_num) hm0, add_apply,
       Nat.Prime.factorization_self (Fact.out), Nat.factorization_eq_zero_of_not_dvd h13m]
     simp
   have hindex : P.index = m := by

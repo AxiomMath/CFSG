@@ -3,6 +3,7 @@ module
 import CFSG.Quasithin.MS93.S4AVtx
 import CFSG.Quasithin.MS93.ML3Sec
 public import CFSG.Quasithin.MS93.S45Crit
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -14,37 +15,6 @@ open CFSG.Open hiding StatedSL StatedSp StatedSU StatedOmega StatedQuadMinus Sta
 open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {F : Type} [Field F] [Fintype F]
-
-omit [Finite G] [Fintype F] in
-theorem commutator_sup_left_le {Γ : Type*} [Group Γ] {H₁ H₂ A N : Subgroup Γ}
-    (hN₁ : H₁ ≤ Subgroup.normalizer (N : Set Γ)) (hN₂ : H₂ ≤ Subgroup.normalizer (N : Set Γ))
-    (h₁ : ⁅H₁, A⁆ ≤ N) (h₂ : ⁅H₂, A⁆ ≤ N) : ⁅H₁ ⊔ H₂, A⁆ ≤ N := by
-  let S : Subgroup Γ :=
-    { carrier := {y | y ∈ Subgroup.normalizer (N : Set Γ) ∧ ∀ x ∈ A, ⁅y, x⁆ ∈ N}
-      one_mem' := ⟨one_mem _, fun x _ => by simp⟩
-      mul_mem' := by
-        rintro y₁ y₂ ⟨hy₁, h₁⟩ ⟨hy₂, h₂⟩
-        refine ⟨mul_mem hy₁ hy₂, fun x hx => ?_⟩
-        have e : ⁅y₁ * y₂, x⁆ = y₁ * ⁅y₂, x⁆ * y₁⁻¹ * ⁅y₁, x⁆ := by
-          simp only [commutatorElement_def]; group
-        rw [e]
-        exact mul_mem ((Subgroup.mem_normalizer_iff.mp hy₁ _).mp (h₂ x hx)) (h₁ x hx)
-      inv_mem' := by
-        rintro y ⟨hy, h⟩
-        refine ⟨inv_mem hy, fun x hx => ?_⟩
-        have e : ⁅y⁻¹, x⁆ = y⁻¹ * ⁅y, x⁆⁻¹ * y := by
-          simp only [commutatorElement_def]; group
-        rw [e]
-        have hy' : y⁻¹ ∈ Subgroup.normalizer (N : Set Γ) := inv_mem hy
-        have := (Subgroup.mem_normalizer_iff.mp hy' _).mp (inv_mem (h x hx))
-        simpa [mul_assoc] using this }
-  have hH₁ : H₁ ≤ S := fun y hy =>
-    ⟨hN₁ hy, fun x hx => h₁ (Subgroup.commutator_mem_commutator hy hx)⟩
-  have hH₂ : H₂ ≤ S := fun y hy =>
-    ⟨hN₂ hy, fun x hx => h₂ (Subgroup.commutator_mem_commutator hy hx)⟩
-  rw [Subgroup.commutator_le]
-  intro y hy x hx
-  exact (sup_le hH₁ hH₂ hy).2 x hx
 
 namespace Ctx
 
@@ -65,12 +35,12 @@ theorem commutator_vv_stab_le {δ : Vtx (puAmalgam c.hyp.le)} (hδ : IsMVtx _ δ
     stab_le_normalizer_ltil h δ
   have hNn : stab (puAmalgam h.le) δ ≤
       Subgroup.normalizer ((Vcirc h.le L δ ⊔ ZM (puAmalgam h.le) δ : Subgroup _) : Set _) := by
-    refine le_normalizer_sup ?_ (stab_le_normalizer_zm _ δ)
-    refine le_normalizer_of_map_conj_le fun g hg => ?_
-    rw [Vcirc, Subgroup.map_commutator, map_conj_eq_of_mem_normalizer (hVn hg),
-      map_conj_eq_of_mem_normalizer (hLn hg)]
+    refine A1a.le_normalizer_sup ?_ (stab_le_normalizer_zm _ δ)
+    refine AGLEmbedding.le_normalizer_of_forall_map_conj_le fun g hg => ?_
+    rw [Vcirc, Subgroup.map_commutator, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hVn hg),
+      LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hLn hg)]
   rw [stab_eq_ltil_sup_qv h c.full hδ, Subgroup.commutator_comm]
-  refine commutator_sup_left_le ?_ ?_ ?_ ?_
+  refine CFSG.commutator_sup_le_of ?_ ?_ ?_ ?_
   · exact (ltil_le_stab h δ).trans (stab_eq_ltil_sup_qv h c.full hδ ▸ hNn)
   · exact (qv_le_stab _ δ).trans (stab_eq_ltil_sup_qv h c.full hδ ▸ hNn)
   · rw [Subgroup.commutator_comm, Vcirc]; exact le_sup_left
@@ -106,7 +76,7 @@ theorem vcirc_sup_zm_le {δ μ : Vtx (puAmalgam c.hyp.le)} (hδ : IsMVtx _ δ) (
   set N := NatSec.ofIsSum hnat
   set Y := conjCl (stab (puAmalgam h.le) δ) (ZM _ μ) ⊔ ZM _ δ with hYdef
   have hYn : stab (puAmalgam h.le) δ ≤ Subgroup.normalizer (Y : Set _) :=
-    le_normalizer_sup (S4A.le_normalizer_conjCl _ _) (stab_le_normalizer_zm _ δ)
+    A1a.le_normalizer_sup (S4A.le_normalizer_conjCl _ _) (stab_le_normalizer_zm _ δ)
   have hY : ∀ l : ↥(stab (puAmalgam h.le) δ), ∀ y ∈ Y, (l : (puAmalgam h.le).Universal) * y *
       (l : (puAmalgam h.le).Universal)⁻¹ ∈ Y :=
     fun l y hy => (Subgroup.mem_normalizer_iff.mp (hYn l.2) y).mp hy
@@ -160,7 +130,7 @@ theorem hloc_le_commutator {δ μ : Vtx (puAmalgam c.hyp.le)} (hδ : IsMVtx _ δ
   rw [Hloc]
   refine (Subgroup.commutator_mono ((le_sup_left.trans (c.vcirc_sup_zm_le hδ hμ hd hB)))
     le_rfl).trans ?_
-  refine commutator_sup_left_le ((S4A.conjCl_le_of_le hZμs).trans hNn)
+  refine CFSG.commutator_sup_le_of ((S4A.conjCl_le_of_le hZμs).trans hNn)
     ((zm_le_qv_self _ hδ h.critDist_pos).trans ((qv_le_stab _ δ).trans hNn)) ?_ ?_
   · exact S4A.commutator_conjCl_le hNn (stab_le_normalizer_qv _ δ) (hZμs.trans hNn) le_rfl
   · rw [commutator_zm_qv _ h.hyp20 hδ]; exact bot_le
@@ -186,15 +156,15 @@ theorem not_zm_le_bloc {δ δ' : Vtx (puAmalgam c.hyp.le)}
       (ZM (puAmalgam h.le) y ⊔ ZM _ δ).map (MulAut.conj g).toMonoidHom ≤ ZM _ y ⊔ ZM _ δ := by
     intro g hg hx
     rw [Subgroup.map_sup]
-    refine sup_le ?_ ((map_conj_eq_of_mem_normalizer (stab_le_normalizer_zm _ δ hg)).le.trans
+    refine sup_le ?_ ((LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (stab_le_normalizer_zm _ δ hg)).le.trans
       le_sup_right)
     rintro _ ⟨x, hxy, rfl⟩
     have e : g * x * g⁻¹ = x * ⁅x⁻¹, g⁆ := by rw [commutatorElement_def]; group
     show g * x * g⁻¹ ∈ _
     rw [e]
     exact mul_mem (Subgroup.mem_sup_left hxy) (Subgroup.mem_sup_right (hx x hxy))
-  refine sup_le (le_normalizer_of_map_conj_le fun l hl => crit l (ltil_le_stab h δ hl) ?_)
-    (le_normalizer_of_map_conj_le fun q hq => crit q (qv_le_stab _ δ hq) ?_)
+  refine sup_le (AGLEmbedding.le_normalizer_of_forall_map_conj_le fun l hl => crit l (ltil_le_stab h δ hl) ?_)
+    (AGLEmbedding.le_normalizer_of_forall_map_conj_le fun q hq => crit q (qv_le_stab _ δ hq) ?_)
   · intro x hx
     exact commutator_bloc_le h hb2 hδ (Subgroup.commutator_mem_commutator (hle (inv_mem hx)) hl)
   · intro x hx

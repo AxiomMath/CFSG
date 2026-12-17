@@ -5,6 +5,7 @@ public import CFSG.RankThree.PartTwo.Sec13.F135LastKDefs
 public import CFSG.RankThree.Asc83Table.MatCert
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsFp
 public import Certificates.Certificate40400
+import CFSG.Mathlib.Data.Fin.VecNotation
 
 public section
 
@@ -32,12 +33,6 @@ theorem four_mul_zmod (z : ZMod 4) : z + z + (z + z) = 0 := by
   revert z
   decide
 
-theorem fin3_eta {α : Type*} (f : Fin 3 → α) : f = ![f 0, f 1, f 2] := by
-  funext i
-  fin_cases i <;> rfl
-
-theorem val_zmod4_zero : (0 : ZMod 4).val = 0 := rfl
-theorem val_zmod4_one : (1 : ZMod 4).val = 1 := rfl
 theorem val_zmod4_two : (2 : ZMod 4).val = 2 := rfl
 
 noncomputable section
@@ -155,7 +150,7 @@ theorem ker_four (f : Fin 3 → ZMod 4) (hf : f + f = 0) (h1 : fcBasisProd (aU h
   have h2 : f 2 + f 2 = 0 := by simpa using congrFun hf 2
   have hnz : ¬ (f 0 = 0 ∧ f 1 = 0 ∧ f 2 = 0) := by
     rintro ⟨a, b, c⟩
-    exact hf0 (by rw [fin3_eta f, a, b, c]; funext i; fin_cases i <;> rfl)
+    exact hf0 (by rw [eta_vec f, a, b, c]; funext i; fin_cases i <;> rfl)
   have hmem := inv_mem_facts (f 0) (f 1) (f 2) h0 h1' h2 hnz
   rw [fcBasisProd_eq_wu hC] at h1
   exact wu_ne_one hC (hasOrd_wA _ _ _) hmem h1
@@ -209,7 +204,7 @@ theorem hfpf_aU (f : Fin 3 → ZMod 4) (hff : f + f = 0) (hf0 : f ≠ 0) :
   have h2 : f 2 + f 2 = 0 := by simpa using congrFun hff 2
   have hnz : ¬ (f 0 = 0 ∧ f 1 = 0 ∧ f 2 = 0) := by
     rintro ⟨a, b, c⟩
-    exact hf0 (by rw [fin3_eta f, a, b, c]; funext i; fin_cases i <;> rfl)
+    exact hf0 (by rw [eta_vec f, a, b, c]; funext i; fin_cases i <;> rfl)
   have hmem := inv_mem_facts_conj (f 0) (f 1) (f 2) h0 h1' h2 hnz
   have hne := regUnit_ne (specP 3 154) hC hmem (hasOrd_conjX (hasOrd_wA _ _ _))
     (hasOrd_wA _ _ _)

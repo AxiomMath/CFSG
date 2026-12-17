@@ -28,6 +28,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.S4S.Inputs
 public import CFSG.LocalAnalysis.GLTheoremB.Lemma911Defs
 public import CFSG.LocalAnalysis.GLTheoremB.SchreierTools
 public import CFSG.Models.Transport
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -40,35 +42,6 @@ open CFSG.ComponentClassification.CatalogueBOrthogonalSemilinear
   CFSG.ComponentClassification.OuterAutomorphisms
 
 variable {K : Type} [Field K]
-
-private theorem eq_zero_or_one [Finite K] (hK : Nat.card K = 2) (x : K) : x = 0 ∨ x = 1 := by
-  classical
-  have := Fintype.ofFinite K
-  have h := FiniteField.pow_card x
-  rw [← Nat.card_eq_fintype_card, hK] at h
-  have h0 : x * (x - 1) = 0 := by linear_combination h
-  rcases mul_eq_zero.1 h0 with h1 | h1
-  · exact Or.inl h1
-  · exact Or.inr (sub_eq_zero.1 h1)
-
-private theorem ringEquiv_eq_one [Finite K] (hK : Nat.card K = 2) (σ : K ≃+* K) : σ = 1 :=
-  RingEquiv.ext fun x => by
-    rcases eq_zero_or_one hK x with rfl | rfl
-    · exact map_zero σ
-    · exact map_one σ
-
-private theorem isElemAbelian_map {G N : Type*} [Group G] [Group N] {E : Subgroup G}
-    (hE : IsElemAbelian 3 E) (f : G →* N) : IsElemAbelian 3 (E.map f) := by
-  obtain ⟨hc', hp'⟩ := hE
-  refine ⟨⟨⟨fun a b => Subtype.ext ?_⟩⟩, fun x hx => ?_⟩
-  · obtain ⟨a', ha', hae⟩ := a.2
-    obtain ⟨b', hb', hbe⟩ := b.2
-    have h1 := congrArg Subtype.val (hc'.is_comm.comm (⟨a', ha'⟩ : E) ⟨b', hb'⟩)
-    change (a : N) * b = b * a
-    rw [← hae, ← hbe, ← map_mul, ← map_mul]
-    exact congrArg f h1
-  · obtain ⟨x', hx', rfl⟩ := hx
-    rw [← map_pow, hp' x' hx', map_one]
 
 theorem false_of_conjAct [Finite K] [CharP K 2] (hK : Nat.card K = 2)
     (g : similarityPairs (coordinateQuadPlus 4 K)) (E : Subgroup (Om8 K))
@@ -121,7 +94,7 @@ theorem false_of_conjAct [Finite K] [CharP K 2] (hK : Nat.card K = 2)
   have hcomm : ∀ x ∈ G, x * L ^ r = L ^ r * x := by
     rintro _ ⟨A, hA, rfl⟩
     exact (Commute.pow_right (hcommL A hA) r).eq
-  have hGab : IsElemAbelian 3 G := isElemAbelian_map hE _
+  have hGab : IsElemAbelian 3 G := HardMathSupport.Solomon.Coordinator.fi_elemAbelian_map hE _
   have hGcard : Nat.card G = 3 ^ 4 := by
     rw [hGdef, Subgroup.card_map_of_injective
       (matrixDerived (coordinateQuadPlus 4 K)).subtype_injective, hcard]
@@ -200,7 +173,7 @@ theorem innerOfFix_om8 [Finite K] [CharP K 2] (hK : Nat.card K = 2) : InnerOfFix
     have hconj : conjAct (coordinateQuadPlus 4 K) (g₁ * g₂) = s⁻¹ * t * s := by
       rw [map_mul, hg₁, hg₂, ht']
     set E' : Subgroup (Om8 K) := E.map (s⁻¹ : MulAut (Om8 K)).toMonoidHom with hE'
-    have hE'ab : IsElemAbelian 3 E' := isElemAbelian_map hE _
+    have hE'ab : IsElemAbelian 3 E' := HardMathSupport.Solomon.Coordinator.fi_elemAbelian_map hE _
     have hE'card : Nat.card E' = 3 ^ 4 := by
       rw [hE', Subgroup.card_map_of_injective (f := (s⁻¹ : MulAut (Om8 K)).toMonoidHom)
         (s⁻¹ : MulAut (Om8 K)).injective, hcard]
@@ -227,7 +200,7 @@ theorem exists_om8_of_isD4two {S : Type} [Group S]
     ∃ (K₀ : Type) (_ : Field K₀) (_ : Finite K₀) (_ : CharP K₀ 2), Nat.card K₀ = 2 ∧
       Nonempty (S ≃* Om8 K₀) := by
   obtain ⟨q, hv, hq, ⟨e⟩⟩ := lieIndex_isD4two h
-  obtain ⟨h1, h2⟩ := primePower_eq_of_card_eq Nat.prime_two (s := 1) (by norm_num)
+  obtain ⟨h1, h2⟩ := primePower_eq_of_card_pow Nat.prime_two (s := 1) (by norm_num)
     (hq.trans (by norm_num))
   have hm := CFSG.Models.lieModel_D 4 q hv e
   rw [h1, h2] at hm
@@ -237,7 +210,7 @@ theorem exists_om8_of_isD4two {S : Type} [Group S]
   have : Fintype K₀ := Fintype.ofFinite K₀
   have : CharP K₀ 2 := charP_of_card_eq_prime_pow (f := 1)
     (by rw [← Nat.card_eq_fintype_card, hK₀])
-  have hS := CFSG.LocalAnalysis.GLTheoremA.D4Y.matrixDerivedScalars_eq_bot_charTwo
+  have hS := RankThree.PartOne.AUTSL.matrixDerivedScalars_eq_bot
     (coordinateQuadPlus 4 K₀)
     ⟨CFSG.RankThree.PartOne.KCOrthogonalSubfield.stdU K₀, by
       rw [CFSG.RankThree.PartOne.KCOrthogonalSubfield.coordinateQuadPlus_stdU]

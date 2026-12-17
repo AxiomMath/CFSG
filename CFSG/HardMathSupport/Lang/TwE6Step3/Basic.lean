@@ -187,10 +187,10 @@ theorem subset_rootCharKernel_of_A2 {L : Type} [Field L] [IsAlgClosed L] {Fr : L
     · rcases h with h | h
       · have e : γ = e6T3W • β + (-A) • β := by
           rw [hd, h, one_smul, neg_smul]; abel
-        rw [e, rootChar_add, rootChar_zsmul, hχuβ, hβ, one_zpow, mul_one]
+        rw [e, rootChar_add, Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hχuβ, hβ, one_zpow, mul_one]
       · have e : γ = A • β + (-1 : ℤ) • (e6T3W • β) := by
           rw [hd, h]; simp only [neg_smul, one_smul, neg_add_rev, neg_neg]; abel
-        rw [e, rootChar_add, rootChar_zsmul, rootChar_zsmul, hχuβ, hβ, one_zpow, one_zpow, mul_one]
+        rw [e, rootChar_add, Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hχuβ, hβ, one_zpow, one_zpow, mul_one]
     · exfalso
       rcases h with h | h
       · rw [← hA, ← hB] at hd
@@ -202,7 +202,7 @@ theorem subset_rootCharKernel_of_A2 {L : Type} [Field L] [IsAlgClosed L] {Fr : L
         exact hne2 e
   intro α hα
   refine ⟨hα.1, ?_⟩
-  rw [hdecomp α hα, rootChar_add, rootChar_zsmul, rootChar_zsmul, hβ, hγ, one_zpow, one_zpow,
+  rw [hdecomp α hα, rootChar_add, Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, hβ, hγ, one_zpow, one_zpow,
     mul_one]
 
 

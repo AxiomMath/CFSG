@@ -6,6 +6,8 @@ import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.OutQTrans
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.OutQData
 import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.OutQBal
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -79,7 +81,7 @@ theorem asc82Thm2Q_holds : Asc82Thm2Q := by
     simpa only [Subgroup.coe_mul, hsval] using hcomm
   have hK's : (K'.subgroupOf (centralizer ({s} : Set ↥B))).IsSubnormal := by
     have hpair : (centralizer ({(s : G), u} : Set G)).subgroupOf B = centralizer ({s} : Set ↥B) :=
-      aor_centralizer_pair_subgroupOf u s
+      centralizer_pair_subgroupOf u s
     rw [← hpair]
     exact aor_subnormal_subgroupOf_subgroupOf hDB hKD (aor_l34_subnormal hD)
   have hχ : ∃ χ : ↥K' →* SL(2, ZMod 3), Function.Surjective χ ∧ Odd (Nat.card χ.ker) :=

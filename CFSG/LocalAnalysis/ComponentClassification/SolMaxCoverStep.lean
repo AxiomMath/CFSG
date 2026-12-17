@@ -2,6 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxCoverSwap
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.GroupTheory.LocalCores.MinimalNormal
+import CFSG.Shared.Mathlib.Tactic.Group_2
+import CFSG.Shared.Open.FusionDefs
 
 public section
 
@@ -43,10 +51,10 @@ theorem pump_step (hSchur : SolAltLit.SchurAlternatingMultiplierInput)
   have hBA : B ≤ normalizer (A : Set G) := sup_le le_normalizer hzA
   set H := Y ⊔ zpowers x with hH
   have hYH : Y ≤ H := le_sup_left
-  have hxH : x ∈ H := mem_sup_right (mem_zpowers x)
+  have hxH : x ∈ H := Subgroup.mem_sup_right (mem_zpowers x)
   set xH : ↥H := ⟨x, hxH⟩ with hxHdef
   have hNc : zpowers (xH ^ 2) ≤ center ↥H := zpowers_sq_le_center hxH (le_centralizer_sq hx2A)
-  have : (zpowers (xH ^ 2)).Normal := normal_of_le_center_aux hNc
+  have : (zpowers (xH ^ 2)).Normal := Subgroup.normal_of_le_center hNc
   set N := zpowers (xH ^ 2) with hN
   set f := QuotientGroup.mk' N with hf
   set x₁ := f xH with hx₁def
@@ -69,7 +77,7 @@ theorem pump_step (hSchur : SolAltLit.SchurAlternatingMultiplierInput)
   have hCBe : CB = Y ⊓ centralizer ({x} : Set G) := centralizer_sup_zpowers A x
   have hCBY : CB ≤ Y := by rw [hCBe]; exact inf_le_left
   have hCBx : CB ≤ centralizer ({x} : Set G) := by rw [hCBe]; exact inf_le_right
-  have hxY : x ∈ normalizer (Y : Set G) := Sol76.le_normalizer_centralizer hzA (mem_zpowers x)
+  have hxY : x ∈ normalizer (Y : Set G) := le_normalizer_centralizer_of_le hzA (mem_zpowers x)
   have hHn : H ≤ normalizer (Y : Set G) := sup_le le_normalizer (zpowers_le.mpr hxY)
   have hYn : (Y.subgroupOf H).Normal := (normal_subgroupOf_iff_le_normalizer hYH).mpr hHn
   have hCBH : twoLayerIn CB ≤ twoLayerIn H :=
@@ -82,13 +90,13 @@ theorem pump_step (hSchur : SolAltLit.SchurAlternatingMultiplierInput)
     exact Subtype.ext (mem_centralizer_singleton_iff.mp (hCBx (hR.1 (mem_subgroupOf.mp ht))))
   have hRpc : IsPComponent 2 ((R.subgroupOf H).subgroupOf (centralizer ({xH} : Set ↥H))) := by
     have hCBle : CB ≤ centralizer ({x} : Set G) ⊓ H := le_inf hCBx (hCBY.trans hYH)
-    rw [centralizer_mk_eq hxH, UnbalancedCorr.isPComponent_subgroupOf_subgroupOf_iff'
+    rw [FooteLit.centralizer_mk_eq hxH, UnbalancedCorr.isPComponent_subgroupOf_subgroupOf_iff'
       inf_le_right 2 Nat.prime_two]
     have hsub : (CB.subgroupOf (centralizer ({x} : Set G) ⊓ H)).IsSubnormal := by
       refine Normal.isSubnormal ((normal_subgroupOf_iff_le_normalizer hCBle).mpr ?_)
       intro g hg
       rw [hCBe]
-      exact Sol76.mem_normalizer_inf (hHn (mem_inf.mp hg).2) (le_normalizer (mem_inf.mp hg).1)
+      exact mem_normalizer_inf_of_mem (hHn (mem_inf.mp hg).2) (le_normalizer (mem_inf.mp hg).1)
     exact (CatalogueBPrimeJoin.pComponent_subgroupOf_iff_of_subnormal hR.1 hCBle hsub).mpr hR.2
   have hRE : R.subgroupOf H ≤ pLayer ↥H 2 := by
     intro t ht
@@ -100,7 +108,7 @@ theorem pump_step (hSchur : SolAltLit.SchurAlternatingMultiplierInput)
     two_layer_fixed_component_orbit_location hx₁ hR₁C hR₁pc hR₁E
   have hRY : R ≤ twoLayerIn Y := (le_twoLayerIn_of_isTwoComponentIn hR).trans
     (twoLayerIn_centralizer_mono hB2 le_sup_left hBA)
-  have hRp : ⁅R, R⁆ = R := UnbalancedCorr.commutator_eq_of_isPComponent hR.1 hR.2
+  have hRp : ⁅R, R⁆ = R := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hR.1 hR.2
   have hRq : IsQuasisimple (↥R ⧸ pPrimeCore 2 ↥R) :=
     ((CatalogueBPrimeJoin.pComponent_subgroupOf_iff 2 R _ hR.1).mp hR.2).2.2
   obtain ⟨M, hM, hRM⟩ : ∃ M : Subgroup G, IsTwoComponentIn M Y ∧ ¬ R ≤ coreActionKernel M := by
@@ -115,7 +123,7 @@ theorem pump_step (hSchur : SolAltLit.SchurAlternatingMultiplierInput)
   have hx₁x₁ : x₁ * x₁ = 1 := by rw [← pow_two, ← hx₁, pow_orderOf_eq_one]
   have hconj2 : ∀ L : Subgroup (↥H ⧸ N), conjugate (conjugate L x₁) x₁ = L := by
     intro L
-    rw [Sol78.conjugate_conjugate, hx₁x₁, conjugate_one]
+    rw [Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul, hx₁x₁, LiteratureLocal.conjugate_one']
   have hMM'' : M'' ⊔ conjugate M'' x₁ = M₁ ⊔ conjugate M₁ x₁ := by
     by_contra hne
     apply hRM
@@ -154,7 +162,7 @@ theorem pump_step (hSchur : SolAltLit.SchurAlternatingMultiplierInput)
     intro g
     exact Subtype.ext (mem_centralizer_singleton_iff.mp (hHy g.2))
   have hy₁Z : f ⟨y, hyH⟩ ∈ center (↥H ⧸ N) :=
-    GSThmB.TwoQuot.map_mem_center f (QuotientGroup.mk'_surjective N) hyZH
+    map_mem_center_of_surj f (QuotientGroup.mk'_surjective N) hyZH
   by_cases hMx : conjugate M₁ x₁ = M₁
   ·
     have hR₁M₁ : R₁ ≤ M₁ := by
@@ -170,7 +178,7 @@ theorem pump_step (hSchur : SolAltLit.SchurAlternatingMultiplierInput)
           (Sol78.coreQuotCongr (subgroupOfEquivOfLe hRH)).symm hRq
       have hZRH : Nat.card (center (↥(R.subgroupOf H) ⧸ pPrimeCore 2 ↥(R.subgroupOf H))) ≤ 2 := by
         have h := hZR
-        rw [← Sol78.map_center_eq_of_mulEquiv (Sol78.coreQuotCongr (subgroupOfEquivOfLe hRH)),
+        rw [← center_map_mulEquiv (Sol78.coreQuotCongr (subgroupOfEquivOfLe hRH)),
           Subgroup.card_map_of_injective
             (Sol78.coreQuotCongr (subgroupOfEquivOfLe hRH)).injective] at h
         exact h
@@ -179,7 +187,7 @@ theorem pump_step (hSchur : SolAltLit.SchurAlternatingMultiplierInput)
       have hyRc : QuotientGroup.mk' (pPrimeCore 2 ↥(R.subgroupOf H))
           (⟨⟨y, hyH⟩, mem_subgroupOf.mpr hyR⟩ : ↥(R.subgroupOf H)) ∈
             center (↥(R.subgroupOf H) ⧸ pPrimeCore 2 ↥(R.subgroupOf H)) := by
-        apply GSThmB.TwoQuot.map_mem_center _ (QuotientGroup.mk'_surjective _)
+        apply map_mem_center_of_surj _ (QuotientGroup.mk'_surjective _)
         rw [mem_center_iff]
         intro g
         apply Subtype.ext
@@ -190,8 +198,8 @@ theorem pump_step (hSchur : SolAltLit.SchurAlternatingMultiplierInput)
       have hyM₁ : f ⟨y, hyH⟩ ∈ M₁ :=
         mem_map_of_mem f (show (⟨y, hyH⟩ : ↥H) ∈ M.subgroupOf H from hyM)
       have hyZ₁ : (⟨f ⟨y, hyH⟩, hyM₁⟩ : ↥M₁) ∈ Open.fusionZStar ↥M₁ := by
-        rw [Sol78.fusionZStar_eq_comap, mem_comap]
-        apply GSThmB.TwoQuot.map_mem_center _ (QuotientGroup.mk'_surjective _)
+        rw [GrSLit.GrS4.fusionZStar_eq_comap_pPrimeCore, mem_comap]
+        apply map_mem_center_of_surj _ (QuotientGroup.mk'_surjective _)
         rw [mem_center_iff]
         intro g
         exact Subtype.ext (mem_center_iff.mp hy₁Z g)
@@ -200,7 +208,7 @@ theorem pump_step (hSchur : SolAltLit.SchurAlternatingMultiplierInput)
       refine hmapZ.trans (sup_le_sup_left ?_ _)
       rw [zpowers_le]
       exact ⟨⟨f ⟨y, hyH⟩, hyM₁⟩, hyZ₁, rfl⟩
-    rcases hPump (↥H ⧸ N) hH₁K M₁ hM₁ x₁ hx₁ (mem_normalizer_of_conjugate_eq' hMx) R₁ hR₁M₁
+    rcases hPump (↥H ⧸ N) hH₁K M₁ hM₁ x₁ hx₁ (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq hMx) R₁ hR₁M₁
         hR₁C hR₁pc hZ m hm (by omega) ⟨eRR.symm.trans eRalt⟩ with
       ⟨m', hm'o, hm', ⟨e'⟩⟩ | ⟨h7, -⟩
     · exact ⟨M, hM, hMne, ⟨m', hm'o, hm', ⟨eM.trans e'⟩⟩, Or.inl hyM⟩
@@ -212,7 +220,7 @@ theorem pump_step (hSchur : SolAltLit.SchurAlternatingMultiplierInput)
       ⟨eM.trans (e.symm.trans (eRR.symm.trans eRalt))⟩
     have hMxle : conjugate M x ≤ Y := by
       intro z hz
-      rw [UnbalancedLayer.mem_conjugate_iff] at hz
+      rw [SolAltLit.mem_conjugate_iff_conj] at hz
       have h2 := (mem_normalizer_iff.mp (inv_mem hxY) _).mp (hM.1 hz)
       have e : x⁻¹ * (x * z * x⁻¹) * x⁻¹⁻¹ = z := by group
       rwa [e] at h2
@@ -223,7 +231,7 @@ theorem pump_step (hSchur : SolAltLit.SchurAlternatingMultiplierInput)
       ⟨hMxle, (CatalogueBPrimeJoin.pComponent_subgroupOf_iff_of_subnormal hMxle hYH
         hYn.isSubnormal).mp hMxH⟩
     have hconjM : conjugate M₁ x₁ = ((conjugate M x).subgroupOf H).map f := by
-      rw [hM₁def, hx₁def, ← GSThmB.map_conjugate, conjugate_subgroupOf_eq]
+      rw [hM₁def, hx₁def, ← Quasithin.H13.NQRigid.map_conjugate_hom, conjugate_subgroupOf_eq]
     have hMxX : conjugate M x ≠ M := by
       intro h
       apply hMx
@@ -272,7 +280,7 @@ theorem pump_step (hSchur : SolAltLit.SchurAlternatingMultiplierInput)
       have h2 : IsPGroup 2 (zpowers x₁) :=
         IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hx₁, pow_one])
       have h3 : zpowers x₁ ≤ normalizer ((QH.map f : Subgroup (↥H ⧸ N)) : Set (↥H ⧸ N)) :=
-        zpowers_le.mpr (centralizer_le_normalizer' _ hx₁c)
+        zpowers_le.mpr (centralizer_le_normalizer_self _ hx₁c)
       have := IsPGroup.to_sup_of_normal_right' h2 h1 h3
       rwa [sup_comm] at this
     have hQ'x : Q' ≤ centralizer ({x₁} : Set (↥H ⧸ N)) := by
@@ -311,7 +319,7 @@ theorem pump_step (hSchur : SolAltLit.SchurAlternatingMultiplierInput)
         have hc1 : IsPComponent 2 (conjugate (M.subgroupOf H) p) := isPComponent_conjugate hMHc p
         have hfpN : f p ∈ normalizer (M₁ : Set (↥H ⧸ N)) := (mem_coreActionKernel.mp hfpK).1
         have heq : (conjugate (M.subgroupOf H) p).map f = (M.subgroupOf H).map f := by
-          rw [GSThmB.map_conjugate]
+          rw [Quasithin.H13.NQRigid.map_conjugate_hom]
           exact mem_normalizer_iff_map_conj_eq.mp (inv_mem hfpN)
         have : Group.IsSolvable f.ker := Group.isSolvable_of_comm fun a b =>
           Subtype.ext (mem_center_iff.mp (hfc b.2) a)
@@ -319,7 +327,7 @@ theorem pump_step (hSchur : SolAltLit.SchurAlternatingMultiplierInput)
           CatalogueBAlternating.pComponent_perfect hc1
         have : Group.IsPerfect ↥(M.subgroupOf H) := CatalogueBAlternating.pComponent_perfect hMHc
         have h := GSThmB.TwoQuot.eq_of_map_eq_of_le_centralizer f (hfc' _) (hfc' _) heq
-        exact mem_normalizer_of_subgroupOf hMH (mem_normalizer_of_conjugate_eq' h)
+        exact AGLEmbedding.ParabHub.mem_normalizer_of_subgroupOf hMH (LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq h)
       exact hpull (p : G) p.2 hpN hfpK
     · rw [Subgroup.card_map_of_injective H.subtype_injective]
       have h1 : Nat.card QH = Nat.card Q := Nat.card_congr (subgroupOfEquivOfLe hQH).toEquiv

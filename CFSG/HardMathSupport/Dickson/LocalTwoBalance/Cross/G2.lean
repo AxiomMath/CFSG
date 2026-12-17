@@ -6,6 +6,7 @@ public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.ExcInnerTorus
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.LangG2Odd
 public import CFSG.HardMathSupport.Timmesfeld.LocalTwo.LangG2Even
 public import CFSG.LieType.SeitzGeneration.ExcParabolicUntw
+import CFSG.Shared.LieType.Simplicity.Exceptional
 
 public section
 
@@ -61,11 +62,6 @@ end SplitCase
 section PlusCase
 
 
-theorem innerPlaneBalance_adjointG2_three_dvd_add_one (K : Type) [Field K] [Finite K]
-    (h4 : 4 ≤ Nat.card K) (hq : 3 ∣ Nat.card K + 1) :
-    InnerPlaneBalance 3 (adjointGroup Tag.G2 K) :=
-  G2Aux.innerPlaneBalance_three_of_dvd_add_one K h4 hq
-
 end PlusCase
 
 section Five
@@ -87,7 +83,7 @@ theorem innerPlaneBalance_adjointG2_five (K : Type) [Field K] [Finite K]
       rcases h with h | h <;> rw [h]
     have h6' : 1 ≤ Nat.card K ^ 6 := Nat.one_le_pow _ _ hq
     have hd6 : ¬ 5 ∣ Nat.card K ^ 6 - 1 := by omega
-    have hnd := G2Aux.not_dvd_card_adjointG2 K hp h5 hd6
+    have hnd := Timmesfeld.LocalTwo.not_dvd_card_adjointG2 K hp h5 hd6
     exact innerPlaneBalance_of_rankLE1 hp hinj fun F hF => by
       rw [elemAbelian_card_eq_one_of_not_dvd hp hnd F hF]
       exact hp.one_lt.le
@@ -114,12 +110,12 @@ theorem localTwoCrossFamCat_three_G2 : LocalTwoCrossFamCat 3 .G2 :=
     have hmod : Nat.card K % 3 = 1 ∨ Nat.card K % 3 = 2 := by omega
     rcases hmod with h | h
     · exact innerPlaneBalance_adjointG2_three_dvd_sub_one K (by omega) (by omega)
-    · exact innerPlaneBalance_adjointG2_three_dvd_add_one K (by omega) (by omega)
+    · exact G2Aux.innerPlaneBalance_three_of_dvd_add_one K (by omega) (by omega)
 
 theorem localTwoCrossFamCat_five_G2 : LocalTwoCrossFamCat 5 .G2 :=
   G2Aux.localTwoCrossFamCat_G2_of_inner (by norm_num) (Or.inr rfl) fun K _ _ hK3 h5 => by
     have : IsSimpleGroup (adjointGroup Tag.G2 K) :=
-      CFSG.LieType.SeitzGeneration.isSimpleGroup_adjointGroup_of_isQuasisimple
+      SignalizerFunctorTheorem.NonLocalExc.isSimpleGroup_adjointGroup_of_quasisimple
         (CFSG.LieType.Steinberg.Adjoint.isQuasisimple_g2_of_three_le_card K hK3)
     exact innerPlaneBalance_adjointG2_five K h5
 

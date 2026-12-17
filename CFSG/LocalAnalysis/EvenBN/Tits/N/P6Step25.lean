@@ -23,7 +23,7 @@ theorem step25_holds : Step25 := by
   have htT : d.t ∈ sylT d := by
     have h := h09.2.2.2.2.2.2.2.2.2.1
     have h1 : d.t ∈ zpowers d.t ⊔ (sylT d ⊓ centralizer ({z₀} : Set G)) :=
-      mem_sup_left (mem_zpowers _)
+      Subgroup.mem_sup_left (mem_zpowers _)
     rwa [← h] at h1
   have htS : d.t ∈ S := hS.2 htT
   have ht2 : d.t * d.t = 1 := by rw [← sq, ← hd.t_two, pow_orderOf_eq_one]

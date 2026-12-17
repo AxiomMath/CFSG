@@ -12,13 +12,11 @@ public import CFSG.CharacterTheory.Semidihedral.ElementStructure
 public import CFSG.ClassicalInvolution.WeakCT.Main
 public import CFSG.ClassicalInvolution.WeakCT.SpinMinus
 public import CFSG.LargeExtraspecial.O62Model
-public import CFSG.LargeExtraspecial.OrthoF2
 public import CFSG.LargeExtraspecial.S2Basic
 public import CFSG.LargeExtraspecial.S4SevenInput
 public import CFSG.LocalAnalysis.SectionRank.ClassicalOdd
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearStep
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
-public import CFSG.Sporadic.M23.M23Group
 public import CFSG.Sporadic.Th.F2Spec
 
 public section
@@ -110,7 +108,7 @@ private theorem exists_mem_centralizer_of_center_eq_bot
     have hX : (minusDatum n hirr).rootGroup (Pi.single i 1) =
         ((minusFrame n b c).longRoot (succ_ne_of_lt n hi) true false).range :=
       minusRootGroup_single_of_lt n hirr hi
-    obtain ⟨h, hh, hz⟩ := hγ _ (single_mem_roots (D := minusDatum n hirr) i)
+    obtain ⟨h, hh, hz⟩ := hγ _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := minusDatum n hirr) i)
     obtain ⟨t, ht, htz⟩ := exists_torus_conj_of_mem_ggTorus hct hext i
       (fun y hy z hz => mul_comm_of_mem_range _ (hX ▸ hy) (hX ▸ hz)) hh
     obtain ⟨χ, hχ⟩ := torus_le_scalarAct_long hirr hi ht
@@ -122,7 +120,7 @@ private theorem exists_mem_centralizer_of_center_eq_bot
       d⁻¹ * ψ (shortX n hirr k s) * d = ψ (shortX n hirr k ((ν : ShortField b c) * s)) := by
     have hX : (minusDatum n hirr).rootGroup (Pi.single k 1) = (shortPosHom n hirr k).range :=
       minusRootGroup_single_of_not_lt n hirr hk
-    obtain ⟨h, hh, hz⟩ := hγ _ (single_mem_roots (D := minusDatum n hirr) k)
+    obtain ⟨h, hh, hz⟩ := hγ _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem (D := minusDatum n hirr) k)
     obtain ⟨t, ht, htz⟩ := exists_torus_conj_of_mem_ggTorus hct hext k
       (fun y hy z hz => mul_comm_of_mem_range _ (hX ▸ hy) (hX ▸ hz)) hh
     obtain ⟨ν, hν⟩ := torus_le_scalarAct_short hirr hk ht
@@ -178,12 +176,12 @@ private theorem exists_mem_centralizer_of_center_eq_bot
   have hnorm : ∀ i : Fin (n - 1), ∀ z ∈ (minusDatum n hirr).rootGroup (-Pi.single i 1),
       ∃ z' ∈ (minusDatum n hirr).rootGroup (-Pi.single i 1), d'⁻¹ * ψ z * d' = ψ z' := by
     intro i
-    obtain ⟨h, hh, hz⟩ := hγ _ (neg_single_mem_roots (D := minusDatum n hirr) i)
+    obtain ⟨h, hh, hz⟩ := hγ _ (SeitzReduction.F4Pilot.neg_single_mem_roots (D := minusDatum n hirr) i)
     have hN : h ∈ Subgroup.normalizer
         ((minusDatum n hirr).rootGroup (-Pi.single i 1) : Set (spinGroup (quadMinus n K b c))) := by
       simp only [ggTorus, Subgroup.mem_iInf] at hh
-      exact hh _ (neg_single_mem_roots (D := minusDatum n hirr) i)
-    have htN := iSup_le_normalizer_rootGroup hct (neg_single_mem_roots (D := minusDatum n hirr) i) ht
+      exact hh _ (SeitzReduction.F4Pilot.neg_single_mem_roots (D := minusDatum n hirr) i)
+    have htN := iSup_le_normalizer_rootGroup hct (SeitzReduction.F4Pilot.neg_single_mem_roots (D := minusDatum n hirr) i) ht
     intro z hzm
     refine ⟨t⁻¹ * (h * z * h⁻¹) * t, ?_, ?_⟩
     · have h1 := (Subgroup.mem_normalizer_iff.mp hN z).mp hzm
@@ -333,7 +331,7 @@ theorem center_eq_bot_three :
   refine (Subgroup.map_eq_bot_iff_of_injective
     (H := Subgroup.center (spinGroup (quadMinus 3 K b c)))
     (f := e.toMonoidHom) e.injective).mp ?_
-  rw [CFSG.LieType.Universal.Unitary.map_center_mulEquiv e, hZSU]
+  rw [ComponentClassification.OuterAutomorphisms.center_map_equiv e, hZSU]
 
 theorem exists_mem_centralizer_three
     {G : Type*} [Group G]

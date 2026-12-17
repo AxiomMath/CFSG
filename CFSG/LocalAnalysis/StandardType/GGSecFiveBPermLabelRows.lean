@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.StandardType.GGTBXPlumb
 import CFSG.LocalAnalysis.StandardType.GGResNonsingularBase
 import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoAux
 import CFSG.LocalAnalysis.StandardType.GGSignedPermCount
+import CFSG.Mathlib.GroupTheory.Coxeter.Length
+import CFSG.Shared.LocalAnalysis.StandardType.GGCoxeterLabelCLLFaithful
 
 public section
 
@@ -74,22 +76,22 @@ theorem ggTBTorRowAt_perm_of_card
           (by rw [Nat.sub_add_cancel (by omega : 1 ≤ n)]; exact hcard.symm)
   | e6Three | e6Ind =>
       exfalso
-      rw [card_coxeterE6_group] at hcard
+      rw [OrthF3.ct_od2_card_coxeterE6] at hcard
       exact hfac_ne (c := 51840) (a := 8) (by norm_num [Nat.factorial])
         (by norm_num [Nat.factorial]) hcard
   | e7 =>
       exfalso
-      rw [card_coxeterE7_group] at hcard
+      rw [OrthF3.ct_od2_card_coxeterE7] at hcard
       exact hfac_ne (c := 2903040) (a := 9) (by norm_num [Nat.factorial])
         (by norm_num [Nat.factorial]) hcard
   | e8Three | e8Ind =>
       exfalso
-      rw [card_coxeterE8_group] at hcard
+      rw [OrthF3.ct_od2_card_coxeterE8] at hcard
       exact hfac_ne (c := 696729600) (a := 12) (by norm_num [Nat.factorial])
         (by norm_num [Nat.factorial]) hcard
   | f4 | relE6 =>
       exfalso
-      rw [l04fFRC_ord_card_coxeterF4] at hcard
+      rw [OrthF3.ct_oj_card_coxeterF4] at hcard
       exact hfac_ne (c := 1152) (a := 6) (by norm_num [Nat.factorial])
         (by norm_num [Nat.factorial]) hcard
   | g2 =>

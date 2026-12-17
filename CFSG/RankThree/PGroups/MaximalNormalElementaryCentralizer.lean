@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.Torsion
 public import CFSG.LocalAnalysis.SectionRank.SQT
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -11,20 +12,6 @@ open Subgroup
 open scoped commutatorElement
 
 variable {P : Type*} [Group P] {p : ℕ}
-
-theorem closure_normal_of_conj_mem {s : Set P} (hs : ∀ x ∈ s, ∀ g : P, g * x * g⁻¹ ∈ s) :
-    (closure s).Normal := by
-  constructor
-  intro n hn g
-  induction hn using closure_induction with
-  | mem x hx => exact subset_closure (hs x hx g)
-  | one => rw [mul_one, mul_inv_cancel]; exact one_mem _
-  | mul a b _ _ ha hb =>
-    have h := mul_mem ha hb
-    rwa [show g * a * g⁻¹ * (g * b * g⁻¹) = g * (a * b) * g⁻¹ by group] at h
-  | inv a _ ha =>
-    have h := inv_mem ha
-    rwa [show (g * a * g⁻¹)⁻¹ = g * a⁻¹ * g⁻¹ by group] at h
 
 theorem closure_pow_eq_one_eq_top {s : Set P} (hs : ∀ x ∈ s, x ^ p = 1) :
     closure {x : closure s | x ^ p = 1} = ⊤ := by
@@ -70,7 +57,7 @@ theorem maximal_normal_elementary_centralizer_torsion (hp : p.Prime) (hp2 : p �
   have hXC : X ≤ C := (closure_le C).2 fun x hx => hx.1
   have hEC : E ≤ C := fun e he => mem_centralizer_iff.2 fun f hf => hEab f hf e he
   have hEX : E ≤ X := fun e he => subset_closure ⟨hEC he, hEp e he⟩
-  have hXn : X.Normal := closure_normal_of_conj_mem fun x hx g =>
+  have hXn : X.Normal := normal_closure_of_conj fun x hx g =>
     ⟨(inferInstance : C.Normal).conj_mem x hx.1 g, by rw [conj_pow, hx.2, mul_one, mul_inv_cancel]⟩
   have hgen : ∀ x : P, x ∈ C → x ^ p = 1 → ∀ a ∈ A, a⁻¹ * (x * a * x⁻¹) ∈ E := by
     intro x hxC hxp a ha

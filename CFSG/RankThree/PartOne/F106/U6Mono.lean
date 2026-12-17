@@ -2,6 +2,7 @@ module
 
 public import Certificates.Data.U6ThreeRank
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryScalarKernel
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
 
 public section
 
@@ -157,10 +158,6 @@ theorem det_mono [CharP K 2] (d : Fin 6 → ZMod 3) (σ : Equiv.Perm (Fin 6)) :
     · simp [h]
     · simp [h, CharTwo.neg_eq]
   rw [hs, one_mul]
-
-theorem zadd_neg : ∀ x : ZMod 3, x + -x = 0 := by decide
-
-theorem zneg_add : ∀ x : ZMod 3, -x + x = 0 := by decide
 
 @[expose] def monoGL (d : Fin 6 → ZMod 3) (σ : Equiv.Perm (Fin 6)) : GL (Fin 6) K where
   val := c.mono d σ

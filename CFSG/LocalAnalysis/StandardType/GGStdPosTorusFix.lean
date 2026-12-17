@@ -12,16 +12,6 @@ namespace CFSG.StandardType
 open CFSG.LieType.Universal CFSG.LieType.RootSystem CFSG.LieType.Steinberg
   CFSG.LieType.CurtisTits
 
-theorem ggStdPos_conj_mem_ggTorus_of_actsAs {K : Type*} [Group K] {D : UniversalRootDatum K}
-    {h m : K} {w : (coxeterMatrix D.isFiniteType).Group} (hh : h ∈ ggTorus D)
-    (hm : ActsAs D m w) : m * h * m⁻¹ ∈ ggTorus D := by
-  refine Subgroup.mem_iInf.mpr fun δ => Subgroup.mem_iInf.mpr fun hδ => ?_
-  have hδ' : weylAction D.isFiniteType w⁻¹ δ ∈ D.roots := weylAction_mem_roots _ _ hδ
-  have hN : h ∈ Subgroup.normalizer (D.rootGroup (weylAction D.isFiniteType w⁻¹ δ) : Set K) :=
-    Subgroup.mem_iInf.mp (Subgroup.mem_iInf.mp hh _) hδ'
-  rw [mem_normalizer_iff_map_conj, mul_assoc, map_conj_mul, map_conj_mul, hm.inv δ hδ,
-    mem_normalizer_iff_map_conj.mp hN, hm _ hδ', weylAction_apply_inv_apply]
-
 theorem ggStdPos_psi_mem_centralizer {K : Type*} [Group K] {D : UniversalRootDatum K}
     {n : Fin D.rank → K} {H : Fin D.rank → Subgroup K} {F : Type*} [Field F] [CharP F 2]
     {x : (Fin D.rank → ℤ) → F → K} {C : (Fin D.rank → ℤ) → (Fin D.rank → ℤ) → ℕ × ℕ → ℤ}
@@ -40,15 +30,15 @@ theorem ggStdPos_psi_mem_centralizer {K : Type*} [Group K] {D : UniversalRootDat
   refine iSup_le fun i y hy => ?_
   rw [Subgroup.mem_comap, Subgroup.mem_centralizer_iff]
   intro b hb
-  obtain ⟨hp, hhp, hpz⟩ := hBs b hb _ (single_mem_roots i)
-  obtain ⟨hm, hhm, hmz⟩ := hBs b hb _ (neg_single_mem_roots i)
+  obtain ⟨hp, hhp, hpz⟩ := hBs b hb _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)
+  obtain ⟨hm, hhm, hmz⟩ := hBs b hb _ (SeitzReduction.F4Pilot.neg_single_mem_roots i)
   obtain ⟨φ, hφinj, hφu, hφl⟩ := hE.rankOne i
   have hΦ := PsiDiag.injective_comp_of_ker_le_center φ hφinj ψ hker
-  have hpos := hE.param _ (single_mem_roots i)
-  have hneg := hE.param _ (neg_single_mem_roots i)
+  have hpos := hE.param _ (AGLEmbeddingD2.Tits.GN516.CardPar.cpSingleMem i)
+  have hneg := hE.param _ (SeitzReduction.F4Pilot.neg_single_mem_roots i)
   have hN : hp⁻¹ * hm ∈ Subgroup.normalizer (D.rootGroup (-Pi.single i 1) : Set K) :=
     Subgroup.mem_iInf.mp (Subgroup.mem_iInf.mp (mul_mem (inv_mem hhp) hhm) _)
-      (neg_single_mem_roots i)
+      (SeitzReduction.F4Pilot.neg_single_mem_roots i)
   have hmem : ∀ c, ∃ c', x (-Pi.single i 1) c' =
       hp⁻¹ * hm * x (-Pi.single i 1) c * (hp⁻¹ * hm)⁻¹ := fun c =>
     (hneg.1 _).mp ((Subgroup.mem_normalizer_iff.mp hN _).mp ((hneg.1 _).mpr ⟨c, rfl⟩))

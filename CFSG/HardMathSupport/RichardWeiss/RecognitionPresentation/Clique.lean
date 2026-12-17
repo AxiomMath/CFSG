@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.RichardWeiss.RecognitionPresentation.StarLemma
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -66,11 +67,6 @@ theorem mem_closure_of_pow_five {p q : J} (hq : q ^ 3 = 1) (h5 : (p * q) ^ 5 = 1
     rw [this, hq]; simp
   rw [hq10]
   exact H.mul_mem hq5 hq5
-
-theorem sq_comm_eq_one {p q : J} (h : (p * q) ^ 2 = 1) : (q * p) ^ 2 = 1 := by
-  have : (q * p) ^ 2 = q * (p * q) ^ 2 * q⁻¹ := by
-    simp only [pow_two]; group
-  rw [this, h]; group
 
 end Algebra
 
@@ -140,7 +136,7 @@ theorem IsMaxClique.mem_closure_of_related_two
       rcases Finset.mem_insert.1 ha with rfl | ha'
       · rcases Finset.mem_insert.1 hb with rfl | hb'
         · exact absurd rfl hab
-        · exact sq_comm_eq_one (rel b hb')
+        · exact sq_swap_eq_one (rel b hb')
       · rcases Finset.mem_insert.1 hb with rfl | hb'
         · exact rel a ha'
         · exact hF.adj a ha' b hb' hab

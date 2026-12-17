@@ -188,3 +188,48 @@ theorem β_gen : E.β1.range ⊔ E.β2.range = ⊤ := by
 end LieExt
 
 end CFSG.Quasithin.H13.F431
+
+end
+
+namespace CFSG.Quasithin.H13.F431.D4q.Hex
+
+public theorem range_conj_le_K_of_sup {D : Type} [Group D] (A : LieAmalgamExt D)
+    (hsup : A.P1 ⊔ A.P2 = ⊤) : (MulAut.conj : D →* MulAut D).range ≤ A.K := by
+  have hc : ∀ {P : Subgroup D} {p : D}, p ∈ P → (MulAut.conj p : MulAut D) ∈ autStab P :=
+    fun {P p} hp x => by
+      rw [MulAut.conj_apply]
+      constructor
+      · exact fun hx => P.mul_mem (P.mul_mem hp hx) (P.inv_mem hp)
+      · intro hx
+        simpa [mul_assoc] using P.mul_mem (P.mul_mem (P.inv_mem hp) hx) hp
+  have h1 : A.P1.map (MulAut.conj : D →* MulAut D) ≤ A.N1 := by
+    rintro _ ⟨p, hp, rfl⟩
+    exact ⟨A.inn_le ⟨p, rfl⟩, hc hp⟩
+  have h2 : A.P2.map (MulAut.conj : D →* MulAut D) ≤ A.N2 := by
+    rintro _ ⟨p, hp, rfl⟩
+    exact ⟨A.inn_le ⟨p, rfl⟩, hc hp⟩
+  have h : (⊤ : Subgroup D).map (MulAut.conj : D →* MulAut D) ≤ A.K := by
+    rw [← hsup, Subgroup.map_sup]
+    exact sup_le (h1.trans A.N1_le_K) (h2.trans A.N2_le_K)
+  rintro _ ⟨d, rfl⟩
+  exact h ⟨d, Subgroup.mem_top d, rfl⟩
+
+end CFSG.Quasithin.H13.F431.D4q.Hex
+
+namespace CFSG.Quasithin.H13.F431
+open CFSG.Quasithin
+variable {D : Type} [Group D]
+
+public theorem map_conj_le_N1 (A : LieAmalgamExt D) :
+    A.P1.map (MulAut.conj : D →* MulAut D) ≤ A.N1 := by
+  rintro _ ⟨p, hp, rfl⟩
+  exact ⟨A.inn_le ⟨p, rfl⟩, D4Hex.conj_mem_autStab hp⟩
+
+end CFSG.Quasithin.H13.F431
+
+namespace CFSG.Quasithin.H13.F431.LieAmalgamExt
+variable {D : Type} [Group D] (A : LieAmalgamExt D)
+
+public theorem K_le_Mbar : A.K ≤ A.Mbar := sup_le inf_le_left inf_le_left
+
+end CFSG.Quasithin.H13.F431.LieAmalgamExt

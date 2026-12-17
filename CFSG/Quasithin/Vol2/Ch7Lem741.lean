@@ -79,7 +79,7 @@ theorem twoResidual_autI_ne_bot (hyp : Hyp7_0_2 G T L I)
   apply hyp.fsu.irrPlus.2.1
   rw [← hyp.fsu.irrPlus.2.2.2.1]
   change ⁅I, fsuL0 T L⁆ = ⊥
-  rw [fsuL0_eq_of_le_normalizer hTL, Subgroup.commutator_eq_bot_iff_le_centralizer]
+  rw [Vol2.Ch11.SecS.fsuL0_eq_self_of_le_normalizer hTL, Subgroup.commutator_eq_bot_iff_le_centralizer]
   intro i hi
   rw [Subgroup.mem_centralizer_iff]
   intro l hl

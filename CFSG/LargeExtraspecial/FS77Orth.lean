@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LargeExtraspecial.S45QOmega
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_5
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_7
 
 public section
 
@@ -36,7 +40,7 @@ theorem span_singular_eq_top (hq : (polarBilin q).Nondegenerate)
     rw [map_add_eq, map_add_eq, map_smul_zmod2, P.Q_e, P.Q_f, polar_add_left, polar_smul_right,
       polar_smul_left, h1, h2, P.polar_ef, smul_eq_mul, smul_eq_mul]
     simp only [mul_zero, add_zero, zero_add, mul_one]
-    exact zmod2_add_self _
+    exact Quasithin.G11.g12_add_self _
   have hw : w ∈ S := by
     have h := S.sub_mem (S.sub_mem hs hf) (S.smul_mem (q w) he)
     rwa [add_sub_cancel_right, add_sub_cancel_right] at h
@@ -57,7 +61,7 @@ theorem exists_singular_polar_eq_one (hq : (polarBilin q).Nondegenerate)
   refine hx0 (hq.1 x fun y => ?_)
   have h0 := eq_zero_of_forall_singular hq h3 (polarBilin q x) fun s hs => by
     rw [polarBilin_apply_apply]
-    exact (zmod2_eq_zero_or_eq_one _).resolve_right (h s hs)
+    exact (A2Mod.zmodTwo_eq_zero_or_one _).resolve_right (h s hs)
   rw [h0, LinearMap.zero_apply]
 
 theorem exists_perp_polar_eq_one (hq : (polarBilin q).Nondegenerate)
@@ -239,7 +243,7 @@ theorem eichler_invariant_quadraticForm (hq : (polarBilin q).Nondegenerate)
       ∀ x, θ (eichler q s u x) = eichler q s u (θ x) := by
     intro s u hs hsu x
     have hEE : ∀ y, eichler q s u (eichler q s u y) = y := fun y => by
-      rw [← mul_apply_eq_comp, eichler_mul_self hsu]
+      rw [← mul_apply_eq_comp, AS35YR.siegel_mul_self hsu]
       rfl
     have hE := eichler_mem_orthogonalGroup q s u
     have hpol' : ∀ a b, polar q' (eichler q s u a) (eichler q s u b) = polar q' a b := by
@@ -287,8 +291,8 @@ theorem exists_mem_map_eq_one {C : Submodule (ZMod 2) V} (hC : PolarNondegOn q C
   by_cases hw : q w = 1
   · exact ⟨w, hwC, hw⟩
   refine ⟨v + w, C.add_mem hvC hwC, ?_⟩
-  rw [map_add_eq, (zmod2_eq_zero_or_eq_one _).resolve_right hv,
-    (zmod2_eq_zero_or_eq_one _).resolve_right hw, zmod2_eq_one_of_ne_zero hvw, zero_add, zero_add]
+  rw [map_add_eq, (A2Mod.zmodTwo_eq_zero_or_one _).resolve_right hv,
+    (A2Mod.zmodTwo_eq_zero_or_one _).resolve_right hw, zmod_two_eq_one hvw, zero_add, zero_add]
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem exists_minus_pair_of_anisotropic {C : Submodule (ZMod 2) V} (hC : PolarNondegOn q C)
@@ -299,8 +303,8 @@ theorem exists_minus_pair_of_anisotropic {C : Submodule (ZMod 2) V} (hC : PolarN
   have hy0 : y ≠ 0 := by
     rintro rfl
     exact hxy (polar_zero_right q x)
-  exact ⟨x, hxC, y, hyC, zmod2_eq_one_of_ne_zero fun h => hx0 (hanis x hxC h),
-    zmod2_eq_one_of_ne_zero fun h => hy0 (hanis y hyC h), zmod2_eq_one_of_ne_zero hxy⟩
+  exact ⟨x, hxC, y, hyC, zmod_two_eq_one fun h => hx0 (hanis x hxC h),
+    zmod_two_eq_one fun h => hy0 (hanis y hyC h), zmod_two_eq_one hxy⟩
 
 omit [FiniteDimensional (ZMod 2) V] in
 theorem exists_minus_pair_of_hypPair {C : Submodule (ZMod 2) V} (hC : PolarNondegOn q C)
@@ -367,7 +371,7 @@ theorem sq_mem_omegaGroup (hq : (polarBilin q).Nondegenerate) {g : V ≃ₗ[ZMod
     (hg : g ∈ orthogonalGroup q) : g * g ∈ omegaGroup q hq := by
   refine mem_omegaGroup.mpr ⟨mul_mem hg hg, ?_⟩
   rw [← ZMod.natCast_eq_zero_iff_even, natCast_finrank_commSpace_mul hq hg hg]
-  exact zmod2_add_self _
+  exact Quasithin.G11.g12_add_self _
 
 theorem mem_omegaGroup_of_pow_three (hq : (polarBilin q).Nondegenerate)
     {H : Subgroup (V ≃ₗ[ZMod 2] V)} (hH : omegaGroup q hq ≤ H) {g : V ≃ₗ[ZMod 2] V}

@@ -3,9 +3,11 @@ module
 public import CFSG.RankThree.PartOne.S12.Sec1511AutCore
 public import CFSG.RankThree.PartOne.K159.AutTits
 public import CFSG.RankThree.PartOne.KE.TitsPlaneLocalCores
-public import Certificates.Certificate14978
 public import CFSG.RankThree.PartOne.CTP.SeitzExcModels
 public import CFSG.Sporadic.Schreier.TitsOuter
+import CFSG.Mathlib.Algebra.Group.Basic
+import Certificates.Kernel.TitsW.P14973
+public import CFSG.RankThree.PartOne.S12.Sec1511AutTitsInputs
 
 public section
 
@@ -20,11 +22,6 @@ namespace Sec1511
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem conj_eq_of_comm {x y u : G} (h : (x⁻¹ * y) * u * (x⁻¹ * y)⁻¹ = u) :
-    y * u * y⁻¹ = x * u * x⁻¹ := by
-  have : y * u * y⁻¹ = x * ((x⁻¹ * y) * u * (x⁻¹ * y)⁻¹) * x⁻¹ := by group
-  rw [this, h]
 
 theorem bigAutWit_of_family [Finite G] {p : ℕ} (hp : p.Prime) (K : Subgroup G) {a b : G} (haK : a ∈ K)
     (hbK : b ∈ K) (ha : a ^ p = 1) (hb : b ^ p = 1) (hab : a * b = b * a)
@@ -127,7 +124,7 @@ theorem bigAutWit_of_family [Finite G] {p : ℕ} (hp : p.Prime) (K : Subgroup G)
     have f1 := congrArg Subtype.val e1
     have f2 := congrArg Subtype.val e2
     simp only [Subgroup.coe_mul, Subgroup.coe_inv, hxK_eq n hn1, hxK_eq n' hn1'] at f1 f2
-    exact hne (hdat n hn1 n' hn1' (conj_eq_of_comm f1).symm (conj_eq_of_comm f2).symm)
+    exact hne (hdat n hn1 n' hn1' (conj_eq_of_fixed_inputs2311v f1).symm (conj_eq_of_fixed_inputs2311v f2).symm)
 
 end Generic
 
@@ -135,8 +132,8 @@ section Tits
 
 theorem bigAutWit_titsD :
     BigAutWit 5 25 48 ↥titsD := by
-  obtain ⟨hlA, hlB, -, hA5, hB5, hAB, hdist, -, -, -⟩ := Certificates.certificate14973
-  obtain ⟨hlen, hnodup, hall⟩ := Certificates.certificate14978
+  obtain ⟨hlA, hlB, -, hA5, hB5, hAB, hdist, -, -, -⟩ := CertificateChecks.KernelTitsW.P14973.autCheck
+  obtain ⟨hlen, hnodup, hall⟩ := CertificateChecks.KernelTitsW.P14973.bigCheck
   have rA := rep_wordArr_titsT hlA
   have rB := rep_wordArr_titsT hlB
   set a := wordIn 13 titsT titsAWord with ha_def

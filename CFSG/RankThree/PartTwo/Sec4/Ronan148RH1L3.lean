@@ -2,6 +2,9 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.Ronan148RH1Sp4
 public import CFSG.RankThree.PartTwo.Sec4.RonanKChevTwoLThree
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.LocalAnalysis.ComponentClassification.SimpleEvenOrder
 
 public section
 
@@ -33,7 +36,7 @@ theorem false_of_quasisimple_le (hK : Nat.card K % 3 = 2) {S' : Type} [Group S']
     (Q : Subgroup S') (hQC : Q ≤ Subgroup.centralizer ({y} : Set S')) (hQ : IsQuasisimple Q) :
     False := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hev := CFSG.RankThree.OddKernel.even_card_of_isQuasisimple hQ
+  have hev := GH74.GLS.Prop27.even_card_of_quasisimple hQ
   obtain ⟨c, hc⟩ := exists_prime_orderOf_dvd_card' (G := Q) 2 (even_iff_two_dvd.mp hev)
   have hc2 : (c : S') ^ 2 = 1 := by
     rw [← Subgroup.coe_pow, ← hc, pow_orderOf_eq_one, Subgroup.coe_one]
@@ -50,9 +53,9 @@ theorem noCfgS427_sl3 (hK : Nat.card K % 3 = 2) :
   have hord : orderOf σ = 3 := orderOf_eq_prime h3 h1
   by_cases hin : CFSG.RankThree.PartTwo.KFacts.IsInnerAut σ
   · obtain ⟨x, rfl, hx3, hx1⟩ := RonanKChevTwo.exists_conj_of_isInnerAut
-      (RonanKChevTwo.conj_injective_of_center_eq_bot (RonanKChevTwo.center_sl_three_eq_bot hK))
+      (conj_injective_of_center_bot (Item424Res3.center_sl_three_eq_bot hK))
       hord hin
-    rw [autFix_conj]
+    rw [RonanK429H.autFix_conj]
     intro Q hQC hQ _ _
     exact false_of_quasisimple_le hK (MulEquiv.refl _) hx3 hx1 Q hQC hQ
   · obtain ⟨τσ, hτσ, τ, hτ⟩ := CFSG.RankThree.PartTwo.KFacts.exists_congr_eq_fieldAut_of_mulEquiv_projSL
@@ -71,7 +74,7 @@ theorem noCfgS427_sl3 (hK : Nat.card K % 3 = 2) :
       ext y
       rfl
     rw [hfix]
-    obtain ⟨hs, hna⟩ := CFSG.RankThree.OddKernel.isSimpleGroup_of_isQuasisimple hq hZ
+    obtain ⟨hs, hna⟩ := LocalAnalysis.RankFourTheoremC.PEmpty.K62BSplit.simple_of_centre hq hZ
     have := hs
     refine good427_of_le_simple le_rfl hna ?_ fun _ hQC _ => hQC
     rw [Nat.card_congr eC.toEquiv, ← CFSG.Open.StatedAPI.card_statedSL,
@@ -127,12 +130,6 @@ section Rows
 
 
 
-theorem two_pow_mod_three_of_odd'
-    {n : ℕ} (hn : Odd n) : 2 ^ n % 3 = 2 := by
-  obtain ⟨k, rfl⟩ := hn
-  rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-  norm_num
-
 theorem rowOf427_sl3_odd
     : ∀ n : ℕ, Odd n → RowOf427 (projSL 3 (GaloisField 2 n)) := by
   intro n hn S _ _ _ _ ⟨eSX⟩
@@ -141,7 +138,7 @@ theorem rowOf427_sl3_odd
     exact (Nat.not_odd_zero hn).elim
   have hK : Nat.card (GaloisField 2 n) % 3 = 2 := by
     rw [GaloisField.card 2 n hn0]
-    exact two_pow_mod_three_of_odd' hn
+    exact two_pow_mod_three_odd hn
   let eSL : SpecialLinearGroup (Fin 3) (GaloisField 2 n) ≃* projSL 3 (GaloisField 2 n) :=
     (RonanKChevTwo.nonempty_sl_three_mulEquiv_projSL hK).some
   refine row427_of_noCfg_qs ?_ ?_ ?_

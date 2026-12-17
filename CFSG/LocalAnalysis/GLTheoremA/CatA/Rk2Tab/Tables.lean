@@ -21,7 +21,6 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.Rk2Tab.InnRank
 public import CFSG.CGT.Timmesfeld75.JLemma35
 public import CFSG.CGT.Timmesfeld75.JLemmaTrans
 public import CFSG.CGT.Timmesfeld75.Sec5SevenB
-public import CFSG.ClassicalInvolution.ModelFacts.OddCover
 public import CFSG.ClassicalInvolution.ModelFacts.PairFrameExcE8Rank1
 public import CFSG.ClassicalInvolution.ModelFacts.StandardPairDichotomyExcA2Generic
 public import CFSG.ClassicalInvolution.Models.UnitaryFrames
@@ -105,27 +104,27 @@ theorem rk2Lower_of
     { bcd_ge := by
         intro htag hn
         rcases htag with hB | hC | hD
-        · exact rk2_low_bc_ge hK (Or.inl hB) hn
-        · exact rk2_low_bc_ge hK (Or.inr hC) hn
+        · exact rk2_low_bc_ge_aux hK (Or.inl hB) hn
+        · exact rk2_low_bc_ge_aux hK (Or.inr hC) hn
         · have h3 : 3 ≤ lab.rank := by
             have h := hlab
             simp only [CFSG.Assembly.LargeEvenInLambda2, hD] at h
             exact h.2
           by_cases hr3 : lab.rank = 3
           · simpa [hr3] using rk2_low_d_three_ge K lab hK hD hr3 hn
-          · exact rk2_low_d_ge hK hD (by omega) hn
+          · exact rk2_low_d_ge_aux hK hD (by omega) hn
       bcd_one := by
         intro htag hn
         rcases htag with hB | hC | hD
-        · exact rk2_low_bc_one hK (Or.inl hB) hn
-        · exact rk2_low_bc_one hK (Or.inr hC) hn
+        · exact rk2_low_bc_one_aux hK (Or.inl hB) hn
+        · exact rk2_low_bc_one_aux hK (Or.inr hC) hn
         · have h3 : 3 ≤ lab.rank := by
             have h := hlab
             simp only [CFSG.Assembly.LargeEvenInLambda2, hD] at h
             exact h.2
           by_cases hr3 : lab.rank = 3
           · exact rk2_low_d_three_one K lab hK hD hr3 hn
-          · exact rk2_low_d_one (K := K) (lab := lab) hK hD hn (by omega)
+          · exact le_evenRank_of_quadPlusWitness (K := K) (lab := lab) hK hD hn (by omega)
       f4 := rk2_low_f4 K lab hK
       e7 := rk2_low_e7 K lab hK
       e7_one := rk2_low_e7_one K lab hK

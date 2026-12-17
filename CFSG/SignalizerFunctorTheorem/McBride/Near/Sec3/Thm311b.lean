@@ -8,8 +8,7 @@ public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.ThetaLInf
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec3.Thm311bAux3
 public import CFSG.SignalizerFunctorTheorem.McBride.Prelim.Generation
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemma25
-public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec2.Lemmas
-public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.AChief
+public import CFSG.SignalizerFunctorTheorem.McBride.Nonsolv.AChief.Section
 
 public section
 
@@ -104,7 +103,7 @@ theorem thetaL_le_wB
   have hLcop : Nat.Coprime p (Nat.card L) :=
     (hθ.isFunctor.coprime t ht ht1).coprime_dvd_right (Subgroup.card_dvd_of_le hLt)
   have hgen := iSup_centralizer_nonidentity hθ.prime
-    (Thm32.isElemAbelian_of_le hθ.elemAbelian hBA) hBcard hBL hLcop
+    (LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hθ.elemAbelian hBA) hBcard hBL hLcop
   calc L = ⨆ (b : G) (_ : b ∈ B) (_ : b ≠ 1), L ⊓ Subgroup.centralizer ({b} : Set G) := hgen.symm
     _ ≤ wB p A θ Y B := by
       refine iSup₂_le fun b hb => iSup_le fun hb1 => ?_
@@ -187,7 +186,7 @@ theorem thetaLG_le_vT
     Nat.eq_of_mul_eq_mul_left hp.pos (by rw [← hcard, hrank]; ring)
   have hX₂ : X₂ ∈ assoc p A θ := hP.1.2.1.1
   have hBX₂ : B ≤ Subgroup.normalizer (X₂ : Set G) := hBA.trans hX₂.1
-  have hgen := iSup_centralizer_nonidentity hp (Thm32.isElemAbelian_of_le hθ.elemAbelian hBA)
+  have hgen := iSup_centralizer_nonidentity hp (LocalAnalysis.RankFourTheoremC.crossRank_isElemAbelian_of_le hθ.elemAbelian hBA)
     (hBc ▸ le_rfl) hBX₂ hX₂.2.1
   show X₂ ≤ vT p A θ Y
   calc X₂ = ⨆ (d : G) (_ : d ∈ B) (_ : d ≠ 1), X₂ ⊓ Subgroup.centralizer ({d} : Set G) :=

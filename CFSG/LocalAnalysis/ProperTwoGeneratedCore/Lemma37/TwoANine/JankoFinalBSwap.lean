@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropTwelveConj
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -10,44 +14,17 @@ open Subgroup JankoTwelve
 
 variable {G : Type} [Group G]
 
-theorem exists_mem_normalizer_not_mem [Finite G] {p : ℕ} [Fact p.Prime] {H K : Subgroup G}
-    (hK : IsPGroup p K) (hHK : H < K) : ∃ g ∈ K, g ∉ H ∧ g ∈ normalizer (H : Set G) := by
-  have : Group.IsNilpotent K := hK.isNilpotent
-  have hlt : H.subgroupOf K < ⊤ := by
-    refine lt_of_le_of_ne le_top fun htop => hHK.not_ge fun x hx => ?_
-    have hx' : (⟨x, hx⟩ : K) ∈ H.subgroupOf K := by
-      rw [htop]
-      trivial
-    exact mem_subgroupOf.mp hx'
-  obtain ⟨y, hyN, hyH⟩ :=
-    IsConcreteLE.exists_of_lt (Group.normalizerCondition_of_isNilpotent (G := K) _ hlt)
-  refine ⟨y, y.2, fun h => hyH (mem_subgroupOf.mpr h), ?_⟩
-  have hy : y ∈ (normalizer (H : Set G)).subgroupOf K := by
-    rw [subgroupOf_normalizer_eq hHK.le]
-    exact hyN
-  exact mem_subgroupOf.mp hy
-
 theorem exists_eq_mul_of_mem_sup {x y g : G} (hxy : x * y = y * x) (hx : orderOf x = 3)
     (hy : orderOf y = 3) (hg : g ∈ zpowers x ⊔ zpowers y) :
     ∃ a b : G, (a = 1 ∨ a = x ∨ a = x⁻¹) ∧ (b = 1 ∨ b = y ∨ b = y⁻¹) ∧ g = a * b := by
   have hle : zpowers x ≤ normalizer (zpowers y : Set G) :=
-    le_normalizer_of_commute fun a ha b hb => by
+    q_normalizes_of_comm fun a ha b hb => by
       obtain ⟨i, rfl⟩ := mem_zpowers_iff.mp ha
       obtain ⟨j, rfl⟩ := mem_zpowers_iff.mp hb
       exact (Commute.zpow_zpow hxy i j).eq
-  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hle hg
-  exact ⟨a, b, eq_one_or_eq_or_eq_inv_of_mem_zpowers hx ha,
-    eq_one_or_eq_or_eq_inv_of_mem_zpowers hy hb, rfl⟩
-
-theorem comm_of_comm_sq {g y : G} (hodd : Odd (orderOf g)) (h : g ^ 2 * y = y * g ^ 2) :
-    g * y = y * g := by
-  obtain ⟨k, hk⟩ := hodd
-  have hg : g = (g ^ 2) ^ (k + 1) := by
-    rw [← pow_mul, show 2 * (k + 1) = orderOf g + 1 by omega, pow_succ, pow_orderOf_eq_one,
-      one_mul]
-  have hc : Commute (g ^ 2) y := h
-  rw [hg]
-  exact (hc.pow_left (k + 1)).eq
+  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_prod hle hg
+  exact ⟨a, b, mem_zpowers_three hx ha,
+    mem_zpowers_three hy hb, rfl⟩
 
 
 theorem conj_eq_mul_or_eq_inv_mul {x y g : G} (hxy : x * y = y * x) (hx : orderOf x = 3)
@@ -103,7 +80,7 @@ theorem conj_eq_mul_or_eq_inv_mul {x y g : G} (hxy : x * y = y * x) (hx : orderO
         _ = a * (g * y⁻¹) * g := by rw [hga]; group
         _ = a * y * a⁻¹ * g * g := by rw [h2]; group
         _ = y * g ^ 2 := by rw [hay, sq]; group
-    rw [comm_of_comm_sq hodd hsq]
+    rw [comm_of_sq_comm hodd hsq]
     group
 
 theorem swap_conj {σ p g₁ u : G} (hσp : σ * p = p * σ) (hg₁σ : g₁ * σ = σ * g₁)

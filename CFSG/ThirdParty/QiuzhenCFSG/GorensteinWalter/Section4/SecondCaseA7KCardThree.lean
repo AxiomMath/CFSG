@@ -63,7 +63,7 @@ public theorem secondCase_a7_involution_K_card_eq_three
     have hy' : y ∈ invertedElements (c.U ⊓ w.M) (s : G) := by
       rw [← hK_eq]
       exact hy
-    exact secondCase_invertedElements_le_component c w d SM hSMcent SE
+    exact mem_E_of_inverted c w d SM hSMcent SE
       hSEamb hsSE hy'.1.1 hy'.1.2 hy'.2
   have hKne : K ≠ ⊥ := by
     intro hKbot

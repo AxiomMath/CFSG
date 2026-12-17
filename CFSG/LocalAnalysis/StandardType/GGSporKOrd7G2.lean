@@ -44,24 +44,6 @@ private lemma lr2og2_factorization_seven_eq_of_conj
     _ = (Nat.card S).factorization 7 := by
           rw [Nat.factorization_eq_zero_of_not_dvd h7range, hkerCard, zero_add]
 
-private lemma lr2opg2_card_mulAut_dvd_of_conj
-    {S Q : Type} [Group S] [Group Q]
-    (hZ : Subgroup.center S = ⊥)
-    (Θ : MulAut S →* Q)
-    (hker : Θ.ker = (MulAut.conj : S →* MulAut S).range) :
-    Nat.card (MulAut S) ∣ Nat.card Q * Nat.card S := by
-  have hconj : Function.Injective (MulAut.conj : S →* MulAut S) :=
-    CFSG.LieType.Chevalley.mulAut_conj_injective_of_center_eq_bot hZ
-  have hkerCard : Nat.card Θ.ker = Nat.card S := by
-    rw [hker]
-    exact (Nat.card_congr (MonoidHom.ofInjective hconj).toEquiv).symm
-  have hcard : Nat.card (MulAut S) = Nat.card Θ.range * Nat.card Θ.ker := by
-    rw [Subgroup.card_eq_card_quotient_mul_card_subgroup Θ.ker,
-      Nat.card_congr (QuotientGroup.quotientKerEquivRange Θ).toEquiv]
-  have hdvd : Nat.card Θ.range ∣ Nat.card Q := Θ.range.card_subgroup_dvd_card
-  rw [hcard, hkerCard]
-  exact mul_dvd_mul_right hdvd (Nat.card S)
-
 open CFSG.Blueprint.Chevalley in
 theorem ord7_card_mulAut_dvd_G2
     {f : ℕ} {R : Type} [Group R] (hm : LieModel R .G2 0 2 f) :
@@ -88,7 +70,7 @@ theorem ord7_card_mulAut_dvd_G2
     obtain ⟨-, Θ, -, hsurj, hker, -⟩ :=
       CFSG.ComponentClassification.UnbalancedCatalog.even_G2_exact_automorphism_normal_form
         hf K hKcard
-    have hcore := lr2opg2_card_mulAut_dvd_of_conj hcent Θ hker
+    have hcore := lr2optd_card_mulAut_dvd_of_normalForm hcent Θ hker
     have h1 : Nat.card (MulAut R) = Nat.card (MulAut (adjointGroup .G2 K)) :=
       Nat.card_congr (MulAut.congr eR).toEquiv
     have h2 : Nat.card R = Nat.card (adjointGroup .G2 K) := Nat.card_congr eR.toEquiv

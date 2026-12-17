@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.AGL81I.Section3.ThreeNineSocleCore
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.LyFive
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -33,11 +34,11 @@ theorem primeComplementCore_eq_bot_of_ly
   classical
   obtain ⟨φ⟩ := hs
   have hcardK : Nat.card ↥K = 51765179004000000 :=
-    (Nat.card_congr φ.toEquiv).trans CFSG.Sporadic.Ly.card_Ly
+    (Nat.card_congr φ.toEquiv).trans CFSG.Sporadic.Ly.card_Ly'
   have hsK : IsSimpleGroup ↥K :=
     @MulEquiv.isSimpleGroup _ _ _ _ CFSG.Sporadic.Ly.fam_ly_simplicity.2.2 φ
   have hZ : Subgroup.center ↥K = ⊥ :=
-    @SporCent.center_eq_bot_of_not_prime ↥K _ _ hsK (by rw [hcardK]; norm_num)
+    @ComponentClassification.StandardRecognition.center_eq_bot_of_not_prime ↥K _ _ hsK (by rw [hcardK]; norm_num)
   have hO : Nat.card (Outer ↥K) ∣ 2 :=
     (CFSG.Sporadic.LySchreier.outer_order_divides_two ⟨φ⟩).1
   have hout5 : ¬ 5 ∣ Nat.card (Outer ↥K) := by

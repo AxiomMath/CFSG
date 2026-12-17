@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AR8A
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AR8B
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ANbB
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -25,7 +26,7 @@ theorem n4_R_le_O (h : L41GPh1 t L S x₁ x₂ lam rho) :
     simp only [commutatorElement_def]
     group
   rw [e]
-  exact Subgroup.mul_mem _ hq (pCoreOf_two_conj_mem hgN (Subgroup.inv_mem _ hq))
+  exact Subgroup.mul_mem _ hq (Quasithin.H13.Ch4.NSB.conj_mem_pCoreOf_nsb324a hgN (Subgroup.inv_mem _ hq))
 
 theorem n4_base_le_R (h : L41GPh3 t L S x₁ x₂ lam rho) :
     baseGrp x₁ x₂ ≤ l41R t x₁ x₂ rho := by
@@ -60,7 +61,7 @@ theorem n4_R_main (h : L41GPh7 t L S x₁ x₂ lam rho) :
     rw [Subgroup.mem_subgroupOf] at hx ⊢
     simpa using n4_O_norm_F h.toL41GPh3 (g : G) g.2 (x : G) hx⟩
   let c : ↥(l41O2 t x₁ x₂) →* ↥(l41O2 t x₁ x₂) :=
-    { toFun := fun q => ⟨rho * q * rho⁻¹, pCoreOf_two_conj_mem hρN q.2⟩
+    { toFun := fun q => ⟨rho * q * rho⁻¹, Quasithin.H13.Ch4.NSB.conj_mem_pCoreOf_nsb324a hρN q.2⟩
       map_one' := by
         apply Subtype.ext
         simp
@@ -100,7 +101,7 @@ theorem n4_R_main (h : L41GPh7 t L S x₁ x₂ lam rho) :
   have hτ : c τ = τ := by
     apply Subtype.ext
     rw [hc]
-    exact n4_conj_eq_of_comm (mem_invCent_iff.mp (L_le_invCent h.hyp h.rho_mem)).symm
+    exact comm_of_conj_eq_inv (mem_invCent_iff.mp (L_le_invCent h.hyp h.rho_mem)).symm
   have hτF : τ ∉ FΓ := by
     rw [Subgroup.mem_subgroupOf]
     exact n4_t_not_mem_four h.toCtx0

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTableBExcTwoTBFull
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type_2
 
 public section
 
@@ -20,7 +21,7 @@ private theorem famKernel_univ_eq_empty
   apply redMod_ne_zero_of_isRoot TableBExcTwo.frameE7.symm_one hα
   funext j
   have h1 : ω ^ α j = 1 := by
-    rw [← ExcSplitL.rootChar_mulSingle]
+    rw [← HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.rootChar_mulSingle_inv]
     exact hall _ trivial
   have h2 := orderOf_dvd_iff_zpow_eq_one.2 h1
   rw [hω] at h2
@@ -44,7 +45,7 @@ theorem centralizer_tE_frameE7
   have hV : Nat.card (torusPow .E7 L 3) = 3 ^ Tag.E7.rank :=
     card_torusPow_E7 (K := L) Nat.prime_three h3
   have hpow : ∀ a : Fin Tag.E7.rank → Lˣ, rootDiagUnit .E7 a ^ 3 = 1 := fun a => by
-    rw [ExcSplitL.rootDiagUnit_pow', show a ^ 3 = 1 from funext fun i => units_pow_three hK (a i),
+    rw [LieType.Chevalley.rootDiagUnit_pow, show a ^ 3 = 1 from funext fun i => units_pow_three hK (a i),
       rootDiagUnit_one]
   set G := langElt TableBExcTwo.frameE7 hω with hG
   set ι := adjointMap .E7 (algebraMap K L) with hι
@@ -57,7 +58,7 @@ theorem centralizer_tE_frameE7
       rootDiagUnit .E7 a * (x : ModGL .E7 L) * (rootDiagUnit .E7 a)⁻¹ = x := by
     intro a _
     have hda : rootDiagUnit .E7 a ∈ torusGroup .E7 L := full_of_E7_E8 (Or.inl rfl) a
-    set d : adjointGroup .E7 L := ⟨rootDiagUnit .E7 a, torusGroup_le_adjointGroup hda⟩ with hd
+    set d : adjointGroup .E7 L := ⟨rootDiagUnit .E7 a, LocalAnalysis.RankFourTheoremC.crossExc_torusGroup_le_adjointGroup hda⟩ with hd
     have hdV : d ∈ torusPow .E7 L 3 :=
       ⟨hda, Subtype.ext (by
         rw [Subgroup.coe_pow, hd]

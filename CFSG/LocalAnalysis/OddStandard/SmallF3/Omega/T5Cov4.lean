@@ -36,7 +36,7 @@ theorem covModelI4_of_mul_self_eq_piOrth (hQ : Q.Nondegenerate)
     (hp : p * p = piOrth Q) : CovModelI4 hQ p := by
   obtain ⟨fr⟩ := exists_nframe_six hQ hdim hs
   have hconj : IsConj fr.complexStructure p :=
-    isConj_of_mul_self_eq_piOrth hQ fr.complexStructure_mul_self hp
+    aux_isConj hQ fr.complexStructure_mul_self hp
   exact covModelI4_of_isConj hQ hconj (covModelI4_complexStructure hQ fr)
 
 theorem asc82Tab5_cover_i4_kind4_of (hS : Asc82SchurU43) :

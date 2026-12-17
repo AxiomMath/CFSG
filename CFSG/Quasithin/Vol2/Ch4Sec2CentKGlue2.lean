@@ -2,6 +2,10 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch4Sec2Thm4213Irr
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Quandle
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -13,47 +17,6 @@ open CFSG.Assembly.LowTwoRank
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G] {T M L I H K : Subgroup G}
-
-omit [Finite G] in
-private theorem g2_mem_sup_iff_of_le_normalizer {s t : Subgroup G}
-    (hst : s ≤ Subgroup.normalizer (t : Set G)) {x : G} :
-    x ∈ s ⊔ t ↔ ∃ y ∈ s, ∃ z ∈ t, y * z = x := by
-  constructor
-  · intro hx
-    rw [Subgroup.sup_eq_closure] at hx
-    refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hx
-    · rintro x (hx | hx)
-      · exact ⟨x, hx, 1, t.one_mem, by simp⟩
-      · exact ⟨1, s.one_mem, x, hx, by simp⟩
-    · exact ⟨1, s.one_mem, 1, t.one_mem, by simp⟩
-    · rintro _ _ _ _ ⟨y₁, hy₁, z₁, hz₁, rfl⟩ ⟨y₂, hy₂, z₂, hz₂, rfl⟩
-      exact ⟨y₁ * y₂, s.mul_mem hy₁ hy₂, (y₂⁻¹ * z₁ * y₂) * z₂,
-        t.mul_mem ((Subgroup.mem_normalizer_iff''.mp (hst hy₂) z₁).mp hz₁) hz₂,
-        by simp [mul_assoc]⟩
-    · rintro _ _ ⟨y, hy, z, hz, rfl⟩
-      exact ⟨y⁻¹, s.inv_mem hy, y * z⁻¹ * y⁻¹,
-        (Subgroup.mem_normalizer_iff.mp (hst hy) z⁻¹).mp (t.inv_mem hz), by simp [mul_assoc]⟩
-  · rintro ⟨y, hy, z, hz, rfl⟩
-    exact Subgroup.mul_mem_sup hy hz
-
-omit [Finite G] in
-private theorem g2_le_normalizer_of_comm {s t : Subgroup G}
-    (hst : ∀ x ∈ s, ∀ y ∈ t, x * y = y * x) : s ≤ Subgroup.normalizer (t : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro h
-  constructor
-  · intro hh
-    rw [hst x hx h hh, mul_inv_cancel_right]
-    exact hh
-  · intro hk
-    have hk' : x * (x * h * x⁻¹) = (x * h * x⁻¹) * x := hst x hx _ hk
-    have e : h = x * h * x⁻¹ := by
-      calc h = x⁻¹ * ((x * h * x⁻¹) * x) := by group
-        _ = x⁻¹ * (x * (x * h * x⁻¹)) := by rw [hk']
-        _ = x * h * x⁻¹ := by group
-    rw [e]
-    exact hk
 
 omit [Finite G] in
 private theorem g2_eq_of_mul_eq_mul {V₁ V₂ : Subgroup G} (hdisj : V₁ ⊓ V₂ = ⊥) {a b a' b' : G}
@@ -80,12 +43,6 @@ private theorem g2_conj_eq_of_comm {V₁ V₂ : Subgroup G} (hdisj : V₁ ⊓ V�
     calc (z * a * z⁻¹) * (z * b * z⁻¹) = z * (a * b) * z⁻¹ := by group
       _ = a * b := by rw [h]; group
   exact g2_eq_of_mul_eq_mul hdisj ha hb hza hzb key
-
-private theorem g2_two_eq_zero {F : Type} [Field F] [Fintype F] {n : ℕ}
-    (hF : Fintype.card F = 2 ^ n) : (2 : F) = 0 := by
-  have h := FiniteField.cast_card_eq_zero F
-  rw [hF, Nat.cast_pow, Nat.cast_ofNat] at h
-  exact (pow_eq_zero_iff'.mp h).1
 
 private noncomputable def g2Up (F : Type) [Field F] : ↥(StatedSL 2 F) :=
   ⟨⟨!![1, 1; 0, 1], !![1, -1; 0, 1],
@@ -146,7 +103,7 @@ private theorem g2_exists_lift {LH R : Subgroup G} (hR : R ≤ Subgroup.normaliz
     ∃ z ∈ LH, z * z ∈ R ∧ ∃ hz : z ∈ LH ⊔ R, α ⟨z, hz⟩ = g := by
   obtain ⟨x, hx⟩ := hα g
   have hxA : (x : G) ∈ R ⊔ LH := by rw [sup_comm]; exact x.2
-  obtain ⟨y, hy, z, hz, hyz⟩ := (g2_mem_sup_iff_of_le_normalizer hR).mp hxA
+  obtain ⟨y, hy, z, hz, hyz⟩ := (mem_sup_iff_mul_of_le_normalizer hR).mp hxA
   have hyA : y ∈ LH ⊔ R := Subgroup.mem_sup_right hy
   have hzA : z ∈ LH ⊔ R := Subgroup.mem_sup_left hz
   have hy0 : (⟨y, hyA⟩ : ↥(LH ⊔ R)) ∈ α.ker := by
@@ -234,7 +191,7 @@ theorem card_V_of_sum (c : Conf4212 G T M L I H K) {F : Type} [Field F] [Fintype
     exact hx'
   have hcard1 := card_of_naturalSection_two h₁ hZ1
   have hcard2 := card_of_naturalSection_two h₂ hZ2
-  have hnorm : V₁ ≤ Subgroup.normalizer (V₂ : Set G) := g2_le_normalizer_of_comm hcomm
+  have hnorm : V₁ ≤ Subgroup.normalizer (V₂ : Set G) := q_normalizes_of_comm hcomm
   let f : ↥V₁ × ↥V₂ → ↥⁅reducedAggregate (L ⊔ T), L⁆ := fun p =>
     ⟨p.1.1 * p.2.1, Subgroup.mul_mem _ (hV1 p.1.2) (hV2 p.2.2)⟩
   have hf : Function.Bijective f := by
@@ -247,7 +204,7 @@ theorem card_V_of_sum (c : Conf4212 G T M L I H K) {F : Type} [Field F] [Fintype
       have hvV : v ∈ V₁ ⊔ V₂ := by
         rw [← hV]
         exact hv
-      obtain ⟨a, ha, b, hb, hab⟩ := (g2_mem_sup_iff_of_le_normalizer hnorm).mp hvV
+      obtain ⟨a, ha, b, hb, hab⟩ := (mem_sup_iff_mul_of_le_normalizer hnorm).mp hvV
       exact ⟨⟨⟨a, ha⟩, ⟨b, hb⟩⟩, Subtype.ext hab⟩
   rw [← Nat.card_congr (Equiv.ofBijective f hf), Nat.card_prod, hcard1, hcard2]
   ring
@@ -265,7 +222,7 @@ theorem cv_of_sum (c : Conf4212 G T M L I H K) {F : Type} [Field F] [Fintype F] 
     ∀ v ∈ ⁅reducedAggregate (L ⊔ T), L⁆,
       (∀ t ∈ perfectCore (L ⊓ H), t * t ∈ pCoreOf 2 I → t * v = v * t) → v = 1 := by
   intro v hv hcomm
-  have h2 : (2 : F) = 0 := g2_two_eq_zero hF
+  have h2 : (2 : F) = 0 := two_eq_zero_of_card hF
   have hVC : ⁅reducedAggregate (L ⊔ T), L⁆ ⊓
       Subgroup.centralizer (perfectCore (L ⊓ H) : Set G) = ⊥ := by
     rw [← c.inf_centralizer_eq]
@@ -282,11 +239,11 @@ theorem cv_of_sum (c : Conf4212 G T M L I H K) {F : Type} [Field F] [Fintype F] 
     le_inf ((pCoreOf_le 2 I).trans c.inH.1) ((pCoreOf_le 2 I).trans c.I_le)
   have hR : pCoreOf 2 I ≤ Subgroup.normalizer (perfectCore (L ⊓ H) : Set G) :=
     hRHM.trans c.LH_normal
-  have hnorm : V₁ ≤ Subgroup.normalizer (V₂ : Set G) := g2_le_normalizer_of_comm hcomm12
+  have hnorm : V₁ ≤ Subgroup.normalizer (V₂ : Set G) := q_normalizes_of_comm hcomm12
   have hvV : v ∈ V₁ ⊔ V₂ := by
     rw [← hV]
     exact hv
-  obtain ⟨a, ha, b, hb, rfl⟩ := (g2_mem_sup_iff_of_le_normalizer hnorm).mp hvV
+  obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_mul_of_le_normalizer hnorm).mp hvV
   have hconj : ∀ z ∈ perfectCore (L ⊓ H), z * z ∈ pCoreOf 2 I →
       z * a * z⁻¹ = a ∧ z * b * z⁻¹ = b := by
     intro z hz hzz

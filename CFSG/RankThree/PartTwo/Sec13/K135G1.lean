@@ -10,17 +10,6 @@ namespace CFSG.RankThree.PartTwo.Sec13.F135Last
 
 open CFSG Subgroup
 
-theorem center_quot_eq_bot {I : Type} [Group I] (hQ : IsQuasisimple I) :
-    Subgroup.center (I ⧸ Subgroup.center I) = ⊥ := by
-  obtain ⟨-, hsimple, a, b, hab⟩ := hQ
-  rcases hsimple.eq_bot_or_eq_top_of_normal (Subgroup.center (I ⧸ Subgroup.center I)) with h | h
-  · exact h
-  · exfalso
-    have hb : b ∈ Subgroup.center (I ⧸ Subgroup.center I) := by
-      rw [h]
-      exact Subgroup.mem_top b
-    exact hab (Subgroup.mem_center_iff.mp hb a)
-
 theorem exists_invariant_two_subgroup_of_central {I S : Type*} [Group I] [Finite I] [Group S]
     (π : I →* S) (hπ : Function.Surjective π) (hker : π.ker ≤ Subgroup.center I)
     (f : MulAut I) (fb : MulAut S) (hf : ∀ x, π (f x) = fb (π x))

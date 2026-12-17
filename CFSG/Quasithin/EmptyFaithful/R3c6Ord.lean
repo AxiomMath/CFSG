@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.KFacts.K71OddCharArith
+import CFSG.Mathlib.Data.Nat.PadicValNat
+import CFSG.Mathlib.NumberTheory.Padics.PadicVal.Defs
 
 public section
 
@@ -45,7 +47,7 @@ theorem two_pow_le_of_su3 {q : ℕ} (hq : Odd q) (hq5 : 5 ≤ q) {N g : ℕ}
   have hN0 : N ≠ 0 := by rintro rfl; omega
   have hv : padicValNat 2 N = padicValNat 2 (q ^ 2 - 1) + padicValNat 2 (q ^ 3 + 1) := by
     have h := congrArg (padicValNat 2) hN
-    rw [PadicValNatAux.mul hN0 hg0, PadicValNatAux.eq_zero_of_not_dvd hg2, add_zero, mul_assoc,
+    rw [PadicValNatAux.mul hN0 hg0, padicValNat_eq_zero_of_not_dvd hg2, add_zero, mul_assoc,
       padicValNat_odd_pow_mul hq _ (Nat.mul_ne_zero h2 h3), PadicValNatAux.mul h2 h3] at h
     exact h
   have hb : 2 ^ padicValNat 2 N ≤ 2 * (q + 1) ^ 2 := hv ▸ two_pow_padicValNat_su3_le hq hq1
@@ -93,9 +95,9 @@ theorem padicValNat_eq_of_mul_odd {N g r a : ℕ} (hg : Odd g) (hr : Odd r)
     exact mul_ne_zero (pow_ne_zero _ two_ne_zero) hr0 h.symm
   have h' := congrArg (padicValNat 2) h
   rw [PadicValNatAux.mul hN0 hg0, PadicValNatAux.mul (pow_ne_zero _ two_ne_zero) hr0,
-    PadicValNatAux.pow, PadicValNatAux.self one_lt_two, mul_one,
-    PadicValNatAux.eq_zero_of_not_dvd hg.not_two_dvd_nat,
-    PadicValNatAux.eq_zero_of_not_dvd hr.not_two_dvd_nat] at h'
+    padicValNat_pow', PadicValNatAux.self one_lt_two, mul_one,
+    padicValNat_eq_zero_of_not_dvd hg.not_two_dvd_nat,
+    padicValNat_eq_zero_of_not_dvd hr.not_two_dvd_nat] at h'
   omega
 
 theorem IsOddOrder.false_of_two_adic {N a : ℕ} (h : IsOddOrder N) (hν : padicValNat 2 N = a)

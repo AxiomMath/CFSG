@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S151U5
 public import CFSG.Quasithin.EmptyFaithful.S151WM
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -18,9 +19,9 @@ theorem s151u_comm_le_pCore [Finite G] (hK : quasithinIsQTKECat G) (hs : IsSimpl
     (hnd : d ∉ Subgroup.normalizer (L : Set G)) {y l : G} (hy : d⁻¹ * y * d ∈ L) (hl : l ∈ L) :
     ⁅l, y⁆ ∈ pCoreOf 2 L := by
   have hne : L ≠ L.map (MulAut.conj d).toMonoidHom := fun h =>
-    hnd (A38.map_conj_eq_iff.mp h.symm)
+    hnd (LocalAnalysis.WeakClosure81.NGM.map_conj_eq_self_iff.mp h.symm)
   have h := (lemma_1_2_1_two hK hs hnab h37 hH hL (map_conj_mem_cComp hL hd) hne).1
-  have hy' : y ∈ L.map (MulAut.conj d).toMonoidHom := A38.mem_map_conj.mpr hy
+  have hy' : y ∈ L.map (MulAut.conj d).toMonoidHom := burnsideJ27_mem_map_conj.mpr hy
   exact (h (Subgroup.commutator_mem_commutator hl hy')).1
 
 theorem s151u_mem_normalizer_of_comm [Finite G] (hK : quasithinIsQTKECat G) (hs : IsSimpleGroup G)
@@ -121,12 +122,6 @@ theorem s151u_zl2_of_type [Finite G] {S L : Subgroup G}
   · exact s151u_zl2_A6 h6 hperf hSN hB hN hmax3
   · exact s151u_zl2_G2 hg hperf hSN hB hN hmax3
 
-theorem s151u_inf_normalizer_inf (S L : Subgroup G) :
-    S ⊓ Subgroup.normalizer (L : Set G) ⊓ L = S ⊓ L := by
-  ext x
-  simp only [Subgroup.mem_inf]
-  exact ⟨fun h => ⟨h.1.1, h.2⟩, fun h => ⟨⟨h.1, Subgroup.le_normalizer h.2⟩, h.2⟩⟩
-
 theorem s151u_zl2_SH [Finite G]
     {T Mc M Z₁ Z₂ V₁ V₂ L : Subgroup G} (hc : Ctx15122 T Mc M Z₁ Z₂ V₁ V₂ L)
     (htype : IsLnBlock L 3 ∨ IsAltBlockType L 6 ∨ IsG2Block L) :
@@ -135,7 +130,7 @@ theorem s151u_zl2_SH [Finite G]
   have hperf : ⁅L, L⁆ = L := perfect_of_mem_cComp hc.hL.comp
   obtain ⟨hN, hlat⟩ := input15122Rank2Lat_holds G L (s1516 T Z₁ ⊓ L) htype hB
   have hN' : L ⊓ Subgroup.normalizer ((s1516 T Z₁ ⊓ L : Subgroup G) : Set G) ≤ s1516 T Z₁ ⊓ L := hN
-  have hSHL := s151u_inf_normalizer_inf (s1516 T Z₁) L
+  have hSHL := inf_normalizer_inf (s1516 T Z₁) L
   refine s151u_zl2_of_type htype hperf inf_le_right ?_ ?_ ?_
   · rw [hSHL]
     exact hB

@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AQ14B
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AQ14C
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4AQ14D
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.LocalAnalysis.OddStandard.SmallF3.U33.Sec4A.S4ADefs
 
 public section
 
@@ -17,20 +20,20 @@ variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ l
 
 omit [Finite G] in
 theorem q14_Q_le_M (t x₁ x₂ rho : G) : l41Q t x₁ x₂ rho ≤ l41M t x₁ x₂ rho :=
-  pCoreOf_two_le _
+  LocalAnalysis.UniquenessCase.UC22.uc22p20b_pCoreOf_le _
 
 omit [Finite G] in
 theorem q14_Q_isPGroup (t x₁ x₂ rho : G) : IsPGroup 2 (l41Q t x₁ x₂ rho) :=
-  pCoreOf_two_isPGroup _
+  LocalAnalysis.UniquenessCase.UC22.uc22main1_isPGroup_pCoreOf _
 
 omit [Finite G] in
 theorem q14_conj_Q {g : G} (hg : g ∈ l41M t x₁ x₂ rho) {q : G} (hq : q ∈ l41Q t x₁ x₂ rho) :
     g * q * g⁻¹ ∈ l41Q t x₁ x₂ rho :=
-  pCoreOf_two_conj_mem hg hq
+  Quasithin.H13.Ch4.NSB.conj_mem_pCoreOf_nsb324a hg hq
 
 theorem q14_mem_normalizer_Q {g : G} (hg : g ∈ l41M t x₁ x₂ rho) :
     g ∈ normalizer ((l41Q t x₁ x₂ rho : Subgroup G) : Set G) :=
-  mem_normalizer_of_conj_mem fun _ hq => q14_conj_Q hg hq
+  HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem fun _ hq => q14_conj_Q hg hq
 
 omit [Finite G] in
 theorem q14_mem_normalizer_F {g : G} (hg : g ∈ l41M t x₁ x₂ rho) :
@@ -39,10 +42,10 @@ theorem q14_mem_normalizer_F {g : G} (hg : g ∈ l41M t x₁ x₂ rho) :
 theorem q14_mem_normalizer_Y (h : L41GPh10 t L S x₁ x₂ lam rho) {g : G}
     (hg : g ∈ l41M t x₁ x₂ rho) :
     g ∈ normalizer ((l41Y t x₁ x₂ rho : Subgroup G) : Set G) :=
-  mem_normalizer_of_conj_mem fun y hy => (m13_normal_Y h).2 g hg y hy
+  HigherRank.YamadaG23.y4_mem_normalizer_of_conj_mem fun y hy => (m13_normal_Y h).2 g hg y hy
 
 theorem q14_F_le_Q (h : L41GPh8 t L S x₁ x₂ lam rho) : l41F t x₁ x₂ rho ≤ l41Q t x₁ x₂ rho :=
-  le_pCoreOf_two (q14_F_le_M t x₁ x₂ rho) (fun _ hn _ hq => q14_conj_F hn hq)
+  FritzII.fzc_le_pCoreOf_two (q14_F_le_M t x₁ x₂ rho) (fun _ hn _ hq => q14_conj_F hn hq)
     (q14_F_isPGroup h)
 
 theorem q14_t_mem_Q (h : L41GPh8 t L S x₁ x₂ lam rho) : t ∈ l41Q t x₁ x₂ rho :=
@@ -59,12 +62,12 @@ theorem q14_W_le_Q (h : L41GPh8 t L S x₁ x₂ lam rho) : ctxW t x₁ x₂ ≤ 
 
 theorem q14_normal_YQ (h : L41GPh10 t L S x₁ x₂ lam rho) :
     ((l41Y t x₁ x₂ rho).subgroupOf (l41Q t x₁ x₂ rho)).Normal :=
-  q14_normal_subgroupOf fun _ hq _ hn => (m13_normal_Y h).2 _ (q14_Q_le_M t x₁ x₂ rho hq) _ hn
+  normal_subgroupOf_of_conj fun _ hq _ hn => (m13_normal_Y h).2 _ (q14_Q_le_M t x₁ x₂ rho hq) _ hn
 
 omit [Finite G] in
 theorem q14_normal_FQ (t x₁ x₂ rho : G) :
     ((l41F t x₁ x₂ rho).subgroupOf (l41Q t x₁ x₂ rho)).Normal :=
-  q14_normal_subgroupOf fun _ hq _ hn => q14_conj_F (q14_Q_le_M t x₁ x₂ rho hq) hn
+  normal_subgroupOf_of_conj fun _ hq _ hn => q14_conj_F (q14_Q_le_M t x₁ x₂ rho hq) hn
 
 theorem q14_inf_K_Q (h : L41GPh10 t L S x₁ x₂ lam rho) :
     l41Q t x₁ x₂ rho ⊓ closure {rho, lam} = ⊥ := by
@@ -74,7 +77,7 @@ theorem q14_inf_K_Q (h : L41GPh10 t L S x₁ x₂ lam rho) :
 
 theorem q14_card_Q (h : L41GPh10 t L S x₁ x₂ lam rho) : Nat.card (l41Q t x₁ x₂ rho) = 512 := by
   have hM := q14_card_M h
-  have hmul := m11_card_mul_le_sup (q14_inf_K_Q h)
+  have hmul := sa_card_mul_le_sup (q14_inf_K_Q h)
   rw [q14_card_K h.toL41GPh1] at hmul
   have hsup : Nat.card ↥(l41Q t x₁ x₂ rho ⊔ closure {rho, lam}) ≤
       Nat.card (l41M t x₁ x₂ rho) :=
@@ -86,7 +89,7 @@ theorem q14_card_Q (h : L41GPh10 t L S x₁ x₂ lam rho) : Nat.card (l41Q t x�
 
 theorem q14_M_eq (h : L41GPh10 t L S x₁ x₂ lam rho) :
     l41M t x₁ x₂ rho = l41Q t x₁ x₂ rho ⊔ closure {rho, lam} := by
-  have hmul := m11_card_mul_le_sup (q14_inf_K_Q h)
+  have hmul := sa_card_mul_le_sup (q14_inf_K_Q h)
   rw [q14_card_Q h, q14_card_K h.toL41GPh1] at hmul
   have hle : l41Q t x₁ x₂ rho ⊔ closure {rho, lam} ≤ l41M t x₁ x₂ rho :=
     sup_le (q14_Q_le_M t x₁ x₂ rho) (q14_K_le_M h.toL41GPh8)
@@ -106,7 +109,7 @@ theorem q14_cent_Q_t (h : L41GPh10 t L S x₁ x₂ lam rho) :
   refine (Subgroup.eq_of_le_of_card_ge hWQ ?_).symm
   have hDK : (l41Q t x₁ x₂ rho ⊓ invCent t) ⊓ closure {rho, lam} = ⊥ :=
     eq_bot_iff.mpr ((inf_le_inf_right _ inf_le_left).trans (q14_inf_K_Q h).le)
-  have hmul := m11_card_mul_le_sup hDK
+  have hmul := sa_card_mul_le_sup hDK
   rw [q14_card_K h.toL41GPh1] at hmul
   have hKc : closure {rho, lam} ≤ invCent t :=
     (le_sup_right.trans (m13_cent_M_t h).symm.le).trans inf_le_left
@@ -126,7 +129,7 @@ theorem q14_orbit_t (h : L41GPh10 t L S x₁ x₂ lam rho) :
       {u | u ∈ t • (l41R t x₁ x₂ rho : Set G) ∧ u * u = 1} := by
     rintro u ⟨q, hq, rfl⟩
     exact m13_conj_mem_X h (q14_Q_le_M t x₁ x₂ rho hq)
-  have h1 := m13_card_conjIn_mul (l41Q t x₁ x₂ rho) t
+  have h1 := L34Z.card_eq_ncard_conjIn_mul (l41Q t x₁ x₂ rho) t
   have h2 : Nat.card ↥(l41Q t x₁ x₂ rho ⊓ centralizer ({t} : Set G)) = 32 := by
     have e : l41Q t x₁ x₂ rho ⊓ centralizer ({t} : Set G) = ctxW t x₁ x₂ := q14_cent_Q_t h
     rw [e]

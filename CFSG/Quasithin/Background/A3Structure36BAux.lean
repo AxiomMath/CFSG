@@ -132,9 +132,4 @@ theorem commutator_mem_of_odd_central {X : Type*} [Group X] [Finite X] (N K O : 
     exact commutatorElement_eq_one_iff_mul_comm.2 hmain
   exact (QuotientGroup.eq_one_iff _).1 h1
 
-theorem relIndex_eq_card_map {X : Type*} [Group X] (N O : Subgroup X) [N.Normal] :
-    N.relIndex O = Nat.card (O.map (QuotientGroup.mk' N)) := by
-  have h := Subgroup.relIndex_ker (QuotientGroup.mk' N) (K := O)
-  rwa [QuotientGroup.ker_mk'] at h
-
 end CFSG.Quasithin.A36B

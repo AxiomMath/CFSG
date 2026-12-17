@@ -2,8 +2,11 @@ module
 
 public import Mathlib.GroupTheory.Subgroup.Centralizer
 import CFSG.GroupTheory.CommutingProductFixedSubgroup
-public import Mathlib.Data.Finset.Attr
+public import Aesop.Frontend
+public import Aesop.Frontend.Basic
+public import Mathlib.Init
 public import Mathlib.Order.ConditionallyCompleteLattice.Basic
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 

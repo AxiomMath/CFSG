@@ -52,7 +52,7 @@ theorem sX_normalizes_JE {S₂ : Sylow 2 G} (hcl : ConjInvariant Ω)
   have hcard : 2 < Nat.card ↥(conjSub s J ⊓ (S₂ : Subgroup G)) := by
     have h1 := Subgroup.card_le_of_le hle
     have h2 : Nat.card ↥(conjSub s (J ⊓ (S₂ : Subgroup G))) =
-        Nat.card ↥(J ⊓ (S₂ : Subgroup G)) := T8S2.natCard_conjSub_eq s _
+        Nat.card ↥(J ⊓ (S₂ : Subgroup G)) := NDB.NDBG.card_conjSub s _
     omega
   exact heqJ hJsΩ hJsX hcard
 

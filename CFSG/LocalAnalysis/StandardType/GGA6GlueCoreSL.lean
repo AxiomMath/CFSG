@@ -8,20 +8,12 @@ public import CFSG.LocalAnalysis.StandardType.GGLieCoreA3DictPhi
 public import CFSG.HardMathSupport.Timmesfeld.LangTorus.FrobeniusOnRoots
 public import Certificates.Certificate1952
 public import Certificates.Certificate2264
-public import Certificates.Certificate2267
 public import Certificates.Certificate3951
 public import Certificates.Certificate8033
-public import Certificates.Certificate8064
 public import Certificates.Certificate13659
 public import Certificates.Certificate13660
 public import Certificates.Certificate13604
-public import Certificates.Certificate13605
 public import Certificates.Certificate13691
-public import Certificates.Certificate13720
-public import Certificates.Certificate13721
-public import Certificates.Certificate13722
-public import Certificates.Certificate13723
-public import Certificates.Certificate13724
 
 import CFSG.LocalAnalysis.StandardType.GGA6GlueTransport
 
@@ -102,12 +94,12 @@ theorem a6core_toral_SL
           Set (ModGL (langTag t) GGL)) := by
     rw [Subgroup.map_inf (⁅ggFixGp t f, ggFixGp t f⁆)
       (Subgroup.centralizer (A : Set (ModGL (langTag t) GGL))) c (MulAut.conj g⁻¹).injective]
-    rw [hΓmap, a6glue_map_centralizer (MulAut.conj g⁻¹) A, hmap]
+    rw [hΓmap, map_centralizer_mulAut (MulAut.conj g⁻¹) A, hmap]
   have hK' : IsComponentOf (K.map c)
       (D.Γ ⊓ Subgroup.centralizer
         (Subgroup.closure {rootDiagUnit (langTag t) a₁, rootDiagUnit (langTag t) a₂} :
           Set (ModGL (langTag t) GGL))) := by
-    have h := a6glue_isComponentOf_map_mulEquiv (MulAut.conj g⁻¹) hK
+    have h := SporadicShape.gk1_isComponentOf_map_mulEquiv (MulAut.conj g⁻¹) hK
     rwa [hXmap] at h
   let a : Fin 2 → Fin (langTag t).rank → GGLˣ := ![a₁, a₂]
   have hTa : ∀ u : Fin 2, rootDiagUnit (langTag t) (a u) ∈ S.D.torus := by
@@ -122,8 +114,8 @@ theorem a6core_toral_SL
   have hpa : ∀ u : Fin 2, ∀ j, a u j ^ p = 1 := by
     intro u j
     fin_cases u
-    · exact pow_eq_one_of_rootDiagUnit_pow hd1p j
-    · exact pow_eq_one_of_rootDiagUnit_pow hd2p j
+    · exact LangSeven.langSeven2_forall_pow_eq_one_of_rootDiagUnit hd1p j
+    · exact LangSeven.langSeven2_forall_pow_eq_one_of_rootDiagUnit hd2p j
   have hrange : Set.range (fun u : Fin 2 => rootDiagUnit (langTag t) (a u)) =
       {rootDiagUnit (langTag t) a₁, rootDiagUnit (langTag t) a₂} := by
     ext z

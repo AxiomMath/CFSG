@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch11SecOE7A
 public import CFSG.Quasithin.Vol2.Ch11SecE3LieTau
 public import CFSG.Quasithin.Background.E3ClosedTwo
 public import CFSG.GroupTheory.ABGLocalTools.Constraint
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -23,20 +24,6 @@ theorem le_conjSub_inv {g : G} {A T : Subgroup G} (h : A1b.conjSub g A ≤ T) :
   have h1 := A1b.conjSub_mono g⁻¹ h
   rwa [← A1b.conjSub_mul, inv_mul_cancel, A1b.conjSub_one] at h1
 
-theorem le_normalizer_map_subtype {K : Subgroup G} {N : Subgroup ↥K} (hN : N.Normal) :
-    K ≤ Subgroup.normalizer ((N.map K.subtype : Subgroup G) : Set G) := by
-  have h : (N.map K.subtype).subgroupOf K = N :=
-    Subgroup.comap_map_eq_self_of_injective K.subtype_injective N
-  refine (Subgroup.normal_subgroupOf_iff_le_normalizer (Subgroup.map_subtype_le N)).mp ?_
-  rw [h]
-  exact hN
-
-theorem le_normalizer_inf {K L : Subgroup G} [L.Normal] :
-    K ≤ Subgroup.normalizer ((K ⊓ L : Subgroup G) : Set G) :=
-  (le_inf Subgroup.le_normalizer (by
-    rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance]
-    exact le_top)).trans Subgroup.inf_normalizer_le_normalizer_inf
-
 variable [Finite G]
 
 theorem subgroupOf_le_pCore {K L N : Subgroup G} [L.Normal] (hNR : N ≤ K ⊓ L)
@@ -46,7 +33,7 @@ theorem subgroupOf_le_pCore {K L N : Subgroup G} [L.Normal] (hNR : N ≤ K ⊓ L
   have hNP : N ≤ pCoreOf 2 (K ⊓ L) := CFSG.LieType.BorelTits.le_pCoreOf 2 hNR hNn hN2
   have hPK : pCoreOf 2 (K ⊓ L) ≤ K := (CFSG.LieType.BorelTits.pCoreOf_le 2 _).trans inf_le_left
   have hKP : K ≤ Subgroup.normalizer ((pCoreOf 2 (K ⊓ L) : Subgroup G) : Set G) :=
-    le_normalizer_inf.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _)
+    LocalAnalysis.RankThreeTheoremC.TenThirteen.self_le_normalizer_inf_normal.trans (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _)
   have hPn : ((pCoreOf 2 (K ⊓ L)).subgroupOf K).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer hPK).mpr hKP
   have hP2 : IsPGroup 2 ↥((pCoreOf 2 (K ⊓ L)).subgroupOf K) :=
@@ -74,7 +61,7 @@ theorem solvableRadical_inf_normal {K L : Subgroup G} [L.Normal] :
     inf_le_inf_right L (Subgroup.map_subtype_le _)
   refine ⟨(Subgroup.normal_subgroupOf_iff_le_normalizer hle).mpr ?_, ?_⟩
   · refine (le_inf ?_ ?_).trans Subgroup.inf_normalizer_le_normalizer_inf
-    · exact inf_le_left.trans (le_normalizer_map_subtype inferInstance)
+    · exact inf_le_left.trans (le_normalizer_map_subtype_of_normal inferInstance)
     · rw [Subgroup.normalizer_eq_top_iff.mpr inferInstance]
       exact le_top
   · have : Group.IsSolvable ↥(CFSG.solvableRadical ↥K) :=
@@ -115,7 +102,7 @@ theorem le_nParam_of_overgroups {n : ℕ} {T L A : Subgroup G} [L.Normal] (hn : 
       exact hAO
     have hbarR : E1.barRad ↥K' (A.subgroupOf K') = ⊥ := by
       rw [E1.barRad, Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk']
-      exact hAO.trans E3.pCore_two_le_solvableRadical
+      exact hAO.trans Timmesfeld.Bridge.pCore_le_solvableRadical
     rcases hrank with ⟨⟨p, -, -, -, -, -, h2⟩, -⟩ | ⟨hE2, -⟩
     · rw [hbar2, Subgroup.card_bot] at h2
       exact absurd h2 (by norm_num)

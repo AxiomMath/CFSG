@@ -71,6 +71,8 @@ import CFSG.LocalAnalysis.GLTheoremB.Lemma911Proof
 import CFSG.Milestones.CL_LIT_Gorenstein_Walter_L_balance
 import CFSG.RankThree.PartTwo.Sec4.T444.Item434SmallTwoIVDefs
 import Certificates.Data.U62Rank.Check
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Timmesfeld.Orders.ClassicalLinear
 
 public section
 
@@ -163,7 +165,7 @@ theorem SG.conclB_rPlus_two (K : Type) [Field K] [Finite K] (hK : Nat.card K = 2
         (∃ a b : A, a * b ≠ b * a) ∧ 3 ∣ Nat.card A := by
   intro X hX _ d hdX hd1 J hJ hcat
   exfalso
-  obtain ⟨φ⟩ := CatB.exists_ringEquiv_zmod_two hK
+  obtain ⟨φ⟩ := exists_ringEquiv_zmod_two hK
   obtain ⟨e⟩ : Nonempty (OrthRest.RPlus K 4 ≃* ↥CFSG.AGLEmbedding.Om8) :=
     ⟨CatB.statedProjEquivZMod2 φ (CatB.glCongr_statedOmega_plus φ 4)⟩
   have hs3 : (MulAut.conj (e d)) ^ 3 = 1 := by
@@ -179,7 +181,7 @@ theorem SG.conclB_rPlus_two (K : Type) [Field K] [Finite K] (hK : Nat.card K = 2
   have hJ' : IsComponentOf (J.map (e : OrthRest.RPlus K 4 →* ↥CFSG.AGLEmbedding.Om8))
       (Subgroup.centralizer ({e d} : Set ↥CFSG.AGLEmbedding.Om8)) := by
     have h := HSubT.isComponentOf_map_mulEquiv hJ e
-    rwa [HSubT.map_centralizer_singleton e d] at h
+    rwa [t1428_map_centralizer e d] at h
   have hU := HSubT.omega_comp_om8 HSubT.guBlockFacts_holds
     (HSubT.omegaCentDecomp_of_gaps HSubT.center_aglOm8_eq_bot HSubT.omegaUnitaryInOm8_holds
       HSubT.omegaOrthRank2Solvable_holds HSubT.omegaOrthRank1U4_holds) (e d) hs3 hs1 hJ'

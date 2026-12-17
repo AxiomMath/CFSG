@@ -1,9 +1,11 @@
 module
 
 public import CFSG.Sporadic.HS.Simple
-public import CFSG.Sporadic.Co3.Certificate
 public import CFSG.Blueprint.NativeSporadic
 import all CFSG.Blueprint.NativeSporadic
+import Certificates.Kernel.VecCert.Co3Final
+public import Certificates.Data.CFSGNative.Co3.Data
+public meta import Certificates.Data.CFSGNative.Co3.Data
 
 public section
 
@@ -12,7 +14,7 @@ namespace CFSG.Sporadic.Co3
 open CFSG.Blueprint CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native
 
 theorem co3Facts :
-    Facts Native.co3Data 3 := facts_of_vecCert _ co3_certificate
+    Facts Native.co3Data 3 := facts_of_vecCert _ CertificateChecks.KernelVec.Co3.vecCert_co3
 
 theorem isSimpleGroup_Co3 : IsSimpleGroup NativeSporadic.Co3 :=
   isSimpleGroup_seedUnits co3Facts (by decide) (by decide) (k := 4) rfl (by decide)

@@ -3,6 +3,8 @@ module
 public import CFSG.LieType.SemisimpleCentralizers.HeldLangU64
 public import CFSG.Adapters.StatedSLPerfect
 public import CFSG.Models.PGLSimple
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -12,19 +14,6 @@ open CFSG.Open CFSG.Assembly CFSG.LieType.SemisimpleCentralizers.HeldLang
 open scoped commutatorElement
 
 variable {K : Type} [Field K]
-
-theorem hom_eq_one_of_perfect {G A : Type*} [Group G] [Group.IsPerfect G] [CommGroup A]
-    (φ : G →* A) (g : G) : φ g = 1 := by
-  have hcomm : commutator G ≤ φ.ker := by
-    rw [commutator_def, Subgroup.commutator_le]
-    intro a _ b _
-    rw [MonoidHom.mem_ker, map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact mul_comm _ _
-  have htop : commutator G = ⊤ := Group.isPerfect_def.1 inferInstance
-  have hg : g ∈ commutator G := by
-    rw [htop]
-    exact Subgroup.mem_top g
-  exact MonoidHom.mem_ker.1 (hcomm hg)
 
 @[expose] noncomputable def quotientCongrSubgroup {G : Type*} [Group G] {H H' : Subgroup G} (hH : H = H')
     {Z Z' : Subgroup G} [Z.Normal] [Z'.Normal] (hZ : Z = Z') :
@@ -123,7 +112,7 @@ theorem exists_scalar_of_conj_mod_scalar {d : ℕ} (hd : 3 ≤ d) (N : GL (Fin d
     exact Group.IsPerfect.ofSurjective (f := (MulEquiv.subgroupCongr hS).symm.toMonoidHom)
       (MulEquiv.subgroupCongr hS).symm.surjective
   refine exists_scalar_of_commute_slGL N (fun x hx => ?_)
-  have h1 : ψ x = 1 := hom_eq_one_of_perfect Φ ⟨x, hx⟩
+  have h1 : ψ x = 1 := RankThree.PartTwo.Sec19.SimsC198.U48Comp.perfect_hom_eq_one Φ ⟨x, hx⟩
   have h2 := hψ x hx
   rw [h1, map_one, one_mul] at h2
   exact h2

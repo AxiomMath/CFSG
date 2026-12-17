@@ -45,7 +45,7 @@ theorem pre_spec5 {G0 G1 : Nat} (h : bAnd(preChk G0 G1,
       Nat.beq (pcomp 1782 11 (mask 11) G0 G0) G1 = false ∧
       Nat.beq (pcomp 1782 11 (mask 11) G0 G0) (pinvS 1782 11 (mask 11) G0) = false ∧
       Nat.beq (pcomp 1782 11 (mask 11) G0 G0) (pinvS 1782 11 (mask 11) G1) = false) := by
-  simp only [CFSG.KS.EnumBase.strictB_eq, bAnd_eq, Bool.and_eq_true, nB_eq, Bool.not_eq_true'] at h
+  simp only [CFSG.KC.C690.gcSB, CFSG.KC.C690.gcBA, Bool.and_eq_true, nB_eq, Bool.not_eq_true'] at h
   exact h
 
 theorem cE0 : enumOK 1782 (suzFiveCArrs 0) suzFiveKeys (suzFiveCCert 0) = true ∧
@@ -75,7 +75,7 @@ theorem hc0 : suzFiveCArrs 0 = #[unpack 1782 11 (SFvT.F 6), unpack 1782 11 (SFvT
 theorem dA0 : (suzFiveDArrs 0).size = 2 ∧
     ∀ l < 2, (suzFiveDArrs 0)[l]! = unpack 1782 11 (SFD0.G l) := by
   have g := gD0
-  rw [bAnd_eq, Bool.and_eq_true] at g
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at g
   have e : suzFiveDerivedPairs[0]! = #[(1, 1), (1, 3)] := rfl
   refine ⟨by unfold suzFiveDArrs; rw [Array.size_map, e]; rfl, fun l hl => ?_⟩
   unfold suzFiveDArrs
@@ -89,11 +89,11 @@ theorem dA0 : (suzFiveDArrs 0).size = 2 ∧
     rw [hc0, lit2_get.2, bf0.2.2.1, commU (fv_PP (by norm_num)) (fv_PP (by norm_num)).inv,
       Nat.eq_of_beq_eq_true g.2]
 
-theorem dP0 : ∀ l < 2, PP 1782 11 (SFD0.G l) := fun l hl => PP_of_permOK szk (allN_spec pD0 l hl)
+theorem dP0 : ∀ l < 2, PP 1782 11 (SFD0.G l) := fun l hl => PP_of_permOK KernelLC.CF23Suz.szOK1782 (allN_spec pD0 l hl)
 
 theorem dM0 : ∀ l < 2, pm (SFD0.G l) ∈ Subgroup.closure (permsA 1782 (suzFiveCArrs 0)) := by
   have g := gD0
-  rw [bAnd_eq, Bool.and_eq_true] at g
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at g
   have m0 : pm (SFvT.F 6) ∈ Subgroup.closure (permsA 1782 (suzFiveCArrs 0)) :=
     pm_cGen (i := 0) (k := 0) (by norm_num) (by norm_num)
   have m1 : pm (SFvT.F 7) ∈ Subgroup.closure (permsA 1782 (suzFiveCArrs 0)) :=
@@ -123,7 +123,7 @@ theorem dOK0 : suzFiveDCheck (suzFiveCArrs 0) (suzFiveCCert 0) (suzFiveDArrs 0) 
 
 theorem prOK0 : suzFivePairsCheck 0 = true := by
   have p := pairs0
-  rw [bAnd_eq, Bool.and_eq_true] at p
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at p
   have e : suzFiveDerivedPairs[0]! = #[(1, 1), (1, 3)] := rfl
   refine pairs_of (by norm_num) cE0 fun l hl => ?_
   rw [e] at hl
@@ -168,7 +168,7 @@ theorem hc1 : suzFiveCArrs 1 = #[unpack 1782 11 (SFvT.F 8), unpack 1782 11 (SFvT
 theorem dA1 : (suzFiveDArrs 1).size = 2 ∧
     ∀ l < 2, (suzFiveDArrs 1)[l]! = unpack 1782 11 (SFD1.G l) := by
   have g := gD1
-  rw [bAnd_eq, Bool.and_eq_true] at g
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at g
   have e : suzFiveDerivedPairs[1]! = #[(1, 1), (1, 3)] := rfl
   refine ⟨by unfold suzFiveDArrs; rw [Array.size_map, e]; rfl, fun l hl => ?_⟩
   unfold suzFiveDArrs
@@ -182,11 +182,11 @@ theorem dA1 : (suzFiveDArrs 1).size = 2 ∧
     rw [hc1, lit2_get.2, bf1.2.2.1, commU (fv_PP (by norm_num)) (fv_PP (by norm_num)).inv,
       Nat.eq_of_beq_eq_true g.2]
 
-theorem dP1 : ∀ l < 2, PP 1782 11 (SFD1.G l) := fun l hl => PP_of_permOK szk (allN_spec pD1 l hl)
+theorem dP1 : ∀ l < 2, PP 1782 11 (SFD1.G l) := fun l hl => PP_of_permOK KernelLC.CF23Suz.szOK1782 (allN_spec pD1 l hl)
 
 theorem dM1 : ∀ l < 2, pm (SFD1.G l) ∈ Subgroup.closure (permsA 1782 (suzFiveCArrs 1)) := by
   have g := gD1
-  rw [bAnd_eq, Bool.and_eq_true] at g
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at g
   have m0 : pm (SFvT.F 8) ∈ Subgroup.closure (permsA 1782 (suzFiveCArrs 1)) :=
     pm_cGen (i := 1) (k := 0) (by norm_num) (by norm_num)
   have m1 : pm (SFvT.F 9) ∈ Subgroup.closure (permsA 1782 (suzFiveCArrs 1)) :=
@@ -216,7 +216,7 @@ theorem dOK1 : suzFiveDCheck (suzFiveCArrs 1) (suzFiveCCert 1) (suzFiveDArrs 1) 
 
 theorem prOK1 : suzFivePairsCheck 1 = true := by
   have p := pairs1
-  rw [bAnd_eq, Bool.and_eq_true] at p
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at p
   have e : suzFiveDerivedPairs[1]! = #[(1, 1), (1, 3)] := rfl
   refine pairs_of (by norm_num) cE1 fun l hl => ?_
   rw [e] at hl
@@ -261,7 +261,7 @@ theorem hc2 : suzFiveCArrs 2 = #[unpack 1782 11 (SFvT.F 10), unpack 1782 11 (SFv
 theorem dA2 : (suzFiveDArrs 2).size = 2 ∧
     ∀ l < 2, (suzFiveDArrs 2)[l]! = unpack 1782 11 (SFD2.G l) := by
   have g := gD2
-  rw [bAnd_eq, Bool.and_eq_true] at g
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at g
   have e : suzFiveDerivedPairs[2]! = #[(1, 1), (1, 3)] := rfl
   refine ⟨by unfold suzFiveDArrs; rw [Array.size_map, e]; rfl, fun l hl => ?_⟩
   unfold suzFiveDArrs
@@ -275,11 +275,11 @@ theorem dA2 : (suzFiveDArrs 2).size = 2 ∧
     rw [hc2, lit2_get.2, bf2.2.2.1, commU (fv_PP (by norm_num)) (fv_PP (by norm_num)).inv,
       Nat.eq_of_beq_eq_true g.2]
 
-theorem dP2 : ∀ l < 2, PP 1782 11 (SFD2.G l) := fun l hl => PP_of_permOK szk (allN_spec pD2 l hl)
+theorem dP2 : ∀ l < 2, PP 1782 11 (SFD2.G l) := fun l hl => PP_of_permOK KernelLC.CF23Suz.szOK1782 (allN_spec pD2 l hl)
 
 theorem dM2 : ∀ l < 2, pm (SFD2.G l) ∈ Subgroup.closure (permsA 1782 (suzFiveCArrs 2)) := by
   have g := gD2
-  rw [bAnd_eq, Bool.and_eq_true] at g
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at g
   have m0 : pm (SFvT.F 10) ∈ Subgroup.closure (permsA 1782 (suzFiveCArrs 2)) :=
     pm_cGen (i := 2) (k := 0) (by norm_num) (by norm_num)
   have m1 : pm (SFvT.F 11) ∈ Subgroup.closure (permsA 1782 (suzFiveCArrs 2)) :=
@@ -309,7 +309,7 @@ theorem dOK2 : suzFiveDCheck (suzFiveCArrs 2) (suzFiveCCert 2) (suzFiveDArrs 2) 
 
 theorem prOK2 : suzFivePairsCheck 2 = true := by
   have p := pairs2
-  rw [bAnd_eq, Bool.and_eq_true] at p
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at p
   have e : suzFiveDerivedPairs[2]! = #[(1, 1), (1, 3)] := rfl
   refine pairs_of (by norm_num) cE2 fun l hl => ?_
   rw [e] at hl
@@ -354,7 +354,7 @@ theorem hc4 : suzFiveCArrs 4 = #[unpack 1782 11 (SFvT.F 14), unpack 1782 11 (SFv
 theorem dA4 : (suzFiveDArrs 4).size = 2 ∧
     ∀ l < 2, (suzFiveDArrs 4)[l]! = unpack 1782 11 (SFD4.G l) := by
   have g := gD4
-  rw [bAnd_eq, Bool.and_eq_true] at g
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at g
   have e : suzFiveDerivedPairs[4]! = #[(1, 1), (1, 3)] := rfl
   refine ⟨by unfold suzFiveDArrs; rw [Array.size_map, e]; rfl, fun l hl => ?_⟩
   unfold suzFiveDArrs
@@ -368,11 +368,11 @@ theorem dA4 : (suzFiveDArrs 4).size = 2 ∧
     rw [hc4, lit2_get.2, bf4.2.2.1, commU (fv_PP (by norm_num)) (fv_PP (by norm_num)).inv,
       Nat.eq_of_beq_eq_true g.2]
 
-theorem dP4 : ∀ l < 2, PP 1782 11 (SFD4.G l) := fun l hl => PP_of_permOK szk (allN_spec pD4 l hl)
+theorem dP4 : ∀ l < 2, PP 1782 11 (SFD4.G l) := fun l hl => PP_of_permOK KernelLC.CF23Suz.szOK1782 (allN_spec pD4 l hl)
 
 theorem dM4 : ∀ l < 2, pm (SFD4.G l) ∈ Subgroup.closure (permsA 1782 (suzFiveCArrs 4)) := by
   have g := gD4
-  rw [bAnd_eq, Bool.and_eq_true] at g
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at g
   have m0 : pm (SFvT.F 14) ∈ Subgroup.closure (permsA 1782 (suzFiveCArrs 4)) :=
     pm_cGen (i := 4) (k := 0) (by norm_num) (by norm_num)
   have m1 : pm (SFvT.F 15) ∈ Subgroup.closure (permsA 1782 (suzFiveCArrs 4)) :=
@@ -402,7 +402,7 @@ theorem dOK4 : suzFiveDCheck (suzFiveCArrs 4) (suzFiveCCert 4) (suzFiveDArrs 4) 
 
 theorem prOK4 : suzFivePairsCheck 4 = true := by
   have p := pairs4
-  rw [bAnd_eq, Bool.and_eq_true] at p
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at p
   have e : suzFiveDerivedPairs[4]! = #[(1, 1), (1, 3)] := rfl
   refine pairs_of (by norm_num) cE4 fun l hl => ?_
   rw [e] at hl
@@ -448,7 +448,7 @@ theorem hc5 : suzFiveCArrs 5 = #[unpack 1782 11 (SFvT.F 16), unpack 1782 11 (SFv
 theorem dA5 : (suzFiveDArrs 5).size = 2 ∧
     ∀ l < 2, (suzFiveDArrs 5)[l]! = unpack 1782 11 (SFD5.G l) := by
   have g := gD5
-  rw [bAnd_eq, Bool.and_eq_true] at g
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at g
   have e : suzFiveDerivedPairs[5]! = #[(1, 1), (1, 3)] := rfl
   refine ⟨by unfold suzFiveDArrs; rw [Array.size_map, e]; rfl, fun l hl => ?_⟩
   unfold suzFiveDArrs
@@ -462,11 +462,11 @@ theorem dA5 : (suzFiveDArrs 5).size = 2 ∧
     rw [hc5, lit2_get.2, bf5.2.2.1, commU (fv_PP (by norm_num)) (fv_PP (by norm_num)).inv,
       Nat.eq_of_beq_eq_true g.2]
 
-theorem dP5 : ∀ l < 2, PP 1782 11 (SFD5.G l) := fun l hl => PP_of_permOK szk (allN_spec pD5 l hl)
+theorem dP5 : ∀ l < 2, PP 1782 11 (SFD5.G l) := fun l hl => PP_of_permOK KernelLC.CF23Suz.szOK1782 (allN_spec pD5 l hl)
 
 theorem dM5 : ∀ l < 2, pm (SFD5.G l) ∈ Subgroup.closure (permsA 1782 (suzFiveCArrs 5)) := by
   have g := gD5
-  rw [bAnd_eq, Bool.and_eq_true] at g
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at g
   have m0 : pm (SFvT.F 16) ∈ Subgroup.closure (permsA 1782 (suzFiveCArrs 5)) :=
     pm_cGen (i := 5) (k := 0) (by norm_num) (by norm_num)
   have m1 : pm (SFvT.F 17) ∈ Subgroup.closure (permsA 1782 (suzFiveCArrs 5)) :=
@@ -496,7 +496,7 @@ theorem dOK5 : suzFiveDCheck (suzFiveCArrs 5) (suzFiveCCert 5) (suzFiveDArrs 5) 
 
 theorem prOK5 : suzFivePairsCheck 5 = true := by
   have p := pairs5
-  rw [bAnd_eq, Bool.and_eq_true] at p
+  rw [CFSG.KC.C690.gcBA, Bool.and_eq_true] at p
   have e : suzFiveDerivedPairs[5]! = #[(1, 1), (1, 3)] := rfl
   refine pairs_of (by norm_num) cE5 fun l hl => ?_
   rw [e] at hl
@@ -547,7 +547,7 @@ theorem hc3 : suzFiveCArrs 3 = #[unpack 1782 11 (SFvT.F 12), unpack 1782 11 (SFv
 theorem dA3 : (suzFiveDArrs 3).size = 4 ∧
     ∀ l < 4, (suzFiveDArrs 3)[l]! = unpack 1782 11 (SFD3.G l) := by
   have g := gD3
-  simp only [bAnd_eq, Bool.and_eq_true] at g
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at g
   obtain ⟨g0, g1, g2, g3⟩ := g
   have p12 : PP 1782 11 (SFvT.F 12) := fv_PP (by norm_num)
   have p13 : PP 1782 11 (SFvT.F 13) := fv_PP (by norm_num)
@@ -566,11 +566,11 @@ theorem dA3 : (suzFiveDArrs 3).size = 4 ∧
   · change commutatorA 1782 (suzFiveCArrs 3)[1]! (suzFiveBfs 3)[5]! = _
     rw [hc3, lit2_get.2, bf3', commU p13 (p12.mul p12), Nat.eq_of_beq_eq_true g3]
 
-theorem dP3 : ∀ l < 4, PP 1782 11 (SFD3.G l) := fun l hl => PP_of_permOK szk (allN_spec pD3 l hl)
+theorem dP3 : ∀ l < 4, PP 1782 11 (SFD3.G l) := fun l hl => PP_of_permOK KernelLC.CF23Suz.szOK1782 (allN_spec pD3 l hl)
 
 theorem dM3 : ∀ l < 4, pm (SFD3.G l) ∈ Subgroup.closure (permsA 1782 (suzFiveCArrs 3)) := by
   have g := gD3
-  simp only [bAnd_eq, Bool.and_eq_true] at g
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at g
   obtain ⟨g0, g1, g2, g3⟩ := g
   have m0 : pm (SFvT.F 12) ∈ Subgroup.closure (permsA 1782 (suzFiveCArrs 3)) :=
     pm_cGen (i := 3) (k := 0) (by norm_num) (by norm_num)
@@ -608,7 +608,7 @@ theorem dOK3 : suzFiveDCheck (suzFiveCArrs 3) (suzFiveCCert 3) (suzFiveDArrs 3) 
 
 theorem prOK3 : suzFivePairsCheck 3 = true := by
   have p := pairs3
-  simp only [bAnd_eq, Bool.and_eq_true] at p
+  simp only [CFSG.KC.C690.gcBA, Bool.and_eq_true] at p
   obtain ⟨q0, q1, q2, q3⟩ := p
   have p12 : PP 1782 11 (SFvT.F 12) := fv_PP (by norm_num)
   have p13 : PP 1782 11 (SFvT.F 13) := fv_PP (by norm_num)

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.CentralLiftU.UnitaryLift
 public import CFSG.RankThree.CentralLiftU.CoxeterC
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherReducedWord
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
 
 public section
 
@@ -319,22 +320,12 @@ theorem qmk_congr {x y : R} (hx : x ∈ N) (hy : y ∈ N) (hxy : x = y) :
   subst hxy
   rfl
 
-theorem qmk_eq_iff {x y : R} (hx : x ∈ N) (hy : y ∈ N) :
-    (QuotientGroup.mk ⟨x, hx⟩ : N ⧸ H.subgroupOf N) = QuotientGroup.mk ⟨y, hy⟩ ↔
-      x⁻¹ * y ∈ H := by
-  rw [QuotientGroup.eq, Subgroup.mem_subgroupOf]
-  rfl
-
 variable [(H.subgroupOf N).Normal]
 
 theorem qmk_mul {x y : R} (hx : x ∈ N) (hy : y ∈ N) :
     (QuotientGroup.mk ⟨x, hx⟩ : N ⧸ H.subgroupOf N) * QuotientGroup.mk ⟨y, hy⟩ =
       QuotientGroup.mk ⟨x * y, mul_mem hx hy⟩ :=
   rfl
-
-theorem qmk_eq_one_iff {x : R} (hx : x ∈ N) :
-    (QuotientGroup.mk ⟨x, hx⟩ : N ⧸ H.subgroupOf N) = 1 ↔ x ∈ H := by
-  rw [QuotientGroup.eq_one_iff, Subgroup.mem_subgroupOf]
 
 end Kernel
 
@@ -414,7 +405,7 @@ theorem ker_weylHomU_le :
       induction hx using Subgroup.closure_induction with
       | mem x hx =>
         rcases hx with hx | ⟨i, rfl⟩
-        · have h1 := (qmk_eq_one_iff (N := N) (H := H)
+        · have h1 := (qmk_eq_one_iff (Y := N) (U := H)
             (Subgroup.subset_closure (Or.inl hx) : x ∈ N)).2 hx
           exact (congrArg (fun z => z ∈ Subgroup.closure (Set.range q)) h1).mpr (one_mem _)
         · exact Subgroup.subset_closure ⟨i, rfl⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.St84.Sec6MQ
 public import CFSG.Quasithin.Recognition.St84.Sec6QQuot
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -70,7 +71,7 @@ private theorem QT_inf_Z_one (hGT : Even (Nat.card X.GT)) (hs : IsSingularity Γ
   have hRQT : R ≤ X.QT := by rw [hRdef]; exact inf_le_left
   obtain ⟨t, htM1, ht02, -, -⟩ := Setup.IsSK.exists_t X hSK
   have hK_le : X.K ≤ Subgroup.normalizer (R : Set G) :=
-    fun k hk => CFSG.Quasithin.F7.mem_normalizer_inf (X.K_le_normalizer_QT hk)
+    fun k hk => ABGLocalTools.mem_normalizer_inf (X.K_le_normalizer_QT hk)
       (mem_normalizer_iff_conjSub.mpr (X.Z_normal 1 k (X.K_le_Gi 1 hk)))
   have hLst_le : X.Lst X.QT 0 ≤ Subgroup.normalizer (R : Set G) := by
     have hcomm := X.commutator_QT_Lst_eq_bot hGT hs hodd h5 hX
@@ -88,7 +89,7 @@ private theorem QT_inf_Z_one (hGT : Even (Nat.card X.GT)) (hs : IsSingularity Γ
     intro x hx
     exact ⟨hM0_le hx, X.normGi_le_Gi X.QT 0 hx⟩
   have htR1 : t ∈ X.normGi R 1 :=
-    ⟨CFSG.Quasithin.F7.mem_normalizer_inf (X.normGi_le_normalizer X.QT 1 htM1.1)
+    ⟨ABGLocalTools.mem_normalizer_inf (X.normGi_le_normalizer X.QT 1 htM1.1)
       (mem_normalizer_iff_conjSub.mpr (X.Z_normal 1 t (X.normGi_le_Gi X.QT 1 htM1.1))),
       X.normGi_le_Gi X.QT 1 htM1.1⟩
   have hSKR : X.IsSK R := isSK_of_le_QT X hSK hbot hRQT hK_le hnorm htM1.1 htR1 ht02
@@ -141,7 +142,7 @@ private theorem QT_inf_Z_zero (hGT : Even (Nat.card X.GT)) (hs : IsSingularity �
       exact ((X.Z_le_center 0) (hRZ hr)).2
   have hRcL : R ≤ centerOf (X.L 0) :=
     le_inf ((hRQT.trans (X.QT_le_Q 0)).trans
-      (CFSG.Quasithin.le_oTwoPrime_of_isPGroup (pCoreOf_isPGroup' (X.Gi 0))
+      (CFSG.Quasithin.le_oTwoPrime_of_isPGroup (ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi 0))
         (CFSG.LieType.BorelTits.pCoreOf_le 2 (X.Gi 0)))) hcent
   have hRS : R ≤ X.S := (hRQT.trans (X.QT_le_Q 0)).trans (by
     rw [← X.edgeSylow_zero]; exact X.Q_le_edgeSylow_left 0)
@@ -185,12 +186,12 @@ theorem not_Z_le_GT (hc : CharTwoStab (V := V) (G := G)) (hGT : Even (Nat.card X
         Subgroup.normalizer ((X.GT ⊓ X.Q i : Subgroup G) : Set G) := by
       intro g hg
       refine mem_normalizer_iff_conjSub.mpr ?_
-      rw [conjSub_inf, conjSub_eq_of_mem (H := X.GT) hg]
+      rw [conjSub_inf, F7.conjSub_eq_of_mem (H := X.GT) hg]
       rw [show conjSub g (X.Q i) = X.Q i from mem_normalizer_iff_conjSub.mp
         (CFSG.LieType.BorelTits.le_normalizer_pCoreOf (G := G) 2 (X.Gi i)
           (X.GT_le_Gi i hg))]
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left hGTnorm
-      ((pCoreOf_isPGroup' (X.Gi i)).to_le inf_le_right)
+      ((ASVolI.burnsideI23x_pCoreOf_isPGroup (X.Gi i)).to_le inf_le_right)
   have hZQ : X.Z i ≤ X.GT ⊓ X.Q i := le_inf hle (X.Z_le_Q i)
   have hbot : X.Z i = ⊥ := le_bot_iff.mp (by
     calc X.Z i ≤ X.QT ⊓ X.Z i := le_inf (hZQ.trans h2) le_rfl

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLit82T1F3L412B
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -11,16 +12,10 @@ open scoped MatrixGroups
 
 variable {K : Type} [Field K] {n : ℕ}
 
-theorem diagSL2_neg_one_eq_neg_one : diagSL2 (-1 : Kˣ) = (-1 : SL(2, K)) := by
-  apply Subtype.ext
-  rw [coe_diagSL2, Matrix.SpecialLinearGroup.coe_neg, Matrix.SpecialLinearGroup.coe_one]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp
-
 theorem longSL2_neg_one_eq_longTorus {V : Type} [AddCommGroup V] [Module K V]
     {Q : QuadraticForm K V} {m : ℕ} (F : HypFrame Q m) {i j : Fin m} (hij : i ≠ j)
     (s t : Bool) : F.longSL2 hij s t (-1) = F.longTorus hij s t (-1) := by
-  rw [HypFrame.longTorus_apply, diagSL2_neg_one_eq_neg_one]
+  rw [HypFrame.longTorus_apply, ClassicalInvolution.G2D4Models.Twin.diagSL2_neg_one_eq]
 
 theorem commute_longTorus_shortRoot {i j k : Fin n} (hij : i ≠ j) (hki : k ≠ i) (hkj : k ≠ j)
     (u : Bool) (c : K) :
@@ -61,7 +56,7 @@ theorem eq_one_of_forall_insert (hK : Nat.card K = 3) {i₀ i₁ : Fin n} (hij :
       (coe_ker_spinMatrix_quadOdd (two_ne_zero_of_card_three hK))
   have h3 : (3 : K) = 0 := by
     have : Fintype K := Fintype.ofFinite K
-    have h := FiniteField.cast_card_eq_zero K
+    have h := Nat.cast_card_eq_zero K
     rw [Fintype.card_eq_nat_card, hK] at h
     exact_mod_cast h
   have ht : (oddFrame n K).longSL2 hij true true (-1) =

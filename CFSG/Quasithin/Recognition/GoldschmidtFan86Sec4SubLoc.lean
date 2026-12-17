@@ -14,7 +14,7 @@ variable {V G : Type*} [Group G] [MulAction G V] {Γ : SimpleGraph V} (T : Track
 theorem Track.exists_moves_pred {a b : ℤ} (h : IsQuasiTArc T a b) :
     ∃ g ∈ T.subFixer a b, g • T.line.vert (a - 1) ≠ T.line.vert (a - 1) := by
   obtain ⟨-, hL, -, -⟩ := h
-  obtain ⟨g, hg, hg'⟩ := IsConcreteLE.not_le_iff_exists.1 hL
+  obtain ⟨g, hg, hg'⟩ := not_le_iff_exists_mem_notMem.1 hL
   refine ⟨g, hg, fun hfix => hg' ((T.mem_subFixer).2 fun i h1 h2 => ?_)⟩
   by_cases hi : i = a - 1
   · subst hi
@@ -24,7 +24,7 @@ theorem Track.exists_moves_pred {a b : ℤ} (h : IsQuasiTArc T a b) :
 theorem Track.exists_moves_succ {a b : ℤ} (h : IsQuasiTArc T a b) :
     ∃ g ∈ T.subFixer a b, g • T.line.vert (b + 1) ≠ T.line.vert (b + 1) := by
   obtain ⟨-, -, hR, -⟩ := h
-  obtain ⟨g, hg, hg'⟩ := IsConcreteLE.not_le_iff_exists.1 hR
+  obtain ⟨g, hg, hg'⟩ := not_le_iff_exists_mem_notMem.1 hR
   refine ⟨g, hg, fun hfix => hg' ((T.mem_subFixer).2 fun i h1 h2 => ?_)⟩
   by_cases hi : i = b + 1
   · subst hi

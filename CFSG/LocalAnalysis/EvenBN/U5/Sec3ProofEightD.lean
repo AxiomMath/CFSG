@@ -6,6 +6,10 @@ import CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialProductPerfect
 import CFSG.LocalAnalysis.EvenBN.U5.ModelThree
 import CFSG.LocalAnalysis.SeitzReduction.UnitaryPilotSetup
 import CFSG.LocalAnalysis.EvenBN.U5.Sec3EThree
+import CFSG.Mathlib.Algebra.Group.Commutator
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Open.StandardComponentRecognitionMilestoneDefs_2
 
 public noncomputable section
 
@@ -18,29 +22,6 @@ open scoped Pointwise commutatorElement
 section Generic
 
 variable {G : Type*} [Group G]
-
-theorem s38d_quasisimple_normal {Q : Type*} [Group Q] (hQ : CFSG.Open.IsQuasisimple Q)
-    {N : Subgroup Q} (hN : N.Normal) : N = ⊤ ∨ N ≤ center Q := by
-  obtain ⟨hp, hs⟩ := hQ
-  have := hN.map (QuotientGroup.mk' (center Q)) (QuotientGroup.mk'_surjective _)
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (N.map (QuotientGroup.mk' (center Q))) with
-    h | h
-  · right
-    rwa [Subgroup.map_eq_bot_iff, QuotientGroup.ker_mk'] at h
-  · left
-    have hsup : N ⊔ center Q = ⊤ := by
-      have := Subgroup.comap_map_eq (QuotientGroup.mk' (center Q)) N
-      rw [h, Subgroup.comap_top, QuotientGroup.ker_mk'] at this
-      exact this.symm
-    have hZ : ⁅center Q, center Q⁆ = ⊥ :=
-      Subgroup.commutator_eq_bot_iff_le_centralizer.mpr (Subgroup.center_le_centralizer _)
-    have hmap : (⊤ : Subgroup Q).map (QuotientGroup.mk' N) =
-        (center Q).map (QuotientGroup.mk' N) := by
-      rw [← hsup, Subgroup.map_sup, QuotientGroup.map_mk'_self, bot_sup_eq]
-    have hcomm : commutator Q ≤ N := by
-      rw [_root_.commutator_def, ← QuotientGroup.ker_mk' N, ← Subgroup.map_eq_bot_iff,
-        Subgroup.map_commutator, hmap, ← Subgroup.map_commutator, hZ, Subgroup.map_bot]
-    exact eq_top_iff.mpr (hp ▸ hcomm)
 
 theorem s38d_exists_perfect_sup [Finite G] {Y N N₀ : Subgroup G} (hNY : N ≤ Y)
     (hYN : Y ≤ normalizer (N : Set G)) (hY : ⁅Y, Y⁆ ⊔ N = Y) (hN₀Y : N₀ ≤ Y)
@@ -97,91 +78,6 @@ theorem s38d_exists_perfect_sup [Finite G] {Y N N₀ : Subgroup G} (hNY : N ≤ 
     by_contra hne
     exact hmin ⁅X, X⁆ ⟨hN₀le, hXXle.trans hXY, hsup⟩ (lt_of_le_of_ne hXXle hne)
   exact ⟨X, hXY, hN₀X, hEq, hXN⟩
-
-theorem s38d_map_conj_eq {H : Subgroup G} {g : G} (hg : g ∈ normalizer (H : Set G)) :
-    H.map (MulAut.conj g).toMonoidHom = H := by
-  apply le_antisymm
-  · rintro _ ⟨x, hx, rfl⟩
-    exact (mem_normalizer_iff.1 hg x).1 hx
-  · intro x hx
-    refine ⟨g⁻¹ * x * g, ?_, by simp [MulAut.conj_apply]; group⟩
-    have := (mem_normalizer_iff.1 (inv_mem hg) x).1 hx
-    simpa using this
-
-theorem s38d_conj_mem_commutator {H : Subgroup G} {g : G} (hg : g ∈ normalizer (H : Set G))
-    {c : G} (hc : c ∈ ⁅H, H⁆) : g * c * g⁻¹ ∈ ⁅H, H⁆ := by
-  have h2 : (⁅H, H⁆).map (MulAut.conj g).toMonoidHom = ⁅H, H⁆ := by
-    rw [Subgroup.map_commutator, s38d_map_conj_eq hg]
-  have : g * c * g⁻¹ ∈ (⁅H, H⁆).map (MulAut.conj g).toMonoidHom := ⟨c, hc, rfl⟩
-  rwa [h2] at this
-
-theorem s38d_commutator_le_self (X : Subgroup G) : ⁅X, X⁆ ≤ X := by
-  rw [commutator_le]
-  intro a ha b hb
-  rw [commutatorElement_def]
-  exact mul_mem (mul_mem (mul_mem ha hb) (inv_mem ha)) (inv_mem hb)
-
-theorem s38d_perfect_subgroupOf {X H : Subgroup G} (hXH : X ≤ H) (hX : ⁅X, X⁆ = X) :
-    ⁅X.subgroupOf H, X.subgroupOf H⁆ = X.subgroupOf H := by
-  apply Subgroup.map_injective H.subtype_injective
-  rw [Subgroup.map_commutator, Subgroup.map_subgroupOf_eq_of_le hXH, hX]
-
-theorem s38d_commutator_mul_central {x₁ x₂ w₁ w₂ : G}
-    (h12 : w₁ * x₂ = x₂ * w₁) (h21 : w₂ * x₁ = x₁ * w₂) (hww : w₁ * w₂ = w₂ * w₁) :
-    ⁅x₁ * w₁, x₂ * w₂⁆ = ⁅x₁, x₂⁆ := by
-  have c12 : Commute w₁ x₂ := h12
-  have c21 : Commute w₂ x₁ := h21
-  have cww : Commute w₁ w₂ := hww
-  have c22 : Commute w₂ x₁⁻¹ := c21.inv_right
-  have c12' : Commute w₂ w₁⁻¹ := cww.symm.inv_right
-  simp only [commutatorElement_def, mul_inv_rev]
-  calc x₁ * w₁ * (x₂ * w₂) * (w₁⁻¹ * x₁⁻¹) * (w₂⁻¹ * x₂⁻¹)
-      = x₁ * (w₁ * x₂) * (w₂ * w₁⁻¹) * x₁⁻¹ * (w₂⁻¹ * x₂⁻¹) := by group
-    _ = x₁ * (x₂ * w₁) * (w₁⁻¹ * w₂) * x₁⁻¹ * (w₂⁻¹ * x₂⁻¹) := by rw [h12, c12'.eq]
-    _ = x₁ * x₂ * w₂ * x₁⁻¹ * (w₂⁻¹ * x₂⁻¹) := by group
-    _ = x₁ * x₂ * (w₂ * x₁⁻¹) * (w₂⁻¹ * x₂⁻¹) := by group
-    _ = x₁ * x₂ * (x₁⁻¹ * w₂) * (w₂⁻¹ * x₂⁻¹) := by rw [c22.eq]
-    _ = x₁ * x₂ * x₁⁻¹ * x₂⁻¹ := by group
-
-theorem s38d_normalClosure_perfect {Q : Type*} [Group Q] {N : Subgroup Q} (hN : ⁅N, N⁆ = N) :
-    ⁅normalClosure (N : Set Q), normalClosure (N : Set Q)⁆ = normalClosure (N : Set Q) := by
-  apply le_antisymm (s38d_commutator_le_self _)
-  have : (normalClosure (N : Set Q)).Normal := Subgroup.normalClosure_normal
-  have : ⁅normalClosure (N : Set Q), normalClosure (N : Set Q)⁆.Normal := inferInstance
-  refine normalClosure_le_normal fun x hx => ?_
-  have : x ∈ ⁅N, N⁆ := by rw [hN]; exact hx
-  exact commutator_mono subset_normalClosure subset_normalClosure this
-
-theorem s38d_commutator_sup_le {X N : Subgroup G} (hXN : X ≤ normalizer (N : Set G)) :
-    ⁅X ⊔ N, X ⊔ N⁆ ≤ ⁅X, X⁆ ⊔ N := by
-  have hprod : (↑(X ⊔ N) : Set G) = (X : Set G) * (N : Set G) :=
-    Subgroup.coe_mul_of_left_le_normalizer_right X N hXN
-  have hconj : ∀ y ∈ X ⊔ N, ∀ n ∈ N, y * n * y⁻¹ ∈ N := fun y hy n hn => by
-    have hy' : y ∈ (X : Set G) * (N : Set G) := by rw [← hprod]; exact hy
-    obtain ⟨x, hx, m, hm, rfl⟩ := hy'
-    have : x * m * n * (x * m)⁻¹ = x * (m * n * m⁻¹) * x⁻¹ := by group
-    rw [show x * m * n * (x * m)⁻¹ = x * (m * n * m⁻¹) * x⁻¹ by group]
-    exact (mem_normalizer_iff.1 (hXN hx) _).1 (mul_mem (mul_mem hm hn) (inv_mem hm))
-  rw [commutator_le]
-  intro a ha b hb
-  have ha' : a ∈ (X : Set G) * (N : Set G) := by rw [← hprod]; exact ha
-  have hb' : b ∈ (X : Set G) * (N : Set G) := by rw [← hprod]; exact hb
-  obtain ⟨x₁, hx₁, n₁, hn₁, rfl⟩ := ha'
-  obtain ⟨x₂, hx₂, n₂, hn₂, rfl⟩ := hb'
-  have hx₁Y : x₁ ∈ X ⊔ N := Subgroup.mem_sup_left hx₁
-  have hx₂Y : x₂ ∈ X ⊔ N := Subgroup.mem_sup_left hx₂
-  have hbY : x₂ * n₂ ∈ X ⊔ N := mul_mem hx₂Y (Subgroup.mem_sup_right hn₂)
-  have e : ⁅x₁ * n₁, x₂ * n₂⁆ = (x₁ * (n₁ * ((x₂ * n₂) * n₁⁻¹ * (x₂ * n₂)⁻¹)) * x₁⁻¹) *
-      ⁅x₁, x₂⁆ * (x₂ * (x₁ * n₂ * x₁⁻¹ * n₂⁻¹) * x₂⁻¹) := by
-    rw [commutatorElement_def, commutatorElement_def]
-    group
-  rw [e]
-  have h1 : x₁ * (n₁ * ((x₂ * n₂) * n₁⁻¹ * (x₂ * n₂)⁻¹)) * x₁⁻¹ ∈ N :=
-    hconj _ hx₁Y _ (mul_mem hn₁ (hconj _ hbY _ (inv_mem hn₁)))
-  have h3 : x₂ * (x₁ * n₂ * x₁⁻¹ * n₂⁻¹) * x₂⁻¹ ∈ N :=
-    hconj _ hx₂Y _ (mul_mem (hconj _ hx₁Y _ hn₂) (inv_mem hn₂))
-  exact mul_mem (mul_mem (Subgroup.mem_sup_right h1)
-    (Subgroup.mem_sup_left (commutator_mem_commutator hx₁ hx₂))) (Subgroup.mem_sup_right h3)
 
 theorem s38d_goursat {J : Type*} [Group J] [IsSimpleGroup J] {S : Subgroup (J × J)}
     (hS : ∀ j : J, (j, j) ∈ S) : (∀ p ∈ S, p.1 = p.2) ∨ S = ⊤ := by
@@ -267,7 +163,7 @@ theorem s38d_quot_equiv_image {F F' : Type*} [Group F] [Group F'] [Finite F] (θ
     exact ⟨⟨k, hk⟩, Subtype.ext rfl⟩
   have hker : φ.ker = center K := by
     apply le_antisymm
-    · rcases s38d_quasisimple_normal hK (MonoidHom.normal_ker φ) with h | h
+    · rcases GLTheoremB.MovingAround.Claims139.quasisimple_normal hK (MonoidHom.normal_ker φ) with h | h
       · exfalso
         have hKle : K ≤ θ.ker := fun k hk => by
           have : φ ⟨k, hk⟩ = 1 := by
@@ -441,7 +337,7 @@ theorem s38d_closure_two_elements {K : Type*} [Group K] (hK : CFSG.Open.IsQuasis
     rintro g s ⟨k, hk⟩
     exact ⟨k, by rw [conj_pow, hk, mul_one, mul_inv_cancel]⟩
   have := s38d_normal_closure_of_conj S hSc
-  rcases s38d_quasisimple_normal hK (inferInstance : (Subgroup.closure S).Normal) with h | h
+  rcases GLTheoremB.MovingAround.Claims139.quasisimple_normal hK (inferInstance : (Subgroup.closure S).Normal) with h | h
   · exact h
   · exfalso
     obtain ⟨x, hxc, k, hk⟩ := hx
@@ -644,10 +540,6 @@ theorem s38d_I₂_le_normalizer_E (hGMS : GMSK.GMSUnitarySharpKRankOneStatement)
     d.I₂ ≤ normalizer (d.E : Set G) :=
   d.I₂_le_I.trans (hd.I_le_normalizer_B₄.trans (hd.normalizer_B₄_le_normalizer_E hGMS))
 
-theorem s38d_isPGroup_E (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp) :
-    IsPGroup 2 d.E :=
-  IsPGroup.of_card (n := f * 14) (by rw [hd.card_E hGMS, ← pow_mul])
-
 theorem s38d_L₂_le_sup_centralizer (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp)
     (hI : ∀ x ∈ d.L₂, ∀ i ∈ d.I₂, x⁻¹ * (i * x * i⁻¹) ∈ d.E) :
     d.L₂ ≤ d.E ⊔ (d.L₂ ⊓ centralizer (d.I₂ : Set G)) := by
@@ -665,7 +557,7 @@ theorem s38d_L₂_le_sup_centralizer (hGMS : GMSK.GMSUnitarySharpKRankOneStateme
     have hgyk : (g * y * g⁻¹) ^ 2 ^ k = 1 := by
       rw [conj_pow, hk, mul_one, mul_inv_cancel]
     obtain ⟨c, hc, e, he, hce⟩ := s38d_two_element_mul_centralizer d.L₂_le_normalizer_E
-      d.E_le_L₂ (s38d_I₂_le_normalizer_E hGMS hd) (s38d_isPGroup_E hGMS hd) (s38d_odd_I₂ d)
+      d.E_le_L₂ (s38d_I₂_le_normalizer_E hGMS hd) (Hyp.isPGroup_E hGMS hd) (s38d_odd_I₂ d)
       hI hyL hgyk
     show g * y * g⁻¹ ∈ Z
     rw [hce]
@@ -723,7 +615,7 @@ theorem s38d_L₂_le_commutator_sup (hd : d.Hyp) : d.L₂ ≤ ⁅d.L₂, d.L₂�
     have : n ∈ ⁅d.N₂, d.N₂⁆ := by rw [hperf]; exact hn
     exact commutator_mono d.N₂_le_L₂ d.N₂_le_L₂ this
   exact Subgroup.mem_sup_left
-    (s38d_conj_mem_commutator (d.normalizer_E_le_normalizer_L₂ hg) hnc)
+    (conj_mem_commutator_of_mem_normalizer (d.normalizer_E_le_normalizer_L₂ hg) hnc)
 
 theorem s38d_exists_X (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp)
     (hI : ∀ x ∈ d.L₂, ∀ i ∈ d.I₂, x⁻¹ * (i * x * i⁻¹) ∈ d.E) :
@@ -748,15 +640,15 @@ theorem s38d_exists_X (hGMS : GMSK.GMSUnitarySharpKRankOneStatement) (hd : d.Hyp
       _ = ⁅Y, Y⁆ ⊔ d.E := by rw [sup_assoc, sup_idem]
   have hYY : ⁅Y, Y⁆ ⊔ N = Y := by
     apply le_antisymm
-    · exact sup_le (s38d_commutator_le_self Y) hNY
+    · exact sup_le (Subgroup.commutator_le_self Y) hNY
     · intro y hy
       have hy1 : y ∈ ⁅Y, Y⁆ ⊔ d.E := h1 (hYL hy)
       have hprod := Subgroup.coe_mul_of_left_le_normalizer_right ⁅Y, Y⁆ d.E
-        ((s38d_commutator_le_self Y).trans hYE)
+        ((Subgroup.commutator_le_self Y).trans hYE)
       have hy2 : y ∈ ((⁅Y, Y⁆ : Subgroup G) : Set G) * (d.E : Set G) := by
         rw [← hprod]; exact hy1
       obtain ⟨c, hc, e, he, rfl⟩ := hy2
-      have hcY : c ∈ Y := s38d_commutator_le_self Y hc
+      have hcY : c ∈ Y := Subgroup.commutator_le_self Y hc
       have heY : e ∈ Y := by
         have := mul_mem (inv_mem hcY) hy
         simpa using this
@@ -790,7 +682,7 @@ theorem s38d_theta_X_le (hp : d.ProductCaseHyp) {X : Subgroup G} (hXH : X ≤ d.
     (X.subgroupOf d.s38dH).map d.s38dθ ≤ normalClosure (d.s38dJ : Set (↥d.s38dH ⧸ d.s38dO)) := by
   obtain ⟨hP, hM', hq, hOut, -⟩ := s38d_H₂_facts hp
   have hX'p : ⁅X.subgroupOf d.s38dH, X.subgroupOf d.s38dH⁆ = X.subgroupOf d.s38dH :=
-    s38d_perfect_subgroupOf hXH hX
+    perfect_subgroupOf hXH hX
   have hXθp : ⁅(X.subgroupOf d.s38dH).map d.s38dθ, (X.subgroupOf d.s38dH).map d.s38dθ⁆ =
       (X.subgroupOf d.s38dH).map d.s38dθ := by
     rw [← Subgroup.map_commutator, hX'p]
@@ -800,7 +692,7 @@ theorem s38d_X_le_M₂ (hp : d.ProductCaseHyp) {X : Subgroup G} (hXH : X ≤ d.s
     (hX : ⁅X, X⁆ = X) : X ≤ d.M₂ := by
   obtain ⟨hP, hM', hq, hOut, -⟩ := s38d_H₂_facts hp
   set X' : Subgroup ↥d.s38dH := X.subgroupOf d.s38dH with hX'
-  have hX'p : ⁅X', X'⁆ = X' := s38d_perfect_subgroupOf hXH hX
+  have hX'p : ⁅X', X'⁆ = X' := perfect_subgroupOf hXH hX
   have hle := s38d_theta_X_le hp hXH hX
   have hMC : ∀ m ∈ X', ∃ n ∈ d.M₂.subgroupOf d.s38dH, n⁻¹ * m ∈ d.s38dO := by
     intro m hm
@@ -882,7 +774,7 @@ theorem s38d_M₂_le_X (hp : d.ProductCaseHyp)
   set M' : Subgroup ↥d.s38dH := d.M₂.subgroupOf d.s38dH with hM'def
   have hX'M' : X' ≤ M' := fun x hx => hXM hx
   have hN'perf : ⁅d.N₂.subgroupOf d.s38dH, d.N₂.subgroupOf d.s38dH⁆ = d.N₂.subgroupOf d.s38dH :=
-    s38d_perfect_subgroupOf d.N₂_le_centralizer_I₂ (s38d_N₂_perfect hp.hyp)
+    perfect_subgroupOf d.N₂_le_centralizer_I₂ (s38d_N₂_perfect hp.hyp)
   have hCent : ∀ m ∈ M', ∀ o ∈ d.s38dO, o * m = m * o := by
     have : (centralizer (d.s38dO : Set ↥d.s38dH)).Normal := Subgroup.normal_centralizer
     have hN' : (d.N₂.subgroupOf d.s38dH : Set ↥d.s38dH) ⊆
@@ -898,7 +790,7 @@ theorem s38d_M₂_le_X (hp : d.ProductCaseHyp)
     exact mem_centralizer_iff.1 (hM'C hm) o ho
   have hM'perf : ⁅M', M'⁆ = M' := by
     rw [hM'def, s38d_M₂_subgroupOf]
-    exact s38d_normalClosure_perfect hN'perf
+    exact isPerfect_normalClosure_of_perfect hN'perf
   have hMC : ∀ m ∈ M', ∃ x ∈ X', x⁻¹ * m ∈ d.s38dO := by
     intro m hm
     have h1 : d.s38dθ m ∈ X'.map d.s38dθ := by
@@ -919,8 +811,8 @@ theorem s38d_M₂_le_X (hp : d.ProductCaseHyp)
     have h12 : (x₁⁻¹ * a) * x₂ = x₂ * (x₁⁻¹ * a) := hCent x₂ (hX'M' hx₂) _ hw₁
     have h21 : (x₂⁻¹ * b) * x₁ = x₁ * (x₂⁻¹ * b) := hCent x₁ (hX'M' hx₁) _ hw₂
     have hww : (x₁⁻¹ * a) * (x₂⁻¹ * b) = (x₂⁻¹ * b) * (x₁⁻¹ * a) := hCent _ hw₂M _ hw₁
-    rw [ha', hb', s38d_commutator_mul_central h12 h21 hww]
-    exact s38d_commutator_le_self X' (commutator_mem_commutator hx₁ hx₂)
+    rw [ha', hb', comm_mul_comm h12 h21 hww]
+    exact Subgroup.commutator_le_self X' (commutator_mem_commutator hx₁ hx₂)
   intro x hx
   exact hMX (show (⟨x, s38d_M₂_le_H d hx⟩ : ↥d.s38dH) ∈ M' from hx)
 
@@ -929,7 +821,7 @@ theorem s38d_X_le_N₂ (hO : ∀ o : ↥d.s38dH, o ∈ d.s38dO → ∀ n ∈ d.N
     (hθ : (X.subgroupOf d.s38dH).map d.s38dθ = d.s38dJ) : X ≤ d.N₂ := by
   set X' : Subgroup ↥d.s38dH := X.subgroupOf d.s38dH with hX'
   set N' : Subgroup ↥d.s38dH := d.N₂.subgroupOf d.s38dH with hN'
-  have hX'p : ⁅X', X'⁆ = X' := s38d_perfect_subgroupOf hXH hX
+  have hX'p : ⁅X', X'⁆ = X' := perfect_subgroupOf hXH hX
   have hOc : ∀ o ∈ d.s38dO, ∀ n ∈ N', o * n = n * o := fun o ho n hn =>
     Subtype.ext (hO o ho n hn)
   have hMC : ∀ m ∈ X', ∃ n ∈ N', n⁻¹ * m ∈ d.s38dO := by

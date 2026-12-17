@@ -84,14 +84,6 @@ private theorem smuElt_permSp_conj_lam (π : Equiv.Perm (Fin m)) (i : Fin m)
   rw [coe_lam, coe_lam]
   exact (pairMat_apply_equiv (Equiv.sumCongr π π) (A : Matrix (Fin 2) (Fin 2) K) x y).symm
 
-private theorem smuElt_sl2W_mul_self [CharP K 2] :
-    (sl2W : SpecialLinearGroup (Fin 2) K) * sl2W = 1 := by
-  rw [sl2W_mul_sl2W]
-  have h : (-1 : Kˣ) = 1 := by
-    apply Units.ext
-    simpa using (CharTwo.neg_eq (1 : K))
-  rw [h, map_one]
-
 private theorem smuElt_sign_mul_swap {s : Fin m → ZMod p} (hs : ∀ i, s i * s i = 1)
     {a b : Fin m} (hsab : s a * s b = 1) (i : Fin m) : s i * s (Equiv.swap a b i) = 1 := by
   by_cases hia : i = a

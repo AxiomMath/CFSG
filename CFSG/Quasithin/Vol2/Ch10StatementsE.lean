@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch10StatementsD
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -28,14 +30,10 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13
       CFSG.IsQuasisimple (↥K ⧸ CFSG.pCore 2 ↥K) ∧ ¬ T ≤ Subgroup.normalizer (K : Set G) ∧
       Nonempty (↥K ⧸ CFSG.pCore 2 ↥K ≃* alternatingGroup (Fin 5))
 
-theorem card_SL_three_two : Nat.card (Matrix.SpecialLinearGroup (Fin 3) (ZMod 2)) = 168 := by
-  rw [Matrix.card_SL_field]
-  simp [Fin.prod_univ_three]
-
 theorem not_sl_three_two_equiv_alternating_five
     (e : Matrix.SpecialLinearGroup (Fin 3) (ZMod 2) ≃* alternatingGroup (Fin 5)) : False := by
   have h := Nat.card_congr e.toEquiv
-  rw [card_SL_three_two, nat_card_alternatingGroup, Nat.card_fin] at h
+  rw [E9P2.FinL3.card_sl3, nat_card_alternatingGroup, Nat.card_fin] at h
   norm_num [Nat.factorial] at h
 
 end CFSG.Quasithin.Vol2.Ch10

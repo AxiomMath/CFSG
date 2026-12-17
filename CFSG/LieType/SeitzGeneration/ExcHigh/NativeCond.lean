@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.ExcPlaneBridge
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -21,7 +22,7 @@ theorem planeGen_of_native_closure_cond {C N : Type*} [Group C] [Group N] (e : C
     (hn : ¬ ∃ R : Subgroup C, R ≠ ⊥ ∧ IsPGroup r R ∧ ∀ ε ∈ E, R.map ε.toMonoidHom = R) :
     PlaneGen E := by
   have hinj : Function.Injective (MulAut.conj : C →* MulAut C) :=
-    conj_injective_of_mulEquiv e (conj_injective_of_center_eq_bot hZ)
+    conj_injective_of_mulEquiv e (Chevalley.mulAut_conj_injective_of_center_eq_bot hZ)
   set E₀C : Subgroup C := E.comap (MulAut.conj : C →* MulAut C) with hE₀C
   have hmap : E₀C.map (MulAut.conj : C →* MulAut C) = E := Subgroup.map_comap_eq_self hin
   set E₀ : Subgroup N := E₀C.map e.toMonoidHom with hE₀

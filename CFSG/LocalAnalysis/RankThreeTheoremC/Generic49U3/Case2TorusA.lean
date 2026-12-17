@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.Signalizer
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor.PointConfigCore
 public import CFSG.LocalAnalysis.RankThreeTheoremC.Generic49U3.Case2Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -19,88 +20,6 @@ open CFSG.LocalAnalysis.RankThreeTheoremC.Generic41Spor (PointConfig pointConfig
 variable {G : Type} [Group G] [Finite G] {p : ℕ} {P : Sylow p G} {M : Subgroup G} {x : G}
   {J : Subgroup G}
 
-open CFSG.ABGLocalTools in
-private theorem torA_frattini_ker {Γ Q : Type*} [Group Γ] [Finite Γ] [Group Q] {p : ℕ} [Fact p.Prime]
-    (ψ : Γ →* Q) (hcop : Nat.Coprime p (Nat.card ψ.ker)) {T : Subgroup Γ} (hT : IsPGroup p T)
-    {j : Γ} (hj : ψ j ∈ Subgroup.normalizer ((T.map ψ : Subgroup Q) : Set Q)) :
-    ∃ n ∈ Subgroup.normalizer (T : Set Γ), ψ n = ψ j := by
-  classical
-  set K := ψ.ker with hK
-  set H : Subgroup Γ := K ⊔ T with hH
-  have hTH : IsSylowOf p T H := by
-    rw [isSylowOf_iff]
-    refine ⟨le_sup_right, hT, ?_⟩
-    rw [hH, relIndex_sup_eq_relIndex_of_normal K T]
-    intro hdvd
-    exact ((Nat.Prime.coprime_iff_not_dvd Fact.out).mp hcop)
-      (hdvd.trans (Subgroup.index_dvd_card (T.subgroupOf K)))
-  set Tj : Subgroup Γ := T.map (MulAut.conj j).toMonoidHom with hTj
-  have hmemTj : ∀ y, y ∈ Tj ↔ j⁻¹ * y * j ∈ T := by
-    intro y
-    rw [hTj, Subgroup.mem_map_equiv]
-    simp [MulAut.conj_symm_apply]
-  have hTjH : Tj ≤ H := by
-    intro y hy
-    rw [hmemTj] at hy
-    have h1 : ψ y ∈ T.map ψ := by
-      have h2 := (Subgroup.mem_normalizer_iff.mp hj (ψ (j⁻¹ * y * j))).mp
-        (Subgroup.mem_map_of_mem ψ hy)
-      have e : ψ j * ψ (j⁻¹ * y * j) * (ψ j)⁻¹ = ψ y := by
-        rw [← map_inv, ← map_mul, ← map_mul]
-        congr 1
-        group
-      rwa [e] at h2
-    obtain ⟨t', ht', hψ⟩ := h1
-    have hk : y * t'⁻¹ ∈ K := by
-      rw [hK, MonoidHom.mem_ker, map_mul, map_inv, ← hψ, mul_inv_cancel]
-    have : y = (y * t'⁻¹) * t' := by group
-    rw [this]
-    exact Subgroup.mul_mem_sup hk ht'
-  have hcardTj : Nat.card Tj = Nat.card T :=
-    Subgroup.card_map_of_injective (MulAut.conj j).injective
-  have hTjS : IsSylowOf p Tj H := isSylowOf_of_card hTjH (by rw [hcardTj]; exact hTH.card_eq)
-  obtain ⟨x, hxH, hx⟩ := CFSG.ClassicalInvolution.GlaubermanAut.isSylowOf_exists_conj hTH hTjS
-  obtain ⟨k, hk, t, htT, hkt⟩ := Subgroup.mem_sup_of_normal_left.mp hxH
-  subst hkt
-  refine ⟨k⁻¹ * j, ?_, ?_⟩
-  · rw [Subgroup.mem_normalizer_iff]
-    intro y
-    have h1 : y ∈ T ↔ j * y * j⁻¹ ∈ Tj := by
-      rw [hmemTj]
-      have : j⁻¹ * (j * y * j⁻¹) * j = y := by group
-      rw [this]
-    have h2 : (j * y * j⁻¹ ∈ Tj) ↔ (k * t)⁻¹ * (j * y * j⁻¹) * (k * t) ∈ T := hx _
-    have h3 : (k * t)⁻¹ * (j * y * j⁻¹) * (k * t) =
-        t⁻¹ * ((k⁻¹ * j) * y * (k⁻¹ * j)⁻¹) * t := by group
-    have h4 : t⁻¹ * ((k⁻¹ * j) * y * (k⁻¹ * j)⁻¹) * t ∈ T ↔
-        (k⁻¹ * j) * y * (k⁻¹ * j)⁻¹ ∈ T := by
-      constructor
-      · intro h
-        have := T.mul_mem (T.mul_mem htT h) (T.inv_mem htT)
-        simpa [mul_assoc] using this
-      · intro h
-        exact T.mul_mem (T.mul_mem (T.inv_mem htT) h) htT
-    rw [h1, h2, h3, h4]
-  · rw [map_mul, map_inv, MonoidHom.mem_ker.mp hk, inv_one, one_mul]
-
-omit [Finite G] in
-private theorem torA_T_le_J (P : Sylow p G) (x : G) (J : Subgroup G) : u3T P x J ≤ J := inf_le_right
-
-omit [Finite G] in
-private theorem torA_T_le_P (P : Sylow p G) (x : G) (J : Subgroup G) : u3T P x J ≤ (P : Subgroup G) :=
-  inf_le_left.trans inf_le_left
-
-omit [Finite G] in
-private theorem torA_isPGroup_T (P : Sylow p G) (x : G) (J : Subgroup G) :
-    IsPGroup p ((u3T P x J).subgroupOf J) :=
-  (P.isPGroup.to_le (torA_T_le_P P x J)).comap_subtype
-
-private theorem torA_ker_coprime (p : ℕ) (J : Subgroup G) {Q : Type} [Group Q] (ψ : ↥J →* Q)
-    (hker : ψ.ker = (rankThreePrimeCore p J).subgroupOf J) : Nat.Coprime p (Nat.card ψ.ker) := by
-  have hle : rankThreePrimeCore p J ≤ J := CFSG.AGLEmbedding.glbPrimeCore_le p J
-  rw [hker, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hle).toEquiv]
-  exact CFSG.AGLEmbedding.glbPrimeCore_coprime p J
-
 theorem u3_normalizer_onto_gen {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop} (hc : PointConfig Typ G p P M x J) :
     ∃ (Q : Type) (_ : Group Q) (ψ : ↥J →* Q), Function.Surjective ψ ∧
       ψ.ker = (rankThreePrimeCore p J).subgroupOf J ∧ Typ p Q ∧
@@ -111,10 +30,10 @@ theorem u3_normalizer_onto_gen {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop} (h
   refine ⟨Q, iQ, ψ, hsurj, hker, hU3, ?_⟩
   intro q hq
   obtain ⟨j, rfl⟩ := hsurj q
-  obtain ⟨n, hn, hψ⟩ := torA_frattini_ker ψ (torA_ker_coprime p J ψ hker) (torA_isPGroup_T P x J) hq
+  obtain ⟨n, hn, hψ⟩ := GL83P3U3RemarkAux.torA_frattini_ker ψ (GL83P3U3RemarkAux.torA_ker_coprime p J ψ hker) (GL83P3U3RemarkAux.torA_isPGroup_T P x J) hq
   refine ⟨(n : G), Subgroup.mem_inf.mpr ⟨?_, n.2⟩, n.2, ?_⟩
-  · have := u3main_mem_normalizer_map hn
-    rwa [Subgroup.map_subgroupOf_eq_of_le (torA_T_le_J P x J)] at this
+  · have := Quasithin.H13.Ch4.E443.coe_mem_normalizer_map hn
+    rwa [Subgroup.map_subgroupOf_eq_of_le (GL83P3U3RemarkAux.torA_T_le_J P x J)] at this
   · simpa using hψ
 
 private noncomputable def torA_ext {Q : Type} [Group Q] (J : Subgroup G) (ψ : ↥J →* Q) (g : G) : Q :=
@@ -155,8 +74,8 @@ theorem u3_torusProps_NJ_gen {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop} (hc 
   have : Fact p.Prime := ⟨hc.prime⟩
   obtain ⟨Q, iQ, ψ, hsurj, hker, hU3, hnorm⟩ := u3_normalizer_onto_gen hc
   have : Finite Q := Finite.of_surjective ψ hsurj
-  have hTJ : u3T P x J ≤ J := torA_T_le_J P x J
-  have hcop : Nat.Coprime p (Nat.card ψ.ker) := torA_ker_coprime p J ψ hker
+  have hTJ : u3T P x J ≤ J := GL83P3U3RemarkAux.torA_T_le_J P x J
+  have hcop : Nat.Coprime p (Nat.card ψ.ker) := GL83P3U3RemarkAux.torA_ker_coprime p J ψ hker
   have hsyl : CFSG.ABGLocalTools.IsSylowOf p (u3T P x J) J :=
     hc.generic.2.2.1.inf_of_le_normalizer hc.le_cent hc.cent_le
   obtain ⟨S, hS⟩ := hsyl.exists_sylow_eq_subgroupOf
@@ -176,7 +95,7 @@ theorem u3_torusProps_NJ_gen {Typ : ℕ → ∀ (Q : Type) [Group Q], Prop} (hc 
   have he_mk : ∀ j : ↥J, e (j : G) = ψ j := fun j => he_of_mem _ j.2
   have hinj0 : ∀ t ∈ T.subgroupOf J, ψ t = 1 → t = 1 :=
     u3main_eq_one_of_ker ψ ((Nat.Prime.coprime_iff_not_dvd Fact.out).mp hcop)
-      (torA_isPGroup_T P x J)
+      (GL83P3U3RemarkAux.torA_isPGroup_T P x J)
   have hinj : ∀ a ∈ T, ∀ b ∈ T, e a = e b → a = b := by
     intro a ha b hb hab
     have haJ := hTJ ha

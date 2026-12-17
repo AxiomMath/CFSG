@@ -10,6 +10,7 @@ namespace CertificateChecks.Batch450102
 
 open CFSG.EvenSporadicStandard.TwoFi22.DS81.Fi24Branch.CocodeModelLattice
 
+set_option maxRecDepth 100000 in
 private theorem lattice_orbits : latticeOrbitsProp := by
   decide +kernel
 

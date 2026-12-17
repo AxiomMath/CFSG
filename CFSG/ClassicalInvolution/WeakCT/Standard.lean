@@ -100,3 +100,26 @@ theorem exists_hom_of_ctFamily {n : ℕ} {Y : Type} [Group Y] (F : CTFamily K Y 
 end Standard
 
 end CFSG.ClassicalInvolution.WeakCT
+
+end
+
+namespace CFSG.GH74.L5U5
+open CFSG.ClassicalInvolution.WeakCT
+open scoped MatrixGroups
+variable {K : Type} [Field K] {G : Type} [Group G]
+
+public theorem _root_.CFSG.ClassicalInvolution.Asc77.T7Z.linearBlockStandardPair_range_eq_sup {W U V : Subgroup G}
+    (h : LinearBlockStandardPair K W U V) : W = U ⊔ V := by
+  obtain ⟨θ, c, hrange, -, hor⟩ := h
+  have htop : (B12 K).map (MulAut.conj c⁻¹).toMonoidHom ⊔
+      (B23 K).map (MulAut.conj c⁻¹).toMonoidHom = ⊤ := by
+    rw [← Subgroup.map_sup, B12_sup_B23, Subgroup.map_top]
+    exact MonoidHom.range_eq_top.mpr (MulAut.conj c⁻¹).surjective
+  have hW : W = ((B12 K).map (MulAut.conj c⁻¹).toMonoidHom).map θ ⊔
+      ((B23 K).map (MulAut.conj c⁻¹).toMonoidHom).map θ := by
+    rw [← hrange, MonoidHom.range_eq_map, ← Subgroup.map_sup, htop]
+  rcases hor with ⟨h1, h2⟩ | ⟨h1, h2⟩
+  · rw [hW, h1, h2]
+  · rw [hW, h1, h2, sup_comm]
+
+end CFSG.GH74.L5U5

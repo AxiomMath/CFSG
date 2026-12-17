@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.SolMaxSig36K
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -17,7 +19,7 @@ variable {M : Subgroup X} {m : ℕ} {θ : ↥M ⧸ pPrimeCore 2 ↥M ≃* altern
 
 theorem rho_eq_one_of_mem_oddCore_le (hρ : IsPermAction θ ρ) [Finite X] (hm : 9 ≤ m) {e₀ : X}
     (he₀N : e₀ ∈ normalizer (M : Set X)) (he₀2 : e₀ * e₀ = 1)
-    (he₀4 : (ρ ⟨e₀, he₀N⟩).support.card ≤ 4)
+    (he₀4 : (ρ ⟨e₀, he₀N⟩).supportFinset.card ≤ 4)
     (hON : (pPrimeCore 2 ↥(centralizer ({e₀} : Set X))).map
       (centralizer ({e₀} : Set X)).subtype ≤ normalizer (M : Set X)) {o : X}
     (ho : o ∈ (pPrimeCore 2 ↥(centralizer ({e₀} : Set X))).map
@@ -36,7 +38,7 @@ theorem rho_eq_one_of_mem_oddCore_le (hρ : IsPermAction θ ρ) [Finite X] (hm :
   have hIA : ∀ p ∈ I, p ∈ alternatingGroup (Fin m) := by
     rintro _ ⟨z, hz, rfl⟩
     rw [Perm.mem_alternatingGroup]
-    refine sign_eq_one_of_odd_orderOf ?_
+    refine CGT.PushingUpLit.BHS.sign_eq_one_of_odd_orderOf ?_
     have h1 : Odd (orderOf z) := by
       have h2 := orderOf_dvd_natCard (⟨(z : X), hz⟩ : ↥O)
       have h3 : orderOf (⟨(z : X), hz⟩ : ↥O) = orderOf z := by
@@ -51,7 +53,7 @@ theorem rho_eq_one_of_mem_oddCore_le (hρ : IsPermAction θ ρ) [Finite X] (hm :
       rw [← card_map_of_injective (alternatingGroup (Fin m)).subtype_injective]
       exact card_dvd_of_le (map_comap_le _ _)
     have h2 : Nat.card I ∣ Nat.card O := by
-      have h3 := card_eq_card_map_mul_card_inf_ker' ρ (O.subgroupOf (normalizer (M : Set X)))
+      have h3 := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker ρ (O.subgroupOf (normalizer (M : Set X)))
       rw [Nat.card_congr (subgroupOfEquivOfLe hON).toEquiv] at h3
       exact ⟨_, h3⟩
     exact hOodd.of_dvd_nat (h1.trans h2)
@@ -71,15 +73,15 @@ theorem rho_eq_one_of_mem_oddCore_le (hρ : IsPermAction θ ρ) [Finite X] (hm :
     obtain ⟨z, hz, hzg⟩ := hg
     have hzO : (z : X) ∈ O := hz
     have hxzO : (x : X) * z * (x : X)⁻¹ ∈ O :=
-      (mem_normalizer_iff.mp (Sol78.le_normalizer_map_subtype _ hxC) z).mp hzO
+      (mem_normalizer_iff.mp (LocalAnalysis.RankFourTheoremC.PEmpty.I292.le_normalizer_map_subtype _ hxC) z).mp hzO
     show ((b * g * b⁻¹ : alternatingGroup (Fin m)) : Perm (Fin m)) ∈ I
     refine ⟨⟨_, hON hxzO⟩, hxzO, ?_⟩
     have h1 : (⟨(x : X) * z * (x : X)⁻¹, hON hxzO⟩ : ↥(normalizer (M : Set X))) =
         ⟨x, le_normalizer x.2⟩ * z * (⟨x, le_normalizer x.2⟩)⁻¹ := rfl
     rw [h1, map_mul, map_mul, map_inv, hρx, hzg]
     rfl
-  have hτc : τ.support.card ≤ m := by
-    have := Finset.card_le_univ τ.support
+  have hτc : τ.supportFinset.card ≤ m := by
+    have := Finset.card_le_univ τ.supportFinset
     rwa [Fintype.card_fin] at this
   have hQ := eq_bot_of_odd_of_commute hτ2 he₀4 (by omega) hQodd hQc hQn
   have hmem : ρ ⟨o, hON ho⟩ ∈ I := ⟨⟨o, hON ho⟩, ho, rfl⟩
@@ -90,7 +92,7 @@ theorem rho_eq_one_of_mem_oddCore_le (hρ : IsPermAction θ ρ) [Finite X] (hm :
 theorem false_of_two_components_of_ker_two (hρ : IsPermAction θ ρ) [Finite X] (hm : 9 ≤ m)
     {H : Subgroup X} (hHN : H ≤ normalizer (M : Set X))
     {e₀ : X}
-    (he₀H : e₀ ∈ H) (he₀2 : e₀ * e₀ = 1) (he₀4 : (ρ ⟨e₀, hHN he₀H⟩).support.card = 2)
+    (he₀H : e₀ ∈ H) (he₀2 : e₀ * e₀ = 1) (he₀4 : (ρ ⟨e₀, hHN he₀H⟩).supportFinset.card = 2)
     (hOH : (pPrimeCore 2 ↥(centralizer ({e₀} : Set X))).map
       (centralizer ({e₀} : Set X)).subtype ≤ H)
     {N N' : Subgroup X} (hNC : N ≤ centralizer ({e₀} : Set X))
@@ -130,8 +132,8 @@ theorem false_of_two_components_of_ker_two (hρ : IsPermAction θ ρ) [Finite X]
     calc ρ x * ρ x' = ρ x' * ρ x * ((ρ x)⁻¹ * (ρ x')⁻¹ * ρ x * ρ x') := by group
       _ = ρ x' * ρ x := by rw [h1, mul_one]
   set K₀ := (fixAlt (ρ ⟨e₀, he₀N⟩)).map (alternatingGroup (Fin m)).subtype with hK₀def
-  have hNperf : ⁅N, N⁆ = N := UnbalancedCorr.commutator_eq_of_isPComponent hNC hNpc
-  have hN'perf : ⁅N', N'⁆ = N' := UnbalancedCorr.commutator_eq_of_isPComponent hN'C hN'pc
+  have hNperf : ⁅N, N⁆ = N := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hNC hNpc
+  have hN'perf : ⁅N', N'⁆ = N' := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hN'C hN'pc
   have hAK₀ : A ⊔ A' ≤ K₀ := by
     refine sup_le ?_ ?_
     · rintro _ ⟨x, hx, rfl⟩
@@ -140,8 +142,8 @@ theorem false_of_two_components_of_ker_two (hρ : IsPermAction θ ρ) [Finite X]
     · rintro _ ⟨x, hx, rfl⟩
       have hxo : (x : X) ∈ oddGen N' := by rw [oddGen_eq_of_perfect hN'perf]; exact hx
       exact rho_mem_fixAlt_of_mem_oddGen he₀N he₀2 (by rw [he₀4]; norm_num) hN'N hN'C hxo x.2
-  have hτc : (ρ ⟨e₀, he₀N⟩).support.card ≤ m := by
-    have := Finset.card_le_univ (ρ ⟨e₀, he₀N⟩).support
+  have hτc : (ρ ⟨e₀, he₀N⟩).supportFinset.card ≤ m := by
+    have := Finset.card_le_univ (ρ ⟨e₀, he₀N⟩).supportFinset
     rwa [Fintype.card_fin] at this
   have hK₀card : Nat.card K₀ = (m - 2).factorial / 2 := by
     rw [hK₀def, card_map_of_injective (alternatingGroup (Fin m)).subtype_injective,
@@ -201,10 +203,10 @@ theorem false_of_two_components_of_ker_two (hρ : IsPermAction θ ρ) [Finite X]
   have hONs : Nat.card ((coreNOf N).subgroupOf (normalizer (M : Set X))) =
       Nat.card (coreNOf N) :=
     Nat.card_congr (subgroupOfEquivOfLe ((map_subtype_le _).trans hNN)).toEquiv
-  have hk₁ := card_eq_card_map_mul_card_inf_ker' ρ (N.subgroupOf (normalizer (M : Set X)))
-  have hk₂ := card_eq_card_map_mul_card_inf_ker' ρ
+  have hk₁ := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker ρ (N.subgroupOf (normalizer (M : Set X)))
+  have hk₂ := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker ρ
     ((coreNOf N).subgroupOf (normalizer (M : Set X)))
-  have hk₃ := card_eq_card_map_mul_card_inf_ker' ρ (N'.subgroupOf (normalizer (M : Set X)))
+  have hk₃ := LocalAnalysis.UniquenessCase.PartTwo.s15_Three_card_eq_card_map_mul_card_ker ρ (N'.subgroupOf (normalizer (M : Set X)))
   have hinf : N.subgroupOf (normalizer (M : Set X)) ⊓ ρ.ker =
       (coreNOf N).subgroupOf (normalizer (M : Set X)) ⊓ ρ.ker := by
     apply le_antisymm
@@ -255,7 +257,7 @@ theorem false_of_two_components_of_ker_two (hρ : IsPermAction θ ρ) [Finite X]
           _ = b := by group
       rw [← h2]
       exact hb
-  have hsup := Sol78.card_sup_mul_card_inf' hAnorm
+  have hsup := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hAnorm
   have hsupK : Nat.card (A ⊔ A' : Subgroup _) ≤ (m - 2).factorial / 2 := by
     rw [← hK₀card]
     exact Subgroup.card_le_of_le hAK₀

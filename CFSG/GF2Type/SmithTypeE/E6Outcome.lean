@@ -26,7 +26,7 @@ theorem e6_of_outcome
       (not_dvd_card_M_of_L6_127 S hw hL)
   · exact absurd (Sp12.seventeen_dvd_card_centralizer_PSp12 hSp (exists_sylow_le_M S))
       (not_seventeen_dvd_card_M_of_L6 S hw hL)
-  · exact Timmesfeld.Final.chevalleyExceptionalModel_of_lieModel (by decide) hE
+  · exact ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hE
 
 theorem e6_of_threeFourPlus {G : Type} [Group G] [Finite G] [IsSimpleGroup G]
     (S : Setting G) (hw : S.width = 10) (hL : Nonempty (Mbar0 S ≃* PSL(6, ZMod 2)))

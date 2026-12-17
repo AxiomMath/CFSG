@@ -121,7 +121,7 @@ theorem ggOrdPGraphModelAt_POmegaPlus : GGOrdPGraphModelAt .POmegaPlus := by
   obtain ⟨-, -, hn4⟩ := hadm
   have hn : 3 ≤ n := by omega
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [ggU_POmegaPlus_eq hn]
+  rw [ggU_pOmegaPlus hn]
   refine ⟨matrixDerived (coordinateQuadPlus n (GaloisField 2 f)), inferInstance,
     AutOm.spinModelPlus hn, AutOm.spinModelPlus_surjective hn, AutOm.ker_spinModelPlus hn, ?_⟩
   intro p hp hp2 hne β hβ

@@ -6,6 +6,10 @@ public import CFSG.Quasithin.Background.FLc2Real
 public import CFSG.Quasithin.Background.FLcAutMat
 public import CFSG.Quasithin.Background.B5Part3
 public import CFSG.Quasithin.Background.FLcLn
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -19,10 +23,6 @@ namespace LRed4
 section Sym
 
 variable {V : Type} [CommGroup V] {X : Subgroup (MulAut V)}
-
-theorem commutator_le_self (X : Subgroup (MulAut V)) : ⁅X, X⁆ ≤ X :=
-  Subgroup.commutator_le.2 fun _ ha _ hb =>
-    X.mul_mem (X.mul_mem (X.mul_mem ha hb) (X.inv_mem ha)) (X.inv_mem hb)
 
 theorem theta_mem_alt (θ : ↥X ≃* Equiv.Perm (Fin 8)) (k : MulAut V) (hk : k ∈ X) :
     k ∈ ⁅X, X⁆ ↔ θ ⟨k, hk⟩ ∈ alternatingGroup (Fin 8) := by
@@ -45,33 +45,6 @@ theorem theta_mem_alt (θ : ↥X ≃* Equiv.Perm (Fin 8)) (k : MulAut V) (hk : k
     have : c = ⟨k, hk⟩ := θ.injective hcθ
     rw [← h1]
     exact ⟨c, hc, by rw [this]; rfl⟩
-
-theorem perm_eq_one_of_comm_alt (σ : Equiv.Perm (Fin 8))
-    (h : ∀ τ ∈ alternatingGroup (Fin 8), σ * τ = τ * σ) : σ = 1 := by
-  refine Equiv.ext fun i => ?_
-  show σ i = i
-  by_contra hne'
-  have hfin : ∃ a b : Fin 8, a ≠ b ∧ a ≠ i ∧ a ≠ σ i ∧ b ≠ i ∧ b ≠ σ i := by
-    have key : ∀ i j : Fin 8, ∃ a b : Fin 8, a ≠ b ∧ a ≠ i ∧ a ≠ j ∧ b ≠ i ∧ b ≠ j := by decide
-    exact key i (σ i)
-  obtain ⟨a, b, hab, hai, haj, hbi, hbj⟩ := hfin
-  let c : Equiv.Perm (Fin 8) := Equiv.swap i a * Equiv.swap a b
-  have hc : c ∈ alternatingGroup (Fin 8) := by
-    rw [Equiv.Perm.mem_alternatingGroup, Equiv.Perm.sign_mul, Equiv.Perm.sign_swap hai.symm,
-      Equiv.Perm.sign_swap hab]
-    rfl
-  have h1 := congrArg (fun p : Equiv.Perm (Fin 8) => p i) (h c hc)
-  simp only [Equiv.Perm.mul_apply] at h1
-  have hci : c i = a := by
-    show Equiv.swap i a (Equiv.swap a b i) = a
-    rw [Equiv.swap_apply_of_ne_of_ne hai.symm hbi.symm, Equiv.swap_apply_left]
-  have hcj : c (σ i) = σ i := by
-    show Equiv.swap i a (Equiv.swap a b (σ i)) = σ i
-    rw [Equiv.swap_apply_of_ne_of_ne haj.symm hbj.symm,
-      Equiv.swap_apply_of_ne_of_ne hne' haj.symm]
-  have h2 : (σ * c) i = (c * σ) i := h1
-  simp only [Equiv.Perm.mul_apply, hci, hcj] at h2
-  exact hai (σ.injective h2)
 
 theorem centralizer_comm_trivial (θ : ↥X ≃* Equiv.Perm (Fin 8)) :
     ∀ x ∈ X, (∀ k ∈ ⁅X, X⁆, x * k = k * x) → x = 1 := by
@@ -338,7 +311,7 @@ theorem not_directSum_nat {X : Subgroup (MulAut V)}
     {s : MulAut V} (hs : s ∈ X) (hsK : s ∉ ⁅X, X⁆) (k : ℕ) (hk1 : 1 ≤ k) :
     ¬ DirectSumOfCopies ⁅X, X⁆ ⊤ ⊥ (FFModel.nat (StatedSL 4 (ZMod 2))) k := by
   rintro ⟨I, π, -, -, hsup, hreal⟩
-  have hKX : ⁅X, X⁆ ≤ X := commutator_le_self X
+  have hKX : ⁅X, X⁆ ≤ X := B5FinS8.commutator_le_self' X
   have hn : ∀ k ∈ ⁅X, X⁆, s⁻¹ * k * s ∈ ⁅X, X⁆ := fun k hk => by
     have := hnorm s⁻¹ (X.inv_mem hs) k hk
     simpa using this
@@ -495,7 +468,7 @@ theorem inf_eq_bot_or_le [Finite V] {V₂ W : Subgroup V} {y : MulAut V} (hV₂ 
   have hyw : y w ∈ V₂ ⊓ W := ⟨hyV₂ w hw.1, hyW w hw.2⟩
   have hne : y w ≠ w := fun h => hw1' (hyfix w hw.1 h)
   have hy1 : y w ≠ 1 := fun h => hw1' (y.injective (h.trans (map_one y).symm))
-  have h3 := three_le_card (G := ↥(V₂ ⊓ W)) (a := ⟨1, (V₂ ⊓ W).one_mem⟩) (b := ⟨w, hw⟩)
+  have h3 := m6e8_three_le_card_of_pairwise (α := ↥(V₂ ⊓ W)) (a := ⟨1, (V₂ ⊓ W).one_mem⟩) (b := ⟨w, hw⟩)
     (c := ⟨y w, hyw⟩) (fun h => hw1' (congrArg Subtype.val h).symm)
     (fun h => hy1 (congrArg Subtype.val h).symm) (fun h => hne (congrArg Subtype.val h).symm)
   have hdvd : Nat.card ↥(V₂ ⊓ W) ∣ 4 := hV₂ ▸ Subgroup.card_dvd_of_le inf_le_left
@@ -630,12 +603,6 @@ theorem NatCoord.dual_inv {ρ ρ₂ : SLt 4 →* MulAut V} (hρ₂ : ∀ h, ρ�
     (C : NatCoord ρ₂ U) (h : SLt 4) (u : V) (hu : u ∈ U) : ρ h u ∈ U := by
   have := C.inv (deltaSL h) u hu
   rwa [hρ₂, deltaSL_deltaSL] at this
-
-theorem card_map_le' {G H : Type} [Group G] [Group H] [Finite G] (f : G →* H) (K : Subgroup G) :
-    Nat.card ↥(K.map f) ≤ Nat.card ↥K := by
-  refine Nat.card_le_card_of_surjective (fun x : ↥K => (⟨f x, ⟨x, x.2, rfl⟩⟩ : ↥(K.map f))) ?_
-  rintro ⟨_, ⟨x, hx, rfl⟩⟩
-  exact ⟨⟨x, hx⟩, rfl⟩
 
 theorem false_of_graph [Finite V] {ρ ρ₂ : SLt 4 →* MulAut V} {U₁ U₂ : Subgroup V}
     (hdir : IsIntDirect U₁ U₂ ⊤) (C₁ : NatCoord ρ U₁) (hρ₂ : ∀ h, ρ₂ h = ρ (deltaSL h))
@@ -842,11 +809,11 @@ theorem exists_conj_unitri [Finite V] {X S K : Subgroup (MulAut V)} (hKX : K ≤
     ∃ g : SLt 4, ∀ h ∈ Ut 4, rhoOf π (g * h * g⁻¹) ∈ S := by
   have hbij : Function.Bijective π := by
     rw [Nat.bijective_iff_surjective_and_card]
-    exact ⟨hπ, by rw [hKcard]; exact card_statedSL_four_zmod1527d⟩
+    exact ⟨hπ, by rw [hKcard]; exact Open.StatedAPI.card_statedSL_four_zmod_two⟩
   let ε := specialLinearGroupEquivStatedSL 4 (ZMod 2)
   let e₀ : ↥K ≃* SLt 4 := (MulEquiv.ofBijective π hbij).symm.trans ε.symm
   have hS0 : IsSylowTwoOf (S ⊓ K) K :=
-    B6.isSylowTwoOf_inf_normal hS hKX (FLc.le_normalizer_of_conj_mem hnorm)
+    B6.isSylowTwoOf_inf_normal hS hKX (CFSG.le_normalizer_of_conj hnorm)
   obtain ⟨P, hP⟩ := exists_sylow_of_isSylowTwoOf hS0
   let Q : Sylow 2 (SLt 4) := Sylow.mapSurjective (f := e₀.toMonoidHom) e₀.surjective P
   have hQ : (Q : Subgroup (SLt 4)) = (P : Subgroup ↥K).map e₀.toMonoidHom :=
@@ -895,7 +862,7 @@ theorem not_sumNatDual [Finite V] {X S : Subgroup (MulAut V)} {V₂ : Subgroup V
     (hyfix : ∀ v ∈ V₂, y v = v → v = 1) : ¬ SumNatDual ⁅X, X⁆ ⊤ 4 := by
   rintro ⟨-, π, U₁, U₂, hdir, h₁, h₂⟩
   obtain ⟨s, hsS, hsK⟩ := exists_sylow_not_comm θ hS
-  have hKX : ⁅X, X⁆ ≤ X := commutator_le_self X
+  have hKX : ⁅X, X⁆ ≤ X := B5FinS8.commutator_le_self' X
   have hnorm : ∀ x ∈ X, ∀ k ∈ ⁅X, X⁆, x * k * x⁻¹ ∈ ⁅X, X⁆ := fun x hx k hk => comm_conj_mem hx hk
   have hcent := centralizer_comm_trivial θ
   have hsX : s ∈ X := hS.1 hsS

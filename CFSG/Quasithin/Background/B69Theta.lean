@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.HSL3Bridge
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -13,29 +14,6 @@ open CFSG.ComponentClassification
 namespace B69
 
 variable {K : Type} [Field K]
-
-theorem finrank_coordImage [Finite K] (σ : K ≃+* K) (W : Submodule K (Fin 3 → K)) :
-    Module.finrank K (coordImage σ W) = Module.finrank K W := by
-  have e : W ≃ coordImage σ W :=
-    { toFun := fun w => ⟨fun i => σ (w.1 i), coord_mem_coordImage w.2⟩
-      invFun := fun v => ⟨fun i => σ.symm (v.1 i), v.2⟩
-      left_inv := fun w => by ext i; simp
-      right_inv := fun v => by ext i; simp }
-  have h1 : Nat.card ↥(coordImage σ W) = Nat.card K ^ Module.finrank K (coordImage σ W) :=
-    Module.natCard_eq_pow_finrank (K := K) (V := coordImage σ W)
-  have h2 : Nat.card ↥W = Nat.card K ^ Module.finrank K W :=
-    Module.natCard_eq_pow_finrank (K := K) (V := W)
-  have h3 : Nat.card ↥(coordImage σ W) = Nat.card ↥W := (Nat.card_congr e).symm
-  rw [h1, h2] at h3
-  exact Nat.pow_right_injective (Finite.one_lt_card (α := K)) h3
-
-omit [Field K] in
-theorem finrank_map_mulVecLin [Field K] (A : GL (Fin 3) K) (W : Submodule K (Fin 3 → K)) :
-    Module.finrank K (W.map (Matrix.mulVecLin (A : Matrix (Fin 3) (Fin 3) K))) =
-      Module.finrank K W := by
-  have hinj : Function.Injective (Matrix.mulVecLin (A : Matrix (Fin 3) (Fin 3) K)) := by
-    exact Matrix.mulVec_injective_iff_isUnit.2 A.isUnit
-  exact (LinearEquiv.finrank_eq (Submodule.equivMapOfInjective _ hinj W)).symm
 
 theorem type_preserving_of_semilinear [Finite K] (A : GL (Fin 3) K) (σ : K ≃+* K) :
     ∀ W : Submodule K (Fin 3 → K), Module.finrank K W = 1 →

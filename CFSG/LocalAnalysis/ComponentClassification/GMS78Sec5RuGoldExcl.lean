@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81QbarComp
 import CFSG.SignalizerFunctorTheorem.McBride.Models.NearSolvable.Orders
 import CFSG.Goldschmidt.Steps.G37Basic
 import CFSG.Walter.W67.W2Cor32A
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -24,16 +27,6 @@ namespace GoldExcl
         ∀ a ∈ A, ∃ x ∈ A ⊓ K, ∀ y ∈ K, a⁻¹ * y * a = x⁻¹ * y * x) ∧
       ((∀ K : Subgroup H, CFSG.IsComponent K → ¬ K ≤ normalClosure (A : Set H)) → A.Normal)
 
-theorem not_isPGroup_of_isComponent {H : Type*} [Group H] [Finite H] {K : Subgroup H}
-    (hK : CFSG.IsComponent K) : ¬ IsPGroup 2 K := by
-  intro hp
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨hperf, hsimp, -⟩ := hK.1
-  have : Group.IsPerfect K := hperf
-  have : Nontrivial (K ⧸ center K) := hsimp.toNontrivial
-  have : Nontrivial K := (QuotientGroup.mk'_surjective (center K)).nontrivial
-  exact Group.IsPerfect.not_isNilpotent K hp.isNilpotent
-
 open scoped IsMulCommutative in
 theorem eq_one_of_mem_center {K : Type*} [Group K] [Finite K] [Group.IsPerfect K]
     (P : Sylow 2 K) [IsMulCommutative (P : Subgroup K)] {z : K} (hz : z ∈ center K)
@@ -53,26 +46,6 @@ theorem eq_one_of_mem_center {K : Type*} [Group K] [Finite K] [Group.IsPerfect K
   obtain ⟨m, hm⟩ := hodd
   rw [hm, pow_succ, pow_mul, hz2, one_pow, one_mul] at h3
   exact h3
-
-theorem inf_center_ne_bot {G : Type*} [Group G] [Finite G] {X N : Subgroup G}
-    (hX : IsPGroup 2 X) (hNX : N ≤ X) (hNn : X ≤ normalizer (N : Set G)) (hN : N ≠ ⊥) :
-    N ⊓ (X ⊓ centralizer (X : Set G)) ≠ ⊥ := by
-  have : Group.IsNilpotent X := hX.isNilpotent
-  have hnormal : (N.subgroupOf X).Normal := Subgroup.normal_subgroupOf_of_le_normalizer hNn
-  have hne : N.subgroupOf X ≠ ⊥ := by
-    intro h
-    apply hN
-    rw [← Subgroup.map_subgroupOf_eq_of_le hNX, h, Subgroup.map_bot]
-  obtain ⟨⟨y, hy⟩, hy1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp
-    (Group.IsNilpotent.inf_center_ne_bot_of_normal hne)
-  have hyC : (y : G) ∈ centralizer (X : Set G) := by
-    rw [mem_centralizer_iff]
-    intro t ht
-    exact congrArg Subtype.val (mem_center_iff.mp hy.2 ⟨t, ht⟩)
-  intro h
-  have hmem : (y : G) ∈ N ⊓ (X ⊓ centralizer (X : Set G)) := ⟨hy.1, y.2, hyC⟩
-  rw [h, mem_bot] at hmem
-  exact hy1 (Subtype.ext (Subtype.ext hmem))
 
 variable {H : Type} [Group H] [Finite H]
 
@@ -120,7 +93,7 @@ theorem false_of_unitary
   have hDN : D ≤ N := by
     rw [hN, ← hTDN]
     exact le_sup_right
-  have hTDcard := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer hDN
+  have hTDcard := GroupTheory.card_sup_mul_card_inf_of_normalizes hDN
   rw [hTDN, hTD, card_bot, mul_one, hTc] at hTDcard
   have hDcard : Nat.card D = (2 ^ q') ^ 2 - 1 := by
     have h1 := hNcard
@@ -183,7 +156,7 @@ theorem false_of_unitary
     have hn' : n ∈ D ⊔ (Tb : Subgroup (K ⧸ center K)) := by
       rw [sup_comm, hTDN]
       exact hn
-    obtain ⟨w, hw, t, ht, rfl⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hDN hn'
+    obtain ⟨w, hw, t, ht, rfl⟩ := gmh_exists_mul_of_mem_sup hDN hn'
     have hwz : w⁻¹ * z₀ * w ∈ Zs := hconj w hw z₀ hz₀
     have htw : t * (w⁻¹ * z₀ * w) = (w⁻¹ * z₀ * w) * t := (mem_sylowCenter.mp hwz).2 t ht
     have hz' : z = w⁻¹ * z₀ * w := by
@@ -344,7 +317,7 @@ theorem false_of_component
       obtain ⟨t, ht, rfl⟩ := hw
       exact hT1 t ht hw2
     · rintro _ ⟨a, ha, rfl⟩
-      refine GoldType.mem_omega1 ?_ ?_
+      refine G310.mem_omega1 ?_ ?_
       · rw [hTbcoe]
         exact ⟨a, hA'P ha, rfl⟩
       · rw [← map_pow, show a ^ 2 = 1 from Subtype.ext (hA2 _ (mem_subgroupOf.mp ha)), map_one]
@@ -495,7 +468,7 @@ theorem normal_of_components
       have h1 : x ∈ A ⊓ K := hxAK
       rw [h, mem_bot] at h1
       exact hxf (h1 ▸ one_mem _)
-    have h1 := GoldExcl.inf_center_ne_bot S.isPGroup hle hnorm hne
+    have h1 := inf_center_ne_bot S.isPGroup hle hnorm hne
     rw [hZS] at h1
     obtain ⟨⟨z, hz⟩, hz1⟩ := Subgroup.ne_bot_iff_exists_ne_one.mp h1
     obtain ⟨hzAK, hzf'⟩ := mem_inf.mp hz

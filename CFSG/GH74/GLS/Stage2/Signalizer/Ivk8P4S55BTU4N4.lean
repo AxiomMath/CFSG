@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTU4N3
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTU4N2
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 

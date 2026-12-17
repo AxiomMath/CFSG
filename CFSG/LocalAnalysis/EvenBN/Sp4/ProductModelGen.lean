@@ -22,12 +22,6 @@ open CFSG.LocalAnalysis.EvenBN.Sp4.BothTrivialProductAxis
 
 variable {K : Type} [Field K] [Finite K] [CharP K 2]
 
-omit [Finite K] in
-theorem rootA_le_antiUnipotent (i : Axis) : rootA K i ≤ antiUnipotent K := by
-  cases i
-  · exact radA1_le_antiUnipotent
-  · exact radA2_le_antiUnipotent
-
 theorem mem_rootC_one_iff {g : antiSp K} :
     g ∈ rootC K Axis.one ↔ (minorAut K).symm g ∈ rootC K Axis.two := by
   have h := mem_centralizer_map (minorAut K) (rootU₂ K) g
@@ -51,17 +45,17 @@ theorem rootC_le_antiUnipotent_sup (i : Axis) :
     rootC K i ≤ antiUnipotent K ⊔ (antiUnipotent K).map (MulAut.conj (weylElt K i)).toMonoidHom := by
   intro g hg
   obtain ⟨a, ha, M, rfl⟩ := rootC_decomp i hg
-  refine mul_mem (mem_sup_left (rootA_le_antiUnipotent i ha)) ?_
+  refine mul_mem (Subgroup.mem_sup_left (SymplecticFourStandard.FullCenter.rootA_le_antiUnipotent i ha)) ?_
   have hle : upperSL2 K ⊔ (upperSL2 K).map (MulAut.conj (weylSL2 K)).toMonoidHom ≤
       (antiUnipotent K ⊔
         (antiUnipotent K).map (MulAut.conj (weylElt K i)).toMonoidHom).comap (sHom K i) := by
-    refine sup_le (fun x hx => mem_sup_left (sHom_upper_le_antiUnipotent i ⟨x, hx, rfl⟩)) ?_
+    refine sup_le (fun x hx => Subgroup.mem_sup_left (sHom_upper_le_antiUnipotent i ⟨x, hx, rfl⟩)) ?_
     rintro _ ⟨x, hx, rfl⟩
     have e : sHom K i ((MulAut.conj (weylSL2 K)).toMonoidHom x) =
         (MulAut.conj (weylElt K i)).toMonoidHom (sHom K i x) := by
       simp [MulAut.conj_apply, map_mul, map_inv, sHom_weylSL2]
     rw [Subgroup.mem_comap, e]
-    exact mem_sup_right ⟨sHom K i x, sHom_upper_le_antiUnipotent i ⟨x, hx, rfl⟩, rfl⟩
+    exact Subgroup.mem_sup_right ⟨sHom K i x, sHom_upper_le_antiUnipotent i ⟨x, hx, rfl⟩, rfl⟩
   refine hle ?_
   rw [upperSL2_sup_conj_weyl]
   exact mem_top M

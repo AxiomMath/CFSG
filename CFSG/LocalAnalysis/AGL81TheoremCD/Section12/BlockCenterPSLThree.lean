@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7SecTop
 public import CFSG.LocalAnalysis.AGLEmbedding.LeviBlockReduce
 import CFSG.LocalAnalysis.AGL81TheoremCD.Section12.TwelveFourJComp
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -26,7 +27,7 @@ theorem center_barM_eq_bot_of_psl_three_odd
   have hc1 : c = 1 := by
     have hdvd : orderOf c ∣ Nat.gcd 3 (Nat.card Fˣ) :=
       Nat.dvd_gcd (orderOf_dvd_of_pow_eq_one hc3) (orderOf_dvd_natCard c)
-    rw [Nat.card_units, hF, gcd_three_two_pow_sub_one_of_odd hf] at hdvd
+    rw [Nat.card_units, hF, gcd_three_two_pow_sub_one hf] at hdvd
     exact orderOf_eq_one_iff.mp (Nat.dvd_one.mp hdvd)
   have hy1 : y = 1 := by
     refine Subtype.ext ?_

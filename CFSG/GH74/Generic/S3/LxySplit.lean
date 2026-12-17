@@ -58,7 +58,7 @@ theorem NbrData.lxy_lieModel_K (hnd : NbrData G t p f x y Iw Iv) {K : Subgroup (
   let e : ↥Iw ⧸ center ↥Iw ≃* ↥K :=
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective φ hφ)
-  exact CFSG.GH74.lieModel_of_mulEquiv e hnd.model_w
+  exact LieModel.of_mulEquiv e hnd.model_w
 
 end Model
 

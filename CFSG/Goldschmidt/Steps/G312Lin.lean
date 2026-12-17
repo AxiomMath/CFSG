@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SectionRank.Ccomm.ElementaryAut
 public import CFSG.LinearAlgebra.LinearGroups.TwoQuadraticOddSections
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -92,7 +95,7 @@ theorem exists_central_involution_mulAut (hp2 : p ≠ 2) {W : Type*} [Group W] [
         have := congrArg (fun g : Matrix.SpecialLinearGroup (Fin 2) (ZMod p) =>
           (g : Matrix (Fin 2) (Fin 2) (ZMod p))) h1
         simpa [hA] using this
-      have hneg := CFSG.LinearGroups.SL2_coe_eq_neg_one_of_sq h2 A hA2 hA1
+      have hneg := SL2_coe_eq_neg_one_of_sq h2 A hA2 hA1
       apply φ.injective
       rw [MulEquiv.apply_symm_apply]
       apply Units.ext

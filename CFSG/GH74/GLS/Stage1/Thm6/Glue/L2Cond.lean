@@ -3,6 +3,11 @@ module
 public import CFSG.GH74.GLS.Stage1.Thm6.Glue.L2Lift
 public import CFSG.GH74.GLS.Stage1.Thm6.Sec12b.Statements129b
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.Algebra.Group.Semigroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.GLS.IVK.Defs
 
 public section
 
@@ -122,7 +127,7 @@ theorem ip_Rd_dihedral (h : SitFacts x Kb e N T) (hQ : Qg x Kb T = Subgroup.zpow
         have hxa : a * x = x * a := (mem_Cx x).1 (hP'C ha)
         obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
         exact ((commute_of_mul_eq hxa).zpow_right k).eq
-      obtain ⟨p, hp, b, hb, rfl⟩ := (mem_sup_iff_of_comm hcomm).1 hr'
+      obtain ⟨p, hp, b, hb, rfl⟩ := (mem_sup_iff_mul_of_commute hcomm).1 hr'
       have hbQ : b ∈ Qg x Kb T := by rw [hQ]; exact hb
       refine ⟨⟨p, hp⟩, ?_⟩
       rw [hΦ]
@@ -133,19 +138,6 @@ theorem ip_Rd_dihedral (h : SitFacts x Kb e N T) (hQ : Qg x Kb T = Subgroup.zpow
     ((MonoidHom.ofInjective hinj).trans (MulEquiv.subgroupCongr hrange)).trans e₂
   have : NeZero (2 ^ m) := ⟨by positivity⟩
   exact Dihedral.isDihedral2_of_equiv e₃
-
-omit [Finite G] in
-theorem zpowers_sq_one {x : G} (hx : x * x = 1) : ∀ b ∈ Subgroup.zpowers x, b * b = 1 := by
-  intro b hb
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
-  rw [← zpow_add, ← two_mul, zpow_mul, zpow_two, hx, one_zpow]
-
-omit [Finite G] in
-theorem zpowers_comm (x : G) : ∀ a ∈ Subgroup.zpowers x, ∀ b ∈ Subgroup.zpowers x, a * b = b * a := by
-  intro a ha b hb
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 ha
-  obtain ⟨l, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
-  rw [← zpow_add, ← zpow_add, add_comm]
 
 theorem elemAb8_data (h : SitFacts x Kb e N T) (hQ : Qg x Kb T = Subgroup.zpowers x)
     (hrk : Rank2Le (Cx x) 3) (hx : x * x = 1) (hx1 : x ≠ 1) {E : Subgroup G} (hET : E ≤ T)
@@ -165,8 +157,8 @@ theorem elemAb8_data (h : SitFacts x Kb e N T) (hQ : Qg x Kb T = Subgroup.zpower
     have hE₁C : E ⊔ Subgroup.zpowers x ≤ Cx x := sup_le hEC (Subgroup.zpowers_le.2 hxC)
     have hE₁ : IsElemAb2 (E ⊔ Subgroup.zpowers x) := by
       intro g hg
-      obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_comm hcomm).1 hg
-      have hbb := zpowers_sq_one hx b hb
+      obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_mul_of_commute hcomm).1 hg
+      have hbb := zpowers_sq_eq_one hx b hb
       have haa := (hE a ha).1
       have hab := hcomm a ha b hb
       refine ⟨?_, ?_⟩
@@ -175,9 +167,9 @@ theorem elemAb8_data (h : SitFacts x Kb e N T) (hQ : Qg x Kb T = Subgroup.zpower
           _ = (a * a) * (b * b) := by simp only [mul_assoc]
           _ = 1 := by rw [haa, hbb, mul_one]
       · intro g' hg'
-        obtain ⟨a', ha', b', hb', rfl⟩ := (mem_sup_iff_of_comm hcomm).1 hg'
+        obtain ⟨a', ha', b', hb', rfl⟩ := (mem_sup_iff_mul_of_commute hcomm).1 hg'
         have h1 : a * a' = a' * a := (hE a ha).2 a' ha'
-        have h2 : b * b' = b' * b := zpowers_comm x b hb b' hb'
+        have h2 : b * b' = b' * b := szh1c_syl_zpowers_comm x b hb b' hb'
         have h3 : a * b' = b' * a := hcomm a ha b' hb'
         have h4 : a' * b = b * a' := hcomm a' ha' b hb
         calc a * b * (a' * b') = a * (b * a') * b' := by simp only [mul_assoc]
@@ -191,7 +183,7 @@ theorem elemAb8_data (h : SitFacts x Kb e N T) (hQ : Qg x Kb T = Subgroup.zpower
     have heq : E = E ⊔ Subgroup.zpowers x :=
       Subgroup.eq_of_le_of_card_ge le_sup_left (by rw [hc]; simpa using hcard)
     rw [heq]
-    exact mem_sup_right (Subgroup.mem_zpowers x)
+    exact Subgroup.mem_sup_right (Subgroup.mem_zpowers x)
   have hchar : ∀ t ∈ T, t ∈ E ↔ phig x Kb t ∈ imgSub x Kb E hEC := by
     intro t ht
     constructor
@@ -222,7 +214,7 @@ theorem elemAb8_data (h : SitFacts x Kb e N T) (hQ : Qg x Kb T = Subgroup.zpower
       exact this.2.2
   have hxorder : orderOf x = 2 := orderOf_eq_prime (by rw [pow_two]; exact hx) hx1
   have hkercard : Nat.card Φ.ker = 2 := by
-    rw [hker, card_subgroupOf (Subgroup.zpowers_le.2 hxE), Nat.card_zpowers, hxorder]
+    rw [hker, toAConfig_aux_card (Subgroup.zpowers_le.2 hxE), Nat.card_zpowers, hxorder]
   have h1 := Subgroup.card_mul_index Φ.ker
   rw [Subgroup.index_ker, hkercard, hc] at h1
   show Nat.card Φ.range = 4
@@ -249,7 +241,7 @@ theorem ip_Rd_fuse (h : SitFacts x Kb e N T) (hQ : Qg x Kb T = Subgroup.zpowers 
       imgSub x Kb S hSC ≤ N.P := by
     intro S hSC hS a ha
     obtain ⟨g, hg, rfl⟩ := (mem_imgSub hSC).1 ha
-    obtain ⟨p, hp, b, hb, rfl⟩ := (mem_sup_iff_of_comm hcommPx).1 (hS hg)
+    obtain ⟨p, hp, b, hb, rfl⟩ := (mem_sup_iff_mul_of_commute hcommPx).1 (hS hg)
     have hbQ : b ∈ Qg x Kb T := by rw [hQ]; exact hb
     rw [phig_mul x Kb (h.T_le_C hp.1) hbQ.2.1, hbQ.2.2, mul_one]
     exact (h.hPN _).2 ⟨p, hp, rfl⟩
@@ -271,7 +263,7 @@ theorem ip_Rd_fuse (h : SitFacts x Kb e N T) (hQ : Qg x Kb T = Subgroup.zpowers 
     · exact hc1
   have hfour : ∀ (S : Subgroup G) (hSC : S ≤ Cx x), Dihedral.IsEA (imgSub x Kb S hSC) →
       Nat.card (imgSub x Kb S hSC) = 4 → IVK.IsFourSubgroup (imgSub x Kb S hSC) :=
-    fun S hSC hS hc4 => isFourSubgroup_of_isEA hS hc4
+    fun S hSC hS hc4 => A7.isFourSubgroup_of_isEA hS hc4
   obtain ⟨g, hgPt, hgmap⟩ := h13fa F h.hF ↥Kb e N _ _ (himgP E hEC hEPx) (himgP E' hE'C hE'Px)
     (hfour E hEC hEA hcardE) (hfour E' hE'C hEA' hcardE')
   have hginv : g⁻¹ ∈ imgSub x Kb (Rdg x Kb e T) (Rd_le_C h) := by
@@ -327,7 +319,7 @@ theorem ip_E8_two (h : SitFacts x Kb e N T) (hQ : Qg x Kb T = Subgroup.zpowers x
     have hEC := hET.trans h.T_le_C
     have hle : imgSub x Kb E hEC ≤ imgSub x Kb (Rdg x Kb e T) hD :=
       imgSub_mono hEC hD (hRd E hET hE)
-    exact ⟨hEC, hchar, isEA_subgroupOf' hEA, by rw [card_subgroupOf hle]; exact hcard⟩
+    exact ⟨hEC, hchar, A7.isEA_subgroupOf' hEA, by rw [toAConfig_aux_card hle]; exact hcard⟩
   obtain ⟨hC₀, hch₀, hEA₀, hcard₀⟩ := data E₀ hE₀T hE₀ hc₀
   have hn₀ : ((imgSub x Kb E₀ hC₀).subgroupOf (imgSub x Kb (Rdg x Kb e T) hD)).Normal := by
     refine ⟨fun n hn g => ?_⟩

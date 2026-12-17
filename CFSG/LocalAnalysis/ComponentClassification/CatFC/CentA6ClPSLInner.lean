@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentA6ClPSLBasic
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearInnerFixed
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBProjectiveInvolutionSplitStructure
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBProjectiveQuadraticMatrix
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_2
 
 public section
 
@@ -23,13 +27,6 @@ namespace PSLA6
 section Inner
 
 variable {n : ℕ} {K : Type} [Field K] [Finite K]
-
-omit [Finite K] in
-theorem eq_one_of_scalar_eq_one {s : ℕ} (hs : 1 ≤ s) {c : Kˣ}
-    (h : GeneralLinearGroup.scalar (Fin s) c = 1) : c = 1 := by
-  have h1 := congrArg (fun M : GL (Fin s) K => (M : Matrix (Fin s) (Fin s) K) ⟨0, hs⟩ ⟨0, hs⟩) h
-  apply Units.ext
-  simpa using h1
 
 omit [Finite K] in
 theorem fixed_of_centralizer {Q : Type} [Group Q] (hQ : commutator Q = ⊤) (A : GL (Fin n) K)
@@ -71,7 +68,7 @@ theorem a6_psl_inner_factor {A : GL (Fin n) K}
     have h4 : e (χ g) = (SpecialLinearGroup.toGL g, 1) := by simp [χ]
     rw [h3, hsc] at h4
     have h5 := Prod.mk.inj h4
-    have hc1 : c = 1 := eq_one_of_scalar_eq_one hs h5.2
+    have hc1 : c = 1 := ivk95l_scalar_eq_one hs h5.2
     have h6 : SpecialLinearGroup.toGL g = 1 := by
       rw [← h5.1, hc1, map_one]
     exact Subgroup.mem_bot.mpr (SpecialLinearGroup.toGL_injective (by rw [h6, map_one]))
@@ -99,16 +96,6 @@ theorem a6_psl_inner_quad {A : GL (Fin n) K}
     exact SpecialLinearGroup.toGL_injective h3
   exact h.psl_witness hperf ψ (fun g => fixed_of_centralizer hperf A χ g)
     (ker_card_le_of_injective ψ hinj hn)
-
-theorem isSolvable_of_card_le_two {Q : Type*} [Group Q] [Finite Q] (h : Nat.card Q ≤ 2) :
-    Group.IsSolvable Q := by
-  have hpos : 0 < Nat.card Q := Nat.card_pos
-  rcases (by omega : Nat.card Q = 1 ∨ Nat.card Q = 2) with h1 | h2
-  · have : Subsingleton Q := (Nat.card_eq_one_iff_unique.mp h1).1
-    exact _root_.Group.isSolvable_of_comm fun a b => Subsingleton.elim _ _
-  · have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-    have := isCyclic_of_prime_card h2
-    exact _root_.Group.isSolvable_of_comm fun a b => (IsCyclic.commGroup (α := Q)).mul_comm a b
 
 theorem isSolvable_fixed_of_comm (hn : 1 ≤ n) (A : GL (Fin n) K)
     (hsq : Matrix.ProjGenLinGroup.mk A ^ 2 = 1)
@@ -154,7 +141,7 @@ theorem factor_cases {t : ℕ} (ht : 1 ≤ t) (hq : Nat.card K = 3 ∨ 9 ≤ Nat
       have := CatalogueBGeneralLinear.specialLinear_perfect 2 K le_rfl (Or.inr (by omega))
         (Or.inr (by omega))
       have h1 := hb Group.IsPerfect.commutator_eq_top
-      rw [card_SL_two] at h1
+      rw [LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two] at h1
       have h2 : 81 ≤ Nat.card K ^ 2 := by nlinarith
       have h3 : 9 * 80 ≤ Nat.card K * (Nat.card K ^ 2 - 1) := Nat.mul_le_mul h9 (by omega)
       omega
@@ -245,7 +232,7 @@ theorem a6_psl_inner_quad_main {f : ℕ} (hK : Nat.card K = 3 ^ f) (hf : 1 ≤ f
     rcases Nat.lt_or_ge m 3 with hm3 | hm3
     · have hm2 : m = 2 := by omega
       subst hm2
-      rw [card_SL_two] at hb
+      rw [LocalAnalysis.WeakClosure81.CfgLemmaQ.card_specialLinearGroup_two] at hb
       rcases hq with h3 | h9
       · exact ⟨by omega, eq_one_of_three_pow_eq_three (hK ▸ h3)⟩
       · exfalso
@@ -288,7 +275,7 @@ theorem a6_psl_inner (hO : LieOrderFormulasInput) {n f : ℕ} {K : Type} [Field 
     · exact Or.inl h3
   have hodd : Odd (Nat.card K) := by rw [hK]; exact Odd.pow (by decide)
   have h2 : (2 : K) ≠ 0 := Ring.two_ne_zero
-    (CatalogueBHigherLinearInner.ringChar_ne_two_of_odd_card K hodd)
+    (ClassicalInvolution.QuaternionStructure.ringChar_ne_two_of_odd_natCard K hodd)
   have hne : innerDiagonalAction n K A ≠ 1 := fun h1 => by
     rw [h1, orderOf_one] at hσ
     exact absurd hσ (by norm_num)

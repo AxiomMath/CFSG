@@ -87,14 +87,6 @@ private theorem isQuasisimple_or_isSolvable_blockSU
   · left
     exact SURepair.isQuasisimple_blockSU_of_two_le (f := n) (n := d) hKd hn hS
 
-private theorem not_isSolvable_of_isQuasisimple_native {Q : Type*} [Group Q]
-    (hQ : CFSG.IsQuasisimple Q) : ¬ Group.IsSolvable Q := by
-  obtain ⟨hperf, hsimple, -⟩ := hQ
-  have : Nontrivial (Q ⧸ Subgroup.center Q) := hsimple.toNontrivial
-  have : Nontrivial Q := (QuotientGroup.mk'_surjective (Subgroup.center Q)).nontrivial
-  have : Group.IsPerfect Q := hperf
-  exact Group.IsPerfect.not_isSolvable Q
-
 private theorem blockSU_empty_eq_bot {d n : ℕ} {K : Type} [Field K] :
     TableBUE.blockSU (K := K) (n := n) (∅ : Finset (Fin d)) = ⊥ := by
   rw [Subgroup.eq_bot_iff_forall]
@@ -173,7 +165,7 @@ private theorem eq_of_le_blockSU
   have hsub : (Q.subgroupOf (TableBUE.blockSU (K := K) (n := n) S)).IsSubnormal :=
     hQB.2.1.subgroupOf
   rcases isQuasisimple_or_isSolvable_blockSU hKd hS with hBq | hBsol
-  · rcases quasisimple_subnormal_subgroups hBq hsub with htop | hcen
+  · rcases Monster.B.CTIB.subnormal_eq_top_or_le_center hBq hsub with htop | hcen
     · have hBleQ : TableBUE.blockSU (K := K) (n := n) S ≤ Q :=
         Subgroup.subgroupOf_eq_top.1 htop
       exact le_antisymm hQB.1 hBleQ
@@ -197,7 +189,7 @@ private theorem eq_of_le_blockSU
         ↥(Q.subgroupOf (TableBUE.blockSU (K := K) (n := n) S)) :=
       (isQuasisimple_congr (Subgroup.subgroupOfEquivOfLe hQB.1)).2
         ((CFSG.ComponentClassification.AssemblyBPredicates.isQuasisimple_iff_native Q).1 hQB.2.2)
-    exact (not_isSolvable_of_isQuasisimple_native hQq) inferInstance
+    exact (RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hQq) inferInstance
 
 open Classical in
 theorem eq_blockSU_of_isComponentOf_ggFix_diag

@@ -9,6 +9,8 @@ import CFSG.Quasithin.Background.BlueprintB2Frattini
 import CFSG.Quasithin.Background.E2SeventeenSolv
 import CFSG.RankThree.GF2n.Stroth78.Sec4PSUEndAut
 import CFSG.Sporadic.Recognition.LyonsAmalgamExtAut
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -17,16 +19,6 @@ namespace CFSG.RankThree.GF2n.Stroth78
 open CFSG CFSG.Open CFSG.RankThree.GF2n.Tim79a CFSG.Fischer.Classification.Unitary
 
 namespace Sec4PSUEnd
-
-private theorem inf_centralizer_eq_bot {Y : Type} [Group Y] {X : Subgroup Y}
-    (hZ : Subgroup.center ↥X = ⊥) : X ⊓ Subgroup.centralizer (X : Set Y) = ⊥ := by
-  rw [eq_bot_iff]
-  intro g hg
-  rw [Subgroup.mem_inf] at hg
-  have hgZ : (⟨g, hg.1⟩ : ↥X) ∈ Subgroup.center ↥X :=
-    Subgroup.mem_center_iff.mpr fun h => Subtype.ext (Subgroup.mem_centralizer_iff.mp hg.2 h h.2)
-  rw [hZ, Subgroup.mem_bot] at hgZ
-  exact Subgroup.mem_bot.mpr (congrArg Subtype.val hgZ)
 
 private theorem notMem_of_conj_eq_inv {Y : Type} [Group Y] {X : Subgroup Y} {ρ : Y}
     (hρ : orderOf ρ = 3) (hρC : Subgroup.zpowers ρ = Subgroup.centralizer (X : Set Y)) {l : Y}
@@ -55,7 +47,7 @@ private theorem sup_zpowers_inf_centralizer_eq_bot {Y : Type} [Group Y] {X : Sub
     have h : x * y * (x * y) = x * (y * x * y⁻¹) * (y * y) := by group
     rw [h, hyy, mul_one]
     exact X.mul_mem hx (Subgroup.Normal.conj_mem x hx y)
-  rw [inf_centralizer_eq_bot hZ, Subgroup.mem_bot] at hcc
+  rw [inf_centralizer_eq_bot_of_center hZ, Subgroup.mem_bot] at hcc
   rw [← hρC] at hcC
   have hc3 : (x * y) ^ 3 = 1 :=
     orderOf_dvd_iff_pow_eq_one.mp (hρ ▸ orderOf_dvd_of_mem_zpowers hcC)
@@ -84,7 +76,7 @@ private theorem sup_centralizer_eq_top {Y : Type} [Group Y] {X : Subgroup Y} [X.
   refine eq_top_iff.mpr fun y _ => ?_
   obtain ⟨k, hk⟩ := hK (MulAut.conjNormal y)
   have hc : (k : Y)⁻¹ * y ∈ Subgroup.centralizer (X : Set Y) := by
-    apply CFSG.Quasithin.BlueprintB2.mem_centralizer_of_conjNormal_eq_one
+    apply mem_centralizer_of_conjNormal_eq_one
     change MulAut.conjNormal (k : Y) = MulAut.conjNormal y at hk
     rw [map_mul, map_inv, hk, inv_mul_cancel]
   rw [← mul_inv_cancel_left (k : Y) y]
@@ -117,7 +109,7 @@ private theorem index_eq_six {Y : Type} [Group Y] {X : Subgroup Y} [X.Normal]
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (MulAut.conjNormal (H := X)).ker,
       Nat.card_congr (QuotientGroup.quotientKerEquivOfSurjective _ hsurj).toEquiv,
       card_mulAut_of_mulEquiv_U2 φ,
-      CFSG.Sporadic.Recognition.LyonsSims.ker_conjNormal_eq_centralizer, ← hρC, Nat.card_zpowers,
+      ker_conjNormal, ← hρC, Nat.card_zpowers,
       hρ]
   have h := X.card_mul_index
   rw [(Nat.card_congr φ.toEquiv).trans CFSG.GH74.Exceptional.card_U2_four, hY] at h
@@ -145,7 +137,7 @@ theorem isOmegaMinusSixByThree_of_mulEquiv_U2 {Y : Type} [Group Y] [Finite Y]
   · rw [hρC] at hc
     exact Subgroup.mem_centralizer_iff.mp hc a ha
   · rw [hρC]
-    exact inf_centralizer_eq_bot hZ
+    exact inf_centralizer_eq_bot_of_center hZ
   · rw [Nat.card_zpowers, hρ]
   · rw [sup_right_comm, hρC]
     exact sup_centralizer_eq_top hbij.2

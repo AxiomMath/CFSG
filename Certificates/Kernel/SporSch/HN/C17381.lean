@@ -9,6 +9,8 @@ public import CFSG.Certificates.Kernel.HNLocal.AddSound
 public import CFSG.Certificates.Kernel.SporSch.HNXCnt.Seed
 public import CFSG.Certificates.Kernel.SporSch.HNXCnt.Asm
 public import CFSG.HardMathSupport.Dickson.I271.SporGenR3Aux.HNFiveCertBase
+import CFSG.Certificates.Kernel.HNLocal.Mat
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_3
 
 public section
 
@@ -152,8 +154,6 @@ theorem rep_congr {A B : ℕ} {M N : M133} (e : A = B) (h : Rep A M) (hM : M = N
   subst e hM
   exact h
 
-theorem eqK_eq {a b : ℕ} (h : eqK a b = true) : a = b := Nat.eq_of_beq_eq_true h
-
 theorem subI_eq (X : ℕ) : CFSG.KC.LL.HN.subI X =
     CFSG.KC.Ord.redP 13 CFSG.KD.OrdHN.L CFSG.KD.OrdHN.H 5 9 (X + 4 * ONE) := by
   unfold CFSG.KC.LL.HN.subI
@@ -161,7 +161,7 @@ theorem subI_eq (X : ℕ) : CFSG.KC.LL.HN.subI X =
 
 theorem rep_sub {X : ℕ} {M : M133} (h : Rep X M) : Rep (CFSG.KC.LL.HN.subI X) (M - 1) := by
   rw [subI_eq]
-  obtain ⟨h1, h2⟩ := CFSG.KS.HNLocal.subOne_sound CFSG.KD.OrdHN.consts h.1
+  obtain ⟨h1, h2⟩ := CFSG.KS.HNLocal.MatPf.subOne_sound' CFSG.KD.OrdHN.consts h.1
   refine ⟨h1, ?_⟩
   rw [← h.2]
   exact h2
@@ -180,10 +180,10 @@ theorem om_zero : OM 0 = 0 := by
   rfl
 
 theorem rep_zero {X : ℕ} {M : M133} (h : Rep X M) (e : eqK X 0 = true) : M = 0 := by
-  rw [← h.2, eqK_eq e, om_zero]
+  rw [← h.2, CFSG.KS.ConjKey.eqK_spec e, om_zero]
 
 theorem rep_one {X : ℕ} {M : M133} (h : Rep X M) (e : eqK X ONE = true) : M = 1 := by
-  rw [← h.2, eqK_eq e, HNXP.one_ord]
+  rw [← h.2, CFSG.KS.ConjKey.eqK_spec e, HNXP.one_ord]
 
 theorem ent_lt {X : ℕ} (hX : Canon 5 133 13 X) {j : ℕ} (hj : j < 133) : e0 X j < 5 := by
   have h := hX.2 j (by omega)
@@ -238,9 +238,9 @@ theorem full_of {G GI Y S C Q A L R W F : ℕ} {Mg Mc MA ML MR MW MF : M133}
     (k4 : eqK (mm F (mm (CFSG.KC.LL.HN.subI Y) (CFSG.KC.LL.HN.subI Y))) 0 = true)
     (k5 : Bool.not (Nat.beq (e0 (mm (mm F (CFSG.KC.LL.HN.subI S)) A) 1) 0) = true) :
     Hn5Full Mg Mc MA ML MR MW MF := by
-  have rY : Rep Y (Mg ^ 6) := rep_congr (eqK_eq c1)
+  have rY : Rep Y (Mg ^ 6) := rep_congr (CFSG.KS.ConjKey.eqK_spec c1)
     (rep_mul (rep_mul (rep_mul (rep_mul (rep_mul hG hG) hG) hG) hG) hG) (pow6 Mg)
-  have rS : Rep S (Mg ^ 10) := rep_congr (eqK_eq c2)
+  have rS : Rep S (Mg ^ 10) := rep_congr (CFSG.KS.ConjKey.eqK_spec c2)
     (rep_mul (rep_mul (rep_mul (rep_mul rY hG) hG) hG) hG) (by
       simp only [pow_succ, pow_zero, one_mul])
   have h30 : Mg ^ 30 = 1 :=
@@ -254,7 +254,7 @@ theorem full_of {G GI Y S C Q A L R W F : ℕ} {Mg Mc MA ML MR MW MF : M133}
       _ = Mg ^ 29 := by rw [hgi, mul_one]
   have rGI : Rep GI (Mg ^ 29) := ⟨hGI.1, e29⟩
   have rQ : Rep Q (Mg ^ 29 * Mc * Mg * Mc * Mg ^ 29) :=
-    rep_congr (eqK_eq cq) (rep_mul (rep_mul (rep_mul (rep_mul rGI hC) hG) hC) rGI) rfl
+    rep_congr (CFSG.KS.ConjKey.eqK_spec cq) (rep_mul (rep_mul (rep_mul (rep_mul rGI hC) hG) hC) rGI) rfl
   have rT := rep_sub rY
   have rT2 := rep_mul rT rT
   refine ⟨h30, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -264,12 +264,12 @@ theorem full_of {G GI Y S C Q A L R W F : ℕ} {Mg Mc MA ML MR MW MF : M133}
   · have := om_ne (c := 1) rS (j := 0) (by norm_num) (by norm_num) e2
     rw [Nat.cast_one] at this
     exact this
-  · have := congrArg OM (eqK_eq cqy)
+  · have := congrArg OM (CFSG.KS.ConjKey.eqK_spec cqy)
     rwa [(rep_mul rQ rY).2, (rep_mul rY rQ).2] at this
   · exact om_ne2 (rep_mul rS rQ) (rep_mul rQ rS) (j := 0) (by norm_num) e3
   · exact rep_zero (rep_mul rT hA) k1
   · exact rep_one (rep_add (rep_mul hA hL) (rep_mul hR rT)) k2
-  · have := congrArg OM (eqK_eq k3)
+  · have := congrArg OM (CFSG.KS.ConjKey.eqK_spec k3)
     rwa [(rep_mul (rep_sub rQ) hA).2, (rep_mul rT2 hW).2] at this
   · exact rep_zero (rep_mul hF rT2) k4
   · have := om_ne (c := 0) (rep_mul (rep_mul hF (rep_sub rS)) hA) (j := 1) (by norm_num)
@@ -296,7 +296,7 @@ theorem rep_C : Rep CFSG.KD.HN17381.C (matJ (seedWordJ cWord)) := by
     obtain ⟨l, hl, rfl⟩ := hc
     rcases cWord_letters l hl with rfl | rfl <;> norm_num
   obtain ⟨h1, h2⟩ := HNPt2103.mat_word hcs
-  refine rep_congr (eqK_eq ch17381_c) ⟨h1, h2⟩ ?_
+  refine rep_congr (CFSG.KS.ConjKey.eqK_spec ch17381_c) ⟨h1, h2⟩ ?_
   rw [HNPt2103.prod_seed cWord cWord_letters, HNPt2085.seedWordJ_eq]
 
 theorem full17381 : Hn5Full (matJ g3J) (matJ (seedWordJ cWord)) (toMat 5 133 (rowsOf 5 133 dataA))

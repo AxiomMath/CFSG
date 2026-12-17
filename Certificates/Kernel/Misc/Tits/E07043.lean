@@ -12,6 +12,10 @@ import all Init.Data.Range.Basic
 import all Init.Data.Array.Basic
 import all Init.Data.List.Basic
 import CFSG.Certificates.Kernel.Spor.RawSiftK
+import Certificates.Kernel.SporSch.Tits.Central2263
+import CFSG.Shared.Certificates.Kernel.Misc.Tits.K0D7050
+import CFSG.Shared.Quasithin.Recognition.RuRank3Tits13Inputs
+import CFSG.Shared.Sporadic.Schreier.TitsCert
 
 public section
 
@@ -27,11 +31,7 @@ open CertificateChecks.KernelSpor.Tits2264 CertificateChecks.KernelSporSch
 
 abbrev Cn (p : Nat) : Prop := canonK 1755 11 (mask 11) (1755 * 11) p = true
 
-theorem szOK' : szOK 1755 11 = true := by decide
-
-theorem cId : Cn (pidn 1755 11) := (CFSG.KC.BfsPin.PP.id szOK').1
-
-theorem idA_eq' : idA 1755 = unpack 1755 11 (pidn 1755 11) := CFSG.KC.BfsPin.idA_eq szOK'
+theorem cId : Cn (pidn 1755 11) := (CFSG.KC.BfsPin.PP.id KernelEvenBN.szOK1755).1
 
 theorem cmp {p q : Nat} (hp : Cn p) (hq : Cn q) :
     compA 1755 (unpack 1755 11 p) (unpack 1755 11 q) = unpack 1755 11 (pc p q) :=
@@ -46,7 +46,7 @@ theorem eqU {p q : Nat} (hp : Cn p) (hq : Cn q) :
 
 theorem powU {p : Nat} (hp : Cn p) :
     ∀ k, powArr 1755 (unpack 1755 11 p) k = unpack 1755 11 (pw p k) ∧ Cn (pw p k)
-  | 0 => ⟨idA_eq', cId⟩
+  | 0 => ⟨TitsCentral.id_eq, cId⟩
   | k + 1 => by
     obtain ⟨h1, h2⟩ := powU hp k
     refine ⟨?_, cmpC hp h2⟩
@@ -57,13 +57,8 @@ theorem cOf {P : Nat} (h : permC P = true) : Cn P := (permC_spec h).2.1
 
 theorem cIOf {P : Nat} (h : permC P = true) : Cn (pinvS 1755 11 (mask 11) P) := (permC_spec h).2.2
 
-theorem invU {P : Nat} (h : permC P = true) :
-    invCand 1755 (unpack 1755 11 P) = unpack 1755 11 (pinvS 1755 11 (mask 11) P) :=
-  CFSG.KC.BfsPin.invCand_unpack (permC_spec h).1
-
 theorem pSA : permC SA = true := ((bAnd_iff (permC SA) (permC SB)).1 kPerm).1
 theorem pSB : permC SB = true := ((bAnd_iff (permC SA) (permC SB)).1 kPerm).2
-theorem pK {j : Nat} (hj : j < 5) : permC (TK.F j) = true := allN_spec permK j hj
 
 theorem sa_eq : ruSdA = unpack 1755 11 SA := by
   change hexTable 3 1755 (1755 * 0) ruSdText = _
@@ -91,11 +86,11 @@ theorem gens_eq {i : Nat} (hi : i < 3) : titsK0Gens[i]! = unpack 1755 11 (TK.F i
   exact k_eq (by omega)
 
 theorem bl_get {x : Nat} (hx : x < 1755) : titsK0Bl[x]! = Bf x := by
-  rw [bl_eq, CFSG.KC.BfsPin.unpack_get' hx]
+  rw [bl_eq, SporSch.unpack_getT hx]
   rfl
 
 theorem g_get {i x : Nat} (hi : i < 3) (hx : x < 1755) : (titsK0Gens[i]!)[x]! = gK i x := by
-  rw [gens_eq hi, CFSG.KC.BfsPin.unpack_get' hx]
+  rw [gens_eq hi, SporSch.unpack_getT hx]
   rfl
 
 theorem g_lt {i x : Nat} (hi : i < 3) (hx : x < 1755) : gK i x < 1755 := by
@@ -112,12 +107,6 @@ theorem tauK : ∀ i < 3, ∀ c < 26, (titsK0Tau[i]!)[c]! = Tf i c := by decide 
 
 theorem repsK : ∀ c < 26, titsK0BlReps[c]! = Rp c := by decide +kernel
 
-theorem T_le : T ≤ titsA := by
-  unfold T
-  rw [Subgroup.closure_le]
-  rintro _ ⟨j, rfl⟩
-  exact titsD_le_titsA (titsT_mem_titsD (i := j.val) (by omega))
-
 theorem t_mem : t ∈ titsA := by
   have e : t = titsGen 1 := by
     rw [titsGen, gen_eq (by norm_num)]
@@ -125,17 +114,9 @@ theorem t_mem : t ∈ titsA := by
   rw [e]
   exact titsGen_mem_titsA (by norm_num)
 
-theorem inA_of_mem {P : Nat} (hP : permC P = true)
-    (hm : permOfArr 1755 (unpack 1755 11 P) ∈ titsA) : inTitsA (unpack 1755 11 P) = true := by
-  rw [← titsQA_original] at hm
-  exact (siftA_iff_mem_ofArrays (n := 1755) (hn := by norm_num) (hk := by
-      rw [titsAmbientArrs_size]; norm_num) (hb := by decide) (chunks := 4)
-    titsChains_check.2.2.2.2.2.1 (by norm_num) titsChains_check.2.2.2.2.2.2.2.2.1
-    (rep_of hP).1).2 hm
-
 theorem inA_of_D {P : Nat} (hP : permC P = true) (hs : siftD P = true) :
     inTitsA (unpack 1755 11 P) = true :=
-  inA_of_mem hP (T_le (mem_T hs hP))
+  inA_of_mem hP (Batch7050.T_le (mem_T hs hP))
 
 theorem inA_of_a {P : Nat} (hP : permC P = true)
     (hs : bAnd(siftD (pc P (GI 1)), permC (pc P (GI 1))) = true) :
@@ -147,7 +128,7 @@ theorem inA_of_a {P : Nat} (hP : permC P = true)
   have hinv : permOfArr 1755 (unpack 1755 11 (GI 1)) = t⁻¹ :=
     (rep_of TitsPi.permGI).1.unique (rep_of (gperm 1 (by norm_num))).2
   rw [hinv] at hm
-  have h3 := mul_mem (T_le hm) t_mem
+  have h3 := mul_mem (Batch7050.T_le hm) t_mem
   rwa [inv_mul_cancel_right] at h3
 
 theorem bindsK : Binds 1755 11 TitsK0.S 5 3 TitsK0.BP titsK0Strong (ruBaseArr 1755 [0, 12, 1]) := by
@@ -156,10 +137,6 @@ theorem bindsK : Binds 1755 11 TitsK0.S 5 3 TitsK0.BP titsK0Strong (ruBaseArr 17
   · rw [k_eq hj, Nat.eq_of_beq_eq_true (allN_spec kS j hj)]
   · rw [Nat.eq_of_beq_eq_true (allN_spec kB t ht)]
     interval_cases t <;> rfl
-
-theorem permsK :
-    allN 5 (fun j => permOK 1755 11 (mask 11) (1755 * 11) (TitsK0.S j) (TitsK0.SI j)) = true :=
-  (CFSG.KS.Raw.Orb.head_facts TitsK0.head).1
 
 theorem inK0_of {G : Nat} (hp : permC G = true) (h : sk G = true) :
     inTitsK0 (unpack 1755 11 G) = true :=
@@ -262,14 +239,14 @@ theorem c7043 :
     obtain ⟨⟨ha1, ha2⟩, hb1, hb2⟩ := hk
     rw [sa_eq, sb_eq, conj_eq pSA hi, conj_eq pSB hi, inK0_of ha2 ha1, inK0_of hb2 hb1]
     rfl
-  · rw [sa_eq, (powU cA 8).1, idA_eq', eqU (powU cA 8).2 cId]
+  · rw [sa_eq, (powU cA 8).1, TitsCentral.id_eq, eqU (powU cA 8).2 cId]
     exact p8
-  · rw [sa_eq, (powU cA 4).1, idA_eq', eqU (powU cA 4).2 cId]
+  · rw [sa_eq, (powU cA 4).1, TitsCentral.id_eq, eqU (powU cA 4).2 cId]
     cases hq : Nat.beq (pw SA 4) (pidn 1755 11)
     · rfl
     · rw [hq] at p4
       exact absurd p4 Bool.false_ne_true
-  · rw [sb_eq, cmp cB cB, idA_eq', eqU (cmpC cB cB) cId]
+  · rw [sb_eq, cmp cB cB, TitsCentral.id_eq, eqU (cmpC cB cB) cId]
     exact pbb
   · rw [sb_eq, sa_eq]
     unfold CFSG.Quasithin.RuRank3.conjArr

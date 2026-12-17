@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.SzF53MTab
+import CFSG.Mathlib.GroupTheory.Perm.Sign
 
 public section
 
@@ -41,14 +42,6 @@ theorem prod_eps (w : orth.W) :
   decide +kernel
 
 
-theorem pow_mod_two {Mg : Type*} [CommGroup Mg] {y : Mg} (hy : y * y = 1) (n : ℕ) :
-    y ^ (n % 2) = y ^ n := by
-  conv_rhs => rw [← Nat.mod_add_div n 2, pow_add, pow_mul, sq, hy, one_pow, mul_one]
-
-theorem pow_val_add {Mg : Type*} [CommGroup Mg] {y : Mg} (hy : y * y = 1) (a b : ZMod 2) :
-    y ^ (a + b).val = y ^ a.val * y ^ b.val := by
-  rw [ZMod.val_add, pow_mod_two hy, pow_add]
-
 @[expose] def t012 : Perm (Fin 5) := swap 0 1 * swap 1 2
 
 @[expose] def t013 : Perm (Fin 5) := swap 0 1 * swap 1 3
@@ -75,9 +68,6 @@ theorem t012_prop : t012 ^ 3 = 1 ∧ Perm.sign t012 = 1 ∧ t012 4 = 4 := by
 
 theorem t013_prop : t013 ^ 3 = 1 ∧ Perm.sign t013 = 1 ∧ t013 4 = 4 := by
   unfold t013; decide +kernel
-
-theorem exists_alt_with_apply : ∀ i : Fin 5, ∃ g : Perm (Fin 5), Perm.sign g = 1 ∧ g 4 = i := by
-  decide +kernel
 
 
 theorem exists_section (M : Model 5) (π : M.W →* orth.W) (hπs : Function.Surjective π)
@@ -129,7 +119,7 @@ theorem exists_section (M : Model 5) (π : M.W →* orth.W) (hπs : Function.Sur
       · exact hgen _ t012_prop.1 t012_prop.2.1 t012_prop.2.2
       · exact hgen _ t013_prop.1 t013_prop.2.1 t013_prop.2.2
     exact hcl (a4_le_closure (Perm.mem_alternatingGroup.mp hσ) h4)
-  choose g hgs hg4 using exists_alt_with_apply
+  choose g hgs hg4 using exists_even_perm_moving_four
   set y : Fin 5 → M.W := fun i => M.act (g i) x with hydef
   have hy2 : ∀ i, y i * y i = 1 := fun i => M.sq _
   have hyπ : ∀ i, π (y i) = eps i := by
@@ -162,7 +152,7 @@ theorem exists_section (M : Model 5) (π : M.W →* orth.W) (hπs : Function.Sur
     refine Finset.prod_congr rfl fun i _ => ?_
     have : Multiplicative.toAdd (vec (w * w')) i =
         Multiplicative.toAdd (vec w) i + Multiplicative.toAdd (vec w') i := rfl
-    rw [this, pow_val_add (hy2 i)]
+    rw [this, CGT.Stroth77.pow_val_add_of_sq (hy2 i)]
   refine ⟨MonoidHom.mk' s0 hs0, fun w => ?_, fun σ hσ w => ?_⟩
   · show π (∏ i : Fin 5, (y i) ^ (Multiplicative.toAdd (vec w) i).val) = w
     rw [map_prod]

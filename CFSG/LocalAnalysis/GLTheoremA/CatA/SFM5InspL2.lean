@@ -70,7 +70,7 @@ theorem I1431InspL2_of_L2CentreThree
       have := hsolv
       have hXs : Group.IsSolvable ↥(fixSubgroup τ) :=
         Group.isSolvable_of_surjective (f := ψ.symm.toMonoidHom) ψ.symm.surjective
-      exact not_comp_of_solvable hXs hA
+      exact HardMathSupport.Solomon.Coordinator.false_of_comp_of_solvable hXs hA
     ·
       obtain ⟨F₀, hF₀f, hF₀fin, hF₀card, ⟨ψ₀⟩⟩ :=
         CFSG.HardMathSupport.Solomon.Coordinator.l2FieldFixed_holds F β hβ3 hβ1 σ φ γ hφ hβγ

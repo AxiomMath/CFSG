@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bL34Tools
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bSmallInv
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB5bLemma513
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmBCatalog5L34
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -31,7 +32,7 @@ theorem nonempty_quotient_center_equiv_zStarBar {H : Type} [Group H] (K : Subgro
   set N := pPrimeCore 2 ↥K with hN
   set M : Subgroup ↥K := (center (↥K ⧸ N)).comap (QuotientGroup.mk' N) with hM
   have hMeq : Open.fusionZStar ↥K = M :=
-    comap_center_congr (fusionOddCore_eq_pPrimeCore ↥K)
+    comap_center_congr (EvenSporadicStandard.M24Std.KForm.Mod.fusionOddCore_eq_pPrimeCore ↥K)
   have hNM : N ≤ M := by
     intro y hy
     show QuotientGroup.mk' N y ∈ center (↥K ⧸ N)
@@ -83,7 +84,7 @@ theorem false_of_row514 (hB1 : ConjFixStatement) (hB6 : SylowKernelStatement)
       have hzJ : z ∈ h.J := h.toHyp52.D_le_J hzD
       have hmem : g⁻¹ * h.a * g ∈ h.J ⊔ zpowers h.a := by
         rw [hgy]
-        exact mul_mem (mem_sup_right (mem_zpowers _)) (mem_sup_left hzJ)
+        exact mul_mem (Subgroup.mem_sup_right (mem_zpowers _)) (Subgroup.mem_sup_left hzJ)
       have hnot : g⁻¹ * h.a * g ∉ zpowers h.a := by
         rw [hgy]
         intro hm
@@ -96,13 +97,13 @@ theorem false_of_row514 (hB1 : ConjFixStatement) (hB6 : SylowKernelStatement)
         exact absurd hz2 (by norm_num)
       have hPP := h.toHyp52.inf_conjugate_P_eq_bot hB1 hB6 hCF23 hCF24 hCFc cfSmallInv hmem hnot
       have hbg : b ∈ conjugate h.P g := by
-        rw [mem_conjugate_iff, hgb, mul_inv_cancel_right]
+        rw [SolAltLit.mem_conjugate_iff_conj, hgb, mul_inv_cancel_right]
         exact hbP
       have := hPP ▸ mem_inf.mpr ⟨hbP, hbg⟩
       have hb1 : b = 1 := mem_bot.mp this
       rw [hb1, orderOf_one] at hb
       exact absurd hb (by norm_num)
-    · rwa [eq_of_mem_zpowers_of_orderOf_eq_two hb hyB hy1] at hgy
+    · rwa [eq_of_mem_zpowers_of_ne_one hb hyB hy1] at hgy
   set c := h.x * g with hc
   have hcb : c⁻¹ * b * c = h.a * z := by
     have hgb' : g⁻¹ * b * g = b := by rw [mul_assoc, ← hgb, ← mul_assoc, inv_mul_cancel, one_mul]
@@ -184,7 +185,7 @@ theorem false_of_row514 (hB1 : ConjFixStatement) (hB6 : SylowKernelStatement)
     obtain ⟨m, -, hmS⟩ := exists_conjugate_le_of_sylow hSyl hE₂C hE₂p
     have h16 := h.card_le_sixteen hB7 hST hT (hAut (OddBar h.J) hJ) hmS (by
       intro e he
-      rw [mem_conjugate_iff] at he
+      rw [SolAltLit.mem_conjugate_iff_conj] at he
       have := hE₂2 _ he
       have h4 : m * e ^ 2 * m⁻¹ = 1 := by rw [← conj_pow]; exact this
       calc e ^ 2 = m⁻¹ * (m * e ^ 2 * m⁻¹) * m := by group

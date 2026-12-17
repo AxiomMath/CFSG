@@ -39,19 +39,8 @@ theorem eq_one_of_pow_three_eq_one {c : Kˣ} (hc : c ^ 3 = 1) : c = 1 := by
   · exact absurd (h ▸ h2) h3
 
 omit [Finite K] in
-theorem scalars_three_eq_bot : scalars 3 K = ⊥ := by
-  rw [eq_bot_iff]
-  rintro A ⟨c, hc, hA⟩
-  rw [Subgroup.mem_bot]
-  have hc1 := eq_one_of_pow_three_eq_one h3 hc
-  subst hc1
-  apply Subtype.ext
-  change (A : Matrix (Fin 3) (Fin 3) K) = 1
-  rw [hA, Units.val_one, map_one]
-
-omit [Finite K] in
 theorem proj_injective : Function.Injective (proj 3 K) := by
-  rw [← MonoidHom.ker_eq_bot_iff, ker_proj, scalars_three_eq_bot h3]
+  rw [← MonoidHom.ker_eq_bot_iff, ker_proj, SBd8.scalars_three_eq_bot h3]
 
 theorem linearAutGroup_le_inner : linearAutGroup 3 K ≤ inner (projectiveSL 3 K) := by
   have h1 := UnitaryHigher.relIndex_inner_linearAutGroup_dvd (k := K) (n := 3) (by norm_num)
@@ -61,17 +50,6 @@ theorem linearAutGroup_le_inner : linearAutGroup 3 K ≤ inner (projectiveSL 3 K
   exact Subgroup.relIndex_eq_one.mp h1
 
 end Cube
-
-omit [Finite K] in
-theorem exists_pow_conjAut_fieldAut (A : GL (Fin 3) K) (σ : K ≃+* K) (m : ℕ) :
-    ∃ B : GL (Fin 3) K,
-      (conjAut 3 K A * fieldAut 3 K σ) ^ m = conjAut 3 K B * fieldAut 3 K (σ ^ m) := by
-  induction m with
-  | zero => exact ⟨1, by rw [pow_zero, pow_zero, map_one, map_one, one_mul]⟩
-  | succ m ih =>
-    obtain ⟨B, hB⟩ := ih
-    refine ⟨B * GeneralLinearGroup.map ((σ ^ m : K ≃+* K) : K →+* K) A, ?_⟩
-    rw [pow_succ, hB, conjAut_mul_fieldAut_mul, pow_succ]
 
 theorem fieldAut_mem_of_pow_mem {σ : K ≃+* K} {m : ℕ} (hm : Nat.Coprime m (Nat.card (RingAut K)))
     (h : fieldAut 3 K σ ^ m ∈ linearAutGroup 3 K) : fieldAut 3 K σ ∈ linearAutGroup 3 K := by
@@ -99,7 +77,7 @@ theorem two_elt_cases {f : ℕ} (hf : Odd f) (hK : Nat.card K = 2 ^ f)
   have hE : ∀ (A : GL (Fin 3) K) (σ : K ≃+* K) (j : ℕ),
       (conjAut 3 K A * fieldAut 3 K σ) ^ (2 ^ j) = 1 → fieldAut 3 K σ ∈ linearAutGroup 3 K := by
     intro A σ j hj
-    obtain ⟨B, hB⟩ := exists_pow_conjAut_fieldAut A σ (2 ^ j)
+    obtain ⟨B, hB⟩ := CGT.PushingUpLit.SolKNA.R4.TwinSocF4.L3.pow_conj_field A σ (2 ^ j)
     rw [hj] at hB
     have h1 : fieldAut 3 K σ ^ (2 ^ j) = conjAut 3 K B⁻¹ := by
       rw [← map_pow, map_inv]

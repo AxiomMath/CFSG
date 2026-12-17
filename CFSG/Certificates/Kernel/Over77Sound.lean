@@ -3,6 +3,8 @@ module
 public import Certificates.Data.Kernel.Over77.Checks
 public import CFSG.Certificates.Kernel.Spor.PcompFacts
 public import Mathlib.GroupTheory.OrderOfElement
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -75,26 +77,21 @@ theorem wordP_mem {G : Nat → Equiv.Perm (Fin 77)} {H : Subgroup (Equiv.Perm (F
 @[expose] def let4P (a b z y : Equiv.Perm (Fin 77)) (c : Nat) : Equiv.Perm (Fin 77) :=
   if c = 0 then a else if c = 1 then b else if c = 2 then z else y
 
-theorem beq_false {a b : Nat} (h : a ≠ b) : Nat.beq a b = false := by
-  cases e : Nat.beq a b
-  · rfl
-  · exact absurd (Nat.eq_of_beq_eq_true e) h
-
 theorem fr_let4 {A B Z Y : Nat} {a b z y : Equiv.Perm (Fin 77)} (hA : FR A ⇑a) (hB : FR B ⇑b)
     (hZ : FR Z ⇑z) (hY : FR Y ⇑y) (c : Nat) : FR (let4 A B Z Y c) ⇑(let4P a b z y c) := by
   unfold let4 let4P
   by_cases h0 : c = 0
   · subst h0
     exact hA
-  rw [ite_eq_right h0, beq_false h0]
+  rw [ite_eq_right h0, nbeqF h0]
   by_cases h1 : c = 1
   · subst h1
     exact hB
-  rw [ite_eq_right h1, beq_false h1]
+  rw [ite_eq_right h1, nbeqF h1]
   by_cases h2 : c = 2
   · subst h2
     exact hZ
-  rw [ite_eq_right h2, beq_false h2]
+  rw [ite_eq_right h2, nbeqF h2]
   exact hY
 
 theorem let4P_mem {a b z y : Equiv.Perm (Fin 77)} {H : Subgroup (Equiv.Perm (Fin 77))}
@@ -102,18 +99,6 @@ theorem let4P_mem {a b z y : Equiv.Perm (Fin 77)} {H : Subgroup (Equiv.Perm (Fin
   unfold let4P
   split_ifs
   exacts [ha, hb, hz, hy]
-
-theorem bIf_iff (b x y : Bool) : Bool.rec (motive := fun _ => Bool) y x b = true ↔
-    (b = true ∧ x = true) ∨ (b = false ∧ y = true) := by
-  cases b <;> simp
-
-theorem beqF_iff {a b : Nat} : Nat.beq a b = false ↔ a ≠ b := by
-  constructor
-  · intro h e
-    subst e
-    rw [Nat.beq_refl] at h
-    exact Bool.noConfusion h
-  · exact beq_false
 
 theorem mulK_spec {T P S : Nat → Nat} {i D : Nat} (h : mulK T P S i D = true) :
     ∀ l < 8, ∀ k < 9, ∃ p < 110, ∃ j' < 8064, cp (T (8 * i + l)) (S k) = cp (P p) (T j') := by
@@ -249,7 +234,7 @@ theorem over77_sound {T P X S : Nat → Nat} {A B Z Sig : Nat}
         exact pow_orderOf_eq_one (s k)
       rw [inv_eq_of_mul_eq_one_right h1]
       exact hstep_pow k _ x hx
-  obtain ⟨g, hgL, hgQ⟩ := IsConcreteLE.not_le_iff_exists.mp hnot
+  obtain ⟨g, hgL, hgQ⟩ := not_le_iff_exists_mem_notMem.mp hnot
   obtain ⟨j, hj, p, hp, hg⟩ := hcover g (hL hgL)
   have hrL : p⁻¹ * g ∈ L := L.mul_mem (L.inv_mem (hPL hp)) hgL
   have hr : ⇑(p⁻¹ * g) = dec (T j) := by

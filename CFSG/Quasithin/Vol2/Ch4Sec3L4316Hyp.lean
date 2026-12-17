@@ -48,13 +48,13 @@ theorem pCoreOf_star_K₂_le : pCoreOf 2 (s.star K₂) ≤ s.star R₂ := by
   obtain ⟨k, hk⟩ := hfs ⟨z, pCoreOf_le 2 _ hz⟩
   have hkP : k ∈ P := by
     rw [hP, Subgroup.mem_comap, hk]
-    exact (mem_pCoreOf_iff' _).mp hz
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mp hz
   have hk1 : s.levi k = 1 := by
     have hmem : s.levi k ∈ P.map s.levi := ⟨k, hkP, rfl⟩
     rw [hbot, Subgroup.mem_bot] at hmem
     exact hmem
   have hkO : (k : G) ∈ pCoreOf 2 K₂ := by
-    rw [mem_pCoreOf_iff', ← s.ker_levi]
+    rw [RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523, ← s.ker_levi]
     exact hk1
   exact ⟨⟨k, s.K₂_le_G₀ k.2⟩, s.pCoreOf_K₂_le_R₂ hkO, congrArg Subtype.val hk⟩
 

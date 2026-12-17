@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC6M591A
 public import CFSG.LocalAnalysis.UniquenessCase.UC6C632d
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -37,7 +39,7 @@ theorem gl (h63 : R6_3 (dataOfSetup4 m.hS m.hU m.S)) (h619 : m.C619) (h620 : m.C
     · exact hdvd h
     · have hrel := relIndex_dvd_card_of_sup_eq m.OL_le_L hCL m.L_le_normalizer_OL hsup
       exact ((Nat.Prime.coprime_iff_not_dvd m.hr).1 m.coprime_card_OL) (h.trans hrel)
-  obtain ⟨k, hkL, hk⟩ := exists_conj_le_of_isSylowOf hP₁L
+  obtain ⟨k, hkL, hk⟩ := RankThree.PartTwo.Sec11.Item1120V0Bar.exists_conj_mem_of_isPGroup hP₁L
     (show m.EL ≤ m.L from inf_le_right) (m.isPGroup_of_le_A_inf_L le_rfl)
   have hkC : ∀ e ∈ m.EL, k⁻¹ * e * k ∈ centralizer ((zpowers u : Subgroup G) : Set G) :=
     fun e he => (hP₁C.le (hk e he)).2
@@ -55,7 +57,7 @@ theorem gl (h63 : R6_3 (dataOfSetup4 m.hS m.hU m.S)) (h619 : m.C619) (h620 : m.C
       _ = 1 := by rw [hv1]; group
   have hEQ : m.EL ≤ normalizer ((zpowers v : Subgroup G) : Set G) := by
     intro e he
-    apply centralizer_singleton_le_normalizer_zpowers v
+    apply ggCentralizer_le_normalizer_zpowers v
     rw [mem_centralizer_iff]
     intro x hx
     rw [Set.mem_singleton_iff] at hx
@@ -70,7 +72,7 @@ theorem gl (h63 : R6_3 (dataOfSetup4 m.hS m.hU m.S)) (h619 : m.C619) (h620 : m.C
     · have := (mem_normalizer_iff.1 (m.L_le_normalizer_OL hkL) o).1 ho
       exact m.OL_le_M h620 h632 this
     · apply hNM
-      apply centralizer_singleton_le_normalizer_zpowers v
+      apply ggCentralizer_le_normalizer_zpowers v
       rw [mem_centralizer_iff]
       intro y hy
       rw [Set.mem_singleton_iff] at hy
@@ -111,7 +113,7 @@ theorem eq_sup_centralizer_EL {Y : Subgroup G} (hYL : Y ≤ normalizer (m.L : Se
   refine eq_sup_centralizer_of_coprime inf_le_left ?_ (m.isPGroup_of_le_A_inf_L le_rfl) hEY
     (m.comm_EL_le hEY hcent) ?_
   · intro y hy
-    refine mem_normalizer_of_forward_uc6 fun w hw => ⟨Y.mul_mem (Y.mul_mem hy hw.1) (Y.inv_mem hy), ?_⟩
+    refine mem_normalizer_of_forall fun w hw => ⟨Y.mul_mem (Y.mul_mem hy hw.1) (Y.inv_mem hy), ?_⟩
     have hn := m.mem_normalizer_OL (hYL hy)
     exact (mem_normalizer_iff.1 hn w).1 hw.2
   · intro hdvd

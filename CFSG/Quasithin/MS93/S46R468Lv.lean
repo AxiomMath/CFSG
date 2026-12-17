@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.MS93.S4AEA
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -34,10 +35,6 @@ variable {F : Type} [Field F]
 theorem mem_stabE0 {A : SL3 F} :
     A ∈ stabE0 ↔ (A : Matrix (Fin 3) (Fin 3) F) *ᵥ (Pi.single 0 1 : Fin 3 → F) = Pi.single 0 1 :=
   Iff.rfl
-
-theorem mulVec_single_one_apply (A : Matrix (Fin 3) (Fin 3) F) (i j : Fin 3) :
-    (A *ᵥ (Pi.single j 1 : Fin 3 → F)) i = A i j := by
-  simp [Matrix.mulVec, dotProduct, Pi.single_apply]
 
 theorem col_zero_of_mem_stabE0 {A : SL3 F} (hA : A ∈ stabE0) (i : Fin 3) :
     (A : Matrix (Fin 3) (Fin 3) F) i 0 = if i = 0 then 1 else 0 := by
@@ -116,14 +113,14 @@ theorem sub_mem_pt0_iff_mem_qPt {A : SL3 F} :
     have h21 := entry_of_sub_mem_pt0 h (i := 2) (by decide) 1
     have h22 := entry_of_sub_mem_pt0 h (i := 2) (by decide) 2
     simp only [Fin.isValue, Fin.reduceEq, ite_false, ite_true] at h11 h12 h21 h22
-    refine mem_qPt_iff_uniTri.mpr ⟨(A : Matrix (Fin 3) (Fin 3) F) 0 1,
+    refine ML3.mem_qPt_iff_uniTri.mpr ⟨(A : Matrix (Fin 3) (Fin 3) F) 0 1,
       (A : Matrix (Fin 3) (Fin 3) F) 0 2, ?_⟩
     apply Subtype.ext
     rw [coe_uniTri]
     ext i j
     fin_cases i <;> fin_cases j <;> simp [h0, h11, h12, h21, h22]
   · intro hA
-    obtain ⟨a, b, rfl⟩ := mem_qPt_iff_uniTri.mp hA
+    obtain ⟨a, b, rfl⟩ := ML3.mem_qPt_iff_uniTri.mp hA
     refine sub_mem_pt0_of_entry fun i j hi => ?_
     rw [coe_uniTri]
     fin_cases i <;> fin_cases j <;> simp at hi ⊢

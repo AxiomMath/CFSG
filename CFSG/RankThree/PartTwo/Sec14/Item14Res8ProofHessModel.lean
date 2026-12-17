@@ -6,6 +6,14 @@ import CFSG.RankThree.PartTwo.Sec4.LThreePiHessian
 import CFSG.LocalAnalysis.SignalizerFunctor.Maximality
 import CFSG.RankThree.PartTwo.Sec19.Step1919NarrowRank
 import CFSG.RankThree.PartTwo.Sec6.Item612Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.RankThree.PartTwo.Sec6.Item612Plus
 
 public section
 
@@ -23,7 +31,7 @@ noncomputable abbrev thetaC {X : Type} [Group X] (b : X) : Subgroup X :=
 theorem thetaC_map_equiv {X Y : Type} [Group X] [Group Y] [Finite X] (φ : X ≃* Y) (b : X) :
     (thetaC b).map φ.toMonoidHom = thetaC (φ b) := by
   rw [thetaC, thetaC, Sec6.map_inSubgroup_theta_of_injective φ.toMonoidHom φ.injective,
-    CFSG.RankThree.PartTwo.map_centralizer_singleton φ b]
+    Wreathed.TwoCommutingComponentCover.centralizer_map_equiv φ b]
 
 theorem mem_thetaC_iff_conj {X : Type} [Group X] [Finite X] {n b d : X} (hnb : n * b * n⁻¹ = d)
     (y : X) : y ∈ thetaC b ↔ n * y * n⁻¹ ∈ thetaC d := by
@@ -52,15 +60,6 @@ theorem le_theta_of_normal {G : Type} [Group G] [Finite G] {J V₀ : Subgroup G}
     hn hsol (by rw [hcard]; exact hVp)
   intro v hv
   exact ⟨⟨v, hVJ hv⟩, hle (Subgroup.mem_subgroupOf.mpr hv), rfl⟩
-
-theorem not_dvd_card_inSubgroup_theta {G : Type} [Group G] [Finite G] (J : Subgroup G) :
-    ¬ 3 ∣ Nat.card (inSubgroup (aschbacherSolvableCore 3) J) := by
-  rw [inSubgroup, Subgroup.card_map_of_injective J.subtype_injective]
-  exact (solvable_prime_complement_core_characterization (H := ↥J) Nat.prime_three).2.2.1
-
-theorem inSubgroup_theta_le {G : Type} [Group G] (J : Subgroup G) :
-    inSubgroup (aschbacherSolvableCore 3) J ≤ J :=
-  Subgroup.map_subtype_le _
 
 section Matrices
 
@@ -95,13 +94,13 @@ theorem commute_of_mk_commute_of_coprime' {l w : GL (Fin 3) K}
         _ = l * (GeneralLinearGroup.scalar (Fin 3) (μ ^ m) * w) * l⁻¹ := by rw [ih]
         _ = (l * GeneralLinearGroup.scalar (Fin 3) (μ ^ m)) * w * l⁻¹ := by group
         _ = (GeneralLinearGroup.scalar (Fin 3) (μ ^ m) * l) * w * l⁻¹ := by
-            rw [scalar_mul_comm]
+            rw [glScalar_comm]
         _ = GeneralLinearGroup.scalar (Fin 3) (μ ^ m) * (l * w * l⁻¹) := by group
         _ = GeneralLinearGroup.scalar (Fin 3) (μ ^ (m + 1)) * w := by
             rw [hμ, ← mul_assoc, ← map_mul, ← pow_succ]
   have e2 := hpow n
   have e3 : l ^ n * w * (l ^ n)⁻¹ = w := by
-    rw [← hs, ← scalar_mul_comm]
+    rw [← hs, ← glScalar_comm]
     group
   rw [e3] at e2
   have hμn : μ ^ n = 1 := eq_one_of_scalar_mul_eq e2.symm
@@ -127,22 +126,6 @@ theorem exists_cycDiag'_ne {a b c : K} (habc : ¬ (a = b ∧ b = c)) {i j : Fin 
   have h2 := h 2
   fin_cases i <;> fin_cases j <;>
     simp [cycDiag'] at h0 h1 h2 hij ⊢ <;> grind
-
-theorem cyc_mul_diagonal_mul_inv' (a b c : K) :
-    ((cycThree : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) * diagonal ![a, b, c] *
-      ((cycThree⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = diagonal ![c, a, b] := by
-  rw [coe_cycThree, coe_cycThree_inv]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.vecMul_diagonal]
-
-theorem cyc_inv_mul_diagonal_mul' (a b c : K) :
-    ((cycThree⁻¹ : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) * diagonal ![a, b, c] *
-      ((cycThree : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) = diagonal ![b, c, a] := by
-  rw [coe_cycThree, coe_cycThree_inv]
-  ext i j
-  fin_cases i <;> fin_cases j <;>
-    simp [Matrix.mul_apply, Fin.sum_univ_three, Matrix.vecMul_diagonal]
 
 end Matrices
 
@@ -204,7 +187,7 @@ theorem mem_torusM_of_comm_coprime
     rw [hA, Subgroup.orderOf_coe]
     exact hx3
   exact mem_torusM_of_offDiag hK hp2 hA
-    (offDiag_of_comm_diagTau hτ hτ1 (commute_of_mk_commute_of_coprime' hcomm hord))
+    (Sec4.offdiag_eq_zero_of_commute_diagTau hτ hτ1 (commute_of_mk_commute_of_coprime' hcomm hord))
 
 noncomputable def torus3M : Subgroup (projImage (slPi π 3 (p ^ f) K)) where
   carrier := {x | x ∈ torusM hK hp2 ∧ Nat.Coprime 3 (orderOf x)}
@@ -254,7 +237,7 @@ theorem torus3M_le_thetaC
         _ = (g * dM) * v * g⁻¹ := by group
         _ = dM * (g * v * g⁻¹) := by rw [hgd]; group
     have hco : Nat.Coprime 3 (orderOf (g * v * g⁻¹)) := by
-      rw [orderOf_conj_eq]
+      rw [Monster.GMS.orderOf_conj_aux]
       exact hv.2
     exact ⟨mem_torusM_of_comm_coprime hK hp2 hτ hτ1 hdM hcd hco, hco⟩
   · have : IsMulCommutative (torus3M hK hp2) :=
@@ -270,26 +253,10 @@ theorem thetaC_le_torusM
     unfold ProjGenLinGroup
     infer_instance
   intro x hx
-  have hxC := inSubgroup_theta_le _ hx
+  have hxC := Sec13.RonanStep131b.s1gen_theta_le _ hx
   exact mem_torusM_of_comm_coprime hK hp2 hτ hτ1 hdM
     (Subgroup.mem_centralizer_singleton_iff.mp hxC)
-    (coprime_orderOf_of_mem (not_dvd_card_inSubgroup_theta _) hx)
-
-theorem mem_centralizer_conj' {G : Type*} [Group G] {R : Subgroup G} {g x : G}
-    (hg : g ∈ Subgroup.normalizer (R : Set G)) (hx : x ∈ Subgroup.centralizer (R : Set G)) :
-    g * x * g⁻¹ ∈ Subgroup.centralizer (R : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hx ⊢
-  intro r hr
-  have hr' : g⁻¹ * r * g⁻¹⁻¹ ∈ R := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) r).mp hr
-  have h := hx _ hr'
-  calc r * (g * x * g⁻¹) = g * ((g⁻¹ * r * g⁻¹⁻¹) * x) * g⁻¹ := by group
-    _ = g * (x * (g⁻¹ * r * g⁻¹⁻¹)) * g⁻¹ := by rw [h]
-    _ = g * x * g⁻¹ * r := by group
-
-theorem normalizer_le_normalizer_centralizer' {G : Type*} [Group G] [Finite G] (R : Subgroup G) :
-    Subgroup.normalizer (R : Set G) ≤
-      Subgroup.normalizer ((Subgroup.centralizer (R : Set G) : Subgroup G) : Set G) := fun _ hg =>
-  Subgroup.mem_normalizer_fintype fun _ hx => mem_centralizer_conj' hg hx
+    (coprime_orderOf_of_mem (Sec11.not_three_dvd_card_inSubgroup_theta _) hx)
 
 theorem mem_torusM_of_comm_cyc
     (hcM : (cM : ProjGenLinGroup (Fin 3) K) = ProjGenLinGroup.mk (cycThree : GL (Fin 3) K))
@@ -320,12 +287,12 @@ theorem mem_torusM_of_comm_cyc
     exact congrArg (fun x : GL (Fin 3) K => (x : Matrix (Fin 3) (Fin 3) K)) this
   have k1 := key Z z hZ h1 hz3
   have k2 := key (cycThree * Z * cycThree⁻¹) (cM * z * cM⁻¹)
-    (by rw [map_mul, map_mul, map_inv, hZ, ← hcM]; rfl) h2 (by rw [orderOf_conj_eq]; exact hz3)
+    (by rw [map_mul, map_mul, map_inv, hZ, ← hcM]; rfl) h2 (by rw [Monster.GMS.orderOf_conj_aux]; exact hz3)
   have k3 := key (cycThree⁻¹ * Z * cycThree) (cM⁻¹ * z * cM)
     (by rw [map_mul, map_mul, map_inv, hZ, ← hcM]; rfl) h3 (by
-      rw [show cM⁻¹ * z * cM = cM⁻¹ * z * cM⁻¹⁻¹ by rw [inv_inv], orderOf_conj_eq]; exact hz3)
-  rw [Units.val_mul, Units.val_mul, hZd, cyc_mul_diagonal_mul_inv'] at k2
-  rw [Units.val_mul, Units.val_mul, hZd, cyc_inv_mul_diagonal_mul'] at k3
+      rw [show cM⁻¹ * z * cM = cM⁻¹ * z * cM⁻¹⁻¹ by rw [inv_inv], Monster.GMS.orderOf_conj_aux]; exact hz3)
+  rw [Units.val_mul, Units.val_mul, hZd, Sec16.ProofKSL3Two.cyc_mul_diagonal_mul_inv] at k2
+  rw [Units.val_mul, Units.val_mul, hZd, Sec16.ProofKSL3Two.cyc_inv_mul_diagonal_mul] at k3
   rw [hZd] at k1
   have hcyc : ∀ t : Fin 3, (G : Matrix (Fin 3) (Fin 3) K) * diagonal (cycDiag' a b c t) =
       diagonal (cycDiag' a b c t) * G := by
@@ -434,9 +401,9 @@ theorem torusM_facts
     have := (Subgroup.mem_normalizer_iff.mp hcR' z).mp hzR
     rwa [inv_inv] at this
   have hz'C : cM * z * cM⁻¹ ∈ Subgroup.centralizer (R : Set (projImage (slPi π 3 (p ^ f) K))) :=
-    mem_centralizer_conj' hcR hzC
+    conj_mem_centralizer_of_mem_normalizer hcR hzC
   have hz''C : cM⁻¹ * z * cM ∈ Subgroup.centralizer (R : Set (projImage (slPi π 3 (p ^ f) K))) := by
-    have := mem_centralizer_conj' hcR' hzC
+    have := conj_mem_centralizer_of_mem_normalizer hcR' hzC
     rwa [inv_inv] at this
   have hCT : Subgroup.centralizer (R : Set (projImage (slPi π 3 (p ^ f) K))) ≤ torusM hK hp2 := by
     intro g hg
@@ -528,9 +495,9 @@ theorem exists_thetaC_of_pGroup (hq : ModThree π (p ^ f))
     rw [hZ0, Subgroup.mem_bot] at hz₀Z
     exact hz₀1 (Subtype.ext (Subtype.ext hz₀Z))
   have hEZ : E ≤ Subgroup.normalizer (Z : Set (projImage (slPi π 3 (p ^ f) K))) :=
-    le_normalizer_inf' hER (hER.trans (normalizer_le_normalizer_centralizer' R))
+    le_normalizer_inf_of_le hER (hER.trans (normalizer_le_normalizer_centralizer' R))
   have hE9 : Nat.card E = 9 := by
-    rw [hE, Sec19.Step1919NarrowRank.card_sup_zpowers_of_orderOf _ hco hcd (by
+    rw [hE, Sec20.Res7.card_sup_zpowers _ hco hcd (by
       rintro _ ⟨k, rfl⟩
       exact ((Commute.zpow_left hdc k).eq)), Nat.card_zpowers, hdo]
   have hd3 : dM ^ 3 = 1 := by simpa [hdo] using pow_orderOf_eq_one dM
@@ -601,7 +568,7 @@ theorem exists_thetaC_of_pGroup (hq : ModThree π (p ^ f))
   have hR'3 : ∀ x ∈ R', Nat.Coprime 3 (orderOf x) := by
     intro x hx
     have h1 := hR3 _ ((hmemR' x).mp hx)
-    rwa [show n⁻¹ * x * n = n⁻¹ * x * n⁻¹⁻¹ by rw [inv_inv], orderOf_conj_eq] at h1
+    rwa [show n⁻¹ * x * n = n⁻¹ * x * n⁻¹⁻¹ by rw [inv_inv], Monster.GMS.orderOf_conj_aux] at h1
   have hcR' : cM ∈ Subgroup.normalizer (R' : Set (projImage (slPi π 3 (p ^ f) K))) := by
     refine Subgroup.mem_normalizer_fintype fun x hx => ?_
     simp only [SetLike.mem_coe] at hx ⊢
@@ -646,7 +613,7 @@ theorem exists_thetaC_of_pGroup (hq : ModThree π (p ^ f))
         _ = n * (x * (n⁻¹ * y * n)) * n⁻¹ := by rw [hxy]
         _ = n * x * n⁻¹ * y := by group
     rw [hCR'] at hxC
-    exact torus3M_le_thetaC hK hp2 hτ hτ1 hdM ⟨hxC, by rw [orderOf_conj_eq]; exact hx3⟩
+    exact torus3M_le_thetaC hK hp2 hτ hτ1 hdM ⟨hxC, by rw [Monster.GMS.orderOf_conj_aux]; exact hx3⟩
   ·
     set U' := U.map (MulAut.conj n).toMonoidHom with hU'
     have hmemU' : ∀ x, x ∈ U' ↔ n⁻¹ * x * n ∈ U := by
@@ -704,7 +671,7 @@ theorem le_thetaC_model (hq : ModThree π (p ^ f))
     Subgroup.mem_sup_left (Subgroup.mem_zpowers dM)
   have hE9 : Nat.card (Subgroup.zpowers dM ⊔ Subgroup.zpowers cM :
       Subgroup (projImage (slPi π 3 (p ^ f) K))) = 9 := by
-    rw [Sec19.Step1919NarrowRank.card_sup_zpowers_of_orderOf _ hco hcd (by
+    rw [Sec20.Res7.card_sup_zpowers _ hco hcd (by
       rintro _ ⟨k, rfl⟩
       exact ((Commute.zpow_left hdc k).eq)), Nat.card_zpowers, hdo]
   have hE3 : IsPGroup 3 (Subgroup.zpowers dM ⊔ Subgroup.zpowers cM :

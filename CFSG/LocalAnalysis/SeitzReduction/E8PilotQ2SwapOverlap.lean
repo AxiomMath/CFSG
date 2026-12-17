@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.E8PilotQ2SwapMain
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -21,22 +22,7 @@ theorem map_conj_inf_centralizer_subgroup (n : H) (M Y : Subgroup H) :
     (M ⊓ centralizer (Y : Set H)).map (MulAut.conj n).toMonoidHom =
       M.map (MulAut.conj n).toMonoidHom ⊓
         centralizer ((Y.map (MulAut.conj n).toMonoidHom : Subgroup H) : Set H) := by
-  rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj n).injective, F4Pilot.map_centralizer_mulEquiv]
-
-theorem map_conj_inv_map_conj_self (n : H) (M : Subgroup H) :
-    (M.map (MulAut.conj n).toMonoidHom).map (MulAut.conj n⁻¹).toMonoidHom = M := by
-  rw [Subgroup.map_map]
-  conv_rhs => rw [← Subgroup.map_id M]
-  congr 1
-  ext x
-  simp only [MonoidHom.coe_comp, Function.comp_apply, MulEquiv.coe_toMonoidHom,
-    MulAut.conj_apply, MonoidHom.id_apply, inv_inv]
-  group
-
-theorem map_conj_map_conj_inv_self (n : H) (M : Subgroup H) :
-    (M.map (MulAut.conj n⁻¹).toMonoidHom).map (MulAut.conj n).toMonoidHom = M := by
-  have h := map_conj_inv_map_conj_self n⁻¹ M
-  rwa [inv_inv] at h
+  rw [Subgroup.map_inf_eq _ _ _ (MulAut.conj n).injective, map_centralizer_tri]
 
 end Conj
 
@@ -101,7 +87,7 @@ theorem e8TwoOverlapInput_of_levi [Finite K] (h : E8TwoLeviOverlapInput K) :
       (Subgroup.map_mono hAJ).trans (map_conj_rep_rootSL2 N').le
     have h2 := map_conj_rep_rootPair (K := K) N hδroot
     rw [hwδ] at h2
-    rw [hA'def, ← map_conj_inv_map_conj_self ρ ((rootSubgroup .E8 K δ ⊔
+    rw [hA'def, ← map_conj_inv_map_conj_eq ρ ((rootSubgroup .E8 K δ ⊔
       rootSubgroup .E8 K (-δ)).subgroupOf (adjointGroup .E8 K)), h2]
     exact Subgroup.map_mono h1
   have hcyc' : IsCyclic A' := by
@@ -137,7 +123,7 @@ theorem e8TwoOverlapInput_of_levi [Finite K] (h : E8TwoLeviOverlapInput K) :
   · rw [hspan]
     exact eS.symm.isSimpleGroup
   · rw [hspan]
-    exact F4Pilot.center_eq_bot_congr eS h3
+    exact center_eq_bot_congr eS h3
 
 end Reduction
 

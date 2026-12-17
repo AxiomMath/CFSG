@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79QuoK
 public import CFSG.RankThree.PartTwo.Sec21.FF81FS79R34
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 @[expose] public section
 
@@ -72,10 +74,10 @@ theorem r34_of_conclusion
       apply S.d_ne_one
       calc b₁ * b₂ = g⁻¹ * (g * (b₁ * b₂) * g⁻¹) * g := by group
         _ = 1 := by rw [h1]; group
-    rcases eq_or_inv_of_mem_zpowers_of_pow_three S.beta_pow_three S.d_ne_one hgβ hne with
+    rcases zpowers_three_cases S.beta_pow_three S.d_ne_one hgβ hne with
       hcen | hinv
     · have hgΓ : g ∈ Cen (b₁ * b₂) :=
-        Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_conj_eq hcen)
+        Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_conj' hcen)
       obtain ⟨x, hx, m, hm, rfl⟩ := hΓdec g hgΓ
       exact ⟨x, hx, m, hm, rfl⟩
     ·
@@ -88,7 +90,7 @@ theorem r34_of_conclusion
       have ha₀N : a₀ ∈ Nor (Subgroup.zpowers (b₁ * b₂)) :=
         mem_Nor_zpowers_of_conj (by rw [ha₀β]; exact Subgroup.inv_mem _ (Subgroup.mem_zpowers _))
       have hγ : g * a₀ ∈ Cen (b₁ * b₂) := by
-        refine Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_conj_eq ?_)
+        refine Subgroup.mem_centralizer_singleton_iff.mpr (comm_of_conj' ?_)
         calc g * a₀ * (b₁ * b₂) * (g * a₀)⁻¹ = g * (a₀ * (b₁ * b₂) * a₀⁻¹) * g⁻¹ := by group
           _ = (g * (b₁ * b₂) * g⁻¹)⁻¹ := by rw [ha₀β]; group
           _ = b₁ * b₂ := by rw [hinv]; group

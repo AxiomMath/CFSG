@@ -16,18 +16,9 @@ section Quot
 
 variable {G : Type} [Group G]
 
-theorem center_le_pCore_of_center_eq {L : Subgroup G} (h : centerOf L = pCoreOf 2 L) :
-    Subgroup.center ↥L ≤ CFSG.pCore 2 ↥L := by
-  intro x hx
-  have hx' : (x : G) ∈ centerOf L := SBd11.mem_centerOf_iff_center.2 hx
-  rw [h] at hx'
-  obtain ⟨y, hy, hyx⟩ := hx'
-  have : y = x := Subtype.ext hyx
-  exact this ▸ hy
-
 theorem pCore_eq_center_of_center_eq {L : Subgroup G} (h : centerOf L = pCoreOf 2 L) :
     CFSG.pCore 2 ↥L = Subgroup.center ↥L :=
-  le_antisymm (SBd12.pCore_le_center_of_center_eq h) (center_le_pCore_of_center_eq h)
+  le_antisymm (SBd12.pCore_le_center_of_center_eq h) (R3c3.center_le_pCore_of_centerOf_eq h)
 
 end Quot
 

@@ -60,12 +60,12 @@ theorem normalizer_orbitRel_iff
   map_one' := by
     apply Equiv.ext
     intro q
-    induction q using Quotient.inductionOn'
+    induction q using Quotient.inductionOn
     rfl
   map_mul' a b := by
     apply Equiv.ext
     intro q
-    induction q using Quotient.inductionOn'
+    induction q using Quotient.inductionOn
     rfl
 
 @[simp]
@@ -121,10 +121,10 @@ private noncomputable def cycleFactorsEquivOrbitQuotient
         g.cycleOf (a d)
     rw [← hm, Equiv.Perm.cycleOf_self_apply_zpow]
   · intro q
-    induction q using Quotient.inductionOn'
+    induction q using Quotient.inductionOn
     rename_i x
-    have hx : x ∈ g.support :=
-      Equiv.Perm.mem_support.mpr (hfree x)
+    have hx : x ∈ g.supportFinset :=
+      Equiv.Perm.mem_supportFinset_iff.mpr (hfree x)
     have hfactor :
         g.cycleOf x ∈ g.cycleFactorsFinset :=
       Equiv.Perm.cycleOf_mem_cycleFactorsFinset_iff.mpr hx
@@ -215,17 +215,17 @@ private theorem mem_cycle_support_iff_of_mem_zpowers_orbit
     {g c : Equiv.Perm Y} {x y : Y}
     (hc : c ∈ g.cycleFactorsFinset)
     (hxy : y ∈ MulAction.orbit (Subgroup.zpowers g) x) :
-    y ∈ c.support ↔ x ∈ c.support := by
+    y ∈ c.supportFinset ↔ x ∈ c.supportFinset := by
   rw [MulAction.mem_orbit_iff] at hxy
   obtain ⟨z, hz⟩ := hxy
   rw [← hz]
   obtain ⟨m, hm⟩ :=
     Subgroup.mem_zpowers_iff.mp z.prop
-  change (z : Equiv.Perm Y) x ∈ c.support ↔
-    x ∈ c.support
+  change (z : Equiv.Perm Y) x ∈ c.supportFinset ↔
+    x ∈ c.supportFinset
   rw [← hm]
   exact
-    Equiv.Perm.zpow_apply_mem_support_of_mem_cycleFactorsFinset_iff
+    Equiv.Perm.zpow_apply_mem_supportFinset_of_mem_cycleFactorsFinset_iff
       (g := g) (c := ⟨c, hc⟩)
 
 private theorem normalizerOrbitHom_ker_isSolvable
@@ -293,7 +293,7 @@ private theorem normalizerOrbitHom_ker_isSolvable
     intro c hc
     let n : Equiv.Perm Y := (((d : K) : N) : Equiv.Perm Y)
     have hnSupport :
-        ∀ x : Y, n x ∈ c.support ↔ x ∈ c.support := by
+        ∀ x : Y, n x ∈ c.supportFinset ↔ x ∈ c.supportFinset := by
       intro x
       apply mem_cycle_support_iff_of_mem_zpowers_orbit hc
       have horbit :
@@ -312,8 +312,8 @@ private theorem normalizerOrbitHom_ker_isSolvable
     apply Equiv.ext
     intro x
     change n (c x) = c (n x)
-    by_cases hx : x ∈ c.support
-    · have hnx : n x ∈ c.support := (hnSupport x).2 hx
+    by_cases hx : x ∈ c.supportFinset
+    · have hnx : n x ∈ c.supportFinset := (hnSupport x).2 hx
       have hcx :
           c x = g x :=
         (Equiv.Perm.mem_cycleFactorsFinset_iff.mp hc).2 x hx
@@ -324,16 +324,16 @@ private theorem normalizerOrbitHom_ker_isSolvable
       rw [hcx, hcnx]
       exact
         congrFun (congrArg DFunLike.coe hnCommuteG.eq) x
-    · have hnx : n x ∉ c.support := by
+    · have hnx : n x ∉ c.supportFinset := by
         simpa only [hnSupport x] using hx
       have hcx : c x = x :=
         not_ne_iff.mp
           (show ¬c x ≠ x by
-            simpa only [Equiv.Perm.mem_support] using hx)
+            simpa only [Equiv.Perm.mem_supportFinset_iff] using hx)
       have hcnx : c (n x) = n x :=
         not_ne_iff.mp
           (show ¬c (n x) ≠ n x by
-            simpa only [Equiv.Perm.mem_support] using hnx)
+            simpa only [Equiv.Perm.mem_supportFinset_iff] using hnx)
       rw [hcx, hcnx]
   let rotateMap : D →* cycleKer :=
     base.codRestrict cycleKer hbaseKer

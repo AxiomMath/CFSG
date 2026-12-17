@@ -6,6 +6,9 @@ import CFSG.RankThree.Classical.SteinbergBJOrthogonalDerivedCentralizer
 import CFSG.LieType.SeitzGeneration.OrthSingular
 import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Glue
 import CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.LayerBridge
+import CFSG.Mathlib.RingTheory.Ideal.Lattice
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Shared.Open.Defs
 
 public section
 
@@ -27,7 +30,7 @@ theorem eichler_sub_one_pow_three {u w : W} (hu : Q u = 0) (hw : polar Q u w = 0
   set N : W →ₗ[K] W := ((eichler Q u w : W ≃ₗ[K] W) : W →ₗ[K] W) - 1 with hN
   have hNx : ∀ y, N y = polar Q y u • w - (polar Q y w + Q w * polar Q y u) • u := by
     intro y
-    rw [hN, LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_coe, eichler_apply hu hw]
+    rw [hN, LinearMap.sub_apply, one_apply_eq_self, LinearEquiv.coe_toLinearMap, eichler_apply hu hw]
     abel
   have huu : polar Q u u = 0 := polar_self_eq_zero hu
   have hwu : polar Q w u = 0 := by rw [polar_comm]; exact hw
@@ -48,7 +51,7 @@ theorem eichler_mul_apply_ne (h2 : (2 : K) ≠ 0) (P : HypPair Q) {w : W} (hw : 
   obtain ⟨hew, hfw⟩ := HypPair.mem_perp.1 hw
   have hwe : polar Q w P.e = 0 := by rw [polar_comm]; exact hew
   have hwf : polar Q w P.f = 0 := by rw [polar_comm]; exact hfw
-  have hww : polar Q w w = 2 * Q w := polar_self_eq_two_mul Q w
+  have hww : polar Q w w = 2 * Q w := HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq Q w
   have hEe : eichler Q P.e w P.e = P.e := eichler_apply_self P.e w
   have hEw : eichler Q P.e w w = w - (2 * Q w) • P.e := by
     rw [eichler_apply P.Q_e hew, hwe, hww]
@@ -112,7 +115,7 @@ private theorem sub_one_pow_three_of_left (ψ : W ≃ₗ[K] Matrix (Fin 2) (Fin 
     (hM : (M - 1) * (M - 1) = 0) : ((u : W →ₗ[K] W) - 1) ^ 3 = 0 := by
   have h1 : ∀ w, ((u : W →ₗ[K] W) - 1) w = ψ.symm ((M - 1) * ψ w) := by
     intro w
-    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, hu, sub_mul, one_mul,
+    rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self, hu, sub_mul, one_mul,
       map_sub, LinearEquiv.symm_apply_apply]
   ext w
   simp only [pow_three, mul_apply_eq_comp, h1, LinearEquiv.apply_symm_apply,
@@ -124,7 +127,7 @@ private theorem sub_one_pow_three_of_right (ψ : W ≃ₗ[K] Matrix (Fin 2) (Fin
     (hM : (M - 1) * (M - 1) = 0) : ((u : W →ₗ[K] W) - 1) ^ 3 = 0 := by
   have h1 : ∀ w, ((u : W →ₗ[K] W) - 1) w = ψ.symm (ψ w * (M - 1)) := by
     intro w
-    rw [LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self, hu, mul_sub, mul_one,
+    rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self, hu, mul_sub, mul_one,
       map_sub, LinearEquiv.symm_apply_apply]
   ext w
   simp only [pow_three, mul_apply_eq_comp, h1, LinearEquiv.apply_symm_apply,
@@ -233,14 +236,6 @@ variable {K : Type} [Field K] [Finite K] {W : Type*} [AddCommGroup W] [Module K 
 
 open CFSG.LocalAnalysis.ComponentInitial
 
-private theorem not_isQuasisimple_of_comm {G : Type*} [Group G] (h : ∀ a b : G, a * b = b * a) :
-    ¬ CFSG.IsQuasisimple G := by
-  rintro ⟨-, -, a, b, hab⟩
-  obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-  apply hab
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
-
 theorem cubicPair_of_normal_quasisimple (hQ : (polarBilin Q).Nondegenerate)
     (h3 : 3 ≤ finrank K W) (hnexc : ¬ SmallFixedException Q) (h2 : (2 : K) ≠ 0)
     {L : Subgroup ↥(TauCeti.QuadraticMap.orthogonalGroup Q)} (hLq : CFSG.IsQuasisimple ↥L)
@@ -269,9 +264,9 @@ theorem cubicPair_of_normal_quasisimple (hQ : (polarBilin Q).Nondegenerate)
       intro i
       fin_cases i
       · exact ⟨hLfC, CFSG.Open.IsSubnormal.step hLfC hLn' (CFSG.Open.IsSubnormal.refl _),
-          CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple hLq'⟩
+          T263.DX.open_of_native hLq'⟩
       · exact ⟨hRfC, CFSG.Open.IsSubnormal.step hRfC hRn' (CFSG.Open.IsSubnormal.refl _),
-          CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple hRq'⟩
+          T263.DX.open_of_native hRq'⟩
     have hperf : ∀ P : Subgroup ↥(TauCeti.QuadraticMap.orthogonalGroup Q),
         P ≤ commutator ↥(TauCeti.QuadraticMap.orthogonalGroup Q) → commutator ↥P = ⊤ →
         P ≤ ⨆ i, ![Lf, Rf] i := by
@@ -281,7 +276,7 @@ theorem cubicPair_of_normal_quasisimple (hQ : (polarBilin Q).Nondegenerate)
       · exact le_iSup (fun i => ![Lf, Rf] i) 1
     have hLc : CFSG.Open.IsComponentOf L (commutator ↥(TauCeti.QuadraticMap.orthogonalGroup Q)) :=
       ⟨hLle, CFSG.Open.IsSubnormal.step hLle hLn (CFSG.Open.IsSubnormal.refl _),
-        CFSG.HardMathSupport.Solomon.Coordinator.LieSemisimple.open_isQuasisimple hLq⟩
+        T263.DX.open_of_native hLq⟩
     obtain ⟨i, hi⟩ :=
       CFSG.HardMathSupport.Solomon.Coordinator.LieComp.component_mem_named_factors _ hF hperf hLc
     obtain ⟨hcL, hcR⟩ := cubicPair_split_factors h2 ψ e he
@@ -296,7 +291,7 @@ theorem cubicPair_of_normal_quasisimple (hQ : (polarBilin Q).Nondegenerate)
       rcases CFSG.LocalCores.quasisimple_normal_subgroups hC hLn with h | h
       · exact le_antisymm hLle (Subgroup.subgroupOf_eq_top.1 h)
       · exfalso
-        refine not_isQuasisimple_of_comm (fun a b => ?_) hLq
+        refine not_isQuasisimple_of_comm' (fun a b => ?_) hLq
         have ha : (⟨a.1, hLle a.2⟩ : ↥(commutator ↥(TauCeti.QuadraticMap.orthogonalGroup Q))) ∈
             L.subgroupOf (commutator ↥(TauCeti.QuadraticMap.orthogonalGroup Q)) :=
           Subgroup.mem_subgroupOf.2 a.2
@@ -372,7 +367,7 @@ theorem cubicPair_of_fixedFactor (hx : OddOrderIsometry Q p x)
             fixedSpace x →ₗ[K] fixedSpace x) - 1) w : fixedSpace x) : V) := by
     intro k w
     rw [LinearMap.sub_apply, LinearMap.sub_apply, one_apply_eq_self, one_apply_eq_self,
-      LinearEquiv.coe_coe, LinearEquiv.coe_coe, Submodule.coe_sub, hact]
+      LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, Submodule.coe_sub, hact]
   have hmul : ∀ (k k' : ↥(supportedBlock Q x (X - 1))) (w : fixedSpace x),
       ((k : V ≃ₗ[K] V) * (k' : V ≃ₗ[K] V)) (w : V) =
         ((((TauCeti.QuadraticMap.orthogonalGroup (Q.comp (fixedSpace x).subtype)).subtype
@@ -389,7 +384,7 @@ theorem cubicPair_of_fixedFactor (hx : OddOrderIsometry Q p x)
     obtain ⟨w, hw, r, hr, rfl⟩ := exists_add_of_isCompl hc v
     have hgr : (g : V ≃ₗ[K] V) r = r := (mem_supportedBlock.mp g.2).2 r hr
     have hr0 : (((g : V ≃ₗ[K] V) : V →ₗ[K] V) - 1) r = 0 := by
-      rw [LinearMap.sub_apply, LinearEquiv.coe_coe, hgr, one_apply_eq_self, sub_self]
+      rw [LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, hgr, one_apply_eq_self, sub_self]
     have hw0 : (((((g : V ≃ₗ[K] V) : V →ₗ[K] V) - 1) ^ 3 : V →ₗ[K] V) w) = 0 := by
       have h1 := congrArg (fun f => (f ⟨w, hw⟩ : V)) hcube
       simp only [pow_three, mul_apply_eq_comp, LinearMap.zero_apply,

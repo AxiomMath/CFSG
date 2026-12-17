@@ -6,6 +6,9 @@ import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec4End43H
 import CFSG.LocalAnalysis.ComponentClassification.HSFLitAutL34Facts
 public import Certificates.Kernel.ThCent.Leaves
 import CFSG.Goldschmidt75.WeakClosure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -49,16 +52,6 @@ theorem q8_facts {Q : Subgroup G} (e : ↥Q ≃* QuaternionGroup 2) {y : G} (hy 
     rw [← map_mul, ← map_mul] at h'
     exact e.symm.injective h'
 
-theorem isPGroup_zpowers_of_four {u : G} (hu : u * u * (u * u) = 1) :
-    IsPGroup 2 (zpowers u) := by
-  have h4 : u ^ 2 ^ 2 = 1 := by
-    rw [show u ^ 2 ^ 2 = u * u * (u * u) by
-      rw [show (2 : ℕ) ^ 2 = 4 from rfl]
-      simp only [pow_succ, pow_zero, one_mul, mul_assoc]]
-    exact hu
-  obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one h4)
-  exact IsPGroup.of_card (n := k) (by rw [Nat.card_zpowers, hk])
-
 variable [Finite G]
 
 theorem exists_conj_of_two_rank
@@ -88,14 +81,14 @@ theorem exists_conj_of_two_rank
   have hE'S : E.map (MulAut.conj c⁻¹).toMonoidHom ≤ S := by
     intro e' he'
     obtain ⟨e, he, rfl⟩ := hmemE' e' he'
-    exact hc e (mem_sup_left he)
+    exact hc e (Subgroup.mem_sup_left he)
   have hE' : IsEightGroup (E.map (MulAut.conj c⁻¹).toMonoidHom) :=
     ⟨hE.1.map_conj _, by rw [card_map_of_injective (MulAut.conj c⁻¹).injective, hE.2]⟩
   obtain ⟨m, hm, hbm⟩ := GrS5S.exists_conj_of_not_isolated hset hcent hWB hSyl (g := g * c)
     hE'S hE' (fun e' he' => by
       obtain ⟨e, he, rfl⟩ := hmemE' e' he'
       rw [hbc, show c⁻¹ * e * c * (c⁻¹ * b * c) = c⁻¹ * (e * b) * c by group, hEb e he]
-      group) (hc s (mem_sup_right (mem_zpowers s)))
+      group) (hc s (Subgroup.mem_sup_right (mem_zpowers s)))
     (by rw [show c⁻¹ * s * c * (c⁻¹ * s * c) = c⁻¹ * (s * s) * c by group, hs2]; group)
     (fun e' he' => by
       obtain ⟨e, he, rfl⟩ := hmemE' e' he'
@@ -123,7 +116,7 @@ theorem exists_unitary_conj
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨-, hU3, hL34, -, hS, -, -⟩ := id hset
   have hJa : J ≤ centralizer ({a} : Set G) := hU3.2.2.2.1
-  have hJper : ⁅J, J⁆ = J := UnbalancedCorr.commutator_eq_of_isPComponent hJa hU3.2.2.2.2.1
+  have hJper : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hU3.2.2.2.2.1
   have ha2 : orderOf a = 2 := hU3.1
   have haK : a ∈ coreActionKernel J := GrS4.mem_coreActionKernel_of_le_centralizer hJa
   have hS2 : IsPGroup 2 S := GrS4.isPGroup_of_isSylowTwoIn hS
@@ -180,7 +173,7 @@ theorem l34Lemma43UnitaryCentreStep_of_max
     rw [h, orderOf_one] at ha2
     exact absurd ha2 (by norm_num)
   have hJa : J ≤ centralizer ({a} : Set G) := hU3.2.2.2.1
-  have hJper : ⁅J, J⁆ = J := UnbalancedCorr.commutator_eq_of_isPComponent hJa hU3.2.2.2.2.1
+  have hJper : ⁅J, J⁆ = J := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hJa hU3.2.2.2.2.1
   have hS2 : IsPGroup 2 S := GrS4.isPGroup_of_isSylowTwoIn hS
   have hP : IsSylowTwoIn (S ⊓ J) J := GrS4.isSylowTwoIn_inf hS
   have hZc : IsCyclic ↥(S ⊓ zStarIn J) := by
@@ -207,13 +200,13 @@ theorem l34Lemma43UnitaryCentreStep_of_max
   have hba : b * a = a * b := hcent b hgS
   have hJgb : ∀ u ∈ conjugate J g, u * b = b * u := by
     intro u hu
-    have h1 := mem_centralizer_singleton_iff.mp (hJa (mem_conjugate_iff.mp hu))
+    have h1 := mem_centralizer_singleton_iff.mp (hJa (SolAltLit.mem_conjugate_iff_conj.mp hu))
     calc u * b = g⁻¹ * (g * u * g⁻¹ * a) * g := by rw [hbdef]; group
       _ = g⁻¹ * (a * (g * u * g⁻¹)) * g := by rw [h1]
       _ = b * u := by rw [hbdef]; group
   have hCbJg : ∀ v : G, v * b = b * v → ∀ u ∈ conjugate J g, v⁻¹ * u * v ∈ conjugate J g := by
     intro v hv u hu
-    rw [mem_conjugate_iff] at hu ⊢
+    rw [SolAltLit.mem_conjugate_iff_conj] at hu ⊢
     have hgv : g * v * g⁻¹ ∈ normalizer (J : Set G) :=
       hCaN (mem_centralizer_singleton_iff.mpr (by
         calc g * v * g⁻¹ * a = g * (v * b) * g⁻¹ := by rw [hbdef]; group
@@ -243,7 +236,7 @@ theorem l34Lemma43UnitaryCentreStep_of_max
       _ = h * c * (c⁻¹ * (h⁻¹ * a * h) * c * y') * (h * c)⁻¹ := by rw [hy'b]
       _ = a * q₀ := by rw [hq₀def]; group
   have hq₀J : q₀ ∈ conjugate J g := by
-    rw [mem_conjugate_iff]
+    rw [SolAltLit.mem_conjugate_iff_conj]
     have h1 := hconjJ _ (inv_mem (hCaN (mul_mem hgh hca))) y' (mem_inf.mp hy'P).2
     rwa [show (g * h * c)⁻¹⁻¹ * y' * (g * h * c)⁻¹ = g * q₀ * g⁻¹ by rw [hq₀def]; group] at h1
   have hq₀b : q₀ * b = b * q₀ := hJgb q₀ hq₀J
@@ -269,7 +262,7 @@ theorem l34Lemma43UnitaryCentreStep_of_max
   have hbT : b ∈ T := hST (mem_inf.mpr ⟨hgS, mem_centralizer_singleton_iff.mpr rfl⟩)
   have haT : a ∈ T := hST (mem_inf.mpr ⟨haS, mem_centralizer_singleton_iff.mpr hba.symm⟩)
   have hbN : b ∈ normalizer ((S ⊓ J : Subgroup G) : Set G) :=
-    UnbalancedLayer.normalizer_inf_mem (le_normalizer hgS) hU.1
+    mem_normalizer_inf_of_mem (le_normalizer hgS) hU.1
   obtain ⟨-, hcard8, -, hQ8, -, -, -, -⟩ :=
     L34Facts.l34UnitaryCentralizerFact G J (S ⊓ J) b hJper hL34 hU hP hbN
   have hzJ : zStarIn J ≤ J := map_subtype_le _
@@ -279,7 +272,7 @@ theorem l34Lemma43UnitaryCentreStep_of_max
   obtain ⟨hy4, hQdich, u, huQ, v, hvQ, huv⟩ := KSwOrb.q8_facts e hyQ hy2
   obtain ⟨S', hS', hTS'⟩ := GrS4.exists_isSylowTwoIn_le' hTN hT2
   have hbN' : b ∈ normalizer ((S' ⊓ J : Subgroup G) : Set G) :=
-    UnbalancedLayer.normalizer_inf_mem (le_normalizer (hTS' hbT)) hU.1
+    mem_normalizer_inf_of_mem (le_normalizer (hTS' hbT)) hU.1
   obtain ⟨-, hcard8', -⟩ := L34Facts.l34UnitaryCentralizerFact G J (S' ⊓ J) b hJper hL34 hU
     (GrS4.isSylowTwoIn_inf hS') hbN'
   have hQT : ∀ w ∈ S ⊓ J ⊓ centralizer ({b} : Set G), w ∈ T := fun w hw =>
@@ -321,7 +314,7 @@ theorem l34Lemma43UnitaryCentreStep_of_max
   have hq₀H : q₀ ∈ centralizer ({a} : Set G) ⊓ centralizer ({b} : Set G) :=
     mem_inf.mpr ⟨mem_centralizer_singleton_iff.mpr hq₀a, mem_centralizer_singleton_iff.mpr hq₀b⟩
   obtain ⟨η, hηH, hηq⟩ := GrS5.exists_conj_mem_of_isSylowTwoIn hT hq₀H
-    (KSwOrb.isPGroup_zpowers_of_four hq₀4)
+    (isPGroup_zpowers_of_sq_sq hq₀4)
   set q : G := η⁻¹ * q₀ * η with hqdef
   have hqT : q ∈ T := hηq
   have hqJg : q ∈ conjugate J g :=
@@ -362,18 +355,18 @@ theorem l34Lemma43UnitaryCentreStep_of_max
     exact Commute.zpow_left ht.symm n
   have hcb : ∀ e ∈ zpowers a, e * b = b * e := fun e he => hca' e he b hba
   have hbE₁ : b ∉ zpowers a := fun h1 =>
-    (GrS4.eq_one_or_eq_of_mem_zpowers haa h1).elim (fun h2 => hbK (h2 ▸ one_mem _))
-      (fun h2 => hbK (h2 ▸ mem_sup_right haK))
+    (eq_one_or_eq_of_mem_zpowers_of_mul_self haa h1).elim (fun h2 => hbK (h2 ▸ one_mem _))
+      (fun h2 => hbK (h2 ▸ Subgroup.mem_sup_right haK))
   obtain ⟨hE₂, hE₂c⟩ := GrS4.isElemTwo_sup_zpowers (isElemTwo_zpowers haa) hbb hbE₁ hcb
   have hzE₂ : z ∉ zpowers a ⊔ zpowers b := by
     intro h1
     rcases GrS4.mem_or_mul_of_mem_sup_zpowers hbb hcb h1 with h2 | ⟨e', he', h2⟩
-    · rcases GrS4.eq_one_or_eq_of_mem_zpowers haa h2 with h3 | h3
+    · rcases eq_one_or_eq_of_mem_zpowers_of_mul_self haa h2 with h3 | h3
       · exact hz1 h3
       · exact ha1 (hSJC a haS (h3 ▸ hzJ') haK)
     · apply hbK
       rw [show b = e'⁻¹ * z by rw [h2]; group]
-      exact mul_mem (inv_mem (mem_sup_right (zpowers_le.mpr haK he'))) (mem_sup_left hzJ')
+      exact mul_mem (inv_mem (Subgroup.mem_sup_right (zpowers_le.mpr haK he'))) (Subgroup.mem_sup_left hzJ')
   have hcz : ∀ e ∈ zpowers a ⊔ zpowers b, e * z = z * e := by
     have hle : zpowers a ⊔ zpowers b ≤ centralizer ({z} : Set G) := sup_le
       (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr hza.symm))
@@ -399,33 +392,33 @@ theorem l34Lemma43UnitaryCentreStep_of_max
   have hsJg : s ∈ conjugate J g := mul_mem hqJg hqJg
   have hsa1 : s ≠ a := by
     intro h1
-    have h2 : g * a * g⁻¹ ∈ J := mem_conjugate_iff.mp (h1 ▸ hsJg)
+    have h2 : g * a * g⁻¹ ∈ J := SolAltLit.mem_conjugate_iff_conj.mp (h1 ▸ hsJg)
     have h3 := hconjJ _ (hCaN hgh) _ h2
     rw [show (g * h)⁻¹ * (g * a * g⁻¹) * (g * h) = h⁻¹ * a * h by group] at h3
-    exact ha'K (mem_sup_left h3)
+    exact ha'K (Subgroup.mem_sup_left h3)
   have hsC : s ∉ coreActionKernel J := by
     intro hsK
     rcases GrS4.mem_or_mul_of_mem_sup_zpowers hzz hcz hsE with h1 | ⟨e, he, h1⟩
     · rcases GrS4.mem_or_mul_of_mem_sup_zpowers hbb hcb h1 with h2 | ⟨e', he', h2⟩
-      · rcases GrS4.eq_one_or_eq_of_mem_zpowers haa h2 with h3 | h3
+      · rcases eq_one_or_eq_of_mem_zpowers_of_mul_self haa h2 with h3 | h3
         · exact hq2 h3
         · exact hsa1 h3
       · apply hbK
         rw [show b = e'⁻¹ * s by rw [h2]; group]
-        exact mem_sup_right (mul_mem (inv_mem (zpowers_le.mpr haK he')) hsK)
+        exact Subgroup.mem_sup_right (mul_mem (inv_mem (zpowers_le.mpr haK he')) hsK)
     · rcases GrS4.mem_or_mul_of_mem_sup_zpowers hbb hcb he with h2 | ⟨e', he', h2⟩
       · apply hz1
         refine hSJC z hzS hzJ' ?_
         rw [show z = e⁻¹ * s by rw [h1]; group]
-        rcases GrS4.eq_one_or_eq_of_mem_zpowers haa h2 with h3 | h3
+        rcases eq_one_or_eq_of_mem_zpowers_of_mul_self haa h2 with h3 | h3
         · rw [h3, inv_one, one_mul]
           exact hsK
         · rw [h3]
           exact mul_mem (inv_mem haK) hsK
       · apply hbK
         rw [show b = e'⁻¹ * s * z⁻¹ by rw [h1, h2]; group]
-        exact mul_mem (mul_mem (inv_mem (mem_sup_right (zpowers_le.mpr haK he')))
-          (mem_sup_right hsK)) (inv_mem (mem_sup_left hzJ'))
+        exact mul_mem (mul_mem (inv_mem (Subgroup.mem_sup_right (zpowers_le.mpr haK he')))
+          (Subgroup.mem_sup_right hsK)) (inv_mem (Subgroup.mem_sup_left hzJ'))
   obtain ⟨-, -, h3c⟩ := HSFLit.AutL34.l34UnitaryAutFact G J T b hJper hL34 hU hT2
     (fun t ht => mem_inf.mpr ⟨hTN ht, mem_centralizer_singleton_iff.mpr (hTb t ht)⟩)
   have huvK := h3c q hqT hsC u (hQT u huQ) v (hQT v hvQ) (hcomm u huQ) (hcomm v hvQ)

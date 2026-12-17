@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalGroups.Orthogonal.Transitive
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import Mathlib.Tactic.LinearCombination
 
 public section
 
@@ -23,8 +25,8 @@ theorem exists_eichler_apply_fixed_mark
   have hβ' : b = 0 ∨ b = 1 := by simpa [hb] using hβ
   have hβ2 : b ^ 2 = b := by
     rcases hβ' with h | h <;> rw [h] <;> ring
-  have hvv : polar Q v v = 0 := by rw [polar_self_eq_two_mul, h2, zero_mul]
-  have hrr : polar Q r r = 0 := by rw [polar_self_eq_two_mul, h2, zero_mul]
+  have hvv : polar Q v v = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
+  have hrr : polar Q r r = 0 := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, h2, zero_mul]
   have hv2 : v + v = 0 := by rw [← two_smul K v, h2, zero_smul]
   have hneg_u : -u = u := by
     rw [neg_eq_iff_add_eq_zero, ← two_smul K u, h2, zero_smul]

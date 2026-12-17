@@ -43,7 +43,7 @@ theorem elementary_path_exchange {D : Type u} [CommGroup D] [Finite D]
       rw [← hJcard, inf_eq_right.mpr hYX, hYcard]
     have := Nat.pow_right_injective hprime.two_le heq
     omega
-  obtain ⟨y, hyY, hyX⟩ := IsConcreteLE.not_le_iff_exists.mp hnotYX
+  obtain ⟨y, hyY, hyX⟩ := not_le_iff_exists_mem_notMem.mp hnotYX
   have hyOne : y ≠ 1 := by intro h; exact hyX (h ▸ X.one_mem)
   have hyOrder : orderOf y = p := orderOf_eq_prime (hD y) hyOne
   let T := Subgroup.zpowers y

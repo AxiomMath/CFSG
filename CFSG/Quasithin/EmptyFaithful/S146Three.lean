@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S146Six2
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Hypotheses
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,12 +16,6 @@ namespace S146T
 section Algebra
 
 variable {G : Type} [Group G]
-
-theorem comm_mul_left (q q' w : G) : ⁅q * q', w⁆ = q * ⁅q', w⁆ * q⁻¹ * ⁅q, w⁆ := by
-  simp only [commutatorElement_def]; group
-
-theorem comm_mul_right (q w w' : G) : ⁅q, w * w'⁆ = ⁅q, w⁆ * (w * ⁅q, w'⁆ * w⁻¹) := by
-  simp only [commutatorElement_def]; group
 
 theorem comm_eq_one_iff {q w : G} : ⁅q, w⁆ = 1 ↔ w * q = q * w := by
   rw [commutatorElement_eq_one_iff_mul_comm]
@@ -46,14 +41,9 @@ theorem S146T.Z_le {x : G} (hx : x ∈ quasithinOmegaOneCenter T) : x ∈ T :=
   (mem_quasithinOmegaOneCenter_iff.mp hx).1
 
 omit [Finite G] in
-theorem S146T.comm_Z {y x : G} (hy : y ∈ mcOf T) (hx : x ∈ quasithinOmegaOneCenter T) :
-    y * x = x * y :=
-  (Subgroup.mem_centralizer_iff.mp hy x hx).symm
-
-omit [Finite G] in
 theorem S146T.comm_Z_T {y x : G} (hy : y ∈ T) (hx : x ∈ quasithinOmegaOneCenter T) :
     y * x = x * y :=
-  S146T.comm_Z (le_centralizer_quasithinOmegaOneCenter T hy) hx
+  S146T.comm_Z (H13.A5.T_le_centralizer_omegaOneCenter T hy) hx
 
 theorem Setting146.Z_eq_of_iff (S : Setting146 G T M) {a b : G} (ha : a ∈ quasithinOmegaOneCenter T)
     (hb : b ∈ quasithinOmegaOneCenter T) (h : a = 1 ↔ b = 1) : a = b := by
@@ -93,7 +83,7 @@ theorem S146T.mem_tZero_iff {u : G} (hu : u ∈ mcOf T) {t : G} :
     exact ⟨ht, h u (Subgroup.mem_zpowers u)⟩
   · rintro ⟨ht, hc⟩
     refine ⟨ht, Subgroup.centralizer_le_normalizer _
-      (le_centralizer_quasithinOmegaOneCenter T ht), fun w hw => ?_⟩
+      (H13.A5.T_le_centralizer_omegaOneCenter T ht), fun w hw => ?_⟩
     obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hw
     have hcomm : Commute ⁅t, u⁆ u := (S146T.comm_Z hu hc).symm
     have e1 : t * u * t⁻¹ = ⁅t, u⁆ * u := by simp only [commutatorElement_def]; group
@@ -135,7 +125,7 @@ theorem Setting146.pCoreOf_mcOf_le_tZero (S : Setting146 G T M) {H : Subgroup G}
 theorem Setting146.pCoreOf_le_tZero (S : Setting146 G T M) {H : Subgroup G}
     (hH : IsHTM T M H) {u : G} (hu : IsInvU T M H u) : pCoreOf 2 H ≤ tZero T u :=
   fun _ hq => (S146T.mem_tZero_iff (S.mem_mcOf_of_mem_conjClosure hH hu.mem)).mpr
-    ⟨pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.sylow hH.1.1) hq,
+    ⟨F53Push.pCoreOf_le_of_sylow (isSylowTwoOf_of_quasithinIsSylowTwo S.hyp.sylow hH.1.1) hq,
       S.comm_mem_Z hH hu.mem hq⟩
 
 theorem Setting146.relIndex_tU_tZero (S : Setting146 G T M) {H : Subgroup G} (hH : IsHTM T M H)
@@ -150,7 +140,7 @@ theorem Setting146.relIndex_tU_tZero (S : Setting146 G T M) {H : Subgroup G} (hH
   refine ⟨⟨q₀, hq₀T0⟩, fun b => ?_⟩
   obtain ⟨hbT, hbZ⟩ := (S146T.mem_tZero_iff huG).mp b.2
   have hmul : ⁅(b : G) * q₀, u⁆ = ⁅q₀, u⁆ * ⁅(b : G), u⁆ := by
-    rw [S146T.comm_mul_left]
+    rw [commutatorElement_mul_left']
     have : (b : G) * ⁅q₀, u⁆ * (b : G)⁻¹ = ⁅q₀, u⁆ := by
       rw [S146T.comm_Z_T hbT hq₀Z]; group
     rw [this]
@@ -207,7 +197,7 @@ theorem Setting146.tZero_le_normalizer_tU (S : Setting146 G T M) {H : Subgroup G
       simp only [commutatorElement_def]; group
     have e2 : t⁻¹ * u * t = ⁅t⁻¹, u⁆ * u := by simp only [commutatorElement_def]; group
     have e3 : ⁅c, ⁅t⁻¹, u⁆⁆ = 1 := S146T.comm_eq_one_iff.mpr (S146T.comm_Z_T hcT hγ).symm
-    rw [e1, e2, S146T.comm_mul_right, e3, hcu, one_mul, mul_one]
+    rw [e1, e2, cmE_mul_right, e3, hcu, one_mul, mul_one]
     group
   intro t ht
   rw [Subgroup.mem_normalizer_iff]
@@ -253,7 +243,7 @@ theorem Setting146.mem_tZero_of_mem_normalizer (S : Setting146 G T M) {H : Subgr
   have hu_b : u * ⁅q, t * u * t⁻¹⁆ * u⁻¹ = ⁅q, t * u * t⁻¹⁆ := by
     rw [S146T.comm_Z huG hb]; group
   have hfin : ⁅q, u * (t * u * t⁻¹)⁆ = 1 := by
-    rw [S146T.comm_mul_right, hu_b, ← hab]
+    rw [cmE_mul_right, hu_b, ← hab]
     have := S146T.Z_sq ha
     rwa [sq] at this
   exact (S146T.comm_eq_one_iff.mp hfin).symm

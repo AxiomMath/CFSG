@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15Frame
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -128,8 +129,8 @@ theorem kleinDatum_of_frame_involution (h2 : (2 : F) ≠ 0) (hQ : (polarBilin Q)
       (Submodule.mem_sup_right hu)
   ·
     obtain ⟨r, hr, w, hw, rfl⟩ := Submodule.mem_sup.mp hx
-    rw [map_add, La_neg_one_of_mem_perp fr (minusSp_le_perp fr h2 hyO hspan hr),
-      La_neg_one_of_mem_perp fr hw.2]
+    rw [map_add, Balance.Bootstrap.La_neg_one_of_mem_perp fr (minusSp_le_perp fr h2 hyO hspan hr),
+      Balance.Bootstrap.La_neg_one_of_mem_perp fr hw.2]
   ·
     obtain ⟨s, hs, w, hw, rfl⟩ := Submodule.mem_sup.mp hx
     rw [map_add, hspan s hs, mem_plusSp.mp hw.1]
@@ -154,7 +155,7 @@ theorem alphaOf_frame_klein_eq_bot (hodd : Odd (Nat.card F)) (h5 : 5 ≤ Nat.car
     [e.range.Normal] (hcent : ∀ x : X, (∀ z ∈ e.range, x * z = z * x) → x = 1) :
     alphaOf (Subgroup.closure ({e ⟨fr.La (-1), fr.La_mem_elementaryGroup (-1)⟩, e ⟨y, hy⟩} :
       Set X)) = ⊥ := by
-  have h2 := two_ne_zero_of_odd_card hodd
+  have h2 := nb_two_ne_zero_of_odd_card hodd
   have T := kleinDatum_of_frame_involution h2 hQ fr hy hyy hspan hV hR hW
   exact alphaOf_klein_eq_bot hodd h5 hQ T e hker hcent
 

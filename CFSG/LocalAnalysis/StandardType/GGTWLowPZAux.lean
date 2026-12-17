@@ -128,10 +128,6 @@ lemma l05nDA_PhiEnd_injective {p N : ℕ} [Fact p.Prime] {G : Type} [Group G]
     LinearEquiv.toLinearMap_injective h1
   exact ggLin_injective (p := p) ι (l05nDA_conj_injective θ h2)
 
-lemma l05nDA_form_apply {p N : ℕ} (f v : GGTWE p N) :
-    ggDepAform f v = ggDepAdot f v := by
-  simp [ggDepAform, ggDepAdot, smul_eq_mul]
-
 lemma l05nDA_refl_apply {p N : ℕ} (c f v : GGTWE p N) :
     ggTWRefl c f v = v - ggDepAdot f v • c := by
   simp [ggTWRefl, ggDepARefl, l05nDA_form_apply]

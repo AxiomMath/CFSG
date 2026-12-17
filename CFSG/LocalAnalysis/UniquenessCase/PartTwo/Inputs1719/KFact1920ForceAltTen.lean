@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -86,23 +89,6 @@ private lemma py_mem_alt : py ∈ alternatingGroup (Fin 10) := by
     (Equiv.Perm.IsThreeCycle.mem_alternatingGroup qb_isThreeCycle))
     (Equiv.Perm.IsThreeCycle.mem_alternatingGroup qc_isThreeCycle)
 
-private lemma isPGroup_zpowers_of_cube {G : Type*} [Group G] {u : G} (hu : u ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers u) := by
-  refine IsPGroup.of_card_dvd_pow (p := 3) (n := 1) ?_
-  rw [Nat.card_zpowers, pow_one]
-  exact orderOf_dvd_iff_pow_eq_one.mpr hu
-
-private lemma zpowers_le_normalizer_of_mul_eq {G : Type*} [Group G] {u v : G}
-    (h : u * v = v * u) :
-    Subgroup.zpowers u ≤ Subgroup.normalizer (Subgroup.zpowers v : Set G) := by
-  rw [Subgroup.zpowers_le]
-  apply (Subgroup.mem_normalizer_iff_map_conj_eq (H := Subgroup.zpowers v) (g := u)).mpr
-  rw [MonoidHom.map_zpowers]
-  congr 1
-  change u * v * u⁻¹ = v
-  calc u * v * u⁻¹ = v * u * u⁻¹ := by rw [h]
-    _ = v := by rw [mul_assoc, mul_inv_cancel, mul_one]
-
 private def subA : Subgroup (Equiv.Perm (Fin 10)) := Subgroup.zpowers pa
 private def subB : Subgroup (Equiv.Perm (Fin 10)) := Subgroup.zpowers pb
 private def subC : Subgroup (Equiv.Perm (Fin 10)) := Subgroup.zpowers pc
@@ -112,31 +98,31 @@ private def subP : Subgroup (Equiv.Perm (Fin 10)) := subY ⊔ subN
 
 private lemma isPGroup_subA : IsPGroup 3 subA := by
   change IsPGroup 3 (Subgroup.zpowers pa)
-  exact isPGroup_zpowers_of_cube pa_cube
+  exact GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three pa_cube
 
 private lemma isPGroup_subB : IsPGroup 3 subB := by
   change IsPGroup 3 (Subgroup.zpowers pb)
-  exact isPGroup_zpowers_of_cube pb_cube
+  exact GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three pb_cube
 
 private lemma isPGroup_subC : IsPGroup 3 subC := by
   change IsPGroup 3 (Subgroup.zpowers pc)
-  exact isPGroup_zpowers_of_cube pc_cube
+  exact GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three pc_cube
 
 private lemma isPGroup_subY : IsPGroup 3 subY := by
   change IsPGroup 3 (Subgroup.zpowers py)
-  exact isPGroup_zpowers_of_cube py_cube
+  exact GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three py_cube
 
 private lemma subA_le_subB_normalizer : subA ≤ Subgroup.normalizer (subB : Set _) := by
   change Subgroup.zpowers pa ≤ Subgroup.normalizer (Subgroup.zpowers pb : Set _)
-  exact zpowers_le_normalizer_of_mul_eq pa_mul_pb
+  exact zpowers_le_normalizer_of_commute pa_mul_pb
 
 private lemma subA_le_subC_normalizer : subA ≤ Subgroup.normalizer (subC : Set _) := by
   change Subgroup.zpowers pa ≤ Subgroup.normalizer (Subgroup.zpowers pc : Set _)
-  exact zpowers_le_normalizer_of_mul_eq pa_mul_pc
+  exact zpowers_le_normalizer_of_commute pa_mul_pc
 
 private lemma subB_le_subC_normalizer : subB ≤ Subgroup.normalizer (subC : Set _) := by
   change Subgroup.zpowers pb ≤ Subgroup.normalizer (Subgroup.zpowers pc : Set _)
-  exact zpowers_le_normalizer_of_mul_eq pb_mul_pc
+  exact zpowers_le_normalizer_of_commute pb_mul_pc
 
 private lemma subAB_le_subC_normalizer : subA ⊔ subB ≤ Subgroup.normalizer (subC : Set _) :=
   sup_le subA_le_subC_normalizer subB_le_subC_normalizer

@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.KFacts.KP2Alternating7
 import CFSG.RankThree.PartTwo.Late.Transitivity
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -643,16 +644,6 @@ theorem exists_swap_of_fix_inv {P : Subgroup (Perm (Fin 7))} (hP : Nat.card P = 
         rw [MulAut.conj_apply]
         group
 
-private theorem eNine_conj_vTwoF :
-    ∀ (i j : Fin 3) (m : Fin 4), ∃ n : Fin 4,
-      eNineF i j * vTwoF m * (eNineF i j)⁻¹ = vTwoF n := by
-  decide +kernel
-
-private theorem cOne_conj_vTwoF (m : Fin 4) :
-    ∃ n : Fin 4, cOne * vTwoF m * cOne⁻¹ = vTwoF n := by
-  obtain ⟨n, hn⟩ := eNine_conj_vTwoF 1 0 m
-  exact ⟨n, by simpa [eNineF] using hn⟩
-
 private theorem cTwo_conj_vTwoF (m : Fin 4) :
     ∃ n : Fin 4, cTwo * vTwoF m * cTwo⁻¹ = vTwoF n := by
   obtain ⟨n, hn⟩ := eNine_conj_vTwoF 0 1 m
@@ -677,12 +668,6 @@ private theorem cTwo_mem_normalizer_vTwo :
     obtain ⟨n, hn⟩ := cTwo_conj_vTwoF m
     exact ⟨n, by simpa [MulAut.conj_apply] using hn⟩
   · rw [Subgroup.card_map_of_injective (MulAut.conj cTwo).injective, card_vTwo]
-
-private theorem eNine_le_normalizer_vTwo :
-    eNine ≤ Subgroup.normalizer (vTwo : Set (Perm (Fin 7))) := by
-  rintro _ ⟨i, j, rfl⟩
-  exact Subgroup.mul_mem _ (Subgroup.pow_mem _ cOne_mem_normalizer_vTwo i)
-    (Subgroup.pow_mem _ cTwo_mem_normalizer_vTwo j)
 
 theorem eq_bot_or_eq_map_vTwo {P Q : Subgroup (Perm (Fin 7))} (hP : Nat.card P = 9)
     (hQ : IsPGroup 2 Q) (hPQ : P ≤ Subgroup.normalizer (Q : Set (Perm (Fin 7)))) :
@@ -709,7 +694,7 @@ theorem eq_bot_or_eq_map_vTwo {P Q : Subgroup (Perm (Fin 7))} (hP : Nat.card P =
   have hQQ' : Q = Q'.map (MulAut.conj g⁻¹).toMonoidHom := by
     dsimp only [Q']
     rw [CFSG.RankThree.PartTwo.Late.map_conj_map_conj, inv_mul_cancel,
-      CFSG.RankThree.PartTwo.Late.map_conj_one]
+      LieType.Steinberg.map_conj_one]
   rcases le_vOne_or_le_vTwo (Q := Q') h3 (hN cOne_mem_eNine) (hN cTwo_mem_eNine) with h1 | h2
   · rcases eq_bot_or_eq_vOne_of_le h1 hN with hbot | hv1
     · left
@@ -727,11 +712,11 @@ theorem exists_le_normalizer_map_vTwo {P : Subgroup (Perm (Fin 7))} (hP : Nat.ca
       ((vTwo.map (MulAut.conj g).toMonoidHom : Subgroup (Perm (Fin 7))) : Set (Perm (Fin 7))) := by
   obtain ⟨g, -, hg⟩ := exists_conj_eq_eNine hP
   refine ⟨g⁻¹, ?_⟩
-  have h := Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) eNine_le_normalizer_vTwo
+  have h := Subgroup.map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) LocalAnalysis.RankThreeTheoremC.eNine_le_normalizer_vTwo
   rw [Subgroup.map_equiv_normalizer_eq] at h
   rw [← hg] at h
   rw [CFSG.RankThree.PartTwo.Late.map_conj_map_conj, inv_mul_cancel,
-    CFSG.RankThree.PartTwo.Late.map_conj_one] at h
+    LieType.Steinberg.map_conj_one] at h
   exact h
 
 theorem card_map_vTwo (g : Perm (Fin 7)) :

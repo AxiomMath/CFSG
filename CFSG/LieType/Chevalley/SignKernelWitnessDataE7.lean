@@ -109,13 +109,13 @@ theorem kernelRootWitness_E7
   have hlen : e7SignReps.length = 4 := rfl
   rw [hlen] at hρ
   interval_cases ρ
-  · exact WitCert.kernelRootWitness_of_check e7Certificate_check e7WitCert0_check
+  · exact WitCert.kernelRootWitness_of_check CertificateChecks.Batch113.e7Certificate_check e7WitCert0_check
       (fun h => absurd h (by decide)) (fun h => absurd h (by decide)) hα
-  · exact WitCert.kernelRootWitness_of_check e7Certificate_check e7WitCert1_check
+  · exact WitCert.kernelRootWitness_of_check CertificateChecks.Batch113.e7Certificate_check e7WitCert1_check
       (fun h => absurd h (by decide)) (fun h => absurd h (by decide)) hα
-  · exact WitCert.kernelRootWitness_of_check e7Certificate_check e7WitCert2_check
+  · exact WitCert.kernelRootWitness_of_check CertificateChecks.Batch113.e7Certificate_check e7WitCert2_check
       (fun h => absurd h (by decide)) (fun h => absurd h (by decide)) hα
-  · exact WitCert.kernelRootWitness_of_check e7Certificate_check e7WitCert3_check
+  · exact WitCert.kernelRootWitness_of_check CertificateChecks.Batch113.e7Certificate_check e7WitCert3_check
       (fun h => absurd h (by decide)) (fun h => absurd h (by decide)) hα
 
 end CFSG.LieType.Chevalley

@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Asc77.AscT7ERAlg
 public import CFSG.ClassicalInvolution.Asc77.AscT7ERNoFour
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -141,7 +142,7 @@ theorem exists_notNormalizing_conj (hyp : Hyp25 p f Ω K K' W S R R' z t u₁ u�
       rwa [hg] at this
     have hsN : t * ω ∈ Subgroup.normalizer ((conjSub g K : Subgroup G) : Set G) :=
       mem_normalizer_iff_conjSub_eq.mpr hN
-    obtain ⟨Rt, hRtsyl, hRtinv⟩ := T3.exists_sylow_normalized (isPGroup_zpowers_of_sq hs2)
+    obtain ⟨Rt, hRtsyl, hRtinv⟩ := T3.exists_sylow_normalized (isPGroup_zpowers_of_mul_self hs2)
       (Subgroup.zpowers_le.mpr hsN)
     have hRtmem : Rt ∈ RSet Ω := mem_RSet_of_isSylow2In hJt hRtsyl
     have hRtq : IsQuatSub Rt := hΩ.isQuatSub_of_mem_RSet hp hRtmem

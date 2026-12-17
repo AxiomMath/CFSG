@@ -92,3 +92,18 @@ theorem exists_finset_card_eq_four {α : Type*} (hα : 4 ≤ Nat.card α) :
   exact ⟨s, hs⟩
 
 end CFSG.LinearGroups
+
+end
+
+namespace CFSG.LocalAnalysis.EvenBN.Common
+open scoped commutatorElement
+variable {k : Type*} [Field k] [Finite k]
+
+omit [Field k] in
+public theorem _root_.CFSG.exists_finset_card_four_of_le (h4 : 4 ≤ Nat.card k) : ∃ s : Finset k, s.card = 4 := by
+  have : Fintype k := Fintype.ofFinite k
+  obtain ⟨s, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset k)) (n := 4)
+    (by rw [Finset.card_univ, Fintype.card_eq_nat_card]; omega)
+  exact ⟨s, hs.2⟩
+
+end CFSG.LocalAnalysis.EvenBN.Common

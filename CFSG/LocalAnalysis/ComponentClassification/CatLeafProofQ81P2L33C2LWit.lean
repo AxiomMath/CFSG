@@ -8,28 +8,6 @@ namespace CFSG.ComponentClassification.HarrisLit.L33.C2
 
 open CFSG Subgroup Matrix CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
-theorem pow_three_of_rel {R : Type*} [Ring R] (hadd : ∀ x : R, x + x = 0) {a b : R}
-    (ha : a * a = 0) (hb : b * b = 0) (haba : a * b * a = a) (hbab : b * a * b = b) :
-    ((1 + a) * (1 + b)) ^ 3 = 1 := by
-  have hx : (1 + a) * (1 + a) = 1 := by
-    rw [show (1 + a) * (1 + a) = 1 + (a + a) + a * a by noncomm_ring, ha, hadd, add_zero,
-      add_zero]
-  have hy : (1 + b) * (1 + b) = 1 := by
-    rw [show (1 + b) * (1 + b) = 1 + (b + b) + b * b by noncomm_ring, hb, hadd, add_zero,
-      add_zero]
-  have hbr : (1 + a) * (1 + b) * (1 + a) = (1 + b) * (1 + a) * (1 + b) := by
-    rw [show (1 + a) * (1 + b) * (1 + a) = 1 + b + a * b + b * a + (a + a) + a * a + a * b * a by
-        noncomm_ring,
-      show (1 + b) * (1 + a) * (1 + b) = 1 + a + b * a + a * b + (b + b) + b * b + b * a * b by
-        noncomm_ring, ha, hb, haba, hbab, hadd, hadd]
-    abel
-  set x := 1 + a
-  set y := 1 + b
-  calc (x * y) ^ 3 = x * (y * x * y) * (x * y) := by rw [pow_three]; simp only [mul_assoc]
-    _ = x * (x * y * x) * (x * y) := by rw [← hbr]
-    _ = (x * x) * y * (x * x) * y := by simp only [mul_assoc]
-    _ = 1 := by rw [hx, one_mul, mul_one, hy]
-
 variable {n : ℕ} {K : Type} [Field K]
 
 theorem add_self_eq_zero_of_two (h2 : (2 : K) = 0) (A : Matrix (Fin n) (Fin n) K) :

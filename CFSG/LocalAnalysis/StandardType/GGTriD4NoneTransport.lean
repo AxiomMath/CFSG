@@ -94,7 +94,7 @@ theorem ggAutFixedSubgroup_eq_map (θ : K ⧸ Subgroup.center K ≃* R) (hZ : Su
       rw [hZ, Subgroup.mem_bot] at this
       exact inv_mul_eq_one.1 this
     have h4 := congrArg Subtype.val h3
-    rw [normalizerMonoidHom_coe] at h4
+    rw [nmh_coe] at h4
     calc (k : G) * x = (x * k * x⁻¹) * x := by rw [h4]
       _ = x * k := by group
   · rintro ⟨k', hk', hkk'⟩
@@ -103,7 +103,7 @@ theorem ggAutFixedSubgroup_eq_map (θ : K ⧸ Subgroup.center K ≃* R) (hZ : Su
     rw [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subgroup.mem_centralizer_singleton_iff] at hk'
     have h3 : (K.normalizerMonoidHom ⟨x, hx⟩ k' : K) = k' := by
       apply Subtype.ext
-      rw [normalizerMonoidHom_coe]
+      rw [nmh_coe]
       calc x * (k' : G) * x⁻¹ = (k' : G) * x * x⁻¹ := by rw [hk'.2]
         _ = k' := by group
     change ggLAut K θ ⟨x, hx⟩ (θ (k' : K ⧸ Subgroup.center K)) = θ (k' : K ⧸ Subgroup.center K)

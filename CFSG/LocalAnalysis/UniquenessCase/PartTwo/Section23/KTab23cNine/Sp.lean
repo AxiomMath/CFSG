@@ -42,7 +42,7 @@ private theorem unipotent_mulVec_e0 {K : Type} [Field K] (m : ℕ)
     · rw [Pi.single_eq_of_ne (show
         Sum.inl j ≠ (Sum.inl (0 : Fin (m + 2)) : Fin (m + 2) ⊕ Fin (m + 2)) from
         fun h => hj (Sum.inl.inj h))]
-      exact hA.1 ((Fin.pos_iff_ne_zero' j).mpr hj)
+      exact hA.1 (Fin.pos_iff_ne_zero.mpr hj)
   · rw [blockMat, Matrix.fromBlocks_apply₂₁]
     simp
 
@@ -140,7 +140,7 @@ theorem kTab23cNineAt_sp4 {W : Type} [CommGroup W] [Finite W] (H : Subgroup (Mul
     have h0 : n = 0 := by omega
     subst h0
     norm_num at hcard
-  have : CharP K 2 := uc22p22d_charP_two hn hKcard
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two hn hKcard
   exact kTab23cNineAt_of_realizes_sp H (m := 0) (K := K) hreal
 
 theorem kTab23cNineAt_sp6 {W : Type} [CommGroup W] [Finite W] (H : Subgroup (MulAut W))
@@ -155,7 +155,7 @@ theorem kTab23cNineAt_sp6 {W : Type} [CommGroup W] [Finite W] (H : Subgroup (Mul
     have h0 : n = 0 := by omega
     subst h0
     norm_num at hcard
-  have : CharP K 2 := uc22p22d_charP_two hn hKcard
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two hn hKcard
   exact kTab23cNineAt_of_realizes_sp H (m := 1) (K := K) hreal
 
 end CFSG.LocalAnalysis.UniquenessCase.UC22.KTab23cNine

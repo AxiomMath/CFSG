@@ -34,7 +34,7 @@ theorem highRankPair_class_size_nine_or_twenty_seven_holds
     (hrank : 2 ≤ twoRank (pairPointStabilizer H beta)) :
     Nat.card (conjugacyWithin H z) = 9 ∨ Nat.card (conjugacyWithin H z) = 27 :=
   highRankPair_class_size_nine_or_twenty_seven hcomm hR1 (highRankPairWitnessTheorem_holds G)
-    (noncentral_pair_action (properStrongEmbeddingCommutingImages_holds G) (smallerR1Full G)
+    (noncentral_pair_action (ShultStronglyClosedTI.properStrongEmbeddingCommutingImages G) (smallerR1Full G)
         suzukiOuterOdd unitaryAutomorphismRealization) h hbeta hrank
 
 theorem highRankPair_class_size_ne_nine_and_twenty_seven_holds
@@ -46,7 +46,7 @@ theorem highRankPair_class_size_ne_nine_and_twenty_seven_holds
     (hrank : 2 ≤ twoRank (pairPointStabilizer H beta)) :
     Nat.card (conjugacyWithin H z) ≠ 9 ∧ Nat.card (conjugacyWithin H z) ≠ 27 :=
   highRankPair_class_size_ne_nine_and_twenty_seven hcomm hR1 (highRankPairWitnessTheorem_holds G)
-    (noncentral_pair_action (properStrongEmbeddingCommutingImages_holds G) (smallerR1Full G)
+    (noncentral_pair_action (ShultStronglyClosedTI.properStrongEmbeddingCommutingImages G) (smallerR1Full G)
         suzukiOuterOdd unitaryAutomorphismRealization) h hbeta ht hrank
 
 theorem linearSuzukiHullOddCoreTrivial_holds

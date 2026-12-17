@@ -17,15 +17,12 @@ open CFSG.RankThree.PartTwo.J2Residue.C4725 CFSG.RankThree.PartTwo.J2Residue.H2S
 
 attribute [-instance] instAddCommGroupOfIsSimpleAddGroupOfIsNilpotent
 
-theorem strictB_eq (y : ℕ) (k : ℕ → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem mbLenOK : Nat.beq (List.rec (motive := fun _ => Nat) 0 (fun _ _ ih => Nat.succ ih) MB) 16 = true := by
   decide +kernel
 
 theorem mbLen : MB.length = 16 := by
   rw [← listLen_eq]
-  exact beq_true mbLenOK
+  exact Nat.eq_of_beq_eq_true mbLenOK
 
 theorem spLenOK : allN 3 (fun k => Nat.beq (List.rec (motive := fun _ => Nat) 0
     (fun _ _ ih => Nat.succ ih) (getL [] SP k)) 12) = true := by
@@ -33,7 +30,7 @@ theorem spLenOK : allN 3 (fun k => Nat.beq (List.rec (motive := fun _ => Nat) 0
 
 theorem spLen : ∀ k < 3, (getL [] SP k).length = 12 := fun k hk => by
   rw [← listLen_eq]
-  exact beq_true (CFSG.KS.PK.allN_iff.1 spLenOK k hk)
+  exact Nat.eq_of_beq_eq_true (CFSG.KS.PK.allN_iff.1 spLenOK k hk)
 
 theorem spgLenOK : allN 5 (fun l => Nat.beq (List.rec (motive := fun _ => Nat) 0
     (fun _ _ ih => Nat.succ ih) (getL [] SPG l)) 12) = true := by
@@ -41,7 +38,7 @@ theorem spgLenOK : allN 5 (fun l => Nat.beq (List.rec (motive := fun _ => Nat) 0
 
 theorem spgLen : ∀ l < 5, (getL [] SPG l).length = 12 := fun l hl => by
   rw [← listLen_eq]
-  exact beq_true (CFSG.KS.PK.allN_iff.1 spgLenOK l hl)
+  exact Nat.eq_of_beq_eq_true (CFSG.KS.PK.allN_iff.1 spgLenOK l hl)
 
 theorem rows_all : ∀ i < 384, rowOKf (rowsPack HR) repN LMP MTP SP i = true := by
   have hb : ∀ c < 12, cocBlk (32 * c) = true := by
@@ -61,31 +58,31 @@ theorem rows_all : ∀ i < 384, rowOKf (rowsPack HR) repN LMP MTP SP i = true :=
     · exact coc352
   intro i hi
   have h := hb (i / 32) (by omega)
-  rw [cocBlk, strictB_eq, strictB_eq] at h
+  rw [cocBlk, CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq] at h
   have := CFSG.KC.Pack.allN_spec h (i % 32) (Nat.mod_lt _ (by norm_num))
   have e : Nat.add (32 * (i / 32)) (i % 32) = i := Nat.div_add_mod i 32
   rwa [e] at this
 
 theorem norm_all : normK (rowsPack HR) = true := by
   have h := normOK
-  rwa [strictB_eq] at h
+  rwa [CFSG.KS.Raw.strictB_eq] at h
 
 theorem tree_all : treeK (rowsPack HR) GP PP = true := by
   have h := treeOK
-  rwa [strictB_eq] at h
+  rwa [CFSG.KS.Raw.strictB_eq] at h
 
 theorem free_all : freeK (rowsPack HR) h2Free = true := by
   have h := freeOK
-  rwa [strictB_eq] at h
+  rwa [CFSG.KS.Raw.strictB_eq] at h
 
 theorem rel_all : ∀ k < 3, relK (rowsPack HR) repN LMP BR SP DEPA k = true := by
   have h := relOK
-  rw [strictB_eq, strictB_eq] at h
+  rw [CFSG.KS.Raw.strictB_eq, CFSG.KS.Raw.strictB_eq] at h
   exact CFSG.KC.Pack.allN_spec h
 
 theorem phv_all : phvK (rowsPack HR) CQ PHI SPG NL PHV = true := by
   have h := phvOK
-  rwa [strictB_eq] at h
+  rwa [CFSG.KS.Raw.strictB_eq] at h
 
 theorem phi_all : ∀ l < 5, phiK MTP RS CQ PHI NL l = true := by
   intro l hl

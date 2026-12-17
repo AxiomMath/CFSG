@@ -4,6 +4,7 @@ public import Certificates.Kernel.Co1Seven.Nodes
 public import CFSG.LocalAnalysis.StandardType.GGSporKRestSeeds
 public import CFSG.LocalAnalysis.StandardType.GGSporKRestOrderE
 public import CFSG.Sporadic.Schreier.Co1AutTrivial
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -12,23 +13,6 @@ set_option maxRecDepth 400000
 namespace CertificateChecks.KernelCo1Seven
 
 open CFSG.KC.Co1Cl CFSG.KC.Co1B CFSG.Sporadic.Co1Schreier CFSG.StandardType.SporadicShape
-
-theorem closure_pair_eq_top {G : Type*} [Group G] (H : Subgroup G) {a b : G} (ha : a ∈ H)
-    (hb : b ∈ H) (hH : H = Subgroup.closure {a, b}) :
-    Subgroup.closure ({(⟨a, ha⟩ : ↥H), ⟨b, hb⟩} : Set ↥H) = ⊤ := by
-  have h1 : Subgroup.map H.subtype (Subgroup.closure ({(⟨a, ha⟩ : ↥H), ⟨b, hb⟩} : Set ↥H)) = H := by
-    rw [MonoidHom.map_closure, Set.image_pair]
-    exact hH.symm
-  have h2 : Subgroup.map H.subtype ⊤ = H := by
-    rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  exact Subgroup.map_injective H.subtype_injective (h1.trans h2.symm)
-
-theorem val_seven : (Nat.card ↥GA).factorization 7 = 2 := by
-  rw [card_GA_eq]
-  have e : (4157776806543360000 : ℕ) = 7 ^ 2 * 84852587888640000 := by norm_num
-  rw [e, Nat.factorization_mul (by positivity) (by positivity), Finsupp.add_apply,
-    Nat.Prime.factorization_pow (by norm_num), Finsupp.single_eq_same,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 
 theorem SN_eq : SN = 617 := by decide +kernel
 
@@ -126,7 +110,7 @@ theorem mem_closure_of_chunk {j n : Nat} (hj : j < CH.length) (hn : InChunk CH W
 
 theorem closure_A : Subgroup.closure ({nodeG 0, nodeG 1} : Set ↥GA) = ⊤ := by
   rw [nodeG_A₁, nodeG_A₂]
-  exact closure_pair_eq_top GA A₁_mem A₂_mem GA_eq
+  exact CFSG.closure_pair_eq_top GA A₁_mem A₂_mem GA_eq
 
 theorem out_mem {j n : Nat} (hj : j < CH.length) (hS : (CH.getD j (0, 0, [])).2.2 = [617, 1437, 592, 2020])
     (h1 : (CH.getD j (0, 0, [])).1 ≤ n) (h2 : n < (CH.getD j (0, 0, [])).1 + (WL j).length)
@@ -136,7 +120,7 @@ theorem out_mem {j n : Nat} (hj : j < CH.length) (hS : (CH.getD j (0, 0, [])).2.
   rwa [hS] at h
 
 theorem gen {x : ↥GA} (hx : IsConj (nodeG 617) x) : SporKRestGenerating 7 x := by
-  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
+  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Co1Schreier.card_GA]; norm_num)
   have ha := out_mem (j := 5) (n := 3500) (by rw [CH_length]; norm_num) (by decide +kernel)
     (by decide +kernel) (by decide +kernel) (by norm_num)
   have hb := out_mem (j := 6) (n := 4188) (by rw [CH_length]; norm_num) (by decide +kernel)
@@ -155,7 +139,7 @@ theorem gen {x : ↥GA} (hx : IsConj (nodeG 617) x) : SporKRestGenerating 7 x :=
       S0.mul_mem (S0.pow_mem s_mem 4) u_mem, sh_conj, z₂_comm⟩
 
 theorem cover : SporKRestCover 7 ↥GA := by
-  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [card_GA_eq]; norm_num)
+  have : Finite ↥GA := Nat.finite_of_card_ne_zero (by rw [CFSG.Sporadic.Co1Schreier.card_GA]; norm_num)
   refine @sporKRest_cover_of_orderE ↥GA (Subgroup.toGroup GA) this 7 (by norm_num) val_seven
     (nodeG 617) s_ne_one ?_ (fun x hx => gen hx)
   exact S0_pgroup.to_le (Subgroup.zpowers_le.2 s_mem)

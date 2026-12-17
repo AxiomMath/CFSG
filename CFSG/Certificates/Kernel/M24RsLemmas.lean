@@ -8,6 +8,12 @@ public import Mathlib.Algebra.Group.Basic
 public import Mathlib.Algebra.Group.Nat.Defs
 import Mathlib.Algebra.Order.Field.Basic
 import Mathlib.Tactic.Positivity.Finset
+import CFSG.Init.Core
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -21,22 +27,10 @@ theorem mAnd_iff (a b : Bool) : mAnd a b = true ↔ a = true ∧ b = true := by
 theorem mOr_iff (a b : Bool) : mOr a b = true ↔ a = true ∨ b = true := by
   cases a <;> cases b <;> decide
 
-theorem blt_iff (a b : ℕ) : Nat.blt a b = true ↔ a < b := by
-  simp [Nat.blt_eq]
-
-theorem ble_iff (a b : ℕ) : Nat.ble a b = true ↔ a ≤ b := by
-  simp [Nat.ble_eq]
-
-theorem beq_iff (a b : ℕ) : Nat.beq a b = true ↔ a = b := by
-  simp [Nat.beq_eq]
-
-theorem testBit_div_two' (x i : ℕ) : (x / 2).testBit i = x.testBit (i + 1) := by
-  rw [Nat.testBit_succ]
-
 theorem xor1_div (l : ℕ) : (l ^^^ 1) / 2 = l / 2 := by
   apply Nat.eq_of_testBit_eq
   intro i
-  rw [testBit_div_two', testBit_div_two', Nat.testBit_xor]
+  rw [Nat.testBit_div_two, Nat.testBit_div_two, Nat.testBit_xor]
   have : (1 : ℕ).testBit (i + 1) = false := by
     rw [Nat.testBit_succ]
     simp
@@ -210,8 +204,6 @@ theorem enc_wl {w n : ℕ} (hw : w < 2 ^ (16 * n)) : enc (wl w n) = w := by
     · rw [Nat.div_lt_iff_lt_mul (by norm_num), ← Nat.pow_add]
       rw [Nat.mul_succ] at hw
       simpa [Nat.add_comm] using hw
-
-theorem lor_eq (a b : ℕ) : Nat.lor a b = a ||| b := rfl
 
 theorem or_shift {a k : ℕ} (ha : a < 2 ^ k) (b : ℕ) : a ||| (b <<< k) = a + 2 ^ k * b := by
   rw [Nat.or_comm, ← Nat.shiftLeft_add_eq_or_of_lt ha, Nat.shiftLeft_eq]
@@ -414,7 +406,7 @@ theorem freeRed_eq (w n : ℕ) : freeRed w n = (enc (frL (wl w n)), (frL (wl w n
       have hb : mAnd (Nat.blt 0 (frL (wl w n)).length)
           (Nat.beq (lt (enc (frL (wl w n))) (Nat.sub (frL (wl w n)).length 1)) (Nat.xor (lt w n) 1)) =
           true := by
-        rw [mAnd_iff, blt_iff, beq_iff, lt_enc hok]
+        rw [mAnd_iff, cent_blt, nat_beq_iff, lt_enc hok]
         exact hc
       rw [hb]
       dsimp only
@@ -426,7 +418,7 @@ theorem freeRed_eq (w n : ℕ) : freeRed w n = (enc (frL (wl w n)), (frL (wl w n
       have hb : mAnd (Nat.blt 0 (frL (wl w n)).length)
           (Nat.beq (lt (enc (frL (wl w n))) (Nat.sub (frL (wl w n)).length 1)) (Nat.xor (lt w n) 1)) =
           false := by
-        rw [← Bool.not_eq_true, mAnd_iff, blt_iff, beq_iff, lt_enc hok]
+        rw [← Bool.not_eq_true, mAnd_iff, cent_blt, nat_beq_iff, lt_enc hok]
         exact hc
       rw [hb]
       exact push_eq hok _
@@ -532,7 +524,7 @@ theorem cyBody_eq {L : List ℕ} (h : Ok16 L) : cyBody (enc L, L.length) =
   · rw [ite_eq_left hc]
     have hb : mAnd (Nat.blt 1 L.length) (Nat.beq (lt (enc L) 0) (Nat.xor (lt (enc L) (Nat.sub L.length 1)) 1))
         = true := by
-      rw [mAnd_iff, blt_iff, beq_iff, lt_enc h, lt_enc h]
+      rw [mAnd_iff, cent_blt, nat_beq_iff, lt_enc h, lt_enc h]
       exact hc
     rw [hb]
     dsimp only
@@ -542,7 +534,7 @@ theorem cyBody_eq {L : List ℕ} (h : Ok16 L) : cyBody (enc L, L.length) =
   · rw [ite_eq_right hc]
     have hb : mAnd (Nat.blt 1 L.length) (Nat.beq (lt (enc L) 0) (Nat.xor (lt (enc L) (Nat.sub L.length 1)) 1))
         = false := by
-      rw [← Bool.not_eq_true, mAnd_iff, blt_iff, beq_iff, lt_enc h, lt_enc h]
+      rw [← Bool.not_eq_true, mAnd_iff, cent_blt, nat_beq_iff, lt_enc h, lt_enc h]
       exact hc
     rw [hb]
 
@@ -613,9 +605,6 @@ theorem lv_invL (gen : ℕ → G) (L : List ℕ) : lv gen (invL L) = (lv gen L)�
   induction L using List.reverseRecOn with
   | nil => simp [invL]
   | append_singleton L c ih => rw [invL_concat, lv_cons, ih, ltv_xor, lv_append, lv_singleton, mul_inv_rev]
-
-theorem natRec_succ {α : Sort*} (x : α) (f : ℕ → α → α) (k : ℕ) :
-    Nat.rec (motive := fun _ => α) x f (k + 1) = f k (Nat.rec (motive := fun _ => α) x f k) := rfl
 
 @[expose] noncomputable def wiRec (w n k : ℕ) : ℕ :=
   Nat.rec (motive := fun _ => Nat) (nat_lit 0)
@@ -694,7 +683,7 @@ theorem solveAt_eq (w n p : ℕ) (hp : p < n) :
   dsimp only
   have hb : Nat.beq (Nat.land (lt w p) 1) 1 = decide (lt w p % 2 = 1) := by
     change Nat.beq (lt w p &&& 1) 1 = _
-    rw [Nat.and_one_is_mod, Bool.eq_iff_iff, beq_iff, decide_eq_true_iff]
+    rw [Nat.and_one_is_mod, Bool.eq_iff_iff, nat_beq_iff, decide_eq_true_iff]
   rw [hb]
   unfold solL
   by_cases hpar : lt w p % 2 = 1
@@ -725,16 +714,9 @@ theorem subL_concat (L : List ℕ) (c g : ℕ) (S Si : List ℕ) :
 theorem subst_eq_rec (w n g s si ns : ℕ) :
     subst w n g s si ns = Prod.rec (motive := fun _ => ℕ) red (sbRec w g s si ns n) := rfl
 
-theorem shr1_eq (x : ℕ) : Nat.shiftRight x 1 = x / 2 := by
-  change x >>> 1 = _
-  rw [Nat.shiftRight_eq_div_pow, pow_one]
-
 theorem beq_land1 (x : ℕ) : Nat.beq (Nat.land x 1) 1 = decide (x % 2 = 1) := by
   change Nat.beq (x &&& 1) 1 = _
-  rw [Nat.and_one_is_mod, Bool.eq_iff_iff, beq_iff, decide_eq_true_iff]
-
-theorem beq_decide (a b : ℕ) : Nat.beq a b = decide (a = b) := by
-  rw [Bool.eq_iff_iff, beq_iff, decide_eq_true_iff]
+  rw [Nat.and_one_is_mod, Bool.eq_iff_iff, nat_beq_iff, decide_eq_true_iff]
 
 theorem sbRec_eq {w g : ℕ} {S Si : List ℕ} (hS : Ok16 S) (hSi : Ok16 Si) (hl : Si.length = S.length)
     (k : ℕ) : sbRec w g (enc S) (enc Si) S.length k =
@@ -757,7 +739,7 @@ theorem sbRec_eq {w g : ℕ} {S Si : List ℕ} (hS : Ok16 S) (hSi : Ok16 Si) (hl
     rw [ih, wl_succ, subL_concat]
     unfold sbBody
     dsimp only
-    rw [shr1_eq, beq_land1, beq_decide]
+    rw [KC.SlpM.chk_shr, beq_land1, cen_beq]
     by_cases h1 : lt w k / 2 = g
     · simp only [h1, decide_true, ite_true]
       by_cases h2 : lt w k % 2 = 1
@@ -847,7 +829,7 @@ theorem ocRec_inv (w g : ℕ) : ∀ k, (ocRec w g k).1 =
     generalize ocRec w g k = q at ih ⊢
     obtain ⟨c, p⟩ := q
     simp only at ih ⊢
-    rw [shr1_eq, beq_decide, Finset.range_add_one, Finset.filter_insert]
+    rw [KC.SlpM.chk_shr, cen_beq, Finset.range_add_one, Finset.filter_insert]
     by_cases h : lt w k / 2 = g
     · simp only [h, decide_true, ite_true]
       rw [Finset.card_insert_of_notMem (by simp)]
@@ -920,12 +902,8 @@ theorem eqRL_eq {A B : List ℕ} (h : eqRL A B = true) : A = B := by
       exact absurd h (by decide)
     | cons b u =>
       change mAnd (Nat.beq a b) (eqRL t u) = true at h
-      rw [mAnd_iff, beq_iff] at h
+      rw [mAnd_iff, nat_beq_iff] at h
       rw [h.1, ih h.2]
-
-theorem mem_getD {L : List ℕ} {i : ℕ} (h : i < L.length) : L.getD i 0 ∈ L := by
-  rw [getD_of_lt h]
-  exact List.getElem_mem h
 
 theorem mem_set {L : List ℕ} {i x d : ℕ} (h : d ∈ L.set i x) : d ∈ L ∨ d = x := by
   rcases List.mem_or_eq_of_mem_set h with h | h
@@ -934,7 +912,7 @@ theorem mem_set {L : List ℕ} {i x d : ℕ} (h : d ∈ L.set i x) : d ∈ L ∨
 
 theorem live_iff (G g : ℕ) : live G g = true ↔ G.testBit g = true := by
   unfold live
-  rw [blt_iff]
+  rw [cent_blt]
   change 0 < G &&& (1 <<< g) ↔ _
   rw [Nat.shiftLeft_eq, Nat.one_mul]
   constructor
@@ -957,35 +935,6 @@ theorem live_iff (G g : ℕ) : live G g = true ↔ G.testBit g = true := by
       rfl
     rw [h0, Nat.zero_testBit] at h1
     exact absurd h1 (by decide)
-
-theorem testBit_sub_pow {G g : ℕ} (h : G.testBit g = true) (j : ℕ) :
-    (G - 2 ^ g).testBit j = (G.testBit j && !decide (j = g)) := by
-  have hq : (G / 2 ^ g) % 2 = 1 := by
-    have := Nat.testBit_div_two_pow (n := g) G 0
-    rw [Nat.zero_add, h, Nat.testBit_zero] at this
-    simpa using this
-  have hr : G % 2 ^ g < 2 ^ g := Nat.mod_lt _ (by positivity)
-  have e1 : G = 2 ^ g * (G / 2 ^ g) + G % 2 ^ g := (Nat.div_add_mod G _).symm
-  have hx : 1 ≤ G / 2 ^ g := Nat.pos_of_ne_zero fun h0 => by rw [h0] at hq; simp at hq
-  have e2 : G - 2 ^ g = 2 ^ g * (G / 2 ^ g - 1) + G % 2 ^ g := by
-    rw [Nat.mul_sub_one]
-    have : 2 ^ g ≤ 2 ^ g * (G / 2 ^ g) := Nat.le_mul_of_pos_right _ hx
-    omega
-  rw [e2, Nat.testBit_two_pow_mul_add _ hr]
-  conv_rhs => rw [e1, Nat.testBit_two_pow_mul_add _ hr]
-  by_cases hj : j < g
-  · simp [hj, show j ≠ g by omega]
-  · simp only [hj, ite_false]
-    by_cases hjg : j = g
-    · subst hjg
-      simp only [Nat.sub_self, Nat.testBit_zero, decide_true, Bool.not_true, Bool.and_false]
-      have : (G / 2 ^ j - 1) % 2 = 0 := by omega
-      simp [this]
-    · simp only [hjg, decide_false, Bool.not_false, Bool.and_true]
-      obtain ⟨k, hk⟩ : ∃ k, j - g = k + 1 := ⟨j - g - 1, by omega⟩
-      rw [hk, ← Nat.testBit_div_two, ← Nat.testBit_div_two]
-      congr 1
-      omega
 
 theorem t8_eq (T i : ℕ) : t8 T i = T / 2 ^ (8 * i) % 256 := by
   change (T >>> (8 * i)) &&& 255 = _
@@ -1018,9 +967,9 @@ theorem chkTable_spec {T P k2 nc : ℕ} (h : chkTable T P k2 nc = true) :
   rw [mAnd_iff] at h
   obtain ⟨h1, h2⟩ := h
   rw [natRec_and_iff] at h1 h2
-  refine ⟨fun i hi => (blt_iff _ _).1 (h1 i hi), fun d hd0 hd => ?_⟩
+  refine ⟨fun i hi => (cent_blt _ _).1 (h1 i hi), fun d hd0 hd => ?_⟩
   have := h2 (d - 1) (by change d - 1 < nc - 1; omega)
-  rw [mAnd_iff, mAnd_iff, blt_iff, blt_iff, beq_iff] at this
+  rw [mAnd_iff, mAnd_iff, cent_blt, cent_blt, nat_beq_iff] at this
   have e : Nat.succ (d - 1) = d := by omega
   simp only [e] at this
   exact ⟨this.1, this.2.1, this.2.2⟩
@@ -1091,8 +1040,6 @@ theorem rnRec_succ (N G w k : ℕ) : rnRec N G w (k + 1) =
             (Nat.land (lt w k) (nat_lit 1)))
           (Nat.mul (nat_lit 16) k)))) (rnRec N G w k) := rfl
 
-theorem land1_eq (x : ℕ) : Nat.land x 1 = x % 2 := Nat.and_one_is_mod x
-
 theorem rnRec_spec (N G w : ℕ) (hb : ∀ l, G.testBit (l / 2) = true → 0 < lt N (l / 2) → renL N l < 2 ^ 16) :
     ∀ k, (rnRec N G w k).1 = true →
       (∀ i < k, G.testBit (lt w i / 2) = true ∧ 0 < lt N (lt w i / 2)) ∧
@@ -1106,7 +1053,7 @@ theorem rnRec_spec (N G w : ℕ) (hb : ∀ l, G.testBit (l / 2) = true → 0 < l
     generalize hq : rnRec N G w k = q at ih h ⊢
     obtain ⟨ok, a⟩ := q
     dsimp only at h ⊢
-    rw [mAnd_iff, mAnd_iff, live_iff, blt_iff, shr1_eq] at h
+    rw [mAnd_iff, mAnd_iff, live_iff, cent_blt, KC.SlpM.chk_shr] at h
     obtain ⟨h1, h2, h3⟩ := h
     obtain ⟨ih1, ih2⟩ := ih h1
     have hok : Ok16 ((wl w k).map (renL N)) := by
@@ -1121,7 +1068,7 @@ theorem rnRec_spec (N G w : ℕ) (hb : ∀ l, G.testBit (l / 2) = true → 0 < l
       · rw [hi]
         exact ⟨h2, h3⟩
     · simp only at ih2
-      rw [ih2, wl_succ, List.map_append, List.map_singleton, shr1_eq, land1_eq]
+      rw [ih2, wl_succ, List.map_append, List.map_singleton, KC.SlpM.chk_shr, KC.SlpM.chk_land]
       have e := enc_concat (B := [renL N (lt w k)]) hok
       simp only [enc, Nat.mul_zero, Nat.add_zero, List.length_map, wl_length] at e
       rw [← e]
@@ -1152,13 +1099,6 @@ theorem crRec_succ (N G kq k : ℕ) : crRec N G kq (k + 1) =
               (nat_lit 0)))))
           (Nat.lor im (Nat.shiftLeft (nat_lit 1) (Nat.sub (lt N k) (nat_lit 1)))))
         (live G k)) (crRec N G kq k) := rfl
-
-theorem land_pow_eq_zero {im t : ℕ} (h : Nat.land im (Nat.shiftLeft 1 t) = 0) : im.testBit t = false := by
-  have h1 := congrArg (fun z => z.testBit t) h
-  change (im &&& (1 <<< t)).testBit t = (0 : ℕ).testBit t at h1
-  rw [Nat.testBit_and, Nat.shiftLeft_eq, Nat.one_mul, Nat.testBit_two_pow_self, Bool.and_true,
-    Nat.zero_testBit] at h1
-  exact h1
 
 theorem crRec_spec (N G kq : ℕ) : ∀ k, (crRec N G kq k).1 = true →
     (∀ g < k, G.testBit g = true → 0 < lt N g ∧ lt N g ≤ kq) ∧
@@ -1205,7 +1145,7 @@ theorem crRec_spec (N G kq : ℕ) : ∀ k, (crRec N G kq k).1 = true →
             exact absurd h1 (by decide)
     · rw [hl] at h
       dsimp only at h ⊢
-      rw [mAnd_iff, mAnd_iff, mAnd_iff, blt_iff, ble_iff, beq_iff] at h
+      rw [mAnd_iff, mAnd_iff, mAnd_iff, cent_blt, ble_iff, nat_beq_iff] at h
       obtain ⟨h0, h1, h2, h3⟩ := h
       have hk : G.testBit k = true := (live_iff G k).1 hl
       have hfree : im.testBit (lt N k - 1) = false := land_pow_eq_zero h3
@@ -1288,7 +1228,7 @@ theorem nxF_spec (N G : ℕ) : ∀ (L B : List ℕ), nxF N G L B = true →
         generalize hr : rename N G (pw ha) (pn ha) = r at h
         obtain ⟨ok, a⟩ := r
         dsimp only at h
-        rw [mAnd_iff, mAnd_iff, beq_iff] at h
+        rw [mAnd_iff, mAnd_iff, nat_beq_iff] at h
         rcases List.mem_cons.1 hhb with rfl | hhb
         · exact ⟨ha, List.mem_cons_self .., by rw [hr]; exact h.1, by rw [hr]; exact h.2.1.symm⟩
         · obtain ⟨ha', h1, h2⟩ := ih tb h.2.2 hb hhb
@@ -1355,7 +1295,7 @@ theorem tsRec_spec (T P k2 nc x : ℕ) (ok0 : Bool) (L0 : List ℕ) : ∀ k ≤ 
     generalize ht : trace T P k2 (pw x) (pn x) (Nat.sub (Nat.sub nc k) 1) = t at h ⊢
     obtain ⟨e, wm⟩ := t
     dsimp only at h ⊢
-    rw [mAnd_iff, beq_iff] at h
+    rw [mAnd_iff, nat_beq_iff] at h
     obtain ⟨ih1, ih2⟩ := ih (by omega) h.1
     refine ⟨ih1, fun y hy => ?_⟩
     rcases List.mem_cons.1 hy with rfl | hy

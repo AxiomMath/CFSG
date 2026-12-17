@@ -15,14 +15,14 @@ namespace CFSG.GorensteinWalter
 
 private abbrev A7P := alternatingGroup (Fin 7)
 private abbrev aPerm := Equiv.Perm (Fin 7)
-private abbrev ASupp := {x : Fin 7 // x ∈ (a7a : aPerm).support}
-private abbrev ACompl := {x : Fin 7 // x ∉ (a7a : aPerm).support}
+private abbrev ASupp := {x : Fin 7 // x ∈ (a7a : aPerm).supportFinset}
+private abbrev ACompl := {x : Fin 7 // x ∉ (a7a : aPerm).supportFinset}
 
 
 set_option maxRecDepth 1000000 in
 private theorem support_inverter_has_negative_sign
     (r a : Equiv.Perm ASupp)
-    (ha3 : a.support.card = 3)
+    (ha3 : a.supportFinset.card = 3)
     (hra : r * a * r⁻¹ = a⁻¹) :
     Equiv.Perm.sign r = -1 := by
   revert r a
@@ -33,7 +33,7 @@ private theorem odd_involution_on_complement_isSwap
     (r : Equiv.Perm ACompl)
     (hr2 : r ^ 2 = 1)
     (hrsign : Equiv.Perm.sign r = -1) :
-    r.support.card = 2 := by
+    r.supportFinset.card = 2 := by
   revert r
   decide
 
@@ -42,7 +42,7 @@ private theorem odd_involution_on_support_isSwap
     (r : Equiv.Perm ASupp)
     (hr2 : r ^ 2 = 1)
     (hrsign : Equiv.Perm.sign r = -1) :
-    r.support.card = 2 := by
+    r.supportFinset.card = 2 := by
   revert r
   decide
 
@@ -50,31 +50,31 @@ set_option maxRecDepth 1000000 in
 private theorem involution_commuting_threeCycle_on_support_eq_one
     (r a : Equiv.Perm ASupp)
     (hr2 : r ^ 2 = 1)
-    (ha3 : a.support.card = 3)
+    (ha3 : a.supportFinset.card = 3)
     (hra : r * a = a * r) : r = 1 := by
   revert r a
   decide
 
 private theorem a7a_threeCycle :
     Equiv.Perm.IsThreeCycle (a7a : aPerm) := by
-  exact card_support_eq_three_iff.mp (by decide)
+  exact card_supportFinset_eq_three_iff.mp (by decide)
 
 private theorem aCompl_card : Fintype.card ACompl = 4 := by
-  change ((a7a : aPerm).supportᶜ).card = 4
-  rw [Finset.card_compl, a7a_threeCycle.card_support]
+  change ((a7a : aPerm).supportFinsetᶜ).card = 4
+  rw [Finset.card_compl, a7a_threeCycle.card_supportFinset]
   decide
 
 private theorem threeCycle_not_mem_a7U_of_support_le_compl
     (b : A7P) (hb3 : Equiv.Perm.IsThreeCycle (b : aPerm))
-    (hbSupport : (b : aPerm).support ⊆ (a7a : aPerm).supportᶜ) :
+    (hbSupport : (b : aPerm).supportFinset ⊆ (a7a : aPerm).supportFinsetᶜ) :
     b ∉ a7U := by
-  have hcardSupp : (b : aPerm).support.card = 3 := hb3.card_support
-  obtain ⟨a, ha⟩ : (b : aPerm).support.Nonempty :=
+  have hcardSupp : (b : aPerm).supportFinset.card = 3 := hb3.card_supportFinset
+  obtain ⟨a, ha⟩ : (b : aPerm).supportFinset.Nonempty :=
     Finset.card_pos.mp (by omega)
-  have haNot : a ∉ (a7a : aPerm).support :=
+  have haNot : a ∉ (a7a : aPerm).supportFinset :=
     Finset.mem_compl.mp (hbSupport ha)
-  have haFix : (a7a : aPerm) a = a := Equiv.Perm.notMem_support.mp haNot
-  have hbMove : (b : aPerm) a ≠ a := Equiv.Perm.mem_support.mp ha
+  have haFix : (a7a : aPerm) a = a := Equiv.Perm.notMem_supportFinset_iff.mp haNot
+  have hbMove : (b : aPerm) a ≠ a := Equiv.Perm.mem_supportFinset_iff.mp ha
   intro hbU
   change b = 1 ∨ b = a7a ∨ b = a7a ^ 2 at hbU
   rcases hbU with hb1 | hba | hba2
@@ -208,15 +208,15 @@ private theorem blockSwap_maps_support_to_complement
     (p q r : ASupp) (x y z : ACompl)
     (hpq : p ≠ q) (hpr : p ≠ r) (hqr : q ≠ r)
     (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z) :
-    ∀ a : Fin 7, a ∈ (a7a : aPerm).support →
-      blockSwap p q r x y z a ∉ (a7a : aPerm).support := by
+    ∀ a : Fin 7, a ∈ (a7a : aPerm).supportFinset →
+      blockSwap p q r x y z a ∉ (a7a : aPerm).supportFinset := by
   have cross (u : ASupp) (v : ACompl) : u.1 ≠ v.1 := by
     intro huv
     exact v.2 (huv ▸ u.2)
   have val_ne {u v : ACompl} (h : u ≠ v) : u.1 ≠ v.1 := by
     intro huv
     exact h (Subtype.ext huv)
-  have hsuppCard : Fintype.card ASupp = 3 := a7a_threeCycle.card_support
+  have hsuppCard : Fintype.card ASupp = 3 := a7a_threeCycle.card_supportFinset
   have htrioCard : ({p, q, r} : Finset ASupp).card = 3 := by
     simp [hpq, hpr, hqr]
   have htrio : ({p, q, r} : Finset ASupp) = Finset.univ := by
@@ -273,7 +273,7 @@ private theorem kleinFour_eq_a7V_of_centralizes_a7U
   · intro v hv
     let vp : aPerm := v
     let ap : aPerm := a7a
-    let P : Fin 7 → Prop := fun a => a ∈ ap.support
+    let P : Fin 7 → Prop := fun a => a ∈ ap.supportFinset
     have hvcommA : vp * ap = ap * vp := by
       have hc := (Subgroup.mem_centralizer_iff.mp (hVcent hv)) a7a (by
         change a7a = 1 ∨ a7a = a7a ∨ a7a = a7a ^ 2
@@ -283,11 +283,11 @@ private theorem kleinFour_eq_a7V_of_centralizes_a7U
       calc
         vp * ap * vp⁻¹ = (ap * vp) * vp⁻¹ := by rw [hvcommA]
         _ = ap := by simp
-    have hmap : ap.support.map vp.toEmbedding = ap.support := by
-      rw [← Equiv.Perm.support_conj, hvconjA]
+    have hmap : ap.supportFinset.map vp.toEmbedding = ap.supportFinset := by
+      rw [← Equiv.Perm.supportFinset_conj, hvconjA]
     have hvP : ∀ a, P (vp a) ↔ P a := by
       intro a
-      change vp a ∈ ap.support ↔ a ∈ ap.support
+      change vp a ∈ ap.supportFinset ↔ a ∈ ap.supportFinset
       constructor
       · intro ha
         rw [← hmap] at ha
@@ -319,18 +319,18 @@ private theorem kleinFour_eq_a7V_of_centralizes_a7U
       change vp (vp a.1) = a.1
       exact Equiv.congr_fun hv2p a.1
     have haP : ∀ a, P (ap a) ↔ P a :=
-      fun a => Equiv.Perm.apply_mem_support
+      fun a => Equiv.Perm.apply_mem_supportFinset
     let aP : Equiv.Perm {a // P a} := ap.subtypePerm haP
-    have haPcard : aP.support.card = 3 := by
-      rw [Equiv.Perm.support_subtypePerm]
+    have haPcard : aP.supportFinset.card = 3 := by
+      rw [Equiv.Perm.supportFinset_subtypePerm]
       change (Finset.univ.filter fun a : ASupp =>
         (a7a : aPerm) a ≠ a).card = 3
       have hall : (Finset.univ.filter fun a : ASupp =>
           (a7a : aPerm) a ≠ a) = Finset.univ := by
         ext a
-        simp [Equiv.Perm.mem_support.mp a.2]
+        simp [Equiv.Perm.mem_supportFinset_iff.mp a.2]
       rw [hall]
-      exact a7a_threeCycle.card_support
+      exact a7a_threeCycle.card_supportFinset
     have hvPa : vP * aP = aP * vP := by
       apply Equiv.ext
       intro a
@@ -377,20 +377,20 @@ private theorem exists_commuting_support_swap
     (s : A7P) (hsI : IsInvolution s)
     (hsInv : ∀ x : A7P, x ∈ a7U → s * x * s⁻¹ = x⁻¹) :
     ∃ g : A7P, g * s = s * g ∧ g ^ 2 = s ∧
-      ∀ a : Fin 7, a ∈ (a7a : aPerm).support →
-        (g : aPerm) a ∉ (a7a : aPerm).support := by
+      ∀ a : Fin 7, a ∈ (a7a : aPerm).supportFinset →
+        (g : aPerm) a ∉ (a7a : aPerm).supportFinset := by
   let sp : aPerm := s
   let ap : aPerm := a7a
-  let P : Fin 7 → Prop := fun x => x ∈ ap.support
+  let P : Fin 7 → Prop := fun x => x ∈ ap.supportFinset
   have hsA : sp * ap * sp⁻¹ = ap⁻¹ := by
     exact congrArg Subtype.val (hsInv a7a (by
       change a7a = 1 ∨ a7a = a7a ∨ a7a = a7a ^ 2
       exact Or.inr (Or.inl rfl)))
-  have hmap : ap.support.map sp.toEmbedding = ap.support := by
-    rw [← Equiv.Perm.support_conj, hsA, Equiv.Perm.support_inv]
+  have hmap : ap.supportFinset.map sp.toEmbedding = ap.supportFinset := by
+    rw [← Equiv.Perm.supportFinset_conj, hsA, Equiv.Perm.supportFinset_inv]
   have hsP : ∀ x, P (sp x) ↔ P x := by
     intro x
-    change sp x ∈ ap.support ↔ x ∈ ap.support
+    change sp x ∈ ap.supportFinset ↔ x ∈ ap.supportFinset
     constructor
     · intro hx
       rw [← hmap] at hx
@@ -417,18 +417,18 @@ private theorem exists_commuting_support_swap
     apply Subtype.ext
     change sp (sp x.1) = x.1
     exact Equiv.congr_fun hs2p x.1
-  have haP : ∀ x, P (ap x) ↔ P x := fun x => Equiv.Perm.apply_mem_support
+  have haP : ∀ x, P (ap x) ↔ P x := fun x => Equiv.Perm.apply_mem_supportFinset
   let aP : Equiv.Perm {x // P x} := ap.subtypePerm haP
-  have haPcard : aP.support.card = 3 := by
-    rw [Equiv.Perm.support_subtypePerm]
+  have haPcard : aP.supportFinset.card = 3 := by
+    rw [Equiv.Perm.supportFinset_subtypePerm]
     change (Finset.univ.filter fun x : ASupp => (a7a : aPerm) x ≠ x).card = 3
     have hall : (Finset.univ.filter fun x : ASupp => (a7a : aPerm) x ≠ x) =
         Finset.univ := by
       ext x
-      simp [Equiv.Perm.mem_support.mp x.2]
+      simp [Equiv.Perm.mem_supportFinset_iff.mp x.2]
     rw [hall]
     change Fintype.card ASupp = 3
-    exact a7a_threeCycle.card_support
+    exact a7a_threeCycle.card_supportFinset
   have hsPa : sP * aP * sP⁻¹ = aP⁻¹ := by
     apply Equiv.ext
     intro x
@@ -458,10 +458,10 @@ private theorem exists_commuting_support_swap
     · rw [h] at hsign'
       norm_num at hsign'
     · exact h
-  have hsNsupport : sN.support.card = 2 :=
+  have hsNsupport : sN.supportFinset.card = 2 :=
     odd_involution_on_complement_isSwap sN hsN2 hsNsign
   have hsNSwap : Equiv.Perm.IsSwap sN :=
-    Equiv.Perm.card_support_eq_two.mp hsNsupport
+    Equiv.Perm.card_supportFinset_eq_two.mp hsNsupport
   rcases hsNSwap with ⟨x, y, hxy, hsNxy⟩
   have hcardN : Fintype.card {x // ¬ P x} = 4 := by
     change Fintype.card ACompl = 4
@@ -472,14 +472,14 @@ private theorem exists_commuting_support_swap
   obtain ⟨z, hzx, hzy⟩ := Cardinal.exists_ne_ne_of_three_le hthree x y
   have hxz : x ≠ z := Ne.symm hzx
   have hyz : y ≠ z := Ne.symm hzy
-  have hsPsupport : sP.support.card = 2 :=
+  have hsPsupport : sP.supportFinset.card = 2 :=
     odd_involution_on_support_isSwap sP hsP2 hsPsign
   have hsPSwap : Equiv.Perm.IsSwap sP :=
-    Equiv.Perm.card_support_eq_two.mp hsPsupport
+    Equiv.Perm.card_supportFinset_eq_two.mp hsPsupport
   rcases hsPSwap with ⟨p, q, hpq, hsPpq⟩
   have hcardP : Fintype.card {x // P x} = 3 := by
     change Fintype.card ASupp = 3
-    exact a7a_threeCycle.card_support
+    exact a7a_threeCycle.card_supportFinset
   have hthreeP : 3 ≤ Cardinal.mk {x // P x} := by
     rw [Cardinal.mk_fintype, hcardP]
     norm_num
@@ -541,15 +541,15 @@ private theorem exists_commuting_support_swap
                 hpq hpr hqr hxy hxz hyz
       _ = sp := hsSwapSplit
   have hgSq : g ^ 2 = s := Subtype.ext hgSqPerm
-  have hgMapsSupport : ∀ a : Fin 7, a ∈ ap.support →
-      gperm a ∉ ap.support := by
+  have hgMapsSupport : ∀ a : Fin 7, a ∈ ap.supportFinset →
+      gperm a ∉ ap.supportFinset := by
     intro a ha
     have hpa : P (pperm a) := by
-      change pperm a ∈ ap.support
-      change (Equiv.Perm.ofSubtype sP) a ∈ ap.support
+      change pperm a ∈ ap.supportFinset
+      change (Equiv.Perm.ofSubtype sP) a ∈ ap.supportFinset
       rw [Equiv.Perm.ofSubtype_apply_of_mem sP ha]
       exact (sP ⟨a, ha⟩).2
-    change cperm (pperm a) ∉ ap.support
+    change cperm (pperm a) ∉ ap.supportFinset
     simpa [cperm, P, ap] using
       blockSwap_maps_support_to_complement p q r x y z
         hpq hpr hqr hxy hxz hyz (pperm a) hpa
@@ -570,24 +570,24 @@ private theorem fixed_exists_distinct_inverted_normalizer_conjugator
     change ((g : aPerm) * (a7a : aPerm) * (g : aPerm)⁻¹).cycleType = {3}
     rw [Equiv.Perm.cycleType_conj]
     exact a7a_threeCycle
-  have hbSupport : (b : aPerm).support ⊆ (a7a : aPerm).supportᶜ := by
-    change ((g : aPerm) * (a7a : aPerm) * (g : aPerm)⁻¹).support ⊆ _
-    rw [Equiv.Perm.support_conj]
+  have hbSupport : (b : aPerm).supportFinset ⊆ (a7a : aPerm).supportFinsetᶜ := by
+    change ((g : aPerm) * (a7a : aPerm) * (g : aPerm)⁻¹).supportFinset ⊆ _
+    rw [Equiv.Perm.supportFinset_conj]
     intro a ha
     rcases Finset.mem_map.mp ha with ⟨u, hu, rfl⟩
     exact Finset.mem_compl.mpr (hgMapsSupport u hu)
   have hbNotU : b ∉ a7U :=
     threeCycle_not_mem_a7U_of_support_le_compl b hbperm3 hbSupport
   have hbInvariant : ∀ a : Fin 7,
-      ((b : aPerm) a ∉ (a7a : aPerm).support) ↔
-        a ∉ (a7a : aPerm).support := by
+      ((b : aPerm) a ∉ (a7a : aPerm).supportFinset) ↔
+        a ∉ (a7a : aPerm).supportFinset := by
     intro a
-    simpa using Equiv.Perm.isInvariant_of_support_le hbSupport a
+    simpa using Equiv.Perm.isInvariant_of_supportFinset_subset hbSupport a
   let bN : Equiv.Perm ACompl := (b : aPerm).subtypePerm hbInvariant
   have hbOf : Equiv.Perm.ofSubtype bN = (b : aPerm) := by
     apply Equiv.Perm.ofSubtype_subtypePerm hbInvariant
     intro a ha
-    have hamem : a ∈ (b : aPerm).support := Equiv.Perm.mem_support.mpr ha
+    have hamem : a ∈ (b : aPerm).supportFinset := Equiv.Perm.mem_supportFinset_iff.mpr ha
     exact Finset.mem_compl.mp (hbSupport hamem)
   have hbNSign : Equiv.Perm.sign bN = 1 := by
     calc

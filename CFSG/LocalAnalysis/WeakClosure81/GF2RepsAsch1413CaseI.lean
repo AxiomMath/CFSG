@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.WeakClosure81.W18Asch66
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps6Gen
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps6OddTr
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -11,17 +13,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81.Asch1413
 open CFSG.Quasithin CFSG.Open Subgroup
 
 open scoped commutatorElement
-
-private theorem a1413CaseI_comm {G : Type*} [Group G] {A : Subgroup G}
-    (hA : IsMulCommutative A) {x y : G} (hx : x ∈ A) (hy : y ∈ A) : x * y = y * x :=
-  congrArg Subtype.val (hA.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-
-private theorem a1413CaseI_conj_zpow_eq {G : Type*} [Group G] {x t : G}
-    (h : x * t = t * x) (n : ℤ) : x * t ^ n * x⁻¹ = t ^ n := by
-  have hconj : MulAut.conj x t = t := by rw [MulAut.conj_apply, h]; group
-  calc x * t ^ n * x⁻¹ = (MulAut.conj x) (t ^ n) := by rw [← MulAut.conj_apply]
-    _ = ((MulAut.conj x) t) ^ n := by rw [map_zpow]
-    _ = t ^ n := by rw [hconj]
 
 private theorem a1413CaseI_isQuadratic_map {Q V : Type} [Group Q] [CommGroup V]
     {ρ : Q →* MulAut V} {A : Subgroup Q} (hq : IsQuadraticOn ρ A) :
@@ -59,7 +50,7 @@ theorem asch1413_caseI_false {Q : Type} [Group Q] [Finite Q] {V : Type} [CommGro
       rw [Set.mem_singleton_iff] at hw; subst hw; exact h⟩
   have hACz : A ≤ Cz := by
     intro u hu
-    exact (hCz_mem u).mpr (a1413CaseI_comm hAe.1 hzA hu)
+    exact (hCz_mem u).mpr (szb_comm_of_isMulComm hAe.1 hzA hu)
   have hCz_conj_mem : ∀ c ∈ Cz, ∀ u ∈ Cz, c * u * c⁻¹ ∈ Cz := by
     intro c hc u hu
     simp only [hCz_mem] at hc hu ⊢

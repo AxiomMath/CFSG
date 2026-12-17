@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.NormalElementary
 public import CFSG.LocalAnalysis.LargeEvenClassification.InvariantKernel
 public import CFSG.LocalAnalysis.LargeEvenClassification.WeakCore
 public import CFSG.LocalAnalysis.LargeEvenClassification.PGroupHyperplaneGeneration
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -23,7 +24,7 @@ theorem elementary_pRank_card {Ambient : Type groupUniverse} [Group Ambient] [Fi
       rintro otherRank ⟨OtherElementary, _, _, hotherCard⟩
       exact rank_exponent_le_card hprime OtherElementary hotherCard
     · exact ⟨Elementary, le_rfl, helementary, hcard⟩
-  obtain ⟨Witness, hle, _, hwitnessCard⟩ := pRank_witness hprime Elementary
+  obtain ⟨Witness, hle, _, hwitnessCard⟩ := GH74.Uniqueness.SU.SU1.exists_pRank hprime Elementary
   have hcardBound := Nat.card_le_card_of_injective (Subgroup.inclusion hle)
     (Subgroup.inclusion_injective hle)
   rw [hwitnessCard, hcard] at hcardBound

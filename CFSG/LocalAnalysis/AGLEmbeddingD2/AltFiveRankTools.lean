@@ -2,6 +2,7 @@ module
 
 import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -10,16 +11,6 @@ namespace CFSG.AGLEmbeddingD2
 open CFSG.Open
 
 namespace AltFiveRankTools
-
-theorem pow_eq_one_of_mem_closure_of_pairwise_commute {J : Type*} [Group J] {S : Set J}
-    (hS : S.Pairwise Commute) {m : ℕ} (hgen : ∀ y ∈ S, y ^ m = 1) {y : J}
-    (hy : y ∈ Subgroup.closure S) : y ^ m = 1 := by
-  have : IsMulCommutative (Subgroup.closure S) := Subgroup.isMulCommutative_closure hS
-  refine Subgroup.closure_induction (p := fun y _ => y ^ m = 1) hgen (by simp)
-    (fun a b ha hb iha ihb => ?_) (fun a ha ih => by rw [inv_pow, ih, inv_one]) hy
-  have hab : a * b = b * a :=
-    congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : Subgroup.closure S) ⟨b, hb⟩)
-  rw [Commute.mul_pow hab, iha, ihb, one_mul]
 
 theorem le_pRank_closure_of_pairwise_commute {J : Type*} [Group J] [Finite J] {p : ℕ}
     [Fact p.Prime] {S : Set J} (hS : S.Pairwise Commute) (hgen : ∀ y ∈ S, y ^ p = 1) {k : ℕ}

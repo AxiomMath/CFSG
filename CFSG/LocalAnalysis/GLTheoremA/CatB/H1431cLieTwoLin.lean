@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cLieTwoBase
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1431ChevTwoClLin
 public import CFSG.LocalAnalysis.GLTheoremA.CatB.H1431cLieTwoDefs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
 
 public section
 
@@ -20,7 +22,7 @@ theorem lieSTwo_false_of_linear (hGA : CFSG.Open.GriessAllModelsStatement)
     {α : MulAut (Y ⧸ Subgroup.center Y)} (hα3 : α ^ 3 = 1) (hα1 : α ≠ 1)
     {J : Subgroup (Y ⧸ Subgroup.center Y)} (hJ : GLAPComponent 3 (fixSubgroup α) J)
     (h4 : 3 ^ 4 ∣ Nat.card (PSimple 3 J)) : False := by
-  obtain ⟨hp2, hf1⟩ := I1431C2.cl_primePower_card_two hq
+  obtain ⟨hp2, hf1⟩ := primePower_card_two hq
   have hn4 := I1431C2.lin_four_le_of_valid hv hq
   have hmodel : StatedClassicalModel (Y ⧸ Subgroup.center Y) .PSL (n + 1) 2 1 := by
     have h := CFSG.HardMathSupport.Timmesfeld.Tables.Multiplier.lieModel_typeA n q hv
@@ -29,7 +31,7 @@ theorem lieSTwo_false_of_linear (hGA : CFSG.Open.GriessAllModelsStatement)
     rwa [hp2, hf1] at h'
   rcases Nat.lt_or_ge n 7 with h7 | h7
   · have : IsSimpleGroup (Y ⧸ Subgroup.center Y) := hY.2
-    have hZ : Subgroup.center (Y ⧸ Subgroup.center Y) = ⊥ := I1431C2.cl_center_eq_bot_of_simple
+    have hZ : Subgroup.center (Y ⧸ Subgroup.center Y) = ⊥ := center_eq_bot_of_nonabelian
       (CFSG.ComponentClassification.Helpers.quasisimple_central_quotient_nonabelian Y hY)
     have hcard : Nat.card (Y ⧸ Subgroup.center Y) = orderA n 2 := by
       rw [hLO ⟨.A n q, hv⟩ _ ⟨e⟩]

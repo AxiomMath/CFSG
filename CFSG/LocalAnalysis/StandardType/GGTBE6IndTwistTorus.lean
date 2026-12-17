@@ -11,6 +11,8 @@ public import CFSG.LocalAnalysis.StandardType.GGL45NtExcG2Three
 public import CFSG.LocalAnalysis.StandardType.GGTorusGenSCLiftP
 public import CFSG.LocalAnalysis.StandardType.GGTorusGenSLTransfer
 public import CFSG.LieType.Chevalley.ParabolicSylowSubsystem
+import CFSG.Mathlib.Data.ZMod.Defs
+import CFSG.Shared.LieType.Chevalley.GraphFixedD4TorusWords
 
 public noncomputable section
 
@@ -289,7 +291,7 @@ theorem cover_langPFrame_injective {f p : ℕ} [NeZero p] (hK : Nat.card K = (2 
     ((Nat.coprime_primes hp Nat.prime_three).mpr hp3).of_dvd_right hk
   have hx : langPFrame K θ hθ l hl ζ hζ u ^ p = 1 := by
     rw [← map_pow]
-    have hup : u ^ p = 1 := CFSG.RankThree.CentralCover.pow_eq_one_of_zmod u
+    have hup : u ^ p = 1 := pow_eq_one_zmod u
     rw [hup, map_one]
   have hd : orderOf (langPFrame K θ hθ l hl ζ hζ u) ∣ Nat.card φ.ker :=
     Subgroup.orderOf_dvd_natCard φ.ker hu
@@ -324,11 +326,11 @@ theorem cover_langCoroot_injective {f : ℕ} (hf : 1 ≤ f)
     simpa only [map_mul, map_inv, Subgroup.coe_mul, Subgroup.coe_inv,
       inv_mul_cancel_left, mul_inv_cancel_right, mul_assoc, inv_mul_cancel, mul_one] using hg
   have hsd := congrArg (fun x : adjointGroup .E6 K => (x : ModGL .E6 K)) he'
-  rw [CFSG.HardMathSupport.Timmesfeld.CrossChar.e6Isogeny_hm_eq,
-    CFSG.HardMathSupport.Timmesfeld.CrossChar.e6Isogeny_hm_eq] at hsd
+  rw [InnerDiagTwE6.e6Isogeny_hm,
+    InnerDiagTwE6.e6Isogeny_hm] at hsd
   have hu := rootDiagUnit_injective hsd
   obtain ⟨j, hj⟩ := neighbour_E6 i
-  have hij : Tag.E6.cartan i j = -1 := by rw [cartan_E6_symm]; exact hj
+  have hij : Tag.E6.cartan i j = -1 := by rw [LieType.SeitzGeneration.ExcWideThree.rf_cartan_symm]; exact hj
   have hv := congrFun hu j
   rw [hij, zpow_neg_one, zpow_neg_one] at hv
   exact Subtype.ext (inv_injective hv)

@@ -13,11 +13,6 @@ universe u
 
 variable {G : Type u} [Group G]
 
-theorem properHull_commutator_normalized (P A : Subgroup G) :
-    P ⊔ A ≤ Subgroup.normalizer ((⁅P, A⁆ : Subgroup G) : Set G) := by
-  exact (Subgroup.normal_subgroupOf_iff_le_normalizer
-    (CFSG.commutator_le_sup P A)).mp (CFSG.commutator_normal_in_sup P A)
-
 theorem properHull_coprime_double_commutator [Finite G]
     (P A : Subgroup G)
     (hAP : A ≤ Subgroup.normalizer (P : Set G))

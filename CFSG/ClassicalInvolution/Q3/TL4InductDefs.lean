@@ -26,9 +26,6 @@ theorem thmDAbs_of_below {r : ℕ} (h : ∀ n, ThmDGenRBelow r n) : TC.Thin.ThmD
 theorem thmDGenBelow_of_gen {r n : ℕ} (h : ThmDGenRBelow r n) : TC.Thin.ThmDGenBelow r n :=
   TC.Thin.thmDGenBelow_of_absBelow h.d2
 
-theorem thmD1RBelow_of_gen {r n : ℕ} (h : ThmDGenRBelow r n) : ThmD1RBelow r n :=
-  h.d1
-
 abbrev FStarQuot (Y : Type) [Group Y] : Type :=
   ↥(genFittingFStar Y) ⧸ Subgroup.center ↥(genFittingFStar Y)
 
@@ -114,9 +111,6 @@ theorem TightBelowRPlus.zero (r : ℕ) : TightBelowRPlus r 0 where
   thm6 := fun _ _ _ h => absurd h (Nat.not_lt_zero _)
   thm5 := fun _ _ _ h => absurd h (Nat.not_lt_zero _)
   twin := fun _ => PhilipHall.Frame.thm1RTwinLiftSetEBelow_zero
-
-theorem tightBelowR_of_plus {r n : ℕ} (h : TightBelowRPlus r n) : TightBelowR r n :=
-  h.tbelow
 
 theorem tightBelow_of_plus {n : ℕ} (h : TightBelowRPlus 3 n) : TightBelow n :=
   tightBelowR_three_iff.mp h.tbelow

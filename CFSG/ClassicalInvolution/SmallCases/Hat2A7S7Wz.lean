@@ -14,10 +14,6 @@ open CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 
 section Wz
 
-theorem sq_eq_of_orderOf_four_a7 {G : Type} [Group G] {K : Subgroup G} {z u : G}
-    (hz : IsUniqueInvolution K z) (hu : u ∈ K) (hu4 : orderOf u = 4) : u * u = z :=
-  CFSG.ClassicalInvolution.Q3.Q3T7.sq_eq_of_orderOf_four hz hu hu4
-
 
 theorem a7Wz_proved : A7Wz := by
   intro G _ _ _ Ω K hs z hz
@@ -38,7 +34,7 @@ theorem a7Wz_proved : A7Wz := by
   have h2 : IsPGroup 2 ↥(K ⊓ (⨆ V ∈ η, V)) := isPGroup_of_mem_USet hΩ hU
   obtain ⟨x, hx, hx4⟩ := AscP1Nine3.exists_orderOf_four_of_four_le hz inf_le_left h2 h4
   refine ⟨_, ⟨η, hηG, rfl⟩, ?_⟩
-  rw [← sq_eq_of_orderOf_four_a7 hz hx.1 hx4]
+  rw [← Uniform.U4.mul_self_eq_of_orderOf_four hz hx.1 hx4]
   exact Subgroup.mul_mem _ hx.2 hx.2
 
 end Wz

@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.R6Ctrl
 public import CFSG.LocalAnalysis.QuasithinUnique.RankOneRecognitionCover
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec5.Basic
 public import CFSG.GH74.GLS.Stage1.Thm3.Sec6.Statements
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -49,9 +52,9 @@ variable {G : Type} [Group G] [Finite G] {z : G} {S : Subgroup G}
 
 theorem orderOf_z (h : Std6 G z S) : orderOf z = 2 := h.classical.1
 
-theorem z_sq (h : Std6 G z S) : z * z = 1 := mul_self_eq_one_of_orderOf_eq_two h.orderOf_z
+theorem z_sq (h : Std6 G z S) : z * z = 1 := mul_self_of_orderOf_eq_two h.orderOf_z
 
-theorem z_ne (h : Std6 G z S) : z ≠ 1 := ne_one_of_orderOf_eq_two h.orderOf_z
+theorem z_ne (h : Std6 G z S) : z ≠ 1 := fendel_ne_one h.orderOf_z
 
 theorem syl_C (h : Std6 G z S) : M.Syl2In S (centralizer ({z} : Set G)) :=
   syl2In_of_isSylowOf h.sylow
@@ -63,11 +66,11 @@ theorem z_cent (h : Std6 G z S) {s : G} (hs : s ∈ S) : z * s = s * z :=
 
 theorem z_mem_S (h : Std6 G z S) : z ∈ S := by
   obtain ⟨P', hP', hzP'⟩ := M.exists_syl2In_ge (M.isPGroup_zpowers_of_sq h.z_sq h.z_ne)
-    (zpowers_le.2 (M.z_mem_centralizer (z := z)))
+    (zpowers_le.2 (t_mem_C (t := z)))
   obtain ⟨c, hc, hcP⟩ := h.syl_C.exists_conj hP'
   have hzP : z ∈ P' := hzP' (mem_zpowers z)
   rw [hcP, M.mem_cj] at hzP
-  have : c * z * c⁻¹ = z := by rw [M.centralizer_comm hc]; group
+  have : c * z * c⁻¹ = z := by rw [commute_t_of_mem_C hc]; group
   rwa [this] at hzP
 
 theorem rigidProduct_le_C (_h : Std6 G z S) : rigidProduct z ≤ centralizer ({z} : Set G) :=
@@ -86,8 +89,8 @@ theorem inv_zStar (h : Std6 G z S) {w : G} (hw : w ∈ zStar (rigidProduct z)) (
   obtain ⟨c, hc, hcW⟩ := hb'.exists_conj hW
   have hcC : c ∈ centralizer ({z} : Set G) := h.rigidProduct_le_C hc.1
   have hwW' : w ∈ W := hwW (mem_zpowers w)
-  rw [hcW, M.cj_zpowers_of_comm h.z_sq (M.centralizer_comm hcC)] at hwW'
-  rcases (M.mem_zpowers_of_sq h.z_sq).1 hwW' with h1 | h1
+  rw [hcW, M.cj_zpowers_of_comm h.z_sq (commute_t_of_mem_C hcC)] at hwW'
+  rcases (mem_zpowers_iff_of_mul_self h.z_sq).1 hwW' with h1 | h1
   · exact absurd h1 hw1
   · exact h1
 
@@ -110,7 +113,7 @@ theorem lemma_6_2 (h14 : IVK_1_4a_quat) (h119 : IVK_1_19_lift) : Lemma6_2 := by
   have hSyl := sylow_K_inf hK.1.1.2.2 (syl2In_of_isSylowOf hext)
   obtain ⟨n, hn⟩ := h14 G z S h K hK a haS ha2 hfa (isSylowOf_of_syl2In hSyl)
   obtain ⟨ht2, ht1⟩ := h.conj_invol hconj
-  have hto : orderOf t = 2 := orderOf_eq_two_of_mul_self_eq_one ht2 ht1
+  have hto : orderOf t = 2 := orderOf_eq_two' ht2 ht1
   have hWle : S ⊓ K ⊓ centralizer ({a} : Set G) ≤ S ⊓ K := inf_le_left
   have hfinduce : InducesFAut t K := by
     refine h119 G z S h K hK t htS hto (S ⊓ K ⊓ centralizer ({a} : Set G)) hWle ⟨n, hn⟩ ?_

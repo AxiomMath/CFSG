@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.StandardType.GGSixRCKK1IPerfect
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2Items
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2OddCenter
 public import CFSG.LocalAnalysis.StandardType.GGLieKnownR2ShortTransport
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Tactic.Group_2
 
 public section
 
@@ -25,75 +29,6 @@ open scoped commutatorElement
     V ≤ pCoreOf 2 (Subgroup.normalizer ((ggU t n 1).D.rootGroup β : Set (ggU t n 1).K)) ∧
     ∀ v ∈ V, v ≠ 1 → ∃ j : (ggU t n 1).K, v = j * x * j⁻¹
 
-private theorem rckBP_orderOf_eq_two {G : Type*} [Group G] {x : G} (hx1 : x ≠ 1)
-    (hx2 : x * x = 1) : orderOf x = 2 := by
-  have hdvd : orderOf x ∣ 2 := orderOf_dvd_iff_pow_eq_one.mpr (by rw [pow_two]; exact hx2)
-  rcases (Nat.dvd_prime Nat.prime_two).mp hdvd with h | h
-  · exact absurd (orderOf_eq_one_iff.mp h) hx1
-  · exact h
-
-private theorem rckBP_ker_conj {G : Type*} [Group G] :
-    (MulAut.conj : G →* MulAut G).ker = Subgroup.center G := by
-  ext x
-  rw [MonoidHom.mem_ker, Subgroup.mem_center_iff]
-  constructor
-  · intro h y
-    have h1 : MulAut.conj x y = y := by
-      have h2 := congrArg (fun f : MulAut G => f y) h
-      simpa using h2
-    rw [MulAut.conj_apply] at h1
-    calc y * x = (x * y * x⁻¹) * x := by rw [h1]
-      _ = x * y := by group
-  · intro h
-    ext y
-    have h1 : MulAut.conj x y = y := by
-      rw [MulAut.conj_apply]
-      rw [← h y]
-      group
-    simpa using h1
-
-private theorem rckBP_ker_comp_mk_le_center {K Jb : Type*} [Group K] [Group Jb]
-    (φ : K →* Jb) (hkerφ : φ.ker ≤ Subgroup.center K)
-    (hZ2 : Subgroup.center (K ⧸ Subgroup.center K) = ⊥) :
-    ((QuotientGroup.mk' (Subgroup.center Jb)).comp φ).ker ≤ Subgroup.center K := by
-  intro x hx
-  have hxφ : φ x ∈ Subgroup.center Jb := by
-    have hx' : (QuotientGroup.mk' (Subgroup.center Jb)) (φ x) = 1 := hx
-    exact (QuotientGroup.eq_one_iff (N := Subgroup.center Jb) (φ x)).mp hx'
-  rw [Subgroup.mem_center_iff] at hxφ
-  have hmkx : (QuotientGroup.mk' (Subgroup.center K)) x ∈
-      Subgroup.center (K ⧸ Subgroup.center K) := by
-    rw [Subgroup.mem_center_iff]
-    intro q
-    obtain ⟨y, rfl⟩ := QuotientGroup.mk'_surjective (Subgroup.center K) q
-    have hcomm : x * y * x⁻¹ * y⁻¹ ∈ Subgroup.center K := by
-      apply hkerφ
-      rw [MonoidHom.mem_ker]
-      simp only [map_mul, map_inv]
-      rw [(hxφ (φ y)).symm]
-      group
-    have h1 : (QuotientGroup.mk' (Subgroup.center K)) (x * y * x⁻¹ * y⁻¹) = 1 :=
-      (QuotientGroup.eq_one_iff (N := Subgroup.center K) _).mpr hcomm
-    have h1' : (QuotientGroup.mk' (Subgroup.center K)) x *
-        (QuotientGroup.mk' (Subgroup.center K)) y *
-        ((QuotientGroup.mk' (Subgroup.center K)) x)⁻¹ *
-        ((QuotientGroup.mk' (Subgroup.center K)) y)⁻¹ = 1 := by
-      simpa only [map_mul, map_inv] using h1
-    have key : (QuotientGroup.mk' (Subgroup.center K)) x *
-        (QuotientGroup.mk' (Subgroup.center K)) y =
-        ((QuotientGroup.mk' (Subgroup.center K)) x *
-          (QuotientGroup.mk' (Subgroup.center K)) y *
-          ((QuotientGroup.mk' (Subgroup.center K)) x)⁻¹ *
-          ((QuotientGroup.mk' (Subgroup.center K)) y)⁻¹) *
-          ((QuotientGroup.mk' (Subgroup.center K)) y *
-          (QuotientGroup.mk' (Subgroup.center K)) x) := by group
-    rw [key, h1', one_mul]
-  rw [hZ2, Subgroup.mem_bot] at hmkx
-  rw [Subgroup.mem_center_iff]
-  intro y
-  exact (Subgroup.mem_center_iff.mp
-    ((QuotientGroup.eq_one_iff (N := Subgroup.center K) x).mp hmkx)) y
-
 private theorem rckBP_inf_ker_eq_bot {G H : Type*} [Group G] [Group H] [Finite G]
     (ψ : G →* H) {V : Subgroup G} (hV2 : IsPGroup 2 V) (hodd : Odd (Nat.card ψ.ker)) :
     V ⊓ ψ.ker = ⊥ := by
@@ -107,33 +42,6 @@ private theorem rckBP_inf_ker_eq_bot {G H : Type*} [Group G] [Group H] [Finite G
   have hcop : Nat.Coprime (2 ^ k) (Nat.card ψ.ker) := hodd.coprime_two_right.symm.pow_left k
   rw [hk] at hdvdV
   exact orderOf_eq_one_iff.mp (Nat.eq_one_of_dvd_coprimes hcop hdvdV hdvdK)
-
-private theorem rckBP_card_map_of_disjoint {G H : Type*} [Group G] [Group H]
-    (ψ : G →* H) {V : Subgroup G} (hdisj : V ⊓ ψ.ker = ⊥) :
-    Nat.card (V.map ψ) = Nat.card V := by
-  have hinj : Function.Injective (ψ.comp V.subtype) := by
-    intro a b hab
-    have hab' : ψ (a : G) = ψ (b : G) := hab
-    have hmem : (a : G)⁻¹ * b ∈ V ⊓ ψ.ker := by
-      refine ⟨V.mul_mem (V.inv_mem a.2) b.2, ?_⟩
-      show ψ ((a : G)⁻¹ * b) = 1
-      rw [map_mul, map_inv, hab']
-      group
-    rw [hdisj, Subgroup.mem_bot] at hmem
-    exact Subtype.ext (inv_mul_eq_one.mp hmem)
-  let g0 : ↥V →* ↥(V.map ψ) :=
-    (ψ.comp V.subtype).codRestrict (V.map ψ) (fun x => Subgroup.mem_map_of_mem ψ x.2)
-  have hg0inj : Function.Injective g0 := by
-    intro a b hab
-    apply hinj
-    simpa only [g0, MonoidHom.codRestrict_apply, MonoidHom.comp_apply, Subgroup.subtype_apply]
-      using congrArg Subtype.val hab
-  have hg0surj : Function.Surjective g0 := by
-    intro y
-    obtain ⟨x, hx, hxy⟩ := Subgroup.mem_map.mp y.2
-    exact ⟨⟨x, hx⟩, Subtype.ext hxy⟩
-  let e : ↥V ≃* ↥(V.map ψ) := MulEquiv.ofBijective g0 ⟨hg0inj, hg0surj⟩
-  exact (Nat.card_congr e.toEquiv).symm
 
 private theorem rckBP_commutator_pCore_le {U X : Type} [Group U] [Group X] [Finite X]
     {ψ : U →* X} (hker : ψ.ker ≤ Subgroup.center U) (hodd : Odd (Nat.card ψ.ker))
@@ -190,7 +98,7 @@ theorem rckRowIIAt_of_pair
   let Vb : Subgroup (Jb ⧸ Subgroup.center Jb) := V.map ψ
   have hxroot : x ∈ (ggU t n 1).D.rootGroup β := by
     rw [hroot]; exact Subgroup.mem_zpowers x
-  have hxord : orderOf x = 2 := rckBP_orderOf_eq_two hx1 hx2
+  have hxord : orderOf x = 2 := GH74.GLS.SP.Local.orderOf_two_of hx1 hx2
   have hrb2 : rb * rb = 1 := by
     show ψ x * ψ x = 1
     rw [← map_mul, hx2, map_one]
@@ -202,7 +110,7 @@ theorem rckRowIIAt_of_pair
     have hcop : Nat.Coprime 2 (Nat.card ψ.ker) := hψodd.coprime_two_right.symm
     have hone : orderOf x = 1 := Nat.eq_one_of_dvd_coprimes hcop hdvd2 hdvdZ
     exact hx1 (orderOf_eq_one_iff.mp hone)
-  have hrbord : orderOf rb = 2 := rckBP_orderOf_eq_two hrb1 hrb2
+  have hrbord : orderOf rb = 2 := GH74.GLS.SP.Local.orderOf_two_of hrb1 hrb2
   have hV2 : IsPGroup 2 V := IsPGroup.of_card (p := 2) (n := 2) (by rw [hVcard]; norm_num)
   have hVdisj : V ⊓ ψ.ker = ⊥ := rckBP_inf_ker_eq_bot ψ hV2 hψodd
   let Rr : Subgroup (ggU t n 1).K := (ggU t n 1).D.rootGroup β
@@ -225,7 +133,7 @@ theorem rckRowIIAt_of_pair
   have hQEq : Q = pCoreOf 2 (Subgroup.normalizer (Rr : Set _)) := rfl
   have hcomm : ⁅Q, Q⁆ ≤ Rr := hC β hβ hlong 1 Rr Q hRrEq hQEq
   have hkerconj : (MulAut.conj : Jb ⧸ Subgroup.center Jb →* MulAut _).ker =
-      Subgroup.center (Jb ⧸ Subgroup.center Jb) := rckBP_ker_conj
+      Subgroup.center (Jb ⧸ Subgroup.center Jb) := LocalAnalysis.UniquenessCase.PartOne.Section8.ker_conj
   have hI' : GGRootInnerAt (MulAut.conj : Jb ⧸ Subgroup.center Jb →* MulAut _).range
       ((Subgroup.zpowers rb).map (MulAut.conj : Jb ⧸ Subgroup.center Jb →* MulAut _)) := by
     let φ' : (ggU t n 1).K →* MulAut (Jb ⧸ Subgroup.center Jb) :=
@@ -255,7 +163,7 @@ theorem rckRowIIAt_of_pair
       pCoreOf 2 (Subgroup.centralizer ({rb} : Set _))⁆ ≤ Subgroup.zpowers rb := by
     have hmain := rckBP_commutator_pCore_le hψker hψodd hRr2 (le_refl _) hcomm
     have hN : Subgroup.normalizer (Subgroup.zpowers rb : Set _) =
-        Subgroup.centralizer ({rb} : Set _) := ggNormalizer_zpowers_eq_centralizer hrbord
+        Subgroup.centralizer ({rb} : Set _) := normalizer_zpowers_eq_centralizer hrbord
     rw [hψrange, top_inf_eq, hRrmap, hN] at hmain
     exact hmain
   have hV' : Vb ≤ pCoreOf 2 (Subgroup.centralizer ({rb} : Set _)) := by
@@ -271,7 +179,7 @@ theorem rckRowIIAt_of_pair
       show V.map ψ ≤ _
       exact Subgroup.map_mono hVN
     have hN : Subgroup.normalizer (Subgroup.zpowers rb : Set _) =
-        Subgroup.centralizer ({rb} : Set _) := ggNormalizer_zpowers_eq_centralizer hrbord
+        Subgroup.centralizer ({rb} : Set _) := normalizer_zpowers_eq_centralizer hrbord
     rw [h1, h2, hψrange, top_inf_eq, hRrmap, hN] at hle
     exact hle
   have hVbdata : RCKK1Data rb Vb := by
@@ -281,7 +189,7 @@ theorem rckRowIIAt_of_pair
     · show IsElemAbelian 2 (V.map ψ)
       exact ggIsElemAbelian_map hVab ψ
     · show Nat.card (V.map ψ) = 4
-      rw [rckBP_card_map_of_disjoint ψ hVdisj, hVcard]
+      rw [LocalAnalysis.UniquenessCase.PartTwo.card_map_eq_of_inf_ker_eq_bot ψ hVdisj, hVcard]
     · intro v hv hv1
       obtain ⟨u, hu, rfl⟩ := Subgroup.mem_map.mp hv
       have hu1 : u ≠ 1 := by intro h; exact hv1 (by rw [h, map_one])
@@ -299,7 +207,7 @@ theorem rckRowIIAt_of_pair
   refine ⟨ggRootSub (ggU t n 1).D φ β 1, ggRootSub (ggU t n 1).D φ (-β) 1, ?_, ?_, ?_⟩
   · refine Or.inl ⟨t, n, 1, β, hpos, le_refl 1, hlong, ?_⟩
     exact ⟨φ, MonoidHom.range_eq_top.mpr hφsurj, hφker, 1, rfl, rfl⟩
-  · rw [hggφ, rckBP_card_map_of_disjoint φ hdisjφ, hroot, Nat.card_zpowers, hxord]
+  · rw [hggφ, LocalAnalysis.UniquenessCase.PartTwo.card_map_eq_of_inf_ker_eq_bot φ hdisjφ, hroot, Nat.card_zpowers, hxord]
   · refine Subgroup.mem_map.mpr ⟨φ x, ?_, rfl⟩
     rw [hggφ]
     exact Subgroup.mem_map.mpr ⟨x, hxroot, rfl⟩

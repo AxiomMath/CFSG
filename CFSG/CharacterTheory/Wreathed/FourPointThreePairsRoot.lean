@@ -25,10 +25,6 @@ theorem eq_re_add_imCoeff_mul {i : ℂ} (hi : i ^ 2 = -1) (t : ℂ) :
       mul_zero, zero_add, add_zero, imCoeff]
     field_simp
 
-theorem conj_eq_neg_of_sq_eq_neg_one {i : ℂ} (hi : i ^ 2 = -1) : starRingEnd ℂ i = -i := by
-  obtain ⟨h0, -⟩ := re_eq_zero_and_im_sq_eq_one hi
-  apply Complex.ext <;> simp [h0]
-
 theorem imCoeff_add_two_mul_div_three (i T U : ℂ) :
     imCoeff i ((T + 2 * U) / 3) = (imCoeff i T + 2 * imCoeff i U) / 3 := by
   unfold imCoeff

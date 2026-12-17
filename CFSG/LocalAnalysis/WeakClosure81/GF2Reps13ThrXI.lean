@@ -133,17 +133,10 @@ private theorem w16g_odd_card_of_isElemAbelian_seven {X : Subgroup (MulAut W)}
   exact Odd.pow (by norm_num : Odd 7)
 
 omit [Finite W] in
-private theorem w16g_map_mem_s13IsoComps' {A X : Subgroup (MulAut W)} {g : MulAut W}
+public theorem w16g_map_mem_s13IsoComps' {A X : Subgroup (MulAut W)} {g : MulAut W}
     (hg : g ∈ A) (hXA : ∀ g ∈ A, ∀ x ∈ X, g * x * g⁻¹ ∈ X) (U : ↥(s13IsoComps X)) :
     U.1.map g.toMonoidHom ∈ s13IsoComps X :=
-  map_mem_s13IsoComps (hXA g hg) (by simpa using hXA g⁻¹ (A.inv_mem hg)) U.2
-
-omit [Finite W] in
-private theorem w16g_conj_map_conj (Q : Subgroup (MulAut W)) (g a : MulAut W) :
-    (Q.map (MulAut.conj a).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      Q.map (MulAut.conj (g * a)).toMonoidHom := by
-  rw [Subgroup.map_map]
-  rfl
+  w16g_map_mem_s13IsoComps (hXA g hg) (by simpa using hXA g⁻¹ (A.inv_mem hg)) U.2
 
 omit [Finite W] in
 private theorem w16g_s13SuppGraph_adj_map {A X Q : Subgroup (MulAut W)} {g : MulAut W}
@@ -160,17 +153,17 @@ private theorem w16g_s13SuppGraph_adj_map {A X Q : Subgroup (MulAut W)} {g : Mul
   · rcases hrel with ⟨a, ha, hsupp⟩ | ⟨a, ha, hsupp⟩
     · left
       refine ⟨g * a, A.mul_mem hg ha, ?_⟩
-      rw [← w16g_conj_map_conj Q g a,
+      rw [← map_conj_map_conj_z6 Q g a,
         w16g_s13Supp_conj (hXA g hg) (by simpa using hXA g⁻¹ (A.inv_mem hg)), hsupp,
         Set.image_pair]
     · right
       refine ⟨g * a, A.mul_mem hg ha, ?_⟩
-      rw [← w16g_conj_map_conj Q g a,
+      rw [← map_conj_map_conj_z6 Q g a,
         w16g_s13Supp_conj (hXA g hg) (by simpa using hXA g⁻¹ (A.inv_mem hg)), hsupp,
         Set.image_pair]
 
 omit [Finite W] in
-private theorem w16g_s13CompSet_image_eq {A X Q : Subgroup (MulAut W)} {g : MulAut W}
+public theorem w16g_s13CompSet_image_eq {A X Q : Subgroup (MulAut W)} {g : MulAut W}
     (hg : g ∈ A) (hXA : ∀ g ∈ A, ∀ x ∈ X, g * x * g⁻¹ ∈ X)
     (c : (s13SuppGraph A X Q).ConnectedComponent) :
     ∃ c' : (s13SuppGraph A X Q).ConnectedComponent,
@@ -224,7 +217,7 @@ private theorem w16g_s13CompSet_image_eq {A X Q : Subgroup (MulAut W)} {g : MulA
   rw [← hsupp, Set.image_image, Set.image_image]
 
 omit [Finite W] in
-private theorem w16g_s13CompSet_conj_disjoint_or_eq {A X Q : Subgroup (MulAut W)}
+public theorem w16g_s13CompSet_conj_disjoint_or_eq {A X Q : Subgroup (MulAut W)}
     (hXA : ∀ g ∈ A, ∀ x ∈ X, g * x * g⁻¹ ∈ X) {g : MulAut W} (hg : g ∈ A)
     (c : (s13SuppGraph A X Q).ConnectedComponent) :
     (fun U : Subgroup W => U.map g.toMonoidHom) '' s13CompSet A X Q c =
@@ -320,13 +313,13 @@ theorem s13_seven_branch (h : HAb A X Q t 7) :
     have hk_eq : k = C.ncard - 1 := by omega
     have hLcard : Nat.card ↥L = 7 ^ (C.ncard - 1) := by rw [hk, hk_eq]
     have hrank : IsElemAbelianOfRank 7 (C.ncard - 1) ↥L :=
-      w16g_isElemAbelianOfRank_of_card
+      UniquenessCase.PartTwo.s168e3_isElemAbelianOfRank_of_card
         (fun a b : ↥L => Subtype.ext (congrArg (fun z : ↥X => (z : MulAut W))
           (h.hXe.1.is_comm.comm ⟨a.1, hLle a.2⟩ ⟨b.1, hLle b.2⟩)))
         (fun a : ↥L => Subtype.ext (by simpa using h.hXe.2 a.1 (hLle a.2)))
         hLcard
     have hcomm_eq : commSub ⊤ L = ⨆ U : ↥C, (U.1 : Subgroup W) := by
-      rw [commSub_top_eq_iSup_s13Supp h.hW (p := 7) (by norm_num) (by norm_num) h.hXe hLle,
+      rw [w16g_commSub_top_eq_iSup_s13Supp h.hW (p := 7) (by norm_num) (by norm_num) h.hXe hLle,
         hLsupp]
       exact iSup_subtype' (p := fun U => U ∈ C) (f := fun U (_ : U ∈ C) => U)
     have hindC : iSupIndep (fun U : ↥C => (U.1 : Subgroup W)) :=
@@ -382,7 +375,7 @@ theorem s13_seven_branch (h : HAb A X Q t 7) :
       rw [hconj, hLsupp]
       exact w16g_s13CompSet_conj_disjoint_or_eq h.hXA hg c₀
     have hind : sSupIndep (conjSubs A (commSub ⊤ L)) :=
-      sSupIndep_conjSubs_of_s13Supp h.hW (p := 7) (by norm_num) (by norm_num) h.hXe
+      w16g_sSupIndep_conjSubs_of_s13Supp h.hW (p := 7) (by norm_num) (by norm_num) h.hXe
         h.hXA hLle hdisj
     refine ⟨L, hLle, ?_, ?_⟩
     · refine ⟨7, by norm_num, hLle.trans h.hXO, hLcomm, hind, ?_⟩

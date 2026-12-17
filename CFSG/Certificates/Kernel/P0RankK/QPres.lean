@@ -17,9 +17,6 @@ open MonsterB.P0Rank CFSG.Monster.B.TwoA.Sp8.P0Rank
 open CFSG.KC.BvecLoop CFSG.KC.P0Col
 open scoped commutatorElement
 
-theorem tVec_one_eq : tVec (1 : Dfull) = 0 := by
-  rw [← pc_tD_zero, tVec_tD, bvec_zero]
-
 theorem sCoord_lD {σ : ℕ} (hσ : σ < 2 ^ 16) :
     sCoord (⟨lD σ, lD_mem_Lgrp σ⟩ : Lgrp) = Multiplicative.ofAdd (bvec 16 σ) := by
   have hmem : lD σ * (1 : Dfull) ∈ Lgrp := by
@@ -44,7 +41,7 @@ theorem qN_actK_eq_zero (κ : ℕ) {σ : ℕ} (hσ : σ < 2 ^ 16)
     rwa [Subgroup.coe_pow] at h2
   have hX2 : (X : Dfull) ^ 2 = 1 := by
     apply eq_of_tVec_eq hX2T T9.one_mem
-    rw [tVec_sq X, hX, toAdd_ofAdd, ← bvec_qN hσ, hq, bvec_zero, tVec_one_eq]
+    rw [tVec_sq X, hX, toAdd_ofAdd, ← bvec_qN hσ, hq, bvec_zero, tVec_one]
   let Y : Lgrp := ⟨uE κ * X * (uE κ)⁻¹, conj_mem_Lgrp (uE_mem_P0 κ) X.2⟩
   have hY : sCoord Y = Multiplicative.ofAdd (bvec 16 (actK p0Data.aCols κ σ)) :=
     sCoord_conj_uE_bvec κ X hσ hX
@@ -52,7 +49,7 @@ theorem qN_actK_eq_zero (κ : ℕ) {σ : ℕ} (hσ : σ < 2 ^ 16)
     change (uE κ * (X : Dfull) * (uE κ)⁻¹) ^ 2 = 1
     rw [conj_pow, hX2, mul_one, mul_inv_cancel]
   have h := tVec_sq Y
-  rw [hY2, hY, toAdd_ofAdd, ← bvec_qN (actK_aCols_lt κ hσ), tVec_one_eq, ← bvec_zero 9] at h
+  rw [hY2, hY, toAdd_ofAdd, ← bvec_qN (actK_aCols_lt κ hσ), tVec_one, ← bvec_zero 9] at h
   exact bvec_inj (qN_lt _) (Nat.two_pow_pos 9) h.symm
 
 theorem betaN_actK_eq_zero (κ : ℕ) {σ δ : ℕ} (hσ : σ < 2 ^ 16) (hδ : δ < 2 ^ 16)
@@ -65,7 +62,7 @@ theorem betaN_actK_eq_zero (κ : ℕ) {σ δ : ℕ} (hσ : σ < 2 ^ 16) (hδ : �
   have hXZ : ⁅(X : Dfull), (Z : Dfull)⁆ = 1 := by
     apply eq_of_tVec_eq (commutator_mem_T9 X Z) T9.one_mem
     rw [tVec_commutator X Z, hX, hZ, toAdd_ofAdd, toAdd_ofAdd, ← bvec_betaN hσ hδ, hb,
-      bvec_zero, tVec_one_eq]
+      bvec_zero, tVec_one]
   let Y : Lgrp := ⟨uE κ * X * (uE κ)⁻¹, conj_mem_Lgrp (uE_mem_P0 κ) X.2⟩
   let W : Lgrp := ⟨uE κ * Z * (uE κ)⁻¹, conj_mem_Lgrp (uE_mem_P0 κ) Z.2⟩
   have hY := sCoord_conj_uE_bvec κ X hσ hX
@@ -77,7 +74,7 @@ theorem betaN_actK_eq_zero (κ : ℕ) {σ δ : ℕ} (hσ : σ < 2 ^ 16) (hδ : �
       group
     rw [e, hXZ, mul_one, mul_inv_cancel]
   have h := tVec_commutator Y W
-  rw [hYW, tVec_one_eq] at h
+  rw [hYW, tVec_one] at h
   change 0 = lBeta (sCoord Y).toAdd (sCoord W).toAdd at h
   rw [hY, hW, toAdd_ofAdd, toAdd_ofAdd,
     ← bvec_betaN (actK_aCols_lt κ hσ) (actK_aCols_lt κ hδ), ← bvec_zero 9] at h

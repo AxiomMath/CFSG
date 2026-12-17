@@ -110,7 +110,7 @@ theorem exists_dual_layer (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 
     rw [sq]
     exact ML3.qPt_elemAb.2 b hb
   have hqB : Nat.card F ≤ Nat.card (qPt : Subgroup (SL3 F)) := by
-    rw [card_qPt]
+    rw [AS.card_qPt]
     exact Nat.le_self_pow two_ne_zero _
   have hF' : Nat.card F = 2 ^ n := by rw [Nat.card_eq_fintype_card, hF]
   obtain ⟨hCP, -, -⟩ := S4A.F.dualOff_decomp h14 hSQ hsq hF' hX2 ρ' hnt' hB hB2
@@ -124,13 +124,13 @@ theorem exists_dual_layer (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup (SL3 
     exact (Subgroup.mem_normalizer_iff.mp (hKN l.2) w).mp hwN
   have hKN₀ : K ≤ Subgroup.normalizer (N₀ : Set 𝔾) := by
     refine CFSG.LieType.Steinberg.le_normalizer_sup ?_ hKZ
-    refine CFSG.LieType.Steinberg.le_normalizer_of_map_conj_le fun k hk => ?_
+    refine le_normalizer_of_forall_map_conj_le fun k hk => ?_
     rw [MonoidHom.map_closure]
     apply Subgroup.closure_mono
     rintro _ ⟨_, ⟨l, rfl⟩, rfl⟩
     exact ⟨⟨k, hk⟩ * l, by simp [mul_assoc]⟩
   have hwC : π ⟨w, hwN⟩ ∈ commV ρ'.range :=
-    G6.commV_mono (Subgroup.map_le_range ρ' _) hwR
+    H13.Mat.commV_mono_mat (Subgroup.map_le_range ρ' _) hwR
   have hN₀C : N₀ ≤ S4A.F.pre π (commV ρ'.range) := by
     refine sup_le ?_ (S4A.F.le_pre hπk hZN _)
     rw [Subgroup.closure_le]
@@ -283,7 +283,7 @@ theorem isSum_dual_of_offender (h14 : MS14AS) (hSQ : SQTKQuot) (hsq : SQTKGroup 
     exact Subgroup.relIndex_eq_one.mp h1
   have hYN₀ : Y ≤ N₀ := hYY₀.trans hY₀N₀
   have hNN₀ : N ≤ N₀ := hgen.trans (sup_le (iSup₂_le fun k hk =>
-    (Subgroup.map_mono hYN₀).trans (map_conj_eq_of_mem_normalizer (hKN₀ hk)).le) hZN₀)
+    (Subgroup.map_mono hYN₀).trans (LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hKN₀ hk)).le) hZN₀)
   have hNeq : N = N₀ := le_antisymm hNN₀ hN₀N
   rw [hNeq]
   exact hd

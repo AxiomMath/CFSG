@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F918Z8Sz6Ec
 public import CFSG.Quasithin.Background.B5Sec
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -12,20 +13,6 @@ open CFSG.Open CFSG.Assembly.LowTwoRank CFSG.QuasithinUnique
 section FieldAux
 
 variable {Y : Type} [CommGroup Y]
-
-theorem suz_field_stab [Finite Y] {I : Subgroup Y} {t : MulAut Y} (h : ∀ w ∈ I, t w ∈ I) :
-    t ∈ stabSub I := by
-  intro u
-  refine ⟨fun hu => ?_, h u⟩
-  have hmap : I.map (t : Y ≃* Y).toMonoidHom = I := by
-    refine Subgroup.eq_of_le_of_card_ge ?_ ?_
-    · rintro _ ⟨w, hw, rfl⟩
-      exact h w hw
-    · rw [Subgroup.card_map_of_injective (t : Y ≃* Y).injective]
-  rw [← hmap] at hu
-  obtain ⟨w, hw, hwu⟩ := hu
-  have : w = u := t.injective hwu
-  rwa [← this]
 
 theorem suz_field_dvd [Finite Y] {W : Subgroup Y} {P : Subgroup (MulAut Y)} {N : ℕ}
     {t : MulAut Y}
@@ -57,15 +44,6 @@ theorem suz_field_dvd [Finite Y] {W : Subgroup Y} {P : Subgroup (MulAut Y)} {N :
     exact Subtype.ext hc'
   have hcard : Nat.card ↥I ≤ Nat.card ↥J := Nat.card_le_card_of_injective f hf
   exact hJI.ne (Subgroup.eq_of_le_of_card_ge hJI.le hcard)
-
-theorem suz_field_two_pow {n m : ℕ} (h : 2 ^ n - 1 ∣ 2 ^ m - 1) : n ∣ m := by
-  have hg : (2 ^ n - 1).gcd (2 ^ m - 1) = 2 ^ n - 1 := Nat.gcd_eq_left h
-  rw [Nat.pow_sub_one_gcd_pow_sub_one] at hg
-  have h1 : 1 ≤ 2 ^ n := Nat.one_le_two_pow
-  have h2 : 1 ≤ 2 ^ (n.gcd m) := Nat.one_le_two_pow
-  have h3 : n.gcd m = n := Nat.pow_right_injective (le_refl 2) (show 2 ^ n.gcd m = 2 ^ n by omega)
-  rw [← h3]
-  exact Nat.gcd_dvd_right n m
 
 theorem suz_field_arith {n m : ℕ} (hm : 1 ≤ m) (hnm : n ∣ m) :
     (2 ^ n) ^ 2 * (2 ^ n - 1) * ((2 ^ n) ^ 2 + 1) ∣

@@ -3,6 +3,9 @@ module
 public import CFSG.GH74.E2.Cl2Defs
 public import Mathlib.RingTheory.Coprime.Lemmas
 public import Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -98,18 +101,6 @@ theorem dsub_le_frattini [Finite Q] (hQ : IsPGroup 2 Q) :
   intro x _ y _
   exact comm_mem_coatom hQ hK x y
 
-private theorem zpowers_exponent_two {h : Q} (h2 : h * h = 1) {z : Q}
-    (hz : z ∈ Subgroup.zpowers h) : z = 1 ∨ z = h := by
-  obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.mp hz
-  have hsq : h ^ 2 = 1 := by rw [sq]; exact h2
-  have hmod : h ^ j = h ^ (j % 2) := by
-    conv_lhs => rw [← Int.emod_add_mul_ediv j 2, zpow_add, zpow_mul]
-    rw [show ((2 : ℤ)) = ((2 : ℕ) : ℤ) from rfl, zpow_natCast, hsq, one_zpow, mul_one]
-  rw [hmod]
-  rcases Int.emod_two_eq_zero_or_one j with h0 | h1
-  · left; rw [h0]; simp
-  · right; rw [h1]; simp
-
 theorem frattini_eq_bot_of_exponent_two [Finite Q] (hc : ∀ g h : Q, g * h = h * g)
     (h2 : ∀ g : Q, g * g = 1) : frattini Q = ⊥ := by
   rw [eq_bot_iff]
@@ -134,7 +125,7 @@ theorem frattini_eq_bot_of_exponent_two [Finite Q] (hc : ∀ g h : Q, g * h = h 
         by_contra hnot
         exact hKmax _ hnot hlt
       obtain ⟨k, hk, z, hz, hkz⟩ := Subgroup.mem_sup_of_normal_left.mp hgin
-      rcases zpowers_exponent_two (h2 h) hz with hz1 | hzh
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases (h2 h) hz with hz1 | hzh
       · rw [hz1, mul_one] at hkz
         exact absurd (hkz ▸ hk) hgK
       · rw [hzh] at hkz
@@ -175,7 +166,7 @@ private theorem card_closure_le_of_sq_one {G : Type*} [Group G] [Finite G]
     have hf : Function.Surjective f := by
       rintro ⟨x, hx⟩
       obtain ⟨k, hk, z, hz, hkz⟩ := Subgroup.mem_sup_of_normal_left.mp hx
-      rcases zpowers_exponent_two (h2 a) hz with rfl | rfl
+      rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases (h2 a) hz with rfl | rfl
       · exact ⟨(⟨k, hk⟩, false), Subtype.ext (by simpa [f] using hkz)⟩
       · exact ⟨(⟨k, hk⟩, true), Subtype.ext (by simpa [f] using hkz)⟩
     calc Nat.card (K ⊔ Subgroup.zpowers a : Subgroup G)
@@ -362,21 +353,6 @@ theorem relIndex_sup_of_commute [Finite Q] {U V RU RV : Subgroup Q}
   rw [Subgroup.relIndex, hidx, Nat.card_prod, Subgroup.relIndex, Subgroup.relIndex,
     Subgroup.index_eq_card, Subgroup.index_eq_card]
 
-theorem mem_sup_iff_of_commute {U V : Subgroup Q} (hcomm : ∀ u ∈ U, ∀ v ∈ V, u * v = v * u)
-    {x : Q} : x ∈ U ⊔ V ↔ ∃ u ∈ U, ∃ v ∈ V, u * v = x := by
-  constructor
-  · intro hx
-    have hcommute : ∀ (u : U) (v : V), Commute (U.subtype u) (V.subtype v) :=
-      fun u v => hcomm u.1 u.2 v.1 v.2
-    have hr := MonoidHom.noncommCoprod_range U.subtype V.subtype hcommute
-    rw [Subgroup.range_subtype, Subgroup.range_subtype] at hr
-    have hx' : x ∈ (MonoidHom.noncommCoprod U.subtype V.subtype hcommute).range := by
-      rw [hr]; exact hx
-    obtain ⟨p, hp⟩ := hx'
-    exact ⟨p.1.1, p.1.2, p.2.1, p.2.2, hp⟩
-  · rintro ⟨u, hu, v, hv, rfl⟩
-    exact Subgroup.mul_mem_sup hu hv
-
 theorem FourGen.relIndex_mul_le [Finite Q] (hQ : FourGen Q) {U V RU RV : Subgroup Q}
     (hcomm : ∀ u ∈ U, ∀ v ∈ V, u * v = v * u) (hRU : RU ≤ U) (hRV : RV ≤ V)
     (hnU : ∀ u ∈ U, ∀ r ∈ RU, u * r * u⁻¹ ∈ RU) (hnV : ∀ v ∈ V, ∀ r ∈ RV, v * r * v⁻¹ ∈ RV)
@@ -388,8 +364,8 @@ theorem FourGen.relIndex_mul_le [Finite Q] (hQ : FourGen Q) {U V RU RV : Subgrou
     hcomm r (hRU hr) r' (hRV hr')
   apply hQ.relIndex_le
   · intro h hh r hr
-    obtain ⟨u, hu, v, hv, rfl⟩ := (mem_sup_iff_of_commute hcomm).mp hh
-    obtain ⟨r₁, hr₁, r₂, hr₂, rfl⟩ := (mem_sup_iff_of_commute hcommR).mp hr
+    obtain ⟨u, hu, v, hv, rfl⟩ := (mem_sup_iff_of_comm hcomm).mp hh
+    obtain ⟨r₁, hr₁, r₂, hr₂, rfl⟩ := (mem_sup_iff_of_comm hcommR).mp hr
     have hcu : ∀ w ∈ V, u * w = w * u := fun w hw => hcomm u hu w hw
     have e1 : u * v * (r₁ * r₂) * (u * v)⁻¹ = (u * r₁ * u⁻¹) * (v * r₂ * v⁻¹) := by
       have c1 : v * r₁ = r₁ * v := (hcomm r₁ (hRU hr₁) v hv).symm
@@ -414,7 +390,7 @@ theorem FourGen.relIndex_mul_le [Finite Q] (hQ : FourGen Q) {U V RU RV : Subgrou
     rw [e1]
     exact Subgroup.mul_mem_sup (hnU u hu r₁ hr₁) (hnV v hv r₂ hr₂)
   · intro h hh
-    obtain ⟨u, hu, v, hv, rfl⟩ := (mem_sup_iff_of_commute hcomm).mp hh
+    obtain ⟨u, hu, v, hv, rfl⟩ := (mem_sup_iff_of_comm hcomm).mp hh
     have c3 : v * u = u * v := (hcomm u hu v hv).symm
     have e2 : u * v * (u * v) = (u * u) * (v * v) := by
       calc u * v * (u * v) = u * (v * u) * v := by group

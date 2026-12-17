@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15K421LinTrans
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,7 +27,7 @@ theorem map_symm_le_centralizer {S X : Type} [Group S] [Group X] (ε : S ≃* X)
     {H : Subgroup X} (hH : H ≤ Subgroup.centralizer ({ε x} : Set X)) :
     H.map ε.symm.toMonoidHom ≤ Subgroup.centralizer ({x} : Set S) := by
   rintro _ ⟨z, hz, rfl⟩
-  have h1 := K421TransProof.centralizer_map_singleton ε.symm (ε x)
+  have h1 := lmap_centralizer ε.symm (ε x)
   rw [ε.symm_apply_apply] at h1
   rw [← h1]
   exact ⟨z, hH hz, rfl⟩

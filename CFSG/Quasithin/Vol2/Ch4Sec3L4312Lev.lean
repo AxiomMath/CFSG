@@ -139,13 +139,13 @@ theorem exists_levi_lift {p : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) {y' : G}
     have hker : (⟨k₀⁻¹ * (y ^ i * k₀ * (y ^ i)⁻¹), hwK⟩ : ↥K) ∈ CFSG.pCore 2 ↥K := by
       rw [← s.modO2.2]
       exact hα1
-    exact (mem_pCoreOf_iff' _).mpr hker
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr hker
   obtain ⟨b, hb, hfix⟩ := exists_mul_fixed_of_isPGroup hX hBc hXB ha
   have hkK₂ : k₀ * b ∈ K₂ := K₂.mul_mem hk₀' hb.1
   have hαb : α ⟨k₀ * b, s.K₂_le_K hkK₂⟩ = α ⟨k₀, hk₀K⟩ := by
     have hbK : b ∈ K := s.K₂_le_K hb.1
     have hb1 : α ⟨b, hbK⟩ = 1 := by
-      have : (⟨b, hbK⟩ : ↥K) ∈ CFSG.pCore 2 ↥K := (mem_pCoreOf_iff' _).mp hb.2
+      have : (⟨b, hbK⟩ : ↥K) ∈ CFSG.pCore 2 ↥K := (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mp hb.2
       rw [← s.modO2.2] at this
       exact this
     have e : (⟨k₀ * b, s.K₂_le_K hkK₂⟩ : ↥K) = ⟨k₀, hk₀K⟩ * ⟨b, hbK⟩ := rfl
@@ -191,7 +191,7 @@ theorem eq_one_of_levi_eq_one (h135 : AsC135Three) (hR : L2RankOneSylowFact)
     have : (⟨k, s.K₂_le_K hk⟩ : ↥K) ∈ CFSG.pCore 2 ↥K := by
       rw [← s.modO2.2]
       exact hα1
-    exact (mem_pCoreOf_iff' _).mpr this
+    exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 _).mpr this
   rw [s.pCoreOf_K_eq h135 hR hC h37 h38 h39] at hkO
   have hfix : y' * k * y'⁻¹ = k := by rw [hc, mul_inv_cancel_right]
   have hkU : k ∈ u4311 I K := s.Y_fpf_Q hy' hy'1 hkO (by
@@ -265,7 +265,7 @@ theorem KZ_quasisimple (h135 : AsC135Three) (hR : L2RankOneSylowFact) (hC : Lemm
     have hr2 : r ≠ 2 := by omega
     have hFodd : Odd (Nat.card ↥χ₀.ker) := by
       rw [hχ₀ker, hstrong.2.1.1]
-      exact A312.odd_card_oddCore _
+      exact ClassicalInvolution.QuaternionStructure.odd_natCard_oddCore _
     obtain ⟨ψ, -, hψker⟩ := exists_modO2_surjection hKZ'
     let f : ↥K₂ →* Matrix.SpecialLinearGroup (Fin 2) (ZMod r) :=
       χ₀.comp (ψ.comp (Subgroup.inclusion hK₂))
@@ -295,7 +295,7 @@ theorem KZ_quasisimple (h135 : AsC135Three) (hR : L2RankOneSylowFact) (hC : Lemm
           (le_normalizer_pCoreOf 2 KZ (hK₂ hg))
       have hkO := hle ⟨k.2, hvO⟩
       rw [← MonoidHom.mem_ker, s.ker_levi]
-      exact (mem_pCoreOf_iff' k).mp hkO
+      exact (RankThree.PartTwo.Sec15.mem_pCoreOf_iff1523 k).mp hkO
     have hcardF : 2 < (Finset.univ.erase (0 : F)).card := by
       rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, s.card_F]
       have : 4 ≤ 2 ^ m :=

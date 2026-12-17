@@ -4,6 +4,7 @@ public import Certificates.Kernel.SporCovPerm.M12
 public import CFSG.Certificates.Kernel.SporCov.PermKit
 public import CFSG.Certificates.Kernel.SporCov.PCl
 public import CFSG.Sporadic.Mathieu.M12
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
 
 public section
 
@@ -30,18 +31,10 @@ theorem model : Model letP E (wE (fP m12a m12b)) ∧
   rw [bs_eq]
   exact PermKit.model hA hAi hB hBi
 
-theorem factorization_three : (95040 : ℕ).factorization 3 = 3 := by
-  rw [Nat.factorization_def _ Nat.prime_three]
-  have h : multiplicity 3 3520 = 0 := multiplicity_eq_zero_of_not_dvd (by norm_num)
-  rw [show (95040 : ℕ) = 3 * (3 * (3 * 3520)) by norm_num,
-    multiplicity_base_mul (by norm_num) (by norm_num),
-    multiplicity_base_mul (by norm_num) (by norm_num),
-    multiplicity_base_mul (by norm_num) (by norm_num), h]
-
 theorem sporKRestCover_three :
     SporKRestCover 3 ↥NativeSporadic.M12 := by
   obtain ⟨hM, hc⟩ := model
-  exact hM.cover_of_p3c Nat.prime_three (by rw [card_M12, factorization_three]) hc Ck.ok
+  exact hM.cover_of_p3c Nat.prime_three (by rw [card_M12, factorization_95040]) hc Ck.ok
     fun _ => PermKit.top_of_seeds m12_eq rfl rfl
 
 end CFSG.KD.SporCovPerm.M12

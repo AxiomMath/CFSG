@@ -7,6 +7,8 @@ import CFSG.Certificates.Kernel.Spor.PackWord
 import CFSG.Certificates.Kernel.BfsPinAlg
 import CFSG.Certificates.Kernel.Spor.RawOrbHead
 import CFSG.Certificates.Kernel.Spor.RawOrbGrp
+import CFSG.Mathlib.Data.Array
+import CFSG.Init.Core
 
 public section
 
@@ -16,22 +18,6 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.Sporadic.Th.Native CFSG.
 open CFSG.EvenSmallLie.Child3.SelK3
 
 namespace SP
-
-theorem sB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
-theorem sN (y : Nat) (k : Nat → Nat) : strictN y k = k y := by
-  cases y <;> rfl
-
-theorem bA {a b : Bool} : Bool.rec (motive := fun _ => Bool) false b a = true ↔
-    a = true ∧ b = true := by
-  cases a <;> simp
-
-theorem bIt {c : Bool} (h : Bool.rec (motive := fun _ => Bool) true false c = true) :
-    c = false := by
-  cases c
-  · rfl
-  · exact absurd h (by decide)
 
 abbrev Cn (K : K3C) (P : Nat) : Prop := canonK K.n K.w (mask K.w) (K.n * K.w) P = true
 
@@ -55,7 +41,7 @@ theorem tb_one (hs : szOK K.n K.w = true) : tb K K.one = idT K.n := by
 
 theorem pw_succ (P e : Nat) : K.pw P (e + 1) = K.pc P (K.pw P e) := by
   change strictN (K.pw P e) (fun a => K.pc P a) = _
-  exact sN _ _
+  exact CFSG.KS.PF.strictN_eqP _ _
 
 theorem pw_facts (hs : szOK K.n K.w = true) {P : Nat} (hP : Cn K P) :
     ∀ e, Cn K (K.pw P e) ∧ tb K (K.pw P e) = powT K.n e (tb K P)
@@ -69,10 +55,10 @@ theorem pw_facts (hs : szOK K.n K.w = true) {P : Nat} (hP : Cn K P) :
 
 theorem pg_lt {P i : Nat} (hP : Cn K P) (hi : i < K.n) : pg K.w (mask K.w) P i < 2 ^ 32 := by
   have := unpack_lt (i := i) hP
-  rwa [CFSG.KS.Raw.Orb.unpack_get hi] at this
+  rwa [SporSch.unpack_getT hi] at this
 
 theorem ap_tb {P i : Nat} (hP : Cn K P) (hi : i < K.n) : ap (tb K P) i = pg K.w (mask K.w) P i := by
-  rw [ap_tabT _ (unpack_lt hP), CFSG.KS.Raw.Orb.unpack_get hi]
+  rw [ap_tabT _ (unpack_lt hP), SporSch.unpack_getT hi]
 
 theorem invOK_tb {P Q : Nat} (hP : Cn K P) (hQ : Cn K Q)
     (h : permOK K.n K.w (mask K.w) (K.n * K.w) P Q = true) : invOK K.n (tb K P) (tb K Q) = true := by
@@ -133,7 +119,7 @@ theorem srcOK_spec {r t s : Nat} (h : K.srcOK r t s = true) :
   unfold K3C.srcOK at h
   by_cases hs : s < K.R
   · rw [Nat.blt_eq.mpr hs] at h
-    obtain ⟨h1, h2⟩ := bA.1 h
+    obtain ⟨h1, h2⟩ := band_true.1 h
     have e : s = r := Nat.eq_of_beq_eq_true h1
     subst e
     refine ⟨(VV_none t fun v hv => ?_).symm, Or.inl hs⟩
@@ -147,9 +133,9 @@ theorem srcOK_spec {r t s : Nat} (h : K.srcOK r t s = true) :
       · exact absurd (Nat.blt_eq.mp h') hs
     rw [e] at h
     change strictB _ _ = true at h
-    rw [sB] at h
-    obtain ⟨h1, h2⟩ := bA.1 h
-    obtain ⟨h3, h4⟩ := bA.1 h2
+    rw [CFSG.KS.PF.strictB_eqP] at h
+    obtain ⟨h1, h2⟩ := band_true.1 h
+    obtain ⟨h3, h4⟩ := band_true.1 h2
     have hu : Nat.sub s K.R < t := Nat.blt_eq.mp h1
     have htg : K.tg (Nat.sub s K.R) = r := Nat.eq_of_beq_eq_true h3
     have hs' : K.R ≤ s := Nat.le_of_not_lt hs
@@ -172,27 +158,22 @@ theorem stepK_facts {t : Nat} (h : K.stepK t = true) :
       (K.OP t = 1 → K.W t = K.pw (K.val (K.S1 t)) (K.A1 t)) ∧
       (K.OP t = 2 → permOK K.n K.w (mask K.w) (K.n * K.w) (K.val (K.S1 t)) (K.W t) = true) := by
   unfold K3C.stepK at h
-  rw [sB] at h
-  obtain ⟨h1, h2⟩ := bA.1 h
-  obtain ⟨h3, h4⟩ := bA.1 h2
-  obtain ⟨h5, h6⟩ := bA.1 h4
-  obtain ⟨h7, h8⟩ := bA.1 h6
-  obtain ⟨h9, h10⟩ := bA.1 h8
+  rw [CFSG.KS.PF.strictB_eqP] at h
+  obtain ⟨h1, h2⟩ := band_true.1 h
+  obtain ⟨h3, h4⟩ := band_true.1 h2
+  obtain ⟨h5, h6⟩ := band_true.1 h4
+  obtain ⟨h7, h8⟩ := band_true.1 h6
+  obtain ⟨h9, h10⟩ := band_true.1 h8
   refine ⟨h1, Nat.blt_eq.mp h3, Nat.blt_eq.mp h5, Nat.blt_eq.mp h7, h9, fun e => ?_, fun e => ?_,
     fun e => ?_⟩
   · rw [e] at h10
-    obtain ⟨a1, a2⟩ := bA.1 h10
-    obtain ⟨a3, a4⟩ := bA.1 a2
+    obtain ⟨a1, a2⟩ := band_true.1 h10
+    obtain ⟨a3, a4⟩ := band_true.1 a2
     exact ⟨Nat.blt_eq.mp a1, a3, Nat.eq_of_beq_eq_true a4⟩
   · rw [e] at h10
     exact Nat.eq_of_beq_eq_true h10
   · rw [e] at h10
     exact h10
-
-theorem getElem!_set!' {α : Type} [Inhabited α] (a : Array α) (k r : Nat) (v : α)
-    (hr : r < a.size) : (a.set! k v)[r]! = if k = r then v else a[r]! := by
-  rw [Array.set!_eq_setIfInBounds, getElem!_pos (a.setIfInBounds k v) r (by simpa using hr),
-    Array.getElem_setIfInBounds hr, getElem!_pos a r hr]
 
 def RegInv (K : K3C) (t : Nat) (st : Array Table × Bool) : Prop :=
   st.2 = true ∧ st.1.size = K.R ∧ ∀ r < K.R, st.1[r]! = tb K (VV K t r) ∧ Cn K (VV K t r)
@@ -209,7 +190,7 @@ theorem regInv_step (hs : szOK K.n K.w = true) {t : Nat} (hk : K.stepK t = true)
     intro v b hb hv
     refine ⟨hb, by simp [hsz], fun r hrR => ?_⟩
     change (st.1.set! (K.tg t) v)[r]! = _ ∧ _
-    rw [VV_succ, getElem!_set!' _ _ _ _ (by omega)]
+    rw [VV_succ, Sporadic.FischerOddCore.SearchSpec.get!_set!_eq _ _ _ _ (by omega)]
     by_cases e : K.tg t = r
     · rw [ite_eq_left e, ite_eq_left e, hv]
       exact ⟨rfl, hW⟩

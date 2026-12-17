@@ -2,6 +2,14 @@ module
 
 public import CFSG.GH74.GLS.IVK.Proofs2.Ivk47abShape
 public import Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Monoid
+public import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.GH74.GLS.IVK.Proofs2.Ivk47abShape
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Nilpotent_2
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -9,18 +17,7 @@ namespace CFSG.GH74.GLS.IVK.Proofs2.Ivk47ab
 
 open scoped MatrixGroups
 
-theorem kl_pow_four {M : Type*} [Monoid M] (a : M) : a ^ 4 = (a * a) * (a * a) := by
-  rw [show (4 : ℕ) = 2 + 2 from rfl, pow_add, pow_two]
-
 section Finite3
-
-theorem kl_eq_neg_one_of_not_isSquare : ∀ x : ZMod 3, ¬IsSquare x → x = -1 := by decide
-
-theorem kl_mul_adj : ∀ p q r s : ZMod 3, p * s - q * r = -1 →
-    (!![p, q; r, s] : Matrix (Fin 2) (Fin 2) (ZMod 3)) * !![-s, q; r, -p] = 1 := by
-  decide
-
-theorem kl_sl3_sq_one : ∀ a : SL(2, ZMod 3), a * a = 1 → a = 1 ∨ a = -1 := by decide
 
 theorem kl_sl3_noncentral : ∀ a : SL(2, ZMod 3), a ≠ 1 → a ≠ -1 →
     ∃ c : SL(2, ZMod 3), a * c ≠ c * a ∧ a * c ≠ -1 * (c * a) := by
@@ -45,10 +42,6 @@ theorem kl_two_comm : ∀ x : SL(2, ZMod 3), x ≠ 1 → x ≠ -1 →
 theorem kl_q8_gen : ∀ p q : SL(2, ZMod 3), p * p = -1 → q * q = -1 → p * q = -1 * (q * p) →
     ∀ y : SL(2, ZMod 3), y ^ 4 = 1 → ∃ a : Fin 4, ∃ b : Fin 2, y = p ^ (a : ℕ) * q ^ (b : ℕ) := by
   decide
-
-theorem kl_q8_mul : ∀ a b : SL(2, ZMod 3), a ^ 4 = 1 → b ^ 4 = 1 → (a * b) ^ 4 = 1 := by decide
-
-theorem kl_noncomm_pair : ∃ i j : SL(2, ZMod 3), i ^ 4 = 1 ∧ j ^ 4 = 1 ∧ i * j ≠ j * i := by decide
 
 theorem kl_sl3_normal {N : Subgroup SL(2, ZMod 3)} (hN : N.Normal) {x : SL(2, ZMod 3)} (hx : x ∈ N)
     (hx1 : x ≠ 1) (hx2 : x ≠ -1) {y : SL(2, ZMod 3)} (hy : y ^ 4 = 1) : y ∈ N := by
@@ -106,7 +99,7 @@ variable {Y : Type} [Group Y]
 @[expose] def klQ8 : Subgroup SL(2, ZMod 3) where
   carrier := {x | x ^ 4 = 1}
   one_mem' := one_pow 4
-  mul_mem' {a b} ha hb := kl_q8_mul a b ha hb
+  mul_mem' {a b} ha hb := CFSG.kl_q8_mul a b ha hb
   inv_mem' {x} hx := by
     show x⁻¹ ^ 4 = 1
     rw [inv_pow, show x ^ 4 = 1 from hx, inv_one]
@@ -295,11 +288,11 @@ theorem Shape.kl_case₁ {A : Subgroup Y} (hA : A.Normal) {a b : Y} (ha : a ∈ 
   have key : a * a = 1 → False := by
     intro haa1
     have hbb : b * b = 1 := by rw [haa1, one_mul] at haa; exact haa
-    rcases S.eq_one_or_z_of_sq kl_sl3_sq_one ha haa1 with rfl | rfl
-    · rcases S.swap.eq_one_or_z_of_sq kl_sl3_sq_one hb hbb with rfl | rfl
+    rcases S.eq_one_or_z_of_sq eq_of_mul_self ha haa1 with rfl | rfl
+    · rcases S.swap.eq_one_or_z_of_sq eq_of_mul_self hb hbb with rfl | rfl
       · exact hu1 (mul_one 1)
       · exact huz (one_mul _)
-    · rcases S.swap.eq_one_or_z_of_sq kl_sl3_sq_one hb hbb with rfl | rfl
+    · rcases S.swap.eq_one_or_z_of_sq eq_of_mul_self hb hbb with rfl | rfl
       · exact huz (mul_one _)
       · exact hu1 S.z_sq
   have hane : S.e₁ ⟨a, ha⟩ ≠ 1 ∧ S.e₁ ⟨a, ha⟩ ≠ -1 := by
@@ -356,8 +349,8 @@ theorem Shape.kl₁ {A : Subgroup Y} (hA : A.Normal) {u : Y} (hu : u ∈ A) (hu2
     rw [S.gen]
     exact Subgroup.mem_top u
   obtain ⟨n, hn, k, hk, hnk⟩ := Subgroup.mem_sup_of_normal_left.1 hutop
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute S.comm hn
-  rcases mem_zpowers_of_sq S.t_sq hk with rfl | rfl
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' S.comm hn
+  rcases zpowers_cases S.t_sq hk with rfl | rfl
   · rw [mul_one] at hnk
     subst hnk
     exact S.kl_case₁ hA ha hb hu hu2 hu1 huz
@@ -365,13 +358,6 @@ theorem Shape.kl₁ {A : Subgroup Y} (hA : A.Normal) {u : Y} (hu : u ∈ A) (hu2
     exact S.kl_case₂ hA ha hb hu
 
 end Cases
-
-theorem kl_nonempty_ringEquiv {F : Type} [Field F] (h : Nat.card F = 3) : Nonempty (F ≃+* ZMod 3) := by
-  have hfin : Finite F := Nat.finite_of_card_ne_zero (by rw [h]; decide)
-  have : Fintype F := Fintype.ofFinite F
-  have hc : Fintype.card F = Fintype.card (ZMod 3) := by
-    rw [← Nat.card_eq_fintype_card, h, ZMod.card]
-  exact ⟨FiniteField.ringEquivOfCardEq hc⟩
 
 section Main
 
@@ -400,7 +386,7 @@ theorem Shape.exists_Q32 (S : Shape Y F₁ F₂) (h₁ : Nat.card F₁ = 3) (h�
 
 theorem Shape.sq_one_mem_sup (S : Shape Y F₁ F₂) {x : Y} (hx : x ∈ S.I₁ ⊔ S.I₂) (hx2 : x * x = 1) :
     ∃ a ∈ S.I₁, ∃ b ∈ S.I₂, a ^ 4 = 1 ∧ b ^ 4 = 1 ∧ x = a * b := by
-  obtain ⟨a, ha, b, hb, rfl⟩ := mem_sup_of_commute S.comm hx
+  obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup' S.comm hx
   have hba : b * a = a * b := (S.comm a ha b hb).symm
   have h1 : a * a * (b * b) = 1 := by
     calc a * a * (b * b) = a * (a * b) * b := by group
@@ -414,7 +400,7 @@ theorem Shape.sq_one_mem_sup (S : Shape Y F₁ F₂) {x : Y} (hx : x ∈ S.I₁ 
     exact ⟨S.I₁.mul_mem ha ha, by rw [h2]; exact S.I₂.inv_mem (S.I₂.mul_mem hb hb)⟩
   have ha4 : a ^ 4 = 1 := by
     rw [kl_pow_four]
-    rcases mem_zpowers_of_sq S.z_sq hmem with h | h
+    rcases zpowers_cases S.z_sq hmem with h | h
     · rw [h, one_mul]
     · rw [h]
       exact S.z_sq

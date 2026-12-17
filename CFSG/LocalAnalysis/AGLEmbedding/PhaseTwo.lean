@@ -80,7 +80,7 @@ theorem eq_bot_of_centralizes_components_of_core_eq_bot {p : ℕ} (hp : p.Prime)
   have hYC : Y ≤ Subgroup.centralizer (CFSG.generalizedFitting X : Set X) :=
     Subgroup.le_centralizer_iff.mp (sup_le hYF hYE)
   have hYO : Y ≤ CFSG.fittingSubgroup X :=
-    hYC.trans (CFSG.Adapters.centralizer_generalizedFitting_le_fittingSubgroup X)
+    hYC.trans (Quasithin.G8.centralizer_generalizedFitting_le_fitting X)
   rw [hF] at hYO
   exact le_bot_iff.mp (hOY ▸ le_inf le_rfl hYO)
 

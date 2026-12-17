@@ -12,24 +12,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem not_isSolvable_of_isQuasisimple {X : Type} [Group X] (hQ : CFSG.IsQuasisimple X) :
-    ¬ Group.IsSolvable X := by
-  intro hs
-  have hsol : Group.IsSolvable ↥(⊤ : Subgroup X) := inferInstance
-  have hperf : ⁅(⊤ : Subgroup X), (⊤ : Subgroup X)⁆ = ⊤ := by
-    rw [← commutator_def]
-    exact hQ.1.commutator_eq_top
-  have hbot := eq_bot_of_perfect_of_solvable hperf hsol
-  obtain ⟨-, -, a, b, hab⟩ := hQ
-  apply hab
-  induction a using QuotientGroup.induction_on with
-  | H x =>
-    induction b using QuotientGroup.induction_on with
-    | H y =>
-      have hx : x ∈ (⊥ : Subgroup X) := hbot ▸ Subgroup.mem_top x
-      have hy : y ∈ (⊥ : Subgroup X) := hbot ▸ Subgroup.mem_top y
-      rw [Subgroup.mem_bot.mp hx, Subgroup.mem_bot.mp hy]
-
 theorem not_isQuasisimple_of_case21 {H Kp : Subgroup G} (hKp : Kp ∈ cComp H)
     (h21 : ⁅(CFSG.oddCore ↥(modO2Image H Kp)).map (modO2Image H Kp).subtype,
       modO2Image H Kp⁆ ≠ ⊥) :
@@ -41,9 +23,9 @@ theorem not_isQuasisimple_of_case21 {H Kp : Subgroup G} (hKp : Kp ∈ cComp H)
     intro htop
     have hodd : Odd (Nat.card ↥(modO2Image H Kp)) := by
       rw [← Subgroup.card_top, ← htop]
-      exact SecD.odd_card_oddCore _
-    exact not_isSolvable_of_isQuasisimple hQ' (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd)
-  have hZ := SecA.le_center_of_normal_ne_top hQ' hne
+      exact OddStandard.SmallF3.Omega.ff_odd_card_oddCore _
+    exact GH74.GLS.Stage1.Main.g2_not_solvable_of_quasisimple hQ' (CFSG.FeitThompson.isSolvable_of_odd_natCard _ hodd)
+  have hZ := RankThree.PartTwo.Sec14.Proof1413Res2.le_center_of_isQuasisimple' hQ' hne
   apply h21
   rw [Subgroup.commutator_eq_bot_iff_le_centralizer]
   rintro _ ⟨x, hx, rfl⟩

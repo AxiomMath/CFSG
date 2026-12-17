@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.F4FieldTwoCover
 public import CFSG.LieType.Ree.LargeReeRootInvolution
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
 
 public noncomputable section
 
@@ -57,7 +59,7 @@ theorem mul_self_of_root
 
 theorem commutator_eq {a a' b b' : M} (ha : C.π a = C.π a') (hb : C.π b = C.π b') :
     ⁅a, b⁆ = ⁅a', b'⁆ :=
-  commutatorElement_lift_eq C.ker_le ha hb
+  NonsplitCatalog.comm_eq_of_map_eq C.ker_le ha hb
 
 theorem commutator_commute {a b y : M} (ha : C.π y * C.π a = C.π a * C.π y)
     (hb : C.π y * C.π b = C.π b * C.π y) : y * ⁅a, b⁆ = ⁅a, b⁆ * y := by
@@ -185,12 +187,6 @@ theorem cc_conj
   exact C.cc_eq (by rw [map_mul, map_mul, map_inv, hn, C.π_lift, ha])
     (by rw [map_mul, map_mul, map_inv, hn, C.π_lift, hb])
 
-omit C in
-theorem two_eq_zero_of_card (hK : Nat.card K = 2) : (2 : K) = 0 := by
-  have : CharP K 2 :=
-    finite_field_prime_power_characteristic Nat.prime_two le_rfl (by rw [hK, pow_one])
-  exact CharTwo.two_eq_zero
-
 abbrev nX
     (i : Fin Tag.F4.rank) : adjointGroup .F4 K :=
   ⟨weylElt .F4 K i 1, weylElt_mem_adjointGroup i 1⟩
@@ -202,7 +198,7 @@ theorem nX_conj
     nX (K := K) i * xr β * (nX i)⁻¹ = xr (reflect .F4 i β) :=
   Subtype.ext (by
     change weylElt .F4 K i 1 * pinnedX .F4 K β 1 * (weylElt .F4 K i 1)⁻¹ = _
-    rw [CFSG.LieType.Ree.weylElt_conj_pinnedX_of_two_eq_zero (two_eq_zero_of_card hK) i hβ]
+    rw [CFSG.LieType.Ree.weylElt_conj_pinnedX_of_two_eq_zero (HardMathSupport.Timmesfeld.CrossChar.two_eq_zero_of_card hK) i hβ]
     rfl)
 
 omit C in
@@ -840,7 +836,7 @@ theorem twist_eq_z
     exact posUnipotent_le_closure_xr C.card
   have hcardS : Nat.card (S : Subgroup (adjointGroup .F4 K)) =
       2 ^ {α : Fin Tag.F4.rank → ℤ | IsRoot .F4 α ∧ 0 < height α}.ncard := by
-    rw [hS, IsPGroup.toSylow_coe, card_subgroupOf_of_le (posUnipotent_le_adjointGroup (K := K)),
+    rw [hS, IsPGroup.toSylow_coe, natCard_subgroupOf_eq_natCard_of_le (posUnipotent_le_adjointGroup (K := K)),
       card_posUnipotent, C.card]
   have : Finite (P₀.map C.π) := Finite.of_surjective _ (C.π.subgroupMap_surjective P₀)
   have hbij : Function.Bijective (C.π.subgroupMap P₀) := by

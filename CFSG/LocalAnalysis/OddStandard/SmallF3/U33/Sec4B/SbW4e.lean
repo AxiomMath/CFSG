@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.U33.Sec4B.SbW4d3
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -10,45 +12,6 @@ open Subgroup
 open scoped Pointwise
 
 variable {G : Type} [Group G] [Finite G] {t : G} {L S : Subgroup G} {x₁ x₂ lam rho tau : G}
-
-omit [Finite G] in
-private theorem w4_conj_mem_closure_of_gens {T : Set G} {g : G}
-    (hgen : ∀ x ∈ T, g * x * g⁻¹ ∈ Subgroup.closure T) :
-    ∀ w ∈ Subgroup.closure T, g * w * g⁻¹ ∈ Subgroup.closure T := by
-  intro w hw
-  refine Subgroup.closure_induction (p := fun w _ => g * w * g⁻¹ ∈ Subgroup.closure T)
-    ?_ ?_ ?_ ?_ hw
-  · intro x hx; exact hgen x hx
-  · simp
-  · intro x y hx hy ihx ihy
-    have he : g * (x * y) * g⁻¹ = (g * x * g⁻¹) * (g * y * g⁻¹) := by group
-    rw [he]; exact mul_mem ihx ihy
-  · intro x hx ihx
-    have he : g * x⁻¹ * g⁻¹ = (g * x * g⁻¹)⁻¹ := by group
-    rw [he]; exact inv_mem ihx
-
-theorem w4_A_comm (hc : Ctx0 t L S x₁ x₂ lam rho) {a b : G} (ha : a ∈ baseGrp x₁ x₂)
-    (hb : b ∈ baseGrp x₁ x₂) : a * b = b * a := by
-  have : IsMulCommutative (baseGrp x₁ x₂) := hc.wreath.baseGrp_eq.1
-  exact congrArg Subtype.val (mul_comm' (⟨a, ha⟩ : baseGrp x₁ x₂) ⟨b, hb⟩)
-
-theorem w4_tau_conj_baseGrp (hc : Ctx4 t L S x₁ x₂ lam rho tau) {b : G}
-    (hb : b ∈ baseGrp x₁ x₂) : tau * b * tau⁻¹ = b⁻¹ := by
-  rw [baseGrp] at hb
-  refine Subgroup.closure_induction (p := fun b _ => tau * b * tau⁻¹ = b⁻¹) ?_ ?_ ?_ ?_ hb
-  · intro y hy
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hy
-    rcases hy with h | h
-    · rw [h]; exact hc.tau_x₁
-    · rw [h]; exact hc.tau_x₂
-  · simp
-  · intro y z hy hz ihy ihz
-    have hyz : y * z = z * y := w4_A_comm hc.toCtx0 hy hz
-    calc tau * (y * z) * tau⁻¹ = (tau * y * tau⁻¹) * (tau * z * tau⁻¹) := by group
-      _ = y⁻¹ * z⁻¹ := by rw [ihy, ihz]
-      _ = (y * z)⁻¹ := by rw [hyz]; group
-  · intro y hy ihy
-    rw [show tau * y⁻¹ * tau⁻¹ = (tau * y * tau⁻¹)⁻¹ by group, ihy]
 
 theorem w4_sq_surj (hc : Ctx0 t L S x₁ x₂ lam rho) {v : G} (hv : v ∈ fourGrp x₁ x₂) :
     ∃ a ∈ baseGrp x₁ x₂, a ^ 2 = v := by
@@ -63,7 +26,7 @@ theorem w4_sq_surj (hc : Ctx0 t L S x₁ x₂ lam rho) {v : G} (hv : v ∈ fourG
         (Subgroup.subset_closure (by simp)), h.symm⟩
   · exact ⟨1, one_mem _, one_pow 2⟩
   · rintro u w - - ⟨a, ha, rfl⟩ ⟨b, hb, rfl⟩
-    exact ⟨a * b, mul_mem ha hb, Commute.mul_pow (w4_A_comm hc ha hb) 2⟩
+    exact ⟨a * b, mul_mem ha hb, Commute.mul_pow (p0b_baseGrp_commute hc ha hb) 2⟩
   · rintro u - ⟨a, ha, rfl⟩
     exact ⟨a⁻¹, inv_mem ha, inv_pow a 2⟩
 
@@ -104,7 +67,7 @@ theorem w4_tauM
     obtain ⟨v, hv, rfl⟩ := Set.mem_smul_set.mp hw
     obtain ⟨a, haA, rfl⟩ := w4_sq_surj hc4.toCtx0 hv
     refine ⟨a, w4_A_le_M hc4 haA, ?_⟩
-    rw [smul_eq_mul, w4_conj_tau_eq_sq_mul_tau (w4_tau_conj_baseGrp hc4 haA)]
+    rw [smul_eq_mul, w4_conj_tau_eq_sq_mul_tau (tau_conj_baseGrp hc4 haA)]
     exact (w4_tau_comm_V hc4 hv).symm
 
 theorem w4_ttauM
@@ -120,12 +83,12 @@ theorem w4_ttauM
     obtain ⟨a, haA, rfl⟩ := w4_sq_surj hc4.toCtx0 hv
     refine ⟨a, w4_A_le_M hc4 haA, ?_⟩
     have hat : a * t = t * a :=
-      S4A.mem_invCent_iff.mp (S4A.L_le_invCent hc4.hyp (w4_baseGrp_le_L hc4.toCtx0 haA))
+      S4A.mem_invCent_iff.mp (S4A.L_le_invCent hc4.hyp (p0b_baseGrp_le_L hc4.toCtx0 haA))
     rw [smul_eq_mul]
     calc a * (t * tau) * a⁻¹ = (a * t) * tau * a⁻¹ := by group
       _ = (t * a) * tau * a⁻¹ := by rw [hat]
       _ = t * (a * tau * a⁻¹) := by group
-      _ = t * (a ^ 2 * tau) := by rw [w4_conj_tau_eq_sq_mul_tau (w4_tau_conj_baseGrp hc4 haA)]
+      _ = t * (a ^ 2 * tau) := by rw [w4_conj_tau_eq_sq_mul_tau (tau_conj_baseGrp hc4 haA)]
       _ = t * (tau * a ^ 2) := by rw [w4_tau_comm_V hc4 hv]
       _ = (t * tau) * a ^ 2 := by group
 
@@ -136,7 +99,7 @@ theorem w4_normal_N
   have hNX : ctxN tau x₁ x₂ ≤ ctxX t tau x₁ x₂ := (p0_V_le_N_le_X t tau x₁ x₂).2
   refine ⟨hNX.trans Subgroup.le_normalizer, fun g hg n hn => ?_⟩
   rw [ctxN] at hn ⊢
-  refine w4_conj_mem_closure_of_gens (g := g) ?_ n hn
+  refine fh7_closure_conj (m := g) ?_ n hn
   intro x hx
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
   rcases hx with h | h | h
@@ -165,7 +128,7 @@ theorem w4_normal_tN
     · rw [h]; exact Subgroup.subset_closure (by simp)
   refine ⟨hNX.trans Subgroup.le_normalizer, fun g hg n hn => ?_⟩
   rw [ctxN] at hn ⊢
-  refine w4_conj_mem_closure_of_gens (g := g) ?_ n hn
+  refine fh7_closure_conj (m := g) ?_ n hn
   intro x hx
   simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hx
   rcases hx with h | h | h

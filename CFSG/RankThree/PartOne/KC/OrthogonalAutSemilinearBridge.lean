@@ -14,9 +14,6 @@ section Bridge
 
 variable {K : Type} [Field K] {d : ℕ} (Q : QuadraticForm K (Fin d → K))
 
-theorem matrixLinearIso_apply (A : GL (Fin d) K) (v : Fin d → K) :
-    matrixLinearIso A v = A.val.mulVec v := rfl
-
 theorem map_matrixDerived :
     (matrixDerived Q).map (matrixLinearIso (d := d) (K := K)).toMonoidHom = orthDerived Q := by
   rw [matrixDerived, Subgroup.map_commutator]
@@ -31,7 +28,7 @@ theorem map_matrixScalars (hd : 0 < d) :
   ext g
   constructor
   · rintro ⟨A, ⟨c, rfl⟩, rfl⟩
-    exact mem_scalars.mpr ⟨(c : K), fun v => by simp [matrixLinearIso_apply]⟩
+    exact mem_scalars.mpr ⟨(c : K), fun v => by simp [CFSG.RankThree.PartOne.AUTSL.matrixLinearIso_apply]⟩
   · intro hg
     obtain ⟨c, hc⟩ := mem_scalars.mp hg
     have hc0 : c ≠ 0 := by
@@ -43,7 +40,7 @@ theorem map_matrixScalars (hd : 0 < d) :
       simp at this
     refine ⟨Matrix.GeneralLinearGroup.scalar (Fin d) (Units.mk0 c hc0), ⟨_, rfl⟩, ?_⟩
     ext v i
-    simp [matrixLinearIso_apply, hc]
+    simp [CFSG.RankThree.PartOne.AUTSL.matrixLinearIso_apply, hc]
 
 @[expose] noncomputable def coordBridge (hd : 0 < d) :
     matrixProjectiveDerived Q ≃* ProjOrthDerived Q :=

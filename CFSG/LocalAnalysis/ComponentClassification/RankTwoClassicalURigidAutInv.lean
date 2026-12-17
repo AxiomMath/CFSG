@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalURigidCen
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoClassicalAS76aProofRigidLinBarW
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.LinearAlgebra.Dimension.Finrank
 
 public section
 
@@ -38,7 +40,7 @@ theorem map_ker_zBlockHom [Finite K] (hf : 2 ≤ f) (hε : 2 ≤ ε) (β : MulAu
 
 theorem map_tvSub [Finite K] (hf : 2 ≤ f) (hε : 2 ≤ ε) (β : MulAut (stabE (ε := ε) h)) :
     (tvSub h).map β.toMonoidHom = tvSub h := by
-  rw [← centralizer_inf_ker_eq_tvSub, Subgroup.map_inf _ _ _ β.injective, centralizer_map_mulAut,
+  rw [← centralizer_inf_ker_eq_tvSub, Subgroup.map_inf _ _ _ β.injective, map_centralizer_aut,
     map_ker_zBlockHom h hf hε]
 
 theorem avecPre_top : avecPre h (⊤ : AddSubgroup (Fin ε → K)) = (zBlockHom h).ker := by
@@ -80,7 +82,7 @@ theorem card_fixSpace_map {H : Subgroup (stabE (ε := ε) h)} (hH : ⁅H, H⁆ =
   have h3 : (centralizer (H : Set (stabE (ε := ε) h)) ⊓ (zBlockHom h).ker).map β.toMonoidHom =
       centralizer ((H.map β.toMonoidHom : Subgroup (stabE (ε := ε) h)) :
         Set (stabE (ε := ε) h)) ⊓ (zBlockHom h).ker := by
-    rw [Subgroup.map_inf _ _ _ β.injective, centralizer_map_mulAut, hE]
+    rw [Subgroup.map_inf _ _ _ β.injective, map_centralizer_aut, hE]
   have h4 := card_eq_of_card_avecPre h (S := ⊤ ⊓ fixSpace h (H.map β.toMonoidHom))
     (S' := ⊤ ⊓ fixSpace h H) (by rw [← h1, ← h2, ← h3, Subgroup.card_map_of_injective β.injective])
   simpa only [top_inf_eq] using h4
@@ -98,7 +100,7 @@ theorem card_commSpace_inf_fixSpace_map {H : Subgroup (stabE (ε := ε) h)} (hH 
         centralizer ((H.map β.toMonoidHom : Subgroup (stabE (ε := ε) h)) :
           Set (stabE (ε := ε) h)) ⊓
             (⁅(zBlockHom (ε := ε) h).ker, H.map β.toMonoidHom⁆ ⊔ tvSub h) := by
-    rw [Subgroup.map_inf _ _ _ β.injective, centralizer_map_mulAut,
+    rw [Subgroup.map_inf _ _ _ β.injective, map_centralizer_aut,
       map_commutator_sup_tvSub hE hT]
   apply card_eq_of_card_avecPre h
   rw [← h1, ← h2, ← h3, Subgroup.card_map_of_injective β.injective]
@@ -115,7 +117,7 @@ theorem card_commSpace_inf_fixOne_map (H : Subgroup (stabE (ε := ε) h))
       (⁅(zBlockHom (ε := ε) h).ker, H⁆ ⊔ tvSub h)).map β.toMonoidHom =
         centralizer ({β z} : Set (stabE (ε := ε) h)) ⊓
           (⁅(zBlockHom (ε := ε) h).ker, H.map β.toMonoidHom⁆ ⊔ tvSub h) := by
-    rw [Subgroup.map_inf _ _ _ β.injective, map_centralizer_singleton_mulEquiv β z,
+    rw [Subgroup.map_inf _ _ _ β.injective, map_centralizer_singleton_eq β z,
       map_commutator_sup_tvSub hE hT]
   apply card_eq_of_card_avecPre h
   rw [← h1, ← h2, ← h3, Subgroup.card_map_of_injective β.injective]
@@ -123,13 +125,6 @@ theorem card_commSpace_inf_fixOne_map (H : Subgroup (stabE (ε := ε) h))
 end Map
 
 section Hyps
-
-omit [CharP K 2] in
-theorem finrank_eq_of_card_eq [Finite K] {V V' : Submodule K (Fin ε → K)}
-    (hc : Nat.card V = Nat.card V') : Module.finrank K V = Module.finrank K V' := by
-  rw [Module.natCard_eq_pow_finrank (K := K) (V := ↥V),
-    Module.natCard_eq_pow_finrank (K := K) (V := ↥V')] at hc
-  exact Nat.pow_right_injective Finite.one_lt_card hc
 
 omit [CharP K 2] in
 theorem inf_eq_bot_of_card {V W : Submodule K (Fin ε → K)}

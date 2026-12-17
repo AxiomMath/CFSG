@@ -13,6 +13,7 @@ import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_10_1
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.lemma_3_1
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.XI.theorem_3_6
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.MatrixGroups.Suzuki
+import CFSG.Mathlib.Algebra.Group.Basic
 
 namespace CFSG
 end CFSG
@@ -27,49 +28,9 @@ open scoped LinearAlgebra.Projectivization
 
 universe u v
 
-private theorem lemma_4_isMulCommutative_of_forall_sq_one
-    {A : Type*} [Group A] (hA : ∀ x : A, x ^ 2 = 1) :
-    IsMulCommutative A := by
-  refine IsMulCommutative.mk <| Std.Commutative.mk ?_
-  intro a b
-  have hinv : ∀ x : A, x⁻¹ = x := by
-    intro x
-    have hx : x * x = 1 := by
-      simpa [pow_two] using hA x
-    calc
-      x⁻¹ = x⁻¹ * 1 := by simp
-      _ = x⁻¹ * (x * x) := by rw [hx]
-      _ = x := by simp
-  calc
-    a * b = (a * b)⁻¹ := (hinv (a * b)).symm
-    _ = b⁻¹ * a⁻¹ := by rw [mul_inv_rev]
-    _ = b * a := by rw [hinv b, hinv a]
-
 /-!
 # Peterfalvi, Part II, Chapter I, Section 3, Lemma 4
 -/
-
-private theorem lemma_4_braid_of_order_three_involutions
-    {G : Type*} [Group G] {s t : G}
-    (hs : IsInvolution s) (ht : IsInvolution t)
-    (hst : orderOf (s * t) = 3) :
-    t * s * t = s * t * s := by
-  have ht2 : t * t = 1 := by
-    simpa [pow_two] using ht.sq_eq_one
-  have hs_inv : s⁻¹ = s := hs.inv_eq_self
-  have ht_inv : t⁻¹ = t := ht.inv_eq_self
-  have hpow : (s * t) ^ 3 = 1 := by
-    simpa [hst] using pow_orderOf_eq_one (s * t)
-  have hinv : (s * t)⁻¹ = (s * t) ^ 2 := by
-    calc
-      (s * t)⁻¹ = (s * t)⁻¹ * 1 := by simp
-      _ = (s * t)⁻¹ * ((s * t) ^ 3) := by rw [hpow]
-      _ = (s * t) ^ 2 := by simp [pow_succ, mul_assoc]
-  calc
-    t * s * t = (s * t)⁻¹ * t := by
-      simp [mul_inv_rev, hs_inv, ht_inv, mul_assoc]
-    _ = (s * t) ^ 2 * t := by rw [hinv]
-    _ = s * t * s := by simp [pow_two, ht2, mul_assoc]
 
 private theorem lemma_4_rightConjugate_Q0_mem_of_K
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
@@ -286,23 +247,6 @@ private theorem lemma_4_q0K_mul_union_mem_union
   · exact
       lemma_4_q0K_mul_q0KtQ0_mem_union H D Q K V W Q0 S Q1 t s hsec
         q k q₂ k₂ r₂ hq hk hq₂ hk₂ hr₂
-
-private theorem lemma_4_q0KUnionQ0KtQ0_subset_generated
-    {G : Type*} [Group G] (Q0 K : Subgroup G) (t : G) :
-    q0KUnionQ0KtQ0 Q0 K t ⊆ (psl2GeneratedSubgroup Q0 K t : Set G) := by
-  intro x hx
-  let L : Subgroup G := psl2GeneratedSubgroup Q0 K t
-  have hQ0_le : Q0 ≤ L := by
-    intro q hq
-    exact Subgroup.subset_closure (Or.inl (Or.inl hq))
-  have hK_le : K ≤ L := by
-    intro k hk
-    exact Subgroup.subset_closure (Or.inl (Or.inr hk))
-  have ht_mem : t ∈ L := Subgroup.subset_closure (Or.inr rfl)
-  rcases hx with ⟨q, k, hq, hk, rfl⟩ | ⟨q, k, q', hq, hk, hq', rfl⟩
-  · exact L.mul_mem (hQ0_le hq) (hK_le hk)
-  · simpa [mul_assoc] using
-      L.mul_mem (L.mul_mem (L.mul_mem (hQ0_le hq) (hK_le hk)) ht_mem) (hQ0_le hq')
 
 private theorem lemma_4_t_conjugate_Q0_subset_union_of_braid
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
@@ -606,21 +550,6 @@ private theorem lemma_4_union_inv_mem_union
             rw [ht_sq]
             group
 
-private theorem lemma_4_generator_mem_union
-    {G : Type*} [Group G] (Q0 K : Subgroup G) (t : G) :
-    ∀ x : G,
-      x ∈ ((Q0 : Set G) ∪ (K : Set G) ∪ ({t} : Set G)) →
-        x ∈ q0KUnionQ0KtQ0 Q0 K t := by
-  intro x hx
-  rcases hx with (hxQ0 | hxK) | hxT
-  · left
-    exact ⟨x, 1, hxQ0, K.one_mem, by simp⟩
-  · left
-    exact ⟨1, x, Q0.one_mem, hxK, by simp⟩
-  · right
-    refine ⟨1, 1, 1, Q0.one_mem, K.one_mem, Q0.one_mem, ?_⟩
-    simpa using hxT
-
 private theorem lemma_4_generated_subgroup_le_union_of_braid_obligation
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
     (H D Q K V W Q0 S Q1 : Subgroup G) (t s : G)
@@ -710,7 +639,7 @@ private theorem lemma_4_generated_subgroup_eq_obligation
     (psl2GeneratedSubgroup Q0 K t : Set G) = q0KUnionQ0KtQ0 Q0 K t :=
   lemma_4_generated_subgroup_eq_of_braid
     H D Q K V W Q0 S Q1 t s hsec
-    (lemma_4_braid_of_order_three_involutions
+    (PFchapter2.lemma_4_braid_of_order_three_involutions
       hsec.s_involution
       hsec.section2.hA.A1.involution_t hst)
 
@@ -853,63 +782,6 @@ private theorem lemma_4_D_inf_generated_eq_K
   · intro k hk
     exact ⟨hsec.section2.K_le_D hk, lemma_4_K_le_generated Q0 K t hk⟩
 
-private theorem lemma_4_K_inf_V_eq_bot
-    {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
-    (H D Q K V W Q0 S Q1 : Subgroup G) (t : G)
-    (hsec : (_root_.CFSG.BenderSuzuki.PFchapter1section1.HypothesisA G Ω H D Q t ∧
-  K ≤ D ∧
-    (∀ x : G, x ∈ K ↔ x ∈ D ∧ _root_.CFSG.BenderSuzuki.PFAppendixIII.rightConjugateElem x t = x⁻¹) ∧
-      V = _root_.CFSG.BenderSuzuki.PFchapter1section1.peterfalviV D t ∧
-        W ≤ V ∧
-          W = _root_.CFSG.BenderSuzuki.PFchapter1section1.peterfalviW V (K : Set G) ∧
-            Q0 ≤ Q ∧
-              (∀ x : G, x ∈ Q0 ↔ x = 1 ∨ (x ∈ H ∧ _root_.CFSG.BenderSuzuki.PFAppendixIII.IsInvolution x)) ∧
-                S ≤ Q ∧
-                  Q1 ≤ Q ∧
-                    (∃ P : Sylow 2 Q, S = (P : Subgroup Q).map Q.subtype) ∧
-                      Odd (Nat.card Q1) ∧
-                        Disjoint S Q1 ∧
-                          (∀ s : G, s ∈ S → ∀ q1 : G, q1 ∈ Q1 → s * q1 = q1 * s) ∧
-                            S ⊔ Q1 = Q)) :
-    K ⊓ V = ⊥ := by
-  rw [eq_bot_iff]
-  intro x hx
-  have hxK : x ∈ K := hx.1
-  have hxV : x ∈ V := hx.2
-  have ht_inv : t⁻¹ = t := hsec.hA.A1.involution_t.inv_eq_self
-  have ht_sq : t * t = 1 := by
-    simpa [pow_two] using hsec.hA.A1.involution_t.sq_eq_one
-  have hxInv : t * x * t = x⁻¹ := by
-    have := ((hsec.K_def x).mp hxK).2
-    simpa [rightConjugateElem, ht_inv] using this
-  have hxComm : x * t = t * x := by
-    rw [hsec.V_eq] at hxV
-    exact Subgroup.mem_centralizer_singleton_iff.mp hxV.2
-  have hxFix : t * x * t = x := by
-    rw [← hxComm, mul_assoc, ht_sq, mul_one]
-  have hxSelfInv : x = x⁻¹ := hxFix.symm.trans hxInv
-  have hxSq : x ^ 2 = 1 := by
-    calc
-      x ^ 2 = x * x := by rw [pow_two]
-      _ = x * x⁻¹ := congrArg (fun z : G => x * z) hxSelfInv
-      _ = 1 := mul_inv_cancel x
-  by_contra hxOne
-  let xD : D := ⟨x, hsec.K_le_D hxK⟩
-  have hxDsq : xD ^ 2 = 1 := by
-    apply Subtype.ext
-    exact hxSq
-  have hxDne : xD ≠ 1 := by
-    intro h
-    apply hxOne
-    exact congrArg Subtype.val h
-  have horder : orderOf xD = 2 :=
-    orderOf_eq_prime_iff.mpr ⟨hxDsq, hxDne⟩
-  have htwoDvd : 2 ∣ Nat.card D := by
-    rw [← horder]
-    exact orderOf_dvd_natCard xD
-  exact (Nat.not_even_iff_odd.mpr hsec.hA.A1.D_odd)
-    (even_iff_two_dvd.mpr htwoDvd)
-
 private theorem lemma_4_K_inf_centralizer_Q0_eq_bot
     {G Ω : Type*} [Group G] [Finite G] [MulAction G Ω] [Finite Ω]
     (H D Q K V W Q0 S Q1 : Subgroup G) (t : G)
@@ -947,7 +819,7 @@ private theorem lemma_4_K_inf_centralizer_Q0_eq_bot
             x⁻¹ * (q * x) = x⁻¹ * (x * q) := by rw [hcomm]
             _ = q := by simp))
   have hxBot : x ∈ (⊥ : Subgroup G) := by
-    rw [← lemma_4_K_inf_V_eq_bot H D Q K V W Q0 S Q1 t hsec]
+    rw [← PFchapter2.chapter2_K_inf_V_eq_bot H D Q K V W Q0 S Q1 t hsec]
     exact ⟨hx.1, hsec.W_le_V hxW⟩
   exact hxBot
 
@@ -987,7 +859,7 @@ private theorem lemma_4_generated_lt_top
       H D Q K V W Q0 S Q1 t s hsec hst]
     exact fun x hx => ⟨hVleD hx, hVleL hx⟩
   have hVbot : V ≤ (⊥ : Subgroup G) := by
-    rw [← lemma_4_K_inf_V_eq_bot H D Q K V W Q0 S Q1 t hsec.section2]
+    rw [← PFchapter2.chapter2_K_inf_V_eq_bot H D Q K V W Q0 S Q1 t hsec.section2]
     exact fun x hx => ⟨hVleK hx, hx⟩
   exact hV_ne (le_antisymm hVbot bot_le)
 
@@ -1662,7 +1534,7 @@ private theorem lemma_4_psl2_matrix_group_obligation
       have hmap := congrArg eModel hxsqL
       simpa [xL] using hmap
     let : IsMulCommutative R :=
-      lemma_4_isMulCommutative_of_forall_sq_one hRsq
+      isMulCommutative_of_forall_sq_one hRsq
     let : CommGroup R := IsMulCommutative.instCommGroup
     have hcommbot : commutator R = ⊥ :=
       (commutator_eq_bot_iff_center_eq_top (G := R)).2

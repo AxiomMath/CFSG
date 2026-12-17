@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.G8Complement
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.DihedralGenerators
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -123,7 +125,7 @@ theorem disjoint_sup_of_commute {K M J₁ J₂ : Subgroup G} (hKJ : K ≤ J₁) 
     Disjoint K (M ⊔ J₂) := by
   rw [Subgroup.disjoint_def] at hKM hJ ⊢
   intro x hxK hx
-  obtain ⟨m, hm, y, hy, rfl⟩ := mem_sup_of_commute hcomm hx
+  obtain ⟨m, hm, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hx
   have hyJ₁ : y ∈ J₁ := by
     have := J₁.mul_mem (J₁.inv_mem (hMJ hm)) (hKJ hxK)
     simpa using this
@@ -193,7 +195,7 @@ theorem sumElim {ι₁ ι₂ : Type*} {H₁ : ι₁ → Subgroup G} {H₂ : ι�
       · exact iSupIndep_def.mp h₂.independent j
   · intro t ht hc
     rw [hjoin] at ht hc
-    obtain ⟨x, hx, y, hy, rfl⟩ := mem_sup_of_commute hJ ht
+    obtain ⟨x, hx, y, hy, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hJ ht
     have hx1 : x = 1 := by
       refine h₁.center x hx fun s hs => ?_
       have h1 := hc s (Subgroup.mem_sup_left hs)

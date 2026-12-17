@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3T7F25M4
 public import CFSG.ClassicalInvolution.Asc77.AscT7TZStar
 public import CFSG.ClassicalInvolution.Asc77.AscT7TFix
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -62,7 +63,7 @@ theorem not_normalizes_of_nonfused {t'' g : G} (hg : g * z * g⁻¹ = t'') (hne 
   have hz2 : z * z = 1 := hz.sq
   have hzN : z ∈ Subgroup.normalizer ((conjSub g K : Subgroup G) : Set G) :=
     mem_normalizer_iff_conjSub_eq.mpr hN
-  obtain ⟨Rt, hRtsyl, hRtinv⟩ := T3.exists_sylow_normalized (T7ER.isPGroup_zpowers_of_sq hz2)
+  obtain ⟨Rt, hRtsyl, hRtinv⟩ := T3.exists_sylow_normalized (isPGroup_zpowers_of_mul_self hz2)
     (Subgroup.zpowers_le.mpr hzN)
   have hRtmem : Rt ∈ RSet Ω := mem_RSet_of_isSylow2In hJt hRtsyl
   have hRtq : IsQuatSub Rt := hΩ.isQuatSub_of_mem_RSet hRtmem
@@ -198,7 +199,7 @@ theorem c25_5_proved : C25_5 := by
     apply hRne
     have h1 : conjSub t' R = R := by
       rw [← h]
-      exact T7F2.conjSub_eq_of_centralizes fun r hr => hyp.hzS r (hRS hr)
+      exact Asc77.conjSub_eq_of_forall_commute fun r hr => hyp.hzS r (hRS hr)
     rw [← ht'R, h1]
   have hyp' : Hyp25 Ω K K' W S R R' z t' u₁ u₂ := { hyp with ht := ⟨ht'S, hzt'.symm, g, hg⟩ }
   have hnosq : ∀ b ∈ A ⊓ Subgroup.centralizer ({t'} : Set G), b * b ≠ z := by

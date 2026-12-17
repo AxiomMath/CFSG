@@ -7,6 +7,8 @@ public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporJ4
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporFi24
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporFi24Seven
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporCo1Seven
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -30,7 +32,7 @@ theorem crow_Fi24_three
   have hs : IsSimpleGroup ↥J := CFSG.Sporadic.Fi24.isSimpleGroup_J
   have hpr : ¬ (Nat.card ↥J).Prime := by rw [CFSG.Sporadic.Fi24.card_J]; norm_num
   have hnc : ∃ a c : ↥J, a * c ≠ c * a :=
-    @CFSG.LocalAnalysis.GLTheoremA.S8.HNRows.exists_noncomm_of_simple ↥J _ hfin hs hpr
+    @RankThree.PartTwo.Sec4.Census.Karpilovsky.UniversalCoverMonster.PointSig.exists_noncomm_of_card ↥J _ hfin hs hpr
   have b : ↥J ≃* (TauCeti.CFSGIndex.sporadic .Fi24Prime).Group :=
     CFSG.Sporadic.Fi24.fi24EquivJ.symm.trans (hbr .Fi24Prime).some
   have hC := centShapeRk_J_good (Good := CTypeThree) ctypeThree_of_equiv
@@ -92,7 +94,7 @@ theorem crow_Co1_five (hOut : SporadicOuterLeTwo)
     (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges)
     (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridge) :
     CFSG.LocalAnalysis.GLTheoremA.Chev2Rows.CRow .Co1 5 := by
-  obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := co1_model_five hbr
+  obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := Co1S.co1_model hbr
   refine @CFSG.LocalAnalysis.GLTheoremA.Chev2Rows.crow_of_model .Co1 5 ↥GA _ hfin hs hOut b hnc
     fun x hx => ?_
   exact five_good (Good := fun T _ => CFSG.LocalAnalysis.GLTheoremA.Chev2Rows.CTypeOK 5 T)
@@ -114,13 +116,13 @@ open CFSG.Sporadic.SmallF2 CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.Co1Schreie
 theorem crow_Co1_three (hOut : SporadicOuterLeTwo)
     (hbr : CFSG.HardMathSupport.Timmesfeld.Tables.Census.SporadicBridges)
     (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridge) : CRow .Co1 3 := by
-  obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := co1_model_five hbr
+  obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := Timmesfeld.SporadicBalance.Co1S.co1_model hbr
   have hC := tabCo1_centShapeRk_three_good (Good := CTypeThree) ctypeThree_of_equiv
     (fun T _ e => by
       have hc : Nat.card T = 3265920 := (Nat.card_congr e.toEquiv).trans card_X₀
       have : Finite T := Nat.finite_of_card_ne_zero (by rw [hc]; norm_num)
       exact ctypeOK_of_card_eq hb hc)
-    (ctypeOK_of_card_eq hb card_alt_nine)
+    (ctypeOK_of_card_eq hb card_alt9)
     (fun T _ hc _ => by
       have : Finite T := Nat.finite_of_card_ne_zero (by rw [hc]; norm_num)
       exact ctypeOK_of_card_eq hb hc) (hbr .Suz)
@@ -169,7 +171,7 @@ theorem crow_Fi23_five (hOut : CFSG.HardMathSupport.Timmesfeld.Coordinator.Spora
     (hb : CFSG.HardMathSupport.Solomon.Coordinator.LieOrderBridge) : CRow .Fi23 5 := by
   obtain ⟨hfin, hs, hnc, ⟨b⟩⟩ := fi23_model hbr
   refine @crow_of_model .Fi23 5 J _ hfin hs hOut b hnc fun x hx I hI => ?_
-  obtain ⟨hsI, hnab⟩ := CFSG.LocalAnalysis.GLTheoremA.KDSpor.pSimple_simple_nonab Nat.prime_five hI
+  obtain ⟨hsI, hnab⟩ := LocalAnalysis.GLTheoremA.chev_pSimple_simple_nonabelian Nat.prime_five hI
   have := hsI
   obtain ⟨hd, hle⟩ := card_pSimple_five x hx hI
   intro hC

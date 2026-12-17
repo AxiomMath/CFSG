@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecC10
 public import CFSG.Quasithin.Vol2.Ch10SecC8X
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -67,12 +70,12 @@ theorem mem_fsuM_of_conjugate_le
   have hL0 := SecA.fsuL0_eq_sup h37 h38 hyp ht htn
   obtain ⟨hVM, hR, hdec, -⟩ := h1011 G T L I hyp
   obtain ⟨-, -, hV2L, -⟩ := hdec t ht htn
-  have hLperf : ⁅L, L⁆ = L := commutator_self_of_local hyp.fsu.faithful.1
+  have hLperf : ⁅L, L⁆ = L := SecA.perfect_L hyp.fsu.faithful.1
   have hLtL0 : CFSG.conjugate L t ≤ fsuL0 T L := SecA.conjugate_le_fsuL0 ht
   have hV2V : ⁅fsuVM T L I, CFSG.conjugate L t⁆ ≤ fsuVM T L I :=
     commutator_le_left_of_le_normalizer (hLtL0.trans (SecA.fsuL0_le_normalizer_fsuVM T L I))
   obtain ⟨p, hp, hp2, hpd⟩ :=
-    exists_odd_prime_dvd_card hsimp (nonabelian_of_isQuasisimple hyp.fsu.quasisimple)
+    exists_odd_prime_dvd_card hsimp (HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hyp.fsu.quasisimple)
   have hM : oPrimeResidualOf p (fsuM T L) = fsuL0 T L := h1013 G T L I hyp p hp hp2 hpd
   have hLp : oPrimeResidualOf p L = L := oPrimeResidualOf_eq_self hp hLperf hsimp hpd
   have hLgL0 : CFSG.conjugate L g ≤ fsuL0 T L := by
@@ -89,7 +92,7 @@ theorem mem_fsuM_of_conjugate_le
     le_of_le_fsuL0_of_le_centralizer hLperf hsimp hL0 hn hnt ⟨t, rfl⟩ ⟨g, rfl⟩ hOA (hV2V hx2)
       hLx hxLt hLgL0 hLgx
   have heq : CFSG.conjugate L g = L :=
-    Subgroup.eq_of_le_of_card_ge hLgL (card_conjugate L g).ge
+    Subgroup.eq_of_le_of_card_ge hLgL (GH74.GLS.Stage1.Thm3.Sec8.conjugate_card L g).ge
   exact (h1026 G T L I hyp).2.2 (SecA.conjugate_eq_self_iff.mp heq)
 
 omit [Finite G] in
@@ -97,7 +100,7 @@ theorem conjugate_le_centralizer_of_mem_normalizer {Y : Subgroup G} {g : G}
     (hLY : L ≤ Subgroup.centralizer (Y : Set G)) (hg : g ∈ Subgroup.normalizer (Y : Set G)) :
     CFSG.conjugate L g ≤ Subgroup.centralizer (Y : Set G) := by
   intro z hz
-  rw [SecA.mem_conjugate_iff] at hz
+  rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate] at hz
   rw [Subgroup.mem_centralizer_iff]
   intro y hy
   have hgy : g * y * g⁻¹ ∈ Y := (Subgroup.mem_normalizer_iff.mp hg y).mp hy

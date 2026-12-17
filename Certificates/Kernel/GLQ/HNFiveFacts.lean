@@ -23,13 +23,13 @@ theorem hn5_of {cs1 cs2 : List Char} (e1 : NativeSporadic.HNSeed1 = String.ofLis
     (e2 : NativeSporadic.HNSeed2 = String.ofList cs2)
     (hk : forceB (pay cs1) (fun A => forceB (pay cs2) fun B => checkHN5 hnFiveProg A B) = true) :
     hnFiveCheck = true := by
-  rw [forceB_eq, forceB_eq] at hk
+  rw [CFSG.KC.J3Rec.forceB_eq, CFSG.KC.J3Rec.forceB_eq] at hk
   generalize hpa : pay cs1 = A at hk
   generalize hpb : pay cs2 = B at hk
   unfold checkHN5 at hk
   simp only [Bool.and_eq_true] at hk
   obtain ⟨⟨hvA, hvB⟩, hk⟩ := hk
-  rw [forceB_eq, powN_eq _ _ _ _ (by norm_num), runK_eq] at hk
+  rw [CFSG.KC.J3Rec.forceB_eq, powN_eq _ _ _ _ (by norm_num), runK_eq] at hk
   have hdec : ∀ {cs : List Char} {X : Nat}, pay cs = X →
       (opsP 5 133).decode (String.ofList cs) = unpackL 133 13 1729 X := by
     intro cs X h

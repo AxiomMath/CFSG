@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.AppendixH.H16.SextetN
 public import CFSG.Quasithin.AppendixH.H16.S6Normal
 public import CFSG.Quasithin.AppendixH.H15.Vocab
+import CFSG.Mathlib.RingTheory.Ideal.Defs
 
 public section
 

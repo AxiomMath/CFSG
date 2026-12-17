@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.LThreeEpsThree
 public import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.T29.Parrott.LThreeEpsGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -64,7 +66,7 @@ theorem hasNormalPComplement_of_pair {x v : X} (hrank : CFSG.Open.pRank 3
   ·
     intro g hg q hq
     have hgX : (g : X) ∈ normalizer (Q : Set X) := by
-      refine mem_normalizer_of_conj_mem fun q' hq' => ?_
+      refine mem_normalizer_of_forall fun q' hq' => ?_
       have h1 := (Subgroup.mem_normalizer_iff.1 hg ⟨q', hQC hq'⟩).1
         (Subgroup.mem_subgroupOf.2 hq')
       exact Subgroup.mem_subgroupOf.1 h1
@@ -146,7 +148,7 @@ theorem IsTypeThree.not_forall_conj_mem (hK : PiField π p f K) (hq : ModThree �
       (inv_mem (Subgroup.mem_inf.1 t₀.2).1)
   have hc3 : (Matrix.GeneralLinearGroup.scalar (Fin 3) c) ^ 3 = 1 := by
     have h1 := ((mem_slPi_iff hπ).1 hcL).2
-    rw [det_scalar] at h1
+    rw [det_scalar_val] at h1
     rw [← map_pow]
     have : c ^ 3 = 1 := Units.ext (by rw [Units.val_pow_eq_pow_val, h1, Units.val_one])
     rw [this, map_one]

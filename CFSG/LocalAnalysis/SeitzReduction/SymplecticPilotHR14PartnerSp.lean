@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotClassOrders
 public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotAutU
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -29,7 +30,7 @@ theorem conj_permSp_siegDiag (π : Equiv.Perm (Fin n)) (p : Fin n) (c : K) :
 theorem card_centralizer_siegDiag_eq (p p' : Fin n) (c : K) :
     Nat.card (centralizer ({siegDiag K p c} : Set (StatedSp n K))) =
       Nat.card (centralizer ({siegDiag K p' c} : Set (StatedSp n K))) := by
-  have h := map_centralizer_singleton_mulEquiv (MulAut.conj (permSp K (Equiv.swap p p')))
+  have h := map_centralizer_singleton_eq (MulAut.conj (permSp K (Equiv.swap p p')))
     (siegDiag K p c)
   rw [MulAut.conj_apply, conj_permSp_siegDiag, Equiv.swap_apply_left] at h
   rw [← h]
@@ -100,7 +101,7 @@ theorem card_centralizer_siegDiag_lt (p : Fin n) :
     intro g
     have hg : g ∈ centralizer ({siegDiag K p 1} : Set (StatedSp n K)) := htop ▸ mem_top g
     exact mem_centralizer_singleton_iff.1 hg
-  rw [center_statedSp_eq_bot, mem_bot] at hz
+  rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot, mem_bot] at hz
   exact siegDiag_one_ne_one p hz
 
 end TwoCentral

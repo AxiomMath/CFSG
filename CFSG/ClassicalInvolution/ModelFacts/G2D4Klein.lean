@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Chevalley.CLSOddDiagramFourGroup
 public import CFSG.ClassicalInvolution.Balance.LayerGenerationPairG2
 public import CFSG.ClassicalInvolution.RouteD.NoG2D4Count
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -21,7 +22,7 @@ theorem exists_kleinFour_g2 (hp2 : p ≠ 2) {e : ℕ} (he : 1 ≤ e) :
   have hodd : Odd (Nat.card F) := by
     rw [GaloisField.card p e (by omega)]
     exact (Nat.Prime.odd_of_ne_two Fact.out hp2).pow
-  have hK2 : ringChar F ≠ 2 := ringChar_ne_two_of_odd_nat_card hodd
+  have hK2 : ringChar F ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd
   have hneg : (-1 : Fˣ) ≠ 1 := fun h =>
     Ring.neg_one_ne_one_of_char_ne_two hK2 (by simpa using congrArg Units.val h)
   let i₀ : Fin Tag.G2.rank := ⟨0, by decide⟩
@@ -95,7 +96,7 @@ theorem exists_kleinFour_td4 (hp2 : p ≠ 2) {e : ℕ} (he : 1 ≤ e) :
   have hodd : Odd (Nat.card K0) := by
     rw [GaloisField.card p (3 * e) (by omega)]
     exact (Nat.Prime.odd_of_ne_two Fact.out hp2).pow
-  have hchar : ringChar K0 ≠ 2 := ringChar_ne_two_of_odd_nat_card hodd
+  have hchar : ringChar K0 ≠ 2 := ComponentClassification.Sol76.Sig.GSYard02.ringChar_ne_two_of_odd_card hodd
   set σ := iterateFrobenius K0 p e with hσ
   obtain ⟨A, hAC, hAel, hAcard, -⟩ :=
     odd_diagram_coordinate_fields_fixed_four_group TwistTag.D4 K0 hchar σ

@@ -2,6 +2,7 @@ module
 
 public import CFSG.CGT.T75M23.L2FKlein7
 public import CFSG.CGT.T75JM.L2GModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -95,7 +96,7 @@ theorem mem_normalizer_n7B (hb : bCheck7 = true) (ht : tCheck7 = true) (x : N7) 
       x⁻¹ * n7 (bGen7 p) * x ∈ ({1, bm0, bm1, bm0 * bm1} : Set N7) := by
   have hm := mem_n7B_iff hb ht
   have hs := mem_n7B_set hb ht
-  rw [mem_normalizer_klein7 ((hm _).2 (Or.inr (Or.inl rfl)))
+  rw [mem_normalizer_four ((hm _).2 (Or.inr (Or.inl rfl)))
     ((hm _).2 (Or.inr (Or.inr (Or.inl rfl)))) (fun y hy => (hm y).1 hy)]
   constructor
   · rintro ⟨h1, h2, h3, h4⟩ p

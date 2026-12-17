@@ -18,8 +18,8 @@ open CFSG.HardMathSupport.Foote.ModuleExclusions (fixF mem_fixF SplitDataU field
 open CFSG.HardMathSupport.Malle.Coordinator.SeitzA2Three (liftGL ιU liftGL_diagGL
   liftGL_diagGL_foote
   liftGL_monomGL heisCubeU map_conj_sup_zpowers exists_pow_mul_of_mem_sup)
-open CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner
-  (sc monomGL diagGL mem_of_zpow_mem_of_pow_three card_sup_of_commute_disjoint)
+open CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner (sc monomGL diagGL
+  mem_of_zpow_mem_of_pow_three)
 
 theorem u3Three_cube_normal_form {ℓ f : ℕ} {F : Type} [Field F] (h : UnitaryFieldData ℓ f F)
     (hq2 : 2 < ℓ ^ f) (hq3 : 3 ∣ ℓ ^ f + 1)
@@ -75,7 +75,7 @@ theorem u3Three_cube_normal_form {ℓ f : ℕ} {F : Type} [Field F] (h : Unitary
       intro h hh k hk
       obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hh
       exact ((hfA k hk).symm).zpow_left i
-    have := card_sup_of_commute_disjoint _ _ hcomm hdisj
+    have := card_join_of_commuting_disjoint _ _ hcomm hdisj
     rw [← hB'eq, hB'c, Nat.card_zpowers, hof] at this
     omega
   obtain ⟨h₀, hbar⟩ := exists_fixData h hσ

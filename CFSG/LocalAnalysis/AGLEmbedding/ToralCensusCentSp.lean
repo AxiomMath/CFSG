@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.ToralCensusCentSpBlocks
 public import CFSG.RankThree.Classical.SteinbergBJSymplecticCrossPrimeBlocks
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
 
 public section
 

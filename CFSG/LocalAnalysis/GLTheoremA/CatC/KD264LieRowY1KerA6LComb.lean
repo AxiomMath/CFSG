@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA7CombCount
+import CFSG.Mathlib.Algebra.Field.Defs
+import CFSG.Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
 
 public section
 
@@ -18,48 +20,19 @@ section Facts
 
 variable {ζ : L}
 
-theorem mu3_cases (hζ : IsPrimitiveRoot ζ 3) {u : L} (hu : u ^ 3 = 1) :
-    u = 1 ∨ u = ζ ∨ u = ζ ^ 2 := by
-  obtain ⟨i, hi, rfl⟩ := hζ.eq_pow_of_pow_eq_one hu
-  interval_cases i
-  · exact Or.inl (pow_zero ζ)
-  · exact Or.inr (Or.inl (pow_one ζ))
-  · exact Or.inr (Or.inr rfl)
-
-theorem ne_one_of_prim (hζ : IsPrimitiveRoot ζ 3) : ζ ≠ 1 :=
-  hζ.ne_one (by norm_num)
-
-theorem sq_ne_one_of_prim (hζ : IsPrimitiveRoot ζ 3) : ζ ^ 2 ≠ 1 :=
-  hζ.pow_ne_one_of_pos_of_lt (by norm_num) (by norm_num)
-
-theorem ne_sq_of_prim (hζ : IsPrimitiveRoot ζ 3) : ζ ≠ ζ ^ 2 := by
-  intro h
-  have hz0 : ζ ≠ 0 := hζ.ne_zero (by norm_num)
-  apply ne_one_of_prim hζ
-  have : ζ * (ζ - 1) = 0 := by linear_combination -h
-  rcases mul_eq_zero.mp this with h0 | h0
-  · exact absurd h0 hz0
-  · exact sub_eq_zero.mp h0
-
-theorem one_ne_sq_of_prim (hζ : IsPrimitiveRoot ζ 3) : (1 : L) ≠ ζ ^ 2 :=
-  fun h => sq_ne_one_of_prim hζ h.symm
-
-theorem one_ne_of_prim (hζ : IsPrimitiveRoot ζ 3) : (1 : L) ≠ ζ :=
-  fun h => ne_one_of_prim hζ h.symm
-
 theorem sg_zeta (hζ : IsPrimitiveRoot ζ 3) : sg6 ζ ζ = 1 := by
   unfold sg6
-  rw [ite_eq_left rfl, ite_eq_right (ne_sq_of_prim hζ)]
+  rw [ite_eq_left rfl, ite_eq_right (KA7.ne_sq_of_prim hζ)]
   norm_num
 
 theorem sg_zeta_sq (hζ : IsPrimitiveRoot ζ 3) : sg6 ζ (ζ ^ 2) = -1 := by
   unfold sg6
-  rw [ite_eq_right (ne_sq_of_prim hζ).symm, ite_eq_left rfl]
+  rw [ite_eq_right (KA7.ne_sq_of_prim hζ).symm, ite_eq_left rfl]
   norm_num
 
 theorem sg_one (hζ : IsPrimitiveRoot ζ 3) : sg6 ζ 1 = 0 := by
   unfold sg6
-  rw [ite_eq_right (one_ne_of_prim hζ), ite_eq_right (one_ne_sq_of_prim hζ)]
+  rw [ite_eq_right (KA7.one_ne_of_prim hζ), ite_eq_right (KA7.one_ne_sq_of_prim hζ)]
   norm_num
 
 theorem sg_triple (hζ : IsPrimitiveRoot ζ 3) {v : L} (hv : v ^ 3 = 1) :
@@ -81,57 +54,11 @@ theorem sg_triple (hζ : IsPrimitiveRoot ζ 3) {v : L} (hv : v ^ 3 = 1) :
   · rw [one_mul, hz6, hz4, sg_zeta_sq hζ, sg_one hζ, sg_zeta hζ]
     norm_num
 
-omit [Fintype P] in
-theorem char_one {c : P → L} (hcmul : ∀ x y, c (x * y) = c x * c y)
-    (hcpow : ∀ x, c x ^ 3 = 1) : c 1 = 1 := by
-  have h1 : c 1 = c 1 * c 1 := by rw [← hcmul, mul_one]
-  have hne : c 1 ^ 3 = 1 := hcpow 1
-  have hne0 : c 1 ≠ 0 := by
-    intro h0
-    rw [h0] at hne
-    norm_num at hne
-  have : c 1 * (c 1 - 1) = 0 := by linear_combination -h1
-  rcases mul_eq_zero.mp this with h0 | h0
-  · exact absurd h0 hne0
-  · exact sub_eq_zero.mp h0
-
 end Facts
 
 section Triv
 
 variable {ζ : L}
-
-omit [Fintype P] in
-theorem triv_pow (hζ : IsPrimitiveRoot ζ 3) {c d : P → L}
-    (hcmul : ∀ x y, c (x * y) = c x * c y) (hcpow : ∀ x, c x ^ 3 = 1)
-    (hdmul : ∀ x y, d (x * y) = d x * d y)
-    {y : P} (hy : c y = ζ) (htriv : ∀ x, c x = 1 → d x = 1) (x : P) :
-    ∃ j : ℕ, j < 3 ∧ c x = ζ ^ j ∧ d x = d y ^ j := by
-  have hc1 : c 1 = 1 := char_one hcmul hcpow
-  have hcinv : c y⁻¹ * ζ = 1 := by
-    rw [← hy, ← hcmul, inv_mul_cancel, hc1]
-  have hz3 : ζ ^ 3 = 1 := hζ.pow_eq_one
-  rcases mu3_cases hζ (hcpow x) with h | h | h
-  ·
-    exact ⟨0, by norm_num, by rw [h]; simp, by rw [pow_zero, htriv x h]⟩
-  ·
-    refine ⟨1, by norm_num, by rw [h, pow_one], ?_⟩
-    have hh : c (y⁻¹ * x) = 1 := by rw [hcmul, h]; exact hcinv
-    have hdh : d (y⁻¹ * x) = 1 := htriv _ hh
-    calc d x = d (y * (y⁻¹ * x)) := by rw [mul_inv_cancel_left]
-      _ = d y * d (y⁻¹ * x) := hdmul _ _
-      _ = d y ^ 1 := by rw [hdh, mul_one, pow_one]
-  ·
-    refine ⟨2, by norm_num, by rw [h], ?_⟩
-    have hcyy : c (y * y) = ζ ^ 2 := by rw [hcmul, hy]; ring
-    have hcinv2 : c (y * y)⁻¹ * ζ ^ 2 = 1 := by
-      rw [← hcyy, ← hcmul, inv_mul_cancel, hc1]
-    have hh : c ((y * y)⁻¹ * x) = 1 := by
-      rw [hcmul, h]; exact hcinv2
-    have hdh : d ((y * y)⁻¹ * x) = 1 := htriv _ hh
-    calc d x = d ((y * y) * ((y * y)⁻¹ * x)) := by rw [mul_inv_cancel_left]
-      _ = d (y * y) * d ((y * y)⁻¹ * x) := hdmul _ _
-      _ = d y ^ 2 := by rw [hdh, mul_one, hdmul, sq]
 
 end Triv
 
@@ -207,7 +134,7 @@ theorem mult_inv_eq6 (hζ : IsPrimitiveRoot ζ 3) {d : Fin 6 → P → L}
     (hcnt : ∃ x, c x ≠ 1) :
     (univ.filter fun i => d i = c).card =
       (univ.filter fun i => d i = fun x => c x ^ 2).card := by
-  have hc1 : c 1 = 1 := char_one hcmul hcpow
+  have hc1 : c 1 = 1 := KA7.char_one hcmul hcpow
   obtain ⟨x0, hx0⟩ := hcnt
   obtain ⟨y, hy⟩ : ∃ y, c y = ζ := by
     rcases mu3_cases hζ (hcpow x0) with h | h | h
@@ -280,7 +207,7 @@ theorem mult_inv_eq6 (hζ : IsPrimitiveRoot ζ 3) {d : Fin 6 → P → L}
         have h1 : d i y = c y := congrFun hA y
         have h2' : d i y = c y ^ 2 := congrFun hB y
         rw [h1, hy] at h2'
-        exact ne_sq_of_prim hζ h2'
+        exact KA7.ne_sq_of_prim hζ h2'
       rw [ite_eq_left htriv, ite_eq_left hA, ite_eq_right hB, hA, hy, sg_zeta hζ]
       norm_num
     · by_cases hB : d i = fun x => c x ^ 2
@@ -300,12 +227,12 @@ theorem mult_inv_eq6 (hζ : IsPrimitiveRoot ζ 3) {d : Fin 6 → P → L}
           · exfalso
             apply hA
             funext x
-            obtain ⟨j, _, hcx, hdx⟩ := triv_pow hζ hcmul hcpow (fun x y => hdmul i x y) hy htriv x
+            obtain ⟨j, _, hcx, hdx⟩ := KA7.triv_pow hζ hcmul hcpow (fun x y => hdmul i x y) hy htriv x
             rw [hdx, h4, hcx]
           · exfalso
             apply hB
             funext x
-            obtain ⟨j, _, hcx, hdx⟩ := triv_pow hζ hcmul hcpow (fun x y => hdmul i x y) hy htriv x
+            obtain ⟨j, _, hcx, hdx⟩ := KA7.triv_pow hζ hcmul hcpow (fun x y => hdmul i x y) hy htriv x
             rw [hdx, h4, hcx]
             ring
         · rw [ite_eq_right htriv]
@@ -329,11 +256,6 @@ theorem exists_ne_one_of_ne_fun {u : P → L} (h : u ≠ fun _ => 1) : ∃ x, u 
   push Not at h'
   exact h (funext h')
 
-theorem sq_ne_one_of {u : L} (hu3 : u ^ 3 = 1) (hu : u ≠ 1) : u ^ 2 ≠ 1 := by
-  intro h
-  apply hu
-  linear_combination (-u) * hu3 + (u ^ 2 + 1) * h
-
 omit [Group P] [Fintype P] in
 theorem sq_ne_left {u v : P → L} (hu : ∀ x, u x ^ 3 = 1) (h : u ≠ fun x => v x ^ 2) :
     (fun x => u x ^ 2) ≠ v := by
@@ -342,7 +264,7 @@ theorem sq_ne_left {u v : P → L} (hu : ∀ x, u x ^ 3 = 1) (h : u ≠ fun x =>
   funext x
   have h1 := congrFun e x
   rw [← h1]
-  exact (KA7.sq_sq_eq (hu x)).symm
+  exact (pow_two_pow_two_of_pow_three (hu x)).symm
 
 omit [Group P] [Fintype P] in
 theorem ne_sq_of {b c : P → L} (hc : ∀ x, c x ^ 3 = 1) (h : c ≠ fun x => b x ^ 2) :
@@ -351,7 +273,7 @@ theorem ne_sq_of {b c : P → L} (hc : ∀ x, c x ^ 3 = 1) (h : c ≠ fun x => b
   apply h
   funext x
   have h1 := congrFun e x
-  rw [h1, KA7.sq_sq_eq (hc x)]
+  rw [h1, pow_two_pow_two_of_pow_three (hc x)]
 
 theorem exists_three (hζ : IsPrimitiveRoot ζ 3) {d : Fin 6 → P → L}
     (hdmul : ∀ i x y, d i (x * y) = d i x * d i y) (hdpow : ∀ i x, d i x ^ 3 = 1)

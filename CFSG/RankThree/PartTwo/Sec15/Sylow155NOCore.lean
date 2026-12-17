@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec15.Sylow155KA6
 import CFSG.RankThree.PartTwo.Sec14.Item148PtResProofA6A6Cent
 import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_21GenA6
 public import Certificates.Data.ExceptionalSL3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -15,48 +17,16 @@ section Abstract
 
 variable {G : Type*} [Group G]
 
-private theorem mem_normalizer_of_forall_mem [Finite G] {A : Subgroup G} {g : G}
-    (hg : ∀ a ∈ A, g * a * g⁻¹ ∈ A) : g ∈ Subgroup.normalizer (A : Set G) :=
-  Subgroup.mem_normalizer_iff.2 fun x =>
-    (Sylow155KA6.apply_mem_iff_of_finite (MulAut.conj g) hg x).symm
-
 private theorem le_normalizer_of_commute [Finite G] {A B : Subgroup G}
     (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) : A ≤ Subgroup.normalizer (B : Set G) := fun a ha =>
-  mem_normalizer_of_forall_mem fun b hb => by
+  Quasithin.A4.mem_normalizer_of_conj_mem fun b hb => by
     rw [h a ha b hb, mul_inv_cancel_right]
     exact hb
-
-private theorem card_sup_mul_card_inf [Finite G] {H K : Subgroup G}
-    (hHK : H ≤ Subgroup.normalizer (K : Set G)) :
-    Nat.card ↥(H ⊔ K) * Nat.card ↥(H ⊓ K) = Nat.card H * Nat.card K := by
-  have h1 := Subgroup.normal_subgroupOf_of_le_normalizer hHK
-  have h2 := Subgroup.normal_subgroupOf_sup_of_le_normalizer hHK
-  let e := QuotientGroup.quotientInfEquivProdNormalizerQuotient H K hHK
-  have hq : Nat.card (↥(H ⊔ K) ⧸ K.subgroupOf (H ⊔ K)) = Nat.card (↥H ⧸ K.subgroupOf H) :=
-    (Nat.card_congr e.toEquiv).symm
-  have hs : Nat.card (K.subgroupOf (H ⊔ K)) = Nat.card K :=
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe (show K ≤ H ⊔ K from le_sup_right)).toEquiv
-  have hs' : Nat.card (K.subgroupOf H) = Nat.card ↥(H ⊓ K) := by
-    rw [← Subgroup.inf_subgroupOf_left K H]
-    exact Nat.card_congr (Subgroup.subgroupOfEquivOfLe inf_le_left).toEquiv
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (K.subgroupOf (H ⊔ K)), hs, hq,
-    Subgroup.card_eq_card_quotient_mul_card_subgroup (K.subgroupOf H), hs']
-  ring
-
-private theorem exists_mul_of_mem_sup [Finite G] {A B : Subgroup G}
-    (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {y : G} (hy : y ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, y = a * b := by
-  have hB : B ≤ Subgroup.normalizer (A : Set G) :=
-    le_normalizer_of_commute fun b hb a ha => (h a ha b hb).symm
-  have hy' : y ∈ ((A ⊔ B : Subgroup G) : Set G) := hy
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left A B hB] at hy'
-  obtain ⟨a, ha, b, hb, rfl⟩ := hy'
-  exact ⟨a, ha, b, hb, rfl⟩
 
 private theorem conj_mem_left [Finite G] {A B : Subgroup G}
     (h : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {y : G} (hy : y ∈ A ⊔ B) {a : G} (ha : a ∈ A) :
     y * a * y⁻¹ ∈ A := by
-  obtain ⟨a', ha', b', hb', rfl⟩ := exists_mul_of_mem_sup h hy
+  obtain ⟨a', ha', b', hb', rfl⟩ := ComponentClassification.HarrisLit.L415.mem_sup_of_commute h hy
   have h1 : b' * a = a * b' := (h a ha b' hb').symm
   have h2 : a' * b' * a * (a' * b')⁻¹ = a' * a * a'⁻¹ := by
     calc a' * b' * a * (a' * b')⁻¹ = a' * (b' * a) * b'⁻¹ * a'⁻¹ := by group
@@ -76,15 +46,9 @@ section Gamma
 
 variable {Γ : Type*} [Group Γ]
 
-private theorem card_subgroupOf_eq (A T : Subgroup Γ) :
-    Nat.card (A.subgroupOf T) = Nat.card ↥(A ⊓ T) := by
-  have h := Subgroup.card_subtype T (A.subgroupOf T)
-  rw [Subgroup.subgroupOf_map_subtype] at h
-  exact h.symm
-
 private theorem card_ker_inf_mul_card_map {Q : Type*} [Group Q] (π : Γ →* Q) (T : Subgroup Γ) :
     Nat.card ↥(π.ker ⊓ T) * Nat.card (T.map π) = Nat.card T := by
-  rw [← card_subgroupOf_eq, ← Subgroup.relIndex_ker]
+  rw [← Monster.B.TwoA.Fischer.natCard_subgroupOf, ← Subgroup.relIndex_ker]
   exact Subgroup.card_mul_index _
 
 private theorem card_eq_sixty_mul {T K : Subgroup Γ} (hKT : K ≤ T)
@@ -267,7 +231,7 @@ private theorem inf_le_or {J₁ J₂ S N : Subgroup Q} (hJ : ⁅J₁, J₂⁆ = 
     Sec14.Item148PtRes.commute_of_commutator_eq_bot hJ ha hb
   have hZc : ∀ z ∈ J₁ ⊓ J₂, ∀ y ∈ J₁ ⊔ J₂, y * z * y⁻¹ = z := by
     intro z hz y hy
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hcomm hy
+    obtain ⟨a, ha, b, hb, rfl⟩ := ComponentClassification.HarrisLit.L415.mem_sup_of_commute hcomm hy
     have h1 : z * b = b * z := hcomm z hz.1 b hb
     have h2 : a * z = z * a := hcomm a ha z hz.2
     calc a * b * z * (a * b)⁻¹ = a * (b * z) * b⁻¹ * a⁻¹ := by group
@@ -275,7 +239,7 @@ private theorem inf_le_or {J₁ J₂ S N : Subgroup Q} (hJ : ⁅J₁, J₂⁆ = 
       _ = a * z * a⁻¹ := by group
       _ = z := by rw [h2]; group
   have hNnorm : ∀ A : Subgroup Q, A ≤ S → A ≤ Subgroup.normalizer (N : Set Q) :=
-    fun A hA a ha => mem_normalizer_of_forall_mem fun n hn => hNn a (hA ha) n hn
+    fun A hA a ha => Quasithin.A4.mem_normalizer_of_conj_mem fun n hn => hNn a (hA ha) n hn
   have hNpos : 0 < Nat.card N := Nat.card_pos
   have hSZ : S ⊓ (J₁ ⊓ J₂) = ⊥ := by
     set L := S ⊓ (J₁ ⊓ J₂) with hL
@@ -290,7 +254,7 @@ private theorem inf_le_or {J₁ J₂ S N : Subgroup Q} (hJ : ⁅J₁, J₂⁆ = 
       · exact Subgroup.eq_bot_of_card_eq _ h
       · exact absurd (h ▸ hL1) hN3
     · exfalso
-      have h1 := card_sup_mul_card_inf (hNnorm L hLS)
+      have h1 := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf (hNnorm L hLS)
       rw [hLN] at h1
       have h2 : Nat.card L ≤ 3 := Nat.le_of_dvd (by norm_num) hL3
       have h3' : 0 < Nat.card ↥(L ⊓ N) := Nat.card_pos
@@ -309,7 +273,7 @@ private theorem inf_le_or {J₁ J₂ S N : Subgroup Q} (hJ : ⁅J₁, J₂⁆ = 
   have hdiv : ∀ A : Subgroup Q, A ≤ S → A ⊔ N = S → ∀ a : ℕ, 3 ^ a ∣ Nat.card S →
       3 ^ a ∣ Nat.card A := by
     intro A hAS hAN a ha
-    have h1 := card_sup_mul_card_inf (hNnorm A hAS)
+    have h1 := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf (hNnorm A hAS)
     rw [hAN] at h1
     have h2 : 3 ^ a ∣ Nat.card A * Nat.card N := h1 ▸ ha.mul_right _
     have hcop : Nat.Coprime (3 ^ a) (Nat.card N) :=
@@ -320,7 +284,7 @@ private theorem inf_le_or {J₁ J₂ S N : Subgroup Q} (hJ : ⁅J₁, J₂⁆ = 
     exact ⟨hx.1.1, hx.1.2, hx.2.2⟩
   have hA1norm : S ⊓ J₁ ≤ Subgroup.normalizer ((S ⊓ J₂ : Subgroup Q) : Set Q) :=
     le_normalizer_of_commute fun a ha b hb => hcomm a ha.2 b hb.2
-  have hprod := card_sup_mul_card_inf hA1norm
+  have hprod := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hA1norm
   rw [hA12, Subgroup.card_bot, mul_one] at hprod
   have hsup : Nat.card ↥((S ⊓ J₁) ⊔ (S ⊓ J₂)) ∣ Nat.card S :=
     Subgroup.card_dvd_of_le (sup_le inf_le_left inf_le_left)
@@ -359,12 +323,12 @@ private theorem core_of_left {J₁ J₂ S N : Subgroup Q}
   set P : Subgroup Q := (S ⊔ J₂) ⊓ J₁ with hP
   have hPJ₁ : P ≤ J₁ := inf_le_right
   have hS₂ : S ≤ Subgroup.normalizer (J₂ : Set Q) := fun s hs =>
-    mem_normalizer_of_forall_mem fun b hb => conj_mem_right hcomm (hSY hs) hb
+    Quasithin.A4.mem_normalizer_of_conj_mem fun b hb => conj_mem_right hcomm (hSY hs) hb
   have hP₂ : P ≤ Subgroup.normalizer (J₂ : Set Q) :=
     le_normalizer_of_commute fun a ha b hb => hcomm a (hPJ₁ ha) b hb
   have hPsup : P ⊔ J₂ = S ⊔ J₂ := by
     refine le_antisymm (sup_le inf_le_left le_sup_right) (sup_le (fun s hs => ?_) le_sup_right)
-    obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup hcomm (hSY hs)
+    obtain ⟨a, ha, b, hb, rfl⟩ := ComponentClassification.HarrisLit.L415.mem_sup_of_commute hcomm (hSY hs)
     have haP : a ∈ P := by
       refine ⟨?_, ha⟩
       have h1 : a * b * b⁻¹ ∈ S ⊔ J₂ :=
@@ -374,8 +338,8 @@ private theorem core_of_left {J₁ J₂ S N : Subgroup Q}
   have hPinf : P ⊓ J₂ = J₁ ⊓ J₂ :=
     le_antisymm (fun x hx => ⟨hPJ₁ hx.1, hx.2⟩)
       (fun x hx => ⟨⟨Subgroup.mem_sup_right hx.2, hx.1⟩, hx.2⟩)
-  have hf1 := card_sup_mul_card_inf hP₂
-  have hf2 := card_sup_mul_card_inf hS₂
+  have hf1 := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hP₂
+  have hf2 := EvenSmallLie.UnitarySix.YamadaEnd.card_sup_mul_card_inf hS₂
   rw [hPsup, hPinf, h3] at hf1
   have hPS : Nat.card P * Nat.card ↥(S ⊓ J₂) = 3 * Nat.card S := by
     apply Nat.eq_of_mul_eq_mul_right hJ₂pos
@@ -447,7 +411,7 @@ private theorem core_of_left {J₁ J₂ S N : Subgroup Q}
   rw [Subgroup.coe_mul_of_left_le_normalizer_right S J₂ hS₂] at hpSJ
   obtain ⟨s, hs, j, hj, hsj⟩ := hpSJ
   refine ⟨s, hs, fun x hx => ?_⟩
-  obtain ⟨j₁, hj₁, j₂, hj₂, rfl⟩ := exists_mul_of_mem_sup hcomm (hSY hx)
+  obtain ⟨j₁, hj₁, j₂, hj₂, rfl⟩ := ComponentClassification.HarrisLit.L415.mem_sup_of_commute hcomm (hSY hx)
   have hj₁P : j₁ ∈ P := by
     refine ⟨?_, hj₁⟩
     have h1 : j₁ * j₂ * j₂⁻¹ ∈ S ⊔ J₂ :=

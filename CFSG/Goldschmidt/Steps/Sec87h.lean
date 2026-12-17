@@ -9,6 +9,10 @@ import CFSG.Goldschmidt.Steps.Sec87f
 import CFSG.Goldschmidt.Steps.Sec87g
 public import CFSG.Assembly.LowTwoRankDefs
 public import CFSG.Goldschmidt.BasicG
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
 
 public section
 
@@ -33,10 +37,10 @@ theorem isMulCommutative_commutator (hset : GoldSetting G S A) (h4 : Nat.card A 
   by_contra hnab
   obtain ⟨hexp, hZA, hcard⟩ := higman_data hset h4 hAD hC2 hnab
   set D := ⁅(S : Subgroup G), (S : Subgroup G)⁆ with hD
-  have hDS : D ≤ S := commutator_self_le _
+  have hDS : D ≤ S := sd_commutator_self_le _
   have hDp : IsPGroup 2 D := S.isPGroup.to_le hDS
   set C := Subgroup.centralizer (P : Set G) with hC
-  have hb2 : b * b = 1 := mul_self_eq_one hset.elem hb
+  have hb2 : b * b = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hset.elem hb
   have hbi : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb2
   have haC : a ∈ C := by
     rcases hC3 a (hAD ha) (by rw [hset.elem.2 a ha]; exact C.one_mem) with h | h
@@ -45,12 +49,12 @@ theorem isMulCommutative_commutator (hset : GoldSetting G S A) (h4 : Nat.card A 
       have hba2 : (b * a) ^ 2 = 1 := hset.elem.2 _ (A.mul_mem hb ha)
       rcases huniq (b * a) ⟨hset.le (A.mul_mem hb ha), h⟩ hba2 with h1 | h1
       · exact hba (by rw [← mul_inv_eq_one, inv_eq_of_mul_eq_one_right
-          (mul_self_eq_one hset.elem ha)]; exact h1)
+          (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hset.elem ha)]; exact h1)
       · exact hb1 (by simpa using h1)
   set K₁ := D ⊓ C with hK₁
   have hK₁D : K₁ ≤ D := inf_le_left
   have hDK₁ : D ≤ Subgroup.normalizer (K₁ : Set G) := fun y hy =>
-    mem_normalizer_inf (Subgroup.le_normalizer hy) (normalizer_le_normalizer_centralizer P
+    mem_normalizer_inf_of_mem (Subgroup.le_normalizer hy) (normalizer_le_centralizer_normalizer P
       (hSP (hDS hy)))
   have hK₁inv : ∀ k ∈ K₁, k ^ 2 = 1 → k = 1 ∨ k = a := fun k hk hk2 =>
     huniq k ⟨hDS hk.1, hk.2⟩ hk2
@@ -107,7 +111,7 @@ theorem isMulCommutative_commutator (hset : GoldSetting G S A) (h4 : Nat.card A 
   have hxA : x⁻¹ ∈ Subgroup.normalizer (A : Set G) :=
     Subgroup.inv_mem _ (normalizer_le_normalizer hset hxS)
   have hxC : x⁻¹ ∉ Subgroup.centralizer (A : Set G) := fun h => hxa (by
-    have := conj_eq_of_mem_centralizer h ha
+    have := pg1_cen_le h ha
     simpa using this)
   have hσ := (conj_conj_eq_mul hset h4 hxA hxC ha ha1).2
   simp only [inv_inv] at hσ
@@ -131,7 +135,7 @@ theorem isMulCommutative_commutator (hset : GoldSetting G S A) (h4 : Nat.card A 
   have h12 : K₁ ⊓ K₂ = ⊥ := inf_eq_bot_of_involutions (hDp.to_le hK₁D) hK₁inv (hinvK x)
     (Ne.symm hxa)
   have h13 : K₁ ⊓ K₃ = ⊥ := inf_eq_bot_of_involutions (hDp.to_le hK₁D) hK₁inv (hinvK (x * x))
-    (by rw [hx2]; intro h; exact conj_ne_one (n := x⁻¹) ha1 (by simpa using
+    (by rw [hx2]; intro h; exact LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one (x := x⁻¹) ha1 (by simpa using
       (mul_eq_left.mp h.symm)))
   have h23 : K₂ ⊓ K₃ = ⊥ := inf_eq_bot_of_involutions hK₂p (hinvK x) (hinvK (x * x))
     (by rw [hx2]; intro h; exact ha1 (by simpa using (mul_eq_right.mp h.symm)))
@@ -188,7 +192,7 @@ theorem isMulCommutative_commutator (hset : GoldSetting G S A) (h4 : Nat.card A 
         _ = v * u := by rw [inv_eq_of_mul_eq_one_right hu, inv_eq_of_mul_eq_one_right hv]
     have hg2A : g ^ 2 ∈ A := hC2 _ (D.pow_mem hgD 2) (by rw [← pow_mul]; exact hexp g hgD)
     obtain ⟨h, hhD, hh2⟩ : ∃ h ∈ D, h ^ 2 = a := by
-      rcases mem_four hset.elem h4 ha hxaA hg2A ha1 (by simpa using conj_ne_one (n := x⁻¹) ha1)
+      rcases LocalAnalysis.WeakClosure81.Asch1413.a1413SpEndLift_mem_four hset.elem h4 ha hxaA hg2A ha1 (by simpa using LocalAnalysis.UniquenessCase.UC22.uc22p22qc_conj_ne_one (x := x⁻¹) ha1)
         (Ne.symm hxa) with h | h | h | h
       · exact absurd h hg2
       · exact ⟨g, hgD, h⟩

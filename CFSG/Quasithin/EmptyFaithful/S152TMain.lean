@@ -14,8 +14,6 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.L34Size
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Lemma37
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.FamilyBasic
 public import CFSG.Milestones.CL_LIT_SQTK_simple_list
-public import CFSG.Permutation.AlternatingAutomorphism
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.Quasithin.Background.B5FinOut
 public import CFSG.Quasithin.Background.FFC5Case1
 public import CFSG.Quasithin.Background.FFC5Main
@@ -24,8 +22,10 @@ public import CFSG.Quasithin.EmptyFaithful.R3c6Exc
 public import CFSG.Quasithin.EmptyFaithful.S153D25
 public import CFSG.Quasithin.EmptyFaithful.S153D43
 public import CFSG.Sporadic.Schreier.TitsOther
-public import CFSG.Walter.J1
-public import Certificates.Certificate8026Base
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphAction
+public import CFSG.Permutation.AlternatingAutomorphism.JohnsonGraphIso
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCycle
+public import CFSG.Permutation.AlternatingAutomorphism.ThreeCyclesPreserved
 
 public section
 

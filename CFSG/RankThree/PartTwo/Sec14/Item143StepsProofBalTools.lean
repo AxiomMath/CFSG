@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec15.Item1423ProofTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -167,7 +168,7 @@ theorem thetaRho_commutator_mem_inner {M A J : Subgroup G} (hM3 : ¬ 3 ∣ Nat.c
       ext z
       simp [MulAut.conj_apply, mul_assoc]
     rw [hcomp, ← Subgroup.map_map, ← Subgroup.map_map, h1,
-      Proof1423.map_conj_map_conj_inv]
+      map_conj_cancel]
   have hvN : α⁻¹ ∈ Subgroup.normalizer (J : Set G) := inv_mem (hAJ J hJ hα)
   have hgN : ⁅y, α⁆ ∈ Subgroup.normalizer (J : Set G) := by
     rw [commutatorElement_def]

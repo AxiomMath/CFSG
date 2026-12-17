@@ -12,6 +12,9 @@ public import CFSG.Quasithin.Background.F918F1
 public import CFSG.Quasithin.Background.B15P4Res
 public import CFSG.Quasithin.EmptyFaithful.T1515dC
 public import CFSG.Quasithin.Background.G64ExtSq
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -206,13 +209,6 @@ end Reduction
 section Coords
 
 variable {W : Type} [CommGroup W] {X : Subgroup (MulAut W)} {J Z : Subgroup W} {n : ℕ}
-
-theorem eq_one_of_mulVec_eq {d : ℕ} {g : Matrix (Fin d) (Fin d) (ZMod 2)}
-    (h : ∀ x, g *ᵥ x = x) : g = 1 := by
-  ext i j
-  have := congrFun (h (Pi.single j 1)) i
-  rw [Matrix.mulVec_single_one] at this
-  simpa [Matrix.one_apply, Pi.single_apply, eq_comm] using this
 
 theorem natCoords {π : ↥(StatedSL n (ZMod 2)) →* ↥X}
     (h : (FFModel.nat (StatedSL n (ZMod 2))).RealizesVia X J ⊥ π) :
@@ -419,26 +415,6 @@ open CFSG.QuasithinUnique
 
 variable {G : Type} [Group G]
 
-theorem commutator_le_of_le_normalizer {U K : Subgroup G}
-    (hKU : K ≤ Subgroup.normalizer (U : Set G)) : ⁅U, K⁆ ≤ U := by
-  rw [Subgroup.commutator_le]
-  intro u hu k hk
-  rw [commutatorElement_def]
-  have h1 : k * u⁻¹ * k⁻¹ ∈ U := (Subgroup.mem_normalizer_iff.1 (hKU hk) u⁻¹).1 (U.inv_mem hu)
-  have e : u * k * u⁻¹ * k⁻¹ = u * (k * u⁻¹ * k⁻¹) := by group
-  rw [e]
-  exact U.mul_mem hu h1
-
-theorem le_normalizer_of_commutator_eq {V P₀ : Subgroup G} (hVcomm : ⁅V, P₀⁆ = V) :
-    P₀ ≤ Subgroup.normalizer (V : Set G) := by
-  intro x hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro v
-  refine ⟨fun hv => conj_mem_of_commutator_eq hVcomm hx hv, fun hv => ?_⟩
-  have h1 := conj_mem_of_commutator_eq hVcomm (P₀.inv_mem hx) hv
-  have e : x⁻¹ * (x * v * x⁻¹) * x⁻¹⁻¹ = v := by group
-  rwa [e] at h1
-
 variable {U V P₀ : Subgroup G} (hVU : V ≤ U) (hP₀V : P₀ ≤ Subgroup.normalizer (V : Set G))
   {n m : ℕ} (ρ : SpecialLinearGroup (Fin n) (ZMod 2) →* MulAut ↥U)
   (θ : ↥P₀ →* SpecialLinearGroup (Fin n) (ZMod 2))
@@ -568,7 +544,7 @@ theorem case_ext5
   have hπ' := B69.realizesVia_conj_of_isActionModel (FFModel.extSq_isActionModel (ZMod 2) 5) hπ
     (specialLinearGroupEquivStatedSL 5 (ZMod 2) g)
   obtain ⟨Φ, hΦalt, hΦinj, -, hΦ⟩ := ext5Coords hπ'
-  have hP₀V := le_normalizer_of_commutator_eq hVcomm
+  have hP₀V := le_normalizer_of_commutator_eq1521 hVcomm
   obtain ⟨hm3, -, hprop, hA, hVA, hgen, hcross, hne⟩ := ctx
   rcases (by omega : a = 0 ∨ a = 1 ∨ a = 2) with rfl | rfl | rfl
   · rcases hm with rfl | rfl
@@ -615,7 +591,7 @@ theorem case_ext4 {Z : Subgroup ↥U}
   have hπ' := B69.realizesVia_conj_of_isActionModel (FFModel.extSq_isActionModel (ZMod 2) 4) hπ
     (specialLinearGroupEquivStatedSL 4 (ZMod 2) g)
   obtain ⟨q, hqs, hqk, hinv, hqe⟩ := ext4Coords hπ'
-  have hP₀V := le_normalizer_of_commutator_eq hVcomm
+  have hP₀V := le_normalizer_of_commutator_eq1521 hVcomm
   obtain ⟨hm3, -, hprop, hA, hVA, hgen, hcross, hne⟩ := ctx
   obtain rfl : m = 3 := by omega
   have hZpos : 0 < Nat.card Z := Nat.card_pos
@@ -676,7 +652,7 @@ theorem case_natDual {n : ℕ}
     (specialLinearGroupEquivStatedSL n (ZMod 2) g)
   obtain ⟨β₁, hβ₁i, -, hinv₁, hβ₁e, -⟩ := natCoords h₁'
   obtain ⟨β₂, hβ₂i, -, hinv₂, hβ₂e⟩ := dualCoords h₂'
-  have hP₀V := le_normalizer_of_commutator_eq hVcomm
+  have hP₀V := le_normalizer_of_commutator_eq1521 hVcomm
   obtain ⟨hm3, -, hprop, hA, hVA, hgen, hcross, hne⟩ := ctx
   have hVU' : V.subgroupOf U ≤ U₁ ⊔ U₂ := by
     rw [hsup]
@@ -721,7 +697,7 @@ theorem case_natSum {n k : ℕ} (hn : n = 4 ∨ n = 5) (hk1 : 1 ≤ k) (hkn : k 
   have hreal' := fun i => B69.realizesVia_conj_of_isActionModel (FFModel.nat_isActionModel _)
     (hreal i) (specialLinearGroupEquivStatedSL n (ZMod 2) g)
   choose β hβ using fun i => natCoords (hreal' i)
-  have hP₀V := le_normalizer_of_commutator_eq hVcomm
+  have hP₀V := le_normalizer_of_commutator_eq1521 hVcomm
   obtain ⟨hm3, -, hprop, hA, hVA, hgen, hcross, hne⟩ := ctx
   have hVU' : V.subgroupOf U ≤ ⨆ i, I i := by
     rw [← bot_sup_eq (⨆ i, I i), hsup]
@@ -748,7 +724,7 @@ open CFSG.QuasithinUnique CFSG.Assembly.LowTwoRank FMod
 
 theorem fourModFact_holds : FourModFact := by
   intro G _ _ K U P P₀ V hU hKU hCK _ halt hpar hPK hP₀P hPN hperf m hm hpm hV1 hVUK hVO hVcomm
-  have hVU : V ≤ U := hVUK.trans (commutator_le_of_le_normalizer hKU)
+  have hVU : V ≤ U := hVUK.trans (commutator_le_left_of_le_normalizer hKU)
   have hVL : V.subgroupOf U ≤ @commV ↥U (commGroupOfElemAbelian hU) (autOn K U) := by
     have : IsMulCommutative ↥U := hU.1
     rw [commV_autOn_eq1527d hKU]

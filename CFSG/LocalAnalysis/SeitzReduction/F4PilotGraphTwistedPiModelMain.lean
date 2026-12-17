@@ -43,10 +43,6 @@ theorem exists_partner_of_mem_closure_two (φA : StatedSp 3 k →* G) (φD : Sta
 
 end Partner
 
-theorem exists_ringEquiv_sq_eq_self {K : Type} [Field K] [Finite K] [CharP K 2] :
-    ∃ ε' : K ≃+* K, ∀ y : K, ε' y ^ 2 = y :=
-  ⟨(frobeniusEquiv K 2).symm, fun y => frobeniusEquiv_symm_pow_p K 2 y⟩
-
 section Pi
 
 
@@ -66,7 +62,7 @@ include hω in
 theorem twMinus_irr : ∀ s : K, s ^ 2 + 1 * s + twFieldEquiv h ε (d4MinusC (twBar_bar h) ω) /
     twFieldEquiv h ε (d4MinusB (twBar_bar h) ω) ^ 2 ≠ 0 := by
   have hb := twFieldEquiv_d4MinusB_ne_zero h ε hω
-  have hirr' := irreducible_map (twFieldEquiv h ε) (d4Minus_irr (twBar_bar h) hω)
+  have hirr' := ClassicalInvolution.Upgrade.irreducible_map (twFieldEquiv h ε) (d4Minus_irr (twBar_bar h) hω)
   intro s hs
   apply hirr' (twFieldEquiv h ε (d4MinusB (twBar_bar h) ω) * s)
   have e : (twFieldEquiv h ε (d4MinusB (twBar_bar h) ω) * s) ^ 2 +

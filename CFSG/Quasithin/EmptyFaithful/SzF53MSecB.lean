@@ -28,7 +28,7 @@ theorem exists_toPerm {H : Subgroup G} (hq : Nonempty (OTwoQuot H ≃* Perm (Fin
   refine ⟨ι.toMonoidHom.comp (QuotientGroup.mk' (CFSG.Open.pCore 2 ↥H)),
     ι.surjective.comp (QuotientGroup.mk'_surjective _), fun x => ?_⟩
   have h1 : (x ∈ CFSG.Open.pCore 2 ↥H) ↔ (x : G) ∈ pCoreOf 2 H := by
-    rw [← S152Fin.pCoreOf_subgroupOf H, Subgroup.mem_subgroupOf]
+    rw [← subgroupOf_pCoreOf_eq H, Subgroup.mem_subgroupOf]
   show ι (QuotientGroup.mk x) = 1 ↔ _
   rw [MulEquiv.map_eq_one_iff, QuotientGroup.eq_one_iff, h1]
 
@@ -44,7 +44,7 @@ theorem cSecIn_eq_pCoreOf_of_noncentral {H : Subgroup G}
   have hQC := pCoreOf_le_cSecIn_of_chiefStep hUH hUQ hs
   have hCH : cSecIn H L N ≤ H := (Subgroup.closure_le H).mpr fun _ hx => hx.1
   by_contra hne
-  obtain ⟨c, hcC, hcQ⟩ := IsConcreteLE.exists_of_lt (lt_of_le_of_ne hQC (Ne.symm hne))
+  obtain ⟨c, hcC, hcQ⟩ := exists_mem_notMem_of_lt (lt_of_le_of_ne hQC (Ne.symm hne))
   have hCn : ((cSecIn H L N).subgroupOf H).Normal := by
     rw [Subgroup.normal_subgroupOf_iff hCH]
     intro y g hy hg
@@ -86,7 +86,7 @@ theorem cSecIn_eq_pCoreOf_of_noncentral {H : Subgroup G}
     have e : ⁅n, p⁆ = (p * n * p⁻¹ * n⁻¹)⁻¹ := by simp only [commutatorElement_def]; group
     rw [e]
     exact L.inv_mem h
-  obtain ⟨T, hT, hQT⟩ := F1.exists_isSylowTwoOf_ge (pCoreOf_le 2 H) (pCoreOf_isPGroup 2 H)
+  obtain ⟨T, hT, hQT⟩ := Loc442Q.exists_sylowTwo_ge (pCoreOf_le 2 H) (pCoreOf_isPGroup 2 H)
   exact hnc (D15Proof.isCentralStep_of_commutator_le hT hUH (hs.1.1.trans (hUQ.trans hQT)) hs hP)
 
 end CFSG.Quasithin.F53Mod

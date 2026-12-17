@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.StandardType.GGTBJNoB2derSpIso
 import CFSG.ClassicalGroups.Symplectic.StandardForm
 import CFSG.ClassicalGroups.Alternating.Transvections
 import CFSG.LocalAnalysis.ComponentInitial.LinearIsometry
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -140,16 +141,6 @@ private lemma l48sC_spRep_mem_P {K : Type} [Field K] [Finite K] [CharP K 2]
   rw [hiso]
   exact (LinearMap.BilinForm.mem_orthogonal_iff (B := SmallRule.spBilin K r)).mp hp w hw
 
-private lemma l48sC_eq_zero_or_one {K : Type*} [Field K] [Finite K]
-    (hK : Nat.card K = 2) (a : K) : a = 0 ∨ a = 1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have hcard : Fintype.card K ≤ 2 := by rw [← Nat.card_eq_fintype_card]; omega
-  have hmem : a ∈ ({0, 1} : Finset K) := by
-    rw [← Finset.univ_of_card_le_two (R := K) hcard]
-    exact Finset.mem_univ a
-  simpa using hmem
-
 theorem ggB2der_centralizer_fixperp {K : Type} [Field K] [Finite K] [CharP K 2]
     (hK : Nat.card K = 2) {r : ℕ} [NeZero r] {W : Submodule K (Fin r ⊕ Fin r → K)}
     (hcompl : IsCompl W ((SmallRule.spBilin K r).orthogonal W))
@@ -165,7 +156,7 @@ theorem ggB2der_centralizer_fixperp {K : Type} [Field K] [Finite K] [CharP K 2]
         simp only [not_exists, not_not] at hcon
         exact hv0 ((SmallRule.spBilin_nondegenerate (K := K) (m := r)).2 v hcon)
       have hu1 : SmallRule.spBilin K r u v = 1 := by
-        rcases l48sC_eq_zero_or_one hK (SmallRule.spBilin K r u v) with h | h
+        rcases eq_zero_or_eq_one_of_natCard_two hK (SmallRule.spBilin K r u v) with h | h
         · exact absurd h hu
         · exact h
       have hτ : l48sC_transv (K := K) (r := r) v ∈ ggSpFixPerp W :=
@@ -186,7 +177,7 @@ theorem ggB2der_centralizer_fixperp {K : Type} [Field K] [Finite K] [CharP K 2]
             ((SmallRule.spRep a : Module.End K (Fin r ⊕ Fin r → K)) v) •
             ((SmallRule.spRep a : Module.End K (Fin r ⊕ Fin r → K)) v) :=
         add_left_cancel hmain
-      rcases l48sC_eq_zero_or_one hK
+      rcases eq_zero_or_eq_one_of_natCard_two hK
           (SmallRule.spBilin K r u
             ((SmallRule.spRep a : Module.End K (Fin r ⊕ Fin r → K)) v)) with h0 | h1
       · rw [h0, zero_smul] at hv_eq

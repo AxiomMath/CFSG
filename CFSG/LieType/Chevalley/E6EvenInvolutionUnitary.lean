@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.Chevalley.E6EvenInvolution
 public import CFSG.LieType.Chevalley.E6GraphLeviUnitary
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -49,10 +50,6 @@ theorem pairU_sq (h2 : (2 : K) = 0) (σ : K →+* K) {i j k l : Fin 6} (hij : i 
     (hjk : j ≠ k) (hli : l ≠ i) (c : K) : pairU σ hij hkl c * pairU σ hij hkl c = 1 :=
   sq_eq_one_of_coe h2 (coe_pairU σ hij hkl hjk c) (by
     simp [Matrix.add_mul, Matrix.mul_add, single_mul_single_of_ne, hij.symm, hjk, hli, hkl.symm])
-
-theorem pow_four_eq_one {G : Type*} [Group G] {s : G} (h : s * s = 1) : s ^ 4 = 1 := by
-  calc s ^ 4 = (s * s) ^ 2 := by rw [← sq, ← pow_mul]
-    _ = 1 := by rw [h, one_pow]
 
 theorem comm_of_realize_comm
     (h2 : (2 : K) = 0) {B S : SpecialLinearGroup (Fin 6) K}
@@ -442,11 +439,11 @@ theorem gensU1_pow (h2 : (2 : K) = 0) (σ : K →+* K) (t₀ : K) :
     ∀ s ∈ gensU1 σ t₀, s ^ 4 = 1 := by
   simp only [gensU1, List.mem_cons, List.not_mem_nil, or_false]
   rintro s (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
-  exacts [pow_four_eq_one (sq_eq_one_of_coe h2 coe_slT1 nT1_sq),
-    pow_four_eq_one (u01_sq h2 σ 1), pow_four_eq_one (u01_sq h2 σ t₀),
-    pow_four_eq_one (u10_sq h2 σ 1), pow_four_eq_one (u10_sq h2 σ t₀),
-    pow_four_eq_one (u24_sq h2 σ 1), pow_four_eq_one (u24_sq h2 σ t₀),
-    pow_four_eq_one (u50_sq h2 σ t₀)]
+  exacts [pow_four_eq_one_of_mul_self (sq_eq_one_of_coe h2 coe_slT1 nT1_sq),
+    pow_four_eq_one_of_mul_self (u01_sq h2 σ 1), pow_four_eq_one_of_mul_self (u01_sq h2 σ t₀),
+    pow_four_eq_one_of_mul_self (u10_sq h2 σ 1), pow_four_eq_one_of_mul_self (u10_sq h2 σ t₀),
+    pow_four_eq_one_of_mul_self (u24_sq h2 σ 1), pow_four_eq_one_of_mul_self (u24_sq h2 σ t₀),
+    pow_four_eq_one_of_mul_self (u50_sq h2 σ t₀)]
 
 theorem commutantU1 {R : Type*} [CommRing R] {B : Matrix (Fin 6) (Fin 6) R}
     (h0 : B * E R 2 3 = E R 2 3 * B)
@@ -543,10 +540,10 @@ theorem gensU2_pow (h2 : (2 : K) = 0) (σ : K →+* K) (t₀ : K) :
     ∀ s ∈ gensU2 σ t₀, s ^ 4 = 1 := by
   simp only [gensU2, List.mem_cons, List.not_mem_nil, or_false]
   rintro s (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
-  exacts [pow_four_eq_one (u04_sq h2 σ 1), pow_four_eq_one (u40_sq h2 σ 1),
-    pow_four_eq_one (u02_sq h2 σ 1), pow_four_eq_one (u02_sq h2 σ t₀),
-    pow_four_eq_one (u03_sq h2 σ 1), pow_four_eq_one (u03_sq h2 σ t₀),
-    pow_four_eq_one (u01_sq h2 σ 1), pow_four_eq_one (u01_sq h2 σ t₀)]
+  exacts [pow_four_eq_one_of_mul_self (u04_sq h2 σ 1), pow_four_eq_one_of_mul_self (u40_sq h2 σ 1),
+    pow_four_eq_one_of_mul_self (u02_sq h2 σ 1), pow_four_eq_one_of_mul_self (u02_sq h2 σ t₀),
+    pow_four_eq_one_of_mul_self (u03_sq h2 σ 1), pow_four_eq_one_of_mul_self (u03_sq h2 σ t₀),
+    pow_four_eq_one_of_mul_self (u01_sq h2 σ 1), pow_four_eq_one_of_mul_self (u01_sq h2 σ t₀)]
 
 theorem gensU2_commutant (h2 : (2 : K) = 0) {σ : K →+* K} {t₀ : K} (ht₀ : t₀ + σ t₀ = 1)
     (B : SpecialLinearGroup (Fin 6) K) (hB : ∀ s ∈ gensU2 σ t₀, B * s = s * B) :
@@ -698,14 +695,14 @@ theorem gensU3_pow (h2 : (2 : K) = 0) {σ : K →+* K} (hσσ : ∀ c, σ (σ c)
     (ht₀ : t₀ + σ t₀ = 1) : ∀ s ∈ gensU3 σ t₀, s ^ 4 = 1 := by
   simp only [gensU3, List.mem_cons, List.not_mem_nil, or_false]
   rintro s (rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl)
-  · exact pow_four_eq_one (u04_sq h2 σ 1)
-  · exact pow_four_eq_one (u40_sq h2 σ 1)
+  · exact pow_four_eq_one_of_mul_self (u04_sq h2 σ 1)
+  · exact pow_four_eq_one_of_mul_self (u40_sq h2 σ 1)
   · exact pow_four_eq_one_of_coe h2 (coe_xPlus h2 hσσ ht₀ 1) (by rw [upMM, upD_sq])
   · exact pow_four_eq_one_of_coe h2 (coe_xPlus h2 hσσ ht₀ t₀) (by rw [upMM, upD_sq])
   · exact pow_four_eq_one_of_coe h2 (coe_xMinus h2 hσσ ht₀ 1) (by rw [loMM, loD_sq])
   · exact pow_four_eq_one_of_coe h2 (coe_xMinus h2 hσσ ht₀ t₀) (by rw [loMM, loD_sq])
-  · exact pow_four_eq_one (u01_sq h2 σ 1)
-  · exact pow_four_eq_one (u01_sq h2 σ t₀)
+  · exact pow_four_eq_one_of_mul_self (u01_sq h2 σ 1)
+  · exact pow_four_eq_one_of_mul_self (u01_sq h2 σ t₀)
 
 theorem comm_of_three {B X Y Z : Matrix (Fin 6) (Fin 6) K} {a b d : K}
     (h : B * (a • X + b • Y + d • Z) = (a • X + b • Y + d • Z) * B) (hZ : B * Z = Z * B) :

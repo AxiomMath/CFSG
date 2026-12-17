@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoPropTwelveA
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.Lemma37.TwoANine.JankoStatements
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -19,22 +23,9 @@ structure Hyp (fr : JankoFrame G z) : Prop where
   p10 : JankoProp10 fr
   p11 : JankoProp11 fr
 
-theorem mem_normalizer_centralizer {A : Subgroup G} {g : G} (hg : g ∈ normalizer (A : Set G)) :
-    g ∈ normalizer (centralizer (A : Set G) : Set G) := by
-  refine CFSG.Walter.J1.mem_normalizer_of_conj_mem fun x hx => ?_
-  rw [Subgroup.mem_centralizer_iff] at hx ⊢
-  intro a ha
-  have ha' : g⁻¹ * a * g ∈ A := by
-    have := (Subgroup.mem_normalizer_iff.mp (inv_mem hg) a).mp ha
-    rwa [inv_inv] at this
-  have h1 := hx _ ha'
-  calc a * (g * x * g⁻¹) = g * ((g⁻¹ * a * g) * x) * g⁻¹ := by group
-    _ = g * (x * (g⁻¹ * a * g)) * g⁻¹ := by rw [h1]
-    _ = g * x * g⁻¹ * a := by group
-
 theorem mem_normalizer_centralizer_singleton {u g : G} (h : g * u = u * g) :
     g ∈ normalizer (centralizer ({u} : Set G) : Set G) := by
-  refine CFSG.Walter.J1.mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   rw [Subgroup.mem_centralizer_singleton_iff] at hx ⊢
   have hg' : g⁻¹ * u = u * g⁻¹ := by
     calc g⁻¹ * u = g⁻¹ * (u * g) * g⁻¹ := by group
@@ -50,19 +41,19 @@ namespace Hyp
 variable {fr : JankoFrame G z}
 
 theorem z_mul_z (h : Hyp fr) : z * z = 1 :=
-  (CFSG.Walter.J1.orderOf_eq_two_iff.mp h.set.orderOf_z).1
+  (orderOf_two_iff.mp h.set.orderOf_z).1
 
 theorem z_ne_one (h : Hyp fr) : z ≠ 1 :=
-  (CFSG.Walter.J1.orderOf_eq_two_iff.mp h.set.orderOf_z).2
+  (orderOf_two_iff.mp h.set.orderOf_z).2
 
 theorem z_inv (h : Hyp fr) : z⁻¹ = z :=
   inv_eq_of_mul_eq_one_right h.z_mul_z
 
 theorem t_mul_t (_h : Hyp fr) : fr.t * fr.t = 1 :=
-  (CFSG.Walter.J1.orderOf_eq_two_iff.mp fr.orderOf_t).1
+  (orderOf_two_iff.mp fr.orderOf_t).1
 
 theorem t_ne_one (_h : Hyp fr) : fr.t ≠ 1 :=
-  (CFSG.Walter.J1.orderOf_eq_two_iff.mp fr.orderOf_t).2
+  (orderOf_two_iff.mp fr.orderOf_t).2
 
 theorem t_inv (h : Hyp fr) : fr.t⁻¹ = fr.t :=
   inv_eq_of_mul_eq_one_right h.t_mul_t
@@ -82,7 +73,7 @@ theorem tz_ne_one (h : Hyp fr) : fr.t * z ≠ 1 := by
   rw [← mul_one fr.t, ← h.z_mul_z, ← mul_assoc, h1, one_mul]
 
 theorem orderOf_tz (h : Hyp fr) : orderOf (fr.t * z) = 2 :=
-  CFSG.Walter.J1.orderOf_eq_two_iff.mpr ⟨h.tz_mul_tz, h.tz_ne_one⟩
+  orderOf_two_iff.mpr ⟨h.tz_mul_tz, h.tz_ne_one⟩
 
 theorem ℓ_mem_L (_h : Hyp fr) : fr.ℓ ∈ fr.L := by
   rw [fr.L_eq]
@@ -144,7 +135,7 @@ theorem M_le_N (_h : Hyp fr) : fr.M ≤ fr.N := le_sup_right
 theorem centralizer_P₁_eq (_h : Hyp fr) :
     centralizer (fr.P₁ : Set G) = centralizer ({fr.s₁} : Set G) := by
   rw [fr.P₁_eq]
-  exact centralizer_zpowers fr.s₁
+  exact centralizer_zpowers' fr.s₁
 
 theorem M_le_centralizer_P₁ (_h : Hyp fr) : fr.M ≤ centralizer (fr.P₁ : Set G) :=
   oddCoreOf_le _
@@ -184,7 +175,7 @@ theorem z_mem_centralizer_P₁ (_h : Hyp fr) : z ∈ centralizer (fr.P₁ : Set 
 
 theorem normalizer_P₁_le_normalizer_M (_h : Hyp fr) :
     normalizer (fr.P₁ : Set G) ≤ normalizer (fr.M : Set G) := fun _ hg =>
-  mem_normalizer_oddCoreOf (mem_normalizer_centralizer hg)
+  mem_normalizer_oddCoreOf (mem_normalizer_centralizer_of hg)
 
 theorem z_mem_normalizer_M (h : Hyp fr) : z ∈ normalizer (fr.M : Set G) :=
   le_normalizer_oddCoreOf _ h.z_mem_centralizer_P₁

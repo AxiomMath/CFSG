@@ -30,7 +30,7 @@ theorem coverOdd_T (_h3 : 3 ∣ 2 ^ n + 1) : CoverOdd ↥(graphFixedRootGroup Tw
   refine coverOdd_transport ε.symm ?_
   intro L' _ _ ψ hψ hker hperf
   have hkc : ψ.ker = Subgroup.center L' :=
-    BstarDesc.ker_eq_center hψ hker (TwE6Delta.center_recipeR_eq_bot hn hK)
+    ComponentClassification.RankTwoL3Four.ker_eq_center hψ hker (TwE6Delta.center_recipeR_eq_bot hn hK)
   obtain ⟨h1, h2⟩ := TwE6DD2.center_facts hn hK hψ hker hperf
   obtain ⟨k, hk⟩ := card_dvd_two_pow_mul_three (Subgroup.center L') (Nat.card L') h1 h2
   exact ⟨k, by rw [hkc]; exact hk⟩

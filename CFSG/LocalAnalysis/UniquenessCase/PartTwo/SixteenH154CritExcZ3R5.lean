@@ -2,32 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154Table
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenH154CritExcZ3Gen
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo
 
 open CFSG.Quasithin CFSG.Open Subgroup
-
-private theorem s16h_zp_eq_of_mem_zp_of_prime {G : Type} [Group G] [Finite G]
-    {g x : G} {p : ℕ} (hp : p.Prime) (hg : orderOf g = p)
-    (hx : x ∈ Subgroup.zpowers g) (hx1 : x ≠ 1) :
-    Subgroup.zpowers x = Subgroup.zpowers g := by
-  have hdvd : orderOf x ∣ p := hg ▸ orderOf_dvd_of_mem_zpowers hx
-  have hne : orderOf x ≠ 1 := fun h => hx1 (orderOf_eq_one_iff.mp h)
-  have hxp : orderOf x = p := by
-    rcases (Nat.dvd_prime hp).mp hdvd with h | h
-    · exact absurd h hne
-    · exact h
-  have hxle : Subgroup.zpowers x ≤ Subgroup.zpowers g := Subgroup.zpowers_le.mpr hx
-  refine Subgroup.eq_of_le_of_card_ge hxle ?_
-  rw [Nat.card_zpowers, Nat.card_zpowers, hxp, hg]
-
-private lemma s16h_commute_of_mem_zpowers {G : Type*} [Group G] {a b : G} (hab : a * b = b * a)
-    {y : G} (hy : y ∈ Subgroup.zpowers b) : a * y = y * a := by
-  obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.mp hy
-  rw [← hn]
-  exact (show Commute a b from hab).zpow_right n |>.eq
 
 private lemma s16h_card_fixedPoints_eq_card_fixV {W : Type} [CommGroup W] (x : MulAut W) :
     Nat.card (MulAction.fixedPoints ↥(Subgroup.zpowers x) W) =
@@ -60,8 +42,8 @@ private lemma s16h_card_fixV_zpowers_of_five {W : Type} [CommGroup W] [Finite W]
     intro y hy u hu
     rw [hU_eq, mem_fixV] at hu ⊢
     intro z hz
-    have hyh : y * x = x * y := (s16h_commute_of_mem_zpowers hxl hy).symm
-    have hzy : z * y = y * z := (s16h_commute_of_mem_zpowers hyh hz).symm
+    have hyh : y * x = x * y := (GH74.QTGen4.Recog.G23.P7.Cor37.mem_zpowers_commute hxl hy).symm
+    have hzy : z * y = y * z := (GH74.QTGen4.Recog.G23.P7.Cor37.mem_zpowers_commute hyh hz).symm
     calc z (y u) = (z * y) u := by rw [MulAut.mul_apply]
       _ = (y * z) u := by rw [hzy]
       _ = y (z u) := by rw [MulAut.mul_apply]
@@ -106,35 +88,6 @@ private lemma s16h_card_fixV_zpowers_of_five {W : Type} [CommGroup W] [Finite W]
   rcases hk26 with h | h
   · rw [hUk, h]; norm_num
   · exact absurd (by rw [hUk, h]; norm_num) hU_ne64
-
-private lemma s16h_card_mulAut_le_six {F : Type} [Group F] [Finite F] (hF : Nat.card F = 4) :
-    Nat.card (MulAut F) ≤ 6 := by
-  classical
-  have : Fintype F := Fintype.ofFinite F
-  let S := {x : F // x ≠ 1}
-  have hScard : Nat.card S = 3 := by
-    rw [Nat.card_eq_fintype_card]
-    change Fintype.card {x : F // x ≠ 1} = 3
-    rw [Fintype.card_subtype_compl (fun x : F => x = 1), Fintype.card_subtype_eq,
-      ← Nat.card_eq_fintype_card, hF]
-  let φ : MulAut F → Equiv.Perm S := fun σ =>
-    { toFun := fun x => ⟨σ x.1, fun h => x.2 (σ.injective (by rw [h, map_one]))⟩
-      invFun := fun x => ⟨σ.symm x.1, fun h => x.2 (by simpa using congrArg σ h)⟩
-      left_inv := fun x => Subtype.ext (by simp)
-      right_inv := fun x => Subtype.ext (by simp) }
-  have hφinj : Function.Injective φ := by
-    intro σ τ h
-    ext x
-    by_cases hx : x = 1
-    · subst hx; simp
-    · have := congrArg (fun f : Equiv.Perm S => (f ⟨x, hx⟩ : F)) h
-      simpa [φ] using this
-  have h1 : Nat.card (MulAut F) ≤ Nat.card (Equiv.Perm S) :=
-    Nat.card_le_card_of_injective φ hφinj
-  have h2 : Nat.card (Equiv.Perm S) = 6 := by
-    rw [Nat.card_eq_fintype_card, Fintype.card_perm, ← Nat.card_eq_fintype_card, hScard]
-    norm_num
-  omega
 
 theorem s16h_false_of_five_torus {W : Type} [CommGroup W] [Finite W] (hcard : Nat.card W = 64)
     {l : MulAut W} (hl : orderOf l = 3) (hfpf : ∀ w : W, l w = w → w = 1)
@@ -214,7 +167,7 @@ theorem s16h_false_of_five_torus {W : Type} [CommGroup W] [Finite W] (hcard : Na
     · intro hu
       rw [hF_eq, mem_fixV] at hu ⊢
       intro z hz
-      have hdz : z * d = d * z := (s16h_commute_of_mem_zpowers hcomm hz).symm
+      have hdz : z * d = d * z := (GH74.QTGen4.Recog.G23.P7.Cor37.mem_zpowers_commute hcomm hz).symm
       have hdz1 : z (d u) = d (z u) := by
         calc z (d u) = (z * d) u := by rw [MulAut.mul_apply]
           _ = (d * z) u := by rw [hdz]
@@ -223,7 +176,7 @@ theorem s16h_false_of_five_torus {W : Type} [CommGroup W] [Finite W] (hcard : Na
     · intro hu
       rw [hF_eq, mem_fixV] at hu ⊢
       intro z hz
-      have hdz : z * d = d * z := (s16h_commute_of_mem_zpowers hcomm hz).symm
+      have hdz : z * d = d * z := (GH74.QTGen4.Recog.G23.P7.Cor37.mem_zpowers_commute hcomm hz).symm
       calc z (d u) = (z * d) u := by rw [MulAut.mul_apply]
         _ = (d * z) u := by rw [hdz]
         _ = d (z u) := by rw [MulAut.mul_apply]
@@ -281,8 +234,8 @@ theorem s16h_false_of_five_torus {W : Type} [CommGroup W] [Finite W] (hcard : Na
       intro y hy u hu
       rw [hU_eq, mem_fixV] at hu ⊢
       intro z hz
-      have hyh : y * h = h * y := (s16h_commute_of_mem_zpowers hcomm hy).symm
-      have hzy : z * y = y * z := (s16h_commute_of_mem_zpowers hyh hz).symm
+      have hyh : y * h = h * y := (GH74.QTGen4.Recog.G23.P7.Cor37.mem_zpowers_commute hcomm hy).symm
+      have hzy : z * y = y * z := (GH74.QTGen4.Recog.G23.P7.Cor37.mem_zpowers_commute hyh hz).symm
       calc z (y u) = (z * y) u := by rw [MulAut.mul_apply]
         _ = (y * z) u := by rw [hzy]
         _ = y (z u) := by rw [MulAut.mul_apply]

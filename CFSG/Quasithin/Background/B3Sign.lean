@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.B3Vec
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.Algebra.CharP.Two
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 

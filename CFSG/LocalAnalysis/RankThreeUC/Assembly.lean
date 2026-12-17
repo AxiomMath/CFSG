@@ -10,6 +10,10 @@ import CFSG.RankThree.PartOne.LIT.KFCGTList
 import CFSG.GH74.EvenRank
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueKProperGroups
 public import CFSG.LocalAnalysis.RankThreeUC.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoTransport_2
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_5
+import CFSG.Shared.RankThree.PartOne.S12.PushingUp
 
 public section
 
@@ -30,7 +34,7 @@ theorem IsWitness.normalizer_le_of_characteristic {p : ℕ} {P : Sylow p G} {M :
     (h2 : 2 ≤ CFSG.Open.pRank p (M ⊓ normalizer (C : Set G))) : normalizer (T : Set G) ≤ M := by
   have hCM : normalizer (C : Set G) ≤ M :=
     hw.u2 _ ⟨C, hC1, hT.to_le hCT, rfl⟩ (by rwa [inf_comm])
-  exact (CFSG.RankThree.PartOne.Sec15Final.normalizer_le_normalizer_of_characteristic hCT hC).trans
+  exact (normalizer_le_normalizer_of_characteristic_subgroupOf hCT hC).trans
     hCM
 
 @[expose] def AGL81TheoremC (G : Type) [Group G] [Finite G] : Prop :=
@@ -91,8 +95,8 @@ open Classical in
 omit [Finite G] in
 theorem omegaOneCenterIn_le_inf_centralizer (T : Subgroup G) :
     CFSG.RankThree.PartOne.omegaOneCenterIn T ≤ T ⊓ centralizer (T : Set G) := fun _ hz =>
-  ⟨(CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp hz).1,
-    mem_centralizer_iff.mpr (CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp hz).2.1⟩
+  ⟨(CGT.PushingUp.mem_omegaOneCenterIn_iff.mp hz).1,
+    mem_centralizer_iff.mpr (CGT.PushingUp.mem_omegaOneCenterIn_iff.mp hz).2.1⟩
 
 omit [Finite G] in
 theorem le_normalizer_uCore (M T : Subgroup G) : M ≤ normalizer (uCore M T : Set G) :=
@@ -103,9 +107,9 @@ theorem uCore_le_and_isElemAbelian (hchar : IsCharTwoType G) {M T : Subgroup G}
     uCore M T ≤ pCoreOf 2 M ⊓ centralizer (pCoreOf 2 M : Set G) ∧ IsElemAbelian 2 (uCore M T) := by
   have hX := omegaOneCenterIn_le_inf_centralizer T
   have hXe : IsElemAbelian 2 (CFSG.RankThree.PartOne.omegaOneCenterIn T) :=
-    ⟨⟨⟨fun a b => Subtype.ext ((CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp
+    ⟨⟨⟨fun a b => Subtype.ext ((CGT.PushingUp.mem_omegaOneCenterIn_iff.mp
       b.2).2.1 a (hX a.2).1)⟩⟩,
-      fun x hx => (CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp hx).2.2⟩
+      fun x hx => (CGT.PushingUp.mem_omegaOneCenterIn_iff.mp hx).2.2⟩
   exact ⟨iSup_conj_le_pCoreOf_inf_centralizer hchar hM hT (fun _ h => (hX h).1)
     (fun _ h => (hX h).2), isElemAbelian_iSup_conj hchar hM hT (fun _ h => (hX h).1)
     (fun _ h => (hX h).2) hXe⟩
@@ -148,7 +152,7 @@ omit [Finite G] in
 theorem le_centralizer_omegaOneCenterIn (T : Subgroup G) :
     T ≤ centralizer (CFSG.RankThree.PartOne.omegaOneCenterIn T : Set G) := fun t ht =>
   mem_centralizer_iff.mpr fun _ hz =>
-    ((CFSG.RankThree.PartOne.Sec15Final.mem_omegaOneCenterIn_iff.mp hz).2.1 t ht).symm
+    ((CGT.PushingUp.mem_omegaOneCenterIn_iff.mp hz).2.1 t ht).symm
 
 theorem exists_mem_hSet_of_pushingUp (hS : Standing G)
     (hPU : CFSG.RankThree.PartOne.PushingUpCorollary) {M T : Subgroup G}
@@ -165,7 +169,7 @@ theorem exists_mem_hSet_of_pushingUp (hS : Standing G)
   exact CFSG.RankThree.PartOne.pushing_up_contradiction hPU CFSG.RankThree.PartOne.kfCGTList
     (fun _ _ _ hchar hs =>
       CFSG.RankThree.PartOne.evenRank_le_two_of_sectionalTwoRankLEFour hchar hs)
-    hS.kProper hS.charTwo hS.rank (twoLocal_ne_top hS.nonab M hM.1) hT' hT1
+    hS.kProper hS.charTwo hS.rank (RankThreeEvenClassification.Helpers.twoLocal_ne_top hS.nonab M hM.1) hT' hT1
     (le_normalizer.trans
       (CFSG.RankThree.PartOne.Sec15Final.normalizer_le_normalizer_pushingUpS T))
     (le_centralizer_omegaOneCenterIn T) hMT hMT
@@ -185,9 +189,9 @@ theorem exists_not_isTI (hS : Standing G) (hGF : CFSG.RankThree.GF2n.GF2nTypeSta
       ⟨⊥, bot_le, (normalizer_eq_top_iff (H := (⊥ : Subgroup G)).mpr inferInstance).symm ▸ le_top,
         ⟨⟨⟨fun _ _ => Subsingleton.elim _ _⟩⟩, fun x hx => by rw [mem_bot.mp hx, one_pow]⟩⟩
   refine ⟨B, hB.1.1, hB.1.2.1, hB.1.2.2, fun hTI => hcat ?_⟩
-  have hK : CFSG.IsKProper G := CFSG.ComponentClassification.CatalogueKProper.isKProper_of_kProper
+  have hK : CFSG.IsKProper G := ComponentInitial.isKProper_of_kProper
     (CFSG.ComponentClassification.CatalogueKProper.open_isKProper_iff.mp hS.kProper)
-  exact (hGF G hS.nonab hK (CFSG.GH74.isCharTwoType_iff.mp hS.charTwo) M
+  exact (hGF G hS.nonab hK (Assembly.isCharTwoType_iff_isCharacteristicPType.mp hS.charTwo) M
     (isMaximalTwoLocal_of_rankThreeIsMaxTwoLocal hM) B hB hTI).2
 
 theorem not_rankThreeUC_of_inputs (hS : Standing G) (hcat : CatalogNoUC G)
@@ -208,3 +212,20 @@ theorem not_rankThreeUC_of_inputs (hS : Standing G) (hcat : CatalogNoUC G)
   exact hB hUC ⟨p, hp, P, M, hw, T, hT, hTG, hN, hC, hH, V, hVM, hMV, hVe, hVTI⟩
 
 end CFSG.LocalAnalysis.RankThreeUC
+
+end
+
+namespace CFSG.LocalAnalysis.UniquenessCase.UC22
+open CFSG.LocalAnalysis.RankThreeUC
+open Subgroup
+open scoped commutatorElement
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem uc22p22e_uCore_le {M T : Subgroup G} (hTM : T ≤ M) : uCore M T ≤ M := by
+  refine iSup_le fun m => ?_
+  rintro _ ⟨z, hz, rfl⟩
+  have hzT : z ∈ T := CFSG.RankThree.PartOne.Sec15Final.omegaOneCenterIn_le T hz
+  exact M.mul_mem (M.mul_mem m.2 (hTM hzT)) (M.inv_mem m.2)
+
+end CFSG.LocalAnalysis.UniquenessCase.UC22

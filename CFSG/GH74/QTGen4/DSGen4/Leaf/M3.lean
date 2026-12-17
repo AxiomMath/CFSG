@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.A5Classify
 public import CFSG.GH74.QTGen4.DSGen4.Leaf.A5ClassifySylow
 public import CFSG.GH74.QTGen4.DSGen4.OpenLeaves
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -88,7 +89,7 @@ theorem m3_nat (hF : Certificates.A5GL42.Facts) (h : A5Pre P L E K) (hT : IsSylo
     exact (mem_iff_img M.F hKC ⟨e, he⟩).mpr hv
   · intro s hs hsQ e he hne hK
     have hQnorm : P ≤ Subgroup.normalizer (pCoreOf 2 P : Set G) :=
-      (Subgroup.le_normalizer).trans (normalizer_le_normalizer_pCoreOf P)
+      (Subgroup.le_normalizer).trans (RankThree.PartTwo.Sec19.SimsTheoremC.normalizer_le_normalizer_pCoreOf P)
     obtain ⟨t, htT, hst⟩ := exists_mul_inv_mem_of_mem_sup hTP hQnorm s hs
     have hQP : pCoreOf 2 P ≤ P := CFSG.LieType.BorelTits.pCoreOf_le 2 P
     have hsP : s ∈ P := (sup_le hTP hQP) hs
@@ -198,7 +199,7 @@ end Aux
 theorem leafM3 : LeafM3 := by
   intro G _ _ P L E K T hc hT
   have h := hc.toPre
-  have hF := a5Facts
+  have hF := Certificates.certificate320030
   rcases h.exists_model hF with ⟨hnat, ⟨M⟩⟩ | ⟨hnat, ⟨M⟩⟩
   · obtain ⟨sd⟩ := M.exists_sylowData hF.groupN h hT
     have hmem : klein sd.x sd.y ∈ Certificates.A5GL42.kleinGroups Certificates.A5GL42.HN :=

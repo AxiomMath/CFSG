@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L829CS5U3T
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherToolkitBenderAutUnitaryModel
 public import CFSG.StronglyEmbedded.BenderUnitaryBorel
 public import CFSG.LocalAnalysis.QuasithinUnique.Setting
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -56,7 +57,7 @@ theorem ti_of_stronglyEmbedded_cs5 {G : Type} [Group G] {S : Subgroup G} (hS : I
     ⟨Subgroup.le_normalizer hxS, ⟨g⁻¹ * x * g, Subgroup.le_normalizer (B6.mem_conjSub.mp hxg),
       by simp [mul_assoc]⟩⟩
   have hd := Subgroup.orderOf_dvd_natCard _ hxM
-  obtain ⟨k, hk⟩ := exists_two_pow_eq_one_of_mem_cs5 hS hxS
+  obtain ⟨k, hk⟩ := St84.Setup.exists_pow_two_of_mem hS hxS
   have h2 : orderOf x ∣ 2 ^ k := orderOf_dvd_of_pow_eq_one hk
   have hodd' : Odd (orderOf x) := hodd.of_dvd_nat hd
   have hcop : Nat.Coprime (orderOf x) (2 ^ k) :=
@@ -68,7 +69,7 @@ theorem RankOneSyl.of_one_sylow_cs5 {G : Type} [Group G] [Finite G] {q : ℕ} {S
     (h₀ : RankOneSyl (⊤ : Subgroup G) S₀ q) :
     ∀ S : Subgroup G, IsSylowTwoOf S ⊤ → RankOneSyl (⊤ : Subgroup G) S q := by
   intro S hS
-  obtain ⟨g, hg⟩ := exists_conj_of_isSylowTwoOf_top_cs5 h₀.sylow hS
+  obtain ⟨g, hg⟩ := L829NK.L32_sylow_conj h₀.sylow hS
   rw [hg]
   exact RankOneSyl.map_mulEquiv_cs5 (MulAut.conj g) h₀
 
@@ -101,7 +102,7 @@ theorem rankOneSyl_root_psu3_cs5 {K : Type} [Field K] [Finite K] [CharP K 2]
       sylowCenter (S : Subgroup (ProjectiveSpecialUnitaryMatrixGroup J)) :=
     map_center_eq_sylowCenter _
   rw [← hS]
-  refine ⟨isSylowTwoOf_top_of_sylow S, ti_of_stronglyEmbedded_cs5 S.isPGroup hSE,
+  refine ⟨L32A.C.SkPf.isSylowTwoOf_sylow S, ti_of_stronglyEmbedded_cs5 S.isPGroup hSE,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   ·
     rw [top_inf_eq, Subgroup.relIndex_top_right]
@@ -138,7 +139,7 @@ theorem rankOneSyl_root_psu3_cs5 {K : Type} [Field K] [Finite K] [CharP K 2]
     rw [hS] at hx ⊢
     obtain ⟨z, rfl⟩ := hx
     have hzz : z * z = 1 :=
-      CFSG.BenderSuzuki.Background.hermitianUnipotentPSU_injective J hJ
+      Converse.hUPSU_injective J hJ
         (by rw [map_mul, hx2, map_one])
     exact (mem_sylowCenter_root J (2 ^ f) hKcard hfixed (by omega) hJ z).mpr
       ((coord_mul_self_eq_one_iff_cs5 J z).mp hzz)

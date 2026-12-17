@@ -15,7 +15,7 @@ variable {G : Type} [Group G] {T T₁ : Subgroup G} {n m : ℕ}
 theorem mul_self_eq_one_of_mem_classD (hT : IsElemAbelian 2 T) {x : G} (hx : x ∈ classD T) :
     x * x = 1 := by
   obtain ⟨g, t, ht, -, rfl⟩ := hx
-  have htt : t * t = 1 := elemAbelian_mul_self hT ht
+  have htt : t * t = 1 := Sporadic.Co2Heavy.mul_self_of_isElemAbelian hT ht
   calc g⁻¹ * t * g * (g⁻¹ * t * g) = g⁻¹ * (t * t) * g := by group
     _ = 1 := by rw [htt]; group
 

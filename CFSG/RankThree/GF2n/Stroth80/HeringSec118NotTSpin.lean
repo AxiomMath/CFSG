@@ -65,7 +65,7 @@ theorem Ctx.exists_spin_input_of_negT
   have hm2 : 2 ≤ m := (hLm.admissible).2.2.1
   have hnd := hc.cmCommQf_nondegenerate hD φ hφπ
   have hN4 : 4 ≤ finrank K (Fin m ⊕ Fin m → K) := by
-    rw [finrank_spSpace]
+    rw [LocalAnalysis.ComponentInitial.OrthogonalSplit.finrank_split]
     omega
   obtain ⟨h6, h8, hirr⟩ := hNegT K (Fin m ⊕ Fin m → K) (spForm m K)
     (cmComm M Q Z B K γ M₀ φ) hq4 spForm_isAlt spForm_nondegenerate hN4 (cmCommQf B φ) hnd ρV
@@ -74,7 +74,7 @@ theorem Ctx.exists_spin_input_of_negT
     spForm_nondegenerate hN4 (cmCommQf B φ) hnd ρV hρQ t₀ ht₀sq ht₀1 hsieg hT hA2
   have hs := i4Setting_of hq4 spForm_isAlt spForm_nondegenerate h6' (cmCommQf B φ) hnd ρV hρQ
     hac₀ hli₀ hsieg hC hV
-  rw [finrank_spSpace] at h6
+  rw [LocalAnalysis.ComponentInitial.OrthogonalSplit.finrank_split] at h6
   have hpol : (polarBilin (cmCommQf B φ)).Nondegenerate :=
     (LinearMap.IsRefl.nondegenerate_iff_separatingLeft fun x y hxy =>
       (polar_comm _ y x).trans hxy).mpr fun v hv => hnd v hv

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabel
 public import CFSG.LocalAnalysis.StandardType.GGCoxeterLabelCLLFaithful
 public import CFSG.LocalAnalysis.StandardType.GGReflModule
 public import CFSG.LocalAnalysis.StandardType.GGWeylReflection
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -76,7 +77,7 @@ theorem ggReflClosed_of_indep {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup 
     · intro w hw
       have hw' : ρ t w + w = 0 := by simpa using LinearMap.mem_ker.mp hw
       rw [hvf] at hw'
-      have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero (p := p) hp
+      have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two (p := p) hp
       have : w = ((2 : ZMod p)⁻¹ * f w) • v := by
         have h5 : (2 : ZMod p) • w = f w • v := by linear_combination (norm := module) hw'
         rw [mul_smul, ← h5, smul_smul, inv_mul_cancel₀ h2, one_smul]
@@ -89,7 +90,7 @@ theorem ggReflClosed_of_indep {p : ℕ} [Fact p.Prime] {V : Type} [AddCommGroup 
   have hvH : v ∈ Submodule.span (ZMod p) (Set.range h) := by
     have hm := ggRefl_sub_mem hFT h α ρ hρ t v
     rw [hvf, hfv] at hm
-    have h2 : (2 : ZMod p) ≠ 0 := zmod_two_ne_zero (p := p) hp
+    have h2 : (2 : ZMod p) ≠ 0 := two_ne_zero_of_ne_two (p := p) hp
     have h7 : (2 : ZMod p) • v ∈ Submodule.span (ZMod p) (Set.range h) := by
       have := Submodule.neg_mem _ hm
       convert this using 1

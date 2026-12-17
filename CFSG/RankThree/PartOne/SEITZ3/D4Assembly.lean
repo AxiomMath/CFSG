@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartOne.SEITZ3.D4Even
 public import CFSG.RankThree.PartOne.CTP.SeitzFine
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -21,7 +22,7 @@ theorem d4_prime_twelve {p q : ℕ} (hp : p.Prime) (hq : 2 ≤ q)
   have h1 : 1 ≤ q := by omega
   have h2 : q ≤ q ^ 2 := Nat.le_self_pow (by norm_num) _
   have h4 : q ^ 2 ≤ q ^ 4 := Nat.pow_le_pow_right (by omega) (by norm_num)
-  have e2 : q ^ 2 - 1 = (q + 1) * (q - 1) := sq_sub_one_eq_mul h1
+  have e2 : q ^ 2 - 1 = (q + 1) * (q - 1) := sq_sub_one_eq_3a h1
   have e6 : q ^ 6 - 1 = (q + 1) * (q - 1) * ((q ^ 2 + q + 1) * (q ^ 2 - q + 1)) := by
     have h6' : 1 ≤ q ^ 6 := Nat.one_le_pow _ _ h1
     zify [h1, h2, h6']
@@ -80,7 +81,7 @@ theorem exc3D4Nonsplit_of_narrow
   have h3 := CFSG.RankThree.PartOne.K128.pRank_le_one_D4_twelve Nat.prime_two q.exponent_pos X hX
     σ hσ hp hp5 h12
   have h4 := CFSG.RankThree.PartOne.pRank_eq_of_mulEquiv_of_one_lt hp.one_lt e
-  have h5 := CFSG.LieType.SteinbergBR.le_pRank_of_card hp.one_lt E₁ hE₁ hcard₁
+  have h5 := le_pRank_of_elementaryAbelian hp.one_lt E₁ hE₁ hcard₁
   omega
 
 end Assembly

@@ -4,6 +4,7 @@ import all CFSG.Milestones.ASVolI.F4
 import all CFSG.Milestones.ASVolI.F4Conjugacy
 public import CFSG.Milestones.ASVolI.F431.AInvSpAll
 public import CFSG.Milestones.ASVolI.F431.L39Two
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -43,7 +44,7 @@ theorem burnsideF4m_false_of_oPPrime_le (hyp : HypF_4_4 κ 2 f Gp M₁ M₂)
     obtain ⟨m, hm, hmeq⟩ := burnsideF4ja_sylow_conj hyS2 hS2
     have hN : m⁻¹ * y ∈
         Subgroup.normalizer ((pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) : Subgroup E) : Set E) := by
-      apply burnsideF4ja_mem_normalizer_of_conjSub_eq
+      apply Quasithin.mem_normalizer_of_conjSub_eq152
       rw [conjSub_mul, hmeq, conjSub_conjSub_inv]
     have hmy : m⁻¹ * y ∈ Gp ⊓ (M₁ ⊓ M₂) := by
       rw [hB]
@@ -189,34 +190,6 @@ theorem burnsideF4m_sp4_conj_of_type (hyp : HypF_4_4 .Sp4 2 f Gp M₁ M₂)
   have hle := Set.ncard_le_ncard hsub (Set.toFinite _)
   omega
 
-theorem burnsideF4m_mem_of_commute_sylow {G : Type} [Group G] [Finite G] {S H : Subgroup G}
-    (hS : IsSylowTwoOf S H) {x : G} (hxH : x ∈ H) (hx2 : x * x = 1)
-    (hc : ∀ s ∈ S, s * x = x * s) : x ∈ S := by
-  have hzN : Subgroup.zpowers x ≤ Subgroup.normalizer (S : Set G) := by
-    rw [Subgroup.zpowers_le, Subgroup.mem_normalizer_iff]
-    intro s
-    constructor
-    · intro hs
-      have e : x * s * x⁻¹ = s := by
-        calc x * s * x⁻¹ = s * x * x⁻¹ := by rw [hc s hs]
-          _ = s := by group
-      rw [e]
-      exact hs
-    · intro hs
-      have h := hc _ hs
-      have e' : s = x * s * x⁻¹ := by
-        calc s = x⁻¹ * ((x * s * x⁻¹) * x) := by group
-          _ = x⁻¹ * (x * (x * s * x⁻¹)) := by rw [h]
-          _ = x * s * x⁻¹ := by group
-      rw [e']
-      exact hs
-  have hP : IsPGroup 2 ↥(Subgroup.zpowers x ⊔ S) :=
-    (burnsideF4ja_isPGroup_zpowers hx2).to_sup_of_normal_right' hS.2.1 hzN
-  have hle : Subgroup.zpowers x ⊔ S ≤ H := sup_le ((Subgroup.zpowers_le).mpr hxH) hS.1
-  have heq := burnsideF4m_eq_of_sylow_le hS hP le_sup_right hle
-  rw [← heq]
-  exact Subgroup.mem_sup_left (Subgroup.mem_zpowers x)
-
 theorem burnsideF4m_mem_ctr_S (hyp : HypF_4_4 κ 2 f Gp M₁ M₂) {X : Subgroup E}
     (hX : M₁ ⊓ M₂ ≤ X) {x : E} (hx : x ∈ ctr (oPPrime 2 (Gp ⊓ X))) (hx2 : x * x = 1) :
     x ∈ ctr (pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂))) := by
@@ -229,7 +202,7 @@ theorem burnsideF4m_mem_ctr_S (hyp : HypF_4_4 κ 2 f Gp M₁ M₂) {X : Subgroup
   have hc : ∀ s ∈ pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)), s * x = x * s := fun s hs =>
     Subgroup.mem_centralizer_iff.mp hx.2 s (hSL hs)
   have hxG : x ∈ Gp := ((burnsideF4d_oPPrime_le _) hx.1).1
-  refine ⟨burnsideF4m_mem_of_commute_sylow hSyl hxG hx2 hc, ?_⟩
+  refine ⟨burnsideF4r_mem_sylow_of_comm hSyl hxG hx2 hc, ?_⟩
   show x ∈ Subgroup.centralizer ((pCoreOf 2 (Gp ⊓ (M₁ ⊓ M₂)) : Subgroup E) : Set E)
   rw [Subgroup.mem_centralizer_iff]
   exact hc
@@ -458,7 +431,7 @@ theorem burnsideF4m_sp4_T_data_two (hfacts : burnsideF4m_Sp2Facts) (htop : burns
       rw [burnsideF4d_GiOne_eq, top_inf_eq, subImg_pCoreOf hb1 le_rfl]
       show centerOf _ = _
       rw [subImg_centerOf hb1 (hQ1S.trans hSM1),
-        centerOf_eq_of_abelian (X := pCoreOf 2 M₁) (hsh.Q_abel 0)]
+        Un.centerOf_eq_of_ab (H := pCoreOf 2 M₁) (hsh.Q_abel 0)]
     rw [← e]
     exact (hyp.ha (Or.inl rfl)).1
   have hag : ∀ g (h1 : g ∈ M₁) (h2 : g ∈ M₂),
@@ -470,7 +443,7 @@ theorem burnsideF4m_sp4_T_data_two (hfacts : burnsideF4m_Sp2Facts) (htop : burns
       rw [burnsideF4d_GiTwo_eq, top_inf_eq, subImg_pCoreOf hb2 le_rfl]
       show centerOf _ = _
       rw [subImg_centerOf hb2 (CFSG.LieType.BorelTits.pCoreOf_le 2 _),
-        centerOf_eq_of_abelian (X := pCoreOf 2 M₂) (hsh.Q_abel 1)]
+        Un.centerOf_eq_of_ab (H := pCoreOf 2 M₂) (hsh.Q_abel 1)]
       exact (subImg_eq_of_agree hag (hQ2S.trans hSM1) (CFSG.LieType.BorelTits.pCoreOf_le 2 _)).symm
     rw [← e]
     exact (hyp.ha (Or.inl rfl)).2

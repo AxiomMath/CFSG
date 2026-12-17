@@ -6,6 +6,8 @@ public import CFSG.LocalAnalysis.StandardType.GGLinearSemisimple
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL48TBTorus
 public import CFSG.LocalAnalysis.StandardType.GGFieldCaseL48TBRkDefs
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeATransport
+import CFSG.Mathlib.Logic.Equiv.Defs
+import CFSG.Shared.Mathlib.Logic.Equiv.Basic
 
 public section
 
@@ -106,7 +108,7 @@ private theorem pairElem_mem_closure {d p : ℕ} {K : Type} [Field K] [CharP K 2
     (hpμ : ∃ k, pairElem a b μ hμ ^ p ^ k = 1) :
     pairElem a b μ hμ ∈ permConjClosureSL (p := p) I := by
   obtain ⟨i₀, hi₀, j₀, hj₀, hij₀⟩ := Finset.one_lt_card.mp (by omega : 1 < I.card)
-  obtain ⟨σ', hσ'a, hσ'b⟩ := TypeA.exists_perm_pair hij₀ hab
+  obtain ⟨σ', hσ'a, hσ'b⟩ := exists_perm_pair hij₀ hab
   let σ : Equiv.Perm (Fin d) := σ'⁻¹
   have hσsymm : σ.symm = σ' := rfl
   have hconj : TypeA.permSL σ * pairElem i₀ j₀ μ hμ * (TypeA.permSL σ)⁻¹ =

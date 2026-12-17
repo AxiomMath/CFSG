@@ -20,6 +20,7 @@ import CFSG.RankThree.PartTwo.Sec19.Item1923Alt20
 import CFSG.RankThree.PartTwo.Sec20.Item20Res9ProofNormalAll
 import CFSG.RankThree.PartTwo.Sec20.TwoL2Vacuous
 import CFSG.RankThree.PartTwo.Sec20.TwoStep2054
+import CFSG.Shared.RankThree.PartTwo.Sec20.OneTools
 
 public section
 
@@ -143,7 +144,7 @@ theorem item204Two_of
   have hNAM : Subgroup.normalizer (A : Set G) ≤ M :=
     (normalizer_le_gamma le_rfl (by rw [hyp.isE27.pRank_eq]; norm_num)).trans hyp.mem_scriptM.2
   obtain ⟨P, hP, hAP⟩ :=
-    exists_isSylowOf_le hyp.isE27.isPGroup (le_inf hyp.le_M hyp.le_N : A ≤ M ⊓ N)
+    LocalAnalysis.RankThreeTheoremC.GL83P3A6Off.exists_isSylowOf_of_le hyp.isE27.isPGroup (le_inf hyp.le_M hyp.le_N : A ≤ M ⊓ N)
   obtain ⟨hPM, hΩ⟩ := h6 P hP hAP
   have hPA : P ≤ Subgroup.normalizer (A : Set G) :=
     Subgroup.le_normalizer.trans (Sec15.Proof1510.normalizer_le_of_eq_omegaOneThree hΩ.symm)

@@ -6,7 +6,22 @@ import all CFSG.Monster.Existence.Co1Bridge
 public import CFSG.Monster.Existence.ELevelCheck
 import all CFSG.Monster.VisQuot.Simple
 public import CFSG.Monster.Existence.BabyW3Count
-public import CFSG.Monster.Existence.BabyW3Fix
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+public import CFSG.Monster.B.TwoA.Base.Flags
+public meta import CFSG.Monster.B.TwoA.Base.Flags
+public import CFSG.Monster.B.TwoA.Base.Par45A
+public meta import CFSG.Monster.B.TwoA.Base.Par45A
+public meta import CFSG.Monster.B.TwoA.Census.CosetEnumCheck
+public import CFSG.Monster.B.TwoA.Par3.Main
+public meta import CFSG.Monster.B.TwoA.Par3.Main
+public import CFSG.Monster.B.TwoA.Par3.MainBase
+public meta import CFSG.Monster.B.TwoA.Par3.MainBase
+public import CFSG.Monster.B.TwoA.Unitary.Semilinear
+public meta import CFSG.Monster.B.TwoA.Unitary.Semilinear
+public meta import CFSG.Monster.Existence.ELevelBits
+public import CFSG.Open.MonsterY443Defs
+public meta import CFSG.Open.MonsterY443Defs
+public import Certificates.Certificate6020
 
 public section
 
@@ -86,7 +101,7 @@ theorem ncard_fixKappa1 :
       simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at hx
       show modTwoEnd (cosetPair 1).1.2 (vecX x) = vecX x
       rw [modTwoEnd_vecX, hx.2]
-  rw [hset, Set.InjOn.ncard_image, Set.ncard_coe_finset, fix_count_kap_one]
+  rw [hset, Set.InjOn.ncard_image, Set.ncard_coe_finset, CertificateChecks.Batch6020.fix_count]
   intro x hx y hy h
   simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at hx hy
   exact vecX_injective_lt hx.1 hy.1 h
@@ -174,9 +189,9 @@ theorem OLqOpEquivHvis_piVis_cosetRep_one :
 theorem natCard_centralizer_piVis_cosetRep_one :
     Nat.card ↥(Subgroup.centralizer ({piVis (cosetRep 1)} :
       Set (latticeO ⧸ Subgroup.zpowers negOneO)ᵐᵒᵖ)) = 2 ^ 21 * 3 ^ 5 * 5 ^ 2 * 7 := by
-  have h1 := natCard_centralizer_eq_image OLqOpEquivHvis (piVis (cosetRep 1))
+  have h1 := card_centralizer_congr OLqOpEquivHvis (piVis (cosetRep 1))
   rw [OLqOpEquivHvis_piVis_cosetRep_one] at h1
-  have h2 := @natCard_centralizer_eq_image Hvis NativeSporadic.Co1 _ Units.instGroup
+  have h2 := @card_centralizer_congr Hvis NativeSporadic.Co1 _ Units.instGroup
     co1EquivHvis.symm uHvis
   rw [h1, h2]
   exact natCard_centralizer_of_fix orderOf_rCo1 ncard_fix_rCo1

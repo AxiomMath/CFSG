@@ -5,6 +5,7 @@ public import CFSG.Quasithin.EmptyFaithful.S146zGen
 public import CFSG.Quasithin.EmptyFaithful.S146F22
 public import CFSG.Quasithin.Background.F9Sixteen
 public import Certificates.Kernel.J4Count.FixCE
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -69,8 +70,8 @@ theorem FCtx.all_inner (S : Setting146 G T M) (c : FCtx T M K U₁ U₂ s u) {Ug
     intro c' hc' hin
     have hc'H : c' ∈ mcOf T := hUgH hc'
     have hin₂ := c.conjSub_U₂ S hc'H hin
-    have haN₁ : c' ∈ Subgroup.normalizer (U₁ : Set G) := mem_normalizer_of_conjSub_eq hin
-    have haN₂ : c' ∈ Subgroup.normalizer (U₂ : Set G) := mem_normalizer_of_conjSub_eq hin₂
+    have haN₁ : c' ∈ Subgroup.normalizer (U₁ : Set G) := SBc13.mem_normalizer_of_conjSub_eq_self hin
+    have haN₂ : c' ∈ Subgroup.normalizer (U₂ : Set G) := SBc13.mem_normalizer_of_conjSub_eq_self hin₂
     have haNU : c' ∈ Subgroup.normalizer (uOfL22 T M : Set G) := le_normalizer_conjClosure _ _ hc'H
     have haEU : ∀ a ∈ uOfL22 T M, c' * a * c'⁻¹ ∈ uOfL22 T M := fun a ha =>
       (Subgroup.mem_normalizer_iff.mp haNU a).mp ha
@@ -127,7 +128,7 @@ theorem commutator_le_of_conjSub_eq {U₁ Ug : Subgroup G} (hin : ∀ b ∈ Ug, 
     ⁅Ug, U₁⁆ ≤ U₁ := by
   rw [Subgroup.commutator_le]
   intro b hb x hx
-  have haN₁ : b ∈ Subgroup.normalizer (U₁ : Set G) := mem_normalizer_of_conjSub_eq (hin b hb)
+  have haN₁ : b ∈ Subgroup.normalizer (U₁ : Set G) := SBc13.mem_normalizer_of_conjSub_eq_self (hin b hb)
   rw [commutatorElement_def]
   exact U₁.mul_mem ((Subgroup.mem_normalizer_iff.mp haN₁ x).mp hx) (U₁.inv_mem hx)
 
@@ -136,7 +137,7 @@ theorem FCtx.commutator_le_U₂ (S : Setting146 G T M) (c : FCtx T M K U₁ U₂
   rw [Subgroup.commutator_le]
   intro b hb x hx
   have haN₂ : b ∈ Subgroup.normalizer (U₂ : Set G) :=
-    mem_normalizer_of_conjSub_eq (c.conjSub_U₂ S (hUgH hb) (hin b hb))
+    SBc13.mem_normalizer_of_conjSub_eq_self (c.conjSub_U₂ S (hUgH hb) (hin b hb))
   rw [commutatorElement_def]
   exact U₂.mul_mem ((Subgroup.mem_normalizer_iff.mp haN₂ x).mp hx) (U₂.inv_mem hx)
 
@@ -249,7 +250,7 @@ theorem exists_rep_of_relIndex_two {D V U : Subgroup G} (hVU : V ≤ U) (h2 : D.
   have h3 : D.relIndex V ≤ 2 := by
     have := Subgroup.relIndex_le_of_le_right (H := D) hVU (by rw [h2]; norm_num)
     rwa [h2] at this
-  have h4 : D.relIndex V ≠ 0 := relIndex_ne_zero_fin _ _
+  have h4 : D.relIndex V ≠ 0 := Stroth.s1_relIndex_ne_zero _ _
   have hdvd : (D ⊓ V).relIndex V ∣ 2 := by
     rw [h1]
     have : D.relIndex V = 1 ∨ D.relIndex V = 2 := by omega
@@ -276,7 +277,7 @@ theorem FCtx.inner_of_rank_two (S : Setting146 G T M) (c : FCtx T M K U₁ U₂ 
   have hF98 := (S.lemma_14_5_14 (S.isHz_iff.mpr hG)).2
   have hUgH : F8.Uγ (VZ T M) (mcOf T) (g : G) ≤ mcOf T := hF98.Uγ_le_H hsetup
   have hUgab : IsElemAbelian 2 (F8.Uγ (VZ T M) (mcOf T) (g : G)) := hF98.isElemAbelian_Uγ
-  have hUgp : IsPGroup 2 (F8.Uγ (VZ T M) (mcOf T) (g : G)) := isPGroup_of_isElemAbelian hUgab
+  have hUgp : IsPGroup 2 (F8.Uγ (VZ T M) (mcOf T) (g : G)) := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hUgab
   have hDgeq : F8.Dγ (VZ T M) Zz (mcOf T) (g : G) =
       F8.Uγ (VZ T M) (mcOf T) (g : G) ⊓ pCoreOf 2 (mcOf T) := hF98.Dγ_eq_inf_pCoreOf hsetup
   have hpos : 0 < mIdx (F8.Uγ (VZ T M) (mcOf T) (g : G)) (F8.Dγ (VZ T M) Zz (mcOf T) (g : G)) := by
@@ -300,7 +301,7 @@ theorem A₁_le_commutator_strict (S : Setting146 G T M) {g : ↥(((yOfL22 T M) 
   have hG : IsHTM T M (mcOf T) := S.isHTM_mcOf
   have hF98 := (S.lemma_14_5_14 (S.isHz_iff.mpr hG)).2
   have hUab : IsElemAbelian 2 (uOfL22 T M) := S.lemma_14_5_15_two hG
-  have hUp : IsPGroup 2 (uOfL22 T M) := isPGroup_of_isElemAbelian hUab
+  have hUp : IsPGroup 2 (uOfL22 T M) := LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hUab
   have hDHle : ⁅F8.DH (VZ T M) Zz (mcOf T) (g : G), F8.Uγ (VZ T M) (mcOf T) (g : G)⁆ ≤
       F8.A₁ Zz (g : G) :=
     Subgroup.commutator_le.mpr fun d hd x hx => hd.2.2 x hx

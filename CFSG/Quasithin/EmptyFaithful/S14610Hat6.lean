@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.S14610P0
 public import CFSG.Quasithin.EmptyFaithful.S152Y22
 public import CFSG.Quasithin.Background.F6CatTransport
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.Background.B6Sections
 
 public section
 
@@ -13,24 +15,14 @@ open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits
 variable {G : Type} [Group G] [Finite G] {T M : Subgroup G}
 
 omit [Finite G] in
-theorem mem_oTwoZIn_iff_commutator {K : Subgroup G} {x : G} :
-    x ∈ oTwoZIn K ↔ x ∈ K ∧ ∀ w ∈ K, x * w * x⁻¹ * w⁻¹ ∈ pCoreOf 2 K := by
-  rw [S152Y.mem_oTwoZIn_iff]
-  constructor
-  · rintro ⟨hx, h⟩
-    exact ⟨hx, fun w hw => h ⟨w, hw⟩⟩
-  · rintro ⟨hx, h⟩
-    exact ⟨hx, fun w => h w w.2⟩
-
-omit [Finite G] in
 theorem normalizer_le_normalizer_oTwoZIn (K : Subgroup G) :
     Subgroup.normalizer (K : Set G) ≤ Subgroup.normalizer (oTwoZIn K : Set G) := by
   have key : ∀ g ∈ Subgroup.normalizer (K : Set G), ∀ x ∈ oTwoZIn K, g * x * g⁻¹ ∈ oTwoZIn K := by
     intro g hg x hx
-    obtain ⟨hxK, hxc⟩ := mem_oTwoZIn_iff_commutator.mp hx
+    obtain ⟨hxK, hxc⟩ := SmithC27.mem_oTwoZIn_iff.mp hx
     have hgc : g ∈ Subgroup.normalizer (pCoreOf 2 K : Set G) :=
       normalizer_le_normalizer_pCoreOf 2 K hg
-    refine mem_oTwoZIn_iff_commutator.mpr
+    refine SmithC27.mem_oTwoZIn_iff.mpr
       ⟨(Subgroup.mem_normalizer_iff.mp hg x).mp hxK, fun w hw => ?_⟩
     have hw' : g⁻¹ * w * g ∈ K := by
       have := (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (K : Set G)).inv_mem hg) w).mp hw
@@ -47,10 +39,6 @@ theorem normalizer_le_normalizer_oTwoZIn (K : Subgroup G) :
   have := key g⁻¹ ((Subgroup.normalizer (K : Set G)).inv_mem hg) _ hx
   simpa [mul_assoc] using this
 
-omit [Finite G] in
-theorem oTwoZIn_le_self (K : Subgroup G) : oTwoZIn K ≤ K := fun _ hx =>
-  (mem_oTwoZIn_iff_commutator.mp hx).1
-
 theorem Setting146.oTwoUpper_i1Of1469_le (S : Setting146 G T M) (I : Subgroup G) :
     oTwoUpper (i1Of1469 T M I) ≤ lI T M I := by
   have hT2 : IsPGroup 2 T := S.hyp.sylow.1
@@ -60,7 +48,7 @@ theorem Setting146.oTwoUpper_i1Of1469_le (S : Setting146 G T M) (I : Subgroup G)
     normalizer_le_normalizer_oTwoUpper _
       (Subgroup.inf_normalizer_le_normalizer_inf ⟨hTL ht.1, Subgroup.le_normalizer ht.2⟩)
   refine (Subgroup.closure_le _).mpr fun x hx => ?_
-  exact mem_of_odd_orderOf_of_sup_pGroup (hT2.to_le inf_le_left) hTI hx.1 hx.2
+  exact odd_mem_of_sup (hT2.to_le inf_le_left) hTI hx.1 hx.2
 
 omit [Finite G] in
 theorem false_of_perfect_of_le_sup_solvable {K X K₂ : Subgroup G}

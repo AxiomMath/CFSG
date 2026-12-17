@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.S2A1
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.A5.S2Fin2
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.DoubleA3.Remark31Phi
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_3
 
 public section
 
@@ -24,7 +25,7 @@ theorem card_im_of_sylow (P : A5Pi L') {K : Subgroup G} (hK : IsSylowTwoOf K L')
   have hK' : IsPGroup 2 (K.subgroupOf L') :=
     hK.2.1.of_equiv (Subgroup.subgroupOfEquivOfLe hKL).symm
   let Sy : Sylow 2 ↥L' := hK'.toSylow hK.2.2
-  have h1 := sylow_card_alt_five (Sy.mapSurjective P.hα)
+  have h1 := SteinbergCB.nat_card_sylow_two_alternating_five (Sy.mapSurjective P.hα)
   have h2 : ((Sy.mapSurjective P.hα : Sylow 2 (alternatingGroup (Fin 5))) :
       Subgroup (alternatingGroup (Fin 5))) = (K.subgroupOf L').map P.α := by
     rw [Sylow.coe_mapSurjective]
@@ -56,7 +57,7 @@ theorem bf_inv_eq (D : PiData L') {u : G} (hu : u ∈ blockU L') : D.bf u⁻¹ =
   rw [mul_inv_cancel, D.bf_one] at h1
   have : D.bf u⁻¹ = -D.bf u := eq_neg_of_add_eq_zero_right h1.symm
   rw [this]
-  exact neg_eq_of_add_eq_zero_right (ew_add_self _)
+  exact neg_eq_of_add_eq_zero_right (Kc3L3.add_self_evenWeight _)
 
 end Bf
 

@@ -3,6 +3,7 @@ module
 public import CFSG.RankThree.GF2n.Tim81.Sec5.Stmts
 import CFSG.RankThree.GF2n.Tim81.Sec5.S58Big
 import CFSG.RankThree.GF2n.Tim81.Sec5.S53S55
+import CFSG.Shared.Mathlib.Tactic.Group
 
 public section
 
@@ -238,7 +239,7 @@ private theorem q3_range_eq (hS : Sec5Hyp M V) {g h : G}
   have hrangecard : Nat.card ↥φ.range = Nat.card V := by
     calc Nat.card ↥φ.range = Nat.card ↥(conjSubgroup h V) :=
           (Nat.card_congr (MonoidHom.ofInjective hφinj).toEquiv).symm
-      _ = Nat.card V := card_conjSubgroup h V
+      _ = Nat.card V := Stroth80.natCard_conjSubgroup h V
   have hrange_le : φ.range ≤ (⁅conjSubgroup h V, Subgroup.zpowers x₀⁆).subgroupOf
       ⁅Pc M V, conjSubgroup h V⁆ := by
     rintro z ⟨a, rfl⟩
@@ -768,11 +769,11 @@ private theorem q3_hOf_eq (hS : Sec5Hyp M V) {g h : G}
   classical
   have hroot := hS.toRootHyp
   obtain ⟨hE, hC, hC_lt⟩ := q3_equal_data hS hg hh hle
-  obtain ⟨x₀, hx₀P, hx₀C⟩ := _root_.IsConcreteLE.exists_of_lt hC_lt
+  obtain ⟨x₀, hx₀P, hx₀C⟩ := _root_.exists_mem_notMem_of_lt hC_lt
   have hUne : conjSubgroup g V ≠ ⊥ := by
     intro hbot
     have h1 : Nat.card V = 1 := by
-      rw [← card_conjSubgroup g V, hbot]
+      rw [← Stroth80.natCard_conjSubgroup g V, hbot]
       simp
     have h4 := hroot.four_le_card
     omega

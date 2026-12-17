@@ -5,6 +5,8 @@ import Mathlib.Data.ZMod.Basic
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.IntervalCases
 import Mathlib.Tactic.Linarith.Frontend
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Data.ZMod.Basic_4
 
 public section
 
@@ -28,11 +30,6 @@ private lemma z_mul_self {Z : Subgroup Γ} {z : Γ}
       apply hz
       have h' : z * z = z * 1 := by simpa using h
       exact mul_left_cancel h'
-
-omit [Finite Γ] in
-omit [Finite Γ] in
-private lemma z_inv {z : Γ} (hz2 : z * z = 1) : z⁻¹ = z :=
-  inv_eq_of_mul_eq_one_right hz2
 
 omit [Finite Γ] in
 omit [Finite Γ] in
@@ -141,7 +138,7 @@ private lemma exists_involution {Z N : Subgroup Γ} [N.Normal] {z : Γ}
     have hxeq : x = z⁻¹ := by
       have h' := congrArg (· * z⁻¹) h
       simpa [mul_assoc] using h'
-    rw [hxeq, z_inv hz2]
+    rw [hxeq, inv_eq_of_sq hz2]
     exact (hZ z).mpr (Or.inr rfl)
   have hxzz : x * z ≠ z := by
     intro h
@@ -450,11 +447,6 @@ private lemma orbit_anticommute {Z N : Subgroup Γ} [N.Normal] {z c s₀ : Γ}
 
 omit [Finite Γ] in
 omit [Finite Γ] in
-private lemma conj_mul (γ x y : Γ) :
-    γ * (x * y) * γ⁻¹ = (γ * x * γ⁻¹) * (γ * y * γ⁻¹) := by group
-
-omit [Finite Γ] in
-omit [Finite Γ] in
 private lemma z_pow_mul_eq {z : Γ} (hzc : ∀ g : Γ, g * z = z * g) (k l : ℕ) (a b : Γ) :
     (z ^ k * a) * (z ^ l * b) = z ^ (k + l) * (a * b) := by
   have h1 : (z ^ k * a) * (z ^ l * b) = z ^ k * (a * z ^ l) * b := by group
@@ -485,7 +477,7 @@ private lemma conj_pow_anti {z c s : Γ} (hanti : c * s = z * (s * c))
       have hs1 : c * s * c⁻¹ = z * s := by rw [hanti]; group
       rw [pow_succ s]
       calc c * (s ^ n * s) * c⁻¹
-          = (c * s ^ n * c⁻¹) * (c * s * c⁻¹) := by rw [conj_mul]
+          = (c * s ^ n * c⁻¹) * (c * s * c⁻¹) := by rw [aux_conj_mul]
         _ = (z ^ n * s ^ n) * (z * s) := by rw [ih, hs1]
         _ = z ^ (n + 1) * (s ^ n * s) := zpow_mul_move hzc n s
 
@@ -558,7 +550,7 @@ private lemma prod4_conj {Z N : Subgroup Γ} [N.Normal] {z c s₀ : Γ}
         * (orbit c s₀ (j : ℕ) * orbit c s₀ ((1 : Fin 4) : ℕ) ^ (e 1 : ℕ) * (orbit c s₀ (j : ℕ))⁻¹)
         * (orbit c s₀ (j : ℕ) * orbit c s₀ ((2 : Fin 4) : ℕ) ^ (e 2 : ℕ) * (orbit c s₀ (j : ℕ))⁻¹)
         * (orbit c s₀ (j : ℕ) * orbit c s₀ ((3 : Fin 4) : ℕ) ^ (e 3 : ℕ) * (orbit c s₀ (j : ℕ))⁻¹) by
-    simp only [conj_mul]]
+    simp only [aux_conj_mul]]
   rw [hfactor 0, hfactor 1, hfactor 2, hfactor 3]
   rw [z_prod4_collect hzc]
   rfl
@@ -769,13 +761,6 @@ private lemma involution_class {Z N : Subgroup Γ} [N.Normal] {z c s₀ : Γ}
   have hmulZ : u * orbit c s₀ 4 ∈ Z := hcen _ hmulN (commute_of_commute_four hspan hcomm4)
   refine ⟨4, by norm_num, ?_⟩
   rwa [show (orbit c s₀ 4)⁻¹ = orbit c s₀ 4 from inv_eq_of_mul_eq_one_right (hksq 4)]
-
-omit [Finite Γ] in
-omit [Finite Γ] in
-private lemma class_trans {Z : Subgroup Γ} {x y w : Γ} (h1 : x * y⁻¹ ∈ Z) (h2 : y * w⁻¹ ∈ Z) :
-    x * w⁻¹ ∈ Z := by
-  rw [show x * w⁻¹ = (x * y⁻¹) * (y * w⁻¹) by group]
-  exact Z.mul_mem h1 h2
 
 omit [Finite Γ] in
 omit [Finite Γ] in

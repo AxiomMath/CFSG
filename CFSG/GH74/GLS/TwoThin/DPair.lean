@@ -4,6 +4,8 @@ public import CFSG.GH74.GLS.TwoThin.Equivariance
 public import CFSG.GH74.GLS.TwoThin.PhiData
 public import CFSG.GH74.GLS.TwoThin.PumpData
 public import CFSG.GH74.GLS.TwoThin.Reduction
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -31,7 +33,7 @@ theorem conjSub_eq_of_mem_sup {H : Type*} [Group H] {A B : Subgroup H} (hAB : �
     rw [← SetLike.mem_coe, coe_sup_of_commutator_eq_bot hAB] at hg
     obtain ⟨a₁, ha₁, b₁, hb₁, rfl⟩ := hg
     rintro _ ⟨a, ha, rfl⟩
-    have hc : a * b₁ = b₁ * a := (commute_of_commutator_eq_bot' hAB ha hb₁).eq
+    have hc : a * b₁ = b₁ * a := (commute_of_comm hAB ha hb₁).eq
     have : (MulAut.conj (a₁ * b₁)) a = a₁ * a * a₁⁻¹ := by
       simp only [MulAut.conj_apply, mul_inv_rev]
       calc a₁ * b₁ * a * (b₁⁻¹ * a₁⁻¹) = a₁ * (b₁ * a * b₁⁻¹) * a₁⁻¹ := by group
@@ -43,17 +45,6 @@ theorem conjSub_eq_of_mem_sup {H : Type*} [Group H] {A B : Subgroup H} (hAB : �
   have h2 := hle g⁻¹ (inv_mem hg)
   calc A = conjSub g (conjSub g⁻¹ A) := (conjSub_conjSub_inv g A).symm
     _ ≤ conjSub g A := Subgroup.map_mono h2
-
-omit [Group H] in
-theorem map_conj_eq_of_mem {H : Type*} [Group H] (L : Subgroup H) {l : H} (hl : l ∈ L) :
-    L.map (MulAut.conj l).toMonoidHom = L := by
-  ext z
-  constructor
-  · rintro ⟨a, ha, rfl⟩
-    exact mul_mem (mul_mem hl ha) (inv_mem hl)
-  · intro hz
-    exact ⟨l⁻¹ * z * l, mul_mem (mul_mem (inv_mem hl) hz) hl,
-      by simp [MulAut.conj_apply, mul_assoc]⟩
 
 end Basic
 
@@ -111,7 +102,7 @@ theorem dpair_analysis (hC : B2PumpupClosed G) {x : G} {K : Subgroup G}
     exact map_conj_eq_of_mem L (hvert.2 hsmem)
   obtain ⟨e1⟩ := hat_equiv_subgroupOf hK'Y
   obtain ⟨e2⟩ := hat_equiv_map
-    (Components.mathlib_subnormal_of_chain hK'2.1 Subgroup.IsSubnormal.top)
+    (Open.IsSubnormal.mathlib hK'2.1 Subgroup.IsSubnormal.top)
   have hK'L : Nat.card (↥K' ⧸ pPrimeCore 2 ↥K') = Nat.card ↥L := by
     rw [Nat.card_congr (e1.trans e2).toEquiv]
     exact Nat.card_congr (MulEquiv.subgroupCongr himgL).toEquiv
@@ -136,7 +127,7 @@ theorem dpair_analysis (hC : B2PumpupClosed G) {x : G} {K : Subgroup G}
     rw [Set.mem_singleton_iff.mp hg]
     exact hxq
   have hqX : q ∈ normalizer ((K ⊓ Y' : Subgroup G) : Set G) :=
-    mem_normalizer_inf hqs.1 (Subgroup.le_normalizer hqY)
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf hqs.1 (Subgroup.le_normalizer hqY)
   have hΛq : ∀ a ∈ Λ, q * a * q⁻¹ ∈ Λ := fun a ha =>
     conj_mem_of_unique_isPCompIn hΛpc hΛuniq hqX ha
   have hstar : ∀ (a : G) (ha : a ∈ Λ), barMk ↥Y' (⟨q, hqY⟩ * ⟨a, hΛY ha⟩ * ⟨q, hqY⟩⁻¹) =

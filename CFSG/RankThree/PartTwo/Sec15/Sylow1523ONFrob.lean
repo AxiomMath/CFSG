@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsF3
 public import CFSG.RankThree.PartTwo.Sec3.MinimalCommutatorTwoGroup
 public import Certificates.Certificate152301
 import all CFSG.Blueprint.NativeSporadic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -199,7 +200,7 @@ theorem frobPair_of_rels {S : Type*} [Group S] [Finite S] {a t : S} (ha2 : a ^ 2
     have haZ : a ∈ Z := hc0 ▸ hgen 0 (by norm_num)
     rw [hbot, Subgroup.mem_bot] at haZ
     exact ha1 haZ
-  · exact CFSG.RankThree.PartTwo.Sec3.mem_normalizer_of_forall_conj_mem hconj
+  · exact mem_normalizer_of_forall hconj
   · intro z hzZ hz
     have h3z : t ^ 3 * z * (t ^ 3)⁻¹ = z := by
       rw [show t ^ 3 * z * (t ^ 3)⁻¹ = t * (t * (t * z * t⁻¹) * t⁻¹) * t⁻¹ by
@@ -208,16 +209,12 @@ theorem frobPair_of_rels {S : Type*} [Group S] [Finite S] {a t : S} (ha2 : a ^ 2
     rw [h3z, hz] at hzz
     exact mul_left_cancel (a := z) (by rw [mul_one]; exact hzz.symm)
 
-theorem on_frobenius_check :
-    (ops3 154).frobCheck onFrobData = true :=
-  Certificates.certificate152301
-
 theorem ON_frobenius_pair :
     ∃ Z : Subgroup NativeSporadic.ON, IsPGroup 2 Z ∧ (∀ x ∈ Z, ∀ y ∈ Z, x * y = y * x) ∧
       Z ≠ ⊥ ∧ ∃ t : NativeSporadic.ON, t ^ 7 = 1 ∧ t ∈ Subgroup.normalizer (Z : Set _) ∧
         ∀ z ∈ Z, t * z * t⁻¹ = z → z = 1 := by
   obtain ⟨a, t, ha2, ha1, ht7, h1, h2, h3⟩ :=
-    (spec3 154).frob_of_check onFrobData on_frobenius_check
+    (spec3 154).frob_of_check onFrobData Certificates.certificate152301
   obtain ⟨Z, hZ2, hZab, hZ1, htN, htfix⟩ := frobPair_of_rels (S := NativeSporadic.ON) ha2 ha1 h1 h2 h3
   exact ⟨Z, hZ2, hZab, hZ1, t, ht7, htN, htfix⟩
 

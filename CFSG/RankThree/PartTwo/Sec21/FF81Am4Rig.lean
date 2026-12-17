@@ -88,13 +88,13 @@ theorem Setup.card_Rp
   have heq : conjBy n (Op 2 (Cen t₀) ⊓ Cen b₂) = Op 2 (Cen t₀) ⊓ Cen b₃ := by
     rw [conjBy_op_two_inf_cen (hD.h4.L_le_cen hnL), hn2]
   show Nat.card ↥(Op 2 (Cen t₀) ⊓ Cen b₃) = 32
-  rw [← heq, card_conjBy]
+  rw [← heq, L41.card_conjBy]
   exact h32
 
 omit [Finite G] in
 theorem Rp_normal {x : G} (hxt : x ∈ Cen t₀) (hxb : x ∈ Cen b₃) {r : G} (hr : r ∈ Rp t₀ b₃) :
     x * r * x⁻¹ ∈ Rp t₀ b₃ :=
-  ⟨op_two_conj hxt hr.1, (Cen b₃).mul_mem ((Cen b₃).mul_mem hxb hr.2) ((Cen b₃).inv_mem hxb)⟩
+  ⟨FF79.op2_conj_mem hxt hr.1, (Cen b₃).mul_mem ((Cen b₃).mul_mem hxb hr.2) ((Cen b₃).inv_mem hxb)⟩
 
 omit [Finite G] in
 theorem Rp_two_pow {r : G} (hr : r ∈ Rp t₀ b₃) : ∃ k : ℕ, r ^ (2 ^ k) = 1 := by
@@ -146,7 +146,7 @@ theorem Setup.Q_comm (hs : Setup b L B b₁ b₂ b₃ t₀ fL g) {x y : K3}
     (hx : x ∈ Qsub fL g t₀ b₃) (hy : y ∈ Qsub fL g t₀ b₃) : x * y = y * x := by
   apply hs.thetaM_injective
   rw [map_mul, map_mul]
-  exact comm_of_isElemAb hs.hD.h43.2.1 _ hx.1 _ hy.1
+  exact S59.comm_elemAb hs.hD.h43.2.1 _ hx.1 _ hy.1
 
 theorem Setup.tM_mem_Q (hs : Setup b L B b₁ b₂ b₃ t₀ fL g) : tM ∈ Qsub fL g t₀ b₃ := by
   have hb := hs.hD.h4.basis
@@ -252,7 +252,7 @@ theorem S3_normal_isPGroup_eq_bot {N : Subgroup K3} (hNS : N ≤ S3)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have : Group.IsNilpotent ↥(N.subgroupOf S3) := hp'.isNilpotent
   have hsol : Group.IsSolvable ↥(N.subgroupOf S3) := inferInstance
-  have hle := CFSG.SignalizerFunctorTheorem.Nonsolvable.le_solvableRadical hNn hsol
+  have hle := Timmesfeld.Bridge.le_solvableRadical' hNn hsol
   rw [CFSG.RankThree.CASymplecticSubfield.solvableRadical_eq_bot_of_mulEquiv_perm_six e,
     le_bot_iff] at hle
   rw [eq_bot_iff]

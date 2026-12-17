@@ -36,7 +36,7 @@ theorem is_h {j i : Nat} (hj : j < 4) (hi : i < 6) :
   have hk : 6 * j + i < 24 := by omega
   have h := IS.all (6 * j + i) hk
   unfold imgSj at h
-  rw [sb_eq, sb_eq] at h
+  rw [CFSG.KS.PF.strictB_eqP, CFSG.KS.PF.strictB_eqP] at h
   have e1 : Nat.div (6 * j + i) 6 = j := by
     change (6 * j + i) / 6 = j
     omega

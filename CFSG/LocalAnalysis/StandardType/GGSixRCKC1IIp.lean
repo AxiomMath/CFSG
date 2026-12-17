@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKC1IIpDefs
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKC1Helpers
 public import CFSG.LocalAnalysis.StandardType.GGRootNormInner
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -16,7 +17,7 @@ theorem rck_coreCommAt_of_weakK1At {X : Type} [Group X] [Finite X] {J V : Subgro
     (hV : IsElemAbelian 2 V) (hK1 : WeakK1At J V r) : CoreCommAt J V r := by
   set H : Subgroup X := J ⊓ Subgroup.centralizer ({r} : Set X) with hHdef
   set Y : Subgroup X := pCoreOf 2 H with hYdef
-  have hYleH : Y ≤ H := GGRootNorm.pCoreOf_le H
+  have hYleH : Y ≤ H := rckGL1_pCoreOf_le H
   have hYJ : Y ≤ J := hYleH.trans inf_le_left
   have hYC : Y ≤ Subgroup.centralizer ({r} : Set X) := hYleH.trans inf_le_right
   have hVH : V ≤ H := by
@@ -26,7 +27,7 @@ theorem rck_coreCommAt_of_weakK1At {X : Type} [Group X] [Finite X] {J V : Subgro
       (Subtype.ext_iff.mp (hV.1.is_comm.comm ⟨v, hv⟩ ⟨r, hrV⟩))
   have hNY : H ≤ Subgroup.normalizer (Y : Set X) := GGRootNorm.le_normalizer_pCoreOf H
   intro v hv y hy
-  obtain ⟨k, z, hzC, heq⟩ := hK1 Y (GGRootNorm.isPGroup_pCoreOf H)
+  obtain ⟨k, z, hzC, heq⟩ := hK1 Y (ASVolI.burnsideI23x_pCoreOf_isPGroup H)
     (hYJ.trans Subgroup.le_normalizer) hYC
     (fun c hcJ hcr => hNY (Subgroup.mem_inf.mpr
       ⟨hcJ, Subgroup.mem_centralizer_singleton_iff.mpr hcr⟩)) v hv y hy
@@ -46,7 +47,7 @@ theorem rck_coreCommAt_of_weakK1At {X : Type} [Group X] [Finite X] {J V : Subgro
     intro g
     apply Subtype.ext
     exact hzC (g : X) g.2
-  obtain ⟨m, hm⟩ := (IsPGroup.iff_orderOf.mp (GGRootNorm.isPGroup_pCoreOf H)) ⟨c, hcY⟩
+  obtain ⟨m, hm⟩ := (IsPGroup.iff_orderOf.mp (ASVolI.burnsideI23x_pCoreOf_isPGroup H)) ⟨c, hcY⟩
   have hm' : orderOf c = 2 ^ m := by
     rw [← Subgroup.orderOf_mk c hcY]
     exact hm

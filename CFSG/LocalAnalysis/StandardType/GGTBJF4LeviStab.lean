@@ -38,8 +38,8 @@ theorem f4_root_eq_of_modp
   have hexp : iform (c' - c) (c' - c) = iform c' c' - 2 * iform c' c + iform c c := by
     rw [iform_sub_left, iform_sub_right, iform_sub_right, iform_comm c c']
     ring
-  have hcc := CFSG.SeitzReduction.F4Pilot.iform_self_eq_two_or_four hc
-  have hcc' := CFSG.SeitzReduction.F4Pilot.iform_self_eq_two_or_four hc'
+  have hcc := LieType.SeitzGeneration.ExcHighThree.f4_iform_self hc
+  have hcc' := LieType.SeitzGeneration.ExcHighThree.f4_iform_self hc'
   have hcross : -4 ≤ iform c' c := by
     have h1 := ggTBJ_f4_abs_corootPair_le hc' hc
     have h2 := corootPair_mul hc c'
@@ -82,7 +82,7 @@ theorem mem_closure_rootReflection_of_fix_F4
       exact hw
     · refine mem_kernelReflectionGroup_of_coprime hp ha hw ?_
       have hcard : orderOf w ∣ 1152 := by
-        rw [← CFSG.RankThree.PartOne.K133H.card_weylGroup_F4]
+        rw [← Monster.B.Geometry.card_f4WeylGroup]
         exact orderOf_dvd_natCard w
       refine Nat.Coprime.coprime_dvd_left hcard ?_
       have h1152 : (1152 : ℕ) = 2 ^ 7 * 3 ^ 2 := by norm_num

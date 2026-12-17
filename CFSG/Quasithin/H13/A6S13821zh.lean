@@ -79,7 +79,7 @@ theorem K4pre_le_pCoreOf {H : Subgroup G} (hH : H ∈ S.Hz)
   have hchar : (CFSG.Open.pCore 2 ↥X).Characteristic := by
     infer_instance
   have hHO : H ≤ Subgroup.normalizer ((pCoreOf 2 X : Subgroup G) : Set G) :=
-    hHX.trans (normalizer_le_normalizer_map_of_characteristic (CFSG.Open.pCore 2 ↥X))
+    hHX.trans (Holt.General.NoRelevant.normalizer_le_normalizer_map (CFSG.Open.pCore 2 ↥X))
   exact hNO.trans (le_pCoreOf_of_le_normalizer 2 ((pCoreOf_le 2 X).trans hXH) hHO
     (pCoreOf_isPGroup 2 X))
 

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Vol2.Ch11SecD553
 public import CFSG.Quasithin.Vol2.Ch11SecBNPMainS
 public import CFSG.Quasithin.Vol2.Ch11SecE44S
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -19,11 +20,11 @@ theorem stmt11_4_4_of_p778S (hp778 : SecB.AS_p778_nParamS) (h331 : Stmt3_3_1)
     h.fsu.qtke h.fsu.sylow ⟨SecA.isMaxTwoLocal_M h331 h, h.normal⟩ hH hlie le_rfl
   have hsylH : QuasithinUnique.IsSylowTwoOf T H :=
     isSylowTwoOf_of_quasithinIsSylowTwo h.fsu.sylow hH.1.1
-  rw [sup_comm, SecD.oTwoUpper_sup_eq_of_sylow' hsylH] at hn1
+  rw [sup_comm, C1Pack12.oTwoUpper_sup_eq_of_sylow hsylH] at hn1
   have hzT : z ∈ T := SecA.fsuV_le_T h hz.1
   have heven : Even (Nat.card H) := by
     rw [even_iff_two_dvd]
-    exact dvd_trans (SecD.two_dvd_card_of_ne_bot (hT2.to_le (Subgroup.zpowers_le.mpr hzT))
+    exact dvd_trans (two_dvd_card_of_isPGroup (hT2.to_le (Subgroup.zpowers_le.mpr hzT))
       (Subgroup.zpowers_ne_bot.mpr hz1))
       (Subgroup.card_dvd_of_le (Subgroup.zpowers_le.mpr (hH.1.1 hzT)))
   exact SecD.nParam_eq_one_of_le_one hn1 heven

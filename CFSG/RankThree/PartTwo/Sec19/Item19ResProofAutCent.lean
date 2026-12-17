@@ -10,6 +10,16 @@ import CFSG.RankThree.PartTwo.Sec13.Item138ProofOmega
 import CFSG.RankThree.PartTwo.Sec13.Item138NMod9
 import CFSG.RankThree.PartTwo.Sec12.Item123Inputs
 import CFSG.RankThree.PartTwo.Sec19.Step1919NarrowRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Data.Nat.Factorization.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.RankThree.PartTwo.Sec13.Item13Models
+import CFSG.Shared.RankThree.PartTwo.Sec6.Item612Plus
 
 public section
 
@@ -20,21 +30,6 @@ open CFSG CFSG.RankThree CFSG.RankThree.PartTwo
 section Abstract
 
 variable {Y : Type*} [Group Y] [Finite Y]
-
-theorem commute_of_card_le_nine {Z : Type*} [Group Z] [Finite Z] (hZ : IsPGroup 3 Z)
-    (h9 : Nat.card Z ≤ 9) (a b : Z) : a * b = b * a := by
-  have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨k, hk⟩ := IsPGroup.iff_card.mp hZ
-  have hk2 : k ≤ 2 := by
-    by_contra h
-    have : 3 ^ 3 ≤ 3 ^ k := Nat.pow_le_pow_right (by norm_num) (by omega)
-    omega
-  interval_cases k
-  · have : Subsingleton Z := (Nat.card_eq_one_iff_unique.mp (by simpa using hk)).1
-    exact Subsingleton.elim _ _
-  · have : IsCyclic Z := isCyclic_of_prime_card (by simpa using hk)
-    exact (IsCyclic.isMulCommutative (α := Z)).is_comm.comm a b
-  · exact (IsPGroup.isMulCommutative_of_card_eq_prime_sq (p := 3) hk).is_comm.comm a b
 
 theorem card_eq_of_not_comm {P : Subgroup Y} (hP : IsPGroup 3 P) (h27 : Nat.card P ≤ 27)
     (hnab : ∃ a ∈ P, ∃ b ∈ P, a * b ≠ b * a) : Nat.card P = 27 := by
@@ -241,14 +236,11 @@ open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner)
 open CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
   (higher_linear_outer_order_divides_field_gcd_bound)
 
-theorem finite_mulAut (X : Type*) [Group X] [Finite X] : Finite (MulAut X) :=
-  Finite.of_injective (fun e : MulAut X => (e : X → X)) fun _ _ h => MulEquiv.ext (congrFun h)
-
 theorem card_le_of_isPGroup {X : Type*} [Group X] [Finite X] (hX : (Nat.card X).factorization 3 = 2)
     (hOut : ¬ 9 ∣ Nat.card (Outer X)) (P : Subgroup (MulAut X)) (hP : IsPGroup 3 P) :
     Nat.card P ≤ 27 := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  have := finite_mulAut X
+  have := finite_mulAut_of_finite X
   have hA := Subgroup.card_mul_index (inner X)
   rw [Subgroup.index_eq_card] at hA
   have hinnX : Nat.card (inner X) ∣ Nat.card X := Subgroup.card_range_dvd _
@@ -268,7 +260,7 @@ theorem card_le_of_isPGroup {X : Type*} [Group X] [Finite X] (hX : (Nat.card X).
   have hk3 : k ≤ 3 := by
     have h1 := (Nat.Prime.pow_dvd_iff_le_factorization Nat.prime_three
       (Nat.mul_ne_zero hI0 hO0)).mp hdvd
-    rw [Nat.factorization_mul hI0 hO0, Finsupp.add_apply] at h1
+    rw [Nat.factorization_mul hI0 hO0, add_apply] at h1
     omega
   rw [hk]
   calc 3 ^ k ≤ 3 ^ 3 := Nat.pow_le_pow_right (by norm_num) hk3
@@ -347,14 +339,6 @@ theorem mk_mem_normalizer_projImage (hπ : π = false → UnitaryFieldData p f K
     rw [map_mul, map_mul, map_inv, hse]
     group
 
-theorem isPGroup_zpowers_of_pow_three {M : Type*} [Group M] {x : M} (h : x ^ 3 = 1) :
-    IsPGroup 3 (Subgroup.zpowers x) := by
-  rintro ⟨_, n, rfl⟩
-  refine ⟨1, Subtype.ext ?_⟩
-  change (x ^ n) ^ 3 ^ 1 = 1
-  rw [pow_one, ← zpow_natCast, ← _root_.zpow_mul, mul_comm, _root_.zpow_mul, zpow_natCast, h,
-    _root_.one_zpow]
-
 theorem exists_not_comm_threeSubgroup_model (hK : PiField π p f K) (hq : ModThree π (p ^ f))
     [Finite K] [Group.IsPerfect (projImage (slPi π 3 (p ^ f) K))] :
     ∃ P₀ : Subgroup (MulAut (projImage (slPi π 3 (p ^ f) K))), IsPGroup 3 P₀ ∧
@@ -365,15 +349,15 @@ theorem exists_not_comm_threeSubgroup_model (hK : PiField π p f K) (hq : ModThr
     unfold ProjGenLinGroup
     infer_instance
   have hZ := center_projImage_eq_bot hK hq
-  have hinj := Sec4.Item434Kit.conj_injective_of_center_eq_bot hZ
+  have hinj := conj_injective_of_center_bot hZ
   obtain ⟨τ, hτ, hτ1⟩ := exists_tau hK hq
   obtain ⟨dM, cM, hdM, hcM, hdc, hdo, -, -⟩ := Step1915WProof.exists_heisPair hK hq hτ hτ1
   have ht := mk_mem_normalizer_projImage hπ (phaseGL_mem_glPi hK hq hτ)
   set δ : MulAut M := M.normalizerMonoidHom ⟨_, ht⟩ with hδ
   have hδd : δ dM = dM := Subtype.ext (by
-    rw [hδ, normalizerMonoidHom_apply_coe, hdM, mk_phase_diagTau])
+    rw [hδ, StandardType.GGRootNorm.coe_normalizerMonoidHom, hdM, mk_phase_diagTau])
   have hδc : δ cM = dM * cM := Subtype.ext (by
-    rw [hδ, normalizerMonoidHom_apply_coe, hcM, mk_phase_cycThree, Subgroup.coe_mul, hdM, hcM])
+    rw [hδ, StandardType.GGRootNorm.coe_normalizerMonoidHom, hcM, mk_phase_cycThree, Subgroup.coe_mul, hdM, hcM])
   have hδ3 : δ ^ 3 = 1 := by
     rw [hδ, ← map_pow]
     have h1 : (⟨_, ht⟩ : Subgroup.normalizer ((M : Subgroup (ProjGenLinGroup (Fin 3) K)) :
@@ -386,29 +370,29 @@ theorem exists_not_comm_threeSubgroup_model (hK : PiField π p f K) (hq : ModThr
   have hab : a * b = b * a := by rw [ha, hb, ← map_mul, hdc, map_mul]
   have hd3 : dM ^ 3 = 1 := by simpa [hdo] using pow_orderOf_eq_one dM
   have hc3 : cM ^ 3 = 1 := Subtype.ext (by
-    rw [Subgroup.coe_pow, hcM, ← map_pow, cycThree_pow_three, map_one]
+    rw [Subgroup.coe_pow, hcM, ← map_pow, Sec13.RonanItem137PGL.cycThree_cube, map_one]
     rfl)
   have ha3 : a ^ 3 = 1 := by rw [ha, ← map_pow, hd3, map_one]
   have hb3 : b ^ 3 = 1 := by rw [hb, ← map_pow, hc3, map_one]
   set N₀ : Subgroup (MulAut M) := Subgroup.zpowers a ⊔ Subgroup.zpowers b with hN₀
-  have hN₀3 : IsPGroup 3 N₀ := (isPGroup_zpowers_of_pow_three ha3).to_sup_of_normal_left'
-    (isPGroup_zpowers_of_pow_three hb3)
-    (Subgroup.zpowers_le.mpr (Sec12.mem_normalizer_zpowers_of_commute hab.symm))
+  have hN₀3 : IsPGroup 3 N₀ := (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three ha3).to_sup_of_normal_left'
+    (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hb3)
+    (Subgroup.zpowers_le.mpr (LocalAnalysis.UniquenessCase.UC22.R847O3.mem_normalizer_zpowers_of_mul_comm hab.symm))
   have hδa : δ * a * δ⁻¹ = a := by
-    rw [ha, KFacts.mul_mulAutConj_mul_inv, hδd]
+    rw [ha, Fischer.mul_conj_mul_inv, hδd]
   have hδb : δ * b * δ⁻¹ = a * b := by
-    rw [hb, KFacts.mul_mulAutConj_mul_inv, hδc, map_mul]
+    rw [hb, Fischer.mul_conj_mul_inv, hδc, map_mul]
   have hδN : Subgroup.zpowers δ ≤ Subgroup.normalizer (N₀ : Set (MulAut M)) := by
-    have := finite_mulAut M
+    have := finite_mulAut_of_finite M
     rw [Subgroup.zpowers_le]
-    refine Sec13.Item138Proof.mem_normalizer_sup_zpowers ?_ ?_
+    refine Sec13.Item131bProof.mem_normalizer_sup ?_ ?_
     · rw [hδa]
       exact Subgroup.mem_sup_left (Subgroup.mem_zpowers a)
     · rw [hδb]
       exact mul_mem (Subgroup.mem_sup_left (Subgroup.mem_zpowers a))
         (Subgroup.mem_sup_right (Subgroup.mem_zpowers b))
   refine ⟨N₀ ⊔ Subgroup.zpowers δ,
-    hN₀3.to_sup_of_normal_left' (isPGroup_zpowers_of_pow_three hδ3) hδN,
+    hN₀3.to_sup_of_normal_left' (LocalAnalysis.GLTheoremA.H301B.Co2Syl.isPGroup_zpowers_three hδ3) hδN,
     δ, Subgroup.mem_sup_right (Subgroup.mem_zpowers δ),
     b, Subgroup.mem_sup_left (Subgroup.mem_sup_right (Subgroup.mem_zpowers b)), ?_⟩
   intro h
@@ -424,7 +408,7 @@ theorem exists_not_comm_threeSubgroup_model (hK : PiField π p f K) (hq : ModThr
 theorem exists_not_comm_threeSubgroup {X : Type} [Group X] [Finite X] {p e : ℕ} [Fact p.Prime]
     (he : 1 ≤ e) (hiso : Sec4.IsoLThreePi X p e) (hperf : Group.IsPerfect X) :
     ∃ P₀ : Subgroup (MulAut X), IsPGroup 3 P₀ ∧ ∃ a ∈ P₀, ∃ b ∈ P₀, a * b ≠ b * a := by
-  obtain ⟨π, K, _, hK, hq, ⟨ψ⟩⟩ := Sec13.exists_projImage_model he hiso
+  obtain ⟨π, K, _, hK, hq, ⟨ψ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi he hiso
   have := hK.finite
   have : Group.IsPerfect (projImage (slPi π 3 (p ^ e) K)) :=
     Group.IsPerfect.ofSurjective (f := ψ.toMonoidHom) ψ.surjective
@@ -452,7 +436,7 @@ theorem transitive_sylow {X : Type} [Group X] [Finite X] {p e : ℕ} [Fact p.Pri
   obtain ⟨hS9, -⟩ := Step1915WProof.ks1917Lie3Sylow X p e he hiso h91 h98 S
   have h9 : (Nat.card X).factorization 3 = 2 :=
     Sec13.Item138Proof.factorization_card_three_eq_two he hiso (by omega)
-  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.exists_projImage_model he hiso
+  obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi he hiso
   have := hK.finite
   have : Finite (ProjGenLinGroup (Fin 3) K) := by
     unfold ProjGenLinGroup
@@ -464,7 +448,7 @@ theorem transitive_sylow {X : Type} [Group X] [Finite X] {p e : ℕ} [Fact p.Pri
   obtain ⟨dM, cM, hdM, hcM, hdc, hdo, hco, hcd⟩ := Step1915WProof.exists_heisPair hK hq hτ hτ1
   set E := Subgroup.zpowers dM ⊔ Subgroup.zpowers cM with hE
   have hE9 : Nat.card E = 9 := by
-    rw [hE, Step1919NarrowRank.card_sup_zpowers_of_orderOf _ hco hcd (by
+    rw [hE, Sec20.Res7.card_sup_zpowers _ hco hcd (by
       rintro _ ⟨k, rfl⟩
       exact ((Commute.zpow_left hdc k).eq)), Nat.card_zpowers, hdo]
   set S₀ := Sylow.ofCard E (by rw [hE9, h9M]; norm_num) with hS₀
@@ -511,7 +495,7 @@ theorem transitive_sylow {X : Type} [Group X] [Finite X] {p e : ℕ} [Fact p.Pri
     have h2 := congrArg (fun w => k⁻¹ * w * k) h1
     simpa [mul_assoc] using h2
   have hsup9 : Nat.card (Subgroup.zpowers x₁ ⊔ Subgroup.zpowers x₂ : Subgroup X) = 9 := by
-    rw [Step1919NarrowRank.card_sup_zpowers_of_orderOf _ hx₂o hx₂x₁ (by
+    rw [Sec20.Res7.card_sup_zpowers _ hx₂o hx₂x₁ (by
       rintro _ ⟨j, rfl⟩
       exact ((Commute.zpow_left hx₁₂ j).eq)), Nat.card_zpowers, hx₁,
       MulEquiv.orderOf_eq, ← MulAut.conj_apply, MulEquiv.orderOf_eq, hdo]
@@ -537,12 +521,6 @@ theorem transitive_sylow {X : Type} [Group X] [Finite X] {p e : ℕ} [Fact p.Pri
   obtain ⟨n, ⟨-, hnN⟩, hnxy⟩ := htr x hxS hx1 y hyS hy1
   exact ⟨n, hSeq ▸ hnN, hnxy⟩
 
-theorem factorization_seventyTwo_two : (72 : ℕ).factorization 2 = 3 := by
-  rw [show (72 : ℕ) = 2 ^ 3 * 9 by norm_num, Nat.factorization_mul (by norm_num) (by norm_num),
-    Finsupp.add_apply, Nat.Prime.factorization_pow Nat.prime_two,
-    Nat.factorization_eq_zero_of_not_dvd (by norm_num : ¬ 2 ∣ 9)]
-  simp
-
 theorem autCent_of_eq_two {X : Type} [Group X] [Finite X] {p e : ℕ} [Fact p.Prime] (he : 1 ≤ e)
     (hiso : Sec4.IsoLThreePi X p e) (hq2 : p ^ e = 2) (h91 : p ^ e % 9 ≠ 1) (h98 : p ^ e % 9 ≠ 8)
     (S : Sylow 3 X) (hS9 : Nat.card (S : Subgroup X) = 9)
@@ -552,7 +530,7 @@ theorem autCent_of_eq_two {X : Type} [Group X] [Finite X] {p e : ℕ} [Fact p.Pr
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hX72 : Nat.card X = 72 := by
-    obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.exists_projImage_model he hiso
+    obtain ⟨π, K, _, hK, hq, ⟨φ⟩⟩ := Sec13.L3Proof.exists_model_of_isoLThreePi he hiso
     have hc := Sec13.card_projImage_slPi_mul_three hK hq
     rw [← Nat.card_congr φ.toEquiv, hq2] at hc
     cases π
@@ -650,11 +628,6 @@ theorem autCent_of_eq_two {X : Type} [Group X] [Finite X] {p e : ℕ} [Fact p.Pr
 
 end Two
 
-theorem center_eq_bot_of_mulEquiv {X Y : Type*} [Group X] [Group Y] (φ : X ≃* Y)
-    (h : Subgroup.center Y = ⊥) : Subgroup.center X = ⊥ := by
-  rw [← CFSG.ComponentClassification.OuterAutomorphisms.center_map_equiv φ.symm, h,
-    Subgroup.map_bot]
-
 theorem ks1917Lie3AutCent : KS1917Lie3AutCent := by
   intro X _ _ p e _ he hiso h91 h98 S α hα hαS
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
@@ -676,11 +649,11 @@ theorem ks1917Lie3AutCent : KS1917Lie3AutCent := by
     rcases hiso with ⟨hq, ⟨φ⟩⟩ | ⟨hq, ⟨φ⟩⟩
     · obtain ⟨hP, hZP⟩ := Sec13.isPerfect_center_projSL p e he hq
       exact ⟨Group.IsPerfect.ofSurjective (f := φ.symm.toMonoidHom) φ.symm.surjective,
-        center_eq_bot_of_mulEquiv φ hZP⟩
+        GorensteinWalter.center_eq_bot_of_mulEquiv φ hZP⟩
     · obtain ⟨hP, hZP⟩ := Sec13.isPerfect_center_projSU p e he hq hq2'
       exact ⟨Group.IsPerfect.ofSurjective (f := φ.symm.toMonoidHom) φ.symm.surjective,
-        center_eq_bot_of_mulEquiv φ hZP⟩
-  have hinj := Sec4.Item434Kit.conj_injective_of_center_eq_bot hZ
+        GorensteinWalter.center_eq_bot_of_mulEquiv φ hZP⟩
+  have hinj := conj_injective_of_center_bot hZ
   set N : Subgroup (MulAut X) := (S : Subgroup X).map (MulAut.conj : X →* MulAut X) with hNdef
   have hN9 : Nat.card N = 9 := by rw [hNdef, Subgroup.card_map_of_injective hinj, hS9]
   have hNab : ∀ a ∈ N, ∀ b ∈ N, a * b = b * a := by
@@ -688,11 +661,11 @@ theorem ks1917Lie3AutCent : KS1917Lie3AutCent := by
     rw [← map_mul, hSab x hx y hy, map_mul]
   have hαN : ∀ n ∈ N, α * n = n * α := by
     rintro _ ⟨s, hs, rfl⟩
-    have h1 := KFacts.mul_mulAutConj_mul_inv α s
+    have h1 := Fischer.mul_conj_mul_inv α s
     rw [hαS s hs] at h1
     calc α * MulAut.conj s = α * MulAut.conj s * α⁻¹ * α := by group
       _ = MulAut.conj s * α := by rw [h1]
-  have := finite_mulAut X
+  have := finite_mulAut_of_finite X
   have h27 := card_le_of_isPGroup h9 (not_nine_dvd_card_outer he hiso hq2 h91 h98)
   obtain ⟨P₀, hP₀, hP₀nab⟩ := exists_not_comm_threeSubgroup he hiso hperf
   obtain ⟨s, hs, hse⟩ := mem_of_commute_of_sylow_bound hN9 hNab h27 hP₀ hP₀nab hα hαN

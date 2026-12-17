@@ -24,7 +24,6 @@ public import CFSG.CharacterTheory.Semidihedral.Principal.LargePrimeTorusSylowCe
 public import CFSG.CharacterTheory.Semidihedral.Principal.PrimeTorusBlockAlignment
 public import CFSG.CharacterTheory.Wreathed.FourPointInvolutionHexagon
 public import CFSG.CharacterTheory.Wreathed.OrderThirtyTwoWreathFusion
-public import CFSG.ClassicalGroups
 public import CFSG.Combinatorics.AperiodicCentralInvolution
 public import CFSG.Combinatorics.AperiodicFiveOfSix
 public import CFSG.Combinatorics.AperiodicOppositeComponents
@@ -62,7 +61,6 @@ public import CFSG.LocalAnalysis.UniquenessCase.UC6S846d
 public import CFSG.LocalAnalysis.UniquenessCase.UC6S846e
 public import CFSG.LocalAnalysis.UniquenessCase.UCR638
 public import CFSG.Mathlib.LinearAlgebra.BilinForm.Determinant
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.RankThree.CentralLiftSO.SplitTorusWeyl
 public import CFSG.RankThree.Chevalley.SteinbergBITrialitySingularOdd
 public import CFSG.RankThree.OddKernel.CentralCoverComponentModels
@@ -82,7 +80,6 @@ public import CFSG.RankThree.PartOne.S11d.OutSymplectic
 public import CFSG.RankThree.PartOne.S11d.OutUnitary
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
-public import Certificates.Certificate2265
 public import Certificates.Certificate2266
 import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpField
 import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofOddAssembly
@@ -92,6 +89,9 @@ import CFSG.LocalAnalysis.ComponentInitial.ProjectiveEigenspaceComponent
 import CFSG.LocalAnalysis.ComponentInitial.ProjectiveOrthogonalLocalComponentSplit
 import CFSG.LocalAnalysis.EvenBN.GMSK.Selector
 import CFSG.LocalAnalysis.SteinbergCEOddResidualE6Graph
+public import CFSG.ClassicalGroups.SpecialLinear.InvolutionTransvectionClass
+public import CFSG.ClassicalGroups.SpecialLinear.TransvectionConjugacy
+public import CFSG.Sporadic.Schreier.TitsGraphCheckInputs
 
 public section
 
@@ -319,8 +319,8 @@ theorem triality_classicalModelAction
       exact hz1 (e.injective (h.trans e.map_one.symm))
     have hCm : CFSG.Assembly.IsComponentOf (C.map e.toMonoidHom)
         (Subgroup.centralizer ({e z} : Set (graphFixedRootGroup TwistTag.D4 K σ.toRingHom))) := by
-      have h := CFSG.LocalAnalysis.GLTheoremA.tcent_isComponentOf_map e hC
-      rwa [CFSG.LocalAnalysis.GLTheoremA.tcent_map_centralizer] at h
+      have h := ClassicalPosition.bmstm_isComponentOf_map e hC
+      rwa [CFSG.lmap_centralizer] at h
   · have hlabel : GGHasLabel (⟨.A, 1, 3⟩ : LargeEvenLabel)
         (↥(C.map e.toMonoidHom) ⧸ Subgroup.center ↥(C.map e.toMonoidHom)) :=
       ggHasLabel_quotCenter_of_mulEquiv

@@ -107,15 +107,9 @@ theorem unipotent_false (I : Subgroup Gx) (eI : I ≃* alternatingGroup (Fin 7))
 theorem finrank_Vx : Module.finrank (ZMod 2) Vx = 6 := by
   rw [Module.finrank_fintype_fun_eq_card]; simp [L62Model.ι, L62Model.ι₂]
 
-theorem card_eq_two_pow (X : Type) [AddCommGroup X] [Module (ZMod 2) X] [Finite X] :
-    Nat.card X = 2 ^ Module.finrank (ZMod 2) X := by
-  have := Fintype.ofFinite X
-  rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := ZMod 2)]
-  simp
-
 theorem end_card_le' (X : Type) [AddCommGroup X] [Module (ZMod 2) X] [Finite X] :
     Nat.card (X →ₗ[ZMod 2] X) ≤ (2 ^ Module.finrank (ZMod 2) X) ^ Module.finrank (ZMod 2) X := by
-  rw [← card_eq_two_pow X]; exact card_end_le X
+  rw [← HardMathSupport.U4FF.ClassFinal.natCard_eq_two_pow_finrank_base X]; exact card_end_le X
 
 theorem small_end_bound (k : ℕ) (hk : k ≤ 3) : (2 ^ k) ^ k < 2520 := by
   interval_cases k <;> norm_num

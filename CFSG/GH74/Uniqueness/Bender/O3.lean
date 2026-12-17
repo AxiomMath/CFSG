@@ -202,22 +202,6 @@ theorem sl2ToIsometry_bijective :
     matrixIsometryGroup (1 : Matrix (Fin 3) (Fin 3) k) ≃* Matrix.SpecialLinearGroup (Fin 2) k :=
   (MulEquiv.ofBijective sl2ToIsometry sl2ToIsometry_bijective).symm
 
-theorem sl2_center_eq_bot' : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) k) = ⊥ := by
-  ext A
-  rw [Matrix.SpecialLinearGroup.mem_center_iff, Subgroup.mem_bot]
-  constructor
-  · rintro ⟨r, hr, hA⟩
-    have hr2 : r ^ 2 = 1 := by simpa using hr
-    have hr1 : r = 1 := by
-      have : (r - 1) ^ 2 = 0 := by
-        linear_combination hr2 + (1 - r) * (CharTwo.two_eq_zero : (2 : k) = 0)
-      exact sub_eq_zero.mp (pow_eq_zero_iff two_ne_zero |>.mp this)
-    ext i j
-    rw [← hA, hr1]
-    simp [Matrix.one_apply]
-  · rintro rfl
-    exact ⟨1, by simp, by simp⟩
-
 end O3
 
 end CFSG.GH74.Uniqueness.Bender

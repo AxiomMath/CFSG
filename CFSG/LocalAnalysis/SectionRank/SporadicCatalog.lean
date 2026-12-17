@@ -9,20 +9,46 @@ public import CFSG.LocalAnalysis.SectionRank.Sporadic.J4Local
 public import CFSG.Sporadic.Mathieu.M12
 public import CFSG.Sporadic.Mathieu.M24
 public import CFSG.LocalAnalysis.SectionRank.Monster
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.B
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.Co1
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.Co2
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.Co3
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.Fi22
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.Fi23
 public import CFSG.LocalAnalysis.SectionRank.Sporadic.Fi24prime
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.HN
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.Ly
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.McL
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.ON
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.Suz
-public import CFSG.LocalAnalysis.SectionRank.Sporadic.Th
 public import CFSG.LocalAnalysis.SectionRank.SporadicCover
+import Certificates.Kernel.LocalQT.SR.Co1
+import Certificates.Kernel.LocalQT.SR.Co2
+import Certificates.Kernel.LocalQT.SR.Co3
+import Certificates.Kernel.LocalQT.SR.Fi22
+import Certificates.Kernel.LocalQT.SR.Fi23
+import Certificates.Kernel.LocalQT.SR.HN
+import Certificates.Kernel.LocalQT.SR.Ly
+import Certificates.Kernel.LocalQT.SR.McL
+import Certificates.Kernel.LocalQT.SR.ON
+import Certificates.Kernel.LocalQT.SR.Suz
+import Certificates.Kernel.LocalQT.SR.Th
+public import CFSG.Certificates.Kernel.BabyMonster.E35B
+public import CFSG.LocalAnalysis.SectionRank.Sporadic.OpsF2Fast
+public import Certificates.Data.CFSGNative.SectionRank.B
+public meta import Certificates.Data.CFSGNative.SectionRank.B
+public import Certificates.Data.CFSGNative.SectionRank.Co1
+public meta import Certificates.Data.CFSGNative.SectionRank.Co1
+public import Certificates.Data.CFSGNative.SectionRank.Co2
+public meta import Certificates.Data.CFSGNative.SectionRank.Co2
+public import Certificates.Data.CFSGNative.SectionRank.Co3
+public meta import Certificates.Data.CFSGNative.SectionRank.Co3
+public import Certificates.Data.CFSGNative.SectionRank.Fi22
+public meta import Certificates.Data.CFSGNative.SectionRank.Fi22
+public import Certificates.Data.CFSGNative.SectionRank.Fi23
+public meta import Certificates.Data.CFSGNative.SectionRank.Fi23
+public import Certificates.Data.CFSGNative.SectionRank.HN
+public meta import Certificates.Data.CFSGNative.SectionRank.HN
+public import Certificates.Data.CFSGNative.SectionRank.Ly
+public meta import Certificates.Data.CFSGNative.SectionRank.Ly
+public import Certificates.Data.CFSGNative.SectionRank.McL
+public meta import Certificates.Data.CFSGNative.SectionRank.McL
+public import Certificates.Data.CFSGNative.SectionRank.ON
+public meta import Certificates.Data.CFSGNative.SectionRank.ON
+public import Certificates.Data.CFSGNative.SectionRank.Suz
+public meta import Certificates.Data.CFSGNative.SectionRank.Suz
+public import Certificates.Data.CFSGNative.SectionRank.Th
+public meta import Certificates.Data.CFSGNative.SectionRank.Th
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -119,18 +145,40 @@ theorem catalog_sporadic_of
     exact htriv (S := NativeSporadic.J4) e fun π hπ hC h => J4_perfect_odd_cover_trivial hJ4 π hπ hC h
   | J3 => exact ((J3_odd_central_quotient_exclusion hSQT _ le_rfl hodd).false e).elim
   | M => exact ((M_nontrivial_central_quotient_exclusion hSQT _ le_rfl hnt).false e).elim
-  | McL => exact hex McL_elementary_three_rank_four e
-  | Suz => exact hex Suz_elementary_three_rank_four e
-  | ONan => exact hex ON_elementary_three_rank_four e
-  | Co1 => exact hex Co1_elementary_three_rank_four e
-  | Co2 => exact hex Co2_elementary_three_rank_four e
-  | Co3 => exact hex Co3_elementary_three_rank_four e
-  | Fi22 => exact hex Fi22_elementary_three_rank_four e
-  | Fi23 => exact hex Fi23_elementary_three_rank_four e
+  | McL => exact hex CertificateChecks.KernelLocalQT.mcl_elem e
+  | Suz => exact hex CertificateChecks.KernelLocalQT.suz_elem e
+  | ONan => exact hex CertificateChecks.KernelLocalQT.on_elem e
+  | Co1 => exact hex CertificateChecks.KernelLocalQT.co1_elem e
+  | Co2 => exact hex CertificateChecks.KernelLocalQT.co2_elem e
+  | Co3 => exact hex CertificateChecks.KernelLocalQT.co3_elem e
+  | Fi22 => exact hex CertificateChecks.KernelLocalQT.fi22_elem e
+  | Fi23 => exact hex CertificateChecks.KernelLocalQT.fi23_elem e
   | Fi24Prime => exact hex Fi24prime_elementary_three_rank_four e
-  | HN => exact hex HN_elementary_three_rank_four e
-  | Ly => exact hex Ly_elementary_three_rank_four e
-  | Th => exact hex Th_elementary_three_rank_four e
-  | B => exact hex B_elementary_three_rank_four e
+  | HN => exact hex CertificateChecks.KernelLocalQT.hn_elem e
+  | Ly => exact hex CertificateChecks.KernelLocalQT.ly_elem e
+  | Th => exact hex CertificateChecks.KernelLocalQT.th_elem e
+  | B => exact hex CFSG.KC.BM.E35Group.elemAbelian_three_four_B e
 
 end CFSG.SectionRank
+
+end
+
+namespace CFSG.Quasithin.Background.Harris.CaseClassificationAndDescent.TwoComp
+open CFSG.Blueprint
+
+public theorem j1_perfect_odd_cover_trivial {E : Type} [Group E]
+    [Finite E] [Group.IsPerfect E] (π : E →* NativeSporadic.J1)
+    (hπ : Function.Surjective π) (hC : π.ker ≤ Subgroup.center E)
+    (hodd : Odd (Nat.card π.ker)) : π.ker = ⊥ := by
+  have : Finite NativeSporadic.J1 := Finite.of_surjective π hπ
+  refine CFSG.SectionRank.ker_eq_bot_of_sylow_kernel_eq_bot π hπ hC hodd
+    fun r hr hr2 hsq _ _ => ?_
+  exfalso
+  rw [CFSG.Sporadic.J1.card_J1] at hsq
+  by_cases h3 : r = 3
+  · subst h3
+    exact absurd hsq (by norm_num)
+  · exact (CFSG.SectionRank.small_sporadic_order_conditions (Or.inr (Or.inr (Or.inr rfl)))).2
+      r hr hr2 h3 hsq
+
+end CFSG.Quasithin.Background.Harris.CaseClassificationAndDescent.TwoComp

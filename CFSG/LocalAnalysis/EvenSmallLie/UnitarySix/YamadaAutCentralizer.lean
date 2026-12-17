@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.YamadaAutFusion
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.DSFactsModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -75,7 +76,7 @@ theorem injOn_sixProj_hermS : Set.InjOn (sixProj h) (hermS h) := by
   exact (Subtype.ext hc).symm
 
 theorem card_hermQ : Nat.card (hermQ h) = 2 ^ 9 := by
-  rw [hermQ, card_map_of_injOn _ (injOn_sixProj_hermS h), card_hermS]
+  rw [hermQ, RankThree.PartTwo.Sec13.card_map_eq_of_injOn _ (injOn_sixProj_hermS h), card_hermS]
 
 theorem blocks_of_nMat_mul {a b c d B B' : Matrix (Fin 3) (Fin 3) F}
     (hBM : nMat B * reindex sixEquiv sixEquiv (fromBlocks a b c d) =

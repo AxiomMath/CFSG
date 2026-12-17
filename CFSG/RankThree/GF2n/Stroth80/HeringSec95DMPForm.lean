@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.GF2n.Stroth80.HeringSec95DM1A
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -55,22 +57,9 @@ private theorem s95b_split (u : Fin 2 → Y) : u = Pi.single 0 (u 0) + Pi.single
   ext i
   fin_cases i <;> simp
 
-private theorem s95b_exists_ne_zero_ne_one [Finite K] (hK : 4 ≤ Nat.card K) :
-    ∃ μ : K, μ ≠ 0 ∧ μ ≠ 1 := by
-  by_contra hcon
-  push Not at hcon
-  have hsurj : Function.Surjective (fun i : Fin 2 => if i = 0 then (0 : K) else 1) := by
-    intro y
-    by_cases hy : y = 0
-    · exact ⟨0, by simp [hy]⟩
-    · exact ⟨1, by simp [hcon y hy]⟩
-  have hle := Nat.card_le_card_of_surjective _ hsurj
-  simp only [Nat.card_fin] at hle
-  omega
-
 private theorem s95b_exists_sq_ne_one [Finite K] [CharP K 2] (hK : 4 ≤ Nat.card K) :
     ∃ μ : K, μ ≠ 0 ∧ μ ^ 2 ≠ 1 := by
-  obtain ⟨μ, h0, h1⟩ := s95b_exists_ne_zero_ne_one hK
+  obtain ⟨μ, h0, h1⟩ := LocalAnalysis.RankThreeUC.S15.sp4e0_exists_ne_zero_one hK
   refine ⟨μ, h0, fun h => h1 ?_⟩
   have h2 : (2 : K) = 0 := by exact_mod_cast CharP.cast_eq_zero K 2
   have h3 : (μ - 1) ^ 2 = 0 := by linear_combination h + (1 - μ) * h2

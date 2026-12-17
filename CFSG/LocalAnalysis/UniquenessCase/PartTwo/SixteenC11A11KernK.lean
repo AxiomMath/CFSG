@@ -1,14 +1,13 @@
 module
 
 public import CFSG.Permutation.FinPackCount
+import CFSG.Shared.Mathlib.Tactic.NormNum.Ineq
 
 public section
 
 namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC11A11KernK
 
 open Equiv Finset CFSG.Permutation.FinPack
-
-theorem h16 : 8 ≤ 16 := by norm_num
 
 @[expose] noncomputable def andB (a b : Bool) : Bool := Bool.rec (motive := fun _ => Bool) false b a
 
@@ -36,7 +35,7 @@ theorem sameB_iff {i j k l : ℕ} : sameB i j k l = true ↔
   allLtK (fun x => allLtK (fun y => sameB (rd c x) (rd c y) (rd c (rd G x)) (rd c (rd G y))) 8) 8
 
 theorem rd_enc8 (w : Perm (Fin 8)) {i : ℕ} (hi : i < 8) : rd (enc w) i = (w ⟨i, hi⟩ : ℕ) :=
-  rd_enc h16 w ⟨i, hi⟩
+  rd_enc RankThree.PartTwo.Sec21.FF84.S3A2K.hn8 w ⟨i, hi⟩
 
 theorem allLt8_iff {f : ℕ → ℕ → Bool} :
     allLtK (fun i => allLtK (fun j => f i j) 8) 8 = true ↔
@@ -55,7 +54,7 @@ theorem blkB_iff (w : Perm (Fin 8)) : blkB (enc w) = true ↔
       ((i : ℕ) / 2 = (j : ℕ) / 2 ↔ ((w i : Fin 8) : ℕ) / 2 = ((w j : Fin 8) : ℕ) / 2)) := by
   rw [blkB, allLt8_iff]
   refine forall_congr' fun i => forall_congr' fun j => ?_
-  rw [sameB_iff, rd_enc h16 w i, rd_enc h16 w j]
+  rw [sameB_iff, rd_enc RankThree.PartTwo.Sec21.FF84.S3A2K.hn8 w i, rd_enc RankThree.PartTwo.Sec21.FF84.S3A2K.hn8 w j]
 
 theorem pullB_iff (w g : Perm (Fin 8)) {G : ℕ} (hG : enc g = G) : pullB (enc w) G = true ↔
     ∀ x y : Fin 8, ((((w x : Fin 8) : ℕ) / 4 = ((w y : Fin 8) : ℕ) / 4 ↔
@@ -64,8 +63,8 @@ theorem pullB_iff (w g : Perm (Fin 8)) {G : ℕ} (hG : enc g = G) : pullB (enc w
         ((w (g x) : Fin 8) : ℕ) / 2 = ((w (g y) : Fin 8) : ℕ) / 2)) := by
   rw [← hG, pullB, allLt8_iff]
   refine forall_congr' fun x => forall_congr' fun y => ?_
-  rw [sameB_iff, rd_enc h16 g x, rd_enc h16 g y, rd_enc h16 w x, rd_enc h16 w y, rd_enc h16 w (g x),
-    rd_enc h16 w (g y)]
+  rw [sameB_iff, rd_enc RankThree.PartTwo.Sec21.FF84.S3A2K.hn8 g x, rd_enc RankThree.PartTwo.Sec21.FF84.S3A2K.hn8 g y, rd_enc RankThree.PartTwo.Sec21.FF84.S3A2K.hn8 w x, rd_enc RankThree.PartTwo.Sec21.FF84.S3A2K.hn8 w y, rd_enc RankThree.PartTwo.Sec21.FF84.S3A2K.hn8 w (g x),
+    rd_enc RankThree.PartTwo.Sec21.FF84.S3A2K.hn8 w (g y)]
 
 theorem cnt_blkB : cntK 8 blkB 8 0 0 0 = 128 := by decide +kernel
 

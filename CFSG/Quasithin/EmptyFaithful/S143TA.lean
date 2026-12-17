@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.S143SB
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -14,23 +15,6 @@ namespace S143
 section Generic
 
 variable {G : Type*} [Group G] [Finite G]
-
-theorem eq_of_isSylowTwoOf_of_le {K S P : Subgroup G} (hS : IsSylowTwoOf S K) (hSP : S ≤ P)
-    (hPK : P ≤ K) (hP : IsPGroup 2 P) : P = S := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨-, -, hidx⟩ := hS
-  have h1 : S.relIndex P * P.relIndex K = S.relIndex K := Subgroup.relIndex_mul_relIndex S P K hSP hPK
-  have hodd : ¬ 2 ∣ S.relIndex P := fun h => hidx (by
-    have := h.mul_right (P.relIndex K)
-    rw [h1] at this
-    exact this)
-  obtain ⟨n, hn⟩ := hP.index (S.subgroupOf P)
-  have hn' : S.relIndex P = 2 ^ n := hn
-  have hn0 : n = 0 := by
-    by_contra hne
-    exact hodd (hn' ▸ dvd_pow_self 2 hne)
-  rw [hn0, pow_zero] at hn'
-  exact le_antisymm ((Subgroup.relIndex_eq_one.mp hn')) hSP
 
 theorem isZ4Sq_of_commuting_cyclic {C : Subgroup G} {a b : G} (hab : a * b = b * a)
     (ha : orderOf a = 4) (hb : orderOf b = 4) (hne : a * a ≠ b * b) (haC : a ∈ C) (hbC : b ∈ C)
@@ -151,19 +135,6 @@ theorem isZ4Sq_of_commuting_cyclic {C : Subgroup G} {a b : G} (hab : a * b = b *
     exact this.symm
   exact ⟨e.symm.trans (MulEquiv.prodCongr e1 e2)⟩
 
-omit [Finite G] in
-theorem orderOf_eq_four_of_sq {u : G} (h1 : u * u ≠ 1) (h2 : (u * u) * (u * u) = 1) : orderOf u = 4 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h3 : orderOf u = 2 ^ (1 + 1) := by
-    refine orderOf_eq_prime_pow ?_ ?_
-    · intro h
-      apply h1
-      simpa [pow_two] using h
-    · have h4 : u ^ 2 ^ (1 + 1) = (u * u) * (u * u) := by
-        rw [show (2 : ℕ) ^ (1 + 1) = 2 + 2 from rfl, pow_add, pow_two]
-      rw [h4]; exact h2
-  simpa using h3
-
 end Generic
 
 section Main
@@ -179,7 +150,7 @@ theorem inf_T_kOf_eq :
   have hRU_T : rOf T M ⊔ uOfL22 T M ≤ T :=
     sup_le (rOf_le_T_of_hyp c.h1281) ((uOfL22_le_qOf c).trans (qOf_le_T_of_hyp c.h1281))
   have hRU_K : rOf T M ⊔ uOfL22 T M ≤ kOf T M A := c19.b.sylow_RU.1
-  exact eq_of_isSylowTwoOf_of_le c19.b.sylow_RU (le_inf hRU_T hRU_K) inf_le_right
+  exact H13.BenC.eq_of_isSylowTwoOf c19.b.sylow_RU (le_inf hRU_T hRU_K) inf_le_right
     (c.hyp.sylow.1.to_le inf_le_left)
 
 include c c18 hD hd4 hxL hx3 in
@@ -398,14 +369,14 @@ theorem isZ4Sq_centralizer_R
     have : (d * d) = a⁻¹ := eq_inv_of_mul_eq_one_left h'
     rw [this]; exact inv_eq_of_mul_eq_one_right haa
   have hord1 : orderOf e₁ = 4 := by
-    refine orderOf_eq_four_of_sq (by rw [he₁sq]; exact hza1) ?_
+    refine orderOf_eq_four_of_mul_self (by rw [he₁sq]; exact hza1) ?_
     rw [he₁sq]
     calc (d * d) * a * ((d * d) * a) = (d * d) * (a * (d * d)) * a := by group
       _ = (d * d) * ((d * d) * a) * a := by rw [← hza]
       _ = ((d * d) * (d * d)) * (a * a) := by group
       _ = 1 := by rw [hzz, haa, one_mul]
   have hord2 : orderOf e₂ = 4 := by
-    refine orderOf_eq_four_of_sq (by rw [he₂sq]; exact hz1) ?_
+    refine orderOf_eq_four_of_mul_self (by rw [he₂sq]; exact hz1) ?_
     rw [he₂sq]; exact hzz
   have hne : e₁ * e₁ ≠ e₂ * e₂ := by
     rw [he₁sq, he₂sq]

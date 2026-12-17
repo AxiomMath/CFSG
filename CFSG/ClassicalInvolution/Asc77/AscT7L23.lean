@@ -22,7 +22,7 @@ variable {K : Type} [Field K] {σ : K ≃+* K}
 
 theorem conjTr_Pmat_mul (h2 : (2 : K) ≠ 0) {ω : K} (hω : ω * ω = -1) (hσω : σ ω = ω) :
     conjTr σ (Pmat ω) * Pmat ω = antidiag 4 := by
-  rw [antidiag_four]
+  rw [CGT.PushingUpLit.A78.antidiag_four]
   have hh : (2 : K) * 2⁻¹ = 1 := mul_inv_cancel₀ h2
   ext i j
   fin_cases i <;> fin_cases j <;>
@@ -38,17 +38,12 @@ section Transport2
 
 variable {K : Type} [Field K]
 
-theorem antidiag_four_mul : (antidiag 4 : Matrix (Fin 4) (Fin 4) K) * antidiag 4 = 1 := by
-  rw [antidiag_four]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [Matrix.mul_apply, Fin.sum_univ_four]
-
 @[expose] noncomputable def Pgl {σ : K ≃+* K} (h2 : (2 : K) ≠ 0) {ω : K} (hω : ω * ω = -1)
     (hσω : σ ω = ω) : GL (Fin 4) K :=
   ⟨Pmat ω, antidiag 4 * conjTr σ (Pmat ω),
     mul_eq_one_comm.mp (by
-      rw [Matrix.mul_assoc, conjTr_Pmat_mul h2 hω hσω, antidiag_four_mul]),
-    by rw [Matrix.mul_assoc, conjTr_Pmat_mul h2 hω hσω, antidiag_four_mul]⟩
+      rw [Matrix.mul_assoc, conjTr_Pmat_mul h2 hω hσω, HardMathSupport.U4FF.J_mul_J]),
+    by rw [Matrix.mul_assoc, conjTr_Pmat_mul h2 hω hσω, HardMathSupport.U4FF.J_mul_J]⟩
 
 theorem Pgl_val {σ : K ≃+* K} (h2 : (2 : K) ≠ 0) {ω : K} (hω : ω * ω = -1) (hσω : σ ω = ω) :
     ((Pgl (σ := σ) h2 hω hσω : GL (Fin 4) K) : Matrix (Fin 4) (Fin 4) K) = Pmat ω := rfl
@@ -150,7 +145,7 @@ theorem top_le_x0_sup_u0_su (hK : Nat.card K = (p ^ f) ^ 2) (hp : p ≠ 2) {ω :
     (hω : ω * ω = -1) (hσω : unitaryInvolution K p f ω = ω) :
     (⊤ : Subgroup (Su K p f 4)) ≤ Subgroup.centralizer ({x0 K p f} : Set (Su K p f 4)) ⊔
       Subgroup.centralizer ({u0 K p f} : Set (Su K p f 4)) := by
-  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_charP_ne_two (K := K) hp
+  have h2 : (2 : K) ≠ 0 := RankThree.PartOne.Census3.two_ne_zero_of_charP (K := K) hp
   have hσ := isUnitaryInvolution_unitaryInvolution hK
   obtain ⟨ζ, hζ0, hζt⟩ := hσ.exists_traceZero
   have hnorm : ∀ x, unitaryInvolution K p f x = x → ∃ a, unitaryInvolution K p f a * a = x := by

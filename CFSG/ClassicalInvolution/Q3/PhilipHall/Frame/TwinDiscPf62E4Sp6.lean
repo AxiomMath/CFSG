@@ -5,6 +5,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinE4tModel
 public import CFSG.Models.Blueprint
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Exits
 public import Certificates.Certificate393004
+import Certificates.Kernel.LocalComp.Sp6J.Facts
 
 public section
 
@@ -66,7 +67,7 @@ theorem sp62_cent_sq
     rw [← hs]
     exact hK0 _ (hKφ ▸ Subgroup.mem_map_of_mem φ hinv.mem)
   have hQv := (E4Sp6.cover_of_centCheck (by rw [sp6CentQ2, certificate_originalSubgroup])
-    exists_word_of_mem_map sp6_cent_check₂).1
+    exists_word_of_mem_map CertificateChecks.KernelLC.Sp6J.cent2).1
   have hqQ : φ q ∈ enumeration sp6CentQ2 := by
     rw [mem_enumeration_iff _ hQv, ← sp6_cent_spec₂.1, sp6Q_originalSubgroup]
     exact mem_centralizerIn.2 ⟨hmem q, hqr⟩

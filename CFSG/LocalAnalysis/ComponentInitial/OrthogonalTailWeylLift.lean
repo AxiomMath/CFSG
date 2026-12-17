@@ -73,7 +73,7 @@ theorem autMat_eq_signedPerm_of_apply {g : (Fin r ⊕ Fin r → K) ≃ₗ[K] (Fi
     {σ : Equiv.Perm (Fin r ⊕ Fin r)} {μ : Fin r ⊕ Fin r → K}
     (h : ∀ c, g (Pi.single c 1) = μ c • Pi.single (σ c) 1) : autMat g = signedPerm σ μ := by
   ext i j
-  rw [autMat_apply, LinearMap.toMatrix'_apply, LinearEquiv.coe_coe, h, signedPerm_apply]
+  rw [autMat_apply, LinearMap.toMatrix'_apply, LinearEquiv.coe_toLinearMap, h, signedPerm_apply]
   by_cases hij : i = σ j <;> simp [hij]
 
 theorem tailTorus_le_tailMono : tailTorus r qA ≤ tailMono r qA := by
@@ -197,7 +197,7 @@ theorem nuMono_lastMono :
     nuMono r K ⟨lastMono l hd, lastMono_mem l hd⟩ = signedPermAut r 1 (signAt r l) := by
   have hσ := monoPermFun_eq (g := ⟨lastMono l hd, lastMono_mem l hd⟩) (autMat_lastMono l hd)
   refine LinearEquiv.toLinearMap_injective (linearMap_ext_eps fun j => ?_)
-  rw [LinearEquiv.coe_coe, LinearEquiv.coe_coe, ← coordWt_inl, nuMono_coordWt, hσ,
+  rw [LinearEquiv.coe_toLinearMap, LinearEquiv.coe_toLinearMap, ← coordWt_inl, nuMono_coordWt, hσ,
     coordWt_inl, signedPermAut_eps, Equiv.Perm.coe_one, id_eq]
   by_cases hj : j = l
   · subst hj
@@ -222,7 +222,7 @@ theorem tailWeylElt_last_eq_blockHom {i : Fin r} (h : ¬i.val + 1 < r) :
   rw [tailWeylElt_of_not_lt a₀ h]
   refine LinearEquiv.toLinearMap_injective (LinearMap.prod_ext ?_ ?_)
   · refine LinearMap.pi_ext fun c x => ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.inl_apply]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.inl_apply]
     rw [blockHom_apply]
     simp only
     have hsx : ((Pi.single c x, 0) : (Fin r ⊕ Fin r → K) × A) = x • hypVec K A c := by
@@ -252,7 +252,7 @@ theorem tailWeylElt_last_eq_blockHom {i : Fin r} (h : ¬i.val + 1 < r) :
           Equiv.swap_apply_of_ne_of_ne hc1 hc2, hypVec]
         simp [lastUnits, hc1, hc2]
   · refine LinearMap.ext fun b => ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.inr_apply]
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.inr_apply]
     rw [blockHom_apply, shortWeyl_perp _ ha hQa (tail_mem_perp_hypPairT i b), polar_tail_tail,
       quadTail_tail]
     simp only [map_zero]
@@ -539,7 +539,7 @@ theorem blockHom_smul_tailFlag_eq_iff (p : monoAut r K × TauCeti.QuadraticMap.o
         ((p.1 : (Fin r ⊕ Fin r → K) ≃ₗ[K] (Fin r ⊕ Fin r → K)) :
           (Fin r ⊕ Fin r → K) →ₗ[K] (Fin r ⊕ Fin r → K)) :=
     LinearMap.ext fun v => by
-      simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, LinearMap.inl_apply, blockHom_apply,
+      simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, LinearMap.inl_apply, blockHom_apply,
         map_zero]
   have h1 : blockHom r qA p • tailFlag K A r k =
       ((flag r K k).map ((p.1 : (Fin r ⊕ Fin r → K) ≃ₗ[K] (Fin r ⊕ Fin r → K)) :

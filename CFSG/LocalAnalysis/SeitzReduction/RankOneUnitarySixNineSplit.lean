@@ -33,9 +33,9 @@ theorem u3SixNineInput_of_free_of_conj
   intro G _ _ L f t T R₂ U₁ h hS2 hR hU hncyc hS hC
   obtain ⟨v, hvT, hv2, hvS, hv⟩ := hconj G L f t T R₂ U₁ h hS2 hR hU hncyc hS hC
   have hvC : v ∉ centralizer (R₂ : Set G) := fun hvC => by
-    have hvU : v ∈ U₁ := hC (mem_inf.mpr ⟨mem_sup_right hvT, hvC⟩)
+    have hvU : v ∈ U₁ := hC (mem_inf.mpr ⟨Subgroup.mem_sup_right hvT, hvC⟩)
     have hvT₁ : v ∈ szT₁ L T := by rw [← hU.inf_eq h hR]; exact mem_inf.mpr ⟨hvU, hvT⟩
-    exact hvS (mem_sup_left hvT₁)
+    exact hvS (Subgroup.mem_sup_left hvT₁)
   refine ⟨v, hvT, by rw [hv2]; exact one_mem _, hvS, fun g u hu hgu => ?_⟩
   have hx2 : (u * v) ^ 2 = 1 := by
     rw [← hgu, show (g * t * g⁻¹) ^ 2 = g * t ^ 2 * g⁻¹ by rw [sq, sq]; group, h.sq_eq_one,

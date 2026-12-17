@@ -8,6 +8,7 @@ public import CFSG.Quasithin.H13.GoldschmidtC137Blk
 public import CFSG.Quasithin.H13.GoldschmidtC137Bridge
 public import CFSG.Quasithin.H13.GoldschmidtC137Concl
 public import CFSG.Quasithin.Vol2.Ch10SecAShapeCard
+import CFSG.Shared.Quasithin.Background.A3StructureDefs_11
 
 public section
 
@@ -39,7 +40,7 @@ theorem isHatBlock_of_c132 {L : Subgroup G} (hc : Nat.card (↥L ⧸ CFSG.pCore 
     CFSG.Quasithin.IsHatA6Block L := by
   rcases h with hg | ha | hs | hh | ⟨n, F, hF, hFin, α, hcard, hmod⟩
   · exfalso
-    have := SBc11.card_of_isPSU_three_three hg.2.1
+    have := Vol2.Ch11.SecA.card_of_isPSU_three hg.2.1
     omega
   · exfalso
     have h1 := card_of_isAltBlockType ha

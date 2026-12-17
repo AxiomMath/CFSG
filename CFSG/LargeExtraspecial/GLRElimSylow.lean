@@ -2,6 +2,7 @@ module
 
 public import CFSG.GH74.GLS.Bg.Local.Transfer1515
 public import CFSG.LargeExtraspecial.GLRSplitLevi
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -52,7 +53,7 @@ theorem eq_of_le {T T' H : Subgroup G} (h : IsSylowIn 2 T H) (hTT' : T ≤ T') (
 theorem le_of_normal {T H N : Subgroup G} (h : IsSylowIn 2 T H) (hNH : N ≤ H)
     (hN : IsPGroup 2 N) (hnorm : ∀ g ∈ H, ∀ n ∈ N, g * n * g⁻¹ ∈ N) : N ≤ T := by
   have hTN : T ≤ normalizer (N : Set G) := fun t ht =>
-    mem_normalizer_of_forall_conj_mem fun n hn => hnorm t (le h ht) n hn
+    mem_normalizer_of_forall fun n hn => hnorm t (le h ht) n hn
   have hsup : IsPGroup 2 (T ⊔ N : Subgroup G) := (isPGroup h).to_sup_of_normal_right' hN hTN
   have := eq_of_le h le_sup_left (sup_le (le h) hNH) hsup
   rw [← this]
@@ -74,13 +75,13 @@ theorem of_normalizer {T Y H : Subgroup G} (h : IsSylowIn 2 T Y) (hYH : Y ≤ H)
   obtain ⟨⟨w, hwP⟩, hwN, hwT⟩ := Set.exists_of_ssubset
     (Group.normalizerCondition_of_isNilpotent _ hlt)
   have hwN' : w ∈ normalizer (T : Set G) := by
-    refine mem_normalizer_of_forall_conj_mem fun y hy => ?_
+    refine mem_normalizer_of_forall fun y hy => ?_
     exact (mem_normalizer_iff.mp hwN ⟨y, hTP hy⟩).mp hy
   have hwY : w ∈ Y := hN P (le hP) (isPGroup hP) w hwP hwN'
   have h2 : IsPGroup 2 (T ⊔ zpowers w : Subgroup G) :=
     (isPGroup hP).to_le (sup_le hTP (zpowers_le.mpr hwP))
   have heq := eq_of_le h le_sup_left (sup_le (le h) (zpowers_le.mpr hwY)) h2
-  exact hwT (heq ▸ mem_sup_right (mem_zpowers w))
+  exact hwT (heq ▸ Subgroup.mem_sup_right (mem_zpowers w))
 
 theorem factorization_eq {T H : Subgroup G} (h : IsSylowIn 2 T H) :
     (Nat.card H).factorization 2 = (Nat.card T).factorization 2 := by
@@ -89,7 +90,7 @@ theorem factorization_eq {T H : Subgroup G} (h : IsSylowIn 2 T H) :
   have h1 : T.relIndex H ≠ 0 := fun h0 => by
     rw [h0, zero_mul] at hmul
     exact Nat.card_pos.ne' hmul.symm
-  rw [← hmul, Nat.factorization_mul h1 Nat.card_pos.ne', Finsupp.add_apply,
+  rw [← hmul, Nat.factorization_mul h1 Nat.card_pos.ne', add_apply,
     Nat.factorization_eq_zero_of_not_dvd h.2.2, zero_add]
 
 end SylowIn

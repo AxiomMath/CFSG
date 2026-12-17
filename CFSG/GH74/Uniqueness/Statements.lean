@@ -118,3 +118,43 @@ abbrev derivedBar (Y : Type*) [Group Y] : Type _ :=
       NativeSporadic.IsSporadic G .J1 ∨ CFSG.BenderSuzuki.IsBenderGroup G
 
 end CFSG.GH74.Uniqueness
+
+end
+
+namespace CFSG.GH74.Uniqueness
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {Z : Set X}
+
+omit [Finite X] in
+public theorem A6.mem_normalizer_zHull (hZ : IsInvariantInvolutionSet Z) {H : Subgroup X} {g : X}
+    (hg : g ∈ normalizer (H : Set X)) : g ∈ normalizer (zHull Z H : Set X) := by
+  have himg : (MulAut.conj g).toMonoidHom '' (Z ∩ (H : Set X)) = Z ∩ (H : Set X) := by
+    ext x
+    constructor
+    · rintro ⟨z, ⟨hzZ, hzH⟩, rfl⟩
+      refine ⟨?_, (mem_normalizer_iff.mp hg z).mp hzH⟩
+      have := hZ.2 z hzZ g⁻¹
+      simpa using this
+    · rintro ⟨hxZ, hxH⟩
+      refine ⟨g⁻¹ * x * g, ⟨hZ.2 x hxZ g, ?_⟩, ?_⟩
+      · have := (mem_normalizer_iff.mp (inv_mem hg) x).mp hxH
+        simpa using this
+      · simp [mul_assoc]
+  have hmap : (zHull Z H).map (MulAut.conj g).toMonoidHom = zHull Z H := by
+    unfold zHull
+    rw [MonoidHom.map_closure, himg]
+  rw [mem_normalizer_iff]
+  intro h
+  constructor
+  · intro hh
+    rw [← hmap]
+    exact ⟨h, hh, by simp⟩
+  · intro hh
+    rw [← hmap] at hh
+    obtain ⟨h', hh', heq⟩ := hh
+    have : h' = h := by
+      have h2 : g * h' * g⁻¹ = g * h * g⁻¹ := by simpa using heq
+      simpa using h2
+    rwa [← this]
+
+end CFSG.GH74.Uniqueness

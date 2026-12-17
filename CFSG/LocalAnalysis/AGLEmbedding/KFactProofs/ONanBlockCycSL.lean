@@ -27,7 +27,7 @@ theorem hasE9_psl_of_three_le {m : ℕ} (hm : 3 ≤ m) {F : Type} [Field F] [Fin
 
 theorem hasE9_or_aut5Le_psl_three {Y : Type} [Group Y] [Finite Y] {f : ℕ}
     (h : StatedClassicalModel Y .PSL 3 2 f) : HasE9 Y ∨ Aut5Le Y := by
-  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := exists_equiv_projectiveSL h
+  obtain ⟨K, _, _, hK, ⟨e⟩⟩ := Quasithin.SteinbergBY.exists_projectiveSL_of_statedPSL h
   by_cases hf : Even f
   · left
     have h3 : 3 ∣ Nat.card Kˣ := by

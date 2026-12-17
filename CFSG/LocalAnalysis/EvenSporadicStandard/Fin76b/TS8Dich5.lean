@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.I13Dich
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 

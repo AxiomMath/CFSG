@@ -13,19 +13,10 @@ open scoped commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {L : Subgroup G}
 
-private lemma y56_phi_inv {s : Setting3 G L} {e : Setting3.Ext s} (hH : F33Hyp s e) {y : G}
-    (hy : y ∈ e4Y s) : f3phi s y⁻¹ = (f3phi s y)⁻¹ := by
-  have h := y56_phi_mul hH y hy y⁻¹ ((e4Y s).inv_mem hy)
-  have h1 : f3phi s (y * y⁻¹) = 1 := by
-    rw [mul_inv_cancel]
-    simp [f3phi]
-  rw [h1] at h
-  exact eq_inv_of_mul_eq_one_right h.symm
-
 theorem y56_y0_B_fix (c : Ctx5 G L) (hH : F33Hyp c.s c.e) {y₀ : G} (hy₀ : IsY0 c.s y₀) :
     ∀ b ∈ c.s.fr.B, ⁅b, y₀⁆ ∈ e4Q c.s := by
   intro b hb
-  have hbC₂ : b ∈ c.s.C₂ := y56_B_le_C2 hH hb
+  have hbC₂ : b ∈ c.s.C₂ := y54_B_le_C2 hH hb
   have hcomm : ⁅b, y₀⁆ ∈ cen c.s.fr.B := y56_C2_comm c hH b hbC₂ y₀ hy₀.1
   exact Subgroup.mem_sup_left (y56_V_le_E hH hcomm)
 

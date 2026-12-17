@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Holt.H78.DataTransport
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -12,19 +13,6 @@ open scoped Pointwise commutatorElement
 section General
 
 variable {X : Type*} [Group X]
-
-private theorem center_eq_bot_of_isSimpleGroup [IsSimpleGroup X] (h : ¬ IsMulCommutative X) :
-    Subgroup.center X = ⊥ := by
-  refine (IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X)).resolve_right fun h' =>
-    h (isMulCommutative_iff.mpr fun a b => ?_)
-  exact (Subgroup.mem_center_iff.mp (h' ▸ Subgroup.mem_top b) a)
-
-private theorem le_normalizer_inf {K A B : Subgroup X} (hA : K ≤ Subgroup.normalizer (A : Set X))
-    (hB : K ≤ Subgroup.normalizer (B : Set X)) : K ≤ Subgroup.normalizer ((A ⊓ B : Subgroup X) :
-      Set X) := fun x hx => Subgroup.mem_normalizer_iff.mpr fun y => by
-  simp only [Subgroup.mem_inf]
-  exact and_congr (Subgroup.mem_normalizer_iff.mp (hA hx) y)
-    (Subgroup.mem_normalizer_iff.mp (hB hx) y)
 
 end General
 
@@ -62,11 +50,6 @@ theorem isMulCommutative_quotient_of_commutator_le (h : ⁅L, L⁆ ≤ O) :
   have hc := Subgroup.commutator_le.mp h _ (y⁻¹).2 _ (x⁻¹).2
   rw [commutatorElement_def] at hc
   simpa only [Subgroup.coe_mul, Subgroup.coe_inv, mul_inv_rev, inv_inv, mul_assoc] using hc
-
-private theorem commutator_self_le (L : Subgroup G) : ⁅L, L⁆ ≤ L :=
-  Subgroup.commutator_le.mpr fun x hx y hy => by
-    rw [commutatorElement_def]
-    exact L.mul_mem (L.mul_mem (L.mul_mem hx hy) (L.inv_mem hx)) (L.inv_mem hy)
 
 theorem not_le_of_isSimpleGroup_quotient [IsSimpleGroup (L ⧸ O.subgroupOf L)] : ¬ L ≤ O := by
   intro hLO
@@ -178,11 +161,11 @@ theorem IsJComponent.le_socPre (hL : IsJComponent G Ω L) (D : HoltData G Ω) :
   have := hL.isSimpleGroup
   rcases eq_or_eq_of_isSimpleGroup_quotient (O := jOddCore G Ω) (L := L)
       (le_inf hL.oddCore_le D.jOddCore_le_socPre) inf_le_left
-      (le_normalizer_inf (hL.le_jHull.trans hL.le_normalizer)
+      (le_normalizer_inf_of_le (hL.le_jHull.trans hL.le_normalizer)
         (hL.le_jHull.trans D.le_normalizer_socPre)) with h | h
   · refine absurd (isMulCommutative_quotient_of_commutator_le ?_) hL.not_isMulCommutative
     rw [← h]
-    exact le_inf (commutator_self_le L)
+    exact le_inf (Subgroup.commutator_le_self L)
       ((Subgroup.commutator_mono hL.le_jHull hL.le_jHull).trans D.commutator_jHull_le_socPre)
   · rw [← h]
     exact inf_le_right
@@ -198,7 +181,7 @@ theorem exists_eq_L_of_isJComponent (hL : IsJComponent G Ω L) : ∃ i, L = D.L 
   have hinf : ∀ i, L ⊓ D.L i ≤ jOddCore G Ω := fun i => by
     rcases eq_or_eq_of_isSimpleGroup_quotient (O := jOddCore G Ω) (L := L)
         (le_inf hL.oddCore_le (D.oddCore_le i)) inf_le_left
-        (le_normalizer_inf (hL.le_jHull.trans hL.le_normalizer)
+        (le_normalizer_inf_of_le (hL.le_jHull.trans hL.le_normalizer)
           (hL.le_jHull.trans (D.le_normalizer i))) with h | h
     · exact h.le
     · have hLi : L ≤ D.L i := by
@@ -229,7 +212,7 @@ theorem exists_eq_L_of_isJComponent (hL : IsJComponent G Ω L) : ∃ i, L = D.L 
       rw [mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at h1
       exact h1.symm
     have := D.isSimpleGroup_M i
-    rw [center_eq_bot_of_isSimpleGroup (D.not_isMulCommutative_M i)] at hcen
+    rw [TauCeti.IsSimpleGroup.center_eq_bot_of_not_isMulCommutative (D.not_isMulCommutative_M i)] at hcen
     exact congrArg Subtype.val (Subgroup.mem_bot.mp hcen)
   refine not_le_of_isSimpleGroup_quotient (O := jOddCore G Ω) (L := L) fun x hx => ?_
   rw [← D.socPre_inf_jOrbitKernel]

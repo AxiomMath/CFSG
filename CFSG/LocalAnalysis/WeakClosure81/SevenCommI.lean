@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.SevenThreeTI
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -10,28 +12,6 @@ open CFSG.Quasithin CFSG.Open CFSG.CGT.Timmesfeld75 Subgroup
 open scoped commutatorElement Pointwise
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-private theorem conjSubgroup_commutator' (A B : Subgroup G) (g : G) :
-    conjSubgroup ⁅A, B⁆ g = ⁅conjSubgroup A g, conjSubgroup B g⁆ := by
-  show (⁅A, B⁆).map (MulAut.conj g⁻¹).toMonoidHom = _
-  rw [Subgroup.map_commutator]
-  rfl
-
-omit [Finite G] in
-private theorem zpow_eq_one_or_self_of_mul_self_eq_one {x : G} (hx : x * x = 1) (n : ℤ) :
-    x ^ n = 1 ∨ x ^ n = x := by
-  obtain ⟨k, hk | hk⟩ := Int.even_or_odd' n
-  · left
-    rw [hk, zpow_mul]
-    have h2 : x ^ (2 : ℤ) = 1 := by rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num,
-      zpow_natCast, pow_two, hx]
-    rw [h2, one_zpow]
-  · right
-    rw [hk, zpow_add, zpow_one, zpow_mul]
-    have h2 : x ^ (2 : ℤ) = 1 := by rw [show (2 : ℤ) = ((2 : ℕ) : ℤ) by norm_num,
-      zpow_natCast, pow_two, hx]
-    rw [h2, one_zpow, one_mul]
 
 theorem exists_mem_commutator_conjSubgroup_ne_bot {V H : Subgroup G}
     (hV : IsElemAbelian 2 V) (hVH : V ≤ H) (hVnotO : ¬ V ≤ pCoreOf 2 H) :
@@ -220,7 +200,7 @@ theorem commutator_iSub_eq_inf_iSub {V H E : Subgroup G}
     intro a ha w hw
     rw [Subgroup.mem_zpowers_iff] at hw
     obtain ⟨n, rfl⟩ := hw
-    rcases zpow_eq_one_or_self_of_mul_self_eq_one (elemAbelian_mul_self hV hv) n with h1 | hv'
+    rcases zpow_eq_one_or_eq (Sporadic.Co2Heavy.mul_self_of_isElemAbelian hV hv) n with h1 | hv'
     · rw [h1]; simp [commutatorElement_def]
     · rw [hv']
       exact commutator_mem_inf_iSub hV hTI hE hEH hEnorm hOmH hVΩ ha hv

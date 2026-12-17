@@ -50,17 +50,6 @@ theorem zpow_eq_one_of_conj_mem {X : Type*} [Group X] {w v y : X} {k : ℤ}
     have hw1 : w = 1 := mul_left_cancel (h5.trans (mul_one w).symm)
     exact (hwnot (Subgroup.mem_zpowers_iff.mpr ⟨0, by rw [zpow_zero]; exact hw1.symm⟩)).elim
 
-theorem conj_mem_sup_zpowers {X : Type*} [Group X] {s t y : X}
-    (hs : y * s * y⁻¹ ∈ Subgroup.zpowers s ⊔ Subgroup.zpowers t)
-    (ht : y * t * y⁻¹ ∈ Subgroup.zpowers s ⊔ Subgroup.zpowers t)
-    {z : X} (hz : z ∈ Subgroup.zpowers s ⊔ Subgroup.zpowers t) :
-    y * z * y⁻¹ ∈ Subgroup.zpowers s ⊔ Subgroup.zpowers t := by
-  have hle : Subgroup.zpowers s ⊔ Subgroup.zpowers t ≤
-      (Subgroup.zpowers s ⊔ Subgroup.zpowers t).comap (MulAut.conj y).toMonoidHom :=
-    sup_le (Subgroup.zpowers_le.mpr (Subgroup.mem_comap.mpr hs))
-      (Subgroup.zpowers_le.mpr (Subgroup.mem_comap.mpr ht))
-  exact Subgroup.mem_comap.mp (hle hz)
-
 theorem mem_normalizer_sup_of {X : Type*} [Group X] [Finite X] {U V : Subgroup X} {y : X}
     (hU : ∀ u ∈ U, y * u * y⁻¹ = u) (hV : ∀ v ∈ V, y * v * y⁻¹ ∈ V) :
     y ∈ Subgroup.normalizer ((U ⊔ V : Subgroup X) : Set X) := by

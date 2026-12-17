@@ -32,7 +32,7 @@ theorem eq_smul_one_of_commute_statedOmega (hK : 2 < Nat.card K) (R : QuadraticF
     have hgZ : ∀ v, g v = (Z : Matrix κ κ K) *ᵥ v := fun v => by
       rw [← CFSG.ClassicalGroups.Orthogonal.toLinEquiv_apply, MulEquiv.apply_symm_apply]
     refine LinearMap.ext fun v => ?_
-    simp only [LinearMap.comp_apply, LinearEquiv.coe_coe, Matrix.mulVecLin_apply, hgZ,
+    simp only [LinearMap.comp_apply, LinearEquiv.coe_toLinearMap, Matrix.mulVecLin_apply, hgZ,
       mulVec_mulVec, h Z hZ]
   refine ⟨c, Matrix.ext_iff_mulVec.mpr fun v => ?_⟩
   have h1 := congrArg (fun f : (κ → K) →ₗ[K] (κ → K) => f v) hc
@@ -46,6 +46,7 @@ section Matrices
 variable {K : Type} [Field K] [CharP K 2] {ι₂ ι : Type} [Fintype ι₂] [DecidableEq ι₂]
   [Fintype ι] [DecidableEq ι] {oe : ι₂ ⊕ (Fin 2 ⊕ Fin 2) ≃ ι}
 
+omit [DecidableEq ι] in
 theorem eq_oblk_smul_of_commute {t : K} (ht0 : t ≠ 0) (ht1 : t ≠ 1) {M : Matrix ι ι K}
     (h2 : ∀ A : SL(2, K), M * oblk oe 1 (rhoTwoMat A) = oblk oe 1 (rhoTwoMat A) * M)
     (h1 : ∀ B : SL(2, K), M * oblk oe 1 (rhoOneMat B) = oblk oe 1 (rhoOneMat B) * M) :

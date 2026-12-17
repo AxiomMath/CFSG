@@ -7,6 +7,8 @@ import CFSG.RankThree.PartTwo.Sec14.Item148MainProofHJ
 import CFSG.RankThree.PartTwo.Sec14.Item148HJProofLB
 import CFSG.RankThree.PartTwo.Sec14.Item1411HJ
 public import CFSG.GroupTheory.BaerSuzuki.Helpers
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -73,7 +75,7 @@ theorem exists_not_comm_pCore {H : Subgroup (Equiv.Perm (Fin 3) × alternatingGr
       (alternatingGroup.kleinFour_isKleinFour h4).card_four]
     norm_num
   have hVle : V ≤ CFSG.pCore 2 (Equiv.Perm (Fin 3) × alternatingGroup (Fin 4)) :=
-    CFSG.BaerSuzuki.Helpers.le_pCore_of_normal_isPGroup hVn (IsPGroup.of_card hVcard)
+    Quasithin.SteinbergCC.le_pCore_of_normal_of_isPGroup hVn (IsPGroup.of_card hVcard)
   have hex : ∃ h ∈ H, h.2 ≠ 1 := by
     by_contra hall
     push Not at hall
@@ -193,7 +195,7 @@ theorem j2_exists_not_comm {Q : Type} [Group Q] [Finite Q]
       f * w ≠ w * f := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have h415 : Sec4.Item4_15 := Sec4.Sporadic.rank3II_4_15
-  have hEp : IsPGroup 3 E := isPGroup_three_of_pow148 hE3
+  have hEp : IsPGroup 3 E := isPGroup_three_of_pow_three hE3
   obtain ⟨P, hEP⟩ := hEp.exists_le_sylow
   obtain ⟨⟨hHeis, -⟩, -, -, h4, -⟩ := h415 Q hQ P _ rfl _ rfl
   have hex : ∃ e ∈ E, e ∉ (P : Subgroup Q) ⊓ Subgroup.centralizer ((P : Subgroup Q) : Set Q) := by
@@ -303,7 +305,7 @@ theorem not_j2 (h : One A c L a b d B Lb) {X : Subgroup G} (hX : X ∈ thetaComp
   have haD : a ∈ D := Subgroup.subset_closure (Set.mem_insert_of_mem _ rfl)
   have hCD : Subgroup.centralizer (D : Set G) =
       Subgroup.centralizer ({(e' : G)} : Set G) ⊓ Subgroup.centralizer ({a} : Set G) :=
-    Main148.centralizer_closure_pair148 _ a
+    ggCentralizer_closure_pair _ a
   set Nb := Subgroup.normalizer (Subgroup.zpowers (π e') : Set (↥X ⧸ θ)) with hNb
   set Wb := (CFSG.pCore 2 ↥Nb).map Nb.subtype with hWb
   set W : Subgroup G :=
@@ -408,7 +410,7 @@ theorem not_j2 (h : One A c L a b d B Lb) {X : Subgroup G} (hX : X ∈ thetaComp
   have hBN : Subgroup.zpowers (e' : G) ≤
       Subgroup.normalizer (inSubgroup (aschbacherSolvableCore 3) X : Set G) :=
     Subgroup.zpowers_le.mpr (Sec6.le_normalizer_theta X e'.2)
-  have hB3 : IsPGroup 3 (Subgroup.zpowers (e' : G)) := isPGroup_three_of_pow148 fun β hβ => by
+  have hB3 : IsPGroup 3 (Subgroup.zpowers (e' : G)) := isPGroup_three_of_pow_three fun β hβ => by
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.mp hβ
     rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, he3, one_zpow]
   have hk : ∀ β ∈ Subgroup.zpowers (e' : G),

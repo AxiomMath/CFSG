@@ -19,15 +19,6 @@ theorem orbGrp_le_iSup_conjSub {Q : Type} [Group Q] (Φ : Set (Subgroup Q)) (K :
     Vtx.orbGrp Φ K ≤ ⨆ g : Q, conjSub g K :=
   iSup_le fun g => le_iSup (fun g : Q => conjSub g K) (g : Q)
 
-theorem secAct_mk_eq_of_commute {G : Type} [Group G] {Ω : Set (Subgroup G)} {x : G}
-    (hcl : ConjInvariant Ω) {y : G} (hy : y ∈ Subgroup.centralizer ({x} : Set G))
-    (w : ↥(layerY Ω x)) (hyw : y * (w : G) = w * y) :
-    secAct hcl hy (QuotientGroup.mk' (classicalInvolutionOddCore ↥(layerY Ω x)) w) =
-      QuotientGroup.mk' (classicalInvolutionOddCore ↥(layerY Ω x)) w :=
-  s26Act_mk (layerY Ω x) ⟨y, mem_normalizer_layerY hcl hy⟩ w w (by
-    show (w : G) = y * w * y⁻¹
-    rw [hyw, mul_inv_cancel_right])
-
 section Cit3
 
 
@@ -93,7 +84,7 @@ theorem TightStd8R.isSylow2In_secImg_R (hs : TightStd8R 3 n Rd Sd z J S R T W t)
       (secImg (CoreAssembly.conjClass (tightCore Rd)) (z * t) (tightCore Rd)) := by
   have hXK := hs.xMem_K
   have hRsyl : IsSylow2In R (tightCore Rd) :=
-    Q3CL.T3.isSylow2In_of_mem_RSet_of_le hs.hyp hs.mem hs.hR.1 hs.hR.2.1
+    Sec6Gen.isSylow2In_of_mem_RSet_of_le hs.hyp hs.mem hs.hR.1 hs.hR.2.1
   have hRc : IsSylow2In R (coreAt (z * t) (tightCore Rd)) :=
     (isSylow2In_coreAt_iff hXK).mpr ⟨hRsyl, Q3CL.T8R.Loc.le_centralizer_mul hs.toStd8Core⟩
   exact isSylow2In_map_mk odd_natCard_oddCore_layerY (hRc.subgroupOf (coreAt_le_layerY hXK))
@@ -133,7 +124,7 @@ theorem TightStd8R.twinSigmaOut3_secAct (h4 : Thm4RBelow 3 n) (hLC : TightLambda
     rw [e, map_one]
   · refine ⟨_, hs.isSylow2In_secImg_R, fun w hw => ?_⟩
     obtain ⟨r, hr, rfl⟩ := Subgroup.mem_map.mp hw
-    exact secAct_mk_eq_of_commute hcl ht1C r (hcommR r (Subgroup.mem_subgroupOf.mp hr)).symm
+    exact Z2W.secAct_mk_of_commute hcl ht1C r (hcommR r (Subgroup.mem_subgroupOf.mp hr)).symm
   · have e := secImg_conjSub_eq_map hcl ht1C J
     rw [hnJ] at e
     exact e.symm

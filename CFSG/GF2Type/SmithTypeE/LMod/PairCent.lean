@@ -2,6 +2,8 @@ module
 
 public import CFSG.GF2Type.SmithTypeE.LMod.AutNorm
 public import Certificates.Certificate38609
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import Certificates.Kernel.SmithL6K.GlueN
 
 public section
 
@@ -14,11 +16,6 @@ open CFSG.SmithL6
 open Subgroup
 
 attribute [local irreducible] tvIdxTab tvTab tvImg tvList
-
-theorem partners_reach :
-    K.Reach 1953 1953 (fun v => v == 31 || !isPartner v)
-      (fun g u v => tvImg g 0 == 0 && tvImg g u == v && (!isPartner v || isPartner u)) :=
-  Certificates.certificate38609.1
 
 @[expose] def FourStep (s t : ℕ × ℕ × ℕ) : Prop :=
   ∃ g < 1953, tvImg g 0 = 0 ∧ tvImg g 31 = 31 ∧ t = fourStep g s
@@ -48,7 +45,7 @@ theorem commute_tvP_iff (k a : Fin 1953) :
 
 theorem tvP_conj_fin {g a : ℕ} (hg : g < 1953) (ha : a < 1953) :
     tvP (fin1953 g) * tvP (fin1953 a) * (tvP (fin1953 g))⁻¹ = tvP (fin1953 (tvImg g a)) := by
-  have hlt : tvImg g a < 1953 := tvImg_lt hg ha
+  have hlt : tvImg g a < 1953 := K.tvImg_lt hg ha
   have h1 : tvP (fin1953 g) (fin1953 a) = fin1953 (tvImg g a) := by
     apply Fin.ext
     rw [tvP_apply, fin1953_val hlt, fin1953_val hg, fin1953_val ha]
@@ -76,23 +73,6 @@ theorem mem_stabGrp_apply_zero {h : Equiv.Perm (Fin 1953)} (hh : h ∈ stabGrp) 
   | mul x y _ _ hx hy => rw [Equiv.Perm.mul_apply, hy, hx]
   | inv x _ hx => exact Equiv.Perm.inv_eq_iff_eq.2 hx.symm
 
-theorem braid_of_orderOf_three {G : Type*} [Group G] {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (h : orderOf (a * b) = 3) : a * b * a = b * a * b := by
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  have h3 : (a * b) ^ 3 = 1 := by
-    have h' := pow_orderOf_eq_one (a * b)
-    rwa [h] at h'
-  have h3' : a * b * (a * b) * (a * b) = 1 := (pow_three' (a * b)).symm.trans h3
-  have h5 : a * b * a * (b * a * b) = 1 := by
-    have e : a * b * a * (b * a * b) = a * b * (a * b) * (a * b) := by
-      simp only [mul_assoc]
-    exact e.trans h3'
-  have h6 : b * a * b = (a * b * a)⁻¹ := eq_inv_of_mul_eq_one_right h5
-  have h7 : (a * b * a)⁻¹ = a * b * a := by
-    rw [mul_inv_rev, mul_inv_rev, ha', hb', mul_assoc]
-  exact (h6.trans h7).symm
-
 theorem isPartner_of_orderOf_three {u : Fin 1953} (h : orderOf (tvP 0 * tvP u) = 3) :
     isPartner u.val = true := by
   have hu0 : u ≠ 0 := by
@@ -100,7 +80,7 @@ theorem isPartner_of_orderOf_three {u : Fin 1953} (h : orderOf (tvP 0 * tvP u) =
     rw [tvP_mul_self, orderOf_one] at h
     omega
   have hu : u.val ≠ 0 := fun hv => hu0 (Fin.ext hv)
-  have hb := braid_of_orderOf_three (tvP_mul_self 0) (tvP_mul_self u) h
+  have hb := braid_of_orderOf_eq_three (tvP_mul_self 0) (tvP_mul_self u) h
   have e1 : tvP 0 * tvP u * tvP 0 = tvP (tvP 0 u) := by
     have := mul_tvP_mul_inv (tvP_mem 0) u
     rwa [tvP_inv 0] at this
@@ -121,7 +101,7 @@ section Cert
 
 theorem exists_stab_partner {u : Fin 1953} (hu : isPartner u.val = true) :
     ∃ h ∈ stabGrp, h p31 = u := by
-  have key := partners_reach
+  have key := CertificateChecks.KernelSmithL6K.reach_partners
     (fun v => ∀ hv : v < 1953, isPartner v = true → ∃ h ∈ stabGrp, h p31 = ⟨v, hv⟩) ?_ ?_
     u.val u.isLt
   · exact key u.isLt hu
@@ -200,7 +180,7 @@ theorem four_exists_conj {t : ℕ × ℕ × ℕ} (ht : Relation.ReflTransGen Fou
         exact hg31
     have hmem : tvP (fin1953 g) ∈ closure (tvP '' commSet 0 p31) :=
       Subgroup.subset_closure (Set.mem_image_of_mem tvP hcomm)
-    exact ⟨⟨tvImg_lt hg hb1, tvImg_lt hg hb2, tvImg_lt hg hb3⟩, tvP (fin1953 g) * k,
+    exact ⟨⟨K.tvImg_lt hg hb1, K.tvImg_lt hg hb2, K.tvImg_lt hg hb3⟩, tvP (fin1953 g) * k,
       Subgroup.mul_mem _ hmem hk, conj_step_fin hg hb1 k _ e1, conj_step_fin hg hb2 k _ e2,
       conj_step_fin hg hb3 k _ e3⟩
 

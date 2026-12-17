@@ -14,17 +14,6 @@ open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
 
 variable {G : Type} [Group G]
 
-theorem exists_isSylowOf [Finite G] (p : ℕ) [Fact p.Prime] (H : Subgroup G) :
-    ∃ B : Subgroup G, IsSylowOf p B H := by
-  obtain ⟨P⟩ : Nonempty (Sylow p H) := inferInstance
-  refine ⟨(P : Subgroup H).map H.subtype, ?_, ?_, ?_⟩
-  · rintro _ ⟨x, -, rfl⟩
-    exact x.2
-  · exact P.isPGroup.map H.subtype
-  · rw [Subgroup.relIndex, Subgroup.subgroupOf,
-      Subgroup.comap_map_eq_self_of_injective H.subtype_injective]
-    exact (Nat.Prime.coprime_iff_not_dvd Fact.out).mpr (P.not_dvd_index)
-
 theorem exists_involution_of_odd [Finite G] {B : Subgroup G} (hodd : Odd (Nat.card (CenS B)))
     {n : G} (hn : ∀ x ∈ B, n * (n * x * n⁻¹) * n⁻¹ = x) {b : G} (hb : b ∈ B) (hb1 : b⁻¹ ≠ b)
     (hnb : n * b * n⁻¹ = b⁻¹) :

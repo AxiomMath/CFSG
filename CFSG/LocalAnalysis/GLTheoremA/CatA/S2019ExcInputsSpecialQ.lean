@@ -8,6 +8,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma53
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -28,7 +29,7 @@ variable {H H' : Type*} [Group H] [Group H']
 theorem IsS2019SpecialQ.of_mulEquiv {q Q : ℕ} (e : H ≃* H') (h : IsS2019SpecialQ q Q H) :
     IsS2019SpecialQ q Q H' := by
   obtain ⟨hp, hexp, hcard, hZ, hext⟩ := h
-  have hcen := CFSG.GH74.GLS.IVK.Proofs2.Lemma41dL3.map_center_mulEquiv e
+  have hcen := center_map_mulEquiv e
   refine ⟨hp.of_equiv e, fun y => ?_, ?_, ?_, fun Z' _ hZ' hidx => ?_⟩
   · obtain ⟨x, rfl⟩ := e.surjective y
     rw [← map_pow, hexp, map_one]
@@ -47,7 +48,7 @@ theorem IsS2019SpecialQ.of_mulEquiv {q Q : ℕ} (e : H ≃* H') (h : IsS2019Spec
     have hidx' : Z.relIndex (Subgroup.center H) = q := by
       rw [hZdef, Subgroup.relIndex_comap, hcen, hidx]
     have := hext Z hZle hidx'
-    exact CFSG.RankThree.PartOne.Torsion37.isExtraspecialPGroup_of_mulEquiv
+    exact RankThree.PartOne.FixedRank36.isExtraspecialPGroup_of_equiv
       (QuotientGroup.congr Z Z' e hZmap) this
 
 theorem exists_subgroup_of_injective {Y : Type*} [Group Y] {q Q : ℕ} (φ : H →* Y)

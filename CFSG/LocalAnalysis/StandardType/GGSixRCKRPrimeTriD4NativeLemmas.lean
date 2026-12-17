@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.StandardType.GGSixRCKRPrimeTriD4PinnedFrame
 public import CFSG.RankThree.PartOne.KD4L.TriNu
+import CFSG.Shared.LieType.Chevalley.E7SupportedBruhatTorus
 
 public section
 
@@ -94,29 +95,6 @@ section AuxTorus
 
 variable {τ : Tag}
 
-private theorem torusRootChar_conj_of_mapsRootLines
-    {τ : Tag} {K : Type} [Field K] {n h : ModGL τ K}
-    {w : WeylGroup τ} (hn : MapsRootLines n w) (hh : h ∈ diagonalGroup)
-    {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
-    torusRootChar (n * h * n⁻¹) α = torusRootChar h (w⁻¹ • α) := by
-  obtain ⟨c, hc⟩ := hn.inv α hα
-  have hα' : IsRoot τ (w⁻¹ • α) := IsRoot.smul hα w⁻¹
-  refine torusRootChar_eq_of_apply hα ?_
-  have e2 : (n : Module.End K (RootModule τ K)) ((c : K) • rootVec τ K (w⁻¹ • α)) =
-      rootVec τ K α := by
-    rw [← hc]
-    change ((n * n⁻¹ : ModGL τ K) : Module.End K (RootModule τ K)) (rootVec τ K α) = _
-    rw [mul_inv_cancel]
-    rfl
-  rw [Units.val_mul, Units.val_mul, mul_apply_eq_comp, mul_apply_eq_comp, hc, map_smul,
-    apply_rootVec_of_mem_diagonalGroup hh hα', smul_comm, map_smul, e2]
-
-private theorem torusRootChar_rootDiagUnit'
-    {τ : Tag} {K : Type} [Field K] (a : Fin τ.rank → Kˣ)
-    {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) :
-    torusRootChar (rootDiagUnit τ a) α = ((rootChar a α : Kˣ) : K) :=
-  torusRootChar_eq_of_apply hα (rootDiag_rootVec a hα)
-
 private theorem rckTorusCoord_rootDiagUnit
     {τ : Tag} (a : Fin τ.rank → GGLˣ) :
     rckTorusCoord (rootDiagUnit τ a) = a := by
@@ -128,7 +106,7 @@ private theorem coe_rckRootVal_of_isRoot
     (hx : x ∈ torusGroup τ GGL) {β : Fin τ.rank → ℤ} (hβ : IsRoot τ β) :
     (rckRootVal x β : GGL) = torusRootChar x β := by
   obtain ⟨a, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hx
-  rw [rckRootVal, rckTorusCoord_rootDiagUnit a, torusRootChar_rootDiagUnit' a hβ]
+  rw [rckRootVal, rckTorusCoord_rootDiagUnit a, ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit a hβ]
   rfl
 
 
@@ -159,7 +137,7 @@ theorem rckRootVal_conj_canonicalRep {b : ModGL τ GGL} (hb : b ∈ torusGroup �
     simpa using (Subgroup.mem_normalizer_iff.1 hn b).1 hb
   refine Units.ext ?_
   rw [coe_rckRootVal_of_isRoot hb' hβ, coe_rckRootVal_of_isRoot hb (IsRoot.smul hβ v)]
-  simpa using torusRootChar_conj_of_mapsRootLines (mapsRootLines_canonicalRep v).inv
+  simpa using ComponentClassification.CatLeafProof.torusRootChar_conj_of_mapsRootLines (mapsRootLines_canonicalRep v).inv
     (torusGroup_le_diagonalGroup hb) hβ
 
 end Weyl
@@ -214,22 +192,6 @@ private theorem rootDiagUnit_rckTorusCoord
     (hx : x ∈ torusGroup τ GGL) : rootDiagUnit τ (rckTorusCoord x) = x := by
   obtain ⟨a, rfl⟩ := exists_rootDiagUnit_eq_of_mem_torusGroup hx
   exact Function.invFun_eq (f := rootDiagUnitHom τ GGL) ⟨a, rfl⟩
-
-private theorem rootChar_single_apply {τ : Tag} {K : Type} [Field K]
-    (a : Fin τ.rank → Kˣ) (j : Fin τ.rank) :
-    rootChar a (Pi.single j 1) = a j := by
-  classical
-  rw [rootChar, Finset.prod_eq_single j]
-  · simp
-  · intro i _ hij
-    simp [Pi.single_eq_of_ne hij]
-  · intro h
-    exact absurd (Finset.mem_univ j) h
-
-private theorem rootChar_neg_apply {τ : Tag} {K : Type} [Field K]
-    (a : Fin τ.rank → Kˣ) (v : Fin τ.rank → ℤ) :
-    rootChar a (-v) = (rootChar a v)⁻¹ := by
-  simp [rootChar, zpow_neg, Finset.prod_inv_distrib]
 
 private theorem rootChar_e6Lat_d4Lat {τ : Tag} [E6Sub τ]
     (c : Fin τ.rank → GGLˣ) (α : Fin Tag.D4.rank → ℤ) :
@@ -636,30 +598,30 @@ theorem exists_native_torus {b : ModGL τ GGL} (hb : b ∈ torusGroup τ GGL) :
     refine Units.ext ?_
     have h1 : torusRootChar t (Pi.single k 1) = (↑(rckTorusCoord t k) : GGL) := by
       rw [← rootDiagUnit_rckTorusCoord ht_torus,
-        torusRootChar_rootDiagUnit' _ (isRoot_single Tag.D4 k), rootChar_single_apply,
+        ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit _ (isRoot_single Tag.D4 k), RankThree.PartOne.KE.CTTorus.rootChar_single,
         rckTorusCoord_rootDiagUnit]
     rw [← h1, ht_char k]
   have hcoord_b : ∀ k : Fin Tag.D4.rank, rckTorusCoord b (d4Id k) = s k := by
     intro k
     have h1 : s k = rootChar (rckTorusCoord b) (Pi.single (d4Id k) 1) := rfl
-    rw [h1, rootChar_single_apply]
+    rw [h1, RankThree.PartOne.KE.CTTorus.rootChar_single]
   have hbchar : ∀ k : Fin Tag.D4.rank,
       torusRootChar b (Pi.single (d4Id k) 1) = (s k : GGL) := by
     intro k
     rw [← rootDiagUnit_rckTorusCoord hb,
-      torusRootChar_rootDiagUnit' _ (isRoot_single τ (d4Id k)), rootChar_single_apply,
+      ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit _ (isRoot_single τ (d4Id k)), RankThree.PartOne.KE.CTTorus.rootChar_single,
       hcoord_b k]
   have hbchar_neg : ∀ k : Fin Tag.D4.rank,
       torusRootChar b (-Pi.single (d4Id k) 1) = ↑((s k)⁻¹) := by
     intro k
     rw [← rootDiagUnit_rckTorusCoord hb,
-      torusRootChar_rootDiagUnit' _ (IsRoot.neg (isRoot_single τ (d4Id k))),
-      rootChar_neg_apply, rootChar_single_apply, hcoord_b k]
+      ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit _ (IsRoot.neg (isRoot_single τ (d4Id k))),
+      ClassicalInvolution.G2D4Models.rootChar_neg_inv, RankThree.PartOne.KE.CTTorus.rootChar_single, hcoord_b k]
   have hTchar : ∀ k : Fin Tag.D4.rank,
       torusRootChar (d4TorusWord (τ := τ) t₀) (Pi.single (d4Id k) 1) = (s k : GGL) := by
     intro k
     rw [torusRootChar_d4TorusWord (τ := τ) t₀ (isRoot_single τ (d4Id k))]
-    simp only [pair_single_eq, cartan_d4Id]
+    simp only [LieType.Chevalley.sum_cartan_mul_pi_single, cartan_d4Id]
     exact hkey k
   have hTchar_neg : ∀ k : Fin Tag.D4.rank,
       torusRootChar (d4TorusWord (τ := τ) t₀) (-Pi.single (d4Id k) 1) = ↑((s k)⁻¹) := by
@@ -711,10 +673,10 @@ theorem exists_native_torus {b : ModGL τ GGL} (hb : b ∈ torusGroup τ GGL) :
     refine Units.ext ?_
     rw [coe_rckRootVal_of_isRoot ht_torus hα, coe_rckRootVal_of_isRoot hb hβ.1]
     have hL : torusRootChar t α = ((∏ k : Fin Tag.D4.rank, (s k) ^ (α k) : GGLˣ) : GGL) := by
-      rw [← rootDiagUnit_rckTorusCoord ht_torus, torusRootChar_rootDiagUnit' _ hα, rootChar]
+      rw [← rootDiagUnit_rckTorusCoord ht_torus, ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit _ hα, rootChar]
       exact congrArg Units.val (Finset.prod_congr rfl fun k _ => by rw [hcoord_t k])
     have hR : torusRootChar b β = ((∏ k : Fin Tag.D4.rank, (s k) ^ (α k) : GGLˣ) : GGL) := by
-      rw [← rootDiagUnit_rckTorusCoord hb, torusRootChar_rootDiagUnit' _ hβ.1]
+      rw [← rootDiagUnit_rckTorusCoord hb, ComponentClassification.CatLeafProof.torusRootChar_rootDiagUnit _ hβ.1]
       rw [hβeq, rootChar_e6Lat_d4Lat]
       exact congrArg Units.val (Finset.prod_congr rfl fun k _ => by rw [hcoord_b k])
     rw [hL, hR]

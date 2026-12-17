@@ -4,6 +4,8 @@ public import CFSG.Certificates.Kernel.Spor.RawOrbHead
 public import Certificates.Data.Kernel.Spor.RawOrb
 public import CFSG.Certificates.Kernel.Spor.RawOrbBfs
 public import CFSG.Certificates.NativeValidSchreier
+import CFSG.Init.Prelude
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -39,8 +41,6 @@ theorem enc_digit : ∀ (L : List Nat), (∀ x ∈ L, x < 256) → ∀ j (hj : j
     exact enc_digit L (fun y hy => hL y (List.mem_cons_of_mem _ hy)) j
       (by simpa using hj)
 
-theorem shl_eq' (a b : Nat) : Nat.shiftLeft a b = a * 2 ^ b := Nat.shiftLeft_eq a b
-
 @[expose] noncomputable def tabP (kS M l : Nat) : Bool :=
   hasBit M (if l < kS then l else Nat.sub l kS)
 
@@ -61,12 +61,12 @@ theorem stepTab_fold {kS M : Nat} (hk : kS + kS < 256) : ∀ k ≤ kS + kS,
       rw [hL]
       exact (List.length_filter_le _ _).trans (by simp)
     simp only [List.foldl_cons, List.foldl_nil, List.filter_cons, List.filter_nil]
-    rw [strictN_eq]
+    rw [QMdlK.strictN_q]
     have e1 : Nat.land (L.length + 256 * enc L) 255 = L.length := by
       change (L.length + 256 * enc L) &&& (2 ^ 8 - 1) = L.length
       rw [Nat.and_two_pow_sub_one_eq_mod]
       omega
-    rw [e1, nIf_eq, nIf_eq, blt_dec]
+    rw [e1, KC.SlpM.chk_nIf, KC.SlpM.chk_nIf, blt_dec]
     have hp : hasBit M (if decide (k < kS) = true then k else Nat.sub k kS) = tabP kS M k := by
       simp [tabP]
     rw [hp]
@@ -76,7 +76,7 @@ theorem stepTab_fold {kS M : Nat} (hk : kS + kS < 256) : ∀ k ≤ kS + kS,
         enc_append]
       have e2 : Nat.shiftLeft k (Nat.add 8 (Nat.mul 8 L.length)) =
           256 * (k * 256 ^ L.length) := by
-        rw [shl_eq', Nat.add_eq, Nat.mul_eq, Nat.pow_add, Nat.pow_mul]
+        rw [k7_shl, Nat.add_eq, Nat.mul_eq, Nat.pow_add, Nat.pow_mul]
         ring
       rw [e2, Nat.add_eq, Nat.succ_eq_add_one]
       ring
@@ -102,7 +102,7 @@ theorem digit_eq {L : List Nat} (hlt : ∀ x ∈ L, x < 256) (hlen : L.length < 
     (hj : j < L.length) :
     Nat.land (Nat.shiftRight (L.length + 256 * enc L) (Nat.add 8 (Nat.mul 8 j))) 255 = L[j] := by
   change (Nat.shiftRight (L.length + 256 * enc L) (8 + 8 * j)) &&& (2 ^ 8 - 1) = _
-  rw [Nat.and_two_pow_sub_one_eq_mod, shr_eq, Nat.pow_add, ← Nat.div_div_eq_div_mul,
+  rw [Nat.and_two_pow_sub_one_eq_mod, sh_div, Nat.pow_add, ← Nat.div_div_eq_div_mul,
     Nat.pow_mul]
   have e : (L.length + 256 * enc L) / 2 ^ 8 = enc L := by
     change (L.length + 256 * enc L) / 256 = enc L
@@ -138,7 +138,7 @@ theorem fixMask_testBit {w : Nat} {PS : Nat → Nat} {kS BP i : Nat} (l : Nat) :
     induction k with
     | zero => simp
     | succ k ih =>
-      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, nIf_eq]
+      rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, KC.SlpM.chk_nIf]
       have e1 : Nat.shiftLeft 1 k = 2 ^ k := Nat.one_shiftLeft k
       by_cases hl : l = k
       · subst hl
@@ -178,12 +178,12 @@ theorem tab_split {kS M : Nat} {f : Nat → Bool} (hM : ∀ l, M.testBit l = (de
   · apply List.filter_congr
     intro l hl
     rw [List.mem_range] at hl
-    simp [tabP, hasBit_eq, hM, hl]
+    simp [tabP, PK.hasBit_eq, hM, hl]
   · congr 1
     apply List.filter_congr
     intro l hl
     rw [List.mem_range] at hl
-    simp only [Function.comp_apply, tabP, hasBit_eq]
+    simp only [Function.comp_apply, tabP, PK.hasBit_eq]
     have e : Nat.sub (kS + l) kS = l := Nat.add_sub_cancel_left kS l
     rw [ite_eq_right (by omega), e, hM]
     simp [hl]
@@ -229,7 +229,7 @@ theorem steps_eq (hk : kS < 128) {i : Nat} (hi : i ≤ nb) (hbl : ∀ t < nb, ba
     refine forall_congr' fun t => imp_congr_right fun ht => ?_
     have htn : t < nb := by omega
     have hbn : pg w (mask w) BP t < n := hbt t htn ▸ hbl t htn
-    rw [strictB_eq, beq_iff_eq, hbt t htn, hSj j hj, unpack_get hbn, beq_dec, decide_eq_true_iff]
+    rw [strictB_eq, beq_iff_eq, hbt t htn, hSj j hj, SporSch.unpack_getT hbn, beq_dec, decide_eq_true_iff]
   have hidx_lt : ∀ x ∈ idx, x < kS := fun x hx => by
     rw [hidx, List.mem_filter, List.mem_range] at hx
     exact hx.1
@@ -256,14 +256,14 @@ theorem steps_eq (hk : kS < 128) {i : Nat} (hi : i ≤ nb) (hbl : ∀ t < nb, ba
     have hx := hidx_lt _ (List.getElem_mem hlt)
     have hL : letterK PS PSI kS (stAt (stepsAt n w PS kS BP i) j) = PS idx[j] := by
       unfold letterK
-      rw [hst, nIf_eq, blt_dec]
+      rw [hst, KC.SlpM.chk_nIf, blt_dec]
       simp [hx]
     have hR : (rawSteps n S base i)[j]! = S[idx[j]]! := by
       rw [hget]
       simp only [rawSteps, levelSteps, hlev]
       rw [Array.getElem_append_left (by simpa using hlt)]
       simp
-    rw [hL, hR, hSj _ hx, unpack_get hpn]
+    rw [hL, hR, hSj _ hx, SporSch.unpack_getT hpn]
   · have hle : idx.length ≤ j := by omega
     rw [List.getElem_append_right hle] at hst
     simp only [List.getElem_map] at hst
@@ -271,7 +271,7 @@ theorem steps_eq (hk : kS < 128) {i : Nat} (hi : i ≤ nb) (hbl : ∀ t < nb, ba
     have hx := hidx_lt _ (List.getElem_mem hk')
     have hL : letterK PS PSI kS (stAt (stepsAt n w PS kS BP i) j) = PSI idx[j - idx.length] := by
       unfold letterK
-      rw [hst, nIf_eq, blt_dec]
+      rw [hst, KC.SlpM.chk_nIf, blt_dec]
       have e : Nat.sub (kS + idx[j - idx.length]) kS = idx[j - idx.length] :=
         Nat.add_sub_cancel_left _ _
       simp only [e]
@@ -315,7 +315,7 @@ theorem recFacts_of {n w kS root T R NS CH : Nat} {PS PSI : Nat → Nat}
     decide_eq_true_eq] at hh
   obtain ⟨⟨hn, hw⟩, hkS, hc0, hcn, _, hroot⟩ := hh
   have hw' : n + 1 < 2 ^ w := by
-    rw [shl_eq', Nat.one_mul] at hw
+    rw [k7_shl, Nat.one_mul] at hw
     exact hw
   have hpos : ∀ z < n, lvPosK w (mask w) (n * w) R (rcnt R) z = true := fun z hz => by
     have := hpt z hz

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.SzC4ChiModDef
 public import Mathlib.GroupTheory.Index
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -185,19 +186,12 @@ theorem card_Kt_pos {X : Type} [Group X] [Finite X] (φ : MulAut X) : 0 < Nat.ca
   have : Nonempty (Kt φ) := ⟨⟨1, by simp [Kt]⟩⟩
   Nat.card_pos
 
-theorem mul_comm_of_sq {M : Type} [Group M] (hM : ∀ x : M, x * x = 1) (x y : M) :
-    x * y = y * x := by
-  have hinv : ∀ z : M, z⁻¹ = z := fun z => inv_eq_of_mul_eq_one_right (hM z)
-  calc x * y = (x * y)⁻¹ := (hinv _).symm
-    _ = y⁻¹ * x⁻¹ := mul_inv_rev x y
-    _ = y * x := by rw [hinv, hinv]
-
 theorem delta_exact {A M B : Type} [Group A] [Group M] [Group B] [Finite A] [Finite M] [Finite B]
     (hM : ∀ x : M, x * x = 1) (ι : A →* M) (π : M →* B) (hι : Function.Injective ι)
     (hπ : Function.Surjective π) (hex : ι.range = π.ker) (φA : MulAut A) (φM : MulAut M)
     (φB : MulAut B) (h7 : φM ^ 7 = 1) (h1 : ∀ a : A, φM (ι a) = ι (φA a))
     (h2 : ∀ m : M, π (φM m) = φB (π m)) : delta M φM = delta A φA + delta B φB := by
-  let _ : CommGroup M := { ‹Group M› with mul_comm := mul_comm_of_sq hM }
+  let _ : CommGroup M := { ‹Group M› with mul_comm := exp_two_comm hM }
   have hP := card_Kp_exact hM ι π hι hπ hex φA φM φB h7 h1 h2
   have hT := card_Kt_exact hM ι π hι hπ hex φA φM φB h7 h1 h2
   have hmul : ∀ {a b : ℕ}, a ≠ 0 → b ≠ 0 →

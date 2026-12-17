@@ -74,7 +74,7 @@ theorem level1_holds
         exact Subgroup.mem_zpowers a
       rwa [heq] at this)
   have hB9 : Nat.card (Subgroup.zpowers a ⊔ Subgroup.zpowers c : Subgroup G) = 9 := by
-    have h := Sec6.card_sup_mul_card_inf hacz
+    have h := Quasithin.H13.L32A.TJ1.card_sup_mul_card_inf hacz
     rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, hco, hao,
       sup_comm] at h
     omega

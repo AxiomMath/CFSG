@@ -65,12 +65,9 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEq
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCaseEquationTenStructuralIdentities
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2FieldProjectionArithmetic
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section4.SecondCasePSL2OrderPSubgroupCount
-public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Suzuki.OddGraphReconstruction
-public import Certificates.Certificate1
 public import Certificates.Certificate10
 public import Certificates.Certificate11
 public import Certificates.Certificate12
-public import Certificates.Certificate2
 public import Certificates.Certificate3
 public import Certificates.Certificate4
 public import Certificates.Certificate42
@@ -83,6 +80,17 @@ public import Certificates.Certificate9
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Adapters.StatedPSLTwo
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Adapters.StatedPSLTwo
+import CFSG.Shared.LocalAnalysis.ComponentClassification.Helpers
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 
 public section
 
@@ -111,7 +119,7 @@ theorem mem_coreActionKernel_of_commutator_mem {V : Subgroup X} {g : X}
     Subgroup.characteristic_iff_map_eq.mp (pPrimeCore_characteristic (p := 2)) φ
   let α := QuotientGroup.congr (pPrimeCore 2 ↥V) (pPrimeCore 2 ↥V) φ hφ
   have hα : α = MulEquiv.refl _ := by
-    refine GorensteinWalter.perfect_central_automorphism_eq hperf α (MulEquiv.refl _) ?_
+    refine perfect_central_automorphism_eq hperf α (MulEquiv.refl _) ?_
     intro q
     induction q using QuotientGroup.induction_on with
     | H v =>
@@ -150,19 +158,6 @@ theorem mem_coreActionKernel_of_commutator_mem {V : Subgroup X} {g : X}
   convert h3 using 1
   simp [φ, mul_assoc]
 
-theorem commutator_sup_eq_of_perfect {K K' : Subgroup X} (hK : ⁅K, K⁆ = K) (hK' : ⁅K', K'⁆ = K') :
-    ⁅K ⊔ K', K ⊔ K'⁆ = K ⊔ K' := by
-  apply le_antisymm
-  · rw [commutator_le]
-    intro g hg h hh
-    rw [commutatorElement_def]
-    exact mul_mem (mul_mem (mul_mem hg hh) (inv_mem hg)) (inv_mem hh)
-  · refine sup_le ?_ ?_
-    · calc K = ⁅K, K⁆ := hK.symm
-        _ ≤ ⁅K ⊔ K', K ⊔ K'⁆ := commutator_mono le_sup_left le_sup_left
-    · calc K' = ⁅K', K'⁆ := hK'.symm
-        _ ≤ ⁅K ⊔ K', K ⊔ K'⁆ := commutator_mono le_sup_right le_sup_right
-
 omit [Group X] in
 theorem isPerfect_oddBar {Y : Type*} [Group Y] (hY : Group.IsPerfect Y) :
     Group.IsPerfect (Y ⧸ pPrimeCore 2 Y) :=
@@ -185,12 +180,6 @@ end CoreAction
 section CoreFree
 
 variable {X : Type} [Group X] [Finite X]
-
-theorem le_normalizer_layerIn_self (W : Subgroup X) :
-    W ≤ normalizer ((layerIn W : Subgroup X) : Set X) := fun w hw => by
-  have : (pLayer ↥W 2).Characteristic := CatalogueBPrimeJoin.pLayer_characteristic
-  exact UnbalancedGS.normalizer_le_normalizer_map_of_characteristic W (pLayer ↥W 2)
-    (le_normalizer hw)
 
 @[expose] def layerActKer (W : Subgroup X) : Subgroup ↥W :=
   (coreActionKernel (layerIn W)).subgroupOf W
@@ -228,7 +217,7 @@ theorem oddCoreIn_eq_inf_of_isPComponent {W V K : Subgroup X} (hKV : K ≤ V) (h
     (hK : IsPComponent 2 (K.subgroupOf W)) : oddCoreIn K = K ⊓ oddCoreIn V := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hKV' : IsPComponent 2 (K.subgroupOf V) :=
-    UnbalancedCorr.isPComponent_subgroupOf_of_le hKV hVW hK
+    B5a.isPComponent_subgroupOf_of_le hKV hVW hK
   have hsub : (K.subgroupOf V).IsSubnormal := by
     obtain ⟨-, -, hs, -, -⟩ := id hKV'
     exact hs
@@ -335,16 +324,6 @@ theorem isComponent_map_layerActKer {W K : Subgroup X} (hKW : K ≤ W)
     obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
     rw [hK1 x, hK1 y]
 
-theorem gwIsComponentOf_top_of_isComponent {F : Type*} [Group F] {C : Subgroup F}
-    (hC : IsComponent C) : GorensteinWalter.IsComponentOf C ⊤ := by
-  obtain ⟨⟨hperf, hsimple, hnc⟩, hsub⟩ := hC
-  refine ⟨le_top, hsub.subgroupOf, ?_, hperf.commutator_eq_top, hsimple⟩
-  obtain ⟨a, b, hab⟩ := hnc
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  refine ⟨⟨x * y, y * x, fun h => hab ?_⟩⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
-
 theorem pPrimeCore_layerQuotient_eq_bot {W K : Subgroup X} {a : X} (haW : a ∈ W) (hKW : K ≤ W)
     (hKpc : IsPComponent 2 (K.subgroupOf W)) (hV : K ⊔ conjugate K a = layerIn W) :
     pPrimeCore 2 (↥W ⧸ layerActKer W) = ⊥ := by
@@ -367,7 +346,7 @@ theorem pPrimeCore_layerQuotient_eq_bot {W K : Subgroup X} {a : X} (haW : a ∈ 
       C ≤ centralizer (pPrimeCore 2 (↥W ⧸ layerActKer W) : Set (↥W ⧸ layerActKer W)) := by
     intro C hC hn
     rcases GorensteinWalter.component_le_or_commutator_eq_bot_of_normal
-        (gwIsComponentOf_top_of_isComponent hC) (pPrimeCore_normal (p := 2)) with h | h
+        (CGT.PushingUpLit.CGT6.isComponent_toGW hC) (pPrimeCore_normal (p := 2)) with h | h
     · exact absurd h hn
     · exact (commutator_eq_bot_iff_le_centralizer).mp h
   have hle : ((layerIn W).subgroupOf W).map (QuotientGroup.mk' (layerActKer W)) ≤
@@ -380,7 +359,7 @@ theorem pPrimeCore_layerQuotient_eq_bot {W K : Subgroup X} {a : X} (haW : a ∈ 
 omit [Finite X] in
 theorem le_normalizer_oddCoreIn_self (W : Subgroup X) :
     W ≤ normalizer ((oddCoreIn W : Subgroup X) : Set X) := fun _ hw =>
-  UnbalancedGS.normalizer_le_normalizer_map_of_characteristic W (pPrimeCore 2 ↥W) (le_normalizer hw)
+  normalizer_le_normalizer_map_characteristic W (pPrimeCore 2 ↥W) (le_normalizer hw)
 
 theorem inf_oddCoreIn_le {V W : Subgroup X} (hVW : V ≤ W) :
     V ⊓ oddCoreIn W ≤ oddCoreIn V := by
@@ -430,7 +409,7 @@ theorem oddCoreIn_le_of_le_normalizer {V W : Subgroup X} (hVW : V ≤ W)
   have hn : ((oddCoreIn V).subgroupOf W).Normal := by
     refine (normal_subgroupOf_iff (map_subtype_le _ |>.trans hVW)).mpr fun o g ho hg => ?_
     exact (mem_normalizer_iff.mp
-      (UnbalancedGS.normalizer_le_normalizer_map_of_characteristic V (pPrimeCore 2 V)
+      (normalizer_le_normalizer_map_characteristic V (pPrimeCore 2 V)
         (hWV hg)) o).mp ho
   have hcop : Nat.Coprime 2 (Nat.card ((oddCoreIn V).subgroupOf W)) := by
     have hOV : oddCoreIn V ≤ W := map_subtype_le _ |>.trans hVW
@@ -497,7 +476,7 @@ theorem odd_card_ker_coreFreeMap
     intro b hb
     have h1 : (b : X) ∈ (oddTwoCore ↥W).map W.subtype := by
       rw [hN]
-      exact mem_sup_right hb
+      exact Subgroup.mem_sup_right hb
     obtain ⟨n, hn, hnb⟩ := h1
     have : n = b := Subtype.ext hnb
     rw [← this]
@@ -532,7 +511,7 @@ theorem ker_coreFreeMap_le_centralizer {T : Subgroup X} (hTV : T ≤ layerIn W) 
     (mem_coreActionKernel.mp hd).2 t (hTV ht)
   have h2 : (t : X)⁻¹ * (d : X)⁻¹ * t * d ∈ (oddTwoCore ↥W).map W.subtype := by
     rw [hN]
-    exact mem_sup_left (oddCoreIn_le_of_le_normalizer (map_subtype_le _)
+    exact Subgroup.mem_sup_left (oddCoreIn_le_of_le_normalizer (map_subtype_le _)
       (le_normalizer_layerIn_self W) h1)
   obtain ⟨n, hn, hne⟩ := h2
   have : (d * t)⁻¹ * (t * d) = n := by
@@ -596,7 +575,7 @@ theorem not_normal_layerQuotient {W B T : Subgroup X}
     refine iSup₂_le fun e _ => ?_
     intro y hy
     have : ψ y ∈ conjugate (L.map ψ) (ψ e) := by
-      rw [← map_conjugate]
+      rw [← Quasithin.H13.NQRigid.map_conjugate_hom]
       exact mem_map_of_mem ψ hy
     exact mem_comap.mpr (mem_of_mem_conjugate_of_normal this)
   have h2 : Vθ.map ψ ≤ L.map ψ := map_le_iff_le_comap.mpr h1
@@ -638,18 +617,10 @@ section TypeK
 variable {X : Type} [Group X] [Finite X]
 
 omit [Finite X] in
-theorem center_eq_bot_of_isSimpleGroup {Y : Type*} [Group Y] [IsSimpleGroup Y]
-    (hnc : ∃ a b : Y, a * b ≠ b * a) : center Y = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center Y) with h | h
-  · exact h
-  · obtain ⟨a, b, hab⟩ := hnc
-    exact absurd ((Subgroup.mem_center_iff.mp (h ▸ mem_top b) a)) hab
-
-omit [Finite X] in
 theorem mem_pPrimeCore_of_mem_fusionZStar {Y : Type*} [Group Y]
     (h : center (Y ⧸ pPrimeCore 2 Y) = ⊥) {y : Y} (hy : y ∈ Open.fusionZStar Y) :
     y ∈ pPrimeCore 2 Y := by
-  have hO : Open.fusionOddCore Y = pPrimeCore 2 Y := GSLit.oddCore_eq_pPrimeCore_two Y
+  have hO : Open.fusionOddCore Y = pPrimeCore 2 Y := BMCase.gmat_oddCore_eq_pPrimeCore_two Y
   have hy' : (QuotientGroup.mk y : Y ⧸ Open.fusionOddCore Y) ∈ center _ := hy
   have hc : (QuotientGroup.mk y : Y ⧸ pPrimeCore 2 Y) ∈ center _ := by
     rw [Subgroup.mem_center_iff]
@@ -682,8 +653,8 @@ theorem smallType_of_centralQuotient {F : Type} [Group F] [Finite F] {L : Subgro
   have hOZ : Odd (Nat.card (center ↥L)) → pPrimeCore 2 ↥L = center ↥L := by
     intro hodd
     apply le_antisymm
-    · rcases ComponentClassification.Quasisimple.normal_le_center_or_eq_top
-        ((UnbalancingLocal.isQuasisimple_open_iff _).mpr hq) (pPrimeCore 2 ↥L) with h | h
+    · rcases LieType.SeitzGeneration.ExcHigh.normal_central_or_top_of_isQuasisimple
+        ((LocalAnalysis.RankThreeTheoremC.isQuasisimple_iff_cfsg _).mpr hq) (pPrimeCore 2 ↥L) with h | h
       · exact h
       · exfalso
         have h1 : Nat.Coprime 2 (Nat.card (pPrimeCore 2 ↥L)) := pPrimeCore_coprime_card
@@ -693,9 +664,9 @@ theorem smallType_of_centralQuotient {F : Type} [Group F] [Finite F] {L : Subgro
   rcases hY with ⟨h7, hodd⟩ | ⟨p, f, hp, hp2, hf, h5, hm, hodd⟩ | h34
   · obtain ⟨e7⟩ := h7
     exact Or.inr (Or.inl ⟨((QuotientGroup.quotientMulEquivOfEq (hOZ hodd)).trans eY).trans e7⟩)
-  · exact Or.inl ⟨p, f, hp, hp2, hf, h5, LieType.CurtisTits.lieModel_of_mulEquiv
+  · exact Or.inl ⟨p, f, hp, hp2, hf, h5, Blueprint.LieModel.of_mulEquiv
       ((QuotientGroup.quotientMulEquivOfEq (hOZ hodd)).trans eY).symm hm⟩
-  · exact Or.inr (Or.inr (LieType.CurtisTits.lieModel_of_mulEquiv eY.symm h34))
+  · exact Or.inr (Or.inr (Blueprint.LieModel.of_mulEquiv eY.symm h34))
 
 theorem nonempty_zstar_equiv_layerImage {W K : Subgroup X} (hKW : K ≤ W)
     (hKpc : IsPComponent 2 (K.subgroupOf W)) (hKV : K ≤ layerIn W) :
@@ -797,15 +768,6 @@ theorem odd_card_center_of_compat {W T J : Subgroup X} (hTJ : T ≤ J)
   rw [hx, Subgroup.orderOf_coe, hz] at h6
   exact (Nat.not_even_iff_odd.mpr h4) (even_iff_two_dvd.mpr h6)
 
-omit [Finite X] in
-theorem exists_noncomm_of_isQuasisimple {Y : Type*} [Group Y] (hY : IsQuasisimple Y) :
-    ∃ a b : Y, a * b ≠ b * a := by
-  obtain ⟨a, b, hab⟩ := hY.2.2
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk_surjective a
-  obtain ⟨y, rfl⟩ := QuotientGroup.mk_surjective b
-  refine ⟨x, y, fun h => hab ?_⟩
-  rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, h]
-
 theorem gsRestricted_of_criticalLayer (hRS : RestrictedStandardInput)
     {W B T J K : Subgroup X} {a : X} (haW : a ∈ W) (hWK : SectionRank.IsKGroupCat ↥W)
     (hKW : K ≤ W) (hKpc : IsPComponent 2 (K.subgroupOf W)) (hV : K ⊔ conjugate K a = layerIn W)
@@ -881,7 +843,7 @@ theorem gsRestricted_of_criticalLayer (hRS : RestrictedStandardInput)
     intro h
     rw [LieType.CurtisTits.center_eq_map_center_of_isQuasisimple hq hρs hρker]
     exact Odd.of_dvd_nat h (Subgroup.card_map_dvd _ _)
-  have hJnc := exists_noncomm_of_isQuasisimple hJq
+  have hJnc := HardMathSupport.Solomon.Coordinator.ChevQ.E6Three.shiftQs_exists_noncomm hJq
   have htype : (∃ p f : ℕ, p.Prime ∧ p ≠ 2 ∧ 1 ≤ f ∧ 5 ≤ p ^ f ∧
         Blueprint.LieModel (↥L' ⧸ pPrimeCore 2 ↥L') .PSL 2 p f) ∨
       Nonempty (↥L' ⧸ pPrimeCore 2 ↥L' ≃* alternatingGroup (Fin 7)) ∨
@@ -892,14 +854,14 @@ theorem gsRestricted_of_criticalLayer (hRS : RestrictedStandardInput)
       have : IsSimpleGroup (alternatingGroup (Fin 7)) :=
         alternatingGroup.isSimpleGroup (by norm_num)
       have : IsSimpleGroup (↥J ⧸ pPrimeCore 2 ↥J) := e7.isSimpleGroup
-      have hc := center_eq_bot_of_isSimpleGroup hJnc
+      have hc := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hJnc
       exact smallType_of_centralQuotient hstd'.1 heven eY
         (Or.inl ⟨⟨(oddBarEquivZStar _ hc).symm.trans e7⟩, hZ' (hZL hc)⟩)
-    · have : IsSimpleGroup (↥J ⧸ pPrimeCore 2 ↥J) := isSimpleGroup_of_lieModel_psl_two hm
-      have hc := center_eq_bot_of_isSimpleGroup hJnc
+    · have : IsSimpleGroup (↥J ⧸ pPrimeCore 2 ↥J) := Blueprint.LieModel.isSimpleGroup_psl_two hm
+      have hc := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hJnc
       exact smallType_of_centralQuotient hstd'.1 heven eY
         (Or.inr (Or.inl ⟨p, f, hp, hp2, hf, h5,
-          LieType.CurtisTits.lieModel_of_mulEquiv (oddBarEquivZStar _ hc) hm, hZ' (hZL hc)⟩))
+          Blueprint.LieModel.of_mulEquiv (oddBarEquivZStar _ hc) hm, hZ' (hZL hc)⟩))
     · exact smallType_of_centralQuotient hstd'.1 heven eY (Or.inr (Or.inr h34))
   have hKV : K ≤ layerIn W := hV ▸ le_sup_left
   obtain ⟨hKc, -⟩ := isComponent_map_layerActKer hKW hKpc hKV
@@ -933,14 +895,6 @@ theorem exists_sylow_inf_of_le_normalizer {M Q K : Subgroup X} (hKM : K ≤ M)
     rw [hP, map_inf_eq _ _ _ M.subtype_injective, subgroupOf_map_subtype, subgroupOf_map_subtype,
       inf_eq_left.mpr hQM, inf_eq_left.mpr hKM]
   rwa [h2] at h
-
-omit [Finite X] in
-theorem mem_normalizer_inf {A C : Subgroup X} {g : X} (hA : g ∈ normalizer (A : Set X))
-    (hC : g ∈ normalizer (C : Set X)) : g ∈ normalizer ((A ⊓ C : Subgroup X) : Set X) := by
-  rw [mem_normalizer_iff]
-  intro y
-  simp only [mem_inf]
-  rw [← mem_normalizer_iff.mp hA y, ← mem_normalizer_iff.mp hC y]
 
 @[expose] def CriticalAlternative {G : Type} [Group G] [Finite G] (a x : G) (J S P : Subgroup G)
     (H R T X E V : Subgroup G → Subgroup G) : Prop :=
@@ -1019,7 +973,7 @@ theorem hyp52_of_criticalAlternative (hS : SchreierFor Blueprint.Catalog)
     exact h1.of_equiv (subgroupOfEquivOfLe hSX)
   have hB2 : IsPGroup 2 B := hS2.to_le (hBP.trans inf_le_left)
   have hWne := normalizer_ne_top_of_simple hnonab hB hB2
-  have hWK := isKGroupCat_of_ne_top' hK hWne
+  have hWK := EvenSporadicStandard.HSStd.Zassenhaus.isKGroupCat_of_kProper_aux hK hWne
   obtain ⟨K, hKW, hKpc, hKV⟩ := horbit B hB hBP
   rw [hVE] at hKV hcommV hBD hBsyl hcl hcomm
   have hTV : GSLit.fixedLayer J B ≤ layerIn (normalizer (B : Set X)) := by
@@ -1037,7 +991,7 @@ theorem hyp52_of_criticalAlternative (hS : SchreierFor Blueprint.Catalog)
       normalizer ((GSLit.fixedLayer J B ⊔ oddCoreIn (normalizer (B : Set X)) : Subgroup X) :
         Set X))
     (inf_le_inf_right _ (map_subtype_le _))
-    (fun g hg => mem_normalizer_inf (le_normalizer_layerIn_self _ (mem_inf.mp hg).1)
+    (fun g hg => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (le_normalizer_layerIn_self _ (mem_inf.mp hg).1)
       (le_normalizer (mem_inf.mp hg).2)) hQle hQsyl
   obtain ⟨R', hR'⟩ := h9
   refine ⟨⟨a, J, S, B, K, x, hK, hWK, hWne, ha, hJa, hJpc, hsmall, hSX, hSsyl, hBP, hB, haH,
@@ -1067,7 +1021,7 @@ theorem hyp52_of_criticalAlternative (hS : SchreierFor Blueprint.Catalog)
           Set X) := hv
       rw [← hTO] at hv'
       obtain ⟨t, ht, o, ho, rfl⟩ := hv'
-      exact mul_mem (mem_sup_left ht) (mem_sup_right ho)
+      exact mul_mem (Subgroup.mem_sup_left ht) (Subgroup.mem_sup_right ho)
   ·
     exact inf_conjugate_eq_bot hS hnonab hK hmax hiso hB2
       ((hBP.trans inf_le_left).trans (hSX.trans inf_le_left)) (hBP.trans inf_le_right) hVE hcommV

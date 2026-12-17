@@ -116,7 +116,7 @@ theorem lf_plus_flag_ne {K : Type} [Field K] {n : ℕ} (hn : 3 ≤ n) :
   have hfix : ∀ x ∈ OrthogonalSplit.flag n K 1,
       eichler (quadPlus n K) (Pi.single (Sum.inl a) 1) (Pi.single (Sum.inr b) 1) x = x := by
     intro x hx
-    obtain ⟨hr, hl⟩ := mem_flag_iff_coord.1 hx
+    obtain ⟨hr, hl⟩ := OrthogonalSplit.mem_flag.1 hx
     rw [eichler_apply hQu hpol x, polar_quadPlus_single_inl n K x a,
       polar_quadPlus_single_inr n K x b, hr a, hl b (by omega)]
     simp
@@ -126,7 +126,7 @@ theorem lf_plus_flag_ne {K : Type} [Field K] {n : ℕ} (hn : 3 ≤ n) :
       polar_quadPlus_single_inr n K _ b, hQw]
     simp
   have hbin : (Pi.single (Sum.inl b) 1 : Fin n ⊕ Fin n → K) ∈ OrthogonalSplit.flag n K 2 := by
-    rw [mem_flag_iff_coord]
+    rw [OrthogonalSplit.mem_flag]
     refine ⟨fun k => by simp, fun k hk => ?_⟩
     simp only [Pi.single_apply, Sum.inl.injEq]
     rw [ite_eq_right]
@@ -153,7 +153,7 @@ theorem lf_plus_flag_ne {K : Type} [Field K] {n : ℕ} (hn : 3 ≤ n) :
       (Pi.single (Sum.inr b) 1) : (Fin n ⊕ Fin n → K) →ₗ[K] (Fin n ⊕ Fin n → K))) hbin
     rw [hmap2] at h
     exact h
-  have hbad := (mem_flag_iff_coord.1 hgb).2 a (by omega)
+  have hbad := (OrthogonalSplit.mem_flag.1 hgb).2 a (by omega)
   rw [hcomp] at hbad
   simp [hab] at hbad
 
@@ -165,7 +165,7 @@ theorem lf_plus_sylowProps (hcov : POmegaPlusCover) (hchar : POmegaPlusCharTwo)
   obtain ⟨S, hS⟩ := posUnip_isSylow (r := n) (K := K) 2 (by omega)
     (fun a ha => map_flag_top_ne_Xstar (r := n) (K := K) (by omega) ha)
   have hU : IsSylowTwoOf ((posUnip n K).subgroupOf (orthElementaryGroup (quadPlus n K))) ⊤ := by
-    have h := CFSG.QuasithinUnique.B113Lie.isSylowTwoOf_top_of_sylow S
+    have h := HardMathSupport.Curtis.NaturalModuleCensus.isSylowTwoOf_top_of_sylow' S
     rwa [hS] at h
   have hU1 := lf_plus_U_ne_bot (K := K) hn
   have h1mem : OrthogonalSplit.flag n K 1 ∈ pOmegaPlusSubspaces n K hn :=
@@ -288,7 +288,7 @@ theorem lf_minus_sylowProps_model (hcov : POmegaMinusCover) (hchar : POmegaMinus
     rw [hB1] at h1
     exact hP1 (top_le_iff.1 h1)
   have hU : IsSylowTwoOf (S : Subgroup (lfMinusModel n K b c)) ⊤ :=
-    CFSG.QuasithinUnique.B113Lie.isSylowTwoOf_top_of_sylow S
+    HardMathSupport.Curtis.NaturalModuleCensus.isSylowTwoOf_top_of_sylow' S
   have hX := pCoreOf_top_eq_bot_of_simple hU (hSle i1) hP1
   have hco : ∀ Q ∈ pOmegaMinusParabolics n K b c, Q ⋖ ⊤ ∧ (S : Subgroup (lfMinusModel n K b c)) ≤ Q := by
     intro Q hQ

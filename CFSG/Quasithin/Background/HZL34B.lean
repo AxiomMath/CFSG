@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.HZL34
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -24,11 +25,6 @@ theorem toW_inv (m : ℕ) : (toW 9 m)⁻¹ = toW 9 m := by
   rw [Nat.xor_self, toW_zero] at h
   exact h.symm
 
-theorem xorLin_comm (c : List ℕ) : XorLin fun m => actM c m ^^^ m := fun x y => by
-  show actM c (x ^^^ y) ^^^ (x ^^^ y) = actM c x ^^^ x ^^^ (actM c y ^^^ y)
-  rw [actM_xor c x y]
-  ac_rfl
-
 theorem rho9_uG_toW {t : ℕ} (ht : t < 16) {m : ℕ} (hm : m < 512) :
     rho9 (uG t) (toW 9 m) = toW 9 (actM (colsU.getD t []) m) :=
   rho9_toW_cols (uG t) (cols_uG ht) hm
@@ -40,7 +36,7 @@ theorem rho9_uG_mem_moveSub {t : ℕ} (ht : t < 16) : rho9 (uG t) ∈ moveSub W0
   have e : rho9 (uG t) (toW 9 m) * (toW 9 m)⁻¹ = toW 9 (actM (colsU.getD t []) m ^^^ m) := by
     rw [rho9_uG_toW ht hm', toW_inv, toW_xor]
   have hmem : toW 9 (actM (colsU.getD t []) m ^^^ m) ∈ W0 :=
-    toW_mem_maskSub (mem_combos_of_xorLin (xorLin_comm _)
+    toW_mem_maskSub (mem_combos_of_xorLin (H13.Mat.xorLin_actM_id _)
       (fun j hj => u_comm_mem_w0 t ht j hj) m hm)
   exact (congrArg (· ∈ W0) e).mpr hmem
 
@@ -51,7 +47,7 @@ theorem Rbar_le_moveSub : Rbar ≤ moveSub W0 := fun φ hφ => by
 theorem comm_mem_commV (t : ℕ) (ht : t < 16) (j : ℕ) (hj : j < 9) :
     toW 9 (actM (colsU.getD t []) (2 ^ j) ^^^ 2 ^ j) ∈ commV Rbar := by
   have hj' : 2 ^ j < 512 := lt_of_lt_of_eq (Nat.pow_lt_pow_right (by norm_num) hj) (by norm_num)
-  have h := mem_commV (rho9_uG_mem_Rbar ht) (toW 9 (2 ^ j))
+  have h := AGLEmbeddingD2.GN.mem_commV_gen' (rho9_uG_mem_Rbar ht) (toW 9 (2 ^ j))
   have e1 : toW 9 (actM (colsU.getD t []) (2 ^ j) ^^^ 2 ^ j) =
       rho9 (uG t) (toW 9 (2 ^ j)) * (toW 9 (2 ^ j))⁻¹ := by
     rw [rho9_uG_toW ht hj', toW_inv, toW_xor]
@@ -95,7 +91,7 @@ theorem coe_kcGs : ((List.range 8).map kcG).map Units.val = (List.range 8).map k
   exact List.map_congr_left fun i _ => coe_kcG i
 
 theorem commutator_Rbar_L34 : ⁅Rbar, L34⁆ = Rbar := by
-  have : Finite (MulAut W9) := finite_mulAut_z (V := W9)
+  have : Finite (MulAut W9) := finite_mulAut_z (W := W9)
   refine le_antisymm ?_ ?_
   · rw [Subgroup.commutator_le]
     intro k hk l hl
@@ -210,7 +206,7 @@ theorem lAct_lt (g m : ℕ) (hm : m < 512) : lAct g m < 512 := by
 
 theorem eq_W0_of_lt {Y : Subgroup W9} (h1 : Subgroup.zpowers z0 < Y) (h2 : Y ≤ W0)
     (h3 : L34 ≤ stabSub Y) : Y = W0 := by
-  obtain ⟨y, hyY, hyz⟩ := IsConcreteLE.exists_of_lt h1
+  obtain ⟨y, hyY, hyz⟩ := exists_mem_notMem_of_lt h1
   obtain ⟨m, hm, rfl⟩ := h2 hyY
   have hm0 : m ≠ 0 := fun h => hyz (by rw [h, toW_zero]; exact Subgroup.one_mem _)
   have hm1 : m ≠ 1 := fun h => hyz (by rw [h]; exact Subgroup.mem_zpowers _)
@@ -269,7 +265,7 @@ theorem commV_L34 : commV L34 = ⊤ := by
     have hj : 2 ^ j < 512 :=
       lt_of_lt_of_eq (Nat.pow_lt_pow_right (by norm_num) (hcv _ hgj)) (by norm_num)
     obtain ⟨x, hx, hxe⟩ := rho_lAct g hj
-    have h := mem_commV hx (toW 9 (2 ^ j))
+    have h := AGLEmbeddingD2.GN.mem_commV_gen' hx (toW 9 (2 ^ j))
     show toW 9 (lAct g (2 ^ j) ^^^ 2 ^ j) ∈ commV L34
     have e1 : toW 9 (lAct g (2 ^ j) ^^^ 2 ^ j) = x (toW 9 (2 ^ j)) * (toW 9 (2 ^ j))⁻¹ := by
       rw [hxe, toW_inv, toW_xor]

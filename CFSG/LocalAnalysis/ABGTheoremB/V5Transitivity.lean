@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.ABGTheoremB.V5Signalizer
 public import CFSG.LocalAnalysis.ABGTheoremB.V5ZJ
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Pointwise.Stabilizer
+import CFSG.Mathlib.GroupTheory.QuotientGroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -17,14 +21,14 @@ private def ConjNCW (σ : Setting G) (W A B : Subgroup G) : Prop :=
 
 omit [Finite G] in
 private theorem ConjNCW.refl (σ : Setting G) (W A : Subgroup G) : ConjNCW σ W A A :=
-  ⟨1, one_mem _, map_conj_one A⟩
+  ⟨1, one_mem _, map_conj_one' A⟩
 
 omit [Finite G] in
 private theorem ConjNCW.trans {σ : Setting G} {W A B E : Subgroup G} (h₁ : ConjNCW σ W A B)
     (h₂ : ConjNCW σ W B E) : ConjNCW σ W A E := by
   obtain ⟨c₁, hc₁, rfl⟩ := h₁
   obtain ⟨c₂, hc₂, rfl⟩ := h₂
-  exact ⟨c₂ * c₁, mul_mem hc₂ hc₁, map_conj_mul A c₂ c₁⟩
+  exact ⟨c₂ * c₁, mul_mem hc₂ hc₁, map_conj_mul_eq A c₂ c₁⟩
 
 section Intersection
 
@@ -77,7 +81,7 @@ theorem inf_sup_eq_pCoreIn (hσ : σ.IsValid) (hJ : σ.IsV21Layer J) (h45 : σ.L
     intro y hy
     have hy' : y ∈ ((U₁ : Set G) * W) ∩ Y₂ := by
       refine ⟨?_, hy.2⟩
-      rw [← coe_sup_of_permutable hU₁.2]
+      rw [← coe_sup_eq_mul_of_mul_comm hU₁.2]
       exact hy.1
     rw [mul_inter_of_le hWY₂] at hy'
     obtain ⟨a, ha, w, hw, rfl⟩ := hy'
@@ -139,7 +143,7 @@ theorem propV52 {σ : Setting G} (hσ : σ.IsValid) {J : Subgroup G} (hJ : σ.Is
   have hWp : ¬ σ.p ∣ Nat.card W := hV31.coprime W hW
   have hWodd : Odd (Nat.card W) := odd_card_of_mem_familyW hσ hJ hW
   have hPne : P ≠ ⊥ :=
-    ne_bot_of_isSylowOf hp hP (hHyp.dvd_CL.trans (Subgroup.card_dvd_of_le inf_le_left))
+    Setting.ne_bot_of_isSylowOf_of_dvd_nc hp hP (hHyp.dvd_CL.trans (Subgroup.card_dvd_of_le inf_le_left))
   set 𝓜 := signalizersPerm ⊤ σ.D W σ.p with h𝓜
   set 𝓐 : Set (Subgroup G) := {U | U ∈ maximals 𝓜 ∧ V ≤ U} with h𝓐
   suffices key : ∀ U₁ ∈ 𝓐, ∀ U₂ ∈ 𝓐, ConjNCW σ W U₁ U₂ by
@@ -190,7 +194,7 @@ theorem propV52 {σ : Setting G} (hσ : σ.IsValid) {J : Subgroup G} (hJ : σ.Is
   have hUWH : U ⊔ W ≤ H := le_normalizer_thompsonCenter_of_odd hp hp2 hUp hWp hWodd hUsig.2 hUcore
   have hWH : W ≤ H := le_sup_right.trans hUWH
   have hUH : U ≤ H := le_sup_left.trans hUWH
-  have hNUH : Subgroup.normalizer (U : Set G) ≤ H := normalizer_le_normalizer_thompsonCenter_self U
+  have hNUH : Subgroup.normalizer (U : Set G) ≤ H := normalizer_le_normalizer_thompsonCenter U
   have hDH : σ.D ≤ H := hUsig.1.2.2.1.trans hNUH
   have hPH : P ≤ H := hPU.trans hUH
   have hUne : U ≠ ⊥ := fun h => hPne (le_bot_iff.mp (h ▸ hPU))

@@ -9,6 +9,7 @@ public import CFSG.GH74.GLS.C3.Layer1.St1PumpH2
 public import CFSG.GH74.GLS.C3.Layer2.FusionTools
 public import CFSG.RankThree.GroupTheory.SteinbergCEPrimeDimScalarCentralizer
 public import CFSG.RankThree.PartOne.S9.MinTwoAction.QuotientRep
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -76,7 +77,7 @@ theorem false_of_vertical' (hc2 : B_ivk_7_20_c2g) {K : Subgroup G} (hxo : orderO
     inf_le_right.trans (centralizer_sbar_le_map hxo hxY)
   have hMsub : ((bar t Λ).subgroupOf
       (L ⊓ centralizer ({sbar x hxY} : Set (barQ ↥(centralizer ({t} : Set G)))))).IsSubnormal :=
-    isSubnormal_subgroupOf_of_le hXB hsub1
+    subgroupOf_isSubnormal_of_le hXB hsub1
   obtain ⟨φ, hφs, hφo, -⟩ := exists_phi hΛK hΛY hΛ.cover
   let M : Subgroup ↥(L ⊓ centralizer ({sbar x hxY} : Set (barQ ↥(centralizer ({t} : Set G))))) :=
     (bar t Λ).subgroupOf (L ⊓ centralizer ({sbar x hxY} : Set (barQ ↥(centralizer ({t} : Set G)))))
@@ -94,8 +95,8 @@ theorem false_of_vertical' (hc2 : B_ivk_7_20_c2g) {K : Subgroup G} (hxo : orderO
   have hker : ψ.ker = pPrimeCore 2 ↥M := by
     apply le_antisymm
     · exact le_sSup ⟨MonoidHom.normal_ker ψ, Nat.coprime_two_left.mpr hψo⟩
-    · exact normal_odd_le_ker ψ hψs (pPrimeCore_quotient_eq_bot ↥K) (pPrimeCore 2 ↥M)
-        (odd_card_pPrimeCore ↥M)
+    · exact normal_odd_le_ker ψ hψs (Uniqueness.pPrimeCore_quotient_pPrimeCore ↥K) (pPrimeCore 2 ↥M)
+        (EvenSporadicStandard.M24Std.KForm.Mod.odd_natCard_pPrimeCore ↥M)
   let hiso : (↥M ⧸ pPrimeCore 2 ↥M) ≃* kBar K :=
     (QuotientGroup.quotientMulEquivOfEq hker.symm).trans
       (QuotientGroup.quotientKerEquivOfSurjective ψ hψs)

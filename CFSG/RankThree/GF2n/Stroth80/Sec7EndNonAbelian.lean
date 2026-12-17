@@ -9,6 +9,8 @@ public import CFSG.GH74.Orders.LieType
 public import CFSG.LargeExtraspecial.A2ModOrdCard
 public import CFSG.GH74.Orders.Sporadic
 public import CFSG.ClassicalInvolution.AschTight.StronglyClosed
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise
 
 public section
 
@@ -67,12 +69,12 @@ theorem endg_card_outcome_two {G : Type} [Group G] {D : Set G}
   · have hfb : f = b := Nat.pow_right_injective (le_refl 2) (hdf.symm.trans (hroot d hd))
     subst hfb
     have := CFSG.Timmesfeld.card_chevalleyExceptionalModel_two
-      (CFSG.GH74.chevalleyExceptionalModel_of_lieModel (by decide) hL)
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hL)
     exact Or.inr (Or.inl this)
   · have hfb : f = b := Nat.pow_right_injective (le_refl 2) (hdf.symm.trans (hroot d hd))
     subst hfb
     have := CFSG.Timmesfeld.card_chevalleyExceptionalModel_two
-      (CFSG.GH74.chevalleyExceptionalModel_of_lieModel (by decide) hL)
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_exceptional (by decide) hL)
     exact Or.inr (Or.inr (Or.inl this))
   · exact Or.inr (Or.inr (Or.inr (Or.inl
       (CFSG.LargeExtraspecial.A2Mod.Ord.card_of_lieModel_PSU33 hU))))
@@ -168,7 +170,7 @@ theorem endg_nonabelian_of (h : EndgameHyp X A R N H t) (hTI : IsTIOf A)
       rw [hcenU, Subgroup.mem_bot] at hxz
       exact Subgroup.mem_bot.mpr (congrArg Subtype.val hxz)
     have hsplit : ∀ k ∈ Kp, ∃ l ∈ U, ∃ c ∈ C, k = l * c := fun k hk =>
-      endg_mem_sup_of_commute hUC (hKUC hk)
+      exists_mul_of_mem_sup_of_comm hUC (hKUC hk)
     obtain ⟨φ, hφ1, hφ2⟩ := endg_split_hom hCU hUCbot hsplit
     have hinj : Function.Injective φ := by
       rw [injective_iff_map_eq_one]
@@ -262,7 +264,7 @@ theorem endg_nonabelian_of (h : EndgameHyp X A R N H t) (hTI : IsTIOf A)
         rw [sup_comm]; exact hRK r.2
       have hKN : Kp ≤ Subgroup.normalizer (N : Set X) := fun k hk =>
         (h.F0 k (h.A_cent t h.t_mem k (hKR hk)).symm).2
-      obtain ⟨n, hn, k, hk, hnk⟩ := endg_mem_sup_of_normalizer hKN hr
+      obtain ⟨n, hn, k, hk, hnk⟩ := Quasithin.SBd8.mem_sup_of_le_normalizer hKN hr
       refine ⟨⟨k, hk⟩, ?_⟩
       show π ⟨k, hKR hk⟩ = π r
       have h1 : π (⟨n, h.N_le hn⟩ : ↥R) = 1 := (hπk _).mpr hn

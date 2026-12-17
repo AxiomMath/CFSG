@@ -212,3 +212,35 @@ theorem unitaryProjection_central_kernel (n : ℕ) (K : Type u) [Field K]
 end
 
 end CFSG.ComponentClassification.CatalogueBGraphField
+
+end
+
+namespace CFSG.ComponentClassification.CatLeafProof
+open CFSG
+open Subgroup
+open Matrix
+
+public theorem psl_two_normal_form {K : Type} [Field K] [Finite K]
+    (α : MulAut (ProjectiveSpecialLinearGroup (Fin 2) K)) :
+    ∃ (A : GL (Fin 2) K) (σ : K ≃+* K),
+      α = CatalogueBLinearSemilinear.semilinearAction 2 K A σ := by
+  obtain ⟨x, rfl⟩ := CatalogueSchreierLinearTwo.semilinearAction_surjective K α
+  obtain ⟨g, σ, rfl⟩ : ∃ g σ, x = SemidirectProduct.inl g * SemidirectProduct.inr σ :=
+    ⟨x.left, x.right, (SemidirectProduct.inl_left_mul_inr_right x).symm⟩
+  obtain ⟨A, rfl⟩ := ProjGenLinGroup.mk_surjective g
+  refine ⟨A, σ, ?_⟩
+  rw [map_mul, CatalogueSchreierLinearTwo.semilinearAction_inl,
+    CatalogueSchreierLinearTwo.semilinearAction_inr]
+  refine congrArg₂ (· * ·) (MulEquiv.ext fun y => ?_) (MulEquiv.ext fun y => ?_)
+  · apply ProjectiveSpecialLinearGroup.toPGL_injective
+    change ProjectiveSpecialLinearGroup.toPGL
+        (CatalogueSchreierLinearTwo.pglAction K (ProjGenLinGroup.mk A) y) =
+      ProjectiveSpecialLinearGroup.toPGL (CatalogueBHigherLinearAction.pglAction 2 K
+        (ProjGenLinGroup.mk A) y)
+    rw [CatalogueSchreierLinearTwo.toPGL_pglAction, CatalogueBHigherLinearAction.toPGL_pglAction]
+  · obtain ⟨B, rfl⟩ := QuotientGroup.mk_surjective y
+    change GorensteinWalter.psl2RingEquiv σ (QuotientGroup.mk' _ B) = _
+    rw [GorensteinWalter.psl2RingEquiv_mk, CatalogueBHigherLinearField.pslFieldAut_mk]
+    rfl
+
+end CFSG.ComponentClassification.CatLeafProof

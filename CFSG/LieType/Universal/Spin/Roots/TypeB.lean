@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.RootSystem.Basic
 public import CFSG.LieType.Steinberg.Basic
 public import TauCeti.LinearAlgebra.RootSystem.FiniteType.Classical
+import CFSG.Shared.Mathlib.Algebra.Ring.Int.Defs
 
 public section
 
@@ -201,22 +202,6 @@ private theorem stdReflB_of_succ {k k' : Fin n} (h : k.val + 1 = k'.val) (e : Fi
   congr 3
   exact Fin.ext h
 
-private theorem single_comp_swap (a p q : Fin n) (x : ℤ) :
-    Pi.single a x ∘ Equiv.swap p q = Pi.single (Equiv.swap p q a) x := by
-  rw [Pi.single_comp_equiv, Equiv.symm_swap]
-
-private theorem mul_single (f : Fin n → ℤ) (a : Fin n) (x : ℤ) :
-    (fun b => f b * (Pi.single a x : Fin n → ℤ) b) = Pi.single a (f a * x) := by
-  funext b
-  by_cases hb : b = a
-  · subst hb
-    simp
-  · simp [hb]
-
-private theorem sign_mul {u : ℤ} (hu : u = 1 ∨ u = -1) (c : ℤ) (hc : c = 1 ∨ c = -1) :
-    c * u = 1 ∨ c * u = -1 := by
-  rcases hc with rfl | rfl <;> rcases hu with rfl | rfl <;> simp
-
 private def IsStdRootB (e : Fin n → ℤ) : Prop :=
   (∃ (i j : Fin n) (s t : ℤ), i ≠ j ∧ (s = 1 ∨ s = -1) ∧ (t = 1 ∨ t = -1) ∧
       e = Pi.single i s + Pi.single j t) ∨
@@ -237,8 +222,8 @@ private theorem isStdRootB_stdReflB (k : Fin n) {e : Fin n → ℤ} (he : IsStdR
     rcases he with ⟨a, b, s, t, hab, hs, ht, rfl⟩ | ⟨a, s, hs, rfl⟩
     · refine Or.inl ⟨Equiv.swap k ⟨k.val + 1, h⟩ a, Equiv.swap k ⟨k.val + 1, h⟩ b, s, t,
         (Equiv.swap _ _).injective.ne hab, hs, ht, ?_⟩
-      rw [Pi.add_comp, single_comp_swap, single_comp_swap]
-    · exact Or.inr ⟨Equiv.swap k ⟨k.val + 1, h⟩ a, s, hs, single_comp_swap n _ _ _ _⟩
+      rw [Pi.add_comp, Symplectic.single_comp_swap, Symplectic.single_comp_swap]
+    · exact Or.inr ⟨Equiv.swap k ⟨k.val + 1, h⟩ a, s, hs, Symplectic.single_comp_swap n _ _ _ _⟩
   · rw [stdReflB_of_not_lt n h]
     have hsgn : ∀ c : Fin n, (if c = k then (-1 : ℤ) else 1) = 1 ∨
         (if c = k then (-1 : ℤ) else 1) = -1 := fun c => by
@@ -295,8 +280,8 @@ private theorem isStdOrbitB_difference (d : ℕ) :
     intro i j hij
     have hj' : i.val + 1 + d < n := by omega
     have h := (ih i ⟨i.val + 1 + d, hj'⟩ rfl).stdReflB n ⟨i.val + 1 + d, hj'⟩
-    rw [stdReflB_of_succ n (k' := j) (by simp only; omega), Pi.sub_comp, single_comp_swap,
-      single_comp_swap, Equiv.swap_apply_left,
+    rw [stdReflB_of_succ n (k' := j) (by simp only; omega), Pi.sub_comp, Symplectic.single_comp_swap,
+      Symplectic.single_comp_swap, Equiv.swap_apply_left,
       Equiv.swap_apply_of_ne_of_ne (Fin.ne_of_val_ne (by simp only; omega))
         (Fin.ne_of_val_ne (by omega))] at h
     exact h
@@ -312,7 +297,7 @@ private theorem isStdOrbitB_short (d : ℕ) :
     intro a ha
     have ha' : a.val + 1 < n := by omega
     have h := (ih ⟨a.val + 1, ha'⟩ (by simp only; omega)).stdReflB n a
-    rw [stdReflB_of_succ n (k' := ⟨a.val + 1, ha'⟩) rfl, single_comp_swap,
+    rw [stdReflB_of_succ n (k' := ⟨a.val + 1, ha'⟩) rfl, Symplectic.single_comp_swap,
       Equiv.swap_apply_right] at h
     exact h
 
@@ -343,8 +328,8 @@ private theorem isStdOrbitB_positiveSum (d : ℕ) :
       change i.val < j.val + 1
       have : i.val < j.val := hij
       omega) (by simp only; omega)).stdReflB n j
-    rw [stdReflB_of_succ n (k' := ⟨j.val + 1, hj'⟩) rfl, Pi.add_comp, single_comp_swap,
-      single_comp_swap, Equiv.swap_apply_right,
+    rw [stdReflB_of_succ n (k' := ⟨j.val + 1, hj'⟩) rfl, Pi.add_comp, Symplectic.single_comp_swap,
+      Symplectic.single_comp_swap, Equiv.swap_apply_right,
       Equiv.swap_apply_of_ne_of_ne hij.ne (Fin.ne_of_val_ne (by
         have : i.val < j.val := hij
         simp only
@@ -464,3 +449,30 @@ theorem ht_pos_iff_of_toStdB_eq_single {γ : Fin n → ℤ} {i : Fin n} {s : ℤ
   rcases hs₁ with rfl | rfl <;> omega
 
 end CFSG.LieType.Universal.Spin
+
+end
+
+namespace CFSG.LieType.Universal.Spin.OddCT
+open scoped commutatorElement
+variable {n : ℕ}
+
+public theorem toStdB_nsmul (a : ℕ) (v : Fin n → ℤ) : toStdB n (a • v) = a • toStdB n v := by
+  induction a with
+  | zero => rw [zero_smul, zero_smul, toStdB_zero]
+  | succ a ih => rw [succ_nsmul, succ_nsmul, toStdB_add, ih]
+
+end CFSG.LieType.Universal.Spin.OddCT
+
+namespace CFSG.GroupTheory
+open CFSG.LieType.Universal.Spin
+
+public theorem cartanB_ne_zero_iff {m : ℕ} {i j : Fin m} (hij : i ≠ j) :
+    cartanB m i j ≠ 0 ↔ i.val + 1 = j.val ∨ j.val + 1 = i.val := by
+  simp only [cartanB, Matrix.of_apply, ite_eq_right hij]
+  by_cases h : i.val + 1 = j.val ∨ j.val + 1 = i.val
+  · rw [ite_eq_left h]
+    exact ⟨fun _ => h, fun _ => by split_ifs <;> norm_num⟩
+  · rw [ite_eq_right h]
+    exact ⟨fun h0 => absurd rfl h0, fun h0 => absurd h0 h⟩
+
+end CFSG.GroupTheory

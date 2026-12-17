@@ -7,6 +7,8 @@ public import TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.LieType
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.LieType
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Assembly.AmbientGroup
 import all TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -15,12 +17,6 @@ namespace CFSG.HardMathSupport.Timmesfeld.Tables.Census
 open CFSG.QuasithinUnique.Setup.X6 CFSG.LieType.Ree CFSG.LieType.Ree.ReeTag
   CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.Assembly.LowTwoRank CFSG.TauCetiBridge
   CFSG.TauCetiBridge.ReeF4 TauCeti CFSG.QuasithinUnique.Vol2Native.L239.Lie.F4
-
-theorem three_dvd_two_pow_odd_add_one (a : ℕ) : 3 ∣ 2 ^ (2 * a + 1) + 1 := by
-  have hq : 2 ^ (2 * a + 1) % 3 = 2 := by
-    rw [pow_succ, pow_mul, Nat.mul_mod, Nat.pow_mod]
-    norm_num
-  omega
 
 theorem threeTwoWitness_reeGamma
     {a : ℕ} {K : Type} [Field K] [Finite K] [CharP K F4.prime] (ha : 1 ≤ a)
@@ -56,7 +52,7 @@ theorem threeTwoWitness_reeGamma
       (Subgroup.subgroupOfEquivOfLe hQΓ).injective
   · rw [Subgroup.orderOf_coe]
     exact hx
-  · refine mem_normalizer_of_conj_le fun y hy => ?_
+  · refine mem_normalizer_of_forall fun y hy => ?_
     exact Subgroup.mem_subgroupOf.2 ((hnorm y.1).1 (Subgroup.mem_subgroupOf.1 hy))
 
 theorem threeTwoWitness_largeRee_model

@@ -6,6 +6,7 @@ import CFSG.GH74.Uniqueness.Bender.Core
 import CFSG.Goldschmidt.Steps.G3aBorel
 import CFSG.Timmesfeld.Bridge.Asc72Bender
 import CFSG.Models.BenderSuzuki
+import CFSG.Shared.Open.Catalog
 
 public section
 

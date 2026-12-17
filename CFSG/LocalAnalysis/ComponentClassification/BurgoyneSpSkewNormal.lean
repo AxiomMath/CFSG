@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoyneSpFour
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.LocalAnalysis.ComponentClassification.BurgoynePSLOrth
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public noncomputable section
 
@@ -79,7 +80,7 @@ theorem exists_skew_nonsplit_normal_form [Finite K] {ℓ f : ℕ} (hℓ : ℓ.Pr
   have hAns' : ∀ c : K, T ≠ c • 1 := CatalogueBSymplecticB.matrixLinIso_ne_smul_one _ hAns
   have hAμ : ∀ v w, pairedSympForm K r (T v) (T w) = (-d) * pairedSympForm K r v w := by
     intro v w
-    rw [hTv, hTv, form_similitude hJ]
+    rw [hTv, hTv, SymplecticHigher.pairedSympForm_mulVec_of_formJ hJ]
   obtain ⟨-, -, hnonsplit⟩ := UnitaryHigher.odd_symplectic_scalar_square_centralizer_structure hℓ
     hℓ2 hf hKc (V := Fin r ⊕ Fin r → K) (r := r) hr finrank_standard
     pairedSympForm_isAlt SymplecticFlag.pairedSympForm_nondegenerate hAns' hd0
@@ -90,7 +91,7 @@ theorem exists_skew_nonsplit_normal_form [Finite K] {ℓ f : ℕ} (hℓ : ℓ.Pr
   have hEodd : Odd (Nat.card (UnitaryHigher.scalarSquareField T)) := by
     rw [hcard]
     exact ((hℓ.odd_of_ne_two hℓ2).pow).pow
-  have := CatalogueBSymplecticB.finite_of_odd_card hEodd
+  have := card_odd_finite hEodd
   have : Module.Finite (UnitaryHigher.scalarSquareField T) (Fin r ⊕ Fin r → K) :=
     CatalogueBOrthogonalScalarSquareField.evaluationModule_finite _
   let sigma := RingEquiv.ofBijective bar (Function.Involutive.bijective hbarbar)
@@ -149,7 +150,7 @@ theorem exists_skew_nonsplit_normal_form [Finite K] {ℓ f : ℕ} (hℓ : ℓ.Pr
       · simp [hij]
       · simp [hij, Ne.symm hij]
     · simp only [hu, Sum.elim_inr, formJ, fromBlocks_apply₂₂, Matrix.zero_apply]
-      rw [form_similitude hJ, hc0, mul_zero]
+      rw [SymplecticHigher.pairedSympForm_mulVec_of_formJ hJ, hc0, mul_zero]
   obtain ⟨H, hH⟩ := exists_sp_of_gram hgram
   refine ⟨H, inv_mul_mul_eq_of_cols hH fun c => ?_⟩
   rw [sum_skewNs_smul]

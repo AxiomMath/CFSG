@@ -6,6 +6,7 @@ import CFSG.LieType.Steinberg.CentralExt.UnitaryRankOneLast
 import CFSG.LieType.Steinberg.CentralExt.SUTwo
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanParabThreeSU
 import CFSG.LieType.Universal.Unitary.Clause0
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -224,7 +225,7 @@ theorem one_add_card_rootGroup_last_even_lt (hf : f = 2) (he : Even n)
   set e := (rankOneLastEvenEquiv hF he hk).trans (hypEquiv hζ0 hζ).symm
   have hcard : Nat.card ↥(rankOne (rootDatum hF n).rootGroup i) = 60 := by
     have h1 := Nat.card_congr e.toEquiv
-    rw [card_sl2, card_fixedSubfield hF] at h1
+    rw [card_specialLinearGroup_two, card_fixedSubfield hF] at h1
     exact h1.trans (by norm_num)
   have hroot : (Pi.single i 1 : Fin (rootDatum hF n).rank → ℤ) ∈ (rootDatum hF n).roots :=
     (RootSystem.ofCartan (rootDatum hF n).isFiniteType (rootDatum hF n).divisible).single_mem i
@@ -267,7 +268,7 @@ theorem borelQuotient_su_of_surjective (hn : 3 ≤ n) (hnq : (n, 2 ^ f) ≠ (3, 
     have hcen := (isQuasisimple_statedSU_of_card hF hn hnq).2
     set ψ := equivStatedSU hF n
     have h1 : ψ z ∈ Subgroup.center ↥(StatedSU n (2 ^ f) F) := by
-      rw [← map_center_mulEquiv ψ]
+      rw [← ComponentClassification.OuterAutomorphisms.center_map_equiv ψ]
       exact ⟨z, hker hz, rfl⟩
     rw [hcen] at h1
     rw [MonoidHom.mem_ker]

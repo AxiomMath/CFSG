@@ -32,11 +32,11 @@ theorem shiftW_val {γ : Fin (Tag.rank .E7) → ℤ} (hγ : γ ∈ Perp) {a : Id
   toFun w := Finsupp.equivFunOnFinite.symm (EWfun γ w)
   map_add' v w := by
     ext b
-    simp only [Finsupp.equivFunOnFinite_symm_apply_apply, Finsupp.coe_add, Pi.add_apply, EWfun]
+    simp only [Finsupp.equivFunOnFinite_symm_apply_apply, FunLike.coe_add, Pi.add_apply, EWfun]
     split_ifs <;> simp
   map_smul' c v := by
     ext b
-    simp only [Finsupp.equivFunOnFinite_symm_apply_apply, Finsupp.coe_smul, Pi.smul_apply,
+    simp only [Finsupp.equivFunOnFinite_symm_apply_apply, FunLike.coe_smul, Pi.smul_apply,
       smul_eq_mul, RingHom.id_apply, EWfun]
     split_ifs <;> simp
 
@@ -126,7 +126,7 @@ theorem xuWUnit_apply_coord [CharP K 2] {γ : Fin (Tag.rank .E7) → ℤ} (hγ :
     (w : W K) (b : Idx0) :
     (xuWUnit hγ c : Module.End K (W K)) w b =
       w b + c * (if pr (b : Fin e7Data.d) γ = 1 then w (shiftW (-γ) b) else 0) := by
-  rw [xuWUnit_apply, Finsupp.add_apply, Finsupp.smul_apply, EW_apply, smul_eq_mul]
+  rw [xuWUnit_apply, add_apply, smul_apply, EW_apply, smul_eq_mul]
 
 theorem xuWUnit_induces [CharP K 2] {γ : Fin (Tag.rank .E7) → ℤ} (hγ : γ ∈ Perp) (c : K) :
     Induces (xuWUnit hγ c) (e7Data_valid.xu K γ c) := fun w => by

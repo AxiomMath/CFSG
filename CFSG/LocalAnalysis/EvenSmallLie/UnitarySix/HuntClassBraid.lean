@@ -4,12 +4,8 @@ public import CFSG.Fischer.Polar.Basic
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.NativeData
 public meta import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.NativeData
 public import CFSG.LocalAnalysis.EvenSmallLie.UnitarySix.HuntClassBraidInputs
-public import Certificates.Certificate3180
 public import Certificates.Certificate3181
-public import Certificates.Certificate1001
-public import Certificates.Certificate1002
-public import Certificates.Certificate1003
-public import Certificates.Certificate1009
+import Certificates.Kernel.Misc.PolarMath
 
 public section
 
@@ -24,7 +20,7 @@ theorem braidOK_tvTabs :
 
 theorem tvP_apply_eq_or
     (m m' : Fin 693) : tvP m m' = m' ∨ tvP m m' = tvP m' m := by
-  have h := allIn_eq_true.1 (allIn_eq_true.1 braidOK_tvTabs m.val (Nat.zero_le _) m.2) m'.val
+  have h := KS.PK.mth_allIn_iff.1 (KS.PK.mth_allIn_iff.1 braidOK_tvTabs m.val (Nat.zero_le _) m.2) m'.val
     (Nat.zero_le _) m'.2
   simp only [Bool.or_eq_true, beq_iff_eq] at h
   rw [rep_tvP m m'.val m'.2, rep_tvP m' m.val m.2, idx_of_lt _ m'.2, idx_of_lt _ m.2] at h
@@ -46,7 +42,7 @@ theorem orderOf_tvP_mul_tvP
     rcases (Nat.dvd_prime Nat.prime_two).1 (orderOf_dvd_of_pow_eq_one h2) with h1 | h1 <;>
       simp [h1]
   · have hb : tvP m * tvP m' * tvP m = tvP m' * tvP m * tvP m' := by
-      rw [tvP_conj, tvP_conj, h]
+      rw [KD.Misc.Polar.tvP_conj', KD.Misc.Polar.tvP_conj', h]
     have h3 : (tvP m * tvP m') ^ 3 = 1 := by
       calc (tvP m * tvP m') ^ 3 = tvP m * tvP m' * tvP m * (tvP m' * tvP m * tvP m') := by
             simp only [pow_succ, pow_zero, one_mul, mul_assoc]
@@ -62,7 +58,7 @@ theorem toTable_j1 :
 
 theorem j1_eq_tvP_zero :
     j1 = tvP 0 :=
-  rep_unique (rep_toTable (by norm_num) j1) (toTable_j1 ▸ rep_tvP 0)
+  EvenSporadicStandard.TwoFi22.DS81.RouteP.Model.rep_unique (rep_toTable (by norm_num) j1) (toTable_j1 ▸ rep_tvP 0)
 
 theorem conj_j1_eq
     {g : Equiv.Perm (Fin 693)} (hg : g ∈ T46) : g * j1 * g⁻¹ = tvP (g 0) := by

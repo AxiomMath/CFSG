@@ -70,7 +70,7 @@ theorem exists_sesqSpecialUnitary_map_lines (h : UnitaryFieldData p f K) {V : Ty
   have hg₀ : ∀ x y, B (g₀ x) (g₀ y) = B x y :=
     isometry_basis_equiv w w' (fun x y => by rw [hw, hw'])
   have hg₀w : ∀ x, g₀ (w x) = w' x := fun x => by
-    rw [hg₀def, LinearEquiv.coe_coe, Module.Basis.equiv_apply, Equiv.refl_apply]
+    rw [hg₀def, LinearEquiv.coe_toLinearMap, Module.Basis.equiv_apply, Equiv.refl_apply]
   obtain ⟨e, he⟩ := h.exists_orthonormal_basis hB hBl
   have hd : h.norm (LinearMap.det g₀) = 1 :=
     norm_det_of_isometry h e (mem_orthonormalFrames.mpr he) hg₀

@@ -17,7 +17,8 @@ theorem groupAlgebra_quotient_coeff_sum {ring source target : Type*}
       ∑ member : source, if quotient member = element then value.coeff member else 0 := by
   conv_lhs => rw [← groupAlgebra_sum_single value]
   simp only [map_sum, MonoidAlgebra.mapDomainRingHom_apply, MonoidAlgebra.mapDomain_single,
-    MonoidAlgebra.coeff_sum, Finsupp.finsetSum_apply, MonoidAlgebra.coeff_single, Finsupp.single_apply]
+    MonoidAlgebra.coeff_sum, sum_apply, MonoidAlgebra.coeff_single, Finsupp.single_apply,
+    @eq_comm _ element]
 
 set_option backward.isDefEq.respectTransparency false in
 theorem normal_p_invariant_quotient_zero_of_outside_centralizer {field group : Type*}
@@ -27,7 +28,7 @@ theorem normal_p_invariant_quotient_zero_of_outside_centralizer {field group : T
     (hzero : ∀ element ∈ Subgroup.centralizer (subgroup : Set group), value.coeff element = 0) :
     MonoidAlgebra.mapDomainRingHom field (QuotientGroup.mk' subgroup) value = 0 := by
   ext element
-  rw [groupAlgebra_quotient_coeff_sum, MonoidAlgebra.coeff_zero, Finsupp.zero_apply]
+  rw [groupAlgebra_quotient_coeff_sum, MonoidAlgebra.coeff_zero, zero_apply]
   let : MulAction subgroup group := subgroupConjugationAction subgroup
   let weight : group → field := fun member =>
     if QuotientGroup.mk' subgroup member = element then value.coeff member else 0
@@ -109,7 +110,7 @@ theorem normal_p_central_residue_determined_by_projection {G : Type*}
       rw [centralSubgroupCoefficientProjection_val, centralSubgroupCoefficientProjection_val,
         subgroupCoefficientProjection_coeff, subgroupCoefficientProjection_coeff] at hcoefficient
       change (left.val - right.val).coeff element = 0
-      rw [MonoidAlgebra.coeff_sub, Finsupp.sub_apply, hcoefficient, sub_self]) label
+      rw [MonoidAlgebra.coeff_sub, sub_apply, hcoefficient, sub_self]) label
   rwa [map_sub, sub_eq_zero] at hzero
 
 end CFSG.TwoRankLowerBound.Helpers

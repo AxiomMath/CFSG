@@ -28,7 +28,7 @@ theorem act_conj {g b : Perm (Fin 24)} (hg : g ∈ aut) (hb : b ∈ aut) (s : Sy
 
 theorem factorization_two_card_aut : (244823040 : ℕ).factorization 2 = 10 := by
   rw [show (244823040 : ℕ) = 2 ^ 10 * 239085 by norm_num,
-    Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+    Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same,
     Nat.factorization_eq_zero_of_not_dvd (by norm_num), add_zero]
 

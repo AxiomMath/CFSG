@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCF23HeModelQ
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.IndexNormal
 
 public noncomputable section
 
@@ -9,15 +11,6 @@ namespace CFSG.ComponentClassification.GSThmB.CF23L34
 open CFSG Subgroup CFSG.Sporadic.HeldB CFSG.Sporadic.Schreier
 open CFSG.LieType.Multipliers CFSG.LieType.Multipliers.L34
 open CFSG.ComponentClassification.GrSLit.L34Facts
-
-theorem hj_commutator_le_of_index_two {A : Type*} [Group A] {H : Subgroup A} (h : H.index = 2) :
-    commutator A ≤ H := by
-  rw [_root_.commutator_def, Subgroup.commutator_le]
-  intro g₁ _ g₂ _
-  rw [commutatorElement_def, Subgroup.mul_mem_iff_of_index_two h,
-    Subgroup.mul_mem_iff_of_index_two h, Subgroup.mul_mem_iff_of_index_two h, inv_mem_iff,
-    inv_mem_iff]
-  tauto
 
 
 theorem isPerfect_hjJ : Group.IsPerfect ↥hjJ := by
@@ -63,7 +56,7 @@ theorem component_eq_hjJ
     have hXp : ⁅X, X⁆ = X := Subgroup.isPerfect_iff.mp hX.1.1
     rw [← hXp]
     exact (Subgroup.commutator_mono le_top le_top).trans
-      (hj_commutator_le_of_index_two index_hjJ)
+      (Wreathed.BrauerWong.commutator_le_of_index_two index_hjJ)
   have hXc := LocalCores.component_overgroup hX hXJ
   have hJq : IsQuasisimple ↥(hjJ.subgroupOf (centralizerIn heP (heGenPerm 0))) :=
     LocalCores.isQuasisimple_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hjJ_le).symm

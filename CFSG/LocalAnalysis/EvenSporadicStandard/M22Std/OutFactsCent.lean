@@ -1,8 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutFactsBeta
-public import Certificates.Certificate24803
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.TabElem
+import Certificates.Kernel.M22Cent.Glue
+public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.OutFactsCentCheck
 
 public section
 
@@ -38,7 +39,7 @@ theorem conjAt_tabP (y σ σ' : Equiv.Perm (Fin 22)) :
 theorem centOuterOK_spec :
     ∀ y ∈ enumeration m22Certificate, (centXs.all fun x => conjAt y x (centConj x)) = false := by
   intro y hy
-  have h := Certificates.certificate24803
+  have h := CertificateChecks.KernelM22Cent.centOuterOK_true
   unfold centOuterOK at h
   rw [List.all_eq_true] at h
   simpa using h y hy

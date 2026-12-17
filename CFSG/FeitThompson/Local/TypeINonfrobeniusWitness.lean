@@ -7,6 +7,8 @@ import CFSG.FeitThompson.Local.TypeIExteriorFixedElementPowers
 import CFSG.FeitThompson.OddOrder.InvariantHallComplement
 import CFSG.FeitThompson.Local.PComplementQuotientSylowRank
 import CFSG.FeitThompson.Foundations.SolvableHallExistence
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.FeitThompson.Statements.SignalizerTypeStatements_4
 
 namespace CFSG.FeitThompson.Proofs
 
@@ -23,14 +25,8 @@ universe u
 
 variable {G : Type*} [Group G]
 
-theorem hallCoreOf_eq_hallCoreIn (M : Subgroup G) : hallCoreOf M = Prep09.hallCoreIn M := (rfl)
-
 theorem centralizerIn_eq_centIn (X Y : Subgroup G) :
     centralizerIn X Y = centIn X (Y : Set G) := (rfl)
-
-theorem hallCoreOf_ne_bot [Finite G] {M : Subgroup G} (h : IsTypeI M) : hallCoreOf M ≠ ⊥ := by
-  rw [hallCoreOf_eq]
-  simp [Subgroup.map_eq_bot_iff, M.ker_subtype, h.hallCore_ne_bot]
 
 theorem exists_isPPlane_le [Finite G] {p : ℕ} (hp : p.Prime) {P : Subgroup G}
     (hrank : elementaryAbelianPRank p ↥P = 2) : ∃ A : Subgroup G, A ≤ P ∧ IsPPlane p A := by
@@ -81,7 +77,7 @@ theorem FPF_type_i_nonfrobenius_witness
     (h₁ G hG' M hM hMI U hUcompl).1 p hp (Sylow.ofCard (P.subgroupOf U) hP''card)
   rw [Sylow.coe_ofCard] at hPab'' hPrank''
   have hPab : IsMulCommutative ↥P :=
-    isMulCommutative_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hPU).symm
+    isMulComm_of_mulEquiv (Subgroup.subgroupOfEquivOfLe hPU).symm
   have hrankP : elementaryAbelianPRank p ↥P = 2 := by
     refine Nat.le_antisymm ?_ ?_
     · calc elementaryAbelianPRank p ↥P
@@ -116,7 +112,7 @@ theorem FPF_type_i_nonfrobenius_witness
       rw [← hallCoreOf_eq_hallCoreIn, ← hsig, ← centralizerIn_eq_centIn]
       exact hca
     obtain ⟨hle, huq⟩ := (h₁ G hG' M hM hMI U hUcompl).2 _ hzU hzbot hcne
-    rw [centralizer_coe_zpowers] at hle huq
+    rw [centralizer_zpowers_om] at hle huq
     exact ⟨hM, hle, fun N hN hNle => huq N hN hNle⟩
   obtain ⟨A, hAP, hAplane⟩ := exists_isPPlane_le hp hrankP
   rw [← hsig]

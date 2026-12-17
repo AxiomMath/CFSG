@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.Vocabulary
 public import CFSG.Quasithin.EmptyFaithful.S1417Natural
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -55,7 +58,7 @@ theorem qF_plus : IsPlusType qF := by
     decide
 
 theorem card_F2sq_prod : Nat.card (F2sq × F2sq) = 16 := by
-  rw [Nat.card_prod, card_F2sq]
+  rw [Nat.card_prod, card_vec2]
 
 section Transport
 
@@ -179,10 +182,6 @@ theorem quadOf_mul (hinf : U₁ ⊓ U₂ = ⊥) (hsup : U₁ ⊔ U₂ = ⊤) (φ
     exact ⟨fun h => congrArg Subtype.val h, fun h => Subtype.ext h⟩
   simp only [qF, qK, h1, h2]
 
-theorem exists_mul_eq (hsup : U₁ ⊔ U₂ = ⊤) (w : W) : ∃ y ∈ U₁, ∃ z ∈ U₂, y * z = w := by
-  have hw : w ∈ U₁ ⊔ U₂ := by rw [hsup]; exact Subgroup.mem_top w
-  exact Subgroup.mem_sup.mp hw
-
 theorem mem_inf_eq_one (hinf : U₁ ⊓ U₂ = ⊥) {x : W} (h₁ : x ∈ U₁) (h₂ : x ∈ U₂) : x = 1 := by
   have : x ∈ U₁ ⊓ U₂ := ⟨h₁, h₂⟩
   rw [hinf, Subgroup.mem_bot] at this
@@ -192,7 +191,7 @@ theorem quadOf_eq_one_iff (hinf : U₁ ⊓ U₂ = ⊥) (hsup : U₁ ⊔ U₂ = �
     (φ₂ : ↥U₂ ≃* F2sq) {w : W} :
     quadOf hinf hsup φ₁ φ₂ w = 1 ↔ (w ∈ U₁ ∨ w ∈ U₂) ∧ w ≠ 1 := by
   classical
-  obtain ⟨y, hy, z, hz, rfl⟩ := exists_mul_eq hsup w
+  obtain ⟨y, hy, z, hz, rfl⟩ := H.Pair.exists_decomp hsup w
   rw [quadOf_mul hinf hsup φ₁ φ₂ hy hz]
   by_cases hy1 : y = 1 <;> by_cases hz1 : z = 1
   · subst hy1; subst hz1; simp

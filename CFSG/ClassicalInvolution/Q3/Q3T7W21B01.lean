@@ -4,6 +4,8 @@ public import CFSG.ClassicalInvolution.Q3.Q3T7W21DStar
 public import CFSG.ClassicalInvolution.Q3.Q3T7Q22SecC
 public import CFSG.ClassicalInvolution.Q3.Q3T7W21A03
 public import CFSG.ClassicalInvolution.Q3.Q3T8E4A
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -181,7 +183,7 @@ theorem Hyp21.mem_tqMembers_tz_J :
   have h8R : 8 ≤ Nat.card R := hΩ.eight_le_of_mem_RSet (mem_RSet_of_isSylow2In hK hRsyl)
   have hzR : z ∈ R := mem_of_isUniqueInvolution_of_isPGroup hz hRsyl.1 hRsyl.2.1 (by omega)
   refine (Q3T8.Asc77.ExactLayer.mem_tqMembers_iff_exists_sylow hΩ
-      (Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one h.tz_sq)).mpr
+      (isPGroup_two_zpowers_of_sq h.tz_sq)).mpr
     ⟨h.hJ.1, T, hTsyl, fun x hx => Subgroup.mem_centralizer_singleton_iff.mpr ?_⟩
   have hxt : x * t = t * x := (h.ht.commute_of_mem (hTsyl.1 hx)).symm
   have hxz : x * z = z * x := (hRT z hzR x hx).symm
@@ -345,7 +347,7 @@ theorem exists_mem_sectionHull_conj_of_orbit
   set Y := Q3T8.Asc77.ExactLayer.exactLayer Ω c with hYdef
   set Λ : Set (Subgroup ↥Y) := Q3T8.Asc77.ExactLayer.exactPair Ω c with hΛdef
   set N₀ : Subgroup ↥Y := classicalInvolutionOddCore ↥Y with hN₀def
-  have hΩg : Disconnected.AschTight.HypOmegaGen Ω := Q3T7.modU_toGen3 hΩ
+  have hΩg : Disconnected.AschTight.HypOmegaGen Ω := Q3T6D.hypGen_of_modU hΩ
   have hN₀odd : Odd (Nat.card N₀) := CFSG.ComponentClassification.OddCore.odd_card ↥Y
   have hΛ : Q3T7M.HM Λ := Q3T8.Asc77.ExactLayer.hypOmegaMod_exactPair hΩ hc2
   have hBΛ : (Q3T8.Asc77.ExactLayer.exactCore c B).subgroupOf Y ∈ Λ :=
@@ -371,7 +373,7 @@ theorem exists_mem_sectionHull_conj_of_orbit
       (Q3T8.Asc77.ExactLayer.exactCore c (conjSub ((n * y : ↥Y) : G) B)).subgroupOf Y := by
     rw [hn, ← conjSub_mul]
     have h6 := Q3T8.Asc77.ExactLayer.exactCore_conjSub ((n * y : ↥Y) : G) c B
-    rw [Balance.Bootstrap.conj_eq_of_mem_centralizer_singleton hnyC] at h6
+    rw [t_conj_of_mem_C hnyC] at h6
     rw [h6]
     exact conjSub_subgroupOf Y (n * y) (Q3T8.Asc77.ExactLayer.exactCore c B)
   have hBg : conjSub ((n * y : ↥Y) : G) B ∈ Q3T8.Asc77.ExactLayer.tqMembers Ω c :=
@@ -426,7 +428,7 @@ theorem exists_mem_tqMembers_u
   have hcR'T : Commutes R₂ (conjSub g T₀) := by
     have := hR'T₀.conjSub g
     rwa [hgR'] at this
-  obtain ⟨x, hx, y, hy, hxy⟩ := AscE186.exists_mul_of_mem_sup_of_commutes hc huR
+  obtain ⟨x, hx, y, hy, hxy⟩ := ModelFacts.TG3.mem_sup_of_commutes hc huR
   have hTc : conjSub g T₀ ≤ Subgroup.centralizer ({u} : Set G) := by
     intro s hs
     rw [Subgroup.mem_centralizer_singleton_iff, ← hxy]
@@ -438,7 +440,7 @@ theorem exists_mem_tqMembers_u
       _ = x * (y * s) := by rw [h2]
       _ = (x * y) * s := by group
   exact (Q3T8.Asc77.ExactLayer.mem_tqMembers_iff_exists_sylow hΩ
-      (Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one hu2)).mpr
+      (isPGroup_two_zpowers_of_sq hu2)).mpr
     ⟨hΩ.conjInvariant g J hJΩ, conjSub g T₀, hTsyl, hTc⟩
 
 theorem sigmaGen_le_sigmaStarNorm
@@ -486,7 +488,7 @@ theorem c21_YSigma_of_sections
   have hBelow : Q3T8.Generic.CITBelowU (Nat.card G) := h.std.stand.below
   have hu2 : u * u = 1 := h.hu2
   have hu1 : u ≠ 1 := h.hu1
-  have hcA : IsPGroup 2 (Subgroup.zpowers u) := Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one
+  have hcA : IsPGroup 2 (Subgroup.zpowers u) := isPGroup_two_zpowers_of_sq
       hu2
   set A : Subgroup G := Subgroup.zpowers u with hAdef
   obtain ⟨g₀, -, hJ₀nbr, hJ₀t⟩ := Q3T8.Asc77.exists_mem_tqMembers_u hΩ hK hz h.std.hK' h.std.hne
@@ -619,7 +621,7 @@ theorem tqMembers_subset_dstarComp_gen
   set c : G := t * z with hcdef
   have hc2 : c * c = 1 := h.tz_sq
   have hc1 : c ≠ 1 := h.tz_ne_one
-  have hcA : IsPGroup 2 (Subgroup.zpowers c) := Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one
+  have hcA : IsPGroup 2 (Subgroup.zpowers c) := isPGroup_two_zpowers_of_sq
       hc2
   set A : Subgroup G := Subgroup.zpowers c with hAdef
 
@@ -652,7 +654,7 @@ theorem tqMembers_subset_dstarComp_gen
     (Q3T8.Asc77.ExactLayer.mem_tqMembers_iff_exists_sylow hΩ hcA).mpr ⟨hK'Ω, R', hR'syl, hR'c⟩
   have hJt : J ∈ Q3T8.Asc77.ExactLayer.tqMembers Ω c :=
     (Q3T8.Asc77.ExactLayer.mem_tqMembers_iff_exists_sylow hΩ hcA).mpr ⟨hJΩ, T, hTsyl, hTc⟩
-  have hΩg : Disconnected.AschTight.HypOmegaGen Ω := Q3T7.modU_toGen3 hΩ
+  have hΩg : Disconnected.AschTight.HypOmegaGen Ω := Q3T6D.hypGen_of_modU hΩ
   have hRA : IsSylow2In R (Q3T8.Asc77.ExactLayer.exactCore c K) :=
     (Q3T8.Asc77.ExactLayer.isSylow2In_exactCore_iff hΩg hcA hK hKt.2).mpr ⟨hRsyl, hRc⟩
   have hR'A : IsSylow2In R' (Q3T8.Asc77.ExactLayer.exactCore c K') :=
@@ -674,14 +676,14 @@ theorem tqMembers_subset_dstarComp_gen
       ((Q3T8.Asc77.ExactLayer.exactCore c K : Subgroup G) : Set G) :=
     fun x hx => mem_normalizer_iff_conjSub_eq.mpr (by
       have h6 := Q3T8.Asc77.ExactLayer.exactCore_conjSub x c K
-      rw [Balance.Bootstrap.conj_eq_of_mem_centralizer_singleton (hTc hx),
+      rw [t_conj_of_mem_C (hTc hx),
         mem_normalizer_iff_conjSub_eq.mp (hTNK hx)] at h6
       exact h6.symm)
   have hTNK'A : T ≤ Subgroup.normalizer
       ((Q3T8.Asc77.ExactLayer.exactCore c K' : Subgroup G) : Set G) :=
     fun x hx => mem_normalizer_iff_conjSub_eq.mpr (by
       have h6 := Q3T8.Asc77.ExactLayer.exactCore_conjSub x c K'
-      rw [Balance.Bootstrap.conj_eq_of_mem_centralizer_singleton (hTc hx),
+      rw [t_conj_of_mem_C (hTc hx),
         mem_normalizer_iff_conjSub_eq.mp (hTNK' hx)] at h6
       exact h6.symm)
   set Y : Subgroup G := Q3T8.Asc77.ExactLayer.exactLayer Ω c with hYdef
@@ -771,7 +773,7 @@ theorem c21_13_star_of_sections_gen
   apply hD
   have hΩ : Q3T7M.HM Ω := h.std.stand.modU
   have hcA : IsPGroup 2 (Subgroup.zpowers (t * z)) :=
-      Q3T8.Asc77.ExactLayer.isPGroup_zpowers_of_sq_eq_one h.tz_sq
+      isPGroup_two_zpowers_of_sq h.tz_sq
   refine iSup₂_le fun R hR => iSup_le fun hRc => ?_
   obtain ⟨J', hJ'Ω, hRJ'⟩ := exists_isSylow2In_of_mem_RSet hR
   have hJ't : J' ∈ Q3T8.Asc77.ExactLayer.tqMembers Ω (t * z) :=

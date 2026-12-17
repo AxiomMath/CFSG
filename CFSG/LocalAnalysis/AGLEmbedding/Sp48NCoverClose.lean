@@ -85,7 +85,7 @@ theorem d1Sp48NCentRankCompResidue_of_kFacts (hβ : KFactBeta) (hS : KFactSeitzC
     have hr' : ((r : C) : G) ∈ R := hr
     have hmul : r * a₀ = a₀ * r := by
       rw [← map_mul, ← map_mul] at hra
-      exact eq_of_mk_primeComplementCore_eq hR3 (R.mul_mem hr' haR) (R.mul_mem haR hr') hra
+      exact AGLEmbeddingD2.eq_of_mk_eq_of_mem hR3 (R.mul_mem hr' haR) (R.mul_mem haR hr') hra
     have hr3 : (r : G) ^ 3 = 1 := hCa _ hr' (by simpa using congrArg Subtype.val hmul)
     rw [← map_pow, show r ^ 3 = 1 from Subtype.ext (by simpa using hr3), map_one]
   exact false_of_rankThree_component hred hcat hβ hS hInv hP1L hP1A hP1S hCin hCout hSchur hKU1

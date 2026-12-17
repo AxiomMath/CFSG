@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.W16Gt2NOneAbs
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -12,59 +13,6 @@ open scoped Pointwise
 namespace NOne
 
 variable {Ω : Type} [Group Ω] [Finite Ω]
-
-omit [Finite Ω] in
-private theorem conj_mem_commutator_of_normalizes {O : Subgroup Ω} {r : Ω}
-    (hr : ∀ o ∈ O, r * o * r⁻¹ ∈ O) {d : Ω} (hd : d ∈ ⁅O, O⁆) :
-    r * d * r⁻¹ ∈ ⁅O, O⁆ := by
-  rw [Subgroup.commutator_def] at hd ⊢
-  refine Subgroup.closure_induction ?_ ?_ ?_ ?_ hd
-  · rintro x ⟨a, ha, b, hb, rfl⟩
-    exact Subgroup.subset_closure
-      ⟨r * a * r⁻¹, hr a ha, r * b * r⁻¹, hr b hb, by
-        simp only [commutatorElement_def]; group⟩
-  · simp
-  · intro x y _ _ hpx hpy
-    have hxy : r * (x * y) * r⁻¹ = (r * x * r⁻¹) * (r * y * r⁻¹) := by group
-    rw [hxy]
-    exact Subgroup.mul_mem _ hpx hpy
-  · intro x _ hpx
-    have hx : r * x⁻¹ * r⁻¹ = (r * x * r⁻¹)⁻¹ := by group
-    rw [hx]
-    exact Subgroup.inv_mem _ hpx
-
-private theorem eq_top_of_exists_sylow_le {G : Type*} [Group G] [Finite G] (H : Subgroup G)
-    (hSyl : ∀ p : ℕ, p ∈ (Nat.card G).primeFactors → ∀ [Fact p.Prime],
-      ∃ P : Sylow p G, (P : Subgroup G) ≤ H) :
-    H = ⊤ := by
-  rw [← Subgroup.card_eq_iff_eq_top]
-  apply Nat.eq_of_factorization_eq Nat.card_pos.ne' Nat.card_pos.ne'
-  intro p
-  by_cases hp : p.Prime
-  · let : Fact p.Prime := ⟨hp⟩
-    by_cases hd : p ∈ (Nat.card G).primeFactors
-    · obtain ⟨P, hPle⟩ := hSyl p hd
-      refine le_antisymm
-        (Nat.factorization_le_factorization_of_dvd_right
-          (Subgroup.card_subgroup_dvd_card H) Nat.card_pos.ne' Nat.card_pos.ne') ?_
-      rw [← pow_le_pow_iff_right₀ (Nat.Prime.one_lt hp), ← Sylow.card_eq_multiplicity P]
-      have hc : Nat.card P = Nat.card (P.subgroupOf H) :=
-        Nat.card_congr (Subgroup.subgroupOfEquivOfLe hPle).symm
-      have hpP : IsPGroup p (P.subgroupOf H) := by
-        refine IsPGroup.of_card (n := (Nat.card G).factorization p) ?_
-        rw [← hc, ← Sylow.card_eq_multiplicity P]
-      rcases IsPGroup.exists_le_sylow hpP with ⟨P', hP'⟩
-      rw [← Sylow.card_eq_multiplicity P', hc]
-      exact Subgroup.card_le_of_le hP'
-    · have hnpG : ¬ p ∣ Nat.card G := by
-        intro hpG
-        exact hd ((Nat.mem_primeFactors).2 ⟨hp, hpG, Nat.card_pos.ne'⟩)
-      have hnpH : ¬ p ∣ Nat.card H := by
-        intro hpH
-        exact hnpG (dvd_trans hpH (Subgroup.card_subgroup_dvd_card H))
-      simp [Nat.factorization_eq_zero_of_not_dvd hnpG, Nat.factorization_eq_zero_of_not_dvd hnpH]
-  · simp [Nat.factorization_eq_zero_of_not_prime (n := Nat.card G) (p := p) hp,
-      Nat.factorization_eq_zero_of_not_prime (n := Nat.card H) (p := p) hp]
 
 theorem exists_isPGroup_of_minimal {R O : Subgroup Ω} {t : Ω} (hR2 : IsPGroup 2 R)
     (hOodd : Odd (Nat.card O)) (hRO : ∀ r ∈ R, ∀ o ∈ O, r * o * r⁻¹ ∈ O)
@@ -154,7 +102,7 @@ theorem commute_of_isPGroup {Hh K R O : Subgroup Ω} {t : Ω} (hK : IsConjClosur
     exact hlt.ne
   have hDR : ∀ r ∈ R, ∀ d ∈ ⁅O, O⁆, r * d * r⁻¹ ∈ ⁅O, O⁆ :=
     fun r hr d hd =>
-      conj_mem_commutator_of_normalizes (fun o ho => hOn r (hRH hr) o ho) hd
+      y7a_comm_conj_mem (fun o ho => hOn r (hRH hr) o ho) hd
   have hDcomm : ∀ d ∈ ⁅O, O⁆, t * d = d * t := by
     intro d hd
     by_contra hne
@@ -163,7 +111,7 @@ theorem commute_of_isPGroup {Hh K R O : Subgroup Ω} {t : Ω} (hK : IsConjClosur
       (x⁻¹ * t * x) * d = d * (x⁻¹ * t * x) := by
     intro x hx d hd
     have hdx : x * d * x⁻¹ ∈ ⁅O, O⁆ :=
-      conj_mem_commutator_of_normalizes (fun o ho => hOn x hx o ho) hd
+      y7a_comm_conj_mem (fun o ho => hOn x hx o ho) hd
     calc (x⁻¹ * t * x) * d = x⁻¹ * (t * (x * d * x⁻¹)) * x := by group
       _ = x⁻¹ * ((x * d * x⁻¹) * t) * x := by rw [hDcomm (x * d * x⁻¹) hdx]
       _ = d * (x⁻¹ * t * x) := by group

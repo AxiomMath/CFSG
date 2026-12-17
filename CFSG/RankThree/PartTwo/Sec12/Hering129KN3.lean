@@ -2,6 +2,16 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KN1
 public import CFSG.RankThree.PartTwo.Sec12.Hering129KN2
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.FreeGroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -120,97 +130,6 @@ theorem exists_inverted_w {Q : Type} [Group Q] (τ : Q ≃* Q) (m : ℕ)
 
 namespace Hering129KN3
 
-theorem mem_sup_comm {G : Type*} [Group G] {H K : Subgroup G}
-    (hc : ∀ h ∈ H, ∀ k ∈ K, h * k = k * h) {x : G} (hx : x ∈ H ⊔ K) :
-    ∃ h ∈ H, ∃ k ∈ K, x = h * k := by
-  have hle : H ≤ Subgroup.normalizer (K : Set G) := by
-    intro h hh
-    rw [Subgroup.mem_normalizer_iff]
-    intro n
-    constructor
-    · intro hn
-      rw [hc h hh n hn, mul_inv_cancel_right]
-      exact hn
-    · intro hn
-      have h1 := hc h hh _ hn
-      have h2 : h * n * h⁻¹ = n := by
-        calc h * n * h⁻¹ = h⁻¹ * (h * (h * n * h⁻¹)) := by group
-          _ = h⁻¹ * (h * n * h⁻¹ * h) := by rw [h1]
-          _ = n := by group
-      rw [← h2]
-      exact hn
-  rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right H K hle] at hx
-  obtain ⟨h, hh, k, hk, rfl⟩ := Set.mem_mul.1 hx
-  exact ⟨h, hh, k, hk, rfl⟩
-
-theorem zpow_pow_three {G : Type*} [Group G] {a : G} (ha3 : a ^ 3 = 1) (n : ℤ) :
-    (a ^ n) ^ 3 = 1 := by
-  rw [← zpow_natCast, ← zpow_mul, mul_comm, zpow_mul, zpow_natCast, ha3, one_zpow]
-
-theorem exists_zpow_of_mem_sup {G : Type*} [Group G] {a z : G} (haz : a * z = z * a) {v : G}
-    (hv : v ∈ Subgroup.zpowers a ⊔ Subgroup.zpowers z) : ∃ α γ : ℤ, v = a ^ α * z ^ γ := by
-  obtain ⟨p, hp, q, hq, rfl⟩ := mem_sup_comm (fun p hp q hq => by
-    obtain ⟨α, rfl⟩ := Subgroup.mem_zpowers_iff.1 hp
-    obtain ⟨γ, rfl⟩ := Subgroup.mem_zpowers_iff.1 hq
-    exact ((show Commute a z from haz).zpow_zpow α γ).eq) hv
-  obtain ⟨α, rfl⟩ := Subgroup.mem_zpowers_iff.1 hp
-  obtain ⟨γ, rfl⟩ := Subgroup.mem_zpowers_iff.1 hq
-  exact ⟨α, γ, rfl⟩
-
-theorem card_sup_zpowers_eq_nine {G : Type*} [Group G] [Finite G] {Z V : G}
-    (hZV : Z * V = V * Z) (hZ3 : Z ^ 3 = 1) (hZ1 : Z ≠ 1) (hV3 : V ^ 3 = 1)
-    (hVZ : V ∉ Subgroup.zpowers Z) :
-    Nat.card (Subgroup.zpowers Z ⊔ Subgroup.zpowers V : Subgroup G) = 9 := by
-  have hV1 : V ≠ 1 := fun h => hVZ (h ▸ Subgroup.one_mem _)
-  have hZo : orderOf Z = 3 := orderOf_eq_prime hZ3 hZ1
-  have hVo : orderOf V = 3 := orderOf_eq_prime hV3 hV1
-  have hinf : Subgroup.zpowers Z ⊓ Subgroup.zpowers V = ⊥ := by
-    have hd : Nat.card (Subgroup.zpowers Z ⊓ Subgroup.zpowers V : Subgroup G) ∣ 3 := by
-      rw [← hVo, ← Nat.card_zpowers]
-      exact Subgroup.card_dvd_of_le inf_le_right
-    rcases (Nat.dvd_prime Nat.prime_three).1 hd with h | h
-    · exact Subgroup.card_eq_one.1 h
-    · exfalso
-      have heq : Subgroup.zpowers Z ⊓ Subgroup.zpowers V = Subgroup.zpowers V :=
-        Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [h, Nat.card_zpowers, hVo])
-      apply hVZ
-      have hV : V ∈ Subgroup.zpowers Z ⊓ Subgroup.zpowers V := by
-        rw [heq]
-        exact Subgroup.mem_zpowers V
-      exact hV.1
-  have hc : ∀ (x : Subgroup.zpowers Z) (y : Subgroup.zpowers V),
-      Commute ((Subgroup.zpowers Z).subtype x) ((Subgroup.zpowers V).subtype y) := by
-    rintro ⟨x, hx⟩ ⟨y, hy⟩
-    obtain ⟨α, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
-    obtain ⟨β, rfl⟩ := Subgroup.mem_zpowers_iff.1 hy
-    exact (show Commute Z V from hZV).zpow_zpow α β
-  let μ := MonoidHom.noncommCoprod (Subgroup.zpowers Z).subtype (Subgroup.zpowers V).subtype hc
-  have hμ : ∀ x, μ x = (x.1 : G) * x.2 := fun _ => rfl
-  have hrange : μ.range = Subgroup.zpowers Z ⊔ Subgroup.zpowers V := by
-    apply le_antisymm
-    · rintro _ ⟨x, rfl⟩
-      rw [hμ]
-      exact mul_mem (Subgroup.mem_sup_left x.1.2) (Subgroup.mem_sup_right x.2.2)
-    · refine sup_le (fun g hg => ⟨(⟨g, hg⟩, 1), by rw [hμ]; simp⟩)
-        (fun g hg => ⟨(1, ⟨g, hg⟩), by rw [hμ]; simp⟩)
-  have hinj : Function.Injective μ := by
-    rw [injective_iff_map_eq_one]
-    rintro ⟨⟨x, hx⟩, ⟨y, hy⟩⟩ hxy
-    have hxy0 : x * y = 1 := hxy
-    have hxy' : x = y⁻¹ := eq_inv_of_mul_eq_one_left hxy0
-    have hx1 : x = 1 := by
-      have hxV : x ∈ Subgroup.zpowers V := hxy' ▸ inv_mem hy
-      have hxinf : x ∈ Subgroup.zpowers Z ⊓ Subgroup.zpowers V := ⟨hx, hxV⟩
-      rw [hinf] at hxinf
-      exact (Subgroup.mem_bot.1 hxinf)
-    have hy1 : y = 1 := by
-      rw [hx1, one_mul] at hxy0
-      exact hxy0
-    subst hx1 hy1
-    rfl
-  rw [← hrange, ← Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv, Nat.card_prod,
-    Nat.card_zpowers, Nat.card_zpowers, hZo, hVo]
-
 theorem quot_core {Q : Type} [Group Q] [Finite Q] (τ : Q ≃* Q) {A B Z V : Q}
     (hAZ : A * Z = Z * A) (hBZ : B * Z = Z * B) (hZ3 : Z ^ 3 = 1) (hZ1 : Z ≠ 1)
     (hV3 : V ^ 3 = 1) (hVA : V * A * V⁻¹ = Z * A) (hVB : V * B * V⁻¹ = Z⁻¹ * B)
@@ -227,7 +146,7 @@ theorem quot_core {Q : Type} [Group Q] [Finite Q] (τ : Q ≃* Q) {A B Z V : Q}
   have hZE : Z ∈ E := Subgroup.mem_sup_left (Subgroup.mem_zpowers Z)
   have hVE : V ∈ E := Subgroup.mem_sup_right (Subgroup.mem_zpowers V)
   have hEdec : ∀ e ∈ E, ∃ α β : ℤ, e = Z ^ α * V ^ β := fun e he =>
-    exists_zpow_of_mem_sup cZV he
+    mem_sup_zpowers_of_commute cZV he
   have hVnZ : V ∉ Subgroup.zpowers Z := by
     intro hV
     obtain ⟨n, hn⟩ := Subgroup.mem_zpowers_iff.1 hV
@@ -328,7 +247,7 @@ theorem quot_core {Q : Type} [Group Q] [Finite Q] (τ : Q ≃* Q) {A B Z V : Q}
         rw [h1]
         exact mul_mem hg hg
   rw [hcs]
-  refine ⟨card_sup_zpowers_eq_nine cZV.eq hZ3 hZ1 hV3 hVnZ, ?_, ?_, ?_, hZE⟩
+  refine ⟨card_zpowers_sup_zpowers_of_order_three cZV.eq hZ3 hZ1 hV3 hVnZ, ?_, ?_, ?_, hZE⟩
   · intro v hv w hw
     obtain ⟨α, β, rfl⟩ := hEdec v hv
     obtain ⟨γ, δ, rfl⟩ := hEdec w hw
@@ -502,38 +421,6 @@ theorem quot_algebra {Q : Type} [Group Q] [Finite Q] (τ : Q ≃* Q) (m : ℕ)
         (inv_mem (mul_mem (zpow_mem hA i') (zpow_mem hZ k')))) hV
   exact quot_core τ hAZ hBZ hZ3 hZ1 hV3 hVA hVB hVZ hτA hτB hτZ hV hgen'
 
-theorem conj_mem_sup {G : Type*} [Group G] {H K L : Subgroup G} {g : G}
-    (hH : ∀ u ∈ H, g * u * g⁻¹ ∈ L) (hK : ∀ u ∈ K, g * u * g⁻¹ ∈ L) :
-    ∀ x ∈ H ⊔ K, g * x * g⁻¹ ∈ L := by
-  have hle : H ⊔ K ≤ L.comap (MulAut.conj g).toMonoidHom := by
-    apply sup_le
-    · intro u hu
-      simpa [Subgroup.mem_comap, MulAut.conj_apply] using hH u hu
-    · intro u hu
-      simpa [Subgroup.mem_comap, MulAut.conj_apply] using hK u hu
-  intro x hx
-  simpa [Subgroup.mem_comap, MulAut.conj_apply] using hle hx
-
-theorem conj_pow_mem {G : Type*} [Group G] {H : Subgroup G} {t : G}
-    (ht : ∀ s ∈ H, t * s * t⁻¹ ∈ H) (n : ℕ) : ∀ s ∈ H, t ^ n * s * (t ^ n)⁻¹ ∈ H := by
-  induction n with
-  | zero => intro s hs; simpa using hs
-  | succ n ih =>
-    intro s hs
-    have h := ht _ (ih s hs)
-    rw [pow_succ']
-    convert h using 1
-    group
-
-theorem conj_inv_mem {G : Type*} [Group G] {H : Subgroup G} {t : G} {m : ℕ}
-    (hm : t ^ (2 ^ m) = 1) (ht : ∀ s ∈ H, t * s * t⁻¹ ∈ H) : ∀ s ∈ H, t⁻¹ * s * t ∈ H := by
-  intro s hs
-  have h := conj_pow_mem ht (2 ^ m - 1) s hs
-  have ht' : t ^ (2 ^ m - 1) = t⁻¹ := by
-    rw [eq_inv_iff_mul_eq_one, ← pow_succ, Nat.sub_add_cancel Nat.one_le_two_pow, hm]
-  rw [ht', inv_inv] at h
-  exact h
-
 theorem conj_wpow {G : Type*} [Group G] {a z w : G} (haz : a * z = z * a)
     (hwa : w * a * w⁻¹ = z * a) (hwz : w * z = z * w) (n : ℤ) :
     w ^ n * a * (w ^ n)⁻¹ = z ^ n * a := by
@@ -557,11 +444,6 @@ theorem conj_wpow {G : Type*} [Group G] {a z w : G} (haz : a * z = z * a)
           rw [(cwz.inv_left.zpow_right (-(n : ℤ))).eq]; group
       _ = z ^ (-(n : ℤ) - 1) * a := by rw [hinv]; group
 
-theorem pow_card_eq_one_of_mem {G : Type*} [Group G] {R : Subgroup G} {r : G} (hr : r ∈ R) :
-    r ^ Nat.card R = 1 := by
-  have h1 := pow_card_eq_one' (G := R) (x := ⟨r, hr⟩)
-  exact congrArg Subtype.val h1
-
 section Factor
 
 variable {X : Type} [Group X] [Finite X] {U R : Subgroup X} {a z : X}
@@ -576,7 +458,7 @@ theorem mem_R_of_pow (h : SLFactor U a z) (hRU : R ≤ U) (hRa : ∀ r ∈ R, r 
   obtain ⟨v, hv, r, hr, rfl⟩ := hdec g hg hga
   have haz : a * z = z * a := h.hzc a h.ha
   have hvU : v ∈ U := (sup_le (Subgroup.zpowers_le.2 h.ha) (Subgroup.zpowers_le.2 h.hz)) hv
-  obtain ⟨α, γ, hvαγ⟩ := exists_zpow_of_mem_sup haz hv
+  obtain ⟨α, γ, hvαγ⟩ := mem_sup_zpowers_of_commute haz hv
   have hva : v * a = a * v := by
     rw [hvαγ]
     exact (((Commute.refl a).zpow_left α).mul_left
@@ -705,7 +587,7 @@ theorem S_decomp {X : Type} [Group X] {U₁ U₂ : Subgroup X} {a b z : X}
     (hsx : s * (a * b) = a * b * s) :
     ∃ u₁ ∈ U₁, ∃ u₂ ∈ U₂, ∃ e : ℤ, s = u₁ * u₂ ∧ u₁ * a * u₁⁻¹ = z ^ e * a ∧
       u₂ * b * u₂⁻¹ = z⁻¹ ^ e * b := by
-  obtain ⟨u₁, hu₁, u₂, hu₂, rfl⟩ := mem_sup_comm hcomm hs
+  obtain ⟨u₁, hu₁, u₂, hu₂, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hs
   have hp₂U : u₂ * b * u₂⁻¹ ∈ U₂ := mul_mem (mul_mem hu₂ hb) (inv_mem hu₂)
   have key : u₁ * a * u₁⁻¹ * (u₂ * b * u₂⁻¹) = a * b := by
     have e1 : u₂ * a = a * u₂ := (hcomm a ha u₂ hu₂).symm
@@ -819,7 +701,7 @@ theorem endLocalX_of_factors {X : Type} [Group X] [Finite X] {U₁ U₂ : Subgro
     obtain ⟨g, hg⟩ := exists_prime_orderOf_dvd_card' 3 h3
     have hgR : (g : X) ∈ R₁ ⊔ R₂ := hRdef ▸ g.2
     obtain ⟨r₁, hr₁, r₂, hr₂, hg'⟩ :=
-      mem_sup_comm (fun x hx y hy => hcomm x (hR₁U hx) y (hR₂U hy)) hgR
+      HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun x hx y hy => hcomm x (hR₁U hx) y (hR₂U hy)) hgR
     have e1 : r₁ ^ (Nat.card R₁ * Nat.card R₂) = 1 := by
       rw [pow_mul, pow_card_eq_one_of_mem hr₁, one_pow]
     have e2 : r₂ ^ (Nat.card R₁ * Nat.card R₂) = 1 := by
@@ -834,7 +716,7 @@ theorem endLocalX_of_factors {X : Type} [Group X] [Finite X] {U₁ U₂ : Subgro
     exacts [hR₁3 h, hR₂3 h]
   have htR : ∀ r ∈ R, t * r * t⁻¹ ∈ R := by
     rw [hRdef]
-    exact conj_mem_sup
+    exact ComponentClassification.SmallLocal.conj_mem_sup
       (fun u hu => Subgroup.mem_sup_left (t_conj_R h1 hR₁U hR₁a hR₁3 hR₁dec htU₁ hta hu))
       (fun u hu => Subgroup.mem_sup_right (t_conj_R h2 hR₂U hR₂b hR₂3 hR₂dec htU₂ htb hu))
   have htR' : ∀ r ∈ R, t⁻¹ * r * t ∈ R := conj_inv_mem hm htR
@@ -842,7 +724,7 @@ theorem endLocalX_of_factors {X : Type} [Group X] [Finite X] {U₁ U₂ : Subgro
     intro s hs
     rw [hmemS] at hs ⊢
     obtain ⟨hsU, hsx⟩ := hs
-    refine ⟨conj_mem_sup (fun u hu => Subgroup.mem_sup_left (htU₁ u hu))
+    refine ⟨ComponentClassification.SmallLocal.conj_mem_sup (fun u hu => Subgroup.mem_sup_left (htU₁ u hu))
       (fun u hu => Subgroup.mem_sup_right (htU₂ u hu)) s hsU, ?_⟩
     have htx : t * (a * b) * t⁻¹ = a * b := by
       calc t * (a * b) * t⁻¹ = (t * a * t⁻¹) * (t * b * t⁻¹) := by group
@@ -858,7 +740,7 @@ theorem endLocalX_of_factors {X : Type} [Group X] [Finite X] {U₁ U₂ : Subgro
     rw [hmemS] at hs
     obtain ⟨u₁, hu₁, u₂, hu₂, e, rfl, hu₁a, hu₂b⟩ := S_decomp hcomm hU ha hb hs.1 hs.2
     rw [hRdef]
-    apply conj_mem_sup
+    apply ComponentClassification.SmallLocal.conj_mem_sup
     · intro r hr
       have h' : u₁ * u₂ * r * (u₁ * u₂)⁻¹ = u₁ * r * u₁⁻¹ := by
         have e' : u₂ * r = r * u₂ := (hcomm r (hR₁U hr) u₂ hu₂).symm
@@ -981,8 +863,8 @@ theorem endLocalX_of_factors {X : Type} [Group X] [Finite X] {U₁ U₂ : Subgro
       _ = z⁻¹⁻¹ := by rw [htz]
   obtain ⟨v₁', hv₁', r₁', hr₁', ht₁⟩ := t_conj_w h1 hR₁dec htU₁ hta htz hw₁U hw₁a
   obtain ⟨v₂', hv₂', r₂', hr₂', ht₂⟩ := t_conj_w h2 hR₂dec htU₂ htb htzi hw₂U hw₂b
-  obtain ⟨i, k, hv₁'eq⟩ := exists_zpow_of_mem_sup haz hv₁'
-  obtain ⟨j, l, hv₂'eq⟩ := exists_zpow_of_mem_sup hbzi hv₂'
+  obtain ⟨i, k, hv₁'eq⟩ := mem_sup_zpowers_of_commute haz hv₁'
+  obtain ⟨j, l, hv₂'eq⟩ := mem_sup_zpowers_of_commute hbzi hv₂'
   have hv₂'U : v₂' ∈ U₂ := (sup_le (Subgroup.zpowers_le.2 hb) (Subgroup.zpowers_le.2 hzi₂)) hv₂'
   have htw : t * (w₁ * w₂) * t⁻¹ =
       a ^ i * z ^ k * r₁' * (b ^ j * z⁻¹ ^ l * r₂') * (w₁ * w₂)⁻¹ := by

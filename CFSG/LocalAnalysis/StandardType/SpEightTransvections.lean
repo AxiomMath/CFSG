@@ -12,17 +12,11 @@ theorem tvGL_mulVec (w x : Vec) :
     ((tvGL w : GL Idx (ZMod 2)) : Matrix Idx Idx (ZMod 2)) *ᵥ x = x + omega x w • w :=
   tvM_mulVec w x
 
-theorem omega_smul_left_eq_mul (c : ZMod 2) (u v : Vec) : omega (c • u) v = c * omega u v := by
-  simp [omega, smul_dotProduct, smul_eq_mul]
-
-theorem omega_smul_right_eq_mul (c : ZMod 2) (u v : Vec) : omega u (c • v) = c * omega u v := by
-  simp [omega, Matrix.mulVec_smul, dotProduct_smul, smul_eq_mul]
-
 theorem tvGL_mem_statedSp (w : Vec) : tvGL w ∈ StatedSp 4 (ZMod 2) := by
   rw [mem_statedSp_iff_omega]
   intro u v
   rw [tvGL_mulVec, tvGL_mulVec]
-  simp only [omega_add_right, omega_add_left, omega_smul_left_eq_mul, omega_smul_right_eq_mul,
+  simp only [omega_add_right, omega_add_left, omega_smul_coefficient, omega_smulVec_right,
     omega_comm w v, omega_self w, mul_zero, add_zero, mul_comm (omega v w) (omega u w)]
   exact CharTwo.add_cancel_right _ _
 

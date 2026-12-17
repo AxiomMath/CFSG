@@ -46,8 +46,8 @@ theorem lemma_6_1_14_five (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10)
   set A := conjSubgroup V g with hAdef
   set B := conjSubgroup V g⁻¹ with hBdef
   have hV := h.toHyp611.isElemAbelian
-  have hV2 : IsPGroup 2 V := F7.isPGroup_of_isElemAbelian hV
-  have hVc : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := fun x hx y hy => B2F.isElemAbelian_comm hV hx hy
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hV
+  have hVc : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x := fun x hx y hy => LocalAnalysis.RankThreeTheoremC.parity_comm hV hx hy
   have hBN : B ≤ Subgroup.normalizer (V : Set G) := by
     have h1 := conjSubgroup_mono_left g⁻¹ hVA
     rwa [conjSubgroup_normalizer, conjSubgroup_conj_inv] at h1
@@ -74,7 +74,7 @@ theorem lemma_6_1_14_five (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10)
   have hZcard : Nat.card Z = 2 ^ n := h₁.card_ZS
   have hmB := (h6110 _ T M L V n h).2.2 g⁻¹ hBN hBC
   have hBcard : Nat.card B = 2 ^ n * 2 ^ n := by
-    rw [hBdef, card_conjSubgroup]
+    rw [hBdef, S153E.card_conjSubgroup153]
     exact h.natural.card_eq
   have hBC' : Nat.card ↥(B ⊓ Subgroup.centralizer (V : Set G)) = 2 ^ n := by
     have h1 := card_eq_two_pow_mul hB2 (inf_le_left : B ⊓ Subgroup.centralizer (V : Set G) ≤ B)
@@ -85,7 +85,7 @@ theorem lemma_6_1_14_five (h432 : Stmt4_3_2) (h6110 : Stmt6_1_10)
         V ⊓ Subgroup.centralizer (A : Set G) := by
       rw [conjSubgroup_inf, hBdef, conjSubgroup_inv_conj, conjSubgroup_centralizer]
     have hcard : Nat.card ↥(V ⊓ Subgroup.centralizer (A : Set G)) = 2 ^ n := by
-      rw [← hconj, card_conjSubgroup, hBC']
+      rw [← hconj, S153E.card_conjSubgroup153, hBC']
     have hle : U ≤ V ⊓ Subgroup.centralizer (A : Set G) :=
       le_inf inf_le_left fun u hu => Subgroup.mem_centralizer_iff.mpr fun a ha =>
         (Subgroup.mem_centralizer_iff.mp (hA ha) u hu).symm

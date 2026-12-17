@@ -1,25 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.PSL3FourInvolutions
-public import Certificates.Certificate41502
 import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
+import Certificates.Kernel.LocalComp.L34GrFinal
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.L34Graph
 
 open CFSG.ComponentClassification.PSL3Four CFSG.ABGLocalTools
-
-theorem l34Graph_spec :
-    ∃ T₀ : Subgroup (Equiv.Perm (Fin 42)), T₀ ≤ S ∧ Nat.card T₀ = 64 ∧
-      ∀ x ∈ S, (∀ t ∈ T₀, x * t * x⁻¹ ∈ T₀) → x ^ 3 = 1 → x ≠ 1 →
-        (∀ r ∈ R, (∀ t ∈ T₀, r * t * r⁻¹ ∈ T₀) → r * x = x * r → r ^ 4 = 1 → r ^ 2 = 1) ∧
-        (∀ r ∈ R, (∀ t ∈ T₀, r * t * r⁻¹ ∈ T₀) → r * x = x * r →
-          ∀ r' ∈ R, (∀ t ∈ T₀, r' * t * r'⁻¹ ∈ T₀) → r' * x = x * r' →
-            r ^ 2 = 1 → r' ^ 2 = 1 → r ≠ 1 → r' ≠ 1 → r ≠ r' → r * r' ≠ r' * r) ∧
-        (∀ r ∈ R, (∀ t ∈ T₀, r * t * r⁻¹ ∈ T₀) → r * x = x * r → r ^ 2 = 1 → r ≠ 1 →
-          ∀ t ∈ S, t * x = x * t → t * r = r * t → t = 1 ∨ t = x ∨ t = x * x) :=
-  Certificates.certificate41502
 
 theorem l34Graph_of_sylow
     {S₁ : Subgroup (Equiv.Perm (Fin 42))} (hS₁S : S₁ ≤ S) (hS₁c : Nat.card S₁ = 64)
@@ -32,7 +21,7 @@ theorem l34Graph_of_sylow
     (∀ r ∈ R, (∀ t ∈ S₁, r * t * r⁻¹ ∈ S₁) → r * u = u * r → r ^ 2 = 1 → r ≠ 1 →
       ∀ t ∈ S, t * u = u * t → t * r = r * t → t = 1 ∨ t = u ∨ t = u * u) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨T₀, hT₀S, hT₀c, hT₀⟩ := l34Graph_spec
+  obtain ⟨T₀, hT₀S, hT₀c, hT₀⟩ := CertificateChecks.KernelLC.L34Gr.spec
   have hfac : (Nat.card S).factorization 2 = 6 := by
     rw [card_S, Nat.factorization_def _ Nat.prime_two,
       show (20160 : ℕ) = 2 ^ 6 * 315 by norm_num, Nat.multiplicity_mul (by norm_num) (by norm_num),

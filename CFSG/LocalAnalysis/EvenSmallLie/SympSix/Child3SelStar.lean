@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.EvenSmallLie.SympSix.Child3SelDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
 public import CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSixFusionOrbits
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -10,39 +13,6 @@ namespace CFSG.EvenSmallLie.Child3
 
 open Subgroup
 open scoped commutatorElement
-
-theorem mem_zpowers_iff_of_orderOf_eq_two {Y : Type} [Group Y] {a x : Y} (ha : orderOf a = 2) :
-    x ∈ zpowers a ↔ x = 1 ∨ x = a := by
-  classical
-  have hfin : IsOfFinOrder a := orderOf_pos_iff.1 (by rw [ha]; norm_num)
-  rw [hfin.mem_zpowers_iff_mem_range_orderOf, ha]
-  simp only [Finset.mem_image, Finset.mem_range]
-  constructor
-  · rintro ⟨k, hk, rfl⟩
-    interval_cases k
-    · exact Or.inl (pow_zero a)
-    · exact Or.inr (pow_one a)
-  · rintro (rfl | rfl)
-    · exact ⟨0, by norm_num, pow_zero a⟩
-    · exact ⟨1, by norm_num, pow_one x⟩
-
-theorem card_centralizer_subtype {Y : Type} [Group Y] (X : Subgroup Y) (t : X) :
-    Nat.card (centralizer ({t} : Set X)) = Nat.card ↥(X ⊓ centralizer ({(t : Y)} : Set Y)) := by
-  have h : (centralizer ({t} : Set X)).map X.subtype = X ⊓ centralizer ({(t : Y)} : Set Y) := by
-    ext y
-    simp only [mem_map, mem_inf, mem_centralizer_singleton_iff, subtype_apply]
-    constructor
-    · rintro ⟨x, hx, rfl⟩
-      exact ⟨x.2, Submonoid.commute_coe_coe.mpr hx⟩
-    · rintro ⟨hyX, hy⟩
-      exact ⟨⟨y, hyX⟩, Submonoid.commute_coe_coe.mp hy, rfl⟩
-  rw [← h, Subgroup.card_map_of_injective X.subtype_injective]
-
-theorem card_centralizer_mulEquiv {A B : Type} [Group A] [Group B] (e : A ≃* B) (x : A) :
-    Nat.card (centralizer ({e x} : Set B)) = Nat.card (centralizer ({x} : Set A)) := by
-  refine (Nat.card_congr (Equiv.subtypeEquiv e.toEquiv fun y => ?_)).symm
-  simp only [mem_centralizer_singleton_iff, MulEquiv.toEquiv_eq_coe, EquivLike.coe_coe]
-  exact (commute_map_iff e.injective).symm
 
 theorem not_four_dvd_card_of_centralizer {X : Type} [Group X] [Finite X] {t : X}
     (ht : orderOf t = 2) (h : ¬ 4 ∣ Nat.card (centralizer ({t} : Set X))) :
@@ -82,7 +52,7 @@ theorem not_four_dvd_card_of_centralizer {X : Type} [Group X] [Finite X] {t : X}
     rw [mem_centralizer_singleton_iff]
     have := mem_center_iff.1 z.2 ⟨t, htS⟩
     exact (congrArg Subtype.val this).symm
-  rw [hCeq, mem_zpowers_iff_of_orderOf_eq_two ht] at hzS
+  rw [hCeq, mem_zpowers_iff_of_order ht] at hzS
   have hzt : ((z : (S : Subgroup X)) : X) = t := by
     refine hzS.resolve_left fun h' => hz1 ?_
     exact Subtype.ext (Subtype.ext h')
@@ -109,7 +79,7 @@ theorem not_four_dvd_card_of_inf_centralizer {Y : Type} [Group Y] [Finite Y] (X 
     (h : ¬ 4 ∣ Nat.card ↥(X ⊓ centralizer ({t} : Set Y))) : ¬ 4 ∣ Nat.card X := by
   refine not_four_dvd_card_of_centralizer (t := ⟨t, htX⟩) ?_ ?_
   · rw [Subgroup.orderOf_mk, ht]
-  · rwa [card_centralizer_subtype]
+  · rwa [natCard_centralizer_subgroup]
 
 theorem odd_card_of_forall_mul_self {G : Type} [Group G] [Finite G]
     (h : ∀ g : G, g * g = 1 → g = 1) : Odd (Nat.card G) := by
@@ -270,7 +240,7 @@ theorem odd_card_inf_centralizer_of_not_mem [Finite Y] (h : GL3Source D a J) (ha
     rw [disjoint_iff, eq_bot_iff]
     intro x hx
     obtain ⟨hxH, hxa⟩ := mem_inf.1 hx
-    rcases (mem_zpowers_iff_of_orderOf_eq_two h.orderOf_eq).1 hxa with rfl | rfl
+    rcases (mem_zpowers_iff_of_order h.orderOf_eq).1 hxa with rfl | rfl
     · exact one_mem _
     · exact absurd (mem_inf.1 hxH).1 ha
   have hcard := CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hnorm hdisj
@@ -294,7 +264,7 @@ theorem exists_odd (h : GL3Source D a J) {q : ℕ} (hq : q = 3 ∨ q = 7) :
     · exact ⟨glSeven, orderOf_glSeven, odd_card_centralizer_glSeven⟩
   refine ⟨(ψ.symm M : J), (ψ.symm M).2, ?_, ?_⟩
   · rw [Subgroup.orderOf_coe, MulEquiv.orderOf_eq, hMq]
-  · rw [← card_centralizer_subtype J (ψ.symm M), card_centralizer_mulEquiv ψ.symm M]
+  · rw [← natCard_centralizer_subgroup J (ψ.symm M), OddTranspositions.PartThree.card_centralizer_mulEquiv ψ.symm M]
     exact hModd
 
 theorem exists_star [Finite Y] (h : GL3Source D a J) {T : Type} [Group T] (e : D ≃* T) {q : ℕ}
@@ -304,12 +274,12 @@ theorem exists_star [Finite Y] (h : GL3Source D a J) {T : Type} [Group T] (e : D
   obtain ⟨g, hgJ, hgq, hodd⟩ := h.exists_odd hq
   refine ⟨e ⟨g, h.le hgJ⟩, ?_, ?_, ?_⟩
   · rw [MulEquiv.orderOf_eq, Subgroup.orderOf_mk, hgq]
-  · rw [card_centralizer_mulEquiv, card_centralizer_subtype]
+  · rw [OddTranspositions.PartThree.card_centralizer_mulEquiv, natCard_centralizer_subgroup]
     intro h4
     exact h.not_four_dvd_card_centralizer hgJ hodd
       (h4.trans (Subgroup.card_dvd_of_le inf_le_right))
   · intro ha
-    rw [card_centralizer_mulEquiv, card_centralizer_subtype]
+    rw [OddTranspositions.PartThree.card_centralizer_mulEquiv, natCard_centralizer_subgroup]
     exact h.odd_card_inf_centralizer_of_not_mem ha hgJ hodd
 
 theorem mem_of_e3 [Finite Y] (h : GL3Source D a J) {T : Type} [Group T] (e : D ≃* T)
@@ -332,36 +302,6 @@ theorem glThree_mul_glSeven_ne : glThree * glSeven ≠ glSeven * glThree := by
   have h' := congrArg Units.val h
   rw [Units.val_mul, Units.val_mul, val_glThree, val_glSeven] at h'
   exact absurd h' (by decide +kernel)
-
-theorem isQuasisimple_of_isSimpleGroup {X : Type} [Group X] (hs : IsSimpleGroup X)
-    (hnab : ∃ x y : X, x * y ≠ y * x) : CFSG.IsQuasisimple X := by
-  have := hs
-  obtain ⟨x, y, hxy⟩ := hnab
-  have hc : center X = ⊥ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center X) with h | h
-    · exact h
-    · exact absurd (mem_center_iff.1 (h ▸ mem_top y) x) hxy
-  let e : X ⧸ center X ≃* X :=
-    (QuotientGroup.quotientMulEquivOfEq hc).trans QuotientGroup.quotientBot
-  have hcomm : commutator X = ⊤ := by
-    rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator X) with h | h
-    · exfalso
-      apply hxy
-      have hmem : ⁅x, y⁆ ∈ commutator X :=
-        Subgroup.commutator_mem_commutator (mem_top x) (mem_top y)
-      rw [h, mem_bot, commutatorElement_def, mul_inv_eq_one, mul_inv_eq_iff_eq_mul] at hmem
-      exact hmem
-    · exact h
-  refine ⟨Group.isPerfect_def.mpr hcomm, e.isSimpleGroup, ?_⟩
-  exact ⟨e.symm x, e.symm y, fun h => hxy (e.symm.injective (by simpa using h))⟩
-
-theorem isSimpleGroup_and_nonab_of_GL {X : Type} [Group X] (ψ : X ≃* GL (Fin 3) (ZMod 2)) :
-    IsSimpleGroup X ∧ ∃ x y : X, x * y ≠ y * x := by
-  have :=
-    CFSG.LocalAnalysis.ComponentInitial.BinarySymplecticSix.FusionOrbits.isSimpleGroup_GL_three_two
-  refine ⟨ψ.isSimpleGroup, ψ.symm glThree, ψ.symm glSeven, fun h => ?_⟩
-  apply glThree_mul_glSeven_ne
-  simpa using congrArg ψ h
 
 namespace GL3Source
 
@@ -420,8 +360,8 @@ theorem exists_component_of_mem (h : GL3Source D a J) (ha : a ∈ D) {T : Type} 
       ((Subgroup.subgroupOfEquivOfLe hJTu).trans
         ((J.subgroupOf D).equivMapOfInjective e.toMonoidHom e.injective).symm).trans
         ((Subgroup.subgroupOfEquivOfLe h.le).trans ψ)
-    obtain ⟨hs, hnab⟩ := isSimpleGroup_and_nonab_of_GL χ
-    exact isQuasisimple_of_isSimpleGroup hs hnab
+    obtain ⟨hs, hnab⟩ := SelExc.isSimpleGroup_and_nonabelian_of_GL_three_two χ
+    exact OddStandard.SmallF3.Omega.ff_isQuasisimple_of_simple hs hnab
   ·
     exact ((normal_subgroupOf_iff_le_normalizer hJTu).2 hnorm).isSubnormal
 

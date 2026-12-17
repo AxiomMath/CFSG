@@ -33,17 +33,17 @@ theorem eq_of_toMatrix_ne_zero (c : Basis ι K V) {T : V →ₗ[K] V}
     (hT : ∀ j, ∃ l : K, T (c j) = l • c j) {i j : ι} (h : LinearMap.toMatrix c c T i j ≠ 0) :
     i = j := by
   obtain ⟨l, hl⟩ := hT j
-  rw [LinearMap.toMatrix_apply, hl, map_smul, c.repr_self, Finsupp.smul_apply,
+  rw [LinearMap.toMatrix_apply, hl, map_smul, c.repr_self, _root_.smul_apply,
     Finsupp.single_apply] at h
   by_contra hij
-  exact h (by simp [Ne.symm hij])
+  exact h (by simp [hij])
 
 end Sign
 
 theorem apply_of_mem_positiveSquareKernel {A : V ≃ₗ[K] V} {b : K} (hb : b ≠ 0) {v : V}
     (hv : v ∈ positiveSquareKernel A b) : A v = b • v := by
   have h := LinearMap.mem_ker.1 hv
-  simp only [LinearMap.sub_apply, LinearMap.smul_apply, LinearEquiv.coe_coe,
+  simp only [LinearMap.sub_apply, LinearMap.smul_apply, LinearEquiv.coe_toLinearMap,
     one_apply_eq_self, sub_eq_zero] at h
   calc A v = b • (b⁻¹ • A v) := by rw [smul_smul, mul_inv_cancel₀ hb, one_smul]
     _ = b • v := by rw [h]
@@ -51,7 +51,7 @@ theorem apply_of_mem_positiveSquareKernel {A : V ≃ₗ[K] V} {b : K} (hb : b �
 theorem apply_of_mem_negativeSquareKernel {A : V ≃ₗ[K] V} {b : K} (hb : b ≠ 0) {v : V}
     (hv : v ∈ negativeSquareKernel A b) : A v = (-b) • v := by
   have h := LinearMap.mem_ker.1 hv
-  simp only [LinearMap.add_apply, LinearMap.smul_apply, LinearEquiv.coe_coe,
+  simp only [LinearMap.add_apply, LinearMap.smul_apply, LinearEquiv.coe_toLinearMap,
     one_apply_eq_self, add_eq_zero_iff_eq_neg] at h
   calc A v = b • (b⁻¹ • A v) := by rw [smul_smul, mul_inv_cancel₀ hb, one_smul]
     _ = (-b) • v := by rw [h, smul_neg, neg_smul]
@@ -309,8 +309,8 @@ theorem exists_four_field_signs [Finite K] [FiniteDimensional K V] (hK : ringCha
   have hns : ∀ S : Finset (Fin m), ∀ i ∈ S, ∀ j ∉ S, NotScalar (t S) := fun S i hi j hj a h =>
     notScalar_signEquiv h2E c hi hj (algebraMap K E a) (LinearMap.ext fun x => by
       have hx := LinearMap.congr_fun h x
-      simp only [LinearEquiv.coe_coe, LinearMap.smul_apply, LinearMap.id_apply] at hx
-      rw [LinearEquiv.coe_coe, ← ht, hx, LinearMap.smul_apply, LinearMap.id_apply,
+      simp only [LinearEquiv.coe_toLinearMap, LinearMap.smul_apply, LinearMap.id_apply] at hx
+      rw [LinearEquiv.coe_toLinearMap, ← ht, hx, LinearMap.smul_apply, LinearMap.id_apply,
         algebraMap_smul])
   let k : ℕ → Fin m := fun r => ⟨r % m, Nat.mod_lt _ (by omega)⟩
   have hk : ∀ r s, r < 4 → s < 4 → (k r = k s ↔ r = s) := fun r s hr hs => by

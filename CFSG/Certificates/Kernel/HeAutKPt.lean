@@ -51,9 +51,6 @@ open CFSG.KLie.CT (anyN andB orB notB)
       (Nat.blt (cntR (fun j => andB (bitK F1 j) (commPtH n w x (TX j))) (nat_lit 0) NX)
         (nat_lit 64)))))
 
-theorem strictB_self (y : Nat) (k : Nat → Bool) : strictB y k = k y := by
-  cases y <;> rfl
-
 theorem allPtH_iff (k : Nat) (f : Nat → Bool) : allPtH k f = true ↔ ∀ p < k, f p = true := by
   induction k with
   | zero => exact ⟨fun _ p hp => absurd hp (Nat.not_lt_zero p), fun _ => rfl⟩
@@ -67,20 +64,11 @@ theorem allPtH_iff (k : Nat) (f : Nat → Bool) : allPtH k f = true ↔ ∀ p < 
       · exact ih.1 h p hp
       · exact hf
 
-theorem beq_iff_pts {n w p q : Nat} (hp : canonK n w (mask w) (n * w) p = true)
-    (hq : canonK n w (mask w) (n * w) q = true) :
-    Nat.beq p q = true ↔ ∀ i < n, pg w (mask w) p i = pg w (mask w) q i := by
-  rw [Nat.beq_eq]
-  refine ⟨fun h i _ => by rw [h], fun h => ?_⟩
-  obtain ⟨-, hw, hp0, -⟩ := CFSG.KS.PF.canon_facts hp
-  obtain ⟨-, -, hq0, -⟩ := CFSG.KS.PF.canon_facts hq
-  exact CFSG.KS.PF.eq_of_fields (CFSG.KS.PF.w_pos hw) hp0 hq0 h
-
 theorem commPtH_eq {n w a b : Nat} (ha : canonK n w (mask w) (n * w) a = true)
     (hb : canonK n w (mask w) (n * w) b = true) : commPtH n w a b = HexaK.comm n w a b := by
   have hn := (CFSG.KS.PF.canon_facts ha).1
   unfold commPtH HexaK.comm
-  simp only [strictB_self, mul]
+  simp only [CFSG.KS.PF.strictB_eqP, mul]
   rw [Bool.eq_iff_iff, allPtH_iff, beq_iff_pts (canonK_pcomp ha hb) (canonK_pcomp hb ha)]
   refine forall_congr' fun i => imp_congr_right fun hi => ?_
   rw [Nat.beq_eq, CFSG.KS.PF.pg_pcomp (by omega) hi, CFSG.KS.PF.pg_pcomp (by omega) hi]
@@ -90,7 +78,7 @@ theorem commZPt_eq {n w z a b : Nat} (hz : canonK n w (mask w) (n * w) z = true)
     (hb : canonK n w (mask w) (n * w) b = true) : commZPt n w z a b = commZ n w z a b := by
   obtain ⟨hn, -, -, hzl⟩ := CFSG.KS.PF.canon_facts hz
   unfold commZPt commZ
-  simp only [strictB_self]
+  simp only [CFSG.KS.PF.strictB_eqP]
   have e1 : (allPtH n fun p => Nat.beq (pg w (mask w) a (pg w (mask w) b p))
       (pg w (mask w) b (pg w (mask w) a p))) = Nat.beq (mul n w a b) (mul n w b a) := by
     simp only [mul]
@@ -152,7 +140,7 @@ theorem uqAtPt_eq {n w NX NQ FZ z i : Nat} {TX TQ : Nat → Nat} (hX : ∀ j < N
       (q := fun r => andB (bitK FZ r) (commZ n w z (TX i) (TX r)))
       fun r hr => by simp only [commZPt_eq hz.1 (hX i hi).1 (hX r hr).1]
   unfold uqAtPt uqAt
-  simp only [strictB_self]
+  simp only [CFSG.KS.PF.strictB_eqP]
   unfold goodQPt goodQK
   rw [hY]
 
@@ -162,7 +150,7 @@ theorem ueAtPt_eq {n w NX NE NF F1 i : Nat} {TX TE TF : Nat → Nat} (hX : ∀ j
       cntR (fun j => andB (bitK F1 j) (HexaK.comm n w (TX i) (TX j))) 0 NX :=
     cntR_congrH0 fun k hk => by simp only [commPtH_eq (hX i hi).1 (hX k hk).1]
   unfold ueAtPt ueAt
-  simp only [strictB_self]
+  simp only [CFSG.KS.PF.strictB_eqP]
   rw [hc]
 
 end CFSG.KC.HeAutK

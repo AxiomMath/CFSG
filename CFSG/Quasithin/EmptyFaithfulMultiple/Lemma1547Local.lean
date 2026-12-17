@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.EmptyFaithfulMultiple.Lemma1547Block
 public import CFSG.Quasithin.EmptyFaithful.S14111
 public import CFSG.Quasithin.Background.I4Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public section
 
@@ -15,32 +18,6 @@ open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique CFSG.LieType.BorelTits
 variable {G : Type*} [Group G]
 
 section Chi
-
-theorem perfect_of_short {L : Subgroup G} (hL : IsShort2 L) {Q : Type*} [Group Q]
-    [hQ : Group.IsPerfect Q] (α : L →* Q) (hα : Function.Surjective α)
-    (hker : α.ker = CFSG.pCore 2 L) : ⁅L, L⁆ = L := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [← Subgroup.isPerfect_iff, Group.isPerfect_def]
-  have hmap : (commutator L).map α = ⊤ := by
-    rw [map_commutator_eq, MonoidHom.range_eq_top.mpr hα]
-    exact hQ.commutator_eq_top
-  have hp : IsPGroup 2 (L ⧸ commutator L) := by
-    intro q
-    induction q using QuotientGroup.induction_on with
-    | H x =>
-      have hx : α x ∈ (commutator L).map α := by rw [hmap]; trivial
-      obtain ⟨d, hd, hdx⟩ := hx
-      have hk : d⁻¹ * x ∈ CFSG.pCore 2 L := by
-        rw [← hker, MonoidHom.mem_ker, map_mul, map_inv, hdx, inv_mul_cancel]
-      obtain ⟨n, hn⟩ := (CFSG.pCore_isPGroup (p := 2) (G := L)) ⟨_, hk⟩
-      refine ⟨n, ?_⟩
-      have hn' : (d⁻¹ * x) ^ 2 ^ n = 1 := congrArg Subtype.val hn
-      have hdq : (QuotientGroup.mk d : L ⧸ commutator L) = 1 :=
-        (QuotientGroup.eq_one_iff d).mpr hd
-      have hxq : (QuotientGroup.mk x : L ⧸ commutator L) = QuotientGroup.mk (d⁻¹ * x) := by
-        rw [QuotientGroup.mk_mul, QuotientGroup.mk_inv, hdq, inv_one, one_mul]
-      rw [hxq, ← QuotientGroup.mk_pow, hn', QuotientGroup.mk_one]
-  exact hL.1 (commutator L) hp
 
 variable [Finite G]
 
@@ -69,7 +46,7 @@ theorem isAltType_three_of_isChiBlock {M L : Subgroup G} (hL : IsChiBlock M L)
       obtain ⟨t, -, ht⟩ := Finset.exists_subset_card_eq this
       exact ⟨t, ht⟩
     have := CFSG.LinearGroups.special_linear_dimension_two_perfect h4
-    exact perfect_of_short hblock.1 α hα hker
+    exact s14111_perfect_of_short hblock.1 α hα hker
   · by_cases hm3' : m = 3
     · rwa [hm3'] at hAlt
     · exfalso
@@ -81,33 +58,13 @@ theorem isAltType_three_of_isChiBlock {M L : Subgroup G} (hL : IsChiBlock M L)
         omega
       have : Group.IsPerfect (alternatingGroup (Fin m)) :=
         ⟨commutator_alternatingGroup_eq_top h5⟩
-      exact perfect_of_short hblock.1 α hα hker
+      exact s14111_perfect_of_short hblock.1 α hα hker
 
 end Chi
 
 section Subnormal
 
 variable [Finite G]
-
-omit [Finite G] in
-theorem pCoreOf_eq_self {p : ℕ} {Y : Subgroup G} (hY : IsPGroup p Y) : pCoreOf p Y = Y := by
-  refine le_antisymm (pCoreOf_le p Y) fun y hy => ?_
-  have htop : (⊤ : Subgroup Y) ≤ CFSG.Open.pCore p Y :=
-    le_pCore p Subgroup.normal_top (hY.of_equiv Subgroup.topEquiv.symm)
-  exact ⟨⟨y, hy⟩, htop (Subgroup.mem_top _), rfl⟩
-
-omit [Finite G] in
-theorem pCoreOf_le_top_of_isSubnormal [Finite G] {p : ℕ} [Fact p.Prime] {K : Subgroup G}
-    (hK : K.IsSubnormal) : pCoreOf p K ≤ pCoreOf p ⊤ := by
-  induction hK with
-  | top => exact le_rfl
-  | step H K hle hK hN ih =>
-    refine le_trans ?_ ih
-    refine le_pCoreOf_of_le_normalizer p ((pCoreOf_le p H).trans hle) ?_ (pCoreOf_isPGroup p H)
-    intro m hm
-    have hmH : m ∈ Subgroup.normalizer (H : Set G) :=
-      (Subgroup.normal_subgroupOf_iff_le_normalizer hle).mp hN hm
-    exact normalizer_le_normalizer_pCoreOf p H hmH
 
 theorem le_pCoreOf_top_of_isSubnormal {p : ℕ} [Fact p.Prime] {Y : Subgroup G}
     (hY : Y.IsSubnormal) (hp : IsPGroup p Y) : Y ≤ pCoreOf p ⊤ := by
@@ -146,7 +103,7 @@ theorem le_normalizer_of_isSubnormal {M X Q V : Subgroup G} (hX : IsA4 X Q) (hXM
       exact hyodd
     exact Subgroup.mem_subgroupOf.mp (mem_of_isSubnormal_of_odd hsub hidx hord)
   intro v hv
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine mem_normalizer_of_forall fun x hx => ?_
   have hle : X ≤ X.comap (MulAut.conj v).toMonoidHom := by
     refine hX.le_of_forall_syl3_le fun P hP y hyP => ?_
     show v * y * v⁻¹ ∈ X
@@ -176,7 +133,7 @@ theorem commutator_eq_of_isSubnormal {M X Q V : Subgroup G} (hX : IsA4 X Q)
     exact V.mul_mem hv ((Subgroup.mem_normalizer_iff.mp (hMV (hXM hx)) v⁻¹).mp (V.inv_mem hv))
   have hnorm : X ≤ Subgroup.normalizer ((⁅V, X⁆ : Subgroup G) : Set G) := by
     intro x hx
-    refine mem_normalizer_of_conj_mem fun w hw => ?_
+    refine mem_normalizer_of_forall fun w hw => ?_
     have hmap : (⁅V, X⁆).map (MulAut.conj x).toMonoidHom ≤ ⁅V, X⁆ := by
       rw [Subgroup.map_commutator]
       refine Subgroup.commutator_mono ?_ ?_
@@ -204,21 +161,6 @@ section Rhat
 
 variable [Finite G]
 
-theorem normalizer_le_normalizer_centralizer (V : Subgroup G) :
-    Subgroup.normalizer (V : Set G) ≤
-      Subgroup.normalizer (Subgroup.centralizer (V : Set G) : Set G) := by
-  intro g hg
-  refine mem_normalizer_of_conj_mem fun c hc => ?_
-  rw [Subgroup.mem_centralizer_iff] at hc ⊢
-  intro v hv
-  have hv' : g⁻¹ * v * g ∈ V := by
-    simpa using (Subgroup.mem_normalizer_iff.mp ((Subgroup.normalizer (V : Set G)).inv_mem hg)
-      v).mp hv
-  have h1 := hc _ hv'
-  calc v * (g * c * g⁻¹) = g * ((g⁻¹ * v * g) * c) * g⁻¹ := by group
-    _ = g * (c * (g⁻¹ * v * g)) * g⁻¹ := by rw [h1]
-    _ = g * c * g⁻¹ * v := by group
-
 theorem exists_rhat {M V : Subgroup G} (hVM : V ≤ M) (hMV : M ≤ Subgroup.normalizer (V : Set G))
     (hVab : V ≤ Subgroup.centralizer (V : Set G)) (hF : CharTwo M) :
     ∃ R : Subgroup G, V ≤ R ∧ R ≤ M ∧ M ≤ Subgroup.normalizer (R : Set G) ∧
@@ -238,7 +180,7 @@ theorem exists_rhat {M V : Subgroup G} (hVM : V ≤ M) (hMV : M ≤ Subgroup.nor
   have hRM : R ≤ M := Subgroup.map_subtype_le _
   have hMR : M ≤ Subgroup.normalizer (R : Set G) := by
     intro m hm
-    refine mem_normalizer_of_conj_mem ?_
+    refine mem_normalizer_of_forall ?_
     rintro _ ⟨r, hr, rfl⟩
     refine ⟨⟨m, hm⟩ * r * ⟨m, hm⟩⁻¹, ?_, rfl⟩
     show π (⟨m, hm⟩ * r * ⟨m, hm⟩⁻¹) ∈ O
@@ -267,7 +209,7 @@ theorem exists_rhat {M V : Subgroup G} (hVM : V ≤ M) (hMV : M ≤ Subgroup.nor
     have hN₁M : N₁ ≤ M := inf_le_left.trans hRM
     have hMN₁ : M ≤ Subgroup.normalizer (N₁ : Set G) := fun m hm =>
       Subgroup.inf_normalizer_le_normalizer_inf
-        ⟨hMR hm, normalizer_le_normalizer_centralizer V (hMV hm)⟩
+        ⟨hMR hm, normalizer_le_normalizer_centralizer' V (hMV hm)⟩
     have hVN₁ : V ≤ N₁ := le_inf hVR hVab
     have hO3 : pCoreOf 3 N₁ = ⊥ := by
       refine I4.eq_bot_of_normal_of_coprime_of_le hF ((pCoreOf_le 3 N₁).trans hN₁M) ?_ ?_
@@ -303,7 +245,7 @@ theorem exists_rhat {M V : Subgroup G} (hVM : V ≤ M) (hMV : M ≤ Subgroup.nor
       have hle : (P : Subgroup N₁).map N₁.subtype ≤ pCoreOf 3 N₁ := by
         refine le_pCoreOf_of_le_normalizer 3 (Subgroup.map_subtype_le _) ?_ ?_
         · intro n hn
-          refine mem_normalizer_of_conj_mem ?_
+          refine mem_normalizer_of_forall ?_
           rintro _ ⟨x, hx, rfl⟩
           exact ⟨⟨n, hn⟩ * x * ⟨n, hn⟩⁻¹, hPn.conj_mem x hx _, rfl⟩
         · exact P.isPGroup.map N₁.subtype

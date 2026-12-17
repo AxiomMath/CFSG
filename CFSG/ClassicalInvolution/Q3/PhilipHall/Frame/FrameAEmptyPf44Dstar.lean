@@ -76,7 +76,7 @@ theorem BlockComm.trans (hs : FrameStd K z J zJ) {L₁ L₂ L₃ : Subgroup T}
     (h23.symm hΩ h₂).le_conjStab hs h₃ h₂ e23 Relation.ReflTransGen.refl
   have hCB : L₃ ∉ aStar (CoreAssembly.conjClass K) L₁ := fun h =>
     hne (aStar_eq_of_mem_aStar h₁ h)
-  obtain ⟨R, -, hR, -⟩ := exists_mem_RSet_ge h₃ (isPGroup_two_bot' (G := T)) bot_le
+  obtain ⟨R, -, hR, -⟩ := exists_mem_RSet_ge h₃ (isPGroup_two_bot (G := T)) bot_le
   obtain ⟨n, -, hRn, hnB⟩ := exists_conj_omegaNbr_of_le_of_aViol hs.typeRHyp hs.below
     (hs.conjStab_ne_top h₂) h₁ hAX hJ₁X hv h₃ hCX hCB R hR
   exact ⟨conjSub n L₁, hnB, L₃, Relation.ReflTransGen.refl,
@@ -152,7 +152,7 @@ theorem dstarComp_eq_blocks (hs : FrameStd K z J zJ) :
       have hM'n : M' ∈ omegaNbr (CoreAssembly.conjClass K) K' :=
         Q3CL.T3.omegaNbr_symm Sec6Gen.l6_2Gen hΩ hM'Ω hn.1 hn
       have hM'S : M' ∈ dstarComp (CoreAssembly.conjClass K) K :=
-        hK'S.tail ⟨hM'Ω, Or.inl (omegaNbr_subset_omegaStarNbr_gen hΩ K' hM'n)⟩
+        hK'S.tail ⟨hM'Ω, Or.inl (Q3T6.Mu.omegaNbr_subset_omegaStarNbr hΩ K' hM'n)⟩
       exact hM'S.trans (aStar_subset_dstarComp_gen hΩ hM'Ω (mem_aStar_symm hMΩ hM').2).2
 
 theorem sigmaOf_ne_conjClass (hs : FrameStd K z J zJ) : sigmaOf K ≠ CoreAssembly.conjClass K := by
@@ -166,10 +166,5 @@ theorem sigmaOf_ne_conjClass (hs : FrameStd K z J zJ) : sigmaOf K ≠ CoreAssemb
   · exact hnot h
 
 end Frame
-
-theorem frame_dstarComp_ne_proved {T : Type} [Group T] [Finite T]
-    {K : Subgroup T} {z : T} {J : Subgroup T} {zJ : T} (hs : FrameStd K z J zJ) :
-    sigmaOf K ≠ CoreAssembly.conjClass K :=
-  sigmaOf_ne_conjClass hs
 
 end CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf

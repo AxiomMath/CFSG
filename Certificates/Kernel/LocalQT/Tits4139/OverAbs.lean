@@ -14,8 +14,6 @@ section Words
 
 variable {G : Type*} [Group G]
 
-theorem wordIn_nil (k : ℕ) (gs : ℕ → G) : wordIn k gs [] = 1 := rfl
-
 theorem wordIn_cons (k : ℕ) (gs : ℕ → G) (a : ℤ) (w : List ℤ) :
     wordIn k gs (a :: w) = wordIn k gs [a] * wordIn k gs w := by
   rw [← wordIn_append, List.singleton_append]

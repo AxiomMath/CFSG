@@ -57,10 +57,6 @@ section Model
 
 variable {p e : ℕ} [Fact p.Prime] [NeZero e]
 
-theorem odd_natCard_galoisField_of_ne_two (hp2 : p ≠ 2) : Odd (Nat.card (GaloisField p e)) := by
-  rw [GaloisField.card p e (NeZero.ne e)]
-  exact (Fact.out : p.Prime).odd_of_ne_two hp2 |>.pow
-
 theorem rootDiagUnit_thetaDiag_mul_self {F : Type} [Field F] (δ : Fin (Tag.rank .E8) → ℤ) :
     rootDiagUnit .E8 (thetaDiag δ (-1 : Fˣ)) * rootDiagUnit .E8 (thetaDiag δ (-1 : Fˣ)) = 1 := by
   rw [← rootDiagUnit_mul, ← rootDiagUnit_one]

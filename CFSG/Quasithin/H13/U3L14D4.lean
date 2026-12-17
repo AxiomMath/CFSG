@@ -3,47 +3,15 @@ module
 public import CFSG.Quasithin.H13.L1332Inputs
 public import CFSG.Timmesfeld.Orders.Classical
 public import CFSG.LieType.Simplicity.Classical
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Adapters.StatedClassicalUnitaryOrders
 
 public section
 
 namespace CFSG.Quasithin.H13.U3
 
 open Subgroup CFSG.Open CFSG.Blueprint CFSG.Quasithin
-
-theorem card_of_qt13Five {Q : Type} [Group Q] [Finite Q] (h : QT13Five Q) :
-    Nat.card Q = 60 ∨ Nat.card Q = 168 ∨ Nat.card Q = 360 ∨ Nat.card Q = 1080 ∨
-      Nat.card Q = 6048 := by
-  rcases h with h | h | h | ⟨-, hz, h⟩ | h
-  · left
-    obtain ⟨e⟩ := h
-    rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
-    rfl
-  · right; left
-    obtain ⟨e⟩ := nonempty_mulEquiv_sl_two_of_lieModel h
-    rw [Nat.card_congr e.toEquiv, card_sl_three_zmod_two]
-  · right; right; left
-    obtain ⟨e⟩ := h
-    rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin]
-    rfl
-  · right; right; right; left
-    obtain ⟨e⟩ := h
-    have h1 := Subgroup.card_eq_card_quotient_mul_card_subgroup (center Q)
-    rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin, hz] at h1
-    rw [h1]
-    rfl
-  · right; right; right; right
-    exact card_of_statedClassicalModel_psu_three_three
-      (LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h)
-
-theorem center_eq_bot_of_simple_noncomm {Q : Type} [Group Q] [IsSimpleGroup Q]
-    (hnab : ¬ ∀ a b : Q, a * b = b * a) : center Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (center Q) with h | h
-  · exact h
-  · exfalso
-    apply hnab
-    intro a b
-    have : a ∈ center Q := h ▸ mem_top a
-    exact (mem_center_iff.mp this b).symm
 
 theorem card_center_le_three_of_qt13Five {Q : Type} [Group Q] [Finite Q] (h : QT13Five Q) :
     Nat.card (center Q) ≤ 3 := by
@@ -76,25 +44,21 @@ theorem card_center_le_three_of_qt13Five {Q : Type} [Group Q] [Finite Q] (h : QT
   · have hc := card_of_qt13Five (Or.inr (Or.inl h))
     rcases hc with hc | hc | hc | hc | hc
     · exact hsimp (LieType.Simplicity.fam_PSL_simplicity Q 3 2 1
-        (LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h)).2 (by rw [hc]; norm_num)
+        (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)).2 (by rw [hc]; norm_num)
     · exact hsimp (LieType.Simplicity.fam_PSL_simplicity Q 3 2 1
-        (LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h)).2 (by rw [hc]; norm_num)
+        (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)).2 (by rw [hc]; norm_num)
     · exact hsimp (LieType.Simplicity.fam_PSL_simplicity Q 3 2 1
-        (LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h)).2 (by rw [hc]; norm_num)
+        (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)).2 (by rw [hc]; norm_num)
     · exact hsimp (LieType.Simplicity.fam_PSL_simplicity Q 3 2 1
-        (LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h)).2 (by rw [hc]; norm_num)
+        (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)).2 (by rw [hc]; norm_num)
     · exact hsimp (LieType.Simplicity.fam_PSL_simplicity Q 3 2 1
-        (LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h)).2 (by rw [hc]; norm_num)
+        (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)).2 (by rw [hc]; norm_num)
   · exact halt 6 (by norm_num) h
   · exact hz.le
-  · have hc : Nat.card Q = 6048 := card_of_statedClassicalModel_psu_three_three
-      (LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h)
+  · have hc : Nat.card Q = 6048 := StatedAPI.card_of_statedClassicalModel_psu_three_three
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)
     exact hsimp (ClassicalGroups.Unitary.fam_PSU_simplicity Q 3 3 1
-      (LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h)).2 (by rw [hc]; norm_num)
-
-theorem card_le_of_qt13Five {Q : Type} [Group Q] [Finite Q] (h : QT13Five Q) :
-    Nat.card Q ≤ 6048 := by
-  rcases card_of_qt13Five h with h | h | h | h | h <;> omega
+      (ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h)).2 (by rw [hc]; norm_num)
 
 theorem not_qt13Five_of_psl3 {Q : Type} [Group Q] [Finite Q] {p : ℕ} (hp2 : p ≠ 2)
     (h : CFSG.Assembly.LowTwoRank.StatedClassicalModel Q .PSL 3 p 1) : ¬ QT13Five Q := by

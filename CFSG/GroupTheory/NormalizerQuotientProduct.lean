@@ -1,6 +1,6 @@
 module
 
-public import TauCeti.GroupTheory.PGroup
+public import TauCeti.GroupTheory.PGroup.Basic
 public import CFSG.LocalAnalysis.QuasithinUnique.Defs
 public import CFSG.GroupTheory.QuasiDihedralFusion.Transport
 
@@ -141,7 +141,7 @@ theorem exists_isElemAbelian_nine_prod_of_orderOf_three {A B : Type*} [Group A] 
     ∃ E : Subgroup (A × B), CFSG.Open.IsElemAbelian 3 E ∧ Nat.card E = 9 := by
   refine ⟨(Subgroup.zpowers a).prod (Subgroup.zpowers b), ?_, ?_⟩
   · refine ⟨?_, ?_⟩
-    · exact CFSG.QuasiDihedralFusion.isMulCommutative_of_mulEquiv
+    · exact LocalAnalysis.WeakClosure81.fourFive_isMulCommutative_of_mulEquiv
         (Subgroup.prodEquiv (Subgroup.zpowers a) (Subgroup.zpowers b)).symm
         (inferInstance : IsMulCommutative (Subgroup.zpowers a × Subgroup.zpowers b))
     · intro x hx

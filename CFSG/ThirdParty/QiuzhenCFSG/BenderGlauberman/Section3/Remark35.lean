@@ -46,69 +46,6 @@ section Section3
 variable {G : Type u} [Group G] [Fintype G]
 variable (c : Hyp11 G)
 
-/-- `S = ⟨t1, t2⟩` in the dihedral Sylow `2`-subgroup. -/
-private lemma S_eq_closure_t1_t2 (c : Hyp11 G) :
-    (c.S : Subgroup G) = Subgroup.closure ({c.t1, c.t2} : Set G) := by
-  classical
-  apply le_antisymm
-  · intro s hs
-    let K : Subgroup G := Subgroup.closure ({c.t1, c.t2} : Set G)
-    have hKleS : K ≤ (c.S : Subgroup G) := by
-      exact (Subgroup.closure_le (c.S : Subgroup G)).2 (by
-        intro x hx
-        simp at hx
-        rcases hx with rfl | rfl
-        · exact c.t1_mem_S
-        · exact c.t2_mem_S)
-    have hS0leK : (c.S0 : Subgroup G) ≤ K := by
-      rw [c.S0_eq_zpowers]
-      exact (Subgroup.zpowers_le).2 (K.mul_mem (Subgroup.subset_closure (by simp))
-        (Subgroup.subset_closure (by simp)))
-    have hKneS0 : K ≠ (c.S0 : Subgroup G) := by
-      intro hEq
-      exact c.t1_not_mem_S0 (by
-        have ht1K : c.t1 ∈ K := Subgroup.subset_closure (by simp)
-        simpa [hEq] using ht1K)
-    let S0S : Subgroup ↥(c.S : Subgroup G) :=
-      (c.S0 : Subgroup G).subgroupOf (c.S : Subgroup G)
-    let KS : Subgroup ↥(c.S : Subgroup G) := K.subgroupOf (c.S : Subgroup G)
-    have hS0S_le_KS : S0S ≤ KS := by
-      intro x hx
-      exact Subgroup.mem_subgroupOf.mpr (hS0leK (Subgroup.mem_subgroupOf.mp hx))
-    have hrel := Subgroup.relIndex_mul_index hS0S_le_KS
-    have hrelS0 : S0S.relIndex KS = (c.S0 : Subgroup G).relIndex K :=
-      Subgroup.relIndex_subgroupOf hKleS
-    have hmul : (c.S0 : Subgroup G).relIndex K * KS.index = 2 := by
-      rw [hrelS0] at hrel
-      rw [S0_index c] at hrel
-      exact hrel
-    have hrelne : (c.S0 : Subgroup G).relIndex K ≠ 1 := by
-      intro hEq1
-      have hKleS0 : K ≤ (c.S0 : Subgroup G) := (Subgroup.relIndex_eq_one).mp hEq1
-      exact hKneS0 (le_antisymm hKleS0 hS0leK)
-    have hapos : 0 < (c.S0 : Subgroup G).relIndex K :=
-      Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite
-        (H := (c.S0 : Subgroup G).subgroupOf K))
-    have hbpos : 0 < KS.index :=
-      Nat.pos_of_ne_zero (Subgroup.index_ne_zero_of_finite (H := KS))
-    have hb1 : KS.index = 1 := by
-      have hb_le2 : (c.S0 : Subgroup G).relIndex K ≤ 2 := by
-        exact Nat.le_of_dvd (by norm_num : 0 < 2) ⟨KS.index, hmul.symm⟩
-      have hb2 : (c.S0 : Subgroup G).relIndex K = 2 := by omega
-      have : 2 * KS.index = 2 := by rwa [hb2] at hmul
-      omega
-    have hKstop : KS = ⊤ := (Subgroup.index_eq_one).mp hb1
-    have hsK : (⟨s, hs⟩ : ↥(c.S : Subgroup G)) ∈ KS := by
-      rw [hKstop]
-      trivial
-    simpa using (Subgroup.mem_subgroupOf.mp hsK)
-  · exact (Subgroup.closure_le (c.S : Subgroup G)).2 (by
-      intro x hx
-      simp at hx
-      rcases hx with rfl | rfl
-      · exact c.t1_mem_S
-      · exact c.t2_mem_S)
-
 /-- From `U = B`, every element of `S` centralizes `U`. -/
 private lemma S_le_centralizer_U (c : Hyp11 G) (hUB : c.U = c.B) :
     (c.S : Subgroup G) ≤ Subgroup.centralizer (c.U : Set G) := by
@@ -157,13 +94,13 @@ private lemma U_normal_in_H (c : Hyp11 G) : IsNormalIn c.U c.H := by
   · intro u hu
     have huU : u ∈ (pPrimeCore 2 c.H).map c.H.subtype := by
       simpa [Hyp11.U, oddCoreOf] using hu
-    exact IsConcreteLE.le_iff.1 (Subgroup.map_subtype_le (H := c.H) (pPrimeCore 2 c.H)) huU
+    exact IsMemLE.le_iff_mem_imp_mem.1 (Subgroup.map_subtype_le (H := c.H) (pPrimeCore 2 c.H)) huU
   · intro h hh u hu
     have huU : u ∈ (pPrimeCore 2 c.H).map c.H.subtype := by
       simpa [Hyp11.U, oddCoreOf] using hu
     rcases (Subgroup.mem_map.mp huU) with ⟨x, hx, hxeq⟩
     have huH : u ∈ c.H :=
-      IsConcreteLE.le_iff.1 (Subgroup.map_subtype_le (H := c.H) (pPrimeCore 2 c.H)) huU
+      IsMemLE.le_iff_mem_imp_mem.1 (Subgroup.map_subtype_le (H := c.H) (pPrimeCore 2 c.H)) huU
     have hxeq' : (⟨u, huH⟩ : ↥c.H) = x := by
       ext
       simpa using hxeq.symm
@@ -336,7 +273,7 @@ private lemma mem_normalizer_of_conj_t_in_S (c : Hyp11 G) (hUB : c.U = c.B)
         (Nat.Coprime.symm (B_odd_card c hUB)))
     have hBU : (c.B : Subgroup G) ≤ c.H := by
       have hUleH : c.U ≤ c.H :=
-        _root_.IsConcreteLE.le_iff.1 (Subgroup.map_subtype_le (H := c.H) (pPrimeCore 2 c.H))
+        _root_.IsMemLE.le_iff_mem_imp_mem.1 (Subgroup.map_subtype_le (H := c.H) (pPrimeCore 2 c.H))
       simpa [hUB] using hUleH
     have hBnorm : IsNormalIn c.B c.H := by
       simpa [hUB] using U_normal_in_H c

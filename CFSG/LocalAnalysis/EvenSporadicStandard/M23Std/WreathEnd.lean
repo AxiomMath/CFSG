@@ -69,10 +69,10 @@ theorem sylow_of_fusion {S : Subgroup G} {z : G} (hS : IsPGroup 2 S) (hzS : z �
     have hS' : S.subgroupOf (P : Subgroup G) < ⊤ := by
       rw [lt_top_iff_ne_top]
       intro htop
-      obtain ⟨y, hyP, hyS⟩ := IsConcreteLE.exists_of_lt hlt
+      obtain ⟨y, hyP, hyS⟩ := exists_mem_notMem_of_lt hlt
       have : (⟨y, hyP⟩ : ↥(P : Subgroup G)) ∈ S.subgroupOf (P : Subgroup G) := by rw [htop]; trivial
       exact hyS this
-    obtain ⟨n, hnn, hnS⟩ := IsConcreteLE.exists_of_lt (hnc _ hS')
+    obtain ⟨n, hnn, hnS⟩ := exists_mem_notMem_of_lt (hnc _ hS')
     have hn1 : ∀ w ∈ S, (n : G) * w * (n : G)⁻¹ ∈ S := by
       intro w hw
       have := (mem_normalizer_iff.1 hnn ⟨w, hSP hw⟩).1 (by simpa [Subgroup.mem_subgroupOf] using hw)

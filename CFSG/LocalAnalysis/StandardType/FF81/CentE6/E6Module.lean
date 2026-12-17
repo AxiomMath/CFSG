@@ -426,16 +426,6 @@ private theorem pi_surjective
   rw [hq']
   exact Multiplicative.ext rfl
 
-private theorem card_F2 : Nat.card F2 = 2 := by
-  rw [show F2 = GaloisField 2 1 from rfl, GaloisField.card 2 1 (by norm_num), pow_one]
-
-private theorem F2_eq_zero_or_one (c : F2) : c = 0 ∨ c = 1 := by
-  have h01 : ∀ c : F2, c ≠ 0 → c = 1 := fun c hc =>
-    ((Nat.card_eq_two_iff' (0 : F2)).1 card_F2).unique hc one_ne_zero
-  by_cases hc : c = 0
-  · exact Or.inl hc
-  · exact Or.inr (h01 c hc)
-
 private theorem vecOf_conj_mem_lE
     (eL : ↥lE ≃* SL(6, ZMod 2))
     (heL : ∀ i j : Fin 6, i ≠ j → ∃ h : xr (a5Root i j) ∈ lE,
@@ -474,7 +464,7 @@ private theorem vecOf_conj_mem_lE
     refine ⟨mul_mem hgL hyL, ?_⟩
     intro q hq
     obtain ⟨hyq_mem, hyq_vec⟩ := hyP q hq
-    rcases F2_eq_zero_or_one c with rfl | rfl
+    rcases GGHalf.f2_eq_zero_or_one c with rfl | rfl
     · have hg1 : g = 1 := by
         apply Subtype.ext
         rw [← hgc, CFSG.Blueprint.Chevalley.pinnedX_zero (τ := .E6) (R := F2) (a5Root i j)]

@@ -81,27 +81,6 @@ theorem conj_eq_inv_of_inf_centralizer_eq_bot {X : Subgroup G} [Finite X] {t : G
   have h := congrFun (hfree.coe_eq_inv_of_involutive hinv) ⟨x, hx⟩
   exact congrArg Subtype.val h
 
-theorem le_or_le_of_forall_mem_or_mem {X A B : Subgroup G} (h : ∀ x ∈ X, x ∈ A ∨ x ∈ B) :
-    X ≤ A ∨ X ≤ B := by
-  by_contra hcon
-  rw [not_or, IsConcreteLE.not_le_iff_exists, IsConcreteLE.not_le_iff_exists] at hcon
-  obtain ⟨⟨x, hxX, hxA⟩, ⟨y, hyX, hyB⟩⟩ := hcon
-  have hxB : x ∈ B := (h x hxX).resolve_left hxA
-  have hyA : y ∈ A := (h y hyX).resolve_right hyB
-  rcases h (x * y) (X.mul_mem hxX hyX) with hxy | hxy
-  · exact hxA (by simpa using A.mul_mem hxy (A.inv_mem hyA))
-  · exact hyB (by simpa using B.mul_mem (B.inv_mem hxB) hxy)
-
-theorem le_normalizer_of_forall_conj_mem {C R : Subgroup G}
-    (h : ∀ c ∈ C, ∀ r ∈ R, c * r * c⁻¹ ∈ R) : C ≤ Subgroup.normalizer (R : Set G) := by
-  intro c hc
-  rw [Subgroup.mem_normalizer_iff]
-  intro r
-  refine ⟨h c hc r, fun hr => ?_⟩
-  have h' := h c⁻¹ (C.inv_mem hc) _ hr
-  have he : c⁻¹ * (c * r * c⁻¹) * c⁻¹⁻¹ = r := by group
-  rwa [he] at h'
-
 @[expose] def permProduct (H K : Subgroup G) (h : (H : Set G) * K = K * H) : Subgroup G where
   carrier := (H : Set G) * K
   mul_mem' := by

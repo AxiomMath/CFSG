@@ -1,6 +1,10 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.WeakClosureNineNCtx
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -9,14 +13,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81.NFW
 open CFSG.Quasithin CFSG.Open CFSG.CGT.Timmesfeld75 Subgroup
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem mem_normalizer_inf {A B : Subgroup G} {g : G} (hA : g ∈ normalizer (A : Set G))
-    (hB : g ∈ normalizer (B : Set G)) : g ∈ normalizer ((A ⊓ B : Subgroup G) : Set G) := by
-  rw [Subgroup.mem_normalizer_iff] at hA hB ⊢
-  intro x
-  simp only [Subgroup.mem_inf]
-  rw [hA x, hB x]
 
 namespace Ctx
 
@@ -34,7 +30,7 @@ theorem card_barSub_ne_two {U : Subgroup G} {u : G} (w : Witness V T U u) {g : G
   set A := conjSubgroup V g with hAdef
   set Q := pCoreOf 2 N with hQdef
   have hAN : A ≤ N := hAT.trans c.TN
-  have hAel : IsElemAbelian 2 A := isElemAbelian_conjSubgroup' c.elem g
+  have hAel : IsElemAbelian 2 A := Quasithin.conjSubgroup_isElemAbelian c.elem g
   have hAV : A ≠ V := fun h => hAQ (h ▸ c.V_le_Q)
   have hAM : A ≤ normalizer (V : Set G) := hAT.trans c.T_le_M
   have hUM : conjSubgroup V h ≤ normalizer (V : Set G) := w.le_T.trans c.T_le_M
@@ -51,7 +47,7 @@ theorem card_barSub_ne_two {U : Subgroup G} {u : G} (w : Witness V T U u) {g : G
   have hcardA0 : 4 ≤ Nat.card ↥(Q ⊓ A) := by
     have h1 := Subgroup.relIndex_mul_card Q A
     rw [hrel] at h1
-    have h3 : Nat.card A = Nat.card V := E3.card_conjSubgroup V g
+    have h3 : Nat.card A = Nat.card V := S153E.card_conjSubgroup153 V g
     have := c.card_V
     omega
   have hA0ne : Q ⊓ A ≠ ⊥ := by
@@ -69,7 +65,7 @@ theorem card_barSub_ne_two {U : Subgroup G} {u : G} (w : Witness V T U u) {g : G
     (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 N).trans (E3.normalizer_le_normalizer_wClos Q)
   set Y := N ⊓ centralizer (W1Q : Set G) with hY
   have hNY : N ≤ normalizer (Y : Set G) := fun n hn =>
-    mem_normalizer_inf (Subgroup.le_normalizer hn) (mem_normalizer_centralizer (hNW1Q hn))
+    seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hn) (CFSG.mem_normalizer_centralizer_of_mem (hNW1Q hn))
   have hYA : Y ≤ normalizer (A : Set G) := by
     intro y hy
     refine centralizer_le_normalizer_conj c.ti g ha₀QA.2 ha₀1' ?_
@@ -78,7 +74,7 @@ theorem card_barSub_ne_two {U : Subgroup G} {u : G} (w : Witness V T U u) {g : G
   have hYAQ : Y ⊓ A ≤ Q := by
     have h1 : Y ⊓ A ≤ pCoreOf 2 Y :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-        (E1.le_normalizer_inf_of_le_normalizer hYA) (hAel.isPGroup.to_le inf_le_right)
+        (le_normalizer_inf_self hYA) (hAel.isPGroup.to_le inf_le_right)
     have h2 : pCoreOf 2 Y ≤ Q :=
       CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
         ((CFSG.LieType.BorelTits.pCoreOf_le 2 Y).trans inf_le_left)
@@ -114,7 +110,7 @@ theorem card_barSub_ne_two {U : Subgroup G} {u : G} (w : Witness V T U u) {g : G
     have hL : Lb ≤ centralizer (Yb : Set X) :=
       c.facts.le_of_normal _ hnormC ⟨_, hAb (mem_barSub_of_mem ha₁N ha₁A), ha₁2⟩
     have hY3 : IsPGroup 3 Yb := c.facts.cent.to_le (Subgroup.le_centralizer_iff.1 hL)
-    obtain ⟨yb, hyb, hyb3⟩ := exists_orderOf_eq_of_isPGroup hY3 hYbne
+    obtain ⟨yb, hyb, hyb3⟩ := rcn_exists_orderOf_eq hY3 hYbne
     obtain ⟨y, hy, hy3⟩ := exists_orderOf_eq_of_barSub hyb hyb3
     exact c.not_orderOf_three hAM hAV hy.1 (hYA hy) hy3
   have huY : u ∈ Y := by
@@ -129,8 +125,8 @@ theorem card_barSub_ne_two {U : Subgroup G} {u : G} (w : Witness V T U u) {g : G
   have hAC : ¬ A ≤ centralizer (C1Q : Set G) := by
     intro hle
     have hND : N ≤ normalizer ((N ⊓ centralizer (C1Q : Set G) : Subgroup G) : Set G) :=
-      fun n hn => mem_normalizer_inf (Subgroup.le_normalizer hn)
-        (mem_normalizer_centralizer (hNC1Q hn))
+      fun n hn => seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hn)
+        (CFSG.mem_normalizer_centralizer_of_mem (hNC1Q hn))
     obtain ⟨x, hxD, hx3⟩ :=
       c.exists_orderOf_three_of_normal hND (a := ⟨a₁, ha₁N⟩) ⟨ha₁N, hle ha₁A⟩ ha₁2
     have hxu : x * u = u * x := ((Subgroup.mem_centralizer_iff.1 hxD.2) u huC1).symm
@@ -241,7 +237,7 @@ theorem four_le_card_barSub {U : Subgroup G} {u : G} (w : Witness V T U u) {g : 
     rw [Ne, Subgroup.card_eq_one, barSub_eq_bot_iff c.ker (hAT.trans c.TN)]
     exact hAQ
   obtain ⟨k, hk⟩ := (IsPGroup.iff_card).1
-    (isPGroup_barSub (π := π) (isElemAbelian_conjSubgroup' c.elem g).isPGroup)
+    (isPGroup_barSub (π := π) (Quasithin.conjSubgroup_isElemAbelian c.elem g).isPGroup)
   rw [hk] at h1 h2 ⊢
   rcases k with _ | _ | k
   · simp at h1

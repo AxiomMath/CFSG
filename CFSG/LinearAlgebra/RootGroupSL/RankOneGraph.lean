@@ -10,7 +10,7 @@ namespace CFSG.LinearAlgebra.RootGroupSL
 
 open NoOuterGraph
 
-private lemma rog_mulLeftEquiv_symm_apply {k : Type} [Field k] (u : kˣ) (x : k) :
+public lemma rog_mulLeftEquiv_symm_apply {k : Type} [Field k] (u : kˣ) (x : k) :
     (mulLeftEquiv k u).symm x = (u : k)⁻¹ * x := by
   change LinearMap.mulLeft k ((u⁻¹ : kˣ) : k) x = (u : k)⁻¹ * x
   rw [LinearMap.mulLeft_apply, Units.val_inv_eq_inv_val]
@@ -20,7 +20,7 @@ private lemma rog_mulLeftEquiv_inv_apply {k : Type} [Field k] (u : kˣ) (x : k) 
   change (mulLeftEquiv k u).symm x = (u : k)⁻¹ * x
   rw [rog_mulLeftEquiv_symm_apply]
 
-private lemma rog_det_mulLeftEquiv_self {k : Type} [Field k] (u : kˣ) :
+public lemma rog_det_mulLeftEquiv_self {k : Type} [Field k] (u : kˣ) :
     LinearEquiv.det (mulLeftEquiv k u) = u := by
   have he : ((mulLeftEquiv k u) : k →ₗ[k] k) = LinearMap.mulLeft k (u : k) := rfl
   have h := det_mulLeft_eq_norm (k := k) (E := k) (mulLeftEquiv k u) (u : k) he
@@ -66,7 +66,7 @@ theorem false_of_graph_form_rankOne {k : Type} [Field k] [Finite k] [CharP k 2]
   have htriv : ∀ v : DSpace k k,
       (SpecialLinearGroup.toLinearEquiv t) v - v ∈ flagK k k k := by
     intro v
-    rw [mem_flagK_iff]
+    rw [flagK_coord]
     simp [t, blockSL_apply]
   have hfixW : ∀ w ∈ flagW k k k, α t w = w :=
     fun w hw => action_fixes_flagW_of_trivial_quotient α hR T hα htriv hw
@@ -85,7 +85,7 @@ theorem false_of_graph_form_rankOne {k : Type} [Field k] [Finite k] [CharP k 2]
       · change (1 : k ≃ₗ[k] k) 0 = (s⁻¹ : k) * 0
         simp
   have hqk : α t * t⁻¹ ∈ QK k k k := hC t htN
-  have hw0 : ((1 : k), (0 : k), (0 : k)) ∈ flagW k k k := by rw [mem_flagW_iff]; simp
+  have hw0 : ((1 : k), (0 : k), (0 : k)) ∈ flagW k k k := by rw [flagW_coord]; simp
   have hfixq : (α t * t⁻¹) ((1 : k), (0 : k), (0 : k)) = ((1 : k), (0 : k), (0 : k)) :=
     (mem_QK_iff.mp hqk).1 _ hw0
   have h1 : (SpecialLinearGroup.toLinearEquiv (α t))

@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.SignalizerFunctor.SignalizerConditions
 public import CFSG.LocalAnalysis.SignalizerFunctor.FixedPointImages
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Coset.Card
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -29,14 +32,6 @@ theorem fixed_subgroup_invariant_of_commutative_actor (actorSubgroup : Subgroup 
   have fixed_eq : fixedElement.val • element = element := fixed fixedElement
   change fixedElement.val • (actorElement • element) = actorElement • element
   rw [← mul_smul, mul_comm fixedElement.val actorElement, mul_smul, fixed_eq]
-
-omit [Finite GroupType] in
-theorem central_subgroup_normal (subgroup : Subgroup GroupType)
-    (central : subgroup ≤ Subgroup.center GroupType) : subgroup.Normal := by
-  refine ⟨?_⟩
-  intro element member conjugator
-  rw [Subgroup.mem_center_iff.mp (central member) conjugator, mul_assoc, mul_inv_cancel, mul_one]
-  exact member
 
 theorem nontrivial_fixed_center_subgroup_order (prime rank groupPrime : ℕ)
     (prime_prime : prime.Prime) (groupPrime_prime : groupPrime.Prime)
@@ -125,7 +120,7 @@ theorem prime_power_order_fixed_factorization
         prime rank groupPrime prime_prime groupPrime_prime exponent large target_coprime target_pgroup
       let normal := Subgroup.center TargetType ⊓ FixedPoints.subgroup fixedActor TargetType
       have central : normal ≤ Subgroup.center TargetType := inf_le_left
-      let _normal := central_subgroup_normal normal central
+      let _normal := subgroup_normal_of_central normal central
       have normal_invariant : ∀ actorElement : ActorType, ∀ element ∈ normal,
           actorElement • element ∈ normal := by
         intro actorElement element member

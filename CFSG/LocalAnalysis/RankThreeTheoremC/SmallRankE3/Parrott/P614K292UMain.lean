@@ -3,6 +3,11 @@ module
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614K292Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.Parrott.P614K292UReal
 public import CFSG.GH74.GLS.Stage2.OddAut.HeisField
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Even
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -18,24 +23,6 @@ namespace P614K292U
 
 section Arith
 
-theorem pow_mod_three_of_even {p k : ℕ} (hp : p % 3 = 2) (hk : Even k) : p ^ k % 3 = 1 := by
-  obtain ⟨i, rfl⟩ := hk
-  rw [← two_mul, pow_mul, Nat.pow_mod, Nat.pow_mod p 2 3, hp]
-  norm_num
-
-theorem pow_mod_three_of_odd {p k : ℕ} (hp : p % 3 = 2) (hk : Odd k) : p ^ k % 3 = 2 := by
-  obtain ⟨i, rfl⟩ := hk
-  rw [pow_succ, Nat.mul_mod, pow_mod_three_of_even hp (even_two_mul i), hp]
-
-theorem mod_three_eq_two {p f : ℕ} (hf : 1 ≤ f) (hq : p ^ f % 3 = 2) : p % 3 = 2 := by
-  rw [Nat.pow_mod] at hq
-  rcases (by omega : p % 3 = 0 ∨ p % 3 = 1 ∨ p % 3 = 2) with h | h | h
-  · rw [h, zero_pow (by omega)] at hq
-    norm_num at hq
-  · rw [h, one_pow] at hq
-    norm_num at hq
-  · exact h
-
 theorem odd_of_pow_mod_three {p f : ℕ} (hf : 1 ≤ f) (hq : p ^ f % 3 = 2) : Odd f := by
   rcases Nat.even_or_odd f with he | ho
   · have := pow_mod_three_of_even (mod_three_eq_two hf hq) he
@@ -46,23 +33,15 @@ end Arith
 
 variable {p f : ℕ} {K : Type} [Field K]
 
-theorem glAut_eq_frobGL (σ : K ≃+* K) (g : GL (Fin 3) K) : glAut σ g = frobGL σ g :=
-  Units.ext (by rw [coe_glAut, coe_frobGL])
-
 theorem glAut_mem_glPi (hK : PiField false p f K) (σ : K ≃+* K) {g : GL (Fin 3) K}
     (hg : g ∈ glPi false 3 (p ^ f) K) : glAut σ g ∈ glPi false 3 (p ^ f) K := by
-  rw [glAut_eq_frobGL]
+  rw [RankThree.PartTwo.Sec4.glAut_eq_frobGL]
   exact frobGL_mem_glPi hK σ hg
 
 theorem glAut_mem_slPi (hK : PiField false p f K) (σ : K ≃+* K) {g : GL (Fin 3) K}
     (hg : g ∈ slPi false 3 (p ^ f) K) : glAut σ g ∈ slPi false 3 (p ^ f) K := by
-  rw [glAut_eq_frobGL]
+  rw [RankThree.PartTwo.Sec4.glAut_eq_frobGL]
   exact frobGL_mem_slPi hK σ hg
-
-theorem glAut_scalar (σ : K ≃+* K) (c : Kˣ) :
-    glAut σ (GeneralLinearGroup.scalar (Fin 3) c) =
-      GeneralLinearGroup.scalar (Fin 3) (Units.map (σ : K →* K) c) := by
-  rw [glAut_eq_frobGL, frobGL_scalar]
 
 theorem exists_pow_eq (hK : PiField false p f K) {α : MulAut ↥(slPi false 3 (p ^ f) K)}
     {A : GL (Fin 3) K} (hA : A ∈ glPi false 3 (p ^ f) K) {σ : K ≃+* K}
@@ -138,7 +117,7 @@ theorem map_eq_cube_mul {y A : GL (Fin 3) K} {σ : K ≃+* K} {μ ℓ : Kˣ}
     Units.ext (by rw [Units.val_pow_eq_pow_val, hℓ, coe_scalar_eq_smul])
   have h3 : (A * glAut σ y * A⁻¹) ^ 3 = (GeneralLinearGroup.scalar (Fin 3) μ * y) ^ 3 := by
     rw [hμ]
-  rw [conj_pow, ← map_pow, hy3, glAut_scalar,
+  rw [conj_pow, ← map_pow, hy3, RankThree.PartTwo.Sec14.Item148Rank.glAut_scalar148,
     (commute_scalar (Units.map (σ : K →* K) ℓ) A).eq, mul_assoc, mul_inv_cancel, mul_one,
     (commute_scalar μ y).symm.mul_pow, hy3, ← map_pow, ← map_mul] at h3
   have h4 := congrArg Units.val (scalar_injective_three h3)

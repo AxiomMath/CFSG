@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Balance.BootstrapFrameFactsRankFour
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -64,7 +65,7 @@ theorem exists_conj_commute_of_nadj {z t u : G} {J L : Subgroup G} (hJL : NAdj z
     ∃ n ∈ oddCoreIn (Subgroup.centralizer ({z} : Set G)),
       t * (n * u * n⁻¹) = (n * u * n⁻¹) * t := by
   obtain ⟨n, hn, h⟩ := exists_conj_centralizes_of_commutator_mem
-    (A := Subgroup.zpowers t) (isPGroup_zpowers_of_mul_self_eq_one ht)
+    (A := Subgroup.zpowers t) (RankThree.GF2n.Stroth80.isPGroup_two_zpowers_of_sq ht)
     ((Subgroup.zpowers_le.mpr htJ).trans hJC) hu (hLC huL)
     (fun x hx => hJL x ((Subgroup.zpowers_le.mpr htJ) hx) u huL)
   exact ⟨n, hn, h t (Subgroup.mem_zpowers t)⟩
@@ -192,9 +193,9 @@ theorem normalClosureIn_conjSub (g : G) (H L : Subgroup G) :
     have e : h' = g * (g⁻¹ * h' * g) * g⁻¹ := by group
     show (L.map (MulAut.conj g).toMonoidHom).map (MulAut.conj h').toMonoidHom ≤
       (normalClosureIn H L).map (MulAut.conj g).toMonoidHom
-    rw [map_map_conj]
+    rw [Subgroup.map_conj_map_conj]
     have : h' * g = g * (g⁻¹ * h' * g) := by group
-    rw [this, ← map_map_conj]
+    rw [this, ← Subgroup.map_conj_map_conj]
     exact Subgroup.map_mono (le_iSup₂_of_le (g⁻¹ * h' * g) hh le_rfl)
   · show (normalClosureIn H L).map (MulAut.conj g).toMonoidHom ≤ _
     unfold normalClosureIn
@@ -206,7 +207,7 @@ theorem normalClosureIn_conjSub (g : G) (H L : Subgroup G) :
     refine le_iSup₂_of_le (g * h * g⁻¹) hmem ?_
     show (L.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom ≤
       (L.map (MulAut.conj g).toMonoidHom).map (MulAut.conj (g * h * g⁻¹)).toMonoidHom
-    rw [map_map_conj, map_map_conj]
+    rw [Subgroup.map_conj_map_conj, Subgroup.map_conj_map_conj]
     have : g * h * g⁻¹ * g = g * h := by group
     rw [this]
 
@@ -313,24 +314,6 @@ theorem alphaCore_closure_pair_eq_of_conj (hB : RankThreeBalance B) {z t u x : G
     rw [hF₂, conjSub_inv_conjSub]
   rw [hconst, hback, alphaCore_conjSub, conjSub_eq_of_mem_normalizer hxn]
 
-omit [Finite G] in
-theorem mem_closure_pair_cases {x y g : G} (hx : x * x = 1) (hy : y * y = 1) (hxy : x * y = y * x)
-    (hg : g ∈ Subgroup.closure ({x, y} : Set G)) : g = 1 ∨ g = x ∨ g = y ∨ g = x * y := by
-  have c : y * x = x * y := hxy.symm
-  have s1' : ∀ b, x * (x * b) = b := fun b => by rw [← mul_assoc, hx, one_mul]
-  have c' : ∀ b, y * (x * b) = x * (y * b) := fun b => by rw [← mul_assoc, c, mul_assoc]
-  have i1 : x⁻¹ = x := inv_eq_of_mul_eq_one_right hx
-  have i2 : y⁻¹ = y := inv_eq_of_mul_eq_one_right hy
-  refine Subgroup.closure_induction
-    (p := fun g _ => g = 1 ∨ g = x ∨ g = y ∨ g = x * y) ?_ ?_ ?_ ?_ hg
-  · intro u hu
-    simp only [Set.mem_insert_iff, Set.mem_singleton_iff] at hu
-    rcases hu with hu | hu <;> subst hu <;> simp
-  · simp
-  · rintro a b - - (ha | ha | ha | ha) (hb | hb | hb | hb) <;> subst ha <;> subst hb <;>
-      simp [mul_assoc, hx, hy, s1', c, c']
-  · rintro a - (ha | ha | ha | ha) <;> subst ha <;> simp [i1, i2, c]
-
 theorem alphaCore_closure_pair_eq_of_conj_of_mem (hB : RankThreeBalance B) {z t u x : G}
     (hz : z ∈ B) (ht : t ∈ B) (hx : x ∈ oddCoreIn (Subgroup.centralizer ({z} : Set G)))
     (hz2 : z * z = 1) (ht2 : t * t = 1) (hzt : z * t = t * z) (hu1 : u ≠ 1) (huz : u ≠ z)
@@ -358,7 +341,7 @@ theorem alphaCore_closure_pair_eq_of_conj_of_mem (hB : RankThreeBalance B) {z t 
   have hz' : z ∈ Subgroup.closure ({z, t} : Set G) := Subgroup.subset_closure (by simp)
   have ht' : t ∈ Subgroup.closure ({z, t} : Set G) := Subgroup.subset_closure (by simp)
   have hF₂ : Subgroup.closure ({z, x * u * x⁻¹} : Set G) = Subgroup.closure ({z, t} : Set G) := by
-    rcases mem_closure_pair_cases hz2 ht2 hzt hu' with h | h | h | h
+    rcases fzfus_mem_four hz2 ht2 hzt hu' with h | h | h | h
     · exact absurd h hne1
     · exact absurd h hnez
     · rw [h]

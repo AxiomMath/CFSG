@@ -2,6 +2,7 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.RankThree.PartTwo.Sec13.Item13Res7ProofTools
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -105,22 +106,6 @@ theorem r1_perfect_of_sup_eq_top {X : Type*} [Group X] (O : Subgroup X) [O.Norma
       (QuotientGroup.quotientKerEquivOfSurjective φ hφ)
   exact Group.IsPerfect.ofSurjective (f := e.symm.toMonoidHom) e.symm.surjective
 
-theorem r1c_eq_one_or_eq_of_natCard_two {G : Type*} [Group G] (S : Subgroup G)
-    (hS : Nat.card S = 2) {a : G} (ha : a ∈ S) (ha1 : a ≠ 1) {g : G} (hg : g ∈ S) :
-    g = 1 ∨ g = a := by
-  obtain ⟨u, -, hu⟩ := (Nat.card_eq_two_iff' (1 : S)).mp hS
-  by_cases hg1 : g = 1
-  · exact Or.inl hg1
-  · right
-    have hA : (⟨a, ha⟩ : S) = u := hu ⟨a, ha⟩ (fun h => ha1 (congrArg Subtype.val h))
-    have hG : (⟨g, hg⟩ : S) = u := hu ⟨g, hg⟩ (fun h => hg1 (congrArg Subtype.val h))
-    exact congrArg Subtype.val (hG.trans hA.symm)
-
-theorem r1c_odd_subgroupOf {X : Type*} [Group X] (O Y : Subgroup X) (hO : Odd (Nat.card O)) :
-    Odd (Nat.card (O.subgroupOf Y)) :=
-  Odd.of_dvd_nat hO
-    (Subgroup.card_comap_dvd_of_injective O Y.subtype (Subgroup.subtype_injective Y))
-
 theorem r1_L_data {X : Type*} [Group X] [Finite X] (O θ : Subgroup X) [O.Normal] [θ.Normal]
     (hOodd : Odd (Nat.card O)) (hperf : Group.IsPerfect (X ⧸ O))
     (hcenter : Nat.card (Subgroup.center (X ⧸ O)) = 2)
@@ -155,7 +140,7 @@ theorem r1_L_data {X : Type*} [Group X] [Finite X] (O θ : Subgroup X) [O.Normal
   have hXY : ∀ x : X, ∃ o ∈ O, ∃ y ∈ Subgroup.centralizer ({z} : Set X), x = o * y :=
     fun x => r1_frattini O hOodd hz2 hzc x
   have hperfY := r1_perfect_of_sup_eq_top O (Subgroup.centralizer ({z} : Set X)) hXY hperf
-  have hoddY := r1c_odd_subgroupOf O (Subgroup.centralizer ({z} : Set X)) hOodd
+  have hoddY := odd_subgroupOf O (Subgroup.centralizer ({z} : Set X)) hOodd
   have hOθ : ∀ o ∈ O, o ∈ θ := by
     intro o ho
     rw [← hθ, Subgroup.mem_comap, QuotientGroup.mk'_apply, (QuotientGroup.eq_one_iff o).mpr ho]
@@ -180,7 +165,7 @@ theorem r1_L_data {X : Type*} [Group X] [Finite X] (O θ : Subgroup X) [O.Normal
     have hyc : ((y : X) : X ⧸ O) ∈ Subgroup.center (X ⧸ O) := by
       rw [← hθ] at hyθ
       exact Subgroup.mem_comap.mp hyθ
-    rcases r1c_eq_one_or_eq_of_natCard_two (Subgroup.center (X ⧸ O)) hcenter s.2 ha1 hyc with
+    rcases eq_one_or_eq_of_card_subgroup_two (Subgroup.center (X ⧸ O)) hcenter s.2 ha1 hyc with
       h | h
     ·
       have hyO : (y : X) ∈ O := (QuotientGroup.eq_one_iff _).mp h

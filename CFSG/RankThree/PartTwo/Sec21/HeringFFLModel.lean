@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec21.Hering214Lin2
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public section
 
@@ -14,19 +17,6 @@ variable {K : Type} [Field K] [Finite K]
 section Closure
 
 variable {G : Type} [Group G]
-
-private theorem pow_eq_pow_mod_three {a : G} (ha3 : a ^ 3 = 1) (i : ℕ) :
-    a ^ i = a ^ (i % 3) := by
-  conv_lhs => rw [← Nat.div_add_mod i 3]
-  rw [pow_add, pow_mul, ha3, one_pow, one_mul]
-
-private theorem pow_three_eq_one_of_mem_closure_pair {a b : G} (ha3 : a ^ 3 = 1)
-    (hb3 : b ^ 3 = 1) (hab : a * b = b * a) {x : G}
-    (hx : x ∈ Subgroup.closure ({a, b} : Set G)) : x ^ 3 = 1 := by
-  have hc : Commute a b := hab
-  obtain ⟨i, j, rfl⟩ := exists_pow_mul_pow_of_mem_closure ha3 hb3 hab hx
-  rw [Commute.mul_pow (hc.pow_pow i j), ← pow_mul, ← pow_mul, mul_comm i 3, mul_comm j 3,
-    pow_mul, pow_mul, ha3, hb3, one_pow, one_pow, one_mul]
 
 private theorem mul_comm_of_mem_closure_pair {a b : G} (ha3 : a ^ 3 = 1) (hb3 : b ^ 3 = 1)
     (hab : a * b = b * a) {x y : G} (hx : x ∈ Subgroup.closure ({a, b} : Set G))
@@ -50,7 +40,7 @@ private theorem closure_pair_eq_range {a b : G} (ha3 : a ^ 3 = 1) (hb3 : b ^ 3 =
     obtain ⟨i, j, rfl⟩ := exists_pow_mul_pow_of_mem_closure ha3 hb3 hab hx
     refine ⟨(⟨i % 3, Nat.mod_lt _ (by norm_num)⟩, ⟨j % 3, Nat.mod_lt _ (by norm_num)⟩), ?_⟩
     show a ^ (i % 3) * b ^ (j % 3) = a ^ i * b ^ j
-    rw [pow_eq_pow_mod_three ha3 i, pow_eq_pow_mod_three hb3 j]
+    rw [y_pow_eq ha3 i, y_pow_eq hb3 j]
   · rintro ⟨p, rfl⟩
     show a ^ (p.1 : ℕ) * b ^ (p.2 : ℕ) ∈ Subgroup.closure ({a, b} : Set G)
     exact Subgroup.mul_mem _
@@ -169,7 +159,7 @@ private theorem exists_e9_normalizing_four_group {P : Type} [Group P] (φ : G �
       rw [Subgroup.coe_mul, Subgroup.coe_mul, ← hpx, ← hqy, ← map_mul, ← map_mul,
         mul_comm_of_mem_closure_pair ha3 hb3 hab hp hq]
     · obtain ⟨p, hp, rfl⟩ := Subgroup.mem_map.mp hx
-      rw [← map_pow, pow_three_eq_one_of_mem_closure_pair ha3 hb3 hab hp, map_one]
+      rw [← map_pow, B_pow_three_gen ha3 hb3 hab hp, map_one]
   · rw [Subgroup.card_map_of_injective hφ]
     exact card_closure_pair_three ha3 hb3 hab hdist
   · intro hV
@@ -182,7 +172,7 @@ private theorem exists_e9_normalizing_four_group {P : Type} [Group P] (φ : G �
       obtain ⟨w, hw, hwy⟩ := Subgroup.mem_map.mp y.2
       apply Subtype.ext
       rw [Subgroup.coe_pow, Subgroup.coe_one, ← hwy, ← map_pow, sq,
-        mul_self_eq_one_of_mem_closure_pair hu₁ hu₂ hu hw, map_one]
+        rckp6_mul_self_mem_closure hu₁ hu₂ hu hw, map_one]
     exact fun y => ⟨1, by simpa using hsq y⟩
   · intro x hx
     obtain ⟨p, hp, rfl⟩ := Subgroup.mem_map.mp hx
@@ -214,7 +204,7 @@ theorem exists_e9_normalizing_two_projectiveSL (hK : Nat.card K = 2) {n : ℕ}
     (hn : n = 4 ∨ n = 5) :
     ∃ E V : Subgroup (projectiveSL n K), IsElemAbelian 3 E ∧ Nat.card E = 9 ∧ V ≠ ⊥ ∧
       IsPGroup 2 V ∧ E ≤ Subgroup.normalizer (V : Set (projectiveSL n K)) := by
-  have := charP_two_of_natCard_eq_two hK
+  have := charP_two_of_card_two hK
   rcases hn with rfl | rfl
   · exact exists_e9_normalizing_four_group (embedTwo K 4)
       (embedTwo_injective hK (by norm_num))

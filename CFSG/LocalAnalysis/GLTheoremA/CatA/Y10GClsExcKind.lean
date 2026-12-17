@@ -31,7 +31,7 @@ theorem innDiagKind_or_fieldKind_of_guard {S : Type} [Group S] {p : ℕ} {α : M
       CFSG.StandardType.Canonical.largeEvenRawDatum_mono ?_ (hP _ hraw)⟩
     rintro R _ I F ⟨⟨hs, hna, θ, -⟩, hodd⟩
     exact ⟨hs, hna, θ, rfl, hodd hs hna⟩
-  refine Y10GClsOrth.CLB.largeEvenMarking_or
+  refine K155X.l154_marking_or
     (CFSG.StandardType.Canonical.largeEvenMarking_mono ?_ h1)
   rintro lab R _ I F θ ⟨rfl, hodd⟩
   exact (Y10GClsOrth.CLB.induces_inn_or_field θ hα hodd).imp

@@ -74,14 +74,14 @@ theorem thetaMap_e7Word2_1_twice
           (thetaMap (ToralSign.wordElt .E7 e7Word2_1) 1 (e7Certificate.root d)) =
             e7Certificate.root d := by
     intro d hd hdd
-    obtain ⟨hd1, he1⟩ := applyWordIdx_spec e7Certificate_check e7Word2_1 hd
-    obtain ⟨-, he2⟩ := applyWordIdx_spec e7Certificate_check e7Word2_1 hd1
+    obtain ⟨hd1, he1⟩ := applyWordIdx_spec CertificateChecks.Batch113.e7Certificate_check e7Word2_1 hd
+    obtain ⟨-, he2⟩ := applyWordIdx_spec CertificateChecks.Batch113.e7Certificate_check e7Word2_1 hd1
     rw [thetaMap_one_apply, thetaMap_one_apply, ← he1, ← he2, hdd]
   rcases hm with rfl | rfl
-  · obtain ⟨d, hd, rfl⟩ := (mem_simpleUnion_iff_of_decompCheck e7Certificate_check e7_splus2
+  · obtain ⟨d, hd, rfl⟩ := (mem_simpleUnion_iff_of_decompCheck CertificateChecks.Batch113.e7Certificate_check e7_splus2
       e7_delta2 e7_decomp2).1 hβ
     exact key d (h2 d hd).1 (h2 d hd).2
-  · obtain ⟨d, hd, rfl⟩ := (mem_simpleUnion_iff_of_decompCheck e7Certificate_check e7_splus3
+  · obtain ⟨d, hd, rfl⟩ := (mem_simpleUnion_iff_of_decompCheck CertificateChecks.Batch113.e7Certificate_check e7_splus3
       e7_delta3 e7_decomp3).1 hβ
     exact key d (h3 d hd).1 (h3 d hd).2
 
@@ -89,9 +89,9 @@ theorem thetaMap_e7Word2_1_alpha3 :
     thetaMap (ToralSign.wordElt .E7 e7Word2_1) 1 (Pi.single (e7Node 2) 1) =
       Pi.single (e7Node 6) 1 := by
   obtain ⟨-, -, h⟩ := e7Word2_1_facts
-  obtain ⟨hl2, hr2⟩ := root_fin e7Certificate_check (e7Node 2)
-  obtain ⟨-, hr6⟩ := root_fin e7Certificate_check (e7Node 6)
-  obtain ⟨-, he⟩ := applyWordIdx_spec e7Certificate_check e7Word2_1 hl2
+  obtain ⟨hl2, hr2⟩ := root_fin CertificateChecks.Batch113.e7Certificate_check (e7Node 2)
+  obtain ⟨-, hr6⟩ := root_fin CertificateChecks.Batch113.e7Certificate_check (e7Node 6)
+  obtain ⟨-, he⟩ := applyWordIdx_spec CertificateChecks.Batch113.e7Certificate_check e7Word2_1 hl2
   rw [thetaMap_one_apply, ← hr2, ← he]
   change e7Certificate.root (applyWordIdx e7Certificate e7Word2_1 2) = _
   rw [h, ← hr6]

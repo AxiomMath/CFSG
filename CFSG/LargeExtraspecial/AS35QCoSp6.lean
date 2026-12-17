@@ -20,14 +20,6 @@ theorem exists_bigOrder_rep {k : ℕ} (hk : k = 2 ∨ k = 3) {ρ : Sp62} (hρ : 
     ∃ w : Sp62, ∀ j, 1 ≤ j → j ≤ 4 → (ρ * (w * ρ * w⁻¹)) ^ j ≠ 1 :=
   Certificates.certificate21205.2.1 k hk ρ hρ
 
-theorem false_of_small_rep {k : ℕ} (hk : k = 0 ∨ k = 1) {ρ : Sp62} (hρ : Rep (repc k) ρ)
-    {y : Sp62} (hy : y ∈ Subgroup.centralizer ({ρ} : Set Sp62)) (hy1 : y ≠ 1) (hyρ : y ≠ ρ)
-    (hsmall : ((fun h : Sp62 => h * y * h⁻¹) ''
-      (Subgroup.centralizer ({ρ} : Set Sp62) : Set Sp62)).ncard ≤ 6)
-    {h₀ : Sp62} (hh₀ : h₀ ∈ Subgroup.centralizer ({ρ} : Set Sp62))
-    (hconj : h₀ * y * h₀⁻¹ = ρ * y) : False :=
-  Certificates.certificate21205.2.2 k hk ρ hρ y hy hy1 hyρ hsmall h₀ hh₀ hconj
-
 theorem false_of_small_conj {τ : Sp62} (h2 : τ * τ = 1) (h1 : τ ≠ 1)
     (hprod : ∀ g : Sp62, orderOf (τ * (g * τ * g⁻¹)) ∈ ({1, 2, 3, 4} : Set ℕ))
     {y : Sp62} (hy : y ∈ Subgroup.centralizer ({τ} : Set Sp62)) (hy1 : y ≠ 1) (hyτ : y ≠ τ)
@@ -71,7 +63,7 @@ theorem false_of_small_conj {τ : Sp62} (h2 : τ * τ = 1) (h1 : τ ≠ 1)
         (Subgroup.centralizer ({ρ} : Set Sp62) : Set Sp62)).ncard ≤ 6 := by
       rw [himage, Set.ncard_image_of_injective _ (fun a b e => by simpa using e)]
       exact hsmall
-    refine false_of_small_rep hk01 hρ hy' (fun e => hy1 ?_) (fun e => hyτ ?_) hsmall' hh₀' ?_
+    refine Certificates.c21205_false_of_small_rep hk01 hρ hy' (fun e => hy1 ?_) (fun e => hyτ ?_) hsmall' hh₀' ?_
     · calc y = m * (m⁻¹ * y * m) * m⁻¹ := by group
         _ = 1 := by rw [e]; group
     · calc y = m * (m⁻¹ * y * m) * m⁻¹ := by group

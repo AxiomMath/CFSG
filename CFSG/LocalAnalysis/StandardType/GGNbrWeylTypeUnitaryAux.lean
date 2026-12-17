@@ -15,22 +15,6 @@ namespace CFSG.StandardType
 open CFSG CFSG.Assembly TableB Matrix CFSG.ClassicalGroups.UnitaryFlag
   CFSG.LocalAnalysis.ComponentInitial CFSG.StandardType.LineU CFSG.StandardType.UnitTB
 
-private theorem ggWTU1_permCongr_swap {α β : Type*} [DecidableEq α] [DecidableEq β]
-    (e : α ≃ β) (a b : α) :
-    Equiv.permCongrHom e (Equiv.swap a b) = Equiv.swap (e a) (e b) := by
-  ext x
-  rw [Equiv.permCongrHom_coe, Equiv.permCongr_apply]
-  by_cases hxa : x = e a
-  · subst hxa
-    simp
-  · by_cases hxb : x = e b
-    · subst hxb
-      simp
-    · have ha : e.symm x ≠ a := fun h => hxa (by rw [← h, Equiv.apply_symm_apply])
-      have hb : e.symm x ≠ b := fun h => hxb (by rw [← h, Equiv.apply_symm_apply])
-      rw [Equiv.swap_apply_of_ne_of_ne ha hb, Equiv.swap_apply_of_ne_of_ne hxa hxb,
-        Equiv.apply_symm_apply]
-
 theorem ggWTU1_recipeUnitary_weylTypeW
     {d n p : ℕ} (hp : p.Prime)
     (hpq : p ∣ 2 ^ n + 1) (hn : 1 ≤ n) (hd : 3 ≤ d) (hdq : (d, 2 ^ n) ≠ (3, 2))
@@ -39,7 +23,7 @@ theorem ggWTU1_recipeUnitary_weylTypeW
       Q R I F ∧ ∃ r, GGTorusLift p r R ∧ GGTorusWeylTypeW p r R I := by
   obtain ⟨K, _, _, hK, hQ⟩ := hQ
   refine ⟨K, inferInstance, inferInstance, hK, hQ, ?_⟩
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   have := (TableBU.unitaryFieldData_of_card hK hn).charP
   exact ⟨0, TypeA.ggTorusLift_zero (two_dvd_card_statedProj_statedSU (by omega)),
     ggTorusWeylTypeW_of_permEltSC hp hp2 (TableBUE.center_proj_eq_bot hK hd hdq)
@@ -57,7 +41,7 @@ private theorem ggWTU1_ggTorusWeylTypeW_unitary_dvd
         (LargeEvenGUSet (Fin d) K (2 ^ n))) := by
   intro L' _ _ ψ A hA
   obtain ⟨hψ, hker, hperf, hAab, hAI, hr, h3, hsc⟩ := hA
-  have hp2 : p ≠ 2 := TableBU.ne_two_of_dvd_two_pow_add_one hn hpq
+  have hp2 : p ≠ 2 := ne_two_of_dvd_two_pow_add_one hn hpq
   have hrank : ggUnitaryTorusRank p d = d - 3 := by simp [ggUnitaryTorusRank, hpd]
   rw [hrank] at hr
   have hcard : p ^ (d / p + 2) ≤ Nat.card A := card_ge_of_dvd hp hp2 hd hpd hnd hr h3
@@ -153,7 +137,7 @@ private theorem ggWTU1_ggTorusWeylTypeW_unitary_dvd
       (fun k => TypeA.rootT_pow hζ.pow_eq_one i0 i1 k) (TypeA.prod_rootT hζ0 h01)
     have ha : MulAut.conj (φ D) ∈ A :=
       conj_mem_of_selfCent hsc hdiag hD (TypeA.rootT_pow hζ.pow_eq_one i0 i1)
-    have hact : ActsDiagU φ (MulAut.conj (φ D)) (TypeA.rootT ζ i0 i1) := actsDiagU_conj hD
+    have hact : ActsDiagU φ (MulAut.conj (φ D)) (TypeA.rootT ζ i0 i1) := LineU.actsDiagU_conj hD
     have hfixA : ggConjAut A (hN c) ⟨MulAut.conj (φ D), ha⟩ =
         ⟨MulAut.conj (φ D), ha⟩ := by
       have h := congrArg (fun f : MulAut ↥A => f ⟨MulAut.conj (φ D), ha⟩) hmem
@@ -205,7 +189,7 @@ private theorem ggWTU1_ggTorusWeylTypeW_unitary_dvd
   intro k
   have hpc : pc (Equiv.swap k.castSucc k.succ) =
       Equiv.swap (finCongr hc k.castSucc) (finCongr hc k.succ) :=
-    ggWTU1_permCongr_swap (finCongr hc) k.castSucc k.succ
+    permCongr_swap_eq (finCongr hc) k.castSucc k.succ
   have hfin : finCongr hc k.castSucc ≠ finCongr hc k.succ := fun h =>
     ne_of_lt (Fin.castSucc_lt_succ (i := k)) ((finCongr hc).injective h)
   have hsimple : ((f ((CoxeterMatrix.A (d - 1)).simple k) :

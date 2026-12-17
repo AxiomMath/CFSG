@@ -88,9 +88,6 @@ theorem a_ok : (TL.zip TS).all (c311A C311D.DS (tabRow DualD.LU C311D.RU)
     (MS : List Nat) : Bool :=
   (LU.zip (NB.zip MS)).all fun x => nbOKT T x.1 x.2.1 x.2.2
 
-private theorem getDnil_T (L : List (List Nat)) (i : Nat) : L.getD i [] = getT (treeOf L) i :=
-  (getT_treeOf L i).symm
-
 theorem nbsOK_eqT (TS : List (List Nat)) (LU : List Nat) (NB : List (List Nat)) (MS : List Nat) :
     nbsOK TS LU NB MS = nbsOKT (treeOf TS) LU NB MS := by
   simp only [nbsOK, nbOK, orRows, nbsOKT, nbOKT, getDnil_T]

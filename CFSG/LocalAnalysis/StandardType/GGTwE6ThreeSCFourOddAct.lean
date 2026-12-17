@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGTwE6ThreeSCFourOddGroup
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
 
 
 public section
@@ -44,7 +45,7 @@ theorem injective_of_quotient_action {L' : Type} [Group L'] (hL : commutator L' 
     Function.Injective Φ := by
   rw [injective_iff_map_eq_one]
   intro a ha
-  refine Subtype.ext (aut_eq_one_of_central hL hK (a : MulAut L') ?_)
+  refine Subtype.ext (mulAut_eq_one_of_central_quotient hL hK (a : MulAut L') ?_)
   intro l
   rw [← QuotientGroup.eq]
   have h1 : (((a : MulAut L') l : L') : L' ⧸ K₂) = (l : L' ⧸ K₂) := by

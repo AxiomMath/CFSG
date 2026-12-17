@@ -29,7 +29,7 @@ private theorem axis_of_bCoordinateBlock [Finite G] {p n : ℕ} {B Bs L : Subgro
   have hfix : ∀ φ ∈ ggAutomizer L Bs, φ xb = xb :=
     (hF.fixLineComp.fix_iff xb).mpr (Subgroup.mem_zpowers x)
   have h1 : ∀ u ∈ (ggAutomizer L Bs).map (MulAut.congr eta).toMonoidHom, u (eta xb) = eta xb :=
-    (forall_map_congr_fix_iff eta (ggAutomizer L Bs) xb).mpr hfix
+    (fixed_map_congr_iff eta (ggAutomizer L Bs) xb).mpr hfix
   rw [hLb] at h1
   exact (forall_bCoordinateBlock_fix_iff hF.prime hF.ne_two i0 (eta xb)).mp h1
 
@@ -43,7 +43,7 @@ private theorem axis_of_dCoordinateBlock [Finite G] {p n : ℕ} {B Bs L : Subgro
   have hfix : ∀ φ ∈ ggAutomizer L Bs, φ xb = xb :=
     (hF.fixLineComp.fix_iff xb).mpr (Subgroup.mem_zpowers x)
   have h1 : ∀ u ∈ (ggAutomizer L Bs).map (MulAut.congr eta).toMonoidHom, u (eta xb) = eta xb :=
-    (forall_map_congr_fix_iff eta (ggAutomizer L Bs) xb).mpr hfix
+    (fixed_map_congr_iff eta (ggAutomizer L Bs) xb).mpr hfix
   have hn : 3 ≤ n := by
     have h5 := hF.five_le
     omega
@@ -56,7 +56,7 @@ private theorem nonempty_of_map_eq_bCoordinateBlock {p n : ℕ} {B Bs L : Subgro
     (hF : GGBProperFrame p n B Bs L x 𝒦 Nb eta) {i0 : Fin n}
     (hLb : (ggAutomizer L Bs).map (MulAut.congr eta).toMonoidHom = bCoordinateBlock n p i0) :
     𝒦.Nonempty := by
-  rw [Finset.nonempty_iff_ne_empty]
+  rw [← Finset.ne_empty_iff_nonempty]
   intro h𝒦
   have hjoin : (ggAutomizer L Bs).map (MulAut.congr eta).toMonoidHom = bSignedFull n p := by
     rw [← hF.join]

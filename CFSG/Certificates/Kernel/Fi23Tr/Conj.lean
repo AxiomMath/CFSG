@@ -21,11 +21,6 @@ variable {G X : Type*} [Group G] [MulAction G X] {S : Nat → X}
 @[expose] def Moves (S : Nat → X) (T : Table) (g : G) : Prop :=
   ∀ m < 137632, ap T m < 137632 ∧ S (ap T m) = g • S m
 
-theorem ap_compT_lt {n : Nat} (P Q : Table) {i : Nat} (hi : i < n) :
-    ap (compT n P Q) i = ap P (ap Q i) := by
-  unfold compT ap
-  rw [getElem!_pos _ _ (by simpa using hi), Array.getElem_ofFn]
-
 theorem moves_compT {P Q : Table} {g h : G} (hP : Moves S P g) (hQ : Moves S Q h) :
     Moves S (compT 137632 P Q) (g * h) := by
   intro m hm

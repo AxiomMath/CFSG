@@ -163,22 +163,6 @@ theorem uc22p22vh_contra3 (D : Data G) (Ch : Choice2011 G) (h1930 : H1930 D)
     ({ c.toCtx21 with B := c.B0, hB := c.hB0, hle := le_rfl } : Ctx21 D Ch) c.B0 hB0bot le_rfl
     (Subgroup.zpowers x) hXne ⟨q, hq, hXq⟩ hXnorm hXuniq)
 
-open scoped commutatorElement in
-private theorem uc22p22vh_commutator_le_centralizer {H : Type*} [Group H] (X : Subgroup H) [X.Normal]
-    [IsCyclic ↥X] : _root_.commutator H ≤ Subgroup.centralizer (X : Set H) := by
-  have hcomm : ∀ a b : MulAut ↥X, a * b = b * a := fun a b =>
-    (IsCyclic.mulAutMulEquiv ↥X).injective (by rw [map_mul, map_mul, mul_comm])
-  rw [_root_.commutator_def, Subgroup.commutator_le]
-  intro g₁ _ g₂ _
-  rw [Subgroup.mem_centralizer_iff]
-  intro x hx
-  have h1 : (MulAut.conjNormal ⁅g₁, g₂⁆ : MulAut ↥X) = 1 := by
-    rw [map_commutatorElement, commutatorElement_eq_one_iff_mul_comm]
-    exact hcomm _ _
-  have h2 := congrArg (fun φ : MulAut ↥X => ((φ ⟨x, hx⟩ : ↥X) : H)) h1
-  simp only [MulAut.conjNormal_apply, MulAut.one_apply] at h2
-  exact (mul_inv_eq_iff_eq_mul.1 h2).symm
-
 private theorem uc22p22vh_odd_card_cyclic {H : Type*} [Group H] [Finite H]
     (hO2 : CFSG.pCore 2 H = ⊥) (X : Subgroup H) [X.Normal] [IsCyclic ↥X] :
     Odd (Nat.card ↥X) := by
@@ -195,7 +179,7 @@ private theorem uc22p22vh_odd_card_cyclic {H : Type*} [Group H] [Finite H]
   have hNnorm : (Y.map X.subtype).Normal := by
     refine Subgroup.normalizer_eq_top_iff.1 (eq_top_iff.2 ?_)
     calc (⊤ : Subgroup H) = Subgroup.normalizer (X : Set H) := (Subgroup.normalizer_eq_top X).symm
-      _ ≤ _ := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic Y
+      _ ≤ _ := Holt.General.NoRelevant.normalizer_le_normalizer_map Y
   have hNp : IsPGroup 2 ↥(Y.map X.subtype) :=
     (IsPGroup.of_card (n := 1) (by rw [hYcard, pow_one]) : IsPGroup 2 ↥Y).map X.subtype
   have hle : Y.map X.subtype ≤ CFSG.pCore 2 H := CFSG.LieType.BorelTits.le_pCore 2 hNnorm hNp
@@ -210,7 +194,7 @@ private theorem uc22p22vh_normal_fitting (H : Type*) [Group H] :
   refine Subgroup.normalizer_eq_top_iff.1 (eq_top_iff.2 ?_)
   calc (⊤ : Subgroup H) = Subgroup.normalizer ((_root_.commutator H : Subgroup H) : Set H) :=
       (Subgroup.normalizer_eq_top (_root_.commutator H)).symm
-    _ ≤ _ := CFSG.LieType.BorelTits.normalizer_le_normalizer_map_of_characteristic
+    _ ≤ _ := Holt.General.NoRelevant.normalizer_le_normalizer_map
       (CFSG.fittingSubgroup ↥(_root_.commutator H))
 
 theorem uc22p22vh_centralized_of_cyclic (D : Data G) (Ch : Choice2011 G) (h1930 : H1930 D)
@@ -236,7 +220,7 @@ theorem uc22p22vh_centralized_of_cyclic (D : Data G) (Ch : Choice2011 G) (h1930 
     exact isCyclic_of_surjective f f.surjective
   have hXodd : Odd (Nat.card ↥X) := uc22p22vh_odd_card_cyclic hO2 X
   have hMc : _root_.commutator (MBar D.M c.V) ≤ Subgroup.centralizer (X : Set (MBar D.M c.V)) :=
-    uc22p22vh_commutator_le_centralizer X
+    commutator_le_centralizer_of_isCyclic X
   obtain ⟨hT2, hBab, hBodd, hBperm⟩ :=
     uc22p22vd_mbarImage_basic D.M c.V D.T c.B0 D.sylowM.le c.hBM
   have hodd0 : Odd (Nat.card c.B0) :=

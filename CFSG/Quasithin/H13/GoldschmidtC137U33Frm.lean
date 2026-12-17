@@ -26,18 +26,12 @@ theorem autI_le_normalizer {X L V : Subgroup G} (hV : IsElemAbelian 2 V)
     have := C124.autI_conj_mem hV hn y⁻¹ (Subgroup.inv_mem _ hy) _ hh
     simpa [mul_assoc] using this
 
-omit [Finite G] in
-theorem commV_autI_eq_top {L V : Subgroup G} (hV : IsElemAbelian 2 V)
-    (hLN : L ≤ normalizer (V : Set G)) (hVL : ⁅V, L⁆ = V) :
-    commV (autI hV L) = ⊤ :=
-  CFSG.Quasithin.C124.commV_autI_eq_top hV hLN hVL
-
 theorem g2Facts_of_entry33 (hcov : G2NaturalCover) (hnorm : G2DerivedNormalizerZorn)
     (hfacts : U33G2Facts) {X T V L R : Subgroup G} {hV : IsElemAbelian 2 V}
     (E : Entry33 X T V L R hV) (hVL : ⁅V, L⁆ = V) : G2Facts (autI hV X) (autI hV L) := by
   have hLX : L ≤ X := le_of_mem_cComp E.comp
   have hLN : L ≤ normalizer (V : Set G) := hLX.trans E.red.2.1
-  have hcomm := commV_autI_eq_top hV hLN hVL
+  have hcomm := A6.A6L74.commV_autI_eq_top_of_commutator hV hLN hVL
   have hpair := E.case1i.2.1
   rw [hcomm, inf_top_eq] at hpair
   have hnat := g2NaturalDerived_of_modulePair E.card hpair

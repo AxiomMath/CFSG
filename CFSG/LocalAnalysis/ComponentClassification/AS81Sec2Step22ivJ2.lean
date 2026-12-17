@@ -4,16 +4,19 @@ public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step22ivM12
 public import CFSG.RankThree.PartOne.KS.J2FiveStructure
 public import CFSG.RankThree.PartOne.K1214.Basic
 public import CFSG.GroupTheory.ABGLocalTools.CoreLemmas
-public import Certificates.Certificate15083
+import CFSG.Mathlib.Algebra.Group.End
+import Certificates.Kernel.LocalComp.J2Norm
+import Certificates.Kernel.Misc.Perm.J5D2
+import Certificates.Kernel.Misc.Perm.J5D5
+public import CFSG.LocalAnalysis.ComponentClassification.AS81Sec2Step22ivJ2Inputs
+import CFSG.Shared.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
 namespace CFSG.ComponentClassification.AS81.Sec2
 
 open Subgroup CFSG.Open CFSG.ABGLocalTools
-
-theorem j2Norm_check : j2NormCheck = true :=
-  Certificates.certificate15083
 
 @[expose] def fiveTau (v : Fin 5 × Fin 5) : Fin 5 × Fin 5 := (-v.2, v.1 - v.2)
 
@@ -77,10 +80,6 @@ variable {M : Type} [Group M]
 
 theorem mem_autFix {σ : MulAut M} {w : M} : w ∈ autFix σ ↔ σ w = w := Iff.rfl
 
-theorem autPow_apply_of_fixed {σ : MulAut M} {w : M} (h : σ w = w) : ∀ n : ℕ, (σ ^ n) w = w
-  | 0 => rfl
-  | n + 1 => by rw [pow_succ, MulAut.mul_apply, h, autPow_apply_of_fixed h n]
-
 theorem autFix_pow {σ : MulAut M} (h5 : σ ^ 5 = 1) {k : ℕ} (hk : k % 5 ≠ 0) :
     autFix (σ ^ k) = autFix σ := by
   ext w
@@ -97,9 +96,9 @@ theorem autFix_pow {σ : MulAut M} (h5 : σ ^ 5 = 1) {k : ℕ} (hk : k % 5 ≠ 0
     have e : σ = (σ ^ k) ^ m := by
       rw [← pow_mul, pow_eq_pow_mod (k * m) h5, hm, pow_one]
     rw [e]
-    exact autPow_apply_of_fixed h m
+    exact HardMathSupport.Dickson.Sec6.I923.mulAut_pow_apply_of_fixed h m
   · intro h
-    exact autPow_apply_of_fixed h k
+    exact HardMathSupport.Dickson.Sec6.I923.mulAut_pow_apply_of_fixed h k
 
 theorem card_autFix_conj (γ σ : MulAut M) :
     Nat.card (autFix (γ * σ * γ⁻¹)) = Nat.card (autFix σ) := by
@@ -319,8 +318,8 @@ theorem false_of_five_three_quot {a b c : normOddQuot W} (ha5 : a ^ 5 = 1) (ha1 
   have hoa : orderOf a = 5 := orderOf_eq_prime ha5 ha1
   have hob : orderOf b = 5 := orderOf_eq_prime hb5 hb1
   set F := zpowers a ⊔ zpowers b with hFdef
-  have haF : a ∈ F := mem_sup_left (mem_zpowers a)
-  have hbF : b ∈ F := mem_sup_right (mem_zpowers b)
+  have haF : a ∈ F := Subgroup.mem_sup_left (mem_zpowers a)
+  have hbF : b ∈ F := Subgroup.mem_sup_right (mem_zpowers b)
   have hFa : F ≤ centralizer ({a} : Set (normOddQuot W)) :=
     sup_le (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr rfl))
       (zpowers_le.mpr (mem_centralizer_singleton_iff.mpr hab.symm))
@@ -344,7 +343,7 @@ theorem false_of_five_three_quot {a b c : normOddQuot W} (ha5 : a ^ 5 = 1) (ha1 
     have hN : zpowers b ≤ normalizer (zpowers a : Set (normOddQuot W)) := by
       refine zpowers_le.mpr (mem_normalizer_iff.mpr fun x => ?_)
       have hcx : ∀ y ∈ zpowers a, b * y * b⁻¹ = y := fun y hy => by
-        have := mem_centralizer_singleton_iff.mp (hFb (mem_sup_left hy))
+        have := mem_centralizer_singleton_iff.mp (hFb (Subgroup.mem_sup_left hy))
         rw [← this, mul_inv_cancel_right]
       constructor
       · intro hx
@@ -358,7 +357,7 @@ theorem false_of_five_three_quot {a b c : normOddQuot W} (ha5 : a ^ 5 = 1) (ha1 
         have e : x = b⁻¹ * (b * x * b⁻¹) * b := by group
         rw [e, h2]
         exact hx
-    have h := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer hN
+    have h := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hN
     rw [hinf, Subgroup.card_bot, mul_one, Nat.card_zpowers, Nat.card_zpowers, hoa, hob] at h
     exact h
   have hindF : ∀ i j : ℕ, i < 5 → j < 5 → a ^ i * b ^ j = 1 → i = 0 ∧ j = 0 := by
@@ -530,7 +529,7 @@ open CFSG.RankThree.PartOne CFSG.RankThree.Native CFSG.Monster.B.Co2 CFSG.Monste
 theorem j2_five_three_model :
     ∃ a ∈ j2P, ∃ b ∈ j2P, ∃ c ∈ j2P, a ^ 5 = 1 ∧ a ≠ 1 ∧ a * b = b * a ∧
       b ∉ Subgroup.zpowers a ∧ c * a * c⁻¹ = b ∧ c * b * c⁻¹ = (a * b)⁻¹ := by
-  have hchk := j2Norm_check
+  have hchk := CertificateChecks.KernelLC.J2Norm.j2NormCheck_eq
   simp only [j2NormCheck, Bool.and_eq_true] at hchk
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨hv20, hv21⟩, hv22⟩, hv50⟩, hv51⟩, hvC⟩, hB⟩, hcomm⟩, hrel⟩ := hchk
   have r20 := rep_of_validA hv20
@@ -558,10 +557,10 @@ theorem j2_five_three_model :
       1 := eq_of_eqA (rep_compA (rep_compA (rep_compA rC rB) rCi) (rep_compA rx0 rB)) rep_idA hrel
   have hD2 : j2FiveD 2 ≤ j2P :=
     (j2FiveBad_structure (i := 2) (by norm_num) j2Five_cent_check_2
-      j2Five_bad_check_2).2.2.2.2.2.1
+      CertificateChecks.KernelMisc.J2F.bad2).2.2.2.2.2.1
   have hD5 : j2FiveD 5 ≤ j2P :=
     (j2FiveBad_structure (i := 5) (by norm_num) j2Five_cent_check_5
-      j2Five_bad_check_5).2.2.2.2.2.1
+      CertificateChecks.KernelMisc.J2F.bad5).2.2.2.2.2.1
   have hm2 : ∀ k < 3, permOfArr 315 (j2NormD2 k) ∈ j2P := fun k hk =>
     hD2 (Subgroup.subset_closure ⟨k, show k < (j2FiveDG 2).size by
       rw [show (j2FiveDG 2).size = 3 by rfl]; exact hk, rfl⟩)

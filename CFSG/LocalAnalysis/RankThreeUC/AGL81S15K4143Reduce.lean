@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81S15KFactsLie
 public import CFSG.GroupTheory.ABGLocalTools.Basic
 import CFSG.GroupTheory.ElemAbelianClosure
 import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanG28Generic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -15,7 +16,7 @@ theorem four_le_pRank_of_commute {X : Type} [Group X] [Finite X] {E : Subgroup X
     (hE : IsElemAbelian 3 E) (h27 : Nat.card E = 27) {c : X} (hc3 : c ^ 3 = 1) (hcE : c ∉ E)
     (hcomm : ∀ e ∈ E, e * c = c * e) : 4 ≤ CFSG.Open.pRank 3 (⊤ : Subgroup X) := by
   have hS : IsElemAbelian 3 (E ⊔ zpowers c) := by
-    refine hE.sup_of_commute (isElemAbelian_zpowers hc3) ?_
+    refine hE.sup_of_commute (Quasithin.isElemAbelian_zpowers_of_pow_eq_one hc3) ?_
     intro a ha b hb
     obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hb
     exact ((show Commute a c from hcomm a ha).zpow_right j).eq
@@ -32,23 +33,13 @@ theorem four_le_pRank_of_commute {X : Type} [Group X] [Finite X] {E : Subgroup X
     exact hcE (heq ▸ (le_sup_right : zpowers c ≤ E ⊔ zpowers c) (Subgroup.mem_zpowers c))
   exact hm4.trans (CFSG.SectionRank.le_pRank (by norm_num) le_top hS hm)
 
-theorem eq_one_of_mem_of_mem_centralizer {X : Type} [Group X] {L : Subgroup X}
-    (hZ : Subgroup.center ↥L = ⊥) {z : X} (hzL : z ∈ L)
-    (hzC : z ∈ Subgroup.centralizer (L : Set X)) : z = 1 := by
-  have h : (⟨z, hzL⟩ : ↥L) ∈ Subgroup.center ↥L := by
-    rw [Subgroup.mem_center_iff]
-    intro g
-    exact Subtype.ext (Subgroup.mem_centralizer_iff.1 hzC g g.2)
-  rw [hZ, Subgroup.mem_bot] at h
-  exact congrArg Subtype.val h
-
 theorem eq_one_of_mem_centralizer_of_pow_three {X : Type} [Group X] [Finite X] {L : Subgroup X}
     (hZ : Subgroup.center ↥L = ⊥) (h3L : 3 ≤ CFSG.Open.pRank 3 L)
     (h3X : CFSG.Open.pRank 3 (⊤ : Subgroup X) ≤ 3) {c : X}
     (hc : c ∈ Subgroup.centralizer (L : Set X)) (hc3 : c ^ 3 = 1) : c = 1 := by
   by_contra hc1
   obtain ⟨E, hEL, hE, h27⟩ := CFSG.AGLEmbedding.KFactProofs.G28.exists_elemAbelian_27 h3L
-  have hcE : c ∉ E := fun hcE => hc1 (eq_one_of_mem_of_mem_centralizer hZ (hEL hcE) hc)
+  have hcE : c ∉ E := fun hcE => hc1 (thc_eq_one hZ (hEL hcE) hc)
   have h4 := four_le_pRank_of_commute hE h27 hc3 hcE
     (fun e he => Subgroup.mem_centralizer_iff.1 hc e (hEL he))
   omega
@@ -75,7 +66,7 @@ theorem mem_of_mem_sup_centralizer {X : Type} [Group X] [Finite X] {L : Subgroup
     have h1 : c ^ 3 ^ k = (l ^ 3 ^ k)⁻¹ := eq_inv_of_mul_eq_one_right hpow
     rw [h1]
     exact inv_mem (pow_mem hl _)
-  have hc1 : c ^ 3 ^ k = 1 := eq_one_of_mem_of_mem_centralizer hZ hcL (pow_mem hc _)
+  have hc1 : c ^ 3 ^ k = 1 := thc_eq_one hZ hcL (pow_mem hc _)
   have hc1' : c = 1 := eq_one_of_mem_centralizer_of_pow_three_pow hZ h3L h3X hc hc1
   rw [hc1', mul_one]
   exact hl

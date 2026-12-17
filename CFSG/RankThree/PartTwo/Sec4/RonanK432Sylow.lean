@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowTools
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Wilson.ThetaSpor.ConjSylow
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -32,7 +33,7 @@ theorem not_weaklyClosed_of_sylow_witness {S : Type} [Group S] [Finite S] (n : �
       g * q * g⁻¹ ∉ Subgroup.zpowers q) {z : S} (hz : orderOf z = 3) :
     ¬ WeaklyClosed (Subgroup.zpowers z) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨h, hh⟩ := CFSG.AGLEmbeddingD2.Wilson.ThetaSpor.exists_conj_mem_of_orderOf_prime_sylow
+  obtain ⟨h, hh⟩ := exists_conj_mem_of_orderOf_prime
     3 n Q hQ hS hz
   have hqo : orderOf (h⁻¹ * z * h) = 3 := by
     rw [← hz]

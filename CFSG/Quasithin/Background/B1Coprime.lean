@@ -153,3 +153,74 @@ theorem axb [Finite V] (hV : ∀ v : V, v ^ 2 = 1) {Y B : Subgroup (MulAut V)}
 end B1
 
 end CFSG.Quasithin
+
+end
+
+namespace CFSG.Quasithin.EmptyFaithfulMultiple.L15412
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {W : Type*} [CommGroup W] [Finite W]
+
+public theorem fixV_inf_commSub_eq_bot (hW : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)}
+    (hY : Odd (Nat.card Y)) : fixV Y ⊓ commSub ⊤ Y = ⊥ := by
+  have h := (B1.coprime_decomp hW hY (M := ⊤) (fun _ _ _ _ => Subgroup.mem_top _)).2
+  rwa [top_inf_eq] at h
+
+end CFSG.Quasithin.EmptyFaithfulMultiple.L15412
+
+namespace CFSG.Quasithin.EmptyFaithfulMultiple.L15412
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {W : Type*} [CommGroup W] [Finite W]
+
+public theorem fixV_sup_commSub_eq_top (hW : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)}
+    (hY : Odd (Nat.card Y)) : fixV Y ⊔ commSub ⊤ Y = ⊤ := by
+  have h := (B1.coprime_decomp hW hY (M := ⊤) (fun _ _ _ _ => Subgroup.mem_top _)).1
+  rwa [top_inf_eq] at h
+
+end CFSG.Quasithin.EmptyFaithfulMultiple.L15412
+
+namespace CFSG.Quasithin
+variable {W : Type} [CommGroup W]
+
+end CFSG.Quasithin
+
+namespace CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5
+open CFSG.Quasithin
+open Subgroup
+variable {W : Type} [CommGroup W]
+
+public theorem mem_stabSub_fixV_of_mem_normalizer {S : Subgroup (MulAut W)} {r : MulAut W}
+    (hr : r ∈ normalizer (S : Set (MulAut W))) : r ∈ stabSub (fixV S) := by
+  have key : ∀ g ∈ normalizer (S : Set (MulAut W)), ∀ v ∈ fixV S, g v ∈ fixV S := by
+    intro g hg v hv
+    refine mem_fixV.2 fun s hs => ?_
+    have hs' : g⁻¹ * s * g⁻¹⁻¹ ∈ S :=
+      (Subgroup.mem_normalizer_iff.mp ((normalizer _).inv_mem hg) s).mp hs
+    rw [inv_inv] at hs'
+    have h1 := mem_fixV.1 hv _ hs'
+    calc s (g v) = g ((g⁻¹ * s * g) v) := by
+          rw [MulAut.mul_apply, MulAut.mul_apply, MulAut.apply_inv_self]
+      _ = g v := by rw [h1]
+  intro v
+  refine ⟨fun h => ?_, key r hr v⟩
+  have := key r⁻¹ ((normalizer _).inv_mem hr) _ h
+  rwa [MulAut.inv_apply_self] at this
+
+end CFSG.LocalAnalysis.UniquenessCase.PartTwo.Inputs1719.Thm14_5
+
+namespace CFSG.Quasithin.EmptyFaithfulMultiple.L15412
+open CFSG.Quasithin
+open scoped commutatorElement
+variable {W : Type*} [CommGroup W] [Finite W]
+
+public theorem commSub_commSub_eq (hW : ∀ w : W, w ^ 2 = 1) {Y : Subgroup (MulAut W)}
+    (hY : Odd (Nat.card Y)) : commSub (commSub ⊤ Y) Y = commSub ⊤ Y := by
+  have h := (B1.coprime_decomp hW hY (M := commSub ⊤ Y)
+    (fun y hy m hm => Asc81c.commSub_stable' hy hm)).1
+  have hbot : commSub (⊤ : Subgroup W) Y ⊓ fixV Y = ⊥ := by
+    rw [inf_comm]
+    exact fixV_inf_commSub_eq_bot hW hY
+  rwa [hbot, bot_sup_eq] at h
+
+end CFSG.Quasithin.EmptyFaithfulMultiple.L15412

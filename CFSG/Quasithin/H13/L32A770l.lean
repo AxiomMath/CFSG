@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Recognition.GoldschmidtStatement
 public import CFSG.Quasithin.H13.L32A770h
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -58,14 +59,6 @@ theorem exists_normal_of_edgeBound (hedge : GoldschmidtEdgeBoundSubgroups.{0})
         rw [show (n : G) = i * y * i⁻¹ from hny]
         group
 
-omit [Finite G] in
-theorem eq_one_or_eq_of_card_two {A : Subgroup G} (hA : Nat.card A = 2) {a : G} (ha : a ∈ A)
-    (ha1 : a ≠ 1) : ∀ x ∈ A, x = 1 ∨ x = a := by
-  obtain ⟨b, hb, -, hgen⟩ := exists_gen_of_card_two hA
-  have hab : a = b := (hgen a ha).resolve_left ha1
-  rw [hab]
-  exact hgen
-
 namespace Not1471
 
 variable {γ γ' : F8.Geom T L (hz T V)} {g k : ↥((L ⊔ T) ⊔ hz T V)}
@@ -87,8 +80,8 @@ theorem exists_q (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14_7_63)
     ∃ q ∈ pCoreOf 2 (hz T V), q * zα * q⁻¹ = z * zα := by
   have he := N.commutator_zα_eq h hMod h63 hF h1222 h1332 h1334 h13314 h68 h2
   have hZU := N.zα_le_U h hMod h63 hF h1222 h1332 h1334 h2
-  have hgen := eq_one_or_eq_of_card_two hF.card_V₁ hz0 hz1
-  have hgenα := eq_one_or_eq_of_card_two (card_zα (g := g) (k := k) hF) hzα hzα1
+  have hgen := card_two_cases hF.card_V₁ hz0 hz1
+  have hgenα := card_two_cases (card_zα (g := g) (k := k) hF) hzα hzα1
   by_contra hno
   push Not at hno
   have hfix : ∀ q ∈ pCoreOf 2 (hz T V), q * zα = zα * q := by
@@ -122,8 +115,8 @@ theorem exists_a (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14_7_63)
   have he := N.commutator_v1_eq h hMod h63 hF h1222 h1332 h1334 h13314 h68 h69 h2
   have hzW : z ∈ conjSub ((k : G) * g) (fsuU T V) :=
     N.F_le_Uα h hMod hF h2 (N.v1_le h hMod h63 hF h1222 h1332 h1334 h69 h2 hz0)
-  have hgen := eq_one_or_eq_of_card_two hF.card_V₁ hz0 hz1
-  have hgenα := eq_one_or_eq_of_card_two (card_zα (g := g) (k := k) hF) hzα hzα1
+  have hgen := card_two_cases hF.card_V₁ hz0 hz1
+  have hgenα := card_two_cases (card_zα (g := g) (k := k) hF) hzα hzα1
   by_contra hno
   push Not at hno
   have hfix : ∀ a ∈ conjSub ((k : G) * g) (pCoreOf 2 (hz T V)), a * z = z * a := by
@@ -160,8 +153,8 @@ theorem mem_E (h : Hyp147 G T L V) (hMod : StmtL32NModule) (h63 : Thm14_7_63)
     exact hF.conjClosure_Vp_le_pCoreOf.trans (pCoreOf_le 2 _)
   have hZN : conjSub ((k : G) * g) (fsuV1 T V) ≤ Subgroup.normalizer (fsuV1 T V : Set G) :=
     (hZU.trans hUH).trans hF.H_normalizes_V₁
-  have hgen := eq_one_or_eq_of_card_two hF.card_V₁ hz0 hz1
-  have hgenα := eq_one_or_eq_of_card_two (card_zα (g := g) (k := k) hF) hzα hzα1
+  have hgen := card_two_cases hF.card_V₁ hz0 hz1
+  have hgenα := card_two_cases (card_zα (g := g) (k := k) hF) hzα hzα1
   intro e he
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_right_le_normalizer_left _ _ hZN] at he
   obtain ⟨c, hc, d, hd, rfl⟩ := he

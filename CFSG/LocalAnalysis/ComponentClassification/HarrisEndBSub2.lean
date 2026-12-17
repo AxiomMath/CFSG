@@ -74,7 +74,7 @@ theorem exists_y [IsSimpleGroup X]
         w ^ (orderOf w / 2) * t ^ i * z ^ j * z ∧ y * z * y⁻¹ = z := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set β := w ^ (orderOf w / 2) * t ^ i * z ^ j with hβ
-  have htW : t ∈ W := hUW (hs.beta.lt.le (mem_sup_left (mem_sup_left (mem_zpowers t))))
+  have htW : t ∈ W := hUW (hs.beta.lt.le (Subgroup.mem_sup_left (Subgroup.mem_sup_left (mem_zpowers t))))
   have hDW : S ⊓ L ≤ W := (le_sup_right.trans le_sup_left).trans (hs.beta.lt.le.trans hUW)
   have hnot := hJ.not_isSylowOf_W hnab hFC hKC hI hKF hcent hW htW
   obtain ⟨y, hyN, hyW, hy2, hy2grp⟩ := exists_mem_normalizer_sq_mem hW.isPGroup hnot
@@ -82,7 +82,7 @@ theorem exists_y [IsSimpleGroup X]
     intro hyM
     have hle : W ⊔ zpowers y ≤ centralizer ({β} : Set X) := sup_le hW.le (zpowers_le.mpr hyM)
     have := hW.eq_of_le le_sup_left hle hy2grp
-    exact hyW (this ▸ mem_sup_right (mem_zpowers y))
+    exact hyW (this ▸ Subgroup.mem_sup_right (mem_zpowers y))
   obtain ⟨hβZ, hZle⟩ := Standing.Setup42.center_W hKC hs.setup hs.sylow_V hs.le_V hs.beta hW hUW
   have hβ2 : β ^ 2 = 1 := hs.setup.sq_eq_one_of_mem_X (beta_mem_X i j)
   have hz2 : z ^ 2 = 1 := by rw [← hs.setup.z_order]; exact pow_orderOf_eq_one z

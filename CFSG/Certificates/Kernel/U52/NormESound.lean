@@ -28,7 +28,7 @@ theorem Lists.memN (hw : n + 1 < 2 ^ w) {KL : List Nat} {H : Subgroup (Equiv.Per
 theorem Lists.mem {KL : List Nat} {H : Subgroup (Equiv.Perm (Fin n))} (hL : Lists n w KL H)
     {P : Nat} {z : Equiv.Perm (Fin n)} (hP : PRep n w P z) (h : U52N.memN P KL = true) : z ∈ H := by
   obtain ⟨k, hk, hkP⟩ := hL.2 P (memN_iff.1 h)
-  rw [PRep.unique' hP hkP]
+  rw [Suz27216.suzPrep_eq hP hkP]
   exact hk
 
 theorem khOK_sound (hn : n < 16777216) (hw : n + 1 < 2 ^ w) {KL nK : List Nat}
@@ -51,18 +51,18 @@ theorem khOK_sound (hn : n < 16777216) (hw : n + 1 < 2 ^ w) {KL nK : List Nat}
   have hc' : ∀ m < 18, PRep n w (KL.getD m 0) (c m) := fun m hm => hc m (hlen ▸ hm)
   refine ⟨hlen, ?_, fun m hm s hs => ?_, fun i hi => ?_, fun m hm => ?_⟩
   · obtain ⟨m, hm, he⟩ := hidx (memN_iff.1 hid)
-    exact ⟨m, hm, PRep.unique' (hc' m hm) (by rw [he]; exact prep_pidn hn hw)⟩
+    exact ⟨m, hm, Suz27216.suzPrep_eq (hc' m hm) (by rw [he]; exact prep_pidn hn hw)⟩
   · have hg : KL.getD ([1, 3, 9].getD s 0) 0 ∈ khG KL := by
       interval_cases s <;> simp [khG]
     obtain ⟨m', hm', he⟩ := hidx (memN_iff.1 (hcl _ (hmem m hm) _ hg))
     have hs' : [1, 3, 9].getD s 0 < 18 := by interval_cases s <;> decide
-    refine ⟨m', hm', PRep.unique' (prep_pcomp (by omega) (hc' m hm) (hc' _ hs')) ?_⟩
+    refine ⟨m', hm', Suz27216.suzPrep_eq (prep_pcomp (by omega) (hc' m hm) (hc' _ hs')) ?_⟩
     rw [← he]
     exact hc' m' hm'
   · have h1 := CFSG.KS.allN_spec hpre i hi
     simp only [Bool.and_eq_true, Nat.beq_eq] at h1
-    refine ⟨PRep.unique' (hc' i (by omega)) (by rw [h1.1]; exact hκ i hi), ?_⟩
-    refine PRep.unique' (hc' (i + 9) (by omega)) ?_
+    refine ⟨Suz27216.suzPrep_eq (hc' i (by omega)) (by rw [h1.1]; exact hκ i hi), ?_⟩
+    refine Suz27216.suzPrep_eq (hc' (i + 9) (by omega)) ?_
     rw [h1.2]
     exact prep_pcomp (by omega) (hc' 9 (by norm_num)) (hκ i hi)
   · exact hK.mem (prep_pcomp (by omega) (hc' m hm) (hc' m hm)) (hsq _ (hmem m hm))
@@ -133,7 +133,7 @@ theorem hatB_sound (hn : n < 16777216) (hw : n + 1 < 2 ^ w) {nK S0 : List Nat}
     have hxk := prep_pcomp h32 he hκP
     rw [h3] at hxk
     refine ⟨κ, hκ, ?_, fun h1 => ?_⟩
-    · rw [PRep.unique' hxk hprod]
+    · rw [Suz27216.suzPrep_eq hxk hprod]
       exact Subgroup.list_prod_mem _ fun y hy => by
         obtain ⟨c, hc, rfl⟩ := List.mem_map.1 hy
         exact hgS c hc

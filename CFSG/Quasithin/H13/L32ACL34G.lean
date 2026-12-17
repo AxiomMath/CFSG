@@ -1,6 +1,11 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch5Sec1L34ParFact2
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_3
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_14
 
 public section
 
@@ -13,53 +18,16 @@ namespace L34G
 
 variable {k : Type} [Field k]
 
-theorem map_apply (σ : k ≃+* k) (g : SpecialLinearGroup (Fin 3) k) (i j : Fin 3) :
-    ((SpecialLinearGroup.map σ.toRingHom g : SpecialLinearGroup (Fin 3) k) :
-      Matrix (Fin 3) (Fin 3) k) i j = σ ((g : Matrix (Fin 3) (Fin 3) k) i j) := by
-  rw [SpecialLinearGroup.map_apply_coe, Matrix.map_apply]
-  rfl
-
-theorem map_mem_upperTriangular (σ : k ≃+* k) {g : SpecialLinearGroup (Fin 3) k}
-    (hg : g ∈ upperTriangular 3 k) :
-    SpecialLinearGroup.map σ.toRingHom g ∈ upperTriangular 3 k := fun i j hij => by
-  rw [map_apply, hg i j hij, map_zero]
-
 theorem map_mem_unitriangular (σ : k ≃+* k) {g : SpecialLinearGroup (Fin 3) k}
     (hg : g ∈ unitriangular 3 k) :
     SpecialLinearGroup.map σ.toRingHom g ∈ unitriangular 3 k :=
-  ⟨map_mem_upperTriangular σ hg.1, fun i => by rw [map_apply, hg.2 i, map_one]⟩
-
-theorem fieldAut_mem_projUpperTriangular (σ : k ≃+* k) {x : projectiveSL 3 k}
-    (hx : x ∈ projUpperTriangular 3 k) : fieldAut 3 k σ x ∈ projUpperTriangular 3 k := by
-  obtain ⟨g, hg, rfl⟩ := hx
-  rw [fieldAut_proj]
-  exact ⟨_, map_mem_upperTriangular σ hg, rfl⟩
-
-theorem fieldAut_mem_projUnitriangular (σ : k ≃+* k) {x : projectiveSL 3 k}
-    (hx : x ∈ projUnitriangular 3 k) : fieldAut 3 k σ x ∈ projUnitriangular 3 k := by
-  obtain ⟨g, hg, rfl⟩ := hx
-  rw [fieldAut_proj]
-  exact ⟨_, map_mem_unitriangular σ hg, rfl⟩
-
-theorem chiP_fieldAut {σ : k ≃+* k} (hσ : ∀ a, σ a = a ^ 2) (x : projUpperTriangular 3 k) :
-    KGL34P.chiP (⟨fieldAut 3 k σ x, fieldAut_mem_projUpperTriangular σ x.2⟩ :
-      projUpperTriangular 3 k) = KGL34P.chiP x ^ 2 := by
-  obtain ⟨g, rfl⟩ := KGL34P.projB_surjective x
-  have he : (⟨fieldAut 3 k σ (KGL34P.projB g), fieldAut_mem_projUpperTriangular σ
-      (KGL34P.projB g).2⟩ : projUpperTriangular 3 k) =
-      KGL34P.projB ⟨_, map_mem_upperTriangular σ g.2⟩ := by
-    apply Subtype.ext
-    exact fieldAut_proj σ _
-  rw [he, KGL34P.chiP_projB, KGL34P.chiP_projB]
-  apply Units.ext
-  rw [KGL34P.val_chiB, Units.val_pow_eq_pow_val, KGL34P.val_chiB, map_apply, map_apply, hσ, hσ]
-  ring
+  ⟨TorusComm.fieldAut_map_mem_upper σ hg.1, fun i => by rw [map_entry, hg.2 i, map_one]⟩
 
 theorem map_rad (σ : k ≃+* k) (b c : k) :
     SpecialLinearGroup.map σ.toRingHom (KGL34P.rad b c) = KGL34P.rad (σ b) (σ c) := by
   apply Subtype.ext
   ext i j
-  rw [map_apply, KGL34P.coe_rad, KGL34P.coe_rad]
+  rw [map_entry, KGL34P.coe_rad, KGL34P.coe_rad]
   fin_cases i <;> fin_cases j <;> simp
 
 theorem map_radP_fieldAut [Finite k] (σ : k ≃+* k) :
@@ -137,7 +105,7 @@ theorem map_radP_of_pow_three {β : MulAut (projectiveSL 3 k)} (hβ3 : β ^ 3 = 
 theorem exists_mem_projUpperTriangular_not_mem :
     ∃ b ∈ projUpperTriangular 3 k, b ∉ projUnitriangular 3 k := by
   obtain ⟨ω, hω0, hω1⟩ := LinearFieldFour.exists_ne_zero_ne_one hk
-  have hω3 : ω ^ 3 = 1 := KGL34P.pow_three_eq_one_of_ne_zero hk hω0
+  have hω3 : ω ^ 3 = 1 := pow_three_eq_one_of_card_four hk hω0
   have hT : KGL34P.torusDiag ω hω3 ∈ upperTriangular 3 k := by
     intro i j hij
     rw [KGL34P.coe_torusDiag]
@@ -186,7 +154,7 @@ theorem right_inverts {u v : KGL34P.OutL34 k} (hu3 : u ^ 3 = 1) (hu1 : u ≠ 1)
     rw [sq]
     nth_rewrite 1 [h1]
     exact inv_mul_cancel _
-  have h3 : u.left ^ 3 = 1 := LinearThreeFourOuter.units_pow_three hk u.left
+  have h3 : u.left ^ 3 = 1 := units_pow_three_of_card_four hk u.left
   refine SemidirectProduct.ext ?_ hr
   calc u.left = u.left ^ 3 * (u.left ^ 2)⁻¹ := by group
     _ = 1 := by rw [h2, h3, inv_one, one_mul]
@@ -237,7 +205,7 @@ theorem map_radP_ne {α β : MulAut (projectiveSL 3 k)} (hβ3 : β ^ 3 = 1)
   have hNU := normalizer_projUnitriangular (n := 3) (K := k) 2
   set f := fieldAut 3 k (frobeniusEquiv k 2) with hf
   have hfU : (projUnitriangular 3 k).map f.toMonoidHom = projUnitriangular 3 k :=
-    KGL34P.map_projUnitriangular_eq fun x hx => fieldAut_mem_projUnitriangular _ hx
+    KGL34P.map_projUnitriangular_eq fun x hx => A6.Aut20.fieldAut_mem20 _ hx
   have hΨf : Ψ f = ⟨1, (Multiplicative.ofAdd 1, Multiplicative.ofAdd 0)⟩ := by
     rw [hf, ← LinearThreeFourOuter.nf_one_zero, hΨ, map_one]
   set α₀ := KGL34P.alpha0Aut hk with hα₀
@@ -256,10 +224,10 @@ theorem map_radP_ne {α β : MulAut (projectiveSL 3 k)} (hβ3 : β ^ 3 = 1)
   have hua : Ψ β = SemidirectProduct.inl (Ψ β).left := SemidirectProduct.ext rfl hur
   have ha1 : (Ψ β).left ≠ 1 := fun h => hu1 (by rw [hua, h, map_one])
   have hord : orderOf (Ψ β).left = 3 :=
-    orderOf_eq_prime (LinearThreeFourOuter.units_pow_three hk _) ha1
+    orderOf_eq_prime (units_pow_three_of_card_four hk _) ha1
   obtain ⟨j, hj⟩ : ∃ j : ℕ, (Ψ β).left ^ j = (Ψ α).left := by
     have htop : Subgroup.zpowers (Ψ β).left = ⊤ := Subgroup.eq_top_of_card_eq _ (by
-      rw [Nat.card_zpowers, hord, LinearThreeFourOuter.card_units_eq_three hk])
+      rw [Nat.card_zpowers, hord, nat_card_units_of_card_four hk])
     have h1 : (Ψ α).left ∈ Subgroup.zpowers (Ψ β).left := htop ▸ Subgroup.mem_top _
     have h2 : (Ψ α).left ∈ (Submonoid.powers (Ψ β).left : Set kˣ) := by
       rw [powers_eq_zpowers]
@@ -290,7 +258,7 @@ theorem map_radP_ne {α β : MulAut (projectiveSL 3 k)} (hβ3 : β ^ 3 = 1)
       rw [← hNU, mem_normalizer_iff, hg]
       exact map_mul_eq hγU (map_inv_eq hfU)
     obtain ⟨b, hb, hbU⟩ := exists_mem_projUpperTriangular_not_mem hk
-    have hfb : f b ∈ projUpperTriangular 3 k := fieldAut_mem_projUpperTriangular _ hb
+    have hfb : f b ∈ projUpperTriangular 3 k := TorusComm.fieldAut_mem_projUpper _ hb
     have hmem : γ b * b⁻¹ ∈ projUpperTriangular 3 k := by
       rw [hγf, MulAut.mul_apply, MulAut.conj_apply]
       exact mul_mem (mul_mem (mul_mem hgB hfb) (inv_mem hgB)) (inv_mem hb)
@@ -303,7 +271,7 @@ theorem map_radP_ne {α β : MulAut (projectiveSL 3 k)} (hβ3 : β ^ 3 = 1)
     have hχ1 : KGL34P.chiP (⟨γ b * b⁻¹, hmem⟩ : projUpperTriangular 3 k) = 1 :=
       (KGL34P.chiP_eq_one_iff hk _).mpr (hγB b hb)
     have hχf : KGL34P.chiP (⟨f b, hfb⟩ : projUpperTriangular 3 k) =
-        KGL34P.chiP (⟨b, hb⟩ : projUpperTriangular 3 k) ^ 2 := chiP_fieldAut hσ ⟨b, hb⟩
+        KGL34P.chiP (⟨b, hb⟩ : projUpperTriangular 3 k) ^ 2 := TorusComm.chiP_fieldAut hσ ⟨b, hb⟩
     rw [hsub, map_mul, map_mul, map_mul, map_inv, map_inv, hχf] at hχ1
     have hχb : KGL34P.chiP (⟨b, hb⟩ : projUpperTriangular 3 k) = 1 := by
       rw [← hχ1, mul_comm (KGL34P.chiP _) (KGL34P.chiP _ ^ 2)]
@@ -345,8 +313,8 @@ theorem map_radP_ne {α β : MulAut (projectiveSL 3 k)} (hβ3 : β ^ 3 = 1)
       exact (Subgroup.map_id _).symm
     rw [hγR, map_conj_radP hk (inv_mem hgB)] at h1
     exact h1.symm
-  rcases LinearThreeFourOuter.zmod_two_cases (Multiplicative.toAdd x) with hx | hx <;>
-    rcases LinearThreeFourOuter.zmod_two_cases (Multiplicative.toAdd y) with hy | hy
+  rcases zmod2_cases (Multiplicative.toAdd x) with hx | hx <;>
+    rcases zmod2_cases (Multiplicative.toAdd y) with hy | hy
   · exact absurd (by rw [hx, hy]; rfl) hw
   · exact graph hx hy
   · exact (field hx hy).elim
@@ -387,7 +355,7 @@ theorem lieL34GraphMove_holds :
     rw [hcapp, ← map_inv, ← map_mul, hmemU]
     exact hγ x ((hmemB x).mp hb)
   have key := L34G.map_radP_ne hk (α := c α) (β := c β) (by rw [← map_pow, hβ3, map_one])
-    (by rw [← he, ← map_map_congr, hαS]) (by rw [← he, ← map_map_congr, hβS])
+    (by rw [← he, ← StandardType.RCKRP.irgOP_map_map_congr, hαS]) (by rw [← he, ← StandardType.RCKRP.irgOP_map_map_congr, hβS])
     (by rw [← map_inv, ← map_inv, ← map_mul, ← map_mul, hαβ]) (hB α hαB) (hB β hβB)
     (by
       rintro ⟨y, hy⟩
@@ -409,7 +377,7 @@ theorem lieL34GraphMove_holds :
   · exact isElemAbelian_map_mulEquiv e.symm
       ⟨⟨⟨fun x y => Subtype.ext (KGL34P.radP_comm x.2 y.2)⟩⟩, fun x hx => KGL34P.radP_sq hk hx⟩
   · rw [Subgroup.card_map_of_injective e.symm.injective, KGL34P.card_radP hk]
-  · have h1 := map_map_congr e α ((KGL34P.radP (k := k)).map e.symm.toMonoidHom)
+  · have h1 := StandardType.RCKRP.irgOP_map_map_congr e α ((KGL34P.radP (k := k)).map e.symm.toMonoidHom)
     rw [h, hRe] at h1
     exact h1.symm
 

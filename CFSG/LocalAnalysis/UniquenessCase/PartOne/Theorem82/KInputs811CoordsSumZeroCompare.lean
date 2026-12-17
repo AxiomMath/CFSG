@@ -2,6 +2,10 @@ module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.KInputs811CoordsSumZero
 import CFSG.LocalAnalysis.UniquenessCase.PartOne.Theorem82.K6L4Compare
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -52,7 +56,7 @@ private theorem centralizer_sign_eq {Y : Type} [Group Y]
       show (-1 : ZMod 3) * a i = -a i
       exact neg_one_mul _
     rw [hv, show c (Multiplicative.ofAdd a)⁻¹ = (c (Multiplicative.ofAdd a))⁻¹ from map_inv c _,
-      Coords.centralizer_singleton_inv_eq]
+      centralizer_inv_singleton]
 
 variable {Y : Type} [Group Y] [Finite Y] {A A₀ : Subgroup Y}
   {c c₀ : Multiplicative (Fin 4 → ZMod 3) →* Y}
@@ -63,7 +67,7 @@ theorem exists_conj_eq (h₀ : IsSumZeroCoords A c₀) (h : IsSumZeroCoords A c)
   obtain ⟨ε, τ, hε, hcv⟩ := compare_coords h h₀.1 h₀.2.1 h₀.2.2.1
   obtain ⟨n, hn⟩ := h₀.2.2.2 τ
   refine ⟨n, ?_, ε, hε, fun v => ?_⟩
-  · refine Coords.mem_normalizer_of_conj_mem fun a ha => ?_
+  · refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun a ha => ?_
     rw [← h₀.1] at ha ⊢
     obtain ⟨w, rfl⟩ := ha
     rw [hn w]

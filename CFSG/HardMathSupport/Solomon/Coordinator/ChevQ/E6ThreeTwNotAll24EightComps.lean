@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Ei
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24EightRoot
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24CentreMain
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.KS.ExactSU
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup_3
 
 public section
 
@@ -70,7 +72,7 @@ theorem exists_langSetup_conj_of_inndiag_twE6_iota {ℓ f : ℕ} (hℓ : ℓ.Pri
   have hup : u ^ p = 1 := by rw [hu, ← map_pow, hp1, map_one]
   have hu1 : u ≠ 1 := fun h' => hh1 (baseChangeGL_injective ι₁ (by rw [map_one]; exact h'))
   have hconj := exists_conj_torusGroup_of_pow_eq_one hp hmon hpℓ.symm
-    (isAlgebraic_zmod_algebraicClosure_of_finite K ℓ) huG hup
+    (OddE6AllInvolution.isAlgebraic_zmod_algebraicClosure K ℓ) huG hup
   obtain ⟨D, hΦ, hDq, hmem⟩ := exists_langDatum_of_toral_twisted TwistTag.E6 f hf hufix hconj
   set ι₀ : ↥(twistedE6RootGroup K σ) →* ModGL TwistTag.E6.tag L :=
     (baseChangeGL ι₁).comp (twistedE6RootGroup K σ).subtype with hι₀
@@ -209,7 +211,7 @@ noncomputable def mulEquivPSLOfSLCoverCharTwo {R : Type} [Group R] {K : Type} [F
     [CharP K 2] (g : SL(2, K) →* R) (hg : Function.Surjective g)
     (hgk : g.ker ≤ Subgroup.center SL(2, K)) :
     R ≃* Matrix.ProjectiveSpecialLinearGroup (Fin 2) K :=
-  have hZ := CFSG.Walter.sl2_center_eq_bot_of_charTwo (K := K)
+  have hZ := ShultStronglyClosedTI.linearCover_sl_center_eq_bot (K := K)
   have hinj : Function.Injective g :=
     (MonoidHom.ker_eq_bot_iff g).1 (le_bot_iff.1 (hZ ▸ hgk))
   ((MulEquiv.ofBijective g ⟨hinj, hg⟩).symm.trans QuotientGroup.quotientBot.symm).trans
@@ -238,7 +240,7 @@ theorem twE6EightComps : TwE6EightComps := by
   have hJ0 := hJ
   have : Fintype K := Fintype.ofFinite K
   obtain ⟨hp, e, he, hqe⟩ :=
-    prime_ringChar_and_eq_pow_of_card_sq K 8 hcube.card_field (by norm_num)
+    LieType.SeitzGeneration.ExcHighThree.exists_pow_ringChar_of_card_sq K 8 hcube.card_field (by norm_num)
   have hK2 : ringChar K = 2 := by
     have h1 : ringChar K ∣ 2 ^ 3 := ⟨ringChar K ^ (e - 1), by
       rw [show (2 : ℕ) ^ 3 = 8 by norm_num, hqe, ← pow_succ']
@@ -264,7 +266,7 @@ theorem twE6EightComps : TwE6EightComps := by
   have h22 : (kernelRoots (rootCharHom a)).ncard = 22 := by omega
   have hL3 : ((3 : ℕ) : AlgebraicClosure K) ≠ 0 :=
     natCast_ne_zero_algebraicClosure_of_ne hp Nat.prime_three hK' hpℓ
-  have hTame := langSetup_hTame_of_prime S Nat.prime_three hL3 (fun h => absurd h (by decide)) hT
+  have hTame := LieSemisimple.langSetup_tame_of_prime S Nat.prime_three hL3 (fun h => absurd h (by decide)) hT
     hap h1
   rw [← fixSubgroup_eq_fixedPoints] at hJ
   obtain ⟨i, hQS, hi⟩ := components_of_langSetup S Nat.prime_three ι hinjι hrange

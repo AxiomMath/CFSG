@@ -18,6 +18,7 @@ public import CFSG.FeitThompson.Foundations.SolvableHomImageSolvable
 public import CFSG.FeitThompson.Foundations.SubgroupOrderAndIndex
 public import CFSG.FeitThompson.Local.CoprimeSolvableFixedCosetLifting
 public import Mathlib
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Pointwise_2
 
 namespace CFSG.FeitThompson
 
@@ -32,22 +33,6 @@ universe u
 
 variable {G : Type u} [Group G] [Finite G] {M X L : Subgroup G} {g : G} {p : ℕ}
 
-theorem exists_isSylowProduct (Z : Subgroup G) (π : Set ℕ) :
-    ∃ Y : Subgroup G, IsSylowProduct Y Z π := by
-  classical
-  have hQ : ∀ q : ℕ, ∃ Q : Subgroup G, IsSylowSubgroupIn Q Z q := by
-    intro q
-    by_cases hq : q.Prime
-    · have := Fact.mk hq
-      obtain ⟨S⟩ : Nonempty (Sylow q ↥Z) := inferInstance
-      refine ⟨(S : Subgroup ↥Z).map Z.subtype, Subgroup.map_subtype_le _, ?_⟩
-      rw [Subgroup.card_map_of_injective Z.subtype_injective, S.card_eq_multiplicity]
-    · refine ⟨⊥, bot_le, ?_⟩
-      rw [Nat.factorization_eq_zero_of_not_prime _ hq]
-      simp
-  choose Q hQ using hQ
-  exact ⟨_, Q, fun q _ _ => hQ q, rfl⟩
-
 theorem isNilpotent_sigmaCore_and_hallCoreIn_eq_and_le
     (h₁ : _root_.CFSG.FeitThompson.Statements.FBG_nilpotent_sigma_core_fitting_structure.{u})
     (h₂ : _root_.CFSG.FeitThompson.Statements.FBG_nonnilpotent_sigma_core_hall_structure.{u})
@@ -55,7 +40,7 @@ theorem isNilpotent_sigmaCore_and_hallCoreIn_eq_and_le
     (h₅ : _root_.CFSG.FeitThompson.Statements.FTS_proper_subgroup_p_length_one.{u})
     (hG : IsFBGAmbient G) (hsetup : IsFittingOverlapSetup M X g) :
     Group.IsNilpotent ↥(sigmaCore M) ∧ hallCoreIn M = sigmaCore M ∧ X ≤ sigmaCore M := by
-  obtain ⟨Y, hY⟩ := exists_isSylowProduct (mixedFitting M) {q : ℕ | q.Prime ∧ q ∉ sigmaPrimes M}
+  obtain ⟨Y, hY⟩ := LocalTypeIAlternative.exists_isSylowProduct (mixedFitting M) {q : ℕ | q.Prime ∧ q ∉ sigmaPrimes M}
   obtain ⟨hnil, hHS, hXS, -⟩ :=
     _root_.CFSG.FeitThompson.Proofs.FBG_nonti_fitting_nilpotent_core_and_beta_exclusion h₁ h₂ h₃ h₅
       G hG M X g hsetup Y hY

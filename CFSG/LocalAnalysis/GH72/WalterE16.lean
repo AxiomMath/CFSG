@@ -4,6 +4,10 @@ public import CFSG.LocalAnalysis.GH72.Alignment
 public import CFSG.Walter.Bender1970
 public import CFSG.Adapters.GeneralizedFittingTop
 public import CFSG.GroupTheory.LocalCores.Components
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.FeitThompson.OddOrderTheorem_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -13,29 +17,9 @@ open Subgroup
 open scoped MatrixGroups
 open CFSG.ABGLocalTools (IsSylowOf isSylowOf_iff)
 open CFSG.GorensteinWalter (IsComponentOf componentLayerOf generalizedFittingSubgroupOf)
-open CFSG.CGT.Foote81L6 (mem_sup_iff_of_le_normalizer le_normalizer_of_comm)
-open CFSG.CGT.Foote81L6.TStruct (mem_normalizer_of_map_conj_eq map_conj_eq_self_of_mem_normalizer)
+open CFSG.CGT.Foote81L6.TStruct (mem_normalizer_of_map_conj_eq)
 
 variable {G : Type} [Group G] [Finite G]
-
-theorem isConj_of_mulEquiv_of_forall {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y)
-    (h : ∀ a b : Y, orderOf a = 2 → orderOf b = 2 → IsConj a b) {x y : X} (hx : orderOf x = 2)
-    (hy : orderOf y = 2) : IsConj x y := by
-  have h' := h (e x) (e y) ((MulEquiv.orderOf_eq e x).trans hx)
-    ((MulEquiv.orderOf_eq e y).trans hy)
-  simpa using e.symm.toMonoidHom.map_isConj h'
-
-theorem isConj_of_isTypeL2_or_isTypeJR {X : Type} [Group X] [Finite X]
-    (h : CFSG.Walter.IsTypeL2 X ∨ CFSG.Walter.IsTypeJR X) {x y : X} (hx : orderOf x = 2)
-    (hy : orderOf y = 2) : IsConj x y := by
-  rcases h with (⟨f, hf, he⟩ | ⟨p, f, hp, hpo, hf, -, -, he⟩) | hJR
-  · obtain ⟨e⟩ := he
-    exact isConj_of_mulEquiv_of_forall e
-      (fun a b ha hb => CFSG.Walter.psl2_even_isConj_of_orderOf_eq_two hf ha hb) hx hy
-  · obtain ⟨e⟩ := he
-    exact isConj_of_mulEquiv_of_forall e
-      (fun a b ha hb => CFSG.Walter.psl2_odd_isConj_of_orderOf_eq_two hpo hf ha hb) hx hy
-  · exact hJR.isConj_of_orderOf_eq_two hx hy
 
 omit [Finite G] in
 theorem isDih_of_isKleinFour {A : Subgroup G} (hA : IsKleinFour A) : IsDih A := by
@@ -120,7 +104,7 @@ theorem exists_inner_mem_inf {t : G} (ht : t ∈ T) :
     (zpowers_le).mpr (centralizer_le_normalizer _ hkc)
   have hsup := hsyl.eq_of_le le_sup_left (sup_le inf_le_right ((zpowers_le).mpr hkK))
     (hsyl.isPGroup.to_sup_of_normal_left' hkp hle)
-  have hkT : k ∈ T ⊓ K := hsup ▸ mem_sup_right (mem_zpowers k)
+  have hkT : k ∈ T ⊓ K := hsup ▸ Subgroup.mem_sup_right (mem_zpowers k)
   refine ⟨k, hkT, ?_⟩
   rw [mem_centralizer_iff]
   intro y hy
@@ -206,7 +190,7 @@ theorem exists_conj_component (hSC : CFSG.Walter.SimpleCaseHyp) {x y : G} (hx : 
   have htype : CFSG.Walter.IsTypeL2 K ∨ CFSG.Walter.IsTypeJR K :=
     hSC K hKs (CFSG.Walter.nonabelian_of_isComponentOf hK) (hY.subgroup K) fun H _ =>
       CFSG.Walter.isAStar_of_hasAbelianSylowTwo hSC ((hY.subgroup K).subgroup H)
-  obtain ⟨g, hg⟩ := isConj_iff.mp (isConj_of_isTypeL2_or_isTypeJR htype (x := (⟨x, hx⟩ : K))
+  obtain ⟨g, hg⟩ := isConj_iff.mp (Walter.isConj_of_isTypeL2_or_isTypeJR htype (x := (⟨x, hx⟩ : K))
     (y := ⟨y, hy⟩) ((Subgroup.orderOf_mk x hx).trans hx2) ((Subgroup.orderOf_mk y hy).trans hy2))
   exact ⟨g, g.2, congrArg Subtype.val hg⟩
 
@@ -318,8 +302,8 @@ theorem inf_eq_or_inf_eq_of_fusion {K : Subgroup G} (hsup : A ⊔ B = T) (hA : I
       (fun x hx y hy hx2 hxy => (hfus x hx y hy hx2 hxy).2) hgT hb)
       (hWK hBT fun x hx hx2 => (h x hx hx2).2)
     have hx₀T : x₀ ∈ A ⊔ B := hsup ▸ hx₀.1
-    obtain ⟨a, ha, b, hb, rfl⟩ := (mem_sup_iff_of_le_normalizer (le_normalizer_of_comm
-      fun x hx y hy => CFSG.CGT.Foote81L6.TStruct.comm_of_mul_self hT2 (hAT hx) (hBT hy))).1 hx₀T
+    obtain ⟨a, ha, b, hb, rfl⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' (le_normalizer_of_elementwise_commute
+      fun x hx y hy => comm_of_sq hT2 (hAT hx) (hBT hy))).1 hx₀T
     apply hgx₀
     calc g * (a * b) * g⁻¹ = (g * a * g⁻¹) * (g * b * g⁻¹) := by group
       _ = a * b := by rw [hA' a ha, hB' b hb]
@@ -338,7 +322,7 @@ theorem le_centralizer_of_inf_eq {K : Subgroup G} (hsup : A ⊔ B = T) (hinf : A
     exact inf_le_right
   have hDB : T ⊓ centralizer (K : Set G) ≤ B :=
     le_of_conj_of_le_centralizer hsup hinf
-      (fun x hx y hy => CFSG.CGT.Foote81L6.TStruct.comm_of_mul_self hT2 (hAT hx) (hBT hy)) hAK
+      (fun x hx y hy => comm_of_sq hT2 (hAT hx) (hBT hy)) hAK
       hconj (isDih_of_isKleinFour hA).exists_involution_ne inf_le_left (fun w hw => hT2 w hw.1)
       (le_bot_iff.mp (hZ ▸ le_inf inf_le_right (inf_le_left.trans inf_le_right)))
       (fun g hg w hw => mem_centralizer_iff.mp hw.2 g hg) hfusB
@@ -398,8 +382,8 @@ theorem normalizer_le_normalizer_component {K A : Subgroup G} (hK : IsComponentO
       (CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj g)
         ((CFSG.Walter.isComponent_iff_isComponentOf_top K).mpr hK))
   have hTK' : T ⊓ K.map (MulAut.conj g).toMonoidHom = A := by
-    rw [← map_conj_eq_self_of_mem_normalizer hg, ← Subgroup.map_inf_eq _ _ _
-      (MulAut.conj g).injective, hKA, map_conj_eq_self_of_mem_normalizer (hNA hg)]
+    rw [← LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 hg, ← Subgroup.map_inf_eq _ _ _
+      (MulAut.conj g).injective, hKA, LocalAnalysis.RankThreeTheoremC.TenThirteen.SolvNone.map_conj_eq_of_mem_normalizer_l28 (hNA hg)]
   exact mem_normalizer_of_map_conj_eq
     (component_eq_of_inf_eq hO hY hK hK' hA hKA hTK').symm
 
@@ -496,8 +480,8 @@ theorem exists_factor (hSC : CFSG.Walter.SimpleCaseHyp)
       exact le_normalizer
     · exact (commutator_eq_bot_iff_le_centralizer.mp he).trans (centralizer_le_normalizer _)
   · push Not at h
-    refine ⟨A, normal_of_le_normalizer hO hY hS (le_normalizer_of_comm fun x hx y hy =>
-      CFSG.CGT.Foote81L6.TStruct.comm_of_mul_self hT2 (hAT hx) hy) hNA fun E hE => ?_,
+    refine ⟨A, normal_of_le_normalizer hO hY hS (le_normalizer_of_elementwise_commute fun x hx y hy =>
+      comm_of_sq hT2 (hAT hx) hy) hNA fun E hE => ?_,
       inf_eq_right.mpr hAT, Or.inr rfl⟩
     have hEB : T ⊓ E = B := (hcomp E hE).resolve_left (h E hE)
     have hZ : E ⊓ centralizer (E : Set G) = ⊥ := by
@@ -531,7 +515,7 @@ theorem walterE16_of_simpleCase (hSC : CFSG.Walter.SimpleCaseHyp)
   have hO' : CFSG.pPrimeCore 2 G = ⊥ := by
     rw [CFSG.pPrimeCore_eq_piCore, ← CFSG.oddCore_eq_piCore]
     exact hO
-  obtain ⟨S, hS⟩ := exists_sylow_of_isSylowOf_top hT
+  obtain ⟨S, hS⟩ := LocalAnalysis.RankThreeUC.Section5.NotIsPrimePowTwoPowSubOne.exists_sylow_coe hT
   have hY : CFSG.Walter.HasAbelianSylowTwo G :=
     CFSG.Walter.hasAbelianSylowTwo_of_sylow S (hS ▸ hTE.1.1)
   have hT2 : ∀ x ∈ T, x * x = 1 := fun x hx => by

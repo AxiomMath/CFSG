@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S153E59O
 public import CFSG.Quasithin.EmptyFaithful.S153EDefs2
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -14,8 +15,6 @@ namespace S153E59
 section PiModule
 
 variable {G : Type} [Group G]
-
-theorem sl2_pow_six : ∀ B : SL(2, ZMod 2), B ^ 6 = 1 := by decide +kernel
 
 theorem sl2_pow_three_of_pow {B : SL(2, ZMod 2)} {k : ℕ} (h : B ^ 3 ^ k = 1) : B ^ 3 = 1 := by
   have h1 : orderOf B ∣ 3 ^ k := orderOf_dvd_of_pow_eq_one h

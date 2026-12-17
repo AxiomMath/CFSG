@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.Generic.S3.OnlyInvT2
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -31,11 +33,6 @@ end Cube
 section Models
 
 variable {L : Type} [Group L] [Finite L]
-
-theorem card_alternatingGroup_fin (n : ℕ) (hn : 2 ≤ n) :
-    Nat.card (alternatingGroup (Fin n)) = n.factorial / 2 := by
-  have : Nontrivial (Fin n) := Fin.nontrivial_iff_two_le.2 hn
-  rw [Nat.card_eq_fintype_card, card_alternatingGroup, Fintype.card_fin]
 
 omit [Finite L] in
 theorem exists_psl2_equiv {r φ : ℕ} (h : LieModel L .PSL 2 r φ) :
@@ -75,14 +72,14 @@ theorem l3Cover_not_inT2 (hLK : InCalK2 L)
   ·
     obtain ⟨e⟩ := e
     have h7 : Nat.card L = 2520 := by
-      rw [Nat.card_congr e.toEquiv, card_alternatingGroup_fin 7 (by norm_num)]
+      rw [Nat.card_congr e.toEquiv, Quasithin.Vol2.Ch10.SecA.card_alt 7 (by norm_num)]
       decide
     exact hc.false_of_card_dvd (by rw [h7]; norm_num)
   ·
     obtain ⟨-, hz, ⟨e⟩⟩ := hD
     have hL : Nat.card L = n.factorial := by
       rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (center L), hz,
-        Nat.card_congr e.toEquiv, card_alternatingGroup_fin n (by omega)]
+        Nat.card_congr e.toEquiv, Quasithin.Vol2.Ch10.SecA.card_alt n (by omega)]
       have : 2 ∣ n.factorial := Nat.dvd_factorial (by norm_num) (by omega)
       omega
     refine hc.false_of_card_dvd ?_
@@ -134,7 +131,7 @@ theorem l3Cover_not_inC2
         decide
       exact hc.false_of_card_dvd (by rw [hcL]; norm_num)
     · have hcL : Nat.card L = 7920 :=
-        (card_eq_of_isSporadic (s := .M11) CFSG.Sporadic.Mathieu.card_M11 hM11).trans (by norm_num)
+        (EvenSporadicStandard.Induction.Fi.card_of_isSporadic (s := .M11) CFSG.Sporadic.Mathieu.card_M11 hM11).trans (by norm_num)
       exact hc.false_of_card_dvd (by rw [hcL]; norm_num)
   · obtain ⟨-, hz2, hM⟩ := h2m
     have hcL : Nat.card L = 190080 := by

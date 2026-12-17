@@ -8,6 +8,8 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Quasithin.EmptyFaithful.T1515C4Mod
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -44,7 +46,7 @@ private theorem mem_pCoreOf_of_conjModO2_eq_one {G : Type} [Group G] {J : Subgro
     exact h'.symm
   have hzb : (QuotientGroup.mk z : ModO2 J) = 1 := by
     have h := hz
-    rw [CFSG.AGLEmbedding.center_eq_bot_of_isSimpleGroup_nonabelian hJnab] at h
+    rw [GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hJnab] at h
     simpa using h
   have hzmem : z ∈ CFSG.pCore 2 ↥J := (QuotientGroup.eq_one_iff z).mp hzb
   exact Subgroup.mem_map.mpr ⟨z, hzmem, rfl⟩

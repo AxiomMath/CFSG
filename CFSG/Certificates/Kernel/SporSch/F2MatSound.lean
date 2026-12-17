@@ -6,6 +6,8 @@ import CFSG.Certificates.Kernel.SporSch.F2PayRun
 public import CFSG.Certificates.Kernel.SporSch.Co1ActLemmas
 public import CFSG.Certificates.Kernel.Spor.PackFld
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Init.Prelude
 
 public section
 
@@ -13,17 +15,12 @@ namespace CFSG.KS.SporSch
 
 open CFSG.KS.Raw CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.Schreier.Co3.Native
 
-theorem payRun_eq (d : Nat) (cs : List Char) :
-    rowsOfPayload d (String.ofList cs) = unpack d d (payRun d cs 0 0 0) :=
-  F2P.payRun_rowsHS d cs
-
 
 section Proofs
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.Sporadic.SmallF2.Native
   CFSG.Sporadic.Schreier.Co3.Native
-open CFSG.KS.SporSch.M24.ActL (xs xs_cons xs_nil xs_congr xs_false testBit_vecMulN
-  testBit_ofBits)
+open CFSG.KS.SporSch.M24.ActL (xs xs_cons xs_nil xs_congr xs_false testBit_vecMulN)
 open CFSG.KS.Raw.Orb (foldN_eq)
 
 theorem bitN_eq (x k : Nat) : bitN x k = if x.testBit k then 1 else 0 := by
@@ -37,22 +34,6 @@ theorem bitN_eq (x k : Nat) : bitN x k = if x.testBit k then 1 else 0 := by
 theorem beq_bitN (x k : Nat) : Nat.beq (bitN x k) 1 = x.testBit k := by
   rw [bitN_eq]
   cases x.testBit k <;> rfl
-
-theorem ble_dec (a b : Nat) : Nat.ble a b = decide (a ≤ b) :=
-  Bool.eq_iff_iff.2 (by rw [Nat.ble_eq, decide_eq_true_iff])
-
-theorem blt_dec (a b : Nat) : Nat.blt a b = decide (a < b) :=
-  Bool.eq_iff_iff.2 (by rw [Nat.blt_eq, decide_eq_true_iff])
-
-theorem allLt_iff' {n : Nat} {p : Nat → Bool} :
-    CFSG.Monster.B.Co2.Native.allLt n p = true ↔ ∀ i < n, p i = true := by
-  unfold CFSG.Monster.B.Co2.Native.allLt
-  rw [Nat.all_eq_finRange_all, List.all_eq_true]
-  constructor
-  · intro h i hi
-    simpa using h ⟨i, hi⟩ (List.mem_finRange _)
-  · intro h ⟨i, hi⟩ _
-    simpa using h i hi
 
 theorem xorFold_testBit (c : Nat → Bool) (r : Nat → Nat) (i : Nat) : ∀ l : List Nat,
     (l.foldr (fun j acc => Bool.rec (motive := fun _ => Nat) acc (Nat.xor acc (r j)) (c j))
@@ -193,7 +174,7 @@ theorem powP_eq_proved (d M e : Nat) : powRows d (unpack d d M) e = unpack d d (
   | succ e ih =>
     have e1 : powP d M (e + 1) = mulP d (powP d M e) M := by
       change strictN (powP d M e) (fun a => mulP d a M) = mulP d (powP d M e) M
-      exact Orb.strictN_eq _ _
+      exact QMdlK.strictN_q _ _
     rw [powRows, ih, e1, mulP_eq_proved]
 
 theorem orCol_lt (d : Nat) (c : Nat → Bool) :
@@ -214,7 +195,7 @@ theorem transP_eq (d M : Nat) : transposeRows d (unpack d d M) = unpack d d (tra
     simp only [transposeRows, Array.getElem_ofFn]
     apply Nat.eq_of_testBit_eq
     intro k
-    rw [testBit_ofBits, foldN_eq, orFold_testBit]
+    rw [CFSG.Sporadic.SmallF2.ofBits_testBit, foldN_eq, orFold_testBit]
     simp only [List.mem_range]
     by_cases hk : k < d
     · simp only [hk, decide_true, Bool.true_and]
@@ -232,7 +213,7 @@ theorem triP_eq (t : Nat) : triRows t = unpack 22 22 (triP t) := by
     simp only [triRows, Array.getElem_ofFn]
     apply Nat.eq_of_testBit_eq
     intro k
-    rw [testBit_ofBits, foldN_eq, orFold_testBit]
+    rw [CFSG.Sporadic.SmallF2.ofBits_testBit, foldN_eq, orFold_testBit]
     simp only [List.mem_range]
     by_cases hk : k < 22
     · simp only [hk, decide_true, Bool.true_and, Orb.bAnd_eq, ble_dec, beq_bitN, pidx_eq]
@@ -241,9 +222,9 @@ theorem triP_eq (t : Nat) : triRows t = unpack 22 22 (triP t) := by
 theorem coefOK_of {C t : Nat} (h : coefOKK C t = true) : coefOK (unpack 22 22 C) t = true := by
   unfold coefOKK at h
   unfold coefOK
-  rw [allLt_iff']
+  rw [KC.CosetJ.ModelKS.allLt_iffM]
   intro i hi
-  rw [allLt_iff']
+  rw [KC.CosetJ.ModelKS.allLt_iffM]
   intro j hj
   have h1 := Orb.allN_iff.1 (Orb.allN_iff.1 h i hi) j hj
   rw [Orb.bIf_eq] at h1
@@ -255,7 +236,7 @@ theorem coefOK_of {C t : Nat} (h : coefOKK C t = true) : coefOK (unpack 22 22 C)
     unfold coefBit
     rw [unpack_get _ _ hi, unpack_get _ _ hj]
     unfold coefN at h2
-    rw [Orb.nIf_eq, pidx_eq] at h2
+    rw [KC.SlpM.chk_nIf, pidx_eq] at h2
     by_cases he : i = j
     · subst he
       rw [ite_eq_left (Nat.beq_refl i)] at h2
@@ -284,14 +265,14 @@ theorem pullK_sound_proved {A t t' : Nat} (h : pullK A t t' = true) :
 theorem offK_sound_proved {t t' : Nat} (h : offK t t' = true) : offDiagOK t t' = true := by
   unfold offK at h
   unfold offDiagOK
-  rw [allLt_iff']
+  rw [KC.CosetJ.ModelKS.allLt_iffM]
   intro i hi
-  rw [allLt_iff']
+  rw [KC.CosetJ.ModelKS.allLt_iffM]
   intro j hj
   have h1 := Orb.allN_iff.1 (Orb.allN_iff.1 h i hi) j hj
   rw [Orb.bIf_eq] at h1
   by_cases hij : i < j
-  · have hb : Nat.blt i j = true := by rw [blt_dec]; exact decide_eq_true hij
+  · have hb : Nat.blt i j = true := by rw [blt_eq_decide]; exact decide_eq_true hij
     rw [ite_eq_left hb] at h1
     have h2 := Nat.eq_of_beq_eq_true h1
     rw [bitN_eq, bitN_eq, pidx_eq] at h2
@@ -303,32 +284,10 @@ theorem diagK_eq_proved (t : Nat) : diagK t = diagVec t := by
   apply Nat.eq_of_testBit_eq
   intro k
   unfold diagK diagVec
-  rw [foldN_eq, orFold_testBit, testBit_ofBits]
+  rw [foldN_eq, orFold_testBit, CFSG.Sporadic.SmallF2.ofBits_testBit]
   simp only [List.mem_range, beq_bitN, pidx_eq]
 
 end Proofs
-
-theorem mulP_eq (d X Y : Nat) : mulRows d (unpack d d X) (unpack d d Y) = unpack d d (mulP d X Y) :=
-  mulP_eq_proved d X Y
-
-theorem idP_eq (d : Nat) : idRows d = unpack d d (idP d) :=
-  idP_eq_proved d
-
-theorem powP_eq (d M e : Nat) : powRows d (unpack d d M) e = unpack d d (powP d M e) :=
-  powP_eq_proved d M e
-
-theorem unpack_packR {d : Nat} {f : Nat → Nat} (h : ∀ i < d, f i < 2 ^ d) :
-    unpack d d (packR d f) = Array.ofFn (n := d) fun i => f i.val :=
-  unpack_packR_proved h
-
-theorem pullK_sound {A t t' : Nat} (h : pullK A t t' = true) : pullOK (unpack 22 22 A) t t' = true :=
-  pullK_sound_proved h
-
-theorem offK_sound {t t' : Nat} (h : offK t t' = true) : offDiagOK t t' = true :=
-  offK_sound_proved h
-
-theorem diagK_eq (t : Nat) : diagK t = diagVec t :=
-  diagK_eq_proved t
 
 end CFSG.KS.SporSch
 

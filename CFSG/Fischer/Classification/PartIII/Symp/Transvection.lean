@@ -4,6 +4,7 @@ public import CFSG.Fischer.Classification.Defs
 public import CFSG.Fischer.Uniq.MuSets
 public import CFSG.Fischer.Classification.Symplectic.Basic
 public import CFSG.Open.Defs
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -17,10 +18,6 @@ open CFSG.Blueprint.Fischer CFSG.Fischer Symplectic
 variable {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] (B : LinearMap.BilinForm (ZMod 2) V)
 
 section Tv
-
-theorem zmod2_add_self (a : ZMod 2) : a + a = 0 := by
-  revert a
-  decide
 
 @[expose] def tv (v x : V) : V := x + B x v • v
 
@@ -148,8 +145,8 @@ theorem ncard_eq_add_add_add [Finite V] (hss : B s s = 0) (hs's' : B s' s' = 0)
         Set.mem_ofPred_eq, Prod.mk.injEq] at hx ⊢
       obtain ⟨hR, h1, h2⟩ := hx
       refine ⟨by rwa [add_comm x, zmod_two_add_add_self], ?_, ?_⟩
-      · rw [map_add, LinearMap.add_apply, hts, h2, zmod2_add_self]
-      · rw [map_add, LinearMap.add_apply, hts', h1, zmod2_add_self]
+      · rw [map_add, LinearMap.add_apply, hts, h2, two_add_self]
+      · rw [map_add, LinearMap.add_apply, hts', h1, two_add_self]
     · intro w hw
       simp only [Finset.coe_filter, Finset.mem_filter, Finset.mem_univ, true_and,
         Set.mem_ofPred_eq, Prod.mk.injEq] at hw ⊢

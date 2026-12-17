@@ -4,16 +4,16 @@ import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoNFGroup
 import CFSG.LocalAnalysis.AGLEmbedding.CaseTwoReeAux
 import CFSG.LocalAnalysis.AGLEmbedding.OneSmallGEVNormalThreeInner
 public import CFSG.Assembly.Subnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.PGroup_2
 
 public section
 
 namespace CFSG.AGLEmbedding
 
 open CFSG.Open CFSG.Quasithin CFSG.QuasithinUnique
-
-theorem d1_isSubnormal_of_open_top {X : Type*} [Group X] {H : Subgroup X}
-    (h : CFSG.Open.IsSubnormal H ⊤) : H.IsSubnormal :=
-  CFSG.Open.IsSubnormal.top_iff.1 h
 
 theorem exists_pElt_of_pElt_mem_sup {X : Type*} [Group X] [Finite X] {p : ℕ} (hp : p.Prime)
     {L : Subgroup X} {u : X} (hu : u ∈ L ⊔ Subgroup.centralizer (L : Set X))
@@ -51,9 +51,9 @@ theorem card_mul_card_eq_of_sup {X : Type*} [Group X] [Finite X] {A E : Subgroup
   set Cn := Subgroup.centralizer (A : Set X) with hCn
   set I := A ⊓ (E ⊔ Cn) with hI
   have hENC : E ≤ Subgroup.normalizer (Cn : Set X) := fun x hx =>
-    mem_normalizer_centralizer (hEN hx)
+    mem_normalizer_centralizer_of_mem (hEN hx)
   have hANC : A ≤ Subgroup.normalizer (Cn : Set X) := fun x hx =>
-    mem_normalizer_centralizer (Subgroup.le_normalizer hx)
+    mem_normalizer_centralizer_of_mem (Subgroup.le_normalizer hx)
   have hsup : Cn ⊔ E = Cn ⊔ I := by
     refine le_antisymm (sup_le le_sup_left fun e he => ?_) (sup_le le_sup_left
       (inf_le_right.trans (sup_le le_sup_right le_sup_left)))
@@ -66,8 +66,8 @@ theorem card_mul_card_eq_of_sup {X : Type*} [Group X] [Finite X] {A E : Subgroup
       exact Subgroup.mul_mem _ (Subgroup.mem_sup_left he)
         (Subgroup.mem_sup_right (Subgroup.inv_mem _ hk))⟩
     exact Subgroup.mul_mem _ (Subgroup.mem_sup_right hlI) (Subgroup.mem_sup_left hk)
-  have hc1 := card_sup_mul_card_inf_eq_of_le_normalizer hENC
-  have hc2 := card_sup_mul_card_inf_eq_of_le_normalizer (inf_le_left.trans hANC :
+  have hc1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf hENC
+  have hc2 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (inf_le_left.trans hANC :
     I ≤ Subgroup.normalizer (Cn : Set X))
   rw [hsup] at hc1
   have hpos : 0 < Nat.card Cn := Nat.card_pos
@@ -97,7 +97,7 @@ theorem exists_dec_of_sylow {X : Type} [Group X] [Finite X] {A : Subgroup X}
   obtain ⟨l, hlA, hl3, hlc⟩ := exists_pElt_of_pElt_mem_sup Nat.prime_three (hSin y hy) ⟨k, hy3⟩
   refine ⟨l, ⟨?_, hlA⟩, hlc⟩
   obtain ⟨TK, hTK⟩ := CFSG.Walter.exists_sylow_map_eq_inf_of_isSubnormal S
-    (d1_isSubnormal_of_open_top hA)
+    (Background.Harris.CaseClassificationAndDescent.TwoComp.mathlibSubnormal_of_open_top hA)
   set T := (S : Subgroup X) ⊓ A with hT
   have hyT : y ∈ Subgroup.normalizer (T : Set X) := by
     rw [Subgroup.mem_normalizer_iff]

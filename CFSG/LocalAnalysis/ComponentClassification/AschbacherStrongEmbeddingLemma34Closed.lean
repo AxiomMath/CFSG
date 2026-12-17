@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingLemma34CaseTwoFinal
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -49,7 +50,7 @@ theorem exists_sylow_centralizer_conj {a : G} (g : G)
       rw [← Subgroup.card_map_of_injective K.subtype_injective, Subgroup.subgroupOf_map_subtype]
   have hcard : Nat.card ((rightConjugate (S : Subgroup G) g).subgroupOf C') =
       2 ^ (Nat.card C').factorization 2 := by
-    rw [hcard_sub, hC', ← rightConjugate_inf_eq, rightConjugate_card, rightConjugate_card,
+    rw [hcard_sub, hC', ← AschbacherTheorem3.rightConjugate_inf, rightConjugate_card, rightConjugate_card,
       ← hcard_sub, ← hP, Sylow.card_eq_multiplicity]
   exact ⟨Sylow.ofCard _ hcard, rfl⟩
 
@@ -134,7 +135,7 @@ theorem Hyp.mem_of_conj_mem_sylow (h : Hyp S A₁ A₂) (h12 : ¬ A₁ ≤ A₂)
     rcases ha with ha | ha
     · exact h.le_one ha
     · exact h.le_two ha
-  obtain ⟨n, hn⟩ := exists_pow_two_pow_eq_one S.isPGroup haS
+  obtain ⟨n, hn⟩ := Quasithin.St84.Setup.exists_pow_two_of_mem S.isPGroup haS
   have hdvd : orderOf a ∣ 2 ^ n := orderOf_dvd_of_pow_eq_one hn
   obtain ⟨m, -, hm⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp hdvd
   have hm1 : 1 ≤ m := by
@@ -180,7 +181,7 @@ theorem Hyp.fixesOnly_of_mem_union (h : Hyp S A₁ A₂) (h12 : ¬ A₁ ≤ A₂
     · exact h.le_one hb
     · exact h.le_two hb
   have hp : IsPGroup 2 (Subgroup.zpowers (g⁻¹ * b * g)) := by
-    obtain ⟨n, hn⟩ := exists_pow_two_pow_eq_one S.isPGroup hbS
+    obtain ⟨n, hn⟩ := Quasithin.St84.Setup.exists_pow_two_of_mem S.isPGroup hbS
     have hord : orderOf (g⁻¹ * b * g) = orderOf b := by
       rw [← MulAut.conj_inv_apply, MulEquiv.orderOf_eq]
     obtain ⟨k, -, hk⟩ := (Nat.dvd_prime_pow Nat.prime_two).mp (orderOf_dvd_of_pow_eq_one hn)

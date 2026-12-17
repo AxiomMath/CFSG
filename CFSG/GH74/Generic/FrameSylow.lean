@@ -1,6 +1,9 @@
 module
 
 public import CFSG.GH74.Generic.Frame
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement_4
 
 public section
 
@@ -150,7 +153,7 @@ theorem frame_sylow_centralizer_isSylow (hG : Gen4 G) {x : G} (hx : orderOf x = 
     have hle : St ⊔ Subgroup.zpowers c ≤ (T₁ : Subgroup G) :=
       sup_le hT₁ ((Subgroup.zpowers_le).2 hcT)
     have hQ2 : IsPGroup 2 ↥((St ⊔ Subgroup.zpowers c).subgroupOf H) :=
-      isPGroup_subgroupOf (T₁.isPGroup.to_le hle) H
+      ga_isPGroup_subgroupOf (T₁.isPGroup.to_le hle) H
     have hSQ : (S : Subgroup ↥H) ≤ (St ⊔ Subgroup.zpowers c).subgroupOf H := fun s hs =>
       Subgroup.mem_subgroupOf.2 (Subgroup.mem_sup_left (⟨s, hs, rfl⟩ : (s : G) ∈ St))
     have hQS := S.maximal_isPGroup.eq_of_ge hQ2 hSQ
@@ -176,7 +179,7 @@ theorem frame_sylow_centralizer_isSylow (hG : Gen4 G) {x : G} (hx : orderOf x = 
   have hcx := key (c : G) c.2 hcc
   have hcx' : (c : G) = x := by
     obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hcx
-    rcases zpow_eq_one_or_self hxx k with h | h
+    rcases zpow_eq_one_or_eq hxx k with h | h
     · exfalso
       apply hcne
       apply Subtype.ext
@@ -191,7 +194,7 @@ theorem frame_sylow_centralizer_isSylow (hG : Gen4 G) {x : G} (hx : orderOf x = 
       subst hh
       exact (hxc t ht).symm)
   have hQ2 : IsPGroup 2 ↥((T₁ : Subgroup G).subgroupOf H) :=
-    isPGroup_subgroupOf T₁.isPGroup H
+    ga_isPGroup_subgroupOf T₁.isPGroup H
   have hSQ : (S : Subgroup ↥H) ≤ (T₁ : Subgroup G).subgroupOf H := fun s hs =>
     Subgroup.mem_subgroupOf.2 (hT₁ (⟨s, hs, rfl⟩ : (s : G) ∈ St))
   have hQS := S.maximal_isPGroup.eq_of_ge hQ2 hSQ

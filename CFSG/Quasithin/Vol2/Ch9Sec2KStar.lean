@@ -5,6 +5,10 @@ public import CFSG.Quasithin.Vol2.Ch9Sec2Z
 public import CFSG.Quasithin.Vol2.Ch10SecQ3CWrL
 public import CFSG.Quasithin.Vol2.Ch10SecKHBC
 public import CFSG.LocalAnalysis.QuasithinUnique.PushingUp.C5Counting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Quasithin.Background.B2FactorizationBridge
 
 public section
 
@@ -39,19 +43,6 @@ theorem eq_of_dvd_of_le_succ {m n : ℕ} (hm : 2 ≤ m) (hn : 1 ≤ n) (hmn : n 
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem dvd_card_hall_of_dvd_star {H T X B : Subgroup G} (hXH : X ≤ H) (hT : IsSylowTwoOf T X)
-    (hB : Lin2.IsHallTwoPrimeOf B X) {r : ℕ} (hr : Odd r)
-    (hrX : r ∣ Nat.card (E2.star X H X)) : r ∣ Nat.card B := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have h1 := card_star_mul_card_inf (X := X) hXH
-  rw [card_eq_card_mul_card hT hB] at h1
-  obtain ⟨a, ha⟩ := IsPGroup.iff_card.mp hT.2.1
-  rw [ha] at h1
-  have h2 : r ∣ 2 ^ a * Nat.card B := by
-    rw [← h1]
-    exact hrX.mul_right _
-  exact (Nat.Coprime.pow_right a (Nat.coprime_two_right.mpr hr)).dvd_of_dvd_mul_left h2
-
 theorem le_of_isPGroup_of_le_normalizer {Y : Type*} [Group Y] [Finite Y] {K S P : Subgroup Y}
     (hS : IsSylowTwoOf S K) (hP : IsPGroup 2 P) (hPK : P ≤ K)
     (hPN : P ≤ Subgroup.normalizer (S : Set Y)) : P ≤ S := by
@@ -73,26 +64,6 @@ theorem le_of_isPGroup_of_le_normalizer {Y : Type*} [Group Y] [Finite Y] {K S P 
       exact dvd_mul_of_dvd_left (dvd_mul_left 2 _) _
   exact le_sup_left.trans (Subgroup.relIndex_eq_one.mp h4)
 
-theorem zpowers_le_normalizer_of_commute {Y : Type*} [Group Y] {a b : Y} (hab : a * b = b * a) :
-    Subgroup.zpowers a ≤ Subgroup.normalizer (Subgroup.zpowers b : Set Y) := by
-  have hc : Commute a b := hab
-  rw [Subgroup.zpowers_le]
-  refine Subgroup.centralizer_le_normalizer _ (Subgroup.mem_centralizer_iff.mpr fun h hh => ?_)
-  obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hh
-  exact (hc.zpow_right k).eq.symm
-
-theorem center_eq_bot_of_simple {Y : Type*} [Group Y] [IsSimpleGroup Y]
-    (hq : CFSG.IsQuasisimple Y) : Subgroup.center Y = ⊥ := by
-  obtain ⟨-, -, a, b, hab⟩ := hq
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Y) with h | h
-  · exact h
-  · exfalso
-    obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
-    obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
-    apply hab
-    have hb : b ∈ Subgroup.center Y := h ▸ Subgroup.mem_top b
-    rw [← QuotientGroup.mk_mul, ← QuotientGroup.mk_mul, Subgroup.mem_center_iff.mp hb a]
-
 theorem exists_comp
     (hE22 : E2.E22StatementC) (hF1 : FactBorelOddLarge) {H T X : Subgroup G}
     (hmin : MinParabolic H T X) (hSQ : SQTKGroup ↥H) (hns : ¬ Group.IsSolvable ↥H)
@@ -112,9 +83,9 @@ theorem exists_comp
   have hoddp : ∀ m : ℕ, 1 ≤ m → Odd (2 ^ m - 1) := fun m hm =>
     Nat.Even.sub_odd Nat.one_le_two_pow (Nat.even_pow.mpr ⟨even_two, by omega⟩) odd_one
   have hdvd : ∀ r : ℕ, Odd r → r ∣ Nat.card (E2.star X H X) → r ∣ 2 ^ n - 1 := fun r hr h =>
-    hBc ▸ dvd_card_hall_of_dvd_star hXH hTXs hB hr h
+    hBc ▸ Fin125.odd_dvd_card_hall hXH hTXs hB hr h
   have hMX : ∀ K : Subgroup G, E2.star X H (X ⊓ K) ≤ E2.star X H X := fun K =>
-    star_mono inf_le_left
+    E2.E22N.plumb_star_mono inf_le_left
   have hcart : ∀ (K : Subgroup G) (m : ℕ), 2 ≤ m →
       (E2.IsBenderOf m ↥(E2.star X H K) ∨ IsPSL 3 2 m ↥(E2.star X H K) ∨
         IsPSp4 2 m ↥(E2.star X H K)) →
@@ -157,7 +128,7 @@ theorem exists_comp
         rintro _ ⟨y, hy, rfl⟩
         apply hMX K
         rw [hBorEq]
-        exact ⟨y.2, coe_mem_normalizer hS.1 hy⟩
+        exact ⟨y.2, OddStandard.Solomon75.ec_mem_normalizer_of_subgroupOf hS.1 hy⟩
       rw [← Subgroup.card_map_of_injective (E2.star X H K).subtype_injective]
       exact Subgroup.card_dvd_of_le hle
     have hr : SY.relIndex NY ∣ Nat.card (E2.star X H X) :=
@@ -186,7 +157,7 @@ theorem exists_comp
       have hker : Group.IsSolvable ↥((kerIn X H).subgroupOf H) := by
         rw [hsubJ]
         exact A3.solvableRadical_isSolvable
-      have htK := cjSub_mem_cComp' hKc (hTH ht)
+      have htK := E2.cjSub_mem_cComp hKc (hTH ht)
       have hK1 := isComponent_of_mem_cComp_top hrad (mem_cComp_star hker hKc)
       have hK2 := isComponent_of_mem_cComp_top hrad (mem_cComp_star hker htK)
       have hne' : E2.star X H (cjSub t K) ≠ E2.star X H K := star_ne hker htK hKc hne
@@ -197,7 +168,7 @@ theorem exists_comp
       obtain ⟨d, hd, hdo⟩ := exists_borel_elt factBorelCartan hm2 (Or.inl htype') hBor
       set τ := starMk X H ⟨t, hTH ht⟩ with hτ
       set d' := MulAut.conj τ d with hd'
-      have hdK : d ∈ E2.star X H K := star_mono inf_le_right hd
+      have hdK : d ∈ E2.star X H K := E2.E22N.plumb_star_mono inf_le_right hd
       have hd'K : d' ∈ E2.star X H (cjSub t K) := by
         rw [star_cjSub (hTH ht)]
         exact ⟨d, hdK, rfl⟩
@@ -212,7 +183,7 @@ theorem exists_comp
         rcases htype with h | h
         · exact (CFSG.LieType.Simplicity.fam_PSL_simplicity _ 2 2 m h).2
         · exact (CFSG.LieType.Simplicity.fam_2b2_simplicity _ 2 m h).2
-      have hcen := center_eq_bot_of_simple hK1.1
+      have hcen := SmithD37.center_eq_bot_b hK1.1
       have hinter : Subgroup.zpowers d ⊓ Subgroup.zpowers d' = ⊥ := by
         rw [eq_bot_iff]
         rintro z ⟨hz1, hz2⟩
@@ -301,7 +272,7 @@ theorem exists_conj_eq_pow (hF2 : FactBenderCartanFrob) {H T X K B : Subgroup G}
     intro x hx y hy hxy
     rw [QuotientGroup.mk'_apply, QuotientGroup.mk'_apply, QuotientGroup.eq] at hxy
     have h1 : x⁻¹ * y ∈ kerIn X H := Subgroup.mem_subgroupOf.mp hxy
-    have h2 := eq_one_of_mem_of_odd hJ2 h1
+    have h2 := F53Push.eq_one_of_odd_of_mem hJ2 h1
       (hB.2.1.of_dvd_nat (B.orderOf_dvd_natCard (B.mul_mem (B.inv_mem hx) hy)))
     exact inv_mul_eq_one.mp h2
   obtain ⟨S, hS, hBorEq⟩ := hBor
@@ -310,9 +281,9 @@ theorem exists_conj_eq_pow (hF2 : FactBenderCartanFrob) {H T X K B : Subgroup G}
     rw [Subgroup.mem_normalizer_iff_map_conj_eq, ← MulEquiv.toMonoidHom_eq_coe]
     change cjSub τ (E2.star X H K) = E2.star X H K
     rw [← star_cjSub (hTH ht), cjSub,
-      Vol2.Ch11.SecB.map_conj_eq_self_of_mem_normalizer (hTK ht)]
+      map_conj_eq_self (hTK ht)]
   have hτM : cjSub τ (E2.star X H (X ⊓ K)) = E2.star X H (X ⊓ K) := by
-    rw [← star_cjSub (hTH ht), cjSub, Vol2.Ch11.SecB.map_conj_eq_self_of_mem_normalizer
+    rw [← star_cjSub (hTH ht), cjSub, map_conj_eq_self
       (Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer (hTX ht), hTK ht⟩)]
   have hSM : S ≤ E2.star X H (X ⊓ K) := by
     rw [hBorEq]
@@ -357,7 +328,7 @@ theorem exists_conj_eq_pow (hF2 : FactBenderCartanFrob) {H T X K B : Subgroup G}
       rw [h4, h5, map_pow, pow_orderOf_eq_one, map_one]
   set α : MulAut ↥(E2.star X H K) := conjAct (E2.star X H K) ⟨τ, hτK⟩ with hαdef
   have hαapp : ∀ y : ↥(E2.star X H K), ((α y : ↥(E2.star X H K)) : E2.StarQuot X H) =
-      τ * y * τ⁻¹ := fun y => coe_conjAct_apply (E2.star X H K) ⟨τ, hτK⟩ y
+      τ * y * τ⁻¹ := fun y => conjAct_coe15129 (E2.star X H K) ⟨τ, hτK⟩ y
   have hα2 : ∃ k : ℕ, α ^ 2 ^ k = 1 := by
     obtain ⟨k, hk⟩ := hT2 ⟨t, ht⟩
     refine ⟨k, ?_⟩

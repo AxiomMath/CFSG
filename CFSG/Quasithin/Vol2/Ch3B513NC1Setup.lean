@@ -17,12 +17,12 @@ theorem b51Hyp_of_case1 (hA21 : AsA21SQTKSection) {G : Subgroup (MulAut W)} (hB5
   have hLG : quasithinGenFitting G ≤ G := quasithinGenFitting_le G
   have hq := FFC.isQuotientOfSQTKTauCeti_of_b53 hB53
   have hSQ := FFC.sqtk_of_le hA21 hq hLG h1.1
-  exact ⟨by rw [sup_eq_left.2 (FFC.centerOf_le_genFitting G)], h1.1, hSQ, hLG, hB53.1, hB53.2.1⟩
+  exact ⟨by rw [sup_eq_left.2 (C124.centerOf_le_genFitting' G)], h1.1, hSQ, hLG, hB53.1, hB53.2.1⟩
 
 theorem hasGood_of_le_small (hW : ∀ w : W, w ^ 2 = 1) {G L D : Subgroup (MulAut W)}
     (hD : IsFFStarMin G D) (hDL : D ≤ L) (hmove : ∃ u ∈ commV L, ∃ d ∈ D, d u ≠ u)
     (hcard : Nat.card (commV L) ≤ 2 ^ 7) : HasGood G := by
-  refine hasGood_of_offender_small hW hD (commV_mono hDL) ?_
+  refine hasGood_of_offender_small hW hD (GroupTheory.commV_mono_g7m hDL) ?_
   obtain ⟨u, hu, d, hd, hdu⟩ := hmove
   have hlt : fixV D ⊓ commV L < commV L := by
     refine lt_of_le_of_ne inf_le_right fun heq => hdu ?_
@@ -31,7 +31,7 @@ theorem hasGood_of_le_small (hW : ∀ w : W, w ^ 2 = 1) {G L D : Subgroup (MulAu
   have hdvd : Nat.card ↥(fixV D ⊓ commV L) ∣ Nat.card (commV L) :=
     Subgroup.card_dvd_of_le inf_le_right
   have hlt' : Nat.card ↥(fixV D ⊓ commV L) < Nat.card (commV L) := Subgroup.card_lt_of_lt hlt
-  obtain ⟨j, hj⟩ := card_subgroup_two_pow hW (commV L)
+  obtain ⟨j, hj⟩ := HardMathSupport.Cooperstein.Coordinator.EightFive.exists_card_subgroup_eq_two_pow hW (commV L)
   rw [hj] at hdvd hlt' hcard
   obtain ⟨i, hi, hi'⟩ := (Nat.dvd_prime_pow Nat.prime_two).1 hdvd
   rw [hi'] at hlt' ⊢

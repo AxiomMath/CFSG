@@ -22,20 +22,13 @@ import Mathlib.Tactic.NormNum.Ordinal
 import Mathlib.Tactic.NormNum.Parity
 import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
+import CFSG.Init.Prelude
 
 public section
 
 namespace CFSG.KC.F2PtSet
 
 open CFSG.KLie.CT CFSG.KC.Loop CFSG.KC.M1F2 CFSG.KC.Co1F2
-
-theorem andB_eq (a b : Bool) : andB a b = (a && b) := by cases a <;> rfl
-
-theorem orB_eq (a b : Bool) : orB a b = (a || b) := by cases a <;> rfl
-
-theorem ptStrictB_eq (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem ptStrictN_eq (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
 
 theorem le_hiOf (n : Nat) : n ≤ 64 * hiOf n := by
   change n ≤ 64 * (n >>> 6 + 1)
@@ -44,31 +37,15 @@ theorem le_hiOf (n : Nat) : n ≤ 64 * hiOf n := by
   rw [e]
   omega
 
-theorem ptRecAnd (g : Nat → Bool) : ∀ n,
-    Nat.rec (motive := fun _ => Bool) true
-      (fun q acc => Bool.rec (motive := fun _ => Bool) false acc (g q)) n = true →
-      ∀ q < n, g q = true
-  | 0, _, q, hq => absurd hq (Nat.not_lt_zero q)
-  | n + 1, h, q, hq => by
-    change Bool.rec (motive := fun _ => Bool) false (Nat.rec (motive := fun _ => Bool) true
-      (fun q acc => Bool.rec (motive := fun _ => Bool) false acc (g q)) n) (g n) = true at h
-    cases hg : g n
-    · rw [hg] at h
-      exact absurd h Bool.false_ne_true
-    · rw [hg] at h
-      rcases Nat.lt_succ_iff_lt_or_eq.mp hq with hq | rfl
-      · exact ptRecAnd g n h q hq
-      · exact hg
-
 theorem ptAllBelow {m n : Nat} {f : Nat → Bool} (h : allBelow m (hiOf n) f = true) (hm : m ≤ n) :
     ∀ i < m, f i = true := by
   intro i him
   have hhi := le_hiOf n
-  have h1 := ptRecAnd (fun h => Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
+  have h1 := recAnd (fun h => Nat.rec (motive := fun _ => Bool) true (fun l ih2 =>
       Bool.rec (motive := fun _ => Bool) false ih2
         ((fun i => Bool.rec (motive := fun _ => Bool) true (f i) (Nat.blt i m))
           (Nat.add (Nat.shiftLeft h 6) l))) 64) (hiOf n) h (i / 64) (by omega)
-  have h2 := ptRecAnd (fun l => (fun i => Bool.rec (motive := fun _ => Bool) true (f i)
+  have h2 := recAnd (fun l => (fun i => Bool.rec (motive := fun _ => Bool) true (f i)
       (Nat.blt i m)) (Nat.add (Nat.shiftLeft (i / 64) 6) l)) 64 h1 (i % 64)
     (Nat.mod_lt _ (by norm_num))
   have e : Nat.add (Nat.shiftLeft (i / 64) 6) (i % 64) = i := by
@@ -146,7 +123,7 @@ theorem inW_iff {d n P z j : Nat} (hs : sortK d n P = true) (hg : gapK d n P z j
   have hS := sortK_spec hs
   unfold gapK at hg
   unfold inW
-  simp only [andB_eq, orB_eq, Bool.and_eq_true, Bool.or_eq_true, Nat.ble_eq, Nat.beq_eq,
+  simp only [CertificateChecks.KernelCo1B.andB_eq_and, HeAutK.oB_eq, Bool.and_eq_true, Bool.or_eq_true, Nat.ble_eq, Nat.beq_eq,
     Nat.blt_eq, Nat.pred_eq_sub_one] at hg ⊢
   obtain ⟨hjn, hlo, hhi⟩ := hg
   constructor
@@ -172,10 +149,10 @@ theorem inW_iff {d n P z j : Nat} (hs : sortK d n P = true) (hg : gapK d n P z j
 theorem imgK_spec {d n P G T : Nat} (h : imgK d n P G T = true) :
     ∀ i < n, ∃ k < n, fget P k d = vmF d G (fget P i d) := by
   unfold imgK at h
-  rw [ptStrictB_eq] at h
+  rw [SurjK.Pf.strictB_m] at h
   intro i hi
   have hi' := ptAllBelow h le_rfl i hi
-  simp only [ptStrictB_eq, andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hi'
+  simp only [SurjK.Pf.strictB_m, CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hi'
   exact ⟨_, hi'.1, hi'.2⟩
 
 theorem strictL_eq (L : List Nat) : ∀ k : List Nat → Bool, strictL L k = k L := by
@@ -184,14 +161,14 @@ theorem strictL_eq (L : List Nat) : ∀ k : List Nat → Bool, strictL L k = k L
   | cons x L ih =>
     intro k
     change strictB x (fun x => strictL L fun L => k (x :: L)) = _
-    rw [ptStrictB_eq]
+    rw [SurjK.Pf.strictB_m]
     exact ih _
 
 theorem memK_spec {x : Nat} : ∀ {L : List Nat}, memK x L = true → x ∈ L
   | [], h => absurd h Bool.false_ne_true
   | y :: L, h => by
     change orB (Nat.beq x y) (memK x L) = true at h
-    rw [orB_eq, Bool.or_eq_true, Nat.beq_eq] at h
+    rw [HeAutK.oB_eq, Bool.or_eq_true, Nat.beq_eq] at h
     rcases h with rfl | h
     · exact List.mem_cons_self
     · exact List.mem_cons_of_mem _ (memK_spec h)
@@ -214,11 +191,11 @@ theorem forK_spec {d n P E : Nat} {Gs roots : List Nat} (h : forK d n P E Gs roo
     | succ D ih =>
       intro i hi hd
       have hi' := hall i hi
-      simp only [ptStrictB_eq] at hi'
+      simp only [SurjK.Pf.strictB_m] at hi'
       revert hi'
       cases hz : Nat.beq (depF (fget E i (nat_lit 32))) (nat_lit 0)
       · intro hi'
-        simp only [andB_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hi'
+        simp only [CertificateChecks.KernelCo1B.andB_eq_and, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq] at hi'
         obtain ⟨hp, hg, hdp, hx⟩ := hi'
         rw [hx]
         exact hG _ (getL_mem hg) _ (ih _ hp (lt_of_lt_of_le hdp (Nat.lt_succ_iff.1 hd)))
@@ -236,7 +213,7 @@ theorem cntK_spec (d n P P' W : Nat) (h : Nat → Nat) (f : Nat → Bool) (pos :
   unfold cntK
   rw [ptSumBelow _ _ _ le_rfl, Finset.card_filter]
   refine Finset.sum_congr rfl fun i _ => ?_
-  simp only [ptStrictN_eq, andB_eq]
+  simp only [KS.Ord.strictN_eqO, CertificateChecks.KernelCo1B.andB_eq_and]
   generalize f (fget P i d) = a
   generalize inW d P' (h (fget P i d)) (fget W i 16) = b
   cases a <;> cases b <;> cases pos <;> rfl

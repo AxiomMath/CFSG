@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Lem338One
 import CFSG.Adapters.StatedSLPerfect
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem338MA
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem338MB
+import CFSG.Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
 
 public section
 
@@ -33,43 +34,15 @@ theorem isPerfect_of_equiv {Γ : Type*} [Group Γ] (hΓ : Group.IsPerfect Γ)
     {G : Subgroup (MulAut V)} (e : Γ ≃* ↥G) : Group.IsPerfect ↥G :=
   isPerfect_of_surjective hΓ e.toMonoidHom e.surjective
 
-theorem isPerfect_statedSL_two {F : Type} [Field F] [Finite F] (h4 : 4 ≤ Nat.card F) :
-    Group.IsPerfect ↥(StatedSL 2 F) :=
-  CFSG.Open.StatedAPI.isPerfect_statedSL_two_of_four_le_card h4
-
 theorem isPerfect_statedSL_three {F : Type} [Field F] :
     Group.IsPerfect ↥(StatedSL 3 F) :=
   CFSG.Open.StatedAPI.isPerfect_statedSL_of_three_le (by norm_num) F
-
-theorem isPerfect_alt5 : Group.IsPerfect ↥(alternatingGroup (Fin 5)) := by
-  have : IsSimpleGroup ↥(alternatingGroup (Fin 5)) := alternatingGroup.isSimpleGroup (by simp)
-  refine ⟨?_⟩
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (commutator ↥(alternatingGroup (Fin 5))) with
-    h | h
-  · exfalso
-    have hc : ∀ a b : ↥(alternatingGroup (Fin 5)), a * b = b * a := by
-      intro a b
-      have h1 : ⁅a, b⁆ ∈ commutator ↥(alternatingGroup (Fin 5)) :=
-        Subgroup.commutator_mem_commutator (Subgroup.mem_top a) (Subgroup.mem_top b)
-      rw [h, Subgroup.mem_bot, commutatorElement_eq_one_iff_mul_comm] at h1
-      exact h1
-    have := hc ⟨cyc 0 1 2, cyc_mem 0 1 2 (by decide) (by decide)⟩
-      ⟨cyc 2 3 4, cyc_mem 2 3 4 (by decide) (by decide)⟩
-    revert this
-    decide +kernel
-  · exact h
 
 variable {G K : Subgroup (MulAut V)} {W C : Subgroup V}
 
 theorem eq_of_isPerfect (hKG : K ≤ G) (hmax : ∀ N ≤ G, Group.IsPerfect ↥N → N ≤ K)
     (hG : Group.IsPerfect ↥G) : K = G :=
   le_antisymm hKG (hmax G le_rfl hG)
-
-theorem not_isSolvable_of_isQuasisimple (hq : CFSG.IsQuasisimple ↥K) : ¬ Group.IsSolvable ↥K := by
-  intro hs
-  have : Group.IsPerfect ↥K := hq.1
-  have : Nontrivial ↥K := CFSG.LocalCores.isQuasisimple_nontrivial hq
-  exact Group.IsPerfect.not_isSolvable ↥K hs
 
 theorem commutator_self_of_isPerfect {Q : Subgroup (MulAut V)} (h : Group.IsPerfect ↥Q) :
     ⁅Q, Q⁆ = Q := by
@@ -96,7 +69,7 @@ theorem out_sl2 (hW : W = commV G ⊔ C) {n : ℕ} (h : BinaryNaturalSL G W C 2 
       · interval_cases n <;> simp_all
       · have : 2 ^ 2 ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
         omega
-    apply not_isSolvable_of_isQuasisimple hq
+    apply C116Three.case3_not_solvable hq
     have : Group.IsSolvable (Matrix.SpecialLinearGroup (Fin 2) (ZMod 2)) :=
       isSolvable_sl_two_zmodTwo
     have : Group.IsSolvable ↥(StatedSL 2 F) :=
@@ -106,7 +79,7 @@ theorem out_sl2 (hW : W = commV G ⊔ C) {n : ℕ} (h : BinaryNaturalSL G W C 2 
     have : Group.IsSolvable ↥G := Group.isSolvable_of_surjective (f := π) hπ.1
     exact Group.isSolvable_of_isSolvable_injective (Subgroup.inclusion_injective hKG)
   have hKeq : K = G :=
-    eq_of_isPerfect hKG hmax (isPerfect_of_surjective (isPerfect_statedSL_two hF4) π hπ.1)
+    eq_of_isPerfect hKG hmax (isPerfect_of_surjective (Open.StatedAPI.isPerfect_statedSL_two_of_four_le_card hF4) π hπ.1)
   subst hKeq
   refine ⟨fun w hw hfix => mem_of_forall_mul_inv_mem hπ (nat_fix (by norm_num)) hw hfix,
     hW ▸ le_rfl, Or.inl ⟨n, ?_⟩⟩
@@ -133,7 +106,7 @@ theorem out_s5 (hW : W = commV G ⊔ C) (h : SymmetricNatural G W C 5) : PieceOu
     · refine hmax _ ?_ ?_
       · conv_rhs => rw [← hfG]
         exact Subgroup.map_mono le_top
-      · exact isPerfect_of_surjective isPerfect_alt5
+      · exact isPerfect_of_surjective isPerfect_alternatingGroup_five
           ((((G.subtype.comp π₀).comp (alternatingGroup (Fin 5)).subtype).codRestrict _
             fun σ => ⟨σ.1, σ.2, rfl⟩))
           (by rintro ⟨_, σ, hσ, rfl⟩; exact ⟨⟨σ, hσ⟩, rfl⟩)
@@ -144,7 +117,7 @@ theorem out_s5 (hW : W = commV G ⊔ C) (h : SymmetricNatural G W C 5) : PieceOu
   obtain ⟨π', hπ'⟩ := realizesVia_alt hπ hKmem
   have hle : commV K ⊔ C ≤ W := by
     rw [hW]
-    exact sup_le_sup_right (commV_le_of_le hKG) C
+    exact sup_le_sup_right (GroupTheory.commV_mono_g7m hKG) C
   have heq : commV K ⊔ C = W := le_antisymm hle (le_commV_sup hπ' alt5_gen)
   refine ⟨fun w hw hfix => mem_of_forall_mul_inv_mem hπ' alt5_fix hw hfix, hle,
     Or.inr (Or.inl ?_)⟩
@@ -252,25 +225,6 @@ theorem card_of_nat_three [Finite V] {H : Subgroup (MulAut V)} {U Z : Subgroup V
   rw [Subgroup.card_top, Nat.card_congr Multiplicative.toAdd, Nat.card_fun, Nat.card_fin, hF]
   rfl
 
-theorem mem_zpowers_of_sq {w x : V} (hw : w ^ 2 = 1) (hx : x ∈ Subgroup.zpowers w) :
-    x = 1 ∨ x = w := by
-  rw [Subgroup.zpowers_eq_closure] at hx
-  induction hx using Subgroup.closure_induction with
-  | mem x hx =>
-    rw [Set.mem_singleton_iff] at hx
-    exact Or.inr hx
-  | one => exact Or.inl rfl
-  | mul x y _ _ hx hy =>
-    rcases hx with rfl | rfl <;> rcases hy with rfl | rfl
-    · exact Or.inl (one_mul 1)
-    · exact Or.inr (one_mul _)
-    · exact Or.inr (mul_one _)
-    · exact Or.inl (by rw [← sq]; exact hw)
-  | inv x _ hx =>
-    rcases hx with rfl | rfl
-    · exact Or.inl inv_one
-    · exact Or.inr (inv_eq_of_mul_eq_one_right (by rw [← sq]; exact hw))
-
 include hKG hmax in
 theorem out_four [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) (hWinv : ∀ g ∈ G, ∀ w ∈ W, g w ∈ W)
     (hcomm : commV G ≤ modComm G W ⊔ C) (hCW : C ≤ W)
@@ -356,12 +310,6 @@ theorem out_four [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) (hWinv : ∀ g ∈ G, �
         group
       rw [hy1, e1]
       exact B.mul_mem (Subgroup.mem_sup_right hfa) hwB
-
-theorem commV_le_of_piece (h : B56Piece G W C) : commV G ≤ W := by
-  rcases h with ⟨hW, -⟩ | ⟨hW, -⟩ | ⟨-, hcW, -⟩
-  · exact hW ▸ le_sup_left
-  · exact hW ▸ le_sup_left
-  · exact hcW
 
 include hKG hmax hq in
 theorem piece_out [Finite V] (hV2 : ∀ v : V, v ^ 2 = 1) (hA38 : A38Types ↥K)

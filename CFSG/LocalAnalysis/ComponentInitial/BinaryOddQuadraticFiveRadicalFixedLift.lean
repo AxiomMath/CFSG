@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.BinaryOddQuadraticFiveInvariants
 public import CFSG.ClassicalGroups.Alternating.Generation
 public import Mathlib.RepresentationTheory.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -50,7 +53,7 @@ theorem nOp_nOp (σ : Representation (ZMod 2) (bilinIsometryGroup b) W) (hb : b.
     (y : W) : nOp σ hb u (nOp σ hb u y) = 0 := by
   have h : σ (tau hb u) (σ (tau hb u) y) = y := by
     rw [← mul_apply_eq_comp, ← map_mul, tau_mul_self, map_one, one_apply_eq_self]
-  rw [nOp_apply, nOp_apply, map_add, h, add_comm (σ (tau hb u) y) y, add_self_eq_zero_zmod_two]
+  rw [nOp_apply, nOp_apply, map_add, h, add_comm (σ (tau hb u) y) y, f2_add_self]
 
 theorem nOp_comm (σ : Representation (ZMod 2) (bilinIsometryGroup b) W) (hb : b.IsAlt)
     {u w : E} (huw : b u w = 0) (y : W) :
@@ -64,7 +67,7 @@ theorem nOp_comm (σ : Representation (ZMod 2) (bilinIsometryGroup b) W) (hb : b
 theorem nOp_iota (hb : b.IsAlt) {σ : Representation (ZMod 2) (bilinIsometryGroup b) W}
     {ι : E →ₗ[ZMod 2] W} (hισ : ∀ (s : bilinIsometryGroup b) x, ι (sE s x) = σ s (ι x))
     (u e : E) : nOp σ hb u (ι e) = ι (b e u • u) := by
-  rw [nOp_apply, ← hισ, sE_tau, map_add, add_comm (ι e), add_assoc, add_self_eq_zero_zmod_two,
+  rw [nOp_apply, ← hισ, sE_tau, map_add, add_comm (ι e), add_assoc, f2_add_self,
     add_zero]
 
 theorem rho_nOp (hb : b.IsAlt) (hQ : QuadraticMap.polarBilin Q = b)
@@ -75,7 +78,7 @@ theorem rho_nOp (hb : b.IsAlt) (hQ : QuadraticMap.polarBilin Q = b)
   rw [nOp_apply, map_add, hρσ, sE_tau, Q_add hQ, Q_smul, map_smul, smul_eq_mul]
   refine Prod.ext ?_ ?_
   · simp only [Prod.fst_add, Prod.smul_fst]
-    rw [add_comm (ρ y).1, add_assoc, add_self_eq_zero_zmod_two, add_zero]
+    rw [add_comm (ρ y).1, add_assoc, f2_add_self, add_zero]
   · simp only [Prod.snd_add, Prod.smul_snd, smul_eq_mul]
     have key : ∀ t q₁ q₂ c : ZMod 2, t + q₁ + (q₁ + c * q₂ + c * c) + t = c * (q₂ + 1) := by
       decide
@@ -84,11 +87,11 @@ theorem rho_nOp (hb : b.IsAlt) (hQ : QuadraticMap.polarBilin Q = b)
 theorem exists_dual (hnd : b.Nondegenerate) {u w : E} (hu : u ≠ 0)
     (huw : u ≠ w) : ∃ u', b u' u = 1 ∧ b u' w = 0 := by
   obtain ⟨x, hx⟩ := exists_apply_eq_one hnd hu
-  rcases zmod_two_cases (b x w) with hxw | hxw
+  rcases zmod2_cases (b x w) with hxw | hxw
   · exact ⟨x, hx, hxw⟩
-  obtain ⟨z, hz⟩ := exists_apply_eq_one hnd (fun h : u + w = 0 => huw (eq_of_add_eq_zero_zmod2 h))
+  obtain ⟨z, hz⟩ := exists_apply_eq_one hnd (fun h : u + w = 0 => huw (eq_of_add_eq_zero_V h))
   rw [map_add] at hz
-  rcases zmod_two_cases (b z u) with hzu | hzu
+  rcases zmod2_cases (b z u) with hzu | hzu
   · refine ⟨x + z, ?_, ?_⟩
     · rw [map_add, LinearMap.add_apply, hx, hzu, add_zero]
     · rw [hzu, zero_add] at hz
@@ -96,7 +99,7 @@ theorem exists_dual (hnd : b.Nondegenerate) {u w : E} (hu : u ≠ 0)
       decide
   · refine ⟨z, hzu, ?_⟩
     rw [hzu] at hz
-    rcases zmod_two_cases (b z w) with h | h
+    rcases zmod2_cases (b z w) with h | h
     · exact h
     · rw [h] at hz
       exact absurd hz (by decide)
@@ -127,14 +130,14 @@ theorem eps_add_of_orth (hb : b.IsAlt) (hQ : QuadraticMap.polarBilin Q = b)
   set uh := nOp σ hb u y + (Q u + 1) • ξ₀ with huh
   set wh := nOp σ hb w z + (Q w + 1) • ξ₀ with hwh
   have h4 : ∀ a c : E, a + c + a + c = 0 := fun a c => by
-    rw [show a + c + a + c = (a + a) + (c + c) by abel, add_self_eq_zero_zmod_two,
-      add_self_eq_zero_zmod_two, add_zero]
+    rw [show a + c + a + c = (a + a) + (c + c) by abel, f2_add_self,
+      f2_add_self, add_zero]
   have hρuh : ρ uh = (u, 0) := by
     rw [huh, map_add ρ, map_smul ρ, hρN, hy, hu'u, one_smul, hξ₀, Prod.smul_mk, smul_zero,
-      smul_eq_mul, mul_one, Prod.mk_add_mk, add_zero, add_self_eq_zero_zmod_two]
+      smul_eq_mul, mul_one, Prod.mk_add_mk, add_zero, f2_add_self]
   have hρwh : ρ wh = (w, 0) := by
     rw [hwh, map_add ρ, map_smul ρ, hρN, hz, hw'w, one_smul, hξ₀, Prod.smul_mk, smul_zero,
-      smul_eq_mul, mul_one, Prod.mk_add_mk, add_zero, add_self_eq_zero_zmod_two]
+      smul_eq_mul, mul_one, Prod.mk_add_mk, add_zero, f2_add_self]
   have hρv : ∀ x : W, b (ρ x).1 (u + w) = 1 → (ρ x).2 = 0 →
       ρ (nOp σ hb (u + w) x + uh + wh + (Q (u + w) + 1) • ξ₀) = 0 := fun x h1 h2 => by
     rw [map_add ρ, map_add ρ, map_add ρ, map_smul ρ, hρN, h1, one_smul, hρuh, hρwh, hξ₀]
@@ -142,14 +145,14 @@ theorem eps_add_of_orth (hb : b.IsAlt) (hQ : QuadraticMap.polarBilin Q = b)
     · simp only [Prod.fst_add, Prod.smul_fst, smul_zero, add_zero, Prod.fst_zero]
       exact h4 u w
     · simp only [Prod.snd_add, Prod.smul_snd, smul_eq_mul, mul_one, add_zero, Prod.snd_zero]
-      exact add_self_eq_zero_zmod_two _
+      exact f2_add_self _
   obtain ⟨γv, hγv⟩ := hmem _ (hρv y (by rw [hy, map_add, hu'u, hu'w, add_zero])
     (by rw [hy]))
   obtain ⟨γv', hγv'⟩ := hmem _ (hρv z (by rw [hz, map_add, hw'u, hw'w, zero_add])
     (by rw [hz]))
   have h7 : ∀ a p q r : W, a + p + q + r + p + q + r = a := fun a p q r => by
     rw [show a + p + q + r + p + q + r = a + (p + p) + (q + q) + (r + r) by abel,
-      add_self_eq_zero_zmod_two, add_self_eq_zero_zmod_two, add_self_eq_zero_zmod_two, add_zero,
+      f2_add_self, f2_add_self, f2_add_self, add_zero,
       add_zero, add_zero]
   have hsolve : ∀ {x : W} {e : E},
       ι e = nOp σ hb (u + w) x + uh + wh + (Q (u + w) + 1) • ξ₀ →
@@ -211,7 +214,7 @@ theorem eps_add_of_hyp (hb : b.IsAlt) {σ : Representation (ZMod 2) (bilinIsomet
     ε (u + w) = ε u + ε w := by
   have hwu : b w u = 1 := by rw [symm_apply hb, huw]
   have hξ : ∀ x, σ (tau hb x) ξ₀ = ι (ε x • x) + ξ₀ := fun x => by
-    rw [← hNξ, nOp_apply, add_assoc, add_self_eq_zero_zmod_two, add_zero]
+    rw [← hNξ, nOp_apply, add_assoc, f2_add_self, add_zero]
   have hstep : ∀ x e, σ (tau hb x) (ι e + ξ₀) = ι (sE (tau hb x) e + ε x • x) + ξ₀ :=
     fun x e => by
       rw [map_add, ← hισ, hξ, map_add, add_assoc]
@@ -250,7 +253,7 @@ theorem binary_odd_quadratic_five_by_natural_four_radical_fixed_lift
   choose C hC using hC
   have hC0 : C 0 = 0 := hι (by
     rw [hC, map_zero, nOp_apply, tau_zero, map_one, one_apply_eq_self,
-      add_self_eq_zero_zmod_two])
+      f2_add_self])
   have hNι := nOp_iota hb hισ
   have hCorth : ∀ u w, b u w = 0 → b (C u) w = 0 := by
     intro u w huw
@@ -266,7 +269,7 @@ theorem binary_odd_quadratic_five_by_natural_four_radical_fixed_lift
     have h := nOp_comm σ hb huw ξ₀
     rw [← hC, ← hC, hNι, hNι] at h
     have h' : b (C w) u • u + b (C u) w • w = 0 := hι (by
-      rw [map_add, h, add_self_eq_zero_zmod_two, map_zero])
+      rw [map_add, h, f2_add_self, map_zero])
     exact (smul_add_smul_eq_zero hu hw (Ne.symm hwu) h').2
   have hε : ∀ u, ∃ c : ZMod 2, C u = c • u ∧ (u = 0 → c = 0) := by
     intro u
@@ -276,13 +279,13 @@ theorem binary_odd_quadratic_five_by_natural_four_radical_fixed_lift
     rw [symm_apply hb] at hx
     have hline : ∀ y, b (C u) y = b u y * b (C u) x := fun y => by
       have h0 : b u (y + b u y • x) = 0 := by
-        rw [map_add, map_smul, smul_eq_mul, hx, mul_one, zmod2_add_self]
+        rw [map_add, map_smul, smul_eq_mul, hx, mul_one, two_add_self]
       have h1 := hCorth u _ h0
       rw [map_add, map_smul, smul_eq_mul] at h1
-      exact eq_of_add_eq_zero_zmod2 h1
-    refine ⟨b (C u) x, eq_of_add_eq_zero_zmod2 (hnd.1 _ fun y => ?_), fun h => absurd h hu⟩
+      exact eq_of_add_eq_zero_V h1
+    refine ⟨b (C u) x, eq_of_add_eq_zero_V (hnd.1 _ fun y => ?_), fun h => absurd h hu⟩
     rw [map_add, map_smul, LinearMap.add_apply, LinearMap.smul_apply, smul_eq_mul, hline,
-      mul_comm, zmod2_add_self]
+      mul_comm, two_add_self]
   choose ε hεC hε0 using hε
   have hNξ : ∀ x, nOp σ hb x ξ₀ = ι (ε x • x) := fun x => by rw [← hC, hεC]
   have hadd : ∀ u w, ε (u + w) = ε u + ε w := by
@@ -292,8 +295,8 @@ theorem binary_odd_quadratic_five_by_natural_four_radical_fixed_lift
     by_cases hw : w = 0
     · rw [hw, add_zero, hε0 0 rfl, add_zero]
     by_cases huw : u = w
-    · rw [huw, add_self_eq_zero_zmod_two, hε0 0 rfl, zmod2_add_self]
-    rcases zmod_two_cases (b u w) with h0 | h1
+    · rw [huw, f2_add_self, hε0 0 rfl, two_add_self]
+    rcases zmod2_cases (b u w) with h0 | h1
     · obtain ⟨u', hu'u, hu'w⟩ := exists_dual hnd hu huw
       obtain ⟨w', hw'w, hw'u⟩ := exists_dual hnd hw (Ne.symm huw)
       exact eps_add_of_orth hb hQ hι hισ hρ hρσ hmem hξ₀ hNξ h0 hu'u hu'w hw'u hw'w
@@ -304,10 +307,10 @@ theorem binary_odd_quadratic_five_by_natural_four_radical_fixed_lift
     rfl
   set a := (b.toDual hnd).symm ℓ
   have h3 : ∀ p q r : W, p + q + (r + p) = q + r := fun p q r => by
-    rw [show p + q + (r + p) = (p + p) + q + r by abel, add_self_eq_zero_zmod_two, zero_add]
+    rw [show p + q + (r + p) = (p + p) + q + r by abel, f2_add_self, zero_add]
   have hfixτ : ∀ x, σ (tau hb x) (ξ₀ + ι a) = ξ₀ + ι a := fun x => by
     have h' : σ (tau hb x) ξ₀ = ι (ε x • x) + ξ₀ := by
-      rw [← hNξ, nOp_apply, add_assoc, add_self_eq_zero_zmod_two, add_zero]
+      rw [← hNξ, nOp_apply, add_assoc, f2_add_self, add_zero]
     rw [map_add, h', ← hισ, sE_tau, map_add, ha x, h3]
   refine ⟨ξ₀ + ι a, fun s => ?_, by rw [map_add, hξ₀, hρι, add_zero]⟩
   have hle := CFSG.ClassicalGroups.Alternating.closure_symplecticTransvection_le_bilinIsometryGroup
@@ -322,12 +325,12 @@ theorem binary_odd_quadratic_five_by_natural_four_radical_fixed_lift
   refine Subgroup.closure_induction (p := fun g hg => σ ⟨g, hle hg⟩ (ξ₀ + ι a) = ξ₀ + ι a)
     ?_ ?_ ?_ ?_ hs
   · rintro x ⟨a', c, rfl⟩
-    rcases zmod_two_cases c with rfl | rfl
+    rcases zmod2_cases c with rfl | rfl
     · have h1 : (⟨_, hle (Subgroup.subset_closure ⟨a', 0, rfl⟩)⟩ : bilinIsometryGroup b) = 1 :=
         Subtype.ext (CFSG.ClassicalGroups.Alternating.symplecticTransvection_zero hb a')
       rw [h1, map_one, one_apply_eq_self]
     · have h1 : (⟨_, hle (Subgroup.subset_closure ⟨a', 1, rfl⟩)⟩ : bilinIsometryGroup b) =
-          tau hb a' := Subtype.ext (gl_ext fun x => by
+          tau hb a' := Subtype.ext (i285_ext fun x => by
         rw [CFSG.ClassicalGroups.Alternating.symplecticTransvection_apply, one_mul]
         rfl)
       rw [h1, hfixτ]

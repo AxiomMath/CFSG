@@ -4,6 +4,8 @@ public import CFSG.RankThree.PartTwo.Sec21.Hering214KNine
 public import CFSG.RankThree.PartTwo.Sec21.Hering214KMaschke
 public import CFSG.RankThree.Asc83Table.Reduction
 import CFSG.GroupTheory.ElementaryAbelianTransport
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 
@@ -16,42 +18,6 @@ open scoped commutatorElement
 section Helpers
 
 variable {Y : Type} [Group Y]
-
-theorem isElemAbelian_of_comm_exp {p : ℕ} {H : Subgroup Y} (hc : ∀ a ∈ H, ∀ b ∈ H, a * b = b * a)
-    (he : ∀ x ∈ H, x ^ p = 1) : IsElemAbelian p H :=
-  ⟨⟨⟨fun x y => Subtype.ext (hc x.1 x.2 y.1 y.2)⟩⟩, he⟩
-
-theorem isElemAbelian_closure_of_comm_sq {S : Set Y} (hcomm : ∀ a ∈ S, ∀ b ∈ S, a * b = b * a)
-    (hsq : ∀ a ∈ S, a * a = 1) : IsElemAbelian 2 (closure S) := by
-  have h1 : ∀ a ∈ S, ∀ b ∈ closure S, a * b = b * a := by
-    intro a ha b hb
-    have hle : closure S ≤ Subgroup.centralizer {a} := by
-      rw [Subgroup.closure_le]
-      intro s hs
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-      intro h hh
-      rw [Set.mem_singleton_iff] at hh
-      rw [hh]
-      exact hcomm a ha s hs
-    exact (Subgroup.mem_centralizer_iff.mp (hle hb)) a (Set.mem_singleton a)
-  have hcm : ∀ a ∈ closure S, ∀ b ∈ closure S, a * b = b * a := by
-    intro a ha b hb
-    have hle : closure S ≤ Subgroup.centralizer {b} := by
-      rw [Subgroup.closure_le]
-      intro s hs
-      rw [SetLike.mem_coe, Subgroup.mem_centralizer_iff]
-      intro h hh
-      rw [Set.mem_singleton_iff] at hh
-      rw [hh]
-      exact (h1 s hs b hb).symm
-    exact ((Subgroup.mem_centralizer_iff.mp (hle ha)) b (Set.mem_singleton b)).symm
-  refine isElemAbelian_of_comm_exp hcm (fun x hx => ?_)
-  induction hx using Subgroup.closure_induction with
-  | mem a ha => rw [pow_two]; exact hsq a ha
-  | one => simp
-  | mul a b ha hb iha ihb =>
-    rw [(show Commute a b from hcm a ha b hb).mul_pow, iha, ihb, one_mul]
-  | inv a ha iha => rw [inv_pow, iha, inv_one]
 
 end Helpers
 
@@ -69,7 +35,7 @@ theorem exists_sylow_conj_inner (hZ : Subgroup.center Y = ⊥)
       ∀ x : Y, MulAut.conj x ∈ Ē ↔ g * x * g⁻¹ ∈ B := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hconjinj : Function.Injective (MulAut.conj : Y →* MulAut Y) :=
-    Item211LieProof.conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   have hrange : ∀ σ ∈ Ē, ∃ x : Y, MulAut.conj x = σ := fun σ hσ => by
     obtain ⟨y, hy⟩ := hout σ (hE3.2 σ hσ)
     exact ⟨y, hy.symm⟩
@@ -275,7 +241,7 @@ theorem FourDatum.exists_four {z w : Y} (h : FourDatum z w) :
   have hzmem : z ∈ closure ({z, w} : Set Y) := Subgroup.subset_closure (Set.mem_insert _ _)
   have hwmem : w ∈ closure ({z, w} : Set Y) :=
     Subgroup.subset_closure (Set.mem_insert_of_mem _ (Set.mem_singleton _))
-  refine ⟨W₀, isElemAbelian_closure_pair hu₁ hu₂ hu, card_closure_pair hu₁ hu₂ hu hu₁1 hu₂1 hu₁₂,
+  refine ⟨W₀, LocalAnalysis.WeakClosure81.Sp44.w183finSp44_isElemAbelian_closure_pair hu₁ hu₂ hu, card_closure_pair hu₁ hu₂ hu hu₁1 hu₂1 hu₁₂,
     conj_mem_of_closure_pair (hmapW z hz₁ hz₂) (hmapW w hw₁ hw₂), ?_⟩
   have hu₁W : u₁ ∈ W₀ := Subgroup.subset_closure (Set.mem_insert _ _)
   rcases hmove with hm | hm

@@ -27,7 +27,7 @@ theorem OuterE.mem_sup_of_cent_z (h : OuterE G L z t T E) {S : Subgroup G}
         _ = z * s * e := by group
     exact mul_right_cancel h1
   have htE : t ∈ E := h.econfig.t_mem
-  have hzmem : z ∈ E ⊔ zpowers z := mem_sup_right (mem_zpowers z)
+  have hzmem : z ∈ E ⊔ zpowers z := Subgroup.mem_sup_right (mem_zpowers z)
   have hEle : E ≤ E ⊔ zpowers z := le_sup_left
   rcases hcent s (hSC hs) hsz with h1 | h1 | h1 | h1
   · rw [h1, one_mul]; exact hEle he
@@ -56,7 +56,7 @@ theorem OuterE.normalizes_of_cent_z (h : OuterE G L z t T E)
     induction he' using Subgroup.closure_induction with
     | mem x hx =>
       obtain ⟨hxE, hx2, hx1⟩ := hx
-      have hmx : m * x * m⁻¹ ∈ S ⊔ E := (mem_normalizer_iff.1 hm x).1 (mem_sup_right hxE)
+      have hmx : m * x * m⁻¹ ∈ S ⊔ E := (mem_normalizer_iff.1 hm x).1 (Subgroup.mem_sup_right hxE)
       have hxz : x * z = z * x := h.cfg.z_comm_of_mem_A (h.E_le_L hxE)
       have hcomm : (m * x * m⁻¹) * z = z * (m * x * m⁻¹) := by
         calc m * x * m⁻¹ * z = m * x * (m⁻¹ * z) := by group

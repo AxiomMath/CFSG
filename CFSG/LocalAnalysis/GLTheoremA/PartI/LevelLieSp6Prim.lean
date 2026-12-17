@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.Classical.SteinbergBJSymplecticCrossPrimeBlocks
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs
 
 public section
 
@@ -10,27 +13,6 @@ open Polynomial CFSG.Open CFSG.RankThree.Classical CFSG.RankThree.PartOne.KCPrim
   CFSG.RankThree.PartOne.KCOrthogonal
 
 variable {K : Type} [Field K]
-
-theorem charP_two_of_card_two [Finite K] (hK : Nat.card K = 2) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have hk' : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime hk'
-
-theorem two_eq_zero_of_card_two [Finite K] (hK : Nat.card K = 2) : (2 : K) = 0 := by
-  have := charP_two_of_card_two hK
-  exact CharP.cast_eq_zero K 2
-
-theorem eq_zero_or_one_of_card_two [Finite K] (hK : Nat.card K = 2) (a : K) : a = 0 ∨ a = 1 := by
-  classical
-  have : Fintype K := Fintype.ofFinite K
-  have hk' : Fintype.card K = 2 := by rw [← Nat.card_eq_fintype_card]; exact hK
-  have h01 : (0 : K) ≠ 1 := zero_ne_one
-  have hs : ({0, 1} : Finset K).card = Fintype.card K := by
-    rw [hk', Finset.card_pair h01]
-  have hu := Finset.eq_univ_of_card _ hs
-  have ha : a ∈ ({0, 1} : Finset K) := by rw [hu]; exact Finset.mem_univ a
-  simpa using ha
 
 noncomputable abbrev X2K : K[X] := X ^ 2 + X + 1
 
@@ -43,7 +25,7 @@ theorem X2K_irreducible [Finite K] (hK : Nat.card K = 2) : Irreducible (X2K : K[
   refine Multiset.eq_zero_of_forall_notMem fun a ha => ?_
   rw [mem_roots (by unfold X2K; exact hm.ne_zero), IsRoot, eval_add, eval_add, eval_pow, eval_X,
     eval_one] at ha
-  have h2 := two_eq_zero_of_card_two (K := K) hK
+  have h2 := HardMathSupport.Curtis.Coordinator.two_eq_zero_of_card_eq_two (K := K) hK
   rcases eq_zero_or_one_of_card_two hK a with rfl | rfl
   · simp at ha
   · have h1 : (1 : K) = 0 := by linear_combination ha - h2

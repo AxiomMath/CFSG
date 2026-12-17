@@ -15,45 +15,22 @@ open CFSG.LocalAnalysis.ComponentInitial.SymplecticFlag
 
 variable {r : ℕ} {k : Type} [Field k]
 
-private lemma formJ_transpose : (formJ r k)ᵀ = -(formJ r k) := by
-  ext i j
-  rcases i with i | i <;> rcases j with j | j <;>
-    simp [formJ, Matrix.transpose_apply, Matrix.neg_apply, Matrix.one_apply, eq_comm]
-
-private lemma formJ_mul_formJ :
-    formJ r k * formJ r k = -(1 : Matrix (Fin r ⊕ Fin r) (Fin r ⊕ Fin r) k) := by
-  simp only [formJ]
-  rw [Matrix.fromBlocks_multiply]
-  ext i j
-  rcases i with i | i <;> rcases j with j | j <;>
-    simp [Matrix.fromBlocks_apply₁₁, Matrix.fromBlocks_apply₁₂, Matrix.fromBlocks_apply₂₁,
-      Matrix.fromBlocks_apply₂₂, Matrix.neg_apply, Matrix.one_apply]
-
 private lemma neg_formJ_mul_formJ : (-(formJ r k)) * formJ r k = 1 := by
-  rw [Matrix.neg_mul, formJ_mul_formJ, neg_neg]
-
-private lemma formJ_det_ne_zero : (formJ r k).det ≠ 0 :=
-  Matrix.det_ne_zero_of_left_inverse (neg_formJ_mul_formJ (r := r) (k := k))
+  rw [Matrix.neg_mul, HardMathSupport.Timmesfeld.DefChar.spFormJ_mul_self, neg_neg]
 
 private lemma formJ_bilin_nondegenerate : (Matrix.toBilin' (formJ r k)).Nondegenerate :=
   Matrix.nondegenerate_toBilin'_iff.mpr
-    (Matrix.nondegenerate_of_det_ne_zero (formJ_det_ne_zero (r := r) (k := k)))
+    (Matrix.Nondegenerate.of_det_ne_zero (StandardType.AutPSp.formJ_det (n := r) (K := k)))
 
 private lemma formJ_dot_self (h2 : (2 : k) ≠ 0) (u : Fin r ⊕ Fin r → k) :
     u ⬝ᵥ (formJ r k *ᵥ u) = 0 := by
   have h := Matrix.dotProduct_transpose_mulVec (formJ r k) u u
-  rw [formJ_transpose, Matrix.neg_mulVec, dotProduct_neg] at h
+  rw [HardMathSupport.Timmesfeld.DefChar.spFormJ_transpose, Matrix.neg_mulVec, dotProduct_neg] at h
   have h2' : (2 : k) * (u ⬝ᵥ (formJ r k *ᵥ u)) = 0 := by
     rw [two_mul]
     nth_rewrite 2 [← h]
     exact add_neg_cancel _
   exact (mul_eq_zero.mp h2').resolve_left h2
-
-private lemma formJ_dot_swap (u v : Fin r ⊕ Fin r → k) :
-    u ⬝ᵥ (formJ r k *ᵥ v) = -(v ⬝ᵥ (formJ r k *ᵥ u)) := by
-  have h := Matrix.dotProduct_transpose_mulVec (formJ r k) u v
-  rw [formJ_transpose, Matrix.neg_mulVec, dotProduct_neg] at h
-  rw [← h, neg_neg]
 
 private lemma exists_formJ_dot_ne_zero {u : Fin r ⊕ Fin r → k} (hu : u ≠ 0) :
     ∃ x, u ⬝ᵥ (formJ r k *ᵥ x) ≠ 0 := by
@@ -64,7 +41,7 @@ private lemma exists_formJ_dot_ne_zero {u : Fin r ⊕ Fin r → k} (hu : u ≠ 0
     exact hu (funext fun i => by simpa using h i)
   refine ⟨-((formJ r k) *ᵥ Pi.single i 1), ?_⟩
   have hx : formJ r k *ᵥ -((formJ r k) *ᵥ Pi.single i 1) = Pi.single i 1 := by
-    rw [Matrix.mulVec_neg, Matrix.mulVec_mulVec, formJ_mul_formJ, Matrix.neg_mulVec,
+    rw [Matrix.mulVec_neg, Matrix.mulVec_mulVec, HardMathSupport.Timmesfeld.DefChar.spFormJ_mul_self, Matrix.neg_mulVec,
       neg_neg, Matrix.one_mulVec]
   rw [hx]
   have h1 : u ⬝ᵥ Pi.single i 1 = u i := by
@@ -82,7 +59,7 @@ private lemma vecMulVec_formJ_skew (z : Fin r ⊕ Fin r → k) :
       formJ r k * vecMulVec z (z ᵥ* formJ r k) = 0 := by
   have hneg : formJ r k *ᵥ z = -(z ᵥ* formJ r k) := by
     have h := Matrix.vecMul_transpose (formJ r k) z
-    rw [formJ_transpose, Matrix.vecMul_neg] at h
+    rw [HardMathSupport.Timmesfeld.DefChar.spFormJ_transpose, Matrix.vecMul_neg] at h
     exact h.symm
   rw [Matrix.transpose_vecMulVec, Matrix.vecMulVec_mul, Matrix.mul_vecMulVec, hneg,
     Matrix.neg_vecMulVec, add_neg_cancel]
@@ -471,7 +448,7 @@ theorem exists_sq_zero_commute_gsp {k : Type} [Field k] [Finite k] (hk : ringCha
     have h := congrArg Matrix.det hA
     rw [Matrix.det_mul, Matrix.det_mul, Matrix.det_transpose, Matrix.det_smul, h0] at h
     have hz : (0 : k) = ν ^ Fintype.card (Fin r ⊕ Fin r) * (formJ r k).det := by simpa using h
-    exact (mul_ne_zero (pow_ne_zero _ hν) (formJ_det_ne_zero (r := r) (k := k))) hz.symm
+    exact (mul_ne_zero (pow_ne_zero _ hν) (StandardType.AutPSp.formJ_det (n := r) (K := k))) hz.symm
   have hμ : μ ≠ 0 := by
     intro h0
     have h := congrArg Matrix.det hAA

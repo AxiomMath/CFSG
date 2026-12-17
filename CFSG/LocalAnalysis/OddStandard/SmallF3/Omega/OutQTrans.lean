@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec3Defs
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -10,14 +11,6 @@ open Subgroup CFSG
 open scoped MatrixGroups
 
 variable {G : Type} [Group G]
-
-private theorem aor_isSubnormal_subgroupOf_restrict {K M E : Subgroup G} (hEM : E ≤ M)
-    (h : (K.subgroupOf M).IsSubnormal) : (K.subgroupOf E).IsSubnormal := by
-  have hEq : (K.subgroupOf M).comap (Subgroup.inclusion hEM) = K.subgroupOf E := by
-    ext x
-    simp [Subgroup.mem_subgroupOf]
-  rw [← hEq]
-  exact h.comap _
 
 private theorem aor_isSubnormal_subgroupOf_trans {A B C : Subgroup G} (hAB : A ≤ B)
     (hA : (A.subgroupOf B).IsSubnormal) (hB : (B.subgroupOf C).IsSubnormal) :
@@ -63,26 +56,6 @@ theorem aor_subnormal_subgroupOf_subgroupOf {B D K : Subgroup G} (_hDB : D ≤ B
     exact Iff.rfl
   rw [← hEq]
   exact h.comap φ
-
-theorem aor_centralizer_pair_subgroupOf (y : G) (s : ↥(centralizer ({y} : Set G))) :
-    (centralizer ({(s : G), y} : Set G)).subgroupOf (centralizer ({y} : Set G)) =
-      centralizer ({s} : Set ↥(centralizer ({y} : Set G))) := by
-  ext ⟨g, hg⟩
-  have hyg : y * g = g * y := mem_centralizer_iff.mp hg y (Set.mem_singleton y)
-  rw [mem_subgroupOf, mem_centralizer_iff, mem_centralizer_iff]
-  constructor
-  · intro h x hx
-    rw [Set.mem_singleton_iff] at hx
-    rw [hx]
-    exact Subtype.ext (h (s : G) (Set.mem_insert _ _))
-  · intro h x hx
-    rw [Set.mem_insert_iff] at hx
-    rcases hx with hx | hx
-    · rw [hx]
-      exact congrArg Subtype.val (h s (Set.mem_singleton s))
-    · rw [Set.mem_singleton_iff] at hx
-      rw [hx]
-      exact hyg
 
 theorem aor_exists_hom_of_isSL23Mod {Q : Type} [Group Q] [Finite Q] (h : IsSL23Mod Q) :
     ∃ χ : Q →* SL(2, ZMod 3), Function.Surjective χ ∧ Odd (Nat.card χ.ker) := by

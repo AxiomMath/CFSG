@@ -4,6 +4,11 @@ public import CFSG.RankThree.PartTwo.Sec4.HeringK419OneFieldOrders
 import CFSG.RankThree.PartTwo.Sec19.Step1911Proof
 import CFSG.Dihedral.Glauberman.DicksonMaxUp
 import CFSG.RankThree.PartTwo.Sec14.Item148Res8ProofSLTwo
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Models.PGLOrders
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_9
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Mathlib.NumberTheory.Padics.PadicVal.Basic
 
 public section
 
@@ -19,11 +24,11 @@ section Types
 theorem four_dvd_card_isType419 {K : Type} [Group K] (h : IsType419 K) : 4 ∣ Nat.card K := by
   rcases Res419Two.card_cases h with h6 | hU | ⟨h8, -⟩
   · obtain ⟨e⟩ := h6
-    rw [Nat.card_congr e.toEquiv, Res4Three419.card_alternatingGroup_six]
+    rw [Nat.card_congr e.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six]
     norm_num
   · obtain ⟨e⟩ := hU
     rw [Nat.card_congr e.toEquiv,
-      CFSG.RankThree.PartTwo.Sec19.Step1911Proof.card_projSU_three_three]
+      PGLModel.card_projSU_three_three]
     norm_num
   · exact (pow_dvd_pow 2 (by norm_num : 2 ≤ 8)).trans h8
 
@@ -32,11 +37,11 @@ theorem card_ne_small_isType419 {K : Type} [Group K] (h : IsType419 K) {c : ℕ}
   intro hK
   rcases Res419Two.card_cases h with h6 | hU | ⟨h8, -⟩
   · obtain ⟨e⟩ := h6
-    rw [Nat.card_congr e.toEquiv, Res4Three419.card_alternatingGroup_six] at hK
+    rw [Nat.card_congr e.toEquiv, CFSG.ComponentClassification.CatalogueSchreierAlternating.DegreeSix.card_alternating_six] at hK
     omega
   · obtain ⟨e⟩ := hU
     rw [Nat.card_congr e.toEquiv,
-      CFSG.RankThree.PartTwo.Sec19.Step1911Proof.card_projSU_three_three] at hK
+      PGLModel.card_projSU_three_three] at hK
     omega
   · rw [hK] at h8
     have := Nat.le_of_dvd (by omega) h8
@@ -137,14 +142,14 @@ theorem not_isType419_of_injective_slTwo {E : Type} [Field E] [Finite E] [CharP 
   · exact hcommK fun a b => (IsCyclic.commGroup (α := H)).mul_comm a b
   ·
     have hodd3 : Odd (2 ^ (n : ℕ) - 1) := by
-      simpa using odd_two_pow_pow_sub_one (j := 1) hn1 le_rfl
+      simpa using odd_pow_sub_one_two_pow (j := 1) hn1 le_rfl
     have hg1 : Nat.gcd (2 ^ (n : ℕ) - 1) 2 = 1 :=
       Nat.Coprime.gcd_eq_one (Nat.coprime_two_right.mpr hodd3)
     rw [hEcard, hg1, Nat.div_one, Nat.div_one] at hz
     have hzodd : Odd z := by
       rcases hz with hz | hz
       · exact Odd.of_dvd_nat hodd3 hz
-      · exact Odd.of_dvd_nat (by simpa using odd_two_pow_pow_add_one (j := 1) hn1 le_rfl) hz
+      · exact Odd.of_dvd_nat (by simpa using LocalAnalysis.GLTheoremA.CatDistinct.odd_pow_two_pow_add_one (j := 1) hn1 le_rfl) hz
     rw [← hcardH, hzc] at h4
     obtain ⟨k, hk⟩ := hzodd
     omega

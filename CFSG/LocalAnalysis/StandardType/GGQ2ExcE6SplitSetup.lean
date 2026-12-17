@@ -62,7 +62,7 @@ theorem e6SplitLangSetup_holds : E6SplitLangSetup := by
   intro K _ _ hK E hE hcard
   classical
   let Ω := AlgebraicClosure K
-  have hcharK : CharP K 2 := charP_two_of_card_pow (m := 1) (by norm_num [hK])
+  have hcharK : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' (f := 1) (by norm_num [hK])
   have hcharΩ : CharP Ω 2 := charP_of_injective_algebraMap (algebraMap K Ω).injective 2
   have h3 : 3 ∣ Nat.card K + 1 := by norm_num [hK]
   obtain ⟨Fr, g0, ζ, hζ, F, hFr, hg0C, hg0Fr, hζo, hFrζ, hsurj, hbc⟩ :=
@@ -89,7 +89,7 @@ theorem e6SplitLangSetup_holds : E6SplitLangSetup := by
     (CFSG.LieType.Chevalley.baseChangeGL_injective (algebraMap K Ω)).comp
       (Subgroup.subtype_injective _)
   have hperf : commutator ↥(adjointGroup Tag.E6 K) = ⊤ :=
-    CFSG.HardMathSupport.Timmesfeld.CrossChar.commutator_adjointGroup_E6_eq_top K
+    HardMathSupport.Dickson.Sec6.I923.commutator_adjointGroup_e6 K
   have hd : LangDescent D 5 ι₀ :=
     langDescent_untw 3 (Or.inl ⟨rfl, rfl⟩) hFr D rfl Nat.prime_five (by norm_num) hperf
   have hfin : Finite D.model := hd.finite_model

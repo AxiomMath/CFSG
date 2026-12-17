@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Transfer
 public import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3Sylow
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -362,20 +364,12 @@ theorem Frame.subgroupOf {G T : Subgroup X} (hF : Frame G T) :
     exact Subgroup.mem_bot.mpr (Subtype.ext hmem)
   isPGroup := hF.isPGroup.comap_subtype
 
-omit [Group X] in
-theorem sup_subgroupOf_eq_top {X : Type} [Group X] (G T : Subgroup X) :
-    G.subgroupOf (G ⊔ T) ⊔ T.subgroupOf (G ⊔ T) = ⊤ := by
-  rw [← Subgroup.subgroupOf_sup le_sup_left le_sup_right, Subgroup.subgroupOf_self]
-
 theorem map_subtype_inf_subgroupOf {L A B : Subgroup X} (hA : A ≤ L) :
     (A.subgroupOf L ⊓ B.subgroupOf L).map L.subtype = A ⊓ B := by
   rw [Subgroup.map_inf_eq _ _ _ L.subtype_injective, Subgroup.subgroupOf_map_subtype,
     Subgroup.subgroupOf_map_subtype, inf_eq_left.mpr hA]
   apply le_antisymm (inf_le_inf_left A inf_le_left)
   exact le_inf inf_le_left (le_inf inf_le_right (inf_le_left.trans hA))
-
-theorem map_subtype_top (L : Subgroup X) : (⊤ : Subgroup L).map L.subtype = L := by
-  rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
 
 theorem SylowFrame.subgroupOf [Finite X] {G T S : Subgroup X} (h : SylowFrame G T S) :
     SylowFrame (G.subgroupOf (G ⊔ T)) (T.subgroupOf (G ⊔ T)) (S.subgroupOf (G ⊔ T)) := by
@@ -384,10 +378,10 @@ theorem SylowFrame.subgroupOf [Finite X] {G T S : Subgroup X} (h : SylowFrame G 
   have hTL : T ≤ L := le_sup_right
   have hSL : S ≤ L := h.sylow.le
   refine { toFrame := h.toFrame.subgroupOf, sylow := ?_, sylow_normalizer := ?_ }
-  · rw [sup_subgroupOf_eq_top, ← isSylowOf_map_subtype_iff L, Subgroup.subgroupOf_map_subtype,
-      inf_eq_left.mpr hSL, map_subtype_top]
+  · rw [subgroupOf_sup_eq_top, ← isSylowOf_map_subtype_iff L, Subgroup.subgroupOf_map_subtype,
+      inf_eq_left.mpr hSL, map_top_subtype]
     exact h.sylow
-  · rw [sup_subgroupOf_eq_top, top_inf_eq, ← Subgroup.subgroupOf_normalizer_eq hTL,
+  · rw [subgroupOf_sup_eq_top, top_inf_eq, ← Subgroup.subgroupOf_normalizer_eq hTL,
       ← isSylowOf_map_subtype_iff L, map_subtype_inf_subgroupOf hSL,
       Subgroup.subgroupOf_map_subtype, inf_comm (Subgroup.normalizer (T : Set X)) L]
     exact h.sylow_normalizer
@@ -400,7 +394,7 @@ theorem Hyp43.subgroupOf [Finite X] {G T Q H : Subgroup X} (h : Hyp43 G T Q H) :
     have hQL : Q ≤ G ⊔ T := h.le.trans h.le_sup
     rw [← Subgroup.subgroupOf_normalizer_eq hQL]
     exact fun x hx => h.le_normalizer hx
-  le_sup := by rw [sup_subgroupOf_eq_top]; exact le_top
+  le_sup := by rw [subgroupOf_sup_eq_top]; exact le_top
   sylow := by
     have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
     have hQL : Q ≤ G ⊔ T := h.le.trans h.le_sup

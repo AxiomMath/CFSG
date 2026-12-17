@@ -81,7 +81,7 @@ theorem exists_alt_frame (hp2 : p ≠ 2) (hq : p ^ f % 4 = 1) {A : GL (Fin 4) K}
           (P' : Matrix (Fin 4) (Fin 4) K) = bJ y₁ (h.bar y₁)⁻¹ := by
   classical
   have : Finite K := h.finite
-  have h2K : (2 : K) ≠ 0 := two_ne_zero_of_odd h hp2
+  have h2K : (2 : K) ≠ 0 := GH74.Generic.BProg.B3.S45EvenN5D8.two_ne_zero_of_prime_ne_two h hp2
   obtain ⟨l, hl⟩ : ∃ l : K, l ^ 2 = -1 := by
     let : Fintype K := Fintype.ofFinite K
     have hcK : Fintype.card K % 4 = 1 := by

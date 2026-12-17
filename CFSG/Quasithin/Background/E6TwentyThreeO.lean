@@ -72,7 +72,7 @@ theorem e623A6Over_of (h311 : Theorem311Stmt) (hlist : Lemma115_3_List)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hV2 : IsPGroup 2 V := h.isPGroup_V
   have hVc : ∀ a ∈ V, ∀ b ∈ V, a * b = b * a := fun a ha b hb =>
-    B2F.isElemAbelian_comm h.isElemAbelian ha hb
+    LocalAnalysis.RankThreeTheoremC.parity_comm h.isElemAbelian ha hb
   have h15 : HypE615 hV M := Or.inr hm
   have h6 : 6 ≤ E3.mQuot V ⊥ := (e6_17 h311 hV h h15 hr1).2
   have hgN : g ∈ Subgroup.normalizer (V : Set G) := hg.2
@@ -86,7 +86,7 @@ theorem e623A6Over_of (h311 : Theorem311Stmt) (hlist : Lemma115_3_List)
   have hU₁U₀ : U₁ ≤ U₀ := inf_le_left
   have hU₁V : U₁ ≤ V := hU₁U₀.trans hU₀V
   have hq1 : E3.mQuot V U₁ ≤ 3 := by
-    have h1 := mQuot_inf_le (U := U₀) (U' := CFSG.conjugate U g) hV2
+    have h1 := LocalAnalysis.WeakClosure81.mQuot_inf_le_add (U := U₀) (U' := CFSG.conjugate U g) hV2
     rw [← hU₁def, mQuot_conjugate hgN] at h1
     omega
   have hU₁1 : U₁ ≠ ⊥ := by
@@ -179,7 +179,7 @@ theorem e623A6Over_of (h311 : Theorem311Stmt) (hlist : Lemma115_3_List)
     have hNn : ((Y ⊓ Subgroup.centralizer (W : Set G)).subgroupOf
         (Subgroup.centralizer (W : Set G))).Normal := by
       rw [Subgroup.normal_subgroupOf_iff_le_normalizer hNW]
-      exact B2F.le_normalizer_inf
+      exact LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf
         ((Subgroup.centralizer_le (hU₁W₀.trans hW₀W.le)).trans hH₁N) Subgroup.le_normalizer
     obtain ⟨S, hS, hSV⟩ := exists_isSylowIn_le_centralizer_of_mQuot_lt hV h hWV hW1 hqW hNW hNn
     exact ⟨S, by rw [hYW]; exact hS, hSV⟩

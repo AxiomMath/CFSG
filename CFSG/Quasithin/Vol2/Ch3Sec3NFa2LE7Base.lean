@@ -2,6 +2,8 @@ module
 
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Quasithin.Background.F9Tilde
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Shared.Mathlib.GroupTheory.Index
 
 public section
 
@@ -12,17 +14,10 @@ open CFSG.Open CFSG.Quasithin CFSG.LieType.BorelTits CFSG.QuasithinUnique
 variable {G : Type} [Group G] [Finite G]
 
 omit [Finite G] in
-theorem relIndex_sup_of_le_normalizer {B TC : Subgroup G}
-    (hB : B ≤ Subgroup.normalizer (TC : Set G)) : TC.relIndex (B ⊔ TC) = TC.relIndex B := by
-  let := Subgroup.normal_subgroupOf_of_le_normalizer hB
-  let := Subgroup.normal_subgroupOf_sup_of_le_normalizer hB
-  exact Nat.card_congr (QuotientGroup.quotientInfEquivProdNormalizerQuotient B TC hB).toEquiv.symm
-
-omit [Finite G] in
 theorem mIdx_inf_eq_mIdx_sup {B TC : Subgroup G} (hB : B ≤ Subgroup.normalizer (TC : Set G)) :
     mIdx B (B ⊓ TC) = mIdx (B ⊔ TC) TC := by
   unfold mIdx
-  rw [Subgroup.inf_relIndex_left, relIndex_sup_of_le_normalizer hB]
+  rw [Subgroup.inf_relIndex_left, relIndex_sup_right_of_le_normalizer hB]
 
 structure E7Pair (Z U TC G2 R : Subgroup G) (g : G) : Prop where
   card_Z : Nat.card Z = 2

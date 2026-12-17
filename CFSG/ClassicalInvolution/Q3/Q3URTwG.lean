@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.Q3URTwF
 public import CFSG.ClassicalInvolution.Q3.Q3URTwB
 public import CFSG.ClassicalInvolution.Q3.Q3WARow
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -61,10 +62,10 @@ theorem UCtx3.fixed_layer_of_pow {J : Subgroup G} {w : G} (c : UCtx3 2 Ω J w) {
   have hθx : ∀ x, θ x = c.d.ψ (g * x * g⁻¹) := fun x => by rw [hθ]; rfl
   have hθker : θ.ker ≤ Subgroup.center (Su (GaloisField 3 2) 3 1 (2 + 1)) := by
     rw [hθ]
-    exact ker_comp_conj_le_center c.d.ψ c.d.ker_le g
+    exact ker_conj_comp_le_center c.d.ψ c.d.ker_le g
   have hθrange : θ.range = c.d.ψ.range := by
     rw [hθ]
-    exact range_comp_conj c.d.ψ g
+    exact lfc_range_comp_conj c.d.ψ g
   have hψθ : ∀ r, c.d.ψ r ∈ θ.range := fun r => by
     rw [hθrange]
     exact ⟨r, rfl⟩
@@ -142,7 +143,7 @@ theorem centralizer_pow_eq_one (h3 : OddThreeFreeInput) {G : Type} [Group G] [Fi
   set 𝔖 : Set (Subgroup G) := {L | L ∈ conjClass3 K ∧ L ≤ Subgroup.centralizer ({u} : Set G) ∧
     ∃ L₀ ∈ conjClass3 K, L₀ ≠ L ∧ Commutes L₀ L ∧ L₀ ≤ Subgroup.centralizer ({u} : Set G)}
   have hsub : 𝔖 ⊆ conjClass3 K := fun L hL => hL.1
-  have hAS : A ∈ 𝔖 := ⟨hA, hAu, B, hB, hne.symm, Gaps.commutes_symm hAB, hBu⟩
+  have hAS : A ∈ 𝔖 := ⟨hA, hAu, B, hB, hne.symm, Commutes.symm hAB, hBu⟩
   have hcl : ∀ N ∈ 𝔖, ∀ L ∈ conjClass3 K, L ≠ N → Commutes N L → L ∈ 𝔖 := by
     rintro N ⟨hN, hNu, N₀, hN₀, hne0, hc0, hN₀u⟩ L hL hLN hNL
     exact ⟨hL, key N hN N₀ hN₀ hne0 hc0 hNu hN₀u L hL hLN hNL, N, hN, fun h => hLN h.symm, hNL,
@@ -155,7 +156,7 @@ theorem centralizer_pow_eq_one (h3 : OddThreeFreeInput) {G : Type} [Group G] [Fi
     rw [Subgroup.mem_center_iff]
     intro g
     exact Subgroup.mem_centralizer_singleton_iff.mp (htop (Subgroup.mem_top g))
-  rw [CoreAssembly.center_eq_bot hnab, Subgroup.mem_bot] at hcen
+  rw [center_eq_bot_of_nonabelian hnab, Subgroup.mem_bot] at hcen
   exact hcen
 
 end Centralizer

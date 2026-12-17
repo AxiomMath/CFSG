@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LieType.SeitzGeneration.HeisTorusDefs
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -21,18 +22,11 @@ theorem mul_eq_zero_of_rootSuppIn {I : Finset (Fin p)} {N M : Matrix (Fin p) (Fi
     · simp [h2]
     · exact ((hN a b h1).2 (hM b c h2).1).elim
 
-theorem diagonal_mul_diagonal_inv_eq_one {t : Fin p → F} (ht : ∀ i, t i ≠ 0) :
-    diagonal t * diagonal t⁻¹ = 1 := by
-  rw [Matrix.diagonal_mul_diagonal, ← Matrix.diagonal_one]
-  congr 1
-  funext i
-  simp [ht i]
-
 theorem diag_conj_one_add_mul_one_sub {I : Finset (Fin p)} {M : Matrix (Fin p) (Fin p) F}
     (hM : RootSuppIn I M) {t : Fin p → F} (ht : ∀ i, t i ≠ 0) :
     diagonal t * (1 + M) * diagonal t⁻¹ * (1 - M) =
       1 + Matrix.of (fun a b => (t a / t b - 1) * M a b) := by
-  have hDD : diagonal t * diagonal t⁻¹ = 1 := diagonal_mul_diagonal_inv_eq_one ht
+  have hDD : diagonal t * diagonal t⁻¹ = 1 := diagonal_mul_diagonal_inv ht
   have hentry : ∀ a b, (diagonal t * M * diagonal t⁻¹) a b = t a * M a b * (t b)⁻¹ := by
     intro a b
     simp [Matrix.mul_diagonal, Matrix.diagonal_mul]
@@ -78,7 +72,7 @@ theorem exists_conj_mem_of_rootSuppIn {K : Subgroup (SpecialLinearGroup (Fin p) 
   have hdK : d ∈ K := hK d ⟨t, hd⟩
   have hdinv : ((d⁻¹ : SpecialLinearGroup (Fin p) F) : Matrix (Fin p) (Fin p) F) =
       diagonal t⁻¹ :=
-    isolate_coe_inv_eq_of_mul_eq_one d (by rw [hd]; exact diagonal_mul_diagonal_inv_eq_one ht)
+    isolate_coe_inv_eq_of_mul_eq_one d (by rw [hd]; exact diagonal_mul_diagonal_inv ht)
   have hid : (1 + M) * (1 - M) = 1 := by
     rw [show (1 + M) * (1 - M) = 1 - M * M by noncomm_ring,
       mul_eq_zero_of_rootSuppIn hM hM, sub_zero]

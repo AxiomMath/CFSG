@@ -203,7 +203,7 @@ theorem stronglyClosed_of_weaklyClosed (hCen : BenderCenterInput)
     have hgV := hV _ hu2V hu2 g hg2
     have hgM : g ∈ M := by
       rw [← H.normalizer_omega_eq]
-      exact conjSubgroup_eq_self_iff.mp hgV
+      exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hgV
     exact (Subgroup.mem_normalizer_iff.mp (H.normal hgM) u).mp hu
 
 theorem exists_sylow_le (hsc : ∀ u ∈ U, ∀ g : G, g * u * g⁻¹ ∈ M → g * u * g⁻¹ ∈ U) :
@@ -235,8 +235,8 @@ theorem exists_sylow_le (hsc : ∀ u ∈ U, ∀ g : G, g * u * g⁻¹ ∈ M → 
   have hN : ∀ q ∈ (Q : Subgroup G), q ∈ Subgroup.normalizer (S₀ : Set G) → q ∈ S₀ := by
     intro q hq hqN
     have hqU : q ∈ Subgroup.normalizer (U : Set G) := by
-      rw [← conjSubgroup_eq_self_iff]
-      refine Subgroup.eq_of_le_of_card_ge (fun z hz => ?_) (by rw [card_conjSubgroup])
+      rw [← LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff]
+      refine Subgroup.eq_of_le_of_card_ge (fun z hz => ?_) (by rw [Stroth80.natCard_conjSubgroup])
       rw [mem_conjSubgroup] at hz
       have h2 : q * (q⁻¹ * z * q) * q⁻¹ ∈ S₀ :=
         (Subgroup.mem_normalizer_iff.mp hqN _).mp (hUS₀ hz)
@@ -274,7 +274,7 @@ theorem not_weaklyClosed (hGold : GoldschmidtInput) (hCen : BenderCenterInput)
   have hUMn : U ≤ Mn := Subgroup.le_normalClosure
   have hUnot : ∀ g : G, conjSubgroup g U = U → g ∈ M := fun g hg => by
     rw [← H.normalizer_U_eq]
-    exact conjSubgroup_eq_self_iff.mp hg
+    exact LargeExtraspecial.S9.TIX.conjSubgroup_eq_self_iff.mp hg
   have hU1 : U ≠ ⊥ := fun h => H.omega_ne_bot (by
     rw [eq_bot_iff, ← h]
     exact PartTwo.omegaOneSub_le U)
@@ -301,7 +301,7 @@ theorem not_weaklyClosed (hGold : GoldschmidtInput) (hCen : BenderCenterInput)
       rw [hOG, Subgroup.card_map_of_injective Mn.subtype_injective]
       exact hodd
     have hOM : OG ⊓ M = ⊥ := by
-      refine H.eq_bot_of_odd inf_le_right (fun m hm => mem_normalizer_inf
+      refine H.eq_bot_of_odd inf_le_right (fun m hm => ABGLocalTools.mem_normalizer_inf
         ((Subgroup.normalizer_eq_top_iff.mpr hOGn) ▸ Subgroup.mem_top m)
           (Subgroup.le_normalizer hm))
         (Odd.of_dvd_nat hOGodd (Subgroup.card_dvd_of_le inf_le_left))

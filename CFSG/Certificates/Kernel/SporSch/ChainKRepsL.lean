@@ -3,6 +3,9 @@ module
 public import CFSG.Certificates.Kernel.SporSch.ChainKReps
 public import Certificates.Data.Kernel.Spor.MCount
 public import CFSG.Certificates.Kernel.SporSch.ChainKOdd
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Data.Nat.Init
 
 public section
 
@@ -18,7 +21,7 @@ variable {n w : Nat}
 theorem bpos_zero (nw pm S c x lo hi : Nat) :
     bpos nw pm S c x 0 lo hi = if lo < hi ∧ blk S nw pm lo = x then lo else c := by
   change nIf(bAnd(Nat.blt lo hi, Nat.beq (blk S nw pm lo) x), lo, c) = _
-  simp only [Orb.nIf_eq, bAnd_eq, Bool.and_eq_true, Nat.blt_eq, beq_dec, decide_eq_true_eq]
+  simp only [KC.SlpM.chk_nIf, bAnd_eq, Bool.and_eq_true, Nat.blt_eq, beq_dec, decide_eq_true_eq]
 
 theorem bpos_succ (nw pm S c x d lo hi : Nat) :
     bpos nw pm S c x (d + 1) lo hi =
@@ -29,9 +32,9 @@ theorem bpos_succ (nw pm S c x d lo hi : Nat) :
       strictN (Nat.shiftRight (Nat.add lo hi) (nat_lit 1)) (fun mid =>
         nIf(Nat.blt x (blk S nw pm mid), bpos nw pm S c x d lo mid,
           bpos nw pm S c x d mid hi))) = _
-  rw [Orb.strictN_eq]
-  simp only [Orb.nIf_eq, bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq, beq_dec,
-    decide_eq_true_eq, Nat.succ_eq_add_one, Nat.add_eq, Orb.shr_eq, Nat.pow_one]
+  rw [QMdlK.strictN_q]
+  simp only [KC.SlpM.chk_nIf, bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.ble_eq, beq_dec,
+    decide_eq_true_eq, Nat.succ_eq_add_one, Nat.add_eq, sh_div, Nat.pow_one]
 
 theorem bpos_sound (nw pm S c x : Nat) : ∀ d lo hi, bpos nw pm S c x d lo hi < c →
     blk S nw pm (bpos nw pm S c x d lo hi) = x
@@ -100,13 +103,6 @@ theorem bmem_complete {nw pm S c : Nat} (hc : c ≤ 2 ^ 32)
 @[expose] noncomputable def mstep (c : Nat) (q : Nat → Nat) (k M : Nat) : Nat :=
   if q k < c ∧ ¬ M.testBit (q k) then M ||| (1 <<< q k) else M ||| (1 <<< c)
 
-theorem hasBit_eq (M l : Nat) : hasBit M l = M.testBit l := by
-  unfold hasBit
-  rw [Bool.eq_iff_iff, Nat.blt_eq]
-  change 0 < M &&& 1 <<< l ↔ _
-  rw [Nat.one_shiftLeft, Nat.and_two_pow, Nat.pos_iff_ne_zero]
-  cases M.testBit l <;> simp
-
 theorem testBit_mstep_mono (c : Nat) (q : Nat → Nat) (k M b : Nat) (h : M.testBit b = true) :
     (mstep c q k M).testBit b = true := by
   unfold mstep
@@ -163,21 +159,6 @@ theorem mask_facts {c : Nat} {q : Nat → Nat}
   rw [this]
   exact testBit_foldl_mono' c q _ _ _ _ h1
 
-theorem lenN_eq' : ∀ l : List Nat, lenN l = l.length
-  | [] => rfl
-  | _ :: l => congrArg Nat.succ (lenN_eq' l)
-
-theorem nget_eq : ∀ (l : List Nat) (i : Nat), nget l i = l.getD i 0
-  | [], _ => rfl
-  | _ :: _, 0 => rfl
-  | _ :: l, i + 1 => nget_eq l i
-
-theorem allLtN_iff (b : Nat) : ∀ l : List Nat, allLtN b l = true ↔ ∀ x ∈ l, x < b
-  | [] => by simp [allLtN]
-  | x :: l => by
-    change bAnd(Nat.blt x b, allLtN b l) = true ↔ _
-    rw [bAnd_eq, Bool.and_eq_true, Nat.blt_eq, allLtN_iff b l, List.forall_mem_cons]
-
 theorem blk_packL {nw : Nat} {L : List Nat} (hL : ∀ x ∈ L, x < 2 ^ nw) (k : Nat) :
     blk (packL nw L) nw (mask nw) k = L.getD k 0 := by
   change pg nw (mask nw) (packL nw L) k = _
@@ -230,16 +211,16 @@ theorem clsOK_facts {A Ai B Bi mx cap R : Nat} {BlL P Lb SL : List Nat}
     exact this
   · have := allN_iff.1 h9 k hk
     simp only [Orb.bIf_eq, Orb.strictB_eq, Bool.and_eq_true, beq_dec,
-      decide_eq_true_eq, hk0, ↓reduceIte, Nat.blt_eq, nget_eq, Orb.nIf_eq] at this
+      decide_eq_true_eq, hk0, ↓reduceIte, Nat.blt_eq, PK.nget_eq, KC.SlpM.chk_nIf] at this
     obtain ⟨hp, -, he⟩ := this
     exact ⟨hp, he⟩
   · have e := Nat.eq_of_beq_eq_true h10
-    rw [Orb.shr_eq, foldUp_eq] at e
+    rw [sh_div, foldUp_eq] at e
     rw [Nat.shiftRight_eq_div_pow]
     refine (congrArg (· / 2 ^ SL.length)
       (congrArg (fun f => (List.range SL.length).foldl f 0) ?_)).trans e
     funext M k
-    simp only [Orb.strictN_eq, Orb.nIf_eq, Orb.bIf_eq, hasBit_eq, mstep]
+    simp only [QMdlK.strictN_q, KC.SlpM.chk_nIf, Orb.bIf_eq, PK.hasBit_eq, mstep]
     by_cases ha : bpos (n * w) (mask (n * w)) (packL (n * w) SL) SL.length (BlL.getD k 0) 32 0
       SL.length < SL.length <;>
     by_cases hb : M.testBit (bpos (n * w) (mask (n * w)) (packL (n * w) SL) SL.length
@@ -309,7 +290,7 @@ theorem list_class :
     rw [hqv k hk]
     exact hBLc k hk
   have hshr : ∀ s, SL.getD s 0 >>> (n * w) = 0 := fun s => shr_of_lt (getD_lt hS s)
-  have hinc := lt_of_consec (c := c) (ST := fun k => SL.getD k 0) hinc1
+  have hinc := strict_of_succ (N := c) (L := fun k => SL.getD k 0) hinc1
   have hmem : ∀ z, z ∈ CFSG.Sporadic.SmallOddCore.conjClass K r ↔
       ∃ k < c, PRep n w (SL.getD k 0) z := by
     intro z
@@ -330,13 +311,13 @@ theorem list_class :
         exact ⟨k', hk', by rw [e]; exact prep_conjK hn pB pBi pz⟩
     · rintro ⟨k, hk, pz⟩
       obtain ⟨z', hz', pz'⟩ := hSc k hk
-      rw [prep_unique pz pz']
+      rw [Suz27216.suzPrep_eq pz pz']
       exact hz'
   refine ⟨?_, hmem⟩
   refine Set.ncard_eq_of_bijective (fun k hk => Classical.choose (hSc k hk))
     (fun z hz => ?_) (fun k hk => (Classical.choose_spec (hSc k hk)).1) (fun i j hi hj e => ?_)
   · obtain ⟨k, hk, pz⟩ := (hmem z).1 hz
-    exact ⟨k, hk, prep_unique (Classical.choose_spec (hSc k hk)).2 pz⟩
+    exact ⟨k, hk, Suz27216.suzPrep_eq (Classical.choose_spec (hSc k hk)).2 pz⟩
   · have p1 := (Classical.choose_spec (hSc i hi)).2
     have p2 := (Classical.choose_spec (hSc j hj)).2
     rw [e] at p1
@@ -416,14 +397,14 @@ theorem datum_facts {gA gB : Equiv.Perm (Fin n)} {tA tB : List Nat} (hA : tA = i
   have hwn : n < 2 ^ w := by omega
   have pA := (prep_packL (g := gA) hf.2).1
   have pB := (prep_packL (g := gB) hf.2).1
-  rw [clsOneR_eq, Bool.and_eq_true, Bool.and_eq_true, allLtN_iff, allLtN_iff] at hc
+  rw [clsOneR_eq, Bool.and_eq_true, Bool.and_eq_true, VOrb.TowerLib.allLtN_iff, VOrb.TowerLib.allLtN_iff] at hc
   obtain ⟨⟨hBl, hS⟩, hc⟩ := hc
-  have e : Nat.shiftLeft 1 (n * w) = 2 ^ (n * w) := by rw [Orb.shl_eq', Nat.one_mul]
+  have e : Nat.shiftLeft 1 (n * w) = 2 ^ (n * w) := by rw [k7_shl, Nat.one_mul]
   rw [e] at hBl hS
   have hcl := list_class hn hw pA (prep_pinvS hwn pA).1 pB (prep_pinvS hwn pB).1 hBl hS hc pR hpos
   obtain ⟨h1, h2, h3, h4, -⟩ := clsOK_facts hBl hS hc
   refine ⟨hcl.1, h1, (orderOf_of_ordC pR).trans h2, hcl.2,
-    lt_of_consec (c := SL.length) (ST := fun k => SL.getD k 0) h4, hS, ?_⟩
+    strict_of_succ (N := SL.length) (L := fun k => SL.getD k 0) h4, hS, ?_⟩
   rw [← h3]
   exact getD_lt hBl 0
 

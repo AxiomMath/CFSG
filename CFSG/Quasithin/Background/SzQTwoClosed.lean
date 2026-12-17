@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Defs
 import CFSG.LieType.BorelTits.Basic
 import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma114Models
 import CFSG.Adapters.QiuzhenLegacy.BenderSuzuki.BenderSuzukiBorel
+import CFSG.Shared.Open.Catalog
 
 public section
 
@@ -41,12 +42,6 @@ theorem le_normalizer_of_pCoreOf_ne_bot {K : Type*} [Group K] [Finite K] (S : Sy
     (dvd_pow_self 2 hm.ne').trans (hcard ▸ Subgroup.card_dvd_of_le hle)
   exact (Nat.not_even_iff_odd.mpr hodd) (even_iff_two_dvd.mpr hdvd)
 
-private theorem sz_eq_suzukiMatrixGroup (n : ℕ) :
-    Sz n = CFSG.BenderSuzuki.MatrixGroups.SuzukiMatrixGroup n :=
-  (show CFSG.Theory.Comparator.SzModel n = Sz n by
-      simp only [CFSG.Theory.Comparator.SzModel, CFSG.Theory.Comparator.SzGenerators, Sz,
-        SzGenerators]).symm.trans (CFSG.BenderSuzuki.szModel_eq_suzukiMatrixGroup n)
-
 theorem le_normalizer_of_solvable {K : Type} [Group K] [Finite K]
     {n : ℕ} (hn : 1 ≤ n) (e : K ≃* ↥(Sz n)) (S : Sylow 2 K) {A : Subgroup K}
     (hSA : (S : Subgroup K) ≤ A) (hA : Group.IsSolvable ↥A) :
@@ -64,7 +59,7 @@ theorem le_normalizer_of_solvable {K : Type} [Group K] [Finite K]
   have hcyc : ∀ (r : ℕ) [Fact r.Prime], r ≠ 2 → ∀ R : Sylow r K, IsCyclic ↥(R : Subgroup K) := by
     intro r _ hr R
     exact CFSG.BenderSuzuki.lemma114_suzuki_oddSylow_isCyclic_of_equiv
-      (e.trans (MulEquiv.subgroupCongr (sz_eq_suzukiMatrixGroup n))) r hr R
+      (e.trans (MulEquiv.subgroupCongr (SignalizerFunctorTheorem.McBride.SzModel.sz_eq_suzukiMatrixGroup n))) r hr R
   exact le_normalizer_of_pCoreOf_ne_bot S hSE hSA
     (pCoreOf_two_ne_bot_of_solvable_of_nonabelian_sylow hcyc S hnc hSA hA)
 

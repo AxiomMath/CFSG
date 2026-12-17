@@ -1,6 +1,7 @@
 module
 
 public import CFSG.HardMathSupport.Cooperstein.Coordinator.F4Exc.Family
+import CFSG.Mathlib.RingTheory.Coprime.Basic
 
 set_option linter.unusedSectionVars false
 
@@ -104,11 +105,6 @@ theorem not_dvd_pow_sub_one {n g gh j : ℕ} (hg : 1 ≤ g) (hgn : g ∣ n) (ht2
     omega
   have := (Nat.pow_lt_pow_iff_right (by norm_num : 1 < 2)).1 this
   omega
-
-theorem odd_coprime_two_pow {g : ℕ} (hg : Odd g) (b : ℕ) : IsCoprime (g : ℤ) ((2 : ℤ) ^ b) := by
-  refine IsCoprime.pow_right ?_
-  obtain ⟨k, rfl⟩ := hg
-  exact ⟨1, -(k : ℤ), by push_cast; ring⟩
 
 theorem sep_gamma {n gh : ℕ} (hgh3 : 3 ≤ gh) (hodd : Odd gh)
     (hord : ∀ j, 0 < j → j < n → ¬ gh ∣ 2 ^ j - 1)

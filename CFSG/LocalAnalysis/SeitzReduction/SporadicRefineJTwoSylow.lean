@@ -17,7 +17,7 @@ open CFSG.ComponentClassification.FixedCommutingProduct (fixedSubgroup)
     ∀ W : Subgroup (Perm (Fin 315)), W ≤ j2S → W ≤ j2P → Nat.card W = 16 →
       (∀ w ∈ W, w * w = 1) → (∀ w ∈ W, x * w * x⁻¹ ∈ W) →
       ∃ a ∈ W, ∃ b ∈ W, a * x = x * a ∧ b * x = x * b ∧ a ≠ 1 ∧ b ≠ 1 ∧
-        a.support.card ≠ b.support.card
+        a.supportFinset.card ≠ b.supportFinset.card
 
 section Model
 
@@ -130,7 +130,7 @@ theorem j2OuterFixedClassesInput_of_sylow (h : J2SylowSupportInput) :
     have h1 := hNsub.conj_mem ⟨p, hPR hp⟩ (by simpa [Subgroup.mem_subgroupOf] using hp) ⟨y, hy⟩
     simpa [Subgroup.mem_subgroupOf] using h1
   set x : Perm (Fin 315) := g⁻¹ * (x₀ : Perm (Fin 315)) * g with hxdef
-  have hxS : x ∈ j2S := hg _ (mem_sup_right (mem_zpowers _))
+  have hxS : x ∈ j2S := hg _ (Subgroup.mem_sup_right (mem_zpowers _))
   have hxP : x ∉ j2P := by
     intro hx
     apply hx₀P
@@ -147,7 +147,7 @@ theorem j2OuterFixedClassesInput_of_sylow (h : J2SylowSupportInput) :
   have hW''S : W'' ≤ j2S := by
     rintro _ ⟨w, hw, rfl⟩
     rw [hconj]
-    exact hg w (mem_sup_left hw)
+    exact hg w (Subgroup.mem_sup_left hw)
   have hW''P : W'' ≤ j2P := by
     rintro _ ⟨w, hw, rfl⟩
     rw [hconj]
@@ -185,7 +185,7 @@ theorem j2OuterFixedClassesInput_of_sylow (h : J2SylowSupportInput) :
         ((MulAut.conj g⁻¹).toMonoidHom (ι k))⁻¹ := by
     rw [← hk]
     simp only [map_mul, map_inv]
-  rw [hb', Equiv.Perm.card_support_conj]
+  rw [hb', Equiv.Perm.card_supportFinset_conj]
 
 theorem lFiveJTwoInput_of_sylow (h : J2SylowSupportInput) :
     LinearPilot.LFiveJTwoInput :=

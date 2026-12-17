@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrLangTypeA
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeALift
 public import CFSG.LocalAnalysis.StandardType.GGTableBTypeABstarDvd
 public import CFSG.LocalAnalysis.StandardType.GGNbrGraphField
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -83,14 +84,6 @@ theorem map_of_isDiag {τ : F ≃+* F} {g : Matrix.SpecialLinearGroup (Fin d) F}
   · rw [hg hab]
     exact map_zero τ
 
-theorem diag_ne_zero {D : GL (Fin d) F} {t : Fin d → F}
-    (hD : (D : Matrix (Fin d) (Fin d) F) = diagonal t) (j : Fin d) : t j ≠ 0 := by
-  intro hj
-  have h1 := D.isUnit.map (Matrix.detMonoidHom (n := Fin d) (R := F))
-  rw [Matrix.coe_detMonoidHom, hD, det_diagonal,
-    Finset.prod_eq_zero (Finset.mem_univ j) hj] at h1
-  exact not_isUnit_zero h1
-
 theorem coe_swap_mul_slConjugation [CharP F 2] {D : GL (Fin d) F} {t : Fin d → F}
     (hD : (D : Matrix (Fin d) (Fin d) F) = diagonal t) (k l : Fin d) :
     ((swapElt k l * CatalogueBHigherLinearAction.slConjugation d F D (swapElt k l) :
@@ -99,13 +92,6 @@ theorem coe_swap_mul_slConjugation [CharP F 2] {D : GL (Fin d) F} {t : Fin d →
   rw [Matrix.SpecialLinearGroup.coe_mul, LinearFlag.coe_slConjugation, coe_swapElt,
     TypeA.coe_inv_of_diagonal hD, hD, ← Matrix.mul_assoc, ← Matrix.mul_assoc,
     swap_mul_diagonal, diagonal_mul_diagonal]
-  rfl
-
-theorem slConjugation_toGL (g h : Matrix.SpecialLinearGroup (Fin d) F) :
-    CatalogueBHigherLinearAction.slConjugation d F (Matrix.SpecialLinearGroup.toGL g) h =
-      g * h * g⁻¹ := by
-  apply Subtype.ext
-  rw [LinearFlag.coe_slConjugation, ← map_inv]
   rfl
 
 theorem pow_conj_eq {X : Type*} [Group X] {φ : Matrix.SpecialLinearGroup (Fin d) F →* X} {x : X}
@@ -206,8 +192,8 @@ theorem exists_weyl_elt {G : Type*} [Group G] [Finite G] [Finite F] [CharP F 2]
         group
       rw [← pow_conj_eq hx n h, hn, e1, hx, ← map_mul, ← map_mul]
       congr 1
-      rw [map_mul, map_mul, MulAut.mul_apply, MulAut.mul_apply, slConjugation_toGL,
-        slConjugation_toGL, hP, swapElt_inv]
+      rw [map_mul, map_mul, MulAut.mul_apply, MulAut.mul_apply, ClassicalInvolution.Balance.StrongBalance.Linear.slConjugation_toGL,
+        ClassicalInvolution.Balance.StrongBalance.Linear.slConjugation_toGL, hP, swapElt_inv]
     obtain ⟨c, hc⟩ := exists_scalar_of_forall_conj_eq hφ hcomp
     set t := diag (Dx : Matrix (Fin d) (Fin d) F) with ht
     have hDxt : (Dx : Matrix (Fin d) (Fin d) F) = diagonal t :=
@@ -227,7 +213,7 @@ theorem exists_weyl_elt {G : Type*} [Group G] [Finite G] [Finite F] [CharP F 2]
     rw [diagonal_apply_eq, scalar_apply, diagonal_apply_eq] at hci hck
     rw [Equiv.swap_apply_of_ne_of_ne hik hil] at hci
     rw [Equiv.swap_apply_left] at hck
-    have htk : t k ≠ 0 := diag_ne_zero hDxt k
+    have htk : t k ≠ 0 := ne_zero_of_diagonal hDxt k
     have heq' : t i = t k := heq
     rw [heq'] at hci
     have h1 : t k = t l := by
@@ -282,7 +268,7 @@ theorem exists_ne_diag_of_nbr [Finite G] {p : ℕ} {B : Subgroup G} {x : G} {D J
   set t := diag (D₁ : Matrix (Fin d) (Fin d) F) with ht
   have hDt : (D₁ : Matrix (Fin d) (Fin d) F) = diagonal t :=
     ((isDiag_iff_diagonal_diag _).mp hD₁).symm
-  have hc0 : t i₀ ≠ 0 := diag_ne_zero hDt i₀
+  have hc0 : t i₀ ≠ 0 := ne_zero_of_diagonal hDt i₀
   have hscal : D₁ = Matrix.GeneralLinearGroup.scalar (Fin d) (Units.mk0 (t i₀) hc0) := by
     apply Units.ext
     rw [Matrix.GeneralLinearGroup.coe_scalar, Units.val_mk0, hDt, scalar_apply]

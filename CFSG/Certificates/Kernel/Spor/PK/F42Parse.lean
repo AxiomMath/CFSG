@@ -4,7 +4,13 @@ public import CFSG.Certificates.Kernel.Spor.PK.F42Mat
 public import CFSG.Certificates.Kernel.Spor.PK.Str
 import all Init.Data.String.Slice
 import all Init.Data.String.Search
+import all Init.Data.String.Slice.Numeric
 public import CFSG.Certificates.Kernel.Misc.F42Defs
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Mathlib.Data.Char
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Star_4
 
 public section
 
@@ -14,23 +20,6 @@ open CFSG.KC.Ord CFSG.KC.LQT.P CFSG.KC.Misc CFSG.KC.Misc.F42 CFSG.F3.Native
 open CFSG.LieType.Multipliers.F42 (parseInts)
 
 namespace F42Parse
-
-private theorem beq_false_of_ne' {a b : ℕ} (h : a ≠ b) : Nat.beq a b = false :=
-  Bool.eq_false_iff.2 fun h' => h (Nat.eq_of_beq_eq_true h')
-
-private theorem ble_true {a b : ℕ} (h : a ≤ b) : Nat.ble a b = true := by
-  rw [← Nat.ble_eq] at h
-  exact h
-
-private theorem ble_false {a b : ℕ} (h : ¬ a ≤ b) : Nat.ble a b = false := by
-  rw [Bool.eq_false_iff]
-  intro h'
-  rw [Nat.ble_eq] at h'
-  exact h h'
-
-private theorem testBit_false_of_lt_pow {N k b : ℕ} (h : N < 2 ^ k) (hb : k ≤ b) :
-    N.testBit b = false :=
-  Nat.testBit_eq_false_of_lt (Nat.lt_of_lt_of_le h (Nat.pow_le_pow_right Nat.two_pos hb))
 
 end F42Parse
 
@@ -59,7 +48,7 @@ theorem afterNL_eq (cs : List ℕ) : afterNL cs = (cs.dropWhile fun c => c != 10
     by_cases h : c = 10
     · subst h
       simp
-    · rw [beq_false_of_ne' h]
+    · rw [nbeqF h]
       simp [h, ih]
 
 @[expose] def f42Entries (cs : List ℕ) : List ℕ :=
@@ -68,31 +57,6 @@ theorem afterNL_eq (cs : List ℕ) : afterNL cs = (cs.dropWhile fun c => c != 10
     if 48 ≤ c ∧ c ≤ 57 then c - 48 else 0
 
 namespace F42Parse
-
-private theorem ofNat_toNat_cases (c : ℕ) :
-    ((Char.ofNat c).toNat = c ∨ (Char.ofNat c).toNat = 0) ∧
-      (c < 128 → (Char.ofNat c).toNat = c) := by
-  unfold Char.ofNat
-  split
-  · exact ⟨Or.inl rfl, fun _ => rfl⟩
-  · rename_i h
-    exact ⟨Or.inr rfl, fun hc => absurd (Or.inl (by omega)) h⟩
-
-private theorem ofNat_eq_char {c : ℕ} {d : Char} (hd : 0 < d.toNat) (hd' : d.toNat < 128) :
-    Char.ofNat c = d ↔ c = d.toNat := by
-  rw [← Char.toNat_inj]
-  obtain ⟨h1, h2⟩ := ofNat_toNat_cases c
-  constructor
-  · intro h
-    omega
-  · intro h
-    rw [h, Char.ofNat_toNat]
-
-private theorem ne_nl_ofNat (c : ℕ) : (Char.ofNat c != '\n') = (c != 10) := by
-  rw [Bool.eq_iff_iff]
-  simp only [bne_iff_ne, ne_eq]
-  rw [ofNat_eq_char (d := '\n') (by decide) (by decide)]
-  rfl
 
 private theorem wsChar_ofNat (c : ℕ) :
     wsChar (Char.ofNat c) = (c == 32 || c == 9 || c == 10 || c == 13 || c == 11 || c == 12) := by
@@ -110,23 +74,6 @@ private theorem wsChar_ofNat (c : ℕ) :
   rw [e1, e2, e3, e4]
   omega
 
-private theorem digit_ofNat (c : ℕ) :
-    (if (decide ('0' ≤ Char.ofNat c) && decide (Char.ofNat c ≤ '9')) = true then
-        (Char.ofNat c).toNat - '0'.toNat else 0) = if 48 ≤ c ∧ c ≤ 57 then c - 48 else 0 := by
-  obtain ⟨h1, h2⟩ := ofNat_toNat_cases c
-  have e0 : '0'.toNat = 48 := rfl
-  have e9 : '9'.toNat = 57 := rfl
-  have hc : ((decide ('0' ≤ Char.ofNat c) && decide (Char.ofNat c ≤ '9')) = true) ↔
-      (48 ≤ c ∧ c ≤ 57) := by
-    simp only [Bool.and_eq_true, decide_eq_true_eq, Char.le_def, UInt32.le_iff_toNat_le,
-      Char.toNat_val]
-    rw [e0, e9]
-    omega
-  by_cases h : 48 ≤ c ∧ c ≤ 57
-  · rw [ite_eq_left (hc.2 h), ite_eq_left h, e0]
-    omega
-  · rw [ite_eq_right (fun h' => h (hc.1 h')), ite_eq_right h]
-
 end F42Parse
 
 theorem decodeEntries_strL (cs : List ℕ) : decodeEntries (strL cs) = f42Entries cs := by
@@ -136,7 +83,7 @@ theorem decodeEntries_strL (cs : List ℕ) : decodeEntries (strL cs) = f42Entrie
   rw [h1, List.dropWhile_map, ← List.map_drop, List.filter_map, List.map_map]
   have e1 : ((fun x : Char => x != '\n') ∘ Char.ofNat) = fun c : ℕ => c != 10 := by
     funext c
-    exact ne_nl_ofNat c
+    exact F42Parse.ne_nl_ofNat c
   have e2 : ((fun c : Char => !wsChar c) ∘ Char.ofNat) =
       fun c : ℕ => !(c == 32 || c == 9 || c == 10 || c == 13 || c == 11 || c == 12) := by
     funext c
@@ -145,7 +92,7 @@ theorem decodeEntries_strL (cs : List ℕ) : decodeEntries (strL cs) = f42Entrie
       c.toNat - '0'.toNat else 0) ∘ Char.ofNat) =
       fun c : ℕ => if 48 ≤ c ∧ c ≤ 57 then c - 48 else 0 := by
     funext c
-    exact digit_ofNat c
+    exact F42Parse.digit_ofNat c
   rw [e1, e2, e3]
 
 namespace F42Parse
@@ -194,7 +141,7 @@ private theorem decR_ent {c : ℕ} (h : wsK c = false) (l : List ℕ) (i acc : �
     by_cases h2 : v = 2
     · subst h2
       simp
-    · rw [beq_false_of_ne' h2, ite_eq_right h2]
+    · rw [nbeqF h2, ite_eq_right h2]
       rfl
   · have : andB (Nat.blt 0 v) (Nat.blt i 2704) = false := by
       rw [Bool.eq_false_iff]
@@ -253,9 +200,6 @@ private theorem entBit_step (G : List ℕ) (i b : ℕ) :
       split_ifs <;> omega
     · split_ifs <;> omega
 
-private theorem getD_of_le {G : List ℕ} {b : ℕ} (h : G.length ≤ b) : G.getD b 0 = 0 := by
-  simp [List.getD_eq_getElem?_getD, List.getElem?_eq_none h]
-
 private theorem entFold_testBit (G : List ℕ) : ∀ (n i acc : ℕ), i + n = G.length → ∀ b,
     (entFold (G.drop i) i acc).testBit b = (acc.testBit b || entBit G i b) := by
   intro n
@@ -269,10 +213,10 @@ private theorem entFold_testBit (G : List ℕ) : ∀ (n i acc : ℕ), i + n = G.
       simp only [ne_eq, Bool.or_eq_true, Bool.and_eq_true, decide_eq_true_eq, not_or]
       constructor
       · rintro ⟨⟨h1, h2⟩, h3⟩
-        rw [getD_of_le (by omega)] at h3
+        rw [getD_ge (by omega)] at h3
         simp at h3
       · rintro ⟨⟨h1, h2⟩, h3⟩
-        rw [getD_of_le (by omega)] at h3
+        rw [getD_ge (by omega)] at h3
         simp at h3
     rw [this]
     simp [entFold]
@@ -384,7 +328,7 @@ theorem decodeK_entries (cs : List ℕ) :
       unfold entBit
       simp [hb1, hb2, ← hb, hj]
       omega
-    · have h1 : (pk52 X).testBit b = false := testBit_false_of_lt_pow (pk52_lt hcan) (by omega)
+    · have h1 : (pk52 X).testBit b = false := bit_hi (pk52_lt hcan) (by omega)
       rw [h1]
       unfold entBit
       simp
@@ -558,7 +502,7 @@ private theorem fmtRun_digit {c : ℕ} (hc : 48 ≤ c ∧ c ≤ 57) (cs : List �
     fmtRun (c :: cs) st = fmtRun cs 2 := by
   have h1 : orB (Nat.beq c 32) (Nat.beq c 10) = false := by
     rw [orB_eq, Bool.or_eq_false_iff]
-    exact ⟨beq_false_of_ne' (by omega), beq_false_of_ne' (by omega)⟩
+    exact ⟨nbeqF (by omega), nbeqF (by omega)⟩
   have h2 : andB (Nat.ble 48 c) (Nat.ble c 57) = true := by
     simp [andB_eq, Nat.ble_eq, hc]
   show Bool.rec (motive := fun _ => Bool) _ _ (orB (Nat.beq c 32) (Nat.beq c 10)) = _
@@ -574,7 +518,7 @@ private theorem fmtRun_other {c : ℕ} (h1 : c ≠ 32) (h2 : c ≠ 10) (h3 : ¬ 
     (h4 : c ≠ 45) (cs : List ℕ) (st : ℕ) : fmtRun (c :: cs) st = false := by
   have e1 : orB (Nat.beq c 32) (Nat.beq c 10) = false := by
     rw [orB_eq, Bool.or_eq_false_iff]
-    exact ⟨beq_false_of_ne' h1, beq_false_of_ne' h2⟩
+    exact ⟨nbeqF h1, nbeqF h2⟩
   have e2 : andB (Nat.ble 48 c) (Nat.ble c 57) = false := by
     rw [Bool.eq_false_iff]
     simpa [andB_eq, Nat.ble_eq] using h3
@@ -583,14 +527,14 @@ private theorem fmtRun_other {c : ℕ} (h1 : c ≠ 32) (h2 : c ≠ 10) (h3 : ¬ 
   show Bool.rec (motive := fun _ => Bool) _ _ (andB (Nat.ble 48 c) (Nat.ble c 57)) = _
   rw [e2]
   show Bool.rec (motive := fun _ => Bool) _ _ (Nat.beq c 45) = _
-  rw [beq_false_of_ne' h4]
+  rw [nbeqF h4]
 
 private theorem intsRun_nil (st : ℕ) :
     intsRun [] st = if 2 ≤ st then [intsK.codeOf st] else [] := by
   show Bool.rec (motive := fun _ => List ℕ) _ _ (Nat.ble 2 st) = _
   by_cases h : 2 ≤ st
   · rw [ite_eq_left h, ble_true h]
-  · rw [ite_eq_right h, ble_false h]
+  · rw [ite_eq_right h, ble_ne h]
 
 private theorem intsRun_sep {c : ℕ} (hc : c = 32 ∨ c = 10) (cs : List ℕ) (st : ℕ) :
     intsRun (c :: cs) st = (if 2 ≤ st then [intsK.codeOf st] else []) ++ intsRun cs 0 := by
@@ -602,7 +546,7 @@ private theorem intsRun_sep {c : ℕ} (hc : c = 32 ∨ c = 10) (cs : List ℕ) (
   by_cases h : 2 ≤ st
   · rw [ite_eq_left h, ble_true h]
     rfl
-  · rw [ite_eq_right h, ble_false h]
+  · rw [ite_eq_right h, ble_ne h]
     rfl
 
 private theorem intsRun_digit {c : ℕ} (hc : 48 ≤ c ∧ c ≤ 57) (cs : List ℕ) (st : ℕ) :
@@ -610,7 +554,7 @@ private theorem intsRun_digit {c : ℕ} (hc : 48 ≤ c ∧ c ≤ 57) (cs : List 
       intsRun cs (2 + (2 * (10 * intsK.valOf st + (c - 48)) + intsK.signOf st)) := by
   have h1 : orB (Nat.beq c 32) (Nat.beq c 10) = false := by
     rw [orB_eq, Bool.or_eq_false_iff]
-    exact ⟨beq_false_of_ne' (by omega), beq_false_of_ne' (by omega)⟩
+    exact ⟨nbeqF (by omega), nbeqF (by omega)⟩
   have h2 : andB (Nat.ble 48 c) (Nat.ble c 57) = true := by
     simp [andB_eq, Nat.ble_eq, hc]
   show Bool.rec (motive := fun _ => List ℕ) _ _ (orB (Nat.beq c 32) (Nat.beq c 10)) = _
@@ -625,7 +569,7 @@ private theorem intsRun_other {c : ℕ} (h1 : c ≠ 32) (h2 : c ≠ 10) (h3 : ¬
     (cs : List ℕ) (st : ℕ) : intsRun (c :: cs) st = intsRun cs 1 := by
   have e1 : orB (Nat.beq c 32) (Nat.beq c 10) = false := by
     rw [orB_eq, Bool.or_eq_false_iff]
-    exact ⟨beq_false_of_ne' h1, beq_false_of_ne' h2⟩
+    exact ⟨nbeqF h1, nbeqF h2⟩
   have e2 : andB (Nat.ble 48 c) (Nat.ble c 57) = false := by
     rw [Bool.eq_false_iff]
     simpa [andB_eq, Nat.ble_eq] using h3
@@ -642,13 +586,9 @@ private def intsSt (ng : Bool) (ds : List ℕ) : ℕ :=
 
 private def tokPre (ng : Bool) (ds : List ℕ) : List ℕ := (if ng then [45] else []) ++ ds
 
-private theorem decVal_snoc (ds : List ℕ) (c : ℕ) :
-    decVal (ds ++ [c]) = 10 * decVal ds + (c - 48) := by
-  simp [decVal, List.foldl_append]
-
 private theorem valOf_lt {st : ℕ} (h : st < 2) : intsK.valOf st = 0 := by
   show Bool.rec (motive := fun _ => ℕ) 0 _ (Nat.ble 2 st) = 0
-  rw [ble_false (by omega)]
+  rw [ble_ne (by omega)]
 
 private theorem valOf_ge {st : ℕ} (h : 2 ≤ st) : intsK.valOf st = (st - 2) / 2 := by
   show Bool.rec (motive := fun _ => ℕ) 0 _ (Nat.ble 2 st) = _
@@ -661,7 +601,7 @@ private theorem signOf_zero : intsK.signOf 0 = 0 := rfl
 
 private theorem signOf_ge {st : ℕ} (h : 2 ≤ st) : intsK.signOf st = (st - 2) % 2 := by
   show Bool.rec (motive := fun _ => ℕ) _ 1 (Nat.beq st 1) = _
-  rw [beq_false_of_ne' (by omega)]
+  rw [nbeqF (by omega)]
   rfl
 
 private theorem codeOf_ge {st : ℕ} (h : 2 ≤ st) : intsK.codeOf st =
@@ -730,7 +670,7 @@ private theorem intsSt_digit (ng : Bool) (ds : List ℕ) {c : ℕ} (_hc : 48 ≤
     2 + (2 * (10 * intsK.valOf (intsSt ng ds) + (c - 48)) + intsK.signOf (intsSt ng ds)) =
       intsSt ng (ds ++ [c]) := by
   have hne : ds ++ [c] ≠ [] := by simp
-  rw [intsSt_ne hne, decVal_snoc]
+  rw [intsSt_ne hne, T46Pk.decVal_snoc]
   by_cases hd : ds = []
   · subst hd
     rw [valOf_intsSt_nil, signOf_intsSt_nil]
@@ -835,7 +775,7 @@ private theorem fmtRun_nil_iff' (st : ℕ) : fmtRun [] st = true ↔ st ≠ 1 :=
     subst e
     simp at h
   · intro h
-    rw [beq_false_of_ne' h]
+    rw [nbeqF h]
     rfl
 
 private theorem fmtRun_nil_iff (ng : Bool) (ds : List ℕ) :

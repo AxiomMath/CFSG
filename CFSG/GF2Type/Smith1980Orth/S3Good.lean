@@ -1,6 +1,7 @@
 module
 
 public import CFSG.GF2Type.Smith1980Orth.S3GoodType
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -23,7 +24,7 @@ theorem nonempty_rebase (D : S2Data S) : Nonempty (Rebase D) := by
   obtain ⟨P, hP⟩ := CFSG.ClassicalGroups.Orthogonal.exists_hypPair D.QV_nondegenerate D.QV_aV
     (aV_ne_zero D.good.H D.good.ht)
   have hzQa : S.z ∈ S.Qa D.g := S.z_mem_Qa D.good.H.conj_mem D.good.H.conj_ne
-  have hc₀Q : D.g⁻¹ * S.z * D.g ∈ S.QG := (SME.mem_Qa_iff S D.g S.z).mp hzQa
+  have hc₀Q : D.g⁻¹ * S.z * D.g ∈ S.QG := (Quasithin.H13.AS91.mem_Qa_iff_conj S D.g S.z).mp hzQa
   have hc₀z : D.g⁻¹ * S.z * D.g ≠ S.z := by
     intro h
     apply D.good.H.conj_ne
@@ -77,7 +78,7 @@ theorem types_of_good_base_of (D : S2Data S) (hG : D.GoodTransport) {k : G}
       exact D.good.H.conj_mem)
     rw [T.Qa_g₁]
     exact S.mem_Qa_symm hne ha₀
-  have hyQ : T.g₁⁻¹ * x * T.g₁ ∈ S.QG := (SME.mem_Qa_iff S T.g₁ x).mp hxa
+  have hyQ : T.g₁⁻¹ * x * T.g₁ ∈ S.QG := (Quasithin.H13.AS91.mem_Qa_iff_conj S T.g₁ x).mp hxa
   have hy1 : T.g₁ * (T.g₁⁻¹ * x * T.g₁) * T.g₁⁻¹ = x := by group
   have hyH : T.g₁⁻¹ * x * T.g₁ ∈ T.H := by
     refine T.mem_H.mpr ⟨S.QG_le_M hyQ, ?_⟩
@@ -98,7 +99,7 @@ theorem types_of_good_base_of (D : S2Data S) (hG : D.GoodTransport) {k : G}
   obtain ⟨s, hs0, hsQ, hcases⟩ := (D.isConj_z_iff_coord hyQ hyz).mp hconj
   have hzX : S.z ∈ S.QG ⊓ S.Qa T.g₁⁻¹ := ⟨S.z_mem_QG, T.z_mem_Qa_inv⟩
   have hyc : T.g₁⁻¹ * x * T.g₁ ∉ S.Qa T.g₁⁻¹ := by
-    rw [SME.mem_Qa_iff, inv_inv, hy1]
+    rw [Quasithin.H13.AS91.mem_Qa_iff_conj, inv_inv, hy1]
     exact hxQ
   have hyP : S.cl (T.g₁⁻¹ * x * T.g₁) ∉ D.Pfst (aV D.good.ht) := by
     intro hmem
@@ -122,7 +123,7 @@ theorem types_of_good_base_of (D : S2Data S) (hG : D.GoodTransport) {k : G}
         rw [← T.betaV_aV]
         exact hβ
       rw [polar_comm]
-      exact OrthoF2.zmod2_eq_one_of_ne_zero h1
+      exact zmod_two_eq_one h1
     have h : T.Psi ⟨_, hyH⟩ = D.t * T.psi (HypPerp.projZ T.P 0) := by
       rw [T.Psi_eq_of_cl hyQ hyH hcl, hb, one_smul, hG.phi_f T]
     rw [show HypPerp.projZ T.P (0 : Vt S D.g D.t) = 0 from map_zero _, T.psi_zero,

@@ -14,10 +14,8 @@ public import CFSG.LocalAnalysis.LargeEvenClassification.CyclicTwoFourGenerators
 public import CFSG.LocalAnalysis.LargeEvenClassification.MacWilliamsReduction
 public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourFullObstruction
 public import CFSG.LocalAnalysis.LargeEvenClassification.SmallCfourProperSubgroups
-public import CFSG.Walter.Bender1970.S2
 public import CFSG.Walter.Bender1970.S3.Basic
 public import CFSG.Walter.Bender1970.S3.Tools
-public import CFSG.Walter.PSL2Facts
 public import Certificates.Certificate100
 public import Certificates.Certificate101
 public import Certificates.Certificate102
@@ -32,6 +30,12 @@ public import Certificates.Certificate96
 public import Certificates.Certificate97
 public import Certificates.Certificate98
 public import Certificates.Certificate99
+public import CFSG.Walter.Bender1970.S2.AutEven
+public import CFSG.Walter.Bender1970.S2.AutJR
+public import CFSG.Walter.Bender1970.S2.AutOdd
+public import CFSG.Walter.Bender1970.S2.Generation
+public import CFSG.Walter.Bender1970.S2.Involutions
+public import CFSG.Walter.Bender1970.S2.TwoSubgroup
 
 public section
 
@@ -52,7 +56,7 @@ theorem exists_mulAut_conj_of_mem {p : ℕ} {L' R : Type} [Group L'] [Group R]
   have hφp : φ ^ p = 1 := by
     ext g
     obtain ⟨l, rfl⟩ := hψ g
-    have h1 := TypeA.induced_pow ψ hφa p l
+    have h1 := induced_pow ψ hφa p l
     rw [hap] at h1
     simpa using h1
   obtain ⟨g, hg⟩ := hI φ hφI hφp
@@ -91,30 +95,6 @@ theorem inducedSub_eq_map_mulAut_conj {L' R : Type} [Group L'] [Group R]
     exact TypeA.mem_inducedSub.mpr ⟨MulAut.conj l, hl, fun l' => by
       rw [MulAut.conj_apply, MulAut.conj_apply, map_mul, map_mul, map_inv]⟩
 
-private theorem centralizer_map_mulEquiv {G H : Type} [Group G] [Group H] (e : G ≃* H)
-    (X : Set G) :
-    (Subgroup.centralizer X).map e.toMonoidHom = Subgroup.centralizer (e '' X) := by
-  ext y
-  constructor
-  · rintro ⟨x, hx, rfl⟩
-    change x ∈ Subgroup.centralizer X at hx
-    rw [Subgroup.mem_centralizer_iff] at hx
-    change e x ∈ Subgroup.centralizer (e '' X)
-    rw [Subgroup.mem_centralizer_iff]
-    intro z hz
-    obtain ⟨w, hw, rfl⟩ := hz
-    rw [← map_mul, ← map_mul, hx w hw]
-  · intro hy
-    refine ⟨e.symm y, ?_, e.apply_symm_apply y⟩
-    change e.symm y ∈ Subgroup.centralizer X
-    rw [Subgroup.mem_centralizer_iff]
-    change y ∈ Subgroup.centralizer (e '' X) at hy
-    rw [Subgroup.mem_centralizer_iff] at hy
-    intro w hw
-    apply e.injective
-    rw [map_mul, map_mul, e.apply_symm_apply]
-    exact hy (e w) ⟨w, hw, rfl⟩
-
 theorem ggTorusRootGenAvoidKG_of_reflTorusModel {p k r : ℕ} (hp : p.Prime) (hp2 : p ≠ 2)
     {G : Type} [Group G] [Finite G] {I : Set (MulAut G)}
     (hZ : Subgroup.center G = ⊥)
@@ -145,7 +125,7 @@ theorem ggTorusRootGenAvoidKG_of_reflTorusModel {p k r : ℕ} (hp : p.Prime) (hp
     intro x y hxy
     have h1 : MulAut.conj (x⁻¹ * y) = 1 := by
       rw [map_mul, map_inv, hxy, inv_mul_cancel]
-    have h2 := CFSG.InnerNormalizedAutomorphisms.mem_center_of_conj_eq_one h1
+    have h2 := ii4_mem_center_of_conj_eq_one h1
     rw [hZ, Subgroup.mem_bot] at h2
     exact inv_mul_eq_one.mp h2
   have hEea : IsElemAbelian p E := by
@@ -174,7 +154,7 @@ theorem ggTorusRootGenAvoidKG_of_reflTorusModel {p k r : ℕ} (hp : p.Prime) (hp
       have hconjxp : MulAut.conj ((x : G) ^ p) = 1 := by
         rw [map_pow]
         exact hxp
-      have hcenter := CFSG.InnerNormalizedAutomorphisms.mem_center_of_conj_eq_one hconjxp
+      have hcenter := ii4_mem_center_of_conj_eq_one hconjxp
       have hpow : (x : G) ^ p = 1 := by
         rw [hZ] at hcenter
         simpa using hcenter
@@ -249,8 +229,8 @@ theorem ggTorusRootGenAvoidKG_of_reflTorusModel {p k r : ℕ} (hp : p.Prime) (hp
       have hcompO : CFSG.Open.IsComponentOf (S i)
           (Subgroup.centralizer (SuSplitRootGen.torusFix T (f i))) :=
         CFSG.Assembly.isComponentOf_iff_open.mp (hcomp i)
-      rw [htorus i, ← centralizer_map_mulEquiv α (SuSplitRootGen.torusFix T (f i))]
-      exact CFSG.Assembly.isComponentOf_iff_open.mpr (isComponentOf_map_mulEquiv α hcompO)
+      rw [htorus i, ← ggKGLe_map_centralizer α (SuSplitRootGen.torusFix T (f i))]
+      exact CFSG.Assembly.isComponentOf_iff_open.mpr (LocalAnalysis.WeakClosure81.fourFive_isComponentOf_map α hcompO)
     have hdvd' : ∀ i, p ∣ Nat.card ((S i).map α.toMonoidHom) := by
       intro i
       rw [Subgroup.card_map_of_injective α.injective]

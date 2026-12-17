@@ -24,7 +24,7 @@ theorem statedProjMk_surjective (S : Subgroup (GL ι F)) :
 theorem ker_statedProjMk_le_center (S : Subgroup (GL ι F)) :
     (statedProjMk S).ker ≤ center S := by
   rw [QuotientGroup.ker_mk']
-  exact CFSG.LieType.Universal.Spin.statedScalars_subgroupOf_le_center S
+  exact Open.StatedAPI.statedScalars_subgroupOf_le_center S
 
 end Proj
 

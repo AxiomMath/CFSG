@@ -48,8 +48,8 @@ theorem w7_9_1_4_normalizer_pCore_le {G : Type} [Group G] [Finite G]
       (Subgroup.inf_normalizer_le_normalizer_sup S (pCoreOf 2 I))
   have hsupLe : S ⊔ pCoreOf 2 I ≤ S := hSmax.2 ⟨hsupM, hsupp, hsupN⟩ le_sup_left
   have hcoreS : pCoreOf 2 I ≤ S := le_sup_right.trans hsupLe
-  obtain ⟨N', hN'max, hN'ge⟩ := uc22p22u_exists_isMaxTwoLocal
-    (G := G) (H := normalizer (pCoreOf 2 Y : Set G))
+  obtain ⟨N', hN'max, hN'ge⟩ := WeakClosure81.exists_isMaxTwoLocalSubgroup_le
+    (G := G) (L := normalizer (pCoreOf 2 Y : Set G))
     ⟨pCoreOf 2 Y, hYne, hRp, rfl⟩
   by_cases hRS : pCoreOf 2 Y = S
   · have hcoreR : pCoreOf 2 I ≤ pCoreOf 2 Y := by rw [hRS]; exact hcoreS
@@ -147,8 +147,8 @@ theorem w7_9_1_4_le_pCore_of_le_normalizer {G : Type} [Group G] [Finite G]
     have hle : pCoreOf 2 Y ≤ ⊥ := hbot ▸ (hRQ.trans hQcore)
     exact le_bot_iff.mp hle
   have hcalZ : calMOf Z ≠ {M} := by
-    obtain ⟨N'', hN''max, hN''ge⟩ := uc22p22u_exists_isMaxTwoLocal
-      (G := G) (H := normalizer (pCoreOf 2 H : Set G))
+    obtain ⟨N'', hN''max, hN''ge⟩ := WeakClosure81.exists_isMaxTwoLocalSubgroup_le
+      (G := G) (L := normalizer (pCoreOf 2 H : Set G))
       ⟨pCoreOf 2 H, hHne, pCoreOf_isPGroup 2 H, rfl⟩
     have hHN'' : H ≤ N'' := (le_normalizer_pCoreOf 2 H).trans hN''ge
     have hZN'' : Z ≤ N'' := by

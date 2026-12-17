@@ -9,15 +9,6 @@ namespace CFSG.LocalAnalysis.WeakClosure81
 
 open Subgroup
 
-private theorem w16l_map_conjSubgroup_hom {G K : Type*} [Group G] [Group K]
-    (f : G →* K) (A : Subgroup G) (x : G) :
-    CFSG.Quasithin.conjSubgroup (A.map f) (f x) = (CFSG.Quasithin.conjSubgroup A x).map f := by
-  rw [CFSG.Quasithin.conjSubgroup, CFSG.Quasithin.conjSubgroup, Subgroup.map_map,
-    Subgroup.map_map]
-  congr 1
-  ext a
-  simp [map_mul]
-
 private theorem w16l_mem_normalizer_sup_ker {G K : Type*} [Group G] [Group K]
     (f : G →* K) {A : Subgroup G} {b : G}
     (hb : f b ∈ Subgroup.normalizer ((A.map f : Subgroup K) : Set K)) :
@@ -103,7 +94,7 @@ theorem w16l_descent_free {X : Type*} [Group X] [Finite X] {B : Subgroup X}
   intro b hb hbn
   obtain ⟨b₀, hb₀B, hb₀eq⟩ := Subgroup.mem_map.mp hb
   rw [← hb₀eq] at hbn ⊢
-  rw [w16l_map_conjSubgroup_hom (QuotientGroup.mk' (Subgroup.center X)) B x] at hbn
+  rw [w183_conjSubgroup_map (QuotientGroup.mk' (Subgroup.center X)) B x] at hbn
   have hker : (QuotientGroup.mk' (Subgroup.center X)).ker = Subgroup.center X :=
     QuotientGroup.ker_mk' (Subgroup.center X)
   have hb₀N : b₀ ∈ Subgroup.normalizer

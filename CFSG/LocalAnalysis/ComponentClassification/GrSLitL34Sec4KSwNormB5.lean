@@ -51,7 +51,7 @@ theorem false_of_caseB
   have hT2 := GrS4.isPGroup_of_isSylowTwoIn hTsyl
   have hTM := hTsyl.1
   have haT : a ∈ T := hST haS
-  have hKper : ⁅K, K⁆ = K := commutator_eq_of_isPComponent hKM hKc
+  have hKper : ⁅K, K⁆ = K := GH74.GLS.Stage2.Final.Thm6.L2011.perfect_of_pCompIn hKM hKc
   have hTQ := inf_coreKernel_eq_bot hMax hS hbase hs hL34 hT2 hTM haT hTN
   obtain ⟨t, htT, htK, httK, hr2⟩ := eq_or_eq_of_mem hMax hS hbase hs hL34 hTsyl haT hTN
   have hQ : ∀ y ∈ T, y ∈ coreActionKernel K → y ∈ coreActionKernel (conjugate K t) → y = 1 := by

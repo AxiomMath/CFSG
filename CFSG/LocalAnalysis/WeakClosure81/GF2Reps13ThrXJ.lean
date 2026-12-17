@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.WeakClosure81.GF2Reps13ThrXI
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Finite_3
 
 public section
 
@@ -11,14 +13,6 @@ open scoped commutatorElement
 
 variable {W : Type} [CommGroup W] [Finite W]
 variable {A X Q : Subgroup (MulAut W)} {t : MulAut W}
-
-private theorem w16g_two_mul_card_le_sum {ι : Type*} [Fintype ι] (f : ι → ℕ)
-    (h2 : ∀ i, 2 ≤ f i) : 2 * Nat.card ι ≤ ∑ i, f i := by
-  have h := Finset.sum_le_sum (s := Finset.univ) (f := fun _ : ι => 2) (g := f)
-    (fun i _ => h2 i)
-  rw [Finset.sum_const, Finset.card_univ, Nat.nsmul_eq_mul, ← Nat.card_eq_fintype_card,
-    mul_comm] at h
-  exact h
 
 private theorem w16g_sum_le_of_two_le {ι : Type*} [Fintype ι] (f : ι → ℕ)
     (h2 : ∀ i, 2 ≤ f i) (h6 : ∑ i, f i ≤ 6) :
@@ -41,11 +35,6 @@ private theorem w16g_sum_le_of_two_le {ι : Type*} [Fintype ι] (f : ι → ℕ)
       _ ≤ 6 := h6
   omega
 
-private theorem w16g_dParam_three : dParam 3 = 2 := by
-  rw [dParam]
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact orderOf_eq_prime (p := 2) (by decide) (by decide)
-
 theorem s13_three_shape (h : HAb A X Q t 3)
     (hH0 : ∀ y ∈ X, y ≠ 1 → (s13Supp X (Subgroup.zpowers y)).ncard ≠ 1) :
     ((s13Supp X Q).ncard = 2 ∧ Nat.card ↥Q = 3) ∨ ((s13Supp X Q).ncard = 3 ∧ Nat.card ↥Q = 3) ∨
@@ -53,17 +42,17 @@ theorem s13_three_shape (h : HAb A X Q t 3)
   classical
   have hp3 : Nat.Prime 3 := by norm_num
   have hp32 : 3 ≠ 2 := by norm_num
-  have hd3 : dParam 3 = 2 := w16g_dParam_three
+  have hd3 : dParam 3 = 2 := UniquenessCase.PartTwo.s16n9b_dParam_three
   have : Finite (Subgroup W) :=
     Finite.of_injective (fun S : Subgroup W => (S : Set W)) SetLike.coe_injective
   have : Fintype {U : Subgroup W // U ∈ s13Supp X Q} := Fintype.ofFinite _
   have hSsub : s13Supp X Q ⊆ s13IsoComps X := fun U hU => hU.1
   have hSne : (s13Supp X Q).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro hSempty
     apply h.hQ1
     have hcomm_bot : commSub ⊤ Q = ⊥ := by
-      rw [commSub_top_eq_iSup_s13Supp h.hW hp3 hp32 h.hXe h.hQX, hSempty]
+      rw [w16g_commSub_top_eq_iSup_s13Supp h.hW hp3 hp32 h.hXe h.hQX, hSempty]
       simp
     apply le_bot_iff.mp
     intro q hq
@@ -102,11 +91,11 @@ theorem s13_three_shape (h : HAb A X Q t 3)
       exact ⟨hV.1, fun hbot =>
         hV.2 (le_bot_iff.mp ((commSub_mono le_rfl hzple).trans hbot.le))⟩
     have hne : (s13Supp X (Subgroup.zpowers q)).Nonempty := by
-      rw [Set.nonempty_iff_ne_empty]
+      rw [← Set.ne_empty_iff_nonempty]
       intro hemp
       apply hq1
       have hcomm_bot : commSub ⊤ (Subgroup.zpowers q) = ⊥ := by
-        rw [commSub_top_eq_iSup_s13Supp h.hW hp3 hp32 h.hXe
+        rw [w16g_commSub_top_eq_iSup_s13Supp h.hW hp3 hp32 h.hXe
           (Subgroup.zpowers_le.mpr (h.hQX hqQ)), hemp]
         simp
       refine MulEquiv.ext fun w => ?_
@@ -177,7 +166,7 @@ theorem s13_three_ranks (h : HAb A X Q t 3) :
   classical
   have hp3 : Nat.Prime 3 := by norm_num
   have hp32 : 3 ≠ 2 := by norm_num
-  have hd3 : dParam 3 = 2 := w16g_dParam_three
+  have hd3 : dParam 3 = 2 := UniquenessCase.PartTwo.s16n9b_dParam_three
   have : Finite (Subgroup W) :=
     Finite.of_injective (fun S : Subgroup W => (S : Set W)) SetLike.coe_injective
   have : Fintype {U : Subgroup W // U ∈ s13Supp X Q} := Fintype.ofFinite _

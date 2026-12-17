@@ -3,6 +3,9 @@ module
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.MinimalInvariantCommutator
 public import CFSG.RankThree.Coprime.ThompsonElementaryComplement
 public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.theorem_3_6
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.Perm.Cycle.Type
 
 public section
 
@@ -11,25 +14,6 @@ namespace CFSG.Quasithin.Gap6R2.L3
 open scoped commutatorElement
 
 variable {H : Type} [Group H] [Finite H]
-
-theorem odd_card_of_forall_odd {R : Subgroup H} (hR : ∀ x ∈ R, Odd (orderOf x)) :
-    Odd (Nat.card R) := by
-  by_contra hcon
-  have h2 : 2 ∣ Nat.card R := by
-    rw [Nat.not_odd_iff_even] at hcon
-    exact even_iff_two_dvd.mp hcon
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  have hx2 : orderOf (x : H) = 2 := by rw [Subgroup.orderOf_coe]; exact hx
-  have := hR x x.2
-  rw [hx2] at this
-  exact (Nat.not_odd_iff_even.mpr even_two) this
-
-theorem coprime_card_of_isPGroup_two_of_odd {A R : Subgroup H} (hA : IsPGroup 2 A)
-    (hR : Odd (Nat.card R)) : Nat.Coprime (Nat.card A) (Nat.card R) := by
-  obtain ⟨n, hn⟩ := hA.exists_card_eq
-  rw [hn]
-  exact Nat.Coprime.pow_left n (Nat.coprime_two_left.mpr hR)
 
 theorem commutator_eq_bot_of_minimal {Y Tb Vb : Subgroup H}
     (hYc : ∀ x ∈ Y, ∀ y ∈ Y, x * y = y * x) (hYodd : ∀ x ∈ Y, Odd (orderOf x))
@@ -45,9 +29,9 @@ theorem commutator_eq_bot_of_minimal {Y Tb Vb : Subgroup H}
     {R : Subgroup H | R ≤ Y ∧ Tb ≤ Subgroup.normalizer (R : Set H) ∧ ⁅R, Vb⁆ ≠ ⊥}
     ⟨Y, le_rfl, hTY, hne⟩
   have hVR : Vb ≤ Subgroup.normalizer (R : Set H) := hVT.trans hRn
-  have hRodd : Odd (Nat.card R) := odd_card_of_forall_odd fun x hx => hYodd x (hRY hx)
+  have hRodd : Odd (Nat.card R) := GH74.Generic.S45.odd_card_of_forall_odd_orderOf fun x hx => hYodd x (hRY hx)
   have hcop : Nat.Coprime (Nat.card Vb) (Nat.card R) :=
-    coprime_card_of_isPGroup_two_of_odd (hT2.to_le hVT) hRodd
+    coprime_card_of_two_of_odd (hT2.to_le hVT) hRodd
   have hRself : ⁅R, Vb⁆ = R :=
     GorensteinWalter.commutator_eq_self_of_minimal_invariant_coprime Tb R Vb hRn hTV hVR hcop hRne
       fun R' hR'R hR'n hR'ne => by

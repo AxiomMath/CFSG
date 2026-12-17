@@ -10,6 +10,9 @@ public import CFSG.LocalAnalysis.SeitzReduction.SymplecticPilotSetup
 public import CFSG.LocalAnalysis.EvenBN.GMSK.SzFacts
 import CFSG.Timmesfeld.Orders.Distinct
 public import CFSG.Adapters.QiuzhenLegacy.Glauberman.RelIndexSup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Shared.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -171,7 +174,7 @@ private theorem subset_pCore_mul_of_regular {X : Type} [Group X] [Finite X]
     obtain ⟨b, hb⟩ := hd2_pow
     rw [ha, hb] at heq ⊢
     rw [mul_comm (Nat.card ↥(Y ⊓ A))] at heq
-    rw [CFSG.Timmesfeld.Orders.eq_of_two_pow_mul_odd hd1_odd hv_odd heq]
+    rw [eq_of_pow_mul_odd hd1_odd hv_odd heq]
   have hposd2 : 0 < (Y ⊓ A).relIndex Y := by
     have h := Subgroup.relIndex_mul_card (H := Y ⊓ A) (K := Y)
     have hYpos : 0 < Nat.card Y := Nat.card_pos
@@ -248,11 +251,11 @@ private theorem subset_pCore_mul_of_regular {X : Type} [Group X] [Finite X]
     obtain ⟨z, hz, a, ha, rfl⟩ := hy
     exact Set.mul_mem_mul (hYZleP hz) ((inf_le_right : Y ⊓ A ≤ A) ha)
   have hJeq : J = P ⊔ Y := by
-    have h := CFSG.GroupTheory.inf_centralizer_sup_pCoreOf_eq_of_commutator_le
+    have h := GroupTheory.inf_centralizer_sup_pCoreOf_eq_aux
       (L := J) (A := Subgroup.zpowers x) hr hr2
       (IsPGroup.of_card (n := 1) (by rw [Nat.card_zpowers, hord, pow_one]))
       (by rw [Subgroup.commutator_comm]; exact hjx)
-    rw [CFSG.Walter.centralizer_zpowers_eq'] at h
+    rw [centralizer_zpowers_om] at h
     rw [show J ⊓ CX = Y from hYdef.symm, show pCoreOf 2 J = P from hPdef.symm] at h
     rw [sup_comm] at h
     exact h.symm
@@ -328,7 +331,7 @@ theorem subset_pCore_mul_of_regular_three {X : Type} [Group X] [Finite X]
       have hsub : (y : X)⁻¹ * c ∈ CFSG.Open.pCoreOf 2 I := by
         have h1 : y⁻¹ * (⟨c, hcI⟩ : ↥I) ∈ CFSG.pCore 2 ↥I :=
           QuotientGroup.eq.mp hyc
-        exact (CFSG.mem_openPCoreOf_iff (y⁻¹ * (⟨c, hcI⟩ : ↥I))).mpr h1
+        exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (y⁻¹ * (⟨c, hcI⟩ : ↥I))).mpr h1
       have hZmem' : (y : X)⁻¹ * c ∈
           Subgroup.centralizer ({((x : ↥A) : X)} : Set X) ⊓ pCoreOf 2 I :=
         ⟨(Subgroup.centralizer ({((x : ↥A) : X)} : Set X)).mul_mem
@@ -432,7 +435,7 @@ theorem subset_pCore_mul_of_regular_three {X : Type} [Group X] [Finite X]
       exact (CFSG.pCore_normal (p := 2) (G := ↥J)).conj_mem _ hmem _
     have h4 : ((((⟨b, hb'⟩ : ↥A') • (⟨a, ha⟩ : ↥J)) * (⟨a, ha⟩ : ↥J)⁻¹ : ↥J) : X) ∈
         CFSG.Open.pCoreOf 2 J :=
-      (CFSG.mem_openPCoreOf_iff
+      (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff
         (((⟨b, hb'⟩ : ↥A') • (⟨a, ha⟩ : ↥J)) * (⟨a, ha⟩ : ↥J)⁻¹)).mpr h2
     have h5 : (((⟨b, hb'⟩ : ↥A') • (⟨a, ha⟩ : ↥J) : ↥J) : X) = b * a * b⁻¹ := by
       rw [Subgroup.conjMulDistribMulActionOfLeNormalizer_smul_coe]
@@ -496,7 +499,7 @@ theorem k_19_19_torusInv_sp4_three {X : Type} [Group X] [Finite X]
     have h2 : ((a * b⁻¹ : ↥A) : X) ∈ CFSG.Open.pCoreOf 2 I := by
       have h3 : Subgroup.inclusion hAI (a * b⁻¹) ∈ CFSG.pCore 2 ↥I :=
         (QuotientGroup.eq_one_iff (Subgroup.inclusion hAI (a * b⁻¹))).mp h1
-      exact (CFSG.mem_openPCoreOf_iff (Subgroup.inclusion hAI (a * b⁻¹))).mpr h3
+      exact (RankThree.PartTwo.Sec17.PropU.pu_mem_pCoreOf_iff (Subgroup.inclusion hAI (a * b⁻¹))).mpr h3
     have h3 : ((a * b⁻¹ : ↥A) : X) ∈ A ⊓ CFSG.Open.pCoreOf 2 I := ⟨(a * b⁻¹).2, h2⟩
     rw [hAinf, Subgroup.mem_bot] at h3
     exact mul_inv_eq_one.mp (Subtype.ext h3)
@@ -554,13 +557,13 @@ theorem k_19_19_torusInv_sp4_three {X : Type} [Group X] [Finite X]
   obtain ⟨x, hxφ⟩ := MonoidHom.mem_range.mp hzI_mem
   have hCzT : Subgroup.centralizer ({zT} : Set (StatedSp 2 K)) =
       (torus 2 K).map (MulAut.conj g).toMonoidHom := by
-    have h := CFSG.GroupTheory.CoprimeTransport.centralizer_image_mulEquiv (MulAut.conj g)
+    have h := centralizer_image_mulEquiv (MulAut.conj g)
       ({y} : Set (StatedSp 2 K))
     rw [Set.image_singleton] at h
     rw [← hyC]
     exact h
   have hCzI : Subgroup.centralizer ({zI} : Set (Bar2 I)) = φ.range := by
-    have h1 := CFSG.GroupTheory.CoprimeTransport.centralizer_image_mulEquiv e
+    have h1 := centralizer_image_mulEquiv e
       ({zI} : Set (Bar2 I))
     rw [Set.image_singleton, show e zI = zT from e.apply_symm_apply zT, hCzT, ← hg] at h1
     exact Subgroup.map_injective e.injective h1.symm

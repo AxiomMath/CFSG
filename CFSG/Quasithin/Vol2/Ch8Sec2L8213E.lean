@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch8Sec2L8210E
 public import CFSG.Quasithin.Vol2.Ch8Sec2L8212C
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -120,20 +121,6 @@ theorem sq_mem_centralizer_82 {L V : Subgroup G} (hV : IsElemAbelian 2 V)
   rw [sq]
   exact h4.symm
 
-omit [Finite G] in
-theorem conj_mem_centralizer_82 {V : Subgroup G} {t y : G}
-    (ht : t ∈ Subgroup.normalizer (V : Set G)) (hy : y ∈ Subgroup.centralizer (V : Set G)) :
-    t * y * t⁻¹ ∈ Subgroup.centralizer (V : Set G) := by
-  rw [Subgroup.mem_centralizer_iff] at hy ⊢
-  intro v hv
-  have hv' : t⁻¹ * v * t⁻¹⁻¹ ∈ V :=
-    (Subgroup.mem_normalizer_iff.mp (Subgroup.inv_mem _ ht) v).mp hv
-  rw [inv_inv] at hv'
-  have h1 := hy _ hv'
-  calc v * (t * y * t⁻¹) = t * ((t⁻¹ * v * t) * y) * t⁻¹ := by group
-    _ = t * (y * (t⁻¹ * v * t)) * t⁻¹ := by rw [h1]
-    _ = t * y * t⁻¹ * v := by group
-
 theorem normalizer_eq_of_82 {T L V : Subgroup G}
     (hEven : CFSG.Assembly.Quasithin.quasithinEvenCharacteristic G)
     (hT : quasithinIsSylowTwo T) (hT1 : T ≠ ⊥) (hV : IsElemAbelian 2 V) (hTL : T ≤ L)
@@ -166,7 +153,7 @@ theorem normalizer_eq_of_82 {T L V : Subgroup G}
       obtain ⟨hyL, hyV⟩ := Subgroup.mem_inf.mp (show y ∈ Y from hy)
       show t * y * t⁻¹ ∈ Y
       exact Subgroup.mem_inf.mpr ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _ htL hyL)
-        (Subgroup.inv_mem _ htL), conj_mem_centralizer_82 htV hyV⟩
+        (Subgroup.inv_mem _ htL), EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer htV hyV⟩
     · intro hy
       obtain ⟨hyL, hyV⟩ := Subgroup.mem_inf.mp (show t * y * t⁻¹ ∈ Y from hy)
       show y ∈ Y
@@ -174,20 +161,20 @@ theorem normalizer_eq_of_82 {T L V : Subgroup G}
       rw [e1]
       exact Subgroup.mem_inf.mpr ⟨Subgroup.mul_mem _ (Subgroup.mul_mem _
         (Subgroup.inv_mem _ htL) hyL) (Subgroup.inv_mem _ (Subgroup.inv_mem _ htL)),
-        conj_mem_centralizer_82 (Subgroup.inv_mem _ htV) hyV⟩
+        EvenSporadicStandard.ThStd.normalizer_conj_mem_centralizer (Subgroup.inv_mem _ htV) hyV⟩
   have hYT : Y ≤ T := le_of_le_normalizer_82 hT hYp hTY
   intro m hm
   have hmV : m ∈ Subgroup.normalizer (V : Set G) := hNV hm
   have h1 : conjAct V ⟨m, hmV⟩ ∈ autOn L V := by
     rw [← hnorm]
-    exact autOn_le_normalizer_82 (X := Subgroup.normalizer (L : Set G)) le_rfl
+    exact autOn_le_normalizer_82 (Y := Subgroup.normalizer (L : Set G)) le_rfl
       ⟨⟨m, hmV⟩, hm, rfl⟩
   obtain ⟨⟨l, hlV⟩, hlL, hlm⟩ := h1
   have hlL' : l ∈ L := hlL
   have hyV : l⁻¹ * m ∈ Subgroup.centralizer (V : Set G) := by
     have h2 : conjAct V ((⟨l, hlV⟩ : ↥(Subgroup.normalizer (V : Set G)))⁻¹ * ⟨m, hmV⟩) = 1 := by
       rw [map_mul, map_inv, hlm, inv_mul_cancel]
-    exact (conjAct_eq_one_iff_82 _).mp h2
+    exact (a6br_conjAct_eq_one_iff _).mp h2
   have hyL : l⁻¹ * m ∈ Subgroup.normalizer (L : Set G) :=
     mul_mem (inv_mem (Subgroup.le_normalizer hlL')) hm
   have hyT : l⁻¹ * m ∈ T := hYT ⟨hyL, hyV⟩

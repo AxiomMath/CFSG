@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264LieRowY1KerA4Lift
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -90,7 +91,7 @@ theorem lift_of_elemAbelian7 [Finite K]
     apply Subgroup.eq_of_le_of_card_ge
     · rintro _ ⟨x, hx, rfl⟩
       exact hPmem x hx
-    · rw [card_map_eq_of_injOn (piSL7 K) P hinj, hcardP, hc]
+    · rw [card_map_injOn (piSL7 K) P hinj, hcardP, hc]
   exact ⟨P, hmapE, hcomm, hpow, hcardP⟩
 
 end CFSG.LocalAnalysis.GLTheoremA.KD264Lie

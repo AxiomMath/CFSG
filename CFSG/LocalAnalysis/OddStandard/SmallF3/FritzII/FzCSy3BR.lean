@@ -57,7 +57,7 @@ theorem fzc_sy3_R_sq (h : Ctx0 t L S x₁ x₂ lam rho) (hq : FzCQFacts t S x₁
           exact Subgroup.mul_mem _ (Subgroup.mem_sup_right (Subgroup.mem_zpowers t))
             (Subgroup.mem_sup_left he)
       · exact h1
-    have hWcomm := fzc_sy2_W_comm h
+    have hWcomm := S4A.p2_commW h
     have hqW : q ∈ ctxW t x₁ x₂ := fzc_sy3_q_mem_W hK
     have htW : t ∈ ctxW t x₁ x₂ := fzc_sy2_t_mem h
     obtain ⟨f, hfZ, hrt⟩ := hq.R_act_t r hr
@@ -201,7 +201,7 @@ theorem fzc_sy3_rho_RW (h : Ctx0 t L S x₁ x₂ lam rho) (hq : FzCQFacts t S x�
         = (rho * r * rho⁻¹ * r⁻¹) * (r * t * r⁻¹) * (rho * r * rho⁻¹ * r⁻¹)⁻¹ := by group
       _ = (rho * r * rho⁻¹ * r⁻¹) * (t * f) * (rho * r * rho⁻¹ * r⁻¹)⁻¹ := by rw [hf]
       _ = t * f := by
-        rw [fzc_sy2_W_comm h _ hc (t * f) (mul_mem htW hfW)]
+        rw [S4A.p2_commW h _ hc (t * f) (mul_mem htW hfW)]
         group
   have h2 : (rho * r * rho⁻¹) * t * (rho * r * rho⁻¹)⁻¹ = t * (rho * f * rho⁻¹) := by
     calc (rho * r * rho⁻¹) * t * (rho * r * rho⁻¹)⁻¹

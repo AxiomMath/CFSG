@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma44a
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitLemma46a
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisLitTwoComp
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Shared.Walter.AStar.Subnormal
 
 public noncomputable section
 

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -10,20 +11,11 @@ open scoped commutatorElement
 
 namespace CFSG.RankThreeCoreUniqueness.Helpers
 
-theorem central_subgroup_normal
-    {G : Type*} [Group G] (centralGroup : Subgroup G)
-    (hcentral : centralGroup ≤ Subgroup.center G) : centralGroup.Normal := by
-  refine ⟨?_⟩
-  intro element helement conjugator
-  have hcommute := Subgroup.mem_center_iff.mp (hcentral helement) conjugator
-  rw [hcommute, mul_assoc, mul_inv_cancel, mul_one]
-  exact helement
-
 theorem commutator_central_join_eq
     {G : Type*} [Group G] (subgroup centralGroup : Subgroup G)
     (hcentral : centralGroup ≤ Subgroup.center G) :
     ⁅subgroup ⊔ centralGroup, subgroup ⊔ centralGroup⁆ = ⁅subgroup, subgroup⁆ := by
-  let : centralGroup.Normal := central_subgroup_normal centralGroup hcentral
+  let : centralGroup.Normal := subgroup_normal_of_central centralGroup hcentral
   apply le_antisymm _ (Subgroup.commutator_mono le_sup_left le_sup_left)
   apply Subgroup.commutator_le.mpr
   intro first hfirst second hsecond

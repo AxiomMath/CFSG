@@ -41,10 +41,6 @@ private lemma p9uRMS_ggLin_eq_of_apply {G : Type} [Group G] {Bs : Subgroup G} {m
     rw [ggLin_apply_ofMul]
     exact h b
 
-private lemma p9uRMS_sign_mul {x y : ZMod 3} (hx : x = 1 ∨ x = -1) (hy : y = 1 ∨ y = -1) :
-    x * y = 1 ∨ x * y = -1 := by
-  rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;> norm_num
-
 private def p9uRMS_MatSet (m : ℕ) (w : DVec m) : Set (DVec m ≃ₗ[ZMod 3] DVec m) :=
   {A | A w = w ∧ ∀ u ∈ dEvenStab m w, A * u * A⁻¹ ∈ dEvenStab m w}
 

@@ -2,6 +2,10 @@ module
 
 public import CFSG.CharacterTheory.Semidihedral.Local.CentricRadicalSubgroups
 public import CFSG.LocalAnalysis.RankTwoShapes.AlperinFusion
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.GroupTheory.Sylow
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -14,10 +18,6 @@ universe u
 variable {G : Type u} [Group G]
 
 section Conjugates
-
-theorem map_conj_inv_one (P : Subgroup G) : P.map (MulAut.conj (1 : G)⁻¹).toMonoidHom = P := by
-  ext x
-  simp
 
 theorem map_conj_inv_mul (P : Subgroup G) (a b : G) :
     P.map (MulAut.conj (a * b)⁻¹).toMonoidHom =
@@ -83,7 +83,7 @@ theorem SemidihedralFusionDecomposition.exists_prefixes {S P : Subgroup G} {z : 
       refine ⟨0, fun _ => 1, Fin.elim0, Fin.elim0, rfl, rfl,
         (by intro i; exact i.elim0), (by intro i; exact i.elim0), ?_⟩
       intro i
-      rw [map_conj_inv_one]
+      rw [conjg_one]
       exact hPS
   | @tail z h T hprev hTS hcur hallowed ih =>
       obtain ⟨k, prefixes, supports, actors, hfirst, hlast, hstep, hdata, hinside⟩ := ih
@@ -202,7 +202,7 @@ theorem subgroups_eq_map_conj (prefixes : Fin (k + 1) → G) (actors : Fin k →
     ∀ i, c.subgroups i = (c.subgroups 0).map (MulAut.conj (prefixes i)⁻¹).toMonoidHom := by
   intro i
   refine Fin.induction ?_ (fun j ih => ?_) i
-  · rw [hfirst, map_conj_inv_one]
+  · rw [hfirst, conjg_one]
   · rw [← c.image_eq j, support_automorphism_image_eq_map_conj (c.domain_le j)
       (c.automorphisms j) (actors j) (ha j), ih, hstep, map_conj_inv_mul]
 
@@ -249,7 +249,7 @@ theorem SemidihedralFusionDecomposition.exists_chain {S P : Subgroup G} {z : G} 
       realized := fun i => ⟨actors i, (hdata i).2.2, ha i⟩ }
   refine ⟨k, c, ?_, ?_, ?_⟩
   · change P.map (MulAut.conj (prefixes 0)⁻¹).toMonoidHom = P
-    rw [hfirst, map_conj_inv_one]
+    rw [hfirst, conjg_one]
   · change P.map (MulAut.conj (prefixes (Fin.last k))⁻¹).toMonoidHom = _
     rw [hlast]
   · intro x
@@ -259,19 +259,6 @@ theorem SemidihedralFusionDecomposition.exists_chain {S P : Subgroup G} {z : G} 
 section Alperin
 
 variable [Finite G]
-
-theorem image_on_sylow_of_pGroup {N : Type*} {A : Type*} [Group N] [Finite N] [Group A] {p : ℕ}
-    [Fact p.Prime] (hA : IsPGroup p A) (φ : N →* A) (Q : Sylow p N) (m : N) :
-    ∃ q : N, q ∈ (Q : Subgroup N) ∧ φ q = φ m := by
-  let T : Sylow p φ.range := Q.mapSurjective φ.rangeRestrict_surjective
-  have htop : (T : Subgroup φ.range) = ⊤ :=
-    (T.maximal_isPGroup.eq_of_ge ((hA.to_subgroup φ.range).to_subgroup ⊤) le_top).symm
-  have hm : (⟨φ m, ⟨m, rfl⟩⟩ : φ.range) ∈ (T : Subgroup φ.range) := by
-    rw [htop]
-    trivial
-  change (⟨φ m, ⟨m, rfl⟩⟩ : φ.range) ∈ (Q : Subgroup N).map φ.rangeRestrict at hm
-  obtain ⟨q, hq, heq⟩ := Subgroup.mem_map.mp hm
-  exact ⟨q, hq, congrArg Subtype.val heq⟩
 
 theorem sylow_normalizer_step_replacement (n : ℕ) (hn : 4 ≤ n) (S : Sylow 2 G)
     (f : SemidihedralGroup n ≃* S) (m : G)
@@ -314,7 +301,7 @@ theorem semidihedralFusionDecomposition_of_alperin (n : ℕ) (hn : 4 ≤ n) (S :
           _ = (c * m)⁻¹ * x * (c * m) := by group
       · have hcentric : (S : Subgroup G) ⊓ Subgroup.centralizer (Q : Set G) =
             (Subgroup.center Q).map Q.subtype := by
-          rw [center_map_subtype_eq]
+          rw [center_map_subtype_eq_inf_centralizer]
           apply le_antisymm
           · rintro x ⟨hxS, hxC⟩
             exact ⟨hQC ⟨hxC, hxS⟩, hxC⟩

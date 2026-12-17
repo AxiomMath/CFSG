@@ -1,6 +1,9 @@
 module
 
 public import CFSG.RankThree.PartOne.SEITZ2.G2F2Rad
+import CFSG.Mathlib.FieldTheory.PrimeField
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Shared.Mathlib.RingTheory.SimpleRing.Principal_2
 
 public section
 
@@ -14,15 +17,6 @@ open scoped commutatorElement Matrix
 variable {K : Type} [Field K]
 
 local notation "SL2" => Matrix.SpecialLinearGroup (Fin 2) K
-
-theorem eq_zero_or_one_of_card_two {k : Subfield K} (hk : Nat.card k = 2) {c : K} (hc : c ∈ k) :
-    c = 0 ∨ c = 1 := by
-  by_contra h
-  push Not at h
-  obtain ⟨y, -, huniq⟩ := (Nat.card_eq_two_iff' (0 : k)).1 hk
-  have h1 : (⟨1, k.one_mem⟩ : k) = y := huniq _ (fun h' => one_ne_zero (congrArg Subtype.val h'))
-  have h2 : (⟨c, hc⟩ : k) = y := huniq _ (fun h' => h.1 (congrArg Subtype.val h'))
-  exact h.2 (congrArg Subtype.val (h2.trans h1.symm))
 
 
 @[expose] noncomputable def Gam (t₁ t₂ μ : K) : Subgroup (adjointGroup .G2 K) :=
@@ -44,10 +38,6 @@ theorem xp_inj {p : ℕ} (hp : p < 12) {a b : K} (h : xp p a = xp p b) : a = b :
   xPar_injective (F := rootOperatorFamily .G2) (K := K) (isRoot_rt hp) h
 
 variable [CharP K 2]
-
-omit [CharP K 2] in
-theorem xp_ne_one {p : ℕ} (hp : p < 12) {a : K} (ha : a ≠ 0) : xp p a ≠ 1 := fun h =>
-  ha (xp_inj hp (h.trans (xp_zero p).symm))
 
 omit [CharP K 2] in
 theorem Gam_le_PL (t₁ t₂ μ : K) : Gam t₁ t₂ μ ≤ (rhoB K).range ⊔ Qb K := by
@@ -101,8 +91,8 @@ theorem lev_eq_top [Finite K] {k : Subfield K} (hk : Nat.card k = 2)
   refine sl2_eq_top_of_root_groups hd hd2 hK (a₁ := 1) (a₂ := c) (b₀ := μ) one_ne_zero
     (by simpa using hck) hμ ?_ hl
   intro c₁ hc₁ c₂ hc₂
-  rcases eq_zero_or_one_of_card_two hk hc₁ with rfl | rfl <;>
-    rcases eq_zero_or_one_of_card_two hk hc₂ with rfl | rfl
+  rcases zero_or_one_of_mem_card_two hk hc₁ with rfl | rfl <;>
+    rcases zero_or_one_of_mem_card_two hk hc₂ with rfl | rfl
   · simp only [zero_mul, add_zero, u2_zero]
     exact one_mem _
   · simpa using huc
@@ -130,7 +120,7 @@ theorem exists_nontriv [Finite K] {k : Subfield K}
     refine ⟨xp 4 1 * xp 0 0, b2_mem_Gam _ _ _, hb2Ug, ?_, ?_⟩
     · simpa [u2_zero] using hb2
     · rw [xp_zero, mul_one]
-      exact xp_ne_one (by norm_num) one_ne_zero
+      exact SEITZ6.xp_ne_one (by norm_num) one_ne_zero
   · obtain ⟨r, hr⟩ := exists_sq_eq (K := K) t₂
     have hr0 : r ≠ 0 := by
       rintro rfl

@@ -24,7 +24,7 @@ theorem noSig_xE_of_sl33
   have : Finite Gmat := generated_rational_group_finite_simple.2.2
   have : Fact (Nat.Prime 13) := ⟨by norm_num⟩
   have hG : CFSG.Monster.Generated.Gmat = CFSG.Monster.Griess.AutO :=
-    CFSG.Blueprint.NativeSporadic.MonsterModel.gmat_eq_griess
+    CFSG.YGroups.Y443.Gmat_eq_AutO_of_stroth
   let φ : CFSG.Monster.Generated.Gmat ≃* CFSG.Monster.Existence.MGriess :=
     MulEquiv.subgroupCongr hG
   have hx : orderOf (gw thirteenX) = 13 := orderOf_xE

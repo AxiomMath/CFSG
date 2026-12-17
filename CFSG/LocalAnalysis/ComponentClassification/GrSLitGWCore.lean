@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.LBalance.Glauberman
 public import CFSG.ClassicalInvolution.LBalance.Proof.Central
 public import CFSG.CharacterTheory.Semidihedral.Principal.CoprimeFixedPointLifting
 public import CFSG.GroupTheory.BurnsideNormalComplement
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -120,30 +121,9 @@ theorem odd_orderOf_of_mem_map_pPrimeCore [Finite X] {H : Subgroup X} {d : X}
   rw [Subgroup.coe_subtype, Subgroup.orderOf_coe]
   exact Nat.coprime_two_left.mp (hcop.coprime_dvd_right hdvd)
 
-theorem odd_card_map_pPrimeCore [Finite X] (H : Subgroup X) :
-    Odd (Nat.card ((pPrimeCore 2 H).map H.subtype)) := by
-  rw [Subgroup.card_map_of_injective H.subtype_injective]
-  exact Nat.coprime_two_left.mp (pPrimeCore_coprime_card (p := 2) (G := H))
-
-theorem normal_map_subtype_of_characteristic {N : Subgroup X} [N.Normal] (K : Subgroup N)
-    [K.Characteristic] : (K.map N.subtype).Normal := by
-  constructor
-  rintro _ ⟨k, hk, rfl⟩ g
-  have h := (characteristic_iff_map_le.mp (inferInstance : K.Characteristic))
-    (MulAut.conjNormal g)
-  have hk' : MulAut.conjNormal g k ∈ K := h ⟨k, hk, rfl⟩
-  exact ⟨_, hk', by simp [MulAut.conjNormal_apply]⟩
-
-theorem map_pPrimeCore_le_of_normal [Finite X] {N : Subgroup X} [N.Normal] :
-    (pPrimeCore 2 N).map N.subtype ≤ pPrimeCore 2 X := by
-  have : ((pPrimeCore 2 N).map N.subtype).Normal := normal_map_subtype_of_characteristic _
-  refine le_sSup ⟨inferInstance, ?_⟩
-  rw [Subgroup.card_map_of_injective N.subtype_injective]
-  exact pPrimeCore_coprime_card
-
 theorem pPrimeCore_eq_bot_of_normal [Finite X] (hX : pPrimeCore 2 X = ⊥) {N : Subgroup X}
     [N.Normal] : pPrimeCore 2 N = ⊥ := by
-  have h := (map_pPrimeCore_le_of_normal (N := N)).trans hX.le
+  have h := (CGT.Foote81L6.Normalizer.map_pPrimeCore_le (N := N)).trans hX.le
   rw [le_bot_iff, Subgroup.map_eq_bot_iff_of_injective _ N.subtype_injective] at h
   exact h
 

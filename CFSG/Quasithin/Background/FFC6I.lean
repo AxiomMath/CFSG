@@ -34,7 +34,7 @@ theorem b42_case1_of_sl2 (hI : B58Inputs) (hIdent : AsB42Ident) (hV : ∀ v : V,
       exact (hno (threeRank2_of_realizes (FFModel.nat_faithful _) hπ threeRank2_statedSp)).elim
     · rw [hJL] at hn
       obtain ⟨K, hK, hf, hc, π, hπ⟩ := hn
-      have := charP_two_of_card_pow hc
+      have := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hc
       exact (hno (threeRank2_of_realizes (zornQ_faithful _ le_rfl) hπ (hI.g2 K ‹_›))).elim
     · exact (h5 h5').elim
     · obtain ⟨π, hπ⟩ := hn

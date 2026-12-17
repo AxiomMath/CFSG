@@ -2,6 +2,8 @@ module
 
 public import CFSG.ClassicalInvolution.Generic.Frame
 public import CFSG.ClassicalInvolution.Basic
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
 
 public section
 
@@ -90,7 +92,7 @@ theorem isCentralInvolution (h : WeakMember F K z) : IsCentralInvolution K z whe
     exact orderOf_dvd_iff_pow_eq_one.mp (by rw [h.orderOf_eq_two])
   central := by
     intro k hk
-    have := CFSG.ClassicalInvolution.isSubnormal_le h.subnormal hk
+    have := IsSubnormal.le h.subnormal hk
     exact (Subgroup.mem_centralizer_singleton_iff.mp this).symm
 
 theorem conj (h : WeakMember F K z) (n : G) :
@@ -127,13 +129,6 @@ section Chart
 
 variable {F : Type*} [Field F] {G : Type*} [Group G] {K : Subgroup G}
 
-omit [Field F] in
-theorem finite_of_odd_card {F : Type*} (h : Odd (Nat.card F)) : Finite F :=
-  Nat.finite_of_card_ne_zero (by
-    intro h0
-    rw [h0] at h
-    exact absurd h (by decide))
-
 theorem eq_one_of_mem_oddCore_of_sq {X : Type*} [Group X] [Finite X] {x : X}
     (hx : x ∈ componentClassificationOddCore X) (hsq : x * x = 1) : x = 1 := by
   have hdvd := Subgroup.orderOf_dvd_natCard _ hx
@@ -154,7 +149,7 @@ variable {φ : ↥K →* SL(2, F)} {z : G}
 
 theorem map_central [Finite G] (hφ : IsChart F K φ) (hodd : Odd (Nat.card F))
     (hz : IsCentralInvolution K z) : φ ⟨z, hz.mem⟩ = -1 := by
-  have hfin := finite_of_odd_card hodd
+  have hfin := card_odd_finite hodd
   have hz1 : (⟨z, hz.mem⟩ : ↥K) * ⟨z, hz.mem⟩ = 1 := Subtype.ext hz.sq
   have hsq : φ ⟨z, hz.mem⟩ * φ ⟨z, hz.mem⟩ = 1 := by rw [← map_mul, hz1, map_one]
   have hcen : φ ⟨z, hz.mem⟩ ∈ Subgroup.center SL(2, F) := by
@@ -198,11 +193,11 @@ theorem eq_of_central [Finite G] (hφ : IsChart F K φ) (hodd : Odd (Nat.card F)
 theorem eq_one_or_eq_of_sq [Finite G] (hφ : IsChart F K φ) (hodd : Odd (Nat.card F))
     (hz : IsCentralInvolution K z) {x : G} (hx : x ∈ K) (hsq : x * x = 1) :
     x = 1 ∨ x = z := by
-  have hfin := finite_of_odd_card hodd
+  have hfin := card_odd_finite hodd
   have h2 : (2 : F) ≠ 0 := CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card F hodd
   have hx1 : (⟨x, hx⟩ : ↥K) * ⟨x, hx⟩ = 1 := Subtype.ext hsq
   have hφsq : φ ⟨x, hx⟩ * φ ⟨x, hx⟩ = 1 := by rw [← map_mul, hx1, map_one]
-  rcases sl2_sq_eq_one h2 hφsq with h | h
+  rcases sl2_eq_one_or_neg_one_of_mul_self h2 hφsq with h | h
   · left
     have hmem : (⟨x, hx⟩ : ↥K) ∈ componentClassificationOddCore ↥K := by
       rw [← hφ.ker_eq]
@@ -234,5 +229,28 @@ theorem eq_one_or_eq_of_sq [Finite G] (hφ : IsChart F K φ) (hodd : Odd (Nat.ca
 end IsChart
 
 end Chart
+
+end CFSG.ClassicalInvolution.Balance
+
+end
+
+namespace CFSG.ClassicalInvolution.Balance
+open CFSG.Open
+open CFSG.ComponentClassification
+open CFSG.ClassicalInvolution.Generic
+open CFSG.ClassicalInvolution
+open scoped commutatorElement MatrixGroups
+variable {G : Type} [Group G] [Finite G]
+
+omit [Finite G] in
+public theorem classicalInvolutionOddCore_conjSub_eq_bot {L : Subgroup G}
+    (h : classicalInvolutionOddCore L = ⊥) (n : G) :
+    classicalInvolutionOddCore (conjSub n L) = ⊥ := by
+  let e : L ≃* conjSub n L :=
+    L.equivMapOfInjective (MulAut.conj n).toMonoidHom (MulAut.conj n).injective
+  have hO : (classicalInvolutionOddCore L).map e.toMonoidHom =
+      classicalInvolutionOddCore (conjSub n L) :=
+    CFSG.ComponentClassification.OddCore.equiv_invariant e
+  rw [← hO, h, Subgroup.map_bot]
 
 end CFSG.ClassicalInvolution.Balance

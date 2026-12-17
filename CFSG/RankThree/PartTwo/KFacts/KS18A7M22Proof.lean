@@ -18,7 +18,7 @@ theorem m22_ks18Facts
       ∀ Q : Subgroup X, IsPGroup 3 Q → IsMulCommutative Q := by
   obtain ⟨e⟩ := hX
   exact ks18A7M22_facts_of e (by rw [card_nativeM22]; norm_num)
-    CFSG.Sporadic.Schreier.m22_center_eq_bot' CFSG.Sporadic.Schreier.m22_mulAut_card
+    Quasithin.H13.J4.center_M22 CFSG.Sporadic.Schreier.m22_mulAut_card
     factorization_card_m22 card_closure_m22xy (fun _ hg => pow_three_of_mem_closure_m22xy hg)
     (fun _ ha _ hb => comm_of_mem_closure_m22xy ha hb)
 

@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LieType.Ree.LargeReeInvolutionFusion
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public noncomputable section
 
@@ -123,12 +124,6 @@ theorem largeReeSigma_add (x y : K) :
   exact add_pow_char_pow x y 2 (m + 1)
 
 omit [CharP K F4.prime] in
-theorem wordEval_eq_prod_sylowX
-    (x : ℕ → K) (w : Word) :
-    wordEval K x w = (w.map fun q => sylowX K q.1 (polyEval x q.2)).prod :=
-  rfl
-
-omit [CharP K F4.prime] in
 theorem wordEval_bWord
     (x : ℕ → K) (b c : K) (hb : x 1 = b) (hc : x 2 = c)
     (hb' : x 13 = largeReeSigma m b) (hc' : x 14 = largeReeSigma m c) :
@@ -140,7 +135,7 @@ theorem wordEval_bWord
   have e25 : polyEval x [[1]] = b := by simp [polyEval, monoEval, hb]
   have e27 : polyEval x [[13]] = largeReeSigma m b := by simp [polyEval, monoEval, hb']
   have e28 : polyEval x [[2]] = c := by simp [polyEval, monoEval, hc]
-  simp only [wordEval_eq_prod_sylowX, bWord, sylowB, List.map_cons, List.map_nil, List.prod_cons,
+  simp only [CFSG.QuasithinUnique.Vol2Native.L239.Lie.F4.wordEval_eq_prod_sylowX, bWord, sylowB, List.map_cons, List.map_nil, List.prod_cons,
     List.prod_nil, mul_one, e25, e27, e28, e30, mul_assoc]
 
 theorem wordEval_bInvWord
@@ -148,19 +143,19 @@ theorem wordEval_bInvWord
     (hb' : x 13 = largeReeSigma m b) (hc' : x 14 = largeReeSigma m c) :
     wordEval K x bInvWord = (sylowB m K b c)⁻¹ := by
   rw [← wordEval_bWord x b c hb hc hb' hc']
-  simp only [wordEval_eq_prod_sylowX, bWord, bInvWord, List.map_cons, List.map_nil,
+  simp only [CFSG.QuasithinUnique.Vol2Native.L239.Lie.F4.wordEval_eq_prod_sylowX, bWord, bInvWord, List.map_cons, List.map_nil,
     List.prod_cons, List.prod_nil, mul_one, mul_inv_rev, sylowX_inv, mul_assoc]
 
 omit [CharP K F4.prime] in
 theorem wordEval_fOneWord
     (x : ℕ → K) : wordEval K x fOneWord = sylowF m K 1 0 := by
-  simp [wordEval_eq_prod_sylowX, fOneWord, sylowF, sylowX, polyEval, monoEval, largeReeSigma_one,
+  simp [CFSG.QuasithinUnique.Vol2Native.L239.Lie.F4.wordEval_eq_prod_sylowX, fOneWord, sylowF, sylowX, polyEval, monoEval, largeReeSigma_one,
     largeReeSigma_zero, pinnedX_zero, mul_assoc]
 
 omit [CharP K F4.prime] in
 theorem wordEval_dOneWord
     (x : ℕ → K) : wordEval K x dOneWord = sylowD m K 1 0 := by
-  simp [wordEval_eq_prod_sylowX, dOneWord, sylowD, sylowX, polyEval, monoEval, largeReeSigma_one,
+  simp [CFSG.QuasithinUnique.Vol2Native.L239.Lie.F4.wordEval_eq_prod_sylowX, dOneWord, sylowD, sylowX, polyEval, monoEval, largeReeSigma_one,
     largeReeSigma_zero, pinnedX_zero, mul_assoc]
 
 omit [CharP K F4.prime] in
@@ -300,8 +295,8 @@ theorem torusOne_conj_sylowB_gen
     push_cast
     rw [show ((2 : ℤ) ^ (2 * m + 1)) = 2 * (2 ^ m) ^ 2 by ring]
     ring
-  rw [← rankOneTorusPair_left, sylowB, sylowB, sylowX, sylowX, sylowX, sylowX, weyl_conj_mul,
-    weyl_conj_mul, weyl_conj_mul,
+  rw [← rankOneTorusPair_left, sylowB, sylowB, sylowX, sylowX, sylowX, sylowX, aux_conj_mul,
+    aux_conj_mul, aux_conj_mul,
     torusPair_conj_pinnedX m (s, 1) (sylowRoot_pos (r := 25) (by norm_num) (by norm_num)).1,
     torusPair_conj_pinnedX m (s, 1) (sylowRoot_pos (r := 27) (by norm_num) (by norm_num)).1,
     torusPair_conj_pinnedX m (s, 1) (sylowRoot_pos (r := 28) (by norm_num) (by norm_num)).1,

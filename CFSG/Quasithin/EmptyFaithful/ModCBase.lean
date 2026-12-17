@@ -77,11 +77,6 @@ theorem permAct_inv_apply_self (τ : Perm (Fin n)) (y : PermMod n) :
   rw [← MulAut.mul_apply, ← map_mul, inv_mul_cancel, map_one]
   rfl
 
-theorem permAct_inv_apply_self' (τ : Perm (Fin n)) (y : PermMod n) :
-    permAct n τ (permAct n τ⁻¹ y) = y := by
-  rw [← MulAut.mul_apply, ← map_mul, mul_inv_cancel, map_one]
-  rfl
-
 theorem permAct_conj_apply (τ g : Perm (Fin n)) (y : PermMod n) :
     permAct n (τ * g * τ⁻¹) (permAct n τ y) = permAct n τ (permAct n g y) := by
   rw [map_mul, map_mul, MulAut.mul_apply, MulAut.mul_apply, permAct_inv_apply_self]
@@ -130,10 +125,6 @@ theorem fix_of_closure {S : Set (Perm (Fin n))} {z : PermMod n}
     calc permAct n x⁻¹ z = permAct n x⁻¹ (permAct n x z) := by rw [hx]
       _ = z := permAct_inv_apply_self x z
 
-theorem sign_conj (τ s : Perm (Fin n)) : sign (τ⁻¹ * s * τ) = sign s := by
-  rw [map_mul, map_mul, map_inv]
-  rw [mul_comm (sign τ)⁻¹ (sign s), mul_assoc, inv_mul_cancel, mul_one]
-
 theorem card_closure_conj (τ : Perm (Fin n)) (D D₀ : Subgroup (Perm (Fin n))) (g : Perm (Fin n))
     (hτ : ∀ s : Perm (Fin n), s ∈ D₀ ↔ τ⁻¹ * s * τ ∈ D) :
     Nat.card ↥(Subgroup.closure ((D₀ : Set (Perm (Fin n))) ∪ {τ * g * τ⁻¹})) =
@@ -162,7 +153,7 @@ end Helpers
 
 theorem fac_two (m : ℕ) (hm : ¬ 2 ∣ m) (hm0 : m ≠ 0) (k : ℕ) : (2 ^ k * m).factorization 2 = k := by
   rw [Nat.factorization_mul (by positivity) hm0, Nat.Prime.factorization_pow Nat.prime_two,
-    Finsupp.add_apply, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
+    add_apply, Finsupp.single_eq_same, Nat.factorization_eq_zero_of_not_dvd hm, add_zero]
 
 theorem fac_alt6 : (Nat.card (alternatingGroup (Fin 6))).factorization 2 = 3 := by
   have h : Nat.card (alternatingGroup (Fin 6)) = 2 ^ 3 * 45 := by

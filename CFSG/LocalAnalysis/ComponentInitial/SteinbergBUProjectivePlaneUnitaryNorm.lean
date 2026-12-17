@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneHilbertNinety
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherSemilinearData
+import CFSG.Mathlib.Algebra.Star.Rat
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
 
 public section
 
@@ -34,20 +36,6 @@ theorem fix_root_of_pow_eq_one {K : Type*} [Field K] {p : ℕ} (hp : p.Prime) {�
     exact h1.symm
   obtain ⟨i, -, rfl⟩ := hμ.eq_pow_of_pow_eq_one hξ
   rw [map_pow, hσμ]
-
-theorem prod_range_two_mul {M : Type*} [CommMonoid M] (g : ℕ → M) (n : ℕ) :
-    ∏ j ∈ Finset.range (2 * n), g j = ∏ i ∈ Finset.range n, (g (2 * i) * g (2 * i + 1)) := by
-  induction n with
-  | zero => simp
-  | succ n ih =>
-    rw [show 2 * (n + 1) = 2 * n + 1 + 1 by ring, Finset.prod_range_succ, Finset.prod_range_succ,
-      ih, Finset.prod_range_succ, mul_assoc]
-
-theorem pow_apply_eq_of_apply_eq {K : Type*} [Field K] {φ : K ≃+* K} {x : K} (hx : φ x = x)
-    (n : ℕ) : (φ ^ n) x = x := by
-  induction n with
-  | zero => rfl
-  | succ n ih => rw [pow_succ, show (φ ^ n * φ) x = (φ ^ n) (φ x) from rfl, hx, ih]
 
 theorem apply_prod_pow_eq {K : Type*} [Field K] {σ : K ≃+* K} {p : ℕ} (hσ : σ ^ p = 1) (z : K) :
     σ (∏ i ∈ Finset.range p, (σ ^ i) z) = ∏ i ∈ Finset.range p, (σ ^ i) z := by
@@ -93,7 +81,7 @@ theorem exists_fixed_mul_eq {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Pr
   have hρm : ρ ∈ MulAction.stabilizer (K ≃+* K) m := by
     rw [MulAction.mem_stabilizer_iff]
     change (σ ^ k) (τ m) = m
-    rw [hτm, pow_apply_eq_of_apply_eq hσm]
+    rw [hτm, ringEquiv_pow_fix hσm]
   have hmF : m ∈ F₀ := fun g => Subgroup.zpowers_le.2 hρm g.2
   have : Finite F₀ := Subtype.finite
   have hm' : (⟨m, hmF⟩ : F₀) ≠ 0 := fun h0 => hm (congrArg Subtype.val h0)
@@ -120,31 +108,14 @@ theorem exists_fixed_mul_eq {K : Type} [Field K] [Finite K] {p : ℕ} (hp : p.Pr
       exact congrArg (fun φ : K ≃+* K => φ (z : K)) hc.eq
   rw [Finset.prod_congr rfl (fun i _ => heven i), Finset.prod_congr rfl hodd', ← map_prod,
     ← map_prod, ← hy, show (σ ^ k) (τ y) = (σ ^ k * τ) y from rfl, hcomm.eq,
-    show (τ * σ ^ k) y = τ ((σ ^ k) y) from rfl, pow_apply_eq_of_apply_eq hσy]
+    show (τ * σ ^ k) y = τ ((σ ^ k) y) from rfl, ringEquiv_pow_fix hσy]
 
 variable {r f : ℕ} {K : Type} [Field K]
-
-theorem unitary_norm_mul (h : UnitaryFieldData r f K) (x y : K) :
-    h.norm (x * y) = h.norm x * h.norm y := by
-  simp only [UnitaryFieldData.norm, map_mul]
-  ring
 
 theorem unitary_norm_div (h : UnitaryFieldData r f K) (x y : K) :
     h.norm (x / y) = h.norm x / h.norm y := by
   simp only [UnitaryFieldData.norm, map_div₀]
   ring
-
-theorem unitary_norm_apply (h : UnitaryFieldData r f K) (σ : K ≃+* K) (x : K) :
-    h.norm (σ x) = σ (h.norm x) := by
-  simp only [UnitaryFieldData.norm, map_mul, map_bar_comm]
-
-theorem bar_norm (h : UnitaryFieldData r f K) (x : K) : h.bar (h.norm x) = h.norm x := by
-  simp only [UnitaryFieldData.norm, map_mul, h.bar_bar]
-  ring
-
-theorem unitary_norm_ne_zero (h : UnitaryFieldData r f K) {x : K} (hx : x ≠ 0) :
-    h.norm x ≠ 0 :=
-  mul_ne_zero hx ((map_ne_zero h.bar).2 hx)
 
 theorem exists_bar_ringEquiv (h : UnitaryFieldData r f K) :
     ∃ τ : K ≃+* K, (∀ c, τ c = h.bar c) ∧ orderOf τ = 2 ∧ ∀ σ : K ≃+* K, Commute σ τ := by
@@ -176,12 +147,12 @@ theorem exists_unit_norm_ratio (h : UnitaryFieldData r f K) {p : ℕ} (hp : p.Pr
   · exact ⟨1, fun i => (hι.false i).elim, fun i => (hι.false i).elim,
       fun i => (hι.false i).elim⟩
   set n : ι → K := fun i => h.norm (v i : K) with hn
-  have hn0 : ∀ i, n i ≠ 0 := fun i => unitary_norm_ne_zero h (v i).ne_zero
+  have hn0 : ∀ i, n i ≠ 0 := fun i => LieType.SeitzGeneration.singerU_norm_ne_zero h (v i).ne_zero
   have hσn0 : ∀ i, σ (n i) ≠ 0 := fun i => (map_ne_zero σ).2 (hn0 i)
   have hratio : ∀ i, h.norm (a : K) * ν = n i / σ (n i) := by
     intro i
     have h1 := congrArg h.norm (hv i)
-    rwa [unitary_norm_mul, hν i, unitary_norm_div, unitary_norm_apply] at h1
+    rwa [ClassicalGroups.UnitaryFlag.norm_mul_eq, hν i, unitary_norm_div, UnitaryHigher.norm_map_sigma] at h1
   have hm : ∀ i, σ (n i₀ / n i) = n i₀ / n i := by
     intro i
     have h1 := (hratio i₀).symm.trans (hratio i)
@@ -189,11 +160,11 @@ theorem exists_unit_norm_ratio (h : UnitaryFieldData r f K) {p : ℕ} (hp : p.Pr
     rw [map_div₀, div_eq_div_iff (hσn0 i) (hn0 i)]
     linear_combination -h1
   have hτm : ∀ i, τ (n i₀ / n i) = n i₀ / n i := fun i => by
-    rw [hτ, map_div₀, hn, bar_norm, bar_norm]
+    rw [hτ, map_div₀, hn, LieType.SeitzGeneration.singerU_norm_fixed, LieType.SeitzGeneration.singerU_norm_fixed]
   choose y hy0 hσy hyn using fun i => exists_fixed_mul_eq hp hp2 (hcomm σ) hσ hτo
     (div_ne_zero (hn0 i₀) (hn0 i)) (hm i) (hτm i)
   obtain ⟨w, hw⟩ := h.normHom_surjective
-    ⟨(n i₀)⁻¹, h.mem_fixedField.2 (by rw [map_inv₀, hn, bar_norm])⟩
+    ⟨(n i₀)⁻¹, h.mem_fixedField.2 (by rw [map_inv₀, hn, LieType.SeitzGeneration.singerU_norm_fixed])⟩
   have hw' : h.norm w = (n i₀)⁻¹ := congrArg Subtype.val hw
   have hw0 : w ≠ 0 := by
     rintro rfl
@@ -204,7 +175,7 @@ theorem exists_unit_norm_ratio (h : UnitaryFieldData r f K) {p : ℕ} (hp : p.Pr
     fun i => v i * Units.mk0 w hw0 * Units.mk0 (y i) (hy0 i), fun i => ?_, fun i => ?_⟩
   · simp only [Units.val_mul, Units.val_mk0]
     have hyN : h.norm (y i) = n i₀ / n i := by rw [UnitaryFieldData.norm, ← hτ]; exact hyn i
-    rw [unitary_norm_mul, unitary_norm_mul, hw', hyN]
+    rw [ClassicalGroups.UnitaryFlag.norm_mul_eq, ClassicalGroups.UnitaryFlag.norm_mul_eq, hw', hyN]
     change n i * (n i₀)⁻¹ * (n i₀ / n i) = 1
     field_simp [hn0 i, hn0 i₀]
   · have hv' := hv i

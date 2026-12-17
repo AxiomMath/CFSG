@@ -95,7 +95,7 @@ theorem selfDual_of_symplectic {F : Type} [Field F] [Finite F] [Algebra (ZMod 2)
       have h := hψ ⟨k, hk⟩ (j : V)
       show ψ (j' : V) = _
       rw [← hj]; exact h
-    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_coe]
+    simp only [LinearMap.compl₁₂_apply, LinearEquiv.coe_toLinearMap]
     rw [hki, hkj, symplForm_mulVec F _ (hN ⟨k, hk⟩)]
 
 end CFSG.Quasithin.G11.Harris.Sp4

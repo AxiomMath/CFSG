@@ -3,6 +3,10 @@ module
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest7
 public import CFSG.HardMathSupport.Timmesfeld.Steinberg.ThreeCharCentralizer
 public import CFSG.LieType.SeitzGeneration.QuasiHigh5Rest
+import CFSG.Mathlib.Algebra.BigOperators.Group.Finset.Defs
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -17,24 +21,6 @@ namespace SeitzExcOpenRest9Aux
 section Layer
 
 open CFSG.HardMathSupport.Lang.TwE6Step3
-
-theorem r9_ker_eq_center_of_surjective {P C : Type*} [Group P] [Group C] (ρ : P →* C)
-    (hρ : Function.Surjective ρ) (hkc : ∀ z ∈ ρ.ker, ∀ u : P, z * u = u * z)
-    (hC : Subgroup.center C = ⊥) : ρ.ker = Subgroup.center P := by
-  ext z
-  constructor
-  · intro hz
-    rw [Subgroup.mem_center_iff]
-    intro u
-    exact (hkc z hz u).symm
-  · intro hz
-    have h : ρ z ∈ Subgroup.center C := by
-      rw [Subgroup.mem_center_iff]
-      intro c
-      obtain ⟨u, rfl⟩ := hρ c
-      rw [← map_mul, ← map_mul, Subgroup.mem_center_iff.1 hz u]
-    rw [hC, Subgroup.mem_bot] at h
-    exact h
 
 theorem layer_le_hyperClosure_three {G M : Type} [Group G] [Group M] (ψ : G →* M)
     (hψ : Function.Injective ψ) {E : Subgroup G} (hE : IsElemAbelian 3 E)
@@ -335,7 +321,7 @@ theorem theta_mem_rootSpan_of_stable {L : Type} [Field L] {Fr : L →+* L}
     {g : ModGL Tag.E7 L} (hg : g ∈ rootSpan Tag.E7 L S) :
     n * Units.map (entrywiseHom Fr) g * n⁻¹ ∈ rootSpan Tag.E7 L S := by
   have h1 : Units.map (entrywiseHom Fr) g ∈ rootSpan Tag.E7 L S := by
-    have h := CFSG.RankThree.PartOne.KLR.map_entrywise_rootSpan (τ := Tag.E7)
+    have h := LocalAnalysis.GLTheoremA.S267.BadExc.map_entrywise_rootSpan (τ := Tag.E7)
       (RingEquiv.ofBijective Fr hFrb) S
     have h2 : (RingEquiv.ofBijective Fr hFrb).toRingHom = Fr := RingHom.ext fun _ => rfl
     rw [h2] at h
@@ -435,11 +421,11 @@ theorem native_a2a5_line_le_hyperClosure {L : Type} [Field L] [IsAlgClosed L] {�
   have hstd := a5_sigmaFactor_std hf hΩ h2 n hnm hnC ⟨u, hu, hact⟩
   have hPQ : P ≤ rootSpan Tag.E7 L (parabolicRoots Tag.E7 (a5Nodes Tag.E7)) := by
     rw [← hPeq]
-    exact (commutator_le_self_subgroup Γ).trans inf_le_left
+    exact (Subgroup.commutator_le_self Γ).trans inf_le_left
   have hPfix : ∀ x ∈ P, n * Φ x * n⁻¹ = x := by
     intro x hx
     rw [← hPeq] at hx
-    exact ((commutator_le_self_subgroup Γ).trans inf_le_right) hx
+    exact ((Subgroup.commutator_le_self Γ).trans inf_le_right) hx
   have hPadj : P ≤ adjointGroup Tag.E7 L := hPQ.trans (rootSpan_le_adjointGroup L _)
   have hPperf : ⁅P, P⁆ = P := Subgroup.isPerfect_iff.1 hPq.1
   have hPperf' : commutator P = ⊤ := hPq.1.commutator_eq_top
@@ -449,7 +435,7 @@ theorem native_a2a5_line_le_hyperClosure {L : Type} [Field L] [IsAlgClosed L] {�
     obtain ⟨heH, heθ⟩ := hψE e he
     have heθ' : ψ e ∈ twistedFixedPoints n Φ := heθ
     rw [← hPeq] at hx ⊢
-    refine conj_mem_commutator_of_normalizes (fun γ hγ => ?_) hx
+    refine commutator_conj_mem (fun γ hγ => ?_) hx
     refine Subgroup.mem_inf.2 ⟨?_, ?_⟩
     · exact (Subgroup.mem_normalizer_iff.1
         (CFSG.LieType.Chevalley.torusGroup_le_normalizer_rootSpan
@@ -582,16 +568,16 @@ theorem r9_datum_char {K : Type} [Field K] [Finite K] (hK : Nat.card K % 3 = 2)
     rw [ha, ← map_pow, hE₀p x hx, map_one]
   have hcube : ∀ i, a i ^ 3 = 1 := fun i => by simpa using congrFun hA3 i
   have hT := (mem_twistedTorusOf.1 (SeitzExcOpenRest5.diagMap_mem_twistedTorus D hx)).2
-  rw [← ha, CFSG.HardMathSupport.Timmesfeld.CrossChar.units_map_entrywiseHom_rootDiagUnit] at hT
+  rw [← ha, RankThree.PartOne.KE.qplus_map_rootDiagUnit] at hT
   have htw := (rootDiagUnit_eq_conj_canonicalRep_iff a _ D.w).1 hT.symm
   have hFa : (fun i => Units.map D.Fr.toMonoidHom (a i)) = a⁻¹ := by
     funext i
     have e : Units.map D.Fr.toMonoidHom (a i) = a i ^ Nat.card K := Units.ext (by simp [D.hFr])
-    rw [e, SeitzExcOpenRest5.Aux.pow_mod_three_of_cube (hcube i), hK, Pi.inv_apply]
+    rw [e, pow_eq_pow_mod_three (hcube i), hK, Pi.inv_apply]
     refine eq_inv_of_mul_eq_one_left ?_
     rw [← pow_succ, hcube i]
   refine ⟨hcube, fun v => ?_⟩
-  rw [htw v, hFa, SeitzExcOpenRest5.Aux.rootChar_inv']
+  rw [htw v, hFa, C14Torus.rootChar_inv_left]
 
 theorem r9_diagMap_fixed {K : Type} [Field K] [Finite K] {A : Subgroup (adjointGroup Tag.E7 K)}
     (D : LangPlaneData Tag.E7 K A) (x : adjointGroup Tag.E7 K) :
@@ -663,13 +649,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.PartOne.KE
   CFSG.HardMathSupport.Curtis.UnitaryLevi
   CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest7Aux
 open scoped Matrix
-
-theorem r9_prod_zpow {G ι : Type*} [CommGroup G] (ξ : G) (s : Finset ι) (f : ι → ℤ) :
-    ∏ i ∈ s, ξ ^ f i = ξ ^ (∑ i ∈ s, f i) := by
-  classical
-  induction s using Finset.induction_on with
-  | empty => simp
-  | insert a s ha ih => rw [Finset.prod_insert ha, Finset.sum_insert ha, ih, zpow_add]
 
 theorem r9_sum_fin7 {R : Type*} [AddCommMonoid R] (f : Fin Tag.E7.rank → R) :
     ∑ k, f k = f ⟨0, by decide⟩ + f ⟨1, by decide⟩ + f ⟨2, by decide⟩ + f ⟨3, by decide⟩ +
@@ -772,7 +751,7 @@ theorem r9_act_A5 (k : Fin 4) {w : WeylGroup Tag.E7}
 theorem r9_rootChar_eq_zpow {L : Type} [Field L] {a : Fin Tag.E7.rank → Lˣ} {ζ : Lˣ}
     {e : Fin Tag.E7.rank → ℕ} (he : ∀ i, a i = ζ ^ e i) (w : Fin Tag.E7.rank → ℤ) :
     rootChar a w = ζ ^ (∑ i, (e i : ℤ) * w i) := by
-  rw [rootChar, ← r9_prod_zpow]
+  rw [rootChar, ← prodZpowSum]
   refine Finset.prod_congr rfl fun i _ => ?_
   rw [he i, ← zpow_natCast, ← _root_.zpow_mul]
 
@@ -951,11 +930,11 @@ theorem r9_kills_A2p {L : Type} [Field L] (k : Fin 4) {b : Fin Tag.E7.rank → L
   have h2 : rootChar b (r9WAct k (r9WAct k (Pi.single 0 1))) = 1 := by rw [hfix, h1, inv_one]
   rcases r9_check_orbit k β hβ with rfl | rfl | rfl | rfl | rfl | rfl
   · exact h0
-  · rw [SeitzExcOpenRest5.Aux.rootChar_neg', h0, inv_one]
+  · rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, h0, inv_one]
   · exact h1
-  · rw [SeitzExcOpenRest5.Aux.rootChar_neg', h1, inv_one]
+  · rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, h1, inv_one]
   · exact h2
-  · rw [SeitzExcOpenRest5.Aux.rootChar_neg', h2, inv_one]
+  · rw [ClassicalInvolution.G2D4Models.rootChar_neg_inv, h2, inv_one]
 
 end Lines
 
@@ -1097,12 +1076,12 @@ theorem r9_line_le_hyperClosure {K : Type} [Field K] [Finite K] (hK : Nat.card K
   have ha'3 : ∀ i, a' i ^ 3 = 1 := fun i => CTTorus.rootChar_pow_eq_one h3 _
   have hdiagψ : ∀ x : E₀, ∃ b, rootDiagUnit Tag.E7 b = (ψ.comp E₀.subtype) x := by
     intro x
-    obtain ⟨b, hb⟩ := exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D x.2)
+    obtain ⟨b, hb⟩ := StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D x.2)
     exact ⟨weylTuple v⁻¹ b, (hψd x b hb).symm⟩
-  obtain ⟨χ, hχ⟩ := exists_rootCharHom' (ψ.comp E₀.subtype) hdiagψ (Pi.single 0 1)
+  obtain ⟨χ, hχ⟩ := Curtis.Coordinator.AnisoE7.exists_rootCharHom (ψ.comp E₀.subtype) hdiagψ (Pi.single 0 1)
   obtain ⟨⟨z, hzE⟩, hzy, hχz⟩ :=
     CFSG.HardMathSupport.Lang.TwE6Step3.exists_mem_ker_not_mem_zpowers hE₀ hc χ hy
-  obtain ⟨bz, hbz⟩ := exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D hzE)
+  obtain ⟨bz, hbz⟩ := StandardType.ggKGEc_exists_rootDiagUnit_of_mem_torusGroup (diagMap_mem_torusGroup D hzE)
   have hψz : ψ z = rootDiagUnit Tag.E7 (weylTuple v⁻¹ bz) := hψd z bz hbz
   have hbz0 : rootChar (weylTuple v⁻¹ bz) (Pi.single 0 1) = 1 := by
     rw [← hχ ⟨z, hzE⟩ (weylTuple v⁻¹ bz) hψz.symm]

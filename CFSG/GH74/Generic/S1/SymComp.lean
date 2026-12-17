@@ -88,12 +88,12 @@ theorem false_of_commutator_mem_odd {Cc O B0 B1 : Subgroup G}
       exact Subgroup.centralizer_le_normalizer _ this
     rcases quasisimple_normal_subgroups hqL hB0n with h0 | h0
     ·
-      refine quasisimple_not_commutative hq1 fun a b => ?_
+      refine Quasithin.Insp9.qs_not_commutative hq1 fun a b => ?_
       have hb : (b : G) ∈ B0 := by
         have : (⟨b.1, hB1L b.2⟩ : ↥L) ∈ B0.subgroupOf L := by rw [h0]; trivial
         exact this
       exact Subtype.ext (hB01 _ hb _ a.2).symm
-    · refine quasisimple_not_commutative hq0 fun a b => ?_
+    · refine Quasithin.Insp9.qs_not_commutative hq0 fun a b => ?_
       have := Subgroup.mem_center_iff.1 (h0 (show (⟨a.1, hB0L a.2⟩ : ↥L) ∈ B0.subgroupOf L from a.2))
         ⟨b.1, hB0L b.2⟩
       exact Subtype.ext (congrArg Subtype.val this).symm
@@ -167,7 +167,7 @@ theorem exists_component_of_two_pumpups {c s0 s1 : G} (hs0 : orderOf s0 = 2) (hs
     refine false_of_commutator_mem_odd (Cc := centralizer ({c} : Set G))
       (O := CFSG.GH74.GLS.pPrimeCoreOf 2 (centralizer ({c} : Set G)))
       (fun g hg o ho => CFSG.GH74.GLS.TwoThin.pPrimeCoreOf_normalized _ hg ho)
-      (CFSG.GH74.GLS.TwoThin.card_pPrimeCoreOf_odd _) hB0C hB1C hq0 hq1 hqL ?_
+      (GLS.Stage2.Signalizer.L52Two.odd_card_O _) hB0C hB1C hq0 hq1 hqL ?_
     intro b0 hb0 b1 hb1
     have hb0c := hB0C hb0
     have hb1c := hB1C hb1
@@ -221,7 +221,7 @@ theorem sym_quasisimple (hExact : S1LiftExactProp) {x : G} {K : Subgroup (Centra
         (∀ w ∈ symJ (symX x u) 0 ⊔ symJ (symX x u) 1, z * w = w * z) → Odd (orderOf z) := by
   rcases id hsym with ⟨F, _, _, hF, hlin⟩ | ⟨q, F, _, _, hF, hq, huni⟩
   · have h4 : 3 < Nat.card F := three_lt_card_of_largeModel hbigK hF (sym_model_four hfront hlin)
-    have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card (Nat.odd_iff.2 (by omega))
+    have h2 : (2 : F) ≠ 0 := ClassicalInvolution.Models.two_ne_zero_of_odd_natCard (Nat.odd_iff.2 (by omega))
     obtain ⟨⟨hcomm, hpair⟩, q8, hq8, hq8J⟩ := sym_a4_lin hExact hset hf hF h4 hlin
     obtain ⟨W01, hW01⟩ := hpair 0 1 rfl
     obtain ⟨hWe, -⟩ := lin_pair_fusion h2 hW01

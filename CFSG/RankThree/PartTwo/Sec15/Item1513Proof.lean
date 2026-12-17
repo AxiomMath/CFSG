@@ -254,7 +254,7 @@ theorem rank3II_15_13_of (h131 : Item131) (h132 : Item132) (h133 : Item133)
     obtain ⟨-, ⟨hM12p, hM12z⟩, -⟩ := sporadicModels131
     obtain ⟨-, -, -, ⟨ψ⟩⟩ := facts_of_prod hD hM12p hM12z e12
     rcases htypes with ⟨p, e, hp, -, hL3⟩ | ⟨⟨χ⟩⟩ | ⟨⟨χ⟩⟩
-    · exact KFacts.KS14.not_isoLThreePi_M12 p e (isoLThreePi_of_mulEquiv ψ hL3)
+    · exact KFacts.KS14.not_isoLThreePi_M12 p e (isoLThreePi_of_mulEquiv' ψ hL3)
     · exact (Proof1514.isEmpty_mulEquiv_M12_of_A7 χ).false ψ
     · exact (Proof1514.isEmpty_mulEquiv_M12_of_M22 χ).false ψ
   ·
@@ -262,7 +262,7 @@ theorem rank3II_15_13_of (h131 : Item131) (h132 : Item132) (h133 : Item133)
     obtain ⟨-, -, -, ⟨ψ⟩⟩ := facts_of_prod hD hJ2p hJ2z eJ
     obtain ⟨hJL, hJA, hJM⟩ := KFacts.KS14.ks17J2NotList
     rcases htypes with ⟨p, e, hp, -, hL3⟩ | ⟨⟨χ⟩⟩ | ⟨⟨χ⟩⟩
-    · exact hJL p e (isoLThreePi_of_mulEquiv ψ hL3)
+    · exact hJL p e (isoLThreePi_of_mulEquiv' ψ hL3)
     · exact hJA.false (ψ.symm.trans χ)
     · exact hJM.false (ψ.symm.trans χ)
 

@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenBN.TwoF4.ModelTorusBraces
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public noncomputable section
 
@@ -119,20 +122,6 @@ section Generation
 
 variable {G : Type*} [Group G]
 
-theorem mem_normalizer_of_conj_mem {H : Subgroup G} {g : G} (h1 : ∀ x ∈ H, g * x * g⁻¹ ∈ H)
-    (h2 : ∀ x ∈ H, g⁻¹ * x * g ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  rw [Subgroup.mem_normalizer_iff]
-  refine fun x => ⟨h1 x, fun hx => ?_⟩
-  have h := h2 _ hx
-  rwa [show g⁻¹ * (g * x * g⁻¹) * g = x by group] at h
-
-theorem conj_mem_closure_of_forall_mem {S : Set G} {g : G}
-    (h : ∀ x ∈ S, g * x * g⁻¹ ∈ Subgroup.closure S)
-    {x : G} (hx : x ∈ Subgroup.closure S) : g * x * g⁻¹ ∈ Subgroup.closure S := by
-  have hle : Subgroup.closure S ≤ (Subgroup.closure S).comap (MulAut.conj g).toMonoidHom :=
-    (Subgroup.closure_le _).2 fun y hy => h y hy
-  exact hle hx
-
 theorem eq_closure_of_isSimpleGroup {N V T : Subgroup G} {n : G}
     (hN : N = Subgroup.closure ((V : Set G) ∪ T ∪ {n})) (hs : IsSimpleGroup N) (hV : V ≠ ⊥)
     (hn : n * n = 1) (hTV : ∀ t ∈ T, ∀ x ∈ V, t * x * t⁻¹ ∈ V)
@@ -161,7 +150,7 @@ theorem eq_closure_of_isSimpleGroup {N V T : Subgroup G} {n : G}
     · exact mul_mem (mul_mem hnN (hVN hx)) (inv_mem hnN)
   have hT : ∀ t ∈ T, ∀ x ∈ M, t * x * t⁻¹ ∈ M := by
     intro t ht x hx
-    refine conj_mem_closure_of_forall_mem (fun y hy => ?_) hx
+    refine conj_mem_closure_of (fun y hy => ?_) hx
     rcases hy with hy | ⟨z, hz, rfl⟩
     · exact hVM _ (hTV t ht y hy)
     · have e : t * (MulAut.conj n).toMonoidHom z * t⁻¹ = n * (t⁻¹ * z * t⁻¹⁻¹) * n⁻¹ := by
@@ -176,7 +165,7 @@ theorem eq_closure_of_isSimpleGroup {N V T : Subgroup G} {n : G}
       exact hVnM _ (hTV _ (inv_mem ht) z hz)
   have hnM : ∀ x ∈ M, n * x * n⁻¹ ∈ M := by
     intro x hx
-    refine conj_mem_closure_of_forall_mem (fun y hy => ?_) hx
+    refine conj_mem_closure_of (fun y hy => ?_) hx
     rcases hy with hy | ⟨z, hz, rfl⟩
     · exact hVnM y hy
     · have e : n * (MulAut.conj n).toMonoidHom z * n⁻¹ = z := by
@@ -189,11 +178,11 @@ theorem eq_closure_of_isSimpleGroup {N V T : Subgroup G} {n : G}
     rw [Subgroup.closure_le]
     rintro x ((hx | hx) | hx)
     · exact Subgroup.le_normalizer (hVM x hx)
-    · exact mem_normalizer_of_conj_mem (hT x hx) (fun y hy => by
+    · exact mem_normalizer_of_both (hT x hx) (fun y hy => by
         simpa using hT _ (inv_mem hx) y hy)
     · rw [Set.mem_singleton_iff] at hx
       subst hx
-      exact mem_normalizer_of_conj_mem hnM fun y hy => by
+      exact mem_normalizer_of_both hnM fun y hy => by
         have h := hnM y hy
         rw [hni] at h ⊢
         exact h
@@ -248,19 +237,6 @@ theorem brace_ofCoord_ne_zero : ∀ (i : Idx) (n : Fin 12), i.isCenter = false �
 section Fixed
 
 variable {K : Type} [Field K] [Finite K] [CharP K F4.prime] {a : ℕ}
-
-theorem torusPair_conj_sylowVec (hK : Nat.card K = 2 ^ (2 * a + 1)) (t : Kˣ × Kˣ)
-    (x : Fin 12 → K) :
-    torusPair a t * sylowVec a K x * (torusPair a t)⁻¹ =
-      sylowVec a K (fun n => (rootChar K a (Idx.ofCoord n) t : K) * x n) := by
-  have e : ∀ y, torusPair a t * y * (torusPair a t)⁻¹ = MulAut.conj (torusPair a t) y :=
-    fun _ => rfl
-  have hc : ∀ (j : Idx) (c : K), MulAut.conj (torusPair a t) (rootElt K a j c) =
-      rootElt K a j ((rootChar K a j t : K) * c) := fun j c => by
-    rw [← e, torusPair_conj_rootElt hK]
-  rw [e, sylowVec_eq_prod_rootElt hK, sylowVec_eq_prod_rootElt hK]
-  simp only [map_mul, hc]
-  rfl
 
 theorem sylowP_inf_centralizer_torusHi (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
     {i : Idx} (hi : i.isCenter = false) :
@@ -335,12 +311,12 @@ theorem canonicalRep_conj_torusPair_zpow (hK : Nat.card K = 2 ^ (2 * a + 1))
   fin_cases l
   · have h := (weylS_conj_torusOne (K := K) hK (g ^ p.1))
     simp only [expAct, ↓reduceIte]
-    rw [rankOneTorusPair_eq_mul, weyl_conj_mul, h, canonicalRep_conj_torusTwo hK,
+    rw [rankOneTorusPair_eq_mul, aux_conj_mul, h, canonicalRep_conj_torusTwo hK,
       (rankOne_commute_pairedTorusHom (a := a) 1 2 0 3 _ _).eq, ← mul_assoc, ← map_inv, ← map_mul,
       rankOneTorusPair_eq_mul, zpow_add, zpow_neg]
   · have h := (weylR_conj_torusTwo (K := K) hK (g ^ p.2))
     simp only [expAct, one_ne_zero, ↓reduceIte]
-    rw [rankOneTorusPair_eq_mul, weyl_conj_mul, h, canonicalRep_conj_torusOne hK, mul_assoc,
+    rw [rankOneTorusPair_eq_mul, aux_conj_mul, h, canonicalRep_conj_torusOne hK, mul_assoc,
       ← map_inv, ← map_mul, rankOneTorusPair_eq_mul]
     congr 2
     rw [← zpow_mul, ← zpow_neg, ← zpow_add, sub_eq_add_neg, mul_comm]

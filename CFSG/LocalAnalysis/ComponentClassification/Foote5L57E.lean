@@ -62,13 +62,6 @@ theorem exists_commute_of_coprime {p : ℕ} [Fact p.Prime] {P N : Subgroup G} (h
   calc x * y' = x * y' * x⁻¹ * x := by group
     _ = y' * x := by rw [h1]
 
-omit [Finite G] in
-theorem exists_odd_pow_two_element [Finite G] (g : G) :
-    ∃ m : ℕ, Odd m ∧ ∃ k : ℕ, (g ^ m) ^ 2 ^ k = 1 := by
-  obtain ⟨k, m, hm, hkm⟩ := Nat.exists_eq_two_pow_mul_odd (orderOf_pos g).ne'
-  refine ⟨m, hm, k, ?_⟩
-  rw [← pow_mul, mul_comm, ← hkm, pow_orderOf_eq_one]
-
 @[expose] def a4u5 : alternatingGroup (Fin 4) :=
   ⟨swap 0 1 * swap 2 3, by rw [Perm.mem_alternatingGroup]; decide⟩
 

@@ -5,6 +5,7 @@ public import CFSG.Certificates.Kernel.Spor.ONNQSound
 public import Mathlib.Algebra.Group.Subgroup.Defs
 import CFSG.Certificates.Kernel.Spor.Loops
 public import Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Data.Bool.Basic
 
 public section
 
@@ -149,11 +150,6 @@ private theorem sB (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases 
 
 private theorem sN (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
 
-private theorem nbeq {a b : Nat} (h : Bool.not (Nat.beq a b) = true) : a ≠ b := by
-  intro e
-  rw [e, Nat.beq_refl] at h
-  exact absurd h (by decide)
-
 abbrev ItemsOK (D : Nat → Nat) : Prop :=
   (∀ j < 19, Lm 7 (wd (D j))) ∧ ∀ j < 132, Lm 7 (wd (D (77 + j)))
 
@@ -264,7 +260,7 @@ theorem c502Hd_sound (hR : Rp TT UU g 7) (hI' : ItemsOK D) (h : c502Hd TT UU D =
   obtain ⟨h1, h2⟩ := (bAnd_iff _ _).1 h
   have hx : D 19 < 245520 := Nat.blt_eq.mp h1
   intro e
-  apply nbeq h2
+  apply ne_of_not_beq h2
   refine (iT_eq hR (items_hi hI' 79) ⟨D 19, hx⟩).trans ?_
   change ((gI g D 79) ⟨D 19, hx⟩ : Nat) = D 19
   rw [e]
@@ -297,7 +293,7 @@ theorem c505Hd_sound (hR : Rp TT UU g 7) (hI' : ItemsOK D) (h : c505Hd TT UU D =
   rw [sB] at h1
   obtain ⟨h3, h4⟩ := (bAnd_iff _ _).1 h1
   have hx : D 20 < 245520 := Nat.blt_eq.mp h3
-  refine ⟨fun e => nbeq h4 ((hq 0 (by omega) ⟨D 20, hx⟩).1.trans ?_), fun k hk => Fin.ext ?_⟩
+  refine ⟨fun e => ne_of_not_beq h4 ((hq 0 (by omega) ⟨D 20, hx⟩).1.trans ?_), fun k hk => Fin.ext ?_⟩
   · rw [e]
     rfl
   · have e := Nat.eq_of_beq_eq_true (allBlk_spec h2 k hk)
@@ -335,7 +331,7 @@ theorem c503_sound (hR : Rp TT UU g 7) (hI' : ItemsOK D) (hK : ∀ k < 7, g k �
 theorem c503Hd_sound (hR : Rp TT UU g 7) (hI' : ItemsOK D) (h : c503Hd TT UU D = true) :
     qI g D 4 ⟨0, by omega⟩ ≠ ⟨0, by omega⟩ := by
   intro e
-  apply nbeq h
+  apply ne_of_not_beq h
   refine (rp_q hR hI' 4 (by omega) ⟨0, by omega⟩).1.trans ?_
   rw [e]
 
@@ -398,7 +394,7 @@ theorem c506Wit_sound (hR : Rp TT UU g 7) (hI' : ItemsOK D) {j : Nat} (hj : j < 
     have e : Nat.land (D (Nat.add 21 j)) 1 = D (Nat.add 21 j) % 2 := Nat.and_one_is_mod _
     rw [e]
     exact Nat.mod_lt _ (by omega)
-  refine ⟨_, hk, fun hc => nbeq h2 ?_⟩
+  refine ⟨_, hk, fun hc => ne_of_not_beq h2 ?_⟩
   have e93 : D (Nat.add 93 j) = D (93 + j) := rfl
   rw [e93]
   set x := gI g D (93 + j)

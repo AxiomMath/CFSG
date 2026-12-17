@@ -6,6 +6,7 @@ public import Certificates.Kernel.Co2Cen.Cent
 public import Certificates.Kernel.Co2Cen.Img
 public import CFSG.Certificates.Kernel.Co2Cen.Glue
 public import CFSG.RankThree.Co2.C4Facts
+import CFSG.Shared.Certificates.Kernel.Co2Syl.Words
 
 public section
 
@@ -45,7 +46,7 @@ theorem lam_facts {y : M22} (hy : CrConj (repMat 2) y ∨ CrConj (repMat 7) y)
 theorem zuGenWords_lt : ∀ k < 4, ∀ l ∈ zuGenWords[k]!, l < 42 := by decide +kernel
 
 theorem MatP_GA {k : ℕ} (hk : k < 4) : MatP 22 (GA k) = wordMat zuGenWords[k]! := by
-  rw [Nat.eq_of_beq_eq_true (gaZu k hk), MatP_wordK (zuGenWords_lt k hk)]
+  rw [Nat.eq_of_beq_eq_true (gaZu k hk), Co2J.MatP_wordK' (zuGenWords_lt k hk)]
 
 theorem zu_sq {k : ℕ} (hk : k < 4) : wordMat zuGenWords[k]! * wordMat zuGenWords[k]! = 1 := by
   rw [← MatP_GA hk]

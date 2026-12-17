@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitFixedL34
 public import CFSG.ThirdParty.QiuzhenCFSG.Theory.AutAlternating
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitFixedL2
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -26,19 +28,6 @@ theorem two_mul_card_le_of_not_mem {X : Type*} [Group X] [Finite X] {H K : Subgr
   calc 2 * Nat.card H ≤ m * Nat.card H := Nat.mul_le_mul_right _ hm2
     _ = Nat.card K := by rw [hm, mul_comm]
 
-theorem fix_or_swap_of_commute {g : Perm (Fin 7)} (hg : g * swap 0 1 = swap 0 1 * g) :
-    (g 0 = 0 ∧ g 1 = 1) ∨ (g 0 = 1 ∧ g 1 = 0) := by
-  have h1 : g 1 = swap 0 1 (g 0) := by
-    have := congrArg (fun f : Perm (Fin 7) => f 0) hg
-    simpa only [Perm.mul_apply, swap_apply_left] using this
-  by_cases h0 : g 0 = 0
-  · exact Or.inl ⟨h0, by rw [h1, h0, swap_apply_left]⟩
-  · by_cases h0' : g 0 = 1
-    · exact Or.inr ⟨h0', by rw [h1, h0', swap_apply_right]⟩
-    · exfalso
-      rw [swap_apply_of_ne_of_ne h0 h0'] at h1
-      exact absurd (g.injective h1) (by decide)
-
 theorem commutator_apply_zero {g h : Perm (Fin 7)} (hg : g * swap 0 1 = swap 0 1 * g)
     (hh : h * swap 0 1 = swap 0 1 * h) : (g * h * g⁻¹ * h⁻¹) 0 = 0 := by
   have hi : ∀ (f : Perm (Fin 7)) (a b : Fin 7), f a = b → f⁻¹ b = a := fun f a b hf => by
@@ -53,7 +42,7 @@ theorem commutator_apply_zero {g h : Perm (Fin 7)} (hg : g * swap 0 1 = swap 0 1
 
 theorem cycleType_swap_zero_one : (swap (0 : Fin 7) 1).cycleType = {2} := by
   rw [(Perm.isCycle_swap (by decide : (0 : Fin 7) ≠ 1)).cycleType,
-    Perm.card_support_swap (by decide : (0 : Fin 7) ≠ 1)]
+    Perm.card_supportFinset_swap (by decide : (0 : Fin 7) ≠ 1)]
 
 theorem card_le_sixty_of_isPerfect {Q : Subgroup (Perm (Fin 7))} [Group.IsPerfect Q]
     (hQ : Q ≤ centralizer {swap (0 : Fin 7) 1} ⊓ alternatingGroup (Fin 7)) :
@@ -115,7 +104,7 @@ theorem simpleFixedComponents_a7 : SimpleFixedComponents IsA7Type (IsL2Type 5) :
   have hσ'2 : σ' * σ' = 1 := by
     refine MulEquiv.ext fun t => ?_
     show σ' (σ' t) = t
-    rw [hσ'def, Sporadic.HeldB.congr_apply', Sporadic.HeldB.congr_apply',
+    rw [hσ'def, congr_apply', congr_apply',
       MulEquiv.symm_apply_apply, hσ, MulEquiv.apply_symm_apply]
   have hπ2 : π * π = 1 := hbij.1 (by rw [map_mul, hπ, hσ'2, map_one])
   have hPι : P.map ((alternatingGroup (Fin 7)).subtype.comp θ.toMonoidHom) ≤
@@ -124,7 +113,7 @@ theorem simpleFixedComponents_a7 : SimpleFixedComponents IsA7Type (IsL2Type 5) :
     have hfix : σ x = x := hPF hx
     refine mem_inf.mpr ⟨mem_centralizer_singleton_iff.mpr ?_, (θ x).2⟩
     have h1 : σ' (θ x) = θ x := by
-      rw [hσ'def, Sporadic.HeldB.congr_apply', MulEquiv.symm_apply_apply, hfix]
+      rw [hσ'def, congr_apply', MulEquiv.symm_apply_apply, hfix]
     have h2 := hπapp (θ x)
     rw [h1] at h2
     change (θ x : Perm (Fin 7)) * π = π * θ x
@@ -173,7 +162,7 @@ theorem simpleFixedComponents_a7 : SimpleFixedComponents IsA7Type (IsL2Type 5) :
         have hQ : (P.map ((alternatingGroup (Fin 7)).subtype.comp θ.toMonoidHom)).map
             (MulAut.conj c⁻¹).toMonoidHom ≤
             centralizer {swap (0 : Fin 7) 1} ⊓ alternatingGroup (Fin 7) := by
-          rw [← map_conj_centralizer_inf hcN (swap 0 1), hc]
+          rw [← map_conj_centralizer_inf_of_normalizer hcN (swap 0 1), hc]
           exact map_mono hPι
         have : Group.IsPerfect (P.subgroupOf (fixedSubgroup σ)) :=
           CatalogueBHeldSmallCore.pComponent_perfect 2 _ hP
@@ -196,7 +185,7 @@ theorem simpleFixedComponents_a7 : SimpleFixedComponents IsA7Type (IsL2Type 5) :
 
 theorem a7FixedInput : A7FixedInput :=
   properFixedComponents_of_simple (fun _ _ _ _ e h => h.map fun f => e.trans f)
-    (fun _ _ _ _ e h => LieType.CurtisTits.lieModel_of_mulEquiv e.symm h)
+    (fun _ _ _ _ e h => Blueprint.LieModel.of_mulEquiv e.symm h)
     simpleFixedComponents_a7
 
 end CFSG.ComponentClassification.GrSLit

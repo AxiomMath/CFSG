@@ -4,9 +4,11 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatFC.CentE16Inputs
 public import CFSG.LocalAnalysis.SeitzReduction.GLS3OddHolds
 public import CFSG.LocalAnalysis.ComponentClassification.GSThmB7QPUSporSROrd
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.P1ThreeSporOrders
-public import CFSG.Open.MonsterY443Finiteness
 public import CFSG.Sporadic.Schreier.M11
 public import CFSG.Sporadic.Schreier.J1Outer
+public import CFSG.Milestones.FAM_M_finiteness
+public import CFSG.Milestones.FAM_M_simplicity
+import CFSG.Shared.LocalAnalysis.ComponentClassification.CatLeafProofOddInnerPSp
 
 public section
 
@@ -24,7 +26,7 @@ theorem catE16_holds : CFSG.EvenSporadicStandard.HSStd.Zassenhaus.CatE16 :=
     (fun s => by
       by_cases hM : s = .M
       · subst hM
-        rw [AGLEmbedding.card_carrier_eq_sporOrd CFSG.Open.Thm.monster_y443_derived_card]
+        rw [AGLEmbedding.card_carrier_eq_sporOrd CFSG.Milestones.fam_m_finiteness]
         norm_num [AGLEmbedding.sporOrd, sporOrder, sporFactors]
       · exact GSThmB.QPUSpor.card_carrier_eq_sporOrder s hM)
     Sporadic.Schreier.at_m11_image_pair_count.2.2.2.2.1

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherPrimeFormRealization
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherLinearTwoEven
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 

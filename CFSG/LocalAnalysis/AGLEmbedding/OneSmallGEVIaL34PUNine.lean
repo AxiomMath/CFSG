@@ -73,7 +73,7 @@ theorem not_nineThreeThree (hB : L34BlockFacts M H L K φ) (hNO : KFactL34NotOrt
     (hL : IsLinThreeFour K) : ¬ NineThreeThree H (pCoreOf 2 (H ⊓ M)) L := by
   rintro ⟨-, hO2, -⟩
   have hZ := center_eq_bot_of_isOrthogonalTwo ⟨hB.quasisimple.1⟩
-    (exists_ne_comm_of_isQuasisimple hB.quasisimple) hO2
+    (HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple hB.quasisimple) hO2
   exact hNO K hL (IsOrthogonalTwo.of_mulEquiv (hB.equivK hZ).symm hO2)
 
 theorem not_nineThreeFour (hB : L34BlockFacts M H L K φ) :
@@ -114,7 +114,7 @@ theorem not_nineThreeSeven (hB : L34BlockFacts M H L K φ) :
     ¬ NineThreeSeven H (pCoreOf 2 (H ⊓ M)) L := by
   rintro ⟨-, n, ⟨e₁⟩, ⟨e₂⟩⟩
   have hZ := center_eq_bot_of_mulEquiv_alternating
-    (exists_ne_comm_of_isQuasisimple hB.quasisimple) e₁
+    (HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple hB.quasisimple) e₁
   have h1 := hB.card_eq hZ
   rw [Nat.card_congr e₁.toEquiv] at h1
   have h8 := eq_eight_of_card_alternatingGroup h1
@@ -127,7 +127,7 @@ theorem not_nineThreeEight (hB : L34BlockFacts M H L K φ)
       Nat.card Y ∣ 72) : ¬ NineThreeEight H (pCoreOf 2 (H ⊓ M)) L := by
   rintro ⟨-, N, r, -, h2r, h0, h2, h4, ⟨e₁⟩, φ₂, -, -⟩
   have hZ := center_eq_bot_of_mulEquiv_alternating
-    (exists_ne_comm_of_isQuasisimple hB.quasisimple) e₁
+    (HardMathSupport.Solomon.Coordinator.b3Lie_exists_noncomm_of_isQuasisimple hB.quasisimple) e₁
   have h1 := hB.card_eq hZ
   rw [Nat.card_congr e₁.toEquiv] at h1
   obtain rfl := eq_eight_of_card_alternatingGroup h1

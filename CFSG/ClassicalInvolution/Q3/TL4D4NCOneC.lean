@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.TL4D4NCOneB
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOddQuadraticIsotropy
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 

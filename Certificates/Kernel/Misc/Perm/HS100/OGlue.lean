@@ -15,9 +15,8 @@ open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.BfsPin
   CFSG.EvenSporadicStandard.HSStd CFSG.KC.Misc.HexFlat
 open CFSG.KC.Misc.ArrEnum (permB pp_of_permB)
 open CertificateChecks.KernelMisc.HS100
-open CertificateChecks.KernelMisc.HS100.Five (eqA_F hidA pidPP and_of commA_F ppow_canon pw_eq)
+open CertificateChecks.KernelMisc.HS100.Five (eqA_F hidA pidPP commA_F ppow_canon pw_eq)
 open CertificateChecks.KernelMisc.HS100.S0 (listOf getOf cK cK_eq)
-open CertificateChecks.KernelMisc.HS100.T (allN_congr)
 
 theorem perms' : (∀ k < 16, permB 100 7 (OX.F k) = true) ∧ (∀ k < 19, permB 100 7 (FX.F k) = true) ∧
     ∀ l < 24, permB 100 7 (LK l) = true := by
@@ -174,7 +173,7 @@ theorem invPt_eq {i : ℕ} (hi : i < 1024) :
           (compA 100 s5oSCert.pts[i]! s5oSCert.pts[s5fJ i]!))) = invPt i := by
   have c := cOS i hi
   unfold invPt
-  rw [CFSG.KC.ConjOrb.strictB_eq, pt_get hi, s5fIsInv, compA_unpack c c, hidA,
+  rw [CFSG.KS.Raw.strictB_eq, pt_get hi, s5fIsInv, compA_unpack c c, hidA,
     eqA_F (canonK_pcomp c c) pidPP.1, eqA_F c pidPP.1, k_eq hi, j_eq hi, hsize]
   have hrs : s5fRep.size = 19 := rfl
   have db : ∀ a b : ℕ, decide (a < b) = Nat.blt a b := fun a b =>

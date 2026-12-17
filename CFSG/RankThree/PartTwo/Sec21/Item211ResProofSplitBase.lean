@@ -2,6 +2,8 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec21.Item211ProofIrred
 import CFSG.RankThree.PartTwo.Sec13.Item13Plane
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -33,15 +35,6 @@ structure SplitHyp (A B N : Subgroup G) : Prop extends QuotHyp A B N where
 
 @[expose] def InvQ (A B : Subgroup G) (n : G) : Prop :=
   ∀ a ∈ A, n * a * n⁻¹ * a ∈ B
-
-theorem le_normalizer_of_forall {N X : Subgroup G}
-    (h : ∀ n ∈ N, ∀ x ∈ X, n * x * n⁻¹ ∈ X) : N ≤ Subgroup.normalizer (X : Set G) := by
-  intro n hn
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h n hn x, fun hx => ?_⟩
-  have := h n⁻¹ (N.inv_mem hn) _ hx
-  rwa [show n⁻¹ * (n * x * n⁻¹) * n⁻¹⁻¹ = x by group] at this
 
 namespace QuotHyp
 
@@ -346,7 +339,7 @@ theorem exists_of_trivial_on [Finite G] {w : G} (hw : w ∈ N) (hwB : ∀ b ∈ 
           rw [mul_inv_rev, h.comm (A.inv_mem hcA) (A.inv_mem (h.le hβB))]
     · intro hcβ
       exact hcB (by simpa using B.mul_mem hcβ (B.inv_mem hβB))
-  · refine le_normalizer_of_forall fun n hn x hx => ⟨h.conjA hn hx.1, ?_⟩
+  · refine le_normalizer_of_conj fun n hn x hx => ⟨h.conjA hn hx.1, ?_⟩
     have h1 := hconj n⁻¹ (N.inv_mem hn) x hx.1
     rw [hx.2] at h1
     calc w * (n * x * n⁻¹) * w⁻¹ = n * ((n⁻¹ * w * n⁻¹⁻¹) * x * (n⁻¹ * w * n⁻¹⁻¹)⁻¹) * n⁻¹ := by
@@ -383,7 +376,7 @@ theorem exists_of_fixSet [Finite G] (R : Set G) (hR1 : ∀ b ∈ B, (∀ r ∈ R
     rintro x ⟨hxX, hxB⟩
     exact hR1 x hxB ((hmemX x).mp hxX).2
   refine ⟨X, inf_le_left, hXB, h.card_eq_three inf_le_left hXB hcX hcB, ?_⟩
-  refine le_normalizer_of_forall fun n hn x hx => ?_
+  refine le_normalizer_of_conj fun n hn x hx => ?_
   obtain ⟨hxA, hxR⟩ := (hmemX x).mp hx
   refine (hmemX _).mpr ⟨h.conjA hn hxA, fun r hr => ?_⟩
   obtain ⟨r', hr', hr'a⟩ := hRN n⁻¹ (N.inv_mem hn) r hr

@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Background.E6TwentyThreeH
 public import CFSG.Quasithin.Background.E6TwentyThree
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Foundations.Basic_6
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.CharTwoOfNoComponent
 
 public section
 
@@ -84,7 +87,7 @@ theorem charTwo_centralizer_compJoin_sup {H Q : Subgroup G} (hO : oddCoreIn H = 
   have hQC : Q ≤ Subgroup.normalizer (C : Set G) := hQH.trans hHC
   have hCn : IsSubnormal C H := IsSubnormal.step hCH
     ((Subgroup.normal_subgroupOf_iff_le_normalizer hCH).mpr hHC) (IsSubnormal.refl H)
-  refine DoubleA3.charTwo_of_no_component ?_ ?_
+  refine H13.Sec1216Gen.charTwo_of_no_component ?_ ?_
   ·
     intro Y hY
     rw [DoubleA3.isComponentIn_iff_open] at hY
@@ -96,7 +99,7 @@ theorem charTwo_centralizer_compJoin_sup {H Q : Subgroup G} (hO : oddCoreIn H = 
       hYK (by rw [sup_comm]; exact hYK) hperf
     have hYH : IsComponentIn Y H := DoubleA3.isComponentIn_iff_open.mpr
       ⟨hYC.trans hCH,
-        A3Push.isSubnormal_trans (A4.subnormal_of_le_of_le hYsub hYC le_sup_left) hCn, hYq⟩
+        LocalAnalysis.RankThreeUC.S15.perfect_le_layer_sup_centralizer_aux1 (A3.subnormal_of_le_of_le hYsub hYC le_sup_left) hCn, hYq⟩
     have hYJ : Y ≤ compJoin H := le_sSup hYH
     have hcen : Subgroup.center ↥Y = ⊤ := by
       refine eq_top_iff.mpr fun y _ => Subgroup.mem_center_iff.mpr fun z => ?_
@@ -116,7 +119,7 @@ theorem charTwo_centralizer_compJoin_sup {H Q : Subgroup G} (hO : oddCoreIn H = 
     have hOodd := E3.odd_card_oddCoreIn' (C ⊔ Q)
     have hOC : oddCoreIn (C ⊔ Q) ≤ C := by
       intro y hy
-      obtain ⟨n, hn⟩ := Vol2Native.L239.exists_pow_mem_of_mem_sup hQ2 hQC (hOK hy)
+      obtain ⟨n, hn⟩ := exists_pow_mem hQ2 hQC (hOK hy)
       have hodd : Odd (orderOf y) := by
         have h1 : orderOf (⟨y, hy⟩ : ↥(oddCoreIn (C ⊔ Q))) ∣ Nat.card ↥(oddCoreIn (C ⊔ Q)) :=
           orderOf_dvd_natCard _
@@ -127,10 +130,10 @@ theorem charTwo_centralizer_compJoin_sup {H Q : Subgroup G} (hO : oddCoreIn H = 
         exact Nat.Coprime.pow_left n (Nat.coprime_two_left.mpr hodd)
       exact (Subgroup.zpowers_le.mpr hn) hy'
     have h1 : oddCoreIn (C ⊔ Q) ≤ oddCoreIn C :=
-      le_oddCoreIn_of_odd hOC ((le_sup_left : C ≤ C ⊔ Q).trans (le_normalizer_oddCoreIn _))
+      Out21.le_oddCoreIn' hOC ((le_sup_left : C ≤ C ⊔ Q).trans (E3.le_normalizer_oddCoreIn _))
         hOodd
     have h2 : oddCoreIn C ≤ oddCoreIn H :=
-      oddCoreIn_le_of_subnormal'' hCH
+      S153H.oddCoreIn_le_of_subnormal hCH
         (Subgroup.Normal.isSubnormal ((Subgroup.normal_subgroupOf_iff_le_normalizer hCH).mpr hHC))
     exact le_bot_iff.mp (hO ▸ h1.trans h2)
 
@@ -204,7 +207,7 @@ theorem e623A3Dichotomy_of_layer (h311 : Theorem311Stmt)
       IsBlock2 (CFSG.conjugate X s) (CFSG.conjugate Y s) := fun s hY =>
     Setup.Campbell.isBlock2_map_conj hY s⁻¹
   have hcardU : ∀ s : G, Nat.card (CFSG.conjugate U s) = Nat.card U :=
-    BenderBranch.card_conjugate U
+    LocalAnalysis.GorensteinLyons.card_conjugate_wc U
   intro t ht
   by_cases hUU : U ≤ CFSG.conjugate U t
   ·
@@ -212,15 +215,15 @@ theorem e623A3Dichotomy_of_layer (h311 : Theorem311Stmt)
       (Subgroup.eq_of_le_of_card_ge hUU (hcardU t).le).symm
     have hLt : IsBlock2 (Subgroup.centralizer (U : Set G)) (CFSG.conjugate L t) := by
       have := hconjB t hLb.1
-      rwa [BenderBranch.conjugate_centralizer, hUeq] at this
+      rwa [ComponentClassification.GSLit.conjugate_centralizer, hUeq] at this
     by_cases hLL : L = CFSG.conjugate L t
     · exact Or.inl hLL.symm
     · exact Or.inr (distinctBlocksCommuteStatement _ L _ hH hLb.1 hLt hLL)
   have hUU' : ¬ U ≤ CFSG.conjugate U t⁻¹ := by
     intro hle
     apply hUU
-    have h1 := BenderBranch.conjugate_mono hle t
-    rw [BenderBranch.conjugate_conjugate, inv_mul_cancel, BenderBranch.conjugate_one] at h1
+    have h1 := LocalAnalysis.GorensteinLyons.conjugate_mono_wc hle t
+    rw [H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, ComponentClassification.LiteratureLocal.conjugate_one'] at h1
     have h2 := Subgroup.eq_of_le_of_card_ge h1 (hcardU t).ge
     rw [h2]
   have hcorank : ∀ s ∈ T, ¬ U ≤ CFSG.conjugate U s →
@@ -228,7 +231,7 @@ theorem e623A3Dichotomy_of_layer (h311 : Theorem311Stmt)
         U ⊓ CFSG.conjugate U s ≠ ⊥ := by
     intro s hs hUs
     have hq : E3.mQuot V (U ⊓ CFSG.conjugate U s) ≤ 2 := by
-      have := mQuot_inf_le (U := U) (U' := CFSG.conjugate U s) hV2
+      have := LocalAnalysis.WeakClosure81.mQuot_inf_le_add (U := U) (U' := CFSG.conjugate U s) hV2
       rw [hU1, (hconjV s hs).2] at this
       exact this
     refine ⟨lt_of_le_of_ne (inf_le_left : U ⊓ CFSG.conjugate U s ≤ U) fun heq => hUs ?_, hq,
@@ -254,8 +257,8 @@ theorem e623A3Dichotomy_of_layer (h311 : Theorem311Stmt)
   have hKH₀ : K ≤ H₀ := sup_le inf_le_left hQH₀
   have hKc : CharTwo K := charTwo_centralizer_compJoin_sup hO hQsyl.isPGroup hQH₀
   have hKs : IsSQTKIn K := IsSQTKIn.mono hsq hKH₀
-  have hKQ : IsSylowTwoOf Q K := Lin2.isSylowTwoOf_of_le_of_le hQsyl le_sup_right hKH₀
-  have hKcgs : cgsIn K Q ≤ M := (cgsIn_mono hKH₀).trans hcgs
+  have hKQ : IsSylowTwoOf Q K := SmithC27.isSylowTwoOf_of_le_of_le'' hQsyl le_sup_right hKH₀
+  have hKcgs : cgsIn K Q ≤ M := (AGLEmbedding.AscEightFour.cgsIn_mono hKH₀).trans hcgs
   have hLC : L ≤ C := by
     refine le_inf hLH₀ ?_
     rw [Subgroup.le_centralizer_iff]
@@ -265,19 +268,19 @@ theorem e623A3Dichotomy_of_layer (h311 : Theorem311Stmt)
     exact Subgroup.commutator_eq_bot_iff_le_centralizer.mp h1
   have hLtH : CFSG.conjugate L t ≤ Subgroup.centralizer
       ((CFSG.conjugate U t : Subgroup G) : Set G) := by
-    rw [← BenderBranch.conjugate_centralizer]
-    exact BenderBranch.conjugate_mono hLb.1.2.1 t
+    rw [← ComponentClassification.GSLit.conjugate_centralizer]
+    exact LocalAnalysis.GorensteinLyons.conjugate_mono_wc hLb.1.2.1 t
   have hLtC : CFSG.conjugate L t ≤ C := by
     refine le_inf (hLtH.trans (Subgroup.centralizer_le inf_le_right)) ?_
     rw [Subgroup.le_centralizer_iff]
     refine sSup_le fun X hX => ?_
     have hX' := isComponentIn_conjugate' hX t⁻¹
-    rw [hU₀, BenderBranch.conjugate_inf, BenderBranch.conjugate_conjugate, mul_inv_cancel,
-      BenderBranch.conjugate_one, inf_comm] at hX'
+    rw [hU₀, LocalAnalysis.GorensteinLyons.conjugate_inf_wc, H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel,
+      ComponentClassification.LiteratureLocal.conjugate_one', inf_comm] at hX'
     have h1 := hLay G T M V U L _ _ hV h hm hr1 hUV hU1 hUM hH hLb hL3 hLM hZ hU₁lt hU₁q hX'
     have h2 : ⁅CFSG.conjugate L t, X⁆ = ⊥ := by
       have hXX : CFSG.conjugate (CFSG.conjugate X t⁻¹) t = X := by
-        rw [BenderBranch.conjugate_conjugate, inv_mul_cancel, BenderBranch.conjugate_one]
+        rw [H13.A7.conjugate_conjugate_eq_conjugate_mul, inv_mul_cancel, ComponentClassification.LiteratureLocal.conjugate_one']
       rw [← hXX]
       unfold CFSG.conjugate
       rw [← Subgroup.map_commutator]
@@ -300,8 +303,8 @@ theorem e623A3Dichotomy_of_layer (h311 : Theorem311Stmt)
   have hb1 : IsBlock2 K L := by
     refine A3Push.isBlock2_of_isBlock2_centralizer (hC129 G) hKc hKs hKQ hQM hKcgs
       (hZQ a (hUV haU)).1 (hZQ a (hUV haU)).2 ?_ hL3 hLM
-    exact ⟨hLb.1.1, hLK, (isSubnormal_iff_subgroupOf hLK).mp
-      (A4.subnormal_of_le_of_le (IsBlock2.isSubnormal hLb.1) hLK hKa)⟩
+    exact ⟨hLb.1.1, hLK, (IsSubnormal.iff_subgroupOf hLK).mp
+      (A3.subnormal_of_le_of_le (IsBlock2.isSubnormal hLb.1) hLK hKa)⟩
   have hUtU : ¬ CFSG.conjugate U t ≤ U := by
     intro hle
     apply hUU
@@ -318,21 +321,21 @@ theorem e623A3Dichotomy_of_layer (h311 : Theorem311Stmt)
   have hLtb : IsBlock2 (Subgroup.centralizer ((CFSG.conjugate U t : Subgroup G) : Set G))
       (CFSG.conjugate L t) := by
     have := hconjB t hLb.1
-    rwa [BenderBranch.conjugate_centralizer] at this
-  have hLt3 : IsAltType (CFSG.conjugate L t) 3 := L238.IsAltType.map_equiv hL3 (MulAut.conj t⁻¹)
+    rwa [ComponentClassification.GSLit.conjugate_centralizer] at this
+  have hLt3 : IsAltType (CFSG.conjugate L t) 3 := AppCS2.isAltType_map_equiv hL3 (MulAut.conj t⁻¹)
   have hLtM : ¬ CFSG.conjugate L t ≤ M := by
     intro hle
     apply hLM
-    have h1 := BenderBranch.conjugate_mono hle t⁻¹
-    rw [BenderBranch.conjugate_conjugate, mul_inv_cancel, BenderBranch.conjugate_one,
-      BenderBranch.conjugate_eq_iff_mem_normalizer.mpr
+    have h1 := LocalAnalysis.GorensteinLyons.conjugate_mono_wc hle t⁻¹
+    rw [H13.A7.conjugate_conjugate_eq_conjugate_mul, mul_inv_cancel, ComponentClassification.LiteratureLocal.conjugate_one',
+      OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mpr
         (Subgroup.le_normalizer (h.inM.2 (inv_mem ht)))] at h1
     exact h1
   have hb2 : IsBlock2 K (CFSG.conjugate L t) := by
     refine A3Push.isBlock2_of_isBlock2_centralizer (hC129 G) hKc hKs hKQ hQM hKcgs
       (hZQ b ((hconjV t ht).1 hbUt)).1 (hZQ b ((hconjV t ht).1 hbUt)).2 ?_ hLt3 hLtM
-    exact ⟨hLtb.1, hLtK, (isSubnormal_iff_subgroupOf hLtK).mp
-      (A4.subnormal_of_le_of_le (IsBlock2.isSubnormal hLtb) hLtK hKb)⟩
+    exact ⟨hLtb.1, hLtK, (IsSubnormal.iff_subgroupOf hLtK).mp
+      (A3.subnormal_of_le_of_le (IsBlock2.isSubnormal hLtb) hLtK hKb)⟩
   by_cases hLL : L = CFSG.conjugate L t
   · exact Or.inl hLL.symm
   · exact Or.inr (distinctBlocksCommuteStatement K L _ hKc hb1 hb2 hLL)

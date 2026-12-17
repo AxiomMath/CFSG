@@ -96,7 +96,7 @@ theorem titsD_exists_elemAbelian_nine
   have hR : Nat.card ↥(sylD.map (MulAut.conj g⁻¹).toMonoidHom) = 27 := by
     rw [Subgroup.card_map_of_injective (f := (MulAut.conj g⁻¹).toMonoidHom)
       (MulAut.conj g⁻¹).injective, card_sylD,
-      RankThree.PartTwo.Sec4.Item434RemTits.factorization_card_titsD]
+      LocalAnalysis.UniquenessCase.UC6.TitsCore.factorization_three]
     norm_num
   have hRe : ∀ r ∈ sylD.map (MulAut.conj g⁻¹).toMonoidHom, r ^ 3 = 1 := by
     rintro _ ⟨r, hr, rfl⟩

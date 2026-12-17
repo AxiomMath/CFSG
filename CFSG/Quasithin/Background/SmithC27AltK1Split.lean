@@ -19,7 +19,7 @@ variable {n : ℕ}
   (G6.coreAct n).comp (alternatingGroup (Fin n)).subtype
 
 theorem esub_subgroupOf_eq_bot (hn : Odd n) : (B3.Esub n).subgroupOf (B3.U0 n) = ⊥ := by
-  rw [← B513N.map_coreEquiv_ker, C124.YZ.natKer_odd hn, Subgroup.bot_subgroupOf,
+  rw [← B513N.map_coreEquiv_ker, Ch3z.zpowers_allOnes_inf_core_eq_bot hn, Subgroup.bot_subgroupOf,
     Subgroup.map_bot]
 
 @[expose] noncomputable def coreSecHom (n : ℕ) : ↥(G6.coreMod n) →* B3.Mod.V n B3.Mod.ut0 :=
@@ -57,24 +57,16 @@ theorem commutator_mem_blockU_of_mem_pCoreOf (hL : IsShort2 L) (hLX : L ≤ X)
   C1.commutator_mem_blockU_of_mem_blockQ hL
     (fun _ hl' => C1.commutator_mem_blockQ_of_mem_pCoreOf hLX hXL hq hl') l hl
 
-theorem conj_mem_blockQ' {l m : G} (hl : l ∈ L) (hm : m ∈ blockQ L) :
-    l * m * l⁻¹ ∈ blockQ L :=
-  (Subgroup.mem_normalizer_iff.mp (C1.le_normalizer_blockQ L hl) m).mp hm
-
-theorem conj_mem_blockU' {l u : G} (hl : l ∈ L) (hu : u ∈ blockU L) :
-    l * u * l⁻¹ ∈ blockU L :=
-  (Subgroup.mem_normalizer_iff.mp (C1.le_normalizer_blockU L hl) u).mp hu
-
 theorem blockU_le_pCoreOf' (hL : IsShort2 L) (hLX : L ≤ X)
     (hXL : X ≤ Subgroup.normalizer (L : Set G)) : blockU L ≤ pCoreOf 2 X :=
-  (C1.blockU_le_blockQ hL).trans (C1.le_pCoreOf_of_normalized ((C1.blockQ_le L).trans hLX)
+  (H13.Ch4.G2Ru.blockU_le_blockQ hL).trans (C1.le_pCoreOf_of_normalized ((Setup.Campbell.blockQ_le_self L).trans hLX)
     (fun _ hg => C1.mem_normalizer_blockQ (hXL hg)) (C1.blockQ_isPGroup L))
 
 theorem comm_blockQ_of_blockZ_eq_bot (hL : IsShort2 L) (hLX : L ≤ X)
     (hXL : X ≤ Subgroup.normalizer (L : Set G)) (hZ : blockZ L = ⊥)
     (hQU : ∀ q ∈ pCoreOf 2 X, ∀ u ∈ blockU L, q * u = u * q) {q m : G}
     (hq : q ∈ pCoreOf 2 X) (hm : m ∈ blockQ L) : q * m = m * q := by
-  have hmL : m ∈ L := C1.blockQ_le L hm
+  have hmL : m ∈ L := Setup.Campbell.blockQ_le_self L hm
   have hab := (C1.elemAb2_blockU hL).1
   set e : G := q * m * q⁻¹ * m⁻¹ with he
   have heU : e ∈ blockU L := commutator_mem_blockU_of_mem_pCoreOf hL hLX hXL hq hmL
@@ -83,9 +75,9 @@ theorem comm_blockQ_of_blockZ_eq_bot (hL : IsShort2 L) (hLX : L ≤ X)
     set c : G := q * ℓ * q⁻¹ * ℓ⁻¹ with hc
     have hcU : c ∈ blockU L := commutator_mem_blockU_of_mem_pCoreOf hL hLX hXL hq hℓ
     set m' : G := ℓ * m * ℓ⁻¹ with hm'
-    have hm'Q : m' ∈ blockQ L := conj_mem_blockQ' hℓ hm
+    have hm'Q : m' ∈ blockQ L := AppC.conj_mem_blockQ hℓ hm
     set w : G := ℓ * e * ℓ⁻¹ with hw
-    have hwU : w ∈ blockU L := conj_mem_blockU' hℓ heU
+    have hwU : w ∈ blockU L := AppC.conj_mem_blockU hℓ heU
     set u₁ : G := ℓ * m * ℓ⁻¹ * m⁻¹ with hu₁
     have hu₁U : u₁ ∈ blockU L := C1.commutator_mem_blockU' hℓ hm
     have h1 : q * ℓ * q⁻¹ = c * ℓ := by
@@ -147,7 +139,7 @@ theorem pCoreOf_le_blockU_sup {n : ℕ} (hn : n = 5 ∨ n = 7) (hL : IsShort2 L)
     commutator_mem_blockU_of_mem_pCoreOf hL hLX hXL hx l.2
   let c : ↥L → ↥(blockU L) := fun l => ⟨_, hcU l⟩
   have hconj : ∀ (l : ↥L) (u : ↥(blockU L)), (l : G) * u * (l : G)⁻¹ ∈ blockU L :=
-    fun l u => conj_mem_blockU' l.2 u.2
+    fun l u => AppC.conj_mem_blockU l.2 u.2
   have hcmul : ∀ a b : ↥L, c (a * b) = c a * ⟨_, hconj a (c b)⟩ := by
     intro a b
     apply Subtype.ext
@@ -202,7 +194,7 @@ theorem pCoreOf_le_blockU_sup {n : ℕ} (hn : n = 5 ∨ n = 7) (hL : IsShort2 L)
       rw [← hk]
       show x * l = (x * l * x⁻¹ * l⁻¹) * l * x
       group
-    have ha : l * (u₀ : G) * l⁻¹ ∈ blockU L := conj_mem_blockU' hl u₀.2
+    have ha : l * (u₀ : G) * l⁻¹ ∈ blockU L := AppC.conj_mem_blockU hl u₀.2
     have hcomm : (u₀ : G) * (l * u₀ * l⁻¹) = (l * u₀ * l⁻¹) * u₀ :=
       (C1.elemAb2_blockU hL).1 _ u₀.2 _ ha
     rw [hu₀inv] at hxl ⊢

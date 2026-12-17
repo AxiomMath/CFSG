@@ -139,20 +139,6 @@ theorem isDihedral_barIn_U4 {H : Subgroup G} (hU : UData z t) (hz : z ∈ H) (ht
   obtain ⟨e⟩ := IsKleinFour.nonempty_mulEquiv (G₁ := ↥(barIn H (U4 z t))) (G₂ := DihedralGroup 2)
   exact ⟨4, 2, rfl, le_rfl, ⟨e⟩⟩
 
-omit [Finite G] in
-theorem barIn_zpowers_eq (H : Subgroup G) {g : G} (hgH : g ∈ H) :
-    barIn H (zpowers g) = zpowers (P34.mkH H ⟨g, hgH⟩) := by
-  have h1 : (zpowers g).subgroupOf H = zpowers (⟨g, hgH⟩ : ↥H) := by
-    ext y
-    rw [Subgroup.mem_subgroupOf, Subgroup.mem_zpowers_iff, Subgroup.mem_zpowers_iff]
-    constructor
-    · rintro ⟨n, hn⟩
-      exact ⟨n, Subtype.ext (by simpa using hn)⟩
-    · rintro ⟨n, hn⟩
-      exact ⟨n, by simpa using congrArg Subtype.val hn⟩
-  unfold barIn
-  rw [h1, MonoidHom.map_zpowers]
-
 theorem W_cyclic_or_dihedral {H : Subgroup G} (hU : UData z t) (hz : z ∈ H) (ht : t ∈ H)
     (hDQ : DihQuot (z * t)) {W : Subgroup (HBar H)} (hW2 : IsPGroup 2 ↥W)
     (hUW : barIn H (U4 z t) ≤ W)
@@ -175,7 +161,7 @@ theorem W_cyclic_or_dihedral {H : Subgroup G} (hU : UData z t) (hz : z ∈ H) (h
     obtain ⟨n, rfl⟩ := mem_zpowers_iff.1 hb
     exact ((Commute.refl (z * t)).zpow_zpow m n).eq
   have hbar : barIn H (zpowers (z * t)) = zpowers (P34.mkH H ⟨z * t, hxH⟩) :=
-    barIn_zpowers_eq H hxH
+    P34.barIn_zpowers H hxH
   have hQC : W ≤ centralizer ((barIn H (zpowers (z * t)) : Subgroup (HBar H)) : Set (HBar H)) := by
     intro w hw
     rw [Subgroup.mem_centralizer_iff]

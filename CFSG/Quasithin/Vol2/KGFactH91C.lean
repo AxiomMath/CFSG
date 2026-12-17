@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.KGFactH91B
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -15,31 +18,16 @@ open scoped Pointwise
 
 variable {G : Type} [Group G] {n : ℕ}
 
-theorem mem_map_conj {W : Subgroup G} {m x : G} :
-    x ∈ W.map (MulAut.conj m).toMonoidHom ↔ m⁻¹ * x * m ∈ W := by
-  rw [Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    have : m⁻¹ * ((MulAut.conj m).toMonoidHom y) * m = y := by
-      simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-      group
-    rw [this]
-    exact hy
-  · intro h
-    refine ⟨m⁻¹ * x * m, h, ?_⟩
-    simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    group
-
 theorem map_conj_eq_iff {W W' : Subgroup G} {m : G} :
     W.map (MulAut.conj m).toMonoidHom = W' ↔ ∀ a, a ∈ W ↔ m * a * m⁻¹ ∈ W' := by
   constructor
   · intro h a
-    rw [← h, mem_map_conj]
+    rw [← h, mem_conj_map]
     have : m⁻¹ * (m * a * m⁻¹) * m = a := by group
     rw [this]
   · intro h
     ext x
-    rw [mem_map_conj, h]
+    rw [mem_conj_map, h]
     have : m * (m⁻¹ * x * m) * m⁻¹ = x := by group
     rw [this]
 
@@ -71,7 +59,7 @@ variable {L W : Subgroup G}
   le l hl := by
     rw [Subgroup.mem_normalizer_iff]
     intro x
-    rw [mem_map_conj, mem_map_conj]
+    rw [mem_conj_map, mem_conj_map]
     have h1 : m⁻¹ * (l * x * l⁻¹) * m = ((conjHom hm ⟨l, hl⟩ : ↥L) : G) * (m⁻¹ * x * m) *
         ((conjHom hm ⟨l, hl⟩ : ↥L) : G)⁻¹ := by
       rw [conjHom_coe]
@@ -79,11 +67,11 @@ variable {L W : Subgroup G}
     rw [h1]
     exact Subgroup.mem_normalizer_iff.1 (C.le (conjHom hm ⟨l, hl⟩).2) _
   map_mul a ha b hb := by
-    rw [mem_map_conj] at ha hb
+    rw [mem_conj_map] at ha hb
     have : m⁻¹ * (a * b) * m = (m⁻¹ * a * m) * (m⁻¹ * b * m) := by group
     rw [this, C.map_mul _ ha _ hb]
   inj a ha b hb h := by
-    rw [mem_map_conj] at ha hb
+    rw [mem_conj_map] at ha hb
     have := C.inj _ ha _ hb h
     calc a = m * (m⁻¹ * a * m) * m⁻¹ := by group
       _ = m * (m⁻¹ * b * m) * m⁻¹ := by rw [this]
@@ -91,12 +79,12 @@ variable {L W : Subgroup G}
   surj x := by
     have h : m⁻¹ * (m * C.inv x * m⁻¹) * m = C.inv x := by group
     refine ⟨m * C.inv x * m⁻¹, ?_, ?_⟩
-    · rw [mem_map_conj, h]
+    · rw [mem_conj_map, h]
       exact C.inv_mem x
     · show C.E (m⁻¹ * (m * C.inv x * m⁻¹) * m) = x
       rw [h, C.E_inv]
   conj l a ha := by
-    rw [mem_map_conj] at ha
+    rw [mem_conj_map] at ha
     show C.E (m⁻¹ * ((l : G) * a * (l : G)⁻¹) * m) =
       (C.ρ (conjHom hm l) : Matrix (Fin n) (Fin n) (ZMod 2)) *ᵥ C.E (m⁻¹ * a * m)
     have h1 : m⁻¹ * ((l : G) * a * (l : G)⁻¹) * m = ((conjHom hm l : ↥L) : G) *
@@ -327,7 +315,7 @@ theorem map_conj_eq_or_eq {W : Subgroup G} (C : NatCoord L W n) (hWV : W ≤ V)
     W.map (MulAut.conj m).toMonoidHom = V₁ ∨ W.map (MulAut.conj m).toMonoidHom = V₂ := by
   have hle : W.map (MulAut.conj m).toMonoidHom ≤ V := by
     intro x hx
-    rw [mem_map_conj] at hx
+    rw [mem_conj_map] at hx
     have := S.conj_mem hm (hWV hx)
     have e : m * (m⁻¹ * x * m) * m⁻¹ = x := by group
     rwa [e] at this
@@ -429,7 +417,7 @@ theorem exists_eq_conj {m : G} (hm : m ∈ Subgroup.normalizer (L : Set G))
       rw [S.C₁.inv_add, e, S.C₁.map_mul _ (m₁ _ (S.C₁.inv_mem x)) _ (m₁ _ (S.C₁.inv_mem y))]
   have hφ : ∀ x, matOf φ *ᵥ x = S.C₁.E (m * S.C₁.inv x * m⁻¹) := fun x => matOf_mulVec φ x
   have hdet : (matOf φ).det = 1 := by
-    rcases zmod_two_cases (matOf φ).det with h0 | h1
+    rcases zmod2_cases (matOf φ).det with h0 | h1
     · exfalso
       obtain ⟨x, hx, hx0⟩ := Matrix.exists_mulVec_eq_zero_iff.2 h0
       rw [hφ] at hx0
@@ -493,11 +481,11 @@ theorem exists_swap : ∃ m ∈ Subgroup.normalizer (L : Set G),
   let ρV := Setup.rho V L hLV
   have hle : autOn (Subgroup.normalizer (L : Set G)) V ≤ ρV.range := by
     intro φ hφ
-    obtain ⟨g, hgM, rfl⟩ := Setup.mem_autOn_iff.1 hφ
+    obtain ⟨g, hgM, rfl⟩ := CGT.PushingUpLit.BHS.mem_autOn_iff.1 hφ
     obtain ⟨l, hl, hgl⟩ := hall g hgM
     refine ⟨⟨l, hl⟩, ?_⟩
     ext v
-    rw [Setup.rho_apply_coe, Setup.coe_conjAct_apply]
+    rw [Setup.rho_apply_coe, F95gens_conjAct_apply]
     exact (hgl v v.2).symm
   have hker : CFSG.pCore 2 ↥L ≤ ρV.ker := by
     intro l hl

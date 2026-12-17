@@ -8,6 +8,9 @@ import Mathlib.Tactic.FinCases
 import Mathlib.Tactic.Group
 import Mathlib.Tactic.Linarith
 import Mathlib.Tactic.Positivity
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Basic.Finite.Defs
 
 public section
 
@@ -160,11 +163,6 @@ theorem chevSub_mono {S S' : Set (ι → ℤ)} (h : S ⊆ S') : chevSub xh S ≤
 
 end ChevSub
 
-theorem conj_eq_commutatorElement_mul {G : Type*} [Group G] (a b : G) :
-    a * b * a⁻¹ = ⁅a, b⁆ * b := by
-  rw [commutatorElement_def]
-  group
-
 section ChevRels
 
 variable {ι : Type*} [Fintype ι] [DecidableEq ι] {Φ : RootSystem ι} {k : Type*} [Field k]
@@ -214,7 +212,7 @@ theorem commutator_mem {γ δ : ι → ℤ} (hγ : γ ∈ Φ.roots) (hδ : δ �
 theorem chevRoot_le_normalizer (f : (ι → ℤ) →+ ℤ) {γ : ι → ℤ} (hγ : γ ∈ Φ.roots)
     (hf : 0 ≤ f γ) :
     chevRoot xh γ ≤ Subgroup.normalizer (chevSub xh (posSet Φ.roots f) : Set G) := by
-  refine le_normalizer_of_map_conj_le fun g hg => ?_
+  refine le_normalizer_of_forall_map_conj_le fun g hg => ?_
   obtain ⟨c, rfl⟩ := (hR.mem_chevRoot_iff hγ).1 hg
   simp only [chevSub, Subgroup.map_iSup]
   refine iSup₂_le fun δ hδ => ?_
@@ -225,7 +223,7 @@ theorem chevRoot_le_normalizer (f : (ι → ℤ) →+ ℤ) {γ : ι → ℤ} (h�
     have := congrArg f h
     rw [map_add, _root_.map_zero] at this
     linarith [hδ.2]
-  rw [conj_eq_commutatorElement_mul]
+  rw [conj_eq_commutator_mul]
   refine mul_mem (hR.commutator_mem hγ hδ.1 hγδ c d fun p hp e =>
     xh_mem_chevSub (S := posSet Φ.roots f) (mem_posSet.2 ⟨hp.2.2, ?_⟩) e) (xh_mem_chevSub hδ d)
   rw [map_add, map_nsmul, map_nsmul, nsmul_eq_mul, nsmul_eq_mul]
@@ -237,18 +235,6 @@ end ChevRels
 end ChevRels
 
 section Lemma36
-
-theorem exists_sorted_list {V : Type*} {S : Set V} (hS : S.Finite) (f : V → ℤ) :
-    ∃ L : List V, L.Nodup ∧ (∀ v, v ∈ L ↔ v ∈ S) ∧ L.Pairwise (fun a b => f a ≤ f b) := by
-  classical
-  refine ⟨hS.toFinset.toList.mergeSort (fun a b => decide (f a ≤ f b)),
-    List.nodup_mergeSort.2 (Finset.nodup_toList _), fun v => by simp, ?_⟩
-  refine (List.pairwise_mergeSort (fun a b c hab hbc => ?_) (fun a b => ?_) _).imp
-    (fun h => by simpa using h)
-  · simp only [decide_eq_true_eq] at hab hbc ⊢
-    exact hab.trans hbc
-  · simp only [Bool.or_eq_true, decide_eq_true_eq]
-    exact le_total _ _
 
 variable {K : Type*} [Group K] {D : UniversalRootDatum K} {k : Type*} [Field k]
   {x : (Fin D.rank → ℤ) → k → K} {C : (Fin D.rank → ℤ) → (Fin D.rank → ℤ) → ℕ × ℕ → ℤ}
@@ -271,7 +257,7 @@ theorem eq_one_of_mem_chevRoot (hE : ChevalleyExtras D k x C O) (hR : ChevRels O
 theorem eq_one_of_mem_chevSub_posSet (hE : ChevalleyExtras D k x C O) (hR : ChevRels O C xh)
     (hπ : ∀ γ ∈ D.roots, ∀ c, π (xh γ c) = x γ c) (f : (Fin D.rank → ℤ) →+ ℤ) {g : G}
     (hg : g ∈ chevSub xh (posSet D.roots f)) (h1 : π g = 1) : g = 1 := by
-  obtain ⟨L, hnd, hmem, hs⟩ := exists_sorted_list (S := posSet D.roots f)
+  obtain ⟨L, hnd, hmem, hs⟩ := exists_nodup_sorted (S := posSet D.roots f)
     ((RootSystem.ofCartan D.isFiniteType D.divisible).finite_roots.subset fun _ h => h.1) f
   have hsub : chevSub xh (posSet D.roots f) = ⨆ v ∈ L, chevRoot xh v := by
     simp only [chevSub, ← hmem]
@@ -412,7 +398,7 @@ theorem ChevalleyExtras.chevWeyl_conj_single (hE : ChevalleyExtras D k x C O) (i
   have hW : sl2Upper t * sl2Lower (-t⁻¹) * sl2Upper t * sl2Upper u =
       sl2Lower (-(t ^ 2)⁻¹ * u) * (sl2Upper t * sl2Lower (-t⁻¹) * sl2Upper t) := by
     ext a b
-    simp only [Matrix.SpecialLinearGroup.coe_mul, coe_sl2Upper, coe_sl2Lower, Matrix.mul_fin_two]
+    simp only [Matrix.SpecialLinearGroup.coe_mul, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2U_coe, CFSG.HardMathSupport.Dickson.Sec6.I923.TriD4A2.sl2L_coe, Matrix.mul_fin_two]
     fin_cases a <;> fin_cases b <;> simp <;> field_simp <;> first | ring1 | simp
   rw [mul_inv_eq_iff_eq_mul, chevWeyl]
   simp only [← hU, ← hL, ← map_mul, hW]

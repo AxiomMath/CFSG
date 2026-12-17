@@ -81,3 +81,21 @@ theorem suzuki_unipotent_product [Finite K] (hK : Nat.card K = 2 ^ (2 * a + 1)) 
     rfl
 
 end CFSG.LieType.Ree
+
+end
+
+namespace CFSG.RankThree.S4Free.Suzuki
+open CFSG.LieType.Ree
+open scoped commutatorElement
+variable {a : ℕ} {K : Type} [Field K] [Finite K]
+
+public theorem eq_zero_or_eq_one_of_pow_theta (hK : Nat.card K = 2 ^ (2 * a + 1)) {t : K}
+    (ht : t ^ 2 ^ (a + 1) = t) : t = 0 ∨ t = 1 := by
+  obtain ⟨-, -, hθθ, -⟩ := suzuki_frobenius_exponents a K hK
+  have h2 : t ^ 2 = t := by rw [← hθθ t, ht, ht]
+  have : t * (t - 1) = 0 := by rw [mul_sub, mul_one, ← pow_two, h2, sub_self]
+  rcases mul_eq_zero.mp this with h | h
+  · exact Or.inl h
+  · exact Or.inr (sub_eq_zero.mp h)
+
+end CFSG.RankThree.S4Free.Suzuki

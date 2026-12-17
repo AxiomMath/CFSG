@@ -2,21 +2,11 @@ module
 
 public import CFSG.Sporadic.HNOddCore.FusA
 public import CFSG.Sporadic.HNOddCore.SixA
-public import Certificates.Certificate2083
-public import Certificates.Certificate2084
-public import Certificates.Certificate2086
-public import Certificates.Certificate2087
-public import Certificates.Certificate2088
-public import Certificates.Certificate2089
-public import Certificates.Certificate2091
-public import Certificates.Certificate2093
-public import Certificates.Certificate2094
 public import Certificates.Certificate2096
-public import Certificates.Certificate2099
 public import Certificates.Certificate2100
-public import Certificates.Certificate2102
 public import Certificates.Certificate2104
 public import Certificates.Certificate2107
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
 
 public noncomputable section
 
@@ -337,19 +327,8 @@ theorem isConj_J_of_R
   rw [map_mul, map_mul, map_inv]
   exact hg
 
-theorem card_centralizer_of_isConj {G : Type*} [Group G] [Finite G] {a b : G} (h : IsConj a b) :
-    Nat.card (Subgroup.centralizer {a}) = Nat.card (Subgroup.centralizer {b}) := by
-  have ha := card_conj_mul_card_centralizer a
-  have hb := card_conj_mul_card_centralizer b
-  have e : Nat.card {s : G // IsConj a s} = Nat.card {s : G // IsConj b s} :=
-    Nat.card_congr (Equiv.subtypeEquivRight fun s => ⟨fun hs => h.symm.trans hs,
-      fun hs => h.trans hs⟩)
-  rw [e] at ha
-  have : Nonempty {s : G // IsConj b s} := ⟨⟨b, IsConj.refl b⟩⟩
-  exact Nat.eq_of_mul_eq_mul_left Nat.card_pos (ha.trans hb.symm)
-
 theorem card_CJ_t2 :
     Nat.card (Subgroup.centralizer {t2J}) = 177408000 := by
-  rw [card_centralizer_of_isConj isConj_t2_aJ, card_CJ_t6]
+  rw [KC.OrbGroup.card_centralizer_of_isConj isConj_t2_aJ, card_CJ_t6]
 
 end CFSG.Sporadic.HNOddCore

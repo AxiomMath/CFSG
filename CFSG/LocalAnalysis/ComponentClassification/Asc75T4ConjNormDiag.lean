@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4ConjNormSL2
 public import CFSG.LocalAnalysis.ComponentClassification.Asc75T4Hyp61
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.LocalAnalysis.ComponentClassification.TightEmbeddingConjugate
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -75,7 +78,7 @@ theorem centMod_of_mem_linkedLayer (hJ0 : J ∉ linkedClass Q) {d : G}
   have hKL := twoPrimeLayerIn_le_oUpperTwoPrime_sup hCK hKC
   have hdC : d ∈ normalizer (C : Set G) := by
     rw [hC]
-    exact inf_normalizer_le_normalizer_inf _ _
+    exact normalizer_inf_le_normalizer_inf _ _
       ⟨normalizer_le_normalizer_twoPrimeLayerIn _ hdJ, le_normalizer (le_normalizer hdD)⟩
   have hdL : d ∈ normalizer (oUpperTwoPrime C : Set G) :=
     normalizer_le_normalizer_oUpperTwoPrime C hdC
@@ -151,16 +154,16 @@ theorem exists_mem_linkedClass_ne (hJ0 : J ∉ linkedClass Q) {E : Subgroup G} (
       intro e he
       rcases hmem e (hCN (hEC he)) with h' | h'
       · left
-        exact eq_one_of_mem_of_odd (odd_card_oddCoreIn C)
-          (h ⟨⟨hEC he, (rightConjugate_eq_self_iff Q e).mp h'⟩, hEL e he⟩) (j := 1)
+        exact eq_one_of_mem_odd_of_pow (odd_card_oddCoreIn C)
+          (h ⟨⟨hEC he, (rightConjugate_eq_self_iff Q e).mp h'⟩, hEL e he⟩) (n := 1)
           (by simpa using hE e he)
       · right
         have heu : e * u ∈ normalizer (Q : Set G) := by
           rw [← rightConjugate_eq_self_iff, ← rightConjugate_mul, h', rightConjugate_mul, hu2,
             rightConjugate_one]
         have heuE : e * u ∈ E := mul_mem he huE
-        have h1 := eq_one_of_mem_of_odd (odd_card_oddCoreIn C)
-          (h ⟨⟨hEC heuE, heu⟩, hEL _ heuE⟩) (j := 1) (by simpa using hE _ heuE)
+        have h1 := eq_one_of_mem_odd_of_pow (odd_card_oddCoreIn C)
+          (h ⟨⟨hEC heuE, heu⟩, hEL _ heuE⟩) (n := 1) (by simpa using hE _ heuE)
         calc e = e * u * u := by rw [mul_assoc, hu2, mul_one]
           _ = u := by rw [h1, one_mul]
     have hsub : (E : Set G) ⊆ {1, u} := fun e he => by
@@ -228,7 +231,7 @@ theorem mem_linkedClass_of_sl2 : J ∈ linkedClass Q := by
     rw [h1]
     exact hS.commutator_mem_oddCoreIn_of_ne hQu hQ hQu_ne hx'K hxK
   obtain ⟨c, hcu, hcy⟩ := exists_mem_centralizer_of_commutator
-    (isPGroup_zpowers_of_pow_eq_one (k := 1) (by simpa using hu2)) (odd_card_oddCoreIn D)
+    (HSFLit.Sec8.isPGroup_zpowers_of_pow (a := 1) (by simpa using hu2)) (odd_card_oddCoreIn D)
     ((zpowers_le).mpr huO) hyO (zpowers_conj_commutator_mem huO hcuy)
   have hcD : c ∈ D := by
     have : c = (x * x') * (c⁻¹ * (x * x'))⁻¹ := by group
@@ -258,10 +261,10 @@ theorem mem_linkedClass_of_sl2 : J ∈ linkedClass Q := by
     rw [hz, hdm]
     exact ((Commute.zpow_right (mem_centralizer_iff.mp hcu u (mem_zpowers u)) m)).eq
   have hdJ : d ∈ normalizer (rightConjugate Q j : Set G) :=
-    centralizer_le_of_involution (rightConjugate_tightlyEmbedded Q hS.tight j) (hEJ huE)
+    StandardSubgroupAPI.centralizer_le_normalizer_of_mem_of_orderOf_eq_two (rightConjugate_tightlyEmbedded Q hS.tight j) (hEJ huE)
       hu_ord hdu
   have hXJ : CoversLayer (zpowers d) (rightConjugate Q j) :=
-    coversLayer_of_commutator (isPGroup_zpowers_of_pow_eq_one hdi') ((zpowers_le).mpr hdJ)
+    coversLayer_of_commutator (HSFLit.Sec8.isPGroup_zpowers_of_pow hdi') ((zpowers_le).mpr hdJ)
       (zpowers_commutator_mem (normalizer_le_normalizer_twoPrimeLayerIn _ hdJ)
         (normalizer_le_normalizer_oddCoreIn _ hdJ)
         (hS.centMod_of_mem_linkedLayer ⟨j, rfl⟩ hC hKC hn hψ hker hJ0 hdD hdJ))
@@ -282,7 +285,7 @@ theorem mem_linkedClass_of_sl2 : J ∈ linkedClass Q := by
         (commute_mk_iff ⟨d, hdD⟩ ⟨z, hzD⟩).mp h3⟩
     rwa [inf_oddCoreIn_eq (hS.normalIn_linkedLayer hB), oddCoreIn_twoPrimeLayerIn] at h4
   have hXB : CoversLayer (zpowers d) B :=
-    coversLayer_of_commutator (isPGroup_zpowers_of_pow_eq_one hdi') ((zpowers_le).mpr hdB)
+    coversLayer_of_commutator (HSFLit.Sec8.isPGroup_zpowers_of_pow hdi') ((zpowers_le).mpr hdB)
       (zpowers_commutator_mem (normalizer_le_normalizer_twoPrimeLayerIn B hdB)
         (normalizer_le_normalizer_oddCoreIn B hdB) hcB)
   have hXc : centralizer (zpowers d : Set G) ≠ ⊤ := by
@@ -303,7 +306,7 @@ theorem mem_linkedClass_of_sl2 : J ∈ linkedClass Q := by
       mem_inf.mpr ⟨mul_mem (mul_mem (mul_mem hxK hz) (inv_mem hxK)) (inv_mem hz),
         (commute_mk_iff ⟨x, hxD⟩ ⟨z, hzD⟩).mp (commute_of_mul_commute h1 h2)⟩
     rwa [inf_oddCoreIn_eq (hS.normalIn_linkedLayer hQ), oddCoreIn_twoPrimeLayerIn] at h4
-  exact hJ0 (hS.mem_linkedClass_of_coversLayer (isPGroup_zpowers_of_pow_eq_one hdi') hXc hXJ hB
+  exact hJ0 (hS.mem_linkedClass_of_coversLayer (HSFLit.Sec8.isPGroup_zpowers_of_pow hdi') hXc hXJ hB
     hXB)
 
 end Diagonal

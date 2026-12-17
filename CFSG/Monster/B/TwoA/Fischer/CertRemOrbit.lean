@@ -30,17 +30,13 @@ inductive Reach4 (u : Fin 78 → ZMod 2) : (Fin 78 → ZMod 2) → Prop
 theorem fourColArr_toList {g : ℕ} (hg : g < 4) : (fourColArr[g]!).toList = fourColL g := by
   interval_cases g <;> decide +kernel
 
-theorem fourColArr_size {g : ℕ} (hg : g < 4) : (fourColArr[g]!).size = 78 := by
-  rw [← Array.length_toList, fourColArr_toList hg]
-  interval_cases g <;> decide +kernel
-
 theorem reach4_of_reachL {x : ℕ} (h : ReachL x) :
     Reach4 (toVecD 78 16058837527637121392057) (toVecD 78 x) := by
   induction h with
   | seed => exact Reach4.refl
   | step g hg _ ih =>
     have := Reach4.step g hg ih
-    rwa [fourMat_mulVec, vecMulN_eq (fourColArr_size hg), fourColArr_toList hg] at this
+    rwa [fourMat_mulVec, vecMulN_eq (fourColArr_size_of hg), fourColArr_toList hg] at this
 
 theorem fischer_rem_orbit_certificate :
     ∃ S : Set (Fin 78 → ZMod 2), S.ncard = 694980 ∧

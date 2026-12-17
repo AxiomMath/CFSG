@@ -1,6 +1,10 @@
 module
 
 public import CFSG.GH74.Uniqueness.Section13Dict
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -104,7 +108,7 @@ theorem A6.exists_R
     simpa only [map_mul, Subgroup.coe_mul] using h2
   have hT₀card : Nat.card T₀ = (2 ^ n) ^ 2 := by
     rw [hT₀, card_map_of_injective T.subtype_injective,
-      card_map_of_injective (f := φ.toMonoidHom) φ.injective, A6.card_subgroupOf hUV, hUcard]
+      card_map_of_injective (f := φ.toMonoidHom) φ.injective, LocalAnalysis.UniquenessCase.PartTwo.s16c4v1_shp_card_subgroupOf hUV, hUcard]
   have hT₀sq : ∀ x ∈ T₀, x * x ∈ zHull Z M := by
     intro x hx
     obtain ⟨w, hw, hwV, rfl⟩ := (hmemT₀ x).mp hx
@@ -123,8 +127,8 @@ theorem A6.exists_R
   set R : Subgroup X := T₀ ⊔ U with hR
   have hRc : ∀ x ∈ R, ∀ y ∈ R, x * y = y * x := by
     intro x hx y hy
-    obtain ⟨a, ha, b, hb, rfl⟩ := Bender.exists_mul_of_mem_sup_of_commute hcomm hx
-    obtain ⟨a', ha', b', hb', rfl⟩ := Bender.exists_mul_of_mem_sup_of_commute hcomm hy
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hx
+    obtain ⟨a', ha', b', hb', rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hy
     have h1 := hcomm a' ha' b hb
     have h2 := hcomm a ha b' hb'
     have h3 := hT₀c a ha a' ha'
@@ -139,7 +143,7 @@ theorem A6.exists_R
   have hT₀p : IsPGroup 2 T₀ := hDu.isP.to_le hT₀T
   have hUp : IsPGroup 2 U := hDA.isP.to_le hUV
   have hRp : IsPGroup 2 R :=
-    IsPGroup.to_sup_of_normal_right' hT₀p hUp (Bender.le_normalizer_of_commute fun b hb a ha =>
+    IsPGroup.to_sup_of_normal_right' hT₀p hUp (le_normalizer_of_elementwise_commute fun b hb a ha =>
       (hcomm a ha b hb).symm)
   have hRM : R ≤ M := sup_le (hT₀T.trans (hDu.le_M S)) (hUV.trans (hDA.le_M S))
   let μ : ↥T₀ × ↥U →* ↥R :=
@@ -153,7 +157,7 @@ theorem A6.exists_R
           _ = (p.1 * p.2) * (q.1 * q.2) := by group) }
   have hμs : Function.Surjective μ := by
     rintro ⟨r, hr⟩
-    obtain ⟨a, ha, b, hb, rfl⟩ := Bender.exists_mul_of_mem_sup_of_commute hcomm hr
+    obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm hr
     exact ⟨(⟨a, ha⟩, ⟨b, hb⟩), rfl⟩
   have hμcard : Nat.card μ.ker * Nat.card R = Nat.card T₀ * Nat.card U := by
     have h1 := Subgroup.card_mul_index μ.ker
@@ -205,7 +209,7 @@ theorem A6.exists_R
     · obtain ⟨x, hx⟩ := r.2
       rw [← hx]
       change (x : X) * x ∈ zHull Z M
-      obtain ⟨a, ha, b, hb, hab⟩ := Bender.exists_mul_of_mem_sup_of_commute hcomm x.2
+      obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hcomm x.2
       rw [hab]
       have h1 := hcomm a ha b hb
       have e1 : a * b * (a * b) = (a * a) * (b * b) := by

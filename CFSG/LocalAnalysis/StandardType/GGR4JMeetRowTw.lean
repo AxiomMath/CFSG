@@ -8,6 +8,7 @@ public import CFSG.LieType.Steinberg.CentralExt.TwistedE6Center
 public import CFSG.LieType.Steinberg.CentralExt.TwistedE6PosLift
 public import CFSG.LieType.Steinberg.CentralExt.GriessTwistedE6
 public import CFSG.LieType.Steinberg.CentralExt.GriessExceptional
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
 
 public section
 
@@ -15,28 +16,11 @@ namespace CFSG.StandardType
 
 open CFSG.Assembly CFSG.LieType.Steinberg.Exceptional CFSG.LieType.Steinberg.Minuscule
 
-private theorem rwf_not_three_dvd_two_pow_add_one_of_dvd_sub {f : ℕ} (h : 3 ∣ 2 ^ f - 1) :
-    ¬ 3 ∣ 2 ^ f + 1 := by
-  intro h1
-  have hsub : 3 ∣ (2 ^ f + 1) - (2 ^ f - 1) := Nat.dvd_sub h1 h
-  have heq : (2 ^ f + 1) - (2 ^ f - 1) = 2 := by
-    have : 1 ≤ 2 ^ f := Nat.one_le_two_pow
-    omega
-  rw [heq] at hsub
-  omega
-
-private theorem rwf_two_le_of_three_dvd_two_pow_sub_one {f : ℕ} (hf : 1 ≤ f)
-    (h : 3 ∣ 2 ^ f - 1) : 2 ≤ f := by
-  by_contra hlt
-  have hf1 : f = 1 := by omega
-  subst hf1
-  norm_num at h
-
 theorem ggR4RowFact_twE6
   {f : ℕ} (hf : 1 ≤ f) (h3 : 3 ∣ 2 ^ f - 1) :
     LargeEvenLabelAll ⟨.twE6, 0, f⟩ fun R _ I _ => GGR4RowFact R I := by
-  have hf2 : 2 ≤ f := rwf_two_le_of_three_dvd_two_pow_sub_one hf h3
-  have h3' : ¬ 3 ∣ 2 ^ f + 1 := rwf_not_three_dvd_two_pow_add_one_of_dvd_sub h3
+  have hf2 : 2 ≤ f := two_le_of_three_dvd_two_pow_sub_one hf h3
+  have h3' : ¬ 3 ∣ 2 ^ f + 1 := tw3m_not_three_dvd_add_one h3
   have hsec : ∀ (E : Type) [Group E] [Finite E] (π : E →* twistedE6Group 2 f),
       Function.Surjective π → π.ker ≤ Subgroup.center E →
         ∃ s : twistedE6Group 2 f →* E, ∀ h, π (s h) = h := by

@@ -63,7 +63,7 @@ theorem kaAll_pl4 (h3 : KAL4B3) (h2 : KAL4B2) (h2' : KAL4B2Three) (hNS : KAL4NS)
         have hker : LinearMap.ker (toLin' ((-B' : GL (Fin 4) F).val) - 1) =
             LinearMap.ker (toLin' B'.val + 1) := by
           ext v
-          simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply, toLin'_apply,
+          simp only [LinearMap.mem_ker, LinearMap.sub_apply, LinearMap.add_apply, Matrix.toLin'_apply', Matrix.mulVecLin_apply,
             one_apply_eq_self, Units.val_neg, neg_mulVec]
           rw [← neg_add', neg_eq_zero]
         rw [← hcB]
@@ -76,7 +76,7 @@ theorem kaAll_pl4 (h3 : KAL4B3) (h2 : KAL4B2) (h2' : KAL4B2Three) (hNS : KAL4NS)
             Submodule.eq_top_of_finrank_eq (by rw [hd4, hspace])
           have h0 : toLin' B'.val - 1 = 0 := LinearMap.ker_eq_top.1 htop
           have h1' : toLin' B'.val = toLin' (1 : Matrix (Fin 4) (Fin 4) F) := by
-            rw [Matrix.toLin'_one]
+            rw [Matrix.toLin'_apply' (1 : Matrix (Fin 4) (Fin 4) F), Matrix.mulVecLin_one]
             exact sub_eq_zero.1 h0
           have hB1 : B' = 1 := Units.ext (Matrix.toLin'.injective h1')
           rw [hB1, map_one]
@@ -87,7 +87,7 @@ theorem kaAll_pl4 (h3 : KAL4B3) (h2 : KAL4B2) (h2' : KAL4B2Three) (hNS : KAL4NS)
             Submodule.eq_top_of_finrank_eq (by rw [hd0, hspace])
           have h0 : toLin' B'.val + 1 = 0 := LinearMap.ker_eq_top.1 htop
           have h1' : toLin' B'.val = toLin' (-1 : Matrix (Fin 4) (Fin 4) F) := by
-            rw [map_neg, Matrix.toLin'_one]
+            rw [map_neg, Matrix.toLin'_apply' (1 : Matrix (Fin 4) (Fin 4) F), Matrix.mulVecLin_one]
             exact eq_neg_of_add_eq_zero_left h0
           have hB1 : B' = -1 := by
             apply Units.ext

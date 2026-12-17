@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherFieldInvolution
 public import CFSG.LieType.Steinberg.CentralExt.HermitianBasis
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public section
 
@@ -51,15 +52,6 @@ theorem sq_conjAut_fieldAut_dualAut (A : GL (Fin n) K) (σ : K ≃+* K) :
         rw [fieldAut_mul_conjAut, dualAut_mul_fieldAut]; simp only [mul_assoc]
     _ = _ := by rw [hdd, mul_one, hcc, hff]
 
-theorem pow_apply_of_frobenius {p : ℕ} {φ : K ≃+* K} (hφ : ∀ x, φ x = x ^ p) :
-    ∀ (k : ℕ) (x : K), (φ ^ k) x = x ^ p ^ k := by
-  intro k
-  induction k with
-  | zero => intro x; simp
-  | succ k ih =>
-    intro x
-    rw [pow_succ, RingAut.mul_apply, hφ, ih, ← pow_mul, pow_succ, mul_comm]
-
 theorem even_and_eq_pow_of_involution_prime {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f)
     (hK : Nat.card K = p ^ f) {σ : K ≃+* K} (hσ : σ ≠ 1) (hσσ : σ * σ = 1) :
     Even f ∧ ∀ x, σ x = x ^ p ^ (f / 2) := by
@@ -84,7 +76,7 @@ theorem even_and_eq_pow_of_involution_prime {p f : ℕ} (hp : p.Prime) (hf : 1 �
     · nlinarith
   rw [hc1, mul_one] at hc
   refine ⟨⟨k, by omega⟩, fun x => ?_⟩
-  rw [pow_apply_of_frobenius hφ, show f / 2 = k by omega]
+  rw [frob_pow_apply hφ, show f / 2 = k by omega]
 
 theorem conjTr_conjTr {σ : K ≃+* K} (hσ : ∀ x, σ (σ x) = x) (M : Matrix (Fin n) (Fin n) K) :
     conjTr σ (conjTr σ M) = M := by

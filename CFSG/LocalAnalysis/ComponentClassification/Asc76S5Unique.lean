@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherStrongEmbeddingLemma34Shapes
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -74,7 +75,7 @@ theorem eq_of_mulEquiv_of_inverts {G : Type} [Group G] [Finite G] {R C C' : Subg
   have hcardY : Nat.card φ.ker * Nat.card (C ⊓ Y : Subgroup G) = Nat.card Y := by
     rw [← hrange, ← Subgroup.index_ker, Subgroup.card_mul_index]
   have hidx : C.relIndex Y ≤ 2 := by
-    rw [← AschbacherTheorem3.relIndex_sup_of_le_normalizer hYN]
+    rw [← zb_relIndex_sup hYN]
     refine hE (C ⊔ Y) le_sup_left (sup_le hCR (hYC'.trans hC'R)) ?_ ?_
     · intro x hx
       obtain ⟨a, ha, y, hy, rfl⟩ := NormalizedProduct.coordinates C Y hYN x hx

@@ -18,14 +18,6 @@ section Conj
 
 variable {G : Type} [Group G]
 
-theorem conjSub_closure_three (g a b c : G) :
-    conjSub g (Subgroup.closure ({a, b, c} : Set G)) =
-      Subgroup.closure ({g * a * g⁻¹, g * b * g⁻¹, g * c * g⁻¹} : Set G) := by
-  unfold conjSub
-  rw [MonoidHom.map_closure]
-  congr 1
-  simp [Set.image_insert_eq, MulAut.conj_apply]
-
 end Conj
 
 section Vertex

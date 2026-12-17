@@ -68,15 +68,6 @@ theorem mem_centralizer_zpowers_iff (x y : Y) :
     obtain ⟨n, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
     exact ((Commute.zpow_left (show Commute y x from h) n).eq)
 
-theorem i253_isQuasisimple_map {G H : Type*} [Group G] [Group H] (ι : G →* H)
-    (hι : Function.Injective ι) {T : Subgroup G} (hT : CFSG.Open.IsQuasisimple ↥T) :
-    CFSG.Open.IsQuasisimple ↥(T.map ι) := by
-  let e : ↥T ≃* ↥(T.map ι) := T.equivMapOfInjective ι hι
-  refine i253_isQuasisimple_of_surj hT e.toMonoidHom e.surjective ?_
-  intro x hx
-  have : x = 1 := e.injective (by simpa using hx)
-  simp [this]
-
 end K
 
 end CFSG.HardMathSupport.Solomon.Coordinator

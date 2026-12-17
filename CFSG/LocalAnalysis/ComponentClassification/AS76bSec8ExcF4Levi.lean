@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.SeitzReduction.F4PilotNonsplit
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotClassesC3Levi
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoL3EvenT
 public import CFSG.GH74.Generic.Context
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LinearAlgebra.LinearGroups.Perfect_3
+import CFSG.Shared.LocalAnalysis.SeitzReduction.F4PilotLeviSp6
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Lattice_2
 
 public noncomputable section
 
@@ -18,25 +22,6 @@ open CFSG.ComponentClassification.RankTwoExceptional.Exc
 open CFSG.ComponentClassification.RankTwoStandard (rankTwoQuot)
 open CFSG.LocalAnalysis.ComponentInitial.FourGroupChevalley (rootDiagUnit)
 open scoped commutatorElement
-
-theorem exists_mul_of_mem_sup_of_commute_F4 {G : Type*} [Group G] {A B : Subgroup G}
-    (hAB : ∀ a ∈ A, ∀ b ∈ B, a * b = b * a) {x : G} (hx : x ∈ A ⊔ B) :
-    ∃ a ∈ A, ∃ b ∈ B, x = a * b := by
-  let P : Subgroup G :=
-    { carrier := {x | ∃ a ∈ A, ∃ b ∈ B, x = a * b}
-      mul_mem' := by
-        rintro _ _ ⟨a, ha, b, hb, rfl⟩ ⟨a', ha', b', hb', rfl⟩
-        refine ⟨a * a', mul_mem ha ha', b * b', mul_mem hb hb', ?_⟩
-        rw [mul_assoc, ← mul_assoc b, ← hAB a' ha' b hb]
-        group
-      one_mem' := ⟨1, one_mem _, 1, one_mem _, by rw [one_mul]⟩
-      inv_mem' := by
-        rintro _ ⟨a, ha, b, hb, rfl⟩
-        refine ⟨a⁻¹, inv_mem ha, b⁻¹, inv_mem hb, ?_⟩
-        rw [mul_inv_rev]
-        exact (hAB a⁻¹ (inv_mem ha) b⁻¹ (inv_mem hb)).symm }
-  exact (sup_le (fun a ha => ⟨a, ha, 1, one_mem _, by rw [mul_one]⟩)
-    (fun b hb => ⟨1, one_mem _, b, hb, by rw [one_mul]⟩) : A ⊔ B ≤ P) hx
 
 variable {K : Type} [Field K]
 
@@ -112,7 +97,7 @@ theorem leviData_levi
       L_le := le_centralizer_iff.1 torusLineR_subgroupOf_le_centralizer
       cent_eq := fun c hc => by
         rw [centralizer_torusLineR_eq h4] at hc
-        obtain ⟨a, ha, b, hb, rfl⟩ := exists_mul_of_mem_sup_of_commute_F4 hTD hc
+        obtain ⟨a, ha, b, hb, rfl⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm hTD hc
         exact ⟨a, ha, by rwa [inv_mul_cancel_left]⟩
       quasisimple := isQuasisimple_open_C3Levi
       odd_center := by rw [center_C3Levi_eq_bot, Subgroup.card_bot]; exact odd_one
@@ -139,7 +124,7 @@ theorem autFix_levi
     calc t * g = g * t * g⁻¹ * g := by rw [h]
       _ = g * t := by group
   rw [centralizer_torusLineR_eq h4] at hgc
-  obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_commute_F4 (fun a ha b hb =>
+  obtain ⟨a, ha, b, hb, hab⟩ := HardMathSupport.Solomon.Coordinator.i224_mem_sup_of_comm (fun a ha b hb =>
     (mem_centralizer_iff.1 (torusLineR_subgroupOf_le_centralizer ha) b hb).symm) hgc
   have hbJ : (b : ModGL .F4 K) ∈ rootSL2R K := by
     have e : b = a⁻¹ * g := by rw [hab]; group
@@ -182,6 +167,6 @@ theorem statedClassicalModel_of_mulEquiv_C3Levi
   have h := CFSG.GH74.Generic.stated_of_lieModel_PSp (lieModel_C3Levi hK)
   have e₂ : rankTwoQuot (C3Levi K) ≃* ↥(C3Levi K) :=
     (QuotientGroup.quotientMulEquivOfEq center_C3Levi_eq_bot).trans QuotientGroup.quotientBot
-  exact CFSG.LieType.CurtisTits.statedClassicalModel_of_mulEquiv (e.trans e₂).symm h
+  exact Open.StatedAPI.statedClassicalModel_of_mulEquiv (e.trans e₂).symm h
 
 end CFSG.ComponentClassification.RankTwoExceptional.F4Sec8

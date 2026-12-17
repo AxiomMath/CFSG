@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264SporM
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.KD264SporAssembly2
+import CFSG.Shared.Sporadic.Bridge.BBound
 
 public section
 
@@ -22,7 +23,7 @@ theorem kd264SporResidual2_of_residual3 (h : KD264SporResidual3) : KD264SporResi
 theorem kd264SporS_of_residual3 (h : KD264SporResidual3) (p : ℕ) (hp : p.Prime) (hp2 : p ≠ 2) :
     KD264SporS p :=
   kd264SporS_of_residual2 CFSG.HardMathSupport.Timmesfeld.Proving.sporadicOuterLeTwo_holds
-    CFSG.Sporadic.Bridge.nonempty_carrier_mulEquiv_group sporadicOrdersTable_holds
+    RankThree.PartOne.TCB.nonempty_carrier_mulEquiv_group sporadicOrdersTable_holds
     CFSG.Sporadic.Bridge.carrier_finite_simple_of_ne_M (kd264SporResidual2_of_residual3 h) p hp
     hp2
 

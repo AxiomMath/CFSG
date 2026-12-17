@@ -1,88 +1,14 @@
 module
 
 public import CFSG.LocalAnalysis.LyonsUnitaryFour.Local
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.GroupTheory.PCore.Defs_2
 
 public section
 
 namespace CFSG.LyonsUnitaryFour
-
-theorem oddCore_quotient_oddCore_eq_bot (X : Type*) [Group X] [Finite X] :
-    CFSG.oddCore (X ⧸ CFSG.oddCore X) = ⊥ := by
-  classical
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  set K := CFSG.oddCore X with hK
-  set N := (CFSG.oddCore (X ⧸ K)).comap (QuotientGroup.mk' K) with hN
-  have hNn : N.Normal := (CFSG.oddCore_normal _).comap _
-  have hord : ∀ x ∈ N, Odd (orderOf x) := by
-    intro x hx
-    have hx' : QuotientGroup.mk' K x ∈ CFSG.oddCore (X ⧸ K) := hx
-    have hm := CFSG.Adapters.odd_orderOf_of_mem_oddCore hx'
-    set m := orderOf (QuotientGroup.mk' K x) with hmdef
-    have hxm : x ^ m ∈ K := by
-      rw [← QuotientGroup.eq_one_iff, ← QuotientGroup.mk'_apply, map_pow, hmdef]
-      exact pow_orderOf_eq_one _
-    have ho := CFSG.Adapters.odd_orderOf_of_mem_oddCore hxm
-    have hdvd : orderOf x ∣ m * orderOf (x ^ m) := by
-      apply orderOf_dvd_of_pow_eq_one
-      rw [pow_mul]
-      exact pow_orderOf_eq_one _
-    exact (hm.mul ho).of_dvd_nat hdvd
-  have hNodd : Odd (Nat.card N) := by
-    by_contra heven
-    rw [Nat.not_odd_iff_even] at heven
-    obtain ⟨y, hy⟩ := exists_prime_orderOf_dvd_card' (G := N) 2 (even_iff_two_dvd.mp heven)
-    have := hord y y.2
-    rw [Subgroup.orderOf_coe, hy] at this
-    exact (Nat.not_odd_iff_even.mpr even_two) this
-  have hNK : N ≤ K := le_sSup ⟨hNn, hNodd⟩
-  rw [eq_bot_iff]
-  intro y hy
-  obtain ⟨x, rfl⟩ := QuotientGroup.mk'_surjective K y
-  rw [Subgroup.mem_bot, QuotientGroup.mk'_apply, QuotientGroup.eq_one_iff]
-  exact hNK hy
-
-theorem oddCore_characteristic (X : Type*) [Group X] [Finite X] :
-    (CFSG.oddCore X).Characteristic := by
-  rw [Subgroup.characteristic_iff_le_map]
-  intro φ
-  have hle : (CFSG.oddCore X).map φ.symm.toMonoidHom ≤ CFSG.oddCore X :=
-    le_sSup ⟨(CFSG.oddCore_normal X).map _ φ.symm.surjective,
-      by rw [Subgroup.card_map_of_injective φ.symm.injective]; exact odd_card_oddCore X⟩
-  intro x hx
-  refine ⟨φ.symm x, hle ⟨x, hx, rfl⟩, by simp⟩
-
-theorem oddCore_map_mulEquiv {X Y : Type*} [Group X] [Group Y] [Finite X] [Finite Y]
-    (e : X ≃* Y) : (CFSG.oddCore X).map e.toMonoidHom = CFSG.oddCore Y := by
-  apply le_antisymm
-  · exact le_sSup ⟨(CFSG.oddCore_normal X).map _ e.surjective,
-      by rw [Subgroup.card_map_of_injective e.injective]; exact odd_card_oddCore X⟩
-  · have hle : (CFSG.oddCore Y).map e.symm.toMonoidHom ≤ CFSG.oddCore X :=
-      le_sSup ⟨(CFSG.oddCore_normal Y).map _ e.symm.surjective,
-        by rw [Subgroup.card_map_of_injective e.symm.injective]; exact odd_card_oddCore Y⟩
-    intro y hy
-    exact ⟨e.symm y, hle ⟨y, hy, rfl⟩, by simp⟩
-
-theorem le_normalizer_centralizer {G : Type*} [Group G] (S : Subgroup G) :
-    S ≤ Subgroup.normalizer (Subgroup.centralizer (S : Set G) : Set G) := by
-  intro s hs
-  rw [Subgroup.mem_normalizer_iff]
-  intro m
-  rw [Subgroup.mem_centralizer_iff, Subgroup.mem_centralizer_iff]
-  constructor
-  · intro hm x hx
-    have h := hm (s⁻¹ * x * s)
-      (by simpa [mul_assoc] using S.mul_mem (S.mul_mem (S.inv_mem hs) hx) hs)
-    calc x * (s * m * s⁻¹) = s * ((s⁻¹ * x * s) * m) * s⁻¹ := by group
-      _ = s * (m * (s⁻¹ * x * s)) * s⁻¹ := by rw [h]
-      _ = s * m * s⁻¹ * x := by group
-  · intro hm x hx
-    have h := hm (s * x * s⁻¹) (S.mul_mem (S.mul_mem hs hx) (S.inv_mem hs))
-    have h2 : s * x * m * s⁻¹ = s * m * x * s⁻¹ := by
-      calc s * x * m * s⁻¹ = (s * x * s⁻¹) * (s * m * s⁻¹) := by group
-        _ = (s * m * s⁻¹) * (s * x * s⁻¹) := h
-        _ = s * m * x * s⁻¹ := by group
-    have h3 := congrArg (fun g => s⁻¹ * g * s) h2
-    simpa [mul_assoc] using h3
 
 variable {G : Type} [Group G] [Finite G]
 
@@ -131,7 +57,7 @@ theorem lyons_order_three_centralizer_eq_sylow_mul_oddCore [IsSimpleGroup G]
   have hRmul : ∀ n ∈ R, ∃ s ∈ Sg, ∃ m ∈ Subgroup.centralizer (Sg : Set G), n = s * m := by
     intro n hn
     have hn' : n ∈ ((Sg ⊔ Subgroup.centralizer (Sg : Set G) : Subgroup G) : Set G) := hn
-    rw [Subgroup.coe_mul_of_left_le_normalizer_right Sg _ (le_normalizer_centralizer Sg),
+    rw [Subgroup.coe_mul_of_left_le_normalizer_right Sg _ (le_normalizer_centralizer_self Sg),
       Set.mem_mul] at hn'
     obtain ⟨s, hs, m, hm, rfl⟩ := hn'
     exact ⟨s, hs, m, hm, rfl⟩
@@ -164,7 +90,7 @@ theorem lyons_order_three_centralizer_eq_sylow_mul_oddCore [IsSimpleGroup G]
   have hπ : Function.Surjective π := hπE.comp hπK
   have hcore : CFSG.oddCore ((C ⧸ K) ⧸ E) = ⊥ := by
     obtain ⟨hmap, -, -⟩ := oddCore_quotient_central_two E hEc hE2
-    rw [← hmap, oddCore_quotient_oddCore_eq_bot, Subgroup.map_bot]
+    rw [← hmap, ClassicalInvolution.QuaternionStructure.oddCore_quotient_oddCore_eq_bot, Subgroup.map_bot]
   have hπker : ∀ x y : C, π x = π y → ∃ w ∈ ZC, ∃ k ∈ K, y = x * w * k := by
     intro x y hxy
     have h1 : (πK x)⁻¹ * πK y ∈ E := by
@@ -237,7 +163,7 @@ theorem lyons_order_three_centralizer_eq_sylow_mul_oddCore [IsSimpleGroup G]
           rw [Subgroup.mem_subgroupOf] at this
           simpa using this
         · rw [Subgroup.card_map_of_injective (MulAut.conj (n : G)).injective]
-      exact mem_normalizer_of_map_conj_eq hmap
+      exact mem_normalizer_of_map_conj_eq' hmap
     have hnZ : (n : G) ∈ Subgroup.centralizer (Z : Set G) := by
       have hmem : (n : G) ∈ N ⊓ Subgroup.centralizer ({z} : Set G) := ⟨hnG, n.2⟩
       rw [(hloc z hzZ hz1).1] at hmem
@@ -334,7 +260,7 @@ theorem lyons_order_three_normalizer_involution_complements [IsSimpleGroup G]
       rintro x ⟨hxS, ⟨k, hk, rfl⟩⟩
       rw [Subgroup.mem_bot]
       have hodd : Odd (orderOf (k : G)) := by
-        rw [Subgroup.orderOf_coe]; exact CFSG.Adapters.odd_orderOf_of_mem_oddCore hk
+        rw [Subgroup.orderOf_coe]; exact OddStandard.AltStdSec.orderOf_odd_of_mem_oddCore hk
       obtain ⟨j, hj⟩ := S.isPGroup ⟨(k : G), hxS⟩
       have hdvd : orderOf (k : G) ∣ 2 ^ j := by
         apply orderOf_dvd_of_pow_eq_one
@@ -364,10 +290,10 @@ theorem lyons_order_three_normalizer_involution_complements [IsSimpleGroup G]
       exact hk
   refine ⟨hone, ?_⟩
   intro t ht
-  refine ⟨oddCore_characteristic _, ?_⟩
+  refine ⟨ClassicalInvolution.Q3.oddCore_characteristic_of_finite _, ?_⟩
   have hZcardG : Nat.card Z = 4 := by
     rw [hZ, Subgroup.card_map_of_injective Sg.subtype_injective, hZcard]
-  obtain ⟨z₀, hz₀Z, hz₀1, -⟩ := exists_third_mem_four hZcardG (1 : G)
+  obtain ⟨z₀, hz₀Z, hz₀1, -⟩ := exists_mem_ne_ne hZcardG (1 : G)
   have hz₀ord : orderOf z₀ = 2 := by
     obtain ⟨y, hy, rfl⟩ := hz₀Z
     rw [Subgroup.coe_subtype, Subgroup.orderOf_coe]
@@ -421,7 +347,7 @@ theorem lyons_order_three_normalizer_involution_complements [IsSimpleGroup G]
   have hPt_coe : (Pt : Subgroup Ct) = (Pz : Subgroup Cz).map e.symm.toMonoidHom :=
     Sylow.coe_mapSurjective _ _
   have hKt : CFSG.oddCore Ct = (CFSG.oddCore Cz).map e.symm.toMonoidHom :=
-    (oddCore_map_mulEquiv e.symm).symm
+    (ABGTheoremB.Setting.oddCore_map_mulEquiv_aux e.symm).symm
   refine ⟨Pt, ?_, ?_⟩
   · rw [hPt_coe, hKt, ← Subgroup.map_sup, hsupz]
     exact Subgroup.map_top_of_surjective _ e.symm.surjective

@@ -5,6 +5,7 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.NonToralBlockCore
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E8NonToralSwitch
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E8NonToralD4Defs
 public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.SeitzExcOpenRest8b
+import CFSG.Mathlib.Algebra.Group.Monoid
 
 public section
 
@@ -120,10 +121,6 @@ theorem exists_pow_of_mem_closure_rootDiag {a : Fin 2 → Fin τ.rank → Lˣ}
     rw [Pi.mul_apply, Pi.one_apply, mul_mul_mul_comm, ← pow_add, ← pow_add,
       show n₀ + 2 * n₀ = 3 * n₀ by ring, show n₁ + 2 * n₁ = 3 * n₁ by ring, pow_mul, pow_mul,
       ha3, ha3, one_pow, one_pow, mul_one]
-
-theorem pow_eq_pow_mod_three {M : Type*} [Monoid M] {x : M} (hx : x ^ 3 = 1) (n : ℕ) :
-    x ^ n = x ^ (n % 3) := by
-  conv_lhs => rw [← Nat.div_add_mod n 3, pow_add, pow_mul, hx, one_pow, one_mul]
 
 theorem kills_of_mem_closure_rootDiag {a : Fin 2 → Fin Tag.E8.rank → Lˣ}
     (ha3 : ∀ s i, a s i ^ 3 = 1) (h78 : E8KillsSeventyEight a) {y : ModGL Tag.E8 L}

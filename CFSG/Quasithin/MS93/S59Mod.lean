@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.MS93.S510Tv
 public import CFSG.Quasithin.MS93.S59Gen
 public import CFSG.Quasithin.MS93.S5B58Sp
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public noncomputable section
 
@@ -201,7 +204,7 @@ theorem exists_conj_not_comm_M (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
     (MSP.isTotallyIsotropic_span (c.vec u')) (MSP.isTotallyIsotropic_span w)
     (by rw [finrank_span_singleton hv0, finrank_span_singleton hw0])
   have hgv : F ∙ (MSP.mat g *ᵥ c.vec u') = F ∙ w := by
-    rw [← span_map_mat]
+    rw [← S5.map_span_eq]
     exact hg
   have hgw : MSP.mat g *ᵥ c.vec u' ∈ F ∙ w := by
     rw [← hgv]
@@ -250,7 +253,7 @@ theorem card_commutator_le_two_M (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F 
   have hFq : Nat.card F = 2 := by rw [Nat.card_eq_fintype_card, hd.2.1, hk, pow_one]
   have hXc : Nat.card (MSP.xPoint p) = 2 := by rw [MSP.card_xPoint hp, hFq]
   have hcommU : ∀ x ∈ Uq M T L, ∀ y ∈ Uq M T L, x * y = y * x :=
-    (isMulCommutative_subgroup_iff).1 h.isElemAbelian_Uq.1
+    (wsup_isMulCommutative_iff).1 h.isElemAbelian_Uq.1
   have hker : ∀ m (hm : m ∈ M), a ⟨m, hm⟩ = 1 → ∀ x ∈ Uq M T L, m * x = x * m := by
     intro m hm h1 x hx
     exact comm_of_fix h hlift c hm ⟨x, hx⟩ (by rw [h1, MSP.mat_one, Matrix.one_mulVec])
@@ -397,7 +400,7 @@ theorem conj_ofA_mem_centralizer_iff (hTM : T ≤ M) {K : Subgroup G} (hK : K �
 omit [Finite G] [Fintype F] in
 theorem stab_conj_eq (hTM : T ≤ M) (g : (puAmalgam hTM).Universal) :
     stab _ (g • baseA (puAmalgam hTM)) = (imM hTM M).map (MulAut.conj g).toMonoidHom := by
-  rw [stab_smul, puAmalgam.stab_baseA]
+  rw [PU.stab_smul, puAmalgam.stab_baseA]
 
 theorem uSub_conj_eq (h : PUHyp M T L) (g : (puAmalgam h.le).Universal) :
     S5.uSub h.le L (g • baseA (puAmalgam h.le)) =
@@ -409,7 +412,7 @@ theorem puTrans_conj_eq (h : PUHyp M T L) (g : (puAmalgam h.le).Universal) :
     puTrans h.le L (g • baseA (puAmalgam h.le)) =
       (imM h.le L).map (MulAut.conj g).toMonoidHom := by
   rw [puTrans_smul h.le ((Subgroup.normal_subgroupOf_iff_le_normalizer h.L_le).2 h.le_normalizer),
-    S5B.puTrans_L_baseA h]
+    S5.puTrans_L_baseA h]
 
 theorem commutator_uSub_conj_eq (h : PUHyp M T L) (g : (puAmalgam h.le).Universal)
     {E₀ : Subgroup G} (hE₀M : E₀ ≤ M) :
@@ -450,7 +453,7 @@ theorem mem_centralizer_of_comm (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a
   rw [stab_conj_eq h.le g] at hm
   obtain ⟨u₀, hu₀, rfl⟩ := (mem_map_conj_imM h.le).1 hu
   obtain ⟨m₀, -, rfl⟩ := (mem_map_conj_imM h.le).1 hm
-  rw [conj_ofA_mem_centralizer_iff h.le (commutator_le_of_le (Uq_le h.L_le) hE₀M)]
+  rw [conj_ofA_mem_centralizer_iff h.le (commutator_le_M (Uq_le h.L_le) hE₀M)]
   rw [conj_ofA_mem_centralizer_iff h.le h.L_le] at huL
   exact mem_centralizer_of_comm_M h hd hE₀M hrel hu₀ huL m₀.2 ((conj_ofA_comm_iff h.le).1 hmu)
 
@@ -469,7 +472,7 @@ theorem mem_centralizer_of_normalizer (h : PUHyp M T L) (hd : S5.IsSp4Data M T L
   rw [commutator_uSub_conj_eq h g hE₀M]
   rw [stab_conj_eq h.le g] at ht
   obtain ⟨t₀, -, rfl⟩ := (mem_map_conj_imM h.le).1 ht
-  rw [conj_ofA_mem_centralizer_iff h.le (commutator_le_of_le (Uq_le h.L_le) hE₀M)]
+  rw [conj_ofA_mem_centralizer_iff h.le (commutator_le_M (Uq_le h.L_le) hE₀M)]
   refine mem_centralizer_of_normalizer_M h hd hE₀M hrel t₀.2 (n := n) ?_ ?_
   · have h1 : g * (puAmalgam h.le).ofA (t₀ ^ 2 ^ n) * g⁻¹ = 1 := by
       rw [map_pow, ← ht2]
@@ -530,7 +533,7 @@ theorem centralizer_sup_eq (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
         (MulAut.conj g).toMonoidHom := by rw [key]
     _ = (imM h.le (M ⊓ Subgroup.centralizer ({(u₀ : G)} : Set G))).map
           (MulAut.conj g).toMonoidHom ⊔ (imM h.le E₀).map (MulAut.conj g).toMonoidHom := by
-        rw [S5B.imM_sup_of_le h.le inf_le_left hE₀M, Subgroup.map_sup]
+        rw [S33.imM_sup h.le inf_le_left hE₀M, Subgroup.map_sup]
     _ ≤ _ := sup_le_sup_right hle _
 
 theorem exists_conj_not_comm (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
@@ -566,8 +569,8 @@ theorem card_commutator_le_two (h : PUHyp M T L) (hd : S5.IsSp4Data M T L k F a)
   obtain ⟨g, rfl⟩ := exists_eq_smul_baseA _ hδ
   obtain ⟨E₀, hE₀M, rfl⟩ := S5B.exists_eq_map_imM h.le g hE
   rw [S5B.relIndex_centralizer_smul h g hE₀M] at hrel
-  rw [commutator_uSub_conj_eq h g hE₀M, S5B.card_map_conj,
-    S5B.card_imM h.le (commutator_le_of_le (Uq_le h.L_le) hE₀M)]
+  rw [commutator_uSub_conj_eq h g hE₀M, S5.card_map_conj,
+    S33.card_imM h.le (commutator_le_M (Uq_le h.L_le) hE₀M)]
   exact card_commutator_le_two_M h hd hk hE₀M hrel
 
 end Vertex

@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.PushPRNat
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.PushPRCore
 public import CFSG.Quasithin.EmptyFaithful.Stellmacher.PushingUpAndModuleTheory.PushCoreS3
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.GroupTheory.Index
+import CFSG.Mathlib.GroupTheory.Perm.Sign
+import CFSG.Mathlib.Algebra.Star.Basic
 
 public section
 
@@ -10,9 +14,6 @@ namespace CFSG.Quasithin.F53Push
 
 open CFSG.Open CFSG.QuasithinUnique CFSG.QuasithinUnique.Setup.Campbell CFSG.Quasithin.F53Mod
 open scoped commutatorElement
-
-theorem perm3_inv_of_involution : ∀ t c : Equiv.Perm (Fin 3), t * t = 1 → t ≠ 1 → c ^ 3 = 1 →
-    c ≠ 1 → t * c * t⁻¹ = c⁻¹ := by decide
 
 variable {G : Type} [Group G] [Finite G] {X P Z : Subgroup G}
 
@@ -24,7 +25,7 @@ theorem s3_irr (h : PushHyp X P Z) (e : OTwoQuot X ≃* Equiv.Perm (Fin 3))
   by_cases hW : W ≤ zZero X Z
   · exact Or.inl hW
   right
-  obtain ⟨w, hwW, hwZ₀⟩ := IsConcreteLE.not_le_iff_exists.mp hW
+  obtain ⟨w, hwW, hwZ₀⟩ := not_le_iff_exists_mem_notMem.mp hW
   have hwZ : w ∈ Z := hWZ hwW
   have hwc : w ∉ Subgroup.centralizer (pResidualOf 2 X : Set G) := fun hc => hwZ₀ ⟨hwZ, hc⟩
   rw [Subgroup.mem_centralizer_iff] at hwc
@@ -33,7 +34,7 @@ theorem s3_irr (h : PushHyp X P Z) (e : OTwoQuot X ≃* Equiv.Perm (Fin 3))
   have hlX : l ∈ X := pResidualOf_le_self X hl
   have hl3 : l ^ 3 ∈ pCoreOf 2 X := by
     obtain ⟨hlX', hsgn⟩ := sign_toS3_of_mem_pResidualOf e hl
-    have h3 := perm3_pow_three_of_sign _ hsgn
+    have h3 := perm_three_alternating_cube _ hsgn
     have hl3X : l ^ 3 ∈ X := X.pow_mem hlX 3
     rw [← toS3_eq_one_iff e hl3X]
     have : (⟨l ^ 3, hl3X⟩ : ↥X) = ⟨l, hlX'⟩ ^ 3 := rfl
@@ -49,8 +50,8 @@ theorem s3_irr (h : PushHyp X P Z) (e : OTwoQuot X ≃* Equiv.Perm (Fin 3))
   have hM1 : (W ⊔ zZero X Z).relIndex Z ≠ 1 := fun h1 => hZM (Subgroup.relIndex_eq_one.mp h1)
   have hZ01 : (zZero X Z).relIndex (W ⊔ zZero X Z) ≠ 1 := fun h1 =>
     hwZ₀ (Subgroup.relIndex_eq_one.mp h1 (Subgroup.mem_sup_left hwW))
-  have hp1 := relIndex_pos (zZero X Z) (W ⊔ zZero X Z)
-  have hp2 := relIndex_pos (W ⊔ zZero X Z) Z
+  have hp1 := relIndex_pos_of_finite (zZero X Z) (W ⊔ zZero X Z)
+  have hp2 := relIndex_pos_of_finite (W ⊔ zZero X Z) Z
   have h2 : (zZero X Z).relIndex (W ⊔ zZero X Z) = 2 := by
     have hle : (zZero X Z).relIndex (W ⊔ zZero X Z) ≤ 4 :=
       Nat.le_of_dvd (by norm_num) (Dvd.intro _ hmul)
@@ -102,7 +103,7 @@ theorem s3_tr (h : PushHyp X P Z) (e : OTwoQuot X ≃* Equiv.Perm (Fin 3)) :
   rw [relIndex_core_sylow h e]
   by_contra hlt
   push Not at hlt
-  have hpos := relIndex_pos (fixSecIn (Subgroup.zpowers x) (zZero X Z) Z) Z
+  have hpos := relIndex_pos_of_finite (fixSecIn (Subgroup.zpowers x) (zZero X Z) Z) Z
   have h1 : (fixSecIn (Subgroup.zpowers x) (zZero X Z) Z).relIndex Z = 1 := by omega
   have hZC := Subgroup.relIndex_eq_one.mp h1
   have hxX : x ∈ X := h.le_self hxP
@@ -133,7 +134,7 @@ theorem s3_tr (h : PushHyp X P Z) (e : OTwoQuot X ≃* Equiv.Perm (Fin 3)) :
     rw [← toS3_eq_one_iff e hqX]
     have : (⟨x * d * x⁻¹ * d, hqX⟩ : ↥X) = ⟨x, hxX⟩ * ⟨d, hdX⟩ * ⟨x, hxX⟩⁻¹ * ⟨d, hdX⟩ := rfl
     rw [this, map_mul, map_mul, map_mul, map_inv]
-    rw [perm3_inv_of_involution t c htt ht1 hd3 hd1]
+    rw [perm3_inv t c htt ht1 hd3 hd1]
     exact inv_mul_cancel c
   have hZc : ∀ a ∈ Z, ∀ b ∈ Z, a * b = b * a := fun a ha b hb =>
     congrArg Subtype.val (h.elemAbelian.1.is_comm.comm ⟨a, ha⟩ ⟨b, hb⟩)

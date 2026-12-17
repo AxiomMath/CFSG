@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBri
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.RankThree.Chevalley.SteinbergCDTrialityThreeSixCoreTools
 public import CFSG.RankThree.PartOne.KGD.D4Frame
+import CFSG.Shared.Mathlib.Algebra.Ring.Aut
 
 public section
 
@@ -53,7 +54,7 @@ theorem outer_order_three_normal_form {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 �
     exact orderOf_dvd_iff_pow_eq_one.2 h1
   obtain ⟨t, rfl⟩ : f ∣ j := Nat.dvd_of_mul_dvd_mul_left (by norm_num) h2
   have hσfr : fr ^ f = σ := RingEquiv.ext fun c => by
-    rw [ringAut_pow_apply_of_frobenius hfr f c, hσ c]
+    rw [pow_apply_eq_pow_of_frobenius hfr f c, hσ c]
   have hδ : δ = σ ^ t := by
     rw [← hj, pow_mul, hσfr]
   have hσ3 : σ ^ 3 = 1 := by

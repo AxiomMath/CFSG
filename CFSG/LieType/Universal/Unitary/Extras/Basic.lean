@@ -3,6 +3,7 @@ module
 public import CFSG.LieType.Universal.Unitary.Roots
 public import CFSG.LieType.Steinberg.Basic
 import all CFSG.LieType.Universal.Unitary.Roots
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -88,7 +89,7 @@ theorem weight_injective : Function.Injective (weight n) := by
       rw [weight_eq_zero_of_rev_eq ha.symm, Pi.zero_apply, weight_apply'] at h1
       have := c.isLt
       split_ifs at h1 <;> omega
-    exact middle_unique ha.symm hb.symm
+    exact eq_of_rev_eq ha.symm hb.symm
   · obtain ⟨c, hc⟩ := exists_weight_ne_zero ha
     have h1 := congrFun h c
     rw [weight_apply', weight_apply'] at h1
@@ -585,7 +586,7 @@ theorem mem_roots_of_weight_sub {γ : Fin (n / 2) → ℤ} {a b : Fin n} (hab : 
   rw [roots_eq]
   by_cases ha : a = Fin.rev a
   ·
-    have hb : b ≠ Fin.rev b := fun hb => hab (middle_unique ha.symm hb.symm)
+    have hb : b ≠ Fin.rev b := fun hb => hab (eq_of_rev_eq ha.symm hb.symm)
     right; right
     refine ⟨fun he => ?_, Fin.rev b, (rev_ne_rev_rev hb), ?_⟩
     · obtain ⟨r, hr⟩ := he
@@ -611,3 +612,54 @@ theorem mem_roots_of_weight_sub {γ : Fin (n / 2) → ℤ} {a b : Fin n} (hab : 
     exact ⟨a, b, hab, ha, hb, hba, h.symm⟩
 
 end CFSG.LieType.Universal.Unitary.SUExtras
+
+end
+
+namespace CFSG.StandardType.ClassicalPosition
+open CFSG.LieType.Universal
+open CFSG.LieType.Universal.Unitary
+
+public theorem gPSUr_toStd_neg (n : ℕ) (v : Fin (n / 2) → ℤ) :
+    toStd n (-v) = -toStd n v := by
+  by_cases he : Even n
+  · funext a
+    simp only [toStd, ite_eq_left he, CFSG.LieType.Universal.Symplectic.toStd, Pi.neg_apply]
+    split_ifs <;> ring
+  · funext a
+    simp only [toStd, ite_eq_right he, Pi.neg_apply]
+    split_ifs <;> ring
+
+end CFSG.StandardType.ClassicalPosition
+
+namespace CFSG.StandardType.LieKnownR2.Geo
+open CFSG.StandardType
+open CFSG.LieType.Universal
+open CFSG.LieType.Universal.Unitary
+open CFSG.LieType.Universal.Unitary.SUExtras
+open CFSG.LieType.RootSystem
+open CFSG.LieType.Steinberg
+
+public theorem ht_le_of_mem_roots' {n : ℕ} {δ : Fin (n / 2) → ℤ}
+    (hδ : δ ∈ roots (isFiniteType_cartan n) (divisible n)) : ht δ ≤ (n : ℤ) - 1 := by
+  rw [roots_eq] at hδ
+  rcases hδ with ⟨i, j, -, -, -, -, h⟩ | ⟨i, -, h⟩ | ⟨hodd, i, -, h⟩
+  · rw [ht_eq_of_weight_sub h.symm]
+    have := i.isLt
+    have := j.isLt
+    omega
+  · have h' : weight n i - weight n (Fin.rev i) = toStd n δ := by
+      rw [weight_rev', sub_neg_eq_add, ← two_nsmul, h]
+    rw [ht_eq_of_weight_sub h']
+    simp only [Fin.val_rev]
+    omega
+  · have hn : 0 < n := i.pos
+    have hodd' : n % 2 = 1 := Nat.odd_iff.mp (Nat.not_even_iff_odd.mp hodd)
+    have hk : Fin.rev (⟨n / 2, by omega⟩ : Fin n) = ⟨n / 2, by omega⟩ :=
+      Fin.ext (by simp only [Fin.val_rev]; omega)
+    have h' : weight n i - weight n ⟨n / 2, by omega⟩ = toStd n δ := by
+      rw [weight_eq_zero_of_rev_eq hk, sub_zero, h]
+    rw [ht_eq_of_weight_sub h']
+    have := i.isLt
+    omega
+
+end CFSG.StandardType.LieKnownR2.Geo

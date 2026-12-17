@@ -92,7 +92,7 @@ private lemma odd_dvd_of_two_pow_mul
 subgroup of the minimal counterexample, hence a D-group; with
 `O₂'(Ĥ) = U` and `|Ĥ| = 72` the D-group cases force the linear case
 `PGL₂(3) ≅ S₄`. -/
-private theorem firstCase_hhat_quotient_U_s4_of_U3
+public theorem firstCase_hhat_quotient_U_s4_of_U3
     {G : Type u} [Group G] [Finite G]
     (hmin : IsMinimalCounterexample G)
     (c : CentralizerSetup G) (hfirst : FirstCase c)
@@ -273,22 +273,13 @@ private theorem firstCase_hhat_quotient_U_s4_of_U3
         have hq1 : Nat.card K = 1 := Nat.dvd_one.mp hq1dvd
         omega
 
-public theorem firstCase_hhat_quotient_U_s4_of_U_card_three
-    {G : Type u} [Group G] [Finite G]
-    (hmin : IsMinimalCounterexample G)
-    (c : CentralizerSetup G) (hfirst : FirstCase c)
-    (hklein : IsKleinFour (pCore 2 c.Hhat))
-    (hU3 : Nat.card c.U = 3) :
-    Nonempty ((c.Hhat ⧸ pPrimeCore 2 c.Hhat) ≃* Equiv.Perm (Fin 4)) :=
-  firstCase_hhat_quotient_U_s4_of_U3 hmin c hfirst hklein hU3
-
 public theorem firstCase_hhat_quotient_U_s4
     {G : Type u} [Group G] [Finite G]
     (hmin : IsMinimalCounterexample G)
     (c : CentralizerSetup G) (hfirst : FirstCase c)
     (d : FirstCaseCountData c) :
     Nonempty ((c.Hhat ⧸ pPrimeCore 2 c.Hhat) ≃* Equiv.Perm (Fin 4)) := by
-  exact firstCase_hhat_quotient_U_s4_of_U_card_three hmin c hfirst
+  exact firstCase_hhat_quotient_U_s4_of_U3 hmin c hfirst
     (by exact firstCase_twoCore_isKleinFour hmin c hfirst)
     (firstCase_U_card_three hmin c hfirst d)
 

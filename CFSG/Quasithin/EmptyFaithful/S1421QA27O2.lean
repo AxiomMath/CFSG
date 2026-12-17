@@ -15,9 +15,6 @@ namespace S1421QA27
 
 variable {G : Type} [Group G] [Finite G] {T M H K1 : Subgroup G}
 
-theorem isPGroup_sOf (st : Setting1427 T M H K1) : IsPGroup 2 (S1421.sOf T K1) :=
-  st.hyp.sylow.1.to_le S1421.sOf_le_T
-
 omit [Finite G] in
 theorem sOf_le_normalizer : S1421.sOf T K1 ≤ Subgroup.normalizer (K1 : Set G) := inf_le_right
 
@@ -66,7 +63,7 @@ theorem qo2_survivor4
   obtain ⟨hA, hq1, hsp, -, -⟩ := hsurv
   obtain ⟨Y, _, ψ, hY, hψ⟩ := exists_emb_of_isAmalgamOfGroup hA
   have hdvd := card_sup_dvd ψ hψ
-  obtain ⟨j, hj⟩ := exists_card_sup_eq (isPGroup_sOf st) sOf_le_normalizer
+  obtain ⟨j, hj⟩ := exists_card_sup_eq (S1421.isPGroup_sOf st) sOf_le_normalizer
   rw [d4Order_holds Y hY, hj, card_K1_of_survivor4 hq1 hsp] at hdvd
   have h819 : 2 ^ j ∣ 819 := by
     have h : 258048 * 2 ^ j ∣ 258048 * 819 := by

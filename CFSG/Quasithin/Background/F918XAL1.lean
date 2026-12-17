@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.F918X1
 public import CFSG.Quasithin.Background.FFC2Ident
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X3AutIso
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -17,9 +20,9 @@ theorem card_perm_le_card_realized {V : Type} [CommGroup V] [Finite V] {G L : Su
       Nonempty (↥L ≃* ↥(alternatingGroup (Fin n))) := by
   obtain ⟨-, hLn, hself, -⟩ := FFC.b4hyp_data hHyp
   obtain ⟨hs, hnab⟩ := FFC.commutator_simple_of_perm hn e
-  obtain ⟨f⟩ := FFC.commutator_equiv_alternating hn e
+  obtain ⟨f⟩ := commutator_equiv_alternating hn e
   subst hL
-  have hZ : Subgroup.center ↥⁅G, G⁆ = ⊥ := FFC.center_eq_bot_of_simple hnab
+  have hZ : Subgroup.center ↥⁅G, G⁆ = ⊥ := GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   have hGn : G ≤ Subgroup.normalizer ((⁅G, G⁆ : Subgroup (MulAut V)) : Set (MulAut V)) := by
     intro g hg
     rw [Subgroup.mem_normalizer_iff]

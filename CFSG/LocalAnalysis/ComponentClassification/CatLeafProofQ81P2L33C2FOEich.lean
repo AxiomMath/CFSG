@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatLeafProofQ81P2L33C2LWit
+import CFSG.Mathlib.Algebra.Ring.Defs
 
 public section
 
@@ -35,10 +36,10 @@ theorem eichler_pair_pow_three [CharP K 2] {x₁ y₁ x₂ y₂ : V} (hx₁ : Q 
   obtain ⟨b, hb⟩ : ∃ b : Module.End K V, b = (eichler Q x₂ y₂ : Module.End K V) - 1 :=
     ⟨_, rfl⟩
   have haz : ∀ z, a z = polar Q z x₁ • y₁ - polar Q z y₁ • x₁ := fun z => by
-    rw [ha, LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self,
+    rw [ha, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self,
       eichler_sub_apply hx₁ hy₁ h11]
   have hbz : ∀ z, b z = polar Q z x₂ • y₂ - polar Q z y₂ • x₂ := fun z => by
-    rw [hb, LinearMap.sub_apply, LinearEquiv.coe_coe, one_apply_eq_self,
+    rw [hb, LinearMap.sub_apply, LinearEquiv.coe_toLinearMap, one_apply_eq_self,
       eichler_sub_apply hx₂ hy₂ h22]
   have hadd : ∀ f : Module.End K V, f + f = 0 := fun f => by
     ext z
@@ -80,7 +81,7 @@ theorem eichler_pair_pow_three [CharP K 2] {x₁ y₁ x₂ y₂ : V} (hx₁ : Q 
     LinearEquiv.toLinearMap_injective hgg'
   refine ⟨hinj ?_, fun h1 => ?_⟩
   · rw [map_pow, hφg, map_one]
-    exact pow_three_of_rel hadd haa hbb haba hbab
+    exact cube_eq_one hadd haa hbb haba hbab
   · have h1' : (1 + a) * (1 + b) = 1 := by rw [← hφg, h1, map_one]
     have hab : a = b := by
       have h2 : (1 + a) * ((1 + a) * (1 + b)) = 1 + a := by rw [h1', mul_one]

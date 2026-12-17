@@ -2,6 +2,7 @@ module
 
 public import CFSG.ClassicalInvolution.RouteD.TypeCThreeBridgeFacts
 public import CFSG.LinearAlgebra.LinearGroups.UnitaryScalarKernel
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -11,21 +12,13 @@ open CFSG.Assembly.LowTwoRank CFSG.LieType.Universal.Unitary CFSG.LieType.BorelT
 open CFSG.LinearGroups (scalar_mem_statedSU_iff)
 open scoped MatrixGroups
 
-theorem sl3_center_pow_three {F : Type*} [Field F] {x : SL(3, F)}
-    (hx : x ∈ Subgroup.center SL(3, F)) : x ^ 3 = 1 := by
-  obtain ⟨r, hr, hrx⟩ := Matrix.SpecialLinearGroup.mem_center_iff.mp hx
-  have h3 : r ^ 3 = 1 := by simpa using hr
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.coe_pow, ← hrx, ← map_pow, h3, map_one]
-  rfl
-
 theorem su3_center_pow_three {F : Type} [Field F] [Finite F] {p e : ℕ} [Fact p.Prime] [CharP F p]
     (hF : Nat.card F = (p ^ e) ^ 2) (hnq : (3, p ^ e) ≠ (3, 2))
     {x : SU (unitaryInvolution F p e) 3}
     (hx : x ∈ Subgroup.center (SU (unitaryInvolution F p e) 3)) : x ^ 3 = 1 := by
   set φ := equivStatedSU hF 3 with hφ
   have hxc : φ x ∈ Subgroup.center (StatedSU 3 (p ^ e) F) := by
-    rw [← map_center_mulEquiv φ]
+    rw [← ComponentClassification.OuterAutomorphisms.center_map_equiv φ]
     exact ⟨x, hx, rfl⟩
   rw [(isQuasisimple_statedSU_of_card hF (by norm_num) hnq).2] at hxc
   obtain ⟨c, hc⟩ : ∃ c : Fˣ, Matrix.GeneralLinearGroup.scalar (Fin 3) c =

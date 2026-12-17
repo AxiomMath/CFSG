@@ -18,7 +18,7 @@ theorem isElemAbelian_conjSubgroup627 {G : Type} [Group G] {V : Subgroup G}
     obtain ⟨_, ⟨y, hy, rfl⟩⟩ := b
     apply Subtype.ext
     simp only [Subgroup.coe_mul]
-    rw [← map_mul, ← map_mul, B2F.isElemAbelian_comm hV hx hy]
+    rw [← map_mul, ← map_mul, LocalAnalysis.RankThreeTheoremC.parity_comm hV hx hy]
   · rintro _ ⟨x, hx, rfl⟩
     rw [← map_pow, hV.2 x hx, map_one]
 
@@ -48,7 +48,7 @@ theorem isElemAbelian2_offender627 (hAab : IsElemAbelian 2 A) :
     rw [← map_mul, ← map_mul]
     congr 1
     apply Subtype.ext
-    exact B2F.isElemAbelian_comm hAab ha hb
+    exact LocalAnalysis.RankThreeTheoremC.parity_comm hAab ha hb
   · rintro _ ⟨a, ha, rfl⟩
     rw [← map_pow]
     have : a ^ 2 = 1 := Subtype.ext (by simpa using hAab.2 _ ha)

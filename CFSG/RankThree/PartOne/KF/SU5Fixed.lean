@@ -48,6 +48,7 @@ public import Mathlib.Tactic.NormNum.RealSqrt
 public import Mathlib.Tactic.ReduceModChar
 public import Mathlib.Topology.Sheaves.Init
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Mathlib.LinearAlgebra.Matrix.IsDiag
 
 public section
 
@@ -58,11 +59,6 @@ open Matrix
 section FixedVectors
 
 variable {n : ℕ} {K : Type} [Field K]
-
-theorem mulVec_apply_of_isDiag {M : Matrix (Fin n) (Fin n) K} (hM : M.IsDiag) (v : Fin n → K)
-    (k : Fin n) : (M *ᵥ v) k = M k k * v k := by
-  rw [← hM.diagonal_diag, Matrix.mulVec_diagonal]
-  simp [Matrix.diag]
 
 theorem single_mem_of_invariant (Ã : Subgroup (GL (Fin n) K))
     (hdiag : ∀ a ∈ Ã, ((a : GL (Fin n) K) : Matrix (Fin n) (Fin n) K).IsDiag)
@@ -89,14 +85,14 @@ theorem single_mem_of_invariant (Ã : Subgroup (GL (Fin n) K))
       refine ⟨c⁻¹ • (((a : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ w₁ -
         (((a : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) i i) • w₁),
         W.smul_mem _ (W.sub_mem (hW a ha w₁ hw₁) (W.smul_mem _ hw₁)), ?_, ?_⟩
-      · simp only [Pi.smul_apply, Pi.sub_apply, mulVec_apply_of_isDiag (hdiag a ha), smul_eq_mul,
+      · simp only [Pi.smul_apply, Pi.sub_apply, uni_diag_mulVec (hdiag a ha), smul_eq_mul,
           hw₁j]
         rw [hc]
         field_simp
       · intro k hk
         rcases Finset.mem_insert.mp hk with rfl | hk
-        · simp [mulVec_apply_of_isDiag (hdiag a ha)]
-        · simp [mulVec_apply_of_isDiag (hdiag a ha), hw₁S k hk]
+        · simp [uni_diag_mulVec (hdiag a ha)]
+        · simp [uni_diag_mulVec (hdiag a ha), hw₁S k hk]
   obtain ⟨w, hw, hwj, hwk⟩ := key (Finset.univ.erase j) (by simp) v hv
   have : w = Pi.single j (v j) := by
     funext k

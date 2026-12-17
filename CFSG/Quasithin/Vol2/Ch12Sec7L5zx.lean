@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch12Sec7L5zl
 public import CFSG.Walter.Cited.HuppertBasic
 import all CFSG.Quasithin.Vol2.Ch12Sec7ModData
 import all CFSG.Quasithin.Vol2.Ch12Sec7ModData2
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -207,13 +208,13 @@ theorem comm_y_mem_V
   have hT2 : IsPGroup 2 T := hy.sylow.1
   have hVT : V ≤ T := S127.L713.V_le_T h1222 h
   have hV2 : IsPGroup 2 V := hT2.to_le hVT
-  have hLV : L ≤ Subgroup.normalizer (V : Set G) := S127.Mod.L_le_normalizer h
+  have hLV : L ≤ Subgroup.normalizer (V : Set G) := L5.le_normalizer_V h
   have hUT := s.U_le_T h1222
   set Q := pCoreOf 2 (L ⊔ T) with hQdef
   have hQ2 : IsPGroup 2 ↥Q := CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _
   have hsylLT : QuasithinUnique.IsSylowTwoOf T (L ⊔ T) :=
-    S127.L713.isSylowTwoOf_of_le hy.sylow le_sup_right
-  have hQT : Q ≤ T := pCoreOf_two_le_of_isSylowTwoOf hsylLT
+    isSylowTwoOf_of_isSylowTwo hy.sylow le_sup_right
+  have hQT : Q ≤ T := F53Push.pCoreOf_le_of_sylow hsylLT
   have hVQ : V ≤ Q := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
     (hVT.trans le_sup_right) (sup_le hLV hTV) hV2
   have hQC : Q ≤ Subgroup.centralizer (V : Set G) := S127.Mod.Q_le_centralizer h1222 h
@@ -407,7 +408,7 @@ theorem comm_y_mem_V
   rw [hσ, NoTransv.quotConj_mk, QuotientGroup.mk'_apply, QuotientGroup.mk'_apply,
     QuotientGroup.eq, Subgroup.mem_subgroupOf] at h1
   have hyq : (y * q * y⁻¹)⁻¹ * q ∈ V := by
-    have e := NoTransv.normalizerMonoidHom_coe Q ⟨y, hKQ yK.2⟩ ⟨q, hq⟩
+    have e := nmh_coe Q ⟨y, hKQ yK.2⟩ ⟨q, hq⟩
     simp only [Subgroup.coe_inv, Subgroup.coe_mul] at h1
     rw [e] at h1
     exact h1

@@ -20,16 +20,6 @@ section Central
 
 variable {G : Type} [Group G]
 
-private theorem elem_sq_eq_one {A : Subgroup G} (hAel : CFSG.IsElementaryAbelian 2 ↥A) {g : G}
-    (hg : g ∈ A) : g * g = 1 := by
-  have := CFSG.elemPow_eq_one_of_isElementaryAbelian (p := 2) (A := A) g hg
-  rwa [pow_two] at this
-
-private theorem elem_mul_comm {A : Subgroup G} (hAel : CFSG.IsElementaryAbelian 2 ↥A) {g h : G}
-    (hg : g ∈ A) (hh : h ∈ A) : g * h = h * g := by
-  have := hAel.toIsMulCommutative.is_comm.comm ⟨g, hg⟩ ⟨h, hh⟩
-  exact congrArg Subtype.val this
-
 private theorem central_gen {A : Subgroup G} {z a : G} (hz2 : z * z ≠ 1) (ha : a ∈ A)
     (hinv : a * z * a⁻¹ = z⁻¹)
     (hAz : ∀ b ∈ A, b * z * b⁻¹ = z ∨ b * z * b⁻¹ = z⁻¹) :
@@ -280,7 +270,7 @@ theorem false_of_inverts_central_three [Finite G] (hρ : Function.Injective ρ)
   obtain ⟨s, hsS, hs0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hS₀ne
   have hfin1 : Module.finrank (ZMod 2) S₀ = 1 := by
     have hle : Module.finrank (ZMod 2) S₀ ≤ 1 := by
-      have h := CFSG.RankThree.FFModules.card_eq_two_pow_finrank S₀
+      have h := Quasithin.H13.L14323.card_submodule S₀
       by_contra hcon
       push Not at hcon
       have : 2 ^ 2 ≤ 2 ^ Module.finrank (ZMod 2) S₀ := Nat.pow_le_pow_right (by norm_num) hcon

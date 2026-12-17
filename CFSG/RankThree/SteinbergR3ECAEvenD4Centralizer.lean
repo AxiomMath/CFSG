@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogOmegaThreeFamily
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogQuadraticRankTwoCounts
+import CFSG.Mathlib.LinearAlgebra.QuadraticForm.Basic
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -49,15 +51,11 @@ section Isometry
 variable {K V V' : Type*} [Field K] [AddCommGroup V] [Module K V] [AddCommGroup V']
   [Module K V'] {Q : QuadraticForm K V} {Q' : QuadraticForm K V'}
 
-theorem polar_map_isometry (r : V ≃ₗ[K] V') (hr : ∀ x, Q' (r x) = Q x) (x y : V) :
-    polar Q' (r x) (r y) = polar Q x y := by
-  rw [polar, polar, ← map_add, hr, hr, hr]
-
 theorem orthElementaryMap_map_isometry (r : V ≃ₗ[K] V') (hr : ∀ x, Q' (r x) = Q x)
     (a b x : V) :
     orthElementaryMap Q' (r a) (r b) (r x) = r (orthElementaryMap Q a b x) := by
-  rw [orthElementaryMap_apply, orthElementaryMap_apply, polar_map_isometry r hr,
-    polar_map_isometry r hr, hr]
+  rw [orthElementaryMap_apply, orthElementaryMap_apply, polar_iso r hr,
+    polar_iso r hr, hr]
   simp only [map_add, map_sub, map_smul]
 
 variable [CharP K 2]
@@ -70,7 +68,7 @@ theorem reflect_apply_of_charTwo {u : V} (hu : Q u = 1) (x : V) :
 theorem reflect_commute_rankTwo {u v : V} (hu : Q u = 1) (hB : polar Q u v = 0)
     {g : V ≃ₗ[K] V} (hg : ∀ x, g x = x + polar Q x u • u + polar Q x v • v) :
     reflect Q u * g = g * reflect Q u := by
-  have huu : polar Q u u = 0 := polar_self_charTwo Q u
+  have huu : polar Q u u = 0 := polar_self_char_two Q u
   have hvu : polar Q v u = 0 := by rw [polar_comm, hB]
   refine LinearEquiv.ext fun x => ?_
   simp only [mul_apply_eq_comp, reflect_apply_of_charTwo hu, hg, polar_add_left,
@@ -185,7 +183,7 @@ theorem conj_projection_reindex (A : StatedOmega (StatedQuadPlus 4 K)) :
         (statedDerivedReindexEquiv (plusIndexEquiv 4) (quadPlus 4 K) (coe_quadPlus 4 K) A)) =
       MulAut.congr (plusCoordinateEquiv 4 K)
         (MulAut.conj (QuotientGroup.mk' _ A : StatedProj (StatedOmega (StatedQuadPlus 4 K)))) := by
-  rw [automorphismTransport_conj]
+  rw [congr_mulAutConj]
   exact congrArg MulAut.conj (statedProjectiveReindexEquiv_mk (plusIndexEquiv 4) (quadPlus 4 K)
     (coe_quadPlus 4 K) A).symm
 
@@ -285,7 +283,7 @@ theorem even_D4_rank_two_involution_full_centralizer_preserves_point_family (G :
   obtain ⟨u₀, rfl⟩ := (reindexVectorEquiv (K := K) (plusIndexEquiv 4)).surjective u
   obtain ⟨v₀, rfl⟩ := (reindexVectorEquiv (K := K) (plusIndexEquiv 4)).surjective v
   rw [hr] at hu hv
-  rw [polar_map_isometry (reindexVectorEquiv (K := K) (plusIndexEquiv 4)) hr] at hB
+  rw [polar_iso (reindexVectorEquiv (K := K) (plusIndexEquiv 4)) hr] at hB
   have huv₀ : LinearIndependent K ![u₀, v₀] := by
     refine LinearIndependent.of_comp (reindexVectorEquiv (K := K) (plusIndexEquiv 4)).toLinearMap
       ?_
@@ -319,14 +317,14 @@ theorem even_D4_rank_two_involution_full_centralizer_preserves_point_family (G :
     ?_, ?_, ?_, ?_, himage, fun α hα => ?_, ?_, ?_, ?_⟩
   · refine LinearMap.ext fun y => ?_
     obtain ⟨x, rfl⟩ := (reindexVectorEquiv (K := K) (plusIndexEquiv 4)).surjective y
-    rw [LinearEquiv.coe_coe, hvec, ← map_add,
+    rw [LinearEquiv.coe_toLinearMap, hvec, ← map_add,
       orthElementaryMap_map_isometry (reindexVectorEquiv (K := K) (plusIndexEquiv 4)) hr]
     exact congrArg (reindexVectorEquiv (K := K) (plusIndexEquiv 4)) (LinearMap.congr_fun hcoe x)
   · intro y
     obtain ⟨x, rfl⟩ := (reindexVectorEquiv (K := K) (plusIndexEquiv 4)).surjective y
     rw [hvec, hg₀, map_add, map_add, map_smul, map_smul,
-      polar_map_isometry (reindexVectorEquiv (K := K) (plusIndexEquiv 4)) hr,
-      polar_map_isometry (reindexVectorEquiv (K := K) (plusIndexEquiv 4)) hr]
+      polar_iso (reindexVectorEquiv (K := K) (plusIndexEquiv 4)) hr,
+      polar_iso (reindexVectorEquiv (K := K) (plusIndexEquiv 4)) hr]
   · intro h1
     apply hA1
     apply (statedDerivedReindexEquiv (plusIndexEquiv 4) (quadPlus 4 K) (coe_quadPlus 4 K)).injective

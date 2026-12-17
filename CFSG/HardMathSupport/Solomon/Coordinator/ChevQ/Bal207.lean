@@ -48,14 +48,6 @@ abbrev FamOrth (p : ℕ) (d : TauCeti.LieTypeIndex) : Prop := Bal207Index p d �
 abbrev FamExc (p : ℕ) (d : TauCeti.LieTypeIndex) : Prop :=
   Bal207Index p d ∧ ¬ IsSpIdx d ∧ ¬ IsUniIdx d ∧ ¬ IsOrthIdx d
 
-theorem not_mem_centralizer_of_inf_eq_bot {X : Type} [Group X] {K A : Subgroup X}
-    (hdisj : A ⊓ Subgroup.centralizer (K : Set X) = ⊥) {a : X} (ha : a ∈ A) (ha1 : a ≠ 1) :
-    a ∉ Subgroup.centralizer (K : Set X) := by
-  intro h
-  have h' : a ∈ A ⊓ Subgroup.centralizer (K : Set X) := ⟨ha, h⟩
-  rw [hdisj, Subgroup.mem_bot] at h'
-  exact ha1 h'
-
 theorem card_centralizer_singleton_lt {X : Type} [Group X] [Finite X] {K : Subgroup X} {a : X}
     (ha : a ∉ Subgroup.centralizer (K : Set X)) :
     Nat.card ↥(Subgroup.centralizer ({a} : Set X)) < Nat.card X := by

@@ -5,6 +5,9 @@ public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.Quasithin.Background.InternalSecISec
 public import CFSG.Quasithin.EmptyFaithful.S1422Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -13,11 +16,6 @@ namespace CFSG.Quasithin.H13.Ch4.NSB
 open CFSG.Open CFSG.QuasithinUnique CFSG.LieType.BorelTits CFSG.Quasithin CFSG.Quasithin.H13
 open CFSG.Blueprint CFSG.Quasithin.A4 CFSG.Quasithin.H13.Ch4 CFSG.Quasithin.CosetGraph
 open scoped commutatorElement Pointwise
-
-private theorem mem_normalizer_inf_nsb2kr {G : Type} [Group G] {A B : Subgroup G} {g : G}
-    (hA : g ∈ Subgroup.normalizer (A : Set G)) (hB : g ∈ Subgroup.normalizer (B : Set G)) :
-    g ∈ Subgroup.normalizer ((A ⊓ B : Subgroup G) : Set G) :=
-  Subgroup.inf_normalizer_le_normalizer_inf ⟨hA, hB⟩
 
 private theorem exists_two_odd_split_nsb2kr {G : Type} [Group G] [Finite G] (S : Subgroup G)
     {x : G} (hx : x ∈ S) :
@@ -40,20 +38,6 @@ private theorem exists_two_odd_split_nsb2kr {G : Type} [Group G] [Finite G] (S :
     S.zpow_mem hx _, ⟨a, hy⟩, Odd.of_dvd_nat he (orderOf_dvd_of_pow_eq_one hz)⟩
   rw [← zpow_add, add_comm, huv, zpow_one]
 
-private theorem isPGroup_zpowers_nsb2kr {G : Type} [Group G] {y : G} {a : ℕ}
-    (ha : y ^ 2 ^ a = 1) : IsPGroup 2 (Subgroup.zpowers y) := by
-  refine IsPGroup.of_card_dvd_pow (n := a) ?_
-  rw [Nat.card_zpowers]
-  exact orderOf_dvd_of_pow_eq_one ha
-
-private theorem mem_of_pow_two_pow_nsb2kr {G : Type} [Group G] {K : Subgroup G} {w : G} {e : ℕ}
-    (hw : w ^ 2 ^ e ∈ K) (hodd : Odd (orderOf w)) : w ∈ K := by
-  have hcop : Nat.Coprime (2 ^ e) (orderOf w) :=
-    Nat.Coprime.pow_left e (Nat.coprime_two_left.mpr hodd)
-  obtain ⟨j, hj⟩ := exists_pow_eq_self_of_coprime hcop
-  have h := K.pow_mem hw j
-  rwa [hj] at h
-
 theorem kRInfGammaZero_of (h31 : Lemma31) (h32 : Lemma32) (hOdd : OddKGamma) :
     KRInfGammaZero := by
   intro G _ _ T M L Mm I H K m k hch hIV
@@ -70,7 +54,7 @@ theorem kRInfGammaZero_of (h31 : Lemma31) (h32 : Lemma32) (hOdd : OddKGamma) :
   have hLHL : perfectCore (L ⊓ H) ≤ L := (perfectCore_le _).trans inf_le_left
   have hLO : pCoreOf 2 L ⊓ perfectCore (L ⊓ H) ≤ pCoreOf 2 (perfectCore (L ⊓ H)) :=
     le_pCoreOf_of_le_normalizer 2 inf_le_right
-      (fun g hg => mem_normalizer_inf_nsb2kr
+      (fun g hg => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf
         (normalizer_le_normalizer_pCoreOf 2 L (Subgroup.le_normalizer (hLHL hg)))
         (Subgroup.le_normalizer hg))
       ((pCoreOf_isPGroup 2 L).to_le inf_le_left)
@@ -102,7 +86,7 @@ theorem kRInfGammaZero_of (h31 : Lemma31) (h32 : Lemma32) (hOdd : OddKGamma) :
     obtain ⟨y, z, rfl, hy, hz, ⟨a, ha⟩, hodd⟩ :=
       exists_two_odd_split_nsb2kr ((K ⊔ pCoreOf 2 I) ⊓ gammaZero T M L I) hx
     have hyR : y ∈ pCoreOf 2 I := by
-      have hX2 : IsPGroup 2 (Subgroup.zpowers y) := isPGroup_zpowers_nsb2kr ha
+      have hX2 : IsPGroup 2 (Subgroup.zpowers y) := ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow ha
       have hzN : Subgroup.zpowers y ≤ Subgroup.normalizer (pCoreOf 2 I : Set G) :=
         Subgroup.zpowers_le.mpr hy.2.1.2
       have hPG : IsPGroup 2 ↥(pCoreOf 2 I ⊔ Subgroup.zpowers y) :=
@@ -116,7 +100,7 @@ theorem kRInfGammaZero_of (h31 : Lemma31) (h32 : Lemma32) (hOdd : OddKGamma) :
     have hzK : z ∈ K := by
       obtain ⟨e, he⟩ :=
         CFSG.Quasithin.InternalSec.two_of_sup (pCoreOf_isPGroup 2 I) hRK z hz.1
-      exact mem_of_pow_two_pow_nsb2kr he hodd
+      exact mem_of_pow_mem_of_odd he hodd
     have hz1 : z = 1 := hOdd G T M L Mm I H K m k hch hIV z ⟨hzK, hz.2⟩ hodd
     rw [hz1, mul_one]
     exact hyR

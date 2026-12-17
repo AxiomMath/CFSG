@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.WeakCT.Blocks
 public import CFSG.ClassicalInvolution.SL2Facts
 public import CFSG.ClassicalInvolution.Models.LinearPairs.Frame
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -12,10 +14,6 @@ open Matrix CFSG.ClassicalInvolution.WeakCT
 open CFSG.ClassicalInvolution.Phan (blockMat blockSel blockMat_apply blockMat_mul blockMat_one
   det_blockMat blockIdx blockSel_transpose_mul_self)
 open scoped MatrixGroups
-
-theorem two_ne_zero_of_odd_natCard {K : Type} [Field K] [Finite K] (hodd : Odd (Nat.card K)) :
-    (2 : K) ≠ 0 :=
-  CFSG.Semidihedral.OddFieldSL2.two_ne_zero_of_odd_card K hodd
 
 section LongRootGroup
 
@@ -211,14 +209,6 @@ theorem mem_map_conj_iff {H : Subgroup SL(n, K)} {g x : SL(n, K)} :
   rw [Subgroup.mem_map_equiv]
   simp
 
-theorem coe_mul_coe_inv (g : SL(n, K)) :
-    (g : Matrix (Fin n) (Fin n) K) * ((g⁻¹ : SL(n, K)) : Matrix (Fin n) (Fin n) K) = 1 := by
-  rw [← Matrix.SpecialLinearGroup.coe_mul, mul_inv_cancel, Matrix.SpecialLinearGroup.coe_one]
-
-theorem coe_inv_mul_coe (g : SL(n, K)) :
-    ((g⁻¹ : SL(n, K)) : Matrix (Fin n) (Fin n) K) * (g : Matrix (Fin n) (Fin n) K) = 1 := by
-  rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one]
-
 theorem conj_mul_conj {A B Pm Qm : Matrix (Fin n) (Fin n) K} (hQP : Qm * Pm = 1) :
     (Pm * A * Qm) * (Pm * B * Qm) = Pm * (A * B) * Qm := by
   calc (Pm * A * Qm) * (Pm * B * Qm) = Pm * A * (Qm * Pm) * B * Qm := by
@@ -244,7 +234,7 @@ theorem conj_mem_longRootGroup_conj {i : Matrix (Fin n) (Fin n) K} (g : SL(n, K)
     g * x * g⁻¹ ∈ longRootGroup ((g : Matrix (Fin n) (Fin n) K) * i *
       ((g⁻¹ : SL(n, K)) : Matrix (Fin n) (Fin n) K)) := by
   obtain ⟨h1, h3⟩ := hx
-  have := mem_longRootGroup_conj_aux (coe_mul_coe_inv g) (coe_inv_mul_coe g) h1 h3
+  have := mem_longRootGroup_conj_aux (sl_coe_mul_inv g) (sl_coe_inv_mul g) h1 h3
   exact mem_longRootGroup.mpr (by simpa only [Matrix.SpecialLinearGroup.coe_mul] using this)
 
 theorem longRootGroup_conj (i : Matrix (Fin n) (Fin n) K) (g : SL(n, K)) :
@@ -262,7 +252,7 @@ theorem longRootGroup_conj (i : Matrix (Fin n) (Fin n) K) (g : SL(n, K)) :
       calc _ = (((g⁻¹ : SL(n, K)) : Matrix (Fin n) (Fin n) K) * (g : Matrix (Fin n) (Fin n) K)) *
             i * (((g⁻¹ : SL(n, K)) : Matrix (Fin n) (Fin n) K) *
               (g : Matrix (Fin n) (Fin n) K)) := by simp only [Matrix.mul_assoc]
-        _ = i := by rw [coe_inv_mul_coe, Matrix.one_mul, Matrix.mul_one]
+        _ = i := by rw [sl_coe_inv_mul, Matrix.one_mul, Matrix.mul_one]
     rw [e, inv_inv] at h
     exact h
   · intro hy
@@ -275,7 +265,7 @@ theorem longRootGroup_eq_map_conj_of_mul_eq {i D : Matrix (Fin n) (Fin n) K} (P 
     longRootGroup i = (longRootGroup D).map (MulAut.conj P).toMonoidHom := by
   have e : i = (P : Matrix (Fin n) (Fin n) K) * D *
       ((P⁻¹ : SL(n, K)) : Matrix (Fin n) (Fin n) K) := by
-    rw [← h, Matrix.mul_assoc, coe_mul_coe_inv, Matrix.mul_one]
+    rw [← h, Matrix.mul_assoc, sl_coe_mul_inv, Matrix.mul_one]
   rw [e]
   exact longRootGroup_conj D P
 
@@ -285,7 +275,7 @@ theorem conj_mem_longRootGroup_of_commute {i : Matrix (Fin n) (Fin n) K} {c x : 
   have h := conj_mem_longRootGroup_conj c hx
   have e : (c : Matrix (Fin n) (Fin n) K) * i *
       ((c⁻¹ : SL(n, K)) : Matrix (Fin n) (Fin n) K) = i := by
-    rw [hc, Matrix.mul_assoc, coe_mul_coe_inv, Matrix.mul_one]
+    rw [hc, Matrix.mul_assoc, sl_coe_mul_inv, Matrix.mul_one]
   rwa [e] at h
 
 end Conjugation
@@ -392,3 +382,35 @@ theorem mem_fixSpace {i : SL(n, K)} {v : Fin n → K} :
 end Spaces
 
 end CFSG.ClassicalInvolution.Models
+
+end
+
+namespace CFSG.CGT.PushingUpLit.SolKNA.LTSU
+open Matrix
+open CFSG.ClassicalInvolution
+open CFSG.ClassicalInvolution.Models
+variable {K : Type} [Field K]
+
+public theorem negBlock_zero_eq (n : ℕ) :
+    negBlock K n 0 =
+      Matrix.diagonal (fun a : Fin n => if a.val < 2 then (-1 : K) else 1) := by
+  rw [negBlock_eq_diagonal]
+  congr 1
+  funext a
+  simp
+
+end CFSG.CGT.PushingUpLit.SolKNA.LTSU
+
+namespace CFSG.ClassicalInvolution.ModelFacts.Orth15.OuterL4
+open Matrix
+open CFSG.ClassicalInvolution.Models
+open scoped MatrixGroups
+variable {F : Type} [Field F]
+
+public theorem negBlock_four_two :
+    negBlock F 4 2 = !![1, 0, 0, 0; 0, 1, 0, 0; 0, 0, -1, 0; 0, 0, 0, -1] := by
+  rw [negBlock_eq_diagonal]
+  ext i j
+  fin_cases i <;> fin_cases j <;> simp
+
+end CFSG.ClassicalInvolution.ModelFacts.Orth15.OuterL4

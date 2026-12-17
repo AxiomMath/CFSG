@@ -73,3 +73,30 @@ abbrev D (c : Ctx12 Z M) : Subgroup X := M ⊓ conjugate M c.t
 end Ctx12
 
 end CFSG.GH74.Uniqueness
+
+end
+
+namespace CFSG.GH74.Uniqueness.Cor166
+open Subgroup
+variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X} {F : Subgroup X} {n : ℕ} {i : ℕ} {e : ℕ}
+
+public theorem benderSub_odd_card_center (hB : BenderSub Z M F n i e) : Odd (Nat.card (center ↥F)) := by
+  have h := odd_card_pPrimeCoreIn F
+  rw [hB.core, Subgroup.card_map_of_injective F.subtype_injective] at h
+  exact h
+
+end CFSG.GH74.Uniqueness.Cor166
+
+namespace CFSG.GH74.Uniqueness.Sec164
+open Subgroup
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X] {Z : Set X} {M : Subgroup X}
+
+public theorem kGrp_le_D (hZ : IsInvariantInvolutionSet Z) {t : X} (ht : t ∈ Z) :
+    kGrp M t ≤ M ⊓ conjugate M t := by
+  have ht2 : t * t = 1 := hZ.mul_self_eq_one ht
+  have hTO : zpowers t ≤ normalizer (pPrimeCoreIn (M ⊓ conjugate M t) : Set X) :=
+    zpowers_le.mpr (mem_normalizer_pPrimeCoreIn (mem_normalizer_inf_conjugate ht2))
+  exact (Subgroup.le_normalizer_iff_commutator_le_right.mp hTO).trans (pPrimeCoreIn_le _)
+
+end CFSG.GH74.Uniqueness.Sec164

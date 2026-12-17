@@ -31,7 +31,7 @@ variable (m) in
 
 theorem plusAnisoPerpIdx_injective : Function.Injective (plusAnisoPerpIdx m) := by
   have ht : ∀ x : Fin 2, x = 0 ∨ x = 1 := by decide
-  have h1 := fin_succ_succ_ne_one (m := m)
+  have h1 := Fin.succ_succ_ne_one (n := m)
   intro s s' h
   rcases s with i | i | t <;> rcases s' with i' | i' | t'
   · simp only [plusAnisoPerpIdx, Sum.inl.injEq, Fin.succ_inj] at h

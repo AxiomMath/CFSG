@@ -74,7 +74,7 @@ theorem single_mem_W0_iff (b : Fin e7Data.d) :
     have h4 := congrArg (fun f : V K => f (shift γ b)) ht
     have h5 : shift γ b = a7 := by
       by_contra hne
-      simp only [Finsupp.smul_apply, Finsupp.single_apply, ite_eq_right (Ne.symm hne), ite_true,
+      simp only [smul_apply, Finsupp.single_apply, ite_eq_right hne, ite_true,
         smul_eq_mul, mul_zero] at h4
       exact zero_ne_one h4
     have := wt_shift hγ h2
@@ -148,8 +148,8 @@ theorem conj_UA7_of_line {g₀ : Gp K} {c : K} (_hc : c ≠ 0) (h : endoE g₀ (
     have hL : (Finsupp.single (σ a7) (1 : K) : V K) (σ a7) = 1 := Finsupp.single_eq_same
     rw [h2] at hL
     have hR : (((κ⁻¹ * c) * c') • (w0 : V K)) (σ a7) = 0 := by
-      rw [Finsupp.smul_apply, show (w0 : V K) = Finsupp.single a7 1 from rfl, Finsupp.single_apply,
-        ite_eq_right (Ne.symm hne), smul_zero]
+      rw [smul_apply, show (w0 : V K) = Finsupp.single a7 1 from rfl, Finsupp.single_apply,
+        ite_eq_right hne, smul_zero]
     rw [hR] at hL
     exact zero_ne_one hL
   intro x hx

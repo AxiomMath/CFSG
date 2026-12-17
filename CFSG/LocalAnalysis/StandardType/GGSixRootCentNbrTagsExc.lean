@@ -161,7 +161,7 @@ theorem derivedAtQ_twE6 {f : ℕ} (hf : 1 ≤ f) {G : Type} [Group G] [Finite G]
     rw [AutSt.ker_eq_center hker hC]
     refine le_antisymm (RootDetectTwE6.ker_le_center f π hπvalT) fun z hz => ?_
     rw [MonoidHom.mem_ker]
-    have hzc := RootCentExc.map_mem_center_of_surjective hπ hz
+    have hzc := map_mem_center_of_surjective hπ hz
     rw [hZ, Subgroup.mem_bot] at hzc
     exact hzc
   obtain ⟨x, c, hcθ, hc⟩ := hzx

@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneJhatComm
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneCoordsDefs
 public import CFSG.LocalAnalysis.ComponentInitial.ChevSp6EpsOneVCoordsExt
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public noncomputable section
 
@@ -24,10 +26,6 @@ def vcW (z : G) (ν : G → 𝕊) (y : Fin 3 → G) (x : G) : Fin 3 → ZMod 2 :
 def vcGam (z : G) (ν : G → 𝕊) (y : Fin 3 → G) (lev : GL (Fin 3) (ZMod 2) →* G)
     (g : GL (Fin 3) (ZMod 2)) : M₃ :=
   Matrix.of fun i j => vcW z ν y (lev g * y j * (lev g)⁻¹) i
-
-theorem zmod2_cases (a : ZMod 2) : a = 0 ∨ a = 1 := by
-  revert a
-  decide
 
 namespace JBase
 
@@ -220,11 +218,6 @@ theorem vc_gam_mul (h : JBase τ lev z ν A D C E Dh) {y : Fin 3 → G}
   rw [e, hj]
   simp [Matrix.mul_apply, Matrix.mulVec, dotProduct, Fin.sum_univ_three]
 
-theorem vc_diag_section (w : Fin 3 → ZMod 2) :
-    symThreeDiag ((symThreeDiagSection w : 𝕊) : M₃) = w := by
-  funext k
-  simp [symThreeDiag, symThreeDiagSection]
-
 theorem vc_exists (h : JBase τ lev z ν A D C E Dh) :
     ∃ cV, EpsOneVCoords (Dh ⊓ centralizer (E : Set G)) E C z lev
       (fun c => symThreeDiag (ν c : M₃)) cV := by
@@ -253,7 +246,7 @@ theorem vc_exists (h : JBase τ lev z ν A D C E Dh) :
     obtain ⟨c, hc, hcv⟩ := h.ν_surj (symThreeDiagSection (p₁ + (vcW z ν y x + m *ᵥ p₂)))
     refine ⟨c * x, mul_mem (h.C_le_J hc) hx, ?_⟩
     rw [h.vc_W_mul hy (h.C_le_J hc) hx, h.wvec_mul (h.C_le_Dh hc) (mem_Dh_of_J hx), hC0 hc,
-      zero_add, hxp, h.vc_W_C y hc, hcv, vc_diag_section, add_assoc, add_assoc, vec_add_self,
+      zero_add, hxp, h.vc_W_C y hc, hcv, symThreeDiag_diagSection, add_assoc, add_assoc, add_self_v,
       add_zero]
   · intro c hc
     simp only [hC0 hc, mulVec_zero, add_zero, h.vc_W_C y hc]
@@ -283,7 +276,7 @@ theorem vc_exists (h : JBase τ lev z ν A D C E Dh) :
     simp only
     rw [h.vc_formula hy g hx, h.wvec_lev g (mem_Dh_of_J hx), hm g, add_mulVec, mulVec_mulVec,
       mulVec_add, mulVec_mulVec]
-    simp only [add_assoc, vec_add_self, add_zero]
+    simp only [add_assoc, add_self_v, add_zero]
 
 end JBase
 

@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.F6Examples
 public import CFSG.Quasithin.EmptyFaithful.S146A0
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -24,18 +25,6 @@ theorem nonempty_dihedral_three_equiv_perm : Nonempty (DihedralGroup 3 ≃* Equi
 section Quotient
 
 variable {G : Type} [Group G] [Finite G]
-
-omit [Finite G] in
-theorem exists_pow_mem_of_mem_sup_two {H₂ T₀ : Subgroup G} (hT₀ : IsPGroup 2 T₀)
-    (hT₀H₂ : T₀ ≤ Subgroup.normalizer (H₂ : Set G)) {x : G} (hx : x ∈ H₂ ⊔ T₀) :
-    ∃ k : ℕ, x ^ 2 ^ k ∈ H₂ := by
-  have hx' : x ∈ ((H₂ ⊔ T₀ : Subgroup G) : Set G) := hx
-  rw [Subgroup.coe_mul_of_right_le_normalizer_left H₂ T₀ hT₀H₂] at hx'
-  obtain ⟨y, hy, b, hb, rfl⟩ := Set.mem_mul.mp hx'
-  obtain ⟨j, hj⟩ := hT₀ ⟨b, hb⟩
-  have hj' : b ^ 2 ^ j = 1 := congrArg Subtype.val hj
-  obtain ⟨y', hy', hpow⟩ := A4.exists_pow_mul_eq hy (hT₀H₂ hb) (2 ^ j)
-  exact ⟨j, by rw [hpow, hj', mul_one]; exact hy'⟩
 
 theorem oTwoQuot_sup_equiv_perm {H₁ H₂ T₀ Q : Subgroup G}
     (hH₂H₁ : H₂ ≤ Subgroup.normalizer (H₁ : Set G))
@@ -117,7 +106,7 @@ theorem oTwoQuot_sup_equiv_perm {H₁ H₂ T₀ Q : Subgroup G}
       refine le_pCore 2 hN₁ ?_
       intro n
       have hn1 : (n : G) ∈ H₁ := Subgroup.mem_subgroupOf.mp n.2
-      obtain ⟨k, hk⟩ := exists_pow_mem_of_mem_sup_two hT₀ hT₀H₂ (x := ((n : ↥X) : G)) n.1.2
+      obtain ⟨k, hk⟩ := exists_two_pow_mem_of_mem_sup hT₀ hT₀H₂ (c := ((n : ↥X) : G)) n.1.2
       have hk1 : ((n : ↥X) : G) ^ 2 ^ k ∈ H₁ := H₁.pow_mem hn1 _
       have hkQ : ((n : ↥X) : G) ^ 2 ^ k ∈ Q := by rw [← hinf]; exact ⟨hk1, hk⟩
       obtain ⟨a, ha⟩ := hQ ⟨_, hkQ⟩

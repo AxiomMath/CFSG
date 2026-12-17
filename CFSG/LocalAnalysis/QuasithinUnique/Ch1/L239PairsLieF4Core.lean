@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.L239PairsLieBlock
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.A312ListF4
 public import CFSG.LieType.Ree.LargeReeInvolutionFusion
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.LieType.Ree.LocalBlockSylowAction
 
 public section
 
@@ -24,13 +26,6 @@ theorem rad_le_parabolic
     F4.reeFixedOrbitComplementUnipotent K a j ≤ F4.reeLocalParabolic K a j := by
   rw [← reeParabolic_singleton]
   exact (ree_structure (K := K) (a := a) j).1.trans (reePosWeylGroup_le_reeParabolic j)
-
-theorem parabolic_le_normalizer_rad
-    (j : Fin F4.fixedOrbitCount) :
-    F4.reeLocalParabolic K a j ≤
-      Subgroup.normalizer (F4.reeFixedOrbitComplementUnipotent K a j : Set (ModGL F4.tag K)) := by
-  rw [← reeParabolic_singleton, reeParabolic_singleton_eq_sup]
-  exact sup_le (reeFixedTorus_le_normalizer_complement j) (ree_structure (K := K) (a := a) j).2.1
 
 theorem isPGroup_rad
     (ha : 1 ≤ a) (hK : Nat.card K = 2 ^ (2 * a + 1))
@@ -58,7 +53,7 @@ theorem levi_hom
   obtain ⟨hVN, hNV, hsup, hMnorm⟩ := ree_structure (K := K) (a := a) j
   rw [hMeq] at hsup hMnorm
   have hV2 := isPGroup_rad ha hK j
-  have hMperf : ⁅M, M⁆ = M := perfect_of_isSimpleGroup_nonabelian hnab
+  have hMperf : ⁅M, M⁆ = M := commutator_eq_of_simple hnab
   have hVM : F4.reeFixedOrbitComplementUnipotent K a j ⊓ M = ⊥ :=
     inf_eq_bot_of_simple hMnorm hV2 hMperf
   obtain ⟨g, hg, hk⟩ := exists_levi_hom hVN hNV hVM hsup le_rfl hMperf (perfectCore_le M)
@@ -178,7 +173,7 @@ theorem parabolicFacts_zero_of
   obtain ⟨⟨h0eq, -, -⟩, -⟩ := large_Ree_opposite_simple_blocks_generate_rank_one_model ha hK
   obtain ⟨g, hg, hk⟩ := (levi_hom ha hK ⟨0, by decide⟩ (M := rankOneGroupOne K a) h0eq
     (isSimpleGroup_rankOneGroupOne ha hK).2).1
-  exact ⟨rad_le_parabolic _, parabolic_le_normalizer_rad _, isPGroup_rad ha hK _,
+  exact ⟨rad_le_parabolic _, LieType.SeitzGeneration.reeLocalParabolic_le_normalizer_complement _, isPGroup_rad ha hK _,
     selfCentralizing_zero ha hK, hC, nonabelian_zero hK,
     Or.inr ⟨hG, ↥(rankOneGroupOne K a), inferInstance, g, hsimple, hg, hk⟩⟩
 
@@ -198,7 +193,7 @@ theorem parabolicFacts_one_of
   obtain ⟨-, ⟨h1eq, -, -⟩⟩ := large_Ree_opposite_simple_blocks_generate_rank_one_model ha hK
   obtain ⟨g, hg, hk⟩ := (levi_hom ha hK ⟨1, by decide⟩ (M := rankOneGroupTwo K a) h1eq
     (isSimpleGroup_rankOneGroupTwo ha hK).2).1
-  exact ⟨rad_le_parabolic _, parabolic_le_normalizer_rad _, isPGroup_rad ha hK _,
+  exact ⟨rad_le_parabolic _, LieType.SeitzGeneration.reeLocalParabolic_le_normalizer_complement _, isPGroup_rad ha hK _,
     selfCentralizing_one ha hK, hC, nonabelian_one hK,
     Or.inr ⟨hG, ↥(rankOneGroupTwo K a), inferInstance, g, hsimple, hg, hk⟩⟩
 

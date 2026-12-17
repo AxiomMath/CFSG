@@ -2,7 +2,6 @@ module
 
 public import CFSG.HardMathSupport.Dickson.I271.SporGenAux.ON7Model
 public import CFSG.LocalAnalysis.RankThreeTheoremC.ONPair.Overgroups
-public import Certificates.Certificate753506
 public import CFSG.Certificates.CentralKernel
 public import CFSG.Certificates.CosetTableWalkC
 public import CFSG.Certificates.FusionF2
@@ -86,25 +85,14 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X1Engine
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7bPairs
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19Defs
 public import CFSG.Monster.AxisCount.HSIdentBaby
-public import CFSG.Monster.AxisCount.HSIdentRec0
-public import CFSG.Monster.AxisCount.HSIdentRec1
-public import CFSG.Monster.AxisCount.HSIdentRec2
-public import CFSG.Monster.AxisCount.HSIdentRec3
-public import CFSG.Monster.AxisCount.HSIdentRec4
-public import CFSG.Monster.AxisCount.HSIdentRec5
-public import CFSG.Monster.AxisCount.HSIdentRec6
-public import CFSG.Monster.AxisCount.HSIdentRec7
 public import CFSG.Monster.AxisCount.HSIdentSmall
 public import CFSG.Open.SplitBNPair
-public import CFSG.Permutation.UnitaryThreeRecognition.Model
 public import CFSG.Quasithin.Background.A3Structure314Defs
 public import CFSG.Quasithin.Background.A3Structure319
 public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
-public import CFSG.Quasithin.Background.D2
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -124,7 +112,6 @@ public import CFSG.Quasithin.EmptyFaithful.S152Y19
 public import CFSG.Quasithin.EmptyFaithful.S153E59A
 public import CFSG.Quasithin.EmptyFaithful.T1515Der
 public import CFSG.Quasithin.EmptyFaithful.T1531Final
-public import CFSG.Quasithin.H13.J4Order
 public import CFSG.Quasithin.Recognition.ModelBridges
 public import CFSG.Quasithin.Vol2.Ch10SecB4
 public import CFSG.Quasithin.Vol2.Ch10StatementsInputsAS
@@ -153,11 +140,7 @@ public import CFSG.RankThree.PartOne.S11d.OutUnitary
 public import CFSG.RankThree.PartOne.S9.Sylow.ExclusionBasic
 public import CFSG.RankThree.PartOne.SPOR.OuterSimple
 public import CFSG.RankThree.PartTwo.KFacts.KS14SzLie
-public import CFSG.Sporadic.Presentation.Co2Base
-public import CFSG.Sporadic.Presentation.Co2Cover
-public import CFSG.Sporadic.Presentation.Co2Fusion
 public import CFSG.Sporadic.Presentation.Co2FusionInputs
-public import CFSG.Sporadic.Presentation.McLExactData
 public import CFSG.Sporadic.Presentation.McLExactInputs
 public import CFSG.Sporadic.Schreier.J1QT
 public import CFSG.Sporadic.Schreier.TitsOther
@@ -167,17 +150,8 @@ public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Proposition82Orbit
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.SE.Section11Lemma115Torus
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PSL2NormalizedRootSylowCount
 public import Certificates.Certificate10027
-public import Certificates.Certificate10107
-public import Certificates.Certificate10108
-public import Certificates.Certificate10110
-public import Certificates.Certificate10111
 public import Certificates.Certificate16018
 public import Certificates.Certificate16041
-public import Certificates.Certificate2098
-public import Certificates.Certificate2103
-public import Certificates.Certificate2108
-public import Certificates.Certificate2109
-public import Certificates.Certificate2274
 public import Certificates.Certificate2323
 public import Certificates.Certificate6006
 public import Certificates.Certificate8137
@@ -185,12 +159,26 @@ public import Certificates.Certificate8138
 public import Certificates.Certificate8139
 public import Certificates.Certificate8140
 public import Certificates.Certificate8141
-public import Certificates.Certificate8145
 public import Certificates.Certificate8146
 public import Certificates.Certificate9124
 public import TauCeti.LinearAlgebra.Dimension.IsQuadraticExtension
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalGroup.LowRank
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import Certificates.Kernel.Sporadic.ONPv.Fix
+public import CFSG.LocalAnalysis.RankThreeTheoremC.ONPair.LineTwo
+public import CFSG.YGroups.Y443.Native.BrayWords
+public import Certificates.Certificate7014
+public import Certificates.Certificate9102
+public import Certificates.Certificate9103
+public import CFSG.Certificates.KernelBound
+public import CFSG.Sporadic.SmallOddCore.HSWordBoundInputs
+public meta import Certificates.Certificate2097
+public import Certificates.Kernel.SporSch.HN.Pt2108
+public meta import Certificates.Kernel.SporSch.HN.Pt2108
+import CFSG.Shared.Mathlib.Data.Fintype.Card
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic_2
 
 public section
 
@@ -233,26 +221,6 @@ theorem induction_closure_evalList {ws : Array (List ℤ)} {P : Pv → Prop} (h1
 
 end Gen
 
-theorem mem_normalizer_of_conj_mem {G : Type*} [Group G] {H : Subgroup G} [Finite H] {g : G}
-    (h : ∀ x ∈ H, g * x * g⁻¹ ∈ H) : g ∈ Subgroup.normalizer (H : Set G) := by
-  have hle : H.map (MulAut.conj g).toMonoidHom ≤ H := by
-    rintro _ ⟨x, hx, rfl⟩
-    exact h x hx
-  have heq : H.map (MulAut.conj g).toMonoidHom = H :=
-    Subgroup.eq_of_le_of_card_ge hle
-      (by rw [Subgroup.card_map_of_injective (MulAut.conj g).injective])
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨h x, fun hx => ?_⟩
-  rw [← heq] at hx
-  obtain ⟨y, hy, hyx⟩ := hx
-  have : y = x := by simpa [MulAut.conj_apply] using hyx
-  exact this ▸ hy
-
-theorem mulAut_comm_of_isCyclic {H : Type*} [Group H] [IsCyclic H] (σ τ : MulAut H) :
-    σ * τ = τ * σ :=
-  (IsCyclic.mulAutMulEquiv H).injective (by rw [map_mul, map_mul, mul_comm])
-
 theorem eq_bot_of_perfect_of_isPGroup_seven {G : Type*} [Group G] {R : Subgroup G} [Finite R]
     (hR : IsPGroup 7 R) (hperf : ⁅R, R⁆ = R) : R = ⊥ := by
   have : Fact (Nat.Prime 7) := ⟨Nat.prime_seven⟩
@@ -286,7 +254,7 @@ theorem normalizer_on7F0_le_zpowers :
     calc n * on7W 0 * n⁻¹ * f = n * (on7W 0 * (n⁻¹ * f * n)) * n⁻¹ := by group
       _ = n * ((n⁻¹ * f * n) * on7W 0) * n⁻¹ := by rw [hcomm]
       _ = f * (n * on7W 0 * n⁻¹) := by group
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun x hx => ?_
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
   have : n * on7W 0 ^ k * n⁻¹ = (n * on7W 0 * n⁻¹) ^ k := by
     rw [← MulAut.conj_apply, map_zpow, MulAut.conj_apply]
@@ -298,7 +266,7 @@ theorem normalizer_zpowers_le_on7F0 :
       Subgroup.normalizer ((on7F 0 : Subgroup Pv) : Set Pv) := by
   have hL := on7_sevenLine 0
   intro n hn
-  refine mem_normalizer_of_conj_mem fun f hf => ?_
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun f hf => ?_
   have hx' : n⁻¹ * on7W 0 * n ∈ Subgroup.zpowers (on7W 0) :=
     (Subgroup.mem_normalizer_iff''.1 hn _).1 (Subgroup.mem_zpowers _)
   obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.1 hx'
@@ -334,10 +302,6 @@ theorem normalizerMonoidHom_ker_on7W (r : Fin 3) :
       (Subgroup.centralizer ({on7W r} : Set Pv)).subgroupOf
         (Subgroup.normalizer ((Subgroup.zpowers (on7W r) : Subgroup Pv) : Set Pv)) := by
   rw [Subgroup.normalizerMonoidHom_ker, centralizer_zpowers_on7W]
-
-theorem normalizerMonoidHom_apply_coe {G : Type*} [Group G] {H : Subgroup G}
-    (g : Subgroup.normalizer (H : Set G)) (h : H) :
-    ((H.normalizerMonoidHom g h : H) : G) = g * h * (g : G)⁻¹ := rfl
 
 theorem card_mulAut_zpowers_on7W (r : Fin 3) :
     Nat.card (MulAut (Subgroup.zpowers (on7W r))) = 6 := by
@@ -396,17 +360,17 @@ theorem coe_on7W_zero : (on7W 0 : Equiv.Perm (Fin N)) = onSevenLine 0 := by
 
 theorem n1P_conj : n1P * on7W 0 * n1P⁻¹ = on7W 0 ^ 3 := by
   apply Subtype.ext
-  have h := Certificates.certificate753506.2.2.2.2.1 n1Word (by simp)
+  have h := CertificateChecks.KernelSpor.ONPv.fix_facts.2.2.2.2.1 n1Word (by simp)
   simpa [n1P, coe_on7W_zero] using h
 
 theorem n2P_conj : n2P * on7W 0 * n2P⁻¹ = on7W 0 ^ 3 := by
   apply Subtype.ext
-  have h := Certificates.certificate753506.2.2.2.2.1 n2Word (by simp)
+  have h := CertificateChecks.KernelSpor.ONPv.fix_facts.2.2.2.2.1 n2Word (by simp)
   simpa [n2P, coe_on7W_zero] using h
 
 theorem mem_normalizer_of_conj_eq_pow {n : Pv} (hn : n * on7W 0 * n⁻¹ = on7W 0 ^ 3) :
     n ∈ Subgroup.normalizer ((Subgroup.zpowers (on7W 0) : Subgroup Pv) : Set Pv) := by
-  refine mem_normalizer_of_conj_mem fun x hx => ?_
+  refine StandardType.GGL48TW.Cent.mem_normalizer_of_conj_mem fun x hx => ?_
   obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.1 hx
   rw [← MulAut.conj_apply, map_zpow, MulAut.conj_apply, hn]
   exact Subgroup.zpow_mem _ (Subgroup.pow_mem _ (Subgroup.mem_zpowers _) 3) k
@@ -443,7 +407,7 @@ theorem normalizerMonoidHom_n1 :
     have h := congrArg (fun b : φ.range => ((b : MulAut H) ⟨on7W 0, Subgroup.mem_zpowers _⟩ :
       Pv)) hk
     simp only [ha, SubgroupClass.coe_pow, MulAut.one_apply, OneMemClass.coe_one] at h
-    rw [← map_pow, normalizerMonoidHom_apply_coe] at h
+    rw [← map_pow, Semidihedral.Principal.coe_normalizerMonoidHom_apply] at h
     simp only [SubmonoidClass.coe_pow] at h
     rw [← conj_pow_on7W n1P_conj k]
     exact h
@@ -540,7 +504,7 @@ theorem centralizer_on7W_zero_le :
   rw [mem_centralizer_on7W_iff] at hc
   exact induction_closure_evalList (ws := onSevenCentWords[0]!) (P := (· ∈ M1 ⊓ G2))
     (one_mem _) (fun _ _ => mul_mem) (fun _ => inv_mem)
-    Certificates.certificate753506.2.1 c hc
+    CertificateChecks.KernelSpor.ONPv.fix_facts.2.1 c hc
 
 theorem centralizer_on7W_one_le_M1 :
     Subgroup.centralizer ({on7W 1} : Set Pv) ≤ M1 := by
@@ -548,7 +512,7 @@ theorem centralizer_on7W_one_le_M1 :
   rw [mem_centralizer_on7W_iff] at hc
   exact induction_closure_evalList (ws := onSevenCentWords[1]!) (P := (· ∈ M1))
     (one_mem _) (fun _ _ => mul_mem) (fun _ => inv_mem)
-    Certificates.certificate753506.2.2.1 c hc
+    CertificateChecks.KernelSpor.ONPv.fix_facts.2.2.1 c hc
 
 theorem centralizer_on7W_two_le_G2 :
     Subgroup.centralizer ({on7W 2} : Set Pv) ≤ G2 := by
@@ -556,14 +520,14 @@ theorem centralizer_on7W_two_le_G2 :
   rw [mem_centralizer_on7W_iff] at hc
   exact induction_closure_evalList (ws := onSevenCentWords[2]!) (P := (· ∈ G2))
     (one_mem _) (fun _ _ => mul_mem) (fun _ => inv_mem)
-    Certificates.certificate753506.2.2.2.1 c hc
+    CertificateChecks.KernelSpor.ONPv.fix_facts.2.2.2.1 c hc
 
 theorem normalizer_on7F0_le_inf :
     Subgroup.normalizer ((on7F 0 : Subgroup Pv) : Set Pv) ≤ M1 ⊓ G2 := by
   rw [normalizer_on7F0_eq]
   refine normalizer_zpowers_le_sup.trans (sup_le centralizer_on7W_zero_le ?_)
   rw [Subgroup.zpowers_le]
-  exact ⟨hP_mem_M1 n1Word, Certificates.certificate753506.1⟩
+  exact ⟨hP_mem_M1 n1Word, CertificateChecks.KernelSpor.ONPv.fix_facts.1⟩
 
 theorem normalizer_on7F0_le_M1 :
     Subgroup.normalizer ((on7F 0 : Subgroup Pv) : Set Pv) ≤ M1 :=
@@ -627,7 +591,7 @@ theorem noInvariantPlane_on7F0 : NoInvariantPlane (on7F 0) := by
     have : (j : ℕ) ≠ 0 := fun h => hj0 (Fin.ext h)
     omega⟩
   have hj'lt : j' < 56 := by have := j.isLt; omega
-  have hc := Certificates.certificate753506.2.2.2.2.2 ⟨j', hj'lt⟩
+  have hc := CertificateChecks.KernelSpor.ONPv.fix_facts.2.2.2.2.2 ⟨j', hj'lt⟩
   have hjs : (⟨j', hj'lt⟩ : Fin 56).succ = j := Fin.ext (by rw [Fin.val_succ, hj'])
   rw [hjs] at hc
   have hmoves : ∀ {n : Pv},

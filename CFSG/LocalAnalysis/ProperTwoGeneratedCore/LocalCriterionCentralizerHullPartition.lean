@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.LocalCriterionCentralizerHullInnerLift
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
 
 public noncomputable section
 
@@ -30,7 +31,7 @@ theorem square_one_inner_representative_difference
   have hkernel : x * (l : G) ∈ (MulAut.conjNormal (H := L)).ker := by
     change MulAut.conjNormal (x * (l : G)) = 1
     rw [map_mul, MulAut.conjNormal_val, haction, ← pow_two, ← map_pow, hl, map_one]
-  exact normal_conjugation_ker L ▸ hkernel
+  exact ker_conjNormal L ▸ hkernel
 
 theorem involution_eq_or_hull_translate
     (L : Subgroup G) [L.Normal] (u : G)

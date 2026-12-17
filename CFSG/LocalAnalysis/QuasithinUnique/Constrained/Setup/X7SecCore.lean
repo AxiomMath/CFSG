@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.QuasithinUnique.Constrained.Setup.X7SecP3
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 
 public section
 
@@ -80,9 +81,9 @@ theorem section_core {f : ℕ} (hf : 2 ≤ f) (hF : Fintype.card F = 2 ^ f)
     exact srep_ker_scalars (cvAct ρ L) L hLq h hU₀ x hx
   · exact srep_isIrreducible (cvAct ρ L) L φ h.surjective U₀ hU₀L hU₀.1
   · exact hsd
-  · refine isElementaryAbelian_two_of_forall' _ ?_ ?_
+  · refine GH74.GLS.C3.Layer2.L5.isElementaryAbelian_of_comm_sq _ ?_ ?_
     · rintro _ ⟨a, rfl⟩ _ ⟨c, rfl⟩
-      rw [← map_mul, ← map_mul, show a * c = c * a from Subtype.ext (comm_of_mem a.2 c.2)]
+      rw [← map_mul, ← map_mul, show a * c = c * a from Subtype.ext (LargeExtraspecial.DW.MaxEA.comm_of_mem a.2 c.2)]
     · rintro _ ⟨a, rfl⟩
       rw [← map_mul, show a * a = 1 from Subtype.ext (hA2 a a.2), map_one]
   · intro hbot

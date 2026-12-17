@@ -94,7 +94,7 @@ theorem card_twoThreePoints :
 
 theorem twoThreeBase_support_le_six
     (a : TwoThreeBase) :
-    ((MulAction.toPermHom TwoThreeBase TwoThreePoints) a).support.card ≤ 6 := by
+    ((MulAction.toPermHom TwoThreeBase TwoThreePoints) a).supportFinset.card ≤ 6 := by
   decide +revert
 
 abbrev TwoCycle := Multiplicative (ZMod 2)
@@ -145,7 +145,7 @@ theorem card_twoTwoPoints :
 
 theorem twoTwoBase_support_le_four
     (a : TwoTwoBase) :
-    ((MulAction.toPermHom TwoTwoBase TwoTwoPoints) a).support.card ≤ 4 := by
+    ((MulAction.toPermHom TwoTwoBase TwoTwoPoints) a).supportFinset.card ≤ 4 := by
   decide +revert
 
 abbrev ThreeTwoBase := Fin 3 → TwoCycle
@@ -194,7 +194,7 @@ theorem card_threeTwoPoints :
 
 theorem threeTwoBase_support_le_six
     (a : ThreeTwoBase) :
-    ((MulAction.toPermHom ThreeTwoBase ThreeTwoPoints) a).support.card ≤ 6 := by
+    ((MulAction.toPermHom ThreeTwoBase ThreeTwoPoints) a).supportFinset.card ≤ 6 := by
   decide +revert
 
 instance : SMul (DihedralGroup 4) (ZMod 4) where
@@ -297,7 +297,7 @@ theorem card_fourTwoPoints :
 
 theorem fourTwoBase_support_le_six
     (a : FourTwoBase) :
-    ((MulAction.toPermHom FourTwoBase FourTwoPoints) a).support.card ≤ 6 := by
+    ((MulAction.toPermHom FourTwoBase FourTwoPoints) a).supportFinset.card ≤ 6 := by
   decide +revert
 
 end FiveTransitive.Degree25

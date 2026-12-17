@@ -43,7 +43,7 @@ theorem RestHyp.exists_conj_into_V (r : RestHyp T Mc M V₁ V₂ Yp I L t) (h113
     rw [hV₁]
     have : y ∈ ρ.ker := hy
     rw [hker] at this
-    exact SBd9.mem_centerOf_iff.mpr this
+    exact C35Pf.mem_centerOf_iff.mpr this
   by_cases hρx : ρ ⟨x, hxL⟩ = 1
   · refine ⟨1, L.one_mem, ?_, ?_⟩
     · rw [one_mul, inv_one, mul_one]

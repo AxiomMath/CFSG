@@ -1,6 +1,8 @@
 module
 
 public import CFSG.GroupTheory.QuasiDihedralFusion.Structure
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -10,16 +12,10 @@ section Aux
 
 variable {G : Type*} [Group G]
 
-private theorem sdwD_aux_conj_zpow {i j : G} (hji : j * i * j⁻¹ = i⁻¹) (c : ℤ) :
-    j * i ^ c = i ^ (-c) * j := by
-  have h : j * i ^ c * j⁻¹ = i ^ (-c) := by
-    rw [← conj_zpow, hji, inv_zpow']
-  exact mul_inv_eq_iff_eq_mul.mp h
-
 private theorem sdwD_aux_mul_jj {i j : G} (hji : j * i * j⁻¹ = i⁻¹) (hjj : j * j = i * i)
     (a c : ℤ) : (i ^ a * j) * (i ^ c * j) = i ^ (a - c + 2) := by
   calc (i ^ a * j) * (i ^ c * j) = i ^ a * (j * i ^ c) * j := by simp only [mul_assoc]
-    _ = i ^ a * (i ^ (-c) * j) * j := by rw [sdwD_aux_conj_zpow hji]
+    _ = i ^ a * (i ^ (-c) * j) * j := by rw [mul_zpow_of_inv hji]
     _ = i ^ a * i ^ (-c) * (j * j) := by simp only [mul_assoc]
     _ = i ^ (a + -c) * (i * i) := by rw [hjj, ← zpow_add]
     _ = i ^ (a - c + 2) := by rw [← zpow_two, ← zpow_add, sub_eq_add_neg]
@@ -35,7 +31,7 @@ private theorem sdwD_aux_exists_isPGroup {i j : G} (hi4 : i ^ 4 = 1) (hji : j * 
         · exact ⟨a + c, Or.inl (zpow_add i a c).symm⟩
         · exact ⟨a + c, Or.inr (by rw [zpow_add, mul_assoc])⟩
         · refine ⟨a - c, Or.inr ?_⟩
-          rw [mul_assoc, sdwD_aux_conj_zpow hji, ← mul_assoc, ← zpow_add, sub_eq_add_neg]
+          rw [mul_assoc, mul_zpow_of_inv hji, ← mul_assoc, ← zpow_add, sub_eq_add_neg]
         · exact ⟨a - c + 2, Or.inl (hmul a c)⟩
       one_mem' := ⟨0, Or.inl (zpow_zero i).symm⟩
       inv_mem' := by
@@ -94,12 +90,6 @@ private theorem sdwD_aux_not_commute {i j : G} (hi4 : orderOf i = 4) (hji : j * 
   rw [hi4] at h3
   omega
 
-private theorem sdwD_aux_mul_self_ne_one {i : G} (hi4 : orderOf i = 4) : i * i ≠ 1 := by
-  intro h
-  have h3 : orderOf i ∣ 2 := orderOf_dvd_of_pow_eq_one (by rw [pow_two]; exact h)
-  rw [hi4] at h3
-  omega
-
 end Aux
 
 theorem sdw_not_isDGroup {X : Type} [Group X] [Finite X]
@@ -130,7 +120,7 @@ theorem sdw_not_isDGroup {X : Type} [Group X] [Finite X]
     have hji' : j₀ * i₀ * j₀⁻¹ = i₀⁻¹ := Subtype.ext hji
     have hjj' : j₀ * j₀ = i₀ * i₀ := Subtype.ext hjj
     obtain ⟨P, hiP, hjP⟩ := sdwD_aux_exists_sylow hi4' hji' hjj'
-    have hii : i * i ≠ 1 := sdwD_aux_mul_self_ne_one hi4
+    have hii : i * i ≠ 1 := sq_ne_one_of_orderOf_four hi4
     have hjj1 : j * j ≠ 1 := by rw [hjj]; exact hii
     have hii' : i₀ * i₀ ≠ 1 := fun h => hii (by simpa using congrArg Subtype.val h)
     have hjj1' : j₀ * j₀ ≠ 1 := fun h => hjj1 (by simpa using congrArg Subtype.val h)

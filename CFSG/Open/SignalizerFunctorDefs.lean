@@ -65,3 +65,39 @@ attribute [eqns signalizerGeneralizedFitting.eq_sup] signalizerGeneralizedFittin
       signalizerMcBrideHypothesisA p (K ⧸ L.subgroupOf K)
 
 end CFSG.Open
+
+end
+
+namespace CFSG.Quasithin.Vol2.Ch11.SecS.J4U
+
+public theorem comap_pCore_quotient (p : ℕ) {H : Type*} [Group H] (N : Subgroup H) [N.Normal]
+    (hNp : IsPGroup p N) :
+    (CFSG.pCore p (H ⧸ N)).comap (QuotientGroup.mk' N) = CFSG.pCore p H := by
+  apply le_antisymm
+  · rw [show CFSG.pCore p H = sSup {K : Subgroup H | K.Normal ∧ IsPGroup p K} from rfl]
+    refine le_sSup ⟨(CFSG.pCore_normal (G := H ⧸ N) (p := p)).comap (QuotientGroup.mk' N), ?_⟩
+    refine (CFSG.pCore_isPGroup (G := H ⧸ N) (p := p)).comap_of_ker_isPGroup _ ?_
+    rwa [QuotientGroup.ker_mk']
+  · rw [← Subgroup.map_le_iff_le_comap,
+      show CFSG.pCore p (H ⧸ N) = sSup {K : Subgroup (H ⧸ N) | K.Normal ∧ IsPGroup p K} from rfl]
+    exact le_sSup ⟨(CFSG.pCore_normal (G := H) (p := p)).map _ (QuotientGroup.mk'_surjective N),
+      (CFSG.pCore_isPGroup (G := H) (p := p)).map _⟩
+
+end CFSG.Quasithin.Vol2.Ch11.SecS.J4U
+
+namespace CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1SylowAux
+open Subgroup
+open CFSG.Open
+open scoped MatrixGroups commutatorElement
+variable {G : Type*} [Group G]
+
+public theorem le_normalizer_pCoreOf (A : Subgroup G) :
+    A ≤ normalizer ((pCoreOf 2 A : Subgroup G) : Set G) := by
+  have : ((pCoreOf 2 A).subgroupOf A).Normal := by
+    have : (pCoreOf 2 A).subgroupOf A = CFSG.pCore 2 ↥A :=
+      Subgroup.comap_map_eq_self_of_injective A.subtype_injective _
+    rw [this]
+    exact CFSG.pCore_normal
+  exact Subgroup.le_normalizer_of_normal_subgroupOf (by rintro _ ⟨x, -, rfl⟩; exact x.2)
+
+end CFSG.LocalAnalysis.EvenBN.TrialityD4.ProductCase.ProductN1SylowAux

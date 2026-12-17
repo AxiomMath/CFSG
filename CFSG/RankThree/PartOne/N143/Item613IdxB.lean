@@ -9,6 +9,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.UnitaryTauCeti
 public import CFSG.RankThree.PartOne.N143X.InnerPlaneG2
 public import CFSG.LocalAnalysis.QuasithinUnique.SQTK.TypeB2Carrier
 public import CFSG.RankThree.PartTwo.Sec4.Census.BridgeG2
+import CFSG.Shared.Adapters.LinearCatalogStated
 
 public section
 
@@ -28,7 +29,7 @@ theorem item613AtIdx_of_inner_planes {X : Type} [Group X] [Finite X] [IsSimpleGr
   exfalso
   have : IsElementaryAbelian p E := hE
   have hnab := SPOR.nonabelian_of_plane hp hcard
-  have hZ : Subgroup.center X = ⊥ := center_eq_bot_of_simple hnab
+  have hZ : Subgroup.center X = ⊥ := HardMathSupport.Solomon.Coordinator.b3Lie_center_eq_bot hnab
   exact item613_false_of_inner_planes hZ hp (by omega) (hpl p hp (by omega) hZ) hcard hS1 hS2
     hEN hSE
 
@@ -37,7 +38,7 @@ theorem item613Idx_item2 : Item613IdxFor Census3.ThmThreeItem2 := by
   obtain ⟨q, hq2, -, hA | hU⟩ := h
   · obtain ⟨hv, ⟨e⟩⟩ := hA
     have hmod : StatedClassicalModel X .PSL 3 q.p q.exponent :=
-      statedClassicalModel_of_isoLie_A (r := 2) hv e
+      HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA (r := 2) hv e
     refine item613AtIdx_of_inner_planes ?_
     intro p hp hp5 hZ E' U hplane hE
     exact planeCentralizes_inner_psl hZ (by norm_num) (by norm_num) q.prime_p hq2 hmod hplane hE
@@ -76,7 +77,7 @@ theorem item613Idx_item4
       degreeFourPlane
   · obtain ⟨hv, ⟨e⟩⟩ := hA
     have hmod : StatedClassicalModel X .PSL 4 q.p q.exponent :=
-      statedClassicalModel_of_isoLie_A (r := 3) hv e
+      HardMathSupport.Cooperstein.Coordinator.statedClassicalModel_PSL_of_lieA (r := 3) hv e
     refine item613AtIdx_of_inner_planes ?_
     intro p hp hp5 hZ E' U hplane hE
     exact planeCentralizes_inner_psl hZ (by norm_num) (by norm_num) q.prime_p hq2 hmod hplane hE

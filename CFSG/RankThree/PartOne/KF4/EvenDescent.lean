@@ -11,10 +11,6 @@ namespace CFSG.RankThree.PartOne.KF4
 open CFSG CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.RankThree.PartOne.KE
 open scoped commutatorElement
 
-theorem layer_eq_top_of_isQuasisimple {G : Type*} [Group G] (h : CFSG.IsQuasisimple G) :
-    CFSG.layer G = ⊤ :=
-  CFSG.WholeGroup.layer_eq_top_of_isQuasisimple h
-
 theorem isSolvable_centralizer_commutator (D : Type*) [Group D] :
     Group.IsSolvable (Subgroup.centralizer
       ((⁅(⊤ : Subgroup D), (⊤ : Subgroup D)⁆ : Subgroup D) : Set D)) := by

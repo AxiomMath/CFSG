@@ -1,7 +1,11 @@
 module
 
-public import CFSG.Sporadic.ONOddCore.InvolutionCheck
 public import CFSG.Sporadic.Schreier.ONSylowCenter
+import CFSG.Mathlib.Data.Array
+import Certificates.Kernel.Sporadic.OddCore.ON2119AF
+import Certificates.Kernel.Sporadic.OddCore.ON2119B
+public import Certificates.Certificate2119
+import CFSG.Shared.Mathlib.Algebra.Order.Ring.Nat
 
 public noncomputable section
 
@@ -54,9 +58,6 @@ theorem prep_repeat {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)} (ht : PRe
     rw [Nat.repeat, pow_succ']
     exact prep_pcomp ht (prep_repeat ht m)
 
-theorem repWords_lt {i : ℕ} (hi : i < 7) : ∀ j ∈ repWords[i]!, j < 6 := by
-  interval_cases i <;> decide
-
 @[expose] def repT
     (i : ℕ) : onT := (repWords[i]!.map tGen).prod
 
@@ -77,7 +78,7 @@ theorem prep_repT
     {i : ℕ} (hi : i < 7) :
     PRep N (prodArr nPts (wordArrs Data.TWords) repWords[i]!) (repT i : Equiv.Perm (Fin N)) := by
   rw [repT_val]
-  exact prep_prodArr _ fun j hj => prep_tA (repWords_lt hi j hj)
+  exact prep_prodArr _ fun j hj => prep_tA (CertificateChecks.KernelSpor.ON2119.repWords_lt' hi j hj)
 
 theorem fusion_facts :
     (∀ j < 6, peq 32 (rTab (wordArrs Data.TWords)[j]!) Data.T32Chain.generators[j]! = true) ∧
@@ -95,7 +96,7 @@ theorem fusion_facts :
         (wordArrs Data.TWords) (wordArrs Data.MWords ++ #[cArr])
           (pinvs nPts (wordArrs Data.MWords ++ #[cArr])) zArr i k)) m (pid nPts)) (pid nPts) =
             true := by
-  have h := inv_fusion_cert
+  have h := CertificateChecks.KernelSpor.ON2119.fusion2119
   simp only [fusionCheck, Bool.and_eq_true, beq_iff_eq, Array.all_eq_true', List.all_eq_true]
     at h
   obtain ⟨⟨⟨⟨⟨⟨⟨⟨⟨-, -⟩, -⟩, h1⟩, h2⟩, h3⟩, h4⟩, h5⟩, h6⟩, h7⟩ := h
@@ -111,7 +112,7 @@ theorem rhoT_tGen
     rw [Array.size_map, wordArrs_size, h6]; exact hj
   have h1 := prep_rhoT_gen j hjs
   have hjs' : j < (wordArrs Data.TWords).size := by simpa using hjs
-  rw [getElem!_map' _ _ hjs'] at h1
+  rw [getElem!_map_of_lt _ _ hjs'] at h1
   have h2 : PRep 32 Data.T32Chain.generators[j]! (rhoT (tGen j)) := by
     intro x
     have := (peq_iff (n := 32) (t := rTab (wordArrs Data.TWords)[j]!)
@@ -124,7 +125,7 @@ theorem rhoT_tGen
 theorem repTabs32_get {i : ℕ} (hi : i < 7) :
     repTabs32[i]! = prodArr 32 Data.T32Chain.generators repWords[i]! := by
   have hi' : i < repWords.size := by simpa [repWords] using hi
-  rw [repTabs32, getElem!_map' _ _ hi']
+  rw [repTabs32, getElem!_map_of_lt _ _ hi']
 
 theorem tabRep_repT
     {i : ℕ} (hi : i < 7) : TabRep repTabs32[i]! (rhoT (repT i)) := by
@@ -132,14 +133,14 @@ theorem tabRep_repT
   refine ⟨prodArr_size _ _ _, fun x => ?_⟩
   have h := prep_prodArr (n := 32) (gs := Data.T32Chain.generators)
     (G := fun j => permOfArr 32 Data.T32Chain.generators[j]!) repWords[i]! fun j hj =>
-      prep_t32_gens j (by rw [t32_gens_size]; exact repWords_lt hi j hj)
+      prep_t32_gens j (by rw [t32_gens_size]; exact CertificateChecks.KernelSpor.ON2119.repWords_lt' hi j hj)
   have e : rhoT (repT i) = (repWords[i]!.map fun j => permOfArr 32
       Data.T32Chain.generators[j]!).prod := by
     rw [repT, map_list_prod, List.map_map]
     congr 1
     apply List.map_congr_left
     intro j hj
-    exact rhoT_tGen (repWords_lt hi j hj)
+    exact rhoT_tGen (CertificateChecks.KernelSpor.ON2119.repWords_lt' hi j hj)
   rw [e]
   exact h x
 
@@ -151,7 +152,7 @@ theorem t32_gens_tabRep
 theorem exists_conj_rep
     {t : onT} (ht1 : t ≠ 1) (ht2 : t * t = 1) :
     ∃ c : onT, ∃ i < 7, t = c * repT i * c⁻¹ := by
-  obtain ⟨hinv, hsize, horb, hcover⟩ := inv_classes_cert
+  obtain ⟨hinv, hsize, horb, hcover⟩ := CertificateChecks.KernelSpor.ON2119.classes2119
   have hy : rhoT t ∈ onT32Chain.originalSubgroup := rhoT_range ▸ ⟨t, rfl⟩
   have h1 : rhoT t ≠ 1 := fun h => ht1 (rhoT_injective (h.trans (map_one _).symm))
   have h2 : rhoT t * rhoT t = 1 := by rw [← map_mul, ht2, map_one]
@@ -159,7 +160,7 @@ theorem exists_conj_rep
   have hi7 : i < 7 := by simpa [hsize] using hi
   have hi' : i < repOrbits32.size := by rw [hsize]; exact hi7
   have htab' : tab ∈ repOrbits32[i]!.tabs.toList := by
-    rwa [getElem!_map' _ _ hi'] at htab
+    rwa [getElem!_map_of_lt _ _ hi'] at htab
   have hA : ∀ a ∈ (fun j => permOfArr 32 Data.T32Chain.generators[j]!) '' {j | j < 6},
       ∃ j < Data.T32Chain.generators.size, TabRep Data.T32Chain.generators[j]! a := by
     rintro _ ⟨j, hj, rfl⟩

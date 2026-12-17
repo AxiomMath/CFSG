@@ -64,11 +64,6 @@ theorem gensL_image
   · rintro ⟨i, rfl⟩
     exact ⟨i, i.2, gensL_of_lt (by omega)⟩
 
-theorem vecCheck :
-    natCertOK vecAct 45 vecValid 1 vecCert = true ∧ vecCert.pts.size = 255 ∧
-    ∀ x < 256, x ≠ 0 → ∃ i < 255, vecCert.pts[i]! = x :=
-  Certificates.certificate3076.2.1
-
 theorem vecAct_spec
     (k : ℕ) (hk : k < 45) (a : ℕ) (_ : vecValid a = true) :
     bvec 8 (vecAct k a) = gensL k • bvec 8 a := by
@@ -80,24 +75,19 @@ theorem exists_conjImage_X
     ∃ f ∈ Subgroup.closure (Set.range xGenL), f (Pi.single 0 1) = v := by
   obtain ⟨x, hx, rfl⟩ := exists_bvec8 v
   have hx0 : x ≠ 0 := fun h => hv (by rw [h, bvec_zero])
-  obtain ⟨i, hi, hix⟩ := vecCheck.2.2 x hx hx0
-  have horb := orbit_of_natCertOK (G := V8 ≃ₗ[ZMod 2] V8) (dec := bvec 8) vecCheck.1
+  obtain ⟨i, hi, hix⟩ := CertificateChecks.Batch3076.vec_ok.2.2 x hx hx0
+  have horb := orbit_of_natCertOK (G := V8 ≃ₗ[ZMod 2] V8) (dec := bvec 8) CertificateChecks.Batch3076.vec_ok.1
     (fun k hk a ha => vecAct_spec k hk a ha)
   have hmem : bvec 8 vecCert.pts[i]! ∈ MulAction.orbit
       (Subgroup.closure (gensL '' {k | k < 45})) (bvec 8 1) := by
     rw [horb]
-    exact ⟨i, by rw [vecCheck.2.1]; exact hi, rfl⟩
+    exact ⟨i, by rw [CertificateChecks.Batch3076.vec_ok.2.1]; exact hi, rfl⟩
   have hcl : Subgroup.closure (gensL '' {k | k < 45}) = Subgroup.closure (Set.range xGenL) := by
     rw [gensL_image le_rfl]
   obtain ⟨g, hg⟩ := hmem
   refine ⟨(g : V8 ≃ₗ[ZMod 2] V8), hcl ▸ g.2, ?_⟩
   rw [← bvec8_one, ← hix]
   exact hg
-
-theorem tupCheck :
-    natCertOK tupAct 23 tupValid tupRoot tupCert = true ∧
-    tupCert.pts.size = 128 :=
-  Certificates.certificate3076.2.2
 
 theorem tupAct_spec
     (k : ℕ) (hk : k < 45) (a : ℕ) (_ : tupValid a = true) :
@@ -125,9 +115,9 @@ theorem natCard_conjImage_Ehat :
     ((Ehat.subgroupOf NA8).map conjHom) = 128 := by
   have hcl : Subgroup.closure (gensL '' {k | k < 23}) = pauliImg := by
     rw [gensL_image (by norm_num)]
-  have h := ncard_orbit_of_natCertOK (G := V8 ≃ₗ[ZMod 2] V8) (dec := tupDec) tupCheck.1
+  have h := ncard_orbit_of_natCertOK (G := V8 ≃ₗ[ZMod 2] V8) (dec := tupDec) CertificateChecks.Batch3076.tup_ok.1
     (fun k hk a ha => tupAct_spec k (by omega) a ha) tupDec_injective
-  rw [tupCheck.2, hcl, tupDec_root] at h
+  rw [CertificateChecks.Batch3076.tup_ok.2, hcl, tupDec_root] at h
   have hi := MulAction.index_stabilizer pauliImg (fun t => (Pi.single t 1 : V8))
   rw [stabilizer_root_eq_bot, Subgroup.index_bot, h] at hi
   rw [conjImage_Ehat]

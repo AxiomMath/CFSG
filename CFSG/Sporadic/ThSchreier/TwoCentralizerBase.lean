@@ -1,9 +1,7 @@
 
 module
 
-public import CFSG.Sporadic.ThSchreier.OrbitCheck819Base
 public import CFSG.Sporadic.Th.Max3.PacketBase
-public meta import CFSG.Sporadic.ThSchreier.OrbitCheck819Base
 public meta import CFSG.Sporadic.Th.Max3.PacketBase
 public import CFSG.Sporadic.ThSchreier.TwoCentralizerInputs
 public import CFSG.Sporadic.ThSchreier.LocalOrbitInputs

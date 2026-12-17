@@ -21,6 +21,11 @@ import CFSG.ClassicalGroups.Unitary.Simple
 import CFSG.RankThree.PartTwo.Sec21.Item222ProofCases
 import CFSG.Models.PGLSimple
 public import CFSG.Sporadic.Schreier.J4SProfileNode
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.RankThree.PartTwo.Sec19.Step1914E
 
 public section
 
@@ -71,57 +76,9 @@ theorem isSimpleGroup_of_isoLThreePi {X : Type} [Group X] [Finite X] {p e : ℕ}
     have := isSimpleGroup_projSU_three_of_ne_two p e he hq2
     exact ⟨φ.isSimpleGroup, hq2⟩
 
-theorem center_eq_bot_of_isSimpleGroup_of_isPerfect {X : Type*} [Group X] [IsSimpleGroup X]
-    [Group.IsPerfect X] : Subgroup.center X = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center X) with h | h
-  · exact h
-  · exfalso
-    have hc : IsMulCommutative X := ⟨⟨fun a b => by
-      have ha : a ∈ Subgroup.center X := h ▸ Subgroup.mem_top a
-      exact (Subgroup.mem_center_iff.mp ha b).symm⟩⟩
-    exact Group.IsPerfect.not_isMulCommutative X hc
-
-theorem theta_eq_pCore_two_of_isSimpleGroup {I : Type} [Group I] [Finite I]
-    [IsSimpleGroup (I ⧸ CFSG.pCore 2 I)] [Group.IsPerfect (I ⧸ CFSG.pCore 2 I)] :
-    aschbacherSolvableCore 3 I = CFSG.pCore 2 I := by
-  refine theta_eq_pCore_two_of_solvable fun N hN hs => ?_
-  have := hN
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal N with h | h
-  · exact h
-  · exfalso
-    subst h
-    have hsolv : Group.IsSolvable (I ⧸ CFSG.pCore 2 I) :=
-      Group.isSolvable_of_surjective
-        (f := ((Subgroup.topEquiv : (⊤ : Subgroup (I ⧸ CFSG.pCore 2 I)) ≃*
-          (I ⧸ CFSG.pCore 2 I)) : (⊤ : Subgroup (I ⧸ CFSG.pCore 2 I)) →* (I ⧸ CFSG.pCore 2 I)))
-        Subgroup.topEquiv.surjective
-    exact Group.IsPerfect.not_isSolvable (I ⧸ CFSG.pCore 2 I) hsolv
-
 end Simple
 
 section Abstract
-
-theorem conj_injective_of_center_eq_bot' {X : Type*} [Group X] (h : Subgroup.center X = ⊥) :
-    Function.Injective (MulAut.conj : X →* MulAut X) := by
-  intro x y hxy
-  have hc : y⁻¹ * x ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have h1 := congrArg (fun σ : MulAut X => σ z) hxy
-    simp only [MulAut.conj_apply] at h1
-    calc z * (y⁻¹ * x) = y⁻¹ * (y * z * y⁻¹) * x := by group
-      _ = y⁻¹ * (x * z * x⁻¹) * x := by rw [h1]
-      _ = y⁻¹ * x * z := by group
-  rw [h, Subgroup.mem_bot] at hc
-  exact (inv_mul_eq_one.mp hc).symm
-
-theorem card_map_mul_card_ker_subgroupOf {X Y : Type*} [Group X] [Group Y] [Finite X]
-    (f : X →* Y) (H : Subgroup X) :
-    Nat.card (H.map f) * Nat.card (f.ker.subgroupOf H) = Nat.card H := by
-  have h1 := Subgroup.card_mul_index (f.comp H.subtype).ker
-  rw [Subgroup.index_ker, MonoidHom.range_comp, Subgroup.range_subtype] at h1
-  rw [mul_comm, ← h1]
-  rfl
 
 theorem eq_one_of_mem_theta' {I : Type} [Group I] [Finite I] {x : I}
     (hx : x ∈ aschbacherSolvableCore 3 I) {k : ℕ} (hk : x ^ 3 ^ k = 1) : x = 1 := by
@@ -209,7 +166,7 @@ theorem normalizer_zpowers_le_of_three_dvd {A L E M : Subgroup G} {c : G}
     exact ((MulAut.conj h).orderOf_eq c).ge
   have hθc : thetaComponentsAt 3 (h * c * h⁻¹) = thetaComponentsAt 3 c := by
     rw [thetaComponentsAt_eq_thetaComponentsIn, thetaComponentsAt_eq_thetaComponentsIn,
-      centralizer_singleton_eq_of_zpowers_eq hzp]
+      centralizer_eq_of_zpowers_eq hzp]
   have hmem' : L.map (MulAut.conj h).toMonoidHom ∈ thetaComponentsAt 3 c := by
     rw [← hθc]
     exact hmem
@@ -226,7 +183,7 @@ theorem le_gamma_of_closure_eq_top {E L : Subgroup G} (hE : IsE27 E)
   set θL := aschbacherSolvableCore 3 L with hθL
   have hθ := solvable_prime_complement_core_characterization (H := L) Nat.prime_three
   have hΘ : θL.map L.subtype ≤ gamma 2 E := by
-    have hEab := Sec4.isElementaryAbelian_of_isElemAbelian hE.1
+    have hEab := HardMathSupport.Solomon.Coordinator.i253_isElementaryAbelian hE.1
     refine PartOne.Vanish.le_of_forall_hyperplane_inf_centralizer_le Nat.prime_three hEab
       (by rw [hE.2]; norm_num) ?_ ?_ ?_
     · exact hEN.trans
@@ -236,7 +193,7 @@ theorem le_gamma_of_closure_eq_top {E L : Subgroup G} (hE : IsE27 E)
     · intro D hDE hD9
       refine inf_le_right.trans ((Subgroup.centralizer_le_normalizer _).trans
         (normalizer_le_gamma hDE ?_))
-      exact two_le_pRank_of_elemAbelian (isElemAbelian_of_le hE.1 hDE) (by rw [hD9]; norm_num)
+      exact two_le_pRank_of_elemAbelian (Sec5.isElemAbelian_of_le hE.1 hDE) (by rw [hD9]; norm_num)
   have hY : ((gamma 2 E).subgroupOf L).map (QuotientGroup.mk' θL) = ⊤ := by
     rw [eq_top_iff, ← hgen, Subgroup.closure_le]
     rintro k ⟨B, hBE, hB2, hfix⟩
@@ -291,7 +248,7 @@ theorem rank3II_19_14Tri_of (h1913 : Step1913) (hS : SeitzL3Pi) : Step1914Tri :=
     (hctx.le_centralizer.trans (centralizer_le_normalizer_zpowers c)).trans
       (normalizer_zpowers_le_of_three_dvd hctx h3L)
   have hθeq : aschbacherSolvableCore 3 L = CFSG.pCore 2 L :=
-    theta_eq_pCore_two_of_isSimpleGroup
+    SimsC198.theta_eq_pCore_two_of_simple
   set θL := aschbacherSolvableCore 3 L with hθL
   set X := L ⧸ θL with hX
   set ι : L ⧸ CFSG.pCore 2 L ≃* X := QuotientGroup.quotientMulEquivOfEq hθeq.symm with hι
@@ -307,8 +264,8 @@ theorem rank3II_19_14Tri_of (h1913 : Step1913) (hS : SeitzL3Pi) : Step1914Tri :=
   set E' := E.subgroupOf N with hE'
   set Eb : Subgroup (MulAut X) := E'.map ρ with hEb
   have hE'E := isE27_subgroupOf hE hEN
-  have hEbab : CFSG.Assembly.IsElemAbelian 3 Eb := Sec4.isElemAbelian_map ρ hE'E.1
-  have hEbab' : CFSG.IsElementaryAbelian 3 Eb := Sec4.isElementaryAbelian_of_isElemAbelian hEbab
+  have hEbab : CFSG.Assembly.IsElemAbelian 3 Eb := LocalAnalysis.RankThreeTheoremC.r1s_isElemAbelian_map ρ hE'E.1
+  have hEbab' : CFSG.IsElementaryAbelian 3 Eb := HardMathSupport.Solomon.Coordinator.i253_isElementaryAbelian hEbab
   have hcount := card_map_mul_card_ker_subgroupOf ρ E'
   rw [hE'E.2] at hcount
   have hcN : c ∈ N := hEN hcE
@@ -323,7 +280,7 @@ theorem rank3II_19_14Tri_of (h1913 : Step1913) (hS : SeitzL3Pi) : Step1914Tri :=
     obtain ⟨z, hz, hzeq⟩ := hsc.2 y y.2
     have hz' : z = L.normalizerMonoidHom ⟨c, hcN⟩ y / y := by
       apply Subtype.ext
-      rw [Subgroup.coe_div, Sec4.normalizerMonoidHom_apply_coe, div_eq_mul_inv]
+      rw [Subgroup.coe_div, StandardType.GGRootNorm.coe_normalizerMonoidHom, div_eq_mul_inv]
       exact hzeq
     rw [← hz']
     exact hz
@@ -353,7 +310,7 @@ theorem rank3II_19_14Tri_of (h1913 : Step1913) (hS : SeitzL3Pi) : Step1914Tri :=
           Subtype.ext (by rw [Subgroup.coe_zpow]; exact hj.symm)
         apply hφ1'
         rw [← hêφ, hêeq, map_zpow, hρc, one_zpow]
-      exact two_le_pRank_of_elemAbelian (isElemAbelian_of_le hE.1 inf_le_right)
+      exact two_le_pRank_of_elemAbelian (Sec5.isElemAbelian_of_le hE.1 inf_le_right)
         (nine_le_card_of_mem_of_not_mem hE inf_le_right hc3 hcB hêB hêc)
     · rintro b ⟨⟨n, hn, hnb⟩, -⟩ hb
       have : (⟨b, hb⟩ : N) = n := Subtype.ext hnb.symm
@@ -383,7 +340,7 @@ theorem rank3II_19_14Tri_of (h1913 : Step1913) (hS : SeitzL3Pi) : Step1914Tri :=
     refine ⟨((ρ.ker.subgroupOf E').map E'.subtype).map N.subtype, ?_, ?_, ?_⟩
     · rintro _ ⟨_, ⟨z, -, rfl⟩, rfl⟩
       exact Subgroup.mem_subgroupOf.mp z.2
-    · refine two_le_pRank_of_elemAbelian (isElemAbelian_of_le hE.1 ?_) ?_
+    · refine two_le_pRank_of_elemAbelian (Sec5.isElemAbelian_of_le hE.1 ?_) ?_
       · rintro _ ⟨_, ⟨z, -, rfl⟩, rfl⟩
         exact Subgroup.mem_subgroupOf.mp z.2
       · have hEbd : Nat.card Eb ∣ 3 := by
@@ -447,7 +404,7 @@ theorem rank3II_19_14Tri_of (h1913 : Step1913) (hS : SeitzL3Pi) : Step1914Tri :=
   left
   refine ⟨⟨φP⟩, eq_zpowers_sup_of_nine_le hE hcE hcL ?_,
     zpowers_inf_eq_bot_of_not_mem hc3 fun h => hcL h.2⟩
-  have hconj := conj_injective_of_center_eq_bot' hZX
+  have hconj := conj_injective_of_center_bot hZX
   set Pb := Eb.comap (MulAut.conj : X →* MulAut X) with hPb
   have hPb9 : Nat.card Pb = 9 := by
     rw [← hEb9, ← Subgroup.map_comap_eq_self hinn, Subgroup.card_map_of_injective hconj]

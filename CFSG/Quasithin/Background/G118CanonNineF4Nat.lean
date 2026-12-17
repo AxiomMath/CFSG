@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.SzG11TensorD
 public import CFSG.Quasithin.Background.G118CanonNineF2TensorPts
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -21,43 +23,6 @@ open F2Tensor Matrix
 section SL2
 
 variable {K : Type} [Field K]
-
-theorem exists_sl_e0 {v : Fin 2 → K} (hv : v ≠ 0) :
-    ∃ A : SpecialLinearGroup (Fin 2) K, (A : Matrix (Fin 2) (Fin 2) K) *ᵥ ![1, 0] = v := by
-  by_cases h0 : v 0 = 0
-  · have h1 : v 1 ≠ 0 := by
-      intro h1
-      apply hv
-      ext i
-      fin_cases i
-      · exact h0
-      · exact h1
-    refine ⟨⟨!![0, -(v 1)⁻¹; v 1, 0], ?_⟩, ?_⟩
-    · simp [Matrix.det_fin_two, h1]
-    · ext i
-      fin_cases i
-      · simpa [Matrix.mulVec, dotProduct, Fin.sum_univ_two] using h0.symm
-      · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-  · refine ⟨⟨!![v 0, 0; v 1, (v 0)⁻¹], ?_⟩, ?_⟩
-    · simp [Matrix.det_fin_two, h0]
-    · ext i
-      fin_cases i
-      · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-      · simp [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
-
-theorem exists_sl_mulVec_eq {v w : Fin 2 → K} (hv : v ≠ 0) (hw : w ≠ 0) :
-    ∃ A : SpecialLinearGroup (Fin 2) K, (A : Matrix (Fin 2) (Fin 2) K) *ᵥ v = w := by
-  obtain ⟨Av, hAv⟩ := exists_sl_e0 hv
-  obtain ⟨Aw, hAw⟩ := exists_sl_e0 hw
-  refine ⟨Aw * Av⁻¹, ?_⟩
-  have h1 : (((Av⁻¹ : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K)) *ᵥ v =
-      ![1, 0] := by
-    rw [← hAv, Matrix.mulVec_mulVec]
-    have : (((Av⁻¹ : SpecialLinearGroup (Fin 2) K) : Matrix (Fin 2) (Fin 2) K)) *
-        (Av : Matrix (Fin 2) (Fin 2) K) = 1 := by
-      rw [← Matrix.SpecialLinearGroup.coe_mul, inv_mul_cancel, Matrix.SpecialLinearGroup.coe_one]
-    rw [this, Matrix.one_mulVec]
-  rw [Matrix.SpecialLinearGroup.coe_mul, ← Matrix.mulVec_mulVec, h1, hAw]
 
 end SL2
 
@@ -144,7 +109,7 @@ theorem exists_natural_B (D : E11Data H I) (hU : Module.finrank D.F D.U = 2)
   have hκV : ∀ k : GaloisField 2 2, ∀ b ∈ B, κV k b ∈ B := fun k b hb => hκB (eF.symm k) b hb
   let κB : GaloisField 2 2 →ₐ[ZMod 2] Module.End (ZMod 2) ↥B := restrictAlg κV B hκV
   refine SzG11S.Tensor.natural_module hK4 hB4 κB
-    (SzG11S.Tensor.commutator_eq_top_of_alt_five φH) (SzG11S.Tensor.natCard_of_alt_five φH)
+    (commutator_eq_top_of_alt_five φH) (Semidihedral.Principal.FiveKernel.card_eq_sixty φH)
     (restrictHom H B hBH) (restrictHom_injective_B D hU hdim φH hBH hB4) ?_
   intro k g x
   refine Subtype.ext ?_
@@ -160,8 +125,8 @@ theorem exists_action_eq {α : ↥H ≃* SpecialLinearGroup (Fin 2) (GaloisField
       ((α h : SpecialLinearGroup (Fin 2) (GaloisField 2 2)) :
         Matrix (Fin 2) (Fin 2) (GaloisField 2 2)) *ᵥ ι b)
     {b b' : ↥B} (hb : b ≠ 0) (hb' : b' ≠ 0) : ∃ h : ↥H, restrictHom H B hBH h b = b' := by
-  obtain ⟨A, hA⟩ := exists_sl_mulVec_eq (fun h => hb (ι.map_eq_zero_iff.1 h))
-    (fun h => hb' (ι.map_eq_zero_iff.1 h)) (v := ι b) (w := ι b')
+  obtain ⟨A, hA⟩ := exists_sl2_mulVec_eq (fun h => hb (ι.map_eq_zero_iff.1 h))
+    (fun h => hb' (ι.map_eq_zero_iff.1 h)) (a₀ := ι b) (a₁ := ι b')
   refine ⟨α.symm A, ι.injective ?_⟩
   rw [hι, MulEquiv.apply_symm_apply]
   exact hA

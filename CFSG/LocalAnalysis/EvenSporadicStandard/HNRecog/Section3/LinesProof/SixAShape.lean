@@ -11,13 +11,6 @@ open CFSG.EvenSporadicStandard.HNRecog
 
 open scoped commutatorElement
 
-theorem lines_card_z2_sym5 {X : Type*} [Group X] (hX : IsShapeZ2TimesSym 5 X) :
-    Nat.card X = 240 := by
-  obtain ⟨e⟩ := hX
-  rw [Nat.card_congr e.toEquiv, Nat.card_prod, Nat.card_perm, Nat.card_fin,
-    Nat.card_congr Multiplicative.toAdd, Nat.card_zmod]
-  norm_num [Nat.factorial]
-
 theorem lines_card_a5 {X : Type*} [Group X] (hX : IsShapeA5 X) : Nat.card X = 60 := by
   obtain ⟨e⟩ := hX
   rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin]

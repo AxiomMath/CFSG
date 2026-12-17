@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.TL4E3C269B3
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -14,38 +15,6 @@ open scoped commutatorElement
 section Gen
 
 variable {G : Type} [Group G]
-
-theorem E3.mem_closure_pair_cases {a b : G} (ha : a * a = 1) (hb : b * b = 1) (hab : a * b = b * a)
-    {p : G} (hp : p ∈ Subgroup.closure ({a, b} : Set G)) :
-    p = 1 ∨ p = a ∨ p = b ∨ p = a * b := by
-  have hainv : a⁻¹ = a := inv_eq_of_mul_eq_one_left ha
-  have hbinv : b⁻¹ = b := inv_eq_of_mul_eq_one_left hb
-  have hSa : ∀ y : G, (y = 1 ∨ y = a ∨ y = b ∨ y = a * b) →
-      (a * y = 1 ∨ a * y = a ∨ a * y = b ∨ a * y = a * b) := by
-    rintro y (rfl | rfl | rfl | rfl)
-    · exact Or.inr (Or.inl (mul_one a))
-    · exact Or.inl ha
-    · exact Or.inr (Or.inr (Or.inr rfl))
-    · exact Or.inr (Or.inr (Or.inl (by rw [← mul_assoc, ha, one_mul])))
-  have hSb : ∀ y : G, (y = 1 ∨ y = a ∨ y = b ∨ y = a * b) →
-      (b * y = 1 ∨ b * y = a ∨ b * y = b ∨ b * y = a * b) := by
-    rintro y (rfl | rfl | rfl | rfl)
-    · exact Or.inr (Or.inr (Or.inl (mul_one b)))
-    · exact Or.inr (Or.inr (Or.inr hab.symm))
-    · exact Or.inl hb
-    · exact Or.inr (Or.inl (by rw [← mul_assoc, ← hab, mul_assoc, hb, mul_one]))
-  induction hp using Subgroup.closure_induction_left with
-  | one => exact Or.inl rfl
-  | mul_left x hx y _ hy =>
-    rcases hx with rfl | rfl
-    · exact hSa y hy
-    · exact hSb y hy
-  | inv_mul_cancel x hx y _ hy =>
-    rcases hx with rfl | rfl
-    · rw [hainv]
-      exact hSa y hy
-    · rw [hbinv]
-      exact hSb y hy
 
 theorem E3.oddCore_le_centralizer_of_alpha_mem {A : Subgroup G} (hα : alphaOf A = ⊥) {w v : G}
     (hw : w ∈ A) (hw1 : w ≠ 1) (hv : v ∈ A) :
@@ -89,7 +58,7 @@ theorem E3.eq_of_mem_closure_pair_sup [Finite G] {a b : G} (ha : a * a = 1) (hb 
   have hw' : w ∈ ((V ⊔ N : Subgroup G) : Set G) := hw
   rw [Subgroup.coe_mul_of_left_le_normalizer_right V N hVN] at hw'
   obtain ⟨v, hv, o, ho, rfl⟩ := hw'
-  have hv4 := E3.mem_closure_pair_cases ha hb hab hv
+  have hv4 := mem_closure_pair_of_comm ha hb hab hv
   have hv2 : v * v = 1 := by
     rcases hv4 with rfl | rfl | rfl | rfl
     · exact mul_one 1

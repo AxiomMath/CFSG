@@ -13,6 +13,8 @@ public import CFSG.Quasithin.Vol2.KGFactC31Ident
 public import CFSG.Quasithin.Vol2.KGFactC31RuBigZBase
 public import CFSG.Sporadic.Schreier.RuAutInnerBase
 public import Certificates.Kernel.SporSch.J4S.NoCP
+import Certificates.Kernel.SporSch.Ru.I2250F
+import Certificates.Kernel.SporSch.Ru.LWit
 
 public section
 
@@ -97,7 +99,7 @@ end Tj
 
 theorem lbK_sound {V : Nat → Nat} {n : Nat} (h : lbK V n = true) {l : Nat} (hl : l < 256)
     (hn : n ≤ l) : ¬ (1 ≤ V (64 + 32 * l + 28) ∧ V (64 + 32 * l + 28) ≤ 7) := by
-  have := CFSG.KC.Misc.RuBase.allN_iff.1 h l hl
+  have := CFSG.KS.Raw.Orb.allN_iff.1 h l hl
   simp only [Bool.or_eq_true, Nat.blt_eq, Nat.beq_eq] at this
   omega
 
@@ -211,7 +213,7 @@ theorem g6_perms : allN 6 (fun j => permOK 4060 12 (mask 12) (4060 * 12)
     (gen6 RuG.A0I RuG.A1I RuG.C0I RuG.C1I RuG.Ns0I RuG.Ns1I j)) = true := by
   have hn := gen6_eq RuG.A0 RuG.A1 RuG.C0 RuG.C1 RuG.Ns0 RuG.Ns1
   have hi := gen6_eq RuG.A0I RuG.A1I RuG.C0I RuG.C1I RuG.Ns0I RuG.Ns1I
-  refine CFSG.KC.Misc.RuBase.allN_iff.2 fun j hj => ?_
+  refine CFSG.KS.Raw.Orb.allN_iff.2 fun j hj => ?_
   rcases j with _ | _ | _ | _ | _ | _ | j
   · rw [hn.1, hi.1]
     exact RuG.pA0
@@ -227,24 +229,22 @@ theorem g6_perms : allN 6 (fun j => permOK 4060 12 (mask 12) (4060 * 12)
     exact RuG.pNs1
   · omega
 
-theorem g6IA_eq : g6IA = rawInvs 4060 g6A := rfl
-
 theorem rep_word6 {wd : List Int} {r : Nat} (h : word6 wd r = true) :
     lettersOK 6 wd = true ∧ PRep 4060 12 r (wG wd) := by
   unfold word6 at h
   obtain ⟨e, hl⟩ := wordEqK_sound g6_binds g6_perms h
-  refine ⟨hl, prep_of' ?_ (rep_wA hl)⟩
-  rw [wA, g6IA_eq]
+  refine ⟨hl, RuI.prep_of ?_ (rep_wA hl)⟩
+  rw [wA, RuCov.g6I_eq]
   exact e
 
 theorem prep_xk {g : Nat} (hg : g < 23) :
     PRep 4060 12 (XP (2 * g)) (wG (fl g).2) ∧ PRep 4060 12 (XP (2 * g + 1)) (wG (fl g).2)⁻¹ := by
   have h := xkAll g hg
   unfold ch7230xk_ at h
-  rw [bAnd_eq', Bool.and_eq_true] at h
+  rw [Orb.bAnd_eq, Bool.and_eq_true] at h
   obtain ⟨hw, hi⟩ := h
   have hp := (rep_word6 hw).2
-  refine ⟨hp, prep_of' ?_ (rep_ruInv' (rep_unpack hp))⟩
+  refine ⟨hp, RuI.prep_of ?_ (rep_ruInv' (rep_unpack hp))⟩
   rw [ruInv]
   exact (invEqK_sound hi).1
 
@@ -252,7 +252,7 @@ theorem prep_xb {t : Nat} (ht : t < 5) {k : Nat} (hk : k < rk t) :
     PRep 4060 12 (XP (46 + boff t + k)) (wG ((refW t).getD k [])) := by
   have h := xbAll t ht
   unfold ch7230xb_ at h
-  exact (rep_word6 (CFSG.KC.Misc.RuBase.allN_iff.1 h k hk)).2
+  exact (rep_word6 (CFSG.KS.Raw.Orb.allN_iff.1 h k hk)).2
 
 theorem cAp_xs {g : Nat} (hg : g < 23) (ht : (fl g).1 < 5) {k : Nat} (hk : k < rk (fl g).1)
     (v : Fin 4060) : cAp XP g (46 + boff (fl g).1 + k) v = (xsG g k v : Nat) := by
@@ -288,8 +288,8 @@ theorem memC {j k : Nat} (hj : j < 3)
     (hk : k < (ChainArrays.lev 4060 (ruField4060 1) (ruBaseArr 4060 ruCBase) j).pts.size) :
     ChainArrays.levT 4060 (ruField4060 1) (ruBaseArr 4060 ruCBase) j k ∈ ruP := by
   have hA : ChainArrays ruChainC ((ruField4060 1).extract 0 2) (ruField4060 1)
-      (ruBaseArr 4060 ruCBase) (ruWordsArr 2 7 ruCDerivations) := ruChain_arrays ruChainC_check.1
-  have h := chain_levT_mem_original hA (by norm_num) ruChainC_check.1
+      (ruBaseArr 4060 ruCBase) (ruWordsArr 2 7 ruCDerivations) := ruChain_arrays RuCNF.factsC.1
+  have h := chain_levT_mem_original hA (by norm_num) RuCNF.factsC.1
     (by rw [show ruChainC.baseCount = 3 from rfl]; exact hj) hk
   rw [ruChainC_sub] at h
   exact ruC_le h
@@ -327,8 +327,8 @@ theorem memL {j k : Nat} (hj : j < 2)
     ChainArrays.levT 4060 (ruField4060 5) (ruBaseArr 4060 ruLChainBase) j k ∈ ruP := by
   have hA : ChainArrays ruChainL ((ruField4060 5).extract 0 3) (ruField4060 5)
       (ruBaseArr 4060 ruLChainBase) (ruWordsArr 3 6 ruLChainDerivations) :=
-    ruChain_arrays ruL_check.1
-  have h := chain_levT_mem_original hA (by norm_num) ruL_check.1
+    ruChain_arrays RuLW.facts.1
+  have h := chain_levT_mem_original hA (by norm_num) RuLW.facts.1
     (by rw [show ruChainL.baseCount = 2 from rfl]; exact hj) hk
   rw [ruChainL_sub] at h
   exact ruL_le h
@@ -511,7 +511,7 @@ theorem candFactL {i : Nat} (hi4 : 4 ≤ i) (hi : i < 9) {c : Equiv.Perm (Fin 40
   · exact concl_of_noBad (Or.inl (scan45 (Or.inr rfl) hc)) hes
   · exact concl_of_noBad (scan6 hc) hes
   · exact concl_of_noBad (scan7 hc) hes
-  · exact concl_gen (by simp) prep_A0 ruA0_mem hy hmv v8_mod ch7230lb8 cand8_leaves (scan8 hc) hes
+  · exact concl_gen (by simp) prep_A0 CFSG.EvenSporadicStandard.Induction.TMemRu.tmA0_mem hy hmv v8_mod ch7230lb8 cand8_leaves (scan8 hc) hes
 
 end Concl
 

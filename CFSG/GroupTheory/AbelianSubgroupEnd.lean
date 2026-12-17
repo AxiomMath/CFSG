@@ -4,6 +4,7 @@ public import Mathlib.Algebra.Group.Hom.End
 public import Mathlib.Tactic.Group
 public import Mathlib.Algebra.Group.End
 public import Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -87,10 +88,6 @@ theorem val_conj_apply {n : G} (hn : ∀ v ∈ V, n * v * n⁻¹ ∈ V) (x : Abe
     (conj V hV n x).val = n * x.val * n⁻¹ :=
   val_endOf_apply hn (fun v _ w _ => by group) x
 
-theorem conj_mem_of_mem_normalizer {n : G} (hn : n ∈ normalizer (V : Set G)) :
-    ∀ v ∈ V, n * v * n⁻¹ ∈ V :=
-  fun v hv => (mem_normalizer_iff.1 hn v).1 hv
-
 theorem conj_one : conj V hV 1 = 1 :=
   end_ext fun x => by
     rw [val_conj_apply (fun v hv => by simpa using hv)]
@@ -108,12 +105,12 @@ theorem conj_mul {n m : G} (hn : ∀ v ∈ V, n * v * n⁻¹ ∈ V) (hm : ∀ v 
 
 theorem conj_inv_mul {n : G} (hn : n ∈ normalizer (V : Set G)) :
     conj V hV n⁻¹ * conj V hV n = 1 := by
-  rw [← conj_mul (conj_mem_of_mem_normalizer (inv_mem hn)) (conj_mem_of_mem_normalizer hn),
+  rw [← conj_mul (EvenSporadicStandard.M12Std.Yosh.conj_mem_of_mem_normalizer (inv_mem hn)) (EvenSporadicStandard.M12Std.Yosh.conj_mem_of_mem_normalizer hn),
     inv_mul_cancel, conj_one]
 
 theorem conj_mul_inv {n : G} (hn : n ∈ normalizer (V : Set G)) :
     conj V hV n * conj V hV n⁻¹ = 1 := by
-  rw [← conj_mul (conj_mem_of_mem_normalizer hn) (conj_mem_of_mem_normalizer (inv_mem hn)),
+  rw [← conj_mul (EvenSporadicStandard.M12Std.Yosh.conj_mem_of_mem_normalizer hn) (EvenSporadicStandard.M12Std.Yosh.conj_mem_of_mem_normalizer (inv_mem hn)),
     mul_inv_cancel, conj_one]
 
 theorem add_self_eq_zero (h2 : ∀ v ∈ V, v * v = 1) (f : AddMonoid.End (AbelianSub V hV)) :

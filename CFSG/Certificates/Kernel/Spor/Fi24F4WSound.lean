@@ -3,6 +3,7 @@ module
 public import Certificates.Data.Kernel.Spor.Fi24F4W
 public import CFSG.Certificates.Kernel.Spor.Fi24KitSound
 public import CFSG.Certificates.Kernel.Spor.Fi24FixPSound
+import CFSG.Certificates.Kernel.Spor.PackFld
 
 public section
 
@@ -11,17 +12,6 @@ namespace CFSG.KS.Fi24F4W
 open CFSG.KC CFSG.KC.Loop CFSG.KC.LceS CFSG.KC.Fi24Net CFSG.KC.Fi24NetPt CFSG.KC.Fi24Kit
 open CFSG.KC.Fi24F4W CFSG.KS.Fi24Net CFSG.KS.Fi24Kit
 open CFSG.KC.MonsterConv.Perm (ones)
-
-theorem letB_eq (v : Nat) (k : Nat → Bool) : letB v k = k v := by cases v <;> rfl
-
-theorem strictB_eq' (y : Nat) (k : Nat → Bool) : CFSG.KC.Enum.strictB y k = k y := by
-  cases y <;> rfl
-
-theorem andB_iff {a b : Bool} : andB a b = true ↔ a = true ∧ b = true := by
-  cases a <;> cases b <;> decide
-
-theorem orB_iff {a b : Bool} : orB a b = true ↔ a = true ∨ b = true := by
-  cases a <;> cases b <;> decide
 
 @[expose] noncomputable def rG (NW : Nat → Nat → Nat) (NT : Nat → Nat) (cs : List Nat) (t : Bool)
     (x : Nat) : Nat :=
@@ -77,7 +67,7 @@ theorem testBit_plK {F : Nat → Nat} {x : Nat} (hx : x < 524288)
   unfold plK
   change (a &&& ((ones 524288) ^^^ ((F (CFSG.KC.Fi24FixP.idPl19 k)) ^^^
     (CFSG.KC.Fi24FixP.idPl19 k)))).testBit x = _
-  rw [Nat.testBit_and, Nat.testBit_xor, Nat.testBit_xor, hF, CFSG.KS.Fi24FixP.testBit_ones,
+  rw [Nat.testBit_and, Nat.testBit_xor, Nat.testBit_xor, hF, E8TenTwoBits.ones_testBit,
     decide_eq_true hx, Bool.xor_self, Bool.xor_false, Bool.and_true]
 
 section Pick
@@ -106,7 +96,7 @@ theorem testBit_pickM (hx : x < 524288) (P : List (List Nat)) (a : Nat) :
   | cons p P ih =>
     change (strictN (pickM NW NT cs t prods P a)
       (plK (wordF NW NT cs t prods (nthN p 0)) (nthN p 1))).testBit x = _
-    rw [CFSG.KS.Fi24FixP.strictN_eq, testBit_plK hx (testBit_wordF hw hp hT hr hc _), ih]
+    rw [Ord.strictN_eqO, testBit_plK hx (testBit_wordF hw hp hT hr hc _), ih]
 
 end Pick
 
@@ -118,13 +108,13 @@ theorem coverOK_spec {NW : Nat → Nat → Nat} {NT : Nat → Nat} {cs : List Na
     {x : Nat} (hx : x < 306936) (hr : rG NW NT cs t x = x) (hc : ∀ c ∈ prods, wN NW c x = x) :
     x ∈ q₀ :: E := by
   unfold CFSG.KC.Fi24F4W.coverOK at h
-  obtain ⟨h1, h2⟩ := andB_iff.1 h
+  obtain ⟨h1, h2⟩ := KDenseP.rpAnd.1 h
   unfold covA at h1
   unfold covB at h2
-  rw [letB_eq] at h1 h2
+  rw [CFSG.KS.Fi24Net.letB_eq'] at h1 h2
   have hP := testBit_pickM hw hp hT hr hc (by omega : x < 524288)
   have b1 : (pickM NW NT cs t prods P₁ (ones (nat_lit 306936))).testBit x = true := by
-    rw [hP, CFSG.KS.Fi24FixP.testBit_ones]
+    rw [hP, E8TenTwoBits.ones_testBit]
     exact decide_eq_true hx
   rw [← Nat.eq_of_beq_eq_true h1, Nat.land_eq, Nat.testBit_and, Bool.and_eq_true] at b1
   have b2 : (pickM NW NT cs t prods P₂ (bitsL R)).testBit x = true := by
@@ -138,7 +128,7 @@ theorem allLN_spec {l : List Nat} {f : Nat → Bool} (h : allLN l f = true) : �
   | nil => intro x hx; exact absurd hx List.not_mem_nil
   | cons y l ih =>
     intro x hx
-    have h' := andB_iff.1 h
+    have h' := KDenseP.rpAnd.1 h
     rcases List.mem_cons.1 hx with rfl | hx
     · exact h'.1
     · exact ih h'.2 x hx
@@ -154,7 +144,7 @@ theorem witOK_spec {OL NT : Nat → Nat} {q₀ p q x : Nat} (h : witOK OL NT q�
     clsK OL NT q (clsK OL NT q₀ (clsK OL NT p (clsK OL NT q (clsK OL NT q₀ (clsK OL NT p x))))) ≠
       x := by
   unfold witOK at h
-  rw [letB_eq] at h
+  rw [CFSG.KS.Fi24Net.letB_eq'] at h
   intro e
   rw [e, Nat.beq_refl] at h
   exact Bool.noConfusion h
@@ -173,18 +163,18 @@ theorem graphOK_spec {OL NT : Nat → Nat} {Q par : List Nat} {th : List (List N
       ∃ k < m, clsK OL NT (nthN Q k) (nthN Q i) = nthN Q i ∧
         clsK OL NT (nthN Q k) (nthN Q j) = nthN Q j := by
   unfold graphOK at h
-  obtain ⟨h1, h2⟩ := andB_iff.1 h
+  obtain ⟨h1, h2⟩ := KDenseP.rpAnd.1 h
   refine ⟨fun j hj => ?_, fun i hi j hj => ?_⟩
   · have := CFSG.KS.allN_spec h1 j hj
-    rcases orB_iff.1 this with h0 | h0
+    rcases KDenseP.rpOr.1 this with h0 | h0
     · exact Or.inl (Nat.eq_of_beq_eq_true h0)
-    · obtain ⟨ha, hb⟩ := andB_iff.1 h0
+    · obtain ⟨ha, hb⟩ := KDenseP.rpAnd.1 h0
       refine Or.inr ⟨Nat.le_of_ble_eq_true ha, fun e => ?_⟩
       unfold commQ at hb
       rw [e, Nat.beq_refl] at hb
       exact Bool.noConfusion hb
   · have := CFSG.KS.allN_spec (CFSG.KS.allN_spec h2 i hi) j hj
-    rw [strictB_eq'] at this
+    rw [PackFld.strictB_eqP] at this
     by_cases hk : nthN (nthL th i) j = 0
     · rw [hk] at this
       exact Or.inl (Nat.eq_of_beq_eq_true this)
@@ -200,8 +190,8 @@ theorem graphOK_spec {OL NT : Nat → Nat} {Q par : List Nat} {th : List (List N
             (andB (commQ OL NT (nthN Q (Nat.sub (nthN (nthL th i) j) 1)) (nthN Q i))
               (commQ OL NT (nthN Q (Nat.sub (nthN (nthL th i) j) 1)) (nthN Q j))) by
           rw [hk']] at this
-      obtain ⟨ha, hb⟩ := andB_iff.1 this
-      obtain ⟨hc, hd⟩ := andB_iff.1 hb
+      obtain ⟨ha, hb⟩ := KDenseP.rpAnd.1 this
+      obtain ⟨hc, hd⟩ := KDenseP.rpAnd.1 hb
       exact Or.inr ⟨_, Nat.le_of_ble_eq_true ha, Nat.eq_of_beq_eq_true hc,
         Nat.eq_of_beq_eq_true hd⟩
 

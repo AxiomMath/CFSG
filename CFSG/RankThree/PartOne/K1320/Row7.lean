@@ -14,15 +14,6 @@ open CFSG CFSG.Assembly CFSG.RankThree CFSG.RankThree.LocalRank CFSG.RankThree.G
 open CFSG.Assembly.LowTwoRank (StatedClassicalModel)
 open CFSG.LocalAnalysis.ComponentInitial (SchreierFor)
 
-theorem conjBy_eq_self_of_mem {G : Type} [Group G] {x : G} {L : Subgroup G} (hx : x ∈ L) :
-    conjBy x L = L := by
-  apply le_antisymm
-  · rintro _ ⟨y, hy, rfl⟩
-    simpa [MulAut.conj_apply] using L.mul_mem (L.mul_mem hx hy) (L.inv_mem hx)
-  · intro y hy
-    refine ⟨x⁻¹ * y * x, L.mul_mem (L.mul_mem (L.inv_mem hx) hy) hx, ?_⟩
-    simp [MulAut.conj_apply, mul_assoc]
-
 theorem row7Data_holds
     (hGA : CFSG.Open.GriessAllModelsStatement) : Row7Data := by
   intro G _ _ p A c L E f h hF hF13 hT hEA hf1 hpf hmodel
@@ -53,9 +44,9 @@ theorem row7Data_holds
       Subgroup.map_subgroupOf_eq_of_le (hkle r₁ hr₁ hr₁L)] at h1
   obtain ⟨x, hxL, hxE, hcase⟩ := hconj s hs hsL s' hs' hs'L hss'
   rcases hcase with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · rw [h1, h2, kZero_conj p r₀ hxE, kZero_conj p r₁ hxE, ← conjBy_sup, hgen,
+  · rw [h1, h2, kZero_conj p r₀ hxE, kZero_conj p r₁ hxE, ← CTP.conjBy_sup, hgen,
       conjBy_eq_self_of_mem hxL]
-  · rw [h1, h2, kZero_conj p r₁ hxE, kZero_conj p r₀ hxE, ← conjBy_sup, sup_comm, hgen,
+  · rw [h1, h2, kZero_conj p r₁ hxE, kZero_conj p r₀ hxE, ← CTP.conjBy_sup, sup_comm, hgen,
       conjBy_eq_self_of_mem hxL]
 
 theorem kf1320Sp'_holds

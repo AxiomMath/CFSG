@@ -363,12 +363,12 @@ theorem seventeen_dvd_card_centralizer_PSp12 {H : Type} [Group H] [Finite H]
     (h : LieModel H .PSp 6 2 1) {x : H}
     (hS : ∃ P : Sylow 2 H, (P : Subgroup H) ≤ Subgroup.centralizer ({x} : Set H)) :
     17 ∣ Nat.card (Subgroup.centralizer ({x} : Set H)) := by
-  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := LieType.Steinberg.statedClassicalModel_of_lieModel (by decide) h
-  have : CharP K 2 := Timmesfeld.ClassicalOrders.charP_two_of_card_eq hK
+  obtain ⟨-, K, _, _, hK, ⟨e⟩⟩ := ComponentClassification.HarrisLit.T1.F3FG.lieModel_classical (by decide) h
+  have : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hK2 : Nat.card K = 2 := by rw [hK, pow_one]
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   let f : H ≃* StatedSp 6 K := e.trans ((QuotientGroup.quotientMulEquivOfEq
-    (Timmesfeld.ClassicalOrders.statedScalars_subgroupOf_statedSp_eq_bot 6)).trans
+    (SectionRank.EvenCover.statedScalars_subgroupOf_statedSp_eq_bot 6)).trans
       QuotientGroup.quotientBot)
   obtain ⟨h₁, hh₁, hc₁⟩ := exists_commute_of_sylow_le_centralizer
     ((isPGroup_uniSub (n := 6) (K := K)).map f.symm.toMonoidHom) (q := 17) (fun y hy => by

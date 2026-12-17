@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Vol2.Ch11SecHP2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -10,9 +11,6 @@ open CFSG.Open CFSG.Blueprint CFSG.Quasithin.H13
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem pCoreOf_K_le_pCoreOf_H (H : Subgroup G) : pCoreOf 2 (oTwoUpper H) ≤ pCoreOf 2 H :=
-  F7.pCoreOf_mono_of_le_normalizer (oTwoUpper_le H) (le_normalizer_oTwoUpper H)
-
 namespace Data
 
 variable {T L I : Subgroup G} {n : ℕ} {V₁ H : Subgroup G} {g h y : G}
@@ -21,7 +19,7 @@ include d
 
 theorem comm_Q_mem_P (i : Inp32) {x : G} (hx : x ∈ pCoreOf 2 (oTwoUpper H)) {z : G}
     (hz : z ∈ fsuV T I ⊔ conjSubgroup (fsuV T I) h) : x * z * x⁻¹ * z⁻¹ ∈ pOf T I H h := by
-  have hxO := pCoreOf_K_le_pCoreOf_H H hx
+  have hxO := FixR.pCoreOf_oTwoUpper_le H hx
   have hxN : x ∈ Subgroup.normalizer (pOf T I H h : Set G) :=
     d.K_le_normalizer_P i (CFSG.LieType.BorelTits.pCoreOf_le 2 _ hx)
   let S : Subgroup G :=
@@ -72,7 +70,7 @@ theorem comm_Q_mem_P (i : Inp32) {x : G} (hx : x ∈ pCoreOf 2 (oTwoUpper H)) {z
 
 theorem inf_P_le (i : Inp32) : oTwoUpper H ⊓ pOf T I H h ≤ pCoreOf 2 (oTwoUpper H) :=
   CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left
-    (fun _ hk => mem_normalizer_inf (Subgroup.le_normalizer hk) (d.K_le_normalizer_P i hk))
+    (fun _ hk => LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (Subgroup.le_normalizer hk) (d.K_le_normalizer_P i hk))
     ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 H).to_le
       (inf_le_right.trans (d.P_le_pCoreOf i)))
 

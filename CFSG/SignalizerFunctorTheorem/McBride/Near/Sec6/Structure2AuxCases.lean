@@ -2,6 +2,9 @@ module
 
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6.Structure2Aux
 public import CFSG.SignalizerFunctorTheorem.McBride.Near.Sec6.Structure
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -53,13 +56,13 @@ theorem fitting_le_of_inf_ne_bot
     intro a ha
     rw [Subgroup.mem_centralizer_iff]
     intro e he
-    exact (commute_of_mem h.hyp.elemAbelian.1 (hEA he) ha).eq
+    exact (commute_of_mem_comm h.hyp.elemAbelian.1 (hEA he) ha).eq
   have hΓZ : (thetaOf θ E ⊓ ssol p A θ) ⊔ A ≤ Subgroup.normalizer (Z : Set G) :=
     sup_le (inf_le_right.trans (le_sup_left.trans hZadm)) (le_sup_right.trans hZadm)
   have hΓE : (thetaOf θ E ⊓ ssol p A θ) ⊔ A ≤ Subgroup.normalizer (E : Set G) :=
     fun g hg => Subgroup.centralizer_le_normalizer (E : Set G) (hΓC hg)
   have hW : Admits ((thetaOf θ E ⊓ ssol p A θ) ⊔ A) (Z ⊓ Subgroup.centralizer (E : Set G)) :=
-    fun g hg => Lemma216.mem_normalizer_inf (hΓZ hg)
+    fun g hg => i183_mem_normalizer_inf (hΓZ hg)
       (Lemma216.mem_normalizer_centralizer (hΓE hg))
   obtain ⟨N', hN'W, hN'1, hN'adm, hN'min⟩ := HypAAux.exists_minimal_admits hne hW
   have hN'H : N' ≤ thetaOf θ E ⊓ ssol p A θ := fun x hx =>
@@ -112,7 +115,7 @@ theorem isMulCommutative_sOne_of_psl3
     intro b hb hb1 hne
     have hE := zpowers_mem_rSet h hB hb hb1
     refine fitting_le_of_inf_ne_bot h hE (hI _ hE) hZS hZadm ?_
-    rwa [centralizer_zpowers_eq_singleton]
+    rwa [centralizer_zpowers_om]
   have hD1Z : dOne p A θ ≤ Z := by
     have hE₀ := zpowers_mem_rSet h hB hb₀B hb₀1
     have := dOne_le_fitting h hE₀
@@ -144,7 +147,7 @@ theorem isMulCommutative_sOne_of_psl3
         sOne p A θ ⊓ thetaOf θ (Subgroup.zpowers b) := by
       refine le_inf inf_le_left ?_
       have := inf_centralizer_le_thetaOf (sOne_mem_assoc h) (zpowers_le_A h hB hb)
-      rw [centralizer_zpowers_eq_singleton] at this
+      rw [centralizer_zpowers_om] at this
       exact fun x hx => this hx
     rw [Counterexample.lemma611 h hE] at h1
     exact h1.trans (key b hb hb1 (hD1C b hb hb1))
@@ -186,7 +189,7 @@ theorem isMulCommutative_sOne_of_not_psl3
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact Subgroup.mem_centralizer_iff.mp (dsub_le_centralizer hθ htD) a (hBA ha)
     have hUA : Admits B (sOne p A θ ⊓ Subgroup.centralizer {t}) := fun a ha =>
-      Lemma216.mem_normalizer_inf (hsOneA (hBA ha)) (admits_centralizer_singleton hBt ha)
+      i183_mem_normalizer_inf (hsOneA (hBA ha)) (admits_centralizer_singleton hBt ha)
     have hUcop : Nat.Coprime p
         (Nat.card (sOne p A θ ⊓ Subgroup.centralizer {t} : Subgroup G)) :=
       (sOne_mem_assoc h).2.1.coprime_dvd_right (Subgroup.card_dvd_of_le inf_le_left)
@@ -206,7 +209,7 @@ theorem isMulCommutative_sOne_of_not_psl3
     have hxH : x ∈ sOne p A θ ⊓ thetaOf θ (Subgroup.zpowers b) := by
       refine ⟨hxS, ?_⟩
       have := inf_centralizer_le_thetaOf (sOne_mem_assoc h) (zpowers_le_A h hB hb)
-      rw [centralizer_zpowers_eq_singleton] at this
+      rw [centralizer_zpowers_om] at this
       exact this ⟨hxS, hxb⟩
     rw [Counterexample.lemma611 h hE, inf_comm] at hxH
     obtain ⟨J', hJ'⟩ := exists_mem_lcal h hE

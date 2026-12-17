@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81U4FFTorusNCoord
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81U4FFTorusAbs
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81U4FFTorusTr
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81U4FFNorm1
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -84,20 +85,11 @@ theorem isTorusDataIn_N {F : Type} [Field F] [Finite F] {q : ℕ} (hq : 1 ≤ q)
     rw [h1 i]
     exact ha.2
 
-theorem one_le_of_card_sq {F : Type} [Field F] [Finite F] {n : ℕ}
-    (hF : Nat.card F = (2 ^ n) ^ 2) : 1 ≤ n := by
-  by_contra h0
-  have hn : n = 0 := by omega
-  subst hn
-  have h1 : Nat.card F = 1 := by simpa using hF
-  have := Finite.one_lt_card (α := F)
-  omega
-
 theorem torusStepN : TorusStepN := by
   intro V _ _ hV n L D M₀ M₁ hS hN hcount
   have : IsF2Space V := ⟨hV⟩
   obtain ⟨F, hF1, hF2, hF, ε', ψ, hψ⟩ := hN
-  have hn : 1 ≤ n := one_le_of_card_sq hF
+  have hn : 1 ≤ n := StandardType.ClassicalPosition.fePSU_f_pos hF
   have : CharP F 2 := torusN_charP_two_of_card hn hF
   let : Algebra (ZMod 2) F := ZMod.algebra _ _
   have hq : 1 ≤ 2 ^ n := Nat.one_le_two_pow

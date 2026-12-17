@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3A6eSides
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -76,7 +77,7 @@ theorem mem_tG_W' (C : A6eCtx n R S t K K' K₃ u₁ u₂ u₃ K₄ W a₁ a₂ 
   set J := conjSub m K with hJdef
   have hJΩ : J ∈ Ω[R] := hΩ.conjInvariant m K hd.mem
   have hJz : IsUniqueInvolution J w := by
-    have := A6jB.isUniqueInvolution_conjSub hd.hz m
+    have := IsUniqueInvolution.conj hd.hz m
     rwa [hm] at this
   have hJD : J ∈ DSet Ω[R] W' := by
     have := hQ8.conjSub_mem_DSet hKD' m
@@ -143,7 +144,7 @@ theorem mem_tG_W' (C : A6eCtx n R S t K K' K₃ u₁ u₂ u₃ K₄ W a₁ a₂ 
       (ha i).1.1 (ha i).2
   have hcase : ∀ i, k i = ![b₁, b₂, b₃, b₄] i ∨ k i = ![b₁, b₂, b₃, b₄] i * t := by
     intro i
-    rcases Asc77.eq_or_eq_inv_of_orderOf_four_of_cyclic (hcyc (hMD i) (hmemM i).1) (ha i).1 (hk i).1
+    rcases eq_or_inv_of_orderOf_four (hcyc (hMD i) (hmemM i).1) (ha i).1 (hk i).1
       (ha i).2 (hord4 i) with h | h
     · exact Or.inl h
     · refine Or.inr ?_

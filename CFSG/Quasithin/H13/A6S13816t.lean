@@ -235,7 +235,7 @@ theorem coe_xmS (a : K) :
 
 theorem xmS_zero : xmS (0 : K) = 1 := by
   have h : SBc5SL2.xm (0 : K) = 1 :=
-    Subtype.ext (by ext i j; rw [L2Borel.coe_xm']; fin_cases i <;> fin_cases j <;> simp)
+    Subtype.ext (by ext i j; rw [SBc5SL2.coe_xm]; fin_cases i <;> fin_cases j <;> simp)
   rw [xmS, h, map_one]
 
 theorem exists_conj_xmS [Finite K] (hK : Nat.card K = 2 ^ 2) {A : Subgroup (TensorG2 K)}
@@ -250,7 +250,7 @@ theorem exists_conj_xmS [Finite K] (hK : Nat.card K = 2 ^ 2) {A : Subgroup (Tens
     intro f
     have hP : IsPGroup 2 ((A.map f).map e.symm.toMonoidHom) := (hA.map f).map _
     obtain ⟨Q, hQ⟩ := hP.exists_le_sylow
-    obtain ⟨g, -, hg⟩ := B6.isSylowTwoOf_exists_conj (isSylowTwoOf_top_of_sylow Q) hU
+    obtain ⟨g, -, hg⟩ := B6.isSylowTwoOf_exists_conj (L32A.C.SkPf.isSylowTwoOf_sylow Q) hU
     refine ⟨g, fun x hx => ?_⟩
     have hmem : e.symm (f x) ∈ (Q : Subgroup (SBc5SL2.SL2 K)) :=
       hQ ⟨f x, ⟨x, hx, rfl⟩, rfl⟩
@@ -406,10 +406,6 @@ theorem card_le_of_quadT [Finite K] (hK : Nat.card K = 2 ^ 2) {A : Subgroup (Ten
   rw [sub_eq_zero]
   simpa only [sub_eq_add_neg] using h2
 
-theorem coe_ne_one {g : ↥(CFSG.Assembly.LowTwoRank.StatedSL 2 K)} (hg : g ≠ 1) :
-    ((g : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K) ≠ 1 := fun h =>
-  hg (Subtype.ext (Units.ext h))
-
 theorem card_fixT_left_le [Finite K] {g : ↥(CFSG.Assembly.LowTwoRank.StatedSL 2 K)}
     (hg : g ≠ 1) :
     Nat.card {X : TensorE2 K // tensorAct 2 K (g, 1) X = X} ≤ Nat.card K ^ 2 := by
@@ -420,7 +416,7 @@ theorem card_fixT_left_le [Finite K] {g : ↥(CFSG.Assembly.LowTwoRank.StatedSL 
       rw [← Multiplicative.toAdd.injective.eq_iff]
       simp
   rw [Nat.card_congr e]
-  exact card_fix_left_le (coe_ne_one hg)
+  exact card_fix_left_le (S146zU.UD1.matrix_ne_one hg)
 
 theorem card_fixT_right_le [Finite K] {h : ↥(CFSG.Assembly.LowTwoRank.StatedSL 2 K)}
     (hh : h ≠ 1) :
@@ -433,7 +429,7 @@ theorem card_fixT_right_le [Finite K] {h : ↥(CFSG.Assembly.LowTwoRank.StatedSL
       rw [← Multiplicative.toAdd.injective.eq_iff]
       simp
   rw [Nat.card_congr e]
-  refine card_fix_right_le fun h1 => coe_ne_one hh ?_
+  refine card_fix_right_le fun h1 => S146zU.UD1.matrix_ne_one hh ?_
   rw [← Matrix.transpose_transpose ((h : GL (Fin 2) K) : Matrix (Fin 2) (Fin 2) K), h1,
     Matrix.transpose_one]
 

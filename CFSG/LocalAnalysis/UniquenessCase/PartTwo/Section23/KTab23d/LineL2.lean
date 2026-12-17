@@ -24,7 +24,7 @@ theorem kTab23d_L2 {W : Type} [CommGroup W] [Finite W] (H : Subgroup (MulAut W))
   obtain ⟨hL2, K, hKf, hKfin, hKcard, hreal⟩ := h
   let := hKf
   let := hKfin
-  have : CharP K 2 := uc22p22d_charP_two (by omega) hKcard
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two (by omega) hKcard
   have hline : KTabC.SylowFixedLine (StatedSL 2 K) (Pi.single 0 1) :=
     sylowFixedLine_statedSL (K := K) (d := 2) le_rfl
   obtain ⟨φ, hφ⟩ := exists_mulEquiv_pointStab_eq_map hreal hline S

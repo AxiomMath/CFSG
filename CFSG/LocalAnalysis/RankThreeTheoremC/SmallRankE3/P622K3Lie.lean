@@ -6,6 +6,7 @@ import CFSG.LocalAnalysis.SectionRank.AmbientRank
 import CFSG.LocalAnalysis.SectionRank.GroupRankTransport
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.P622K3Defs
 public import CFSG.LocalAnalysis.RankThreeTheoremC.SmallRankE3.P622KxEmb
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 

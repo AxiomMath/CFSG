@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtJ4RadM3Blk
+import Certificates.Kernel.J4Q.C4002
 
 public section
 
@@ -17,7 +18,7 @@ theorem u5_not_mem_Hj
   have h1 : u5 * eta uJ 11 1 * u5⁻¹ ∈ Eg uJ 11 :=
     Hj_normalizes_Eg hM u5 h _ (eta_mem_Eg 11 le_rfl 1)
   exact not_mem_Eg_conj hM (by norm_num : 1 ≤ 5) (by norm_num : 5 ≤ 6)
-    (x := eta uJ 11 1) ⟨1, one_mem_tMasks, rfl⟩ h1
+    (x := eta uJ 11 1) ⟨1, CertificateChecks.KernelJ4Q.one_mem, rfl⟩ h1
 
 theorem u5_conj_mem
     (hM : MatFacts) :

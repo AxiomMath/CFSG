@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.UniquenessCase.UC22K318Red
 public import CFSG.LocalAnalysis.UniquenessCase.UC6K318Low
 import TauCeti.RepresentationTheory.CharacterTable.Solvable
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -16,7 +20,7 @@ open CFSG.Blueprint (LieModel)
 open CFSG.LocalAnalysis.UniquenessCase.UC6.K318 (not_comm_of_simple not_isSolvable_of_simple
   eq_of_simple_quotients exists_range_quotient_equiv exists_lower_of_reducible
   statedClassicalModel_psl_two simple_card_of_psl_two statedClassicalModel_sl_three
-  eq_of_normal_not_isSolvable not_isSolvable_of_isQuasisimple comm_of_dim_le_one card_alt)
+  eq_of_normal_not_isSolvable)
 
 theorem lieModel_of_dim_two {q : ℕ} [Fact q.Prime] (hq2 : q ≠ 2)
     {P : Subgroup (GL (Fin 2) (ZMod q))} [Group.IsPerfect P] (R : Subgroup P) [R.Normal]
@@ -53,7 +57,7 @@ theorem classification_of_dim_three
   · exact absurd (CFSG.Quasithin.A38c15.isSolvable_of_extraspecial27_normal hHG hnorm hHirr
       hcard hext) hnsolv
   have hHP : H = P :=
-    eq_of_normal_not_isSolvable hHG hnorm R hRs hs (not_isSolvable_of_isQuasisimple hqs)
+    eq_of_normal_not_isSolvable hHG hnorm R hRs hs (RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hqs)
   have hbot : IsSimpleGroup P → Nonempty (P ⧸ R ≃* P) := fun hPs =>
     ⟨(QuotientGroup.quotientMulEquivOfEq (eq_of_simple_quotients hRs hs
       ((MulEquiv.isSimpleGroup_congr QuotientGroup.quotientBot).2 hPs))).trans
@@ -64,7 +68,7 @@ theorem classification_of_dim_three
     obtain rfl : P = StatedSL 3 (ZMod q) := hHP.symm.trans h
     have hm := statedClassicalModel_sl_three q
     have hRN : R = (StatedScalars (Fin 3) (ZMod q)).subgroupOf (StatedSL 3 (ZMod q)) :=
-      eq_of_simple_quotients hRs hs (CFSG.Open.StatedAPI.isSimpleGroup_of_statedClassicalModel hm)
+      eq_of_simple_quotients hRs hs (OddStandard.SmallF3.Omega.ffOutFFRankAutMain_isSimple hm)
     exact Or.inr (Or.inl (LieModel.of_mulEquiv (QuotientGroup.quotientMulEquivOfEq hRN).symm
       (Or.inl ⟨by decide, hm⟩)))
   ·
@@ -89,7 +93,7 @@ theorem classification_of_dim_three
       have h24 : (3 : ℕ) * (3 ^ 2 - 1) = 2 ^ 3 * 3 ^ 1 := by norm_num
       rw [card_soGL_three hq2 hMt hMd, h24] at h1
       exact h1
-    exact not_isSolvable_of_isQuasisimple hqs
+    exact RankThree.PartTwo.Sec11.fieldCent_not_isSolvable hqs
       (TauCeti.isSolvable_of_card_dvd_prime_pow_mul_prime_pow Nat.prime_two Nat.prime_three hdvd)
   ·
     have : Fact (Nat.Prime 5) := ⟨by norm_num⟩
@@ -118,11 +122,11 @@ theorem classification_of_dim_three
 theorem ordA_one_ne_360 {s : ℕ} (hs : s.Prime) : ordA 1 s ≠ 360 := by
   intro h
   rcases hs.eq_two_or_odd' with rfl | hodd
-  · rw [UC6.N588.ordA_one_eq] at h
+  · rw [ComponentClassification.GSThmB.Cov.ordA_one_formula] at h
     norm_num at h
-  have h2 := UC6.N588.two_mul_ordA_one hodd
+  have h2 := ComponentClassification.CatFactsL4U4.two_mul_ordA_one hodd
   rw [h] at h2
-  have h9 : s = 9 := UC6.N588.eq_of_l2_eq hs.one_lt.le (by norm_num)
+  have h9 : s = 9 := eq_of_mul_sq_sub_one_eq hs.one_lt.le (by norm_num)
     (h2.symm.trans (by norm_num))
   rw [h9] at hs
   norm_num at hs
@@ -144,7 +148,7 @@ theorem not_alt_six_of_psl_two {S : Type} [Group S] {s : ℕ} (hs : s.Prime)
   rintro ⟨e⟩
   rcases h with ⟨-, hm⟩ | ⟨hn, -⟩ | ⟨hn, -⟩ | ⟨hn, -⟩
   · have hc := CFSG.EvenSmallLie.CatalogOrders.card_eq_lieOrd_of_classical hm
-    rw [pow_one, Nat.card_congr e.toEquiv, card_alt 6 (by norm_num)] at hc
+    rw [pow_one, Nat.card_congr e.toEquiv, Quasithin.Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at hc
     exact ordA_one_ne_360 hs (hc.symm.trans (by decide))
   all_goals omega
 
@@ -153,7 +157,7 @@ theorem not_alt_six_of_psl_three {S : Type} [Group S] {q : ℕ} (hq : q.Prime)
   rintro ⟨e⟩
   rcases h with ⟨-, hm⟩ | ⟨hn, -⟩ | ⟨hn, -⟩ | ⟨hn, -⟩
   · have hc := CFSG.EvenSmallLie.CatalogOrders.card_eq_lieOrd_of_classical hm
-    rw [pow_one, Nat.card_congr e.toEquiv, card_alt 6 (by norm_num)] at hc
+    rw [pow_one, Nat.card_congr e.toEquiv, Quasithin.Vol2.Ch10.SecA.card_alt 6 (by norm_num)] at hc
     exact ordA_two_ne_360 hq (hc.symm.trans (by decide))
   all_goals omega
 
@@ -192,7 +196,7 @@ theorem classification_of_dim_le_three
     have hirrP : IsIrreducibleMatrixRep φ.range.subtype := fun W hW =>
       hirr W fun g w hw => hW ⟨φ g, g, rfl⟩ w hw
     rcases (show d ≤ 1 ∨ d = 2 ∨ d = 3 by omega) with hd1 | rfl | rfl
-    · exact absurd (fun a b => Subtype.ext (comm_of_dim_le_one hd1 _ _)) (not_comm_of_simple hsP)
+    · exact absurd (fun a b => Subtype.ext (commute_of_le_one hd1 _ _)) (not_comm_of_simple hsP)
     · obtain ⟨s, hsp, hs2, hsq, h⟩ := lieModel_of_dim_two hq2 _ hRs hsP
       exact Or.inl ⟨s, hsp, hs2, hsq.imp_right Or.inl, h.of_mulEquiv e⟩
     · rcases classification_of_dim_three hq2 hirrP _ hRs hsP with ⟨s, hsp, hs2, hsq, h⟩ | h |

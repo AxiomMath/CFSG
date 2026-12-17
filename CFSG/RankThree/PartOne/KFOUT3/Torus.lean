@@ -187,3 +187,33 @@ theorem tSep_ne {p : ℕ} {ζ : Kˣ} (hζ : IsZeta p ζ) {a b : Fin 3} (hab : a 
     _ = 1 := mul_inv_cancel _
 
 end CFSG.RankThree.PartOne.KFOUT3
+
+end
+
+namespace CFSG.RankThree.PartOne.KFOUT3
+open CFSG.RankThree.PartOne.KFU
+variable {K : Type} [Field K]
+
+public theorem card_Tor_le [Finite K] {p : ℕ} (hp : 0 < p) : Nat.card (Tor p K) ≤ p ^ 2 := by
+  have h1 : Function.Injective (fun t : Tor p K =>
+      (⟨Matrix.SpecialLinearGroup.toGL (t : SL3 K), t.2⟩ : torusSU p 3 K)) := by
+    intro s t hst
+    apply Subtype.ext
+    exact Matrix.SpecialLinearGroup.toGL_injective (congrArg Subtype.val hst)
+  exact (Nat.card_le_card_of_injective _ h1).trans (card_torusSU_le hp 2)
+
+end CFSG.RankThree.PartOne.KFOUT3
+
+namespace CFSG.RankThree.PartOne.KFOUT3
+variable {K : Type} [Field K]
+
+public theorem Tor_pow_eq_one {p : ℕ} {t : SL3 K} (ht : t ∈ Tor p K) : t ^ p = 1 := by
+  obtain ⟨v, hv1, hv, rfl⟩ := mem_Tor_iff.1 ht
+  apply Subtype.ext
+  rw [Matrix.SpecialLinearGroup.coe_pow, coe_diagSL, Matrix.diagonal_pow,
+    Matrix.SpecialLinearGroup.coe_one, ← Matrix.diagonal_one]
+  congr 1
+  funext i
+  rw [Pi.pow_apply, ← Units.val_pow_eq_pow_val, hv1 i, Units.val_one]
+
+end CFSG.RankThree.PartOne.KFOUT3

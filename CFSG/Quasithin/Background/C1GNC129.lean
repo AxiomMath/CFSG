@@ -2,6 +2,7 @@
 module
 
 public import CFSG.Quasithin.Background.C1GNC128
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
 
 public section
 
@@ -35,7 +36,7 @@ theorem le_cgsIn_of_isGNChoice {C₁ C₂ : Subgroup G → Subgroup G} (hC : IsG
     (X ⊓ Subgroup.centralizer (C₁ T : Set G)) ⊔ (X ⊓ Subgroup.normalizer (C₂ T : Set G)) ≤
       cgsIn X T := by
   obtain ⟨h1ne, h1Z, h1char, h2ne, h2B, h2char, -⟩ := hC.pair T hT hT0
-  have h1T : C₁ T ≤ T := h1Z.trans (omegaOneCenterOf_le_self T)
+  have h1T : C₁ T ≤ T := h1Z.trans (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le T)
   have h2T : C₂ T ≤ T := h2B.trans (baum_le T)
   have h2charT : ((C₂ T).subgroupOf T).Characteristic :=
     characteristic_subgroupOf_trans (baum_le T) h2B (characteristic_baum T) h2char
@@ -83,7 +84,7 @@ theorem lemma_C129_of_cgs {C₁ C₂ : Subgroup G → Subgroup G} (hC : IsGNChoi
   ·
     left
     refine le_antisymm ?_ hMX
-    have hO : pCoreOf 2 X ≤ T := B6.pCoreOf_two_le_of_isSylowTwoOf hT
+    have hO : pCoreOf 2 X ≤ T := pCoreOf_le_of_isSylowTwoOf hT
     rw [hT0, le_bot_iff] at hO
     intro x hx
     have : x ∈ X ⊓ Subgroup.centralizer (pCoreOf 2 X : Set G) := by

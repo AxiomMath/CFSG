@@ -104,9 +104,6 @@ private theorem rk2Mult_twF4der_twelve {l : ℕ} : rk2Mult ⟨.twF4der, l, 1⟩ 
   rw [rk2Mult_twF4der_val]
   decide
 
-private theorem griessAllModels_statement : CFSG.Open.GriessAllModelsStatement :=
-  CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
-
 private theorem card_center_eq_one_of_griess_psu33 {K : Type} [Group K] [Finite K]
     (hQ : CFSG.Open.IsQuasisimple K)
     (hM : CFSG.Blueprint.LieModel (K ⧸ Subgroup.center K) .PSU 3 3 1) :
@@ -114,7 +111,7 @@ private theorem card_center_eq_one_of_griess_psu33 {K : Type} [Group K] [Finite 
   have hM' : CFSG.Models.LieModel (K ⧸ Subgroup.center K) .PSU 3 3 1 :=
     CFSG.Models.LieModel.of_blueprint (by decide) hM
   have hdvd := CFSG.LocalAnalysis.RankThreeUC.S15.ksm_card_center_dvd (K := K)
-    griessAllModels_statement hQ hM'
+    Milestones.cl_lit_griess_schur_multipliers_all_models_statement hQ hM'
   have hgen : CFSG.Blueprint.Multiplier.genericOrders .PSU 3 3 1 = (1, 1) := by decide
   have hexc : CFSG.Blueprint.Multiplier.exceptionalOrders .PSU 3 3 1 = (1, 1) := by decide
   rw [hgen, hexc] at hdvd
@@ -143,7 +140,7 @@ private theorem pRank_three_le_two_of_forall_card_lt {G : Type} [Group G] [Finit
     CFSG.Open.pRank 3 (⊤ : Subgroup G) ≤ 2 := by
   refine CFSG.SectionRank.pRank_le (p := 3) (k := 2) (by norm_num) fun E _ hE => ?_
   obtain ⟨k, hk⟩ :=
-    CFSG.LocalAnalysis.GLTheoremA.exists_card_eq_pow_of_isElemAbelian (G := G) (by norm_num) hE
+    RankThreeUC.S15.two_le_pRank_centralizer_aux_card_pow (G := G) (by norm_num) hE
   have hlt := h E hE
   rw [hk] at hlt ⊢
   have hk3 : k < 3 := (Nat.pow_lt_pow_iff_right (by norm_num : 1 < 3)).1 hlt

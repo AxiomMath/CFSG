@@ -16,16 +16,6 @@ open CFSG.RankThree.PartOne.AUTSL
 
 namespace CFSG.StandardType.LieKnownR2.POmega.Inner
 
-private theorem icalc_mulAut_mul_conj {G : Type*} [Group G] (β : MulAut G) (γ : G) :
-    β * MulAut.conj γ = MulAut.conj (β γ) * β := by
-  refine MulEquiv.ext fun x => ?_
-  simp only [MulAut.mul_apply, MulAut.conj_apply, map_mul, map_inv]
-
-private theorem icalc_conj_mul_sq {G : Type*} [Group G] (β : MulAut G) (γ : G) :
-    (MulAut.conj γ * β) ^ 2 = MulAut.conj (γ * β γ) * β ^ 2 := by
-  rw [sq, sq, mul_assoc, ← mul_assoc β, icalc_mulAut_mul_conj, map_mul]
-  group
-
 private theorem icalc_conj_mul_pow_two_pow {G : Type*} [Group G] (γ : G) (β : MulAut G)
     (m : ℕ) : ∃ γ' : G, (MulAut.conj γ * β) ^ 2 ^ m = MulAut.conj γ' * β ^ 2 ^ m := by
   induction m with
@@ -33,7 +23,7 @@ private theorem icalc_conj_mul_pow_two_pow {G : Type*} [Group G] (γ : G) (β : 
   | succ m ih =>
     obtain ⟨γ', hγ'⟩ := ih
     refine ⟨γ' * (β ^ (2 ^ m)) γ', ?_⟩
-    rw [pow_succ, pow_mul, hγ', icalc_conj_mul_sq, pow_mul]
+    rw [pow_succ, pow_mul, hγ', LocalAnalysis.SymplecticFourStandard.FieldInvolution.conj_mul_sq, pow_mul]
 
 private theorem icalc_theta_mul_refl {K : Type} [Field K] [Finite K] [CharP K 2] :
     (theta : MulAut (Om8 K)) * AutOm.plusRefl (K := K) one_le_four =

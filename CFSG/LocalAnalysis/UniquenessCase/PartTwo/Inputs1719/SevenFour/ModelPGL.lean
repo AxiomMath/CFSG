@@ -376,44 +376,24 @@ section Transport
 
 variable {G H : Type} [Group G] [Group H]
 
-private theorem map_conj_map (ψ : G ≃* H) (D : Subgroup G) (n : G) :
-    (D.map (MulAut.conj n).toMonoidHom).map ψ.toMonoidHom =
-      (D.map ψ.toMonoidHom).map (MulAut.conj (ψ n)).toMonoidHom := by
-  rw [Subgroup.map_map, Subgroup.map_map]
-  congr 1
-  ext g
-  simp [MulAut.conj_apply, map_mul]
-
 private theorem ncard_hypOrbit_map_equiv (ψ : G ≃* H) (N D : Subgroup G) :
     (hypOrbit N D).ncard =
       (hypOrbit (N.map ψ.toMonoidHom) (D.map ψ.toMonoidHom)).ncard := by
   apply Set.ncard_congr (fun D' _ => D'.map ψ.toMonoidHom)
   · rintro D' ⟨n, hn, rfl⟩
-    exact ⟨ψ n, Subgroup.mem_map_of_mem _ hn, map_conj_map ψ D n⟩
+    exact ⟨ψ n, Subgroup.mem_map_of_mem _ hn, kfl3_map_conj_map ψ D n⟩
   · intro D1 D2 _ _ h
     exact Subgroup.map_injective ψ.injective h
   · rintro E ⟨n, hn, rfl⟩
     obtain ⟨n₀, hn₀, rfl⟩ := Subgroup.mem_map.mp hn
     exact ⟨D.map (MulAut.conj n₀).toMonoidHom, ⟨n₀, hn₀, rfl⟩,
-      map_conj_map ψ D n₀⟩
+      kfl3_map_conj_map ψ D n₀⟩
 
 end Transport
 
 section SubgroupOf
 
 variable {G : Type} [Group G] {A N D E : Subgroup G}
-
-private theorem map_conj_map_subtype (hD : D ≤ A) (n : A) :
-    ((D.subgroupOf A).map (MulAut.conj n).toMonoidHom).map A.subtype =
-      D.map (MulAut.conj (n : G)).toMonoidHom := by
-  have hcomp : A.subtype.comp (MulAut.conj n).toMonoidHom =
-      (MulAut.conj (n : G)).toMonoidHom.comp A.subtype := by
-    ext a
-    simp [MulAut.conj_apply]
-  rw [Subgroup.map_map]
-  rw [hcomp]
-  rw [← Subgroup.map_map]
-  rw [Subgroup.map_subgroupOf_eq_of_le hD]
 
 private theorem ncard_hypOrbit_subgroupOf (hN : N ≤ A) (hD : D ≤ A) :
     (hypOrbit (N.subgroupOf A) (D.subgroupOf A)).ncard = (hypOrbit N D).ncard := by
@@ -426,31 +406,6 @@ private theorem ncard_hypOrbit_subgroupOf (hN : N ≤ A) (hD : D ≤ A) :
     let nA : A := ⟨n, hN hn⟩
     exact ⟨(D.subgroupOf A).map (MulAut.conj nA).toMonoidHom, ⟨nA, hn, rfl⟩,
       map_conj_map_subtype hD nA⟩
-
-private theorem subgroupOf_inf_normalizer (hEA : E ≤ A) :
-    (A ⊓ normalizer (E : Set G)).subgroupOf A = normalizer (E.subgroupOf A) := by
-  ext x
-  simp only [Subgroup.mem_subgroupOf, Subgroup.mem_inf, Subgroup.mem_normalizer_iff]
-  constructor
-  · rintro ⟨hxA, hxN⟩ y
-    constructor
-    · intro hy
-      exact (Subgroup.mem_normalizer_iff.mp hxN (y : G)).1 hy
-    · intro hy
-      exact (Subgroup.mem_normalizer_iff.mp hxN (y : G)).2 hy
-  · intro hN
-    refine ⟨x.property, ?_⟩
-    intro g
-    constructor
-    · intro hg
-      have hgA : g ∈ A := hEA hg
-      exact (hN ⟨g, hgA⟩).1 hg
-    · intro hg
-      have hgA : g ∈ A := by
-        have hxg : g = (x : G)⁻¹ * ((x : G) * g * (x : G)⁻¹) * (x : G) := by group
-        rw [hxg]
-        exact A.mul_mem (A.mul_mem (A.inv_mem x.property) (hEA hg)) x.property
-      exact (hN ⟨g, hgA⟩).2 hg
 
 end SubgroupOf
 
@@ -655,7 +610,7 @@ theorem ncard_hypOrbit_of_isPGL2 (hM : LieModel ↥L .PSL 2 p e) (hp2 : p ≠ 2)
   have heq2 : (hypOrbit (Subgroup.normalizer E_A) D_A).ncard =
       (hypOrbit (A ⊓ normalizer (E : Set G)) D).ncard := by
     have hN : (A ⊓ normalizer (E : Set G)).subgroupOf A = Subgroup.normalizer E_A :=
-      subgroupOf_inf_normalizer (hE.1.trans hLA)
+      g211s_T0_subgroupOf (hE.1.trans hLA)
     have h := ncard_hypOrbit_subgroupOf (N := A ⊓ normalizer (E : Set G)) (D := D)
       inf_le_left (hD.1.trans (hE.1.trans hLA))
     rwa [hN] at h

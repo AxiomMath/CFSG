@@ -35,22 +35,12 @@ open scoped Classical
   (baseFunctionEquiv m).trans
     (MulEquiv.funMultiplicative (Multiplicative (ZMod 2)) (ZMod m)).symm
 
-theorem frattini_map_mulEquiv {A B : Type*} [Group A] [Group B] (e : A ≃* B) :
-    (frattini A).map e.toMonoidHom = frattini B := by
-  apply le_antisymm
-  · exact (Subgroup.map_le_iff_le_comap).mpr
-      (frattini_le_comap_frattini_of_surjective e.surjective)
-  · intro b hb
-    refine Subgroup.mem_map.mpr ⟨e.symm b, ?_, e.apply_symm_apply b⟩
-    exact frattini_le_comap_frattini_of_surjective
-      (φ := e.symm.toMonoidHom) e.symm.surjective hb
-
 @[expose] def baseFrattiniQuotientEquiv (n : ℕ) (hn : 1 ≤ n) :
     baseSubgroup (2 ^ n) ⧸ frattini (baseSubgroup (2 ^ n)) ≃*
       CFSG.StandardHomocyclicCover (Multiplicative (ZMod 2)) 2 :=
   letI : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   (QuotientGroup.congr _ _ (baseHomocyclicEquiv (2 ^ n))
-    (frattini_map_mulEquiv (baseHomocyclicEquiv (2 ^ n)))).trans
+    (RankThree.PartOne.Torsion37.frattini_map_mulEquiv (baseHomocyclicEquiv (2 ^ n)))).trans
       (CFSG.standardHomocyclicCoverFrattiniQuotientEquiv
         (Multiplicative (ZMod 2)) 2 n hn)
 

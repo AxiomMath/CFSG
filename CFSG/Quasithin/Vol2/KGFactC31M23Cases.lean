@@ -7,6 +7,12 @@ public import CFSG.Quasithin.Vol2.KGFactC31Duad
 public import CFSG.Quasithin.Vol2.KGFactC31E8
 public import CFSG.Quasithin.Vol2.KGFactC31M23Ref
 public import CFSG.Quasithin.Vol2.KGFactC31A7
+import CFSG.Mathlib.Data.List.Basic
+import Certificates.Kernel.KGC31M23.CosFacts
+import Certificates.Kernel.KGC31M23.CosGlue
+import Certificates.Kernel.KGC31M23.Facts
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
 
 public section
 
@@ -85,7 +91,7 @@ theorem card_centralizer_eq_cb {k : ℕ} {v : Fin k → G₀}
       exact this.eq.symm
   · intro T g hT
     unfold commAll
-    exact all_iff_of_forall₂ hbs fun b x hb => (tblEq_iff_eq (Rep.compT hT hb) (Rep.compT hb hT))
+    exact all_iff_of_forall₂ hbs fun b x hb => (KS.Tbl.tblEq_iff_eq (Rep.compT hT hb) (Rep.compT hb hT))
   · intro g hg
     rw [← hi₀]
     exact hg i₀
@@ -138,7 +144,7 @@ theorem card_eNorm_eq {k : ℕ} {v : Fin k → G₀} (hv : EBasis v) :
     Nat.card (eNorm hv) = Nat.card {g : NativeSporadic.M23 // (g : Equiv.Perm (Fin 23)) ∈
       eNorm (hv.map (f := NativeSporadic.M23.subtype) Subtype.val_injective)} := by
   refine Nat.card_congr (Equiv.subtypeEquivRight fun x => ?_)
-  rw [mem_eNorm_iff hv, mem_eNorm_iff]
+  rw [M22.mem_eNorm_iff hv, M22.mem_eNorm_iff]
   refine forall_congr' fun i => exists_congr fun c => ?_
   have hE : eElt (fun i => NativeSporadic.M23.subtype (v i)) c =
       ((eElt v c : G₀) : Equiv.Perm (Fin 23)) := (map_eElt NativeSporadic.M23.subtype c).symm
@@ -150,9 +156,9 @@ theorem card_eNorm_eq {k : ℕ} {v : Fin k → G₀} (hv : EBasis v) :
 theorem coe_mem_eNorm {k : ℕ} {v : Fin k → G₀} (hv : EBasis v) {g : G₀} (hg : g ∈ eNorm hv) :
     (g : Equiv.Perm (Fin 23)) ∈
       eNorm (hv.map (f := NativeSporadic.M23.subtype) Subtype.val_injective) := by
-  rw [mem_eNorm_iff]
+  rw [M22.mem_eNorm_iff]
   intro i
-  obtain ⟨c, hc⟩ := (mem_eNorm_iff hv g).mp hg i
+  obtain ⟨c, hc⟩ := (M22.mem_eNorm_iff hv g).mp hg i
   refine ⟨c, ?_⟩
   have := congrArg Subtype.val hc
   rw [show eElt (fun i => NativeSporadic.M23.subtype (v i)) c =
@@ -163,21 +169,17 @@ theorem card_eNorm_w_le :
     Nat.card (eNorm basis_w) ≤ 40320 := by
   classical
   have hvP := basis_w.map (f := NativeSporadic.M23.subtype) Subtype.val_injective
-  rw [card_eNorm_eq, ← c_ccount_w]
-  exact card_le_of_cosetOK hvP forall₂_w 0 vW_zero c_coset_w (P := fun g => g ∈ eNorm hvP)
+  rw [card_eNorm_eq, ← CertificateChecks.KernelKGC31M23.cos_w]
+  exact card_le_of_cosetOK hvP forall₂_w 0 vW_zero CertificateChecks.KernelKGC31M23.cosW (P := fun g => g ∈ eNorm hvP)
     (fun T g hT => normAll_iff hn23 hvP forall₂_w hT) fun _ h => h
 
 theorem card_eNorm_e8_le :
     Nat.card (eNorm basis_e8) ≤ 1344 := by
   classical
   have hvP := basis_e8.map (f := NativeSporadic.M23.subtype) Subtype.val_injective
-  rw [card_eNorm_eq, ← c_ccount_e8]
-  exact card_le_of_cosetOK hvP forall₂_e8 0 vE8_zero c_coset_e8 (P := fun g => g ∈ eNorm hvP)
+  rw [card_eNorm_eq, ← CertificateChecks.KernelKGC31M23.cos_e]
+  exact card_le_of_cosetOK hvP forall₂_e8 0 vE8_zero CertificateChecks.KernelKGC31M23.cosE (P := fun g => g ∈ eNorm hvP)
     (fun T g hT => normAll_iff hn23 hvP forall₂_e8 hT) fun _ h => h
-
-theorem triT_lt : ∀ i ∈ triT, i < 23 := by decide
-
-theorem hexH_lt : ∀ i ∈ hexH, i < 23 := by decide
 
 @[expose] def nTri : Subgroup G₀ :=
   eNorm basis_duad ⊓ (ptStab 23 triT).comap NativeSporadic.M23.subtype
@@ -200,19 +202,19 @@ theorem card_nTri_le :
       exact ⟨coe_mem_eNorm basis_duad hx, hp⟩
     · rintro ⟨hx, hp⟩
       refine ⟨?_, hp⟩
-      rw [mem_eNorm_iff basis_duad]
+      rw [M22.mem_eNorm_iff basis_duad]
       intro i
-      obtain ⟨c, hc⟩ := (mem_eNorm_iff hvP _).mp hx i
+      obtain ⟨c, hc⟩ := (M22.mem_eNorm_iff hvP _).mp hx i
       refine ⟨c, Subtype.ext ?_⟩
       rw [show ((eElt vDuad c : G₀) : Equiv.Perm (Fin 23)) =
         eElt (fun i => NativeSporadic.M23.subtype (vDuad i)) c from
           map_eElt NativeSporadic.M23.subtype c]
       exact hc
-  rw [h, ← c_ccount_duad]
-  exact card_le_of_cosetOK hvP forall₂_duad 0 vDuad_zero c_coset_duad
+  rw [h, ← CertificateChecks.KernelKGC31M23.cos_t]
+  exact card_le_of_cosetOK hvP forall₂_duad 0 vDuad_zero CertificateChecks.KernelKGC31M23.cosT
     (P := fun g => g ∈ eNorm hvP ∧ g ∈ ptStab 23 triT)
     (fun T g hT => by
-      rw [Bool.and_eq_true, normAll_iff hn23 hvP forall₂_duad hT, fixesAll_iff triT_lt hT]
+      rw [Bool.and_eq_true, normAll_iff hn23 hvP forall₂_duad hT, fixesAll_iff CertificateChecks.KernelKGC31M23.htri hT]
       rfl)
     fun _ h => h.1
 
@@ -236,11 +238,6 @@ theorem card_genOf {ws : List (List ℤ)} {Q : RawSchreierDatum 23}
     (hv : ValidSchreier Q) : Nat.card (genOf ws) = Q.orderCertificate := by
   rw [Q.orderCertificate_eq_card hv, hQ, ← map_genOf,
     Subgroup.card_map_of_injective Subtype.val_injective]
-
-theorem exists_index_of_mem {ws : List (List ℤ)} (hl : ws.length = 2) {w : List ℤ}
-    (hw : w ∈ ws) : ∃ j < 2, ws.getD j [] = w := by
-  obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hw
-  exact ⟨j, hl ▸ hj, List.getD_eq_getElem _ _ hj⟩
 
 theorem genOf_le {ws : List (List ℤ)} (hl : ws.length = 2) {K : Subgroup G₀}
     (h : ∀ j < 2, elt (ws.getD j []) ∈ K) : genOf ws ≤ K := by
@@ -305,7 +302,7 @@ theorem eMasks_length : eMasks.length = 2 := rfl
 theorem conj_w {j : ℕ} (hj : j < 2) (i : Fin 4) :
     elt (wGenW.getD j []) * vW i * (elt (wGenW.getD j []))⁻¹ =
       eElt vW fun r => matOf 4 wMasks j r i :=
-  conj_gen forall₂_w c_masks_w (by rw [wGenW_length]; exact hj)
+  conj_gen forall₂_w CertificateChecks.KernelKGC31M23.mW (by rw [wGenW_length]; exact hj)
     (by rw [wMasks_length]; exact hj) i
 
 theorem Mw_le_eNorm : Mw ≤ eNorm basis_w :=
@@ -336,7 +333,7 @@ theorem fix_w_iff (i : Fin 23) :
     (∀ u ∈ eSub (basis_w.map (f := NativeSporadic.M23.subtype) Subtype.val_injective),
       u i = i) ↔ i ∈ hexSet := by
   rw [fix_eSub_iff, mem_hexSet]
-  exact fixSetIs_iff forall₂_w c_fix_w i
+  exact fixSetIs_iff forall₂_w CertificateChecks.KernelKGC31M23.fsW i
 
 theorem Mw_le_setStab (x : ↥Mw) :
     NativeSporadic.M23.subtype (Mw.subtype x) ∈ setStab hexSet :=
@@ -361,8 +358,8 @@ theorem card_fix_hexH :
       ((x : G₀) : Equiv.Perm (Fin 23)) i = i} = 16 := by
   classical
   have h := card_subtype_eq_countProducts hn23 wChain c_wChain_check
-    (P := fun g => ∀ i : Fin 23, i.val ∈ hexH → g i = i) fun T g hT => fixesAll_iff hexH_lt hT
-  rw [c_kerH] at h
+    (P := fun g => ∀ i : Fin 23, i.val ∈ hexH → g i = i) fun T g hT => fixesAll_iff CertificateChecks.KernelKGC31M23.hexP hT
+  rw [CertificateChecks.KernelKGC31M23.hex] at h
   have hQ : wChain.originalSubgroup = Mw.map NativeSporadic.M23.subtype := by
     rw [wChain, certificate_originalSubgroup, Mw, map_genOf]
     rfl
@@ -421,13 +418,13 @@ theorem refData_w :
   norm := Mw_le_eNorm
   perf := fun _ hK _ => Mw_eq ▸ hK
   simple := by
-    have := A7.alt7_simple
+    have := alt7_simple
     exact simple_of_surj wAlt wAlt_surjective ker_wAlt
 
 theorem conj_duad {j : ℕ} (hj : j < 2) (i : Fin 4) :
     elt (tGenW.getD j []) * vDuad i * (elt (tGenW.getD j []))⁻¹ =
       eElt vDuad fun r => matOf 4 tMasks j r i :=
-  conj_gen forall₂_duad c_masks_duad (by rw [tGenW_length]; exact hj)
+  conj_gen forall₂_duad CertificateChecks.KernelKGC31M23.mT (by rw [tGenW_length]; exact hj)
     (by rw [tMasks_length]; exact hj) i
 
 theorem duadMat_comm : ∀ j < 2, matOf 4 tMasks j * Duad.Om = Duad.Om * matOf 4 tMasks j := by
@@ -479,17 +476,17 @@ theorem fix_duad_iff (i : Fin 23) :
     (∀ u ∈ eSub (basis_duad.map (f := NativeSporadic.M23.subtype) Subtype.val_injective),
       u i = i) ↔ i.val ∈ triT := by
   rw [fix_eSub_iff]
-  exact fixSetIs_iff forall₂_duad c_fix_duad i
+  exact fixSetIs_iff forall₂_duad CertificateChecks.KernelKGC31M23.fsT i
 
 theorem Mduad_le_nTri : Mduad ≤ nTri :=
   genOf_le tGenW_length fun j hj => mem_nTri.mpr ⟨duadGen_norm hj, by
-    have h := c_tGen_fix
+    have h := CertificateChecks.KernelKGC31M23.fixG
     rw [List.all_eq_true] at h
     have hmem : tab (wordG gensG (tGenW.getD j [])) ∈ tGen := by
       rw [List.getD_eq_getElem _ _ (by rw [tGenW_length]; exact hj)]
       exact List.mem_map.mpr ⟨_, List.getElem_mem _, rfl⟩
     have h1 := h _ hmem
-    rw [fixesAll_iff triT_lt (rep_toTable hn23 _), tab_eq] at h1
+    rw [fixesAll_iff CertificateChecks.KernelKGC31M23.htri (rep_toTable hn23 _), tab_eq] at h1
     exact h1⟩
 
 theorem Mduad_eq : Mduad = nTri :=
@@ -560,7 +557,7 @@ theorem refData_duad :
 theorem conj_e8 {j : ℕ} (hj : j < 2) (i : Fin 3) :
     elt (eGenW.getD j []) * vE8 i * (elt (eGenW.getD j []))⁻¹ =
       eElt vE8 fun r => matOf 3 eMasks j r i :=
-  conj_gen forall₂_e8 c_masks_e8 (by rw [eGenW_length]; exact hj)
+  conj_gen forall₂_e8 CertificateChecks.KernelKGC31M23.mE (by rw [eGenW_length]; exact hj)
     (by rw [eMasks_length]; exact hj) i
 
 theorem Me_le_eNorm : Me ≤ eNorm basis_e8 :=
@@ -593,7 +590,7 @@ theorem refData_e8 :
       rw [card_eSub, card_eNorm_e8] at h1
       have h2 : Nat.card φ.range =
           Nat.card ↥(CFSG.Assembly.LowTwoRank.StatedSL 3 (ZMod 2)) := by
-        rw [E8.card_statedSL3]; omega
+        rw [StatedAPI.card_statedSL_three_zmod_two]; omega
       rw [← MonoidHom.range_eq_top]
       exact Subgroup.eq_top_of_card_eq _ h2
     have := E8.isSimpleGroup_statedSL3
@@ -602,7 +599,7 @@ theorem refData_e8 :
 theorem s_le_w : eSub basis_s ≤ eSub basis_w := by
   rw [eSub_eq_closure basis_s, Subgroup.closure_le]
   rintro _ ⟨i, rfl⟩
-  obtain ⟨c, hc⟩ := eq_eElt_of_coords hn23 forall₂_w forall₂_s c_s_in_w i
+  obtain ⟨c, hc⟩ := eq_eElt_of_coords hn23 forall₂_w forall₂_s CertificateChecks.KernelKGC31M23.sIn i
   have h3 : vS i = eElt vW c := by
     apply Subtype.ext
     rw [hc]
@@ -626,10 +623,10 @@ theorem orderOf_elt {w : List ℤ} {q : ℕ} (hq : 0 < q) (h : ordTest 23 q (wor
   rw [← Subgroup.orderOf_coe]
   exact (ordTest_iff perm_faithful (rep_elt w) hq).1 h
 
-theorem orderOf_x5 : orderOf x5 = 5 := orderOf_elt (by norm_num) c_ord5
-theorem orderOf_x7 : orderOf x7 = 7 := orderOf_elt (by norm_num) c_ord7
-theorem orderOf_x11 : orderOf x11 = 11 := orderOf_elt (by norm_num) c_ord11
-theorem orderOf_x23 : orderOf x23 = 23 := orderOf_elt (by norm_num) c_ord23
+theorem orderOf_x5 : orderOf x5 = 5 := orderOf_elt (by norm_num) CertificateChecks.KernelKGC31M23.ord5
+theorem orderOf_x7 : orderOf x7 = 7 := orderOf_elt (by norm_num) CertificateChecks.KernelKGC31M23.ord7
+theorem orderOf_x11 : orderOf x11 = 11 := orderOf_elt (by norm_num) CertificateChecks.KernelKGC31M23.ord11
+theorem orderOf_x23 : orderOf x23 = 23 := orderOf_elt (by norm_num) CertificateChecks.KernelKGC31M23.ord23
 
 theorem exists_powTab {x : G₀} {w : List ℤ} (hx : x = elt w) {q : ℕ} (hq : orderOf x = q)
     {y : G₀} (hy : y ∈ Subgroup.zpowers x) :
@@ -671,7 +668,7 @@ theorem forall₂_cand {k : ℕ} (hk : k < 8) {l : ℕ} {v : Fin l → G₀}
       ((cand k : G₀) : Equiv.Perm (Fin 23)) * ((v i : G₀) : Equiv.Perm (Fin 23)) *
         ((cand k : G₀) : Equiv.Perm (Fin 23))⁻¹) := by
   have hc : Rep 23 (candT k) ((cand k : G₀) : Equiv.Perm (Fin 23)) := rep_elt _
-  have h := c_candInv
+  have h := CertificateChecks.KernelKGC31M23.candInv
   rw [List.all_eq_true] at h
   have hci := Rep.inv_of_invOK hc (h k (List.mem_range.mpr hk))
   exact forall₂_conjTab hbs hc hci
@@ -702,7 +699,7 @@ theorem orbSub_cases5 {y t : G₀}
     .cons (forall₂_cand (by norm_num) forall₂_duad) (.cons (forall₂_cand (by norm_num) forall₂_w)
       (.cons (forall₂_cand (by norm_num) forall₂_w)
         (.cons (forall₂_cand (by norm_num) forall₂_w) .nil)))
-  obtain ⟨cg, hcg, hcl⟩ := orbSub_eq_of_orbCheck hn23 c_orb5 hcands he hT hey hTt (by norm_num)
+  obtain ⟨cg, hcg, hcl⟩ := orbSub_eq_of_orbCheck hn23 CertificateChecks.KernelKGC31M23.orb5 hcands he hT hey hTt (by norm_num)
     (pow_eq_one_of_mem orderOf_x5 hy) hmove' hcomm'
   have hmap : (orbSub y t).map NativeSporadic.M23.subtype =
       orbSub (y : Equiv.Perm (Fin 23)) (t : Equiv.Perm (Fin 23)) := orbSub_map _ y t
@@ -735,7 +732,7 @@ theorem orbSub_cases7 {y t : G₀}
     .cons (forall₂_cand (by norm_num) forall₂_e8) (.cons (forall₂_cand (by norm_num) forall₂_w)
       (.cons (forall₂_cand (by norm_num) forall₂_e8)
         (.cons (forall₂_cand (by norm_num) forall₂_s) .nil)))
-  obtain ⟨cg, hcg, hcl⟩ := orbSub_eq_of_orbCheck hn23 c_orb7 hcands he hT hey hTt (by norm_num)
+  obtain ⟨cg, hcg, hcl⟩ := orbSub_eq_of_orbCheck hn23 CertificateChecks.KernelKGC31M23.orb7 hcands he hT hey hTt (by norm_num)
     (pow_eq_one_of_mem orderOf_x7 hy) hmove' hcomm'
   have hmap : (orbSub y t).map NativeSporadic.M23.subtype =
       orbSub (y : Equiv.Perm (Fin 23)) (t : Equiv.Perm (Fin 23)) := orbSub_map _ y t
@@ -753,7 +750,7 @@ theorem not_bad11 {y t : G₀}
   obtain ⟨e, he, hey⟩ := exists_powTab rfl orderOf_x11 hy
   obtain ⟨T, hT, hTt⟩ := exists_invTab ht
   obtain ⟨hmove', hcomm'⟩ := perm_facts hmove hcomm
-  exact false_of_actCheck hn23 c_act11 hT he hey hTt hmove' hcomm'
+  exact false_of_actCheck hn23 CertificateChecks.KernelKGC31M23.act11 hT he hey hTt hmove' hcomm'
 
 theorem not_bad23 {y t : G₀}
     (hy : y ∈ Subgroup.zpowers x23) (ht : orderOf t = 2) (hmove : y * t * y⁻¹ ≠ t)
@@ -761,7 +758,7 @@ theorem not_bad23 {y t : G₀}
   obtain ⟨e, he, hey⟩ := exists_powTab rfl orderOf_x23 hy
   obtain ⟨T, hT, hTt⟩ := exists_invTab ht
   obtain ⟨hmove', hcomm'⟩ := perm_facts hmove hcomm
-  exact false_of_actCheck hn23 c_act23 hT he hey hTt hmove' hcomm'
+  exact false_of_actCheck hn23 CertificateChecks.KernelKGC31M23.act23 hT he hey hTt hmove' hcomm'
 
 end CFSG.Quasithin.KGC31.M23
 

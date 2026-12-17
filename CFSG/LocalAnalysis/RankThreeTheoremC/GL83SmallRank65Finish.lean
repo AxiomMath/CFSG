@@ -3,6 +3,7 @@ module
 public import CFSG.Open.RankThreeDefs
 import CFSG.Goldschmidt.Steps.G310Basic
 import CFSG.LocalAnalysis.RankThreeUC.TheoremDClauseCCore
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -10,64 +11,15 @@ namespace CFSG.LocalAnalysis.RankThreeTheoremC
 
 open CFSG.Open Subgroup
 
-private theorem finish65_fusionIsSylowIn_conj {G : Type} [Group G] {f : ℕ} {S O : Subgroup G}
-    (hS : fusionIsSylowIn f S O) {h : G} (hh : h ∈ normalizer (O : Set G)) :
-    fusionIsSylowIn f (S.map (MulAut.conj h).toMonoidHom) O := by
-  obtain ⟨hSO, hSp, hmax⟩ := hS
-  refine ⟨?_, hSp.map _, fun P hPO hPp hTP => ?_⟩
-  · rintro _ ⟨s, hs, rfl⟩
-    exact (mem_normalizer_iff.mp hh s).mp (hSO hs)
-  · have hh' : h⁻¹ ∈ normalizer (O : Set G) := inv_mem hh
-    have h1 : S ≤ P.map (MulAut.conj h⁻¹).toMonoidHom := fun s hs =>
-      ⟨h * s * h⁻¹, hTP ⟨s, hs, rfl⟩, by simp [mul_assoc]⟩
-    have h2 : P.map (MulAut.conj h⁻¹).toMonoidHom ≤ O := by
-      rintro _ ⟨p, hp, rfl⟩
-      exact (mem_normalizer_iff.mp hh' p).mp (hPO hp)
-    have h3 := hmax _ h2 (hPp.map _) h1
-    refine le_antisymm (fun x hx => ?_) hTP
-    have hx' : h⁻¹ * x * h ∈ S := by
-      rw [← h3]
-      exact ⟨x, hx, by simp⟩
-    exact ⟨h⁻¹ * x * h, hx', by simp [MulAut.conj_apply, mul_assoc]⟩
-
-private theorem finish65_mem_normalizer_of_map_eq {G : Type} [Group G] {S : Subgroup G} {c h : G}
-    (hTc : S.map (MulAut.conj h).toMonoidHom = S.map (MulAut.conj c).toMonoidHom) :
-    c⁻¹ * h ∈ normalizer (S : Set G) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    have hx1 : h * x * h⁻¹ ∈ S.map (MulAut.conj c).toMonoidHom := by
-      rw [← hTc]
-      exact ⟨x, hx, rfl⟩
-    obtain ⟨s, hs, hsx⟩ := hx1
-    have hsx' : c * s * c⁻¹ = h * x * h⁻¹ := hsx
-    have : c⁻¹ * h * x * (c⁻¹ * h)⁻¹ = s := by
-      calc c⁻¹ * h * x * (c⁻¹ * h)⁻¹ = c⁻¹ * (h * x * h⁻¹) * c := by group
-        _ = c⁻¹ * (c * s * c⁻¹) * c := by rw [hsx']
-        _ = s := by group
-    rw [this]
-    exact hs
-  · intro hx
-    have hx1 : h * x * h⁻¹ ∈ S.map (MulAut.conj c).toMonoidHom :=
-      ⟨c⁻¹ * h * x * (c⁻¹ * h)⁻¹, hx, by
-        show c * (c⁻¹ * h * x * (c⁻¹ * h)⁻¹) * c⁻¹ = h * x * h⁻¹
-        group⟩
-    rw [← hTc] at hx1
-    obtain ⟨s, hs, hsx⟩ := hx1
-    have hsx' : h * s * h⁻¹ = h * x * h⁻¹ := hsx
-    have : s = x := mul_left_cancel (mul_right_cancel hsx')
-    rwa [← this]
-
 private theorem finish65_le_of_normalizer_le {G : Type} [Group G] [Finite G] {M H O S : Subgroup G}
     {f : ℕ} (hf : f.Prime) (hO3 : ¬ 3 ∣ Nat.card O) (hHO : H ≤ normalizer (O : Set G))
     (hOM : O ≤ M) (hS : fusionIsSylowIn f S O) (hSM : normalizer (S : Set G) ≤ M) : H ≤ M := by
   intro h hh
-  have hT := finish65_fusionIsSylowIn_conj hS (hHO hh)
+  have hT := RankFourTheoremC.PEmpty.p65_fusionIsSylowIn_conj hS (hHO hh)
   have hbot3 : IsPGroup 3 (⊥ : Subgroup G) := IsPGroup.of_card (n := 0) (by simp)
   obtain ⟨c, hc, hTc⟩ := CFSG.Goldschmidt.G310.exists_conj_of_invariant_sylows
     Nat.prime_three hf hbot3 hO3 bot_le hS hT bot_le bot_le
-  have hn := finish65_mem_normalizer_of_map_eq hTc
+  have hn := AGLEmbedding.inv_mul_mem_normalizer_of_map_conj_eq hTc
   have := M.mul_mem (hOM (mem_inf.mp hc).1) (hSM hn)
   simpa using this
 

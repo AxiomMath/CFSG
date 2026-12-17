@@ -73,3 +73,45 @@ theorem statedClassicalModel_center_quotient [Finite F] {p f : ℕ}
   ⟨hadm, F, inferInstance, inferInstance, hF, ⟨centerQuotientEquiv n F⟩⟩
 
 end CFSG.LieType.Universal.Symplectic
+
+end
+
+namespace CFSG.Quasithin.MS93.Sp4L
+open CFSG.Quasithin
+open CFSG.Assembly.LowTwoRank
+open CFSG.Quasithin.JonesParshall
+open scoped Matrix
+
+end CFSG.Quasithin.MS93.Sp4L
+
+namespace CFSG.Timmesfeld.Transvection
+open Matrix
+open CFSG.LieType
+open CFSG.LieType.Steinberg
+open CFSG.LieType.Universal
+open CFSG.LieType.Universal.Symplectic
+open TauCeti.GLSymplecticFin
+open CFSG.Assembly.LowTwoRank
+open scoped commutatorElement
+variable {n : ℕ} {K : Type} [Field K]
+
+public theorem center_statedSp_eq_bot [CharP K 2] (hn : 1 ≤ n) : Subgroup.center (StatedSp n K) = ⊥ := by
+  rw [eq_bot_iff]
+  intro g hg
+  rw [center_eq n K, Subgroup.mem_subgroupOf, StatedScalars, MonoidHom.mem_range] at hg
+  obtain ⟨u, hu⟩ := hg
+  have hmem : (g : GL (Fin n ⊕ Fin n) K) ∈ TauCeti.GLSymplectic (Fin n) K :=
+    CFSG.ClassicalGroups.Symplectic.statedSp_eq_GLSymplectic (n := n) (K := K) ▸ g.2
+  rw [TauCeti.GLSymplectic.mem_iff, ← hu] at hmem
+  have h := congrFun (congrFun hmem (Sum.inl ⟨0, hn⟩)) (Sum.inr ⟨0, hn⟩)
+  simp [Matrix.GeneralLinearGroup.coe_scalar, Matrix.J] at h
+  have hu1 : (u : K) = 1 := by
+    have e : ((u : K) + 1) * ((u : K) + 1) = (u : K) * u + 1 + ((u : K) + u) := by ring
+    rw [h, CharTwo.add_self_eq_zero, CharTwo.add_self_eq_zero, add_zero] at e
+    have h0 := mul_self_eq_zero.1 e
+    rwa [add_eq_zero_iff_eq_neg, CharTwo.neg_eq] at h0
+  have hu' : u = 1 := Units.ext hu1
+  rw [Subgroup.mem_bot]
+  exact Subtype.ext (by rw [← hu, hu', map_one]; rfl)
+
+end CFSG.Timmesfeld.Transvection

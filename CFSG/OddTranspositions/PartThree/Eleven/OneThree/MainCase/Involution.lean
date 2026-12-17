@@ -28,7 +28,7 @@ theorem mem_pCore_of_mem_twoOddCore_of_mul_self_eq_one {X : Type} [Group X] [Fin
   have hdvd : orderOf (QuotientGroup.mk' (CFSG.pCore 2 X) k) ∣
       Nat.card (CFSG.oddCore (X ⧸ CFSG.pCore 2 X)) :=
     Subgroup.orderOf_dvd_natCard _ hk'
-  have hodd := CFSG.ABGLocalTools.odd_card_oddCore (H := X ⧸ CFSG.pCore 2 X)
+  have hodd := GH74.GLS.SP.Local.zstar_odd_card_oddCore (H := X ⧸ CFSG.pCore 2 X)
   have hone : orderOf (QuotientGroup.mk' (CFSG.pCore 2 X) k) = 1 := by
     have hdvd2 : orderOf (QuotientGroup.mk' (CFSG.pCore 2 X) k) ∣ 2 :=
       orderOf_dvd_of_pow_eq_one (by simpa [pow_two] using hsq)
@@ -67,7 +67,7 @@ theorem commute_of_mul_sq_mem_pCore (hC : HypothesisC D) {c d : Halpha D hC.alph
       simpa [pow_two] using (orderOf_dvd_iff_pow_eq_one).mp h2
     have hsqG : ((c : G) * (d : G)) ^ 2 = 1 := by
       simpa only [Subgroup.coe_mul, Subgroup.coe_one, pow_two] using congrArg Subtype.val hsqH
-    exact (CFSG.Timmesfeld.commute_iff_mul_sq_eq_one hc2 hd2).mpr hsqG
+    exact (commute_iff_sq_eq_one hc2 hd2).mpr hsqG
   · rw [hn] at hodd
     have hn0 : n = 0 := by
       by_contra hn0
@@ -165,7 +165,7 @@ theorem commute_conj_of_mul_not_mem_pCore (hC : HypothesisC D) {c v : Halpha D h
       simpa [pow_two] using (orderOf_dvd_iff_pow_eq_one).mp h2
     have hsqG : ((c : G) * (b : G)) ^ 2 = 1 := by
       simpa only [Subgroup.coe_mul, Subgroup.coe_one, pow_two] using congrArg Subtype.val hsqH
-    exact (CFSG.Timmesfeld.commute_iff_mul_sq_eq_one hc2 hb2).mpr hsqG
+    exact (commute_iff_sq_eq_one hc2 hb2).mpr hsqG
   · exact absurd hodd (Nat.not_odd_iff_even.mpr (even_iff_two_dvd.mpr hdvd))
 
 end CFSG.OddTranspositions.PartThree.ElevenThree

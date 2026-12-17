@@ -6,6 +6,7 @@ public import Certificates.Kernel.J4Q.IsetBr
 public import Certificates.Kernel.J4Q.Orbits
 public import Certificates.Kernel.J4Q.LocVec
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Shared.Certificates.Kernel.J4Q.X0Orb
 
 public section
 
@@ -107,15 +108,15 @@ theorem insK_eq : ∀ l : List Nat, insK l = l.insertionSort (· ≤ ·)
 
 theorem span4_eq (v : Nat) : span4 v = spB v := by
   unfold span4 spB
-  simp only [xiT_U, actT_U]
+  simp only [xiT_U, CFSG.KC.J4Q.actB_sound]
 
 theorem fpfL_eq (S : List Nat) : fpfL S = S.all fun s => s == 0 || actB (xkP 1) s != s := by
   unfold fpfL
-  simp only [xiT_U, actT_U]
+  simp only [xiT_U, CFSG.KC.J4Q.actB_sound]
 
 theorem invL_eq (S : List Nat) : invL S = S.all fun s => S.contains (actB (xkP 1) s) := by
   unfold invL
-  simp only [xiT_U, actT_U]
+  simp only [xiT_U, CFSG.KC.J4Q.actB_sound]
 
 theorem llb_chk : (LLB == L17) = true := by quickRfl
 
@@ -140,7 +141,7 @@ theorem duad_ok : chkDuad = true := by
 
 theorem lines_ok : chkLines = true := by
   unfold chkLines span4 fpfL
-  simp only [xiT_U, actT_U]
+  simp only [xiT_U, CFSG.KC.J4Q.actB_sound]
   quickRfl
 
 theorem v12_chk : (VGL.length == 5 && VGL.all (fun G => G.length == 16 && decide G.Nodup &&

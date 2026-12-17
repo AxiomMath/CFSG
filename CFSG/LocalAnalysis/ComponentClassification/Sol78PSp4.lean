@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.GrSLitHeldBasic
 public import CFSG.LocalAnalysis.ComponentClassification.Sol78Basic
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticFlagOrder
 public import CFSG.LieType.Classical.SteinbergBLSymplectic
+import CFSG.Shared.LocalAnalysis.ComponentClassification.PSL3FourExactModel
 
 public section
 
@@ -47,7 +48,7 @@ theorem not_psp4_of_l34 {G : Type} [Group G]
     {L : Subgroup G} (h : GrSLit.IsL34Type (↥L ⧸ Open.fusionZStar ↥L)) :
     ¬ ∃ (K : Type) (_ : Field K) (_ : Finite K), Odd (Nat.card K) ∧
       Nonempty (↥L ⧸ Open.fusionZStar ↥L ≃* StatedProj (StatedSp 2 K)) := by
-  obtain ⟨ψ⟩ := CatFactsSmall.nonempty_equiv_psl34_of_lieModel h
+  obtain ⟨ψ⟩ := EvenSporadicStandard.L34Q8.nonempty_equiv_S_of_lieModel h
   have hcard : Nat.card (↥L ⧸ Open.fusionZStar ↥L) = 20160 := by
     rw [Nat.card_congr ψ.toEquiv, PSL3Four.card_S]
   refine not_exists_statedProjSp_of_card fun q hq h3 hdvd => ?_

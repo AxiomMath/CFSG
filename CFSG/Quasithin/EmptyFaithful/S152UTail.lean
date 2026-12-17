@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdGen
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.EmptyFaithful.S152Stmts
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,10 +24,6 @@ theorem HasSectionIso.mono {G : Type} [Group G] {X X' : Subgroup G} {Y : Type} [
     (h : HasSectionIso X Y) (hXX' : X ≤ X') : HasSectionIso X' Y := by
   obtain ⟨A, N, hN, hAX, e⟩ := h
   exact ⟨A, N, hN, hAX.trans hXX', e⟩
-
-theorem oPrimeResidualOf_mono_aux {G : Type} [Group G] (p : ℕ) {X Y : Subgroup G} (h : X ≤ Y) :
-    oPrimeResidualOf p X ≤ oPrimeResidualOf p Y :=
-  Subgroup.closure_mono fun _ hx => ⟨h hx.1, hx.2⟩
 
 theorem centerOf_eq_pCoreOf_aux {G : Type} [Group G] [Finite G] {I K : Subgroup G}
     (hI : oddCoreIn I = ⊥) (hK : IsComponentIn K I) : centerOf K = pCoreOf 2 K := by
@@ -53,7 +50,7 @@ theorem centerOf_eq_pCoreOf_aux {G : Type} [Group G] [Finite G] {I K : Subgroup 
       exact ⟨k, Subtype.ext (by simpa using hy)⟩
     exact le_pCoreOf_of_le_normalizer 2 inf_le_left (fun g hg =>
       Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer hg,
-        normalizer_le_normalizer_centralizer K (Subgroup.le_normalizer hg)⟩) h2
+        normalizer_le_centralizer_normalizer K (Subgroup.le_normalizer hg)⟩) h2
   · intro x hx
     have hcomm := Unc25G2.commutator_pCoreOf_eq_bot hKK
     have hle : K ≤ Subgroup.centralizer (pCoreOf 2 K : Set G) :=

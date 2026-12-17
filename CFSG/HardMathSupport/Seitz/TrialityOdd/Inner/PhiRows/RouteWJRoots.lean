@@ -51,43 +51,6 @@ theorem diagramMap_d4_pow_three : diagramMap TwistTag.D4 L ^ 3 = 1 := by
     LinearMap.comp_apply, Finsupp.lsingle_apply, mul_apply_eq_comp, one_apply_eq_self,
     diagramMap_single', labelPerm_d4_cube]
 
-theorem diagramMap_conj_pinnedX_of_fixed {β : Fin TwistTag.D4.tag.rank → ℤ}
-    (hβ : IsRoot TwistTag.D4.tag β) (hfix : permLattice TwistTag.D4.perm β = β) (c : L) :
-    diagramMap TwistTag.D4 L * pinnedX TwistTag.D4.tag L β c * (diagramMap TwistTag.D4 L)⁻¹ =
-      pinnedX TwistTag.D4.tag L β c := by
-  obtain ⟨ε, hε, hP⟩ := diagramMap_conj_pinnedX (K := L) TwistTag.D4 hβ
-  rw [hfix] at hP
-  have h3 : ∀ c : L, pinnedX TwistTag.D4.tag L β c =
-      pinnedX TwistTag.D4.tag L β (ε * ε * ε * c) := fun c => by
-    have e : ∀ k : ℕ, diagramMap TwistTag.D4 L ^ k * pinnedX TwistTag.D4.tag L β c *
-        (diagramMap TwistTag.D4 L ^ k)⁻¹ = pinnedX TwistTag.D4.tag L β (ε ^ k * c) := by
-      intro k
-      induction k with
-      | zero => simp
-      | succ k ih =>
-        have : diagramMap TwistTag.D4 L ^ (k + 1) * pinnedX TwistTag.D4.tag L β c *
-            (diagramMap TwistTag.D4 L ^ (k + 1))⁻¹ =
-            diagramMap TwistTag.D4 L * (diagramMap TwistTag.D4 L ^ k *
-              pinnedX TwistTag.D4.tag L β c * (diagramMap TwistTag.D4 L ^ k)⁻¹) *
-              (diagramMap TwistTag.D4 L)⁻¹ := by
-          rw [pow_succ', mul_inv_rev]
-          group
-        rw [this, ih, hP]
-        congr 1
-        ring
-    have := e 3
-    rw [diagramMap_d4_pow_three] at this
-    simp only [inv_one, one_mul, mul_one] at this
-    rw [this]
-    congr 1
-    ring
-  have h1 : ε = 1 := by
-    have := pinnedX_injective TwistTag.D4.tag L β (h3 1)
-    have e3 : ε * ε * ε = ε := by rw [hε, one_mul]
-    rw [e3, mul_one] at this
-    exact this.symm
-  rw [hP, h1, one_mul]
-
 theorem diagramMap_comm_of_mem_rootSpan_fixed {S : Set (Fin TwistTag.D4.tag.rank → ℤ)}
     (hS : ∀ β ∈ S, IsRoot TwistTag.D4.tag β ∧ permLattice TwistTag.D4.perm β = β)
     {z : ModGL TwistTag.D4.tag L} (hz : z ∈ rootSpan TwistTag.D4.tag L S) :
@@ -97,7 +60,7 @@ theorem diagramMap_comm_of_mem_rootSpan_fixed {S : Set (Fin TwistTag.D4.tag.rank
     refine iSup₂_le fun β hβ => (Subgroup.closure_le _).2 ?_
     rintro _ ⟨c, rfl⟩
     rw [SetLike.mem_coe, Subgroup.mem_centralizer_singleton_iff]
-    have := diagramMap_conj_pinnedX_of_fixed (L := L) (hS β hβ).1 (hS β hβ).2 c
+    have := Dickson.DefCharOuter.TrialityChar3.diagramMap_conj_pinnedX_fixed (K := L) (hS β hβ).1 (hS β hβ).2 c
     rw [mul_inv_eq_iff_eq_mul] at this
     exact this.symm
   exact (Subgroup.mem_centralizer_singleton_iff.1 (hle hz)).symm

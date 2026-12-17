@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGQTwoAmbModel
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -77,7 +78,7 @@ theorem root_yV (hp : p = 3) (M : GGQTwoAmbModel p Bs x y L H) (k : M.ι) (hka :
     have : CharP (ZMod p) 3 := by
       rw [← hp]
       infer_instance
-    exact QTwoLin.two_ne_zero_of_charP_three
+    exact two_ne_zero_of_charP_three
   have hc : M.coroot k ≠ 0 := by
     intro h
     apply h2ne
@@ -86,7 +87,7 @@ theorem root_yV (hp : p = 3) (M : GGQTwoAmbModel p Bs x y L H) (k : M.ι) (hka :
     rw [← h2, h, map_zero]
   exact (smul_eq_zero.mp h1).resolve_right hc
 
-private lemma model_nsmul (M : GGQTwoAmbModel p Bs x y L H) (n : ℕ) (b : ↥Bs) :
+public lemma model_nsmul (M : GGQTwoAmbModel p Bs x y L H) (n : ℕ) (b : ↥Bs) :
     M.model (n • Additive.ofMul b) = n • M.model (Additive.ofMul b) :=
   (M.model.toAddMonoidHom).map_nsmul n (Additive.ofMul b)
 
@@ -172,3 +173,7 @@ end GGQTwoAmbModel
 end CFSG.StandardType
 
 end
+
+namespace CFSG.StandardType
+
+end CFSG.StandardType

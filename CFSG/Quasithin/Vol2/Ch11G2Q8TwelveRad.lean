@@ -3,6 +3,10 @@ module
 public import CFSG.Quasithin.Vol2.Ch11G2Q8TwelveCent
 public import CFSG.Quasithin.Vol2.Ch11G2Q8OffRealRad
 public import CFSG.Quasithin.Vol2.Ch10SecABasicAut
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.CharP.Invertible
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_16
+import CFSG.Shared.Quasithin.Vol2.Ch11SecAVi
 
 public section
 
@@ -132,12 +136,12 @@ theorem factG2TwelveRad_holds : FactG2TwelveRad := by
         rw [← g2Act_mul_apply, ← map_mul, show φ * φ = 1 from Subtype.ext (hĀ1 φ φ.2),
           map_one, map_one]
         rfl
-      rw [ht, g2Act_smul, ht, smul_smul] at h2
+      rw [ht, JonesParshall.g2Act_smul, ht, smul_smul] at h2
       have h3 : t * t = 1 := by
         have h5 := congrFun (congrArg (g2Act g⁻¹) h2) (.inl 0)
-        rw [g2Act_smul, g2Act_inv_apply] at h5
+        rw [JonesParshall.g2Act_smul, g2Act_inv_apply] at h5
         simpa using h5
-      have ht1 : t = 1 := eq_of_mul_self_eq_charTwo (by rw [h3, one_mul])
+      have ht1 : t = 1 := eq_of_mul_self_eq (by rw [h3, one_mul])
       rw [ht1, one_smul] at ht
       show g2Act (g⁻¹ * Φ φ * g) (eu 0 1) = eu 0 1
       rw [g2Act_mul_apply, g2Act_mul_apply, ht, g2Act_inv_apply]
@@ -146,7 +150,7 @@ theorem factG2TwelveRad_holds : FactG2TwelveRad := by
       exact ⟨_, hS, rfl⟩
     have hmem : (φ : MulAut ↥V) ∈ pCoreOf 2 (autOn (LOf L V₁) V) :=
       F7.pCoreOf_inf_le (A4.autOn_mono le_sup_left)
-        ⟨autOn_pCoreOf_le_G2 _ V (A4.autOn_mono hAR φ.2), hφL1⟩
+        ⟨SecB.autOn_pCoreOf_le _ V (A4.autOn_mono hAR φ.2), hφL1⟩
     rw [hL1, pCoreOf_map_of_injective _ hψ] at hmem
     obtain ⟨γ, hγ, hγeq⟩ := hmem
     rwa [← hψ (hγeq.trans hψφ.symm)]

@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.Foote5L53K
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L53I
 public import CFSG.LocalAnalysis.ComponentClassification.Foote5L53J
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public noncomputable section
 
@@ -99,33 +102,33 @@ theorem false_of_field_conj (hD : Foote5AutData 𝕊 Lin)
     hST.of_le (fun s hs => mem_centralizer_singleton_iff.mpr (h.tZ s hs)) le_top
   have hRc : conjugate (S ⊓ L) c ≤ centralizer ({t} : Set G) := by
     intro x hx
-    rw [mem_conjugate_iff] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx
     refine mem_centralizer_singleton_iff.mpr ?_
     have h1 := huR _ hx
     rw [← hc] at h1
     calc x * t = c⁻¹ * ((c * x * c⁻¹) * (c * t * c⁻¹)) * c := by group
       _ = c⁻¹ * ((c * t * c⁻¹) * (c * x * c⁻¹)) * c := by rw [h1]
       _ = t * x := by group
-  obtain ⟨y₁, hy₁C, hy₁⟩ := exists_conj_le_of_isSylowOf hSt hRc (h.R_sylow.isPGroup.map _)
+  obtain ⟨y₁, hy₁C, hy₁⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hSt hRc (h.R_sylow.isPGroup.map _)
   obtain ⟨g, hg⟩ : ∃ g, c * y₁ = g := ⟨_, rfl⟩
   have hR₂S : conjugate (S ⊓ L) g ≤ S := by
     intro x hx
-    rw [mem_conjugate_iff] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx
     have h1 : y₁ * x * y₁⁻¹ ∈ conjugate (S ⊓ L) c := by
-      rw [mem_conjugate_iff, show c * (y₁ * x * y₁⁻¹) * c⁻¹ = g * x * g⁻¹ by rw [← hg]; group]
+      rw [SolAltLit.mem_conjugate_iff_conj, show c * (y₁ * x * y₁⁻¹) * c⁻¹ = g * x * g⁻¹ by rw [← hg]; group]
       exact hx
     have h2 := hy₁ _ h1
     rwa [show y₁⁻¹ * (y₁ * x * y₁⁻¹) * y₁ = x by group] at h2
   have hR₂N : conjugate (S ⊓ L) g ≤ normalizer (L : Set G) := hR₂S.trans h.S_le
   obtain ⟨t₂, ht₂⟩ : ∃ t₂, g⁻¹ * t * g = t₂ := ⟨_, rfl⟩
   have ht₂R₂ : t₂ ∈ conjugate (S ⊓ L) g := by
-    rw [mem_conjugate_iff, ← ht₂, show g * (g⁻¹ * t * g) * g⁻¹ = t by group]
+    rw [SolAltLit.mem_conjugate_iff_conj, ← ht₂, show g * (g⁻¹ * t * g) * g⁻¹ = t by group]
     exact h.tR
   have ht₂S := hR₂S ht₂R₂
   have htt₂ : IsConj t t₂ := isConj_iff.mpr ⟨g⁻¹, by rw [inv_inv, ht₂]⟩
   have ht₂Z : ∀ x ∈ conjugate (S ⊓ L) g, t₂ * x = x * t₂ := by
     intro x hx
-    rw [mem_conjugate_iff] at hx
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx
     have h1 := h.tZ _ (mem_inf.mp hx).1
     calc t₂ * x = g⁻¹ * (t * (g * x * g⁻¹)) * g := by rw [← ht₂]; group
       _ = g⁻¹ * ((g * x * g⁻¹) * t) * g := by rw [h1]
@@ -134,8 +137,8 @@ theorem false_of_field_conj (hD : Foote5AutData 𝕊 Lin)
     by_contra hne
     obtain ⟨e, he, he2, -⟩ := exists_involution_center (h.isPGroup_Q.to_le inf_le_right) le_rfl
       le_normalizer hne
-    have heR : g * e * g⁻¹ ∈ S ⊓ L := mem_conjugate_iff.mp (mem_inf.mp he).1
-    obtain ⟨k, -, hk⟩ := h.exists_conj_t heR (by rw [orderOf_conj', he2])
+    have heR : g * e * g⁻¹ ∈ S ⊓ L := SolAltLit.mem_conjugate_iff_conj.mp (mem_inf.mp he).1
+    obtain ⟨k, -, hk⟩ := h.exists_conj_t heR (by rw [ClassicalInvolution.Asc77.orderOf_conj_mul_inv_eq, he2])
     have hte : IsConj t e := isConj_iff.mpr ⟨g⁻¹ * k, by
       rw [show g⁻¹ * k * t * (g⁻¹ * k)⁻¹ = g⁻¹ * (k * t * k⁻¹) * g by group, ← hk]; group⟩
     have h1 := hss e e 1 hte (mem_inf.mp he).2 (one_mem _) (mul_one e).symm

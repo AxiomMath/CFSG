@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Background.B6Defs
 public import CFSG.Quasithin.Background.C126A5PermBasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -47,38 +48,6 @@ end TwoRes
 section Fam
 
 variable {A : Type*} [Group A]
-
-theorem mem_normalizer_of_commute {B : Subgroup A} {a : A} (h : ∀ c ∈ B, a * c = c * a) :
-    a ∈ Subgroup.normalizer (B : Set A) := by
-  rw [Subgroup.mem_normalizer_iff]
-  intro b
-  constructor
-  · intro hb
-    have h2 : a * b * a⁻¹ = b := by
-      rw [h b hb]
-      group
-    rw [h2]
-    exact hb
-  · intro hb
-    have h1 := h _ hb
-    have h3 : a * (a * b * a⁻¹) = a * b := by
-      rw [h1]
-      group
-    have h2 : a * b * a⁻¹ = b := mul_left_cancel h3
-    rw [h2] at hb
-    exact hb
-
-theorem iSup_inf_le_normalizer (I : Finset (Subgroup A))
-    (hcomm : ∀ L ∈ I, ∀ L' ∈ I, L ≠ L' → ∀ a ∈ L, ∀ b ∈ L', a * b = b * a)
-    {L₀ : Subgroup A} (hL₀ : L₀ ∈ I) {B : Subgroup A} (hBL : B ≤ L₀) (E : Subgroup A)
-    (hB : L₀ ⊓ E ≤ Subgroup.normalizer (B : Set A)) :
-    (⨆ L ∈ I, L ⊓ E) ≤ Subgroup.normalizer (B : Set A) := by
-  refine iSup₂_le fun L hL => ?_
-  by_cases hLe : L = L₀
-  · rw [hLe]
-    exact hB
-  · intro a ha
-    exact mem_normalizer_of_commute fun c hc => hcomm L hL L₀ hL₀ hLe a ha.1 c (hBL hc)
 
 end Fam
 

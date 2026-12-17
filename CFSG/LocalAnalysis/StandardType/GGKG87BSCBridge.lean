@@ -21,7 +21,6 @@ public import CFSG.HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeTwNotAll24Re
 public import CFSG.HardMathSupport.Solomon.Coordinator.I14_20Alt
 public import CFSG.HardMathSupport.Solomon.Coordinator.L3C143AltMain
 public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Basic
-public import CFSG.HardMathSupport.Solomon.Coordinator.LieComp.Exc.Certs
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONCAutSix
 public import CFSG.HardMathSupport.Solomon.Coordinator.ONNotIso
 public import CFSG.HardMathSupport.Solomon.Coordinator.YS08.Down
@@ -49,7 +48,6 @@ public import CFSG.Quasithin.Background.C1PackS15212C
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.C2PushThree
 public import CFSG.Quasithin.Background.D2Cyclic
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F918H5
@@ -82,8 +80,9 @@ public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3324X
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3329
 public import CFSG.Quasithin.Vol2.Ch3Sec3Lem3330
 public import CFSG.RankThree.Chevalley.SteinbergCFEvenF4PointwiseInner
-public import Certificates.Certificate10050
 public import Certificates.Certificate8117
+public import CFSG.RankThree.PartOne.KE.TitsFiveCheckInputs
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -246,7 +245,7 @@ theorem iota_twistedIsogenyC_mem_toralRootGroup
     rw [hπ₃a, hT]
     exact e6Isogeny_minTorus u₃
   have hbcT : baseChangeGL K₃.subtype (π₃ T) = rootDiagUnit Tag.E6 D.a := by
-    rw [hπT, baseChangeGL_rootDiagUnit, hpar]
+    rw [hπT, SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, hpar]
   obtain ⟨hl, hhl⟩ : ∃ y, y = G₃⁻¹ * minBC e6Data_valid ι₃ hhat * G₃ := ⟨_, rfl⟩
   obtain ⟨xl, hxl⟩ : ∃ y, y = G₃⁻¹ * minBC e6Data_valid ι₃ xhat * G₃ := ⟨_, rfl⟩
   have hbchl : baseChangeGL K₃.subtype (π₃ hl) = rootDiagUnit Tag.E6 D.a := by
@@ -310,7 +309,7 @@ theorem exists_surjective_fixedGroup_oddKernel
   have : CharP K 2 := CFSG.ClassicalGroups.Unitary.charP_of_card_sq (p := 2) (f := n) hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hθ : ∀ c, σ.toRingHom (σ.toRingHom c) = c := fun c =>
-    CFSG.SeitzReduction.F4Pilot.involutive_of_natCard_eq (f := n) hK hσ c
+    involutive_of_natCard_eq (f := n) hK hσ c
   set q : ↥(fixedGroup K σ.toRingHom) →* TwE6Delta.RecipeR K n :=
     ε.toMonoidHom.comp (twistedIsogenyC hn hK σ.toRingHom hσ)
   have hqs : Function.Surjective q :=
@@ -343,7 +342,7 @@ theorem exists_lift_fixedGroup
   have : CharP K 2 := CFSG.ClassicalGroups.Unitary.charP_of_card_sq (p := 2) (f := n) hK
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hθ : ∀ c, σ.toRingHom (σ.toRingHom c) = c := fun c =>
-    CFSG.SeitzReduction.F4Pilot.involutive_of_natCard_eq (f := n) hK hσ c
+    involutive_of_natCard_eq (f := n) hK hσ c
   have hk4 : 4 ≤ Nat.card K := CFSG.SeitzReduction.F4Pilot.four_le_natCard_of_eq hn hK
   have hperf : commutator ↥(fixedGroup K σ.toRingHom) = ⊤ :=
     (CFSG.LieType.Steinberg.TwistedE6.fixedGroup_isPerfect_of_four_le_card σ.toRingHom hθ hk4).commutator_eq_top

@@ -171,20 +171,6 @@ theorem commutator_mk_mk (r s : K) (c d : C2) :
   refine Prod.ext (by simp [commutatorElement_def]) ?_
   exact commutatorElement_eq_one_iff_mul_comm.mpr (mul_comm c d)
 
-omit [Finite K] in
-private theorem mem_conjugate_iff' (S : Subgroup K) (g x : K) :
-    x ∈ CFSG.conjugate S g ↔ g * x * g⁻¹ ∈ S := by
-  rw [CFSG.conjugate, Subgroup.mem_map]
-  constructor
-  · rintro ⟨y, hy, rfl⟩
-    show g * (g⁻¹ * y * g⁻¹⁻¹) * g⁻¹ ∈ S
-    rw [show g * (g⁻¹ * y * g⁻¹⁻¹) * g⁻¹ = y by group]
-    exact hy
-  · intro hx
-    exact ⟨g * x * g⁻¹, hx, by
-      show g⁻¹ * (g * x * g⁻¹) * g⁻¹⁻¹ = x
-      group⟩
-
 private theorem hJ_prod (hJ : ∀ j ∈ J w, j ∉ Subgroup.zpowers w → ¬ IsConj w j) :
     ∀ j ∈ J (zz w), j ∉ Subgroup.zpowers (zz w) → ¬ IsConj (zz w) j := by
   rintro ⟨j, c⟩ hj hjz hjc
@@ -280,21 +266,21 @@ private theorem hweak_prod {E : Subgroup K}
   obtain ⟨g₁, c⟩ := g
   have hcj : CFSG.conjugate E g₁ ≤ T' := by
     intro x hx
-    rw [mem_conjugate_iff'] at hx
+    rw [OddStandard.SmallF3.Omega.mem_conjugate_iff] at hx
     have h1 : ((x, 1) : D2 K) ∈ CFSG.conjugate (E.prod (⊤ : Subgroup C2))
         (g₁, c) := by
-      rw [mem_conjugate_iff']
+      rw [OddStandard.SmallF3.Omega.mem_conjugate_iff]
       · exact Subgroup.mem_prod.mpr ⟨by simpa using hx, Subgroup.mem_top _⟩
     exact hg h1
   have hEq := hweak T' hT'S hET' g₁ hcj
   ext ⟨x, d⟩
-  rw [mem_conjugate_iff', Subgroup.mem_prod, Subgroup.mem_prod]
+  rw [OddStandard.SmallF3.Omega.mem_conjugate_iff, Subgroup.mem_prod, Subgroup.mem_prod]
   have e1 : ((g₁, c) * (x, d) * (g₁, c)⁻¹ : D2 K) = (g₁ * x * g₁⁻¹, d) := by
     refine Prod.ext (by simp) ?_
     simp
   rw [e1]
   simp only [Subgroup.mem_top, and_true]
-  rw [← mem_conjugate_iff' E g₁ x, hEq]
+  rw [← OddStandard.SmallF3.Omega.mem_conjugate_iff E g₁ x, hEq]
 
 section Double
 

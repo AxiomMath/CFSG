@@ -61,7 +61,7 @@ theorem Q₁_card_pow (hs : SPLSetup D.toSPLNot0) :
   have hq2 : 25 ≤ D.q ^ 2 := by have := hs.q_ge; nlinarith
   rw [Q₁_card hs, card_K₁ (D := D.toSPLNot0) hs, Nat.factorization_mul (by have := hs.q_ge; omega)
     (by omega)]
-  simp only [Finsupp.add_apply]
+  simp only [add_apply]
   have hq0 : D.q.factorization 2 = 0 := Nat.factorization_eq_zero_of_not_dvd (by
     obtain ⟨k, hk⟩ := hs.odd_q; omega)
   rw [hq0, zero_add, v2_q_sq_sub_one_eq_n D hs]

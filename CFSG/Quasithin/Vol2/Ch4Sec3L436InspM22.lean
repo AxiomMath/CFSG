@@ -4,6 +4,8 @@ public import CFSG.Quasithin.Vol2.Ch4Sec3L436InspM22Cent
 public import CFSG.Quasithin.Vol2.Ch4Sec3L436InspL3
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115SporadicMathieu
 public import CFSG.Quasithin.Vol2.Ch4Sec3L436InspDefs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -25,20 +27,12 @@ theorem exists_pow_two_involution {A : Type*} [Monoid A] (a : A) (k : ℕ) (hk :
     · refine ⟨k, ?_, h⟩
       rw [← pow_add, ← two_mul, ← pow_succ', hk]
 
-theorem pow_apply_eq {X : Type*} [Group X] {Y : Subgroup X} {α : MulAut X}
-    (h : ∀ y ∈ Y, α y = y) (n : ℕ) : ∀ y ∈ Y, (α ^ n) y = y := by
-  induction n with
-  | zero => intro y _; rfl
-  | succ n ih =>
-    intro y hy
-    rw [pow_succ, MulAut.mul_apply, h y hy, ih y hy]
-
 theorem aut_eq_one_of_pow {X : Type*} [Group X] (Y : Subgroup X)
     (hinv : ∀ β : MulAut X, β * β = 1 → (∀ y ∈ Y, β y = y) → β = 1) (α : MulAut X) (k : ℕ)
     (hk : α ^ (2 ^ k) = 1) (hfix : ∀ y ∈ Y, α y = y) : α = 1 := by
   by_contra ha
   obtain ⟨j, hj2, hj1⟩ := exists_pow_two_involution α k hk ha
-  exact hj1 (hinv _ hj2 (pow_apply_eq hfix _))
+  exact hj1 (hinv _ hj2 (pow_apply_eq_of_forall hfix _))
 
 theorem card_dvd_of_fix {n : ℕ} {N : Subgroup (Equiv.Perm (Fin n))} (Y : Subgroup ↥N)
     {α : MulAut ↥N} {u : Equiv.Perm (Fin n)} (hα : ∀ h : ↥N, (α h : Equiv.Perm (Fin n)) =
@@ -56,23 +50,11 @@ theorem card_dvd_of_fix {n : ℕ} {N : Subgroup (Equiv.Perm (Fin n))} (Y : Subgr
   have h := Subgroup.card_dvd_of_le hle
   rwa [Subgroup.card_map_of_injective N.subtype_injective] at h
 
-theorem mul_self_eq_one_of_conj {X : Type*} [Group X] (hc : Subgroup.center X = ⊥) {g : X}
-    (h : MulAut.conj g * MulAut.conj g = 1) : g * g = 1 := by
-  have hm : g * g ∈ Subgroup.center X := by
-    rw [Subgroup.mem_center_iff]
-    intro z
-    have h1 := congrArg (fun φ : MulAut X => φ z) h
-    simp only [MulAut.mul_apply, MulAut.conj_apply, MulAut.one_apply] at h1
-    calc z * (g * g) = g * (g * z * g⁻¹) * g⁻¹ * (g * g) := by rw [h1]
-      _ = g * g * z := by group
-  rw [hc, Subgroup.mem_bot] at hm
-  exact hm
-
 theorem m23_aut_eq_one
     (Y : Subgroup ↥NativeSporadic.M23) (hY : Nat.card ↥Y = 960) (α : MulAut ↥NativeSporadic.M23)
     (hα2 : α * α = 1) (hfix : ∀ y ∈ Y, α y = y) : α = 1 := by
   obtain ⟨g, rfl⟩ := CFSG.QuasithinUnique.Ch1.m23_all_inner α
-  have hg2 := mul_self_eq_one_of_conj m23_center_eq_bot' hα2
+  have hg2 := mul_self_eq_one_of_conj ComponentClassification.RankTwoSporadic.M23.m23_center_eq_bot hα2
   by_contra hne
   have hg1 : g ≠ 1 := fun h => hne (by rw [h, map_one])
   have ho : orderOf (g : Equiv.Perm (Fin 23)) = 2 := by
@@ -88,7 +70,7 @@ theorem m22_aut_eq_one
   by_contra hne
   by_cases hin : α ∈ inner NativeSporadic.M22
   · obtain ⟨g, rfl⟩ := hin
-    have hg2 := mul_self_eq_one_of_conj m22_center_eq_bot' hα2
+    have hg2 := mul_self_eq_one_of_conj J4.center_M22 hα2
     have hg1 : g ≠ 1 := fun h => hne (by rw [h, map_one])
     have ho : orderOf (g : Equiv.Perm (Fin 22)) = 2 := by
       rw [Subgroup.orderOf_coe]
@@ -99,7 +81,7 @@ theorem m22_aut_eq_one
   · have hδ' := inv_conj_mem NativeSporadic.M22 m22_delta_normalizes m22_delta_sq
     obtain ⟨g, hg, hαg⟩ := exists_eq_conj_of_outer NativeSporadic.M22 m22Delta
       m22_delta_normalizes m22_delta_sq
-      m22_center_eq_bot' m22_delta_outer m22_mulAut_card α hin
+      J4.center_M22 m22_delta_outer m22_mulAut_card α hin
     set u := g * m22Delta with hu
     have huN : m22Delta⁻¹ * u ∈ NativeSporadic.M22 := by
       simpa [u, mul_assoc] using hδ' g hg
@@ -122,7 +104,7 @@ theorem m22_aut_eq_one
         calc (z : Equiv.Perm (Fin 22)) * (u * u) = u * (u * z * u⁻¹) * u⁻¹ * (u * u) := by
               rw [hz]
           _ = u * u * z := by group
-      rw [m22_center_eq_bot', Subgroup.mem_bot] at hc
+      rw [J4.center_M22, Subgroup.mem_bot] at hc
       exact congrArg Subtype.val hc
     have hu1 : u ≠ 1 := by
       intro h1
@@ -165,8 +147,8 @@ theorem conjOn_pow {G : Type} [Group G] (K : Subgroup G) {r : G}
 
 theorem card_of_E16_L24 {X : Type} [Group X]
     (h : IsExt X (fun N _ => IsE2 4 N) (fun Y _ => IsPSL 2 2 2 Y)) : Nat.card X = 960 := by
-  obtain ⟨V, _, hV, hQ, hc⟩ := card_of_isExt h
-  rw [hc, card_of_isE2 hV, CFSG.Quasithin.F420.card_of_statedPSL_two_two hQ]
+  obtain ⟨V, _, hV, hQ, hc⟩ := NF314ptA312.isExt_card_eq h
+  rw [hc, L4314Row.card_isE2 hV, CFSG.Quasithin.F420.card_of_statedPSL_two_two hQ]
   norm_num
 
 theorem insp436M22M23_holds :

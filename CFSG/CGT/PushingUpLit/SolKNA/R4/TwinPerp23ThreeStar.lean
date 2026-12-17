@@ -278,11 +278,11 @@ theorem exists_odd_mul {ℓ : Y} (hℓ : ℓ ∈ Subgroup.centralizer ({t} : Set
     rintro _ ⟨y, hy, rfl⟩
     exact d.conj_mem_sup ℓ hℓ y hy
   have hMeq : conjSub ℓ (K ⊔ d.K') = K ⊔ d.K' :=
-    mem_normalizer_iff_conjSub_eq.mp (mem_normalizer_of_conjSub_le hMle)
+    mem_normalizer_iff_conjSub_eq.mp (Thompson.mem_normalizer_of_conjSub_le hMle)
   have hsyl : IsSylow2In (conjSub ℓ d.T) (K ⊔ d.K') := by
     have := d.T_sylow.conj ℓ
     rwa [hMeq] at this
-  obtain ⟨m, hmM, hm⟩ := Sec6Gen.exists_conjSub_eq_of_isSylow2In d.T_sylow hsyl
+  obtain ⟨m, hmM, hm⟩ := Thompson.exists_conj_of_isSylow2In d.T_sylow hsyl
   have hKN : K ≤ Subgroup.normalizer (d.K' : Set Y) :=
     Sec6Gen.le_normalizer_of_twin d.hΩ d.hKΩ d.hK'Ω d.hne.symm d.hz d.hz'
   rw [← SetLike.mem_coe, Subgroup.coe_mul_of_left_le_normalizer_right K d.K' hKN] at hmM

@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Background.InternalSecAutOn
 public import CFSG.Quasithin.EmptyFaithful.S151Basic
 public import CFSG.Quasithin.Vol2.Ch3T325A
+import CFSG.Shared.Quasithin.Background.B6Basic
 
 public section
 
@@ -36,7 +37,7 @@ theorem T_le_M₀ : T ≤ Subgroup.normalizer (L : Set G) ⊓ Subgroup.normalize
     ((T ⊓ Subgroup.centralizer
       (conjClosure (conjClosure V₀ T) (Subgroup.normalizer (L : Set G)) : Set G) :
         Subgroup G) : Set G) :=
-  le_inf c.T_le_M (le_normalizer_inf_centralizer' Subgroup.le_normalizer
+  le_inf c.T_le_M (le_normalizer_inf_centralizer_of_le Subgroup.le_normalizer
     (c.T_le_M.trans (M_le_NVM T L V₀)))
 
 theorem autOn_M₀ : autOn (Subgroup.normalizer (L : Set G))
@@ -51,7 +52,7 @@ theorem autOn_M₀ : autOn (Subgroup.normalizer (L : Set G))
   set C := M ⊓ Subgroup.centralizer (VM : Set G) with hC
   have hCM : C ≤ M := inf_le_left
   have hMC : M ≤ Subgroup.normalizer (C : Set G) :=
-    le_normalizer_inf_centralizer' Subgroup.le_normalizer (M_le_NVM T L V₀)
+    le_normalizer_inf_centralizer_of_le Subgroup.le_normalizer (M_le_NVM T L V₀)
   have hsyl : IsSylowTwoOf (T ⊓ C) C := B6.isSylowTwoOf_inf_normal c.sylowM hCM hMC
   have hTC : T ⊓ C = T ⊓ Subgroup.centralizer (VM : Set G) := by
     rw [hC, ← inf_assoc, inf_eq_left.mpr c.T_le_M]
@@ -68,7 +69,7 @@ theorem VM_le_M₀ : conjClosure (conjClosure V₀ T) (Subgroup.normalizer (L : 
           Subgroup G) : Set G) := by
   set VM := conjClosure (conjClosure V₀ T) (Subgroup.normalizer (L : Set G)) with hVM
   have hVT : VM ≤ T := (A4.le_pCoreOf_of_isTwoReducedIn c.redVM).trans
-    (pCoreOf_two_le_of_isSylowTwoOf c.sylowM)
+    (F53Push.pCoreOf_le_of_sylow c.sylowM)
   have : IsMulCommutative ↥VM := c.elemVM.1
   have hVC : VM ≤ Subgroup.centralizer (VM : Set G) := fun v hv =>
     Subgroup.mem_centralizer_iff.mpr fun w hw =>
@@ -91,8 +92,8 @@ theorem pCoreOf_M₀ : pCoreOf 2 (Subgroup.normalizer (L : Set G) ⊓ Subgroup.n
           Subgroup G) : Set G)) =
     T ⊓ Subgroup.centralizer
       (conjClosure (conjClosure V₀ T) (Subgroup.normalizer (L : Set G)) : Set G) := by
-  refine le_antisymm (le_inf (pCoreOf_two_le_of_isSylowTwoOf
-    (isSylowTwoOf_of_le c.fsu.sylow c.T_le_M₀))
+  refine le_antisymm (le_inf (F53Push.pCoreOf_le_of_sylow
+    (isSylowTwoOf_of_isSylowTwo c.fsu.sylow c.T_le_M₀))
     (A4.pCoreOf_le_centralizer_of_isTwoReducedIn c.red₀)) ?_
   exact le_pCoreOf_of_le_normalizer 2 (inf_le_left.trans c.T_le_M₀) inf_le_right
     (c.fsu.sylow.1.to_le inf_le_left)
@@ -107,7 +108,7 @@ theorem sup_le_normalizer_R : L ⊔ T ≤ Subgroup.normalizer
     rw [c.o2, inf_assoc, inf_eq_right.mpr (Subgroup.centralizer_le (V_le_VM T L V₀))]
   rw [hR]
   have hLTM : L ⊔ T ≤ Subgroup.normalizer (L : Set G) := sup_le Subgroup.le_normalizer c.T_le_M
-  exact le_normalizer_inf_centralizer' (le_normalizer_pCoreOf 2 _)
+  exact le_normalizer_inf_centralizer_of_le (le_normalizer_pCoreOf 2 _)
     (hLTM.trans (M_le_NVM T L V₀))
 
 theorem isUniqueM_M₀ : IsUniqueM (Subgroup.normalizer (L : Set G) ⊓ Subgroup.normalizer
@@ -132,7 +133,7 @@ theorem isUniqueM_M₀ : IsUniqueM (Subgroup.normalizer (L : Set G) ⊓ Subgroup
         simpa [mul_assoc] using this
     exact c.maxM.2 M' hM'.1.1 (hMM₀.trans hM'.2)
   · have hR2 : IsPGroup 2 R := c.fsu.sylow.1.to_le inf_le_left
-    obtain ⟨K, hK, hNK⟩ := exists_maxTwoLocal_ge (L := Subgroup.normalizer (R : Set G))
+    obtain ⟨K, hK, hNK⟩ := NQBlock.exists_maxTwoLocal_ge_of_isTwoLocal (L := Subgroup.normalizer (R : Set G))
       ⟨R, hR, hR2, rfl⟩
     have hKM : K = M := c.uniq.2 K ⟨hK, c.sup_le_normalizer_R.trans hNK⟩
     have hLTM₀ : L ⊔ T ≤ M ⊓ Subgroup.normalizer (R : Set G) :=

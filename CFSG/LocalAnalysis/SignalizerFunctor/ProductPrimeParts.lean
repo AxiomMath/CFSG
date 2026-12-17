@@ -18,7 +18,7 @@ theorem prime_parts_mul_eq_of_mul_eq (prime first second third fourth : ℕ)
       prime ^ third.factorization prime * prime ^ fourth.factorization prime := by
   have factor_eq := congrArg (fun cardinality : ℕ => cardinality.factorization prime) equal
   rw [Nat.factorization_mul first_nonzero second_nonzero,
-    Nat.factorization_mul third_nonzero fourth_nonzero, Finsupp.add_apply, Finsupp.add_apply] at factor_eq
+    Nat.factorization_mul third_nonzero fourth_nonzero, add_apply, add_apply] at factor_eq
   rw [← pow_add, factor_eq, pow_add]
 
 variable {GroupType : Type groupUniverse} [Group GroupType] [Finite GroupType]

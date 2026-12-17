@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SeitzGeneration.OmegaF2.TransitA1
 public import CFSG.LieType.SeitzGeneration.OmegaF2.Basic
+import CFSG.Mathlib.FieldTheory.PrimeField
 
 public section
 
@@ -22,9 +23,6 @@ private lemma Q_sub_smul_expand (v e : Fin d → K) (c : K) :
   simp only [smul_eq_mul]
   ring
 
-private lemma isRat_smul_of_mem {c : K} (hc : c ∈ k) {v : Fin d → K} (hv : IsRat k v) :
-    IsRat k (c • v) := fun i => k.mul_mem hc (hv i)
-
 private lemma polar_single_single_eq_zero {a : Fin d} (ha : a ∈ S.hyp) {c : Fin d}
     (hc : c ≠ S.star a) : polar Q (Pi.single a 1 : Fin d → K) (Pi.single c 1) = 0 := by
   rw [S.polar_single a ha, Pi.single_apply, ite_eq_right (fun h => hc h.symm)]
@@ -41,7 +39,7 @@ theorem exists_move_vec (hk : Nat.card k = 2) (hext : IsExtension k Q₀ Q)
     push Not at hcon
     exact hx0 (htail x (fun c hc => hcon c hc) hQx)
   have hxa1 : x a = 1 := by
-    rcases eq_zero_or_eq_one_of_card_two' hk (hx a) with h0 | h1
+    rcases zero_or_one_of_mem_card_two hk (hx a) with h0 | h1
     · exact absurd h0 hxa0
     · exact h1
   set T : Finset (Fin d) := Finset.univ.filter (fun c => c ≠ a ∧ c ≠ S.star a) with hTdef
@@ -74,7 +72,7 @@ theorem exists_move_perp (hk : Nat.card k = 2) (hext : IsExtension k Q₀ Q)
     ⟨_, rfl⟩
   have hy'rat : IsRat k y' := by
     rw [hy'def]
-    exact IsRat.sub hy (isRat_smul_of_mem (hy a) (isRat_single k a))
+    exact IsRat.sub hy (tA1_isRat_smul (hy a) (isRat_single k a))
   have hsa0 : (Pi.single a 1 : Fin d → K) (S.star a) = 0 := by
     rw [Pi.single_apply, ite_eq_right (S.star_ne a ha)]
   have hpy : polar Q y (Pi.single a 1 : Fin d → K) = 0 := by
@@ -108,7 +106,7 @@ theorem exists_move_perp (hk : Nat.card k = 2) (hext : IsExtension k Q₀ Q)
     exact ⟨y a, sub_eq_zero.mp h2⟩
   obtain ⟨b, hb, hba, hbs, hy'b0⟩ := hex
   have hy'b1 : y' b = 1 := by
-    rcases eq_zero_or_eq_one_of_card_two' hk (hy'rat b) with h0 | h1
+    rcases zero_or_one_of_mem_card_two hk (hy'rat b) with h0 | h1
     · exact absurd h0 hy'b0
     · exact h1
   have hsb : S.star b ≠ S.star a := fun h =>

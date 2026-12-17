@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryTorus
 public import CFSG.LocalAnalysis.StandardType.GGTableBUnitaryEndNodeLift
 public import CFSG.LocalAnalysis.StandardType.GGTableBNbrInnerTypeADvdModel
+import CFSG.Mathlib.Data.Fin.Basic
 
 public section
 
@@ -12,35 +13,6 @@ open Matrix CFSG.ClassicalGroups.UnitaryFlag
 open CFSG.LocalAnalysis.ComponentInitial
 
 variable {K : Type} [Field K] {n d : ℕ}
-
-theorem exists_not_mem_two {d : ℕ} (hd : 3 ≤ d) (i j : Fin d) : ∃ k : Fin d, k ≠ i ∧ k ≠ j := by
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset (Fin d)) ⊆ {i, j} := by
-    intro x _
-    by_cases hx : x = i
-    · simp [hx]
-    · simp [h x hx]
-  have h1 := Finset.card_le_card hsub
-  rw [Finset.card_univ, Fintype.card_fin] at h1
-  have h2 : ({i, j} : Finset (Fin d)).card ≤ 2 := Finset.card_le_two
-  omega
-
-theorem exists_not_mem_three {d : ℕ} (hd : 4 ≤ d) (i j m : Fin d) :
-    ∃ x : Fin d, x ≠ i ∧ x ≠ j ∧ x ≠ m := by
-  by_contra h
-  push Not at h
-  have hsub : (Finset.univ : Finset (Fin d)) ⊆ {i, j, m} := by
-    intro x _
-    by_cases hx : x = i
-    · simp [hx]
-    · by_cases hy : x = j
-      · simp [hy]
-      · simp [h x hx hy]
-  have h1 := Finset.card_le_card hsub
-  rw [Finset.card_univ, Fintype.card_fin] at h1
-  have h2 : ({i, j, m} : Finset (Fin d)).card ≤ 3 := Finset.card_le_three
-  omega
 
 theorem diag_ne_zero_of_eq {D : GL (Fin d) K} {t : Fin d → K}
     (hD : (D : Matrix (Fin d) (Fin d) K) = diagonal t) (k : Fin d) : t k ≠ 0 := by
@@ -162,7 +134,7 @@ theorem ActsDiagU.ratio_eq {L' : Type} [Group L'] {φ : ↥(unitarySU 2 n K d) �
   have hune : ∀ k, u k ≠ 0 := fun k => hb.ne_zero k
   obtain ⟨D, hD, hDt, hact⟩ := ha
   obtain ⟨E, hE, hEt, hbct⟩ := hb
-  obtain ⟨k, hki, hkj⟩ := exists_not_mem_two hd i j
+  obtain ⟨k, hki, hkj⟩ := exists_ne_ne hd i j
   set σ : Equiv.Perm (Fin d) := Equiv.swap i j with hσ
   set X : ↥(unitarySU 2 n K d) :=
     conjN D hD (permSU hK σ) * (conjN E hE (permSU hK σ))⁻¹ with hXdef
@@ -411,8 +383,8 @@ theorem const_of_swap_pow {d p : ℕ} {K : Type} [Field K] (hd : 4 ≤ d) (hp : 
     rw [hwu, hinv2 u hup] at hB
     have hux : x = u := inv_inj.mp hB
     exact ⟨k2, hinv2, hk2, by rw [← hu, hux]⟩
-  obtain ⟨m, hma, hmb⟩ := exists_not_mem_two (by omega) a0 b0
-  obtain ⟨m', hm'a, hm'b, hm'm⟩ := exists_not_mem_three hd a0 b0 m
+  obtain ⟨m, hma, hmb⟩ := exists_ne_ne (by omega) a0 b0
+  obtain ⟨m', hm'a, hm'b, hm'm⟩ := exists_ne_three hd a0 b0 m
   obtain ⟨k2, hinv2, hrel, hm⟩ := claim m hma hmb
   obtain ⟨-, -, -, hm'⟩ := claim m' hm'a hm'b
   have hR := hrel m' a0
@@ -473,5 +445,148 @@ theorem moved_of_diag {L' : Type} [Group L'] [Finite (MulAut L')]
   have hconst := const_of_swap_pow hd hp t (fun x => ht.ne_zero x)
     (fun a b => ht.ratio_pow hK hd3 hφker hep a b) hsw
   exact he1 (ActsDiagU.eq_one_of_const hφs ht ⟨0, by omega⟩ (fun i j => hconst i j))
+
+end CFSG.StandardType.LineU
+
+end
+
+namespace CFSG.StandardType.UnitAct
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.LocalAnalysis.ComponentInitial
+open CFSG.StandardType.LineU
+variable {K : Type} [Field K] {n : ℕ} {d : ℕ}
+
+public theorem permSU_inv (hK : UnitaryFieldData 2 n K) (σ : Equiv.Perm (Fin d)) :
+    (permSU hK σ)⁻¹ = permSU hK σ⁻¹ :=
+  Subtype.ext (map_inv (CFSG.RankThree.Classical.permGL (K := K)) σ).symm
+
+end CFSG.StandardType.UnitAct
+
+namespace CFSG.StandardType
+open CFSG
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.StandardType.LineU
+open CFSG.LocalAnalysis.ComponentInitial
+
+public lemma exists_diag_commutator_rowA
+    {d n p : ℕ} {K : Type} [Field K] (hK : UnitaryFieldData 2 n K) (hd : 3 ≤ d)
+    {L' : Type} [Group L'] {φ : ↥(unitarySU 2 n K d) →* L'}
+    {a : MulAut L'} {t : Fin d → K} (ha : ActsDiagU φ a t) (hap : a ^ p = 1)
+    (hφker : ∀ g : ↥(unitarySU 2 n K d), φ g = 1 →
+      ∃ c : K, ((g : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal fun _ => c)
+    (σ : Equiv.Perm (Fin d)) :
+    ∃ s : ↥(unitarySU 2 n K d),
+      (∃ v : Fin d → K, ((s : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal v) ∧
+      s ^ p = 1 ∧ φ s = φ (permSU hK σ) * (a (φ (permSU hK σ)))⁻¹ := by
+  have ha0 : ActsDiagU φ a t := ha
+  obtain ⟨D, hD, hDt, hact⟩ := ha
+  set P : ↥(unitarySU 2 n K d) := permSU hK σ with hP
+  set s : ↥(unitarySU 2 n K d) := P * (conjN D hD P)⁻¹ with hs
+  have hmat : ((s : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) =
+      diagonal (fun k => t (σ⁻¹ k) * (t k)⁻¹) := by
+    have hcoe : (s : GL (Fin d) K) = CFSG.RankThree.Classical.permGL σ *
+        (D * CFSG.RankThree.Classical.permGL σ * D⁻¹)⁻¹ := by
+      simp only [hs, hP, Subgroup.coe_mul, Subgroup.coe_inv, coe_conjN, coe_permSU]
+    have hs_eq : (s : GL (Fin d) K) = (CFSG.RankThree.Classical.permGL σ * D *
+        (CFSG.RankThree.Classical.permGL σ)⁻¹) * D⁻¹ := by
+      rw [hcoe]; group
+    rw [hs_eq]
+    simp only [Units.val_mul, coe_permGL_matrix, coe_permGL_inv_matrix, hDt, coe_inv_diag hDt]
+    rw [permMatrix_conj_diag σ t, diagonal_mul_diagonal]
+  refine ⟨s, ⟨fun k => t (σ⁻¹ k) * (t k)⁻¹, hmat⟩, ?_, ?_⟩
+  · have hratio : ∀ k, (t (σ⁻¹ k) * (t k)⁻¹) ^ p = 1 := fun k =>
+      ActsDiagU.ratio_pow hK hd hφker ha0 hap (σ⁻¹ k) k
+    apply Subtype.ext
+    rw [Subgroup.coe_pow, Subgroup.coe_one]
+    apply Units.ext
+    rw [Units.val_pow_eq_pow_val, hmat, diagonal_pow]
+    have hv : (fun k => t (σ⁻¹ k) * (t k)⁻¹) ^ p = fun _ => (1 : K) := by
+      funext k
+      exact hratio k
+    rw [hv, diagonal_one, Units.val_one]
+  · rw [hs, map_mul, map_inv, ← hact P]
+
+end CFSG.StandardType
+
+namespace CFSG.StandardType.GGQ2CentPort
+open CFSG
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.StandardType.LineU
+
+public theorem conjN_eq_self_of_diag {d n : ℕ} {K : Type} [Field K]
+    (D : GL (Fin d) K)
+    (hD : D ∈ Subgroup.normalizer (unitarySU 2 n K d : Set (GL (Fin d) K)))
+    {t v : Fin d → K}
+    (hDt : (D : Matrix (Fin d) (Fin d) K) = diagonal t)
+    (s : ↥(unitarySU 2 n K d))
+    (hs : ((s : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal v) :
+    conjN D hD s = s := by
+  refine Subtype.ext ?_
+  rw [coe_conjN]
+  have hcomm : D * (s : GL (Fin d) K) = (s : GL (Fin d) K) * D := by
+    refine Units.ext ?_
+    simp only [Units.val_mul]
+    rw [hDt, hs]
+    exact Matrix.commute_diagonal t v
+  rw [hcomm]
+  group
+
+end CFSG.StandardType.GGQ2CentPort
+
+namespace CFSG.StandardType.SmallU
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+open CFSG.SectionRank.OddCover
+open CFSG.StandardType.LineU
+variable {K : Type} [Field K] {n : ℕ} {d : ℕ} {L' : Type} [Group L'] {φ : ↥(unitarySU 2 n K d) →* L'}
+
+public theorem actsDiagU_exists_units {a : MulAut L'} {t : Fin d → K} (ha : ActsDiagU φ a t) :
+    ∃ (σ : Fin d → Kˣ) (hD : diagHom d σ ∈
+        Subgroup.normalizer (unitarySU 2 n K d : Set (GL (Fin d) K))),
+      (∀ k, ((σ k : Kˣ) : K) = t k) ∧
+        ∀ s : ↥(unitarySU 2 n K d), a (φ s) = φ (conjN (diagHom d σ) hD s) := by
+  obtain ⟨D, hD, hDt, hact⟩ := ha
+  have h0 : ∀ k, t k ≠ 0 := fun k => diag_ne_zero_of_eq hDt k
+  set σ : Fin d → Kˣ := fun k => Units.mk0 (t k) (h0 k) with hσ
+  have hDσ : D = diagHom d σ := by
+    apply Units.ext
+    rw [hDt, coe_diagHom]
+    rfl
+  subst hDσ
+  exact ⟨σ, hD, fun k => rfl, hact⟩
+
+end CFSG.StandardType.SmallU
+
+namespace CFSG.StandardType.LineU
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+variable {K : Type} [Field K] {n : ℕ} {d : ℕ} {L' : Type} [Group L'] {φ : ↥(unitarySU 2 n K d) →* L'}
+
+public theorem _root_.CFSG.StandardType.UnitTB.actsDiagU_unique (hφs : Function.Surjective φ) {a b : MulAut L'} {t : Fin d → K}
+    (ha : ActsDiagU φ a t) (hb : ActsDiagU φ b t) : a = b := by
+  obtain ⟨D, hD, hDt, hact⟩ := ha
+  obtain ⟨E, hE, hEt, hbct⟩ := hb
+  have hDE : D = E := Units.ext (hDt.trans hEt.symm)
+  subst hDE
+  ext l
+  obtain ⟨s, rfl⟩ := hφs l
+  rw [hact, hbct]
+
+end CFSG.StandardType.LineU
+
+namespace CFSG.StandardType.LineU
+open Matrix
+open CFSG.ClassicalGroups.UnitaryFlag
+variable {K : Type} [Field K] {n : ℕ} {d : ℕ} {L' : Type} [Group L'] {φ : ↥(unitarySU 2 n K d) →* L'}
+
+public theorem actsDiagU_conj {D : ↥(unitarySU 2 n K d)} {t : Fin d → K}
+    (hD : ((D : GL (Fin d) K) : Matrix (Fin d) (Fin d) K) = diagonal t) :
+    ActsDiagU φ (MulAut.conj (φ D)) t := by
+  refine ⟨(D : GL (Fin d) K), Subgroup.le_normalizer D.2, hD, fun s => ?_⟩
+  rw [MulAut.conj_apply, ← map_mul, ← map_inv, ← map_mul]
+  congr 1
 
 end CFSG.StandardType.LineU

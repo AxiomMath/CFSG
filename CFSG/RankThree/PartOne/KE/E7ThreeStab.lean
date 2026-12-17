@@ -172,7 +172,7 @@ theorem e7_fix_count : ∀ a : ZMod 7, a ≠ 0 → e7Count7 ![0, a, 0, 0, 0, 0, 
 
 theorem factorization_seven_e7 : (2903040 : ℕ).factorization 7 = 1 := by
   have h : (2903040 : ℕ) = 7 * 414720 := by norm_num
-  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), Finsupp.add_apply,
+  rw [h, Nat.factorization_mul (by norm_num) (by norm_num), add_apply,
     Nat.Prime.factorization_self (by norm_num), Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
 
 theorem exists_conj_fix_e7

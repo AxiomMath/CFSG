@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Milestones.ASVolI.F4Conjugacy
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -68,7 +69,7 @@ theorem burnsideF4m_sp_center_le {X : Type} [Group X] [Finite X] {U P : Subgroup
     rintro y ⟨hyP, k, hk⟩
     have hy : y ^ 2 ^ k = 1 := by rw [← hk]; exact pow_orderOf_eq_one y
     exact CFSG.Quasithin.H13.U4Par.le_of_isPGroup_of_sylow_le hNP hPN hUN hU
-      (CFSG.Quasithin.H13.U4Par.isPGroup_zpowers_of_pow hy)
+      (ComponentClassification.HSFLit.Sec8.isPGroup_zpowers_of_pow hy)
       ((Subgroup.zpowers_le (H := P)).mpr hyP) (Subgroup.mem_zpowers y)
   intro z hz
   have hzU : z ∈ U := (hZU hz).1
@@ -135,7 +136,7 @@ theorem burnsideF4m_sp_frob_eq_one_of_torusU {n : ℕ} (hn : 2 ≤ n) (hF : Nat.
     intro w hw x
     have hz : rootCoord F (axisOf 1) x ∈ centerOf (antiUnipotent F) :=
       rootU_le_center 1 (hS.coord_mem x)
-    exact (mem_centerOf_iff.mp hz).2 w hw
+    exact (A1c.mem_centerOf_iff.mp hz).2 w hw
   have key : ∀ μ : Fˣ, μ ^ 2 ^ s = μ := by
     intro μ
     set ν : Fˣ := μ ^ 2 ^ s with hν
@@ -168,11 +169,11 @@ theorem burnsideF4m_sp_frob_eq_one_of_torusU {n : ℕ} (hn : 2 ≤ n) (hF : Nat.
     have h6 : w * rootCoord F (axisOf 1) 1 * w⁻¹ = rootCoord F (axisOf 1) 1 := by
       rw [← hz1, mul_inv_cancel_right]
     have h7 : (μ : F) ^ 2 * e = 1 :=
-      rootCoord_injective' (axisOf 1) (h5.symm.trans h6)
+      RonanE611.Sp4X.rootCoord_injective (axisOf 1) (h5.symm.trans h6)
     have h8 : ((μ : F) * ((ν⁻¹ : Fˣ) : F)) ^ 2 = 1 := by
       rw [mul_pow]
       simpa [he] using h7
-    have h9 := eq_of_sq_eq_one h8
+    have h9 := eq_one_of_sq_eq_one h8
     have h10 : (μ : F) = (ν : F) := by
       rw [Units.val_inv_eq_inv_val] at h9
       exact (mul_inv_eq_one₀ ν.ne_zero).mp h9

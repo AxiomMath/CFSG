@@ -84,7 +84,7 @@ theorem forall_le_qSub15_of_card_X_eq_pow_three
       index_ker_le_two_of_isExtraspecial hp2 hN3 ρA hAcomm hAsq hall
     have hI2 := c.card_iHull15_le_mul_card_inf_centralizer hX hA hAT ρ hρker hindex
     by_contra hAQ
-    obtain ⟨a, haA, haQ⟩ := IsConcreteLE.not_le_iff_exists.mp hAQ
+    obtain ⟨a, haA, haQ⟩ := not_le_iff_exists_mem_notMem.mp hAQ
     have haa : a * a = 1 := by
       have h := congrArg (fun y : ↥A => (y : G)) (hAsq ⟨a, haA⟩)
       simpa using h

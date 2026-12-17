@@ -77,7 +77,7 @@ theorem card_elemAb_le_eight {E : Subgroup G} (hEA : E ≤ A)
     (hcomm : ∀ a ∈ E, ∀ b ∈ E, a * b = b * a) (hsq : ∀ a ∈ E, a * a = 1) : Nat.card E ≤ 8 := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hp : IsPGroup 2 E := fun g => ⟨1, Subtype.ext (by simpa [pow_two] using hsq g g.2)⟩
-  obtain ⟨P, hP, hEP⟩ := exists_isSylowOf_of_le hp hEA
+  obtain ⟨P, hP, hEP⟩ := ONanRec.exists_isSylowOf_of_le' hp hEA
   obtain ⟨k, -, hk⟩ := d.S_sylow.exists_mem_conj hP
   have hE'S : E.map (MulAut.conj k⁻¹).toMonoidHom ≤ d.S := by
     rintro _ ⟨x, hx, rfl⟩
@@ -180,7 +180,7 @@ theorem false_of_isConj_q_z (hQt : ∀ u ∈ d.Q, u ∈ zpowers K.c.t) {n z : G}
   have h1 := Subgroup.relIndex_mul_card Vt (Vt ⊔ zpowers d.q)
   rw [inf_eq_left.2 le_sup_left, hVtcard] at h1
   have hne : Vt.relIndex (Vt ⊔ zpowers d.q) ≠ 1 := fun h =>
-    hqnV (Subgroup.relIndex_eq_one.1 h (mem_sup_right (mem_zpowers _)))
+    hqnV (Subgroup.relIndex_eq_one.1 h (Subgroup.mem_sup_right (mem_zpowers _)))
   have hpos : 0 < Nat.card (Vt ⊔ zpowers d.q : Subgroup G) := Nat.card_pos
   omega
 

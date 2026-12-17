@@ -1,6 +1,8 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Sec13EndAE8C
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Init.Core
 
 public section
 
@@ -317,14 +319,14 @@ theorem ae8d_isThreeCycle_of_extend (ι : Fin 6 ↪ Fin 8) (τ : Equiv.Perm (Fin
     (hτ : τ.IsThreeCycle) (ρ : Equiv.Perm (Fin 8))
     (h1 : ∀ i : Fin 6, ρ (ι i) = ι (τ i)) (h2 : ∀ j : Fin 8, j ∉ Set.range ι → ρ j = j) :
     ρ.IsThreeCycle := by
-  have hsupp : ρ.support = τ.support.map ι := by
+  have hsupp : ρ.supportFinset = τ.supportFinset.map ι := by
     ext j
-    rw [Equiv.Perm.mem_support, Finset.mem_map]
+    rw [Equiv.Perm.mem_supportFinset_iff, Finset.mem_map]
     constructor
     · intro hj
       by_cases hr : j ∈ Set.range ι
       · obtain ⟨i, rfl⟩ := hr
-        refine ⟨i, Equiv.Perm.mem_support.mpr ?_, rfl⟩
+        refine ⟨i, Equiv.Perm.mem_supportFinset_iff.mpr ?_, rfl⟩
         intro hi
         apply hj
         rw [h1, hi]
@@ -332,10 +334,10 @@ theorem ae8d_isThreeCycle_of_extend (ι : Fin 6 ↪ Fin 8) (τ : Equiv.Perm (Fin
     · rintro ⟨i, hi, rfl⟩
       rw [h1]
       intro h
-      exact (Equiv.Perm.mem_support.mp hi) (ι.injective h)
-  refine card_support_eq_three_iff.mp ?_
+      exact (Equiv.Perm.mem_supportFinset_iff.mp hi) (ι.injective h)
+  refine card_supportFinset_eq_three_iff.mp ?_
   rw [hsupp, Finset.card_map]
-  exact hτ.card_support
+  exact hτ.card_supportFinset
 
 end ae8dPrim
 
@@ -419,16 +421,6 @@ theorem ae8d_inj_of_stars (p : Fin 6 → Fin 8)
   omega
 
 end ae8dInj
-
-theorem ae8d_trivial_of_perfect {Y : Type*} [Group Y] (hperf : commutator Y = ⊤)
-    {A : Type*} [CommGroup A] (φ : Y →* A) (y : Y) : φ y = 1 := by
-  have h : commutator Y ≤ φ.ker := by
-    show ⁅(⊤ : Subgroup Y), (⊤ : Subgroup Y)⁆ ≤ φ.ker
-    refine Subgroup.commutator_le.mpr fun a _ b _ => ?_
-    rw [MonoidHom.mem_ker, map_commutatorElement,
-      commutatorElement_eq_one_iff_mul_comm.mpr (mul_comm _ _)]
-  rw [hperf] at h
-  exact MonoidHom.mem_ker.mp (h (Subgroup.mem_top y))
 
 omit [Finite G] in
 theorem ae8d_delta_conj (u g x : G) : x ∈ Delta u ↔ g * x * g⁻¹ ∈ Delta u := by
@@ -548,12 +540,6 @@ theorem exists_points (H : End18.Hyp Ω) {c : Chart Ω u} {co : Coords c} (cl : 
   rw [← h1]
   exact hπ g (E x)
 
-omit [Finite G] in
-theorem ae8d_delta_mem_zGroup {c : Chart Ω u} {co : Coords c} (cl : Classes co) {x : G}
-    (hx : x ∈ Delta u) : x ∈ zGroup Ω := by
-  obtain ⟨h, -⟩ := (cl.u_class x).mp hx
-  exact h
-
 theorem ae8d_wt_single (i : Fin 6) : wt (Pi.single i (1 : ZMod 2) : Fin 6 → ZMod 2) = 1 := by
   revert i
   decide
@@ -615,9 +601,6 @@ theorem ae8d_pair_eq : ∀ a b a' b' : Fin 6, a ≠ b → a' ≠ b' → ae8d_dv 
   decide
 
 theorem ae8d_card_ne : ∀ a : Fin 6, (Finset.univ.filter fun b : Fin 6 => b ≠ a).card = 5 := by
-  decide
-
-theorem ae8d_three_points : ∀ a : Fin 6, ∃ b b' : Fin 6, b ≠ a ∧ b' ≠ a ∧ b ≠ b' := by
   decide
 
 theorem ae8d_perm_dv (σ : Equiv.Perm (Fin 6)) (a b : Fin 6) :
@@ -780,17 +763,6 @@ theorem ae8d_center (cl : Classes co) (pt : Points u) (a : Fin 6) :
 end Points
 
 
-omit [Finite G] in
-theorem ae8d_zGroup_conj (H : End18.Hyp Ω) (g : G) {d : G} (hd : d ∈ zGroup Ω) :
-    g * d * g⁻¹ ∈ zGroup Ω := by
-  have hle : zGroup Ω ≤ (zGroup Ω).comap (MulAut.conj g).toMonoidHom := by
-    show Subgroup.closure {z | ∃ L ∈ Ω, IsUniqueInvolution L z} ≤ _
-    rw [Subgroup.closure_le]
-    rintro z ⟨L, hL, hz⟩
-    rw [SetLike.mem_coe, Subgroup.mem_comap]
-    exact Subgroup.subset_closure ⟨conjSub g L, H.endHyp.thmD.hyp.conjInvariant g L hL, hz.conj g⟩
-  exact hle hd
-
 namespace Points
 
 variable {c : Chart Ω u} {co : Coords c}
@@ -826,7 +798,7 @@ theorem exists_chartLines (H : End18.Hyp Ω) (cl : Classes co) (pt : Points u) :
       intro a b hab
       have hab' : σ a ≠ σ b := fun h => hab (σ.injective h)
       set dZ : ↥(zGroup Ω) := co.e.symm (Multiplicative.ofAdd (ae8d_dv a b)) with hdZ
-      set dZ' : ↥(zGroup Ω) := ⟨(y : G) * (dZ : G) * (y : G)⁻¹, ae8d_zGroup_conj H _ dZ.2⟩
+      set dZ' : ↥(zGroup Ω) := ⟨(y : G) * (dZ : G) * (y : G)⁻¹, ae8c_e1_zGroup_conj H _ dZ.2⟩
         with hdZ'
       have h0 : (co.e dZ).toAdd = ae8d_dv a b := by
         rw [hdZ, MulEquiv.apply_symm_apply, toAdd_ofAdd]
@@ -958,7 +930,7 @@ theorem range_eq (H : End18.Hyp Ω) (cl : Classes co) (pt : Points u) :
       exact (pt.equivariant (k * h⁻¹) x x' hyeq).symm
     have hprim := ae8d_isPreprimitive pt.π.range hK
     set τ : Equiv.Perm (Fin 6) := Equiv.swap 0 1 * Equiv.swap 1 2 with hτdef
-    have hτ : τ.IsThreeCycle := card_support_eq_three_iff.mp (by decide)
+    have hτ : τ.IsThreeCycle := card_supportFinset_eq_three_iff.mp (by decide)
     have hbτ : AE.Wr.ofPerm τ ∈ AE.aeSub 6 := by
       rw [AE.mem_aeSub]
       refine ⟨?_, hτ.sign⟩

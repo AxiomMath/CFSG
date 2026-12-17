@@ -20,6 +20,9 @@ public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalSem
 public import CFSG.LocalAnalysis.ComponentInitial.OrthogonalReflectionSplitting
 public import CFSG.LocalAnalysis.ComponentInitial.UnitaryHigherEvenOrthogonalModel
 public import TauCeti.LinearAlgebra.QuadraticForm.OrthogonalBasis
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.SpecificGroups.ZGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -78,21 +81,6 @@ theorem card_bstar_inf_of_split {G : Type} [Group G] [Finite G] {p : ℕ} {B Bs 
   have h := card_ggBstar_split hBs hZ hnorm hinner
   rw [hv, Nat.card_zpowers, hv3, hcard] at h
   omega
-
-private theorem map_inf_centralizer {H K : Type*} [Group H] [Group K] {f : H →* K}
-    (hf : Function.Injective f) (R : Subgroup H) (S : Set H) :
-    (R ⊓ Subgroup.centralizer S).map f = R.map f ⊓ Subgroup.centralizer (f '' S) := by
-  ext k
-  simp only [Subgroup.mem_map, Subgroup.mem_inf, Subgroup.mem_centralizer_iff, Set.mem_image]
-  constructor
-  · rintro ⟨h, ⟨hR, hc⟩, rfl⟩
-    refine ⟨⟨h, hR, rfl⟩, ?_⟩
-    rintro _ ⟨s, hs, rfl⟩
-    rw [← map_mul, ← map_mul, hc s hs]
-  · rintro ⟨⟨h, hR, rfl⟩, hc⟩
-    refine ⟨h, ⟨hR, fun s hs => hf ?_⟩, rfl⟩
-    rw [map_mul, map_mul]
-    exact hc _ ⟨s, hs, rfl⟩
 
 open CFSG.LieType.SeitzGeneration.ExcHighThree (isSolvable_map_iff) in
 theorem exists_ggOmegaTwoEndCoords {G : Type} [Group G] [Finite G] {B Bs M : Subgroup G} {v : G}
@@ -155,19 +143,19 @@ theorem exists_ggOmegaTwoEndCoords {G : Type} [Group G] [Finite G] {B Bs M : Sub
     rw [← MonoidHom.range_eq_map, Subgroup.range_subtype]
   have hCM1 : ∀ x, M ⊓ Subgroup.centralizer {χ x} = (⊤ ⊓ Subgroup.centralizer {x}).map χ := by
     intro x
-    rw [map_inf_centralizer hχinj, hχtop, Set.image_singleton]
+    rw [tbkls5b_map_inf_centralizer hχinj, hχtop, Set.image_singleton]
   have hCM2 : ∀ x y, M ⊓ Subgroup.centralizer {χ x, χ y} =
       (⊤ ⊓ Subgroup.centralizer {x, y}).map χ := by
     intro x y
-    rw [map_inf_centralizer hχinj, hχtop, Set.image_pair]
+    rw [tbkls5b_map_inf_centralizer hχinj, hχtop, Set.image_pair]
   have hCΩ1 : ∀ x, Two.omega ⊓ Subgroup.centralizer {Two.omega.subtype x} =
       (⊤ ⊓ Subgroup.centralizer {x}).map Two.omega.subtype := by
     intro x
-    rw [map_inf_centralizer Two.omega.subtype_injective, hιtop, Set.image_singleton]
+    rw [tbkls5b_map_inf_centralizer Two.omega.subtype_injective, hιtop, Set.image_singleton]
   have hCΩ2 : ∀ x y, Two.omega ⊓ Subgroup.centralizer {Two.omega.subtype x, Two.omega.subtype y} =
       (⊤ ⊓ Subgroup.centralizer {x, y}).map Two.omega.subtype := by
     intro x y
-    rw [map_inf_centralizer Two.omega.subtype_injective, hιtop, Set.image_pair]
+    rw [tbkls5b_map_inf_centralizer Two.omega.subtype_injective, hιtop, Set.image_pair]
   have hrange : (χ.comp c).range = Bs ⊓ M := by
     ext x
     constructor
@@ -235,9 +223,9 @@ theorem exists_ggOmegaTwoEndCoords {G : Type} [Group G] [Finite G] {B Bs M : Sub
       (by rw [← Subgroup.map_commutator, hJJ])
       (by rwa [Ne, Subgroup.map_eq_bot_iff_of_injective _ Two.omega.subtype_injective])
     rw [hcm, MonoidHom.range_comp, Subgroup.coe_map,
-      ← map_inf_centralizer Two.omega.subtype_injective,
+      ← tbkls5b_map_inf_centralizer Two.omega.subtype_injective,
       Subgroup.card_map_of_injective Two.omega.subtype_injective] at h9
-    rw [MonoidHom.range_comp, Subgroup.coe_map, ← map_inf_centralizer hχinj,
+    rw [MonoidHom.range_comp, Subgroup.coe_map, ← tbkls5b_map_inf_centralizer hχinj,
       Subgroup.card_map_of_injective hχinj]
     exact h9
   ·
@@ -395,10 +383,6 @@ private theorem ggAutomizer_le_coordStab {G : Type} [Group G] {Bs M : Subgroup G
 private def polar3 (u w : Fin 3 → ZMod 3) : ZMod 3 :=
   (Two.weight (u + w) : ZMod 3) - Two.weight u - Two.weight w
 
-private theorem weight_cases : ∀ u : Fin 3 → ZMod 3,
-    u = 0 ∨ Two.weight u = 1 ∨ Two.weight u = 2 ∨ Two.weight u = 3 := by
-  decide +kernel
-
 private theorem signs_ne_zero :
     ∀ i j : Fin 3, Function.update (fun _ => (1 : ZMod 3)) i (-1) j ≠ 0 := by
   decide
@@ -418,25 +402,12 @@ private theorem exists_polar3_weight_one : ∀ u : Fin 3 → ZMod 3, (Two.weight
         ∃ a b : Fin 3, w = (a : ℕ) • Pi.single i 1 + (b : ℕ) • Pi.single j 1 := by
   decide +kernel
 
-private theorem zmod3_sq_eq_one : ∀ c : ZMod 3, c ≠ 0 → c ^ 2 = 1 := by decide
-
-private theorem zmod3_add_self : ∀ q : ZMod 3, q + q = -q := by decide
-
 private theorem zmod3_eq_two_of_neg : ∀ q w : ZMod 3, q ≠ 0 → -q = w * q → w = 2 := by decide
 
 private theorem zmod3_eq_one_of_neg : ∀ q w : ZMod 3, q ≠ 0 → -q = w * -q → w = 1 := by decide
 
-private theorem f4Bil3_smul_left (x : ZMod 3) (u w : Fin 4 → ZMod 3) :
-    f4Bil3 (x • u) w = x * f4Bil3 u w := by
-  simp only [f4Bil3, Fin.sum_univ_four, Pi.smul_apply, smul_eq_mul]
-  ring
-
-private theorem f4Bil3_smul_right (x : ZMod 3) (u w : Fin 4 → ZMod 3) :
-    f4Bil3 u (x • w) = x * f4Bil3 u w := by
-  rw [f4Bil3_comm, f4Bil3_smul_left, f4Bil3_comm]
-
 private theorem f4Q3_smul (c : ZMod 3) (u : Fin 4 → ZMod 3) : f4Q3 (c • u) = c ^ 2 * f4Q3 u := by
-  rw [f4Q3, f4Q3, f4Bil3_smul_left, f4Bil3_smul_right]
+  rw [f4Q3, f4Q3, LieType.ReflectionGroups.F4ModThree.f4Bil3_smul_left, LieType.ReflectionGroups.F4ModThree.f4Bil3_smul_right]
   ring
 
 private theorem f4Q3_zero : f4Q3 0 = 0 := by decide
@@ -632,11 +603,11 @@ theorem false_of_ggOmegaTwoEndCoords {G : Type} [Group G] [Finite G] {Bs L K D J
     obtain ⟨a, ha, w, hw, hwa⟩ := hmove x' hQx
     exact hwa (((hle ha) w).mpr hw)
   have hQy' : f4Q3 y' = -f4Q3 x' := by
-    rw [hy'eq, f4Q3_add, f4Q3_smul, f4Bil3_smul_left, zmod3_sq_eq_one _ hc, one_mul, hzQ, hzB,
-      mul_zero, add_zero, zmod3_add_self]
+    rw [hy'eq, f4Q3_add, f4Q3_smul, LieType.ReflectionGroups.F4ModThree.f4Bil3_smul_left, zmod_sq_of_ne _ hc, one_mul, hzQ, hzB,
+      mul_zero, add_zero, zmod_add_self]
   obtain ⟨m', hxm, hzm, hQm⟩ := exists_f4Witness x' hQx z' hzF
   have hym : f4Bil3 y' m' = 0 := by
-    rw [hy'eq, f4Bil3_add_left, f4Bil3_smul_left, hxm, hzm, mul_zero, add_zero]
+    rw [hy'eq, f4Bil3_add_left, LieType.ReflectionGroups.F4ModThree.f4Bil3_smul_left, hxm, hzm, mul_zero, add_zero]
   obtain ⟨um, hum⟩ := hperpx m' hxm
   obtain ⟨um', hum'⟩ := hperpy m' hym
   have hwm : (Two.weight um : ZMod 3) = 2 := by
@@ -672,7 +643,7 @@ theorem false_of_ggOmegaTwoEndCoords {G : Type} [Group G] [Finite G] {Bs L K D J
       have h1 := f4Bil3_eq_polar3 τy' hQτy um' u
       rw [hum'] at h1
       have h2 : f4Bil3 m' (τy' u) = 0 := by
-        rw [hweq, f4Bil3_add_right, f4Bil3_smul_right, f4Bil3_comm m' y', hym, mul_zero,
+        rw [hweq, f4Bil3_add_right, LieType.ReflectionGroups.F4ModThree.f4Bil3_smul_right, f4Bil3_comm m' y', hym, mul_zero,
           zero_add] at hw
         exact hw
       rw [h2] at h1

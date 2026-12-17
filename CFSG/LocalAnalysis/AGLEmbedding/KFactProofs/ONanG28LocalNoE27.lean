@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanG28LocalQ
+import CFSG.Mathlib.GroupTheory.PGroup
+import Certificates.Kernel.CertF8.Glue9557
 
 set_option linter.unusedSectionVars false
 
@@ -16,12 +18,12 @@ section NoE27
 attribute [local irreducible] txL tU tZ tO tzc
 
 
-theorem cert_a : aOK txL tU tZ = true := Certificates.certificate9557.2.2.2.2.1
+theorem cert_a : aOK txL tU tZ = true := Certificates.Kernel.CertF8.C9557.checks9557.2.2.2.2.1
 
-theorem cert_omega : omegaOK tU tZ = true := Certificates.certificate9557.2.2.2.2.2.1
+theorem cert_omega : omegaOK tU tZ = true := Certificates.Kernel.CertF8.C9557.checks9557.2.2.2.2.2.1
 
 theorem cert_comp : compOK txL tU tZ = true :=
-  Certificates.certificate9557.2.2.2.2.2.2.1
+  Certificates.Kernel.CertF8.C9557.checks9557.2.2.2.2.2.2.1
 
 theorem valid_aList {t : ℕ} (ht : t < 81) : Valid (aList tU tZ)[t]! := by
   rw [getElem!_aList tU tZ ht]
@@ -175,10 +177,10 @@ theorem no_elemAbelian_27_X (hK : Nat.card K = 8) {E : Subgroup (adjointGroup .G
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have : Finite (adjointGroup .G2 K) := Subtype.finite
   have hfac : (Nat.card (adjointGroup .G2 K)).factorization 3 = 5 :=
-    factorization_eq_of_mul (card_X' hK) (by norm_num)
+    factorization_eq_of_mul (G28Model.card_X hK) (by norm_num)
   obtain ⟨g, hg⟩ := exists_conj_le_of_card (Q := TX M) (E := E)
     (by rw [card_TX M, hfac]; norm_num)
-    (CFSG.RankThree.PartTwo.Sec5.isPGroup_of_isElemAbelian hE)
+    (LocalAnalysis.GLTheoremB.isPGroup_of_isElemAbelian' hE)
   set f : adjointGroup .G2 K →* adjointGroup .G2 K := (MulAut.conj g⁻¹).toMonoidHom with hf
   have hfinj : Function.Injective f := (MulAut.conj g⁻¹).injective
   refine no_elemAbelian_27_TX M (E := E.map f) ?_

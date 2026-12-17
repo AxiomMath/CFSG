@@ -2,22 +2,15 @@ module
 
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.JStarElimOrders
 import CFSG.LinearAlgebra.SL2MinimalFaithfulZsigmondy
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Finset.Slice
+import CFSG.Shared.Open.Defs_3
 
 public section
 
 namespace CFSG.AGLEmbedding
 
 open CFSG.Open
-
-theorem dvd_of_ppd_dvd_pow_sub_one {p k j ℓ : ℕ} (hk : 0 < k) (hℓ : ℓ ∣ p ^ k - 1)
-    (hprim : ∀ i : ℕ, 0 < i → i < k → ¬ ℓ ∣ p ^ i - 1) (hj : ℓ ∣ p ^ j - 1) : k ∣ j := by
-  have hg : ℓ ∣ p ^ (Nat.gcd k j) - 1 := by
-    rw [← Nat.pow_sub_one_gcd_pow_sub_one]
-    exact Nat.dvd_gcd hℓ hj
-  by_contra hkj
-  have hgk : Nat.gcd k j < k :=
-    lt_of_le_of_ne (Nat.gcd_le_left _ hk) (fun h => hkj (h ▸ Nat.gcd_dvd_right k j))
-  exact hprim _ (Nat.gcd_pos_of_pos_left _ hk) hgk hg
 
 theorem exists_ppd {p k : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hk : 3 ≤ k) :
     ∃ ℓ : ℕ, ℓ.Prime ∧ ℓ ≠ 2 ∧ ℓ ≠ p ∧ ∀ j : ℕ, ℓ ∣ p ^ j - 1 ↔ k ∣ j := by
@@ -107,19 +100,6 @@ theorem le_of_pow_dvd_psl_order {p m j : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hm
   exact hp.one_lt.ne' (Nat.dvd_one.mp h3)
 
 
-theorem ordTwistedA_two_mul_gcd_eq (q : ℕ) (hq : 1 ≤ q) :
-    ordTwistedA 2 q * Nat.gcd 3 (q + 1) = q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1)) := by
-  unfold ordTwistedA
-  rw [show 2 * (2 + 1) / 2 = 3 by norm_num, prod_toNat_icc_two_three q hq]
-  have hg : Nat.gcd (2 + 1) (q + 1) ∣ (q ^ 2 - 1) * (q ^ 3 + 1) := by
-    refine (Nat.gcd_dvd_right _ _).trans ?_
-    refine Dvd.dvd.mul_right ?_ _
-    obtain ⟨k, rfl⟩ : ∃ k, q = k + 1 := ⟨q - 1, by omega⟩
-    exact ⟨k, by
-      have h : (k + 1) ^ 2 = (k + 1 + 1) * k + 1 := by ring
-      omega⟩
-  rw [Nat.mul_div_assoc _ hg, mul_assoc, Nat.div_mul_cancel hg]
-
 theorem dvd_sq_sub_one_of_dvd_add_one {x ℓ : ℕ} (h : ℓ ∣ x + 1) : ℓ ∣ x ^ 2 - 1 := by
   have := Nat.sq_sub_sq x 1
   rw [one_pow] at this
@@ -129,7 +109,7 @@ theorem dvd_sq_sub_one_of_dvd_add_one {x ℓ : ℕ} (h : ℓ ∣ x + 1) : ℓ �
 theorem dvd_pow_sub_one_of_dvd_ordTwistedA_two {p a ℓ : ℕ} (hp : p.Prime) (hℓ : ℓ.Prime)
     (hℓp : ℓ ≠ p) (h : ℓ ∣ ordTwistedA 2 (p ^ a)) :
     ℓ ∣ p ^ (2 * a) - 1 ∨ ℓ ∣ p ^ (6 * a) - 1 := by
-  have h1 := ordTwistedA_two_mul_gcd_eq (p ^ a) (Nat.one_le_pow _ _ hp.pos)
+  have h1 := LocalAnalysis.UniquenessCase.UC22.uc22p21k_ordTwistedA_two_mul_gcd (p ^ a) (Nat.one_le_pow _ _ hp.pos)
   have h2 : ℓ ∣ (p ^ a) ^ 3 * (((p ^ a) ^ 2 - 1) * ((p ^ a) ^ 3 + 1)) := by
     rw [← h1]; exact Dvd.dvd.mul_right h _
   rcases (Nat.Prime.dvd_mul hℓ).mp h2 with h3 | h3
@@ -145,7 +125,7 @@ theorem dvd_pow_sub_one_of_dvd_ordTwistedA_two {p a ℓ : ℕ} (hp : p.Prime) (h
 theorem dvd_ordTwistedA_two_of_dvd_cube_add_one {q ℓ : ℕ} (hq : 1 ≤ q) (hℓ : ℓ.Prime)
     (hℓ3 : ℓ ≠ 3) (h : ℓ ∣ q ^ 3 + 1) : ℓ ∣ ordTwistedA 2 q := by
   have h1 : ℓ ∣ ordTwistedA 2 q * Nat.gcd 3 (q + 1) := by
-    rw [ordTwistedA_two_mul_gcd_eq q hq]
+    rw [LocalAnalysis.UniquenessCase.UC22.uc22p21k_ordTwistedA_two_mul_gcd q hq]
     exact (h.mul_left _).mul_left _
   rcases (Nat.Prime.dvd_mul hℓ).mp h1 with h2 | h2
   · exact h2
@@ -154,7 +134,7 @@ theorem dvd_ordTwistedA_two_of_dvd_cube_add_one {q ℓ : ℕ} (hq : 1 ≤ q) (h�
 
 theorem le_of_pow_dvd_ordTwistedA_two {p a j : ℕ} (hp : p.Prime) (ha : 1 ≤ a)
     (h : p ^ j ∣ ordTwistedA 2 (p ^ a)) : j ≤ 3 * a := by
-  have h1 := ordTwistedA_two_mul_gcd_eq (p ^ a) (Nat.one_le_pow _ _ hp.pos)
+  have h1 := LocalAnalysis.UniquenessCase.UC22.uc22p21k_ordTwistedA_two_mul_gcd (p ^ a) (Nat.one_le_pow _ _ hp.pos)
   have h2 : p ^ j ∣ (p ^ a) ^ 3 * (((p ^ a) ^ 2 - 1) * ((p ^ a) ^ 3 + 1)) := by
     rw [← h1]; exact Dvd.dvd.mul_right h _
   have e : (p ^ a) ^ 3 = p ^ (3 * a) := by rw [← pow_mul, mul_comm]
@@ -182,7 +162,7 @@ theorem not_psl_cube_dvd_ordTwistedA_two {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) 
     have := Nat.sq_sub_sq (q ^ 3) 1
     rw [one_pow] at this
     rw [this, mul_comm]
-  have hg := ordTwistedA_two_mul_gcd_eq q (by omega)
+  have hg := LocalAnalysis.UniquenessCase.UC22.uc22p21k_ordTwistedA_two_mul_gcd q (by omega)
   have h1 : q ^ 3 * c * Nat.gcd 3 (q + 1) ∣ q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1)) := by
     rw [← hg]; exact Nat.mul_dvd_mul_right hdvd _
   have h2 : c * Nat.gcd 3 (q + 1) ∣ (q ^ 2 - 1) * (q ^ 3 + 1) := by
@@ -273,7 +253,7 @@ theorem not_ordTwistedA_two_dvd_psl_cube {q : ℕ} (hq : Odd q) (hq3 : 3 ≤ q) 
     have := Nat.sq_sub_sq (q ^ 3) 1
     rw [one_pow] at this
     rw [this, mul_comm]
-  have hg := ordTwistedA_two_mul_gcd_eq q (by omega)
+  have hg := LocalAnalysis.UniquenessCase.UC22.uc22p21k_ordTwistedA_two_mul_gcd q (by omega)
   have h1 : q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1)) ∣ q ^ 3 * c * Nat.gcd 3 (q + 1) := by
     rw [← hg]; exact Nat.mul_dvd_mul_right hdvd _
   have h2 : (q ^ 2 - 1) * (q ^ 3 + 1) ∣ c * Nat.gcd 3 (q + 1) := by
@@ -402,18 +382,6 @@ theorem not_psl_dvd_ree_order {a n : ℕ} (ha : 1 ≤ a) (hn : 3 ≤ n)
     omega
 
 
-theorem ordBC_two_mul_gcd (q : ℕ) :
-    ordBC 2 q * Nat.gcd 2 (q - 1) = q ^ 4 * ((q ^ 2 - 1) * (q ^ 4 - 1)) := by
-  unfold ordBC
-  have h : Finset.Icc 1 2 = {1, 2} := by decide
-  rw [h, Finset.prod_pair (by norm_num)]
-  have hg : Nat.gcd 2 (q - 1) ∣ q ^ (2 * 2) * ((q ^ (2 * 1) - 1) * (q ^ (2 * 2) - 1)) := by
-    refine Dvd.dvd.mul_left ?_ _
-    refine Dvd.dvd.mul_right ?_ _
-    refine (Nat.gcd_dvd_right _ _).trans ?_
-    simpa using Nat.sub_dvd_pow_sub_pow q 1 2
-  rw [Nat.div_mul_cancel hg]
-
 theorem not_psl_dvd_ordBC_two {p n : ℕ} (hp : p.Prime) (hp2 : p ≠ 2) (hn : 3 ≤ n)
     (hdvd : p ^ n * (((p ^ n) ^ 2 - 1) / 2) ∣ ordBC 2 p) : False := by
   obtain ⟨ℓ, hℓ, hℓ2, hℓp, hppd⟩ := exists_ppd hp hp2 (k := 2 * n) (by omega)
@@ -466,7 +434,7 @@ theorem le_of_pow_dvd_ree_shape {p a j : ℕ} (hp : p.Prime) (ha : 1 ≤ a)
 theorem not_ordTwistedA_two_dvd_ree_shape {q : ℕ} (hq3 : 3 ≤ q) :
     ¬ ordTwistedA 2 q ∣ q ^ 3 * (q ^ 3 + 1) * (q - 1) := by
   intro hdvd
-  have hg := ordTwistedA_two_mul_gcd_eq q (by omega)
+  have hg := LocalAnalysis.UniquenessCase.UC22.uc22p21k_ordTwistedA_two_mul_gcd q (by omega)
   have h1 : q ^ 3 * ((q ^ 2 - 1) * (q ^ 3 + 1)) ∣
       q ^ 3 * ((q ^ 3 + 1) * (q - 1)) * Nat.gcd 3 (q + 1) := by
     rw [← hg, ← mul_assoc]; exact Nat.mul_dvd_mul_right hdvd _

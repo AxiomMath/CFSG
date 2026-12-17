@@ -13,9 +13,6 @@ section Generic
 
 variable {n : ℕ} {K : Type} [Field K]
 
-theorem fin_ne_of_val {m : ℕ} {a b : Fin m} (h : a.val ≠ b.val) : a ≠ b :=
-  fun h' => h (by rw [h'])
-
 theorem commute_block {i k : Fin (n + 1)} (hik : i ≠ k)
     {A B C D : Matrix (Fin (dimension n)) (Fin (dimension n)) ℤ}
     (hA : IsIntOp n (crB n i * anB n k) A) (hB : IsIntOp n (crB n k * anB n i) B)
@@ -33,17 +30,17 @@ theorem commute_of_two_le (j : Fin (n + 1)) (hj : 2 ≤ j.val) {x y x' y' : Fin 
     (hX : IsIntOp n (crB n x * crB n y) X) (hY : IsIntOp n (anB n x' * anB n y') Y) :
     Commute (intMap K X) ((rootData n K).E j) ∧ Commute (intMap K X) ((rootData n K).F j) ∧
       Commute (intMap K Y) ((rootData n K).E j) ∧ Commute (intMap K Y) ((rootData n K).F j) := by
-  have h1 : x ≠ j := fin_ne_of_val (by omega)
-  have h2 : y ≠ j := fin_ne_of_val (by omega)
-  have h1' : x' ≠ j := fin_ne_of_val (by omega)
-  have h2' : y' ≠ j := fin_ne_of_val (by omega)
+  have h1 : x ≠ j := Fin.ne_of_val_ne (by omega)
+  have h2 : y ≠ j := Fin.ne_of_val_ne (by omega)
+  have h1' : x' ≠ j := Fin.ne_of_val_ne (by omega)
+  have h2' : y' ≠ j := Fin.ne_of_val_ne (by omega)
   by_cases hjn : j.val < n
   · have hE := isIntOp_E_lt n j hjn
     have hF := isIntOp_F_lt n j hjn
-    have h3 : x ≠ ⟨j.val + 1, by omega⟩ := fin_ne_of_val (by simp only; omega)
-    have h4 : y ≠ ⟨j.val + 1, by omega⟩ := fin_ne_of_val (by simp only; omega)
-    have h3' : x' ≠ ⟨j.val + 1, by omega⟩ := fin_ne_of_val (by simp only; omega)
-    have h4' : y' ≠ ⟨j.val + 1, by omega⟩ := fin_ne_of_val (by simp only; omega)
+    have h3 : x ≠ ⟨j.val + 1, by omega⟩ := Fin.ne_of_val_ne (by simp only; omega)
+    have h4 : y ≠ ⟨j.val + 1, by omega⟩ := Fin.ne_of_val_ne (by simp only; omega)
+    have h3' : x' ≠ ⟨j.val + 1, by omega⟩ := Fin.ne_of_val_ne (by simp only; omega)
+    have h4' : y' ≠ ⟨j.val + 1, by omega⟩ := Fin.ne_of_val_ne (by simp only; omega)
     exact ⟨intMap_commute_of hX hE
         (commute_of_anticomm (cr_cr _ x j) (cr_an _ h3) (cr_cr _ y j) (cr_an _ h4)).eq,
       intMap_commute_of hX hF
@@ -86,8 +83,8 @@ theorem hasWitness_three_gen (hR : (rootData n K).RootsInCommutator σ F) (h2 : 
   set z : Fin (n + 1) := ⟨0, by omega⟩
   set o : Fin (n + 1) := ⟨1, by omega⟩
   set t : Fin (n + 1) := ⟨2, by omega⟩
-  have hzo : z ≠ o := fin_ne_of_val (by simp [z, o])
-  have hzt : z ≠ t := fin_ne_of_val (by simp [z, t])
+  have hzo : z ≠ o := Fin.ne_of_val_ne (by simp [z, o])
+  have hzt : z ≠ t := Fin.ne_of_val_ne (by simp [z, t])
   have hE0 : IsIntOp n (crB n z * anB n o) (rootIntMatrix n (.inl z)) :=
     isIntOp_E_lt n z (by simp only [z]; omega)
   have hF0 : IsIntOp n (crB n o * anB n z) (rootIntMatrix n (.inr z)) :=
@@ -170,12 +167,12 @@ theorem hasWitness_four_gen (hR : (rootData n K).RootsInCommutator σ F) (h2 : (
   set l : Fin (n + 1) := ⟨n, by omega⟩
   have hq0 : (⟨n - 1 - 0, by omega⟩ : Fin (n + 1)) = q := Fin.ext (by simp [q])
   rw [hq0] at hXs hYs
-  have hzo : z ≠ o := fin_ne_of_val (by simp [z, o])
-  have hzq : z ≠ q := fin_ne_of_val (by simp [z, q]; omega)
-  have hql : q ≠ l := fin_ne_of_val (by simp [q, l]; omega)
-  have hzl : z ≠ l := fin_ne_of_val (by simp [z, l]; omega)
-  have hoq : o ≠ q := fin_ne_of_val (by simp [o, q]; omega)
-  have hol : o ≠ l := fin_ne_of_val (by simp [o, l]; omega)
+  have hzo : z ≠ o := Fin.ne_of_val_ne (by simp [z, o])
+  have hzq : z ≠ q := Fin.ne_of_val_ne (by simp [z, q]; omega)
+  have hql : q ≠ l := Fin.ne_of_val_ne (by simp [q, l]; omega)
+  have hzl : z ≠ l := Fin.ne_of_val_ne (by simp [z, l]; omega)
+  have hoq : o ≠ q := Fin.ne_of_val_ne (by simp [o, q]; omega)
+  have hol : o ≠ l := Fin.ne_of_val_ne (by simp [o, l]; omega)
   have hE0 : IsIntOp n (crB n z * anB n o) (rootIntMatrix n (.inl z)) :=
     isIntOp_E_lt n z (by simp only [z]; omega)
   have hF0 : IsIntOp n (crB n o * anB n z) (rootIntMatrix n (.inr z)) :=

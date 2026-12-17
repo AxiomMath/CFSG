@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.Y10GInnUniComp
+import CFSG.Mathlib.Algebra.Group.Subgroup.Ker
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -44,7 +46,7 @@ theorem exists_blockSub_odd {Γ : Type} [Group Γ] {Q : ℕ} (hSU0 : SUComponent
       rw [Subgroup.mem_comap] at hx ⊢
       rw [map_mul, map_mul, map_inv]
       exact heldSU_normal_in_heldGU hτ (f g) (ε g).2 (f x) hx
-    · obtain ⟨eS⟩ := comap_equiv_of_injective_le_range f hf _ hle
+    · obtain ⟨eS⟩ := nonempty_comap_mulEquiv f hf _ hle
       exact ⟨eS⟩
   ·
     let f : Γ →* GL (Fin b) M := ε.toMonoidHom
@@ -61,7 +63,7 @@ theorem exists_blockSub_odd {Γ : Type} [Group Γ] {Q : ℕ} (hSU0 : SUComponent
       rw [Subgroup.mem_comap] at hx ⊢
       rw [map_mul, map_mul, map_inv]
       exact (statedSL_normal_in_GL b M).conj_mem _ hx _
-    · obtain ⟨eS⟩ := comap_equiv_of_injective_le_range f hf _ hle
+    · obtain ⟨eS⟩ := nonempty_comap_mulEquiv f hf _ hle
       exact ⟨eS⟩
 
 theorem held_unitary_components_gu_odd (hSU : SUComponentsTrivial) (hSL : SLComponentsTrivial)

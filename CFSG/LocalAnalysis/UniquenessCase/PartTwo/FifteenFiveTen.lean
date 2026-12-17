@@ -63,11 +63,6 @@ theorem fifteen_five (D : Data G) (h129 : R129_1 D) (h1217 : R1217 D) {V₀ V L 
   exact h129 V₀ V h151.hyp125
     (s15_FiveTen_isTI_of_uniqueMax D hV h151.hyp125.pairFacts.le_normalizer hU)
 
-omit [Finite G] in
-theorem s15_FiveTen_mQuot_bot_eq_rk (X : Subgroup G) : E3.mQuot X ⊥ = rk ↥X := by
-  unfold E3.mQuot rk
-  rw [Subgroup.relIndex_bot_left]
-
 theorem s15_FiveTen_mQuot_wSub_sup_v1Sub (D : Data G) {V₀ V L : Subgroup G}
     (h : Hyp125 D V₀ V) (hV : IsElemAbelian 2 V) :
     E3.mQuot (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) (v1Sub D.M V₀ V hV L) =
@@ -75,7 +70,7 @@ theorem s15_FiveTen_mQuot_wSub_sup_v1Sub (D : Data G) {V₀ V L : Subgroup G}
   have h1 := mSub_wSub_sup_v1Sub D h hV (L := L)
   have h2 := E3.mQuot_add (V := wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L)
     (bot_le : (⊥ : Subgroup G) ≤ v1Sub D.M V₀ V hV L) le_sup_right
-  rw [s15_FiveTen_mQuot_bot_eq_rk, s15_FiveTen_mQuot_bot_eq_rk] at h2
+  rw [WeakClosure81.nineStep6b_mQuot_bot, WeakClosure81.nineStep6b_mQuot_bot] at h2
   have h3 : mSub (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) =
       rk ↥(wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) := rfl
   have h4 : mSub (v1Sub D.M V₀ V hV L) = rk ↥(v1Sub D.M V₀ V hV L) := rfl
@@ -120,7 +115,7 @@ theorem centralizer_le_normalizer_of_mQuot_lt (D : Data G)
       (wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L) g := hA ▸ hRA a.2
   have ha1' : (a : G) ≠ 1 := fun h1 => ha1 (Subtype.ext h1)
   have hWV : wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L ≤ V :=
-    sup_le (preTil_le V₀ V hV _) (s15_Infra_v1Sub_le h151.hyp125 hV)
+    sup_le (preTil_le V₀ V hV _) (s15_LP_v1Sub_le h151.hyp125 hV)
   have ha2 : ∃ n : ℕ, (a : G) ^ (2 ^ n) = 1 := by
     refine ⟨1, ?_⟩
     have := (E3.isElemAbelian_conjSubgroup hV g).2 (a : G)
@@ -192,19 +187,19 @@ theorem fifteen_ten (D : Data G) {V₀ V L : Subgroup G}
   have hEA : E ≤ A := hEB.trans hBA
   have hEM : E ≤ D.M := hEB.trans hBM
   have hEs : E ≤ stabTil (v1Sub D.M V₀ V hV L) V :=
-    hEM.trans (le_stabTil hM (s15_Infra_le_normalizer_v1Sub h151.hyp125 hV))
+    hEM.trans (le_stabTil hM (s15_LP_le_normalizer_v1Sub h151.hyp125 hV))
   have hcen := (centralizer_le_normalizer_of_mQuot_lt D h hV hA hEA hE).2
   have hWV : wSub V₀ V hV L ⊔ v1Sub D.M V₀ V hV L ≤ V :=
-    sup_le (preTil_le V₀ V hV _) (s15_Infra_v1Sub_le h151.hyp125 hV)
+    sup_le (preTil_le V₀ V hV _) (s15_LP_v1Sub_le h151.hyp125 hV)
   have hAV : A ≤ conjSubgroup V g := hA ▸ E3.conjSubgroup_mono_left g hWV
   have hVabel : ∀ x ∈ V, ∀ y ∈ V, x * y = y * x :=
-    fun x hx y hy => B2F.isElemAbelian_comm hV hx hy
+    fun x hx y hy => RankThreeTheoremC.parity_comm hV hx hy
   have hVgabel : ∀ x ∈ conjSubgroup V g, ∀ y ∈ conjSubgroup V g, x * y = y * x :=
-    fun x hx y hy => B2F.isElemAbelian_comm (E3.isElemAbelian_conjSubgroup hV g) hx hy
+    fun x hx y hy => RankThreeTheoremC.parity_comm (E3.isElemAbelian_conjSubgroup hV g) hx hy
   have hA2 : IsPGroup 2 A := (E3.isElemAbelian_conjSubgroup hV g).isPGroup.to_le hAV
   have hE2 : IsPGroup 2 E := hA2.to_le hEA
   have hV12 : IsPGroup 2 (v1Sub D.M V₀ V hV L) :=
-    hV.isPGroup.to_le (s15_Infra_v1Sub_le h151.hyp125 hV)
+    hV.isPGroup.to_le (s15_LP_v1Sub_le h151.hyp125 hV)
   have hKMg : rankThreeIsMaxTwoLocal (conjSubgroup D.M g) :=
     UC6.isMaxTwoLocal_conj (show IsMaxTwoLocalSubgroup D.M from D.maxLocal) g
   have hU1 : ∀ w ∈ v1Sub D.M V₀ V hV L, w ≠ 1 →
@@ -235,8 +230,8 @@ theorem fifteen_ten (D : Data G) {V₀ V L : Subgroup G}
         have hc := hcomm1 e⁻¹ (E.inv_mem he)
         rw [inv_inv] at hc
         have hcV : e⁻¹ * x.val * e * (x.val)⁻¹ ∈ V :=
-          s15_Infra_v1Sub_le h151.hyp125 hV hc
-        have hcomm := B2F.isElemAbelian_comm hV hcV hvV
+          s15_LP_v1Sub_le h151.hyp125 hV hc
+        have hcomm := RankThreeTheoremC.parity_comm hV hcV hvV
         have key : (x.val)⁻¹ * (e⁻¹ * x.val * e) =
             e⁻¹ * x.val * e * (x.val)⁻¹ := by
           calc (x.val)⁻¹ * (e⁻¹ * x.val * e)

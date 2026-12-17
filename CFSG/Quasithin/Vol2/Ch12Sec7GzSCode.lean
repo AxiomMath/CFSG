@@ -6,6 +6,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Quasithin.Background.A4Aut
 public import CFSG.Quasithin.Vol2.Ch12Sec7ModG
+import CFSG.Shared.Certificates.Kernel.S1277KGmSound
 
 public section
 
@@ -19,14 +20,6 @@ section Basic
 
 variable {G : Type} [Group G]
 
-theorem comm_of_isElemAbelian {W : Subgroup G} (hW : IsElemAbelian 2 W) {x y : G}
-    (hx : x ∈ W) (hy : y ∈ W) : x * y = y * x :=
-  congrArg Subtype.val (hW.1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)
-
-theorem sq_eq_one_of_isElemAbelian {W : Subgroup G} (hW : IsElemAbelian 2 W) {x : G}
-    (hx : x ∈ W) : x ^ 2 = 1 :=
-  hW.2 x hx
-
 end Basic
 
 section Codes
@@ -35,10 +28,6 @@ variable {G : Type} [Group G] [Finite G] {V : Subgroup G} [IsMulCommutative ↥V
 
 @[expose] noncomputable def cj (C : Coding ↥V) (g : Subgroup.normalizer (V : Set G)) : B6 :=
   C.cB (conjAct V g)
-
-omit [Finite G] [IsMulCommutative ↥V] in
-theorem conjAct_val (g : Subgroup.normalizer (V : Set G)) (x : ↥V) :
-    ((conjAct V g x : ↥V) : G) = (g : G) * (x : G) * (g : G)⁻¹ := rfl
 
 omit [Finite G] in
 theorem cd_conj (C : Coding ↥V) (g : Subgroup.normalizer (V : Set G)) (x : ↥V) :
@@ -71,7 +60,7 @@ theorem card_orbitIn_eq_orbitSize {H : Subgroup (MulAut ↥V)} {C : Coding ↥V}
       rw [C.cd_apply, ha]
   have h1 : Nat.card (Orbit.orbitIn H v) = (C.cd '' Orbit.orbitIn H v).ncard := by
     rw [Set.ncard_image_of_injective _ C.cd_injective, Nat.card_coe_set_eq]
-  rw [h1, hset, Set.ncard_coe_finset, orbitSize_eq]
+  rw [h1, hset, Set.ncard_coe_finset, KS.S1277Gm.orbitSize_eq_card]
 
 omit [Finite G] in
 theorem orbitSize_gm6_zero {H : Subgroup (MulAut ↥V)} {C : Coding ↥V} (hC : IdentL C H) :

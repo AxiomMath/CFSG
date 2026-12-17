@@ -4,6 +4,9 @@ public import CFSG.Milestones.ASVolI.F411.aSwL3Aut
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WXCS
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WXLieL2
 public import CFSG.Quasithin.Vol2.Ch12Sec6P31WXL3NT
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.Data.Nat.Factorial.NatCast
+import CFSG.Mathlib.GroupTheory.IsPerfect
 
 public section
 
@@ -58,13 +61,6 @@ theorem l3r_pow_upper {M : Matrix (Fin 3) (Fin 3) K} (hM : M.IsUpperTriangular) 
   | zero => exact fun _ _ h => by rw [pow_zero]; exact Matrix.one_apply_ne (ne_of_gt h)
   | succ m ih => rw [pow_succ]; exact Matrix.BlockTriangular.mul ih hM
 
-theorem l3r_pow_diag {M : Matrix (Fin 3) (Fin 3) K} (hM : M.IsUpperTriangular) (m : ℕ)
-    (i : Fin 3) : (M ^ m) i i = M i i ^ m := by
-  induction m with
-  | zero => simp
-  | succ m ih =>
-    rw [pow_succ, mul_apply_self_of_isUpperTriangular (l3r_pow_upper hM m) hM i, ih, pow_succ]
-
 theorem l3r_sl_pow_diag {g : Matrix.SpecialLinearGroup (Fin 3) K}
     (hg : (g : Matrix (Fin 3) (Fin 3) K).IsUpperTriangular) (m : ℕ) (i : Fin 3) :
     ((g ^ m : Matrix.SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) i i =
@@ -114,7 +110,7 @@ theorem l3r_odd_of_pow_eq_one {j : ℕ} {w : K} (h3 : w ^ 3 = 1) (hw : w ≠ 1)
   have h4 : 3 ∣ 2 ^ j + 1 := by
     have := orderOf_dvd_of_pow_eq_one h1
     rwa [h2] at this
-  exact l3_odd_of_three_dvd_two_pow_add_one h4
+  exact odd_of_three_dvd_two_pow_add_one h4
 
 theorem l3r_odd_of_cube_pow {j : ℕ} {u v : K} (hu3 : u ^ 3 = v ^ 3) (huv : u ≠ v) (hv : v ≠ 0)
     (hpow : u ^ (2 ^ j) * u = v ^ (2 ^ j) * v) : Odd j := by
@@ -311,17 +307,12 @@ theorem l3r_lift_one_apply (A : GL (Fin 3) K) (σ : K ≃+* K)
   rw [l3r_lift, pow_one]
   rfl
 
-theorem l3r_field_entry (σ : K ≃+* K) (g : Matrix.SpecialLinearGroup (Fin 3) K) (i j : Fin 3) :
-    ((CFSG.ComponentClassification.CatalogueBHigherLinearField.slFieldAut (Fin 3) K σ g :
-        Matrix.SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) i j =
-      σ ((g : Matrix (Fin 3) (Fin 3) K) i j) := rfl
-
 theorem l3r_field_upper (σ : K ≃+* K) {g : Matrix.SpecialLinearGroup (Fin 3) K}
     (hg : (g : Matrix (Fin 3) (Fin 3) K).IsUpperTriangular) :
     ((CFSG.ComponentClassification.CatalogueBHigherLinearField.slFieldAut (Fin 3) K σ g :
         Matrix.SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K).IsUpperTriangular := by
   intro i j hij
-  rw [l3r_field_entry, hg hij, map_zero]
+  rw [RankThree.PartTwo.Sec19.Step1910Proof.coe_slFieldAut_apply, hg hij, map_zero]
 
 theorem l3r_lift0_upper (A : GL (Fin 3) K) (hA : (A : Matrix (Fin 3) (Fin 3) K).IsUpperTriangular)
     (σ : K ≃+* K) {g : Matrix.SpecialLinearGroup (Fin 3) K}
@@ -339,7 +330,7 @@ theorem l3r_lift0_diag (A : GL (Fin 3) K) (hA : (A : Matrix (Fin 3) (Fin 3) K).I
       Matrix (Fin 3) (Fin 3) K) i i = σ ((g : Matrix (Fin 3) (Fin 3) K) i i) := by
   rw [l3r_lift_zero_apply, LinearFlag.coe_slConjugation,
     l3r_conj_diag A hA _ (l3r_field_upper σ hg) i]
-  exact l3r_field_entry σ g i i
+  exact RankThree.PartTwo.Sec19.Step1910Proof.coe_slFieldAut_apply σ g i i
 
 theorem l3r_w0_val :
     ((CFSG.ASVolI.burnsideF411a_w0 K : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
@@ -368,7 +359,7 @@ theorem l3r_F_coe (σ : K ≃+* K) (a : Kˣ) :
       Matrix.SpecialLinearGroup (Fin 3) K) : Matrix (Fin 3) (Fin 3) K) =
       Matrix.diagonal ![1, σ (a : K), σ ((a⁻¹ : Kˣ) : K)] := by
   ext i j
-  rw [l3r_field_entry, l3r_E_coe]
+  rw [RankThree.PartTwo.Sec19.Step1910Proof.coe_slFieldAut_apply, l3r_E_coe]
   fin_cases i <;> fin_cases j <;> simp [Matrix.diagonal]
 
 theorem l3r_F_upper (σ : K ≃+* K) (a : Kˣ) :
@@ -452,7 +443,7 @@ theorem l3_rclaim_P {K : Type} [Field K] [Finite K] [CharP K 2]
       α (LinearFlag.proj 3 K g) = LinearFlag.proj 3 K (l3r_lift A σ η g) := by
     intro g
     rw [← LinearFlag.descendAut_proj 3 K (l3r_lift A σ η) g, l3r_descend, ← hαeq]
-  obtain ⟨j, hj⟩ := l2_ringEquiv_pow σ
+  obtain ⟨j, hj⟩ := exists_frob_pow σ
   obtain ⟨a, ha⟩ := l3_exists_orderOf_eq_prime hK hn hp hpn
   have hαD : α (LinearFlag.proj 3 K (l3r_D a)) * (LinearFlag.proj 3 K (l3r_D a))⁻¹ =
       LinearFlag.proj 3 K (l3r_lift A σ η (l3r_D a) * (l3r_D a)⁻¹) := by
@@ -538,9 +529,9 @@ theorem l3_rclaim_S {K : Type} [Field K] [Finite K] [CharP K 2]
     rw [← LinearFlag.descendAut_proj 3 K α g,
       ← LinearFlag.descendAut_proj 3 K (l3r_lift A σ η) g, hbar']
   have : Group.IsPerfect (Matrix.SpecialLinearGroup (Fin 3) K) :=
-    CFSG.LinearGroups.special_linear_dimension_at_least_three_perfect (K := K) (n := 3) le_rfl
+    ClassicalModels.specialLinear_isPerfect_of_three_le (K := K) (n := 3) le_rfl
   have hEq : α.toMonoidHom = (l3r_lift A σ η).toMonoidHom := by
-    apply bt_eq_of_inv_mul_mem_center
+    apply eq_of_inv_mul_mem_center
     intro g
     rw [← LinearFlag.scalars_eq_center 3 K]
     exact QuotientGroup.eq.mp (hαproj g)
@@ -549,7 +540,7 @@ theorem l3_rclaim_S {K : Type} [Field K] [Finite K] [CharP K 2]
       (fun f : Matrix.SpecialLinearGroup (Fin 3) K →* Matrix.SpecialLinearGroup (Fin 3) K => f g)
       hEq
     exact h
-  obtain ⟨j, hj⟩ := l2_ringEquiv_pow σ
+  obtain ⟨j, hj⟩ := exists_frob_pow σ
   obtain ⟨a, ha⟩ := l3_exists_orderOf_eq_prime hK hn hp hpn
   obtain rfl | rfl : η = 0 ∨ η = 1 := by omega
   ·

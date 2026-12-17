@@ -8,6 +8,7 @@ public import CFSG.Certificates.Kernel.Co1M.FixListSound
 public import CFSG.Certificates.Kernel.Co1BTrSound
 public import CFSG.Sporadic.Co1.Module.LeechOddChecksInputs
 import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Shared.Certificates.Kernel.Co1Cover.Bridge
 
 public section
 
@@ -19,19 +20,12 @@ open CFSG.KC.Co1F2 CFSG.KC.Co1Fix CFSG.KC.Co1M CFSG.KD.Co1M CFSG.KLie.CT CFSG.KC
   CFSG.Sporadic.SmallF2.Native CFSG.Sporadic.Co1.OddNative CFSG.Sporadic.Co1.Module
   CFSG.Sporadic.Co1.Module.Odd CertificateChecks.KernelCo1Cover
 
-theorem c71_progL : PROG71 = prog := eq_of_beq (by quickRfl)
-
 theorem c71_regs : regsRows = (cmRP71.map (unpackR 24)).toArray := by
   rw [regsRows, initRows, rowsA_eq, rowsB_eq, ← c71_progL, ← prog_sound cm71_prog_chk]
   rfl
 
-theorem c71_getL (x : Nat) : ∀ (L : List Nat) (i : Nat), getL x L i = L.getD i x
-  | [], _ => rfl
-  | _ :: _, 0 => rfl
-  | _ :: L, i + 1 => c71_getL x L i
-
 theorem c71_rr {i : Nat} (hi : i < cmRP71.length) : rr i = unpackR 24 (getL 0 cmRP71 i) := by
-  rw [rr, c71_regs, c71_getL, List.getD_eq_getElem _ _ hi]
+  rw [rr, c71_regs, CFSG.Sporadic.Co1.Module.Odd.getL73, List.getD_eq_getElem _ _ hi]
   simp [hi]
 
 theorem c71_len : cmRP71.length = 94 := Nat.eq_of_beq_eq_true (by quickRfl)
@@ -81,3 +75,12 @@ theorem c71_triple : tripleOK = true := by
 end CertificateChecks.KernelCo1M
 
 end
+
+namespace CertificateChecks.KernelCo1M
+open CFSG.KC.Co1F2
+open CFSG.Sporadic.Co1.Module.Odd
+set_option maxRecDepth 400000
+
+public theorem cm_rr27 : rr 27 = unpackR 24 (getL 0 cmRP71 27) := c71_rr (by rw [c71_len]; decide)
+
+end CertificateChecks.KernelCo1M

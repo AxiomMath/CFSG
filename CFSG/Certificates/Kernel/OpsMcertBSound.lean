@@ -26,11 +26,11 @@ theorem runB_eq : ∀ (prog : List Op) (T : BT) (k : BT → Bool),
     cases op with
     | mul i j t =>
       change forceB _ (fun a => runB O prog (setT T t a) k) = _
-      rw [forceB_eq, runB_eq prog]
+      rw [J3Rec.forceB_eq, runB_eq prog]
       rfl
     | pow e i t =>
       change forceB _ (fun a => runB O prog (setT T t a) k) = _
-      rw [forceB_eq, powN_eq O _ _ _ (Nat.lt_succ_self e), runB_eq prog]
+      rw [J3Rec.forceB_eq, powN_eq O _ _ _ (Nat.lt_succ_self e), runB_eq prog]
       rfl
 
 theorem full_setT {T : BT} (hT : Full 11 T) (t v : Nat) : Full 11 (setT T t v) := by

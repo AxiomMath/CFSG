@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatC.D3ZL4
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 set_option linter.unusedSectionVars false
 
@@ -77,8 +78,8 @@ theorem eq_or_outer {J : Set (Fin Tag.D4.rank)}
 theorem torus_le_normalizer_Uk (k : Fin Tag.D4.rank) :
     torusGroup Tag.D4 K ≤ Subgroup.normalizer (Uk K k : Set (ModGL Tag.D4 K)) := fun t ht => by
   have := finite_modGL (τ := Tag.D4) (K := K)
-  obtain ⟨b, rfl⟩ := torusGroup_le_range ht
-  refine mem_normalizer_of_forall_conj_mem (Uk K k) fun u hu => ?_
+  obtain ⟨b, rfl⟩ := HardMathSupport.Timmesfeld.CrossChar.torusGroup_le_range_rootDiagUnitHom ht
+  refine mem_normalizer_of_forall_mem (Uk K k) fun u hu => ?_
   obtain ⟨c, rfl⟩ := mem_Uk.1 hu
   change rootDiagUnit Tag.D4 b * xUnit Tag.D4 K k c * (rootDiagUnit Tag.D4 b)⁻¹ ∈ Uk K k
   rw [(root_diagonal_conjugation Tag.D4 K b).1 k c]
@@ -87,8 +88,8 @@ theorem torus_le_normalizer_Uk (k : Fin Tag.D4.rank) :
 theorem torus_le_normalizer_Lk (k : Fin Tag.D4.rank) :
     torusGroup Tag.D4 K ≤ Subgroup.normalizer (Lk K k : Set (ModGL Tag.D4 K)) := fun t ht => by
   have := finite_modGL (τ := Tag.D4) (K := K)
-  obtain ⟨b, rfl⟩ := torusGroup_le_range ht
-  refine mem_normalizer_of_forall_conj_mem (Lk K k) fun u hu => ?_
+  obtain ⟨b, rfl⟩ := HardMathSupport.Timmesfeld.CrossChar.torusGroup_le_range_rootDiagUnitHom ht
+  refine mem_normalizer_of_forall_mem (Lk K k) fun u hu => ?_
   obtain ⟨X, rfl⟩ := mem_Lk.1 hu
   change rootDiagUnit Tag.D4 b * ρ k X * (rootDiagUnit Tag.D4 b)⁻¹ ∈ Lk K k
   rw [torus_conj_rho]
@@ -103,7 +104,7 @@ theorem closure_le_normalizer_Uk {J : Set (Fin Tag.D4.rank)}
   rintro _ ⟨j, hj, c, rfl⟩
   rcases eq_or_outer hJ hj hk with rfl | ⟨hjk, hjo, hko⟩
   · exact Subgroup.le_normalizer (xUnit_mem_Uk j c)
-  · refine mem_normalizer_of_forall_conj_mem (Uk K k) fun u hu => ?_
+  · refine mem_normalizer_of_forall_mem (Uk K k) fun u hu => ?_
     obtain ⟨d, rfl⟩ := mem_Uk.1 hu
     rw [(commute_xUnit_outer hjo hko hjk c d).eq, mul_inv_cancel_right]
     exact xUnit_mem_Uk k d
@@ -116,7 +117,7 @@ theorem levi_le_normalizer_Lk {J : Set (Fin Tag.D4.rank)}
   rintro _ ⟨j, hj, c, rfl | rfl⟩
   · rcases eq_or_outer hJ hj hk with rfl | ⟨hjk, hjo, hko⟩
     · exact Subgroup.le_normalizer (Uk_le_Lk j (xUnit_mem_Uk j c))
-    · refine mem_normalizer_of_forall_conj_mem (Lk K k) fun u hu => ?_
+    · refine mem_normalizer_of_forall_mem (Lk K k) fun u hu => ?_
       obtain ⟨X, rfl⟩ := mem_Lk.1 hu
       have := commute_rho_outer (K := K) hjo hko hjk (uSL c) X
       rw [simpleRootSL2_uSL] at this
@@ -124,7 +125,7 @@ theorem levi_le_normalizer_Lk {J : Set (Fin Tag.D4.rank)}
       exact hu
   · rcases eq_or_outer hJ hj hk with rfl | ⟨hjk, hjo, hko⟩
     · exact Subgroup.le_normalizer ⟨vSL c, simpleRootSL2_vSL j c⟩
-    · refine mem_normalizer_of_forall_conj_mem (Lk K k) fun u hu => ?_
+    · refine mem_normalizer_of_forall_mem (Lk K k) fun u hu => ?_
       obtain ⟨X, rfl⟩ := mem_Lk.1 hu
       have := commute_rho_outer (K := K) hjo hko hjk (vSL c) X
       rw [simpleRootSL2_vSL] at this

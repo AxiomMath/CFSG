@@ -2,6 +2,14 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Lemma310
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78UnitaryLocal
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
 
 public section
 
@@ -71,7 +79,7 @@ theorem card_le_two_mul_of_mul_mem {E H : Subgroup G}
   by_cases hEH : E ≤ H
   · have := card_le_of_le hEH
     omega
-  obtain ⟨x₁, hx₁E, hx₁H⟩ := IsConcreteLE.not_le_iff_exists.mp hEH
+  obtain ⟨x₁, hx₁E, hx₁H⟩ := not_le_iff_exists_mem_notMem.mp hEH
   let Φ : E → Bool × H := fun x =>
     if hx : (x : G) ∈ H then (true, ⟨x, hx⟩) else (false, ⟨x₁ * x, h x₁ hx₁E x x.2 hx₁H hx⟩)
   have hΦ : Function.Injective Φ := by
@@ -87,11 +95,6 @@ theorem card_le_two_mul_of_mul_mem {E H : Subgroup G}
   have h1 := Nat.card_le_card_of_injective Φ hΦ
   rwa [Nat.card_prod, Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool] at h1
 
-omit [Finite G] in
-theorem le_normalizer_of_conj_mem {T X : Subgroup G} (h : ∀ t ∈ T, ∀ x ∈ X, t * x * t⁻¹ ∈ X) :
-    T ≤ normalizer (X : Set G) := fun t ht => mem_normalizer_iff.mpr fun x =>
-  ⟨h t ht x, fun hx => by simpa [mul_assoc] using h t⁻¹ (inv_mem ht) _ hx⟩
-
 namespace Sec3
 
 variable {L T : Subgroup G}
@@ -100,7 +103,7 @@ theorem inf_eq_bot_of_odd (h : Sec3 G L T) (hZ : Odd (Nat.card (center L))) :
     (T ⊓ L) ⊓ (T ⊓ centralizer (L : Set G)) = ⊥ := by
   have hM : Odd (Nat.card ((center L).map L.subtype)) := by
     rwa [card_map_of_injective L.subtype_injective]
-  refine two_subgroup_of_odd_eq_bot _ _ (h.sylow.isPGroup.to_le (inf_le_left.trans inf_le_left))
+  refine two_in_odd_eq_bot _ _ (h.sylow.isPGroup.to_le (inf_le_left.trans inf_le_left))
     hM ?_
   intro x hx
   have hxL : x ∈ L := (mem_inf.mp (mem_inf.mp hx).1).2
@@ -156,26 +159,26 @@ theorem normalizer_le_of_psu3
     (mem_normalizer_iff.mp (h.mem_normalizer_T₁ hx) p).mp hp
   have hcT₀ : ∀ x ∈ T, ∀ p ∈ T₀, x * p * x⁻¹ ∈ T₀ := fun x hx p hp => h.conj_mem_T₀ hx hp
   have hdec : ∀ x ∈ W, ∃ x₁ ∈ T₁, ∃ x₀ ∈ T₀, x₁ * x₀ = x := fun x hx =>
-    CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hT₁N hx
+    gmh_exists_mul_of_mem_sup hT₁N hx
   have hcW : ∀ x ∈ T, ∀ w ∈ W, x * w * x⁻¹ ∈ W := by
     intro x hx w hw
     obtain ⟨w₁, hw₁, w₀, hw₀, rfl⟩ := hdec w hw
     rw [show x * (w₁ * w₀) * x⁻¹ = (x * w₁ * x⁻¹) * (x * w₀ * x⁻¹) by group]
-    exact mul_mem (mem_sup_left (hcT₁ x hx w₁ hw₁)) (mem_sup_right (hcT₀ x hx w₀ hw₀))
+    exact mul_mem (Subgroup.mem_sup_left (hcT₁ x hx w₁ hw₁)) (Subgroup.mem_sup_right (hcT₀ x hx w₀ hw₀))
   have hWT : W ≤ T := sup_le inf_le_left inf_le_left
-  have hWN : T ≤ normalizer (W : Set G) := le_normalizer_of_conj_mem hcW
+  have hWN : T ≤ normalizer (W : Set G) := le_normalizer_of_conj hcW
   have hW_LK : ∀ x ∈ T, x ∈ L ⊔ K → x ∈ W := fun x hx hLK => by
     rw [hWdef, ← h.inf_sup_eq]
     exact mem_inf.mpr ⟨hx, hLK⟩
   have hT₀pos : 0 < Nat.card T₀ := Nat.card_pos
   have hWcard : Nat.card W = q ^ 3 * Nat.card T₀ := by
-    have h1 := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer hT₁N
+    have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes hT₁N
     rw [show T₀ ⊓ T₁ = ⊥ by rw [inf_comm]; exact hinf, card_bot, mul_one, sup_comm,
       hT₁card] at h1
     rw [hWdef, h1, mul_comm]
   have hA₁N : A₁ ≤ normalizer (T₀ : Set G) := hA₁T₁.trans hT₁N
   have hVcard : Nat.card V = q * Nat.card T₀ := by
-    have h1 := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer hA₁N
+    have h1 := GroupTheory.card_sup_mul_card_inf_of_normalizes hA₁N
     have hbot : T₀ ⊓ A₁ = ⊥ := le_bot_iff.mp (fun x hx => by
       rw [← hinf]
       exact mem_inf.mpr ⟨hA₁T₁ (mem_inf.mp hx).2, (mem_inf.mp hx).1⟩)
@@ -184,7 +187,7 @@ theorem normalizer_le_of_psu3
   have hA₁el : IsElemAbelian 2 A₁ := ⟨⟨⟨fun a b => Subtype.ext
     (show (a : G) * b = b * a from mem_centralizer_iff.mp (mem_inf.mp b.2).2 a (hA₁T₁ a.2))⟩⟩,
     hA₁sq⟩
-  have hVel : IsElemAbelian 2 V := isElemAbelian_sup hA₁el hT₀el hT₀CA
+  have hVel : IsElemAbelian 2 V := LocalAnalysis.WeakClosure81.b15_S4A_isElemAbelian_sup hA₁el hT₀el hT₀CA
   have hVW : V ≤ W := sup_le (hA₁T₁.trans le_sup_left) le_sup_right
   have hVC : V ≤ centralizer (W : Set G) := by
     have hT₀T₀ : T₀ ≤ centralizer (T₀ : Set G) := le_centralizer_iff_isMulCommutative.mpr hT₀el.1
@@ -199,7 +202,7 @@ theorem normalizer_le_of_psu3
     have hx₁2 : x₁ ^ 2 = 1 := by
       rw [Commute.mul_pow hc 2, hT₀el.2 x₀ hx₀, mul_one] at hx2
       exact hx2
-    exact mul_mem (mem_sup_left (hinvA x₁ hx₁ hx₁2)) (mem_sup_right hx₀)
+    exact mul_mem (Subgroup.mem_sup_left (hinvA x₁ hx₁ hx₁2)) (Subgroup.mem_sup_right hx₀)
   have hCW : ∀ w ∈ T, (∀ x ∈ T₁, w * x = x * w → x ∈ A₁) →
       ∀ x ∈ W, w * x = x * w → x ∈ V := by
     intro w hw hfix x hx hwx
@@ -225,7 +228,7 @@ theorem normalizer_le_of_psu3
     have h6 : w * x₁ = x₁ * w := by
       calc w * x₁ = w * x₁ * w⁻¹ * w := by group
         _ = x₁ * w := by rw [h5]
-    exact mul_mem (mem_sup_left (hfix x₁ hx₁ h6)) (mem_sup_right hx₀)
+    exact mul_mem (Subgroup.mem_sup_left (hfix x₁ hx₁ h6)) (Subgroup.mem_sup_right hx₀)
   set E := T ⊓ centralizer (A₁ : Set G) with hEdef
   have hEcard : Nat.card E ≤ 2 * Nat.card W := by
     have hpair : ∀ x₁ ∈ E, ∀ x₂ ∈ E, x₁ ∉ E ⊓ W → x₂ ∉ E ⊓ W → x₁ * x₂ ∈ E ⊓ W := by
@@ -255,7 +258,7 @@ theorem normalizer_le_of_psu3
   set Q := W.map c with hQdef
   have hQT : Q ≤ T := hmapT hWT
   have hQN : T ≤ normalizer (Q : Set G) := by
-    apply le_normalizer_of_conj_mem
+    apply le_normalizer_of_conj
     rintro t ht _ ⟨w, hw, rfl⟩
     refine ⟨(y⁻¹ * t * y) * w * (y⁻¹ * t * y)⁻¹, hcW _ (hcyi t ht) w hw, ?_⟩
     simp only [hc, MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
@@ -270,12 +273,12 @@ theorem normalizer_le_of_psu3
     calc y * w * y⁻¹ * (y * v * y⁻¹) = y * (w * v) * y⁻¹ := by group
       _ = y * (v * w) * y⁻¹ := by rw [h1]
       _ = y * v * y⁻¹ * (y * w * y⁻¹) := by group
-  have hQWcard := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer (hWT.trans hQN)
+  have hQWcard := GroupTheory.card_sup_mul_card_inf_of_normalizes (hWT.trans hQN)
   rw [hcard] at hQWcard
   have hVV : V.map c = V := by
     by_contra hne
     have hnle : ¬ V.map c ≤ V := fun hle => hne (eq_of_le_of_card_ge hle (by rw [hcard]))
-    obtain ⟨w, hwV', hwV⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+    obtain ⟨w, hwV', hwV⟩ := not_le_iff_exists_mem_notMem.mp hnle
     have hwT : w ∈ T := hmapT (hVW.trans hWT) hwV'
     have hww : w * w = 1 := by rw [← sq]; exact hV'el.2 w hwV'
     have hwW : w ∉ W := fun hwW => hwV (hΩ w hwW (by rw [sq]; exact hww))
@@ -310,7 +313,7 @@ theorem normalizer_le_of_psu3
       exact Nat.le_of_mul_le_mul_right this hpos'
     nlinarith
   have hQE : Q ≤ E := le_inf hQT fun x hx => mem_centralizer_iff.mpr fun a ha =>
-    (mem_centralizer_iff.mp (hV'C (by rw [hVV]; exact mem_sup_left ha)) x hx).symm
+    (mem_centralizer_iff.mp (hV'C (by rw [hVV]; exact Subgroup.mem_sup_left ha)) x hx).symm
   have hWE : W ≤ E := le_inf hWT (sup_le hT₁CA hT₀CA)
   have hidx : Nat.card Q ≤ 2 * Nat.card (Q ⊓ W : Subgroup G) := by
     have h1 : Nat.card (Q ⊔ W : Subgroup G) ≤ 2 * Nat.card W :=
@@ -328,12 +331,12 @@ theorem normalizer_le_of_psu3
   show Q = W
   by_contra hne
   have hnle : ¬ Q ≤ W := fun hle => hne (eq_of_le_of_card_ge hle (by rw [hcard]))
-  obtain ⟨x, hxQ, hxW⟩ := IsConcreteLE.not_le_iff_exists.mp hnle
+  obtain ⟨x, hxQ, hxW⟩ := not_le_iff_exists_mem_notMem.mp hnle
   obtain ⟨w, hwW, rfl⟩ := hxQ
   obtain ⟨w₁, hw₁, w₀, hw₀, rfl⟩ := hdec w hwW
   set u := y * w₁ * y⁻¹ with hudef
   have hu₀ : y * w₀ * y⁻¹ ∈ W := by
-    have hmem : y * w₀ * y⁻¹ ∈ V.map c := ⟨w₀, mem_sup_right hw₀, rfl⟩
+    have hmem : y * w₀ * y⁻¹ ∈ V.map c := ⟨w₀, Subgroup.mem_sup_right hw₀, rfl⟩
     rw [hVV] at hmem
     exact hVW hmem
   have hcxy : c (w₁ * w₀) = u * (y * w₀ * y⁻¹) := by
@@ -341,7 +344,7 @@ theorem normalizer_le_of_psu3
     group
   have huW : u ∉ W := fun huW => hxW (by rw [hcxy]; exact mul_mem huW hu₀)
   have huT₁' : u ∈ T₁.map c := ⟨w₁, hw₁, rfl⟩
-  have huQ : u ∈ Q := ⟨w₁, mem_sup_left hw₁, rfl⟩
+  have huQ : u ∈ Q := ⟨w₁, Subgroup.mem_sup_left hw₁, rfl⟩
   have huT : u ∈ T := hQT huQ
   have huLK : u ∉ L ⊔ K := fun hLK => huW (hW_LK u huT hLK)
   have huA : ∀ a ∈ A₁, u * a = a * u := fun a ha =>
@@ -349,11 +352,11 @@ theorem normalizer_le_of_psu3
   have hu2 : ∃ a ∈ A₁, ∃ k ∈ K, u ^ 2 = a * k := by
     have h1 : u ^ 2 ∈ V := by
       rw [← hVV]
-      refine ⟨w₁ ^ 2, mem_sup_left (hsqA w₁ hw₁), ?_⟩
+      refine ⟨w₁ ^ 2, Subgroup.mem_sup_left (hsqA w₁ hw₁), ?_⟩
       simp only [hc, MulEquiv.coe_toMonoidHom, MulAut.conj_apply, hudef]
       rw [sq, sq]
       group
-    obtain ⟨a, ha, k, hk, hak⟩ := CFSG.Goldschmidt.G37.mem_sup_of_le_normalizer hA₁N h1
+    obtain ⟨a, ha, k, hk, hak⟩ := gmh_exists_mul_of_mem_sup hA₁N h1
     exact ⟨a, ha, k, (mem_inf.mp hk).2, hak.symm⟩
   obtain ⟨n, hn⟩ := hT₂ ⟨u, huT⟩
   have hun : u ^ 2 ^ n = 1 := by simpa using congrArg Subtype.val hn
@@ -382,7 +385,7 @@ theorem normalizer_le_of_psu3
     have h1 : p ∈ T₁ ⊓ T₀ := mem_inf.mpr ⟨hp, hpt ▸ ht⟩
     rw [hinf, mem_bot] at h1
     rw [mem_bot, h1, map_one]
-  have hlow := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer
+  have hlow := GroupTheory.card_sup_mul_card_inf_of_normalizes
     (hT₀'C.trans (Subgroup.centralizer_le_normalizer _))
   rw [hC₁T₀, card_bot, mul_one, hcard] at hlow
   set D := Q ⊓ centralizer ({u} : Set G) with hDdef
@@ -394,8 +397,8 @@ theorem normalizer_le_of_psu3
     exact mem_centralizer_singleton_iff.mpr
       (mem_centralizer_iff.mp (hV'C ht') u huQ).symm
   have hDN : D ≤ normalizer ((Q ⊓ W : Subgroup G) : Set G) := fun x hx =>
-    mem_normalizer_inf (hQN (hQT (mem_inf.mp hx).1)) (hWN (hQT (mem_inf.mp hx).1))
-  have hup := CFSG.Walter.W67.card_sup_mul_card_inf_of_le_normalizer hDN
+    LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (hQN (hQT (mem_inf.mp hx).1)) (hWN (hQT (mem_inf.mp hx).1))
+  have hup := GroupTheory.card_sup_mul_card_inf_of_normalizes hDN
   have hup1 : Nat.card ((Q ⊓ W) ⊔ D : Subgroup G) ≤ 2 * Nat.card (Q ⊓ W : Subgroup G) :=
     (card_le_of_le (sup_le inf_le_left inf_le_left)).trans hidx
   have hup2 : Nat.card ((Q ⊓ W) ⊓ D : Subgroup G) ≤ Nat.card V := by

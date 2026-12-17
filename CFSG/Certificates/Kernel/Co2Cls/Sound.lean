@@ -3,6 +3,11 @@ module
 public import Certificates.Data.Kernel.Co2Cls
 public import CFSG.Certificates.Kernel.Co2Syl.Sound
 public import CFSG.Certificates.Kernel.BabyMonster.Q23Sound
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Init.Data.Nat.Basic
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Certificates.Kernel.Spor.PackFld
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
 
 set_option exponentiation.threshold 600
 
@@ -34,14 +39,14 @@ theorem recC_spec {k : Nat} (h : recC CF G NG X0 N k = true) :
   unfold recC at h
   simp only [letB_eq, andK_eq, Bool.and_eq_true] at h
   obtain ⟨hs, h⟩ := h
-  rw [bIf_eq'] at h
+  rw [KS.Raw.Orb.bIf_eq] at h
   refine ⟨hs, fun h0 => ?_, fun h0 => ?_⟩
   · subst h0
-    rw [iteT (Nat.beq_refl 0)] at h
+    rw [KS.PF.iteT (Nat.beq_refl 0)] at h
     exact Nat.eq_of_beq_eq_true h
-  · rw [iteF (by rw [beq_false h0]; exact Bool.false_ne_true)] at h
+  · rw [KS.PF.iteF (by rw [nbeqF h0]; exact Bool.false_ne_true)] at h
     simp only [Bool.and_eq_true] at h
-    exact ⟨blt_iff.1 h.1, blt_iff.1 h.2.1, Nat.eq_of_beq_eq_true h.2.2⟩
+    exact ⟨blt_eq_true.1 h.1, blt_eq_true.1 h.2.1, Nat.eq_of_beq_eq_true h.2.2⟩
 
 theorem tree_conj (hok : ∀ k < N, recC CF G NG X0 N k = true) :
     ∀ k < N, ∃ g ∈ genMonN NG G, g * MatP 22 X0 = MatP 22 (elemAt CF k) * g := by
@@ -66,14 +71,14 @@ theorem tree_inj (hok : ∀ k < N, recC CF G NG X0 N k = true) :
     have h := (recC_spec (hok i hi)).1
     unfold sortK at h
     rw [andK_eq, Bool.and_eq_true] at h
-    exact blt_iff.1 h.1
+    exact blt_eq_true.1 h.1
   have hlt : ∀ i, i + 1 < N →
       elemAt CF (sOf (recAt CF i)) < elemAt CF (sOf (recAt CF (i + 1))) := by
     intro i hi
     have h := (recC_spec (hok i (by omega))).1
     unfold sortK at h
-    rw [andK_eq, Bool.and_eq_true, implK_eq, blt_iff.2 hi, iteT rfl] at h
-    exact blt_iff.1 h.2
+    rw [andK_eq, Bool.and_eq_true, implK_eq, blt_eq_true.2 hi, KS.PF.iteT rfl] at h
+    exact blt_eq_true.1 h.2
   intro a ha b hb e
   exact sorted_inj (σ := fun i => sOf (recAt CF i)) (f := elemAt CF) hs hlt a ha b hb
     (MatP_inj' (elemAt_lt CF a) (elemAt_lt CF b) e)
@@ -100,7 +105,7 @@ theorem orbK_spec {a : Nat} (hc : orbK O IX H h m a = true) :
   have e := recAll (p := fun l => oEdge O H m (O a) l (oixOf (IX a) l)) h hc l hl
   unfold oEdge at e
   rw [andK_eq, Bool.and_eq_true] at e
-  exact ⟨blt_iff.1 e.1, Nat.eq_of_beq_eq_true e.2⟩
+  exact ⟨blt_eq_true.1 e.1, Nat.eq_of_beq_eq_true e.2⟩
 
 theorem orb_sound (hm : 0 < m) (hc : ∀ a < m, orbK O IX H h m a = true) :
     ∀ g ∈ genMonN h H, ∃ b < m, MatP 22 (O b) * g = g * MatP 22 (O 0) := by
@@ -165,11 +170,6 @@ theorem pairW_sound {Y U V : Nat} (hU : U < 2 ^ 484) (hV : V < 2 ^ 484) (h : pai
     rw [MatP_inj' hV (mulV_lt U U) e, Nat.beq_refl] at h5
     exact Bool.noConfusion h5
 
-theorem MatP_xor (A B : Nat) : MatP 22 (A ^^^ B) = MatP 22 A + MatP 22 B := by
-  ext i j
-  rw [Matrix.add_apply, MatP_apply, MatP_apply, MatP_apply, Nat.testBit_xor]
-  cases A.testBit (i.val * 22 + j.val) <;> cases B.testBit (i.val * 22 + j.val) <;> decide
-
 @[expose] noncomputable def fld22 (T i : Nat) : Nat :=
   Nat.land (Nat.shiftRight T (Nat.mul (nat_lit 22) i)) (nat_lit 4194303)
 
@@ -213,7 +213,7 @@ theorem eLoopL_eq (fromK : Bool) (k : Nat) : ∀ (n R i st : Nat),
     have e : eLoopL fromK k (n + 1) R i st =
         eLoopL fromK k n (R >>> 22) (i + 1) (CFSG.KC.BM.eBody fromK k i (fld22 R 0) st) := by
       change CFSG.KC.BM.forceB _ _ = _
-      rw [CFSG.KC.BM.forceB_q]
+      rw [BenesW.forceB_eq]
       rfl
     rw [e, eLoopL_eq fromK k n]
     simp only [List.range_succ_eq_map, List.foldl_cons, List.foldl_map, Nat.add_zero]

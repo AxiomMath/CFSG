@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBOrthogonalLinearFixedConjugation
 public import CFSG.ClassicalGroups.Orthogonal.Derived
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public noncomputable section
 
@@ -14,24 +16,12 @@ section Klein
 
 variable {G : Type*} [Group G]
 
-theorem pow_val_add' {x : G} (hx : x * x = 1) (a b : ZMod 2) :
-    x ^ (a + b).val = x ^ a.val * x ^ b.val := by
-  have h01 : ∀ a : ZMod 2, a = 0 ∨ a = 1 := by decide
-  have hv0 : (0 : ZMod 2).val = 0 := rfl
-  have hv1 : (1 : ZMod 2).val = 1 := rfl
-  have h11 : (1 : ZMod 2) + 1 = 0 := rfl
-  rcases h01 a with rfl | rfl <;> rcases h01 b with rfl | rfl
-  · rw [add_zero, hv0, pow_zero, one_mul]
-  · rw [zero_add, hv0, pow_zero, one_mul]
-  · rw [add_zero, hv0, pow_zero, mul_one]
-  · rw [h11, hv0, hv1, pow_zero, pow_one, hx]
-
 @[expose] def kleinHom (x y : G) (hx : x * x = 1) (hy : y * y = 1) (hxy : Commute x y) :
     Multiplicative (ZMod 2 × ZMod 2) →* G where
   toFun v := x ^ (Multiplicative.toAdd v).1.val * y ^ (Multiplicative.toAdd v).2.val
   map_one' := by simp
   map_mul' v w := by
-    simp only [toAdd_mul, Prod.fst_add, Prod.snd_add, pow_val_add' hx, pow_val_add' hy,
+    simp only [toAdd_mul, Prod.fst_add, Prod.snd_add, zpow_val_add hx, zpow_val_add hy,
       mul_assoc]
     congr 1
     exact (hxy.pow_pow _ _).left_comm _
@@ -151,12 +141,6 @@ section Reflections
 open CFSG.ClassicalGroups.Orthogonal QuadraticMap
 
 variable {K : Type*} [Field K] {V : Type*} [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
-
-theorem reflect_comm' {v w : V} (h : polar Q v w = 0) :
-    reflect Q v * reflect Q w = reflect Q w * reflect Q v := by
-  have h1 := reflect_conj (reflect_mem_orthogonalGroup Q v) w
-  rw [reflect_apply_of_polar_eq_zero h] at h1
-  exact mul_inv_eq_iff_eq_mul.1 h1
 
 theorem reflect_apply_self' {v : V} (hv : Q v ≠ 0) : reflect Q v v = -v := by
   rw [reflect_apply hv, polar_self, nsmul_eq_mul, Nat.cast_ofNat, mul_div_assoc, div_self hv,

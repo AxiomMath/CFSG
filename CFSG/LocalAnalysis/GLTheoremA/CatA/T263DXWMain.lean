@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXWRank
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXWSel
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.T263DXWInner
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Shared.LocalAnalysis.StandardType.GGOneFiveDefs_3
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -14,22 +17,6 @@ open CFSG.LocalAnalysis.GLTheoremA CFSG.LocalAnalysis.GLTheoremA.S10 CFSG.LieTyp
 set_option linter.unusedSectionVars false
 
 
-private theorem not_three_dvd_two_pow (a : ℕ) : ¬ 3 ∣ 2 ^ (2 * a + 1) - 1 := by
-  have h41 : 4 ^ a % 3 = 1 := by
-    rw [Nat.pow_mod]
-    norm_num
-  have hpow : 2 ^ (2 * a + 1) = 2 * 4 ^ a := by
-    rw [pow_add, pow_one, pow_mul, show (2 : ℕ) ^ 2 = 4 by norm_num]
-    ring
-  have hmod : 2 ^ (2 * a + 1) % 3 = 2 := by
-    rw [hpow, Nat.mul_mod, h41]
-  intro h
-  have h0 : (2 ^ (2 * a + 1) - 1) % 3 = 0 := Nat.mod_eq_zero_of_dvd h
-  have hle : 1 ≤ 2 ^ (2 * a + 1) % 3 := by rw [hmod]; norm_num
-  have h1 : (2 ^ (2 * a + 1) - 1) % 3 = 1 := by
-    rw [← Nat.mod_sub_of_le hle, hmod]
-  exact absurd (h1 ▸ h0) (by norm_num)
-
 private theorem center_reeGamma_eq_bot {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime]
     {a : ℕ} {S : Type} [Group S] (hSq : CFSG.Open.IsQuasisimple S)
     (e : S ⧸ Subgroup.center S ≃* ↥(ReeTag.F4.reeGamma K a)) :
@@ -38,7 +25,7 @@ private theorem center_reeGamma_eq_bot {K : Type} [Field K] [Finite K] [CharP K 
   have hnab : ∃ x y : S ⧸ Subgroup.center S, x * y ≠ y * x :=
     CFSG.StandardType.exists_mul_ne_mul_centerQuot_of_perfect hSq.1 inferInstance
   have hZ₀ : Subgroup.center (S ⧸ Subgroup.center S) = ⊥ :=
-    CFSG.StandardType.center_eq_bot_of_isSimpleGroup_of_nonabelian hnab
+    GorensteinWalter.Helpers.center_eq_bot_of_noncommutative hnab
   rw [← Subgroup.map_center_eq e, hZ₀]
   simp
 
@@ -60,7 +47,7 @@ private theorem ree_sel_of_dvd {Ω : Type} [Group Ω] [Finite Ω] {p : ℕ} (hp 
   have hInn : InnDiagOn p (Subgroup.zpowers x) S :=
     S10.innDiagOn_mono hB₀.2.1 (Subgroup.zpowers_le.2 hxB₀)
   have hin : InducesInnerMod p S x := inducesInnerMod_of_ree hp hp2 hSn hSq hSp hQ hxp hInn
-  have hBab : ∀ c ∈ B, ∀ d ∈ B, c * d = d * c := fun c hc d hd => isElemAbelian_commute hBel hc hd
+  have hBab : ∀ c ∈ B, ∀ d ∈ B, c * d = d * c := fun c hc d hd => RankThreeUC.S15.tiPair_comm hBel hc hd
   have hS₁T' : (⁅B₀, T' ⊓ Subgroup.centralizer ({x} : Set Ω)⁆ : Subgroup Ω) ≤ T' :=
     (DX.norm_data_dx hSn hBab hB₀.1 hxB₀ hBT').2.2
   have hS₁2 : IsPGroup 2 ↥(⁅B₀, T' ⊓ Subgroup.centralizer ({x} : Set Ω)⁆ : Subgroup Ω) :=
@@ -68,7 +55,7 @@ private theorem ree_sel_of_dvd {Ω : Type} [Group Ω] [Finite Ω] {p : ℕ} (hp 
   have hB₀C : B₀ ≤ Subgroup.centralizer ({x} : Set Ω) := by
     intro b hb
     rw [Subgroup.mem_centralizer_singleton_iff]
-    exact isElemAbelian_commute hBel (hB₀.1 hb) hx
+    exact RankThreeUC.S15.tiPair_comm hBel (hB₀.1 hb) hx
   have hKC : (⁅B₀, T' ⊓ Subgroup.centralizer ({x} : Set Ω)⁆ : Subgroup Ω) ≤
       Subgroup.centralizer ({x} : Set Ω) :=
     (Subgroup.commutator_mono hB₀C inf_le_right).trans
@@ -76,7 +63,7 @@ private theorem ree_sel_of_dvd {Ω : Type} [Group Ω] [Finite Ω] {p : ℕ} (hp 
   have hS₁S : (⁅B₀, T' ⊓ Subgroup.centralizer ({x} : Set Ω)⁆ : Subgroup Ω) ≤
       S ⊓ Subgroup.centralizer ({x} : Set Ω) := le_inf (hS₁T'.trans hT'S) hKC
   have h3 : 3 < p := by
-    have hpne3 : p ≠ 3 := fun h => not_three_dvd_two_pow a (h ▸ hpq)
+    have hpne3 : p ≠ 3 := fun h => not_three_dvd_two_pow_odd_sub_one a (h ▸ hpq)
     have hpge : 2 ≤ p := hp.two_le
     omega
   obtain ⟨J, hJ | ⟨hp3, -⟩⟩ := DX.selComp_or_a5_of_modelSel hp hp2 hSn hSq hSp hSc hF2 hxp hxC
@@ -95,7 +82,7 @@ private theorem ree_false_of_not_dvd {Ω : Type} [Group Ω] [Finite Ω] {p : ℕ
     {K : Type} [Field K] [Finite K] [CharP K ReeTag.F4.prime] {a : ℕ}
     (hKcard : Nat.card K = 2 ^ (2 * a + 1)) (ha : 1 ≤ a) (hpq : ¬ p ∣ 2 ^ (2 * a + 1) - 1)
     (eΓ : ↥S ⧸ Subgroup.center ↥S ≃* ↥(ReeTag.F4.reeGamma K a)) : False := by
-  have hB₀el : CFSG.Open.IsElemAbelian p B₀ := isElemAbelian_mono hBel hB₀.1
+  have hB₀el : CFSG.Open.IsElemAbelian p B₀ := MovingAround.l1110_isElemAbelian_of_le hBel hB₀.1
   have hin₀ : ∀ b ∈ B₀, InducesInnerMod p S b := fun b hb =>
     inducesInnerMod_of_ree hp hp2 hSn hSq hSp hQ (hBel.2 b (hB₀.1 hb))
       (S10.innDiagOn_mono hB₀.2.1 (Subgroup.zpowers_le.2 hb))

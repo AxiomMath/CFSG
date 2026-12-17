@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.ComponentInitial.ScalarNormalizerFieldPart
 public import CFSG.LocalAnalysis.ComponentInitial.AlternatingOuterBound
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiRootA
 public import CFSG.LocalAnalysis.ComponentInitial.SuzukiTwoAAutomorphisms
+import CFSG.Mathlib.Algebra.Star.Rat
 
 public noncomputable section
 
@@ -196,3 +197,18 @@ theorem Suzuki_model_and_perfect_cover_outer_cyclicity
   exact ⟨hJ.1, hJ.2, hodd.of_dvd_nat hJ.2⟩
 
 end CFSG.LieType.Suzuki
+
+end
+
+namespace CFSG.Quasithin.H13.KGInsp4316
+open CFSG.Open hiding StatedSL StatedSp StatedClassicalModel StatedLieTag
+open CFSG.Blueprint
+open CFSG.ComponentClassification.OuterAutomorphisms (Outer inner equivalence)
+open scoped commutatorElement
+variable {S : Type} [Group S]
+
+public theorem outer_cyclic_sz {f : ℕ} (hm : SuzukiModel S 2 f) :
+    IsCyclic (Outer S) :=
+  (CFSG.LieType.Suzuki.Suzuki_model_and_perfect_cover_outer_cyclicity.{0} S 2 f hm).1.1
+
+end CFSG.Quasithin.H13.KGInsp4316

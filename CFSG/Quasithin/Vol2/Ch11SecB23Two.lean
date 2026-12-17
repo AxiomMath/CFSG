@@ -3,6 +3,9 @@ module
 public import CFSG.Quasithin.Background.AutOnPerfect
 public import CFSG.Quasithin.Vol2.Ch11SecB23
 public import CFSG.Quasithin.Background.B2FactorizationResidual
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Quasithin.Vol2.Ch11SecAVi
 
 public section
 
@@ -15,40 +18,11 @@ section General
 
 variable {G : Type} [Group G] [Finite G]
 
-theorem autOn_perfectCore {A V : Subgroup G} (hA : A ≤ Subgroup.normalizer (V : Set G)) :
-    autOn (perfectCore A) V = perfectCore (autOn A V) :=
-  CFSG.Quasithin.AutOn.autOn_perfectCore_eq hA
-
-theorem autOn_pCoreOf_le (A V : Subgroup G) :
-    autOn (pCoreOf 2 A) V ≤ pCoreOf 2 (autOn A V) := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
-    (A4.autOn_mono (CFSG.LieType.BorelTits.pCoreOf_le 2 A)) ?_
-    (B6.isPGroup_autOn (CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 A) V)
-  refine le_normalizer_of_forall fun a ha x hx => ?_
-  obtain ⟨y, hy, hyV, rfl⟩ := mem_autOn_iff.mp ha
-  obtain ⟨z, hz, hzV, rfl⟩ := mem_autOn_iff.mp hx
-  rw [conjV_conj]
-  exact conjV_mem_autOn ((Subgroup.mem_normalizer_iff.mp
-    (CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 A hy) z).mp hz) _
-
-omit [Finite G] in
-theorem fixV_autOn_eq {L V : Subgroup G} [IsMulCommutative ↥V]
-    (hL : L ≤ Subgroup.normalizer (V : Set G)) :
-    fixV (autOn L V) = (Subgroup.centralizer (L : Set G)).subgroupOf V :=
-  CFSG.Quasithin.AutOn.fixV_autOn_eq hL
-
-omit [Finite G] in
-theorem commV_autOn_eq_top {L V : Subgroup G} [IsMulCommutative ↥V]
-    (hL : L ≤ Subgroup.normalizer (V : Set G)) (hVL : ⁅V, L⁆ = V) :
-    commV (autOn L V) = ⊤ :=
-  CFSG.Quasithin.AutOn.commV_autOn_eq_top hL hVL
-
 theorem center_SL2_eq_bot {K : Type} [Field K] [Finite K] {n : ℕ} (hK : Nat.card K = 2 ^ n)
     (hn : 1 ≤ n) : Subgroup.center (Matrix.SpecialLinearGroup (Fin 2) K) = ⊥ := by
   have : Fintype K := Fintype.ofFinite K
   have h2 : (2 : K) = 0 := by
-    have h0 : ((Fintype.card K : ℕ) : K) = 0 := FiniteField.cast_card_eq_zero K
+    have h0 : ((Fintype.card K : ℕ) : K) = 0 := Nat.cast_card_eq_zero K
     rw [Fintype.card_eq_nat_card, hK, Nat.cast_pow] at h0
     exact pow_eq_zero_iff (by omega) |>.mp h0
   rw [eq_bot_iff]
@@ -120,8 +94,8 @@ theorem par_point (hF : PointFacts) (h1102 : Stmt11_0_2) (hyp : Hyp11 G T L I n)
     Subtype.ext (by simpa using (isElemAbelian_fsuV hyp).2 w w.2)
   have hn : 2 ≤ n := hyp.one_lt
   have hLV := L_le_normalizer_fsuV hyp
-  have hfix := fixV_autOn_eq hLV
-  have hcomm := commV_autOn_eq_top hLV hirr.2.2.2.1
+  have hfix := SecA.fixV_autOn_eq_subgroupOf hLV
+  have hcomm := BK4.commV_autOn_top hLV hirr.2.2.2.1
   have hflag := isFlagW_of_isVi hyp hV₁
   obtain ⟨hS2, hSH, hSU⟩ := autOn_T_props hyp (IsVi.le_fsuV hV₁) (IsVi.le_normalizer hV₁)
   rcases hk with ⟨K, _, _, hK, -, π, hπ, hng⟩ | ⟨K, _, _, hK, -, π, hπ, hng⟩ |
@@ -136,7 +110,7 @@ theorem par_point (hF : PointFacts) (h1102 : Stmt11_0_2) (hyp : Hyp11 G T L I n)
 
 theorem T_le_normalizer_lOf (hyp : Hyp11 G T L I n) {V₁ : Subgroup G}
     (hV₁ : IsVi T L I n 1 V₁) : T ≤ Subgroup.normalizer (LOf L V₁ : Set G) :=
-  (B2F.le_normalizer_inf hyp.normal ((IsVi.le_normalizer hV₁).trans Subgroup.le_normalizer)).trans
+  (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf hyp.normal ((IsVi.le_normalizer hV₁).trans Subgroup.le_normalizer)).trans
     (normalizer_le_normalizer_perfectCore _)
 
 theorem lOf_le_centralizer (hF : PointFacts) (h1102 : Stmt11_0_2) (hyp : Hyp11 G T L I n)
@@ -147,7 +121,7 @@ theorem lOf_le_centralizer (hF : PointFacts) (h1102 : Stmt11_0_2) (hyp : Hyp11 G
   have hle := IsVi.le_fsuV hV₁
   have hA : L ⊓ Subgroup.normalizer (V₁ : Set G) ≤ Subgroup.normalizer (fsuV T I : Set G) :=
     inf_le_left.trans (L_le_normalizer_fsuV hyp)
-  rw [autOn_inf_stabW hle, ← autOn_perfectCore hA] at hpar
+  rw [autOn_inf_stabW hle, ← SecA.autOn_perfectCore hA] at hpar
   intro l hl
   have hlV : l ∈ Subgroup.normalizer (fsuV T I : Set G) := hA (perfectCore_le _ hl)
   have h1 := hpar _ (conjV_mem_autOn hl hlV)
@@ -166,13 +140,13 @@ theorem commutator_rOf_mem (hyp : Hyp11 G T L I n) {V₁ : Subgroup G}
   have hLTN : LOf L V₁ ⊔ T ≤ Subgroup.normalizer (LOf L V₁ : Set G) :=
     sup_le Subgroup.le_normalizer hTL
   have hRT : ROf T L V₁ ≤ T :=
-    B6.pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_quasithinIsSylowTwo hyp.fsu.sylow
+    pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_of_quasithinIsSylowTwo hyp.fsu.sylow
       le_sup_right)
   have hRN : LOf L V₁ ⊔ T ≤ Subgroup.normalizer (ROf T L V₁ : Set G) :=
     CFSG.LieType.BorelTits.le_normalizer_pCoreOf 2 _
   have hRL : ROf T L V₁ ⊓ LOf L V₁ ≤ pCoreOf 2 (LOf L V₁) := by
     refine CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_right
-      (B2F.le_normalizer_inf (le_sup_left.trans hRN) Subgroup.le_normalizer)
+      (LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (le_sup_left.trans hRN) Subgroup.le_normalizer)
       ((CFSG.LieType.BorelTits.pCoreOf_isPGroup 2 _).to_le inf_le_left)
   refine hRL ⟨?_, ?_⟩
   · have h1 : l * r⁻¹ * l⁻¹ ∈ ROf T L V₁ :=
@@ -192,9 +166,9 @@ theorem rOf_le_centralizer (hF : PointFacts) (h1102 : Stmt11_0_2) (hyp : Hyp11 G
   have hle := IsVi.le_fsuV hV₁
   have hA : L ⊓ Subgroup.normalizer (V₁ : Set G) ≤ Subgroup.normalizer (fsuV T I : Set G) :=
     inf_le_left.trans (L_le_normalizer_fsuV hyp)
-  rw [autOn_inf_stabW hle, ← autOn_perfectCore hA] at hpar
+  rw [autOn_inf_stabW hle, ← SecA.autOn_perfectCore hA] at hpar
   have hRT : ROf T L V₁ ≤ T :=
-    B6.pCoreOf_two_le_of_isSylowTwoOf (isSylowTwoOf_of_quasithinIsSylowTwo hyp.fsu.sylow
+    pCoreOf_le_of_isSylowTwoOf (isSylowTwoOf_of_quasithinIsSylowTwo hyp.fsu.sylow
       le_sup_right)
   have hLVN : LOf L V₁ ≤ Subgroup.normalizer (fsuV T I : Set G) := (perfectCore_le _).trans hA
   intro r hr

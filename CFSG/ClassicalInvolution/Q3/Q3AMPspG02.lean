@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.Q3.Q3AMBadFrameStd
+import CFSG.Mathlib.GroupTheory.IsSubnormal
 
 public section
 
@@ -36,7 +37,7 @@ theorem BadStd8.commMod_exactCore3 [IsSimpleGroup G] (h : BadStd8 Ω K J S R T W
   have hnab : ∃ a b : G, a * b ≠ b * a := h.nonabelian
   have hz1 : IsUniqueInvolution K z := hs.hz
   have hnc : ¬ ({z} : Set G) ⊆ Subgroup.center G :=
-    Q3W.not_subset_center_of_ne_one hnab hz1.ne_one
+    not_subset_center_of_ne_one hnab hz1.ne_one
   have hc2 : IsPGroup 2 (Subgroup.zpowers z) := ExactLayer.isPGroup_zpowers_of_sq_eq_one hz1.sq
   have hK'Ω : K' ∈ Ω := hKK'.1
   have hK'tq : K' ∈ Q3NL.tqMembers3 Ω z := mem_tqMembers3_of_omegaNbr hΩ hnt hz1 hKK' hu
@@ -49,7 +50,7 @@ theorem BadStd8.commMod_exactCore3 [IsSimpleGroup G] (h : BadStd8 Ω K J S R T W
   have hbK' : b ∈ K' := hb.1
   have hbz : b ∈ Subgroup.centralizer ({z} : Set G) := hb.2
   have haz' : a * z = z * a := Subgroup.mem_centralizer_singleton_iff.mp haz
-  have hat : a * t = t * a := isUniqueInvolution_comm hs.ht haJ
+  have hat : a * t = t * a := Sec13.e15i_central hs.ht haJ
   have hau' : a ∈ Subgroup.centralizer ({u} : Set G) := by
     rw [Subgroup.mem_centralizer_singleton_iff, hut]
     calc a * (z * t) = (a * z) * t := by group

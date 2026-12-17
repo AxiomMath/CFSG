@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.F4PilotCTSwapPieces
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 

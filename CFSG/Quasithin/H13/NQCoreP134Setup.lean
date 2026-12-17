@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch1Sec3E9Setup
 public import CFSG.Quasithin.H13.NQCoreP134Group
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -24,7 +27,7 @@ theorem mem_of_mem_modO2Image' (hp2 : p ≠ 2) {Y : Subgroup G}
 omit [Finite G] hp in
 theorem modO2Image_commutator (hPH : P ≤ H) :
     modO2Image H ⁅P, P⁆ = ⁅modO2Image H P, modO2Image H P⁆ := by
-  have hcPH : ⁅P, P⁆ ≤ H := (commutator_le_left_of_le_normalizer Subgroup.le_normalizer).trans hPH
+  have hcPH : ⁅P, P⁆ ≤ H := (comm_le_of_le_normalizer Subgroup.le_normalizer).trans hPH
   have h1 : ⁅P, P⁆.subgroupOf H = ⁅P.subgroupOf H, P.subgroupOf H⁆ := by
     apply Subgroup.map_injective H.subtype_injective
     rw [Subgroup.map_subgroupOf_eq_of_le hcPH, Subgroup.map_commutator,
@@ -54,8 +57,8 @@ theorem irr_modO2Image' {P N : Subgroup G} (hPH : P ≤ H) (hNH : N ≤ H)
       exact hb
     · intro h
       exact ⟨haP, ⟨⟨a, ha⟩, h, rfl⟩⟩
-  have hcPH : ⁅P, P⁆ ≤ H := (commutator_le_left_of_le_normalizer Subgroup.le_normalizer).trans hPH
-  have hcP : ⁅P, P⁆ ≤ P := commutator_le_left_of_le_normalizer Subgroup.le_normalizer
+  have hcPH : ⁅P, P⁆ ≤ H := (comm_le_of_le_normalizer Subgroup.le_normalizer).trans hPH
+  have hcP : ⁅P, P⁆ ≤ P := comm_le_of_le_normalizer Subgroup.le_normalizer
   have hcV : ⁅P, P⁆ ≤ V := by
     intro c hc
     refine (hmemV c (hcPH hc) (hcP hc)).mpr (hcU ?_)
@@ -159,7 +162,7 @@ theorem mul_subset_of_sylow : ∀ t ∈ S, ∀ x ∈ P, ∃ y ∈ P, ∃ s ∈ S
     hSyl.le.trans (le_normalizer_pCoreOf 2 X)
   have h1 : t * x * t⁻¹ ∈ X := (Subgroup.mem_normalizer_iff.mp (hX.2.1 ht) x).mp (hSyl.le hx)
   rw [← hX.pCoreOf_sup_eq hp2 hpX hSyl] at h1
-  obtain ⟨o, ho, y, hy, he⟩ := (mem_sup_iff_of_le_normalizer hPQ).1 h1
+  obtain ⟨o, ho, y, hy, he⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hPQ).1 h1
   have ho' : y⁻¹ * o * y ∈ pCoreOf 2 X := by
     have := (Subgroup.mem_normalizer_iff.mp (hPQ (P.inv_mem hy)) o).mp ho
     simpa using this
@@ -198,7 +201,7 @@ theorem sup_bar_of_sylow : modO2Image H S ≤
     exact ht
   have hNQ : S ⊓ Subgroup.normalizer (P : Set G) ≤ Subgroup.normalizer (pCoreOf 2 X : Set G) :=
     inf_le_left.trans (hX.2.1.trans (normalizer_le_normalizer_pCoreOf 2 X))
-  obtain ⟨o, ho, n, hn, he⟩ := (mem_sup_iff_of_le_normalizer hNQ).1 ht'
+  obtain ⟨o, ho, n, hn, he⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hNQ).1 ht'
   have hoH : o ∈ H := (pCoreOf_le 2 X).trans hXH ho
   have hnH : n ∈ H := hS.1 hn.1
   have e : t = ⟨o, hoH⟩ * ⟨n, hnH⟩ := Subtype.ext he
@@ -266,7 +269,7 @@ theorem le_normalizer_of_normal_of_sylow (hn : (modO2Image H P).Normal) :
       intro h hh
       rw [hM, Subgroup.map_sup]
       refine sup_le ?_ ?_
-      · rw [map_conj_eq_of_mem_normalizer (le_normalizer_pCoreOf 2 H hh)]
+      · rw [map_conj_eq_of_mem_normalizer' (le_normalizer_pCoreOf 2 H hh)]
         exact le_sup_left
       · rintro _ ⟨z, hz, rfl⟩
         exact hconjP h hh z hz
@@ -275,7 +278,7 @@ theorem le_normalizer_of_normal_of_sylow (hn : (modO2Image H P).Normal) :
     rw [cl_of_sylow hX hp2 hpX hSyl]
     exact conjClosure_le fun x hx z hz => hconjP x (hXH hx) z hz
   have hBX : B ⊔ X = M := le_antisymm (sup_le le_sup_left hXM) (sup_le_sup_left hSyl.le B)
-  have hBS : B ≤ S := P134.le_of_isSylowTwoOf hS le_sup_left
+  have hBS : B ≤ S := le_of_sylowTwo hS le_sup_left
     (sup_le hS.1 (pCoreOf_le 2 H)) (IsPGroup.to_sup_of_normal_right' hS.2.1
       (pCoreOf_isPGroup 2 H) (hS.1.trans (le_normalizer_pCoreOf 2 H))) |> le_trans le_sup_right
   have h5 : oTwoUpper (B ⊔ X) = X :=
@@ -305,7 +308,7 @@ theorem autCyclic_of_bar_of_sylow
     have hPpb : IsPGroup p Pb := fun x => ⟨1, Subtype.ext (by simpa using hexpb x x.2)⟩
     exact (IsPGroup.disjoint_of_ne p 2 hp2 Pb Ob hPpb hO2).eq_bot
   obtain ⟨cb, ⟨hcbT, hcbN⟩, hcb⟩ := h
-  obtain ⟨ob, hob, nb, hnb, hcbe⟩ := (mem_sup_iff_of_le_normalizer hNO).1
+  obtain ⟨ob, hob, nb, hnb, hcbe⟩ := (SignalizerFunctorTheorem.McBride.Near.mem_sup_iff_mul_of_le_normalizer' hNO).1
     (sup_bar_of_sylow hS hXH hX hp2 hpX hSyl hcbT)
   obtain ⟨c, hc, rfl⟩ := hnb
   replace hcbe : cb = ob * π c := hcbe

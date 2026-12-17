@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.Sylow
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 
@@ -74,17 +75,6 @@ theorem r_relIndex_eq_pow {S : Subgroup G} (hS : IsPGroup 2 S) (b : G) :
     ∃ m : ℕ, (Subgroup.centralizer ({b} : Set G)).relIndex S = 2 ^ m := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   exact hS.index ((Subgroup.centralizer ({b} : Set G)).subgroupOf S)
-
-theorem r_exists_conj_le_sylow {P : Subgroup G} (hP : IsPGroup 2 P) (S : Sylow 2 G) :
-    ∃ g : G, ∀ x ∈ P, g⁻¹ * x * g ∈ (S : Subgroup G) := by
-  obtain ⟨Q, hPQ⟩ := hP.exists_le_sylow
-  obtain ⟨g, hg⟩ := MulAction.exists_smul_eq G S Q
-  refine ⟨g, fun x hx => ?_⟩
-  have hxQ : x ∈ ((g • S : Sylow 2 G) : Subgroup G) := by
-    rw [hg]
-    exact hPQ hx
-  rw [Sylow.coe_subgroup_smul, Subgroup.mem_pointwise_smul_iff_inv_smul_mem] at hxQ
-  simpa [MulAut.smul_def] using hxQ
 
 
 theorem r_card_le_of_isPGroup {S : Sylow 2 G} {b : G} (hb2 : b * b = 1) {m : ℕ}

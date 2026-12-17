@@ -15,7 +15,6 @@ import CFSG.LocalAnalysis.SectionRank.SQT
 import CFSG.LocalAnalysis.SectionRank.PRank
 public import CFSG.Assembly.OrderReductions.InvertedSubgroup
 public import CFSG.Assembly.OrderReductions.OddInversion
-public import CFSG.Foundations
 public import CFSG.GroupTheory.HallHigmanPiCore
 public import CFSG.GroupTheory.LocalCores.Fitting
 public import CFSG.LieType.Chevalley.LangRootArithmetic
@@ -32,9 +31,9 @@ public import CFSG.StronglyEmbedded.ParityCriterion
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Defs
 public import Certificates.Certificate43
 import CFSG.RankThree.PartTwo.Sec14.Item145Bot
-import Certificates.Certificate10019
-import Certificates.Certificate10019Base
-import Certificates.Certificate3139
+import CFSG.LocalAnalysis.ComponentClassification.J2CoverAutCheckInputs
+import Certificates.Data.CFSGNative.J2.Certificate
+import CFSG.Shared.LocalAnalysis.SectionRank.GroupRankTransport
 
 public section
 
@@ -45,7 +44,6 @@ namespace CFSG.RankThree.PartTwo.Sec13
 
 open CFSG CFSG.RankThree CFSG.RankThree.PartTwo
 open CFSG.Assembly.RankThreeEven (projImage projSL projSU)
-open CFSG.RankThree.PartTwo.KFacts.OutFixCentralThree (isoLThreePi_of_mulEquiv)
 open CFSG.RankThree.PartTwo.Sec4.Census.DoubleCoverLift (E8Datum)
 
 @[expose] def KS135TwoRankCover : Prop :=
@@ -60,23 +58,9 @@ section M22
 
 variable {J X : Type*} [Group J] [Finite J] [Group X]
 
-theorem three_le_pRank_of_e8Datum {φ : J →* X} (hφ : Function.Surjective φ)
-    (hker : φ.ker ≤ Subgroup.center J) {a₁ a₂ a₃ n : X} (h : E8Datum a₁ a₂ a₃ n) :
-    3 ≤ CFSG.pRank 2 J := by
-  obtain ⟨b₁, b₂, b₃, hb₁, hb₂, hb₃, s₁, s₂, s₃, c₁₂, c₁₃, c₂₃⟩ := h.exists_lift hφ hker
-  refine Sec4.Census.three_le_pRank_of_involutions (by rw [← sq]; exact s₁)
-    (by rw [← sq]; exact s₂) (by rw [← sq]; exact s₃) c₁₂.eq c₁₃.eq c₂₃.eq ?_
-  intro a b d hprod
-  by_contra hne
-  have himg := congrArg φ hprod
-  simp only [map_mul, map_pow, map_one, hb₁, hb₂, hb₃] at himg
-  refine h.prod_ne_one a b d ?_ himg
-  intro h0
-  exact hne ⟨congrArg Prod.fst h0, congrArg (fun x => x.2.1) h0, congrArg (fun x => x.2.2) h0⟩
-
 theorem three_le_pRank_of_m22 (e : J ⧸ Subgroup.center J ≃* CFSG.Blueprint.NativeSporadic.M22) :
     3 ≤ CFSG.pRank 2 J := by
-  refine three_le_pRank_of_e8Datum (φ := e.toMonoidHom.comp (QuotientGroup.mk' _))
+  refine EvenSporadicStandard.HSStd.PumpT.three_le_pRank_of_e8Datum (φ := e.toMonoidHom.comp (QuotientGroup.mk' _))
     (e.surjective.comp (QuotientGroup.mk'_surjective _)) ?_
     Sec4.Census.DoubleCoverRanks.m22_e8Datum
   intro x hx
@@ -274,7 +258,7 @@ theorem three_le_pRank_of_isoLThreePi_two (hq : IsQuasisimple J) {f : ℕ} (hf :
     have : Finite (projSL 3 (GaloisField 2 f)) := Finite.of_equiv J φ.toEquiv
     have hle := Sec17.HeadProof.two_mul_le_pRank_projSL_three (GaloisField 2 f) (p := 2)
       (k := f) (GaloisField.card 2 f (by omega))
-    rw [pRank_congr_mulEquiv one_lt_two φ]
+    rw [ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv one_lt_two φ]
     omega
   · by_cases hf1 : f = 1
     · subst hf1
@@ -297,7 +281,7 @@ theorem three_le_pRank_of_isoLThreePi_two (hq : IsQuasisimple J) {f : ℕ} (hf :
       have hfk : f ≤ k := (Nat.pow_le_pow_iff_right (by norm_num)).mp hle
       have : Finite (projSU 3 2 f) := Finite.of_equiv J φ.toEquiv
       have hr := le_pRank_projSU_three f hk
-      rw [pRank_congr_mulEquiv one_lt_two φ]
+      rw [ComponentClassification.UnbalancedLayer.pRank_eq_of_mulEquiv one_lt_two φ]
       omega
 
 theorem ks135TwoRank_of_cover (hC : KS135TwoRankCover) (h414 : Sec4.Item4_14_local)
@@ -326,7 +310,7 @@ theorem ks135TwoRank_of_cover (hC : KS135TwoRankCover) (h414 : Sec4.Item4_14_loc
       let e0 : J ≃* J ⧸ Subgroup.center J :=
         ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
       rw [← CFSG.SectionRank.pRank_eq_open_pRank_top]
-      exact three_le_pRank_of_isoLThreePi_two hq hf (isoLThreePi_of_mulEquiv e0 hLf)
+      exact three_le_pRank_of_isoLThreePi_two hq hf (Sec14.isoLThreePi_of_mulEquiv148 e0 hLf)
     · exact hC J hq hZ2 hZ (Or.inr (Or.inr hL))
 
 end Assembly

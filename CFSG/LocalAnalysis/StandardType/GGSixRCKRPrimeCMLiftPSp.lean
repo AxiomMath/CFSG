@@ -71,7 +71,7 @@ private lemma rck_lift_block {n f : ℕ} {X : Type} [Group X]
       Set (GL (Fin n ⊕ Fin n) (GaloisField 2 f)))) hS hε.1 hε.2.1
       (s_b : GL (Fin n ⊕ Fin n) (GaloisField 2 f)) hs'
   have hs₁sp : s₁ ∈ CFSG.Open.StatedSp n (GaloisField 2 f) :=
-    rckGLBlock_restrict_mem_statedSp (hadj := hε.2.2.2.1) hε.2.1 s_b.2 hs_bε hs₁def
+    rck_block_symplectic (hadj := hε.2.2.2.1) hε.2.1 s_b.2 hs_bε hs₁def
   let s₁' : ↥(CFSG.Open.StatedSp n (GaloisField 2 f)) := ⟨s₁, hs₁sp⟩
   have hblock : s₁' ∈ glBlockCentralizer (CFSG.Open.StatedSp n (GaloisField 2 f)).subtype
       {(s : GL (Fin n ⊕ Fin n) (GaloisField 2 f))} ε := by

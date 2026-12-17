@@ -8,6 +8,9 @@ public import CFSG.Quasithin.Background.H16TwoM22
 public import CFSG.Quasithin.H13.A6S1372L19b
 public import CFSG.Quasithin.H13.L32AC36b
 public import CFSG.Quasithin.H13.L32AC50h
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.LocalAnalysis.QuasithinUnique.Defs
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
 
 public section
 
@@ -75,7 +78,7 @@ theorem relIndex_eq_three_of_pow {Y : Type} [Group Y] [Finite Y]
     change ¬ 2 ∣ (S.map e.toMonoidHom).relIndex ⊤
     rw [Subgroup.relIndex_top_right] at h ⊢
     rwa [show (S.map e.toMonoidHom).index = S.index from Subgroup.index_map_equiv (H := S) e]
-  obtain ⟨c, hc⟩ := exists_conj_of_isSylowTwoOf hS' hU
+  obtain ⟨c, hc⟩ := L32A.C.SkPf.exists_map_conj_eq hS' hU
   let φ : Y ≃* ↥Mgrp := e.trans (MulAut.conj c)
   have hSφ : S.map φ.toMonoidHom = Ugrp := by
     rw [← hc, Subgroup.map_map]
@@ -265,7 +268,7 @@ theorem false_of_m22_core
     exact h2.trans (Dvd.intro _ hm)
   have hXN : S.L1 ⊔ T ≤ Subgroup.normalizer (X : Set G) :=
     sup_le (le_sup_left.trans Subgroup.le_normalizer) fun t ht =>
-      L32A.C.mem_normalizer_sup'' (hTN ht)
+      mem_normalizer_sup_of_mem (hTN ht)
         (Subgroup.inf_normalizer_le_normalizer_inf ⟨Subgroup.le_normalizer ht, hTKn ht⟩)
   set R₁ := pCoreOf 2 (S.L1 ⊔ T) with hR₁
   have hO2NK : pCoreOf 2 NK ≤ R₁ := by
@@ -401,7 +404,7 @@ theorem not_isM22
   have hHeq : K ⊔ (S.L1 ⊔ T) = K ⊔ T := by
     rw [← sup_assoc, sup_eq_left.mpr hL1K]
   have hM' : IsSporadic .M22 (L32A.cStar K) :=
-    IsSporadic.of_mulEquiv (L32A.C.cStarEquiv K).symm hM
+    isSporadic_congr (L32A.C.cStarEquiv K).symm hM
   exact S.false_of_m22_core hIrr hA21 h56 h16M hD310 hD391 hI4 hS hH₀ hF hKN₀ hHeq hL1K hM'
 
 end Setting4

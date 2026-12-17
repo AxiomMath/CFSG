@@ -8,6 +8,10 @@ public import CFSG.Certificates.Kernel.Census.ToMainConj
 public import CFSG.GroupTheory.ElementaryAbelianTransport
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Certificates.Kernel.Census.SoundProof
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Init.Data.Array.Basic
+import CFSG.Shared.GroupTheory.ElementaryAbelianTransport_2
+import CFSG.Shared.Sporadic.Schreier.RuLocalFacts
 
 public section
 
@@ -50,18 +54,6 @@ open scoped commutatorElement
 
 section P
 
-
-theorem ruStrong_mem {k : ℕ} (hk : k < 18) : permOfArr 4060 (ruField4060 3)[k]! ∈ ruP := by
-  have hc : k < ruChainJoin.strongCount := by
-    change k < (ruField4060 3).size
-    rw [ruField4060, Array.size_ofFn]
-    exact hk
-  have h := CFSG.Certificates.RawSchreierDatum.strong_get_mem_originalSubgroup ruChainJoin
-    (ruChain_valid ruChainJoin_check.1) ⟨k, hc⟩
-  have e : ruChainJoin.strong.get ⟨k, hc⟩ = permOfArr 4060 (ruField4060 3)[k]! :=
-    CFSG.Certificates.RawSchreierDatum.ofArrays_strong_get _
-  rw [ruP_eq_sup, ← ruChainJoin_sub]
-  rwa [e] at h
 
 theorem ruBase : BaseOf ruP ruPS := by
   refine ⟨ruPS_lt, fun g hg h => ?_⟩
@@ -152,18 +144,6 @@ theorem map_pcG {G H : Type*} [Group G] [Group H] (φ : G →* H) :
     split_ifs
     · rfl
     · rw [map_one]
-
-theorem permOfArr_eq_of_rep_ruR {n : ℕ} {t : Array ℕ} {g : Equiv.Perm (Fin n)} (h : Rep n t g) :
-    permOfArr n t = g := by
-  have hc : (∀ i < n, t[i]! < n) ∧ ∀ i < n, ∀ j < n, t[i]! = t[j]! → i = j :=
-    ⟨fun i hi => h.lt hi, fun i hi j hj hij => by
-      rw [h.apply hi, h.apply hj] at hij
-      have := g.injective (Fin.ext hij)
-      simpa using this⟩
-  ext x
-  rw [permOfArr, dite_eq_left hc]
-  change t[(x : ℕ)]! = _
-  exact h x
 
 theorem permsA_ruE0_pair :
     permsA 4060 ruE0 = {permOfArr 4060 ruE0[0]!, permOfArr 4060 ruE0[1]!} := by
@@ -320,7 +300,7 @@ theorem census_of_ruCheckR {d : ConjDataP} {ps : List ℕ} {e0 : Array ℕ} {L :
     have := Nat.card_le_card_of_surjective _ hsurj
     simpa using this
   have hinj : Function.Injective f :=
-    injective_of_card_le_range f (by rw [hrange, hS'card']; exact hcardS4)
+    injective_of_card_le f (by rw [hrange, hS'card']; exact hcardS4)
   have hS4card : Nat.card ↥S4 = 2 ^ 14 := by
     have := Subgroup.card_map_of_injective (K := (⊤ : Subgroup ↥S4)) (f := f) hinj
     rw [← MonoidHom.range_eq_map, hrange, hS'card', card_top] at this
@@ -384,7 +364,7 @@ theorem census_of_ruCheckR {d : ConjDataP} {ps : List ℕ} {e0 : Array ℕ} {L :
     have hi' : i < d.nodes.size := by simpa [hnodes] using hi
     have hni : (d.toMain 128 7).nodes[i]! = (d.nodes[i]!).toMain 128 7 := by
       rw [hnodes]
-      exact SP.map_get _ _ hi'
+      exact arr_map_get! _ _ hi'
     have hmono' : d.nodes[i]!.wit.isMono = true := by
       rw [hni] at hmono
       simpa [NodeP.toMain, SP.isMono_toMain] using hmono
@@ -461,8 +441,8 @@ theorem census_of_ruCheckR {d : ConjDataP} {ps : List ℕ} {e0 : Array ℕ} {L :
         interval_cases k
         · rw [hxsU]; exact he00
         · rw [hxsU]; exact he01
-      rw [SP.map_get _ _ (by omega), ← hpcf]
-      refine permOfArr_eq_of_rep_ruR (CFSG.RankThree.Native.rep_of_eqA (hrepc _) ?_)
+      rw [arr_map_get! _ _ (by omega), ← hpcf]
+      refine RankThree.Native.permOfArr_eq_of_rep (CFSG.RankThree.Native.rep_of_eqA (hrepc _) ?_)
       unfold eqA at hek ⊢
       rw [allLt_iff] at hek ⊢
       intro x hx
@@ -504,7 +484,7 @@ theorem census_of_ruCheckR {d : ConjDataP} {ps : List ℕ} {e0 : Array ℕ} {L :
         interval_cases k
         · exact hpe0
         · exact hpe1
-      refine permOfArr_eq_of_rep_ruR fun b => ?_
+      refine RankThree.Native.permOfArr_eq_of_rep fun b => ?_
       have hbl : at' 12 pe[k]! b < 4060 := by
         have := List.all_eq_true.1 hpel b (List.mem_range.2 b.2)
         simp only [Bool.and_eq_true] at this
@@ -527,7 +507,7 @@ theorem census_of_ruCheckR {d : ConjDataP} {ps : List ℕ} {e0 : Array ℕ} {L :
         MonoidHom.map_closure, Set.image_pair]
       simp
     refine ⟨(w4 : Equiv.Perm (Fin 4060)) * Y, ruP.mul_mem (hS4P w4.2) hYP, ?_⟩
-    rw [← hE4def, ← hEWmap, hEW, hE0sub, map_conj_map_conj, map_map]
+    rw [← hE4def, ← hEWmap, hEW, hE0sub, Subgroup.map_conj_map_conj, map_map]
     have hsub : (E0W.map S4.subtype) = closure {pcG X em[0]!, pcG X em[1]!} := by
       rw [hE0W, MonoidHom.map_closure, Set.image_pair, hpcS, hpcS]
       rfl

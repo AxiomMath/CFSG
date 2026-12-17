@@ -245,7 +245,7 @@ theorem U_le_of_conj_mem (hf : f = 3)
     rw [hz']
     exact mul_mem (h.V_le_V₁ (h.le hy'A)) hwV₁
   have hSz : ν * S z = κ ^ 4 + κ := by
-    have hy'S : S y' = 0 := h.S_eq_zero_of_mem_sup hK hc (mem_sup_left hy'T)
+    have hy'S : S y' = 0 := h.S_eq_zero_of_mem_sup hK hc (Subgroup.mem_sup_left hy'T)
     rw [hz', hSmul _ (h.T₁_le_U₁ hy'T) _ (mem_inf.mp hwV₁).1, hy'S, zero_add,
       hSmul _ (mul_mem (hwcU κ) (hwcU 1)) _ (inv_mem (hwcU (κ + 1))), hSmul _ (hwcU κ) _ (hwcU 1),
       hSinv _ (hwcU (κ + 1))]
@@ -401,9 +401,9 @@ theorem not_two_dvd_index_normalizer
     have hQN : Q ≤ N := sup_le hPN (zpowers_le.mpr hgN)
     have hQ2' : IsPGroup 2 (Q.subgroupOf N) := hQ2.comap_subtype
     have hPQ : (P₀ : Subgroup N) ≤ Q.subgroupOf N := fun x hx =>
-      mem_subgroupOf.mpr (mem_sup_left ⟨x, hx, rfl⟩)
+      mem_subgroupOf.mpr (Subgroup.mem_sup_left ⟨x, hx, rfl⟩)
     have heq := P₀.maximal_isPGroup.eq_of_ge hQ2' hPQ
-    have hgQ : (⟨g, hgN⟩ : N) ∈ Q.subgroupOf N := mem_subgroupOf.mpr (mem_sup_right (mem_zpowers g))
+    have hgQ : (⟨g, hgN⟩ : N) ∈ Q.subgroupOf N := mem_subgroupOf.mpr (Subgroup.mem_sup_right (mem_zpowers g))
     rw [heq] at hgQ
     exact hgnP ⟨⟨g, hgN⟩, hgQ, rfl⟩
   intro h2

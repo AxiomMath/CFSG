@@ -6,6 +6,7 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.GH74.GLS.Stage2.Signalizer.Ivk8P4S55BTO2a
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+public import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -16,25 +17,9 @@ open scoped commutatorElement
 
 variable {M : Type*} [Group M]
 
-theorem mem_normalizer_of_mem_centralizer {J : Subgroup M} {c : M}
-    (hc : c ∈ centralizer (J : Set M)) : c ∈ normalizer (J : Set M) := by
-  rw [mem_normalizer_iff]
-  intro x
-  constructor
-  · intro hx
-    rw [← (mem_centralizer_iff.mp hc) x hx]
-    simpa using hx
-  · intro hx
-    have e : c * x * c⁻¹ * c = c * (c * x * c⁻¹) := (mem_centralizer_iff.mp hc) _ hx
-    have : x = c * x * c⁻¹ := by
-      have e2 : c * x = c * (c * x * c⁻¹) := by rw [← e]; group
-      exact mul_left_cancel e2
-    rw [this]
-    exact hx
-
 theorem actJ_eq_one_of_mem_centralizer {J : Subgroup M} {c : M}
     (hc : c ∈ centralizer (J : Set M)) :
-    actJ J ⟨c, mem_normalizer_of_mem_centralizer hc⟩ = 1 := by
+    actJ J ⟨c, mem_normalizer_of_mem_centralizer' hc⟩ = 1 := by
   ext w
   obtain ⟨j, rfl⟩ := QuotientGroup.mk_surjective w
   rw [actJ_mk]

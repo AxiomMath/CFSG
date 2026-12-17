@@ -4,6 +4,7 @@ public import CFSG.GH74.Uniqueness.SU.KI1r3FamDefs
 public import CFSG.LocalAnalysis.QuasithinUnique.Ch1.Lemma115SporadicMathieu
 public import CFSG.LocalAnalysis.ComponentClassification.M12CoverExternalOuter
 public import CFSG.Sporadic.J1
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -13,18 +14,11 @@ open CFSG CFSG.Blueprint
 
 namespace FamSp1
 
-theorem exists_noncomm_of_simple {K : Type} [Group K] [Finite K] [IsSimpleGroup K]
-    (hp : ¬ (Nat.card K).Prime) : ∃ a b : K, a * b ≠ b * a := by
-  by_contra h
-  push Not at h
-  let _ : CommGroup K := { ‹Group K› with mul_comm := h }
-  exact hp IsSimpleGroup.prime_card
-
 theorem fourFix_of_equiv_inner {K S : Type} [Group K] [Finite K] [Group S] [IsSimpleGroup S]
     (e : K ≃* S) (hS : ¬ (Nat.card S).Prime)
     (hinn : ∀ β : MulAut K, ∃ l : K, ∀ x : K, β x = l⁻¹ * x * l) : FourFix K := by
   have : IsSimpleGroup K := e.isSimpleGroup
-  refine FourFix.of_inner (exists_noncomm_of_simple ?_) fun α _ => ?_
+  refine FourFix.of_inner (nonab_of_simple_card ?_) fun α _ => ?_
   · rwa [Nat.card_congr e.toEquiv]
   · obtain ⟨l, hl⟩ := hinn α
     exact ⟨l⁻¹, MulEquiv.ext fun x => by simp [hl x]⟩
@@ -38,7 +32,7 @@ theorem fourFix_M12
   · obtain ⟨g, rfl⟩ := hin
     left
     exact four_group_fixed_of_inner
-      (exists_noncomm_of_simple (by rw [CFSG.Sporadic.Mathieu.card_M12]; norm_num)) g hα
+      (nonab_of_simple_card (by rw [CFSG.Sporadic.Mathieu.card_M12]; norm_num)) g hα
   · left
     have h1 : α ≠ 1 := fun h => hin (h ▸ Subgroup.one_mem _)
     have h2 : orderOf α = 2 := orderOf_eq_prime hα h1
@@ -58,7 +52,7 @@ theorem fourFix_M12
         exact Subgroup.mul_mem _ (Subgroup.mul_mem _ (Subgroup.mul_mem _ ha hb)
           (Subgroup.inv_mem _ ha)) (Subgroup.inv_mem _ hb)
       exact mem_fixSub.1 (hle hv')
-    · rw [SU1.isElemAbelian_iff]
+    · rw [EvenSporadicStandard.Solomon78.wsup_isElemAbelian_iff]
       exact ⟨hWc, hWsq⟩
 
 end FamSp1

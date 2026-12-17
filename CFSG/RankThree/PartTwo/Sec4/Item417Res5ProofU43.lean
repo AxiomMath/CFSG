@@ -1,6 +1,8 @@
 module
 
 public import CFSG.RankThree.PartTwo.Sec4.Item417Res5ProofCover
+import Certificates.Kernel.U43.Final
+import Certificates.Kernel.U43C.Glue
 
 public section
 
@@ -106,11 +108,11 @@ theorem toMat_q0_inv : toMat q0⁻¹ = dec4 (adj4 q0Code) := by
 @[expose] noncomputable def u2 : SUg := prodX 49
 
 theorem toMat_u1 : toMat u1 = dec4 u1Code := by
-  rw [u1, toMat_prodX uSylCheck_true (uClassCheck_parts uClassCheck_true).1, rtProd_eq,
+  rw [u1, toMat_prodX KC.U43.uSylCheck_kc (uClassCheck_parts KC.U43C.uClassCheck_kc).1, rtProd_eq,
     rtProdL_u1]
 
 theorem toMat_u2 : toMat u2 = dec4 u2Code := by
-  rw [u2, toMat_prodX uSylCheck_true (uClassCheck_parts uClassCheck_true).1, rtProd_eq,
+  rw [u2, toMat_prodX KC.U43.uSylCheck_kc (uClassCheck_parts KC.U43C.uClassCheck_kc).1, rtProd_eq,
     rtProdL_u2]
 
 theorem u1_mem_normalizer : u1 ∈ Subgroup.normalizer (q8Sub : Set SUg) := by
@@ -129,8 +131,8 @@ theorem e9Sub_le_rtS : e9Sub ≤ rtS :=
   sup_le (Subgroup.zpowers_le.mpr (prodX_mem 41)) (Subgroup.zpowers_le.mpr (prodX_mem 49))
 
 theorem card_e9Sub : Nat.card e9Sub = 9 := by
-  have hsyl := uSylCheck_true
-  have hrt := (uClassCheck_parts uClassCheck_true).1
+  have hsyl := KC.U43.uSylCheck_kc
+  have hrt := (uClassCheck_parts KC.U43C.uClassCheck_kc).1
   have hRe := rtS_isElemAbelian hsyl hrt
   have hne : ∀ {g : SUg} {c : List ℕ}, toMat g = dec4 c → canon4 c = true → c ≠ one4 →
       g ≠ 1 := by
@@ -166,15 +168,15 @@ theorem card_e9Sub : Nat.card e9Sub = 9 := by
 theorem e81_data_UX : ∃ P E₀ T₀ : Subgroup UX, CFSG.Assembly.IsElemAbelian 3 P ∧
     Nat.card P = 3 ^ 4 ∧ E₀ ≤ P ∧ Nat.card E₀ = 9 ∧ IsPGroup 2 T₀ ∧
     E₀ ≤ Subgroup.normalizer (T₀ : Set UX) ∧ ¬ T₀ ≤ Subgroup.centralizer (E₀ : Set UX) := by
-  have hsyl := uSylCheck_true
-  have hrt := (uClassCheck_parts uClassCheck_true).1
+  have hsyl := KC.U43.uSylCheck_kc
+  have hrt := (uClassCheck_parts KC.U43C.uClassCheck_kc).1
   obtain ⟨d₀, -⟩ : ∃ d₀ : Sec6.Res611Res4.U43.Data, True :=
     ⟨Sec6.Res611Res4.U43.data hsyl hrt, trivial⟩
   have hRrt : rtS = d₀.R := d₀.eq_R_of_le hsyl (rtS_le_sylS hsyl hrt)
     (fun x hx y hy => congrArg Subtype.val
       ((rtS_isElemAbelian hsyl hrt).1.is_comm.comm ⟨x, hx⟩ ⟨y, hy⟩)) (card_rtS hsyl hrt)
   refine ⟨rtS.map piU, e9Sub.map piU, q8Sub.map piU,
-    Sec6.Res611Res4.isElemAbelian_map piU (rtS_isElemAbelian hsyl hrt), ?_,
+    StandardType.ExcFrames.isElemAbelian_map_frame piU (rtS_isElemAbelian hsyl hrt), ?_,
     Subgroup.map_mono e9Sub_le_rtS, ?_, isPGroup_q8Sub.map piU, ?_, ?_⟩
   · rw [card_map_piU_of_le hsyl (rtS_le_sylS hsyl hrt), hRrt, d₀.card_R]
     norm_num

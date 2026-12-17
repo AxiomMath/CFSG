@@ -4,6 +4,8 @@ public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSevenCommSound
 public import CFSG.Monster.Existence.StdOdd.Cert.Sylow57
 public import CFSG.LieType.Chevalley.C2E6NativeF4Building
 public import CFSG.Monster.Existence.StdOdd.Cert.Cent7B
+import Certificates.Kernel.StdOdd.Comm7B.Glue
+import CFSG.Shared.LieType.Chevalley.C2E6NativeF4Building
 
 public section
 
@@ -48,7 +50,7 @@ theorem gk7b_stdGroup_card_centralizer_eq :
       Nat.card ↥(Subgroup.centralizer (P : Set Rgrp)) = 49 := by
   intro P hP
   obtain ⟨z, hz, hScard⟩ :=
-    CFSG.HardMathSupport.Timmesfeld.SporadicBalance.BSeven.exists_card_inf_centralizer_rep7B
+    KD.StdOdd.Comm7B.exists_card_inf_centralizer_rep7B_K
   let S : Subgroup Rgrp := Subgroup.centralizer ({rep7B} : Set Rgrp) ⊓
     Subgroup.centralizer ({z} : Set Rgrp)
   have hScardS : Nat.card ↥S = 49 := hScard

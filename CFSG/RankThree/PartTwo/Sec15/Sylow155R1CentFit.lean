@@ -4,6 +4,9 @@ public import CFSG.Open.LocalVocabulary
 import CFSG.Foundations.MaxCardThompson
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Centralizer
 import CFSG.Quasithin.Background.SzQFitting
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Core
 
 public section
 
@@ -44,7 +47,7 @@ theorem res1Cent_exists_prime_not_le_centralizer {G : Type} [Group G] [Finite G]
         (Nat.dvd_of_mem_primeFactors q.1.2)
   have hUF : U ≤ Subgroup.normalizer
       (((CFSG.fittingSubgroup ↥Γ).map Γ.subtype : Subgroup G) : Set G) :=
-    hUΓ.trans (CFSG.normalizer_le_normalizer_image_of_characteristic Γ (CFSG.fittingSubgroup ↥Γ))
+    hUΓ.trans (normalizer_le_normalizer_map_characteristic Γ (CFSG.fittingSubgroup ↥Γ))
   have hUF' : ⁅U, (CFSG.fittingSubgroup ↥Γ).map Γ.subtype⁆ ≤
       (CFSG.fittingSubgroup ↥Γ).map Γ.subtype :=
     Subgroup.le_normalizer_iff_commutator_le_right.mp hUF

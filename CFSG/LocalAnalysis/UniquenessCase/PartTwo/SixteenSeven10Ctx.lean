@@ -44,11 +44,6 @@ theorem r16_10_1_of_out10 (D : Data G) (hSg : UC6S846.SigmaStd D) (h1219 : D.sig
   have := six_thirteen_two_of_no_calO1 hH hkr hk hno hS hE
   rwa [sup_comm] at this
 
-theorem s16c1610_k_cases (D : Data G) : D.k = 1 ∨ D.k = 2 := by
-  by_cases h : CFSG.RankThree.PartOne.IsStronglyPEmbedded 3 D.M
-  · exact Or.inl (Data.k_eq_one_of_isStronglyPEmbedded D h)
-  · exact Or.inr ((Data.k_eq_two_iff D).2 h)
-
 structure In10 (D : Data G) : Prop where
   hSg : UC6S846.SigmaStd D
   h1219 : D.sig = D.sig1
@@ -73,7 +68,7 @@ theorem s16c1610_out10_of_r14 (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (
     (hnot : ¬ Concl614 (Vtil V₀ V h.isElemAbelian) (Mbar D.M V₀ V h.isElemAbelian) X) :
     Out10 D V₀ V h.isElemAbelian := by
   refine ⟨hkm, fun hV₀ g hO1 => ?_⟩
-  have hk := s16c1610_k_cases D
+  have hk := s15_Thirteen_k_cases D
   have hH := s16c1610_hyp6H D hx h61 h127 h1114 h
   have hm1 : 1 < mBar D.M V₀ V h.isElemAbelian := by omega
   have hr : ((mSub V₀ + D.k : ℕ) : ℕ∞) < rMV D.M V := by
@@ -98,7 +93,7 @@ theorem s16c1610_out10_of_r13 (D : Data G) (hx : DataExt D) (h61 : UC6.R6_1 D) (
     (hrm : V₀ ≠ ⊥ → ((D.k + 1 : ℕ) : ℕ∞) < rMV D.M V - (mSub V₀ : ℕ∞)) :
     Out10 D V₀ V h.isElemAbelian :=
   ⟨hkm, fun hV₀ g => not_inCalO1 (s16c1610_hyp6H D hx h61 h127 h1114 h) hV₀
-    ⟨s16c1610_k_cases D, hkm, hXne, hXM, hXp, hXnorm, hp, hpk,
+    ⟨s15_Thirteen_k_cases D, hkm, hXne, hXM, hXp, hXnorm, hp, hpk,
       lt_min_iff.2 ⟨hβ hV₀, hrm hV₀⟩⟩ g⟩
 
 end Certified

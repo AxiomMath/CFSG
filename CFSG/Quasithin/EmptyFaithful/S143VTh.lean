@@ -2,6 +2,9 @@ module
 
 public import CFSG.Quasithin.EmptyFaithful.S143VSq
 public import CFSG.Quasithin.EmptyFaithful.S143VBr
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Shared.Mathlib.FieldTheory.Finiteness
 
 public section
 
@@ -185,15 +188,6 @@ section QTilde
 variable (h : Hyp1281Two G T M L) (hZU : centerOf (uOfL22 T M) = quasithinOmegaOneCenter T)
   (D : HatModel T M)
 
-omit [Finite G] in
-theorem zmod_two_aux : ∀ a b c : ZMod 2, a + b + c + a + b = c := by decide
-
-omit [Finite G] in
-theorem natCard_eq_two_pow_finrank {V : Type*} [AddCommGroup V] [Module (ZMod 2) V] [Finite V] :
-    Nat.card V = 2 ^ Module.finrank (ZMod 2) V := by
-  have : Fintype V := Fintype.ofFinite V
-  rw [Nat.card_eq_fintype_card, Module.card_eq_pow_finrank (K := ZMod 2), ZMod.card]
-
 include h hZU in
 theorem qhat_zero : qhat D 0 = 0 := by
   have := qhat_add h hZU D 0 0
@@ -205,7 +199,7 @@ theorem qtilde_polar (x y : ↥(tildeOf (quasithinOmegaOneCenter T) (uOfL22 T M)
       D.B (Multiplicative.toAdd (theta h hZU D x)) (Multiplicative.toAdd (theta h hZU D y)) := by
   unfold quadPolar qtilde
   rw [map_mul, toAdd_mul, qhat_add h hZU D]
-  exact zmod_two_aux _ _ _
+  exact zmod_key1 _ _ _
 
 include h hZU in
 theorem qtilde_isQuadraticFormOn : IsQuadraticFormOn (qtilde h hZU D) := by
@@ -233,7 +227,7 @@ include h hZU in
 theorem card_tilde (hd : Module.finrank (ZMod 2) D.V = 4) :
     Nat.card ↥(tildeOf (quasithinOmegaOneCenter T) (uOfL22 T M)) = 16 := by
   rw [Nat.card_congr (theta h hZU D).toEquiv, Nat.card_congr Multiplicative.toAdd,
-    natCard_eq_two_pow_finrank, hd]
+    ONan.natCard_space, hd]
   norm_num
 
 include h hZU in

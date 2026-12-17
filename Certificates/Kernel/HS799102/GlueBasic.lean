@@ -4,6 +4,8 @@ public import Certificates.Kernel.HS799102.Glue
 public import Certificates.Kernel.HS799102.BasicChecks
 import CFSG.Certificates.Kernel.Spor.RawOrbEval
 import CFSG.Certificates.Kernel.Common.Harness
+import Certificates.Kernel.HS100.Five
+import CFSG.Init.Prelude
 
 public section
 
@@ -54,17 +56,17 @@ theorem basic_facts :
       ⁅permOfArr 100 (hsThArr 7), permOfArr 100 (hsThArr 8)⁆ = permOfArr 100 (hsThArr 1) := by
   have p := fun k (hk : k < 9) => pp_TH k hk
   have e := fun k (hk : k < 9) => (toPerm_v k hk).symm
-  have hid : toPerm 100 7 (pidn 100 7) = 1 := toPerm_pidn gl_sz
-  have pid : PP 100 7 (pidn 100 7) := PP.id gl_sz
-  obtain ⟨s0, s1⟩ := band ch799102_bsift
-  obtain ⟨h7, hv3⟩ := band ch799102_bc
-  obtain ⟨h6, hc2c1sq⟩ := band h7
-  obtain ⟨h5, hc2c1⟩ := band h6
-  obtain ⟨h4, hc2⟩ := band h5
-  obtain ⟨h3, hc1⟩ := band h4
-  obtain ⟨h2, hcomm⟩ := band h3
-  obtain ⟨hcub1, hcub2⟩ := band h2
-  obtain ⟨b1, b2⟩ := band ch799102_bcomm
+  have hid : toPerm 100 7 (pidn 100 7) = 1 := toPerm_pidn KernelHS100.hw
+  have pid : PP 100 7 (pidn 100 7) := PP.id KernelHS100.hw
+  obtain ⟨s0, s1⟩ := CFSG.and_of ch799102_bsift
+  obtain ⟨h7, hv3⟩ := CFSG.and_of ch799102_bc
+  obtain ⟨h6, hc2c1sq⟩ := CFSG.and_of h7
+  obtain ⟨h5, hc2c1⟩ := CFSG.and_of h6
+  obtain ⟨h4, hc2⟩ := CFSG.and_of h5
+  obtain ⟨h3, hc1⟩ := CFSG.and_of h4
+  obtain ⟨h2, hcomm⟩ := CFSG.and_of h3
+  obtain ⟨hcub1, hcub2⟩ := CFSG.and_of h2
+  obtain ⟨b1, b2⟩ := CFSG.and_of ch799102_bcomm
   have p0 := p 0 (by norm_num)
   have p1 := p 1 (by norm_num)
   have p00 : PP 100 7 (mulB (TH.F 0) (TH.F 0)) := p0.mul p0
@@ -72,8 +74,8 @@ theorem basic_facts :
   have hw : ∀ i < 4, PP 100 7 (TH.F (5 + i)) ∧ siftB (TH.F (5 + i)) = true ∧
       commB (TH.F (5 + i)) (TH.F 2) = true ∧ commB (TH.F (5 + i)) (TH.F 3) = true := by
     intro i hi
-    obtain ⟨h12, h3⟩ := band (Orb.allN_iff.1 ch799102_bw i hi)
-    obtain ⟨h1, h2⟩ := band h12
+    obtain ⟨h12, h3⟩ := CFSG.and_of (Orb.allN_iff.1 ch799102_bw i hi)
+    obtain ⟨h1, h2⟩ := CFSG.and_of h12
     exact ⟨p (5 + i) (by omega), h1, h2, h3⟩
   rw [e 0 (by norm_num), e 1 (by norm_num), e 2 (by norm_num), e 3 (by norm_num),
     e 4 (by norm_num), e 5 (by norm_num), e 6 (by norm_num), e 7 (by norm_num),

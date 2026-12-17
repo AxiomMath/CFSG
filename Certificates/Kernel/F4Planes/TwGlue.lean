@@ -7,9 +7,9 @@ public import CFSG.Certificates.Kernel.F4Planes.TwRowSound
 import CFSG.Certificates.Kernel.Common.ForallTree
 import all CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6TwoBase
 public import CFSG.Sporadic.ThSchreier.GlobalData
-public import CFSG.LieType.SeitzGeneration.ExcHighThree.E6Two
 public import CFSG.Sporadic.ThSchreier.LocalOrbitBase1
-public import Certificates.Certificate14949Base
+import CFSG.Mathlib.Algebra.Field.ZMod
+public import Certificates.Certificate14949
 
 public section
 
@@ -18,7 +18,7 @@ namespace CFSG.KC.F4PlanesTw
 open CFSG.LieType.SeitzGeneration.ExcHighThree CFSG.Blueprint CFSG.Blueprint.Chevalley
   CFSG.LieType.Chevalley CFSG.LieType.Ree CFSG.LocalAnalysis.ComponentInitial
 open CFSG.LieType.SeitzGeneration.ExcHighThree.TwE6Two (Setup tmat iota Xw0 Xw1 hasBits2_Xw0
-  hasBits2_Xw1 exists_omega closure_conj_eq_top_gen)
+  hasBits2_Xw1 closure_conj_eq_top_gen)
 open CFSG.LieType.SeitzGeneration.ExcHighThree.TwClose (letterBits2)
 open CFSG.KC.F4Planes (sF q4F q5F pres_F exists_conj_le_of_card plane_conj planeR ch14950plAll)
 
@@ -56,7 +56,7 @@ theorem twCloseAtTwo_kernel : TwE6Two.TwCloseAtTwo := by
   have : CharP k 2 := finite_field_prime_power_characteristic Nat.prime_two (k := 1)
     (le_refl 1) (by simpa using hk)
   have hK4 : Nat.card K = 4 := by simpa using hK
-  obtain ⟨ω, hω⟩ := exists_omega hK4
+  obtain ⟨ω, hω⟩ := NM_exists_root hK4
   let S : Setup k K σ := ⟨ω, hω, hfix, hK4, hσ⟩
   have hp := pres_F k
   have hm := CFSG.KC.F4Syl3.modelOK_of_chk CFSG.KD.F4Syl3.model_ok

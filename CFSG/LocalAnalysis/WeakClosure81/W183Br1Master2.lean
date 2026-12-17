@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.WeakClosure81.W183L39Main
 import CFSG.LocalAnalysis.WeakClosure81.Twelve
 public import CFSG.LocalAnalysis.WeakClosure81.W183B2OneSided
 public import CFSG.LocalAnalysis.WeakClosure81.W183B2TwoSided
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -47,20 +48,6 @@ theorem w183_twoComp_symm {Y T L₁ L₂ : Subgroup (LGL 2 V)} (htwo : Br2TwoCom
   · intro y hy
     obtain ⟨l, hl, t, ht, rfl⟩ := htwo.gen y hy
     exact ⟨l, by rw [sup_comm]; exact hl, t, ht, rfl⟩
-
-private theorem w183_master2_four_le_card_of_two_le_mRank {D : Subgroup (LGL 2 V)}
-    (h : 2 ≤ mRank D) : 4 ≤ Nat.card D := by
-  have hne : Nat.card D ≠ 0 := Nat.card_ne_zero.mpr ⟨⟨1, D.one_mem⟩, inferInstance⟩
-  have hlog : 2 ≤ Nat.log 2 (Nat.card D) := by simpa only [mRank] using h
-  have hpow : 2 ^ 2 ≤ Nat.card D := Nat.pow_le_of_le_log hne hlog
-  simpa using hpow
-
-private theorem w183_master2_mOf_le_mRank {A B : Subgroup (LGL 2 V)} (_hBA : B ≤ A) :
-    mOf A B ≤ mRank A := by
-  unfold mOf mRank
-  apply Nat.log_mono_right
-  rw [← Subgroup.index_bot]
-  exact Subgroup.index_antitone (show (⊥ : Subgroup ↥A) ≤ B.subgroupOf A from bot_le)
 
 private noncomputable def w183_master2_swapEquiv (hL : Br2TwoComp Y T L₁ L₂) : ↥L₁ ≃* ↥L₂ :=
   (Subgroup.equivMapOfInjective L₁ (MulAut.conj (Classical.choose hL.swap)).toMonoidHom
@@ -154,7 +141,7 @@ omit [Finite V] in
 private theorem w183_master2_centralizer_cj (g : LGL 2 V) (S : Subgroup (LGL 2 V)) :
     (Subgroup.centralizer (S : Set (LGL 2 V))).map (MulAut.conj g).toMonoidHom =
       Subgroup.centralizer ((cj g S : Subgroup (LGL 2 V)) : Set (LGL 2 V)) := by
-  rw [CFSG.Walter.map_centralizer_mulEquiv, cj, Subgroup.coe_map]
+  rw [map_centralizer_set, cj, Subgroup.coe_map]
   simp only [MulEquiv.coe_toMonoidHom]
 
 omit [Finite V] in
@@ -169,11 +156,6 @@ private theorem w183_master2_not_centralizes_cj' {g : LGL 2 V} {D S : Subgroup (
     _ = Subgroup.centralizer ((cj g⁻¹ (cj g S) : Subgroup (LGL 2 V)) : Set (LGL 2 V)) :=
       w183_master2_centralizer_cj g⁻¹ (cj g S)
     _ = Subgroup.centralizer (S : Set (LGL 2 V)) := by rw [cj_self_inv]
-
-private theorem w183_master2_exists_conj_le_T {D : Subgroup (LGL 2 V)}
-    (hSY : IsSylowIn 2 T Y) (hDY : D ≤ Y) (hD2 : IsPGroup 2 D) :
-    ∃ y ∈ Y, cj y D ≤ T :=
-  exists_conj_le_of_isSylowTwoOf (A := D) hSY hDY hD2
 
 private theorem w183_master2_three_le_mOf_or (hB : Br2Common Y Γ VA T 𝒢 Zs m i₀ δ)
     (htwo : Br2TwoComp Y T L₁ L₂) (hall : ∀ D ∈ Γ, 2 ≤ mRank D)
@@ -254,18 +236,6 @@ private theorem w183_master2_rank3_big (rows : Br1Rows)
     exact br2_false_of_two_sided hB htwo
       (fun D hD => (w183_master2_mem_normalizer hB htwo hall hD).1)
       hED hD'mem hyDT hD'₁ hD'₂ hD'3 hshape rows.g11
-
-private theorem w183_master2_card_eq_four_of_mRank_eq_two {D : Subgroup (LGL 2 V)}
-    (hel : IsElemAbelian 2 D) (h : mRank D = 2) : Nat.card D = 4 := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨n, hn⟩ := IsPGroup.iff_card.mp (hel.isPGroup)
-  have hlog : Nat.log 2 (2 ^ n) = 2 := by rw [← hn]; simpa only [mRank] using h
-  have hn2 : n = 2 := by
-    have := hlog
-    rw [Nat.log_pow (by norm_num : 1 < 2)] at this
-    exact this
-  rw [hn, hn2]
-  norm_num
 
 private theorem w183_master2_isL2_of_alpha_left (rows : Br1Rows)
     (hB : Br2Common Y Γ VA T 𝒢 Zs m i₀ δ) (htwo : Br2TwoComp Y T L₁ L₂)
@@ -416,10 +386,6 @@ private theorem w183_master2_normalizer_normal (htwo : Br2TwoComp Y T L₁ L₂)
       _ = cj (g : LGL 2 V) L₂ := by rw [hgn, hng]
       _ = L₁ := hgL₂
 
-private theorem w183_master2_finite_lgl : Finite (LGL 2 V) :=
-  Finite.of_injective (fun _e : LGL 2 V => fun v : V => _e v)
-    (fun _e _f h => LinearEquiv.ext (congrFun h))
-
 private theorem w183_master2_sylow_T_inf_L1 (hSY : IsSylowIn 2 T Y)
     (htwo : Br2TwoComp Y T L₁ L₂) : IsSylowIn 2 (T ⊓ L₁) L₁ := by
   let Y₀ : Subgroup (LGL 2 V) := Y ⊓ Subgroup.normalizer (L₁ : Set (LGL 2 V))
@@ -441,7 +407,7 @@ private theorem w183_master2_inf_L1_mem (hB : Br2Common Y Γ VA T 𝒢 Zs m i₀
     (htwo : Br2TwoComp Y T L₁ L₂) (hSyl : IsSylowIn 2 (T ⊓ L₁) L₁)
     {D₁ : Subgroup (LGL 2 V)} (hD₁ : D₁ ∈ Γ) (hD₁syl : IsSylowIn 2 D₁ L₁) :
     T ⊓ L₁ ∈ Γ := by
-  have : Finite (LGL 2 V) := w183_master2_finite_lgl
+  have : Finite (LGL 2 V) := w183_finite_lgl
   obtain ⟨l, hl, hle⟩ :=
     exists_conj_le_of_isSylowTwoOf (A := D₁) hSyl hD₁syl.le hD₁syl.isPGroup
   have hcard : Nat.card ↥(cj l D₁) = Nat.card ↥D₁ :=

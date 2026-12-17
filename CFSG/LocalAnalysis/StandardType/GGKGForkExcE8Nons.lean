@@ -95,7 +95,7 @@ private theorem ggKGE8n_pge11
   · intro C _ hC w hw
     exfalso
     have hdvd : p ∣ Nat.card (WeylGroup .E8) := hw ▸ orderOf_dvd_natCard w
-    rw [card_weylGroup_E8'] at hdvd
+    rw [NoOffExc.card_weyl_E8] at hdvd
     exact ggKGE8n_not_dvd_weylCard hp hp11 hdvd
   · exact le_trans (Nat.pow_le_pow_right (by omega : 0 < p) (by norm_num : 2 ≤ 7)) hr'
 

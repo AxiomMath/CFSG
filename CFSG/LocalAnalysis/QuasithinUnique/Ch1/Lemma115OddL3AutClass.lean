@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherAutomorphismGeneration
 public import CFSG.LocalAnalysis.ComponentInitial.LinearInvolutionFixedGraphTools
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,18 +14,6 @@ open scoped MatrixGroups
 section Classification
 
 variable {F : Type} [Field F] [Finite F]
-
-theorem subsingleton_ringEquiv_of_card_prime {p : ℕ} [Fact p.Prime] (hF : Nat.card F = p) :
-    Subsingleton (F ≃+* F) := by
-  have := Fintype.ofFinite F
-  have hKF : Fintype.card F = p := by rw [← Nat.card_eq_fintype_card, hF]
-  have : CharP F p := charP_of_card_eq_prime hKF
-  let e : ZMod p ≃+* F := ZMod.ringEquiv F hKF
-  refine ⟨fun σ τ => RingEquiv.ext fun x => ?_⟩
-  obtain ⟨a, rfl⟩ := e.surjective x
-  have h1 : (σ : F →+* F).comp (e : ZMod p →+* F) = (τ : F →+* F).comp e :=
-    RingHom.ext_zmod _ _
-  exact DFunLike.congr_fun h1 a
 
 theorem exists_inner_of_sq_conjAut (A : GL (Fin 3) F)
     (h : conjAut 3 F A * conjAut 3 F A = 1) :
@@ -69,27 +58,12 @@ theorem exists_inner_of_sq_conjAut (A : GL (Fin 3) F)
   refine ⟨(proj 3 F g)⁻¹, fun x => ?_⟩
   rw [hconjA, MulAut.conj_apply, inv_inv]
 
-theorem symmetric_of_sq_conjAut_dualAut (h2 : (2 : F) ≠ 0) (A : GL (Fin 3) F)
-    (h : (conjAut 3 F A * dualAut 3 F) ^ 2 = 1) :
-    (A : Matrix (Fin 3) (Fin 3) F)ᵀ = A := by
-  rcases transpose_eq_or_eq_neg_of_sq_conjAut_dualAut le_rfl A h with hs | hneg
-  · exact hs
-  · exfalso
-    have hdet := congrArg Matrix.det hneg
-    rw [Matrix.det_transpose, Matrix.det_neg, Fintype.card_fin] at hdet
-    have hdA : ((A : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).det ≠ 0 :=
-      (Matrix.isUnits_det_units A).ne_zero
-    apply hdA
-    have h3 : (2 : F) * ((A : GL (Fin 3) F) : Matrix (Fin 3) (Fin 3) F).det = 0 := by
-      linear_combination hdet
-    exact (mul_eq_zero.mp h3).resolve_left h2
-
 theorem classify_involution {p : ℕ} [Fact p.Prime] (hF : Nat.card F = p) (h2 : (2 : F) ≠ 0)
     (β : MulAut (projectiveSL 3 F)) (hβ : β * β = 1) :
     (∃ g : projectiveSL 3 F, ∀ x, β x = g⁻¹ * x * g) ∨
       ∃ A : GL (Fin 3) F, (A : Matrix (Fin 3) (Fin 3) F)ᵀ = A ∧
         β = conjAut 3 F A * dualAut 3 F := by
-  have := subsingleton_ringEquiv_of_card_prime hF
+  have := Quasithin.Background.Harris.KFact2d.subsingleton_ringEquiv_of_card hF
   obtain ⟨A, σ, ε, hε, hβA⟩ := (automorphism_generation (n := 3) (K := F) le_rfl).2 β
   have hσ : σ = 1 := Subsingleton.elim _ _
   subst hσ
@@ -101,7 +75,7 @@ theorem classify_involution {p : ℕ} [Fact p.Prime] (hF : Nat.card F = p) (h2 :
     exact ⟨g, fun x => by rw [hβ0]; exact hg x⟩
   · right
     have hβ1 : β = conjAut 3 F A * dualAut 3 F := by simpa using hβA
-    refine ⟨A, symmetric_of_sq_conjAut_dualAut h2 A ?_, hβ1⟩
+    refine ⟨A, GH74.Generic.BProg.B2.GenLocL3NFAux.transpose_eq_of_sq h2 A ?_, hβ1⟩
     rw [← hβ1, sq]
     exact hβ
 

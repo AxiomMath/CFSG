@@ -9,6 +9,8 @@ public import CFSG.GH74.Generic.Lifting
 public import Certificates.Kernel.ThCent.Leaves
 public import CFSG.GH74.GLS.Bg.Rank
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.HSFiveCaseTwoTools
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -50,7 +52,7 @@ theorem lyNotDiag_proved (hF : GenericKnownFacts) : LyNotDiag := by
     rwa [hsH, pow_two] at this
   have hgen : Gen4 (barQ Y) := (gen4Cen_barQ hset.gen4 hnd.y_inv).gen4
   have hIsub : ((S45.barSub y Iv).subgroupOf (centralizer ({s} : Set (barQ Y)))).IsSubnormal :=
-    CFSG.ComponentClassification.Components.mathlib_subnormal_of_chain
+    Open.IsSubnormal.mathlib
       (isPCompIn_two_iff.mp hnd.isPCompIn_barSub).2.1 Subgroup.IsSubnormal.top
   have hΔ : S45.barSub y Iv = (swapDiag hAB).range :=
     eq_range_swapDiag_of_subnormal hsH hL.1 hAB hnd.barSub_isQuasisimple hIsub hdiag
@@ -72,7 +74,7 @@ theorem lyNotDiag_proved (hF : GenericKnownFacts) : LyNotDiag := by
     hnd.prime.2.2 hFc eΔ he hnd.xbar_ne_one hc
   obtain ⟨u, hu, huu, hbarOf⟩ := exists_involution_lift y (ub := (a : CentralizerBar y)) haa
   let xY : Y := ⟨x, hxY⟩
-  let yY : Y := ⟨y, NbrData.y_mem_centralizer_y y⟩
+  let yY : Y := ⟨y, mem_centralizer_self y⟩
   let zY : Y := ⟨u, hu⟩
   have hxY2 : xY * xY = 1 := Subtype.ext hnd.x_sq
   have hyY2 : yY * yY = 1 := Subtype.ext hnd.y_sq
@@ -113,7 +115,7 @@ theorem lyNotDiag_proved (hF : GenericKnownFacts) : LyNotDiag := by
     · rw [h]
       intro hbot
       have eLs : ↥L ≃* ↥(conjSub s⁻¹ L) := L.equivMapOfInjective _ (MulAut.conj s⁻¹).injective
-      exact hLc (center_eq_bot_of_mulEquiv' eLs.symm hbot)
+      exact hLc (center_eq_bot_congr eLs.symm hbot)
   obtain ⟨p', f', -, -, -, hmK⟩ := hset.shape.1
   have hKc : center ↥K = ⊥ := center_eq_bot_of_quasisimple_lieModel_L3 hset.comp.1 hmK
   have hnc : ¬ IsConj y x := not_isConj_of_centerless_component y x K hset.comp hKc hcomp

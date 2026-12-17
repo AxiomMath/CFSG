@@ -4,6 +4,7 @@ public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PrimeOrderSubgroupInt
 import Mathlib.GroupTheory.SpecificGroups.Cyclic
 import Mathlib.GroupTheory.GroupAction.ConjAct
 import Mathlib.Tactic
+import CFSG.Mathlib.GroupTheory.Index
 
 namespace CFSG
 end CFSG
@@ -24,59 +25,6 @@ noncomputable section
 open scoped BigOperators
 
 namespace CFSG.GorensteinWalter
-
-private theorem conjugate_family_card
-    {G : Type*} [Group G] [Finite G]
-    (U : Subgroup G) :
-    Nat.card {T : Subgroup G // ∃ g : G,
-      T = U.map (MulAut.conj g).toMonoidHom} =
-      (Subgroup.normalizer (U : Set G)).index := by
-  classical
-  let : MulAction G (Subgroup G) :=
-    { smul := fun g H => H.map (MulAut.conj g).toMonoidHom
-      one_smul := by
-        intro H
-        change H.map (MulAut.conj (1 : G)).toMonoidHom = H
-        apply Subgroup.ext
-        intro x
-        rw [show (MulAut.conj (1 : G)).toMonoidHom = MonoidHom.id G by
-          ext x; simp]
-        simp
-      mul_smul := by
-        intro g h H
-        change H.map (MulAut.conj (g * h)).toMonoidHom =
-          (H.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom
-        rw [Subgroup.map_map]
-        congr 1
-        ext x
-        simp [MulAut.conj_apply, mul_assoc] }
-  have horbit :
-      MulAction.orbit G U =
-        {T : Subgroup G | ∃ g : G,
-          T = U.map (MulAut.conj g).toMonoidHom} := by
-    ext T
-    constructor
-    · intro hT
-      rcases hT with ⟨g, rfl⟩
-      exact ⟨g, by change U.map _ = _; rfl⟩
-    · rintro ⟨g, rfl⟩
-      exact ⟨g, by change U.map _ = _; rfl⟩
-  have hstab : MulAction.stabilizer G U =
-      Subgroup.normalizer (U : Set G) := by
-    ext g
-    change g • U = U ↔ g ∈ Subgroup.normalizer (U : Set G)
-    rw [eq_comm, SetLike.ext_iff,
-      ← inv_mem_iff (G := G) (H := Subgroup.normalizer U),
-      Subgroup.mem_normalizer_iff, inv_inv]
-    exact forall_congr' fun h =>
-      iff_congr Iff.rfl
-        ⟨fun ⟨a, b, c⟩ => c ▸ by simpa [mul_assoc] using b,
-          fun hh => ⟨(MulAut.conj g)⁻¹ h, hh,
-            MulAut.apply_inv_self G (MulAut.conj g) h⟩⟩
-  change Nat.card ↥{T : Subgroup G | ∃ g : G,
-    T = U.map (MulAut.conj g).toMonoidHom} = _
-  rw [← horbit, Nat.card_coe_set_eq,
-    ← MulAction.index_stabilizer G U, hstab]
 
 private theorem order_p_elements_card_of_cyclic
     {G : Type*} [Group G] [Finite G]
@@ -125,7 +73,7 @@ public theorem psl2_order_p_subgroup_card_of_unique_torus_family
   let Alpha := {x : G // orderOf x = p}
   let Piece := Σ T : Tor, {x : T.1 // orderOf (x : G) = p}
   have hTorcard : Nat.card Tor = (Subgroup.normalizer (U : Set G)).index :=
-    conjugate_family_card U
+    CFSG.conjugate_family_card U
   have hindex : (Subgroup.normalizer (U : Set G)).index =
       (Nat.card G) / (Nat.card (Subgroup.normalizer (U : Set G))) := by
     rw [Subgroup.index_eq_card]

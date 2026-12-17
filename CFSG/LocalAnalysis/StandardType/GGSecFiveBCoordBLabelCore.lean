@@ -14,6 +14,8 @@ import CFSG.LocalAnalysis.StandardType.GGSecFiveSplitNbrSmallRank
 import CFSG.LocalAnalysis.StandardType.GGSignedPermCount
 import CFSG.LocalAnalysis.StandardType.GGSignedCoordRefl
 import CFSG.LocalAnalysis.StandardType.GGSecFiveWeylE6QTwoAux
+import CFSG.Mathlib.GroupTheory.Coxeter.Length
+import CFSG.Shared.LocalAnalysis.StandardType.GGCoxeterLabelCLLFaithful
 
 public section
 
@@ -402,10 +404,6 @@ theorem two_pow_mul_factorial_strictMono :
         Nat.mul_lt_mul_of_pos_right h2 (Nat.factorial_pos a)
     _ ≤ 2 ^ b * b.factorial := Nat.mul_le_mul le_rfl h1
 
-theorem eq_of_two_pow_mul_factorial_eq {a b : ℕ}
-    (h : 2 ^ a * a.factorial = 2 ^ b * b.factorial) : a = b :=
-  two_pow_mul_factorial_strictMono.injective h
-
 theorem two_pow_pred_mul_factorial_ne {a k : ℕ} (ha : 2 ≤ a)
     (h : 2 ^ (a - 1) * a.factorial = 2 ^ k * k.factorial) : False := by
   have h₁ : 2 ^ (a - 1) * (a - 1).factorial < 2 ^ (a - 1) * a.factorial :=
@@ -447,12 +445,12 @@ theorem ggTBTorRowAt_coordB_of_card
       exact factorial_succ_ne_two_pow_mul_factorial hk2 hcard
   | e6Three _ _ _ =>
       exfalso
-      rw [card_coxeterE6_group] at hcard
+      rw [OrthF3.ct_od2_card_coxeterE6] at hcard
       exact two_pow_mul_factorial_ne_of_between (a := 6) (c := 51840)
         (by norm_num) (by norm_num) hcard.symm
   | e8Three _ _ =>
       exfalso
-      rw [card_coxeterE8_group] at hcard
+      rw [OrthF3.ct_od2_card_coxeterE8] at hcard
       exact two_pow_mul_factorial_ne_of_between (a := 9) (c := 696729600)
         (by norm_num) (by norm_num) hcard.symm
   | aInd _ _ _ =>
@@ -467,7 +465,7 @@ theorem ggTBTorRowAt_coordB_of_card
             exact h.1
       refine Or.inl ⟨htag, ?_⟩
       rw [ggCoxeterB_card lab.rank h2] at hcard
-      exact eq_of_two_pow_mul_factorial_eq hcard
+      exact ggWeylTypeB_rank_eq_B hcard
   | d hdisj =>
       exfalso
       have h3 : 3 ≤ lab.rank := by
@@ -495,22 +493,22 @@ theorem ggTBTorRowAt_coordB_of_card
         exact two_pow_pred_mul_factorial_ne (by omega) hcard
   | e6Ind _ _ _ =>
       exfalso
-      rw [card_coxeterE6_group] at hcard
+      rw [OrthF3.ct_od2_card_coxeterE6] at hcard
       exact two_pow_mul_factorial_ne_of_between (a := 6) (c := 51840)
         (by norm_num) (by norm_num) hcard.symm
   | e7 _ _ =>
       exfalso
-      rw [card_coxeterE7_group] at hcard
+      rw [OrthF3.ct_od2_card_coxeterE7] at hcard
       exact two_pow_mul_factorial_ne_of_between (a := 7) (c := 2903040)
         (by norm_num) (by norm_num) hcard.symm
   | e8Ind _ _ _ =>
       exfalso
-      rw [card_coxeterE8_group] at hcard
+      rw [OrthF3.ct_od2_card_coxeterE8] at hcard
       exact two_pow_mul_factorial_ne_of_between (a := 9) (c := 696729600)
         (by norm_num) (by norm_num) hcard.symm
   | f4 _ _ _ =>
       exfalso
-      rw [l04fFRC_ord_card_coxeterF4] at hcard
+      rw [OrthF3.ct_oj_card_coxeterF4] at hcard
       exact two_pow_mul_factorial_ne_of_between (a := 4) (c := 1152)
         (by norm_num) (by norm_num) hcard.symm
   | g2 _ =>
@@ -542,17 +540,17 @@ theorem ggTBTorRowAt_coordB_of_card
         omega
       · have hB := ggCoxeterB_card (lab.rank - 1) h2
         rw [hB] at hcard
-        have heq := eq_of_two_pow_mul_factorial_eq hcard
+        have heq := ggWeylTypeB_rank_eq_B hcard
         omega
   | relE6 _ _ =>
       exfalso
-      rw [l04fFRC_ord_card_coxeterF4] at hcard
+      rw [OrthF3.ct_oj_card_coxeterF4] at hcard
       exact two_pow_mul_factorial_ne_of_between (a := 4) (c := 1152)
         (by norm_num) (by norm_num) hcard.symm
   | relA5 h5 hd =>
       refine Or.inr (Or.inr ⟨h5, hd, ?_⟩)
       rw [ggCoxeterB_card 3 (by norm_num)] at hcard
-      have heq := eq_of_two_pow_mul_factorial_eq hcard
+      have heq := ggWeylTypeB_rank_eq_B hcard
       omega
 
 private theorem largeEvenSplit_dvd_sub_of_untwisted {p : ℕ} {lab : LargeEvenLabel}

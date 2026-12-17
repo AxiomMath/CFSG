@@ -3,6 +3,8 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.Cov1
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M22Std.Cov4
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Common.Fusion
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -51,7 +53,7 @@ theorem false_of_inner_cover
     · intro h1
       have hmem : u ∈ center L := (QuotientGroup.eq_one_iff u).1 h1
       rw [hcov.center_eq] at hmem
-      rcases eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two hcov.orderOf_t hmem with e | e
+      rcases ProperTwoGeneratedCore.involution_zpowers_elements hcov.orderOf_t hmem with e | e
       · exact hu0 e
       · exact hu1 e
   obtain ⟨w, hw⟩ := hcov.exists_sq_of_lift u hbar

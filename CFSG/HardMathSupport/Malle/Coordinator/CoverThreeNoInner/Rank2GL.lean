@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Malle.Coordinator.CoverThreeNoInner.Rank2GLAbelian
 public import Mathlib.RingTheory.Etale.Weakly
 public import Mathlib.RingTheory.TotallySplit
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -41,12 +42,6 @@ theorem exists_scal_commutator (A : Subgroup (GL (Fin 3) F))
   refine ⟨ω, ?_⟩
   rw [← hω]
   group
-
-theorem scal_injective : Function.Injective (scal : Fˣ → GL (Fin 3) F) := by
-  intro a b h
-  apply Units.ext
-  have := congrArg (fun g : GL (Fin 3) F => (g : Matrix (Fin 3) (Fin 3) F) 0 0) h
-  simpa [coe_scal, Matrix.scalar_apply] using this
 
 theorem eq_monomial_mul_scal [Finite F] (A : Subgroup (GL (Fin 3) F))
     (hidx : ((sc F).subgroupOf A).index = 9) {x z : GL (Fin 3) F} (hx : x ∈ A) (hz : z ∈ A)
@@ -136,7 +131,7 @@ theorem normal_form {y w : GL (Fin 3) F} {ω b : Fˣ}
     refine Module.End.eigenvectors_linearIndependent' (Matrix.toLin' Y) μ hμ vec fun i => ?_
     refine ⟨?_, hvne i⟩
     rw [Module.End.mem_eigenspace_iff]
-    simpa [Matrix.toLin'_apply] using hYvec i
+    simpa [Matrix.toLin'_apply', Matrix.mulVecLin_apply] using hYvec i
   let B : Matrix (Fin 3) (Fin 3) F := Matrix.of fun i j => vec j i
   have hB : IsUnit B := Matrix.linearIndependent_col_iff_isUnit.mp hind
   have hYB : Y * B = B * Matrix.diagonal ![1, (ω : F), (ω : F) ^ 2] := by
@@ -285,11 +280,6 @@ theorem exists_cubeone_noncentral [Finite F] (h3 : 3 ∣ Nat.card F - 1)
       have := monomial_mem_sc hω hxz 1 k d⁻¹ (by simpa using hy)
       exact absurd this.1 (by decide)
 
-theorem det_conj (g h : GL (Fin 3) F) :
-    Matrix.GeneralLinearGroup.det (g * h * g⁻¹) = Matrix.GeneralLinearGroup.det h := by
-  rw [map_mul, map_mul, map_inv, mul_comm (Matrix.GeneralLinearGroup.det g), mul_assoc,
-    mul_inv_cancel, mul_one]
-
 theorem det_monomGL (b : Fˣ) : Matrix.GeneralLinearGroup.det (monomGL F b) = b := by
   apply Units.ext
   rw [Matrix.GeneralLinearGroup.val_det_apply]
@@ -347,11 +337,11 @@ theorem nonabelian_heisenberg [Finite F] (h3 : 3 ∣ Nat.card F - 1) (A : Subgro
   have hgen := eq_monomial_mul_scal A hidx hy₁A hwA hω' hyw
   have hω'3 : ω' ^ 3 = 1 := cube_eq_one_of_commutator hyw
   have hdy : Matrix.GeneralLinearGroup.det y₁ = 1 := by
-    have := det_conj g y₁
+    have := burnsideA315h_det_conj g y₁
     rw [hg1, det_diagGL] at this
     rw [← this, one_mul, ← pow_succ', hω'3]
   have hdw : Matrix.GeneralLinearGroup.det w = b := by
-    have := det_conj g w
+    have := burnsideA315h_det_conj g w
     rw [hg2, det_monomGL] at this
     exact this.symm
   have hbnc : ∀ c : Fˣ, b ≠ c ^ 3 := by

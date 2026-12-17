@@ -67,7 +67,7 @@ theorem ggLangData_of_torusData_retained {t : StatedLieTag} {n f p : ℕ} [NeZer
       rfl
     have ha'a : a' = ggParam (rank_eq_langTag f ht) ζ
         (Multiplicative.toAdd (hT.ggCoord b)) := by
-      apply CFSG.HardMathSupport.Timmesfeld.CrossChar.rootDiagUnit_injective
+      apply HardMathSupport.C14W1.rootDiagUnit_injective'
       rw [ha'eq, hT.uMap_apply]
       have hg : S.D.g0⁻¹ * (S.D.g0 * rootDiagUnit (langTag t)
             (ggParam (rank_eq_langTag f ht) ζ (Multiplicative.toAdd z).1)

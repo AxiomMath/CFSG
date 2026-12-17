@@ -14,24 +14,11 @@ open CFSG.Quasithin.H.Mathieu CFSG.Quasithin.H13.A5.M22Hat CFSG.Quasithin.H13.A5
 open CFSG.Quasithin.H.NPrimeHall CFSG.Quasithin.E3 CFSG.Monster.Code
 open scoped Pointwise
 
-theorem y22_cert :
-    inAutOK y22 = true ∧ y22[0]! = 0 ∧ y22[1]! = 1 ∧ permThreeOK T22s2 y22 = true :=
-  Certificates.certificate7119
-
-theorem y12_cert :
-    inAutOK y12 = true ∧ okPair y12 (invArr y12) = true ∧ permThreeOK T12s2 y12 = true :=
-  Certificates.certificate7120
-
 section Table
 
 variable (T : PT 24) [Fact (T.check = true)]
 
 abbrev ptRange : Subgroup (Equiv.Perm (Fin 24)) := T.toPerm.range
-
-omit [Fact (T.check = true)] in
-theorem eq_of_hasArr {σ τ : Equiv.Perm (Fin 24)} {a : Array ℕ} (hσ : HasArr σ a)
-    (hτ : HasArr τ a) : σ = τ :=
-  Equiv.ext fun i => Fin.ext ((hσ i).trans (hτ i).symm)
 
 theorem mem_ptRange_of_contains {x : Array ℕ} (hx : T.elems.contains x = true)
     {σ : Equiv.Perm (Fin 24)} (hσ : HasArr σ x) : σ ∈ ptRange T := by
@@ -39,7 +26,7 @@ theorem mem_ptRange_of_contains {x : Array ℕ} (hx : T.elems.contains x = true)
   have hin : i < T.n := by rwa [← T.size_elems]
   refine ⟨⟨i, hin⟩, ?_⟩
   rw [PT.toPerm_apply]
-  refine eq_of_hasArr (T.hasArr_perm _) ?_
+  refine CFSG.Quasithin.H.Mathieu.eq_of_hasArr (T.hasArr_perm _) ?_
   have : T.arr ⟨i, hin⟩ = x := by
     rw [PT.arr, getElem!_pos T.elems i hi]
     exact hix
@@ -57,7 +44,7 @@ theorem permute_of_permThreeOK {a : Array ℕ} (h : permThreeOK T a = true) (hsi
   have hy3 : y ^ 3 = 1 := by
     have := hasArr_pow hy 3
     rw [h3] at this
-    exact eq_of_hasArr this hasArr_one_id24
+    exact CFSG.Quasithin.H.Mathieu.eq_of_hasArr this hasArr_one_id24
   have hy1 : y ≠ 1 := by
     rintro rfl
     apply h1
@@ -143,7 +130,7 @@ end Table
 
 theorem mog22plus_two_le_nPrime :
     2 ≤ nPrime mog22plus := by
-  obtain ⟨hok, h0, h1, hperm⟩ := y22_cert
+  obtain ⟨hok, h0, h1, hperm⟩ := Certificates.certificate7119
   simp only [inAutOK, Bool.and_eq_true] at hok
   have hTX : ptRange T22s2 ≤ mog22plus := by
     rintro _ ⟨p, rfl⟩
@@ -156,7 +143,7 @@ theorem mog22plus_two_le_nPrime :
 
 theorem m24Pair_two_le_nPrime :
     2 ≤ nPrime m24Pair := by
-  obtain ⟨hok, hpair, hperm⟩ := y12_cert
+  obtain ⟨hok, hpair, hperm⟩ := Certificates.certificate7120
   simp only [inAutOK, Bool.and_eq_true] at hok
   have hTX : ptRange T12s2 ≤ m24Pair := by
     rintro _ ⟨p, rfl⟩

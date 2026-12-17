@@ -62,14 +62,14 @@ theorem str83G4_not_le_normalizer_z2
     rw [hG0eq]
     exact sup_le hle hL2le
   have hZ2leS : Z2 L1 L2 S ≤ S :=
-    (omegaOneCenterOf_le (Q2 L1 L2 S)).trans
+    (RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S)).trans
       (CFSG.Quasithin.F7.isSylowTwoOf_pCoreOf_le (f112_isSylowTwoOf_P2 hF))
   have hZ2leG0 : Z2 L1 L2 S ≤ L1 ⊔ L2 ⊔ S :=
     hZ2leS.trans (le_sup_right : S ≤ L1 ⊔ L2 ⊔ S)
   have hpc : Z2 L1 L2 S ≤ pCoreOf 2 (L1 ⊔ L2 ⊔ S) :=
     CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 hZ2leG0 hG0le
       ((pCoreOf_isPGroup 2 (P2 L1 L2 S)).to_le
-        ((omegaOneCenterOf_le (Q2 L1 L2 S))))
+        ((RankThree.PartTwo.Sec15.SimsBaumann.sbl2triv_omega_le (Q2 L1 L2 S))))
   rw [hF.1.o2] at hpc
   have hZ2bot : Z2 L1 L2 S = ⊥ := le_bot_iff.mp hpc
   exact hZ1ne (le_bot_iff.mp (hZ1Z2.trans (le_of_eq hZ2bot)))
@@ -98,14 +98,14 @@ theorem str83G4_centralizer_conjugate_z2
   · rintro ⟨hxQ1, hxC⟩
     refine ⟨hxQ1, ?_⟩
     change x ∈ CFSG.conjugate (Q2 L1 L2 S) g
-    rw [CFSG.mem_conjugate_iff]
+    rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff']
     have hgxQ1 : g * x * g⁻¹ ∈ Q1 L1 L2 S := hQ1g x hxQ1
     have hgxS : g * x * g⁻¹ ∈ S := hQ1S hgxQ1
     have hcent : g * x * g⁻¹ ∈ Subgroup.centralizer (Z2 L1 L2 S : Set G) := by
       rw [Subgroup.mem_centralizer_iff]
       intro z hz
       have hzmem : g⁻¹ * z * g ∈ CFSG.conjugate (Z2 L1 L2 S) g := by
-        rw [CFSG.mem_conjugate_iff]
+        rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff']
         simpa [mul_assoc] using hz
       have hcomm := Subgroup.mem_centralizer_iff.mp hxC (g⁻¹ * z * g) hzmem
       have := congrArg (fun y => g * y * g⁻¹) hcomm
@@ -119,9 +119,9 @@ theorem str83G4_centralizer_conjugate_z2
     rw [Subgroup.mem_centralizer_iff]
     intro w hw
     change w ∈ CFSG.conjugate (Z2 L1 L2 S) g at hw
-    rw [CFSG.mem_conjugate_iff] at hw
+    rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hw
     have hxQ2 : g * x * g⁻¹ ∈ Q2 L1 L2 S :=
-      (CFSG.mem_conjugate_iff (Q2 L1 L2 S) g x).mp hxQ2g
+      (ComponentClassification.LiteratureLocal.mem_conjugate_iff' (Q2 L1 L2 S) g x).mp hxQ2g
     have hQ2C : Q2 L1 L2 S ≤ Subgroup.centralizer (Z2 L1 L2 S : Set G) :=
       SmithC27.pCoreOf_le_centralizer_omegaOneCenterOf (P2 L1 L2 S)
     have hcomm := Subgroup.mem_centralizer_iff.mp (hQ2C hxQ2) (g * w * g⁻¹) hw
@@ -143,9 +143,9 @@ theorem str83G4_relIndex_q1_conjugate_q2
   have hQ1N : L1 ⊔ S ≤ Subgroup.normalizer (Q1 L1 L2 S : Set G) :=
     le_normalizer_q1_of_sup L1 L2 S
   have hQ1g : CFSG.conjugate (Q1 L1 L2 S) g = Q1 L1 L2 S :=
-    CFSG.conjugate_eq_self_of_mem_normalizer (hQ1N hg)
+    SteinbergBS.conjugate_of_mem_normalizer (hQ1N hg)
   have hHconj : CFSG.conjugate (L1 ⊔ S) g = L1 ⊔ S :=
-    CFSG.conjugate_eq_self_of_mem_normalizer (Subgroup.le_normalizer hg)
+    SteinbergBS.conjugate_of_mem_normalizer (Subgroup.le_normalizer hg)
   have hQ2gH : CFSG.conjugate (Q2 L1 L2 S) g ≤ L1 ⊔ S :=
     (Subgroup.map_mono (hQ2S.trans (le_sup_right : S ≤ L1 ⊔ S))).trans (le_of_eq hHconj)
   have hQ2gN : CFSG.conjugate (Q2 L1 L2 S) g ≤
@@ -215,7 +215,7 @@ private theorem iInf_conjugate_q2_le_centralizer_str83X {L1 L2 S : Subgroup G} {
       rw [Subgroup.mem_centralizer_iff]
       intro w hw
       change w ∈ CFSG.conjugate (Z2 L1 L2 S) l⁻¹ at hw
-      rw [CFSG.mem_conjugate_iff] at hq hw
+      rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hq hw
       rw [inv_inv] at hq hw
       have hQ2C : Q2 L1 L2 S ≤ Subgroup.centralizer (Z2 L1 L2 S : Set G) :=
         SmithC27.pCoreOf_le_centralizer_omegaOneCenterOf (P2 L1 L2 S)
@@ -229,7 +229,7 @@ private theorem iInf_conjugate_q2_le_centralizer_str83X {L1 L2 S : Subgroup G} {
     have hIleC : I ≤ Subgroup.centralizer (CFSG.conjugate (Z2 L1 L2 S) l⁻¹ : Set G) :=
       hIle.trans hcent
     have hwmem : l * z * l⁻¹ ∈ CFSG.conjugate (Z2 L1 L2 S) l⁻¹ := by
-      rw [CFSG.mem_conjugate_iff]
+      rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff']
       simpa [mul_assoc] using hz
     exact (Subgroup.le_centralizer_iff.mp hIleC) hwmem
   have hXle : str83X L1 L2 S ≤ Subgroup.centralizer (I : Set G) := by
@@ -273,32 +273,32 @@ theorem str83G4_str83Y_eq_iInf
     ext x
     constructor
     · intro hx
-      rw [CFSG.mem_conjugate_iff] at hx
+      rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hx
       rw [Subgroup.mem_iInf]
       intro g
       rw [Subgroup.mem_iInf]
       intro hg
       have hg' : g * h⁻¹ ∈ H := H.mul_mem hg (H.inv_mem hh)
       have hmem := (Subgroup.mem_iInf.mp (Subgroup.mem_iInf.mp hx (g * h⁻¹))) hg'
-      rw [CFSG.mem_conjugate_iff] at hmem
-      rw [CFSG.mem_conjugate_iff]
+      rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hmem
+      rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff']
       simpa [mul_assoc] using hmem
     · intro hx
-      rw [CFSG.mem_conjugate_iff]
+      rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff']
       rw [Subgroup.mem_iInf]
       intro g
       rw [Subgroup.mem_iInf]
       intro hg
       have hg' : g * h ∈ H := H.mul_mem hg hh
       have hmem := (Subgroup.mem_iInf.mp (Subgroup.mem_iInf.mp hx (g * h))) hg'
-      rw [CFSG.mem_conjugate_iff] at hmem
-      rw [CFSG.mem_conjugate_iff]
+      rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hmem
+      rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff']
       simpa [mul_assoc] using hmem
   have hInorm : H ≤ Subgroup.normalizer (I : Set G) := by
     intro h hh
     rw [Subgroup.mem_normalizer_iff]
     intro x
-    rw [← CFSG.mem_conjugate_iff]
+    rw [← ComponentClassification.LiteratureLocal.mem_conjugate_iff']
     rw [hconjI h hh]
   have hpCoreH : pCoreOf 2 H = Q1 L1 L2 S := by
     change pCoreOf 2 (L1 ⊔ S) = Q1 L1 L2 S
@@ -324,7 +324,7 @@ theorem str83G4_str83Y_eq_iInf
       rw [Subgroup.mem_centralizer_iff]
       intro z hz
       change z ∈ CFSG.conjugate (Z2 L1 L2 S) g at hz
-      rw [CFSG.mem_conjugate_iff] at hz
+      rw [ComponentClassification.LiteratureLocal.mem_conjugate_iff'] at hz
       have hmemX : z ∈ str83X L1 L2 S := by
         have hgen := mem_conjClosure (Z := Z2 L1 L2 S) (H := P1 L1 L2 S)
           (hHP1 (H.inv_mem hg)) hz
@@ -381,7 +381,7 @@ theorem str83G4_normalizer_z2_eq
       exact pCoreOf_sup_pCoreOf hF.1
     have hSylH : IsSylowTwoOf S H := isSylowTwoOf_sup_pCoreOf hF.1 hS1
     have hSylSbar : IsSylowTwoOf Sbar ⊤ :=
-      CFSG.Quasithin.Vol2.Ch10.SecA.isSylowTwoOf_map_of_surjective hSylH π
+      H13.L619.isSylowTwoOf_map_surj hSylH π
         (QuotientGroup.mk'_surjective _)
     have hSNZ : S ≤ NZ := le_inf hSH (le_normalizer_z2_of_sylow (L1 := L1) (L2 := L2) (S := S))
     have hSM : Sbar ≤ M := Subgroup.map_mono (Subgroup.subgroupOf_mono H hSNZ)
@@ -484,7 +484,7 @@ theorem str83G4_normalizer_conjugate_z2
   have hB3 := str83G4_normalizer_z2_eq hfr'
   have hSleH : S ≤ L1 ⊔ S := le_sup_right
   have hHconj : CFSG.conjugate (L1 ⊔ S) g = L1 ⊔ S :=
-    CFSG.conjugate_eq_self_of_mem_normalizer (Subgroup.le_normalizer hg)
+    SteinbergBS.conjugate_of_mem_normalizer (Subgroup.le_normalizer hg)
   have hNconjZ2 : Subgroup.map (MulAut.conj g⁻¹).toMonoidHom
       (Subgroup.normalizer (Z2 L1 L2 S : Set G)) =
       Subgroup.normalizer (CFSG.conjugate (Z2 L1 L2 S) g : Set G) := by
@@ -511,7 +511,7 @@ theorem str83G4_normalizer_conjugate_z2
       (sup_le le_sup_left ((le_sup_right : S ≤ bigB L1 L2 S).trans le_sup_right))
   have hSylSg : IsSylowTwoOf (CFSG.conjugate S g) (L1 ⊔ S) := by
     have h := CFSG.Quasithin.F7.isSylowTwoOf_conj hSylH g⁻¹
-    rw [CFSG.Quasithin.F7.conjSub_eq_of_mem_normalizer
+    rw [SzVB.OddAux.conjSub_eq_of_mem_normalizer'
       (Subgroup.le_normalizer ((L1 ⊔ S).inv_mem hg))] at h
     simpa [CFSG.conjugate, CFSG.Quasithin.conjSub] using h
   have hSgH : CFSG.conjugate S g ≤ L1 ⊔ S := by

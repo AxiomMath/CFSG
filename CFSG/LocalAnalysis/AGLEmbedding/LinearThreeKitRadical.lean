@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.LinearThreeKitBasis
 public import CFSG.LocalAnalysis.ComponentInitial.LinearHigherSubflag
 public import CFSG.Open.LocalVocabulary
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
 
 public section
 
@@ -36,9 +37,9 @@ theorem mem_elationGenerators_of_mem {L : Submodule K (Fin n → K)}
     refine ⟨fun v => ?_, fun v hv => ?_⟩
     · have := L.neg_mem (hA.1 (((A⁻¹ : Matrix.SpecialLinearGroup (Fin n) K) :
         Matrix (Fin n) (Fin n) K) *ᵥ v))
-      rwa [mulVec_inv_mulVec, neg_sub] at this
+      rwa [sl_mulVec_inv_mulVec, neg_sub] at this
     · conv_lhs => rw [← hA.2 v hv]
-      exact inv_mulVec_mulVec A v
+      exact RankThree.PartOne.AUTSL.coe_inv_mulVec_mulVec A v
 
 theorem pow_mulVec_of_mem_elationGenerators {L : Submodule K (Fin n → K)}
     {A : Matrix.SpecialLinearGroup (Fin n) K} (hA : A ∈ elationGenerators L) (k : ℕ)
@@ -73,7 +74,7 @@ theorem conj_mem_elationGenerators {L : Submodule K (Fin n → K)}
   have hg'L : ∀ w ∈ L,
       ((g⁻¹ : Matrix.SpecialLinearGroup (Fin n) K) : Matrix (Fin n) (Fin n) K) *ᵥ w ∈ L :=
     fun w hw => (mem_stabilizer.mp (inv_mem hg)) ▸ ⟨w, hw, rfl⟩
-  have hgg := mulVec_inv_mulVec g
+  have hgg := sl_mulVec_inv_mulVec g
   refine ⟨fun v => ?_, fun v hv => ?_⟩
   · rw [Matrix.SpecialLinearGroup.coe_mul, Matrix.SpecialLinearGroup.coe_mul,
       ← Matrix.mulVec_mulVec, ← Matrix.mulVec_mulVec]
@@ -157,7 +158,7 @@ theorem fixedSubspace_ne_bot [Finite K] (p : ℕ) [Fact p.Prime] [CharP K p] (hn
   have : Fintype K := Fintype.ofFinite K
   have hpK : p ∣ Nat.card K := by
     rw [Nat.card_eq_fintype_card, ← CharP.cast_eq_zero_iff K p]
-    exact FiniteField.cast_card_eq_zero K
+    exact Nat.cast_card_eq_zero K
   have hdvd : p ∣ Nat.card (Fin n → K) := by
     rw [Nat.card_fun, Nat.card_fin]
     exact dvd_pow hpK (by omega)

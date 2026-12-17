@@ -247,3 +247,45 @@ theorem eq_or_eq_neg_of_forall_mem_sum_eq_zero
 end CFSG.StandardType.TwE6ThreeRootGen
 
 end
+
+namespace CFSG.StandardType.TwE6ThreeRootGen
+open CFSG.Blueprint.Chevalley
+
+public theorem card_fix_excRefl_toAdd_mul_three
+    {L' : Type} [Group L'] {A : Subgroup (MulAut L')}
+    {κ : A →* Multiplicative (Fin Tag.E6.rank → ZMod 3)} (hκ : Function.Injective κ)
+    {V : Set (Fin Tag.E6.rank → ZMod 3)}
+    (hVmem : ∀ x, Multiplicative.ofAdd x ∈ κ.range ↔ x ∈ V)
+    (hV : V = Set.univ ∨ V = (NoOffRest.hypE6 : Set (Fin Tag.E6.rank → ZMod 3)))
+    {γ : Fin Tag.E6.rank → ℤ} (hγ : IsRoot Tag.E6 γ) :
+    Nat.card {a : A // ExcSplitRootGen.excRefl (p := 3) γ (Multiplicative.toAdd (κ a)) =
+      Multiplicative.toAdd (κ a)} * 3 = Nat.card A := by
+  let e : A ≃ ↥V :=
+    Equiv.ofBijective
+      (fun a : A => (⟨Multiplicative.toAdd (κ a),
+        (hVmem (Multiplicative.toAdd (κ a))).1
+          (MonoidHom.mem_range.mpr ⟨a, by rw [ofAdd_toAdd]⟩)⟩ : ↥V))
+      ⟨fun a a' h => hκ (by
+          simpa only [ofAdd_toAdd] using
+            congrArg Multiplicative.ofAdd (Subtype.ext_iff.mp h)),
+        fun b => by
+          obtain ⟨a, ha⟩ := (hVmem b.1).2 b.2
+          exact ⟨a, Subtype.ext (by
+            simpa only [toAdd_ofAdd] using congrArg Multiplicative.toAdd ha)⟩⟩
+  have hcardA : Nat.card A = Nat.card V := Nat.card_congr e
+  have hcardFix1 : Nat.card {a : A // ExcSplitRootGen.excRefl (p := 3) γ
+        (Multiplicative.toAdd (κ a)) = Multiplicative.toAdd (κ a)} =
+      Nat.card {x : ↥V // ExcSplitRootGen.excRefl (p := 3) γ
+        (x : Fin Tag.E6.rank → ZMod 3) = (x : Fin Tag.E6.rank → ZMod 3)} :=
+    Nat.card_congr (Equiv.subtypeEquiv e (fun a => Iff.rfl))
+  have hcardFix2 : Nat.card {x : ↥V // ExcSplitRootGen.excRefl (p := 3) γ
+        (x : Fin Tag.E6.rank → ZMod 3) = (x : Fin Tag.E6.rank → ZMod 3)} =
+      Nat.card {x : Fin Tag.E6.rank → ZMod 3 // x ∈ V ∧
+        ExcSplitRootGen.excRefl (p := 3) γ x = x} :=
+    Nat.card_congr
+      (Equiv.subtypeSubtypeEquivSubtypeInter (fun x => x ∈ V)
+        (fun x => ExcSplitRootGen.excRefl (p := 3) γ x = x))
+  rw [hcardFix1, hcardFix2, hcardA]
+  exact card_fix_excRefl_mul_three (V := V) hV hγ
+
+end CFSG.StandardType.TwE6ThreeRootGen

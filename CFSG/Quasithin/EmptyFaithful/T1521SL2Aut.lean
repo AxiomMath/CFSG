@@ -6,6 +6,9 @@ public import CFSG.Assembly.OrderReductions.LinearOrders
 public import CFSG.LocalAnalysis.ComponentInitial.BasicFacts
 public import CFSG.Quasithin.Background.A3StructureDefs
 public import CFSG.Quasithin.Background.A4Defs
+import CFSG.Mathlib.Algebra.Ring.Parity
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.CharacterTheory.PSL2Table.Basic
 
 public section
 
@@ -107,10 +110,6 @@ theorem mk_unip_mem_normalizer (s : K) :
     have := (unipotent K).mul_mem ((unipotent K).mul_mem ((unipotent K).inv_mem hu) hx) hu
     simpa [mul_assoc] using this
 
-theorem odd_two_pow_sub_one' {m : ℕ} (hm : 1 ≤ m) : Odd (2 ^ m - 1) := by
-  have h2 : Even (2 ^ m) := (Nat.even_pow' (by omega)).mpr even_two
-  exact Nat.Even.sub_odd Nat.one_le_two_pow h2 odd_one
-
 theorem card_psl2_char_two [Finite K] {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n) :
     Nat.card PSL(2, K) = 2 ^ n * ((2 ^ n) ^ 2 - 1) := by
   have h := CFSG.OrderReductions.LinearOrders.card_projectiveSpecialLinear K 2 (by norm_num)
@@ -130,7 +129,7 @@ theorem factorization_card_psl2 [Finite K] {n : ℕ} (hn : 1 ≤ n) (hK : Nat.ca
           _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
       nlinarith
     omega
-  rw [Nat.factorization_mul (by positivity) hpos, Finsupp.add_apply,
+  rw [Nat.factorization_mul (by positivity) hpos, add_apply,
     Nat.Prime.factorization_pow Nat.prime_two, Finsupp.single_eq_same]
   have hodd : Odd ((2 ^ n) ^ 2 - 1) := by
     have h2 : Even ((2 ^ n) ^ 2) :=
@@ -142,15 +141,6 @@ theorem factorization_card_psl2 [Finite K] {n : ℕ} (hn : 1 ≤ n) (hK : Nat.ca
   rw [Nat.factorization_eq_zero_of_not_dvd hnd]
   rfl
 
-theorem psl2FieldAut_mk_unip' (σ : K ≃+* K) (t : K) :
-    psl2FieldAut K σ (mk (unip t)) = mk (unip (σ t)) := by
-  have h : Matrix.SpecialLinearGroup.map σ.toRingHom (unip t) = unip (σ t) := by
-    apply SL_ext <;> simp [Matrix.SpecialLinearGroup.map_apply_coe]
-  rw [psl2FieldAut_apply]
-  change psl2RingEquiv σ (QuotientGroup.mk' (Subgroup.center _) (unip t)) =
-    QuotientGroup.mk' (Subgroup.center _) (unip (σ t))
-  rw [psl2RingEquiv_mk, h]
-
 theorem exists_eq_conj_of_forall_unipotent' [Finite K] (α : MulAut PSL(2, K))
     (hα : ∀ u ∈ unipotent K, α u = u) : ∃ u ∈ unipotent K, α = MulAut.conj u := by
   obtain ⟨x, rfl⟩ := (semilinearEquivAut K).surjective α
@@ -160,14 +150,14 @@ theorem exists_eq_conj_of_forall_unipotent' [Finite K] (α : MulAut PSL(2, K))
     rw [map_mul, semilinearAction_inl, semilinearAction_inr]
   rw [hx] at hα ⊢
   have h1 := congrArg Matrix.ProjectiveSpecialLinearGroup.toPGL (hα _ (mk_unip_mem_unipotent 1))
-  rw [MulAut.mul_apply, psl2FieldAut_mk_unip', map_one, toPGL_pglAction] at h1
+  rw [MulAut.mul_apply, GH74.GLS.IVK.L2Borel.psl2FieldAut_mk_unip, map_one, toPGL_pglAction] at h1
   obtain ⟨c, hc⟩ := GH74.GLS.IVK.L2Borel.exists_eq_toPGL_of_commute one_ne_zero
     (mul_inv_eq_iff_eq_mul.mp h1)
   have hg : pglAction K x.left = MulAut.conj (mk (unip c)) := by rw [hc, pglAction_toPGL]
   have hσ : x.right = 1 := by
     ext t
     have ht := hα _ (mk_unip_mem_unipotent t)
-    rw [MulAut.mul_apply, psl2FieldAut_mk_unip', hg, MulAut.conj_apply,
+    rw [MulAut.mul_apply, GH74.GLS.IVK.L2Borel.psl2FieldAut_mk_unip, hg, MulAut.conj_apply,
       unipotent_mul_comm (mk_unip_mem_unipotent c) (mk_unip_mem_unipotent _),
       mul_inv_cancel_right, mk_unip_eq_mk_unip_iff'] at ht
     exact ht
@@ -178,7 +168,7 @@ theorem exists_eq_conj_of_forall_unipotent' [Finite K] (α : MulAut PSL(2, K))
 theorem unip_mul_diag_mul_unip_inv (a : Kˣ) (c : K) :
     unip c * diag a * (unip c)⁻¹ = diag a * unip (((a⁻¹ : Kˣ) : K) ^ 2 * c - c) := by
   rw [unip_neg]
-  apply SL_ext <;> simp [mul_apply_SL]
+  apply SL_ext_entries <;> simp [sl_mul_apply]
   field_simp
   ring
 
@@ -218,7 +208,7 @@ theorem unip_eq_diag_mul (a : Kˣ) (ha : (a : K) ^ 2 ≠ 1) (t : K) :
   have hne : (a : K) ^ 2 - 1 ≠ 0 := fun h => ha (sub_eq_zero.mp h)
   have ha0 : (a : K) ≠ 0 := a.ne_zero
   rw [unip_neg, diag_inv]
-  apply SL_ext <;> simp [mul_apply_SL]
+  apply SL_ext_entries <;> simp [sl_mul_apply]
   field_simp
   ring
 

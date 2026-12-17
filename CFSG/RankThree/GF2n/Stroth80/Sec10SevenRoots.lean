@@ -59,7 +59,7 @@ theorem Sec10Hyp.Rt_ne_LB_of_mem_QB (h34 : Stroth34Statement) {hc : Ctx M Q Z B}
     have h := hc.LB_conj_le_Rt hr hsD'
     rwa [hR, hc.LB_conj hr] at h
   have heq : conjSubgroup r (LB M Q B) = LB M Q B :=
-    Subgroup.eq_of_le_of_card_ge hle (by rw [CFSG.RankThree.GF2n.card_conjSubgroup])
+    Subgroup.eq_of_le_of_card_ge hle (by rw [natCard_conjSubgroup])
   have hBZ : conjSubgroup r B ≤ Z := by
     intro x hx
     have hx' : x ∈ (B ⊔ Z) ⊓ (conjSubgroup r B ⊔ Z) :=

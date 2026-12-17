@@ -8,6 +8,8 @@ public import CFSG.Monster.B.TwoA.Census.PermClasses
 public import CFSG.Monster.GMS.Leech.OddLift
 import CFSG.Assembly.Defs
 import CFSG.Monster.GMS.Leech.OddPhi
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Shared.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -34,12 +36,6 @@ theorem mem_leechQ_iff_isConj_mul
     by_contra hnot
     exact hG.not_isConj (h.trans ((isConj_mul_iff I hG hq hc hcomm).2 hnot).symm)
 
-theorem co1Act_co1Act_of_mul_self {r : Co1} (h : r * r = 1) (x : Fin 24 → ZMod 2) :
-    co1Act r (co1Act r x) = x := by
-  calc co1Act r (co1Act r x) = (co1Act r * co1Act r) x := (mul_apply_eq_comp _ _ _).symm
-    _ = co1Act (r * r) x := by rw [map_mul]
-    _ = x := by rw [h, map_one, one_apply_eq_self]
-
 theorem exists_good_lift
     (I : GMSInterfaces d₀ G) (hG : GMSF1Type d₀ a z₀) (hw : IsConj z₀ w)
     (L : LeechSystem w) {c : G} (hcA : IsConj a c)
@@ -61,7 +57,7 @@ theorem exists_good_lift
     exact hpv.symm
   have hfix : L.vec q₁ ∈ co1Fix (L.φ ⟨c, hly.mem_centralizer⟩) := by
     show co1Act (L.φ ⟨c, hcC⟩) (L.vec q₁) = L.vec q₁
-    rw [hvec, hpv, map_add, co1Act_co1Act_of_mul_self hr2, add_comm]
+    rw [hvec, hpv, map_add, Leech.co1Act_co1Act_of_mul_self_eq_one hr2, add_comm]
   have hcomm : c * q₁ = q₁ * c := L.commute_of_vec_mem_co1Fix hI hly hq₁Q hfix
   have hq₁B : IsConj z₀ q₁ := isConj_of_mem_typeSet_two I hG hw L ⟨hq₁Q, hvec ▸ hv⟩
   have hq₁c : q₁ * c = p * c * p⁻¹ := by rw [hq₁]; group
@@ -138,7 +134,7 @@ theorem mem_leechQ_of_mem_leechQ_four
   have hqC : q * w = w * q := Subgroup.mem_centralizer_singleton_iff.1 (Lw.mem_centralizer hqQ)
   have hwC : w ∈ Subgroup.centralizer ({q} : Set G) :=
     Subgroup.mem_centralizer_singleton_iff.2 hqC.symm
-  have hw2 : orderOf w = 2 := (orderOf_eq_of_isConj hw).symm.trans hG.2.1
+  have hw2 : orderOf w = 2 := (EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hw).symm.trans hG.2.1
   have hcard := card_centralizer_inf_of_mem_leechQ_four I.sls I.tableV I.leech hG hw hqQ hqw hq
   rw [inf_comm] at hcard
   obtain ⟨hle, -⟩ := Lq.involution_bounds hwC
@@ -185,8 +181,8 @@ theorem mem_typeSet_two_of_isConj
     (I : GMSInterfaces d₀ G) (hG : GMSF1Type d₀ a z₀) {q : G}
     (hq : IsConj z₀ q) (L : LeechSystem q) {u : G} (hu : u ∈ leechQ q) (hB : IsConj z₀ u)
     (hne : u ≠ q) : u ∈ L.typeSet 2 := by
-  have hu2 : u * u = 1 := mul_self_eq_one_of_orderOf ((orderOf_eq_of_isConj hB).symm.trans hG.2.1)
-  have hu1 : u ≠ 1 := ne_one_of_orderOf ((orderOf_eq_of_isConj hB).symm.trans hG.2.1)
+  have hu2 : u * u = 1 := mul_self_of_orderOf_eq_two ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hB).symm.trans hG.2.1)
+  have hu1 : u ≠ 1 := fendel_ne_one ((EvenSporadicStandard.HNRecog.Section3.orderOf_eq_of_isConj_five hB).symm.trans hG.2.1)
   rcases L.mem_typeSet_zero_or_two hu hu1 hne hu2 with h | h
   · exact absurd (isConj_of_mem_typeSet_zero I hG hq L h)
       (fun hA => hG.not_isConj (hA.trans hB.symm))
@@ -220,14 +216,14 @@ theorem Embedded.conj {q x y w : G} (h : Embedded a z₀ q x y w) (g : G) :
   have e3 : g * w * g⁻¹ * (g * x * g⁻¹) * (g * y * g⁻¹) = g * (w * x * y) * g⁻¹ := by group
   refine ⟨isLineTriple_conj h.line g, (isConj_conj_iff z₀ g q).2 h.q2B,
     conj_mem_leechQ_conj h.x_mem, conj_mem_leechQ_conj h.y_mem, conj_mem_leechQ_conj h.w_mem,
-    (isConj_conj_iff z₀ g w).2 h.w2B, fun hh => h.wq ((conj_eq_conj_iff g w q).1 hh), ?_, ?_, ?_,
+    (isConj_conj_iff z₀ g w).2 h.w2B, fun hh => h.wq ((HardMathSupport.Dickson.I271.TabFi23.conj_eq_iff g w q).1 hh), ?_, ?_, ?_,
     ?_, ?_, ?_⟩
   · rw [e1]; exact (isConj_conj_iff z₀ g _).2 h.wx2B
   · rw [e2]; exact (isConj_conj_iff z₀ g _).2 h.wy2B
   · rw [e3]; exact (isConj_conj_iff z₀ g _).2 h.wxy2B
-  · rw [e1]; exact fun hh => h.wxq ((conj_eq_conj_iff g _ q).1 hh)
-  · rw [e2]; exact fun hh => h.wyq ((conj_eq_conj_iff g _ q).1 hh)
-  · rw [e3]; exact fun hh => h.wxyq ((conj_eq_conj_iff g _ q).1 hh)
+  · rw [e1]; exact fun hh => h.wxq ((HardMathSupport.Dickson.I271.TabFi23.conj_eq_iff g _ q).1 hh)
+  · rw [e2]; exact fun hh => h.wyq ((HardMathSupport.Dickson.I271.TabFi23.conj_eq_iff g _ q).1 hh)
+  · rw [e3]; exact fun hh => h.wxyq ((HardMathSupport.Dickson.I271.TabFi23.conj_eq_iff g _ q).1 hh)
 
 theorem Embedded.fourPattern
     [Finite G] (I : GMSInterfaces d₀ G) (hG : GMSF1Type d₀ a z₀)

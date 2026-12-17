@@ -21,17 +21,8 @@ open scoped commutatorElement
 
 variable {c : Ctx82E3 D}
 
-private theorem A_le_centralizer (F : A10Frame c) {B : Subgroup G} (hBA : B ≤ F.A) :
-    F.A ≤ Subgroup.centralizer (B : Set G) := by
-  have : IsMulCommutative ↥F.A := F.elemAbelian.1
-  intro a haA
-  rw [Subgroup.mem_centralizer_iff]
-  intro b hbB
-  exact congrArg Subtype.val ((IsMulCommutative.is_comm (M := ↥F.A)).comm
-    ⟨b, hBA hbB⟩ ⟨a, haA⟩)
-
 private theorem exists_mem_A_deg_three (F : A10Frame c) {x : Equiv.Perm (Fin 10)}
-    (hx : x ∈ A10Perm.atilde) (hx3 : x.support.card = 3) :
+    (hx : x ∈ A10Perm.atilde) (hx3 : x.supportFinset.card = 3) :
     ∃ (e : G) (he : e ∈ F.A), F.deg (Subgroup.zpowers e) = 3 ∧
       F.phiA ⟨e, F.A_le_M he⟩ = x := by
   have hx' : x ∈ (F.A.subgroupOf D.M).map F.phiA := by
@@ -41,7 +32,7 @@ private theorem exists_mem_A_deg_three (F : A10Frame c) {x : Equiv.Perm (Fin 10)
   refine ⟨e, heA, ?_, ?_⟩
   · have hdeg := F.deg_zpowers_eq (b := e) (F.P_le_L (F.A_le heA))
     rw [hdeg]
-    have hsupp : (F.phiA ⟨e, heM⟩).support.card = 3 := by rw [heeq, hx3]
+    have hsupp : (F.phiA ⟨e, heM⟩).supportFinset.card = 3 := by rw [heeq, hx3]
     simpa [Subtype.ext_iff] using hsupp
   · show F.phiA ⟨e, F.A_le_M heA⟩ = x
     rw [show (⟨e, F.A_le_M heA⟩ : ↥D.M) = ⟨e, heM⟩ from rfl]
@@ -77,7 +68,7 @@ private theorem le_centralizer_pCoreOf_three (F : A10Frame c) (hF : A10Facts F)
   have hAH : F.A ≤ H := A_le_centralizer F hBA
   have hAV : F.A ≤ Subgroup.normalizer (V : Set G) := F.A_le_M.trans hV.2.2.1
   have hAW : F.A ≤ Subgroup.normalizer (W₀ : Set G) :=
-    CFSG.Walter.Transitivity.le_normalizer_inf hAV (hAH.trans Subgroup.le_normalizer)
+    SteinbergBV.ConstantRank.le_normalizer_inf hAV (hAH.trans Subgroup.le_normalizer)
   have hV2 : IsPGroup 2 V := hV.2.2.2.isPGroup
   have hW₀V : W₀ ≤ V := inf_le_left
   have hW₀H : W₀ ≤ H := inf_le_right
@@ -150,7 +141,7 @@ private theorem centralizes_pCoreOf_of_deg_three (F : A10Frame c) (hF : A10Facts
   have hAH : F.A ≤ H := A_le_centralizer F hBA
   have hAV : F.A ≤ Subgroup.normalizer (V : Set G) := F.A_le_M.trans hV.2.2.1
   have hAW : F.A ≤ Subgroup.normalizer (W₀ : Set G) :=
-    CFSG.Walter.Transitivity.le_normalizer_inf hAV (hAH.trans Subgroup.le_normalizer)
+    SteinbergBV.ConstantRank.le_normalizer_inf hAV (hAH.trans Subgroup.le_normalizer)
   have hW₀H : W₀ ≤ H := inf_le_right
   have hWle : ⁅W₀, Subgroup.zpowers e⁆ ≤ W₀ := by
     rw [← Subgroup.le_normalizer_iff_commutator_le_left]
@@ -195,7 +186,7 @@ private theorem mem_centralizer_inf_of_deg_three (F : A10Frame c) (hF : A10Facts
   have hAH : F.A ≤ H := A_le_centralizer F hBA
   have hAV : F.A ≤ Subgroup.normalizer (V : Set G) := F.A_le_M.trans hV.2.2.1
   have hAW : F.A ≤ Subgroup.normalizer (W₀ : Set G) :=
-    CFSG.Walter.Transitivity.le_normalizer_inf hAV (hAH.trans Subgroup.le_normalizer)
+    SteinbergBV.ConstantRank.le_normalizer_inf hAV (hAH.trans Subgroup.le_normalizer)
   have hV2 : IsPGroup 2 V := hV.2.2.2.isPGroup
   have hW₀ea : CFSG.Open.IsElemAbelian 2 W₀ := hV.2.2.2.mono inf_le_left
   have hW₀2 : IsPGroup 2 W₀ := hW₀ea.isPGroup
@@ -214,7 +205,7 @@ private theorem mem_centralizer_inf_of_deg_three (F : A10Frame c) (hF : A10Facts
     have hEH : CFSG.GorensteinWalter.componentLayerOf H ≤ H :=
       (CFSG.GorensteinWalter.componentLayerOf_isNormalIn H).1
     have hEn : ((CFSG.GorensteinWalter.componentLayerOf H).subgroupOf H).Normal :=
-      CFSG.ClassicalInvolution.Q3.componentLayerOf_subgroupOf_normal H
+      GorensteinWalter.componentLayer_subgroupOf_normal H
     exact A10Gen.le_centralizer_of_pCoreOf_eq_bot hEH hEn (hE'.trans hV.2.2.1)
       hV2 (hWle.trans hW₀V) hWH hO'
   have hbot : ⁅W₀, Subgroup.zpowers e⁆ = ⊥ :=
@@ -227,7 +218,7 @@ private theorem mem_centralizer_inf_of_deg_three (F : A10Frame c) (hF : A10Facts
   exact (Subgroup.mem_centralizer_iff.mp hw' e (Subgroup.mem_zpowers e)).symm
 
 private theorem support_card_generators :
-    pa.support.card = 3 ∧ pb.support.card = 3 ∧ pc.support.card = 3 := by
+    pa.supportFinset.card = 3 ∧ pb.supportFinset.card = 3 ∧ pc.supportFinset.card = 3 := by
   have ha : pa = toP 1 0 0 := by simp [toP]
   have hb : pb = toP 0 1 0 := by simp [toP]
   have hc : pc = toP 0 0 1 := by simp [toP]

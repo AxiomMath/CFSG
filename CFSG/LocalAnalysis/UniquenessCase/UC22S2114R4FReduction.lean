@@ -16,6 +16,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UCFront07CardFour
 import CFSG.LocalAnalysis.UniquenessCase.UCFront07Use
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846h
 import CFSG.LocalAnalysis.UniquenessCase.UC22S2114R3FInner
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -134,7 +135,7 @@ theorem s21_14R4F_of_inner_fieldData {D : Data G} {Ch : Choice2011 G}
     (hInner : S21_14R4FInner D Ch) (hData : S21_14R4FFieldData D Ch) :
     S21_14R4F D Ch := by
   intro hH c L hL hX hpow l f hl hlr hn3 hBL hfaith hcase hall
-  obtain ⟨r, hr, hr5, hrn⟩ := CFSG.exists_prime_five_le_dvd_two_pow_sub_one hn3
+  obtain ⟨r, hr, hr5, hrn⟩ := uc22p22c_exists_prime_ge_five hn3
   have hrf : r ∣ f := hall r hr hr5 hrn
   obtain ⟨b, hb, hbr⟩ := uc22p22i_exists_elt_of_mem_piSet
     (show r ∈ piSet c.B0 by rw [c.hpi]; exact ⟨hr, hrn⟩)

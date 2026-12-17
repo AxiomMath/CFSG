@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.S6Pkg
 public import CFSG.LargeExtraspecial.S8Rad
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -110,7 +111,7 @@ theorem mem_zpowers_of_mem_Lbar_inf (H : Hyp4 S g) (C : Cons311 S g) {t : S.O}
     have hspan := Lbar_apply_sub_mem_span' haQ hv.1 hy.1
     have hPb := apply_sub_mem_clSub_of_mem_Wt (C.mul h) (cl_mem_Vt hth)
       (conj_mem_QG' S h.2 haQ) hv.2 hy.2
-    rcases mem_span_cl_iff.mp hspan with h0 | h0
+    rcases mem_span_singleton_iff.mp hspan with h0 | h0
     · exact sub_eq_zero.mp h0
     · exact absurd (h0 ▸ hPb) (cl_a_not_mem H hb)
   have h3 := Submodule.finrank_mono hle

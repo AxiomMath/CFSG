@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.McLaughlin.A7Six.Baum
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Shared.Mathlib.GroupTheory.Index_4
 
 public section
 
@@ -60,7 +62,7 @@ private theorem offIdx_card_inf_le (hX : GNSetting X T) {A : Subgroup X}
   have hcomm : ∀ x ∈ nV T L, ∀ y ∈ A ⊓ Subgroup.centralizer (nV T L : Set X),
       x * y = y * x := fun x hx y hy =>
     Subgroup.mem_centralizer_iff.1 hy.2 x hx
-  have hsup := CFSG.RankThree.PartOne.PlaneCommuting.card_sup_mul_card_inf hcomm
+  have hsup := card_sup_mul_card_inf_of_forall_commute hcomm
   have hinf : nV T L ⊓ (A ⊓ Subgroup.centralizer (nV T L : Set X)) = nV T L ⊓ A := by
     refine le_antisymm (inf_le_inf_left _ inf_le_left) fun x hx => ⟨hx.1, hx.2, ?_⟩
     refine Subgroup.mem_centralizer_iff.2 fun u hu => ?_
@@ -71,7 +73,7 @@ private theorem offIdx_card_inf_le (hX : GNSetting X T) {A : Subgroup X}
     apply Subtype.ext
     simpa using h2
   have hBe : IsElemAbelian 2 (nV T L ⊔ (A ⊓ Subgroup.centralizer (nV T L : Set X))) :=
-    isElemAbelian_sup_of_commute hNe hA'e hcomm
+    CGT.PushingUpLit.LIT.Foote.L54.isElemAbelian_sup hNe hA'e hcomm
   have hBT : nV T L ⊔ (A ⊓ Subgroup.centralizer (nV T L : Set X)) ≤ T :=
     sup_le hNT (inf_le_left.trans hA.1)
   have hle := hA.2.2 _ hBT hBe
@@ -418,7 +420,7 @@ theorem baum_fix_pair_R (hX : GNSetting X T) (hRL : R ≤ nL T L) (hJR : thompso
     calc j * (u : X) = j * (u : X) * j⁻¹ * j := by group
       _ = (u : X) * j := by rw [h3]
   have huV : (u : X) ∈ gnV T := Subgroup.commutator_le_left _ _ u.2
-  have huΩ := CFSG.AGLEmbeddingD2.Tits.E23.mem_omegaOneCenterOf_thompsonJ hVe hVT huV hc
+  have huΩ := Tits.S3AmalgamBound.mem_omegaOneCenter_of_centralizes hVe hVT huV hc
   have hgu : g * (u : X) * g⁻¹ = (u : X) := by
     have := Subgroup.mem_centralizer_iff.1 hg.2 _ huΩ
     rw [← this]; group

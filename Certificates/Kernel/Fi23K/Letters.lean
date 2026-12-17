@@ -43,6 +43,9 @@ import Mathlib.Tactic.NormNum.Prime
 import Mathlib.Tactic.NormNum.RealSqrt
 import Mathlib.Tactic.ReduceModChar
 import Mathlib.Topology.Sheaves.Presheaf
+import CFSG.Init.GetElem
+import CFSG.Mathlib.Data.Array
+import CFSG.Shared.Init.Data.Array.Lemmas_2
 
 public section
 
@@ -63,7 +66,7 @@ theorem hd_ok : ∀ r < 91, hdEq r < 150 ∧ (EL (hdEq r)).head? = some r := by
 
 theorem tb_lt (G : Nat → Nat) (r x : Nat) : tb G r x < 32768 := by
   unfold tb
-  rw [CFSG.KS.Raw.Orb.strictN_eq]
+  rw [KS.QMdlK.strictN_q]
   exact Nat.lt_of_le_of_lt Nat.and_le_right (by norm_num)
 
 theorem rng : ∀ r < 91, ∀ x < 31671, tb G r x < 31671 := by
@@ -109,10 +112,6 @@ theorem expand (f : Nat) {w : List Nat} (hw : ∀ r ∈ w, r < 91) {x : Nat} (hx
 
 theorem eqv {k : Nat} (hk : k < 150) {x : Nat} (hx : x < 31671) : wv G (EL k) x = wv G (ER k) x :=
   (eq_all k hk x hx).2
-
-theorem tr_congr {n : Nat} {t : Table} {f g : Nat → Nat} (h : CFSG.KS.TW.TR n t f)
-    (hfg : ∀ i < n, f i = g i) : CFSG.KS.TW.TR n t g :=
-  ⟨h.1, fun i hi => by rw [← hfg i hi]; exact h.2 i hi⟩
 
 theorem right_inv_of_left {n : Nat} {f g : Nat → Nat} (hf : ∀ x < n, f x < n) (_hg : ∀ x < n, g x < n)
     (hgf : ∀ x < n, g (f x) = x) : ∀ y < n, f (g y) = y := by
@@ -216,14 +215,6 @@ theorem LL_lt {l : Nat} (hl : l < 24) {x : Nat} (hx : x < 31671) : LL l x < 3167
 @[expose] def LInv (j : Nat) (L : Array Table) : Prop :=
   L.size = 2 * j ∧ ∀ l < 2 * j, CFSG.KS.TW.TR 31671 L[l]! (LL l)
 
-theorem get!_push_lt {α : Type} [Inhabited α] (xs : Array α) (x : α) {i : Nat} (h : i < xs.size) :
-    (xs.push x)[i]! = xs[i]! := by
-  rw [getElem!_pos (xs.push x) i (by rw [Array.size_push]; omega), getElem!_pos xs i h,
-    Array.getElem_push_lt h]
-
-theorem get!_push_eq {α : Type} [Inhabited α] (xs : Array α) (x : α) : (xs.push x)[xs.size]! = x := by
-  rw [getElem!_pos _ _ (by rw [Array.size_push]; omega), Array.getElem_push_eq]
-
 theorem letter_step {j : Nat} (hj : j < 12) {L : Array Table} (H : LInv j L) :
     LInv (j + 1) (let T := wordT 31671 (slpLetterT (genTables orbLit) L) (chainWords ())[j]!
       (L.push T).push (invT 31671 T)) := by
@@ -265,7 +256,7 @@ theorem letter_step {j : Nat} (hj : j < 12) {L : Array Table} (H : LInv j L) :
     rw [foldr_regZ, ← hex, ← expand 20 hER hx, ← eqv (by omega) hx, hEL]
     unfold LL
     rfl
-  have hT' := tr_congr hT hval
+  have hT' := KC.Co2Eleven.Snd.tr_congr hT hval
   have hinv : ∀ x < 31671, LL (2 * j + 1) (LL (2 * j) x) = x := by
     intro x hx
     have h := eqv (k := 97 + j) (by omega) hx

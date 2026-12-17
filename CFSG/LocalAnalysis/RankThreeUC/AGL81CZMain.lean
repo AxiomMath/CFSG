@@ -5,16 +5,14 @@ public import CFSG.LocalAnalysis.RankThreeUC.AGL81CZComp
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CZOuter
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CZRank
 public import CFSG.LocalAnalysis.RankThreeUC.AGL81CHallHigman
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.LocalAnalysis.SectionRank.SQT_2
 
 public section
 
 namespace CFSG.LocalAnalysis.RankThreeUC.AGL81C
 
 open CFSG.Open Subgroup
-
-private theorem open_pRank_eq {G : Type*} [Group G] [Finite G] (p : ℕ) (H : Subgroup G) :
-    CFSG.Open.pRank p H = CFSG.pRank p ↥H := by
-  rw [CFSG.SectionRank.pRank_eq_pRank_top_subgroup, ← CFSG.SectionRank.pRank_eq_open_pRank_top]
 
 private theorem exists_cover_of_ncard_le_two {α : Type*} [Finite α] {S : Set α}
     (hS : S.ncard ≤ 2) {a : α} (ha : a ∈ S) : ∃ b ∈ S, ∀ c ∈ S, c = a ∨ c = b := by
@@ -29,13 +27,6 @@ private theorem exists_cover_of_ncard_le_two {α : Type*} [Finite α] {S : Set �
     omega
   · push Not at h
     exact ⟨a, ha, fun c hc => Or.inl (h c hc)⟩
-
-private theorem isPGroup_zpowers_of_pow_eq_one {X : Type*} [Group X] {d : ℕ} {u : X}
-    (hdu : ∃ n : ℕ, u ^ d ^ n = 1) : IsPGroup d (zpowers u) := by
-  obtain ⟨n, hn⟩ := hdu
-  refine IsPGroup.of_card_dvd_pow (n := n) ?_
-  rw [Nat.card_zpowers]
-  exact orderOf_dvd_of_pow_eq_one hn
 
 private theorem normal_of_map_conj_eq {X : Type*} [Group X] {J : Subgroup X}
     (h : ∀ g : X, J.map (MulAut.conj g).toMonoidHom = J) : J.Normal := by
@@ -103,7 +94,7 @@ theorem DEmbConfig.false {X : Type} [Group X] [Finite X] {Y W : Subgroup X} {d :
   have hJ : ∃ J : Subgroup X, CFSG.IsComponent J ∧ J ≤ Y ∧ u ∉ centralizer (J : Set X) := by
     by_contra hcon
     push Not at hcon
-    have hT := isPGroup_zpowers_of_pow_eq_one hdu
+    have hT := zje_isPGroup_zpowers hdu
     have hpc : CFSG.Open.pRank 3 (CFSG.pCore 3 X) ≤ 2 := by
       rw [open_pRank_eq]
       exact pRank_pCore_le_two hk.omegaNotCentral hX hO hr3 hL

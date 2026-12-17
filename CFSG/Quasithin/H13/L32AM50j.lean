@@ -4,6 +4,7 @@ public import CFSG.Quasithin.H13.L32AM50h
 public import CFSG.Quasithin.H13.L32AM50i
 public import CFSG.Quasithin.H13.L32AM50e
 public import CFSG.Quasithin.H13.L32AM50g
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -80,7 +81,7 @@ theorem mod50FourCase_of (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.S
     have htW := C.hHW (hTH ht)
     rw [Subgroup.mem_normalizer_iff_map_conj_eq] at htV htW ⊢
     rw [Subgroup.map_sup, htV, htW]
-  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_quasithinIsSylowTwo C.S.hyp.fsu.sylow hTH
+  have hTsyl : IsSylowTwoOf T H := isSylowTwoOf_of_isSylowTwo C.S.hyp.fsu.sylow hTH
   have hS2 : IsPGroup 2 (T.subgroupOf H) :=
     hTsyl.2.1.comap_of_injective H.subtype H.subtype_injective
   have hDR : Alt7.taSub ≤ π.range := by
@@ -94,7 +95,7 @@ theorem mod50FourCase_of (h1222 : Stmt12_2_2) (h1332 : Stmt13_3_2) (h1334 : A6.S
     have h1 := (Alt7.taSub.subgroupOf π.range).card_mul_index
     have h2 : Nat.card (Alt7.taSub.subgroupOf π.range) = 8 := by
       rw [Nat.card_congr (Subgroup.subgroupOfEquivOfLe hDR).toEquiv, Alt7.card_taSub]
-    have h3 : Nat.card π.range = 2520 := by rw [hrange, Alt7.card_alt7]
+    have h3 : Nat.card π.range = 2520 := by rw [hrange, card_alt7]
     rw [h2, h3] at h1
     rintro ⟨m, hm⟩
     omega

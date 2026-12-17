@@ -53,7 +53,7 @@ public theorem secondCase_a7_fitting_isPGroup_three
   have hK0leM : K0 ≤ w.M := hK0leY.trans inf_le_right
   have hFleFU : F ≤ c.FU := hFleY.trans inf_le_left
   have hK0normF : K0 ≤ Subgroup.normalizer (F : Set G) :=
-    hK0leM.trans (le_normalizer_of_isNormalIn hFnormalM)
+    hK0leM.trans (le_normalizer_of_isNormalIn_local hFnormalM)
   have hK0Fdisj : Disjoint K0 F := by
     rw [disjoint_iff]
     apply le_bot_iff.mp
@@ -116,10 +116,10 @@ public theorem secondCase_a7_fitting_isPGroup_three
   obtain ⟨R, hFleR⟩ := hFsubp.exists_le_sylow
   have hQnormal : (Q : Subgroup c.FU).Normal :=
     Group.IsNilpotent.sylow_normal
-      (fittingSubgroupOf_isNilpotent c.U) q Q
+      (fittingSubgroupOf_isNilpotent_local c.U) q Q
   have hRnormal : (R : Subgroup c.FU).Normal :=
     Group.IsNilpotent.sylow_normal
-      (fittingSubgroupOf_isNilpotent c.U) 3 R
+      (fittingSubgroupOf_isNilpotent_local c.U) 3 R
   let : (Q : Subgroup c.FU).Normal := hQnormal
   let : (R : Subgroup c.FU).Normal := hRnormal
   have hQRdisj : Disjoint (Q : Subgroup c.FU) (R : Subgroup c.FU) :=

@@ -4,6 +4,7 @@ public import Certificates.Data.Kernel.Spor.HexAt
 public import CFSG.Certificates.Kernel.Spor.RowSound
 import CFSG.Certificates.Kernel.Misc.HexDropSound
 import all CFSG.Certificates.Kernel.Misc.HexFlatSound
+import CFSG.Init.GetElem
 
 public section
 
@@ -69,7 +70,7 @@ private theorem hexAtK_ascii {cs : List Char} {off d n w N : Nat} {F : Nat → N
   · have hk' : k - off < d * n * N := by omega
     obtain ⟨hlen, hlt⟩ := hasc (k - off) hk'
     rw [List.length_drop] at hlen
-    rw [CFSG.KC.Misc.HexFlat.getElem!_drop, Nat.add_sub_cancel' hko] at hlt
+    rw [getElem!_drop, Nat.add_sub_cancel' hko] at hlt
     exact ⟨by omega, hlt⟩
 
 theorem hexAtK_sound {cs : List Char} {off d n w N : Nat} {F : Nat → Nat}
@@ -103,7 +104,7 @@ theorem hexAtK_sound {cs : List Char} {off d n w N : Nat} {F : Nat → Nat}
   intro s hs
   have hs' : d * (n * j + i) + s < d * n * N := by omega
   have := hdig (d * (n * j + i) + s) hs'
-  rw [CFSG.KC.Misc.HexFlat.getElem!_drop] at this
+  rw [getElem!_drop] at this
   simpa only [Nat.add_assoc] using this
 
 theorem hexTable_rowsAt {cs : List Char} {d w R e b : Nat} {G : Nat → Nat}

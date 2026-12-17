@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.Zassenhaus.PartA.S7Swap
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
 
 public section
 
@@ -16,12 +19,12 @@ theorem swap_normal_eq {X : Type} [Group X] [Finite X] {tt : X} (htt : orderOf t
     (N : Subgroup X) [N.Normal] (hNdef : N = normalClosureOf (centralizerDerived tt))
     (hB0 : centralizer (N : Set X) = ⊥) (φ : ↥N ≃* A6 × A6)
     (M : Subgroup X) [M.Normal] (hMN : M ≤ N) (hM : ∀ g ∈ N, ⁅tt, g⁆ ∈ M) : M = N := by
-  have := isSimple_alt6
+  have := isSimpleGroup_alt6
   have hK' : ((M.subgroupOf N).map φ.toMonoidHom).Normal :=
     Subgroup.Normal.map inferInstance φ.toMonoidHom φ.surjective
   have hmemK : ∀ (m : X) (hm : m ∈ M), φ ⟨m, hMN hm⟩ ∈ (M.subgroupOf N).map φ.toMonoidHom :=
     fun m hm => ⟨⟨m, hMN hm⟩, hm, rfl⟩
-  rcases normal_prod_cases alt6_nonabelian ((M.subgroupOf N).map φ.toMonoidHom) with
+  rcases normal_prod_cases LocalAnalysis.GLTheoremB.Prop95Iv.alt_six_nonabelian ((M.subgroupOf N).map φ.toMonoidHom) with
     h | h | h | h
   ·
     exfalso

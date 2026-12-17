@@ -5,6 +5,8 @@ public import CFSG.Yardstones.Md0ec50421ce4.Definitions
 import CFSG.LocalAnalysis.GLTheoremA.CatA.LieOrderGrid
 import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416QSporThreeSmall
 import CFSG.LocalAnalysis.GLTheoremA.CatA.I1416SporOrderDvd443520
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.GroupAction.Iwasawa
 
 public section
 
@@ -33,15 +35,6 @@ theorem K150Facts.exists_noncomm {J : Type} [Group J] (hF : K150Facts J) :
   have := hF.card_gt
   omega
 
-theorem k150_center_eq_bot_of_not_prime {Q : Type} [Group Q] [IsSimpleGroup Q]
-    (hp : ¬ (Nat.card Q).Prime) : Subgroup.center Q = ⊥ := by
-  rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal (Subgroup.center Q) with h | h
-  · exact h
-  · exfalso
-    have : IsMulCommutative Q :=
-      ⟨⟨fun a b => (Subgroup.mem_center_iff.mp (h ▸ Subgroup.mem_top b : b ∈ _) a)⟩⟩
-    exact hp (Group.is_simple_iff_prime_card.mp inferInstance)
-
 set_option maxRecDepth 100000 in
 theorem k150_lieOrderFormula_ne_2520 {d : TauCeti.LieTypeIndex} (hd : d.Valid) :
     CFSG.HardMathSupport.Solomon.Coordinator.I1420.lieOrderFormula d ≠ 2520 :=
@@ -62,12 +55,8 @@ theorem k150_not_isChevSimple_of_card (hb : LieOrderBridge) {T : Type} [Group T]
   exact CFSG.LocalAnalysis.GLTheoremA.I1416QRows.not_isChevSimple_of_not_lieOrder hb hc hN
     h60 h360 h8 q
 
-theorem k150_card_alternating_seven : Nat.card (alternatingGroup (Fin 7)) = 2520 := by
-  rw [nat_card_alternatingGroup, Nat.card_eq_fintype_card, Fintype.card_fin]
-  rfl
-
 theorem k150Facts_a7 (hb : LieOrderBridge) : K150Facts (alternatingGroup (Fin 7)) := by
-  have hc := k150_card_alternating_seven
+  have hc := card_alt7
   refine ⟨alternatingGroup.isSimpleGroup (by simp), alternatingGroup.center_eq_bot (by simp),
     by rw [hc]; norm_num, by rw [hc]; norm_num, fun q => ?_⟩
   exact k150_not_isChevSimple_of_card hb (by norm_num) hc
@@ -78,7 +67,7 @@ theorem k150Facts_m22 (hb : LieOrderBridge) :
   have hc := CFSG.Sporadic.Mathieu.card_M22
   have hsimple : IsSimpleGroup CFSG.Blueprint.NativeSporadic.M22 :=
     CFSG.Sporadic.Mathieu.fam_m22_simplicity.2.2
-  refine ⟨hsimple, k150_center_eq_bot_of_not_prime (by rw [hc]; norm_num),
+  refine ⟨hsimple, center_eq_bot_of_isSimpleGroup_of_not_prime (by rw [hc]; norm_num),
     by rw [hc]; norm_num, by rw [hc]; norm_num, fun q => ?_⟩
   exact k150_not_isChevSimple_of_card hb (by norm_num) hc
     (fun d hd => CFSG.LocalAnalysis.GLTheoremA.I1416Rows.OrderDvd443520.lieOrderFormula_ne_443520

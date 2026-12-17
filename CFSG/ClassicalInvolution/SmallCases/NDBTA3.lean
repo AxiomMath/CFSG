@@ -12,6 +12,8 @@ public import CFSG.ClassicalInvolution.Asc77.AscT7K11
 public import CFSG.ClassicalInvolution.Asc77.AscT7L1
 public import CFSG.ClassicalInvolution.Asc77.AscThmABasic
 public import CFSG.ClassicalInvolution.ModelFacts.Orth15OuterSp4Model
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -23,12 +25,6 @@ open CFSG CFSG.Open CFSG.ClassicalInvolution CFSG.ClassicalInvolution.Generic
 open scoped commutatorElement
 
 variable {p f : ℕ} [Fact p.Prime] {G : Type} [Group G] [Finite G] {Ω : Set (Subgroup G)}
-
-omit [Finite G] in
-theorem mul_comm_of_isCyclic {C : Subgroup G} (hC : IsCyclic ↥C) {a b : G} (ha : a ∈ C)
-    (hb : b ∈ C) : a * b = b * a := by
-  have := hC
-  exact congrArg Subtype.val (IsCyclic.commGroup.mul_comm (⟨a, ha⟩ : C) ⟨b, hb⟩)
 
 omit [Finite G] in
 theorem comm_of_conj_comm {x y e : G} (hx : x * e = e * x)
@@ -44,13 +40,6 @@ theorem comm_of_conj_comm {x y e : G} (hx : x * e = e * x)
     _ = (x⁻¹ * e) * (x * y * x⁻¹) * x := by group
     _ = (e * x⁻¹) * (x * y * x⁻¹) * x := by rw [hx']
     _ = e * y := by group
-
-omit [Finite G] in
-theorem mem_normalizer_inf_centralizer {J : Subgroup G} {l x : G}
-    (hxJ : x ∈ Subgroup.normalizer (J : Set G)) (hxl : x * l = l * x) :
-    x ∈ Subgroup.normalizer ((J ⊓ Subgroup.centralizer ({l} : Set G) : Subgroup G) : Set G) :=
-  Subgroup.inf_normalizer_le_normalizer_inf ⟨hxJ, Subgroup.le_normalizer
-    (Subgroup.mem_centralizer_singleton_iff.mpr hxl)⟩
 
 theorem mem_trivialOnQuot_of_centralizes_sylow (hp : p ≠ 2) (hq : 5 ≤ p ^ f)
     (hΩ : HypOmegaMod p f Ω) {L R : Subgroup G} (hL : L ∈ Ω) (hR : IsSylow2In R L) {x : G}
@@ -100,7 +89,7 @@ theorem torus_pin (hp : p ≠ 2) (hq : 5 ≤ p ^ f) (hΩ : HypOmegaMod p f Ω) {
   obtain ⟨-, RJ, hRJ, -, hU4J, -, -, hdichJ⟩ := hPair.bootstrap hp hq hΩ hWL hW2 hlW hWc hW4
   have he₁NJ : Subgroup.zpowers e₁ ≤
       Subgroup.normalizer ((J ⊓ Subgroup.centralizer ({l} : Set G) : Subgroup G) : Set G) :=
-    Subgroup.zpowers_le.mpr (mem_normalizer_inf_centralizer he₁J.1 he₁l)
+    Subgroup.zpowers_le.mpr (fiveCyc_mem_normalizer_inf he₁J.1 he₁l)
   obtain ⟨V₀, hV₀, hV₀inv⟩ :=
     AscL62.exists_sylow_normalized (ExactLayer.isPGroup_zpowers_of_sq_eq_one he₁2) he₁NJ
   have hV₀J : V₀ ≤ J := hV₀.1.trans inf_le_left

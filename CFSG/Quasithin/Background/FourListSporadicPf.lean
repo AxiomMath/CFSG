@@ -7,6 +7,7 @@ public import CFSG.GH74.Orders.LieType
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_19IdentLieG2
 public import CFSG.LocalAnalysis.EvenSmallLie.CatalogOrdersSporadic
 public import CFSG.RankThree.OddKernel.SporadicKernelTh
+import CFSG.Adapters.StatedClassicalUnitaryOrders
 
 public section
 
@@ -88,7 +89,7 @@ theorem card_mem_fourOrd {X : Type} [Group X] (h : FourList X) :
   · exact .inr (.inr (.inl ((alt 6 (by norm_num) h).trans (by decide))))
   · exact .inr (.inl ⟨n, by omega, .inr (.inr (.inr (.inr (.inr
       (CFSG.Timmesfeld.card_chevalleyExceptionalModel_two h)))))⟩)
-  · exact .inr (.inr (.inr (.inr (.inl (CFSG.QuasithinUnique.Id2519.card_psu_three_three h)))))
+  · exact .inr (.inr (.inr (.inr (.inl (StatedAPI.card_of_statedClassicalModel_psu_three_three h)))))
   · exact .inr (.inr (.inr (.inr (.inr (.inl
       ((CFSG.Timmesfeld.card_statedClassicalModel_two h).1 rfl))))))
   · exact .inr (.inr (.inr (.inr (.inr (.inr
@@ -125,7 +126,7 @@ theorem not_fourOrd_card_carrier
   case He => exact gen _ CFSG.Sporadic.He.fam_he_order.1 (by decide) (by decide +kernel)
   case Ru => exact gen _ CFSG.Sporadic.Ru.card_Ru (by decide) (by decide +kernel)
   case Suz => exact gen _ CFSG.Sporadic.Suz.card_Suz (by decide) (by decide +kernel)
-  case ONan => exact gen _ CFSG.Sporadic.ON.card_ON (by decide) (by decide +kernel)
+  case ONan => exact gen _ CFSG.Sporadic.ON.card_ON_eq (by decide) (by decide +kernel)
   case Co1 => exact gen _ CFSG.Sporadic.Co1.card_Co1 (by decide) (by decide +kernel)
   case Co2 => exact gen _ CFSG.Sporadic.Co2.card_Co2 (by decide) (by decide +kernel)
   case Co3 => exact gen _ CFSG.Sporadic.Co3.card_Co3 (by decide) (by decide +kernel)
@@ -134,8 +135,8 @@ theorem not_fourOrd_card_carrier
   case Fi24Prime =>
     exact gen _ CFSG.Sporadic.Fi24.card_Fi24prime (by decide) (by decide +kernel)
   case HN => exact gen _ CFSG.Sporadic.HN.card_HN (by decide) (by decide +kernel)
-  case Ly => exact gen _ CFSG.Sporadic.Ly.card_Ly (by decide) (by decide +kernel)
-  case Th => exact gen _ CFSG.RankThree.OddKernel.card_Th_eq (by decide) (by decide +kernel)
+  case Ly => exact gen _ CFSG.Sporadic.Ly.card_Ly' (by decide) (by decide +kernel)
+  case Th => exact gen _ CFSG.Sporadic.Th.card_nativeTh_kernel (by decide) (by decide +kernel)
   case B => exact gen _ CFSG.Monster.Existence.card_nativeB (by decide) (by decide +kernel)
   case M => exact gen _ hM (by decide) (by decide +kernel)
 

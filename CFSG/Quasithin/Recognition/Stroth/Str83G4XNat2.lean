@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4XNat
 public import CFSG.Quasithin.Recognition.Stroth.Str83G4Shape4
 public import CFSG.RankThree.GF2n.Tim81.Sec2.SzNatStar
+import CFSG.Shared.Open.LocalVocabulary
 
 public section
 

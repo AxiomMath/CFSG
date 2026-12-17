@@ -4,6 +4,9 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC2BCent
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.Lemma65
 public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TC2Cent
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -66,7 +69,7 @@ theorem cent_cent_z (hzt : ∃ y : G, y * z * y⁻¹ = z * t) (hW : WFacts L t E
     exists_mul_of_mem_sup_of_le_centralizer (zpowers_le.2 h.cfg.z_cent) hsq
   have hzC : z ∈ centralizer (E : Set G) := h.zpowers_le_cent_E (mem_zpowers z)
   have hcC : c ∈ centralizer (E : Set G) := by
-    rcases mem_zpowers_sq_eq_one h.cfg.z_sq hc with rfl | rfl
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.cfg.z_sq hc with rfl | rfl
     · exact one_mem _
     · exact hzC
   have hlC : l ∈ centralizer (E : Set G) := by
@@ -76,7 +79,7 @@ theorem cent_cent_z (hzt : ∃ y : G, y * z * y⁻¹ = z * t) (hW : WFacts L t E
   have hl' : l = 1 ∨ l = t :=
     hW.cent l hl (fun e he => (mem_centralizer_iff.1 hlC e he).symm)
   have hlz : l * c = c * l := by
-    rcases mem_zpowers_sq_eq_one h.cfg.z_sq hc with rfl | rfl <;> rcases hl' with rfl | rfl
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.cfg.z_sq hc with rfl | rfl <;> rcases hl' with rfl | rfl
     · simp
     · simp
     · simp
@@ -86,7 +89,7 @@ theorem cent_cent_z (hzt : ∃ y : G, y * z * y⁻¹ = z * t) (hW : WFacts L t E
     · simp
     · exact h.cfg.t_sq
   have hc2 : c * c = 1 := by
-    rcases mem_zpowers_sq_eq_one h.cfg.z_sq hc with rfl | rfl
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.cfg.z_sq hc with rfl | rfl
     · simp
     · exact h.cfg.z_sq
   have hv4 : v ^ 4 = 1 := by
@@ -110,8 +113,8 @@ theorem cent_cent_z (hzt : ∃ y : G, y * z * y⁻¹ = z * t) (hW : WFacts L t E
     obtain ⟨k, rfl⟩ := mem_zpowers_iff.1 hx
     exact ((show Commute z t from h.cfg.t_comm_z.symm).zpow_left k).eq
   obtain ⟨a, ha, b, hb, hab⟩ := exists_mul_of_mem_sup_of_le_centralizer hzt_cent hle
-  rcases mem_zpowers_sq_eq_one h.cfg.z_sq ha with rfl | rfl <;>
-    rcases mem_zpowers_sq_eq_one h.cfg.t_sq hb with rfl | rfl
+  rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.cfg.z_sq ha with rfl | rfl <;>
+    rcases RankThree.GF2n.Smith81.LinCount.mem_zpowers_cases h.cfg.t_sq hb with rfl | rfl
   · exact Or.inl (by simpa using hab)
   · exact Or.inr (Or.inr (Or.inl (by simpa using hab)))
   · exact Or.inr (Or.inl (by simpa using hab))

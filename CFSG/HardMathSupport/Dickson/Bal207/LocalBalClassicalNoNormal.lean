@@ -12,6 +12,7 @@ public import CFSG.Quasithin.Vol2.Ch10SecKGA318
 public import CFSG.RankThree.PartOne.KC.SymplecticIsotypicSpecial
 public import CFSG.RankThree.PartTwo.KFacts.KS21Mult
 public import CFSG.RankThree.PartTwo.Sec4.Census.Item44TwoCoverModels
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -25,17 +26,6 @@ section Symplectic
 open CFSG.LocalAnalysis.ComponentInitial
 
 variable {K : Type} [Field K] [Finite K]
-
-theorem charP_two_of_card_eight (hK : Nat.card K = 8) : CharP K 2 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  exact charP_of_card_eq_prime_pow (f := 3) (by rw [← Nat.card_eq_fintype_card, hK]; norm_num)
-
-omit [Finite K] in
-theorem center_statedSp_eq_bot_of_charP_two [CharP K 2] (n : ℕ) :
-    Subgroup.center (StatedSp n K) = ⊥ := by
-  rw [CFSG.LieType.Universal.Symplectic.center_eq,
-    CFSG.Open.StatedAPI.statedScalars_subgroupOf_statedSp_eq_bot]
 
 theorem three_dvd_card_statedSp_eight (hK : Nat.card K = 8) {s : ℕ} (hs : 1 ≤ s) :
     3 ∣ Nat.card (StatedSp s K) := by
@@ -64,7 +54,7 @@ theorem noNormalPPrime_three_statedSp_eight (hK : Nat.card K = 8) (s : ℕ) :
         rw [htop, Subgroup.card_top]
         exact three_dvd_card_statedSp_eight hK hs
       exact absurd (Nat.Coprime.eq_one_of_dvd hNc h3) (by norm_num)
-    · rw [center_statedSp_eq_bot_of_charP_two s] at hcen
+    · rw [LocalAnalysis.RankThreeTheoremC.KFactProofs.Stroth.AlmostSimple.center_statedSp_eq_bot s] at hcen
       exact le_bot_iff.1 hcen
 
 theorem noNormalPPrime_three_sesqUnitaryGroup_alt_eight (hK : Nat.card K = 8) {W : Type*}
@@ -200,7 +190,7 @@ theorem noNormalPPrime_three_sesqUnitaryGroup_eight :
   refine W2.noNormalPPrime_top_of_ker (CFSG.LinearGroups.unitaryDet Hf) ⟨2, ?_⟩ ?_
   · rw [hcard, hf]
     norm_num
-  · rw [hker, ← W2.noNormalPPrime_map_iff (sesqUnitaryGroup Hf).subtype
+  · rw [hker, ← AQ2.noNormalPPrime_map_iff (sesqUnitaryGroup Hf).subtype
       (sesqUnitaryGroup Hf).subtype_injective, Subgroup.subgroupOf_map_subtype,
       inf_eq_left.2 (sesqSpecialUnitaryGroup_le Hf)]
     exact noNormalPPrime_three_sesqSpecialUnitaryGroup_eight hE hf hHf hHfl

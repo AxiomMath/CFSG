@@ -105,9 +105,9 @@ variable {τ : Tag} {L : Type} [Field L]
 @[expose] def charTrivialOn (T : Set (Fin τ.rank → ℤ)) : Subgroup (Fin τ.rank → Lˣ) where
   carrier := {a | ∀ u ∈ T, rootChar a u = 1}
   mul_mem' {a b} ha hb := fun u hu => by
-    rw [CTTorus.rootChar_mul, ha u hu, hb u hu, mul_one]
+    rw [ClassicalInvolution.ModelFacts.Levi.rootChar_mul, ha u hu, hb u hu, mul_one]
   one_mem' := fun u _ => CTTorus.rootChar_one u
-  inv_mem' {a} ha := fun u hu => by rw [rootChar_inv_apply, ha u hu, inv_one]
+  inv_mem' {a} ha := fun u hu => by rw [HardMathSupport.C14Torus.rootChar_inv_left, ha u hu, inv_one]
 
 theorem mem_charTrivialOn {T : Set (Fin τ.rank → ℤ)} {a : Fin τ.rank → Lˣ} :
     a ∈ charTrivialOn (L := L) T ↔ ∀ u ∈ T, rootChar a u = 1 :=
@@ -163,7 +163,7 @@ theorem isCyclic_and_card_fixedBlockTuples {τ : Tag} {L : Type} [Field L] [IsAl
   let ev : Zb →* Lˣ :=
     { toFun := fun a => rootChar (a : Fin τ.rank → Lˣ) β
       map_one' := CTTorus.rootChar_one β
-      map_mul' := fun a b => CTTorus.rootChar_mul (a : Fin τ.rank → Lˣ) (b : Fin τ.rank → Lˣ) β }
+      map_mul' := fun a b => ClassicalInvolution.ModelFacts.Levi.rootChar_mul (a : Fin τ.rank → Lˣ) (b : Fin τ.rank → Lˣ) β }
   have hev : ∀ a : Zb, ev a = rootChar (a : Fin τ.rank → Lˣ) β := fun a => rfl
   have hinj : Function.Injective ev := by
     rw [injective_iff_map_eq_one]
@@ -250,7 +250,7 @@ theorem exists_eigencolumn_of_mem_fixedCharTuples {τ : Tag} {L : Type} [Field L
     have hcq : rootChar a (M *ᵥ Pi.single j 1) = rootChar a ((q : ℤ) • (Pi.single j 1 :
         Fin τ.rank → ℤ)) := by
       rw [mem_fixedCharTuples_iff.1 ha (Pi.single j 1), CTTorus.map_units_eq_pow hFr,
-        rootChar_zsmul, zpow_natCast]
+        HardMathSupport.Solomon.Coordinator.ChevQ.E6ThreeInner.fd_rootChar_zsmul, zpow_natCast]
     have h1 := (hker _ _).1 hcq
     rw [charVal_smul, charVal_single] at h1
     have h3 : ∀ i, (M *ᵥ (Pi.single j 1 : Fin τ.rank → ℤ)) i = M i j := fun i => by

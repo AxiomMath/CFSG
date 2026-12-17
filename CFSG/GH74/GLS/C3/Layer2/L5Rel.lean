@@ -3,6 +3,7 @@ module
 public import CFSG.GH74.GLS.C3.Layer2.L5Pat
 public import CFSG.GH74.GLS.C3.Layer2.L5Model
 public import CFSG.GH74.GLS.C3.Layer2.Terminal
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -10,33 +11,6 @@ namespace CFSG.GH74.GLS.C3.Layer2.L5
 
 open Equiv Perm Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS CFSG.GH74.GLS.C3.Prop121
   CFSG.GH74.GLS.C3.Layer2 CFSG.GH74.GLS.C3.Layer2.Model
-
-theorem exists_aut_of_rel' (Rel : Amb 5 → Amb 5 → Prop)
-    (hdom : ∀ p r, Rel p r → p ∈ T5 ∧ r ∈ T5)
-    (R1 : ∀ p ∈ T5, ∃ r, Rel p r)
-    (R2 : ∀ p r r', Rel p r → Rel p r' → r = r')
-    (R3 : ∀ p q r r', Rel p r → Rel q r' → Rel (p * q) (r * r'))
-    (R4 : ∀ p q r, Rel p r → Rel q r → p = q)
-    (R5 : ∀ r ∈ T5, ∃ p, Rel p r) :
-    ∃ b : Amb 5 → Amb 5, IsAutOn b ∧ ∀ p ∈ T5, Rel p (b p) := by
-  have hex : ∀ p : Amb 5, ∃ r : Amb 5, p ∈ T5 → Rel p r := by
-    intro p
-    by_cases hp : p ∈ T5
-    · obtain ⟨r, hr⟩ := R1 p hp
-      exact ⟨r, fun _ => hr⟩
-    · exact ⟨1, fun h => absurd h hp⟩
-  choose b hb using hex
-  refine ⟨b, ⟨?_, ?_, ?_, ?_⟩, hb⟩
-  · intro p hp
-    exact (hdom _ _ (hb p hp)).2
-  · intro p hp q hq
-    exact R2 _ _ _ (hb _ (mul_mem hp hq)) (R3 _ _ _ _ (hb p hp) (hb q hq))
-  · intro p hp q hq h
-    exact R4 _ _ (b p) (hb p hp) (h ▸ hb q hq)
-  · intro r hr
-    obtain ⟨p, hp⟩ := R5 r hr
-    have hpT : p ∈ T5 := (hdom _ _ hp).1
-    exact ⟨p, hpT, R2 _ _ _ (hb p hpT) hp⟩
 
 variable {G : Type} [Group G] [Finite G] {x : G} {K T Q S : Subgroup G} {a : G}
 
@@ -84,11 +58,11 @@ theorem hQX_five
   have hnx : numMoved (ψ xS) = 4 := by
     show numMoved (ψ ⟨x, hxS⟩) = 4
     rw [hψ.x_eq]
-    exact nmE_f1
+    exact CertificateChecks.Batch5091.nmE_f1_18
   have hnv : numMoved (ψ vS) = 8 := by
     show numMoved (ψ ⟨x * (a * x * a⁻¹), hvS⟩) = 8
     rw [hψ.v_eq]
-    exact numMoved_yS
+    exact CertificateChecks.Batch5072.numMoved_yS_19
   rcases hψ.nm_four_or_eight hq2 with h4 | h8
   · exact ((hψ.conj qS xS hq2 hx2).2 (h4.trans hnx.symm)).symm
   · exfalso
@@ -97,7 +71,7 @@ theorem hQX_five
       obtain ⟨y, hyT, -, -, q', hq', hyq⟩ := h.fiveCase rfl
       exact ⟨y, hyT, q', hq', hyq⟩
     have hle := h.factorization_centralizer_le (by norm_num) hG4 hnt q hqQ hq1
-    obtain ⟨e⟩ := nonempty_centralizer_equiv_of_isConj hqv
+    obtain ⟨e⟩ := nonempty_centralizer_mulEquiv_of_isConj hqv
     have hcard := Nat.card_congr e.toEquiv
     have hSle : T ⊔ zpowers a ≤ S := sup_le hTS (zpowers_le.2 h.a_mem.1)
     have hp : IsPGroup 2 ↥(T ⊔ zpowers a) := IsPGroup.to_le h.sylowS.isPGroup hSle
@@ -211,7 +185,7 @@ theorem exists_adm
     set c : ↥(centralizer ({x} : Set G)) := ⟨(s : G), hTC hsT⟩ with hc
     have hcT : (c : G) ∈ T := hsT
     exact ⟨((ι c : Fgrp 5) : Amb 5), (hRel _ _).2 ⟨(hιT c).1 hcT, hr, s, c, rfl, rfl, hs⟩⟩
-  obtain ⟨b, hb, hbR⟩ := exists_aut_of_rel' Rel hdom R1 R2 R3 R4 R5
+  obtain ⟨b, hb, hbR⟩ := Prop121.exists_aut_of_rel Rel hdom R1 R2 R3 R4 R5
   have hf1 : f1 ∈ T5 := f1_mem_T5
   have H1 : b f1 = f1 :=
     R2 _ _ _ (hbR f1 hf1) ((hRel _ _).2 ⟨hf1, hf1, ⟨x, hxS⟩, xC x, rfl, hι1, hψx⟩)
@@ -278,11 +252,11 @@ theorem exists_adm
       rw [hs', hψx] at hs
       show numMoved (emb 5 (b q)) = 4
       rw [← hs]
-      exact nmE_f1
+      exact CertificateChecks.Batch5091.nmE_f1_18
     · have hconj := hQX (s : G) hsQ hs1 hsx
       have := hψconj ⟨x, hxS⟩ s hx_order hs_order hconj
       rw [hψx, hs] at this
-      exact this.symm.trans nmE_f1
+      exact this.symm.trans CertificateChecks.Batch5091.nmE_f1_18
   refine ⟨b, ⟨hb, H1, H2, H3⟩, ?_⟩
   intro s c hsc hcT
   have hp : ((ι c : Fgrp 5) : Amb 5) ∈ T5 := (hιT c).1 hcT

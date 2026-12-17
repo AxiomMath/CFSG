@@ -4,6 +4,7 @@ public import CFSG.Quasithin.Background.A1bLemma126
 public import CFSG.Quasithin.Vol2.Ch5Sec1BorelTorus
 public import CFSG.Quasithin.Vol2.Ch5Sec1Hall
 public import CFSG.Quasithin.Vol2.Ch6Sec1GreenBook
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -226,7 +227,7 @@ theorem lemma_6_1_24_three (h432 : Stmt4_3_2) (h6111 : Stmt6_1_11) (h6119 : Stmt
       have hr2 := (hRel r (Subgroup.mem_subgroupOf.mp hr) r (Subgroup.mem_subgroupOf.mp hr)).2
       rw [← map_pow]
       exact (hπ1 _).mpr (hCUV hr2)
-  have hRb2 : IsPGroup 2 Rb := CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian hRbel
+  have hRb2 : IsPGroup 2 Rb := G92.isPGroup_two_of_elem hRbel
   have hRbD : ⁅Rb, Db⁆ = Rb := by
     apply le_antisymm
     · rw [Subgroup.commutator_le]
@@ -278,7 +279,7 @@ theorem lemma_6_1_24_three (h432 : Stmt4_3_2) (h6111 : Stmt6_1_11) (h6119 : Stmt
     intro hb
     have hle : Z ≤ pCoreOf 2 H := CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
       Subgroup.le_normalizer le_rfl
-      ((CFSG.Quasithin.B2F.isPGroup_of_isElemAbelian h.toHyp611.isElemAbelian).to_le hZV)
+      ((G92.isPGroup_two_of_elem h.toHyp611.isElemAbelian).to_le hZV)
     rw [hb, le_bot_iff] at hle
     exact h.toHyp611Nat.ZS_ne_bot hle
   have hSQ := isSQTKSub_of_inH h.qtke h.simple h.nonabelian
@@ -290,7 +291,7 @@ theorem lemma_6_1_24_three (h432 : Stmt4_3_2) (h6111 : Stmt6_1_11) (h6119 : Stmt
     calc CFSG.Open.pRank p X ≤ CFSG.Open.pRank p (⊤ : Subgroup (↥H ⧸ C')) :=
           CFSG.SectionRank.pRank_mono hp.one_lt le_top
       _ = CFSG.Open.pRank p (⊤ : Subgroup ↥H) :=
-          CFSG.SectionRank.pRank_quotient_two_group C' hC'2 hp hp2
+          Ch4.CentK.pRank_quotient_two_top C' hC'2 hp hp2
       _ ≤ 2 := hSQ.2 p hp hp2
   set H₁ := Ib ⊔ Db with hH₁
   have hH₁I : H₁ ≤ Subgroup.normalizer (Ib : Set (↥H ⧸ C')) := le_top.trans hIbn
@@ -324,7 +325,7 @@ theorem lemma_6_1_24_three (h432 : Stmt4_3_2) (h6111 : Stmt6_1_11) (h6119 : Stmt
       exact I.mul_mem (Subgroup.mem_subgroupOf.mp hi) hiyC
     have hIP : I ≤ Subgroup.normalizer (P : Set G) := by
       intro i hi
-      refine mem_normalizer_of_forall_conj_mem_of_le fun x hx => ?_
+      refine od_mem_normalizer_of_conj_subset fun x hx => ?_
       have hxH : x ∈ H := Subgroup.map_subtype_le _ hx
       have hiH : i ∈ H := hIH hi
       have hx' := (hPmem ⟨x, hxH⟩).mp hx

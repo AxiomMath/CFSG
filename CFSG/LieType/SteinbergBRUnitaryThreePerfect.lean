@@ -2,6 +2,7 @@ module
 
 public import CFSG.LieType.SteinbergBRUnitaryThreeCore
 public import CFSG.LieType.SteinbergBRTriangularSolvable
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -11,24 +12,6 @@ open Matrix Module CFSG.ClassicalGroups.UnitaryFlag CFSG.LocalAnalysis.Component
   CFSG.LinearGroups CFSG.LieType.CentralExt CFSG.LocalAnalysis.ComponentInitial.LinearFlag
 
 variable {p f : ℕ} {K : Type} [Field K] (h : UnitaryFieldData p f K)
-
-theorem eq_bot_of_perfect_of_isSolvable {G : Type*} [Group G] {B : Subgroup G}
-    (hB : ⁅B, B⁆ = B) [Group.IsSolvable B] : B = ⊥ := by
-  have htop : commutator B = ⊤ := by
-    apply Subgroup.map_injective B.subtype_injective
-    rw [Subgroup.map_subtype_commutator, hB, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-  have hder : ∀ n, Subgroup.derivedSeries B n = ⊤ := by
-    intro n
-    induction n with
-    | zero => rfl
-    | succ n ih => rw [Subgroup.derivedSeries_succ, ih, ← commutator_def, htop]
-  obtain ⟨n, hn⟩ := Group.IsSolvable.solvable (G := B)
-  rw [hder] at hn
-  rw [eq_bot_iff]
-  intro x hx
-  have hx' : (⟨x, hx⟩ : B) ∈ (⊥ : Subgroup B) := hn ▸ Subgroup.mem_top _
-  rw [Subgroup.mem_bot] at hx' ⊢
-  exact congrArg Subtype.val hx'
 
 @[expose] def unitaryToSL : unitarySU p f K 3 →* SpecialLinearGroup (Fin 3) K where
   toFun g := ⟨((g : GL (Fin 3) K) : Matrix (Fin 3) (Fin 3) K), ((mem_unitarySU_iff h).1 g.2).1⟩

@@ -40,3 +40,26 @@ open Subgroup CFSG.Blueprint
     Sec10Ctx G t L S z K1 K2 → centralizer (L : Set G) ⊓ S = zpowers t
 
 end CFSG.OddStandard.SmallF3.Omega
+
+end
+
+namespace CFSG.OddStandard.SmallF3.Omega
+open Subgroup
+variable {G : Type} [Group G]
+
+public theorem isCyclic_of_isPGroup_le_centralizer [Finite G] (h102 : Asc82Lemma102)
+    {t : G} {L : Subgroup G} (hset : Sec10Setting G t L) {X : Subgroup G}
+    (hX : X ≤ centralizer (L : Set G)) (hX2 : IsPGroup 2 X) : IsCyclic ↥X := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  have hX'2 : IsPGroup 2 (X.subgroupOf (centralizer (L : Set G))) :=
+    hX2.of_equiv (Subgroup.subgroupOfEquivOfLe hX).symm
+  obtain ⟨Q, hQle⟩ := hX'2.exists_le_sylow
+  have hQcyc : IsCyclic ↥(Q : Subgroup (centralizer (L : Set G))) := h102 G t L hset Q
+  have : IsCyclic ↥(Q : Subgroup (centralizer (L : Set G))) := hQcyc
+  have hX'cyc : IsCyclic ↥(X.subgroupOf (centralizer (L : Set G))) :=
+    Subgroup.isCyclic_of_le hQle
+  have : IsCyclic ↥(X.subgroupOf (centralizer (L : Set G))) := hX'cyc
+  exact isCyclic_of_surjective (Subgroup.subgroupOfEquivOfLe hX)
+    (Subgroup.subgroupOfEquivOfLe hX).surjective
+
+end CFSG.OddStandard.SmallF3.Omega

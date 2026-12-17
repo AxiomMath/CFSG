@@ -3,6 +3,8 @@ module
 public import CFSG.ClassicalInvolution.Balance.StrongPowSuBlocks
 public import CFSG.ClassicalInvolution.Balance.StrongLocalBalanceLinearDiag
 public import CFSG.ClassicalInvolution.ModelFacts.UnitaryAutInvolution
+import CFSG.Mathlib.Data.Fin.Basic
+import CFSG.Shared.LieType.BorelTits.UnitaryForm
 
 public section
 
@@ -10,8 +12,8 @@ namespace CFSG.ClassicalInvolution.Balance.StrongBalance.Unitary
 
 open Matrix CFSG.LieType.BorelTits CFSG.LieType.Universal.Unitary CFSG.ClassicalInvolution.Phan
   CFSG.LocalAnalysis.ComponentInitial CFSG.LocalAnalysis.ComponentInitial.UnitaryHigher
-open CFSG.ClassicalInvolution.Balance.StrongBalance.Linear (coordSet mem_coordSet exists_third
-  mapGL coe_mapGL coe_mapGL_inv exists_pair_same)
+open CFSG.ClassicalInvolution.Balance.StrongBalance.Linear (coordSet mem_coordSet mapGL coe_mapGL
+  coe_mapGL_inv exists_pair_same)
 open CFSG.ClassicalInvolution.RouteD.Gaps (diagGL exists_diagGL_of_offdiag_zero coe_diagGL)
 
 variable {K : Type} [Field K] [Finite K] {p f : ℕ} [Fact p.Prime] [CharP K p] {n : ℕ}
@@ -24,10 +26,6 @@ theorem unitaryFieldData_of_card (hK : Nat.card K = (p ^ f) ^ 2) (hq : 5 ≤ p ^
     · simp at hq
     · exact hf
   exact ⟨Fact.out, hf, by rw [hK, ← pow_mul, mul_comm]⟩
-
-theorem bar_eq_unitaryInvolution (h : UnitaryFieldData p f K) (c : K) :
-    h.bar c = unitaryInvolution K p f c := by
-  rw [UnitaryFieldData.bar_apply, unitaryInvolution_apply]
 
 theorem mem_SUid_of_mem_gramSU (hK : Nat.card K = (p ^ f) ^ 2) (h : UnitaryFieldData p f K)
     {M : GL (Fin n) K} (hM : M ∈ CFSG.ClassicalGroups.UnitaryFlag.gramSU h
@@ -43,7 +41,7 @@ theorem exists_torEl (hK : Nat.card K = (p ^ f) ^ 2) (hq : 5 ≤ p ^ f) {c : K}
     ∃ t : Su K p f n, ((t : GL (Fin n) K) : Matrix (Fin n) (Fin n) K) =
       diagonal (unitLambdaDiag c i j) := by
   have h := unitaryFieldData_of_card hK hq
-  have hc' : h.bar c * c = 1 := by rw [bar_eq_unitaryInvolution]; exact hc
+  have hc' : h.bar c * c = 1 := by rw [RankThree.PartOne.SEITZ11.G2Seven.bar_eq]; exact hc
   obtain ⟨M, hM, hMmem⟩ := unitLambdaDiag_mem h hc' hij
   exact ⟨⟨M, mem_SUid_of_mem_gramSU hK h hMmem⟩, hM⟩
 
@@ -140,7 +138,7 @@ theorem fixes_normOne_of_comm_torus (hK : Nat.card K = (p ^ f) ^ 2) (hq : 5 ≤ 
   obtain ⟨k₀, hk₀⟩ := exists_entry_ne_zero g i₀
   have hkk : k₀ = i₀ := by
     by_contra hne
-    obtain ⟨j, hj1, hj2⟩ := exists_third hn i₀ k₀
+    obtain ⟨j, hj1, hj2⟩ := exists_ne_ne hn i₀ k₀
     obtain ⟨t, ht⟩ := exists_torEl hK hq ha (i := i₀) (j := j) hj1.symm
     have e := h t a i₀ j hj1.symm ha ht
     rw [ht] at e
@@ -150,7 +148,7 @@ theorem fixes_normOne_of_comm_torus (hK : Nat.card K = (p ^ f) ^ 2) (hq : 5 ≤ 
     rw [h1, h2] at this
     exact ha1 (ψ.injective (by rw [map_one]; exact this.symm))
   rw [hkk] at hk₀
-  obtain ⟨j, hj1, -⟩ := exists_third hn i₀ i₀
+  obtain ⟨j, hj1, -⟩ := exists_ne_ne hn i₀ i₀
   obtain ⟨t, ht⟩ := exists_torEl hK hq ha (i := i₀) (j := j) hj1.symm
   have e := h t a i₀ j hj1.symm ha ht
   rw [ht] at e
@@ -423,7 +421,7 @@ theorem diag_of_fixes_blocks_su (hK : Nat.card K = (p ^ f) ^ 2) (hp2 : p ≠ 2) 
         have hσ : σ k ≠ σ l := fun heq => by
           have := Finset.card_le_one.mp hk1 k (mem_coordSet.mpr rfl) l (mem_coordSet.mpr heq.symm)
           exact hkl this
-        obtain ⟨t, htk, htl⟩ := exists_third hn k l
+        obtain ⟨t, htk, htl⟩ := exists_ne_ne hn k l
         have hcases : σ t = σ k ∨ σ t = σ l := by
           cases hk' : σ k <;> cases hl' : σ l <;> cases ht' : σ t <;> simp_all
         rcases hcases with h1 | h1

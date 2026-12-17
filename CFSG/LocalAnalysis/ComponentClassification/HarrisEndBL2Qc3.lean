@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.ComponentClassification.HarrisEndBL2Qc2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public noncomputable section
 
@@ -37,7 +38,7 @@ theorem Setting46e.le_normalizer_T (hs : Setting46e t L p f S w z V i j) {P : Su
       _ = g * (x * (g⁻¹ * y * g)) * g⁻¹ := by rw [h1]
       _ = g * x * g⁻¹ * y := by group
   intro g hg
-  refine EndB.mem_normalizer_of_conj (key g hg) fun x hx => ?_
+  refine mem_normalizer_of_both (key g hg) fun x hx => ?_
   have := key g⁻¹ (inv_mem hg) x hx
   rwa [inv_inv] at this
 
@@ -106,7 +107,7 @@ theorem qc_exists_v (hKF : AutPSL2FusionInput) (hc : L2Ctx hs W) (hSV : S.relInd
     refine lt_of_le_of_ne hs.le_V fun h => ?_
     rw [h, Subgroup.relIndex_self] at hSV
     omega
-  obtain ⟨v, hv, hvS⟩ := IsConcreteLE.exists_of_lt hlt
+  obtain ⟨v, hv, hvS⟩ := exists_mem_notMem_of_lt hlt
   refine ⟨v, hv, ?_⟩
   rcases hs.conj_t_of_qc hSV (hc.qc_S_ne hKF hSV) hv with h | h
   · exfalso

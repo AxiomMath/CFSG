@@ -2,6 +2,9 @@ module
 
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf7C207
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf36Outer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.ClassicalInvolution.Asc77.AscOddCoreNormalEng
 
 public section
 
@@ -43,7 +46,7 @@ theorem oddCore_le_trivialOnQuot {L X : Subgroup G} (hLX : L ≤ X)
     rw [e]
     exact L.mul_mem ((Subgroup.mem_normalizer_iff.mp (hXN hxX) y).mp hy) (L.inv_mem hy)
   rw [oddCoreIn_eq_oddCoreOf]
-  exact Out.oddCoreOf_inf_le hLX ⟨h1, h2⟩
+  exact T8W.oddCoreOf_inf_le_oddCoreOf hLX ⟨h1, h2⟩
 
 theorem mem_trivialOnQuot_of_cmo {L M : Subgroup G} (hLM : L ≤ M) {x : G}
     (hxL : x ∈ Subgroup.normalizer (L : Set G)) (hx : ∀ m ∈ M, ⁅x, m⁆ ∈ oddCoreOf M) :
@@ -56,7 +59,7 @@ theorem mem_trivialOnQuot_of_cmo {L M : Subgroup G} (hLM : L ≤ M) {x : G}
     rw [e]
     exact L.mul_mem ((Subgroup.mem_normalizer_iff.mp hxL y).mp hy) (L.inv_mem hy)
   rw [oddCoreIn_eq_oddCoreOf]
-  exact Out.oddCoreOf_inf_le hLM ⟨h1, h2⟩
+  exact T8W.oddCoreOf_inf_le_oddCoreOf hLM ⟨h1, h2⟩
 
 theorem innerOn_of_trivialOnQuot {L : Subgroup G} {x : G} (hx : x ∈ trivialOnQuot L) :
     InnerOn L x := by
@@ -76,7 +79,7 @@ theorem comm_mem_of_odd_of_mem_sup_zpowers {O : Subgroup G} {b u z : G} {n : ℕ
   obtain ⟨o, ho, w, hw, hcw⟩ := hc
   have hcw' : o * w = b * u * b⁻¹ * u⁻¹ := hcw
   have ho' : o ∈ O := ho
-  have hw' : w = 1 ∨ w = z := eq_one_or_eq_of_mem_zpowers hz2 hw
+  have hw' : w = 1 ∨ w = z := eq_one_or_eq_of_mem_zpowers_of_mul_self hz2 hw
   have hinv : ⁅u, b⁆ = (b * u * b⁻¹ * u⁻¹)⁻¹ := by
     simp only [commutatorElement_def]; group
   rcases hw' with h | h
@@ -168,7 +171,7 @@ theorem exists_central_mul_oddCore' {k' : G} (hk' : k' ∈ K') (htr : k' ∈ tri
 theorem oddCore_le_oddX {L : Subgroup G} (hLX : L ≤ sec20X (CoreAssembly.conjClass K) z K K')
     (hXN : sec20X (CoreAssembly.conjClass K) z K K' ≤ Subgroup.normalizer (L : Set G)) :
     oddCoreOf L ≤ oddCoreOf (sec20X (CoreAssembly.conjClass K) z K K') :=
-  le_oddCoreOf_of_normalizes ((oddCoreOf_le_self L).trans hLX)
+  S1911.le_oddCoreOf_of_le_of_odd ((oddCoreOf_le_self L).trans hLX)
     (fun _x hx => mem_normalizer_oddCore_of_mem_normalizer (hXN hx)) (oddCoreOf_odd_natCard L)
 
 theorem cmoX_mem (hC : Frame203Cent) {x : G}
@@ -295,8 +298,8 @@ theorem concl20_7_of_cent (hC : Frame203Cent) {G : Type} [Group G] [Finite G] [F
       (mem_normalizer_oddCore_of_mem_normalizer (Subgroup.le_normalizer hzX)) h4
   have hMu : conjSub u M = M := mem_normalizer_iff_conjSub_eq.mp huM
   have huL : u ∈ Subgroup.normalizer (L : Set G) := by
-    apply Asc77.T3CII.mem_normalizer_of_conjSub_le
-    rw [hL, conjSub_sup', hMu]
+    apply Thompson.mem_normalizer_of_conjSub_le
+    rw [hL, Sec7.conjSub_sup_eq, hMu]
     exact sup_le_sup_left (conjSub_sec20O2_le huX) M
   have huOL : u ∈ Subgroup.normalizer (oddCoreOf L : Set G) :=
     mem_normalizer_oddCore_of_mem_normalizer huL
@@ -306,14 +309,14 @@ theorem concl20_7_of_cent (hC : Frame203Cent) {G : Type} [Group G] [Finite G] [F
   have hOMX : ∀ g ∈ X, g ∈ Subgroup.normalizer (M : Set G) := fun g hg =>
     le_normalizer_sup_pair d.hyp.conjInvariant d.viol.hzK d.twins d.ne (hXz hg)
   have hOML : oddCoreOf M ≤ oddCoreOf L :=
-    AscFusion.le_oddCoreOf_of_normal_odd ((oddCoreOf_le_self M).trans le_sup_left)
+    S1911.le_oddCoreOf_of_le_of_odd ((oddCoreOf_le_self M).trans le_sup_left)
       (fun g hg => mem_normalizer_oddCore_of_mem_normalizer (hOMX g (hLX hg)))
       (oddCoreOf_odd_natCard M)
   have hOXL : oddCoreOf X ⊓ L ≤ oddCoreOf L := by
-    refine AscFusion.le_oddCoreOf_of_normal_odd inf_le_right ?_
+    refine S1911.le_oddCoreOf_of_le_of_odd inf_le_right ?_
       ((oddCoreOf_odd_natCard X).of_dvd_nat (Subgroup.card_dvd_of_le inf_le_left))
     intro g hg
-    exact late_mem_normalizer_inf (mem_normalizer_oddCore_of_mem_normalizer
+    exact LocalAnalysis.WeakClosure81.seven_twelve_root_mem_normalizer_inf (mem_normalizer_oddCore_of_mem_normalizer
       (Subgroup.le_normalizer (hLX hg))) (Subgroup.le_normalizer hg)
   let T : Subgroup G :=
     { carrier := {x | x ∈ L ∧ ⁅u, x⁆ ∈ oddCoreOf L}

@@ -3,6 +3,8 @@ module
 public import CFSG.Quasithin.EmptyFaithful.A10ConfigurationFive
 public import CFSG.Quasithin.Background.A1a
 public import CFSG.Quasithin.Background.OrderingMax
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.LocalAnalysis.QuasithinUnique.CharTwoInheritance
 
 public section
 
@@ -86,7 +88,7 @@ theorem charTwo_centralizer_z [Finite G] (hEven : quasithinEvenCharacteristic G)
     (hT : quasithinIsSylowTwo T) : CharTwo (Subgroup.centralizer ({E.z} : Set G)) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨S, hS⟩ := exists_sylow_of_quasithinIsSylowTwo hT
-  have hzp : IsPGroup 2 (Subgroup.zpowers E.z) := isPGroup_zpowers_of_mul_self E.z_sq
+  have hzp : IsPGroup 2 (Subgroup.zpowers E.z) := isPGroup_two_zpowers_of_mul_self E.z_sq
   have hle : Subgroup.zpowers E.z ≤ Subgroup.centralizer ({E.z} : Set G) :=
     Subgroup.zpowers_le.2 E.z_mem_centralizer_z
   have hnorm : Subgroup.centralizer ({E.z} : Set G) ≤
@@ -153,7 +155,7 @@ theorem lemma_13_9_7 [Finite G] (hEven : quasithinEvenCharacteristic G)
     have h1 := E.charTwo_centralizer_z hEven hT
     have h2 : Subgroup.zpowers E.t ≤ Subgroup.centralizer ({E.z} : Set G) :=
       Subgroup.zpowers_le.2 E.t_mem_centralizer_z
-    have h3 := CharTwo.inf_centralizer h1 h2 (isPGroup_zpowers_of_mul_self E.t_sq)
+    have h3 := CharTwo.inf_centralizer h1 h2 (isPGroup_two_zpowers_of_mul_self E.t_sq)
     have h4 : Subgroup.centralizer ({E.z} : Set G) ⊓
         Subgroup.centralizer ((Subgroup.zpowers E.t : Subgroup G) : Set G) = H := by
       rw [hHeq]

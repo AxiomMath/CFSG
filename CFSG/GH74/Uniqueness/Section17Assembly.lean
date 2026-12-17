@@ -24,7 +24,7 @@ theorem ZDSetup.zHull_dGrp_eq_bot (S : ZDSetup X Z M) {t : X} (htM : t ∉ M) :
     have h2 := huniq (conjugate M t) ⟨hβ, (S.prodDisc.conjugate_eq_iff_mem hβ).mpr hyt⟩
     have h3 : conjugate M t = M := h2.trans h1.symm
     apply htM
-    have := conjugate_eq_iff_mem_normalizer.mp h3
+    have := OddStandard.SmallF3.Omega.conjugate_eq_normalizer_iff.mp h3
     rwa [S.prodDisc.normalizer_eq_self] at this
   rw [zHull, hempty, Subgroup.closure_empty]
 

@@ -118,86 +118,77 @@ omit [Field K] in
 @[expose] def blkWord (r₁ r₂ r₃ r₄ : ℕ) : Word :=
   [(r₁, [[0]]), (r₂, [[12]]), (r₃, [[1]]), (r₄, [[0, 0, 12], [13]])]
 
-theorem sylowH_zero_zero'
-    : sylowH m K 0 (0 : K) = 1 := by
-  rw [sylowH_zero_left]
-  simp only [sylowX_zero, largeReeSigma_zero, mul_one]
-
-theorem sylowL_zero'
-    : sylowL m K (0 : K) = 1 := by
-  simp only [sylowL, sylowX_zero, largeReeSigma_zero, mul_one]
-
 theorem fam_0_eq
     (c : K) : fam m K 0 c = sylowV m K c 0 0 0 0 0 0 0 0 0 0 0 := by
   show sylowA m K c = _
   simp only [sylowV, sylowA_zero, sylowB_zero_zero, sylowD_zero_zero, sylowF_zero_zero,
-    sylowH_zero_zero', sylowJ_zero, sylowK_zero, sylowL_zero', one_mul, mul_one]
+    Quasithin.B42F4.sylowH_zero_zero, sylowJ_zero, sylowK_zero, Quasithin.B42F4.sylowL_zero, one_mul, mul_one]
 
 theorem fam_1_eq
     (c : K) : fam m K 1 c = sylowV m K 0 c 0 0 0 0 0 0 0 0 0 0 := by
   show sylowB m K c 0 = _
   simp only [sylowV, sylowA_zero, sylowB_zero_zero, sylowD_zero_zero, sylowF_zero_zero,
-    sylowH_zero_zero', sylowJ_zero, sylowK_zero, sylowL_zero', one_mul, mul_one]
+    Quasithin.B42F4.sylowH_zero_zero, sylowJ_zero, sylowK_zero, Quasithin.B42F4.sylowL_zero, one_mul, mul_one]
 
 theorem fam_2_eq
     (c : K) : fam m K 2 c = sylowV m K 0 0 c 0 0 0 0 0 0 0 0 0 := by
   show sylowB m K 0 c = _
   simp only [sylowV, sylowA_zero, sylowB_zero_zero, sylowD_zero_zero, sylowF_zero_zero,
-    sylowH_zero_zero', sylowJ_zero, sylowK_zero, sylowL_zero', one_mul, mul_one]
+    Quasithin.B42F4.sylowH_zero_zero, sylowJ_zero, sylowK_zero, Quasithin.B42F4.sylowL_zero, one_mul, mul_one]
 
 theorem fam_3_eq
     (c : K) : fam m K 3 c = sylowV m K 0 0 0 c 0 0 0 0 0 0 0 0 := by
   show sylowD m K c 0 = _
   simp only [sylowV, sylowA_zero, sylowB_zero_zero, sylowD_zero_zero, sylowF_zero_zero,
-    sylowH_zero_zero', sylowJ_zero, sylowK_zero, sylowL_zero', one_mul, mul_one]
+    Quasithin.B42F4.sylowH_zero_zero, sylowJ_zero, sylowK_zero, Quasithin.B42F4.sylowL_zero, one_mul, mul_one]
 
 theorem fam_4_eq
     (c : K) : fam m K 4 c = sylowV m K 0 0 0 0 c 0 0 0 0 0 0 0 := by
   show sylowD m K 0 c = _
   simp only [sylowV, sylowA_zero, sylowB_zero_zero, sylowD_zero_zero, sylowF_zero_zero,
-    sylowH_zero_zero', sylowJ_zero, sylowK_zero, sylowL_zero', one_mul, mul_one]
+    Quasithin.B42F4.sylowH_zero_zero, sylowJ_zero, sylowK_zero, Quasithin.B42F4.sylowL_zero, one_mul, mul_one]
 
 theorem fam_5_eq
     (c : K) : fam m K 5 c = sylowV m K 0 0 0 0 0 c 0 0 0 0 0 0 := by
   show sylowF m K c 0 = _
   simp only [sylowV, sylowA_zero, sylowB_zero_zero, sylowD_zero_zero, sylowF_zero_zero,
-    sylowH_zero_zero', sylowJ_zero, sylowK_zero, sylowL_zero', one_mul, mul_one]
+    Quasithin.B42F4.sylowH_zero_zero, sylowJ_zero, sylowK_zero, Quasithin.B42F4.sylowL_zero, one_mul, mul_one]
 
 theorem fam_6_eq
     (c : K) : fam m K 6 c = sylowV m K 0 0 0 0 0 0 c 0 0 0 0 0 := by
   show sylowF m K 0 c = _
   simp only [sylowV, sylowA_zero, sylowB_zero_zero, sylowD_zero_zero, sylowF_zero_zero,
-    sylowH_zero_zero', sylowJ_zero, sylowK_zero, sylowL_zero', one_mul, mul_one]
+    Quasithin.B42F4.sylowH_zero_zero, sylowJ_zero, sylowK_zero, Quasithin.B42F4.sylowL_zero, one_mul, mul_one]
 
 theorem fam_7_eq
     (c : K) : fam m K 7 c = sylowV m K 0 0 0 0 0 0 0 c 0 0 0 0 := by
   show sylowH m K c 0 = _
   simp only [sylowV, sylowA_zero, sylowB_zero_zero, sylowD_zero_zero, sylowF_zero_zero,
-    sylowH_zero_zero', sylowJ_zero, sylowK_zero, sylowL_zero', one_mul, mul_one]
+    CFSG.Quasithin.B42F4.sylowH_zero_zero, sylowJ_zero, sylowK_zero, Quasithin.B42F4.sylowL_zero, one_mul, mul_one]
 
 theorem fam_8_eq
     (c : K) : fam m K 8 c = sylowV m K 0 0 0 0 0 0 0 0 c 0 0 0 := by
   show sylowH m K 0 c = _
   simp only [sylowV, sylowA_zero, sylowB_zero_zero, sylowD_zero_zero, sylowF_zero_zero,
-    sylowH_zero_zero', sylowJ_zero, sylowK_zero, sylowL_zero', one_mul, mul_one]
+    CFSG.Quasithin.B42F4.sylowH_zero_zero, sylowJ_zero, sylowK_zero, Quasithin.B42F4.sylowL_zero, one_mul, mul_one]
 
 theorem fam_9_eq
     (c : K) : fam m K 9 c = sylowV m K 0 0 0 0 0 0 0 0 0 c 0 0 := by
   show sylowJ m K c = _
   simp only [sylowV, sylowA_zero, sylowB_zero_zero, sylowD_zero_zero, sylowF_zero_zero,
-    sylowH_zero_zero', sylowJ_zero, sylowK_zero, sylowL_zero', one_mul, mul_one]
+    Quasithin.B42F4.sylowH_zero_zero, sylowJ_zero, sylowK_zero, Quasithin.B42F4.sylowL_zero, one_mul, mul_one]
 
 theorem fam_10_eq
     (c : K) : fam m K 10 c = sylowV m K 0 0 0 0 0 0 0 0 0 0 c 0 := by
   show sylowK m K c = _
   simp only [sylowV, sylowA_zero, sylowB_zero_zero, sylowD_zero_zero, sylowF_zero_zero,
-    sylowH_zero_zero', sylowJ_zero, sylowK_zero, sylowL_zero', one_mul, mul_one]
+    Quasithin.B42F4.sylowH_zero_zero, sylowJ_zero, sylowK_zero, Quasithin.B42F4.sylowL_zero, one_mul, mul_one]
 
 theorem fam_11_eq
     (c : K) : fam m K 11 c = sylowV m K 0 0 0 0 0 0 0 0 0 0 0 c := by
   show sylowL m K c = _
   simp only [sylowV, sylowA_zero, sylowB_zero_zero, sylowD_zero_zero, sylowF_zero_zero,
-    sylowH_zero_zero', sylowJ_zero, sylowK_zero, sylowL_zero', one_mul, mul_one]
+    Quasithin.B42F4.sylowH_zero_zero, sylowJ_zero, sylowK_zero, CFSG.Quasithin.B42F4.sylowL_zero, one_mul, mul_one]
 
 variable [CharP K F4.prime]
 

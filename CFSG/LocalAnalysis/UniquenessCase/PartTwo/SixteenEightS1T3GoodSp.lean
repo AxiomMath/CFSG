@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC13BCAPairSp
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenC1KitGGroup
 public import CFSG.Fischer.Uniq.CompTau
 public import CFSG.LieType.BorelTits.CompleteFlag
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 

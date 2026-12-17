@@ -152,7 +152,7 @@ theorem exists_compatDiagAutHom_twFJModelEquiv (σ η : K ≃+* K)
   obtain ⟨ũ, hũ⟩ := compatDiag_baseChange σ η u'
   refine ⟨ũ, fun y => ?_⟩
   rw [coe_twFJModelEquiv, coe_compatDiagAutHom, map_mul, map_mul, map_inv,
-    baseChangeGL_rootDiagUnit, ← hũ, coe_compatDiagAutHom, coe_twFJModelEquiv]
+    SeitzReduction.F4Pilot.baseChangeGL_rootDiagUnit_eq_map, ← hũ, coe_compatDiagAutHom, coe_twFJModelEquiv]
 
 theorem exists_inndiag_restrict_twFJ {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f)
     (hK : Nat.card K = (ℓ ^ f) ^ 2) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (ℓ ^ f))

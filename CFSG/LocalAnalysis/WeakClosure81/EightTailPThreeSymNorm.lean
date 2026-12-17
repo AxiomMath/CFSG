@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.WeakClosure81.EightTailPThreeSymDefs
 import CFSG.LocalAnalysis.WeakClosure81.EightTailPThreeSymA
+import CFSG.Shared.Open.FusionDefs_3
 
 public section
 
@@ -65,7 +66,7 @@ theorem map_setNormalizer_eq {Y : Type} [Group Y] [Finite Y] {m : ℕ}
     simp
   have hodd : Odd (Nat.card (symPi e).ker) := by
     rw [hker]
-    exact CFSG.EvenSporadicStandard.Fin76b.odd_natCard_fusionOddCore Y
+    exact CGT.Timmesfeld75.odd_card_fusionOddCore Y
   have h := map_setNormalizer_eq_of_odd_ker (symPi e) (w85g_symPi_surjective e) hodd
     (C := {y : Y | IsConj t y}) (P := (P : Subgroup Y))
     (fun g x hx => hx.trans (isConj_iff.mpr ⟨g, rfl⟩)) P.isPGroup

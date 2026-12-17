@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -32,11 +33,6 @@ theorem mul_pow_three_of_central {X : Type*} [Group X] {x y : X}
     (hc : y * x * y⁻¹ * x⁻¹ ∈ Subgroup.center X) (hc3 : (y * x * y⁻¹ * x⁻¹) ^ 3 = 1) :
     (x * y) ^ 3 = x ^ 3 * y ^ 3 :=
   mul_pow_three_of_central' hc (by group) hc3
-
-theorem card_eq_card_ker_mul_card_range {G H : Type*} [Group G] [Group H] [Finite G]
-    (f : G →* H) : Nat.card G = Nat.card f.ker * Nat.card f.range := by
-  rw [Subgroup.card_eq_card_quotient_mul_card_subgroup f.ker,
-    Nat.card_congr (QuotientGroup.quotientKerEquivRange f).toEquiv, mul_comm]
 
 theorem isMulCommutative_of_card_dvd_nine {H : Type*} [Group H] [Finite H]
     (hH : Nat.card H ∣ 3 ^ 2) : IsMulCommutative H := by
@@ -153,7 +149,7 @@ theorem exists_pow_three_eq_one_centralizes {X : Type*} [Group X] [Finite X]
     rw [MonoidHom.mem_ker, hχ, MonoidHom.prod_apply, Prod.mk_eq_one, ← MonoidHom.mem_ker,
       ← MonoidHom.mem_ker, mem_ker_commHom, mem_ker_commHom]
   have hχcard : 27 ≤ Nat.card χ.ker := by
-    have h1 := card_eq_card_ker_mul_card_range χ
+    have h1 := card_eq_ker_mul_range χ
     have h2 : Nat.card χ.range ≤ 9 := by
       calc Nat.card χ.range ≤ Nat.card (↥Z × ↥Z) := Subgroup.card_le_card_group _
         _ = 9 := by rw [Nat.card_prod, hZ3]
@@ -170,7 +166,7 @@ theorem exists_pow_three_eq_one_centralizes {X : Type*} [Group X] [Finite X]
       map_one' := by ext; simp
       map_mul' := fun c d => Subtype.ext (hcube c d) }
   have hωcard : 9 ≤ Nat.card ω.ker := by
-    have h1 := card_eq_card_ker_mul_card_range ω
+    have h1 := card_eq_ker_mul_range ω
     have h2 : Nat.card ω.range ≤ 3 := hZ3 ▸ Subgroup.card_le_card_group _
     have h3 : Nat.card χ.ker ≤ Nat.card ω.ker * 3 := h1 ▸ Nat.mul_le_mul_left _ h2
     omega

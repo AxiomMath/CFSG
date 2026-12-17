@@ -3,6 +3,7 @@ module
 public import CFSG.Quasithin.H13.GoldschmidtU43CData
 public import CFSG.Quasithin.H13.GoldschmidtU43CPlanes2
 public import CFSG.Quasithin.H13.GoldschmidtU43CRel
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -14,7 +15,7 @@ variable {G : Type} [Group G]
 
 theorem zp_mem {M : Type} [Group M] (S : Subgroup M) {g : M} (hg : g ∈ S) (e : ZMod 2) :
     zp g e ∈ S := by
-  rcases zmod_two_cases e with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one e with rfl | rfl
   · rw [zp_zero]
     exact one_mem _
   · rw [zp_one]
@@ -25,7 +26,7 @@ namespace Hyp
 variable {z : G} (h : Hyp z)
 
 theorem tv_zp (g : ↥(Uz z)) (e : ZMod 2) : h.tv (zp g e) = e • h.tv g := by
-  rcases zmod_two_cases e with rfl | rfl
+  rcases LargeExtraspecial.A2Mod.zmodTwo_eq_zero_or_one e with rfl | rfl
   · rw [zp_zero, h.tv_one, zero_smul]
   · rw [zp_one, one_smul]
 

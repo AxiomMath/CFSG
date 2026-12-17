@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.Timmesfeld.Tables.T1b.E6Lift
 public import CFSG.RankThree.PartTwo.Census.Exceptional.TwistedE6Local
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_5
 
 public section
 

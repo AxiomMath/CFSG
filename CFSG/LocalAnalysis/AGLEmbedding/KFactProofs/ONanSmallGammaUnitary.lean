@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanSmallGammaCore
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.UnitaryAut
 public import CFSG.LocalAnalysis.AGLEmbedding.OneSmallDefs
+import CFSG.Mathlib.GroupTheory.Sylow
 
 public section
 

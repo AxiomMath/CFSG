@@ -28,7 +28,7 @@ theorem ggRCSSix_yData_POmegaPlus {G : Type} [Group G] [Finite G] {p : ℕ}
     GGRootCentOrthYData p B x L D J r := by
   have hn : 3 ≤ 6 := by norm_num
   revert ψ
-  rw [ggU_POmegaPlus_eq hn]
+  rw [ggU_pOmegaPlus hn]
   intro ψ hctx hch
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨hrange, hker⟩ := hctx.2.2.2.2.1
@@ -70,7 +70,7 @@ theorem ggRCSSix_yData_POmegaPlus {G : Type} [Group G] [Finite G] {p : ℕ}
     hy.map (reindexVectorEquiv (plusIndexEquiv 6))
       (fun v => reindexQuadraticForm_map _ _ v) (fun v => AutOm.spinModelPlus_mulVec hn y₀ v)
   have hcent := ggSix_centralizer_le_of_twoPlaneThree hnd hT (by norm_num) φ hφinj
-    (hφr.trans hrange) hp hctx.bstar hBφ (SevOm.card_bstar_ge hctx) s2 hy'
+    (hφr.trans hrange) hp hctx.bstar hBφ (GGSixCtxV2.pow_four_le_card_bstar hctx) s2 hy'
   have hφy : φ (πe y₀) = ψ y₀ := by simp [hφ]
   rw [hφy] at hcent
   have hum : ψ u ∈ ggM p B x L D J :=
@@ -79,7 +79,7 @@ theorem ggRCSSix_yData_POmegaPlus {G : Type} [Group G] [Finite G] {p : ℕ}
   · rw [orderOf_injective ψ hψ,
       ← SemiconjBy.orderOf_eq u (inv_mul_cancel_right (u * y₀) u).symm,
       ← orderOf_injective _ (RootCentOmega.spinAction_quadPlus_injective (n := 6)
-        (K := GaloisField 2 1)) y₀]
+        (F := GaloisField 2 1)) y₀]
     exact hy.orderOf_eq_three
   · rw [map_mul, map_mul, map_inv]
     exact centralizer_conj_le hcent hum
@@ -145,7 +145,7 @@ theorem ggRCSSix_yData_POmegaMinus {G : Type} [Group G] [Finite G] {p : ℕ}
       (fun v => reindexQuadraticForm_map _ _ v)
       (fun v => AutOm.spinModelMinus_mulVec hn hirr y₀ v)
   have hcent := ggSix_centralizer_le_of_twoPlaneThree hnd hT (by norm_num) φ hφinj
-    (hφr.trans hrange) hp hctx.bstar hBφ (SevOm.card_bstar_ge hctx) s2 hy'
+    (hφr.trans hrange) hp hctx.bstar hBφ (GGSixCtxV2.pow_four_le_card_bstar hctx) s2 hy'
   have hφy : φ (πe y₀) = ψ y₀ := by simp [hφ]
   rw [hφy] at hcent
   have hum : ψ u ∈ ggM p B x L D J :=

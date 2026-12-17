@@ -3,6 +3,12 @@ module
 public import CFSG.Goldschmidt.Steps.G55
 import CFSG.Walter.Bender1970.S4.ComponentTools
 import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Section2.QCoreConjugate
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -38,14 +44,14 @@ theorem le_of_le_sup_of_commutator_eq {N K : Subgroup G} {a : G} (hao : orderOf 
       have := Subgroup.card_lt_of_lt hlt
       omega
     refine ih D₁ hD₁card (hD2.to_le hlt.le)
-      (mem_normalizer_commutator haD (Subgroup.le_normalizer (Subgroup.mem_zpowers a)))
+      (mem_normalizer_commutator' haD (Subgroup.le_normalizer (Subgroup.mem_zpowers a)))
       (hlt.le.trans hDN) ?_
     calc K = ⁅K, Subgroup.zpowers a⁆ := hKa.symm
       _ ≤ ⁅N ⊔ D, Subgroup.zpowers a⁆ := Subgroup.commutator_mono hK le_rfl
       _ ≤ N ⊔ D₁ := by
         refine commutator_zpowers_le_of_forall hao fun g hg => ?_
         rw [sup_comm] at hg
-        obtain ⟨d, hd, m, hm, rfl⟩ := mem_sup_of_le_normalizer hDN hg
+        obtain ⟨d, hd, m, hm, rfl⟩ := gmh_exists_mul_of_mem_sup hDN hg
         have hma : ⁅m, a⁆ ∈ N := by
           have h' : ⁅m, a⁆ = m * (a * m⁻¹ * a⁻¹) := by rw [commutatorElement_def]; group
           rw [h']
@@ -63,7 +69,7 @@ theorem oddCoreOf_fitting_le {X K C : Subgroup G} (hK : IsNormalIn K X)
     CFSG.Goldschmidt.oddCoreOf (CFSG.fittingSubgroupOf K) ≤ C := by
   set N := CFSG.Goldschmidt.oddCoreOf (CFSG.fittingSubgroupOf K) with hNdef
   have hNF : N ≤ CFSG.fittingSubgroupOf K := Subgroup.map_subtype_le _
-  have hNnil : Group.IsNilpotent N := isNilpotent_of_le (CFSG.fittingSubgroupOf_isNilpotent K) hNF
+  have hNnil : Group.IsNilpotent N := isNilpotent_of_le (OddStandard.HigherRank.YamadaG23.litFit_nilpotent K) hNF
   have hNodd : Odd (Nat.card N) := by
     rw [hNdef, oddCoreOf_eq]
     exact CFSG.Walter.odd_card_oddCoreOf _
@@ -86,16 +92,6 @@ theorem oddCoreOf_fitting_le {X K C : Subgroup G} (hK : IsNormalIn K X)
   exact (le_qCoreOf_of_isSubnormal_isPGroup X _ q.1.1 (hqN.1.trans hNX)
     (isSubnormal_subgroupOf_trans hqN.1 (isSubnormal_subgroupOf_of_isNormalIn hqN) hNsn)
     (qCoreOf_isPGroup N q.1.1)).trans (h _ hqp hq2)
-
-omit [Finite G] in
-theorem mem_normalizer_sup {B C : Subgroup G} {g : G} (hB : g ∈ Subgroup.normalizer (B : Set G))
-    (hC : g ∈ Subgroup.normalizer (C : Set G)) : g ∈ Subgroup.normalizer ((B ⊔ C : Subgroup G) :
-      Set G) := by
-  rw [← sSup_pair]
-  refine mem_normalizer_sSup fun K hK => ?_
-  rcases hK with rfl | rfl
-  · exact hB
-  · exact hC
 
 structure Gold37 (G : Type) [Group G] [Finite G] where
   Syl : Sylow 2 G
@@ -143,7 +139,7 @@ variable (S : Gold37 G)
 include S in
 theorem isSimpleGroup : IsSimpleGroup G := S.hS.isSimpleGroup
 
-theorem a_mul_a : S.a * S.a = 1 := mul_self_eq_one_of_mem S.hS.elem S.haA
+theorem a_mul_a : S.a * S.a = 1 := ClassicalInvolution.Q3.PhilipHall.Frame.FrameAEmptyPf.elem_sq S.hS.elem S.haA
 
 theorem orderOf_a : orderOf S.a = 2 := orderOf_eq_prime (S.hS.elem.2 S.a S.haA) S.ha1
 
@@ -259,14 +255,14 @@ theorem V_le_oddCoreOf {X : Subgroup G} (hWX : S.W ≤ X) :
     S.V ≤ GorensteinWalter.oddCoreOf
       (CFSG.fittingSubgroupOf (X ⊓ Subgroup.centralizer ({S.a} : Set G))) := by
   have hVO : S.V ≤ GorensteinWalter.oddCoreOf (CFSG.fittingSubgroupOf S.H) :=
-    le_oddCoreOf_of_odd (CFSG.fittingSubgroupOf_isNilpotent S.H) S.V_le_fitting S.odd_card_V
+    le_oddCoreOf_of_odd (OddStandard.HigherRank.YamadaG23.litFit_nilpotent S.H) S.V_le_fitting S.odd_card_V
   exact (le_inf hVO (le_inf (S.V_le_W.trans hWX) (S.hVP.trans S.qCoreOf_le_centralizer_a))).trans
     (oddCoreOf_fitting_inf_le (inf_le_right.trans S.hCH))
 
 theorem map_conj_le_H_iff {A : Subgroup G} {h : G} (hh : h ∈ S.H) :
     A.map (MulAut.conj h).toMonoidHom ≤ S.H ↔ A ≤ S.H := by
-  conv_lhs => rw [← map_conj_eq_self_of_mem hh]
-  exact map_conj_le_map_conj_iff h
+  conv_lhs => rw [← ggRCS_map_conj_eq_of_mem hh]
+  exact StandardType.map_conj_le_map_conj_iff h
 
 variable {X : Subgroup G}
 
@@ -335,7 +331,7 @@ theorem le_commutator_component (hWX : S.W ≤ X) {L : Subgroup G} (hL : IsCompo
   rcases le_commutator_or_eq_bot hL (S.a_mem hWX) with h | h
   · exfalso
     apply hLH
-    rw [Subgroup.commutator_eq_bot_iff_le_centralizer, centralizer_zpowers_eq'] at h
+    rw [Subgroup.commutator_eq_bot_iff_le_centralizer, centralizer_zpowers_om] at h
     exact h.trans S.hCH
   · exact h
 
@@ -357,9 +353,9 @@ theorem le_commutator_of_mem_pieces (hWX : S.W ≤ X) {P : Subgroup G}
 theorem map_conj_mem_pieces {P : Subgroup G} (hP : P ∈ S.pieces X) {g : G} (hgX : g ∈ X)
     (hgH : g ∈ S.H) : P.map (MulAut.conj g).toMonoidHom ∈ S.pieces X := by
   rcases hP with ⟨q, hq, hqπ, rfl⟩ | ⟨hL, hLH⟩
-  · exact Or.inl ⟨q, hq, hqπ, Bender37.map_conj_eq_of_mem_normalizer
-      (le_normalizer_of_isNormalIn (qCoreOf_normal_in X q) hgX)⟩
-  · exact Or.inr ⟨fstar_isComponentOf_conjugateSubgroup_of_mem hL g hgX,
+  · exact Or.inl ⟨q, hq, hqπ, map_conj_eq_self
+      (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in X q) hgX)⟩
+  · exact Or.inr ⟨GorensteinWalter.isComponentOf_conjugateSubgroup_of_mem hL g hgX,
       fun h => hLH ((S.map_conj_le_H_iff hgH).mp h)⟩
 
 theorem W_le_normalizer_Q (hWX : S.W ≤ X) : S.W ≤ Subgroup.normalizer (S.Q X : Set G) :=
@@ -384,7 +380,7 @@ theorem generalizedFitting_le_normalizer_Q :
   intro g hg
   refine mem_normalizer_sSup fun P hP => ?_
   rcases hP with ⟨r, -, -, rfl⟩ | ⟨hL', -⟩
-  · exact le_normalizer_of_isNormalIn (qCoreOf_normal_in X r)
+  · exact GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in X r)
       (generalizedFittingSubgroupOf_le X hg)
   · exact Bender37.generalizedFitting_le_normalizer_component hL' hg
 
@@ -405,7 +401,7 @@ theorem le_generalizedFitting_of_mem_U (hWX : S.W ≤ X) (hX : X ≠ ⊤) {K : S
     · have hle := oddCoreOf_fitting_le (C := Subgroup.centralizer ({⁅x, S.a⁆} : Set G)) hN₁
         fun q hq hq2 => by
           have h := commutatorElement_mem_centralizer_of_conj
-            (le_normalizer_of_isNormalIn (qCoreOf_normal_in X q) hx) (S.qCoreOf_sign hWX hq hq2)
+            (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in X q) hx) (S.qCoreOf_sign hWX hq hq2)
           intro n hn
           rw [Subgroup.mem_centralizer_singleton_iff]
           exact (Subgroup.mem_centralizer_iff.mp h) n hn
@@ -421,13 +417,13 @@ theorem commutator_generalizedFitting_le (hWX : S.W ≤ X) :
   refine (Subgroup.commutator_mono Bender37.generalizedFitting_le_sSup le_rfl).trans ?_
   refine commutator_sSup_le _ _ _ (fun A hA => ?_) (fun A hA => ?_)
   · rcases hA with ⟨q, hq, rfl⟩ | hL
-    · have haN := le_normalizer_of_isNormalIn (qCoreOf_normal_in X q) haX
+    · have haN := GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in X q) haX
       by_cases hq2 : q = 2
       · subst hq2
         exact (commutator_zpowers_le_of_mem_normalizer haN).trans le_sup_right
       · by_cases hqπ : q ∈ S.primes
         · have h : ⁅qCoreOf X q, Subgroup.zpowers S.a⁆ = ⊥ := by
-            rw [Subgroup.commutator_eq_bot_iff_le_centralizer, centralizer_zpowers_eq']
+            rw [Subgroup.commutator_eq_bot_iff_le_centralizer, centralizer_zpowers_om]
             exact S.qCoreOf_le_centralizer hWX hq hq2 hqπ
           rw [h]
           exact bot_le
@@ -448,8 +444,8 @@ theorem commutator_generalizedFitting_le (hWX : S.W ≤ X) :
       · exact (qCoreOf_le_fittingSubgroupOf X q hq).trans le_sup_left
       · exact (le_sSup (s := {E : Subgroup G | IsComponentOf E X}) hL).trans le_sup_right
     intro y hy
-    exact mem_normalizer_sup (S.generalizedFitting_le_normalizer_Q (hAX hy))
-      (le_normalizer_of_isNormalIn (qCoreOf_normal_in X 2) (generalizedFittingSubgroupOf_le X
+    exact mem_normalizer_sup_of_mem (S.generalizedFitting_le_normalizer_Q (hAX hy))
+      (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in X 2) (generalizedFittingSubgroupOf_le X
         (hAX hy)))
 
 theorem le_Q_of_mem_U (hWX : S.W ≤ X) (hX : X ≠ ⊤) {K : Subgroup G} (hK : K ∈ S.U)
@@ -462,7 +458,7 @@ theorem le_Q_of_mem_U (hWX : S.W ≤ X) (hX : X ≠ ⊤) {K : Subgroup G} (hK : 
       _ ≤ _ := S.commutator_generalizedFitting_le hWX
   exact le_of_le_sup_of_commutator_eq S.orderOf_a (S.W_le_normalizer_Q hWX S.a_mem_W) hK.2.2 _
     (qCoreOf X 2) le_rfl (qCoreOf_isPGroup X 2)
-    (le_normalizer_of_isNormalIn (qCoreOf_normal_in X 2) (S.a_mem hWX))
+    (GorensteinWalter.le_normalizer_of_isNormalIn_local (qCoreOf_normal_in X 2) (S.a_mem hWX))
     (fun y hy => S.generalizedFitting_le_normalizer_Q
       ((le_sup_left : CFSG.fittingSubgroupOf X ≤ generalizedFittingSubgroupOf X)
         (qCoreOf_le_fittingSubgroupOf X 2 Nat.prime_two hy))) hK2
@@ -484,12 +480,12 @@ theorem map_conj_Q {h : G} (hh : h ∈ S.H) :
     (S.Q X).map (MulAut.conj h).toMonoidHom = S.Q (X.map (MulAut.conj h).toMonoidHom) := by
   refine le_antisymm (S.map_conj_Q_le hh) ?_
   have h1 := S.map_conj_Q_le (X := X.map (MulAut.conj h).toMonoidHom) (S.H.inv_mem hh)
-  rw [map_conj_map_conj_inv] at h1
+  rw [wj_map_conj_map_conj_inv] at h1
   have h2 := Subgroup.map_mono (f := (MulAut.conj h).toMonoidHom) h1
-  rwa [map_conj_inv_map_conj] at h2
+  rwa [pairMap_conj_conj_inv] at h2
 
 theorem le_orbit (L : Subgroup G) : L ≤ S.orbit L :=
-  le_sSup ⟨1, S.W.one_mem, (Bender37.map_conj_one L).symm⟩
+  le_sSup ⟨1, S.W.one_mem, (conj_map_one L).symm⟩
 
 theorem orbit_le {L Y : Subgroup G} (hLY : L ≤ Y)
     (hWY : S.W ≤ Subgroup.normalizer (Y : Set G)) : S.orbit L ≤ Y := by
@@ -503,9 +499,9 @@ theorem W_le_normalizer_orbit (L : Subgroup G) :
   intro w hw
   refine mem_normalizer_sSup_of_map_mem ?_ ?_
   · rintro _ ⟨w', hw', rfl⟩
-    exact ⟨w * w', S.W.mul_mem hw hw', Bender37.map_conj_map_conj w w' L⟩
+    exact ⟨w * w', S.W.mul_mem hw hw', a6vi_map_conj_mul w w' L⟩
   · rintro _ ⟨w', hw', rfl⟩
-    exact ⟨w⁻¹ * w', S.W.mul_mem (S.W.inv_mem hw) hw', Bender37.map_conj_map_conj w⁻¹ w' L⟩
+    exact ⟨w⁻¹ * w', S.W.mul_mem (S.W.inv_mem hw) hw', a6vi_map_conj_mul w⁻¹ w' L⟩
 
 theorem orbit_mem_U (hWX : S.W ≤ X) (hX : X ≠ ⊤) {L : Subgroup G} (hL : IsComponentOf L X)
     (hLH : ¬ L ≤ S.H) : S.orbit L ∈ S.U := by
@@ -515,7 +511,7 @@ theorem orbit_mem_U (hWX : S.W ≤ X) (hX : X ≠ ⊤) {L : Subgroup G} (hL : Is
   refine sSup_le ?_
   rintro _ ⟨w, hw, rfl⟩
   have hLw : IsComponentOf (L.map (MulAut.conj w).toMonoidHom) X :=
-    fstar_isComponentOf_conjugateSubgroup_of_mem hL w (hWX hw)
+    GorensteinWalter.isComponentOf_conjugateSubgroup_of_mem hL w (hWX hw)
   have hLwH : ¬ L.map (MulAut.conj w).toMonoidHom ≤ S.H :=
     fun h => hLH ((S.map_conj_le_H_iff (S.W_le_H hw)).mp h)
   exact (S.le_commutator_component hWX hLw hLwH).trans

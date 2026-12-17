@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P6bDict
 public import CFSG.LocalAnalysis.EvenBN.Tits.N.P6bRk
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -13,10 +14,6 @@ open Subgroup Module CFSG.Sporadic.Schreier.Tits CFSG.LocalAnalysis.EvenBN.Tits 
   CFSG.LocalAnalysis.EvenBN.Tits.I21L
 
 section ModGen
-
-theorem not_comm_A6 : ¬ (∀ a b : alternatingGroup (Fin 6), a * b = b * a) := fun h => by
-  have := (alternatingGroup.isMulCommutative_iff_card_le_three (α := Fin 6)).1 ⟨⟨h⟩⟩
-  simp at this
 
 section Lift
 
@@ -277,7 +274,7 @@ theorem node23c_b (h49 : d.Thm49Statement) (hd : d.Hyp) (hz : d.S56Z0 z₀) (hin
       obtain ⟨eb⟩ := jb_quot_equiv h49 hd hWJ _ e
       have hab := jbar_comm ρ (normalClosure ({xB h49 hd} : Set ↥(Hs d))) _ hWtriv eb
       obtain ⟨⟨eA⟩, -⟩ := r3 ρ M.hypM (Or.inr hab) hs2 hrk
-      refine not_comm_A6 fun a b => ?_
+      refine alternatingGroup_six_not_comm_kz3b fun a b => ?_
       have h2 : eA.symm a * eA.symm b = eA.symm b * eA.symm a :=
         Subtype.ext (hab _ (eA.symm a).2 _ (eA.symm b).2)
       apply eA.symm.injective

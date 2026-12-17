@@ -24,7 +24,7 @@ theorem s16k_false_of_natOmegaMinus (h : S16gRowCtx D V₀ V L hV)
   obtain ⟨hev, K, hF, hFin, b, c, hK, hirr, hR⟩ := hN
   let := hF
   let := hFin
-  have : CharP K 2 := s16k_charP_two_of_card (a := a) (by omega) hK
+  have : CharP K 2 := ASVolI.burnsideB49_charP_two (n := a) (by omega) hK
   generalize hm : n / 2 = m at hR
   have hKab : Nat.card K = 2 ∨ Nat.card K = 4 := by
     rcases ha with rfl | rfl

@@ -42,7 +42,7 @@ theorem primeCore_subnormal_mem_iff {G : Type*} [Group G] [Finite G]
 theorem primeCore_subnormal_intersection {G : Type*} [Group G] [Finite G]
     (p : ℕ) [Fact p.Prime] (L : Subgroup G) (hsubnormal : L.IsSubnormal) :
     pPrimeCore p L = (pPrimeCore p G).subgroupOf L := by
-  have hchain := Components.chain_of_mathlib_subnormal hsubnormal
+  have hchain := Open.IsSubnormal.of_mathlib hsubnormal
   have htop : ∀ member : (⊤ : Subgroup G),
       member ∈ pPrimeCore p (⊤ : Subgroup G) ↔ member.val ∈ pPrimeCore p G := by
     intro member
@@ -103,9 +103,30 @@ theorem pComponent_coreQuotient_quasisimple {G : Type*} [Group G] [Finite G]
   have himage : Open.IsQuasisimple (L.map (QuotientGroup.mk' (pPrimeCore p G))) := by
     rw [hmap]
     exact ((CFSG.isComponent_iff_open K).mp hK).2.2
-  have hquasisimple := Components.quasisimple_of_equiv
+  have hquasisimple := Open.IsQuasisimple.of_mulEquiv
     (subnormalCoreQuotientEquivImage p L hsubnormal) himage
   exact ⟨⟨hquasisimple.1⟩, hquasisimple.2,
     Helpers.quasisimple_central_quotient_nonabelian _ hquasisimple⟩
 
 end CFSG.ComponentClassification.CatalogueBHeldSmallCore
+
+end
+
+namespace CFSG.ComponentClassification.SolMax
+open CFSG
+open Subgroup
+variable {X : Type} [Group X]
+
+public theorem pPrimeCore_le_of_isPComponent [Finite X] {C J : Subgroup X} (hJC : J ≤ C)
+    (hJ : IsPComponent 2 (J.subgroupOf C)) :
+    (pPrimeCore 2 J).map J.subtype ≤ (pPrimeCore 2 C).map C.subtype := by
+  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+  set L := J.subgroupOf C with hL
+  have hsub : L.IsSubnormal := hJ.choose_spec.2.1
+  have h1 := CatalogueBHeldSmallCore.primeCore_subnormal_intersection 2 L hsub
+  let φ : L ≃* J := subgroupOfEquivOfLe hJC
+  rw [← pPrimeCore_map_iso 2 φ, h1]
+  rintro _ ⟨_, ⟨x, hx, rfl⟩, rfl⟩
+  exact ⟨(x : C), hx, rfl⟩
+
+end CFSG.ComponentClassification.SolMax

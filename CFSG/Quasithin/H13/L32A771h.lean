@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.L32A771g
 public import CFSG.Quasithin.H13.L32A771d
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -27,7 +28,7 @@ theorem Q_le_centralizer : pCoreOf 2 (L ⊔ T) ≤ Subgroup.centralizer (V : Set
   exact inf_le_right
 
 theorem T_le_normalizer_sL' : T ≤ Subgroup.normalizer (sL T L V : Set G) := fun _ ht =>
-  mem_normalizer_conjClosure_of
+  mem_normalizer_conjClosure_ch62
     (le_normalizer_conjClosure V _ (C.hF.T_normalizes_V₁ ht)) (C.hyp.normalizes C.h13322 ht)
 
 theorem T_le_normalizer_l1 : T ≤ Subgroup.normalizer (L₁Of L (fsuV1 T V) : Set G) := by
@@ -71,7 +72,7 @@ theorem relIndex_pCoreOf_l1 (hu0 : u0 T V = fsuV1 T V)
       ((pCoreOf_isPGroup 2 _).to_le inf_le_right)
   have hcP := relIndex_inf_centralizer_eq hx3 hP1R1 (hR1T.trans hTP1)
     (le_normalizer_pCoreOf 2 _ hxL1)
-    (not_dvd_card_of_isPGroup_two (pCoreOf_isPGroup 2 _) Nat.prime_three (by norm_num))
+    (LocalAnalysis.UniquenessCase.UC22.P2251c.not_dvd_card_of_isPGroup_two (pCoreOf_isPGroup 2 _) Nat.prime_three (by norm_num))
     (fun g hg => hL1R (Subgroup.mem_inf.mpr ⟨?_, ?_⟩))
   · rw [← hcP, hcR]
     norm_num

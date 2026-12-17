@@ -3,6 +3,8 @@ module
 public import CFSG.Permutation.FinPackCount
 public import Mathlib.Algebra.Group.Action.Pointwise.Finset
 public import Mathlib.Algebra.Group.Action.End
+import CFSG.Mathlib.Data.Nat.Init
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -85,10 +87,6 @@ theorem pair_mem_iff : ∀ a b : Fin 7, a ≠ b → (({a, b} : Finset (Fin 7)) �
 
 theorem single_mem_iff : ∀ a : Fin 7, ({a} : Finset (Fin 7)) ∈ partB ↔ a.val = 6 := by decide
 
-theorem shr1 (m : ℕ) : Nat.shiftRight m 1 = m / 2 := by
-  change m >>> 1 = _
-  rw [Nat.shiftRight_eq_div_pow, pow_one]
-
 theorem pair_smul (g : Perm (Fin 7)) {a b : Fin 7} (hab : a ≠ b) :
     (g • ({a, b} : Finset (Fin 7)) ∈ partB ↔ (g a).val / 2 = (g b).val / 2) := by
   rw [Finset.smul_finset_insert, Finset.smul_finset_singleton, Perm.smul_def, Perm.smul_def]
@@ -101,7 +99,7 @@ theorem single_smul (g : Perm (Fin 7)) (a : Fin 7) :
 
 theorem stabB_iff (g : Perm (Fin 7)) : g • partB = partB ↔ qB (enc g) = true := by
   rw [smul_eq_iff, qB, andB_eq, andB_eq, andB_eq, Nat.beq_eq, Nat.beq_eq, Nat.beq_eq, Nat.beq_eq,
-    shr1, shr1, shr1, shr1, shr1, shr1, rd0, rd1, rd2, rd3, rd4, rd5, rd6,
+    KC.SlpM.chk_shr, KC.SlpM.chk_shr, KC.SlpM.chk_shr, KC.SlpM.chk_shr, KC.SlpM.chk_shr, KC.SlpM.chk_shr, rd0, rd1, rd2, rd3, rd4, rd5, rd6,
     ← pair_smul g (a := 0) (b := 1) (by decide), ← pair_smul g (a := 2) (b := 3) (by decide),
     ← pair_smul g (a := 4) (b := 5) (by decide), ← single_smul g 6]
   constructor

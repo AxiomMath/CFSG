@@ -30,7 +30,7 @@ theorem td4C1NotExc_of_distinct
   have hQI : CFSG.Open.IsQuasisimple (PQuot 3 I) :=
     isQuasisimple_pQuot_of_glaPComponent Nat.prime_three hI
   have hnc : ¬ IsMulCommutative (PQuot 3 I) :=
-    CFSG.LocalAnalysis.GLTheoremA.HSubT.not_isMulCommutative_of_quasisimple hQI
+    S265F3.not_comm_of_quasisimple hQI
   rcases k148_outer K148G2SimpleFact_holds K148TwoG2Fact_holds hL hchev hTD4 hNI.1 hb3 hNI hI hfix
     with ⟨q, hv, hq2, -, ⟨eG2⟩⟩ | hU3
   ·

@@ -4,12 +4,12 @@ public import CFSG.Sporadic.Schreier.J1CountCheckInputs
 public meta import CFSG.Sporadic.Schreier.J1Tables
 public meta import CFSG.Sporadic.Schreier.ClassSum
 import Certificates.Certificate2164
-import Certificates.Certificate2165
-import Certificates.Certificate2166
-import Certificates.Certificate2167
 import CFSG.Sporadic.Schreier.J1Counts
 import CFSG.Literature.GL52Group
 import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection3.Defs
+import Certificates.Kernel.SporSch.J1.Chain2165
+import Certificates.Kernel.SporSch.J1.Count2166
+import Certificates.Kernel.SporSch.J1.Vec2167
 
 public section
 
@@ -22,7 +22,7 @@ theorem card_orderOf_eq_21_of_card {G : Type*} [Group G] [Finite G] (hG : Nat.ca
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hf : (Nat.card G).factorization 3 = 1 := by
     rw [hG, show (175560 : ℕ) = 3 * 58520 by norm_num, Nat.factorization_mul (by norm_num)
-      (by norm_num), Finsupp.add_apply, Nat.prime_three.factorization_self,
+      (by norm_num), add_apply, Nat.prime_three.factorization_self,
       Nat.factorization_eq_zero_of_not_dvd (by norm_num)]
   rw [card_orderOf_eq_prime hf] at h3
   rw [Nat.card_eq_zero]
@@ -55,9 +55,9 @@ theorem card_orderOf_eq_21_of_card {G : Type*} [Group G] [Finite G] (hG : Nat.ca
 open CFSG.Sporadic.Schreier in
 theorem certificate7193 : (j1OrderTables 21).length = 0 := by
   have := certificate2164
-  have := certificate2165
-  have := certificate2166
-  have := certificate2167
+  have := CertificateChecks.KernelSporSch.J1.facts
+  have := CertificateChecks.KernelSporSch.J1.countFacts
+  have := CertificateChecks.KernelSporSch.J1.vecFacts
   obtain ⟨Q, hrec, hQ, -, -, -, hP, hcard, -⟩ := fam_j1_order
   have hord : orderTables Q 21 = j1OrderTables 21 := by
     rw [orderTables, j1_levelTables hrec]

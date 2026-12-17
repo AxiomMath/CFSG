@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec1H9Bridge
 public import CFSG.Quasithin.Vol2.Ch12Sec1H91
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -56,23 +57,6 @@ theorem exists_conj_of_not_wClos_le {T V : Subgroup G} (hV2 : IsPGroup 2 ↥V)
   exact le_inf hAT (hcon g hAT)
 
 omit [Finite G] in
-theorem card_conj1217 (V : Subgroup G) (g : G) : Nat.card (conjSubgroup V g) = Nat.card V :=
-  Subgroup.card_map_of_injective (f := (MulAut.conj g⁻¹).toMonoidHom) (MulAut.conj g⁻¹).injective
-
-omit [Finite G] in
-theorem conjSubgroup_le_normalizer {X Y : Subgroup G} (h : X ≤ Subgroup.normalizer (Y : Set G))
-    (g : G) : conjSubgroup X g ≤ Subgroup.normalizer (conjSubgroup Y g : Set G) := by
-  intro x hx
-  rw [mem_conjSubgroup_iff] at hx
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  rw [mem_conjSubgroup_iff, mem_conjSubgroup_iff]
-  have h1 := Subgroup.mem_normalizer_iff.mp (h hx) (g * y * g⁻¹)
-  have e : g * (x * y * x⁻¹) * g⁻¹ = g * x * g⁻¹ * (g * y * g⁻¹) * (g * x * g⁻¹)⁻¹ := by group
-  rw [e]
-  exact h1
-
-omit [Finite G] in
 theorem card_conj_inf_centralizer (X Y : Subgroup G) (g : G) :
     Nat.card ↥(conjSubgroup X g ⊓ Subgroup.centralizer (conjSubgroup Y g : Set G)) =
       Nat.card ↥(X ⊓ Subgroup.centralizer (Y : Set G)) := by
@@ -125,19 +109,6 @@ theorem map_conj_autI {V A : Subgroup G} (hV : IsElemAbelian 2 V) {m : G}
     simp only [Subgroup.coe_mul, Subgroup.coe_inv]
     group
 
-theorem gammaCheck_mono {W : Type} [CommGroup W] {k k' : ℕ} (h : k ≤ k')
-    (P : Subgroup (MulAut W)) : gammaCheck k P ≤ gammaCheck k' P := by
-  unfold gammaCheck
-  exact iSup₂_le fun X hX => iSup_le fun hXk =>
-    le_iSup₂_of_le (f := fun X (_ : X ≤ P) => ⨆ (_ : mQuot P X ≤ k'), fixV X) X hX
-      (le_iSup_of_le (hXk.trans h) le_rfl)
-
-theorem fixV_le_gammaCheck {W : Type} [CommGroup W] {k : ℕ} {P X : Subgroup (MulAut W)}
-    (hX : X ≤ P) (hXk : mQuot P X ≤ k) : fixV X ≤ gammaCheck k P := by
-  unfold gammaCheck
-  exact le_iSup₂_of_le (f := fun X (_ : X ≤ P) => ⨆ (_ : mQuot P X ≤ k), fixV X) X hX
-    (le_iSup_of_le hXk le_rfl)
-
 end Sec1217
 
 open Sec1217 Sec121H9 in
@@ -152,7 +123,7 @@ theorem lem1217_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (h1211 : Lem1211) (hH
   · exact hW (h1213 G T L V V₁ V₂ n hyp hn)
   subst hn
   obtain ⟨hTL, hNV⟩ := Sec121Thm.normalizer_eq_of_hyp121 h1001 h331 hyp
-  have hV := Sec121Thm.isElemAbelian_of_isPrimeReduced hyp.le hyp.reduced
+  have hV := S126L1b.isElemAbelian_of_reduced hyp.le hyp.reduced
   have hcV : IsMulCommutative ↥V := hV.1
   have hV2 : IsPGroup 2 ↥V := fun x => ⟨1, Subtype.ext (by simpa using hV.2 x x.2)⟩
   have hMV : Subgroup.normalizer (L : Set G) ≤ Subgroup.normalizer (V : Set G) := hNV.ge
@@ -196,7 +167,7 @@ theorem lem1217_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (h1211 : Lem1211) (hH
   have hLnorm : ∀ {b : G} (hbN : b ∈ Subgroup.normalizer (V : Set G)),
       convI hV ⟨b, hbN⟩ ∈ autI hV L → b ∈ Subgroup.normalizer (V₁ : Set G) := by
     intro b hbN hbL
-    refine Sec121Swap.mem_normalizer_of_conj_mem fun a ha => ?_
+    refine mem_normalizer_of_forall_conj_mem fun a ha => ?_
     have h1 := hH9.inv₁ hbL (IntMod.mk hV ⟨a, hV₁V ha⟩)
     rw [mem_subI, mem_subI, convI_apply_val] at h1
     exact h1.mp ha
@@ -227,11 +198,11 @@ theorem lem1217_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (h1211 : Lem1211) (hH
     have hVA' : conjSubgroup A g⁻¹ = V := by
       rw [hA, conjSubgroup_conjSubgroup, mul_inv_cancel, conjSubgroup_one]
     have hA'N : A' ≤ Subgroup.normalizer (V : Set G) := by
-      have h1 := conjSubgroup_le_normalizer hVA g⁻¹
+      have h1 := S1567.conjSubgroup_le_normalizer_conjSubgroup hVA g⁻¹
       rw [hVA'] at h1
       exact h1
     have hVA'' : V ≤ Subgroup.normalizer (A' : Set G) := by
-      have h1 := conjSubgroup_le_normalizer hAN g⁻¹
+      have h1 := S1567.conjSubgroup_le_normalizer_conjSubgroup hAN g⁻¹
       rw [hVA'] at h1
       exact h1
     have hA'M : A' ≤ Subgroup.normalizer (L : Set G) := hA'N.trans hNV.le
@@ -331,7 +302,7 @@ theorem lem1217_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (h1211 : Lem1211) (hH
     have hVAs : ¬ V ≤ Subgroup.normalizer (As : Set G) := by
       intro h
       apply hVA
-      have h1 := conjSubgroup_le_normalizer h m⁻¹
+      have h1 := S1567.conjSubgroup_le_normalizer_conjSubgroup h m⁻¹
       rwa [conjSubgroup_eq_iff_mem_normalizer.mpr (Subgroup.inv_mem _ hmN), hAsA,
         conjSubgroup_conjSubgroup, mul_inv_cancel, conjSubgroup_one] at h1
     have hcomm : ⁅V, As⁆ ≠ ⊥ := by
@@ -353,7 +324,7 @@ theorem lem1217_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (h1211 : Lem1211) (hH
     have hgam : ∀ X : Subgroup (MulAut (IntMod V hV)), X ≤ autI hV As →
         mQuot (autI hV As) X ≤ 3 → ∀ w ∈ fixV X, w.val ∈ Subgroup.normalizer (As : Set G) :=
       fun X hX hXk w hw =>
-        (h332 (Subgroup.mem_map_of_mem (valHom hV) (fixV_le_gammaCheck hX hXk hw))).2
+        (h332 (Subgroup.mem_map_of_mem (valHom hV) (H9Conj.fixV_le_gammaCheck hX hXk hw))).2
     have hV₁As : V₁ ⊓ As = ⊥ := by
       by_contra hne
       apply hcomm
@@ -386,7 +357,7 @@ theorem lem1217_of (h1001 : Stmt10_0_1) (h331 : Stmt3_3_1) (h1211 : Lem1211) (hH
         rw [mem_subI, Subgroup.mem_inf] at hw
         rw [Subgroup.mem_inf]
         refine ⟨?_, hw.1⟩
-        rw [H.mem_fixV_zpowers_iff]
+        rw [mem_fixV_zpowers_iff_apply]
         apply IntMod.val_injective
         rw [convI_apply_val]
         have h1 := hcommV₁ b hbAs hbV₁ w.val hw.1 hw.2

@@ -5,6 +5,7 @@ import CFSG.LocalAnalysis.RankThreeTheoremC.AGL81TenThreeSolvDirectCount
 import CFSG.LocalAnalysis.RankThreeTheoremC.KFactProofs.SUThreeTwoShape
 import CFSG.LocalAnalysis.AGLEmbedding.CZeroBasic
 import CFSG.LocalAnalysis.AGLEmbedding.SUPairModel
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
 
 public section
 
@@ -82,7 +83,7 @@ private theorem map_conj_map_mk (h : ↥H) (A : Subgroup G) :
     ((A.subgroupOf H).map (QuotientGroup.mk' N)).map
         (MulAut.conj (QuotientGroup.mk' N h)).toMonoidHom =
       ((A.map (MulAut.conj (h : G)).toMonoidHom).subgroupOf H).map (QuotientGroup.mk' N) := by
-  rw [subgroupOf_map_conj h.2 A, Subgroup.map_map, Subgroup.map_map]
+  rw [CFSG.AGLEmbedding.subgroupOf_map_conj h.2 A, Subgroup.map_map, Subgroup.map_map]
   congr 1
 
 private theorem map_mk_le_normalizer {A B : Subgroup G} (hAB : A ≤ normalizer (B : Set G)) :
@@ -115,11 +116,6 @@ section Conjugates
 
 variable {G : Type} [Group G] [Finite G]
 
-private theorem perm3_inv (σ : Equiv.Perm (Fin 3)) (h : σ ^ 3 = 1) :
-    Equiv.swap 0 1 * σ * (Equiv.swap 0 1)⁻¹ * σ = 1 := by
-  revert σ
-  decide
-
 omit [Finite G] in
 private theorem exists_inv_mod {I : Subgroup G}
     (hS3 : Nonempty (↥I ⧸ CFSG.pCore 2 ↥I ≃* Equiv.Perm (Fin 3))) :
@@ -143,7 +139,7 @@ private theorem exists_inv_mod {I : Subgroup G}
   have h1 : QuotientGroup.mk' (CFSG.pCore 2 ↥I) (s * ⟨a, haI⟩ * s⁻¹ * ⟨a, haI⟩) = 1 := by
     apply e.injective
     rw [map_one, map_mul, map_mul, map_mul, map_inv, map_mul, map_mul, map_mul, map_inv, hs']
-    exact perm3_inv _ hσ
+    exact Quasithin.F6.swap_mul_mul_inv_mul_eq_one _ hσ
   have h2 : s * ⟨a, haI⟩ * s⁻¹ * ⟨a, haI⟩ ∈ CFSG.pCore 2 ↥I := by
     rw [← QuotientGroup.ker_mk' (CFSG.pCore 2 ↥I)]
     exact h1
@@ -190,7 +186,7 @@ private theorem commutator_map_conj_le {M H L I₀ : Subgroup G} (hL : IsTwoPrim
       refine normal_pGroup_le_pCoreOf 2 _ _ inf_le_right ?_
         ((pCoreOf_isPGroup 2 M).to_le inf_le_left)
       rw [normal_subgroupOf_iff_le_normalizer inf_le_right]
-      exact common_normalizer_le_normalizer_inf _ _ _
+      exact SignalizerFunctor.Helpers.normalizer_inf_of_le _ _ _
         (fun x hx => localGroup_le_normalizer_pCoreOf 2 M hx.2) le_normalizer
     exact (le_inf h1 h2).trans h3
 
@@ -207,7 +203,7 @@ private theorem commutator_map_conj_conj_le {H M I₀ : Subgroup G}
   have e : ∀ Y : Subgroup G, Y.map (MulAut.conj h₂).toMonoidHom =
       (Y.map (MulAut.conj (h₁⁻¹ * h₂)).toMonoidHom).map (MulAut.conj h₁).toMonoidHom := by
     intro Y
-    rw [← map_conj_mul_eq, mul_inv_cancel_left]
+    rw [← RankThreeEvenClassification.Helpers.subgroup_map_conj_mul, mul_inv_cancel_left]
   have hne' : oUpperTwo I₀ ≠ (oUpperTwo I₀).map (MulAut.conj (h₁⁻¹ * h₂)).toMonoidHom := by
     intro heq
     apply hne
@@ -256,7 +252,7 @@ private theorem solvThreeDirectCond_of {H M I₀ : Subgroup G} (N : Subgroup ↥
     refine iSup_le fun y => ?_
     rw [Subgroup.map_iSup]
     refine iSup_le fun hy => ?_
-    rw [← map_conj_mul_eq]
+    rw [← RankThreeEvenClassification.Helpers.subgroup_map_conj_mul]
     exact hJyD _ (mul_mem ht hy)
   have hDO : D ≤ normalizer (O : Set (↥H ⧸ N)) := localGroup_le_normalizer_pCoreOf 2 D
   have hXO : X₀ ≤ normalizer (O : Set (↥H ⧸ N)) :=
@@ -268,7 +264,7 @@ private theorem solvThreeDirectCond_of {H M I₀ : Subgroup G} (N : Subgroup ↥
     have h : N₂ ⊓ D ≤ O := by
       refine normal_pGroup_le_pCoreOf 2 _ D inf_le_right ?_ (hN2.to_le inf_le_left)
       rw [normal_subgroupOf_iff_le_normalizer inf_le_right]
-      exact common_normalizer_le_normalizer_inf D N₂ D (hDX.trans hXN) le_normalizer
+      exact SignalizerFunctor.Helpers.normalizer_inf_of_le D N₂ D (hDX.trans hXN) le_normalizer
     exact fun x hx hxD => h (mem_inf.mpr ⟨hx, hxD⟩)
   have hmemN₂ : ∀ x : ↥H, (x : G) ∈ pCoreOf 2 (H ⊓ M) → π x ∈ N₂ := fun x hx =>
     Subgroup.mem_map_of_mem π (Subgroup.mem_subgroupOf.mpr hx)

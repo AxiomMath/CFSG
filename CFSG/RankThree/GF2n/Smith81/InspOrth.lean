@@ -8,6 +8,7 @@ import CFSG.RankThree.GF2n.Smith81.Smith219Step1
 import CFSG.RankThree.GF2n.Stroth80.Sec1110Core
 import CFSG.RankThree.PartTwo.Sec14.Wales1411WHJCoreA5J2
 import CFSG.RankThree.GF2n.Smith81.InspLinOrder
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -139,13 +140,13 @@ theorem orthE2_identify_core (h212 : Smith212OrthCoreStatement) (hK1 : K1NSLStat
         exact profile_ordD (by omega) hf1
       · rw [ite_eq_right h', h]
         exact profile_ordTwistedD (by omega) hf1
-  have hvB : ordB.factorization 2 = f * (m * (m - 1)) := factorization_two_of_profile hpr
+  have hvB : ordB.factorization 2 = f * (m * (m - 1)) := StandardType.l05nL4h_factorization_two_of_profile hpr
   have v_le : ∀ {a b : ℕ}, b ≠ 0 → a ∣ b → a.factorization 2 ≤ b.factorization 2 :=
     fun hb h => (Nat.factorization_le_iff_dvd (fun ha => hb (Nat.eq_zero_of_zero_dvd (ha ▸ h)))
       hb).mpr h 2
   have v_mul : ∀ {a b : ℕ}, a ≠ 0 → b ≠ 0 →
       (a * b).factorization 2 = a.factorization 2 + b.factorization 2 :=
-    fun ha hb => by rw [Nat.factorization_mul ha hb, Finsupp.add_apply]
+    fun ha hb => by rw [Nat.factorization_mul ha hb, add_apply]
   have hQ0 : Nat.card Q ≠ 0 := Nat.card_pos.ne'
   have hL0 : Nat.card (Lgen M (LB M Q B)) ≠ 0 := Nat.card_pos.ne'
   have hA0 : 2 ^ f * ((2 ^ f) ^ 2 - 1) ≠ 0 := by
@@ -187,7 +188,7 @@ theorem orthE2_identify_core (h212 : Smith212OrthCoreStatement) (hK1 : K1NSLStat
     have hr0 : (H0 M Z).relIndex M ≠ 0 := fun h0 => by
       rw [h0, zero_mul] at hrel
       exact Nat.card_pos.ne' hrel.symm
-    rw [← hrel, Nat.factorization_mul hr0 Nat.card_pos.ne', Finsupp.add_apply, hmm, mul_add]
+    rw [← hrel, Nat.factorization_mul hr0 Nat.card_pos.ne', add_apply, hmm, mul_add]
     omega
   have hLC := card_Lgen_dvd_centralizer hc.ctx hz hz1
   have hX0 : Nat.card ↥(Subgroup.normalClosure ({z} : Set G)) ≠ 0 := Nat.card_pos.ne'
@@ -301,7 +302,7 @@ theorem orthE2_identify (h212 : Smith212OrthCoreStatement) (hK1 : K1NSLStatement
   have h4A : 4 ∣ Nat.card A := by
     rw [hAc]
     exact Dvd.dvd.mul_right (show 2 ^ 2 ∣ 2 ^ f from pow_dvd_pow 2 hf2) _
-  have hAinj := CFSG.RankThree.PartTwo.Sec14.Wales1411W.HJProd.conj_injective_of_simple
+  have hAinj := conj_injective_of_simple
     (exists_not_commute_of_simple hAs h4A)
   have hev : Even (2 ^ f) := (Nat.even_pow' (by omega)).mpr even_two
   have hq4 : 4 ≤ 2 ^ f := by
@@ -335,7 +336,7 @@ theorem orthE2_identify (h212 : Smith212OrthCoreStatement) (hK1 : K1NSLStatement
             exact profile_ordD (by omega) hf1
           · rw [ite_eq_right h', h]
             exact profile_ordTwistedD (by omega) hf1
-      have hvB : ordB.factorization 2 = f * (m * (m - 1)) := factorization_two_of_profile hpr
+      have hvB : ordB.factorization 2 = f * (m * (m - 1)) := StandardType.l05nL4h_factorization_two_of_profile hpr
       have hB0 : 0 < ordB := by
         rw [← hBc]
         exact Nat.card_pos
@@ -358,7 +359,7 @@ theorem orthE2_identify (h212 : Smith212OrthCoreStatement) (hK1 : K1NSLStatement
       hb).mpr h 2
   have v_mul : ∀ {a b : ℕ}, a ≠ 0 → b ≠ 0 →
       (a * b).factorization 2 = a.factorization 2 + b.factorization 2 :=
-    fun ha hb => by rw [Nat.factorization_mul ha hb, Finsupp.add_apply]
+    fun ha hb => by rw [Nat.factorization_mul ha hb, add_apply]
   have hOA0 : Nat.card (Outer A) ≠ 0 := Nat.card_pos.ne'
   have hOB0 : Nat.card (Outer Bo) ≠ 0 := Nat.card_pos.ne'
   have hA0 : Nat.card A ≠ 0 := Nat.card_pos.ne'
@@ -387,7 +388,7 @@ theorem orthE2_identify (h212 : Smith212OrthCoreStatement) (hK1 : K1NSLStatement
         exact profile_ordD (by omega) hf1
       · rw [ite_eq_right h', h]
         exact profile_ordTwistedD (by omega) hf1
-  have hvB : ordB.factorization 2 = f * (m * (m - 1)) := factorization_two_of_profile hpr
+  have hvB : ordB.factorization 2 = f * (m * (m - 1)) := StandardType.l05nL4h_factorization_two_of_profile hpr
   have hTmul : Nat.card (MulAut (↥(Lgen M (LB M Q B)) ⧸ Q.subgroupOf (Lgen M (LB M Q B)))) ∣
       Nat.card (Outer A) * Nat.card A * (Nat.card (Outer Bo) * Nat.card Bo) := by
     rw [Nat.card_congr (MulAut.congr e).toEquiv]
@@ -405,7 +406,7 @@ theorem orthE2_identify (h212 : Smith212OrthCoreStatement) (hK1 : K1NSLStatement
     omega
   have hLc : Nat.card (Lgen M (LB M Q B)) = Nat.card Q * (2 ^ f * ((2 ^ f) ^ 2 - 1) * ordB) := by
     rw [Subgroup.card_eq_card_quotient_mul_card_subgroup (Q.subgroupOf (Lgen M (LB M Q B))),
-      Nat.card_congr (Subgroup.subgroupOfEquivOfLe (Q_le_Lgen M Q B)).toEquiv, Nat.card_congr
+      Nat.card_congr (Subgroup.subgroupOfEquivOfLe (q_le_lgen M Q B)).toEquiv, Nat.card_congr
       e.toEquiv, Nat.card_prod, hAc, hBc, mul_comm]
   have hcf : f.factorization 2 + (2 * f.factorization 2 + 2) < 3 * f := by
     have h1 := Smith219Arith.four_mul_padicValNat_two_add_one_lt (by omega : 0 < f)

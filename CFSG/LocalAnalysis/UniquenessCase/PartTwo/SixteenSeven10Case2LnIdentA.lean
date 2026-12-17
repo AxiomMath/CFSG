@@ -6,6 +6,9 @@ public import CFSG.Adapters.ProjectiveSpecialLinear
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.RingTheory.Polynomial.Dickson
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -53,10 +56,6 @@ theorem s16c1610_slPermHom_bijective : Function.Bijective s16c1610_slPermHom := 
     Equiv.Perm (Fin 3) ≃* Matrix.SpecialLinearGroup (Fin 2) (ZMod 2) :=
   MulEquiv.ofBijective s16c1610_slPermHom s16c1610_slPermHom_bijective
 
-private theorem s16c1610_zmod_two_eq_one_of_ne_zero {a : ZMod 2} (ha : a ≠ 0) : a = 1 := by
-  revert a
-  decide +kernel
-
 theorem s16c1610_toGL_bijective : Function.Bijective
     (Matrix.SpecialLinearGroup.toGL :
       Matrix.SpecialLinearGroup (Fin 2) (ZMod 2) →* GL (Fin 2) (ZMod 2)) := by
@@ -69,7 +68,7 @@ theorem s16c1610_toGL_bijective : Function.Bijective
   have hunit : IsUnit (Matrix.det (A : Matrix (Fin 2) (Fin 2) (ZMod 2))) :=
     IsUnit.of_mul_eq_one _ h2
   have h1 : Matrix.det (A : Matrix (Fin 2) (Fin 2) (ZMod 2)) = 1 :=
-    s16c1610_zmod_two_eq_one_of_ne_zero hunit.ne_zero
+    zmod_two_eq_one hunit.ne_zero
   exact ⟨⟨A, h1⟩, by ext; rfl⟩
 
 @[expose] noncomputable def s16c1610_permGL :
@@ -93,11 +92,6 @@ theorem s16c1610_toGL_bijective : Function.Bijective
   map_add' _ _ := rfl
   map_smul' _ _ := rfl
 
-private theorem s16c1610_zmod_two_sum_zero (p0 p1 p2 : ZMod 2) (h : p0 + p1 + p2 = 0) :
-    p2 = p0 + p1 := by
-  revert p0 p1 p2
-  decide +kernel
-
 theorem s16c1610_pi0_smul_b1_add_pi1_smul_b2 (x : ↥(CFSG.Quasithin.permCore 3)) :
     s16c1610_pi0 x • s16c1610_b1 + s16c1610_pi1 x • s16c1610_b2 = x := by
   apply Subtype.ext
@@ -105,7 +99,7 @@ theorem s16c1610_pi0_smul_b1_add_pi1_smul_b2 (x : ↥(CFSG.Quasithin.permCore 3)
   have hsum : ∑ j, (x : Fin 3 → ZMod 2) j = 0 := x.2
   rw [Fin.sum_univ_three] at hsum
   have h2 : (x : Fin 3 → ZMod 2) 2 = (x : Fin 3 → ZMod 2) 0 + (x : Fin 3 → ZMod 2) 1 :=
-    s16c1610_zmod_two_sum_zero _ _ _ hsum
+    zmod2_eq_add_of_add_add _ _ _ hsum
   fin_cases i <;>
     simp [s16c1610_pi0, s16c1610_pi1, s16c1610_b1, s16c1610_b2, h2]
 
@@ -159,27 +153,20 @@ section Coordinates
 
 variable {W : Type*} [CommGroup W] [Module (ZMod 2) (Additive W)] {K L : Subgroup W} {m : ℕ}
 
-theorem s16c1610_mem_toSub {K : Subgroup W} {x : Additive W} :
-    x ∈ CFSG.Quasithin.H13.Mult.toSub K ↔ x.toMul ∈ K := Iff.rfl
-
 @[expose] noncomputable def s16c1610_subAddEquiv (K : Subgroup W) :
     CFSG.Quasithin.H13.Mult.toSub K ≃+ Additive ↥K where
-  toFun y := Additive.ofMul ⟨(y : Additive W).toMul, s16c1610_mem_toSub.1 y.2⟩
-  invFun x := ⟨Additive.ofMul (x.toMul : W), s16c1610_mem_toSub.2 x.toMul.2⟩
+  toFun y := Additive.ofMul ⟨(y : Additive W).toMul, H13.Mult.mem_toSub.1 y.2⟩
+  invFun x := ⟨Additive.ofMul (x.toMul : W), H13.Mult.mem_toSub.2 x.toMul.2⟩
   left_inv y := by ext; rfl
   right_inv x := by ext; rfl
   map_add' y z := rfl
 
-private theorem s16c1610_zmod_two_eq_zero_or_one (c : ZMod 2) : c = 0 ∨ c = 1 := by
-  revert c
-  decide +kernel
-
 @[expose] noncomputable def s16c1610_bLinearEquiv
     (b : ↥K ≃* Multiplicative (Fin m → ZMod 2)) :
     CFSG.Quasithin.H13.Mult.toSub K ≃ₗ[ZMod 2] (Fin m → ZMod 2) where
-  toFun y := Multiplicative.toAdd (b ⟨(y : Additive W).toMul, s16c1610_mem_toSub.1 y.2⟩)
+  toFun y := Multiplicative.toAdd (b ⟨(y : Additive W).toMul, H13.Mult.mem_toSub.1 y.2⟩)
   invFun v := ⟨Additive.ofMul ((b.symm (Multiplicative.ofAdd v) : ↥K) : W),
-    s16c1610_mem_toSub.2 (b.symm (Multiplicative.ofAdd v)).2⟩
+    H13.Mult.mem_toSub.2 (b.symm (Multiplicative.ofAdd v)).2⟩
   left_inv y := by
     apply Subtype.ext
     simp only [ofAdd_toAdd, MulEquiv.symm_apply_apply, ofMul_toMul]
@@ -188,22 +175,22 @@ private theorem s16c1610_zmod_two_eq_zero_or_one (c : ZMod 2) : c = 0 ∨ c = 1 
     rw [Subtype.coe_eta, MulEquiv.apply_symm_apply, toAdd_ofAdd]
   map_add' y z := by
     change Multiplicative.toAdd (b ⟨((y : Additive W) + (z : Additive W)).toMul,
-        s16c1610_mem_toSub.1 (add_mem y.2 z.2)⟩) =
-      Multiplicative.toAdd (b ⟨(y : Additive W).toMul, s16c1610_mem_toSub.1 y.2⟩) +
-        Multiplicative.toAdd (b ⟨(z : Additive W).toMul, s16c1610_mem_toSub.1 z.2⟩)
+        H13.Mult.mem_toSub.1 (add_mem y.2 z.2)⟩) =
+      Multiplicative.toAdd (b ⟨(y : Additive W).toMul, H13.Mult.mem_toSub.1 y.2⟩) +
+        Multiplicative.toAdd (b ⟨(z : Additive W).toMul, H13.Mult.mem_toSub.1 z.2⟩)
     have h : (⟨((y : Additive W) + (z : Additive W)).toMul,
-        s16c1610_mem_toSub.1 (add_mem y.2 z.2)⟩ : ↥K) =
-        ⟨(y : Additive W).toMul, s16c1610_mem_toSub.1 y.2⟩ *
-          ⟨(z : Additive W).toMul, s16c1610_mem_toSub.1 z.2⟩ := rfl
+        H13.Mult.mem_toSub.1 (add_mem y.2 z.2)⟩ : ↥K) =
+        ⟨(y : Additive W).toMul, H13.Mult.mem_toSub.1 y.2⟩ *
+          ⟨(z : Additive W).toMul, H13.Mult.mem_toSub.1 z.2⟩ := rfl
     rw [h, map_mul]
     rfl
   map_smul' c v := by
-    rcases s16c1610_zmod_two_eq_zero_or_one c with rfl | rfl <;> simp
+    rcases zmod2_cases c with rfl | rfl <;> simp
 
 @[simp] theorem s16c1610_bLinearEquiv_apply (b : ↥K ≃* Multiplicative (Fin m → ZMod 2))
     (u : ↥K) :
     s16c1610_bLinearEquiv b
-        ⟨Additive.ofMul (u : W), s16c1610_mem_toSub.2 u.2⟩ = Multiplicative.toAdd (b u) :=
+        ⟨Additive.ofMul (u : W), H13.Mult.mem_toSub.2 u.2⟩ = Multiplicative.toAdd (b u) :=
   congrArg (fun w : ↥K => Multiplicative.toAdd (b w)) (Subtype.ext rfl)
 
 theorem s16c1610_bLinearEquiv_natural {Lb : Subgroup (MulAut W)} {U : Subgroup W}
@@ -216,9 +203,9 @@ theorem s16c1610_bLinearEquiv_natural {Lb : Subgroup (MulAut W)} {U : Subgroup W
     (hstab : ∀ (x : ↥Lb) (u : ↥U), (x : MulAut W) (u : W) ∈ U)
     (l : ↥Lb) (u : ↥U) :
     s16c1610_bLinearEquiv b ⟨Additive.ofMul ((l : MulAut W) (u : W)),
-        s16c1610_mem_toSub.2 (hstab l u)⟩ =
+        H13.Mult.mem_toSub.2 (hstab l u)⟩ =
       (((ρ l : GL (Fin m) (ZMod 2)) : Matrix (Fin m) (Fin m) (ZMod 2)).mulVec
-        (s16c1610_bLinearEquiv b ⟨Additive.ofMul (u : W), s16c1610_mem_toSub.2 u.2⟩)) := by
+        (s16c1610_bLinearEquiv b ⟨Additive.ofMul (u : W), H13.Mult.mem_toSub.2 u.2⟩)) := by
   have h1 := s16c1610_bLinearEquiv_apply b (⟨(l : MulAut W) (u : W), hstab l u⟩ : ↥U)
   have h2 := s16c1610_bLinearEquiv_apply b u
   rw [h1, h2]
@@ -299,7 +286,7 @@ theorem s16c1610_mem_toSub_linEquiv {K : Subgroup W} {Lb : Subgroup (MulAut W)}
     {y : Additive W} (hy : y ∈ CFSG.Quasithin.H13.Mult.toSub K) :
     CFSG.Quasithin.H13.Mult.linEquiv (l : MulAut W) y ∈
       CFSG.Quasithin.H13.Mult.toSub K := by
-  rw [s16c1610_mem_toSub] at hy ⊢
+  rw [H13.Mult.mem_toSub] at hy ⊢
   rw [CFSG.Quasithin.H13.Mult.linEquiv_apply, toMul_ofMul]
   exact hstab l ⟨y.toMul, hy⟩
 
@@ -406,7 +393,7 @@ theorem s16c1610_eq_zero_or_injective_pi {m : ℕ}
     by_cases hz : z = 0
     · rw [hz, map_zero]
     · obtain ⟨τ, hτ⟩ :=
-        @CFSG.Quasithin.H13.Mult.exists_linearEquiv_apply_eq (Fin m → ZMod 2)
+        @exists_linearEquiv_apply_eq (Fin m → ZMod 2)
           (inferInstance : AddCommGroup (Fin m → ZMod 2))
           (inferInstance : Module (ZMod 2) (Fin m → ZMod 2)) (x - y) z hsub hz
       rw [← hτ]
@@ -426,7 +413,7 @@ theorem s16c1610_permAct_eq (σ : Equiv.Perm (Fin 3)) (a : ↥(CFSG.Quasithin.pe
   have ha : (a : Fin 3 → ZMod 2) 2 = (a : Fin 3 → ZMod 2) 0 + (a : Fin 3 → ZMod 2) 1 := by
     have hsum : ∑ j, (a : Fin 3 → ZMod 2) j = 0 := a.2
     rw [Fin.sum_univ_three] at hsum
-    exact s16c1610_zmod_two_sum_zero _ _ _ hsum
+    exact zmod2_eq_add_of_add_add _ _ _ hsum
   rw [Matrix.mulVec, dotProduct, Fin.sum_univ_two]
   simp only [Matrix.of_apply, Matrix.cons_val_zero, Matrix.cons_val_one, s16c1610_pi0, s16c1610_pi1, s16c1610_permMat]
   rw [CFSG.Quasithin.permAct]

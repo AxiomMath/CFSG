@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.A3Structure313Core
 public import CFSG.Quasithin.Background.A3Structure312
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Data.Nat.Prime.Defs
 
 public section
 
@@ -29,19 +31,12 @@ namespace A313
 
 variable {G : Type} [Group G]
 
-theorem oddCore_map_mulEquiv {X Y : Type*} [Group X] [Group Y] (e : X ≃* Y) :
-    (CFSG.oddCore X).map e.toMonoidHom = CFSG.oddCore Y := by
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  rw [(CFSG.oddCore_eq_piCore X).trans (CFSG.pPrimeCore_eq_piCore X 2).symm,
-    (CFSG.oddCore_eq_piCore Y).trans (CFSG.pPrimeCore_eq_piCore Y 2).symm]
-  exact CFSG.pPrimeCore_map_iso 2 e
-
 theorem map_oddCoreSub_subgroupOf {B L : Subgroup G} (hBL : B ≤ L) :
     ((CFSG.oddCore ↥(B.subgroupOf L)).map (B.subgroupOf L).subtype).map L.subtype =
       oddCoreSub B := by
   let eB : ↥(B.subgroupOf L) ≃* ↥B := Subgroup.subgroupOfEquivOfLe hBL
   show _ = (CFSG.oddCore ↥B).map B.subtype
-  rw [← oddCore_map_mulEquiv eB, Subgroup.map_map, Subgroup.map_map]
+  rw [← ComponentClassification.AschbacherTheorem3.map_oddCore_equiv eB, Subgroup.map_map, Subgroup.map_map]
   rfl
 
 theorem imgOdd_eq_top_iff {B L : Subgroup G} (hBL : B ≤ L) :
@@ -93,20 +88,9 @@ theorem case34_of_not_quasisimple {L : Subgroup G} (h : A36Strong L)
   · exact Or.inl h3
   · exact Or.inr h4
 
-theorem mod_five_of_sq {p : ℕ} (h : p ^ 2 % 5 = 1) : p % 5 = 1 ∨ p % 5 = 4 := by
-  have h1 := Nat.pow_mod p 2 5
-  have h2 : p % 5 < 5 := Nat.mod_lt _ (by norm_num)
-  interval_cases hr : p % 5 <;> simp_all
-
 theorem ne_five_of_sq {p : ℕ} (h : p ^ 2 % 5 = 1) : p ≠ 5 := by
   rintro rfl
   norm_num at h
-
-theorem five_le_of_prime {p : ℕ} (hp : p.Prime) (h3 : 3 < p) : 5 ≤ p := by
-  have h4 : p ≠ 4 := by
-    rintro rfl
-    norm_num at hp
-  omega
 
 end A313
 
@@ -127,7 +111,7 @@ theorem a313 (hmult : L2MultiplierFact) {G : Type} [Group G] (hG : SQTKHyp G)
   have hcase := A313.case34_of_not_quasisimple h36L hnq
   obtain ⟨p₀, hp₀, hp₀3, hΛ⟩ := A312.exists_isSL2_oddCore h36L hnq
   have hcom := h36L.2.1
-  have hr5₀ : 5 ≤ p₀ := A313.five_le_of_prime hp₀ hp₀3
+  have hr5₀ : 5 ≤ p₀ := five_le_of_prime hp₀ hp₀3
   set B' : Subgroup ↥L := B.subgroupOf L with hB'
   have hB'top : B' ≠ ⊤ := by
     intro h
@@ -174,7 +158,7 @@ theorem a313 (hmult : L2MultiplierFact) {G : Type} [Group G] (hG : SQTKHyp G)
     have hcore := A313.core hmult hcom hcase hp₀ hp₀3 hΛ hB'top (r := 5) Nat.prime_five le_rfl
       hM (Or.inr ⟨hntop, rfl, hp0ne⟩)
     refine ⟨p₂, 5, hp₀, hp₀3, hΛ, ⟨_, hNn, rfl, hN5⟩,
-      Or.inr ⟨rfl, A313.mod_five_of_sq hp₂5, hp₂8⟩, ?_⟩
+      Or.inr ⟨rfl, mod_five_of_sq hp₂5, hp₂8⟩, ?_⟩
     rcases hcore with ⟨hq, hsl⟩ | ⟨hnq', hcs⟩
     · exact Or.inl ⟨hqB.mp hq, IsSL2.of_mulEquiv eB hsl⟩
     · refine Or.inr ⟨fun h => hnq' (hqB.mpr h), ?_⟩

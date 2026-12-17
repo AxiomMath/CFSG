@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.ComponentInitial.LinearUnitaryCoverOddKernel
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.LinearSplit
+import CFSG.Mathlib.GroupTheory.IsPerfect
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Ker
 
 public section
 
@@ -15,29 +17,6 @@ open scoped commutatorElement
   (LinearCover.projectiveSpecialLinearEquivProjectiveSL 2 K).trans
     (LinearCover.projectiveSLTwoEquivSL K)
 
-theorem eq_top_of_sup_center_eq_top_of_isPerfect {X : Type*} [Group X] [Group.IsPerfect X]
-    {S : Subgroup X} (h : S ⊔ Subgroup.center X = ⊤) : S = ⊤ := by
-  rw [eq_top_iff, ← Group.IsPerfect.commutator_eq_top (G := X), commutator_def,
-    Subgroup.commutator_le]
-  intro x _ y _
-  obtain ⟨a, ha, c, hc, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp (h ▸ Subgroup.mem_top x)
-  obtain ⟨b, hb, d, hd, rfl⟩ := Subgroup.mem_sup_of_normal_right.mp (h ▸ Subgroup.mem_top y)
-  have hc' := Subgroup.mem_center_iff.mp hc
-  have hd' := Subgroup.mem_center_iff.mp hd
-  have : ⁅a * c, b * d⁆ = ⁅a, b⁆ := by
-    rw [commutatorElement_def, commutatorElement_def]
-    calc a * c * (b * d) * (a * c)⁻¹ * (b * d)⁻¹
-        = a * (c * b) * d * c⁻¹ * a⁻¹ * d⁻¹ * b⁻¹ := by group
-      _ = a * (b * c) * d * c⁻¹ * a⁻¹ * d⁻¹ * b⁻¹ := by rw [hc' b]
-      _ = a * b * (c * (d * c⁻¹)) * a⁻¹ * d⁻¹ * b⁻¹ := by group
-      _ = a * b * (c * (c⁻¹ * d)) * a⁻¹ * d⁻¹ * b⁻¹ := by
-          rw [(Subgroup.mem_center_iff.mp (Subgroup.inv_mem _ hc) d).symm]
-      _ = a * b * (d * a⁻¹) * d⁻¹ * b⁻¹ := by group
-      _ = a * b * (a⁻¹ * d) * d⁻¹ * b⁻¹ := by rw [hd' a⁻¹]
-      _ = a * b * a⁻¹ * b⁻¹ := by group
-  rw [this, commutatorElement_def]
-  exact S.mul_mem (S.mul_mem (S.mul_mem ha hb) (S.inv_mem ha)) (S.inv_mem hb)
-
 theorem large_even_linear_two_perfect_full_central_cover_trivial {f : ℕ} (hf : 3 ≤ f)
     {K : Type} [Field K] (hK : Nat.card K = 2 ^ f) {X : Type*} [Group X] [Finite X]
     [Group.IsPerfect X] (π : X →* ProjectiveSpecialLinearGroup (Fin 2) K)
@@ -49,12 +28,12 @@ theorem large_even_linear_two_perfect_full_central_cover_trivial {f : ℕ} (hf :
     (projectiveSpecialLinearTwoEquivSLOfCharTwo K).trans
       (CFSG.Assembly.LowTwoRank.specialLinearGroupEquivStatedSL 2 K) with he
   set η : X →* CFSG.Assembly.LowTwoRank.StatedSL 2 K := e.toMonoidHom.comp π with hη
-  have hker : η.ker = π.ker := ker_comp_mulEquiv π e
+  have hker : η.ker = π.ker := EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv π e
   have hηs : Function.Surjective η := e.surjective.comp hπ
   have hηC : η.ker ≤ Subgroup.center X := hker ▸ hC
   set ε := projectiveSpecialLinearTwoEquivSLOfCharTwo K with hε
   set θ : X →* SpecialLinearGroup (Fin 2) K := ε.toMonoidHom.comp π with hθ
-  have hθker : θ.ker = π.ker := ker_comp_mulEquiv π ε
+  have hθker : θ.ker = π.ker := EvenSmallLie.OmegaEight.Cover.ker_comp_mulEquiv π ε
   have hodd : Odd (Nat.card θ.ker) :=
     odd_card_ker_of_two_cover_trivial θ (ε.surjective.comp hπ) (hθker ▸ hC)
       fun θ' hθ' hθ'C hθ'2 =>
@@ -73,7 +52,7 @@ theorem large_even_linear_two_perfect_full_central_cover_trivial {f : ℕ} (hf :
     have hx : x = s (η x) * ((s (η x))⁻¹ * x) := by group
     rw [hx]
     exact Subgroup.mul_mem_sup ⟨η x, rfl⟩ hz
-  have hrange : s.range = ⊤ := eq_top_of_sup_center_eq_top_of_isPerfect hsup
+  have hrange : s.range = ⊤ := eq_top_of_sup_center_eq_top_of_perfect hsup
   have hηker : η.ker = ⊥ := by
     rw [eq_bot_iff]
     intro x hx

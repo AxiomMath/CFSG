@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitTwoGroup
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitFooteM
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm47Statement
+import CFSG.Mathlib.GroupTheory.SpecificGroups.KleinFour
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -47,7 +50,7 @@ theorem exists_card_eight_of_commute_normal {Q W U F : Subgroup G} (hW : IsKlein
         Subgroup.eq_of_le_of_card_ge hFW (by rw [hU.card_four]; omega)
       have hUF : U ≤ F := heq ▸ inf_le_left
       exact ⟨F, hF2, hF8, hUF, hFQ⟩
-    · obtain ⟨f, hf, hfU⟩ := IsConcreteLE.not_le_iff_exists.mp hFW
+    · obtain ⟨f, hf, hfU⟩ := not_le_iff_exists_mem_notMem.mp hFW
       obtain ⟨hfF, hfC⟩ := mem_inf.mp hf
       have hfx : ∀ u ∈ U, u * f = f * u := by
         intro u hu
@@ -60,8 +63,8 @@ theorem exists_card_eight_of_commute_normal {Q W U F : Subgroup G} (hW : IsKlein
         exact mem_centralizer_singleton_iff.mp (hUC hu)
       obtain ⟨h2, h8⟩ := sup_zpowers_spec hU hfU (hF2 f hfF) hfx
       exact ⟨U ⊔ zpowers f, h2, h8, le_sup_left, sup_le hUQ (zpowers_le.mpr (hFQ hfF))⟩
-  · obtain ⟨u, hu, huW⟩ := IsConcreteLE.not_le_iff_exists.mp hUW'
-    obtain ⟨h2, h8⟩ := sup_zpowers_spec hW huW (sq_eq_one_of_isKleinFour hU hu)
+  · obtain ⟨u, hu, huW⟩ := not_le_iff_exists_mem_notMem.mp hUW'
+    obtain ⟨h2, h8⟩ := sup_zpowers_spec hW huW (kleinFour_sq hU hu)
       fun w hw => (hUW u hu w hw).symm
     exact ⟨W ⊔ zpowers u, h2, h8, le_sup_left, sup_le hWQ (zpowers_le.mpr (hUQ hu))⟩
 
@@ -73,9 +76,9 @@ theorem exists_card_eight_le_of_isSylowOf (h : FooteSec4 G L) (h47 : FooteThm47S
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨F₀, hF₀, hF₀2, hF₀8⟩ := exists_card_eight_of_le_pRank (h47 G L h M hM x hx hxC)
   have hF₀p : IsPGroup 2 F₀ := IsPGroup.of_card (n := 3) (by rw [hF₀8]; norm_num)
-  obtain ⟨k, -, hk⟩ := exists_conj_le_of_isSylowOf hQ hF₀ hF₀p
+  obtain ⟨k, -, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hQ hF₀ hF₀p
   exact ⟨conjugate F₀ k, conjugate_le_of_forall hk, sq_eq_one_of_mem_conjugate hF₀2 k,
-    by rw [card_conjugate_eq_card, hF₀8]⟩
+    by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hF₀8]⟩
 
 theorem foote_cor_4_8_i (h : FooteSec4 G L) (h47 : FooteThm47Statement)
     (hST : GSThmB.SuzukiTausskyInput) {M : Subgroup G} (hM : IsFooteM L M) {W : Subgroup G}
@@ -84,14 +87,14 @@ theorem foote_cor_4_8_i (h : FooteSec4 G L) (h47 : FooteThm47Statement)
       A ≤ coreActionKernel M := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set C := coreActionKernel M with hC
-  have hW2 : ∀ x ∈ W, x ^ 2 = 1 := fun x hx => sq_eq_one_of_isKleinFour hW hx
+  have hW2 : ∀ x ∈ W, x ^ 2 = 1 := fun x hx => kleinFour_sq hW hx
   have hWcomm : ∀ a ∈ W, ∀ b ∈ W, a * b = b * a := fun a ha b hb => commute_of_sq_eq_one hW2 ha hb
   have hWp : IsPGroup 2 W := IsPGroup.of_card (n := 2) (by rw [hW.card_four]; norm_num)
   obtain ⟨t, htW, ht1, -⟩ := exists_ne_of_isKleinFour hW 1
   have ht2 : orderOf t = 2 := orderOf_eq_prime (hW2 t htW) ht1
   have hWCt : W ≤ C ⊓ centralizer ({t} : Set G) := le_inf hWC fun x hx =>
     mem_centralizer_singleton_iff.mpr (hWcomm x hx t htW)
-  obtain ⟨Q, hQ, hWQ⟩ := exists_isSylowOf_ge_of_le hWCt hWp
+  obtain ⟨Q, hQ, hWQ⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge hWCt hWp
   have hQp := hQ.isPGroup
   have hQC : Q ≤ C := hQ.le.trans inf_le_left
   have hQt : ∀ q ∈ Q, q * t = t * q := fun q hq =>
@@ -198,7 +201,7 @@ theorem foote_cor_4_8_i (h : FooteSec4 G L) (h47 : FooteThm47Statement)
   obtain ⟨y, hyW₀, hyt⟩ := exists_sq_eq_of_unique_involution
     (hQp.to_le (inf_le_left.trans inf_le_left)) hW₀4 huniq
   have hRCw : R ≤ C ⊓ centralizer ({w} : Set G) := inf_le_inf_right _ hQC
-  obtain ⟨Q', hQ', hRQ'⟩ := exists_isSylowOf_ge_of_le hRCw (hQp.to_le inf_le_left)
+  obtain ⟨Q', hQ', hRQ'⟩ := GH74.Generic.BProg.B2.twoSided_exists_isSylowOf_ge hRCw (hQp.to_le inf_le_left)
   have hQ'p := hQ'.isPGroup
   have hQ'w : ∀ q ∈ Q', q * w = w * q := fun q hq =>
     mem_centralizer_singleton_iff.mp (mem_inf.mp (hQ'.le hq)).2
@@ -236,7 +239,7 @@ theorem foote_cor_4_8_ii (h : FooteSec4 G L) (h47 : FooteThm47Statement)
   obtain ⟨A', hA'2, hA'8, hWA', hA'C⟩ := foote_cor_4_8_i h h47 hST hM' hW hW₂
   have h1 := (foote_lemma_4_5_ii h hM hA2 hA8 hAC).2 W hW hWA
   have h2 := (foote_lemma_4_5_ii h hM' hA'2 hA'8 hA'C).2 W hW hWA'
-  exact mem_normalizer_of_conjugate_eq (h2.symm.trans h1)
+  exact CGT.PushingUpLit.Glue.mem_normalizer_of_conjugate_eq' (h2.symm.trans h1)
 
 theorem foote_cor_4_8_iv (h : FooteSec4 G L) (h47 : FooteThm47Statement)
     (hST : GSThmB.SuzukiTausskyInput) {M : Subgroup G} (hM : IsFooteM L M) {T W : Subgroup G}
@@ -278,19 +281,19 @@ theorem foote_cor_4_8_iii (h : FooteSec4 G L) (h47 : FooteThm47Statement)
   have hE'B : E' ≤ coreActionKernel B ⊓ centralizer ({t} : Set G) :=
     le_inf (hE'.trans hCB') (hE'.trans inf_le_right)
   have hE'p : IsPGroup 2 E' := IsPGroup.of_card (n := 3) (by rw [hE'8]; norm_num)
-  obtain ⟨k, hkB, hk⟩ := exists_conj_le_of_isSylowOf hTB hE'B hE'p
+  obtain ⟨k, hkB, hk⟩ := LocalAnalysis.EvenBN.TrialityD4.exists_conj_le_of_isSylowOf_D4 hTB hE'B hE'p
   have hkt : k ∈ centralizer ({t} : Set G) := (mem_inf.mp hkB).2
   have hE'kT : conjugate E' k ≤ T := conjugate_le_of_forall hk
   obtain ⟨W, hW, hWE⟩ := exists_isKleinFour_le (B := conjugate E' k)
-    (sq_eq_one_of_mem_conjugate hE'2 k) (by rw [card_conjugate_eq_card, hE'8]; norm_num)
+    (sq_eq_one_of_mem_conjugate hE'2 k) (by rw [GH74.GLS.Stage1.Thm3.Sec8.conjugate_card, hE'8]; norm_num)
   have hW₁ : W ≤ coreActionKernel M := hWE.trans (hE'kT.trans (hT.le.trans inf_le_left))
   have hW₂ : W ≤ coreActionKernel (conjugate M (g * k)) := by
     intro x hx
     have hx' := hWE hx
-    rw [mem_conjugate_iff] at hx'
+    rw [SolAltLit.mem_conjugate_iff_conj] at hx'
     have h1 : k * x * k⁻¹ ∈ coreActionKernel M' := (hE'.trans inf_le_left) hx'
     have h2 := mem_coreActionKernel_conjugate h1
-    rwa [hM'def, UnbalancedLayer.conjugate_conjugate] at h2
+    rwa [hM'def, Quasithin.H13.A7.conjugate_conjugate_eq_conjugate_mul] at h2
   have hgk := foote_cor_4_8_ii h h47 hST hM hW hW₁ hW₂
   exact ⟨g * k, hgk, k⁻¹, inv_mem hkt, by group⟩
 

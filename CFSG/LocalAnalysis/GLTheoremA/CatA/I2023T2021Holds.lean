@@ -49,7 +49,6 @@ public import CFSG.Quasithin.Background.B69Core
 public import CFSG.Quasithin.Background.C1GNSolvConnect
 public import CFSG.Quasithin.Background.C1PackS1531Top
 public import CFSG.Quasithin.Background.E2Statements
-public import CFSG.Quasithin.Background.E3
 public import CFSG.Quasithin.Background.E3Nprime
 public import CFSG.Quasithin.Background.E3Uniq
 public import CFSG.Quasithin.Background.F6CatRecogL2
@@ -115,12 +114,15 @@ public import CFSG.RankThree.PartTwo.Sec17.RouteProvers
 public import CFSG.RankThree.PartTwo.Sec17.RouteProvers142
 public import CFSG.RankThree.PartTwo.Sec8.Item87Proof84
 public import CFSG.RankThree.S4Free.SuzukiEight
-public import CFSG.Walter.J1Props
 public import Certificates.Certificate14953
 public import Certificates.Certificate8166
 public import Certificates.Kernel.J4Count.Prim
 import CFSG.RankThree.PartTwo.Sec11.Theorem1134
 import CFSG.RankThree.PartTwo.Sec21.Item211Res2ProofLie
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.Algebra.Order.Star.Basic
+import CFSG.TauCeti.GroupTheory.SpecificGroups.CFSG.Index
+import CFSG.Shared.Mathlib.RingTheory.RegularLocalRing.Defs_11
 
 public section
 
@@ -130,20 +132,6 @@ open CFSG.Yardstones.Md0ec50421ce4 CFSG.Open
 open CFSG.Blueprint.Chevalley (TwistTag)
 open CFSG.LieType.Chevalley (graphFixedRootGroup fieldActor)
 
-
-private theorem i2tHold_pp_eq {q q' : TauCeti.PrimePower} (hq : q.p = 2) (h : q'.card = q.card) :
-    q'.p = 2 ∧ q'.exponent = q.exponent := by
-  have hcardq : q'.p ^ q'.exponent = 2 ^ q.exponent := by
-    rw [← TauCeti.PrimePower.card_def, h, TauCeti.PrimePower.card_def, hq]
-  have hp2 : q'.p = 2 := by
-    have hdvd : q'.p ∣ 2 ^ q.exponent := by
-      rw [← hcardq]
-      exact dvd_pow_self _ (Nat.pos_iff_ne_zero.1 q'.exponent_pos)
-    exact (Nat.prime_dvd_prime_iff_eq q'.prime_p Nat.prime_two).1 (q'.prime_p.dvd_of_dvd_pow hdvd)
-  refine ⟨hp2, ?_⟩
-  have h2 := hcardq
-  rw [hp2] at h2
-  exact Nat.pow_right_injective (le_refl 2) h2
 
 private theorem i2tHold_model {S : Type} [Group S] {q : TauCeti.PrimePower} (hq : q.p = 2)
     (hcat : catalogIs S (isTD4Of q)) :
@@ -178,7 +166,7 @@ theorem i2023FactD2LocalOdd_holds : I2023FactD2LocalOdd := by
   set n := q.exponent with hn
   set Θ : MulAut S →* (K ≃+* K) := Θ₀.comp (MulAut.congr eS).toMonoidHom with hΘ
   have hker : Θ.ker = (MulAut.conj : S →* MulAut S).range := ker_comp_congr_eq eS Θ₀ hΘ₀
-  have : IsCyclic (K ≃+* K) := CFSG.RankThree.PartTwo.KFacts.isCyclic_ringEquiv_of_finite K
+  have : IsCyclic (K ≃+* K) := isCyclic_ringEquiv K
   have hZC : Subgroup.center (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) = ⊥ :=
     CFSG.LieType.Chevalley.center_graphFixedRootGroup_eq_bot σ.surjective
   have hZ : Subgroup.center S = ⊥ := by
@@ -194,7 +182,7 @@ theorem i2023FactD2LocalOdd_holds : I2023FactD2LocalOdd := by
     rw [Subgroup.mem_bot]
     exact eS.injective (by rw [hz', map_one])
   have hconj : Function.Injective (MulAut.conj : S →* MulAut S) :=
-    CFSG.RankThree.PartTwo.Sec21.Item211LieProof.conj_injective_of_center_eq_bot hZ
+    conj_injective_of_center_bot hZ
   have hK' : Nat.card K = 2 ^ (3 * n) := by rw [hK, ← pow_mul, mul_comm]
   have hodd3 : Odd (3 * n) := Odd.mul (by decide) hodd
   have hTinn : T ≤ (MulAut.conj : S →* MulAut S).range := by
@@ -294,7 +282,7 @@ private theorem i2tHold_borel_model {n : ℕ} (hev : Even n) (hn : 1 ≤ n) {K :
   have hd₂mem : d₂ ∈ V := by rw [hV, Subgroup.mem_subgroupOf, hd₂def]; exact hd₂V
   have hVel : IsElemAbelian 3 V := by
     refine ⟨⟨⟨fun a b => ?_⟩⟩, fun x hx => ?_⟩
-    · exact Subtype.ext (Subtype.ext (CFSG.RankThree.PartOne.K133H.graphFixedRootTorus_comm σ.toRingHom
+    · exact Subtype.ext (Subtype.ext (I2015.td4n_graphFixedRootTorus_comm σ.toRingHom
         (Subgroup.mem_subgroupOf.1 a.2).1 (Subgroup.mem_subgroupOf.1 b.2).1))
     · exact Subtype.ext (Subgroup.mem_subgroupOf.1 hx).2
   have hV9 : Nat.card V ≤ 9 :=
@@ -484,7 +472,7 @@ theorem i2023FactD4BorelEven_holds : I2023FactD4BorelEven := by
   have hβ3 : β ^ 3 = 1 := by rw [hβ, ← map_pow, hφ3, map_one]
   have hβx : ∀ x : S, β (eS x) = eS (φ x) := fun x => by
     rw [hβ]
-    exact CFSG.LocalAnalysis.GLTheoremA.td4g2_congr_apply eS φ x
+    exact congr_apply_mk eS φ x
   have hβout : ¬ CFSG.RankThree.PartTwo.KFacts.IsInnerAut β := by
     rintro ⟨g, hg⟩
     apply hφi

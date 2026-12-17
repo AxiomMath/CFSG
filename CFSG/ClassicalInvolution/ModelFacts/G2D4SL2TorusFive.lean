@@ -1,6 +1,7 @@
 module
 
 public import CFSG.ClassicalInvolution.ModelFacts.G2D4SL2Torus7
+import CFSG.Mathlib.Data.ZMod.Defs
 
 public noncomputable section
 
@@ -18,8 +19,6 @@ theorem zmod5_three : ∀ u' : ZMod 5, u' ≠ 0 → ∃ s₁ s₃ : ZMod 5, s₁
     u' ^ 2 * ((s₁ + 1) * (s₃ + 1)) = 1 ∧ s₁ * s₃ ≠ 1 := by decide
 
 theorem zmod5_neg_one : (2 : ZMod 5) * 2 = -1 := by decide
-
-theorem zmod5_two_ne : (2 : ZMod 5) ≠ 0 := by decide
 
 theorem zmod5_i : (2 : ZMod 5) * 2 = -1 ∧ -(2 * (2 : ZMod 5)) = 1 := by decide
 

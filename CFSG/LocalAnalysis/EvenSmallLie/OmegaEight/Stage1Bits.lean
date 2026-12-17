@@ -57,10 +57,6 @@ theorem vecBits_zero : vecBits 0 = 0 := by
   ext i
   simp [toVec]
 
-theorem toVec_xor (x y : ℕ) : toVec 6 (x ^^^ y) = toVec 6 x + toVec 6 y := by
-  ext i
-  simp [toVec, Nat.testBit_xor, bz_xor]
-
 theorem toVec_two_pow' (j : Fin 6) : toVec 6 (2 ^ (j : ℕ)) = Pi.single j 1 := by
   ext i
   rw [toVec, Nat.testBit_two_pow]
@@ -147,3 +143,28 @@ theorem qfV_zero (ε : Eps) : qfV ε 0 = 0 := by
   cases ε <;> rfl
 
 end CFSG.EvenSmallLie.OmegaEight.Stage1
+
+end
+
+namespace CFSG.EvenSmallLie.OmegaEight.CPrime
+open CFSG.EvenSmallLie.OmegaEight.Stage1
+
+public theorem add_self_V6 (x : V6) : x + x = 0 := by
+  ext i
+  simp only [Pi.add_apply, Pi.zero_apply]
+  generalize x i = y
+  fin_cases y <;> rfl
+
+end CFSG.EvenSmallLie.OmegaEight.CPrime
+
+namespace CFSG.EvenSmallLie.OmegaEight.Chain
+open Stage1
+open CFSG.EvenSmallLie.UnitarySix.YamadaPar
+
+public theorem vecBits_single (j : Fin 6) : vecBits (Pi.single j 1 : V6) = 2 ^ (j : ℕ) := by
+  have h : 2 ^ (j : ℕ) < 64 :=
+    calc 2 ^ (j : ℕ) < 2 ^ 6 := Nat.pow_lt_pow_right (by norm_num) j.isLt
+      _ = 64 := by norm_num
+  rw [← toVec_two_pow' j, vecBits_toVec h]
+
+end CFSG.EvenSmallLie.OmegaEight.Chain

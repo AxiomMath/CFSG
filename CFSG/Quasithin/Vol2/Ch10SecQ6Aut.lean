@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch10SecDFacts33
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBUProjectivePlaneLinearField
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -13,23 +14,11 @@ namespace C10P06
 
 variable {n : ℕ}
 
-theorem units_zmod_two_eq_one (c : (ZMod 2)ˣ) : c = 1 := by
-  revert c
-  decide
-
-theorem scalars_zmod_two_eq_bot : scalars n (ZMod 2) = ⊥ := by
-  rw [eq_bot_iff]
-  rintro A ⟨c, -, hA⟩
-  rw [Subgroup.mem_bot]
-  ext i j
-  rw [hA, units_zmod_two_eq_one c, Units.val_one, scalar_apply, diagonal_apply]
-  rw [Matrix.SpecialLinearGroup.coe_one, Matrix.one_apply]
-
 theorem proj_bijective : Function.Bijective (proj n (ZMod 2)) := by
   refine ⟨?_, proj_surjective n (ZMod 2)⟩
   rw [← MonoidHom.ker_eq_bot_iff]
   show (QuotientGroup.mk' (scalars n (ZMod 2))).ker = ⊥
-  rw [QuotientGroup.ker_mk', scalars_zmod_two_eq_bot]
+  rw [QuotientGroup.ker_mk', B5.Ln.scalars_zmod_two_eq_bot]
 
 @[expose] noncomputable def slEquivProj :
     SpecialLinearGroup (Fin n) (ZMod 2) ≃* projectiveSL n (ZMod 2) :=
@@ -37,7 +26,7 @@ theorem proj_bijective : Function.Bijective (proj n (ZMod 2)) := by
 
 theorem center_sl_zmod_two_eq_bot :
     Subgroup.center (SpecialLinearGroup (Fin n) (ZMod 2)) = ⊥ := by
-  rw [← scalars_eq_center, scalars_zmod_two_eq_bot]
+  rw [← scalars_eq_center, B5.Ln.scalars_zmod_two_eq_bot]
 
 theorem conj_injective :
     Function.Injective (MulAut.conj : projectiveSL n (ZMod 2) →* MulAut _) := by
@@ -76,14 +65,9 @@ theorem conjAut_eq_conj_of_coe {K : Type*} [Field K] (A : GL (Fin n) K)
   rw [coe_slConjugation, hinv, hAg, Matrix.SpecialLinearGroup.coe_mul,
     Matrix.SpecialLinearGroup.coe_mul]
 
-theorem det_eq_one (A : GL (Fin n) (ZMod 2)) : (A : Matrix (Fin n) (Fin n) (ZMod 2)).det = 1 := by
-  have h := units_zmod_two_eq_one (Matrix.GeneralLinearGroup.det A)
-  have h' := congrArg Units.val h
-  rwa [Matrix.GeneralLinearGroup.val_det_apply, Units.val_one] at h'
-
 theorem conjAut_eq_conj (A : GL (Fin n) (ZMod 2)) :
     ∃ x : projectiveSL n (ZMod 2), conjAut n (ZMod 2) A = MulAut.conj x :=
-  ⟨proj n (ZMod 2) ⟨A, det_eq_one A⟩, conjAut_eq_conj_of_coe A ⟨A, det_eq_one A⟩ rfl⟩
+  ⟨proj n (ZMod 2) ⟨A, H13.L32A.det_GL_zmod_two A⟩, conjAut_eq_conj_of_coe A ⟨A, H13.L32A.det_GL_zmod_two A⟩ rfl⟩
 
 variable (n) in
 abbrev innP : Subgroup (MulAut (projectiveSL n (ZMod 2))) :=

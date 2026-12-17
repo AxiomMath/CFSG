@@ -387,13 +387,13 @@ theorem d4Frame_holds : D4Frame p f := by
     rw [hg, ← conjSub_map, hψ 0]
     rfl
   refine ⟨conjSub (ψ g) K, hΩ _ _ hK, ?_, ?_, ?_, ?_⟩
-  · have := commutes_map_of_commutes ψ (commutes_rootθD_rankOne hn3 le_rfl (k := 0) (by decide))
+  · have := commutes_map_hom ψ (commutes_rootθD_rankOne hn3 le_rfl (k := 0) (by decide))
     rw [ha3, hψ 0] at this
     exact this
-  · have := commutes_map_of_commutes ψ (commutes_rootθD_rankOne hn3 le_rfl (k := 2) (by decide))
+  · have := commutes_map_hom ψ (commutes_rootθD_rankOne hn3 le_rfl (k := 2) (by decide))
     rw [ha3, hψ 2] at this
     exact this
-  · have := commutes_map_of_commutes ψ (commutes_rootθD_rankOne hn3 le_rfl (k := 3) (by decide))
+  · have := commutes_map_hom ψ (commutes_rootθD_rankOne hn3 le_rfl (k := 3) (by decide))
     rw [ha3, hψ 3] at this
     exact this
   · have hcl := hz.conj (ψ g)

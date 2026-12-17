@@ -6,7 +6,6 @@ public import CFSG.Sporadic.Mathieu.M12
 public meta import CFSG.Sporadic.Schreier.Co1ElemData
 public meta import CFSG.Sporadic.Schreier.Co1ElemThreeData
 public import Certificates.Certificate2146
-public import Certificates.Certificate3086
 public import Certificates.Certificate16017
 
 public section
@@ -41,10 +40,6 @@ theorem lineMap_σ_coordBij : ∀ c : Fin 12, lineMap (σMat 0) (coordBij c) = c
 theorem m12_not_comm : m12gA * m12gB ≠ m12gB * m12gA := by decide +kernel
 
 theorem diagonal_neg_one : Matrix.diagonal (-1 : Fin 12 → ZMod 3) = -1 := by decide +kernel
-
-theorem sign_check : ∀ b : Fin 6 → ZMod 3, (∀ j, (b ᵥ* R) j ≠ 0) →
-    (∀ k, R *ᵥ ((b ᵥ* R) * R k) = 0) → b ᵥ* R = 1 ∨ b ᵥ* R = -1 :=
-  Certificates.certificate2146
 
 @[expose] def letterIdx (l : ℕ) : Fin 2 := if l = 1 then 0 else 1
 
@@ -243,7 +238,7 @@ theorem diag_mem_T {g : Mat12} (hg : IsMono g) (h1 : ∀ j, lineMap g j = j)
     intro k
     rw [← mem_T_iff_mulVec, hb, ← hmul]
     exact hT _ (Submodule.subset_span ⟨k, rfl⟩)
-  rcases sign_check b hfull hrows with h | h
+  rcases CertificateChecks.Batch2146.sign_check_0 b hfull hrows with h | h
   · have hd1 : (fun j => g j j) = 1 := by rw [← hb, h]
     left
     rw [hgd, hd1]

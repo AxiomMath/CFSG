@@ -2,24 +2,13 @@ module
 
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HNRecog.TwoHSData.BlockHom
 public import Mathlib.Data.List.Forall2
+import CFSG.Mathlib.Logic.Equiv.Defs
 
 public section
 
 namespace CFSG.EvenSporadicStandard.HNRecog.TwoHSData
 
 open Subgroup
-
-private theorem label_perm_unique_list {α : Type*} {k : ℕ} (blk : α → Option (Fin k))
-    (hsurj : ∀ j : Fin k, ∃ p, blk p = some j) {x : Equiv.Perm α}
-    {π π' : Equiv.Perm (Fin k)}
-    (h : ∀ p, blk (x p) = (blk p).map π) (h' : ∀ p, blk (x p) = (blk p).map π') :
-    π = π' := by
-  apply Equiv.Perm.ext
-  intro j
-  obtain ⟨p, hp⟩ := hsurj j
-  have key : (blk p).map π = (blk p).map π' := by rw [← h p, ← h' p]
-  rw [hp] at key
-  exact Option.some.inj key
 
 theorem exists_blockHom_list {α : Type*} {k : ℕ} (gs : List (Equiv.Perm α))
     (ps : List (Equiv.Perm (Fin k))) (blk : α → Option (Fin k))
@@ -72,7 +61,7 @@ theorem exists_blockHom_list {α : Type*} {k : ℕ} (gs : List (Equiv.Perm α))
         dsimp only [pi]
         rw [dite_eq_left hex]
       rw [hpi_eq, ← hj]
-      apply label_perm_unique_list blk hsurj (x := gs.get (Fin.cast hlen.symm j))
+      apply label_perm_unique blk hsurj (x := gs.get (Fin.cast hlen.symm j))
       · intro p
         have hrel := hget (Classical.choose hex) p
         rw [Classical.choose_spec hex] at hrel

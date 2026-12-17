@@ -3,8 +3,9 @@ module
 public import CFSG.Quasithin.Vol2.Ch5Sec2M23L34
 public import CFSG.Quasithin.Vol2.Ch5Sec2M23Local
 import CFSG.Quasithin.Vol2.Ch5Sec2M23Gamma
-import CFSG.Quasithin.Vol2.Ch5Sec2M23G0Data
 public import CFSG.Quasithin.Vol2.Ch5Sec2M23G0DataInputs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import Certificates.Certificate7056
 
 public section
 
@@ -93,10 +94,10 @@ theorem exists_elements_of_isParabolicIsoData
     (h : IsParabolicIsoData A1 A2) :
     ∃ b s t : G, b ∈ A1 ∧ b ∈ A2 ∧ s ∈ A1 ∧ s ∉ A2 ∧ t ∈ A2 ∧ t ∉ A1 ∧ orderOf b = 3 ∧
       s * s = 1 ∧ t * t = 1 ∧ s * b * s⁻¹ = b⁻¹ ∧ t * b * t⁻¹ = b⁻¹ := by
-  obtain ⟨hb0, hb1, hbP, hb3, hbne⟩ := m22Bt3_spec
-  obtain ⟨hs0, hs1, hsP, hss, hsb⟩ := m22Inv1_spec
+  obtain ⟨hb0, hb1, hbP, hb3, hbne⟩ := CertificateChecks.Batch7056.m22Bt3_spec_0
+  obtain ⟨hs0, hs1, hsP, hss, hsb⟩ := CertificateChecks.Batch7056.m22Inv1_spec_1
   obtain ⟨-, -, -, ⟨ht0, ht1, htP⟩⟩ := m22Fix_spec
-  obtain ⟨htt, htb⟩ := m22Fix19_inv_spec
+  obtain ⟨htt, htb⟩ := CertificateChecks.Batch7056.m22Fix19_inv_spec_2
   exact exists_elements_of_isParabolicIsoData_of (b₀ := m22Bt3) (s₀ := m22Inv1)
     (t₀ := m22Fix19) h hb0 hb1 hbP hb3 hbne hs0 hs1 hsP hss hsb ht0 ht1 htP htt htb
 
@@ -133,29 +134,6 @@ theorem ne_top_of_hyp5_0_1 [Finite G] {T M L : Subgroup G} {n : ℕ} (h : Hyp5_0
     obtain ⟨a, b, hab⟩ := h.nonabelian
     have hb : b ∈ Subgroup.center G := hc ▸ Subgroup.mem_top b
     exact hab (Subgroup.mem_center_iff.mp hb a)
-
-theorem mem_normalizer_zpowers_of_conj_eq_inv {x s : G} (h : s * x * s⁻¹ = x⁻¹) :
-    s ∈ Subgroup.normalizer (Subgroup.zpowers x : Set G) := by
-  have h' : s⁻¹ * x * s = x⁻¹ := by
-    calc s⁻¹ * x * s = s⁻¹ * (x⁻¹)⁻¹ * s := by rw [inv_inv]
-      _ = s⁻¹ * (s * x * s⁻¹)⁻¹ * s := by rw [h]
-      _ = x⁻¹ := by group
-  rw [Subgroup.mem_normalizer_iff]
-  intro y
-  constructor
-  · intro hy
-    obtain ⟨k, rfl⟩ := Subgroup.mem_zpowers_iff.mp hy
-    rw [← conj_zpow, h]
-    exact Subgroup.zpow_mem _ (Subgroup.inv_mem _ (Subgroup.mem_zpowers x)) k
-  · intro hy
-    obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp hy
-    have hy' : y = (s⁻¹ * x * s) ^ k := by
-      have e := conj_zpow (a := s⁻¹) (b := x) (i := k)
-      rw [inv_inv] at e
-      rw [e, hk]
-      group
-    rw [hy', h']
-    exact Subgroup.zpow_mem _ (Subgroup.inv_mem _ (Subgroup.mem_zpowers x)) k
 
 @[expose] def M23Fusion3 : Prop :=
   ∀ (G : Type) [Group G] [Finite G] (T M L V H B D L₂ : Subgroup G) (n : ℕ),
@@ -239,7 +217,7 @@ theorem exists_involutions_m23_of
     intro s hs
     have hsN : s ∈ Subgroup.normalizer (X : Set G) := by
       rw [← hXeq]
-      exact mem_normalizer_zpowers_of_conj_eq_inv hs
+      exact stepA_mem_normalizer hs
     exact Subgroup.mem_inf.mpr ⟨hNM hsN, hsN⟩
   have hxN : x ∈ N := hXMN hxX
   have hs1N := hmemN _ (hconj s1 hs1b)

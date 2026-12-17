@@ -4,6 +4,7 @@ public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Model1520GlueSpin
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Model1520Tags
 public import CFSG.ClassicalInvolution.ModelFacts.TG3OrthTags
 public import CFSG.ClassicalInvolution.ModelFacts.TG3Models
+import CFSG.Shared.Mathlib.Order.Hom.PowersetCard_2
 
 public section
 
@@ -39,9 +40,9 @@ private theorem model1520_odd_aux {n : ℕ} (hn3 : 3 ≤ n)
     (hR : R ∈ ModelFacts.fundamentalSubgroups .POmegaOdd M.D) (e : R ≃* SL(2, 𝔽₃)) :
     Model1520 X ((ψ (sl2Inv e) : ↥X) : G) := by
   subst hM
-  have hodd := odd_natCard_galoisField_three
-  have h3 : Nat.card 𝔽₃ = 3 := natCard_galoisField_three
-  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_three
+  have hodd := Quasithin.Ch3E213M.OLB.odd_card_gf3
+  have h3 : Nat.card 𝔽₃ = 3 := Q3Z.natCard_galoisField_three
+  have h2 : (2 : 𝔽₃) ≠ 0 := two_ne_zero_gf3
   have hn0 : 0 < n := by omega
   have : Finite (spinGroup (quadOdd n 𝔽₃)) := hfin
   have ctx := spinCtx3_odd hn3 ⟨0, hn0⟩ rfl hsingle (hlong ⟨0, hn0⟩ (by show 0 + 1 < n; omega)) hG3
@@ -91,7 +92,7 @@ private theorem model1520_minus_aux {n : ℕ} (hn4 : 4 ≤ n) (M : LieUniversal)
     (hR : R ∈ ModelFacts.fundamentalSubgroups .POmegaMinus M.D) (e : R ≃* SL(2, 𝔽₃)) :
     Model1520 X ((ψ (sl2Inv e) : ↥X) : G) := by
   subst hM
-  have h3 : Nat.card 𝔽₃ = 3 := natCard_galoisField_three
+  have h3 : Nat.card 𝔽₃ = 3 := Q3Z.natCard_galoisField_three
   have hirr := minusCoeffs_irr 3 1
   have hn0 : 0 < n - 1 := by omega
   have : Finite (spinGroup (quadMinus n 𝔽₃ (minusCoeffs 3 1).1 (minusCoeffs 3 1).2)) := hfin
@@ -150,7 +151,7 @@ private theorem model1520_plus_aux {n : ℕ} (hn3 : 3 ≤ n) (hn4 : 4 ≤ n) (hn
     (hR : R ∈ ModelFacts.fundamentalSubgroups .POmegaPlus M.D) (e : R ≃* SL(2, 𝔽₃)) :
     Model1520 X ((ψ (sl2Inv e) : ↥X) : G) := by
   subst hM
-  have h3 : Nat.card 𝔽₃ = 3 := natCard_galoisField_three
+  have h3 : Nat.card 𝔽₃ = 3 := Q3Z.natCard_galoisField_three
   have : Finite (spinGroup (quadPlus n 𝔽₃)) := hfin
   have ctx := spinCtx3_plus hn3 hn4 hsingle hlong hG3 hsl2
   have hQ := regular_quadPlus (K := 𝔽₃) hn3

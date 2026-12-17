@@ -36,8 +36,4 @@ theorem simple_nc : ncOK () = true := by
   simp only [ncOK, sameActBasis, sameAct, wordAct_eq]
   decide +kernel
 
-theorem simple_check : simpleOK () = true := by
-  rw [simpleOK, simple_g, simple_perf, simple_u, simple_h, simple_fix, simple_nc]
-  rfl
-
 end CertificateChecks.KernelCo2Jc

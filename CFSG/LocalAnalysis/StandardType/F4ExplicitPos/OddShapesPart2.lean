@@ -82,19 +82,19 @@ theorem f4_rank_ge_three_component_is_levi_odd
     omega
   · refine ⟨v, f4LeviB3, Or.inl rfl, ?_,
       by rw [hrank]; rfl, by rw [hncard]; exact kacCount_F4_B3⟩
-    rw [hi', rootsOf_eq_parabolicRoots_narrow kacF4 facts_F4 (J := f4LeviB3)
+    rw [hi', CFSG.HardMathSupport.Solomon.Coordinator.LieComp.rootsOf_eq_parabolicRoots kacF4 facts_F4 (J := f4LeviB3)
       (by rw [hCdef]; decide)
-      (fun j => by rw [hCdef, mem_f4LeviB3_narrow]; revert j; decide)]
+      (fun j => by rw [hCdef, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.mem_f4LeviB3]; revert j; decide)]
   · refine ⟨v, f4LeviC3, Or.inr rfl, ?_,
       by rw [hrank]; rfl, by rw [hncard]; exact kacCount_F4_C3⟩
-    rw [hi', rootsOf_eq_parabolicRoots_narrow kacF4 facts_F4 (J := f4LeviC3)
+    rw [hi', CFSG.HardMathSupport.Solomon.Coordinator.LieComp.rootsOf_eq_parabolicRoots kacF4 facts_F4 (J := f4LeviC3)
       (by rw [hCdef]; decide)
-      (fun j => by rw [hCdef, mem_f4LeviC3_narrow]; revert j; decide)]
+      (fun j => by rw [hCdef, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.mem_f4LeviC3]; revert j; decide)]
   · exact (not_comp_eq_B4_F4_odd hNodd hμ hcomp).elim
   · exfalso
     apply ha1
-    refine eq_one_of_simple_mem_class_narrow i (fun j => ?_)
-    rw [hi', rootsOf_eq_parabolicRoots_narrow kacF4 facts_F4 (J := Set.univ) (by rw [hCdef]; decide)
+    refine Solomon.Coordinator.LieComp.eq_one_of_simple_mem_class i (fun j => ?_)
+    rw [hi', CFSG.HardMathSupport.Solomon.Coordinator.LieComp.rootsOf_eq_parabolicRoots kacF4 facts_F4 (J := Set.univ) (by rw [hCdef]; decide)
       (fun j => by simp only [Set.mem_univ, iff_true]; rw [hCdef]; revert j; decide)]
     exact ⟨v⁻¹ • Pi.single j 1, ⟨IsRoot.smul (isRoot_single _ j) v⁻¹, fun i hi =>
       (hi (Set.mem_univ i)).elim⟩, smul_inv_smul v _⟩

@@ -7,20 +7,13 @@ public import Mathlib.Data.Nat.Bitwise
 public import Mathlib.Tactic.Basify
 public import Mathlib.Tactic.ENatToNat
 public import Std.Tactic.BVDecide.Normalize.Prop
+import CFSG.Init.Core
 
 public section
 
 namespace CFSG.KC.PackPerm
 
 open CFSG.KS.PK CFSG.CGT.T75JM
-
-private theorem band_eq_true {a b : Bool} :
-    Bool.rec (motive := fun _ => Bool) false b a = true ↔ a = true ∧ b = true := by
-  cases a <;> simp
-
-private theorem bnot_eq_true {a : Bool} :
-    Bool.rec (motive := fun _ => Bool) true false a = true ↔ a = false := by
-  cases a <;> simp
 
 private theorem pack8_cons (x : Nat) (l : List Nat) (hx : x < 256) :
     pack8 (x :: l) = 256 * pack8 l + x := by
@@ -58,7 +51,7 @@ private theorem allLt_eq_true {n : Nat} {f : Nat → Bool} :
   | zero => simp [allLt]
   | succ n ih =>
     change Bool.rec (motive := fun _ => Bool) false (allLt n f) (f n) = true ↔ _
-    rw [band_eq_true, ih]
+    rw [band_true, ih]
     refine ⟨fun ⟨h1, h2⟩ i hi => ?_, fun h => ⟨h n (by omega), fun i hi => h i (by omega)⟩⟩
     rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
     exacts [h2 i hi, h1]
@@ -69,7 +62,7 @@ private theorem entriesLt_eq_true {d : Nat} {l : List Nat} :
   | nil => simp [entriesLt]
   | cons x l ih =>
     change Bool.rec (motive := fun _ => Bool) false (entriesLt d l) (Nat.blt x d) = true ↔ _
-    rw [band_eq_true, ih]
+    rw [band_true, ih]
     simp [Nat.blt_eq]
 
 private theorem listAll_eq_true {α : Type} {p : α → Bool} {l : List α} :
@@ -79,7 +72,7 @@ private theorem listAll_eq_true {α : Type} {p : α → Bool} {l : List α} :
   | nil => simp
   | cons x l ih =>
     change Bool.rec (motive := fun _ => Bool) false _ (p x) = true ↔ _
-    rw [band_eq_true, ih]
+    rw [band_true, ih]
     simp
 
 private theorem tabOk_sound {d : Nat} {l : List Nat} (hd : d ≤ 256)
@@ -87,7 +80,7 @@ private theorem tabOk_sound {d : Nat} {l : List Nat} (hd : d ≤ 256)
     IsPermN d (fun x => l.getD x x) ∧ ∀ x < d, pget (pack8 l) x = l.getD x x := by
   change Bool.rec (motive := fun _ => Bool) false
     (Bool.rec (motive := fun _ => Bool) false _ (entriesLt d l)) (Nat.beq l.length d) = true at h
-  rw [band_eq_true, band_eq_true, Nat.beq_eq, entriesLt_eq_true] at h
+  rw [band_true, band_true, Nat.beq_eq, entriesLt_eq_true] at h
   obtain ⟨hlen, hlt, hinj⟩ := h
   have hget : ∀ x < d, pget (pack8 l) x = l.getD x x := by
     intro x hx
@@ -96,7 +89,7 @@ private theorem tabOk_sound {d : Nat} {l : List Nat} (hd : d ≤ 256)
   have hinj' : ∀ x < d, ∀ y < x, pget (pack8 l) x ≠ pget (pack8 l) y := by
     intro x hx y hy hxy
     have := (allLt_eq_true.1 ((allLt_eq_true.1 hinj) x hx)) y hy
-    rw [bnot_eq_true, hxy] at this
+    rw [bNot_true, hxy] at this
     simp at this
   refine ⟨⟨fun x hx => ?_, fun x hx y hy hxy => ?_⟩, hget⟩
   · exact hlt _ (by simp [List.getD, hlen ▸ hx])
@@ -130,7 +123,7 @@ theorem relCheck_sound {d : Nat} {l₀ l₁ : List Nat} {eqs : List (List Nat ×
   change Bool.rec (motive := fun _ => Bool) false (Bool.rec (motive := fun _ => Bool) false
     (Bool.rec (motive := fun _ => Bool) false (Bool.rec (motive := fun _ => Bool) false _ _)
       (tabOk d l₁ (pack8 l₁))) (tabOk d l₀ (pack8 l₀))) (Nat.ble d 256) = true at h
-  rw [band_eq_true, band_eq_true, band_eq_true, band_eq_true, Nat.ble_eq, listAll_eq_true,
+  rw [band_true, band_true, band_true, band_true, Nat.ble_eq, listAll_eq_true,
     listAll_eq_true] at h
   obtain ⟨hd, ht₀, ht₁, heq, hne⟩ := h
   have h₀ := tabOk_sound hd ht₀
@@ -142,7 +135,7 @@ theorem relCheck_sound {d : Nat} {l₀ l₁ : List Nat} {eqs : List (List Nat ×
     exact Nat.eq_of_beq_eq_true (this x x.isLt)
   · have := hne u hu
     change Bool.rec (motive := fun _ => Bool) true false _ = true at this
-    rw [bnot_eq_true] at this
+    rw [bNot_true] at this
     have hall : allLt d (fun x => Nat.beq (wimg (pack8 l₀) (pack8 l₁) u x) x) = true := by
       refine allLt_eq_true.2 fun x hx => ?_
       have := wimg_eq h₀ h₁ u ⟨x, hx⟩

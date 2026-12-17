@@ -11,6 +11,7 @@ public import CFSG.RankThree.GroupTheory.SteinbergBYSectionNineResidual
 public import CFSG.RankThree.LocalRank.SelectorCases
 public import CFSG.RankThree.PartOne.Assembly
 public import CFSG.RankThree.PartOne.S10.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
 
 public section
 
@@ -37,7 +38,7 @@ theorem map_sSup_le {S : Set (Subgroup G)} (φ : G →* G) (hS : ∀ K ∈ S, K.
 
 theorem map_conj_injective {t : G} (ht : t * t = 1) {A B : Subgroup G}
     (h : A.map (MulAut.conj t).toMonoidHom = B.map (MulAut.conj t).toMonoidHom) : A = B := by
-  rw [← X10CV.map_conj_map_conj ht A, h, X10CV.map_conj_map_conj ht B]
+  rw [← map_conj_map_conj_of_mul_self ht A, h, map_conj_map_conj_of_mul_self ht B]
 
 variable [Finite G]
 
@@ -64,13 +65,13 @@ theorem exists_isComponent_le_sup_conj {t : G} (ht : t * t = 1) {M : Subgroup G}
       exact sup_le (le_centralizer_iff.mp hYW) (le_centralizer_iff.mp hYWt)
     have hnX : t ∈ normalizer ((W ⊔ W.map φ : Subgroup G) : Set G) :=
       mem_normalizer_of_map_conj_le ht (by
-        rw [Subgroup.map_sup, hφ, X10CV.map_conj_map_conj ht, sup_comm])
+        rw [Subgroup.map_sup, hφ, map_conj_map_conj_of_mul_self ht, sup_comm])
     have hnY : t ∈ normalizer ((sSup S : Subgroup G) : Set G) := by
       refine mem_normalizer_of_map_conj_le ht (map_sSup_le φ fun K hK => ?_)
       obtain ⟨hK, h1, h2⟩ := hK
       refine ⟨LocalCores.isComponent_map_mulEquiv (MulAut.conj t) hK, fun h => h2 ?_,
         fun h => h1 (map_conj_injective ht h)⟩
-      rw [← h, hφ, X10CV.map_conj_map_conj ht]
+      rw [← h, hφ, map_conj_map_conj_of_mul_self ht]
     have hEle : layer G ≤ (W ⊔ W.map φ) ⊔ sSup S := sSup_le fun K hK => by
       by_cases h1 : K = W
       · rw [h1]
@@ -96,7 +97,7 @@ theorem exists_isComponent_le_sup_conj {t : G} (ht : t * t = 1) {M : Subgroup G}
 theorem map_conj_eq_of_le {t : G} {W M : Subgroup G} (hW : IsComponent W) (hMW : M ≤ W)
     (hMC : M ≤ centralizer ({t} : Set G)) (hMp : ⁅M, M⁆ = M) (hM1 : M ≠ ⊥) :
     W.map (MulAut.conj t).toMonoidHom = W :=
-  X10CV.map_conj_eq_of_mem_normalizer (Pump516.mem_normalizer_of_le_centralizer hW hMW hMp hM1 hMC)
+  map_conj_eq_of_mem_normalizer' (Pump516.mem_normalizer_of_le_centralizer hW hMW hMp hM1 hMC)
 
 theorem commute_of_map_conj_ne {t : G} {W : Subgroup G} (hW : IsComponent W)
     (hne : W.map (MulAut.conj t).toMonoidHom ≠ W) :
@@ -121,7 +122,7 @@ theorem isQuasisimple_range_diagHom {t : G} {W : Subgroup G} (hW : IsComponent W
       calc (x : G) = (t * x * t⁻¹)⁻¹ := eq_inv_of_mul_eq_one_left h1
         _ = t * x⁻¹ * t⁻¹ := by group
     rw [h2]
-    exact X10CV.conj_mem_map_conj (inv_mem hx)
+    exact conj_mem_map (inv_mem hx)
   obtain ⟨-, -, a, b, hab⟩ := hW.1
   obtain ⟨a, rfl⟩ := QuotientGroup.mk_surjective a
   obtain ⟨b, rfl⟩ := QuotientGroup.mk_surjective b
@@ -136,7 +137,7 @@ theorem range_diagHom_le_centralizer {t : G} (ht : t * t = 1) {W : Subgroup G}
     (X10CV.diagHom t hc).range ≤ centralizer ({t} : Set G) := by
   rintro _ ⟨x, rfl⟩
   rw [mem_centralizer_singleton_iff, commute_iff_eq, X10CV.diagHom_apply]
-  have h1 := hc x x.2 (t * x * t⁻¹) (X10CV.conj_mem_map_conj x.2)
+  have h1 := hc x x.2 (t * x * t⁻¹) (conj_mem_map x.2)
   have hti : t⁻¹ = t := inv_eq_of_mul_eq_one_right ht
   have e1 : (x : G) * (t * x * t⁻¹) * t = x * t * x := by group
   have e2 : t * ((x : G) * (t * x * t⁻¹)) = x * t⁻¹ * x := by

@@ -21,10 +21,6 @@ section Sylow
 
 variable [Finite G] {p : ℕ} [Fact p.Prime]
 
-theorem card_sylow_map {K : Subgroup G} (S : Sylow p K) :
-    Nat.card ((S : Subgroup K).map K.subtype) = p ^ (Nat.card K).factorization p := by
-  rw [Subgroup.card_map_of_injective K.subtype_injective, S.card_eq_multiplicity]
-
 theorem exists_sylow_map_eq_of_card {K P : Subgroup G} (hPK : P ≤ K)
     (hcard : Nat.card P = p ^ (Nat.card K).factorization p) :
     ∃ S : Sylow p K, (S : Subgroup K).map K.subtype = P := by
@@ -105,16 +101,5 @@ theorem centralizer_conj_eq_map (y g : G) :
     calc g * w * g⁻¹ * (g * y * g⁻¹) = g * (w * y) * g⁻¹ := by group
       _ = g * (y * w) * g⁻¹ := by rw [hw]
       _ = g * y * g⁻¹ * (g * w * g⁻¹) := by group
-
-theorem exists_mem_ne_one_of_one_lt_card {E : Subgroup G} (hE : 1 < Nat.card E) :
-    ∃ r ∈ E, r ≠ 1 := by
-  by_contra hnone
-  push Not at hnone
-  have hbot : E = ⊥ := (Subgroup.eq_bot_iff_forall E).mpr hnone
-  rw [hbot, Subgroup.card_bot] at hE
-  exact lt_irrefl 1 hE
-
-theorem isPGroup_two_of_isElemAbelian {Q : Subgroup G} (hQ : CFSG.Open.IsElemAbelian 2 Q) :
-    IsPGroup 2 Q := CFSG.Open.IsElemAbelian.isPGroup hQ
 
 end CFSG.ShultStronglyClosedTI.CyclicSemiregular

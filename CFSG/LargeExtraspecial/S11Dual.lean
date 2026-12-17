@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S11ThreeA
+import CFSG.Mathlib.RingTheory.ZMod.LocalRing
 
 public section
 
@@ -78,9 +79,9 @@ theorem Hyp.conf_conj (hy : Hyp S g) {w σ g₁ u₁ d₁ : G}
   have hR : Rbar S (w⁻¹ * g₁) (S.ρ ⟨w⁻¹ * σ * w, hM⟩) ≠ S.Lbar (w⁻¹ * g₁) := by
     intro hR
     have h1 := Vt_le_span_of_Rbar_eq hy'.hyp4 hy'.cons hR hdV
-    rcases mem_span_cl_iff.mp h1 with h0 | h0
+    rcases mem_span_singleton_iff.mp h1 with h0 | h0
     · rcases (S.cl_eq_zero_iff hd'Q).mp h0 with h2 | h2
-      · exact conj_z_ne_one S _ h2
+      · exact Setting.s12_conj_z_ne_one S _ h2
       · exact hd'z h2
     · rcases (S.cl_eq_cl_iff hb'Q hd'Q).mp h0.symm with h2 | h2
       · apply hdb

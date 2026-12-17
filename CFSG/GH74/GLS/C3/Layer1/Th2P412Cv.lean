@@ -4,6 +4,9 @@ public import CFSG.GH74.GLS.C3.Layer1.Th2P412E8
 public import CFSG.GH74.GLS.C3.Layer1.Th2P412Gen
 public import CFSG.GH74.GLS.C3.Layer1.Th2P412Fus
 public import Certificates.Kernel.ThCent.Leaves
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
 
 public section
 
@@ -23,7 +26,7 @@ include F
 
 theorem x_central_conj [Finite G] : ∀ w ∈ conjugate (T ⊓ K) a, w * x = x * w := by
   intro w hw
-  have hp : a * w * a⁻¹ ∈ T ⊓ K := mem_conjugate_iff'.1 hw
+  have hp : a * w * a⁻¹ ∈ T ⊓ K := ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hw
   have hzc := F.z_central _ hp
   have e1 : w * x = a⁻¹ * ((a * w * a⁻¹) * z) * a := by rw [← F.a_z_a]; group
   have e2 : x * w = a⁻¹ * (z * (a * w * a⁻¹)) * a := by rw [← F.a_z_a]; group
@@ -34,7 +37,7 @@ theorem eq_v_of_central [Finite G] {s : G} (hsS : s ∈ S) (hs1 : s ≠ 1)
   by_cases hsT : s ∈ T
   · have hs' : s ∈ (T ⊓ K) ⊔ conjugate (T ⊓ K) a := F.T_eq ▸ hsT
     obtain ⟨p, hp, q, hq, hpq⟩ :=
-      CFSG.GH74.GLS.C3.Layer1.Bk.mem_sup_of_commute F.core.comm_P_conj hs'
+      LocalAnalysis.RankThreeTheoremC.u3l42_decomp F.core.comm_P_conj hs'
     have hpc : ∀ p₁ ∈ T ⊓ K, p₁ * p = p * p₁ := by
       intro p₁ hp₁
       have h1 := hc p₁ (F.core.T_le_S hp₁.1)
@@ -126,7 +129,7 @@ theorem card_CS_le [Finite G] {s₁ : G} (hs₁ : s₁ ∈ T ⊓ K) (hs₁1 : s�
     rw [F.core.P_inf_conj] at this
     exact this
   have hAA : Nat.card ↥(A ⊔ conjugate A a) ≤ 16 := by
-    rw [card_sup_of_commute_of_disjoint hcomm hdisj, card_conjugate']
+    rw [card_sup_of_commute_of_inf hcomm hdisj, Stage1.Thm3.Sec8.conjugate_card]
     exact (Nat.mul_le_mul hA4 hA4).trans (by norm_num)
   have hle : S ⊓ centralizer (Esub x z a s₁ : Set G) ≤ A ⊔ conjugate A a := by
     rintro t ⟨htS, htE⟩
@@ -142,7 +145,7 @@ theorem card_CS_le [Finite G] {s₁ : G} (hs₁ : s₁ ∈ T ⊓ K) (hs₁1 : s�
     have hty : (tt a s₁ s₁) * t = t * (tt a s₁ s₁) := hcomm_e _ (y0_mem_Esub x z a s₁)
     have ht' : t ∈ (T ⊓ K) ⊔ conjugate (T ⊓ K) a := F.T_eq ▸ htT
     obtain ⟨p, hp, q, hq, hpq⟩ :=
-      CFSG.GH74.GLS.C3.Layer1.Bk.mem_sup_of_commute F.core.comm_P_conj ht'
+      LocalAnalysis.RankThreeTheoremC.u3l42_decomp F.core.comm_P_conj ht'
     obtain ⟨s₁', hs₁'def⟩ : ∃ s₁', s₁' = a⁻¹ * s₁ * a := ⟨_, rfl⟩
     have hs₁' : s₁' ∈ conjugate (T ⊓ K) a := by
       rw [hs₁'def]; exact conj_mem_conj (K := K) (T := T) (a := a) hs₁
@@ -163,8 +166,8 @@ theorem card_CS_le [Finite G] {s₁ : G} (hs₁ : s₁ ∈ T ⊓ K) (hs₁1 : s�
       (Subgroup.mul_mem _ hq hs₁') (Subgroup.mul_mem _ hs₁' hq) hcpq
     have hpA : p ∈ A := ⟨hp, Subgroup.mem_centralizer_singleton_iff.2 hpc⟩
     have hqA : q ∈ conjugate A a := by
-      rw [mem_conjugate_iff']
-      refine ⟨mem_conjugate_iff'.1 hq, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
+      rw [ASVolI.ChIJK.burnsideI2BN_mem_conjugate]
+      refine ⟨ASVolI.ChIJK.burnsideI2BN_mem_conjugate.1 hq, Subgroup.mem_centralizer_singleton_iff.2 ?_⟩
       have e1 : (a * q * a⁻¹) * s₁ = a * (q * s₁') * a⁻¹ := by rw [hs₁'def]; group
       have e2 : s₁ * (a * q * a⁻¹) = a * (s₁' * q) * a⁻¹ := by rw [hs₁'def]; group
       rw [commute_iff_eq, e1, e2, hqc]
@@ -224,9 +227,9 @@ open Subgroup CFSG CFSG.ABGLocalTools CFSG.GH74.GLS.Th2 CFSG.GH74.GLS.Th2.P43f
 theorem mem_S_of_commute {G : Type} [Group G] [Finite G] {S : Subgroup G} (hS : IsSylowOf 2 S ⊤)
     {v : G} (hv2 : v * v = 1) (hvc : ∀ s ∈ S, s * v = v * s) : v ∈ S := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  have hvp : IsPGroup 2 ↥(zpowers v) := (isElementaryAbelian_zpowers_of_sq hv2).isPGroup 2 _
+  have hvp : IsPGroup 2 ↥(zpowers v) := (C3.Layer1.Thm1G33.elemAbelian_zpowers hv2).isPGroup 2 _
   have hnorm : zpowers v ≤ normalizer (S : Set G) := by
-    refine zpowers_le.2 (C3.Layer2.L4.TIData.mem_normalizer_of_forall S fun e he => ?_)
+    refine zpowers_le.2 (ksm_mem_normalizer_of_map_le S fun e he => ?_)
     have : v * e * v⁻¹ = e := by rw [← hvc e he]; group
     rw [this]
     exact he

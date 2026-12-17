@@ -2,6 +2,8 @@ module
 
 public import CFSG.Timmesfeld.Moufang.Endgame
 public import CFSG.Certificates.WordPresentation
+import CFSG.Mathlib.Algebra.Group.Conj
+import CFSG.Shared.Mathlib.Algebra.Group.Basic_4
 
 public section
 
@@ -11,17 +13,6 @@ open CFSG.Certificates
 open scoped commutatorElement
 
 variable {G : Type*} [Group G]
-
-theorem isConj_of_mul_pow_three {a b : G} (ha : a * a = 1) (hb : b * b = 1)
-    (h : (a * b) ^ 3 = 1) : IsConj a b := by
-  have ha' : a⁻¹ = a := inv_eq_of_mul_eq_one_right ha
-  have hb' : b⁻¹ = b := inv_eq_of_mul_eq_one_right hb
-  rw [isConj_iff]
-  refine ⟨a * b, ?_⟩
-  calc a * b * a * (a * b)⁻¹ = (a * b) * (a * b) * (a * b) * b⁻¹ := by
-        conv_lhs => rw [mul_inv_rev, ha', hb']
-        group
-    _ = b := by rw [← pow_three', h, one_mul, hb']
 
 theorem isConj_of_mul_pow_five {a b : G} (ha : a * a = 1) (hb : b * b = 1)
     (h : (a * b) ^ 5 = 1) : IsConj a b := by
@@ -43,7 +34,7 @@ theorem LineConfig.isConj {n : ℕ} {d c : G} {x : Fin n → G} (h : LineConfig 
   have hdx : d * x i * (d * x i) = 1 := by
     rw [show d * x i * (d * x i) = d * (x i * d) * x i by group, ← (h.d_comm i).eq,
       show d * (d * x i) * x i = (d * d) * (x i * x i) by group, h.d_sq, h.x_sq i, one_mul]
-  exact ⟨hdc.trans (isConj_of_mul_pow_three h.c_sq (h.x_sq i) (h.cx_pow i)),
+  exact ⟨hdc.trans (StandardType.ZS.isConj_of_mul_pow_three h.c_sq (h.x_sq i) (h.cx_pow i)),
     hdc.trans (isConj_of_mul_pow_five h.c_sq hdx (h.cdx_pow i))⟩
 
 @[expose] def letterD {n : ℕ} : Fin (n + 2) × Bool := (0, true)

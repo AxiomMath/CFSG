@@ -40,7 +40,7 @@ theorem not_commute_of_orderOf_four_of_star (hΩ : HypOmegaMod Ω) (hK : K ∈ �
     (hJt : J ∉ twinSet Ω K) {x : G} (hx : x ∈ J) (hx4 : orderOf x = 4) : z * x ≠ x * z := by
   intro hxz
   obtain ⟨tJ, htJ⟩ := hΩ.exists_uniqueInvolution hJ
-  have hxx : x * x = tJ := T7A.sq_eq_of_orderOf_four htJ hx hx4
+  have hxx : x * x = tJ := Uniform.U4.mul_self_eq_of_orderOf_four htJ hx hx4
   have hxC : x ∈ J ⊓ Subgroup.centralizer ({z} : Set G) :=
     ⟨hx, Subgroup.mem_centralizer_singleton_iff.mpr hxz.symm⟩
   have hx2 : IsPGroup 2 (Subgroup.zpowers x) := by

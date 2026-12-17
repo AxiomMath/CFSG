@@ -1,6 +1,7 @@
 module
 
 public import CFSG.CGT.PushingUpLit.LIT.Foote.Top
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -11,16 +12,6 @@ open CFSG.ComponentClassification.AschbacherTightEmbedding
 open scoped commutatorElement
 
 variable {G : Type} [Group G]
-
-theorem le_normalizer_of_forall {H K : Subgroup G} (h : ∀ k ∈ K, ∀ a ∈ H, k * a * k⁻¹ ∈ H) :
-    K ≤ Subgroup.normalizer (H : Set G) := by
-  intro k hk
-  rw [Subgroup.mem_normalizer_iff]
-  intro a
-  refine ⟨fun ha => h k hk a ha, fun ha => ?_⟩
-  have := h k⁻¹ (K.inv_mem hk) _ ha
-  have e : k⁻¹ * (k * a * k⁻¹) * k⁻¹⁻¹ = a := by group
-  rwa [e] at this
 
 @[expose] def diagHom (B : Subgroup G) (u : G)
     (hcomm : ∀ b ∈ B, ∀ b' ∈ B, b' * (u⁻¹ * b * u) = (u⁻¹ * b * u) * b') : ↥B →* G :=
@@ -244,7 +235,7 @@ theorem diag_dichotomy {B : Subgroup G} (hB : QBlock B) (δ : ↥B →* G) {C : 
     rw [hNAdef]
     exact Subgroup.map_subtype_le _
   have hBNA : B ≤ Subgroup.normalizer (NA : Set G) := by
-    refine le_normalizer_of_forall fun b hb a ha => ?_
+    refine W_le_normalizer_of fun b hb a ha => ?_
     obtain ⟨α, hαA, rfl⟩ := (hNAmem a).1 ha
     have hδ : δ ⟨b, hb⟩ ∈ δ.range := ⟨⟨b, hb⟩, rfl⟩
     have h1 := (Subgroup.mem_normalizer_iff.1 (hKA hδ) (δ α)).1 hαA

@@ -42,12 +42,12 @@ theorem tau2_mem_Lz : tau2 ∈ Lz := wPerm_lz_mem _
 theorem tau1_comm : tau1 * r0 = r0 * tau1 := by
   have h := hasArr_mul hasArr_tau1 hasArr_r0
   rw [show cArr t1Arr r0Arr = cArr r0Arr t1Arr by decide +kernel] at h
-  exact perm_eq_of_hasArr h (hasArr_mul hasArr_r0 hasArr_tau1)
+  exact CFSG.Quasithin.H.Mathieu.eq_of_hasArr h (hasArr_mul hasArr_r0 hasArr_tau1)
 
 theorem tau2_comm : tau2 * r0 = r0 * tau2 := by
   have h := hasArr_mul hasArr_tau2 hasArr_r0
   rw [show cArr t2Arr r0Arr = cArr r0Arr t2Arr by decide +kernel] at h
-  exact perm_eq_of_hasArr h (hasArr_mul hasArr_r0 hasArr_tau2)
+  exact CFSG.Quasithin.H.Mathieu.eq_of_hasArr h (hasArr_mul hasArr_r0 hasArr_tau2)
 
 @[expose] noncomputable def tau1Aut : MulAut W11 :=
   rho11 AutPerm le_rfl ⟨tau1, Lz_le tau1_mem_Lz⟩
@@ -61,9 +61,6 @@ theorem toW11_inv (m : ℕ) : (toW 11 m)⁻¹ = toW 11 m :=
 theorem rho11_mem_img11_of_mem {Γ : Subgroup (Equiv.Perm (Fin 24))} {σ : Equiv.Perm (Fin 24)}
     (hσ : σ ∈ Γ) (hσA : σ ∈ AutPerm) : rho11 AutPerm le_rfl ⟨σ, hσA⟩ ∈ img11 Γ :=
   ⟨⟨σ, hσA⟩, Subgroup.mem_subgroupOf.2 hσ, rfl⟩
-
-theorem img11_le_of_le {A B : Subgroup (Equiv.Perm (Fin 24))} (h : A ≤ B) : img11 A ≤ img11 B :=
-  Subgroup.map_mono fun _ hx => Subgroup.mem_subgroupOf.2 (h (Subgroup.mem_subgroupOf.1 hx))
 
 theorem tau1Aut_mem_Lz : tau1Aut ∈ img11 Lz := rho11_mem_img11_of_mem tau1_mem_Lz _
 
@@ -198,7 +195,7 @@ theorem exists_conj_r0
     group
 
 theorem fix_z0_of_mem_KSp {g : MulAut W11} (hg : g ∈ img11 KSp) : g z0 = z0 :=
-  mem_centSub_zpowers.1 (img11_Lz_le_centSub (img11_le_of_le KSp_le_Lz hg))
+  mem_centSub_zpowers.1 (img11_Lz_le_centSub (H156.img11_mono KSp_le_Lz hg))
 
 theorem exists_comm_witness
     {σ : MulAut W11}
@@ -210,13 +207,13 @@ theorem exists_comm_witness
       τ₁ v₁ * v₁⁻¹ * (τ₂ v₂ * v₂⁻¹) = z0 := by
   have hσ' : σ ∈ img11 KSp ⊔ zpowers r0Aut := (Subgroup.ext_iff.1 O23In_Sz_eq σ).1 hσ
   obtain ⟨g, hg, j, -, rfl⟩ := exists_conj_r0 hσ' h3 h1
-  have hgA : g ∈ img11 AutPerm := img11_le_of_le (KSp_le_Lz.trans Lz_le) hg
+  have hgA : g ∈ img11 AutPerm := H156.img11_mono (KSp_le_Lz.trans Lz_le) hg
   have hgz : g z0 = z0 := fix_z0_of_mem_KSp hg
   have hgz' : g⁻¹ z0 = z0 := by
     conv_lhs => rw [← hgz]
     exact MulAut.inv_apply_self _ _ z0
-  have hτ1 : tau1Aut ∈ img11 AutPerm := img11_le_of_le Lz_le tau1Aut_mem_Lz
-  have hτ2 : tau2Aut ∈ img11 AutPerm := img11_le_of_le Lz_le tau2Aut_mem_Lz
+  have hτ1 : tau1Aut ∈ img11 AutPerm := H156.img11_mono Lz_le tau1Aut_mem_Lz
+  have hτ2 : tau2Aut ∈ img11 AutPerm := H156.img11_mono Lz_le tau2Aut_mem_Lz
   have hz1 : tau1Aut z0 = z0 := mem_centSub_zpowers.1 (img11_Lz_le_centSub tau1Aut_mem_Lz)
   have hz2 : tau2Aut z0 = z0 := mem_centSub_zpowers.1 (img11_Lz_le_centSub tau2Aut_mem_Lz)
   have hc1 : tau1Aut * r0Aut ^ j = r0Aut ^ j * tau1Aut := ((Commute.pow_right tau1Aut_comm j)).eq

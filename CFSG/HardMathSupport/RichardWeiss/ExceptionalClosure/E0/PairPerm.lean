@@ -2,6 +2,7 @@ module
 
 public import CFSG.HardMathSupport.RichardWeiss.ExceptionalClosure.E0.Shape
 public import Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Perm.Support
 
 public section
 
@@ -12,18 +13,6 @@ open Equiv Equiv.Perm
 variable {N : ℕ} {P : Subgroup (Perm (Fin N))} {ω : Perm (Fin N)} {Δ₀ : Finset (Fin N)}
 
 @[expose] def pairTransp (ω : Perm (Fin N)) (a b : Fin N) : Perm (Fin N) := swap a b * swap (ω a) (ω b)
-
-theorem swap_swap_disjoint {a b c d : Fin N} (h1 : a ≠ c) (h2 : a ≠ d) (h3 : b ≠ c)
-    (h4 : b ≠ d) : (swap a b).Disjoint (swap c d) := by
-  intro x
-  by_cases hx : x = a ∨ x = b
-  · right
-    rcases hx with rfl | rfl
-    · exact swap_apply_of_ne_of_ne h1 h2
-    · exact swap_apply_of_ne_of_ne h3 h4
-  · left
-    push Not at hx
-    exact swap_apply_of_ne_of_ne hx.1 hx.2
 
 theorem pairTransp_even {a b : Fin N} (hab : b ≠ a) : pairTransp ω a b ∈ alternatingGroup (Fin N) := by
   rw [Perm.mem_alternatingGroup]

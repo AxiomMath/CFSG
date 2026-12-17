@@ -1,6 +1,9 @@
 module
 
 public import CFSG.Quasithin.H13.A6S13826i
+import CFSG.Mathlib.Algebra.Group.Nat.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -13,15 +16,6 @@ open scoped commutatorElement
 namespace A6Gen
 
 variable {G : Type} [Group G]
-
-theorem exists_gen_of_card_two {A : Subgroup G} (hA : Nat.card A = 2) :
-    ∃ a ∈ A, a ≠ 1 ∧ ∀ b ∈ A, b = 1 ∨ b = a := by
-  obtain ⟨y, hy, huniq⟩ := (Nat.card_eq_two_iff' (1 : ↥A)).mp hA
-  refine ⟨y, y.2, fun h => hy (Subtype.ext h), fun b hb => ?_⟩
-  by_cases hb1 : b = 1
-  · exact Or.inl hb1
-  · right
-    exact congrArg Subtype.val (huniq ⟨b, hb⟩ fun e => hb1 (congrArg Subtype.val e))
 
 theorem mem_or_mul_inv_mem_of_sup {A Y : Subgroup G}
     (hAY : A ≤ Subgroup.normalizer (Y : Set G)) {a : G} (hA : ∀ b ∈ A, b = 1 ∨ b = a) {x : G}
@@ -39,7 +33,7 @@ theorem mem_or_mul_inv_mem_of_sup {A Y : Subgroup G}
 theorem comm_mem_of_elem {F : Subgroup G} (hF : IsElemAbelian 2 F) (Q : Subgroup G) :
     ∀ f ∈ F, ∀ f' ∈ F, f * f' * f⁻¹ * f'⁻¹ ∈ Q := by
   intro f hf f' hf'
-  rw [isElemAbelian_comm hF hf hf']
+  rw [StandardType.a8nr_comm_of_mem hF hf hf']
   simp [mul_assoc]
 
 theorem sq_mem_of_elem {F : Subgroup G} (hF : IsElemAbelian 2 F) (Q : Subgroup G) :
@@ -52,9 +46,6 @@ theorem two_mul_le_of_pow {r i : ℕ} (h : (2 ^ r) ^ 2 ≤ (2 ^ i) ^ 3) : 2 * r 
   rw [← pow_mul, ← pow_mul] at h
   have := (pow_le_pow_iff_right₀ (by norm_num : (1 : ℕ) < 2)).1 h
   omega
-
-theorem le_of_two_pow_le {r i : ℕ} (h : 2 ^ r ≤ 2 ^ i) : r ≤ i :=
-  (pow_le_pow_iff_right₀ (by norm_num : (1 : ℕ) < 2)).1 h
 
 end A6Gen
 
@@ -72,7 +63,7 @@ theorem relIndex_Uγ_eq {γ γ' : F8.Geom T L H} {g : ↥((L ⊔ T) ⊔ H)}
     (F8.Uγ S.V3 H (g : G) ⊓ pCoreOf 2 H).relIndex (F8.Uγ S.V3 H (g : G)) =
       2 ^ mIdx (F8.Uγ S.V3 H (g : G)) (F8.Dγ S.V3 (fsuV1 T V) H (g : G)) := by
   rw [← hd.hF.Dγ_eq_inf_pCoreOf s]
-  exact HypF98.relIndex_eq_two_pow_mIdx (isPGroup_of_isElemAbelian hd.hF.isElemAbelian_Uγ)
+  exact HypF98.relIndex_eq_two_pow_mIdx (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hd.hF.isElemAbelian_Uγ)
 
 theorem not_Uγ_le {γ γ' : F8.Geom T L H} {g : ↥((L ⊔ T) ⊔ H)} (s : F8Setup T V L H γ γ' g)
     (hDγ : F8.Dγ S.V3 (fsuV1 T V) H (g : G) < F8.Uγ S.V3 H (g : G)) :
@@ -95,7 +86,7 @@ theorem false_of_ia (h13314 : Stmt13_3_14)
       mIdx (F8.Uγ S.V3 H (g : G)) (F8.Dγ S.V3 (fsuV1 T V) H (g : G))) : False := by
   have hF := hd.hF
   have : IsMulCommutative ↥(conjClosure S.V3 H) := hF.F911_3.1
-  have hU2 : IsPGroup 2 (conjClosure S.V3 H) := isPGroup_of_isElemAbelian hF.F911_3
+  have hU2 : IsPGroup 2 (conjClosure S.V3 H) := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.F911_3
   have hsU := hd.secU hV1W hWU.le le_rfl (le_normalizer_conjClosure _ _) hHW (hd.knt_top hWU)
     hαs hαk
   have hUγH := hF.Uγ_le_H s
@@ -114,7 +105,7 @@ theorem false_of_ia (h13314 : Stmt13_3_14)
     (A6Gen.sq_mem_of_elem hUγel _)
   rw [hr, hi'] at hrk
   rw [hr] at hr8
-  have hr3 := A6Gen.le_of_two_pow_le (hr8.trans (by norm_num : 8 ≤ 2 ^ 3))
+  have hr3 := RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow (hr8.trans (by norm_num : 8 ≤ 2 ^ 3))
   have h2r := A6Gen.two_mul_le_of_pow hrk
   obtain ⟨hv8, -⟩ := hsU.rank hmax hαs hαk h16 hVγH hVγQ (A6Gen.comm_mem_of_elem hVγel _)
     (A6Gen.sq_mem_of_elem hVγel _)
@@ -124,9 +115,9 @@ theorem false_of_ia (h13314 : Stmt13_3_14)
   have hDC : F8.DH S.V3 (fsuV1 T V) H (g : G) ≤
       centralizerMod W (conjClosure S.V3 H) (F8.Uγ S.V3 H (g : G)) :=
     fun x hx => ⟨hx.1, hHW (hd.UH_le_H hx.1), fun u hu => hA (hx.2.2 u hu)⟩
-  have hle := (Subgroup.relIndex_le_of_le_left hDC (relIndex_ne_zero' _ _)).trans hD2
+  have hle := (Subgroup.relIndex_le_of_le_left hDC (Stroth.s1_relIndex_ne_zero _ _)).trans hD2
   rw [hi'] at hle
-  have := A6Gen.le_of_two_pow_le (hle.trans (by norm_num : 2 ≤ 2 ^ 1))
+  have := RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow (hle.trans (by norm_num : 2 ≤ 2 ^ 1))
   omega
 
 theorem false_of_ib (h21 : Lem13821) (h16 : Lem13816)
@@ -150,7 +141,7 @@ theorem false_of_ib (h21 : Lem13821) (h16 : Lem13816)
   have hF := hd.hF
   have hF1 := hF.toHypF91
   have : IsMulCommutative ↥(conjClosure S.V3 H) := hF.F911_3.1
-  have hU2 : IsPGroup 2 (conjClosure S.V3 H) := isPGroup_of_isElemAbelian hF.F911_3
+  have hU2 : IsPGroup 2 (conjClosure S.V3 H) := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.F911_3
   have hsU := hd.secU hV1W hWU.le le_rfl (le_normalizer_conjClosure _ _) hHW (hd.knt_top hWU)
     hαs hαk
   have hUγH := hF.Uγ_le_H s
@@ -160,7 +151,7 @@ theorem false_of_ib (h21 : Lem13821) (h16 : Lem13816)
   have hUγQ := hd.not_Uγ_le s hDγ
   have hVγQ : ¬ F8.Uγ V H (g : G) ≤ pCoreOf 2 H := fun h => hUγQ (hF.Uγ_le_Vγ.trans h)
   have hr := hd.relIndex_Uγ_eq s
-  obtain ⟨a, -, -, hA2⟩ := A6Gen.exists_gen_of_card_two (hF.card_A₁ (g := g))
+  obtain ⟨a, -, -, hA2⟩ := exists_gen_of_card_two (hF.card_A₁ (g := g))
   have hAN : F8.A₁ (fsuV1 T V) (g : G) ≤ Subgroup.normalizer (fsuV1 T V : Set G) :=
     (hF.A₁_le_Uγ.trans hUγH).trans hF1.H_normalizes_V₁
   have hz : ∀ f ∈ F8.Uγ S.V3 H (g : G), ∀ x ∈ W, f * x * f⁻¹ * x⁻¹ ∈ fsuV1 T V ∨
@@ -175,7 +166,7 @@ theorem false_of_ib (h21 : Lem13821) (h16 : Lem13816)
     hUγH (A6Gen.sq_mem_of_elem hUγel _) hz
   rw [hr] at h2
   have hr1 : mIdx (F8.Uγ S.V3 H (g : G)) (F8.Dγ S.V3 (fsuV1 T V) H (g : G)) = 1 := by
-    have := A6Gen.le_of_two_pow_le (h2.trans (by norm_num : 2 ≤ 2 ^ 1))
+    have := RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow (h2.trans (by norm_num : 2 ≤ 2 ^ 1))
     omega
   obtain ⟨⟨-, hC1, -, -, -⟩, hVγ1, h3⟩ := lem13823_holds h21 h16 h36 h139 h1334 h13 h13314
     h13315 h1356two G T L V S hd.hS H hd.hH K hd.hK W hV1W hWU hHW hKW γ γ' g s hDγ hDH hle hr1
@@ -191,12 +182,12 @@ theorem false_of_ib (h21 : Lem13821) (h16 : Lem13816)
   have hidx : (centralizerMod W (conjClosure S.V3 H) (F8.Uγ V H (g : G))).relIndex
       (conjClosure S.V3 H) ≤ 2 := by
     have h1 := Subgroup.relIndex_le_of_le_left (L := conjClosure S.V3 H) hCle
-      (relIndex_ne_zero' _ _)
+      (Stroth.s1_relIndex_ne_zero _ _)
     rw [HypF98.relIndex_eq_two_pow_mIdx
       (Y := centralizerMod W (conjClosure S.V3 H) (F8.Uγ S.V3 H (g : G))) hU2, hC1] at h1
     simpa using h1
   have hV4 : 4 ≤ (F8.Uγ V H (g : G) ⊓ pCoreOf 2 H).relIndex (F8.Uγ V H (g : G)) := by
-    rw [HypF98.relIndex_eq_two_pow_mIdx (isPGroup_of_isElemAbelian hVγel)]
+    rw [HypF98.relIndex_eq_two_pow_mIdx (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hVγel)]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ _ := Nat.pow_le_pow_right (by norm_num) hVγ1
   have h16' := hsU.natural_of_le hmax hαs hαk hVγH hVγQ (A6Gen.comm_mem_of_elem hVγel _)
@@ -220,7 +211,7 @@ theorem false_of_iia (h13314 : Stmt13_3_14)
       mIdx (F8.Uγ S.V3 H (g : G)) (F8.Dγ S.V3 (fsuV1 T V) H (g : G))) : False := by
   have hF := hd.hF
   have hF1 := hF.toHypF91
-  have hU2 : IsPGroup 2 (conjClosure S.V3 H) := isPGroup_of_isElemAbelian hF.F911_3
+  have hU2 : IsPGroup 2 (conjClosure S.V3 H) := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.F911_3
   have hW2 : IsPGroup 2 W := hU2.to_le hWU.le
   have hUγH := hF.Uγ_le_H s
   have hVγH := hF.Vγ_le_H s
@@ -249,7 +240,7 @@ theorem false_of_iia (h13314 : Stmt13_3_14)
     (A6Gen.sq_mem_of_elem hUγel _)
   have hrk' := hrk.trans (Nat.pow_le_pow_left (hC₁.trans hj'.le) 3)
   rw [hr] at hrk' hr8
-  have hr3 := A6Gen.le_of_two_pow_le (hr8.trans (by norm_num : 8 ≤ 2 ^ 3))
+  have hr3 := RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow (hr8.trans (by norm_num : 8 ≤ 2 ^ 3))
   have h2r := A6Gen.two_mul_le_of_pow hrk'
   obtain ⟨hv8, -⟩ := hs.rank hirr hαs hαk h16 hVγH hVγQ (A6Gen.comm_mem_of_elem hVγel _)
     (A6Gen.sq_mem_of_elem hVγel _)
@@ -275,7 +266,7 @@ theorem false_of_iia (h13314 : Stmt13_3_14)
     exact (fsuV1 T V).one_mem
   have hle := (relIndex_le_of_inf_le hWU.le hDW).trans hD2
   rw [hj'] at hle
-  have := A6Gen.le_of_two_pow_le (hle.trans (by norm_num : 2 ≤ 2 ^ 1))
+  have := RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow (hle.trans (by norm_num : 2 ≤ 2 ^ 1))
   omega
 
 theorem false_of_iib (h21 : Lem13821) (h16 : Lem13816)
@@ -300,7 +291,7 @@ theorem false_of_iib (h21 : Lem13821) (h16 : Lem13816)
   have hF := hd.hF
   have hF1 := hF.toHypF91
   have : IsMulCommutative ↥(conjClosure S.V3 H) := hF.F911_3.1
-  have hU2 : IsPGroup 2 (conjClosure S.V3 H) := isPGroup_of_isElemAbelian hF.F911_3
+  have hU2 : IsPGroup 2 (conjClosure S.V3 H) := LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hF.F911_3
   have hW2 : IsPGroup 2 W := hU2.to_le hWU.le
   have hsU := hd.secU hV1W hWU.le le_rfl (le_normalizer_conjClosure _ _) hHW (hd.knt_top hWU)
     hαs hαk
@@ -311,7 +302,7 @@ theorem false_of_iib (h21 : Lem13821) (h16 : Lem13816)
   have hVγQ : ¬ F8.Uγ V H (g : G) ≤ pCoreOf 2 H := fun h =>
     hd.not_Uγ_le s hDγ (hF.Uγ_le_Vγ.trans h)
   have hr := hd.relIndex_Uγ_eq s
-  obtain ⟨a, -, -, hA2⟩ := A6Gen.exists_gen_of_card_two (hF.card_A₁ (g := g))
+  obtain ⟨a, -, -, hA2⟩ := exists_gen_of_card_two (hF.card_A₁ (g := g))
   have hAN : F8.A₁ (fsuV1 T V) (g : G) ≤ Subgroup.normalizer (W : Set G) :=
     (hF.A₁_le_Uγ.trans hUγH).trans hHW
   have hz : ∀ f ∈ F8.Uγ S.V3 H (g : G), ∀ x ∈ conjClosure S.V3 H, f * x * f⁻¹ * x⁻¹ ∈ W ∨
@@ -325,7 +316,7 @@ theorem false_of_iib (h21 : Lem13821) (h16 : Lem13816)
   have h2 := hsU.relIndex_le_two_of_transv hmax hαs hαk hUγH (A6Gen.sq_mem_of_elem hUγel _) hz
   rw [hr] at h2
   have hr1 : mIdx (F8.Uγ S.V3 H (g : G)) (F8.Dγ S.V3 (fsuV1 T V) H (g : G)) = 1 := by
-    have := A6Gen.le_of_two_pow_le (h2.trans (by norm_num : 2 ≤ 2 ^ 1))
+    have := RankThree.PartTwo.Sec21.FF81.S36.pow_le_two_pow (h2.trans (by norm_num : 2 ≤ 2 ^ 1))
     omega
   obtain ⟨⟨hC1, -, -, -, -⟩, hVγ1, h3⟩ := lem13823_holds h21 h16 h36 h139 h1334 h13 h13314
     h13315 h1356two G T L V S hd.hS H hd.hH K hd.hK W hV1W hWU hHW hKW γ γ' g s hDγ hDH hle hr1
@@ -351,7 +342,7 @@ theorem false_of_iib (h21 : Lem13821) (h16 : Lem13816)
     rw [HypF98.relIndex_eq_two_pow_mIdx hW2, hC1] at h1
     simpa using h1
   have hV4 : 4 ≤ (F8.Uγ V H (g : G) ⊓ pCoreOf 2 H).relIndex (F8.Uγ V H (g : G)) := by
-    rw [HypF98.relIndex_eq_two_pow_mIdx (isPGroup_of_isElemAbelian hVγel)]
+    rw [HypF98.relIndex_eq_two_pow_mIdx (LocalAnalysis.WeakClosure81.b12_TwelveSubgroup_isPGroup_of_isElemAbelian hVγel)]
     calc 4 = 2 ^ 2 := by norm_num
       _ ≤ _ := Nat.pow_le_pow_right (by norm_num) hVγ1
   have h16' := hs.natural_of_le hirr hαs hαk hVγH hVγQ (A6Gen.comm_mem_of_elem hVγel _)

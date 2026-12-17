@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGNbrTableForms
 import CFSG.LocalAnalysis.StandardType.GGTableBSymplecticLift
 import CFSG.RankThree.Classical2.UnitarySplitPrimeRank
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -45,14 +46,6 @@ private theorem l48nO_bv_sum_zero (i : Fin 4) : ∑ r : Fin 6, l48nO_bv i r = 0 
 
 private theorem l48nO_bv_indep :
     ∀ n : Fin 4 → ZMod 3, (∀ r : Fin 6, ∑ i : Fin 4, n i * l48nO_bv i r = 0) → n = 0 := by
-  decide
-
-private theorem l48nO_zmod3_cube (x : Multiplicative (ZMod 3)) : x ^ 3 = 1 := by
-  revert x
-  decide
-
-private theorem l48nO_zmod3_nsmul_three (x : ZMod 3) : (3 : ℕ) • x = 0 := by
-  revert x
   decide
 
 private theorem l48nO_zmod3_val_zero : ∀ x : ZMod 3, x.val = 0 → x = 0 := by
@@ -146,7 +139,7 @@ theorem ggRankOne_toral_four {G : Type} [Group G] [Finite G] {L : Subgroup G} {m
   have hc3 : ∀ i r, c i r ^ 3 = 1 := by
     intro i r
     show cube (l48nO_bv i r) ^ 3 = 1
-    rw [cube_nsmul, l48nO_zmod3_nsmul_three, cube_zero]
+    rw [cube_nsmul, otc_zmod_three_nsmul, cube_zero]
   have hcprod : ∀ i : Fin 4, ∏ r : Fin 6, c i r = 1 := by
     intro i
     have h1 : (∏ r : Fin 6, c i r) = cube (∑ r : Fin 6, l48nO_bv i r) := by
@@ -159,7 +152,7 @@ theorem ggRankOne_toral_four {G : Type} [Group G] [Finite G] {L : Subgroup G} {m
     rw [cube_nsmul]
     have hzero : (2 ^ m + 1) • l48nO_bv i r = 0 := by
       obtain ⟨k, hk⟩ := h3
-      rw [hk, mul_nsmul, l48nO_zmod3_nsmul_three, smul_zero]
+      rw [hk, mul_nsmul, otc_zmod_three_nsmul, smul_zero]
     rw [hzero, cube_zero]
   have hmem : ∀ i : Fin 4, diagHom 6 (c i) ∈ H := by
     intro i
@@ -387,7 +380,7 @@ theorem ggRankOne_toral_four {G : Type} [Group G] [Finite G] {L : Subgroup G} {m
       rw [← map_pow]
       have ha : u ^ 3 = 1 := by
         funext i
-        exact l48nO_zmod3_cube (u i)
+        exact pow_three_eq_one_of_multiplicative_zmod (u i)
       rw [ha, map_one]
   have hE'center : E' ⊓ Subgroup.center ↥L = ⊥ := by
     rw [eq_bot_iff]

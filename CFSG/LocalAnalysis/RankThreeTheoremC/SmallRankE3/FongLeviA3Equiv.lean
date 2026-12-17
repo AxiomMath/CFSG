@@ -35,7 +35,7 @@ theorem a3_leviSurj_of_equiv {A : Type} [Group A] [Finite A] {K K₀ B : Subgrou
     apply S.hne
     rw [← hPK₀, h, Subgroup.map_top, hrange]
   have hIne : (CFSG.LocalAnalysis.ComponentInitial.LinearFlag.borelOvergroupCuts P).Nonempty := by
-    rw [Set.nonempty_iff_ne_empty]
+    rw [← Set.ne_empty_iff_nonempty]
     intro hempty
     apply hP
     rw [hPI, hempty, CFSG.LocalAnalysis.ComponentInitial.LinearFlag.flagStabilizer_empty]

@@ -82,7 +82,7 @@ theorem m11Lemma43S_of_kfacts (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : Th
     sup_le (zpowers_le.mpr hℓP) (zpowers_le.mpr hxP)
   have hUE : zpowers ℓ ⊔ zpowers x ≤ ((P : Subgroup G) ⊓ J) ⊔ zpowers x :=
     sup_le_sup_right (zpowers_le.mpr hℓ) _
-  refine ⟨zpowers ℓ ⊔ zpowers x, hUle, ?_, ?_, mem_sup_right (mem_zpowers x), ?_⟩
+  refine ⟨zpowers ℓ ⊔ zpowers x, hUle, ?_, ?_, Subgroup.mem_sup_right (mem_zpowers x), ?_⟩
   · have := hEel.1
     exact ⟨⟨⟨fun a b => Subtype.ext (setLike_mul_comm (hUE a.2) (hUE b.2))⟩⟩,
       fun a ha => hEel.2 a (hUE ha)⟩
@@ -90,7 +90,7 @@ theorem m11Lemma43S_of_kfacts (hS : Setting G) (hU0 : FullCoreLocal G) (hD1 : Th
       Nat.card_zpowers, orderOf_eq_prime hℓ3 hℓ1]
     norm_num
   · intro Y hY2 hYM hUY hYO
-    exact hdata.normalizer_le hℓ hℓ1 hY2 hYM hYO (hUY (mem_sup_right (mem_zpowers x)))
-      (hUY (mem_sup_left (mem_zpowers ℓ)))
+    exact hdata.normalizer_le hℓ hℓ1 hY2 hYM hYO (hUY (Subgroup.mem_sup_right (mem_zpowers x)))
+      (hUY (Subgroup.mem_sup_left (mem_zpowers ℓ)))
 
 end CFSG.LocalAnalysis.RankThreeTheoremC

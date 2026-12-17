@@ -2,6 +2,8 @@ module
 
 public import CFSG.GH74.GLS.Stage4.Q9.SettingFacts
 public import CFSG.GH74.GLS.Stage4.Q9.ModelBaseBase
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod_2
 
 public section
 
@@ -24,10 +26,6 @@ theorem hom2_ofAdd_one {G : Type*} [Group G] (t : G) (ht : t ^ 2 = 1) :
   show t ^ (1 : ZMod 2).val = t
   rw [h, pow_one]
 
-theorem eq_one_or_eq_ofAdd_one (ε : Multiplicative (ZMod 2)) :
-    ε = 1 ∨ ε = Multiplicative.ofAdd 1 := by
-  revert ε; decide
-
 theorem symm_sigmaAut_eq {G : Type*} [Group G] {K : Subgroup G} {t : G}
     (hnorm : ∀ k ∈ K, t * k * t⁻¹ ∈ K) (ψ : K ≃* SL2)
     (ht : ∀ k k' : K, (k' : G) = t * (k : G) * t⁻¹ → ψ k' = sigmaAut (ψ k)) (M : SL2) :
@@ -45,7 +43,7 @@ theorem symm_sigmaHom_eq {G : Type*} [Group G] {K : Subgroup G} {t : G} (htt : t
     (ε : Multiplicative (ZMod 2)) (M : SL2) :
     ((ψ.symm (sigmaHom ε M) : K) : G) =
       hom2 t htt ε * ((ψ.symm M : K) : G) * (hom2 t htt ε)⁻¹ := by
-  rcases eq_one_or_eq_ofAdd_one ε with rfl | rfl
+  rcases zmodTwo_cases ε with rfl | rfl
   · simp
   · rw [sigmaHom_ofAdd_one, hom2_ofAdd_one]
     exact symm_sigmaAut_eq hnorm ψ ht M
@@ -84,7 +82,7 @@ theorem iotaHom_injective (hf : Function.Injective f)
   rw [injective_iff_map_eq_one]
   rintro ⟨M, ε⟩ hl
   change f M * τ ε = 1 at hl
-  rcases eq_one_or_eq_ofAdd_one ε with rfl | rfl
+  rcases zmodTwo_cases ε with rfl | rfl
   · rw [map_one, mul_one] at hl
     have hM : M = 1 := hf (hl.trans (map_one f).symm)
     subst hM
@@ -149,7 +147,7 @@ theorem piHom_eq_one_iff
   · intro hc
     rw [piHom_apply] at hc
     change f₁ l₁.left * f₂ l₂.left * τ l₁.right = 1 at hc
-    rcases eq_one_or_eq_ofAdd_one l₁.right with h1 | h1
+    rcases zmodTwo_cases l₁.right with h1 | h1
     · rw [h1, map_one, mul_one] at hc
       have h2 : l₂.right = 1 := hε.symm.trans h1
       have hl₁ : l₁ = innerL l₁.left := SemidirectProduct.ext rfl h1
@@ -228,7 +226,7 @@ theorem q9_link2 {G : Type} [Group G] {z : G} {K₁ K₂ : Subgroup G} {F₁ F�
   have hτC : ∀ ε : Multiplicative (ZMod 2),
       hom2 S.t htt ε ∈ Subgroup.centralizer ({z} : Set G) := by
     intro ε
-    rcases eq_one_or_eq_ofAdd_one ε with rfl | rfl
+    rcases zmodTwo_cases ε with rfl | rfl
     · rw [map_one]; exact one_mem _
     · rw [hτ1]; exact S.t_mem
   have hkz₁ : invHom ψ₁ minusOne = z := by

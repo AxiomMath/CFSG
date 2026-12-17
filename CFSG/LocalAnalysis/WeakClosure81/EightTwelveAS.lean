@@ -5,6 +5,8 @@ public import CFSG.LocalAnalysis.WeakClosure81.EightTenAS
 public import CFSG.LocalAnalysis.WeakClosure81.EightElevenAS
 public import CFSG.LocalAnalysis.WeakClosure81.GF2RepsAsch5ASLift
 public import CFSG.LocalAnalysis.WeakClosure81.EightTwelveDefs
+import CFSG.Shared.LocalAnalysis.WeakClosure81.GF2RepsAsch5ASLift
+import CFSG.Shared.Open.LocalVocabulary_4
 
 public section
 
@@ -14,15 +16,6 @@ open CFSG.Quasithin CFSG.Open CFSG.QuasithinUnique Subgroup
 open CFSG.LocalAnalysis.UniquenessCase.PartTwo (W3Lem86_1)
 
 variable {G : Type} [Group G] [Finite G]
-
-private theorem exists_gammaSet_isE_not_le_of_inFSqAS {V H T M₀ : Subgroup G} {i j : ℕ}
-    (hV : IsElemAbelian 2 V) (hT : IsSylowIn 2 T H) (hF : InFSqAS j H) (hTM : T ≤ M₀)
-    (hHM : ¬ H ≤ M₀) (hA : ∃ A ∈ E3.gammaSet V i T, ¬ A ≤ pCoreOf 2 H) :
-    ∃ A ∈ E3.gammaSet V i T, ∃ K : Subgroup G, E1.IsE j H T A K ∧ ¬ K ≤ M₀ := by
-  obtain ⟨A₀, ⟨hA₀T, hA₀g⟩, hA₀O⟩ := hA
-  obtain ⟨A, hAΩ, hAT, K, hK, hKM⟩ := exists_isE_not_le_of_inFSqAS hT hF hTM hHM
-    (E3.isInvColl_gammaSet hV i H) ⟨A₀, ⟨hA₀T.trans hT.le, hA₀g⟩, hA₀O⟩
-  exact ⟨A, ⟨hAT, hAΩ.2⟩, K, hK, hKM⟩
 
 theorem MinCex88.eight_twelve_AS {V H T : Subgroup G} {i : ℕ}
     {A : Subgroup G} (h861 : W3Lem86_1 G) (h5_11 : Asch5_11AS) (h5_13 : Asch5_13AS)
@@ -34,11 +27,11 @@ theorem MinCex88.eight_twelve_AS {V H T : Subgroup G} {i : ℕ}
   have hTM : T ≤ normalizer (V : Set G) := h.hyp.sylow.le.trans inf_le_right
   have hA0 : A ∈ E3.gammaSet V i T := hA
   obtain ⟨hAT, g, hAg, hmq⟩ := hA0
-  have hAab : IsElemAbelian 2 A := (isElemAbelian_conjSubgroup' hV7.1 g).mono hAg
+  have hAab : IsElemAbelian 2 A := (Quasithin.conjSubgroup_isElemAbelian hV7.1 g).mono hAg
   have hi1 : i ≤ 1 := h.hyp.i_le
   have hr2 : 2 < rk ↥V := h.hyp.rank
   have hcardV : Nat.card (conjSubgroup V g) = 2 ^ rk ↥V := by
-    rw [E3.card_conjSubgroup V g,
+    rw [S153E.card_conjSubgroup153 V g,
       CFSG.Quasithin.card_eq_two_pow_of_isPGroup (CFSG.Open.IsElemAbelian.isPGroup hV7.1)]
   have hcard1 : Nat.card (conjSubgroup V g) = 2 ^ i * Nat.card A := by
     rw [E3.card_eq_two_pow_mul

@@ -10,4 +10,4 @@ universe u
 theorem CFSGComparator.classification : TauCeti.ClassificationStatement.{u} :=
   TauCeti.ClassificationStatement.of_universe <|
     TauCeti.classificationStatement_iff.2 fun G _ _ _ =>
-      CFSG.Certified.classification_finite_simple_groups G
+      CFSG.classification_finite_simple_groups G

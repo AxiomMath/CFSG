@@ -126,7 +126,7 @@ theorem exists_zL (c : Core3Ctx T M H K1 L M₁) (hq : CFSG.IsQuasisimple ↥L)
       S1421.g0Of T M H K1 ≤ Subgroup.centralizer (ZL : Set G) := by
   have hOc := pCoreOf_g0_le_centralizer c hq
   have hSyl : IsSylowTwoOf (sOf T K1) (g0Of T M H K1) := isSylowTwoOf_g0 c.inM c.sylow
-  have hOS : pCoreOf 2 (g0Of T M H K1) ≤ sOf T K1 := pCoreOf_two_le_of_isSylowTwoOf hSyl
+  have hOS : pCoreOf 2 (g0Of T M H K1) ≤ sOf T K1 := F53Push.pCoreOf_le_of_sylow hSyl
   have hOn : sOf T K1 ≤ Subgroup.normalizer (pCoreOf 2 (g0Of T M H K1) : Set G) :=
     (le_sup_right : sOf T K1 ≤ g0Of T M H K1).trans (le_normalizer_pCoreOf 2 _)
   obtain ⟨z, hzO, hzC, hz1, hz2⟩ :=
@@ -144,7 +144,7 @@ theorem exists_zL (c : Core3Ctx T M H K1 L M₁) (hq : CFSG.IsQuasisimple ↥L)
     · rw [Subgroup.mem_centralizer_iff]
       intro x hx
       exact (Subgroup.mem_centralizer_iff.mp
-        (A4.centerOf_le_centralizer _ (A4.omegaOneCenterOf_le_centerOf _ hx.1)) s hs).symm
+        (A4.centerOf_le_centralizer _ (RankThree.PartTwo.Sec15.SimsBaumann.sbred_omegaOneCenterOf_le _ hx.1)) s hs).symm
 
 theorem exists_inM_normalizer (h2 : Lemma14215Step2) (c : Core3Ctx T M H K1 L M₁)
     {ZL : Subgroup G} (hZL : ZL ≠ ⊥) (hZ2 : IsPGroup 2 ZL)

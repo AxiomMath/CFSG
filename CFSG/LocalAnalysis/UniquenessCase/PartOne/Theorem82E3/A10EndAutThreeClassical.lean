@@ -16,17 +16,6 @@ open CFSG.Blueprint (LieModel)
 open CFSG.Open
 open CFSG.ComponentClassification.OuterAutomorphisms (Outer)
 
-private lemma factorization_three_sq_mul_of_not_dvd {m : ℕ} (hm : ¬ 3 ∣ m) :
-    (3 ^ 2 * m).factorization 3 = 2 := by
-  have hm0 : m ≠ 0 := by
-    rintro rfl
-    exact hm (by norm_num)
-  rw [Nat.factorization_mul (by positivity) hm0, Finsupp.add_apply,
-    Nat.factorization_pow, Finsupp.smul_apply, nsmul_eq_mul,
-    Nat.Prime.factorization_self Nat.prime_three,
-    Nat.factorization_eq_zero_of_not_dvd hm]
-  norm_num
-
 theorem factorization_three_card_ne_three_of_isAlt {L : Type} [Group L]
     (h : UC22.IsAlt L 7 ∨ UC22.IsAlt L 6) : (Nat.card L).factorization 3 ≠ 3 := by
   have : Nontrivial (Fin 7) := Fin.nontrivial_iff_two_le.2 (by norm_num)
@@ -35,12 +24,12 @@ theorem factorization_three_card_ne_three_of_isAlt {L : Type} [Group L]
   · obtain ⟨e⟩ := h
     rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin,
       show (Nat.factorial 7 / 2 : ℕ) = 3 ^ 2 * 280 by norm_num,
-      factorization_three_sq_mul_of_not_dvd (by norm_num : ¬ 3 ∣ 280)]
+      RankThree.PartTwo.Sec15.Sylow155R1.factorization_three_sq_mul (by norm_num : ¬ 3 ∣ 280)]
     norm_num
   · obtain ⟨e⟩ := h
     rw [Nat.card_congr e.toEquiv, nat_card_alternatingGroup, Nat.card_fin,
       show (Nat.factorial 6 / 2 : ℕ) = 3 ^ 2 * 40 by norm_num,
-      factorization_three_sq_mul_of_not_dvd (by norm_num : ¬ 3 ∣ 40)]
+      RankThree.PartTwo.Sec15.Sylow155R1.factorization_three_sq_mul (by norm_num : ¬ 3 ∣ 40)]
     norm_num
 
 private lemma factorization_three_psl_three {L : Type} [Group L] {p f : ℕ}

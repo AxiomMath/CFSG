@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RadicalFreeLayer
 public import CFSG.LocalAnalysis.ComponentClassification.PrimeCore
 public import CFSG.LocalAnalysis.ComponentClassification.CentralComponentQuotients
+import CFSG.Mathlib.GroupTheory.Nilpotent
 
 public section
 
@@ -40,7 +41,7 @@ theorem normal_monotone {G : Type*} [Group G] [Finite G]
     intro component hcomponent
     exact Subgroup.map_le_iff_le_comap.mp ((Layer.component_le
       (LocalComponents.of_subnormal_subgroup normalSubgroup
-        (Components.chain_of_mathlib_subnormal
+        (IsSubnormal.of_mathlib
           (inferInstance : normalSubgroup.Normal).isSubnormal) component hcomponent)).trans le_sup_right)
 
 theorem commutative_of_le_center (G : Type*) [Group G] [Finite G]
@@ -83,7 +84,7 @@ theorem centralizer_le_fitting (G : Type*) [Group G] [Finite G] :
     intro other
     exact Subtype.ext (Subgroup.mem_centralizer_iff.mp other.property member.val hambient).symm
   let : IsMulCommutative centralizer := commutative_of_le_center centralizer hintrinsic
-  let : Group.IsNilpotent centralizer := Fitting.nilpotent_of_commutator_le_center
+  let : Group.IsNilpotent centralizer := nilpotent_of_commutator_le_center
     (by rw [(commutator_eq_bot_iff centralizer).mpr inferInstance]; exact bot_le)
   exact Fitting.maximal centralizer
 
@@ -97,7 +98,7 @@ theorem fitting_layer_commute (G : Type*) [Group G] [Finite G] :
   let : Group.IsSolvable (Fitting.subgroup G) := Fitting.solvable G
   rw [Subgroup.commutator_comm]
   exact Layer.commutes_with_solvable_subnormal _
-    (Components.chain_of_mathlib_subnormal (inferInstance : (Fitting.subgroup G).Normal).isSubnormal)
+    (IsSubnormal.of_mathlib (inferInstance : (Fitting.subgroup G).Normal).isSubnormal)
 
 theorem perfect_normalizer_enters_layer {G : Type*} [Group G] [Finite G]
     (perfectSubgroup : Subgroup G) [Group.IsPerfect perfectSubgroup]
@@ -174,7 +175,7 @@ theorem layer_center_le_fitting (G : Type*) [Group G] [Finite G] :
   let layer := Layer.subgroup G
   let : layer.Normal := Layer.normal G
   let center := Subgroup.center layer
-  let : Group.IsNilpotent center := Fitting.nilpotent_of_commutator_le_center
+  let : Group.IsNilpotent center := nilpotent_of_commutator_le_center
     (by rw [(commutator_eq_bot_iff center).mpr inferInstance]; exact bot_le)
   let image := center.map layer.subtype
   let : image.Normal := ConjAct.normal_of_characteristic_of_normal
@@ -199,3 +200,45 @@ theorem involution_fixed_layer_centralizer_normalizes {G : Type*} [Group G] [Fin
   rwa [hcentralizesFitting] at hle
 
 end CFSG.ComponentClassification.GeneralizedFitting
+
+end
+
+namespace CFSG.Quasithin.B5
+
+public theorem genFitting_map_equiv {G H : Type*} [Group G] [Group H] (e : G ≃* H) :
+    (CFSG.ComponentClassification.GeneralizedFitting.subgroup G).map e.toMonoidHom =
+      CFSG.ComponentClassification.GeneralizedFitting.subgroup H := by
+  simp only [CFSG.ComponentClassification.GeneralizedFitting.subgroup.eq_sup]
+  rw [Subgroup.map_sup, CFSG.ComponentClassification.Layer.equiv_invariant e]
+  congr 1
+  apply le_antisymm (fitting_map_le e)
+  intro x hx
+  have h2 := fitting_map_le e.symm (Subgroup.mem_map_of_mem e.symm.toMonoidHom hx)
+  exact ⟨e.symm x, h2, e.apply_symm_apply x⟩
+
+end CFSG.Quasithin.B5
+
+namespace CFSG.ComponentClassification.GrSLit.GoldB1
+open CFSG
+open Subgroup
+variable {G : Type} [Group G] [Finite G]
+
+public theorem centralizer_fStar_eq_bot (hsF : IsSimpleGroup ↥(GeneralizedFitting.subgroup G))
+    (hnF : ∃ a b : GeneralizedFitting.subgroup G, a * b ≠ b * a) :
+    centralizer ((GeneralizedFitting.subgroup G : Subgroup G) : Set G) = ⊥ := by
+  set F := GeneralizedFitting.subgroup G with hFdef
+  set C := centralizer (F : Set G) with hCdef
+  have hFn : F.Normal := GeneralizedFitting.normal G
+  have hCn : C.Normal := Subgroup.normal_centralizer
+  have hCF : C ≤ F := GeneralizedFitting.centralizer_le G
+  have hnorm : (C.subgroupOf F).Normal := Subgroup.Normal.subgroupOf hCn F
+  rcases @IsSimpleGroup.eq_bot_or_eq_top_of_normal _ _ hsF _ hnorm with h | h
+  · rw [Subgroup.subgroupOf_eq_bot] at h
+    exact disjoint_self.mp (h.mono_right hCF)
+  · exfalso
+    rw [Subgroup.subgroupOf_eq_top] at h
+    obtain ⟨a, b, hab⟩ := hnF
+    apply hab
+    exact Subtype.ext (mem_centralizer_iff.mp (h b.2) (a : G) a.2)
+
+end CFSG.ComponentClassification.GrSLit.GoldB1

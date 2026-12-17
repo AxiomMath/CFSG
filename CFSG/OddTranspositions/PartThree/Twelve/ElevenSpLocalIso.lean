@@ -1120,7 +1120,7 @@ private theorem spMarked_extension_mark {σ : F ≃+* F}
     (a : Fin k ⊕ Fin k → F) (ε : Multiplicative (ZMod 2)) :
     β (spTransvection a 1, ε) = (spTransvection (A a) 1, ε) := by
   apply Prod.ext
-  · apply CFSG.RankThree.PartOne.KCSpComm.eq_of_spEnd_eq
+  · apply LocalAnalysis.WeakClosure81.borel86_spn_ext
     intro y
     obtain ⟨x, rfl⟩ := hA.2 y
     rw [hsp, spEnd_spTransvection, spEnd_spTransvection]

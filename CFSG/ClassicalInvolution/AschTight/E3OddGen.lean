@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.AschbacherFactsL2Quaternion
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -90,7 +91,7 @@ theorem le_range_inl_of_isPGroup {F : Type} [Field F] [Finite F] {p f : ℕ} (hp
     (hH : IsPGroup 2 H) : H ≤ (SemidirectProduct.inl : PGL2 F →* PGammaL2 F).range := by
   intro x hx
   rw [SemidirectProduct.range_inl_eq_ker_rightHom, MonoidHom.mem_ker]
-  have hcard := CFSG.ComponentClassification.AschbacherKnownGroup.FactsL2.card_ringEquiv_of_card
+  have hcard := card_ringEquiv_eq
     hp hFcard
   have : Finite (F ≃+* F) := Nat.finite_of_card_ne_zero (by rw [hcard]; exact hf.pos.ne')
   obtain ⟨k, hk⟩ := (IsPGroup.iff_orderOf.mp hH) ⟨x, hx⟩

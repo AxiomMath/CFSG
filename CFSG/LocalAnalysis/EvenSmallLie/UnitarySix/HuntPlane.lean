@@ -6,6 +6,7 @@ public import CFSG.Fischer.Polar.Basic
 public import Certificates.Certificate3004
 import all CFSG.Fischer.F4
 import all CFSG.LocalAnalysis.ComponentClassification.PSL3FourActionData
+import CFSG.Mathlib.Algebra.Group.End
 
 public section
 
@@ -58,7 +59,7 @@ theorem lab_restrFun (σ : CFSG.ComponentClassification.PSL3Four.S) (i : Fin 21)
       left_inv := fun i => Fin.castLE_injective (by norm_num : 21 ≤ 42) (by
         change lab (restrFun σ⁻¹ (restrFun σ i)) = lab i
         rw [lab_restrFun, lab_restrFun, Subgroup.coe_inv]
-        exact perm_inv_apply_self _ _)
+        exact pinv_apply_self _ _)
       right_inv := fun i => Fin.castLE_injective (by norm_num : 21 ≤ 42) (by
         change lab (restrFun σ (restrFun σ⁻¹ i)) = lab i
         rw [lab_restrFun, lab_restrFun, Subgroup.coe_inv]
@@ -145,12 +146,6 @@ theorem kappa_mem_range
     rw [e, map_inv]
     exact inv_mem (ihx _)
 
-theorem tvP_check :
-    aGens.all (fun g => (List.range 21).any fun i =>
-      tblEq 693 (toTable g) tvTabs[beta[i]!]!) = true ∧
-    tblEq 693 (toTable j1) tvTabs[beta[5]!]! = true :=
-  Certificates.certificate3004
-
 theorem uβ_val (i : Fin 21) :
     (uβ i).val = beta[i.val]! := betaF_val (lab i)
 
@@ -164,12 +159,12 @@ theorem eq_tvP_of_tblEq
 theorem aGens_tvP :
     ∀ g ∈ aGens, ∃ i : Fin 21, g = tvP (uβ i) := by
   intro g hg
-  obtain ⟨i, hi, h⟩ := List.any_eq_true.1 (List.all_eq_true.1 tvP_check.1 g hg)
+  obtain ⟨i, hi, h⟩ := List.any_eq_true.1 (List.all_eq_true.1 Certificates.certificate3004.1 g hg)
   have hi21 : i < 21 := List.mem_range.1 hi
   exact ⟨⟨i, hi21⟩, eq_tvP_of_tblEq h⟩
 
 theorem j1_eq_tvP :
-    j1 = tvP (uβ 5) := eq_tvP_of_tblEq (i := 5) tvP_check.2
+    j1 = tvP (uβ 5) := eq_tvP_of_tblEq (i := 5) Certificates.certificate3004.2
 
 theorem conj_tvP
     {g : Equiv.Perm (Fin 693)}

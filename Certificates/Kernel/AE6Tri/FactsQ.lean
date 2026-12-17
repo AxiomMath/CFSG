@@ -134,9 +134,6 @@ theorem q_dist : ∀ x y : Fin 4, x ≠ y → ae6TriQ x ≠ ae6TriQ y := by
   rw [← he]
   exact qP_mem x _
 
-theorem word_append (a b : List (Fin 8)) : ae6Word (a ++ b) = ae6Word a * ae6Word b := by
-  simp [ae6Word, List.prod_append]
-
 theorem dlP_eq (k : Fin 3) (c : Fin 8) :
     dlP k.val c.val = ((ae6Word (ae6Delta k c) : AE6Om) : Equiv.Perm (Fin 360)) := by
   rw [dlP, delta_get', coe_ae6Word]

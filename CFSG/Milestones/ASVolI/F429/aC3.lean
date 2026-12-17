@@ -5,6 +5,8 @@ public import CFSG.Milestones.ASVolI.F429.aU5Chart
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRk2ExtSp4
 public import CFSG.Quasithin.EmptyFaithful.GoldschmidtRk2ExtL3
 import all CFSG.Milestones.ASVolI.F4
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
 
 public section
 
@@ -26,11 +28,11 @@ theorem burnsideF429a_of_model [Finite G] {Gp M : Subgroup G} {C : Type} [Group 
   refine ⟨fun S hS hS2 => burnsideF429_le_perfectCore_of_model Ψ hP hUS hUP hS hS2, ?_⟩
   have hφ : Function.Injective (Gp.subtype.comp Ψ.toMonoidHom) :=
     Gp.subtype_injective.comp Ψ.injective
-  have hinf := burnsideF429_inf_eq_map Ψ hP
+  have hinf := burnsideF4m_inf_eq_map Ψ hP
   refine burnsideF429_oPPrime_eq_perfectCore (S := U.map (Gp.subtype.comp Ψ.toMonoidHom)) ?_ ?_
   · rw [hinf]
     exact burnsideF429_isSylowOf_map _ hφ hUS
-  · rw [hinf, burnsideF429_perfectCore_map _ hφ]
+  · rw [hinf, burnsideF4m_perfectCore_map _ hφ]
     exact Subgroup.map_mono hUP
 
 theorem burnsideF429a_sbar [Finite G] (Gp M₁ M₂ : Subgroup G) :
@@ -95,12 +97,12 @@ theorem burnsideF429a_Sp4_pkg {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Sub
   obtain ⟨marking, h1, h2⟩ := burnsideF4g_marking (c := .Sp4) hyp.toHypF_4_4g
   obtain ⟨e, he⟩ := burnsideF4gSpOne_parabolic_eq marking
   have hK : Nat.card marking.field = 2 ^ f := by simpa using marking.field_card
-  have : CharP marking.field 2 := burnsideF4gSp_charP_of_card hK
+  have : CharP marking.field 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hpkg := CFSG.Quasithin.Rk2.rank2PkgExt_sp4 hK hf
   obtain ⟨P, hP⟩ := exists_sylow_projUnipotent (K := marking.field) 2 (r := 2) (by norm_num)
   have hU : ChF.IsSylowOf 2 (projUnipotent 2 marking.field) ⊤ := by
     rw [← hP]
-    exact CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    exact H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   have e0 := he false
   have e1 := he true
   simp only [Bool.false_eq_true, ite_false, ite_true] at e0 e1
@@ -135,7 +137,7 @@ private theorem burnsideF429a_L3_comap_nativeParabolic (q : ℕ) (K : Type) [Fie
           coordinateSpace (if b then flagTwo .L3 else flagOne .L3 : Set (Fin 3))) :=
     Iff.rfl
   refine h1.trans ?_
-  rw [burnsideF4d_Y1_mem_rawStabilizer, burnsideF4d_Y1_image_one, Q3,
+  rw [ChF.burnsideF4c_mem_rawStabilizer, burnsideF4c_image_one, Q3,
     burnsideF4d_Y1_mem_stabilizer_iff]
   have key : ∀ (S : Set (Fin 3)) (i : ℕ), S = {p : Fin 3 | (p : ℕ) < i} →
       ((∀ v : Fin 3 → K, (A : Matrix (Fin 3) (Fin 3) K).mulVec v ∈ coordinateSpace S ↔
@@ -190,12 +192,12 @@ theorem burnsideF429a_L3_pkg {f : ℕ} {E : Type} [Group E] {Gp M₁ M₂ : Subg
   have := hyp.finite
   obtain ⟨marking, h1, h2⟩ := burnsideF4g_marking (c := .L3) hyp.toHypF_4_4g
   have hK : Nat.card marking.field = 2 ^ f := by simpa using marking.field_card
-  have : CharP marking.field 2 := burnsideF4gSp_charP_of_card hK
+  have : CharP marking.field 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
   have hpkg := CFSG.Quasithin.Rk2.rank2PkgExt_proj3 hK hf
   obtain ⟨P, hP⟩ := exists_sylow_projUnitriangular (K := marking.field) 2 (n := 3) (by norm_num)
   have hU : ChF.IsSylowOf 2 (projUnitriangular 3 marking.field) ⊤ := by
     rw [← hP]
-    exact CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    exact H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   have e0 := burnsideF429a_L3_parabolic marking false
   have e1 := burnsideF429a_L3_parabolic marking true
   simp only [Bool.false_eq_true, ite_false, ite_true] at e0 e1

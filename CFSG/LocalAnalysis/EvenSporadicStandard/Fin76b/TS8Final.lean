@@ -3,7 +3,6 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8H113
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8H611K
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8TableU43
-public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8TableWreath
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8E614
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8E615
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8EQ
@@ -13,6 +12,7 @@ public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8I13CQ2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8I13CDF
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8I13EV2
 public import CFSG.LocalAnalysis.EvenSporadicStandard.Fin76b.TS8L119Final
+public import Certificates.Certificate27801
 
 public section
 
@@ -31,7 +31,7 @@ theorem outerS84_false {G : Type} [Group G] [Finite G] {L : Subgroup G} {z t : G
   obtain ⟨σ, hσ⟩ := h.exists_sigma hα
   have hF := h.outerE.eFacts611 h.wFacts h.sporadic
   have hM := h.outerMFacts hα
-  have hNT : OuterNoTable := outerNoTable_of_cases outerTableU43 outerTableWreath
+  have hNT : OuterNoTable := outerNoTable_of_cases outerTableU43 Certificates.certificate27801
   have hp := h.toOHyp69.outerPairing_of_noTable hα hF hM h.cardEβ h.lemma96 hNT
   let c : OI13Ctx L z t T E B β S α σ := ⟨h.toOHyp69, hα, hF, hM, hp, hσ⟩
   have hF613 := h.outerE.eFacts613 h.wFacts h.sporadic

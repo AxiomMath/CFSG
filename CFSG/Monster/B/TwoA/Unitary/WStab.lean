@@ -10,7 +10,6 @@ public meta import CFSG.Monster.B.TwoA.Census.PermCert
 public meta import CFSG.Monster.B.TwoA.Census.PermBFS
 public meta import CFSG.Monster.B.TwoA.Unitary.NData
 public import CFSG.Monster.B.TwoA.Unitary.WStabInputs
-public import Certificates.Certificate3042
 public import Certificates.Data.CFSGNative.MonsterB.Short
 public import Certificates.Data.CFSGNative.Mathieu.M24
 public import CFSG.Certificates.Kernel.AxisPlane.Orbit
@@ -19,6 +18,7 @@ public import Certificates.Data.CFSGNative.MonsterB.Co2Chain
 public import Certificates.Data.CFSGNative.MonsterB.Co2Matrix
 public import CFSG.Monster.B.TwoA.Unitary.Bridge
 public import CFSG.Monster.B.TwoA.Unitary.ActionInputs
+public import Certificates.Certificate3042Base
 
 public noncomputable section
 
@@ -34,15 +34,15 @@ open CFSG.Monster CFSG.Monster.Code CFSG.Monster.Lifts CFSG.Monster.Visible
 attribute [local instance] restAction
 
 theorem p2Cert_ok : certOK amul permGens idArr p2Cert = true :=
-  Certificates.certificate3042.1
+  CertificateChecks.Batch3042.p2.1
 
 theorem p2Cert_size : p2Cert.pts.size = 40320 :=
-  Certificates.certificate3042.2
+  CertificateChecks.Batch3042.p2.2
 
 theorem natCard_closure_perms :
     Nat.card (Subgroup.closure (Set.range fun k : Fin 6 => (n6Aut k : Equiv.Perm (Fin 24)))) =
       40320 := by
-  have h := (card_closure_of_certOK permGens_perm decode_idArr p2Cert_ok).1
+  have h := (card_closure_of_certOK CertificateChecks.Batch3042.gens_perm decode_idArr p2Cert_ok).1
   rw [p2Cert_size] at h
   have hs : (fun k => decode permGens[k]!) '' {k | k < permGens.size} =
       Set.range fun k : Fin 6 => (n6Aut k : Equiv.Perm (Fin 24)) := by

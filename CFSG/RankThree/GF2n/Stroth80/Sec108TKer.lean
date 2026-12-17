@@ -30,11 +30,6 @@ private noncomputable abbrev PinvMat : Matrix (Fin 3) (Fin 3) AM.K :=
   (((D.frameB AM)⁻¹ : Matrix.SpecialLinearGroup (Fin 3) AM.K) : Matrix (Fin 3) (Fin 3) AM.K)
 
 omit [(Q.subgroupOf M).Normal] in
-private theorem frameVec_mem (v : Fin 3 → AM.K) : D.frameVec AM v ∈ AM.Vsp hc t := by
-  unfold Sec108Data.frameVec
-  refine Submodule.sum_mem _ fun i _ => Submodule.smul_mem _ _ (D.bV AM i).2
-
-omit [(Q.subgroupOf M).Normal] in
 private theorem frameVec_eq_sum (c : Fin 3 → AM.K) :
     D.frameVec AM c = ∑ i, (Pmat D AM *ᵥ c) i • (D.bV AM i : AM.M₀.E) := rfl
 
@@ -72,9 +67,9 @@ private theorem frame_inv_mul (v : Fin 3 → AM.K) :
 
 omit [(Q.subgroupOf M).Normal] in
 private theorem repr_frameVec (c : Fin 3 → AM.K) :
-    ((D.bV AM).repr ⟨D.frameVec AM c, frameVec_mem D AM c⟩ : Fin 3 → AM.K) =
+    ((D.bV AM).repr ⟨D.frameVec AM c, Sec108Data.frameVec_mem_Vsp D AM c⟩ : Fin 3 → AM.K) =
       Pmat D AM *ᵥ c := by
-  have h : (⟨D.frameVec AM c, frameVec_mem D AM c⟩ : ↥(AM.Vsp hc t)) =
+  have h : (⟨D.frameVec AM c, Sec108Data.frameVec_mem_Vsp D AM c⟩ : ↥(AM.Vsp hc t)) =
       ∑ i, (Pmat D AM *ᵥ c) i • D.bV AM i := by
     refine Subtype.ext ?_
     change D.frameVec AM c = ∑ i, (Pmat D AM *ᵥ c) i • (D.bV AM i : AM.M₀.E)
@@ -88,46 +83,11 @@ private theorem frameCoord_apply {e : AM.M₀.E} (he : e ∈ AM.Vsp hc t) :
   unfold Sec108Data.frameCoord
   rw [dite_eq_left he]
 
-omit [(Q.subgroupOf M).Normal] in
-private theorem frameCoord_frameVec (v : Fin 3 → AM.K) :
-    D.frameCoord AM (D.frameVec AM v) = v := by
-  rw [show D.frameCoord AM (D.frameVec AM v) =
-      PinvMat D AM *ᵥ ((D.bV AM).repr ⟨D.frameVec AM v, frameVec_mem D AM v⟩ :
-        Fin 3 → AM.K) from frameCoord_apply D AM (frameVec_mem D AM v)]
-  rw [repr_frameVec]
-  exact frame_inv_mul D AM v
-
-omit [(Q.subgroupOf M).Normal] in
-private theorem frameVec_frameCoord {e : AM.M₀.E} (he : e ∈ AM.Vsp hc t) :
-    D.frameVec AM (D.frameCoord AM e) = e := by
-  calc D.frameVec AM (D.frameCoord AM e)
-      = D.frameVec AM (PinvMat D AM *ᵥ
-          ((D.bV AM).repr ⟨e, he⟩ : Fin 3 → AM.K)) := by
-        rw [frameCoord_apply D AM he]
-    _ = ∑ i, (Pmat D AM *ᵥ (PinvMat D AM *ᵥ
-          ((D.bV AM).repr ⟨e, he⟩ : Fin 3 → AM.K))) i • (D.bV AM i : AM.M₀.E) :=
-        frameVec_eq_sum D AM _
-    _ = ∑ i, ((D.bV AM).repr ⟨e, he⟩ : Fin 3 → AM.K) i • (D.bV AM i : AM.M₀.E) := by
-        rw [frame_mul_inv D AM ((D.bV AM).repr ⟨e, he⟩ : Fin 3 → AM.K)]
-    _ = e := congrArg Subtype.val (Module.Basis.sum_repr (D.bV AM) ⟨e, he⟩)
-
 omit [Finite G] [(Q.subgroupOf M).Normal] in
 private theorem e0_ne_zero : Sec108.e₀ AM.K ≠ 0 := by
   intro h
   have h1 := congrFun h 0
   simp [Sec108.e₀] at h1
-
-omit [(Q.subgroupOf M).Normal] in
-private theorem frameVec_e0_ne_zero : D.frameVec AM (Sec108.e₀ AM.K) ≠ 0 := by
-  intro h
-  have h0 : D.frameCoord AM (0 : AM.M₀.E) = 0 := by
-    rw [frameCoord_apply D AM (Submodule.zero_mem _)]
-    have hrep : ((D.bV AM).repr (0 : ↥(AM.Vsp hc t)) : Fin 3 → AM.K) = 0 := by simp
-    rw [show (⟨0, Submodule.zero_mem _⟩ : ↥(AM.Vsp hc t)) = 0 from rfl, hrep]
-    simp
-  have hc := frameCoord_frameVec D AM (Sec108.e₀ AM.K)
-  rw [h, h0] at hc
-  exact e0_ne_zero AM hc.symm
 
 private abbrev NLYsub : Subgroup (Mbar M Q) :=
   Sec108.NLY (bar M Q (LB M Q B)) (bar M Q Y)
@@ -168,19 +128,19 @@ private theorem act_fixes_Vsp
   intro e he
   have hcoord_e : D.frameCoord AM (T e) = D.frameCoord AM e := by
     have h := hcoord' (D.frameCoord AM e)
-    rwa [frameVec_frameCoord D AM he] at h
+    rwa [Sec108Data.frameVec_frameCoord D AM he] at h
   by_cases hTmem : T e ∈ AM.Vsp hc t
   · calc T e = D.frameVec AM (D.frameCoord AM (T e)) :=
-        (frameVec_frameCoord D AM hTmem).symm
+        (Sec108Data.frameVec_frameCoord D AM hTmem).symm
       _ = D.frameVec AM (D.frameCoord AM e) := by rw [hcoord_e]
-      _ = e := frameVec_frameCoord D AM he
+      _ = e := Sec108Data.frameVec_frameCoord D AM he
   · exfalso
     have hz : D.frameCoord AM (T e) = 0 := by
       rw [Sec108Data.frameCoord]
       exact dite_eq_right hTmem
     rw [hz] at hcoord_e
     have he0 : e = 0 := by
-      calc e = D.frameVec AM (D.frameCoord AM e) := (frameVec_frameCoord D AM he).symm
+      calc e = D.frameVec AM (D.frameCoord AM e) := (Sec108Data.frameVec_frameCoord D AM he).symm
         _ = D.frameVec AM 0 := by rw [← hcoord_e]
         _ = 0 := by simp [Sec108Data.frameVec]
     exact hTmem (by rw [he0, map_zero]; exact Submodule.zero_mem _)
@@ -198,8 +158,8 @@ private theorem act_sigma_eq_one_of_semiT_one
   change σ = 1
   have hfix := act_fixes_Vsp D AM d (frameCoord_act_eq D AM d
     (semiFun_eq_self_of_mem_ker D AM d hdN hTker))
-  have he0' : D.frameVec AM (Sec108.e₀ AM.K) ≠ 0 := frameVec_e0_ne_zero D AM
-  have hmem0 : D.frameVec AM (Sec108.e₀ AM.K) ∈ AM.Vsp hc t := frameVec_mem D AM _
+  have he0' : D.frameVec AM (Sec108.e₀ AM.K) ≠ 0 := Sec108Data.frameVec_e0_ne_zero D AM
+  have hmem0 : D.frameVec AM (Sec108.e₀ AM.K) ∈ AM.Vsp hc t := Sec108Data.frameVec_mem_Vsp D AM _
   ext c
   have h1 : T (c • D.frameVec AM (Sec108.e₀ AM.K)) =
       c • D.frameVec AM (Sec108.e₀ AM.K) := hfix _ (Submodule.smul_mem _ c hmem0)
@@ -511,7 +471,7 @@ private theorem mem_bar_E_of_mem_NLY_H0 (D₀ : Sec108Data hc t Y) (hctx : Ctx M
   have hQN : Q ≤ Subgroup.normalizer ((Y ⊔ Q : Subgroup G) : Set G) :=
     le_sup_right.trans Subgroup.le_normalizer
   rw [HS6.bar_inf hQH0 hQN]
-  exact ⟨hgH, HS6.bar_mono inf_le_right (NLY_le_bar_normalizer hctx.hyp.Q_normal.1
+  exact ⟨hgH, Smith23E1.B8.bar_mono_le inf_le_right (NLY_le_bar_normalizer hctx.hyp.Q_normal.1
     (D₀.root_le_LB.trans hctx.LB_le_M) g.2)⟩
 
 private theorem commutator_mem_Rt_of_mem_ker_Hbar (D₀ : Sec108Data hc t Y)

@@ -38,12 +38,9 @@ theorem wedgeMat4_lamG (i : Fin 5) :
     B5FinWedge.wedgeMat4 (lamG i) *ᵥ Pi.single 0 1 = lamS i := by
   fin_cases i <;> decide +kernel
 
-private theorem no_transvection_aux :
+public theorem no_transvection_aux :
     ∀ w : Fin 6 → ZMod 2, (∀ i : Fin 5, pluck (lamS i + w) = 0) → w = 0 := by
   decide +kernel
-
-theorem no_transvection (w : Fin 6 → ZMod 2) (h : ∀ i, pluck (lamS i + w) = 0) : w = 0 :=
-  no_transvection_aux w h
 
 theorem exists_g_basis (k : Fin 6) :
     ∃ g : Matrix.SpecialLinearGroup (Fin 4) (ZMod 2),

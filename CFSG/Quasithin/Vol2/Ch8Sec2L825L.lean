@@ -5,6 +5,7 @@ public import CFSG.Quasithin.Vol2.Ch8Sec2L8210
 public import CFSG.Quasithin.Vol2.Ch8Sec2L825A
 public import CFSG.Quasithin.Vol2.Ch8Sec2L825C
 public import CFSG.Quasithin.Vol2.Ch8Sec2L825J
+import CFSG.Shared.Quasithin.Vol2.Ch7Setup
 
 public section
 
@@ -40,17 +41,17 @@ theorem seven_le_rParam_82 (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQ
     (hrow : Row711M24Code T L I) : (7 : ℕ∞) ≤ rParam (fsuV T I) := by
   obtain ⟨-, hN⟩ := hmod G T L I hyp.fsu
   have hNM := normalizer_fsuV_le_fsuM h37 h38 h39 hyp.fsu hV hN
-  have hL0 : fsuL0 T L = L := fsuL0_eq_of_le_normalizer hTL
+  have hL0 : fsuL0 T L = L := Vol2.Ch11.SecS.fsuL0_eq_self_of_le_normalizer hTL
   have hML : fsuM T L ≤ Subgroup.normalizer (L : Set G) := by
     show Subgroup.normalizer (fsuL0 T L : Set G) ≤ _
     rw [hL0]
   have hTI : IsTISetUnder (fsuV T I) (fsuM T L) :=
-    isTISetUnder_of_stmt3_2_5_of_le_normalizer h325 hyp.fsu hTL
+    TI325.of_stmt3_2_5_of_le_normalizer h325 hyp.fsu hTL
   have hrow' : MathieuCode24 (autI hV (fsuL0 T L)) ⊤ ⊥ := hrow
   obtain ⟨-, -, hT24⟩ := htab (IntMod (fsuV T I) hV) (autI hV (fsuL0 T L)) (autI hV ⊤)
-    (isOver_autI_82 hV hNM)
+    (isOver_autI hV hNM)
   obtain ⟨hc24, -⟩ := hcode (IntMod (fsuV T I) hV) (autI hV (fsuL0 T L)) (autI hV ⊤)
-    (isOver_autI_82 hV hNM)
+    (isOver_autI hV hNM)
   obtain ⟨hβ, h166⟩ := hc24 hrow'
   obtain ⟨-, -, hα⟩ := hT24 hrow'
   have hV11 : rk ↥(fsuV T I) = 11 :=
@@ -76,7 +77,7 @@ theorem bounds_82 (hmod : StmtFSUModule) (h734 : Stmt7_3_4) (hyp : Hyp7_0_2 G T 
   have hAT : ch82A (fsuV T I) h ≤ T := fun x hx =>
     (CFSG.QuasithinUnique.EscapingLocal.pCoreOf_le_of_isSylowTwoOf hSyl hx.2).1
   have hk' := mQuot_conjSub_ch82A_82 hV hAC hm
-  have hVp : IsPGroup 2 ↥(fsuV T I) := B2F.isPGroup_of_isElemAbelian hV
+  have hVp : IsPGroup 2 ↥(fsuV T I) := G92.isPGroup_two_of_elem hV
   have hkV : k < rk ↥(fsuV T I) := by
     have h1 := mQuot_add_rk (A := fsuV T I) (B := ch82ZI (fsuV T I) h) inf_le_left
     have hZp : IsPGroup 2 ↥(ch82ZI (fsuV T I) h) := hVp.to_le inf_le_left
@@ -131,7 +132,7 @@ theorem l3_k_eq_82 (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
         · exact hP
         · exact absurd hS (not_isSz_of_even_82 (even_two_mul n))
       obtain ⟨-, -, hL4, hL6, -⟩ := hL9 (IntMod (fsuV T I) hV) (autI hV (fsuL0 T L))
-        (autI hV ⊤) (isOver_autI_82 hV hNM) n hrow.1 hrow.2
+        (autI hV ⊤) (isOver_autI hV hNM) n hrow.1 hrow.2
       obtain ⟨hT9, -, -⟩ := tab_82 (stmt7_4_1_of h37 h38 h39 hmod h325 hin) htab hyp h731 hTL
         hV hNM
       exact false_of_l3_two_mul_82 hE214 hV hrow.1 hhI hIC hZ1 h28 hchar hTI hSyl hMIeq
@@ -202,7 +203,7 @@ theorem code_k_eq_82 (h37 : A37ForSQTK) (h38 : A38ForSQTK) (h39 : A39ForSQTK)
         rw [hVZ]
         exact inf_le_left
       obtain ⟨-, h167⟩ := hcode (IntMod (fsuV T I) hV) (autI hV (fsuL0 T L)) (autI hV ⊤)
-        (isOver_autI_82 hV hNM)
+        (isOver_autI hV hNM)
       have hPSL : IsPSL 2 2 2
           (E2.StarQuot (fsuM T L ⊓ ch82I (fsuV T I) h) (ch82I (fsuV T I) h)) := by
         rcases hcases with ⟨h21, -⟩ | hP | hS

@@ -1,6 +1,7 @@
 module
 
 public import CFSG.Quasithin.Background.S1567W2
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -150,14 +151,6 @@ theorem mem_four_of_card_four {E : Subgroup G} (hE4 : Nat.card E = 4)
 
 
 
-theorem comm_of_sq_eq_one {E : Subgroup G} (hE2 : ∀ x ∈ E, x * x = 1) {x y : G} (hx : x ∈ E)
-    (hy : y ∈ E) : x * y = y * x := by
-  have h1 : (x * y)⁻¹ = x * y := inv_eq_of_mul_eq_one_right (hE2 _ (E.mul_mem hx hy))
-  have hx' : x⁻¹ = x := inv_eq_of_mul_eq_one_right (hE2 x hx)
-  have hy' : y⁻¹ = y := inv_eq_of_mul_eq_one_right (hE2 y hy)
-  rw [mul_inv_rev, hx', hy'] at h1
-  exact h1.symm
-
 theorem eq_one_of_fixed_of_order_three {E : Subgroup G} (hE4 : Nat.card E = 4)
     (hE2 : ∀ x ∈ E, x * x = 1) (y : G) (hyN : ∀ x ∈ E, y * x * y⁻¹ ∈ E)
     (hy3 : ∀ x ∈ E, y ^ 3 * x * (y ^ 3)⁻¹ = x) (hmove : ∃ e₀ ∈ E, y * e₀ * y⁻¹ ≠ e₀) :
@@ -172,7 +165,7 @@ theorem eq_one_of_fixed_of_order_three {E : Subgroup G} (hE4 : Nat.card E = 4)
     rintro rfl
     exact hmv hfix
   have hcases := mem_four_of_card_four hE4 hE2 e e₀ he he₀ hne he₀1 hee₀ (y * e₀ * y⁻¹) (hyN _ he₀)
-  have hcomm := comm_of_sq_eq_one hE2 he he₀
+  have hcomm := comm_of_sq hE2 he he₀
   rcases hcases with h | h | h | h
   · apply he₀1
     have : e₀ = y⁻¹ * (y * e₀ * y⁻¹) * y := by group
@@ -232,7 +225,7 @@ theorem commutator_mem_of_card_two {E Z : Subgroup G} (hE4 : Nat.card E = 4)
   · apply hg1
     apply hconj
     have hz' : q * (z : G) * q⁻¹ = z := hqZ _ z.2
-    have hcz : g * (z : G) = (z : G) * g := comm_of_sq_eq_one hE2 hgE hzE
+    have hcz : g * (z : G) = (z : G) * g := comm_of_sq hE2 hgE hzE
     have h5 : q * (z * g) * q⁻¹ = z * (q * g * q⁻¹) := by
       calc q * (z * g) * q⁻¹ = (q * z * q⁻¹) * (q * g * q⁻¹) := by group
         _ = z * (q * g * q⁻¹) := by rw [hz']

@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.EvenSporadicStandard.M24Std.KForm.Mod.Basic
 public import CFSG.LocalAnalysis.EvenSporadicStandard.HSStd.InvCent.LemmaR.Hyp
 import CFSG.LocalAnalysis.EvenSporadicStandard.SolomonRed.Shape
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -91,7 +92,7 @@ theorem fst_psi_tC_ne_one [Finite G] (h : ModData t B₀ ψ) : (ψ (tC t)).1 ≠
     rw [pow_one, pow_two]
     apply Subtype.ext
     simpa [tC] using h.t_sq
-  have h1' := eq_one_of_mem_odd_of_pow_two_pow_eq_one (G := ↥(centralizer ({t} : Set G)))
+  have h1' := eq_one_of_two_elem (K := ↥(centralizer ({t} : Set G)))
     h.odd hker hpow
   exact h.t_ne (by simpa [tC] using congrArg Subtype.val h1')
 
@@ -107,7 +108,7 @@ theorem mem_ker_or [Finite G] (h : ModData t B₀ ψ) {c : ↥(centralizer ({t} 
     rw [MonoidHom.mem_ker]
     exact Prod.ext ha hc2
   · right
-    have heq : (ψ c).1 = (ψ (tC t)).1 := z2_eq_of_ne_one ha ha₀
+    have heq : (ψ c).1 = (ψ (tC t)).1 := eq_of_ne_one_multiplicative ha ha₀
     rw [MonoidHom.mem_ker, map_mul]
     have hψc' : ψ c = ((ψ (tC t)).1, (1 : B)) := by rw [hψc, heq]
     rw [hψc']
@@ -127,7 +128,7 @@ theorem eq_one_or_eq_t [Finite G] (h : ModData t B₀ ψ) {c : G}
     simpa [c'] using hk
   rcases mem_ker_or h (c := c') hφ with hmem | hmem
   · left
-    have h1 := eq_one_of_mem_odd_of_pow_two_pow_eq_one (G := ↥(centralizer ({t} : Set G)))
+    have h1 := eq_one_of_two_elem (K := ↥(centralizer ({t} : Set G)))
       h.odd hmem hc'pow
     exact congrArg Subtype.val h1
   · right
@@ -138,7 +139,7 @@ theorem eq_one_or_eq_t [Finite G] (h : ModData t B₀ ψ) {c : G}
     have hpow : (tC t * c') ^ 2 ^ (k + 1) = 1 := by
       have h1 : 2 ^ (k + 1) = 2 ^ k * 2 := by rw [pow_succ]
       rw [h1, pow_mul', hpow2, ← pow_mul c' 2 (2 ^ k), pow_mul', hc'pow, one_pow]
-    have h1 := eq_one_of_mem_odd_of_pow_two_pow_eq_one (G := ↥(centralizer ({t} : Set G)))
+    have h1 := eq_one_of_two_elem (K := ↥(centralizer ({t} : Set G)))
       h.odd hmem hpow
     have hc't : c' = tC t := by
       have h2 := congrArg (fun x : ↥(centralizer ({t} : Set G)) => tC t * x) h1

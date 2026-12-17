@@ -1,6 +1,7 @@
 module
 
 public import CFSG.OddTranspositions.PartThree.Eleven.Wong.CentFusion
+import CFSG.Mathlib.GroupTheory.OrderOfElement
 
 public section
 
@@ -9,10 +10,6 @@ namespace CFSG.OddTranspositions.PartThree.Wong.SplitData
 open Subgroup
 
 variable {G : Type} [Group G] (D : SplitData G)
-
-private theorem orderOf_eq_of_isConj {a b : G} (h : IsConj a b) : orderOf b = orderOf a := by
-  obtain ⟨c, rfl⟩ := isConj_iff.mp h
-  exact orderOf_injective (MulAut.conj c).toMonoidHom (MulAut.conj c).injective a
 
 private theorem commute_conj_z {a b : G} (h : Commute a b) :
     Commute (D.z⁻¹ * a * D.z) (D.z⁻¹ * b * D.z) :=
@@ -63,7 +60,7 @@ theorem fusion_element_w_action [Finite G] :
     simp only [mul_assoc, D.t_mul_t_mul, D.v_mul_v_mul]
   have hinj : ∀ a b : G, D.z⁻¹ * a * D.z = D.z⁻¹ * b * D.z → a = b := fun a b h => by
     simpa using h
-  rcases (D.isConj_t_iff_of_mem_E hmem (by rw [orderOf_eq_of_isConj hconj, D.orderOf_t])).mp
+  rcases (D.isConj_t_iff_of_mem_E hmem (by rw [orderOf_isConj hconj, D.orderOf_t])).mp
     hconj with h | h | h | h | h <;> rw [h] at hy'
   · simp only [D.t_mul_t, mul_one] at hy'
     exact absurd (hinj _ _ (hy.symm.trans (hy'.trans D.z_v'.symm))) D.w_ne_v

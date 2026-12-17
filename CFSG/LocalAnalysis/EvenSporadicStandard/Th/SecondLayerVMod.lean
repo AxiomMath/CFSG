@@ -82,3 +82,17 @@ theorem ThCyc.normalizer_le_normalizer_omega1 :
 end
 
 end CFSG.EvenSporadicStandard.ThStd
+
+end
+
+namespace CFSG.EvenSporadicStandard.ThStd
+open Subgroup
+open SylowEnd
+variable {G : Type} [Group G] [Finite G] {L : Subgroup G} {R : Subgroup G} {t : G} {S : Subgroup G} {A : Subgroup G} {B : Subgroup G} {Aa : Subgroup G} {D : Subgroup G} {z : G} {b : G}
+
+public theorem ThCyc.t_mem_normalizer_omega1 (H : ThCyc G L R t) (W : ThLocalIn L S A B z)
+    (W2 : ThLocalIn2 B A Aa b) (hD : DHyp A Aa t D) :
+    t ∈ normalizer (omega1 D hD.comm : Set G) :=
+  H.normalizer_le_normalizer_omega1 W W2 hD (H.t_mem_normalizer W W2 hD)
+
+end CFSG.EvenSporadicStandard.ThStd

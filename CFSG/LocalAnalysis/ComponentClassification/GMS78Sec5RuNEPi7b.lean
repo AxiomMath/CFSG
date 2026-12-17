@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuNEChecks
 public import CFSG.LocalAnalysis.ComponentClassification.GMS78Sec5RuAsmWords
+import Certificates.Kernel.GMS78.Coset.Cards115
 
 public section
 
@@ -15,7 +16,7 @@ abbrev Pi7b : Type := PG 7 pi7bRels
 
 theorem card_pi7b_le :
     Finite Pi7b ∧ Nat.card Pi7b ≤ 145926144000 :=
-  card_pi7bRels
+  CertificateChecks.KernelGMS78.Coset.card_pi7b
 
 noncomputable def pi7bToJ :
     Pi7b →* J CFSG.Sporadic.Ru.Native.ruData :=
@@ -48,7 +49,7 @@ theorem pi7bToJ_bijective :
     Function.Bijective pi7bToJ := by
   have := card_pi7b_le.1
   exact pi7bToJ_surjective.bijective_of_nat_card_le
-    (card_pi7b_le.2.trans CFSG.Sporadic.Bridge.Ru.card_J.ge)
+    (card_pi7b_le.2.trans Quasithin.H13.LocDbl.RuCert.ru_card.ge)
 
 noncomputable def pi7bEquivJ :
     Pi7b ≃* J CFSG.Sporadic.Ru.Native.ruData :=

@@ -59,7 +59,7 @@ theorem caseI_b2_false
     rwa [show conjClosure (quasithinOmegaOneCenter S) (P1 L1 L2 S) =
       Frame.Z1 L1 L2 S (quasithinOmegaOneCenter S) from rfl, hZ1eq] at this
   have hcard16 : Nat.card (Z2q L1 L2 S) = 16 := by
-    rw [hZα, CosetGeom.card_conjSub] at hcardα
+    rw [hZα, Loc442Q.card_conjSub_eq] at hcardα
     exact hcardα
   have hZFγ : ZFaithful γ₁ := ZFaithful_of_vtype_eq (by rw [hvα]; rfl) hZFα
   have hfaith : ∀ s ∈ S, (∀ z ∈ Z2q L1 L2 S, s * z = z * s) → s ∈ Q2 L1 L2 S := by

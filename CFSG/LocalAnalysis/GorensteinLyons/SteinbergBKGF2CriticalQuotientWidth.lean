@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBKGF2CriticalCenterExp
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergBKGF2ExtraspecialWidthThree
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCCCriticalSymplectic
 public import CFSG.LocalAnalysis.GorensteinLyons.SteinbergCCGeneratorBound
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
 
 public section
 
@@ -59,18 +60,6 @@ theorem isThompsonCritical_map_mulEquiv {A A' : Type*} [Group A] [Group A'] (e :
       hcen] at h
   · rw [← hcen, ← map_inf_eq _ _ _ e.injective, ← hcent]
 
-theorem isElementaryAbelian_transfer_mulEquiv {p : ℕ} {X X' : Type*} [Group X] [Group X']
-    (e : X ≃* X') [h : CFSG.IsElementaryAbelian p X] : CFSG.IsElementaryAbelian p X' := by
-  refine { toIsMulCommutative := ⟨⟨fun a b => ?_⟩⟩, exponent_dvd_p := ?_ }
-  · apply e.symm.injective
-    rw [map_mul, map_mul]
-    exact h.toIsMulCommutative.is_comm.comm _ _
-  · refine Monoid.exponent_dvd_of_forall_pow_eq_one fun a => ?_
-    apply e.symm.injective
-    rw [map_pow, map_one]
-    exact Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
-      (CFSG.IsElementaryAbelian.exponent_dvd_p p X) _
-
 theorem card_generalLinearGroup_dvd_six {X : Type*} [Group X] [Finite X]
     [IsElementaryAbelian 2 X] {w : ℕ} (hV : Module.finrank (ZMod 2) (Additive X) = 2 * w)
     (hw : w ≤ 1) : Nat.card (LinearMap.GeneralLinearGroup (ZMod 2) (Additive X)) ∣ 6 := by
@@ -84,12 +73,6 @@ theorem card_generalLinearGroup_dvd_six {X : Type*} [Group X] [Finite X]
     rw [← Nat.card_congr (Matrix.GeneralLinearGroup.toLin' bas).toEquiv, Matrix.card_GL_field,
       Fin.prod_univ_two, ZMod.card]
     norm_num
-
-theorem natCard_eq_two_pow_finrank {X : Type*} [Group X] [Finite X]
-    [IsElementaryAbelian 2 X] : Nat.card X = 2 ^ Module.finrank (ZMod 2) (Additive X) := by
-  have h1 := Module.natCard_eq_pow_finrank (K := ZMod 2) (V := Additive X)
-  rw [Nat.card_eq_fintype_card (α := ZMod 2), ZMod.card] at h1
-  exact h1
 
 theorem two_mul_le_finrank_of_faithful_three {X : Type*} [Group X] [Finite X]
     [IsElementaryAbelian 2 X] {H : Type*} [Group H] [Finite H] {B : Subgroup H}
@@ -130,7 +113,7 @@ theorem exists_two_subgroup_eight_le_pGeneratorRank
     rw [Set.not_nonempty_iff_eq_empty] at h
     have h0 : CFSG.twoLocalOddRank G = 0 := by
       rw [CFSG.twoLocalOddRank, h]
-      exact csSup_empty
+      exact sSup_empty
     omega
   obtain ⟨K, ⟨T, hT1, hT2, rfl⟩, p, hp, hp2, -, hrank⟩ := Nat.sSup_mem hneE hbddE
   have he' : CFSG.twoLocalOddRank G = CFSG.Open.pRank p (normalizer (T : Set G)) := by
@@ -203,7 +186,7 @@ theorem critical_subgroups_generated {G : Type*} [Group G] [Finite G] {Q : Subgr
   obtain ⟨eQ⟩ : Nonempty (D ⧸ ((center D).map D.subtype).subgroupOf D ≃* D' ⧸ center D') :=
     ⟨QuotientGroup.congr _ _ eD hZmap⟩
   have : IsElementaryAbelian 2 (D ⧸ ((center D).map D.subtype).subgroupOf D) :=
-    isElementaryAbelian_transfer_mulEquiv eQ.symm
+    Quasithin.H13.NQRigid.isElementaryAbelian_congr eQ.symm
   have hDZcard : Nat.card (D ⧸ ((center D).map D.subtype).subgroupOf D) = 2 ^ (2 * w) :=
     (Nat.card_congr eQ.toEquiv).trans hcard
   have hPD : ∃ A : Subgroup (MulAut ((center D).map D.subtype)), Nonempty (Q ⧸ D ≃* A) :=
@@ -273,7 +256,7 @@ theorem seven_le_of_core_generators_of_small_image
 
 end SteinbergBK
 
-open SteinbergBK
+open _root_.CFSG.LocalAnalysis.GorensteinLyons.SteinbergBK
 
 theorem gf2_critical_quotient_and_width_at_rank_four
     {G : Type*} [Group G] [Finite G]

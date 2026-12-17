@@ -5,6 +5,7 @@ public import CFSG.GF2Type.Smith1979.W4AsTI
 public import CFSG.CGT.PushingUpLit.SolKR2.Engine
 public import CFSG.Adapters.LieModelSmallOrders
 public import CFSG.GF2Type.Smith1979.WidthFourKPLeaves
+import CFSG.Mathlib.Algebra.Group.Basic
 
 public section
 
@@ -137,7 +138,7 @@ theorem card_rootGroup_eq_two (hM : Nat.card S.Mbar ∣ 1512) (hw : S.width = 4)
         have hcommz : Commute S.z f := by
           have hfm : (m : G) * S.z * (m : G)⁻¹ = S.z := by
             rw [S.z_comm m.2]; group
-          have h := commute_conj (m : G) (S.z_comm_QG H.conj_mem)
+          have h := commute_conj_conj (m : G) (S.z_comm_QG H.conj_mem)
           rw [hfm] at h
           rw [hf]
           have e : (m : G) * g * S.z * ((m : G) * g)⁻¹ =

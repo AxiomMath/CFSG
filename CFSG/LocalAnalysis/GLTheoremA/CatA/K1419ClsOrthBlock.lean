@@ -62,11 +62,13 @@ public import CFSG.RankThree.PartTwo.Sec6.Statements
 public import CFSG.RankThree.S4Free.SuzukiEight
 public import CFSG.Sporadic.HeldB.Common
 public import Certificates.Certificate14953
-public import Certificates.Certificate7233Base
 public import Certificates.Certificate8166
 import CFSG.Goldschmidt.Steps.G310Comp
 import CFSG.LocalAnalysis.GLTheoremA.CatA.HSubTM5
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S172Facts
+import CFSG.Mathlib.Algebra.Polynomial.Basic
+import CFSG.Mathlib.Algebra.Polynomial.Degree.Defs
+import CFSG.Shared.LinearAlgebra.SL2MinimalFaithfulMatrix
 
 public section
 
@@ -81,7 +83,7 @@ open Polynomial Module CFSG.RankThree.PartOne.KCPrimary CFSG.RankThree.PartOne.K
   CFSG.HardMathSupport.Solomon.Coordinator.LieComp
 open CFSG.RankThree.Classical2 (ProjOrthDerived orthDerived)
 
-private theorem dvd_X_sq_add_X_add_one_of_primaryFactor {K V : Type*} [Field K] [AddCommGroup V]
+public theorem dvd_X_sq_add_X_add_one_of_primaryFactor {K V : Type*} [Field K] [AddCommGroup V]
     [Module K V] [FiniteDimensional K V] {Q : QuadraticForm K V} {x : V ≃ₗ[K] V}
     (hx : OddOrderIsometry Q 3 x) {k : K[X]} (hk : k ∈ primaryFactors x.toLinearMap)
     (hk1 : k ≠ X - 1) : k ∣ (X ^ 2 + X + 1 : K[X]) := by
@@ -95,7 +97,7 @@ private theorem dvd_X_sq_add_X_add_one_of_primaryFactor {K V : Type*} [Field K] 
       ((irreducible_of_mem_primaryFactors hk).associated_of_dvd irreducible_X_sub_one h))
   · exact h
 
-private theorem primaryFactors_three_eq {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
+public theorem primaryFactors_three_eq {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] {Q : QuadraticForm K V} {x : V ≃ₗ[K] V}
     (hx : OddOrderIsometry Q 3 x) {h : K[X]}
     (hh : h ∈ primaryFactors x.toLinearMap) (hne1 : h ≠ X - 1) :
@@ -163,7 +165,7 @@ private theorem primaryFactors_three_eq {K V : Type*} [Field K] [AddCommGroup V]
         _ = X + C ((reciprocalPolynomial h).coeff 0) := by rw [hk0]
         _ = reciprocalPolynomial h := hstar_eq.symm
 
-private theorem self_mem_supportedBlock {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
+public theorem self_mem_supportedBlock {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] {Q : QuadraticForm K V} {x : V ≃ₗ[K] V}
     (hx : OddOrderIsometry Q 3 x) {h : K[X]}
     (hh : h ∈ primaryFactors x.toLinearMap) (hne1 : h ≠ X - 1) :
@@ -182,7 +184,7 @@ private theorem self_mem_supportedBlock {K V : Type*} [Field K] [AddCommGroup V]
   · intro u _
     exact TauCeti.QuadraticMap.mem_orthogonalGroup_iff.mp hx.mem u
 
-private theorem self_mem_specialBlock {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
+public theorem self_mem_specialBlock {K V : Type*} [Field K] [AddCommGroup V] [Module K V]
     [FiniteDimensional K V] {Q : QuadraticForm K V} {x : V ≃ₗ[K] V}
     (hx : OddOrderIsometry Q 3 x) {h : K[X]}
     (hh : h ∈ primaryFactors x.toLinearMap) (hne1 : h ≠ X - 1)
@@ -395,7 +397,7 @@ private theorem specialBlock_concl {K : Type} [Field K] [Finite K] {V : Type} [A
     by_contra hlt
     have hpos := hx.primaryMultiplicity_pos hh
     have h1 : primaryMultiplicity (x : V ≃ₗ[K] V).toLinearMap h = 1 := by omega
-    exact ne_bot_of_isQuasisimple hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh h1)
+    exact RankThreeTheoremC.Generic41Spor.a10t1_sub_quasi_ne_bot hq (hx.specialBlock_eq_bot_of_finrank_eq_one hh h1)
   obtain ⟨ePJ⟩ := CFSG.LocalAnalysis.GLTheoremA.HSubT.psimple_nonempty_equiv_quotCenter 3 J hJq hnt
   have hspecΩ : specialBlock Q (x : V ≃ₗ[K] V) h ≤ orthDerived Q :=
     specialBlock_le_orthDerived_of_perfect hq.1
@@ -495,8 +497,8 @@ private theorem specialBlock_concl {K : Type} [Field K] [Finite K] {V : Type} [A
         rw [Fintype.card_eq_nat_card, hU.card_fixedField]
       have h4 : 4 ≤ Fintype.card ↥hU.fixedField := by
         by_contra hlt
-        refine false_of_isQuasisimple_of_isSolvable' hq ?_
-        have := isSolvable_sl_two_of_card_lt_four' (E := ↥hU.fixedField)
+        refine Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hq ?_
+        have := ClassicalInvolution.Upgrade.isSolvable_sl_two_of_card_lt (F := ↥hU.fixedField)
           (by rw [Nat.card_eq_fintype_card]; omega)
         exact Group.isSolvable_of_isSolvable_injective (f := (e₁.trans φ).toMonoidHom)
           (e₁.trans φ).injective
@@ -511,7 +513,7 @@ private theorem specialBlock_concl {K : Type} [Field K] [Finite K] {V : Type} [A
         intro he
         have h3 : primaryMultiplicity (x : V ≃ₗ[K] V).toLinearMap h = 3 := (Prod.mk.inj he).1
         have h2 : ℓ ^ (ff * d) = 2 := (Prod.mk.inj he).2
-        refine false_of_isQuasisimple_of_isSolvable' hq ?_
+        refine Quasithin.H13.A5.false_of_isQuasisimple_isSolvable hq ?_
         have : Group.IsSolvable ↥(sesqSpecialUnitaryGroup B) := by
           refine isSolvable_of_card_primeFactors_le_two ?_
           have hcard := (CFSG.LinearGroups.unitary_full_group_order hU hBsymm hBl
@@ -707,8 +709,8 @@ theorem k1419ClsOrthBlock {G : Type} [Group G] [Finite G] {t : StatedLieTag}
   have hJ' : CFSG.Open.IsComponentOf (J.map (e : G →* ProjOrthDerived Q))
       (Subgroup.centralizer ({e a} : Set (ProjOrthDerived Q))) := by
     have h1 := CFSG.SignalizerFunctorTheorem.TransportA.isComponentOf_map e hJcomp
-    rw [← hfix, CFSG.HardMathSupport.Solomon.Coordinator.LieComp.congr_conj,
-      CFSG.HardMathSupport.Solomon.Coordinator.LieComp.fixSubgroup_conj_eq_centralizer] at h1
+    rw [← hfix, congr_conj_eq,
+      HardMathSupport.Solomon.Coordinator.b3Lie_fixSubgroup_conj] at h1
     exact h1
   have hnt' : Nontrivial (PSimple 3 (J.map (e : G →* ProjOrthDerived Q))) := by
     obtain ⟨he⟩ := CFSG.LocalAnalysis.GLTheoremA.S172X.nonempty_pSimple_equiv_map_of_central 3

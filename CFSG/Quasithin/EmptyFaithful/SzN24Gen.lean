@@ -3,6 +3,7 @@ module
 public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.LocalAnalysis.ComponentClassification.ClassicalModelStatedBridge
 public import CFSG.Quasithin.EmptyFaithful.SzN22Rig
+import CFSG.Mathlib.Algebra.Group.Subgroup.Map
 
 public section
 
@@ -41,7 +42,7 @@ theorem krig_of_autRigid {K : Subgroup Ω} {M : Type} [Group M] [Finite M] (Φ :
     rw [MulEquiv.symm_apply_apply]
   have hSt : IsSylowTwoOf (S.subgroupOf K) ⊤ := (SBd8.isSylowTwoOf_iff_subgroupOf hS.1).mp hS
   have hŜ : IsSylowTwoOf ((S.subgroupOf K).map Φ.toMonoidHom) ⊤ :=
-    GoldS146R.isSylowTwoOf_top_map_equiv Φ hSt
+    AGLEmbeddingD2.Tits.MsideParabolicEscape.ChevGen.isSylowTwoOf_top_map_equiv Φ hSt
   have hnorm : ∀ b ∈ Subgroup.normalizer (((S.subgroupOf K).map Φ.toMonoidHom : Subgroup M) : Set M),
       ((Φ.symm b : ↥K) : Ω) ∈ Subgroup.normalizer (S : Set Ω) := by
     intro b hb
@@ -49,7 +50,7 @@ theorem krig_of_autRigid {K : Subgroup Ω} {M : Type} [Group M] [Finite M] (Φ :
     obtain ⟨k, hk, hkb⟩ := hb
     have : Φ.symm b = k := by rw [← hkb]; simp
     rw [this]
-    exact (SBd8.mem_normalizer_subgroupOf_iff hS.1 k).mp hk
+    exact (kg7One_mem_normalizer_iff hS.1 k).mp hk
   have h1 : ∀ g ∈ (S.subgroupOf K).map Φ.toMonoidHom, α g ∈ (S.subgroupOf K).map Φ.toMonoidHom := by
     rintro _ ⟨k, hk, rfl⟩
     refine ⟨σ k, ?_, (hα k).symm⟩

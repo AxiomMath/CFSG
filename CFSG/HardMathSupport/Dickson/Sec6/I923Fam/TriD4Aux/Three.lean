@@ -33,7 +33,7 @@ theorem exists_conj_unipotent_noL2 {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K]
       (MulAut.conj u * fieldActor (t := TwistTag.D4) σ σ) ^ 3 = 1 ∧
       (NoL2Layer (MulAut.conj u * fieldActor (t := TwistTag.D4) σ σ) → NoL2Layer β) := by
   classical
-  have := finite_graphFixedRootGroup_D4 σ
+  have := Bal207.Fam3D42.finite_graphFixedRootGroup σ
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   obtain ⟨g, hfix, hg3⟩ := exists_conj_fieldActor_of_order_three Nat.prime_three (by norm_num) hf hK
     σ hσ β hβ hout
@@ -42,7 +42,7 @@ theorem exists_conj_unipotent_noL2 {f : ℕ} (hf : 1 ≤ f) {K : Type} [Field K]
   obtain ⟨P, hPU⟩ := (exceptional_fixed_Sylow_opposition TwistTag.D4 K 3 σ w₀ hw₀).1
   have hZ : Function.Injective (MulAut.conj : (graphFixedRootGroup TwistTag.D4 K σ.toRingHom) →*
       MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) :=
-    conj_injective_of_center_eq_bot (center_graphFixedRootGroup_eq_bot σ.surjective)
+    conj_injective_of_center_bot (center_graphFixedRootGroup_eq_bot σ.surjective)
   have hσ3 : σ ^ 3 = 1 := by
     ext c
     exact ringEquiv_cube_apply_eq hK hσ c
@@ -112,7 +112,7 @@ theorem noL2Layer_three_D4_outer_three (hC3 : TriD4C3NoL2) {f : ℕ} (hf : 1 ≤
     (hσ : ∀ c, σ c = c ^ (3 ^ f))
     (β : MulAut (graphFixedRootGroup TwistTag.D4 K σ.toRingHom)) (hβ3 : β ^ 3 = 1)
     (hout : β ∉ CFSG.ComponentClassification.OuterAutomorphisms.inner _) : NoL2Layer β := by
-  have := finite_graphFixedRootGroup_D4 σ
+  have := Bal207.Fam3D42.finite_graphFixedRootGroup σ
   obtain ⟨u, hu, hu3, hgood⟩ := exists_conj_unipotent_noL2 hf hK σ hσ β hβ3 hout
   refine hgood ?_
   obtain ⟨w, s, r, r', hs, hr, hr', hw⟩ := exists_twistedConj_longForm hf hK σ hσ hu hu3

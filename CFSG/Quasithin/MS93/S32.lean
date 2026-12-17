@@ -9,6 +9,11 @@ public import CFSG.Quasithin.H13.A5S1521b
 public import CFSG.Quasithin.MS93.M15G2Comm
 public import CFSG.Quasithin.MS93.S32L3NS
 public import CFSG.Quasithin.MS93.S32L3Two
+import CFSG.Mathlib.GroupTheory.Abelianization.Finite
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.Alternating_2
+import CFSG.Shared.Quasithin.H13.VolII16SL3
 
 public section
 
@@ -25,10 +30,10 @@ theorem s32_holds :
       rw [Nat.card_eq_fintype_card, Fintype.card_fin]
       norm_num
     have hZ : Subgroup.center P = ⊥ :=
-      center_eq_bot_of_mulEquiv e (alternatingGroup.center_eq_bot h8)
+      kdSporC_center_eq_bot_of_equiv e (alternatingGroup.center_eq_bot h8)
     have h20 : Nat.card (P ⧸ Subgroup.center P) = 20160 := by
-      rw [card_quot_center_eq hZ, ← Nat.card_congr e.toEquiv,
-        H13.card_alternatingGroup_fin 8 (by norm_num)]
+      rw [card_quotient_center_of_eq_bot hZ, ← Nat.card_congr e.toEquiv,
+        Vol2.Ch10.SecA.card_alt 8 (by norm_num)]
       decide
     have hE := (CFSG.ComponentClassification.PSL3Four.excludes_alternating_models_stated
       (P ⧸ Subgroup.center P) (isPSL_three_two_two_of_card hR h20)).2.2 (Fin 8) (by simp)
@@ -46,7 +51,7 @@ theorem s32_holds :
     H13.A5.sqtkGroup_of_surjective_quasisimple hS f hf hQ
   have h45 : NoSL45 := fun _ _ hR _ hd e => false_of_equiv_statedSL_zmod hR hd e
   have hI : B5.B51IrrInputs :=
-    FFC.b51IrrInputs_of_ffc asB42_holds asI16Cover_of FFC.asB51NonsplitOffSp4_holds
+    FFC.b51IrrInputs_of_ffc asB42_holds H13.VolI.asI16Cover_holds FFC.asB51NonsplitOffSp4_holds
   have h51 : AsB51 := B5.asB51_holds
   exact s32_of h51 ms14AS_holds ms15AS_holds hSQ h45 s32PartXU_of
     (s32PartG2Large_of ms15G2Comm_holds hSQ) (s32PartG2Vertex_of ms15G2Comm_holds hSQ hT)

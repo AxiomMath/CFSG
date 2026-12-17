@@ -35,20 +35,6 @@ private theorem exists_map_eq_of_forall_entry_mem_range {R S : Type} [Field R] [
   rw [Matrix.SpecialLinearGroup.map_apply_coe]
   exact hmat
 
-private theorem map_sl2Upper_eq_uSL {R S : Type} [Field R] [Field S] (f : R →+* S) (c : R) :
-    Matrix.SpecialLinearGroup.map f (sl2Upper R c) = uSL (f c) := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [sl2Upper, uSL]
-
-private theorem map_sl2Lower_eq_vSL {R S : Type} [Field R] [Field S] (f : R →+* S) (c : R) :
-    Matrix.SpecialLinearGroup.map f (sl2Lower R c) = vSL (f c) := by
-  apply Subtype.ext
-  rw [Matrix.SpecialLinearGroup.map_apply_coe]
-  ext i j
-  fin_cases i <;> fin_cases j <;> simp [sl2Lower, vSL]
-
 private theorem exists_twistedFrobenius {ℓ f : ℕ} (hℓ : ℓ.Prime) (K : Type) [Field K] [Finite K]
     (hK : Nat.card K = (ℓ ^ f) ^ 2) (σ : K ≃+* K) (hσ : ∀ c, σ c = c ^ (ℓ ^ f)) :
     CharP K ℓ ∧ ∃ Fr : AlgebraicClosure K →+* AlgebraicClosure K,
@@ -80,12 +66,6 @@ private theorem baseChangeGL_mem_rootSubgroup {τ : Tag} {K L : Type} [Field K] 
     exact Subgroup.subset_closure ⟨ι c, rfl⟩
   exact hle hg
 
-private theorem pinnedX_pow_nat {τ : Tag} {K : Type} [Field K] (β : Fin τ.rank → ℤ) (c : K)
-    (n : ℕ) : pinnedX τ K β c ^ n = pinnedX τ K β (n • c) := by
-  induction n with
-  | zero => rw [pow_zero, zero_smul, pinnedX_zero]
-  | succ n ih => rw [pow_succ, ih, ← pinnedX_add, succ_nsmul]
-
 theorem pinnedX_mem_twistedE6RootGroup {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 ≤ f) (hℓ3 : ℓ ≠ 3)
     (K : Type) [Field K] [Finite K] (hK : Nat.card K = (ℓ ^ f) ^ 2) (σ : K ≃+* K)
     (hσ : ∀ c, σ c = c ^ (ℓ ^ f)) {β : Fin TwistTag.E6.tag.rank → ℤ}
@@ -101,7 +81,7 @@ theorem pinnedX_mem_twistedE6RootGroup {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 
     · exact Subgroup.mem_sup_right (Subgroup.subset_closure ⟨c, rfl⟩)
   have hxfix : twistHom TwistTag.E6 K σ.toRingHom (pinnedX TwistTag.E6.tag K β c) =
       pinnedX TwistTag.E6.tag K β c := by
-    rw [twistHom_apply, units_map_entrywiseHom_eq_baseChangeGL_self, baseChangeGL_pinnedX]
+    rw [twistHom_apply, HardMathSupport.Curtis.NaturalModuleCensus.ExcCross.entrywise_eq_baseChangeGL, baseChangeGL_pinnedX]
     have hσc : σ.toRingHom c = c := hc
     rw [hσc]
     exact diagramMap_fix_theta hβmem
@@ -111,7 +91,7 @@ theorem pinnedX_mem_twistedE6RootGroup {ℓ f : ℕ} (hℓ : ℓ.Prime) (hf : 1 
     (by rw [hy]; exact pinnedX_mem_adjointGroup _ _)
     (by rw [twistHom_baseChangeGL (algebraMap K (AlgebraicClosure K)) hcomm, hxfix])
     ⟨1, by
-      rw [pow_one, ← map_pow, pinnedX_pow_nat, nsmul_eq_mul, CharP.cast_eq_zero, zero_mul,
+      rw [pow_one, ← map_pow, LocalAnalysis.RankFourTheoremC.PEmpty.KD291DC.pinnedX_pow, nsmul_eq_mul, CharP.cast_eq_zero, zero_mul,
         pinnedX_zero, map_one]⟩
   rw [← baseChangeGL_injective (algebraMap K (AlgebraicClosure K)) hwy]
   exact hw
@@ -176,7 +156,7 @@ private theorem exists_rootSL2_eq_of_mem_rootSpan {ℓ f : ℕ} (hℓ : ℓ.Prim
   have := hchar
   set ι : K →+* AlgebraicClosure K := algebraMap K (AlgebraicClosure K) with hι
   rw [CFSG.LieType.HighestRoot.rootSpan_pair_eq,
-    ← range_rootSL2_of_isRoot (K := AlgebraicClosure K) isRoot_e6HighestRoot] at hu
+    ← ComponentClassification.ExcSelector.range_rootSL2_eq (K := AlgebraicClosure K) isRoot_e6HighestRoot] at hu
   obtain ⟨B, hB⟩ := hu
   have hGfix : twistHom TwistTag.E6 K σ.toRingHom (u : ModGL TwistTag.E6.tag K) = u :=
     ((mem_twistedFixedGroup_iff_twistHom _ _ _).1 (graphFixedRootGroup_le _ _ _ u.2)).2
@@ -191,7 +171,7 @@ private theorem exists_rootSL2_eq_of_mem_rootSpan {ℓ f : ℕ} (hℓ : ℓ.Prim
     intro B'
     rw [twistHom_apply, entrywise_rootSL2_of_field]
     refine diagramMap_fix_theta ?_
-    rw [← range_rootSL2_of_isRoot isRoot_e6HighestRoot]
+    rw [← ComponentClassification.ExcSelector.range_rootSL2_eq isRoot_e6HighestRoot]
     exact ⟨_, rfl⟩
   have hBfix : Matrix.SpecialLinearGroup.map Fr B = B := by
     refine rootSL2_injective_of_field e6HighestRoot ?_

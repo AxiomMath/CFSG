@@ -3,6 +3,12 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm46Asch
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitGenerationM
 public import CFSG.LocalAnalysis.ComponentClassification.FooteLitThm46Cent
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.SpecificGroups.KleinFour
 
 public section
 
@@ -45,19 +51,6 @@ theorem eq_or_eq_of_le_normalizer (h : FooteSec4 G L) (hp : Thm46Pair L M₁ M�
 end Thm46Pair
 
 omit [Finite G] in
-theorem map_conj_inv_map_conj (X : Subgroup G) (g : G) :
-    (X.map (MulAut.conj g).toMonoidHom).map (MulAut.conj g⁻¹).toMonoidHom = X := by
-  rw [← Thm46Pair.map_conj_mul, inv_mul_cancel]
-  ext x
-  simp
-
-omit [Finite G] in
-theorem map_conj_map_conj_inv (X : Subgroup G) (g : G) :
-    (X.map (MulAut.conj g⁻¹).toMonoidHom).map (MulAut.conj g).toMonoidHom = X := by
-  have h1 := map_conj_inv_map_conj X g⁻¹
-  rwa [inv_inv] at h1
-
-omit [Finite G] in
 theorem centralizer_le_map_conj {t g : G} {H : Subgroup G}
     (hH : centralizer ({g⁻¹ * t * g} : Set G) ≤ H) :
     centralizer ({t} : Set G) ≤ H.map (MulAut.conj g).toMonoidHom := by
@@ -91,7 +84,7 @@ theorem le_map_normalizer (h : FooteSec4 G L)
   obtain ⟨T, hT⟩ := exists_isSylowOf 2 Y
   have hT' : IsSylowOf 2 (T.map (MulAut.conj g⁻¹).toMonoidHom) X := by
     have h1 := isSylowOf_map_conj hT g⁻¹
-    rwa [hY, map_conj_inv_map_conj] at h1
+    rwa [hY, StandardType.ggQ2s08t1c_map_conj_map_conj_inv] at h1
   have hT'M : IsSylowOf 2 (T.map (MulAut.conj g⁻¹).toMonoidHom) M := isSylowOf_of_cover hXM hcov hT'
   have hTiso : ∃ P : Sylow 2 (L ⧸ Open.fusionZStar L),
       Nonempty ((P : Subgroup (L ⧸ Open.fusionZStar L)) ≃* T) := by
@@ -103,13 +96,13 @@ theorem le_map_normalizer (h : FooteSec4 G L)
     refine isKleinFour_of_card_eq_four (by
       rw [Subgroup.card_map_of_injective (MulAut.conj g).injective, hW.card_four]) ?_
     rintro _ ⟨w, hw, rfl⟩
-    rw [← map_pow, sq_eq_one_of_isKleinFour hW hw, map_one]
+    rw [← map_pow, kleinFour_sq hW hw, map_one]
   have hVT : W.map (MulAut.conj g).toMonoidHom ≤ T := by
     have h1 := map_mono (f := (MulAut.conj g).toMonoidHom) hWT'
-    rwa [← Thm46Pair.map_conj_mul, mul_inv_cancel, show (MulAut.conj (1 : G)).toMonoidHom =
+    rwa [← conj_map_mul, mul_inv_cancel, show (MulAut.conj (1 : G)).toMonoidHom =
       MonoidHom.id G by ext; simp, Subgroup.map_id] at h1
   have hNH : normalizer (M₁ : Set G) ≤ H := fun x hx =>
-    mem_normalizer_sup hx (hd.hN ▸ hx)
+    mem_normalizer_sup_of_mem hx (hd.hN ▸ hx)
   have hC : ∀ t ∈ T, orderOf t = 2 →
       centralizer ({t} : Set G) ≤ H.map (MulAut.conj g).toMonoidHom := by
     intro t htT ht
@@ -156,16 +149,16 @@ theorem mem_normalizer_of_cover (h : FooteSec4 G L)
   have h1 := hd.le_map_normalizer h hK hcalc hM hXM hXp hcov hXg
   have hM₁g : M₁.map (MulAut.conj g⁻¹).toMonoidHom ≤ H := by
     have h2 := map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) (le_sup_left.trans h1)
-    rwa [map_conj_inv_map_conj] at h2
+    rwa [StandardType.ggQ2s08t1c_map_conj_map_conj_inv] at h2
   have h2 := hd.le_map_normalizer h hK hcalc (Or.inl rfl) le_rfl (hd.hM₁.commutator_eq h)
     le_sup_left hM₁g
   set D' := D.map (MulAut.conj g).toMonoidHom with hD'
   have hD'N : D' ≤ H := by
     have h3 := map_mono (f := (MulAut.conj g).toMonoidHom) h2
-    rwa [map_conj_map_conj_inv] at h3
+    rwa [map_conj_cancel] at h3
   have hD''N : D.map (MulAut.conj g⁻¹).toMonoidHom ≤ H := by
     have h3 := map_mono (f := (MulAut.conj g⁻¹).toMonoidHom) h1
-    rwa [map_conj_inv_map_conj] at h3
+    rwa [StandardType.ggQ2s08t1c_map_conj_map_conj_inv] at h3
   have hDp := commutator_sup_eq h hd
   have hD'p : ⁅D', D'⁆ = D' := by rw [hD', ← Subgroup.map_commutator, hDp]
   have hD''p : ⁅D.map (MulAut.conj g⁻¹).toMonoidHom, D.map (MulAut.conj g⁻¹).toMonoidHom⁆ =
@@ -190,9 +183,9 @@ theorem mem_normalizer_of_cover (h : FooteSec4 G L)
         rcases hN with rfl | rfl
         · exact (hN'' hx').1
         · exact (hN'' hx').2
-      apply mem_normalizer_of_map_conj_eq
-      rw [← Thm46Pair.map_conj_mul, show x * g = g * (g⁻¹ * x * g) by group,
-        Thm46Pair.map_conj_mul, map_conj_eq_of_mem_normalizer hxN]
+      apply mem_normalizer_of_map_conj_eq_self
+      rw [← conj_map_mul, show x * g = g * (g⁻¹ * x * g) by group,
+        conj_map_mul, map_conj_eq_self hxN]
     exact hd.toThm46Pair.eq_or_eq_of_le_normalizer h hN'F
       (fun y hy => (hN' (hN'D hy)).1) (fun y hy => (hN' (hN'D hy)).2)
       (fun y hy => hnorm y ((le_sup_left : M₁ ≤ D) hy))
@@ -206,7 +199,7 @@ theorem mem_normalizer_of_cover (h : FooteSec4 G L)
       exacts [le_sup_left, le_sup_right]
   have hD'eq : D' = D := Subgroup.eq_of_le_of_card_ge hD'D
     (by rw [hD', Subgroup.card_map_of_injective (MulAut.conj g).injective])
-  exact mem_normalizer_of_map_conj_eq hD'eq
+  exact mem_normalizer_of_map_conj_eq_self hD'eq
 
 end Thm46Data
 

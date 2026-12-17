@@ -25,7 +25,7 @@ theorem he_local
   set ι : Y →* Equiv.Perm (Fin 8330) := heP.subtype.comp Φ.toMonoidHom with hιdef
   have hι : Function.Injective ι := heP.subtype_injective.comp Φ.injective
   have hF : (fixedSubgroup s).map ι = heOuterC := by
-    rw [hιdef, ← Subgroup.map_map, FiveFHe.map_fixedSubgroup_congr Φ s, hΦs,
+    rw [hιdef, ← Subgroup.map_map, Sporadic.ONOddCore.fixedSubgroup_map_congr Φ s, hΦs,
       map_fixedSubgroup_heConjR, heOuterC_eq]
   have hfixι : ∀ y ∈ fixedSubgroup s, ι y ∈ heOuterC := fun y hy => hF ▸ mem_map_of_mem ι hy
   have hLD : L.map ι = heOuterD := by

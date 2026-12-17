@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch7Sec77Min
 public import CFSG.Quasithin.EmptyFaithful.SzN18Top
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -12,29 +13,6 @@ open CFSG.Open CFSG.Quasithin.E3 CFSG.Quasithin.H CFSG.Quasithin.H.S77
 open scoped IsMulCommutative Matrix commutatorElement
 
 variable {G : Type} [Group G] [Finite G] {T L I : Subgroup G}
-
-omit [Finite G] in
-theorem normalizer_le_normalizer_inf_centralizer (A : Subgroup G) :
-    Subgroup.normalizer (A : Set G) ≤
-      Subgroup.normalizer ((A ⊓ Subgroup.centralizer (A : Set G) : Subgroup G) : Set G) := by
-  have key : ∀ g ∈ Subgroup.normalizer (A : Set G), ∀ x ∈ A ⊓ Subgroup.centralizer (A : Set G),
-      g * x * g⁻¹ ∈ A ⊓ Subgroup.centralizer (A : Set G) := by
-    intro g hg x hx
-    refine Subgroup.mem_inf.mpr ⟨(Subgroup.mem_normalizer_iff.mp hg x).mp hx.1, ?_⟩
-    rw [Subgroup.mem_centralizer_iff]
-    intro y hy
-    have hy' : g⁻¹ * y * g ∈ A :=
-      (Subgroup.mem_normalizer_iff.mp hg (g⁻¹ * y * g)).mpr (by simpa [mul_assoc] using hy)
-    have h1 := Subgroup.mem_centralizer_iff.mp hx.2 _ hy'
-    calc y * (g * x * g⁻¹) = g * ((g⁻¹ * y * g) * x) * g⁻¹ := by group
-      _ = g * (x * (g⁻¹ * y * g)) * g⁻¹ := by rw [h1]
-      _ = g * x * g⁻¹ * y := by group
-  intro g hg
-  rw [Subgroup.mem_normalizer_iff]
-  intro x
-  refine ⟨key g hg x, fun h => ?_⟩
-  have := key g⁻¹ (Subgroup.inv_mem _ hg) _ h
-  simpa [mul_assoc] using this
 
 namespace Setup
 

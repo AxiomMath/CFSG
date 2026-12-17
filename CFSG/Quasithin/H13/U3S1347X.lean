@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.H13.U3S1347W
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.LocalAnalysis.SectionRank.PRank
 
 public section
 
@@ -47,14 +49,6 @@ theorem goldschmidtTriple_map_quotient (h : IsGoldschmidtTriple G₁ G₂) (N : 
     refine ⟨T.mapSurjective (QuotientGroup.mk'_surjective N), ?_⟩
     rw [Sylow.coe_mapSurjective, hT, map_inf_quotient hN]
 
-omit [Finite D] in
-theorem mem_normalizer_inf_u3 {A B : Subgroup D} {g : D} (hA : g ∈ normalizer (A : Set D))
-    (hB : g ∈ normalizer (B : Set D)) : g ∈ normalizer ((A ⊓ B : Subgroup D) : Set D) := by
-  rw [mem_normalizer_iff] at hA hB ⊢
-  intro x
-  simp only [mem_inf] at hA hB ⊢
-  rw [hA x, hB x]
-
 theorem pCoreOf_map_quotient {G N : Subgroup D} [N.Normal] (hN2 : IsPGroup 2 ↥N) :
     pCoreOf 2 (G.map (QuotientGroup.mk' N)) = (pCoreOf 2 G).map (QuotientGroup.mk' N) := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
@@ -64,7 +58,7 @@ theorem pCoreOf_map_quotient {G N : Subgroup D} [N.Normal] (hN2 : IsPGroup 2 ↥
     set P := G ⊓ (pCoreOf 2 (G.map f)).comap f with hP
     have hPn : G ≤ normalizer (P : Set D) := by
       intro g hg
-      refine mem_normalizer_inf_u3 (le_normalizer hg) ?_
+      refine mem_normalizer_inf_of_mem (le_normalizer hg) ?_
       rw [mem_normalizer_iff]
       intro x
       simp only [mem_comap, map_mul, map_inv]
@@ -274,7 +268,7 @@ theorem prime_dvd_quot_pCore {D₀ : Type} [Group D₀] [Finite D₀] {G₁ G₂
     refine card_le_of_elem_quotient hN2 hp2 (fun A' hA' => ?_) A hA
     have hA'p : IsPGroup p ↥A' := fun a => ⟨1, Subtype.ext (by simpa using hA'.2 a a.2)⟩
     obtain ⟨k, hk⟩ := hA'p.exists_card_eq
-    have h1 := le_pRank hp le_top hA' hk
+    have h1 := HardMathSupport.RichardWeiss.RecognitionPresentation.StrongThree.le_pRank hp le_top hA' hk
     have h2 := hsq p hp hp2
     rw [hk]
     exact Nat.pow_le_pow_right hp.pos (h1.trans h2)
@@ -287,7 +281,7 @@ theorem prime_dvd_quot_pCore {D₀ : Type} [Group D₀] [Finite D₀] {G₁ G₂
       (isCyclic_pCore_of_goldschmidt h' hT' hQ' hp5 (hr p hp (by omega)))
   have hL : twoResidual (G₁.map f) ≤
       centralizer (opResidual 3 (genFittingFitting (D₀ ⧸ N)) : Set (D₀ ⧸ N)) :=
-    (twoResidual_mono le_top).trans (le_centralizer_opResidual_three
+    (E1.twoResidual_mono le_top).trans (le_centralizer_opResidual_three
       pCore_quotient_pCore_eq_bot' fun p hp hp5 => hcent p hp hp5)
   have hsolv' : Group.IsSolvable (D₀ ⧸ N) :=
     Group.isSolvable_of_surjective (QuotientGroup.mk'_surjective N)

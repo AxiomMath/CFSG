@@ -4,6 +4,8 @@ public import CFSG.LargeExtraspecial.GLRFusCard
 public import CFSG.LargeExtraspecial.GLRConfig
 public import CFSG.LargeExtraspecial.S12Main
 public import CFSG.LargeExtraspecial.GLRFusMain
+import CFSG.Mathlib.FieldTheory.Finite.Basic
+import CFSG.Mathlib.GroupTheory.Index
 
 public section
 
@@ -38,7 +40,7 @@ theorem pair_of_residual {S : Setting G} {g : G} {t : S.O} (hR : S.S12GammaLResi
   refine ⟨hq, ?_, hinf, hsup, hdim, ?_, fun x hx v hv => Setting.apply_mem_spanOrbitX12 hx hv,
     ?_, ?_⟩
   · rintro _ ⟨u, hu, rfl⟩
-    rw [LinearEquiv.coe_coe, TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup σ₀.2]
+    rw [LinearEquiv.coe_toLinearMap, TauCeti.QuadraticMap.map_app_of_mem_orthogonalGroup σ₀.2]
     exact hq u hu
   · rw [LinearEquiv.finrank_map_eq, hdim]
   · rintro x hx _ ⟨u, hu, rfl⟩
@@ -49,7 +51,7 @@ theorem pair_of_residual {S : Setting G} {g : G} {t : S.O} (hR : S.S12GammaLResi
     change ((σ₀ * (σ₀⁻¹ * x * σ₀⁻¹⁻¹) : S.O) : S.Qt ≃ₗ[ZMod 2] S.Qt) u = _
     rw [show σ₀ * (σ₀⁻¹ * x * σ₀⁻¹⁻¹) = x * σ₀ by group, Subgroup.coe_mul, mul_apply_eq_comp]
     rfl
-  · rw [Nat.card_congr φ.toEquiv, card_SL_eq_card_GL]
+  · rw [Nat.card_congr φ.toEquiv, card_SL_zmod_two]
 
 theorem data_of_residual {S : Setting G} {g : G} {t : S.O} (haQ : g * S.z * g⁻¹ ∈ S.QG)
     (hne : g * S.z * g⁻¹ ≠ S.z) (hR : S.S12GammaLResidual g t) (h5 : 5 ≤ S.width) {σ₀ : S.O}
@@ -63,7 +65,7 @@ theorem data_of_residual {S : Setting G} {g : G} {t : S.O} (haQ : g * S.z * g⁻
         (S.spanOrbitX12 g).map ((σ₀ : S.Qt ≃ₗ[ZMod 2] S.Qt) : S.Qt →ₗ[ZMod 2] S.Qt) := by
     intro σ hσ hσX
     have hx : σ * σ₀⁻¹ ∈ S.Xbar12 g :=
-      s12_mul_mem_of_relIndex_two hind hσ (S.Mbar.inv_mem hσ₀) hσX
+      mul_mem_of_relIndex_two hind hσ (S.Mbar.inv_mem hσ₀) hσX
         (fun h => hσ₀X (by simpa using (S.Xbar12 g).inv_mem h))
     have e : σ = (σ * σ₀⁻¹) * σ₀ := by group
     rw [e, Subgroup.coe_mul, LinearEquiv.mul_eq_trans, LinearEquiv.coe_trans, Submodule.map_comp]

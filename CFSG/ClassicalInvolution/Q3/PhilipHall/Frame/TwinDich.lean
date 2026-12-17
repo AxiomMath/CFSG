@@ -3,6 +3,7 @@ module
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmAInner
 public import CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinThmA
 public import CFSG.ClassicalInvolution.Q3.TL3DichMain
+import CFSG.Shared.GroupTheory.Fitting.CharacteristicP_2
 
 public section
 
@@ -48,12 +49,6 @@ theorem eq_top_of_conj (hd : Q8TwinDatum R S t) (hgen : TightSelfGen R)
       _ ≤ conjSub g⁻¹ H := conjSub_mono (h (g * r))
   calc conjSub g (tightCore R) ≤ conjSub g (conjSub g⁻¹ H) := conjSub_mono hK
     _ = H := conjSub_conjSub_inv g H
-
-theorem exists_S₀_pair (hd : Q8TwinDatum R S t)
-    (hq8 : Nonempty (↥(S : Subgroup R) ≃* QuaternionGroup 2)) :
-    ∃ r₁ ∈ (S : Subgroup R).map R.subtype, ∃ r₂ ∈ (S : Subgroup R).map R.subtype,
-      r₁ * r₁ = t ∧ r₂ * r₂ = t ∧ (r₁ * r₂) * (r₁ * r₂) = t :=
-  CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.Q8Datum.exists_S₀_pair hd hq8
 
 theorem twinDichotomy_of_thmA (hd : Q8TwinDatum R S t)
     (hq8 : Nonempty (↥(S : Subgroup R) ≃* QuaternionGroup 2)) (hgen : TightSelfGen R)
@@ -119,7 +114,7 @@ theorem twinDichotomy_of_thmA (hd : Q8TwinDatum R S t)
             group
         _ = A := by rw [h1, conjSub_conjSub_inv]
     exact Subgroup.normalizer_eq_top_iff.mp htop
-  obtain ⟨r₁, hr₁, r₂, hr₂, h1, h2, h12⟩ := exists_S₀_pair hd hq8
+  obtain ⟨r₁, hr₁, r₂, hr₂, h1, h2, h12⟩ := Q8Datum.exists_S₀_pair hd hq8
   have hnab : r₁ * r₂ ≠ r₂ * r₁ := by
     intro hc
     have e : (r₁ * r₂) * (r₁ * r₂) = 1 := by
@@ -173,7 +168,7 @@ theorem twinDichotomy_of_thmA (hd : Q8TwinDatum R S t)
     have htA : t ∉ A := by
       intro htA
       obtain ⟨x, hxL, hxt⟩ := hLnc
-      exact hxt (comm_of_ne hLc hA (Ne.symm hAL) hxL htA)
+      exact hxt (LocalAnalysis.GLTheoremA.commute_of_comp_ne hLc hA (Ne.symm hAL) hxL htA)
     have hAn := hnorm A hA
     have hAZ := hcen A hAn (h613 A hAn htA)
     obtain ⟨a, b, hab⟩ := hA.1.2.2

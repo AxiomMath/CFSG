@@ -1,6 +1,9 @@
 module
 
 public import CFSG.LocalAnalysis.SeitzReduction.RankOneUnitaryC1OuterGmsLocal
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -35,7 +38,7 @@ theorem gms_mem_sup_of_comm_mem_szA₁ {w : G} (hwT : w ∈ T) (hwV : ∀ r ∈ 
   have hA₁V₁ : szA₁ (szT₁ L T) ≤ outerV₁ L T U₁ := fun a ha =>
     mem_outerV₁.mpr ⟨hT₁U₁ (szA₁_le _ ha), (mem_szA₁.mp ha).2⟩
   rw [hlam] at hcU
-  obtain ⟨y, hy, z, hz, rfl⟩ := ncyc_exists_mul_of_mem_sup hV₁N hcU
+  obtain ⟨y, hy, z, hz, rfl⟩ := gmh_exists_mul_of_mem_sup hV₁N hcU
   obtain ⟨hzU, hzC⟩ := mem_outerV₁.mp hz
   set a := y * z * w * (y * z)⁻¹ * w⁻¹ with ha
   have haA : a ∈ szA₁ (szT₁ L T) := hcw
@@ -87,7 +90,7 @@ theorem gms_mem_sup_of_comm_mem_szA₁ {w : G} (hwT : w ∈ T) (hwV : ∀ r ∈ 
     nth_rewrite 2 [e4]
     exact mul_inv_cancel _
   have hzTV := hL.muOne_mem_sup_of_comm_t_mem_szA₁ hS hzU (hS.conf.omega _ hσz hσ2)
-  obtain ⟨y₁, hy₁, r, hr, hyr⟩ := ncyc_exists_mul_of_mem_sup (hL.muOne_T₁_le_normalizer hS) hzTV
+  obtain ⟨y₁, hy₁, r, hr, hyr⟩ := gmh_exists_mul_of_mem_sup (hL.muOne_T₁_le_normalizer hS) hzTV
   have hy₁A : y₁ ∈ szA₁ (szT₁ L T) := by
     refine mem_szA₁.mpr ⟨hy₁, mem_centralizer_iff.mpr fun y₀ hy₀ => ?_⟩
     have hz₀ := mem_centralizer_iff.mp hzC y₀ hy₀
@@ -99,7 +102,7 @@ theorem gms_mem_sup_of_comm_mem_szA₁ {w : G} (hwT : w ∈ T) (hwV : ∀ r ∈ 
       _ = z * (r⁻¹ * y₀) := by rw [(Commute.inv_right hr₀).eq]
       _ = z * r⁻¹ * y₀ := by group
   have hzV : z ∈ V := by rw [← hyr]; exact mul_mem (hS.conf.le hy₁A) hr
-  exact mul_mem (mem_sup_left hyW) (mem_sup_right hzV)
+  exact mul_mem (Subgroup.mem_sup_left hyW) (Subgroup.mem_sup_right hzV)
 
 end Comm
 
@@ -123,7 +126,7 @@ theorem sq_mul_t_not_mem {τ : G} (hτ : τ ∈ T) : τ ^ 2 * t ∉ szT₁ L T :
     have hye : Commute y e := commute_of_mem_zpowers he
       (mem_centralizer_iff.mp h.mem_centralizer_szT₁ y hy)
     have he2 : e ^ 2 = 1 := by
-      rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one he with rfl | rfl
+      rcases mem_zpowers_of_sq h.sq_eq_one he with rfl | rfl
       · exact one_pow 2
       · exact h.sq_eq_one
     rw [hye.mul_pow, he2, mul_one] at hτt
@@ -146,11 +149,11 @@ theorem exists_sq_root_mod : ∃ d ∈ T, t * w * (d ^ 2)⁻¹ ∈ szT₁ L T :=
   have hpow : (b ^ 2 ^ i) ^ 2 = b ^ 2 ^ (i + 1) := by rw [← pow_mul, pow_succ]
   refine ⟨b ^ 2 ^ i, pow_mem hbT _, ?_⟩
   rw [hpow]
-  have hcb : b ^ 2 ^ (i + 1) ∈ szT₁ L T ⊔ zpowers b := mem_sup_right (pow_mem (mem_zpowers b) _)
+  have hcb : b ^ 2 ^ (i + 1) ∈ szT₁ L T ⊔ zpowers b := Subgroup.mem_sup_right (pow_mem (mem_zpowers b) _)
   have hM := h.mul_inv_mem_of_sq_mem_of_card_sylow hS2 hW.tw_mem (pow_mem hbT _)
     (by rw [hW.tw_sq]; exact one_mem _) hc2 hW.tw_not_mem hcS
   obtain ⟨y, hy, e, he, hye⟩ := exists_mul_eq_of_mem_sup_zpowers h.mem_centralizer_szT₁ hM
-  rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one he with he1 | he1
+  rcases mem_zpowers_of_sq h.sq_eq_one he with he1 | he1
   · rw [he1, mul_one] at hye
     rw [← hye]
     exact hy
@@ -163,7 +166,7 @@ theorem exists_sq_root_mod : ∃ d ∈ T, t * w * (d ^ 2)⁻¹ ∈ szT₁ L T :=
         _ = t⁻¹ * (t * y) * b ^ 2 ^ (i + 1) := by rw [hyt]
         _ = y * b ^ 2 ^ (i + 1) := by group
     obtain ⟨g, hg⟩ := h.muOneCent_exists_sq_of_mem hS2 hbT hb2
-      (by rw [e]; exact mul_mem (mem_sup_left hy) hcb) hW.w_sq hW.w_not_mem
+      (by rw [e]; exact mul_mem (Subgroup.mem_sup_left hy) hcb) hW.w_sq hW.w_not_mem
     exact hW.w_not_sq g hg
 
 theorem sq_mul_w_not_mem {τ : G} (hτ : τ ∈ T) : τ ^ 2 * w⁻¹ ∉ szT₁ L T := by
@@ -215,10 +218,10 @@ theorem mem_cases {x : G} (hx : x ∈ U ⊔ T) :
   have hTU₁ : ∀ x ∈ T, ∀ u ∈ U₁, x * u * x⁻¹ ∈ U₁ := fun x hx u hu =>
     (mem_normalizer_iff.mp (hL.T_le hx) u).mp hu
   rw [hL.muOne_sup_eq hS] at hx
-  obtain ⟨τ, hτ, u, hu, rfl⟩ := ncyc_exists_mul_of_mem_sup hL.T_le hx
+  obtain ⟨τ, hτ, u, hu, rfl⟩ := gmh_exists_mul_of_mem_sup hL.T_le hx
   by_cases hτH : τ ∈ szT₁ L T ⊔ zpowers t
   · obtain ⟨y, hy, e, he, hye⟩ := exists_mul_eq_of_mem_sup_zpowers h.mem_centralizer_szT₁ hτH
-    rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one he with he1 | he1
+    rcases mem_zpowers_of_sq h.sq_eq_one he with he1 | he1
     · left
       rw [← hye, he1, mul_one]
       exact mul_mem (hT₁U₁ hy) hu
@@ -231,7 +234,7 @@ theorem mem_cases {x : G} (hx : x ∈ U ⊔ T) :
       (by rw [hW.tw_sq]; exact one_mem _) hcS hW.tw_not_mem
     obtain ⟨y, hy, e, he, hye⟩ := exists_mul_eq_of_mem_sup_zpowers h.mem_centralizer_szT₁ hM
     have hpm := hW.pow_mul_mem hτ hu (2 ^ j)
-    rcases mem_zpowers_involution_eq_one_or_eq h.sq_eq_one he with he1 | he1
+    rcases mem_zpowers_of_sq h.sq_eq_one he with he1 | he1
     · right; right; right
       refine ⟨2 ^ j, ?_⟩
       rw [he1, mul_one] at hye
@@ -264,7 +267,7 @@ theorem relIndex_U₁_le : U₁.relIndex (U ⊔ T) ≤ 4 * f := by
   have hU₁T : U₁ ⊓ T = szT₁ L T :=
     le_antisymm (fun z hz => hL.muOne_mem_T₁_of_mem_T hS (mem_inf.mp hz).1 (mem_inf.mp hz).2)
       (le_inf hT₁U₁ (szT₁_le_left L T))
-  have hprod := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+  have hprod := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
     (A := U₁) (B := T) hL.T_le
   have hSU : U ⊔ T = U₁ ⊔ T := by rw [hL.muOne_sup_eq hS, sup_comm]
   rw [hU₁T, hT₁card, hL.muOne_card_U₁ hS, ← hSU] at hprod
@@ -315,7 +318,7 @@ theorem le_U₁ {X : Subgroup G} (hXS : X ≤ U ⊔ T)
     rw [h2]
     exact h1
   have hTV : Nat.card (szT₁ L T ⊔ V : Subgroup G) = (2 ^ f) ^ 4 := by
-    have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := V) (B := szT₁ L T) (hL.muOne_T₁_le_normalizer hS)
     have hinf : V ⊓ szT₁ L T = szA₁ (szT₁ L T) := le_antisymm
       (fun z hz => mem_szA₁.mpr ⟨(mem_inf.mp hz).2, hS.conf.le_centralizer (mem_inf.mp hz).1⟩)
@@ -325,7 +328,7 @@ theorem le_U₁ {X : Subgroup G} (hXS : X ≤ U ⊔ T)
     rw [h1]
     ring
   have hW'V : Nat.card (W' ⊔ V : Subgroup G) ≤ (2 ^ f) ^ 3 := by
-    have h1 := CFSG.RankThree.PartOne.K1214.card_sup_mul_card_inf_of_le_normalizer
+    have h1 := GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf
       (A := V) (B := W') (fun y hy => hL.muOne_T₁_le_normalizer hS (hW'T₁ hy))
     have hinf : 2 ^ f ≤ Nat.card (V ⊓ W' : Subgroup G) := by
       rw [← hA₁card]
@@ -406,9 +409,9 @@ theorem le_U₁ {X : Subgroup G} (hXS : X ≤ U ⊔ T)
         exact hL.muOne_mem_sup_of_comm_t_mem_szA₁ hS hyU (hred y hyU _ hx₁U t h1)
       have hXle : X ≤ U₁ ⊔ zpowers t := fun x hx => by
         rcases hcover x hx with h1 | h1 | h1
-        · exact mem_sup_left h1
+        · exact Subgroup.mem_sup_left h1
         · rw [show x = (x * t⁻¹) * t by group]
-          exact mul_mem (mem_sup_left h1) (mem_sup_right (mem_zpowers t))
+          exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right (mem_zpowers t))
         · exact absurd h1 (hB x hx)
       have hr := RankOne.Endings.relIndex_sup_zpowers_eq_two hL.t_not_mem
         (hL.T_le hW.t_mem) (by rw [← sq]; exact h.sq_eq_one)
@@ -440,12 +443,12 @@ theorem le_U₁ {X : Subgroup G} (hXS : X ≤ U ⊔ T)
         exact inv_mem hyw
       have hXle : X ≤ U₁ ⊔ zpowers w := fun x hx => by
         rcases hcover x hx with h1 | h1 | h1
-        · exact mem_sup_left h1
+        · exact Subgroup.mem_sup_left h1
         · exact absurd h1 (hA x hx)
         · rw [show x = (x * w⁻¹) * w by group]
-          exact mul_mem (mem_sup_left h1) (mem_sup_right (mem_zpowers w))
+          exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right (mem_zpowers w))
       have hwU : w ∉ U₁ := fun h' =>
-        hW.w_not_mem (mem_sup_left (hL.muOne_mem_T₁_of_mem_T hS h' hW.w_mem))
+        hW.w_not_mem (Subgroup.mem_sup_left (hL.muOne_mem_T₁_of_mem_T hS h' hW.w_mem))
       have hr := RankOne.Endings.relIndex_sup_zpowers_eq_two hwU (hL.T_le hW.w_mem)
         (by rw [← sq]; exact hW.w_sq)
       have r : U₁.relIndex X ≤ 2 := by
@@ -481,7 +484,7 @@ theorem conj_s_U₁ {u : G} (hu : u ∈ U₁) : s * u * s⁻¹ ∈ U₁ := by
   have hXS : X ≤ U ⊔ T := by
     rintro _ ⟨y, hy, rfl⟩
     simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply]
-    exact (mem_normalizer_iff.mp hW.s_mem_normalizer y).mp (mem_sup_left (hL.U₁_le hy))
+    exact (mem_normalizer_iff.mp hW.s_mem_normalizer y).mp (Subgroup.mem_sup_left (hL.U₁_le hy))
   obtain ⟨K, _, _, _, v, μ, hK, hc, hμ⟩ := hS.exists_coords
   have hXc : ∀ a ∈ X, ∀ b ∈ X, a * b * a⁻¹ * b⁻¹ ∈ szA₁ (szT₁ L T) := by
     rintro _ ⟨a, ha, rfl⟩ _ ⟨b, hb, rfl⟩

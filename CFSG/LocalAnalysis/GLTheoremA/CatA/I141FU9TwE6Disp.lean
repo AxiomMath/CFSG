@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.GLTheoremA.CatA.I141FU9TwE6Rat
+import CFSG.Mathlib.Algebra.CharP.Invertible
 
 public section
 
@@ -24,9 +25,9 @@ theorem e6TwoRatU38Centre_holds : E6TwoRatU38Centre := by
   have : CharP L 2 := charP_two_of_langSetup_q_eq_two S hq2
   have hringChar : ringChar L = 2 := ringChar.eq L 2
   have h3L : ((3 : ℕ) : L) ≠ 0 :=
-    natCast_ne_zero_of_ringChar_ne Nat.prime_three
+    famComp_natCast_ne_zero_of_ringChar_ne Nat.prime_three
       (ringChar_ne_of_pow_eq_one Nat.prime_three hap h1)
-  have hTp : rootDiagUnit Tag.E6 a ^ 3 = 1 := rootDiagUnit_pow_eq_one_of_forall hap
+  have hTp : rootDiagUnit Tag.E6 a ^ 3 = 1 := HardMathSupport.Dickson.Sec6.I1431.excOth_rootDiagUnit_pow_eq_one hap
   by_cases hA : 1 ≤ compRank (componentRoots (rootCharHom a) i) ∧
       (componentRoots (rootCharHom a) i).ncard = compRank (componentRoots (rootCharHom a) i) *
         (compRank (componentRoots (rootCharHom a) i) + 1)
@@ -150,7 +151,7 @@ theorem e6TwoRatU38Centre_holds : E6TwoRatU38Centre := by
           have hΨ := isRootComponent_componentRoots (χ := rootCharHom a) i
           have hfin : (componentRoots (rootCharHom a) i).Finite :=
             (finite_setOf_isRoot Tag.E6).subset fun γ hγ => hΨ.isRoot γ hγ
-          have h2N := ncard_eq_two_mul_ncard_posRoots hΨ hfin
+          have h2N := LangRat.ncard_eq_two_mul_posRoots hΨ hfin
           exact twE6_ne_u38_of_two_pow_dvd (k := (posRoots (componentRoots (rootCharHom a) i)).ncard)
             (by omega) hdvd hcard
         · obtain ⟨m, e, -, hlie⟩ :=

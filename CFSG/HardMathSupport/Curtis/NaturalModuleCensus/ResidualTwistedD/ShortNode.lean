@@ -1,6 +1,8 @@
 module
 
 public import CFSG.HardMathSupport.Curtis.NaturalModuleCensus.AltSplit.SpinMinus
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LieType.Steinberg.PartB
 
 public section
 
@@ -26,11 +28,11 @@ theorem exists_perfect_order_three_of_shortNode (hirr : ∀ s : F, s ^ 2 + b * s
   have : CharP (ShortField b c) 2 :=
     charP_of_injective_algebraMap (algebraMap F (ShortField b c)).injective 2
   have hkcard : Nat.card (ShortField b c) = 4 := by
-    rw [SpinMinusClosed.card_shortField, hcard]; norm_num
+    rw [Cooperstein.Coordinator.LieInput.card_shortField, hcard]; norm_num
   have hk4 : 4 ≤ Nat.card (ShortField b c) := hkcard.ge
   obtain ⟨Θ, hU, hL⟩ := CFSG.Timmesfeld.RankTwo.exists_hom_of_rankOneRels (shortRels n hirr k)
   have hinj : Function.Injective Θ := by
-    refine sl2_injective_of_upper_ne_one hk4 Θ ?_
+    refine Timmesfeld.RankTwo.injective_of_sl2_charTwo hk4 Θ ?_
     rw [hU, ← (shortRels n hirr k).x_zero]
     intro h1
     exact one_ne_zero (shortRels_x_injective hirr k h1)
@@ -41,7 +43,7 @@ theorem exists_perfect_order_three_of_shortNode (hirr : ∀ s : F, s ^ 2 + b * s
       rw [hL]; exact (mem_minusRootGroup_neg_single_iff hirr hk _).2 ⟨t, rfl⟩)
   set G := Matrix.SpecialLinearGroup (Fin 2) (ShortField b c) with hG
   set ρ : G →* X := π'.comp Θ with hρ
-  have hcenter : Subgroup.center G = ⊥ := sl2_center_eq_bot
+  have hcenter : Subgroup.center G = ⊥ := center_SL2_eq_bot'
   have hker_bot : ρ.ker = ⊥ := by
     rw [eq_bot_iff]
     intro g hg
@@ -57,7 +59,7 @@ theorem exists_perfect_order_three_of_shortNode (hirr : ∀ s : F, s ^ 2 + b * s
     exact hg'
   have hρinj : Function.Injective ρ := (MonoidHom.ker_eq_bot_iff ρ).1 hker_bot
   have hGcard : Nat.card G = Nat.card (ShortField b c) * (Nat.card (ShortField b c) ^ 2 - 1) :=
-    card_sl2
+    card_specialLinearGroup_two
   have hG60 : Nat.card G = 60 := by rw [hGcard, hkcard]; norm_num
   have hGperf : ⁅(⊤ : Subgroup G), (⊤ : Subgroup G)⁆ = ⊤ := (isQuasisimple_sl2 hk4).1
   refine ⟨ρ.range, ?_, ?_, ?_⟩

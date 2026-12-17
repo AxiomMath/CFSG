@@ -6,6 +6,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanLieOutDiagBasic
 public import CFSG.LocalAnalysis.AGLEmbedding.KFactProofs.ONanLieOutLift
 public import CFSG.RankThree.PartOne.KF.F128Act
 public import CFSG.RankThree.PartOne.S11c.Sec66PSU
+import CFSG.Mathlib.GroupTheory.Solvable
 
 public section
 
@@ -29,7 +30,7 @@ theorem statedClassicalModel_of_surjective {Y : Type} [Group Y] (L : Subgroup Y)
     Group.IsPerfect.ofSurjective (f := QuotientGroup.mk' (Subgroup.center ↥L))
       (QuotientGroup.mk'_surjective _)
   have hcenter : Subgroup.center (↥L ⧸ Subgroup.center ↥L) = ⊥ :=
-    center_eq_bot_of_isSimpleGroup_perfect
+    center_eq_bot_of_commutator_eq_top
       (by rw [← _root_.commutator_def]; exact hP.commutator_eq_top)
   have hZ : Subgroup.center (SU (unitaryInvolution F 2 2) n) ≤ π.ker := by
     intro z hz
@@ -50,7 +51,7 @@ theorem statedClassicalModel_of_surjective {Y : Type} [Group Y] (L : Subgroup Y)
     ⟨Nat.prime_two, by norm_num, hn, fun h' => by
       have := (Prod.mk.inj h').2
       omega⟩
-  exact statedClassicalModel_of_mulEquiv e (statedClassicalModel_center_quotient hadm hF)
+  exact Open.StatedAPI.statedClassicalModel_of_mulEquiv e (statedClassicalModel_center_quotient hadm hF)
 
 theorem exists_fixed_of_model {T : Type} [Group T] {n : ℕ} (hn : 10 ≤ n)
     (hC : StatedClassicalModel T .PSU n 2 2) (α : MulAut T) (hα : α ^ 5 = 1)

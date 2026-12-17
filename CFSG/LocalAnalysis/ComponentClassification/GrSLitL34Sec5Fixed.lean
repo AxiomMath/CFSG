@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Rank
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34Sec5Notation54
 public import CFSG.LocalAnalysis.ComponentClassification.HSFLitWeakMaximal
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Shared.Adapters.WholeGroupLayer
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_7
 
 public section
 
@@ -107,7 +110,7 @@ theorem gsFixedLayer_facts (hS : SchreierFor Blueprint.Catalog)
       (gsFixedLayer L z : Set G) * (oddIn L : Set G) = L ∧
       oddIn (gsFixedLayer L z) = gsFixedLayer L z ⊓ oddIn L ∧
       Nonempty (gsFixedLayer L z ⧸ pPrimeCore 2 (gsFixedLayer L z) ≃* L ⧸ pPrimeCore 2 L) := by
-  have hLtt : conjugate L t = L := UnbalancedCorr.conjugate_eq_self_of_le_centralizer hLt
+  have hLtt : conjugate L t = L := StandardType.GGPumpup.conjugate_eq_of_le_centralizer hLt
   have hKe : ∀ k ∈ L ⊔ conjugate L t, k⁻¹ * z⁻¹ * k * z ∈
       (pPrimeCore 2 (centralizer ({t} : Set G))).map (centralizer ({t} : Set G)).subtype := by
     rw [hLtt, sup_idem]
@@ -126,7 +129,7 @@ theorem gsFixedLayer_sup_oddIn {L : Subgroup G} {z : G}
   refine ⟨hTL, le_antisymm (sup_le hTL (map_subtype_le _)) fun l hl => ?_⟩
   have hl' : l ∈ (gsFixedLayer L z : Set G) * (oddIn L : Set G) := by rw [hTset]; exact hl
   obtain ⟨y, hy, o, ho, rfl⟩ := hl'
-  exact mul_mem (mem_sup_left hy) (mem_sup_right ho)
+  exact mul_mem (Subgroup.mem_sup_left hy) (Subgroup.mem_sup_right ho)
 
 theorem mem_coreActionKernel_of_fixedLayer {L T : Subgroup G} {z c : G} (hTL : T ≤ L)
     (hTz : T ≤ centralizer ({z} : Set G)) (hTset : (T : Set G) * (oddIn L : Set G) = L)
@@ -175,10 +178,10 @@ theorem commutator_le_inf_oddIn {C M M' : Subgroup G} (hMC : M ≤ C) (hM'C : M'
     (hne : M ≠ M') : ⁅M, M'⁆ ≤ oddIn M ⊓ oddIn M' := by
   obtain ⟨h1, hN'⟩ := commutator_le_of_ne hMC hM'C hM hM' hne
   obtain ⟨-, hN⟩ := commutator_le_of_ne hM'C hMC hM' hM (Ne.symm hne)
-  have hle1 : ⁅M, M'⁆ ≤ M := commutator_le_of_le_normalizer hN'
+  have hle1 : ⁅M, M'⁆ ≤ M := commutator_le_left_of_le_normalizer hN'
   have hle2 : ⁅M, M'⁆ ≤ M' := by
     rw [commutator_comm]
-    exact commutator_le_of_le_normalizer hN
+    exact commutator_le_left_of_le_normalizer hN
   exact le_inf ((le_inf h1 hle1).trans (inf_oddIn_le_oddIn hMC))
     ((le_inf h1 hle2).trans (inf_oddIn_le_oddIn hM'C))
 
@@ -210,7 +213,7 @@ theorem conjugate_eq_of_fixedLayer
   have hmaxM : GSWeakMaximalComponent M := hmax.of_weakReach (GSWeakReach.of_gsReach hR)
   obtain ⟨e⟩ := hmax.gsMaximalComponent.2 M hR
   have htypeM : IsL34Type (M ⧸ Open.fusionZStar M) :=
-    LieType.CurtisTits.lieModel_of_mulEquiv e htype
+    Blueprint.LieModel.of_mulEquiv e htype
   have h3 := three_le_pRank_of_l34 htypeM
   obtain ⟨-, h2⟩ := hMax G hsF hnF hoF hK M hmaxM (by omega) (Sol78.not_psp4_of_l34 htypeM)
     (Or.inl ⟨htypeM, hbase⟩) z hz hMz
@@ -219,3 +222,23 @@ theorem conjugate_eq_of_fixedLayer
   exact commutator_le_inf_oddIn hMz hMtz hM hMt hne'
 
 end CFSG.ComponentClassification.GrSLit.GrS5
+
+end
+
+namespace CFSG.ComponentClassification.GrSLit.HeSN
+open CFSG
+open Subgroup
+open CFSG.ComponentClassification.UnbalancedLayer
+open scoped commutatorElement
+variable {X : Type} [Group X] [Finite X]
+
+public theorem le_coreActionKernel_of_ne {M J J' : Subgroup X} (hJM : J ≤ M) (hJ'M : J' ≤ M)
+    (hJ : IsPComponent 2 (J.subgroupOf M)) (hJ' : IsPComponent 2 (J'.subgroupOf M))
+    (hne : J ≠ J') : J' ≤ coreActionKernel J := by
+  have hJJ' := GrS5.commutator_le_inf_oddIn hJM hJ'M hJ hJ' hne
+  refine fun y hy => mem_coreActionKernel.mpr
+    ⟨(GrS5.commutator_le_of_ne hJM hJ'M hJ hJ' hne).2 hy, fun j hj => ?_⟩
+  have h1 := (mem_inf.mp (hJJ' (commutator_mem_commutator (inv_mem hj) (inv_mem hy)))).1
+  rwa [commutatorElement_def, inv_inv, inv_inv] at h1
+
+end CFSG.ComponentClassification.GrSLit.HeSN

@@ -9,7 +9,6 @@ meta import CFSG.Sporadic.Schreier.TitsData
 import CFSG.Certificates.Kernel.Common.Harness
 public import CFSG.Certificates.NativeInvariantMerge
 public import CFSG.Sporadic.Schreier.TitsLocal
-public import CFSG.Sporadic.Schreier.TitsStabCheck
 
 public section
 

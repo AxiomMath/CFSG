@@ -2,6 +2,8 @@ module
 
 public import CFSG.Quasithin.Background.RonanH44Sig
 public import CFSG.Quasithin.Background.HFL3PRank
+import CFSG.Mathlib.Algebra.Group.Monoid
+import CFSG.Mathlib.Algebra.Ring.Parity
 
 public section
 
@@ -17,23 +19,10 @@ variable {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
     SL(3, Fq n K) →* MulAut (HMod n K) :=
   (rho hK).comp (Matrix.SpecialLinearGroup.map (frobFixed (barR n K)).subtype)
 
-private theorem two_pow_mod_three_cases (n : ℕ) :
-    (2 ^ n % 3 = 1 ∧ Even n) ∨ (2 ^ n % 3 = 2 ∧ Odd n) := by
-  induction n with
-  | zero => exact Or.inl ⟨rfl, ⟨0, rfl⟩⟩
-  | succ k ih =>
-    rcases ih with ⟨h1, he⟩ | ⟨h1, ho⟩
-    · exact Or.inr ⟨by rw [pow_succ]; omega, he.add_one⟩
-    · exact Or.inl ⟨by rw [pow_succ]; omega, ho.add_one⟩
-
-private theorem pow_eq_pow_mod_three {R : Type*} [Monoid R] {c : R} (h3 : c ^ 3 = 1) (e : ℕ) :
-    c ^ e = c ^ (e % 3) := by
-  conv_lhs => rw [← Nat.div_add_mod e 3, pow_add, pow_mul, h3, one_pow, one_mul]
-
 private theorem exists_cube_twist {R : Type} [Field R] (n : ℕ) {c : R} (hc : c ^ 3 = 1)
     (hcc : c * c ^ 2 ^ n = 1) :
     ∃ μ : R, μ ^ 3 = 1 ∧ μ ^ 2 ^ n * c = μ ∧ μ * μ ^ 2 ^ n = 1 := by
-  rcases two_pow_mod_three_cases n with ⟨h3, -⟩ | ⟨h3, -⟩
+  rcases l3u3_inn_two_pow_mod_three n with ⟨h3, -⟩ | ⟨h3, -⟩
   · have hc2 : c ^ 2 ^ n = c := by
       rw [pow_eq_pow_mod_three hc (2 ^ n), h3, pow_one]
     rw [hc2] at hcc

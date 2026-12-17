@@ -22,15 +22,6 @@ open CFSG.LieType.Universal.Unitary CFSG.LieType.BorelTits
 open CFSG.HardMathSupport.Meierfrankenfeld.PSUScalar
 open scoped commutatorElement Pointwise
 
-private theorem c2psucov_scalars_le_center {K : Type} [Field K] {n q : ℕ} :
-    (StatedScalars (Fin n) K).subgroupOf (StatedSU n q K) ≤
-      Subgroup.center ↥(StatedSU n q K) := by
-  intro z hz
-  have hz' : (z : GL (Fin n) K) ∈ Subgroup.center (GL (Fin n) K) := by
-    have h1 := Subgroup.mem_subgroupOf.1 hz
-    rwa [StatedScalars, ← Matrix.GeneralLinearGroup.center_eq_range_scalar] at h1
-  exact Subgroup.mem_center_iff.2 fun h => Subtype.ext (Subgroup.mem_center_iff.1 hz' h)
-
 private theorem c2psucov_data
     {W : Type} [CommGroup W] [Finite W] (hW : ∀ w : W, w ^ 2 = 1)
     {L : Subgroup (MulAut W)} (hQ : IsQuasisimple ↥L) (hirr : IsIrrOn L ⊤ ⊥) {n f : ℕ}
@@ -111,7 +102,7 @@ theorem w135c2_psu_cover
   · intro x hx
     have hx1 : φ (ψ x) = 1 := hx
     have hz : ψ x ∈ Subgroup.center ↥(StatedSU n (2 ^ f) K) :=
-      c2psucov_scalars_le_center (hφk hx1)
+      Quasithin.statedSU_scalars_le_center (hφk hx1)
     rw [Subgroup.mem_center_iff] at hz ⊢
     intro g
     apply ψ.injective

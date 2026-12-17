@@ -4,6 +4,8 @@ module
 public import Certificates.Data.Kernel.Spor.HNAOrb
 public import CFSG.Certificates.Kernel.BfsPinAlg
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoSporadicHNOTests
+import CFSG.Certificates.Kernel.Spor.RawOrbEval
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -11,14 +13,6 @@ namespace CFSG.KS.HNA
 
 open CFSG.KC.Enum CFSG.KS CFSG.KS.Raw CFSG.KS.Prim CFSG.KC.BfsPin CFSG.Monster.B.Co2.Native
 open CFSG.RankThree.Native CFSG.ComponentClassification.RankTwoSporadic.HN
-
-theorem strictB_app' (y : Nat) (k : Nat → Bool) : strictB y k = k y := by cases y <;> rfl
-
-theorem strictN_app' (y : Nat) (k : Nat → Nat) : strictN y k = k y := by cases y <;> rfl
-
-theorem bAnd_eq' (a b : Bool) : bAnd(a, b) = (a && b) := by cases a <;> rfl
-
-theorem bIf_eq' (c t e : Bool) : bIf(c, t, e) = if c = true then t else e := by cases c <;> rfl
 
 theorem of_slices' {L K : Nat} {f : Nat → Bool} (hL : 0 < L)
     (h : ∀ s < K, allN L (fun d => f (Nat.add (Nat.mul L s) d)) = true) :
@@ -29,16 +23,9 @@ theorem of_slices' {L K : Nat} {f : Nat → Bool} (hL : 0 < L)
   have e : Nat.add (Nat.mul L (i / L)) (i % L) = i := Nat.div_add_mod i L
   rwa [e] at h1
 
-theorem listUp_aux (F : Nat → Nat) : ∀ (k j : Nat),
-    Nat.rec (motive := fun _ => Nat → List Nat) (fun _ => List.nil)
-      (fun _ ih j => List.cons (F j) (ih (Nat.succ j))) k j = (List.range' j k).map F
-  | 0, _ => rfl
-  | k + 1, j => by
-    rw [List.range'_succ, List.map_cons, ← listUp_aux F k (j + 1)]
-
 theorem listUp_eq (F : Nat → Nat) (k : Nat) : listUp F k = (List.range k).map F := by
   rw [List.range_eq_range']
-  exact listUp_aux F k 0
+  exact listUp_from_t4 F k 0
 
 theorem pairsOf_map_range' (F : Nat → Nat) : ∀ (k j : Nat),
     pairsOf ((List.range' j (2 * k)).map F) =
@@ -67,7 +54,7 @@ section Wits
 variable {Wc Wf Wm : Nat → Nat} {N : Nat}
 
 theorem wbRun_nil (ph i : Nat) :
-    wbRun Wc Wf Wm N [] ph i = (Nat.beq ph 0 && Nat.beq i N) := bAnd_eq' _ _
+    wbRun Wc Wf Wm N [] ph i = (Nat.beq ph 0 && Nat.beq i N) := Orb.bAnd_eq _ _
 
 theorem wbRun_cons (x : Nat) (r : List Nat) (ph i : Nat) :
     wbRun Wc Wf Wm N (x :: r) ph i =
@@ -82,8 +69,8 @@ theorem wbRun_cons (x : Nat) (r : List Nat) (ph i : Nat) :
     bIf(Nat.beq ph 1, bAnd(Nat.beq x 1, wbRun Wc Wf Wm N r 2 i),
     bIf(Nat.beq ph 2, bAnd(Nat.beq x (Wf i), wbRun Wc Wf Wm N r 3 i),
       bAnd(Nat.beq x (Wm i), wbRun Wc Wf Wm N r 0 (i + 1))))) = _
-  simp only [bAnd_eq']
-  simp only [bIf_eq']
+  simp only [Orb.bAnd_eq]
+  simp only [Orb.bIf_eq]
 
 theorem wbRun_le : ∀ (L : List Nat) (ph i : Nat), wbRun Wc Wf Wm N L ph i = true → i ≤ N
   | [], ph, i, h => by
@@ -198,7 +185,7 @@ theorem regsFrom_unpack {m : Nat} {X A B : Nat → Nat} : ∀ (k j : Nat) (R : A
     have h0 := hst 0 (by omega)
     rw [Nat.add_zero] at h0
     unfold stepK at h0
-    simp only [bAnd_eq', Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq, Nat.add_eq] at h0
+    simp only [Orb.bAnd_eq, Bool.and_eq_true, Nat.blt_eq, Nat.beq_eq, Nat.add_eq] at h0
     obtain ⟨ha, hb, he⟩ := h0
     have hA := hR _ ha
     have hB := hR _ hb
@@ -244,7 +231,7 @@ theorem powA_unpack (hsz : szOK n w = true) {p : Nat} (hp : PP n w p) : ∀ k : 
     obtain ⟨h1, h2⟩ := powA_unpack hsz hp k
     have e : ppow n w (mask w) (pidn n w) p (k + 1) =
         pcomp n w (mask w) p (ppow n w (mask w) (pidn n w) p k) :=
-      strictN_app' _ _
+      CFSG.KS.PF.strictN_eqP _ _
     refine ⟨?_, by rw [e]; exact hp.mul h2⟩
     change compA n (unpack n w p) (powA n (unpack n w p) k) = _
     rw [h1, compA_PP hp h2, e]
@@ -263,16 +250,16 @@ theorem aWitOK_of_witK (hsz : szOK n w = true) {T C Wc Wf Wm : Nat → Nat} {nc 
     (h : witK n w (pidn n w) T C Wc Wf Wm nc i = true) :
     aWitOK n cs (unpack n w (T i)) (awOf Wc Wf Wm i) = true := by
   unfold witK at h
-  rw [strictB_app', bIf_eq'] at h
+  rw [CFSG.KS.PF.strictB_eqP, Orb.bIf_eq] at h
   have hI := PP.id hsz
   unfold awOf
   split_ifs at h with hc
   · rw [ite_eq_left (Nat.eq_of_beq_eq_true hc)]
     simp only [aWitOK, isInvolA]
     rw [idA_eq hsz, eqA_PP hT hI, compA_PP hT hT, eqA_PP (hT.mul hT) hI]
-    simpa only [bAnd_eq'] using h
+    simpa only [Orb.bAnd_eq] using h
   · rw [ite_eq_right (fun e => hc (by rw [e]; rfl))]
-    rw [bAnd_eq', Bool.and_eq_true, Nat.blt_eq] at h
+    rw [Orb.bAnd_eq, Bool.and_eq_true, Nat.blt_eq] at h
     obtain ⟨hf, h⟩ := h
     simp only [aWitOK, List.all_cons, List.all_nil, Bool.and_true, Bool.and_eq_true,
       decide_eq_true_eq, List.map_cons, List.map_nil]
@@ -283,11 +270,11 @@ theorem aWitOK_of_witK (hsz : szOK n w = true) {T C Wc Wf Wm : Nat → Nat} {nc 
     obtain ⟨e2, p2⟩ := powA_unpack hsz (p1.mul hI) (Wm i)
     rw [e2]
     unfold ord4K at h
-    rw [strictB_app'] at h
+    rw [CFSG.KS.PF.strictB_eqP] at h
     unfold ord4A
     rw [compA_PP p2 p2, idA_eq hsz, eqA_PP (p2.mul p2) hI, compA_PP (p2.mul p2) (p2.mul p2),
       eqA_PP ((p2.mul p2).mul (p2.mul p2)) hI]
-    simpa only [bAnd_eq'] using h
+    simpa only [Orb.bAnd_eq] using h
 
 end CFSG.KS.HNA
 

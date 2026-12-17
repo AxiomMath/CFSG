@@ -43,7 +43,7 @@ theorem PA7.u1_comm_c (hb : PAB G L t E W z) (a : PA7 L t E z) (hd : a.dcase = D
     intro j hj
     have hjA := derivedIn_le _ hj
     have hjv : j * v = v * j :=
-      commute_Vsub (PA5.Abar_comm_t hb a.toPA6.toPA5 hjA) (PA5.Abar_comm_ub hb a.toPA6.toPA5 hjA)
+      commute_Vsub (PA5.Abar_comm_t hb a.toPA6.toPA5 hjA) (s6_Abar_comm_ub hb a.toPA6.toPA5 hjA)
         v hv
     have e : c⁻¹ * j * c = x⁻¹ * j * (x⁻¹)⁻¹ := by
       rw [inv_inv, hcdef, mul_inv_rev]

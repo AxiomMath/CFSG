@@ -10,6 +10,10 @@ public import CFSG.LieType.Universal.Symplectic
 public import CFSG.LinearAlgebra.LinearGroups.Perfect
 public import CFSG.LocalAnalysis.AGLEmbeddingD2.Ambient
 public import CFSG.LocalAnalysis.ComponentInitial.SymplecticHigherParabolicData
+import CFSG.Mathlib.SetTheory.Cardinal.Finite
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Shared.Mathlib.FieldTheory.Finite.Basic_2
 
 public section
 
@@ -20,33 +24,9 @@ open SymplecticHigher (flagStabilizer)
 
 variable {K : Type} [Field K]
 
-theorem spFlag_card_eq_two_pow [Finite K] [CharP K 2] : ∃ f, 1 ≤ f ∧ Nat.card K = 2 ^ f := by
-  have := Fintype.ofFinite K
-  obtain ⟨n, -, hn⟩ := FiniteField.card K 2
-  exact ⟨n, n.pos, by rw [Nat.card_eq_fintype_card, hn]⟩
-
-theorem spFlag_card_eq_two_or_four_le [Finite K] [CharP K 2] :
-    Nat.card K = 2 ∨ 4 ≤ Nat.card K := by
-  obtain ⟨f, hf, hq⟩ := spFlag_card_eq_two_pow (K := K)
-  rcases Nat.lt_or_ge f 2 with h | h
-  · left
-    rw [hq, show f = 1 by omega, pow_one]
-  · right
-    rw [hq]
-    calc 4 = 2 ^ 2 := by norm_num
-      _ ≤ 2 ^ f := Nat.pow_le_pow_right (by norm_num) h
-
-omit [Field K] in
-theorem spFlag_exists_finset_four [Finite K] (h : 4 ≤ Nat.card K) :
-    ∃ s : Finset K, s.card = 4 := by
-  have := Fintype.ofFinite K
-  obtain ⟨s, -, hs⟩ := Finset.exists_subset_card_eq (s := (Finset.univ : Finset K)) (n := 4)
-    (by rw [Finset.card_univ, ← Nat.card_eq_fintype_card]; exact h)
-  exact ⟨s, hs⟩
-
 theorem spFlag_isQuasisimple_SL [Finite K] {k : ℕ} (hk : 2 ≤ k) (h : 3 ≤ k ∨ 4 ≤ Nat.card K) :
     CFSG.Open.IsQuasisimple (SpecialLinearGroup (Fin k) K) := by
-  have h' : 3 ≤ k ∨ ∃ s : Finset K, s.card = 4 := h.imp_right spFlag_exists_finset_four
+  have h' : 3 ≤ k ∨ ∃ s : Finset K, s.card = 4 := h.imp_right exists_finset_four
   exact ⟨Group.isPerfect_def.mp (CFSG.LinearGroups.special_linear_isPerfect hk h'),
     (CFSG.LinearGroups.linear_projective_simple hk h').2.1⟩
 
@@ -133,15 +113,15 @@ theorem spFlag_spFour_comm [Finite K] (hK : Nat.card K = 2) :
       CFSG.ComponentClassification.PresentationLocal.commutatorEquivAlternating)
   have h6 : 5 ≤ Nat.card (Fin 6) := by simp
   have hA := CFSG.ComponentClassification.CatalogueBAlternating.alternating_quasisimple h6
-  refine ⟨isQuasisimple_of_mulEquiv e6.symm hA, ?_⟩
-  rw [Nat.card_congr (QuotientGroup.congr _ _ e6 (map_center_mulEquiv e6)).toEquiv]
+  refine ⟨LocalAnalysis.GLTheoremB.MovingAround.Lemma1314.openQuasi_of_equiv e6.symm hA, ?_⟩
+  rw [Nat.card_congr (QuotientGroup.congr _ _ e6 (center_map_mulEquiv e6)).toEquiv]
   have : IsSimpleGroup (alternatingGroup (Fin 6)) := alternatingGroup.isSimpleGroup h6
   have hZ : Subgroup.center (alternatingGroup (Fin 6)) = ⊥ := by
     rcases IsSimpleGroup.eq_bot_or_eq_top_of_normal
       (Subgroup.center (alternatingGroup (Fin 6))) with h | h
     · exact h
     · exfalso
-      obtain ⟨a, b, hab⟩ := exists_noncomm_centerQuotient hA
+      obtain ⟨a, b, hab⟩ := HardMathSupport.Solomon.Coordinator.ChevQ.SeitzBridgeAux.exists_noncomm_quot hA
       obtain ⟨g, rfl⟩ := QuotientGroup.mk_surjective a
       rw [(QuotientGroup.eq_one_iff g).mpr (h ▸ Subgroup.mem_top g), one_mul, mul_one] at hab
       exact hab rfl

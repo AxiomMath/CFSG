@@ -13,16 +13,6 @@ lemma pxe_nat_eq_of_cast_eq (p a b : ℕ) (hb : b < p)
   have hv := congrArg ZMod.val h
   rwa [ZMod.val_natCast, ZMod.val_natCast, Nat.mod_eq_of_lt hb] at hv
 
-lemma pxe_sum_single {p n : ℕ} (a : Fin n → ZMod p) :
-    (∑ i : Fin n, a i • (Pi.single i (1 : ZMod p) : Fin n → ZMod p)) = a := by
-  funext j
-  rw [Finset.sum_apply]
-  simp only [Pi.smul_apply, smul_eq_mul]
-  rw [Finset.sum_eq_single j]
-  · simp
-  · intro i _ hi; rw [Pi.single_eq_of_ne (Ne.symm hi), mul_zero]
-  · intro hj; exact absurd (Finset.mem_univ j) hj
-
 lemma pxe_getD_map_range_lit {α : Type} (f : ℕ → α) (d z : α) {n : ℕ} (i : Fin n) :
     (((List.range n).map f) ++ [z]).getD i.val d = f i.val := by
   rw [List.getD_append _ _ _ _ (by simp)]

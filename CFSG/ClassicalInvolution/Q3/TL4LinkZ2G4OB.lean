@@ -39,7 +39,6 @@ public import CFSG.ClassicalInvolution.Q3.TL4OddMu4
 public import CFSG.ClassicalInvolution.Q3.TL4SepSub
 public import CFSG.ClassicalInvolution.Q3.TL4VtxFree
 public import CFSG.ClassicalInvolution.SmallCases.NobqFinal
-public import CFSG.Foundations
 public import CFSG.Goldschmidt.Steps.G310Core2
 public import CFSG.Goldschmidt.Steps.G37Core
 public import CFSG.Goldschmidt75.TheoremB
@@ -52,9 +51,10 @@ public import CFSG.LocalAnalysis.ComponentClassification.AschbacherTheorem3WeakC
 public import CFSG.LocalAnalysis.ComponentClassification.CatalogueBHigherLinearFieldDeterminant
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherCanonicalRemaining
 public import CFSG.LocalAnalysis.ProperTwoGeneratedCore.ExceptionalEightPlaneCentralizer
-public import CFSG.Permutation.BurnsideSchur
 public import CFSG.RankThree.PartOne.KC.OrthogonalSupportedScalar
 public import CFSG.Timmesfeld.Moufang.Three
+import CFSG.Mathlib.Order.Hom.PowersetCard
+import CFSG.Shared.Mathlib.LinearAlgebra.QuadraticForm.Basic
 
 public section
 
@@ -68,20 +68,11 @@ open scoped MatrixGroups
 variable {K V : Type} [Field K] [AddCommGroup V] [Module K V] {Q : QuadraticForm K V}
   {S : Type} [Group S]
 
-theorem exists_mem_eq_one' [Finite K] [FiniteDimensional K V] (hK : Nat.card K = 3)
-    {P : Submodule K V} (hP : PolarNondegOn Q P) (h2 : 2 ≤ Module.finrank K P) :
-    ∃ v ∈ P, Q v = 1 := by
-  have hodd : Odd (Nat.card K) := by rw [hK]; decide
-  have : Invertible (2 : K) := invertibleOfNonzero (OrthQ8.two_ne_zero' hK)
-  obtain ⟨v, hv, hQv⟩ := CFSG.ClassicalInvolution.ModelFacts.exists_mem_eq_unit hodd
-    (QuadraticMap.nondegenerate_polar_iff.mp (nondegenerate_polarBilin_restrict hP)) h2 1
-  exact ⟨v, hv, by rwa [Units.val_one] at hQv⟩
-
 theorem exists_regular_orth' [FiniteDimensional K V] (h2 : (2 : K) ≠ 0) {P : Submodule K V}
     (hP : PolarNondegOn Q P) {v : V} (hvP : v ∈ P) (hv : Q v ≠ 0) :
     ∃ P' : Submodule K V, (∀ x, x ∈ P' ↔ x ∈ P ∧ polar Q v x = 0) ∧ PolarNondegOn Q P' ∧
       Module.finrank K P ≤ Module.finrank K P' + 1 := by
-  have hvv : polar Q v v = 2 * Q v := by rw [polar_self_eq_two_mul]
+  have hvv : polar Q v v = 2 * Q v := by rw [HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq]
   have hvv0 : polar Q v v ≠ 0 := by rw [hvv]; exact mul_ne_zero h2 hv
   let φ : P →ₗ[K] K := (polarBilin Q v).domRestrict P
   let P' : Submodule K V := (LinearMap.ker φ).map P.subtype
@@ -139,18 +130,18 @@ noncomputable def antiPair [Finite K] (hK : Nat.card K = 3) (hgQ : ∀ v, Q (g v
   e := v + g v
   f := v - g v
   Q_e := by
-    rw [QuadraticMap.map_add Q v (g v), hgQ, hv, polar_self_anti (OrthQ8.two_ne_zero' hK) hgQ hg2]
+    rw [QuadraticMap.map_add Q v (g v), hgQ, hv, polar_self_anti (two_ne_zero_of_card_three hK) hgQ hg2]
     ring
   Q_f := by
     rw [sub_eq_add_neg, QuadraticMap.map_add Q v (-g v), QuadraticMap.map_neg, hgQ, hv,
       polar_neg_right,
-      polar_self_anti (OrthQ8.two_ne_zero' hK) hgQ hg2]
+      polar_self_anti (two_ne_zero_of_card_three hK) hgQ hg2]
     ring
   polar_ef := by
-    have h3 := OrthQ8.three_eq_zero hK
-    rw [polar_add_left, polar_sub_right, polar_sub_right, polar_self_eq_two_mul,
-      polar_self_eq_two_mul, hgQ, hv, polar_self_anti (OrthQ8.two_ne_zero' hK) hgQ hg2,
-      polar_comm Q (g v) v, polar_self_anti (OrthQ8.two_ne_zero' hK) hgQ hg2]
+    have h3 := three_eq_zero_of_card hK
+    rw [polar_add_left, polar_sub_right, polar_sub_right, HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq,
+      HardMathSupport.Solomon.Coordinator.LBID4.polar_self_eq, hgQ, hv, polar_self_anti (two_ne_zero_of_card_three hK) hgQ hg2,
+      polar_comm Q (g v) v, polar_self_anti (two_ne_zero_of_card_three hK) hgQ hg2]
     linear_combination h3
 
 theorem exists_two_pairs_perp [Finite K] [FiniteDimensional K V] (hK : Nat.card K = 3)
@@ -159,17 +150,17 @@ theorem exists_two_pairs_perp [Finite K] [FiniteDimensional K V] (hK : Nat.card 
     (hgF : ∀ v ∈ F.perp, g v ∈ F.perp) :
     ∃ P₁ P₂ : HypPair Q, P₁.Orth P₂ ∧ (P₁.e ∈ F.perp ∧ P₁.f ∈ F.perp) ∧
       (P₂.e ∈ F.perp ∧ P₂.f ∈ F.perp) := by
-  have h2 : (2 : K) ≠ 0 := OrthQ8.two_ne_zero' hK
+  have h2 : (2 : K) ≠ 0 := two_ne_zero_of_card_three hK
   have hPn : PolarNondegOn Q F.perp := CFSG.ClassicalInvolution.ModelFacts.polarNondegOn_perp hQ F
   have hdim := CFSG.ClassicalInvolution.ModelFacts.finrank_perp_add_four F
-  obtain ⟨v, hvP, hQv⟩ := exists_mem_eq_one' hK hPn (by omega)
+  obtain ⟨v, hvP, hQv⟩ := E3S3O.OM3.exists_mem_eq_one hK hPn (by omega)
   obtain ⟨P₁', hP₁, hP₁n, hP₁d⟩ := exists_regular_orth' h2 hPn hvP (by rw [hQv]; exact one_ne_zero)
   have hgv : Q (g v) ≠ 0 := by
     rw [hgQ, hQv, mul_one]
     exact neg_ne_zero.mpr one_ne_zero
   obtain ⟨P₂', hP₂, hP₂n, hP₂d⟩ :=
     exists_regular_orth' h2 hP₁n ((hP₁ _).mpr ⟨hgF v hvP, polar_self_anti h2 hgQ hg2 v⟩) hgv
-  obtain ⟨w, hwP₂, hQw⟩ := exists_mem_eq_one' hK hP₂n (by omega)
+  obtain ⟨w, hwP₂, hQw⟩ := E3S3O.OM3.exists_mem_eq_one hK hP₂n (by omega)
   obtain ⟨hwP₁, hw₁⟩ := (hP₂ w).mp hwP₂
   obtain ⟨hwP, hw₀⟩ := (hP₁ w).mp hwP₁
   have o1 : polar Q v w = 0 := hw₀
@@ -200,9 +191,9 @@ end Anti
 theorem orth_of_mem_perp (F : Frame Q) {P : HypPair Q} (he : P.e ∈ F.perp) (hf : P.f ∈ F.perp) :
     F.P.Orth P ∧ F.P'.Orth P := by
   obtain ⟨a1, a2, a3, a4⟩ :=
-    (CFSG.ClassicalInvolution.RouteD.Exotic.mem_perp_iff_four F).mp he
+    (RouteD.Gaps.mem_perp_frame_iff F).mp he
   obtain ⟨b1, b2, b3, b4⟩ :=
-    (CFSG.ClassicalInvolution.RouteD.Exotic.mem_perp_iff_four F).mp hf
+    (RouteD.Gaps.mem_perp_frame_iff F).mp hf
   exact ⟨⟨by rw [polar_comm]; exact a1, by rw [polar_comm]; exact b1, by rw [polar_comm]; exact a2,
     by rw [polar_comm]; exact b2⟩, ⟨by rw [polar_comm]; exact a3, by rw [polar_comm]; exact b3,
     by rw [polar_comm]; exact a4, by rw [polar_comm]; exact b4⟩⟩
@@ -230,7 +221,7 @@ theorem false_of_sPHyp_induced' [Finite K] [FiniteDimensional K V] (hK : Nat.car
     (hc : ∀ v, g (g v) = c • v) : False := by
   obtain ⟨F, hAF, -⟩ := exists_frame_of_quatTwinDatum hK hQ hn θ hθ hker h.quat
   subst hAF
-  have h2 := two_ne_zero' hK
+  have h2 := two_ne_zero_of_card_three hK
   obtain ⟨q, hq, hqB⟩ := h.twin
   rcases twin_cases hK hQ hn θ hθ hker h.quat rfl hq (hqB ▸ h.ne) with hswap | ⟨F', hF', hneg⟩
   · rw [hqB] at hswap

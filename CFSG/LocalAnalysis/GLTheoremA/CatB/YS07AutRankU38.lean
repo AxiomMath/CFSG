@@ -12,15 +12,6 @@ open CFSG.Open CFSG.Monster.B.Co2 CFSG.Monster.B.Co2.Native CFSG.Certificates.Na
 open CFSG.Yardstones.Md0ec50421ce4
 open scoped Classical
 
-theorem ys07_commAt_iff {a b : Array ℕ} (ha : validA 513 a = true) (hb : validA 513 b = true) :
-    commAt a b = true ↔ permOfArr 513 a * permOfArr 513 b = permOfArr 513 b * permOfArr 513 a :=
-  eqA_iff (rep_compA (rep_of_validA ha) (rep_of_validA hb)) (rep_compA (rep_of_validA hb) (rep_of_validA ha))
-
-theorem ys07_cubeOne_iff {a : Array ℕ} (ha : validA 513 a = true) :
-    cubeOne a = true ↔ permOfArr 513 a ^ 3 = 1 := by
-  rw [pow_three]
-  exact eqA_iff (rep_compA (rep_of_validA ha) (rep_compA (rep_of_validA ha) (rep_of_validA ha))) rep_idA
-
 theorem ys07_index_inj {pts : Array (Array ℕ)} {Q : Subgroup (Equiv.Perm (Fin 513))}
     (hmem : ∀ x, x ∈ Q ↔ ∃ i < pts.size, permOfArr 513 pts[i]! = x) (hcard : Nat.card Q = pts.size)
     {i j : ℕ} (hi : i < pts.size) (hj : j < pts.size)
@@ -67,11 +58,6 @@ theorem ys07_card_cen {pts : Array (Array ℕ)} {Q : Subgroup (Equiv.Perm (Fin 5
     · rintro ⟨j, hj, rfl⟩
       obtain ⟨hjl, hc⟩ := ys07_mem_cenOf.1 hj
       exact ⟨(hmem _).2 ⟨j, hjl, rfl⟩, ((ys07_commAt_iff (hval i hi) (hval j hjl)).1 hc).symm⟩
-
-theorem ys07_comm_of_elemAb {G : Type} [Group G] {E : Subgroup G} (hE : IsElemAbelian 3 E) {x y : G}
-    (hx : x ∈ E) (hy : y ∈ E) : x * y = y * x := by
-  have := hE.1.1.comm ⟨x, hx⟩ ⟨y, hy⟩
-  simpa using congrArg Subtype.val this
 
 set_option linter.constructorNameAsVariable false in
 theorem ys07_elemAb_lt_81_of_pts {pts : Array (Array ℕ)} {Q : Subgroup (Equiv.Perm (Fin 513))}
@@ -133,7 +119,7 @@ theorem ys07_elemAb_lt_81_of_pts {pts : Array (Array ℕ)} {Q : Subgroup (Equiv.
   have hEC : E ≤ C := by
     intro y hy
     refine Subgroup.mem_inf.2 ⟨hEQ hy, ?_⟩
-    exact Subgroup.mem_centralizer_singleton_iff.2 (ys07_comm_of_elemAb hE hy hxE)
+    exact Subgroup.mem_centralizer_singleton_iff.2 (GLTheoremB.Prop95Iv.g7_comm_of_mem hE hy hxE)
   have hCQ : C ≤ Q := inf_le_left
   have hdvd : Nat.card C ∣ 729 := hQ ▸ Subgroup.card_dvd_of_le hCQ
   rw [show (729 : ℕ) = 3 ^ 6 by norm_num] at hdvd
@@ -162,7 +148,7 @@ theorem ys07_elemAb_lt_81_of_pts {pts : Array (Array ℕ)} {Q : Subgroup (Equiv.
     obtain ⟨hkl, hc⟩ := ys07_mem_cenOf.1 hk'
     refine Subgroup.mem_inf.2 ⟨(hmem _).2 ⟨k', hkl, rfl⟩, ?_⟩
     exact Subgroup.mem_centralizer_singleton_iff.2 ((ys07_commAt_iff (hval i hi) (hval k' hkl)).1 hc).symm
-  have hcomm := ys07_comm_of_elemAb hE hjC hkC
+  have hcomm := GLTheoremB.Prop95Iv.g7_comm_of_mem hE hjC hkC
   have htrue : commAt pts[j]! pts[k']! = true :=
     (ys07_commAt_iff (hval j (ys07_mem_cenOf.1 hj).1) (hval k' (ys07_mem_cenOf.1 hk').1)).2 hcomm
   rw [hfalse] at htrue

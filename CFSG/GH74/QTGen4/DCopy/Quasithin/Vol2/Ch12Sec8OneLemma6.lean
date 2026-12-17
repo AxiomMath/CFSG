@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.Vol2.Ch12Sec8OneLemma6
 public import CFSG.GH74.QTGen4.DCopy.Quasithin.Vol2.Ch12Sec8OneLemma4Four
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -37,11 +38,11 @@ theorem inf_centralizer_eq_pCoreOf_sup_F4 (h1222 : Stmt12_2_2_F4) {T L V : Subgr
     rw [SubmonoidClass.coe_pow, OneMemClass.coe_one, pow_add, pow_mul, hm']
   have hCN : L ⊔ T ≤ Subgroup.normalizer
       (((L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) : Subgroup G) : Set G) :=
-    B2F.le_normalizer_inf Subgroup.le_normalizer (B2F.le_normalizer_centralizer hLTV)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf Subgroup.le_normalizer (B6.le_normalizer_centralizer hLTV)
   have hCO : (L ⊔ T) ⊓ Subgroup.centralizer (V : Set G) ≤ pCoreOf 2 (L ⊔ T) :=
     LieType.BorelTits.le_pCoreOf_of_le_normalizer 2 inf_le_left hCN hC2
   have hsyl : IsSylowTwoOf T (L ⊔ T) := isSylowTwoOf_of_quasithinIsSylowTwo hyp.sylow le_sup_right
-  have hOT : pCoreOf 2 (L ⊔ T) ≤ T := pCoreOf_two_le_of_isSylowTwoOf hsyl
+  have hOT : pCoreOf 2 (L ⊔ T) ≤ T := F53Push.pCoreOf_le_of_sylow hsyl
   have hOC : pCoreOf 2 (L ⊔ T) ≤ Subgroup.centralizer (V : Set G) :=
     hred.2.2.2 _ (LieType.BorelTits.pCoreOf_le 2 _) (LieType.BorelTits.le_normalizer_pCoreOf 2 _)
       fun d hd => by
@@ -101,7 +102,7 @@ theorem hypF81_of_abelian_F4 (h1222 : Stmt12_2_2_F4) (h37 : A37ForSQTK) (h38 : A
     have hle := le_of_card_eq_two_of_inf_ne_bot hV₁2 hg
     have e : conjSub g⁻¹ V = CFSG.conjugate V g := by
       ext x
-      rw [mem_conjSub, SteinbergBS.mem_conjugate_iff, inv_inv]
+      rw [mem_conjSub, GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv, inv_inv]
     rw [e] at hle ⊢
     exact commutator_eq_bot_of_le h hV₁ hU hle
   ·

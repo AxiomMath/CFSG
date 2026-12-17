@@ -4,6 +4,9 @@ public import Certificates.Data.Kernel.LocalQT.Tab2
 public import CFSG.LocalAnalysis.QuasithinUnique.Unconstrained.L2_5_2FinM2Tab
 public import CFSG.Certificates.Kernel.Common.StrSplit
 public import CFSG.Certificates.Kernel.LocalQTPermSound
+import CFSG.Init.Data.List.Basic
+import CFSG.Init.Core
+import CFSG.Init.Data.Nat.Basic
 
 public section
 
@@ -69,7 +72,7 @@ theorem step_eq (c s : Nat) : stepS c s =
         else 0)
     else if c = 32 then (if bitS s 1 = 1 ∧ bitS s 2 = 1 then mkS (bitS s 0) 0 0 0 0 else 0)
     else 0 := by
-  simp only [stepS, brec, andB_iff, Nat.ble_eq, beq_iff, blt_iff, Nat.add_eq, Nat.mul_eq,
+  simp only [stepS, brec, andB_iff, Nat.ble_eq, beq_eq_true, blt_eq_true, Nat.add_eq, Nat.mul_eq,
     Nat.sub_eq]
 
 theorem step_digit {c s : Nat} (h : 48 ≤ c ∧ c ≤ 57) :
@@ -131,7 +134,7 @@ theorem runF_cons (c : Char) (cs : List Char) (s : Nat) (acc : List (Nat × Nat)
       (Bool.rec (motive := fun _ => List (Nat × Nat)) acc ((fstS s, curS s) :: acc)
         (andB (Nat.beq c.toNat 32) (Nat.beq (bitS s' 0) 1))) := rfl
   rw [this, letPN_eq, brec]
-  simp only [andB_iff, beq_iff]
+  simp only [andB_iff, beq_eq_true]
 
 @[expose] def tok (pk : List Char × List Char) : List Char := pk.1 ++ ',' :: pk.2
 
@@ -276,7 +279,7 @@ theorem parseK_shape {cs : List Char} {l : List (Nat × Nat)} (h : parseK cs = s
   unfold parseK at h
   rw [brec] at h
   split_ifs at h with hc
-  simp only [andB_iff, beq_iff] at hc
+  simp only [andB_iff, beq_eq_true] at hc
   obtain ⟨h0, h1, h2⟩ := hc
   obtain ⟨T, q, hcs, hacc, hT, hq⟩ := hinv h0
   rcases hq with ⟨d, hd, -, -, he⟩ | ⟨p, k, d, rfl, hp, hdp, hpv, hdk, hd, hdiff, he⟩
@@ -296,13 +299,6 @@ theorem parseK_shape {cs : List Char} {l : List (Nat × Nat)} (h : parseK cs = s
       rfl
     · rw [← Option.some.inj h]
       simp [val]
-
-theorem filterMap_of_some {α β : Type} (g : α → Option β) (v : α → β) :
-    ∀ T : List α, (∀ x ∈ T, g x = some (v x)) → T.filterMap g = T.map v
-  | [], _ => rfl
-  | x :: T, h => by
-    rw [List.filterMap_cons_some (h x (by simp)), List.map_cons,
-      filterMap_of_some g v T fun y hy => h y (by simp [hy])]
 
 theorem digit_ne {c d : Char} (hc : c.isDigit = true) (hd : d.isDigit = false) : c ≠ d := by
   rintro rfl
@@ -326,7 +322,7 @@ theorem parsePairs_render {T : List (List Char × List Char)} (hne : T ≠ [])
   have hco : ("," : String) = String.singleton ',' := by decide
   rw [hsp, splitOn_ofList, List.splitOn_intercalate ' ' ?_ (by simpa using hne), List.map_map,
     List.filterMap_map]
-  · apply filterMap_of_some
+  · apply filterMap_some_eq
     intro pk hpk
     obtain ⟨hp, hdp, hk, hdk⟩ := hT pk hpk
     simp only [Function.comp, tok]

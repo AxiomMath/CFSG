@@ -32,11 +32,11 @@ open CFSG.ClassicalInvolution.Q3.TC.Thin CFSG.ClassicalInvolution.Q3.AE
 
 local notation "Ω[" R "]" => CoreAssembly.conjClass (tightCore R)
 
-open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6e
-  (aeBar8 vq vq_mul vq_eq_iff conj_vq vq_inv vq_empty E8Pkg A6eCtx zBar_eq_vq ae6E_le_ae6D)
-open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.A6h1
-  (ae6M₀ ae6Vertex_of_ident AE6Vertex ae6_exists_r ae6_card8 ae6_mem_DSet ae6_conj_of_mem_DSet le_ae6L
-    AE6ModelPar ae6Img mem_ae6Img ae6Img_mono ae6Img_le_iff ae6Img_inj card_ae6Img)
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.TwinPerpV3.A6e (aeBar8 vq vq_mul vq_eq_iff conj_vq
+  vq_inv vq_empty E8Pkg A6eCtx zBar_eq_vq)
+open CFSG.ClassicalInvolution.Q3.PhilipHall.Frame.A6h1 (ae6M₀ ae6Vertex_of_ident AE6Vertex
+  ae6_exists_r ae6_card8 ae6_conj_of_mem_DSet le_ae6L AE6ModelPar ae6Img mem_ae6Img ae6Img_mono
+  ae6Img_le_iff ae6Img_inj card_ae6Img)
 open CFSG.ClassicalInvolution.Asc77 (IsElemAbelian2)
 
 variable {n : ℕ} {Y : Type} [Group Y] [Finite Y] {R : Subgroup Y} {S : Sylow 2 R} {t : Y}
@@ -60,7 +60,7 @@ theorem t_tau_mem_D (hD : V3AE6D n) (H : AE6Hyp n R S t K K' K₃ u₁ u₂ u₃
     (fr : AE6Frame K K' K₃ K₄ W t u₁ u₂ a₁ a₂ a₃ a₄ y) :
     t ∈ ae6D Ω[R] W (u₁ * u₂) ∧ y * t * y⁻¹ ∈ ae6D Ω[R] W (u₁ * u₂) := by
   obtain ⟨-, -, htE, hτE, -⟩ := hD Y R S t K K' K₃ u₁ u₂ u₃ K₄ W a₁ a₂ a₃ a₄ y H fr
-  exact ⟨ae6E_le_ae6D _ _ _ htE, ae6E_le_ae6D _ _ _ hτE⟩
+  exact ⟨A6d.ae6E_le_ae6D _ _ _ htE, A6d.ae6E_le_ae6D _ _ _ hτE⟩
 
 theorem cand_of_goodPair (hD : V3AE6D n) (hE3 : V3AE6E3 n) (hL : V3AE6L n) (hPar : AE6ModelPar)
     (H : AE6Hyp n R S t K K' K₃ u₁ u₂ u₃ K₄ W)
@@ -72,7 +72,7 @@ theorem cand_of_goodPair (hD : V3AE6D n) (hE3 : V3AE6E3 n) (hL : V3AE6L n) (hPar
     Cand Ω[R] W (u₁ * u₂) K t (y * t * y⁻¹) (h * (y * t * y⁻¹) * h⁻¹) (preim SD.pkg X)
       (preim SD.pkg E) := by
   have hd := H.ex.1.datum
-  have hinv := conjInvariant_conjClass (tightCore R)
+  have hinv := Asc77.conjInvariant_conjClass (tightCore R)
   obtain ⟨htD, hτD⟩ := t_tau_mem_D hD H fr
   have hDI : ae6D Ω[R] W (u₁ * u₂) ≤ ae6I Ω[R] W (u₁ * u₂) := A6d.ae6D_le_ae6I Ω[R] W (u₁ * u₂)
   have htI := hDI htD

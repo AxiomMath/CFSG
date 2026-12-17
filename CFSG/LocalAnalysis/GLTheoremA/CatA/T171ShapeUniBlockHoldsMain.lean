@@ -8,6 +8,8 @@ import CFSG.LocalAnalysis.GLTheoremA.CatA.T171ShapeFamInUniTransPow
 import CFSG.LocalAnalysis.GLTheoremA.CatA.S171Basic
 import CFSG.Foundations.SteinbergCADefinitionNodes
 import CFSG.LocalAnalysis.StandardType.GGTableBUnitarySixThreeCases
+import CFSG.Shared.LocalAnalysis.StandardType.Marking
+import CFSG.Shared.Mathlib.GroupTheory.Commutator.Basic
 
 public section
 
@@ -38,7 +40,7 @@ theorem uniBlockInnDiag_holds : UniBlockInnDiag := by
     have h1 : ⁅A', C'⁆ = 1 := by
       rw [show A' = Matrix.GeneralLinearGroup.scalar (Fin N) σD * D from rfl,
         show C' = Matrix.GeneralLinearGroup.scalar (Fin N) σB * B from rfl]
-      rw [CFSG.LieType.Steinberg.commutatorElement_mul_mul_of_mem_center
+      rw [commutatorElement_mul_central'
         (Subgroup.mem_center_iff.2 fun x =>
           (Matrix.GeneralLinearGroup.scalar_commute σD x).symm)
         (Subgroup.mem_center_iff.2 fun x =>
@@ -65,9 +67,9 @@ theorem uniBlockInnDiag_holds : UniBlockInnDiag := by
   have hdp : d ^ p = 1 := hS.elem.2 d hS.d_mem
   have hbp : b ^ p = 1 := hS.elem.2 b hS.b_mem
   have hdN : d ∈ Subgroup.normalizer (L : Set G) :=
-    CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag hS.d_mem
+    S11.le_normalizer_of_innerDiag hS.idiag hS.d_mem
   have hbN : b ∈ Subgroup.normalizer (L : Set G) :=
-    CFSG.LocalAnalysis.GLTheoremA.S171.normalizer_of_innerDiagMarking hS.idiag hS.b_mem
+    S11.le_normalizer_of_innerDiag hS.idiag hS.b_mem
   have hres := uniJ_equiv_comm hS.prime hS.odd hdp hdN hbN hS.pcomp hS.b_norm hfield hN hNq
     θ A' C' hA' hC' hA'N hC'N hA'p hcomm' hDind' hCind'
   have hq : CFSG.IsQuasisimple (PQuot p J) :=

@@ -4,6 +4,10 @@ public import CFSG.Certificates.Kernel.M3BFib.WordSound
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThreeBLocal
 public import Certificates.Data.Kernel.M3BFib.FibRoot
 public import CFSG.HardMathSupport.Timmesfeld.SporadicBalance.MonsterThreeBFibre
+import CFSG.Init.Data.List.BasicAux
+import CFSG.Mathlib.Data.List.Basic
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
+import CFSG.Shared.Mathlib.Data.List.GetD_2
 
 public section
 
@@ -70,15 +74,15 @@ theorem vz_applyK {M : AffK} (hM : GoodAff M) (p : ℕ) : vz (applyK M p) = affV
     rw [← List.getD_eq_getElem _ 0 hk, hz k hk12]
     have hb : ∀ j : Fin 12, u.getD j 0 * (dig3 (M.1.getD j 0)).getD k 0 ≤ 4 := by
       intro j
-      have h1 : u.getD j 0 < 3 := getD_mem_lt hu3 (by norm_num) _
-      have h2 : (dig3 (M.1.getD j 0)).getD k 0 < 3 := getD_mem_lt (dig3_lt _) (by norm_num) _
+      have h1 : u.getD j 0 < 3 := getD_lt_of hu3 (by norm_num) _
+      have h2 : (dig3 (M.1.getD j 0)).getD k 0 < 3 := getD_lt_of (dig3_lt _) (by norm_num) _
       have : u.getD j 0 ≤ 2 := by omega
       have : (dig3 (M.1.getD j 0)).getD k 0 ≤ 2 := by omega
       calc _ ≤ 2 * 2 := Nat.mul_le_mul ‹_› ‹_›
         _ = 4 := rfl
     have hs : ∑ j : Fin 12, u.getD j 0 * (dig3 (M.1.getD j 0)).getD k 0 ≤ ∑ _j : Fin 12, 4 :=
       Finset.sum_le_sum fun j _ => hb j
-    have h3 : (dig3 M.2).getD k 0 < 3 := getD_mem_lt (dig3_lt _) (by norm_num) _
+    have h3 : (dig3 M.2).getD k 0 < 3 := getD_lt_of (dig3_lt _) (by norm_num) _
     simp only [Finset.sum_const, Finset.card_univ, Fintype.card_fin, smul_eq_mul] at hs
     omega
   funext k
@@ -368,14 +372,14 @@ theorem basisChk_spec {ms : List AffK} {bs : List BasK} {fr : List ℕ}
   have hL : ∀ c, GoodRow c → ∀ k : Fin 12,
       (dig3 c).getD k 0 + (bs.map fun b => (3 - lane c b.1) % 3 * (dig3 b.2.1).getD k 0).sum < 64 := by
     intro c hc k
-    have e1 : (dig3 c).getD k 0 < 3 := getD_mem_lt (dig3_lt c) (by norm_num) _
+    have e1 : (dig3 c).getD k 0 < 3 := getD_lt_of (dig3_lt c) (by norm_num) _
     have e2 : (bs.map fun b => (3 - lane c b.1) % 3 * (dig3 b.2.1).getD k 0).sum ≤
         (bs.map fun b => (3 - lane c b.1) % 3 * (dig3 b.2.1).getD k 0).length • 4 := by
       refine List.sum_le_length_nsmul _ _ fun x hx => ?_
       obtain ⟨b, _, rfl⟩ := List.mem_map.1 hx
       have e3 : (3 - lane c b.1) % 3 ≤ 2 := by omega
       have e4 : (dig3 b.2.1).getD k 0 ≤ 2 := by
-        have := getD_mem_lt (dig3_lt b.2.1) (by norm_num : 0 < 3) k
+        have := getD_lt_of (dig3_lt b.2.1) (by norm_num : 0 < 3) k
         omega
       calc _ ≤ 2 * 2 := Nat.mul_le_mul e3 e4
         _ = 4 := rfl
@@ -412,7 +416,7 @@ theorem basisChk_spec {ms : List AffK} {bs : List BasK} {fr : List ℕ}
         rw [← f13S_lane_eq (hbg b' hb') hb12, (h4 b' hb').2 b hb]
       have hl3 : lane c b.1 < 3 := by
         rw [f13S_lane_eq hc hb12]
-        exact getD_mem_lt (dig3_lt c) (by norm_num) _
+        exact getD_lt_of (dig3_lt c) (by norm_num) _
       simp only
       rw [hs, ← f13S_lane_eq hc hb12, ← cast_mod3]
       have e : (lane c b.1 + (3 - lane c b.1) % 3) % 3 = 0 := by omega
@@ -727,7 +731,7 @@ theorem fibre_roots_of_checks (hinv : letterInvCheck () = true) {k : ℕ} (hk : 
   have hmv := maps_move hinv hT hgen
   have hmvD : ∀ m, m < ms.length → GoodAff (ms.getD m ([], 0)) ∧
       ∃ x ∈ tbL, ∀ y w, FibAct t y w → FibAct t (x⁻¹ * y * x) (affV (ms.getD m ([], 0)) w) :=
-    fun m hm => hmv _ (getD_mem hm)
+    fun m hm => hmv _ (q125m_mem_getD hm)
   have hlen : ∀ j < 12, 2 * j < ms.length := by
     intro j hj
     by_contra hc

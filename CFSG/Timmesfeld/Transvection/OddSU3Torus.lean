@@ -20,18 +20,6 @@ open scoped commutatorElement
 variable {F : Type} [Field F] [Finite F] [CharP F 2] {n : ℕ} {σ : F ≃+* F}
   {H : Type*} [Group H]
 
-theorem exists_unitaryInvolution_eq_self_ne (hFn : Nat.card F = (2 ^ n) ^ 2) (hn : 2 ≤ n) :
-    ∃ c : F, unitaryInvolution F 2 n c = c ∧ c ≠ 0 ∧ c ≠ 1 := by
-  have hq2 : 2 ^ n ≠ 2 := by
-    have h4 : 4 ≤ 2 ^ n := by
-      calc 4 = 2 ^ 2 := by norm_num
-        _ ≤ 2 ^ n := Nat.pow_le_pow_right (by norm_num) hn
-    omega
-  obtain ⟨s, hs0, hs1⟩ := CFSG.ClassicalGroups.Unitary.exists_norm_ne_one hFn hq2
-  refine ⟨unitaryInvolution F 2 n s * s, ?_, ?_, hs1⟩
-  · rw [map_mul, unitaryInvolution_involutive hFn, mul_comm]
-  · exact mul_ne_zero ((map_ne_zero _).2 hs0) hs0
-
 theorem exists_mem_su3Top_sup_su3Bot_mat_eq (hFn : Nat.card F = (2 ^ n) ^ 2) {c : F}
     (hc : unitaryInvolution F 2 n c = c) (hc0 : c ≠ 0) :
     ∃ s ∈ su3Top (unitaryInvolution F 2 n) ⊔ su3Bot (unitaryInvolution F 2 n),
@@ -207,7 +195,7 @@ theorem conjSub_eq_of_mem_map_heis (hσ : ∀ c, σ (σ c) = c) {θ : SU σ 3 �
     {A : Subgroup H} (hθt : (su3Top σ).map θ = A) {b : H}
     (hb : b ∈ (UC22.uc22pwsu3X hσ).map θ) : conjSub A b = A := by
   obtain ⟨x, hx, rfl⟩ := hb
-  rw [← hθt, ModelRank.conjSub_map, conjSub_su3Top_of_mem_X hσ hx]
+  rw [← hθt, CaseH.conjSub_map, conjSub_su3Top_of_mem_X hσ hx]
 
 omit [Finite F] in
 theorem commuting_map_heis_map_su3Top (hσ : ∀ c, σ (σ c) = c) (θ : SU σ 3 →* H) :
@@ -227,14 +215,14 @@ theorem exists_torus_map_heis (hFn : Nat.card F = (2 ^ n) ^ 2) (hn : 2 ≤ n)
         ∃ y ∈ (UC22.uc22pwsu3X (unitaryInvolution_involutive hFn)).map θ, x = ⁅y, θ s⁆ := by
   let σ := unitaryInvolution F 2 n
   have hσ : ∀ c, σ (σ c) = c := unitaryInvolution_involutive hFn
-  obtain ⟨c, hc, hc0, hc1⟩ := exists_unitaryInvolution_eq_self_ne hFn hn
+  obtain ⟨c, hc, hc0, hc1⟩ := StandardType.LieKnownR2.Short.su_exists_fixed_ne_zero_ne_one hFn hn
   obtain ⟨s, hs_mem, hs_mat⟩ := exists_mem_su3Top_sup_su3Bot_mat_eq hFn hc hc0
   have hnorm := conjSub_su3Top_su3Bot_of_mat_eq hc hc0 hs_mat
   refine ⟨s, ?_, ?_, ?_, ?_⟩
   · rw [← hθt, ← hθb, ← Subgroup.map_sup]
     exact Subgroup.mem_map_of_mem θ hs_mem
-  · rw [← hθt, ModelRank.conjSub_map, hnorm.1, hθt]
-  · rw [← hθb, ModelRank.conjSub_map, hnorm.2, hθb]
+  · rw [← hθt, CaseH.conjSub_map, hnorm.1, hθt]
+  · rw [← hθb, CaseH.conjSub_map, hnorm.2, hθb]
   · rintro _ ⟨x, hx, rfl⟩
     obtain ⟨y, hy, hxy⟩ := exists_eq_commutatorElement_of_mat_eq hσ hc0 hc1 hs_mat hx
     exact ⟨θ y, Subgroup.mem_map_of_mem θ hy, by rw [hxy, map_commutatorElement]⟩

@@ -4,6 +4,7 @@ public import CFSG.LocalAnalysis.StandardType.GGNbrLangFNIRows
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangFNIRestr
 public import CFSG.LocalAnalysis.StandardType.GGNbrLangFNIReeCore
 public import CFSG.CGT.Timmesfeld75.ListWCLin
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -227,7 +228,7 @@ theorem kgFieldRestrictionOn_ree : KGFieldRestrictionOn (kgfniRow .ree) := by
   · dsimp only [KGFieldRestrictionCont]
     intro f hf hford h hI hhp hcomm J₀ hJ f' hf'
     have hchar : CharP K CFSG.LieType.Ree.ReeTag.F4.prime := by
-      have h2 : CharP K 2 := CFSG.CGT.Timmesfeld75.charP_two_of_card hK
+      have h2 : CharP K 2 := HardMathSupport.Solomon.Coordinator.YS08.LieQ.charP_two_of_card_two_pow' hK
       simpa [CFSG.LieType.Ree.ReeTag.prime] using h2
     have hIinn : LargeEvenChevIDImage LargeEvenCartanF4 K (LargeEvenTwF4H ((n - 1) / 2) K) ⊆
         (MulAut.conj : LargeEvenCenterQuot (LargeEvenTwF4H ((n - 1) / 2) K) →*
@@ -242,7 +243,7 @@ theorem kgFieldRestrictionOn_ree : KGFieldRestrictionOn (kgfniRow .ree) := by
     have hconj_inj : Function.Injective
         (MulAut.conj : LargeEvenCenterQuot (LargeEvenTwF4H ((n - 1) / 2) K) →*
           MulAut (LargeEvenCenterQuot (LargeEvenTwF4H ((n - 1) / 2) K))) :=
-      mulAut_conj_injective hcenter
+      conj_injective_of_center_bot hcenter
     by_cases hh : h = 1
     · subst hh
       have hself : LargeEvenRawDatum (⟨.twF4, 0, n⟩ : LargeEvenLabel) (fun R' _ _ F' =>
@@ -340,7 +341,7 @@ theorem kgFieldRestrictionOn_ree : KGFieldRestrictionOn (kgfniRow .ree) := by
           simpa [sΓ] using this
       have hJΓ : CFSG.Open.IsComponentOf JΓ
           (CFSG.HardMathSupport.Solomon.Coordinator.fixSubgroup (MulAut.conj sΓ)) := by
-        have hmap := CFSG.Fischer.Classification.Recognition.IsComponentOf.map_mulEquiv eR hJopen
+        have hmap := S2MathAs3_1619Final.ltrspb3b_isComponentOf_map eR hJopen
         rw [hfix] at hmap
         exact hmap
       let eJ : J₀ ≃* JΓ := Subgroup.equivMapOfInjective J₀ eR.toMonoidHom eR.injective

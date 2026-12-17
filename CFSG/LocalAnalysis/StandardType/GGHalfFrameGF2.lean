@@ -3,6 +3,7 @@ module
 public import CFSG.LocalAnalysis.StandardType.GGSixStepTwoCoordModelSLFrame
 public import CFSG.LocalAnalysis.StandardType.GGHalfBlockTorus
 public import Mathlib.Tactic.ComputeDegree
+import CFSG.Mathlib.Data.Matrix.Mul
 
 public section
 
@@ -12,29 +13,7 @@ open CFSG.LieType.Universal.SpecialLinear Matrix
 
 @[expose] noncomputable def rhoM : Matrix (Fin 2) (Fin 2) F2 := !![0, 1; 1, 1]
 
-private theorem f2_eq_zero_or_one (x : F2) : x = 0 ∨ x = 1 := by
-  let φ : F2 ≃+* ZMod 2 := (GaloisField.equivZmodP 2).toRingEquiv
-  have h : ∀ y : ZMod 2, y = 0 ∨ y = 1 := by decide
-  rcases h (φ x) with h0 | h1
-  · left
-    calc x = φ.symm (φ x) := (φ.symm_apply_apply x).symm
-      _ = φ.symm 0 := by rw [h0]
-      _ = 0 := map_zero φ.symm
-  · right
-    calc x = φ.symm (φ x) := (φ.symm_apply_apply x).symm
-      _ = φ.symm 1 := by rw [h1]
-      _ = 1 := map_one φ.symm
-
-private theorem submatrix_pow_equiv {F : Type} [Semiring F] {d d' : ℕ}
-    (C : Matrix (Fin d) (Fin d) F) (e : Fin d ≃ Fin d') (m : ℕ) :
-    (C.submatrix e.symm e.symm) ^ m = (C ^ m).submatrix e.symm e.symm := by
-  induction m with
-  | zero => rw [pow_zero, pow_zero, Matrix.submatrix_one_equiv e.symm]
-  | succ m ih =>
-    rw [pow_succ, ih, pow_succ,
-      Matrix.submatrix_mul_equiv (C ^ m) C e.symm e.symm e.symm]
-
-private theorem nsCore_submatrix_reindex {F : Type} [Field F] {d d' s r : ℕ}
+public theorem nsCore_submatrix_reindex {F : Type} [Field F] {d d' s r : ℕ}
     (C : Matrix (Fin d) (Fin d) F) (e : Fin d ≃ Fin d') (k : Fin s → ℕ) :
     (SLNS.nsCore (C.submatrix e.symm e.symm) (r := r) k).submatrix
         (Equiv.sumCongr (Equiv.prodCongr e (Equiv.refl (Fin s))) (Equiv.refl (Fin r)))
@@ -49,7 +28,7 @@ private theorem nsCore_submatrix_reindex {F : Type} [Field F] {d d' s r : ℕ}
       by_cases h : j = j'
       · subst h
         rw [ite_eq_left rfl, ite_eq_left rfl]
-        rw [submatrix_pow_equiv (C := C) (e := e) (m := k j)]
+        rw [slConj_submatrix_pow_equiv (C := C) (e := e) (m := k j)]
         simp only [Matrix.submatrix_apply, Equiv.symm_apply_apply]
       · rw [ite_eq_right h, ite_eq_right h]
     · simp only [SLNS.nsCore, Matrix.submatrix_apply, Matrix.fromBlocks_apply₁₂,

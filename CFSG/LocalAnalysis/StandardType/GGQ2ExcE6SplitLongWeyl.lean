@@ -108,11 +108,11 @@ theorem E6SplitDatum.add_mem_e6SplitCodeRoots (hS : E6SplitLangTwo S) (d : E6Spl
   have hτ : Tag.E6 = .D4 ∨ Tag.E6 = .E6 ∨ Tag.E6 = .E7 ∨ Tag.E6 = .E8 :=
     Or.inr (Or.inl rfl)
   have hγγ : iform γ γ = 2 :=
-    CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two hτ hγK.1
+    HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ hγK.1
   have hδδ : iform δ δ = 2 :=
-    CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two hτ hδK.1
+    HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ hδK.1
   have hγδδ : iform (γ + δ) (γ + δ) = 2 :=
-    CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two hτ hγδ
+    HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self hτ hγδ
   have hprod : iform γ δ = -1 := by
     rw [iform_add_left, iform_add_right, iform_add_right, hγγ, hδδ,
       iform_comm δ γ] at hγδδ
@@ -136,7 +136,7 @@ theorem e6SplitWeyl_long_mem_e6SplitComponent (hS : E6SplitLangTwo S)
     (hij : iform (e6SplitRoot j) (e6SplitRoot i) ≠ 0) :
     e6SplitWeyl L i ∈ e6SplitComponent S c := by
   classical
-  have : CharP L 2 := charP_two_of_langSetup_q_eq_two_pow S (f := 1)
+  have : CharP L 2 := LangRat.orbitTwo_charP_two S (f := 1)
     (by rw [hS.1, pow_one])
   let γ : Fin Tag.E6.rank → ℤ := e6SplitRoot i
   let β : Fin Tag.E6.rank → ℤ := e6SplitRoot j
@@ -167,9 +167,9 @@ theorem e6SplitWeyl_long_mem_e6SplitComponent (hS : E6SplitLangTwo S)
   have hsq : iform β γ ^ 2 < iform β β * iform γ γ :=
     CFSG.LieType.Steinberg.Adjoint.iform_sq_lt hβroot hγroot hne hne'
   have hββ : iform β β = 2 :=
-    CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two (Or.inr (Or.inl rfl)) hβroot
+    HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self (Or.inr (Or.inl rfl)) hβroot
   have hγγ : iform γ γ = 2 :=
-    CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two (Or.inr (Or.inl rfl)) hγroot
+    HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self (Or.inr (Or.inl rfl)) hγroot
   have ht : iform β γ = 1 ∨ iform β γ = -1 := by
     have h2 : iform β γ ^ 2 < 4 := by rw [hββ, hγγ] at hsq; exact hsq
     have hlo : -2 < iform β γ := by nlinarith [sq_nonneg (iform β γ + 2)]
@@ -208,13 +208,13 @@ theorem e6SplitWeyl_long_mem_e6SplitComponent (hS : E6SplitLangTwo S)
     · simpa [β'] using hγroot
     · simpa [β'] using hsσβroot
   have h00 : iform (β' 0) (β' 0) = 2 :=
-    CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two (Or.inr (Or.inl rfl))
+    HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self (Or.inr (Or.inl rfl))
       (hβ'root 0)
   have h11 : iform (β' 1) (β' 1) = 2 :=
-    CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two (Or.inr (Or.inl rfl))
+    HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self (Or.inr (Or.inl rfl))
       (hβ'root 1)
   have h22 : iform (β' 2) (β' 2) = 2 :=
-    CFSG.LieType.Chevalley.EvenOddRadical.iform_self_eq_two (Or.inr (Or.inl rfl))
+    HardMathSupport.Dickson.Sec6.I1431.excOth_iform_self (Or.inr (Or.inl rfl))
       (hβ'root 2)
   have h01 : iform (β' 0) (β' 1) = -1 := by simpa [β'] using hsβγ
   have h10 : iform (β' 1) (β' 0) = -1 := by rw [iform_comm]; exact h01

@@ -4,6 +4,7 @@ public import CFSG.HardMathSupport.Solomon.LocalBalance.Sec2Statements
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma29Count
 public import CFSG.HardMathSupport.Solomon.LocalBalance.Lemma29Ext
 public import CFSG.HardMathSupport.Solomon.LocalBalance.TwoLocalTools
+import CFSG.GroupTheory.ElementaryAbelianTransport
 
 public section
 
@@ -58,8 +59,8 @@ theorem lemma29_of_input11_2 (h : Input11_2) : Lemma29 := by
       (fun J hJ => (hA₀ker J ((hSfin.mem_toFinset).1 hJ)).trans inf_le_right)
   refine ⟨B', hB'X, hB'el, ?_, hB'N, fun J hJ hJB => hB'not J
     ((hSfin.mem_toFinset).2 ⟨hJ, hJB⟩)⟩
-  obtain ⟨k, hk⟩ := (GL83.isPGroup_of_isElemAbelian hBel).exists_card_eq
-  obtain ⟨k', hk'⟩ := (GL83.isPGroup_of_isElemAbelian hB'el).exists_card_eq
+  obtain ⟨k, hk⟩ := (IsElemAbelian.isPGroup hBel).exists_card_eq
+  obtain ⟨k', hk'⟩ := (IsElemAbelian.isPGroup hB'el).exists_card_eq
   rw [pRank_eq_of_card Nat.prime_three hBel hk, pRank_eq_of_card Nat.prime_three hB'el hk']
   have hle : 3 ^ k ≤ 3 ^ k' := by
     rw [← hk, ← hk', hB'card]

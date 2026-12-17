@@ -9,6 +9,14 @@ import CFSG.RankThree.PartTwo.Sec13.Item136Lift
 import CFSG.RankThree.PartTwo.KFacts.KS14Orders
 public import CFSG.RankThree.PartTwo.Sec17.Item17TailEnd
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.CardSupOfDisjointNormalizer
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.GroupTheory.GroupAction.ConjAct
+import CFSG.Mathlib.GroupTheory.OrderOfElement
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Map
+import CFSG.Shared.Mathlib.FieldTheory.Normal.Defs_2
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -33,7 +41,7 @@ theorem Sec17Std.hj_facts (h1715 : Item1715) (h415 : Sec4.Item4_15)
   obtain ⟨φJ⟩ := hJ
   rcases h1715 G A c L Y₀ h with ⟨hΩ, -, ⟨φ⟩, -⟩ | ⟨-, ⟨ψ⟩, -⟩
   · have hZ : Subgroup.center (↥L ⧸ aschbacherSolvableCore 3 ↥L) = ⊥ :=
-      center_eq_bot_of_mulEquiv φJ (KFacts.KS14.center_nativeJ2_eq_bot h415)
+      GorensteinWalter.center_eq_bot_of_mulEquiv φJ (KFacts.KS14.center_nativeJ2_eq_bot h415)
     have hcL : c ∉ L := not_mem_of_center_eq_bot h.toSec13Data hZ
     have hperf : Group.IsPerfect (Sec12.lBar c L) := by
       obtain ⟨η, -⟩ := exists_lBarEquiv h.mem_lA.1
@@ -74,7 +82,7 @@ theorem isSylowOf_of_card_27 (h415 : Sec4.Item4_15)
     {T : Subgroup G} (hTL : T ≤ L) (hT3 : IsPGroup 3 T) (h27 : Nat.card T = 27) :
     IsSylowOf 3 T L := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
-  obtain ⟨Q, hQ, hTQ⟩ := Item134SylowBarProof.exists_isSylowOf_le hTL hT3
+  obtain ⟨Q, hQ, hTQ⟩ := Ronan148D.exists_isSylowOf_ge hTL hT3
   have hQ27 : Nat.card Q = 27 := by
     obtain ⟨Q', rfl⟩ := hQ
     rw [Subgroup.card_map_of_injective L.subtype_injective]
@@ -88,14 +96,6 @@ theorem isSylowOf_of_le_of_le {p : ℕ} [Fact p.Prime] {T K : Subgroup G} (hT : 
   obtain ⟨-, hT3, hdvd⟩ := hT
   refine ⟨hTK, hT3, fun h => hdvd ?_⟩
   exact h.trans (Dvd.intro _ (Subgroup.relIndex_mul_relIndex T K L hTK hKL))
-
-omit [Finite G] in
-theorem mem_normalizer_sup {H K : Subgroup G} {g : G}
-    (hH : g ∈ Subgroup.normalizer (H : Set G)) (hK : g ∈ Subgroup.normalizer (K : Set G)) :
-    g ∈ Subgroup.normalizer ((H ⊔ K : Subgroup G) : Set G) := by
-  refine mem_normalizer_of_map_conj_eq' ?_
-  rw [Subgroup.map_sup, Late.map_conj_eq_of_mem_normalizer hH,
-    Late.map_conj_eq_of_mem_normalizer hK]
 
 theorem exists_mem_conj_eq_inv (h415 : Sec4.Item4_15)
     (hJ : Nonempty (↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* CFSG.Blueprint.NativeSporadic.J2))
@@ -136,20 +136,6 @@ theorem exists_mem_conj_eq_inv (h415 : Sec4.Item4_15)
     (by rw [map_inv, map_mul, map_mul, map_inv]; exact hgb)
   exact ⟨t, t.2, congrArg Subtype.val heq⟩
 
-omit [Finite G] in
-theorem inf_zpowers_eq_bot [Finite G] {H : Subgroup G} {w : G} (hw : orderOf w = 3)
-    (hwH : w ∉ H) : H ⊓ Subgroup.zpowers w = ⊥ := by
-  have hdvd : Nat.card (H ⊓ Subgroup.zpowers w : Subgroup G) ∣ 3 := by
-    rw [← hw, ← Nat.card_zpowers]
-    exact Subgroup.card_dvd_of_le inf_le_right
-  rcases (Nat.dvd_prime Nat.prime_three).mp hdvd with h1 | h3
-  · exact Subgroup.card_eq_one.mp h1
-  · exfalso
-    apply hwH
-    have heq : H ⊓ Subgroup.zpowers w = Subgroup.zpowers w :=
-      Subgroup.eq_of_le_of_card_ge inf_le_right (by rw [h3, Nat.card_zpowers, hw])
-    exact (heq ▸ inf_le_left : Subgroup.zpowers w ≤ H) (Subgroup.mem_zpowers w)
-
 theorem isSylowOf_inf_sup_zpowers (h415 : Sec4.Item4_15)
     (hJ : Nonempty (↥L ⧸ aschbacherSolvableCore 3 ↥L ≃* CFSG.Blueprint.NativeSporadic.J2))
     {A : Subgroup G} (hA : IsE27 A) (h9 : Nat.card (A ⊓ L : Subgroup G) = 9) {w : G}
@@ -159,7 +145,7 @@ theorem isSylowOf_inf_sup_zpowers (h415 : Sec4.Item4_15)
       Subgroup.zpowers w ≤ Subgroup.normalizer ((A ⊓ L : Subgroup G) : Set G) := by
   have : Fact (Nat.Prime 3) := ⟨Nat.prime_three⟩
   have hwN : Subgroup.zpowers w ≤ Subgroup.normalizer ((A ⊓ L : Subgroup G) : Set G) :=
-    le_normalizer_inf (Subgroup.zpowers_le.mpr hwA)
+    LocalAnalysis.SteinbergBV.ConstantRank.le_normalizer_inf (Subgroup.zpowers_le.mpr hwA)
       (Subgroup.zpowers_le.mpr (Subgroup.le_normalizer hwL))
   have hAL3 : IsPGroup 3 ↥(A ⊓ L) := hA.isPGroup.to_le inf_le_left
   have hw3' : IsPGroup 3 (Subgroup.zpowers w) := IsPGroup.of_card (n := 1) (by
@@ -167,7 +153,7 @@ theorem isSylowOf_inf_sup_zpowers (h415 : Sec4.Item4_15)
   have hT3 : IsPGroup 3 ((A ⊓ L) ⊔ Subgroup.zpowers w : Subgroup G) :=
     IsPGroup.to_sup_of_normal_left' hAL3 hw3' hwN
   have hdisj : Disjoint (A ⊓ L) (Subgroup.zpowers w) :=
-    disjoint_iff.mpr (inf_zpowers_eq_bot hw (fun h => hwnA (Subgroup.mem_inf.mp h).1))
+    disjoint_iff.mpr (inf_zpowers_eq_bot_of_not_mem' hw (fun h => hwnA (Subgroup.mem_inf.mp h).1))
   have h27 : Nat.card ((A ⊓ L) ⊔ Subgroup.zpowers w : Subgroup G) = 27 := by
     rw [CFSG.GorensteinWalter.card_sup_eq_mul_of_disjoint_of_le_normalizer _ _ hwN hdisj, h9,
       Nat.card_zpowers, hw]
@@ -256,7 +242,7 @@ theorem exists_mem_normalizer_inverts (h415 : Sec4.Item4_15)
   have hmd : m * d = d * m := Subgroup.mem_centralizer_singleton_iff.mp (Subgroup.mem_inf.mp hmK).2
   refine ⟨m⁻¹ * t, mul_mem (inv_mem (Subgroup.mem_inf.mp hmK).1) htL, ?_, ?_⟩
   · refine mem_normalizer_of_map_conj_eq' ?_
-    rw [map_conj_mul, ← hT', hm, map_conj_map_conj, inv_mul_cancel, map_conj_one]
+    rw [map_conj_mul_eq, ← hT', hm, map_conj_map_conj, inv_mul_cancel, LieType.Steinberg.map_conj_one]
   · have hmd2 : d⁻¹ * m = m * d⁻¹ := (Commute.inv_left (show Commute m d from hmd).symm).eq
     have hmd' : m⁻¹ * d⁻¹ * m = d⁻¹ := by
       rw [mul_assoc, hmd2, inv_mul_cancel_left]
@@ -298,8 +284,8 @@ theorem Sec17W.exists_d_r (h1715 : Item1715) (h1721 : Item1721) (h415 : Sec4.Ite
     rw [hTdef, sup_assoc]
   rw [hsup]
   have hr₀c : r₀ ∈ Subgroup.normalizer (Subgroup.zpowers c : Set G) :=
-    Item134SylowBarProof.mem_normalizer_zpowers_of_mem_centralizer (h.le_centralizer_c hr₀L)
-  exact mem_normalizer_sup hr₀c hr₀T
+    mem_normalizer_zpowers_uc6b (h.le_centralizer_c hr₀L)
+  exact mem_normalizer_sup_of_mem hr₀c hr₀T
 
 end Data
 

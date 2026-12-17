@@ -3,6 +3,8 @@ module
 public import CFSG.HardMathSupport.Timmesfeld.DefChar.CoreA
 public import CFSG.LocalAnalysis.AGLEmbedding.LinTwoCatalog
 public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.PGammaL2
+import CFSG.Mathlib.GroupTheory.IsSubnormal
+import CFSG.Mathlib.GroupTheory.Subgroup.Center
 
 public section
 
@@ -16,7 +18,7 @@ theorem trace_zero_of_nil {K : Type*} [Field K] {N : Matrix (Fin 2) (Fin 2) K} (
   have h1 : IsNilpotent (Matrix.toLin' N) := hN.map (Matrix.toLinAlgEquiv' (R := K) (n := Fin 2)).toRingEquiv.toRingHom
   have := (LinearMap.isNilpotent_trace_of_isNilpotent h1).eq_zero
   rwa [LinearMap.trace_eq_matrix_trace K (Pi.basisFun K (Fin 2)), LinearMap.toMatrix_eq_toMatrix',
-    LinearMap.toMatrix'_toLin'] at this
+    Matrix.toLin'_apply', Matrix.toMatrix'_mulVecLin] at this
 
 theorem det_zero_of_nil {K : Type*} [Field K] {N : Matrix (Fin 2) (Fin 2) K} (hN : IsNilpotent N) :
     N.det = 0 := by
@@ -207,10 +209,10 @@ theorem defCharInnerCoreFreeFamA_one :
     rw [TauCeti.LieTypeIndex.valid_iff, TauCeti.LieTypeIndex.inStandardRange_iff] at this
     simpa [TauCeti.PrimePower.card_def] using this.1.2 rfl
   have hKc : 3 < Nat.card (GaloisField q.p q.exponent) := by rw [hKq]; omega
-  have hZ : Subgroup.center S = ⊥ := center_eq_bot_of_simple hS hnab
+  have hZ : Subgroup.center S = ⊥ := sd_center_eq_bot_of_simple hS hnab
   obtain ⟨g, rfl⟩ := hx
   have hord : orderOf g = q.p := by
-    rw [← orderOf_injective (MulAut.conj : S →* MulAut S) (conj_injective_of_center_eq_bot hZ) g]
+    rw [← orderOf_injective (MulAut.conj : S →* MulAut S) (conj_injective_of_center_bot hZ) g]
     exact hxo
   have hord0 : orderOf (E g) = q.p := by rw [MulEquiv.orderOf_eq E g]; exact hord
   obtain ⟨N, hN, hN0, hg0⟩ := exists_nilpotent_of_orderOf_eq (p := q.p) (E g) hord0

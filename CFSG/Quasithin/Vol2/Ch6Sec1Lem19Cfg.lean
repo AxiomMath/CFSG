@@ -37,7 +37,7 @@ theorem exists_cfg619 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stmt6_1_5)
   have hyp := h.amalgamHypV h432 hH
   have hV1 : V ≠ ⊥ := h.toHyp611.ne_bot
   have hVel := h.toHyp611.isElemAbelian
-  have hV2 : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian hVel
+  have hV2 : IsPGroup 2 V := G92.isPGroup_two_of_elem hVel
   have hN : L ⊔ T ≤ Subgroup.normalizer (V : Set G) := hyp.normalizes
   have h₂ : H ≤ L ⊔ T ⊔ H := le_sup_right
   have hb1 : 1 < critDist (L ⊔ T ⊔ H) (L ⊔ T) H V := stmt6_1_18 h432 G T M L V n h H hH
@@ -49,7 +49,7 @@ theorem exists_cfg619 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stmt6_1_5)
   have hAel : IsElemAbelian 2 (conjClosure V H) := by
     rw [← hAγ₁]
     exact isElemAbelian_Vv_γ₁ hyp hV1 (by omega)
-  have hA2 : IsPGroup 2 (conjClosure V H) := B2F.isPGroup_of_isElemAbelian hAel
+  have hA2 : IsPGroup 2 (conjClosure V H) := G92.isPGroup_two_of_elem hAel
   obtain ⟨hUM, hnotN⟩ := h.isUniqueMaxOver_normalizer h331 h432 h615 hHs
   have hc : E1.nParam H = 1 := h.nParam_eq_one H hHs
   obtain ⟨γ, hγ⟩ := exists_isCriticalVertex hyp hV1
@@ -90,10 +90,10 @@ theorem exists_cfg619 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stmt6_1_5)
   set y : G := ((g * k : ↥(L ⊔ T ⊔ H)) : G) with hy
   have hE : Vv V α = conjSub y V := by rw [hαy, Vv_smul_γ₀ hN]
   have hZy : conjSub y (ch6ZS T L V) = conjSub (g : G) (ch6ZS T L V) := by
-    rw [hy, Subgroup.coe_mul, conjSub_mul, conjSub_eq_of_mem_normalizer' (hHZ hkH)]
+    rw [hy, Subgroup.coe_mul, conjSub_mul, zl_conjSub_eq (hHZ hkH)]
   have hEUγ : conjSub y V ≤ conjSub (g : G) (conjClosure V H) := by
     rw [hy, Subgroup.coe_mul, conjSub_mul]
-    exact conjSub_mono _ (conjSub_le_conjClosure hkH)
+    exact conjSub_mono _ (Vol2.Ch11.SecG.conjSub_le_conjClosure hkH)
   have hEH : conjSub y V ≤ H := hEUγ.trans hUγH
   have hEZ : conjSub y V ≤ Subgroup.centralizer (ch6ZS T L V : Set G) := hEUγ.trans hUγZ
   have hE2 : IsPGroup 2 (conjSub y V) := hV2.map _
@@ -111,7 +111,7 @@ theorem exists_cfg619 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stmt6_1_5)
           (show ((B ⊓ conjSub x V : Subgroup G) : Set G) ⊆ (B : Set G) from inf_le_left)))
       refine mQuot_le_one_of_relIndex_le_two (hV2.map _) ?_
       rw [Subgroup.inf_relIndex_right, ← hα2]
-      exact Subgroup.relIndex_le_of_le_right (conjSub_le_conjClosure hx) (by rw [hα2]; norm_num)
+      exact Subgroup.relIndex_le_of_le_right (Vol2.Ch11.SecG.conjSub_le_conjClosure hx) (by rw [hα2]; norm_num)
     have hAN : conjClosure V H ≤ Subgroup.normalizer (conjSub y V : Set G) := by
       have : conjClosure V H ≤ Subgroup.centralizer (conjSub y V : Set G) :=
         conjClosure_le fun x hx v hv =>
@@ -156,7 +156,7 @@ theorem exists_cfg619 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stmt6_1_5)
       exact (Subgroup.commutator_mono inf_le_left hle).trans
         (h.commutator_conjClosure_pCoreOf_le hH)
     rw [hEBZ] at h1
-    exact Subgroup.eq_of_le_of_card_ge h1 (by rw [card_conjSub'])
+    exact Subgroup.eq_of_le_of_card_ge h1 (by rw [GH74.QTGen4.DSGen4.dsa6_card_conjSub])
   have hEγ₁ : ¬ conjSub y V ≤ ballStab 1 (γ₁ (L ⊔ T ⊔ H) (L ⊔ T) H) := by
     intro hle
     apply hEQ
@@ -250,7 +250,7 @@ theorem exists_cfg619 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stmt6_1_5)
       rw [conjSub_inf, conjSub_normalizer, conjSub_conjSub_inv, h2, hF]
     rw [← hδ''2, ← h1, ← h2]
     exact Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj _).injective
-  have hdZ : conjSub d (ch6ZS T L V) = ch6ZS T L V := conjSub_eq_of_mem_normalizer' (hHZ hk'H)
+  have hdZ : conjSub d (ch6ZS T L V) = ch6ZS T L V := zl_conjSub_eq (hHZ hk'H)
   have hFE : F ≤ conjSub y V := inf_le_left
   have hF2' : IsPGroup 2 F := hE2.to_le hFE
   have hDF : ⁅conjSub d V, F⁆ ≠ ⊥ := by
@@ -272,8 +272,8 @@ theorem exists_cfg619 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stmt6_1_5)
     rw [h.toHyp611Nat.commutator_eq_conjSub d hFN hF2' hDF, hdZ]
   have hdinv : d⁻¹ ∈ H := H.inv_mem hk'H
   have hdU : conjSub d⁻¹ (conjClosure V H) = conjClosure V H :=
-    conjSub_eq_of_mem_normalizer' (le_normalizer_conjClosure V H hdinv)
-  have hdZ' : conjSub d⁻¹ (ch6ZS T L V) = ch6ZS T L V := conjSub_eq_of_mem_normalizer' (hHZ hdinv)
+    zl_conjSub_eq (le_normalizer_conjClosure V H hdinv)
+  have hdZ' : conjSub d⁻¹ (ch6ZS T L V) = ch6ZS T L V := zl_conjSub_eq (hHZ hdinv)
   have hy' : ∀ X : Subgroup G, conjSub (d⁻¹ * y) X = conjSub d⁻¹ (conjSub y X) :=
     fun X => conjSub_mul _ _ _
   have hdd : conjSub d⁻¹ (conjSub d V) = V := conjSub_conjSub_inv _ _
@@ -316,7 +316,7 @@ theorem exists_cfg619 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stmt6_1_5)
   have hn : n = 2 := by
     have := h.two_le
     omega
-  have hdH : conjSub d⁻¹ H = H := conjSub_eq_of_mem_normalizer' (Subgroup.le_normalizer hdinv)
+  have hdH : conjSub d⁻¹ H = H := zl_conjSub_eq (Subgroup.le_normalizer hdinv)
   have hEH' : conjSub (d⁻¹ * y) V ≤ H := by
     rw [hy', ← hdH]
     exact conjSub_mono _ hEH
@@ -326,7 +326,7 @@ theorem exists_cfg619 (h331 : Stmt3_3_1) (h432 : Stmt4_3_2) (h615 : Stmt6_1_5)
       ⟨Subgroup.le_normalizer hk'H, F7.normalizer_le_normalizer_centralizer _ (hHZ hk'H)⟩
   have hdQ : conjSub d (pCoreOf 2 (H ⊓ Subgroup.centralizer (ch6ZS T L V : Set G))) =
       pCoreOf 2 (H ⊓ Subgroup.centralizer (ch6ZS T L V : Set G)) :=
-    conjSub_eq_of_mem_normalizer'
+    zl_conjSub_eq
       (CFSG.LieType.BorelTits.normalizer_le_normalizer_pCoreOf 2 _ hdN)
   have hEQ' : ¬ conjSub (d⁻¹ * y) V ≤
       pCoreOf 2 (H ⊓ Subgroup.centralizer (ch6ZS T L V : Set G)) := by

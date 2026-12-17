@@ -1,6 +1,7 @@
 module
 
 public import CFSG.RankThree.GF2n.Tim79a34BigEnd
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
 
 public section
 
@@ -199,7 +200,7 @@ theorem isTI_wbar_of_alpha_delta {M V H P : Subgroup G}
     rw [e]
     exact Subgroup.mem_sup_left hvW
   rw [hcj, sup_comm] at hv
-  obtain ⟨p, hp, w₂, hw₂, hpw⟩ := exists_mul_of_mem_sup (V := P) (U := wOf V H)
+  obtain ⟨p, hp, w₂, hw₂, hpw⟩ := exists_mul_of_sup (N := P) (H := wOf V H)
     (fun x hx => hPM (hWM hx)) hv
   refine ⟨⟨w₂, hWM hw₂⟩, hw₂, ?_⟩
   have hpM : p ∈ M := (inSubgroup_pCore_two M).2.1 (hPQ hp)

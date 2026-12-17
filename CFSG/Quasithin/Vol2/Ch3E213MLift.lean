@@ -3,6 +3,15 @@ module
 public import CFSG.Quasithin.H13.QRCPairLift
 public import CFSG.LocalAnalysis.SectionRank.EvenCover.Symplectic
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogSpExterior
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Simple
+import CFSG.Shared.Mathlib.GroupTheory.NoncommCoprod
+import CFSG.Shared.Mathlib.GroupTheory.Subgroup.Centralizer_2
 
 public section
 
@@ -151,7 +160,7 @@ theorem pair_lift_of_oddCoverExact
   have hDW : ∀ h : H, ⁅kerIn M ⊤, conjugate V h⁆ ≤ Q := fun h => by
     rw [commutator_le]
     intro d hd w hw
-    have hv : h * w * h⁻¹ ∈ V := mem_conjugate_iff.1 hw
+    have hv : h * w * h⁻¹ ∈ V := GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hw
     have hd' : h * d * h⁻¹ ∈ kerIn M ⊤ := hDn.conj_mem d hd h
     have h1 := hDV (commutator_mem_commutator hd' hv)
     have e : ⁅d, w⁆ = h⁻¹ * ⁅h * d * h⁻¹, h * w * h⁻¹⁆ * h⁻¹⁻¹ := by
@@ -160,7 +169,7 @@ theorem pair_lift_of_oddCoverExact
     rw [e]
     exact hQn.conj_mem _ h1 h⁻¹
   have hmapI : ∀ h : H, π h = x → (V ⊔ conjugate V h).map π = F ⊔ A := fun h hh => by
-    rw [Subgroup.map_sup, map_conjugate, hh, hL]
+    rw [Subgroup.map_sup, H13.NQRigid.map_conjugate_hom, hh, hL]
   obtain ⟨g₀, hg₀, hmin⟩ := Set.exists_min_image {h : H | π h = x}
     (fun h => Nat.card ↥(V ⊔ conjugate V h)) (Set.toFinite _) (hπs x)
   obtain ⟨g, hgI₀, hgx⟩ : ∃ g ∈ V ⊔ conjugate V g₀, π g = x := by
@@ -168,7 +177,7 @@ theorem pair_lift_of_oddCoverExact
     obtain ⟨g, hg, hgx⟩ := h1
     exact ⟨g, hg, hgx⟩
   have hconjle : conjugate V g ≤ V ⊔ conjugate V g₀ := fun y hy => by
-    have h1 := (le_sup_left : V ≤ V ⊔ conjugate V g₀) (mem_conjugate_iff.1 hy)
+    have h1 := (le_sup_left : V ≤ V ⊔ conjugate V g₀) (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hy)
     have h2 := mul_mem (mul_mem (inv_mem hgI₀) h1) hgI₀
     simpa [mul_assoc] using h2
   set I := V ⊔ conjugate V g with hIdef
@@ -204,26 +213,26 @@ theorem pair_lift_of_oddCoverExact
   have hQV : Q ≤ normalizer (V : Set H) := hQT.trans hTV
   have hQnormI : Q ≤ normalizer (I : Set H) := by
     intro q hq
-    apply mem_normalizer_of_conjugate_eq
+    apply LocalAnalysis.SteinbergBV.ConstantRank.mem_normalizer_of_conjugate_eq
     have hgq : g * q * g⁻¹ ∈ normalizer (V : Set H) := hQV (hQn.conj_mem q hq g)
     have h1 : conjugate (conjugate V g) q = conjugate V g := by
       rw [← conjugate_mul, show g * q = (g * q * g⁻¹) * g by group, conjugate_mul,
         conjugate_of_mem_normalizer hgq]
-    rw [hIdef, conjugate_sup, conjugate_of_mem_normalizer (hQV hq), h1]
+    rw [hIdef, SeitzReduction.F4Pilot.conjugate_sup_eq_sup_conjugate, conjugate_of_mem_normalizer (hQV hq), h1]
   have hInorm : (I.subgroupOf (Q ⊔ I)).Normal :=
     (normal_subgroupOf_iff_le_normalizer le_sup_right).2 (sup_le hQnormI le_normalizer)
   have hDQI : kerIn M ⊤ ≤ normalizer ((Q ⊔ I : Subgroup H) : Set H) := by
-    refine le_normalizer_of_forall_conj_mem fun d hd b hb => ?_
+    refine le_normalizer_of_forall_conj fun d hd b hb => ?_
     have hle : Q ⊔ I ≤ (Q ⊔ I).comap (MulAut.conj d).toMonoidHom := by
       refine sup_le (fun q hq => ?_) (fun i hi => ?_)
-      · exact mem_sup_left (hQn.conj_mem q hq d)
+      · exact Subgroup.mem_sup_left (hQn.conj_mem q hq d)
       · have h1 : ⁅d, i⁆ ∈ Q := hDI (commutator_mem_commutator hd hi)
         have e : (MulAut.conj d).toMonoidHom i = ⁅d, i⁆ * i := by
           simp only [MulEquiv.coe_toMonoidHom, MulAut.conj_apply, commutatorElement_def]
           group
         show (MulAut.conj d).toMonoidHom i ∈ Q ⊔ I
         rw [e]
-        exact mul_mem (mem_sup_left h1) (mem_sup_right hi)
+        exact mul_mem (Subgroup.mem_sup_left h1) (Subgroup.mem_sup_right hi)
     exact hle hb
   have hQIH₀ : Q ⊔ I ≤ (F ⊔ A).comap π := by
     rw [hH₀]
@@ -257,9 +266,9 @@ theorem pair_lift_of_oddCoverExact
       rw [hπker, inf_assoc, inf_eq_right.2 hDH₀, hTD]
     rw [h2, hT₀map] at h1
     exact h1.symm
-  have hcardL : Nat.card ↥(F ⊔ A) = Nat.card F * Nat.card A := card_sup_of_commute hFA hFAb
+  have hcardL : Nat.card ↥(F ⊔ A) = Nat.card F * Nat.card A := reduce_card_sup hFA hFAb
   have hcardSA : Nat.card ↥(SF ⊔ A) = Nat.card SF * Nat.card A :=
-    card_sup_of_commute (fun s hs a ha => hFA s (hSF.le hs) a ha)
+    reduce_card_sup (fun s hs a ha => hFA s (hSF.le hs) a ha)
       (le_bot_iff.1 (hFAb ▸ inf_le_inf_right A hSF.le))
   have hD' : Q.relIndex (kerIn M ⊤) * Nat.card Q = Nat.card (kerIn M ⊤) := by
     have := relIndex_mul_card Q (kerIn M ⊤)
@@ -304,7 +313,7 @@ theorem pair_lift_of_oddCoverExact
   have hdec : ∀ i : I, π (i : H) = (ψ i : H ⧸ kerIn M ⊤) * (θ i).2 := hθ
   have hψeq : ∀ (i : I) (f a : H ⧸ kerIn M ⊤), f ∈ F → a ∈ A → π (i : H) = f * a →
       (ψ i : H ⧸ kerIn M ⊤) = f := fun i f a hf ha he =>
-    (eq_of_mul_eq_mul_of_inf_eq_bot hFAb (ψ i).2 hf (θ i).2.2 ha ((hdec i).symm.trans he)).1
+    (eq_of_mul_eq_mul hFAb (ψ i).2 hf (θ i).2.2 ha ((hdec i).symm.trans he)).1
   have hψe : ∀ i : I, (ψ i : H ⧸ kerIn M ⊤) = π (i : H) * ((θ i).2 : H ⧸ kerIn M ⊤)⁻¹ := fun i => by
     rw [hdec i, mul_inv_cancel_right]
   set J := I ⊓ A.comap π with hJdef
@@ -327,7 +336,7 @@ theorem pair_lift_of_oddCoverExact
     · intro a ha
       obtain ⟨i, hi, rfl⟩ : a ∈ I.map π := by
         rw [hIπ]
-        exact mem_sup_right ha
+        exact Subgroup.mem_sup_right ha
       exact ⟨i, ⟨hi, ha⟩, rfl⟩
   have hNJ : kerIn M ⊤ ⊓ I ≤ J := fun y hy => ⟨hy.2, by
     show π y ∈ A
@@ -335,7 +344,7 @@ theorem pair_lift_of_oddCoverExact
     exact A.one_mem⟩
   have hRJ' : I ⊓ Q ≤ J := fun y hy => hNJ ⟨hQD hy.2, hy.1⟩
   have hIJ : I ≤ normalizer (J : Set H) :=
-    le_normalizer_of_forall_conj_mem fun i hi j hj =>
+    le_normalizer_of_forall_conj fun i hi j hj =>
       ⟨I.mul_mem (I.mul_mem hi hj.1) (I.inv_mem hi), by
         show π (i * j * i⁻¹) ∈ A
         rw [map_mul, map_mul, map_inv, hAc (π i) (hπI i hi) (π j) hj.2, mul_inv_cancel_right]
@@ -378,7 +387,7 @@ theorem pair_lift_of_oddCoverExact
     exact I.mul_mem (I.mul_mem (I.mul_mem (hJI hn.2) hi) (I.inv_mem (hJI hn.2))) (I.inv_mem hi)
   have hJC₀ : J ≤ normalizer (C₀ : Set H) := by
     refine hJNC.trans (sup_le ?_ le_normalizer)
-    refine le_normalizer_of_forall_conj_mem fun n hn c hc => ?_
+    refine le_normalizer_of_forall_conj fun n hn c hc => ?_
     have h1 : ⁅n, c⁆ ∈ C₀ := hNI (commutator_mem_commutator hn (hJI (hC₀J hc)))
     have e : n * c * n⁻¹ = ⁅n, c⁆ * c := by
       rw [commutatorElement_def]
@@ -386,7 +395,7 @@ theorem pair_lift_of_oddCoverExact
     rw [e]
     exact C₀.mul_mem h1 hc
   have hIC₀ : I ≤ normalizer (C₀ : Set H) := by
-    refine le_normalizer_of_forall_conj_mem fun i hi c hc => ?_
+    refine le_normalizer_of_forall_conj fun i hi c hc => ?_
     have hle : C₀.map (MulAut.conj i).toMonoidHom ≤ C₀ := by
       refine le_of_isPGroup_of_not_dvd_relIndex hC₀2 hC₀J hC₀idx (hC₀2.map _) ?_ ?_
       · rintro _ ⟨c', hc', rfl⟩
@@ -444,7 +453,7 @@ theorem pair_lift_of_oddCoverExact
       fun y hy => hC₀J hy).trans ((QuotientGroup.quotientMulEquivOfEq hψker.symm).trans
         (QuotientGroup.quotientKerEquivOfSurjective ψ hψs))
   have hW2 : ∀ w ∈ conjugate V g, w * w = 1 := fun w hw => by
-    have h1 := hV2 _ (mem_conjugate_iff.1 hw)
+    have h1 := hV2 _ (GH74.Uniqueness.Bender.mem_conjugate_iff_mul_inv.1 hw)
     have e : g * w * g⁻¹ * (g * w * g⁻¹) = g * (w * w) * g⁻¹ := by group
     rw [e] at h1
     calc w * w = g⁻¹ * (g * (w * w) * g⁻¹) * g := by group
@@ -471,16 +480,16 @@ theorem pair_lift_of_oddCoverExact
     rw [← this]
     exact hi'
   have hEA : ∀ e ∈ E, ∀ a ∈ A, e * a = a * e := fun e he a ha =>
-    hAc e (by rw [hL]; exact mem_sup_left he) a ha
+    hAc e (by rw [hL]; exact Subgroup.mem_sup_left he) a ha
   have hψV : (V.subgroupOf I).map ψ = ((E ⊔ A) ⊓ F).subgroupOf F := by
     apply le_antisymm
     · rintro _ ⟨v, hv, rfl⟩
       show (ψ v : H ⧸ kerIn M ⊤) ∈ (E ⊔ A) ⊓ F
       refine ⟨?_, (ψ v).2⟩
       rw [hψe v]
-      exact mul_mem (mem_sup_left ⟨v, hv, rfl⟩) (mem_sup_right (A.inv_mem (θ v).2.2))
+      exact mul_mem (Subgroup.mem_sup_left ⟨v, hv, rfl⟩) (Subgroup.mem_sup_right (A.inv_mem (θ v).2.2))
     · intro f hf
-      obtain ⟨e', he', a, ha, hea⟩ := exists_mul_of_mem_sup_of_commute hEA hf.1
+      obtain ⟨e', he', a, ha, hea⟩ := mem_sup_of_comm hEA hf.1
       obtain ⟨v, hv, rfl⟩ := he'
       have hea' : π v * a = (f : H ⧸ kerIn M ⊤) := hea
       refine ⟨⟨v, hVI hv⟩, hv, ?_⟩
@@ -522,7 +531,7 @@ theorem pair_lift_of_oddCoverExact
         rw [map_mul, map_mul, map_inv, hAc (π b) (hπI b hb) (π j) hj.2, mul_inv_cancel_right]
       have h2 : π j ∈ M.map π ⊓ (F ⊔ A) := by
         rw [hBL]
-        exact mem_sup_right hj.2
+        exact Subgroup.mem_sup_right hj.2
       rw [h1]
       exact h2.1
     · intro y hy
@@ -536,7 +545,7 @@ theorem pair_lift_of_oddCoverExact
         intro f' hf'
         obtain ⟨b, hb, rfl⟩ : f' ∈ I.map π := by
           rw [hIπ]
-          exact mem_sup_left hf'
+          exact Subgroup.mem_sup_left hf'
         have h1 := hy b hb
         have h2 : π (b * y * b⁻¹) ∈ PF ⊔ A := by
           rw [← hBL]
@@ -552,7 +561,7 @@ theorem pair_lift_of_oddCoverExact
         rw [e] at h2
         have h3 : π b * ψ yI * (π b)⁻¹ ∈ (PF ⊔ A) ⊓ F := by
           refine ⟨?_, F.mul_mem (F.mul_mem hf' (ψ yI).2) (F.inv_mem hf')⟩
-          have := mul_mem h2 (mem_sup_right (A.inv_mem (θ yI).2.2) : _ ∈ PF ⊔ A)
+          have := mul_mem h2 (Subgroup.mem_sup_right (A.inv_mem (θ yI).2.2) : _ ∈ PF ⊔ A)
           rwa [mul_inv_cancel_right] at this
         rwa [sup_inf_eq_of_le hFA hFAb hPF] at h3
       rw [hPFcore, mem_bot] at hf
@@ -579,7 +588,7 @@ theorem pair_lift_of_oddCoverExact
     intro a
     obtain ⟨i, hi, hia⟩ : (a : H ⧸ kerIn M ⊤) ∈ I.map π := by
       rw [hIπ]
-      exact mem_sup_right a.2
+      exact Subgroup.mem_sup_right a.2
     exact ⟨⟨i, hi, by show π i ∈ A; rw [hia]; exact a.2⟩, Subtype.ext hia⟩
   have hκker : κ.ker = (I ⊓ Q).subgroupOf J := by
     ext j
@@ -591,7 +600,7 @@ theorem pair_lift_of_oddCoverExact
     · intro h
       exact Subtype.ext ((hπ1 _).2 (hQD h.2))
   have hQJ : Q ≤ normalizer (J : Set H) := by
-    refine le_normalizer_of_forall_conj_mem fun q hq j hj => ⟨?_, ?_⟩
+    refine le_normalizer_of_forall_conj fun q hq j hj => ⟨?_, ?_⟩
     · exact (mem_normalizer_iff.1 (hQnormI hq) j).1 (hJI hj)
     · show π (q * j * q⁻¹) ∈ A
       rw [map_mul, map_mul, map_inv, (hπ1 q).2 (hQD hq), one_mul, inv_one, mul_one]
@@ -617,12 +626,12 @@ theorem pair_lift_of_oddCoverExact
         rw [hJO]
         exact le_inSubgroup_pCore inf_le_right
           (fun y hy => inf_normalizer_le_normalizer_inf
-            ⟨hQIO' (mem_sup_right hy), le_normalizer hy⟩)
+            ⟨hQIO' (Subgroup.mem_sup_right hy), le_normalizer hy⟩)
           (hO'2.to_le inf_le_left) ⟨hiO, hi⟩
       exact mul_mem_sup hq hiJ
     · refine le_inSubgroup_pCore (sup_le le_sup_left (hJI.trans le_sup_right)) (sup_le ?_ ?_) hQJ2
-      · exact fun y hy => C1.mem_normalizer_sup (hQnorm y) (hQJ hy)
-      · exact fun y hy => C1.mem_normalizer_sup (hQnorm y) (hIJ hy)
+      · exact fun y hy => mem_normalizer_sup' (hQnorm y) (hQJ hy)
+      · exact fun y hy => mem_normalizer_sup' (hQnorm y) (hIJ hy)
   have hchar' : centralizer (Q : Set H) ≤ Q := hchar
   have hcharL : centralizer (CFSG.Open.pCore 2 ↥(Q ⊔ I) : Set ↥(Q ⊔ I)) ≤
       CFSG.Open.pCore 2 ↥(Q ⊔ I) := by
@@ -632,7 +641,7 @@ theorem pair_lift_of_oddCoverExact
     have hcQ : (c : H) ∈ centralizer (Q : Set H) := by
       rw [mem_centralizer_iff]
       intro q hq
-      have hqL : (⟨q, mem_sup_left hq⟩ : ↥(Q ⊔ I)) ∈ pCore 2 ↥(Q ⊔ I) := hQL hq
+      have hqL : (⟨q, Subgroup.mem_sup_left hq⟩ : ↥(Q ⊔ I)) ∈ pCore 2 ↥(Q ⊔ I) := hQL hq
       exact congrArg Subtype.val (mem_centralizer_iff.1 hc _ hqL)
     exact hQL (show c ∈ Q.subgroupOf (Q ⊔ I) from hchar' hcQ)
   have hcharI : IsCharacteristicP 2 I := by
@@ -661,8 +670,8 @@ theorem pair_lift_of_oddCoverExact
     have hPFSF : PF ≤ normalizer (SF : Set (H ⧸ kerIn M ⊤)) := by
       rw [← hPFO]
       exact le_normalizer.trans (normalizer_le_normalizer_map_characteristic PF (pCore 2 PF))
-    refine sup_le (fun y hy => C1.mem_normalizer_sup (hPFSF hy) (hcentN A y fun a ha =>
-      hFA y (hPF hy) a ha)) (fun a ha => C1.mem_normalizer_sup (hcentN SF a fun s hs =>
+    refine sup_le (fun y hy => mem_normalizer_sup' (hPFSF hy) (hcentN A y fun a ha =>
+      hFA y (hPF hy) a ha)) (fun a ha => mem_normalizer_sup' (hcentN SF a fun s hs =>
       (hFA s (hSF.le hs) a ha).symm) (le_normalizer ha))
   have hSFA2 : IsPGroup 2 ↥(SF ⊔ A) :=
     IsPGroup.to_sup_of_normal_left' hSF.isPGroup hA2 fun a ha =>
@@ -682,7 +691,7 @@ theorem pair_lift_of_oddCoverExact
   have hPeq : P = (T : Subgroup H) ⊓ I :=
     hTIsyl.eq_of_le hTIP (inf_le_left.trans inf_le_right) hP2
   have hPn : M ⊓ I ≤ normalizer (P : Set H) := by
-    refine le_normalizer_of_forall_conj_mem fun m hm y hy =>
+    refine le_normalizer_of_forall_conj fun m hm y hy =>
       ⟨⟨M.mul_mem (M.mul_mem hm.1 hy.1.1) (M.inv_mem hm.1),
         I.mul_mem (I.mul_mem hm.2 hy.1.2) (I.inv_mem hm.2)⟩, ?_⟩
     show π (m * y * m⁻¹) ∈ SF ⊔ A
@@ -715,16 +724,16 @@ theorem pair_lift_of_oddCoverExact
       rw [← sup_inf_eq_of_le hFA hFAb hPF]
       refine ⟨?_, (ψ i).2⟩
       rw [hψe i]
-      exact mul_mem h1 (mem_sup_right (A.inv_mem (θ i).2.2))
+      exact mul_mem h1 (Subgroup.mem_sup_right (A.inv_mem (θ i).2.2))
     · intro f hf
       have hfB : (f : H ⧸ kerIn M ⊤) ∈ M.map π := by
         have h1 : (f : H ⧸ kerIn M ⊤) ∈ M.map π ⊓ (F ⊔ A) := by
           rw [hBL]
-          exact mem_sup_left hf
+          exact Subgroup.mem_sup_left hf
         exact h1.1
       obtain ⟨i, hi, hif⟩ : (f : H ⧸ kerIn M ⊤) ∈ I.map π := by
         rw [hIπ]
-        exact mem_sup_left f.2
+        exact Subgroup.mem_sup_left f.2
       refine ⟨⟨i, hi⟩, ⟨hcomapM i (hif ▸ hfB), hi⟩, ?_⟩
       apply Subtype.ext
       exact hψeq ⟨i, hi⟩ f 1 f.2 A.one_mem (by rw [mul_one]; exact hif)
@@ -738,22 +747,22 @@ theorem pair_lift_of_oddCoverExact
       rw [← sup_inf_eq_of_le hFA hFAb hSF.le]
       refine ⟨?_, (ψ i).2⟩
       rw [hψe i]
-      exact mul_mem h1 (mem_sup_right (A.inv_mem (θ i).2.2))
+      exact mul_mem h1 (Subgroup.mem_sup_right (A.inv_mem (θ i).2.2))
     · intro f hf
       obtain ⟨i, hi, hif⟩ : (f : H ⧸ kerIn M ⊤) ∈ I.map π := by
         rw [hIπ]
-        exact mem_sup_left f.2
+        exact Subgroup.mem_sup_left f.2
       have hiM : i ∈ M := by
         refine hcomapM i ?_
         have h1 : (f : H ⧸ kerIn M ⊤) ∈ M.map π ⊓ (F ⊔ A) := by
           rw [hBL]
-          exact mem_sup_left (hSFPF hf)
+          exact Subgroup.mem_sup_left (hSFPF hf)
         rw [hif]
         exact h1.1
       have hiP : i ∈ P := ⟨⟨hiM, hi⟩, by
         show π i ∈ SF ⊔ A
         rw [hif]
-        exact mem_sup_left hf⟩
+        exact Subgroup.mem_sup_left hf⟩
       refine ⟨⟨i, hi⟩, hPeq ▸ hiP, ?_⟩
       apply Subtype.ext
       exact hψeq ⟨i, hi⟩ f 1 f.2 A.one_mem (by rw [mul_one]; exact hif)

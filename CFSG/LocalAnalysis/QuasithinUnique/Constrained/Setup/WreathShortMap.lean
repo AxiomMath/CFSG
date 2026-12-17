@@ -18,7 +18,7 @@ include hf
 
 theorem blockQ_map_injective (L : Subgroup H) : blockQ (L.map f) = (blockQ L).map f := by
   let φ : ↥L ≃* ↥(L.map f) := L.equivMapOfInjective f hf
-  rw [blockQ_eq_map, blockQ_eq_map, ← CFSG.pCore_map_iso 2 φ, Subgroup.map_map, Subgroup.map_map]
+  rw [HardMathSupport.Curtis.Proving.blockQ_eq_map, HardMathSupport.Curtis.Proving.blockQ_eq_map, ← CFSG.pCore_map_iso 2 φ, Subgroup.map_map, Subgroup.map_map]
   congr 1
 
 theorem blockU_map_injective (L : Subgroup H) : blockU (L.map f) = (blockU L).map f := by

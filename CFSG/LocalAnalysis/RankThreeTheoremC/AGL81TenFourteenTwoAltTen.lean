@@ -177,7 +177,7 @@ theorem nonempty_mulEquiv_alt5_of_altTen {K : Type} [Group K] [Finite K]
     rw [MulEquiv.coe_toMonoidHom]
     exact e.surjective
   set S : Sylow 5 (alternatingGroup (Fin 10)) := T.mapSurjective hes with hS
-  obtain ⟨B, hB, -, -, hY⟩ := RankOneCent.kFactAltTenOvergroup_holds S
+  obtain ⟨B, hB, -, -, hY⟩ := RankOneCent.AltTen.holds S
   set Y := K₁.map e.toMonoidHom with hYdef
   have hNY : normalizer ((S : Subgroup (alternatingGroup (Fin 10))) : Set _) ≤ Y := by
     rw [show (S : Subgroup (alternatingGroup (Fin 10))) = (T : Subgroup K).map e.toMonoidHom
@@ -245,7 +245,7 @@ theorem nonempty_mulEquiv_alt5_of_altTen {K : Type} [Group K] [Finite K]
     apply Subtype.ext
     simpa [hρ] using hρ1
   have : Group.IsPerfect J :=
-    (CFSG.LocalAnalysis.EvenBN.Common.isPerfect_subgroup_iff_commutator_eq J).mpr hJp
+    (isPerfect_iff_commutator_eq J).mpr hJp
   have : Nontrivial J := (Subgroup.nontrivial_iff_ne_bot J).mpr hJ1
   exact nonempty_mulEquiv_alt5_of_two_perm
     (inferInstance : Group.IsPerfect J).commutator_eq_top ρ₁ ρ₂ hker hirr

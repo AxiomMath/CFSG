@@ -20,7 +20,7 @@ variable {X : Type} [Group X] [Finite X]
 theorem false_of_isClassicalMember3 {t : X} (hEC : OddEC t) {L : Subgroup X}
     (hL : IsClassicalMember3 L t) : False := by
   obtain ⟨N, hNC, hNodd, hNnorm, hNall⟩ := hEC
-  have hLC : L ≤ Subgroup.centralizer ({t} : Set X) := isSubnormal_le hL.subnormal
+  have hLC : L ≤ Subgroup.centralizer ({t} : Set X) := IsSubnormal.le hL.subnormal
   set S : Subgroup X := N ⊓ L with hS
   have hSL : S ≤ L := inf_le_right
   have hSodd : Odd (Nat.card S) :=

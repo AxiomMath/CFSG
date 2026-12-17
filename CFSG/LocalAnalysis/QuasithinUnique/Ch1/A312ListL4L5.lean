@@ -104,7 +104,7 @@ theorem a312For_sl_two (hK : Nat.card K = 2) {n : ℕ} (hn4 : 4 ≤ n) (hn5 : n 
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   obtain ⟨P, hP⟩ := exists_sylow_unitriangular (K := K) 2 (n := n) (by omega)
   have hT₀ : CFSG.QuasithinUnique.IsSylowTwoOf (unitriangular n K) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    hP ▸ Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   refine A312For.of_sylow (unitriangular n K) hT₀ fun B hB hBtop => ?_
   have hB' : B ∈ cComp (B ⊔ unitriangular n K) := hB
   have hMne : B ⊔ unitriangular n K ≠ ⊤ := by

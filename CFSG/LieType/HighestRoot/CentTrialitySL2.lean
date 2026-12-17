@@ -3,6 +3,10 @@ module
 public import CFSG.LocalAnalysis.ComponentClassification.RankTwoOddLieModelDefs
 public import CFSG.ClassicalInvolution.ModelFacts.Models
 public import CFSG.LieType.HighestRoot.CentTrialityThree
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.LieType.Steinberg.TwistedD4.Defs
 
 public section
 
@@ -14,20 +18,6 @@ open CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.Steinberg.Adjo
 open scoped commutatorElement
 
 section Toral
-
-theorem exists_pow_mul_eq {G : Type*} [Group G] {S : Subgroup G} {t s : G}
-    (ht : t ∈ Subgroup.normalizer (S : Set G)) (hs : s ∈ S) (n : ℕ) :
-    ∃ s' ∈ S, (t * s) ^ n = t ^ n * s' := by
-  induction n with
-  | zero => exact ⟨1, one_mem _, by rw [pow_zero, pow_zero, mul_one]⟩
-  | succ n ih =>
-    obtain ⟨s', hs', h⟩ := ih
-    have hts : t⁻¹ * s' * t ∈ S := by
-      have h' := (Subgroup.mem_normalizer_iff.1 (inv_mem ht) s').1 hs'
-      rwa [inv_inv] at h'
-    refine ⟨t⁻¹ * s' * t * s, mul_mem hts hs, ?_⟩
-    rw [pow_succ, h, pow_succ]
-    group
 
 theorem coprime_pow_sub_one {p m : ℕ} (hp : p.Prime) (hm : m ≠ 0) : Nat.Coprime p (p ^ m - 1) := by
   refine (Nat.Prime.coprime_iff_not_dvd hp).2 fun h => hp.one_lt.ne' ?_
@@ -49,7 +39,7 @@ theorem mem_rootSpan_of_mem_toralRootGroup_of_pow
       Set (ModGL τ K)) := hx
   rw [Subgroup.coe_mul_of_left_le_normalizer_right _ _ hT] at hx'
   obtain ⟨t, ht, s, hs, rfl⟩ := hx'
-  obtain ⟨s', hs', h⟩ := exists_pow_mul_eq (hT ht) hs p
+  obtain ⟨s', hs', h⟩ := pow_mul_mem_of_mem_normalizer (hT ht) hs p
   rw [h] at hxp
   have htp : t ^ p ∈ rootSpan τ K (rootCharKernel a) := by
     rw [eq_inv_of_mul_eq_one_left hxp]
@@ -127,25 +117,6 @@ theorem closure_pow_eq_one_eq_top_of_mulEquiv (p : ℕ) [CharP F p] {J : Type*} 
   · rintro ⟨y, hy, rfl⟩
     rw [← map_pow, hy, map_one]
 
-theorem card_SL2 [Finite F] :
-    Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) = Nat.card F * (Nat.card F ^ 2 - 1) := by
-  classical
-  have := Fintype.ofFinite F
-  have hq : 1 < Fintype.card F := Fintype.one_lt_card
-  rw [Matrix.card_SL_field, Fin.prod_univ_two, Fin.val_zero, Fin.val_one, pow_zero, pow_one,
-    Nat.card_eq_fintype_card, show Fintype.card F ^ 2 - Fintype.card F =
-      Fintype.card F * (Fintype.card F - 1) by rw [Nat.mul_sub_one, sq], ← mul_assoc,
-    Nat.mul_div_cancel _ (by omega), mul_comm]
-
-theorem ringChar_eq_of_card_eq_pow [Finite F] {p m : ℕ} (hp : p.Prime)
-    (hF : Nat.card F = p ^ m) : ringChar F = p := by
-  have : Fintype F := Fintype.ofFinite F
-  have hc := CharP.prime_ringChar F
-  have h0 : ((p ^ m : ℕ) : F) = 0 := by
-    have h := FiniteField.cast_card_eq_zero F
-    rwa [← Nat.card_eq_fintype_card, hF] at h
-  exact (Nat.prime_dvd_prime_iff_eq hc hp).1 (hc.dvd_of_dvd_pow (ringChar.dvd h0))
-
 end SL2
 
 theorem card_fixedField_le {K : Type} [Field K] [Finite K] {σ : K →+* K} {q : ℕ} (hq : 1 < q)
@@ -199,8 +170,8 @@ theorem eq_rankOne_long_of_card
       Subgroup.normalizer (L : Set (twistedGroup σ)))
     (eL : L ≃* Matrix.SpecialLinearGroup (Fin 2) F) :
     L = rankOne (twistedRootGroup σ) (ng 0) := by
-  have hKp : ringChar K = p := ringChar_eq_of_card_eq_pow hp (by rw [hKc, ← pow_mul])
-  have hFp : ringChar F = p := ringChar_eq_of_card_eq_pow hp hF
+  have hKp : ringChar K = p := ringChar_eq_of_card hp (by rw [hKc, ← pow_mul])
+  have hFp : ringChar F = p := ringChar_eq_of_card hp hF
   have : CharP K p := hKp ▸ ringChar.charP K
   have : CharP F p := hFp ▸ ringChar.charP F
   have hK : ringChar K ≠ 2 := by rw [hKp]; exact hp2
@@ -263,7 +234,7 @@ theorem eq_rankOne_long_of_card
     obtain ⟨-, ⟨eβ⟩, -⟩ := odd_arbitrary_root_pair_SL2_p_components d4 K hK hβr
     have hq : CFSG.IsQuasisimple (pairGroup d4 K β) :=
       CFSG.LocalCores.isQuasisimple_of_mulEquiv eβ
-        (isQuasisimple_SL2_of_four_le (by
+        (LocalAnalysis.UniquenessCase.PartOne.Theorem82E3.weightThree_isQuasisimple_sl2 (by
           rw [hKc]
           calc 4 ≤ 3 ^ 3 := by norm_num
             _ ≤ (p ^ e) ^ 3 := Nat.pow_le_pow_left hq3 3))
@@ -311,7 +282,7 @@ theorem eq_rankOne_long_of_card
           ∀ d : K, ((xPar (rootOperatorFamily d4) (s • γ) d : adjointGroup d4 K) :
             ModGL d4 K) ∈ rootSpan d4 K (rootCharKernel a) := fun hγ hγr d =>
         (le_iSup₂_of_le _ hγ le_rfl : rootSubgroup d4 K _ ≤ rootSpan d4 K (rootCharKernel a))
-          (coe_xPar_mem_rootSubgroup hγr d)
+          (RankThree.PartOne.D4RC.rg_coe_xPar_mem hγr d)
       have hρr : IsRoot d4 (s • rho β) := hρs ▸ isRoot_rho hsr
       have hρρr : IsRoot d4 (s • rho (rho β)) := hρρs ▸ isRoot_rho (isRoot_rho hsr)
       have huS : ι u ∈ rootSpan d4 K (rootCharKernel a) := by
@@ -359,7 +330,7 @@ theorem eq_rankOne_long_of_card
         have h5 := Nat.dvd_gcd h1 h3
         rwa [(Nat.coprime_two_left.2 hpodd).gcd_eq_one] at h5
       exact orderOf_eq_one_iff.1 (Nat.dvd_one.1 h4)
-    · rw [card_rootSubgroup, hKc, Nat.card_congr eL'.toEquiv, card_SL2, hF]
+    · rw [card_rootSubgroup, hKc, Nat.card_congr eL'.toEquiv, card_specialLinearGroup_two, hF]
       have hq0 : 0 < p ^ e := by omega
       rw [Nat.mul_sub_one, ← pow_succ']
       exact Nat.sub_lt (Nat.pow_pos hq0) hq0
@@ -411,10 +382,10 @@ theorem eq_rankOne_long_of_card
   have hcard : Nat.card (rankOne (twistedRootGroup σ) (ng 0)) ≤ Nat.card L := by
     calc Nat.card (rankOne (twistedRootGroup σ) (ng 0)) ≤
         Nat.card (Matrix.SpecialLinearGroup (Fin 2) (fixedField σ)) := card_rankOne_long_le hσ
-      _ = Nat.card (fixedField σ) * (Nat.card (fixedField σ) ^ 2 - 1) := card_SL2
+      _ = Nat.card (fixedField σ) * (Nat.card (fixedField σ) ^ 2 - 1) := card_specialLinearGroup_two
       _ ≤ p ^ e * ((p ^ e) ^ 2 - 1) :=
           Nat.mul_le_mul hm (Nat.sub_le_sub_right (Nat.pow_le_pow_left hm 2) 1)
-      _ = Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) := by rw [card_SL2, hF]
+      _ = Nat.card (Matrix.SpecialLinearGroup (Fin 2) F) := by rw [card_specialLinearGroup_two, hF]
       _ = Nat.card L := (Nat.card_congr eL.toEquiv).symm
   have : Finite (twistedGroup σ) := by
     have : Finite (adjointGroup d4 K) := inferInstance

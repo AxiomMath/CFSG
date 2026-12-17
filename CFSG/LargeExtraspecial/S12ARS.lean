@@ -4,6 +4,9 @@ public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LargeExtraspecial.S12Good
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
 public import CFSG.Timmesfeld.ARS.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
 
 public section
 
@@ -23,16 +26,6 @@ structure S12TranspositionData {Y : Type*} [Group Y] (X : Subgroup Y) (E : Set Y
   ne_one : ∀ τ ∈ E, τ ≠ 1
   ord : ∀ d ∈ E, ∀ e ∈ E, orderOf (d * e) ≤ 4
   sq : ∀ d ∈ E, ∀ e ∈ E, orderOf (d * e) = 4 → (d * e) ^ 2 ∈ E
-
-theorem s12_mem_zpowers_invol {Y : Type*} [Group Y] {x y : Y} (hx : x * x = 1)
-    (hy : y ∈ zpowers x) : y = 1 ∨ y = x := by
-  obtain ⟨k, rfl⟩ := mem_zpowers_iff.mp hy
-  have hx2 : x ^ (2 : ℤ) = 1 := by rw [zpow_two, hx]
-  obtain ⟨m, rfl | rfl⟩ := Int.even_or_odd' k
-  · left
-    rw [zpow_mul, hx2, one_zpow]
-  · right
-    rw [zpow_add, zpow_mul, hx2, one_zpow, one_mul, zpow_one]
 
 theorem s12_center_eq_bot {Y : Type*} [Group Y] {X : Subgroup Y}
     (h : ∀ y ∈ X, (∀ x ∈ X, x * y = y * x) → y = 1) : center X = ⊥ := by
@@ -73,11 +66,6 @@ theorem s12_normal_pGroup_eq_bot {Y : Type*} [Group Y] {X : Subgroup Y} {p : ℕ
   rw [hmap, mem_bot] at h1
   rw [mem_bot]
   exact Subtype.ext h1
-
-theorem s12_closure_preimage_eq_top {Y : Type*} [Group Y] {X : Subgroup Y} {E : Set Y}
-    (h : X = closure E) : closure (Subtype.val ⁻¹' E : Set X) = ⊤ := by
-  subst h
-  exact closure_closure_coe_preimage
 
 theorem s12_orderOf_mul_coe {Y : Type*} [Group Y] {X : Subgroup Y} {d e : X} :
     orderOf (d * e) = orderOf ((d : Y) * e) := by
@@ -144,11 +132,11 @@ theorem opposite_of_three {d e : X} (hd : (d : Y) ∈ E) (he : (e : Y) ∈ E)
         _ = d⁻¹ * e⁻¹ * d⁻¹ := by rw [← pow_three', hp3]; group
     rw [hei, hdi, h1, hdi, hei]
   refine ⟨hne, fun a ha ha1 => ?_, fun b hb hb1 => ?_⟩
-  · rcases s12_mem_zpowers_invol hdd ha with rfl | rfl
+  · rcases mem_zpowers_involution hdd ha with rfl | rfl
     · exact absurd rfl ha1
     refine ⟨e, mem_zpowers e, fun h => hD.ne_one _ he (congrArg Subtype.val h), ?_⟩
     rw [conjSub_zpowers', conjSub_zpowers', key]
-  · rcases s12_mem_zpowers_invol hee hb with rfl | rfl
+  · rcases mem_zpowers_involution hee hb with rfl | rfl
     · exact absurd rfl hb1
     refine ⟨d, mem_zpowers d, fun h => hD.ne_one _ hd (congrArg Subtype.val h), ?_⟩
     rw [conjSub_zpowers', conjSub_zpowers', key]
@@ -164,10 +152,10 @@ theorem commutator_zpowers_of_invol {d e : X} (hdd : d * d = 1) (hee : e * e = 1
   apply le_antisymm
   · rw [commutator_le]
     intro a ha b hb
-    rcases s12_mem_zpowers_invol hdd ha with rfl | rfl
+    rcases mem_zpowers_involution hdd ha with rfl | rfl
     · rw [commutatorElement_one_left]
       exact one_mem _
-    rcases s12_mem_zpowers_invol hee hb with rfl | rfl
+    rcases mem_zpowers_involution hee hb with rfl | rfl
     · rw [commutatorElement_one_right]
       exact one_mem _
     rw [hc]
@@ -225,7 +213,7 @@ theorem isRootClass : ARS.IsRootClass hD.rootSet where
   mul_self := by
     intro A hA a ha
     obtain ⟨e, he, rfl⟩ := hD.mem_rootSet.mp hA
-    rcases s12_mem_zpowers_invol (hD.invol' he) ha with rfl | rfl
+    rcases mem_zpowers_involution (hD.invol' he) ha with rfl | rfl
     · exact mul_one 1
     · exact hD.invol' he
   rel := by

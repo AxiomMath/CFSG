@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LocalAnalysis.StandardType.GGKacTable
+import CFSG.Mathlib.Data.List.Basic
 
 public section
 
@@ -58,26 +59,6 @@ private theorem k0patPerm_exists_getD {a : List ℕ} {N : ℕ} (h : k0patPerm a 
   obtain ⟨i, hi, hij⟩ := List.mem_iff_getElem.mp hj'
   exact ⟨i, hi, (List.getElem_eq_getD (h := hi) 0).symm.trans hij⟩
 
-private theorem k0patAct_getD_set_ne {l : List ℕ} {i j : ℕ} (h : i ≠ j) (a d : ℕ) :
-    (l.set i a).getD j d = l.getD j d := by
-  simp only [List.getD_eq_getElem?_getD]
-  rw [List.getElem?_set_ne h]
-
-private theorem k0patAct_getD_set_self {l : List ℕ} {i : ℕ} (h : i < l.length) (a d : ℕ) :
-    (l.set i a).getD i d = a := by
-  simp only [List.getD_eq_getElem?_getD]
-  rw [List.getElem?_set_self h]
-  rfl
-
-theorem k0patAct_getD_map (f : ℕ → ℕ) (hf : f 0 = 0) (s : List ℕ) (i : ℕ) :
-    (s.map f).getD i 0 = f (s.getD i 0) := by
-  induction s generalizing i with
-  | nil => simp [hf]
-  | cons x xs ih =>
-      cases i with
-      | zero => rfl
-      | succ i => simpa using ih i
-
 private theorem k0patAct_length (a s : List ℕ) : (k0pAct a s).length = s.length := by
   have h : ∀ (l : List ℕ) (i : ℕ) (acc : List ℕ),
       (k0pAct.go s i l acc).length = acc.length := by
@@ -101,7 +82,7 @@ private lemma k0patAct_go_getD_not_mem (s : List ℕ) :
       intro i acc j hj
       rw [k0pAct.go.eq_2]
       rw [ih (i + 1) (acc.set x (s.getD i 0)) j (by simp at hj ⊢; tauto)]
-      exact k0patAct_getD_set_ne (by simp at hj; tauto) _ _
+      exact k0lst_getD_set_ne (by simp at hj; tauto) _ _
 
 private lemma k0patAct_go_getD_mem (s : List ℕ) :
     ∀ (l : List ℕ) (i : ℕ) (acc : List ℕ), l.Nodup → (∀ x ∈ l, x < acc.length) →
@@ -122,7 +103,7 @@ private lemma k0patAct_go_getD_mem (s : List ℕ) :
       cases k with
       | zero =>
           rw [List.getD_cons_zero, k0patAct_go_getD_not_mem s xs (i + 1) _ x hxnx,
-            k0patAct_getD_set_self hxacc, Nat.add_zero]
+            k0lst_getD_set_self hxacc, Nat.add_zero]
       | succ k =>
           rw [List.getD_cons_succ,
             ih (i + 1) (acc.set x (s.getD i 0)) hnd' hlt' k (by simpa using hk)]
@@ -165,7 +146,7 @@ theorem k0patAct_map (a s : List ℕ) (f : ℕ → ℕ) (hf : f 0 = 0) :
         rw [k0pAct.go.eq_1, k0pAct.go.eq_1]
     | cons x xs ih =>
         intro i acc
-        rw [k0pAct.go.eq_2, k0pAct.go.eq_2, k0patAct_getD_map f hf, ← List.map_set, ih]
+        rw [k0pAct.go.eq_2, k0pAct.go.eq_2, getD_map_zero f hf, ← List.map_set, ih]
   rw [k0pAct, k0pAct, List.length_map]
   have hrep : List.map f (List.replicate s.length 0) = List.replicate s.length 0 := by
     rw [List.map_replicate, hf]

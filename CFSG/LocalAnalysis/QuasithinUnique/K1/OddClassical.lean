@@ -6,6 +6,10 @@ public import CFSG.LocalAnalysis.QuasithinUnique.K1.OddClassicalPSL2
 public import CFSG.LocalAnalysis.QuasithinUnique.K1.OddClassicalDegreeThree
 public import CFSG.LocalAnalysis.QuasithinUnique.CatalogBridgeLinear
 public import CFSG.LieType.Simplicity.Classical
+import CFSG.Mathlib.Algebra.Field.ZMod
+import CFSG.Mathlib.GroupTheory.Nilpotent.LowerCentralSeries
+import CFSG.Mathlib.FieldTheory.Finite.GaloisField
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_14
 
 public section
 
@@ -67,50 +71,7 @@ theorem false_of_torus (hSC : StrongClosureComponent H S U L)
 
 end Closing
 
-theorem not_comm_of_simple_of_four_dvd {X : Type} [Group X] [Finite X] [IsSimpleGroup X]
-    (h4 : 4 ∣ Nat.card X) : ∃ x y : X, x * y ≠ y * x := by
-  by_contra hcon
-  push Not at hcon
-  let _ : CommGroup X := { (inferInstance : Group X) with mul_comm := hcon }
-  have hprime := IsSimpleGroup.prime_card (α := X)
-  rcases hprime.eq_one_or_self_of_dvd 4 h4 with h | h
-  · omega
-  · rw [← h] at hprime
-    exact absurd hprime (by norm_num)
-
-theorem two_ne_zero_of_card {K : Type} [Field K] [Finite K] {p f : ℕ} (hp : p.Prime)
-    (hp2 : p ≠ 2) (hcard : Nat.card K = p ^ f) : (2 : K) ≠ 0 := by
-  have : Fintype K := Fintype.ofFinite K
-  have : Fact p.Prime := ⟨hp⟩
-  have hchar : CharP K p := by
-    refine charP_of_card_eq_prime_pow (f := f) ?_
-    rw [← Nat.card_eq_fintype_card]; exact hcard
-  intro h
-  have h' : ((2 : ℕ) : K) = 0 := by exact_mod_cast h
-  rw [CharP.cast_eq_zero_iff K p] at h'
-  exact hp2 ((Nat.prime_dvd_prime_iff_eq hp Nat.prime_two).mp h')
-
 section Bender
-
-theorem card_psl_two_galoisField_two : Nat.card PSL(2, GaloisField 2 2) = 60 := by
-  have hK : Nat.card (GaloisField 2 2) = 4 := by
-    rw [GaloisField.card 2 2 (by norm_num)]
-    norm_num
-  have : CharP (GaloisField 2 2) 2 := inferInstance
-  have hcenter := CFSG.BenderSuzuki.External.huppert614_card_center_of_neg_one_eq_one
-    (K := GaloisField 2 2) (_root_.CharTwo.neg_eq 1)
-  have hcard := CFSG.BenderSuzuki.External.huppert614_card_psl_mul_center
-    (K := GaloisField 2 2)
-  rw [hK, hcenter] at hcard
-  norm_num at hcard
-  exact hcard
-
-theorem isSimpleGroup_psl_two_galoisField_two : IsSimpleGroup PSL(2, GaloisField 2 2) := by
-  have hK : Nat.card (GaloisField 2 2) = 4 := by
-    rw [GaloisField.card 2 2 (by norm_num)]
-    norm_num
-  exact CFSG.BenderSuzuki.External.huppert_II_6_13 2 le_rfl
-    (Or.inr (by rw [hK]; norm_num)) (Or.inr (by rw [hK]; norm_num))
 
 end Bender
 
@@ -156,7 +117,7 @@ theorem centralizes_of_psl2_square (hSC : StrongClosureComponent H S U L) {p : �
   have hev : 2 ∣ Nat.card (L ⧸ Subgroup.center L) := (by norm_num : (2 : ℕ) ∣ 4).trans hev4
   have hnonab : ∃ x y : L ⧸ Subgroup.center L, x * y ≠ y * x :=
     have := hsimple
-    not_comm_of_simple_of_four_dvd hev4
+    exists_noncomm_of_four_dvd hev4
   have hp8 : p % 8 = 1 ∨ p % 8 = 3 ∨ p % 8 = 5 ∨ p % 8 = 7 := by
     have h3 : p % 2 = 1 := Nat.odd_iff.mp hpodd
     omega
@@ -188,7 +149,7 @@ theorem psl2_survivor (hSC : StrongClosureComponent H S U L) {p : ℕ} (hp2 : p 
   have hev : 2 ∣ Nat.card (L ⧸ Subgroup.center L) := (by norm_num : (2 : ℕ) ∣ 4).trans hev4
   have hnonab : ∃ x y : L ⧸ Subgroup.center L, x * y ≠ y * x :=
     have := hsimple
-    not_comm_of_simple_of_four_dvd hev4
+    exists_noncomm_of_four_dvd hev4
   have hodd2 : Fintype.card K % 2 = 1 := FiniteField.odd_card_of_char_ne_two hF
   let e'top : (⊤ : Subgroup (L ⧸ Subgroup.center L)) ≃* PSL(2, K) := Subgroup.topEquiv.trans e'
   by_cases h8 : Fintype.card K % 8 = 1 ∨ Fintype.card K % 8 = 7
@@ -210,7 +171,7 @@ theorem psl2_survivor (hSC : StrongClosureComponent H S U L) {p : ℕ} (hp2 : p 
         (G := L ⧸ Subgroup.center L) hcard60
       have := isSimpleGroup_psl_two_galoisField_two
       obtain ⟨e2⟩ := nonempty_mulEquiv_alternatingGroup_five_of_card_sixty
-        (G := PSL(2, GaloisField 2 2)) card_psl_two_galoisField_two
+        (G := PSL(2, GaloisField 2 2)) Alt.card_psl_two_four
       let e12 : L ⧸ Subgroup.center L ≃* PSL(2, GaloisField 2 2) := e1.trans e2.symm
       refine ⟨hp5, hsimple, hnonab, ?_, Or.inl ⟨2, le_rfl, ⟨e12⟩⟩⟩
       refine ⟨⟨Nat.prime_two, by norm_num, le_rfl, by norm_num, by norm_num⟩, GaloisField 2 2,
@@ -233,7 +194,7 @@ theorem centralizes_of_psl3 (hSC : StrongClosureComponent H S U L) {p : ℕ} (hp
   have hsimple : IsSimpleGroup (L ⧸ Subgroup.center L) :=
     (CFSG.LieType.Simplicity.fam_PSL_simplicity (L ⧸ Subgroup.center L) 3 p 1 hmodel).2
   obtain ⟨⟨hp, -⟩, K, _, _, hcard, ⟨e⟩⟩ := hmodel
-  obtain ⟨hN, hnonab', hev'⟩ := statedSL3_data (two_ne_zero_of_card hp hp2 hcard)
+  obtain ⟨hN, hnonab', hev'⟩ := statedSL3_data (two_ne_zero_of_card_eq hp hp2 hcard)
   have hev : 2 ∣ Nat.card (L ⧸ Subgroup.center L) := by
     rw [Nat.card_congr e.toEquiv]; exact hev'
   have hnonab : ∃ x y : L ⧸ Subgroup.center L, x * y ≠ y * x := by

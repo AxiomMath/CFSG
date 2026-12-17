@@ -32,7 +32,7 @@ theorem gram_inv (e : Basis (Fin 4) (ZMod 2) C.At) (s : S.O) :
     gram C e s⁻¹ = (gram C e s)ᵀ := by
   ext i j
   simp only [gram, Matrix.transpose_apply, Config.formOf_apply]
-  rw [← Config.polar_apply_apply s ((e i : C.At) : S.Qt), Config.apply_inv_apply, polar_comm]
+  rw [← Config.polar_apply_apply s ((e i : C.At) : S.Qt), S4.apply_inv_apply_O, polar_comm]
 
 theorem eq_of_gram_eq' (e : Basis (Fin 4) (ZMod 2) C.At) {s s' : S.O} (hs : s ∈ S.Mbar)
     (hsX : s ∉ C.Xbar) (hs' : s' ∈ S.Mbar) (hs'X : s' ∉ C.Xbar)

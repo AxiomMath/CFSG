@@ -16,7 +16,7 @@ theorem uc22um_le_M_of_lt (D : Data G) (h20_4 : S20_4 D) (h1930 : H1930 D) {L Y 
   by_contra hYM
   have hLcal : L ∈ calL D.T D.M := hL.prop
   have hY : Y ∈ hSet D.T D.M := ⟨hTY, hYM, uc22p20s_centralizer_le hLcal hTY hYL.le⟩
-  obtain ⟨L', hL'⟩ := uc22p20s_calLOf_nonempty D h20_4 h1930 hY
+  obtain ⟨L', hL'⟩ := uc22main1_calLOf_nonempty D h20_4 h1930 hY
   have hL'cal : L' ∈ calL D.T D.M := hL'.1
   have hL'Y : L' ≤ Y := hL'.2.le
   have hL'L : L' ≤ L :=

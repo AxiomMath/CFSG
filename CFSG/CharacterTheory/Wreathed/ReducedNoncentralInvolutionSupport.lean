@@ -58,36 +58,4 @@ theorem fix_of_isCyclic {G : Type*} [Group G] [IsCyclic G] (ψ : G →* G) {e : 
     exact two_pow_dvd_sub_one he hord
   rw [hn, ← mul_inv_eq_one, ← zpow_sub_one, h3]
 
-theorem odd_card_of_forall_odd_orderOf {G : Type*} [Group G] [Finite G]
-    (h : ∀ g : G, Odd (orderOf g)) : Odd (Nat.card G) := by
-  by_contra hc
-  have h2 : 2 ∣ Nat.card G := even_iff_two_dvd.mp (Nat.not_odd_iff_even.mp hc)
-  have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
-  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' 2 h2
-  have hx' := h x
-  rw [hx] at hx'
-  exact (Nat.not_odd_iff_even.mpr even_two) hx'
-
-theorem eq_one_of_pow_two_pow {G : Type*} [Monoid G] {g : G} {s : ℕ} (hg : g ^ 2 ^ s = 1)
-    (hodd : Odd (orderOf g)) : g = 1 := by
-  have hcop : (orderOf g).Coprime (2 ^ s) :=
-    Nat.Coprime.pow_right s (Nat.coprime_two_right.mpr hodd)
-  exact orderOf_eq_one_iff.mp (hcop.eq_one_of_dvd (orderOf_dvd_of_pow_eq_one hg))
-
-theorem oddCore_map_le {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') :
-    (CFSG.oddCore G).map e.toMonoidHom ≤ CFSG.oddCore G' := by
-  rw [Subgroup.map_le_iff_le_comap]
-  refine sSup_le fun N hN => ?_
-  rw [← Subgroup.map_le_iff_le_comap]
-  apply le_sSup
-  refine ⟨hN.1.map e.toMonoidHom e.surjective, ?_⟩
-  rw [Subgroup.card_map_of_injective e.injective]
-  exact hN.2
-
-theorem oddCore_map_mulEquiv {G G' : Type*} [Group G] [Group G'] (e : G ≃* G') :
-    (CFSG.oddCore G).map e.toMonoidHom = CFSG.oddCore G' := by
-  refine le_antisymm (oddCore_map_le e) fun x hx => ?_
-  rw [Subgroup.mem_map_equiv]
-  exact oddCore_map_le e.symm (Subgroup.mem_map_of_mem e.symm.toMonoidHom hx)
-
 end CFSG.Wreathed.ReducedInvolution

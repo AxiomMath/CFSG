@@ -6,6 +6,7 @@ public import Mathlib.FieldTheory.Finite.Basic
 public import Mathlib.GroupTheory.PGroup
 public import Mathlib.GroupTheory.NoncommCoprod
 public import Mathlib.Data.Rat.Floor
+import CFSG.Mathlib.GroupTheory.GroupAction.Basic
 
 public section
 
@@ -189,25 +190,6 @@ theorem exists_mul_zpow_of_sup {P Q : Subgroup G} {f : G} (hQn : ∀ u ∈ P, �
     convert h' using 1
     rw [zpow_neg, inv_inv]; group
 
-theorem exists_zpow_mul_of_sup {a b g : G} (hab : a * b = b * a)
-    (hg : g ∈ Subgroup.zpowers a ⊔ Subgroup.zpowers b) : ∃ i j : ℤ, g = a ^ i * b ^ j := by
-  rw [Subgroup.sup_eq_closure] at hg
-  induction hg using Subgroup.closure_induction with
-  | mem g hg =>
-    rcases hg with hg | hg
-    · obtain ⟨i, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-      exact ⟨i, 0, by simp⟩
-    · obtain ⟨j, rfl⟩ := Subgroup.mem_zpowers_iff.1 hg
-      exact ⟨0, j, by simp⟩
-  | one => exact ⟨0, 0, by simp⟩
-  | mul g₁ g₂ _ _ h₁ h₂ =>
-    obtain ⟨i₁, j₁, rfl⟩ := h₁
-    obtain ⟨i₂, j₂, rfl⟩ := h₂
-    exact ⟨i₁ + i₂, j₁ + j₂, comb_mul hab _ _ _ _⟩
-  | inv g _ h =>
-    obtain ⟨i, j, rfl⟩ := h
-    exact ⟨-i, -j, comb_inv hab i j⟩
-
 theorem card_sup_zpowers {a b : G} [Finite G] (hab : a * b = b * a)
     (hdisj : Subgroup.zpowers a ⊓ Subgroup.zpowers b = ⊥) :
     Nat.card ↥(Subgroup.zpowers a ⊔ Subgroup.zpowers b) =
@@ -276,7 +258,7 @@ theorem mem_sup_centralizers {x y m g : G} (hyx : y * x = x * y)
     (hg : g ∈ Subgroup.zpowers y ⊔ Subgroup.zpowers x) (hgm : g * m = m * g) :
     g ∈ (Subgroup.zpowers y ⊓ Subgroup.centralizer {m}) ⊔
       (Subgroup.zpowers x ⊓ Subgroup.centralizer {m}) := by
-  obtain ⟨i, j, rfl⟩ := exists_zpow_mul_of_sup hyx hg
+  obtain ⟨i, j, rfl⟩ := lift_exists_zpow_mul hyx hg
   have hyi : y ^ i ∈ Subgroup.zpowers y := Subgroup.zpow_mem _ (Subgroup.mem_zpowers y) i
   have hxj : x ^ j ∈ Subgroup.zpowers x := Subgroup.zpow_mem _ (Subgroup.mem_zpowers x) j
   have hy1 := hmy (y ^ i) hyi
@@ -371,7 +353,7 @@ theorem eq_of_abelian_card_le [Finite G] {p e : ℕ} (hp : p.Prime) (hp2 : p ≠
   have hQx : ∀ q ∈ Q, q * x = x * q := by
     intro q hq
     have hq' : q ∈ Subgroup.zpowers y ⊔ Subgroup.zpowers x := by rwa [hQ] at hq
-    obtain ⟨i, j, rfl⟩ := exists_zpow_mul_of_sup hyx hq'
+    obtain ⟨i, j, rfl⟩ := lift_exists_zpow_mul hyx hq'
     exact (Commute.mul_left (Commute.zpow_left (show Commute y x from hyx) i)
       ((Commute.refl x).zpow_left j)).eq
   have hmP : ((m₀ : ↥P) : G) ∈ P := (m₀ : ↥P).2
@@ -390,7 +372,7 @@ theorem eq_of_abelian_card_le [Finite G] {p e : ℕ} (hp : p.Prime) (hp2 : p ≠
     have hQy : ∀ q ∈ Q, q * y = y * q := by
       intro q hq
       have hq' : q ∈ Subgroup.zpowers y ⊔ Subgroup.zpowers x := by rwa [hQ] at hq
-      obtain ⟨i, j, rfl⟩ := exists_zpow_mul_of_sup hyx hq'
+      obtain ⟨i, j, rfl⟩ := lift_exists_zpow_mul hyx hq'
       exact (Commute.mul_left ((Commute.refl y).zpow_left i)
         (Commute.zpow_left (show Commute x y from hxy) j)).eq
     set mP : ↥P := (m₀ : ↥P) with hmPdef

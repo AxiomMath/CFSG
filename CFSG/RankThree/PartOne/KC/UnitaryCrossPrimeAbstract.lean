@@ -180,7 +180,7 @@ theorem inf_centralizer_derived_eq :
   · rintro _ ⟨Z, hZ, rfl⟩
     refine Subgroup.mem_inf.mpr ⟨⟨Z, S.ZM_le_M hZ, rfl⟩, ?_⟩
     refine Subgroup.mem_centralizer_iff.mpr fun j hj => ?_
-    obtain ⟨m, hm, rfl⟩ : j ∈ M.map ρ := (commutator_self_le (M.map ρ)) hj
+    obtain ⟨m, hm, rfl⟩ : j ∈ M.map ρ := (Subgroup.commutator_le_self (M.map ρ)) hj
     rw [← map_mul, ← map_mul, S.ZM_central Z hZ m hm]
 
 include S in
@@ -190,7 +190,7 @@ theorem center_image_eq :
   · rw [← S.inf_centralizer_derived_eq]
     rintro _ ⟨n, hn, rfl⟩
     refine Subgroup.mem_inf.mpr ⟨n.2, Subgroup.mem_centralizer_iff.mpr fun j hj => ?_⟩
-    have hjN : j ∈ M.map ρ := commutator_self_le _ hj
+    have hjN : j ∈ M.map ρ := Subgroup.commutator_le_self _ hj
     exact congrArg Subtype.val (Subgroup.mem_center_iff.mp hn ⟨j, hjN⟩)
   · rintro _ ⟨Z, hZ, rfl⟩
     refine ⟨⟨ρ Z, ⟨Z, S.ZM_le_M hZ, rfl⟩⟩, ?_, rfl⟩

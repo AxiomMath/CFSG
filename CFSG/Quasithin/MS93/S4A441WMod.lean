@@ -1,6 +1,8 @@
 module
 
 public import CFSG.Quasithin.Background.SL3SmallNat
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
+import CFSG.Shared.Mathlib.RepresentationTheory.Irreducible
 
 public section
 
@@ -12,10 +14,6 @@ open scoped MatrixGroups commutatorElement
 section Module
 
 variable {W : Type} [AddCommGroup W] [Module (ZMod 2) W] [Finite W]
-
-private theorem natCard_eq_two_pow : Nat.card W = 2 ^ Module.finrank (ZMod 2) W := by
-  have : Module.Finite (ZMod 2) W := Module.Finite.of_finite
-  rw [Module.natCard_eq_pow_finrank (K := ZMod 2), Nat.card_zmod]
 
 theorem two_mul_lt_finrank {F : Type} [Field F] [Fintype F] [CharP F 2] {f : ℕ}
     (hF : Fintype.card F = 2 ^ f) (hf : 1 ≤ f) (ρ : Representation (ZMod 2) SL(3, F) W)
@@ -33,7 +31,7 @@ theorem two_mul_lt_finrank {F : Type} [Field F] [Fintype F] [CharP F 2] {f : ℕ
     have h1 : Nat.card W = 2 ^ (3 * f) := by
       rw [Nat.card_congr E.toEquiv, Nat.card_fun, Nat.card_eq_fintype_card, hF, Nat.card_fin,
         ← pow_mul, mul_comm]
-    rw [natCard_eq_two_pow] at h1
+    rw [LocalAnalysis.UniquenessCase.UC22.K147L2Fac.natCard_eq_two_pow] at h1
     have := Nat.pow_right_injective le_rfl h1
     omega
   · omega
@@ -48,7 +46,7 @@ variable {K : Type} [Group K] {W : Type} [AddCommGroup W] [Module (ZMod 2) W]
 private theorem eq_self_of_isPGroup [Finite W] {N : Subgroup K} [hN : N.Normal] (hN2 : IsPGroup 2 N)
     (ρ : Representation (ZMod 2) K W) (hirr : ρ.IsIrreducible) {k : K} (hk : k ∈ N) (w : W) :
     ρ k w = w := by
-  obtain ⟨hnt, hU⟩ := (CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff ρ).mp hirr
+  obtain ⟨hnt, hU⟩ := (QuasithinUnique.Setup.SL2Modules.isIrreducible_iff ρ).mp hirr
   set I := Representation.invariants (ρ.comp N.subtype) with hI
   have hmem : ∀ v, v ∈ I ↔ ∀ k ∈ N, ρ k v = v := fun v => by
     rw [hI, Representation.mem_invariants]
@@ -68,9 +66,9 @@ private theorem eq_self_of_isPGroup [Finite W] {N : Subgroup K} [hN : N.Normal] 
   · exfalso
     let _ : MulAction N W := MulAction.compHom W (ρ.comp N.subtype)
     have hcard : 2 ∣ Nat.card W := by
-      rw [natCard_eq_two_pow]
+      rw [LocalAnalysis.UniquenessCase.UC22.K147L2Fac.natCard_eq_two_pow]
       refine dvd_pow_self 2 fun h0 => ?_
-      have h1 : Nat.card W = 1 := by rw [natCard_eq_two_pow, h0, pow_zero]
+      have h1 : Nat.card W = 1 := by rw [LocalAnalysis.UniquenessCase.UC22.K147L2Fac.natCard_eq_two_pow, h0, pow_zero]
       have := Finite.one_lt_card_iff_nontrivial.mpr hnt
       omega
     have h0 : (0 : W) ∈ MulAction.fixedPoints N W := fun k => map_zero (ρ k)
@@ -95,7 +93,7 @@ private theorem exists_desc {S : Type} [Group S] (θ : K →* S) (hθ : Function
 private theorem isIrreducible_of_comp {S : Type} [Group S] {θ : K →* S}
     {σ : Representation (ZMod 2) S W} {ρ : Representation (ZMod 2) K W} (hσ : ∀ k, σ (θ k) = ρ k)
     (hirr : ρ.IsIrreducible) : σ.IsIrreducible := by
-  rw [CFSG.QuasithinUnique.Setup.X7.isIrreducible_iff] at hirr ⊢
+  rw [QuasithinUnique.Setup.SL2Modules.isIrreducible_iff] at hirr ⊢
   refine ⟨hirr.1, fun U hU => hirr.2 U fun k u hu => ?_⟩
   rw [← hσ k]
   exact hU (θ k) u hu
@@ -131,16 +129,6 @@ end Descent
 section Sec
 
 variable {G : Type} [Group G] {K V Z : Subgroup G}
-
-private theorem normal_subgroupOf_of_comm (hZV : Z ≤ V) (hVc : ∀ v ∈ V, ∀ w ∈ V, ⁅v, w⁆ ∈ Z) :
-    (Z.subgroupOf V).Normal := ⟨fun z hz v => by
-  rw [Subgroup.mem_subgroupOf] at hz ⊢
-  have h := hVc v v.2 z (hZV hz)
-  have he : ((v * z * v⁻¹ : ↥V) : G) = ⁅(v : G), (z : G)⁆ * z := by
-    simp only [Subgroup.coe_mul, Subgroup.coe_inv, commutatorElement_def]
-    group
-  rw [he]
-  exact Z.mul_mem h hz⟩
 
 theorem commutator_mem_of_perfect [Finite K] [Finite V]
     (hKV : K ≤ Subgroup.normalizer (V : Set G)) (hKZ : K ≤ Subgroup.normalizer (Z : Set G))
@@ -231,7 +219,7 @@ theorem commutator_mem_of_perfect [Finite K] [Finite V]
     exact hZconj _ v.2 _ (Z.inv_mem h)
   have hdim : Module.finrank (ZMod 2) (Additive (V ⧸ Z.subgroupOf V)) ≤ 2 * f := by
     have h1 : Nat.card (Additive (V ⧸ Z.subgroupOf V)) = Z.relIndex V := rfl
-    rw [natCard_eq_two_pow] at h1
+    rw [LocalAnalysis.UniquenessCase.UC22.K147L2Fac.natCard_eq_two_pow] at h1
     rw [hF, ← pow_mul, mul_comm f 2, ← h1] at hcard
     exact (Nat.pow_le_pow_iff_right (by norm_num)).mp hcard
   have hL : commutator ↥K = ⊤ := Group.isPerfect_def.mp (Subgroup.isPerfect_iff.mpr hK)

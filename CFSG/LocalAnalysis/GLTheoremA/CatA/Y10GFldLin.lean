@@ -16,9 +16,6 @@ open CFSG.LocalAnalysis.GLTheoremA.Y10GFldLinMark (fieldKind_linear_data)
 open CFSG.LocalAnalysis.GLTheoremA.Y10GFldLinTw (sigma_pow_eq_one normProd_scalar Ai_eq_smul_one_of_normProd)
 open CFSG.LocalAnalysis.GLTheoremA.Y10GFldLinLang (fixed_component_iso no_pComponent_two_two)
 
-theorem innDiagLin_of_labelDict (hD : CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.LinLabelDict) : InnDiagLin :=
-  CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.innDiagLin_of_labelDict hD
-
 theorem fldLin_of_labelDict (hD : CFSG.LocalAnalysis.GLTheoremA.Y10GInnLin.LinLabelDict) : FldLin := by
   intro S _ _ p α J labK labJ hFam hp hp2 hcen hfld hα hlabJ hJ
   have := Fact.mk hp

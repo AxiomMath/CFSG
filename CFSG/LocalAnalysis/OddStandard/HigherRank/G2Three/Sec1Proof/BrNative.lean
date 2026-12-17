@@ -2,6 +2,8 @@ module
 
 public import CFSG.LocalAnalysis.EvenBN.LinearThree.Excl27G2Facts
 public import CFSG.LocalAnalysis.OddStandard.HigherRank.G2Three.Frame
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -48,14 +50,14 @@ theorem phiN_not_inner : phiN ∉ innerAut NG := by
       (by rw [Nat.card_zmod]))
 
 theorem phiN_mul_conj (g : NG) : phiN * MulAut.conj g = MulAut.conj (phiN g) * phiN := by
-  have h := CFSG.LocalAnalysis.EvenBN.LinearThree.G2Three.mulAut_mul_conj_mul_inv phiN g
+  have h := Fischer.mul_conj_mul_inv phiN g
   rw [show phiN⁻¹ = phiN from inv_eq_of_mul_eq_one_right phiN_mul_self] at h
   calc phiN * MulAut.conj g
       = phiN * MulAut.conj g * (phiN * phiN) := by rw [phiN_mul_self, mul_one]
     _ = phiN * MulAut.conj g * phiN * phiN := by group
     _ = MulAut.conj (phiN g) * phiN := by rw [h]
 
-private theorem card_innerAut_aux : Nat.card (innerAut NG) = 4245696 :=
+public theorem card_innerAut_aux : Nat.card (innerAut NG) = 4245696 :=
   (Nat.card_congr (MonoidHom.ofInjective conj_inj_NG).toEquiv).symm.trans card_NG
 
 private theorem innerAut_index : (innerAut NG).index = 2 := by
@@ -75,10 +77,8 @@ theorem card_mulAut_NG : Nat.card (MulAut NG) = 8491392 := by
 theorem normal_innerAut_NG : (innerAut NG).Normal :=
   ⟨fun n hn θ => by
     obtain ⟨g, rfl⟩ := hn
-    rw [CFSG.LocalAnalysis.EvenBN.LinearThree.G2Three.mulAut_mul_conj_mul_inv]
+    rw [Fischer.mul_conj_mul_inv]
     exact ⟨θ g, rfl⟩⟩
-
-theorem card_innerAut_NG : Nat.card (innerAut NG) = 4245696 := card_innerAut_aux
 
 theorem orderOf_conj_NG (g : NG) : orderOf (MulAut.conj g) = orderOf g :=
   orderOf_injective (MulAut.conj : NG →* MulAut NG) conj_inj_NG g

@@ -106,7 +106,7 @@ theorem rk2TwE6LeviRankInputMaximal_holds : Rk2TwE6LeviRankInputMaximal := by
   intro F _ _ n hF σ hσ p hp hp2 hpq
   have hrF : p ∣ Nat.card F - 1 := by
     rw [hF]
-    exact CFSG.LieType.SeitzGeneration.dvd_sq_sub_one_of_dvd_add_one hpq
+    exact dvd_sq_sub_one_of_dvd_add_one hpq
   have hPRL : ∀ (V : Type) [AddCommGroup V] [Module F V] [FiniteDimensional F V]
       (R : Subgroup (V ≃ₗ[F] V)), IsPGroup p R →
       (∀ x ∈ R, ∀ y ∈ R, ∃ a : F, ∀ v, (x * y * x⁻¹ * y⁻¹) v = a • v) →

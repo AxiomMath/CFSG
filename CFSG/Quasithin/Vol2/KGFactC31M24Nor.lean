@@ -87,10 +87,10 @@ theorem mem_eNorm_of_masksOK {k : ℕ} {v : Fin k → G₀} (hv : EBasis v) {bs 
     (hbs : List.Forall₂ (Rep 24) bs (List.ofFn fun i => ((v i : G₀) : Equiv.Perm (Fin 24))))
     {T : Table} {g : G₀} (hT : Rep 24 T (g : Equiv.Perm (Fin 24))) {masks : List ℕ}
     (h : masksOK 24 bs T masks = true) : g ∈ eNorm hv := by
-  rw [mem_eNorm_iff hv]
+  rw [M22.mem_eNorm_iff hv]
   intro i
   refine ⟨maskVec k (masks.getD i 0), Subtype.ext ?_⟩
-  have h1 := conj_of_masksOK hn24 hbs hT h i
+  have h1 := conj_of_masksOK GH74.GLS.C3.Layer1.Bk.M12.hn24 hbs hT h i
   rw [show ((eElt v (maskVec k (masks.getD i 0)) : G₀) : Equiv.Perm (Fin 24)) =
     eElt (fun i => ((v i : G₀) : Equiv.Perm (Fin 24))) (maskVec k (masks.getD i 0)) from
       map_eElt NativeSporadic.M24.subtype _]
@@ -114,7 +114,7 @@ theorem genOf_le_eNorm {ws : List (List ℤ)} {masks : List (List ℕ)}
   have h1 := List.all_eq_true.mp h _ hb
   have hT : Rep 24 (toTable (tab (wordG gensG w))) ((elt w : G₀) : Equiv.Perm (Fin 24)) := by
     rw [tab_eq]
-    exact rep_toTable hn24 _
+    exact rep_toTable GH74.GLS.C3.Layer1.Bk.M12.hn24 _
   exact mem_eNorm_of_masksOK hv hbs hT h1
 
 theorem words_mem_eNorm {ws : List (List ℤ)} {masks : List (List ℕ)}
@@ -189,7 +189,7 @@ theorem Qg_le : Qg ≤ Subgroup.centralizer (eSub basis_u5 : Set G₀) := by
   have h1 := List.all_eq_true.mp c_q_comm (tab (wordG gensG w)) (List.mem_map.mpr ⟨w, hw, rfl⟩)
   have hT : Rep 24 (toTable (tab (wordG gensG w))) ((elt w : G₀) : Equiv.Perm (Fin 24)) := by
     rw [tab_eq]
-    exact rep_toTable hn24 _
+    exact rep_toTable GH74.GLS.C3.Layer1.Bk.M12.hn24 _
   have h2 := (commAll_iff forall₂_u5 _ _ hT).mp h1
   rw [Subgroup.mem_centralizer_iff]
   intro y hy
@@ -264,7 +264,7 @@ theorem Lq_inf_cent :
   have hle : eSub basis_et ≤ Lq ⊓ Subgroup.centralizer (eSub basis_u5 : Set G₀) :=
     le_inf et_le_Lq et_le_cent
   refine (Subgroup.eq_of_le_of_card_ge hle ?_).symm
-  have h := card_subtype_eq_countProducts hn24 lqChain c_lq_check
+  have h := card_subtype_eq_countProducts GH74.GLS.C3.Layer1.Bk.M12.hn24 lqChain c_lq_check
     (P := fun g => ∀ i, g * ((vU5 i : G₀) : Equiv.Perm (Fin 24)) =
       ((vU5 i : G₀) : Equiv.Perm (Fin 24)) * g) (commAll_iff forall₂_u5)
   rw [c_lq_cent] at h
@@ -303,8 +303,8 @@ theorem mem_eSub_iff_inSpan {k : ℕ} {v : Fin k → G₀} (hv : EBasis v) {bs :
     (hbs : List.Forall₂ (Rep 24) bs (List.ofFn fun i => ((v i : G₀) : Equiv.Perm (Fin 24))))
     {T : Table} {x : G₀} (hT : Rep 24 T (x : Equiv.Perm (Fin 24))) :
     x ∈ eSub hv ↔ inSpan 24 bs T = true := by
-  have h := mem_spanTabs_iff hn24 hbs (f := tblEq 24 T)
-    (P := fun u => (x : Equiv.Perm (Fin 24)) = u) fun U u hU => tblEq_iff_eq hT hU
+  have h := mem_spanTabs_iff GH74.GLS.C3.Layer1.Bk.M12.hn24 hbs (f := tblEq 24 T)
+    (P := fun u => (x : Equiv.Perm (Fin 24)) = u) fun U u hU => KS.Tbl.tblEq_iff_eq hT hU
   rw [inSpan, h, mem_eSub_iff]
   constructor
   · rintro ⟨c, rfl⟩
@@ -347,9 +347,9 @@ theorem mem_eNorm_of_coe {k : ℕ} {v : Fin k → G₀} (hv : EBasis v) {g : G�
     (h : (g : Equiv.Perm (Fin 24)) ∈
       eNorm (hv.map (f := NativeSporadic.M24.subtype) Subtype.val_injective)) :
     g ∈ eNorm hv := by
-  rw [mem_eNorm_iff hv]
+  rw [M22.mem_eNorm_iff hv]
   intro i
-  obtain ⟨c, hc⟩ := (mem_eNorm_iff _ _).mp h i
+  obtain ⟨c, hc⟩ := (M22.mem_eNorm_iff _ _).mp h i
   refine ⟨c, Subtype.ext ?_⟩
   rw [show ((eElt v c : G₀) : Equiv.Perm (Fin 24)) =
     eElt (fun i => NativeSporadic.M24.subtype (v i)) c from map_eElt NativeSporadic.M24.subtype c]
@@ -358,9 +358,9 @@ theorem mem_eNorm_of_coe {k : ℕ} {v : Fin k → G₀} (hv : EBasis v) {g : G�
 theorem coe_mem_eNorm {k : ℕ} {v : Fin k → G₀} (hv : EBasis v) {g : G₀} (hg : g ∈ eNorm hv) :
     (g : Equiv.Perm (Fin 24)) ∈
       eNorm (hv.map (f := NativeSporadic.M24.subtype) Subtype.val_injective) := by
-  rw [mem_eNorm_iff]
+  rw [M22.mem_eNorm_iff]
   intro i
-  obtain ⟨c, hc⟩ := (mem_eNorm_iff hv g).mp hg i
+  obtain ⟨c, hc⟩ := (M22.mem_eNorm_iff hv g).mp hg i
   refine ⟨c, ?_⟩
   have := congrArg Subtype.val hc
   rw [show eElt (fun i => NativeSporadic.M24.subtype (v i)) c =
@@ -392,9 +392,9 @@ theorem CB0_le : CB0 ≤ eNorm basis_r2 := by
   obtain ⟨b, hb⟩ := mem_zip_of_mem (l := cb0Gen) (m := cb0Masks) rfl hg'
   have h1 := List.all_eq_true.mp c_masks_cb0 _ hb
   beta_reduce at h1
-  rw [SetLike.mem_coe, mem_eNorm_iff]
+  rw [SetLike.mem_coe, M22.mem_eNorm_iff]
   intro i
-  exact ⟨_, conj_of_masksOK hn24 forall₂_r2 (rep_toTable hn24 g) h1 i⟩
+  exact ⟨_, conj_of_masksOK GH74.GLS.C3.Layer1.Bk.M12.hn24 forall₂_r2 (rep_toTable GH74.GLS.C3.Layer1.Bk.M12.hn24 g) h1 i⟩
 
 theorem card_le_of_cosetOK
     {k : ℕ}
@@ -420,7 +420,7 @@ theorem card_le_of_cosetOK
       apply hb1
       calc b0 = g⁻¹ * (g * b0 * g⁻¹) * g := by group
         _ = 1 := by rw [h]; group
-    exact exists_conj_of_cosetOK hn24 hv hbs rep_b0 (forall₂_words ws) hok hx hx1
+    exact exists_conj_of_cosetOK GH74.GLS.C3.Layer1.Bk.M12.hn24 hv hbs rep_b0 (forall₂_words ws) hok hx hx1
 
 theorem card_eNorm_r2_le :
     Nat.card (eNorm basis_r2) ≤ 21504 := by
@@ -432,7 +432,7 @@ theorem card_eNorm_r2_le :
       ⟨fun hx => coe_mem_eNorm basis_r2 hx, fun hx => mem_eNorm_of_coe basis_r2 hx⟩)
   rw [h, ← c_ccount_r2]
   exact card_le_of_cosetOK hvP forall₂_r2 0 vR2_zero c_coset_r2 (P := fun g => g ∈ eNorm hvP)
-    (fun T g hT => normAll_iff hn24 hvP forall₂_r2 hT) fun _ h => h
+    (fun T g hT => normAll_iff GH74.GLS.C3.Layer1.Bk.M12.hn24 hvP forall₂_r2 hT) fun _ h => h
 
 end CFSG.Quasithin.KGC31.M24
 

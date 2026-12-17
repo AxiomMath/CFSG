@@ -2,6 +2,7 @@ module
 
 public import CFSG.Quasithin.H13.NQCoreP134X27Pair
 public import CFSG.Quasithin.H13.NQCoreP134Dich3
+import CFSG.Shared.Quasithin.Vol2.Ch1ModO2_2
 
 public section
 
@@ -81,7 +82,7 @@ theorem prop134ThreeExtraspecial_of_noConfig (h36 : A36CoreForSQTKCat) (h37 : A3
   have hirr := irr_modO2Image' hPH (inf_le_left.trans hS.1) inf_le_right
     (irr_of_sylow hS hXH hX hp2 hpX hSyl)
   have hNT : modO2Image H (S ⊓ Subgroup.normalizer (P : Set G)) ≤ modO2Image H S :=
-    P134.modO2Image_mono inf_le_left
+    L32A.modO2Image_mono inf_le_left
   have hNP : modO2Image H (S ⊓ Subgroup.normalizer (P : Set G)) ≤
       Subgroup.normalizer (modO2Image H P : Set (↥H ⧸ CFSG.pCore 2 ↥H)) :=
     P134.modO2Image_le_normalizer inf_le_right

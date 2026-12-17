@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.PartTwo.SixteenSeven3Close16Zc
+import CFSG.Mathlib.LinearAlgebra.Matrix.SpecialLinearGroup
+import CFSG.Shared.Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card_2
 
 public section
 
@@ -118,7 +120,7 @@ theorem close16_threePrime_normalized {W : Type} [CommGroup W] {H : Subgroup (Mu
       apply h3
       have hcard : Nat.card ↥((B.subgroupOf (H ⊓ MulAction.stabilizer (MulAut W) w)).map f) =
           168 := by
-        rw [htop, Subgroup.card_top, close16_card_sl_three_two]
+        rw [htop, Subgroup.card_top, E9P2.FinL3.card_sl3]
       have hdvd := Subgroup.card_dvd_of_surjective
         (f.subgroupMap_surjective (B.subgroupOf (H ⊓ MulAction.stabilizer (MulAut W) w)))
       rw [hcard, Nat.card_congr (Subgroup.subgroupOfEquivOfLe hBS).toEquiv] at hdvd
@@ -176,7 +178,7 @@ theorem close16_alpha (hS : Close16Setting D V L hV) {Y : Subgroup G}
   intro A hA
   obtain ⟨hAM, h3, hXA⟩ := hA
   have hXY : Opp 3 (Y ⊓ centralizer ({z} : Set G)) ≤ Y :=
-    (close16_opp_le 3 _).trans inf_le_left
+    (F09.opp_le_self 3 _).trans inf_le_left
   have hcomm : ⁅A, Opp 3 (Y ⊓ centralizer ({z} : Set G))⁆ ≤ A ⊓ Y := by
     rw [Subgroup.commutator_le]
     intro a ha x hx

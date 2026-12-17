@@ -1,6 +1,7 @@
 module
 
 public import CFSG.LargeExtraspecial.S2Six
+import CFSG.Shared.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -165,7 +166,7 @@ theorem eq_of_nilpotent {m : ℕ} (hm : 2 ≤ m) (hdim : finrank (ZMod 2) V = 2 
     (hperp p₁) hp0 hp hp₁ hpp₁ hUD hr ψ' hU' (fun g _ v _ => hψ' g v)
   have hUne : LinearMap.range ψ ≠ ⊥ := fun h => hψ0 (LinearMap.range_eq_bot.mp h)
   have hc0 : c = 0 := by
-    rcases zmod2_eq_zero_or_eq_one c with h | h
+    rcases A2Mod.zmodTwo_eq_zero_or_one c with h | h
     · exact h
     · exfalso
       obtain ⟨u, hu, hu0⟩ := Submodule.exists_mem_ne_zero_of_ne_bot hUne
@@ -182,7 +183,7 @@ theorem eq_of_nilpotent {m : ℕ} (hm : 2 ≤ m) (hdim : finrank (ZMod 2) V = 2 
   set χ₀ : ↥(LinearMap.range ψ) →ₗ[ZMod 2] M :=
     ((LinearMap.ker ψ).liftQ ψ' hker).comp ψ.quotKerEquivRange.symm.toLinearMap with hχ₀def
   have hχ₀ : ∀ w, χ₀ ⟨ψ w, ⟨w, rfl⟩⟩ = ψ' w := fun w => by
-    rw [hχ₀def, LinearMap.comp_apply, LinearEquiv.coe_coe]
+    rw [hχ₀def, LinearMap.comp_apply, LinearEquiv.coe_toLinearMap]
     erw [LinearMap.quotKerEquivRange_symm_apply_image]
     rw [Submodule.mkQ_apply, Submodule.liftQ_apply]
   obtain ⟨χ, hχ⟩ := LinearMap.exists_extend χ₀
@@ -201,7 +202,7 @@ theorem eq_of_nilpotent {m : ℕ} (hm : 2 ≤ m) (hdim : finrank (ZMod 2) V = 2 
   obtain ⟨c', hc'⟩ := timmesfeld_2_6_1_omega ρ m (bot_inf_eq _) hm hdimF hUinv (hperp p)
     (hperp p₁) hp0 hp hp₁ hpp₁ hUD hr χ hχU hχc
   have hψc : ∀ w, ψ' w = c' • ψ w := fun w => by rw [← hχψ, hc' _ ⟨w, rfl⟩]
-  rcases zmod2_eq_zero_or_eq_one c' with h | h
+  rcases A2Mod.zmodTwo_eq_zero_or_one c' with h | h
   · exfalso
     apply hψ'0
     ext w

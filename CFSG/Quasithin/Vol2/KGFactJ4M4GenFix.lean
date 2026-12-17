@@ -1,8 +1,8 @@
 module
 
-public import CFSG.Quasithin.Vol2.KGFactJ4M4GenSpec
 public import CFSG.Quasithin.Vol2.KGFactC31J4M4Fac
 public import CFSG.Quasithin.Vol2.KGFactJ4M4Card
+public import Certificates.Certificate589301
 
 public section
 
@@ -14,7 +14,7 @@ namespace L52
 
 open CFSG.Sporadic.J4 CFSG.Sporadic.J4.QT CFSG.Quasithin.KGC31 CFSG.Quasithin.KGC31.J4M4
 open CFSG.Quasithin.B5.Ln (mat)
-open CFSG.Quasithin.KGC31.J4M4.Gen (z1Elt uElt uElt_def chkGen_facts)
+open CFSG.Quasithin.KGC31.J4M4.Gen (z1Elt uElt uElt_def)
 open scoped Matrix
 
 theorem eElt_fJ_nine : eElt fJ (codeVec 512) = fJ 9 := by
@@ -40,7 +40,7 @@ theorem fix_F_of_sylow_conj
     ∃ y ∈ CFSG.Quasithin.KGJ4.M4, ∀ x ∈ F4 j4Facts.mat chkF_true,
       x ∈ Subgroup.centralizer (S : Set J) → x = 1 ∨ x = y⁻¹ * eElt fJ (codeVec 512) * y := by
   have hF : J4Facts := j4Facts
-  have : Finite J := Nat.finite_of_card_ne_zero (by rw [card_J hF]; norm_num)
+  have : Finite J := Nat.finite_of_card_ne_zero (by rw [J4Facts.cardJ hF]; norm_num)
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   set M := CFSG.Quasithin.KGJ4.M4 with hMdef
   set π := piM4 j4Facts.mat chkF_true with hπdef
@@ -128,7 +128,7 @@ theorem exists_M4_conj_z1
     (hzF : z ∈ F4 j4Facts.mat chkF_true) (hz1 : z ≠ 1)
     (hzS : z ∈ Subgroup.centralizer (S : Set J)) :
     ∃ m ∈ CFSG.Quasithin.KGJ4.M4, z = m * z1Elt * m⁻¹ := by
-  obtain ⟨-, -, -, hu, -⟩ := chkGen_facts
+  obtain ⟨-, -, -, hu, -⟩ := Certificates.certificate589301
   obtain ⟨y, hyM, hy⟩ := fix_F_of_sylow_conj hS
   rcases hy z hzF hzS with h | h
   · exact absurd h hz1

@@ -9,6 +9,7 @@ import Certificates.Kernel.Sporadic.Fi24Fix.Chain
 import Certificates.Kernel.Sporadic.Fi24Fix.Stab
 import Certificates.Kernel.Sporadic.Fi24Fix.Init
 import Certificates.Kernel.Sporadic.Fi24Fix.MA
+import CFSG.Shared.Mathlib.Algebra.Group.Nat.Defs_2
 
 public section
 
@@ -72,7 +73,7 @@ theorem keeps_stab {u : GL (Fin 781) (ZMod 3)} {X : ℕ} (hX : Canon3 609961 X)
   obtain ⟨hXQ, eXQ⟩ := hs.mul_sound _ _ hX hQ
   have h' : MUL Q (MUL X Q) = MUL X Q := by
     unfold keepsOK at h
-    rw [strictN_eq3, Nat.beq_eq] at h
+    rw [CFSG.KS.Ord.strictN_eqO, Nat.beq_eq] at h
     cases hb : Nat.beq (MUL Q (MUL X Q)) (MUL X Q)
     · rw [hb] at h
       exact absurd h (by decide)
@@ -95,8 +96,23 @@ theorem keeps_stab {u : GL (Fin 781) (ZMod 3)} {X : ℕ} (hX : Canon3 609961 X)
     (Set.toFinite _)
   exact SetLike.coe_injective e
 
+theorem pow_sub_one_gen (n : ℕ) : Nat.sub (Nat.shiftLeft 1 n) 1 = 2 ^ n - 1 := by
+  rw [CFSG.KC.KDenseP.ListAux.M_eq n]
+
+set_option shiftLeft.threshold 1000000 in
 theorem root_eq : LinearMap.range (mat3 781 609961 R).mulVecLin = (CFSG.Sporadic.Fi24.pt 0).sp :=
-  CFSG.KC.Fi24FixS.span_eq_pt_zero (pow_sub_one_eq 609961) IA.eq init_digits init_cols init_rows
+  by
+  refine CFSG.KC.Fi24FixS.span_eq_pt_zero (R := R) (L := CFSG.KD.BrFi24.LO) ?_ IA.eq init_digits
+    ?_ ?_
+  · unfold CFSG.KD.BrFi24.LO
+    have h := pow_sub_one_gen 609961
+    exact h
+  · have h := init_cols
+    unfold CFSG.KD.Fi24Fix.R1 CFSG.KD.Fi24Fix.R2 at h
+    exact h
+  · have h := init_rows
+    unfold CFSG.KD.Fi24Fix.R1 CFSG.KD.Fi24Fix.R2 at h
+    exact h
 
 theorem matFacts : ∃ x : ℕ → GL (Fin 781) (ZMod 3),
     (∀ k < 11, ((x k : GL (Fin 781) (ZMod 3)) : Matrix (Fin 781) (Fin 781) (ZMod 3)) =

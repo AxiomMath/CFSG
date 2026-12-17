@@ -57,9 +57,4 @@ theorem card_eqLocusField_of_pow {p f : ℕ} (hp : p.Prime) (hf : 1 ≤ f) {K : 
     rfl
   rw [e, hkcard]
 
-theorem ringChar_eq_of_card {K : Type} [Field K] {p n : ℕ} (hp : p.Prime) (hn : 1 ≤ n)
-    (hK : Nat.card K = p ^ n) : ringChar K = p := by
-  have := CFSG.LocalAnalysis.ComponentInitial.finite_field_prime_power_characteristic hp hn hK
-  exact ringChar.eq K p
-
 end CFSG.RankThree.Chevalley

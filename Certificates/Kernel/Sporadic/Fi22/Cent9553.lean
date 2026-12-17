@@ -8,6 +8,7 @@ public import Certificates.Kernel.Sporadic.Fi22.C2064
 public import CFSG.Sporadic.FischerOddCore.ClosureSearchEq
 import CFSG.Certificates.Kernel.Common.Harness
 import Mathlib.Tactic.IntervalCases
+import Certificates.Kernel.Sporadic.Fi22.F1Model
 
 public section
 
@@ -46,7 +47,7 @@ theorem rows : ∀ i < 600, rowC i = true := by
       chunkC36, chunkC37, chunkC38, chunkC39, chunkC40, chunkC41, chunkC42, chunkC43, chunkC44,
       chunkC45, chunkC46, chunkC47, chunkC48, chunkC49, chunkC50, chunkC51, chunkC52, chunkC53,
       chunkC54, chunkC55, chunkC56, chunkC57, chunkC58, chunkC59]
-  have h := Fi22CtiA.allN_iff.1 hc (i % 10) (Nat.mod_lt _ (by norm_num))
+  have h := CFSG.KS.Raw.Orb.allN_iff.1 hc (i % 10) (Nat.mod_lt _ (by norm_num))
   have e : Nat.add (Nat.mul 10 (i / 10)) (i % 10) = i := by
     change 10 * (i / 10) + i % 10 = i
     omega
@@ -58,13 +59,13 @@ theorem row_parts {i : Nat} (hi : i < 600) :
     ∀ k < 3, NX (i * 3 + k) < 600 ∧ EK (NX (i * 3 + k)) = Fi22X.c (EK (1 + k)) (EK i) := by
   have h := rows i hi
   unfold rowC at h
-  rw [Fi22CtiA.strictB_eq'] at h
+  rw [CFSG.KS.PF.strictB_eqP] at h
   obtain ⟨h1, h2, h3, h4, h5⟩ := by simpa only [bAnd_iff] using h
   have nx : ∀ k, nxK i k (EK i) = true →
       NX (i * 3 + k) < 600 ∧ EK (NX (i * 3 + k)) = Fi22X.c (EK (1 + k)) (EK i) := by
     intro k hk
     unfold nxK at hk
-    rw [Fi22CtiA.strictB_eq'] at hk
+    rw [CFSG.KS.PF.strictB_eqP] at hk
     obtain ⟨a, b⟩ := (bAnd_iff _ _).1 hk
     have e : Nat.add (Nat.mul i 3) k = i * 3 + k := rfl
     have e1 : Nat.add 1 k = 1 + k := rfl
@@ -112,21 +113,21 @@ theorem closure_ok : closureOK 3510 gens3 EE PE LE NE = true := by
   rw [gens3_size, EE_size]
   refine ⟨⟨⟨by norm_num, ?_⟩, CFSG.Monster.B.Co2.allLt_iff.2 fun i hi => ?_⟩,
     CFSG.Monster.B.Co2.allLt_iff.2 fun i hi => CFSG.Monster.B.Co2.allLt_iff.2 fun k hk => ?_⟩
-  · rw [EE_get (by norm_num), Fi22FiveK.hI]
-    exact eqA_E (cnE (by norm_num)) Fi22W.cnId gens_parts.1
+  · rw [EE_get (by norm_num), Fi22F1M.idA_eq']
+    exact eqA_E (cnE (by norm_num)) Fi22E16.e16cnI gens_parts.1
   · simp only [Bool.or_eq_true, beq_iff_eq, Bool.and_eq_true, decide_eq_true_eq]
     by_cases h0 : i = 0
     · exact Or.inl h0
     right
     obtain ⟨hp, hl, he⟩ := (row_parts hi).2.1 h0
-    have ep : PE[i]! = PA i := Fi22CtiA.unpack_get' hi
-    have el : LE[i]! = LA i := Fi22CtiA.unpack_get' hi
+    have ep : PE[i]! = PA i := SporSch.unpack_getT hi
+    have el : LE[i]! = LA i := SporSch.unpack_getT hi
     rw [ep, el]
     refine ⟨⟨hp, hl⟩, ?_⟩
     rw [EE_get hi, EE_get (by omega), gens3_get hl,
       Fi22X.comp_eq (cnE (by omega)) (cnE (by omega))]
     exact eqA_E (cnE hi) (Fi22X.cn_c (cnE (by omega)) (cnE (by omega))) he
-  · have en : NE[i * 3 + k]! = NX (i * 3 + k) := Fi22CtiA.unpack_get' (by omega)
+  · have en : NE[i * 3 + k]! = NX (i * 3 + k) := SporSch.unpack_getT (by omega)
     obtain ⟨hn, he⟩ := (row_parts hi).2.2 k hk
     rw [en]
     simp only [Bool.and_eq_true, decide_eq_true_eq]
@@ -141,7 +142,7 @@ theorem key_eq {i : Nat} (hi : i < 600) : keyAt 3510 fivePts EE[i]! = KY i := by
 
 theorem EE_inj : ∀ i < EE.size, ∀ j < EE.size, EE[i]! = EE[j]! → i = j := by
   rw [EE_size]
-  have hk := Fi22CtiA.allN_iff.1 keys
+  have hk := CFSG.KS.Raw.Orb.allN_iff.1 keys
   have hinj := Fi22CtiA.inj_of_sorted (N := 600) (f := KY) (σ := SG)
     (fun m hm => by
       have h := hk m hm
@@ -164,9 +165,9 @@ theorem cent_eq : centClosure = (EE, PE, LE, NE) := by
     EE_inj (by rw [EE_size]; norm_num) (by rw [EE_size]; exact Fi22CtiA.unpack_size)
     (by rw [EE_size]; exact Fi22CtiA.unpack_size)
     (by rw [EE_size, gens3_size]; exact Fi22CtiA.unpack_size)
-    (fun i hi => Fi22CtiA.unpack_get' (by rw [EE_size] at hi; exact hi))
-    (fun i hi => Fi22CtiA.unpack_get' (by rw [EE_size] at hi; exact hi))
-    (fun t ht => Fi22CtiA.unpack_get' (by rw [EE_size, gens3_size] at ht; exact ht)) ?_
+    (fun i hi => SporSch.unpack_getT (by rw [EE_size] at hi; exact hi))
+    (fun i hi => SporSch.unpack_getT (by rw [EE_size] at hi; exact hi))
+    (fun t ht => SporSch.unpack_getT (by rw [EE_size, gens3_size] at ht; exact ht)) ?_
   rw [gens3_size, EE_size]
   exact bfs
 
@@ -176,7 +177,7 @@ theorem p24_eq {v : Nat} (hv : Fi22X.cn v = true) :
   have c6 := Fi22X.cn_c c3 c3
   have c12 := Fi22X.cn_c c6 c6
   unfold p24 p24K
-  simp only [Fi22CtiA.strictN_eq']
+  simp only [CFSG.KS.PF.strictN_eqP]
   rw [Fi22X.comp_eq hv hv, Fi22X.comp_eq hv (Fi22X.cn_c hv hv), Fi22X.comp_eq c3 c3,
     Fi22X.comp_eq c6 c6, Fi22X.comp_eq c12 c12]
   exact ⟨rfl, Fi22X.cn_c c12 c12⟩
@@ -216,8 +217,8 @@ theorem star5_eq {v : Nat} (hv : Fi22X.cn v = true) : star5OK (unpack 3510 12 v)
   obtain ⟨p1, d1⟩ := p24_eq cw1
   obtain ⟨p2, d2⟩ := p24_eq cw2
   unfold star5OK star5K
-  rw [hw1, hw2, p0, p1, p2, Fi22FiveK.hI, eqA_unpack hv Fi22W.cnId, eqA_unpack d0 Fi22W.cnId,
-    eqA_unpack d1 Fi22W.cnId, eqA_unpack d2 Fi22W.cnId]
+  rw [hw1, hw2, p0, p1, p2, Fi22F1M.idA_eq', eqA_unpack hv Fi22E16.e16cnI, eqA_unpack d0 Fi22E16.e16cnI,
+    eqA_unpack d1 Fi22E16.e16cnI, eqA_unpack d2 Fi22E16.e16cnI]
   cases Nat.beq v (pidn 3510 12) <;> cases Nat.beq (p24K v) (pidn 3510 12) <;>
     cases Nat.beq (p24K (w1K Q v)) (pidn 3510 12) <;>
     cases Nat.beq (p24K (w2K Q v)) (pidn 3510 12) <;> rfl
@@ -260,8 +261,8 @@ theorem chunks : ∀ j < 12, chunkS j = true := by
 theorem star_all {i : Nat} (hi : i < 600) : star5K QY (EK i) = true := by
   have hc := chunks (i / 50) (by omega)
   unfold chunkS at hc
-  simp only [Fi22CtiA.strictB_eq'] at hc
-  have h := Fi22CtiA.allN_iff.1 hc (i % 50) (Nat.mod_lt _ (by norm_num))
+  simp only [CFSG.KS.PF.strictB_eqP] at hc
+  have h := CFSG.KS.Raw.Orb.allN_iff.1 hc (i % 50) (Nat.mod_lt _ (by norm_num))
   have e : Nat.add (Nat.mul 50 (i / 50)) (i % 50) = i := by
     change 50 * (i / 50) + i % 50 = i
     omega
@@ -276,10 +277,6 @@ theorem star5 : star5Check = true := by
   intro i hi
   rw [EE_get hi, star5_eq hQY (cnE hi)]
   exact star_all hi
-
-open Certificates in
-open CFSG.AGLEmbedding.KFactProofs.Fi22Five in
-theorem c9553 : star5Check = true := star5
 
 end CertificateChecks.KernelSpor.Fi22Cent
 

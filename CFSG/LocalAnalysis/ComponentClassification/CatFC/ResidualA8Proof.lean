@@ -8,6 +8,7 @@ public import CFSG.LocalAnalysis.ComponentClassification.SuzOutComp
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCF23ONOutMain
 public import CFSG.LocalAnalysis.ComponentClassification.GrSLitL34FactsCF23ONOutK3Main
 public import CFSG.LocalAnalysis.SeitzReduction.OmegaPilotCatSporadicAllData
+import CFSG.Mathlib.GroupTheory.SpecificGroups.Alternating
 
 public section
 
@@ -24,19 +25,19 @@ theorem heSuzONNoAltEight_proved : HeSuzONNoAltEight := by
   obtain ⟨φ⟩ := hA8
   have hcard : Nat.card (D ⧸ center D) = 20160 := by
     rw [Nat.card_congr φ.toEquiv]
-    exact ResidualA8.card_alt_eight
+    exact card_alt8
   have hσ2 : σ * σ = 1 := by rw [← sq, ← hσ, pow_orderOf_eq_one]
   by_cases hin : σ ∈ (MulAut.conj : S →* MulAut S).range
   · obtain ⟨u, rfl⟩ := hin
-    have hu : orderOf u = 2 := SeitzReduction.OmegaPilot.orderOf_eq_two_of_conj hS hna hσ
+    have hu : orderOf u = 2 := SeitzReduction.SporadicRefine.orderOf_eq_two_of_conj_of_simple hS hna hσ
     have hfix : ResidualA8.NoAltEightComponent (fixedSubgroup (MulAut.conj u)) := by
       rcases hsp with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
       · exact ResidualA8.noAltEightComponent_he_fixed e hu
       · exact ResidualA8.NoAltEightComponent.of_mulEquiv (MulEquiv.subgroupCongr
-          (SeitzReduction.SporadicRefine.fixedSubgroup_conj_eq_centralizerOf u))
+          (AschbacherComponentInvolution.fixed_conjugation_eq_centralizer u))
           (ResidualA8.noAltEightComponent_suz_centralizer e u hu)
       · exact ResidualA8.NoAltEightComponent.of_mulEquiv (MulEquiv.subgroupCongr
-          (SeitzReduction.SporadicRefine.fixedSubgroup_conj_eq_centralizerOf u))
+          (AschbacherComponentInvolution.fixed_conjugation_eq_centralizer u))
           (ResidualA8.noAltEightComponent_on_centralizer ⟨e⟩ u hu)
     exact hfix D hD ⟨φ⟩
   · rcases hsp with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩

@@ -2,6 +2,7 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremA.S6.Prop65Aux
 public import CFSG.LocalAnalysis.GLTheoremA.S12.Defs
+import CFSG.Shared.Mathlib.GroupTheory.Index_3
 
 public section
 
@@ -59,16 +60,9 @@ theorem s265_card_sup {p n : ℕ} (hp : p.Prime) {B A : Subgroup G} (hB : IsElem
     Nat.card ↥(A ⊔ Subgroup.zpowers e) = p ^ (n + 1) := by
   have hcardprod : Nat.card ↥(A ⊔ Subgroup.zpowers e) * Nat.card ↥(A ⊓ Subgroup.zpowers e) =
       Nat.card A * Nat.card ↥(Subgroup.zpowers e) :=
-    card_sup_mul_card_inf_of_le_normalizer (s265_zpowers_le_normalizer hB hAB heB)
+    GH74.GLS.Stage1.Thm3.Sec4.M.card_sup_mul_card_inf (s265_zpowers_le_normalizer hB hAB heB)
   rw [s265_inf_zpowers_bot hp hord heA, Subgroup.card_bot, hA, hord, mul_one] at hcardprod
   rw [hcardprod, pow_succ]
-
-omit [Finite G] in
-theorem s265_layer_sn (p : ℕ) (X : Subgroup G) : IsSubnormal (GLAPLayer p X) X :=
-  IsSubnormal.step (P65.glaPLayer_le_self X)
-    ((Subgroup.normal_subgroupOf_iff_le_normalizer (P65.glaPLayer_le_self X)).2
-      (fun _ hg => P65.mem_normalizer_glaPLayer (Subgroup.le_normalizer hg)))
-    (IsSubnormal.refl X)
 
 theorem s265_stepB_gen {p : ℕ} (hp : p.Prime) {B A K L : Subgroup G} (hB : IsElemAbelian p B)
     (hAB : A ≤ B) (hAcard : Nat.card A = p ^ 2) (hK : K ≤ L ⊓ Subgroup.centralizer (A : Set G))
@@ -82,7 +76,7 @@ theorem s265_stepB_gen {p : ℕ} (hp : p.Prime) {B A K L : Subgroup G} (hB : IsE
     rw [Nat.card_zpowers, orderOf_eq_prime (hB.2 e heB) he1]
   have hEcard := s265_card_sup hp hB hAB hAcard heB heA hord
   have hEab : IsElemAbelian p (A ⊔ Subgroup.zpowers e) :=
-    isElemAbelian_mono hB (sup_le hAB (Subgroup.zpowers_le.2 heB))
+    MovingAround.l1110_isElemAbelian_of_le hB (sup_le hAB (Subgroup.zpowers_le.2 heB))
   have hEB : A ⊔ Subgroup.zpowers e ≤ B := sup_le hAB (Subgroup.zpowers_le.2 heB)
   refine ⟨A ⊔ Subgroup.zpowers e, ⟨hEB, hEab, hEcard⟩, le_sup_left, ?_⟩
   have hcomm : ∀ g ∈ B, ∀ d ∈ B, g * d = d * g := fun g hg d hd =>
@@ -122,7 +116,7 @@ theorem s265_stepB_gen {p : ℕ} (hp : p.Prime) {B A K L : Subgroup G} (hB : IsE
     inf_le_inf_left L (Subgroup.centralizer_le (SetLike.coe_subset_coe.2 le_sup_left))
   have hsub : IsSubnormal (K ⊓ Subgroup.centralizer ({e} : Set G))
       (L ⊓ Subgroup.centralizer ((A ⊔ Subgroup.zpowers e : Subgroup G) : Set G)) := by
-    have h1 := isSubnormal_inf hKsn (L ⊓ Subgroup.centralizer ((A ⊔ Subgroup.zpowers e : Subgroup G) : Set G))
+    have h1 := IsSubnormal.inf hKsn (L ⊓ Subgroup.centralizer ((A ⊔ Subgroup.zpowers e : Subgroup G) : Set G))
     have h2 : (L ⊓ Subgroup.centralizer (A : Set G)) ⊓
         (L ⊓ Subgroup.centralizer ((A ⊔ Subgroup.zpowers e : Subgroup G) : Set G)) =
         L ⊓ Subgroup.centralizer ((A ⊔ Subgroup.zpowers e : Subgroup G) : Set G) :=

@@ -19,7 +19,7 @@ theorem V_le (h : Nine3Core V T A K S X p) : V ≤ T := by
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hVnorm : (V.subgroupOf (normalizer (V : Set G))).Normal :=
     (Subgroup.normal_subgroupOf_iff_le_normalizer Subgroup.le_normalizer).2 le_rfl
-  have hVp : IsPGroup 2 V := B2F.isPGroup_of_isElemAbelian h.h9.hyp7.1
+  have hVp : IsPGroup 2 V := G92.isPGroup_two_of_elem h.h9.hyp7.1
   exact h.h9.sylow.le_of_normal Subgroup.le_normalizer hVnorm hVp
 
 theorem A_le_S (h : Nine3Core V T A K S X p) : A ≤ S := by
@@ -49,7 +49,7 @@ theorem V_le_centralizer (h : Nine3Core V T A K S X p) : V ≤ centralizer (A : 
   have hA1 : A ≠ ⊥ := by
     obtain ⟨g, hg⟩ := h.conj
     intro hbot
-    have hcard : Nat.card A = Nat.card V := by rw [hg]; exact E3.card_conjSubgroup V g
+    have hcard : Nat.card A = Nat.card V := by rw [hg]; exact S153E.card_conjSubgroup153 V g
     rw [hbot, Subgroup.card_bot] at hcard
     have := h.h9.hyp7.2.1
     omega
@@ -87,7 +87,7 @@ theorem nine_three_four_wClos (h : Nine3Core V T A K S X p) :
   refine le_inf hBT ?_
   have hB1 : conjSubgroup V g ≠ ⊥ := by
     intro hbot
-    have hcard : Nat.card (conjSubgroup V g) = Nat.card V := E3.card_conjSubgroup V g
+    have hcard : Nat.card (conjSubgroup V g) = Nat.card V := S153E.card_conjSubgroup153 V g
     rw [hbot, Subgroup.card_bot] at hcard
     have := h.h9.hyp7.2.1
     omega
@@ -132,7 +132,7 @@ theorem V_not_mem_nineOmegaIn (h : Nine3Core V T A K S X p) : V ∉ nineOmegaIn 
   obtain ⟨g, hg, -, hnot⟩ := mem_omegaSet.mp hV.1
   exact hnot (CFSG.LieType.BorelTits.le_pCoreOf_of_le_normalizer 2
     (h.V_le_S.trans h.hyp.base.sylowTwo.le) h.hyp.base.le
-    (B2F.isPGroup_of_isElemAbelian h.h9.hyp7.1))
+    (G92.isPGroup_two_of_elem h.h9.hyp7.1))
 
 end Nine3Core
 
@@ -147,7 +147,7 @@ theorem nine_three_six (h : Nine3Core V T A K S X p) : IsMulCommutative ↥(nine
     have hB1 : B ≠ ⊥ := by
       obtain ⟨g, hg⟩ := hB.1
       intro hbot
-      have hcard : Nat.card B = Nat.card V := by rw [hg]; exact E3.card_conjSubgroup V g
+      have hcard : Nat.card B = Nat.card V := by rw [hg]; exact S153E.card_conjSubgroup153 V g
       rw [hbot, Subgroup.card_bot] at hcard
       have := h.h9.hyp7.2.1
       omega

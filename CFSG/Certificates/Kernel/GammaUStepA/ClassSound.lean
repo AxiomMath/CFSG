@@ -4,6 +4,8 @@ module
 public import Certificates.Data.Kernel.GammaUStepA.Class
 public import CFSG.Certificates.Kernel.GammaUStepA.Sound
 public import CFSG.Certificates.Kernel.GammaUCensusSound
+import CFSG.Mathlib.Data.Bool.Basic
+import CFSG.Shared.Init.Data.Nat.Bitwise.Lemmas
 
 public section
 
@@ -70,7 +72,7 @@ theorem rowsIn_gen {gs : List (Array ℕ)}
 theorem twAt_eq (c j : ℕ) :
     twAt c j = if c.testBit j then mulP K0P (nthD 0 CBP j) else nthD 0 CBP j := by
   unfold twAt
-  rw [land_shr_one]
+  rw [ExcExtK.land_one_bit]
   split_ifs <;> rfl
 
 theorem mem_twG {g c : ℕ} (hg : g ∈ twG c) : ∃ j < 5, g = twAt c j := by

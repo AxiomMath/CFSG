@@ -2,6 +2,7 @@ module
 
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432RowSp4
 public import CFSG.RankThree.PartTwo.Sec4.RonanK432OuterTools
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -18,7 +19,7 @@ theorem evenSp4_center_eq_bot (F : Type) [Field F] [CharP F 2] :
     Subgroup.center (StatedProj (StatedSp 2 F)) = ⊥ := by
   have e : StatedSp 2 F ≃* StatedProj (StatedSp 2 F) :=
     MulEquiv.ofBijective (proj 2 F)
-      ⟨KFacts.proj_injective_of_charTwo, proj_surjective (r := 2) (K := F)⟩
+      ⟨Quasithin.Sp4.proj_injective, proj_surjective (r := 2) (K := F)⟩
   rw [← Subgroup.map_center_eq e,
     CFSG.Timmesfeld.Transvection.center_statedSp_eq_bot (n := 2) (K := F) (by norm_num),
     Subgroup.map_bot]
@@ -28,15 +29,6 @@ theorem evenSp4_card_range_spIncl (F : Type) [Field F] [CharP F 2] (τ : F ≃+*
       Nat.card (StatedSp 2 (fixedField τ)) := by
   rw [MonoidHom.range_eq_map, Subgroup.card_map_of_injective (KFacts.proj_spIncl_injective τ),
     Subgroup.card_top]
-
-theorem evenSp4_three_not_dvd_card (F : Type) [Field F] [Finite F] [CharP F 2] :
-    ¬ 3 ∣ Nat.card F := by
-  have : Fintype F := Fintype.ofFinite F
-  obtain ⟨m, -, hm⟩ := FiniteField.card F 2
-  rw [Nat.card_eq_fintype_card, hm]
-  intro h
-  have h2 := Nat.prime_three.dvd_of_dvd_pow h
-  norm_num at h2
 
 theorem evenSp4_three_mul_dvd_aux (b : ℕ) (hb : 1 ≤ b) (h3 : 3 ∣ b ^ 2 + b + 1) :
     3 * (b ^ 2 * ((b - 1) * (b ^ 2 - 1))) ∣ b ^ 6 * ((b ^ 3 - 1) * (b ^ 6 - 1)) := by
@@ -104,7 +96,7 @@ theorem evenSp4_outerRow_statedProj (F : Type) [Field F] [Finite F] [CharP F 2] 
     rw [Subgroup.card_map_of_injective hinj, evenSp4_card_range_spIncl F τ]
   · have hPcard : Nat.card (StatedProj (StatedSp 2 F)) = Nat.card (StatedSp 2 F) :=
       Nat.card_congr (Equiv.ofBijective (proj 2 F)
-        ⟨KFacts.proj_injective_of_charTwo, proj_surjective (r := 2) (K := F)⟩).symm
+        ⟨Quasithin.Sp4.proj_injective, proj_surjective (r := 2) (K := F)⟩).symm
     rw [hPcard, card_statedSp_two F, card_statedSp_two (fixedField τ), hF]
     exact evenSp4_three_mul_dvd _ hdiv
 

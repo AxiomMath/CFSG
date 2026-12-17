@@ -7,6 +7,7 @@ public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2SmallestAut
 public import CFSG.LocalAnalysis.SeitzReduction.E6PilotFieldNormalizeCentralizer
 public import CFSG.LocalAnalysis.SeitzReduction.LinearPilotQ2LFiveFldData
 public import CFSG.Sporadic.Schreier.J4SSylowBase
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 

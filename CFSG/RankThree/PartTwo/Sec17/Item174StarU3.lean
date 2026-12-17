@@ -65,7 +65,7 @@ theorem U3.starCore_hypSU [Finite K] (h : UnitaryFieldData p f K) (hq : p ^ f % 
       (by rw [hc, tau_comm, mul_inv_cancel_right]; exact Subgroup.mem_zpowers _)
       (by rw [hc, mul_assoc, tau_comm h ω x, inv_mul_cancel_left]; exact Subgroup.mem_zpowers _))
   have key : ⁅D.comap φ, Subgroup.zpowers c⁆ = ⊥ :=
-    commutator_zpowers_eq_bot
+    commutator_zpowers_eq_bot_of_commute
       (comm_tau_omega h hω hωb (hD.comap_of_injective φ hφ) hsN hTN)
   have := congrArg (Subgroup.map φ) key
   rw [Subgroup.map_commutator, Subgroup.map_comap_eq_self_of_surjective hφs, ← hg,

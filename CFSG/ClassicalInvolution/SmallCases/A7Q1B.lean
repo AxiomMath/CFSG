@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.Asc77.AscT7ATwin
 public import CFSG.ClassicalInvolution.AschTight.Sec6GenAPI2
 public import CFSG.Fischer.Classification.Recognition.PSU6
 public import CFSG.LocalAnalysis.RankTwoShapes.UnitaryFour.Bridge
+import CFSG.Mathlib.GroupTheory.PGroup
+import CFSG.Shared.ClassicalInvolution.AschTight.Sec6GenAPI2
 
 public section
 
@@ -22,7 +24,7 @@ theorem isSylow2In_sup_of_twin (hΩ : HypOmegaGen Ω) {K K' R R' : Subgroup G} {
     (hc : Commutes R R') : IsSylow2In (R ⊔ R') (K ⊔ K') := by
   have hKN : K' ≤ Subgroup.normalizer (K : Set G) :=
     Sec6Gen.le_normalizer_of_twin hΩ hK' hK hne hz' hz
-  have hprod := T7A.card_sup_mul_card_inf hKN
+  have hprod := LocalAnalysis.UniquenessCase.PartTwo.card_sup_mul_card_inf_of_le_normalizer hKN
   rw [sup_comm] at hprod
   have h8 : 8 ≤ Nat.card R := Sec6Gen.eight_le_of_mem_RSet hΩ (mem_RSet_of_isSylow2In hK hR)
   have h8' : 8 ≤ Nat.card R' :=
@@ -48,7 +50,7 @@ theorem isSylow2In_sup_of_twin (hΩ : HypOmegaGen Ω) {K K' R R' : Subgroup G} {
     · have := Subgroup.card_le_of_le (Subgroup.zpowers_le.mpr ⟨hzR, hzR'⟩ :
         Subgroup.zpowers z ≤ R ⊓ R')
       rwa [Nat.card_zpowers, hz2] at this
-  have hprodR := T7A.card_sup_mul_card_inf (T7A.le_normalizer_of_commutes hc)
+  have hprodR := LocalAnalysis.UniquenessCase.PartTwo.card_sup_mul_card_inf_of_le_normalizer (T7A.le_normalizer_of_commutes hc)
   rw [hinfR] at hprodR
   have ha := natCard_eq_pow_of_isSylow2In hR
   have hb := natCard_eq_pow_of_isSylow2In hR'
@@ -57,7 +59,7 @@ theorem isSylow2In_sup_of_twin (hΩ : HypOmegaGen Ω) {K K' R R' : Subgroup G} {
       (Nat.card ↥K).factorization 2 + (Nat.card ↥K').factorization 2 := by
     have := congrArg (fun n => n.factorization 2) hprod
     simp only [Nat.factorization_mul hQ0 hN0, Nat.factorization_mul Nat.card_pos.ne'
-      Nat.card_pos.ne', Finsupp.add_apply, hinfK] at this
+      Nat.card_pos.ne', add_apply, hinfK] at this
     exact this
   have hRR : Nat.card ↥(R ⊔ R') = 2 ^ (Nat.card ↥(K ⊔ K')).factorization 2 := by
     have h1 : Nat.card ↥(R' ⊔ R) = Nat.card ↥(R ⊔ R') := by rw [sup_comm]
@@ -104,22 +106,10 @@ theorem exists_conj_sylow_pair (hΩ : HypOmegaGen Ω) {K K' R R' R₀ R₀' : Su
   obtain ⟨g, hgQ, hg⟩ := exists_conjSub_eq_of_isSylow2In hQ₀ hQ
   obtain ⟨hgK, hgK'⟩ := conjSub_eq_of_mem_sup hΩ hK hK' hne hz hz' hgQ
   have hle : conjSub g (R₀ ⊔ R₀') = R ⊔ R' := hg
-  rw [T7A.conjSub_sup_eq] at hle
+  rw [Sec7.conjSub_sup_eq] at hle
   refine ⟨g, hgQ, eq_of_le_sup hR hQ.2.1 (hgK ▸ hR₀.conj g) (hle ▸ le_sup_left), ?_⟩
   have hQ' : IsPGroup 2 ↥(R' ⊔ R) := by rw [sup_comm]; exact hQ.2.1
   exact eq_of_le_sup hR' hQ' (hgK' ▸ hR₀'.conj g) (by rw [sup_comm, ← hle]; exact le_sup_right)
-
-theorem exists_commuting_sylow_twin (hΩ : HypOmegaGen Ω) {K K' : Subgroup G} {z : G}
-    (hK : K ∈ Ω) (hK' : K' ∈ Ω) (hne : K' ≠ K) (hz : IsUniqueInvolution K z)
-    (hz' : IsUniqueInvolution K' z) :
-    ∃ R R' : Subgroup G, IsSylow2In R K ∧ IsSylow2In R' K' ∧ Commutes R R' := by
-  obtain ⟨R, hR, -⟩ := IsSylow2In.exists_ge (isPGroup_two_bot (G := G)) (bot_le : ⊥ ≤ K)
-  obtain ⟨R', hR', hfix⟩ := exists_sylow_normalized hR.2.1
-    (hR.1.trans (Sec6Gen.le_normalizer_of_twin hΩ hK hK' hne.symm hz hz'))
-  have hRn : R ≤ Subgroup.normalizer (R' : Set G) := fun r hr =>
-    mem_normalizer_iff_conjSub_eq.mpr (hfix r hr)
-  exact ⟨R, R', hR, hR', Sec6Gen.commutes_of_twin_of_isPGroup hΩ hK hK' hne.symm hz hz' hR.1
-    hR'.1 (hR.2.1.to_sup_of_normal_right' hR'.2.1 hRn)⟩
 
 theorem exists_sylow_pair_of_mem (hΩ : HypOmegaGen Ω) {K K' : Subgroup G} {z : G} (hK : K ∈ Ω)
     (hK' : K' ∈ Ω) (hne : K' ≠ K) (hz : IsUniqueInvolution K z) (hz' : IsUniqueInvolution K' z)
@@ -132,7 +122,7 @@ theorem exists_sylow_pair_of_mem (hΩ : HypOmegaGen Ω) {K K' : Subgroup G} {z :
   obtain ⟨g, hgQ, hg⟩ := exists_conjSub_eq_of_isSylow2In hQ₀ hP
   obtain ⟨hgK, hgK'⟩ := conjSub_eq_of_mem_sup hΩ hK hK' hne hz hz' hgQ
   refine ⟨conjSub g R₀, conjSub g R₀', hgK ▸ hR₀.conj g, hgK' ▸ hR₀'.conj g, hc₀.conjSub g, ?_⟩
-  rw [← T7A.conjSub_sup_eq, hg]
+  rw [← Sec7.conjSub_sup_eq, hg]
   exact huP (Subgroup.mem_zpowers u)
 
 end CFSG.ClassicalInvolution.A7Q.Gen

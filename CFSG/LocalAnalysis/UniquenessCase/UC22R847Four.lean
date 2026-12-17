@@ -18,6 +18,7 @@ import CFSG.LocalAnalysis.UniquenessCase.UC22Sec7Three
 import CFSG.LocalAnalysis.UniquenessCase.UC6R77Three
 import CFSG.LocalAnalysis.UniquenessCase.UC6S846j
 import CFSG.LocalAnalysis.UniquenessCase.UC7P3ThreeKIBA6
+import CFSG.Shared.RankThree.PartOne.TCB.SchreierFinal
 
 public section
 
@@ -38,9 +39,9 @@ theorem r847_dataOfSetup4
   have hB3 : BadNoStrongThree := PartOne.Section7.badNoStrongThree_holds
   have hG3 := RankThreeTheoremC.KFactProofs.gls3StronglyThreeEmbeddedPlus_holds
   have hK3 : StronglyEmbeddedThree :=
-    PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3 CFSG.AGLEmbedding.kFactCatalogSchreier_holds
+    PartOne.Section7.StronglyEmbeddedThree_of_KIB hG3 AGLEmbedding.kFactCatalogSchreier
       (PartOne.Section7.StronglyEmbeddedThreeKIB_of_small hG3 PartOne.Section7.KIB3Small_holds)
-  have hgr := CFSG.HardMathSupport.Foote.FamilyReduction.griessAllModelsStatement
+  have hgr := CFSG.Milestones.cl_lit_griess_schur_multipliers_all_models_statement
   have hC76 := PartOne.Section7.c76Three_of_inputs hSE hK3 hB3 hS hU S
   have hUse := UC6.r77Use_dataOfSetup4_of_K36_of_C76Three hSE (UCK.k36_of_eqlStar
       (UCK.k36EqlStar_of_catalog CFSG.LieType.SeitzGeneration.kFactSeitzRankTwo_holds

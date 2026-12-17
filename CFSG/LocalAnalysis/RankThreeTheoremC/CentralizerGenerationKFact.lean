@@ -40,7 +40,7 @@ theorem ExtremalObstruction.mem_layer_quotient (hS : Setting G) {p : ℕ}
     CFSG.ComponentClassification.Layer.normal _
   have hinf := inf_comap_ne_bot_of_dvd_card O (P.subtype hPH) hdvd
   set L : Subgroup G := ((rankThreeLayer (⊤ : Subgroup (H ⧸ O))).comap π).map H.subtype with hL
-  have hHL : H ≤ normalizer (L : Set G) := CFSG.ABGTheoremB.le_normalizer_map_subtype H _
+  have hHL : H ≤ normalizer (L : Set G) := le_normalizer_map_subtype' H _
   have hSL : (P : Subgroup G) ⊓ L ≠ ⊥ := by
     intro hbot
     apply hinf

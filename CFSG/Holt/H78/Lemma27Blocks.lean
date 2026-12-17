@@ -162,7 +162,7 @@ theorem alternatingGroup_inf_stabilizer_le_pairProducts {N : Subgroup (Perm Δ)}
     rw [Subgroup.closure_le]
     intro σ hσ
     have hσ' : σ.IsThreeCycle := hσ
-    obtain ⟨c, d, e, hcd, hce, hde, -⟩ := Finset.card_eq_three.mp hσ'.card_support
+    obtain ⟨c, d, e, hcd, hce, hde, -⟩ := Finset.card_eq_three.mp hσ'.card_supportFinset
     have h0 : (swap c e * swap c d).IsThreeCycle :=
       Perm.isThreeCycle_swap_mul_swap_same hce hcd hde.symm
     obtain ⟨g, rfl⟩ := isConj_iff.mp (Perm.isConj_iff_cycleType_eq.mpr
@@ -253,33 +253,6 @@ theorem coord_holtDelta_eq (α β : Ω) :
 
 end HoltData
 
-theorem relIndex_sup_zpowers_le_two {X : Type*} [Group X] {A : Subgroup X} {s : X}
-    (hs : s * s = 1) (hsA : ∀ p ∈ A, s * p * s⁻¹ ∈ A) :
-    A.relIndex (A ⊔ Subgroup.zpowers s) ≤ 2 := by
-  have hsN : s ∈ Subgroup.normalizer (A : Set X) := Subgroup.mem_normalizer_iff.mpr fun p =>
-    ⟨hsA p, fun h => by
-      have h1 := hsA _ h
-      rwa [show s * (s * p * s⁻¹) * s⁻¹ = p by
-        rw [inv_eq_of_mul_eq_one_right hs]
-        calc s * (s * p * s) * s = (s * s) * p * (s * s) := by group
-          _ = p := by rw [hs, one_mul, mul_one]] at h1⟩
-  have hle : A ⊔ Subgroup.zpowers s ≤ Subgroup.normalizer (A : Set X) :=
-    sup_le Subgroup.le_normalizer (Subgroup.zpowers_le.mpr hsN)
-  have := (Subgroup.normal_subgroupOf_iff_le_normalizer le_sup_left).mpr hle
-  set s' : ↥(A ⊔ Subgroup.zpowers s) := ⟨s, Subgroup.mem_sup_right (Subgroup.mem_zpowers s)⟩
-  have hsup : A.subgroupOf (A ⊔ Subgroup.zpowers s) ⊔ Subgroup.zpowers s' = ⊤ := by
-    apply Subgroup.map_injective (A ⊔ Subgroup.zpowers s).subtype_injective
-    rw [Subgroup.map_sup, MonoidHom.map_zpowers, Subgroup.subgroupOf_map_subtype,
-      inf_of_le_left le_sup_left, ← MonoidHom.range_eq_map, Subgroup.range_subtype]
-    rfl
-  rw [Subgroup.relIndex, ← Subgroup.relIndex_top_right, ← hsup, Subgroup.relIndex_sup_left,
-    ← Subgroup.inf_relIndex_right]
-  have h2 : orderOf s' ∣ 2 := orderOf_dvd_of_pow_eq_one (Subtype.ext (by
-    rw [Subgroup.coe_pow, sq]
-    exact hs))
-  refine Nat.le_of_dvd two_pos ((Subgroup.relIndex_dvd_card _ _).trans ?_)
-  rwa [Nat.card_zpowers]
-
 namespace HoltData
 
 variable {G : Type*} [Group G] [Finite G] {Ω : Type*} [MulAction G Ω] (D : HoltData G Ω)
@@ -340,7 +313,7 @@ theorem relIndex_pi_pairProducts_le_two {α β : Ω} {s : jHull G Ω}
       ((Subgroup.closure ((↑) ⁻¹' longInvSwap G Ω α β : Set (jHull G Ω))).map
         (MonoidHom.pi D.ρ)) ≤ 2 := by
   rw [D.map_closure_longInvSwap_eq hs]
-  refine relIndex_sup_zpowers_le_two (funext fun i => ?_) fun p hp =>
+  refine GroupTheory.relIndex_sup_zpowers_le_two (funext fun i => ?_) fun p hp =>
     (Subgroup.mem_pi _).mpr fun i _ => ?_
   · exact mul_self_eq_one_of_mem_longInv (D.rho_mem_swapSet hs i).2.1
   · exact conj_mem_pairProducts_of_mem_swapSet (D.rho_mem_swapSet hs i)

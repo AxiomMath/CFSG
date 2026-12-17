@@ -2,6 +2,9 @@ module
 
 public import CFSG.LocalAnalysis.GLTheoremB.MovingAround.Proofs.Lemma138
 public import CFSG.LocalAnalysis.GL83PartI.I_22_6
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Lattice
+import CFSG.LocalAnalysis.ProperTwoGeneratedCore.AschbacherEscapingRankTwo
 
 public section
 
@@ -52,7 +55,7 @@ theorem gLALayer_layer (_hp : p.Prime) (hcore : GLAPPrimeCore p Q = ⊥) :
   have hJc : IsComponentOf J ⊤ :=
     CFSG.HardMathSupport.Timmesfeld.ComponentBalance.i116n_isComponentOf_of_glaPComponent hcore hJ
   exact le_sSup (show IsComponentOf J (GLAPLayer p (⊤ : Subgroup Q)) from
-    ⟨hJY, isSubnormal_of_le_of_le hJc.2.1 hJY le_top, hJc.2.2⟩)
+    ⟨hJY, Quasithin.A3.subnormal_of_le_of_le hJc.2.1 hJY le_top, hJc.2.2⟩)
 
 theorem exists_W (hp : p.Prime) (hI181 : Lemma138.InputI181) (hQK : IsKGroup Q)
     {K M' Ft : Subgroup Q} (hFp : IsPGroup p ↥Ft) (hKM : IsSubnormal K M')
@@ -69,11 +72,11 @@ theorem exists_W (hp : p.Prime) (hI181 : Lemma138.InputI181) (hQK : IsKGroup Q)
     refine le_bot_iff.1 (sSup_le fun J hJ => ?_)
     rw [hcon J hJ]
   have hZ0X : IsSubnormal (K ⊓ X) X := by
-    have h1 := isSubnormal_inf hKM X
+    have h1 := IsSubnormal.inf hKM X
     rwa [inf_eq_right.2 hCF] at h1
   have hJX : GLAPComponent p X J :=
     CFSG.HardMathSupport.Solomon.LocalBalance.Lemma512Ns.glaPComponent_up hp hJ inf_le_right
-      (isSubnormal_trans' hJ.2.1 hZ0X)
+      (GLTheoremA.I142N.isSubnormal_trans' hJ.2.1 hZ0X)
   have hbal : GLAPLayer p X ≤ Y := hI181 Q p hp hQK Ft hFp
   have hJlay : J ≤ GLAPLayer p X := le_sSup hJX
   have hJY : J ≤ Y := hJlay.trans hbal
@@ -90,21 +93,11 @@ section GLevel
 
 variable {G : Type} [Group G] [Finite G] {p : ℕ}
 
-theorem card_barX_of_isPGroup (hp : p.Prime) {N H : Subgroup G} (hH : IsPGroup p ↥H)
-    (hHN : H ≤ N) : Nat.card ↥(barX p N H) = Nat.card ↥H := by
-  have hinj := injective_barX_comp hp hH hHN
-  have hr : ((QuotientGroup.mk' (GLAPPrimeCore p ↥N)).comp (H.subgroupOf N).subtype).range =
-      barX p N H := by
-    rw [MonoidHom.range_comp, Subgroup.range_subtype]
-    rfl
-  rw [← hr, Nat.card_congr (MonoidHom.ofInjective hinj).toEquiv.symm,
-    Nat.card_congr (Subgroup.subgroupOfEquivOfLe hHN).toEquiv]
-
 theorem card_le_pow_of_isElemAbelian_quot (hp : p.Prime) {N : Subgroup G} {m : ℕ}
     (hm : CFSG.Open.pRank p N ≤ m) {A : Subgroup (↥N ⧸ GLAPPrimeCore p ↥N)}
     (hA : IsElemAbelian p A) : Nat.card ↥A ≤ p ^ m := by
   have : Fact p.Prime := ⟨hp⟩
-  obtain ⟨k, hk⟩ := (Lemma137.isPGroup_of_isElemAbelian hA).exists_card_eq
+  obtain ⟨k, hk⟩ := (RankThreeTheoremC.isPGroup_of_openIsElemAbelian hA).exists_card_eq
   have h1 : k ≤ CFSG.Open.pRank p A := CFSG.SectionRank.le_pRank hp.one_lt le_rfl hA hk
   have h2 : CFSG.Open.pRank p A ≤
       CFSG.Open.pRank p (⊤ : Subgroup (↥N ⧸ GLAPPrimeCore p ↥N)) :=
@@ -167,7 +160,7 @@ theorem sc_of_maximal {Q : Type} [Group Q] [Finite Q] {p : ℕ} {B : Subgroup Q}
     (hmax : ∀ A : Subgroup Q, IsElemAbelian p A → Nat.card ↥A ≤ Nat.card ↥B) :
     ∀ y ∈ Subgroup.centralizer (B : Set Q), y ^ p = 1 → y ∈ B := by
   intro y hy hyp
-  have hz : IsElemAbelian p (Subgroup.zpowers y) := isElemAbelian_zpowers hyp
+  have hz : IsElemAbelian p (Subgroup.zpowers y) := Quasithin.isElemAbelian_zpowers_of_pow_eq_one hyp
   have hcomm : ∀ a ∈ B, ∀ b ∈ Subgroup.zpowers y, a * b = b * a := by
     intro a ha b hb
     have hb' : b ∈ Subgroup.centralizer (B : Set Q) := (Subgroup.zpowers_le.2 hy) hb
@@ -241,7 +234,7 @@ theorem kt_package (hL133 : Lemma133Statement) (hL137i : Lemma137_iStatement)
     (Lemma137.dvd_card_of_pPrimeCore_eq_bot hp hPiL.2.1).trans (Subgroup.card_quotient_dvd_card _)
   have hJt1 : 1 ≤ CFSG.Open.pRank p (barX p (Nof T) (Nof T ⊓ L)) := by
     have hBLp : IsPGroup p ↥(B ⊓ L) :=
-      Lemma137.isPGroup_of_isElemAbelian (Lemma137.isElemAbelian_mono (E := B ⊓ L) (F := B)
+      RankThreeTheoremC.isPGroup_of_openIsElemAbelian (l119_isElemAbelian_of_le (H := B ⊓ L) (K := B)
         inf_le_left hBel)
     have hBLN : B ⊓ L ≤ Nof T := inf_le_left.trans hBN
     have h1 : 1 ≤ CFSG.Open.pRank p (barX p (Nof T) (B ⊓ L)) := by
@@ -249,7 +242,7 @@ theorem kt_package (hL133 : Lemma133Statement) (hL137i : Lemma137_iStatement)
       exact Lemma137.one_le_pRank_of_dvd hp hdvdL
     exact h1.trans (CFSG.SectionRank.pRank_mono hp1 (barX_mono_of_le p (inf_le_inf_right L hBN)))
   have hdvdJt : p ∣ Nat.card ↥(barX p (Nof T) (Nof T ⊓ L)) :=
-    Lemma137.dvd_card_of_one_le_pRank hp hJt1
+    RankFourTheoremC.dvd_card_of_one_le_pRank hp hJt1
   have hJtTypes : (∃ k : ℕ, IsAltType (k * p + 2) ↥(barX p (Nof T) (Nof T ⊓ L))) ∨
       (∃ k : ℕ, Nonempty (↥(barX p (Nof T) (Nof T ⊓ L)) ≃* Equiv.Perm (Fin (k * p)))) ∨
       (∃ (ε : Bool) (n : ℕ), 1 ≤ n ∧ HasFixedPointFreeOrder ε n p ∧
@@ -274,7 +267,7 @@ theorem kt_package (hL133 : Lemma133Statement) (hL137i : Lemma137_iStatement)
     · exact absurd ⟨hY.symm.trans e⟩ (hNo7 h hL h3)
   have : IsSimpleGroup ↥(barX p (Nof T) (derivedInf (Nof T ⊓ L))) := hsimp
   have hKt := Lemma137.kt_types hp hp2 hOm hKeq hnc hdvdJt hJtTypes
-  have hKN : derivedInf (Nof T ⊓ L) ≤ Nof T := (Sec13d.derivedInf_le _).trans inf_le_left
+  have hKN : derivedInf (Nof T ⊓ L) ≤ Nof T := (Claims126b.dinf_le _).trans inf_le_left
   have hdvdKt : p ∣ Nat.card ↥(barX p (Nof T) (derivedInf (Nof T ⊓ L))) :=
     Lemma137.dvd_card_kt hp hp2 hKeq hdvdJt hj
   have hOK : GLAPPrimeCoreOf p (derivedInf (Nof T ⊓ L)) ≤ GLAPPrimeCoreOf p (Nof T) :=
@@ -302,7 +295,7 @@ theorem lemma138_of_inputs (hL133 : Lemma133Statement) (hL137i : Lemma137_iState
   have : Fact p.Prime := ⟨hp⟩
   have hp1 : 1 < p := hp.one_lt
   have hBel : IsElemAbelian p B := h.bOne.1.1
-  have hBp : IsPGroup p ↥B := Lemma137.isPGroup_of_isElemAbelian hBel
+  have hBp : IsPGroup p ↥B := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hBel
   have hBN : B ≤ Nof T := hL137i h
   have hcardB : Nat.card B = p ^ m := hS.card_eq h.bOne
   have hm4 : 4 ≤ m := hS.four_le
@@ -326,13 +319,13 @@ theorem lemma138_of_inputs (hL133 : Lemma133Statement) (hL137i : Lemma137_iState
   have h133 := (hL133 h).2 L hL
   have hBL : B ≤ Subgroup.normalizer (L : Set G) := h133.2.1
   have hrankBL : CFSG.Open.pRank p (B ⊓ L) = CFSG.Open.pRank p L := h133.2.2.2.2
-  have hKN : derivedInf (Nof T ⊓ L) ≤ Nof T := (Sec13d.derivedInf_le _).trans inf_le_left
+  have hKN : derivedInf (Nof T ⊓ L) ≤ Nof T := (Claims126b.dinf_le _).trans inf_le_left
   have : IsSimpleGroup ↥(barX p (Nof T) (derivedInf (Nof T ⊓ L))) := hKs
   obtain ⟨-, hsplit2, hdirect, -, hpRank⟩ :=
     Lemma137.barX_transfer hp hKN hBN hOK hKnc hBdec hBel hrankK
   have hBt : IsElemAbelian p (barX p (Nof T) B) := isElemAbelian_barX hBel
   have hcardBt : Nat.card ↥(barX p (Nof T) B) = p ^ m :=
-    (card_barX_of_isPGroup hp hBp hBN).trans hcardB
+    (Lemma1315b.card_barX_eq hp hBp hBN).trans hcardB
   have hB4 : 4 ≤ CFSG.Open.pRank p (barX p (Nof T) B) := by
     rw [rank_barX_of_isPGroup hp hBp hBN]
     exact hm4.trans (CFSG.SectionRank.le_pRank hp1 le_rfl hBel hcardB)
@@ -342,14 +335,14 @@ theorem lemma138_of_inputs (hL133 : Lemma133Statement) (hL137i : Lemma137_iState
       Nat.card ↥A ≤ Nat.card ↥(barX p (Nof T) B) := fun A hA => by
     rw [hcardBt]
     exact card_le_pow_of_isElemAbelian_quot hp hrankN hA
-  have hFel : IsElemAbelian p F := Lemma137.isElemAbelian_mono hFB hBel
-  have hFp : IsPGroup p ↥F := Lemma137.isPGroup_of_isElemAbelian hFel
+  have hFel : IsElemAbelian p F := l119_isElemAbelian_of_le hFB hBel
+  have hFp : IsPGroup p ↥F := RankThreeTheoremC.isPGroup_of_openIsElemAbelian hFel
   have hFN : F ≤ Nof T := hFB.trans hBN
   have hFt : barX p (Nof T) F ≤ barX p (Nof T) B := barX_mono_of_le p hFB
   have hFtp : IsPGroup p ↥(barX p (Nof T) F) :=
-    Lemma137.isPGroup_of_isElemAbelian (isElemAbelian_barX hFel)
+    RankThreeTheoremC.isPGroup_of_openIsElemAbelian (isElemAbelian_barX hFel)
   have hFi : Nat.card ↥(barX p (Nof T) B) ≤ p ^ 2 * Nat.card ↥(barX p (Nof T) F) := by
-    rw [card_barX_of_isPGroup hp hBp hBN, card_barX_of_isPGroup hp hFp hFN]
+    rw [Lemma1315b.card_barX_eq hp hBp hBN, Lemma1315b.card_barX_eq hp hFp hFN]
     exact hFcard
   have hF2 : 2 ≤ CFSG.Open.pRank p (barX p (Nof T) F) := by
     rw [rank_barX_of_isPGroup hp hFp hFN]
@@ -375,25 +368,25 @@ theorem lemma138_of_inputs (hL133 : Lemma133Statement) (hL137i : Lemma137_iState
   have hCF : Subgroup.centralizer ((barX p (Nof T) F : Subgroup _) :
       Set (↥(Nof T) ⧸ GLAPPrimeCore p ↥(Nof T))) ≤ barX p (Nof T) (M ⊓ Nof T) :=
     (Subgroup.centralizer_le_normalizer _).trans (hΓM _ hFt hF2)
-  have hLM : IsSubnormal L M := isSubnormal_trans' hL.2.1 (istar_isSubnormal p M D)
+  have hLM : IsSubnormal L M := GLTheoremA.I142N.isSubnormal_trans' hL.2.1 (istar_isSubnormal p M D)
   have hKsn : IsSubnormal (derivedInf (Nof T ⊓ L)) (Nof T ⊓ L) :=
-    IsSubnormal.step (Sec13d.derivedInf_le _)
-      ((Subgroup.normal_subgroupOf_iff_le_normalizer (Sec13d.derivedInf_le _)).2
+    IsSubnormal.step (Claims126b.dinf_le _)
+      ((Subgroup.normal_subgroupOf_iff_le_normalizer (Claims126b.dinf_le _)).2
         (fun b hb => Sec13d.mem_normalizer_derivedInf (Subgroup.le_normalizer hb)))
       (IsSubnormal.refl _)
   have hKM : IsSubnormal (barX p (Nof T) (derivedInf (Nof T ⊓ L))) (barX p (Nof T) (M ⊓ Nof T)) := by
     have h1 : IsSubnormal (Nof T ⊓ L) (Nof T ⊓ M) := by
-      have := isSubnormal_inf hLM (Nof T)
+      have := IsSubnormal.inf hLM (Nof T)
       rwa [inf_comm L, inf_comm M] at this
     have h2 : IsSubnormal (derivedInf (Nof T ⊓ L)) (M ⊓ Nof T) := by
       rw [inf_comm M]
-      exact isSubnormal_trans' hKsn h1
+      exact GLTheoremA.I142N.isSubnormal_trans' hKsn h1
     exact isSubnormal_barX p h2
   have hBnorm : B ≤ Subgroup.normalizer ((derivedInf (Nof T ⊓ L) : Subgroup G) : Set G) := by
     intro b hb
     have hN : b ∈ Subgroup.normalizer ((Nof T : Subgroup G) : Set G) :=
-      Lemma137.mem_normalizer_normalizer_of (hBN hb)
-    exact Sec13d.mem_normalizer_derivedInf (Sec13d.mem_normalizer_inf_of hN (hBL hb))
+      mem_normalizer_normalizer_of (hBN hb)
+    exact Sec13d.mem_normalizer_derivedInf (WeakClosure81.seven_twelve_root_mem_normalizer_inf hN (hBL hb))
   have hKB : barX p (Nof T) B ≤ Subgroup.normalizer
       ((barX p (Nof T) (derivedInf (Nof T ⊓ L)) : Subgroup _) : Set _) :=
     barX_le_normalizer hBnorm

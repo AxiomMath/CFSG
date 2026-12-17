@@ -16,34 +16,6 @@ open CFSG.Quasithin CFSG.Open Subgroup CFSG.LocalAnalysis.UniquenessCase.UC22
 
 variable {G : Type} [Group G] [Finite G]
 
-omit [Finite G] in
-theorem MBarGT.mono {M V₀ V : Subgroup G} {m n : ℕ} (h : MBarGT M V₀ V n) (hmn : m ≤ n) :
-    MBarGT M V₀ V m := by
-  unfold MBarGT at h ⊢
-  have hp : 2 ^ (m + 1) ≤ 2 ^ (n + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
-  exact ⟨fun x hx h1 h2 => le_trans (Nat.mul_le_mul_right _ hp) (h.1 x hx h1 h2),
-    fun h3 => le_trans (Nat.mul_le_mul_right _ hp) (h.2 h3)⟩
-
-theorem MBarGT.two_pow_le_card {M V₀ V : Subgroup G} {n : ℕ} (h : MBarGT M V₀ V n) :
-    2 ^ (n + 1) ≤ Nat.card V := by
-  classical
-  by_cases hex : ∃ m ∈ M, ¬ CentralizesMod V₀ V m ∧ CentralizesMod V₀ V (m * m)
-  · obtain ⟨m, hm, h1, h2⟩ := hex
-    have h3 := h.1 m hm h1 h2
-    have hpos : 0 < Nat.card (centMod V₀ V m) := by
-      have : Nonempty (centMod V₀ V m) := ⟨⟨1, V.one_mem, by simp⟩⟩
-      exact Nat.card_pos
-    calc 2 ^ (n + 1) ≤ 2 ^ (n + 1) * Nat.card (centMod V₀ V m) :=
-          Nat.le_mul_of_pos_right _ hpos
-      _ ≤ Nat.card V := h3
-  · have hprem : ∀ m ∈ M, CentralizesMod V₀ V (m * m) → CentralizesMod V₀ V m := by
-      intro m hm h2
-      by_contra h1
-      exact hex ⟨m, hm, h1, h2⟩
-    have h3 := h.2 hprem
-    calc 2 ^ (n + 1) ≤ 2 ^ (n + 1) * Nat.card V₀ := Nat.le_mul_of_pos_right _ Nat.card_pos
-      _ ≤ Nat.card V := h3
-
 private theorem exists_relIndex_two_of_mem {E : Subgroup G} (hE : IsElemAbelian 2 E)
     (h4 : 4 ≤ Nat.card E) {x : G} (hx : x ∈ E) :
     ∃ B : Subgroup G, B ≤ E ∧ B.relIndex E = 2 ∧ x ∈ B := by
@@ -68,7 +40,7 @@ private theorem conjSubgroup_le_wClos_one {V T : Subgroup G} (hV : IsElemAbelian
   intro x hx
   have hEel : IsElemAbelian 2 (conjSubgroup V g) := E3.isElemAbelian_conjSubgroup hV g
   have hEcard : 4 ≤ Nat.card (conjSubgroup V g) := by
-    rw [E3.card_conjSubgroup]
+    rw [S153E.card_conjSubgroup153]
     exact h4
   obtain ⟨B, hBE, hBrel, hxB⟩ := exists_relIndex_two_of_mem hEel hEcard hx
   have hmem : B ∈ E3.gammaSet V 1 T := by
@@ -102,7 +74,7 @@ theorem normalizer_wClos_one_le {V T : Subgroup G} (hV : IsElemAbelian 2 V) (h4 
   have hW0_le : E3.wClos V 0 T ≤ conjSubgroup (E3.wClos V 0 T) n⁻¹ :=
     E3.wClos_le_of_forall hconj_one_le
   have heq : E3.wClos V 0 T = conjSubgroup (E3.wClos V 0 T) n⁻¹ :=
-    Subgroup.eq_of_le_of_card_ge hW0_le (by rw [E3.card_conjSubgroup])
+    Subgroup.eq_of_le_of_card_ge hW0_le (by rw [S153E.card_conjSubgroup153])
   have hconj := congrArg (fun X : Subgroup G => conjSubgroup X n) heq
   rw [hconj, conjSubgroup_conjSubgroup, inv_mul_cancel, conjSubgroup_one]
 

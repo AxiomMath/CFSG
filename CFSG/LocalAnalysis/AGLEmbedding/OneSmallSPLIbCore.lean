@@ -5,6 +5,7 @@ public import CFSG.LocalAnalysis.AGLEmbedding.GapROneBSAux
 public import CFSG.LocalAnalysis.AGLEmbedding.UPrimeComponents
 public import CFSG.Assembly.ComponentTypeDefs
 public import CFSG.Assembly.RankThreeEvenDefs
+import CFSG.Shared.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
 
 public section
 namespace CFSG.AGLEmbedding
@@ -59,7 +60,7 @@ theorem D1OneSmallData.pCorePreimage_inf_ne_bot_of_core (h3 : D1PhaseThree p P M
   have hcen : barM M X₁ ≤ CFSG.pCore p (↥M ⧸ CFSG.pCore 2 ↥M) := by
     refine le_pCore_of_le_centralizer_components hX₁p hcomp fun l hl => ?_
     by_cases hl2 : l = 2
-    · rw [hl2, pCore_quotient_pCore_eq_bot']
+    · rw [hl2, SteinbergBS.pCore_quotient_pCore_eq_bot]
       exact Subgroup.le_centralizer_iff.mp bot_le
     by_cases hlp : l = p
     · rw [hlp]

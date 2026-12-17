@@ -21,35 +21,8 @@ section Sp4
 variable {K : Type} [Field K] [Finite K]
 
 omit [Finite K] in
-theorem spScalars_eq_bot [CharP K 2] : spScalars 2 K = ⊥ := by
-  rw [eq_bot_iff]
-  intro g hg
-  rw [Subgroup.mem_subgroupOf, StatedScalars, MonoidHom.mem_range] at hg
-  obtain ⟨c, hc⟩ := hg
-  have hmat : spMat g = Matrix.scalar (Fin 2 ⊕ Fin 2) (c : K) := by
-    change ((g : GL (Fin 2 ⊕ Fin 2) K) : Matrix (Fin 2 ⊕ Fin 2) (Fin 2 ⊕ Fin 2) K) = _
-    rw [← hc, Matrix.GeneralLinearGroup.coe_scalar]
-  have hs := congrFun₂ (mem_statedSp_iff.mp g.2) (Sum.inl 0) (Sum.inr 0)
-  have hs' : (c : K) * (c : K) = 1 := by
-    have h2 : (spMat g)ᵀ * fromBlocks 0 1 (-1) 0 * spMat g =
-        fromBlocks 0 1 (-1) 0 := mem_statedSp_iff.mp g.2
-    rw [hmat] at h2
-    have := congrFun₂ h2 (Sum.inl 0) (Sum.inr 0)
-    simpa [Matrix.scalar_apply, Matrix.diagonal_transpose, Matrix.diagonal_mul,
-      Matrix.mul_diagonal] using this
-  have hc1 : (c : K) = 1 := CharTwo.sq_injective (by
-    show (c : K) ^ 2 = 1 ^ 2
-    rw [one_pow, sq]
-    exact hs')
-  rw [Subgroup.mem_bot]
-  apply statedSp_ext
-  show spMat g = spMat 1
-  rw [hmat, hc1, map_one]
-  rfl
-
-omit [Finite K] in
 theorem proj_injective_charTwo [CharP K 2] : Function.Injective (proj 2 K) := by
-  rw [← MonoidHom.ker_eq_bot_iff, ker_proj, spScalars_eq_bot]
+  rw [← MonoidHom.ker_eq_bot_iff, ker_proj, RankThree.PartTwo.KFacts.spScalars_eq_bot]
 
 theorem isPGroup_unipotent (hK : ∃ k : ℕ, Nat.card K = 2 ^ k) : IsPGroup 2 ↥(unipotent 2 K) := by
   obtain ⟨k, hk⟩ := hK
@@ -85,7 +58,7 @@ theorem a312For_projSp4 [CharP K 2] {f : ℕ} (hf : Nat.card K = 2 ^ f) (hf2 : 2
       (fun j : Fin 2 => (Q2 K j).map (proj 2 K)) := symplectic_two_residualOvergroupsAt hK
   obtain ⟨P, hP⟩ := exists_sylow_projUnipotent (K := K) 2 (r := 2) (by norm_num)
   have hU : CFSG.QuasithinUnique.IsSylowTwoOf (projUnipotent 2 K) ⊤ :=
-    hP ▸ CFSG.QuasithinUnique.isSylowTwoOf_top_of_sylow P
+    hP ▸ Quasithin.H13.L32A.C.SkPf.isSylowTwoOf_sylow P
   have : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
   have hN : Subgroup.normalizer (projUnipotent 2 K : Set (StatedProj (StatedSp 2 K))) =
       projBorel 2 K := normalizer_projUnipotent 2 (by norm_num)

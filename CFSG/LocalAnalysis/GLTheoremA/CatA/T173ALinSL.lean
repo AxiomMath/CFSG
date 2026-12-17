@@ -26,16 +26,6 @@ theorem lin_conj_mem_SL {d : ℕ} {F : Type} [Field F] (g : GL (Fin d) F) {A : G
   rw [Units.val_mul, Units.val_mul, Matrix.det_mul, Matrix.det_mul, hA]
   linear_combination h1
 
-theorem lin_isElemAbelian_map {p : ℕ} {G G' : Type} [Group G] [Group G'] (f : G →* G')
-    {E : Subgroup G} (hE : IsElemAbelian p E) : IsElemAbelian p (E.map f) := by
-  refine ⟨⟨⟨?_⟩⟩, ?_⟩
-  · rintro ⟨_, a, ha, rfl⟩ ⟨_, b, hb, rfl⟩
-    apply Subtype.ext
-    show f a * f b = f b * f a
-    rw [← map_mul, ← map_mul, isElemAbelian_commute hE ha hb]
-  · rintro _ ⟨a, ha, rfl⟩
-    rw [← map_pow, hE.2 a ha, map_one]
-
 @[expose] def LinBlockGrp (d : ℕ) (F : Type) [Field F] (I : Finset (Fin d)) :
     Subgroup (GL (Fin d) F) where
   carrier := LinBlockSet d F I

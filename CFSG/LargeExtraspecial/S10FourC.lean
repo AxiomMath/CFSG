@@ -4,6 +4,7 @@ public import CFSG.LargeExtraspecial.S10Frame
 public import CFSG.LargeExtraspecial.S10ModelB
 public import CFSG.LargeExtraspecial.S4EightF3
 public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -52,7 +53,7 @@ theorem mem_orbit_iff {v : Vt S g t} (hv : v ≠ 0) :
 
 theorem qf_eq_one {v : Vt S g t} (hv : v ≠ 0) (hvo : (v : S.Qt) ∉ orbit S g t) :
     qf (F.φ v) = 1 := by
-  rcases CFSG.RankThree.Literature.FSmith.zmod2_cases (qf (F.φ v)) with h | h
+  rcases zmod2_cases (qf (F.φ v)) with h | h
   · exact absurd ((F.mem_orbit_iff hv).mpr h) hvo
   · exact h
 

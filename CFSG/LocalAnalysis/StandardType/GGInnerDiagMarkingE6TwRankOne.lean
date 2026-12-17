@@ -111,7 +111,7 @@ theorem twE6RankOneInput_holds (f : ℕ) (hf : 1 ≤ f) : TwE6RankOneInput f := 
   have hN : h ∈ Subgroup.normalizer
       ((twistedE6Datum 2 f).rootGroup (-Pi.single j 1) : Set (twistedE6Group 2 f)) := by
     simp only [ggTorus, Subgroup.mem_iInf] at hh
-    exact hh _ (neg_single_mem_roots (D := twistedE6Datum 2 f) j)
+    exact hh _ (SeitzReduction.F4Pilot.neg_single_mem_roots (D := twistedE6Datum 2 f) j)
   fin_cases j
   · exact conj_eq_of_rankOne_fixed (frobQ 2 f) (a := nd 1) (i := nf 0) rfl rfl ψ hker hN hpos
       hneg

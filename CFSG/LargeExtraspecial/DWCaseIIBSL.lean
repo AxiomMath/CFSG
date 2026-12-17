@@ -2,6 +2,7 @@ module
 
 public import CFSG.LargeExtraspecial.DWCaseIIBSLA
 public import CFSG.LargeExtraspecial.DWTransGL
+import CFSG.Mathlib.Algebra.Field.ZMod
 
 public section
 
@@ -119,7 +120,7 @@ theorem false_of_sl (h4 : 4 ≤ S.width)
     intro h
     obtain ⟨a, b, hab⟩ := Submodule.mem_span_pair.mp h
     have hab' : a • c₀ + b • c = α := congrArg Subtype.val hab
-    rcases zmod2_dichotomy b with rfl | rfl
+    rcases zmod2_cases b with rfl | rfl
     · apply hαx
       rw [← hab', zero_smul, add_zero]
       exact Submodule.smul_mem _ _ (Submodule.mem_span_singleton_self _)
@@ -133,7 +134,7 @@ theorem false_of_sl (h4 : 4 ≤ S.width)
   have hfx : f ⟨c₀, hxAt⟩ = 0 := hfle (Submodule.subset_span (by simp))
   have hfc : f ⟨c, hcA⟩ = 0 := hfle (Submodule.subset_span (by simp))
   have hfα1 : f ⟨α, hα⟩ = 1 := by
-    rcases zmod2_dichotomy (f ⟨α, hα⟩) with h | h
+    rcases zmod2_cases (f ⟨α, hα⟩) with h | h
     · exact absurd h hfα
     · exact h
   have hcD : c ∈ spanD S := by rw [hD]; exact hcA

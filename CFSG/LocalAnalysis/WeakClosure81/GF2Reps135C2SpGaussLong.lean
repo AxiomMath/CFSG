@@ -9,6 +9,7 @@ import CFSG.ClassicalInvolution.Models.SymplecticPairs.Quadruple
 import CFSG.ClassicalInvolution.WeakCT.StandardPair
 import CFSG.LieType.CurtisTits.SpecialLinear
 import CFSG.LocalAnalysis.WeakClosure81.GF2Reps135C2SpCurtisWeights
+import CFSG.Mathlib.Algebra.Group.Defs
 
 public section
 
@@ -175,13 +176,6 @@ private theorem spGL_commute_block_diag {K : Type} [Field K] [CharP K 2] {n : �
   rw [← longBlock_diagUnit_eq_diagHom j u]
   exact spGL_commute_blocks hij
 
-private theorem spGL_rearrange {G : Type} [Group G] {A0 A1 B0 B1 : G} (h : Commute A1 B0) :
-    A0 * A1 * (B0 * B1) = (A0 * B0) * (A1 * B1) := by
-  calc A0 * A1 * (B0 * B1)
-      = A0 * (A1 * B0) * B1 := by group
-    _ = A0 * (B0 * A1) * B1 := by rw [h.eq]
-    _ = (A0 * B0) * (A1 * B1) := by group
-
 open CFSG.ClassicalInvolution.Models.SymplecticPairs CFSG.LieType.Steinberg in
 private theorem spGL_block_nonsing {K : Type} [Field K] {n : ℕ} {i : Fin n} {c : K}
     (h : 1 + c ≠ 0) :
@@ -255,14 +249,6 @@ private theorem spGL_calc_right {G : Type} [Group G] {L0 H0 U0 W1 U1 : G}
     _ = L0 * (H0 * W1) * (U0 * U1) := by group
     _ = L0 * W1 * H0 * (U0 * U1) := by rw [h2.eq.symm]; group
 
-private theorem spGL_calc_both {G : Type} [Group G] {W0 U0 W1 U1 : G}
-    (h : Commute U0 W1) :
-    W0 * U0 * (W1 * U1) = W0 * W1 * (U0 * U1) := by
-  calc W0 * U0 * (W1 * U1)
-      = W0 * (U0 * W1) * U1 := by group
-    _ = W0 * (W1 * U0) * U1 := by rw [h.eq]
-    _ = W0 * W1 * (U0 * U1) := by group
-
 open CFSG.StandardType CFSG.ClassicalInvolution.Models.SymplecticPairs CFSG.LieType.RootSystem
   CFSG.LieType.Steinberg in
 private theorem spGL_value_nonsing {K : Type} [Field K] [Finite K] [CharP K 2] {n : ℕ}
@@ -295,9 +281,9 @@ private theorem spGL_value_nonsing {K : Type} [Field K] [Finite K] [CharP K 2] {
   have hcomm : Commute U0 (L1 * H1) :=
     Commute.mul_right (spGL_commute_pos_neg (K := K) h01 (1 / (1 + t)) (v / (1 + v)))
       (spGL_commute_pos_diag (K := K) h01 (1 / (1 + t)) (Units.mk0 (1 + v) hvne))
-  have hrearr := spGL_rearrange (A0 := elt (.positiveLong i0) 1)
-    (A1 := elt (.positiveLong i1) 1) (B0 := elt (.negativeLong i0) t)
-    (B1 := elt (.negativeLong i1) v) (spGL_commute_pos_neg (K := K) h10 1 t)
+  have hrearr := spGL_calc_both (W0 := elt (.positiveLong i0) 1)
+    (U0 := elt (.positiveLong i1) 1) (W1 := elt (.negativeLong i0) t)
+    (U1 := elt (.negativeLong i1) v) (spGL_commute_pos_neg (K := K) h10 1 t)
   have hgfac : elt (.positiveLong ⟨0, by omega⟩) 1 * elt (.positiveLong ⟨1, by omega⟩) 1 *
       (elt (.negativeLong ⟨0, by omega⟩) t * elt (.negativeLong ⟨1, by omega⟩) v) =
       L0 * (H0 * L1 * H0⁻¹) * (H0 * H1) * (U0 * U1) := by
@@ -341,9 +327,9 @@ private theorem spGL_value_left_sing {K : Type} [Field K] [Finite K] [CharP K 2]
     Commute.mul_right (spGL_commute_pos_neg (K := K) h01 1 (v / (1 + v)))
       (spGL_commute_pos_diag (K := K) h01 1 (Units.mk0 (1 + v) hvne))
   have hcomm2 : Commute W0 L1 := spGL_commute_block_neg (K := K) h01 _ _
-  have hrearr := spGL_rearrange (A0 := elt (.positiveLong i0) 1)
-    (A1 := elt (.positiveLong i1) 1) (B0 := elt (.negativeLong i0) t)
-    (B1 := elt (.negativeLong i1) v) (spGL_commute_pos_neg (K := K) h10 1 t)
+  have hrearr := spGL_calc_both (W0 := elt (.positiveLong i0) 1)
+    (U0 := elt (.positiveLong i1) 1) (W1 := elt (.negativeLong i0) t)
+    (U1 := elt (.negativeLong i1) v) (spGL_commute_pos_neg (K := K) h10 1 t)
   have hgfac : elt (.positiveLong ⟨0, by omega⟩) 1 * elt (.positiveLong ⟨1, by omega⟩) 1 *
       (elt (.negativeLong ⟨0, by omega⟩) t * elt (.negativeLong ⟨1, by omega⟩) v) =
       L1 * (spCurtisDatum n K).nW x * H1 * (U0 * U1) := by
@@ -385,9 +371,9 @@ private theorem spGL_value_right_sing {K : Type} [Field K] [Finite K] [CharP K 2
   have hnW' : (spCurtisDatum n K).nW x = W1 := hnW
   have hcomm1 : Commute U0 W1 := spGL_commute_pos_block (K := K) h01 _ _
   have hcomm2 : Commute W1 H0 := spGL_commute_block_diag (K := K) h10 _ _
-  have hrearr := spGL_rearrange (A0 := elt (.positiveLong i0) 1)
-    (A1 := elt (.positiveLong i1) 1) (B0 := elt (.negativeLong i0) t)
-    (B1 := elt (.negativeLong i1) v) (spGL_commute_pos_neg (K := K) h10 1 t)
+  have hrearr := spGL_calc_both (W0 := elt (.positiveLong i0) 1)
+    (U0 := elt (.positiveLong i1) 1) (W1 := elt (.negativeLong i0) t)
+    (U1 := elt (.negativeLong i1) v) (spGL_commute_pos_neg (K := K) h10 1 t)
   have hgfac : elt (.positiveLong ⟨0, by omega⟩) 1 * elt (.positiveLong ⟨1, by omega⟩) 1 *
       (elt (.negativeLong ⟨0, by omega⟩) t * elt (.negativeLong ⟨1, by omega⟩) v) =
       L0 * (spCurtisDatum n K).nW x * H0 * (U0 * U1) := by
@@ -429,9 +415,9 @@ private theorem spGL_value_both_sing {K : Type} [Field K] [Finite K] [CharP K 2]
     exists_nW_eq_of_mat_eq (n := n) hs (spGL_mat_weyl_mul (K := K))
   have hnW' : (spCurtisDatum n K).nW x = W0 * W1 := hnW
   have hcomm1 : Commute U0 W1 := spGL_commute_pos_block (K := K) h01 _ _
-  have hrearr := spGL_rearrange (A0 := elt (.positiveLong i0) 1)
-    (A1 := elt (.positiveLong i1) 1) (B0 := elt (.negativeLong i0) t)
-    (B1 := elt (.negativeLong i1) v) (spGL_commute_pos_neg (K := K) h10 1 t)
+  have hrearr := spGL_calc_both (W0 := elt (.positiveLong i0) 1)
+    (U0 := elt (.positiveLong i1) 1) (W1 := elt (.negativeLong i0) t)
+    (U1 := elt (.negativeLong i1) v) (spGL_commute_pos_neg (K := K) h10 1 t)
   have hgfac : elt (.positiveLong ⟨0, by omega⟩) 1 * elt (.positiveLong ⟨1, by omega⟩) 1 *
       (elt (.negativeLong ⟨0, by omega⟩) t * elt (.negativeLong ⟨1, by omega⟩) v) =
       (1 : StatedSp n K) * (spCurtisDatum n K).nW x * 1 * (U0 * U1) := by

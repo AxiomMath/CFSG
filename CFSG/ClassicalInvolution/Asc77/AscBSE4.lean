@@ -13,7 +13,6 @@ open CFSG.ClassicalInvolution.ModelFacts.Orth15 CFSG.ClassicalInvolution.Models.
   CFSG.ClassicalInvolution.Models.Transfer CFSG.LieType.Universal CFSG.LieType.Universal.Spin
   CFSG.ClassicalGroups.Orthogonal CFSG.ClassicalInvolution.Generic QuadraticMap
 open CFSG.ClassicalInvolution.RouteD.Gaps (fundSet)
-open CFSG.ClassicalInvolution.Asc77 (ih8_eq_of_map_eq)
 open CFSG.Assembly.LowTwoRank
 
 set_option linter.unusedSectionVars false
@@ -83,10 +82,10 @@ theorem false_of_three {R₀ R₁ R₂ : Subgroup (spinGroup Q)} (h₀ : R₀ �
   obtain ⟨L', -, -, -, huniq⟩ := IsFundamental.exists_twin h.odd f₀
   have ker := ker_spinAction_le_center Q
   rcases huniq _ f₁ with a1 | a1
-  · exact e01 (ih8_eq_of_map_eq _ ker (h.perf R₀ h₀) (h.perf R₁ h₁) a1.symm)
+  · exact e01 (RouteD.eq_of_map_eq_of_perfect _ ker (h.perf R₀ h₀) (h.perf R₁ h₁) a1.symm)
   rcases huniq _ f₂ with a2 | a2
-  · exact e02 (ih8_eq_of_map_eq _ ker (h.perf R₀ h₀) (h.perf R₂ h₂) a2.symm)
-  exact e12 (ih8_eq_of_map_eq _ ker (h.perf R₁ h₁) (h.perf R₂ h₂) (a1.trans a2.symm))
+  · exact e02 (RouteD.eq_of_map_eq_of_perfect _ ker (h.perf R₀ h₀) (h.perf R₂ h₂) a2.symm)
+  exact e12 (RouteD.eq_of_map_eq_of_perfect _ ker (h.perf R₁ h₁) (h.perf R₂ h₂) (a1.trans a2.symm))
 
 theorem neg_mul_ne (s : V ≃ₗ[F] V) : LinearEquiv.neg F * s ≠ s := by
   have h2 : (2 : F) ≠ 0 := IsFundamental.two_ne_zero_of_odd h.odd
@@ -155,8 +154,8 @@ theorem exists_partner {R : Subgroup (spinGroup Q)} (hR : R ∈ 𝓕) {r : spinG
     have f'' := h.fund_of_inv hR'' hr'' hr''2 hr''1
     rw [hθ] at f''
     rcases huniq _ f'' with a | a
-    · exact Or.inl (ih8_eq_of_map_eq _ ker (h.perf R'' hR'') (h.perf R hR) a)
-    · exact Or.inr (ih8_eq_of_map_eq _ ker (h.perf R'' hR'') (h.perf R' hR')
+    · exact Or.inl (RouteD.eq_of_map_eq_of_perfect _ ker (h.perf R'' hR'') (h.perf R hR) a)
+    · exact Or.inr (RouteD.eq_of_map_eq_of_perfect _ ker (h.perf R'' hR'') (h.perf R' hR')
         (a.trans hR'L.symm))
 
 theorem exists_partner_ratio {R_a R_b R_c : Subgroup (spinGroup Q)} (ha : R_a ∈ 𝓕) (hb : R_b ∈ 𝓕)

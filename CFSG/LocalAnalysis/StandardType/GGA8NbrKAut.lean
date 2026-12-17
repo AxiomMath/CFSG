@@ -11,34 +11,6 @@ namespace CFSG.StandardType.A8Coord
 
 open CFSG.Assembly CFSG.StandardType Matrix Certificates.A8Nbr476
 
-private theorem a8ka_blk_zero_zero (M : M3) : blk M 0 0 = 1 := by
-  simp [blk]
-
-private theorem a8ka_blk_zero_succ (M : M3) (j : Fin 3) : blk M 0 j.succ = 0 := by
-  simp [blk]
-
-private theorem a8ka_blk_succ_zero (M : M3) (i : Fin 3) : blk M i.succ 0 = 0 := by
-  simp [blk]
-
-private theorem a8ka_blk_succ_succ (M : M3) (i j : Fin 3) : blk M i.succ j.succ = M i j := by
-  simp [blk, Fin.pred_succ]
-
-private theorem a8ka_vecMul_blk_zero (v : Fin 4 → ZMod 7) (M : M3) :
-    vecMul v (blk M) 0 = v 0 := by
-  change (∑ j : Fin 4, v j * blk M j 0) = v 0
-  rw [Fin.sum_univ_succ, Fin.sum_univ_three]
-  simp only [a8ka_blk_zero_zero, a8ka_blk_succ_zero]
-  ring
-
-private theorem a8ka_vecMul_blk_succ (v : Fin 4 → ZMod 7) (M : M3) (i : Fin 3) :
-    vecMul v (blk M) i.succ = vecMul (fun j => v j.succ) M i := by
-  change (∑ j : Fin 4, v j * blk M j i.succ) = (∑ j : Fin 3, v j.succ * M j i)
-  rw [Fin.sum_univ_succ]
-  rw [Fin.sum_univ_three]
-  rw [Fin.sum_univ_three]
-  simp only [a8ka_blk_zero_succ, a8ka_blk_succ_succ]
-  ring
-
 private theorem a8ka_vecMul_blk (j : ZMod 7) (f : Fin 3 → ZMod 7) (M : M3) :
     vecMul (Fin.cases j f) (blk M) = Fin.cases j (vecMul f M) := by
   funext k

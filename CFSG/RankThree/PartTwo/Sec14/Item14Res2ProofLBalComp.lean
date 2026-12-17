@@ -10,6 +10,11 @@ public import CFSG.Assembly.RankThreeEvenDefs
 public import CFSG.GroupTheory.LocalCores.Components
 public import CFSG.RankThree.PartTwo.KFacts.KS44OutSz
 import CFSG.Assembly.ComponentTypeDefs
+import CFSG.Mathlib.Algebra.Group.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
+import CFSG.Mathlib.GroupTheory.PGroup
 
 public section
 
@@ -24,16 +29,6 @@ open CFSG.RankThree.PartOne.EmbeddingFixedResidual
 
 variable {X : Type} [Group X]
 
-theorem eq_one_of_mem_of_pow {P : Subgroup X} (hP3 : ¬ 3 ∣ Nat.card P) {w : X} (hw : w ∈ P)
-    {m : ℕ} (hwm : w ^ 3 ^ m = 1) : w = 1 := by
-  have h1 : orderOf w ∣ Nat.card P := Subgroup.orderOf_dvd_natCard P hw
-  have h2 : orderOf w ∣ 3 ^ m := orderOf_dvd_of_pow_eq_one hwm
-  have hcop : Nat.Coprime (orderOf w) 3 :=
-    Nat.Coprime.coprime_dvd_left h1
-      ((Nat.Prime.coprime_iff_not_dvd Nat.prime_three).mpr hP3).symm
-  have := Nat.Coprime.eq_one_of_dvd (Nat.Coprime.pow_right m hcop) h2
-  exact orderOf_eq_one_iff.mp this
-
 theorem pow_mul_eq_one_of_commute {x y : X} (hxy : Commute x y) {i j : ℕ} (hx : x ^ 3 ^ i = 1)
     (hy : y ^ 3 ^ j = 1) : (x * y) ^ 3 ^ (i + j) = 1 := by
   rw [hxy.mul_pow, pow_add, pow_mul, hx, one_pow, one_mul, mul_comm, pow_mul, hy, one_pow]
@@ -41,46 +36,6 @@ theorem pow_mul_eq_one_of_commute {x y : X} (hxy : Commute x y) {i j : ℕ} (hx 
 theorem conj_pow_eq_one {x : X} (g : X) {i : ℕ} (hx : x ^ 3 ^ i = 1) :
     (g * x * g⁻¹) ^ 3 ^ i = 1 := by
   rw [conj_pow, hx, mul_one, mul_inv_cancel]
-
-theorem commutator_mem {P : Subgroup X} {n y : X} (hn : n ∈ P)
-    (hy : y ∈ Subgroup.normalizer (P : Set X)) : n * y * n⁻¹ * y⁻¹ ∈ P := by
-  have h1 : y * n⁻¹ * y⁻¹ ∈ P := (Subgroup.mem_normalizer_iff.mp hy n⁻¹).mp (inv_mem hn)
-  have : n * y * n⁻¹ * y⁻¹ = n * (y * n⁻¹ * y⁻¹) := by group
-  rw [this]
-  exact mul_mem hn h1
-
-theorem isComponent_conj {K : Subgroup X} (hK : IsComponent K) (g : X) :
-    IsComponent (K.map (MulAut.conj g).toMonoidHom) :=
-  CFSG.LocalCores.isComponent_map_mulEquiv (MulAut.conj g) hK
-
-theorem conj_mem_map {K : Subgroup X} {k : X} (hk : k ∈ K) (g : X) :
-    g * k * g⁻¹ ∈ K.map (MulAut.conj g).toMonoidHom :=
-  ⟨k, hk, by simp [MulAut.conj_apply]⟩
-
-theorem map_conj_map_conj (K : Subgroup X) (g h : X) :
-    (K.map (MulAut.conj h).toMonoidHom).map (MulAut.conj g).toMonoidHom =
-      K.map (MulAut.conj (g * h)).toMonoidHom := by
-  rw [Subgroup.map_map, map_mul]
-  rfl
-
-theorem map_conj_one (K : Subgroup X) : K.map (MulAut.conj (1 : X)).toMonoidHom = K := by
-  rw [map_one]
-  exact Subgroup.map_id K
-
-theorem commute_of_ne [Finite X] {K L : Subgroup X} (hK : IsComponent K) (hL : IsComponent L)
-    (hKL : K ≠ L)
-    {x y : X} (hx : x ∈ K) (hy : y ∈ L) : Commute x y := by
-  rcases CFSG.LocalCores.distinct_components_commute hK hL with h | h
-  · exact absurd h hKL
-  · have := Subgroup.commutator_eq_bot_iff_le_centralizer.mp h hx
-    exact (Subgroup.mem_centralizer_iff.mp this y hy).symm
-
-theorem mem_centralizer_of_mem_of_ne [Finite X] {K L : Subgroup X} (hK : IsComponent K)
-    (hL : IsComponent L)
-    (hKL : K ≠ L) {y : X} (hyL : y ∈ L) : y ∈ Subgroup.centralizer (K : Set X) := by
-  rw [Subgroup.mem_centralizer_iff]
-  intro k hk
-  exact commute_of_ne hK hL hKL hk hyL
 
 theorem exists_three_elem [Finite X] {K : Subgroup X} (hX : CFSG.pPrimeCore 3 X = ⊥)
     (hK : IsComponent K) :
@@ -130,13 +85,6 @@ theorem exists_three_elem [Finite X] {K : Subgroup X} (hX : CFSG.pPrimeCore 3 X 
   · rw [← Subgroup.coe_pow, ← pow_mul, mul_comm, ← hr, pow_orderOf_eq_one]
     rfl
 
-theorem isPGroup_zpowers {b : X} (hb3 : b ^ 3 = 1) : IsPGroup 3 (Subgroup.zpowers b) := by
-  intro g
-  refine ⟨1, Subtype.ext ?_⟩
-  obtain ⟨k, hk⟩ := Subgroup.mem_zpowers_iff.mp g.2
-  rw [pow_one, Subgroup.coe_pow, Subgroup.coe_one, ← hk, ← zpow_natCast, ← zpow_mul, mul_comm,
-    zpow_mul, show ((3 : ℕ) : ℤ) = ((3 : ℕ) : ℤ) from rfl, zpow_natCast, hb3, one_zpow]
-
 theorem le_centralizer_zpowers {b : X} {P : Subgroup X} (hPb : P ≤ Subgroup.centralizer {b}) :
     P ≤ Subgroup.centralizer (Subgroup.zpowers b : Set X) := by
   intro x hx
@@ -171,7 +119,7 @@ theorem le_centralizer_pCore [Finite X] {b : X} (hb3 : b ^ 3 = 1) {P : Subgroup 
     have hrb' : r ∈ Subgroup.centralizer {b} := by
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact (Subgroup.mem_centralizer_iff.mp hrb b (Subgroup.mem_zpowers b)).symm
-    have hcP : n * r * n⁻¹ * r⁻¹ ∈ P := commutator_mem hn (hPN hrb')
+    have hcP : n * r * n⁻¹ * r⁻¹ ∈ P := comm_mem_of_mem hn (hPN hrb')
     have hcO : n * r * n⁻¹ * r⁻¹ ∈ CFSG.pCore 3 X := by
       have h1 : n * r * n⁻¹ ∈ CFSG.pCore 3 X := hON.conj_mem r hrO n
       exact mul_mem h1 (inv_mem hrO)
@@ -185,7 +133,7 @@ theorem le_centralizer_pCore [Finite X] {b : X} (hb3 : b ^ 3 = 1) {P : Subgroup 
         _ = r * n := by rw [h1, one_mul]
     exact h2
   have := CFSG.Goldschmidt.N10 X (CFSG.pCore 3 X) P (Subgroup.zpowers b) hO hcop
-    (isPGroup_zpowers hb3) hRN hBN hRB hfix
+    (isPGroup_three_zpowers hb3) hRN hBN hRB hfix
   exact Subgroup.le_centralizer_iff.mp this
 
 theorem eq_bot_of_le_centralizer [Finite X] {P : Subgroup X} (hPp : Group.IsPerfect P)
@@ -201,16 +149,13 @@ theorem eq_bot_of_le_centralizer [Finite X] {P : Subgroup X} (hPp : Group.IsPerf
   rw [← (Subgroup.isPerfect_iff).mp hPp]
   exact hcomm
 
-theorem pow_eq_pow_mod {b : X} (hb3 : b ^ 3 = 1) (j : ℕ) : b ^ j = b ^ (j % 3) := by
-  conv_lhs => rw [← Nat.div_add_mod j 3, pow_add, pow_mul, hb3, one_pow, one_mul]
-
 theorem eq_map_conj_of_map_conj_eq {b : X} (hb3 : b ^ 3 = 1) {H K : Subgroup X} {i j : ℕ}
     (h : H.map (MulAut.conj (b ^ i)).toMonoidHom = K.map (MulAut.conj (b ^ j)).toMonoidHom) :
     H = K.map (MulAut.conj (b ^ (j + 2 * i))).toMonoidHom := by
   have h1 := congrArg (fun L : Subgroup X => L.map (MulAut.conj (b ^ (2 * i))).toMonoidHom) h
-  simp only [map_conj_map_conj] at h1
+  simp only [LocalAnalysis.UniquenessCase.PartTwo.TwelveThirteen.map_conj_mul] at h1
   rw [← pow_add, ← pow_add, show 2 * i + i = 3 * i by ring, pow_mul, hb3, one_pow,
-    map_conj_one, add_comm] at h1
+    conj_map_one, add_comm] at h1
   exact h1
 
 theorem orbit_ne {b : X} (hb3 : b ^ 3 = 1) {K : Subgroup X}
@@ -228,13 +173,13 @@ theorem orbit_ne {b : X} (hb3 : b ^ 3 = 1) {K : Subgroup X}
   ·
     apply h1
     have h' := eq_map_conj_of_map_conj_eq hb3 (H := K) (K := K) (i := 2) (j := 0)
-      (by rw [pow_zero, map_conj_one]; exact h.symm)
-    rw [pow_eq_pow_mod hb3 (0 + 2 * 2), show (0 + 2 * 2) % 3 = 1 by norm_num] at h'
+      (by rw [pow_zero, conj_map_one]; exact h.symm)
+    rw [y_pow_eq hb3 (0 + 2 * 2), show (0 + 2 * 2) % 3 = 1 by norm_num] at h'
     exact h'
   ·
     apply h1
     have h' := eq_map_conj_of_map_conj_eq hb3 (H := K) (K := K) (i := 1) (j := 2) h
-    rw [pow_eq_pow_mod hb3 (2 + 2 * 1), show (2 + 2 * 1) % 3 = 1 by norm_num] at h'
+    rw [y_pow_eq hb3 (2 + 2 * 1), show (2 + 2 * 1) % 3 = 1 by norm_num] at h'
     exact h'
 
 theorem conj_conj_pow_comm {n b : X} (hnb : n * b = b * n) (y : X) (i : ℕ) :

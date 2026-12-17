@@ -3,6 +3,7 @@ module
 public import CFSG.HardMathSupport.Cooperstein.Proving.NineThreeTwoTransfer
 public import CFSG.RankThree.PartTwo.Sec19.Item19Res3ProofAsc93
 public import CFSG.HardMathSupport.Cooperstein.Transport
+import CFSG.GroupTheory.ElemAbelianClosure
 
 public section
 
@@ -19,7 +20,7 @@ theorem isElemAbelian_of_mulEquiv_sub {Q Q' : Type} [Group Q] [Group Q'] {p : �
   · apply e.symm.injective
     rw [map_mul, map_mul]
     apply Subtype.ext
-    exact CFSG.HardMathSupport.Cooperstein.Transport.comm_of_isElemAbelian hA (e.symm a).2 (e.symm b).2
+    exact Open.IsElemAbelian.comm hA (e.symm a).2 (e.symm b).2
   · have h1 := hA.2 _ (e.symm ⟨y, hy⟩).2
     have h2 : (e.symm ⟨y, hy⟩) ^ p = 1 := Subtype.ext (by rw [Subgroup.coe_pow]; exact h1)
     have h3 : (⟨y, hy⟩ : ↥A') ^ p = 1 := by

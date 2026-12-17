@@ -7,6 +7,9 @@ public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PNoThird
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PCaseA
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PCaseC
 public import CFSG.LocalAnalysis.OddStandard.SmallF3.Omega.Sec63PTrans
+import CFSG.Mathlib.GroupTheory.Commutator.Basic
+import CFSG.Mathlib.GroupTheory.Solvable
+import CFSG.Mathlib.GroupTheory.Subgroup.Centralizer
 
 public section
 
@@ -28,14 +31,14 @@ theorem sec63_om6p_false (h33 : Asc82Lemma33) (h35 : Asc82Lemma35) (h36 : Asc82L
     (hVF : InFStar V) (hYF : InFStar Y) (hYC : InCStar Y) (hV29 : IsL29 V)
     (hY6 : IsOmega6Plus Y) : False := by
   obtain ⟨hv, hVcv, -, -⟩ := hVbad
-  have hxN : x ∈ normalizer (Y : Set G) := sec63_mem_normalizer_of_comm hcomm
+  have hxN : x ∈ normalizer (Y : Set G) := z_mem_normalizer_of_comm hcomm
   have hxC : x ∉ centralizer (Y : Set G) := by
     intro hxc
     have hYx : Y ≤ centralizer ({x} : Set G) := by
       intro a ha
       rw [Subgroup.mem_centralizer_singleton_iff]
       exact (Subgroup.mem_centralizer_iff.mp hxc a ha)
-    have hbot := commutator_zpowers_eq_bot_of_le_centralizer hYx
+    have hbot := commutator_zpowers_eq_bot_of_le hYx
     rw [hcomm] at hbot
     exact hYc.ne_bot hbot
   have hVx : IsComponentIn V (Y ⊓ centralizer ({x} : Set G)) :=
@@ -61,12 +64,12 @@ theorem sec63_om6p_false (h33 : Asc82Lemma33) (h35 : Asc82Lemma35) (h36 : Asc82L
     exact Subgroup.mem_centralizer_singleton_iff.mpr
       ((hVcv.commute_of_ne hWc hWne.symm b hbV c hc).symm)
   have hWc2 : IsComponentIn W (centralizer ({v, b} : Set G)) := by
-    rw [centralizer_pair_eq_inf]
+    rw [l5_centralizer_pair]
     exact hWc.mono (le_inf hWc.1 hWb) inf_le_left
   obtain ⟨J, hJc, hWJ⟩ := hS.lBalance v b hv hb hvb W hWc2
   have hJF : InFStar J := hS.a2 v b hv hb hvb W J hWc2 hJc hWJ hWF
   have hVbc2 : IsComponentIn Vb (centralizer ({y, b} : Set G)) := by
-    rw [centralizer_pair_eq_inf]
+    rw [l5_centralizer_pair]
     exact sec63P_isComponentIn_of_subnormal hYc.le hYc.2.2 hVbc
   obtain ⟨I, hIc, hVbI⟩ := hS.lBalance y b hy hb hyb Vb hVbc2
   have hIF : InFStar I := hS.a2 y b hy hb hyb Vb I hVbc2 hIc hVbI hVbF

@@ -13,11 +13,9 @@ public import Certificates.Certificate2031
 public import Certificates.Certificate2195
 public import Certificates.Certificate1020
 public import Certificates.Certificate1022
-public import Certificates.Certificate3029
-public import Certificates.Certificate2035
 public import Certificates.Certificate2039
 public import Certificates.Kernel.ThCent.Leaves
-public import Certificates.Certificate1020Base
+public import Certificates.Kernel.HSGraph6100.Check
 
 public section
 
@@ -66,17 +64,11 @@ theorem card_vert_hexads_eq :
     ((Fintype.bijective_iff_injective_and_card modelVertAtF).2
       ⟨modelVertAtF_injective, card_vert_hexads_eq⟩)
 
-theorem psiInv_left : ∀ i, psiInvFun (psiFun i) = i :=
-  Certificates.certificate6100.2.2.2.2.1
-
-theorem psiInv_right : ∀ i, psiFun (psiInvFun i) = i :=
-  Certificates.certificate6100.2.2.2.2.2.1
-
 @[expose] def psiPerm : Equiv.Perm (Fin 100) where
   toFun := psiFun
   invFun := psiInvFun
-  left_inv := psiInv_left
-  right_inv := psiInv_right
+  left_inv := CertificateChecks.KernelHSGraph6100.psiInv_left_ok
+  right_inv := CertificateChecks.KernelHSGraph6100.psiInv_right_ok
 
 theorem psi_check : ∀ i j : Fin 100,
     (hsGraph hexads).Adj (modelVertAtF (psiPerm i)) (modelVertAtF (psiPerm j)) ↔

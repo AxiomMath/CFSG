@@ -5,6 +5,8 @@ public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S8Lift
 public import CFSG.ClassicalInvolution.SmallCases.Hat2A7S8LayerCol
 public import CFSG.ClassicalInvolution.Asc77.AscC25W1
 public import CFSG.ClassicalInvolution.Asc77.AscT7ABasic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Finite
 
 public section
 
@@ -112,7 +114,7 @@ theorem mem_zStarOf_of_classical_layer [IsSimpleGroup G]
   have hCne : C ≠ ⊤ := by
     intro htop
     apply ha1
-    refine Hat2A7.center_trivial_of_simple h.std.1.stand.nonabelian a fun y => ?_
+    refine LargeExtraspecial.AS35W.eq_one_of_central h.std.1.stand.nonabelian a fun y => ?_
     have hy : y ∈ C := htop ▸ Subgroup.mem_top y
     exact (Subgroup.mem_centralizer_singleton_iff.mp hy).symm
   set X : Subgroup G := Hat2A7.normalClosureIn2A7 C L with hX
@@ -120,20 +122,20 @@ theorem mem_zStarOf_of_classical_layer [IsSimpleGroup G]
   have hXC : X ≤ C := Hat2A7.normalClosureIn2A7_le hLC
   have hLX : L ≤ X := Hat2A7.le_normalClosureIn2A7
   have hXne : X ≠ ⊤ := fun h' => hCne (top_le_iff.mp (h' ▸ hXC))
-  have hlt : Nat.card X < Nat.card G := Hat2A7.card_lt_of_ne_top' hXne
+  have hlt : Nat.card X < Nat.card G := card_lt_of_ne_top hXne
   let Λ : Set (Subgroup G) := (fun c => L.map (MulAut.conj c).toMonoidHom) '' (C : Set G)
   have hY : ⨆ M ∈ Λ, M = X := by
     simp only [Λ, iSup_image]
     rfl
-  have hLΛ : L ∈ Λ := ⟨1, C.one_mem, Hat2A7.map_conj_one L⟩
+  have hLΛ : L ∈ Λ := ⟨1, C.one_mem, conj_map_one L⟩
   have hinv : ∀ y ∈ X, ∀ M ∈ Λ, M.map (MulAut.conj y).toMonoidHom ∈ Λ := by
     rintro y hy _ ⟨c, hc, rfl⟩
     refine ⟨y * c, C.mul_mem (hXC hy) hc, ?_⟩
-    exact (Balance.map_map_conj L c y).symm
+    exact (Subgroup.map_conj_map_conj L c y).symm
   have hcls : ∀ M ∈ Λ, ∃ u : G, Hat2A7.IsClassical2A7 C M u := by
     rintro _ ⟨c, hc, rfl⟩
     have h1 := hL.conj c
-    rw [Hat2A7.map_conj_eq_of_mem hc] at h1
+    rw [ggRCS_map_conj_eq_of_mem hc] at h1
     exact ⟨_, h1⟩
   have hS : Hat2A7.A7SystemMod (Hat2A7.restrictTo Λ X) :=
     Hat2A7.a7SystemMod_of_lt hB hXC hlt ⟨L, hLΛ⟩ hY hinv hcls
@@ -143,13 +145,13 @@ theorem mem_zStarOf_of_classical_layer [IsSimpleGroup G]
       intro d hd
       refine Subgroup.map_le_iff_le_comap.mpr (Hat2A7.normalClosureIn2A7_le_of fun e he => ?_)
       refine Subgroup.map_le_iff_le_comap.mp ?_
-      rw [Balance.map_map_conj]
+      rw [Subgroup.map_conj_map_conj]
       exact Hat2A7.map_conj_le_normalClosureIn2A7 (C.mul_mem hd he)
     exact hmap c hc ⟨x, hx, rfl⟩
   · intro c hc y hy
     have hcl : Hat2A7.IsClassical2A7 C (L.map (MulAut.conj c).toMonoidHom) (c * z * c⁻¹) := by
       have h1 := hL.conj c
-      rw [Hat2A7.map_conj_eq_of_mem hc] at h1
+      rw [ggRCS_map_conj_eq_of_mem hc] at h1
       exact h1
     exact Hat2A7.commutator_mem_oddCoreIn_of_system hS hY (L := L.map (MulAut.conj c).toMonoidHom)
       ⟨c, hc, rfl⟩ hcl.mem (fun e he => hcl.mul_comm_of_mem he) hy

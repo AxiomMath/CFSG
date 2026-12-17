@@ -25,7 +25,7 @@ theorem solomon44NineTen_of_certificate :
     (QuotientGroup.quotientMulEquivOfEq hO).trans QuotientGroup.quotientBot
   exact GH74.Uniqueness.SU.SU13.thm231 G hs hnonab t ht n hn
     (GH74.Uniqueness.SU.SU13.isTwoAlt_of_isDoubleCoverOfAlt
-      (isDoubleCoverOfAlt_congr' e hcov))
+      (TwoThin.isDoubleCoverOfAlt_of_mulEquiv e hcov))
 
 end Aschbacher
 

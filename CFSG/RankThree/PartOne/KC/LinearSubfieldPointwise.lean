@@ -3,6 +3,9 @@ module
 public import CFSG.RankThree.PartOne.KC.LinearSubfieldInclusion
 public import CFSG.LocalAnalysis.ComponentClassification.UnbalancedCatalogRigidityLinear
 public import CFSG.RankThree.SteinbergR3ELinearRegularUnipotent
+import CFSG.Mathlib.Algebra.Group.End
+import CFSG.Shared.LocalAnalysis.ComponentInitial.LinearCoverModel
+import CFSG.Shared.Mathlib.Algebra.Group.End
 
 public section
 
@@ -31,7 +34,7 @@ theorem apply_eq_self_iff_commute_conj [Finite K] (hn : 3 ≤ n) (α : MulAut (p
     (y : projectiveSL n K) : α y = y ↔ α * MulAut.conj y = MulAut.conj y * α := by
   have hinj := CFSG.RankThree.RegularUnipotent.conj_injective_projectiveSL (k := K) hn
   have h : α * MulAut.conj y * α⁻¹ = MulAut.conj (α y) :=
-    (CFSG.RankThree.RegularUnipotent.conj_apply_mulAut α y).symm
+    (conj_apply_eq α y).symm
   constructor
   · intro hy
     rw [hy] at h
@@ -51,7 +54,7 @@ theorem not_commutative_projectiveSL (hn : 3 ≤ n) :
   have := isSimpleGroup_projectiveSL (n := n) (K := K) hn
   have hc : Subgroup.center (projectiveSL n K) = ⊤ :=
     eq_top_iff.mpr fun x _ => Subgroup.mem_center_iff.mpr fun y => h y x
-  rw [CFSG.RankThree.RegularUnipotent.center_projectiveSL_eq_bot hn] at hc
+  rw [SeitzReduction.LinearPilot.center_projectiveSL_eq_bot' hn] at hc
   exact bot_ne_top hc
 
 end KCLinearSubfield

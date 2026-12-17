@@ -39,7 +39,7 @@ theorem IsTwistedCocycle.apply_rootSz_unit (hY : IsTwistedCocycle (natHom a) (tw
     simp
   have hxinv : (torusSz a x)⁻¹ = torusSz a x⁻¹ := by
     apply inv_eq_of_mul_eq_one_right
-    rw [torusSz_mul_torusSz, mul_inv_cancel, torusSz_one]
+    rw [torusSz_mul_torusSz, mul_inv_cancel, RankThree.GF2n.Tim78.szTorus_one]
   rw [← hroot]
   have hconj := hY.apply_conj (g := torusSz a x) (hT x) (rootSz a 1 0)
   simpa only [hxinv, natHom_torusSz, twHom_torusSz, inv_pow] using hconj
@@ -61,7 +61,7 @@ theorem IsTwistedCocycle.apply_rootSz_zero_unit (hY : IsTwistedCocycle (natHom a
     simp
   have hyinv : (torusSz a y)⁻¹ = torusSz a y⁻¹ := by
     apply inv_eq_of_mul_eq_one_right
-    rw [torusSz_mul_torusSz, mul_inv_cancel, torusSz_one]
+    rw [torusSz_mul_torusSz, mul_inv_cancel, RankThree.GF2n.Tim78.szTorus_one]
   rw [← hroot]
   have hconj := hY.apply_conj (g := torusSz a y) (hT y) (rootSz a 0 1)
   simpa only [hyinv, natHom_torusSz, twHom_torusSz, inv_pow] using hconj

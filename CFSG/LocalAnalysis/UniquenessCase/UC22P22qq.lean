@@ -1,6 +1,8 @@
 module
 
 public import CFSG.LocalAnalysis.UniquenessCase.UC22P22qi
+import CFSG.Mathlib.Algebra.Group.Subgroup.MulOppositeLemmas
+import CFSG.Mathlib.Order.Hom.PowersetCard
 
 public section
 
@@ -28,7 +30,7 @@ theorem uc22p22qq_frattini {p : ℕ} [Fact p.Prime] {S Y M : Subgroup G} (hSY : 
     · rw [← hYmap, Subgroup.relIndex_map_map_of_injective _ _ (MulAut.conj m).injective]
       exact hrel
   obtain ⟨y, hy, hk⟩ := hSY.exists_mem_conj hS'Y
-  refine ⟨y, hy, uc22p22qk_mem_normalizer fun s hs => ?_⟩
+  refine ⟨y, hy, mem_normalizer_of_forall_conj_mem fun s hs => ?_⟩
   have h1 : m * s * m⁻¹ ∈ S' := ⟨s, hs, rfl⟩
   have h2 := (hk _).1 h1
   simpa [mul_assoc] using h2
@@ -46,7 +48,7 @@ theorem uc22p22qq_normalizer_centralizer_le {p n : ℕ} (hp : p.Prime) (hp2 : p 
   have hodd : Odd (Nat.card F) := by
     rw [hFq]
     exact (hp.odd_of_ne_two hp2).pow
-  have h2 : (2 : F) ≠ 0 := L2Borel.two_ne_zero_of_odd_card hodd
+  have h2 : (2 : F) ≠ 0 := two_ne_zero_of_odd_card' hodd
   let α : MulAut ↥L := UC6.conjOn L hxL
   have hfix : ∀ k : ↥L, (k : G) ∈ P₁ → α k = k := by
     intro k hk

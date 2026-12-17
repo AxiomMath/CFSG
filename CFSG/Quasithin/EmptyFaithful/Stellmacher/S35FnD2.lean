@@ -27,7 +27,7 @@ theorem Zγ'_le_inter (hS : Sit H M S) (h15c : Claim15c H M)
     (hL : Lam β α') (hB : Back H M β α' m γ') {l : Geo H M} (hl : l ∈ nbrs β)
     (hQ : Wl l ≤ Qv γ') (hW : ¬ Wl l ≤ stab α') {δ : Geo H M} (hδ : δ ∈ nbrs l)
     (hδβ : δ ≠ β) : Zv γ' ≤ Vn β ⊓ Vn δ := by
-  obtain ⟨w, hwl, hwα⟩ := IsConcreteLE.not_le_iff_exists.mp hW
+  obtain ⟨w, hwl, hwα⟩ := not_le_iff_exists_mem_notMem.mp hW
   have hwQ : w ∈ Qv γ' := hQ hwl
   have hwγ : w ∈ stab γ' := ((Std.mem_Qv_iff hS γ').mp hwQ).1
   have hwm : w ∈ stab m := Std.Qv_le_stab hS (Std.mem_nbrs_symm.mp hB.2.1) hwQ

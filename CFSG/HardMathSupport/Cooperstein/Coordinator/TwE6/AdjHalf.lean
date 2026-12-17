@@ -35,7 +35,7 @@ theorem finrank_invariants_bc_le (ρ : Representation K G V) :
       rw [← Module.Basis.equivFun_apply]
       exact b.equivFun.apply_symm_apply x
     rw [hx] at key
-    rw [Matrix.toLin'_apply, key, Module.Basis.equivFun_apply]
+    rw [Matrix.toLin'_apply', Matrix.mulVecLin_apply, key, Module.Basis.equivFun_apply]
   have hmap : (Representation.invariants ρ).map b.equivFun.toLinearMap =
       ⨅ g : G, LinearMap.ker (Matrix.toLin' (LinearMap.toMatrix b b (ρ g)) - 1) := by
     ext x
@@ -72,7 +72,7 @@ theorem tw78HalfOffenderBound_of_pair (hpair : ∀ (K : Type) [Field K] [Finite 
   obtain ⟨b, β, hβ⟩ := twE6_iso_78 hf hK σ hσ hρ ht h78
   have hm : m = 78 := by
     have h1 := LinearEquiv.finrank_eq β
-    rw [finrank_frobTwist, Module.finrank_fin_fun, Module.finrank_baseChange, finrank_adj78] at h1
+    rw [finrank_frobTwist, Module.finrank_fin_fun, Module.finrank_baseChange, Min.finrank_adj78] at h1
     exact h1.symm
   subst hm
   have hle : graphFixedRootGroup TwistTag.E6 K σ ≤ adjointGroup TwistTag.E6.tag K :=

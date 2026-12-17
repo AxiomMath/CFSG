@@ -36,10 +36,6 @@ theorem LieModel.twistedB2_iff : LieModel G .twistedB2 n p f ↔ n = 0 ∧ Suzuk
 theorem LieModel.suzukiModel (h : LieModel G .twistedB2 n p f) : n = 0 ∧ SuzukiModel G p f :=
   LieModel.twistedB2_iff.1 h
 
-theorem LieModel.of_quotient_center (hZ : Subgroup.center G = ⊥)
-    (h : LieModel (G ⧸ Subgroup.center G) t n p f) : LieModel G t n p f :=
-  h.of_mulEquiv ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot)
-
 theorem LieModel.quotient_center (hZ : Subgroup.center G = ⊥) (h : LieModel G t n p f) :
     LieModel (G ⧸ Subgroup.center G) t n p f :=
   h.of_mulEquiv ((QuotientGroup.quotientMulEquivOfEq hZ).trans QuotientGroup.quotientBot).symm
@@ -50,3 +46,18 @@ theorem LieModel.quotient_center_of_mulEquiv {G' : Type} [Group G'] (e : G ≃* 
   h.of_mulEquiv (QuotientGroup.congr _ _ e (Subgroup.map_center_eq e))
 
 end CFSG.Blueprint
+
+end
+
+namespace CFSG.ComponentClassification.HarrisLit.T1.P58b
+open CFSG
+open Subgroup
+open Assembly.LowTwoRank
+open Blueprint
+
+public theorem exc_model_of_lieModel {G : Type} [Group G] {τ : StatedLieTag} {n p f : ℕ}
+    (hτ : τ ∈ chevalleyExceptionalTags) (h : LieModel G τ n p f) :
+    n = 0 ∧ ChevalleyExceptionalModel G τ p f :=
+  (CFSG.Blueprint.LieModel.chevalleyExceptional_iff hτ).1 h
+
+end CFSG.ComponentClassification.HarrisLit.T1.P58b

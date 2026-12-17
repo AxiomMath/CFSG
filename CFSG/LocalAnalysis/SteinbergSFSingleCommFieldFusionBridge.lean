@@ -3,6 +3,9 @@ module
 public import CFSG.LocalAnalysis.SteinbergSFSingleCommFieldFusionFixedDefs
 public import CFSG.LocalAnalysis.EvenBN.Common.FreeSeries
 public import CFSG.LocalAnalysis.ComponentInitial.SteinbergBJQuadraticFieldFiltration
+import CFSG.Mathlib.Algebra.Group.Subgroup.Basic
+import CFSG.Mathlib.Algebra.Group.Subgroup.Defs
+import CFSG.Shared.Mathlib.Algebra.Group.Subgroup.Defs
 
 public section
 
@@ -225,9 +228,9 @@ theorem ffBridge_scalar_section {G : Type} [Group G] [Finite G] {K : Type} [Fiel
         have hcomm : μ l' * μ l = μ (l * l') := by
           rw [← map_mul, mul_comm]
         let k₁ : ↥(C (Fin.last r)) :=
-          ⟨(μ l')⁻¹ * k * μ l', inv_mul_mul_mem_of_mem_normalizer (hμW l') k.2⟩
+          ⟨(μ l')⁻¹ * k * μ l', Quasithin.Asc94.conj_mem_of_normalizer (hμW l') k.2⟩
         let k₂ : ↥(C (Fin.last r)) :=
-          ⟨(μ l)⁻¹ * k₁ * μ l, inv_mul_mul_mem_of_mem_normalizer (hμW l) k₁.2⟩
+          ⟨(μ l)⁻¹ * k₁ * μ l, Quasithin.Asc94.conj_mem_of_normalizer (hμW l) k₁.2⟩
         show sectionRightConj (hμW (l * l')) (hμW' (l * l')) (QuotientGroup.mk k) =
           sectionRightConj (hμW l) (hμW' l) (sectionRightConj (hμW l') (hμW' l') (QuotientGroup.mk k))
         rw [sectionRightConj_mk (hμW l') (hμW' l') k k₁ rfl,
@@ -241,10 +244,10 @@ theorem ffBridge_scalar_section {G : Type} [Group G] [Finite G] {K : Type} [Fiel
       sectionRightConj haW haW' (μE l (sectionRightConj haW haW' q)) = μE (l ^ 2 ^ m) q := by
     intro l q
     obtain ⟨k, rfl⟩ := QuotientGroup.mk_surjective q
-    let k₁ : ↥(C (Fin.last r)) := ⟨a⁻¹ * k * a, inv_mul_mul_mem_of_mem_normalizer haW k.2⟩
+    let k₁ : ↥(C (Fin.last r)) := ⟨a⁻¹ * k * a, Quasithin.Asc94.conj_mem_of_normalizer haW k.2⟩
     let k₂ : ↥(C (Fin.last r)) :=
-      ⟨(μ l)⁻¹ * k₁ * μ l, inv_mul_mul_mem_of_mem_normalizer (hμW l) k₁.2⟩
-    let k₃ : ↥(C (Fin.last r)) := ⟨a⁻¹ * k₂ * a, inv_mul_mul_mem_of_mem_normalizer haW k₂.2⟩
+      ⟨(μ l)⁻¹ * k₁ * μ l, Quasithin.Asc94.conj_mem_of_normalizer (hμW l) k₁.2⟩
+    let k₃ : ↥(C (Fin.last r)) := ⟨a⁻¹ * k₂ * a, Quasithin.Asc94.conj_mem_of_normalizer haW k₂.2⟩
     show sectionRightConj haW haW' (sectionRightConj (hμW l) (hμW' l)
         (sectionRightConj haW haW' (QuotientGroup.mk k))) =
       sectionRightConj (hμW (l ^ 2 ^ m)) (hμW' (l ^ 2 ^ m)) (QuotientGroup.mk k)
@@ -303,8 +306,8 @@ theorem ffBridge_scalar_section {G : Type} [Group G] [Finite G] {K : Type} [Fiel
   · intro l i q hq
     obtain ⟨x, hxi, rfl⟩ := (hmemC' i q).mp hq
     let x' : ↥(C (Fin.last r)) :=
-      ⟨(μ l)⁻¹ * x * μ l, inv_mul_mul_mem_of_mem_normalizer (hμW l) x.2⟩
-    refine (hmemC' i _).mpr ⟨x', inv_mul_mul_mem_of_mem_normalizer (hμC l i) hxi, ?_⟩
+      ⟨(μ l)⁻¹ * x * μ l, Quasithin.Asc94.conj_mem_of_normalizer (hμW l) x.2⟩
+    refine (hmemC' i _).mpr ⟨x', Quasithin.Asc94.conj_mem_of_normalizer (hμC l i) hxi, ?_⟩
     exact (sectionRightConj_mk (hμW l) (hμW' l) x x' rfl).symm
   · intro i q q' hq hq'
     obtain ⟨x, hx, rfl⟩ := (hmemC' _ q).mp hq
@@ -335,8 +338,8 @@ theorem ffBridge_scalar_section {G : Type} [Group G] [Finite G] {K : Type} [Fiel
   · intro i l q hq
     obtain ⟨x, hx, rfl⟩ := (hmemC' _ q).mp hq
     let x' : ↥(C (Fin.last r)) :=
-      ⟨(μ l)⁻¹ * x * μ l, inv_mul_mul_mem_of_mem_normalizer (hμW l) x.2⟩
-    have hx' : (x' : G) ∈ C i.succ := inv_mul_mul_mem_of_mem_normalizer (hμC l i.succ) hx
+      ⟨(μ l)⁻¹ * x * μ l, Quasithin.Asc94.conj_mem_of_normalizer (hμW l) x.2⟩
+    have hx' : (x' : G) ∈ C i.succ := Quasithin.Asc94.conj_mem_of_normalizer (hμC l i.succ) hx
     have e : μE l (π x) = π x' := sectionRightConj_mk (hμW l) (hμW' l) x x' rfl
     rw [e, hc' i x' hx', hc' i x hx]
     exact (hc i).equiv l x hx
@@ -389,14 +392,6 @@ theorem ffBridge_scalar_section_two {G : Type} [Group G] [Finite G] {K : Type} [
 section Calculus
 
 variable {G : Type*} [Group G] {K : Type*} [Field K] {μ : Kˣ →* G}
-
-theorem ffTorus_mem_normalizer_bot (g : G) : g ∈ normalizer ((⊥ : Subgroup G) : Set G) := by
-  rw [Subgroup.normalizer_eq_top]
-  exact Subgroup.mem_top g
-
-theorem ffTorus_mem_map_conj_iff (W : Subgroup G) (g x : G) :
-    x ∈ W.map (MulAut.conj g).toMonoidHom ↔ g⁻¹ * x * g ∈ W := by
-  rw [Subgroup.mem_map_equiv, MulAut.conj_symm_apply]
 
 theorem ScalarLayer.conj {W W' : Subgroup G} {c : G → K} (h : ScalarLayer μ W W' c) (g : G) :
     ScalarLayer ((MulAut.conj g).toMonoidHom.comp μ) (W.map (MulAut.conj g).toMonoidHom)
@@ -480,9 +475,9 @@ theorem ScalarLayer.of_sup {W W' Y : Subgroup G} {cY : G → K} (hW'W : W' ≤ W
   · intro l x hx
     show cY (yy ((μ l)⁻¹ * x * μ l)) = (l : K) * cY (yy x)
     have hm1 : (μ l)⁻¹ * mm x * μ l ∈ W' :=
-      CFSG.LocalAnalysis.ComponentInitial.inv_mul_mul_mem_of_mem_normalizer (hμW' l) (hmm x hx)
+      Quasithin.Asc94.conj_mem_of_normalizer (hμW' l) (hmm x hx)
     have hy1 : (μ l)⁻¹ * yy x * μ l ∈ Y :=
-      CFSG.LocalAnalysis.ComponentInitial.inv_mul_mul_mem_of_mem_normalizer (hμY l) (hyy x hx)
+      Quasithin.Asc94.conj_mem_of_normalizer (hμY l) (hyy x hx)
     have hx1 : (μ l)⁻¹ * x * μ l = ((μ l)⁻¹ * mm x * μ l) * ((μ l)⁻¹ * yy x * μ l) := by
       conv_lhs => rw [hxy x hx]
       group
@@ -609,36 +604,6 @@ theorem ffTorus_normalizer_of_conj {φ : L ≃* antiSp K} {X : Subgroup G} {j : 
   have h2 := h j⁻¹ (inv_mem hj) _ hx
   have e : (j⁻¹)⁻¹ * (j⁻¹ * x * j) * j⁻¹ = x := by group
   rwa [e] at h2
-
-theorem ffTorus_le_normalizer_sup {A B C : Subgroup G} (hB : A ≤ normalizer (B : Set G))
-    (hC : A ≤ normalizer (C : Set G)) : A ≤ normalizer ((B ⊔ C : Subgroup G) : Set G) :=
-  fun _a ha => Subgroup.inf_normalizer_le_normalizer_sup B C (mem_inf.mpr ⟨hB ha, hC ha⟩)
-
-theorem ffTorus_mem_normalizer_of_commute {X : Subgroup G} {y : G}
-    (h : ∀ x ∈ X, y * x = x * y) : y ∈ normalizer (X : Set G) := by
-  rw [mem_normalizer_iff'']
-  intro x
-  constructor
-  · intro hx
-    have e : y⁻¹ * x * y = x := by
-      rw [mul_assoc, ← h x hx, inv_mul_cancel_left]
-    rw [e]
-    exact hx
-  · intro hx
-    have e := h _ hx
-    have e2 : x = y * (y⁻¹ * x * y) * y⁻¹ := by group
-    rw [e2, e]
-    simpa using hx
-
-theorem ffTorus_normalizer_map_conj {X : Subgroup G} {h : G} (hN : h ∈ normalizer (X : Set G))
-    (g : G) :
-    g * h * g⁻¹ ∈ normalizer ((X.map (MulAut.conj g).toMonoidHom : Subgroup G) : Set G) := by
-  rw [mem_normalizer_iff'']
-  intro x
-  rw [ffTorus_mem_map_conj_iff, ffTorus_mem_map_conj_iff]
-  have e : g⁻¹ * ((g * h * g⁻¹)⁻¹ * x * (g * h * g⁻¹)) * g = h⁻¹ * (g⁻¹ * x * g) * h := by group
-  rw [e]
-  exact mem_normalizer_iff''.mp hN _
 
 omit [CharP K 2] in
 theorem ffTorus_exists_sqrt {n : ℕ} (hn : 1 ≤ n) (hK : Nat.card K = 2 ^ n) :

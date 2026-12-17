@@ -58,7 +58,7 @@ theorem pRank_le_pRank_inf_add_pRank_map {p : ℕ} (hp : p.Prime) [Finite G] (H 
     apply Nat.pow_right_injective hp.two_le
     simp only
     rw [pow_add, ← ha, ← hb, hA, hcard]
-  have hEA : IsElemAbelian p (E ⊓ N : Subgroup G) := isElemAbelian_of_le hE inf_le_left
+  have hEA : IsElemAbelian p (E ⊓ N : Subgroup G) := IsElemAbelian.mono hE inf_le_left
   have hEB : IsElemAbelian p (E.map (QuotientGroup.mk' N)) := isElemAbelian_map _ hE
   have hA_le : pRank p (H ⊓ N) ≥ a :=
     le_pRank_of_elemAbelian_card hp.two_le (inf_le_inf hEH le_rfl) hEA ha
